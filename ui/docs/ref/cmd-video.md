@@ -10,6 +10,23 @@ Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
+| [`film.add`](#film-add) | Adds a scene after scene `i`. |
+| [`film.change`](#film-change) | Sets how a scene comes in: the kind of change, how many beats it takes, the soft edge of a wipe, its line, its angle and its direction. |
+| [`film.dup`](#film-dup) | Copies scene `i` and puts the copy after it, with 2 added to its name. |
+| [`film.layer`](#film-layer) | Shows or hides everything on one of the four layers of a scene. |
+| [`film.link`](#film-link) | Makes the film follow the music: it gets one scene for each section of the song, and a repeated section shares the picture of its scene. |
+| [`film.load`](#film-load) | Puts a whole film in the place of the song's film. |
+| [`film.move`](#film-move) | Moves scene `i` to another place in the film. |
+| [`film.own`](#film-own) | Gives a section a picture of its own, begun from the one its scene has, so that a change shows in this section only. |
+| [`film.put`](#film-put) | Puts a thing in a scene, over the others of its layer: words, a photo, a clip, a pattern or a solid. |
+| [`film.remove`](#film-remove) | Takes scene `i` out of the film. |
+| [`film.set`](#film-set) | Sets what a scene is: its name, its background colour, its colour and how many bars it lasts. |
+| [`film.thingDup`](#film-thingdup) | Copies a thing and puts the copy over it, a little to one side, with Copy at the end of its name. |
+| [`film.thingOrder`](#film-thingorder) | Brings a thing over the others, or puts it behind them. |
+| [`film.thingRemove`](#film-thingremove) | Takes a thing out of a scene. |
+| [`film.thingSet`](#film-thingset) | Sets what a thing is: where it stands at the start and at the end, its colour, blend, text, speed and fades, and the settings of its kind. |
+| [`film.thingShow`](#film-thingshow) | Shows a thing, or hides it. |
+| [`film.thingSwap`](#film-thingswap) | Puts another thing in the place of one. |
 | [`vid.a`](#vid-a) | Sets the attack of the layer's envelope: the time from the start of a note to full strength. |
 | [`vid.aa`](#vid-aa) | Sets how much the slanted edges in the picture are smoothed. |
 | [`vid.artBrush`](#vid-artbrush) | Makes the selected icon the brush of the paint page, and opens that page on the clip slot from `vid.libSlot`. |
@@ -154,6 +171,538 @@ Table: Commands on this page
 | [`vid.x`](#vid-x) | Moves a layer to the left or the right. |
 | [`vid.y`](#vid-y) | Moves a layer up or down. |
 | [`vid.zoom`](#vid-zoom) | Sets the size of a layer around its middle. |
+
+## film.add
+
+```text
+film.add i=WHOLE [from=MAP] [scene=MAP]
+```
+
+Adds a scene after scene `i`. A film that follows the music gets a new section with it.
+
+Table: Arguments of film.add
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
+| `scene` | map | No |  |  | The scene to add, a map with `name`, `bars`, `bg` and `objects`. Without it, a plain scene. |
+
+Changes: the film; for a film that follows the music, the scenes and sections too.
+
+Errors: The film has 512 scenes at most.
+
+```spl alone
+film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
+film.add i=0 scene={name:"BRIDGE",bars:4}
+say song.film.scenes[1].name
+```
+
+```result
+BRIDGE
+```
+
+See also: [`film.dup`](cmd-video.md#film-dup), [`film.remove`](cmd-video.md#film-remove).
+
+## film.change
+
+```text
+film.change i=WHOLE [from=MAP] set=MAP
+```
+
+Sets how a scene comes in: the kind of change, how many beats it takes, the soft edge of a wipe, its line, its angle and its direction.
+
+Table: Arguments of film.change
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
+| `set` | map | Yes |  |  | The change: `mode` such as `"CUT"` or `"CROSSFADE"`, `beats`, `soft`, `border`, `bcol`, `angle`, `rev` and `amount`. |
+
+Changes: the film; for a film that follows the music, the entrance of the section.
+
+```spl alone
+film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
+film.change i=1 set={mode:"CROSSFADE", beats:4}
+say song.film.scenes[1].trans
+```
+
+```result
+{mode: "CROSSFADE", beats: 4}
+```
+
+See also: [`film.set`](cmd-video.md#film-set).
+
+## film.dup
+
+```text
+film.dup i=WHOLE [from=MAP]
+```
+
+Copies scene `i` and puts the copy after it, with 2 added to its name.
+
+Table: Arguments of film.dup
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
+
+Needs: a film that has its own scenes. Changes: the film.
+
+> **Note:** A film that follows the music is changed through its sections. Use `film.add` on it.
+
+```spl alone
+film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
+film.dup i=1
+say song.film.scenes.length
+```
+
+```result
+3
+```
+
+See also: [`film.add`](cmd-video.md#film-add), [`film.move`](cmd-video.md#film-move).
+
+## film.layer
+
+```text
+film.layer i=WHOLE [from=MAP] layer=WHOLE [on=TRUE]
+```
+
+Shows or hides everything on one of the four layers of a scene.
+
+Table: Arguments of film.layer
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
+| `layer` | whole number | Yes | 0 to 3 |  | The layer, 0 at the front to 3 at the back. |
+| `on` | true or false | No |  |  | `true` shows, `false` hides. Without it, the command switches to the other. |
+
+Changes: the film or the picture of the scene.
+
+```spl alone
+film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
+film.layer i=0 layer=2 on=false
+say song.film.scenes[0].layers[2].mute
+```
+
+```result
+true
+```
+
+See also: [`film.thingShow`](cmd-video.md#film-thingshow).
+
+## film.link
+
+```text
+film.link [film=MAP]
+```
+
+Makes the film follow the music: it gets one scene for each section of the song, and a repeated section shares the picture of its scene.
+
+Table: Arguments of film.link
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `film` | map | No |  |  | A film to take the pictures from. Without it, the film the song has. |
+
+Needs: a song with a section. Changes: the film, the scenes and the sections.
+
+> **Note:** The order and the lengths of the scenes are then the arrangement's. Change the section to change them.
+
+```spl alone
+film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
+film.link
+say song.film.linked
+```
+
+```result
+true
+```
+
+See also: [`film.own`](cmd-video.md#film-own), [`film.load`](cmd-video.md#film-load).
+
+## film.load
+
+```text
+film.load film=MAP
+```
+
+Puts a whole film in the place of the song's film. The film then has its own strip of scenes and no longer follows the music.
+
+Table: Arguments of film.load
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `film` | map | Yes |  |  | The film: a map with a list of `scenes`. Each scene may have `name`, `bars`, `bg`, `trans` and `objects`. A scene with no `id` gets one. |
+
+Needs: a film with one scene at least. Changes: the film of the song.
+
+```spl alone
+film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
+say song.film.scenes.length
+```
+
+```result
+2
+```
+
+See also: [`film.link`](cmd-video.md#film-link), [`film.add`](cmd-video.md#film-add).
+
+## film.move
+
+```text
+film.move i=WHOLE [from=MAP] to=WHOLE
+```
+
+Moves scene `i` to another place in the film.
+
+Table: Arguments of film.move
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
+| `to` | whole number | Yes |  |  | The place it goes to, counted from 0. |
+
+Needs: a film that has its own scenes. Changes: the film.
+
+```spl alone
+film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
+film.move i=0 to=1
+say song.film.scenes[0].name
+```
+
+```result
+VERSE
+```
+
+See also: [`film.dup`](cmd-video.md#film-dup).
+
+## film.own
+
+```text
+film.own i=WHOLE [from=MAP] [on=TRUE]
+```
+
+Gives a section a picture of its own, begun from the one its scene has, so that a change shows in this section only. Used again, it goes back to the scene's picture.
+
+Table: Arguments of film.own
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
+| `on` | true or false | No |  |  | `true` makes the picture its own, `false` goes back to the scene's. Without it, the command switches. |
+
+Needs: a film that follows the music. Changes: the picture of the section.
+
+```spl alone
+film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
+film.link
+film.own i=0
+say song.sections[0].picture.name
+```
+
+```result
+INTRO
+```
+
+See also: [`film.link`](cmd-video.md#film-link).
+
+## film.put
+
+```text
+film.put i=WHOLE [from=MAP] thing=MAP
+```
+
+Puts a thing in a scene, over the others of its layer: words, a photo, a clip, a pattern or a solid.
+
+Table: Arguments of film.put
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
+| `thing` | map | Yes |  |  | The thing: a map with its `kind`, such as `"TEXT"`, and its settings, such as `text` and `layer`. A thing with no `id`, or one in use, gets a new one. |
+
+Changes: the film, or the picture of the scene.
+
+Errors: A thing needs a `kind`. A scene holds 256 things at most.
+
+```spl alone
+film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
+film.put i=0 thing={kind:"TEXT",name:"Title",text:"HELLO",layer:0}
+say song.film.scenes[0].objects[0].id
+```
+
+```result
+o1
+```
+
+See also: [`film.thingSet`](cmd-video.md#film-thingset), [`film.thingRemove`](cmd-video.md#film-thingremove).
+
+## film.remove
+
+```text
+film.remove i=WHOLE [from=MAP]
+```
+
+Takes scene `i` out of the film.
+
+Table: Arguments of film.remove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
+
+Needs: a film that has its own scenes, and more than one. Changes: the film.
+
+Errors: A film keeps one scene at least.
+
+```spl alone
+film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
+film.remove i=0
+say song.film.scenes.length
+```
+
+```result
+1
+```
+
+See also: [`film.add`](cmd-video.md#film-add).
+
+## film.set
+
+```text
+film.set i=WHOLE [from=MAP] set=MAP
+```
+
+Sets what a scene is: its name, its background colour, its colour and how many bars it lasts.
+
+Table: Arguments of film.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
+| `set` | map | Yes |  |  | The settings: `name`, `bg`, `color` and `bars`. `bars` is 1 to 32. |
+
+Changes: the film; for a film that follows the music, the scene or the section's picture.
+
+Errors: A film that follows the music takes its length from the section, so `bars` is refused.
+
+```spl alone
+film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
+film.set i=1 set={bg:"#102030", bars:16}
+say song.film.scenes[1].bars
+```
+
+```result
+16
+```
+
+See also: [`film.change`](cmd-video.md#film-change).
+
+## film.thingDup
+
+```text
+film.thingDup i=WHOLE id=ANY [from=MAP]
+```
+
+Copies a thing and puts the copy over it, a little to one side, with Copy at the end of its name.
+
+Table: Arguments of film.thingDup
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
+| `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
+
+Needs: a scene with the thing. Changes: the film, or the picture of the scene.
+
+```spl alone
+film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
+film.put i=0 thing={kind:"TEXT",name:"Title",text:"HELLO",layer:0}
+film.thingDup i=0 id=0
+say song.film.scenes[0].objects[1].name
+```
+
+```result
+Title Copy
+```
+
+See also: [`film.thingRemove`](cmd-video.md#film-thingremove).
+
+## film.thingOrder
+
+```text
+film.thingOrder i=WHOLE id=ANY [from=MAP] dir=WHOLE
+```
+
+Brings a thing over the others, or puts it behind them. Past the last of its layer, it goes on to the next layer.
+
+Table: Arguments of film.thingOrder
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
+| `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
+| `dir` | whole number | Yes | -1 or 1 |  | 1 brings it forward and -1 puts it back. |
+
+Needs: a scene with the thing. Changes: the film, or the picture of the scene.
+
+```spl alone
+film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
+film.put i=0 thing={kind:"TEXT",name:"Title",text:"HELLO",layer:0}
+film.put i=0 thing={kind:"TEXT",name:"Sub",text:"WORLD",layer:0}
+film.thingOrder i=0 id=0 dir=1
+say song.film.scenes[0].objects[1].name
+```
+
+```result
+Title
+```
+
+See also: [`film.layer`](cmd-video.md#film-layer).
+
+## film.thingRemove
+
+```text
+film.thingRemove i=WHOLE id=ANY [from=MAP]
+```
+
+Takes a thing out of a scene.
+
+Table: Arguments of film.thingRemove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
+| `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
+
+Needs: a scene with the thing. Changes: the film, or the picture of the scene.
+
+```spl alone
+film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
+film.put i=0 thing={kind:"TEXT",name:"Title",text:"HELLO",layer:0}
+film.thingRemove i=0 id=0
+say len(song.film.scenes[0].objects)
+```
+
+```result
+0
+```
+
+See also: [`film.put`](cmd-video.md#film-put).
+
+## film.thingSet
+
+```text
+film.thingSet i=WHOLE id=ANY [from=MAP] set=MAP
+```
+
+Sets what a thing is: where it stands at the start and at the end, its colour, blend, text, speed and fades, and the settings of its kind.
+
+Table: Arguments of film.thingSet
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
+| `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
+| `set` | map | Yes |  |  | The settings, such as `text`, `color`, `fadeIn`, or `start` and `end` with `x`, `y`, `scale`, `rot` and `opacity`. `start` and `end` change only the fields given. |
+
+Needs: a scene with the thing. Changes: the film, or the picture of the scene.
+
+Errors: The `id` of a thing cannot be changed.
+
+```spl alone
+film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
+film.put i=0 thing={kind:"TEXT",name:"Title",text:"HELLO",layer:0}
+film.thingSet i=0 id=0 set={text:"GOODBYE", fadeIn:2}
+say song.film.scenes[0].objects[0].text
+```
+
+```result
+GOODBYE
+```
+
+See also: [`film.thingSwap`](cmd-video.md#film-thingswap).
+
+## film.thingShow
+
+```text
+film.thingShow i=WHOLE id=ANY [from=MAP] [on=TRUE]
+```
+
+Shows a thing, or hides it.
+
+Table: Arguments of film.thingShow
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
+| `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
+| `on` | true or false | No |  |  | `true` shows, `false` hides. Without it, the command switches to the other. |
+
+Needs: a scene with the thing. Changes: the film, or the picture of the scene.
+
+```spl alone
+film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
+film.put i=0 thing={kind:"TEXT",name:"Title",text:"HELLO",layer:0}
+film.thingShow i=0 id=0 on=false
+say song.film.scenes[0].objects[0].visible
+```
+
+```result
+false
+```
+
+See also: [`film.layer`](cmd-video.md#film-layer).
+
+## film.thingSwap
+
+```text
+film.thingSwap i=WHOLE id=ANY [from=MAP] thing=MAP
+```
+
+Puts another thing in the place of one. Where it stands, its colour and how it comes and goes stay.
+
+Table: Arguments of film.thingSwap
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
+| `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
+| `thing` | map | Yes |  |  | The new thing: a map with its `kind` and its settings. |
+
+Needs: a scene with the thing. Changes: the film, or the picture of the scene.
+
+> **Note:** The text, font and speed stay only when the new thing is of the same kind.
+
+```spl alone
+film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
+film.put i=0 thing={kind:"TEXT",name:"Title",text:"HELLO",layer:0}
+film.thingSwap i=0 id=0 thing={kind:"RING",name:"Ring"}
+say song.film.scenes[0].objects[0].kind
+```
+
+```result
+RING
+```
+
+See also: [`film.thingSet`](cmd-video.md#film-thingset).
 
 ## vid.a
 

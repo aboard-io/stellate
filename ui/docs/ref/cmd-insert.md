@@ -36,6 +36,7 @@ Table: Commands on this page
 | [`insert.param`](#insert-param) | Sets one setting of an insert. |
 | [`insert.path`](#insert-path) | Moves the first three settings of an insert along a path in each pass of the pattern. |
 | [`insert.prog`](#insert-prog) | Chooses the design that a USER insert runs. |
+| [`insert.program`](#insert-program) | Plays a track through an effect written in SPL. |
 | [`insert.remove`](#insert-remove) | Takes an insert out. |
 | [`insert.type`](#insert-type) | Changes an insert to another kind in the same place. |
 | [`insert.wander`](#insert-wander) | Moves the first three settings of an insert along a random path, once in each pass of the pattern. |
@@ -43,7 +44,7 @@ Table: Commands on this page
 ## insert.add
 
 ```text
-insert.add [t=WHOLE] type=TEXT [pad=WHOLE] [g=WHOLE] [loss=WHOLE]
+insert.add [t=WHOLE] type=TEXT [slot=WHOLE] [pad=WHOLE] [g=WHOLE] [loss=WHOLE]
 ```
 
 Adds an insert after the ones that are already there.
@@ -54,6 +55,7 @@ Table: Arguments of insert.add
 | --- | --- | --- | --- | --- | --- |
 | `t` | whole number | No |  |  | The track, counted from 0. |
 | `type` | string | Yes |  |  | The kind of insert, such as `"COMPRESSOR"` or `"TAPE ECHO"`. |
+| `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
 | `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
@@ -519,10 +521,45 @@ song.tracks[2].inserts[0].prog: was 0, now -1
 
 See also: [`studio.put`](cmd-room.md#studio-put), [`insert.add`](cmd-insert.md#insert-add).
 
+## insert.program
+
+```text
+insert.program prog=WHOLE|MAP [t=WHOLE] [slot=WHOLE] [p=LIST] [g=WHOLE] [loss=WHOLE]
+```
+
+Plays a track through an effect written in SPL. The effect goes in the first empty place, or the one named.
+
+Table: Arguments of insert.program
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `prog` | whole number or map | Yes |  |  | The program: the number of one of the song's designs, or the whole program as a map. |
+| `t` | whole number | No |  |  | The track, counted from 0. |
+| `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
+| `p` | list | No | 0 to 127 for each |  | Its knobs, each 0 to 127. Without them, the ones the program starts with. |
+| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
+
+Needs: a design that is a working music effect. Changes: the inserts, and the programs of the song when `prog` is a map.
+
+Errors: `insert.program REFUSED` when no track, group or loop is named, the program is not a music effect, all 3 places are full, or the song holds 64 programs.
+
+```spl alone
+design.new factory=0
+insert.program t=2 prog=0 p=[40, 50, 60, 70]
+say song.tracks[2].inserts[0].type
+```
+
+```result
+USER
+```
+
+See also: [`insert.add`](cmd-insert.md#insert-add), [`design.new`](cmd-design.md#design-new).
+
 ## insert.remove
 
 ```text
-insert.remove [slot=WHOLE] [t=WHOLE] [pad=WHOLE] [g=WHOLE] [loss=WHOLE]
+insert.remove [slot=WHOLE] [t=WHOLE] [keep=TRUE] [pad=WHOLE] [g=WHOLE] [loss=WHOLE]
 ```
 
 Takes an insert out. The ones after it move up a place.
@@ -533,6 +570,7 @@ Table: Arguments of insert.remove
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
 | `t` | whole number | No |  |  | The track, counted from 0. |
+| `keep` | true or false | No |  |  | `true` leaves the place empty, so the inserts after it stay where they are. Without it, they move up. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
 | `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
@@ -551,7 +589,7 @@ See also: [`insert.bypass`](cmd-insert.md#insert-bypass), [`insert.move`](cmd-in
 ## insert.type
 
 ```text
-insert.type [slot=WHOLE] [t=WHOLE] value=WHOLE [pad=WHOLE] [g=WHOLE] [loss=WHOLE]
+insert.type [slot=WHOLE] [t=WHOLE] value=WHOLE|TEXT [pad=WHOLE] [g=WHOLE] [loss=WHOLE]
 ```
 
 Changes an insert to another kind in the same place. It keeps its mix, and its other settings go back to the start.
@@ -562,7 +600,7 @@ Table: Arguments of insert.type
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
 | `t` | whole number | No |  |  | The track, counted from 0. |
-| `value` | whole number | Yes |  |  | The new kind, by name or by its place in the list, counted from 0. |
+| `value` | whole number or string | Yes |  |  | The new kind, by name or by its place in the list, counted from 0. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
 | `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |

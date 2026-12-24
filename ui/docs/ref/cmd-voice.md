@@ -1940,7 +1940,7 @@ See also: [`voice.engine`](cmd-voice.md#voice-engine), [`voice.singers`](cmd-voi
 ## voice.singers
 
 ```text
-voice.singers value=NUMBER
+voice.singers [k=WHOLE] value=NUMBER
 ```
 
 Sets how many singers each voice has.
@@ -1949,7 +1949,8 @@ Table: Arguments of voice.singers
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 1 to 4 | 1 | The number of singers. |
+| `k` | whole number | No |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
+| `value` | number | Yes | 1 to 4 |  | The number of singers. |
 
 Needs: a VOICE operator.
 

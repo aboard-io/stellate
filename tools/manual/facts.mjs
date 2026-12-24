@@ -13,7 +13,7 @@ const lower = s => String(s).toLowerCase();
 
 /** the command pages: a page's name, its title and the starts of the ids on it (the longest start that fits wins) */
 export const COMMAND_PAGES = [
-  ['song', 'Song and file commands', ['song', 'file', 'files', 'disk', 'init', 'memory', 'limits', 'edit']],
+  ['song', 'Song and file commands', ['song', 'file', 'files', 'disk', 'init', 'memory', 'limits', 'edit', 'tempo']],
   ['view', 'View and page commands', ['view', 'go', 'app', 'dialog', 'list', 'machine', 'library', 'icon', 'text', 'patch']],
   ['transport', 'Transport and performance commands', ['transport', 'perform', 'play', 'keys', 'jam', 'follow', 'groove']],
   ['pattern', 'Pattern and note commands', ['pattern', 'note', 'notes', 'roll', 'step', 'phrase', 'rhythm', 'cell']],
@@ -30,7 +30,7 @@ export const COMMAND_PAGES = [
   ['voice', 'Voice commands', ['voice']],
   ['words', 'Lyric commands', ['words']],
   ['sample', 'Sample commands', ['sample']],
-  ['audio', 'Audio track commands', ['audio', 'aud']],
+  ['audio', 'Audio track commands', ['audio', 'aud', 'clip', 'comp']],
   ['chord', 'Chord and progression commands', ['chord', 'chords', 'prog', 'pop']],
   ['arrange', 'Arrangement commands', ['arrange', 'scene', 'section', 'form', 'place', 'remix']],
   ['automation', 'Automation commands', ['auto', 'lane']],
@@ -40,7 +40,7 @@ export const COMMAND_PAGES = [
   ['band', 'Band and composer commands', ['band']],
   ['design', 'Design commands', ['design']],
   ['design-genre', 'Genre design commands', ['design.genre']],
-  ['video', 'Video commands', ['vid']],
+  ['video', 'Video commands', ['vid', 'film']],
   ['motion', 'Motion commands', ['motion']],
   ['paint', 'Paint commands', ['paint']],
   ['room', 'Room and studio commands', ['room', 'studio', 'setup']],

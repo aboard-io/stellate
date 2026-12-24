@@ -104,6 +104,20 @@
     "op.kind",
     "sound"
    ]
+  },
+  "patch.set": {
+   "about": "Sets several places of the sound of the track in one step.",
+   "args": {
+    "fields": "The places to set: a list of pairs, each the name of a place, such as `\"cut\"`, and its value. A pair may give a path in place of a name."
+   },
+   "needs": "a track with a sound of its own",
+   "changes": "the sound of the track",
+   "errors": "`patch.set REFUSED` when the track has no sound of its own, or a field is not a pair.",
+   "notes": "A place that already has the value is left as it is.",
+   "example": "track.select t=2\npatch.set fields=[[\"cut\", 40], [\"res\", 30]]\nsay song.tracks[2].patch.cut",
+   "see": [
+    "sound.put"
+   ]
   }
  }
 }

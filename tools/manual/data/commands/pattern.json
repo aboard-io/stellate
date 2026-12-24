@@ -24,8 +24,11 @@
  "commands": {
   "cell.copyNotes": {
    "about": "Copies the pattern that a track plays in a section, and opens the copy in the note editor. The section plays the copy from then on, and the other sections keep the original.",
-   "changes": "the track's list of patterns, its current pattern, and the scene of the section",
+   "args": {
+    "open": "`true`, or leaving it out, opens the copy in the note editor. `false` makes them and leaves the page as it is."
+   },
    "needs": "a pattern in that section, and fewer than 64 patterns on the track. An audio track has none to copy",
+   "changes": "the track's list of patterns, its current pattern, and the scene of the section",
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\ncell.copyNotes k=0 t=2",
    "see": [
     "cell.editNotes",
@@ -49,8 +52,12 @@
   },
   "cell.newNotes": {
    "about": "Adds an empty pattern to a track, puts it in a section and opens it in the note editor. The pattern is as long as the section, up to 64 steps, and repeats if the section is longer.",
-   "changes": "the track's list of patterns, its current pattern, and the scene of the section",
+   "args": {
+    "len": "The length in steps, 1 to 256. Without it, the length of the section, up to 64 steps.",
+    "open": "`true`, or leaving it out, opens the new notes in the note editor. `false` makes them and leaves the page as it is."
+   },
    "needs": "fewer than 64 patterns on the track, and room for a scene when `alone` is `true`. A song holds 64 scenes",
+   "changes": "the track's list of patterns, its current pattern, and the scene of the section",
    "example": "cell.newNotes k=0 t=5",
    "see": [
     "cell.copyNotes",
@@ -111,7 +118,11 @@
    "args": {
     "s": "The new first step. A step past the end of the pattern becomes the last step.",
     "n": "The new key, 0 to 127, or the pad, 0 to 7, on a drum track.",
-    "l": "The new length in steps, 1 or more."
+    "l": "The new length in steps, 1 or more.",
+    "o": "How far off its step the note starts, in hundredths of a step. A note a little late is `o=20`, and one a little early `o=-20`."
+   },
+   "ranges": {
+    "o": "-50 to 50"
    },
    "errors": "`note.edit REFUSED` when the pattern has no note `i`",
    "example": "track.select t=1\nnote.add notes=[{s: 0, n: 36, l: 4}, {s: 8, n: 43, l: 4}]\nnote.edit i=1 s=10 l=2",
@@ -292,7 +303,8 @@
   "pattern.queue": {
    "about": "Chooses the pattern that any track plays, without selecting the track. While the song plays, the pattern changes at the next bar.",
    "args": {
-    "value": "The pattern of that track, counted from 0."
+    "value": "The pattern of that track, counted from 0.",
+    "light": "`true` queues the pattern with the engine only, and leaves the song's choice of pattern alone."
    },
    "ranges": {
     "value": "a pattern of the track"
@@ -592,6 +604,179 @@
    "see": [
     "step.accent",
     "note.add"
+   ]
+  },
+  "note.chord": {
+   "about": "Adds the notes of a chord of the scale at a step, on the selected track, and selects them.",
+   "args": {
+    "n": "The root, as a key number: 60 is middle C.",
+    "s": "The step the chord starts at, counted from 0.",
+    "l": "The length of each note, in steps. The default is 4.",
+    "v": "The velocity of each note, 1 to 127. The default is 96.",
+    "shape": "The chord: `\"NOTE\"`, `\"TRIAD\"`, `\"SEVENTH\"`, `\"SUS\"`, `\"OPEN\"`, `\"OCTAVE\"` or `\"POWER\"`. The default is `\"TRIAD\"`."
+   },
+   "ranges": {
+    "n": "0 to 127",
+    "shape": "NOTE, TRIAD, SEVENTH, SUS, OPEN, OCTAVE, POWER"
+   },
+   "needs": "a track that is not DRUMS",
+   "changes": "the notes of the pattern",
+   "errors": "`note.chord REFUSED` on a drum track, when the step is past the end of the pattern, or when the scale has no whole chord on this root.",
+   "notes": "The other notes of the chord come from the scale of the song, so the same root gives a minor chord in a minor key.",
+   "example": "track.select t=2\nnote.chord n=60 s=0 shape=\"SEVENTH\" l=8 v=90\nsay len(song.tracks[2].patterns[0].notes)",
+   "see": [
+    "note.add",
+    "sel.set"
+   ]
+  },
+  "note.join": {
+   "about": "Joins a note to the next note at its pitch: it is held until the next one ends, and the next one is taken away.",
+   "needs": "a note that has a later note at the same pitch",
+   "changes": "the notes of the pattern",
+   "errors": "`note.join REFUSED` on a drum track, or when no later note has this pitch.",
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 60, l: 4}]\nnote.join i=0\nsay song.tracks[2].patterns[0].notes[0].l",
+   "see": [
+    "note.split"
+   ]
+  },
+  "note.split": {
+   "about": "Cuts a note in two at a step. The second part has the pitch and settings of the first.",
+   "args": {
+    "at": "The step to cut at. It is inside the note, and a part of a step is rounded to a whole one."
+   },
+   "needs": "a note that is long enough to cut",
+   "changes": "the notes of the pattern",
+   "errors": "`note.split REFUSED` on a drum track, or when `at` is not inside the note.",
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 8}]\nnote.split i=0 at=4\nsay len(song.tracks[2].patterns[0].notes)",
+   "see": [
+    "note.join"
+   ]
+  },
+  "notes.erase": {
+   "about": "Removes several notes at once. The notes still selected stay selected.",
+   "args": {
+    "idxs": "The notes to remove, each by its number in the pattern."
+   },
+   "changes": "the notes of the pattern",
+   "errors": "`notes.erase REFUSED` when the list is empty or names a note that is not there.",
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 63, l: 4, v: 100}, {s: 8, n: 67, l: 4, v: 100}]\nnotes.erase idxs=[0, 2]\nsay len(song.tracks[2].patterns[0].notes)",
+   "see": [
+    "note.remove",
+    "sel.delete"
+   ]
+  },
+  "notes.put": {
+   "about": "Writes a list of notes in place of all the notes of the pattern.",
+   "args": {
+    "notes": "The notes: each a map with `s`, `n` and, if wanted, `l` and `v`. An empty list clears the pattern."
+   },
+   "changes": "the notes of the pattern; nothing is selected after it",
+   "errors": "`notes.put REFUSED` when a note has a step under 0 or past 255, or a key outside 0 to 127.",
+   "example": "track.select t=2\nnotes.put notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 8, n: 67, l: 4, v: 90}]\nsay len(song.tracks[2].patterns[0].notes)",
+   "see": [
+    "note.add",
+    "pattern.put"
+   ]
+  },
+  "notes.set": {
+   "about": "Changes what is given of several notes at once, and leaves the rest of each note as it was.",
+   "args": {
+    "to": "The changes: a list of pairs, each the number of a note and a map of what to set. The map may have `s`, `n`, `l`, `v`, `o`, `p`, `r`, `rv`, `a`, `g`, `c` and `f`. [Notes and the note editor](../notes.md) says what each is."
+   },
+   "changes": "the notes of the pattern",
+   "errors": "`notes.set REFUSED` when a pair names a note that is not there.",
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 63, l: 4, v: 100}, {s: 8, n: 67, l: 4, v: 100}]\nnotes.set to=[[0, {v: 60}], [2, {v: 127, o: 20}]]\nsay song.tracks[2].patterns[0].notes[2].v",
+   "see": [
+    "note.edit",
+    "sel.velocity"
+   ]
+  },
+  "pattern.double": {
+   "about": "Makes the pattern twice as long, with its notes again in the second half.",
+   "needs": "a pattern of 128 steps or less",
+   "changes": "the length and the notes of the pattern",
+   "errors": "`pattern.double REFUSED` when the pattern would be longer than 256 steps.",
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 63, l: 4, v: 100}, {s: 8, n: 67, l: 4, v: 100}]\npattern.double\nsay song.tracks[2].patterns[0].len",
+   "see": [
+    "pattern.dup",
+    "pattern.new"
+   ]
+  },
+  "pattern.put": {
+   "about": "Puts a whole pattern in the place of the pattern in front: its notes, its lanes and its length. The pattern in front keeps its name.",
+   "args": {
+    "pattern": "The pattern: a map with a list of `notes`, and, if wanted, `lanes` and `len`."
+   },
+   "changes": "the pattern; nothing is selected after it",
+   "errors": "`pattern.put REFUSED` when the map has no list of notes.",
+   "example": "track.select t=2\npattern.put pattern={len: 16, notes: [{s: 0, n: 60, l: 4, v: 100}]}\nsay song.tracks[2].patterns[0].len",
+   "see": [
+    "notes.put",
+    "pattern.dup"
+   ]
+  },
+  "roll.brush": {
+   "about": "Chooses the brush in the note editor: it paints notes along the grid as the pointer moves.",
+   "changes": "the tool of the note editor, not the song",
+   "example": "roll.brush",
+   "see": [
+    "roll.draw",
+    "roll.eraser"
+   ]
+  },
+  "roll.eraser": {
+   "about": "Chooses the eraser in the note editor: dragging over notes removes them.",
+   "changes": "the tool of the note editor, not the song",
+   "example": "roll.eraser",
+   "see": [
+    "roll.brush",
+    "note.remove"
+   ]
+  },
+  "roll.glue": {
+   "about": "Chooses the glue in the note editor: clicking a note joins it to the next one at its pitch.",
+   "changes": "the tool of the note editor, not the song",
+   "example": "roll.glue",
+   "see": [
+    "note.join",
+    "roll.scissors"
+   ]
+  },
+  "roll.loudness": {
+   "about": "Chooses the loudness tool in the note editor: dragging a note up or down changes its velocity.",
+   "changes": "the tool of the note editor, not the song",
+   "example": "roll.loudness",
+   "see": [
+    "sel.velocity",
+    "roll.draw"
+   ]
+  },
+  "roll.scissors": {
+   "about": "Chooses the scissors in the note editor: clicking inside a note cuts it there.",
+   "changes": "the tool of the note editor, not the song",
+   "example": "roll.scissors",
+   "see": [
+    "note.split",
+    "roll.glue"
+   ]
+  },
+  "roll.snap": {
+   "about": "Sets the grid that drawing and moving keep to, in steps.",
+   "args": {
+    "value": "The grid in steps. 0 turns it off."
+   },
+   "ranges": {
+    "value": "0 to 64"
+   },
+   "units": {
+    "value": "steps"
+   },
+   "changes": "the note editor, not the song",
+   "errors": "`roll.snap REFUSED` when the value is under 0 or over 64.",
+   "example": "roll.snap value=4",
+   "see": [
+    "roll.draw",
+    "sel.move"
    ]
   }
  }

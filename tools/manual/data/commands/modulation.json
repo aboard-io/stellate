@@ -239,7 +239,9 @@
    "args": {
     "src": "The source, by its name, such as `\"LFO 1\"`, `\"VELOCITY\"` or `\"MOD WHEEL\"`, or by its number.",
     "dst": "The destination, by its name, such as `\"CUTOFF\"`, `\"PITCH\"` or `\"PAN\"`.",
-    "amt": "The amount. Less than 0 turns the movement upside down."
+    "amt": "The amount. Less than 0 turns the movement upside down.",
+    "one": "`true` makes this the only route to the destination: the others to it are taken away. With an amount of 0, the route goes.",
+    "lfo": "Settings for the LFO the route comes from, by name, such as `rate` or `shape`. It is used when the source is an LFO."
    },
    "ranges": {
     "amt": "-100 to 100"
@@ -555,6 +557,75 @@
     "paths.lay",
     "paths.new",
     "filter.wander"
+   ]
+  },
+  "env.put": {
+   "about": "Sets an envelope whole: its times, or its points.",
+   "args": {
+    "where": "Whose envelope: `\"menv\"` is the mod envelope of the sound, `\"op\"` the envelope of an operator, and `\"morph\"` the morph envelope of an operator.",
+    "k": "The operator, 0 for A to 3 for D. The mod envelope has none, so it is not used with `\"menv\"`.",
+    "env": "The envelope: a map with `a`, `d`, `s` and `r`, the times in milliseconds, or its points. What it does not give stays."
+   },
+   "ranges": {
+    "where": "menv, op, morph"
+   },
+   "needs": "a sound with that envelope",
+   "changes": "the envelope",
+   "errors": "`env.put REFUSED` when `where` is not one of the three, or there is no such operator.",
+   "example": "track.select t=2\nenv.put where=\"menv\" k=0 env={a: 20, d: 400}\nsay song.tracks[2].patch.menv",
+   "see": [
+    "env.shape"
+   ]
+  },
+  "env.shape": {
+   "about": "Draws an envelope as one of the ready shapes. Without a shape, it goes back to the times a, d, s and r.",
+   "args": {
+    "where": "Whose envelope: `\"menv\"` is the mod envelope of the sound, `\"op\"` the envelope of an operator, and `\"morph\"` the morph envelope of an operator.",
+    "k": "The operator, 0 for A to 3 for D. The mod envelope has none, so it is not used with `\"menv\"`.",
+    "shape": "A ready shape: `\"pluck\"`, `\"swell\"`, `\"tail30\"`, `\"pulse\"`, `\"bounce\"` or `\"stair\"`."
+   },
+   "ranges": {
+    "where": "menv, op, morph",
+    "shape": "pluck, swell, tail30, pulse, bounce, stair"
+   },
+   "needs": "a sound with that envelope",
+   "changes": "the envelope",
+   "errors": "`env.shape REFUSED` when the shape has no such name, or there is no such operator.",
+   "example": "track.select t=2\nenv.shape where=\"op\" k=0 shape=\"pluck\"",
+   "see": [
+    "env.put"
+   ]
+  },
+  "lfo.put": {
+   "about": "Sets several settings of an LFO at once. What it does not give stays.",
+   "args": {
+    "k": "The LFO, counted from 0: 0 is LFO 1.",
+    "lfo": "The settings, by name: `shape`, `rate`, `depth`, `delay`, `div`, `glide` and others."
+   },
+   "ranges": {
+    "k": "0 to 3"
+   },
+   "needs": "a track that is not AUDIO",
+   "changes": "the LFO of the sound",
+   "errors": "`lfo.put REFUSED` when `k` is not 0 to 3, or the track is AUDIO.",
+   "notes": "An LFO is heard only when a route uses it.",
+   "example": "track.select t=2\nlfo.put k=0 lfo={shape: 1, rate: 40}\nsay song.tracks[2].patch.lfo[0].rate",
+   "see": [
+    "mod.wire"
+   ]
+  },
+  "mod.sweep": {
+   "about": "Makes an operator move through its cube by itself, each side at a slow rate of its own. Used again, it takes the routes away.",
+   "args": {
+    "k": "The operator, 0 for A to 3 for D."
+   },
+   "needs": "an operator",
+   "changes": "the LFOs and the routes of the sound",
+   "errors": "`mod.sweep REFUSED` when there is no such operator.",
+   "example": "track.select t=2\nmod.sweep k=0",
+   "see": [
+    "op.point",
+    "mod.wire"
    ]
   }
  }

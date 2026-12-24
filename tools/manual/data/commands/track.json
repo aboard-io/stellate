@@ -252,12 +252,16 @@
   "track.add": {
    "about": "Adds a track at the end of the song and selects it. Its name is its kind and its number, such as `POLY 8`.",
    "args": {
-    "mode": "The kind of track: 0 is POLY, which plays chords, 1 is MONO, which plays one note at a time, and 3 is a drum track with eight pads."
+    "mode": "The kind of track: 0 is POLY, which plays chords, 1 is MONO, which plays one note at a time, 3 is a drum track with eight pads, and 4 is an AUDIO track for recordings.",
+    "kind": "A track with a sound of its own ready: `\"KEYS\"` is a grand piano, `\"DRUMS\"` the drum kit the song has or eight pads, and `\"VOICE\"` a singer with words. It is used in place of `mode`.",
+    "apart": "`true` leaves the new track out of every scene, so no section plays it yet."
    },
    "ranges": {
-    "mode": "0, 1, 3"
+    "mode": "0, 1, 3, 4",
+    "kind": "KEYS, DRUMS, VOICE"
    },
    "needs": "fewer than 16 tracks in the song",
+   "errors": "`track.add REFUSED` when the song has 16 tracks, or when `kind` is not one of the three.",
    "example": "track.select t=7\ntrack.remove\ntrack.add mode=1",
    "see": [
     "track.addPreset",
@@ -270,7 +274,8 @@
    "about": "Adds a track that plays a sound or a drum kit from the library. The track has the name of the preset, and a bass or a lead makes a MONO track.",
    "args": {
     "kind": "`\"kit\"` for a drum kit, or `\"patch\"` for a sound.",
-    "name": "The name of the preset, in capitals as the library shows it."
+    "name": "The name of the preset, in capitals as the library shows it.",
+    "as": "The name of the track, up to 10 letters. Without it, the name of the preset."
    },
    "ranges": {
     "kind": "kit, patch"
@@ -720,7 +725,9 @@
    "about": "Gives a track a studio as its instrument, such as the Drone Lab. The notes of the track then play it.",
    "args": {
     "id": "The studio: `\"drone\"` for the Drone Lab, or `\"s85\"` for Stellate 85.",
-    "preset": "One of the ready sounds of the studio, in capitals. Without it, the studio starts with its first sound."
+    "preset": "One of the ready sounds of the studio, in capitals. Without it, the studio starts with its first sound.",
+    "name": "The name of the track. Without it, the track keeps its own.",
+    "state": "Everything the studio is set to, as it keeps it. It is used in place of `preset`."
    },
    "example": "track.studio t=0 id=\"drone\" preset=\"BRONZE SHADOW\"",
    "see": [
@@ -955,6 +962,153 @@
    "see": [
     "zone.vhi",
     "zone.add"
+   ]
+  },
+  "group.drums": {
+   "about": "Sends the drum tracks that have no bus to a bus of their own, named DRUMS, with a compressor on it.",
+   "args": {
+    "t": "One drum track to send to the bus. Without it, every drum track that has no bus."
+   },
+   "needs": "a drum track that goes to the master, and room for a group when the song has no drum bus",
+   "changes": "the groups, and the output of the drum tracks",
+   "errors": "`group.drums REFUSED` when every drum track has a bus, or the song has 4 groups already.",
+   "notes": "When a drum bus is there, the drums go to it and no group is added.",
+   "example": "group.drums\nsay song.groups[0].name",
+   "see": [
+    "group.studio",
+    "track.out"
+   ]
+  },
+  "group.fbLoop": {
+   "about": "Sets how much of the group goes round again in its feedback loop. A limiter holds the loop.",
+   "args": {
+    "value": "How much, in percent. 0 is none."
+   },
+   "ranges": {
+    "value": "0 to 100"
+   },
+   "units": {
+    "value": "%"
+   },
+   "needs": "a group",
+   "changes": "the field `fbLoop` of the group",
+   "example": "group.add\ngroup.fbLoop g=0 value=30\nsay song.groups[0].fbLoop",
+   "see": [
+    "group.level",
+    "group.add"
+   ]
+  },
+  "group.out": {
+   "about": "Sets where a group plays into: the master, or a group after it.",
+   "args": {
+    "value": "0 is the master. 1 is the first group, 2 the second, and so on. It is a group after this one."
+   },
+   "ranges": {
+    "value": "0, or a group after this one"
+   },
+   "needs": "a group",
+   "changes": "the field `out` of the group",
+   "errors": "`group.out REFUSED` when the value is this group or one before it.",
+   "example": "group.add\ngroup.add\ngroup.out g=0 value=2\nsay song.groups[0].out",
+   "see": [
+    "track.out",
+    "group.add"
+   ]
+  },
+  "group.studio": {
+   "about": "Puts three buses in place of the groups there are: DRUMS, BASS and MUSIC. Each track is sent to its own.",
+   "changes": "the groups, and the output of every track",
+   "notes": "The groups that were there are lost. `edit.undo` brings them back.",
+   "example": "group.studio\nsay song.groups[2].name",
+   "see": [
+    "group.drums",
+    "group.add"
+   ]
+  },
+  "track.dynamics": {
+   "about": "Sets how far apart the loud and soft notes of the track are.",
+   "args": {
+    "value": "100 plays the notes as they are written, 0 makes them all alike, and 200 puts them twice as far apart."
+   },
+   "ranges": {
+    "value": "0 to 200"
+   },
+   "changes": "the field `dynamics` of the selected track",
+   "example": "track.select t=2\ntrack.dynamics value=60\nsay song.tracks[2].dynamics",
+   "see": [
+    "sel.velocity",
+    "track.level"
+   ]
+  },
+  "track.knobs": {
+   "about": "Sets several knobs of the instrument of a track in one step, when the instrument is a studio or a rack.",
+   "args": {
+    "set": "The knobs, a map from the name of each to its value, as `track.knob` takes them."
+   },
+   "needs": "a track whose instrument is a studio, with those knobs",
+   "changes": "the settings of the instrument",
+   "errors": "`track.knobs REFUSED` when the track has no studio, or a knob has no such name.",
+   "example": "track.studio t=0 id=\"drone\"\ntrack.knobs t=0 set={\"v1.level\": 20, \"weight\": 500}",
+   "see": [
+    "track.knob",
+    "track.studio"
+   ]
+  },
+  "track.lyric": {
+   "about": "Sets the words that a singing track takes, one for each note, where its notes have none of their own.",
+   "args": {
+    "value": "The words, in small letters, apart by spaces."
+   },
+   "needs": "a track that is not DRUMS",
+   "changes": "the field `lyric` of the selected track",
+   "example": "track.select t=6\ntrack.lyric value=\"oh river\"\nsay song.tracks[6].lyric",
+   "see": [
+    "track.word",
+    "words.flow"
+   ]
+  },
+  "track.mic": {
+   "about": "Chooses the microphone that a track is heard through. The song is mixed again so that it sits as the microphone hears it.",
+   "args": {
+    "value": "The name of the microphone: `\"Ribbon\"`, `\"Large condenser\"`, `\"Small omni\"`, `\"Stage dynamic\"`, `\"Carbon\"` or `\"Direct\"`. `\"OFF\"` leaves the track to the console.",
+    "near": "How near the microphone is, 0 to 30. Without it, the distance the microphone is made for.",
+    "t": "The track. Without it, the selected track."
+   },
+   "changes": "the field `mic` of the track, and the mix that follows from it",
+   "errors": "`track.mic REFUSED` when no microphone has that name.",
+   "example": "track.mic t=2 value=\"Ribbon\" near=2\nsay song.tracks[2].mic",
+   "see": [
+    "mix.console",
+    "mix.era"
+   ]
+  },
+  "track.word": {
+   "about": "Sets which word of the lyric the track sings next. 0 is the first.",
+   "args": {
+    "value": "The word, counted from 0."
+   },
+   "ranges": {
+    "value": "0 to 99999"
+   },
+   "needs": "a track that is not DRUMS",
+   "changes": "the field `word` of the selected track",
+   "example": "track.select t=6\ntrack.lyric value=\"oh river\"\ntrack.word value=1\nsay song.tracks[6].word",
+   "see": [
+    "track.lyric"
+   ]
+  },
+  "tuning.export": {
+   "about": "Saves the tuning as a Scala file, which other synthesizers read.",
+   "args": {
+    "where": "`\"song\"` for the tuning of the song, or `\"track\"` for the track's own tuning when it has one."
+   },
+   "ranges": {
+    "where": "song, track"
+   },
+   "why": "The file is handed to the browser to save, and a script has no page to save it.",
+   "see": [
+    "tuning.set",
+    "tuning.import"
    ]
   }
  }

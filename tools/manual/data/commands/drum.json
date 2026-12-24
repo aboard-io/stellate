@@ -15,6 +15,16 @@
  "commands": {
   "drum.hit": {
    "about": "Adds a hit on a step of the pattern, or removes the hit that is there. A new hit has a velocity of 100.",
+   "args": {
+    "on": "`true` puts a hit there, `false` takes it away. Without it, the step changes: a hit goes if there is one, and comes if there is none.",
+    "a": "1 accents the hit, 0 takes the accent off.",
+    "f": "A flam: a light stroke on the step, and the hit this many milliseconds after it. 0 is none.",
+    "v": "The velocity, 1 to 127. A new hit has 100."
+   },
+   "ranges": {
+    "a": "0 or 1",
+    "f": "0 to 60"
+   },
    "needs": "a selected track in DRUMS, and a step inside the pad's length",
    "example": "track.select t=0\nfor s in [0, 4, 8, 12]\n  drum.hit pad=0 s=s\nend",
    "see": [
@@ -35,6 +45,9 @@
   },
   "drum.accentStep": {
    "about": "Accents every hit on a step. When all of them have an accent already, it removes the accents.",
+   "args": {
+    "on": "`true` accents, and `false` takes the accent off. Without it, the hits are accented, or, when all are, the accent is taken off."
+   },
    "needs": "a hit on that step",
    "example": "track.select t=0\ndrum.hit pad=0 s=0\ndrum.hit pad=3 s=0\ndrum.accentStep s=0",
    "see": [
@@ -292,6 +305,93 @@
    "see": [
     "dnb.note",
     "dnb.pitch"
+   ]
+  },
+  "drum.clear": {
+   "about": "Removes every hit of a pad from the pattern.",
+   "needs": "a drum track with a hit on the pad",
+   "changes": "the notes of the pattern",
+   "errors": "`drum.clear REFUSED` when the pad has no hits.",
+   "example": "track.select t=0\ndrum.fill pad=0 every=4\ndrum.clear pad=0\nsay len(song.tracks[0].patterns[0].notes)",
+   "see": [
+    "drum.fill",
+    "drum.shift"
+   ]
+  },
+  "drum.euclid": {
+   "about": "Spreads a number of hits as evenly as it can along the row of a pad, in place of the hits it had.",
+   "args": {
+    "hits": "How many hits. It is no more than the steps of the row.",
+    "turn": "How many steps to turn the row to the left. The default is 0."
+   },
+   "ranges": {
+    "hits": "0 to the steps of the row"
+   },
+   "units": {
+    "turn": "steps"
+   },
+   "needs": "a drum track",
+   "changes": "the hits of the pad",
+   "errors": "`drum.euclid REFUSED` when `hits` is more than the steps of the row.",
+   "notes": "Hits on the beat are louder.",
+   "example": "track.select t=0\ndrum.euclid pad=2 hits=5\nsay len(song.tracks[0].patterns[0].notes)",
+   "see": [
+    "drum.fill",
+    "drum.shift"
+   ]
+  },
+  "drum.fill": {
+   "about": "Puts a hit every few steps along the row of a pad, in place of the hits it had.",
+   "args": {
+    "every": "The distance between hits, in steps.",
+    "from": "The step of the first hit. The default is 0.",
+    "v": "The velocity of every hit, 1 to 127. Without it, the hits on the beat are the loudest."
+   },
+   "ranges": {
+    "every": "1 or more"
+   },
+   "needs": "a drum track",
+   "changes": "the hits of the pad",
+   "errors": "`drum.fill REFUSED` on a track that is not DRUMS, or when `every` is under 1.",
+   "example": "track.select t=0\ndrum.fill pad=1 every=8 from=4 v=100\nsay len(song.tracks[0].patterns[0].notes)",
+   "see": [
+    "drum.euclid",
+    "drum.clear"
+   ]
+  },
+  "drum.shift": {
+   "about": "Moves every hit of a pad along the row. The last one comes round to the start.",
+   "args": {
+    "by": "How many steps later. A negative number is earlier."
+   },
+   "units": {
+    "by": "steps"
+   },
+   "needs": "a drum track with a hit on the pad",
+   "changes": "the steps of the hits",
+   "errors": "`drum.shift REFUSED` when the pad has no hits.",
+   "example": "track.select t=0\ndrum.fill pad=0 every=4\ndrum.shift pad=0 by=2\nsay song.tracks[0].patterns[0].notes[0].s",
+   "see": [
+    "drum.fill",
+    "drum.clear"
+   ]
+  },
+  "pad.whole": {
+   "about": "Tunes or shortens every operator of the selected pad at once, as far apart as they were.",
+   "args": {
+    "what": "`\"tune\"` sets the coarse tuning of the first operator, and moves the others by as much. `\"decay\"` sets the decay time of the first operator, and the others change in the same proportion.",
+    "value": "For `\"tune\"`, the tuning in semitones, from -48 to 48. For `\"decay\"`, the decay time in milliseconds."
+   },
+   "ranges": {
+    "what": "tune, decay"
+   },
+   "needs": "a drum pad that is selected",
+   "changes": "the operators of the pad",
+   "errors": "`pad.whole REFUSED` when the track is not DRUMS, or `what` is not tune or decay.",
+   "example": "track.select t=0\npad.whole what=\"tune\" value=3",
+   "see": [
+    "pad.level",
+    "drum.sound"
    ]
   }
  }

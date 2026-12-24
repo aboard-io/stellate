@@ -22,6 +22,7 @@ Table: Commands on this page
 | [`auto.mode`](#auto-mode) | Chooses whether a song lane replaces a setting or adds to it. |
 | [`auto.point`](#auto-point) | Adds a point to a song lane, or moves one. |
 | [`auto.pointDel`](#auto-pointdel) | Deletes a point from a song lane. |
+| [`auto.points`](#auto-points) | Draws a whole song lane at once, in place of the points it had. |
 | [`auto.preset`](#auto-preset) | Replaces the points of a song lane with a common shape over the whole song. |
 | [`auto.rec`](#auto-rec) | Turns the recording of movements on or off. |
 | [`auto.remove`](#auto-remove) | Deletes a song lane. |
@@ -29,6 +30,7 @@ Table: Commands on this page
 | [`lane.add`](#lane-add) | Adds a lane to the pattern of the selected track. |
 | [`lane.automate`](#lane-automate) | Adds a lane for a setting of a track to its current pattern, if the pattern has no such lane, and selects the lane. |
 | [`lane.clear`](#lane-clear) | Empties every step of a lane. |
+| [`lane.draw`](#lane-draw) | Draws the whole lane that moves one setting in the pattern of the selected track, and adds the lane if there is none. |
 | [`lane.dst`](#lane-dst) | Changes the setting that a lane moves. |
 | [`lane.humanize`](#lane-humanize) | Moves each value of a lane a small random amount up or down. |
 | [`lane.intensity`](#lane-intensity) | Sets how strong the shape of a lane is. |
@@ -47,7 +49,7 @@ Table: Commands on this page
 ## auto.add
 
 ```text
-auto.add [track=WHOLE] [param=TEXT] [label=TEXT]
+auto.add [track=WHOLE] [param=TEXT] [module=TEXT] [label=TEXT] [lo=NUMBER] [hi=NUMBER] [name=TEXT] [points=LIST]
 ```
 
 Adds a song lane for a setting. It starts with a rise over the whole song. If the song has a lane for the same setting, no second one is added.
@@ -58,7 +60,12 @@ Table: Arguments of auto.add
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | No |  |  | The track, counted from 0. Without it, the lane is for the selected track. The settings of the whole song do not use it. |
 | `param` | string | No |  |  | The setting. For a track: `"cutoff"`, `"res"`, `"drive"`, `"fenv"`, `"glide"`, `"width"`, `"level"`, `"pan"` or `"send"`. For the song: `"bpm"`, `"swing"`, `"master"`, `"vid.hue"` or `"vid.bright"`. Without it, the setting is `"cutoff"`. |
+| `module` | string | No |  |  | The part of the song the lane is in when it is no track: `"master"`, a bus or a send. |
 | `label` | string | No |  |  | A name for the lane, up to 24 characters. Without it, the name is the track and the setting. |
+| `lo` | number | No |  |  | The value of the setting where the lane is at 0. Without it, the lane covers the range the setting has. |
+| `hi` | number | No |  |  | The value of the setting where the lane is at 1. Without it, the lane covers the range the setting has. |
+| `name` | string | No |  |  | The name of the lane, up to 24 characters. Without it, the track and the setting. |
+| `points` | list | No |  |  | The points to start from: each a map with `bar`, `val` and, if wanted, `curve`. Without them, the lane rises over the song. |
 
 > **Note:** The command does not check the name of the setting. A lane with a wrong name does nothing.
 
@@ -213,6 +220,37 @@ song.automation[0].points length: was 3, now 2
 ```
 
 See also: [`auto.point`](cmd-automation.md#auto-point), [`auto.clear`](cmd-automation.md#auto-clear).
+
+## auto.points
+
+```text
+auto.points id=TEXT points=LIST
+```
+
+Draws a whole song lane at once, in place of the points it had.
+
+Table: Arguments of auto.points
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | The song lane, such as `"a1"`. |
+| `points` | list | Yes | 1 to 256 points |  | The points: a list of maps with `bar`, a `val` from 0 to 1, and, if wanted, a `curve` to the next point. 1 to 256 points. They are put in order of bar. |
+
+Needs: a song lane. Changes: the points of the lane.
+
+Errors: `auto.points REFUSED` when the lane does not exist, or there are no points or more than 256.
+
+```spl alone
+auto.add track=2 param="cutoff"
+auto.points id="a1" points=[{bar: 0, val: 0.2}, {bar: 8, val: 0.9, curve: "smooth"}]
+say song.automation[0].points
+```
+
+```result
+[{bar: 0, val: 0.2, curve: "linear"}, {bar: 8, val: 0.9, curve: "smooth"}]
+```
+
+See also: [`auto.point`](cmd-automation.md#auto-point), [`auto.preset`](cmd-automation.md#auto-preset).
 
 ## auto.preset
 
@@ -401,6 +439,40 @@ and 12 more changes
 ```
 
 See also: [`lane.remove`](cmd-automation.md#lane-remove), [`lane.set`](cmd-automation.md#lane-set).
+
+## lane.draw
+
+```text
+lane.draw dst=TEXT [vals=LIST] [points=LIST]
+```
+
+Draws the whole lane that moves one setting in the pattern of the selected track, and adds the lane if there is none.
+
+Table: Arguments of lane.draw
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `dst` | string | Yes |  |  | The setting that the lane moves, such as `"CUTOFF"` or `"SEND A"`. |
+| `vals` | list | No |  |  | A value for each step, 0 to 127, or -1 for none. |
+| `points` | list | No |  |  | A list as long as the pattern: a value, 0 to 127, at each step that has a handle, and -1 at the others. The lane glides from each handle to the next, and from the last back to the first. |
+
+Needs: a pattern with room for a lane: it holds 32. Changes: the lanes of the pattern.
+
+Errors: `lane.draw REFUSED` when neither `vals` nor `points` is given, when the pattern has 32 lanes, or when `points` is not as long as the pattern.
+
+> **Note:** With `vals` on a lane that exists, only its values change. With `points`, the lane is made again as a glide.
+
+```spl alone
+track.select t=2
+lane.draw dst="CUTOFF" points=[20, -1, -1, -1, 100, -1, -1, -1, 60, -1, -1, -1, -1, -1, -1, -1]
+say song.tracks[2].patterns[0].lanes[0].vals
+```
+
+```result
+[20, 40, 60, 80, 100, 90, 80, 70, 60, 55, 50, 45, 40, 35, 30, 25]
+```
+
+See also: [`lane.add`](cmd-automation.md#lane-add), [`lane.line`](cmd-automation.md#lane-line), [`lane.set`](cmd-automation.md#lane-set).
 
 ## lane.dst
 

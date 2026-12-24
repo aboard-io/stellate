@@ -6,7 +6,9 @@
   "play-aubade"
  ],
  "args": {
-  "k": "The clip, counted from 0. Without it, the chosen clip."
+  "k": "The clip, counted from 0. Without it, the chosen clip.",
+  "was": "The clip as it was when a drag began, so that going in and out again loses nothing. A script leaves it out.",
+  "id": "The comp, by its id. A comp keeps it in `song.tracks[t].comps[k].id`."
  },
  "commands": {
   "audio.import": {
@@ -43,7 +45,7 @@
    "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nlet take = song.tracks[7].clips[0].media\naudio.place id=take at=32\nsay song.tracks[7].clips[1].at",
    "see": [
     "audio.sample",
-    "audio.move"
+    "clip.move"
    ]
   },
   "audio.clip": {
@@ -58,23 +60,24 @@
     "audio.select"
    ]
   },
-  "audio.move": {
+  "clip.move": {
    "about": "Moves a clip to another place in the song.",
    "args": {
     "k": "The clip, counted from 0.",
-    "at": "The step where the clip starts, counted from 0."
+    "at": "The step where the clip starts, counted from 0.",
+    "was": "The clip as it was when a drag began. A script leaves it out."
    },
    "needs": "an AUDIO track with a clip",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.move k=0 at=16\nsay song.tracks[7].clips[0].at",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.move k=0 at=16\nsay song.tracks[7].clips[0].at",
    "see": [
     "audio.value",
     "audio.place"
    ]
   },
-  "audio.remove": {
+  "clip.remove": {
    "about": "Removes the chosen clip from the track. The take stays in the song for undo.",
    "needs": "an AUDIO track with a clip",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.remove\nsay len(song.tracks[7].clips)",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.remove k=0\nsay len(song.tracks[7].clips)",
    "see": [
     "audio.clip",
     "audio.place"
@@ -93,7 +96,7 @@
    "needs": "an AUDIO track with a clip",
    "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.value key=\"loops\" value=4\nsay song.tracks[7].clips[0].loops",
    "see": [
-    "audio.move",
+    "clip.move",
     "audio.edit",
     "audio.clip"
    ]
@@ -288,6 +291,11 @@
   },
   "audio.record": {
    "about": "Records the audio input onto the track, from the bar of `audio.recIn` to the bar of `audio.recOut`. The song plays while it records.",
+   "args": {
+    "from": "The bar to start at, counted from 0. Without it, the bar of `audio.recIn`.",
+    "to": "The bar to stop at, counted from 0. Without it, the recording goes on until STOP.",
+    "count": "How many bars are counted in first. Without it, the count of `audio.recCount`."
+   },
    "needs": "an AUDIO track, an audio input, and the browser's permission to use it",
    "example": "track.select t=7\ntrack.mode v=3\naudio.recIn value=1\naudio.recOut value=5\naudio.record",
    "see": [
@@ -399,6 +407,351 @@
    "see": [
     "aud.loop",
     "transport.stop"
+   ]
+  },
+  "audio.input": {
+   "about": "Turns the audio input on or off: the microphone, or what is plugged in.",
+   "args": {
+    "on": "`true` lets the input in, and asks the browser for its permission. `false` closes it."
+   },
+   "errors": "`audio.input` says there is no microphone when there is none, or it is refused.",
+   "why": "It asks the browser for a microphone, and a script with no page has none to give.",
+   "see": [
+    "audio.record",
+    "audio.recStop"
+   ]
+  },
+  "clip.add": {
+   "about": "Puts a clip of a recording on the track.",
+   "args": {
+    "clip": "The clip: a map with `media`, the recording by its id, and `at`, where it starts in sixteenths. It may also have `from`, `len`, `gain`, `bpm`, `lock` and the other settings of `clip.set`."
+   },
+   "needs": "an AUDIO track with fewer than 256 clips",
+   "changes": "the clips of the track",
+   "errors": "`clip.add REFUSED` when the track is not AUDIO, or holds 256 clips.",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32}\nsay len(song.tracks[7].clips)",
+   "see": [
+    "audio.sample",
+    "clip.dup"
+   ]
+  },
+  "clip.crossfade": {
+   "about": "Fades a clip into the one it meets or overlaps. The fade covers the join.",
+   "args": {
+    "ms": "How long the fade is, in milliseconds. The default is 20."
+   },
+   "ranges": {
+    "ms": "1 to 5000"
+   },
+   "units": {
+    "ms": "ms"
+   },
+   "needs": "two clips that meet or overlap, with more sound past the join",
+   "changes": "the fades of the two clips",
+   "notes": "With nothing to join, the command says so and changes nothing.",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.dup\nclip.move k=1 at=1\nclip.crossfade k=0 ms=10",
+   "see": [
+    "clip.set",
+    "clip.trim"
+   ]
+  },
+  "clip.dup": {
+   "about": "Puts the same clip again after this one. With a grid, the copy starts on the next line of the grid.",
+   "args": {
+    "grid": "The grid in sixteenths: the copy starts on the next line of it after the clip ends."
+   },
+   "ranges": {
+    "grid": "0 to 64"
+   },
+   "units": {
+    "grid": "sixteenths"
+   },
+   "needs": "a clip",
+   "changes": "the clips of the track",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.dup grid=16\nsay len(song.tracks[7].clips)",
+   "see": [
+    "clip.split",
+    "clip.remove"
+   ]
+  },
+  "clip.fit": {
+   "about": "Says what tempo a recording is at and where its first downbeat is, so that it plays at the song's tempo.",
+   "args": {
+    "bpm": "The tempo of the recording, in beats per minute.",
+    "down": "The frame of its first downbeat. Without it, the clip is locked to the song at that tempo and has no markers.",
+    "hits": "The attacks of the recording, as frames. They are kept for `clip.straighten`."
+   },
+   "ranges": {
+    "bpm": "20 to 300"
+   },
+   "units": {
+    "bpm": "BPM",
+    "down": "frames"
+   },
+   "needs": "a clip whose recording is here",
+   "changes": "the clip",
+   "errors": "`clip.fit REFUSED` when the clip is a part of a comp, or its recording is not here.",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.fit bpm=100 down=0\nsay song.tracks[7].clips[0].bpm",
+   "see": [
+    "clip.straighten",
+    "clip.set"
+   ]
+  },
+  "clip.mark": {
+   "about": "Pins a moment of the recording to its place on the song. The recording is stretched to keep it there.",
+   "args": {
+    "frame": "The frame of the recording to pin.",
+    "at": "Where it is heard, in sixteenths from the start of the song. It is inside the clip. Use it in place of `frame`."
+   },
+   "units": {
+    "frame": "frames",
+    "at": "sixteenths"
+   },
+   "needs": "a clip that plays forwards, whose recording is here",
+   "changes": "the markers of the clip",
+   "errors": "`clip.mark REFUSED` when the clip is reversed, or `at` is not inside the clip.",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.mark at=2\nsay song.tracks[7].clips[0].marks",
+   "see": [
+    "clip.markMove",
+    "clip.unmark"
+   ]
+  },
+  "clip.markMove": {
+   "about": "Drags a marker to another place on the song. The recording stretches to meet it.",
+   "args": {
+    "i": "The marker, counted from 0.",
+    "at": "Where it goes, in sixteenths from the start of the song."
+   },
+   "units": {
+    "at": "sixteenths"
+   },
+   "needs": "a clip with a marker",
+   "changes": "the markers of the clip, and how the recording is stretched",
+   "errors": "`clip.markMove REFUSED` when the clip has no marker `i`.",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.mark at=2\nclip.markMove i=0 at=3\nsay song.tracks[7].clips[0].marks",
+   "see": [
+    "clip.mark",
+    "clip.unmark"
+   ]
+  },
+  "clip.mute": {
+   "about": "Silences one clip. Used again, it brings the sound back.",
+   "needs": "a clip",
+   "changes": "the clip",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.mute\nsay song.tracks[7].clips[0].mute",
+   "see": [
+    "clip.reverse",
+    "clip.remove"
+   ]
+  },
+  "clip.reverse": {
+   "about": "Plays a clip backwards. The recording is not changed. Used again, it plays forwards.",
+   "needs": "a clip",
+   "changes": "the clip",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.reverse\nsay song.tracks[7].clips[0].rev",
+   "see": [
+    "clip.mute"
+   ]
+  },
+  "clip.set": {
+   "about": "Sets what a clip is: its name, gain, pitch, loops, fades, tempo and the rest. What it does not give stays.",
+   "args": {
+    "set": "The settings: `name`, `gain` in dB, `pitch` in semitones, `loops`, `fadeIn` and `fadeOut` in frames, `curve` of the fades, `mode` of the warp, `grain`, `flux`, `lock` and `bpm`, `mute`, `rev`, `col` for the colour, and `hits`."
+   },
+   "ranges": {
+    "set": "gain -60 to 24, pitch -48 to 48, loops 1 to 64, curve 0 to 2, grain 10 to 500, flux 0 to 100, bpm 20 to 300, col 0 to 7"
+   },
+   "needs": "a clip that is not a part of a comp",
+   "changes": "the clip",
+   "errors": "`clip.set REFUSED` when a setting has no such name, or the clip is a part of a comp. A value out of range is brought into it.",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.set set={gain: -6, pitch: 2}\nsay song.tracks[7].clips[0].gain",
+   "see": [
+    "clip.fit",
+    "clip.trim"
+   ]
+  },
+  "clip.slip": {
+   "about": "Moves the recording under a clip that stays where it is.",
+   "args": {
+    "by": "How far the recording moves, in frames. A negative number moves it the other way.",
+    "was": "The clip as it was when a drag began. A script leaves it out."
+   },
+   "units": {
+    "by": "frames"
+   },
+   "needs": "a clip whose recording is here",
+   "changes": "the clip",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.slip by=1000\nsay song.tracks[7].clips[0].len",
+   "see": [
+    "clip.trim",
+    "clip.move"
+   ]
+  },
+  "clip.split": {
+   "about": "Cuts a clip in two at a place on the song.",
+   "args": {
+    "at": "The place, in sixteenths from the start of the song. It is inside the clip."
+   },
+   "units": {
+    "at": "sixteenths"
+   },
+   "needs": "a clip whose recording is here",
+   "changes": "the clips of the track",
+   "errors": "`clip.split` says to cut inside the clip when `at` is outside it.",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.split at=2\nsay len(song.tracks[7].clips)",
+   "see": [
+    "clip.dup",
+    "clip.trim"
+   ]
+  },
+  "clip.straighten": {
+   "about": "Moves the attacks of a recording to a grid. The recording is stretched to keep them there.",
+   "args": {
+    "grid": "The grid in sixteenths. The default is 2.",
+    "amount": "How much of the way to the grid each attack goes, in percent. The default is 100.",
+    "hits": "The attacks of the recording, as frames. Without it, the ones the clip has."
+   },
+   "ranges": {
+    "grid": "0 to 64",
+    "amount": "0 to 100"
+   },
+   "units": {
+    "grid": "sixteenths",
+    "amount": "%"
+   },
+   "needs": "a clip that plays forwards, whose recording is here",
+   "changes": "the clip",
+   "errors": "`clip.straighten REFUSED` when the clip is reversed. It says there is nothing to straighten when it has no attacks.",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.straighten grid=2 amount=100 hits=[100, 9000, 20000]\nsay song.tracks[7].clips[0].hits",
+   "see": [
+    "clip.fit",
+    "clip.mark"
+   ]
+  },
+  "clip.trim": {
+   "about": "Moves the start or the end of a clip to a place on the song. What it plays stays where it is.",
+   "args": {
+    "start": "Where the clip starts, in sixteenths from the start of the song.",
+    "end": "Where the clip ends, in sixteenths.",
+    "was": "The clip as it was when a drag began. A script leaves it out."
+   },
+   "units": {
+    "start": "sixteenths",
+    "end": "sixteenths"
+   },
+   "needs": "a clip whose recording is here",
+   "changes": "the clip",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.trim start=2\nsay song.tracks[7].clips[0].at",
+   "see": [
+    "clip.slip",
+    "clip.split"
+   ]
+  },
+  "clip.unmark": {
+   "about": "Takes a marker away, or all of them.",
+   "args": {
+    "i": "The marker, counted from 0. Without it, every marker goes."
+   },
+   "needs": "a clip with a marker",
+   "changes": "the markers of the clip",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.mark at=2\nclip.unmark\nsay song.tracks[7].clips[0].marks",
+   "see": [
+    "clip.mark"
+   ]
+  },
+  "comp.audition": {
+   "about": "Plays one lane of a comp alone. With no lane, it plays the comp.",
+   "args": {
+    "lane": "The lane, counted from 0. Each lane is a take."
+   },
+   "needs": "a comp",
+   "changes": "what the track plays, without a step of undo",
+   "notes": "Nothing is kept. Run it with no history.",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}\ncomp.make k=1 len=2 name=\"RIFF\"\ncomp.audition id=song.tracks[7].comps[0].id lane=1",
+   "see": [
+    "comp.choose"
+   ]
+  },
+  "comp.choose": {
+   "about": "Plays a part of the comp from one lane. Without a part, it plays all of the comp from that lane.",
+   "args": {
+    "lane": "The lane, counted from 0.",
+    "from": "Where the part starts, in sixteenths from the start of the comp.",
+    "to": "Where it ends. Without it, the end of the comp."
+   },
+   "units": {
+    "from": "sixteenths",
+    "to": "sixteenths"
+   },
+   "needs": "a comp",
+   "changes": "the parts of the comp, and the clips it plays",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}\ncomp.make k=1 len=2 name=\"RIFF\"\ncomp.choose id=song.tracks[7].comps[0].id lane=1 from=0 to=1\nsay len(song.tracks[7].comps[0].parts)",
+   "see": [
+    "comp.audition",
+    "comp.set"
+   ]
+  },
+  "comp.flatten": {
+   "about": "Makes one clip of a recording from the comp, where the comp was. The comp goes.",
+   "args": {
+    "media": "The recording the comp is made into, by its id."
+   },
+   "needs": "a comp, and a recording made from it",
+   "changes": "the clips and the comps of the track",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}\ncomp.make k=1 len=2 name=\"RIFF\"\ncomp.flatten id=song.tracks[7].comps[0].id media=song.tracks[7].clips[0].media\nsay len(song.tracks[7].comps)",
+   "see": [
+    "comp.remove",
+    "comp.make"
+   ]
+  },
+  "comp.make": {
+   "about": "Lays the passes of a recording made round a loop one under another, to choose the best of each.",
+   "args": {
+    "len": "How long the comp is, in sixteenths. Without it, the length of the loop.",
+    "name": "Its name. Without it, Comp and a number."
+   },
+   "units": {
+    "len": "sixteenths"
+   },
+   "needs": "a clip with the passes of a loop",
+   "changes": "the clips and the comps of the track",
+   "errors": "`comp.make REFUSED` when the clip has no passes, or its recording is not here.",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}\ncomp.make k=1 len=2 name=\"RIFF\"\nsay len(song.tracks[7].comps[0].lanes)",
+   "see": [
+    "comp.choose",
+    "comp.flatten"
+   ]
+  },
+  "comp.remove": {
+   "about": "Takes a comp, and the clips it plays, off the track.",
+   "needs": "a comp",
+   "changes": "the clips and the comps of the track",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}\ncomp.make k=1 len=2 name=\"RIFF\"\ncomp.remove id=song.tracks[7].comps[0].id\nsay len(song.tracks[7].comps)",
+   "see": [
+    "comp.flatten"
+   ]
+  },
+  "comp.set": {
+   "about": "Sets the name of a comp and how long one take fades into the next, or the name and colour of one of its lanes.",
+   "args": {
+    "name": "The name of the comp.",
+    "fade": "How long one take fades into the next, in milliseconds.",
+    "lane": "The lane to rename or colour, counted from 0.",
+    "laneName": "What to call the lane.",
+    "laneCol": "The colour of the lane."
+   },
+   "ranges": {
+    "fade": "0 to 500",
+    "laneCol": "0 to 7"
+   },
+   "units": {
+    "fade": "ms"
+   },
+   "needs": "a comp",
+   "changes": "the comp, and the clips it plays",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}\ncomp.make k=1 len=2 name=\"RIFF\"\ncomp.set id=song.tracks[7].comps[0].id name=\"LEAD\" fade=20 lane=1 laneName=\"BEST\" laneCol=3\nsay song.tracks[7].comps[0].name",
+   "see": [
+    "comp.choose"
    ]
   }
  }

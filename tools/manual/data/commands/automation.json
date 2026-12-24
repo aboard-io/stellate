@@ -204,7 +204,12 @@
    "args": {
     "track": "The track, counted from 0. Without it, the lane is for the selected track. The settings of the whole song do not use it.",
     "param": "The setting. For a track: `\"cutoff\"`, `\"res\"`, `\"drive\"`, `\"fenv\"`, `\"glide\"`, `\"width\"`, `\"level\"`, `\"pan\"` or `\"send\"`. For the song: `\"bpm\"`, `\"swing\"`, `\"master\"`, `\"vid.hue\"` or `\"vid.bright\"`. Without it, the setting is `\"cutoff\"`.",
-    "label": "A name for the lane, up to 24 characters. Without it, the name is the track and the setting."
+    "label": "A name for the lane, up to 24 characters. Without it, the name is the track and the setting.",
+    "module": "The part of the song the lane is in when it is no track: `\"master\"`, a bus or a send.",
+    "lo": "The value of the setting where the lane is at 0. Without it, the lane covers the range the setting has.",
+    "hi": "The value of the setting where the lane is at 1. Without it, the lane covers the range the setting has.",
+    "name": "The name of the lane, up to 24 characters. Without it, the track and the setting.",
+    "points": "The points to start from: each a map with `bar`, `val` and, if wanted, `curve`. Without them, the lane rises over the song."
    },
    "notes": "The command does not check the name of the setting. A lane with a wrong name does nothing.",
    "example": "auto.add track=2 param=\"cutoff\"\nsay song.automation[0].id",
@@ -307,6 +312,40 @@
    "see": [
     "auto.preset",
     "auto.remove"
+   ]
+  },
+  "auto.points": {
+   "about": "Draws a whole song lane at once, in place of the points it had.",
+   "args": {
+    "points": "The points: a list of maps with `bar`, a `val` from 0 to 1, and, if wanted, a `curve` to the next point. 1 to 256 points. They are put in order of bar."
+   },
+   "ranges": {
+    "points": "1 to 256 points"
+   },
+   "needs": "a song lane",
+   "changes": "the points of the lane",
+   "errors": "`auto.points REFUSED` when the lane does not exist, or there are no points or more than 256.",
+   "example": "auto.add track=2 param=\"cutoff\"\nauto.points id=\"a1\" points=[{bar: 0, val: 0.2}, {bar: 8, val: 0.9, curve: \"smooth\"}]\nsay song.automation[0].points",
+   "see": [
+    "auto.point",
+    "auto.preset"
+   ]
+  },
+  "lane.draw": {
+   "about": "Draws the whole lane that moves one setting in the pattern of the selected track, and adds the lane if there is none.",
+   "args": {
+    "vals": "A value for each step, 0 to 127, or -1 for none.",
+    "points": "A list as long as the pattern: a value, 0 to 127, at each step that has a handle, and -1 at the others. The lane glides from each handle to the next, and from the last back to the first."
+   },
+   "needs": "a pattern with room for a lane: it holds 32",
+   "changes": "the lanes of the pattern",
+   "errors": "`lane.draw REFUSED` when neither `vals` nor `points` is given, when the pattern has 32 lanes, or when `points` is not as long as the pattern.",
+   "notes": "With `vals` on a lane that exists, only its values change. With `points`, the lane is made again as a glide.",
+   "example": "track.select t=2\nlane.draw dst=\"CUTOFF\" points=[20, -1, -1, -1, 100, -1, -1, -1, 60, -1, -1, -1, -1, -1, -1, -1]\nsay song.tracks[2].patterns[0].lanes[0].vals",
+   "see": [
+    "lane.add",
+    "lane.line",
+    "lane.set"
    ]
   }
  }

@@ -29,6 +29,7 @@ Table: Commands on this page
 | [`jam.offer`](#jam-offer) | Makes an invite code that connects two computers directly. |
 | [`jam.sync`](#jam-sync) | Sends your song to every player in the jam room. |
 | [`jam.syncPlay`](#jam-syncplay) | Starts or stops the song for every player in the jam room. |
+| [`keys.hear`](#keys-hear) | Plays some notes together on a track for a moment: a chord to try, or a note that was drawn a moment ago. |
 | [`keys.modwheel`](#keys-modwheel) | Moves the modulation wheel. |
 | [`keys.note`](#keys-note) | Plays a note on the selected track, as a key of the computer keyboard does. |
 | [`keys.octDown`](#keys-octdown) | Moves the computer keyboard down an octave, to 3 octaves below its usual place at most. |
@@ -64,7 +65,11 @@ Table: Commands on this page
 | [`play.subwayLine`](#play-subwayline) | Fills the route of the subway studio with a known chord sequence, and plays its first chord. |
 | [`play.subwayStop`](#play-subwaystop) | Plays the chord of a station and adds it to the end of the route. |
 | [`transport.fill`](#transport-fill) | Turns the fill on or off. |
+| [`transport.from`](#transport-from) | Plays the song from a bar. |
+| [`transport.locate`](#transport-locate) | Puts the playhead at a bar. |
 | [`transport.loop`](#transport-loop) | Plays the current scene again and again. |
+| [`transport.loopBars`](#transport-loopbars) | Plays from one bar to another over and over. |
+| [`transport.loopOff`](#transport-loopoff) | Lets the song go on past the loop of bars. |
 | [`transport.metro`](#transport-metro) | Turns the metronome on or off. |
 | [`transport.play`](#transport-play) | Plays the song from the chosen section, or stops it if it is playing. |
 | [`transport.rec`](#transport-rec) | Turns recording on or off. |
@@ -311,6 +316,35 @@ jam.syncPlay
 The song does not change.
 
 See also: [`jam.sync`](cmd-transport.md#jam-sync), [`transport.toggle`](cmd-transport.md#transport-toggle).
+
+## keys.hear
+
+```text
+keys.hear notes=LIST [t=WHOLE] [ms=NUMBER] [vel=WHOLE]
+```
+
+Plays some notes together on a track for a moment: a chord to try, or a note that was drawn a moment ago.
+
+Table: Arguments of keys.hear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `notes` | list | Yes |  |  | The notes, as MIDI numbers: 60 is middle C. |
+| `t` | whole number | No |  |  | The track. Without it, the selected track. |
+| `ms` | number | No | 1 or more |  | How long they sound, in milliseconds. The default is 260. |
+| `vel` | whole number | No | 1 to 127 |  | How hard, 1 to 127. The default is 100. |
+
+Errors: `keys.hear REFUSED` when there are no notes or the track does not exist.
+
+> **Note:** The song does not change.
+
+```spl alone
+keys.hear notes=[60, 64, 67] ms=300
+```
+
+The song does not change.
+
+See also: [`note.add`](cmd-pattern.md#note-add), [`transport.play`](cmd-transport.md#transport-play).
 
 ## keys.modwheel
 
@@ -1137,6 +1171,50 @@ The song does not change.
 
 See also: [`sel.field`](cmd-select.md#sel-field), [`play.stageCue`](cmd-transport.md#play-stagecue), [Playing live](../live.md).
 
+## transport.from
+
+```text
+transport.from [bar=NUMBER]
+```
+
+Plays the song from a bar. Without a bar it plays from where the playhead stands.
+
+Table: Arguments of transport.from
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `bar` | number | No |  |  | The bar, counted from 0. |
+
+```spl alone
+transport.from bar=2
+```
+
+The song does not change.
+
+See also: [`transport.locate`](cmd-transport.md#transport-locate), [`transport.play`](cmd-transport.md#transport-play).
+
+## transport.locate
+
+```text
+transport.locate bar=NUMBER
+```
+
+Puts the playhead at a bar. A song that is playing goes on from there.
+
+Table: Arguments of transport.locate
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `bar` | number | Yes |  |  | The bar, counted from 0. Parts of a bar work. |
+
+```spl alone
+transport.locate bar=4
+```
+
+The song does not change.
+
+See also: [`transport.from`](cmd-transport.md#transport-from).
+
 ## transport.loop
 
 ```text
@@ -1153,6 +1231,48 @@ transport.stop
 The song does not change.
 
 See also: [`transport.play`](cmd-transport.md#transport-play), [`scene.launch`](cmd-arrange.md#scene-launch), [`transport.rec`](cmd-transport.md#transport-rec).
+
+## transport.loopBars
+
+```text
+transport.loopBars from=NUMBER to=NUMBER [label=TEXT] [kind=TEXT] [sec=WHOLE] [bar=WHOLE] [chord=WHOLE]
+```
+
+Plays from one bar to another over and over.
+
+Table: Arguments of transport.loopBars
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `from` | number | Yes |  |  | The first bar, counted from 0. |
+| `to` | number | Yes |  |  | The bar it turns back at. It is after `from`. |
+| `label` | string | No |  |  | What to call the loop. |
+| `kind` | string | No |  |  | What is looped, such as a section or a chord. |
+| `sec` | whole number | No |  |  | The section it stands for, counted from 0. |
+| `bar` | whole number | No |  |  | The bar it stands for, counted from 0. |
+| `chord` | whole number | No |  |  | The chord it stands for, counted from 0. |
+
+Errors: `transport.loopBars REFUSED` when `to` is not after `from`, or when the page has no loop of bars.
+
+This command has no example here. The loop belongs to a page with a playhead, and a script has none.
+
+See also: [`transport.loopOff`](cmd-transport.md#transport-loopoff), [`transport.from`](cmd-transport.md#transport-from).
+
+## transport.loopOff
+
+```text
+transport.loopOff
+```
+
+Lets the song go on past the loop of bars.
+
+Needs: a loop of bars.
+
+Errors: `transport.loopOff REFUSED` when no bars are looping.
+
+This command has no example here. The loop belongs to a page with a playhead, and a script has none.
+
+See also: [`transport.loopBars`](cmd-transport.md#transport-loopbars).
 
 ## transport.metro
 
@@ -1174,10 +1294,16 @@ See also: [`transport.rec`](cmd-transport.md#transport-rec), [`song.bpm`](cmd-so
 ## transport.play
 
 ```text
-transport.play
+transport.play [on=TRUE]
 ```
 
 Plays the song from the chosen section, or stops it if it is playing. If a scene loops, the song takes over at the next bar.
+
+Table: Arguments of transport.play
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `on` | true or false | No |  |  | `true` keeps a song that plays playing. Without it, or with `false`, a song that plays is stopped. A song that is stopped is played in every case. |
 
 ```spl alone
 transport.play

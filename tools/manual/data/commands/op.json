@@ -510,6 +510,61 @@
    "see": [
     "paths.record"
    ]
+  },
+  "op.model": {
+   "about": "Sets what a modelled operator plays: the cores it is made of, its program and its recording.",
+   "args": {
+    "k": "The operator: 0 for A, 1 for B, 2 for C, 3 for D.",
+    "set": "The settings of its model to change, by name, such as `program`. The others stay.",
+    "inst": "The whole model, as the patch holds it. It is used in place of the one there is."
+   },
+   "needs": "an operator of the kind BUILT with a model, or a whole model given in `inst`",
+   "changes": "the model of the operator",
+   "errors": "`op.model REFUSED` when the operator has no model and `inst` is not given.",
+   "example": "track.select t=2\nop.put k=0 op={type: \"BUILT\", level: 90}\nop.model k=0 inst={parts: [{id: \"dd\", kind: \"ddsp\", set: {program: 12}}]}\nop.model k=0 set={program: 40}\nsay song.tracks[2].patch.ops[0].inst.parts[0].set",
+   "see": [
+    "op.put",
+    "op.point"
+   ]
+  },
+  "op.point": {
+   "about": "Moves an operator to a point in its cube. Along each axis, 0 is one end and 1 the other.",
+   "args": {
+    "x": "Where along X, 0 to 1.",
+    "y": "Where along Y, 0 to 1.",
+    "z": "Where along Z, 0 to 1.",
+    "free": "`true` keeps the places to a tenth. Without it, they are whole numbers."
+   },
+   "ranges": {
+    "x": "0 to 1",
+    "y": "0 to 1",
+    "z": "0 to 1"
+   },
+   "needs": "an operator",
+   "changes": "the place of the operator in its cube",
+   "notes": "An axis left out stays. The three axes are 0 to 127 on a cube of waves. On a modelled operator they are its first two settings, and its damping from 0 to 100.",
+   "example": "track.select t=2\nop.point k=0 x=0.5 y=0.25\nsay song.tracks[2].patch.ops[0].pos",
+   "see": [
+    "op.put",
+    "mod.sweep"
+   ]
+  },
+  "op.put": {
+   "about": "Puts a whole sound on one operator: a model, a cube or a recording.",
+   "args": {
+    "op": "The operator's settings, by name, such as `type` and `level`.",
+    "fresh": "`true` starts from an empty operator, so nothing of the one before stays. Without it, what `op` does not say stays.",
+    "off": "The operators to turn off, by their numbers from 0. The one being put stays on.",
+    "set": "Settings of the voice around it that the operator needs, by name, such as its `name`, `algo` and `filter`."
+   },
+   "needs": "a track that is not AUDIO",
+   "changes": "the operator of the sound, and the settings given in `set`",
+   "errors": "`op.put REFUSED` on an audio track, or when `k` is not 0 to 3.",
+   "example": "track.select t=2\nop.put k=1 op={type: \"TABLE\", level: 80} off=[2, 3]\nsay song.tracks[2].patch.ops[1].level",
+   "see": [
+    "op.model",
+    "sound.put"
+   ]
   }
  }
 }

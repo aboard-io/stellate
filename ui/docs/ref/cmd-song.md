@@ -18,24 +18,35 @@ Table: Commands on this page
 | [`disk.open`](#disk-open) | Opens a song from the disk box in place of the one that is open. |
 | [`edit.redo`](#edit-redo) | Makes the last change again after `edit.undo` took it back. |
 | [`edit.undo`](#edit-undo) | Takes back the last change to the song. |
-| [`file.export`](#file-export) | Saves the song as a file: a picture of a floppy disk, in PNG format, with the whole song inside it. |
 | [`file.rename`](#file-rename) | Changes the name of the song. |
 | [`init.part`](#init-part) | Puts one part of the song back to its empty state: a track, a pattern, a sound, the effects or the arrangement. |
 | [`limits.converter`](#limits-converter) | Sets the converter for every track that has none of its own. |
 | [`limits.preset`](#limits-preset) | Replaces all the limits of the song with a named set. |
 | [`limits.set`](#limits-set) | Sets one limit on what the song may use of the engine, or removes it. |
+| [`song.audition`](#song-audition) | Puts a song in the place of the one you have, to hear it before you choose. |
+| [`song.auditionEnd`](#song-auditionend) | Ends a listen that `song.audition` began: keeps the song that is heard, or puts the one you had back. |
 | [`song.bpm`](#song-bpm) | Sets the tempo in beats per minute. |
 | [`song.edit`](#song-edit) | Makes a list of changes to the song in one step. |
+| [`song.export`](#song-export) | Makes files of the song: the mix, a file for each track, the MIDI, a floppy picture, a drawn score or a project file. |
+| [`song.exportStop`](#song-exportstop) | Gives up the export that is under way. |
 | [`song.init`](#song-init) | Replaces the song with an empty one: eight tracks with no notes, at 120 beats per minute in C minor. |
 | [`song.key`](#song-key) | Sets the note that the scale and the chords start from. |
+| [`song.load`](#song-load) | Puts a whole song in the place of this one. |
 | [`song.master`](#song-master) | Sets the level of the whole song. |
+| [`song.meter`](#song-meter) | Sets the time signature: how many beats a bar has, and which note is one beat. |
 | [`song.mode`](#song-mode) | Moves the song into another scale on the same key, with its chords and its notes. |
 | [`song.modulate`](#song-modulate) | Moves the song to another key or scale, with its chords and its notes. |
 | [`song.name`](#song-name) | Sets the name of the song. |
 | [`song.put`](#song-put) | Replaces the song with one written as a map: its tempo, tracks, scenes and sounds. |
 | [`song.scale`](#song-scale) | Sets the scale of the song. |
+| [`song.swell`](#song-swell) | Makes every bar breathe: above 0 its first half goes faster and its second half slower, and below 0 the other way. |
 | [`song.swing`](#song-swing) | Plays every second step late, for a rhythm that swings. |
 | [`song.tuning`](#song-tuning) | Chooses the tuning of the whole song from the list that comes with STELLATE. |
+| [`tempo.clear`](#tempo-clear) | Makes the tempo one all through: it takes away every point of the curve and the swell. |
+| [`tempo.point`](#tempo-point) | Puts a point on the tempo curve: the tempo at a bar. |
+| [`tempo.pointDel`](#tempo-pointdel) | Takes a point out of the tempo curve. |
+| [`tempo.points`](#tempo-points) | Draws the whole tempo curve at once, in place of the one there is. |
+| [`tempo.shape`](#tempo-shape) | Sets how the tempo goes on from one point of the curve to the next: held, in a line, late or early. |
 
 ## disk.delete
 
@@ -137,23 +148,6 @@ song.bpm: was 96, now 120
 ```
 
 See also: [`edit.redo`](cmd-song.md#edit-redo), [How these documents work](../documents.md).
-
-## file.export
-
-```text
-file.export
-```
-
-Saves the song as a file: a picture of a floppy disk, in PNG format, with the whole song inside it.
-
-```spl alone
-song.name value="NIGHT TRAIN"
-file.export
-```
-
-The song does not change.
-
-See also: [Songs and files](../files.md).
 
 ## file.rename
 
@@ -301,6 +295,67 @@ say song.limits
 
 See also: [`limits.preset`](cmd-song.md#limits-preset), [`limits.converter`](cmd-song.md#limits-converter), [Limits](../limits.md).
 
+## song.audition
+
+```text
+song.audition song=MAP
+```
+
+Puts a song in the place of the one you have, to hear it before you choose. Your own song is kept aside until you keep the new one or put the old one back.
+
+Table: Arguments of song.audition
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `song` | map | Yes |  |  | The whole song, as its file holds it. A song of a track at least. |
+
+Changes: the whole song; the one you had is kept aside.
+
+Errors: `song.audition REFUSED` when the song has no track.
+
+> **Note:** The listening is not a step of undo. End it with `song.auditionEnd`.
+
+```spl alone
+song.bpm value=90
+song.audition song=song
+song.auditionEnd keep=false
+say song.bpm
+```
+
+```result
+90
+```
+
+See also: [`song.auditionEnd`](cmd-song.md#song-auditionend), [`song.load`](cmd-song.md#song-load).
+
+## song.auditionEnd
+
+```text
+song.auditionEnd keep=TRUE [song=MAP]
+```
+
+Ends a listen that `song.audition` began: keeps the song that is heard, or puts the one you had back.
+
+Table: Arguments of song.auditionEnd
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `keep` | true or false | Yes |  |  | `true` keeps the song that is heard, as one step of undo. `false` brings back the one before. |
+| `song` | map | No |  |  | A song to keep in place of the one heard, for one made from it. Without it, the one heard. |
+
+Needs: a song put in by `song.audition`. Changes: the whole song, when kept.
+
+Errors: `song.auditionEnd REFUSED` when no song is being tried.
+
+```spl alone
+song.audition song=song
+song.auditionEnd keep=true
+```
+
+The song does not change.
+
+See also: [`song.audition`](cmd-song.md#song-audition).
+
 ## song.bpm
 
 ```text
@@ -350,6 +405,60 @@ song.bpm: was 120, now 96
 
 See also: [`song.put`](cmd-song.md#song-put), [`song.bpm`](cmd-song.md#song-bpm).
 
+## song.export
+
+```text
+song.export [mix=TRUE] [stems=TRUE] [midi=TEXT] [disk=TRUE] [project=TRUE] [score=TRUE] [format=TEXT] [rate=WHOLE] [range=TEXT] [from=WHOLE] [to=WHOLE] [tail=NUMBER]
+```
+
+Makes files of the song: the mix, a file for each track, the MIDI, a floppy picture, a drawn score or a project file.
+
+Table: Arguments of song.export
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `mix` | true or false | No |  |  | Make the mix as one file. It is made when nothing else is asked for. |
+| `stems` | true or false | No |  |  | Make a file of each track. |
+| `midi` | string | No | played, written |  | `"played"` writes the MIDI as it is heard. `"written"` writes it as the patterns hold it. |
+| `disk` | true or false | No |  |  | Make a floppy: a picture in PNG format with the song inside it. |
+| `project` | true or false | No |  |  | Make a file of the song and its sounds. |
+| `score` | true or false | No |  |  | Make the open score, a drawing of the song. |
+| `format` | string | No | 16, 24, 32f |  | The bits in a sample: `"16"`, `"24"` or `"32f"` for 32-bit floating point. The default is 24. |
+| `rate` | whole number | No | 44100, 48000, 96000 |  | The sample rate in Hz: 44100, 48000 or 96000. The default is 48000. |
+| `range` | string | No | song, loop, bars |  | How much of the song: `"song"`, the bars of the loop (`"loop"`) or the bars from `from` to `to` (`"bars"`). |
+| `from` | whole number | No |  |  | The first bar, counted from 1. Used with `range="bars"`. |
+| `to` | whole number | No |  |  | The last bar, counted from 1. Used with `range="bars"`. |
+| `tail` | number | No | 0 or more seconds |  | How many seconds the sound may ring on after the end. The default is 10. |
+
+Errors: `song.export REFUSED` when the song has no sections, when `range="loop"` is asked for and there is no loop, or when an export is running already.
+
+> **Note:** The sound is made by the page, so a script that runs without one has nothing to render. `disk`, `project` and `score` are saved by the page as well.
+
+```spl alone
+song.name value="NIGHT TRAIN"
+song.export disk=true
+```
+
+The song does not change.
+
+See also: [`song.exportStop`](cmd-song.md#song-exportstop), [Songs and files](../files.md).
+
+## song.exportStop
+
+```text
+song.exportStop
+```
+
+Gives up the export that is under way.
+
+Needs: an export that is running.
+
+Errors: `song.exportStop REFUSED` when nothing is being exported.
+
+This command has no example here. An export runs beside a page. A script has none to stop.
+
+See also: [`song.export`](cmd-song.md#song-export).
+
 ## song.init
 
 ```text
@@ -398,6 +507,37 @@ song.scale: was "MINOR", now "DORIAN"
 
 See also: [`song.modulate`](cmd-song.md#song-modulate), [`song.scale`](cmd-song.md#song-scale), [`chords`](lib-classics.md#chords).
 
+## song.load
+
+```text
+song.load song=MAP [fresh=TRUE]
+```
+
+Puts a whole song in the place of this one. `edit.undo` brings the old one back.
+
+Table: Arguments of song.load
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `song` | map | Yes |  |  | The whole song, as its file holds it. It has a track at least. |
+| `fresh` | true or false | No |  |  | `true` starts the undo history again, with nothing to go back to. |
+
+Changes: the whole song, as one step of undo; with `fresh`, with no step.
+
+Errors: `song.load REFUSED` when the song has no track.
+
+```spl alone
+song.bpm value=90
+song.load song=song fresh=true
+say song.bpm
+```
+
+```result
+90
+```
+
+See also: [`song.put`](cmd-song.md#song-put), [`song.audition`](cmd-song.md#song-audition).
+
 ## song.master
 
 ```text
@@ -421,6 +561,38 @@ song.master: was 85, now 70
 ```
 
 See also: [`track.level`](cmd-track.md#track-level), [Mixing](../mixing.md).
+
+## song.meter
+
+```text
+song.meter [den=WHOLE] [num=WHOLE]
+```
+
+Sets the time signature: how many beats a bar has, and which note is one beat.
+
+Table: Arguments of song.meter
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `den` | whole number | No | 1, 2, 4, 8 or 16 |  | The note that is one beat: 1 is a whole note, 4 a quarter and 8 an eighth. |
+| `num` | whole number | No | 1 to 32 |  | The beats in a bar. |
+
+Changes: the field `meter` of the song.
+
+Errors: `song.meter REFUSED` when a value is out of range, or when both are left out.
+
+> **Note:** What is left out stays as it was.
+
+```spl alone
+song.meter num=6 den=8
+say song.meter
+```
+
+```result
+{num: 6, den: 8}
+```
+
+See also: [`song.bpm`](cmd-song.md#song-bpm).
 
 ## song.mode
 
@@ -566,6 +738,35 @@ song.scale: was "MINOR", now "PENTA MINOR"
 
 See also: [`song.mode`](cmd-song.md#song-mode), [`song.modulate`](cmd-song.md#song-modulate), [`track.snap`](cmd-track.md#track-snap), [Tunings and scales](../tunings.md).
 
+## song.swell
+
+```text
+song.swell value=NUMBER
+```
+
+Makes every bar breathe: above 0 its first half goes faster and its second half slower, and below 0 the other way. The bar is as long as it was.
+
+Table: Arguments of song.swell
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | -50 to 50 | 0 | How far, in percent. |
+
+Changes: the field `swell` of the song.
+
+> **Note:** `tempo.clear` sets it back to 0.
+
+```spl alone
+song.swell value=20
+say song.swell
+```
+
+```result
+20
+```
+
+See also: [`song.bpm`](cmd-song.md#song-bpm), [`tempo.clear`](cmd-song.md#tempo-clear).
+
 ## song.swing
 
 ```text
@@ -614,6 +815,158 @@ song.tuning: added a map
 ```
 
 See also: [`tuning.set`](cmd-track.md#tuning-set), [`tuning.import`](cmd-track.md#tuning-import), [Tunings and scales](../tunings.md).
+
+## tempo.clear
+
+```text
+tempo.clear
+```
+
+Makes the tempo one all through: it takes away every point of the curve and the swell.
+
+Needs: a tempo curve or a swell. Changes: the fields `tempo` and `swell` of the song.
+
+Errors: `tempo.clear REFUSED` when the tempo is steady already.
+
+```spl alone
+tempo.point bar=0 bpm=100
+tempo.point bar=8 bpm=140
+tempo.clear
+say song.tempo
+```
+
+```result
+[]
+```
+
+See also: [`tempo.points`](cmd-song.md#tempo-points), [`song.swell`](cmd-song.md#song-swell).
+
+## tempo.point
+
+```text
+tempo.point bar=NUMBER bpm=NUMBER [index=WHOLE] [to=TEXT]
+```
+
+Puts a point on the tempo curve: the tempo at a bar. With `index`, moves a point that is there.
+
+Table: Arguments of tempo.point
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `bar` | number | Yes |  |  | The bar, counted from 0. A point can go no further than the points on its two sides. |
+| `bpm` | number | Yes | 20 to 300 |  | The tempo at the bar, in beats per minute. |
+| `index` | whole number | No |  |  | The point to move, counted from 0 along the bars. Without it, a point is added. |
+| `to` | string | No | HOLD, LINE, LATE, EARLY |  | How the tempo goes on to the next point: `"HOLD"`, `"LINE"`, `"LATE"` or `"EARLY"`. The default is `"LINE"`. |
+
+Changes: the field `tempo` of the song.
+
+Errors: `tempo.point REFUSED` when `index` is not a point, or when the curve has 256 points.
+
+> **Note:** A point added after bar 0 also starts the curve at bar 0. `LATE` stays near the first tempo and turns late. `EARLY` turns at once.
+
+```spl alone
+tempo.point bar=0 bpm=100
+tempo.point bar=8 bpm=140
+say song.tempo
+```
+
+```result
+[{bar: 0, bpm: 100, to: "LINE"}, {bar: 8, bpm: 140, to: "LINE"}]
+```
+
+See also: [`tempo.points`](cmd-song.md#tempo-points), [`tempo.shape`](cmd-song.md#tempo-shape), [`tempo.pointDel`](cmd-song.md#tempo-pointdel).
+
+## tempo.pointDel
+
+```text
+tempo.pointDel index=WHOLE
+```
+
+Takes a point out of the tempo curve.
+
+Table: Arguments of tempo.pointDel
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `index` | whole number | Yes |  |  | The point, counted from 0 along the bars. |
+
+Needs: a point on the curve. Changes: the field `tempo` of the song.
+
+Errors: `tempo.pointDel REFUSED` when there is no such point.
+
+```spl alone
+tempo.point bar=0 bpm=100
+tempo.point bar=8 bpm=140
+tempo.pointDel index=1
+say song.tempo
+```
+
+```result
+[{bar: 0, bpm: 100, to: "LINE"}]
+```
+
+See also: [`tempo.clear`](cmd-song.md#tempo-clear).
+
+## tempo.points
+
+```text
+tempo.points points=LIST
+```
+
+Draws the whole tempo curve at once, in place of the one there is.
+
+Table: Arguments of tempo.points
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `points` | list | Yes | 0 to 256 points |  | The points: a list of maps with `bar`, `bpm` and, if wanted, `to`. They are put in order of bar. |
+
+Changes: the field `tempo` of the song.
+
+Errors: `tempo.points REFUSED` when a point has a bar under 0, or a tempo out of 20 to 300, or a `to` that is not HOLD, LINE, LATE or EARLY.
+
+```spl alone
+tempo.points points=[{bar: 0, bpm: 100}, {bar: 8, bpm: 140, to: "LATE"}]
+say song.tempo
+```
+
+```result
+[{bar: 0, bpm: 100, to: "LINE"}, {bar: 8, bpm: 140, to: "LATE"}]
+```
+
+See also: [`tempo.point`](cmd-song.md#tempo-point), [`tempo.clear`](cmd-song.md#tempo-clear).
+
+## tempo.shape
+
+```text
+tempo.shape index=WHOLE [to=TEXT]
+```
+
+Sets how the tempo goes on from one point of the curve to the next: held, in a line, late or early.
+
+Table: Arguments of tempo.shape
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `index` | whole number | Yes |  |  | The point, counted from 0 along the bars. |
+| `to` | string | No | HOLD, LINE, LATE, EARLY |  | `"HOLD"`, `"LINE"`, `"LATE"` or `"EARLY"`. Without it, the next one of that list. |
+
+Needs: a point on the curve. Changes: the field `tempo` of the song.
+
+Errors: `tempo.shape REFUSED` when there is no such point.
+
+```spl alone
+tempo.point bar=0 bpm=100
+tempo.point bar=8 bpm=140
+tempo.shape index=0 to="LATE"
+say song.tempo
+```
+
+```result
+[{bar: 0, bpm: 100, to: "LATE"}, {bar: 8, bpm: 140, to: "LINE"}]
+```
+
+See also: [`tempo.point`](cmd-song.md#tempo-point).
 
 ## Related topics
 

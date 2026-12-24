@@ -52,6 +52,7 @@ Table: Commands on this page
 | [`sound.keep`](#sound-keep) | Saves the selected sound in the library as a preset of your own. |
 | [`sound.name`](#sound-name) | Names the selected sound. |
 | [`sound.pad`](#sound-pad) | Selects a pad of the drum track and plays it for a moment, so that the sound commands act on it. |
+| [`sound.put`](#sound-put) | Puts a whole sound on the selected track, or on the selected pad of a drum track: a patch, a drum kit, clips, a studio or a rack. |
 | [`sound.remove`](#sound-remove) | Removes an added sound from the track. |
 
 ## morph.aimPoint
@@ -1080,6 +1081,40 @@ song.tracks[0].kit[2].name: was "PAD 3", now "CLOSED HAT"
 ```
 
 See also: [`drum.pad`](cmd-drum.md#drum-pad), [`pad.select`](cmd-drum.md#pad-select), [Drum kits](../drum-kits.md).
+
+## sound.put
+
+```text
+sound.put sound=MAP [name=TEXT] [lyric=TEXT] [kept=MAP] [card=TRUE]
+```
+
+Puts a whole sound on the selected track, or on the selected pad of a drum track: a patch, a drum kit, clips, a studio or a rack.
+
+Table: Arguments of sound.put
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `sound` | map | Yes |  |  | The sound: a map with one of `patch`, `kit`, `clips`, `studio` or `rack`. On a pad, only `patch`. |
+| `name` | string | No |  |  | The name of the track, up to 24 letters. |
+| `lyric` | string | No |  |  | The words it sings, set only when the track has none. |
+| `kept` | map | No |  |  | What the track keeps of the kind it was, as it holds it. |
+| `card` | true or false | No |  |  | `true` when the sound comes from a card of samples. The song then uses the General MIDI card. |
+
+Needs: a selected track. Changes: the sound of the track, and its name.
+
+Errors: `sound.put REFUSED` when the map holds no sound the track can take. An audio track takes clips only.
+
+```spl alone
+track.select t=2
+sound.put sound={patch: song.tracks[0].patch} name="COPY"
+say song.tracks[2].name
+```
+
+```result
+COPY
+```
+
+See also: [`track.addPreset`](cmd-track.md#track-addpreset), [`patch.set`](cmd-view.md#patch-set).
 
 ## sound.remove
 

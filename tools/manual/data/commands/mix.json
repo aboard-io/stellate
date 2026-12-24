@@ -20,6 +20,10 @@
   },
   "mix.smart": {
    "about": "Sets the level, EQ and dynamics of every track from its notes and its job in the song.",
+   "args": {
+    "eq": "`true` sets only the EQ of each track from what it plays, and leaves the levels and the inserts.",
+    "inserts": "`false` leaves the inserts as they are. Without it, SMART MIX may choose them."
+   },
    "notes": "A window shows what changed. `mix.smartUndo` puts the old mix back, and `mix.smartClose` keeps the new one.",
    "example": "mix.smart",
    "see": [
@@ -417,6 +421,184 @@
    "example": "mix.bus\nmix.busHp value=90",
    "see": [
     "mix.bus"
+   ]
+  },
+  "fx.boost": {
+   "about": "Adds more of a send effect to the mix than its return gives, up to 24 dB. Use it for a room that has to be louder than the part in it.",
+   "args": {
+    "value": "The boost in dB. 0 is none."
+   },
+   "ranges": {
+    "value": "0 to 24"
+   },
+   "units": {
+    "value": "dB"
+   },
+   "changes": "the field `boost` of the effect",
+   "example": "fx.boost k=2 value=6\nsay song.fx[2].boost",
+   "see": [
+    "fx.ret",
+    "fx.type"
+   ]
+  },
+  "mix.aging": {
+   "about": "Plays a track through old gear, with inserts put in its empty places. Without a track, the first send effect becomes a room or a tape echo.",
+   "args": {
+    "id": "The kind of gear: `\"tape\"`, `\"film\"`, `\"disc\"`, `\"digital\"`, `\"machines\"`, `\"motion\"` or `\"room\"`. With no track, `\"room\"` makes a room, and any other makes a tape echo.",
+    "t": "The track. Without it, the first send effect is changed."
+   },
+   "ranges": {
+    "id": "tape, film, disc, digital, machines, motion, room"
+   },
+   "needs": "a track with a free insert, when `t` is given",
+   "changes": "the inserts of the track, or the first send effect",
+   "errors": "`mix.aging REFUSED` when `id` is not one of the seven, the track does not exist, or its inserts are all taken.",
+   "example": "mix.aging id=\"tape\" t=2\nsay song.tracks[2].inserts[0].type",
+   "see": [
+    "insert.add",
+    "fx.type"
+   ]
+  },
+  "mix.console": {
+   "about": "Mixes the song the way a kind of record is mixed: the level, place, tone and effects of each track, and the microphones. The mix comes from what is under the console, so it can be taken off again.",
+   "args": {
+    "value": "The name of the console, such as `\"Dry layers\"`, `\"Close jazz\"`, `\"Dub desk\"` or `\"Concert hall\"`."
+   },
+   "changes": "the levels, places, effects and microphones of the tracks, and the field `console` of the song",
+   "errors": "`mix.console REFUSED` when no console has that name.",
+   "example": "mix.console value=\"Dry layers\"\nsay song.console",
+   "see": [
+    "mix.consoleAmount",
+    "mix.consoleOff",
+    "mix.era"
+   ]
+  },
+  "mix.consoleAmount": {
+   "about": "Sets how far the song goes to its console: 0 as it was, 100 all the way.",
+   "args": {
+    "value": "How far, in percent. A value under 1 is 1."
+   },
+   "ranges": {
+    "value": "1 to 100"
+   },
+   "units": {
+    "value": "%"
+   },
+   "needs": "a console that is chosen",
+   "changes": "the song, as the console mixes it, and the field `console` of the song",
+   "errors": "`mix.consoleAmount REFUSED` when no console is chosen.",
+   "example": "mix.console value=\"Dry layers\"\nmix.consoleAmount value=50\nsay song.console",
+   "see": [
+    "mix.console",
+    "mix.consoleOff"
+   ]
+  },
+  "mix.consoleOff": {
+   "about": "Takes the console off. What you changed since stays, and so do the microphones and the master you chose.",
+   "needs": "a console that is chosen",
+   "changes": "the song, as it was under the console",
+   "errors": "`mix.consoleOff REFUSED` when the song has no console.",
+   "example": "mix.console value=\"Dry layers\"\nmix.consoleOff\nsay song.console",
+   "see": [
+    "mix.console"
+   ]
+  },
+  "mix.era": {
+   "about": "Finishes the song the way records of a time were finished: its width, glue, tape, EQ and loudness.",
+   "args": {
+    "value": "The name of the master: `\"Shellac, 1930s\"`, `\"Single, 1965\"`, `\"LP, 1975\"`, `\"CD, 1985\"`, `\"CD, 2007\"`, `\"Streaming\"` or `\"Cassette\"`. `\"OFF\"` leaves it to the console."
+   },
+   "changes": "the master strip",
+   "errors": "`mix.era REFUSED` when no master has that name.",
+   "example": "mix.era value=\"CD, 1985\"",
+   "see": [
+    "mix.console",
+    "mix.reset"
+   ]
+  },
+  "mix.forget": {
+   "about": "Forgets everything learnt from your mixes.",
+   "needs": "something learnt by `mix.learn`",
+   "changes": "what the machine keeps of your mixes, not the song",
+   "errors": "`mix.forget REFUSED` when nothing has been learnt.",
+   "why": "What is learnt is kept in the storage of the machine, and a script on its own has none to forget.",
+   "see": [
+    "mix.learn"
+   ]
+  },
+  "mix.learn": {
+   "about": "Remembers what you changed after the console, for the next song. It stays on this machine.",
+   "needs": "a console that is chosen, and levels changed after it",
+   "changes": "what the machine keeps of your mixes, not the song",
+   "errors": "`mix.learn REFUSED` until a console is chosen and some levels are changed.",
+   "why": "What is learnt is kept in the storage of the machine, and a script on its own has none.",
+   "see": [
+    "mix.forget",
+    "mix.console"
+   ]
+  },
+  "mix.listen": {
+   "about": "Lets you hear the song as it would sound somewhere else, such as on a phone or in a car. What you export is not changed.",
+   "args": {
+    "value": "The name of the place: `\"Phone\"`, `\"AM radio\"`, `\"Small speaker\"`, `\"Car\"` or `\"Club\"`. `\"OFF\"` is your own speakers."
+   },
+   "changes": "what is heard, not the song",
+   "errors": "`mix.listen REFUSED` when nothing to listen on has that name.",
+   "example": "mix.listen value=\"Phone\"",
+   "see": [
+    "mix.mono",
+    "mix.era"
+   ]
+  },
+  "mix.reset": {
+   "about": "Puts every setting of the master back as it came: the EQ flat and the level 85.",
+   "changes": "the master strip",
+   "example": "mix.width value=150\nmix.reset\nsay song.mix.width",
+   "see": [
+    "mix.flat"
+   ]
+  },
+  "mix.summing": {
+   "about": "Turns the console summing on or off: the tracks are added together as an old desk adds them, with a little colour.",
+   "changes": "the field `mix.consoleOn`; used again, it turns it back",
+   "example": "mix.summing\nsay song.mix.consoleOn",
+   "see": [
+    "mix.summingDrive"
+   ]
+  },
+  "mix.summingDrive": {
+   "about": "Sets how hard the tracks drive the desk they are added together in.",
+   "args": {
+    "value": "The drive, in percent."
+   },
+   "ranges": {
+    "value": "0 to 100"
+   },
+   "units": {
+    "value": "%"
+   },
+   "changes": "the field `mix.consoleDrive`",
+   "example": "mix.summingDrive value=60\nsay song.mix.consoleDrive",
+   "see": [
+    "mix.summing"
+   ]
+  },
+  "mix.width": {
+   "about": "Sets how wide the whole mix is.",
+   "args": {
+    "value": "The width, in percent. 0 is mono, 100 is as the mix came, and 200 is twice as wide."
+   },
+   "ranges": {
+    "value": "0 to 200"
+   },
+   "units": {
+    "value": "%"
+   },
+   "changes": "the field `mix.width`",
+   "example": "mix.width value=120\nsay song.mix.width",
+   "see": [
+    "mix.mono",
+    "mix.monoBass"
    ]
   }
  }

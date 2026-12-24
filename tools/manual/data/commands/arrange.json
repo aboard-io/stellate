@@ -28,7 +28,8 @@
   "scene.newProg": {
    "about": "Gives a scene a chord sequence of its own. The new sequence is a copy of the one it plays now.",
    "args": {
-    "k": "The scene, counted from 0."
+    "k": "The scene, counted from 0.",
+    "open": "`true`, or leaving it out, opens the new sequence on the CHORDS page. `false` makes it and leaves the page as it is."
    },
    "example": "scene.newProg k=0\nsay len(song.progs)",
    "see": [
@@ -38,6 +39,9 @@
   },
   "scene.launch": {
    "about": "Plays a scene. During playback the change comes at the start of a bar.",
+   "args": {
+    "light": "`true` launches the scene on the engine alone, and starts the song if it is stopped. The page's own transport is left as it is."
+   },
    "example": "scene.launch i=0",
    "see": [
     "section.launch",
@@ -63,6 +67,15 @@
   },
   "section.add": {
    "about": "Makes a scene from the patterns that the tracks play now, and adds a section of 4 bars for it after the selected section. A muted track is silent in the scene.",
+   "args": {
+    "at": "The place in the song, counted from 0, where the new section goes. Without it, after the section last used.",
+    "bars": "How many bars. The default is 4.",
+    "blank": "`true` makes the section with every track at rest, and the chords of the section before it.",
+    "name": "The name of its scene, up to 16 letters."
+   },
+   "ranges": {
+    "bars": "1 to 256"
+   },
    "example": "section.add\nsay len(song.sections)",
    "see": [
     "section.append",
@@ -122,6 +135,9 @@
   },
   "section.remove": {
    "about": "Takes a section out of the song. Its scene stays, so you can use it again.",
+   "args": {
+    "own": "`true` takes the scene and the patterns that nothing else plays away too."
+   },
    "example": "section.ghost k=0\nsection.remove k=1",
    "see": [
     "scene.delete",
@@ -443,6 +459,104 @@
    "see": [
     "place.orbit",
     "place.reset"
+   ]
+  },
+  "arrange.take": {
+   "about": "Makes the arrangement from what each track played, bar by bar. A scene that plays the same patterns is used again, and a new scene is made for the rest.",
+   "args": {
+    "bars": "The bars, one after the other: each a list with the pattern that every track plays, counted from 0, and -1 for a track at rest. Up to 4096 bars."
+   },
+   "changes": "the scenes and the sections of the song",
+   "errors": "`arrange.take REFUSED` when there are no bars, or an item of the list is not a list.",
+   "notes": "Bars that follow each other with the same patterns become one section. A new scene is called REMIX and a number.",
+   "example": "arrange.take bars=[[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,1,-1,-1,-1,-1,-1]]\nsay len(song.sections)",
+   "see": [
+    "section.add",
+    "scene.now"
+   ]
+  },
+  "scene.now": {
+   "about": "Puts the patterns of a scene on the tracks without playing it.",
+   "args": {},
+   "needs": "a scene",
+   "changes": "the pattern each track has in front",
+   "errors": "`scene.now REFUSED` when there is no such scene.",
+   "example": "section.add blank=true bars=2\nscene.now i=1",
+   "see": [
+    "scene.launch",
+    "section.launch"
+   ]
+  },
+  "section.fitMeter": {
+   "about": "Makes every pattern of a section as long as one bar of the time signature.",
+   "needs": "a section",
+   "changes": "the lengths of the patterns of the scene",
+   "errors": "`section.fitMeter REFUSED` when there is no such section.",
+   "example": "song.meter num=3 den=4\nsection.fitMeter k=0\nsay song.tracks[2].patterns[0].len",
+   "see": [
+    "song.meter",
+    "pattern.double"
+   ]
+  },
+  "section.own": {
+   "about": "Makes a section after this one whose patterns are its own: copies of the section's patterns, or the patterns given. A change then stays in that section.",
+   "args": {
+    "tracks": "The tracks that get patterns of their own, counted from 0. Without it, the tracks that play a pattern in the section.",
+    "patterns": "The pattern for each of those tracks, as a map with its `notes`. Without it, copies of the section's patterns.",
+    "here": "`true` makes this section itself the one with patterns of its own, in place of a new section after it.",
+    "name": "The name of the new scene, up to 16 letters. Without it, a copy name.",
+    "bars": "How many bars the new section has. Without it, the bars of this one."
+   },
+   "ranges": {
+    "bars": "1 to 256"
+   },
+   "needs": "a section, with room for a scene and for a pattern on each track",
+   "changes": "the sections, the scenes and the patterns of the tracks",
+   "errors": "`section.own REFUSED` when the song holds 64 scenes or 512 sections, or a track holds 64 patterns.",
+   "example": "section.own k=0 name=\"COPY\" bars=4\nsay len(song.sections)",
+   "see": [
+    "section.copy",
+    "cell.copyNotes"
+   ]
+  },
+  "section.txAmount": {
+   "about": "Sets how strong the transition of a section is.",
+   "args": {
+    "value": "The strength, in percent."
+   },
+   "ranges": {
+    "value": "0 to 100"
+   },
+   "units": {
+    "value": "%"
+   },
+   "needs": "a section with a transition",
+   "changes": "the transition of the section",
+   "errors": "`section.txAmount REFUSED` when the section has no transition. `section.transition` gives it one.",
+   "example": "section.transition k=0 mode=\"BUILD\"\nsection.txAmount k=0 value=60\nsay song.sections[0].transition.amount",
+   "see": [
+    "section.txMix",
+    "section.transition"
+   ]
+  },
+  "section.txMix": {
+   "about": "Sets how much of the transition of a section is heard over the song.",
+   "args": {
+    "value": "The share, in percent."
+   },
+   "ranges": {
+    "value": "0 to 100"
+   },
+   "units": {
+    "value": "%"
+   },
+   "needs": "a section with a transition",
+   "changes": "the transition of the section",
+   "errors": "`section.txMix REFUSED` when the section has no transition. `section.transition` gives it one.",
+   "example": "section.transition k=0 mode=\"BUILD\"\nsection.txMix k=0 value=40\nsay song.sections[0].transition.mix",
+   "see": [
+    "section.txAmount",
+    "section.transition"
    ]
   }
  }

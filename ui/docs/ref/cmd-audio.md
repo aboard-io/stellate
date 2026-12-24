@@ -25,15 +25,14 @@ Table: Commands on this page
 | [`audio.fx`](#audio-fx) | Chooses the effect that `audio.effect` writes into a take. |
 | [`audio.gain`](#audio-gain) | Sets how much the edit GAIN changes the level. |
 | [`audio.import`](#audio-import) | Opens the computer's file window to choose a WAV, AIFF or FLAC file, and puts it on the next free bar as a clip. |
+| [`audio.input`](#audio-input) | Turns the audio input on or off: the microphone, or what is plugged in. |
 | [`audio.join`](#audio-join) | Moves the next clip against the chosen one, with a short crossfade between them. |
-| [`audio.move`](#audio-move) | Moves a clip to another place in the song. |
 | [`audio.place`](#audio-place) | Puts a take that the song has already on the track again, as a new clip. |
 | [`audio.recCount`](#audio-reccount) | Sets how many bars of clicks play before a recording starts. |
 | [`audio.recIn`](#audio-recin) | Sets the bar where a recording starts. |
 | [`audio.recOut`](#audio-recout) | Sets the bar where a recording stops. |
 | [`audio.recStop`](#audio-recstop) | Stops the recording and the song, and puts the take on the track. |
 | [`audio.record`](#audio-record) | Records the audio input onto the track, from the bar of `audio.recIn` to the bar of `audio.recOut`. |
-| [`audio.remove`](#audio-remove) | Removes the chosen clip from the track. |
 | [`audio.sample`](#audio-sample) | Puts a recording from the library on the track as a take, with a clip on the next free bar. |
 | [`audio.select`](#audio-select) | Selects a part of the take that the chosen clip plays. |
 | [`audio.selectAll`](#audio-selectall) | Selects the whole take of the chosen clip. |
@@ -44,6 +43,28 @@ Table: Commands on this page
 | [`audio.untrim`](#audio-untrim) | Makes the clip play its whole take again. |
 | [`audio.value`](#audio-value) | Sets one value of the chosen clip. |
 | [`audio.window`](#audio-window) | Sets how smooth the edit STRETCH is. |
+| [`clip.add`](#clip-add) | Puts a clip of a recording on the track. |
+| [`clip.crossfade`](#clip-crossfade) | Fades a clip into the one it meets or overlaps. |
+| [`clip.dup`](#clip-dup) | Puts the same clip again after this one. |
+| [`clip.fit`](#clip-fit) | Says what tempo a recording is at and where its first downbeat is, so that it plays at the song's tempo. |
+| [`clip.mark`](#clip-mark) | Pins a moment of the recording to its place on the song. |
+| [`clip.markMove`](#clip-markmove) | Drags a marker to another place on the song. |
+| [`clip.move`](#clip-move) | Moves a clip to another place in the song. |
+| [`clip.mute`](#clip-mute) | Silences one clip. |
+| [`clip.remove`](#clip-remove) | Removes the chosen clip from the track. |
+| [`clip.reverse`](#clip-reverse) | Plays a clip backwards. |
+| [`clip.set`](#clip-set) | Sets what a clip is: its name, gain, pitch, loops, fades, tempo and the rest. |
+| [`clip.slip`](#clip-slip) | Moves the recording under a clip that stays where it is. |
+| [`clip.split`](#clip-split) | Cuts a clip in two at a place on the song. |
+| [`clip.straighten`](#clip-straighten) | Moves the attacks of a recording to a grid. |
+| [`clip.trim`](#clip-trim) | Moves the start or the end of a clip to a place on the song. |
+| [`clip.unmark`](#clip-unmark) | Takes a marker away, or all of them. |
+| [`comp.audition`](#comp-audition) | Plays one lane of a comp alone. |
+| [`comp.choose`](#comp-choose) | Plays a part of the comp from one lane. |
+| [`comp.flatten`](#comp-flatten) | Makes one clip of a recording from the comp, where the comp was. |
+| [`comp.make`](#comp-make) | Lays the passes of a recording made round a loop one under another, to choose the best of each. |
+| [`comp.remove`](#comp-remove) | Takes a comp, and the clips it plays, off the track. |
+| [`comp.set`](#comp-set) | Sets the name of a comp and how long one take fades into the next, or the name and colour of one of its lanes. |
 
 ## aud.kind
 
@@ -322,6 +343,26 @@ This command has no example here. It opens the computer's file window, and a scr
 
 See also: [`audio.sample`](cmd-audio.md#audio-sample), [`audio.record`](cmd-audio.md#audio-record), [Songs and files](../files.md).
 
+## audio.input
+
+```text
+audio.input on=TRUE
+```
+
+Turns the audio input on or off: the microphone, or what is plugged in.
+
+Table: Arguments of audio.input
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `on` | true or false | Yes |  |  | `true` lets the input in, and asks the browser for its permission. `false` closes it. |
+
+Errors: `audio.input` says there is no microphone when there is none, or it is refused.
+
+This command has no example here. It asks the browser for a microphone, and a script with no page has none to give.
+
+See also: [`audio.record`](cmd-audio.md#audio-record), [`audio.recStop`](cmd-audio.md#audio-recstop).
+
 ## audio.join
 
 ```text
@@ -355,37 +396,6 @@ say song.tracks[7].clips[1].fadeIn
 
 See also: [`audio.angle`](cmd-audio.md#audio-angle), [`audio.split`](cmd-audio.md#audio-split).
 
-## audio.move
-
-```text
-audio.move k=WHOLE at=NUMBER
-```
-
-Moves a clip to another place in the song.
-
-Table: Arguments of audio.move
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The clip, counted from 0. |
-| `at` | number | Yes |  |  | The step where the clip starts, counted from 0. |
-
-Needs: an AUDIO track with a clip.
-
-```spl alone
-track.select t=7
-track.mode v=3
-audio.sample group="GRAND PIANO"
-audio.move k=0 at=16
-say song.tracks[7].clips[0].at
-```
-
-```result
-16
-```
-
-See also: [`audio.value`](cmd-audio.md#audio-value), [`audio.place`](cmd-audio.md#audio-place).
-
 ## audio.place
 
 ```text
@@ -416,7 +426,7 @@ say song.tracks[7].clips[1].at
 32
 ```
 
-See also: [`audio.sample`](cmd-audio.md#audio-sample), [`audio.move`](cmd-audio.md#audio-move).
+See also: [`audio.sample`](cmd-audio.md#audio-sample), [`clip.move`](cmd-audio.md#clip-move).
 
 ## audio.recCount
 
@@ -510,10 +520,18 @@ See also: [`audio.record`](cmd-audio.md#audio-record), [`audio.recOut`](cmd-audi
 ## audio.record
 
 ```text
-audio.record
+audio.record [from=NUMBER] [to=NUMBER] [count=WHOLE]
 ```
 
 Records the audio input onto the track, from the bar of `audio.recIn` to the bar of `audio.recOut`. The song plays while it records.
+
+Table: Arguments of audio.record
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `from` | number | No |  |  | The bar to start at, counted from 0. Without it, the bar of `audio.recIn`. |
+| `to` | number | No |  |  | The bar to stop at, counted from 0. Without it, the recording goes on until STOP. |
+| `count` | whole number | No |  |  | How many bars are counted in first. Without it, the count of `audio.recCount`. |
 
 Needs: an AUDIO track, an audio input, and the browser's permission to use it.
 
@@ -528,30 +546,6 @@ audio.record
 The song does not change.
 
 See also: [`audio.recStop`](cmd-audio.md#audio-recstop), [`audio.recCount`](cmd-audio.md#audio-reccount), [`audio.import`](cmd-audio.md#audio-import).
-
-## audio.remove
-
-```text
-audio.remove
-```
-
-Removes the chosen clip from the track. The take stays in the song for undo.
-
-Needs: an AUDIO track with a clip.
-
-```spl alone
-track.select t=7
-track.mode v=3
-audio.sample group="GRAND PIANO"
-audio.remove
-say len(song.tracks[7].clips)
-```
-
-```result
-0
-```
-
-See also: [`audio.clip`](cmd-audio.md#audio-clip), [`audio.place`](cmd-audio.md#audio-place).
 
 ## audio.sample
 
@@ -804,7 +798,7 @@ say song.tracks[7].clips[0].loops
 4
 ```
 
-See also: [`audio.move`](cmd-audio.md#audio-move), [`audio.edit`](cmd-audio.md#audio-edit), [`audio.clip`](cmd-audio.md#audio-clip).
+See also: [`clip.move`](cmd-audio.md#clip-move), [`audio.edit`](cmd-audio.md#audio-edit), [`audio.clip`](cmd-audio.md#audio-clip).
 
 ## audio.window
 
@@ -833,6 +827,742 @@ song.tracks[7].clips[0].media: changed
 ```
 
 See also: [`audio.stretchBy`](cmd-audio.md#audio-stretchby), [`audio.edit`](cmd-audio.md#audio-edit).
+
+## clip.add
+
+```text
+clip.add clip=MAP
+```
+
+Puts a clip of a recording on the track.
+
+Table: Arguments of clip.add
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `clip` | map | Yes |  |  | The clip: a map with `media`, the recording by its id, and `at`, where it starts in sixteenths. It may also have `from`, `len`, `gain`, `bpm`, `lock` and the other settings of `clip.set`. |
+
+Needs: an AUDIO track with fewer than 256 clips. Changes: the clips of the track.
+
+Errors: `clip.add REFUSED` when the track is not AUDIO, or holds 256 clips.
+
+```spl alone
+track.select t=7
+track.mode v=3
+audio.sample group="GRAND PIANO"
+clip.add clip={media: song.tracks[7].clips[0].media, at: 32}
+say len(song.tracks[7].clips)
+```
+
+```result
+2
+```
+
+See also: [`audio.sample`](cmd-audio.md#audio-sample), [`clip.dup`](cmd-audio.md#clip-dup).
+
+## clip.crossfade
+
+```text
+clip.crossfade [k=WHOLE] [ms=NUMBER]
+```
+
+Fades a clip into the one it meets or overlaps. The fade covers the join.
+
+Table: Arguments of clip.crossfade
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `ms` | number | No | 1 to 5000 |  | How long the fade is, in milliseconds. The default is 20. |
+
+Needs: two clips that meet or overlap, with more sound past the join. Changes: the fades of the two clips.
+
+> **Note:** With nothing to join, the command says so and changes nothing.
+
+```spl alone
+track.select t=7
+track.mode v=3
+audio.sample group="GRAND PIANO"
+clip.dup
+clip.move k=1 at=1
+clip.crossfade k=0 ms=10
+```
+
+```result
+song.tracks[7].clips[0].media: changed
+song.tracks[7].clips[0].fadeOut: changed
+song.tracks[7].clips[0].curve: changed
+song.tracks[7].clips[1].media: changed
+and 2 more changes
+```
+
+See also: [`clip.set`](cmd-audio.md#clip-set), [`clip.trim`](cmd-audio.md#clip-trim).
+
+## clip.dup
+
+```text
+clip.dup [k=WHOLE] [grid=NUMBER]
+```
+
+Puts the same clip again after this one. With a grid, the copy starts on the next line of the grid.
+
+Table: Arguments of clip.dup
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `grid` | number | No | 0 to 64 |  | The grid in sixteenths: the copy starts on the next line of it after the clip ends. |
+
+Needs: a clip. Changes: the clips of the track.
+
+```spl alone
+track.select t=7
+track.mode v=3
+audio.sample group="GRAND PIANO"
+clip.dup grid=16
+say len(song.tracks[7].clips)
+```
+
+```result
+2
+```
+
+See also: [`clip.split`](cmd-audio.md#clip-split), [`clip.remove`](cmd-audio.md#clip-remove).
+
+## clip.fit
+
+```text
+clip.fit [k=WHOLE] bpm=NUMBER [down=NUMBER] [hits=LIST]
+```
+
+Says what tempo a recording is at and where its first downbeat is, so that it plays at the song's tempo.
+
+Table: Arguments of clip.fit
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `bpm` | number | Yes | 20 to 300 |  | The tempo of the recording, in beats per minute. |
+| `down` | number | No |  |  | The frame of its first downbeat. Without it, the clip is locked to the song at that tempo and has no markers. |
+| `hits` | list | No |  |  | The attacks of the recording, as frames. They are kept for `clip.straighten`. |
+
+Needs: a clip whose recording is here. Changes: the clip.
+
+Errors: `clip.fit REFUSED` when the clip is a part of a comp, or its recording is not here.
+
+```spl alone
+track.select t=7
+track.mode v=3
+audio.sample group="GRAND PIANO"
+clip.fit bpm=100 down=0
+say song.tracks[7].clips[0].bpm
+```
+
+```result
+100
+```
+
+See also: [`clip.straighten`](cmd-audio.md#clip-straighten), [`clip.set`](cmd-audio.md#clip-set).
+
+## clip.mark
+
+```text
+clip.mark [k=WHOLE] [frame=NUMBER] [at=NUMBER]
+```
+
+Pins a moment of the recording to its place on the song. The recording is stretched to keep it there.
+
+Table: Arguments of clip.mark
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `frame` | number | No |  |  | The frame of the recording to pin. |
+| `at` | number | No |  |  | Where it is heard, in sixteenths from the start of the song. It is inside the clip. Use it in place of `frame`. |
+
+Needs: a clip that plays forwards, whose recording is here. Changes: the markers of the clip.
+
+Errors: `clip.mark REFUSED` when the clip is reversed, or `at` is not inside the clip.
+
+```spl alone
+track.select t=7
+track.mode v=3
+audio.sample group="GRAND PIANO"
+clip.mark at=2
+say song.tracks[7].clips[0].marks
+```
+
+```result
+[[8000, 2]]
+```
+
+See also: [`clip.markMove`](cmd-audio.md#clip-markmove), [`clip.unmark`](cmd-audio.md#clip-unmark).
+
+## clip.markMove
+
+```text
+clip.markMove [k=WHOLE] i=WHOLE at=NUMBER [was=MAP]
+```
+
+Drags a marker to another place on the song. The recording stretches to meet it.
+
+Table: Arguments of clip.markMove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `i` | whole number | Yes |  |  | The marker, counted from 0. |
+| `at` | number | Yes |  |  | Where it goes, in sixteenths from the start of the song. |
+| `was` | map | No |  |  | The clip as it was when a drag began, so that going in and out again loses nothing. A script leaves it out. |
+
+Needs: a clip with a marker. Changes: the markers of the clip, and how the recording is stretched.
+
+Errors: `clip.markMove REFUSED` when the clip has no marker `i`.
+
+```spl alone
+track.select t=7
+track.mode v=3
+audio.sample group="GRAND PIANO"
+clip.mark at=2
+clip.markMove i=0 at=3
+say song.tracks[7].clips[0].marks
+```
+
+```result
+[[8000, 3]]
+```
+
+See also: [`clip.mark`](cmd-audio.md#clip-mark), [`clip.unmark`](cmd-audio.md#clip-unmark).
+
+## clip.move
+
+```text
+clip.move [k=WHOLE] at=NUMBER [was=MAP]
+```
+
+Moves a clip to another place in the song.
+
+Table: Arguments of clip.move
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | No |  |  | The clip, counted from 0. |
+| `at` | number | Yes |  |  | The step where the clip starts, counted from 0. |
+| `was` | map | No |  |  | The clip as it was when a drag began. A script leaves it out. |
+
+Needs: an AUDIO track with a clip.
+
+```spl alone
+track.select t=7
+track.mode v=3
+audio.sample group="GRAND PIANO"
+clip.move k=0 at=16
+say song.tracks[7].clips[0].at
+```
+
+```result
+16
+```
+
+See also: [`audio.value`](cmd-audio.md#audio-value), [`audio.place`](cmd-audio.md#audio-place).
+
+## clip.mute
+
+```text
+clip.mute [k=WHOLE]
+```
+
+Silences one clip. Used again, it brings the sound back.
+
+Table: Arguments of clip.mute
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+
+Needs: a clip. Changes: the clip.
+
+```spl alone
+track.select t=7
+track.mode v=3
+audio.sample group="GRAND PIANO"
+clip.mute
+say song.tracks[7].clips[0].mute
+```
+
+```result
+1
+```
+
+See also: [`clip.reverse`](cmd-audio.md#clip-reverse), [`clip.remove`](cmd-audio.md#clip-remove).
+
+## clip.remove
+
+```text
+clip.remove [k=WHOLE]
+```
+
+Removes the chosen clip from the track. The take stays in the song for undo.
+
+Table: Arguments of clip.remove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+
+Needs: an AUDIO track with a clip.
+
+```spl alone
+track.select t=7
+track.mode v=3
+audio.sample group="GRAND PIANO"
+clip.remove k=0
+say len(song.tracks[7].clips)
+```
+
+```result
+0
+```
+
+See also: [`audio.clip`](cmd-audio.md#audio-clip), [`audio.place`](cmd-audio.md#audio-place).
+
+## clip.reverse
+
+```text
+clip.reverse [k=WHOLE]
+```
+
+Plays a clip backwards. The recording is not changed. Used again, it plays forwards.
+
+Table: Arguments of clip.reverse
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+
+Needs: a clip. Changes: the clip.
+
+```spl alone
+track.select t=7
+track.mode v=3
+audio.sample group="GRAND PIANO"
+clip.reverse
+say song.tracks[7].clips[0].rev
+```
+
+```result
+1
+```
+
+See also: [`clip.mute`](cmd-audio.md#clip-mute).
+
+## clip.set
+
+```text
+clip.set [k=WHOLE] set=MAP
+```
+
+Sets what a clip is: its name, gain, pitch, loops, fades, tempo and the rest. What it does not give stays.
+
+Table: Arguments of clip.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `set` | map | Yes | gain -60 to 24, pitch -48 to 48, loops 1 to 64, curve 0 to 2, grain 10 to 500, flux 0 to 100, bpm 20 to 300, col 0 to 7 |  | The settings: `name`, `gain` in dB, `pitch` in semitones, `loops`, `fadeIn` and `fadeOut` in frames, `curve` of the fades, `mode` of the warp, `grain`, `flux`, `lock` and `bpm`, `mute`, `rev`, `col` for the colour, and `hits`. |
+
+Needs: a clip that is not a part of a comp. Changes: the clip.
+
+Errors: `clip.set REFUSED` when a setting has no such name, or the clip is a part of a comp. A value out of range is brought into it.
+
+```spl alone
+track.select t=7
+track.mode v=3
+audio.sample group="GRAND PIANO"
+clip.set set={gain: -6, pitch: 2}
+say song.tracks[7].clips[0].gain
+```
+
+```result
+-6
+```
+
+See also: [`clip.fit`](cmd-audio.md#clip-fit), [`clip.trim`](cmd-audio.md#clip-trim).
+
+## clip.slip
+
+```text
+clip.slip [k=WHOLE] by=NUMBER [was=MAP]
+```
+
+Moves the recording under a clip that stays where it is.
+
+Table: Arguments of clip.slip
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `by` | number | Yes |  |  | How far the recording moves, in frames. A negative number moves it the other way. |
+| `was` | map | No |  |  | The clip as it was when a drag began. A script leaves it out. |
+
+Needs: a clip whose recording is here. Changes: the clip.
+
+```spl alone
+track.select t=7
+track.mode v=3
+audio.sample group="GRAND PIANO"
+clip.slip by=1000
+say song.tracks[7].clips[0].len
+```
+
+```result
+32000
+```
+
+See also: [`clip.trim`](cmd-audio.md#clip-trim), [`clip.move`](cmd-audio.md#clip-move).
+
+## clip.split
+
+```text
+clip.split [k=WHOLE] at=NUMBER
+```
+
+Cuts a clip in two at a place on the song.
+
+Table: Arguments of clip.split
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `at` | number | Yes |  |  | The place, in sixteenths from the start of the song. It is inside the clip. |
+
+Needs: a clip whose recording is here. Changes: the clips of the track.
+
+Errors: `clip.split` says to cut inside the clip when `at` is outside it.
+
+```spl alone
+track.select t=7
+track.mode v=3
+audio.sample group="GRAND PIANO"
+clip.split at=2
+say len(song.tracks[7].clips)
+```
+
+```result
+2
+```
+
+See also: [`clip.dup`](cmd-audio.md#clip-dup), [`clip.trim`](cmd-audio.md#clip-trim).
+
+## clip.straighten
+
+```text
+clip.straighten [k=WHOLE] [grid=NUMBER] [amount=NUMBER] [hits=LIST]
+```
+
+Moves the attacks of a recording to a grid. The recording is stretched to keep them there.
+
+Table: Arguments of clip.straighten
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `grid` | number | No | 0 to 64 |  | The grid in sixteenths. The default is 2. |
+| `amount` | number | No | 0 to 100 |  | How much of the way to the grid each attack goes, in percent. The default is 100. |
+| `hits` | list | No |  |  | The attacks of the recording, as frames. Without it, the ones the clip has. |
+
+Needs: a clip that plays forwards, whose recording is here. Changes: the clip.
+
+Errors: `clip.straighten REFUSED` when the clip is reversed. It says there is nothing to straighten when it has no attacks.
+
+```spl alone
+track.select t=7
+track.mode v=3
+audio.sample group="GRAND PIANO"
+clip.straighten grid=2 amount=100 hits=[100, 9000, 20000]
+say song.tracks[7].clips[0].hits
+```
+
+```result
+[100, 9000, 20000]
+```
+
+See also: [`clip.fit`](cmd-audio.md#clip-fit), [`clip.mark`](cmd-audio.md#clip-mark).
+
+## clip.trim
+
+```text
+clip.trim [k=WHOLE] [start=NUMBER] [end=NUMBER] [was=MAP]
+```
+
+Moves the start or the end of a clip to a place on the song. What it plays stays where it is.
+
+Table: Arguments of clip.trim
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `start` | number | No |  |  | Where the clip starts, in sixteenths from the start of the song. |
+| `end` | number | No |  |  | Where the clip ends, in sixteenths. |
+| `was` | map | No |  |  | The clip as it was when a drag began. A script leaves it out. |
+
+Needs: a clip whose recording is here. Changes: the clip.
+
+```spl alone
+track.select t=7
+track.mode v=3
+audio.sample group="GRAND PIANO"
+clip.trim start=2
+say song.tracks[7].clips[0].at
+```
+
+```result
+2
+```
+
+See also: [`clip.slip`](cmd-audio.md#clip-slip), [`clip.split`](cmd-audio.md#clip-split).
+
+## clip.unmark
+
+```text
+clip.unmark [k=WHOLE] [i=WHOLE]
+```
+
+Takes a marker away, or all of them.
+
+Table: Arguments of clip.unmark
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `i` | whole number | No |  |  | The marker, counted from 0. Without it, every marker goes. |
+
+Needs: a clip with a marker. Changes: the markers of the clip.
+
+```spl alone
+track.select t=7
+track.mode v=3
+audio.sample group="GRAND PIANO"
+clip.mark at=2
+clip.unmark
+say song.tracks[7].clips[0].marks
+```
+
+```result
+none
+```
+
+See also: [`clip.mark`](cmd-audio.md#clip-mark).
+
+## comp.audition
+
+```text
+comp.audition id=TEXT [lane=WHOLE]
+```
+
+Plays one lane of a comp alone. With no lane, it plays the comp.
+
+Table: Arguments of comp.audition
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | The comp, by its id. A comp keeps it in `song.tracks[t].comps[k].id`. |
+| `lane` | whole number | No |  |  | The lane, counted from 0. Each lane is a take. |
+
+Needs: a comp. Changes: what the track plays, without a step of undo.
+
+> **Note:** Nothing is kept. Run it with no history.
+
+```spl alone
+track.select t=7
+track.mode v=3
+audio.sample group="GRAND PIANO"
+clip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}
+comp.make k=1 len=2 name="RIFF"
+comp.audition id=song.tracks[7].comps[0].id lane=1
+```
+
+```result
+song.tracks[7].clips[0].media: changed
+song.tracks[7].clips[1].media: changed
+song.tracks[7].clips[1].from: changed
+song.tracks[7].clips[1].comp: changed
+and 4 more changes
+```
+
+See also: [`comp.choose`](cmd-audio.md#comp-choose).
+
+## comp.choose
+
+```text
+comp.choose id=TEXT lane=WHOLE [from=NUMBER] [to=NUMBER]
+```
+
+Plays a part of the comp from one lane. Without a part, it plays all of the comp from that lane.
+
+Table: Arguments of comp.choose
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | The comp, by its id. A comp keeps it in `song.tracks[t].comps[k].id`. |
+| `lane` | whole number | Yes |  |  | The lane, counted from 0. |
+| `from` | number | No |  |  | Where the part starts, in sixteenths from the start of the comp. |
+| `to` | number | No |  |  | Where it ends. Without it, the end of the comp. |
+
+Needs: a comp. Changes: the parts of the comp, and the clips it plays.
+
+```spl alone
+track.select t=7
+track.mode v=3
+audio.sample group="GRAND PIANO"
+clip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}
+comp.make k=1 len=2 name="RIFF"
+comp.choose id=song.tracks[7].comps[0].id lane=1 from=0 to=1
+say len(song.tracks[7].comps[0].parts)
+```
+
+```result
+2
+```
+
+See also: [`comp.audition`](cmd-audio.md#comp-audition), [`comp.set`](cmd-audio.md#comp-set).
+
+## comp.flatten
+
+```text
+comp.flatten id=TEXT media=WHOLE
+```
+
+Makes one clip of a recording from the comp, where the comp was. The comp goes.
+
+Table: Arguments of comp.flatten
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | The comp, by its id. A comp keeps it in `song.tracks[t].comps[k].id`. |
+| `media` | whole number | Yes |  |  | The recording the comp is made into, by its id. |
+
+Needs: a comp, and a recording made from it. Changes: the clips and the comps of the track.
+
+```spl alone
+track.select t=7
+track.mode v=3
+audio.sample group="GRAND PIANO"
+clip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}
+comp.make k=1 len=2 name="RIFF"
+comp.flatten id=song.tracks[7].comps[0].id media=song.tracks[7].clips[0].media
+say len(song.tracks[7].comps)
+```
+
+```result
+0
+```
+
+See also: [`comp.remove`](cmd-audio.md#comp-remove), [`comp.make`](cmd-audio.md#comp-make).
+
+## comp.make
+
+```text
+comp.make [k=WHOLE] [len=NUMBER] [name=TEXT]
+```
+
+Lays the passes of a recording made round a loop one under another, to choose the best of each.
+
+Table: Arguments of comp.make
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `len` | number | No |  |  | How long the comp is, in sixteenths. Without it, the length of the loop. |
+| `name` | string | No |  |  | Its name. Without it, Comp and a number. |
+
+Needs: a clip with the passes of a loop. Changes: the clips and the comps of the track.
+
+Errors: `comp.make REFUSED` when the clip has no passes, or its recording is not here.
+
+```spl alone
+track.select t=7
+track.mode v=3
+audio.sample group="GRAND PIANO"
+clip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}
+comp.make k=1 len=2 name="RIFF"
+say len(song.tracks[7].comps[0].lanes)
+```
+
+```result
+3
+```
+
+See also: [`comp.choose`](cmd-audio.md#comp-choose), [`comp.flatten`](cmd-audio.md#comp-flatten).
+
+## comp.remove
+
+```text
+comp.remove id=TEXT
+```
+
+Takes a comp, and the clips it plays, off the track.
+
+Table: Arguments of comp.remove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | The comp, by its id. A comp keeps it in `song.tracks[t].comps[k].id`. |
+
+Needs: a comp. Changes: the clips and the comps of the track.
+
+```spl alone
+track.select t=7
+track.mode v=3
+audio.sample group="GRAND PIANO"
+clip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}
+comp.make k=1 len=2 name="RIFF"
+comp.remove id=song.tracks[7].comps[0].id
+say len(song.tracks[7].comps)
+```
+
+```result
+0
+```
+
+See also: [`comp.flatten`](cmd-audio.md#comp-flatten).
+
+## comp.set
+
+```text
+comp.set id=TEXT [name=TEXT] [fade=NUMBER] [lane=WHOLE] [laneName=TEXT] [laneCol=WHOLE]
+```
+
+Sets the name of a comp and how long one take fades into the next, or the name and colour of one of its lanes.
+
+Table: Arguments of comp.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | The comp, by its id. A comp keeps it in `song.tracks[t].comps[k].id`. |
+| `name` | string | No |  |  | The name of the comp. |
+| `fade` | number | No | 0 to 500 |  | How long one take fades into the next, in milliseconds. |
+| `lane` | whole number | No |  |  | The lane to rename or colour, counted from 0. |
+| `laneName` | string | No |  |  | What to call the lane. |
+| `laneCol` | whole number | No | 0 to 7 |  | The colour of the lane. |
+
+Needs: a comp. Changes: the comp, and the clips it plays.
+
+```spl alone
+track.select t=7
+track.mode v=3
+audio.sample group="GRAND PIANO"
+clip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}
+comp.make k=1 len=2 name="RIFF"
+comp.set id=song.tracks[7].comps[0].id name="LEAD" fade=20 lane=1 laneName="BEST" laneCol=3
+say song.tracks[7].comps[0].name
+```
+
+```result
+LEAD
+```
+
+See also: [`comp.choose`](cmd-audio.md#comp-choose).
 
 ## Related topics
 
