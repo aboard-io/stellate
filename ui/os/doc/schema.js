@@ -219,6 +219,7 @@ function build(M) {
     mic: nul(obj({ name: str(40, ''), near: num(0, 30, 0) })), // the microphone chosen for it (ui/presets/mics.json): its console's when there is none
     mixWas: nul(obj({}, { open: true })), // what the song's console set here and what was there before it (ui/consoles.js). The engine is not sent it
     kindWas: nul(obj({}, { open: true })), // the sound it last had of each kind it is not on now, by kind (ui/sound-kinds.js). The engine is not sent it
+    midiKnobs: obj({}, { open: true }), // the settings of it that follow a MIDI controller, by the controller's number: a place in the track (ui/os/app/midi-knobs.js)
     vid: int(0, 4, 0), // the VSE-88 channel this track's notes play (43.4; 0: none)
     // an AUDIO track's clips (section 44.1): a take (media, by id) placed at a sixteenth, trimmed, looped, faded
     clips: arr(obj({ media: int(1, 0x7FFFFFFF, 1), at: num(0, 1 << 20, 0), from: int(0, 0x7FFFFFFF, 0), len: int(0, 0x7FFFFFFF, 0), loops: int(1, 64, 1),
@@ -339,6 +340,7 @@ function build(M) {
     sampleLoops: obj({}, { open: true }), importEra: int(0, 4, 0), // (62.5) library loops moved for this song (a name to [start, end]); the ERA an imported sample takes (0 none)
     // what the labs are set to, a state each (ui/os/core/lab-store.js, whose labs read their own); the engine is not sent it
     labs: obj({ drone: any(null), west: any(null), videotape: any(null), filmLab: any(null), glitchLab: any(null), synthbook: any(null), radiophonic: any(null), chordHarp: any(null), graphical: any(null), life: any(null) }),
+    midiKnobs: obj({}, { open: true }), // the song's settings that are no track's and follow a MIDI controller, as a track's midiKnobs
     s85: nul(any(null)), // the STELLATE 85's piece (ui/stellate-85-voices.js checks it: D.clean)
     fold: nul(any(null)), // what the fold-down did to a song of more tracks than there are (section 22; ui/os/doc/fold.js)
     machine: obj({ gm: bit(0), archive: bit(0), dac: oneOf(['LADDER', 'CLEAN', '8-BIT'], 'CLEAN'), led: bit(0) }), //

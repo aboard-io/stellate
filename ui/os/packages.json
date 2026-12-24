@@ -353,6 +353,7 @@
     "blocks.js",
     "limits.js",
     "mpe.js",
+    "midi-knobs.js",
     "budget.js",
     "cube.js",
     "path.js",

@@ -1,6 +1,6 @@
 // WHAT A ROOM MAY ASK OF THE PAGE IT IS IN (ui/room.html): a studio, a lab or a rack is mounted with this as its host. The song, its
 // commands and the engine are the page's own (UP), so a room's notes and changes are the song's. Defines S88RoomHost:
-//   await open(id, el, up)     the room ID (studio:acid, lab:drone, rack:acid-box) in EL
+//   await open(id, el, up)     the room ID (studio:acid, lab:drone, rack:acid-box, track:2 the studio on that track) in EL
 (function (root) {
 'use strict';
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), clone = v => JSON.parse(JSON.stringify(v));
@@ -38,7 +38,7 @@ async function open(id, el, up) {
   if (root.S88RackStudio && root.S88RackStudio.ready) await root.S88RackStudio.ready();
   el.replaceChildren();
   // (sys:eurorack is the rack page itself: every cabinet, and a case to fill)
-  if (kind === 'lab') root.S88StudioLabs.mountStudioStage(el, name, host); else if (kind === 'sys') root.S88RackStudio.mount(el, host); else await root.S88StudioRunner.mountRoom(el, host.getActiveRoom(), host);
+  if (kind === 'track') await root.S88TrackStudio.mount(el, +name); else if (kind === 'lab') root.S88StudioLabs.mountStudioStage(el, name, host); else if (kind === 'sys') root.S88RackStudio.mount(el, host); else await root.S88StudioRunner.mountRoom(el, host.getActiveRoom(), host);
   // (the keys are the room's from the start, not after the first click in it, unless something is being typed on the page)
   if (!document.hasFocus() && !up.document.activeElement?.matches('input, textarea, select, [contenteditable]')) root.focus();
   // (closed, it is told so while it can still act: what it plays stops, and a tape left in the song no longer turns by itself. First, before ui/room.html takes away what it had)

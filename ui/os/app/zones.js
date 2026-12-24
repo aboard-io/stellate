@@ -96,7 +96,7 @@ C.defs('zones', [
   // a browser's MIDI keyboards (the plugin's come from the host, the native machine's are always in)
   { id: 'midi.web', args: {}, label: 'WEB MIDI', icon: 'ex:midi', on: () => !!U.zones.midi, when: () => !M.plugin, whyNot: 'The host sends the MIDI',
     tip: () => (U.zones.midi ? 'MIDI keyboards play the machine' : 'Play from a MIDI keyboard on this computer'), gen: () => ({}),
-    run: () => Promise.resolve(M.enableMidi ? M.enableMidi() : false).then(ok => { U.zones.midi = ok ? 1 : 0; Host.say(ok ? 'MIDI keyboards play now' : 'No MIDI here'); if (ok) { MS.web = 1; A.midiApply(); } return []; }) },
+    run: () => Promise.resolve(M.enableMidi ? M.enableMidi() : false).catch(() => false).then(ok => { U.zones.midi = ok ? 1 : 0; Host.say(ok ? 'MIDI keyboards play now' : 'No MIDI here'); if (ok) { MS.web = 1; A.midiApply(); } return []; }) },
 ]);
 
 // ======================================================================= MIDI out and the clock (section 60)

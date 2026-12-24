@@ -91,7 +91,9 @@ const setXf = x => {
 
 // ---- loading: a song rendered to sound, a little at a time (the page keeps drawing), its peaks for the screen
 /** a genre's band song, or one of the machine's songs by its file, or the song you are writing ('') @param {string} genre @param {number} seed @param {string} file */
-const songFor = async (genre, seed, file) => { if (genre) return A.bandMake(genre, seed); if (!file) return JSON.parse(JSON.stringify(M.song));
+/** a song you kept, by its name */
+A.keptSong = async name => { const L = /** @type {any} */ (window).S88L, b = await L.api('loadSong', name), s = b && await L.songFromPNG(Uint8Array.from(atob(b), ch => ch.charCodeAt(0))); if (!s) throw new Error(name + ' has no song in it'); return typeof s === 'string' ? JSON.parse(s) : s; };
+const songFor = async (genre, seed, file) => { if (file.startsWith('kept:')) return window.S88Schema.migrate(await A.keptSong(file.slice(5))); if (genre) return A.bandMake(genre, seed); if (!file) return JSON.parse(JSON.stringify(M.song));
   const s = await window.S88L.fetchJSON('songs/' + file); if (!s) throw Error('no song ' + file); return window.S88Schema.migrate(JSON.parse(JSON.stringify(s))); };
 /** @param {number} k @param {string} genre @param {number} [seed] @param {string} [file] @param {string} [name] the file's song, before it is here */
 const load = async (k, genre, seed = 1, file = '', name = '') => {
@@ -199,6 +201,8 @@ C.defs('global', [ // (global: the DJ page runs them, and so does the DJ trainin
   { id: 'dj.song', args: { deck: 'int', file: 'str', name: 'str?' }, label: 'LOAD A SONG', short: 'SONG', icon: 'open', tip: (c, a) => 'Load the song ' + String(a.name || a.file || '').replace(/\.json$/, '') + ' on deck ' + AB(a),
     when: (c, a) => isDeck(a) && /^[\w-]+\.json$/.test(String(a.file || '')), whyNot: (c, a) => isDeck(a) ? 'Name a song of the library: river.json' : 'Deck A or B', gen: (c, r) => ({ deck: Math.floor(r() * 2), file: 'river.json' }),
     run: (c, a) => { load(a.deck, '', 1, String(a.file), String(a.name || '')); } },
+  { id: 'dj.kept', args: { deck: 'int', name: 'str' }, label: 'LOAD YOUR SONG', short: 'YOURS', icon: 'open', tip: (c, a) => 'Load ' + a.name + ', a song you kept, on deck ' + AB(a), when: (c, a) => isDeck(a) && !!a.name, whyNot: (c, a) => isDeck(a) ? 'Name a song you kept' : 'Deck A or B', gen: (c, r) => ({ deck: Math.floor(r() * 2), name: 'NONE' }),
+    run: (c, a) => { load(a.deck, '', 1, 'kept:' + a.name, String(a.name)); } },
   { id: 'dj.play', args: { deck: 'int' }, label: (c, a) => D.decks[a.deck] && D.decks[a.deck].playing ? 'STOP' : 'PLAY', icon: 'play', on: (c, a) => !!D.decks[a.deck] && D.decks[a.deck].playing,
     tip: (c, a) => 'Play or stop deck ' + AB(a), when: ready, whyNot: why, gen: (c, r) => ({ deck: Math.floor(r() * 2) }),
     run: (c, a) => { if (D.decks[a.deck].playing) stop(a.deck); else play(a.deck); } },

@@ -5,11 +5,12 @@
 'use strict';
 const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, { h, icon, menu, slider } = P, knob = window.S88Controls.control;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), HUE = ['#cf5522', '#1b7d90'], AB = 'AB', BEATS = 16; // (beats across the window)
-let index = null;
+let index = null, kept = [];
 window.S88Rooms.made.decks = async (el, g) => {
   await window.S88Rooms.need('room-decks.css');
   const { nice } = g, D = A.dj, deck = k => D.deck(k), act = (id, a) => { if (M.start) M.start(); return C.exec(id, a); };
   if (!index) try { index = (await (await fetch('songs/index.json')).json()).filter(x => x.kind !== 'template' && x.kind !== 'extra'); } catch (e) { index = []; }
+  kept = ((await window.S88L.api('listSongs').catch(() => null)) || []).map(x => x.name);
   if (g.playing()) g.play();
   const waves = [0, 1].map(k => h('canvas', { class: 'dk-wave', 'data-deck': k, 'aria-hidden': 'true', title: 'Drag it to move the song under the line' })), sides = [0, 1].map(k => h('section', { class: 'rcard dk-deck', 'aria-label': 'Deck ' + AB[k], style: { '--c': HUE[k] } })), mid = h('section', { class: 'rcard dk-mid', 'aria-label': 'Between the decks' });
   const near = h('p', { class: 'dk-near', role: 'status' }), clocks = [0, 1].map(() => h('output')), views = [null, null];
@@ -18,6 +19,7 @@ window.S88Rooms.made.decks = async (el, g) => {
   // ======================================================================= the songs
   const load = (k, id, a, name) => { act(id, { deck: k, ...a }); if (name) g.say('Getting ' + name + ' ready'); draw(); };
   const songs = (at, k) => menu(at, [{ label: nice(M.song.name), note: 'the song that is open', go: () => load(k, 'dj.load', { genre: '' }) }, { label: 'A new song by genre', note: D.genres().length, go: () => menu(at, [{ head: 'Written for this deck' }, ...D.genres().map(x => ({ label: nice(x), go: () => load(k, 'dj.load', { genre: x }, nice(x)) }))], { label: 'Genres' }) },
+    ...(kept.length ? [{ head: 'Yours' }, ...kept.map(n => ({ label: nice(n), go: () => load(k, 'dj.kept', { deck: k, name: n }, nice(n)) }))] : []),
     { head: 'Songs, by tempo' }, ...index.slice().sort((a, b) => a.bpm - b.bpm).map(x => ({ label: nice(x.name), note: x.bpm + ' bpm', go: () => load(k, 'dj.song', { file: x.file, name: x.name }, nice(x.name)) }))], { label: 'A song for deck ' + AB[k] });
 
   // ======================================================================= a deck's panel, made again when what it says changes

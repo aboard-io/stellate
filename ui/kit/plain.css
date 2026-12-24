@@ -61,3 +61,5 @@
 .pc-mods { border: 1.5px solid #dde2e2; border-radius: 16px; padding: 10px; flex: 1 1 auto; max-width: 100% } .pc-mods > h3 { margin: 0 4px 9px; font-size: 16px; font-weight: 800 } .pc-mods > div { display: flex; flex-wrap: wrap; gap: 10px }
 .pc-mod { background: #f0f2f2; border-radius: 13px; padding: 9px 9px 11px; flex: 1 1 auto; max-width: 100% } .pc-mod h4 { margin: 0 6px 8px; font-size: 14px; font-weight: 700; color: var(--pl-soft) } .pc-mod .kn { display: flex; flex-wrap: wrap; justify-content: space-evenly; gap: 10px 6px; align-items: flex-end }
 .pl-knob svg text, .pc-fd, .pc-sl, .pc-bar { font-variant-numeric: tabular-nums }
+/* a knob waiting for a MIDI controller to be moved (ui/midi-knobs.js) */
+[role=slider].teaching { outline: 3px solid #ffb300; outline-offset: 3px; border-radius: 12px }

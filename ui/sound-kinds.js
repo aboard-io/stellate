@@ -158,7 +158,7 @@ async function load(t, i) {
 function nameOf(s, t) {
   const tr = s.tracks[t]; if (tr.mode === 4) { const n = (tr.clips || []).length; return n === 1 ? tr.clips[0].name || '1 clip' : n ? n + ' clips' : 'No clips'; }
   if (tr.mode === 3) { const k = studio && studio.kits() && lib().named(studio.kits(), tr.name); return k ? k.name : 'Drum kit'; }
-  return (root.S88HostWindow && root.S88HostWindow.nameOn(t)) || (tr.patch && tr.patch.name) || '';
+  return (root.S88Hosts && root.S88Hosts.at(root.S88.song, t) || {}).name || (tr.patch && tr.patch.name) || '';
 }
 
 const S = { KINDS, IDS, LISTS, NOT_SOUNDS, VOICES, layered, mainOp, kindOfPatch, kindOfKit, kindOf, kindOfItem, isDrums, had, itemOps, items, can, pick, load, nameOf, connect: o => { studio = o; } };

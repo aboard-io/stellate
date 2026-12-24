@@ -38,7 +38,7 @@ function valued(e, o, show) {
   const paint = live => { e.setAttribute('aria-valuenow', String(+v.toFixed(2))); e.setAttribute('aria-valuetext', text()); show((v - lo) / (hi - lo || 1), text(), live); };
   const put = (n, id, live) => { n = snap(n); if (n !== v) { v = n; paint(live); o.set(v, id); } };
   e.setAttribute('role', 'slider'); e.setAttribute('aria-label', o.label); e.setAttribute('aria-valuemin', lo); e.setAttribute('aria-valuemax', hi);
-  e.tabIndex = o.disabled ? -1 : 0; if (o.disabled) e.setAttribute('aria-disabled', 'true'); if (o.id) e.dataset.k = o.id;
+  e.tabIndex = o.disabled ? -1 : 0; if (o.disabled) e.setAttribute('aria-disabled', 'true'); if (o.id) e.dataset.k = o.id; if (o.song) e.dataset.song = o.song; // (song: where its number is in the song, when its id is not that)
   e.addEventListener('keydown', ev => {
     const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[ev.key], big = Math.max(step, (hi - lo) / 100);
     if (d && !o.disabled) { ev.preventDefault(); ev.stopPropagation(); put(v + d * big, 'key:' + o.id); }
