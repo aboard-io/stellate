@@ -1,6 +1,6 @@
 # Using STELLATE 88 without seeing it
 
-STELLATE 88 has no surface made for a screen reader yet. This says what works now, what does not, and the plan. The full design, agreed on 8 December 2026, is in [the archive](archive/2026-12-22/ACCESSIBLE-BEFORE.md).
+STELLATE 88 has no surface made for a screen reader yet. This says what works now, what does not, and the plan.
 
 ## What works now
 

@@ -29,6 +29,7 @@ These are not part of the manual. They say how the program is built, and why.
 | --- | --- |
 | [Architecture](ARCHITECTURE.md) | Where things are, what happens to a press, builds and tests |
 | [Moving out of the Studio](MOVE.md) | What the old interface does, where each thing goes in the new one, and the order |
+| [The engine, reviewed](ENGINE-REVIEW.md) | The review of December 2026 whose numbered changes the engine's comments cite |
 | [The signal chain, measured](SIGNAL-CHAIN.md) | Every stage a sample passes, its limits, what it measures, what to fix next |
 | [What Surge XT teaches](SURGE.md) | Its oscillators, mixing and levels beside ours: what we took, and what to take next |
 | [SMART MIX](SMART-MIX.md) | How it listens, where it puts each part, and how we know it does |
@@ -75,5 +76,4 @@ These are not part of the manual. They say how the program is built, and why.
 | [What this is for](VISION.md) | One page |
 | [Show someone in ten minutes](DEMO.md) | A script for a demonstration |
 | [Open checks](ISSUES.md) | What is broken or unproved |
-| [The plan](ROADMAP.md), [the streams of work](ux/STREAMS.md) | |
-| [The archive](archive/) | Finished plans, old reports and the documents these replaced |
+| [The plan](ROADMAP.md) | |

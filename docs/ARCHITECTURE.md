@@ -79,7 +79,7 @@ Everything has one, written after the `#`. [surface.js](../ui/surface.js) reads 
 | `ops/` | How the web server is set up |
 | `tests/` | Unit tests (`*.test.mjs`), the engine's (`s88*.cpp`), the song's commands (`tests/commands`), real browsers (`tests/browser`, `tests/daw`) |
 | `tools/` | Generators, checks and measuring tools. Each file starts with what it does and how to run it |
-| `docs/` | [The contents](README.md). Finished plans are in `docs/archive` |
+| `docs/` | [The contents](README.md). Finished plans and old reports are in git's history |
 
 ## Who owns what
 
@@ -94,7 +94,6 @@ Everything has one, written after the `#`. [surface.js](../ui/surface.js) reads 
 | The page: the plane, the song's rows, the drawer | `ui/surface*.js`, `ui/daw*.js` | `node tests/browser/run.mjs surface`, `plane`, `daw` |
 | The rooms | `ui/rooms.js`, `ui/room*.js` | `node tests/browser/run.mjs room` |
 | Lessons, loops, tutorials and pictures | `ui/lesson-room.js`, `ui/loop-studio.js`, `ui/tutorial.js`, `ui/picture-page.js` | `node tests/browser/run.mjs lessons`, `loop-page`, `room-learn`, `pictures` |
-| Historical audio renders | `tests/reference/audio` | Preserved for comparison. Fresh renders belong under `build/` |
 
 Follow the [package boundaries](../ui/os/README.md). The application runs without a bundler in several hosts. Keep the document and musical operations independent of drawing.
 

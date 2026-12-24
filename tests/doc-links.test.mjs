@@ -6,7 +6,7 @@ import {dirname, join, relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const SKIP = /(^|\/)(node_modules|build|third_party|found)\/|^docs\/archive\//;
+const SKIP = /(^|\/)(node_modules|build|third_party|found)\//;
 // Written elsewhere, or being rewritten: the file a link names must be there, its headings are not checked.
 const LOOSE = new Set(['docs/ROADMAP.md', 'docs/STELLATE88.md', 'docs/BOWED-STRINGS.md']);
 

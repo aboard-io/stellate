@@ -1,6 +1,6 @@
 // The panels of SYS > RACK, module by module: what kind of cap a knob has and how large it is, which controls are knobs and
 // which are sliders, the lamps and their colours, the colour of a jack by what it carries, the sections and the small signs
-// printed on the metal. Read from photographs (docs/ux/clusters/rack-faces-sources.txt); nothing here changes a sound.
+// printed on the metal. Read from photographs (docs/RACK-FACES-SOURCES.txt); nothing here changes a sound.
 // ui/rack-studio.js draws with it, ui/kit/rack.js draws its pictures with it, ui/kit/rack-lamps.js lights the lamps.
 // Which rendered part each cap is, family by family, is ui/kit/rack-dress.js's.
 //

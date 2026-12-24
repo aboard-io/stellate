@@ -75,10 +75,6 @@ A fitting report says how close a model is to a recording of the real instrument
 | `docs/STUDIO_HOSTS.md` | How to use the composer and the song format from other programs |
 | `docs/IPHONE.md` | The phone apps |
 
-## Work that is finished
-
-The folder `docs/archive` holds plans and reports that are no longer kept up to date, in folders by date.
-
 ## Related topics
 
 - [About this manual](about-manual.md) for how this manual is arranged

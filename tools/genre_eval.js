@@ -1,6 +1,6 @@
 // The genre evaluation's scorer (docs/STELLATE88.md 25): what build/s88genreeval measured (DIR/measures.jsonl) against
 // tools/genre_targets.json, a genre at a time (its seeds averaged), its style from ui/stellate.js B.styleOf.
-//   node tools/genre_eval.js DIR [--before DIR0] [--html docs/genre-eval.html] [--worst 40] [--wavs DIR0/wav,DIR/wav]
+//   node tools/genre_eval.js DIR [--before DIR0] [--html build/genre-eval.html] [--worst 40] [--wavs DIR0/wav,DIR/wav]
 // Writes DIR/scores.json and prints the ranking: the worst genres, the dimensions they miss and by how much, and the misses
 // grouped into root causes (with --before: before and after, side by side). --html writes the scorecard.
 'use strict';

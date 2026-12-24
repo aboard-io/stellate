@@ -237,8 +237,8 @@ a screen 390 px wide.
 label). Its name is spoken, and shown on hover. Squares that belong together share their edges. A row's name comes
 first, its options next, and its three LFOs last, at the right edge. An LFO is a faint line until it moves something.
 
-**Many buttons.** Eight or more different buttons side by side are a fault
-([BUTTON-CLUSTERS.md](ux/BUTTON-CLUSTERS.md)). Say what the person came to do, and then:
+**Many buttons.** Eight or more different buttons side by side are a fault.
+Say what the person came to do, and then:
 
 | They are | Make them |
 | --- | --- |
