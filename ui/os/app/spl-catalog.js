@@ -420,6 +420,7 @@ window.S88App.splFiles = {
     "fugue",
     "glitch-lab",
     "new-school",
+    "synthbook",
     "tape-table",
     "videotape",
     "west"

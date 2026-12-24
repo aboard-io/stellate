@@ -3,7 +3,7 @@
 // pin2.c how much of it always goes to output C, vs2.c the knob C over dial 2, compass2.x where dial 2 stands, rate2 its turns a second.
 // A lead takes one of the 20 voltages (1a to 4e: dial, output) to a place in the distributor (3c) or an input of the mixer (mix2.3).
 // Its rack on a track (ui/spl/racks/west-distributor.spl) follows what it has of these: rack(), follow(). The power, and where the
-// dials have turned to, are the player's (west-player.js) and the page's: they are not kept. ui/os/app/lab-west.js makes the commands;
+// dials have turned to, are the player's (rack-player.js) and the page's: they are not kept. ui/os/app/lab-west.js makes the commands;
 // the page (ui/west-distributor.js) and the plug-in's page run the same.
 (function (/** @type {any} */ root) {
 'use strict';

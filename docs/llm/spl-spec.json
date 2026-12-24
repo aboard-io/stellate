@@ -7682,6 +7682,27 @@
       "from",
       "value"
     ],
+    "synthbook.keep": [
+      "t",
+      "riff",
+      "value"
+    ],
+    "synthbook.note": [
+      "value",
+      "vel"
+    ],
+    "synthbook.open": [
+      "value"
+    ],
+    "synthbook.play": [
+      "value"
+    ],
+    "synthbook.reset": [
+      "value"
+    ],
+    "synthbook.stop": [
+      "value"
+    ],
     "table.addFrame": [
       "value"
     ],

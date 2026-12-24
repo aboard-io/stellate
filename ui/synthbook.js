@@ -1,21 +1,25 @@
 // SYNTHBOOK — 22-Page Hand-Drawn Synthesizer Notebook Shell (1920–1990)
 // Renders the Table of Contents index, Chapter navigation, embedded Model D &
 // West Distributor pages, and all 20 declarative pages via S88Sketch.compilePage()
-// backed by real native SPL racks running on s88_engine.
+// backed by real native SPL racks running on s88_engine. The page draws and runs commands: the page it is open at and its controls are
+// the song's (song.labs.synthbook: ui/os/core/lab-synthbook.js), its commands ui/os/app/lab-synthbook.js, its sound a rack on a track
+// (ui/os/core/rack-player.js). Where there are no commands to put it there, a plain Web Audio note stands in.
 // Exports window.S88Synthbook = { mount, stop, runtime, goTo }.
 (function (root) {
 'use strict';
 
 const PG = () => root.S88SynthbookPages;
 const SK = () => root.S88Sketch;
+const Store = root.S88LabStore, Lab = root.S88SynthbookLab, Player = () => root.S88RackPlayer.of('synthbook');
+const commanded = () => !!(root.S88C && root.S88C.get('synthbook.play') && root.S88 && root.S88.song);
 
 const runtime = {
   box: null,
   host: null,
   pageId: 'toc', // 'toc' or page.id
   pageState: null,
-  spl: null,
-  splReady: false,
+  hold: null, // the page's hold on the lab in the song, and its copy of the state
+  state: null,
   splLabel: '',
   statusMsg: 'Turn any page to play its hand-drawn SPL synth.',
   raf: 0,
@@ -25,7 +29,6 @@ const runtime = {
   riffTimer: 0,
   riffIdx: 0,
   power: false,
-  riffOn: true,
   vu: 0,
   time: 0,
   audioCtx: null,
@@ -45,28 +48,23 @@ function currentPage() {
   return (PG().PAGES || []).find(p => p.id === runtime.pageId) || null;
 }
 
+/** a hand on a control, by the name the lab gives it: one drag is one step */
+function turn(set) {
+  Object.assign(runtime.state.sheets[runtime.pageId], set);
+  runtime.hold.push(runtime.state);
+}
+
+/** the lab's state for the open page, as the drawing takes it */
 function initPageState(page) {
   const sp = page && page.spec || {};
-  const params = {};
-  (sp.knobs || []).forEach(k => { params[k.id] = k.val != null ? k.val : 0.5; });
-  (sp.sliders || []).forEach(sl => { params[sl.id] = sl.val != null ? sl.val : 0.5; });
-  const rockers = {};
-  (sp.rockers || []).forEach(r => { rockers[r.id] = !!r.on; });
-  const xys = {};
-  (sp.xys || []).forEach(xy => { xys[xy.id] = { x: xy.x0 != null ? xy.x0 : 0.5, y: xy.y0 != null ? xy.y0 : 0.5 }; });
-  const matrices = {};
-  (sp.matrices || []).forEach(mx => {
-    matrices[mx.id] = { '0:0': true, '1:2': true, '2:4': true };
-  });
-  const bars = {};
-  (sp.bars || []).forEach(br => {
-    const n = br.count || 16;
-    bars[br.id] = Array.from({ length: n }, (_, k) => Math.max(0.08, Math.pow(0.84, k) * 0.92));
-  });
-  const steps = {};
-  (sp.steps || []).forEach(st => {
-    steps[st.id] = (st.def || []).map(Boolean);
-  });
+  const at = runtime.state.sheets[page.id], get = k => at[k];
+  const params = {}, rockers = {}, xys = {}, matrices = {}, bars = {}, steps = {};
+  [...(sp.knobs || []), ...(sp.sliders || [])].forEach(k => { params[k.id] = get(k.id); });
+  (sp.rockers || []).forEach(k => { rockers[k.id] = !!get(k.id); });
+  (sp.xys || []).forEach(k => { xys[k.id] = { x: get(k.id + '.x'), y: get(k.id + '.y') }; });
+  (sp.matrices || []).forEach(k => { const m = matrices[k.id] = {}; for (let r = 0; r < k.rows; r++) for (let c = 0; c < k.cols; c++) if (get(`${k.id}.${r + 1}.${c + 1}`)) m[`${r}:${c}`] = true; });
+  (sp.bars || []).forEach(k => { bars[k.id] = Array.from({ length: k.count || 16 }, (_, i) => get(`${k.id}.${i + 1}`)); });
+  (sp.steps || []).forEach(k => { steps[k.id] = Array.from({ length: k.count || 16 }, (_, i) => !!get(`${k.id}.${i + 1}`)); });
   return { params, rockers, xys, matrices, bars, steps };
 }
 
@@ -94,37 +92,31 @@ function fallbackBeep(midi, durMs) {
 function playNote(midi, vel) {
   runtime.activeMidi = midi;
   runtime.vu = Math.min(1, runtime.vu + 0.52);
-  if (runtime.splReady && runtime.spl) runtime.spl.noteOn(midi, vel || 104);
+  if (commanded()) sound('note', { value: midi, vel: vel || 104 });
   else fallbackBeep(midi, 320);
 }
 
-function releaseNote(midi) {
-  if (runtime.splReady && runtime.spl) runtime.spl.noteOff(midi);
+function releaseNote() {
+  if (commanded()) Player().off();
 }
 
-async function ensureSpl(page) {
-  if (!page || !runtime.spl || !runtime.spl.available()) return false;
-  if (runtime.splReady) return true;
-  runtime.statusMsg = `Compiling ${page.rackPath} on s88_engine…`;
+/** one of its sound's commands: the first of a page puts its rack on a track */
+function sound(name, args) {
+  const C = root.S88C, page = currentPage(), said = e => { runtime.statusMsg = String((e && e.message) || e); runtime.power = Player().on; updateBar(); };
+  const r = C.exec('synthbook.' + name, args || {});
+  if (r === false) { if (name !== 'stop') said(C.whyNot('synthbook.' + name, args || {})); }
+  else if (r && r.then) r.then(() => { const t = Lab.track(); if (t >= 0 && page && page.id === runtime.pageId) { runtime.splLabel = `SPL: ${page.rackPath} · track ${t + 1}`; runtime.statusMsg = page.about || ''; } updateBar(); }).catch(said);
+}
+
+function power(on) {
+  runtime.power = on; runtime.stepIdx = -1; runtime.riffIdx = 0; runtime.riffTimer = 0; runtime.stepTimer = 0;
+  if (commanded()) sound(on ? 'play' : 'stop');
   updateBar();
-  const res = await runtime.spl.load();
-  if (res.ok) {
-    runtime.splReady = true;
-    runtime.splLabel = `SPL: ${res.name} · ${res.nodes} nodes · ${res.cost} cycles`;
-    runtime.statusMsg = `Running native SPL rack (${runtime.splLabel}).`;
-    updateBar();
-    return true;
-  }
-  runtime.splReady = false;
-  runtime.splLabel = 'FALLBACK: Web Audio';
-  runtime.statusMsg = `SPL load failed (${res.error}); using Web Audio fallback.`;
-  updateBar();
-  return false;
 }
 
 function stopEmbedded() {
   if (runtime.raf) { root.cancelAnimationFrame(runtime.raf); runtime.raf = 0; }
-  if (runtime.spl) { runtime.spl.dispose(); runtime.spl = null; runtime.splReady = false; }
+  const P = Player(); if (P) { P.changed = null; if (P.on) P.stop(); }
   if (root.S88ModelD && runtime.pageId === 'model-d') root.S88ModelD.stop();
   if (root.S88WestDistributor && runtime.pageId === 'west-distributor') root.S88WestDistributor.stop();
 }
@@ -175,12 +167,14 @@ function renderTocHtml() {
   </div>`;
 }
 
+const riffName = page => (page.isDrum ? 'SEQ' : 'RIFF') + (runtime.state.riff ? ' ON' : '');
+
 function renderControlsHtml(page) {
   if (!page || page.customMount) return '';
   return `<div class="sb-controls">
     <div class="sb-nav-group">
       <button type="button" class="sb-btn sb-btn--power${runtime.power ? ' is-active' : ''}" data-sb-act="power">${runtime.power ? '● POWER ON' : '○ POWER'}</button>
-      <button type="button" class="sb-btn${runtime.riffOn ? ' is-active' : ''}" data-sb-act="riff">${runtime.riffOn ? (page.isDrum ? 'SEQ ON' : 'RIFF ON') : (page.isDrum ? 'SEQ' : 'RIFF')}</button>
+      <button type="button" class="sb-btn${runtime.state.riff ? ' is-active' : ''}" data-sb-act="riff">${riffName(page)}</button>
       <button type="button" class="sb-btn" data-sb-act="edit-spl">EDIT SPL</button>
     </div>
     <div class="sb-nav-group">
@@ -194,6 +188,8 @@ function updateBar() {
   if (!runtime.box) return;
   const pwr = runtime.box.querySelector('[data-sb-act="power"]');
   if (pwr) { pwr.classList.toggle('is-active', runtime.power); pwr.textContent = runtime.power ? '● POWER ON' : '○ POWER'; }
+  const rf = runtime.box.querySelector('[data-sb-act="riff"]'), page = currentPage();
+  if (rf && page) { rf.classList.toggle('is-active', !!runtime.state.riff); rf.textContent = riffName(page); }
   const b = runtime.box.querySelector('[data-sb-spl-badge]');
   if (b) b.textContent = runtime.splLabel;
   const st = runtime.box.querySelector('[data-sb-status]');
@@ -287,7 +283,8 @@ function tick(ts) {
   runtime.time += dt;
   runtime.vu *= Math.exp(-dt * (runtime.power ? 3.5 : 8));
 
-  if (runtime.power && runtime.riffOn) {
+  if (commanded()) runtime.stepIdx = Player().step < 0 ? -1 : Player().step % 16; // (the lab's player goes round by itself)
+  else if (runtime.power && runtime.state.riff) {
     if (page.isDrum) {
       runtime.stepTimer -= dt;
       if (runtime.stepTimer <= 0) {
@@ -329,7 +326,7 @@ function bindDeclarativeEvents(box, page) {
       knob.setPointerCapture(e.pointerId);
       const move = ev => {
         const v = Math.max(0, Math.min(1, v0 + (y0 - ev.clientY) / 120));
-        st.params[id] = v;
+        st.params[id] = v; turn({ [id]: v });
         const rad = (-135 + v * 270 - 90) * Math.PI / 180;
         const ln = knob.querySelector('.sb-knob-ptr');
         if (ln) {
@@ -358,7 +355,7 @@ function bindDeclarativeEvents(box, page) {
         const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
         const raw = Math.max(0, Math.min(1, (loc.y - yTop) / h));
         const v = db ? raw : (1 - raw);
-        st.params[id] = v;
+        st.params[id] = v; turn({ [id]: v });
         if (cap) cap.setAttribute('y', f1(db ? yTop + v * (h - 14) : yTop + (1 - v) * (h - 14)));
       };
       update(e);
@@ -371,7 +368,7 @@ function bindDeclarativeEvents(box, page) {
     const rk = e.target.closest('.sb-rocker');
     if (rk) {
       const id = rk.dataset.sbRocker;
-      st.rockers[id] = !st.rockers[id];
+      st.rockers[id] = !st.rockers[id]; turn({ [id]: +st.rockers[id] });
       rk.classList.toggle('is-on', st.rockers[id]);
       rk.setAttribute('aria-checked', String(st.rockers[id]));
       const bar = rk.querySelector('.sb-rocker-bar');
@@ -396,7 +393,7 @@ function bindDeclarativeEvents(box, page) {
         const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
         const nx = Math.max(0, Math.min(1, (loc.x - x0) / w));
         const ny = Math.max(0, Math.min(1, 1 - (loc.y - y0) / h));
-        st.xys[id] = { x: nx, y: ny };
+        st.xys[id] = { x: nx, y: ny }; turn({ [id + '.x']: nx, [id + '.y']: ny });
         if (puck) { puck.setAttribute('cx', f1(x0 + nx * w)); puck.setAttribute('cy', f1(y0 + (1 - ny) * h)); }
         if (page.id === 'theremin' && runtime.power) playNote(Math.round(52 + nx * 24), Math.round(50 + ny * 72));
       };
@@ -411,7 +408,7 @@ function bindDeclarativeEvents(box, page) {
     if (pin) {
       const [id, r, c] = pin.dataset.sbPin.split(':');
       const k = `${r}:${c}`;
-      st.matrices[id][k] = !st.matrices[id][k];
+      st.matrices[id][k] = !st.matrices[id][k]; turn({ [`${id}.${+r + 1}.${+c + 1}`]: +st.matrices[id][k] });
       pin.classList.toggle('is-on', st.matrices[id][k]);
       return;
     }
@@ -423,7 +420,7 @@ function bindDeclarativeEvents(box, page) {
       const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
       const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
       const v = Math.max(0.05, Math.min(1, 1 - (loc.y - yTop) / h));
-      st.bars[id][Number(idxS)] = v;
+      st.bars[id][Number(idxS)] = v; turn({ [`${id}.${Number(idxS) + 1}`]: v });
       const fill = bar.querySelector('.sb-bar-fill');
       if (fill) { fill.setAttribute('y', f1(yTop + h - v * h)); fill.setAttribute('height', f1(v * h)); }
       return;
@@ -433,7 +430,7 @@ function bindDeclarativeEvents(box, page) {
     if (step) {
       const [id, idxS] = step.dataset.sbStep.split(':');
       const i = Number(idxS);
-      st.steps[id][i] = !st.steps[id][i];
+      st.steps[id][i] = !st.steps[id][i]; turn({ [`${id}.${i + 1}`]: +st.steps[id][i] });
       step.classList.toggle('is-on', st.steps[id][i]);
       const rect = step.querySelector('rect');
       const led = step.querySelector('.sb-step-led');
@@ -452,7 +449,7 @@ function bindDeclarativeEvents(box, page) {
         const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
         const t = Math.max(0, Math.min(1, (loc.x - x0) / w));
         if (ring) ring.setAttribute('cx', f1(x0 + t * w));
-        if (!runtime.power) { runtime.power = true; ensureSpl(page); updateBar(); }
+        if (!runtime.power) { runtime.power = true; updateBar(); }
         playNote(Math.round(lo + t * (hi - lo)), 108);
       };
       slide(e);
@@ -468,9 +465,9 @@ function bindDeclarativeEvents(box, page) {
       const midi = Number(key.dataset.sbMidi);
       key.classList.add('is-down');
       runtime.activeKeyEl = key;
-      if (!runtime.power) { runtime.power = true; ensureSpl(page); updateBar(); }
+      if (!runtime.power) { runtime.power = true; updateBar(); }
       playNote(midi, 108);
-      const up = () => { key.classList.remove('is-down'); releaseNote(midi); root.removeEventListener('pointerup', up); };
+      const up = () => { key.classList.remove('is-down'); releaseNote(); root.removeEventListener('pointerup', up); };
       root.addEventListener('pointerup', up);
     }
   });
@@ -479,6 +476,7 @@ function bindDeclarativeEvents(box, page) {
 function goTo(pageId) {
   stopEmbedded();
   runtime.pageId = pageId || 'toc';
+  if (pageId && pageId !== 'toc' && runtime.hold && runtime.state.page !== pageId) runtime.hold.run('open', { value: pageId });
   runtime.power = false;
   runtime.vu = 0;
   runtime.stepIdx = 0;
@@ -510,12 +508,10 @@ function render() {
   }
 
   runtime.pageState = initPageState(page);
-  runtime.splReady = false;
   runtime.splLabel = `SPL: ${page.rackPath}`;
   runtime.statusMsg = page.about || '';
-  runtime.spl = SK() && SK().createSplHost
-    ? SK().createSplHost({ rackPath: page.rackPath, title: page.title, host: runtime.host })
-    : null;
+  const P = Player(); let held = null;
+  if (P) P.changed = () => { if (P.held && P.held !== held) runtime.vu = Math.min(1, runtime.vu + 0.52); held = P.held; if (runtime.power !== P.on) { runtime.power = P.on; updateBar(); } };
 
   const pageSpec = {
     ...page.spec,
@@ -557,16 +553,14 @@ function bindRootEvents(box) {
     if (act) {
       const page = currentPage();
       if (act.dataset.sbAct === 'power') {
-        runtime.power = !runtime.power;
-        if (runtime.power) ensureSpl(page);
-        else if (runtime.spl) runtime.spl.allOff();
-        updateBar();
+        power(!runtime.power);
       } else if (act.dataset.sbAct === 'riff') {
-        runtime.riffOn = !runtime.riffOn;
-        act.classList.toggle('is-active', runtime.riffOn);
-        act.textContent = runtime.riffOn ? (page && page.isDrum ? 'SEQ ON' : 'RIFF ON') : (page && page.isDrum ? 'SEQ' : 'RIFF');
-      } else if (act.dataset.sbAct === 'edit-spl' && runtime.spl) {
-        runtime.spl.openSource();
+        runtime.state.riff = runtime.state.riff ? 0 : 1;
+        runtime.hold.push(runtime.state);
+        if (runtime.power && commanded()) power(true);
+        updateBar();
+      } else if (act.dataset.sbAct === 'edit-spl' && page && runtime.host && runtime.host.openInIde) {
+        runtime.host.openInIde(page.rackPath, page.title, 'racks');
       }
     }
   });
@@ -581,6 +575,14 @@ function mount(container, host) {
   stop();
   runtime.box = container;
   runtime.host = host || null;
+  // (the lab changed by a script or an undo: the page is drawn again where that shows)
+  runtime.hold = Store.page('synthbook', { moved: s => {
+    const was = runtime.state; runtime.state = s; if (!was || runtime.pageId === 'toc' || !runtime.box) return;
+    if (s.page !== was.page && s.page !== runtime.pageId) goTo(s.page);
+    else if (!Store.same(s.sheets[runtime.pageId], was.sheets[runtime.pageId])) { const on = runtime.power; if (runtime.raf) root.cancelAnimationFrame(runtime.raf); render(); runtime.power = on; updateBar(); }
+    else updateBar();
+  } });
+  runtime.state = runtime.hold.now();
   if (!container._sbBound) {
     container._sbBound = true;
     bindRootEvents(container);
@@ -592,6 +594,7 @@ function stop() {
   stopEmbedded();
   if (runtime.audioCtx) { try { runtime.audioCtx.close(); } catch {} runtime.audioCtx = null; }
   runtime.power = false;
+  if (runtime.hold) { runtime.hold.stop(); runtime.hold = null; }
   runtime.box = null;
 }
 

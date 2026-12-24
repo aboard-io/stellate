@@ -1163,6 +1163,12 @@
    "about": "New School: the notes of two tracks move a ring in the film. The bass sets its size, the drum's decay its glow."
   },
   {
+   "id": "synthbook",
+   "name": "SYNTHBOOK",
+   "path": "spl/examples/synthbook.spl",
+   "about": "The Synthbook by commands: the String Ensemble from 1974, its rack on a track, playing the page's own riff."
+  },
+  {
    "id": "tape-table",
    "name": "TAPE TABLE",
    "path": "spl/examples/tape-table.spl",

@@ -14,6 +14,7 @@ Every lab has the same four commands to begin with. `set` puts a control at a nu
 - `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.
 - `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.
 - `newSchool`: New School, cables from the notes of a track to a thing in the film.
+- `synthbook`: the Synthbook, 22 drawn instruments. Each plays a rack. The controls of a page belong to its drawing, except the first row of steps on a drum page. The Model D has no commands of its own yet, and the West Distributor has `west`.
 
 The undo of the song takes back each command.
 
@@ -75,6 +76,15 @@ Table: Commands on this page
 | [`newSchool.move`](#newschool-move) | Changes one cable: its track, its signal, its socket or its amount. |
 | [`newSchool.plug`](#newschool-plug) | Joins a signal of a track to a socket of a thing in the film. |
 | [`newSchool.unplug`](#newschool-unplug) | Takes one cable off a thing, or all of them. |
+| [`synthbook.clear`](#synthbook-clear) | Takes the Synthbook out of the song. |
+| [`synthbook.keep`](#synthbook-keep) | Puts the rack of the open page on a track, and its riff in a pattern there when you ask for it. |
+| [`synthbook.note`](#synthbook-note) | Holds a key of the page in place of the last one. |
+| [`synthbook.open`](#synthbook-open) | Turns to a page of the Synthbook. |
+| [`synthbook.play`](#synthbook-play) | Switches the open page on. |
+| [`synthbook.put`](#synthbook-put) | Sets everything about the Synthbook at once. |
+| [`synthbook.reset`](#synthbook-reset) | Puts the controls of the open page back as the drawing begins. |
+| [`synthbook.set`](#synthbook-set) | Puts one control of the Synthbook at a value. |
+| [`synthbook.stop`](#synthbook-stop) | Switches the page off. |
 | [`videotape.clear`](#videotape-clear) | Takes the Videotape Lab out of the song. |
 | [`videotape.keep`](#videotape-keep) | Prints one lap of the tape as a clip of 64 frames, and puts the clip in the film. |
 | [`videotape.put`](#videotape-put) | Sets everything about the Videotape Lab at once. |
@@ -1432,6 +1442,210 @@ song.film: added a map
 ```
 
 See also: [`newSchool.plug`](cmd-labs.md#newschool-plug).
+
+## synthbook.clear
+
+```text
+synthbook.clear
+```
+
+Takes the Synthbook out of the song. It starts new next time.
+
+Needs: the Synthbook in the song. Changes: the song's Synthbook.
+
+```spl alone
+synthbook.open value="dx7"
+synthbook.clear
+```
+
+```result
+song.labs.synthbook: removed
+```
+
+See also: [`synthbook.put`](cmd-labs.md#synthbook-put).
+
+## synthbook.keep
+
+```text
+synthbook.keep [t=WHOLE] [riff=TRUE]
+```
+
+Puts the rack of the open page on a track, and its riff in a pattern there when you ask for it.
+
+Table: Arguments of synthbook.keep
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Without it, the rack takes the place of the last page, or goes on the second track. |
+| `riff` | true or false | No |  |  | `true`: the riff of the page, or its steps, as a new pattern. |
+
+Needs: a track that can have an instrument. Changes: the instrument of the track, and its patterns.
+
+```spl alone
+synthbook.open value="solina"
+synthbook.keep t=1 riff=true
+```
+
+```result
+song.tracks[1].patch.name: was "INIT", now "STRING ENSEMBLE"
+song.tracks[1].patch.filter: was 1, now 0
+song.tracks[1].patch.gain: was 0, now -1.5
+song.tracks[1].patch.ops[0].wave: was 0, now 2
+and 14 more changes
+```
+
+See also: [`synthbook.open`](cmd-labs.md#synthbook-open), [`synthbook.play`](cmd-labs.md#synthbook-play).
+
+## synthbook.note
+
+```text
+synthbook.note value=WHOLE [vel=WHOLE]
+```
+
+Holds a key of the page in place of the last one.
+
+Table: Arguments of synthbook.note
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | Yes |  |  | The note, 0 to 127. 60 is middle C. |
+| `vel` | whole number | No |  |  | How hard, 1 to 127. |
+
+Needs: a track that can have an instrument. Changes: the instrument of a track, when the rack is on none.
+
+This command has no example here. It needs the sound of the rack, and the machine that makes this page has none.
+
+See also: [`synthbook.play`](cmd-labs.md#synthbook-play).
+
+## synthbook.open
+
+```text
+synthbook.open [value=ANY]
+```
+
+Turns to a page of the Synthbook.
+
+Table: Arguments of synthbook.open
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | any value | No |  |  | The page: its name, its number or its id. Without it, the command shows the list. |
+
+Changes: the song's Synthbook.
+
+```spl alone
+synthbook.open value="THEREMIN"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`synthbook.set`](cmd-labs.md#synthbook-set), [`synthbook.keep`](cmd-labs.md#synthbook-keep).
+
+## synthbook.play
+
+```text
+synthbook.play
+```
+
+Switches the open page on. It plays its riff, or its steps, round and round.
+
+Needs: a track that can have an instrument. Changes: the instrument of a track, when the rack is on none.
+
+This command has no example here. It needs the sound of the rack, and the machine that makes this page has none.
+
+See also: [`synthbook.stop`](cmd-labs.md#synthbook-stop), [`synthbook.note`](cmd-labs.md#synthbook-note).
+
+## synthbook.put
+
+```text
+synthbook.put value=MAP
+```
+
+Sets everything about the Synthbook at once.
+
+Table: Arguments of synthbook.put
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | map | Yes |  |  | The state, as a map. What is not in it starts at its usual value. |
+
+Changes: the song's Synthbook.
+
+```spl alone
+synthbook.put value={"page": "dx7", "riff": 0}
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`synthbook.clear`](cmd-labs.md#synthbook-clear).
+
+## synthbook.reset
+
+```text
+synthbook.reset
+```
+
+Puts the controls of the open page back as the drawing begins.
+
+Changes: the song's Synthbook.
+
+```spl alone
+synthbook.open value="solina"
+synthbook.set control="brass" value=1
+synthbook.reset
+```
+
+```result
+song.labs.synthbook.sheets.solina.brass: was 1, now 0
+```
+
+See also: [`synthbook.set`](cmd-labs.md#synthbook-set).
+
+## synthbook.set
+
+```text
+synthbook.set control=TEXT value=NUMBER
+```
+
+Puts one control of the Synthbook at a value.
+
+Table: Arguments of synthbook.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `control` | string | Yes |  |  | The control of the open page by name, such as `"cutoff"`, `"brass"`, `"field.x"`, `"pins.3.4"` (row, column) or `"bd.1"` (a step), or `"riff"`. |
+| `value` | number | Yes |  |  | The value, as a number or as the text that the control shows. It stays in the range of the control. |
+
+Changes: the song's Synthbook.
+
+```spl alone
+synthbook.open value="vcs3"
+synthbook.set control="pins.3.4" value=1
+```
+
+```result
+song.labs.synthbook.sheets.vcs3.pins.3.4: was 0, now 1
+```
+
+See also: [`synthbook.open`](cmd-labs.md#synthbook-open), [`synthbook.reset`](cmd-labs.md#synthbook-reset).
+
+## synthbook.stop
+
+```text
+synthbook.stop
+```
+
+Switches the page off.
+
+Needs: the page switched on.
+
+This command has no example here. It needs the sound of the rack, and the machine that makes this page has none.
+
+See also: [`synthbook.play`](cmd-labs.md#synthbook-play).
 
 ## videotape.clear
 

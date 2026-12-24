@@ -4,13 +4,13 @@
 // dials, sweeping control leads, and top-right Power Supply / VU meter box).
 // Living color lights every active cable, quadrant, arrow & meter at 60fps.
 // The page draws and runs commands: what it is set to is the song's (song.labs.west), what can be done to it is
-// ui/os/core/lab-west.js, its commands ui/os/app/lab-west.js, its sound a rack on a track (ui/os/core/west-player.js). In the native
+// ui/os/core/lab-west.js, its commands ui/os/app/lab-west.js, its sound a rack on a track (ui/os/core/rack-player.js). In the native
 // plug-in there is no song: the same acts run on the state here, and the plug-in is told. With neither, a Web Audio engine plays it.
 // Exports window.S88WestDistributor = { mount, stop, runtime }.
 (function (root) {
 'use strict';
 
-const DSP = () => root.S88WestDistributorDsp, Store = root.S88LabStore, Player = () => root.S88WestPlayer;
+const DSP = () => root.S88WestDistributorDsp, Store = root.S88LabStore, Player = () => root.S88RackPlayer && root.S88RackPlayer.of('west');
 const NS = 'http://www.w3.org/2000/svg';
 
 const isNative = () => !!(root.__JUCE__ && root.__JUCE__.backend);

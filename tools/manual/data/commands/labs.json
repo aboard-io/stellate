@@ -1,6 +1,6 @@
 {
  "about": "These commands work the labs: instruments of the Studio that have an engine or a picture of their own.",
- "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `drone`: [the Drone Lab](studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.\n- `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.\n- `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.\n- `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.\n- `newSchool`: New School, cables from the notes of a track to a thing in the film.\n\nThe undo of the song takes back each command.",
+ "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `drone`: [the Drone Lab](studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.\n- `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.\n- `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.\n- `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.\n- `newSchool`: New School, cables from the notes of a track to a thing in the film.\n- `synthbook`: the Synthbook, 22 drawn instruments. Each plays a rack. The controls of a page belong to its drawing, except the first row of steps on a drum page. The Model D has no commands of its own yet, and the West Distributor has `west`.\n\nThe undo of the song takes back each command.",
  "guide": [
   "studios",
   "generative",
@@ -847,6 +847,104 @@
    "example": "let ring = {id: \"ring\", kind: \"RING\", name: \"Ring\", layer: 0}\nsong.edit ops=[{op: \"set\", path: [\"film\"], value: {scenes: [{id: \"s1\", name: \"RING\", bars: 4, bg: \"#050914\", objects: [ring]}]}}]\nnewSchool.plug i=0 id=\"ring\" track=1 signal=\"PITCH\" port=\"SCALE\" amount=80\nnewSchool.unplug i=0 id=\"ring\"",
    "see": [
     "newSchool.plug"
+   ]
+  },
+  "synthbook.set": {
+   "about": "Puts one control of the Synthbook at a value.",
+   "args": {
+    "control": "The control of the open page by name, such as `\"cutoff\"`, `\"brass\"`, `\"field.x\"`, `\"pins.3.4\"` (row, column) or `\"bd.1\"` (a step), or `\"riff\"`.",
+    "value": "The value, as a number or as the text that the control shows. It stays in the range of the control."
+   },
+   "changes": "the song's Synthbook",
+   "example": "synthbook.open value=\"vcs3\"\nsynthbook.set control=\"pins.3.4\" value=1",
+   "see": [
+    "synthbook.open",
+    "synthbook.reset"
+   ]
+  },
+  "synthbook.put": {
+   "about": "Sets everything about the Synthbook at once.",
+   "args": {
+    "value": "The state, as a map. What is not in it starts at its usual value."
+   },
+   "changes": "the song's Synthbook",
+   "example": "synthbook.put value={\"page\": \"dx7\", \"riff\": 0}",
+   "see": [
+    "synthbook.clear"
+   ]
+  },
+  "synthbook.clear": {
+   "about": "Takes the Synthbook out of the song. It starts new next time.",
+   "needs": "the Synthbook in the song",
+   "changes": "the song's Synthbook",
+   "example": "synthbook.open value=\"dx7\"\nsynthbook.clear",
+   "see": [
+    "synthbook.put"
+   ]
+  },
+  "synthbook.open": {
+   "about": "Turns to a page of the Synthbook.",
+   "args": {
+    "value": "The page: its name, its number or its id. Without it, the command shows the list."
+   },
+   "changes": "the song's Synthbook",
+   "example": "synthbook.open value=\"THEREMIN\"",
+   "see": [
+    "synthbook.set",
+    "synthbook.keep"
+   ]
+  },
+  "synthbook.reset": {
+   "about": "Puts the controls of the open page back as the drawing begins.",
+   "changes": "the song's Synthbook",
+   "example": "synthbook.open value=\"solina\"\nsynthbook.set control=\"brass\" value=1\nsynthbook.reset",
+   "see": [
+    "synthbook.set"
+   ]
+  },
+  "synthbook.keep": {
+   "about": "Puts the rack of the open page on a track, and its riff in a pattern there when you ask for it.",
+   "args": {
+    "t": "The track, counted from 0. Without it, the rack takes the place of the last page, or goes on the second track.",
+    "riff": "`true`: the riff of the page, or its steps, as a new pattern."
+   },
+   "needs": "a track that can have an instrument",
+   "changes": "the instrument of the track, and its patterns",
+   "example": "synthbook.open value=\"solina\"\nsynthbook.keep t=1 riff=true",
+   "see": [
+    "synthbook.open",
+    "synthbook.play"
+   ]
+  },
+  "synthbook.play": {
+   "about": "Switches the open page on. It plays its riff, or its steps, round and round.",
+   "needs": "a track that can have an instrument",
+   "changes": "the instrument of a track, when the rack is on none",
+   "why": "It needs the sound of the rack, and the machine that makes this page has none.",
+   "see": [
+    "synthbook.stop",
+    "synthbook.note"
+   ]
+  },
+  "synthbook.stop": {
+   "about": "Switches the page off.",
+   "needs": "the page switched on",
+   "why": "It needs the sound of the rack, and the machine that makes this page has none.",
+   "see": [
+    "synthbook.play"
+   ]
+  },
+  "synthbook.note": {
+   "about": "Holds a key of the page in place of the last one.",
+   "args": {
+    "value": "The note, 0 to 127. 60 is middle C.",
+    "vel": "How hard, 1 to 127."
+   },
+   "needs": "a track that can have an instrument",
+   "changes": "the instrument of a track, when the rack is on none",
+   "why": "It needs the sound of the rack, and the machine that makes this page has none.",
+   "see": [
+    "synthbook.play"
    ]
   }
  }

@@ -1,14 +1,14 @@
 // STELLATE 88 core: THE WEST DISTRIBUTOR's commands. The lab is in the song as song.labs.west; what can be done to it is
-// ui/os/core/lab-west.js, its sound ui/os/core/west-player.js: a rack on a track, which follows the lab's knobs. No drawing: the
+// ui/os/core/lab-west.js, its sound ui/os/core/rack-player.js: a rack on a track, which follows the lab's knobs. No drawing: the
 // page is ui/west-distributor.js.
 (function () {
 'use strict';
-const W = /** @type {any} */ (window), M = window.S88, C = window.S88C, A = /** @type {any} */ (window.S88App), D = W.S88WestDistributorDsp, Store = W.S88LabStore, Lab = W.S88WestLab, P = W.S88WestPlayer; if (!D || !Lab) return;
+const W = /** @type {any} */ (window), M = window.S88, C = window.S88C, A = /** @type {any} */ (window.S88App), D = W.S88WestDistributorDsp, Store = W.S88LabStore, Lab = W.S88WestLab, P = W.S88RackPlayer && W.S88RackPlayer.of('west'); if (!D || !Lab) return;
 /** @typedef {() => number} Rnd */
 const n = (/** @type {Rnd} */ r, /** @type {number} */ k) => Math.floor(r() * k), st = () => Store.state('west'), place = (/** @type {Rnd} */ r) => (1 + n(r, 4)) + 'abcde'[n(r, 5)];
-const PATCHES = () => Object.values(D.PRESETS).map((/** @type {any} */ p) => ({ label: p.name, value: p.id })), can = () => M.song.tracks.some((/** @type {any} */ t) => t.mode !== 3 && t.mode !== 4);
+const PATCHES = () => Object.values(D.PRESETS).map((/** @type {any} */ p) => ({ label: p.name, value: p.id })), can = () => A.labTrack(null, 2) >= 0;
 /** the track to put it on: the one asked for, the one it is on, or the second (as the page always did), when they take an instrument */
-const where = (/** @type {any} */ a) => { const ok = (/** @type {number} */ t) => { const x = M.song.tracks[t]; return !!x && x.mode !== 3 && x.mode !== 4; }; if (a.t != null) return ok(a.t) ? a.t : -1; const at = Lab.track(); return at >= 0 ? at : ok(2) ? 2 : M.song.tracks.findIndex((/** @type {any} */ _, /** @type {number} */ t) => ok(t)); };
+const where = (/** @type {any} */ a) => { const at = Lab.track(); return a.t == null && at >= 0 ? at : A.labTrack(a.t, 2); };
 const on = async () => Lab.track() >= 0 || (await C.exec('west.keep', {}), Lab.track() >= 0);
 A.labCommands('west', { what: 'the West Distributor', writes: ['labs', 'micro', 'tables', 'tracks'] }, [
   { id: 'west.use', act: 'use', args: { value: 'str?' }, label: 'PATCH', noIcon: 'a list', tip: 'One of the patches: its knobs, pins, scale and note. The leads stay', choices: PATCHES, get: () => st().preset, gen: (/** @type {any} */ _c, /** @type {Rnd} */ r) => ({ value: PATCHES()[n(r, 5)].value }) },

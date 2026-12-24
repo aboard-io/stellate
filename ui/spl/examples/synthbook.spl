@@ -1,0 +1,12 @@
+# The Synthbook by commands: the String Ensemble from 1974, its rack on a track, playing the page's own riff.
+# Change STRING ENSEMBLE to another page: THEREMIN, TONEWHEEL B-3, VCS3 PIN MATRIX.
+use "music"
+song.init
+song.name value="SYNTHBOOK"
+song.bpm value=104
+synthbook.open value="STRING ENSEMBLE"
+# a register switched on, and the swell up: the controls belong to the drawing
+synthbook.set control="brass" value=1
+synthbook.set control="swell" value="80%"
+synthbook.keep t=1 riff=true
+section.bars k=0 bars=8

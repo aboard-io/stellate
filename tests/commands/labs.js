@@ -53,7 +53,7 @@ module.exports = (H, assert) => {
     await run('west.pin', { to: '1b' }); assert.strictEqual(C.getValue('west.set', { control: 'pin1.b' }), st().matrixBias[0][1]); assert(!('power' in st()));
     assert.strictEqual(L.track(), -1); await run('west.set', { control: 'level1', value: '25%' }); await run('west.keep', { t: 2 }); assert.strictEqual(L.track(), 2); assert.strictEqual(param('distributor.level1', 'amt'), 0.25, 'set as the lab is');
     await run('west.set', { control: 'level1', value: 0.6 }); assert.strictEqual(param('distributor.level1', 'amt'), 0.6); H.undo(); assert.strictEqual(param('distributor.level1', 'amt'), 0.25); assert.strictEqual(st().distLevel[0], 0.25);
-    await run('west.use', { value: 'tides' }); assert.strictEqual(param('distributor.master', 'v'), 0.68); assert(!C.can('west.stop')); await run('west.play'); assert(W.S88WestPlayer.on); await run('west.note', { value: 52 }); assert.strictEqual(W.S88WestPlayer.held.n, 52); await run('west.strike'); await run('west.stop'); assert(!W.S88WestPlayer.on && !W.S88WestPlayer.held);
+    await run('west.use', { value: 'tides' }); assert.strictEqual(param('distributor.master', 'v'), 0.68); assert(!C.can('west.stop')); await run('west.play'); assert(W.S88RackPlayer.of('west').on); await run('west.note', { value: 52 }); assert.strictEqual(W.S88RackPlayer.of('west').held.n, 52); await run('west.strike'); await run('west.stop'); assert(!W.S88RackPlayer.of('west').on && !W.S88RackPlayer.of('west').held);
   };
   T['labs: a print is put in the film where the song keeps it: alone, following the music, and a section of its own; without a screen it says why not'] = async () => {
     const F = W.S88App.labFilm, D = W.S88Doc, valid = () => assert.deepStrictEqual(W.S88Schema.validate(M.song), []), ops = o => { D.dispatch(o, { label: 'x' }); valid(); };
@@ -78,6 +78,13 @@ module.exports = (H, assert) => {
     const patch = () => M.song.film.scenes[0].objects[0].patch, plug = a => C.exec('newSchool.plug', { i: 0, id: 'ring', track: 0, signal: 'gate', port: 'scan', ...a }); assert.deepStrictEqual(patch().map(c => [c.track, c.signal, c.port, c.amount]), [[1, 'PITCH', 'SCALE', 80], [0, 'FALL', 'GLOW', 65], [1, 'LFO', 'TURN', -25]]);
     for (const bad of [{ track: 99 }, { signal: 'SMELL' }, { port: 'RATE' }, { id: 'none' }, { i: 7 }]) assert.strictEqual(plug(bad), false, JSON.stringify(bad)); for (let k = 0; k < 3; ++k) plug({ id: 0 }); assert.strictEqual(patch().length, 6); assert.strictEqual(plug({}), false); assert.deepStrictEqual(W.S88Schema.validate(M.song), []);
     await run('newSchool.unplug', { i: 0, id: 'ring', k: 0 }); assert.strictEqual(patch()[0].signal, 'FALL'); await run('newSchool.unplug', { i: 0, id: 'ring' }); assert.strictEqual(patch().length, 0); H.undo(); assert.strictEqual(patch().length, 5);
+  };
+  T['labs: the Synthbook: every page opens, its rack goes on a track with its tune, and it goes round its riff while it is on'] = async () => {
+    const st = () => S.state('synthbook'), B = W.S88SynthbookLab, P = W.S88RackPlayer.of('synthbook'), pat = () => { const t = M.song.tracks[B.track()]; return t.patterns[t.cur]; };
+    for (const p of B.PAGES) { await run('synthbook.open', { value: p.title }); assert.strictEqual(st().page, p.id); Doc.undo(); await run('synthbook.open', { value: p.num }); await run('synthbook.keep', { t: 1 }); assert.strictEqual(B.track(), 1, p.id + ' is on its track'); }
+    assert.deepStrictEqual(W.S88Schema.validate(M.song), []); await run('synthbook.open', { value: 'tr808' }); await run('synthbook.set', { control: 'bd.2', value: 1 }); await run('synthbook.keep', { riff: true }); assert(pat().notes.some(n => n.s === 1)); assert.strictEqual(pat().len, 16);
+    await run('synthbook.reset'); assert.strictEqual(C.getValue('synthbook.set', { control: 'bd.2' }), 0); await run('synthbook.open', { value: 'solina' }); assert.strictEqual(C.exec('synthbook.set', { control: 'bd.2', value: 1 }), false, 'a control of another page');
+    await run('synthbook.play'); assert(P.on && P.step === 0 && P.held); await run('synthbook.note', { value: 40 }); assert.strictEqual(P.held.n, 40); await run('synthbook.stop'); assert(!P.on && !P.held);
   };
   T['labs: each lab\'s SPL example runs, leaves a song that holds together, and changes the lab it is about'] = async () => {
     const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '../../ui/spl/examples'), EXAMPLES = { drone: 'drone-lab' }; // (else its name: filmLab is film-lab.spl)

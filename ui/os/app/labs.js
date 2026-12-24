@@ -35,4 +35,12 @@ A.labCommands = (id, o, list) => {
   }));
 };
 A.labs = () => Store.all();
+/** the track a lab's sound or notes go to: T when it takes an instrument, or, with none said, PREFER, or the first that does; -1 for none */
+A.labTrack = (/** @type {number | null | undefined} */ t, prefer = 0) => { const l = window.S88.song.tracks, ok = (/** @type {number} */ i) => !!l[i] && l[i].mode !== 3 && l[i].mode !== 4; return t != null ? (ok(t) ? t : -1) : ok(prefer) ? prefer : l.findIndex((_, i) => ok(i)); };
+/** a lab's notes as a new pattern on track t, the one it plays, as ops; more: { subs } */
+A.labNotes = (/** @type {number} */ t, /** @type {string} */ name, /** @type {any[]} */ notes, /** @type {number} */ len, more = {}) => {
+  const tr = window.S88.song.tracks[t], k = tr.patterns.length; if (k >= 64) { window.S88Host.say('A track holds 64 patterns at most'); return []; }
+  const pat = Object.assign({}, window.S88Edits.newPattern(name.slice(0, 12), Math.max(16, Math.ceil(len / 16) * 16)), Store.clone(more), { notes: notes.map(n => Object.assign({ p: 100, c: 0, r: 1, o: 0, g: 0, a: 0 }, n)) });
+  return [O.insert(['tracks', t, 'patterns'], k, pat), O.set(['tracks', t, 'cur'], k)];
+};
 })();

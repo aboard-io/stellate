@@ -109,6 +109,7 @@
     "S88DroneKinds", "S88DroneTunings",
     "S88DroneVoices",
     "S88WestDistributorDsp",
+    "S88SynthbookPages",
     "S88NewSchool",
     "S88GenreDials",
     "S88GenreSpl",
@@ -147,6 +148,7 @@
     "drone-kinds.js",
     "drone-voices.js",
     "west-distributor-dsp.js",
+    "synthbook-pages.js",
     "new-school.js",
     "stellate-85-voices.js"
    ]
@@ -201,7 +203,8 @@
     "S88LabStore",
     "S88DronePlayer",
     "S88WestLab",
-    "S88WestPlayer",
+    "S88SynthbookLab",
+    "S88RackPlayer",
     "S88LabTakes",
     "S88OpticalLab"
    ],
@@ -249,7 +252,8 @@
     "drone-player.js",
     "lab-drone.js",
     "lab-west.js",
-    "west-player.js",
+    "lab-synthbook.js",
+    "rack-player.js",
     "lab-videotape.js",
     "lab-optical.js",
     "png.js",
@@ -341,6 +345,7 @@
     "lab-videotape.js",
     "lab-optical.js",
     "lab-newschool.js",
+    "lab-synthbook.js",
     "vintage.js",
     "genres.js",
     "design-genre.js",
