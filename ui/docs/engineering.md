@@ -61,7 +61,6 @@ A fitting report says how close a model is to a recording of the real instrument
 | --- | --- |
 | `docs/FIT.md` | How a model is fitted to recordings |
 | `docs/MODELING_REPORT.md` | The results for the modelled instruments |
-| `docs/DRUM_CALIBRATION_REPORT.md` | The results for the drums |
 | `docs/VOICE-MEASURED.md` | What was measured from singers |
 
 ## Screens, pictures and other hosts

@@ -66,7 +66,7 @@ These are not part of the manual. They say how the program is built, and why.
 | | |
 | --- | --- |
 | [The model kit](MODEL_KIT.md), [fitting](FIT.md) | How a model is matched to a recording |
-| [Modeling report](MODELING_REPORT.md), [drum calibration](DRUM_CALIBRATION_REPORT.md) | What was measured |
+| [Modeling report](MODELING_REPORT.md) | What was measured |
 
 ### Where it stands
 
