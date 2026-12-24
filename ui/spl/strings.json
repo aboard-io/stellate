@@ -115,7 +115,7 @@
    "id": "00c3386492",
    "text": "Wooden hammer hardness",
    "at": [
-    "libraries/gm-bank:206 control(tip)"
+    "libraries/gm-bank:207 control(tip)"
    ]
   },
   {
@@ -216,7 +216,7 @@
    "id": "01b9975976",
    "text": "Ladder filter resonance",
    "at": [
-    "libraries/gm-bank:540 control(tip)"
+    "libraries/gm-bank:541 control(tip)"
    ]
   },
   {
@@ -845,7 +845,7 @@
    "id": "05cefc9e69",
    "text": "Bow draw speed",
    "at": [
-    "libraries/gm-bank:648 control(tip)"
+    "libraries/gm-bank:649 control(tip)"
    ]
   },
   {
@@ -1917,7 +1917,7 @@
    "id": "0d26bdb496",
    "text": "String body size",
    "at": [
-    "libraries/gm-bank:557 control(tip)"
+    "libraries/gm-bank:558 control(tip)"
    ]
   },
   {
@@ -2651,7 +2651,7 @@
    "id": "11327b2535",
    "text": "Reed pressure and bite",
    "at": [
-    "libraries/gm-bank:360 control(tip)"
+    "libraries/gm-bank:361 control(tip)"
    ]
   },
   {
@@ -4117,7 +4117,7 @@
    "id": "1af0a9f80f",
    "text": "Thumb impact hardness",
    "at": [
-    "libraries/gm-bank:487 control(tip)"
+    "libraries/gm-bank:488 control(tip)"
    ]
   },
   {
@@ -4327,7 +4327,7 @@
    "text": "path: ",
    "at": [
     "libraries/cube-paths:66 fail",
-    "libraries/cube-paths:369 fail"
+    "libraries/cube-paths:372 fail"
    ]
   },
   {
@@ -4643,7 +4643,7 @@
    "id": "1e9d2776ab",
    "text": "Finger to pick attack",
    "at": [
-    "libraries/gm-bank:517 control(tip)"
+    "libraries/gm-bank:518 control(tip)"
    ]
   },
   {
@@ -4799,8 +4799,8 @@
    "id": "1fef9a4c5d",
    "text": "record, place ",
    "at": [
-    "libraries/cube-paths:436 fail",
-    "libraries/cube-paths:442 fail"
+    "libraries/cube-paths:439 fail",
+    "libraries/cube-paths:445 fail"
    ]
   },
   {
@@ -5242,7 +5242,7 @@
    "id": "228fb0c5e5",
    "text": "Tine ring time",
    "at": [
-    "libraries/gm-bank:218 control(tip)"
+    "libraries/gm-bank:219 control(tip)"
    ]
   },
   {
@@ -5775,7 +5775,7 @@
    "id": "25303a9935",
    "text": "Filter envelope punch",
    "at": [
-    "libraries/gm-bank:773 control(tip)"
+    "libraries/gm-bank:774 control(tip)"
    ]
   },
   {
@@ -6870,7 +6870,7 @@
    "id": "2c8d142d45",
    "text": "Striker hardness",
    "at": [
-    "libraries/gm-bank:192 control(tip)"
+    "libraries/gm-bank:193 control(tip)"
    ]
   },
   {
@@ -7685,7 +7685,7 @@
    "id": "313b57b83c",
    "text": " point ",
    "at": [
-    "libraries/cube-paths:384 fail"
+    "libraries/cube-paths:387 fail"
    ]
   },
   {
@@ -7728,7 +7728,7 @@
    "id": "31647c5136",
    "text": "Harp sustain",
    "at": [
-    "libraries/gm-bank:569 control(tip)"
+    "libraries/gm-bank:570 control(tip)"
    ]
   },
   {
@@ -8043,7 +8043,7 @@
    "id": "33567e3187",
    "text": "path_named: no path called ",
    "at": [
-    "libraries/cube-paths:558 fail"
+    "libraries/cube-paths:561 fail"
    ]
   },
   {
@@ -8571,7 +8571,7 @@
    "id": "3657630367",
    "text": "steps_path: a list of places, one a step",
    "at": [
-    "libraries/cube-paths:249 fail"
+    "libraries/cube-paths:252 fail"
    ]
   },
   {
@@ -10167,8 +10167,8 @@
    "id": "40e09d2424",
    "text": "path: the ",
    "at": [
-    "libraries/cube-paths:378 fail",
-    "libraries/cube-paths:384 fail"
+    "libraries/cube-paths:381 fail",
+    "libraries/cube-paths:387 fail"
    ]
   },
   {
@@ -10183,7 +10183,7 @@
    "id": "411f7d2a15",
    "text": "record: two places or more, each [x, y, z, ms] or {at: [x, y, z], t: ms}",
    "at": [
-    "libraries/cube-paths:425 fail"
+    "libraries/cube-paths:428 fail"
    ]
   },
   {
@@ -10724,7 +10724,7 @@
    "id": "445284a391",
    "text": " in the song's library",
    "at": [
-    "libraries/cube-paths:558 fail"
+    "libraries/cube-paths:561 fail"
    ]
   },
   {
@@ -11216,7 +11216,7 @@
    "id": "47992261ed",
    "text": "Detuned reed chorus",
    "at": [
-    "libraries/gm-bank:361 control(tip)"
+    "libraries/gm-bank:362 control(tip)"
    ]
   },
   {
@@ -11260,7 +11260,7 @@
    "id": "47f6f8c326",
    "text": "stretch_path: a number, 0 or more",
    "at": [
-    "libraries/cube-paths:209 fail"
+    "libraries/cube-paths:212 fail"
    ]
   },
   {
@@ -11335,7 +11335,7 @@
    "id": "486dd64141",
    "text": "Felt hardness: mellow to bright",
    "at": [
-    "libraries/gm-bank:175 control(tip)"
+    "libraries/gm-bank:176 control(tip)"
    ]
   },
   {
@@ -11482,7 +11482,7 @@
    "id": "4938cb0fd8",
    "text": " BPM; ten minutes at most",
    "at": [
-    "libraries/cube-paths:150 fail"
+    "libraries/cube-paths:153 fail"
    ]
   },
   {
@@ -11764,7 +11764,7 @@
    "id": "4b70c3ad93",
    "text": "Soundboard bridge coupling",
    "at": [
-    "libraries/gm-bank:177 control(tip)"
+    "libraries/gm-bank:178 control(tip)"
    ]
   },
   {
@@ -12563,7 +12563,7 @@
    "id": "509bffc246",
    "text": "Brass filter cutoff",
    "at": [
-    "libraries/gm-bank:772 control(tip)"
+    "libraries/gm-bank:773 control(tip)"
    ]
   },
   {
@@ -14638,7 +14638,7 @@
    "text": "Bow pressure",
    "at": [
     "libraries/gm-bank-ext:268 control(tip)",
-    "libraries/gm-bank:597 control(tip)"
+    "libraries/gm-bank:598 control(tip)"
    ]
   },
   {
@@ -15167,7 +15167,7 @@
    "id": "607ab2d4b9",
    "text": "Ensemble bow force",
    "at": [
-    "libraries/gm-bank:678 control(tip)"
+    "libraries/gm-bank:679 control(tip)"
    ]
   },
   {
@@ -16092,7 +16092,7 @@
    "id": "65c11d9be1",
    "text": ": its time is a number of ms from the start",
    "at": [
-    "libraries/cube-paths:442 fail"
+    "libraries/cube-paths:445 fail"
    ]
   },
   {
@@ -17671,7 +17671,7 @@
    "id": "6f1b91e600",
    "text": ": two times in a row",
    "at": [
-    "libraries/cube-paths:317 fail"
+    "libraries/cube-paths:320 fail"
    ]
   },
   {
@@ -17975,7 +17975,7 @@
    "id": "70ec679ee5",
    "text": "Vocal tract shape: Ooh to Oh to Ah to Ee",
    "at": [
-    "libraries/gm-bank:711 control(tip)"
+    "libraries/gm-bank:712 control(tip)"
    ]
   },
   {
@@ -18244,7 +18244,7 @@
    "id": "7204f4e497",
    "text": " is a place's name: lay the path through its cube first, save_path(name, along(c, p))",
    "at": [
-    "libraries/cube-paths:540 fail"
+    "libraries/cube-paths:543 fail"
    ]
   },
   {
@@ -18693,7 +18693,7 @@
    "id": "7532e5471a",
    "text": "mirror_path: the axes are letters x, y and z, not ",
    "at": [
-    "libraries/cube-paths:175 fail"
+    "libraries/cube-paths:178 fail"
    ]
   },
   {
@@ -18721,7 +18721,7 @@
    "id": "7586714e3b",
    "text": "Synth bass filter cutoff",
    "at": [
-    "libraries/gm-bank:539 control(tip)"
+    "libraries/gm-bank:540 control(tip)"
    ]
   },
   {
@@ -18952,7 +18952,7 @@
    "id": "773eed3409",
    "text": "Organ drawbar tone",
    "at": [
-    "libraries/gm-bank:385 control(tip)"
+    "libraries/gm-bank:386 control(tip)"
    ]
   },
   {
@@ -19596,7 +19596,7 @@
    "text": "path, item ",
    "at": [
     "libraries/cube-paths:59 fail",
-    "libraries/cube-paths:317 fail"
+    "libraries/cube-paths:320 fail"
    ]
   },
   {
@@ -19982,7 +19982,7 @@
    "id": "7e2ca85ab0",
    "text": "Bridge brightness",
    "at": [
-    "libraries/gm-bank:412 control(tip)"
+    "libraries/gm-bank:413 control(tip)"
    ]
   },
   {
@@ -20529,7 +20529,7 @@
    "id": "824f78e45e",
    "text": "Soft felt to hard wood",
    "at": [
-    "libraries/gm-bank:579 control(tip)"
+    "libraries/gm-bank:580 control(tip)"
    ]
   },
   {
@@ -21264,7 +21264,7 @@
    "id": "8742f7ad21",
    "text": "Sul ponticello to sul tasto",
    "at": [
-    "libraries/gm-bank:649 control(tip)"
+    "libraries/gm-bank:650 control(tip)"
    ]
   },
   {
@@ -21463,7 +21463,7 @@
    "id": "88cf3467b0",
    "text": "Cuivre brass bloom",
    "at": [
-    "libraries/gm-bank:880 control(tip)"
+    "libraries/gm-bank:881 control(tip)"
    ]
   },
   {
@@ -22012,7 +22012,7 @@
    "id": "8bf82d115b",
    "text": " ms at ",
    "at": [
-    "libraries/cube-paths:150 fail"
+    "libraries/cube-paths:153 fail"
    ]
   },
   {
@@ -22528,7 +22528,7 @@
    "id": "8ec827a54b",
    "text": "path: a time at both ends; one is the way back to the first place",
    "at": [
-    "libraries/cube-paths:343 fail"
+    "libraries/cube-paths:346 fail"
    ]
   },
   {
@@ -22952,7 +22952,7 @@
    "id": "9183b806eb",
    "text": "Rotary chorus mix",
    "at": [
-    "libraries/gm-bank:386 control(tip)"
+    "libraries/gm-bank:387 control(tip)"
    ]
   },
   {
@@ -23308,7 +23308,7 @@
    "id": "93b1addcec",
    "text": "euclid_walk: a list of places to go round",
    "at": [
-    "libraries/cube-paths:232 fail"
+    "libraries/cube-paths:235 fail"
    ]
   },
   {
@@ -23678,7 +23678,7 @@
    "id": "952d66caa7",
    "text": " point is a place, 0 to ",
    "at": [
-    "libraries/cube-paths:378 fail"
+    "libraries/cube-paths:381 fail"
    ]
   },
   {
@@ -23773,7 +23773,7 @@
    "id": "9590940ad0",
    "text": "String warmth and bridge cutoff",
    "at": [
-    "libraries/gm-bank:473 control(tip)"
+    "libraries/gm-bank:474 control(tip)"
    ]
   },
   {
@@ -24251,7 +24251,7 @@
    "id": "988bee95c9",
    "text": "Center to rim strike position",
    "at": [
-    "libraries/gm-bank:580 control(tip)"
+    "libraries/gm-bank:581 control(tip)"
    ]
   },
   {
@@ -24843,7 +24843,7 @@
    "text": "Plectrum stiffness",
    "at": [
     "libraries/gm-bank:133 control(tip)",
-    "libraries/gm-bank:456 control(tip)"
+    "libraries/gm-bank:457 control(tip)"
    ]
   },
   {
@@ -25805,7 +25805,7 @@
    "id": "a3581f88cd",
    "text": "Unison string detuning",
    "at": [
-    "libraries/gm-bank:176 control(tip)"
+    "libraries/gm-bank:177 control(tip)"
    ]
   },
   {
@@ -25870,7 +25870,7 @@
    "id": "a3b5eac713",
    "text": "Bar ring time",
    "at": [
-    "libraries/gm-bank:292 control(tip)"
+    "libraries/gm-bank:293 control(tip)"
    ]
   },
   {
@@ -26077,7 +26077,7 @@
    "id": "a4f30fe213",
    "text": "Tremolo speed",
    "at": [
-    "libraries/gm-bank:598 control(tip)"
+    "libraries/gm-bank:599 control(tip)"
    ]
   },
   {
@@ -26420,7 +26420,7 @@
    "id": "a6fd0cb2ad",
    "text": ": [x, y, z, ms] or {at: [x, y, z], t: ms}, not ",
    "at": [
-    "libraries/cube-paths:436 fail"
+    "libraries/cube-paths:439 fail"
    ]
   },
   {
@@ -26523,7 +26523,7 @@
    "id": "a7b89a6373",
    "text": ": a time is bars (a number), \"3 beats\", \"500 ms\" or a division as \"1/8 T\", not ",
    "at": [
-    "libraries/cube-paths:124 fail"
+    "libraries/cube-paths:127 fail"
    ]
   },
   {
@@ -26610,7 +26610,7 @@
    "id": "a856eb0ae0",
    "text": "Synth ensemble cutoff",
    "at": [
-    "libraries/gm-bank:753 control(tip)"
+    "libraries/gm-bank:754 control(tip)"
    ]
   },
   {
@@ -26947,7 +26947,7 @@
    "id": "aae148b089",
    "text": "Mallet softness to hardness",
    "at": [
-    "libraries/gm-bank:291 control(tip)"
+    "libraries/gm-bank:292 control(tip)"
    ]
   },
   {
@@ -27842,7 +27842,7 @@
    "id": "b0e0ca10be",
    "text": "Bow hair normal force",
    "at": [
-    "libraries/gm-bank:647 control(tip)"
+    "libraries/gm-bank:648 control(tip)"
    ]
   },
   {
@@ -29585,7 +29585,7 @@
    "id": "bb5c18d28c",
    "text": "Lip tension and focus",
    "at": [
-    "libraries/gm-bank:879 control(tip)"
+    "libraries/gm-bank:880 control(tip)"
    ]
   },
   {
@@ -30098,8 +30098,8 @@
    "id": "bf1628edc4",
    "text": ": a leg of ",
    "at": [
-    "libraries/cube-paths:137 fail",
-    "libraries/cube-paths:150 fail"
+    "libraries/cube-paths:140 fail",
+    "libraries/cube-paths:153 fail"
    ]
   },
   {
@@ -30235,7 +30235,7 @@
    "at": [
     "instruments/sub-organ-brass:20 control(tip)",
     "libraries/gm-bank:120 control(tip)",
-    "libraries/gm-bank:754 control(tip)"
+    "libraries/gm-bank:755 control(tip)"
    ]
   },
   {
@@ -30489,7 +30489,7 @@
    "id": "c1621afe9f",
    "text": "Cupped hands tone",
    "at": [
-    "libraries/gm-bank:329 control(tip)"
+    "libraries/gm-bank:330 control(tip)"
    ]
   },
   {
@@ -33093,7 +33093,7 @@
    "id": "d1e35d5cf9",
    "text": " ms; ten minutes at most",
    "at": [
-    "libraries/cube-paths:137 fail"
+    "libraries/cube-paths:140 fail"
    ]
   },
   {
@@ -33727,7 +33727,7 @@
    "text": " places; a path holds 16",
    "at": [
     "libraries/cube-paths:66 fail",
-    "libraries/cube-paths:369 fail"
+    "libraries/cube-paths:372 fail"
    ]
   },
   {
@@ -34182,7 +34182,7 @@
    "id": "d826fb0fe3",
    "text": "Pipe mouth offset and chiff",
    "at": [
-    "libraries/gm-bank:313 control(tip)"
+    "libraries/gm-bank:314 control(tip)"
    ]
   },
   {
@@ -34415,7 +34415,7 @@
    "id": "d9ef6fab55",
    "text": "Kettle head ring",
    "at": [
-    "libraries/gm-bank:581 control(tip)"
+    "libraries/gm-bank:582 control(tip)"
    ]
   },
   {
@@ -35337,7 +35337,7 @@
    "id": "df1dd882aa",
    "text": "Choir ensemble width",
    "at": [
-    "libraries/gm-bank:713 control(tip)"
+    "libraries/gm-bank:714 control(tip)"
    ]
   },
   {
@@ -35500,7 +35500,7 @@
    "id": "e03aa17059",
    "text": "Section ensemble width",
    "at": [
-    "libraries/gm-bank:679 control(tip)"
+    "libraries/gm-bank:680 control(tip)"
    ]
   },
   {
@@ -36252,7 +36252,7 @@
    "id": "e537160554",
    "text": "Glottal Rd: pressed to breathy",
    "at": [
-    "libraries/gm-bank:712 control(tip)"
+    "libraries/gm-bank:713 control(tip)"
    ]
   },
   {
@@ -36971,7 +36971,7 @@
    "id": "e97164ed02",
    "text": "Chime decay time",
    "at": [
-    "libraries/gm-bank:193 control(tip)"
+    "libraries/gm-bank:194 control(tip)"
    ]
   },
   {
@@ -38866,7 +38866,7 @@
    "id": "f55de44265",
    "text": " is not a place on it",
    "at": [
-    "libraries/cube-paths:384 fail"
+    "libraries/cube-paths:387 fail"
    ]
   },
   {
@@ -39323,7 +39323,7 @@
    "id": "f8cfd318b3",
    "text": "Reed breath pressure",
    "at": [
-    "libraries/gm-bank:330 control(tip)"
+    "libraries/gm-bank:331 control(tip)"
    ]
   },
   {
@@ -40019,7 +40019,7 @@
    "id": "fd50c6db42",
    "text": "save_path: ",
    "at": [
-    "libraries/cube-paths:540 fail"
+    "libraries/cube-paths:543 fail"
    ]
   },
   {
@@ -40258,7 +40258,7 @@
    "id": "febf98f728",
    "text": "Organ pipe brightness",
    "at": [
-    "libraries/gm-bank:314 control(tip)"
+    "libraries/gm-bank:315 control(tip)"
    ]
   },
   {
