@@ -307,14 +307,13 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
   const composer = el('div', '', 'pp-compose');
   const heading = el('strong');
   const quote = el('blockquote');
-  const input = el('textarea');
-  input.rows = 2;
+  const input = host.S88AtlasRich.create({ oninput: written, onsend: submit });
   const tools = el('div', '', 'pp-tools');
   const send = action('Send', submit, 'pp-send');
   const cancel = action('Cancel reply', () => compose());
   const pick = el('select');
   pick.setAttribute('aria-label', 'Mention a person');
-  const mention = action('Name this place', () => insert('#' + target.id));
+  const mention = action('Name this place', () => input.insert('#' + target.id));
   const tip = fact('');
   const list = el('div', '', 'pp-list');
   const exports = el('div', '', 'pp-tools');
@@ -329,8 +328,10 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
       tell('Could not mark as read.');
     }
   });
-  tools.append(send, cancel, pick, mention);
-  composer.append(heading, quote, input, tools, tip);
+  const top = el('div', '', 'pp-top');
+  top.append(heading, send);
+  tools.append(cancel, pick, mention);
+  composer.append(top, quote, input.el, tools, tip);
   body.append(status, composer, exports, read, list);
   panel.append(head, body);
   const buttons = ['Notes', 'Chat', 'Now'].map((label, i) => {
@@ -352,9 +353,9 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
   panel.onkeydown = e => {
     e.stopPropagation();
     if (e.key === 'Tab' && matchMedia('(max-width: 820px)').matches) {
-      const controls = Array.from(panel.querySelectorAll('button,textarea,select'))
+      const controls = Array.from(panel.querySelectorAll('button,textarea,select,a[href],[contenteditable=true]'))
         .filter(/** @returns {node is HTMLElement} */ node =>
-          node instanceof HTMLElement && node.tabIndex >= 0 && !node.matches(':disabled') &&
+          node instanceof HTMLElement && (node.tabIndex >= 0 || node.isContentEditable) && !node.matches(':disabled') &&
           node.getClientRects().length > 0);
       if (document.activeElement === (e.shiftKey ? controls[0] : controls.at(-1))) {
         e.preventDefault();
@@ -393,18 +394,10 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
     return tab === 'Chat' ? 'room' : reply ? 'reply:' + reply.id : 'note:' + target.id;
   }
   function grow() {
-    input.style.height = 'auto';
-    input.style.height = input.scrollHeight + 4 + 'px';
     send.setAttribute('aria-disabled', String(!input.value.trim() || sending.has(draftKey())));
   }
-  /** @param {string} value */
-  function insert(value) {
-    input.setRangeText(' ' + value + ' ', input.selectionStart, input.selectionEnd, 'end');
-    input.dispatchEvent(new Event('input'));
-    input.focus();
-  }
   pick.onchange = () => {
-    if (pick.value) insert('@' + pick.value);
+    if (pick.value) input.insert('@' + pick.value);
     pick.selectedIndex = 0;
   };
   /** @param {Note} [note] */
@@ -414,11 +407,11 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
     composer.hidden = tab === 'Now';
     heading.textContent = room ? 'Everyone' : note ? 'Reply to ' + who(note.by)
       : 'Note on ' + nameOf(target.id);
-    input.setAttribute('aria-label', heading.textContent);
-    input.placeholder = room ? 'Message everyone' : 'Write a note in plain text or Markdown';
+    input.name(heading.textContent, room ? 'Message everyone' : 'Write a note');
     quote.textContent = room ? '' : note?.text ?? target.quote ?? '';
     cancel.hidden = !reply;
     pick.hidden = mention.hidden = !room;
+    tools.hidden = !room && !reply;
     input.value = drafts.get(draftKey())?.text || '';
     grow();
     showTyping();
@@ -440,18 +433,13 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
     tip.textContent = tab === 'Chat' && names.length ? names.join(', ') + ' typing…'
       : '⌘ Enter or Ctrl Enter to send';
   }
-  input.oninput = () => {
-    if (input.value) drafts.set(draftKey(), { text: input.value, target });
+  function written() {
+    const text = input.value;
+    if (text) drafts.set(draftKey(), { text, target });
     else drafts.delete(draftKey());
     grow();
-    type(!!input.value);
-  };
-  input.onkeydown = e => {
-    if (!e.isComposing && e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-      e.preventDefault();
-      submit();
-    }
-  };
+    type(!!text);
+  }
   async function submit() {
     const key = draftKey();
     if (!input.value.trim() || sending.has(key)) return;
@@ -507,6 +495,13 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
       tell('Could not change this thread. Check your access.');
     }
   }
+  /** What someone wrote, with its formatting @param {string} text */
+  function words(text) {
+    const { S88AtlasRich: rich, S88AtlasDoc: view, TLODoc: reader } = host;
+    const node = el(reader && view ? 'div' : 'p', reader && view ? '' : text, reader && view ? 'pp-words' : '');
+    if (reader && view) node.innerHTML = rich.toHtml(view, reader, text);
+    return node;
+  }
   /** @param {Message} m @param {HTMLElement} row */
   function message(m, row) {
     const by = el('strong', who(m.by));
@@ -514,7 +509,7 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
     const time = when.toLocaleString([], {
       month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
     });
-    row.append(by, fact(' · ' + time), el('p', m.text));
+    row.append(by, fact(' · ' + time), words(m.text));
     for (const id of m.refs || []) row.append(visit(id));
   }
   function notesList() {
@@ -541,7 +536,7 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
         controls.append(action('Reply', () => {
           compose(n);
           panel.scrollTop = 0;
-          input.scrollIntoView({ block: 'nearest' });
+          input.el.scrollIntoView({ block: 'nearest' });
         }), action(n.resolved_at ? 'Reopen' : 'Resolve', () => resolve(n)));
         if (n.resolved_at) controls.prepend(fact('Resolved'));
         row.dataset.row = n.id;
@@ -680,7 +675,7 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
         row.append(el('blockquote', data.text));
       } else if (data.note) {
         row.append(visit(data.note.on, 'Note · ' + nameOf(data.note.on)),
-          el('p', data.note.text));
+          words(data.note.text));
       } else if (data.message) message(data.message, row);
       else continue;
       if (at && !data.message) row.append(fact(new Date(at).toLocaleString()));
@@ -801,6 +796,7 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
           options.push(option);
         }
         pick.replaceChildren(...options);
+        input.people(options.slice(1).map(o => ({ name: o.value, detail: o.textContent || '' })));
       }
       if (part === 'notes' || part === 'chat') refresh('unread');
       if (part !== 'unread' && part !== 'chat') repaint();
@@ -938,6 +934,8 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
     }
     status.textContent = '';
     compose(tab === 'Notes' ? reply : undefined);
+    input.ready();
+    if (!host.TLODoc) host.S88AtlasRich.reader().then(render, () => { /* (as it was typed, then) */ });
     render();
     if (opening) announceWidth();
     next.focus();

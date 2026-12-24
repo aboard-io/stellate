@@ -23,11 +23,12 @@ async function page(width, token) {
   p.on('pageerror', err => errors.push(err.message));
   await p.goto(server.url + '/manifest.json');
   await p.setContent('<header class="ab" id="bar"></header><main id="map"></main>');
-  for (const file of ['atlas-page', 'lib/atlas/people-view']) {
+  for (const file of ['vendor/tlo/text', 'atlas-page', 'lib/atlas/people-view', 'lib/atlas/rich']) {
     await p.addStyleTag({ path: 'ui/' + file + '.css' });
   }
-  for (const file of ['source-http', 'marks', 'people-view']) {
-    await p.addScriptTag({ path: 'ui/lib/atlas/' + file + '.js' });
+  for (const file of ['vendor/tlo/doc', 'vendor/tlo/text', 'lib/atlas/doc-view', 'lib/atlas/source-http',
+    'lib/atlas/marks', 'lib/atlas/rich', 'lib/atlas/people-view']) {
+    await p.addScriptTag({ path: 'ui/' + file + '.js' });
   }
   await p.evaluate(token => {
     window.place = 'f:sample.js';
@@ -88,8 +89,8 @@ async function check(p, ground, scale) {
       const bg = light(getComputedStyle(parent).backgroundColor);
       words = Math.min(words, contrast(light(getComputedStyle(node).color), bg));
     }
-    const style = getComputedStyle(panel.querySelector('textarea'));
-    return { words, edge: contrast(light(style.borderColor), light(getComputedStyle(panel).backgroundColor)),
+    const style = getComputedStyle(panel.querySelector('.tx'));
+    return { words, edge: contrast(light(getComputedStyle(panel.querySelector('to-text')).borderColor), light(getComputedStyle(panel).backgroundColor)),
       type: parseFloat(style.fontSize), width: panel.offsetWidth,
       overflow: panel.scrollWidth > panel.clientWidth };
   }, [ground, scale]);
@@ -119,22 +120,54 @@ async function run() {
   assert.equal(live.stats().wsClients, 2);
   await focus(phone, '.people-button');
   await key('Enter');
-  await focus(phone, 'textarea');
-  const hostile = '<img src=x onerror=alert(1)> **keep as text**';
-  const draft = hostile + '\nOne\nTwo\nThree\nFour';
-  const field = phone.locator('textarea');
+  const words = '[contenteditable=true]';
+  await phone.locator(words).waitFor();
+  await focus(phone, words);
+  const hostile = '<img src=x onerror=alert(1)> [here](javascript:alert(1)) ';
+  const field = phone.locator(words);
   const height = (await field.boundingBox()).height;
-  await phone.keyboard.insertText(draft);
+  await phone.keyboard.insertText(hostile);
+  // bold from its button, with the keyboard still where it was, then off again
+  const tool = name => phone.locator('.rt-bar').getByRole('button', { name, exact: true });
+  await tool('Bold').click();
+  assert.equal(await tool('Bold').getAttribute('aria-pressed'), 'true');
+  await phone.keyboard.type('Louder');
+  await tool('Bold').click();
+  await phone.keyboard.type(' then');
+  await key('Enter');
+  await tool('List').click();
+  assert.equal(await tool('List').getAttribute('aria-pressed'), 'true');
+  for (const word of ['One', 'Two', 'Three']) { await phone.keyboard.type(word); await key('Enter'); }
+  await phone.keyboard.type('Four');
+  assert.equal(await field.locator('li').count(), 4);
+  assert.equal(await field.locator('strong, b').innerText(), 'Louder');
   assert((await field.boundingBox()).height > height);
+  await tool('Undo').click();
+  assert(!(await field.innerText()).includes('Four'));
+  await key('Meta+Shift+z');
+  assert((await field.innerText()).includes('Four'));
+  for (const b of await phone.locator('.rt-b').all()) {
+    const at = await b.boundingBox();
+    assert(at.width >= 44 && at.height >= 44, 'a button big enough for a finger');
+  }
+  assert((await phone.locator('.pp-send').boundingBox()).y < (await field.boundingBox()).y, 'Send is above the words, clear of a phone\'s keyboard');
+  await shot(phone, 'writing');
+  const typed = await field.innerText();
   await key('Escape');
   await key('Enter');
-  assert.equal(await field.inputValue(), draft);
-  await focus(phone, 'textarea');
+  assert.equal(await field.innerText(), typed, 'what was being written is still there');
+  await focus(phone, words);
   await key('Meta+Enter');
   await desk.waitForFunction(() => people.button.querySelector('b').textContent === '1');
   await focus(desk, '.people-button');
   await desk.keyboard.press('Enter');
-  await desk.getByText(hostile, { exact: false }).first().waitFor();
+  const seen = desk.locator('.pp-words').first();
+  await seen.waitFor();
+  assert((await seen.innerText()).includes('<img src=x onerror=alert(1)>'), 'shown, not run');
+  assert.equal(await seen.locator('strong, b').innerText(), 'Louder');
+  assert.equal(await seen.locator('li').count(), 4);
+  assert((await seen.innerText()).includes('[here](javascript:alert(1))'), 'an address that is not followed is shown as typed');
+  assert.equal(await desk.locator('a[href^="javascript" i]').count(), 0);
   assert.equal(await desk.locator('img').count(), 0);
   await shot(desk, 'desktop');
   await press(desk, 'Mark all read');
@@ -156,13 +189,13 @@ async function run() {
     await shot(phone, ground);
   }
   await key('ArrowRight');
-  await focus(phone, 'textarea');
-  await phone.keyboard.insertText('@owner Look at #f:sample.js');
+  await focus(phone, words);
+  await phone.keyboard.insertText('@owner Look at #f:sample.js and #f:my_long_file.js');
   await key('Control+Enter');
   await desk.keyboard.press('Escape');
   await desk.keyboard.press('Enter');
   await desk.keyboard.press('ArrowRight');
-  await desk.getByText('@owner Look at #f:sample.js').waitFor();
+  await desk.getByText('@owner Look at #f:sample.js and #f:my_long_file.js').waitFor();
   await press(desk, 'sample.js');
   assert.equal(await desk.evaluate(() => window.visited), 'f:sample.js');
   live.recordDoing('owner', { id: 'f:sample.js', who: 'Ben', kind: 'agent', verb: 'edit', from: 0,
@@ -170,7 +203,7 @@ async function run() {
   await key('Escape');
   await key('Enter');
   await key('ArrowRight');
-  await phone.getByText(/Ben is editing/).first().waitFor();
+  await phone.locator('.pp-work', { hasText: 'Ben' }).filter({ hasText: 'sample.js' }).waitFor();
   await shot(phone, 'now');
   await press(phone, 'Follow');
   await phone.waitForFunction(() => window.visited === 'f:sample.js');

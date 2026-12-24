@@ -1,0 +1,63 @@
+/* Words with formatting, for a note or a message (rich.js). The colours are the panel's it is in. MIT */
+.rt {
+  --to-line: 1.5;
+  --to-line-label: 1.3;
+  --to-scale: 1em;
+  --to-touch: 44px;
+  --to-ink: var(--word);
+  --to-ink-2: var(--fact);
+  --to-ink-3: var(--fact);
+  --to-placeholder: var(--fact);
+  --to-accent: var(--focus);
+  --to-link: var(--word);
+  --to-surface: var(--paper);
+  --to-surface-2: var(--paper);
+  --to-border: var(--edge);
+  --to-success: var(--word);
+  --to-radius: 7px;
+  --to-shadow-pop: 0 4px 18px #0004;
+  --to-mono: var(--mono, monospace);
+  margin-block: .5em;
+}
+.rt-bar { display: flex; flex-wrap: wrap; border: 1px solid var(--edge); border-bottom: 0; border-radius: 7px 7px 0 0; padding: 1px }
+.people-panel .rt-b {
+  flex: 1 0 44px;
+  max-width: calc(56px * var(--u, 1));
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-color: transparent;
+  font: 400 calc(18px * var(--u, 1))/1 var(--sans, system-ui);
+}
+.rt-b b { font-weight: 800 }
+.rt-b i { font-family: Georgia, serif; font-size: 1.1em }
+.rt-b svg { width: calc(20px * var(--u, 1)); height: calc(20px * var(--u, 1)); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.people-panel .rt-b[aria-pressed=true] { background: var(--word); color: var(--paper) }
+.people-panel .rt-b[aria-disabled=true] { color: var(--fact); cursor: default }
+.rt to-text { border: 1px solid var(--edge); border-radius: 0 0 7px 7px }
+.rt to-text .tx { padding: .55em .65em; min-height: 4.6em; max-height: max(6em, 32dvh); overflow: auto; overscroll-behavior: contain }
+.rt to-text .tx:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; border-radius: 0 0 6px 6px }
+.rt to-text .tx a, .pp-words a { color: inherit; text-decoration: underline; text-underline-offset: .2em }
+.rt to-text .tx blockquote { white-space: pre-wrap }
+/* (its bar beside the words in hand is not for here: the buttons are above, and stay) */
+.rt to-context { display: none }
+.rt .to-link-pop input { flex: 1; min-width: 0; min-height: 44px; font: inherit; font-size: max(16px, 1em); color: inherit; background: none; border: 1px solid var(--edge); border-radius: 6px; padding: 0 .5em }
+.rt .to-link-pop a { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit }
+.rt .to-link-pop svg { width: 20px; height: 20px }
+
+.pp-top { display: flex; gap: .6em; align-items: center; justify-content: space-between }
+.pp-top strong { min-width: 0 }
+.people-panel .pp-top .pp-send { flex: none; padding-inline: 1.1em }
+
+/* what was written, as it is read */
+.pp-words { margin: .25em 0 .8em; max-width: 68ch }
+.pp-words > :first-child { margin-top: 0 }
+.pp-words > :last-child { margin-bottom: 0 }
+.people-panel .pp-words p { margin: 0 0 .5em; white-space: normal }
+.people-panel .pp-words :is(h1, h2, h3, h4) { font-size: 1.1em; font-weight: 700; margin: .6em 0 .3em; padding: 0; border: 0 }
+.pp-words :is(ul, ol) { margin: 0 0 .5em; padding-inline-start: 1.5em }
+.pp-words code { font: .9em/1.4 var(--mono, monospace); overflow-wrap: anywhere }
+.pp-words pre { margin: 0 0 .5em; padding: .5em .65em; border: 1px solid var(--edge); border-radius: 6px; white-space: pre-wrap }
+.people-panel .pp-words blockquote { font: inherit; white-space: normal }
+.pp-words table { border-collapse: collapse }
+.pp-words :is(td, th) { border: 1px solid var(--edge); padding: .2em .5em; text-align: start }

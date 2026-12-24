@@ -35,7 +35,9 @@ function toHtml(reader, text, ways = {}) {
   const inline = (/** @type {string} */ line) => line
     .replace(/(`+)(?!`)(.+?)(?<!`)\1(?!`)/g, (_, __, body) => keep(`<code>${escape(body.replace(/^ (.+) $/, '$1'))}</code>`))
     .replace(/!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g, (_, alt, src) => image(alt, src))
-    .replace(/(?<!!)\[([^\]]+)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g, (_, words, href) => anchor(words, href));
+    .replace(/(?<!!)\[([^\]]+)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g, (all, words, href) =>
+      // (an address of a kind that is not followed is only words)
+      !safe(href) && /^[a-z][\w+.-]*:/i.test(href) && !(ways.link && ways.link(href)) ? all : anchor(words, href));
 
   /** @type {string[]} */ const out = [];
   /** whether the last line can be gone on from */ let runs = false;
