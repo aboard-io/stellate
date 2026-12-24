@@ -417,7 +417,8 @@ window.S88App.splFiles = {
     "drone-lab",
     "first",
     "fugue",
-    "tape-table"
+    "tape-table",
+    "west"
   ],
   "panels": [
     "accent",

@@ -9,7 +9,7 @@ const pick = (/** @type {() => number} */ r, /** @type {any[]} */ l) => l[Math.f
  * spec with `act` (its name here and there), and `choices(state)` where its value is one of a list; or any other command, as it is
  * @param {string} id @param {any} o @param {any[]} list */
 A.labCommands = (id, o, list) => {
-  const lab = Store.get(id); if (!lab) return; const T = o.track ? { t: 'int?' } : {}, writes = o.track ? ['labs', 'tracks.*.host'] : ['labs'];
+  const lab = Store.get(id); if (!lab) return; const T = o.track ? { t: 'int?' } : {}, writes = o.writes || (o.track ? ['labs', 'tracks.*.host'] : ['labs']);
   const at = (/** @type {any} */ a) => Store.state(id, a && a.t), there = (/** @type {any} */ a) => !a || a.t == null || !!Store.raw(id, a.t), away = 'That track does not have ' + o.what + ' as its instrument';
   const setting = (/** @type {any} */ a) => lab.setting(at(a), a && a.control), named = (/** @type {any} */ s, /** @type {boolean} */ yes) => lab.keys(s).filter((/** @type {string} */ k) => { const x = lab.setting(s, k); return x && !!x.names === yes; });
   /** @type {any[]} */ const specs = [
@@ -19,7 +19,7 @@ A.labCommands = (id, o, list) => {
       value: { path: (/** @type {any} */ _c, /** @type {any} */ a) => Store.base(id, a.t).concat((setting(a) || { path: [] }).path), min: (/** @type {any} */ _c, /** @type {any} */ a) => (setting(a) || {}).lo, max: (/** @type {any} */ _c, /** @type {any} */ a) => (setting(a) || {}).hi,
         def: (/** @type {any} */ _c, /** @type {any} */ a) => { const x = setting(a); return x && (Store.raw(id, a.t) ? x.def : Store.at(at(a), x.path)); }, fmtOf: (/** @type {any} */ _c, /** @type {any} */ a) => { const x = setting(a); return (x && x.show) || String; },
         map: (/** @type {any} */ v, /** @type {any} */ _c, /** @type {any} */ a) => Store.kept(setting(a), v), prep: (/** @type {any} */ _c, /** @type {any} */ a) => (Store.raw(id, a.t) ? [] : Store.opsTo(id, at(a), a.t)),
-        also: (/** @type {any} */ _c, /** @type {any} */ a, /** @type {any} */ v) => { const x = setting(a); return x.also ? x.also(at(a), v).map((/** @type {any} */ [p, q]) => O.set(Store.base(id, a.t).concat(p), q)) : []; } } },
+        also: (/** @type {any} */ _c, /** @type {any} */ a, /** @type {any} */ v) => { const x = setting(a), more = lab.follow && a.t == null ? lab.follow(at(a), Store.change(id, at(a), 'set', { control: a.control, value: v }).state) : []; return x.also ? x.also(at(a), v).map((/** @type {any} */ [p, q]) => O.set(Store.base(id, a.t).concat(p), q)).concat(more) : more; } } },
     { id: id + '.choose', act: 'choose', args: { control: 'str', value: 'str?' }, label: (/** @type {any} */ _c, /** @type {any} */ a) => (setting(a) || { name: 'CHOOSE' }).name, noIcon: 'a list', tip: 'Choose one of a control\'s kinds by name',
       choices: (/** @type {any} */ _s, /** @type {any} */ a) => ((setting(a) || {}).names || []), get: (/** @type {any} */ _c, /** @type {any} */ a) => { const x = setting(a); return x && x.names ? Store.nameOf(x, Store.at(at(a), x.path)) : ''; },
       gen: (/** @type {any} */ _c, /** @type {any} */ r) => { const s = at(null), l = named(s, true), k = l.length && pick(r, l); return k ? { control: k, value: pick(r, lab.setting(s, k).names) } : null; } },

@@ -9,6 +9,7 @@ Each lab has its own commands, and each keeps its work in the song. A script can
 Every lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.
 
 - `drone`: [the Drone Lab](studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.
+- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.
 
 The undo of the song takes back each command.
 
@@ -46,6 +47,19 @@ Table: Commands on this page
 | [`drone.unwire`](#drone-unwire) | Takes a cord away. |
 | [`drone.use`](#drone-use) | Starts from one of the drones in the list. |
 | [`drone.wire`](#drone-wire) | Draws a cord from a voice, an effect or the filter bank to another place. |
+| [`west.choose`](#west-choose) | Gives one control of the West Distributor one of its kinds. |
+| [`west.clear`](#west-clear) | Takes the West Distributor out of the song. |
+| [`west.keep`](#west-keep) | Puts the rack of the lab on a track, set as the lab is. |
+| [`west.lead`](#west-lead) | Moves a control lead. |
+| [`west.note`](#west-note) | Holds another note in place of the last one. |
+| [`west.pin`](#west-pin) | Presses a pin of the distributor. |
+| [`west.play`](#west-play) | Switches the lab on. |
+| [`west.put`](#west-put) | Sets everything about the West Distributor at once. |
+| [`west.resetLeads`](#west-resetleads) | Takes all twenty leads back to the pins of their own names. |
+| [`west.set`](#west-set) | Puts one control of the West Distributor at a value. |
+| [`west.stop`](#west-stop) | Switches the lab off. |
+| [`west.strike`](#west-strike) | Strikes the four gates: the same note again, hard. |
+| [`west.use`](#west-use) | Starts from one of the five patches. |
 
 ## drone.back
 
@@ -836,6 +850,303 @@ song.labs: added a map
 ```
 
 See also: [`drone.unwire`](cmd-labs.md#drone-unwire), [`drone.out`](cmd-labs.md#drone-out), [`drone.insert`](cmd-labs.md#drone-insert).
+
+## west.choose
+
+```text
+west.choose control=TEXT [value=TEXT]
+```
+
+Gives one control of the West Distributor one of its kinds.
+
+Table: Arguments of west.choose
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `control` | string | Yes |  |  | The control: `"scale"`. |
+| `value` | string | No |  |  | The name of the kind. Without it, the command shows the list. |
+
+Changes: the song's West Distributor.
+
+```spl alone
+west.choose control="scale" value="LYD"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`west.put`](cmd-labs.md#west-put).
+
+## west.clear
+
+```text
+west.clear
+```
+
+Takes the West Distributor out of the song. It starts new next time.
+
+Needs: the West Distributor in the song. Changes: the song's West Distributor.
+
+```spl alone
+west.use value="tides"
+west.clear
+```
+
+```result
+song.labs.west: removed
+```
+
+See also: [`west.put`](cmd-labs.md#west-put).
+
+## west.keep
+
+```text
+west.keep [t=WHOLE]
+```
+
+Puts the rack of the lab on a track, set as the lab is. From then on the lab turns the knobs of the rack.
+
+Table: Arguments of west.keep
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Without it, the rack stays on the track that it has, or goes on the third one. |
+
+Needs: a track that can have an instrument. Changes: the instrument of the track.
+
+```spl alone
+west.use value="uncertain"
+west.keep t=2
+```
+
+```result
+song.tracks[2].patch.name: was "INIT", now "WEST DISTRIBUTOR"
+song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.gain: was 0, now -4
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+and 12 more changes
+```
+
+See also: [`west.play`](cmd-labs.md#west-play), [`west.set`](cmd-labs.md#west-set).
+
+## west.lead
+
+```text
+west.lead from=TEXT to=TEXT
+```
+
+Moves a control lead. It takes a voltage to a pin of the distributor, or to an input of the mixer.
+
+Table: Arguments of west.lead
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `from` | string | Yes |  |  | The voltage: a dial and an output, `"1a"` to `"4e"`. |
+| `to` | string | Yes |  |  | A pin of the distributor, `"1a"` to `"4e"`, or an input of the mixer, `"mix1.1"` to `"mix4.3"`. |
+
+Changes: the song's West Distributor.
+
+```spl alone
+west.lead from="1e" to="mix2.2"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`west.resetLeads`](cmd-labs.md#west-resetleads), [`west.pin`](cmd-labs.md#west-pin).
+
+## west.note
+
+```text
+west.note value=WHOLE [vel=WHOLE]
+```
+
+Holds another note in place of the last one.
+
+Table: Arguments of west.note
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | Yes |  |  | The note, 24 to 96. 60 is middle C. |
+| `vel` | whole number | No |  |  | How hard, 1 to 127. |
+
+Needs: a track that can have an instrument. Changes: the instrument of a track, when the rack is on none.
+
+This command has no example here. It needs the sound of the rack, and the machine that makes this page has none.
+
+See also: [`west.play`](cmd-labs.md#west-play), [`west.strike`](cmd-labs.md#west-strike).
+
+## west.pin
+
+```text
+west.pin to=TEXT
+```
+
+Presses a pin of the distributor. It goes in a little, then a lot, and then out.
+
+Table: Arguments of west.pin
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `to` | string | Yes |  |  | The pin: a channel and an output, `"1a"` to `"4e"`. |
+
+Changes: the song's West Distributor.
+
+```spl alone
+west.pin to="3e"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`west.set`](cmd-labs.md#west-set), [`west.lead`](cmd-labs.md#west-lead).
+
+## west.play
+
+```text
+west.play
+```
+
+Switches the lab on. It holds one note, and the rack plays by itself.
+
+Needs: a track that can have an instrument. Changes: the instrument of a track, when the rack is on none.
+
+This command has no example here. It needs the sound of the rack, and the machine that makes this page has none.
+
+See also: [`west.stop`](cmd-labs.md#west-stop), [`west.note`](cmd-labs.md#west-note), [`west.keep`](cmd-labs.md#west-keep).
+
+## west.put
+
+```text
+west.put value=MAP
+```
+
+Sets everything about the West Distributor at once.
+
+Table: Arguments of west.put
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | map | Yes |  |  | The state, as a map. What is not in it starts at its usual value. |
+
+Changes: the song's West Distributor.
+
+```spl alone
+west.put value={"master": 0.6, "rootMidi": 45}
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`west.clear`](cmd-labs.md#west-clear).
+
+## west.resetLeads
+
+```text
+west.resetLeads
+```
+
+Takes all twenty leads back to the pins of their own names.
+
+Changes: the song's West Distributor.
+
+```spl alone
+west.lead from="1e" to="mix2.2"
+west.resetLeads
+```
+
+```result
+song.labs.west.leads[4].toKind: was "mix", now "dist"
+song.labs.west.leads[4].toCh: was 1, now 0
+song.labs.west.leads[4].toIdx: was 1, now 4
+```
+
+See also: [`west.lead`](cmd-labs.md#west-lead).
+
+## west.set
+
+```text
+west.set control=TEXT value=NUMBER
+```
+
+Puts one control of the West Distributor at a value.
+
+Table: Arguments of west.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `control` | string | Yes |  |  | The control by name, such as `"master"`, `"mix2.3"`, `"level1"`, `"rate4"`, `"pin2.c"`, `"vs1.e"` or `"compass3.x"`. |
+| `value` | number | Yes |  |  | The value, as a number or as the text that the control shows. It stays in the range of the control. |
+
+Changes: the song's West Distributor, and its rack where it is on a track.
+
+```spl alone
+west.set control="level1" value="60%"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`west.put`](cmd-labs.md#west-put), [`west.choose`](cmd-labs.md#west-choose).
+
+## west.stop
+
+```text
+west.stop
+```
+
+Switches the lab off.
+
+Needs: the lab switched on.
+
+This command has no example here. It needs the sound of the rack, and the machine that makes this page has none.
+
+See also: [`west.play`](cmd-labs.md#west-play).
+
+## west.strike
+
+```text
+west.strike
+```
+
+Strikes the four gates: the same note again, hard.
+
+Needs: a track that can have an instrument. Changes: the instrument of a track, when the rack is on none.
+
+This command has no example here. It needs the sound of the rack, and the machine that makes this page has none.
+
+See also: [`west.note`](cmd-labs.md#west-note).
+
+## west.use
+
+```text
+west.use [value=TEXT]
+```
+
+Starts from one of the five patches. The control leads stay where they are.
+
+Table: Arguments of west.use
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | No |  |  | The patch: `"sf1966"`, `"tides"`, `"bongos"`, `"uncertain"` or `"manual"`. Without it, the command shows the list. |
+
+Changes: the song's West Distributor, and its rack where it is on a track.
+
+```spl alone
+west.use value="tides"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`west.set`](cmd-labs.md#west-set), [`west.lead`](cmd-labs.md#west-lead).
 
 ## Related topics
 

@@ -4,6 +4,7 @@
 //   keys(s) its settings by name, setting(s, key) one of them: { path in the state, name, lo, hi, step, int?, def, show(v), read(text)?,
 //     also(s, v)? the [path, value]s that go with it }, or with names: [...] for a choice (what is kept: the name, or values[i])
 //   acts { name: (s, args, env) => nothing, or why not in plain words }: everything else, done to a copy of the state
+//   follow(was, is)? ops on the rest of the song that go with a change of it
 //   rest(was, is)? the [act, args]s that make what its settings do not cover: things added, joined, taken away
 // Every lab has the acts set, choose, put too. ui/os/app/labs.js makes the commands of these. A page changes its copy and hands it
 // over (page().push): the change is found and run as the commands that make it, so the page can do nothing a script cannot.
@@ -53,8 +54,10 @@ const change = (/** @type {string} */ id, /** @type {any} */ was, /** @type {str
 };
 /** a state put in the song, as ops (the schema knows no lists in a lab: one whose length changes is set whole) */
 const opsTo = (/** @type {string} */ id, /** @type {any} */ next, /** @type {number} [t] */ t) => { const O = root.S88Ops, r = raw(id, t); if (r) { const b = base(id, t); return O.diff(r, next, b).map((/** @type {any} */ op) => (op.op === 'set' ? op : O.set(op.path, at(next, op.path.slice(b.length))))); } return t != null ? [] : song().labs ? [O.set(['labs', id], next)] : [O.set(['labs'], { [id]: next })]; };
+/** what the rest of the song does with a change of the lab in it (the West Distributor's rack turns with its knobs), as ops */
+const follow = (/** @type {string} */ id, /** @type {any} */ was, /** @type {any} */ is, /** @type {number | undefined} */ t) => { const l = lab(id); return l.follow && t == null ? l.follow(was, is) : []; };
 /** an act on the song's state, as ops: { ops, no } */
-const ops = (/** @type {string} */ id, /** @type {string} */ act, args = {}, /** @type {number} [t] */ t) => { const r = change(id, state(id, t), act, args); return { ops: r.no ? [] : opsTo(id, r.state, t), no: r.no }; };
+const ops = (/** @type {string} */ id, /** @type {string} */ act, args = {}, /** @type {number} [t] */ t) => { const r = change(id, state(id, t), act, args); return { ops: r.no ? [] : opsTo(id, r.state, t).concat(follow(id, state(id, t), r.state, t)), no: r.no }; };
 
 // ---------------------------------------------------------------- a change, as the acts that make it
 const MOST = 24; // (more settings than this at once is another state: put)
@@ -97,6 +100,6 @@ const page = (/** @type {string} */ id, /** @type {any} */ o) => {
   };
 };
 const define = (/** @type {any} */ l) => { labs.set(l.id, Object.assign({ keys: () => [], setting: () => null, acts: {} }, l)); return l; };
-root.S88LabStore = { define, get: (/** @type {string} */ id) => labs.get(id), all: () => [...labs.keys()], state, raw, base, change, ops, opsTo, acts, run, page, kept, nameOf, at, same, clone };
+root.S88LabStore = { define, get: (/** @type {string} */ id) => labs.get(id), all: () => [...labs.keys()], state, raw, base, change, ops, opsTo, follow, acts, run, page, kept, nameOf, at, same, clone };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88LabStore;
 })(typeof window !== 'undefined' ? window : globalThis);

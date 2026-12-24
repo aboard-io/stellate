@@ -1149,6 +1149,12 @@
    "name": "TAPE TABLE",
    "path": "spl/examples/tape-table.spl",
    "about": "One chord, played once. The tape takes it down and goes round over the bark, a little more worn each lap."
+  },
+  {
+   "id": "west",
+   "name": "WEST",
+   "path": "spl/examples/west.spl",
+   "about": "The West Distributor by commands: a patch, two leads moved, and its rack on a track that plays by itself."
   }
  ],
  "panels": [

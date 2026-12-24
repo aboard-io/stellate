@@ -1,6 +1,6 @@
 {
  "about": "These commands work the labs: instruments of the Studio that have an engine or a picture of their own.",
- "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `drone`: [the Drone Lab](studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n\nThe undo of the song takes back each command.",
+ "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `drone`: [the Drone Lab](studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.\n\nThe undo of the song takes back each command.",
  "guide": [
   "studios",
   "generative",
@@ -372,6 +372,151 @@
     "drone.save"
    ],
    "why": "It needs a sound that you saved in this browser, and the machine that makes this page has none."
+  },
+  "west.set": {
+   "about": "Puts one control of the West Distributor at a value.",
+   "args": {
+    "control": "The control by name, such as `\"master\"`, `\"mix2.3\"`, `\"level1\"`, `\"rate4\"`, `\"pin2.c\"`, `\"vs1.e\"` or `\"compass3.x\"`.",
+    "value": "The value, as a number or as the text that the control shows. It stays in the range of the control."
+   },
+   "changes": "the song's West Distributor, and its rack where it is on a track",
+   "example": "west.set control=\"level1\" value=\"60%\"",
+   "see": [
+    "west.put",
+    "west.choose"
+   ]
+  },
+  "west.choose": {
+   "about": "Gives one control of the West Distributor one of its kinds.",
+   "args": {
+    "control": "The control: `\"scale\"`.",
+    "value": "The name of the kind. Without it, the command shows the list."
+   },
+   "changes": "the song's West Distributor",
+   "example": "west.choose control=\"scale\" value=\"LYD\"",
+   "see": [
+    "west.put"
+   ]
+  },
+  "west.put": {
+   "about": "Sets everything about the West Distributor at once.",
+   "args": {
+    "value": "The state, as a map. What is not in it starts at its usual value."
+   },
+   "changes": "the song's West Distributor",
+   "example": "west.put value={\"master\": 0.6, \"rootMidi\": 45}",
+   "see": [
+    "west.clear"
+   ]
+  },
+  "west.clear": {
+   "about": "Takes the West Distributor out of the song. It starts new next time.",
+   "needs": "the West Distributor in the song",
+   "changes": "the song's West Distributor",
+   "example": "west.use value=\"tides\"\nwest.clear",
+   "see": [
+    "west.put"
+   ]
+  },
+  "west.use": {
+   "about": "Starts from one of the five patches. The control leads stay where they are.",
+   "args": {
+    "value": "The patch: `\"sf1966\"`, `\"tides\"`, `\"bongos\"`, `\"uncertain\"` or `\"manual\"`. Without it, the command shows the list."
+   },
+   "changes": "the song's West Distributor, and its rack where it is on a track",
+   "example": "west.use value=\"tides\"",
+   "see": [
+    "west.set",
+    "west.lead"
+   ]
+  },
+  "west.lead": {
+   "about": "Moves a control lead. It takes a voltage to a pin of the distributor, or to an input of the mixer.",
+   "args": {
+    "from": "The voltage: a dial and an output, `\"1a\"` to `\"4e\"`.",
+    "to": "A pin of the distributor, `\"1a\"` to `\"4e\"`, or an input of the mixer, `\"mix1.1\"` to `\"mix4.3\"`."
+   },
+   "changes": "the song's West Distributor",
+   "example": "west.lead from=\"1e\" to=\"mix2.2\"",
+   "see": [
+    "west.resetLeads",
+    "west.pin"
+   ]
+  },
+  "west.resetLeads": {
+   "about": "Takes all twenty leads back to the pins of their own names.",
+   "changes": "the song's West Distributor",
+   "example": "west.lead from=\"1e\" to=\"mix2.2\"\nwest.resetLeads",
+   "see": [
+    "west.lead"
+   ]
+  },
+  "west.pin": {
+   "about": "Presses a pin of the distributor. It goes in a little, then a lot, and then out.",
+   "args": {
+    "to": "The pin: a channel and an output, `\"1a\"` to `\"4e\"`."
+   },
+   "changes": "the song's West Distributor",
+   "example": "west.pin to=\"3e\"",
+   "see": [
+    "west.set",
+    "west.lead"
+   ]
+  },
+  "west.keep": {
+   "about": "Puts the rack of the lab on a track, set as the lab is. From then on the lab turns the knobs of the rack.",
+   "args": {
+    "t": "The track, counted from 0. Without it, the rack stays on the track that it has, or goes on the third one."
+   },
+   "needs": "a track that can have an instrument",
+   "changes": "the instrument of the track",
+   "example": "west.use value=\"uncertain\"\nwest.keep t=2",
+   "see": [
+    "west.play",
+    "west.set"
+   ]
+  },
+  "west.play": {
+   "about": "Switches the lab on. It holds one note, and the rack plays by itself.",
+   "needs": "a track that can have an instrument",
+   "changes": "the instrument of a track, when the rack is on none",
+   "why": "It needs the sound of the rack, and the machine that makes this page has none.",
+   "see": [
+    "west.stop",
+    "west.note",
+    "west.keep"
+   ]
+  },
+  "west.stop": {
+   "about": "Switches the lab off.",
+   "needs": "the lab switched on",
+   "why": "It needs the sound of the rack, and the machine that makes this page has none.",
+   "see": [
+    "west.play"
+   ]
+  },
+  "west.note": {
+   "about": "Holds another note in place of the last one.",
+   "args": {
+    "value": "The note, 24 to 96. 60 is middle C.",
+    "vel": "How hard, 1 to 127."
+   },
+   "needs": "a track that can have an instrument",
+   "changes": "the instrument of a track, when the rack is on none",
+   "why": "It needs the sound of the rack, and the machine that makes this page has none.",
+   "see": [
+    "west.play",
+    "west.strike"
+   ]
+  },
+  "west.strike": {
+   "about": "Strikes the four gates: the same note again, hard.",
+   "needs": "a track that can have an instrument",
+   "changes": "the instrument of a track, when the rack is on none",
+   "why": "It needs the sound of the rack, and the machine that makes this page has none.",
+   "see": [
+    "west.note"
+   ]
   }
  }
 }

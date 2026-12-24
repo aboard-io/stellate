@@ -1,0 +1,21 @@
+# The West Distributor by commands: a patch, two leads moved, and its rack on a track that plays by itself.
+# Change UNCERTAINTY to SLOW TIDES, or rate1 to 0.05.
+use "music"
+song.init
+song.name value="WEST DISTRIBUTOR"
+song.bpm value=60
+west.use value="uncertain"
+# the first dial's centre folds channel 2, and the fourth's rings channel 3
+west.lead from="1e" to="mix2.2"
+west.lead from="4e" to="mix3.3"
+west.pin to="3e"
+west.set control="rate1" value=0.18
+west.set control="level4" value="60%"
+west.set control="mix1.2" value=0.7
+# its rack, on track 3, under one long note
+west.keep t=2
+track.select t=2
+note.add notes=[{s: 0, n: 45, l: 64, v: 110}]
+section.bars k=0 bars=16
+# the rack is on its track: a knob of the lab turns it
+west.set control="master" value=0.8

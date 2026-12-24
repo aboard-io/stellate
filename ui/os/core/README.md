@@ -27,6 +27,7 @@ headless (`tests/core.test.mjs`).
   settings by name (`setting`, `keys`) and its acts; `change` and `ops` do one, `acts` finds what a hand did as commands, and
   `page` is how a lab's page runs them. Each lab is a file, `lab-*.js`; its commands are in `ui/os/app/lab-*.js`.
 - **`S88DronePlayer`**: the drone's sound while no track plays it (`start`, `stop`): an engine of its own that follows the song's drone.
+- **`S88WestLab`**, **`S88WestPlayer`**: the West Distributor's rack, set as the lab is and turned with it, and the note it is held by.
 - **`S88DrumMachines`**: the drum machines' voices as kits: which modelled drum each pad plays, and its name.
 - **`S88RackPasses`**: what a rack's knobs, matrix and corners become before it is compiled (`prepare`).
 - **`S88NetUnits`**: the engine's units as the page draws them, made by tools/net_units.mjs: each one's inputs, outputs and joints, and the shipped patches.

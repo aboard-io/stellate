@@ -33,6 +33,15 @@ try {
   await p.getByText('STOP DRONE').click();
   assert.equal(await at(() => !!window.S88DroneLab.runtime.run), false);
 
+  // the West Distributor: the song's lab, its rack on a track where there are commands to put it there
+  { await at(() => { location.hash = '#/open/lab/west-distributor'; }); await p.waitForSelector('.wd-svg'); const st = () => at(() => JSON.parse(JSON.stringify(window.S88LabStore.state('west')))), was = await st();
+    await p.locator('[data-wd-preset=tides]').click(); assert.equal((await st()).preset, 'tides'); await p.locator('[data-wd-src="0:4"]').click(); await p.locator('[data-wd-target="mix:1:1"]').click(); assert.deepEqual((await st()).leads.filter(l => l.toKind === 'mix').map(l => [l.fromCh, l.fromOut, l.toCh, l.toIdx]), [[0, 4, 1, 1]], 'a lead');
+    const wired = await at(() => !!(window.S88C && window.S88C.get('west.play'))); await p.locator('.wd-mbtn[data-wd-btn=power]').click(); if (wired) { await p.waitForFunction(() => window.S88WestPlayer.on && window.S88WestLab.track() >= 0, null, {timeout: 60000}); const loud = await at(async () => { const ac = window.S88Web.context(), an = ac.createAnalyser(), x = new Float32Array(an.fftSize = 8192); window.S88Web.output().connect(an); let m = 0; for (let i = 0; i < 25; ++i) { await new Promise(r => setTimeout(r, 120)); an.getFloatTimeDomainData(x); m = Math.max(m, Math.sqrt(x.reduce((q, v) => q + v * v, 0) / x.length)); } return m; }); assert(loud > 0.0005, 'it is heard: ' + loud); }
+    const box = await p.locator('[data-wd-knob="dist:0"]').boundingBox(), y = box.y + box.height / 2, before = await st(); await p.mouse.move(box.x + box.width / 2, y); await p.mouse.down(); await p.mouse.move(box.x + box.width / 2, y + 40, {steps: 5}); await p.mouse.up(); const level = (await st()).distLevel[0]; assert(level < before.distLevel[0] - 0.1, 'a knob');
+    const rack = () => at(() => { const s = window.S88.song, q = window.S88Racks.rackAt(s, window.S88WestLab.track()); return s.micro[q.design].graph.nodes.find(n => n.id === 'distributor.level1').p.amt; }); if (wired) assert(Math.abs(await rack() - level) < 1e-6, 'its rack turns with it');
+    await at(() => window.S88Doc.undo()); assert.deepEqual(await st(), before, 'one drag, one step'); if (wired) assert(Math.abs(await rack() - before.distLevel[0]) < 1e-6);
+    await p.locator('.wd-mbtn[data-wd-btn=orbit]').click(); assert.equal((await st()).running, 0); assert.notEqual((await st()).compass[0].x, was.compass[0].x, 'the dials are kept where they stopped'); await p.locator('.wd-mbtn[data-wd-btn=power]').click(); if (wired) assert.equal(await at(() => window.S88WestPlayer.on), false); }
+
   // the Visual Lab
   await open('visuals'); assert(await ink('.lab-stage') > 2);
   assert.equal(await p.locator('.lab-pick-btn canvas').count(), 16, 'ten pictures and six sets of colours, each shown');

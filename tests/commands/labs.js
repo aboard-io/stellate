@@ -46,6 +46,15 @@ module.exports = (H, assert) => {
     const t = M.song.tracks.length; if (C.can('drone.keep')) { await run('drone.keep'); assert.strictEqual(M.song.tracks[t].host.id, 'drone'); await run('drone.set', { control: 'drive', value: 61, t }); assert.strictEqual(M.song.tracks[t].host.state.drive, 61); assert.notStrictEqual(st().drive, 61); await run('drone.connect', { lfo: 1, to: 'drive', t }); assert(M.song.tracks[t].host.state.routes.some(r => r.to === 'drive')); }
     assert(!C.can('drone.set', { control: 'drive', value: 1, t: 0 })); assert.deepStrictEqual(W.S88Schema.validate(M.song), []);
   };
+  T['labs: the West Distributor is patched by commands, and its rack on a track turns with its knobs, one step of undo for both'] = async () => {
+    const st = () => S.state('west'), L = W.S88WestLab, param = (id, name) => { const at = W.S88Racks.rackAt(M.song, L.track()); return M.song.micro[at.design].graph.nodes.find(n => n.id === id).p[name]; };
+    for (const p of Object.keys(W.S88WestDistributorDsp.PRESETS)) { await run('west.use', { value: p }); assert.strictEqual(st().preset, p); }
+    await run('west.lead', { from: '2c', to: 'mix4.1' }); assert.strictEqual(L.toName(st().leads.find(l => L.fromName(l) === '2c')), 'mix4.1'); assert.strictEqual(C.exec('west.lead', { from: '5a', to: '1a' }), false); await run('west.resetLeads'); assert(st().leads.every(l => L.toName(l) === L.fromName(l)));
+    await run('west.pin', { to: '1b' }); assert.strictEqual(C.getValue('west.set', { control: 'pin1.b' }), st().matrixBias[0][1]); assert(!('power' in st()));
+    assert.strictEqual(L.track(), -1); await run('west.set', { control: 'level1', value: '25%' }); await run('west.keep', { t: 2 }); assert.strictEqual(L.track(), 2); assert.strictEqual(param('distributor.level1', 'amt'), 0.25, 'set as the lab is');
+    await run('west.set', { control: 'level1', value: 0.6 }); assert.strictEqual(param('distributor.level1', 'amt'), 0.6); H.undo(); assert.strictEqual(param('distributor.level1', 'amt'), 0.25); assert.strictEqual(st().distLevel[0], 0.25);
+    await run('west.use', { value: 'tides' }); assert.strictEqual(param('distributor.master', 'v'), 0.68); assert(!C.can('west.stop')); await run('west.play'); assert(W.S88WestPlayer.on); await run('west.note', { value: 52 }); assert.strictEqual(W.S88WestPlayer.held.n, 52); await run('west.strike'); await run('west.stop'); assert(!W.S88WestPlayer.on && !W.S88WestPlayer.held);
+  };
   T['labs: each lab\'s SPL example runs, leaves a song that holds together, and changes the lab it is about'] = async () => {
     const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '../../ui/spl/examples'), EXAMPLES = { drone: 'drone-lab' };
     for (const id of S.all()) {

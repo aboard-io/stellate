@@ -62,6 +62,8 @@ s88_add_instrument_plugin(WestDistributor "west-distributor" "West Distributor" 
   "${CMAKE_SOURCE_DIR}/ui/west-distributor.css::west-distributor.css"
   "${CMAKE_SOURCE_DIR}/ui/kit/sketch-paper.js::sketch-paper.js"
   "${CMAKE_SOURCE_DIR}/ui/west-distributor-dsp.js::west-distributor-dsp.js"
+  "${CMAKE_SOURCE_DIR}/ui/os/core/lab-store.js::lab-store.js"
+  "${CMAKE_SOURCE_DIR}/ui/os/core/lab-west.js::lab-west.js"
   "${CMAKE_SOURCE_DIR}/ui/west-distributor.js::west-distributor.js")
 
 # 2. Drone Lab — Microtonal 4-voice drone & feedback circle

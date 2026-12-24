@@ -8684,6 +8684,38 @@
       "k",
       "value"
     ],
+    "west.keep": [
+      "t",
+      "value"
+    ],
+    "west.lead": [
+      "from",
+      "to",
+      "value"
+    ],
+    "west.note": [
+      "value",
+      "vel"
+    ],
+    "west.pin": [
+      "to",
+      "value"
+    ],
+    "west.play": [
+      "value"
+    ],
+    "west.resetLeads": [
+      "value"
+    ],
+    "west.stop": [
+      "value"
+    ],
+    "west.strike": [
+      "value"
+    ],
+    "west.use": [
+      "value"
+    ],
     "words.edit": [
       "i",
       "value"
