@@ -222,3 +222,16 @@ Use [the declared-properties tree pattern](https://www.w3.org/WAI/ARIA/apg/patte
 Write one result in the polite status after coming to rest. A later choice in flight replaces the earlier destination. Speak no intermediate places. The reader can also announce a focus change of its own. Check actual arrow delivery, position announcements and the return from a lock on VoiceOver with Safari, NVDA with Firefox and JAWS with Chrome. Browser focus measurements alone cannot tell us what someone heard.
 
 [Carbon's tree view](https://www.carbondesignsystem.com/building-blocks/core/components/tree-view/accessibility) documents the same single Tab stop and row focus, with manual screen reader testing covering this pattern. That is precedent for the choice. The atlas adds late arrivals, disappearing branches and travel, which need their own listening tests.
+
+## The form of data
+
+A box is for what has something in it. What is inside a file is shown in the form that says it best, and `tests/atlas-form.test.mjs` judges every one of these on real files, at many sizes, on a desk, on a phone and with large type.
+
+- **A single value is a line.** Values that stand together are one list: what each is called at the left, what it is beside it, all from one edge.
+- **Things that are alike are a table**, with one heading and a line for each. A list of plain values is a list.
+- **Letters are 14, 12 or 11 px**, times the person's own setting. A short word is never made large to fill its box, and a long text is never made small to fit: it is wrapped to the box, or cut with a last line that says how much more there is.
+- **Nothing is said twice**, and a number always has its word: `11 rows`, not `22`.
+- **The file keeps its order**, by rows and then from the left.
+- **A sign is on all of a group or on none.**
+- **What is open has an edge**, whether its heading is held at the top or not.
+- **What only tells of a thing** (an About) is a small box, last, however long it is.

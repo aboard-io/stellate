@@ -13,7 +13,7 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dataOf, format } from './format.mjs';
-import { tokenizeLines } from './tokens.mjs';
+import { CLASSES, tokenizeLines } from './tokens.mjs';
 
 const require = createRequire(import.meta.url);
 const A = require('../../ui/lib/atlas/math.js');
@@ -1395,10 +1395,10 @@ export function buildIndex(rootDir) {
   function partsOf(id) {
     const rel = relOf(id), f = rel && fileNodes.get(rel); if (!f || !f.lazy) return null; let st = inside.get(rel); if (st && st.rev === f.fileRev) { inside.delete(rel); inside.set(rel, st); return st; }
     const abs = path.join(root, rel); if (!isInsideRoot(abs, realRoot)) return null;
-    st = { rev: f.fileRev, nodes: new Map(), chunks: new Map(), chunkBufs: new Map(), chunkParent: new Map(), chunkNodes: new Map() }; const top = { ...f, parent: null, children: [], rect: { ...f.rect }, ownChunkId: '', chunkId: '' };
-    const make = (up, o) => { const n = makeNode({ ...o, color: f.color, role: f.role, product: f.product, parent: up, depth: up.depth + 1, hasContent: true, age: f.age, churn: f.churn, tests: f.tests }); n.value = o.value; up.children.push(n); st.nodes.set(n.id, n); return n; };
+    st = { rev: f.fileRev, nodes: new Map(), chunks: new Map(), chunkBufs: new Map(), chunkParent: new Map(), chunkNodes: new Map() }; const top = { ...f, parent: null, children: [], rect: { ...f.rect }, ordered: true, ownChunkId: '', chunkId: '' };
+    const make = (up, o) => { const n = makeNode({ ...o, color: f.color, role: f.role, product: f.product, parent: up, depth: up.depth + 1, hasContent: true, age: f.age, churn: f.churn, tests: f.tests }); n.value = o.value; n.ordered = true; up.children.push(n); st.nodes.set(n.id, n); return n; };
     try { grow(fs.readFileSync(abs, 'utf8'), top, rel, make); } catch { return null; }
-    if (!top.children.length) return null; rollup(top); layoutSubtree(top); cutSubtree(top, null, 2, st); st.nodes.set(f.id, top);
+    if (!top.children.length) return null; rollup(top); layoutSubtree(top); cutSubtree(top, null, 2, st); for (const n of [...st.nodes.values()]) for (const k of n.holds || []) if (!st.nodes.has(k)) st.nodes.set(k, n); /* (a single value is found where it is read: in the list of them) */ st.nodes.set(f.id, top);
     inside.set(rel, st); while (inside.size > 6) inside.delete(inside.keys().next().value); let g = given.get(rel); if (!g) given.set(rel, g = new Set()); for (const k of st.chunks.keys()) g.add(k); return st;
   }
 
@@ -1624,7 +1624,7 @@ export function buildIndex(rootDir) {
   /** What is in a thing. Code comes laid out for a person; with `~written` after the id, as it is in the file */
   async function readContent(id0, from = 0, signal = undefined) {
     const written = id0.endsWith('~written'), id = written ? id0.slice(0, -8) : id0, node = nodes.get(id);
-    if (!node) { const n = partsOf(id)?.nodes.get(id); if (!n || n.value === undefined) return null; const t = typeof n.value === 'string' ? n.value : JSON.stringify(n.value, null, 2), tok = tokenizeLines(t.split('\n'), typeof n.value === 'string' ? 'txt' : 'json', from, 2000); return { id, rev: inside.get(relOf(id)).rev, type: 'text', lines: tok.lines, from: tok.from, total: tok.total, spans: tok.spans, classes: tok.classes, ...whereIn(id, n) }; }
+    if (!node) { const n = partsOf(id)?.nodes.get(id); if (!n || n.value === undefined) return null; if (n.face && !written) { const f = n.face, l = f.lines.slice(from, from + 2000); return { id, rev: inside.get(relOf(id)).rev, type: 'text', lines: l, from, total: f.lines.length, spans: f.spans.filter(q => q[0] >= from && q[0] < from + l.length).map(q => [q[0], q[1], q[2], CLASSES.indexOf(q[3])]), classes: CLASSES, ...(from ? {} : { form: f.form }), ...whereIn(id, n) }; } const t = typeof n.value === 'string' ? n.value : JSON.stringify(n.value, null, 2), tok = tokenizeLines(t.split('\n'), typeof n.value === 'string' ? 'txt' : 'json', from, 2000); return { id, rev: inside.get(relOf(id)).rev, type: 'text', lines: tok.lines, from: tok.from, total: tok.total, spans: tok.spans, classes: tok.classes, ...whereIn(id, n) }; }
     if (!node.hasContent || !node.relPath) return null;
     if (signal && signal.aborted) throw Object.assign(new Error('aborted'), { name: 'AbortError' });
 

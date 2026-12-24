@@ -72,7 +72,7 @@ under 0.6, or 0.45 in something with a zoom of its own, where the pinch must als
 
 **One at a time.** Going from one locked thing to another flies across the map: out, over, and in, so you know where you went.
 
-**The address** has the place and whether it is locked: `#at/<id>` and `#in/<id>`. Back undoes a lock.
+**The address** is written whenever the map comes to rest, so any view can be kept as a bookmark or sent to someone: `#at/<id>@x,y,wide` is a place over a thing (where the middle of the window is in it, in parts of its box, and how many pixels wide it is, as a map keeps its zoom, so that what was open is open on a window of any size), and `#in/<id>` is a thing that is open. It names what is there and not a point of the map, so it still leads there when files have changed, or on a window of another size. How the map is shown goes with it: turned about, one kind lit, colored by a layer, a search. Back undoes a lock.
 
 Someone who asks for less motion gets every one of these at once, with no flight.
 

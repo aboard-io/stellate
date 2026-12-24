@@ -14,9 +14,9 @@ function create(el, o) {
   const cv = document.createElement('canvas'), box = document.createElement('div'), say = document.createElement('div'), hint = document.createElement('div');
   el.classList.add('atlas'); cv.className = 'atlas-cv'; cv.setAttribute('aria-hidden', 'true'); box.className = 'atlas-lock'; box.hidden = true; say.className = 'atlas-say'; say.setAttribute('role', 'status'); hint.className = 'atlas-hint'; hint.hidden = true; el.tabIndex = 0; el.setAttribute('role', 'application'); el.setAttribute('aria-label', words.map); el.append(cv, box, hint, say);
   const draw = R.S88AtlasGL.create(cv, { woke: () => wake(), plain: o.plain }), stats = { frames: 0, work: /** @type {number[]} */ ([]), holes: 0, ops: 0 };
-  let asked = false, shut = false, begun = false; /** what is mounted in the lock @type {any} */ let mounted = null;
+  let asked = false, shut = false, begun = false, due = false, start = /** @type {any} */ (null); /** what is mounted in the lock @type {any} */ let mounted = null;
   const wake = () => { if (!asked && !shut) { asked = true; requestAnimationFrame(frame); } }, size = () => ({ w: Math.max(1, el.clientWidth), h: Math.max(1, el.clientHeight) });
-  const m = R.S88AtlasModel.create({ source: o.source, measure: draw.measure, traits: o.traits, top, foot: o.foot, code: o.code, ground: o.ground, icon: o.icon, likes: o.likes, commands: o.commands, only: o.only, still: () => still.matches, woke: () => wake(), moved: () => { address(); if (o.moved) o.moved(api); }, say: (/** @type {string} */ t) => { say.textContent = t; if (o.told) o.told(t); },
+  const m = R.S88AtlasModel.create({ source: o.source, measure: draw.measure, traits: o.traits, top, foot: o.foot, code: o.code, ground: o.ground, icon: o.icon, likes: o.likes, commands: o.commands, only: o.only, still: () => still.matches, woke: () => wake(), moved: () => { due = true; wake(); if (o.moved) o.moved(api); }, say: (/** @type {string} */ t) => { say.textContent = t; if (o.told) o.told(t); },
     lock: { begin(/** @type {any} */ L) { unmount(); box.replaceChildren(); el.classList.remove('locked'); el.classList.add('locking'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', L.n.name); put(L.a); }, move: put, arrive, swap(/** @type {any} */ L) { unmount(); box.setAttribute('aria-label', L.n.name); arrive(L); }, leave() { unmount(); box.replaceChildren(); box.style.transition = ''; hint.hidden = true; el.classList.remove('locked'); el.classList.add('locking'); el.focus({ preventScroll: true }); }, land() { unmount(); box.hidden = true; box.replaceChildren(); hint.hidden = true; el.classList.remove('locking', 'locked'); }, pull, edge: () => !(mounted && mounted.scale) || mounted.scale() } });
   const run = (/** @type {string} */ id, /** @type {any} */ a) => m.run(id, a, performance.now());
 
@@ -30,8 +30,8 @@ function create(el, o) {
   function frame(/** @type {number} */ now) {
     asked = false; if (shut) return; const t0 = performance.now(), s = size(), f = m.tick(Math.max(now, m.now), s); if (f.list) { const l = o.over ? f.list.concat(o.over(m.scene.shown, s, api, f.list)) : f.list; draw.draw(l, s.w, s.h, m.set.ground === 'paper' ? o.ground : m.set.ground === 'white' ? '#ffffff' : '#000000'); stats.ops = l.length; }
     stats.holes += m.holes; m.holes = 0; ++stats.frames; stats.work.push(performance.now() - t0); if (stats.work.length > 4000) stats.work.shift();
-    if (m.ready && !begun) { begun = true; if (o.layer) run('see.layer', { name: o.layer }); if (start) run('eye.go', { id: start.id, now: true, open: start.lock }); el.dispatchEvent(new CustomEvent('atlas-ready')); wake(); }
-    if (f.more) wake();
+    if (m.ready && !begun) { begun = true; if (o.layer) run('see.layer', { name: o.layer }); if (start) goTo(start, true); el.dispatchEvent(new CustomEvent('atlas-ready')); wake(); }
+    if (f.more) wake(); else if (due) { due = false; address(); } // (written when it rests: before that, what is under the eye has not been drawn)
   }
 
   // ---- the hands
@@ -66,12 +66,40 @@ function create(el, o) {
   const key = (/** @type {KeyboardEvent} */ e) => { if (e.defaultPrevented || /** @type {HTMLElement} */ (e.target).closest('input, textarea, select') && e.key !== 'Escape') return; if ((m.isLocked() || m.going()) && e.key !== 'Escape') return; if (e.target instanceof HTMLButtonElement && (e.key === 'Enter' || e.key === ' ')) return; const c = C.byKey(m.commands, C.keyOf(e)); if (!c || m.L && e.key !== 'Escape') return; e.preventDefault(); if (run(c.id) === false && m.why) say.textContent = m.why; };
 
   // ---- the address: where, and whether it is locked. A lock is a step of its own, so that Back undoes it
-  let start = /** @type {any} */ (null), wrote = '';
-  const read = () => { const q = /^#(at|in)\/(.+)$/.exec(location.hash); try { return q ? { id: decodeURIComponent(q[2]), lock: q[1] === 'in' } : null; } catch { return null; } };
+  let wrote = '';
+  /** `#at/THING@x,y,wide` is a place over a thing, `#in/THING` is a thing that is open. After it, how the map is shown: `&by=kind&like=…&layer=…&scope=…&calm=…` */
+  const read = () => {
+    const q = /^#(at|in)\/([^@&]*)(?:@(-?[\d.e-]+),(-?[\d.e-]+),([\d.e-]+))?((?:&[a-z]+=[^&]*)*)$/.exec(location.hash);
+    if (!q) return null;
+    try {
+      const eye = q[3] ? [+q[3], +q[4], +q[5]] : null, how = new URLSearchParams(q[6].slice(1));
+      return { id: decodeURIComponent(q[2]), lock: q[1] === 'in', eye: eye && eye.every(Number.isFinite) && eye[2] > 0 ? eye : null, how };
+    } catch { return null; }
+  };
+  const shownAs = () => {
+    const t = m.set, l = [t.turn && 'by=' + t.turn, t.like && 'like=' + encodeURIComponent(t.like), t.layer && 'layer=' + encodeURIComponent(t.layer), t.scope && 'scope=' + encodeURIComponent(JSON.stringify(t.scope)), t.scope && t.calm !== 'lit' && 'calm=' + t.calm].filter(Boolean);
+    return l.length ? '&' + l.join('&') : '';
+  };
+  /** goes where an address says, and shows the map as it says @param {any} a @param {boolean} now */
+  function goTo(a, now) {
+    const get = (/** @type {string} */ k) => a.how.get(k) || '';
+    if (get('by') !== m.set.turn && m.canTurn) run('see.turn', { turn: get('by') === 'kind' ? 'kind' : '' });
+    if (get('layer') !== m.set.layer) run('see.layer', { name: get('layer').slice(0, 40) });
+    if (get('like') !== m.set.like) run('see.like', { like: get('like').slice(0, 40) || m.set.like });
+    let scope = null;
+    try { scope = get('scope') ? JSON.parse(get('scope')) : null; } catch { /* it is not one */ }
+    if (scope && JSON.stringify(scope) !== JSON.stringify(m.set.scope)) { run('see.scope', { scope }); if (get('calm')) run('see.calm', { calm: get('calm') }); } else if (!scope && m.set.scope) run('see.all');
+    const id = a.id || m.space.source.root;
+    if (a.eye && !a.lock) run('eye.over', { id, x: a.eye[0], y: a.eye[1], wide: a.eye[2], now });
+    else if (id !== m.space.source.root) run('eye.go', { id, open: a.lock, now });
+    else if (!now) run('eye.home');
+  }
   /** the open thing has a step of its own in the browser's history */ let pushed = false; /** that step is being taken back, by us */ let backing = false;
   function address() {
     if (!o.address || shut || !begun || backing || m.way || m.goal || m.going() || m.lock.state === 'pulling') return;
-    const inn = m.lock.state === 'locked', s = inn ? m.L.n : m.facing(), a = s && s.id !== m.space.source.root ? `#${inn ? 'in' : 'at'}/${encodeURIComponent(s.id)}` : ' ';
+    const inn = m.lock.state === 'locked', at = inn ? null : m.spot(), how = shownAs();
+    const id = inn ? m.L.n.id : at && at.id !== m.space.source.root ? at.id : '';
+    const a = inn || at || how ? `#${inn ? 'in' : 'at'}/${encodeURIComponent(id)}${at ? '@' + at.eye.join() : ''}${how}` : ' ';
     if (a === wrote) return;
     // (closing takes back the step that opening made, so that Back never goes to the same place twice)
     if (!inn && pushed) { pushed = false; backing = true; history.back(); return; }
@@ -86,7 +114,7 @@ function create(el, o) {
     if (backing) { backing = false; address(); return; }
     pushed = !!(a && a.lock);
     if (m.lock.state === 'locked' && !(a && a.lock)) { run('lock.close'); return; }
-    if (a) run('eye.go', { id: a.id, open: a.lock }); else run('eye.home');
+    if (a) goTo(a, false); else run('eye.home');
   };
   const sized = new ResizeObserver(() => { if (m.L && !m.L.going) { const b = m.box(), s = size(); box.style.width = Math.round(s.w) + 'px'; box.style.height = Math.round(s.h - b.y) + 'px'; } wake(); });
   const noTouch = (/** @type {TouchEvent} */ e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, HANDS = /** @type {any[]} */ ([['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', cancel], ['wheel', wheel, { passive: false }], ['keydown', key], ['touchmove', noTouch, { passive: false }]]); for (const [t, f, q] of HANDS) el.addEventListener(t, f, q); sized.observe(el); if (o.address) { start = read(); addEventListener('popstate', popped); }

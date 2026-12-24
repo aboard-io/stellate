@@ -49,6 +49,16 @@ function create(o) {
   function keep() { if (!space.peek(rootId()) || way || L) return; v.x = A.clamp(v.x, -size.w / v.z * 0.7, 1 - size.w / v.z * 0.3); v.y = A.clamp(v.y, -size.h / v.z * 0.7, tall() - size.h / v.z * 0.3); }
   /** @param {View} to @param {{ ms?: number }} [q] */
   function fly(to, q = {}) { slide = null; const f = A.flight(v, to, size); if (still() || q.ms === 0 || !f.ms) { way = null; look(to); moved(); return; } way = { at: f.at, ms: q.ms || f.ms, to, t0: now }; woke(); }
+  /** the view from a place over a thing: where the middle of the window is in it, in parts of its box, and how many pixels wide it is, so that as much is open in it on any window @param {Rect} w @param {number[]} e @returns {View} */
+  const eyeOn = (w, e) => { const z = e[2] / w.w; return { z, x: w.x + e[0] * w.w - size.w / 2 / z, y: w.y + e[1] * w.h - size.h / 2 / z }; };
+  /** What the eye is over and from where, so that it can be come back to: by what is there and not by where that is, which changes with the files and with the window. null: it is at home */
+  function spot() {
+    const h = home();
+    if (Math.abs(v.z / h.z - 1) < 0.01 && Math.abs(v.x - h.x) * v.z < 4 && Math.abs(v.y - h.y) * v.z < 4) return null;
+    const f = scene.facing(size), s = f || { id: rootId(), ...A.place(v, { x: 0, y: 0, w: 1, h: tall() }) };
+    const at = (/** @type {number} */ n, /** @type {number} */ px) => +n.toFixed(A.clamp(Math.ceil(Math.log10(Math.max(1, px))) + 1, 2, 9));
+    return { id: s.id, eye: [at((size.w / 2 - s.x) / s.w, s.w), at((size.h / 2 - s.y) / s.h, s.h), +s.w.toPrecision(5)] };
+  }
   const moved = () => { if (o.moved) o.moved(); }, frameOf = (/** @type {Rect} */ w, share = FILL) => A.hold(w, size, { share, insets: { top } });
 
   /** a thing's place in the world, from the chunks that are held; null while they are not @param {string} id @param {string[]} path @param {number} [deep] @returns {Rect | null} */
@@ -56,9 +66,9 @@ function create(o) {
     if (id === rootId()) return { x: 0, y: 0, w: 1, h: tall() }; if (deep > 40) return null; const at = space.outer(id) || path.find(k => { const q = space.peek(k); return !!q && (q.at.get(id) || 0) > 0; }), h = at ? space.peek(at) : null; if (!h) return null;
     const b = placeOf(h.c.id, path, deep + 1), i = h.at.get(id), r = h.c.rects; return b && i ? { x: b.x + r[4 * i] * b.w, y: b.y + r[4 * i + 1] * b.h, w: r[4 * i + 2] * b.w, h: r[4 * i + 3] * b.h } : null;
   }
-  /** to a thing, wherever it is: the chunks on the way are asked for, and when they are here its place is known @param {string} id @param {{ share?: number, lock?: boolean, now?: boolean }} [q] */
+  /** to a thing, wherever it is: the chunks on the way are asked for, and when they are here its place is known @param {string} id @param {{ share?: number, lock?: boolean, now?: boolean, eye?: number[] }} [q] */
   function go(id, q = {}) {
-    const near = space.holder(id), b = scene.of(id); if (b && b.kind === 'bundle') { chosen = null; fly(frameOf(worldOf(b))); return; } stop(); if (id === rootId()) { chosen = null; fly(home(), q.now ? { ms: 0 } : {}); return; } const n = ++goals; goal = { id, path: near && placeOf(id, [near]) ? [near] : null, share: q.share || FILL, lock: !!q.lock, now: !!q.now, n }; woke(); if (goal.path) return; // (it is here already: nobody need be asked)
+    const near = space.holder(id), b = scene.of(id); if (b && b.kind === 'bundle') { chosen = null; fly(frameOf(worldOf(b))); return; } stop(); if (id === rootId()) { chosen = null; fly(q.eye ? eyeOn({ x: 0, y: 0, w: 1, h: tall() }, q.eye) : home(), q.now ? { ms: 0 } : {}); return; } const n = ++goals; goal = { id, path: near && placeOf(id, [near]) ? [near] : null, share: q.share || FILL, lock: !!q.lock, now: !!q.now, eye: q.eye || null, n }; woke(); if (goal.path) return; // (it is here already: nobody need be asked)
     Promise.resolve().then(() => space.source.path(id)).then((/** @type {string[]} */ p) => { if (goal && goal.n === n) { goal.path = p; woke(); } }, () => { if (goal && goal.n === n) lost(goal); });
   }
   /** it has no place as the map is laid now. A product has none when the map is by kind: then the map is turned back for it */
@@ -71,6 +81,7 @@ function create(o) {
   function seek() {
     if (next) return;
     if (!goal || !goal.path) return; for (const k of goal.path) if (space.gone(k)) { goal = null; say('That could not be loaded'); return; } const miss = goal.path.filter(k => !space.peek(k)); if (miss.length) return; const g = goal, w = placeOf(g.id, /** @type {string[]} */ (g.path)); goal = null; if (!w) { lost(g); return; }
+    if (g.eye && !g.lock) { chosen = null; fly(eyeOn(w, g.eye), g.now ? { ms: 0 } : {}); return; }
     // (what is long and thin is a strip when all of it is in the window, and is not drawn, so it could never be opened: its middle is framed)
     const cw = g.lock ? Math.min(w.w, w.h * size.w / 200) : w.w, ch = g.lock ? Math.min(w.h, w.w * size.h / 200) : w.h, part = { x: w.x + (w.w - cw) / 2, y: w.y + (w.h - ch) / 2, w: cw, h: ch };
     chosen = g.id; const to = frameOf(part, g.lock ? Math.max(g.share, FILL) : g.share); if (g.lock) after = { id: g.id, n: 0 }; fly(to, g.now ? { ms: 0 } : {});
@@ -142,7 +153,7 @@ function create(o) {
   }
 
   // ---- settings: every change can be taken back
-  function change(/** @type {Partial<Set>} */ n) { if (Object.keys(n).every(k => JSON.stringify(/** @type {any} */ (set)[k]) === JSON.stringify(/** @type {any} */ (n)[k]))) return false; past.push({ ...set }); if (past.length > 100) past.shift(); apply({ ...set, ...n }); return true; }
+  function change(/** @type {Partial<Set>} */ n) { if (Object.keys(n).every(k => JSON.stringify(/** @type {any} */ (set)[k]) === JSON.stringify(/** @type {any} */ (n)[k]))) return false; past.push({ ...set }); if (past.length > 100) past.shift(); apply({ ...set, ...n }); moved(); return true; }
   let asks = 0;
   /** the map laid another way, on its way here @type {{ space: any, scene: any, fly: boolean, back: { turn: string, upright: boolean }, aim?: string } | null} */ let next = null;
   /** The map is to be laid another way. The one that is shown stays until the other is here, so a bad connection never leaves nothing */
@@ -203,7 +214,7 @@ function create(o) {
     fly, go, stop, look, send, change, say, home, beside, trade, frameOf, worldOf, placeOf: (/** @type {string} */ id) => placeOf(id, []), isLocked, going, box, still,
     slide(/** @type {number} */ vx, /** @type {number} */ vy) { way = null; slide = { vx, vy, t0: now, ...v }; woke(); }, undo() { const p = past.pop(); if (!p) return false; apply(p); return true; }, choose(/** @type {string | null} */ id) { chosen = id; woke(); }, /** lights these, and pales the rest: with `under`, also what holds none of them */ find(/** @type {string[] | null} */ ids, /** @type {Record<string, number> | null} */ under = null) { found = ids && new (/** @type {any} */ (globalThis).Set)(ids); foundUnder = ids && under; woke(); }, away() { if (L) L.home = true; },
     zooming(/** @type {{ at: (t: number) => View, ms: number, to: View }} */ q) { slide = null; way = { ...q, t0: now }; woke(); },
-    facing() { const s = scene.facing(size); return s ? scene.of(s.id) : null; }, get edge() { return hook.edge ? hook.edge() : true; },
+    spot, facing() { const s = scene.facing(size); return s ? scene.of(s.id) : null; }, get edge() { return hook.edge ? hook.edge() : true; },
     get view() { return { ...v }; }, get size() { return size; }, get top() { return top; }, get floor() { return floor; }, /** what a pixel of the rules is now, with the person's size of type */ get unit() { return (o.unit || 1) * set.type; }, get now() { return now; }, get chosen() { return chosen; }, get set() { return set; }, get ready() { return ready; }, get lit() { return lit; }, get only() { return !!whole; }, get canTurn() { return !!(/** @type {any} */ (o.source).turned); }, get likes() { return o.likes || /** @type {any} */ (o.source).likes || []; }, get upright() { return upright; }, get way() { return way; }, get sliding() { return !!slide; }, known, get goal() { return goal && goal.id; }, get L() { return L; }, get canUndo() { return past.length > 0; },
     lock, heat, get space() { return space; }, get scene() { return scene; }, get holes() { return holes; }, set holes(n) { holes = n; }, traits: traitsOf, asText, get moving() { return !!way || !!slide || going() || !!goal || !!after || !!turning || !!next; }, get why() { return why; }, commands: registry,
     /** do a command. Gives what it said, or false when it cannot be done now (and then nothing has changed; `why` says why) @param {string} id @param {any} [args] @param {number} [t] */

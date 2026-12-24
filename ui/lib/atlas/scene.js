@@ -5,17 +5,20 @@
 (function (root) {
 'use strict';
 const A = /** @type {any} */ (root).S88AtlasMath || (typeof require !== 'undefined' ? require('./math.js') : null);
+const Reading = /** @type {any} */ (root).S88AtlasReading || (typeof require !== 'undefined' ? require('./reading.js') : null);
 /** @typedef {import('./index').Op} Op */
 /** @typedef {import('./index').View} View */
 /** what was drawn of a node, for a press, the arrows and the lock
  * @typedef {{ id: string, name: string, kind: string, chunk: string, i: number, x: number, y: number, w: number, h: number, depth: number, near: boolean, more: number, up: string | null, size: number, note: string }} Shown */
+/** the sizes data is read at */ const READ = [14, 12, 11];
+/** a text is set as if it had this many lines at least */ const FEW = 10;
 const INK = '#1c1e21', PAPER = '#ffffff', LINE_LOW = 7, LINE_FULL = 9;
 /** WHAT A FILE IS MADE OF: for each kind of part its sign, its color and its word. They are letters and not pictures, so that anything can draw them */
 const PARTS = /** @type {Record<string, [string, string, string]>} */ ({
   function: ['\u0192', '#1846c7', 'Function'], class: ['C', '#7b2cbf', 'Class'], const: ['=', '#0b6b3a', 'Constant'], command: ['\u203a', '#a33d00', 'Command'], def: ['\u0192', '#1846c7', 'Definition'], rule: ['.', '#7b2cbf', 'Rule'],
   section: ['\u00a7', '#1846c7', 'Section'], method: ['m', '#0f5f7a', 'Method'], call: ['()', '#5b5a54', 'Call'], type: ['T', '#7b2cbf', 'Type'], test: ['\u2713', '#0b6b3a', 'Test'],
   heading: ['#', '#1846c7', 'Heading'], text: ['\u00b6', '#5b5a54', 'Text'], list: ['\u2261', '#0b6b3a', 'List'], table: ['\u229e', '#a33d00', 'Table'], quote: ['\u201c', '#5b5a54', 'Quote'], 'code-block': ['<>', '#7b2cbf', 'Code'],
-  object: ['{}', '#7b2cbf', 'Object'], value: ['\u2022', '#5b5a54', 'Value'], range: ['\u2026', '#5b5a54', 'Range'], block: ['\u2013', '#5b5a54', 'Lines'],
+  object: ['{}', '#7b2cbf', 'Object'], value: ['\u2022', '#5b5a54', 'Value'], record: ['\u2022', '#5b5a54', 'Values'], range: ['\u2026', '#5b5a54', 'Range'], block: ['\u2013', '#5b5a54', 'Lines'],
 });
 const FILES = new Set(['code', 'doc', 'data']);
 /** how light a color is, for the ink on it @param {string} c */
@@ -88,6 +91,20 @@ function create(o) {
     let half = sum / 2, mid = 0; for (const b of box.slice().sort((a, b1) => b1.w * b1.h - a.w * a.h)) { mid = Math.sqrt(Math.max(0, b.w) * Math.max(0, b.h)); half -= b.w * b.h; if (half <= 0) break; }
     const heads = sized(pid + ' heads', 0.8 * A.head({ w: mid, h: mid * 1.3 }), Math.min(21, most), f), type = sized(pid + ' in', mid / 8, Math.min(most, STEPS[STEPS.indexOf(heads.step) + 1]), f), names = new Map(), out = new Set();
     for (const b of box) { const id = c.ids[b.k], more = !!(c.more[b.k] & 1) || own.kids[b.k].length > 0, was = packed.has(id) ? 1.08 : 1, wt = more ? 600 : 500, mark = !!(c.more[b.k] & 4); let sign = signOf(c, b.k), sw = sign ? 1.5 * type.step * U : 0, step = type.step, l = label(c.names[b.k], step, b.w / was - sw, b.h / was, more ? 1 : 3, wt); if (!l && step > 11) l = label(c.names[b.k], step = 11, b.w / was - sw, b.h / was, more ? 1 : 3, wt); if (sign && (!l || l[0] !== c.names[b.k])) { const l1 = label(c.names[b.k], step, b.w / was, b.h / was, 1, wt); /* (the name before the sign) */ if (l1) { l = l1; sign = ''; sw = 0; } } if (l) names.set(b.k, { lines: l, size: step === type.step ? Math.min(type.at, Math.max(step * U, (b.w - sw - 2 * padOf(b.w)) / Math.max(...l.map(t => wide(t, wt))))) : step * U, weight: wt, sign, mark }); else if (mark) names.set(b.k, { lines: [], size: 11 * U, weight: wt, mark }); else out.add(b.k); }
+    // (a sign is on all of a group or on none: one that comes and goes with the length of a name seems to say something)
+    const named1 = [...names.values()].filter(n => n.lines.length), signed = named1.filter(n => n.sign).length;
+    if (signed && signed < named1.length) {
+      const able = box.filter(b => names.has(b.k) && signOf(c, b.k)), wt = (/** @type {any} */ n) => n.weight;
+      const keep = signed >= able.length * 0.7;
+      for (const b of able) {
+        const n = names.get(b.k);
+        if (!n.lines.length) continue;
+        if (!keep) { n.sign = ''; continue; }
+        if (n.sign) continue;
+        const l = label(c.names[b.k], 11, b.w - 1.5 * 11 * U, b.h, 1, wt(n));
+        if (l) { n.lines = l; n.size = 11 * U; n.sign = signOf(c, b.k); }
+      }
+    }
     /** @type {any[]} */ const bundles = []; let lost = 0;
     const bundle = (/** @type {number[]} */ ks) => { const b = round(own, ks), w = b.w * W - gap, h = b.h * H - gap, step = Math.min(type.step, 14), n = ks.length, few = n > 1 && n < 5 ? ks.map(k => c.names[k]).join(', ') : '', all = few && label(few, 11, w, h, 1, 500), l = all && all[0] === few ? all : n > 1 && label(n + ' more', step, w, h, 1, 500); if (!l || l !== all && l[0] !== n + ' more') return false; if (l === all) { bundles.push({ ...b, name: few, label: { lines: l, size: 11 * U, weight: 500, sub: null } }); for (const k of ks) { names.delete(k); f.packed.add(c.ids[k]); } return true; } const by = ks.slice().sort((x, y) => x - y).map(k => c.names[k]), span = `${by[0]} \u2013 ${by[n - 1]}`, two = label(span, 11, w, h - step * 1.35 * U - 8 * U, 1, 400); bundles.push({ ...b, name: `${n} more: ${span}`, label: { lines: l, size: step * U, weight: 500, sub: two && two[0] } }); for (const k of ks) { names.delete(k); f.packed.add(c.ids[k]); } return true; };
     if (out.size) { const st = strips(own, at, kids); if (st) {
@@ -139,7 +156,9 @@ function create(o) {
       /* (inside a file the ground is a sheet, edged in the file's color, and its parts are tinted by what they are: one sees that this is code, and what of it) */ const part = PARTS[kind], file = !part && FILES.has(kind) && (has || split), sheet = lum(ground) < 0.3 ? '#15171a' : '#ffffff', col = lay >= 0 ? mix('#eef0ef', '#c2410c', lay) : part ? mix(sheet, part[1], lum(ground) < 0.3 ? 0.34 : 0.13) : base, paper = part ? mix(sheet, part[1], lum(ground) < 0.3 ? 0.12 : 0.035) : file ? sheet : has || op > 0 ? mix(ground, col, depth === 0 ? 0 : 0.16) : col, fill = part ? mix(col, paper, A.smooth(op)) : op > 0 ? mix(has || split ? mix(ground, col, 0.42) : col, paper, A.smooth(op)) : has || split ? mix(ground, col, 0.42) : col, al = /* (paled once, however deep it is, and what was asked for by name never is) */ q.found && q.found.has(id) && q.like ? Math.min(1, a * 4) : Math.max(a * faded, Math.min(a, 0.25)), un = A.underOf(op) * al;
       const me = { id, name, kind, chunk: c.id, i, x: s.x, y: s.y, w: s.w, h: s.h, depth, near: op > 0.5, head: roof, parts: has || split, like, more: c.more[i], up, size: c.size[i], note: c.notes[i] }; shown.push(me); byId.set(id, me); if (id === q.hide) return;
       const r = Math.min((op > 0 ? 6 : 4) * U, 0.1 * Math.min(d.w, d.h)); out.push({ op: 'rect', ...d, r, color: heat > 0.01 ? mix(fill, '#ff7a1a', heat) : fill, a: al, id });
-      if (file && op > 0) out.push({ op: 'rect', ...d, r: -2 * U, color: mix(sheet, base, 0.85), a: al * A.smooth(op), id: id + ' edge' });
+      // (what is open has its edge, whether its heading is held or not: its ground is nearly that of what it is in, and without a line one could not see where it ends)
+      const rim = file ? mix(sheet, base, 0.85) : mix(paper, part ? part[1] : base, part ? 0.4 : 0.6);
+      if (depth > 0 && op > 0 && kind !== 'record') out.push({ op: 'rect', ...d, r: -(file ? 2 : 1) * U, color: rim, a: al * A.smooth(op), id: id + ' edge' });
       if (id === q.chosen) chosenAt(d, id);
       const lab = set && set.label || depth > 0 && op <= 0 && (l => l && { lines: l, size: 11 * U, weight: 500 })(label(name, 11, d.w, d.h, 3, 500)) || null;
       // a media file shows what it is on its face, under its name, and that same picture grows with it as it opens
@@ -147,24 +166,24 @@ function create(o) {
       if (src && un < al) { const p = Math.max(2 * U, Math.min(padOf(d.w), 8 * U)), hh = lab ? lab.lines.length * lab.size * 1.2 + (lab.sub ? 15 * U : 0) + p * 2 : p, w = d.w - 2 * p, hp = d.h - hh - p; if (w >= 28 * U && hp >= 14 * U) out.push({ op: 'image', x: d.x + p, y: d.y + hh, w, h: hp, a: al * (1 - A.underOf(op)), src, id: id + ' picture' }); }
       if (op <= 0) { if (depth > 0 && lab && lab.lines.length) named(lab, d, head, inkOn(fill), al, id); return; }
       // the heading keeps to the top of the window while any of it is in sight, under those of what it is in, and leaves with it. What the eye is wholly inside is named by the bar over the map
-      const big = Math.max(1, s.w / win.w, s.h / win.h), hy = Math.min(Math.max(d.y, head), d.y + d.h - Math.min(bar, 20 * U)), stuck = hy > d.y + 0.5, held = A.clamp((hy - d.y) / bar, 0, 1), P = padOf(d.w), sign = signOf(c, i), hx0 = Math.max(d.x, 0) + P, hx = hx0 + (sign ? 1.45 * Math.max(11 * U, hz + (hz / big - hz) * held) : 0), end = Math.min(win.w, d.x + d.w) - P, room = end - hx, show = depth > 0 && room > 18 * U, pin = show && stuck, mid = s.x < win.w / 2 && s.x + s.w > win.w / 2, folds = pin && mid ? A.clamp(deep - room1 - (depth - 1), 0, 1) : 0, hb = (bar + (Math.max(20 * U, bar / big) - bar) * held) * (1 - folds), hs = Math.max(11 * U, hz + (hz / big - hz) * held); /* (counted from where things are, and not from where the headings came to be, or the two would chase each other) */ if (depth > 0 && mid) deeper += A.clamp(((o.top || 0) + (depth - 1) * 20 * U - d.y) / bar, 0, 1); const trail = folds > 0.5 ? over + name + '  /  ' : '';
+      const big = Math.max(1, s.w / win.w, s.h / win.h), hy = Math.min(Math.max(d.y, head), d.y + d.h - Math.min(bar, 20 * U)), stuck = hy > d.y + 0.5, held = A.clamp((hy - d.y) / bar, 0, 1), P = padOf(d.w), sign = signOf(c, i), hx0 = Math.max(d.x, 0) + P, hx = hx0 + (sign ? 1.45 * Math.max(11 * U, hz + (hz / big - hz) * held) : 0), end = Math.min(win.w, d.x + d.w) - P, room = end - hx, show = depth > 0 && room > 18 * U && kind !== 'record', pin = show && stuck, mid = s.x < win.w / 2 && s.x + s.w > win.w / 2, folds = pin && mid ? A.clamp(deep - room1 - (depth - 1), 0, 1) : 0, hb = (bar + (Math.max(20 * U, bar / big) - bar) * held) * (1 - folds), hs = Math.max(11 * U, hz + (hz / big - hz) * held); /* (counted from where things are, and not from where the headings came to be, or the two would chase each other) */ if (depth > 0 && mid) deeper += A.clamp(((o.top || 0) + (depth - 1) * 20 * U - d.y) / bar, 0, 1); const trail = folds > 0.5 ? over + name + '  /  ' : '';
       if (un > 0.01 && br) {
         const low = pin ? Math.max(head, hy + hb) : head, r1 = rows + (pin ? 1 : 0);
         for (const b of br.bundles) bundleAt(b, inChunk(own, -1, inOne, h, i, s, b), own, id, depth + 1, un, low, paper, base, br.gap, mine && !!q.found);
         for (const [k, l] of br.names) { const kid = own.c.ids[k]; let seen = 1; if (!q.still && (packed.has(kid) || fresh.has(kid))) { seen = A.opening(fresh.get(kid) || 0, true, dt); if (seen < 1) { fr.fresh.set(kid, seen); busy = true; } } node(own, k, inChunk(own, k, inOne, h, i, s), depth + 1, un * seen, id, low, false, r1, mine && !!q.found, { label: l, gap: br.gap, heads: br.heads }, trail); }
       } else if (un > 0.01 && src) out.push({ op: 'image', x: d.x + 8 * U, y: d.y + bar + 4 * U, w: d.w - 16 * U, h: d.h - bar - 12 * U, a: un, src, id: id + ' picture' });
-      else if (un > 0.01 && text) lines(id, d, hy + hb, un, bar);
+      else if (un > 0.01 && text) { if (kind === 'record') lines(id, d, head, un, 0); else lines(id, d, hy + hb, un, bar); }
       if (!show || folds > 0.5) return;
       // (one name all the way: from its place when closed to its place in the heading, which is the same left edge)
       const way = A.smooth(2 * op), z0 = lab ? lab.size : hs, z = z0 + (hs - z0) * way, y1 = hy + hb / 2 + z * 0.35, y0 = top1(lab, d, head), said = stuck && over ? over + name : name, t = cut(said, z, room, 700), ink = inkOn(paper); if (!t) return;
       if (stuck) { out.push({ op: 'rect', x: d.x, y: hy, w: d.w, h: hb, r: 0, color: paper, a: al, id: id + ' head' }); bars.push({ id, x: d.x, y: hy, w: d.w, h: hb }); if (big > 1) out.push({ op: 'rect', x: d.x, y: hy + hb - 1, w: d.w, h: 1, r: 0, color: mix(paper, base, 0.5), a: al, id: id + ' head line' });
         // (its frame begins at the heading that is held, or the box would be open at the top)
         const rest1 = d.y + d.h - hy, mine1 = id === q.chosen, t1 = (mine1 ? 3 : file ? 2 : 1) * U;
-        if (rest1 > hb) out.push({ op: 'rect', x: d.x - (mine1 ? t1 : 0), y: hy, w: d.w + (mine1 ? 2 * t1 : 0), h: rest1 + (mine1 ? t1 : 0), r: -t1, color: mine1 ? frameInk : mix(paper, base, file ? 0.85 : 0.6), a: al, id: id + ' held line' });
+        if (rest1 > hb) out.push({ op: 'rect', x: d.x - (mine1 ? t1 : 0), y: hy, w: d.w + (mine1 ? 2 * t1 : 0), h: rest1 + (mine1 ? t1 : 0), r: -t1, color: mine1 ? frameInk : rim, a: al, id: id + ' held line' });
       }
       if (sign) signAt(sign, hx0, y0 + (y1 - y0) * way, z, ink, al, id);
       out.push({ op: 'text', x: hx, y: y0 + (y1 - y0) * way, size: z, weight: op < 0.5 && lab ? lab.weight : 700, color: ink, a: al, text: t, most: room, id, role: 'heading' });
-      if (un <= 0.01 || t !== said) return; const nz = Math.max(11 * U, Math.min(below(hstep) * U, hs * 0.92)), kb = c.notes[i] === 'KB', many = !c.size[i] ? '' : kb ? c.size[i] >= 1000 ? (c.size[i] / 1024).toFixed(c.size[i] < 10240 ? 1 : 0) + ' MB' : c.size[i] + ' KB' : count(c.size[i]), mw = many ? wide(many, 500) * nz : 0, x1 = hx + wide(t, 700) * z + 10 * U; let to = end;
+      if (un <= 0.01 || t !== said) return; const nz = Math.max(11 * U, Math.min(below(hstep) * U, hs * 0.92)), kb = c.notes[i] === 'KB', many = !c.size[i] || part ? '' /* (inside a file a bare number says nothing: what there is to count is in its note, with its word) */ : kb ? c.size[i] >= 1000 ? (c.size[i] / 1024).toFixed(c.size[i] < 10240 ? 1 : 0) + ' MB' : c.size[i] + ' KB' : count(c.size[i]), mw = many ? wide(many, 500) * nz : 0, x1 = hx + wide(t, 700) * z + 10 * U; let to = end;
       if (many && end - mw > x1 && d.x + d.w <= win.w) { out.push({ op: 'text', x: end - mw, y: y1, size: nz, weight: 500, color: ink, a: un * 0.7, text: many, most: mw, id, role: 'note' }); to = end - mw - 12 * U; }
       const note = [br && br.lost ? br.lost + ' too small to show' : '', kb ? '' : c.notes[i]].filter(Boolean).join('  '), m = note && to - x1 > 60 * U ? cut(note, nz, to - x1, 400) : ''; if (m.length > 9 || m && m === note) out.push({ op: 'text', x: x1, y: y1, size: nz, weight: 400, color: ink, a: un * 0.7, text: m, most: to - x1, id, role: 'note' });
     }
@@ -188,10 +207,37 @@ function create(o) {
     function inChunk(own, k, whole, h, i, s, b1 = null) { const r = own.c.rects, b = whole || frame(h, i, s); if (b1) return { x: b.x + b1.x * b.w, y: b.y + b1.y * b.h, w: b1.w * b.w, h: b1.h * b.h }; return { x: b.x + r[4 * k] * b.w, y: b.y + r[4 * k + 1] * b.h, w: r[4 * k + 2] * b.w, h: r[4 * k + 3] * b.h }; }
     /** where the whole chunk is, from where one of its nodes is */
     function frame(h, i, s) { const r = h.c.rects, w = s.w / r[4 * i + 2], ht = s.h / r[4 * i + 3]; return { x: s.x - r[4 * i] * w, y: s.y - r[4 * i + 1] * ht, w, h: ht }; }
+    /** Data in its place. Its letters have one of the sizes that are read: the largest at which all of it is there, or the smallest, and then it says how much more there is */
+    function read(/** @type {string} */ id, /** @type {any} */ t, /** @type {any} */ s, /** @type {number} */ top, /** @type {number} */ a, /** @type {number} */ bar) {
+      const p = padOf(s.w), W = s.w - 2 * p, H = s.h - bar - 1.5 * p, kept = t.laid || (t.laid = new Map());
+      let laid = null, z = 0;
+      for (const step of READ) {
+        const across = Math.floor(W / (0.6 * step * U)), down = Math.floor(H / (1.45 * step * U)), key = across + ' ' + down;
+        if (across < 8 || down < 1) continue;
+        if (kept.size > 40) kept.clear();
+        z = step * U;
+        laid = kept.get(key) || Reading.lay(t.form, across, down);
+        kept.set(key, laid);
+        if (!laid.more) break;
+      }
+      if (!laid) return;
+      const lh = z * 1.45, x0 = s.x + p, y0 = s.y + bar + p * 0.5, spans = laid.by || (laid.by = Map.groupBy(laid.spans, (/** @type {any} */ q) => q[0]));
+      for (let r = Math.max(0, Math.floor((top - y0) / lh)); r < laid.lines.length && y0 + r * lh < win.h; ++r) {
+        const line = laid.lines[r];
+        let at = 0;
+        const put = (/** @type {number} */ to, /** @type {string} */ color) => {
+          const w = line.slice(at, to), skip = w.length - w.trimStart().length;
+          if (w.trim()) out.push({ op: 'text', x: x0 + (at + skip) * 0.6 * z, y: y0 + r * lh + lh * 0.72, size: z, weight: 0, color, a, text: w.trim(), most: W, id, role: 'line' });
+          at = Math.max(at, to);
+        };
+        for (const q of spans.get(r) || []) { put(q[1], INK); put(q[2], code[q[3]] || INK); }
+        put(line.length, INK);
+      }
+    }
     /** a text in its place, in as many columns as make its letters largest */
     function lines(id, s, top, a, bar) {
-      const t = space.text(id, 0), n = t.total; if (t.type === 'image' && t.url) { out.push({ op: 'image', x: s.x + 8 * U, y: s.y + bar + 4 * U, w: s.w - 16 * U, h: s.h - bar - 12 * U, a, src: t.url, id }); return; } if (n <= 0) return;
-      const pad = 0.012 * s.w, W = s.w - 2 * pad, H = s.h - bar - 2 * pad, CH = wideOf(t) + 2; let cols = 1, best = 0; for (let k = 1; k <= 80; ++k) { const z = Math.min(W / k / (CH * 0.6), H / Math.ceil(n / k) / 1.4); if (z > best) { best = z; cols = k; } } const per = Math.ceil(n / cols), size = best, lh = size * 1.4, cw = W / cols, words = A.clamp((size / U - LINE_LOW) / (LINE_FULL - LINE_LOW), 0, 1), x0 = s.x + pad, y0 = s.y + bar + pad;
+      const t = space.text(id, 0), n = t.total; if (t.type === 'image' && t.url) { out.push({ op: 'image', x: s.x + 8 * U, y: s.y + bar + 4 * U, w: s.w - 16 * U, h: s.h - bar - 12 * U, a, src: t.url, id }); return; } if (n <= 0) return; if (t.form) { read(id, t, s, top, a, bar); return; }
+      const pad = 0.012 * s.w, W = s.w - 2 * pad, H = s.h - bar - 2 * pad, CH = wideOf(t) + 2; let cols = 1, best = 0; for (let k = 1; k <= 80; ++k) { const z = Math.min(W / k / (CH * 0.6), H / Math.ceil(n / k) / 1.4); if (z > best) { best = z; cols = k; } } /* (a few words do not grow to fill a large box: the size of letters says nothing about what they say) */ best = Math.min(best, H / 1.4 / FEW, W / 0.6 / 32); const per = Math.ceil(n / cols), size = best, lh = size * 1.4, cw = Math.min(W / cols, size * 0.6 * CH), words = A.clamp((size / U - LINE_LOW) / (LINE_FULL - LINE_LOW), 0, 1), x0 = s.x + pad, y0 = s.y + bar + pad;
       if (size < 0.7 * U) return;
       const f = Math.max(0, Math.floor((top - y0) / lh)), l = Math.min(per - 1, Math.ceil((win.h - y0) / lh)), c0 = Math.max(0, Math.floor(-x0 / cw)), c1 = Math.min(cols - 1, Math.floor((win.w - x0) / cw)); if (c1 < c0 || l < f) return; space.text(id, c0 * per + f, c1 * per + l);
       const skip = size < 2.4 * U ? Math.ceil(2.4 * U / size) : 1;
