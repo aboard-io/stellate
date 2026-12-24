@@ -82,7 +82,7 @@
     "tail": "s"
    },
    "errors": "`song.export REFUSED` when the song has no sections, when `range=\"loop\"` is asked for and there is no loop, or when an export is running already.",
-   "notes": "The sound is made by the page, so a script that runs without one can write only the notes as written. `disk`, `project` and `score` are saved by the page as well.\n\nMIDI has the tempo, the time signature, the key, the section names, each track's nearest General MIDI program, drums on channel 10, the words, the levels, bends, and the lanes that MIDI has a controller for. MusicXML puts each note on the nearest thirty-second or triplet, and has no bends or moving levels.",
+   "notes": "The page makes the sound. A script that runs without a page can write only the notes, as they are written. `disk`, `project` and `score` are saved by the page as well.\n\nMIDI has the tempo, the time signature, the key, the section names and the words. Each track has its nearest General MIDI program, and drums are on channel 10. The levels, bends and the lanes that MIDI has a controller for are in it too. MusicXML puts each note on the nearest thirty-second or triplet, and has no bends or moving levels.",
    "example": "song.name value=\"NIGHT TRAIN\"\nsong.export disk=true",
    "see": [
     "song.exportStop",

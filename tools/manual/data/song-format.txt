@@ -106,6 +106,7 @@ video = The picture: see [Video](#video). None is no picture
 film = The film that the picture is made from. None is no film
 tapeTable = The Tape Table: the loop, its heads and what stands along the tape. See [Looper, tape and deck commands](ref/cmd-loop.md)
 zones = The key zones of the keyboard: see [Key zone](#key-zone)
+midiKnobs = The settings of the song that follow a MIDI controller: the number of the controller, and the place of the setting. See [MIDI](midi.md)
 lossDry = How loud the song is under the Loss loops, in percent
 loss = The four Loss loops: see [Loss loop](#loss-loop)
 loops = The loops of the looper: see [Loop](#loop)
@@ -290,6 +291,7 @@ solo = Plays only the soloed tracks
 padMute = The muted pads, one bit for each pad
 padSolo = The soloed pads, one bit for each pad
 patterns = The patterns: see [Pattern](#pattern)
+midiKnobs = The settings of the track that follow a MIDI controller: the number of the controller, and the place in the track
 cur = The pattern in hand
 div = The length of a step: 0 1/8, 1 1/16, 2 1/32, 3 1/8 T, 4 1/16 T
 groove = Plays the track late or early. Under 0 is early
@@ -859,6 +861,7 @@ notes = The notes: see [Note](#note)
 mangles = The mangles, in order: see [Mangle](#mangle)
 lanes = The lanes: see [Lane](#lane)
 subs = The sub patterns: see [Sub](#sub)
+shaped = What the page of shaped rhythms made the notes from, so that it can go on. The engine does not read it
 @@end
 
 ## Note

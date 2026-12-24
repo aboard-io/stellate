@@ -2,25 +2,25 @@
 
 <!-- guide -->
 
-A mangle changes the notes of a pattern while it plays. The pattern itself stays as you wrote it. A transform lane makes a similar change bar by bar, but it writes the result into a new pattern.
+A mangle changes the notes of a pattern while it plays. A transform lane does the same from drawn values, a cell at a time. Both leave the notes that you wrote as they are.
 
 ## Purpose
 
-Use a mangle for changes that you may want to remove or adjust later: an arpeggio, an echo, a second voice, or random variation. Use the transform lanes to draw a development over the bars of a section, such as a rise by an octave or a loss of density.
+Use a mangle for a change that follows a rule: an arpeggio, an echo, a second voice, or random variation. Use the transform lanes to draw a development over the bars of a pattern, such as a rise by an octave or a loss of density.
 
-To change notes by hand, use [the note editor](notes.md). To change the sound and not the notes, use [effects](effects-rack.md).
+To change the written notes, use [the tab Notes](notes.md). To change the sound and not the notes, use [effects](effects-rack.md).
 
 Table: Mangles and transform lanes compared
 
 | | Mangle | Transform lane |
 | --- | --- | --- |
-| Changes the pattern | No | Yes, in a copy for this section |
-| Works on | Every pass of the pattern | Each bar of the section |
-| Where you set it | [The command line](repl.md) and SPL | The timeline and the transform window |
+| What it is | A rule with settings | Values that you draw, one for each cell |
+| Can write notes of its own | Yes | No |
+| Where it is | **As it plays**, in the tab **Notes** | **Transforms**, in the tab **Notes** |
 
 ## How mangles work
 
-A pattern can hold a list of mangles. They work in order, and each one receives the notes that the one before it made. The first receives the notes of the pattern.
+A pattern can hold a list of mangles. They work in order, and each one receives the notes that the one before it made. The first receives the notes of the pattern. On the screen a mangle is called a rule.
 
 The program works out one bar at a time. A mangle that uses chance draws the same numbers for the same song, track, bar and note. The result is random in character, and it is the same each time you play that bar.
 
@@ -30,16 +30,33 @@ The program works out one bar at a time. A mangle that uses chance draws the sam
 - Shapers of pitch add or move notes, such as ARP, CHORD, HARMONY and OCTAVE.
 - Shapers of time and force change when and how hard notes play, such as ECHO, ROLL, THIN and VELOCITY.
 
-## Adding a mangle on the command line
+## Adding a mangle in the tab Notes
 
 To add a mangle to a pattern:
 
-1. Click the line beside **RUN** in the REPL row of the timeline.
-2. Type `in b s 3` for the bass track in section 3.
-3. Press Return.
-4. Type `mangle acid seed 7 density 80`.
-5. Press Return.
-   The log shows the number of the mangle and all of its settings.
+1. Click the head of the track.
+2. Click a part of the song in which the track has notes.
+3. Click the tab **Notes** in the drawer.
+4. Click **More**.
+5. Click **As it plays**.
+6. Click **Add a rule**.
+   A menu shows the rules in two groups, those that make notes and those that change them.
+7. Choose **Arpeggio**.
+   A box with its settings appears, and what plays is drawn over the notes that you wrote.
+8. Turn its settings, such as **Rate** and **Octaves**, while the song plays.
+
+Each rule has a button in the row above, with its number. **On** turns the chosen rule off and on again, **Earlier** and **Later** change its place, and **Remove** takes it out.
+
+## Adding a mangle on the command line
+
+The [command line](repl.md) has every mangle, also those that the menu does not list.
+
+To add a mangle by typing:
+
+1. Click the line at the foot of the [Script room](#room:script/in).
+2. Type `in b s 3` for the bass track in section 3, and press Return.
+3. Type `mangle acid seed 7 density 80`, and press Return.
+   The answer shows the number of the mangle and all of its settings.
 
 Table: The commands for mangles
 
@@ -51,97 +68,64 @@ Table: The commands for mangles
 | `mangle 1 off` | Turns the first mangle off and keeps its settings. |
 | `mangle 1 del` | Removes the first mangle. |
 
-## The transform window
+## The transform lanes
 
-![The transform window: 1 the track, 2 the commands for the whole track, 3 the bars that stay as they are, 4 a lane, 5 the transforms in use, 6 the groups, 7 the tiles](img/mangles-transforms.png)
+![The transforms of a pattern: 1 the lane under the notes, 2 a note as you wrote it, 3 the lanes to choose from, 4 the settings of the chosen lane](img/mangles-transforms.png)
 
-A lane has one bar for each bar of the section. A bar in the middle position changes nothing. The first change writes a new pattern for this section, so the other sections keep the original.
-
-Table: The controls of the transform window
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **PLAY** | Button | none | Plays the song, or stops it. |
-| The name of the track | Menu | none | Shows the transforms of another track. |
-| **FIT CHORDS** | ON, OFF | ON | Keeps the notes on strong beats in the chord. |
-| **SURPRISE** | Button | none | Replaces the chain with a set of transforms chosen by chance. |
-| **NOTES** | Button | none | Opens the note editor. |
-| **RESET** | Button | none | Goes back to the notes before the transforms. |
-| **BAKE** | Button | none | Keeps the result as the new starting point. The lanes return to neutral. |
-| **LANE** | Menu | none | Adds a lane from the full list. |
-| **STEP**, **OCTAVE**, **DENSITY**, **TIME SPEED** | Button | none | Adds one of the common lanes. The buttons show while there is no lane. |
-| **KEEP AS IT IS** | A button for each bar | OFF | Keeps a bar as it was before the transforms. |
-| **ALL** on a lane | **ALL**, or 2, 4 or 8 bars | **ALL** | Repeats the first bars of the lane through the section. |
-| **TIME**, **PITCH**, **ORDER**, **SHAPE** | Button | **TIME** | Shows a group of tiles. A tile adds a transform of the whole section. |
-| A transform in use | Button | none | Removes that transform. |
+A lane stands under the notes and has a value for each cell. A cell with the middle value changes nothing. The notes that play are solid, and the notes that you wrote are outlines.
 
 Table: The transform lanes
 
-| Lane | Range | Neutral | Function |
-| --- | --- | --- | --- |
-| Step | −7 to +7 scale steps | 0 | Moves the notes along the scale. |
-| Octave | −2 to +2 | 0 | Moves the notes by octaves. |
-| Semitone | −12 to +12 | 0 | Moves the notes by semitones. |
-| Width | −2 to 3 | 1 | Makes the leaps wider or narrower, or turns them over. |
-| Harmonize | a third below to a seventh chord | off | Adds notes above or below. |
-| Shift | −8 to +8 steps | 0 | Moves the notes in time. |
-| Swing | 0 to 75% | 0% | Delays every second step. |
-| Humanize | 0 to 100% | 0% | Moves notes a little in time and force. |
-| Time Speed | ¼ to 4 | 1 | Plays the bar slower or faster. |
-| Note Stretch | 0 to 100% | 50% | Makes the notes shorter or longer. |
-| Slice / Chop | 1 to 8 | 1 | Cuts each note into equal parts. |
-| Density | −2 to +2 | 0 | Removes or adds notes. |
-| Gate / Mute | on, off | on | Silences the bar. |
-| Ratchet | 1 to 8 | 1 | Strikes each note several times. |
-| Velocity | 0 to 200% | 100% | Changes how hard the notes are. |
-| Chance | 0 to 100% | 100% | Sets how many notes play. |
-| MIDI Echo | 0 to 4 | 0 | Repeats each note later and softer. |
-| Accent, Glide | on, off | off | Accents the notes, or slides between them. |
+| Group | Lane | Function |
+| --- | --- | --- |
+| Pitch | **Scale steps** | Moves the notes along the scale. |
+| Pitch | **Semitones** | Moves the notes by semitones. |
+| Pitch | **Octave** | Moves the notes by octaves. |
+| Pitch | **Width** | Makes the leaps wider or narrower, or turns them over. |
+| Pitch | **Harmony** | Adds notes above or below. |
+| Time | **Length** | Makes the notes shorter or longer. |
+| Time | **Early or late** | Moves the notes in time. |
+| Time | **Swing** | Delays every second step. |
+| Time | **Speed** | Plays the bar slower or faster. |
+| Time | **Echo** | Repeats each note later and softer. |
+| Cut up | **Chop** | Cuts each note into equal parts. |
+| Cut up | **More or fewer** | Adds or removes notes. |
+| Cut up | **On and off** | Silences the cell. |
+| Cut up | **Repeats** | Strikes each note several times. |
+| Touch | **Loudness** | Changes how hard the notes are. |
+| Touch | **Chance** | Sets how many of the notes play. |
+| Touch | **Loose** | Moves notes a little in time and force. |
+| Touch | **Accent** | Accents the notes. |
+| Touch | **Slide** | Slides from one note to the next. |
 
-The lanes for pitch do not appear on a drum track.
+The lanes for pitch do not work on drums. [Controls](ref/ref-controls.md) lists the rest of the buttons.
 
 ## Drawing a change over the bars
 
-The timeline can show the lanes under a track. Four small buttons under the volume of each track choose what the row shows. The second one, with two arrows, shows the transform lanes.
+To raise one beat by an octave:
 
-To raise one bar by an octave:
+1. Click the head of the track.
+2. Click a part of the song in which the track has notes.
+3. Click the tab **Notes** in the drawer.
+4. Click **More**.
+5. Click **Transforms**.
+6. Click **Octave**.
+   A lane appears under the notes, with four cells for each bar.
+7. Drag a cell up.
+   The notes over it move up, and the written ones stay as outlines.
+8. Double-click the cell to put it back.
 
-1. Click the button with two arrows on the track.
-   A row of buttons appears under the track.
-2. Click **OCTAVE**.
-   A lane appears, with a bar for each bar of every section that has a pattern.
-3. Drag the bar up in the lane.
-   The notes of that bar move up, and the section now has a pattern of its own.
-4. Double-click the bar to put it back to 0.
+**Cells a bar** sets how fine the lane is, and **Repeats every** lets a short lane go round. **Clear this lane** takes it off.
 
-Table: The controls of the lanes on the timeline
+To put a change on the whole pattern and keep the result:
 
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **LANE** | Menu | none | Adds a lane from the full list. |
-| **FIT** | ON, OFF | ON | Keeps the notes on strong beats in the chord. |
-| **RND** | Button | none | Applies a set of transforms chosen by chance. |
-| **1B** | **1B**, **½B**, **¼B** | **1B** | Sets how much time one bar of the lane covers. |
-| **ALL** | **ALL**, **1B**, **2B**, **4B** | **ALL** | Repeats the start of the lane through the section. |
-| **DEGREE**, **OFF** | Button | Depends on the track | Sets whether the track [follows the chords](chords.md#how-a-track-follows-the-chords). |
+1. Click **Time** under **Put on whole**.
+2. Click **Legato**.
+   Each note lasts until the next one. **Legato** stands beside **On now**, and a click there takes it off.
+3. Click **Keep**.
+   The notes that play become the written notes, and the lanes are empty.
 
-The bin button removes the lanes and returns to the notes from before.
-
-To change a section in the transform window:
-
-1. Open the window with [this address](#/?over=transforms/3/2), which means section 3 and track 2.
-   The button **LANES** in the last step of [the composer](genres.md) opens the same window.
-2. Click **OCTAVE**.
-   A lane appears, with a bar for each bar of the section.
-3. Drag the first bar of the lane up.
-   The notes of that bar move up.
-4. Click **BAR 1** in the row **KEEP AS IT IS**.
-   The first bar plays its old notes again, and the other bars still follow the lane.
-5. Click **BAR 1** again.
-6. Click **Legato** in the group **TIME**.
-   The notes of the section last until the next note. The transform stands above the groups, and a click removes it.
-7. Click **BAKE**.
-   The notes stay, and the lane returns to 0.
+**Take off** does the opposite: it removes the lanes and leaves the notes that you wrote. **Surprise me** fills some lanes by chance. A bar chosen beside **Leave alone** plays as you wrote it.
 
 ## In SPL
 
@@ -359,8 +343,8 @@ The song carries the program with it. [Mangles in SPL](spl-mangles.md) describes
 
 - A mangle that does not fit the kind of track does nothing. An arpeggio on a drum track is an example.
 - A bar on one track can have at most 384 notes after the mangles.
-- The staff and the note editor show the pattern, not the result of its mangles.
-- Undo gives back the notes from before a transform, but an open transform window can still show the old lane. Close the window and open it again.
+- The score shows the pattern, not the result of its mangles.
+- A pattern can play in several parts of the song. A lane or a mangle then works in all of them. **Make this one different** gives the part a pattern of its own.
 
 ## Related topics
 

@@ -59,7 +59,7 @@ Table: The menu of a track
 To add a track:
 
 1. Move the page down to the end of the tracks.
-2. Click **Add a sound**.
+2. Click the **+** under the last track. Its name is **Add a sound**.
    A menu shows the kinds of track.
 3. Choose a kind, for example **Drums**.
    The new track appears under the others, and the drawer shows it.
@@ -190,6 +190,8 @@ The sound is kept in this browser. [The song format](song-format.md) shows how a
 ## Splitting the keyboard with zones
 
 A zone is a range of keys that plays one track. With no zones, a MIDI keyboard plays the active track. A song has up to 8 zones.
+
+The box **Which keys play it** on the tab **Sound** draws the zones over a keyboard. Drag an end of a zone, or the whole of one. [Playing from MIDI](midi.md) has the steps.
 
 Table: The commands for a zone
 

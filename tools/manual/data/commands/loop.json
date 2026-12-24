@@ -1234,7 +1234,7 @@
    "example": "tapeTable.use value=\"BARK\"\ntapeTable.size k=3 value=8"
   },
   "tapeTable.material": {
-   "about": "Changes what a log is made of. Sandpaper takes the top evenly, stone makes the tape wobble, glass makes it squeal, felt drags and leaves fluff, iron prints a little noise, tin hums, ice melts and wets the tape, and honey sticks and lets go.",
+   "about": "Changes what a log is made of. Sandpaper takes the top evenly, stone makes the tape wobble, and glass makes it squeal. Felt drags and leaves fluff, iron prints a little noise, and tin hums. Ice melts and wets the tape, and honey sticks and lets go.",
    "args": {
     "k": "The thing on the table, counted from 0 in the order the tape passes.",
     "value": "`\"PINE\"`, `\"BIRCH\"`, `\"OAK\"`, `\"SANDPAPER\"`, `\"STONE\"`, `\"GLASS\"`, `\"FELT\"`, `\"IRON\"`, `\"TIN\"`, `\"ICE\"` or `\"HONEY\"`."
@@ -1447,6 +1447,19 @@
    "see": [
     "dj.play",
     "dj.cue"
+   ]
+  },
+  "dj.kept": {
+   "about": "Puts a song that you kept in this browser on a deck.",
+   "args": {
+    "name": "The name that you kept the song under."
+   },
+   "notes": "The deck prepares the song in the background.",
+   "changes": "the deck, not the song",
+   "example": "dj.kept deck=0 name=\"MY SONG\"",
+   "why": "The song is one that you kept, and a script has none.",
+   "see": [
+    "dj.load"
    ]
   }
  }

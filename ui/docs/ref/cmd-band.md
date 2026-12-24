@@ -262,8 +262,8 @@ band.mixIn genre="KWAITO"
 ```result
 song.bpm: was 120, now 113
 song.swing: was 55, now 54
-song.tracks[0].patterns[0].notes length: was 16, now 17
-song.tracks[0].patterns[1].notes length: was 16, now 20
+song.tracks[0].kit[1].strip.level: was 50.1, now 25.1
+song.tracks[0].kit[2].strip.level: was 50.1, now 25.1
 and 197 more changes
 ```
 
@@ -375,7 +375,7 @@ song.name: was "UNTITLED", now "HOUSE 88"
 song.bpm: was 120, now 125
 song.swing: was 50, now 55
 song.key: was 0, now 9
-and 28 more changes
+and 39 more changes
 ```
 
 See also: [`band.another`](cmd-band.md#band-another), [`band.newSong`](cmd-band.md#band-newsong), [Generative music](../generative.md).
@@ -400,7 +400,7 @@ song.name: was "HOUSE 88", now "UNTITLED"
 song.bpm: was 125, now 120
 song.swing: was 55, now 50
 song.key: was 9, now 0
-and 28 more changes
+and 39 more changes
 ```
 
 See also: [`band.newSong`](cmd-band.md#band-newsong), [`band.mixIn`](cmd-band.md#band-mixin).

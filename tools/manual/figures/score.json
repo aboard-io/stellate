@@ -1,41 +1,57 @@
 {
  "score-window": {
-  "address": "#/score?section=3&track=2",
+  "address": "#room:score/in",
   "do": [
-   "click:ABC",
-   "wait:600"
+   "wait:800",
+   "click:Drums",
+   "click:Bass",
+   "click:Text",
+   "eval:(()=>{const s=[...document.querySelectorAll('select')].find(s=>[...s.options].some(o=>/3 Verse/.test(o.text)));s.selectedIndex=2;s.dispatchEvent(new Event('change',{bubbles:true}));return 1})()",
+   "wait:500"
   ],
   "part": [
    0,
-   43,
-   1280,
-   520
+   66,
+   1440,
+   834
   ],
   "pad": 0,
   "marks": [
    [
-    190,
-    64
+    620,
+    84
    ],
    [
-    16,
-    96
+    966,
+    84
    ],
    [
-    128,
-    143
+    1096,
+    84
    ],
    [
-    332,
-    143
+    1280,
+    84
    ],
    [
-    600,
-    180
+    1342,
+    84
    ],
    [
-    900,
-    350
+    1406,
+    84
+   ],
+   [
+    1030,
+    170
+   ],
+   [
+    1392,
+    210
+   ],
+   [
+    1180,
+    834
    ]
   ]
  }

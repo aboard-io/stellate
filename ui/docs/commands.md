@@ -25,7 +25,7 @@ Table: The consoles
 
 | | Studio | Terminal |
 | --- | --- | --- |
-| Where | The REPL row over the timeline, and the foot of the [SOURCE page](spl-tools.md#the-source-page) | `node tools/spl.js --repl` |
+| Where | The foot of the [Script room](spl-tools.md#the-script-room) | `node tools/spl.js --repl` |
 | Short words | Those in [REPL commands](ref/ref-repl.md) | A few: `help`, `where`, `alias`, `history`, `undo`, `redo` |
 | Commands of SPL | Those listed below | All |
 | Libraries | Those that the Studio has loaded, such as `pitch` and `theory` | All |
@@ -168,7 +168,7 @@ A greater depth makes the chord waver more. [A report on the song](spl-song.md#a
 
 ### By a script that does it
 
-The scripts of the program use the same commands. The [SOURCE page](spl-tools.md#the-source-page) shows them. It has a list of all the commands under **Commands**, and **USES** lists the lines that use a function. In a terminal, `node tools/spl.js --commands` prints the names of all commands, and a word after it chooses those that have the word in them.
+The scripts of the program use the same commands. The [Script room](spl-tools.md#the-script-room) shows them. The shelf **Commands** of the finder lists all the commands. In a terminal, `node tools/spl.js --commands` prints the names of all commands, and a word after it chooses those that have the word in them.
 
 ## Reading an entry
 

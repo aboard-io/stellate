@@ -497,7 +497,7 @@ Table: The song after a mistake
 | Place | The song |
 | --- | --- |
 | A cell in this manual | Stays as it was |
-| A script for a new song, on the [SOURCE page](spl-tools.md#the-source-page) | Stays as it was |
+| A script in the [Script room](spl-tools.md#the-script-room) | Stays as it was |
 | The [console](commands.md) | Keeps the lines before the one with the mistake |
 
 A run has limits, so a loop that never ends is stopped with a message. [How a script runs](spl-evaluation.md) has the stages, the limits and the rules for undo.

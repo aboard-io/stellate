@@ -10,7 +10,8 @@ You make a scene of two bars with a mark, its reflection, and a bell for each. B
 
 ## Before you start
 
-- Run the cells in order. The picture appears under the cell that makes it.
+- Press the button under each cell in order. A cell that makes a sound has **Hear**, and the others have **Run**.
+- Look for the picture under the cell that makes it.
 - Know that the picture is 320 pixels wide and that a scene counts time in sixteenth notes.
 
 ## Draw one mark
@@ -83,9 +84,9 @@ Listen for the second bell, which is higher and comes with the reflection. Set t
 
 ## Reflect a finished picture
 
-A script does not have to calculate the reflection. A pixel program can reflect a finished picture: read [Mirror](#/source/pictures/mirror).
+A script does not have to calculate the reflection. A pixel program can reflect a finished picture.
 
-Run [the FOLD example](spl-pictures.md#changing-the-picture-that-is-there) to see a picture whose right half is the reflection of the left.
+Read [the FOLD example](spl-pictures.md#changing-the-picture-that-is-there) to see a picture whose right half is the reflection of the left.
 
 ## Where to go next
 

@@ -12,36 +12,37 @@ Use a filter to make a sound darker or thinner, to give it a resonance, or to ma
 
 ## The controls of the filter
 
-![The filter of a track: 1 the model, 2 the cutoff, 3 the resonance, 4 the drive, 5 the grit, 6 the envelope of the filter, 7 how far it moves the cutoff, 8 the key](img/filters-row.png)
+![The filter of a track: 1 the cutoff, 2 the resonance, 3 how far the envelope moves the cutoff, 4 the key, 5 the model, 6 its shape, 7 the envelope of the filter](img/filters-row.png)
+
+The box **Filter** is on the tab **Sound**. **More** shows the whole of it. **Drive** and **Grit** are in the box **Colour**.
 
 Table: The controls of a filter
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| Model | | | Chooses the filter. OFF lets the sound through. |
-| **CUT** | 0 to 127 | 100 | Sets the cutoff, the pitch at which the filter works. |
-| **RES** | 0 to 127 | 20 | Raises the sound at the cutoff. Near the top, many models ring or whistle. |
-| **DRIVE** | 0 to 100% | 0% | Pushes the sound into the filter, which distorts. |
-| **GRIT** | 0 to 100% | 0% | Adds rough distortion. |
-| **FLT** | | | Moves the cutoff over the note, by an envelope. |
-| **AMT** | −127 to 127 | 0 | Sets how far the envelope moves the cutoff. |
-| **KEY** | 0 to 100% | 30% | Makes the cutoff rise with the key, so that high notes keep their brightness. |
+| **Filter** | | | Chooses the filter. **Off** lets the sound through. |
+| **Bright** | 0 to 127 | 100 | Sets the cutoff, the pitch at which the filter works. |
+| **Edge** | 0 to 127 | 20 | Raises the sound at the cutoff. Near the top, many models ring or whistle. |
+| **Drive** | 0 to 100% | 0% | Pushes the sound into the filter, which distorts. |
+| **Grit** | 0 to 100% | 0% | Adds rough distortion. |
+| **Shape** | | | Moves the cutoff over the note, by an envelope. |
+| **Sweep** | −127 to 127 | 0 | Sets how far the envelope moves the cutoff. |
+| **Follow** | 0 to 100% | 30% | Makes the cutoff rise with the key, so that high notes keep their brightness. |
 
-Some models have one more value, SHAPE, from 0 to 127 with a default of 64. It changes the character of the model. The Studio has no control for it. In a script its key is `fshape`: `patch.value key="fshape" value=90`. See [Running a command on the open song](tracks.md#running-a-command-on-the-open-song).
+Some models have one more value, SHAPE, from 0 to 127 with a default of 64. It changes the character of the model. Its knob is **Filter shape**. In a script its key is `fshape`: `patch.value key="fshape" value=90`. See [Running a command on the open song](tracks.md#running-a-command-on-the-open-song).
 
 A model that has a number in its name is that many decibels steep for each octave. LOW 24 removes more above the cutoff than LOW 12.
 
 ## Choosing and setting a filter
 
-To set a filter in the Studio:
+To set the filter of a track:
 
-1. Click **Sound & Mix** on the track.
-2. Click the name of the model.
-   The menu shows every model.
-3. Click a model.
-4. Drag **CUT** down until the sound is as dark as you want.
-   The number under the knob is the cutoff.
-5. Drag **RES** up to raise the sound at the cutoff.
+1. Click the head of the track.
+2. Open the tab **Sound**, and press **More** on the box **Filter**.
+3. Choose a model in the list **Filter**.
+4. Drag **Bright** down until the sound is as dark as you want.
+   The number on the knob is the cutoff.
+5. Drag **Edge** up to raise the sound at the cutoff.
 
 Hold Shift while you drag for fine steps. Double-click a knob to go back to its default.
 
@@ -49,13 +50,14 @@ Hold Shift while you drag for fine steps. Double-click a knob to go back to its 
 
 To open the filter at the start of each note:
 
-1. Drag **CUT** to about 40.
-2. Drag **AMT** to about +50.
-3. Drag the blue handle in the picture with **FLT** to the left, for a short decay.
-   Each note starts bright and turns dark.
-4. Click **PLAY** to hear one note.
+1. Drag **Bright** to about 40.
+2. Drag **Sweep** to about 50.
+3. Press **More** on the box **Filter**.
+4. Drag **Hold** down to 0.
+5. Drag **Decay** down.
+   Each note of the track starts bright and turns dark.
 
-An LFO moves the cutoff in the same way, again and again. To connect one, drag its picture from the head of the track to **CUT**: see [Modulation](modulation.md).
+An LFO moves the cutoff in the same way, again and again. To connect one, press **Add** on the box **What moves what**: see [Modulation](modulation.md).
 
 ## The cells of this chapter
 

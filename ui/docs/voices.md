@@ -6,67 +6,78 @@ A voice is a sound that sings or speaks words. It is a model of a mouth and a th
 
 ## Purpose
 
-Use a voice for a lead line with words, for a choir that holds vowels, or for speech. This chapter covers the voice row in the Studio, the way words meet notes, and the commands for a voice in a script.
+Use a voice for a lead line with words, for a choir that holds vowels, or for speech. This chapter covers the box **Voice** of a track, the way words meet notes, and the commands for a voice in a script.
 
 [Singing voices](ref/ref-voices.md) lists the singers with their ranges.
 
-## The row of a voice
+## The box Voice
 
-![The sound row of a voice: 1 the sound, 2 the six engines, 3 the singer, 4 the number of singers, 5 singing or speech, 6 hearing the phrase, 7 spreading the words, 8 the words](img/voices-row.png)
+The tab **Sound** of a track that sings has a box **Voice**. It shows the level and the tuning, and **More** opens the mouth, the breath and the singers.
 
-Table: The controls of a voice
+![The box of a voice with More open: 1 the mouth, 2 how clear the words are, 3 the number of singers, 4 the singer, 5 the model of the voice, 6 the throat, 7 the vibrato, 8 singing or speech, 9 how close the singers are](img/voices-box.png)
 
-| Control | Function |
+Table: The groups of a voice
+
+| Group | Function |
 | --- | --- |
-| **SING** | Plays the words of the track as a short phrase. |
-| Engines | Chooses the way the voice is made. |
-| Singer | Chooses who sings. |
-| **1V** | Adds a singer with each click, up to four. The next click goes back to one. |
-| **SNG** | Changes between singing and speech. |
-| **HEAR** | Plays the words, as **SING** does. |
-| **SYNC** | Spreads the words over the notes of the track again. |
-| **LAB** | Opens a listening test for the neural voice. It does not change the song. |
-| **Type lyrics + Enter...** | Takes the words of the track. |
+| **Mouth** | Moves every vowel, and sets the length of the throat. |
+| **Words** | Sets how loud and how clear the consonants are. |
+| **Breath** | Adds air and whispering to the tone. |
+| **Singers** | Chooses who sings, how many of them, and in which intervals. |
+| **Model** | Chooses the way the voice is made. |
+| **Throat** | Sets the effort, the ring, the growl and the creak. |
+| **Vibrato** | Sets its speed, its wait and how even it is. |
+| **Phrasing** | Chooses the style of singing, or speech, and how notes join. |
+| **How together** | Sets how close the singers are in time and in pitch. |
 
 The filter, the envelopes, the effects and the mix are as on any track: see [The sound of a track](sound.md).
 
-Table: The engines
+Table: The voice models
 
-| Engine | Function |
+| Model | Function |
 | --- | --- |
-| **VOX-ML** | Makes the voice with a neural network. |
-| **SUNG** | Uses values that were measured from recorded singers. |
-| **KLATT** | Puts a buzz through a set of filters. |
-| **TUBE** | Works out the air in a throat, slice by slice. |
-| **FOF** | Makes each vowel from small grains of sound. |
-| **CUBE** | Reads the vowels from a [cube](cubes.md). |
+| **Learned** | Makes the voice with a neural network. |
+| **Sung** | Uses values that were measured from recorded singers. |
+| **Resonator** | Puts a buzz through a set of filters. |
+| **Tube** | Works out the air in a throat, slice by slice. |
+| **Formant** | Makes each vowel from small grains of sound. |
+| **Cube** | Reads the vowels from a [cube](cubes.md). |
 
 ## Adding a voice and its words
 
+The words of a track are given with a command, on the line of the Script room. The program divides long words into syllables, and each note takes one.
+
 To make a track that sings:
 
-1. Click **TRACK** in the bar at the top.
-2. Click **Neural Voice (VOX-ML)**.
-   A track appears with its voice row open.
-3. Draw the notes of the melody in the [note editor](notes.md).
-4. Click the field **Type lyrics + Enter...**.
-5. Type the words.
-6. Press Enter.
-   Each note takes one syllable. When the words run out, they start again.
-7. Click **HEAR** to hear the words.
+1. [Add a track](tracks.md#adding-and-removing-a-track).
+2. Click **Change the sound** in the tab **Sound**.
+3. Click **Voice** in the list of families.
+4. Click a singer.
+   You hear a note.
+5. Click **Done**.
+6. Draw the notes of the melody in [the tab Notes](notes.md).
 
-The program divides long words into syllables. You can also divide a word yourself: end a syllable with a hyphen, and the word goes on in the next note, as in `mor- ning`.
+To give the track its words:
+
+1. Open the [Script room](#room:script/in).
+2. Click the line at its foot.
+3. Type `track.select t=6`, with the number of the track counted from 0, and press Return.
+4. Type `track.lyric value="carry me home"`, with your own words, and press Return.
+5. Click **Play** in the bar.
+   Each note takes one syllable. When the words run out, they start again.
+
+You can also divide a word yourself: end a syllable with a hyphen, and the word goes on in the next note, as in `mor- ning`. Words that a note has of its own come before the words of the track.
 
 ## Changing the singer
 
 To choose another singer:
 
-1. Click the name of the singer in the voice row.
-   A menu shows the singers.
-2. Click a name.
-   The new singer sings one note.
-3. Click **1V** to add a singer.
-   With two or more, the voices spread from left to right.
+1. Click the tab **Sound** of the track.
+2. Click **More** in the box **Voice**.
+3. Choose a name beside **Singer**.
+4. Turn **Singers** up to 2, 3 or 4 for more voices on each note.
+   The voices spread from left to right.
+5. Choose **Octaves**, **Fifths** or **Triad** beside **They sing** to give them notes of their own.
 
 A singer has a range. [The list](ref/ref-voices.md) gives the range of each one, so write the melody inside it.
 
@@ -127,7 +138,7 @@ end
 note.add notes=speech words=words
 ```
 
-Listen for the fall of the pitch at the end of each phrase. To change a voice to speech in the Studio, click **SNG**.
+Listen for the fall of the pitch at the end of each phrase. To change a voice of the open song to speech, choose **Spoken** beside **Style** in the box **Voice**.
 
 ## A choir
 
@@ -207,8 +218,8 @@ Table: Commands for one voice
 
 ## Notes
 
-- The row has the main controls of a voice. The vibrato, the breath, the throat and the settings of a choir have commands. [Run them on the open song](tracks.md#running-a-command-on-the-open-song).
-- **MONO** suits a lead line, because each syllable then ends when the next one starts.
+- Every control of the box **Voice** has a command too. [Run a command on the open song](tracks.md#running-a-command-on-the-open-song).
+- One voice at a time suits a lead line, because each syllable then ends when the next one starts. `track.mode v=1` sets it.
 
 ## Related topics
 

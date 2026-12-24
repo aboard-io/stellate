@@ -29,6 +29,7 @@ fx.type k=0 value=1
 
 ```result
 song.fx[0].type: was "ECHO", now "HALL"
+song.fx[0].sync: was 1, now 0
 ```
 
 See also: [`PLATE`](ref-effects.md#plate), [`ROOM`](ref-effects.md#room), [`SHIMMER`](ref-effects.md#shimmer), [`HALL 16`](ref-inserts.md#hall-16).
@@ -52,6 +53,7 @@ fx.type k=0 value=2
 
 ```result
 song.fx[0].type: was "ECHO", now "PLATE"
+song.fx[0].sync: was 1, now 0
 ```
 
 See also: [`HALL`](ref-effects.md#hall), [`SPRING`](ref-effects.md#spring), [`TANK`](ref-inserts.md#tank).
@@ -75,6 +77,7 @@ fx.type k=0 value=3
 
 ```result
 song.fx[0].type: was "ECHO", now "ROOM"
+song.fx[0].sync: was 1, now 0
 ```
 
 See also: [`HALL`](ref-effects.md#hall), [`GATED`](ref-effects.md#gated), [`CONVOLVER`](ref-inserts.md#convolver).
@@ -98,6 +101,7 @@ fx.type k=0 value=4
 
 ```result
 song.fx[0].type: was "ECHO", now "GATED"
+song.fx[0].sync: was 1, now 0
 ```
 
 See also: [`REVERSE`](ref-effects.md#reverse), [`ROOM`](ref-effects.md#room).
@@ -121,6 +125,8 @@ fx.type k=1 value=5
 
 ```result
 song.fx[1].type: was "ENSEMBLE", now "ECHO"
+song.fx[1].sync: was 0, now 1
+song.fx[1].div: added 3
 ```
 
 See also: [`PING-PONG`](ref-effects.md#ping-pong), [`TAPE ECHO`](ref-effects.md#tape-echo), [`fx.sync`](cmd-mix.md#fx-sync), [`fx.div`](cmd-mix.md#fx-div).
@@ -167,6 +173,7 @@ fx.type k=0 value=7
 
 ```result
 song.fx[0].type: was "ECHO", now "ENSEMBLE"
+song.fx[0].div: was 3, now 2
 ```
 
 See also: [`SPACE`](ref-effects.md#space), [`FLANGER`](ref-effects.md#flanger), [`DOUBLER`](ref-inserts.md#doubler).
@@ -190,6 +197,7 @@ fx.type k=0 value=8
 
 ```result
 song.fx[0].type: was "ECHO", now "FLANGER"
+song.fx[0].div: was 3, now 2
 ```
 
 See also: [`PHASER`](ref-effects.md#phaser), [`ENSEMBLE`](ref-effects.md#ensemble), [`BBD`](ref-inserts.md#bbd).
@@ -213,6 +221,7 @@ fx.type k=0 value=9
 
 ```result
 song.fx[0].type: was "ECHO", now "PHASER"
+song.fx[0].div: was 3, now 2
 ```
 
 See also: [`FLANGER`](ref-effects.md#flanger), [Filters](../filters.md).
@@ -236,6 +245,7 @@ fx.type k=0 value=10
 
 ```result
 song.fx[0].type: was "ECHO", now "CRUSHER"
+song.fx[0].sync: was 1, now 0
 ```
 
 See also: [`DRIVE`](ref-effects.md#drive), [`CRUSHER`](ref-inserts.md#crusher).
@@ -259,6 +269,7 @@ fx.type k=0 value=11
 
 ```result
 song.fx[0].type: was "ECHO", now "DRIVE"
+song.fx[0].sync: was 1, now 0
 ```
 
 See also: [`CRUSHER`](ref-effects.md#crusher), [`DRIVE`](ref-inserts.md#drive), [`FUZZ`](ref-inserts.md#fuzz).
@@ -305,6 +316,7 @@ fx.type k=0 value=13
 
 ```result
 song.fx[0].type: was "ECHO", now "SHIMMER"
+song.fx[0].sync: was 1, now 0
 ```
 
 See also: [`HALL`](ref-effects.md#hall), [`SHOEBOX`](ref-inserts.md#shoebox).
@@ -328,6 +340,7 @@ fx.type k=0 value=14
 
 ```result
 song.fx[0].type: was "ECHO", now "REVERSE"
+song.fx[0].sync: was 1, now 0
 ```
 
 See also: [`GATED`](ref-effects.md#gated), [`HALL`](ref-effects.md#hall).
@@ -354,7 +367,7 @@ song.fx[0].type: was "ECHO", now "SPRING"
 song.fx[0].p[0]: was 50, now 1
 song.fx[0].p[1]: was 40, now 50
 song.fx[0].p[2]: was 50, now 60
-and 1 more changes
+and 2 more changes
 ```
 
 See also: [`PLATE`](ref-effects.md#plate), [`TAPE ECHO`](ref-effects.md#tape-echo).
@@ -383,7 +396,7 @@ song.fx[0].type: was "ECHO", now "HARMONIZER"
 song.fx[0].p[0]: was 50, now 19
 song.fx[0].p[1]: was 40, now 0
 song.fx[0].p[2]: was 50, now 0
-and 1 more changes
+and 2 more changes
 ```
 
 See also: [`HARMONIZER`](ref-inserts.md#harmonizer), [`ENSEMBLE`](ref-effects.md#ensemble).
@@ -410,7 +423,7 @@ song.fx[0].type: was "ECHO", now "ROTARY"
 song.fx[0].p[0]: was 50, now 1
 song.fx[0].p[1]: was 40, now 20
 song.fx[0].p[2]: was 50, now 60
-and 1 more changes
+and 2 more changes
 ```
 
 See also: [`ROTARY`](ref-inserts.md#rotary), [`PHASER`](ref-effects.md#phaser).
@@ -436,7 +449,7 @@ song.fx[0].type: was "ECHO", now "SPACE"
 song.fx[0].p[0]: was 50, now 1
 song.fx[0].p[1]: was 40, now 100
 song.fx[0].p[2]: was 50, now 60
-and 1 more changes
+and 2 more changes
 ```
 
 See also: [`ENSEMBLE`](ref-effects.md#ensemble), [`WIDER`](ref-inserts.md#wider).
@@ -463,7 +476,7 @@ song.fx[0].type: was "ECHO", now "RESONATOR"
 song.fx[0].p[0]: was 50, now 0
 song.fx[0].p[1]: was 40, now 0
 song.fx[0].p[2]: was 50, now 70
-and 1 more changes
+and 2 more changes
 ```
 
 See also: [`RESONATOR`](ref-inserts.md#resonator), [Filters](../filters.md).

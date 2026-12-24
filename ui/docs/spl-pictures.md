@@ -4,7 +4,7 @@
 
 A picture program is a script that draws on the video of a song. It uses one of two methods: shapes that move from place to place, or a formula that gives each pixel its colour. The picture runs from the clock of the song, thirty frames a second.
 
-This chapter gives the rules, the nodes and the settings. [Pictures](pictures.md) shows the methods step by step, and [Video](video.md) covers the video row of the Studio.
+This chapter gives the rules, the nodes and the settings. [Pictures](pictures.md) shows the methods step by step, and [Video](video.md) covers the tab **Video** of the drawer.
 
 ## The screen and the layers
 
@@ -83,7 +83,7 @@ motion.set key="follow" value=1
 motion.air ch=0
 ```
 
-Read [Four corners](#/source/pictures/pulse), [Pendulum wave](#/source/pictures/pendulum) and [Paper iris](#/source/pictures/iris).
+See **Four Corners**, **Pendulum Wave** and **Paper Iris**.
 
 ## Solid shapes
 
@@ -103,7 +103,7 @@ motion.air ch=0
 - [`solid.cam`](ref/cmd-sound.md#solid-cam) moves the eye. `pitch` looks down and `eye` is the distance.
 - [`solid.light`](ref/cmd-sound.md#solid-light) moves two lights, and [`solid.amb`](ref/cmd-sound.md#solid-amb) sets the light that comes from everywhere.
 
-Read [Spinning solid](#/source/pictures/solid) and [Growing chart](#/source/pictures/chart).
+See **Spinning Solid** and **Growing Chart**.
 
 ## Titles
 
@@ -114,7 +114,7 @@ song.init
 vid.title text="EVENING/EDITION" font="NEWS" look="NEON" speed=64 knobs=[1, 0, 0, 0, 0, 0]
 ```
 
-A slash starts a second line. The knobs are the motion, the size, the typing speed, the colour, the position and the entrance. Motion 1 stands still and 2 rolls. Size 0 fits the words to the screen. [The broadcast library](ref/lib-broadcast.md) makes titles with an entrance, a wait and an exit. Read [Lower third](#/source/pictures/tv-lower-third) and [Evening news](#/source/pictures/tv-news).
+A slash starts a second line. The knobs are the motion, the size, the typing speed, the colour, the position and the entrance. Motion 1 stands still and 2 rolls. Size 0 fits the words to the screen. [The broadcast library](ref/lib-broadcast.md) makes titles with an entrance, a wait and an exit. See **Lower Third** and **Evening News**.
 
 ## A formula for each pixel
 
@@ -189,7 +189,7 @@ Table: Nodes that calculate
 
 A node that depends on neither `X` nor `Y` is worked out once a frame. A node that depends on one of them is worked out once a row or a column. The other nodes run for every pixel and cost the most.
 
-Read [Rings](#/source/pictures/rings), [Munching squares](#/source/pictures/munching-squares) and [Lava](#/source/pictures/lava).
+See **Rings**, **Munching Squares** and **Lava**.
 
 ## Changing the picture that is there
 
@@ -216,7 +216,7 @@ vid.sel ch=0
 design.use
 ```
 
-Read [Monitor wall](#/source/pictures/monitor-wall), [Over the shoulder](#/source/pictures/shoulder) and [Key shadow](#/source/pictures/key-shadow).
+See **Monitor Wall**, **Over the Shoulder** and **Key Shadow**.
 
 ## A wipe
 
@@ -240,7 +240,7 @@ design.use
 - `FIT` stretches the numbers over the whole range of 0 to 255. Connect it directly to `OUT`.
 - `WIPE {"wipe": 11}` gives the numbers of a wipe that STELLATE has.
 
-Read [Chevron wipe](#/source/pictures/wipe-chevron).
+See **Chevron Wipe**.
 
 ## Controls on a picture
 
@@ -315,7 +315,7 @@ Table: Settings of vid.mangle
 | `bypass` | 0 or 1 | 0 | Shows the clip without the changes. |
 | `reset` | 1 |  | Starts again from the original clip. |
 
-A setting that is left out keeps its value. A setting outside its range stops the script with a message. The ready-made changes are scripts of a few lines: read [Backspin](#/source/clip-mangles/14-backspin).
+A setting that is left out keeps its value. A setting outside its range stops the script with a message. The ready-made changes are scripts of a few lines: read [Backspin](#spl:clip-mangles/14-backspin/in).
 
 ## Limits
 

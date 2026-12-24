@@ -27,7 +27,8 @@ Table: Ways to move, on the song and on the map
 | Wheel of a mouse | Goes nearer or further, at the pointer. |
 | Two fingers on a trackpad | Move the surface. A pinch goes nearer or further. |
 | Drag an empty place | Moves the surface. |
-| Double-click a thing | Goes to it until it fills the window. |
+| Double-click a thing in the song | Goes to it until it fills the window. |
+| Click a thing on the map | Goes into it. |
 | **+**, **−** | Go nearer and further. The keys + and - do the same. |
 | 0 | Shows all of it. |
 | Escape | Goes one step out. |
@@ -37,7 +38,7 @@ The bar says where you are, for example **Everything** and then **Song**. Each n
 
 ## The map
 
-The map has the song and everything that you can put in it. Each area is as large as what it holds. The map has no drawer and no rooms: the controls of a thing are in it or under it.
+The map has the song and everything that you can put in it. An area is a folder with a name and an icon, and the more it holds, the larger it is. Go near, and its name moves to the top, with the number of things beside it, and the folders in it appear. The map has no drawer and no rooms: the controls of a thing are in it or under it.
 
 ![The map: 1 the sounds, 2 the genres, 3 the studios, 4 this manual, 5 the song, 6 the mix, 7 finds a thing, 8 goes to the song or the map](img/studio-window-overview.png)
 
@@ -46,11 +47,17 @@ To go to a sound on the map:
 1. Click **Map** in the bar.
    The areas appear with their names.
 2. Click **Sounds**.
-   The kinds of sound appear in it.
-3. Click a kind, and go on until you see the sounds.
-4. Press Escape to go one step out.
+   The folders of the sounds appear. They are named after the way a sound is made, such as **Modelled instruments**, **FM** and **Drum kits**.
+3. Click a folder, and go on until you see the sounds.
+4. Click a sound.
+   It plays, and all of its controls stand in it.
+5. Press Escape to go one step out.
 
-Type a word in the field **Find** in the bar to see where it is. The areas that have it turn dark, and Return goes from one place to the next.
+Type a word in the field **Find** in the bar to see where it is. The areas that have it turn dark, and the others fade. Return goes to the first thing that has the word, and Return again to the next.
+
+> **Warning:** A click on a genre or on a song makes it the open song. Undo brings the last one back. To hear one first, use [the finder](library.md#hearing-a-song-before-you-open-it).
+
+The song has its place on the map too. Under the notes of each track are its parts in the order of the sound: how it plays, its layers, the filter, the effects and the level. A click on one opens its controls where it stands.
 
 Table: The areas of the map
 

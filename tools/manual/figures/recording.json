@@ -1,94 +1,105 @@
 {
  "recording-clip": {
-  "address": "#/",
-  "size": [
-   1280,
-   820
-  ],
+  "address": "#room:recording/in",
   "do": [
-   "eval:(HTMLDialogElement.prototype.showModal=function(){this.show();Object.assign(this.style,{position:'fixed',inset:'0',margin:'auto',zIndex:'99999'})},1)",
-   "eval:(async()=>{const r=48000,n=Math.round(r*60/104*16),mk=(q,s)=>{const d=new Float32Array(n*2);for(let i=0;i<n;i++){const b=i/r*104/60,x=b*q%1,e=Math.exp(-x*(4+s))*(0.35+0.5*Math.abs(Math.sin(b*0.9+s)));d[i*2]=d[i*2+1]=e*Math.sin(i*0.05*(1+s*0.3))*0.8}return d};const D=S88Doc,O=S88Ops,P=S88ClipPage;const m=await S88Takes.add({name:'GUITAR',rate:r},mk(2,0));P.addTrack();const t=S88.song.tracks.length-1;D.dispatch([O.set(['tracks',t,'clips'],[{media:m,at:32,lock:1,bpm:104,name:'GUITAR',fadeIn:40000,fadeOut:90000}])],{label:'X'});P.open(t);return t})()",
    "wait:900",
-   "key:]",
+   "click:460,400",
    "wait:300"
   ],
   "part": [
    0,
-   0,
-   1160,
-   820
+   68,
+   1440,
+   832
   ],
   "pad": 0,
   "marks": [
-   "Add files",
-   "Record",
    [
-    302,
-    56
+    208,
+    82
    ],
    [
-    840,
-    54
+    968,
+    82
    ],
    [
-    1000,
-    98
+    1162,
+    82
    ],
    [
-    330,
-    300
+    260,
+    160
    ],
    [
-    186,
-    140
+    436,
+    320
    ],
-   "css=[name=gain]",
    [
-    178,
-    740
+    30,
+    700
+   ],
+   [
+    588,
+    650
+   ],
+   [
+    870,
+    650
+   ],
+   [
+    1152,
+    650
    ]
   ]
  },
  "recording-comp": {
-  "address": "#/",
-  "size": [
-   1280,
-   820
-  ],
+  "address": "#room:recording/in",
   "do": [
-   "eval:(HTMLDialogElement.prototype.showModal=function(){this.show();Object.assign(this.style,{position:'fixed',inset:'0',margin:'auto',zIndex:'99999'})},1)",
-   "eval:(async()=>{const r=48000,n=Math.round(r*60/104*16),mk=(q,s)=>{const d=new Float32Array(n*2);for(let i=0;i<n;i++){const b=i/r*104/60,x=b*q%1,e=Math.exp(-x*(4+s))*(0.35+0.5*Math.abs(Math.sin(b*0.9+s)));d[i*2]=d[i*2+1]=e*Math.sin(i*0.05*(1+s*0.3))*0.8}return d};const D=S88Doc,O=S88Ops,P=S88ClipPage;const a=mk(2,0),b=mk(2,1),c=mk(1,2),d=new Float32Array(n*6);d.set(a);d.set(b,n*2);d.set(c,n*4);const m=await S88Takes.add({name:'VOICE',rate:r},d);P.addTrack();const t=S88.song.tracks.length-1,K=S88Clips,T={rate:()=>r,len:()=>n*3},C=K.clock(S88.song,S88.tempoMap(S88.song));let k=K.compOf({media:m,at:16,lock:1,bpm:104,name:'VOICE',passes:[n,n*2]},64,T,C,'VOICE');k=K.choose(k,2,0,16);k=K.choose(k,0,16,40);k=K.choose(k,1,40,64);D.dispatch([O.set(['tracks',t,'comps'],[k]),O.set(['tracks',t,'clips'],K.compClips(k,T,C))],{label:'X'});P.open(t);return t})()",
-   "wait:1200"
+   "wait:900",
+   "click:820,400",
+   "eval:(()=>{const s=[...document.querySelectorAll('.nroom select')];const f=(e,t)=>{e.value=[...e.options].find(o=>o.text===t).value;e.dispatchEvent(new Event('change',{bubbles:true}))};f(s.find(x=>[...x.options].some(o=>/Fake Audio Input 1/.test(o.text))),'Fake Audio Input 1');f(s.find(x=>[...x.options].some(o=>/Round 2 bars/.test(o.text))),'Round 2 bars');return 1})()",
+   "wait:500",
+   "click:70,778",
+   "wait:15500",
+   "click:70,778",
+   "wait:1200",
+   "drag:300,360:420,0",
+   "wait:300",
+   "click:900,410",
+   "wait:300"
   ],
   "part": [
    0,
-   0,
-   900,
-   820
+   68,
+   1440,
+   832
   ],
   "pad": 0,
   "marks": [
    [
-    240,
-    124
+    600,
+    160
    ],
    [
-    330,
-    300
+    1190,
+    342
    ],
    [
-    286,
-    346
+    800,
+    410
    ],
    [
-    14,
-    736
+    868,
+    718
    ],
    [
-    178,
-    740
+    714,
+    800
    ],
-   "Flatten"
+   [
+    1244,
+    718
+   ]
   ]
  }
 }

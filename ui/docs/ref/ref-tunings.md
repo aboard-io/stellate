@@ -25,8 +25,8 @@ Table: tunings
 | **MEANTONE** | 12 | Tunes the fifths a little narrow to give pure thirds. Chords near the key sound calm, and far ones sound sour. |
 | **19 EQUAL** | 19 | Divides the octave into 19 equal steps, one step a key from middle C. An octave then takes 19 keys. |
 | **24 EQUAL** | 24 | Divides the octave into 24 quarter tones, one step a key. An octave then takes 24 keys. |
-| **31 EQUAL** | 31 | 31 equal steps an octave, near meantone, a step a key. |
-| **BOHLEN-PIERCE** | 13 | Thirteen equal steps in an octave and a fifth, a step a key. |
+| **31 EQUAL** | 31 | Divides the octave into 31 equal steps, one step a key. Its thirds are close to pure, and an octave takes 31 keys. |
+| **BOHLEN-PIERCE** | 13 | Divides an octave and a fifth into 13 steps, one step a key. It has no octaves. |
 | **RAST** | 12 | Tunes the third and the seventh a quarter tone low, as in the Arabic maqam Rast. |
 | **BAYATI** | 12 | Puts the second three quarters of a tone above the key, as in the Arabic maqam Bayati. |
 | **SHUR** | 12 | Puts the second three quarters of a tone above the key, as in the Persian dastgah Shur. |

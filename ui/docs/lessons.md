@@ -2,7 +2,7 @@
 
 <!-- tutorial -->
 
-A course is a set of short lessons on one subject, and each lesson asks you to write something and checks it. The Studio has six courses, and one page that trains the ear. This page shows how to work through them, and gives a recording to hear beside each subject.
+A course is a set of short lessons on one subject, and each lesson asks you to write something and checks it. There are six courses, a page that trains the ear and a page on the circle of fifths. This page shows how to work through them, and gives a recording to hear beside each subject.
 
 ## What you make
 
@@ -10,67 +10,68 @@ You make a short piece in each lesson: a line, a row of chords, a beat or the pl
 
 ## Before you start
 
-- Open the Studio. A lesson plays its notes with the sounds of the song that is open, so open a song with a melodic track and a drum track.
-- Know that a lesson does not change the song until you click **LOAD IN TIMELINE**.
+- Open a song with a melodic track and a drum track. A lesson plays its notes with the sounds of the open song.
+- Know that a lesson does not change the song until you choose **Put it in the song**.
 
 Table: The courses
 
 | Course | Lessons | What you write |
 | --- | --- | --- |
-| [Counterpoint](#/open/course/counterpoint) | 9 | A second tune above a given one |
-| [Harmony](#/open/course/harmony) | 9 | Chords in four voices |
-| [Bass lines](#/open/course/bass) | 9 | A bass under four chords |
-| [Drum grooves](#/open/course/drums) | 9 | Four bars for eight drums |
-| [Chords](#/open/learn_studio/chords) | 6 | A row of four chords, chosen by numeral |
-| [Song form](#/open/learn_studio/form) | 5 | The order of the sections of a song |
+| [Counterpoint](#course:counterpoint/in) | 9 | A second tune above a given one |
+| [Harmony](#course:harmony/in) | 9 | Chords in four voices |
+| [Bass lines](#course:bass/in) | 9 | A bass under four chords |
+| [Drum grooves](#course:drums/in) | 9 | Four bars for eight drums |
+| [Chords](#learn:chords/in) | 6 | A row of four chords, chosen by numeral |
+| [Song form](#learn:form/in) | 5 | The order of the parts of a song |
+| [Circle of fifths](#learn:cof/in) | 5 | Nothing. You press keys on the circle and hear how they are related. |
+| [Ear training](#learn:ear/in) | 8 | The name of what you hear |
 
 ## Open a course
 
-To open a course from the Library:
+To open a course from the finder:
 
-1. Click **LIBRARY** in the top bar.
-2. Click **Learn** in the list at the left.
-   The lessons stand at the top of the list in the middle.
-3. Click the name of a course.
-   The panel at the right shows a picture of it and the names of its lessons.
-4. Click **OPEN**.
-   The course opens at the lesson where you left it.
-
-Each lesson has an address of its own. The third lesson on drums is `#/open/course/drums/3`.
+1. Click **Library** in the bar.
+2. Click the shelf **Learn**.
+3. Click **Lessons**.
+   The eight subjects stand in a list.
+4. Click a subject.
+   The course fills the window, at the lesson where you left it.
+5. Press **Close** when you want to go back to the song.
 
 ## Work through a lesson
 
-The lessons stand in a row at the top. The lesson that you are in has a coloured number, and a lesson that you have passed has a tick. The task and its explanation are on the left, and the board on which you write is on the right.
+The numbers of the lessons stand in a row at the top. The lesson that you are in is dark, and a lesson that you have passed has a tick. The task and its explanation are on the left, and the board on which you write is on the right.
 
 To do the first lesson on drums:
 
-1. Open [the first lesson](#/open/course/drums).
+1. Open [Drum grooves](#course:drums/in).
    The task asks for a kick on each beat, a clap on beats two and four, and a hat between the beats.
-2. Click **HEAR EXAMPLE**.
+2. Click **Hear the example**.
    A beat plays that shows the subject.
-3. Click the squares in the row **KICK** under 1, 2, 3 and 4.
-   A mark appears in each square, and the drum plays.
-4. Fill the rows **CLAP** and **HAT** in the same way.
-   The line beside **HEAR MINE** names the first thing that is wrong.
-5. Open **MORE** and click the button that copies bar 1 to all.
+3. Click the four darker squares in the row **Kick**.
+   Each square is filled, and the line above the board names the first thing that is wrong.
+4. Click the second and the fourth darker square in the row **Clap**.
+5. Click the square halfway between each pair of darker squares in the row **Hat**.
+   Bar 1 has a tick.
+6. Choose the item in **More** that copies bar 1 to the others.
    The other three bars get the same beat. The line says that the groove holds.
-6. Click **HEAR MINE** to play your beat.
-7. Click **NEXT LESSON**.
+7. Click **Hear mine** to play your beat.
+8. Click **Next lesson**.
 
 Table: The controls of a course
 
 | Control | Function |
 | --- | --- |
-| The lessons | Open a lesson. You can take them in any order. |
-| **HEAR EXAMPLE** | Plays an example of the subject. The button becomes **STOP**. |
-| **HEAR MINE** | Plays what you wrote. |
-| **NEXT LESSON** | Goes on. It appears when the check has nothing against your work. |
-| **UNDO** | Takes back your last change, up to 60 changes. |
-| **MORE** | Opens the controls below it. |
-| **SHOW ANSWER** | Writes one correct answer in place of your work. **UNDO** brings your work back. |
-| **CLEAR** | Removes everything that you wrote. |
-| **LOAD IN TIMELINE** | Puts your work into the song as new patterns, and shows the timeline. Song form and Chords do not have it. |
-| **SCORE** | Shows your work on staves, in Counterpoint and Harmony. |
+| The numbers | Open a lesson. You can take them in any order. |
+| **Played by** | Chooses the track whose sound plays the notes. Drum grooves and Song form do not have it. |
+| **Hear the example** | Plays an example of the subject. |
+| **Hear mine** | Plays what you wrote. |
+| **Take back** | Takes back your last change. |
+| **Next lesson** | Goes on. It appears when the check has nothing against your work. |
+| **More**, **Show the answer** | Writes one correct answer in place of your work. **Take back** brings your work back. |
+| **More**, **Clear it** | Removes everything that you wrote. |
+| **More**, **Put it in the song** | Puts your work into the part of the song that is named beside it. One **Undo** takes it out. Song form and Chords do not have it. |
+| **More**, **Show the score** | Shows your work on staves, in Counterpoint and Harmony. |
 
 Some courses have controls of their own above the board.
 
@@ -78,31 +79,29 @@ Table: The controls of single courses
 
 | Course | Control | Range | Function |
 | --- | --- | --- | --- |
-| Counterpoint | **Allowed notes**, **Cantus** | See [the counterpoint course](counterpoint.md#the-counterpoint-course) | Sets how much help the board gives, and the given tune. |
-| Bass lines | **Length** | 1/16, 1/8, 1/4, or 1/4, 1/2, 3/4 | Sets the length of a new note. |
-| Bass lines | **Write** | **NOTE**, **ACCENT**, **SLIDE** | Chooses what a click writes, in the lesson on the acid line. |
+| Counterpoint | **Allowed notes**, **Given tune** | See [the counterpoint course](counterpoint.md#the-counterpoint-course) | Sets how much help the board gives, and the given tune. |
+| Bass lines | **Length** | 1/16, 1/8, 1/4 in the lesson on the acid line | Sets the length of a new note. |
+| Bass lines | **Write** | **Note**, **Accent**, **Slide** | Chooses what a click writes, in the lesson on the acid line. |
 | Drum grooves | **Bar** | 1 to 4 | Chooses the bar on the board. |
-| Drum grooves | **Write** | **HIT**, **ACCENT**, **GHOST**, **ROLL** | Chooses what a click writes. |
+| Drum grooves | **Write** | **Hit**, **Accent**, **Ghost**, **Roll** | Chooses what a click writes. |
 | Drum grooves | **Swing** | 50 to 75% | Delays every second sixteenth. |
-| Chords | **CIRCLE OF FIFTHS** | Button | Opens [the chord window](chords.md). |
+| Chords | **More**, **The circle of fifths** | Button | Opens the circle of fifths. |
 
 Your work, the lessons that you passed and the place where you stopped stay in this browser.
 
-The board also works by keyboard. The arrow keys move a cursor, and Return writes a note or takes it out.
-
 ## Train the ear
 
-[Ear training](#/open/ear/ear) plays a sound and asks what it was. It has six stages: up or down, three drums, major or minor chords, three intervals, three chords, and major or minor scales.
+[Ear training](#learn:ear/in) plays a sound and asks what it was. It has eight stages: up or down, three drums, major or minor chords, three intervals, three chords, major or minor scales, every interval, and every triad.
 
 To answer questions:
 
-1. Open [Ear training](#/open/ear/ear).
-2. Click **NEW QUESTION**.
+1. Open [Ear training](#learn:ear/in).
+2. Click **Hear it**.
    Two notes play.
-3. Click **UP** or **DOWN**.
-   The line at the bottom says whether the answer is right.
-4. Click **NEW QUESTION** again.
-   After four or five right answers, the next stage begins.
+3. Click **Up** or **Down**.
+   The line below says whether the answer is right, and the next two notes play by themselves.
+4. Click **Hear it again** if you want to hear the notes once more.
+   Four right answers in a row pass the first stage. The later stages ask for four to six.
 
 ## Listen beside the lessons
 
@@ -113,10 +112,10 @@ Table: Recordings and what to listen for
 | Idea | Recording | Listen for | Write it |
 | --- | --- | --- | --- |
 | Three notes against two | Debussy, Arabesque No. 1, bars 6 to 9 | The right hand plays three notes to the left hand's two. | [Rhythm from numbers](rhythm.md) |
-| Two lines | Bach, *Musical Offering*, BWV 1079, the canon in contrary motion | One player answers the other with the tune upside down. | [Counterpoint](#/open/course/counterpoint) |
-| A bass that repeats | Purcell, *Dido and Aeneas*, "When I am laid in earth" | The bass falls by semitones under the singer, again and again. | [Bass lines](#/open/course/bass) |
+| Two lines | Bach, *Musical Offering*, BWV 1079, the canon in contrary motion | One player answers the other with the tune upside down. | [Counterpoint](#course:counterpoint/in) |
+| A bass that repeats | Purcell, *Dido and Aeneas*, "When I am laid in earth" | The bass falls by semitones under the singer, again and again. | [Bass lines](#course:bass/in) |
 | One tune in several voices | Bach, Fugue in G minor, BWV 578 | The tune returns in another voice. Count the entries. | [A fugue from two bars](counterpoint.md#a-fugue-from-two-bars) |
-| A filter as a part | Phuture, *Acid Tracks*, 1987 | The notes hardly change, and the filter carries the piece. | [The acid line](#/open/course/bass/9), and [An acid line](acid.md) |
+| A filter as a part | Phuture, *Acid Tracks*, 1987 | The notes hardly change, and the filter carries the piece. | Lesson 9 of [Bass lines](#course:bass/in), and [An acid line](acid.md) |
 
 ## Hear two of the ideas
 
@@ -169,4 +168,4 @@ Sing the bass until you can go on without it.
 
 - [The counterpoint course](counterpoint.md#the-counterpoint-course): the rules that the course checks.
 - [Follow along: Acid house](play-acid.md): a song made in stages, one cell at a time.
-- [Studios and rooms](studios.md): instruments and studies on one screen, with controls.
+- [Studios and rooms](studios.md): instruments and studies, each in the whole window.

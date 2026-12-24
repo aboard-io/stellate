@@ -79,9 +79,32 @@ Table: The keys of the finder
 
 ## Finding a thing on the map
 
-You can do the same with no finder. Click **Map** in the bar, then an area such as **Sounds**, and go on until you see the thing. Its controls and its buttons are on it.
+The map has the same things in folders, and you can use a thing where it stands. The more things a folder has, the larger it is. The number is beside its name when you are near.
 
-An area is as large as its number of things, and the number stands beside its name when you are near.
+To change a sound of the Library and use it:
+
+1. Click **Map** in the bar.
+2. Click **Sounds**.
+3. Click folders until you see the sound.
+4. Click the sound.
+   It plays. Its layers, its filter and the rest of its controls stand in it. A modelled instrument is drawn over them.
+5. Turn a knob.
+   You hear the sound with the change. The sound in the Library stays as it was.
+6. Click **Put it on**, which has the name of the chosen track after it.
+   The track has the changed sound. **Add it to the song** makes a new track for it.
+
+Table: What a click does on the map
+
+| Thing | Effect of a click |
+| --- | --- |
+| A folder | Goes into it. |
+| A sound | Goes to it, and plays it. |
+| A genre, a song | Makes it the open song. |
+| A studio, a rack, a lesson, a script | Opens it. |
+| A picture | Puts it in the [video](video.md) of the song. |
+| A command | Runs it, or shows a place to write what it needs. |
+
+> **Note:** A sound can be larger than the window. Drag the map to reach the buttons at its right end, or press **−**.
 
 ## Hearing a song before you open it
 

@@ -1,44 +1,66 @@
 {
  "midi-zones": {
-  "address": "#/",
+  "address": "#song",
   "do": [
-   "eval:(S88Doc.dispatch([S88Ops.set(['zones'],[{t:1,ch:0,lo:0,hi:59},{t:2,ch:0,lo:60,hi:127}])],{label:'X'}),1)",
+   "track:2",
+   "click:Sound",
    "wait:300",
-   "click:Open, save, compose",
-   "click:Perform: looper, decks and zones",
-   "click:KEY ZONES",
-   "wait:600"
+   "eval:document.querySelector('.dock .body').scrollLeft=99999",
+   "wait:200",
+   "click:1097,591",
+   "wait:300",
+   "track:3",
+   "click:Sound",
+   "wait:300",
+   "eval:document.querySelector('.dock .body').scrollLeft=99999",
+   "wait:200",
+   "click:1097,591",
+   "wait:300",
+   "click:drawer=More of Which keys play it",
+   "wait:300",
+   "eval:document.querySelector('.dock .body').scrollLeft=99999",
+   "wait:300"
   ],
   "part": [
-   205,
-   14,
-   870,
-   290
+   0,
+   500,
+   1440,
+   400
   ],
   "pad": 0,
   "marks": [
    [
-    660,
-    72
+    316,
+    578
    ],
    [
-    238,
-    166
+    90,
+    757
    ],
    [
-    364,
-    166
+    60,
+    835
    ],
    [
-    632,
-    166
+    402,
+    628
    ],
    [
-    900,
-    166
+    584,
+    622
    ],
-   "Remove zone 1",
-   "Give some keys to the chosen track"
+   [
+    686,
+    622
+   ],
+   [
+    490,
+    714
+   ],
+   [
+    436,
+    812
+   ]
   ]
  }
 }

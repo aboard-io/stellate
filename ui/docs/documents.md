@@ -2,32 +2,29 @@
 
 <!-- about -->
 
-A document is a page of this manual whose examples can be run. An example is called a cell: a box of SPL, or of commands for the console, with a **RUN** button. This chapter describes cells for a person who reads them and for a person who writes them.
+A document is a page of this manual whose examples can be run. An example is called a cell: a box of SPL, or of commands for the console, with a button that runs it. This chapter describes cells for a person who reads them and for a person who writes them.
 
 ## Running a cell
 
-Cells play through a sound engine of their own. The song that is open on the timeline does not change until you ask for it.
+Cells play through a sound engine of their own. Your song does not change until you ask for it.
 
 To run a cell:
 
-1. Click **▶ RUN** in the bar of the cell.
-   The result appears under the text. If the cell makes music, it plays and the button becomes **■ STOP**.
-2. Click **■ STOP** to end the music.
+1. Click **Run** under the cell, or **Hear** when the cell makes music.
+   The result appears under the text. Music plays, and the button becomes **Stop**.
+2. Click **Stop** to end the music.
 
 Command-Return (Control-Return on Windows and Linux) runs the cell that you type in. Music also stops when you leave the page.
 
-Table: The bar of a cell and the views of its result
+Table: The buttons of a cell
 
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| Number | Button | None | Puts the address of the cell in the browser's address bar. |
-| **▶ RUN**, **■ STOP** | Button | Stopped | Runs the cell, or stops its music. |
-| after 1, 2 | Links | None | Names the cells that run before this one. |
-| **RESET** | Button | Hidden | Puts back the text and the controls that came with the page. It appears after a change. |
-| **OPEN IN THE TIMELINE** | Button | Hidden | Makes the song of the cell your project. It appears when the cell makes music. |
-| **NOTES** | Button | On | Shows the notes in time, with a playhead. |
-| **STAFF** | Button | Off | Shows the notes on a staff. |
-| **SCOPE** | Button | Off | Shows the sound as it plays. |
+| Button | When it is there | Function |
+| --- | --- | --- |
+| **Run** | The cell makes no music | Runs the cell. |
+| **Hear** | The cell makes music | Runs the cell and plays it. |
+| **Stop** | The cell sounds | Stops the music. |
+| **Use as the song** | The cell made a song | Makes the song of the cell your song. |
+| **As it came** | You changed the cell | Puts back the text that came with the page. |
 
 This cell makes a tune of two bars and opens on its staff. Listen for the pluck of a string on the notes G, A, B and D.
 
@@ -47,14 +44,14 @@ To change a cell and hear the change:
 
 1. Click in the text of the cell.
 2. Type the change, for example another note.
-   **RESET** appears in the bar of the cell.
+   **As it came** appears under the cell.
 3. Press Command-Return.
    The cell runs with the new text.
-4. Click **RESET** to go back to the text of the page.
+4. Click **As it came** to go back to the text of the page.
 
 Your text and the places of the controls stay in this browser, for each page separately. When a cell has an error, the message starts with the number of the line, as in "Line 3: ...". [The errors of SPL](spl-errors.md) lists the messages.
 
-To keep the music of a cell, click **OPEN IN THE TIMELINE**. The song replaces the one that is open. Undo brings the other one back.
+To keep the music of a cell, click **Use as the song**. The song replaces the one that is open. Undo brings the other one back.
 
 ## What a cell shows
 
@@ -64,7 +61,7 @@ Table: What a cell makes, and what you see
 
 | The cell makes | You see |
 | --- | --- |
-| A song | Its notes in time, a staff, a scope, and a playhead while it plays. |
+| A song | Its notes in time, with a line that moves along them while it plays. |
 | Notes | A staff, or steps for drums when the keys are below 8. |
 | An effect | Its parts and connections, and its knobs. |
 | A picture | The picture. |
@@ -85,7 +82,7 @@ wave
 
 ## What a box runs after
 
-A box is another name for a cell. Each one has a number, and beside it the numbers of the cells that it depends on. Running a cell first runs those cells, if they have changed. It never runs any other. Three rules decide.
+A box is another name for a cell. Cells are counted from the top of the page. Running a cell first runs those cells, if they have changed. It never runs any other. Three rules decide.
 
 - A name comes from the nearest cell above that makes it.
 - A cell that reads or changes the song goes on from the nearest cell above that changed it. A cell whose first command is `song.init`, `song.put` or `band.newSong` starts a song of its own.
@@ -141,8 +138,8 @@ Table: The words that start a cell
 | Word | The cell holds |
 | --- | --- |
 | `spl` | A script that can be run. |
-| `spl roll`, `spl staff`, `spl scope` | The same, with the result opened on that view. |
-| `spl alone` | A script that depends on no other cell and does nothing until the reader clicks **RUN**. |
+| `spl staff` | The same, with the notes of its song on a staff. |
+| `spl alone` | A script that depends on no other cell and does nothing until the reader runs it. |
 | `repl` | Lines for the console, run one after another. |
 | `repl new` | The same, from an empty song. |
 | `text` | Text that cannot be run. |
@@ -157,7 +154,7 @@ To add a document to the manual:
 4. Write the page to the shape of its kind, which `docs/MANUAL-STANDARD.md` gives.
 5. Add `my-page` to the list of a part in `ui/docs/book.json`.
 6. Run `node tools/docs_index.mjs` in a terminal.
-   The page appears in the contents of the manual.
+   The page appears in the manual, on the shelf of its part.
 7. Run `node tools/manual/check.mjs my-page`.
    The checker says "to the standard", or names the lines to correct.
 8. Run `node tools/manual/cells.mjs my-page`.

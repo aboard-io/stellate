@@ -1,24 +1,47 @@
 {
  "live-looper": {
-  "address": "#/?over=perform/looper",
+  "address": "#song",
   "do": [
-   "wait:500"
+   "track:3",
+   "click:Perform",
+   "wait:300",
+   "eval:document.querySelector('.dock .body').scrollLeft=99999",
+   "wait:300",
+   "key:Space",
+   "wait:500",
+   "click:Loop 1",
+   "wait:6500",
+   "eval:document.querySelector('.dock .body').scrollLeft=99999",
+   "wait:400"
   ],
   "part": [
-   205,
-   14,
-   870,
-   284
+   866,
+   556,
+   574,
+   344
   ],
   "pad": 0,
   "marks": [
-   "LOOPER",
-   "css=.dg-loops button",
-   "css=.dg-big",
-   "css=.perf-modal [role=slider]",
-   "KEEP OLD LAYERS",
-   "PLAYS THROUGH THE MIX",
-   "MICROPHONE OFF"
+   [
+    884,
+    680
+   ],
+   [
+    1240,
+    700
+   ],
+   [
+    1240,
+    754
+   ],
+   [
+    1240,
+    794
+   ],
+   [
+    1348,
+    590
+   ]
   ]
  }
 }

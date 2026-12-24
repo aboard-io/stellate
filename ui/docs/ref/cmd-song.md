@@ -101,10 +101,10 @@ disk.open kind="demo" file="river.json" name="RIVER"
 
 ```result
 song.limits: removed
-song.machine.dsp: removed
-song.machine.expanded: added 1
 song.name: was "UNTITLED", now "RIVER"
-and 197 more changes
+song.bpm: was 120, now 104
+song.swing: was 50, now 56
+and 32 more changes
 ```
 
 See also: [`song.put`](cmd-song.md#song-put).
@@ -435,9 +435,9 @@ Table: Arguments of song.export
 
 Errors: `song.export REFUSED` when the song has no sections, when `range="loop"` is asked for and there is no loop, or when an export is running already.
 
-> **Note:** The sound is made by the page, so a script that runs without one can write only the notes as written. `disk`, `project` and `score` are saved by the page as well.
+> **Note:** The page makes the sound. A script that runs without a page can write only the notes, as they are written. `disk`, `project` and `score` are saved by the page as well.
 
-MIDI has the tempo, the time signature, the key, the section names, each track's nearest General MIDI program, drums on channel 10, the words, the levels, bends, and the lanes that MIDI has a controller for. MusicXML puts each note on the nearest thirty-second or triplet, and has no bends or moving levels.
+MIDI has the tempo, the time signature, the key, the section names and the words. Each track has its nearest General MIDI program, and drums are on channel 10. The levels, bends and the lanes that MIDI has a controller for are in it too. MusicXML puts each note on the nearest thirty-second or triplet, and has no bends or moving levels.
 
 ```spl alone
 song.name value="NIGHT TRAIN"

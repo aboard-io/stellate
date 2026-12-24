@@ -1,3 +1,57 @@
 {
- "filters-row": {"address": "#/track/2?rows=2.sound", "size":[1700,900], "do": ["wait:900"], "part":[740,90,780,212], "pad":0, "marks":[[754,103],[776,150],[886,150],[776,236],[886,236],[1254,103],[1254,220],[1382,220]]}
+ "filters-row": {
+  "address": "#song",
+  "size": [
+   1900,
+   1000
+  ],
+  "do": [
+   "track:2",
+   "click:Sound",
+   "wait:900",
+   "eval:document.querySelector('[data-k=\"openfilter1\"]').click()",
+   "wait:700",
+   "eval:document.querySelector('[data-k=\"openfilter1\"]').click();document.querySelector('[data-k=\"openfilter1\"]').scrollIntoView({inline:'center'})",
+   "wait:400",
+   "eval:document.querySelector('[data-k=\"openfilter1\"]').click()",
+   "wait:900"
+  ],
+  "part": [
+   760,
+   560,
+   850,
+   440
+  ],
+  "pad": 0,
+  "marks": [
+   [
+    796,
+    680
+   ],
+   [
+    876,
+    690
+   ],
+   [
+    796,
+    780
+   ],
+   [
+    876,
+    790
+   ],
+   [
+    976,
+    696
+   ],
+   [
+    982,
+    780
+   ],
+   [
+    1078,
+    650
+   ]
+  ]
+ }
 }

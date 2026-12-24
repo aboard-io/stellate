@@ -27,28 +27,33 @@ Table: The methods on this page
 
 To look for a version that you like:
 
-1. Click the run button of a cell with a slider named **Seed**.
+1. Press **Run** on a cell with a slider named **Seed**.
    The slider appears.
-2. Click the run button of the cell below it.
+2. Press **Hear** on the cell below it.
    The piece plays.
 3. Drag the slider to another number.
-   The cell runs again with other numbers.
+   The piece changes.
 4. Write the number down when you hear a version to keep.
 
 ## LifeLab
 
-LifeLab plays a grid of cells round and round, and makes a new picture each time. It is under **LIBRARY**, with the play studios.
+LifeLab plays a grid of cells round and round, and makes a new picture each time. It is a studio of the [Library](library.md), in **Things to play with**.
 
 To play the grid:
 
-1. Click **PLAY GRID**.
-2. Click cells in the grid to make them or to take them away.
+1. Click **Library** in the bar.
+2. Type `lifelab` in the field, and click the studio.
+   The grid opens.
+3. Click **PLAY GRID**.
+4. Click cells in the grid to make them or to take them away.
    The picture goes on from there.
-3. Click another moving picture under **Rule**.
-4. Click **KEEP AS SUB**.
-   A pattern with a [LIFE SUB](notes.md#growing-notes-in-a-sub) is on the selected track, and it goes on changing as the song plays.
+5. Click another moving picture under **Rule**.
+6. Click **KEEP AS SUB**.
+   A pattern with [a SUB of cells](notes.md#growing-notes-in-a-sub) is on a track, and it goes on changing as the song plays.
 
 **KEEP NOTES** makes a pattern of the one picture that shows. **GROW** makes the next picture by hand. With **EVERY TIME ROUND** off, one picture repeats until you do.
+
+The tab **Notes** has the same cells, inside a pattern of your own. See [Growing notes in a SUB](notes.md#growing-notes-in-a-sub).
 
 ## In SPL
 
@@ -231,7 +236,7 @@ mangle.param i=0 k="rate" value=1
 mangle.add type="HUMANIZE"
 ```
 
-A single note can also have a chance to play, from 0 to 100%. It is the field `p` of [a note](notes.md#in-spl), and the **PROBABILITY** lane of the note editor.
+A single note can also have a chance to play, from 0 to 100%. It is the field `p` of [a note](notes.md#in-spl), and the slider **Chance** in the tab **Notes**.
 
 ## Notes
 

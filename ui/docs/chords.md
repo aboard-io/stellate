@@ -2,149 +2,108 @@
 
 <!-- guide -->
 
-A chord is several notes that sound together. A progression is the row of chords under a section, and each chord in it has a length in beats. The chord window is where you write a progression, and tracks can follow the chords as they change.
+A chord is several notes that sound together. A progression is the row of chords under a part of the song, and each chord in it has a length in beats. Tracks can follow the chords as they change.
 
 ## Purpose
 
-Use the chord window to choose the harmony of a section: which chords play, in what order and for how long. The chords are not a part that you hear. They are instructions, and each track follows them or ignores them.
+Use a progression to choose the harmony of a part of the song: which chords play, in what order and for how long. The chords are not a part that you hear. They are instructions, and each track follows them or ignores them.
 
 To write the notes of a chord part yourself, use [the note editor](notes.md) or the cells on this page. To write two or more tunes that sound together, use [counterpoint](counterpoint.md).
 
-## The chord window
+## The tab Chords
 
-![The chord window: 1 the views, 2 the ready-made sets and the progression, 3 the circle of fifths, 4 the key and the mode, 5 the list of chords, 6 changes to all of them, 7 changes to the selected chord](img/chords-window.png)
+The page of the song shows the chords under the names of its parts. The tab **Chords** in the drawer has the chords of the chosen part, one card for each.
 
-The line above the list gives the name of the progression, the number of chords, and how many beats of the section they fill. If other scenes use the progression too, the line gives their number. A change here changes them all.
+A click on a card plays the chord. **Next** has chords that often follow the last one, and a click adds one. **Where they play** says how many parts use these chords, and which tracks move with them.
 
-On the circle, the outer ring holds the major chords and the inner ring the minor chords. A neighbour is a fifth away. The shaded chords belong to the key, and each numbered dot is a chord of the progression.
+**All the chords** opens the Chords room, which has everything else.
 
-Table: The controls at the top
+## The Chords room
 
-| Control | Function |
-| --- | --- |
-| **LOOP** | Plays the progression round and round, without the song. The button becomes **STOP**. |
-| **CIRCLE** | Shows the circle of fifths and the list. This view is the default. |
-| **TONNETZ** | Shows a map on which each triangle is a chord and each corner is a note. |
-| **BOTH** | Shows the circle and the map together. |
-| **VOICES** | Shows the notes that each chord uses. |
-| **SETS** | Replaces the chords with a well-known progression, such as a 12-bar blues. |
-| **PROGRESSION** | Chooses another progression of the song for this section, makes a copy for this section alone, or gives this one to all sections. |
-| **OWN COPY** | Makes a copy of the progression for this section alone. It appears when the progression is shared. |
+![The Chords room: 1 the part, 2 the key, 3 the scale, 4 plays the chords round, 5 ready progressions, 6 a chord, 7 its length, 8 the notes of each chord, 9 what a click on a chord does, 10 the circle of fifths, 11 the lattice, 12 the chords that fit, 13 the chosen chord](img/chords-window.png)
 
-Table: The key and the mode, under the circle
+The chords of the part stand in a row at the top, with their notes as lines under them. Below are three pictures of all the other chords. The blue ones belong to the progression, and the pale yellow ones to the key.
+
+On the circle, the outer ring has the major chords and the ring inside it the minor chords. A neighbour is a fifth away. On the lattice, each corner is a note and each triangle is a chord of three of them. Two triangles that share a side share two notes.
+
+Table: The controls of the Chords room
 
 | Control | Function |
 | --- | --- |
-| The mode button | Shows the key, the mode and its notes. Its list sets the scale of the song. The notes of the patterns stay as they are, and the chords move to the degrees of the new scale. |
-| The arrow to the left | Moves the whole song down a fifth, with its notes. The button has the name of the new key. |
-| The arrow to the right | Moves the whole song up a fifth, with its notes. |
+| **Hear them round** | Plays the chords round and round, without the song. |
+| **Known progressions** | Puts a well-known progression in place of the chords, such as a 12-bar blues. |
+| **Different chords for** and the name of the part | Gives the part its own copy of the chords. It is there while other parts use them too. |
+| **Hears it**, **Changes** the chord, **Adds it after** | Chooses what a click on a chord in the three pictures does. |
+| **Kind** | Sets the kind of chord, such as **Major 7** or **Sus 4**. [The chord qualities](ref/ref-chords.md) says what each one is. |
+| **Lowest note** | Sets the inversion: which note of the chord is lowest. |
+| **Bass** | Puts another note under the chord. |
+| **Held under the rest** | Holds one low note under this chord and those after it: a pedal. |
+| **Root below** | Adds the root an octave lower. |
+| **Repeat it** | Puts a copy after the chord. |
 
-Table: The controls in the list
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| The number | Drag | none | Puts the chord in another place. |
-| Name | Button | none | Selects the chord and plays it. |
-| Keyboard | none | none | Shows the notes of the chord. |
-| Quality | [the chord qualities](ref/ref-chords.md) | the chord of the scale | Sets the kind of chord, such as **MAJ7** or **SUS4**. |
-| **−**, **+** | 1 to 64 beats | 4 beats | Changes the length by a beat, or by 2 beats with Shift. |
-| The cross | Button | none | Removes the chord. |
-| **CHORD** | Button | none | Adds the chord that most often follows the selected chord. |
-
-Table: The controls of the selected chord
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **DUPLICATE** | Button | none | Puts a copy after the chord. |
-| **Lowest note** | **ROOT**, **1ST**, **2ND**, **3RD** | **ROOT** | Sets the inversion: which note of the chord is lowest. **3RD** is there for chords of four notes. |
-| **Move** | **SEMITONE** or **FIFTH**, down or up | none | Moves the chord. |
-| **Add what often follows** | Up to 5 chords | none | Adds the chord you click after this one. |
-| **Add a near chord** | 3 chords | none | Adds a chord that you reach by moving one note. The section on neighbour chords explains the three. |
-| **BASS NOTE** | OFF, or 12 notes | OFF | Puts another note under the chord. |
-| **LOW ROOT** | ON, OFF | OFF | Adds the root an octave lower. |
-| **HOLD A NOTE** | OFF, or 12 notes for 1 to 8 chords | OFF | Holds one low note under several chords: a pedal. |
-| **AUTO VOICING** | Button | none | Gives the octaves back to the program. It appears when you have moved a note of the chord. |
-
-**BASS NOTE**, **LOW ROOT** and **HOLD A NOTE** are in the fold named **BASS**.
-
-Table: The commands under CHANGE ALL CHORDS
-
-| Command | Function |
-| --- | --- |
-| **SEMITONE**, **FIFTH** | Moves every chord down or up by a semitone or a fifth. |
-| **C ↔ Am** | Changes every chord to its relative. |
-| **C ↔ Cm** | Changes every chord between major and minor on its own root. |
-| **REVERSE** | Reverses the order. |
-| **ROTATE** | Moves the first chord to the end. |
-| **HALF**, **DOUBLE** | Halves or doubles every length. |
-| **CLEAR** | Removes every chord. |
+The line under the name of the chosen chord says which of its notes are outside the key, and how far the notes move to the next chord.
 
 ## Writing a progression
 
-To open the chord window:
+To write a progression for one part:
 
-1. Find the **CHORDS** row on the timeline.
-2. Click a chord of the section.
-   The chord window opens with that chord selected.
-
-To write a progression from nothing:
-
-1. If other sections must keep their chords, click **OWN COPY**.
-   The line above the list no longer says that the progression is shared.
-2. Open **CHANGE ALL CHORDS** and click **CLEAR**.
-   The list says that it has no chords.
-3. Click a chord on the circle for each chord that you want, in order.
-   Each click adds a chord of 4 beats and plays it.
-4. Click **LOOP**.
-   The progression plays round and round.
+1. Open the [Chords room](#room:harmony/in).
+2. Choose the part in the first menu.
+3. Press **Different chords for** that part, if it is there.
+   The other parts now keep their chords.
+4. Press **Adds it after**.
+5. Click a chord on the circle, or one under **Chords that fit**.
+   It appears after the chosen chord, and is chosen itself.
+6. Press **Hear them round**.
+   The chords play round and round.
 
 To change one chord:
 
-1. Click the name of the chord in the list.
-   The row is outlined, and the chord plays.
-2. Choose a quality from the menu beside the keyboard.
-3. Click **1ST** under **Lowest note**.
+1. Click the chord in the row at the top.
+   Its notes and its kind appear at the right.
+2. Choose another kind, such as **Minor 7**.
+3. Choose **1st** under **Lowest note**.
    The third of the chord is now the lowest note.
-4. Click **+** in the row to make the chord a beat longer.
+4. Drag the right edge of the chord to make it longer.
 
-You can also drag a numbered dot to another chord on the circle. Drag the small yellow dot round the numbered one to change the length.
+Drag the chord itself to put it in another place. **Remove** takes it out.
 
 ## Changing the key
 
 To move the song to another key:
 
-1. Click **CIRCLE**.
-2. Drag from the middle of the circle to a chord.
-   The key and scale under the circle change, and the notes move to the new key.
+1. Open the Chords room.
+2. Choose the key in the menu beside the part.
+   The chords and the notes of the whole song move to the new key.
 
-Shift-click a chord on the circle for the same result. The key button in the top bar has the same choices as a menu.
+The menu after it changes the scale. The chords and the notes then go to the same steps of the new scale.
 
 ## Moving one voice of a chord
 
-The program chooses the octave of each note so that the hand moves as little as possible. The **VOICES** view shows its choice. A green line joins a note that stays, and a dashed blue line joins notes that move.
+The program chooses the octave of each note so that the hand moves as little as possible. The lines under the chords show its choice.
 
 To choose a note yourself:
 
-1. Click **VOICES**.
-2. Drag a note up or down.
-   The button at the top of that chord now says **YOURS**.
-3. Click **YOURS** to give the choice back to the program.
-   The button says **AUTO** again, and the notes go back.
-
-The **HOLD** row at the bottom of this view holds a low note. Click under a chord to hold its root for up to four chords. Click again to remove it.
+1. Click the chord in the row at the top.
+   Its lines have the names of the notes.
+2. Drag a line up or down.
+   The other notes stay where they are.
+3. Press **Smooth voices** to give the choice back to the program.
 
 ## How a track follows the chords
 
-A pattern is written over the first chord, which is the home chord. When the chord changes, a track that follows moves its notes. The Studio shows the choice as **DEGREE** and **OFF** in the **OPS** view of a track. [`track.follow`](ref/cmd-track.md#track-follow) sets all four.
+A pattern is written over the first chord, which is the home chord. When the chord changes, a track that follows moves its notes. **How each sound follows**, at the foot of the Chords room, has a menu for each track.
 
 Table: The ways a track can follow
 
-| Value | Function |
+| Choice | Function |
 | --- | --- |
-| OFF | Plays the notes as written. Drums start with this value. |
-| DEGREE | Moves the notes by steps of the scale, so that they stay in the key. Other tracks start with this value. |
-| SEMITONE | Moves every note by the same number of semitones as the root. |
-| CHORD TONES | Moves each note to a note of the chord. |
+| **As written** | Plays the notes as written. Drums always do. |
+| **In the scale** | Moves the notes by steps of the scale, so that they stay in the key. |
+| **By semitones** | Moves every note by the same number of semitones as the root. |
+| **Chord notes** | Moves each note to a note of the chord. |
+
+**Make every sound follow**, on the tab **Chords**, sets all the tracks at once. In a script, [`track.follow`](ref/cmd-track.md#track-follow) sets one.
 
 ## In SPL
 
@@ -266,10 +225,10 @@ say names
 
 ## Notes
 
-- A progression repeats when it is shorter than its section.
-- **HALF** and **DOUBLE** keep the order of the chords and change only their lengths.
-- A chord outside the scale is allowed. A track set to DEGREE still moves by steps of the scale.
-- The window holds up to 64 chords in a progression.
+- A progression repeats when it is shorter than its part of the song.
+- A chord outside the scale is allowed. A track set to **In the scale** still moves by steps of the scale.
+- A progression has up to 64 chords.
+- The commands for chords do more than the room: they reverse a progression, halve its lengths or move it by a fifth.
 
 ## Related topics
 

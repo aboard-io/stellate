@@ -10,7 +10,8 @@ You make a song of 16 bars with drums, bass and power chords. By the end you can
 
 ## Before you start
 
-- Run the cells in order.
+- Press the button under each cell in order. A cell that makes a sound has **Hear**, and the others have **Run**.
+
 - Know that a bar has 16 steps, and that a beat is four of them.
 
 ## Make the backbeat
@@ -83,7 +84,7 @@ Listen for the guitar at bar 9. To compare, rest the drums instead: change the f
 
 ## Where to go next
 
-- [The lessons on drums](#/open/course/drums/2): write a backbeat, and have it checked.
+- [The lessons on drums](#course:drums/in): lesson 2 is the backbeat. Write a backbeat, and have it checked.
 - [Follow along: The return](play-return.md): another song that uses a rest.
 - [Chords](chords.md): how chords are built.
-- [Timeline](timeline.md): sections in the Studio.
+- [Timeline](timeline.md): the parts of a song in the window.

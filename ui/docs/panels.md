@@ -243,7 +243,7 @@ note.add notes=line_
 line_
 ```
 
-Move "Octaves" and compare the notes under the cell. **OPEN IN THE TIMELINE** makes the result your song.
+Move "Octaves" and compare the notes under the cell. **Use as the song** makes the result your song.
 
 To change the notes of a pattern each time it plays, and to leave the notes themselves as they are, write [a mangle](spl-mangles.md).
 

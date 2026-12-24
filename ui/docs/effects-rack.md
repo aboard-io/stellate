@@ -2,73 +2,82 @@
 
 <!-- guide -->
 
-An insert is an effect that the whole sound of one track goes through. A track, a bus and a drum pad each have places for inserts, which work one after another.
+An insert is an effect that the whole sound of one track goes through. A track, a group and a drum pad each have places for inserts, which work one after another. The tab **Effects** in the drawer holds the ones of the chosen track.
 
 ## Purpose
 
-Use an insert for an effect that belongs to one track: a compressor on a bass, a distortion on a lead, a tremolo on a chord. For a room or an echo that several tracks share, use [a send](mixing.md) instead. For a change that should happen in one bar only, use [a transition](timeline.md) or [automation](automation.md).
+Use an insert for an effect that belongs to one track: a compressor on a bass, a distortion on a lead, a tremolo on a chord. For a room or an echo that several tracks share, use [a shared effect](mixing.md#sharing-an-effect-between-tracks) instead. For a change that should happen in one bar only, use [a transition](timeline.md) or [automation](automation.md).
 
-This chapter explains the rack of a track, and then plays the effects by kind, so that you can compare them. [The effect types](ref/ref-inserts.md) lists every effect with its settings, ranges and defaults.
+This chapter explains the effects of a track, and then plays them by kind, so that you can compare them. [The effect types](ref/ref-inserts.md) lists every effect with its settings, ranges and defaults.
 
 ## The inserts of a track
 
-![The Sound & Mix view: 1 the insert's switch, 2 its effect, 3 its picture, 4 its mix, 5 its settings, 6 the cross that removes it, 7 an empty place, 8 the equaliser, 9 the pan and width, 10 the sends](img/effects-rack-inserts.png)
+![The tab Effects with two effects: 1 the equaliser, 2 the chain, 3 an effect in the chain, 4 the menu Ducked by, 5 the box of an effect, 6 its switch, 7 the cross that removes it](img/effects-rack-inserts.png)
 
-The inserts are in the [Sound & Mix](#/track/2?rows=2.sound) view of a track, under its sound. The sound goes through them from left to right, and then through the equaliser, the volume and the sends. A track has three places, a bus three, and a drum pad one.
+The sound goes through the effects from left to right, and then through the equaliser, the level and the sends. A track has three places, a group three, and a drum pad one.
 
 Table: Controls of an insert
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| Square switch | ON, OFF | ON | Bypasses the effect. The card then says **Off**. |
-| Name | [The effect types](ref/ref-inserts.md) | None | Chooses the effect. |
-| Picture | Drag | From the effect | Shows what the effect does. [The square](pictures.md#the-picture-on-an-effect) changes two settings at once. |
-| **MIX** | 0 to 100% | 100%, or less for echoes and reverbs | Sets how much of the effect is heard. |
-| Settings | 0 to 100, or a list | From the effect | Sets the effect. |
-| Mode | The modes of the effect | The first | Shows the mode, and goes to the next one. Only some effects have it. |
+| **On** | ON, OFF | ON | Turns the effect on and off. |
 | Cross | Button | None | Removes the effect. |
+| **Amount** | 0 to 100 | 100, or less for echoes and reverbs | Sets how much of the effect is heard. |
+| Knobs and menus | 0 to 100, or a list | From the effect | Set the effect. [The effect types](ref/ref-inserts.md) lists them. |
+| **Ducked by**, **Second input** | A track, or a drum | **Itself**, **Nothing** | Chooses the sound that the effect listens to. Only some effects have it. |
+
+Each effect is also a card on the page of the song, in the folder **Effects**. Double-click it to fill the window with its knobs.
 
 ## Adding an effect
 
 To add an effect to a track:
 
-1. Click the fourth of the four buttons under the name of the track, **Sound & Mix**.
-   The row shows the sound of the track, and its mix with **INSERT 1**, **INSERT 2** and **INSERT 3**.
-2. Click **INSERT 1**.
-   A menu shows the kinds of effect.
-3. Choose **Distortion > DRIVE**.
-   A card with the settings of the effect appears.
-4. Drag **DRIVE** on the card while the track plays.
+1. Click the head of the track.
+2. Open the tab **Effects**.
+3. Click **Add an effect**.
+   A menu shows the effects by kind.
+4. Choose **Drive**, under **Colour**.
+   A box with the settings of the effect appears.
+5. Turn **Drive** in the box while the track plays.
    The sound becomes rougher.
-5. Drag **MIX** to 50%.
+6. Turn **Amount** to 50.
    Half of the sound is now the original.
 
 Table: The menu of effects
 
 | Kind | Effects |
 | --- | --- |
-| **Echo** | Echoes and delays, such as **ECHO**, **PING-PONG** and **BBD**. |
-| **Room** | Reverbs, such as **HALL**, **PLATE** and **SPRING**, and **GRANULAR**. |
-| **Movement** | Effects that change again and again, such as **ENSEMBLE**, **PHASER**, **TREMOLO** and **ROTARY**. |
-| **Dynamics** | Effects that change the loudness, such as **COMPRESSOR** and **NOISE GATE**. |
-| **Filter** | Filters, such as **WAH** and **FORMANT**, and **EXCITER** and **VOCODER**. |
-| **Distortion** | Distortions, and the sound of old equipment, such as **AMP**, **TAPE** and **VINYL**. |
-| **Pitch** | **HARMONIZER**, **AUTO-TALENT**, **FREQ SHIFT** and **RING MOD**. |
-| **Width** | **DOUBLER**, **SPACE** and **WIDER**. |
-| **SPL Effects** | [Effects written in SPL](effects.md). |
+| **Space** | Reverbs, such as **Hall 16**, **Plate** and **Spring**. |
+| **Echo** | Echoes and delays, such as **Echo**, **Ping-pong** and **BBD**. |
+| **Modulation** | Effects that change again and again, such as **Ensemble**, **Phaser**, **Tremolo** and **Rotary**. |
+| **Colour** | Distortions, a filter, and the sound of old equipment, such as **Amp**, **Tape** and **Vinyl**. |
+| **Level** | Effects that change the loudness, such as **Compressor** and **Noise gate**. |
 
-To change the effect in a place, click its name and choose another. Its settings start again from their defaults.
+The last item of the menu opens a list of all the others.
+
+An effect can also come with its knobs already set. The shelf **Effects** of the finder holds them by kind.
+
+To use one of them:
+
+1. Click the head of the track.
+2. Click **Library** in the bar.
+3. Click the shelf **Effects**.
+4. Click a kind.
+5. Click an effect in the list.
+   The effect plays, and a card at the foot of the finder names it.
+6. Click the button on the card that names your track.
+   The effect is at the end of its chain.
 
 ## Comparing and removing
 
 To hear a track with and without an effect:
 
-1. Click **PLAY**.
-2. Click the square switch on the card.
-   The card turns grey and says **Off**. The track plays without the effect.
-3. Click the switch again.
+1. Press Space to play the song.
+2. Click **On** in the box of the effect.
+   The track plays without the effect.
+3. Click the button again.
 4. If the effect does not help, click the cross.
-   The place is empty again.
+   The box goes away, and the place is free again.
 
 > **Tip:** An effect often seems better only because it is louder. Lower its level setting until both states are equally loud, and then compare.
 
@@ -78,22 +87,30 @@ Table: Where to start
 
 | To do this | Use |
 | --- | --- |
-| Make a part more even | **COMPRESSOR** |
-| Make a part cut through | **DRIVE**, **EXCITER**, **TRANSIENT** |
-| Make a part wider | **DOUBLER**, **ENSEMBLE** |
-| Put a part further away | **ROOM**, **HALL**, **PLATE** |
-| Fill the gaps between notes | **ECHO**, **PING-PONG** |
-| Give a held chord a rhythm | **TRANCE GATE**, **TREMOLO** |
-| Remove noise between notes | **NOISE GATE** |
-| Lower a part when another plays | **COMPRESSOR** with [a side chain](mixing.md#lowering-one-track-when-another-plays) |
-| Make a part sound like an amplifier | **AMP** |
-| Make a part sound old | **TAPE**, **VINYL**, **LO-FI** |
+| Make a part more even | **Compressor** |
+| Make a part cut through | **Drive**, **Exciter**, **Transient** |
+| Make a part wider | **Doubler**, **Ensemble** |
+| Put a part further away | **Room**, **Hall**, **Plate** |
+| Fill the gaps between notes | **Echo**, **Ping-pong** |
+| Give a held chord a rhythm | **Trance gate**, **Tremolo** |
+| Remove noise between notes | **Noise gate** |
+| Lower a part when another plays | **Compressor** with [a side chain](mixing.md#lowering-one-track-when-another-plays) |
+| Make a part sound like an amplifier | **Amp** |
+| Make a part sound old | **Tape**, **Vinyl**, **Lo-fi** |
 
 ## Ordering the effects
 
 The order changes the result. A reverb after a distortion is a clean room around a rough sound. A distortion after a reverb makes the room rough too. The usual order is a gate or compressor, then distortion, then movement, then echo, then reverb.
 
-The Studio puts a new effect in the place that you click, and has no control that moves one. The command [`insert.move`](ref/cmd-insert.md#insert-move) moves an effect to another place or another track.
+A new effect goes to the end of the chain. The box **Order**, which a track with two effects has, shows the chain.
+
+To move an effect:
+
+1. Click its name in the box **Order**.
+2. Press the left or the right arrow key.
+   The effect changes places with the one beside it.
+
+You can also drag the name earlier or later. The command [`insert.move`](ref/cmd-insert.md#insert-move) moves an effect to another track.
 
 ## The bench
 
@@ -634,7 +651,7 @@ say join(chain, ", then ")
 
 ## In SPL
 
-The cell loads a preset for an insert. The Studio has no menu for these presets, so a script is the way to use them. [The presets library](ref/lib-presets.md) and [the Library](library.md) describe others.
+The cell loads one of the effects of the shelf **Effects** into the first place of a track. [The presets library](ref/lib-presets.md) and [the Library](library.md) describe others.
 
 ```spl alone
 track.select t=2
@@ -658,14 +675,14 @@ Table: Commands for inserts
 
 ## Notes
 
-- A song can have [a budget for its effects](limits.md#what-a-song-may-use). A new song has none. With a budget, an effect that does not fit passes its sound through unchanged, and its card says **Not heard: the effects are full**.
+- A song can have [a budget for its effects](limits.md#what-a-song-may-use). A new song has none. With a budget, an effect that does not fit passes its sound through unchanged.
 - [MULTIMODE](ref/ref-inserts.md#multimode) puts any of [the filters](filters.md) on a whole track.
 - [USER](ref/ref-inserts.md#user) runs an effect that you [wrote in SPL](effects.md).
 - [AMP](ref/ref-inserts.md#amp) models a guitar amplifier, and makes the track mono.
 
 ## Related topics
 
-- [Mixing](mixing.md) describes the sends, the buses and the side chain.
+- [Mixing](mixing.md) describes the sends, the groups and the side chain.
 - [Writing an effect](effects.md) makes an effect that is not here.
 - [The effect types](ref/ref-inserts.md) has every setting of every insert.
 - [Commands for inserts](ref/cmd-insert.md) lists the commands with their arguments.

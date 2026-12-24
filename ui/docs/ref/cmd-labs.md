@@ -2423,11 +2423,11 @@ synthbook.keep t=1 riff=true
 ```
 
 ```result
+song.bpm: was 120, now 92
+song.tracks[1].mode: was 1, now 0
 song.tracks[1].patch.name: was "INIT", now "STRING ENSEMBLE"
 song.tracks[1].patch.filter: was 1, now 0
-song.tracks[1].patch.gain: was 0, now -1.5
-song.tracks[1].patch.ops[0].wave: was 0, now 2
-and 14 more changes
+and 16 more changes
 ```
 
 See also: [`synthbook.open`](cmd-labs.md#synthbook-open), [`synthbook.play`](cmd-labs.md#synthbook-play).
@@ -2749,7 +2749,7 @@ west.keep t=2
 ```result
 song.tracks[2].patch.name: was "INIT", now "WEST DISTRIBUTOR"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.gain: was 0, now -4
+song.tracks[2].patch.gain: was 0, now 7
 song.tracks[2].patch.ops[0].wave: was 0, now 2
 and 12 more changes
 ```

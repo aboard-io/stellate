@@ -8,61 +8,65 @@ A tuning sets the exact pitch of each key. A scale chooses which keys belong to 
 
 Use a tuning to change the size of the intervals. In equal temperament, which is the default, every semitone has the same size and a major third is a little wide. Other tunings give purer thirds, or intervals that a piano does not have.
 
-To choose the keys of a song and its chords, use [chords](chords.md). To bend single notes, use the pitch lanes in [automation](automation.md).
+To choose the keys of a song and its chords, use [chords](chords.md). To bend single notes, use a pitch lane, described in [automation](automation.md#pattern-lanes).
 
 The unit is the cent. A semitone in equal temperament is 100 cents, and an octave is 1200 cents. In just intonation, a pure major third is 386 cents.
 
-## The tuning window
+## The Tuning room
 
-![The tuning window: 1 what the tuning applies to, 2 the ruler, 3 the degrees, 4 the button that plays the scale, 5 the built-in tunings, 6 the fold for Scala files](img/tunings-window.png)
+![The Tuning room: 1 the whole song or one sound, 2 the track, 3 the ready tunings, 4 plays every step, 5 a step, 6 where the step is on a piano, 7 the size of the step in cents, 8 the ratio, 9 the steps as text, 10 opens and saves files](img/tunings-window.png)
 
-The ruler shows one period of the tuning, which is an octave in most of them. The grey marks are the semitones of equal temperament, and the blue marks are the degrees of the tuning. The number under a degree is its difference from equal temperament in cents.
+The circle shows one period of the tuning, which is an octave in most of them. The marks outside are the twelve equal steps of a piano. The coloured block beside a step shows how far it is from the mark.
 
-Table: The controls of the tuning window
+A click on a step plays it. The number in the middle is the distance from the first step. The list at the right has every step in cents, and as a ratio where a small one is near.
 
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **SONG**, or the name of the track | Button | **SONG** | Chooses whether the tuning applies to the song or to the selected track. |
-| **PLAY THE SCALE** | Button | none | Plays every degree, from the lowest. |
-| The degrees | Button | none | Plays the degree. |
-| The built-in tunings | [the list of tunings](ref/ref-tunings.md) | **EQUAL** | Sets the tuning. |
-| **THE SONG'S** | Button | ON | Gives a track the tuning of the song. It appears when the window tunes a track. |
-| **SCALA FILE** | Fold | closed | Shows the tuning as text, and the three commands for files. |
-| **USE THIS TEXT** | Button | none | Uses the text in the field as the tuning. |
-| **OPEN A FILE** | Button | none | Opens a Scala file or a keyboard file from your computer. |
-| **SAVE AS A FILE** | Button | none | Saves the tuning as a Scala file. |
-
-Table: The built-in tunings
+Table: The ready tunings
 
 | Group | Tunings | What they are |
 | --- | --- | --- |
-| **Twelve notes** | **EQUAL**, **JUST**, **PYTHAGOREAN**, **MEANTONE** | Twelve notes to the octave, as in most Western music. |
-| **Other numbers of equal steps** | **19 EQUAL**, **24 EQUAL**, **31 EQUAL**, **BOHLEN-PIERCE** | Equal divisions into other numbers of steps. The last one divides an octave and a fifth into 13. |
-| **Maqam and dastgah** | **RAST**, **BAYATI**, **SHUR**, **HOMAYUN**, **CHAHARGAH** | Modes of Arab and Persian music, with intervals between a semitone and a tone. |
-| **Gamelan** | **SLENDRO**, **PELOG** | The five-note and seven-note tunings of Java and Bali. Real gamelans differ from one another. |
+| **Keyboard** | **Twelve equal**, **Just**, **Pythagorean**, **Meantone** | Twelve notes to the octave, as in most Western music. |
+| **More steps** | **19 equal**, **24 equal**, **31 equal**, **Bohlen-Pierce** | Equal divisions into other numbers of steps. The last one divides an octave and a fifth into 13. |
+| **Maqam and dastgah** | **Rast**, **Bayati**, **Shur**, **Homayun**, **Chahargah** | Modes of Arab and Persian music, with intervals between a semitone and a tone. |
+| **Gamelan** | **Slendro**, **Pelog** | The five-note and seven-note tunings of Java and Bali. Real gamelans differ from one another. |
 
 ## Choosing a tuning
 
 To change the tuning of the song:
 
-1. Click the key button in the top bar, which shows the key and scale.
-2. Choose the second **Tuning**, near the foot of the menu.
-   The tuning window opens. The first **Tuning** in the menu is a list of the built-in tunings.
-3. Click **JUST**.
-   The ruler moves, and the top bar shows the name of the tuning after the scale.
-4. Click a degree to hear it.
+1. Open the [Tuning room](#room:tuning/in), or press **Tuning** on the tab **Chords**.
+2. Click **Just**.
+   The steps move away from the marks of the piano.
+3. Click a step to hear it.
+4. Press **Play the steps** to hear them all.
 
 To give one track a tuning of its own:
 
-1. Select the track on the timeline.
-2. Open the tuning window.
-3. Click the name of the track, beside **SONG**.
-   **THE SONG'S** appears before the built-in tunings.
-4. Click a tuning.
+1. Press **One sound** at the top of the room.
+2. Choose the track in the menu beside it.
+3. Click a tuning.
    The rest of the song keeps its own tuning.
-5. Click **THE SONG'S** when the track must follow the song again.
 
-## Making a tuning from text
+**Same as the song** makes the track follow the song again.
+
+## Making a tuning of your own
+
+To make a tuning by hand:
+
+1. Click a ready tuning that is close to the one you want.
+2. Drag a step round the circle.
+   Its number in the list changes.
+3. Type a number of cents in the list for an exact size.
+
+To type a whole tuning:
+
+1. Click the field under **Or type them all**.
+2. Type the steps with spaces between them, such as `9/8 5/4 3/2 5/3 2/1`.
+3. Press **Use these steps**.
+   The circle shows a tuning with five steps.
+
+The last step is the period, usually `2/1`. A value with a slash is a ratio, and a number is a size in cents.
+
+## Opening a Scala file
 
 Scala is a text format for tunings. The first line that is not a comment is a description. The next line is the number of notes, and then each note has a line. A value with a full stop is in cents, and other values are ratios. The last note is the period, usually `2/1`.
 
@@ -78,14 +82,14 @@ five notes
 2/1
 ```
 
-To use a tuning written as text:
+To use a tuning from a file:
 
-1. Open the tuning window.
-2. Click **SCALA FILE**.
-   The text of the tuning and three buttons appear.
-3. Replace the text in the field with your own.
-4. Click **USE THIS TEXT**.
-   The ruler shows the new degrees, and the description becomes the name of the tuning.
+1. Open the Tuning room.
+2. Press **Open a Scala file**.
+3. Choose a file with the ending `.scl`.
+   The circle shows its steps, and its description becomes the name of the tuning.
+
+**Save as Scala** saves the tuning that shows, for another program.
 
 A Scala file can be up to 64 KiB. A keyboard file, with the ending `.kbm`, says which key plays which degree.
 

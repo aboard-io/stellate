@@ -6,40 +6,115 @@ A modular rack is an instrument made of modules that cables join. Each module do
 
 ## Purpose
 
-Use a rack to build a sound whose parts and order you choose. The racks are in the [library, under RACK](#/rack). A rack can also be written as a script, and it then plays a track of the song.
+Use a rack to build a sound whose parts and order you choose. A rack plays a track of the song. A rack can also be [written as a script](#in-spl).
 
-<!-- to write: The rack page: the racks to choose from, the bar of buttons, the panels, the keyboard -->
-## Opening the racks
+Some racks are cases in which you can move every module. Others are one machine with a fixed panel, such as Walnut, and you turn its knobs.
 
-To see the racks:
+## Opening a rack
 
-1. Click **LIBRARY** in the bar at the top.
-2. Click **RACK**.
-   The page of the racks opens.
+To open a rack and play it:
 
-<!-- to write: Choosing a rack and playing it from the keys -->
-<!-- to write: Patching: connecting two jacks, moving a cable, removing a cable -->
-<!-- to write: Turning a knob, and connecting a value to an LFO of the track -->
-<!-- to write: Modules: adding, moving and removing a module, and its cost -->
-<!-- to write: Sequencers, triggers and clocks in a rack -->
-<!-- to write: Putting a rack on a track of the song, and keeping its notes -->
-<!-- to write: The figure of a rack, and the table of its controls -->
+1. Click **Library** in the bar.
+2. Click **Racks**.
+   The groups appear, such as **Eurorack** and **Walnut**.
+3. Click a group.
+4. Click a rack, for example **Acid case** in **Eurorack**.
+   The rack opens on a new track of the song.
+5. Click a key of the keyboard at the foot.
+   You hear the rack. **Hold** keeps a key down until you play another.
+
+**Close** in the bar goes back to the song, and the track stays there. Its notes are in the tab **Notes**, as for any other track. Undo takes the track out.
+
+![A rack in its case: 1 the kinds of rack, 2 the patch, 3 the track that it plays, 4 opens the modules, 5 shows the cables, 6 the size of the picture, 7 an output, 8 an input, 9 the keyboard](img/racks-page.png)
+
+Table: The bar of a rack
+
+| Control | Function |
+| --- | --- |
+| The names at the top | Go to another kind of rack. |
+| The name of the patch | Shows the patches of this rack, to choose another. |
+| **Track** | Chooses the track that has the rack. |
+| **CUBE** | Puts eight patches of the rack on the corners of a [cube](cubes.md). The rack then plays a mixture of them. |
+| **SLOTS** | Lets the rack hear another track, or adds up to three more sounds beside it. |
+| **MODULES** | Shows the modules that you can add. |
+| **CASE** | Sets the size of the case and its power supply. |
+| **SAVE** | Keeps the rack under a name, and shows it as a script. |
+| **JUICE** | Adds what a real rack does to a sound: drive, a fuller bass and oscillators that drift. |
+| **Colour** | Chooses the colour of the panels. |
+| **CABLES** | Shows the cables or hides them. |
+| **FIT** | Shows the whole rack. |
+| **UNDO** | Takes back the last change to the rack. |
+| **START AGAIN** | Puts the patch back as it came. |
+
+A rack with one fixed panel has fewer of these buttons.
+
+## Turning a knob
+
+Drag a knob up or down to turn it. Hold Shift for small steps. A double click puts it back, and a value that you type replaces the old one. The value appears over the knob while the pointer is on it.
+
+A switch or a button of a sequencer changes with a click.
+
+## Connecting modules with cables
+
+A jack is a hole for a cable. The name of an output stands on a small plate, and the name of an input does not. An output can have several cables. An input takes one.
+
+To run a cable:
+
+1. Click an output, such as **SINE** on an LFO.
+   The line over the rack says that a cable is in your hand.
+2. Click an input, such as **PWM** on an oscillator.
+   The cable joins the two, and the number of cables goes up by one.
+
+You can also drag from the output to the input.
+
+To take a cable out:
+
+1. Click the input that has the cable.
+   The cable is in your hand.
+2. Click an empty place in the case.
+   The cable is gone. A click on another input moves it there instead.
+
+The colours of the cables say what they carry: red for sound, yellow for a control voltage, and blue for gates and triggers.
+
+## Adding and removing modules
+
+To add a module to a case:
+
+1. Click **MODULES**.
+   A list of modules opens at the right.
+2. Click a kind, such as **Filters**, or write a word in **Find a module**.
+3. Click a module.
+   It goes into the first free place in the case, with no cables.
+4. Click **MODULES** again to close the list.
+
+To move a module or to take it out:
+
+1. Click the name at the top of the module.
+   Buttons for this module appear in the bar.
+2. Click an arrow to move it, or **TAKE OUT** to remove it.
+
+**UNDO** brings a module back with its cables.
+
+A module takes room, power and work. Under each row, **HP** is the width that is used, and the other numbers are the depth and the current. The bar **Voice** at the right shows how much of one voice the rack uses. A module that does not fit is not added, and the line over the rack says why.
 
 ## Sending parts of a rack to the mixer
 
-The module **AUX OUT** has four more outputs, each in stereo with a level. Each one can go to its own bus in the mixer, where it has a level, an equaliser, effects and sends.
+The module **AUX OUT** has four more outputs, each in stereo with a level. Each one can go to a [group](tracks.md#sending-tracks-through-a-group) of its own in the mixer, where it has a level, an equaliser, effects and sends.
 
-To give each drum of a rack its own bus:
+To give each drum of a rack its own group:
 
-1. Open the rack **Buttons apart**.
+1. Open the rack **Buttons apart** in **Eurorack**.
    Its kick, snare and hats have a cable to outputs 1, 2 and 3.
-2. In the bar above the rack, set **Out 1** to **New group**.
-3. Do the same for **Out 2** and **Out 3**.
-   The mixer has three more buses, one for each drum.
+2. Choose **New group** beside **Out 1** in the bar of the rack.
+3. Choose **New group** beside **Out 2**.
+4. Choose **New group** beside **Out 3**.
+5. Click **Close**.
+6. Click the tab **Mix** in the drawer.
+   There are three new strips, one for each drum.
 
 An output set to **Main** plays with the rest of the rack. All of them start there. The bar shows only the outputs with a cable.
 
-The effects, the equaliser and the volume of the track do not change an output that goes to a bus. **M** and **S** on the track do. A song has up to four buses.
+The effects, the equaliser and the level of the track do not change an output that goes to a group. **M** and **S** on the track do. A song has up to four groups.
 
 ## In SPL
 
@@ -70,7 +145,7 @@ phrase.put t=1 bar=1 bars=1 text="a1@4 a1@2 a2@2 c2@4 g1@4"
 
 Listen for the filter, which opens at the start of each note and closes again.
 
-`track.auxOut` sends an output of a rack to a bus. `k` is the output, from 0 to 3, and `value` is the bus. Zero is the main output of the rack.
+`track.auxOut` sends an output of a rack to a group. `k` is the output, from 0 to 3, and `value` is the group. Zero is the main output of the rack.
 
 ```spl
 group.add
@@ -78,12 +153,12 @@ track.auxOut t=1 k=0 value=1
 say song.tracks[1].auxOut
 ```
 
-<!-- to write: A table of the functions for a rack, and the cabinets that a script can open -->
+[The rack library](ref/lib-racks.md) has a function for each module and for the cables. **SAVE** in the bar of a rack shows the same patch as text, and **Use this SPL** puts a changed text back in the rack.
 
 ## Related topics
 
 - [The sound of a track](sound.md): sounds made from four operators.
-- [Mixing](mixing.md): the buses.
+- [Mixing](mixing.md): the groups.
 - [The rack library](ref/lib-racks.md): the functions that make modules and cables.
 - [Filters](filters.md): the filter that every track has.
 - [Modulation](modulation.md): LFOs and envelopes outside a rack.

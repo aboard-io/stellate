@@ -98,6 +98,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `sampleLoops` | object, open | none | Loop points moved for this song: a sample's name and its start and end |
 | `importEra` | whole number, 0 to 4 | 0 | The conversion that a brought in sample takes: 0 none, then the list in [Samples](samples.md) |
 | `labs` | object | none | What the labs of the Studio are set to, by the name of the lab: see [Lab commands](ref/cmd-labs.md). The engine does not read it |
+| `midiKnobs` | object, open | none | The settings of the song that follow a MIDI controller: the number of the controller, and the place of the setting. See [MIDI](midi.md) |
 | `machine` | object | none | The cards, the converter and the effects processor: see [Machine](#machine) |
 | `limits` | object, or `null` | none | What the song may use, each a number and left out for no limit: see [Limits of the song](#limits-of-the-song) |
 | `mixWas` | object, open, or `null` | none | What the console set on the whole song, and what was there before it. The Studio writes it, and the engine does not read it |
@@ -330,6 +331,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `mic` | object, or `null` | none | The microphone chosen for it, and how far away it is, in metres. The engine does not read it |
 | `mixWas` | object, open, or `null` | none | What the song's console set on this track, and what was there before it. The Studio writes it, and the engine does not read it |
 | `kindWas` | object, open, or `null` | none | The last sound the track had of each other kind, by the name of the kind. The Studio writes it, and the engine does not read it |
+| `midiKnobs` | object, open | none | The settings of the track that follow a MIDI controller: the number of the controller, and the place in the track |
 | `vid` | whole number, 0 to 4 | 0 | The video layer that the notes play: 0 none |
 | `clips` | list, 0 to 256 objects | empty | The recordings of an AUDIO track: see [Audio clip](#audio-clip) |
 | `comps` | list, 0 to 64 objects | empty | The comps of an AUDIO track: see [Comp](#comp) |
@@ -859,6 +861,7 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 | `mangles` | list, 0 to 16 objects | empty | The mangles, in order: see [Mangle](#mangle) |
 | `lanes` | list, 0 to 32 objects | empty | The lanes: see [Lane](#lane) |
 | `subs` | list, 0 to 8 objects | empty | The sub patterns: see [Sub](#sub) |
+| `shaped` | object, open, or `null` | none | What the page of shaped rhythms made the notes from, so that it can go on. The engine does not read it |
 
 ## Note
 

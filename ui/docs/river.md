@@ -1,7 +1,7 @@
 # River
 <!-- tutorial -->
 
-RIVER is the song that opens when the Studio starts for the first time. This tutorial shows how the song is built, and makes a short song of the same shape with four tracks of its own.
+RIVER is the song that opens when STELLATE starts for the first time. This tutorial shows how the song is built, and makes a short song of the same shape with four tracks of its own.
 
 ## What you make
 
@@ -33,16 +33,14 @@ Table: The tracks of RIVER
 
 To hear the wait in the song itself:
 
-1. Open [the songs of the Library](#/library/songs).
-2. Click **RIVER** in the list.
-   The pane on the right shows what the song is.
-3. Click **LOAD SONG**.
-   RIVER replaces the open song, and the timeline opens.
-4. Click bar 29 in the **BARS** row.
-5. Click **PLAY**.
+1. Open [the songs of the Library](#songs.demo-songs).
+2. Click **River**.
+   RIVER replaces the open song.
+3. Click the first **Chorus** in the line of parts over the tracks.
+4. Press Space.
    The chorus starts. At bar 37 the melody comes in.
 
-The script of the song is in [the source of RIVER](#/source/songs/river). It has the notes as lists, in the form that [The song format](song-format.md) describes.
+The script of the song is in [the source of RIVER](#spl:songs/river/in). It has the notes as lists, in the form that [The song format](song-format.md) describes.
 
 ## 1. The round of chords
 

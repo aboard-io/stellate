@@ -16,9 +16,10 @@ Table: The kinds of source
 
 | Source | Movement |
 | --- | --- |
-| Low-frequency oscillator | Repeats a slow wave. The Studio shows three for each track, **L1** to **L3**. A script has a fourth. |
+| **Wave 1** to **Wave 4** | Repeats a slow wave. A wave is also called a low-frequency oscillator, or LFO. |
 | Envelope | Runs once for each note. |
-| Performance | Follows how a note is played: its velocity, its pressure, its slide along the key, its bend, or the modulation wheel. |
+| **How hard**, **Which key**, **Pressure**, **Finger slide**, **Pitch bend**, **Mod wheel** | Follows how a note is played. |
+| **Chance** | Gives a new value to each note. |
 | Path | Moves through a list of places, in three directions at once. |
 
 A destination is a control of the sound or the mix. A sound has up to 32 routes, and one source can have several. Several routes to one destination add up.
@@ -27,83 +28,63 @@ A destination is a control of the sound or the mix. A sound has up to 32 routes,
 
 ## The oscillator window
 
-![The oscillator window: 1 the waves of the track, 2 the three oscillators, 3 the wave as it runs, 4 the shapes, 5 the timing buttons, 6 the length of a cycle, 7 the depth, 8 the delay, 9 a route, 10 new routes, 11 a control that is modulated](img/modulation-lfo.png)
+The waves of a track are drawn in the strip under its notes. Double-click the strip to go near it: the waves then stand on the bars of the song, with their controls beside them.
 
-Click one of the three small waves at the head of a track to open the window. Press Escape to close it.
-
-Table: Controls of an oscillator
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **L1**, **L2**, **L3** | Button | **L1** | Chooses the oscillator. |
-| Shape | 12 shapes | **SINE** | Sets the shape of the wave. |
-| **SYNC**, **FREE** | SYNC, FREE | SYNC | Follows the tempo, or runs at a rate in hertz. |
-| Length | 1/32 to 16 BARS | 1/4 | Sets the length of a cycle in time with the song. |
-| **RATE** | 0.02 to 82 Hz | 0.53 Hz | Sets the speed when **FREE** is on. |
-| **RETRIG** | ON, OFF | ON | Starts the wave again with each note. |
-| **BI**, **UNI** | BI, UNI | BI | Moves the destination both ways from its setting, or one way only. |
-| **DEPTH** | 0 to 100% | 100% | Sets the size of the wave. |
-| **DELAY** | 0 to 5000 ms | 0 ms | Waits after the start of a note before the wave comes in. |
-| Route | −100 to 100% | 60% from a button, 65% from a drag | Sets how far the destination moves. |
-
-Table: The shapes
-
-| Shape | Movement |
-| --- | --- |
-| **SINE**, **TRI** | Goes up and down smoothly. |
-| **SAW+**, **SAW−** | Rises and then jumps back, or falls and then jumps back. |
-| **SQR**, **PULSE** | Changes between two values. **PULSE** is high for a shorter time. |
-| **S&H** | Jumps to a new random value. |
-| **SMOOTH**, **GLIDE** | Moves between random values without a jump. |
-| **BOUNCE**, **EXPO** | Falls as a ball that bounces, or falls quickly and then slowly. |
-| **CUBE** | Takes its shape from [a wave cube](cubes.md), with a place that you set. |
-
-## Modulating a control
+![A wave on the place of a sound: 1 adds a wave, 2 what the wave moves, 3 its shape, 4 its length in time with the song, 5 its amount, 6 the wave on the bars](img/modulation-lfo.png)
 
 To make a filter open and close once in each bar:
 
-1. Open the [Sound & Mix](#/track/2?rows=2.sound) view of a track.
-2. Drag the first wave at the head of the track onto the **CUT** knob.
-   A blue arc on the knob shows the movement. The amount is 65%.
-3. Click the same wave.
-   The oscillator window opens, with **CUTOFF** in the list of routes.
-4. Click **1 BAR**.
-   The wave in the window takes one bar.
-5. Drag **CUTOFF** to set how far the filter moves.
-   A negative amount turns the movement upside down.
+1. Double-click the strip under the notes of the track.
+2. Press **Wave**.
+3. Choose **Bright**.
+   A wave appears in the strip.
+4. Choose 1 bar in the menu **In time**.
+   The wave now takes one bar.
+5. Turn **Amount** to set the size of the wave.
+6. Press the play button.
+   The filter opens and closes with the wave.
 
-The window also has a button for each common destination, such as the cutoff and the pitch. The cross beside a route removes it.
+The other controls of the wave are further down: where in the wave a note starts, a delay before it comes in, and a drawing in steps. The menu of the wave, the button with three dots, removes it.
 
-> **Tip:** For vibrato, choose **FREE**, set **RATE** to about 5 Hz, and give **PITCH** a very small amount.
+> **Tip:** For vibrato, put a wave on **Pitch**, leave **In time** at **Free**, and keep the amount small.
 
-A wave can also be dropped on the points of the equaliser, on a send, and on the pan and the width. The waves at the heads of the other rows move the controls of those rows, such as the effects and the master.
+[The shapes and rates](ref/ref-lfo.md) lists every shape and every length.
+
+## Joining a source to a control
+
+The box **What moves what**, on the tab **Sound**, lists every route of a sound: what moves it, the control that moves, and how far.
+
+![The box What moves what: 1 adds a route, 2 what moves the control, 3 the control that moves, 4 how far, 5 removes the route](img/modulation-routes.png)
+
+To make loud notes brighter:
+
+1. Open the tab **Sound** of the track.
+2. Move along the drawer to the box **What moves what**.
+3. Press **Add**.
+   A menu shows the parts of the sound.
+4. Choose **Cutoff** under **Filter**.
+   A route appears, with a wave as its source.
+5. Choose **How hard** in the first menu of the route.
+6. Drag the slider of the route to 60.
+   Loud notes now open the filter further than soft ones.
+
+A slider to the left of the middle turns the movement upside down. **More** has **Only as much as** for each route. It names a second source, which sets how much of the first one passes.
 
 ## Shaping each note with an envelope
 
-The sound has two envelopes in the Studio. **AMP** sets the loudness of a note from its start to its end. **FLT** moves the cutoff of the filter.
+An envelope is a shape that runs once for each note. Every voice of a sound has one for its loudness, the filter has one, and a sound has one that is free to move anything.
 
 To make a plucked sound:
 
-1. Open the Sound & Mix view of the track.
-2. Under **AMP**, drag the first point to the left.
-   The attack becomes shorter. The line below the graph shows the times.
-3. Drag the sustain point down to the bottom.
+1. Open the tab **Sound** of the track.
+2. Drag **Attack** down in the box **Shape**.
+   The note starts at once.
+3. Drag **Hold** down to 0.
    The note fades even while the key is held.
-4. Under **FLT**, raise **AMT**.
+4. Turn **Sweep** up in the box **Filter**.
    The filter opens at the start of each note and closes again.
 
-Table: Controls of an envelope
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **ADSR** | Button | ON | Uses an attack, a decay, a sustain level and a release. |
-| **MSEG** | Button | OFF | Uses a line with up to 16 points. |
-| **PLK**, **SWL** | Button | None | Replaces the line with a pluck or a swell. |
-| **+PT** | Button | None | Adds a point. |
-| **AMT** | −127 to 127 | 0 | Sets how far the filter envelope moves the cutoff. |
-| **KEY** | 0 to 100% | 30% | Opens the filter for high notes. |
-
-In an **MSEG** line, double-click to add a point, and right-click a point to remove it.
+The box **Envelope** draws the same shapes, one for each voice. Drag a point of the drawing. Under **More** it has ready shapes, such as **Pluck** and **Swell**, and **Draw it in points**, which makes a line with up to 16 points.
 
 ## In SPL
 
@@ -292,10 +273,9 @@ Table: Commands for modulation
 
 ## Notes
 
-- The knob keeps its own value while a route moves the sound. The arc around it shows how far the sound moves.
-- A route from a drag replaces the source of a route that goes to the same control already.
-- On a drum track, each pad has oscillators and routes of its own.
-- The waves of the rows outside the tracks are kept in the browser, and not in the song.
+- The knob keeps its own value while a route moves the sound.
+- On a drum track, each pad has waves and routes of its own.
+- In SPL the waves are `LFO 1` to `LFO 4`, **How hard** is `VELOCITY`, and **Chance** is `RANDOM`.
 
 ## Related topics
 

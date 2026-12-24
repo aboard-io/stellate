@@ -2,51 +2,50 @@
 
 <!-- guide -->
 
-The command line is a place in the Studio where you type a line and press Return to change the song. It has short commands for notes, sounds, tracks and sections. It is also called the REPL, which stands for read, evaluate, print and loop.
+The command line is a field at the foot of the Script room, where you type a line and press Return to change the song. It has short commands for notes, sounds, tracks and sections. It is also called the REPL, which stands for read, evaluate, print and loop.
 
 ## Purpose
 
 Use the command line when you know what you want and the mouse is slower. It suits writing notes, repeating an action on several tracks, and changes by an exact number. It also runs SPL, so you can try a line of a script on the open song.
 
-To see and move notes with the mouse, use [the note editor](notes.md). To write a program that you keep, use [SPL](spl.md).
+To see and move notes with the mouse, use [the tab Notes](notes.md). To write a program that you keep, use [SPL](spl.md).
 
-## The REPL row
+## The line and its answers
 
-![The REPL row: 1 the buttons for undo, for the log and for the console, 2 the current place, 3 the line, 4 the help, 5 the log, 6 the full-screen button](img/repl-row.png)
+The [Script room](#room:script/in) has a script above and the command line under it. To open it, click a script on the shelf **Scripts** of the finder. **New script** in its menu **More** gives an empty script.
 
-The row is at the top of the timeline. Every command works at the current place, which stands before the line: the song, a track, and perhaps a section, a pattern or some bars.
+![The foot of the Script room: 1 the answers, 2 the words that fit, 3 the current place, 4 the line, 5 runs the line](img/repl-line.png)
 
-Table: The controls of the REPL row
+Every command works at the current place, which stands before the line: a track and a part. A line changes the open song at once, and Undo takes it back.
+
+Table: The controls of the command line
 
 | Control | Function |
 | --- | --- |
-| The line | Takes a command. Return runs it. |
-| **RUN** | Runs the line. |
-| The undo button | Takes back the last change to the song. |
-| The bin button | Clears the log. |
-| The console button | Opens [the SOURCE page](spl-tools.md#the-source-page), where the scripts of the program are, with a larger console. |
-| The full-screen button | Gives the whole window to the row. Escape returns. |
+| The line | Takes a command. |
+| **Do it** | Runs the line. |
+| The buttons over the line | Put a word in the line. With an empty line they are examples, and while you type they are the words that fit. |
+| The text beside the buttons | Shows the form of the command, and what it does. |
 
 Table: The keys of the line
 
 | Key | Function |
 | --- | --- |
-| Tab | Completes the word. With several matches, each press goes to the next one, and Shift-Tab goes back. |
-| Up, Down | Goes through the lines that you typed before. |
 | Return | Runs the line. |
-
-While you type, the help under the line shows the form of the command and what it does.
+| Tab | Completes the word with the first one that fits. |
+| Up, Down | Goes through the lines that you typed before. |
+| Escape | Empties the line. |
 
 ## Running a command
 
 To run a command:
 
-1. Click the line in the REPL row.
+1. Click the line at the foot of the Script room.
 2. Type `bpm 112`.
 3. Press Return.
-   The log shows the line and its result, and the tempo in the top bar changes.
+   The answer appears over the line, and the tempo in the bar changes.
 
-Some results end with numbered choices, such as **HEAR** and **UNDO**. Type the number and press Return to run one. To run several commands at once, put a semicolon between them, as in `bpm 100; swing 58`.
+Some answers end with numbered choices, to hear the notes or to undo them for example. Type the number and press Return to run one. To run several commands at once, put a semicolon between them, as in `bpm 100; swing 58`.
 
 ## Choosing where a command works
 
@@ -55,9 +54,9 @@ Some results end with numbered choices, such as **HEAR** and **UNDO**. Type the 
 To write in one section only:
 
 1. Type `in b s 3` and press Return.
-   The place shows the bass track and section 3.
+   The words before the line name the bass track and the third part of the song.
 2. Type `= c2 eb2 g2 bb2` and press Return.
-   The notes go into section 3 alone. A pattern that other sections share is copied first.
+   The notes go into this part alone. A pattern that other parts share is copied first.
 3. Type `out` and press Return.
    The place goes up by one level.
 
@@ -184,6 +183,7 @@ end
 ## Notes
 
 - `alias zz=bpm 99` makes a command of your own. `alias` alone lists them all.
+- `clear` empties the answers.
 - `history` numbers the lines that you typed, and `!3` runs the third one again.
 - A block, such as `repeat`, must be complete on one line: `repeat 3 as i say i end`.
 - `unit`, `gate` and `style` stay as you set them until you change them.
@@ -193,5 +193,6 @@ end
 
 - [REPL commands](ref/ref-repl.md): every command, with its form and an example.
 - [Notes and the note editor](notes.md): the same work with the mouse.
+- [The Script room](spl-tools.md#the-script-room): the page around the command line.
 - [Mangles and transform lanes](mangles.md): what the mangles do.
 - [SPL](spl.md): the language behind the commands.

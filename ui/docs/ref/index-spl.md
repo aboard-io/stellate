@@ -634,6 +634,7 @@ This index lists every function, library function, command and block word of SPL
 - [dj.cue](cmd-loop.md#dj-cue), Looper, tape and deck commands
 - [dj.eq](cmd-loop.md#dj-eq), Looper, tape and deck commands
 - [dj.fader](cmd-loop.md#dj-fader), Looper, tape and deck commands
+- [dj.kept](cmd-loop.md#dj-kept), Looper, tape and deck commands
 - [dj.load](cmd-loop.md#dj-load), Looper, tape and deck commands
 - [dj.nudge](cmd-loop.md#dj-nudge), Looper, tape and deck commands
 - [dj.pitch](cmd-loop.md#dj-pitch), Looper, tape and deck commands
@@ -1327,6 +1328,8 @@ This index lists every function, library function, command and block word of SPL
 - [meter_words](lib-genre-room.md#meter-words), The genre-room library
 - [midi.clock](cmd-track.md#midi-clock), Track, group and zone commands
 - [midi.clockIn](cmd-track.md#midi-clockin), Track, group and zone commands
+- [midi.learn](cmd-track.md#midi-learn), Track, group and zone commands
+- [midi.move](cmd-track.md#midi-move), Track, group and zone commands
 - [midi.mpe](cmd-track.md#midi-mpe), Track, group and zone commands
 - [midi.mpeBend](cmd-track.md#midi-mpebend), Track, group and zone commands
 - [midi.offset](cmd-track.md#midi-offset), Track, group and zone commands

@@ -2,102 +2,116 @@
 
 <!-- guide -->
 
-Playing live means changing the music by hand while it plays: repeating a section, recording loops and mixing two songs. The timeline plays on its own, and the tools in this chapter play over it.
+Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. The tab **Perform** in the drawer holds the tools for it.
 
 ## Purpose
 
-Use these tools to perform in front of people, or to find an arrangement by playing it. The menu command **SONG > Perform: looper, decks and zones** opens the Perform window, which holds three of them.
+Use these tools to perform in front of people, or to find an arrangement by playing it.
 
 Table: The tools for playing live
 
 | Tool | Where | Use it for |
 | --- | --- | --- |
-| Section loop | [The timeline](#/) | Repeating one section while you work or play. |
-| Looper | [Perform, **LOOPER**](#/?over=perform/looper) | Recording a voice or an instrument in layers. |
-| Decks | [The DJ studio](#/open/room/dj) | Mixing two songs. |
-| Key zones | Perform, **KEY ZONES** | [Dividing a keyboard](midi.md#splitting-the-keyboard) between tracks. |
-| Keyboard | The top bar, "Show the keyboard" | Playing the selected track over the song. |
-| Picture | The head of the **VIDEO** row, "The video, full screen" | Showing [the picture](video.md) to an audience. |
+| Repeat | The bar | Repeating one part while you work or play. |
+| Moves | The tab **Perform** | Bending the whole song, or one track, while you hold a button. |
+| Keys | The tab **Perform** | [Playing the chosen track](midi.md#playing-from-the-keys) over the song. |
+| Looper | The tab **Perform**, **Loops** | Recording a voice or an instrument in layers. |
+| Remix | [The Remix room](#room:remix/in) | Starting the parts of the song in a new order. |
+| Decks | [The Decks room](#room:decks/in) | Mixing two songs. |
+| Picture | The tab **Video** | Showing [the picture](video.md) to an audience. |
 
-## Holding a section
+## Holding a part
 
-To repeat one section of the song:
+To repeat one part of the song:
 
-1. Open [the timeline](#/).
-2. Double-click the name of a section.
-   The section plays and starts again when it ends.
-3. Press Escape to let the song continue.
+1. Click the name of the part above the bars.
+2. Press the button with two arrows in the bar.
+   The button lights, and the part starts again each time it ends.
+3. Press the button again to let the song continue.
 
-[Timeline](timeline.md) describes the sections.
+[The page of the song](timeline.md) describes the parts.
+
+## Bending the sound while it plays
+
+The first box of the tab **Perform** has twelve moves. A move works while you hold it, and the song goes on as before when you let go.
+
+To play a move:
+
+1. Click the tab **Perform**.
+2. Choose **Everything** or one track beside **What they move**.
+3. Press the play button in the bar.
+4. Hold **Filter drop**.
+   The sound gets darker while you hold it, and comes back when you let go.
+
+[Controls](ref/ref-controls.md) says what each move does.
 
 ## The looper
 
-The looper records the microphone into four loops. Each loop can take layers on top of the first recording. When the song plays, a loop starts and ends on a bar, so it stays in time.
+The looper has four loops. Each loop records the chosen track or the microphone, and can take layers on top of the first recording. When the song plays, a loop starts and ends on a bar, so it stays in time.
 
-![The looper: 1 the three tools, 2 a loop, 3 the large button, 4 the level of the loop, 5 how much of the older layers stays, 6 where the loop plays through, 7 plays the microphone](img/live-looper.png)
+![The box Loops while the first loop plays: 1 the loop, 2 takes the last layer off, 3 stops the loop, 4 empties it, 5 opens its other settings](img/live-looper.png)
 
-The large button changes its name. It always does the next thing for the chosen loop: it records, plays or adds a layer.
+A loop is one round button. It always does the next thing: it records, plays or adds a layer. The word under it says what it does now.
 
-> **Warning:** Use headphones when **MICROPHONE** is on. The microphone can pick up the speakers and make a loud howl.
+> **Warning:** Use headphones when a loop records the microphone. The microphone can pick up the speakers.
 
 To record a loop with two layers:
 
-1. Click **PLAY** in the top bar.
-2. Choose **SONG > Perform: looper, decks and zones**.
-3. Click **RECORD**.
-   The first time, the browser asks for the microphone. The loop records from the next bar, and the button says **FINISH AND PLAY**.
-4. Click **FINISH AND PLAY**.
-   The loop ends at the next bar and plays again and again. Its card shows its length in bars.
-5. Click **ADD A LAYER**.
-   What you play now goes on top of the loop.
-6. Click **KEEP AND PLAY** to stop adding.
-7. Click **UNDO** to remove the last layer.
+1. Click the tab **Perform**.
+2. Choose the track, or **Microphone**, in the menu **Record** of the box **Loops**.
+3. Choose **2 bars** in the menu **For**.
+4. Press the play button in the bar.
+5. Press **Loop 1**.
+   It records for two bars from the next bar, and then it plays by itself.
+6. Press **Loop 1** again.
+   What sounds now goes on top of the loop.
+7. Press **Loop 1** again to keep the layer.
+8. Press **Undo** in the box to take the layer off.
 
-To record another loop, click its card and click **RECORD**.
+**Stop** stops the loop, and **Clear** empties it. **More** opens its level, **Keeps**, and the buttons that halve, double and reverse it. **Keeps** sets how much of the older layers stays under a new one.
 
-> **Note:** When the song is stopped, the first loop records at once, and its length sets the tempo of the song. Start the song first to keep its tempo.
+## Making a remix
 
-Table: Controls of the looper
+In the Remix room you start the parts of the song by hand, and the room writes down what you do.
 
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| Loop card | 1 to 4 | 1 | Chooses the loop, and shows what it does. |
-| **RECORD** | Button | None | Records from the next bar. **CANCEL** in its place gives up before that bar. |
-| **FINISH AND PLAY** | Button | None | Ends the recording and plays the loop. |
-| **ADD A LAYER** | Button | None | Records more on top of the loop. |
-| **KEEP AND PLAY** | Button | None | Ends the layer. |
-| **STOP** | Button | None | Stops the loop at the bar. |
-| **UNDO**, **REDO** | Button | None | Removes the last layer, and brings it back. |
-| **MORE > Half as long** | Command | None | Keeps the first half of the loop. |
-| **MORE > Twice as long** | Command | None | Doubles the length of the loop. |
-| **MORE > Backwards** | Command | None | Plays the loop backwards. |
-| **MORE > Clear the loop** | Command | None | Empties the loop. |
-| Level, with the number of the loop | 0 to 200% | 100% | Sets the level of the chosen loop. |
-| **KEEP OLD LAYERS** | 0 to 100% | 100% | Sets how much of the older layers stays under a new one. |
-| **PLAYS THROUGH** | The mix, or a track | The mix | Sends the loop through the effects of a track. |
-| **MICROPHONE OFF** | ON, OFF | OFF | Plays the microphone, so that you hear yourself. |
+To record a remix:
+
+1. Press **Remix** on the tab **Perform**.
+   The room shows a column for each part, and a row for each track.
+2. Press **Record a remix**.
+3. Press the names of the parts in the order that you want.
+   Each part starts when its turn comes.
+4. Press **Stop and keep it**.
+   The parts of the song are now in the order that you played. **Undo** brings the old order back.
+
+You can also press one sound of a part, and it plays with the parts of the other tracks. The moves are at the foot of the room.
 
 ## Mixing two songs on the decks
 
-The DJ studio has two records and a mixer. It teaches a mix in 8 steps: to start a record, to match the tempo, to change the bass and to cross over. Your own song stays as it is.
+The Decks room has two decks and a fader between them. Deck A has the song that is open. Your song does not change.
 
-To make the first step of a mix:
+To mix a second song in:
 
-1. Open the Perform window and click **DECKS**.
-2. Click **OPEN THE DJ STUDIO**.
-   Two bars show how much of the records is loaded.
-3. Click **PLAY A**.
-   The first record plays, and its beats move past the red line.
-4. Follow the text at the top of the studio.
-   A green line shows how many steps are done.
+1. Press **Decks** on the tab **Perform**.
+   Deck A gets the song ready, and a number shows how much is done.
+2. Press **Choose a song** on deck B, and choose one.
+   The songs you kept are in the list under **Yours**.
+   The songs are in the order of their tempo.
+3. Press A to play deck A.
+4. Press **Match tempo** on deck B.
+   Deck B gets the speed of deck A.
+5. Press B to play deck B.
+   The text between the decks says whether the beats are together, and which deck to push on or to hold back.
+6. Drag **Crossfader** slowly from A to B.
+   The second song takes the place of the first.
 
-**SHOW ME** does a step for you, and **SKIP** goes to the next one. **TIMELINE** returns to your song. [Studios](studios.md) describes the other studios for playing.
+**Set cue** marks a place on a deck, and **Back to cue** returns to it. Two songs with a full bass sound heavy together: turn **Low** down on one deck before you cross over.
 
 ## In SPL
 
 ### Layers, as a looper makes them
 
-These cells build a song in which each section adds a part, as each pass of a looper does. The first slider sets the number of passes. The second makes the older ones softer, as **KEEP OLD LAYERS** does. Listen for one new part every two bars.
+These cells build a song in which each section adds a part, as each pass of a looper does. The first slider sets the number of passes. The second makes the older ones softer, as **Keeps** does. Listen for one new part every two bars.
 
 ```spl
 use "songs"
@@ -138,9 +152,9 @@ for k in range(passes.value)
 end
 ```
 
-### Two decks on two buses
+### Two decks in two groups
 
-This song has one beat for each deck, each on a bus of its own. The slider is the crossfader. Move it from 0 to 100, and listen to the second beat replace the first.
+This song has one beat for each deck, each in a group of its own. The slider is the crossfader. Move it from 0 to 100, and listen to the second beat replace the first. The switch takes the bass out of the second beat.
 
 ```spl
 let cross = slider("cross", "From deck A to deck B", 0, 100, 50)
@@ -183,13 +197,13 @@ The two levels follow a sine and a cosine. The loudness then stays about the sam
 
 ## Notes
 
-- The Perform window can stay open while the song plays. Escape closes it, and the loops go on.
-- The loops are lost when you load the page again. A loop that you recorded while the song played is not in [an exported file](exporting.md). To keep what you play, [record it on an audio track](recording.md).
-- The looper has no control for a foot pedal.
+- The loops go on when you open another tab, and they are lost when you load the page again.
+- A loop that you recorded is not in [an exported file](exporting.md). To keep what you play, [record it on a track](recording.md), or [record the notes](midi.md#recording-notes-from-the-keys).
+- When the song is stopped, the length of the first loop sets the tempo of the song. Start the song first to keep its tempo.
 
 ## Related topics
 
-- [Timeline](timeline.md) describes sections, scenes and transitions.
+- [The page of the song](timeline.md) describes parts and transitions.
 - [Recording audio](recording.md) puts recordings on a track, where you can edit them.
 - [Studios](studios.md) describes the instruments made for playing by touch.
 - [Commands for loops and decks](ref/cmd-loop.md) lists the commands of the looper and the decks.

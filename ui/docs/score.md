@@ -2,57 +2,40 @@
 
 <!-- guide -->
 
-The score is the music written on staves, with a staff for each track. The program engraves it from the patterns, so it always shows the notes that play. You can also write a part as text in ABC notation, which is a format that many music programs read.
+The score is the song written on staves, with a staff for each track. The program engraves it from the patterns, so it always shows the notes that you wrote. You can also write a part as text in ABC notation, which is a format that many music programs read.
 
 ## Purpose
 
-Use the score to read a part, to compare the parts of a song, to print music for a player, or to exchange music as text. It shows the whole song in one line of music, as wide as the notes need.
+Use the score to read a part, to compare the parts of a song, to print music for a player, or to exchange music as text. It shows one part of the song, or all of it.
 
 To move single notes with the mouse, use [the note editor](notes.md). To work on well-known scores with scripts, use [Taking scores apart](scores.md).
 
-## The score window
+## The Score room
 
-![The score window: 1 the way back to the timeline, 2 the parts, 3 the view and the clefs, 4 the ABC and SVG buttons, 5 the staff, 6 the part as ABC text](img/score-window.png)
+![The Score room: 1 the tracks, 2 one part or the whole song, 3 the part, 4 the meter, 5 shows the text, 6 saves a drawing, 7 the staff, 8 the text of the track, 9 writes the text into the song](img/score-window.png)
 
-Table: The controls of the score window
+To read a song on staves:
 
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **PARTS** | Button | the selected track | Selects the part to show. |
-| **M**, **S** | ON, OFF | OFF | Mutes the part, or plays it alone. |
-| **SINGLE PART** | **SINGLE PART**, **FULL SCORE** | **SINGLE PART** | Changes between one part and all the parts of the song. |
-| **AUTO** | Button | ON | Chooses the clef from the pitches of the part. |
-| **TREBLE**, **BASS** | Button | OFF | Sets the clef of a single part. |
-| **ABC** | ON, OFF | OFF | Shows the part as text below the staff. |
-| **SVG** | Button | none | Saves the score as a drawing, in the file `stellate-score.svg`. |
-| **APPLY ABC** | Button | none | Replaces the notes of the part with the text. |
-| **COPY ABC** | Button | none | Copies the text to the clipboard. |
+1. Open the [Score room](#room:score/in), or press **Score** in the tab **Notes** under **More**.
+   The room shows the chosen track on a staff.
+2. Click the names of other tracks at the top.
+   Each one adds its staff, and a second click takes it away.
+3. Choose a part in the menu, or press **Whole song**.
+4. Press the play button.
+   The notes that sound have another colour.
 
-The names, the clefs, the key signature and the meter stay at the left while the music scrolls under them. During playback the music follows the song, and the notes that sound have another color. Louder and softer notes have dynamic marks from *pp* to *ff*, and accented notes have a sign. Sung words stand under their notes. A drum track has a staff of its own: crosses for cymbals and hats, and round heads for the drums.
+Table: The controls of the Score room
 
-## Reading a song on staves
+| Control | Function |
+| --- | --- |
+| The names of the tracks | Show or hide the staff of a track. |
+| **One part**, **Whole song** | Choose how much of the song shows. |
+| **Metre** | Sets how many beats a bar has, and how long a beat is. [Rhythm](rhythm.md#setting-the-meter-and-swing) has the steps. |
+| **Fit notes** | Makes the patterns of the part as long as a bar. It appears when some are not. |
+| **Text** | Shows a track as text in ABC notation. |
+| **Save** | Saves the score as a drawing. |
 
-To open the score:
-
-1. Click the section on the timeline.
-2. Click **SCORE** in the top bar.
-   The score window opens at the section, with the selected track on a staff.
-3. Click **SINGLE PART**.
-   All the parts of the song appear, and the button becomes **FULL SCORE**.
-4. Scroll sideways to read on.
-5. Click **TIMELINE** to go back.
-
-Click the staff to hear twelve notes from that place.
-
-## Showing staves on the timeline
-
-To see the patterns of the timeline as music:
-
-1. Click **STAFF** in the top bar.
-   Each pattern becomes a staff, and the bars become as wide as the fullest bar needs. The clef and the key signature stay beside the track.
-2. Click **STAFF** again to return to blocks.
-
-The note editor has a **STAFF** button too. It shows the one pattern that is open.
+The program chooses the clef from the pitches of the track. Louder and softer notes have marks from *pp* to *ff*, and accented notes have a sign. Sung words stand under their notes. A drum track has a staff of its own: crosses for cymbals and hats, and round heads for the drums.
 
 ## Writing a part as text
 
@@ -78,26 +61,28 @@ Table: The parts of ABC that the program reads
 
 To write a part in ABC:
 
-1. Select the part in the list.
-2. Click **ABC**.
-   The text of the part appears below the staff.
-3. Change the text, or replace it with your own.
-4. Click **APPLY ABC**.
+1. Choose the part of the song in the menu.
+2. Click the names at the top until only the track that you want shows.
+3. Press **Text**.
+   The text of the track appears at the right.
+4. Change the text, or paste a tune in its place.
+5. Press **Write it in**.
    The staff shows the new notes.
 
-The pattern gets a length of whole bars of 16 steps. Command-Z (Control-Z on Windows and Linux) brings the old notes back.
+**As it was** puts back the text of the notes that are there. **Undo** in the bar brings the old notes back. The pattern gets a length of whole bars.
 
-> **Warning:** The new notes replace the pattern in every section that uses it. To keep the pattern in the other sections, open it in the note editor and choose **PATTERN > Duplicate the pattern** first.
+> **Warning:** The new notes replace the pattern in every part that uses it. To keep the pattern in the other parts, press **Make this one different** on the tab **Notes** first.
 
 ## Saving a score
 
 To save a score as a drawing:
 
-1. Click **SINGLE PART** if the drawing must hold every part.
-2. Click **SVG**.
-   The browser downloads the file. It holds the whole song on lines of the width of a page, with the title and the tempo.
+1. Click the names of the tracks that the drawing must show.
+2. Press **Whole song** if it must hold every part.
+3. Press **Save**.
+   The browser downloads an SVG file, with the title and the tempo.
 
-An SVG file keeps its sharp lines at any size. Open it in a browser to print it.
+An SVG file keeps its sharp lines at any size. Open it in a browser to print it. For a file that a notation program can edit, save [MusicXML or MIDI](files.md).
 
 ## In SPL
 
@@ -125,14 +110,14 @@ abc
 ## Notes
 
 - A key signature here is major or minor. A song in DORIAN on D is written with the two sharps of D major, and the notes that differ have naturals.
-- A part has rests in a section where it has no pattern. **FULL SCORE** leaves out a part with no notes.
+- A track has rests in a part where it has no notes.
 - A song has one key signature. After [`song.modulate`](ref/cmd-song.md#song-modulate) the whole score has the new one.
-- The text in the ABC field belongs to one pattern of one part: the pattern of the selected section. With **FULL SCORE** it is the whole song. Click **ABC** off and on again after you change between one part and all parts.
+- The text belongs to one pattern of one track: the pattern of the chosen part.
 - The staff writes the notes of the pattern. It does not show what [mangles](mangles.md) make of them.
 
 ## Related topics
 
 - [Notes and the note editor](notes.md): how to change notes one by one.
 - [Taking scores apart](scores.md): how to read and change scores with scripts.
-- [The command line](repl.md): how to type notes and ABC on the timeline.
+- [The command line](repl.md): how to type notes and ABC.
 - [Pattern and note commands](ref/cmd-pattern.md): every command for patterns.

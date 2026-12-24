@@ -2,38 +2,31 @@
 
 <!-- guide -->
 
-A picture is a drawing made by a script and shown in time with the song. This chapter covers the pictures of the Library, shapes that move, pictures from a formula, and the pictures on effects.
+A picture is a drawing made by a script and shown in time with the song. This chapter covers the pictures of the Library, shapes that move, pictures from a formula, and the picture of an effect.
 
 ## Purpose
 
-Use shapes to show an event at an exact step: a lamp for each beat, or a dot for each note. Use a formula for a pattern that fills the screen. The picture on an effect has another use: it shows what the effect does, and you turn its knobs by dragging in it.
+Use shapes to show an event at an exact step: a lamp for each beat, or a dot for each note. Use a formula for a pattern that fills the screen. The picture of an effect has another use: it shows the parts of the effect and how the sound goes through them.
 
 All sizes are in pixels. The screen is 320 across and 200 down.
 
 ## The pictures in the Library
 
-[VIDEO SCENES](#/library/pictures) lists the pictures that STELLATE has. Each is a script.
+The Library has pictures that are ready to use: patterns, loops, titles, wipes and optical toys. Each one is made by a script. They are on the shelf **Pictures** of the finder, and in the area **Pictures** of the [map](studio-window.md).
 
-Table: Parts of a picture in the Library
+To put a picture of the Library in the video:
 
-| Part | Function |
-| --- | --- |
-| Large picture | Shows the picture as it moves. |
-| **EDIT SPL** | Opens the script in **SOURCE**. |
-| **As it plays** | Shows three moments of the picture. |
-| Sliders | Names the settings that the script has. |
+1. Click **Library** in the bar.
+2. Click **Pictures**.
+3. Click a group, such as **Patterns**.
+4. Click a picture in the list.
+   Its name and what it shows appear at the right.
+5. Click **Show**.
+   The map goes to the picture.
+6. Click the picture on the map.
+   It is in a scene of the video, and the map goes there.
 
-To look at a picture and copy its script:
-
-1. Click **LIBRARY** in the top bar.
-2. Click **Pictures** in the list at the left.
-3. Click a group under it, such as **Patterns**.
-4. Click **Munching Squares** in the list of pictures.
-   The picture moves at the right.
-5. Click **EDIT SPL**.
-   The script opens in **SOURCE**.
-6. Click **COPY**.
-   The script can now be pasted into a cell of [a document](documents.md), which draws the picture under it.
+The tab **Video** has the same pictures under **Moving patterns**. [Video](video.md#adding-a-picture-and-words) explains how to place one.
 
 ## Drawing shapes that move
 
@@ -214,46 +207,21 @@ Drag the point in the pad. The rings follow it. [Picture programs](spl-pictures.
 
 ## The picture on an effect
 
-The card of each effect shows a picture of what the effect does. STELLATE makes it by running the effect on a test sound, so it is correct for an effect that you wrote. The cards are in the Sound & Mix view of a track, in the effects row, in the buses and on the drum pads.
+When a cell makes an effect, a picture of the effect stands under the cell. Each box is a part of the program, such as a delay line or a knob, and each line is a signal that goes from one part to the next. The knobs and their values are under it.
 
-![The compressor of a track: 1 the picture, 2 the square, 3 the two settings that the square turns](img/pictures-effect.png)
-
-To set an effect in its picture:
-
-1. Open [Sound & Mix](#/track/2?rows=2.sound) of a track that has an insert.
-2. Drag the square in the picture of the insert.
-   Two settings change: one across, and one up and down. Their sliders move with the square, and the picture is drawn again.
-3. Click **PLAY**.
-   Some pictures show the sound as it goes through the effect.
-4. Double-click the picture to put both settings back to their start.
-5. Click the undo arrow in the top bar to take back a whole drag.
-
-The arrow keys move the square by a twentieth of the range. With Shift, they move it by one step.
-
-Table: Kinds of picture
-
-| What it shows | Effects |
-| --- | --- |
-| Each repeat of one click, on the beats | Echoes |
-| How long the sound takes to fade, with a thin line for the high notes | Reverbs |
-| How much of each frequency gets through | **FILTER**, **WAH**, **FLANGER**, **PHASER**, **LO-FI** and other filters |
-| The level that goes out for each level that comes in, and the changed wave | **DRIVE**, **FUZZ**, **CRUSHER**, **TAPE**, **AMP** |
-| The level that goes out for each level that comes in, and one bar of hits | **COMPRESSOR**, **LIMITER**, **NOISE GATE**, **MULTIBAND**, **DE-ESSER** |
-| One turn of a change that repeats | **TREMOLO**, **AUTOPAN**, **ROTARY**, **TRANCE GATE** |
-| The movement of the pitch | **VHS**, **VINYL** |
-| The new pitches beside the old one | **HARMONIZER**, **FREQ SHIFT**, **RING MOD** |
-| The place between the speakers, and the width | **DOUBLER**, **SPACE**, **WIDER**, **ENSEMBLE** |
-| What happens to a few hits | **CHOPPER**, **TRANSIENT**, **GRANULAR**, and an effect of your own without a `picture` line |
+In the tab **Effects**, an effect is a box with its controls. [The effects of a track](effects-rack.md) describes it.
 
 ### Giving an effect a picture
 
-An effect written in SPL needs a `picture` line and one to three `handle` lines. The square on the card turns the knob with the role `up` and the first of the others, except `shade`. The knob of a handle needs a `control` line and cannot be a switch. Each handle has a role of its own.
+An effect written in SPL can also say how it should be drawn, with a `picture` line and one to three `handle` lines. The song keeps these lines with the effect. The page does not draw this picture, and the lines change nothing in the sound.
+
+The knob of a handle needs a `control` line and cannot be a switch. Each handle has a role of its own.
 
 Table: Kinds of the picture line
 
-| Kind | What it shows |
+| Kind | What it is for |
 | --- | --- |
-| `taps` | Each repeat as a line on the beats. |
+| `taps` | Repeats on the beats. |
 | `response` | How much of each frequency gets through. |
 | `transfer` | The level that goes out for each level that comes in. |
 | `cycle` | One turn of a change that repeats. |
@@ -263,10 +231,10 @@ Table: Roles of a handle
 
 | Role | What it moves |
 | --- | --- |
-| `across` | Left and right. Use it for a time, a frequency or a drive. |
-| `up` | Up and down. Use it for a depth, a feedback or a resonance. |
+| `across` | Left and right, for a time, a frequency or a drive. |
+| `up` | Up and down, for a depth, a feedback or a resonance. |
 | `width` | The length of a turn in `cycle`, or how wide the sound is in `field`. |
-| `shade` | A bar at the side, for brightness. |
+| `shade` | The brightness. |
 
 ```spl
 use "songs"
@@ -293,32 +261,16 @@ end
 design.use
 ```
 
-Listen for the echo behind the snare. Click **OPEN IN THE TIMELINE** under the cell, and open the Sound & Mix view of the first track to see the picture on its card. The lines `picture` and `handle` do not change the sound, and they add nothing to the cost of the effect.
-
-Leave the picture out when no still drawing can show what the effect does. Examples are a gate that opens by chance, noise, and an effect that listens to another track.
-
-### How a picture is measured
-
-Table: The test sound of each kind
-
-| Kind | Test sound | What is measured |
-| --- | --- | --- |
-| `taps` | One click, over four beats and a quarter | The time, the level and the brightness of each peak. |
-| `response` | One click | The gain at 64 frequencies, evenly spaced to the ear. |
-| `transfer` | A slow rise from −1 to 1 | The output for each input. An effect that remembers the level is tested with steady tones, 2 dB apart from −60 dB. |
-| `cycle` | A steady tone | The level through one turn. |
-| `field` | Noise in the middle | Left, right, the place and the width. |
-
-The picture depends on the program, the knobs and the tempo. During a drag the measurement is shorter, and the exact picture appears when you let go.
+Listen for the echo behind the snare. In the picture, the box `echo` is the delay line, and `TIME` goes into `back`, which reads it. The dotted line is what goes back into the delay.
 
 ## Notes
 
-- A script of the Library that you change in **SOURCE** does not change the song. Copy it into a cell of a document to use it.
-- A picture made by a cell is part of the song. The [video row](video.md) of the timeline is separate.
+- A picture made by a cell is part of the song of that cell. **Use as the song** makes it the open song.
+- A picture on a layer plays through the whole song. The scenes of the [tab Video](video.md) change with the parts.
 
 ## Related topics
 
 - [Picture programs](spl-pictures.md): the rules, the nodes and the limits.
-- [Video](video.md): layers, cues, wipes and the video row.
+- [Video](video.md): scenes, clips, words and wipes.
 - [The effect block](effects.md): the program behind the picture on an effect.
 - [Follow along: One picture](play-mirror.md): a mark and its reflection, step by step.

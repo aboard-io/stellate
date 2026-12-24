@@ -1,47 +1,46 @@
 {
  "mangles-transforms": {
-  "address": "#/?section=3&track=2&over=transforms/3/2",
+  "address": "#song",
+  "size": [
+   1700,
+   900
+  ],
   "do": [
-   "click:Move notes by octaves, bar by bar",
+   "track:2",
+   "click:Verse, part 3",
+   "click:Notes",
+   "click:drawer=More",
+   "wait:400",
+   "click:Transforms",
    "wait:700",
-   "click:Add Legato",
-   "wait:500"
+   "click:drawer=Octave",
+   "wait:600",
+   "drag:220,844:0,-14",
+   "wait:600"
   ],
   "part": [
-   22,
-   22,
-   1236,
-   480
+   0,
+   504,
+   1700,
+   396
   ],
   "pad": 0,
   "marks": [
    [
-    268,
-    30
+    60,
+    850
    ],
    [
-    884,
-    41
+    330,
+    700
    ],
    [
-    1240,
-    97
+    1450,
+    680
    ],
    [
-    1240,
-    137
-   ],
-   [
-    168,
-    271
-   ],
-   [
-    340,
-    311
-   ],
-   [
-    1240,
-    440
+    1640,
+    680
    ]
   ]
  }

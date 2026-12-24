@@ -65,7 +65,7 @@ dnb.block i=0
 ```
 
 ```result
-song.tracks[0].patterns[3].name: was "SWITCH RRRRRRRR", now "SWITCH HRRRRRRR"
+song.tracks[0].patterns[3].name: changed
 ```
 
 See also: [`dnb.note`](cmd-drum.md#dnb-note), [`dnb.pitch`](cmd-drum.md#dnb-pitch).

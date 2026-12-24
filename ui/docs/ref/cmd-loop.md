@@ -26,6 +26,7 @@ Table: Commands on this page
 | [`dj.cue`](#dj-cue) | Stops a playing deck and sends it back to its cue point. |
 | [`dj.eq`](#dj-eq) | Sets one band of the EQ on a deck. |
 | [`dj.fader`](#dj-fader) | Sets the level of a deck. |
+| [`dj.kept`](#dj-kept) | Puts a song that you kept in this browser on a deck. |
 | [`dj.load`](#dj-load) | Makes a song from a genre and puts it on a deck. |
 | [`dj.nudge`](#dj-nudge) | Pushes a deck a little ahead or holds it back a little, to bring its beat in line with the other one. |
 | [`dj.pitch`](#dj-pitch) | Makes a deck play faster or slower. |
@@ -284,6 +285,29 @@ dj.fader deck=0 value=85
 The song does not change.
 
 See also: [`dj.xfade`](cmd-loop.md#dj-xfade), [`dj.eq`](cmd-loop.md#dj-eq).
+
+## dj.kept
+
+```text
+dj.kept deck=WHOLE name=TEXT
+```
+
+Puts a song that you kept in this browser on a deck.
+
+Table: Arguments of dj.kept
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `deck` | whole number | Yes |  |  | The deck: 0 is A and 1 is B. |
+| `name` | string | Yes |  |  | The name that you kept the song under. |
+
+Changes: the deck, not the song.
+
+> **Note:** The deck prepares the song in the background.
+
+This command has no example here. The song is one that you kept, and a script has none.
+
+See also: [`dj.load`](cmd-loop.md#dj-load).
 
 ## dj.load
 
@@ -2538,7 +2562,7 @@ See also: [`tapeTable.level`](cmd-loop.md#tapetable-level), [`tapeTable.light`](
 tapeTable.material k=WHOLE value=TEXT
 ```
 
-Changes what a log is made of. Sandpaper takes the top evenly, stone makes the tape wobble, glass makes it squeal, felt drags and leaves fluff, iron prints a little noise, tin hums, ice melts and wets the tape, and honey sticks and lets go.
+Changes what a log is made of. Sandpaper takes the top evenly, stone makes the tape wobble, and glass makes it squeal. Felt drags and leaves fluff, iron prints a little noise, and tin hums. Ice melts and wets the tape, and honey sticks and lets go.
 
 Table: Arguments of tapeTable.material
 

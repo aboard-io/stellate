@@ -76,6 +76,20 @@ To make the song of a studio your open song:
 
 A desk has no such button, because it plays the open song from the start. A study has **OPEN IN THE TIMELINE** instead, which does the same.
 
+## Playing a studio from a track
+
+A studio can be the instrument of a track in your song. The track keeps its notes, its level and its effects.
+
+To put a studio on a track:
+
+1. Click the head of a track.
+2. Open the studio.
+   The bar shows **Use on** and the name of the track. A studio that cannot be an instrument has no such button.
+3. Click **Use on**.
+   The studio becomes the instrument of the track, with what you have made in it.
+
+What you change in it after that is part of your song, and Undo takes it back.
+
 ## Lessons
 
 The shelf **Learn** has courses that ask you to write music, and pieces to follow along with. They are not studios, but they open in the same way.

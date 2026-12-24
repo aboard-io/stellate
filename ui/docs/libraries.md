@@ -216,7 +216,7 @@ phrase.put t=3 bar=1 bars=4 text="[d3,a3,f#4]@16 | [b2,f#3,d4]@16 | [g2,d3,b3]@1
 
 ## Comments that people read
 
-A comment directly above a `def` is the help of that function. The Studio shows it when a person types the name of the function, and the reference pages take their text from it. Write what the function returns, the unit of each argument, and one example.
+A comment directly above a `def` is the help of that function. The Script room shows it when a person types the name of the function, and the reference pages take their text from it. Write what the function returns, the unit of each argument, and one example.
 
 ```spl alone
 # the pitch N semitones above middle C: up(7) is 67
@@ -228,19 +228,20 @@ say up(7)
 
 The first lines of a library say what the whole library is for, and show one use of it.
 
-## Trying a change to a library
+## Trying a function before it has a file
 
-To change a music library until the page is loaded again:
+A `def` in a script takes the place of a library function with the same name, for that script. So you can try a change to a library without changing its file.
 
-1. Open [the theory library](#/source/music/theory). It is under **Theory** in **SOURCE**, a page of the **LIBRARY**.
-2. Change a function in the editor.
-3. Click **APPLY**.
-   The line under the editor says `Accepted & live-reloaded`. Scripts now use the changed function.
-4. Reload the page to go back to the original.
+To try a change to a function:
 
-**APPLY** does this for the libraries under **Theory** and **Screens**. A library under **Libraries** needs a change to its file.
+1. Open the [Script room](#room:script/in).
+2. Write `use` and the name of the library.
+3. Write the changed function under that line, as a `def` with the same name.
+4. Write a line that calls it.
+5. Click **Listen**.
+   The script plays on a copy of the song, and the new function is used.
 
-To use functions of your own without a file, put them in a cell of a document. Every later cell of the document can use them.
+The other functions of the library use your version too. In a document, put the function in a cell, and every later cell can use it.
 
 ## Adding a file to STELLATE
 
@@ -254,7 +255,7 @@ To add a library:
 3. Run `npm run spl:check`.
    The command reads every script, compiles what can be compiled, and names each file and line with a mistake. It also fails when a list is out of date.
 4. Run `python3 -m http.server 8088 --bind 127.0.0.1 --directory ui`.
-   The Studio is at `http://127.0.0.1:8088/`.
+   STELLATE is at `http://127.0.0.1:8088/`.
 5. Write `use "bells"` in a cell of a document, and call one of the functions.
 
 Two commands work on one file. `node tools/spl.js FILE.spl` runs it. `node tools/spl_verify.mjs FILE.spl` says what it makes and whether there is a mistake.

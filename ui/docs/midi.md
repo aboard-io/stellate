@@ -2,59 +2,101 @@
 
 <!-- guide -->
 
-MIDI is a standard way to write down notes, controls and tempo, so that musical programs and instruments can exchange them. The Studio saves the notes of a song as a MIDI file. It does not read a MIDI keyboard, and it does not send notes to another instrument.
+MIDI is a standard way to send and to write down notes, controls and tempo, so that musical programs and instruments can exchange them. STELLATE plays from a MIDI keyboard, follows the knobs of a controller, and reads and writes MIDI files.
 
 ## Purpose
 
-Use a MIDI file to take the notes of a song to another music program or to a program that prints scores. To play the Studio by hand, use [its keyboard on the screen](studio-window.md).
+Connect a MIDI keyboard to play the sounds and to record notes by hand. Use a MIDI file to take the notes of a song to another music program, or to bring notes from one.
 
-A song also keeps settings for MIDI: key zones, ports, channels and what a finger does during a note. You can change them here and in scripts. The last of them changes the sound in the Studio, and the others wait for a program that connects to instruments.
+A browser must allow MIDI. Where it does not, the page has no button for a MIDI keyboard, and [the letters of the computer](#playing-from-the-keys) play the notes.
+
+## Playing from the keys
+
+The box in the middle of the tab **Perform** has the keys of the chosen track. Click a key, or use the letters of the computer.
+
+To play the chosen track:
+
+1. Click the head of a track.
+2. Click the tab **Perform**.
+3. Press **Play from the keys**.
+   The keys show letters. A is C, S is D, and W is the black key between them.
+4. Press A, D and G together.
+   The track plays a chord.
+
+The buttons beside **C4** move the keys down and up by an octave. On a track of drums, the box shows a pad for each drum.
+
+To play from a MIDI keyboard:
+
+1. Connect the keyboard to the computer.
+2. Press **More** in the box with the keys.
+3. Press **MIDI keyboard**.
+   The first time, the browser asks to use MIDI devices.
+4. Play a key.
+   The chosen track sounds.
+
+## Recording notes from the keys
+
+To write what you play into a part:
+
+1. Click the name of a part above the bars.
+2. Click the head of a track.
+3. Press **Play from the keys** on the tab **Perform**.
+4. Press **Record**.
+   The part goes round, and the button says **Stop**.
+5. Play the notes.
+6. Press **Stop**.
+   The notes are in the part, and you can [edit them](notes.md).
+
+A part that had no notes on the track gets new ones. A part that has notes keeps them, and gets yours as well. **Click** plays the beat while you record. **Straighten**, under **More**, sets how far the notes move to the grid: 0 keeps them as you played them.
+
+## Turning a knob from a controller
+
+Any knob, fader or slider of the song can follow a knob on a MIDI controller.
+
+To teach a knob:
+
+1. Click the knob on the page with the right button of the mouse.
+2. Choose **Follow a controller**.
+   A yellow line shows the knob that waits.
+3. Move a knob on the controller.
+   The knob on the page follows it from then on.
+
+To teach several, press **More** in the box with the keys on the tab **Perform**, and then **Teach knobs**. Touch a knob on the page, move one on the controller, and go on with the next.
 
 ## Saving the notes as a MIDI file
 
 To save a MIDI file:
 
-1. Choose **SONG > Export: sound, stems, MIDI**.
-   The [Export](#/?over=export) window opens.
-2. Turn off **Mix**.
-3. Choose **As played** or **As written** beside **MIDI**.
-4. Click **Export**.
+1. Choose **Export** in the menu of the song.
+   The [Export room](#room:export/in) opens.
+2. Choose **The notes**.
+3. Choose **MIDI** beside **Written as**.
+4. Press **Export**.
    The browser saves a file with the name of the song and the ending `.mid`.
 
-**As played** has the notes that sound, with chance, swing, arpeggios and bends. **As written** has the notes of the patterns on the grid. [Exporting the notes](exporting.md#exporting-the-notes) says what is in each kind.
+[Exporting the notes](exporting.md#exporting-the-notes) says what is in the file.
+
+## Opening a MIDI file
+
+Drop the file on the window. Its notes open as a new song, with a sound for each part, or join the song that is open. [Opening MIDI and MusicXML](files.md#opening-midi-and-musicxml) has the steps.
 
 ## Splitting the keyboard
 
-A key zone gives a range of keys to one track. Two zones side by side make a split, and two that overlap make a layer.
+A zone gives a range of keys to one track. Two zones side by side make a split, and two that overlap make a layer.
 
-![The key zones: 1 the keys of each zone, 2 the track, 3 the lowest key, 4 the highest key, 5 the channel, 6 removes the zone, 7 adds a zone](img/midi-zones.png)
+![The box for zones, with More open: 1 adds a zone, 2 the end of a zone, 3 the keyboard, 4 the track that a zone plays, 5 moves its notes up or down, 6 the softest note that it plays, 7 the MIDI channel, 8 removes the zone](img/midi-zones.png)
 
 To give the low keys to one track and the high keys to another:
 
-1. Choose **SONG > Perform: looper, decks and zones**.
-2. Click **KEY ZONES**.
-3. Click **ADD A ZONE**.
-   A zone for the selected track covers all the keys.
-4. Drag **TO** to B3.
-   The coloured bar above the keys ends there.
-5. Click **ZONE**.
-   A second zone appears.
-6. Click the name of its track, and choose the other track.
-7. Drag **FROM** of the second zone to C4.
-   The two bars meet at middle C.
+1. Click the head of the first track.
+2. Open the tab **Sound**, and move along it to the box **Which keys play it**.
+3. Press **Add**.
+   A bar for the track covers all the keys.
+4. Click the head of the second track, and press **Add** in the same box.
+   The bar of the first track now ends below C4, and the bar of the second starts there.
+5. Drag an end of a bar to change where the tracks meet.
 
-Table: The controls of a key zone
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| Track | The tracks of the song | The selected track | Chooses the track that the keys play. |
-| **FROM** | C-1 to G9 | C-1 | Sets the lowest key. |
-| **TO** | C-1 to G9 | G9 | Sets the highest key. |
-| Channel | **ANY CHANNEL**, 1 to 16 | **ANY CHANNEL** | Chooses the MIDI channel that the zone listens to. |
-| The bin | Button | None | Removes the zone. |
-| **ZONE** | Button | None | Adds a zone for the selected track. |
-
-> **Note:** The keyboard on the screen plays the selected track and not the zones. While a song has zones, a note that you click in the note editor sounds on the track of its zone.
+**More** has the other settings of the chosen zone. **Softest** and **Hardest** let a zone answer only to soft or to hard notes. **MIDI channel** lets it answer to one channel. **Take it away** removes it.
 
 ## The expression of one note
 
@@ -72,7 +114,7 @@ Table: The expression of a note
 
 Each list has pairs of a time and a value. The time is in steps from the start of the note. The value moves in a straight line from one pair to the next, and the last one stays. A list has up to 128 pairs. The command `note.add` leaves `x` out, so a script writes it into a copy of the song. The key `rv` holds the speed of the release.
 
-The bend changes the pitch of every sound. Pressure and slide change what [the modulation](modulation.md) of the sound gives to the sources **PRESSURE** and **SLIDE**. The source **BEND** follows the bend.
+The bend changes the pitch of every sound. Pressure and slide change what [the modulation](modulation.md) of the sound gives to the sources **Pressure** and **Finger slide**. The source **Pitch bend** follows the bend.
 
 The next cell plays a chord of three notes. The middle note bends up a tone, and the top note opens its filter as the pressure grows.
 
@@ -95,7 +137,7 @@ song.put value=s
 say song.tracks[1].patterns[0].notes[1].x
 ```
 
-> **Note:** The note editor does not show this expression. It keeps it when you move or copy a note.
+> **Note:** The tab **Notes** does not show this expression. It keeps it when you move or copy a note.
 
 ## In SPL
 
@@ -117,16 +159,17 @@ for z in song.zones as i
 end
 ```
 
-[Commands for tracks, groups and zones](ref/cmd-track.md) lists the commands that start with `midi`, `track.midi` and `zone`. The commands [`midi.mpe`](ref/cmd-track.md#midi-mpe) and [`midi.mpeBend`](ref/cmd-track.md#midi-mpebend) say how an MPE keyboard divides its channels. They have no effect without a keyboard.
+[Commands for tracks, groups and zones](ref/cmd-track.md) lists the commands that start with `midi`, `track.midi` and `zone`. The commands [`midi.mpe`](ref/cmd-track.md#midi-mpe) and [`midi.mpeBend`](ref/cmd-track.md#midi-mpebend) say how an MPE keyboard divides its channels.
 
 ## Notes
 
 - Middle C is C4, which is the MIDI note 60.
 - In a MIDI file, the pads of a drum track are the notes 36 and up.
-- The Studio does not open MIDI files. To bring in a melody as text, use ABC in [the score](score.md).
+- **Playing** on the tab **Sound** has **MIDI in** and **MIDI out** under **More**. They choose the channel that a track listens to, and send its notes to another instrument.
 
 ## Related topics
 
+- [Songs and files](files.md) describes every file that you can open.
 - [Exporting](exporting.md) describes every file that a song can become.
 - [Playing live](live.md) describes the looper and the decks.
 - [Modulation](modulation.md) describes pressure, slide and bend as sources.

@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-Ageing adds the faults of recording equipment to a sound: the hiss of tape, the crackle of a record, the lost high notes of a copy. An insert adds one fault, and a loop can copy its recording again and again.
+Ageing adds the faults of recording equipment to a sound: the hiss of tape, the crackle of a record, the lost high notes of a copy. An effect on a track adds one fault, and a loop can copy its recording again and again.
 
 ## Purpose
 
@@ -14,9 +14,9 @@ Table: Ways to add wear
 
 | Way | Use it for |
 | --- | --- |
-| [TAPE](ref/ref-inserts.md#tape), [VINYL](ref/ref-inserts.md#vinyl), [VHS](ref/ref-inserts.md#vhs), [LO-FI](ref/ref-inserts.md#lo-fi) and [CRUSHER](ref/ref-inserts.md#crusher) inserts | One fault on a whole track, with settings that you can automate. |
-| [Generation loss](#/open/room/tool-generation-loss) and [Tape loop](#/open/room/tool-tape-loop) | Three copies in one insert, or a loop that wears as it repeats. |
-| **TAPE** on [the master](mixing.md#finishing-on-the-master) | A little rounding on the whole song. |
+| The effects [Tape](ref/ref-inserts.md#tape), [Vinyl](ref/ref-inserts.md#vinyl), [VHS](ref/ref-inserts.md#vhs), [Lo-fi](ref/ref-inserts.md#lo-fi) and [Crusher](ref/ref-inserts.md#crusher) | One fault on a whole track, with settings that you can automate. |
+| [Generation Loss](#studio:tool-generation-loss/in) and [Tape Loop](#studio:tool-tape-loop/in) | Three copies in one effect, or a loop that wears as it repeats. |
+| **Tape** on [the whole song](mixing.md#finishing-on-the-master) | A little rounding on the whole song. |
 | The bits and the rate of [a sound](sound.md) | The noise of a low sample rate in one instrument. |
 | [A loop](#a-loop-that-copies-itself) with a machine | A recording of the song that is copied over and over. |
 
@@ -24,18 +24,23 @@ Table: Ways to add wear
 
 To put a track on tape:
 
-1. Open the [Sound & Mix](#/track/2?rows=2.sound) view of the track.
-2. Click **INSERT 2** and choose **Distortion > TAPE**.
-   A card with **DRIVE**, **WOW**, **HISS** and **STOP** appears.
-3. Raise **WOW** while the track plays.
+1. Click the head of the track.
+2. Open the tab **Effects**.
+3. Click **Add an effect**.
+4. Choose **Tape** in the list, under **Colour**.
+   A box with **Drive**, **Wow**, **Hiss**, **Amount** and **Stop** appears.
+5. Raise **Wow** while the track plays.
    The pitch moves slowly up and down.
-4. Lower **MIX** until the effect is as strong as you want.
+6. Lower **Amount** until the effect is as strong as you want.
 
-To add three tape copies in one insert:
+To add three tape copies in one effect:
 
-1. Open [Generation loss](#/open/room/tool-generation-loss) from the Library.
-2. Click **ADD TO TRACK**.
-   The effect becomes an insert of the selected track, with **LEVEL**, **WOW**, **HISS** and **TOP**.
+1. Click the head of the track.
+2. Open the studio [Generation Loss](#studio:tool-generation-loss/in).
+3. Click **ADD TO TRACK**.
+4. Press **Close**.
+5. Open the tab **Effects**.
+   The effect has a box with four knobs, in the order of the studio: the level, the slow change of pitch, the hiss and the high notes.
 
 ## In SPL
 
@@ -108,7 +113,7 @@ end
 
 ### A copy of a copy
 
-A track has three places for inserts, so it can go through three machines, one after another. Listen for the high notes, which leave first.
+A track has three places for effects, so it can go through three machines, one after another. Listen for the high notes, which leave first.
 
 ```spl
 let copies = slider("copies", "Copies", 0, 3, 3)
@@ -130,7 +135,7 @@ say str(copies.value) + " times through " + kind
 
 ### Fewer bits and samples
 
-These controls belong to the sound and not to an insert. Fewer bits add a buzz to quiet notes. A lower rate adds false tones to the high ones.
+These controls belong to the sound and not to an effect. Fewer bits add a buzz to quiet notes. A lower rate adds false tones to the high ones.
 
 ```spl
 let bits_ = slider("bits_", "Bits", 4, 16, 8)
@@ -198,20 +203,21 @@ The cell makes the settings and does not record, because a recording takes real 
 
 To record the loop and hear it wear out:
 
-1. Click **OPEN IN THE TIMELINE** under the cell.
-   The song of the cell becomes your song.
-2. Click **PLAY**.
-3. Choose **SONG > Perform: looper, decks and zones**.
-   The window opens with its four loops.
-4. Click **RECORD**.
-   The browser asks for the microphone the first time. Allow it: the loop needs it to start, and records the keys all the same. After one bar the loop plays, and each turn loses more high notes.
-5. Click **STOP** to stop the loop.
+1. Press **Use as the song** under the cell.
+   The song of the cell becomes your song. One **Undo** brings the other one back.
+2. Press **Close**.
+3. Click the head of the track **Keys**.
+4. Open the tab **Perform**.
+5. Press Space to play the song.
+6. Click **Loop 1** in the box **Loops**.
+   After one bar the loop plays, and each turn loses more high notes.
+7. Click **Stop** in the box **Loops** to stop the loop.
 
-[`loss.set`](ref/cmd-loop.md#loss-set) lists the names of all the settings. [`loss.send`](ref/cmd-loop.md#loss-send) sets how much of a track goes to a loop.
+The box **Loops** has no controls for the machine. [`loss.send`](ref/cmd-loop.md#loss-send) sets how much of a track goes to a loop.
 
 ## The five machines
 
-The machine of a loop changes what each copy loses. A short sound with a sharp start shows it best.
+The machine of a loop changes what each copy loses. A short sound with a sharp start shows it best. A script sets these with [`loss.set`](ref/cmd-loop.md#loss-set).
 
 - **Digital** loses high notes and small steps of level. With **Native** and **16 bit**, a copy is exact.
 - **Tape** loses high notes and adds noise and movement of pitch.
@@ -279,13 +285,12 @@ Table: Settings of the machine Disc
 ## Notes
 
 - The order of the machines matters. Hiss that goes into a second machine is copied, and its high notes are lost too.
-- The noise of three inserts adds up. Lower **HISS** on all but one track.
-- The samples of the Library have versions that are aged already: [tape](#/library/effects.aging/aging:tape), [film](#/library/effects.aging/aging:film), [disc](#/library/effects.aging/aging:disc) and [digital](#/library/effects.aging/aging:digital).
-- [Tape](#/open/room/tape) is a lesson about a loop of tape that you slow, turn round, cut and record over.
+- The noise of three effects adds up. Lower **Hiss** on all but one track.
+- [Tape](#studio:tape/in) is a studio with a loop of tape that you slow, turn round, cut and record over.
 
 ## Related topics
 
-- [The effects rack](effects-rack.md) plays the inserts for age and wear.
-- [Playing live](live.md) uses the same four loops with a microphone.
+- [The effects rack](effects-rack.md) describes every effect for age and wear.
+- [Playing live](live.md) uses the same four loops with your own playing.
 - [Writing an effect](effects.md) makes a fault of your own.
 - [Commands for loops and loss](ref/cmd-loop.md) lists the commands that set a loop.
