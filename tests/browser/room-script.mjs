@@ -28,5 +28,20 @@ try {
   await page.evaluate(() => { window.S88Surface.page.g.U.t = 8; }); const clip = () => page.evaluate(() => window.S88.song.tracks[8].clips[0]), was0 = await clip();
   await line('clips list', '1 .*bar'); await line('clip 1 gain -9', 'Clip 1: gain -9'); assert.equal((await clip()).gain, -9); await line('clip 1 wobble', 'Usage'); await line('clip 1 gain 99', 'from -60 to 24'); await page.evaluate(() => window.S88C.exec('edit.undo', {})); assert.deepEqual(await clip(), was0);
   await line('clip 1 tempo find', 'BPM|no steady tempo'); await line('genre house', 'House|HOUSE'); await line('genre tempo', 'tempo: '); await line('export wibble', 'export|wibble');
+  // tests: a button for the ones in the script, the console for one just written and for the machine's own by name
+  const pressTest = async text => {
+    await write(text);
+    await page.click('[data-k=script-test]');
+    await page.waitForFunction(() => /pass|fail|stop/i.test(document.querySelector('.r-script .beside').textContent), null, { timeout: 60000 });
+    return side();
+  };
+  const kept = await state();
+  const up = n => `def up(p)\n  return p + ${n}\nend\ntest "a fifth up"\n  expect up(60) is 67\nend\n`;
+  assert.match(await pressTest(up(7)), /The test passed/);
+  assert.match(await pressTest(up(6)), /1 of 1 tests failed[\s\S]*67/);
+  await line('test "sevenths" for a in [1, 2] expect a * 7 % 7 is 0 end', 'ok .*sevenths');
+  await line('test', 'It passed');
+  await line('test theory', 'All \\d+ passed');
+  assert.deepEqual(await state(), kept, 'the song is as it was');
   assert.deepEqual(errors, []); console.log('room-script: ok');
 } finally { await browser.close(); }

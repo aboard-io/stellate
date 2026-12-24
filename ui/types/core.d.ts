@@ -952,7 +952,7 @@ interface S88SplApi {
   /** who judges an EXPECT */ judge(j: SplJudge): void;
   given(test: SplTest, known?: Record<string, any>): SplGiven | null;
   /** THE CONSOLE's: lines run one at a time, each keeping what the ones before it made */
-  session(host: SplHost): { run(src: string): Promise<SplResult>; names(): string[]; funcs(): string[]; sess(): SplSession };
+  session(host: SplHost): { test(words: string): Promise<{ count: number, bad: number, out: string[] }>; run(src: string): Promise<SplResult>; names(): string[]; funcs(): string[]; sess(): SplSession };
   /** a block in a notation of its own (MANGLE NAME ... END): its reader, the lines into calls of a library's functions */
   block(word: string, reader: { nests?: boolean, vocabulary?(makes: boolean): Pick<SplScope, "names" | "funcs" | "words">, read(head: any[], lines: { line: number, text: string }[], line: number, text: string, imports?: { path: string, alias: string | null, line: number }[]): { lib: string, calls: any[][] } }): void;
   /** the names of SPL's functions of numbers */
@@ -986,6 +986,7 @@ interface S88SplTestApi {
   say(r: SplTestResult, file?: string): string[];
   caseName(name: string, inputs: Record<string, any>): string;
   typed(src: string, host: SplHost, sess: SplSession, r: SplResult): Promise<SplResult>;
+  again(words: string, host: SplHost, sess: SplSession): Promise<{ count: number, bad: number, out: string[] }>;
   use(f: (host: SplHost) => Promise<SplTestEnv>): void;
   bare(host: SplHost): SplTestEnv;
   native(names: string, f: (line: number, ...a: any[]) => any, waits?: boolean): SplNative;

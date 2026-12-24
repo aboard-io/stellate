@@ -6,6 +6,24 @@ module.exports = (H, assert) => {
   const T = {}, M = H.M, V = H.V, K = window.S88K, A = window.S88App, C = window.S88C, Doc = window.S88Doc, U = window.S88State.U;
   const said = () => U.console.log.filter(e => e.k !== 'in').map(e => e.s);
   const run = async l => { U.console.log.length = 0; const r = await A.consoleLine(l); H.frames(1); return r; };
+  T['console: a test written line by line, run again when what it tests changes, and the machine\'s own by name'] = async () => {
+    A.consoleReset();
+    const before = JSON.stringify(M.song);
+    const up = async n => { for (const l of ['def up(p)', 'return p + ' + n, 'end']) await run(l); };
+    await up(7);
+    await run('test "a fifth" for p in [48, 60]');
+    await run('expect up(p) - p is 7');
+    assert((await run('end')).ok, said().join('|'));
+    assert(said().some(s => /ok {2}.*a fifth/.test(s)), said().join('|'));
+    await up(6);
+    assert(!(await run('test')).ok);
+    assert(said().some(s => /1 of 1 failed/.test(s)), said().join('|'));
+    assert((await run('test theory')).ok, said().join('|'));
+    assert(said().some(s => /^All \d+ passed$/.test(s)), said().join('|'));
+    assert(!(await run('test nothing at all')).ok);
+    assert.strictEqual(JSON.stringify(M.song), before);
+    A.consoleReset();
+  };
   T['console: record picture controls as readable SPL and replay on a second clip in one undo'] = async () => {
     const song=V.clone(M.song), vid=A.vid, ui={...vid.ui()}, paint={...A.paint.ui()}, script={...U.spl}, tool=U.design.tool;
     A.consoleReset();

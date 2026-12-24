@@ -908,6 +908,32 @@
     return { ...r, ok: false, error: said.join('\n'), line: failed.line };
   }
 
+  /**
+   * the tests typed in a session, run again: all of them, or those whose names have these words
+   * @param {string} words @param {SplHost} host @param {SplSession} sess
+   */
+  async function again(words, host, sess) {
+    const want = String(words || '').toLowerCase();
+    const mine = [...(sess.tests || [])].filter(([name]) => name.toLowerCase().includes(want));
+    const out = /** @type {string[]} */ ([]);
+    let bad = 0;
+    if (!mine.length) return { count: 0, bad, out };
+    const env = making ? await making(host) : bare(host);
+    try {
+      for (const [name, src] of mine) {
+        const file = read(src), t = file.tests.find(x => x.name === name);
+        if (!t) continue;
+        file.parsed = { ...file.parsed, prog: [], defs: {}, uses: [], imports: [] };
+        const one = await run(file, t, env, { sess });
+        out.push(...say(one));
+        if (!one.ok) ++bad;
+      }
+    } finally {
+      env.end?.();
+    }
+    return { count: mine.length, bad, out };
+  }
+
   // ---------------------------------------------------------------- a sound, measured
   /** the energy of a sound by frequency (a plain radix-2 transform of windowed pieces, added up)
    * @param {Float32Array} x @param {number} rate */
@@ -1054,6 +1080,7 @@
     say,
     caseName,
     typed,
+    again,
     use,
     bare,
     native,

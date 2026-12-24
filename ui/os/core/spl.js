@@ -2288,7 +2288,10 @@
       const r = await run(src, host, sess);
       return r.ok && window.S88SplTest && parse(src).tests?.length ? window.S88SplTest.typed(src, host, sess, r) : r;
     };
-    return { run: line, sess: () => sess, names: () => [...sess.vars.keys()], funcs: () => Object.keys(sess.defs) }; };
+    // the tests typed so far, run again on what the session knows now (all, or those whose names have these words)
+    const test = async (/** @type {string} */ words) => window.S88SplTest
+      ? window.S88SplTest.again(words, host, sess) : { count: 0, bad: 0, out: [] };
+    return { run: line, test, sess: () => sess, names: () => [...sess.vars.keys()], funcs: () => Object.keys(sess.defs) }; };
 
   // ---------------------------------------------------------------- the editor's colours
   // A kind for each character of a script, for the editor to colour (never an error: a broken line is coloured as far

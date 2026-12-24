@@ -41,7 +41,7 @@ function book(o) {
       for (const n of p.needs) { const r = await made(n); if (!r.ok) { bad = { ok: false, line: 0, error: 'Cell ' + (n + 1) + ' has to run first, and it has a mistake: ' + r.error, out: [] }; break; } if (Object.values(p.names).includes(n) || p.needs.some(m => Object.values(plan[m].names).includes(n))) { for (const [a, v] of r.vars) if (plan[n].facts.makes.has(a)) vars.set(a, v); Object.assign(defs, r.own); } }
       const from = p.from >= 0 && !bad ? await made(p.from) : null; let r = bad;
       if (!r && c.cell.lang === 'repl') { const base = from || await empty(); r = await repl(c.src, base.song, base.at, await o.shelf()); r.own = {}; }
-      if (!r) { const f = p.facts; r = await o.run(f.run, { song: from && from.song, at: from && from.at, vars, defs, uses: p.libs.filter(l => !f.libs.includes(l)), values: c.values }); if (r.ok) { r.own = {}; for (const n of f.makes) if (r.defs[n]) r.own[n] = r.defs[n]; } }
+      if (!r) { const f = p.facts; r = await o.run(f.run, { tests: true, song: from && from.song, at: from && from.at, vars, defs, uses: p.libs.filter(l => !f.libs.includes(l)), values: c.values }); if (r.ok) { r.own = {}; for (const n of f.makes) if (r.defs[n]) r.own[n] = r.defs[n]; } }
       r.from = from; r.key = key; if (keyOf(i) === key) { k.key = key; k.result = r; if (o.live()) o.show(i, r); } return r;
     })();
     k.busy = { key, job }; try { return await job; } finally { if (k.busy && k.busy.job === job) k.busy = null; }

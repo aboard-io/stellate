@@ -127,6 +127,8 @@ function facts(cell, parse) {
   for (const s of top) { if (s.k === 'let') { f.makes.add(s.n); own.add(s.n); } if (s.k === 'set') { f.makes.add(s.n); if (!own.has(s.n)) f.uses.add(s.n); } if (s.k === 'put' && s.a.k === 'var') f.makes.add(s.a.n); }
   for (const s of top) names([s], own);
   walk(top, own, f);
+  // (a test's words are read only when it runs: what it might need from the cells above is any of them)
+  for (const t of p.tests || []) for (const w of t.text.replace(/"[^"]*"|#.*/g, ' ').match(/[A-Za-z_]\w*/g) || []) if (!own.has(w)) f.uses.add(w);
   for (const n of Object.keys(p.defs || {})) { f.makes.add(n); const d = f.defs[n] = { uses: new Set(), calls: new Set(), cmds: [], reads: false }; walk(p.defs[n].body, names(p.defs[n].body, new Set(p.defs[n].ps)), d); for (const u of d.uses) if (!own.has(u)) f.uses.add(u); }
   for (const n of Object.keys(p.defs || {})) f.uses.delete(n);
   const act = top.find(s => s.cmd || s.k === 'cmd' || s.k === 'expr' || (s.cs && s.cs.length));

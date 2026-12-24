@@ -468,6 +468,21 @@
     return out;
   };
   /**
+   * TEST and what comes after it, asked for in a console: the tests typed there that have these words in their names,
+   * or else the machine's own. Resolves to what to say last, and whether all is well.
+   * @param {{ test(words: string): Promise<{ count: number, bad: number, out: string[] }> }} session
+   * @param {string} words @param {(line: string) => void} say
+   */
+  A.splTestAsk = async (session, words, say) => {
+    const want = words.trim().replace(/^"(.*)"$/, '$1'), mine = await session.test(want);
+    for (const l of mine.out) say(l);
+    if (!mine.count && !want) return { ok: true, said: 'No tests yet. Write one: test "name", expect, end' };
+    const theirs = mine.count ? [] : await A.splTest(want, say);
+    const count = mine.count || theirs.length, bad = mine.bad || theirs.filter(r => !r.ok).length;
+    if (!count) return { ok: false, said: 'No test is called ' + want };
+    return { ok: !bad, said: bad ? bad + ' of ' + count + ' failed' : count === 1 ? 'It passed' : 'All ' + count + ' passed' };
+  };
+  /**
    * the tests in a script's own text
    * @param {string} src @param {string} [file] @returns {Promise<SplTestResult[]>}
    */
