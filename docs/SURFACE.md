@@ -37,6 +37,12 @@ feel, the tempo and the video.
 does nothing for the kind of source is left out. A region of notes near enough is the DAW page's note editor, with its tools (docs/DAW.md). A chapter is its title, then
 its headings, then all of its words in columns. 
 
+**Words are never a stretched picture.** The cards are in `.world`, which is scaled by a plain transform inside a layer, `.cards`, that never
+is. So each frame's words are painted from their outlines at that frame's size. `will-change: transform` or a 3D transform on
+`.world`, or on anything in it, makes the browser keep a picture of the words and stretch it. Never add one. On the canvas, notes and
+lanes are drawn as lines each frame, not kept as pictures. What is still kept as a picture is a recording's wave (made again at rest), the studios' photographs, and the drawings in some cards, such as the wave cube. At rest the
+page is on whole pixels.
+
 ## The map
 
 The song is laid out for the map: a sound's name is beside its notes, and its controls are under them, from how it plays to its
@@ -48,10 +54,22 @@ The library is to the left of the song, and the manual under it. (On a phone the
 places that depend on what there is and not on the song, so nothing moves when a song is opened. Under it, they start at the next
 multiple of 2000 below the song, so a new sound seldom moves them.
 
-**What is worked in snaps.** Notes, chords, video, the desk, rooms, studios and racks are not used at whatever size the eye has them.
-Pressed, or come near to, one grows from where it stands to fill the window under the bar, at its normal size, and stays (`snap`,
-`open1` in `ui/surface.js`). In it a finger or the wheel scrolls and nothing zooms. **Close**, Escape or a big pinch goes back out: fingers
-less than half as far apart as they were, or as much on a trackpad. A smaller pinch gives a little and comes back. In the notes a tap does
+**What is worked in locks.** Notes, chords, video, the desk, rooms, studios and racks are not used at whatever size the eye has them.
+They lock to the window under the bar, at their normal size and on whole pixels, by the rules in [ZUI.md](ZUI.md), section 4.
+`ui/lib/atlas/lock.js` decides when; `ui/surface.js` tells it what the hands do (`tell`) and does what comes of it (`send`).
+
+- **In**: press one, or press Enter when it is chosen. Or zoom in: its edge lights when it takes 45% of the window, and it locks at 70%
+  as you let go, or at 92% before you do.
+- **Out**: **Close**, Escape, the browser's Back, or a pinch out to half. A pinch out gives a little, says "Let go to leave" past half,
+  and leaves only when you let go. Short of that it springs back. Escape closes an open menu first.
+- **Then** the eye is where it was before the press, or, if you zoomed in, where the thing takes 62% of the window.
+- One gesture changes the lock once. A wheel with Ctrl is one gesture until it rests for 180 ms.
+- From one locked thing to another, the eye goes out, over and in.
+- `S88Surface.lock` says the state, for a test or a script. With less motion asked for, all of it is at once.
+
+The address of a locked thing is `#map/<id>`, or `#in/<id>`. One that is near and not locked is `#map/at/<id>`, or `#at/<id>`.
+
+In a locked thing a finger or the wheel scrolls and nothing zooms. In the notes a tap does
 what the tool does, a finger that moves scrolls, and one held still first drags. The size of the notes is set by the buttons.
 Cards of controls, for a sound or an effect, stay on the plane.
 
@@ -113,7 +131,7 @@ The DAW page has the lines under each sound, and the waves too with **Rows, Wave
 | Move | Drag, two fingers, or the arrows from card to card |
 | Zoom | Pinch, the mouse wheel, + and − |
 | Walk up to something | Click it, or choose it and press F |
-| Go back out | Escape: the card, its district or folder, the song, everything |
+| Go back out | Escape: a menu, what is locked, the card, its district or folder, the song, everything |
 | See everything | 0 |
 | Find | / |
 
@@ -132,7 +150,8 @@ keeps the place. On the song's own page the names of the rows and stages stay at
 - `ui/surface.js`: the eye, the levels, drawing and hands. Far things are drawn on a canvas; near ones are elements.
 - `ui/daw.js` lends its helpers by `S88Daw.lend(repaint)`; `ui/daw-rows.js` draws the rows over the song on both pages.
 - `ui/kit/controls.js`: the controls (`docs/DAW.md`, "Controls").
-- `tests/browser/surface.mjs` (the song's own page), `tests/browser/surface-map.mjs` (the map) and `tests/surface-folders.test.mjs`: the tests.
+- `tests/browser/surface.mjs` (the song's own page), `tests/browser/surface-map.mjs` (the map),
+  `tests/browser/plane-lock.mjs` (locking), `tests/browser/plane-sharp.mjs` (words while zooming) and `tests/surface-folders.test.mjs`: the tests.
 
 ## Not here
 
