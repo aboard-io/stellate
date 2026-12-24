@@ -828,6 +828,13 @@ function poseAt(obj, beat) {
   for (const f of POSE) out[f] = lerp(a[f] ?? base[f], b[f] ?? base[f], t);
   return out;
 }
+/** its pose at a beat of its own time, by its keys or from its start to its end. len: how many beats it has */
+function poseIn(obj, beat, len) {
+  if (obj.keys && obj.keys.length) return poseAt(obj, beat);
+  const a = obj.start || makePose(), b = obj.end || a, t = applyEase(obj.ease, clamp(beat / Math.max(0.01, len), 0, 1)), out = {};
+  for (const f of POSE) out[f] = lerp(a[f], b[f] ?? a[f], t);
+  return out;
+}
 function evalObject(obj, sc, localFrac, audio) {
   const own = timeOf(obj, sc, localFrac), beats = own.beats, curBeat = clamp(own.here, 0, beats);
   const keyed = obj.keys && obj.keys.length ? poseAt(obj, curBeat) : null;
@@ -2548,7 +2555,7 @@ root.S88VideoEngine = {
   renderFrame,
   still,
   change,
-  sceneReady, exactFrame, plugIn, clipTime, timeOf, evalObject, LOOPS, CODEC,
+  sceneReady, exactFrame, poseIn, plugIn, clipTime, timeOf, evalObject, LOOPS, CODEC,
   /** (how large the stage is drawn now, in pixels across; the tests) */
   size: () => Math.round(W * SIZES[pace.at]),
   hitTestObject,
