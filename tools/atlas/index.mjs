@@ -1,7 +1,7 @@
 // System atlas index: builds the zoomable tree of tracked repository files
 // (system > products > folders > files > symbols), lays it out with ui/lib/atlas/math.js,
 // cuts it into Chunk objects (<= 600 nodes, <= 64 KB JSON), and updates incrementally on edit.
-// GPL-3.0-or-later
+// MIT
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';

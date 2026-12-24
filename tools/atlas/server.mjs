@@ -2,7 +2,7 @@
 // search, paths, SSE change/live streams, and localhost-only POST /atlas/live.
 // Run directly: node tools/atlas/server.mjs [--port 8097] [--root <dir>]
 // Or mount in tools/serve.mjs via `import { atlas } from './atlas/server.mjs'`.
-// GPL-3.0-or-later
+// MIT
 import http from 'node:http';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';

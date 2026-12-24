@@ -1,5 +1,5 @@
 // Small syntax tokenizer for atlas text content: emits [line, start, end, class] spans
-// with absolute line indices matching ui/lib/atlas/space.js and scene.js. GPL-3.0-or-later
+// with absolute line indices matching ui/lib/atlas/space.js and scene.js. MIT
 
 export const CLASSES = ['keyword', 'string', 'comment', 'number', 'name'];
 const KW = 0, STR = 1, COM = 2, NUM = 3, NAME = 4;

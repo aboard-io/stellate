@@ -1,7 +1,7 @@
 // Tests and benchmarks for the STELLATE 88 system atlas server, indexer, static exporter,
 // and HTTP/static Source (tools/atlas/*, ui/lib/atlas/source-http.js).
 // Run: node tests/atlas-server.test.mjs
-// GPL-3.0-or-later
+// MIT
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

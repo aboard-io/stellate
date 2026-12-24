@@ -2,7 +2,7 @@
 // image assets, manifest.json, and a single compact search.json so ui/lib/atlas/source-http.js
 // can browse and search the entire repository with no server.
 // Usage: node tools/atlas/export.mjs <out-dir> [--root <repo-dir>]
-// GPL-3.0-or-later
+// MIT
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
