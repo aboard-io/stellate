@@ -78,7 +78,8 @@ other's: `ops` (id 0, ordered, reliable) and `here` (id 1, unordered, `maxRetran
   there is room. What is missing goes in batches of 16, each from where the last ended: a change that the
   other will not take is sent once in a round and not for ever.
 - More than 6 tabs in a room (`limits.maxMesh`) and there are no lines: all goes through the server.
-- A page holds 2000 changes of others (`limits.maxOps`) and 2000 of its own that the server does not have.
+- A page takes no more changes of others once it holds 2000 (`limits.maxOps`). Its own are always taken, past that
+  too, while no more than 2000 of them wait for the server.
 
 ## What is trusted and what is NOT
 
@@ -138,7 +139,7 @@ once), the room, the size and number of frames, the size of a presence.
 
 | Command | What |
 | --- | --- |
-| `node tests/atlas-peers.test.mjs` | the machine: every order of events for 2 and 3 peers to a bound, 15 faults put in and found, long random runs of 6 |
+| `node tests/atlas-peers.test.mjs` | the machine: every order of a call between 2 peers (23 718 states, all of them); of changes among 3 only the first 12 000 states, 7 steps deep, not all; 15 faults put in and found; long random runs of 6 |
 | `node tests/atlas-peers-review.mjs` | the machine: what a reader found that the checker does not model |
 | `node tests/atlas-peer-link.test.mjs` | the binding: a hostile peer with real keys, and that nothing is lost in silence (the browser's part is played by the test) |
 | `node tests/atlas-net.test.mjs` | the server on real TCP, signals and `op.push` included |
