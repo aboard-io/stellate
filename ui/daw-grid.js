@@ -13,7 +13,7 @@ const size = (e, R) => e.matches('.pc-fd') ? [1, R] : e.matches('.pc-bars') ? [c
 /** each control's place in N columns, along the rows: [[column, row, across, down]], or null when they need more than R rows. deep: no limit */
 function place(list, n, R, deep) {
   const full = new Set(), out = [], key = (c, r) => c + ',' + r; let rows = 0;
-  for (const e of list) { let [w, d] = size(e, R), got = null; w = Math.min(w, n); if (!deep && d > R) return null;
+  for (const e of list) { let [w, d] = size(e, R), got = null; if (!deep && (w > n || d > R)) return null; w = Math.min(w, n);
     for (let r = 0; r < (deep ? 99 : R - d + 1) && !got; ++r) for (let c = 0; c + w <= n && !got; ++c) { let ok = true; for (let x = 0; x < w && ok; ++x) for (let y = 0; y < d && ok; ++y) if (full.has(key(c + x, r + y))) ok = false; if (ok) got = [c, r]; }
     if (!got) return null; for (let x = 0; x < w; ++x) for (let y = 0; y < d; ++y) full.add(key(got[0] + x, got[1] + y)); out.push([...got, w, d]); rows = Math.max(rows, got[1] + d); }
   return Object.assign(out, { rows });
@@ -65,7 +65,7 @@ function lay(body, mods) {
     put.push([h('div', Object.assign({ class: 'card g-mod' + (a.is ? ' open' : '') + (m.off ? ' off' : '') + (m.cls ? ' ' + m.cls : ''), role: 'group', 'aria-label': m.name, 'data-card': m.id }, m.attrs || {}), secs), n]); }
   if (phone) { let at = 0, row = []; const end = () => { if (row.length && at < 4) row[row.length - 1][1] += 4 - at; at = 0; row = []; }; for (const q of put) { if (at + q[1] > 4) end(); row.push(q); at += q[1]; } end(); }
   body.append(...put.map(([e, n]) => { e.style.gridColumn = 'span ' + n; return e; })); put.forEach(([e]) => { if (e.tagName === 'CANVAS') e.style.width = '100%'; });
-  const edge = () => { body.classList.toggle('beyond', !phone && body.scrollLeft + body.clientWidth < body.scrollWidth - 4); }; body.addEventListener('scroll', edge, { passive: true }); edge();
+  const edge = () => { body.classList.toggle('beyond', !phone && body.scrollLeft + body.clientWidth < body.scrollWidth - 4); body.classList.toggle('beyond-l', !phone && body.scrollLeft > 4); }; body.addEventListener('scroll', edge, { passive: true }); edge();
 }
 return { lay, parts, open, moreButton };
 };
