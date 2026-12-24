@@ -154,6 +154,12 @@ function sadHalf(prevY, currY, w, h, bx, by, hdx, hdy, stride) {
  *   prevField?: MotionField | null, scratch?: any }} [opts]
  * @returns {MotionField}
  */
+/** Optional bit-exact WASM motion search kernel (set once by S88VideoGlitch / worker). */
+let wasmMod = null;
+function useWasm(exp) {
+  wasmMod = exp && typeof exp.gl_lib_motion === 'function' ? exp : null;
+}
+
 function estimate(prevFrame, currFrame, opts) {
   const o = opts || {};
   const w = currFrame.w | 0;
@@ -163,15 +169,29 @@ function estimate(prevFrame, currFrame, opts) {
   const stride = o.stride || (w >= 960 ? 2 : 1);
   const sc = ensureScratch(o.scratch, w, h);
 
-  extractLuma(prevFrame.data, w, h, sc.prevY);
-  extractLuma(currFrame.data, w, h, sc.currY);
-
   const cols = sc.cols;
   const rows = sc.rows;
   const vx = o.scratch ? sc.vx : new Int16Array(sc.mbCount);
   const vy = o.scratch ? sc.vy : new Int16Array(sc.mbCount);
   const sadArr = o.scratch ? sc.sad : new Uint32Array(sc.mbCount);
   const prevField = o.prevField || null;
+
+  if (wasmMod && !prevField) {
+    wasmMod.gl_lib_size(w, h);
+    const bytes = w * h * 4;
+    const mem = wasmMod.memory.buffer;
+    new Uint8Array(mem, wasmMod.gl_lib_ptr(0), bytes).set(prevFrame.data);
+    new Uint8Array(mem, wasmMod.gl_lib_ptr(1), bytes).set(currFrame.data);
+    wasmMod.gl_lib_motion(range, doHalf ? 1 : 0, stride);
+    const memAfter = wasmMod.memory.buffer;
+    vx.set(new Int16Array(memAfter, wasmMod.gl_lib_ptr(5), sc.mbCount));
+    vy.set(new Int16Array(memAfter, wasmMod.gl_lib_ptr(6), sc.mbCount));
+    sadArr.set(new Uint32Array(memAfter, wasmMod.gl_lib_ptr(7), sc.mbCount));
+    return { cols, rows, w, h, vx, vy, sad: sadArr };
+  }
+
+  extractLuma(prevFrame.data, w, h, sc.prevY);
+  extractLuma(currFrame.data, w, h, sc.currY);
 
   // Small zero-motion tie-breaker bias prevents flat areas from drifting.
   const zeroBias = stride === 1 ? 32 : 12;
@@ -594,6 +614,8 @@ const api = {
   encodeP,
   decodeP,
   createGop,
+  useWasm,
+  hasWasm: () => !!wasmMod,
 };
 
 root.S88GlitchMotion = api;

@@ -11,6 +11,8 @@
 #include <cstdint>
 #include <cstring>
 #include <vector>
+#include "glitch/jpeg_dct.hpp"
+#include "glitch/motion_search.hpp"
 
 #if defined(__wasm__)
 #define KEEP extern "C" __attribute__((used, visibility("default")))
@@ -728,4 +730,107 @@ KEEP void gl_sort(int lo, int hi, int far, int upright, uint32_t seed) {
       i = e;
     }
   }
+}
+
+// ======================================================================= ui/lib/glitch bit-exact kernels
+namespace {
+struct LibState {
+  int w = 0, h = 0, cols = 0, rows = 0;
+  vector<uint8_t> rgba0, rgba1;
+  vector<uint8_t> yP, cbP, crP, yTmp, cbTmp, crTmp;
+  vector<int16_t> vx, vy;
+  vector<uint32_t> sad;
+  int32_t mulY[64] = {}, mulC[64] = {}, scY[64] = {}, scC[64] = {};
+} L;
+
+void shiftPlane(const uint8_t* src, uint8_t* dst, int w, int h, int dx, int dy) {
+  for (int y = 0; y < h; ++y) {
+    const int sy0 = y + dy < h ? y + dy : h - 1;
+    const uint8_t* sRow = src + static_cast<size_t>(sy0) * static_cast<size_t>(w);
+    uint8_t* dRow = dst + static_cast<size_t>(y) * static_cast<size_t>(w);
+    if (dx == 0) {
+      std::memcpy(dRow, sRow, static_cast<size_t>(w));
+    } else {
+      std::memcpy(dRow, sRow + dx, static_cast<size_t>(w - dx));
+      dRow[w - 1] = sRow[w - 1];
+    }
+  }
+}
+}  // namespace
+
+KEEP void gl_lib_size(int w, int h) {
+  if (w <= 0 || h <= 0) return;
+  if (L.w == w && L.h == h) return;
+  L.w = w;
+  L.h = h;
+  L.cols = (w + 15) >> 4;
+  L.rows = (h + 15) >> 4;
+  const size_t n = static_cast<size_t>(w) * static_cast<size_t>(h);
+  const size_t mb = static_cast<size_t>(L.cols) * static_cast<size_t>(L.rows);
+  L.rgba0.resize(n * 4);
+  L.rgba1.resize(n * 4);
+  L.yP.resize(n);
+  L.cbP.resize(n);
+  L.crP.resize(n);
+  L.yTmp.resize(n);
+  L.cbTmp.resize(n);
+  L.crTmp.resize(n);
+  L.vx.resize(mb);
+  L.vy.resize(mb);
+  L.sad.resize(mb);
+}
+
+KEEP void* gl_lib_ptr(int id) {
+  switch (id) {
+    case 0: return L.rgba0.data();
+    case 1: return L.rgba1.data();
+    case 2: return L.yP.data();
+    case 3: return L.cbP.data();
+    case 4: return L.crP.data();
+    case 5: return L.vx.data();
+    case 6: return L.vy.data();
+    case 7: return L.sad.data();
+    case 8: return L.mulY;
+    case 9: return L.mulC;
+    case 10: return L.scY;
+    case 11: return L.scC;
+    default: return nullptr;
+  }
+}
+
+KEEP void gl_lib_rgba_to_ycbcr() {
+  if (L.w <= 0 || L.h <= 0) return;
+  s88_glitch::rgbaToYCbCr(L.rgba0.data(), L.w, L.h, L.yP.data(), L.cbP.data(), L.crP.data());
+}
+
+KEEP void gl_lib_ycbcr_to_rgba() {
+  if (L.w <= 0 || L.h <= 0) return;
+  s88_glitch::yCbCrToRgba(L.yP.data(), L.cbP.data(), L.crP.data(), L.w, L.h, L.rgba0.data());
+}
+
+KEEP void gl_lib_dct_pass(int sx, int sy, int shiftDx, int shiftDy) {
+  if (L.w <= 0 || L.h <= 0) return;
+  const uint8_t* srcY = L.yP.data();
+  const uint8_t* srcCb = L.cbP.data();
+  const uint8_t* srcCr = L.crP.data();
+  if (shiftDx || shiftDy) {
+    shiftPlane(L.yP.data(), L.yTmp.data(), L.w, L.h, shiftDx, shiftDy);
+    shiftPlane(L.cbP.data(), L.cbTmp.data(), L.w, L.h, shiftDx, shiftDy);
+    shiftPlane(L.crP.data(), L.crTmp.data(), L.w, L.h, shiftDx, shiftDy);
+    srcY = L.yTmp.data();
+    srcCb = L.cbTmp.data();
+    srcCr = L.crTmp.data();
+  }
+  s88_glitch::dctQuantPass(
+      srcY, srcCb, srcCr, L.yP.data(), L.cbP.data(), L.crP.data(),
+      L.w, L.h, sx, sy, L.mulY, L.mulC, L.scY, L.scC);
+}
+
+KEEP void gl_lib_motion(int range, int doHalf, int stride) {
+  if (L.w <= 0 || L.h <= 0) return;
+  s88_glitch::extractLuma(L.rgba0.data(), L.w, L.h, L.yP.data());
+  s88_glitch::extractLuma(L.rgba1.data(), L.w, L.h, L.cbP.data());
+  s88_glitch::estimateMotion(
+      L.yP.data(), L.cbP.data(), L.w, L.h, range, doHalf != 0, stride,
+      L.vx.data(), L.vy.data(), L.sad.data());
 }

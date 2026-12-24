@@ -104,7 +104,19 @@ C.defs('vid', [
     run: (c, a) => { const l = copy(filmOf(c.s, a).scenes), [x] = l.splice(a.i, 1); l.splice(a.to, 0, x); return strip(c, a, l); } },
   { ...base, id: 'film.set', args: { ...base.args, set: 'obj' }, writes: ['film', 'scenes', 'sections.*.picture'], label: 'EDIT SCENE', icon: 'pencil', when: (c, a) => has(c, a) && only(a.set, SCENE) && !(linked(c.s) && 'bars' in a.set), whyNot: (c, a) => !has(c, a) ? WHY : linked(c.s) && a.set && 'bars' in a.set ? MUSIC : 'A scene has ' + SCENE.join(', '), tip: 'A scene\'s name, its background (bg), its colour and how many bars it lasts', gen: (c, r) => linked(c.s) ? { i: 0, set: { bg: '#141006' } } : { i: 0, set: { bars: 1 + Math.floor(r() * 8) } },
     run: (c, a) => {
-      const { name, ...set } = a.set, n = { ...copy(shotAt(c.s, a)), ...set }, link = linked(c.s); if ('bars' in set) n.bars = clamp(Math.round(Number(set.bars) || 1), 1, BARS);
+      const { name, ...set } = a.set, n = { ...copy(shotAt(c.s, a)), ...set }, link = linked(c.s);
+      if ('bars' in set) {
+        n.bars = clamp(Math.round(Number(set.bars) || 1), 1, BARS);
+        // Keep every clip and its keys inside the scene when its length shrinks.
+        const all = n.bars * 4, least = A.film.LEAST || 1 / 16;
+        n.objects = things(n).filter((/** @type {any} */ o) => (Number(o.at) || 0) < all - least + 1e-6).map((/** @type {any} */ o) => {
+          const at = Math.max(0, Number(o.at) || 0);
+          const len = o.len > 0 ? Math.min(o.len, all - at) : all - at;
+          if (o.len > 0 && at + o.len > all) o.len = Math.round(len * 1e4) / 1e4;
+          if (o.keys && o.keys.length && A.film.clipKeys) o.keys = A.film.clipKeys(o, o.keys, len);
+          return o;
+        });
+      }
       if (name != null && !link) n.name = String(name).slice(0, 28);
       const ops = Object.keys(set).length || !link ? put(c, a, n) : [];
       return name != null && link ? ops.concat(O.set(['scenes', E.sceneIndex(c.s, c.s.sections[a.i].scene), 'name'], String(name).slice(0, 16))) : ops;
@@ -117,7 +129,17 @@ C.defs('vid', [
     run: (c, a) => { const n = copy(shotAt(c.s, a)); if (!n.layers || n.layers.length !== LAYERS) n.layers = [0, 1, 2, 3].map(() => ({})); const l = n.layers[a.layer]; l.mute = a.on == null ? !l.mute : !a.on; return put(c, a, n); } },
   // the things in a scene
   { ...base, id: 'film.put', args: { ...base.args, thing: 'obj' }, label: 'ADD TO THE SCENE', short: 'ADD', icon: 'plus', when: (c, a) => has(c, a) && !!a.thing && !!a.thing.kind && things(shotAt(c.s, a)).length < THINGS, whyNot: (c, a) => !has(c, a) ? WHY : a.thing && a.thing.kind ? 'A scene holds ' + THINGS + ' things at most' : 'Say what kind of thing it is', tip: 'Put a thing in a scene, over the others of its layer: words, a photo, a clip, a pattern or a solid (kind), and its settings', gen: () => ({ i: 0, thing: { kind: 'TEXT', name: 'Words', text: 'HELLO', layer: 0 } }),
-    run: (c, a) => inScene(c, a, l => { const taken = !a.thing.id || shots(c.s, a).some(x => placeOf(x, String(a.thing.id)) >= 0); l.push({ layer: 0, visible: true, ...copy(a.thing), id: taken ? fresh(shots(c.s, a), 'o')() : a.thing.id }); }) },
+    run: (c, a) => inScene(c, a, l => {
+      const taken = !a.thing.id || shots(c.s, a).some(x => placeOf(x, String(a.thing.id)) >= 0);
+      const item = { layer: 0, visible: true, ...copy(a.thing), id: taken ? fresh(shots(c.s, a), 'o')() : a.thing.id };
+      const all = beatsOf(c.s, a), least = A.film.LEAST || 1 / 16;
+      item.layer = clamp(Math.round(Number(item.layer) || 0), 0, LAYERS - 1);
+      if (item.at != null) item.at = Math.round(clamp(Number(item.at) || 0, 0, Math.max(0, all - least)) * 1e4) / 1e4;
+      const at = item.at || 0;
+      if (item.len != null && item.len > 0) item.len = Math.round(clamp(Number(item.len), least, all - at) * 1e4) / 1e4;
+      if (item.keys && item.keys.length && A.film.clipKeys) item.keys = A.film.clipKeys(item, item.keys, item.len > 0 ? item.len : all - at);
+      l.push(item);
+    }) },
   { ...thing, id: 'film.thingDup', label: 'COPY THING', icon: 'dup', tip: 'Another like it, a little to one side',
     run: (c, a) => inScene(c, a, (l, at) => { const n = copy(l[at]); n.id = fresh(shots(c.s, a), 'o')(); n.name = String(n.name || 'Thing').slice(0, 23) + ' Copy'; for (const q of [n.start, n.end]) if (q && q.w < 90) { q.x = clamp(q.x + 6, 0, 100); q.y = clamp(q.y + 6, 0, 100); } l.splice(at + 1, 0, n); }) },
   { ...thing, id: 'film.thingRemove', label: 'REMOVE THING', icon: 'trash', tip: 'Take a thing out of the scene', run: (c, a) => inScene(c, a, (l, at) => { l.splice(at, 1); }) },

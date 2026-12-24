@@ -99,9 +99,12 @@ function createHandler(postFn, opts) {
   /** @type {any[]} */
   const queue = [];
   let scheduled = false;
-  let activeKey = '';
-  /** @type {any} */
-  let activeInst = null;
+  const MAX_INST = 16;
+  /** @type {Map<string, any>} */
+  const instances = new Map();
+  let backendMode = 'js';
+  /** @type {Promise<void> | null} */
+  let wasmReady = null;
 
   /** @param {any} msg */
   function isWipeMsg(msg) {
@@ -113,32 +116,73 @@ function createHandler(postFn, opts) {
   }
 
   /** @param {any} msg */
+  function msgKey(msg) {
+    return msg && msg.key != null ? String(msg.key) : '';
+  }
+
+  /** @param {any} msg @param {boolean} isWipe */
   function getInstance(msg, isWipe) {
     const id = normId(msg.name);
     const seed = msg.seed == null ? 1337 : (msg.seed | 0);
-    const key = (isWipe ? 'W|' : 'E|') + id + '|' + seed + '|' + stableKey(msg.settings);
-    if (activeInst && activeKey === key) {
-      if (msg.reset) activeInst.reset();
-      return activeInst;
+    const key =
+      msgKey(msg) + '|' + (isWipe ? 'W|' : 'E|') + id + '|' + seed + '|' + stableKey(msg.settings);
+    let inst = instances.get(key);
+    if (inst) {
+      // Refresh LRU order.
+      instances.delete(key);
+      instances.set(key, inst);
+      if (msg.reset) inst.reset();
+      return inst;
     }
-    if (isWipe) {
-      activeInst = Wipes.make(id, msg.settings || null, seed);
-    } else {
-      activeInst = Effects.make(id, msg.settings || null, seed);
+    inst = isWipe
+      ? Wipes.make(id, msg.settings || null, seed)
+      : Effects.make(id, msg.settings || null, seed);
+    instances.set(key, inst);
+    if (instances.size > MAX_INST) {
+      const oldest = instances.keys().next().value;
+      if (oldest !== undefined) instances.delete(oldest);
     }
-    activeKey = key;
-    return activeInst;
+    return inst;
+  }
+
+  /** Load optional bit-exact WASM kernels once inside the worker.
+   * @param {BufferSource} bytes */
+  function initWasm(bytes) {
+    if (wasmReady) return wasmReady;
+    const scope = /** @type {any} */ (root);
+    const Jpeg =
+      (typeof module === 'object' && module.exports && require('./jpeg.js')) ||
+      scope.S88GlitchJpeg;
+    const Motion =
+      (typeof module === 'object' && module.exports && require('./motion.js')) ||
+      scope.S88GlitchMotion;
+    wasmReady = WebAssembly.instantiate(bytes, {
+      env: { emscripten_notify_memory_growth() {} },
+    })
+      .then(({ instance }) => {
+        const exp = /** @type {any} */ (instance.exports);
+        if (typeof exp._initialize === 'function') exp._initialize();
+        if (Jpeg && typeof Jpeg.useWasm === 'function') Jpeg.useWasm(exp);
+        if (Motion && typeof Motion.useWasm === 'function') Motion.useWasm(exp);
+        backendMode = 'wasm';
+      })
+      .catch(() => {
+        backendMode = 'js';
+      });
+    return wasmReady;
   }
 
   /** @param {any} msg */
   function renderOne(msg) {
     const id = msg.id;
+    const key = msgKey(msg);
+    const step = msg.step != null ? msg.step : (msg.t == null ? 0 : msg.t);
     const t0 = now();
     try {
       const isWipe = isWipeMsg(msg);
       const frameA = unwrapFrame(msg.a, msg.w, msg.h);
       if (!frameA) {
-        postFn({ id, ok: false, dropped: false, error: 'Missing or invalid frame a' });
+        postFn({ id, key, step, ok: false, dropped: false, error: 'Missing or invalid frame a' });
         return;
       }
       const inst = getInstance(msg, isWipe);
@@ -146,7 +190,9 @@ function createHandler(postFn, opts) {
       if (isWipe) {
         const frameB = unwrapFrame(msg.b, msg.w || frameA.w, msg.h || frameA.h);
         if (!frameB) {
-          postFn({ id, ok: false, dropped: false, error: 'Missing or invalid frame b for wipe' });
+          postFn({
+            id, key, step, ok: false, dropped: false, error: 'Missing or invalid frame b for wipe',
+          });
           return;
         }
         res = inst.frame(frameA, frameB, msg.t == null ? 0.5 : msg.t, msg.drive);
@@ -161,8 +207,11 @@ function createHandler(postFn, opts) {
       postFn(
         {
           id,
+          key,
+          step,
           ok: true,
           dropped: false,
+          backend: backendMode,
           data: buf,
           w: res.w,
           h: res.h,
@@ -173,14 +222,16 @@ function createHandler(postFn, opts) {
       );
     } catch (err) {
       const message = err && err.message ? err.message : String(err);
-      postFn({ id, ok: false, dropped: false, error: message });
+      postFn({ id, key, step, ok: false, dropped: false, error: message });
     }
   }
 
-  /** @returns {boolean} */
-  function hasNewerFrame() {
+  /** @param {string} key @returns {boolean} */
+  function hasNewerFrame(key) {
     for (let i = 0; i < queue.length; i++) {
-      if (queue[i] && queue[i].type !== 'reset') return true;
+      const q = queue[i];
+      if (!q || q.type === 'reset' || q.type === 'wasm' || q.type === 'backend') continue;
+      if (msgKey(q) === key) return true;
     }
     return false;
   }
@@ -191,18 +242,59 @@ function createHandler(postFn, opts) {
     while (queue.length > 0) {
       const msg = queue.shift();
       if (!msg || typeof msg !== 'object') continue;
-      if (msg.type === 'reset') {
-        if (activeInst) activeInst.reset();
-        activeInst = null;
-        activeKey = '';
-        postFn({ id: msg.id, ok: true, dropped: false, reset: true });
+      if (msg.type === 'wasm') {
+        const done = () => {
+          postFn({ id: msg.id, ok: true, dropped: false, backend: backendMode });
+          if (queue.length > 0 && !scheduled) {
+            scheduled = true;
+            schedule(drainStep);
+          }
+        };
+        if (msg.bytes) {
+          initWasm(msg.bytes).then(done);
+          return;
+        }
+        done();
         continue;
       }
+      if (msg.type === 'backend') {
+        const scope = /** @type {any} */ (root);
+        const Jpeg =
+          (typeof module === 'object' && module.exports && require('./jpeg.js')) ||
+          scope.S88GlitchJpeg;
+        const Motion =
+          (typeof module === 'object' && module.exports && require('./motion.js')) ||
+          scope.S88GlitchMotion;
+        if (msg.mode === 'js') {
+          if (Jpeg && typeof Jpeg.useWasm === 'function') Jpeg.useWasm(null);
+          if (Motion && typeof Motion.useWasm === 'function') Motion.useWasm(null);
+          backendMode = 'js';
+        }
+        postFn({ id: msg.id, ok: true, dropped: false, backend: backendMode });
+        continue;
+      }
+      if (msg.type === 'reset') {
+        const prefix = msg.key != null ? String(msg.key) + '|' : '';
+        if (prefix) {
+          for (const k of [...instances.keys()]) {
+            if (k.startsWith(prefix)) instances.delete(k);
+          }
+        } else {
+          for (const inst of instances.values()) inst.reset();
+          instances.clear();
+        }
+        postFn({ id: msg.id, key: msgKey(msg), ok: true, dropped: false, reset: true });
+        continue;
+      }
+      const key = msgKey(msg);
+      const step = msg.step != null ? msg.step : (msg.t == null ? 0 : msg.t);
       const pastDeadline = msg.deadline != null && now() > msg.deadline;
-      const superseded = !msg.keep && hasNewerFrame();
+      const superseded = !msg.keep && hasNewerFrame(key);
       if (pastDeadline || superseded) {
         postFn({
           id: msg.id,
+          key,
+          step,
           ok: true,
           dropped: true,
           reason: 'late',
@@ -237,9 +329,8 @@ function createHandler(postFn, opts) {
 
   function reset() {
     queue.length = 0;
-    if (activeInst) activeInst.reset();
-    activeInst = null;
-    activeKey = '';
+    for (const inst of instances.values()) inst.reset();
+    instances.clear();
   }
 
   return {

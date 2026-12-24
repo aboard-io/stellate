@@ -1,20 +1,42 @@
-// The film's breaker, on the page: ui/video-glitch.wasm (src/vse88/Glitch.cpp), which writes a picture as a real JPEG file,
-// damages the file and decodes it, and which moves pictures by another's vectors as a datamosh does. Everything is by the
-// picture, the settings and the seed, on a picture of one size (640 x 360) whatever the stage's, so the film exported is the
-// film seen. About 4 ms a picture; it is on the page's thread and never on the sound's. Defines window.S88VideoGlitch.
+// The film's breaker, on the page: ui/video-glitch.wasm (src/vse88/Glitch.cpp) and the library
+// worker (ui/lib/glitch/worker.js). Everything is deterministic by picture, settings and seed
+// at 640x360 whatever the stage size, so the film exported is the film seen.
+// - During playback, library glitches run in the dedicated worker: the page and audio never
+//   stall, and a late frame shows the last good one.
+// - During export (exact mode), every required frame is awaited in strict order in the worker.
+// - Which backend (WASM or JS) is used is decided once and shared with the worker.
+// Defines window.S88VideoGlitch.
 (function (root) {
   'use strict';
   const W = 640,
     H = 360,
     BYTES = W * H * 4;
+  const WORKER_URL = (() => {
+    try {
+      const s = root.document && root.document.currentScript && root.document.currentScript.src;
+      if (s) return new URL('lib/glitch/worker.js', s).href;
+    } catch (_) {}
+    return 'lib/glitch/worker.js';
+  })();
+
   /** @type {any} */
   let g = null;
+  /** @type {ArrayBuffer | null} */
+  let wasmBytes = null;
+  /** @type {'pending' | 'wasm' | 'js'} */
+  let backendMode = 'pending';
   /** @type {Promise<boolean> | null} */
   let loading = null;
   /** @type {any} */
   let out = null;
   /** @type {any} */
   let small = null;
+
+  function notify() {
+    if (typeof CustomEvent === 'function' && typeof root.dispatchEvent === 'function') {
+      root.dispatchEvent(new CustomEvent('video-picture'));
+    }
+  }
 
   /** a canvas read back often: kept in memory and not on the graphics card @param {number} w @param {number} h */
   function canvas(w, h) {
@@ -24,37 +46,86 @@
     const ctx = c.getContext('2d', { willReadFrequently: true });
     return { c, ctx };
   }
+
+  /** Bind WASM kernels (if exported) to the local JS glitch modules once. */
+  function bindLocalWasm(exp) {
+    if (root.S88GlitchJpeg && typeof root.S88GlitchJpeg.useWasm === 'function') {
+      root.S88GlitchJpeg.useWasm(exp);
+    }
+    if (root.S88GlitchMotion && typeof root.S88GlitchMotion.useWasm === 'function') {
+      root.S88GlitchMotion.useWasm(exp);
+    }
+  }
+
+  /** Decide the backend once: WASM if loaded and allowed, else JS.
+   * @param {'wasm' | 'js'} mode */
+  function decideOnce(mode) {
+    if (backendMode !== 'pending') return backendMode;
+    backendMode = mode;
+    if (mode === 'js') bindLocalWasm(null);
+    if (workerTransport) syncWorkerBackend();
+    return backendMode;
+  }
+
   /** @param {BufferSource} [bytes] the module, where it is not fetched (the tests) */
   function load(bytes) {
+    if (backendMode === 'js') return Promise.resolve(false);
     if (loading) return loading;
     loading = (async () => {
-      const wasm = bytes || (await (await fetch('video-glitch.wasm')).arrayBuffer());
-      const { instance } = await WebAssembly.instantiate(wasm, {
-        env: { emscripten_notify_memory_growth() {} },
-      });
-      const made = /** @type {any} */ (instance.exports);
-      made._initialize();
-      made.gl_size(W, H);
-      g = made;
-      if (typeof CustomEvent === 'function') root.dispatchEvent(new CustomEvent('video-picture'));
-      return true;
+      try {
+        const raw = bytes || (await (await fetch('video-glitch.wasm')).arrayBuffer());
+        const copy = raw instanceof ArrayBuffer
+          ? raw.slice(0)
+          : raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength);
+        const { instance } = await WebAssembly.instantiate(copy, {
+          env: { emscripten_notify_memory_growth() {} },
+        });
+        const made = /** @type {any} */ (instance.exports);
+        if (typeof made._initialize === 'function') made._initialize();
+        made.gl_size(W, H);
+        g = made;
+        wasmBytes = copy;
+        decideOnce('wasm');
+        if (backendMode === 'wasm') bindLocalWasm(made);
+        notify();
+        return true;
+      } catch (e) {
+        decideOnce('js');
+        loading = null;
+        return false;
+      }
     })();
-    loading.catch(() => {
-      loading = null;
-    });
     return loading;
   }
+
+  /** Force backend choice before load (used by tests comparing WASM vs JS parity).
+   * @param {'wasm' | 'js'} mode */
+  function setBackend(mode) {
+    backendMode = mode;
+    if (mode === 'js') {
+      bindLocalWasm(null);
+      if (workerTransport) syncWorkerBackend();
+    } else if (g) {
+      bindLocalWasm(g);
+      if (workerTransport) syncWorkerBackend();
+    }
+  }
+
   /** a picture's bytes in the module. (Its memory may have moved, so they are asked for each time) @param {number} i */
   const pic = i => new Uint8ClampedArray(g.memory.buffer, g.gl_pic(i), BYTES);
   /** @param {number} i @param {{ ctx: any }} from */
   const put = (i, from) => pic(i).set(from.ctx.getImageData(0, 0, W, H).data);
-  /** what came out, on a canvas. Its alpha is nought where the file was whole */
-  function shown() {
+  /** write an RGBA buffer onto the shared output canvas */
+  function blit(rgba) {
     out = out || { ...canvas(W, H), image: null };
     out.image = out.image || out.ctx.createImageData(W, H);
-    out.image.data.set(pic(2));
+    out.image.data.set(rgba);
     out.ctx.putImageData(out.image, 0, 0);
     return out.c;
+  }
+  /** what came out, on a canvas. Its alpha is nought where the file was whole */
+  function shown() {
+    return blit(pic(2));
   }
   /** which blocks are the second picture's already, one pixel a block */
   function second() {
@@ -175,63 +246,429 @@
     m.vy.set(vector(1));
     return shown();
   }
-  // ---- the place where a library of effects and wipes is plugged in (ui/lib/glitch: S88GlitchEffects and S88GlitchWipes). Each has
-  // SPECS, and make(id, settings, seed) gives { history, reset(), frame(picture, step, drive) }, or for a wipe frame(a, b, t,
-  // drive). A picture is { data, w, h }. One that remembers is run again from as far back as its history when it is come to
-  // by a jump, so that a frame is the same however it was reached
+
+  // ---- library effects and wipes (ui/lib/glitch/): run off-thread in ui/lib/glitch/worker.js.
+  // Playback dispatches asynchronously and returns the last good frame if the worker is busy.
+  // Export (exact mode) queues every required history frame with keep:true and waits for the reply.
   /** @typedef {{ data: Uint8ClampedArray, w: number, h: number }} Picture */
   const LIBRARY = { effect: 'S88GlitchEffects', wipe: 'S88GlitchWipes' };
-  // While it plays, one that is slower than the page leaves steps out and is `rough`: an export, or the page at rest, runs it again
-  /** @type {Map<string, { made: any, step: number, last: Uint8ClampedArray | null, rough: boolean, ms: number }>} */
+  /** @type {any} */
+  let workerTransport = null;
+  let workerSynced = '';
+  let msgSeq = 1;
+  /** @type {Map<number, (reply: any) => void>} */
+  const inflight = new Map();
+  const workerStats = { sent: 0, done: 0, dropped: 0, syncFallback: 0, mainMs: 0 };
+
+  /** Fast 32-bit sample hash of an RGBA buffer to detect edited inputs at the same step.
+   * @param {Uint8ClampedArray} data */
+  function sampleHash(data) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < data.length; i += 64) {
+      h = Math.imul(h ^ data[i] ^ (data[i + 1] << 8) ^ (data[i + 2] << 16), 16777619) >>> 0;
+    }
+    return h;
+  }
+
+  /** @param {any} reply */
+  function onWorkerMessage(reply) {
+    if (!reply || typeof reply !== 'object') return;
+    if (reply.dropped) workerStats.dropped++;
+    else if (reply.ok && reply.data) workerStats.done++;
+    const cb = inflight.get(reply.id);
+    if (cb) {
+      inflight.delete(reply.id);
+      cb(reply);
+    }
+  }
+
+  function syncWorkerBackend() {
+    if (!workerTransport || backendMode === 'pending') return;
+    const tag = backendMode + ':' + (wasmBytes ? wasmBytes.byteLength : 0);
+    if (workerSynced === tag) return;
+    workerSynced = tag;
+    if (backendMode === 'wasm' && wasmBytes) {
+      const copy = wasmBytes.slice(0);
+      workerTransport.post({ id: ++msgSeq, type: 'wasm', bytes: copy }, [copy]);
+    } else {
+      workerTransport.post({ id: ++msgSeq, type: 'backend', mode: 'js' });
+    }
+  }
+
+  /** Start or return the active worker transport (Web Worker, injected worker, or async fallback). */
+  function getWorker() {
+    if (workerTransport) {
+      syncWorkerBackend();
+      return workerTransport;
+    }
+    if (typeof root.Worker === 'function') {
+      try {
+        const w = new root.Worker(WORKER_URL);
+        w.onmessage = (/** @type {any} */ ev) => onWorkerMessage(ev.data);
+        w.onerror = () => {
+          // Worker failed to boot (e.g. restricted origin): fall back to async handler and settle waiters.
+          const old = [...inflight.values()];
+          inflight.clear();
+          workerTransport = null;
+          workerSynced = '';
+          for (const cb of old) cb({ ok: false, dropped: true, error: 'worker failed' });
+        };
+        workerTransport = {
+          kind: 'web-worker',
+          post: (/** @type {any} */ msg, /** @type {any[]} */ xfer) =>
+            xfer && xfer.length ? w.postMessage(msg, xfer) : w.postMessage(msg),
+          terminate: () => w.terminate(),
+        };
+        syncWorkerBackend();
+        return workerTransport;
+      } catch (_) {}
+    }
+    // Async in-process fallback when Web Workers are unavailable (e.g. headless DOM tests).
+    if (root.S88GlitchWorker && typeof root.S88GlitchWorker.createHandler === 'function') {
+      const handler = root.S88GlitchWorker.createHandler(reply => onWorkerMessage(reply));
+      workerTransport = {
+        kind: 'inline-async',
+        post: (/** @type {any} */ msg) => handler.enqueue(msg),
+        terminate: () => handler.reset(),
+      };
+      syncWorkerBackend();
+      return workerTransport;
+    }
+    return null;
+  }
+
+  /** Inject a custom worker transport (e.g. Node worker_threads.Worker in tests).
+   * @param {{ postMessage: (msg: any, xfer?: any[]) => void, on?: Function, addEventListener?: Function, terminate?: Function } | null} w */
+  function useWorker(w) {
+    if (workerTransport && workerTransport.terminate) {
+      try { workerTransport.terminate(); } catch (_) {}
+    }
+    workerTransport = null;
+    workerSynced = '';
+    cancelExact();
+    plugged.clear();
+    if (!w) return;
+    if (typeof w.on === 'function') {
+      w.on('message', onWorkerMessage);
+    } else if (typeof w.addEventListener === 'function') {
+      w.addEventListener('message', (/** @type {any} */ ev) => onWorkerMessage(ev.data));
+    }
+    workerTransport = {
+      kind: 'custom',
+      post: (/** @type {any} */ msg, /** @type {any[]} */ xfer) =>
+        xfer && xfer.length ? w.postMessage(msg, xfer) : w.postMessage(msg),
+      terminate: () => w.terminate && w.terminate(),
+    };
+    syncWorkerBackend();
+  }
+
+  /** @param {'effect' | 'wipe'} kind @param {string} id @param {any} settings */
+  function historyInfo(kind, id, settings) {
+    const lib = root[LIBRARY[kind]];
+    const spec = lib && lib.SPEC_BY_ID && lib.SPEC_BY_ID[id];
+    const s = settings || {};
+    const get = (k, def) => (s[k] != null && Number.isFinite(Number(s[k])) ? Number(s[k]) : def);
+    const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+    if (kind === 'effect') {
+      if (id === 'datamosh') { const c = clamp(Math.round(get('reset', 24)), 1, 32); return { back: c, cycle: c }; }
+      if (id === 'lost-p-frames') { const c = clamp(Math.round(get('refresh', 24)), 2, 32); return { back: c, cycle: c }; }
+      if (id === 'vector-freeze') { const c = clamp(Math.round(get('hold', 12)), 1, 32); return { back: c, cycle: c }; }
+      if (id === 'restart-loss') return { back: clamp(Math.round(get('conceal', 3)), 0, 8), cycle: 0 };
+      if (id === 'interlace') return { back: clamp(Math.round(get('gap', 2)), 1, 6), cycle: 0 };
+      if (id === 'buffer-reuse') return { back: clamp(Math.round(get('age', 10)), 1, 32), cycle: 0 };
+      if (id === 'feedback') return { back: 32, cycle: 0 };
+    } else {
+      if (id === 'motion-theft') { const c = clamp(Math.round(get('refresh', 12)), 1, 32); return { back: c, cycle: c }; }
+      if (id === 'decoder-catch-up') { const c = clamp(Math.round(get('burst', 4)), 1, 12); return { back: c * 2, cycle: c }; }
+      if (id === 'field-change') return { back: clamp(Math.round(get('gap', 3)), 1, 8), cycle: 0 };
+      if (id === 'feedback-tunnel') return { back: 16, cycle: 0 };
+    }
+    return { back: Math.max(0, (spec && spec.history) | 0), cycle: 0 };
+  }
+
+  /** @typedef {{ playLast: Uint8ClampedArray | null, playStep: number, playInFlight: number,
+   *   exactData: Uint8ClampedArray | null, exactStep: number, exactHash: number,
+   *   exactPending: Promise<any> | null, exactWantStep: number, syncInst: any, syncStep: number,
+   *   syncLast: Uint8ClampedArray | null }} PlugSlot */
+  /** @type {Map<string, PlugSlot>} */
   const plugged = new Map();
+  /** @type {Set<() => void>} */
+  const exactCancelers = new Set();
+
   /** what the library has of a kind @param {'effect' | 'wipe'} kind @returns {any[]} */
   const specs = kind => (root[LIBRARY[kind]] && root[LIBRARY[kind]].SPECS) || [];
-  /** @param {{ kind: 'effect' | 'wipe', id: string, settings: any, seed: number, key: string, step: number, most: number,
-   *   frame: (made: any, step: number) => Picture | null }} q most: 1 while it plays, 999 for every step. frame: one step of it,
-   *   or null when a picture is not here yet
-   * @returns {any} the picture on a canvas, or null */
-  function plug(q) {
-    const key = [q.kind, q.id, q.key, q.seed, JSON.stringify(q.settings || {})].join(':');
+
+  /** @param {string} key @returns {PlugSlot} */
+  function slotOf(key) {
     let m = plugged.get(key);
     if (!m) {
       m = {
-        made: root[LIBRARY[q.kind]].make(q.id, q.settings, q.seed),
-        step: -1,
-        last: null,
-        rough: false,
-        ms: 0,
+        playLast: null,
+        playStep: -1,
+        playInFlight: 0,
+        exactData: null,
+        exactStep: -1,
+        exactHash: 0,
+        exactPending: null,
+        exactWantStep: -1,
+        syncInst: null,
+        syncStep: -1,
+        syncLast: null,
       };
       plugged.set(key, m);
-      if (plugged.size > 12) plugged.delete(/** @type {string} */ (plugged.keys().next().value));
+      if (plugged.size > 16) plugged.delete(/** @type {string} */ (plugged.keys().next().value));
+    } else {
+      plugged.delete(key);
+      plugged.set(key, m);
     }
-    const back = Math.max(0, m.made.history | 0);
-    const every = q.most > 1;
-    if (q.step < m.step || (every ? m.rough || q.step - m.step > back + 1 : q.step - m.step > 60)) {
-      m.made.reset();
-      m.step = (every ? Math.max(0, q.step - back) : q.step) - 1;
-      m.rough = !every && back > 0;
-    }
-    // (as many steps as fit in part of a frame of the page)
-    const fit = every ? q.most : Math.max(1, Math.floor(12 / Math.max(1, m.ms)));
-    if (q.step - m.step > fit) {
-      m.step = q.step - fit;
-      m.rough = m.rough || back > 0;
-    }
-    for (let left = fit; m.step < q.step && left > 0; left--) {
-      const from = performance.now(),
-        one = q.frame(m.made, m.step + 1);
-      m.ms = m.ms * 0.8 + (performance.now() - from) * 0.2;
-      if (!one) break;
-      m.last = one.data;
-      m.step++;
-    }
-    if (!m.last) return null;
-    out = out || { ...canvas(W, H), image: null };
-    out.image = out.image || out.ctx.createImageData(W, H);
-    out.image.data.set(m.last);
-    out.ctx.putImageData(out.image, 0, 0);
-    return out.c;
+    return m;
   }
+
+  /** Post one glitch step to the worker, transferring copied RGBA buffers. */
+  function postStep(w, opts) {
+    const id = ++msgSeq;
+    const aCopy = opts.a.data.slice();
+    const xfer = [aCopy.buffer];
+    /** @type {any} */
+    const msg = {
+      id,
+      key: opts.workerKey,
+      kind: opts.kind,
+      name: opts.name,
+      settings: opts.settings,
+      seed: opts.seed,
+      step: opts.step,
+      t: opts.t,
+      drive: opts.drive,
+      keep: !!opts.keep,
+      reset: !!opts.reset,
+      a: { data: aCopy.buffer, w: opts.a.w, h: opts.a.h },
+    };
+    if (opts.deadline != null) msg.deadline = opts.deadline;
+    if (opts.b) {
+      const bCopy = opts.b.data.slice();
+      msg.b = { data: bCopy.buffer, w: opts.b.w, h: opts.b.h };
+      xfer.push(bCopy.buffer);
+    }
+    workerStats.sent++;
+    w.post(msg, xfer);
+    return id;
+  }
+
+  /** Run a library glitch effect or wipe.
+   * - Playback (`!q.exact && !q.sync`): offloads to the worker, never stalls main thread,
+   *   and returns the last good frame if the worker is still busy.
+   * - Export / settle (`q.exact`): replays exact history in the worker (`keep: true`) and pushes
+   *   the completion promise via `q.wait(promise)` so `exactFrame` awaits every frame.
+   * - Sync thumbnail (`q.sync`): runs synchronously via the decided backend.
+   * @param {{ kind: 'effect' | 'wipe', id: string, settings: any, seed: number, key: string,
+   *   step: number, most?: number, exact?: boolean, sync?: boolean,
+   *   wait?: (p: Promise<any>) => void,
+   *   inputs?: (step: number) => { a: Picture, b?: Picture, t: number, drive?: any } | null,
+   *   frame?: (made: any, step: number) => Picture | null }} q
+   * @returns {any} canvas or null */
+  function plug(q) {
+    const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
+    const key = [q.kind, q.id, q.key, q.seed, JSON.stringify(q.settings || {})].join(':');
+    const m = slotOf(key);
+    const info = historyInfo(q.kind, q.id, q.settings);
+    const isExact = q.exact != null ? !!q.exact : (q.most || 1) > 1 && !q.sync;
+    const isSync = !!q.sync || !q.inputs;
+
+    // ---- Sync fallback path (thumbnails / legacy callers passing q.frame without q.inputs)
+    if (isSync) {
+      workerStats.syncFallback++;
+      if (!m.syncInst) m.syncInst = root[LIBRARY[q.kind]].make(q.id, q.settings, q.seed);
+      const back = info.back;
+      if (q.step < m.syncStep || q.step - m.syncStep > back + 1) {
+        m.syncInst.reset();
+        const start = info.cycle > 0 ? Math.floor(q.step / info.cycle) * info.cycle : Math.max(0, q.step - back);
+        m.syncStep = start - 1;
+      }
+      while (m.syncStep < q.step) {
+        const nextStep = m.syncStep + 1;
+        let one = null;
+        if (q.inputs) {
+          const inp = q.inputs(nextStep);
+          if (!inp) break;
+          one = q.kind === 'wipe'
+            ? m.syncInst.frame(inp.a, inp.b, inp.t, inp.drive)
+            : m.syncInst.frame(inp.a, inp.t, inp.drive);
+        } else if (q.frame) {
+          one = q.frame(m.syncInst, nextStep);
+        }
+        if (!one) break;
+        m.syncLast = one.data.slice();
+        m.syncStep = nextStep;
+      }
+      return m.syncLast ? blit(m.syncLast) : null;
+    }
+
+    const w = getWorker();
+    if (!w) {
+      // No worker and no inline handler loaded: fall back to sync so we never render blank.
+      return plug({ ...q, sync: true });
+    }
+
+    // ---- Export / Exact mode: wait for every required frame in the worker
+    if (isExact) {
+      const targetInp = q.inputs(q.step);
+      if (!targetInp) return null;
+      const inHash =
+        (sampleHash(targetInp.a.data) ^
+          (targetInp.b ? Math.imul(sampleHash(targetInp.b.data), 31) : 0) ^
+          Math.round((targetInp.t || 0) * 10000) ^
+          Math.round((typeof targetInp.drive === 'number' ? targetInp.drive : 1) * 1000)) >>>
+        0;
+      if (m.exactData && m.exactStep === q.step && m.exactHash === inHash) {
+        return blit(m.exactData);
+      }
+      if (m.exactPending && m.exactWantStep === q.step) {
+        if (q.wait) q.wait(m.exactPending);
+        return null;
+      }
+      // Compute exact replay window [fromStep .. q.step] so seek == sequential play.
+      let fromStep = q.step;
+      let needReset = false;
+      const sequential = m.exactStep >= 0 && q.step === m.exactStep + 1;
+      const sameCycle =
+        info.cycle === 0 || Math.floor(q.step / info.cycle) === Math.floor(m.exactStep / info.cycle);
+      if (sequential) {
+        fromStep = q.step;
+        needReset = false;
+      } else if (m.exactStep >= 0 && q.step > m.exactStep && q.step - m.exactStep <= 16 && sameCycle) {
+        fromStep = m.exactStep + 1;
+        needReset = false;
+      } else if (info.back === 0) {
+        fromStep = q.step;
+        needReset = false;
+      } else {
+        needReset = true;
+        if (info.cycle > 0) {
+          if (q.kind === 'wipe' && q.step <= 32) {
+            fromStep = 0;
+          } else {
+            fromStep = Math.floor(q.step / info.cycle) * info.cycle;
+          }
+        } else {
+          fromStep = Math.max(0, q.step - info.back);
+        }
+      }
+      // Gather all required input frames first; if any footage is still loading, abort cleanly.
+      const batch = [];
+      for (let n = fromStep; n <= q.step; n++) {
+        const inp = n === q.step ? targetInp : q.inputs(n);
+        if (!inp) return null;
+        batch.push({ step: n, inp });
+      }
+      const workerKey = 'X:' + key;
+      let lastId = 0;
+      for (let i = 0; i < batch.length; i++) {
+        const item = batch[i];
+        lastId = postStep(w, {
+          workerKey,
+          kind: q.kind,
+          name: q.id,
+          settings: q.settings,
+          seed: q.seed,
+          step: item.step,
+          t: item.inp.t,
+          drive: item.inp.drive,
+          a: item.inp.a,
+          b: item.inp.b,
+          keep: true,
+          reset: needReset && i === 0,
+        });
+      }
+      m.exactWantStep = q.step;
+      const p = new Promise(resolve => {
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          exactCancelers.delete(cancel);
+          if (m.exactPending === p) {
+            m.exactPending = null;
+            m.exactWantStep = -1;
+          }
+          resolve(null);
+        };
+        const cancel = () => {
+          inflight.delete(lastId);
+          finish();
+        };
+        exactCancelers.add(cancel);
+        inflight.set(lastId, reply => {
+          if (reply && reply.ok && !reply.dropped && reply.data) {
+            m.exactData = new Uint8ClampedArray(reply.data);
+            m.exactStep = q.step;
+            m.exactHash = inHash;
+            // Keep playback last-good frame aligned with exact settled frame!
+            m.playLast = m.exactData;
+            m.playStep = q.step;
+          }
+          finish();
+        });
+      });
+      m.exactPending = p;
+      if (q.wait) q.wait(p);
+      return null;
+    }
+
+    // ---- Playback mode: never block the page or sound; show last good frame when late
+    if (m.playStep === q.step && m.playLast) {
+      return blit(m.playLast);
+    }
+    if (m.playInFlight === 0) {
+      const inp = q.inputs(q.step);
+      if (inp) {
+        const jumped = m.playStep < 0 || q.step < m.playStep || q.step - m.playStep > 30;
+        const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        m.playInFlight++;
+        const id = postStep(w, {
+          workerKey: 'P:' + key,
+          kind: q.kind,
+          name: q.id,
+          settings: q.settings,
+          seed: q.seed,
+          step: q.step,
+          t: inp.t,
+          drive: inp.drive,
+          a: inp.a,
+          b: inp.b,
+          keep: false,
+          reset: jumped,
+          deadline: now + 200,
+        });
+        inflight.set(id, reply => {
+          m.playInFlight = Math.max(0, m.playInFlight - 1);
+          if (reply && reply.ok && !reply.dropped && reply.data) {
+            m.playLast = new Uint8ClampedArray(reply.data);
+            m.playStep = reply.step;
+            notify();
+          }
+        });
+      }
+    }
+    if (typeof performance !== 'undefined') workerStats.mainMs = performance.now() - t0;
+    return m.playLast ? blit(m.playLast) : null;
+  }
+
+  /** Cancel any in-flight exact/export worker requests immediately (e.g. export cancelled midway). */
+  function cancelExact() {
+    for (const fn of [...exactCancelers]) fn();
+    exactCancelers.clear();
+    for (const m of plugged.values()) {
+      m.exactPending = null;
+      m.exactWantStep = -1;
+      m.exactStep = -1;
+      m.exactData = null;
+    }
+    if (workerTransport) {
+      workerTransport.post({ id: ++msgSeq, type: 'reset' });
+    }
+  }
+
   /** a canvas of the breaker's size as a picture @param {{ ctx: any }} from @returns {Picture} */
   const read = from => ({ data: from.ctx.getImageData(0, 0, W, H).data, w: W, h: H });
 
@@ -240,11 +677,16 @@
     const at = g.gl_file();
     return new Uint8Array(g.memory.buffer, at, g.gl_fileSize()).slice();
   };
+
   root.S88VideoGlitch = {
     W,
     H,
     load,
     ready: () => !!g,
+    backend: () => backendMode,
+    setBackend,
+    useWorker,
+    workerStats,
     canvas,
     take,
     broken,
@@ -254,9 +696,17 @@
     specs,
     plug,
     read,
+    cancelExact,
     forget: () => {
       moshes.clear();
+      cancelExact();
       plugged.clear();
+    },
+    terminate: () => {
+      cancelExact();
+      if (workerTransport && workerTransport.terminate) workerTransport.terminate();
+      workerTransport = null;
+      workerSynced = '';
     },
     /** the module, for what tests it */ raw: () => g,
   };

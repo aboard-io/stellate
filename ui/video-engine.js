@@ -407,7 +407,8 @@ function normalizeProject(raw) {
   const scenes = raw.scenes.map((sc, idx) => {
     const def = makeScene(idx);
     const t = sc && sc.trans && typeof sc.trans === 'object' ? sc.trans : {};
-    const mode = TRANS_BY_ID[t.mode] ? t.mode : (idx === 0 ? 'CUT' : 'CROSSFADE');
+    const libWipe = t.mode && root.S88GlitchWipes && root.S88GlitchWipes.SPEC_BY_ID && root.S88GlitchWipes.SPEC_BY_ID[t.mode];
+    const mode = TRANS_BY_ID[t.mode] || libWipe ? t.mode : (idx === 0 ? 'CUT' : 'CROSSFADE');
     const layers = Array.isArray(sc && sc.layers) && sc.layers.length === 4
       ? sc.layers.map((l, li) => ({
           id: (l && l.id) || ('l' + (li + 1)),
@@ -572,6 +573,9 @@ const rt = {
   low: null, // the pictures the breaker is given, 640 x 360 whatever the stage's size
   fx: null,
   missing: null, // (an export: the pictures it has to wait for)
+  exact: false,
+  still: false,
+  lastExactBar: -1,
   meshCache: new Map(),
   timeSec: 0,
   lastNow: 0,
@@ -1226,6 +1230,11 @@ function clipShot(obj, p) {
   if (!F) return null;
   const film = F.film(obj.clip || 'cat');
   p.film = film;
+  // Wait for opening films before evaluating clipTime so ONCE clips never falsely end against the 1s default.
+  if (film.state === 'opening') {
+    if (rt.missing) rt.missing.push(film.opened);
+    return null;
+  }
   const span = Math.max(0.02, (obj.to > 0 ? obj.to : film.secs) - (obj.from || 0));
   const now = p.frame != null ? { at: (obj.from || 0) + p.frame / 63 * span * 0.999, dir: 0 } : clipTime(obj, film.secs, p.sec || 0, p.beat || 0);
   if (!now) {
@@ -1235,6 +1244,13 @@ function clipShot(obj, p) {
   // (a still, and an export, have to have the very picture)
   if (rt.missing && film.state !== 'lost' && !film.has(now.at)) rt.missing.push(film.exact(now.at, now.dir, obj.id));
   return film.at(now.at, now.dir, obj.id);
+}
+function waitPhoto(img) {
+  if (!img || img.complete || !rt.missing) return;
+  rt.missing.push(new Promise(ok => {
+    img.addEventListener('load', ok, { once: true });
+    img.addEventListener('error', ok, { once: true });
+  }));
 }
 function drawClipObject(g, obj, p, audio, nowMs) {
   const bw = (p.w / 100) * W;
@@ -1248,6 +1264,7 @@ function drawClipObject(g, obj, p, audio, nowMs) {
   if (obj.tapePrint) {
     // (a loop a studio printed: 64 pictures on one sheet)
     const img = getPhoto(obj.tapePrint);
+    waitPhoto(img);
     if (img && img.complete && img.naturalWidth > 0) {
       const at = Math.floor(p.frame || 0) % 64;
       sw = Math.floor(img.naturalWidth / 8);
@@ -1271,10 +1288,13 @@ function drawClipObject(g, obj, p, audio, nowMs) {
     g.fillStyle = '#10141c';
     g.fillRect(-dw * 0.5, -dh * 0.5, dw, dh);
     if (p.film && p.film.state === 'lost') {
-      g.fillStyle = 'rgba(255,255,255,0.75)';
+      g.fillStyle = 'rgba(255,255,255,0.82)';
       g.font = '600 9px ui-sans-serif, system-ui, sans-serif';
       g.textAlign = 'center';
-      g.fillText('This film is not here: ' + (obj.name || ''), 0, 0, dw * 0.9);
+      g.fillText('Missing film: ' + (obj.name || ''), 0, -5, dw * 0.9);
+      g.fillStyle = 'rgba(255,255,255,0.6)';
+      g.font = '500 8px ui-sans-serif, system-ui, sans-serif';
+      g.fillText('Drop the file in again', 0, 7, dw * 0.9);
     }
     return;
   }
@@ -1527,6 +1547,7 @@ function drawObject(g, obj, p, audio, nowMs, lyricsState) {
 
   if (obj.kind === 'PHOTO') {
     const img = getPhoto(obj.photo);
+    waitPhoto(img);
     g.translate(cx, cy);
     g.rotate((p.rot * Math.PI) / 180);
     g.scale(sc, sc);
@@ -1747,34 +1768,55 @@ function throughFx(g, obj, p, own, sceneBeat, sec, audio, draw) {
     const outside = !!GL && GL.specs('effect').some(x => x.id === f.type);
     if (!GL) continue;
     if (!outside && !GL.ready()) {
+      if (GL.backend && GL.backend() === 'js') continue;
       const l = GL.load();
       if (rt.missing) rt.missing.push(l);
       continue;
     }
     flush();
     // what the breaker is given is drawn for it when it is first in the row, so that it is the same at every size of stage
-    const low = ground(lowCanvas('fx'));
+    const low = ground(lowCanvas('fx')), beforeDraw = rt.missing ? rt.missing.length : 0;
     if (at === 0 && pic === rt.fx.c) draw(low.ctx, 0);
     else low.ctx.drawImage(pic, 0, 0, W, H);
+    // Never feed a blank placeholder into a stateful glitch while exact footage is still arriving.
+    if (rt.missing && rt.missing.length > beforeDraw) return;
     let got = null;
     if (outside) {
-      const per = sec > 0 && own.here > 0 ? own.sec / own.here : 0.5, step = Math.floor(own.here * per * 30 + 1e-6);
-      got = GL.plug({ kind: 'effect', id: f.type, settings: f.set, seed: f.seed || 1, key: obj.id, step, most: rt.missing ? 999 : 1,
-        frame: (made, n) => {
+      const per = own.here > 1e-6 && own.sec > 0 ? own.sec / own.here : 60 / ((audio && audio.bpm) || 120);
+      const step = Math.floor(own.sec * 30 + 1e-6);
+      const isExact = !!(rt.missing || rt.exact);
+      const isSync = !isExact && rt.still;
+      got = GL.plug({
+        kind: 'effect', id: f.type, settings: f.set, seed: f.seed || 1, key: obj.id, step,
+        exact: isExact, sync: isSync, wait: p => rt.missing && rt.missing.push(p),
+        inputs: n => {
           const c = n === step ? low : ground(lowCanvas('past')), held = rt.missing ? rt.missing.length : 0;
-          if (n !== step) draw(c.ctx, own.here - n / 30 / per);
-          return rt.missing && rt.missing.length > held ? null : made.frame(GL.read(c), n, k);
-        } });
+          if (n !== step) {
+            const wasT = rt.timeSec;
+            const back = own.here - n / 30 / per;
+            rt.timeSec = Math.max(0, sec - back * per);
+            try { draw(c.ctx, back); } finally { rt.timeSec = wasT; }
+          }
+          if (rt.missing && rt.missing.length > held) return null;
+          const back = n === step ? 0 : own.here - n / 30 / per;
+          const driveAt = n === step ? k : driven(f, { ...own, here: Math.max(0, own.here - back) }, Math.max(0, sceneBeat - back), audio);
+          return { a: GL.read(c), t: n, drive: driveAt };
+        },
+      });
     } else if (f.type === 'MELT') {
       // from each window's beginning the picture is moved on by the film's vectors and never sent again
       const every = [1, 2, 4, 8][clamp(Math.floor((f.b ?? 50) / 25), 0, 3)], into = ((own.here % every) + every) % every;
-      const per = sec > 0 && own.here > 0 ? own.sec / own.here : 0.5, step = Math.floor(into * per * 30);
+      const per = own.here > 1e-6 && own.sec > 0 ? own.sec / own.here : 60 / ((audio && audio.bpm) || 120);
+      const step = Math.floor(into * per * 30);
       const past = n => {
         const c = ground(lowCanvas('past')), held = rt.missing ? rt.missing.length : 0;
-        draw(c.ctx, into - n / 30 / per);
+        const wasT = rt.timeSec, back = into - n / 30 / per;
+        rt.timeSec = Math.max(0, sec - back * per);
+        try { draw(c.ctx, back); } finally { rt.timeSec = wasT; }
         return rt.missing && rt.missing.length > held ? null : c;
       };
-      got = GL.mosh({ key: 'melt:' + obj.id + ':' + Math.floor(own.here / every) + ':' + (f.seed || 1), step, most: rt.missing ? 999 : 6, first: () => past(0), at: past,
+      const mkey = ['melt', obj.id, Math.floor(own.here / every), f.seed || 1, Math.round(k * 100), f.a ?? 30, f.b ?? 50].join(':');
+      got = GL.mosh({ key: mkey, step, most: rt.missing || rt.exact ? 999 : 6, first: () => past(0), at: past,
         gain: 1 + k * 1.5, rest: (1 - k) * (f.a ?? 30) / 100, fresh: () => 0, seed });
     } else if (GL.breaks(f.type)) got = GL.broken(low, f.type, k * 100, f.a ?? 50, f.b ?? 50, seed);
     at++;
@@ -1905,18 +1947,31 @@ function plugIn() {
  * first() and at(step). Without it (a still of the change) they are made from the pictures there are */
 function codecChange(g, a, b, trans, t, low) {
   const GL = root.S88VideoGlitch, kind = CODEC[trans.mode], amount = trans.amount ?? 1, seed = trans.seed || 1;
+  // Wait for incomplete scene footage before running any codec transition on placeholder frames.
+  if (rt.missing && rt.missing.length > 0) {
+    g.drawImage(t < 0.5 ? a : b, 0, 0, W, H);
+    return;
+  }
   if (kind === 'LIBRARY' && GL && t > 0 && t < 1) {
-    const of = low ? low.of : 12, step = low ? low.step : Math.round(t * of), whole = src => { const c = ground(lowCanvas('still')); c.ctx.drawImage(src, 0, 0, W, H); return c; };
-    const got = GL.plug({ kind: 'wipe', id: trans.mode, settings: trans.set, seed, key: low ? low.key : 'still', step, most: rt.missing || !low ? 999 : 1,
-      frame: (made, n) => {
-        const x = low ? low.from(n) : whole(a), first = x && GL.read(x), y = low ? low.at(n) : whole(b);
-        return first && y ? made.frame(first, GL.read(y), n / of, amount) : null;
-      } });
+    const of = low ? low.of : 12, step = low ? low.step : Math.round(t * of);
+    const whole = (src, name) => { const c = ground(lowCanvas(name)); c.ctx.drawImage(src, 0, 0, W, H); return c; };
+    const isExact = !!(rt.missing || rt.exact);
+    const isSync = !low || (!isExact && rt.still);
+    const got = GL.plug({
+      kind: 'wipe', id: trans.mode, settings: trans.set, seed, key: low ? low.key : 'still', step,
+      exact: isExact, sync: isSync, wait: p => rt.missing && rt.missing.push(p),
+      inputs: n => {
+        const x = low ? low.from(n) : whole(a, 'stillA');
+        const first = x && GL.read(x);
+        const y = low ? low.at(n) : whole(b, 'stillB');
+        return first && y ? { a: first, b: GL.read(y), t: Math.min(1, Math.max(0, n / of)), drive: amount } : null;
+      },
+    });
     g.drawImage(got || a, 0, 0, W, H);
     return;
   }
   if (t <= 0 || t >= 1 || !GL || !GL.ready()) {
-    if (GL && !GL.ready()) {
+    if (GL && !GL.ready() && GL.backend() !== 'js') {
       const l = GL.load();
       if (rt.missing) rt.missing.push(l);
     }
@@ -1925,13 +1980,17 @@ function codecChange(g, a, b, trans, t, low) {
   }
   const taken = (src, name) => { const c = ground(lowCanvas(name)); c.ctx.drawImage(src, 0, 0, W, H); return c; };
   const inA = low ? low.a() : taken(a, 'a'), inB = low ? low.b() : taken(b, 'b');
+  if (!inA || !inB) {
+    g.drawImage(t < 0.5 ? a : b, 0, 0, W, H);
+    return;
+  }
   g.save();
   g.imageSmoothingEnabled = false;
   if (kind === 'MOSH') {
     // the first picture is what the decoder has. It is moved as the second film moves, and near the end the second is sent whole
     const n = low ? low.of : 12, whole = k => { const u = clamp((k / n - 0.62) / 0.38, 0, 1); return u * u * 1.02; };
     const slid = k => { const c = ground(lowCanvas('slid')), z = 1 + k * 0.012; c.ctx.drawImage(b, W * (1 - z) / 2, H * (1 - z) / 2, W * z, H * z); return c; };
-    const got = GL.mosh({ key: low ? low.key : 'still:' + Math.random(), step: low ? low.step : Math.round(t * n), most: rt.missing || !low ? 999 : 5,
+    const got = GL.mosh({ key: low ? low.key : 'still:' + seed + ':' + Math.round(amount * 100), step: low ? low.step : Math.round(t * n), most: rt.missing || rt.exact || !low ? 999 : 5,
       first: low ? low.first : () => inA, at: low ? low.at : slid, gain: 1 + amount * 0.7, rest: 0.75 - amount * 0.4, fresh: whole, seed });
     g.drawImage(got || a, 0, 0, W, H);
     // (the last step's blocks give way to the picture itself, so that the end is exactly the second)
@@ -2149,18 +2208,49 @@ function drawScenes(proj, opts, state, audio, nowMs) {
   if (!made(state.trans.mode)) return false;
   let low = null;
   if (state.trans.mode in CODEC && root.S88VideoGlitch) {
-    const len = Math.max(1, sc.bars || 4), all = clock.secs(clock.start + state.transBars) - clock.secs(clock.start);
-    const into = clock.secs(clock.start + state.transProg * state.transBars) - clock.secs(clock.start);
-    const onto = (name, draw) => { const c = ground(lowCanvas(name)), n = rt.missing ? rt.missing.length : 0; draw(c.ctx); return rt.missing && rt.missing.length > n ? null : c; };
-    const wasSecs = Math.max(0.01, clock.secs(clock.start) - clock.secs(wasClock.start));
+    const len = Math.max(1, sc.bars || 4), startSec = clock.secs(clock.start);
+    const all = clock.secs(clock.start + state.transBars) - startSec;
+    const into = clock.secs(clock.start + state.transProg * state.transBars) - startSec;
+    const onto = (name, draw, atSec) => {
+      const c = ground(lowCanvas(name)), n = rt.missing ? rt.missing.length : 0, wasT = rt.timeSec;
+      if (atSec != null) rt.timeSec = atSec;
+      try { draw(c.ctx); } finally { rt.timeSec = wasT; }
+      return rt.missing && rt.missing.length > n ? null : c;
+    };
+    const wasSecs = Math.max(0.01, startSec - clock.secs(wasClock.start));
     // (a mosh goes by thirtieths of a second, whatever the page's own rate)
     const step = Math.floor(into * 30 + 1e-6), of = Math.max(1, Math.floor(all * 30));
-    low = { a: () => onto('a', sceneA) || lowCanvas('a'), b: () => onto('b', sceneB) || lowCanvas('b'), step, of, key: 'change:' + sc.id + ':' + clock.start + ':' + JSON.stringify(state.trans),
-      from: k => onto('a', g => sceneA(g, Math.max(0, Math.min(0.99999, state.prevFrac + (k - step) / 30 / wasSecs)))),
-      first: () => onto('a', g => sceneA(g, 1)), at: k => onto('past', g => sceneB(g, Math.min(1, k / of) * state.transBars / len)) };
+    low = {
+      a: () => onto('a', sceneA),
+      b: () => onto('b', sceneB),
+      step, of,
+      key: 'change:' + sc.id + ':' + clock.start + ':' + JSON.stringify(state.trans),
+      // Outgoing scene A keeps moving past frac 1.0 during the transition.
+      from: k => onto('a', g => sceneA(g, Math.max(0, state.prevFrac + (k - step) / 30 / wasSecs)), startSec + k / 30),
+      first: () => onto('a', g => sceneA(g, 1), startSec),
+      at: k => onto('past', g => sceneB(g, Math.min(1, k / of) * state.transBars / len), startSec + k / 30),
+    };
   }
   compositeTransition(rt.ctxM, rt.bufA, rt.bufB, state.trans, state.transProg, low);
   return true;
+}
+/** Reset temporal feedback/trails state so a restarted export produces identical bytes. */
+function resetTrails() {
+  if (rt.ctxT && rt.bufT) {
+    rt.ctxT.save();
+    rt.ctxT.setTransform(1, 0, 0, 1, 0, 0);
+    rt.ctxT.clearRect(0, 0, rt.bufT.width, rt.bufT.height);
+    rt.ctxT.restore();
+  }
+  if (root.S88VideoGPU && root.S88VideoGPU.resetTrails) root.S88VideoGPU.resetTrails();
+  rt.vseLastTick = 0;
+}
+/** Cancel any in-flight exact export work immediately. */
+function cancelExport() {
+  if (root.S88VideoGlitch && root.S88VideoGlitch.cancelExact) root.S88VideoGlitch.cancelExact();
+  if (root.S88Footage && root.S88Footage.close) root.S88Footage.close();
+  resetTrails();
+  rt.lastExactBar = -1;
 }
 /** the size the stage is drawn at: as large as the page can keep up with. The sound is not asked to wait */
 const SIZES = [1280 / W, 960 / W, 640 / W, 1];
@@ -2174,18 +2264,38 @@ function paced(ms) {
 }
 /** a frame of a film that is being made: every picture in it waited for, at the full size. Then drawn as any is */
 async function exactFrame(proj, opts, canvas) {
+  const signal = opts && opts.signal;
+  if (signal && signal.aborted) { cancelExport(); return null; }
   ensureBuffers(SIZES[0]);
-  const audio = opts.audio || { level: 0, bpm: 120 }, state = stateOf(proj, opts);
-  rt.timeSec = (opts.secs || plainClock(audio).secs)(opts.songBar || 0);
+  const audio = (opts && opts.audio) || { level: 0, bpm: 120 }, state = stateOf(proj, opts);
+  const secs = (opts && opts.secs) || plainClock(audio).secs;
+  const bar = (opts && opts.songBar) || 0;
+  if ((opts && opts.reset) || bar <= rt.lastExactBar) {
+    resetTrails();
+    if (opts && opts.reset && root.S88VideoGlitch && root.S88VideoGlitch.forget) root.S88VideoGlitch.forget();
+  }
+  rt.lastExactBar = bar;
+  rt.timeSec = secs((state.start || 0) + state.localFrac * Math.max(1, proj.scenes[state.sceneIdx].bars || 4));
+  let pre = false;
+  const onAbort = () => cancelExport();
+  if (signal) signal.addEventListener('abort', onAbort, { once: true });
   try {
+    rt.exact = true;
     for (let i = 0; i < 2000; ++i) {
+      if (signal && signal.aborted) return null;
       rt.missing = [];
-      drawScenes(proj, opts, state, audio, rt.timeSec * 1000);
+      pre = drawScenes(proj, opts, state, audio, rt.timeSec * 1000);
       if (!rt.missing.length) break;
       await Promise.all(rt.missing);
     }
-    return renderFrame(proj, { ...opts, exact: true }, canvas, null);
-  } finally { rt.missing = null; }
+    if (signal && signal.aborted) return null;
+    rt.missing = null;
+    return renderFrame(proj, { ...opts, exact: true, _pre: pre }, canvas, null);
+  } finally {
+    if (signal) signal.removeEventListener('abort', onAbort);
+    rt.missing = null;
+    rt.exact = false;
+  }
 }
 function renderFrame(proj, opts, targetCanvas, miniCanvas) {
   if (!proj || !Array.isArray(proj.scenes) || !proj.scenes.length) return null;
@@ -2200,7 +2310,7 @@ function renderFrame(proj, opts, targetCanvas, miniCanvas) {
   const nowMs = rt.timeSec * 1000;
   const sc = proj.scenes[state.sceneIdx];
   const master = proj.master || {};
-  const pre = drawScenes(proj, opts, state, audio, nowMs);
+  const pre = opts && '_pre' in opts ? opts._pre : drawScenes(proj, opts, state, audio, nowMs);
 
   const mainCtx = targetCanvas ? targetCanvas.getContext('2d') : null;
   const GPU = root.S88VideoGPU;
@@ -2322,17 +2432,24 @@ function sceneReady(sc, frac = 0.45) {
 function still(canvas, sc, frac, sec, cv) {
   if (!sceneReady(sc, frac)) return false;
   ensureBuffers();
-  const was = rt.timeSec, tick = rt.vseLastTick;
+  const was = rt.timeSec, tick = rt.vseLastTick, wasStill = rt.still;
   rt.timeSec = sec;
+  rt.still = true;
   try {
     const g = canvas.getContext('2d');
     if ((sc.objects || []).some(o => o.kind === 'VSE')) { rt.vseLastTick = -1e9; rt.vseLastGen = ''; }
     renderSceneTo(g, sc, frac, { level: 0.35, bins: null, scope: null, bpm: 120, cv }, sec * 1000, null, false);
-  } finally { rt.timeSec = was; rt.vseLastTick = tick; rt.vseLastGen = ''; }
+  } finally { rt.timeSec = was; rt.vseLastTick = tick; rt.vseLastGen = ''; rt.still = wasStill; }
   return true;
 }
 /** draw a transition from picture a to picture b at t (0 to 1) */
-function change(canvas, a, b, trans, t) { ensureBuffers(); compositeTransition(canvas.getContext('2d'), a, b, trans, t); }
+function change(canvas, a, b, trans, t) {
+  ensureBuffers();
+  const wasStill = rt.still;
+  rt.still = true;
+  try { compositeTransition(canvas.getContext('2d'), a, b, trans, t); }
+  finally { rt.still = wasStill; }
+}
 
 function hitTestObject(proj, sceneIdx, localFrac, stageX, stageY) {
   const sc = proj && proj.scenes && proj.scenes[sceneIdx];
@@ -2555,7 +2672,7 @@ root.S88VideoEngine = {
   renderFrame,
   still,
   change,
-  sceneReady, exactFrame, poseIn, plugIn, clipTime, timeOf, evalObject, LOOPS, CODEC,
+  sceneReady, exactFrame, cancelExport, resetTrails, poseIn, plugIn, clipTime, timeOf, LOOPS, CODEC,
   /** (how large the stage is drawn now, in pixels across; the tests) */
   size: () => Math.round(W * SIZES[pace.at]),
   hitTestObject,

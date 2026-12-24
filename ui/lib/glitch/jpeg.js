@@ -1624,12 +1624,45 @@ function decode(input, opts) {
  * @param {any} scratch
  * @param {Uint8ClampedArray} out
  */
+/** Optional bit-exact WASM DCT kernel (set once by S88VideoGlitch / worker). */
+let wasmMod = null;
+function useWasm(exp) {
+  wasmMod = exp && typeof exp.gl_lib_dct_pass === 'function' ? exp : null;
+}
+
 function crushPasses(frame, q, passes, chroma, scratch, out) {
   const w = frame.w | 0;
   const h = frame.h | 0;
   const sc = ensureScratch(scratch, w, h);
   const sx = chroma === '444' ? 1 : 2;
   const sy = chroma === '420' ? 2 : 1;
+
+  if (wasmMod) {
+    wasmMod.gl_lib_size(w, h);
+    const rgbaOut = out || new Uint8ClampedArray(w * h * 4);
+    const bytes = w * h * 4;
+    new Uint8Array(wasmMod.memory.buffer, wasmMod.gl_lib_ptr(0), bytes).set(frame.data);
+    wasmMod.gl_lib_rgba_to_ycbcr();
+    for (let pass = 0; pass < passes; pass++) {
+      const tab = makeTables(Math.max(1, q - pass));
+      makeFdctMul(tab.y, sc.fdctMulY);
+      makeFdctMul(tab.c, sc.fdctMulC);
+      makeIdctScale(tab.y, sc.idctScaleY);
+      makeIdctScale(tab.c, sc.idctScaleC);
+      const mem = wasmMod.memory.buffer;
+      new Int32Array(mem, wasmMod.gl_lib_ptr(8), 64).set(sc.fdctMulY);
+      new Int32Array(mem, wasmMod.gl_lib_ptr(9), 64).set(sc.fdctMulC);
+      new Int32Array(mem, wasmMod.gl_lib_ptr(10), 64).set(sc.idctScaleY);
+      new Int32Array(mem, wasmMod.gl_lib_ptr(11), 64).set(sc.idctScaleC);
+      const dx = pass > 0 ? (pass & 1) : 0;
+      const dy = pass > 0 ? ((pass >> 1) & 1) : 0;
+      wasmMod.gl_lib_dct_pass(sx, sy, dx, dy);
+    }
+    wasmMod.gl_lib_ycbcr_to_rgba();
+    rgbaOut.set(new Uint8Array(wasmMod.memory.buffer, wasmMod.gl_lib_ptr(0), bytes));
+    return { data: rgbaOut, w, h };
+  }
+
   const mcuW = sx * 8;
   const mcuH = sy * 8;
   const mcuCols = Math.ceil(w / mcuW);
@@ -2160,6 +2193,8 @@ const api = {
   encodeMcu420,
   decodeMcu420,
   corruptInterval420,
+  useWasm,
+  hasWasm: () => !!wasmMod,
 };
 
 root.S88GlitchJpeg = api;

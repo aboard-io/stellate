@@ -5,6 +5,8 @@
 //   film.trim film.split film.place film.ripple     where it is, and how long
 //   film.rate film.source                           its speed and direction, and which part of its film
 //   film.key film.grade film.fx                     what moves, its colour, what is done to it
+// Invariants held across every command: no two clips overlap on a track, no clip extends outside its scene,
+// all keys lie inside [0, clipLen], and every numeric field is finite so saved songs open identically.
 // ui/video-engine.js draws all of it. No drawing here.
 (function () {
   'use strict';
@@ -21,6 +23,17 @@
   /** @typedef {any} Thing */
   /** the poses a key can hold */
   const POSE = ['x', 'y', 'w', 'h', 'scale', 'rot', 'rx', 'ry', 'opacity'];
+  const POSE_BOUNDS = /** @type {Record<string, [number, number]>} */ ({
+    x: [-200, 300],
+    y: [-200, 300],
+    w: [0, 500],
+    h: [0, 500],
+    scale: [1, 1000],
+    rot: [-3600, 3600],
+    rx: [-3600, 3600],
+    ry: [-3600, 3600],
+    opacity: [0, 100],
+  });
   const EASES = ['LINEAR', 'SMOOTH', 'EASE IN', 'EASE OUT', 'BOUNCE', 'STEP'];
   const LOOPS = ['LOOP', 'PING', 'HOLD', 'ONCE'];
   const DRIVES = ['HELD', 'BEAT', 'BAR', 'SOUND', 'RISE', 'FALL'];
@@ -186,16 +199,72 @@
     ['grain', 'Grain', 0, 100],
   ];
 
+  const fin = (/** @type {any} */ v) => typeof v === 'number' && Number.isFinite(v);
   const spb = (/** @type {Song} */ s) => 60 / (s.bpm || 120);
-  const round = (/** @type {number} */ v) => Math.round(v * 1e4) / 1e4;
+  const round = (/** @type {number} */ v) => {
+    const r = Math.round((Number.isFinite(v) ? v : 0) * 1e4) / 1e4;
+    return Object.is(r, -0) ? 0 : r;
+  };
   const snapped = (/** @type {number} */ v, /** @type {any} */ snap) =>
-    snap > 0 ? Math.round(v / snap) * snap : v;
+    fin(snap) && snap > 0 ? Math.round(v / snap) * snap : v;
+  /** Matching ease curve with ui/video-engine.js so split/trim boundary keys preserve motion. */
+  function applyEase(mode, t) {
+    const u = clamp(t, 0, 1);
+    switch (mode) {
+      case 'EASE IN':
+        return u * u;
+      case 'EASE OUT':
+        return 1 - (1 - u) * (1 - u);
+      case 'SMOOTH':
+        return u * u * (3 - 2 * u);
+      case 'BOUNCE': {
+        const n1 = 7.5625,
+          d1 = 2.75;
+        let x = u;
+        if (x < 1 / d1) return n1 * x * x;
+        if (x < 2 / d1) {
+          x -= 1.5 / d1;
+          return n1 * x * x + 0.75;
+        }
+        if (x < 2.5 / d1) {
+          x -= 2.25 / d1;
+          return n1 * x * x + 0.9375;
+        }
+        x -= 2.625 / d1;
+        return n1 * x * x + 0.984375;
+      }
+      case 'STEP':
+        return u < 0.5 ? 0 : 1;
+      default:
+        return u;
+    }
+  }
   /** where a thing is in its scene, in beats @param {Thing} o @param {number} all the scene's */
   const span = (o, all) => {
-    const at = Math.min(o.at || 0, all),
-      len = o.len > 0 ? Math.min(o.len, all - at) : all - at;
+    const at = clamp(Number(o.at) || 0, 0, Math.max(0, all - LEAST)),
+      len = o.len > 0 ? clamp(Number(o.len) || LEAST, LEAST, all - at) : all - at;
     return { at, len, end: at + len, whole: !(o.len > 0) };
   };
+  /** Sorted non-self siblings on a track (layer 0..3).
+   * @param {Thing[]} l @param {Thing} o @param {number} layer @param {number} all */
+  const neighbors = (l, o, layer, all) =>
+    l
+      .filter(x => x !== o && (x.layer | 0) === layer)
+      .map(x => ({ o: x, ...span(x, all) }))
+      .sort((a, b) => a.at - b.at);
+  /** Free non-overlapping interval [lo, hi] around `at` on a layer, or null if occupied.
+   * @param {{ at: number, end: number }[]} sibs @param {number} at @param {number} all */
+  function gapAt(sibs, at, all) {
+    let lo = 0,
+      hi = all;
+    for (const s of sibs) {
+      if (s.end <= at + 1e-6) lo = Math.max(lo, s.end);
+      else if (s.at >= at - 1e-6) hi = Math.min(hi, s.at);
+      else return null; // `at` falls strictly inside another clip
+    }
+    if (hi - at < LEAST - 1e-6) return null;
+    return { lo, hi };
+  }
   /** its movement as keys, so that a cut does not change it @param {Thing} o @param {number} len */
   const keyed = (o, len) => {
     if (o.keys && o.keys.length) return copy(o.keys);
@@ -203,15 +272,50 @@
       b = o.end || {};
     if (POSE.every(k => a[k] === b[k])) return [];
     return [
-      { at: 0, ...copy(a), ease: o.ease || 'SMOOTH' },
-      { at: round(len), ...copy(b) },
+      { at: 0, ...pose(a), ease: o.ease || 'SMOOTH' },
+      { at: round(len), ...pose(b) },
     ];
   };
-  /** the thing begun `by` beats later (or earlier): its film, its keys and its movement stay where they were in the song
-   * @param {Thing} o @param {number} by @param {number} len its length before @param {Song} s */
-  const later = (o, by, len, s) => {
+  /** Clip keys into [0, len], inserting exact interpolated boundary keys if any were cut away.
+   * @param {Thing} o @param {any[]} keys @param {number} len */
+  function clipKeys(o, keys, len) {
+    if (!keys || !keys.length) return [];
+    const lim = Math.max(LEAST, round(len));
+    const sorted = keys
+      .filter(k => k && fin(k.at))
+      .sort((a, b) => a.at - b.at);
+    if (!sorted.length) return [];
+    const hasBelow = sorted[0].at < -1e-6;
+    const hasAbove = sorted[sorted.length - 1].at > lim + 1e-6;
+    const inside = sorted
+      .filter(k => k.at >= -1e-6 && k.at <= lim + 1e-6)
+      .map(k => ({ ...k, at: round(clamp(k.at, 0, lim)) }));
+    if (hasBelow && (!inside.length || inside[0].at > 1e-6)) {
+      const seg = sorted.filter(k => k.at <= 0).pop() || sorted[0];
+      const k0 = { at: 0, ...between(o, sorted, 0) };
+      if (seg && seg.ease) k0.ease = seg.ease;
+      inside.unshift(k0);
+    }
+    if (hasAbove && (!inside.length || inside[inside.length - 1].at < lim - 1e-6)) {
+      inside.push({ at: lim, ...between(o, sorted, lim) });
+    }
+    // Deduplicate identical boundary timestamps and cap at KEYS.
+    const out = [];
+    for (const k of inside) {
+      if (out.length && Math.abs(out[out.length - 1].at - k.at) < 1e-6) out[out.length - 1] = k;
+      else out.push(k);
+    }
+    return out.slice(0, KEYS);
+  }
+  /** the thing begun `by` beats later (or earlier): its film, its keys and its movement stay where they were in the song,
+   * with keys always clipped inside [0, newLen].
+   * @param {Thing} o @param {number} by @param {number} len its length before @param {Song} s @param {number} newLen */
+  const later = (o, by, len, s, newLen) => {
     const keys = keyed(o, len);
-    if (keys.length) o.keys = keys.map((/** @type {any} */ k) => ({ ...k, at: round(k.at - by) }));
+    if (keys.length) {
+      const shifted = keys.map((/** @type {any} */ k) => ({ ...k, at: round(k.at - by) }));
+      o.keys = clipKeys(o, shifted, newLen);
+    }
     if (o.kind !== 'CLIP') return;
     o.skip = round((o.skip || 0) + by * spb(s) * (o.rate || 1));
     o.skipB = round((o.skipB || 0) + by);
@@ -247,7 +351,7 @@
     return at < 0 ? null : { i: 0, id: at, ...more };
   };
 
-  Object.assign(A.film, { FX, fxOf, plug, GRADE, DRIVES, LOOPS, EASES, POSE, span, SLOTS });
+  Object.assign(A.film, { FX, fxOf, plug, GRADE, DRIVES, LOOPS, EASES, POSE, span, SLOTS, clipKeys, LEAST });
 
   C.defs('vid', [
     {
@@ -256,7 +360,11 @@
       args: { ...base.args, edge: 'str', to: 'num', snap: 'num?', ripple: 'bool?' },
       label: 'TRIM',
       icon: 'ruler',
-      when: (c, a) => hasThing(c, a) && (a.edge === 'IN' || a.edge === 'OUT') && Number.isFinite(a.to),
+      when: (c, a) =>
+        hasThing(c, a) &&
+        (a.edge === 'IN' || a.edge === 'OUT') &&
+        fin(a.to) &&
+        (a.snap == null || fin(a.snap)),
       whyNot: why('The edge is IN or OUT'),
       tip: 'Move the beginning (IN) or the end (OUT) of a thing to a beat of its scene. What it shows stays where it is. ripple: what comes after it on its layer moves with its end',
       gen: (c, r) => first(c, { edge: r() < 0.5 ? 'IN' : 'OUT', to: 1 + Math.floor(r() * 3) }),
@@ -265,22 +373,50 @@
           const o = l[at],
             all = beatsOf(c.s, a),
             was = span(o, all),
-            to = snapped(a.to, a.snap);
+            to = snapped(a.to, a.snap),
+            sibs = neighbors(l, o, o.layer | 0, all);
           if (a.edge === 'IN') {
-            const on = clamp(to, 0, was.end - LEAST);
-            later(o, on - was.at, was.len, c.s);
+            const prevEnd = Math.max(0, ...sibs.filter(s => s.end <= was.at + 1e-6).map(s => s.end));
+            const lo = Math.min(was.at, prevEnd);
+            const on = clamp(to, lo, Math.max(lo, was.end - LEAST));
+            const newLen = was.end - on;
+            later(o, on - was.at, was.len, c.s, newLen);
             o.at = round(on);
-            o.len = was.whole ? 0 : round(was.end - on);
+            o.len = was.whole ? 0 : round(newLen);
             return;
           }
-          const end = clamp(to, was.at + LEAST, all),
-            keys = keyed(o, was.len);
-          if (keys.length) o.keys = keys;
-          o.len = end >= all ? 0 : round(end - was.at);
-          if (!a.ripple) return;
-          for (const x of l)
-            if (x !== o && x.layer === o.layer && (x.at || 0) >= was.end - 1e-6)
-              x.at = round(clamp((x.at || 0) + end - was.end, 0, all));
+          const laterSibs = sibs.filter(s => s.at >= was.end - 1e-6);
+          if (!a.ripple) {
+            const nextAt = laterSibs.length ? laterSibs[0].at : all;
+            const hi = Math.max(was.at + LEAST, Math.min(all, nextAt));
+            const end = clamp(to, was.at + LEAST, hi);
+            const newLen = end - was.at;
+            const keys = keyed(o, was.len);
+            if (keys.length) o.keys = clipKeys(o, keys, newLen);
+            o.len = end >= all - 1e-6 && !laterSibs.length ? 0 : round(newLen);
+            return;
+          }
+          // Ripple OUT: clamp positive extension so no trailing clip is pushed past the scene end.
+          const maxAdd = laterSibs.length
+            ? Math.max(
+                0,
+                Math.min(...laterSibs.map(s => (s.whole ? all - LEAST - s.at : all - s.end)))
+              )
+            : all - was.end;
+          const hi = Math.min(all, was.end + maxAdd);
+          const end = clamp(to, was.at + LEAST, Math.max(was.at + LEAST, hi));
+          const delta = end - was.end;
+          const newLen = end - was.at;
+          const keys = keyed(o, was.len);
+          if (keys.length) o.keys = clipKeys(o, keys, newLen);
+          o.len = end >= all - 1e-6 && !laterSibs.length ? 0 : round(newLen);
+          for (const s of laterSibs) {
+            const nextAt = round(clamp(s.at + delta, 0, all - LEAST));
+            s.o.at = nextAt;
+            if (s.whole && s.o.keys && s.o.keys.length) {
+              s.o.keys = clipKeys(s.o, s.o.keys, all - nextAt);
+            }
+          }
         }),
     },
     {
@@ -290,10 +426,10 @@
       label: 'SPLIT',
       icon: 'del',
       when: (c, a) => {
-        if (!hasThing(c, a)) return false;
+        if (!hasThing(c, a) || !fin(a.at) || (a.snap != null && !fin(a.snap))) return false;
         const w = span(clip(c, a), beatsOf(c.s, a)),
           at = snapped(a.at, a.snap);
-        return at > w.at + LEAST / 2 && at < w.end - LEAST / 2;
+        return at >= w.at + LEAST - 1e-9 && at <= w.end - LEAST + 1e-9;
       },
       whyNot: why('Put the line inside it first'),
       tip: 'Cut a thing in two at a beat of its scene. The two together show what the one did',
@@ -303,20 +439,21 @@
           const o = l[k],
             all = beatsOf(c.s, a),
             w = span(o, all),
-            at = snapped(a.at, a.snap),
+            at = clamp(snapped(a.at, a.snap), w.at + LEAST, w.end - LEAST),
             by = at - w.at,
+            rightLen = w.end - at,
             n = copy(o);
           n.id = fresh(shots(c.s, a), 'o')();
           const keys = keyed(o, w.len);
-          if (keys.length) o.keys = keys;
-          later(n, by, w.len, c.s);
+          if (keys.length) o.keys = clipKeys(o, keys, by);
+          later(n, by, w.len, c.s, rightLen);
           Object.assign(n, {
             at: round(at),
-            len: w.whole ? 0 : round(w.end - at),
+            len: w.whole ? 0 : round(rightLen),
             fadeIn: 0,
             wipeIn: 'NONE',
           });
-          Object.assign(o, { at: w.at, len: round(by), fadeOut: 0 });
+          Object.assign(o, { at: round(w.at), len: round(by), fadeOut: 0 });
           l.splice(k + 1, 0, n);
         }),
     },
@@ -326,11 +463,23 @@
       args: { ...base.args, at: 'num?', layer: 'int?', len: 'num?', snap: 'num?' },
       label: 'PLACE',
       icon: 'hand',
-      when: (c, a) =>
-        hasThing(c, a) &&
-        (a.at != null || a.layer != null || a.len != null) &&
-        (a.layer == null || (a.layer >= 0 && a.layer < 4)),
-      whyNot: why('Say a beat, a layer from 0 to 3, or a length'),
+      when: (c, a) => {
+        if (!hasThing(c, a)) return false;
+        if (a.at == null && a.layer == null && a.len == null) return false;
+        if (a.at != null && !fin(a.at)) return false;
+        if (a.len != null && !fin(a.len)) return false;
+        if (a.snap != null && !fin(a.snap)) return false;
+        if (a.layer != null && (!Number.isInteger(a.layer) || a.layer < 0 || a.layer >= 4)) return false;
+        const sc = shotAt(c.s, a),
+          o = clip(c, a),
+          all = beatsOf(c.s, a),
+          w = span(o, all);
+        const layer = a.layer != null ? a.layer : o.layer | 0;
+        const at = a.at != null ? clamp(snapped(a.at, a.snap), 0, all - LEAST) : w.at;
+        const sibs = neighbors((sc && sc.objects) || [], o, layer, all);
+        return gapAt(sibs, at, all) !== null;
+      },
+      whyNot: why('Move it to a free space inside the scene, on layers 0 to 3'),
       tip: 'Move a thing to a beat of its scene, on to another layer (0 is the front), or give it a length in beats. snap: to the nearest so many beats',
       gen: (c, r) => first(c, { at: Math.floor(r() * 4) }),
       run: (c, a) =>
@@ -338,13 +487,26 @@
           const o = l[k],
             all = beatsOf(c.s, a),
             w = span(o, all);
-          if (a.layer != null) o.layer = a.layer;
-          if (a.len != null) o.len = a.len > 0 ? round(Math.max(LEAST, a.len)) : 0;
-          if (a.at == null) return;
-          // (what lasted to the end of the scene keeps its length when it is moved earlier)
-          const at = clamp(snapped(a.at, a.snap), 0, all - LEAST);
-          if (w.whole && a.len == null && at < w.at) o.len = round(w.len);
+          const layer = a.layer != null ? a.layer : o.layer | 0;
+          const at = a.at != null ? clamp(snapped(a.at, a.snap), 0, all - LEAST) : w.at;
+          const sibs = neighbors(l, o, layer, all);
+          const gap = gapAt(sibs, at, all);
+          if (!gap) return;
+          const wantWhole =
+            a.len != null ? a.len <= 0 : w.whole && !(a.at != null && at < w.at);
+          const wantLen =
+            a.len != null
+              ? a.len > 0
+                ? Math.max(LEAST, a.len)
+                : gap.hi - at
+              : wantWhole
+                ? gap.hi - at
+                : w.len;
+          const effLen = clamp(wantLen, LEAST, gap.hi - at);
+          o.layer = layer;
           o.at = round(at);
+          o.len = wantWhole && at + effLen >= all - 1e-6 && gap.hi >= all - 1e-6 ? 0 : round(effLen);
+          if (o.keys && o.keys.length) o.keys = clipKeys(o, o.keys, effLen);
         }),
     },
     {
@@ -360,24 +522,23 @@
           const o = l[k],
             all = beatsOf(c.s, a),
             w = span(o, all),
-            same = l.filter((/** @type {any} */ x) => x !== o && x.layer === o.layer);
-          let from = w.at,
-            by = w.len;
+            sibs = neighbors(l, o, o.layer | 0, all);
+          let by = w.len;
           if (a.gap) {
-            const ends = same
-              .map((/** @type {any} */ x) => span(x, all).end)
-              .filter((/** @type {number} */ e) => e <= w.at + 1e-6);
-            from = w.at;
-            by = w.at - Math.max(0, ...ends);
-            if (w.whole && by > 0) o.len = round(w.len);
-            o.at = round(w.at - by);
-          }
-          for (const x of same)
-            if ((x.at || 0) > from + 1e-6) {
-              const s = span(x, all);
-              if (s.whole) x.len = round(s.len);
-              x.at = round(Math.max(0, s.at - by));
+            const prevEnd = Math.max(0, ...sibs.filter(s => s.end <= w.at + 1e-6).map(s => s.end));
+            by = Math.max(0, w.at - prevEnd);
+            if (by > 1e-6) {
+              if (w.whole) o.len = round(w.len);
+              o.at = round(w.at - by);
             }
+          }
+          if (by > 1e-6) {
+            for (const s of sibs)
+              if (s.at >= w.end - 1e-6) {
+                if (s.whole) s.o.len = round(s.len);
+                s.o.at = round(Math.max(0, s.at - by));
+              }
+          }
           if (!a.gap) l.splice(k, 1);
         }),
     },
@@ -388,7 +549,11 @@
       label: 'SPEED',
       icon: 'tempo',
       needs: needsClip,
-      when: (c, a) => isClip(c, a) && (a.loop == null || LOOPS.includes(a.loop)),
+      when: (c, a) =>
+        isClip(c, a) &&
+        (a.loop == null || LOOPS.includes(a.loop)) &&
+        (a.rate == null || fin(a.rate)) &&
+        (a.fit == null || fin(a.fit)),
       whyNot: why('Only a clip has a speed. It goes on by LOOP, PING, HOLD or ONCE'),
       tip: 'How fast a clip plays, an eighth to eight times; rev: backwards; loop: what it does at its end (LOOP, PING, HOLD, ONCE); fit: its part of the film lasts this many beats whatever the tempo, 0 to stop',
       gen: (c, r) => firstClip(c, { rate: [0.25, 0.5, 2, 4][Math.floor(r() * 4)] }),
@@ -398,13 +563,13 @@
           if (a.rate != null) {
             const rate = clamp(Math.abs(a.rate) || 1, 0.125, 8);
             o.skip = round(o.skip || 0);
-            o.rate = rate;
+            o.rate = round(rate);
             o.fit = 0;
             if (a.rate < 0) o.rev = true;
           }
-          if (a.rev != null) o.rev = a.rev;
+          if (a.rev != null) o.rev = !!a.rev;
           if (a.loop != null) o.loop = a.loop;
-          if (a.fit != null) o.fit = clamp(a.fit, 0, 256);
+          if (a.fit != null) o.fit = round(clamp(a.fit, 0, 256));
         }),
     },
     {
@@ -415,7 +580,12 @@
       short: 'SOURCE',
       icon: 'slide',
       needs: needsClip,
-      when: (c, a) => isClip(c, a) && (a.from == null || a.to == null || !(a.to > 0) || a.to > a.from),
+      when: (c, a) =>
+        isClip(c, a) &&
+        (a.from == null || fin(a.from)) &&
+        (a.to == null || fin(a.to)) &&
+        (a.slip == null || fin(a.slip)) &&
+        (a.from == null || a.to == null || !(a.to > 0) || a.to > a.from),
       whyNot: why('Its part of the film has to end after it begins'),
       tip: 'Which seconds of its film a clip has, from and to (0: to its end). slip: the film moved so many seconds under a clip that stays where it is. film: another film in its place, {clip, name, secs}',
       gen: (c, r) => firstClip(c, { from: 1, to: 2 + Math.floor(r() * 3) }),
@@ -430,12 +600,12 @@
               to: 0,
               skip: 0,
               skipB: 0,
-              secs: a.film.secs || 0,
+              secs: fin(a.film.secs) ? Math.max(0, a.film.secs) : 0,
             });
-          if (a.from != null) o.from = round(Math.max(0, a.from));
-          if (a.to != null) o.to = round(Math.max(0, a.to));
+          if (a.from != null) o.from = round(clamp(a.from, 0, 1e6));
+          if (a.to != null) o.to = round(clamp(a.to, 0, 1e6));
           if (o.to > 0 && o.to <= (o.from || 0)) o.to = 0;
-          if (a.slip) o.skip = round((o.skip || 0) + a.slip);
+          if (a.slip != null) o.skip = round(clamp((o.skip || 0) + a.slip, -1e6, 1e6));
         }),
     },
     {
@@ -445,20 +615,29 @@
       label: 'KEY',
       icon: 'diamond',
       noIcon: 'a diamond on its line',
-      when: (c, a) =>
-        hasThing(c, a) &&
-        Number.isFinite(a.at) &&
-        (a.ease == null || EASES.includes(a.ease)) &&
-        (!a.pose || Object.keys(a.pose).every(k => POSE.includes(k))),
-      whyNot: why('A key holds ' + POSE.join(', ') + ', and goes on by ' + EASES.join(', ')),
+      when: (c, a) => {
+        if (!hasThing(c, a) || !fin(a.at)) return false;
+        const w = span(clip(c, a), beatsOf(c.s, a));
+        if (a.at < -1e-6 || a.at > w.len + 1e-6) return false;
+        if (a.ease != null && !EASES.includes(a.ease)) return false;
+        if (a.pose && !Object.entries(a.pose).every(([k, v]) => POSE.includes(k) && fin(v))) return false;
+        return true;
+      },
+      whyNot: why('Put the key inside the clip, with finite pose numbers and ease ' + EASES.join(', ')),
       tip: 'Where a thing is at a beat of its own time: pose is any of x, y, w, h, scale, rot, rx, ry and opacity. ease: how it goes on to the next. off: take the key there away',
-      gen: (c, r) => first(c, { at: Math.floor(r() * 4), pose: { x: 20 + Math.floor(r() * 60) } }),
+      gen: (c, r) => {
+        const g = thing.gen(c);
+        if (!g) return null;
+        const w = span(clip(c, g), beatsOf(c.s, g));
+        return { ...g, at: round(r() * w.len), pose: { x: 20 + Math.floor(r() * 60) } };
+      },
       run: (c, a) =>
         inScene(c, a, (l, k) => {
           const o = l[k],
             w = span(o, beatsOf(c.s, a)),
-            keys = keyed(o, w.len),
-            near = keys.findIndex((/** @type {any} */ x) => Math.abs(x.at - a.at) < 1 / 32);
+            at = round(clamp(a.at, 0, w.len)),
+            keys = clipKeys(o, keyed(o, w.len), w.len),
+            near = keys.findIndex((/** @type {any} */ x) => Math.abs(x.at - at) < 1 / 32);
           if (a.off) {
             if (near < 0) return;
             const [gone] = keys.splice(near, 1);
@@ -467,13 +646,14 @@
               o.end = copy(o.start);
             }
           } else {
-            const was = near >= 0 ? keys[near] : { at: round(a.at), ...between(o, keys, a.at) },
-              n = { ...was, ...(a.pose || {}) };
+            const was = near >= 0 ? keys[near] : { at, ...between(o, keys, at) },
+              n = { ...was, ...pose(a.pose || {}) };
+            n.at = near >= 0 ? round(clamp(was.at, 0, w.len)) : at;
             if (a.ease) n.ease = a.ease;
             if (near >= 0) keys[near] = n;
             else if (keys.length < KEYS) keys.push(n);
           }
-          o.keys = keys.sort((/** @type {any} */ x, /** @type {any} */ y) => x.at - y.at);
+          o.keys = clipKeys(o, keys, w.len);
         }),
     },
     {
@@ -484,7 +664,11 @@
       icon: 'palette',
       noIcon: 'its knobs',
       when: (c, a) =>
-        hasThing(c, a) && (!a.set || Object.keys(a.set).every(k => GRADE.some(g => g[0] === k))),
+        hasThing(c, a) &&
+        (!a.set ||
+          Object.entries(a.set).every(
+            ([k, v]) => GRADE.some(g => g[0] === k) && (v == null || fin(Number(v)))
+          )),
       whyNot: why('Colour has ' + GRADE.map(g => g[0]).join(', ')),
       tip: 'A thing\u2019s colour: light, contrast, colour, warm and hue from -100 to 100, fade and grain from 0. With nothing set, as it was',
       gen: (c, r) => first(c, { set: { warm: Math.floor(r() * 80) } }),
@@ -493,7 +677,7 @@
           const o = l[k],
             n = a.set ? { ...(o.grade || {}) } : {};
           for (const [key, , lo, hi] of GRADE)
-            if (a.set && a.set[key] != null) n[key] = clamp(Number(a.set[key]) || 0, lo, hi);
+            if (a.set && a.set[key] != null) n[key] = round(clamp(Number(a.set[key]) || 0, lo, hi));
           for (const key of Object.keys(n)) if (!n[key]) delete n[key];
           o.grade = Object.keys(n).length ? n : null;
         }),
@@ -507,6 +691,7 @@
       noIcon: 'its name',
       when: (c, a) =>
         hasThing(c, a) &&
+        Number.isInteger(a.slot) &&
         a.slot >= 0 &&
         a.slot < SLOTS &&
         (!a.type || a.type === 'OFF' || !!fxOf(a.type)) &&
@@ -539,37 +724,60 @@
                 ? { type: f.id, ...copy(f.set), drive: 'HELD', seed: 1 }
                 : list[at];
           for (const [key, v] of Object.entries(a.set || {})) {
-            if (['amount', 'a', 'b'].includes(key)) n[key] = clamp(Number(v) || 0, 0, 100);
-            else if (key === 'seed') n.seed = clamp(Math.round(Number(v) || 1), 1, 9999);
-            else if (f && (f.knobs || []).some(x => x.id === key)) n.set = { ...n.set, [key]: v };
-            else if (key === 'off') n.off = !!v;
+            if (['amount', 'a', 'b'].includes(key)) {
+              const num = Number(v);
+              if (Number.isFinite(num)) n[key] = round(clamp(num, 0, 100));
+            } else if (key === 'seed') {
+              const num = Number(v);
+              if (Number.isFinite(num)) n.seed = clamp(Math.round(num), 1, 9999);
+            } else if (f && (f.knobs || []).some(x => x.id === key)) {
+              const ctrl = (f.knobs || []).find(x => x.id === key);
+              if (ctrl.choices) {
+                if (ctrl.choices.includes(String(v))) n.set = { ...n.set, [key]: String(v) };
+              } else {
+                const num = Number(v);
+                if (Number.isFinite(num)) {
+                  n.set = { ...n.set, [key]: round(clamp(num, ctrl.min, ctrl.max)) };
+                }
+              }
+            } else if (key === 'off') n.off = !!v;
             else if (key === 'drive' || key === 'colour') n[key] = String(v);
           }
           list[at] = n;
         }),
     },
   ]);
-  /** only what a pose has @param {any} o */
+  /** only what a pose has, finite and bounded @param {any} o */
   function pose(o) {
     /** @type {any} */
     const n = {};
-    for (const k of POSE) if (o[k] != null) n[k] = o[k];
+    for (const k of POSE) {
+      if (o[k] != null && fin(Number(o[k]))) {
+        const [lo, hi] = POSE_BOUNDS[k];
+        n[k] = round(clamp(Number(o[k]), lo, hi));
+      }
+    }
     return n;
   }
   /** the pose between two keys, for a new one put there: it changes nothing until it is moved
    * @param {Thing} o @param {any[]} keys @param {number} at */
   function between(o, keys, at) {
     if (!keys.length) return pose(o.start || {});
-    const i = Math.max(0, keys.filter(k => k.at <= at).length - 1),
-      a = keys[i],
-      b = keys[i + 1] || a;
-    const t = b.at > a.at ? clamp((at - a.at) / (b.at - a.at), 0, 1) : 0,
-      base1 = o.start || {},
+    let i = 0;
+    while (i < keys.length - 1 && keys[i + 1].at <= at) i++;
+    const a = keys[i],
+      b = keys[Math.min(i + 1, keys.length - 1)];
+    const rawT = b.at > a.at ? clamp((at - a.at) / (b.at - a.at), 0, 1) : 0;
+    const t = applyEase(a.ease || o.ease, rawT);
+    const base1 = o.start || {},
       n = pose({});
     for (const k of POSE) {
       const x = a[k] ?? base1[k],
         y = b[k] ?? x;
-      if (x != null) n[k] = round(x + (y - x) * t);
+      if (x != null && fin(Number(x)) && fin(Number(y))) {
+        const [lo, hi] = POSE_BOUNDS[k];
+        n[k] = round(clamp(Number(x) + (Number(y) - Number(x)) * t, lo, hi));
+      }
     }
     return n;
   }
