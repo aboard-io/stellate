@@ -54,6 +54,10 @@ try {
   // a studio, walked into: its own page, on the song's engine. Escape comes back out, and its address goes in again
   await p.keyboard.press('/'); await lib.getByRole('searchbox').fill('acid'); await settle(300); await lib.locator('[data-id="studio:acid"]').click(); const inside = p.frameLocator('.room iframe'); await inside.getByText('Bass filter').waitFor({ timeout: 30000 }); assert(await ev(() => document.querySelector('.room iframe').contentWindow.S88 === window.S88), 'one engine'); assert.match(p.url(), /#studio:acid\/in$/);
   await p.getByRole('button', { name: 'Close', exact: true }).click(); await settle(400); assert.equal(await p.locator('.room').count(), 0); await ev(() => window.S88Surface.visit('lab:drone/in', 0)); await inside.getByText('Play drone').waitFor({ timeout: 30000 }); await p.getByRole('button', { name: 'Close', exact: true }).click(); await settle(400);
+  // the second filter: chosen by name among the filter's settings, and then a box of its own after the drive
+  await ev(() => { const g = window.S88Surface.page.g; g.U.t = 1; g.U.tab = 'sound'; g.U.shut = false; g.paint(); }); await settle(400);
+  await ev(() => document.querySelector('[data-k^="openfilter"]').click()); await settle(400); const second = p.getByRole('combobox', { name: 'Second filter', exact: true }).first(); await second.selectOption({ index: 2 }); await settle(500);
+  assert.equal(await ev(() => { const g = window.S88Surface.page.g; return window.S88.song.tracks[g.U.t].patch.filter2; }), 2); assert.equal(await ev(() => document.querySelectorAll('[data-k^="openfilter2"]').length > 0), true);
   // every song lays out
   const songs = await ev(async () => { const l = (await (await fetch('songs/index.json')).json()).filter(x => x.kind !== 'init'), bad = []; for (const x of l) { try { window.S88App.setSong(await (await fetch('songs/' + x.file)).json()); await new Promise(r => setTimeout(r, 120)); if (!window.S88Surface.find('master.out')) bad.push(x.name); } catch (e) { bad.push(x.name + ' ' + e.message); } } return [l.length, bad]; }); assert.deepEqual(songs[1], []); console.log(songs[0] + ' songs laid out');
   // a phone

@@ -83,6 +83,18 @@
 //                                                    [{what: 'LOW CUT'|'LOW'|'MID'|'HIGH', from, to, why, kept?}] and inserts:
 //                                                    [{slot, type, what: 'set'|'added', from, to, why}]. opts.eq, .inserts,
 //                                                    .levels: 0 leaves that part alone
+//   smartMixHeard({song, ...}) -> {ops, report}      SMART MIX by ear (SmartListen.h): the engine renders the song to
+//                                                  itself and is left holding it, so only an engine of its own (the
+//                                                  export worker's), never the one being listened to
+//   tableAct(act, x?) -> bool or 'FULL'              the Tape Table: RECORD, DUB, ERASE, RESTART, CLEAR, LATER, CLEAN,
+//                                                  ROCK or LETGO; 'FULL': no memory for the tape
+//   tablePut(media, before, steps) -> bool           a take put on the table from frame `before` (what came before it is
+//                                                  spliced to its end), `steps` long in the song (0: free)
+//   tableSnapshot(1?) -> tape, 'MORE' or 'FULL'      the worn tape written, for song.tapeTable.tape; 1: a little at a
+//                                                  time, 'MORE' until it is done
+//   tableMap(bins, from, to, video?) -> base64       the tape between two places (0..1: all of it), 5 bytes a bin: oxide
+//                                                  left and right, roughness, dirt, level
+//   tableBark(kind, points) -> [0..1, ...]           the height of a log's bark round it, one side and then the other
 //   adoptFollow(song) -> song                        the song as version 3 with its pitched tracks following the chords wherever
 //                                                    their notes can be written against the home chord and still play the same
 //   ramp(param, value, smooth) -> bool               param: index or id ('t1_level', 't3_mute'); smooth: M.SMOOTH name or index (omitted: song.perform.smooth)

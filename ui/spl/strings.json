@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5373,
+ "count": 5376,
  "strings": [
   {
    "id": "001698d357",
@@ -94,7 +94,7 @@
    "id": "00a3e8e762",
    "text": "A synthesised plucked string, very bright, with a long ring.",
    "at": [
-    "presets/synth:460 map:about"
+    "presets/synth:476 map:about"
    ]
   },
   {
@@ -2534,7 +2534,7 @@
    "id": "110c315bea",
    "text": "A square through the acid filter, short and rubbery.",
    "at": [
-    "presets/bass:329 map:about"
+    "presets/bass:355 map:about"
    ]
   },
   {
@@ -5120,7 +5120,7 @@
    "id": "2279cf77f6",
    "text": "A wavetable of vowels that turns slowly from one to the next.",
    "at": [
-    "presets/synth:227 map:about"
+    "presets/synth:243 map:about"
    ]
   },
   {
@@ -10055,7 +10055,7 @@
    "id": "41489c5938",
    "text": "A recorded synthesiser layer: a bell in front, a pad behind.",
    "at": [
-    "presets/synth:352 map:about"
+    "presets/synth:368 map:about"
    ]
   },
   {
@@ -10294,7 +10294,7 @@
    "id": "42a45e2e35",
    "text": "A saw over a low octave, slow, its pitch never quite still.",
    "at": [
-    "presets/synth:248 map:about"
+    "presets/synth:264 map:about"
    ]
   },
   {
@@ -10388,7 +10388,7 @@
    "id": "43606902f8",
    "text": "A recorded synthesiser pad with a halo of voices.",
    "at": [
-    "presets/synth:290 map:about"
+    "presets/synth:306 map:about"
    ]
   },
   {
@@ -11190,7 +11190,7 @@
    "id": "4886132836",
    "text": "Two plucked strings an octave apart into an echo.",
    "at": [
-    "presets/synth:512 map:about"
+    "presets/synth:528 map:about"
    ]
   },
   {
@@ -12084,7 +12084,7 @@
    "id": "4ed8448d40",
    "text": "Two saws with a quick start: chords, stabs and brassy pads.",
    "at": [
-    "presets/synth:213 map:about"
+    "presets/synth:229 map:about"
    ]
   },
   {
@@ -13863,7 +13863,7 @@
    "id": "5a04feba34",
    "text": "A saw through a diode ladder with a short envelope; accents bite and slides glide.",
    "at": [
-    "presets/bass:307 map:about"
+    "presets/bass:333 map:about"
    ]
   },
   {
@@ -14551,7 +14551,7 @@
    "id": "5e0930521f",
    "text": "A recorded harpsichord's quill for the attack, a square for the note.",
    "at": [
-    "presets/synth:529 map:about"
+    "presets/synth:545 map:about"
    ]
   },
   {
@@ -16405,7 +16405,7 @@
    "id": "6957d498fc",
    "text": "Two saws with a quick filter and an echo.",
    "at": [
-    "presets/synth:470 map:about"
+    "presets/synth:486 map:about"
    ]
   },
   {
@@ -17098,7 +17098,7 @@
    "id": "6cea0a852c",
    "text": "An FM ping on each note, two saws swelling behind it.",
    "at": [
-    "presets/synth:402 map:about"
+    "presets/synth:418 map:about"
    ]
   },
   {
@@ -17478,6 +17478,13 @@
     "racks/west-cabinet-arcs:8 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "6f73b4a9ec",
+   "text": "Its lows taken out before the drive and its top after, so it is fierce and still small.",
+   "at": [
+    "presets/synth:140 map:about"
+   ]
   },
   {
    "id": "6f815d2132",
@@ -17876,7 +17883,7 @@
    "id": "71c0a8c5b5",
    "text": "Four operators, gone in a fifth of a second.",
    "at": [
-    "presets/synth:483 map:about"
+    "presets/synth:499 map:about"
    ]
   },
   {
@@ -17943,7 +17950,7 @@
    "id": "71f5b8575d",
    "text": "A recorded synthesiser pad with a saw under it, dark and even.",
    "at": [
-    "presets/synth:311 map:about"
+    "presets/synth:327 map:about"
    ]
   },
   {
@@ -18953,7 +18960,7 @@
    "id": "791d061128",
    "text": "A recorded electronic choir over a wavetable of voices.",
    "at": [
-    "presets/synth:330 map:about"
+    "presets/synth:346 map:about"
    ]
   },
   {
@@ -19256,7 +19263,7 @@
    "id": "7ad2d1a784",
    "text": "A pulse cut to eight bits, made for quick arpeggios.",
    "at": [
-    "presets/synth:498 map:about"
+    "presets/synth:514 map:about"
    ]
   },
   {
@@ -19599,7 +19606,7 @@
    "id": "7db34f9be8",
    "text": "Four waves at four corners, the sound moving between them.",
    "at": [
-    "presets/synth:436 map:about"
+    "presets/synth:452 map:about"
    ]
   },
   {
@@ -21521,7 +21528,7 @@
    "id": "8b1c534627",
    "text": "More resonance and a deeper sweep: every accent squelches.",
    "at": [
-    "presets/bass:318 map:about"
+    "presets/bass:344 map:about"
    ]
   },
   {
@@ -22558,7 +22565,7 @@
    "id": "911dcb3aff",
    "text": "MATRIX ROOM: ",
    "at": [
-    "songs/matrix-room:113 say"
+    "songs/matrix-room:116 say"
    ]
   },
   {
@@ -24562,8 +24569,8 @@
     "songs/fifty-hertz:199 say",
     "songs/fugue-stellate:64 say",
     "songs/fugue:172 say",
-    "songs/matrix-motor:108 say",
-    "songs/matrix-room:113 say",
+    "songs/matrix-motor:110 say",
+    "songs/matrix-room:116 say",
     "songs/necklaces:214 say",
     "songs/six-in-a-room:108 say",
     "songs/trance-gate:100 say"
@@ -26960,7 +26967,7 @@
    "id": "ad61e87b57",
    "text": "Two saws an octave apart, slow in and slow out behind a closed filter.",
    "at": [
-    "presets/synth:141 map:about"
+    "presets/synth:157 map:about"
    ]
   },
   {
@@ -27800,7 +27807,7 @@
    "id": "b33745e785",
    "text": "Bell partials over a rubbed wine glass, very slow to speak.",
    "at": [
-    "presets/synth:195 map:about"
+    "presets/synth:211 map:about"
    ]
   },
   {
@@ -31245,7 +31252,7 @@
    "id": "c92e26153b",
    "text": "MATRIX MOTOR: ",
    "at": [
-    "songs/matrix-motor:108 say"
+    "songs/matrix-motor:110 say"
    ]
   },
   {
@@ -32313,7 +32320,7 @@
    "id": "cfebeba390",
    "text": "Two stepped digital tables crossing slowly.",
    "at": [
-    "presets/synth:268 map:about"
+    "presets/synth:284 map:about"
    ]
   },
   {
@@ -33118,7 +33125,7 @@
    "id": "d4908097a8",
    "text": "Two detuned pulses that move slowly against each other.",
    "at": [
-    "presets/synth:160 map:about"
+    "presets/synth:176 map:about"
    ]
   },
   {
@@ -34681,7 +34688,7 @@
    "id": "de15c9d8dc",
    "text": "Harmonics added one by one, each fading in at its own time.",
    "at": [
-    "presets/synth:421 map:about"
+    "presets/synth:437 map:about"
    ]
   },
   {
@@ -34896,7 +34903,7 @@
    "id": "dfa77958c0",
    "text": "Four operators whose brightness swells and settles.",
    "at": [
-    "presets/synth:179 map:about"
+    "presets/synth:195 map:about"
    ]
   },
   {
@@ -35876,6 +35883,13 @@
    "text": "A motif is the seed of a tune: a few notes and a rhythm you can hum after one hearing.",
    "at": [
     "studios/melody:18 tunestep(recap)"
+   ]
+  },
+  {
+   "id": "e6061da1e9",
+   "text": "A band of a saw driven hard, then closed down again, so it growls low in the throat.",
+   "at": [
+    "presets/bass:306 map:about"
    ]
   },
   {
@@ -37369,7 +37383,7 @@
    "id": "eef8a80017",
    "text": "Two saws a fifth apart with a recorded orchestra hit and an echo.",
    "at": [
-    "presets/synth:543 map:about"
+    "presets/synth:559 map:about"
    ]
   },
   {
@@ -37542,7 +37556,7 @@
    "id": "f031c26426",
    "text": "Resonance and drive turned up until the filter sings over the note.",
    "at": [
-    "presets/bass:351 map:about"
+    "presets/bass:377 map:about"
    ]
   },
   {
@@ -37953,7 +37967,7 @@
    "id": "f304b0fc8f",
    "text": "The acid filter nearly shut, so the line stays low and round.",
    "at": [
-    "presets/bass:340 map:about"
+    "presets/bass:366 map:about"
    ]
   },
   {
@@ -38482,7 +38496,7 @@
    "id": "f6b64e05d6",
    "text": "A cube of analog waves five voices wide over a low octave.",
    "at": [
-    "presets/synth:368 map:about"
+    "presets/synth:384 map:about"
    ]
   },
   {
@@ -38517,7 +38531,7 @@
    "id": "f70a608d8c",
    "text": "Stacked detuned saws, wide and bright, with a quick start.",
    "at": [
-    "presets/synth:384 map:about"
+    "presets/synth:400 map:about"
    ]
   },
   {
@@ -39457,6 +39471,13 @@
    "text": "EURO FOLD",
    "at": [
     "libraries/euro-units:54 @module"
+   ]
+  },
+  {
+   "id": "fd6389f4d0",
+   "text": "Two resonant bands moving against each other with the drive between them, like a mouth.",
+   "at": [
+    "presets/bass:320 map:about"
    ]
   },
   {

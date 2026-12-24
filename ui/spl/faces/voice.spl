@@ -7,6 +7,7 @@ let face = {
   cube: [setting("cut"), setting("res"), setting("fenv")],
   rows: [
     [setting("filter"), setting("fshape"), setting("drive"), setting("keytrack")],
+    [setting("filter2"), setting("cut2"), setting("res2"), setting("fshape2"), setting("fenv2"), setting("push")],
     [setting("glide"), setting("glideMode"), setting("accent")],
     [setting("width"), setting("panMode"), setting("level"), drums(setting("choke"))],
     [pitched(setting("board")), pitched(setting("sympathy")), pitched(setting("hammerNoise"))]

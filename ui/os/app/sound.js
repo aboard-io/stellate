@@ -105,7 +105,11 @@ const PF = {
   keep: ['KEEP', 0, 1, 0, null, 'A new note plays the voice as it stands, with what is still charged in it, and not a fresh one'],
   priority: ['PRIORITY', 0, 2, 0, null, 'Which held key a MONO track plays'], again: ['AGAIN', 0, 1, 0, null, 'A key played under a held one starts the envelopes again'],
   voices: ['VOICES', 0, 32, 0, null, 'How many notes a POLY track plays at once, its voices taken in turn. 0 is all of them'],
-  accent: ['ACCENT', 0, 100, 50, C.fmt.pct, 'Accent amount: louder, with a sharper filter envelope'], filter: ['FILTER', 0, (M.FILTERS || []).length - 1 || 6, 1, null, 'Filter type'], fshape: ['SHAPE', 0, 127, 64, null, 'What it does is the filter type\'s'], cut: trackField('cutoff','CUT','Cutoff'),
+  accent: ['ACCENT', 0, 100, 50, C.fmt.pct, 'Accent amount: louder, with a sharper filter envelope'], filter: ['FILTER', 0, (M.FILTERS || []).length - 1 || 6, 1, null, 'Filter type'], fshape: ['SHAPE', 0, 127, 64, null, 'What it does is the filter type\'s'],
+  filter2: ['FILTER 2', 0, (M.FILTERS || []).length - 1 || 6, 0, null, 'A second filter, after the drive. The first then comes before it'], cut2: ['CUT 2', 0, 127, 127, null, 'The second filter\'s cutoff'],
+  res2: ['RES 2', 0, 127, 0, null, 'The second filter\'s resonance'], fenv2: ['ENV 2', -127, 127, 0, C.fmt.signed, 'How far the filter envelope moves the second filter'],
+  fshape2: ['SHAPE 2', 0, 127, 64, null, 'What it does is the second filter type\'s'], push: ['PUSH', -24, 24, 0, C.fmt.signed, 'Decibels from the first filter into the drive. At DRIVE 0 it does nothing'],
+  cut: trackField('cutoff','CUT','Cutoff'),
   res: trackField('res','RES','Resonance'), fenv: trackField('env','ENV','Filter envelope amount'), drive: trackField('drive','DRIVE','Drive into the filter'),
   keytrack: ['KEY', 0, 100, 30, C.fmt.pct, 'Filter key tracking'], level: ['LEVEL', 0, 100, 90, null, 'Voice level'], width: ['WIDE', 0, 100, 30, C.fmt.pct, 'Stereo width'],
   panMode: ['PAN', 0, 3, 0, null, 'How voices spread across the stereo field'], bits: ['BITS', 8, 16, 16, null, 'The voice\'s word, 8 to 16 bits. Fewer bits, more grit'], rate: ['RATE', 0, 3, 0, null, 'The voice\'s own clock. Lower rates sound like a sample pitched down'],
@@ -119,7 +123,7 @@ const PF = {
   slop: ['CARDS', 0, 100, 15, null, 'How much each voice differs from the others. 0 is exact'],
 };
 /** the voice settings that are one of a few: their choices @type {Record<string, () => any[]>} */
-const PF_CHOICES = { filter: () => D.filterOpts(), glideMode: () => D.GLIDE_MODES, priority: () => ['LAST KEY', 'LOWEST KEY', 'HIGHEST KEY'], panMode: () => M.PANMODES || ['CENTRE'], rate: () => D.DAC_RATES, law: () => D.DAC_LAWS };
+const PF_CHOICES = { filter: () => D.filterOpts(), filter2: () => D.filterOpts(), glideMode: () => D.GLIDE_MODES, priority: () => ['LAST KEY', 'LOWEST KEY', 'HIGHEST KEY'], panMode: () => M.PANMODES || ['CENTRE'], rate: () => D.DAC_RATES, law: () => D.DAC_LAWS };
 /** @type {(T: Record<string, SoundField>, key: string) => SoundField} */
 const f = (T, key) => T[key] || [key.toUpperCase(), 0, 100, 0, null, key];
 // a field's widget options, its value from the song
@@ -362,7 +366,7 @@ C.defs('sound', [
     get: c => c.tr.tuning ? A.tuningAt(c.tr.tuning) : 0, gen: (c, r) => ({ value: rnd(r, D.TUNINGS.length) }), // (0 SONG, then the built-ins after EQUAL, then an imported one)
     run: (c, a) => { if (a.value >= D.TUNINGS.length) return []; const t = a.value === 0 ? null : JSON.parse(JSON.stringify(D.TUNINGS[a.value].t));
       Host.say(c.tr.name + (t ? ' is in ' + t.name : ' follows the song\'s tuning')); return [O.set(['tracks', c.t, 'tuning'], t)]; } },
-  { id: 'patch.value', args: { key: 'str' }, label: 'A VOICE SETTING', art: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => D.settingArt(a.key, +((patchOf(c) || /** @type {any} */ ({}))[a.key] ?? (PF[a.key] || [])[3] ?? 0)), short: (c, a) => !PF[a.key] ? 'VOICE' : a.key === 'fshape' ? (D.filterShape((patchOf(c) || {}).filter || 0) || 'SHAPE') : PF[a.key][0], noIcon: 'a field', when: (c, a) => !!PF[a.key], tip: (c, a) => f(PF, a.key)[5],
+  { id: 'patch.value', args: { key: 'str' }, label: 'A VOICE SETTING', art: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => D.settingArt(a.key, +((patchOf(c) || /** @type {any} */ ({}))[a.key] ?? (PF[a.key] || [])[3] ?? 0)), short: (c, a) => !PF[a.key] ? 'VOICE' : a.key === 'fshape' ? (D.filterShape((patchOf(c) || {}).filter || 0) || 'SHAPE') : a.key === 'fshape2' ? (D.filterShape((patchOf(c) || {}).filter2 || 0) || 'SHAPE 2') : PF[a.key][0], noIcon: 'a field', when: (c, a) => !!PF[a.key], tip: (c, a) => f(PF, a.key)[5],
     // (a setting that is one of a few knows its choices, and each how it reads: any surface can draw it, docs/HIG.md 1)
     value: { choices: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => PF_CHOICES[a.key] ? PF_CHOICES[a.key]() : undefined, fmtOf: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => f(PF, a.key)[4] || undefined,
       path: (c, a) => PP(c).concat(a.key), min: (c, a) => f(PF, a.key)[1], max: (c, a) => f(PF, a.key)[2], def: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => f(PF, a.key)[3] },

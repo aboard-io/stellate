@@ -411,7 +411,7 @@ module.exports = (H, assert) => {
     } finally { Doc.load(original); }
   };
 
-  T['presets: only what fits where you are; every factory kit loads eight pads with sounds that resolve'] = async () => {
+  T['presets: only what fits where you are; every factory kit loads its pads (8 to 16) with sounds that resolve'] = async () => {
     const drumT = M.song.tracks.findIndex(x => x.mode === 3), polyT = M.song.tracks.findIndex(x => x.mode === 0);
     const kit = V.presetPicker({ t: drumT }), pad = V.presetPicker({ t: drumT, pad: 0 }), poly = V.presetPicker({ t: polyT });
     assert.strictEqual(kit.for, 'kit'); assert(kit.items.length >= 18 && kit.items.every(i => i.rec.kit), 'kits only');
@@ -420,7 +420,7 @@ module.exports = (H, assert) => {
     for (const f of ['insert', 'fx', 'mangles', 'grooves']) assert(V.presetPicker({ for: f, t: drumT }).items.length > 0, f + ' (the factory files\' own shapes read)');
     for (const it of kit.items.filter(i => i.src === 'ROM')) {
       V.selectTrack(drumT); assert(C.exec('preset.load', { for: 'kit', t: drumT, name: it.name }), it.name);
-      const k = M.song.tracks[drumT].kit; assert.strictEqual(k.length, 8, it.name + ': eight pads');
+      const k = M.song.tracks[drumT].kit; assert(k.length >= 8 && k.length <= 16, it.name + ': 8 to 16 pads');
       k.forEach((pd, i) => pd.ops.filter(o => o.type === 'SAMPLE').forEach(o => assert(D.groupOf(o), it.name + ' pad ' + (i + 1) + ': ' + o.sample + ' resolves')));
       const n0 = H.calls.length; for (let i = 0; i < 8; ++i) C.exec('drum.pad', { pad: i, tap: true });
       assert.strictEqual(H.calls.slice(n0).filter(c => c[0] === 'liveNoteOn').length, 8, 'each pad plays');

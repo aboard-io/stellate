@@ -704,7 +704,7 @@ void Engine::steal(Voice& v) {
         RackOuts& q = *rackOuts[v.t].get();
         for (int c = 0; c < 2 * auxOuts + 2; ++c) q.tail[c] += a->last[c];
         a->on = false;
-        v.flt.reset();
+        v.flt.reset(); v.flt2.reset();
         for (auto& s : v.sat) s.reset();
         return;
     }
@@ -723,7 +723,7 @@ void Engine::steal(Voice& v) {
     for (auto& s : gs[g].ops) s.live = nullptr; // (52, LIVE: the machine stays the voice's; its ghost fades on the print)
     for (auto& c : gs[g].choirs) c = nullptr;   // (Choir pointer belongs to the voice slot, never shared with ghost)
     gs[g].segs = nullptr;                       // (Seg buffer belongs to the voice slot, never shared with ghost)
-    v.flt.reset();
+    v.flt.reset(); v.flt2.reset();
     for (auto& s : v.sat) s.reset();
 }
 
@@ -1289,18 +1289,21 @@ void Engine::paraShared(int t, int i0, int i1) {
         const double ms = n * 1000.0 / sr;
         const float g0 = pa.gain, g1 = pa.amp.step(*ae, ms);
         pa.men.step(P.menv, ms);
-        if (pa.filt) { pa.flt.set(pa.filt, pa.fc, pa.rr, sr, false, pa.fresh ? 0 : n, pa.shape); pa.fresh = false; }
+        if (pa.filt) pa.flt.set(pa.filt, pa.fc, pa.rr, sr, false, pa.fresh ? 0 : n, pa.shape);
+        if (pa.filt2) pa.flt2.set(pa.filt2, pa.fc2, pa.rr2, sr, false, pa.fresh ? 0 : n, pa.shape2);
+        if (pa.filt || pa.filt2) pa.fresh = false;
         const float dg = (g1 - g0) / float(n);
         for (int j = 0; j < n; ++j) {
             float l = L[i + j], r = R[i + j];
             if (pa.filt) pa.flt.tick(l, r);
+            if (pa.filt2) pa.flt2.tick(l, r);
             const float g = g0 + dg * float(j + 1);
             L[i + j] = l * g;
             R[i + j] = r * g;
         }
         pa.gain = g1;
     }
-    pa.flt.flush();
+    pa.flt.flush(); pa.flt2.flush();
 }
 
 void Engine::voiceStatus(int t, float decay) {

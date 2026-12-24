@@ -12,7 +12,7 @@ Use a filter to make a sound darker or thinner, to give it a resonance, or to ma
 
 ## The controls of the filter
 
-![The filter of a track: 1 the cutoff, 2 the resonance, 3 how far the envelope moves the cutoff, 4 the key, 5 the model, 6 its shape, 7 the envelope of the filter](img/filters-row.png)
+![The filter of a track: 1 the cutoff, 2 the resonance, 3 how far the envelope moves the cutoff, 4 the key, 5 the model, 6 its shape, 7 the second filter, 8 the envelope of the filter](img/filters-row.png)
 
 The box **Filter** is on the tab **Sound**. **More** shows the whole of it. **Drive** and **Grit** are in the box **Colour**.
 
@@ -23,7 +23,7 @@ Table: The controls of a filter
 | **Filter** | | | Chooses the filter. **Off** lets the sound through. |
 | **Bright** | 0 to 127 | 100 | Sets the cutoff, the pitch at which the filter works. |
 | **Edge** | 0 to 127 | 20 | Raises the sound at the cutoff. Near the top, many models ring or whistle. |
-| **Drive** | 0 to 100% | 0% | Pushes the sound into the filter, which distorts. |
+| **Drive** | 0 to 100% | 0% | Pushes the sound into the filter, which distorts. At 0% nothing is added. |
 | **Grit** | 0 to 100% | 0% | Adds rough distortion. |
 | **Shape** | | | Moves the cutoff over the note, by an envelope. |
 | **Sweep** | −127 to 127 | 0 | Sets how far the envelope moves the cutoff. |
@@ -32,6 +32,31 @@ Table: The controls of a filter
 Some models have one more value, SHAPE, from 0 to 127 with a default of 64. It changes the character of the model. Its knob is **Filter shape**. In a script its key is `fshape`: `patch.value key="fshape" value=90`. See [Running a command on the open song](tracks.md#running-a-command-on-the-open-song).
 
 A model that has a number in its name is that many decibels steep for each octave. LOW 24 removes more above the cutoff than LOW 12.
+
+## The second filter
+
+A sound can have a second filter, with the same models. It starts **Off**. While it is on, the sound goes through the first filter, then the drive, then the second filter. The first filter chooses what is distorted, and the second one takes away what you do not want of the result.
+
+To add a second filter:
+
+1. Press **More** on the box **Filter**.
+2. Choose a model in the list under **Second filter**.
+   The box **Second filter** appears after the box **Colour**.
+
+![The second filter of a track: 1 the drive, 2 the cutoff of the second filter, 3 its resonance, 4 how far the envelope moves it, 5 the gain into the drive](img/filters-second.png)
+
+Table: The controls of the second filter
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **Bright** | 0 to 127 | 127 | Sets the cutoff of the second filter. |
+| **Edge** | 0 to 127 | 0 | Raises the sound at that cutoff. |
+| **Sweep** | −127 to 127 | 0 | Sets how far the envelope of the filter moves that cutoff. |
+| **Push** | −24 to 24 dB | 0 dB | Makes the sound louder or softer on its way into the drive. When **Drive** is at 0 it does nothing. |
+
+**Follow** works on both filters. The presets Throat bass, Muttering bass and Caged lead use two filters. On a track that shares one filter between its keys, both filters come after the drive.
+
+On a drum pad, a command sets the second filter: `patch.value key="filter2" value=2`.
 
 ## Choosing and setting a filter
 

@@ -10,7 +10,7 @@ push(presets, patch({
   about: "Slide crosses the cube, pressure goes into it and opens the filter.",
   patch: {
     filter: 2, cut: 84, res: 14, width: 60,
-    ops: [{type: "TABLE", table: "ANALOG CUBE", pos: 48, posY: 64, posZ: 8, unison: 2, detune: 8, vel: 40, env: {a: 40, d: 1500, s: 88, r: 700}}],
+    ops: [{type: "TABLE", table: "ANALOG CUBE", pos: 48, posY: 64, posZ: 8, level: 82, unison: 2, detune: 8, vel: 40, env: {a: 40, d: 1500, s: 88, r: 700}}],
     mod: [
       {src: 28, dst: "OP A TABLE Y", amt: 50},
       {src: 15, dst: "OP A TABLE Z", amt: 90},
@@ -26,7 +26,7 @@ push(presets, patch({
   about: "Slide moves the vowel, pressure leans the singers in.",
   patch: {
     filter: 0,
-    ops: [{type: "TABLE", table: "CHOIR AAH CUBE", pos: 65, posY: 40, posZ: 30, unison: 2, detune: 7, vel: 50, env: {a: 180, d: 1000, s: 92, r: 600}}],
+    ops: [{type: "TABLE", table: "CHOIR AAH CUBE", pos: 65, posY: 40, posZ: 30, level: 74, unison: 2, detune: 7, vel: 50, env: {a: 180, d: 1000, s: 92, r: 600}}],
     lfo: [{rate: 85, delay: 350}],
     mod: [
       {src: 28, dst: "OP A TABLE X", amt: 45},

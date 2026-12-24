@@ -495,6 +495,10 @@ struct Patch {
     float rack[12] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 };
     bool rackCube = false;
     float fshape = 64;  // the filter's SHAPE, 0..127: what it does is the type's (FilterLib.h, spec section 50)
+    // THE SECOND FILTER (docs/SURGE.md, lesson 6): OFF, and the drive runs into the one filter. On, the first filter comes
+    // before the drive and this one after it. push: dB into the drive's curve, half of them taken back after it
+    int filter2 = 0;
+    float cut2 = 127, res2 = 0, fenv2 = 0, fshape2 = 64, push = 0;
     Env menv { 5, 300, 0, 300 };
     float glide = 0;    // ms
     int glideMode = GM_ALWAYS;

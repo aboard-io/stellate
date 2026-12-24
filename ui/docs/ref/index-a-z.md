@@ -1286,6 +1286,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The Script room](ref-controls.md#the-script-room), Controls
 - [The Script room](ref-keys.md#the-script-room), Keyboard shortcuts
 - [The sdk library](lib-sdk.md)
+- [The second filter](../filters.md#the-second-filter), Filters
 - [The selection](../spl-song.md#the-selection), The song in a script
 - [The seven products](../products.md)
 - [The shape of a song](../spl-song.md#the-shape-of-a-song), The song in a script

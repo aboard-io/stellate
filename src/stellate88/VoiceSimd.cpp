@@ -22,7 +22,7 @@ using namespace eng;
 // a drum dies, a string is bowed with the dice, a choir sings), and a filter mode the lanes know
 bool groupable(const Patch& P) {
     if (P.n9MatAny || P.body.on) return false; // sample feedback requires the scalar Neural9 matrix
-    if (P.filter >= isd::FILTER_ACID) return false; // (ACID 24 and the library's types: the reference)
+    if (P.filter >= isd::FILTER_ACID || P.filter2 >= isd::FILTER_ACID) return false; // (ACID 24 and the library's types: the reference)
     if (P.drv.on) return false; // (section 24: a driver's voices tick on their own, and run the reference)
     if (P.chip.on) return false; // (section 63: so do a chip's)
     for (const Op& o : P.ops) {
@@ -86,6 +86,17 @@ inline f4 edge4(d4 p, d4 dt) { // (a lane at a time: the reference's own, and on
     for (int l = 0; l < 4; ++l) y[l] = eng::edge(p[l], dt[l]);
     return y;
 }
+inline f4 corners4(d4 p, d4 dt) {
+    const m4 near = p < double(isd::FineStep::HALF) * dt | p > 1 - double(isd::FineStep::HALF) * dt;
+    if (!simd::any(near)) return f4(0);
+    f4 y;
+    for (int l = 0; l < 4; ++l) y[l] = eng::corners(p[l], dt[l]);
+    return y;
+}
+inline f4 triangle4(d4 p, d4 dt) {
+    const d4 q = p - 0.5;
+    return simd::tof(sel(p < 0.5, 4 * p - 1, 3 - 4 * p)) + simd::tof(8 * dt) * (corners4(p, dt) - corners4(sel(q < 0, q + 1, q), dt));
+}
 inline f4 tanh4(f4 x) {
     const f4 x2 = x * x;
     const f4 y = x * (135135 + x2 * (17325 + x2 * (378 + x2))) / (135135 + x2 * (62370 + x2 * (3150 + x2 * 28)));
@@ -111,8 +122,100 @@ inline f4 logCosh4(f4 x) {
     const f4 herm = (2 * t3 - 3 * t2 + 1) * F0 + (t3 - 2 * t2 + t) * h * T0 + (-2 * t3 + 3 * t2) * F1 + (t3 - t2) * h * T1;
     return sel(small, series, sel(big, a - 0.69314718f, herm));
 }
+struct Filter4 { // isd::Filter in lanes: LOW 24's ladder, and the state-variable modes
+    f4 g, kq, dg, dk, G, inv;
+    i4 left, grit;
+    d4 a1, a2, a3, s0[2], s1[2];
+    f4 z[2][4];
+    void load(int l, const isd::Filter& F) {
+        g[l] = F.g; kq[l] = F.k; dg[l] = F.dg; dk[l] = F.dk; left[l] = F.left; grit[l] = F.grit ? -1 : 0;
+        a1[l] = F.a1; a2[l] = F.a2; a3[l] = F.a3; G[l] = F.G; inv[l] = F.inv;
+        for (int c = 0; c < 2; ++c) {
+            s0[c][l] = F.s[c][0]; s1[c][l] = F.s[c][1];
+            for (int q = 0; q < 4; ++q) z[c][q][l] = F.z[c][q];
+        }
+    }
+    void store(int l, isd::Filter& F) const {
+        F.g = g[l]; F.k = kq[l]; F.left = left[l];
+        F.a1 = a1[l]; F.a2 = a2[l]; F.a3 = a3[l]; F.G = G[l]; F.inv = inv[l];
+        for (int c = 0; c < 2; ++c) {
+            F.s[c][0] = s0[c][l]; F.s[c][1] = s1[c][l];
+            for (int q = 0; q < 4; ++q) F.z[c][q] = z[c][q][l];
+        }
+    }
+    void split(i4 at) { // (from mono to stereo: the right takes up from the left)
+        const m4 sw = wide(at);
+        s0[1] = sel(sw, s0[0], s0[1]);
+        s1[1] = sel(sw, s1[0], s1[1]);
+        for (int q = 0; q < 4; ++q) z[1][q] = sel(at, z[0][q], z[1][q]);
+    }
+    S88_INLINE void tick(int mode, f4& L, f4& R, i4 stereo) { // Filter::step and run, per channel; a mono lane's right is its left
+        const i4 ramp = left > 0;
+        if (simd::any(ramp)) {
+            g = sel(ramp, g + dg, g);
+            kq = sel(ramp, kq + dk, kq);
+            left = sel(ramp, left - 1, left);
+            if (mode == isd::FILTER_LP24) {
+                const f4 nG = g / (1 + g);
+                const f4 G2 = nG * nG;
+                const f4 nInv = 1 / (1 + kq * G2 * G2);
+                G = sel(ramp, nG, G);
+                inv = sel(ramp, nInv, inv);
+            } else {
+                const d4 gg = simd::tod(g), kk = simd::tod(kq);
+                const d4 na1 = 1 / (1 + gg * (gg + kk));
+                const d4 na2 = gg * na1;
+                const d4 na3 = gg * na2;
+                const m4 rw = wide(ramp);
+                a1 = sel(rw, na1, a1);
+                a2 = sel(rw, na2, a2);
+                a3 = sel(rw, na3, a3);
+            }
+        }
+        f4 y[2];
+        const f4 in[2] = { L, R };
+        for (int c = 0; c < 2; ++c) {
+            if (mode == isd::FILTER_LP24) {
+                const f4 G2 = G * G, G3 = G2 * G, K = kq;
+                f4 zz[4] = { z[c][0], z[c][1], z[c][2], z[c][3] };
+                const f4 Sg = (G3 * zz[0] + G2 * zz[1] + G * zz[2] + zz[3]) * (1 - G);
+                f4 yy = tanh4((in[c] - K * Sg) * inv);
+                for (int q = 0; q < 4; ++q) {
+                    const f4 vv = (yy - zz[q]) * G;
+                    const f4 y2 = vv + zz[q];
+                    zz[q] = y2 + vv;
+                    yy = y2;
+                }
+                y[c] = yy * (1 + K * 0.3f);
+                const i4 keep = c ? stereo : i4(-1);
+                for (int q = 0; q < 4; ++q) z[c][q] = sel(keep, zz[q], z[c][q]);
+            } else {
+                const d4 x = simd::tod(in[c]);
+                d4 ic1 = s0[c], ic2 = s1[c];
+                const d4 v3 = x - ic2, v1 = a1 * ic1 + a2 * v3, v2 = ic2 + a2 * ic1 + a3 * v3;
+                ic1 = 2 * v1 - ic1;
+                ic2 = 2 * v2 - ic2;
+                const m4 gw = wide(grit);
+                if (simd::any(gw)) {
+                    ic1 = sel(gw, simd::round(ic1 * 2048) / 2048, ic1);
+                    ic2 = sel(gw, simd::round(ic2 * 2048) / 2048, ic2);
+                }
+                const d4 kk = simd::tod(kq);
+                const d4 out = mode == isd::FILTER_LP12 ? v2 : mode == isd::FILTER_BAND ? v1 : mode == isd::FILTER_HIGH ? x - kk * v1 - v2 : x - kk * v1;
+                y[c] = simd::tof(out);
+                const m4 keep = wide(c ? stereo : i4(-1));
+                s0[c] = sel(keep, ic1, s0[c]);
+                s1[c] = sel(keep, ic2, s1[c]);
+            }
+        }
+        L = y[0];
+        R = sel(stereo, y[1], y[0]);
+    }
+};
 struct Sat4 { // Adaa1Tanh in lanes
     f4 x1, f1, e1;
+    void take(int l, float x) { isd::Adaa1Tanh s; s.take(x); x1[l] = s.x1; f1[l] = s.f1; e1[l] = s.e1; }
+    void keep(i4 on, const Sat4& was) { x1 = sel(on, x1, was.x1); f1 = sel(on, f1, was.f1); e1 = sel(on, e1, was.e1); } // (the other lanes as they were)
     f4 run(f4 x) {
         const f4 f = logCosh4(x), d = x - x1;
         const f4 y = sel(simd::abs(d) > 1.f / 128, (f - f1) / d, tanh4(0.5f * (x + x1)));
@@ -181,7 +284,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
         for (int l = 0; l < nv && lanes; ++l) {
             if (!act[l]) continue;
             const VoiceBlock& b = *engine.vblocks[size_t(l * stride + bi)];
-            if (b.bits > 0 || b.crush || b.dacInc > 0 || b.filt != b0.filt || b.filt >= isd::FILTER_ACID) lanes = false;
+            if (b.bits > 0 || b.crush || b.dacInc > 0 || b.filt != b0.filt || b.filt >= isd::FILTER_ACID || b.filt2 != b0.filt2) lanes = false;
         }
         if (!lanes) {
             for (int l = 0; l < nv; ++l) if (act[l]) peak = std::max(peak, render(*vs[l], *engine.vblocks[size_t(l * stride + bi)], i));
@@ -194,14 +297,22 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
             V[l] = vs[src];
             B[l] = engine.vblocks[size_t(src * stride + bi)].get();
         }
-        const int n = b0.n, filt = b0.filt;
+        const int n = b0.n, filt = b0.filt, filt2 = b0.filt2;
         i4 live = { act[0] ? -1 : 0, act[1] && nv > 1 ? -1 : 0, act[2] && nv > 2 ? -1 : 0, act[3] && nv > 3 ? -1 : 0 };
         // the filter and the crush's coefficients for the block, as the reference sets them
         for (int l = 0; l < 4; ++l) {
             if (!live[l]) continue;
             if (filt) V[l]->flt.set(filt, B[l]->fc, B[l]->rr, engine.sr, B[l]->grit, B[l]->ramp);
+            if (filt2) V[l]->flt2.set(filt2, B[l]->fc2, B[l]->rr2, engine.sr, B[l]->grit, B[l]->ramp);
         }
         // the lanes' constants and state
+        f4 curve0, curve1, push0, push1, lift0, lift1;
+        for (int l = 0; l < 4; ++l) {
+            curve0[l] = B[l]->curve0; curve1[l] = B[l]->curve;
+            push0[l] = B[l]->push0; push1[l] = B[l]->push; lift0[l] = B[l]->lift0; lift1[l] = B[l]->lift;
+        }
+        const bool bend0 = simd::any(curve0 > 0 | curve1 > 0), allBent = simd::all(curve0 >= 1 & curve1 >= 1); // (the drive's curve in any lane, all of it in every one)
+        const i4 taking = curve0 == 0 & curve1 > 0;
         f4 fm4, drive4, vlev4, opLv[4], opLv0[4], opPan[4], fbScale[4], pwv[4], wp[4];
         for (int l = 0; l < 4; ++l) {
             fm4[l] = B[l]->fm; drive4[l] = B[l]->drive; vlev4[l] = B[l]->vlev;
@@ -253,26 +364,18 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
         Sat4 sat0, sat1;
         i4 stereo;
         f4 fade, fadeStep;
-        f4 g, kq, dg, dk, G, inv;
-        i4 left, grit;
-        d4 a1, a2, a3, s0[2], s1[2];
-        f4 z[2][4];
+        Filter4 F1, F2;
         for (int l = 0; l < 4; ++l) {
             const Voice& v = *V[l];
             sat0.x1[l] = v.sat[0].x1; sat0.f1[l] = v.sat[0].f1; sat0.e1[l] = v.sat[0].e1;
             sat1.x1[l] = v.sat[1].x1; sat1.f1[l] = v.sat[1].f1; sat1.e1[l] = v.sat[1].e1;
             stereo[l] = v.stereo ? -1 : 0;
             fade[l] = v.fade; fadeStep[l] = v.fadeStep;
-            const isd::Filter& F = v.flt;
-            g[l] = F.g; kq[l] = F.k; dg[l] = F.dg; dk[l] = F.dk; left[l] = F.left; grit[l] = F.grit ? -1 : 0;
-            a1[l] = F.a1; a2[l] = F.a2; a3[l] = F.a3; G[l] = F.G; inv[l] = F.inv;
-            for (int c = 0; c < 2; ++c) {
-                s0[c][l] = F.s[c][0]; s1[c][l] = F.s[c][1];
-                for (int q = 0; q < 4; ++q) z[c][q][l] = F.z[c][q];
-            }
+            F1.load(l, v.flt);
+            if (filt2) F2.load(l, v.flt2);
         }
-        const bool driveOnly = !filt && P.drive > 0;
-        const f4 gk = filt ? 1.4f / simd::sqrt(drive4) : 1 / simd::sqrt(drive4);
+        const bool chain = filt || filt2 || P.drive > 0;
+        const f4 gk = filt || filt2 ? 1.4f / simd::sqrt(drive4) : 1 / simd::sqrt(drive4);
         const f4 gain0 = vlev4 * 0.3f;
         i4 ended = i4(0);
         f4 Lb[CTL], Rb[CTL];
@@ -341,7 +444,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                         d4 phu = ph[k][u], prvu = prv[k][u];
                         const d4 incu = inc[k][u];
                         f4 f1u = fy1[k][u], f2u = fy2[k][u];
-                        const f4 pp = nu > 1 ? clamp4(opPan[k] + (2.f * float(u) / float(nu - 1) - 1) * P.width / 100, -1, 1) : f4(0);
+                        const f4 pp = nu > 1 ? clamp4(opPan[k] + b0.side[k][u], -1, 1) : f4(0);
                         for (int j = 0; j < n; ++j) {
                             d4 phv = phu + incu;
                             phv = sel(phv >= 1, phv - simd::floor(phv), phv);
@@ -353,6 +456,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                             dtp = sel(dtp > 0.5 | dtp < 1e-7, incu, dtp);
                             dtp = sel(0.25 < dtp, d4(0.25), dtp);
                             prvu = p;
+                            const d4 raw = p;
                             if (bendable) p = sel(bend, sel(p < bb, p * 0.5 / bb, 0.5 + (p - bb) * 0.5 / (1 - bb)), p);
                             f4 w;
                             if (moving) {
@@ -382,7 +486,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                                 f1u = w;
                             } else switch (o.wave) {
                                 case W_SINE: w = fsin4(p); break;
-                                case W_TRIANGLE: w = simd::tof(sel(p < 0.5, 4 * p - 1, 3 - 4 * p)); break;
+                                case W_TRIANGLE: w = triangle4(p, dtp); break;
                                 case W_SAW: w = simd::tof(2 * p - 1) - 2 * edge4(p, dtp); break;
                                 default: { // W_PULSE
                                     d4 t2 = p - pw;
@@ -391,6 +495,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                                     break;
                                 }
                             }
+                            if (bendable && !table) for (int l = 0; l < 4; ++l) if (wp[k][l] > 0 && on[l]) w[l] = eng::plainWave(o.wave, raw[l], dtp[l], pwv[k][l], (128 - wp[k][l]) / 256); // (BEND: the reference's own)
                             if (ring) w *= ringJ[j];
                             mono[j] += w;
                             if (nu > 1) {
@@ -414,7 +519,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                                 if (ring) w *= ringJ[j][l];
                                 mono[j][l] += w;
                                 if (nu > 1) {
-                                    const float pp = clampf(opPan[k][l] + (2.f * float(u) / float(nu - 1) - 1) * P.width / 100, -1, 1);
+                                    const float pp = clampf(opPan[k][l] + b0.side[k][u], -1, 1);
                                     sumL[j][l] += w * (1 - pp);
                                     sumR[j][l] += w * (1 + pp);
                                 }
@@ -429,7 +534,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                     ob[k][j] = sel(on, outm * 2.2f, f4(0));
                     if (A.out[k]) {
                         f4 nL = Lb[j], nR = Rb[j];
-                        if (nu > 1) { nL += sumL[j] / float(nu) * lv2; nR += sumR[j] / float(nu) * lv2; }
+                        if (nu > 1) { nL += sumL[j] * b0.uni[k] * lv2; nR += sumR[j] * b0.uni[k] * lv2; }
                         else { const f4 pp = opPan[k]; nL += outm * (1 - pp); nR += outm * (1 + pp); }
                         Lb[j] = sel(on, nL, Lb[j]);
                         Rb[j] = sel(on, nR, Rb[j]);
@@ -468,21 +573,14 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                         dtp = sel(dtp > 0.5 | dtp < 1e-7, inc[k][u], dtp);
                         dtp = sel(0.25 < dtp, d4(0.25), dtp);
                         prv[k][u] = sel(onw, p, prv[k][u]);
-                        if (b0.program[k] != n9::Kernel::FM) {
-                            const m4 bend = wide(wp[k] > 0);
-                            if (simd::any(bend)) {
-                                const d4 bb = simd::tod((128 - wp[k]) / 256);
-                                const d4 q = sel(p < bb, p * 0.5 / bb, 0.5 + (p - bb) * 0.5 / (1 - bb));
-                                p = sel(bend, q, p);
-                            }
-                        }
+                        const d4 raw = p;
                         if (b0.program[k] == n9::Kernel::FM) {
                             w = fsin4(p);
                             fy2[k][u] = sel(on, fy1[k][u], fy2[k][u]);
                             fy1[k][u] = sel(on, w, fy1[k][u]);
                         } else switch (o.wave) {
                             case W_SINE: w = fsin4(p); break;
-                            case W_TRIANGLE: w = simd::tof(sel(p < 0.5, 4 * p - 1, 3 - 4 * p)); break;
+                            case W_TRIANGLE: w = triangle4(p, dtp); break;
                             case W_SAW: w = simd::tof(2 * p - 1) - 2 * edge4(p, dtp); break;
                             case W_PULSE: {
                                 const d4 pw = simd::tod(pwv[k]);
@@ -493,6 +591,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                             }
                             default: break;
                         }
+                        if (b0.program[k] != n9::Kernel::FM && simd::any(wp[k] > 0)) for (int l = 0; l < 4; ++l) if (wp[k][l] > 0 && on[l]) w[l] = eng::plainWave(o.wave, raw[l], dtp[l], pwv[k][l], (128 - wp[k][l]) / 256); // (BEND: the reference's own)
                     } else {
                         for (int l = 0; l < 4; ++l)
                             if (on[l]) w[l] = laneWave(V[l]->ops[k], o, k, u, *B[l], pm[l], fbk[l], j);
@@ -500,7 +599,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                     if (ring) w *= ringIn;
                     mono += w;
                     if (nu > 1) {
-                        const f4 pp = clamp4(opPan[k] + (2.f * float(u) / float(nu - 1) - 1) * P.width / 100, -1, 1);
+                        const f4 pp = clamp4(opPan[k] + b0.side[k][u], -1, 1);
                         sumL += w * (1 - pp);
                         sumR += w * (1 + pp);
                     }
@@ -512,7 +611,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                 if (A.out[k]) {
                     // (as the reference writes it, so the multiply-adds fuse the same way; then the quiet lanes keep theirs)
                     f4 nL = L, nR = R;
-                    if (nu > 1) { nL += sumL / float(nu) * lv2; nR += sumR / float(nu) * lv2; }
+                    if (nu > 1) { nL += sumL * b0.uni[k] * lv2; nR += sumR * b0.uni[k] * lv2; }
                     else { const f4 pp = opPan[k]; nL += outm * (1 - pp); nR += outm * (1 + pp); }
                     L = sel(on, nL, L);
                     R = sel(on, nR, R);
@@ -524,89 +623,34 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                 sat1.x1 = sel(split, sat0.x1, sat1.x1);
                 sat1.f1 = sel(split, sat0.f1, sat1.f1);
                 sat1.e1 = sel(split, sat0.e1, sat1.e1);
-                const m4 sw = wide(split);
-                s0[1] = sel(sw, s0[0], s0[1]);
-                s1[1] = sel(sw, s1[0], s1[1]);
-                for (int q = 0; q < 4; ++q) z[1][q] = sel(split, z[0][q], z[1][q]);
+                F1.split(split);
+                if (filt2) F2.split(split);
                 stereo |= split;
             }
-            if (filt) {
-                // Adaa1Tanh, then Filter::step and run, per channel; a mono lane's right is its left
-                const f4 x0 = sat0.run(L * drive4) * gk;
-                const Sat4 keep1 = sat1;
-                const f4 x1 = sat1.run(R * drive4) * gk;
-                sat1.x1 = sel(stereo, sat1.x1, keep1.x1);
-                sat1.f1 = sel(stereo, sat1.f1, keep1.f1);
-                sat1.e1 = sel(stereo, sat1.e1, keep1.e1);
-                const i4 ramp = left > 0;
-                if (simd::any(ramp)) {
-                    g = sel(ramp, g + dg, g);
-                    kq = sel(ramp, kq + dk, kq);
-                    left = sel(ramp, left - 1, left);
-                    if (filt == isd::FILTER_LP24) {
-                        const f4 nG = g / (1 + g);
-                        const f4 G2 = nG * nG;
-                        const f4 nInv = 1 / (1 + kq * G2 * G2);
-                        G = sel(ramp, nG, G);
-                        inv = sel(ramp, nInv, inv);
-                    } else {
-                        const d4 gg = simd::tod(g), kk = simd::tod(kq);
-                        const d4 na1 = 1 / (1 + gg * (gg + kk));
-                        const d4 na2 = gg * na1;
-                        const d4 na3 = gg * na2;
-                        const m4 rw = wide(ramp);
-                        a1 = sel(rw, na1, a1);
-                        a2 = sel(rw, na2, a2);
-                        a3 = sel(rw, na3, a3);
-                    }
+            const auto driven = [&](int at) { // (the reference's: clean, the curve, or on the way from one to the other)
+                const f4 c0 = L * (drive4 * gk), c1 = R * (drive4 * gk);
+                if (!bend0) { L = c0; R = sel(stereo, c1, c0); return; }
+                const float t = float(at + 1) / float(n);
+                const f4 curve = curve0 + (curve1 - curve0) * t, push = push0 + (push1 - push0) * t, lift = lift0 + (lift1 - lift0) * t;
+                const f4 in0 = L * drive4 * push, in1 = R * drive4 * push;
+                if (at == 0 && simd::any(taking)) for (int l = 0; l < 4; ++l) if (taking[l]) { sat0.take(l, in0[l]); sat1.take(l, in1[l]); }
+                const i4 on = curve > 0;
+                const Sat4 keep0 = sat0, keep1 = sat1;
+                f4 y0 = sat0.run(in0) * gk * lift, y1 = sat1.run(in1) * gk * lift;
+                if (!allBent) {
+                    sat0.keep(on, keep0);
+                    y0 = sel(on, sel(curve >= 1, y0, c0 * (1 - curve) + y0 * curve), c0);
+                    y1 = sel(on, sel(curve >= 1, y1, c1 * (1 - curve) + y1 * curve), c1);
                 }
-                f4 y[2];
-                const f4 in[2] = { x0, x1 };
-                for (int c = 0; c < 2; ++c) {
-                    if (filt == isd::FILTER_LP24) {
-                        const f4 G2 = G * G, G3 = G2 * G, K = kq;
-                        f4 zz[4] = { z[c][0], z[c][1], z[c][2], z[c][3] };
-                        const f4 Sg = (G3 * zz[0] + G2 * zz[1] + G * zz[2] + zz[3]) * (1 - G);
-                        f4 yy = tanh4((in[c] - K * Sg) * inv);
-                        for (int q = 0; q < 4; ++q) {
-                            const f4 vv = (yy - zz[q]) * G;
-                            const f4 y2 = vv + zz[q];
-                            zz[q] = y2 + vv;
-                            yy = y2;
-                        }
-                        y[c] = yy * (1 + K * 0.3f);
-                        const i4 keep = c ? stereo : i4(-1);
-                        for (int q = 0; q < 4; ++q) z[c][q] = sel(keep, zz[q], z[c][q]);
-                    } else {
-                        const d4 x = simd::tod(in[c]);
-                        d4 ic1 = s0[c], ic2 = s1[c];
-                        const d4 v3 = x - ic2, v1 = a1 * ic1 + a2 * v3, v2 = ic2 + a2 * ic1 + a3 * v3;
-                        ic1 = 2 * v1 - ic1;
-                        ic2 = 2 * v2 - ic2;
-                        const m4 gw = wide(grit);
-                        if (simd::any(gw)) {
-                            ic1 = sel(gw, simd::round(ic1 * 2048) / 2048, ic1);
-                            ic2 = sel(gw, simd::round(ic2 * 2048) / 2048, ic2);
-                        }
-                        const d4 kk = simd::tod(kq);
-                        const d4 out = filt == isd::FILTER_LP12 ? v2 : filt == isd::FILTER_BAND ? v1 : filt == isd::FILTER_HIGH ? x - kk * v1 - v2 : x - kk * v1;
-                        y[c] = simd::tof(out);
-                        const m4 keep = wide(c ? stereo : i4(-1));
-                        s0[c] = sel(keep, ic1, s0[c]);
-                        s1[c] = sel(keep, ic2, s1[c]);
-                    }
-                }
-                L = y[0];
-                R = sel(stereo, y[1], y[0]);
-            } else if (driveOnly) {
-                const f4 x0 = sat0.run(L * drive4) * gk;
-                const Sat4 keep1 = sat1;
-                const f4 x1 = sat1.run(R * drive4) * gk;
-                sat1.x1 = sel(stereo, sat1.x1, keep1.x1);
-                sat1.f1 = sel(stereo, sat1.f1, keep1.f1);
-                sat1.e1 = sel(stereo, sat1.e1, keep1.e1);
-                L = x0;
-                R = sel(stereo, x1, x0);
+                sat1.keep(on & stereo, keep1);
+                L = y0;
+                R = sel(stereo, y1, y0);
+            };
+            if (filt && filt2) F1.tick(filt, L, R, stereo); // (with a second filter, the first comes before the drive)
+            if (chain) {
+                driven(j);
+                if (filt2) F2.tick(filt2, L, R, stereo);
+                else if (filt) F1.tick(filt, L, R, stereo);
             }
             f4 gain = gain0;
             const i4 fading = fadeStep > 0;
@@ -651,17 +695,13 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                 v.crushLp.s[1][0] = v.crushLp.s[0][0];
                 v.crushLp.s[1][1] = v.crushLp.s[0][1];
                 for (int q = 0; q < 5; ++q) v.flt.nd[1][q] = v.flt.nd[0][q];
+                if (filt2) for (int q = 0; q < 5; ++q) v.flt2.nd[1][q] = v.flt2.nd[0][q];
             }
             v.stereo = stereo[l] != 0;
             v.fade = fade[l];
             if (ended[l]) v.on = false;
-            isd::Filter& F = v.flt;
-            F.g = g[l]; F.k = kq[l]; F.left = left[l];
-            F.a1 = a1[l]; F.a2 = a2[l]; F.a3 = a3[l]; F.G = G[l]; F.inv = inv[l];
-            for (int c = 0; c < 2; ++c) {
-                F.s[c][0] = s0[c][l]; F.s[c][1] = s1[c][l];
-                for (int q = 0; q < 4; ++q) F.z[c][q] = z[c][q][l];
-            }
+            F1.store(l, v.flt);
+            if (filt2) F2.store(l, v.flt2);
         }
     }
     for (int l = 0; l < nv; ++l) engine.voiceFlush(*vs[l]);

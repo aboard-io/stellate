@@ -253,6 +253,11 @@ Table: Controls of FILTER
 | **KEYTRACK** | 0 to 100 |  | Moves **KEYTRACK**. |
 | **GRIT** | 0 to 127 |  | Moves **GRIT** in whole steps. |
 | **FILTER SHAPE** | 0 to 127 | **SHAPE** operator | Moves **FILTER SHAPE**. |
+| **FILTER 2 CUTOFF** | 0 to 127 | **FILTER2** operator | Moves **FILTER 2 CUTOFF**. |
+| **FILTER 2 RESONANCE** | 0 to 127 | **FILTER2** operator | Moves **FILTER 2 RESONANCE**. |
+| **FILTER 2 ENV** | -127 to 127 | **FILTER2** operator | Moves **FILTER 2 ENV**. |
+| **FILTER 2 SHAPE** | 0 to 127 | **FILTER2** operator | Moves **FILTER 2 SHAPE**. |
+| **FILTER 2 PUSH** | -24 to 24 | **FILTER2** operator | Moves **FILTER 2 PUSH**. |
 
 See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Filters](ref-filters.md), [Filters](../filters.md).
 

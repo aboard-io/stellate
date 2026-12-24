@@ -70,7 +70,7 @@ const FIRST = {
   Play: 'transport.play transport.stop transport.rec transport.metro transport.loop transport.fill',
   Track: 'tracks.#.level tracks.#.pan tracks.#.patch.cut tracks.#.patch.res tracks.#.sends.0 tracks.#.sends.1 tracks.#.decay tracks.#.patch.drive tracks.#.mute tracks.#.solo',
   'Track > Sound': 'patch.cut patch.res patch.fenv patch.drive patch.ops.#.env.a patch.ops.#.env.d patch.ops.#.env.s patch.ops.#.env.r patch.glide patch.level patch.width patch.age',
-  'Track > Sound > Filter': 'patch.cut patch.res patch.fenv patch.filter patch.fshape patch.menv.a patch.menv.d patch.menv.s patch.menv.r',
+  'Track > Sound > Filter': 'patch.cut patch.res patch.fenv patch.filter patch.fshape patch.filter2 patch.cut2 patch.res2 patch.fenv2 patch.fshape2 patch.push patch.menv.a patch.menv.d patch.menv.s patch.menv.r',
   'Track > Sound > Layer': 'patch.ops.#.level patch.ops.#.ratio patch.ops.#.pos patch.ops.#.posY patch.ops.#.fine patch.ops.#.type patch.ops.#.wave patch.ops.#.pan',
   'Track > Sound > LFO': 'patch.lfo.#.rate patch.lfo.#.depth patch.lfo.#.shape patch.lfo.#.div', 'Track > Sound > Route': 'patch.mod.#.amt patch.mod.#.src patch.mod.#.dst patch.mod.#.via',
   'Track > Effect': 'tracks.#.inserts.#.p.0 tracks.#.inserts.#.p.1 tracks.#.inserts.#.p.2 tracks.#.inserts.#.p.3 tracks.#.inserts.#.mix tracks.#.inserts.#.type tracks.#.inserts.#.on',

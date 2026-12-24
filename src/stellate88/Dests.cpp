@@ -253,6 +253,12 @@ std::vector<DestDef> build() {
         static const float DR[4] = { 24, 127, 100, 100 };
         for (int q = 0; q < 4; ++q) put({ "", "", DS_TRACK, DC_LIN, -DR[q], DR[q], F_T_PADDRUM, 0, q, 0, false, "DRUMS" }, "PAD " + std::to_string(k + 1) + " " + DP[q], "PADS", k, 0);
     }
+    // the second filter (docs/SURGE.md; appended, the indexes above hold)
+    put({ "", "", DS_VOICE, DC_LIN, 0, 127, F_CUT2, 0, 0, 0, false, "FILTER2" }, "FILTER 2 CUTOFF", "FILTER", 0, 0);
+    put({ "", "", DS_VOICE, DC_LIN, 0, 127, F_RES2, 0, 0, 0, false, "FILTER2" }, "FILTER 2 RESONANCE", "FILTER", 0, 0);
+    put({ "", "", DS_VOICE, DC_LIN, -127, 127, F_FENV2, 0, 0, 0, false, "FILTER2" }, "FILTER 2 ENV", "FILTER", 0, 0);
+    put({ "", "", DS_VOICE, DC_LIN, 0, 127, F_FSHAPE2, 0, 0, 0, false, "FILTER2" }, "FILTER 2 SHAPE", "FILTER", 0, 0);
+    put({ "", "", DS_VOICE, DC_LIN, -24, 24, F_PUSH, 0, 0, 0, false, "FILTER2" }, "FILTER 2 PUSH", "FILTER", 0, 0);
     return d;
 }
 } // namespace
@@ -357,6 +363,11 @@ float* fieldOf(const DestDef& d, Patch& p, int op) {
     case F_ACCENT: return &p.accent;
     case F_SLOP: return &p.slop;
     case F_FSHAPE: return &p.fshape;
+    case F_CUT2: return &p.cut2;
+    case F_RES2: return &p.res2;
+    case F_FENV2: return &p.fenv2;
+    case F_FSHAPE2: return &p.fshape2;
+    case F_PUSH: return &p.push;
     case F_RACK: return &p.rack[std::clamp(d.op, 0, 11)];
     case F_PATCH_LEVEL: return &p.level;
     case F_KEYTRACK: return &p.keytrack;

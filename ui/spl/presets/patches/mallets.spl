@@ -264,8 +264,8 @@ push(presets, patch({
   patch: {
     filter: 0, width: 60,
     ops: [
-      {type: "FM", env: {a: 0, d: 5000, s: 0, r: 2200}, chorus: 2.01},
-      {type: "FM", level: 45, env: {a: 0, d: 2600, s: 0, r: 1400}, chorus: 3.17},
+      {type: "FM", level: 82, env: {a: 0, d: 5000, s: 0, r: 2200}, chorus: 2.01},
+      {type: "FM", level: 37, env: {a: 0, d: 2600, s: 0, r: 1400}, chorus: 3.17},
     ],
     mod: [{src: 5, dst: "OP B LEVEL", amt: 40}],
   },

@@ -2897,7 +2897,7 @@ B.patchCost = p => {
     return a + B.opCost(o) * n + (o.sync || o.ring ? 1 : 0);   // (section 24: sync and ring read another operator, off the SIMD lanes)
   }, 0) + (p && p.drv ? 1 : 0);   // (a driven voice ticks a voice at a time)
   if (!p || c <= 0) return 0;
-  return c + (B.FILTER_COST[/** @type {number} */ (p.filter) | 0] || 0) + (/** @type {number} */ (p.drive) > 0 ? 1 : 0) + (p.bits != null && p.bits < 16 ? 1 : 0) + (/** @type {number} */ (p.rate) > 0 ? 1 : 0) + (/** @type {number} */ (p.crush) > 0 ? 1 : 0) + (/** @type {number} */ (p.age) > 0 ? 1 : 0);   // (the voice's own parts: Model.cpp's voiceCost; an operator alone has none)
+  return c + (B.FILTER_COST[/** @type {number} */ (p.filter) | 0] || 0) + (B.FILTER_COST[/** @type {number} */ (p.filter2) | 0] || 0) + (/** @type {number} */ (p.drive) > 0 ? 1 : 0) + (p.bits != null && p.bits < 16 ? 1 : 0) + (/** @type {number} */ (p.rate) > 0 ? 1 : 0) + (/** @type {number} */ (p.crush) > 0 ? 1 : 0) + (/** @type {number} */ (p.age) > 0 ? 1 : 0);   // (the voice's own parts: Model.cpp's voiceCost; an operator alone has none)
 };
 /** @param {BandTrack} tr @param {number} prog @returns {{ patch: Patch | null | undefined, kit: Patch[] | null | undefined }} */
 const soundOf = (tr, prog) => { const g = prog > 0 && tr.sounds ? tr.sounds[prog - 1] : null; return g ? { patch: g.patch || tr.patch, kit: g.kit || tr.kit } : { patch: tr.patch, kit: tr.kit }; };

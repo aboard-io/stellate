@@ -265,7 +265,7 @@ int patchCost(const Patch& p) {
 // own, FilterLib.h's FILTER_INFO, section 50), the drive, and the DAC's grit, each a slot: fewer bits, a lower rate,
 // crush, age. A bare voice (its envelopes, its control) stays free.
 int voiceCost(const Patch& p) {
-    int c = isd::filterInfo(p.filter).cost;
+    int c = isd::filterInfo(p.filter).cost + isd::filterInfo(p.filter2).cost;
     if (p.drive > 0) c += 1;
     if (p.bits < 16) c += 1;
     if (p.rate > 0) c += 1;
@@ -1274,6 +1274,9 @@ Patch patchFromJson(const Json& j) {
         p.algo = std::clamp(inum(j, "algo", ALGO_LAYER), 0, numAlgos - 1);
         p.filter = std::clamp(inum(j, "filter", 1), 0, isd::FILTER_COUNT - 1);
         p.fshape = clampf(num(j, "fshape", 64), 0, 127);
+        p.filter2 = std::clamp(inum(j, "filter2", 0), 0, isd::FILTER_COUNT - 1);
+        p.cut2 = clampf(num(j, "cut2", 127), 0, 127); p.res2 = clampf(num(j, "res2", 0), 0, 127); p.fenv2 = clampf(num(j, "fenv2", 0), -127, 127);
+        p.fshape2 = clampf(num(j, "fshape2", 64), 0, 127); p.push = clampf(num(j, "push", 0), -24, 24);
         { const Json& rk = j["rack"]; for (size_t i = 0; i < 12 && rk.isArray() && i < rk.size(); ++i) p.rack[i] = clampf(float(rk[i].num(50)), 0, 100); }
         p.rackCube = inum(j, "rackCube", 0) != 0;
         p.cut = num(j, "cut", 110); p.res = num(j, "res", 10); p.drive = num(j, "drive", 0);

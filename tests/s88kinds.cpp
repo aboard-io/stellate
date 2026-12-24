@@ -533,11 +533,12 @@ int main(int argc, char** argv) {
     {
         const int n = 57;
         const double f = hzOf(n);
+        const auto middle = [](std::string x) { x.replace(x.find("\"slop\":0"), 8, "\"slop\":0,\"width\":0"); return x; }; // (one side is measured)
         const std::string sine = "\"type\":\"OSC\",\"wave\":0,\"level\":80,\"env\":{\"a\":5,\"d\":400,\"s\":100,\"r\":200}";
         const auto one = render(song(sine, note(n, 16)), 1.5), off = render(song(sine + ",\"chorus\":0", note(n, 16)), 1.5);
         check(one == off, "CHORUS 0 is no chorus: a sound without it plays as it did");
         for (double r : { 2.01, 3.17 }) {
-            const auto c = render(song(sine + ",\"chorus\":" + num(r), note(n, 16)), 1.5);
+            const auto c = render(middle(song(sine + ",\"chorus\":" + num(r), note(n, 16))), 1.5);
             const double a0 = near(c, f, 0.5, 1.5, 0.004), a1 = near(c, f * r, 0.5, 1.5, 0.004), a2 = near(c, f * 2, 0.5, 1.5, 0.004);
             check(a0 > 0.03 && std::fabs(a1 / a0 - 1) < 0.35 && (r < 3 || a2 < 0.05 * a0), // (2.01 is too near 2 for a second's window to tell apart)
                   "CHORUS " + num(r) + " doubles one voice at the ratio, not at a harmonic: " + num(a0) + " at the note, " + num(a1) + " at x" + num(r) + ", " + num(a2) + " at x2");

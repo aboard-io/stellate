@@ -14,7 +14,7 @@ push(presets, patch({
     ops: [
       {type: "PLUCK", wave: 3, pos: 60, vel: 35, env: {a: 300, d: 6000, s: 85, r: 2500}, damp: 98},
       {
-        type: "TABLE", level: 35, unison: 2, detune: 10, vel: 35, env: {a: 600, d: 6000, s: 85, r: 2500},
+        type: "TABLE", level: 32, unison: 2, detune: 10, vel: 35, env: {a: 600, d: 6000, s: 85, r: 2500},
         table: "STRINGS",
       },
     ],
@@ -170,7 +170,7 @@ push(presets, patch({
     filter: 0, width: 100,
     ops: [
       {
-        type: "TABLE", unison: 3, detune: 20, vel: 30, env: {a: 1500, d: 3000, s: 90, r: 3000},
+        type: "TABLE", level: 75, unison: 3, detune: 20, vel: 30, env: {a: 1500, d: 3000, s: 90, r: 3000},
         table: "FORMANT SWEEP",
         morph: {on: 1, stages: [{to: 3, time: 4000, sync: 0}, {to: 7, time: 8000, sync: 0}], loop: 2},
       },
@@ -192,7 +192,7 @@ push(presets, patch({
     cut: 78, width: 90, age: 80,
     ops: [
       {
-        type: "TABLE", pos: 50, unison: 2, vel: 30, env: {a: 900, d: 3000, s: 85, r: 2500}, table: "PIANO",
+        type: "TABLE", pos: 50, level: 95, unison: 2, vel: 30, env: {a: 900, d: 3000, s: 85, r: 2500}, table: "PIANO",
         morph: {on: 1, from: 7, stages: [{to: 0, time: 6000, sync: 0}], loop: 2},
       },
     ],
@@ -329,7 +329,7 @@ push(presets, patch({
     filter: 4, cut: 10, res: 40, menv: {a: 4000, d: 100, s: 100, r: 500},
     ops: [
       {type: "OSC", wave: 6, pos: 10, vel: 40, env: {a: 4000, d: 100, s: 100, r: 500}},
-      {type: "OSC", wave: 2, level: 40, unison: 3, detune: 30, vel: 40, env: {a: 4000, d: 100, s: 100, r: 500}},
+      {type: "OSC", wave: 2, level: 24, unison: 3, detune: 30, vel: 40, env: {a: 4000, d: 100, s: 100, r: 500}},
     ],
     mod: [
       {src: 1, dst: "CUTOFF", amt: 90},
