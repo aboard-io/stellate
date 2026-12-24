@@ -1399,8 +1399,8 @@
     }
     const mod = new WebAssembly.Module(wasmBytes);
     const inst = new WebAssembly.Instance(mod, makeImports(srate));
-    const ex = inst.exports;
-    const lay = wasmBytes._layout;
+    const ex = /** @type {any} */ (inst.exports);
+    const lay = /** @type {any} */ (wasmBytes)._layout;
     let memBuf = ex.memory.buffer;
     let f32 = new Float32Array(memBuf);
     const syncMem = () => { if (ex.memory.buffer !== memBuf) { memBuf = ex.memory.buffer; f32 = new Float32Array(memBuf); } };

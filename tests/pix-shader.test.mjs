@@ -298,13 +298,13 @@ await runEncoderTest('encoder falls back cleanly to default config when prefer-h
   },
 });
 
-await runEncoderTest('encoder picks hardware H.264 when VP9 only offers software', {
+await runEncoderTest('encoder keeps VP9 in software before H.264 in hardware, so the kind of film stays the same', {
   support: cfg => (cfg.codec === 'vp09.00.31.08' && !cfg.hardwareAcceleration) || (cfg.codec === 'avc1.42E01F' && cfg.hardwareAcceleration === 'prefer-hardware'),
   verify: ({ enc, configured }) => {
     assert.equal(configured.length, 1);
-    assert.equal(configured[0].codec, 'avc1.42E01F');
-    assert.equal(configured[0].hw, 'prefer-hardware');
-    assert.equal(enc.kind, 'MKV H.264 + OPUS');
+    assert.equal(configured[0].codec, 'vp09.00.31.08');
+    assert.equal(configured[0].hw, null);
+    assert.equal(enc.kind, 'WEBM VP9 + OPUS');
   },
 });
 

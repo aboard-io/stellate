@@ -27,7 +27,8 @@ set(CMAKE_XCODE_ATTRIBUTE_ONLY_ACTIVE_ARCH[variant=Debug] "YES")
 FetchContent_Declare(juce GIT_REPOSITORY https://github.com/juce-framework/JUCE.git GIT_TAG 9.0.6 GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(juce)
 
-add_library(s88_engine STATIC ${S88_ENGINE_SOURCES})
+add_library(s88_engine STATIC ${S88_ENGINE_SOURCES} ${S88_DSP_CORE_SOURCES} ${S88_MICRO_SOURCES})
+target_link_libraries(s88_engine PUBLIC s88_musl_math s88_pocketfft s88_yyjson)
 target_compile_features(s88_engine PUBLIC cxx_std_17)
 target_compile_options(s88_engine PRIVATE -Wall -Wextra -Wshadow -Wconversion -Wno-sign-conversion -O2)
 
