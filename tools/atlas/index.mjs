@@ -2,6 +2,7 @@
 // (system > products > folders > files > symbols), lays it out with ui/lib/atlas/math.js,
 // cuts it into Chunk objects (<= 600 nodes, <= 64 KB JSON), and updates incrementally on edit.
 // MIT
+import { isCode, parts, rest as restParser } from './parse.mjs';
 import { grow, hasParts, locate } from './json.mjs';
 import { MEDIA_EXTS, picture } from './media.mjs';
 import fs from 'node:fs';
@@ -263,6 +264,8 @@ export function scanSymbols(text, relPath) {
   const ext = extOf(relPath);
   if (!SCAN_EXTS.has(ext)) return [];
   if (relPath.startsWith('ui/vendor/')) return [];
+  const tree = isCode(ext) && text.length < 2e6 ? parts(text, ext) : null;
+  if (tree && tree.length) return tree;
   const lines = text.split('\n');
   // Skip minified/bundled files so they don't flood the tree with garbage symbols.
   if (text.length > 10000 && text.length / Math.max(1, lines.length) > 300) return [];
@@ -439,7 +442,16 @@ function collectTestRefs(files, root, textCache) {
   return { testedPaths, testedByName };
 }
 
+const natural = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+/** things called by number (bar 1, bar 2 … bar 10), which are looked for in that order */
+function numbered(kids) {
+  if (kids.length < 3) return false;
+  const stem = /^\D*(?=\d)/.exec(kids[0].name)?.[0];
+  return stem !== undefined && kids.every(k => k.name.startsWith(stem) && /\d/.test(k.name[stem.length] || ''));
+}
 function compareByName(a, b) {
+  const by = natural.compare(a.name, b.name);
+  if (by) return by;
   return a.sortKey < b.sortKey ? -1 : a.sortKey > b.sortKey ? 1 : a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
 }
 
@@ -479,6 +491,7 @@ function bucketOverflow(node, nodesMap) {
         depth: node.depth + 1,
       });
       g.isGroup = true;
+      g.ordered = node.ordered;
       for (const c of slice) {
         c.parent = g;
         g.children.push(c);
@@ -493,6 +506,9 @@ function bucketOverflow(node, nodesMap) {
     bucketOverflow(c, nodesMap);
   }
 }
+
+/** a command's name, as the graph has them: song.play */
+const COMMAND = /^[a-zA-Z]\w*(\.[\w*-]+)+$/;
 
 function makeNode(o) {
   return {
@@ -573,7 +589,7 @@ function layoutSubtree(node) {
   // (every product has a heading of one height and a bottom row of one height, whatever its size, so that all of them open at once and their type is one size)
   const inner = A.ground(node.rect), whole = node.parent ? node.parent.rect.w : 1; if (node.kind === 'product') { const y = node.rect.y + 0.02 * whole; inner.h += inner.y - y; inner.y = y; }
   let weights = A.fair(kids.map(c => Math.max(1, c.weight))); if (node.kind === 'system') weights = A.fair(weights);
-  const rects = node.kind === 'product' ? plan(kids, inner, 0.4, 0.036 * whole) : A.strips(weights, inner);
+  const rects = node.kind === 'product' ? plan(kids, inner, 0.4, 0.036 * whole) : node.ordered || numbered(kids) ? A.rows(weights, inner) : A.strips(weights, inner);
   for (let i = 0; i < kids.length; ++i) {
     kids[i].rect = rects[i]; // (the gap between them is the drawing's: docs/ZUI-DESIGN.md)
     layoutSubtree(kids[i]);
@@ -850,7 +866,7 @@ export function buildIndex(rootDir) {
     const ext = extOf(rel);
     const readableText = hasTextContent(rel);
     let linesCount = 1;
-    let symbols = [], parts = false;
+    let symbols = [], hasInner = false;
 
     if (readableText && st.size <= 4 * 1024 * 1024) {
       try {
@@ -859,7 +875,7 @@ export function buildIndex(rootDir) {
         for (let i = 0; i < text.length; ++i) if (text.charCodeAt(i) === 10) ++nl;
         linesCount = nl;
         if (SCAN_EXTS.has(ext)) symbols = scanSymbols(text, rel);
-        else if (TEXT_DATA_EXTS.has(ext)) parts = hasParts(text);
+        else if (TEXT_DATA_EXTS.has(ext)) hasInner = hasParts(text);
         if (rel.startsWith('tests/') || /\.test\.[a-z]+$/.test(rel)) textCache.set(rel, text);
       } catch { /* unreadable */ }
     } else if (!readableText) {
@@ -878,7 +894,7 @@ export function buildIndex(rootDir) {
       rel, kind, ext, size: linesCount, bytes: st.size,
       hasContent: readableText || kind === 'image' || MEDIA_EXTS.has(ext),
       pic: kind === 'image' || MEDIA_EXTS.has(ext),
-      symbols, parts, ts, commits, mtimeMs: st.mtimeMs,
+      symbols, parts: hasInner, ts, commits, mtimeMs: st.mtimeMs,
     });
   }
 
@@ -965,16 +981,17 @@ export function buildIndex(rootDir) {
 
   const attachSymbols = (fileNode, meta) => {
     const seen = new Map(), under = []; // (under: the headings that what comes next is in)
-    for (const sym of meta.symbols) {
+    /** @type {(sym: any, into: any) => void} */
+    const add = (sym, into) => {
       while (sym.level && under.length && under[under.length - 1].level >= sym.level) under.pop();
-      const holder = under.length ? under[under.length - 1].n : fileNode;
+      const holder = under.length ? under[under.length - 1].n : into;
       const count = (seen.get(sym.name) || 0) + 1;
       seen.set(sym.name, count);
       const suffix = count === 1 ? sym.name : sym.name + '~' + count;
       const sid = 's:' + meta.rel + '#' + suffix;
       const sn = makeNode({
         id: sid,
-        name: sym.name,
+        name: sym.kind === 'function' && !sym.name.endsWith(')') ? sym.name + '()' : sym.name,
         kind: sym.kind,
         color: fileNode.color,
         role: fileNode.role,
@@ -993,10 +1010,21 @@ export function buildIndex(rootDir) {
         fileRev: fileNode.fileRev,
       });
       holder.children.push(sn);
-      if (sym.level) { fileNode.ordered = sn.ordered = true; if (sym.level < 9) under.push({ level: sym.level, n: sn }); }
+      fileNode.ordered = sn.ordered = true;
+      if (sym.level) { if (sym.level < 9) under.push({ level: sym.level, n: sn }); }
       nodes.set(sid, sn);
-      if (sym.kind === 'command') commandToId.set(sym.name, sid);
-    }
+      if (sym.kind === 'command' && COMMAND.test(sym.name)) commandToId.set(sym.name, sid);
+      // (code is as large as its letters: a line of it can be long)
+      if (sym.parts) sn.size = Math.max(sn.size, Math.ceil((sym.end - sym.start) / 60));
+      const inner = sym.parts || [];
+      for (const p of inner) add(p, sn);
+      const rest = inner.length ? sym.end - sym.start - inner.reduce((n, p) => n + p.end - p.start, 0) : 0;
+      if (rest > 240 && sym.kind !== 'section') {
+        add({ name: 'The rest of ' + sym.name, kind: 'block', line: sym.line, endLine: sym.endLine, start: 0, end: rest, parts: [] }, sn);
+      }
+    };
+    for (const sym of meta.symbols) add(sym, fileNode);
+    meta.symbols = []; // (they are nodes now)
     if (!fileNode.ordered) fileNode.children.sort(compareByName);
   };
 
@@ -1427,6 +1455,7 @@ export function buildIndex(rootDir) {
     return '';
   }
 
+  restParser(); // (it is started again when a file changes)
   const buildMs = performance.now() - t0;
   return {
     root,

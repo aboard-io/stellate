@@ -45,8 +45,10 @@ button, input { font: inherit; color: inherit }
 .key .fact { padding: 0 8px; color: var(--mut); font: 500 14px/20px var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .key :focus-visible { outline: 3px solid var(--blue); outline-offset: -3px } @media (hover: hover) { .key button:not([aria-pressed=true]):hover { background: var(--rec) } }
 .ab [aria-pressed=true] { background: var(--rec) } .ab { border-bottom-color: transparent } .ab.finding { border-bottom-color: var(--line) }
+.key .in { font-weight: 600; color: var(--ink); padding-right: 12px } .key .part { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; font: 500 14px/20px var(--sans); white-space: nowrap } .key .part b { min-width: 22px; height: 22px; box-sizing: border-box; padding: 0 3px; border-radius: 6px; background: color-mix(in srgb, var(--p) 13%, #fff); color: var(--p); font: 700 14px/22px var(--sans); text-align: center }
+.ab .sig { color: var(--p); margin-right: 4px } .ab .what { flex: none; padding: 2px 10px; border-radius: 99px; background: var(--rec); font: 600 12px/18px var(--sans) }
 /* a phone: the same two rows. A tap goes nearer and Up goes farther, so the zoom pair is not needed */
 @media (max-width: 820px) { :root { --bar: calc(52px + env(safe-area-inset-top)) }
   .ab { padding: env(safe-area-inset-top) 4px 0; gap: 0 } .ab.finding { padding-bottom: 8px }
-  .ab .where button:not(:last-of-type), .ab .where i, .key .wide, .key .zoom, .key .gap { display: none } .ab .where button:last-of-type { max-width: 100% } .ab .as { margin: 0 4px }
+  .ab .where button:not(:last-of-type), .ab .where i, .key .wide, .key .zoom, .key .gap { display: none } .key { overflow-x: auto; scrollbar-width: none } .key:has(.in) { justify-content: flex-start } .key .part { padding: 0 6px; font-size: 13px } .ab .what { padding: 2px 8px } .ab .where button:last-of-type { max-width: 100% } .ab .as { margin: 0 4px }
   .key { padding: 0 4px; gap: 0; justify-content: space-between } .key button { padding: 0 5px 0 2px; gap: 4px; font-size: 13px } .key button:not(.sq) svg { width: 16px; height: 16px; padding: 3px } }

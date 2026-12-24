@@ -57,6 +57,8 @@
 .atlas-access [aria-expanded="false"] .dot::before { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 40%, transparent) }
 /* what is all of one kind has the kind's own sign on its color, as in the key */
 .atlas-access .signed .dot { width: 26px; height: 26px; margin: calc((var(--row) - 26px) / 2) 1px 0; border-radius: 7px; background: var(--c) center / 18px no-repeat } .atlas-access .signed .dot::before { display: none }
+/* a part of a file has the sign of what it is */
+.atlas-access .glyph { color: color-mix(in srgb, var(--p) 80%, var(--ink)); font-weight: 700 } .atlas-access .glyph::before { display: none }
 .atlas-access .words { flex: 1; min-width: 0; padding: calc((var(--row) - 1.43em) / 2) 8px; line-height: 1.43 }
 .atlas-access .words b { font-weight: 500 } .atlas-access .words small { font-size: .875em; color: var(--facts); margin-inline-start: .6em }
 .atlas-access [data-level="0"] .words b { font-size: 1.375em; font-weight: 700; letter-spacing: -.01em } .atlas-access [data-level="1"] .words b { font-size: 1.125em; font-weight: 700 } .atlas-access [data-level="2"] .words b { font-weight: 600 }

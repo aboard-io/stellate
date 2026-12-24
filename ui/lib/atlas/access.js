@@ -112,7 +112,7 @@ function card(node, news = [], notes = [], joined = []) {
 }
 
 /** what a row says it is, in a word, where its name does not: a tag beside it */
-const TAGS = { command: 'command', class: 'class', table: 'table', list: 'list', quote: 'quote', object: 'object', range: 'range', 'code-block': 'code' };
+const PARTS = root.S88AtlasScene ? root.S88AtlasScene.PARTS : {}, TAGS = { command: 'command', class: 'class', function: 'function', table: 'table' };
 /** @param {HTMLElement} el @param {any} map @param {{ sign?: (like: string, ink: string) => string, noun?: Record<string, string> }} [look] sign: the picture of a kind, as the map draws it */
 function mount(el, map, look = {}) {
   const doc = el.ownerDocument;
@@ -278,7 +278,7 @@ function mount(el, map, look = {}) {
       if (e.dataset.name !== name) { e.dataset.name = name; e.setAttribute('aria-label', name); e.querySelector('b').textContent = r.name; e.querySelector('small').textContent = r.facts || '';
         // How it looks: the kind's own sign and color where the thing is all of one kind, a bullet in that color where it is in one, and a bar for how much of its level it is. A reader hears the name and the facts, once.
         const sign = (r.kind === 'part' || r.kind === 'role') && r.like && look.sign ? look.sign(r.like, '#111') : '', tag = TAGS[r.kind] || '', em = e.querySelector('em');
-        e.dataset.kind = r.kind; e.dataset.level = String(r.path.length); e.style.setProperty('--c', r.color || 'var(--edge)'); e.classList.toggle('signed', !!sign); e.querySelector('.dot').style.backgroundImage = sign ? `url("${sign}")` : ''; em.textContent = tag; em.hidden = !tag;
+        const part = PARTS[r.kind], dot = e.querySelector('.dot'); dot.textContent = part ? part[0] : ''; dot.classList.toggle('glyph', !!part); if (part) dot.style.setProperty('--p', part[1]); e.dataset.kind = r.kind; e.dataset.level = String(r.path.length); e.style.setProperty('--c', r.color || 'var(--edge)'); e.classList.toggle('signed', !!sign); e.querySelector('.dot').style.backgroundImage = sign ? `url("${sign}")` : ''; em.textContent = tag; em.hidden = !tag;
         const much = e.querySelector('.much'), share = r.setsize > 1 && r.size ? Math.max(0.03, r.size / r.most) : 0; let at = 0; const all = r.parts.reduce((q, n) => q + n.size, 0) || 1; if (r.parts.length) much.style.setProperty('--mix', r.parts.map(n => { const a = at; at += n.size / all * 100; return `${n.color} ${a.toFixed(1)}% ${at.toFixed(1)}%`; }).join(', ')); much.style.setProperty('--n', String(Math.round(share * 100) / 100)); much.hidden = !share; much.setAttribute('aria-hidden', 'true'); }
       const n = r.expanded === false && r.children.length ? String(r.children.length) : ''; if (e.lastChild.textContent !== n) e.lastChild.textContent = n;
       const pic = space.source.picture && r.more & 8 ? space.source.picture(r.id) : '', was = e.dataset.pic || ''; // (what a sound or a picture looks like, before its name)

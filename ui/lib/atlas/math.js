@@ -98,6 +98,31 @@ function strips(weights, box) {
   }
   return out;
 }
+/** what has an order of its own (the parts of a file, chapters, bars), laid as words are on a page: in rows, from the left, and from the top.
+ * Where the rows end is chosen so that all of them together come nearest to boxes a little wider than high
+ * @param {number[]} weights @param {Rect} box @returns {Rect[]} */
+function rows(weights, box) {
+  const WIDE = 1.7, n = weights.length, before = [0];
+  for (const w of weights) before.push(before[before.length - 1] + Math.max(w, 1e-9));
+  const all = before[n] || 1, high = (/** @type {number} */ a, /** @type {number} */ b) => (before[b] - before[a]) / all * box.h;
+  const bad = (/** @type {number} */ a, /** @type {number} */ b) => {
+    const h = high(a, b), row = before[b] - before[a]; let s = 0;
+    for (let i = a; i < b; ++i) { const r = (before[i + 1] - before[i]) / row * box.w / h / WIDE; s += Math.max(r, 1 / r); }
+    return s;
+  };
+  // (the best rows for the first so many are the best for fewer and one row more. A row has 40 at the most)
+  const least = [0], from = [0];
+  for (let b = 1; b <= n; ++b) {
+    least[b] = Infinity;
+    for (let a = b - 1; a >= 0 && a >= b - 40; --a) { const s = least[a] + bad(a, b); if (s < least[b]) { least[b] = s; from[b] = a; } }
+  }
+  /** @type {Rect[]} */ const out = new Array(n);
+  for (let b = n; b > 0; b = from[b]) {
+    const a = from[b], row = before[b] - before[a], y = box.y + before[a] / all * box.h;
+    for (let i = a; i < b; ++i) out[i] = { x: box.x + (before[i] - before[a]) / row * box.w, y, w: (before[i + 1] - before[i]) / row * box.w, h: high(a, b) };
+  }
+  return out;
+}
 /** weights brought nearer to each other, so that small things have room for their names: the power 0.6, and none under a quarter of an even share. The order of sizes stays @param {number[]} weights @returns {number[]} */
 const fair = weights => { const p = weights.map(w => Math.pow(Math.max(0, w), 0.6)), least = p.reduce((a, b) => a + b, 0) / Math.max(1, p.length) / 4; return p.map(w => Math.max(w, least, 1e-9)); };
 /** how much of the top of a thing is its heading's. The layout keeps it free and the drawing keeps to it @param {{ w: number, h: number }} r */
@@ -126,7 +151,7 @@ const give = (f, line) => f >= 1 ? 1 : 1 - 0.12 * Math.min(1, (1 - f) / (1 - lin
 /** the next thing that way, or -1 @param {Rect} from @param {Rect[]} all @param {number} dx @param {number} dy */
 function nextTo(from, all, dx, dy) { const cx = from.x + from.w / 2, cy = from.y + from.h / 2; let best = -1, least = Infinity; all.forEach((r, i) => { const x = r.x + r.w / 2 - cx, y = r.y + r.h / 2 - cy, along = x * dx + y * dy; if (along <= 1e-9 * Math.max(from.w, from.h)) return; const c = along + 2 * Math.hypot(x - along * dx, y - along * dy); if (c < least) { least = c; best = i; } }); return best; }
 
-const api = { FAR, BACK, clamp, smooth, toScreen, toWorld, place, zoomTo, pinch, wheelFactor, notch, coast, hold, flight, into, outOf, deep, past, extent, isNear, opening, faceOf, underOf, inSight, cost, step, classOf, strips, fair, head, ground, inset, movedBy, between, cover, faced, give, nextTo };
+const api = { FAR, BACK, clamp, smooth, toScreen, toWorld, place, zoomTo, pinch, wheelFactor, notch, coast, hold, flight, into, outOf, deep, past, extent, isNear, opening, faceOf, underOf, inSight, cost, step, classOf, strips, rows, fair, head, ground, inset, movedBy, between, cover, faced, give, nextTo };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 /** @type {any} */ (root).S88AtlasMath = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
