@@ -277,7 +277,7 @@ push(presets, patch({
     cut: 80, drive: 70, fenv: 10, menv: {a: 400, d: 3000, s: 60, r: 1500}, width: 100,
     ops: [
       {type: "SAMPLE", unison: 2, detune: 18, sample: "DIST GUITAR", vel: 40, env: {a: 80, d: 5000, r: 1500}},
-      {type: "OSC", wave: 2, level: 30, unison: 3, detune: 25, vel: 40, env: {a: 400, d: 3000, r: 1500}},
+      {type: "OSC", wave: 2, level: 22, unison: 3, detune: 25, vel: 40, env: {a: 400, d: 3000, r: 1500}},
     ],
     lfo: [
       {rate: 81, depth: 0},

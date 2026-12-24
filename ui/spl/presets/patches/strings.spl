@@ -179,7 +179,7 @@ push(presets, patch({
     filter: 0,
     ops: [
       {
-        type: "TABLE", pos: 59, unison: 2, detune: 8, vel: 60, env: {a: 200, s: 92, r: 500}, table: "STRING SEC CUBE",
+        type: "TABLE", pos: 59, level: 74, unison: 2, detune: 8, vel: 60, env: {a: 200, s: 92, r: 500}, table: "STRING SEC CUBE",
         posY: 0, posZ: 40,
       },
       {type: "SAMPLE", level: 0, sample: "STRINGS", vel: 80, env: {a: 0, d: 70, s: 0, r: 40}},
@@ -252,7 +252,7 @@ push(presets, patch({
   patch: {
     cut: 75, keytrack: 40, fenv: 10, menv: {a: 400, d: 2000, s: 70, r: 1200}, width: 100,
     ops: [
-      {type: "OSC", wave: 2, unison: 4, detune: 22, vel: 30, env: {a: 300, d: 2000, s: 90, r: 1200}},
+      {type: "OSC", wave: 2, level: 62, unison: 4, detune: 22, vel: 30, env: {a: 300, d: 2000, s: 90, r: 1200}},
       {
         type: "OSC", wave: 2, ratio: 5, level: 50, unison: 2, detune: 18, vel: 30,
         env: {a: 400, d: 2000, s: 90, r: 1200},
@@ -279,7 +279,7 @@ push(presets, patch({
   patch: {
     filter: 2, cut: 78, res: 15, keytrack: 40, width: 90,
     ops: [
-      {type: "TABLE", pos: 64, unison: 2, detune: 16, vel: 30, env: {a: 400, d: 2000, s: 90, r: 1300}, table: "PWM"},
+      {type: "TABLE", pos: 64, level: 95, unison: 2, detune: 16, vel: 30, env: {a: 400, d: 2000, s: 90, r: 1300}, table: "PWM"},
       {type: "OSC", wave: 2, level: 50, vel: 30, env: {a: 500, d: 2000, s: 85, r: 1300}},
     ],
     lfo: [{shape: 1, rate: 34}],
@@ -295,7 +295,7 @@ push(presets, patch({
     ops: [
       {type: "SAMPLE", sample: "SYNTH STRINGS", vel: 40, env: {a: 200, d: 2500, s: 90, r: 1000}},
       {
-        type: "TABLE", level: 40, unison: 2, detune: 15, vel: 40, env: {a: 300, d: 2500, s: 85, r: 1000},
+        type: "TABLE", level: 30, unison: 2, detune: 15, vel: 40, env: {a: 300, d: 2500, s: 85, r: 1000},
         table: "STRINGS",
       },
     ],

@@ -232,7 +232,7 @@ push(presets, patch({
   patch: {
     filter: 2, cut: 52, res: 15, keytrack: 40, fenv: 50, menv: {a: 60, d: 400, s: 40}, width: 60,
     ops: [
-      {type: "OSC", wave: 2, unison: 2, vel: 40, env: {a: 40, d: 800, s: 85}},
+      {type: "OSC", wave: 2, level: 82, unison: 2, vel: 40, env: {a: 40, d: 800, s: 85}},
       {type: "OSC", wave: 2, fine: 6, level: 70, vel: 40, env: {a: 40, d: 800, s: 85}},
     ],
     lfo: [
@@ -252,7 +252,7 @@ push(presets, patch({
     filter: 2, cut: 60, res: 25, keytrack: 40, fenv: 45, menv: {a: 20, s: 40, r: 200},
     ops: [
       {type: "SAMPLE", sample: "SYNTH BRASS", vel: 40, env: {a: 10, d: 1500, s: 85, r: 250}},
-      {type: "OSC", wave: 2, level: 40, unison: 2, detune: 10, vel: 40, env: {a: 30, d: 800, s: 85, r: 250}},
+      {type: "OSC", wave: 2, level: 30, unison: 2, detune: 10, vel: 40, env: {a: 30, d: 800, s: 85, r: 250}},
     ],
     lfo: [
       {},

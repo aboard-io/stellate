@@ -392,6 +392,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     const float ageAmt = clampf((rt.lane[LD_AGE] >= 0 ? rt.lane[LD_AGE] : P.age) + macroAge, 0, 127) / 127;
     const Bank& bank = cur->bank;
     int voiceOp = -1;
+    const Algo algo = algoOf(P);
     for (int i = 0; i < numOps; ++i) {
         const Op& o = P.ops[size_t(i)];
         OpState& s = v.ops[i];
@@ -405,9 +406,12 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         s.capture.ready = false;
         s.fast = false;
         s.drift = srand(t) * ageAmt * 35;
+        const int copies = unisonOf(o);
+        const bool apart = o.type == OP_FM && algo.out[i]; // (FM's copies: a carrier's start apart, a modulator's together)
         for (int u = 0; u < 8; ++u) {
-            s.ph[u] = (o.type == OP_OSC || o.type == OP_TABLE || o.type == OP_PD) && o.unison == 1 ? 0 : o.type == OP_FM ? 0 : frand(t);
+            s.ph[u] = (o.type == OP_OSC || o.type == OP_TABLE || o.type == OP_PD) && o.unison == 1 ? 0 : o.type == OP_FM ? (apart ? kind::apart(copies, u) : 0) : frand(t);
             s.prev[u] = s.ph[u];
+            s.sm[u] = kind::apart(copies, u);
             s.sp[u] = 0;
             s.fy1[u] = s.fy2[u] = s.fy3[u] = s.fy4[u] = 0;
             s.hb[u].reset();
@@ -542,7 +546,11 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
                 if (o.type != OP_OSC && o.type != OP_TABLE && o.type != OP_PD) continue;
                 const double hz = o.fixed ? o.hz : hz0 * RATIOS[o.ratio] * s88m::pow(2.0, o.fine / 1200);
                 const double ph = hz * now - std::floor(hz * now);
-                for (int u = 0; u < 8; ++u) s.ph[u] = s.prev[u] = ph;
+                const int nu = unisonOf(o);
+                for (int u = 0; u < 8; ++u) { // (each copy of a unison from a top octave of its own)
+                    const double dm = u >= nu || nu < 2 ? 1 : o.chorus > 0 ? s88m::pow(double(o.chorus), double(u) / (nu - 1)) : s88m::pow(2.0, double(o.detune) * (2.0 * u / (nu - 1) - 1) / 1200);
+                    s.ph[u] = s.prev[u] = nu < 2 ? ph : eng::wrap(hz * dm * now + kind::apart(nu, u));
+                }
             }
         }
     }
@@ -1214,6 +1222,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         // ROOT (section 31): the key the operator's own sample plays at its pitch; every zone moves with it (their roots apart as recorded)
         const int rootShift = o.type == OP_SAMPLE && o.root >= 0 ? o.root - (o.sample >= 0 && size_t(o.sample) < bank.samples.size() ? bank.samples[size_t(o.sample)].root : 60) : 0;
         double maxInc = 0;
+        b.base[k] = opHz[k] / sr;
         // the unison spread: 2^(detune (2u / (nu - 1) - 1) / 1200), as a lowest ratio and a step (two powers, not nu);
         // CHORUS (57.1): from the note to its ratio, r^(u / (nu - 1)) (DETUNE and its routes have no say)
         const bool byRatio = nu > 1 && o.chorus > 0;
@@ -1221,6 +1230,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         double dm = byRatio ? 1 : nu > 1 ? s.mDetLow.pow2(-(o.detune + det) / 1200) : 1;
         for (int u = 0; u < nu; ++u, dm *= dStep) {
             inc[k][u] = opHz[k] * dm / sr;
+            b.umul[k][u] = dm;
             maxInc = std::max(maxInc, inc[k][u]);
             if (o.type == OP_SAMPLE && smp[k] != nullptr) {
                 srate[k][u] = smp[k]->rate / sr * (o.keytrack ? opHz[k] / (440.0 * s.mSmpRoot.pow2((double(o.root < 0 ? smp[k]->root : smp[k]->root + rootShift) + double(smp[k]->tune) / 100 - 69) / 12)) : RATIOS[o.ratio] * s88m::pow(2.0, o.fine / 1200)) * dm * s.vary;
@@ -1425,6 +1435,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     // A note's first block is there at once, and a chip's volume register steps as the chip's did
     for (int k = 0; k < 4; ++k) {
         OpState& s = v.ops[k];
+        unisonOut(b, k, P.width);
         b.opLv0[k] = s.lv < 0 || b.program[k] == Kernel::Chip ? opLv[k] : s.lv;
         s.lv = opLv[k];
     }

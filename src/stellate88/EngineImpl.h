@@ -70,6 +70,7 @@ struct PluckState {
 
 struct OpState {
     double ph[8] = {}, sp[8] = {}, prev[8] = {};
+    double sm[8] = {}; // hard sync in unison: where each copy's own master is in its cycle
     float env = 0;
     int st = 0; // 0 off, 1 attack, 2 decay/sustain, 4 release
     MsegRt mg;  // its envelope as an MSEG (section 64), when it is one

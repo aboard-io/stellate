@@ -341,7 +341,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                         d4 phu = ph[k][u], prvu = prv[k][u];
                         const d4 incu = inc[k][u];
                         f4 f1u = fy1[k][u], f2u = fy2[k][u];
-                        const f4 pp = nu > 1 ? clamp4(opPan[k] + (2.f * float(u) / float(nu - 1) - 1) * P.width / 100, -1, 1) : f4(0);
+                        const f4 pp = nu > 1 ? clamp4(opPan[k] + b0.side[k][u], -1, 1) : f4(0);
                         for (int j = 0; j < n; ++j) {
                             d4 phv = phu + incu;
                             phv = sel(phv >= 1, phv - simd::floor(phv), phv);
@@ -414,7 +414,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                                 if (ring) w *= ringJ[j][l];
                                 mono[j][l] += w;
                                 if (nu > 1) {
-                                    const float pp = clampf(opPan[k][l] + (2.f * float(u) / float(nu - 1) - 1) * P.width / 100, -1, 1);
+                                    const float pp = clampf(opPan[k][l] + b0.side[k][u], -1, 1);
                                     sumL[j][l] += w * (1 - pp);
                                     sumR[j][l] += w * (1 + pp);
                                 }
@@ -429,7 +429,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                     ob[k][j] = sel(on, outm * 2.2f, f4(0));
                     if (A.out[k]) {
                         f4 nL = Lb[j], nR = Rb[j];
-                        if (nu > 1) { nL += sumL[j] / float(nu) * lv2; nR += sumR[j] / float(nu) * lv2; }
+                        if (nu > 1) { nL += sumL[j] * b0.uni[k] * lv2; nR += sumR[j] * b0.uni[k] * lv2; }
                         else { const f4 pp = opPan[k]; nL += outm * (1 - pp); nR += outm * (1 + pp); }
                         Lb[j] = sel(on, nL, Lb[j]);
                         Rb[j] = sel(on, nR, Rb[j]);
@@ -500,7 +500,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                     if (ring) w *= ringIn;
                     mono += w;
                     if (nu > 1) {
-                        const f4 pp = clamp4(opPan[k] + (2.f * float(u) / float(nu - 1) - 1) * P.width / 100, -1, 1);
+                        const f4 pp = clamp4(opPan[k] + b0.side[k][u], -1, 1);
                         sumL += w * (1 - pp);
                         sumR += w * (1 + pp);
                     }
@@ -512,7 +512,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                 if (A.out[k]) {
                     // (as the reference writes it, so the multiply-adds fuse the same way; then the quiet lanes keep theirs)
                     f4 nL = L, nR = R;
-                    if (nu > 1) { nL += sumL / float(nu) * lv2; nR += sumR / float(nu) * lv2; }
+                    if (nu > 1) { nL += sumL * b0.uni[k] * lv2; nR += sumR * b0.uni[k] * lv2; }
                     else { const f4 pp = opPan[k]; nL += outm * (1 - pp); nR += outm * (1 + pp); }
                     L = sel(on, nL, L);
                     R = sel(on, nR, R);

@@ -629,7 +629,7 @@ pad.patch = {
       },
     },
     {type: "SAMPLE", level: 45, sample: "WINE GLASS", rrMode: 0, env: {a: 1200, d: 2000, s: 90, r: 2000}},
-    {type: "OSC", wave: 2, ratio: 1, level: 22, unison: 3, detune: 25, env: {a: 1500, d: 2000, r: 2000}},
+    {type: "OSC", wave: 2, ratio: 1, level: 16, unison: 3, detune: 25, env: {a: 1500, d: 2000, r: 2000}},
   ],
   lfo: [{shape: 1, rate: 22, pos: 15.875}, {rate: 15}],
   mod: [{}, {src: 2, dst: "TABLE X", amt: 10}, {src: 3, dst: "CUTOFF", amt: 15}],
@@ -654,7 +654,7 @@ texture.sounds = [
           morph: {stages: []}, damp: 50, snap: 0,
         },
         {
-          type: "OSC", wave: 2, level: 40, unison: 3, detune: 30, vel: 40,
+          type: "OSC", wave: 2, level: 24, unison: 3, detune: 30, vel: 40,
           env: {a: 4000, d: 100, s: 100, r: 500}, table: "", morph: {stages: []}, damp: 50, snap: 0,
         },
         {table: "", morph: {stages: []}, damp: 50, snap: 0},
@@ -679,7 +679,7 @@ lead.patch = {
       morph: {stages: [], axis: "X"}, damp: 50, snap: 0, live: 0,
     },
     {
-      type: "TABLE", pos: 85, level: 78, unison: 2, detune: 7, vel: 40, env: {a: 22, d: 1200, r: 380},
+      type: "TABLE", pos: 85, level: 63, unison: 2, detune: 7, vel: 40, env: {a: 22, d: 1200, r: 380},
       table: "BASICS", posY: 64, morph: {stages: [], axis: "X"}, damp: 50, snap: 0, live: 0,
     },
     {
@@ -704,11 +704,11 @@ singer.sounds = [
       name: "GATE SAW", filter: 2, cut: 88, res: 15, keytrack: 35, width: 100, gain: -3.2,
       ops: [
         {
-          type: "OSC", wave: 2, unison: 3, detune: 35, vel: 30, env: {a: 10, d: 2000, s: 90, r: 250}, table: "",
+          type: "OSC", wave: 2, level: 75, unison: 3, detune: 35, vel: 30, env: {a: 10, d: 2000, s: 90, r: 250}, table: "",
           morph: {stages: []}, damp: 50, snap: 0,
         },
         {
-          type: "OSC", wave: 2, ratio: 5, level: 45, unison: 3, detune: 30, vel: 30,
+          type: "OSC", wave: 2, ratio: 5, level: 34, unison: 3, detune: 30, vel: 30,
           env: {a: 10, d: 2000, s: 90, r: 250}, table: "", morph: {stages: []}, damp: 50, snap: 0,
         },
         {

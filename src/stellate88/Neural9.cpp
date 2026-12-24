@@ -90,6 +90,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
             const int wv = blk.wave[k];
             float rsign = 1;
             eng::Sync sync;
+            double master = 0; // (a unison's sync: its master's step; each copy has a master of its own, as far off its pitch)
             if (tricks) { // (section 24) the test bit holds it at zero; hard sync restarts it; STELLATE 84 ring flips its sign
                 if (blk.test[k]) {
                     for (int u = 0; u < 8; ++u) s.ph[u] = s.prev[u] = 0;
@@ -110,6 +111,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                         bool round = wrapped[m];
                         if (m > k) { at += step; round = at >= 1; at -= std::floor(at); }
                         sync.on = eng::syncClean(o, wv, k, blk);
+                        if (nus[k] > 1) { master = blk.base[m]; round = false; }
                         sync.since = at / step;
                         sync.every = 1 / step;
                         if (round) for (int u = 0; u < 8; ++u) s.ph[u] = (sync.since - 1) * blk.inc[k][u]; // (it moves on by one below)
@@ -272,6 +274,14 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                 }
             } else for (int u = 0; u < nu; ++u) {
                 float w = 0;
+                if (master > 0) {
+                    const double step = std::min(master * blk.umul[k][u], 0.5);
+                    double& at = s.sm[u];
+                    at += step;
+                    if (at >= 1) { at -= std::floor(at); s.ph[u] = (at / step - 1) * blk.inc[k][u]; }
+                    sync.since = at / step;
+                    sync.every = 1 / step;
+                }
                 if (kernel == K::PCM) {
                     w = n9::pcm(s, o, blk, k, u, pm);
                 } else if (kernel == K::Model && stringKind[k] && s.kind.tick != nullptr) {
@@ -293,7 +303,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                 if (tricks) w *= rsign;
                 mono += w;
                 if (nu > 1) {
-                    const float pp = clampf(opPan[k] + (2.f * float(u) / float(nu - 1) - 1) * P.width / 100, -1, 1);
+                    const float pp = clampf(opPan[k] + blk.side[k][u], -1, 1);
                     sumL += w * (1 - pp);
                     sumR += w * (1 + pp);
                 }
@@ -302,7 +312,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
             if (tricks && (kernel == K::Choir || kernel == K::String || kernel == K::Drum)) mono *= rsign;
             if (!graph && kernel != K::String && n9Exc != 0) {
                 mono += n9Exc * float(nu);
-                if (nu > 1 || kernel == K::Choir) { sumL += n9Exc * float(nu); sumR += n9Exc * float(nu); }
+                if (nu > 1 || kernel == K::Choir) { const float x = nu > 1 ? n9Exc / blk.uni[k] : n9Exc; sumL += x; sumR += x; }
             }
             // Apply raw pre-patch sample into Neural9 matrix memory before post-operators (avoid runaway feedback)
             const float rawNow = std::isfinite(mono) ? clampf(mono, -2.5f, 2.5f) : 0.f;
@@ -334,6 +344,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                 curRaw[k] = rawNow;
                 v.n9Env[k] += (std::fabs(rawNow) - v.n9Env[k]) * n9EnvK;
             }
+            // (what modulates and feeds back is the copies' mean, so its depth does not grow with them; what is heard keeps its loudness)
             const float lv2 = blk.opLv0[k] + (opLv[k] - blk.opLv0[k]) * (float(j + 1) / float(blk.n)), outm = mono / float(nu) * lv2;
             s.o2 = s.o1;
             s.o1 = mono / float(nu);
@@ -341,7 +352,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
             if (A.out[k] && !(console && chipOp[k])) {
                 float ol = 0.f, or_ = 0.f;
                 if (isSingingOp(o)) { const float pp = opPan[k]; if (ring) { sumL *= ringIn; sumR *= ringIn; } ol = sumL * lv2 * (1 - pp); or_ = sumR * lv2 * (1 + pp); }
-                else if (nu > 1) { ol = sumL / float(nu) * lv2; or_ = sumR / float(nu) * lv2; }
+                else if (nu > 1) { ol = sumL * blk.uni[k] * lv2; or_ = sumR * blk.uni[k] * lv2; }
                 else if (s.capture.ready && Capture::supports(o.type)) {
                     const bool grand=o.type==OP_PIANO;
                     const float action=grand && s.kind.tick && !ring && !n9MatAny

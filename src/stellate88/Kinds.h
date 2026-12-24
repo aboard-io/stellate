@@ -143,6 +143,14 @@ struct State {
     int nu = 1; // the copies sounding (57.2): one in st, or two to eight in the operator's memory, a state each
 };
 // a copy's memory: the operator's own (and st) for one; else its state at u's place in the memory, and no memory of its own
+// where copy u of a unison of n starts in its cycle, when it is not by the dice: places found so that the sum starts as
+// loud as it goes on, at the note and its harmonics (evenly spread they cancel, all together they shout)
+inline double apart(int n, int u) {
+    constexpr float AT[9][8] = { {}, { 0 }, { 0, .954f }, { 0, .494f, .542f }, { 0, .298f, .782f, .915f }, { 0, .180f, .684f, .718f, .994f },
+                                 { 0, .437f, .628f, .961f, .875f, .703f }, { 0, .717f, .443f, .071f, .374f, .429f, .242f },
+                                 { 0, .579f, .264f, .235f, .014f, .025f, .897f, .372f } };
+    return double(AT[n < 1 ? 1 : n > 8 ? 8 : n][u & 7]);
+}
 inline Mem copyMem(State& s, float* buf, int u) { return s.nu > 1 ? Mem { nullptr, buf + u * int(stateBytes / sizeof(float)) } : Mem { buf, s.st }; }
 inline float tickCopy(State& s, float* buf, int u, float pm) { return s.tick(copyMem(s, buf, u), pm); }
 float tickBuilt(State& s, float* buf, float pm, float exc); // OP_BUILT tick with simultaneous FM/PM + physical excitation

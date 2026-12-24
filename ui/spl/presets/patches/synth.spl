@@ -12,7 +12,7 @@ push(presets, patch({
   patch: {
     filter: 2, cut: 70, res: 30, drive: 20, keytrack: 40, fenv: 28, menv: {a: 0, d: 500, s: 40}, glide: 40,
     glideMode: 1,
-    ops: [{type: "OSC", wave: 2, unison: 2, detune: 10, vel: 40}, {type: "OSC", wave: 2, ratio: 5, level: 35, vel: 40}],
+    ops: [{type: "OSC", wave: 2, level: 74, unison: 2, detune: 10, vel: 40}, {type: "OSC", wave: 2, ratio: 5, level: 35, vel: 40}],
     lfo: [
       {rate: 86, delay: 350, depth: 50},
       {},
@@ -112,10 +112,10 @@ push(presets, patch({
     filter: 2, cut: 102, res: 18, drive: 30, glide: 70, glideMode: 1, width: 60,
     ops: [
       {
-        type: "TABLE", pos: 30, unison: 2, detune: 10, env: {a: 5, d: 2000, s: 90, r: 600}, table: "SYNC SWEEP",
+        type: "TABLE", pos: 30, level: 82, unison: 2, detune: 10, env: {a: 5, d: 2000, s: 90, r: 600}, table: "SYNC SWEEP",
         morph: {on: 1, stages: [{to: 5, time: 900, sync: 0}]},
       },
-      {type: "OSC", wave: 2, level: 60, unison: 3, detune: 16, env: {a: 5, d: 2000, s: 90, r: 600}},
+      {type: "OSC", wave: 2, level: 39, unison: 3, detune: 16, env: {a: 5, d: 2000, s: 90, r: 600}},
       {type: "OSC", wave: 2, ratio: 5, level: 25, env: {a: 5, d: 2000, s: 85, r: 600}},
     ],
     lfo: [{rate: 85, delay: 450}],
@@ -142,7 +142,7 @@ push(presets, patch({
   patch: {
     cut: 70, keytrack: 35, fenv: 14, menv: {a: 1500, d: 2000, s: 60, r: 1500}, width: 80,
     ops: [
-      {type: "OSC", wave: 2, unison: 3, detune: 18, vel: 30, env: {a: 700, d: 2000, s: 85, r: 1500}},
+      {type: "OSC", wave: 2, level: 69, unison: 3, detune: 18, vel: 30, env: {a: 700, d: 2000, s: 85, r: 1500}},
       {type: "OSC", wave: 1, ratio: 5, level: 40, vel: 30, env: {a: 900, d: 2000, r: 1500}},
     ],
     lfo: [{shape: 1, rate: 24}, {rate: 15}],
@@ -161,7 +161,7 @@ push(presets, patch({
   patch: {
     filter: 2, cut: 72, res: 22, keytrack: 35, width: 90,
     ops: [
-      {type: "OSC", wave: 3, unison: 2, detune: 14, pw: 40, vel: 30, env: {a: 500, d: 2000, s: 85, r: 1400}},
+      {type: "OSC", wave: 3, level: 95, unison: 2, detune: 14, pw: 40, vel: 30, env: {a: 500, d: 2000, s: 85, r: 1400}},
       {type: "OSC", wave: 2, level: 70, vel: 30, env: {a: 500, d: 2000, s: 85, r: 1400}},
     ],
     lfo: [{shape: 1, rate: 30}, {shape: 0, rate: 50}],
@@ -197,7 +197,7 @@ push(presets, patch({
     cut: 82, keytrack: 35, width: 90,
     ops: [
       {
-        type: "TABLE", pos: 20, unison: 3, detune: 16, vel: 30, env: {a: 900, d: 2000, s: 85, r: 1800},
+        type: "TABLE", pos: 20, level: 72, unison: 3, detune: 16, vel: 30, env: {a: 900, d: 2000, s: 85, r: 1800},
         table: "BELL PARTIALS",
         morph: {on: 1, stages: [{to: 2, time: 2000, sync: 0}, {to: 7, time: 8000, sync: 0}], loop: 2},
       },
@@ -214,7 +214,7 @@ push(presets, patch({
   patch: {
     filter: 2, cut: 78, res: 28, keytrack: 40, fenv: 40, menv: {a: 20, d: 700, s: 30, r: 500}, width: 70,
     ops: [
-      {type: "OSC", wave: 2, unison: 2, detune: 9, vel: 35, env: {a: 15, d: 1500, r: 500}},
+      {type: "OSC", wave: 2, level: 86, unison: 2, detune: 9, vel: 35, env: {a: 15, d: 1500, r: 500}},
       {type: "OSC", wave: 3, fine: 5, level: 75, pw: 45, vel: 35, env: {a: 15, d: 1500, r: 500}},
     ],
     lfo: [{shape: 1, rate: 45}],
@@ -229,7 +229,7 @@ push(presets, patch({
     cut: 114, width: 90,
     ops: [
       {
-        type: "TABLE", unison: 3, detune: 14, vel: 30, env: {a: 800, d: 2000, s: 85, r: 1800}, table: "VOWELS",
+        type: "TABLE", level: 72, unison: 3, detune: 14, vel: 30, env: {a: 800, d: 2000, s: 85, r: 1800}, table: "VOWELS",
         morph: {on: 1, stages: [{to: 2, time: 3000, sync: 0}, {to: 4, time: 4000, sync: 0}], loop: 2},
       },
     ],
@@ -249,7 +249,7 @@ push(presets, patch({
   patch: {
     filter: 2, cut: 62, res: 30, keytrack: 35, width: 90,
     ops: [
-      {type: "OSC", wave: 2, unison: 2, detune: 30, vel: 30, env: {a: 1500, d: 3000, r: 2500}},
+      {type: "OSC", wave: 2, level: 95, unison: 2, detune: 30, vel: 30, env: {a: 1500, d: 3000, r: 2500}},
       {type: "OSC", wave: 3, ratio: 1, level: 50, pw: 30, vel: 30, env: {a: 1500, d: 3000, r: 2500}},
     ],
     lfo: [{shape: 7, rate: 12}, {shape: 6, rate: 20}],
@@ -313,7 +313,7 @@ push(presets, patch({
     cut: 82, keytrack: 35, width: 90,
     ops: [
       {type: "SAMPLE", sample: "WARM PAD", vel: 30, env: {a: 600, d: 3000, s: 90, r: 2000}},
-      {type: "OSC", wave: 2, level: 30, unison: 2, detune: 15, vel: 30, env: {a: 900, d: 3000, r: 2000}},
+      {type: "OSC", wave: 2, level: 29, unison: 2, detune: 15, vel: 30, env: {a: 900, d: 3000, r: 2000}},
     ],
     lfo: [
       {shape: 7, rate: 27},
@@ -370,7 +370,7 @@ push(presets, patch({
     filter: 2, cut: 98, res: 12, width: 100,
     ops: [
       {
-        type: "TABLE", pos: 40, unison: 5, detune: 22, env: {a: 1200, d: 3000, s: 90, r: 3500}, table: "ANALOG CUBE",
+        type: "TABLE", pos: 40, level: 55, unison: 5, detune: 22, env: {a: 1200, d: 3000, s: 90, r: 3500}, table: "ANALOG CUBE",
         morph: {on: 1, stages: [{to: 13, time: 6000, sync: 0}, {to: 26, time: 8000, sync: 0}], loop: 2}, posY: 64,
         posZ: 30,
       },
@@ -385,9 +385,9 @@ push(presets, patch({
   patch: {
     filter: 2, cut: 88, res: 15, keytrack: 35, width: 100,
     ops: [
-      {type: "OSC", wave: 2, unison: 7, detune: 35, vel: 30, env: {a: 10, d: 2000, s: 90, r: 600}},
+      {type: "OSC", wave: 2, level: 45, unison: 7, detune: 35, vel: 30, env: {a: 10, d: 2000, s: 90, r: 600}},
       {
-        type: "OSC", wave: 2, ratio: 5, level: 45, unison: 5, detune: 30, vel: 30,
+        type: "OSC", wave: 2, ratio: 5, level: 25, unison: 5, detune: 30, vel: 30,
         env: {a: 10, d: 2000, s: 90, r: 600},
       },
       {type: "OSC", wave: 2, ratio: 1, level: 40, vel: 30, env: {a: 10, d: 2000, s: 90, r: 600}},
@@ -408,7 +408,7 @@ push(presets, patch({
         mangles: [{type: "ARP", on: 1, p: {mode: 2, rate: 1, oct: 2, gate: 45, latch: 0}}],
       },
       {},
-      {type: "OSC", wave: 2, unison: 2, detune: 16, vel: 30, env: {a: 600, d: 2000, s: 85, r: 1500}},
+      {type: "OSC", wave: 2, level: 95, unison: 2, detune: 16, vel: 30, env: {a: 600, d: 2000, s: 85, r: 1500}},
       {type: "OSC", wave: 1, ratio: 5, level: 35, vel: 30, env: {a: 800, d: 2000, r: 1500}},
     ],
     mod: [{src: 5, dst: "CUTOFF", amt: 8}, {src: 7, dst: "CUTOFF", amt: 25}],
@@ -471,7 +471,7 @@ push(presets, patch({
   patch: {
     filter: 2, cut: 52, res: 35, keytrack: 35, fenv: 55, menv: {a: 0, d: 180, r: 150}, panMode: 1, width: 35,
     ops: [
-      {type: "OSC", wave: 2, unison: 2, vel: 45, env: {a: 0, s: 0, r: 200}},
+      {type: "OSC", wave: 2, level: 75, unison: 2, vel: 45, env: {a: 0, s: 0, r: 200}},
       {type: "OSC", wave: 3, ratio: 5, level: 40, vel: 45, env: {a: 0, d: 300, s: 0, r: 200}},
     ],
     mod: [{src: 5, dst: "CUTOFF", amt: 18}, {src: 7, dst: "CUTOFF", amt: 25}],
@@ -544,8 +544,8 @@ push(presets, patch({
   patch: {
     filter: 2, cut: 78, res: 30, fenv: 25, menv: {a: 0, d: 250, r: 120}, accent: 70,
     ops: [
-      {type: "OSC", wave: 2, unison: 3, detune: 20, vel: 45, env: {a: 0, d: 350, s: 0, r: 120}},
-      {type: "OSC", wave: 2, ratio: 4, level: 70, unison: 2, detune: 20, vel: 45, env: {a: 0, d: 350, s: 0, r: 120}},
+      {type: "OSC", wave: 2, level: 59, unison: 3, detune: 20, vel: 45, env: {a: 0, d: 350, s: 0, r: 120}},
+      {type: "OSC", wave: 2, ratio: 4, level: 52, unison: 2, detune: 20, vel: 45, env: {a: 0, d: 350, s: 0, r: 120}},
       {type: "SAMPLE", level: 60, sample: "ORCH HIT", vel: 45, env: {a: 0, d: 500, s: 0, r: 120}},
     ],
     mod: [{src: 5, dst: "CUTOFF", amt: 14}, {src: 7, dst: "CUTOFF", amt: 25}],

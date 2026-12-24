@@ -8,7 +8,7 @@ our own engine at 48 kHz. We did not build or measure Surge, so there are no mea
 **The short answer.** Surge sounds good for three reasons. Nothing in a voice is allowed to make a false tone, even hard
 sync. Every gain moves smoothly, sample by sample. And a sound stays about as loud when you make it thicker. We were
 already as good or better on plain waves and everywhere after the voice. We were behind on sync, moving levels and
-unison. The first two are now fixed.
+unison. All three are now fixed.
 
 "Aliasing" is false tones that are not in the note: here, everything under 20 kHz that is not a harmonic, in dB against
 the harmonics. Lower is cleaner.
@@ -71,30 +71,39 @@ adds up to 2.9 dB, less as the sound gets louder.
 **Take:** make DRIVE 0 clean, and let DRIVE bring the curve in. This changes every filtered preset, and some will miss
 the warmth. **Cost:** none, perhaps a saving.
 
-### 4. Thicker should not mean quieter: take
+### 4. Thicker should not mean quieter: done
 
 **Surge.** Unison voices are divided by the square root of their number, so the loudness holds
 (`OscillatorDriftUnisonCharacter.h`).
 
-**Stellate.** They are divided by their number (`Neural9.cpp`, `mono / float(nu)`).
+**Stellate, before.** They were divided by their number. **Now** their sum is divided by the root of its power, which counts
+WIDTH too, because our pan makes a voice at one side louder than one in the middle (`unisonOut` in
+`src/stellate88/VoiceDsp.h`). A saw in unison against the same saw alone, in dB:
 
-| Unison voices | 1 | 2 | 4 | 8 |
+| Unison voices | 2 | 4 | 7 | 8 |
 | --- | --- | --- | --- | --- |
-| Loudness, WIDTH 0 | -25.7 | -28.7 | -31.7 | -34.8 |
-| Loudness, WIDTH 100 | -25.7 | -25.7 | -29.8 | -33.3 |
-| Peak, WIDTH 0 | -13.6 | -17.6 | -20.5 | -23.2 |
+| WIDTH 0, before | -3.0 | -6.0 | -8.5 | -9.1 |
+| WIDTH 100, before | 0.0 | -4.1 | -6.9 | -7.6 |
+| Any WIDTH, now | 0.0 | 0.0 | 0.0 | -0.1 |
 
-So eight voices are 9 dB quieter than one. **Take**, as one job with lesson 5. The code is a line, but about 41 presets,
-8 songs and several genres use unison, so they need levelling again. Peaks rise by up to 9 dB, which the master has
-room for. **Cost:** none.
+- **What modulates is as before.** An operator that drives another, or feeds back into itself, still uses the voices'
+  average, so UNISON does not make FM deeper.
+- **The start of a note.** FM voices all began together, up to 7 dB too loud at first; some modelled ones began spread so evenly that
+  they cancelled, up to 11 dB too quiet. Both now start within about 1 dB of the loudness they settle at.
+- **The sounds we had.** The presets' and songs' unison operators had their LEVEL lowered to match, so each keeps its
+  loudness, its balance and how hard it drives the filter. A filter adds a little distortion to a loud sound (lesson 3),
+  so a big unison through one comes out 1 to 2 dB under a single voice.
 
-### 5. Unison should be even on both sides, and beat when synced: take
+### 5. Unison should be even on both sides, and beat when synced: done
 
 **Surge.** Detuned voices alternate left and right as they go sharp (`OscillatorDriftUnisonCharacter.h`). In hard sync
 each has its own detuned master, so they drift against each other (`ClassicOscillator.cpp`).
 
-**Stellate.** Flat voices are on the left and sharp ones on the right, so a wide sound leans in pitch. All synced unison
-voices restart together, so they hardly beat. **Take** both. **Cost:** none, and a little for sync.
+**Stellate, before.** Flat voices were on the left and sharp ones on the right, and synced voices all restarted
+together. **Now** four or more voices are placed so that neither side is sharper: with DETUNE 25 at full WIDTH, the
+sides were 30 to 36 cents apart and are now within about 2. Two or three voices cannot be balanced, so every second operator swaps its sides.
+Each synced voice has a master of its own, and a synced saw with three voices now beats, its loudness moving by 1 dB where it
+moved by 0.3.
 
 ### 6. Put the drive between two filters: adapt
 
@@ -159,17 +168,16 @@ raw on purpose. **Take** the first two: the sync work made the table they need. 
 - A saw or pulse at any pitch: -88 dB or better, with nothing lost at 15 kHz.
 - Everything after the voice: a clean path at -152 dB, tracks kept in time, a true-peak limiter
   ([SIGNAL-CHAIN.md](SIGNAL-CHAIN.md)).
-- Presets levelled to one loudness, and SMART MIX, which listens. The two changes above moved no preset by more than
+- Presets levelled to one loudness, and SMART MIX, which listens. The first two changes above moved no preset by more than
   0.1 LU.
 - Moving through a wavetable: already smooth, sample by sample.
 
 ## What to do next, in order
 
-1. **Unison** (lessons 4 and 5). Small code, a clear gain, then levelling presets and songs again.
-2. **Triangle and BEND** (7). Small, and safe.
-3. **A clean filter at DRIVE 0** (3). Small code, but it needs your ears.
-4. **Drift that wanders** (8). Small.
-5. **Two filters with the drive between them** (6). Large.
+1. **Triangle and BEND** (7). Small, and safe.
+2. **A clean filter at DRIVE 0** (3). Small code, but it needs your ears.
+3. **Drift that wanders** (8). Small.
+4. **Two filters with the drive between them** (6). Large.
 
 ## Licence
 
@@ -180,5 +188,6 @@ need credit, and could be a problem for an iPhone version.
 ## Check it
 
     cmake --build build --target s88edge && build/s88edge    # aliasing, sync, moving levels, SIMD against scalar
+    cmake --build build --target s88unison && build/s88unison # unison: loudness, sides, synced voices
 
-The unison, polyphony, filter and drift findings came from a throwaway probe and from reading the code; no test holds them.
+The polyphony, filter and drift findings came from a throwaway probe and from reading the code; no test holds them.

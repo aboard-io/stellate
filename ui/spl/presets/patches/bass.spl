@@ -133,7 +133,7 @@ push(presets, patch({
     filter: 2, cut: 43, res: 25, drive: 30, keytrack: 25, fenv: 45, menv: {a: 0, d: 260, s: 20, r: 150}, glide: 20,
     glideMode: 1, accent: 70,
     ops: [
-      {type: "OSC", wave: 2, unison: 2, detune: 10, vel: 40},
+      {type: "OSC", wave: 2, level: 74, unison: 2, detune: 10, vel: 40},
       {type: "OSC", wave: 3, ratio: 1, level: 70, pw: 35, vel: 40},
       {type: "OSC", ratio: 1, level: 60, vel: 40},
     ],
@@ -225,8 +225,8 @@ push(presets, patch({
   patch: {
     filter: 2, cut: 44, res: 20, drive: 35, keytrack: 25, fenv: 18, menv: {a: 0, d: 500, s: 40, r: 200}, accent: 60,
     ops: [
-      {type: "OSC", wave: 2, unison: 3, detune: 28, vel: 40},
-      {type: "OSC", wave: 2, fine: 14, unison: 2, detune: 20, vel: 40},
+      {type: "OSC", wave: 2, level: 59, unison: 3, detune: 28, vel: 40},
+      {type: "OSC", wave: 2, fine: 14, level: 74, unison: 2, detune: 20, vel: 40},
     ],
     lfo: [{rate: 25}],
     mod: [

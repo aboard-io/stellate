@@ -1595,7 +1595,7 @@ function demo() {
       menv: env(1500, 4000, 30, 2000), width: 90 }), level: 70, sends: [55, 0, 30] }),
     M.newTrack(4, { name: 'PERC', mode: 3, kit: percKit, level: 80, sends: [25, 15, 0], human: 25, groove: -10 }),
     M.newTrack(5, { name: 'LEAD', mode: 1, patch: M.patch({ name: 'BEND LEAD', algo: 5, glide: 60, ops: [
-      osc({ wave: 0, ratio: 9, level: 45, env: env(0, 700, 30, 300) }), osc({ wave: 2, ratio: 3, level: 85, unison: 2, detune: 8, bend: 30, env: env(5, 900, 75, 300) }),
+      osc({ wave: 0, ratio: 9, level: 45, env: env(0, 700, 30, 300) }), osc({ wave: 2, ratio: 3, level: 63, unison: 2, detune: 8, bend: 30, env: env(5, 900, 75, 300) }),
       osc({ wave: 3, ratio: 5, pw: 30, level: 40, env: env(5, 900, 70, 300) })],
       filter: 2, cut: 88, res: 35, drive: 30, lfo: [lfo({ shape: 0, rate: 62, delay: 400 }), lfo()], mod: [route({ src: 2, dst: 1, amt: 8 }), route({ src: 1, dst: 2, amt: 30 })], menv: env(0, 500, 20, 300) }), level: 70, pan: 15, sends: [20, 35, 0] }),
     M.newTrack(6, { name: 'SINGER', mode: 0, patch: M.patch({ name: 'CHOIR BOT', ops: [M.op({ type: 'VOICE', choir: 3, detune: 14, env: env(20, 500, 90, 250) })], filter: 0, width: 70 }),

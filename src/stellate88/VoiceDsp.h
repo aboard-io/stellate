@@ -42,6 +42,10 @@ struct VoiceBlock {
     // from operator syncSrc/ringSrc (-1 none), the test bit (held at zero, silent)
     int wave[4];
     int syncSrc[4], ringSrc[4];
+    // unison: each copy's place from left to right (-1..1, by WIDTH), its pitch over the operator's, what their sum is
+    // multiplied by to be as loud as one voice (unisonOut), and the operator's own step in cycles a sample
+    float side[4][8], uni[4];
+    double umul[4][8], base[4];
     bool test[4];
     bool tricks = false; // any of them on (else the samples run as ever)
     // section 31: an OSC's SHAPE (0..1 along a library wave's frames), SUB (0..1), a noise's DENSITY (0..100); ADDITIVE's
@@ -71,6 +75,25 @@ bool groupable(const Patch& P);
 
 namespace eng {
 inline double wrap(double p) { return p - std::floor(p); }
+// where a unison's copies stand, flattest first, in steps of 1 / (count - 1): as many places as copies, evenly spread, in
+// the order that leaves no side sharper than the other (two or three cannot: every second operator swaps its sides)
+constexpr int8_t UNISON_SIDE[9][8] = { {}, { 0 }, { -1, 1 }, { -2, 0, 2 }, { 1, -3, 3, -1 }, { 2, -4, 0, 4, -2 },
+                                       { 3, -5, -1, 1, 5, -3 }, { 4, -6, -2, 0, 2, 6, -4 }, { 1, 3, -5, -7, 7, 5, -3, -1 } };
+// the copies drift apart in phase, so their powers add: the sum over the root of the power (a copy at a side has more of
+// it, by our pan law) is as loud as one voice in the middle, however many there are and however wide
+inline void unisonOut(VoiceBlock& b, int k, float width) {
+    const int nu = b.nus[k];
+    b.uni[k] = 1;
+    b.side[k][0] = 0;
+    if (nu < 2) return;
+    float power = 0;
+    for (int u = 0; u < nu; ++u) {
+        const float x = float(UNISON_SIDE[nu][u]) / float(nu - 1) * width / 100;
+        b.side[k][u] = k & 1 ? -x : x;
+        power += 1 + x * x;
+    }
+    b.uni[k] = 1 / std::sqrt(power);
+}
 // a unit step's edge, band-limited (Antialias.h, FineStep): the residual at phase p (since the step, in cycles). Its reach
 // takes in more than one cycle's edges at high notes
 inline float edge(double p, double dt) {
