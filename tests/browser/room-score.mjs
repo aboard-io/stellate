@@ -1,9 +1,9 @@
 // The score, as a room: staves for the sounds chosen, a note chosen by pressing it and moved by the arrows, the metre, and a tune written as text.
-import { chromium, studio } from './site.mjs';
+import { chromium, home } from './site.mjs';
 import assert from 'node:assert/strict';
 const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), p = await b.newPage({ viewport: { width: 1440, height: 900 } }), errs = []; p.on('pageerror', e => errs.push(String(e)));
 try {
-  await p.goto(new URL('surface.html', studio()).href); await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
+  await p.goto(home()); await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
   await p.evaluate(() => { const g = window.S88Surface.page.g, s = window.S88.song, t = s.tracks.findIndex(x => x.mode === 0); g.U.t = t; g.U.k = s.sections.findIndex((q, k) => { const i = g.patAt(k, t); return i >= 0 && s.tracks[t].patterns[i].notes.length > 2; }); window.S88Surface.visit('room:score/in', 0); });
   await p.waitForSelector('.r-score .staff .score-note', { timeout: 20000 });
   const state = () => p.evaluate(() => { const S = window.S88App.U.roll, s = window.S88.song, U = window.S88Daw.ui, c = S.editCell; return { t: U.t, sel: S.sel, note: c && S.sel[0] != null ? s.tracks[U.t].patterns[c.p].notes[S.sel[0]] : null, notes: c ? s.tracks[U.t].patterns[c.p].notes.length : 0, meter: s.meter, len: c && s.tracks[U.t].patterns[c.p].len }; });

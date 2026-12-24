@@ -1,6 +1,6 @@
 # Moving out of the Studio
 
-The Studio (`ui/index.html`, `ui/spl-ui.js`) is being replaced by one page: the surface (`ui/surface.html`, [SURFACE.md](SURFACE.md)), with the DAW page's drawer in it ([DAW.md](DAW.md)). This says what the Studio does, where each thing goes, and the order. The Studio stays until every line below is done or dropped.
+The Studio (`ui/studio.html`, `ui/spl-ui.js`) is being replaced by one page, the one that opens: the surface (`ui/index.html`, [SURFACE.md](SURFACE.md)), with the DAW page's drawer in it ([DAW.md](DAW.md)). This says what the Studio does, where each thing goes, and the order. The Studio stays until every line below is done or dropped.
 
 Read from the code on 23 December 2026. Lines marked † were read and not tried.
 
@@ -11,7 +11,7 @@ One plane. Close to, with the drawer under it, it is an ordinary DAW: tracks, a 
 - **The library** is the plane's lower half: a district for each shelf, a block for each family, a tile for each thing. **The finder** (the Library button, or `/`) is the same tree as a list at the left. Both read `ui/browse.js`, which makes no list of its own.
 - **Hearing** a thing uses a second engine (`ui/audition.js`), so the song is not touched. **Using** it is one step of undo.
 - **A room** (a studio, a lab, a rack) opens from its tile and takes the window. `ui/room.html` holds one room and borrows the page's song, commands and engine through `ui/room-host.js`.
-- Everything has an address: `surface.html#sounds.keys`, `#patches:warm-pad`, `#studio:acid/in`.
+- Everything has an address: `#sounds.keys`, `#patches:warm-pad`, `#studio:acid/in`.
 
 ## Done, in the new design
 

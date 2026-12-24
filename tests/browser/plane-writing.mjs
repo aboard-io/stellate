@@ -1,10 +1,10 @@
 // More in the note editor, and what moves a sound: a transform that comes off again, a rule, a lane, a Sub, a chord at a press; an envelope drawn, a route.
-import { chromium, studio } from './site.mjs';
+import { chromium, home } from './site.mjs';
 import assert from 'node:assert/strict';
 const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), p = await b.newPage({ viewport: { width: 1440, height: 900 } }), errs = []; p.on('pageerror', e => errs.push(String(e)));
 const K = k => p.locator(`[data-k="${k}"]:visible`).first(), tap = k => K(k).click(), wait = ms => p.waitForTimeout(ms);
 try {
-  await p.goto(new URL('surface.html', studio()).href); await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
+  await p.goto(home()); await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
   await p.evaluate(() => { window.S88Surface.visit('song', 0); }); await wait(600);
   const at = await p.evaluate(() => { const g = window.S88Surface.page.g, s = window.S88.song, t = s.tracks.findIndex(x => x.mode === 0), k = s.sections.findIndex((q, i) => { const j = g.patAt(i, t); return j >= 0 && s.tracks[t].patterns[j].notes.length > 3; }); g.U.t = t; g.U.k = k; g.U.tab = 'notes'; g.paint(); return { t, p: g.patAt(k, t) }; });
   const pat = () => p.evaluate(a => JSON.parse(JSON.stringify(window.S88.song.tracks[a.t].patterns[a.p])), at), notes = q => q.notes.map(n => [n.s, n.n, n.l]), undo = () => p.evaluate(() => { window.S88Doc.undo(); });

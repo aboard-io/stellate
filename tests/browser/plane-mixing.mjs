@@ -2,7 +2,7 @@
 // the group as a channel, the order of effects, what ducks one, the keys, recording into a part and a loop of sound.
 //   node tests/browser/run.mjs plane-mixing
 import assert from 'node:assert/strict';
-import { chromium, studio } from './site.mjs';
+import { chromium, home } from './site.mjs';
 
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
@@ -10,7 +10,7 @@ const song = (f, a) => page.evaluate(`(${f})(window.S88.song, ${JSON.stringify(a
 const tab = async (t, tr) => { await page.evaluate(([t, tr]) => { const U = window.S88Daw.ui; U.tab = t; U.t = tr; U.shut = false; window.S88Daw.paint(); }, [t, tr]); await page.waitForTimeout(300); };
 const drag = async (a, b) => { const p = page.locator(a), q = page.locator(b); await p.scrollIntoViewIfNeeded(); const x = await p.boundingBox(), y = await q.boundingBox(); await page.mouse.move(x.x + x.width / 2, x.y + x.height / 2); await page.mouse.down(); await page.mouse.move(x.x + x.width / 2 + 12, x.y + x.height / 2, { steps: 2 }); await page.mouse.move(y.x + y.width / 2, y.y + y.height / 2, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(250); };
 try {
-  await page.goto(new URL('surface.html', studio()).href); await page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 }); await page.evaluate(() => window.S88Surface.visit('song', 0)); await page.waitForTimeout(500);
+  await page.goto(home()); await page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 }); await page.evaluate(() => window.S88Surface.visit('song', 0)); await page.waitForTimeout(500);
 
   // where it goes: one drag, one step of undo
   await tab('mix', 0); const outs = () => song(s => s.tracks.map(t => t.out || 0).join('')); assert.equal(await outs(), '00000000');

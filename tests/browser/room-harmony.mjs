@@ -2,12 +2,12 @@
 // A chord is chosen, changed, added and dragged longer from the pictures, the voices move, a sound follows, and each is one Undo.
 // A tuning is chosen, retuned by a drag and typed, for the song and for one sound.
 import assert from 'node:assert/strict';
-import { chromium, studio } from './site.mjs';
+import { chromium, home } from './site.mjs';
 
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), errors = [];
 page.on('pageerror', e => errors.push(String(e)));
-await page.goto(new URL('surface.html', studio()).href);
+await page.goto(home());
 await page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
 const ev = (f, a) => page.evaluate(f, a), chords = () => ev(() => S88.song.progs[0].chords), undo = async () => { await page.getByRole('button', { name: 'Undo', exact: true }).first().click(); await page.waitForTimeout(250); };
 const visit = async id => { await ev(i => S88Surface.visit(i, 0), id); };

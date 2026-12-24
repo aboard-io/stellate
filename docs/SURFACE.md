@@ -1,6 +1,6 @@
 # The surface
 
-`ui/surface.html` is everything on one plane: the song, the path its sound takes, the library of sounds, the studios and the
+`ui/index.html` is everything on one plane: the song, the path its sound takes, the library of sounds, the studios and the
 manual. There is near and far, and what is near says more. It opens at the song, with the DAW page's drawer under it: a click
 puts a thing in the drawer, and a second click walks up to it. It plays and changes the
 same song as the DAW page (`docs/DAW.md`), with the same engine and the same undo.
@@ -75,7 +75,7 @@ The DAW page has the lines under each sound, and the waves too with **Rows, Wave
 | Open the library and its search | / |
 
 So that nobody is lost: the names of the rows and stages stay at the edges, the small map shows where you are, the words at the
-bottom left say what you are looking at, and the address keeps the place (`surface.html#t3.filter`).
+bottom left say what you are looking at, and the address keeps the place (`#t3.filter`).
 
 ## The files
 
@@ -95,7 +95,7 @@ waves on a drum pad, and recording. The Studio has these. The idea of living thi
 
 Three places, from small to large. Use the smallest that holds it.
 
-1. **A module in the drawer.** `S88Daw.plug('mix', g => [module, …])` from a file in the list in `ui/surface.html`. The tabs are
+1. **A module in the drawer.** `S88Daw.plug('mix', g => [module, …])` from a file in the list in `ui/index.html`. The tabs are
    `sound`, `effects`, `chords`, `mix`, `moves` (Perform) and `video`; the fields of a module are above `lay` in `ui/daw-grid.js`. Settings a
    person needs less go in its `more`, which opens it sideways.
 2. **A room**, for an editor that wants the window: a line in `LIST` in `ui/rooms.js`, and a file that fills in

@@ -2,11 +2,11 @@
 // goes from one place to another, layers are left out, words are changed, a loop of the library and a picture from elsewhere are
 // put in. Each is one step of undo, and the song has no film again once all are undone.
 import assert from 'node:assert/strict';
-import { chromium, studio } from './site.mjs';
+import { chromium, home } from './site.mjs';
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 try {
   const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage(), errors = []; p.on('pageerror', e => errors.push(String(e.stack || e)));
-  await p.goto(new URL('surface.html', studio()).href); await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
+  await p.goto(home()); await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
   await p.evaluate(async () => { if (!window.S88DawVideo) await window.S88Rooms.need('daw-video.js'); window.S88Surface.visit('song', 0); const g = window.S88Surface.page.g; g.U.tab = 'video'; g.U.shut = false; g.U.docked = true; g.paint(); });
   await p.waitForSelector('[data-k="vid.sc0"]', { timeout: 30000 }); const key = k => p.locator(`[data-k="vid.${k}"]`), steps = () => p.evaluate(() => window.S88Doc.history.length), film = () => p.evaluate(() => JSON.parse(JSON.stringify(window.S88Video.project()))), start = await steps(), was = await film();
   assert.equal(await p.evaluate(() => !!window.S88.song.film), false, 'the song starts with no film');

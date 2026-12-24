@@ -36,10 +36,10 @@ export function build({ root: ROOT, out: OUT }) {
   // The hidden page songs and loops play on (ui/script.html) has its list of scripts written in, one download sooner.
   const kernel = fs.readFileSync(path.join(UI, 'script.html'), 'utf8'), kernelPage = kernel.replace('null; /* @FILES */', JSON.stringify({ os: loadList }) + ';');
   if (kernelPage === kernel) throw new Error('The marker in ui/script.html was not found');
-  // Addresses on home screens and in older links: acid.html, and machine.html?studio=pulse, lead to the studio in the Studio.
+  // Addresses on home screens and in older links: acid.html, and machine.html?studio=pulse, lead to that studio.
   const moved = (/** @type {string} */ studio) => `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>STELLATE 88</title><script>
-{ const id = new URLSearchParams(location.search).get('studio') || '${studio}'; location.replace('./' + (id ? '?studio=' + encodeURIComponent(id) : '')); }
+{ const id = new URLSearchParams(location.search).get('studio') || '${studio}'; location.replace('./' + (id ? '#studio:' + encodeURIComponent(id) + '/in' : '')); }
 </script></head><body><a href="./">Open STELLATE 88</a></body></html>
 `;
   for (const [name, studio] of [['acid.html', 'acid'], ['machine.html', '']]) { generated.set(name, Buffer.from(moved(studio))); files.push(name); }

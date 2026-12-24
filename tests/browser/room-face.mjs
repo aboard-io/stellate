@@ -2,11 +2,11 @@
 // microphones put up and undone; a rack as its real panel, a knob of it turned; the keys a sound plays. No page errors.
 //   node tests/browser/run.mjs room-face
 import assert from 'node:assert/strict';
-import { chromium, studio } from './site.mjs';
+import { chromium, home } from './site.mjs';
 const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 try {
   const p = await b.newPage({ viewport: { width: 1440, height: 900 } }), errors = []; p.on('pageerror', e => errors.push(String(e.stack || e)));
-  await p.goto(new URL('surface.html', studio()).href); await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
+  await p.goto(home()); await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
   const ev = (f, a) => p.evaluate(f, a), song = () => ev(() => JSON.stringify([window.S88.song.tracks[2].patch, window.S88.song.micro, window.S88.song.zones])), undo = () => p.getByRole('button', { name: 'Undo', exact: true }).click(), room = p.locator('.r-face');
   const use = id => ev(async id => { const g = window.S88Surface.page.g; g.U.t = 2; g.U.tab = 'sound'; await g.browse.ready(); await g.browse.use(g.browse.get(id), 2); g.paint(); }, id);
 

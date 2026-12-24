@@ -2,14 +2,14 @@
 // of undo; it is heard; the input is recorded round a bar and the best of the takes is swiped into one. The file is a tone made
 // here and the input is the browser's own test one, never a real microphone.
 import assert from 'node:assert/strict';
-import { chromium, studio } from './site.mjs';
+import { chromium, home } from './site.mjs';
 const rate = 44100, n = rate * 4, wav = Buffer.alloc(44 + n * 2);
 wav.write('RIFF', 0); wav.writeUInt32LE(36 + n * 2, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(rate, 24); wav.writeUInt32LE(rate * 2, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(n * 2, 40);
 for (let i = 0; i < n; i++) wav.writeInt16LE(Math.round(Math.sin(i / rate * 2 * Math.PI * (110 + 55 * (Math.floor(i / (rate / 2)) % 4))) * Math.exp(-(i % (rate / 2)) / rate * 7) * 26000), 44 + i * 2); // (a note every half second, four to a bar: 120)
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
 try {
   const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ['microphone'] })).newPage(), errors = []; p.on('pageerror', e => errors.push(String(e.stack || e)));
-  await p.goto(new URL('surface.html', studio()).href); await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
+  await p.goto(home()); await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
   const key = k => p.locator(`[data-k="rec.${k}"]`), row = f => p.evaluate(`(${f})(window.S88.song.tracks.at(-1))`), clips = () => row('t => t.clips'), steps = () => p.evaluate(() => window.S88Doc.history.length);
   await p.evaluate(() => { const s = window.S88Surface.page.g; s.enter('room:recording'); }); await key('new').click(); await p.waitForFunction(() => window.S88.song.tracks.at(-1).mode === 4);
   await p.locator('.r-recording input[type=file]').setInputFiles({ name: 'Beats.wav', mimeType: 'audio/wav', buffer: wav }); await p.waitForFunction(() => window.S88.song.tracks.at(-1).clips.length === 1);

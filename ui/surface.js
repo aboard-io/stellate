@@ -1,4 +1,4 @@
-// THE SURFACE (ui/surface.html, docs/SURFACE.md): everything on one plane. What is there and where is ui/surface-map.js; this is the
+// THE SURFACE (ui/index.html, docs/SURFACE.md): everything on one plane. What is there and where is ui/surface-map.js; this is the
 // eye. A card far away is a mark on the canvas; nearer, a name and a picture; nearer, its first controls; close to, every
 // setting it has. Nothing opens and nothing is hidden: there is only near and far. The names of the rows and the stages stay at
 // the edges, a small map stays in the corner, and Escape goes back out, so nobody is lost. Defines window.S88Surface.
@@ -9,7 +9,8 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song, st
 let g, map, W, Icons, finder, B, view = { x: 0, y: 0, z: 0.1 }, sel = null, cv, cx, layer, edge, mini, crumb, byId = new Map(), els = new Map(), shapeNow = '', flying = 0, settle = 0, moved = true, chapters = new Map();
 
 // ======================================================================= the eye
-const size = () => [innerWidth, innerHeight], TOP = innerWidth < 700 ? 112 : 64;
+const size = () => [innerWidth, innerHeight], safe = side => { const e = document.createElement('div'); e.style.cssText = `position:fixed;height:var(--safe-${side})`; document.body.append(e); const n = e.offsetHeight; e.remove(); return n; }; let SAFE = 0, TOP = 64;
+const measure = () => { SAFE = safe('b'); TOP = (innerWidth < 700 ? 112 : 64) + safe('t'); }; measure(); addEventListener('resize', measure); // (first of the resize listeners, so the rest find it right)
 const lowest = () => { const [w, ht] = size(); return Math.min(F && F.held && F.pin ? whole() : 9, w / (W.W + 1100), (ht - TOP) / (W.foot - W.top + 500)) * 0.96; };
 /** what the finder takes of the window, at the left */
 const side = () => finder && !finder.shut && innerWidth > 820 ? 384 : 0;
@@ -22,7 +23,7 @@ const HEADS = 236, TAB = { region: 'notes' }, OWN = [[/\.(play|sound|op\d+|filte
 const songView = () => { const [w, ht] = size(), left = w > 820 ? HEADS + side() : 12, z = clamp(Math.max((w - left - 24) / W.songW, 0.07), lowest(), 2), low = dockH(), room = (ht - TOP - low) / z, from = Math.max(W.top, Math.min(-W.OVER, W.H - 60 - room + 20 / z)); return { z, x: -left / z, y: (low ? -26 : from) - (TOP + (low ? 62 : 8)) / z }; };
 const toDist = q => q.id === 'song' ? songView() : hold(q);
 let dockEl, dockKey = '', dockOn = false;
-const phone = () => innerWidth < 700, dockH = () => (phone() ? g.U.shut ? 104 : Math.round(innerHeight * 0.64) : g.U.shut ? 58 : Math.round(clamp(innerHeight * 0.44, 340, 520)));
+const phone = () => innerWidth < 700, dockH = () => SAFE + (phone() ? g.U.shut ? 104 : Math.round(innerHeight * 0.64) : g.U.shut ? 58 : Math.round(clamp(innerHeight * 0.44, 340, 520)));
 /** how much of the window the drawer takes when the eye holds this much of the plane */
 const dockFor = r => !W || r.y >= W.H || r.h > W.H - W.top + 60 || r.y + r.h < W.top ? 0 : dockH();
 const docks = () => { if (!W || room || F && F.held && F.p > 0.2) return false; const [w, ht] = size(), my = view.y + (TOP + ht - dockH()) / 2 / view.z; return my > W.top - 100 && my + (phone() ? 0 : ht * 0.2) / view.z < W.H && W.songEnd * view.z > w * 0.9 && !facing(); };

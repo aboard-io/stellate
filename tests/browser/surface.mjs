@@ -1,10 +1,10 @@
 // The surface (ui/surface.html): everything seen at once, a card walked up to and out of, its settings changed by hand while it is
 // scaled, a note written in place, a sound put on, a studio run where it stands, a chapter read, a place found and kept in the address.
 import assert from 'node:assert/strict';
-import { chromium, studio } from './site.mjs';
+import { chromium, home } from './site.mjs';
 const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), p = await b.newPage({ viewport: { width: 1440, height: 900 } }), errors = [];
 p.on('pageerror', e => errors.push(String(e.stack).slice(0, 400)));
-const url = new URL('surface.html', studio()).href, ev = (f, a) => p.evaluate(f, a), whole = () => p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 }), settle = (ms = 500) => p.waitForTimeout(ms), go = async id => { assert(await ev(i => window.S88Surface.visit(i, 0), id), 'no ' + id); await settle(); }, level = id => ev(i => window.S88Surface.level(i), id), card = n => p.getByRole('group', { name: n, exact: true });
+const url = home(), ev = (f, a) => p.evaluate(f, a), whole = () => p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 }), settle = (ms = 500) => p.waitForTimeout(ms), go = async id => { assert(await ev(i => window.S88Surface.visit(i, 0), id), 'no ' + id); await settle(); }, level = id => ev(i => window.S88Surface.level(i), id), card = n => p.getByRole('group', { name: n, exact: true });
 const song = () => ev(() => JSON.stringify({ ...window.S88.song, curScene: 0, tracks: window.S88.song.tracks.map(t => ({ ...t, cur: 0 })) })), undo = async () => { await p.getByRole('button', { name: 'Undo' }).click(); await settle(); };
 const pull = async (l, dx, dy) => { const r = await l.boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2; await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + dx / 2, y + dy / 2); await p.mouse.move(x + dx, y + dy); await p.mouse.up(); await settle(); };
 try {

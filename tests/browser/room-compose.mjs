@@ -2,12 +2,12 @@
 // A genre is heard with the song untouched, written as the song, into one part and into one sound; its dials change what is
 // written; it is kept as one's own and removed. An idea is drawn, grown and written. Each change of the song is one Undo.
 import assert from 'node:assert/strict';
-import { chromium, studio } from './site.mjs';
+import { chromium, home } from './site.mjs';
 
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), errors = [];
 page.on('pageerror', e => errors.push(String(e)));
-await page.goto(new URL('surface.html', studio()).href);
+await page.goto(home());
 await page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
 const ev = (f, a) => page.evaluate(f, a), song = () => ev(() => JSON.stringify(S88.song)), undo = async () => { await page.getByRole('button', { name: 'Undo', exact: true }).first().click(); await page.waitForTimeout(250); };
 const first = await song(), notes = (t, k) => ev(([t, k]) => { const s = S88.song, sc = s.scenes.find(x => x.id === s.sections[k].scene), p = s.tracks[t].patterns[sc.pats[t]]; return p ? JSON.stringify(p.notes.map(n => [n.s, n.n])) : ''; }, [t, k]);

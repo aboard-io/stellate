@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en" data-build="dev">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>STELLATE 88</title>
+<!-- the installable web app (docs/IPHONE.md); studio-offline.js asks for the offline copy -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="STELLATE 88">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="stylesheet" href="raw.css?v=111">
+<link rel="stylesheet" href="doc-reader.css">
+<link rel="stylesheet" href="hw-controls.css?v=3">
+<link rel="stylesheet" href="kit/parts.css">
+<link rel="stylesheet" href="kit/classic-panel.css">
+<link rel="stylesheet" href="rack-studio.css?v=2">
+<link rel="stylesheet" href="rack-matrix.css?v=2">
+<link rel="stylesheet" href="rack-case.css?v=1">
+<link rel="stylesheet" href="rack-cube.css?v=1">
+<link rel="stylesheet" href="host-window.css?v=2">
+<link rel="stylesheet" href="genre-page.css">
+<link rel="stylesheet" href="clips.css">
+<link rel="stylesheet" href="stellate-85.css?v=1">
+<link rel="stylesheet" href="west-distributor.css?v=5">
+<link rel="stylesheet" href="model-d.css?v=1">
+<link rel="stylesheet" href="synthbook.css?v=1">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/fx-pictures.css">
+<link rel="stylesheet" href="kit/model-pictures.css">
+<link rel="stylesheet" href="kit/editors.css">
+<link rel="stylesheet" href="kit/sub-lines.css">
+<link rel="stylesheet" href="kit/life.css">
+<link rel="stylesheet" href="kit/dialogs.css">
+<link rel="stylesheet" href="kit/picker.css">
+<link rel="stylesheet" href="kit/rack.css">
+<link rel="stylesheet" href="kit/course.css">
+<link rel="stylesheet" href="kit/shelf.css">
+<link rel="stylesheet" href="kit/source.css">
+<link rel="stylesheet" href="kit/compose.css">
+<link rel="stylesheet" href="kit/labs.css">
+<link rel="stylesheet" href="kit/overview.css">
+<link rel="stylesheet" href="kit/sdk-panels.css">
+<link rel="stylesheet" href="kit/window.css">
+<link rel="stylesheet" href="kit/patch.css">
+<link rel="stylesheet" href="kit/net.css">
+<link rel="stylesheet" href="kit/timeline.css">
+<link rel="stylesheet" href="kit/video.css">
+<link rel="stylesheet" href="workshop.css">
+<link rel="stylesheet" href="buchla-100.css">
+<link rel="stylesheet" href="kit/hundred-panel.css">
+<link rel="stylesheet" href="kit/lesson.css">
+<link rel="stylesheet" href="kit/tutorial.css">
+<link rel="stylesheet" href="kit/lesson-rack.css">
+<link rel="stylesheet" href="kit/lesson-decks.css">
+<link rel="stylesheet" href="kit/lesson-notes.css">
+<link rel="stylesheet" href="kit/lesson-loop.css">
+</head>
+<body>
+<div id="app" class="app"><div class="loading">Starting Stellate 88…</div></div>
+<script>
+{
+  // The loop studios' short address, on home screens and in older links: ?studio=acid opens Acid in the Studio.
+  { const q = new URLSearchParams(location.search), id = q.get('refresh') === 'acid' ? 'acid' : q.get('studio'); if (id) history.replaceState(null, '', location.pathname + '#/open/room/' + (/^(acid|pulse|loss)$/.test(id) ? id : 'acid')); }
+  const load = src => new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = false;
+    s.onload = res;
+    s.onerror = () => rej(new Error(src));
+    document.body.appendChild(s);
+  });
+  const CORE = [
+    // the engine
+    'model.js?v=54',
+    'midi-io.js',
+    'web-backend.js?v=77',
+    'bridge.js?v=51',
+    // the song and its commands: every package of os/packages.json, in its order (tests/graph.test.mjs holds the two alike)
+    'os/host/host.js',
+    'os/host/browser.js',
+    'os/host/mkv.js',
+    'os/host/encoder.js',
+    'os/music/theory.js',
+    'os/music/phrase.js?v=4',
+    'os/music/counterpoint.js',
+    'os/music/harmony.js',
+    'os/music/bassline.js',
+    'os/music/drums.js',
+    'os/music/rhythm.js',
+    'os/music/abc.js?v=8',
+    'os/music/automata.js',
+    'os/doc/ops.js',
+    'os/doc/names.js',
+    'os/doc/fold.js',
+    'os/doc/limits.js',
+    'os/doc/sub-life.js',
+    'os/doc/sub-types.js',
+    'os/doc/schema.js?v=50',
+    'os/doc/settings.js',
+    'os/doc/edits.js',
+    'os/doc/recordings.js',
+    'os/doc/clips.js',
+    'os/doc/store.js',
+    'os/doc/song-spl.js?v=2',
+    'consoles.js',
+    'genre-dials.js',
+    'generators/core.js',
+    'generators/melody-styles.js',
+    'generators/melody.js',
+    'generators/bassline-styles.js',
+    'generators/bassline.js',
+    'generators/comping-styles.js',
+    'generators/comping.js',
+    'generators/beat.js',
+    'generators/flow.js',
+    'generators/company.js',
+    'genre-spl.js',
+    'stellate.js?v=2',
+    'drone-tunings.js?v=1',
+    'drone-kinds.js?v=1',
+    'drone-voices.js?v=2',
+    'stellate-85-voices.js?v=1',
+    'library.js',
+    'os/core/state.js',
+    'os/core/tape-path.js',
+    'os/core/tape-heads.js',
+    'os/core/tape-time.js',
+    'os/core/tape-ground.js',
+    'os/core/tape-walk.js',
+    'os/core/defs.js',
+    'os/core/transport.js',
+    'os/core/commands.js',
+    'os/core/menu.js',
+    'os/core/micro.js',
+    'os/core/micro-voices.js',
+    'os/core/micro-frame.js',
+    'os/core/micro-ported.js',
+    'os/core/micro-pix.js',
+    'os/core/micro-pictures.js',
+    'os/core/micro-note.js',
+    'os/core/spl.js?v=6',
+    'os/core/spl-mangle.js',
+    'os/core/spl-bands.js',
+    'os/core/spl-effect.js',
+    'os/core/spl-path.js',
+    'os/core/rack-matrix.js?v=2',
+    'os/core/rack-case.js?v=1',
+    'os/core/rack-cube.js?v=1',
+    'os/core/rack-passes.js?v=1',
+    'os/core/net-units.js?v=1',
+    'os/core/rack-net.js?v=1',
+    'os/core/racks.js?v=2',
+    'os/core/drum-machines.js?v=1',
+    'os/core/hosts.js?v=1',
+    'os/core/host-studios.js?v=1',
+    'os/core/lab-store.js',
+    'os/core/lab-takes.js',
+    'os/core/drone-player.js',
+    'os/core/lab-drone.js',
+    'west-distributor-dsp.js?v=1', 'synthbook-pages.js?v=1',
+    'os/core/lab-west.js',
+    'os/core/lab-synthbook.js',
+    'os/core/rack-player.js',
+    'os/core/lab-benches.js',
+    'os/core/lab-life.js',
+    'os/core/lab-videotape.js',
+    'os/core/lab-optical.js',
+    'os/core/png.js',
+    'os/core/fm.js',
+    'os/core/instrument.js',
+    'os/core/lib.js',
+    'os/app/common.js',
+    'os/app/song.js',
+    'os/app/chords.js',
+    'os/app/mod.js',
+    'os/app/desk.js',
+    'os/app/mix.js',
+    'os/app/consoles.js',
+    'os/app/sound.js',
+    'os/app/voice.js',
+    'os/app/fm.js',
+    'os/app/table.js',
+    'os/app/driver.js',
+    'os/app/chip.js',
+    'os/app/notes.js',
+    'os/app/arrange.js',
+    'os/app/perform.js',
+    'os/app/sample.js',
+    'os/app/audio.js',
+    'os/app/clips.js',
+    'os/app/memory.js',
+    'os/app/design.js',
+    'os/app/help.js',
+    'os/app/files.js',
+    'os/app/band.js',
+    'os/app/words.js',
+    'os/app/spl-catalog.js',
+    'os/app/video.js',
+    'os/app/karaoke.js',
+    'os/app/vid.js',
+    'os/app/film.js',
+    'os/app/render.js',
+    'os/app/raster.js',
+    'os/app/icon-editor.js',
+    'os/app/dve.js',
+    'os/app/paint.js',
+    'os/app/paint-shapes.js',
+    'os/app/paint-brush.js',
+    'os/app/paint-move.js',
+    'os/app/paint-palette.js',
+    'os/app/paint-text.js',
+    'os/app/paint-photo.js',
+    'os/app/art.js',
+    'os/app/motion-core.js',
+    'os/app/solid-core.js',
+    'os/app/solid-lib.js?v=1',
+    'os/app/motion.js',
+    'os/app/blocks.js',
+    'os/app/limits.js',
+    'os/app/mpe.js',
+    'os/app/budget.js',
+    'os/app/cube.js',
+    'os/app/path.js',
+    'os/app/shell.js',
+    'os/app/zones.js',
+    'os/app/looper.js',
+    'os/app/tape-table.js',
+    'os/app/tape-sections.js',
+    'os/app/tape-mountain.js',
+    'os/app/tape-walk.js',
+    'os/app/labs.js',
+    'os/app/lab-drone.js',
+    'os/app/lab-west.js',
+    'os/app/lab-videotape.js',
+    'os/app/lab-optical.js',
+    'os/app/lab-newschool.js',
+    'os/app/lab-synthbook.js',
+    'os/app/lab-benches.js',
+    'os/app/lab-life.js',
+    'os/app/vintage.js',
+    'os/app/genres.js',
+    'os/app/design-genre.js',
+    'os/app/spl.js',
+    'os/app/spl-editor.js',
+    'os/app/spl-panel.js',
+    'os/app/console.js',
+    'os/app/console-macros.js',
+    'os/app/console-compose.js',
+    'os/app/console-teach.js',
+    'os/app/console-inspect.js',
+    'os/app/course.js',
+    'os/app/studios.js',
+    'os/app/rooms.js',
+    'os/app/play-studios.js',
+    'os/app/sdk.js',
+    'os/app/automation.js',
+    'os/app/sdk-builder.js',
+    'os/app/jam.js',
+    'os/app/faces.js',
+    'os/app/room-surfaces.js',
+    'os/app/dj.js',
+    // the Studio
+    'vendor/abc2svg-1.js?v=1',
+    'kernel.js',
+    'song-runner.js?v=4',
+    'spl-bridge.js?v=67',
+    'video-gpu.js?v=46',
+    'new-school.js',
+    'video-engine.js?v=49',
+    'n9-pack.js?v=50',
+    's88-floppy.js?v=49',
+    'genre-book.js',
+    'kit/icons.js',
+    'kit/video-icons.js',
+    'kit/kit.js',
+    'kit/fx-measure.js',
+    'kit/fx-pictures.js',
+    'kit/picker.js',
+    'kit/genre-picks.js',
+    'kit/video-pictures.js',
+    'kit/video.js',
+    'kit/shelf.js',
+    'kit/shelf-pictures.js',
+    'kit/source.js',
+    'kit/overview.js',
+    'kit/sdk-panels.js',
+    'kit/window.js',
+    'kit/cube.js',
+    'kit/model-shapes.js',
+    'kit/model-pictures.js',
+    'kit/patch.js',
+    'kit/net.js',
+    'kit/timeline-keys.js',
+    'kit/note-keys.js',
+    'kit/editors.js',
+    'kit/sub-lines.js',
+    'kit/life.js',
+    'kit/dialogs.js',
+    'studio-components.js?v=2',
+    'studio-control.js',
+    'drag-lock.js?v=2',
+    'infoslider.js?v=8',
+    'model-tuning.js',
+    'model-kit.js?v=4',
+    'material.js?v=2',
+    'material-fit.js?v=2',
+    'spl-next.js',
+    'repl-engine.js?v=17',
+    'wb-ide.js?v=8',
+    'learn-engine.js?v=6',
+    'studio-runner.js?v=8',
+    'kit/labs.js',
+    'drone-tunings.js?v=1',
+    'drone-kinds.js?v=1',
+    'drone-voices.js?v=2',
+    'os/app/dnb.js',
+    'os/app/tape.js',
+    'os/app/melody.js',
+    'os/app/modular.js',
+    'os/app/gm.js',
+    'os/app/archive.js',
+    'os/app/pages.js',
+    'os/app/ready.js',
+    'os/app/args.js',
+    'os/video/vse.js',
+    'os/video/driver.js',
+    'drone-tubes.js',
+    'drone-desk.js',
+    'drone-machine.js',
+    'drone-lab.js?v=5',
+    'kit/plain.js',
+    'kit/controls.js',
+    'videotape.js',
+    'tape-studio.js',
+    'tape-room.js',
+    'tape-table.js',
+    'tape-ink.js',
+    'tape-rabbits.js',
+    'tape-hill.js',
+    'tape-mountain.js',
+    'life-lab.js',
+    'stellate-85.js?v=2',
+    'kit/sketch-paper.js?v=1',
+    'west-distributor.js?v=6',
+    'model-d-dsp.js?v=1',
+    'model-d.js?v=1',
+    'synthbook.js?v=1',
+    'workshop.js',
+    'optical-labs.js',
+    'sound-workshops.js',
+    'buchla-100.js',
+    'studio-labs.js?v=7',
+    'lesson-room.js',
+    'tutorial.js',
+    'lesson-views.js',
+    'lesson-views-rack.js',
+    'lesson-views-decks.js',
+    'lesson-views-notes.js',
+    'loop-studio.js',
+    'picture-page.js',
+    'sys-previews.js?v=5',
+    'routes.js?v=2',
+    'sys-modules.js?v=10',
+    'kit/lettering.js',
+    'kit/parts.js',
+    'hw-controls.js?v=4',
+    'kit/rack-signals.js',
+    'kit/rack-faces.js',
+    'kit/rack-dress.js',
+    'kit/hundred-panel.js',
+    'kit/rack-adapters.js',
+    'kit/classic-line.js',
+    'kit/classic-pegs.js',
+    'kit/classic-panel.js',
+    'kit/classic-drums.js',
+    'kit/classics/silverfish.js',
+    'kit/classics/boom.js',
+    'kit/classics/club.js',
+    'kit/classics/walnut.js',
+    'kit/classics/quintet.js',
+    'kit/classics/fieldcase.js',
+    'kit/classics/orrery.js',
+    'kit/rack-lamps.js',
+    'kit/rack.js',
+    'kit/zoom.js',
+    'kit/course.js',
+    'kit/rack-panel.js',
+    'rack-matrix.js?v=2',
+    'rack-case.js?v=1',
+    'rack-cube.js?v=1',
+    'rack-studio.js?v=3',
+    'host-window.js?v=2',
+    'motif-builder.js?v=3',
+    'genre-qualities.js?v=1',
+    'chord-editor.js?v=4',
+    'scope-engine.js?v=2',
+    'export-core.js',
+    'export-page.js',
+    'takes.js',
+    'clip-page.js',
+    'sound-kinds.js',
+    'doc-cells.js?v=2',
+    'doc-views.js?v=1',
+    'doc-search.js',
+    'doc-nav.js',
+    'doc-run.js?v=1',
+    'audition.js',
+    'doc-page.js?v=3',
+    'genre-page.js',
+    'genre-strip.js',
+    'doc-help.js',
+    'song-automation.js',
+    'spl-ui.js?v=209',
+    'studio-offline.js',
+  ];
+  window.S88Motion = window.S88Motion || { LIMITS: { verts: 1200, tris: 2000 }, GLYPHS: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?&+-' };
+  window.S88Solid = window.S88Solid || {};
+  (async () => {
+    const inPlugin = !!window.__JUCE__;
+    const toLoad = CORE.filter(file => !(inPlugin && (file === 'midi-io.js' || file.startsWith('web-backend.js'))));
+    await Promise.all(toLoad.map(load)); try { sessionStorage.removeItem('s88again'); } catch { /* (no storage) */ }
+  })().catch(e => {
+    // (a file that did not come: the page is asked for once more, quietly, so everything runs in its order; then it says so)
+    try { if (!window.__JUCE__ && !sessionStorage.getItem('s88again')) { sessionStorage.setItem('s88again', '1'); location.reload(); return; } sessionStorage.removeItem('s88again'); } catch { /* (no storage: it says so at once) */ }
+    console.error(e);
+    const app = document.getElementById('app');
+    if (app) app.innerHTML = '<div class="loading">Could not load: ' + String(e && e.message || e).replace(/[<>&]/g, '') + '</div>';
+  });
+}
+</script>
+</body>
+</html>

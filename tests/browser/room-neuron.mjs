@@ -2,11 +2,11 @@
 // a whole sound, two things are joined, an envelope is pulled, and it sounds. No page errors.
 //   node tests/browser/run.mjs room-neuron
 import assert from 'node:assert/strict';
-import { chromium, studio } from './site.mjs';
+import { chromium, home } from './site.mjs';
 const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 try {
   const p = await b.newPage({ viewport: { width: 1440, height: 900 } }), errors = []; p.on('pageerror', e => errors.push(String(e.stack || e)));
-  await p.goto(new URL('surface.html', studio()).href); await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
+  await p.goto(home()); await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
   const ev = (f, a) => p.evaluate(f, a), tr = () => ev(() => JSON.parse(JSON.stringify(window.S88.song.tracks[3]))), undo = () => p.getByRole('button', { name: 'Undo', exact: true }).click(), room = p.locator('.r-neuron'), k = n => room.locator(`[data-k="${n}"]`), kinds = t => t.patch.ops.map(o => o.type), press = n => room.locator('.nv-sheet').getByRole('button', { name: n, exact: true }).first();
   await ev(() => { window.S88Surface.page.g.U.t = 3; window.S88Surface.visit('room:neuron/in', 0); }); await k('blend').waitFor(); await p.waitForFunction(() => window.S88SplBridge?.meta); await p.waitForTimeout(600);
 
