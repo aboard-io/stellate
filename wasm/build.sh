@@ -12,10 +12,14 @@ OBJ=build-wasm
 # every engine source but the plugin's own (Plugin.cpp, and Files.cpp: the desktop's disk): a new file needs no line here
 SRCS=$(for f in $SRC/*.cpp; do n=$(basename $f .cpp); case $n in (Plugin|Files) ;; (*) echo $n ;; esac; done)
 # Optional multi-core WebAssembly threads (requires COOP/COEP headers, e.g. scripts/serve_ui.py):
-#   PTHREADS=1 sh wasm/build.sh
+#   MT=1 sh wasm/build.sh   -> outputs ui/s88engine-mt.js + ui/s88engine-mt.wasm
+#   sh wasm/build.sh        -> outputs ui/s88engine.js + ui/s88engine.wasm (default single-threaded)
 THREAD_FLAGS=""
-if [ -n "$PTHREADS" ]; then
+OUT_BASE="ui/s88engine"
+if [ -n "$MT" ] || [ -n "$PTHREADS" ]; then
   THREAD_FLAGS="-pthread -sUSE_PTHREADS=1 -sPTHREAD_POOL_SIZE=4"
+  OBJ=build-wasm-mt
+  OUT_BASE="ui/s88engine-mt"
 fi
 CFLAGS="-I$OBJ -std=c++17 -O3 -msimd128 -fno-exceptions -DNDEBUG -ffp-contract=off $THREAD_FLAGS" # (off, as CMakeLists.txt: nothing fuses, here or in the plugin; ENGINE-REVIEW change 10)
 # the engine's maths (src/stellate88/Maths.h): musl's, renamed s88m_*, built as CMakeLists.txt builds s88_musl_math
@@ -85,14 +89,14 @@ fi
 OBJS=""; for n in $SRCS; do OBJS="$OBJS $OBJ/$n.o"; done
 OBJS="$OBJS $(ls $OBJ/musl/*.o | tr '\n' ' ') $OBJ/pocketfft.o $OBJ/yyjson.o"
 # (nothing compiled and the module newer than every object, post.js and this script: nothing to link)
-if [ -z "$STALE" ] && [ -f ui/s88engine.wasm ] && [ -z "$(find $OBJ/*.o wasm/post.js wasm/build.sh -newer ui/s88engine.wasm 2>/dev/null)" ]; then
-  echo "up to date"; ls -l ui/s88engine.js ui/s88engine.wasm; exit 0
+if [ -z "$STALE" ] && [ -f "${OUT_BASE}.wasm" ] && [ -z "$(find $OBJ/*.o wasm/post.js wasm/build.sh -newer "${OUT_BASE}.wasm" 2>/dev/null)" ]; then
+  echo "up to date"; ls -l "${OUT_BASE}.js" "${OUT_BASE}.wasm"; exit 0
 fi
 $EMCC $CFLAGS -fexceptions -fwasm-exceptions $OBJS \
-  --extern-post-js wasm/post.js -o ui/s88engine.js \
+  --extern-post-js wasm/post.js -o "${OUT_BASE}.js" \
   -sMODULARIZE=1 -sEXPORT_NAME=S88Engine -sENVIRONMENT=web,worker,node $THREAD_FLAGS \
   -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=64MB -sMAXIMUM_MEMORY=2GB -sSTACK_SIZE=2MB \
   -sFILESYSTEM=0 -sINCOMING_MODULE_JS_API=wasmBinary,locateFile,print,printErr \
   -sEXPORTED_FUNCTIONS=_s88_init,_s88_load_library,_s88_load_tables,_s88_load_card,_s88_call,_s88_midi,_s88_process,_s88_out_left,_s88_out_right,_s88_in_left,_s88_in_right,_s88_input,_s88_status,_s88_midi_out,_s88_midi_out_data,_s88_host_clock,_s88_stems,_s88_stem_layout,_s88_take_put,_s88_take_part,_s88_take_part_frames,_malloc,_free \
   -sEXPORTED_RUNTIME_METHODS=UTF8ToString,stringToUTF8,lengthBytesUTF8,HEAPU8,HEAP32,HEAPF32
-ls -l ui/s88engine.js ui/s88engine.wasm
+ls -l "${OUT_BASE}.js" "${OUT_BASE}.wasm"

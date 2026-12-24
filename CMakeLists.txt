@@ -61,7 +61,7 @@ add_custom_command(OUTPUT ${S88_UNIT_LIST}.new BYPRODUCTS ${S88_UNIT_LIST}
   DEPENDS ${S88_UNIT_SOURCES} ${CMAKE_SOURCE_DIR}/tools/units.cmake VERBATIM)
 set_source_files_properties(src/stellate88/Unit.cpp PROPERTIES INCLUDE_DIRECTORIES ${CMAKE_BINARY_DIR}/units OBJECT_DEPENDS "${S88_UNIT_LIST}.new;${S88_UNIT_LIST}")
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Guitar.cpp) # GUITAR, the modelled guitars (docs/GUITAR.md)
-list(APPEND S88_ENGINE_SOURCES src/stellate88/IoMatrix.cpp src/stellate88/AudioGraph.cpp) # Multi-bus I/O matrix & lock-free DAG engine
+list(APPEND S88_ENGINE_SOURCES src/stellate88/IoMatrix.cpp src/stellate88/AudioGraph.cpp src/stellate88/HwAccel.cpp src/stellate88/Midi2Ump.cpp) # Multi-bus I/O matrix, lock-free DAG engine, Accelerate fast path, MIDI 2.0 UMP
 # Only the Surge adapter needs C++20 concepts.
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Scala.cpp)
 set_source_files_properties(src/stellate88/Scala.cpp PROPERTIES
@@ -209,6 +209,12 @@ target_compile_features(s88_micro PUBLIC cxx_std_17)
 add_library(s88_engine STATIC ${S88_ENGINE_SOURCES})
 target_link_libraries(s88_engine PUBLIC s88_micro s88_dsp_core s88_musl_math Threads::Threads s88_pocketfft s88_yyjson)
 target_compile_features(s88_engine PUBLIC cxx_std_17)
+# Optional Apple Accelerate (vDSP) fast path for display/metering/convolution (never alters golden voice renders)
+option(S88_USE_ACCELERATE "Use Apple Accelerate vDSP on macOS/iOS for display/convolution acceleration" ON)
+if(S88_USE_ACCELERATE AND APPLE AND NOT EMSCRIPTEN)
+  target_compile_definitions(s88_engine PUBLIC S88_USE_ACCELERATE=1)
+  target_link_libraries(s88_engine PUBLIC "-framework Accelerate")
+endif()
 if(MSVC)
   target_compile_options(s88_dsp_core PRIVATE /W4)
   target_compile_options(s88_micro PRIVATE /W4)
@@ -466,7 +472,7 @@ juce_add_plugin(STELLATE88
 file(GLOB_RECURSE STELLATE88_UI CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/ui/*)
 set(STELLATE88_BIG ${CMAKE_SOURCE_DIR}/ui/samples.wav ${CMAKE_SOURCE_DIR}/ui/tables.wav)
 set(STELLATE88_CARDS ${CMAKE_SOURCE_DIR}/ui/cards/gm.bin ${CMAKE_SOURCE_DIR}/ui/cards/archive.bin) # (THE GM CARD's data, section 58, and THE ARCHIVE CARD's, 76: into Resources/cards, read when put in)
-list(FILTER STELLATE88_UI EXCLUDE REGEX "/ui/(samples|tables)\\.wav$|/ui/cards/[^/]*\\.bin$|/ui/s88engine\\.(js|wasm)$|/ui/(worklet|web-backend)\\.js$|/\\.[^/]*$")
+list(FILTER STELLATE88_UI EXCLUDE REGEX "/ui/(samples|tables)\\.wav$|/ui/cards/[^/]*\\.bin$|/ui/s88engine(-mt)?\\.(js|wasm|worker\\.js)$|/ui/(worklet|web-backend)\\.js$|/\\.[^/]*$")
 # BinaryData keeps only file names: each file goes in under its path with the folders as "__" (os/hires/pages/a.js is
 # os__views__a.js), so the page's folders survive (Plugin.cpp's resource provider turns them back)
 set(STELLATE88_FLAT)
@@ -944,6 +950,11 @@ add_executable(s88_third_party tests/s88_third_party.cpp)
 target_link_libraries(s88_third_party PRIVATE s88_engine s88_clap_headers)
 target_compile_definitions(s88_third_party PRIVATE S88_TEST_RT_ALLOC_GUARD)
 add_test(NAME s88_third_party COMMAND s88_third_party WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+
+# Apple Silicon AudioGraph / Accelerate / MIDI 2.0 UMP verification suite
+add_executable(s88_hw_silicon tests/s88_hw_silicon.cpp)
+target_link_libraries(s88_hw_silicon PRIVATE s88_engine Threads::Threads)
+add_test(NAME s88_hw_silicon COMMAND s88_hw_silicon WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 
 # Self-contained individual Mac VST3/AU instrument plugins (plugins/)
 option(S88_MAC_VSTS "Build individual self-contained Mac VST3/AU instrument plugins" OFF)

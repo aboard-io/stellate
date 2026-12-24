@@ -26,14 +26,16 @@
    "about": "What the core asks of the surface that shows it: say, now, confirm, prompt, frame, gesture, pickFile, download. Each surface puts in its own (S88Host.use); browser.js puts in a browser's file picker and download wherever there is a page.",
    "exports": [
     "S88Host",
-    "S88Mkv"
+    "S88Mkv",
+    "S88GpuAudio"
    ],
    "uses": [],
    "files": [
     "host.js",
     "browser.js",
     "mkv.js",
-    "encoder.js"
+    "encoder.js",
+    "gpu-audio.js"
    ]
   },
   {
