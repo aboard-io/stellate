@@ -1,0 +1,65 @@
+/* Keep one scroll owner even when only a few words fit across the window. */
+.atlas[data-ground] {
+  --paper: #f4f3ee; --ink: #111111; --facts: #4a4a44; --edge: #555550; --focus: #1d5bff;
+  --u: var(--atlas-u, 1); --gap: calc(4px * var(--u)); --target: max(44px, 30px * var(--u));
+  background: var(--paper); color: var(--ink)
+}
+.atlas[data-ground="white"] { --paper: #ffffff }
+.atlas[data-ground="black"] {
+  --paper: #000000; --ink: #ffffff; --facts: #cccccc; --edge: #aaaaaa; --focus: #80caff;
+  color-scheme: dark
+}
+.access-live, .atlas-access:not([data-view="tree"]) [role="tree"] {
+  position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; pointer-events: none
+}
+.atlas-access, .atlas-access *, .atlas[data-ground] .atlas-x { box-sizing: border-box }
+.atlas-access, .atlas[data-ground] .atlas-in {
+  font: 400 calc(16px * var(--u))/1.5 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  overflow-wrap: anywhere; color: var(--ink); background: var(--paper);
+  user-select: text; -webkit-user-select: text; touch-action: pan-y pinch-zoom
+}
+.atlas-access {
+  position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; padding: var(--gap)
+}
+.atlas-access[data-view="map"] { bottom: auto; max-height: min(100%, max(40%, var(--target) + 4 * var(--gap))); border-bottom: 2px solid var(--edge) }
+.atlas-access .access-bar { display: flex; gap: var(--gap); flex-wrap: wrap; padding: var(--gap) }
+.atlas-access [hidden], .atlas-access[hidden] { display: none }
+.atlas-access button, .atlas[data-ground] .atlas-x, .atlas-access [role="treeitem"] {
+  display: block; min-height: var(--target); min-width: var(--target); max-width: 100%;
+  font: 500 calc(14px * var(--u))/1.43 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  padding: var(--gap) calc(2 * var(--gap)); border: 2px solid var(--edge); color: var(--ink);
+  border-radius: var(--gap); background: var(--paper); white-space: normal; overflow-wrap: anywhere; cursor: pointer
+}
+.atlas-access [role="treeitem"] {
+  padding-inline-start: min(24%, calc((1 + 3 * var(--depth)) * var(--gap)));
+  font-size: calc(16px * var(--u)); border-color: transparent
+}
+.atlas-access [aria-expanded="false"]::before { content: "+ " / "" }
+.atlas-access [aria-expanded="true"]::before { content: "− " / "" }
+.atlas-access [aria-pressed="true"], .atlas-access [aria-selected="true"] {
+  font-weight: 700; text-decoration: underline; border-color: var(--ink)
+}
+.atlas-access :focus-visible, .atlas[data-ground] .atlas-x:focus-visible {
+  outline: 3px solid var(--focus); outline-offset: -4px
+}
+.atlas-access article { max-width: 68ch; margin: auto; padding: var(--gap) }
+.atlas-access h2 { font-size: 1.25em; line-height: 1.3; padding: var(--gap); margin: 0 }
+.atlas-access h3 { font-size: 1em; margin: 1em 0 .25em }
+.atlas-access p { margin: .25em 0; color: var(--facts); white-space: pre-wrap }
+.atlas-access article button { width: 100%; text-align: start; margin-block: var(--gap) }
+.atlas[data-ground] .atlas-x { position: static; flex: none; height: auto; align-self: start }
+.atlas[data-ground] .atlas-body pre {
+  font: 400 calc(14px * var(--u))/1.5 ui-monospace, Menlo, monospace !important;
+  padding: var(--gap) !important; white-space: pre-wrap; overflow-wrap: anywhere
+}
+@media (prefers-contrast: more) {
+  .atlas[data-ground] { --facts: var(--ink); --edge: var(--ink); --focus: var(--ink) }
+}
+@media (forced-colors: active) {
+  .atlas[data-ground] { --paper: Canvas; --ink: CanvasText; --facts: CanvasText; --edge: ButtonText; --focus: Highlight }
+  .atlas-access [aria-selected="true"], .atlas-access [aria-pressed="true"] { border-style: double; border-width: 5px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas[data-ground] .atlas-lock, .atlas-access * { transition: none !important; animation: none !important }
+  .atlas[data-ground].locked .atlas-lock { transform: none !important }
+}
