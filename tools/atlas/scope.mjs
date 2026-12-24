@@ -1,7 +1,7 @@
 // Scope matcher over the STELLATE 88 system atlas index (docs/ZUI.md, 11).
 // Evaluates Scope predicates (within, kinds, words, layer, doing, notes, since) and returns
 // Found { total, ids, under } with exact descendant match counts under every container.
-// GPL-3.0-or-later
+// MIT
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';

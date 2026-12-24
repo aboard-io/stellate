@@ -167,7 +167,7 @@ export function createAtlas(opts = {}) {
   }
 
   function sendJson(req, res, buf, etag, cancelledRef) {
-    if (cancelledRef.aborted || req.destroyed || res.destroyed) return;
+    if (cancelledRef.aborted || res.destroyed || res.writableEnded) return;
     const baseHead = {
       ...corsHeaders(req),
       'Content-Type': 'application/json; charset=utf-8',
@@ -181,7 +181,7 @@ export function createAtlas(opts = {}) {
     }
     const enc = chooseEncoding(req);
     const out = enc === 'identity' ? buf : compress(buf, enc);
-    if (cancelledRef.aborted || req.destroyed || res.destroyed) return;
+    if (cancelledRef.aborted || res.destroyed || res.writableEnded) return;
     if (enc !== 'identity') baseHead['Content-Encoding'] = enc;
     baseHead['Content-Length'] = out.length;
     res.writeHead(200, baseHead);
@@ -190,7 +190,7 @@ export function createAtlas(opts = {}) {
   }
 
   function sendError(req, res, status, msg) {
-    if (req.destroyed || res.destroyed || res.writableEnded) return;
+    if (res.destroyed || res.writableEnded) return;
     const body = Buffer.from(JSON.stringify({ error: msg }), 'utf8');
     res.writeHead(status, {
       ...corsHeaders(req),
@@ -206,7 +206,7 @@ export function createAtlas(opts = {}) {
    * @param {http.ServerResponse} res
    */
   async function atlas(req, res) {
-    const cancelled = { aborted: req.destroyed || res.destroyed };
+    const cancelled = { aborted: res.destroyed };
     const ac = new AbortController();
     const onAbort = () => {
       if (!res.writableEnded) {

@@ -2,7 +2,7 @@
 // Extracts verified file-to-file links (and symbol-level links only where exact, e.g. commands)
 // from an index built by tools/atlas/index.mjs, with per-kind certainty filtering and < 20 ms
 // single-file incremental updates.
-// GPL-3.0-or-later
+// MIT
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -538,6 +538,7 @@ export function buildLinks(index, opts = {}) {
   const inAdj = new Map();
 
   let droppedTotal = 0;
+  let droppedAmbiguous = 0;
   let versionCounter = 0;
   let cachedRev = '';
   let cachedAll = null;
@@ -650,7 +651,12 @@ export function buildLinks(index, opts = {}) {
     const testFile = isTestFile(rel);
     for (const [gName, cnt] of facts.readGlobals) {
       const ownerRel = globalOwner.get(gName);
-      if (!ownerRel || ownerRel === rel) continue;
+      if (!ownerRel) {
+        // If multiple files defined this global ambiguously, count it as a dropped low-certainty guess.
+        if (globalDefiners.has(gName)) ++droppedAmbiguous;
+        continue;
+      }
+      if (ownerRel === rel) continue;
       const kind = testFile && !isTestFile(ownerRel) ? 'test' : 'global';
       put('f:' + ownerRel, kind, cnt, CERTAINTY.global);
     }
@@ -972,7 +978,7 @@ export function buildLinks(index, opts = {}) {
         byKind[e.kind] = (byKind[e.kind] || 0) + 1;
       }
     }
-    return { nodes: nodeSet.size, edges, dropped: droppedTotal, byKind };
+    return { nodes: nodeSet.size, edges, dropped: droppedTotal + droppedAmbiguous, byKind };
   }
 
   const buildMs = performance.now() - t0;
