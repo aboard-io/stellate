@@ -1,6 +1,7 @@
 // The oscillator library's cycles (OscLib.h, docs/STELLATE88.md section 31): each frame drawn at 8192 points, taken
 // to its harmonics (a radix-2 FFT), and made again at each mip level from the harmonics that level keeps.
 #include "OscLib.h"
+#include "S88Fft.h"
 #include <cmath>
 #include <complex>
 #include <cstdint>
@@ -13,29 +14,6 @@ const double SUPERSAW_OFF[7] = { -0.11002313, -0.06288439, -0.01952356, 0, 0.019
 namespace {
 constexpr double TAU = 6.28318530717958647692;
 constexpr int NB = 8192;
-
-void fft(std::vector<std::complex<double>>& a, bool inverse) {
-    const size_t n = a.size();
-    for (size_t i = 1, j = 0; i < n; ++i) {
-        size_t bit = n >> 1;
-        for (; j & bit; bit >>= 1) j ^= bit;
-        j ^= bit;
-        if (i < j) std::swap(a[i], a[j]);
-    }
-    for (size_t len = 2; len <= n; len <<= 1) {
-        const double ang = TAU / double(len) * (inverse ? 1 : -1);
-        const std::complex<double> wl(s88m::cos(ang), s88m::sin(ang));
-        for (size_t i = 0; i < n; i += len) {
-            std::complex<double> w(1);
-            for (size_t j = 0; j < len / 2; ++j) {
-                const auto u = a[i + j], v = a[i + j + len / 2] * w;
-                a[i + j] = u + v;
-                a[i + j + len / 2] = u - v;
-                w *= wl;
-            }
-        }
-    }
-}
 
 double fold(double x) { double t = (x + 1) / 4; t -= std::floor(t); return t < 0.5 ? 4 * t - 1 : 3 - 4 * t; }
 // 8-bit chip words
@@ -115,17 +93,20 @@ OscLib build() {
     for (int w = W_LIB0; w <= W_LIB1; ++w) { L.first[w] = total; L.count[w] = framesOf(w); total += L.count[w]; }
     L.data.assign(size_t(total) * OscLib::perFrame, 0.f);
     std::vector<std::complex<double>> a(NB);
+    const FftPlan fwdPlan(NB);
+    std::vector<FftPlan> invPlans(OscLib::levels);
+    for (int l = 0; l < OscLib::levels; ++l) invPlans[size_t(l)].init(OscLib::size(l));
     for (int w = W_LIB0; w <= W_LIB1; ++w)
         for (int i = 0; i < L.count[w]; ++i) {
             for (int j = 0; j < NB; ++j) a[size_t(j)] = shapeAt(w, i, double(j) / NB);
-            fft(a, false);
+            fwdPlan.run(a, false, false);
             float* out = L.data.data() + size_t(L.first[w] + i) * OscLib::perFrame;
             double peak = 0;
             for (int l = 0; l < OscLib::levels; ++l) {
                 const int n = OscLib::size(l), H = std::min(OscLib::H0 >> l, n / 2 - 1);
                 std::vector<std::complex<double>> b(static_cast<size_t>(n));
                 for (int h = 1; h <= H; ++h) { b[size_t(h)] = a[size_t(h)] / double(NB); b[size_t(n - h)] = a[size_t(NB - h)] / double(NB); }
-                fft(b, true);
+                invPlans[size_t(l)].run(b, true, false);
                 float* t = out + OscLib::offset(l);
                 for (int j = 0; j < n; ++j) t[j] = float(b[size_t(j)].real());
                 if (l == 0) for (int j = 0; j < n; ++j) peak = std::max(peak, std::fabs(b[size_t(j)].real()));

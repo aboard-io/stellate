@@ -5,6 +5,7 @@
 #include "Audio.h"
 #include "Mangles.h"
 #include "Maths.h"
+#include "../../third_party/rubberband/rubberband/RubberBandStretcher.h"
 #include <algorithm>
 #include <cmath>
 
@@ -480,6 +481,73 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
         const int pass = std::min(c.loops - 1, int(q / q1));
         put(i, pass * v1 + M(q - pass * q1), l, r);
     }
+}
+
+bool rubberbandStretch(double sampleRate,
+                       const std::vector<std::vector<float>>& input,
+                       double timeRatio,
+                       double pitchScale,
+                       std::vector<std::vector<float>>& output,
+                       bool preserveFormants) {
+    if (!(sampleRate >= 8000.0 && sampleRate <= 192000.0) || !std::isfinite(sampleRate)) return false;
+    if (input.empty() || input[0].empty()) return false;
+    if (!(timeRatio > 0.0) || !std::isfinite(timeRatio)) return false;
+    if (!(pitchScale > 0.0) || !std::isfinite(pitchScale)) return false;
+
+    const size_t channels = input.size();
+    const size_t inFrames = input[0].size();
+    for (size_t c = 1; c < channels; ++c) {
+        if (input[c].size() != inFrames) return false;
+    }
+
+    const size_t outFrames = std::max<size_t>(1, size_t(std::llround(double(inFrames) * timeRatio)));
+    using RB = RubberBand::RubberBandStretcher;
+    RB::Options opts = RB::OptionProcessOffline | RB::OptionEngineFiner;
+    if (preserveFormants) opts |= RB::OptionFormantPreserved;
+
+    RB stretcher(size_t(std::llround(sampleRate)), channels, opts, timeRatio, pitchScale);
+    stretcher.setExpectedInputDuration(inFrames);
+
+    constexpr size_t kBlock = 1024;
+    std::vector<const float*> inPtrs(channels, nullptr);
+    for (size_t pos = 0; pos < inFrames; pos += kBlock) {
+        const size_t n = std::min(kBlock, inFrames - pos);
+        for (size_t c = 0; c < channels; ++c) inPtrs[c] = input[c].data() + pos;
+        stretcher.study(inPtrs.data(), n, pos + n >= inFrames);
+    }
+
+    output.assign(channels, std::vector<float>());
+    for (size_t c = 0; c < channels; ++c) output[c].reserve(outFrames + kBlock);
+
+    std::vector<std::vector<float>> chunk(channels, std::vector<float>(kBlock, 0.f));
+    std::vector<float*> outPtrs(channels, nullptr);
+    for (size_t c = 0; c < channels; ++c) outPtrs[c] = chunk[c].data();
+
+    auto drain = [&]() {
+        int avail = 0;
+        while ((avail = stretcher.available()) > 0) {
+            const size_t want = std::min<size_t>(kBlock, size_t(avail));
+            const size_t got = stretcher.retrieve(outPtrs.data(), want);
+            if (got == 0) break;
+            for (size_t c = 0; c < channels; ++c) {
+                for (size_t i = 0; i < got; ++i) {
+                    const float v = chunk[c][i];
+                    output[c].push_back(std::isfinite(v) ? v : 0.f);
+                }
+            }
+        }
+    };
+
+    for (size_t pos = 0; pos < inFrames; pos += kBlock) {
+        const size_t n = std::min(kBlock, inFrames - pos);
+        for (size_t c = 0; c < channels; ++c) inPtrs[c] = input[c].data() + pos;
+        stretcher.process(inPtrs.data(), n, pos + n >= inFrames);
+        drain();
+    }
+    drain();
+
+    for (size_t c = 0; c < channels; ++c) output[c].resize(outFrames, 0.f);
+    return true;
 }
 
 } // namespace s88

@@ -1,5 +1,6 @@
 #include "Tables.h"
 #include "Json.h"
+#include "S88Fft.h"
 #include <cmath>
 #include <complex>
 #include <cstring>
@@ -10,29 +11,6 @@ namespace s88 {
 
 namespace {
 constexpr double PI_ = 3.14159265358979323846;
-
-void fft(std::vector<std::complex<double>>& a, bool inverse) { // radix 2, in place
-    const size_t n = a.size();
-    for (size_t i = 1, j = 0; i < n; ++i) {
-        size_t bit = n >> 1;
-        for (; j & bit; bit >>= 1) j ^= bit;
-        j ^= bit;
-        if (i < j) std::swap(a[i], a[j]);
-    }
-    for (size_t len = 2; len <= n; len <<= 1) {
-        const double ang = 2 * PI_ / double(len) * (inverse ? 1 : -1);
-        const std::complex<double> wl(s88m::cos(ang), s88m::sin(ang));
-        for (size_t i = 0; i < n; i += len) {
-            std::complex<double> w(1);
-            for (size_t j = 0; j < len / 2; ++j) {
-                const auto u = a[i + j], v = a[i + j + len / 2] * w;
-                a[i + j] = u + v;
-                a[i + j + len / 2] = u - v;
-                w *= wl;
-            }
-        }
-    }
-}
 
 // The old raw tables: 8 saws then 8 squares (2^k harmonics each), then 8 drawn
 struct Raw {
@@ -154,12 +132,13 @@ void buildMips(const WaveSet& w, const std::vector<std::vector<float>>& frames) 
     // docs/VOICE-MEASURED.md, reason 7). Each frame keeps its level (its peak as stored)
     const bool sung = w.name == "SUNG VOWEL CUBE";
     std::vector<double> keepPeak(size_t(F), 0.0);
+    const FftPlan fwdPlan(P);
     for (int f = 0; f < F; ++f) {
         auto& spec = specs[size_t(f)];
         const auto& src = frames[size_t(f)];
         for (int i = 0; i < P; ++i) spec[size_t(i)] = i < int(src.size()) ? double(src[size_t(i)]) : 0.0;
         if (sung) for (int i = 0; i < P && i < int(src.size()); ++i) keepPeak[size_t(f)] = std::max(keepPeak[size_t(f)], std::fabs(double(src[size_t(i)])));
-        fft(spec, false);
+        fwdPlan.run(spec, false, false);
         spec[0] = 0; // no DC
         if (sung) {
             uint32_t r = 0x5EED1234u;
@@ -188,6 +167,9 @@ void buildMips(const WaveSet& w, const std::vector<std::vector<float>>& frames) 
     auto loff = std::make_shared<std::vector<uint32_t>>(size_t(F) * size_t(L), 0u);
     auto rw = std::make_shared<std::vector<float>>(size_t(F) * WaveSet::points, 0.f);
     std::vector<std::complex<double>> buf;
+    std::vector<FftPlan> invPlans(static_cast<size_t>(L));
+    for (int l = 0; l < L; ++l) invPlans[size_t(l)].init(w.size(l));
+    const FftPlan rawPlan(WaveSet::points);
     size_t at = 0;
     for (int f = 0; f < F; ++f) {
         const auto& spec = specs[size_t(f)];
@@ -200,7 +182,7 @@ void buildMips(const WaveSet& w, const std::vector<std::vector<float>>& frames) 
                 buf[size_t(h)] = spec[size_t(h)] * (double(n) / P);
                 buf[size_t(n - h)] = spec[size_t(P - h)] * (double(n) / P);
             }
-            fft(buf, true);
+            invPlans[size_t(l)].run(buf, true, false);
             float* out = mips->data() + at;
             for (int i = 0; i < n; ++i) out[i] = float(buf[size_t(i)].real() / n);
             if (l == top[size_t(f)]) for (int i = 0; i < n; ++i) peak = std::max(peak, std::fabs(double(out[i]))); // (normalised on the full band's peak)
@@ -222,7 +204,7 @@ void buildMips(const WaveSet& w, const std::vector<std::vector<float>>& frames) 
                 buf[size_t(h)] = spec[size_t(h)] * (double(WaveSet::points) / P);
                 buf[size_t(WaveSet::points - h)] = spec[size_t(P - h)] * (double(WaveSet::points) / P);
             }
-            fft(buf, true);
+            rawPlan.run(buf, true, false);
             for (int i = 0; i < WaveSet::points; ++i) r[i] = float(buf[size_t(i)].real() / WaveSet::points);
         }
         double rp = 0;

@@ -1121,7 +1121,65 @@ Pron pronounce(const std::string& word, int lang, const Exceptions* ex) {
     return p;
 }
 
-// a cleaned English word, from the dictionary or else the rules
+#if defined(S88_HAS_ESPEAK_NG) && !defined(__EMSCRIPTEN__)
+#include <espeak-ng/speak_lib.h>
+namespace {
+std::vector<Ph> espeakFallback(const std::string& w) {
+    static std::mutex esMu;
+    std::lock_guard<std::mutex> lk(esMu);
+    static bool ready = false;
+    static bool failed = false;
+    if (failed) return {};
+    if (!ready) {
+        if (espeak_Initialize(AUDIO_OUTPUT_SYNCHRONOUS, 0, nullptr, espeakINITIALIZE_DONT_EXIT) < 0) {
+            failed = true;
+            return {};
+        }
+        espeak_SetVoiceByName("en-us");
+        ready = true;
+    }
+    const void* ptr = w.c_str();
+    const char* raw = espeak_TextToPhonemes(&ptr, espeakCHARS_UTF8, 0);
+    if (raw == nullptr || raw[0] == '\0') return {};
+    // Convert ASCII eSpeak phoneme tokens into Stellate ARPAbet only when unambiguous;
+    // otherwise return empty so callers transparently fall back to built-in NRL rules.
+    std::vector<Ph> out;
+    const std::string s(raw);
+    for (size_t i = 0; i < s.size();) {
+        const char c = s[i];
+        if (c == ' ' || c == '\t' || c == '\'' || c == ',' || c == '-' || c == '_') { ++i; continue; }
+        int ph = -1, stress = (i > 0 && s[i - 1] == '\'') ? 1 : 0;
+        if (c == 'i' && i + 1 < s.size() && s[i + 1] == ':') { ph = PH_IY; i += 2; }
+        else if (c == 'u' && i + 1 < s.size() && s[i + 1] == ':') { ph = PH_UW; i += 2; }
+        else if (c == 'A' && i + 1 < s.size() && s[i + 1] == ':') { ph = PH_AA; i += 2; }
+        else if (c == 'O' && i + 1 < s.size() && s[i + 1] == ':') { ph = PH_AO; i += 2; }
+        else if (c == '3' && i + 1 < s.size() && s[i + 1] == ':') { ph = PH_ER; i += 2; }
+        else if (c == 't' && i + 1 < s.size() && s[i + 1] == 'S') { ph = PH_CH; i += 2; }
+        else if (c == 'd' && i + 1 < s.size() && s[i + 1] == 'Z') { ph = PH_JH; i += 2; }
+        else {
+            ++i;
+            switch (c) {
+            case 'p': ph = PH_P; break; case 'b': ph = PH_B; break; case 't': ph = PH_T; break;
+            case 'd': ph = PH_D; break; case 'k': ph = PH_K; break; case 'g': ph = PH_G; break;
+            case 'f': ph = PH_F; break; case 'v': ph = PH_V; break; case 'T': ph = PH_TH; break;
+            case 'D': ph = PH_DH; break; case 's': ph = PH_S; break; case 'z': ph = PH_Z; break;
+            case 'S': ph = PH_SH; break; case 'Z': ph = PH_ZH; break; case 'h': ph = PH_HH; break;
+            case 'm': ph = PH_M; break; case 'n': ph = PH_N; break; case 'N': ph = PH_NG; break;
+            case 'l': ph = PH_L; break; case 'r': ph = PH_R; break; case 'w': ph = PH_W; break;
+            case 'j': ph = PH_Y; break; case 'I': ph = PH_IH; break; case 'E': ph = PH_EH; break;
+            case 'a': ph = PH_AE; break; case 'V': ph = PH_AH; break; case 'U': ph = PH_UH; break;
+            case '@': ph = PH_AX; stress = 0; break;
+            default: return {};
+            }
+        }
+        if (ph >= 0) out.push_back(P(ph, isV(ph) ? stress : 0));
+    }
+    return out;
+}
+} // namespace
+#endif
+
+// a cleaned English word, from the dictionary, optional native eSpeak NG, or else the rules
 static Pron pronounceEn(const std::string& w) {
     Pron p;
     const auto d = cmuLookup(w);
@@ -1132,6 +1190,13 @@ static Pron pronounceEn(const std::string& w) {
         p.src = 'D';
         return p;
     }
+#if defined(S88_HAS_ESPEAK_NG) && !defined(__EMSCRIPTEN__)
+    if (auto es = espeakFallback(w); !es.empty()) {
+        p.ph = std::move(es);
+        p.src = 'E';
+        return p;
+    }
+#endif
     p.ph = nrlRules(w);
     p.src = 'R';
     return p;
