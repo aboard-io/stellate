@@ -102,3 +102,8 @@
   .pl .r-video .v-seam { height: 44px; width: 44px; margin-left: -22px }
   .pl .r-video .v-scene { height: 38px; padding-inline: 22px }
 }
+
+/* a film of the person's own, with the way to take it out of this browser under it: its size, until it is pressed */
+.v-own { display: flex; flex-direction: column; gap: 4px; min-width: 0 }
+.v-forget { min-height: 34px; font-size: 12px }
+@media (pointer: coarse) { .v-forget { min-height: 44px } }

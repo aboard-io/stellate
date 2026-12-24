@@ -13,7 +13,7 @@
   const W = /** @type {any} */ (root);
   /** @typedef {{ image: any, w: number, h: number, i: number }} Shot a picture, as it is shown */
   /** @typedef {{ id: string, name: string, file?: string, poster?: string, w: number, h: number, fps: number,
-   *   frames?: number, secs: number, sound?: boolean, type?: string, size?: number, made?: number }} FilmCard */
+   *   frames?: number, secs: number, sound?: boolean, type?: string, size?: number, made?: number, session?: boolean }} FilmCard */
   const small =
     typeof navigator !== 'undefined' &&
     (/** @type {any} */ (navigator).deviceMemory <= 4 ||
@@ -201,9 +201,9 @@
         m = /** @type {any} */ (f.mp4);
       stats.resets++;
       this.flight = 0;
-      this.dec = new W.VideoDecoder({
+      const dec = this.dec = new W.VideoDecoder({
         output: (/** @type {any} */ x) => {
-          this.flight = Math.max(0, this.flight - 1);
+          if (this.dec === dec) this.flight = Math.max(0, this.flight - 1);
           stats.decoded++;
           const i = f.indexAt(x.timestamp / 1e6);
           try {
@@ -217,11 +217,11 @@
         error: (/** @type {any} */ e) => {
           // (a browser takes a decoder back when nothing has used it for a while: it is only begun again. One that fails
           // over and over is a film it cannot read)
-          if (this.dec) {
-            this.dec = null;
-            stats.openDecoders = Math.max(0, stats.openDecoders - 1);
-            stats.closedDecoders++;
-          }
+          if (this.dec !== dec) return; // (one that was let go has no say in the one that took its place)
+          this.dec = null;
+          stats.openDecoders = Math.max(0, stats.openDecoders - 1);
+          stats.closedDecoders++;
+          wakeDecoderWaiters();
           this.next = -1;
           this.flight = 0;
           if (!(e && e.name === 'QuotaExceededError') && ++f.falls > 3) f.trouble = String((e && e.message) || e);
@@ -799,7 +799,7 @@
     return Array.from(d.slice(0, 8), n => n.toString(16).padStart(2, '0')).join('');
   }
   /** a film from a file, a drag or the camera roll: validated first, then kept in IndexedDB.
-   * Throws in plain words when unreadable or when the browser refuses storage.
+   * Throws in plain words when it cannot be read. session: true when this browser will not keep it past the page.
    * @param {Blob} blob @param {string} [title] @returns {Promise<FilmCard & { ref: string }>} */
   async function add(blob, title) {
     const id = await nameOf(blob),
@@ -848,12 +848,10 @@
     try {
       await tx('readwrite', s => s.put({ id, card, blob }));
       memBlobs.delete(id);
-    } catch (e) {
-      memBlobs.delete(id);
-      f.close();
-      films.delete(ref);
-      own.delete(id);
-      throw isQuotaError(e) ? new Error(QUOTA_MSG) : e;
+    } catch {
+      // A private window keeps no films, and a full one no more. It is held here while the page is open, so that the person
+      // can go on, and it goes along in the song's file. session: whoever asked says so
+      card.session = true;
     }
     own.set(id, card);
     f.card = card;

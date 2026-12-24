@@ -353,12 +353,13 @@
       if (!films.length) return g.say('Choose a video file, such as an MP4');
       const bar = st.bar, song = S().id;
       let first = null;
-      const failed = [];
+      const failed = [], unkept = [];
       for (const f of films) {
         try {
           g.say('Reading ' + f.name);
           const card = await window.S88Footage.add(f, f.name);
           if (!first) first = card;
+          if (card.session) unkept.push(card.name);
         } catch {
           failed.push(f.name);
         }
@@ -372,6 +373,9 @@
         put(footage(first), bar);
         if (films.length - failed.length > 1) g.say('Choose the other films from Yours');
       }
+      if (unkept.length)
+        g.say('This browser will not keep ' + (unkept.length > 1 ? 'these films' : unkept[0]) +
+          '. It plays until you close the page. Save the song to a file to keep it');
       if (failed.length) {
         const more = failed.length > 1 ? ' and ' + (failed.length - 1) + ' more' : '';
         g.say('Could not open ' + failed[0] + more + '. Try an MP4 or check device space');
@@ -440,6 +444,29 @@
       paint();
     };
     const grid = h('div', { class: 'v-grid', 'data-scroll': 'ed.bin' });
+    /** Take one of a person's own films out of this browser. It cannot be undone, so it is pressed twice */
+    const forget = t => {
+      const size = t.card.size ? Math.max(1, Math.round(t.card.size / 1e6)) + ' MB' : '';
+      let sure = false;
+      const b = h('button', {
+        type: 'button', class: 'pl-b v-forget', 'data-k': 'ed.forget.' + t.card.id,
+        'aria-label': 'Remove ' + t.label + ' from this browser', title: 'Remove from this browser',
+        onclick: async () => {
+          if (JSON.stringify([S().film, S().scenes, S().sections]).includes('"' + t.card.ref + '"'))
+            return g.say(t.label + ' is in this song. Take its clips out first');
+          if (!sure) {
+            sure = true;
+            b.textContent = 'Remove?';
+            setTimeout(() => { sure = false; b.textContent = size || 'Remove'; }, 4000);
+            return;
+          }
+          await window.S88Footage.remove(t.card.ref);
+          await mine();
+          fill();
+        },
+      }, size || 'Remove');
+      return b;
+    };
     const fill = () => {
       const q = st.find.trim().toLowerCase(),
         everything = yours.concat(shelf);
@@ -450,8 +477,7 @@
             : t.group === st.shelf
         )
         .slice(0, 160);
-      grid.replaceChildren(
-        ...l.map(t =>
+      const card = t =>
           h(
             'button',
             {
@@ -463,8 +489,9 @@
             },
             VP.img({ k: 'new', id: t.id }),
             h('span', null, t.label)
-          )
-        )
+          );
+      grid.replaceChildren(
+        ...l.map(t => (t.group === 'Yours' ? h('div', { class: 'v-own' }, card(t), forget(t)) : card(t)))
       );
       if (!l.length)
         grid.append(

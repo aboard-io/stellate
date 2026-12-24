@@ -1058,7 +1058,9 @@ const S = {
   vseUniformData: new Float32Array(8),
   pixUniformData: new Int32Array(20),
   pixPadBuf: null,
-  ping: 0,
+  // the afterglow: a pair of pictures for what is on the stage, and a pair for a film that is being made, so that watching
+  // does not leave marks in the film
+  ping: [0, 2],
   // WebGPU objects
   gpu: null,
   // WebGL2 objects
@@ -1092,10 +1094,7 @@ async function initWebGPU() {
       format: 'rgba8unorm',
       usage,
     });
-    const pp = [
-      makeTex(GW, GH, GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT),
-      makeTex(GW, GH, GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT),
-    ];
+    const pp = [0, 1, 2, 3].map(() => makeTex(GW, GH, GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT));
 
     const vertMod = device.createShaderModule({ code: WGSL_VERT });
     const compMod = device.createShaderModule({ code: WGSL_COMP });
@@ -1114,13 +1113,13 @@ async function initWebGPU() {
       primitive: { topology: 'triangle-list' },
     });
 
-    const ppViews = [pp[0].createView(), pp[1].createView()];
+    const ppViews = pp.map(t => t.createView());
 
     // the two pictures it is given, at the size the stage is drawn at now (which the engine changes to keep up)
     const inputs = (w, h) => {
       const use = GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT;
       const texA = makeTex(w, h, use), texB = makeTex(w, h, use);
-      const compBGs = [0, 1].map(readIdx => device.createBindGroup({
+      const compBGs = [0, 1, 2, 3].map(readIdx => device.createBindGroup({
         layout: compPipe.getBindGroupLayout(0),
         entries: [
           { binding: 0, resource: { buffer: uniformBuf } },
@@ -1132,7 +1131,7 @@ async function initWebGPU() {
       }));
       return { texA, texB, compBGs, w, h };
     };
-    const postBGs = [0, 1].map(srcIdx => device.createBindGroup({
+    const postBGs = [0, 1, 2, 3].map(srcIdx => device.createBindGroup({
       layout: postPipe.getBindGroupLayout(0),
       entries: [
         { binding: 0, resource: { buffer: uniformBuf } },
@@ -1266,7 +1265,7 @@ function initWebGL2() {
     };
     const texA = makeTex(384, 216);
     const texB = makeTex(384, 216);
-    const ppTex = [makeTex(GW, GH), makeTex(GW, GH)];
+    const ppTex = [0, 1, 2, 3].map(() => makeTex(GW, GH));
     const ppFbo = ppTex.map(t => {
       const fb = gl.createFramebuffer();
       gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
@@ -1393,11 +1392,11 @@ function ensureInit() {
 
 /** Clear ping-pong trail buffers so a restarted playback or second export never blends old frames. */
 function resetTrails() {
-  S.ping = 0;
+  S.ping = [0, 2];
   if (S.backend === 'WEBGPU' && S.gpu) {
     const g = S.gpu;
     const enc = g.device.createCommandEncoder();
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < 4; i++) {
       const pass = enc.beginRenderPass({
         colorAttachments: [{ view: g.ppViews[i], loadOp: 'clear', clearValue: { r: 0, g: 0, b: 0, a: 1 }, storeOp: 'store' }],
       });
@@ -1406,7 +1405,7 @@ function resetTrails() {
     g.device.queue.submit([enc.finish()]);
   } else if (S.backend === 'WEBGL2' && S.gl) {
     const gl = S.gl.gl;
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < 4; i++) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, S.gl.ppFbo[i]);
       gl.clearColor(0, 0, 0, 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -1419,8 +1418,9 @@ function composeFrame(canvasA, canvasB, params) {
   ensureInit();
   if (!S.ready || !S.canvas) return null;
   packUniforms(S.uniformData, params);
-  const readIdx = S.ping;
-  const writeIdx = 1 - S.ping;
+  const pair = params && params.exact ? 1 : 0;
+  const readIdx = S.ping[pair];
+  const writeIdx = readIdx ^ 1;
   const inTrans = !!(params && params.inTrans);
 
   if (S.backend === 'WEBGPU' && S.gpu) {
@@ -1454,7 +1454,7 @@ function composeFrame(canvasA, canvasB, params) {
     p2.end();
 
     dev.queue.submit([enc.finish()]);
-    S.ping = writeIdx;
+    S.ping[pair] = writeIdx;
     return { canvas: S.canvas, backend: 'WEBGPU', width: GW, height: GH };
   }
 
@@ -1504,7 +1504,7 @@ function composeFrame(canvasA, canvasB, params) {
     gl.uniform1i(x.pLocs.texComp, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    S.ping = writeIdx;
+    S.ping[pair] = writeIdx;
     return { canvas: S.canvas, backend: 'WEBGL2', width: GW, height: GH };
   }
 

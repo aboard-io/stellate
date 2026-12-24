@@ -131,7 +131,7 @@ try {
     const exportPass = async () => {
       const hashes = [];
       for (let k = 0; k < 10; k++) {
-        await VE.exactFrame(trailProj, { ...opts(1.7 + k / 30), reset: k === 0 }, canvas);
+        await VE.exactFrame(trailProj, { ...opts(1.9 + k / 24), making: true, reset: k === 0 }, canvas);
         hashes.push(sum());
       }
       return hashes;
@@ -142,10 +142,10 @@ try {
 
     // Cancelled midway via AbortSignal resolves cleanly and leaves engine healthy
     const ac = new AbortController();
-    const cancelP = VE.exactFrame(trailProj, { ...opts(2.1), signal: ac.signal }, canvas);
+    const cancelP = VE.exactFrame(trailProj, { ...opts(2.1), making: true, signal: ac.signal }, canvas);
     ac.abort();
     const cancelRes = await cancelP;
-    await VE.exactFrame(trailProj, { ...opts(1.7), reset: true }, canvas);
+    await VE.exactFrame(trailProj, { ...opts(1.9), making: true, reset: true }, canvas);
     const afterCancelOk = sum() === exp1[0];
 
     return {

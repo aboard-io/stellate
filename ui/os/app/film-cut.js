@@ -5,7 +5,7 @@
 //   film.trim film.split film.place film.ripple     where it is, and how long
 //   film.rate film.source                           its speed and direction, and which part of its film
 //   film.key film.grade film.fx                     what moves, its colour, what is done to it
-// Invariants held across every command: no two clips overlap on a track, no clip extends outside its scene,
+// Held across every command: a trim, a split and a ripple put no clip over another, no clip goes outside its scene,
 // all keys lie inside [0, clipLen], and every numeric field is finite so saved songs open identically.
 // ui/video-engine.js draws all of it. No drawing here.
 (function () {
@@ -252,19 +252,6 @@
       .filter(x => x !== o && (x.layer | 0) === layer)
       .map(x => ({ o: x, ...span(x, all) }))
       .sort((a, b) => a.at - b.at);
-  /** Free non-overlapping interval [lo, hi] around `at` on a layer, or null if occupied.
-   * @param {{ at: number, end: number }[]} sibs @param {number} at @param {number} all */
-  function gapAt(sibs, at, all) {
-    let lo = 0,
-      hi = all;
-    for (const s of sibs) {
-      if (s.end <= at + 1e-6) lo = Math.max(lo, s.end);
-      else if (s.at >= at - 1e-6) hi = Math.min(hi, s.at);
-      else return null; // `at` falls strictly inside another clip
-    }
-    if (hi - at < LEAST - 1e-6) return null;
-    return { lo, hi };
-  }
   /** its movement as keys, so that a cut does not change it @param {Thing} o @param {number} len */
   const keyed = (o, len) => {
     if (o.keys && o.keys.length) return copy(o.keys);
@@ -470,16 +457,9 @@
         if (a.len != null && !fin(a.len)) return false;
         if (a.snap != null && !fin(a.snap)) return false;
         if (a.layer != null && (!Number.isInteger(a.layer) || a.layer < 0 || a.layer >= 4)) return false;
-        const sc = shotAt(c.s, a),
-          o = clip(c, a),
-          all = beatsOf(c.s, a),
-          w = span(o, all);
-        const layer = a.layer != null ? a.layer : o.layer | 0;
-        const at = a.at != null ? clamp(snapped(a.at, a.snap), 0, all - LEAST) : w.at;
-        const sibs = neighbors((sc && sc.objects) || [], o, layer, all);
-        return gapAt(sibs, at, all) !== null;
+        return true;
       },
-      whyNot: why('Move it to a free space inside the scene, on layers 0 to 3'),
+      whyNot: why('Say a beat, a layer from 0 to 3, or a length'),
       tip: 'Move a thing to a beat of its scene, on to another layer (0 is the front), or give it a length in beats. snap: to the nearest so many beats',
       gen: (c, r) => first(c, { at: Math.floor(r() * 4) }),
       run: (c, a) =>
@@ -487,25 +467,18 @@
           const o = l[k],
             all = beatsOf(c.s, a),
             w = span(o, all);
-          const layer = a.layer != null ? a.layer : o.layer | 0;
-          const at = a.at != null ? clamp(snapped(a.at, a.snap), 0, all - LEAST) : w.at;
-          const sibs = neighbors(l, o, layer, all);
-          const gap = gapAt(sibs, at, all);
-          if (!gap) return;
-          const wantWhole =
-            a.len != null ? a.len <= 0 : w.whole && !(a.at != null && at < w.at);
-          const wantLen =
-            a.len != null
-              ? a.len > 0
-                ? Math.max(LEAST, a.len)
-                : gap.hi - at
-              : wantWhole
-                ? gap.hi - at
-                : w.len;
-          const effLen = clamp(wantLen, LEAST, gap.hi - at);
-          o.layer = layer;
+          // (a layer is a stack: words lie over the picture they are about. So a place that is taken is no reason to refuse, or to
+          // cut what is moved. It keeps its length, and stops at the scene's edge)
+          if (a.layer != null) o.layer = a.layer;
+          const wide = a.len != null ? (a.len > 0 ? clamp(a.len, LEAST, all) : 0) : 0;
+          const to = a.at != null ? snapped(a.at, a.snap) : w.at;
+          // what lasts to the end of the scene goes on doing so, unless it is moved earlier
+          const whole = a.len != null ? a.len <= 0 : w.whole && to >= w.at;
+          const len = wide || w.len;
+          const at = clamp(to, 0, whole ? all - LEAST : all - len);
+          const effLen = whole ? all - at : len;
           o.at = round(at);
-          o.len = wantWhole && at + effLen >= all - 1e-6 && gap.hi >= all - 1e-6 ? 0 : round(effLen);
+          o.len = whole ? 0 : round(effLen);
           if (o.keys && o.keys.length) o.keys = clipKeys(o, o.keys, effLen);
         }),
     },

@@ -29,6 +29,85 @@ const opusSamples = (/** @type {Uint8Array} */ data) => {
   const size = mode < 12 ? [480,960,1920,2880][mode & 3] : mode < 16 ? 480 << (mode & 1) : 120 << (mode & 3);
   return size * (code === 0 ? 1 : code === 3 ? data[1] & 63 : 2);
 };
+/** Does an encoder set up like this really code a picture? One that said yes to its settings can still stop at the first one */
+async function codes(/** @type {any} */ cfg, /** @type {number} */ w, /** @type {number} */ h) {
+  let ok = false, bad = false;
+  /** @type {any} */ let e = null;
+  try {
+    e = new W.VideoEncoder({ output: () => { ok = true; }, error: () => { bad = true; } });
+    e.configure(cfg);
+    const f = new W.VideoFrame(new Uint8Array(w * h * 4), { format: 'RGBX', codedWidth: w, codedHeight: h, timestamp: 0 });
+    try { e.encode(f, { keyFrame: true }); } finally { f.close(); }
+    await Promise.race([e.flush(), new Promise(res => setTimeout(res, 3000))]);
+  } catch (x) { bad = true; }
+  try { if (e && e.state !== 'closed') e.close(); } catch (x) { /* closed */ }
+  return ok && !bad;
+}
+/** How many samples an AAC encoder puts before the sound. The browser does not say, and it differs, so a click is coded and looked for */
+async function leadOf(/** @type {any} */ cfg) {
+  const n = 24000, at = 9600, usual = 2112;
+  if (typeof W.AudioDecoder !== 'function') return usual;
+  try {
+    /** @type {any[]} */ const packets = [];
+    /** @type {any} */ let set = null;
+    const e = new W.AudioEncoder({ output: (/** @type {any} */ c, /** @type {any} */ m) => { packets.push(c); if (m && m.decoderConfig) set = set || m.decoderConfig; }, error: () => {} });
+    e.configure(cfg);
+    const x = new Float32Array(n * 2);
+    x[at] = x[n + at] = 0.9;
+    const d = new W.AudioData({ format: 'f32-planar', sampleRate: cfg.sampleRate, numberOfFrames: n, numberOfChannels: 2, timestamp: 0, data: x });
+    e.encode(d);
+    d.close();
+    await e.flush();
+    e.close();
+    let heard = 0, top = 0, where = -1;
+    const back = new W.AudioDecoder({ output: (/** @type {any} */ a) => {
+      const y = new Float32Array(a.numberOfFrames);
+      a.copyTo(y, { planeIndex: 0, format: 'f32-planar' });
+      for (let i = 0; i < y.length; ++i) if (Math.abs(y[i]) > top) { top = Math.abs(y[i]); where = heard + i; }
+      heard += y.length;
+      a.close();
+    }, error: () => {} });
+    back.configure(set);
+    for (const p of packets) back.decode(p);
+    await back.flush();
+    back.close();
+    const lead = where - at;
+    return top > 0.05 && lead >= 0 && lead < 8192 ? lead : usual;
+  } catch (x) { return usual; }
+}
+/** An MP4 whose sound begins after what its encoder put before it, and ends where the song does: an edit list in the sound's
+ * track. The file has its index first, so everything after that is as much further on @param {Uint8Array} file @param {number} lead in samples @param {number} ms */
+function trimmed(file, lead, ms) {
+  const v = new DataView(file.buffer, file.byteOffset, file.byteLength), name = (/** @type {number} */ p) => String.fromCharCode(file[p + 4], file[p + 5], file[p + 6], file[p + 7]);
+  const inside = (/** @type {number} */ p, /** @type {string} */ kind) => { const r = []; for (let q = p + 8, end = p + v.getUint32(p); q + 8 <= end && v.getUint32(q) >= 8; q += v.getUint32(q)) if (name(q) === kind) r.push(q); return r; };
+  let moov = 0;
+  while (moov + 8 <= file.length && name(moov) !== 'moov') { const n = v.getUint32(moov); if (n < 8) return file; moov += n; }
+  if (moov + 8 > file.length) return file;
+  const traks = inside(moov, 'trak'), kindOf = (/** @type {number} */ t) => { const p = inside(inside(t, 'mdia')[0], 'hdlr')[0]; return String.fromCharCode(...file.subarray(p + 16, p + 20)); };
+  const t = traks.find(q => kindOf(q) === 'soun');
+  if (t === undefined) return file;
+  const head = inside(t, 'tkhd')[0], at = head + v.getUint32(head), more = 36, out = new Uint8Array(file.length + more), w = new DataView(out.buffer);
+  for (const q of traks) {
+    const stbl = inside(inside(inside(q, 'mdia')[0], 'minf')[0], 'stbl')[0];
+    for (const p of inside(stbl, 'stco')) for (let k = 0, n = v.getUint32(p + 12); k < n; ++k) v.setUint32(p + 16 + 4 * k, v.getUint32(p + 16 + 4 * k) + more);
+    for (const p of inside(stbl, 'co64')) for (let k = 0, n = v.getUint32(p + 12); k < n; ++k) v.setBigUint64(p + 16 + 8 * k, v.getBigUint64(p + 16 + 8 * k) + BigInt(more));
+  }
+  out.set(file.subarray(0, at));
+  out.set(file.subarray(at), at + more);
+  w.setUint32(moov, v.getUint32(moov) + more);
+  w.setUint32(t, v.getUint32(t) + more);
+  // (the length in the track's heading is how long it is heard: in thousandths, as the writer's film is)
+  if (!file[head + 8]) w.setUint32(head + 28, Math.ceil(ms));
+  w.setUint32(at, more);
+  out.set([101, 100, 116, 115], at + 4); // edts
+  w.setUint32(at + 8, 28);
+  out.set([101, 108, 115, 116], at + 12); // elst
+  w.setUint32(at + 20, 1);
+  w.setUint32(at + 24, Math.ceil(ms));
+  w.setInt32(at + 28, lead);
+  w.setUint32(at + 32, 0x00010000);
+  return out;
+}
 window.S88Host.use({
   encoder: async (/** @type {{ w: number, h: number, fps: number, rate: number, scale?: number, format?: string }} */ o) => {
     if (typeof W.VideoEncoder !== 'function' || typeof W.AudioEncoder !== 'function' || typeof W.VideoFrame !== 'function' || typeof W.AudioData !== 'function')
@@ -51,6 +130,9 @@ window.S88Host.use({
     }
     if (!ac) return { why: 'This browser codes no sound for a film here (Opus or AAC)' };
     const useMp4 = !!(MP4_V[vc.id] && MP4_A[ac.id]) && (reqFmt === 'mp4' || (reqFmt === 'auto' && vc.id === 'V_MPEG4/ISO/AVC' && ac.id === 'A_AAC'));
+    if (reqFmt === 'mp4' && !useMp4) return { why: 'This browser cannot write an MP4. Choose WebM' };
+    if (vc.fallbackCfg && !await codes(vc.cfg, w, h)) { vc.cfg = vc.fallbackCfg; vc.fallbackCfg = null; }
+    const lead = useMp4 && ac.id === 'A_AAC' ? await leadOf(ac.cfg) : 312;
     /** @type {any} */ let mp4Lib = null; if (useMp4) try { mp4Lib = await muxer(); } catch (e) { return { why: String(e && /** @type {any} */ (e).message || e) }; }
     const isWebm = !useMp4 && Mkv.webm({ codec: vc.id }, { codec: ac.id });
     /** @type {{ track: number, ms: number, us: number, dur: number, key: boolean, data: Uint8Array, meta?: any, discardNs?: number }[]} */ const chunks = [];
@@ -122,16 +204,18 @@ window.S88Host.use({
           const alist = chunks.filter(c => c.track === 2).sort((a, b) => a.us - b.us);
           const vdef = Math.round(1e6 / fps);
           vlist.forEach((c, i) => {
-            const meta = i === 0 ? (vmeta || c.meta || (vpriv ? { decoderConfig: { codec: vc.cfg.codec, codedWidth: w, codedHeight: h, description: vpriv } } : undefined)) : undefined;
+            // (VP9 in an MP4 has to say its colours, which not every browser does)
+            const made = (vmeta || c.meta || {}).decoderConfig, meta = i ? undefined : { decoderConfig: { codec: vc.cfg.codec, codedWidth: w, codedHeight: h, ...(vpriv ? { description: vpriv } : {}), ...made, ...(vc.id === 'V_VP9' && !(made && made.colorSpace) ? { colorSpace: { primaries: 'bt709', transfer: 'bt709', matrix: 'bt709', fullRange: false } } : {}) } };
             mux.addVideoChunkRaw(c.data, c.key ? 'key' : 'delta', c.us, c.dur || vdef, meta);
           });
           alist.forEach((c, i) => {
-            const meta = i === 0 ? (ameta || c.meta || (head ? { decoderConfig: { codec: ac.cfg.codec, numberOfChannels: 2, sampleRate: rate, description: head } } : undefined)) : undefined;
+            const made = (ameta || c.meta || {}).decoderConfig, meta = i ? undefined : { decoderConfig: { codec: ac.cfg.codec, numberOfChannels: 2, sampleRate: rate, ...made, ...(head ? { description: head } : {}) } };
             const dur = c.dur || (ac.id === 'A_OPUS' ? Math.round(opusSamples(c.data) * 1e6 / 48000) : Math.round(1024 * 1e6 / rate));
             mux.addAudioChunkRaw(c.data, 'key', c.us, dur, meta);
           });
           mux.finalize();
-          return { bytes: new Uint8Array(target.buffer), mime: 'video/mp4', ext: 'mp4', frames, packets };
+          const before = ac.id === 'A_OPUS' ? head[10] | head[11] << 8 : lead;
+          return { bytes: trimmed(new Uint8Array(target.buffer), before, samples * 1000 / rate), mime: 'video/mp4', ext: 'mp4', frames, packets };
         }
         const skip = ac.id === 'A_OPUS' && head ? (head[10] | head[11] << 8) : 0;
         if (ac.id === 'A_OPUS') {

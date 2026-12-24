@@ -223,13 +223,14 @@ module.exports = (H, assert) => {
         for (const [k, v] of Object.entries(val)) checkFinite(v, path + '.' + k);
       }
     };
-    const assertInvariants = stepLabel => {
+    let piled = 0;
+    const assertInvariants = (stepLabel, cmd) => {
       const s = song();
       const sc = s.film.scenes[0];
       const all = Math.max(1, sc.bars || 4) * 4;
       const list = sc.objects || [];
       checkFinite(sc, stepLabel);
-      // Group by track (layer 0..3) and verify bounds, non-overlap, and keys inside clip.
+      // Group by track (layer 0..3) and verify bounds, what lies over what, and keys inside clip.
       const byLayer = [[], [], [], []];
       for (const o of list) {
         assert(Number.isInteger(o.layer) && o.layer >= 0 && o.layer < 4, stepLabel + ': bad layer ' + o.layer);
@@ -248,15 +249,14 @@ module.exports = (H, assert) => {
         }
         byLayer[o.layer].push(w);
       }
+      let over = 0;
       for (let l = 0; l < 4; l++) {
         byLayer[l].sort((a, b) => a.at - b.at);
-        for (let i = 1; i < byLayer[l].length; i++) {
-          assert(
-            byLayer[l][i - 1].end <= byLayer[l][i].at + 1e-6,
-            stepLabel + ': overlap on layer ' + l + ': ' + byLayer[l][i - 1].end + ' > ' + byLayer[l][i].at
-          );
-        }
+        for (let i = 1; i < byLayer[l].length; i++) if (byLayer[l][i - 1].end > byLayer[l][i].at + 1e-6) over++;
       }
+      // (only a thing that is placed may come to lie over another)
+      if (!piled && cmd !== 'film.place') assert(!over, stepLabel + ': put one clip over another');
+      piled = over;
     };
 
     const cmds = ['film.trim', 'film.split', 'film.place', 'film.ripple', 'film.rate', 'film.source', 'film.key', 'film.grade', 'film.fx', 'film.set'];
@@ -337,7 +337,7 @@ module.exports = (H, assert) => {
       const after = JSON.stringify(M.song);
       if (res !== false && after !== before) {
         succeeded++;
-        assertInvariants('step ' + step + ' ' + cmd);
+        assertInvariants('step ' + step + ' ' + cmd, cmd);
         Doc.undo();
         assert.strictEqual(JSON.stringify(M.song), before, 'undo mismatch after ' + cmd + ' at step ' + step);
         Doc.redo();

@@ -55,7 +55,7 @@ window.S88Rooms.made.export = async (el, g) => {
 
   // ======================================================================= making it
   async function start() {
-    if (job && job.busy) return stop(); const f = files(); if (!f.length) return; const mine = job = { busy: true, p: 0, words: 'Getting ready', out: [], stop: false, tell: null }; paint();
+    if (job && job.busy) return stop(); const f = files(); if (!f.length) return; const mine = job = { busy: true, p: 0, words: 'Getting ready', out: [], stop: false, tell: null, off: new AbortController() }; paint();
     const tell = (p, w) => { mine.p = p; if (w) mine.words = w; if (mine.tell) mine.tell(); }, r0 = { ...range(), format: o.format, rate: o.rate, tail: o.tail, bext: o.bext, stemsThroughMaster: o.stemsThroughMaster }, hasAudio = o.mix || o.stems || o.midi, other = async what => { const r = await X.ask({ ...r0, ...what }); if (r.error) throw new Error(r.error); mine.out.push(r); }, both = hasAudio && o.video ? 0.4 : 1;
     try {
       if (hasAudio) { const r = await X.ask({ ...r0, mix: o.mix, stems: o.stems, midi: o.as === 'xml' ? '' : o.midi, musicxml: o.as === 'midi' ? '' : o.midi, split: o.as !== 'xml' && o.split }, { progress: p => tell(p * both, 'Making the sound') }); if (r.error) throw new Error(r.error); if (r.name) mine.out.push(r); else mine.stop = true; }
@@ -66,7 +66,7 @@ window.S88Rooms.made.export = async (el, g) => {
     } catch (e) { mine.error = String(e && e.message || e); }
     mine.busy = false; if (mine.tell) mine.tell(true); else g.say(mine.error ? 'The export stopped: ' + mine.error : mine.out.length ? 'Saved ' + mine.out.map(x => x.name).join(' and ') : 'The export was stopped');
   }
-  const stop = () => { if (!job) return; job.stop = true; if (C.when('song.exportStop')) C.exec('song.exportStop'); };
+  const stop = () => { if (!job) return; job.stop = true; job.off.abort(); if (C.when('song.exportStop')) C.exec('song.exportStop'); };
   /** the song's video with its sound: every frame drawn at the bar the sound is at, as fast as it can be */
   async function film(mine, r0, tell) {
     tell(0, 'Loading the video'); await window.S88Rooms.need('os/host/encoder.js'); g.X.videoMods(); for (let i = 0; i < 200 && !ready(); ++i) await wait(100); if (!ready()) throw new Error('the video did not load');
@@ -75,13 +75,14 @@ window.S88Rooms.made.export = async (el, g) => {
     const au = await new OfflineAudioContext(2, 1, 48000).decodeAudioData(await blob.arrayBuffer()), L = au.getChannelData(0), R = au.numberOfChannels > 1 ? au.getChannelData(1) : L, block = 48000 / FPS, n = Math.ceil(au.length / block), enc = await window.S88Host.encoder({ w: W, h: H, fps: FPS, rate: 48000, scale: 1, format: o.videoFormat || 'auto' }); if (enc.why) throw new Error(enc.why);
     const VE = window.S88VideoEngine, cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true }); cv.width = W; cv.height = H;
     const v = g.X.film, clock = x => barSecs(song, x); let q = 0, missing = false;
-    const draw = async (k, bar, l, r) => { let e = 0; for (let i = 0; i < l.length; i += 4) e = Math.max(e, Math.abs(l[i]), Math.abs(r[i])); await VE.exactFrame(proj, { secs: clock, selScene: 0, selObjId: '', scrubFrac: 0, syncPlayhead: true, playing: true, songBar: bar, previewTrans: null, lyrics: window.S88Video.lyrics(song, bar), audio: { cv: window.S88NewSchool.clock(song, bar), level: clamp(e, 0, 1), scope: l, bins: bands(l), bpm: song.bpm } }, cv); };
+    const draw = async (k, bar, l, r) => { let e = 0; for (let i = 0; i < l.length; i += 4) e = Math.max(e, Math.abs(l[i]), Math.abs(r[i])); await VE.exactFrame(proj, { making: true, signal: mine.off.signal, reset: k === 0, secs: clock, selScene: 0, selObjId: '', scrubFrac: 0, syncPlayhead: true, playing: true, songBar: bar, previewTrans: null, lyrics: window.S88Video.lyrics(song, bar), audio: { cv: window.S88NewSchool.clock(song, bar), level: clamp(e, 0, 1), scope: l, bins: bands(l), bpm: song.bpm } }, cv); };
     v.on = true; // (the pictures have one clock. It is the film's until the film is done, so the drawer's stage waits)
     try {
       for (let i = 0; (missing = !proj.scenes.map(x => VE.sceneReady(x)).every(Boolean)) && i < 200; ++i) { if (mine.stop) return null; tell(0.3, 'Loading the pictures'); await wait(100); }
       for (let k = 0; k < n; ++k) { if (mine.stop) return null; const t = k / FPS; while (q < at.length - 2 && at[q + 1] <= t) q++; const bar = Math.min(b - 0.001, a + (q + clamp((t - at[q]) / (at[q + 1] - at[q] || 1), 0, 1)) / 4); const l = new Float32Array(block), r = new Float32Array(block); l.set(L.subarray(k * block, (k + 1) * block)); r.set(R.subarray(k * block, (k + 1) * block));
         await draw(k, bar, l, r); enc.frame(new Uint8Array(c.getImageData(0, 0, W, H).data.buffer), k); enc.audio(l, r); await enc.ready(); if (k % 10 === 0) tell(0.3 + 0.7 * k / n, 'Drawing the video'); }
-      const out = await enc.end(n * 1000 / FPS), name = wav.replace(/\.\w+$/, '') + '.' + out.ext, file = new Blob([out.bytes], { type: out.mime }); window.S88Host.download(name, out.bytes, out.mime); return { name, blob: file, frames: n, missing };
+      const out = await enc.end(n * 1000 / FPS), name = wav.replace(/\.\w+$/, '') + '.' + out.ext; if (mine.stop) return null; const file = new Blob([out.bytes], { type: out.mime }); window.S88Host.download(name, out.bytes, out.mime); return { name, blob: file, frames: n, missing };
+    } catch (e) { if (mine.stop) return null; throw e; // (stopped in the middle of a picture)
     } finally { v.on = false; enc.close(); }
   }
   const ready = () => !!(window.S88Video && window.S88VideoEngine && window.S88NewSchool && (() => { try { return window.S88Video.project().scenes.length; } catch (e) { return 0; } })()), barSecs = (s, bar) => { const m = M.tempoMap(s); return m ? bar >= all() ? m.secs : m.at(bar * 16) : bar * 240 / (s.bpm || 120); };

@@ -460,13 +460,15 @@ function buildTestMp4(opts) {
     /not an MP4|cannot read/i
   );
 
-  // Valid file when browser refuses room throws clear actionable message and leaves IDB clean
+  // A good film that the browser will not keep is held while the page is open, and says that it is
   const validFilm2 = buildTestMp4({ frames: 16, scale: 30, step: 1 });
-  await assert.rejects(
-    () => F.add(validFilm2, 'TooBig.mp4'),
-    /Not enough browser storage.*Remove older films or use a smaller file/
-  );
-  assert.equal((await F.mine()).length, 1, 'refused film not added to mine()');
+  const held = await F.add(validFilm2, 'TooBig.mp4');
+  assert.equal(held.session, true, 'it is said that it will not be kept');
+  assert.ok(await F.film(held.ref).exact(0.1, 1), 'it plays all the same');
+  assert.equal((await F.mine()).length, 2);
+  const along = await F.pack({ film: { scenes: [{ objects: [{ kind: 'CLIP', clip: held.ref }] }] } });
+  assert.equal(along.footage.length, 1, 'it goes along in the song\'s file');
+  await F.remove(held.ref);
 
   // pack() and unpack() when browser refuses room: falls back to session memory and warns user
   quotaFail = false;

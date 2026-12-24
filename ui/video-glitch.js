@@ -387,11 +387,13 @@
   }
 
   /** @typedef {{ playLast: Uint8ClampedArray | null, playStep: number, playInFlight: number,
-   *   exactData: Uint8ClampedArray | null, exactStep: number, exactHash: number,
+   *   exact: Map<string, Uint8ClampedArray>, exactStep: number,
    *   exactPending: Promise<any> | null, exactWantStep: number, syncInst: any, syncStep: number,
    *   syncLast: Uint8ClampedArray | null }} PlugSlot */
   /** @type {Map<string, PlugSlot>} */
   const plugged = new Map();
+  /** how many finished pictures one glitch keeps while a film is made: as far back as any glitch looks */
+  const EXACT_KEPT = 72;
   /** @type {Set<() => void>} */
   const exactCancelers = new Set();
 
@@ -406,9 +408,8 @@
         playLast: null,
         playStep: -1,
         playInFlight: 0,
-        exactData: null,
+        exact: new Map(),
         exactStep: -1,
-        exactHash: 0,
         exactPending: null,
         exactWantStep: -1,
         syncInst: null,
@@ -520,9 +521,10 @@
           Math.round((targetInp.t || 0) * 10000) ^
           Math.round((typeof targetInp.drive === 'number' ? targetInp.drive : 1) * 1000)) >>>
         0;
-      if (m.exactData && m.exactStep === q.step && m.exactHash === inHash) {
-        return blit(m.exactData);
-      }
+      // (a wipe asks for the glitched picture at several steps in turn, so more than the last one is kept)
+      // (two moments can fall in one step, with a picture each)
+      const what = q.step + ' ' + inHash, had = m.exact.get(what);
+      if (had) return blit(had);
       if (m.exactPending && m.exactWantStep === q.step) {
         if (q.wait) q.wait(m.exactPending);
         return null;
@@ -600,11 +602,12 @@
         exactCancelers.add(cancel);
         inflight.set(lastId, reply => {
           if (reply && reply.ok && !reply.dropped && reply.data) {
-            m.exactData = new Uint8ClampedArray(reply.data);
+            const data = new Uint8ClampedArray(reply.data);
+            m.exact.set(what, data);
+            if (m.exact.size > EXACT_KEPT) m.exact.delete(/** @type {string} */ (m.exact.keys().next().value));
             m.exactStep = q.step;
-            m.exactHash = inHash;
             // Keep playback last-good frame aligned with exact settled frame!
-            m.playLast = m.exactData;
+            m.playLast = data;
             m.playStep = q.step;
           }
           finish();
@@ -662,7 +665,7 @@
       m.exactPending = null;
       m.exactWantStep = -1;
       m.exactStep = -1;
-      m.exactData = null;
+      m.exact.clear();
     }
     if (workerTransport) {
       workerTransport.post({ id: ++msgSeq, type: 'reset' });

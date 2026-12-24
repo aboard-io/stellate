@@ -1790,16 +1790,19 @@ function throughFx(g, obj, p, own, sceneBeat, sec, audio, draw) {
         kind: 'effect', id: f.type, settings: f.set, seed: f.seed || 1, key: obj.id, step,
         exact: isExact, sync: isSync, wait: p => rt.missing && rt.missing.push(p),
         inputs: n => {
-          const c = n === step ? low : ground(lowCanvas('past')), held = rt.missing ? rt.missing.length : 0;
-          if (n !== step) {
+          // (in an export each step has one picture, the one at its own time. Were it drawn at the time of whoever asks, what the
+          // glitch remembers would go by the order they asked in, and the film would not be the same twice)
+          const own1 = n !== step || isExact;
+          const c = own1 ? ground(lowCanvas('past')) : low, held = rt.missing ? rt.missing.length : 0;
+          if (own1) {
             const wasT = rt.timeSec;
             const back = own.here - n / 30 / per;
             rt.timeSec = Math.max(0, sec - back * per);
             try { draw(c.ctx, back); } finally { rt.timeSec = wasT; }
           }
           if (rt.missing && rt.missing.length > held) return null;
-          const back = n === step ? 0 : own.here - n / 30 / per;
-          const driveAt = n === step ? k : driven(f, { ...own, here: Math.max(0, own.here - back) }, Math.max(0, sceneBeat - back), audio);
+          const back = own1 ? own.here - n / 30 / per : 0;
+          const driveAt = !own1 ? k : driven(f, { ...own, here: Math.max(0, own.here - back) }, Math.max(0, sceneBeat - back), audio);
           return { a: GL.read(c), t: n, drive: driveAt };
         },
       });
@@ -2221,14 +2224,15 @@ function drawScenes(proj, opts, state, audio, nowMs) {
     // (a mosh goes by thirtieths of a second, whatever the page's own rate)
     const step = Math.floor(into * 30 + 1e-6), of = Math.max(1, Math.floor(all * 30));
     low = {
-      a: () => onto('a', sceneA),
-      b: () => onto('b', sceneB),
+      a: () => onto('changeA', sceneA),
+      b: () => onto('changeB', sceneB),
       step, of,
       key: 'change:' + sc.id + ':' + clock.start + ':' + JSON.stringify(state.trans),
       // Outgoing scene A keeps moving past frac 1.0 during the transition.
-      from: k => onto('a', g => sceneA(g, Math.max(0, state.prevFrac + (k - step) / 30 / wasSecs)), startSec + k / 30),
-      first: () => onto('a', g => sceneA(g, 1), startSec),
-      at: k => onto('past', g => sceneB(g, Math.min(1, k / of) * state.transBars / len), startSec + k / 30),
+      from: k => onto('changeA', g => sceneA(g, Math.max(0, state.prevFrac + (k - step) / 30 / wasSecs)), startSec + k / 30),
+      first: () => onto('changeA', g => sceneA(g, 1), startSec),
+      // (canvases of its own: what is in the scenes may be glitched too, on 'fx', 'past' and 'out')
+      at: k => onto('changeB', g => sceneB(g, Math.min(1, k / of) * state.transBars / len), startSec + k / 30),
     };
   }
   compositeTransition(rt.ctxM, rt.bufA, rt.bufB, state.trans, state.transProg, low);
@@ -2270,27 +2274,31 @@ async function exactFrame(proj, opts, canvas) {
   const audio = (opts && opts.audio) || { level: 0, bpm: 120 }, state = stateOf(proj, opts);
   const secs = (opts && opts.secs) || plainClock(audio).secs;
   const bar = (opts && opts.songBar) || 0;
-  if ((opts && opts.reset) || bar <= rt.lastExactBar) {
-    resetTrails();
-    if (opts && opts.reset && root.S88VideoGlitch && root.S88VideoGlitch.forget) root.S88VideoGlitch.forget();
+  // (a film that is being made, making: true, has an afterglow of its own. The room asks for a frame like this too, for a stage
+  // that stands still, and that is a picture on the stage)
+  if (opts && opts.making) {
+    if (opts.reset || bar <= rt.lastExactBar) resetTrails();
+    if (opts.reset && root.S88VideoGlitch && root.S88VideoGlitch.forget) root.S88VideoGlitch.forget();
+    rt.lastExactBar = bar;
   }
-  rt.lastExactBar = bar;
-  rt.timeSec = secs((state.start || 0) + state.localFrac * Math.max(1, proj.scenes[state.sceneIdx].bars || 4));
-  let pre = false;
+  const timeSec = secs((state.start || 0) + state.localFrac * Math.max(1, proj.scenes[state.sceneIdx].bars || 4));
   const onAbort = () => cancelExport();
   if (signal) signal.addEventListener('abort', onAbort, { once: true });
   try {
-    rt.exact = true;
     for (let i = 0; i < 2000; ++i) {
       if (signal && signal.aborted) return null;
-      rt.missing = [];
-      pre = drawScenes(proj, opts, state, audio, rt.timeSec * 1000);
-      if (!rt.missing.length) break;
-      await Promise.all(rt.missing);
+      // The room's own stage draws with these same canvases while this waits, at a size of its own. So each try sets
+      // everything out again, and nothing is left set while it waits
+      ensureBuffers(SIZES[0]);
+      rt.timeSec = timeSec;
+      rt.exact = true;
+      const missing = rt.missing = [], pre = drawScenes(proj, opts, state, audio, timeSec * 1000);
+      rt.missing = null;
+      if (!missing.length) return renderFrame(proj, { ...opts, exact: true, _pre: pre }, canvas, null);
+      rt.exact = false;
+      await Promise.all(missing);
     }
-    if (signal && signal.aborted) return null;
-    rt.missing = null;
-    return renderFrame(proj, { ...opts, exact: true, _pre: pre }, canvas, null);
+    throw new Error('A picture of the film did not come');
   } finally {
     if (signal) signal.removeEventListener('abort', onAbort);
     rt.missing = null;
@@ -2321,6 +2329,7 @@ function renderFrame(proj, opts, targetCanvas, miniCanvas) {
       trans: state.trans,
       progress: state.transProg || 0,
       master,
+      exact: exact && !!opts.making,
       audioLevel: clamp(Number(audio.level || 0), 0, 1),
     });
   }

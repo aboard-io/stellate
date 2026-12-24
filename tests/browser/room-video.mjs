@@ -254,6 +254,14 @@ try {
   assert.equal(await p.locator('.v-what').textContent(), 'My holiday');
   assert.equal(await key('shelf').inputValue(), 'Yours');
   assert.equal(await p.locator('.v-card').count(), 2);
+  // one that is in the song stays; another goes, on the second press
+  const own = p.locator('.v-own'), forget = name => own.filter({ hasText: name }).locator('.v-forget');
+  await forget('My holiday').click();
+  assert.match(await p.locator('.say').textContent(), /is in this song/);
+  await forget('Second').click();
+  assert.equal(await own.count(), 2);
+  await forget('Second').click();
+  await p.waitForFunction(() => document.querySelectorAll('.v-own').length === 1);
   assert.equal(f.scenes[1].objects.filter(x => x.clip?.startsWith('own:')).length, 1);
   await reversible('source end', () => key('to').press('PageDown'));
   await reversible('reverse sound with picture', () => key('Backwards').click());
