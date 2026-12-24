@@ -833,11 +833,11 @@ function create(urlOrOpts, more) {
       stopSse = watchLive(h, { after: lastSeq, retryMs: cOpts.retryMs });
     };
 
-    // (the address as a page writes it, `/atlas`, is of the page's own server)
+    // (the address as a page writes it, `atlas/` or `/atlas`, is of the page's own server)
     const httpBase = () => {
       if (/^https?:\/\//i.test(base)) return base;
-      const at = typeof location !== 'undefined' && /^https?:$/.test(location.protocol) ? location.origin : '';
-      return at && base.startsWith('/') ? at + base : '';
+      if (typeof location === 'undefined' || !/^https?:$/.test(location.protocol)) return '';
+      return new URL(base, location.href).href.replace(/\/$/, '');
     };
 
     const wsUrl = () => {

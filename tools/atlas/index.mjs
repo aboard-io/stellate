@@ -32,8 +32,9 @@ const DEEP_BYTE_CAP = 48000;
 export const IMAGE_EXTS = new Set(['svg', 'png', 'webp', 'jpg', 'jpeg', 'gif', 'ico']);
 export const DATA_EXTS = new Set(['json', 'mid', 'midi', 'wasm', 'bin', 'ttf', 'woff2', 'wav', 'mp3', 'ogg', 'npz', 'als', 'webmanifest']);
 const TEXT_DATA_EXTS = new Set(['json', 'webmanifest']);
-const SCAN_EXTS = new Set(['js', 'mjs', 'cjs', 'ts', 'tsx', 'jsx', 'cpp', 'cc', 'cxx', 'c', 'h', 'hpp', 'mm', 'spl', 'md', 'css', 'py', 'html', 'sh', 'cmake', 'yml', 'yaml', 'inc']);
+const SCAN_EXTS = new Set(['go', 'rs', 'java', 'kt', 'swift', 'cs', 'rb', 'proto', 'js', 'mjs', 'cjs', 'ts', 'tsx', 'jsx', 'cpp', 'cc', 'cxx', 'c', 'h', 'hpp', 'mm', 'spl', 'md', 'css', 'py', 'html', 'sh', 'cmake', 'yml', 'yaml', 'inc']);
 const TEXT_EXTS = new Set([
+  'go', 'rs', 'java', 'kt', 'swift', 'cs', 'rb', 'proto',
   'js', 'mjs', 'cjs', 'ts', 'tsx', 'jsx', 'cpp', 'cc', 'cxx', 'c', 'h', 'hpp', 'mm', 'inc',
   'spl', 'md', 'txt', 'css', 'html', 'svg', 'xml', 'py', 'sh', 'cmake', 'tsv', 'csv',
   'json', 'webmanifest', 'yml', 'yaml', 'conf', 'service', 'license', 'gitignore', 'editorconfig',
@@ -52,6 +53,64 @@ const roleOf = rel => {
   const top = rel.split('/', 1)[0], hit = ROLES.find(q => q.dirs.includes(top));
   return hit || (!rel.includes('/') && (/\.(md|txt)$/.test(rel) || rel === 'LICENSE') ? ROLES[4] : ROLES[2]);
 };
+/** The kinds of file in a repository that says nothing about itself (no products/products.json). They are told from the file's own path, as
+ * tests and documents sit beside the code they are for in most of them. */
+export const PLAIN_ROLES = [
+  { id: 'code', name: 'Code', color: '#7fa6d6', main: true, dirs: [] },
+  { id: 'vendor', name: 'Third party', color: '#e29a72', main: true, dirs: [] },
+  { id: 'data', name: 'Settings and data', color: '#cdb565', main: false, dirs: [] },
+  { id: 'tests', name: 'Tests', color: '#86bf98', main: false, dirs: [] },
+  { id: 'docs', name: 'Docs', color: '#b59dcf', main: false, dirs: [] },
+];
+const VENDORED = /(^|\/)(vendor|third_party|thirdparty|node_modules)\//i;
+const TESTING = /(^|\/)(tests?|testdata|__tests__|specs?|e2e|fixtures|testing)\/|[._-](test|spec)s?\.[a-z]+$/i;
+const PROSE = /(^|\/)(docs?|documentation|licenses)\/|\.(md|mdx|rst|adoc|txt)$|(^|\/)(licen[cs]e|notice|readme|authors|copying|changelog|contributing)[^/]*$/i;
+const SETTINGS = /\.(json|ya?ml|toml|ini|cfg|conf|lock|sum|mod|work|xml|csv|tsv|pem|key|crt|svg|png|jpe?g|gif|webp|ico|woff2?|ttf|bin|wasm)$|(^|\/)\.[^/]+$|(^|\/)OWNERS(_ALIASES)?$/i;
+/** @param {string} rel */
+export function plainRole(rel) {
+  const id = VENDORED.test(rel) ? 'vendor' : TESTING.test(rel) ? 'tests' : PROSE.test(rel) ? 'docs' : SETTINGS.test(rel) ? 'data' : 'code';
+  return PLAIN_ROLES.find(q => q.id === id);
+}
+const LOOSE = 'Top files';
+const MOST_GROUPS = 24;
+/** The first level of a repository that says nothing about itself: its own folders. A folder that has most of the files is no level at all,
+ * so the largest is opened into its own folders while it has over a third of the files and there is room for them. Gives file -> folder.
+ * @param {string[]} files */
+export function folderGroups(files) {
+  /** @type {Map<string, string[]>} */ const groups = new Map();
+  const put = (/** @type {string} */ k, /** @type {string} */ f) => { const l = groups.get(k); if (l) l.push(f); else groups.set(k, [f]); };
+  for (const f of files) put(f.includes('/') ? f.slice(0, f.indexOf('/')) : LOOSE, f);
+  /** the folders directly in one, past those that hold a single folder and nothing else */
+  const split = (/** @type {string} */ dir) => {
+    for (let at = dir; ;) {
+      /** @type {Map<string, string[]>} */ const l = new Map();
+      for (const f of groups.get(dir) || []) {
+        const rest = f.slice(at.length + 1), i = rest.indexOf('/'), k = i < 0 ? '' : at + '/' + rest.slice(0, i), was = l.get(k);
+        if (was) was.push(f);
+        else l.set(k, [f]);
+      }
+      if (l.size !== 1 || l.has('')) return l;
+      at = [...l.keys()][0];
+    }
+  };
+  for (let n = 0; n < 6; ++n) {
+    const next = [...groups].filter(([k, l]) => k !== LOOSE && l.length > files.length * 0.34).sort((a, b) => b[1].length - a[1].length)
+      .map(([k]) => /** @type {[string, Map<string, string[]>]} */ ([k, split(k)])).find(([, l]) => l.size > 1);
+    if (!next) break;
+    const [dir, parts] = next, room = MOST_GROUPS - groups.size;
+    // (where there are too many to stand on the first level, the largest do, and the rest stay together under the folder's own name)
+    const own = [...parts].filter(([k]) => k).sort((a, b) => b[1].length - a[1].length || (a[0] < b[0] ? -1 : 1)).slice(0, Math.max(0, room));
+    if (!own.length) break;
+    groups.delete(dir);
+    for (const [k, l] of own) groups.set(k, l);
+    const left = [...parts].filter(([k]) => !own.some(q => q[0] === k)).flatMap(([, l]) => l);
+    if (left.length) groups.set(dir, left);
+    if (left.length > files.length * 0.34) break;
+  }
+  const out = new Map();
+  for (const [k, l] of groups) for (const f of l) out.set(f, k);
+  return out;
+}
 const PRODUCT_COLOR = '#a5a49c';
 /** The other ways to lay the first level, each one more small chunk over the same parts: for a tall window, and turned about (kind, then product). */
 export const VIEWS = ['system~tall', 'system~kind', 'system~kind~tall'];
@@ -107,6 +166,9 @@ function hasTextContent(relPath) {
   const base = path.basename(relPath);
   return base === 'CMakeLists.txt' || base === 'LICENSE' || base === '_headers' || base === '.gitignore' || base === '.editorconfig';
 }
+
+/** Whether a file whose name says nothing of it (Makefile, OWNERS, Dockerfile) is text: no zero byte in the first of it @param {Buffer} b */
+const looksLikeText = b => b.length > 0 && !b.subarray(0, 8000).includes(0);
 
 /** Verify a path resolves inside realRoot, blocking symlinks escaping the repository. */
 function isInsideRoot(absPath, realRoot) {
@@ -257,6 +319,22 @@ function scanMarkdown(lines) {
   return kept.length > 1 || kept[0]?.level < 9 ? kept : [];
 }
 
+/** how a thing is declared in the languages that are read a line at a time: its name, and what it is @type {Record<string, Array<[RegExp, string]>>} */
+const DECLARED = (() => {
+  const java = /** @type {Array<[RegExp, string]>} */ ([
+    [/^ {0,4}(?:(?:public|private|protected|internal|abstract|final|static|sealed|open|data|partial)\s+)*(?:class|interface|enum|record|struct|object|protocol|extension|actor)\s+(\w+)/, 'class'],
+    [/^\s{0,8}(?:@\w+\s+)*(?:(?:public|private|protected|internal|override|static|final|suspend|open|async|virtual|mutating)\s+)*(?:fun|func)\s+(?:<[^>]*>\s*)?(\w+)/, 'function'],
+    [/^\s{2,8}(?:(?:public|private|protected|internal|static|final|override|async|virtual|abstract|synchronized)\s+)+[\w<>[\],.? ]+\s(\w+)\s*\([^;]*$/, 'function'],
+  ]);
+  return {
+    go: [[/^func\s+(?:\([^)]*\)\s*)?(\w+)/, 'function'], [/^type\s+(\w+)/, 'class'], [/^(?:var|const)\s+(\w+)/, 'const']],
+    rs: [[/^\s{0,8}(?:pub(?:\([^)]*\))?\s+)?(?:(?:async|const|unsafe|extern(?:\s+"[^"]*")?)\s+)*fn\s+(\w+)/, 'function'], [/^(?:pub(?:\([^)]*\))?\s+)?(?:struct|enum|trait|union|type|mod)\s+(\w+)[^;]*$/, 'class']],
+    rb: [[/^\s{0,6}(?:class|module)\s+([\w:]+)/, 'class'], [/^\s{0,8}def\s+([\w.?!=]+)/, 'function']],
+    proto: [[/^(?:message|enum|service)\s+(\w+)/, 'class'], [/^\s+rpc\s+(\w+)/, 'function']],
+    java, kt: java, swift: java, cs: java,
+  };
+})();
+
 /**
  * Cheap single-pass symbol scanner for js/mjs/ts/cpp/h/spl/md.
  * Returns [{ name, kind, line, endLine }] with 0-based line numbers.
@@ -324,6 +402,18 @@ export function scanSymbols(text, relPath) {
         const nm = m[1];
         if (!ctrl.has(nm) && (l.includes('{') || (i + 1 < lines.length && lines[i + 1].trimStart().startsWith('{')))) {
           add(nm, 'function', i);
+        }
+      }
+    }
+  } else if (DECLARED[ext]) {
+    for (let i = 0; i < lines.length; ++i) {
+      const l = lines[i];
+      if (!l || l.length > 400) continue;
+      for (const [rx, kind] of DECLARED[ext]) {
+        const m = rx.exec(l);
+        if (m) {
+          if (m[1] !== '_') add(m[1], kind, i);
+          break;
         }
       }
     }
@@ -400,12 +490,14 @@ function readImageDimensions(absPath, ext) {
   return {};
 }
 
+const isTest = rel => rel.startsWith('tests/') || TESTING.test(rel);
+
 /** Scan test files for referenced repo paths and basenames. */
 function collectTestRefs(files, root, textCache) {
   const testedPaths = new Set();
   const testedByName = new Map(); // basename -> Set<testRel>
   for (const rel of files) {
-    if (!rel.startsWith('tests/') && !/\.test\.[a-z]+$/.test(rel)) continue;
+    if (!isTest(rel)) continue;
     const ext = extOf(rel);
     if (!TEXT_EXTS.has(ext) && ext !== '') continue;
     let text = textCache.get(rel);
@@ -450,7 +542,7 @@ function numbered(kids) {
   const stem = /^\D*(?=\d)/.exec(kids[0].name)?.[0];
   return stem !== undefined && kids.every(k => k.name.startsWith(stem) && /\d/.test(k.name[stem.length] || ''));
 }
-function compareByName(a, b) {
+export function compareByName(a, b) {
   const by = natural.compare(a.name, b.name);
   if (by) return by;
   return a.sortKey < b.sortKey ? -1 : a.sortKey > b.sortKey ? 1 : a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
@@ -470,7 +562,7 @@ function bucketLabel(first, last) {
  * Partition any container with > GROUP_FANOUT direct children into alphabetical groups
  * so no single container level ever exceeds chunk node or byte limits.
  */
-function bucketOverflow(node, nodesMap) {
+export function bucketOverflow(node, nodesMap) {
   if (node.children.length > GROUP_FANOUT) {
     const sorted = node.children;
     const count = Math.ceil(sorted.length / GROUP_TARGET);
@@ -479,7 +571,8 @@ function bucketOverflow(node, nodesMap) {
     for (let k = 0; k < count; ++k) {
       const slice = sorted.slice(k * per, (k + 1) * per);
       if (!slice.length) continue;
-      const label = bucketLabel(slice[0].name, slice[slice.length - 1].name);
+      // (three letters say where one is in the alphabet, and nothing of where one is in an order: that needs the names)
+      const label = node.ordered ? `${slice[0].name} \u2013 ${slice[slice.length - 1].name}` : bucketLabel(slice[0].name, slice[slice.length - 1].name);
       const gid = 'g:' + node.id + '/' + k;
       const g = makeNode({
         id: gid,
@@ -490,6 +583,7 @@ function bucketOverflow(node, nodesMap) {
         parent: node,
         product: node.product,
         depth: node.depth + 1,
+        layered: node.layered,
       });
       g.isGroup = true;
       g.ordered = node.ordered;
@@ -511,7 +605,7 @@ function bucketOverflow(node, nodesMap) {
 /** a command's name, as the graph has them: song.play */
 const COMMAND = /^[a-zA-Z]\w*(\.[\w*-]+)+$/;
 
-function makeNode(o) {
+export function makeNode(o) {
   return {
     id: o.id,
     name: o.name,
@@ -522,6 +616,8 @@ function makeNode(o) {
     parent: o.parent || null,
     product: o.product || '',
     role: o.role || '',
+    main: !!o.main,    // of a part: it is what its product is made of, and not what holds that up
+    rank: o.rank || 0, // of a part: its place among the kinds
     depth: o.depth || 0,
     relPath: o.relPath || '',
     hasContent: !!o.hasContent,
@@ -535,17 +631,20 @@ function makeNode(o) {
     tests: o.tests || 0,
     fileRev: o.fileRev || '',
     rect: { x: 0, y: 0, w: 1, h: 1 },
+    layered: o.layered !== false, // it has an age, a count of changes and tests: the files of a repository do
+    when: o.when || null, // from and to, in years, of what has a place in time
     children: [],
     chunkId: '',       // chunk that owns this node (where it appears as a child or root)
     ownChunkId: '',    // non-empty when this node is node 0 of its own chunk
     isGroup: false,
     ordered: false,    // what is in it stays in its own order
+    planned: !!o.planned, // it is laid by the plan of parts, and shown with them from the first
     lazy: false,       // its parts are made when they are asked for (json.mjs)
   };
 }
 
 /** Recompute aggregated size, weight, and layer values bottom-up. */
-function rollup(node) {
+export function rollup(node) {
   if (!node.children.length) {
     node.weight = Math.max(1, node.size);
     return;
@@ -573,10 +672,10 @@ function rollup(node) {
   }
 }
 
-const byRole = (a, b) => ROLES.findIndex(q => q.id === a.role) - ROLES.findIndex(q => q.id === b.role);
+const byRole = (a, b) => a.rank - b.rank;
 /** A product's plan, the same for all: what it is made of large and on top (Interface, then Engine), what holds it up in a row along the bottom, always in the same thirds. */
 function plan(kids, box, least = 0.36, foot = 0) {
-  const main = kids.filter(k => ROLES.find(q => q.id === k.role)?.main), rest = kids.filter(k => !main.includes(k)), out = new Map();
+  const main = kids.filter(k => k.main), rest = kids.filter(k => !main.includes(k)), out = new Map();
   const low = !rest.length ? 0 : !main.length ? 1 : foot ? Math.min(0.4, foot / box.h) : 0.24, h = box.h * low, row = (l, b, ws) => { const sum = ws.reduce((x, y) => x + y, 0); let at = 0; l.forEach((k, i) => { const w = b.w * ws[i] / sum; out.set(k, { x: b.x + at, y: b.y, w, h: b.h }); at += w; }); };
   if (main.length) { const f = A.fair(main.map(k => k.weight)), sum = f.reduce((x, y) => x + y, 0); row(main, { x: box.x, y: box.y, w: box.w, h: box.h - h }, f.length === 2 ? [A.clamp(f[0] / sum, least, 1 - least), A.clamp(f[1] / sum, least, 1 - least)] : f); }
   row(rest, { x: box.x, y: box.y + box.h - h, w: box.w, h }, rest.map(() => 1));
@@ -584,17 +683,54 @@ function plan(kids, box, least = 0.36, foot = 0) {
 }
 
 /** Layout node's children in true world proportions using ui/lib/atlas/math.js. */
-function layoutSubtree(node) {
+export function layoutSubtree(node) {
   const kids = node.children;
   if (!kids.length) return;
   // (every product has a heading of one height and a bottom row of one height, whatever its size, so that all of them open at once and their type is one size)
-  const inner = A.ground(node.rect), whole = node.parent ? node.parent.rect.w : 1; if (node.kind === 'product') { const y = node.rect.y + 0.02 * whole; inner.h += inner.y - y; inner.y = y; }
+  const inner = A.ground(node.rect), whole = node.parent ? node.parent.rect.w : 1; if (node.planned) { const y = node.rect.y + 0.02 * whole; inner.h += inner.y - y; inner.y = y; }
   let weights = A.fair(kids.map(c => Math.max(1, c.weight))); if (node.kind === 'system') weights = A.fair(weights);
-  const rects = node.kind === 'product' ? plan(kids, inner, 0.4, 0.036 * whole) : node.ordered || numbered(kids) ? A.rows(weights, inner) : A.strips(weights, inner);
+  const rects = node.planned ? plan(kids, inner, 0.4, 0.036 * whole) : node.ordered || numbered(kids) ? A.rows(weights, inner) : A.strips(weights, inner);
   for (let i = 0; i < kids.length; ++i) {
     kids[i].rect = rects[i]; // (the gap between them is the drawing's: docs/ZUI-DESIGN.md)
     layoutSubtree(kids[i]);
   }
+}
+
+/** The chunks of a space, held once, as the bytes that are sent. A chunk is read from them again when its columns are wanted, which is seldom:
+ * held both ways, a repository of 30,000 files took twice the memory. The last few that were read are kept as they are. */
+export class ChunkMap {
+  /** @param {Map<string, { raw: Buffer, rev: string }>} bufs */
+  constructor(bufs) {
+    this.bufs = bufs;
+    /** @type {Map<string, { rev: string, chunk: any }>} */ this.last = new Map();
+  }
+  has(id) { return this.bufs.has(id); }
+  get size() { return this.bufs.size; }
+  keys() { return this.bufs.keys(); }
+  get(id) {
+    const b = this.bufs.get(id);
+    if (!b) return undefined;
+    const was = this.last.get(id);
+    if (was && was.rev === b.rev) return was.chunk;
+    const chunk = JSON.parse(b.raw.toString('utf8'));
+    this.last.set(id, { rev: b.rev, chunk });
+    if (this.last.size > 32) this.last.delete(this.last.keys().next().value);
+    return chunk;
+  }
+  /** (the bytes are set beside it, by whoever made the chunk) */
+  set(id, chunk) {
+    this.last.set(id, { rev: chunk.rev, chunk });
+    if (this.last.size > 32) this.last.delete(this.last.keys().next().value);
+    return this;
+  }
+  delete(id) {
+    this.last.delete(id);
+    return this.bufs.delete(id);
+  }
+  * [Symbol.iterator]() { for (const id of this.bufs.keys()) yield [id, this.get(id)]; }
+  * values() { for (const id of this.bufs.keys()) yield this.get(id); }
+  entries() { return this[Symbol.iterator](); }
+  forEach(f) { for (const [id, c] of this) f(c, id, this); }
 }
 
 /** Serialize a list of pre-order nodes into a Chunk object and UTF-8 JSON buffer. */
@@ -677,7 +813,9 @@ function encodeChunk(rootNode, list, cutSet) {
     more,
     size,
     notes,
-    layers: { age, churn, tests },
+    // (a space with no edits and no tests has no such layers, and does not send columns of nothing)
+    ...(rootNode.layered ? { layers: { age, churn, tests } } : {}),
+    ...(list.some(n => n.when) ? { when: list.flatMap(n => n.when || [null, null]) } : {}),
   };
   const bodyNoRev = JSON.stringify(chunk);
   const rev = crypto.createHash('sha1').update(bodyNoRev).digest('base64url').slice(0, 12);
@@ -693,7 +831,7 @@ function encodeChunk(rootNode, list, cutSet) {
  * - Parent always precedes children in every chunk
  * - Every chunk has <= MAX_CHUNK_NODES nodes and <= MAX_CHUNK_BYTES JSON bytes
  */
-function cutSubtree(rootNode, parentChunkId, chunkLevel, state) {
+export function cutSubtree(rootNode, parentChunkId, chunkLevel, state) {
   const { chunks, chunkBufs, chunkParent, chunkNodes } = state;
 
   // Choose packing budget by level: keep level 0 and level 1 compact so first two levels stay < 60 KB gzipped.
@@ -706,7 +844,11 @@ function cutSubtree(rootNode, parentChunkId, chunkLevel, state) {
   let estBytes = 420 + estNodes * 128;
 
   // Level 0 (system) has the products and their parts, so one request draws the first picture; each part is its own level-1 chunk.
-  if (chunkLevel === 0) for (const p of rootNode.children) if (p.kind === 'product') { expanded.add(p.id); estNodes += p.children.length; }
+  // (a space whose first things are not planned alike has them open too, as long as they are few enough to be sent at once)
+  if (chunkLevel === 0) {
+    const second = rootNode.children.reduce((n, p) => n + p.children.length, 0);
+    for (const p of rootNode.children) if (p.planned || p.children.length && second <= 400) { expanded.add(p.id); estNodes += p.children.length; }
+  }
   if (chunkLevel >= 1) {
     // BFS expansion of smaller subtrees while staying comfortably under node & byte caps.
     const queue = [...rootNode.children];
@@ -768,6 +910,7 @@ function cutSubtree(rootNode, parentChunkId, chunkLevel, state) {
         parent: rootNode,
         product: rootNode.product,
         depth: rootNode.depth + 1,
+        layered: rootNode.layered,
       });
       g.isGroup = true;
       for (const c of slice) { c.parent = g; g.children.push(c); }
@@ -820,6 +963,98 @@ function purgeSubtreeChunks(rootNode, state, keepSelf = false) {
   }
 }
 
+/** A space is turned to show its kinds first only when every first thing has its kinds right in it, one of each. Where they are deeper there is
+ * nothing to turn, and the view is the same one @param {any} sysNode */
+export const canTurn = sysNode => sysNode.children.length > 0 && sysNode.children.every((/** @type {any} */ p) => p.planned && new Set(p.children.map((/** @type {any} */ k) => k.role)).size === p.children.length);
+
+/** The first level laid in another way, over the same parts. A part's own chunk is in fractions of it, so it goes into any box */
+export function layViews(sysNode, roles, { chunks, chunkBufs, chunkParent }) {
+  const changed = [], turns = canTurn(sysNode);
+  for (const id of VIEWS) {
+    const turned = turns && id.includes('~kind'), rootV = makeNode({ id, name: sysNode.name, kind: 'system', color: sysNode.color, note: sysNode.note, depth: 0 }), list = [rootV], cut = new Set();
+    rootV.rect = { x: 0, y: 0, w: 1, h: 1 / (id.endsWith('~tall') ? TALL_ASPECT : ROOT_ASPECT) };
+    const groups = turned ? roles.map(q => ({ n: makeNode({ id: 'r:' + q.id, name: q.name, kind: 'role', color: q.color, role: q.id, parent: rootV, depth: 1 }), kids: sysNode.children.flatMap(p => p.children.filter(k => k.role === q.id).map(k => ({ k, name: p.name }))) })) : sysNode.children.map(p => ({ n: { ...p, parent: rootV, children: [] }, kids: p.children.map(k => ({ k, name: k.name })) }));
+    for (const g of groups) {
+      // (what has nothing in it is itself on the first level; what was too much to send with it stays closed, and is a chunk of its own)
+      const closed = !turned && g.kids.some(q => q.k.children.length && !chunkBufs.has(q.k.id));
+      if (closed) cut.add(g.n.id);
+      if (closed || !turned && !g.kids.length) {
+        rootV.children.push(g.n);
+        g.kids = [];
+      }
+    }
+    for (const g of groups) if (g.kids.length) { for (const q of g.kids) { const c = { ...q.k, name: q.name, parent: g.n, children: [] }; g.n.children.push(c); if (q.k.children.length) cut.add(c.id); } g.n.size = g.kids.reduce((x, q) => x + q.k.size, 0); g.n.weight = g.kids.reduce((x, q) => x + q.k.weight, 0); g.n.note = turned ? 'in ' + g.kids.length + ' places' : g.n.note; rootV.children.push(g.n); }
+    rootV.size = sysNode.size;
+    if (!turned && id.endsWith('~tall')) { // a phone: products in two even columns, or a few of them one under another, the largest first, each with room for its heading, so that all of them are open at once
+      const l = rootV.children.sort((x, y) => y.weight - x.weight || (x.name < y.name ? -1 : 1)), few = l.length <= 6, rows = few ? l.length : Math.ceil(l.length / 2), b = rootV.rect, m = 0.012 * b.w, H = (b.h - 2 * m) / rows, W = few ? b.w - 2 * m : b.w / 2 - m;
+      const share = A.fair(l.map(g => Math.max(1, g.weight))), whole = share.reduce((x, y) => x + y, 0);
+      let down = b.y + m;
+      // (more than a dozen are too small to be open here: then each has the colour of the most that is in it)
+      if (l.length > 12) for (const g of l) if (g.children.length) g.color = g.children.reduce((x, y) => y.weight > x.weight ? y : x).color;
+      l.forEach((g, i) => { const lone = i === l.length - 1 && i % 2 === 0; g.rect = few ? { x: b.x + m, y: down, w: W, h: (b.h - 2 * m) * share[i] / whole } : { x: b.x + m + (i % 2) * W, y: b.y + m + (i >> 1) * H, w: lone ? 2 * W : W, h: H };
+        down += g.rect.h;
+        const r = g.rect, gap = 0.012 * Math.min(r.w, r.h), roof = few ? Math.min(0.15 * r.h, 0.09 * r.w) : 0.15 * r.h, inner = { x: r.x + gap, y: r.y + roof, w: r.w - 2 * gap, h: r.h - roof - gap };
+        const at = g.planned || !few ? plan(g.children, inner, 0.44) : A.strips(A.fair(g.children.map(k => Math.max(1, k.weight))), inner);
+        at.forEach((q, k) => { g.children[k].rect = q; });
+      });
+    } else if (turned) { // a table. The products are in one order in every kind, so that each is found again; wide, a kind is a column and a product keeps its row
+      const order = sysNode.children.slice().sort((x, y) => y.weight - x.weight || (x.name < y.name ? -1 : 1)).map(q => q.name), tall = id.endsWith('~tall'), b = rootV.rect, m = 0.012 * b.w, l = rootV.children, cols = tall ? 3 : 1;
+      for (const g of l) g.children.sort((x, y) => order.indexOf(x.name) - order.indexOf(y.name));
+      const rowsOf = g => tall ? Math.ceil(g.children.length / cols) : order.length, ROOF = tall ? 0.95 : 0.75, all = l.reduce((x, g) => x + rowsOf(g) + ROOF, 0); let y = b.y + m;
+      l.forEach((g, i) => { const rows = rowsOf(g), W = (b.w - 2 * m) / (tall ? 1 : l.length), H = tall ? (b.h - 2 * m) * (rows + ROOF) / all : b.h - 2 * m; g.rect = { x: b.x + m + (tall ? 0 : i * W), y: tall ? y : b.y + m, w: W, h: H }; if (tall) y += H;
+        const r = g.rect, gap = 0.012 * Math.min(W, H), roof = H * ROOF / (rows + ROOF), w = (W - 2 * gap) / cols, h = (H - roof - gap) / rows;
+        g.children.forEach((k, n) => { const at = tall ? n : order.indexOf(k.name); k.rect = { x: r.x + gap + (at % cols) * w, y: r.y + roof + Math.floor(at / cols) * h, w, h }; }); });
+    } for (const g of rootV.children) list.push(g, ...g.children);
+    const built = encodeChunk(rootV, list, cut); if (chunkBufs.get(id)?.rev === built.chunk.rev) continue;
+    chunks.set(id, built.chunk); chunkBufs.set(id, { raw: built.buf, rev: built.chunk.rev, gz: null, br: null }); chunkParent.set(id, null); changed.push(id);
+  }
+  return changed;
+}
+
+/** What a kind of thing is worth when several have the name that is looked for */
+const kindRank = { system: 5, product: 4, part: 4, folder: 3, code: 2, doc: 2, image: 2, data: 2, class: 1, command: 1, function: 1, def: 1, heading: 1 };
+
+/** The things whose name or path has the words, the best first
+ * @param {any[]} searchList @param {Map<string, string>} lowPaths @param {string} query @param {number} limit @param {(id: string) => string[]} way */
+export function searchIn(searchList, lowPaths, query, limit, way) {
+  const q = String(query || '').trim().toLowerCase();
+  if (!q) return [];
+  const cap = Math.max(1, Math.min(200, limit | 0 || 30));
+  const terms = q.split(/\s+/).filter(Boolean);
+  const hits = [];
+
+  for (let i = 0; i < searchList.length; ++i) {
+    const e = searchList[i], lower = e.sortKey, relLower = lowPaths.get(e.relPath) || '';
+    let score = 0;
+    if (lower === q) score = 100;
+    else if (lower.startsWith(q)) score = 82 - Math.min(15, (lower.length - q.length) * 0.3);
+    else if (lower.includes(q)) {
+      const idx = lower.indexOf(q);
+      const boundary = idx === 0 || /[^a-z0-9]/.test(lower[idx - 1]);
+      score = (boundary ? 68 : 56) - Math.min(12, idx * 0.2);
+    } else if (relLower && relLower.includes(q)) {
+      score = 44;
+    } else if (terms.length > 1) {
+      const hay = lower + ' ' + relLower;
+      let ok = true;
+      for (const t of terms) if (!hay.includes(t)) { ok = false; break; }
+      if (ok) score = 48;
+    }
+    if (score <= 0) continue;
+    score += (kindRank[e.kind] || 0) * 1.5;
+    hits.push({ id: e.id, name: e.name, kind: e.kind, score });
+  }
+
+  hits.sort((a, b) => b.score - a.score || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  return hits.slice(0, cap).map(h => ({
+    id: h.id,
+    name: h.name,
+    kind: h.kind,
+    path: way(h.id),
+    score: round2(h.score),
+  }));
+}
+
 /**
  * Build the complete repository index in memory.
  * @param {string} [rootDir]
@@ -847,11 +1082,14 @@ export function buildIndex(rootDir) {
       for (const g of p.files) prodRules.push({ key, rx: globToRegex(g) });
     }
   }
+  const roles = prodSpec ? ROLES : PLAIN_ROLES, groups = prodSpec ? null : folderGroups(files);
   const productOf = rel => {
+    if (groups) return groups.get(rel);
     for (const r of prodRules) if (r.rx.test(rel)) return r.key;
-    if (prodSpec && prodSpec.products && prodSpec.products.repo) return 'repo';
+    if (prodSpec.products && prodSpec.products.repo) return 'repo';
     return 'main';
   };
+  const roleFor = groups ? plainRole : roleOf;
 
   // 3. Scan files once: stats, line counts, symbols, test references.
   const textCache = new Map();
@@ -865,19 +1103,27 @@ export function buildIndex(rootDir) {
     try { st = fs.statSync(abs); } catch { continue; }
     const kind = fileKind(rel);
     const ext = extOf(rel);
-    const readableText = hasTextContent(rel);
+    const known = hasTextContent(rel);
+    let readableText = known;
     let linesCount = 1;
     let symbols = [], hasInner = false;
 
+    let bytes = null;
+    if (!known && !IMAGE_EXTS.has(ext) && !DATA_EXTS.has(ext) && st.size && st.size <= 1024 * 1024) {
+      try {
+        bytes = fs.readFileSync(abs);
+        readableText = looksLikeText(bytes);
+      } catch { /* it cannot be read: it is counted by its size */ }
+    }
     if (readableText && st.size <= 4 * 1024 * 1024) {
       try {
-        const text = fs.readFileSync(abs, 'utf8');
+        const text = bytes ? bytes.toString('utf8') : fs.readFileSync(abs, 'utf8');
         let nl = 1;
         for (let i = 0; i < text.length; ++i) if (text.charCodeAt(i) === 10) ++nl;
         linesCount = nl;
         if (SCAN_EXTS.has(ext)) symbols = scanSymbols(text, rel);
         else if (TEXT_DATA_EXTS.has(ext)) hasInner = hasParts(text);
-        if (rel.startsWith('tests/') || /\.test\.[a-z]+$/.test(rel)) textCache.set(rel, text);
+        if (isTest(rel)) textCache.set(rel, text);
       } catch { /* unreadable */ }
     } else if (!readableText) {
       linesCount = Math.max(1, Math.ceil(st.size / 1024));
@@ -910,7 +1156,7 @@ export function buildIndex(rootDir) {
   const fileNodes = new Map(); // relPath -> node
   const sysNode = makeNode({
     id: ROOT_ID,
-    name: 'STELLATE 88',
+    name: prodSpec ? 'STELLATE 88' : path.basename(root),
     kind: 'system',
     color: PRODUCT_COLOR,
     note: files.length + ' files',
@@ -922,16 +1168,29 @@ export function buildIndex(rootDir) {
   const productNodes = new Map();
   const folderNodes = new Map(); // `${prodKey}/${dir}` -> node
 
+  const groupKeys = groups ? [...new Set(groups.values())] : [];
+  /** a folder's own name, with what holds it when another on the first level has the same one */
+  const groupName = key => {
+    // (what is left of a folder when its largest are on the first level themselves)
+    if (groupKeys.some(k => k.startsWith(key + '/'))) return key + ' (rest)';
+    const l = key.split('/');
+    for (let n = 1; n < l.length; ++n) {
+      const tail = l.slice(-n).join('/');
+      if (!groupKeys.some(k => k !== key && ('/' + k).endsWith('/' + tail))) return tail;
+    }
+    return key;
+  };
   const getProduct = key => {
     let p = productNodes.get(key);
     if (p) return p;
     const spec = prodSpec && prodSpec.products && prodSpec.products[key];
     p = makeNode({
       id: 'p:' + key,
-      name: spec ? spec.name : key,
+      name: spec ? spec.name : groups ? groupName(key) : key,
       kind: 'product',
+      planned: true,
       color: PRODUCT_COLOR,
-      note: spec ? (spec.does || '') : '',
+      note: spec ? (spec.does || '') : key.includes('/') ? key : '',
       parent: sysNode,
       product: key,
       depth: 1,
@@ -948,20 +1207,20 @@ export function buildIndex(rootDir) {
     let k = nodes.get(id);
     if (k) return k;
     const parent = getProduct(prodKey);
-    k = makeNode({ id, name: role.name, kind: 'part', color: role.color, role: role.id, note: '', parent, product: prodKey, depth: 2 });
+    k = makeNode({ id, name: role.name, kind: 'part', color: role.color, role: role.id, main: role.main, rank: roles.indexOf(role), note: '', parent, product: prodKey, depth: 2 });
     parent.children.push(k);
     nodes.set(id, k);
     return k;
   };
 
-  const getFolder = (prodKey, dir) => {
-    const role = roleOf(dir + '/x');
-    if (role.dirs[0] === dir || dir === 'tools') return getPart(prodKey, role); // (a kind's own folder is the part itself)
-    const fkey = prodKey + '/' + dir;
+  const getFolder = (prodKey, dir, role) => {
+    if (groups ? dir === prodKey || !dir.startsWith(prodKey + '/') : role.dirs[0] === dir || dir === 'tools') return getPart(prodKey, role); // (a kind's own folder is the part itself)
+    // (where the kind is the file's own, one folder can have a place in several parts, and each is a thing of its own)
+    const fkey = prodKey + '/' + (groups ? role.id + '/' : '') + dir;
     let f = folderNodes.get(fkey);
     if (f) return f;
     const slash = dir.lastIndexOf('/');
-    const parent = slash < 0 ? getPart(prodKey, role) : getFolder(prodKey, dir.slice(0, slash));
+    const parent = slash < 0 ? getPart(prodKey, role) : getFolder(prodKey, dir.slice(0, slash), role);
     const name = slash < 0 ? dir : dir.slice(slash + 1);
     f = makeNode({
       id: 'd:' + fkey,
@@ -1032,7 +1291,7 @@ export function buildIndex(rootDir) {
   for (const [rel, meta] of fileMeta) {
     const prodKey = productOf(rel);
     const dir = path.posix.dirname(rel);
-    const parent = dir === '.' ? getPart(prodKey, roleOf(rel)) : getFolder(prodKey, dir);
+    const role = roleFor(rel), parent = dir === '.' ? getPart(prodKey, role) : getFolder(prodKey, dir, groups ? role : roleOf(dir + '/x'));
     const base = path.posix.basename(rel);
     const ageVal = tsSpan > 0 && meta.ts > 0 ? round2((meta.ts - minTs) / tsSpan) : (meta.ts > 0 ? 0.5 : 0);
     const churnVal = maxCommits > 0 ? round2(Math.log1p(meta.commits) / logMaxCommits) : 0;
@@ -1071,7 +1330,7 @@ export function buildIndex(rootDir) {
   // Sort every container's children alphabetically by name (math.js strips puts largest size classes first,
   // preserving name order within each class).
   const sortTree = n => {
-    if (n.children.length > 1 && !n.ordered) n.children.sort(n.kind === 'product' ? byRole : compareByName);
+    if (n.children.length > 1 && !n.ordered) n.children.sort(n.planned ? byRole : compareByName);
     for (const c of n.children) sortTree(c);
   };
   sortTree(sysNode);
@@ -1081,62 +1340,39 @@ export function buildIndex(rootDir) {
 
   // Roll up totals & layer averages, then lay out in true world proportions.
   rollup(sysNode);
+  // A folder that is nearly all tests, or documents, is made of those: they have the large place in it and not the foot
+  if (groups) for (const p of sysNode.children) {
+    const all = p.children.reduce((a, k) => a + k.size, 0), least = 0.3 * all;
+    if (p.children.reduce((a, k) => a + (k.main ? k.size : 0), 0) >= least) continue;
+    const most = p.children.reduce((a, k) => k.size > a.size ? k : a);
+    for (const k of p.children) k.main = k === most;
+  }
   layoutSubtree(sysNode);
 
   // 5. Cut tree into chunks.
-  const chunks = new Map();
   const chunkBufs = new Map();
+  const chunks = new ChunkMap(chunkBufs);
   const chunkParent = new Map();
   const chunkNodes = new Map();
   const state = { nodes, chunks, chunkBufs, chunkParent, chunkNodes };
   cutSubtree(sysNode, null, 0, state);
 
-  /** The first level laid in another way, over the same parts. A part's own chunk is in fractions of it, so it goes into any box */
-  const buildViews = () => {
-    const changed = [];
-    for (const id of VIEWS) {
-      const turned = id.includes('~kind'), rootV = makeNode({ id, name: sysNode.name, kind: 'system', color: PRODUCT_COLOR, note: sysNode.note, depth: 0 }), list = [rootV], cut = new Set();
-      rootV.rect = { x: 0, y: 0, w: 1, h: 1 / (id.endsWith('~tall') ? TALL_ASPECT : ROOT_ASPECT) };
-      const groups = turned ? ROLES.map(q => ({ n: makeNode({ id: 'r:' + q.id, name: q.name, kind: 'role', color: q.color, role: q.id, parent: rootV, depth: 1 }), kids: sysNode.children.flatMap(p => p.children.filter(k => k.role === q.id).map(k => ({ k, name: p.name }))) })) : sysNode.children.map(p => ({ n: { ...p, parent: rootV, children: [] }, kids: p.children.map(k => ({ k, name: k.name })) }));
-      for (const g of groups) if (g.kids.length) { for (const q of g.kids) { const c = { ...q.k, name: q.name, parent: g.n, children: [] }; g.n.children.push(c); cut.add(c.id); } g.n.size = g.kids.reduce((x, q) => x + q.k.size, 0); g.n.weight = g.kids.reduce((x, q) => x + q.k.weight, 0); g.n.note = turned ? 'in ' + g.kids.length + ' products' : g.n.note; rootV.children.push(g.n); }
-      rootV.size = sysNode.size;
-      if (id === 'system~tall') { // a phone: products in two even columns, the largest first, each with room for its heading, so that all of them are open at once
-        const l = rootV.children.sort((x, y) => y.weight - x.weight || (x.name < y.name ? -1 : 1)), rows = Math.ceil(l.length / 2), b = rootV.rect, m = 0.012 * b.w, H = (b.h - 2 * m) / rows, W = b.w / 2 - m;
-        l.forEach((g, i) => { const lone = i === l.length - 1 && i % 2 === 0; g.rect = { x: b.x + m + (i % 2) * W, y: b.y + m + (i >> 1) * H, w: lone ? 2 * W : W, h: H }; const r = g.rect, gap = 0.012 * Math.min(r.w, r.h), roof = 0.15 * r.h; plan(g.children, { x: r.x + gap, y: r.y + roof, w: r.w - 2 * gap, h: r.h - roof - gap }, 0.44).forEach((q, k) => { g.children[k].rect = q; }); });
-      } else { // turned: a table. The products are in one order in every kind, so that each is found again; wide, a kind is a column and a product keeps its row
-        const order = sysNode.children.slice().sort((x, y) => y.weight - x.weight || (x.name < y.name ? -1 : 1)).map(q => q.name), tall = id.endsWith('~tall'), b = rootV.rect, m = 0.012 * b.w, l = rootV.children, cols = tall ? 3 : 1;
-        for (const g of l) g.children.sort((x, y) => order.indexOf(x.name) - order.indexOf(y.name));
-        const rowsOf = g => tall ? Math.ceil(g.children.length / cols) : order.length, ROOF = tall ? 0.95 : 0.75, all = l.reduce((x, g) => x + rowsOf(g) + ROOF, 0); let y = b.y + m;
-        l.forEach((g, i) => { const rows = rowsOf(g), W = (b.w - 2 * m) / (tall ? 1 : l.length), H = tall ? (b.h - 2 * m) * (rows + ROOF) / all : b.h - 2 * m; g.rect = { x: b.x + m + (tall ? 0 : i * W), y: tall ? y : b.y + m, w: W, h: H }; if (tall) y += H;
-          const r = g.rect, gap = 0.012 * Math.min(W, H), roof = H * ROOF / (rows + ROOF), w = (W - 2 * gap) / cols, h = (H - roof - gap) / rows;
-          g.children.forEach((k, n) => { const at = tall ? n : order.indexOf(k.name); k.rect = { x: r.x + gap + (at % cols) * w, y: r.y + roof + Math.floor(at / cols) * h, w, h }; }); });
-      } for (const g of rootV.children) list.push(g, ...g.children);
-      const built = encodeChunk(rootV, list, cut); if (chunks.get(id)?.rev === built.chunk.rev) continue;
-      chunks.set(id, built.chunk); chunkBufs.set(id, { raw: built.buf, rev: built.chunk.rev, gz: null, br: null }); chunkParent.set(id, null); changed.push(id);
-    }
-    return changed;
-  };
+  const buildViews = () => layViews(sysNode, roles, state);
   buildViews();
 
   // Build search table (lightweight entries for fast substring/prefix/term search).
   let searchList = [];
   const BLOCKS = new Set(['block', 'text', 'list', 'table', 'quote', 'code-block']);
+  /** the paths in small letters, once for a file and not once for each thing in it @type {Map<string, string>} */ const lowPaths = new Map();
   const rebuildSearchList = () => {
     searchList = [];
     for (const n of nodes.values()) {
       if (n.isGroup || BLOCKS.has(n.kind)) continue;
-      searchList.push({
-        id: n.id,
-        name: n.name,
-        lower: n.sortKey,
-        relLower: n.relPath ? n.relPath.toLowerCase() : '',
-        kind: n.kind,
-      });
+      searchList.push(n);
+      if (n.relPath && !lowPaths.has(n.relPath)) lowPaths.set(n.relPath, n.relPath.toLowerCase());
     }
   };
   rebuildSearchList();
-
-  const kindRank = { system: 5, product: 4, part: 4, folder: 3, code: 2, doc: 2, image: 2, data: 2, class: 1, command: 1, function: 1, def: 1, heading: 1 };
 
   /** Return the chunk-id chain from root to the chunk holding `id`, or null if unknown. */
   // ---- what is in a JSON file: a tree of its own, cut into chunks of its own, for the last few files that were gone into
@@ -1171,44 +1407,7 @@ export function buildIndex(rootDir) {
   }
 
   /** Search indexed nodes by name or path; returns Hit[]. */
-  function search(query, limit = 30) {
-    const q = String(query || '').trim().toLowerCase();
-    if (!q) return [];
-    const cap = Math.max(1, Math.min(200, limit | 0 || 30));
-    const terms = q.split(/\s+/).filter(Boolean);
-    const hits = [];
-
-    for (let i = 0; i < searchList.length; ++i) {
-      const e = searchList[i];
-      let score = 0;
-      if (e.lower === q) score = 100;
-      else if (e.lower.startsWith(q)) score = 82 - Math.min(15, (e.lower.length - q.length) * 0.3);
-      else if (e.lower.includes(q)) {
-        const idx = e.lower.indexOf(q);
-        const boundary = idx === 0 || /[^a-z0-9]/.test(e.lower[idx - 1]);
-        score = (boundary ? 68 : 56) - Math.min(12, idx * 0.2);
-      } else if (e.relLower && e.relLower.includes(q)) {
-        score = 44;
-      } else if (terms.length > 1) {
-        const hay = e.lower + ' ' + e.relLower;
-        let ok = true;
-        for (const t of terms) if (!hay.includes(t)) { ok = false; break; }
-        if (ok) score = 48;
-      }
-      if (score <= 0) continue;
-      score += (kindRank[e.kind] || 0) * 1.5;
-      hits.push({ id: e.id, name: e.name, kind: e.kind, score });
-    }
-
-    hits.sort((a, b) => b.score - a.score || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-    return hits.slice(0, cap).map(h => ({
-      id: h.id,
-      name: h.name,
-      kind: h.kind,
-      path: pathOf(h.id) || [ROOT_ID],
-      score: round2(h.score),
-    }));
-  }
+  const search = (query, limit = 30) => searchIn(searchList, lowPaths, query, limit, id => pathOf(id) || [ROOT_ID]);
 
   /**
    * Incrementally update a single tracked file after an edit.
@@ -1226,7 +1425,7 @@ export function buildIndex(rootDir) {
     if (!st.isFile()) return null;
 
     const ext = extOf(norm);
-    const readableText = hasTextContent(norm);
+    const readableText = fileNode.hasContent && !fileNode.pic;
     let newSize = Math.max(1, Math.ceil(st.size / 1024));
     let newSymbols = [];
     if (readableText && st.size <= 4 * 1024 * 1024) {
@@ -1506,7 +1705,7 @@ export function buildIndex(rootDir) {
     realRoot,
     rootId: ROOT_ID,
     /** the kinds there are, for a page's key */
-    likes: () => ROLES.map(q => { const l = sysNode.children.flatMap(p => p.children.filter(k => k.role === q.id)); return { id: q.id, name: q.name, color: q.color, n: l.length, size: l.reduce((a, k) => a + k.size, 0) }; }).filter(q => q.n),
+    likes: () => roles.map(q => { const l = sysNode.children.flatMap(p => p.children.filter(k => k.role === q.id)); return { id: q.id, name: q.name, color: q.color, n: l.length, size: l.reduce((a, k) => a + k.size, 0) }; }).filter(q => q.n),
     fromGit,
     buildMs,
     nodes,
@@ -1516,7 +1715,7 @@ export function buildIndex(rootDir) {
     chunkParent,
     chunkNodes,
     commandToId,
-    get rev() { return chunks.get(ROOT_ID)?.rev || ''; },
+    get rev() { return chunkBufs.get(ROOT_ID)?.rev || ''; },
     chunk: id => chunks.get(id) || partsOf(id)?.chunks.get(id) || null,
     chunkBuf: id => chunkBufs.get(id) || partsOf(id)?.chunkBufs.get(id) || null,
     path: pathOf,

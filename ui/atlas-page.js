@@ -16,7 +16,19 @@ const TURN = 'M4 9h13M13 5l4 4-4 4M20 15H7M11 11l-4 4 4 4';
 const SIGNS = /** @type {Record<string, string>} */ ({ ui: 'M4 5h16v14H4zM4 9.500h16', engine: 'M3 12h3l3-7 5 14 3-7h4', tools: 'M14.500 6.500a4 4 0 015-1.500l-2.500 2.500 2 2 2.500-2.500a4 4 0 01-5.500 5l-7 7a1.800 1.800 0 01-2.500-2.500l7-7a4 4 0 011-3z', tests: 'M5 12.500l4.500 4.500L19 7', docs: 'M6 3h8l4 4v14H6zM9 12h6M9 16h6' }), signs = new Map();
 const icon = (/** @type {string} */ like, /** @type {string} */ ink) => { if (!SIGNS[like]) return ''; const k = like + ink; let u = signs.get(k); if (!u) signs.set(k, u = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="${ink}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="${SIGNS[like]}"/></svg>`)); return u; };
 const FROM = new URLSearchParams(location.search).get('from') || 'atlas/', source = W.S88AtlasSourceHttp.create({ base: FROM });
-fetch(FROM.replace(/\/?$/, '/manifest.json')).then(r => r.json()).then(q => { source.likes = q.likes || []; paintKey(); }).catch(() => {});
+/** what the space says of itself: its name, what its sizes count, whose it is, how it can be coloured and turned
+ * @type {{ title?: string, unit?: string, credit?: string, layers?: string[], turns?: boolean }} */
+let about = {};
+/** the ways this space can be coloured. One that says nothing of it has them all */
+const layers = () => LAYERS.filter(([v]) => !v || !about.layers || about.layers.includes(v));
+fetch(FROM.replace(/\/?$/, '/manifest.json')).then(r => r.json()).then(q => {
+  source.likes = q.likes || [];
+  about = q.about || {};
+  if (about.title) document.title = about.title;
+  key = keyNow = '';
+  paintBar();
+  paintKey();
+}).catch(() => {});
 
 // ---- what is open. A document is a page, a list of like things is a table, and anything can be seen as the text it is
 /** @type {Map<string, Promise<void>>} */ const loaded = new Map();
@@ -142,15 +154,15 @@ const LANG = /** @type {Record<string, string>} */ ({ js: 'JavaScript', mjs: 'Ja
 /** the language of what a thing is in, by its file */ const langOf = (/** @type {any} */ n) => LANG[(/^(?:f:|s:|j:)([^#]+)/.exec(n.id)?.[1].split('.').pop() || '').toLowerCase()] || 'a file';
 /** the kinds, as the key to the colors: pressing one lights it everywhere */
 function paintKey() {
-  const k = $('#key'); if (!k || !map) return; const l = map.model.likes, inn = locked(), n = inn && map.scene.of(map.lock.id), t = map.space.text && inn ? map.space.text(map.lock.id, 0, 0) : null, fact = n ? n.size && !n.id.startsWith('j:') ? W.S88AtlasScene.count(n.size) + (n.note === 'KB' ? ' KB' : ' lines' + (n.note ? ', ' + n.note : '')) : n.note : '';
+  const k = $('#key'); if (!k || !map) return; const l = map.model.likes, inn = locked(), n = inn && map.scene.of(map.lock.id), t = map.space.text && inn ? map.space.text(map.lock.id, 0, 0) : null, fact = n ? n.size && !n.id.startsWith('j:') ? W.S88AtlasScene.count(n.size) + (n.note === 'KB' ? ' KB' : ' ' + (about.unit || 'lines') + (n.note ? ', ' + n.note : '')) : n.note : '';
   const now = [inn, fact, t && t.note, map.model.set.like, map.model.set.layer, l.length, map.model.set.links ? linksOf + !!linked : ''].join('|'); const had = document.activeElement instanceof HTMLElement && k.contains(document.activeElement) ? document.activeElement.dataset.k : null;
   // Inside a file the key says what its parts are, in the same place: one can always tell how deep one is
   const at = inn ? null : whereNow(), deep = at && (W.S88AtlasScene.PARTS[at.kind] || at.parts && LANG[(at.name.split('.').pop() || '').toLowerCase()]) ? at : null, seen = deep ? [...new Set(map.scene.shown.filter((/** @type {any} */ s) => fileOf(s.id) === fileOf(deep.id)).map((/** @type {any} */ s) => s.kind))].filter(q => W.S88AtlasScene.PARTS[q]) : []; const now2 = now + '|' + (deep ? deep.id + seen.join() : ''); if (now2 === keyNow) return; keyNow = now2;
   if (deep && !map.model.set.links) k.replaceChildren(h('span', { class: 'fact in' }, 'Inside ' + langOf(deep)), ...Object.keys(W.S88AtlasScene.PARTS).filter(q => seen.includes(q)).map(q => { const [g, c, w] = W.S88AtlasScene.PARTS[q]; return h('span', { class: 'part', style: `--p:${c}` }, h('b', { 'aria-hidden': 'true' }, g), w); }), h('span', { class: 'gap' }), zoomer(LESS, 'out', 1 / 1.6), zoomer(PLUS, 'in', 1.6));
   else if (inn) k.replaceChildren(h('span', { class: 'fact' }, [fact, t && t.note].filter(Boolean).join(', ')));
   else if (map.model.set.links) k.replaceChildren(...[tiesButton(), h('span', { class: 'gap' }), h('button', { type: 'button', class: 'as', 'data-k': 'untie', onclick: () => map.run('see.links', { on: false }) }, 'Hide connections')].filter(q => q != null));
-  else k.replaceChildren(...l.map((/** @type {any} */ q) => h('button', { type: 'button', 'data-k': 'k' + q.id, 'aria-pressed': String(map.model.set.like === q.id), title: `${q.name}, in ${q.n} products`, style: `--c:${q.color}`, onclick: () => { map.run('see.like', { like: q.id }); paintKey(); } }, pic(SIGNS[q.id] || ''), q.name)), h('span', { class: 'gap' }),
-    h('select', { class: 'wide', 'data-k': 'layer', 'aria-label': 'What the colors say', onchange: (/** @type {any} */ e) => { map.color(e.target.value); } }, LAYERS.map(([v, w]) => { const o = h('option', { value: v }, w); if (v === map.model.set.layer) o.setAttribute('selected', ''); return o; })), zoomer(LESS, 'out', 1 / 1.6), zoomer(PLUS, 'in', 1.6));
+  else k.replaceChildren(...l.map((/** @type {any} */ q) => h('button', { type: 'button', 'data-k': 'k' + q.id, 'aria-pressed': String(map.model.set.like === q.id), title: about.title ? `${q.name}: ${q.n}` : `${q.name}, in ${q.n} products`, style: `--c:${q.color}`, onclick: () => { map.run('see.like', { like: q.id }); paintKey(); } }, pic(SIGNS[q.id] || ''), q.name)), h('span', { class: 'gap' }), about.credit ? h('span', { class: 'fact wide' }, about.credit) : '',
+    layers().length < 2 ? '' : h('select', { class: 'wide', 'data-k': 'layer', 'aria-label': 'What the colors say', onchange: (/** @type {any} */ e) => { map.color(e.target.value); } }, layers().map(([v, w]) => { const o = h('option', { value: v }, w); if (v === map.model.set.layer) o.setAttribute('selected', ''); return o; })), zoomer(LESS, 'out', 1 / 1.6), zoomer(PLUS, 'in', 1.6));
   if (had) { const e = k.querySelector(`[data-k="${had}"]`); if (e instanceof HTMLElement) e.focus(); }
 }
 
@@ -168,7 +180,7 @@ function paintBar() {
     W.S88AtlasScene.PARTS[n.kind] || partly && LANG[(n.name.split('.').pop() || '').toLowerCase()] ? h('span', { class: 'what' }, W.S88AtlasScene.PARTS[n.kind] ? W.S88AtlasScene.PARTS[n.kind][2] : LANG[(n.name.split('.').pop() || '').toLowerCase()] + ' file') : null,
     n.more & 2 && (partly) ? h('button', { class: 'as', 'data-k': 'as', type: 'button', title: inn ? 'Back to its parts (Escape)' : 'As text (F)', onclick: () => map.run(inn ? 'lock.close' : 'choose.file', inn ? undefined : { id: n.id }) }, inn ? 'Map' : 'File') : null,
     inn && madeFor(n.id) ? h('button', { class: 'as', 'data-k': 'plain', type: 'button', 'aria-pressed': String(plain), title: 'The text as it is written (V)', onclick: () => map.run('view.source') }, 'Source') : null,
-    inn ? null : h('button', { class: 'sq', 'data-k': 'turn', 'data-wide': true, type: 'button', 'aria-pressed': String(!!map.model.set.turn), 'aria-label': 'Turn the map: by product or by kind', title: map.model.set.turn ? 'By product (T)' : 'By kind (T)', onclick: () => map.run('see.turn') }, pic(TURN)),
+    inn || about.turns === false ? null : h('button', { class: 'sq', 'data-k': 'turn', 'data-wide': true, type: 'button', 'aria-pressed': String(!!map.model.set.turn), 'aria-label': 'Turn the map: by product or by kind', title: map.model.set.turn ? 'By product (T)' : 'By kind (T)', onclick: () => map.run('see.turn') }, pic(TURN)),
     inn ? null : h('button', { class: 'sq', 'data-k': 'read', type: 'button', 'aria-label': 'Read as a list, larger type, other grounds', title: 'As a list', onclick: () => reads.show(reads.mode === 'map' ? 'tree' : 'map') }, pic(READ)),
     h('button', { class: 'sq', 'data-k': 'find', type: 'button', 'aria-label': 'Find', title: 'Find (/)', onclick: () => find(true) }, pic(FIND)),
     inn ? null : h('button', { class: 'sq dots', 'data-k': 'more', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': String(!!more), 'aria-label': 'More', title: 'More', onclick: openMore }, pic(MORE))].filter(Boolean)); if (people) bar.insertBefore(people.button, bar.querySelector('[data-k=more]'));
@@ -262,8 +274,9 @@ function openMore() {
   const group = (/** @type {string} */ name, /** @type {any[]} */ ...l) => h('div', { role: 'group', 'aria-label': name }, h('p', { 'aria-hidden': 'true' }, name), ...l);
   showMore([
     group('Go', item('All of it', 'eye.home'), item('Undo', 'undo')),
-    group('Show', item('Connections', 'see.links', {}, m.set.links), item('Grouped by kind', 'see.turn', {}, !!m.set.turn), h('button', { type: 'button', role: 'menuitem', onclick: () => { closeMore(); reads.show(reads.mode === 'map' ? 'tree' : 'map'); } }, h('span', {}, 'As a list, with larger type'))),
-    group('Colors say', ...LAYERS.map(([v, w]) => item(w, 'see.layer', { name: v }, m.set.layer === v)))], 'More');
+    group('Show', item('Connections', 'see.links', {}, m.set.links), about.turns === false ? '' : item('Grouped by kind', 'see.turn', {}, !!m.set.turn), h('button', { type: 'button', role: 'menuitem', onclick: () => { closeMore(); reads.show(reads.mode === 'map' ? 'tree' : 'map'); } }, h('span', {}, 'As a list, with larger type'))),
+    layers().length > 1 ? group('Colors say', ...layers().map(([v, w]) => item(w, 'see.layer', { name: v }, m.set.layer === v))) : null,
+    about.credit ? h('p', { class: 'credit' }, about.credit) : null].filter(q => q != null), 'More');
 }
 /** a list of things to press, under the bar. Arrows go along it, and Escape closes it */
 function showMore(/** @type {any[]} */ kids, /** @type {string} */ name) {

@@ -45,7 +45,7 @@ function create(o) {
   /** the size a group has now, on its way to its step. It leaves a step only when it is 6% past the line @param {string} key @param {number} want in units @param {number} most @param {Frame} f */
   function sized(key, want, most, f) { const was = f.sizes.get(key) || sizes.get(key); let step = Math.min(under(want), most); if (was && step !== was.step && was.step <= most && Math.min(under(want * 1.06), most) >= was.step && Math.min(under(want / 1.06), most) <= was.step) step = was.step; const at = !was || f.still || f.sizes.has(key) ? was && f.sizes.has(key) ? was.at : step : step + (was.at - step) * Math.exp(-f.dt / 60), now = Math.abs(at - step) < 0.05 ? step : at; if (now !== step) f.busy = true; f.sizes.set(key, { step, at: now }); return { step, at: now * U }; }
   /** the sign of a kind of thing is by its name where the kind begins, and is not said again inside it */
-  const signOf = (/** @type {any} */ c, /** @type {number} */ k) => { if (PARTS[c.kinds[c.kind[k]]]) return 'part:' + c.kinds[c.kind[k]]; const l = c.like && c.like[k] ? c.likes[c.like[k]] : ''; return l && o.icon && (c.up[k] < 0 || c.like[c.up[k]] !== c.like[k]) ? l : ''; };
+  const signOf = (/** @type {any} */ c, /** @type {number} */ k) => { if (PARTS[c.kinds[c.kind[k]]]) return 'part:' + c.kinds[c.kind[k]]; const l = c.like && c.like[k] ? c.likes[c.like[k]] : ''; return l && o.icon && o.icon(l, INK) && (c.up[k] < 0 || c.like[c.up[k]] !== c.like[k]) ? l : ''; };
   const padOf = (/** @type {number} */ w) => (w < 72 * U ? 5 : 8) * U;
   const fits = new Map();
   /** a name in a box from its top left: whole, on up to `rows` lines broken at its own joints, or cut when six letters or more are left. null: it cannot be named

@@ -77,3 +77,6 @@ button, input { font: inherit; color: inherit }
   .ab { padding: env(safe-area-inset-top) 4px 0; gap: 0 } .ab.finding { padding-bottom: 8px }
   .ab .where button:not(:last-of-type), .ab .where i, .key .wide, .key .zoom, .key .gap, .ab [data-wide] { display: none } .key { overflow-x: auto; scrollbar-width: none } .key:has(.in) { justify-content: flex-start } .key .part { padding: 0 6px; font-size: 13px } .ab .what { display: none } .ab .where button:last-of-type { max-width: 100% } .ab .as { margin: 0 4px }
   .key { padding: 0 4px; gap: 0; justify-content: space-between } .key button { padding: 0 5px 0 2px; gap: 4px; font-size: 13px } .key button:not(.sq) svg { width: 16px; height: 16px; padding: 3px } }
+.credit { margin: 8px 12px; color: var(--mut); font: 400 14px/20px var(--sans); max-width: 40ch }
+/* on a phone the names are at the top, and the tip is not to lie on them */
+@media (max-width: 820px) { .tip { top: auto; bottom: calc(20px + env(safe-area-inset-bottom)); width: max-content; max-width: 90vw } }

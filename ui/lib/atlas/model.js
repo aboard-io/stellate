@@ -71,7 +71,9 @@ function create(o) {
   function seek() {
     if (next) return;
     if (!goal || !goal.path) return; for (const k of goal.path) if (space.gone(k)) { goal = null; say('That could not be loaded'); return; } const miss = goal.path.filter(k => !space.peek(k)); if (miss.length) return; const g = goal, w = placeOf(g.id, /** @type {string[]} */ (g.path)); goal = null; if (!w) { lost(g); return; }
-    chosen = g.id; const to = frameOf(w, g.lock ? Math.max(g.share, FILL) : g.share); if (g.lock) after = { id: g.id, n: 0 }; fly(to, g.now ? { ms: 0 } : {});
+    // (what is long and thin is a strip when all of it is in the window, and is not drawn, so it could never be opened: its middle is framed)
+    const cw = g.lock ? Math.min(w.w, w.h * size.w / 200) : w.w, ch = g.lock ? Math.min(w.h, w.w * size.h / 200) : w.h, part = { x: w.x + (w.w - cw) / 2, y: w.y + (w.h - ch) / 2, w: cw, h: ch };
+    chosen = g.id; const to = frameOf(part, g.lock ? Math.max(g.share, FILL) : g.share); if (g.lock) after = { id: g.id, n: 0 }; fly(to, g.now ? { ms: 0 } : {});
   }
   /** a thing to lock as soon as it is drawn @type {{ id: string, n: number } | null} */ let after = null;
 

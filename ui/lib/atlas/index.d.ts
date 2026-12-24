@@ -37,6 +37,21 @@ export interface Chunk {
   notes: string[];
   /** named numbers 0..1 a node, for colouring by: age, churn, live. Each as long as ids */
   layers?: Record<string, number[]>;
+  /** when each was, from and to, for a space of things in time: 2 numbers a node, in years, 0 being 1 BC, and null for what has no time */
+  when?: Array<number | null>;
+}
+
+/** What a space says of itself, in `about` of /atlas/manifest.json. A page shows the credit wherever it shows the space */
+export interface About {
+  title: string;
+  /** what sizes count: 'words', 'events' */
+  unit: string;
+  /** where it is from and under which licence, or '' */
+  credit: string;
+  /** the layers that it can be coloured by */
+  layers: string[];
+  /** it can be turned to show its kinds first */
+  turns: boolean;
 }
 
 /** What is inside one thing when it is near enough to read. */
