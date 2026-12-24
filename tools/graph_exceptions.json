@@ -7,14 +7,6 @@
     "writes": 1,
     "why": "M.queuePattern is the engine call pattern.launch makes. Stopped, the pattern it names is the one the track is on"
   },
-  "ui/drone-lab.js": {
-    "writes": 2,
-    "why": "The labs' own commands are another session's work (graph-labs). Take this off when it lands"
-  },
-  "ui/videotape.js": {
-    "writes": 1,
-    "why": "The labs' own commands are another session's work (graph-labs). Take this off when it lands"
-  },
   "ui/tape-table.js": {
     "writes": 3,
     "why": "The tape pages are the Tape Table session's work. Used only on a page with no commands loaded"

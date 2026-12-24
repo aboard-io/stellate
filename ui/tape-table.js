@@ -23,8 +23,13 @@ function stop() { if (!page) return; const q = page; page = null; q.off(); }
 function mount(el, host = {}) {
   if (page && page.el === el && el.contains(page.box)) { if (page.paint) page.paint(); return page.opened; }
   stop(); sheet('kit/plain.css'); sheet('tape-table.css');
-  if (root.S88App && root.S88App.tapeTables) { M = root.S88; A = root.S88App; C = root.S88C; build(el, host, root); return; }
+  if (root.S88App && root.S88App.tapeTables) { M = root.S88; A = root.S88App; C = root.S88C; build(el, host, root); if (host.stopPlayback) leaves(); return; }
   borrow(el, host);
+}
+/** a lab of the Studio is left: a table put there in it turns with the song from then on, and not in a stopped one, unless it was
+ *  told to there. (The DAW page's table is part of its song, and turns on) */
+function leaves() {
+  const inner = page, quit = inner.off, had = M.song.tapeTable && M.song.tapeTable.always; inner.off = () => { quit(); const t = M.song.tapeTable; if (t && t.always && !had && !inner.told) C.exec('tapeTable.always', { value: 0 }); };
 }
 /** in the Studio, whose own page has no commands: a hidden page with a copy of the open song (ui/kernel.js). What was done to
  *  the table goes back into the open song when the lab is left, tape and all, as one step of undo */
@@ -159,7 +164,7 @@ function build(el, host, w) {
     P().menu(at, [{ head: 'A held chord' }, ...A.tapeChords.map(c => ({ label: nice(c.name), go: () => run('tapeTable.chord', { value: c.id }) })), '-', { label: 'A drone from the Drone Lab\u2026', go: () => drone(at) }], { label: 'A sound for the tape' }); };
   const longer = ev => P().menu(ev.currentTarget, [{ head: 'Folds, back and forth' }, ...[10, 50, 150, 340].map(m => ({ label: m + ' m more', note: time(m * 100 / table().speed), go: () => { run('tapeTable.more', { value: m }); if (room) room.all(); } })), { head: 'One long run' }, ...[10, 50, 150].map(m => ({ label: m + ' m out and back', note: time(m * 100 / table().speed), go: () => { run('tapeTable.more', { value: m, folds: 1 }); if (room) room.all(); } }))], { label: 'More tape' });
   const ahead = ev => { if ((now().later || 0) > 0) { run('tapeTable.later'); return; } P().menu(ev.currentTarget, [{ head: 'Let laps go by unheard' }, ...[1, 5, 20, 100].map(v => ({ label: v === 1 ? '1 lap' : v + ' laps', note: time(v * A.tapeSecs()), go: () => run('tapeTable.later', { value: v }) }))], { label: 'Run on' }); };
-  const more = ev => P().menu(ev.currentTarget, [{ label: 'Erase', note: 'Start again brings it back', off: !C.when('tapeTable.erase'), go: () => run('tapeTable.erase') }, { label: 'Take the tape off', off: !C.when('tapeTable.clear'), go: () => run('tapeTable.clear') }, { label: 'Turn when the song is stopped', on: !!table().always, go: () => run('tapeTable.always') }, '-', { label: 'Put the table away', bad: true, go: () => { run('tapeTable.remove'); choose('tape'); } }], { label: 'More' });
+  const more = ev => P().menu(ev.currentTarget, [{ label: 'Erase', note: 'Start again brings it back', off: !C.when('tapeTable.erase'), go: () => run('tapeTable.erase') }, { label: 'Take the tape off', off: !C.when('tapeTable.clear'), go: () => run('tapeTable.clear') }, { label: 'Turn when the song is stopped', on: !!table().always, go: () => { page.told = true; run('tapeTable.always'); } }, '-', { label: 'Put the table away', bad: true, go: () => { run('tapeTable.remove'); choose('tape'); } }], { label: 'More' });
 
   // ------------------------------------------------------------------ painted from the song
   let soon = 0; const paintSoon = () => { if (!soon) soon = root.requestAnimationFrame(() => { soon = 0; paint(); }); };

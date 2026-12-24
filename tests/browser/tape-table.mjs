@@ -35,10 +35,10 @@ try {
   await p.locator('[data-k=add]').click(); assert.deepEqual(await p.locator('.pl-pop h4').allTextContents(), ['Holds it', 'Wears it', 'Moves it', 'Marks it']); await p.locator('.pl-pop button', { hasText: 'Marble' }).click(); await settle(p); t = await table(p); const ball = t.things.length - 1; assert.equal(t.things[ball].kind, 'MARBLE'); await inside(p, 'a marble');
   { const [x, y] = await find(p, 't' + ball); await p.mouse.move(x, y); await p.mouse.down(); for (let i = 1; i < 9; ++i) { await p.mouse.move(x + 7 * i, y - 2 * i); await p.waitForTimeout(16); } await p.mouse.up(); } await p.waitForTimeout(250); const thrown = await table(p); assert.equal((thrown.flicks || []).length, 1, 'let go on the move, it is flicked'); assert((await now(p)).moves[4 * ball + 3] > 1, 'it rolls'); await undo(); assert(!((await table(p)).flicks || []).length); assert.deepEqual((await table(p)).things[ball], t.things[ball], 'one step');
   assert.deepEqual(await T(p, w => w.S88C.argErrors), []);
-  // left: in the open song, tape and all, and one undo takes it out
+  // left: in the open song, tape and all, turning with the song only, and undo takes it out an act at a time
   await p.evaluate(() => { location.hash = '#/'; }); await p.waitForFunction(() => window.S88.song.tapeTable?.tape?.media > 0, null, { timeout: 30000 }).catch(() => {});
   const left = await p.evaluate(async () => { const t = window.S88.song.tapeTable; return t && { name: t.name, always: t.always, kept: (await window.S88.audioOut([t.tape.media])).filter(m => m.pcm).length }; }); assert.deepEqual(left, { name: 'LOST', always: 0, kept: 1 });
-  await p.evaluate(() => window.S88Doc.undo()); assert.equal(await p.evaluate(() => !!window.S88.song.tapeTable), false); await p.close();
+  await p.evaluate(() => { for (let i = 0; i < 60 && window.S88.song.tapeTable; ++i) window.S88Doc.undo(); }); assert.equal(await p.evaluate(() => !!window.S88.song.tapeTable), false); await p.close();
 
   // ---- the DAW page: the song recorded, by keyboard, and it is there after a reload
   p = await open('daw.html'); const ready = () => p.waitForFunction(() => window.S88Daw?.ready && document.querySelector('.draw'), null, { timeout: 60000 }); await ready();

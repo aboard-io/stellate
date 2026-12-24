@@ -11325,11 +11325,15 @@
   "group": "Commands",
   "number": "7.85",
   "path": "ref/cmd-arrange",
-  "cells": 41,
+  "cells": 47,
   "heads": [
    {
     "id": "arrange-locate",
     "text": "arrange.locate"
+   },
+   {
+    "id": "arrange-take",
+    "text": "arrange.take"
    },
    {
     "id": "form-go",
@@ -11424,6 +11428,10 @@
     "text": "scene.newProg"
    },
    {
+    "id": "scene-now",
+    "text": "scene.now"
+   },
+   {
     "id": "scene-prog",
     "text": "scene.prog"
    },
@@ -11452,6 +11460,10 @@
     "text": "section.copy"
    },
    {
+    "id": "section-fitmeter",
+    "text": "section.fitMeter"
+   },
+   {
     "id": "section-ghost",
     "text": "section.ghost"
    },
@@ -11462,6 +11474,10 @@
    {
     "id": "section-move",
     "text": "section.move"
+   },
+   {
+    "id": "section-own",
+    "text": "section.own"
    },
    {
     "id": "section-pc",
@@ -11484,8 +11500,16 @@
     "text": "section.transition"
    },
    {
+    "id": "section-txamount",
+    "text": "section.txAmount"
+   },
+   {
     "id": "section-txlen",
     "text": "section.txLen"
+   },
+   {
+    "id": "section-txmix",
+    "text": "section.txMix"
    },
    {
     "id": "section-unlink",
@@ -11505,7 +11529,7 @@
   "group": "Commands",
   "number": "7.86",
   "path": "ref/cmd-audio",
-  "cells": 28,
+  "cells": 48,
   "heads": [
    {
     "id": "aud-kind",
@@ -11552,12 +11576,12 @@
     "text": "audio.import"
    },
    {
-    "id": "audio-join",
-    "text": "audio.join"
+    "id": "audio-input",
+    "text": "audio.input"
    },
    {
-    "id": "audio-move",
-    "text": "audio.move"
+    "id": "audio-join",
+    "text": "audio.join"
    },
    {
     "id": "audio-place",
@@ -11582,10 +11606,6 @@
    {
     "id": "audio-record",
     "text": "audio.record"
-   },
-   {
-    "id": "audio-remove",
-    "text": "audio.remove"
    },
    {
     "id": "audio-sample",
@@ -11628,6 +11648,94 @@
     "text": "audio.window"
    },
    {
+    "id": "clip-add",
+    "text": "clip.add"
+   },
+   {
+    "id": "clip-crossfade",
+    "text": "clip.crossfade"
+   },
+   {
+    "id": "clip-dup",
+    "text": "clip.dup"
+   },
+   {
+    "id": "clip-fit",
+    "text": "clip.fit"
+   },
+   {
+    "id": "clip-mark",
+    "text": "clip.mark"
+   },
+   {
+    "id": "clip-markmove",
+    "text": "clip.markMove"
+   },
+   {
+    "id": "clip-move",
+    "text": "clip.move"
+   },
+   {
+    "id": "clip-mute",
+    "text": "clip.mute"
+   },
+   {
+    "id": "clip-remove",
+    "text": "clip.remove"
+   },
+   {
+    "id": "clip-reverse",
+    "text": "clip.reverse"
+   },
+   {
+    "id": "clip-set",
+    "text": "clip.set"
+   },
+   {
+    "id": "clip-slip",
+    "text": "clip.slip"
+   },
+   {
+    "id": "clip-split",
+    "text": "clip.split"
+   },
+   {
+    "id": "clip-straighten",
+    "text": "clip.straighten"
+   },
+   {
+    "id": "clip-trim",
+    "text": "clip.trim"
+   },
+   {
+    "id": "clip-unmark",
+    "text": "clip.unmark"
+   },
+   {
+    "id": "comp-audition",
+    "text": "comp.audition"
+   },
+   {
+    "id": "comp-choose",
+    "text": "comp.choose"
+   },
+   {
+    "id": "comp-flatten",
+    "text": "comp.flatten"
+   },
+   {
+    "id": "comp-make",
+    "text": "comp.make"
+   },
+   {
+    "id": "comp-remove",
+    "text": "comp.remove"
+   },
+   {
+    "id": "comp-set",
+    "text": "comp.set"
+   },
+   {
     "id": "related-topics",
     "text": "Related topics"
    }
@@ -11641,7 +11749,7 @@
   "group": "Commands",
   "number": "7.87",
   "path": "ref/cmd-automation",
-  "cells": 27,
+  "cells": 29,
   "heads": [
    {
     "id": "auto-add",
@@ -11666,6 +11774,10 @@
    {
     "id": "auto-pointdel",
     "text": "auto.pointDel"
+   },
+   {
+    "id": "auto-points",
+    "text": "auto.points"
    },
    {
     "id": "auto-preset",
@@ -11694,6 +11806,10 @@
    {
     "id": "lane-clear",
     "text": "lane.clear"
+   },
+   {
+    "id": "lane-draw",
+    "text": "lane.draw"
    },
    {
     "id": "lane-dst",
@@ -11981,7 +12097,7 @@
   "group": "Commands",
   "number": "7.90",
   "path": "ref/cmd-chord",
-  "cells": 42,
+  "cells": 43,
   "heads": [
    {
     "id": "chord-add",
@@ -12042,6 +12158,10 @@
    {
     "id": "chord-suggest",
     "text": "chord.suggest"
+   },
+   {
+    "id": "chord-triad",
+    "text": "chord.triad"
    },
    {
     "id": "chord-voicing",
@@ -12837,7 +12957,7 @@
   "group": "Commands",
   "number": "7.93",
   "path": "ref/cmd-drum",
-  "cells": 22,
+  "cells": 27,
   "heads": [
    {
     "id": "dnb-block",
@@ -12870,6 +12990,10 @@
    {
     "id": "drum-clear",
     "text": "drum.clear"
+   },
+   {
+    "id": "drum-euclid",
+    "text": "drum.euclid"
    },
    {
     "id": "drum-fill",
@@ -12940,6 +13064,10 @@
     "text": "pad.solo"
    },
    {
+    "id": "pad-whole",
+    "text": "pad.whole"
+   },
+   {
     "id": "related-topics",
     "text": "Related topics"
    }
@@ -12953,7 +13081,7 @@
   "group": "Commands",
   "number": "7.94",
   "path": "ref/cmd-insert",
-  "cells": 18,
+  "cells": 19,
   "heads": [
    {
     "id": "insert-add",
@@ -13016,6 +13144,10 @@
     "text": "insert.prog"
    },
    {
+    "id": "insert-program",
+    "text": "insert.program"
+   },
+   {
     "id": "insert-remove",
     "text": "insert.remove"
    },
@@ -13034,12 +13166,500 @@
   ]
  },
  {
+  "name": "cmd-labs",
+  "title": "Lab commands",
+  "about": "These commands work the labs: instruments of the Studio that have an engine or a picture of their own.",
+  "part": "library",
+  "group": "Commands",
+  "number": "7.95",
+  "path": "ref/cmd-labs",
+  "cells": 89,
+  "heads": [
+   {
+    "id": "chordharp-choose",
+    "text": "chordHarp.choose"
+   },
+   {
+    "id": "chordharp-clear",
+    "text": "chordHarp.clear"
+   },
+   {
+    "id": "chordharp-erase",
+    "text": "chordHarp.erase"
+   },
+   {
+    "id": "chordharp-keep",
+    "text": "chordHarp.keep"
+   },
+   {
+    "id": "chordharp-pluck",
+    "text": "chordHarp.pluck"
+   },
+   {
+    "id": "chordharp-put",
+    "text": "chordHarp.put"
+   },
+   {
+    "id": "chordharp-strum",
+    "text": "chordHarp.strum"
+   },
+   {
+    "id": "chordharp-sweep",
+    "text": "chordHarp.sweep"
+   },
+   {
+    "id": "drone-back",
+    "text": "drone.back"
+   },
+   {
+    "id": "drone-carry",
+    "text": "drone.carry"
+   },
+   {
+    "id": "drone-choose",
+    "text": "drone.choose"
+   },
+   {
+    "id": "drone-clear",
+    "text": "drone.clear"
+   },
+   {
+    "id": "drone-connect",
+    "text": "drone.connect"
+   },
+   {
+    "id": "drone-disconnect",
+    "text": "drone.disconnect"
+   },
+   {
+    "id": "drone-example",
+    "text": "drone.example"
+   },
+   {
+    "id": "drone-forget",
+    "text": "drone.forget"
+   },
+   {
+    "id": "drone-go",
+    "text": "drone.go"
+   },
+   {
+    "id": "drone-hold",
+    "text": "drone.hold"
+   },
+   {
+    "id": "drone-insert",
+    "text": "drone.insert"
+   },
+   {
+    "id": "drone-keep",
+    "text": "drone.keep"
+   },
+   {
+    "id": "drone-load",
+    "text": "drone.load"
+   },
+   {
+    "id": "drone-out",
+    "text": "drone.out"
+   },
+   {
+    "id": "drone-peg",
+    "text": "drone.peg"
+   },
+   {
+    "id": "drone-play",
+    "text": "drone.play"
+   },
+   {
+    "id": "drone-put",
+    "text": "drone.put"
+   },
+   {
+    "id": "drone-remove",
+    "text": "drone.remove"
+   },
+   {
+    "id": "drone-save",
+    "text": "drone.save"
+   },
+   {
+    "id": "drone-set",
+    "text": "drone.set"
+   },
+   {
+    "id": "drone-song",
+    "text": "drone.song"
+   },
+   {
+    "id": "drone-stay",
+    "text": "drone.stay"
+   },
+   {
+    "id": "drone-stop",
+    "text": "drone.stop"
+   },
+   {
+    "id": "drone-store",
+    "text": "drone.store"
+   },
+   {
+    "id": "drone-tie",
+    "text": "drone.tie"
+   },
+   {
+    "id": "drone-tuning",
+    "text": "drone.tuning"
+   },
+   {
+    "id": "drone-untie",
+    "text": "drone.untie"
+   },
+   {
+    "id": "drone-unwire",
+    "text": "drone.unwire"
+   },
+   {
+    "id": "drone-use",
+    "text": "drone.use"
+   },
+   {
+    "id": "drone-wire",
+    "text": "drone.wire"
+   },
+   {
+    "id": "filmlab-choose",
+    "text": "filmLab.choose"
+   },
+   {
+    "id": "filmlab-clear",
+    "text": "filmLab.clear"
+   },
+   {
+    "id": "filmlab-keep",
+    "text": "filmLab.keep"
+   },
+   {
+    "id": "filmlab-mark",
+    "text": "filmLab.mark"
+   },
+   {
+    "id": "filmlab-movie",
+    "text": "filmLab.movie"
+   },
+   {
+    "id": "filmlab-open",
+    "text": "filmLab.open"
+   },
+   {
+    "id": "filmlab-put",
+    "text": "filmLab.put"
+   },
+   {
+    "id": "filmlab-set",
+    "text": "filmLab.set"
+   },
+   {
+    "id": "filmlab-sheet",
+    "text": "filmLab.sheet"
+   },
+   {
+    "id": "filmlab-source",
+    "text": "filmLab.source"
+   },
+   {
+    "id": "filmlab-unmark",
+    "text": "filmLab.unmark"
+   },
+   {
+    "id": "glitchlab-choose",
+    "text": "glitchLab.choose"
+   },
+   {
+    "id": "glitchlab-clear",
+    "text": "glitchLab.clear"
+   },
+   {
+    "id": "glitchlab-keep",
+    "text": "glitchLab.keep"
+   },
+   {
+    "id": "glitchlab-movie",
+    "text": "glitchLab.movie"
+   },
+   {
+    "id": "glitchlab-open",
+    "text": "glitchLab.open"
+   },
+   {
+    "id": "glitchlab-put",
+    "text": "glitchLab.put"
+   },
+   {
+    "id": "glitchlab-set",
+    "text": "glitchLab.set"
+   },
+   {
+    "id": "glitchlab-setwipe",
+    "text": "glitchLab.setWipe"
+   },
+   {
+    "id": "glitchlab-sheet",
+    "text": "glitchLab.sheet"
+   },
+   {
+    "id": "glitchlab-source",
+    "text": "glitchLab.source"
+   },
+   {
+    "id": "graphical-cell",
+    "text": "graphical.cell"
+   },
+   {
+    "id": "graphical-choose",
+    "text": "graphical.choose"
+   },
+   {
+    "id": "graphical-clear",
+    "text": "graphical.clear"
+   },
+   {
+    "id": "graphical-discs",
+    "text": "graphical.discs"
+   },
+   {
+    "id": "graphical-keep",
+    "text": "graphical.keep"
+   },
+   {
+    "id": "graphical-play",
+    "text": "graphical.play"
+   },
+   {
+    "id": "graphical-put",
+    "text": "graphical.put"
+   },
+   {
+    "id": "graphical-rhythmicon",
+    "text": "graphical.rhythmicon"
+   },
+   {
+    "id": "graphical-stop",
+    "text": "graphical.stop"
+   },
+   {
+    "id": "graphical-wipe",
+    "text": "graphical.wipe"
+   },
+   {
+    "id": "life-cell",
+    "text": "life.cell"
+   },
+   {
+    "id": "life-cells",
+    "text": "life.cells"
+   },
+   {
+    "id": "life-choose",
+    "text": "life.choose"
+   },
+   {
+    "id": "life-clear",
+    "text": "life.clear"
+   },
+   {
+    "id": "life-grow",
+    "text": "life.grow"
+   },
+   {
+    "id": "life-keep",
+    "text": "life.keep"
+   },
+   {
+    "id": "life-play",
+    "text": "life.play"
+   },
+   {
+    "id": "life-put",
+    "text": "life.put"
+   },
+   {
+    "id": "life-rule",
+    "text": "life.rule"
+   },
+   {
+    "id": "life-set",
+    "text": "life.set"
+   },
+   {
+    "id": "life-shape",
+    "text": "life.shape"
+   },
+   {
+    "id": "life-stop",
+    "text": "life.stop"
+   },
+   {
+    "id": "newschool-move",
+    "text": "newSchool.move"
+   },
+   {
+    "id": "newschool-plug",
+    "text": "newSchool.plug"
+   },
+   {
+    "id": "newschool-unplug",
+    "text": "newSchool.unplug"
+   },
+   {
+    "id": "radiophonic-choose",
+    "text": "radiophonic.choose"
+   },
+   {
+    "id": "radiophonic-clear",
+    "text": "radiophonic.clear"
+   },
+   {
+    "id": "radiophonic-keep",
+    "text": "radiophonic.keep"
+   },
+   {
+    "id": "radiophonic-play",
+    "text": "radiophonic.play"
+   },
+   {
+    "id": "radiophonic-put",
+    "text": "radiophonic.put"
+   },
+   {
+    "id": "radiophonic-set",
+    "text": "radiophonic.set"
+   },
+   {
+    "id": "radiophonic-stop",
+    "text": "radiophonic.stop"
+   },
+   {
+    "id": "radiophonic-wav",
+    "text": "radiophonic.wav"
+   },
+   {
+    "id": "synthbook-clear",
+    "text": "synthbook.clear"
+   },
+   {
+    "id": "synthbook-keep",
+    "text": "synthbook.keep"
+   },
+   {
+    "id": "synthbook-note",
+    "text": "synthbook.note"
+   },
+   {
+    "id": "synthbook-open",
+    "text": "synthbook.open"
+   },
+   {
+    "id": "synthbook-play",
+    "text": "synthbook.play"
+   },
+   {
+    "id": "synthbook-put",
+    "text": "synthbook.put"
+   },
+   {
+    "id": "synthbook-reset",
+    "text": "synthbook.reset"
+   },
+   {
+    "id": "synthbook-set",
+    "text": "synthbook.set"
+   },
+   {
+    "id": "synthbook-stop",
+    "text": "synthbook.stop"
+   },
+   {
+    "id": "videotape-clear",
+    "text": "videotape.clear"
+   },
+   {
+    "id": "videotape-keep",
+    "text": "videotape.keep"
+   },
+   {
+    "id": "videotape-put",
+    "text": "videotape.put"
+   },
+   {
+    "id": "videotape-set",
+    "text": "videotape.set"
+   },
+   {
+    "id": "west-choose",
+    "text": "west.choose"
+   },
+   {
+    "id": "west-clear",
+    "text": "west.clear"
+   },
+   {
+    "id": "west-keep",
+    "text": "west.keep"
+   },
+   {
+    "id": "west-lead",
+    "text": "west.lead"
+   },
+   {
+    "id": "west-note",
+    "text": "west.note"
+   },
+   {
+    "id": "west-pin",
+    "text": "west.pin"
+   },
+   {
+    "id": "west-play",
+    "text": "west.play"
+   },
+   {
+    "id": "west-put",
+    "text": "west.put"
+   },
+   {
+    "id": "west-resetleads",
+    "text": "west.resetLeads"
+   },
+   {
+    "id": "west-set",
+    "text": "west.set"
+   },
+   {
+    "id": "west-stop",
+    "text": "west.stop"
+   },
+   {
+    "id": "west-strike",
+    "text": "west.strike"
+   },
+   {
+    "id": "west-use",
+    "text": "west.use"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
+   }
+  ]
+ },
+ {
   "name": "cmd-lesson",
   "title": "Lesson commands",
   "about": "The program teaches with courses. A course teaches a subject in phases, each with an example, a task and a check.",
   "part": "library",
   "group": "Commands",
-  "number": "7.95",
+  "number": "7.96",
   "path": "ref/cmd-lesson",
   "cells": 19,
   "heads": [
@@ -13135,7 +13755,7 @@
   "about": "These commands work with recorded sound that goes round. They are for the 4 loops, the machines that copy them, the two DJ decks, the tape studio and the Tape Table.",
   "part": "library",
   "group": "Commands",
-  "number": "7.96",
+  "number": "7.97",
   "path": "ref/cmd-loop",
   "cells": 99,
   "heads": [
@@ -13651,7 +14271,7 @@
   "about": "A mangle changes the notes of a pattern each time it plays, and leaves the written notes as they are. The commands that start with mangle build a chain of mangles. The commands that start with sdk work the studio builder, a tool for making a studio of your own.",
   "part": "library",
   "group": "Commands",
-  "number": "7.97",
+  "number": "7.98",
   "path": "ref/cmd-mangle",
   "cells": 29,
   "heads": [
@@ -13787,9 +14407,9 @@
   "about": "The mixer joins the tracks into one sound. These commands set the three shared effects, the order they run in, and the master strip that the whole song goes through. The level, pan and sends of one track are track commands.",
   "part": "library",
   "group": "Commands",
-  "number": "7.98",
+  "number": "7.99",
   "path": "ref/cmd-mix",
-  "cells": 39,
+  "cells": 50,
   "heads": [
    {
     "id": "fx-boost",
@@ -13838,6 +14458,10 @@
    {
     "id": "mix-abforget",
     "text": "mix.abForget"
+   },
+   {
+    "id": "mix-aging",
+    "text": "mix.aging"
    },
    {
     "id": "mix-bits",
@@ -13960,6 +14584,10 @@
     "text": "mix.pdc"
    },
    {
+    "id": "mix-reset",
+    "text": "mix.reset"
+   },
+   {
     "id": "mix-smart",
     "text": "mix.smart"
    },
@@ -13970,6 +14598,14 @@
    {
     "id": "mix-smartundo",
     "text": "mix.smartUndo"
+   },
+   {
+    "id": "mix-summing",
+    "text": "mix.summing"
+   },
+   {
+    "id": "mix-summingdrive",
+    "text": "mix.summingDrive"
    },
    {
     "id": "mix-tape",
@@ -13995,9 +14631,9 @@
   "about": "Modulation moves a value of the sound while a note plays. These commands set the four LFOs, the envelopes, and the routes that join a source, such as an LFO, to a destination, such as the filter.",
   "part": "library",
   "group": "Commands",
-  "number": "7.99",
+  "number": "7.100",
   "path": "ref/cmd-modulation",
-  "cells": 39,
+  "cells": 43,
   "heads": [
    {
     "id": "env-add",
@@ -14032,8 +14668,16 @@
     "text": "env.point"
    },
    {
+    "id": "env-put",
+    "text": "env.put"
+   },
+   {
     "id": "env-remove",
     "text": "env.remove"
+   },
+   {
+    "id": "env-shape",
+    "text": "env.shape"
    },
    {
     "id": "env-sus",
@@ -14074,6 +14718,10 @@
    {
     "id": "lfo-posy",
     "text": "lfo.posY"
+   },
+   {
+    "id": "lfo-put",
+    "text": "lfo.put"
    },
    {
     "id": "lfo-rate",
@@ -14148,6 +14796,10 @@
     "text": "mod.src"
    },
    {
+    "id": "mod-sweep",
+    "text": "mod.sweep"
+   },
+   {
     "id": "mod-via",
     "text": "mod.via"
    },
@@ -14167,7 +14819,7 @@
   "about": "The motion commands draw animated scenes for the video layers. A scene is a stage of 320 by 200 pixels with up to 16 shapes, and each shape moves between poses that are saved at keys on a timeline.",
   "part": "library",
   "group": "Commands",
-  "number": "7.100",
+  "number": "7.101",
   "path": "ref/cmd-motion",
   "cells": 28,
   "heads": [
@@ -14295,9 +14947,9 @@
   "about": "A sound has four operators, A to D. Each one is a source: a wave, a recording, a voice, a modelled instrument, or a whole FM voice. These commands choose what an operator is and set its values.",
   "part": "library",
   "group": "Commands",
-  "number": "7.101",
+  "number": "7.102",
   "path": "ref/cmd-op",
-  "cells": 39,
+  "cells": 42,
   "heads": [
    {
     "id": "cube-make",
@@ -14412,6 +15064,10 @@
     "text": "op.live"
    },
    {
+    "id": "op-model",
+    "text": "op.model"
+   },
+   {
     "id": "op-modular",
     "text": "op.modular"
    },
@@ -14422,6 +15078,14 @@
    {
     "id": "op-partial",
     "text": "op.partial"
+   },
+   {
+    "id": "op-point",
+    "text": "op.point"
+   },
+   {
+    "id": "op-put",
+    "text": "op.put"
    },
    {
     "id": "op-rackknob",
@@ -14479,7 +15143,7 @@
   "about": "The paint commands draw the pictures that the video layers show. A picture is 320 by 200 pixels in 256 colors, and it can hold up to 64 frames for an animation.",
   "part": "library",
   "group": "Commands",
-  "number": "7.102",
+  "number": "7.103",
   "path": "ref/cmd-paint",
   "cells": 82,
   "heads": [
@@ -14823,7 +15487,7 @@
   "about": "A path is a list of places that a point visits by itself, with a time for each. It can move an operator through a cube of waves, move the filter, or be the source of any modulation route.",
   "part": "library",
   "group": "Commands",
-  "number": "7.103",
+  "number": "7.104",
   "path": "ref/cmd-paths",
   "cells": 28,
   "heads": [
@@ -14951,9 +15615,9 @@
   "about": "A pattern is a list of notes that a track plays, step by step. These commands make, name and divide patterns, write and change their notes, and choose which pattern plays in each section.",
   "part": "library",
   "group": "Commands",
-  "number": "7.104",
+  "number": "7.105",
   "path": "ref/cmd-pattern",
-  "cells": 42,
+  "cells": 56,
   "heads": [
    {
     "id": "cell-copynotes",
@@ -14978,6 +15642,10 @@
    {
     "id": "note-add",
     "text": "note.add"
+   },
+   {
+    "id": "note-chord",
+    "text": "note.chord"
    },
    {
     "id": "note-edit",
@@ -15012,16 +15680,20 @@
     "text": "notes.erase"
    },
    {
+    "id": "notes-put",
+    "text": "notes.put"
+   },
+   {
+    "id": "notes-set",
+    "text": "notes.set"
+   },
+   {
     "id": "notes-svg",
     "text": "notes.svg"
    },
    {
     "id": "notes-transpose",
     "text": "notes.transpose"
-   },
-   {
-    "id": "notes-velocity",
-    "text": "notes.velocity"
    },
    {
     "id": "notes-view",
@@ -15058,6 +15730,10 @@
    {
     "id": "pattern-new",
     "text": "pattern.new"
+   },
+   {
+    "id": "pattern-put",
+    "text": "pattern.put"
    },
    {
     "id": "pattern-queue",
@@ -15179,7 +15855,7 @@
   "about": "A studio is a small place to play, learn or build one thing, with its own controls and its own song. These commands open studios, work inside them, and bring what you made back to your song. They also set how the program looks and starts.",
   "part": "library",
   "group": "Commands",
-  "number": "7.105",
+  "number": "7.106",
   "path": "ref/cmd-room",
   "cells": 36,
   "heads": [
@@ -15379,7 +16055,7 @@
   "about": "A sample is a recorded sound. These commands look through the library of recorded instruments, put one on a sound, cut it into slices, find its loop, and set how it is played back.",
   "part": "library",
   "group": "Commands",
-  "number": "7.106",
+  "number": "7.107",
   "path": "ref/cmd-sample",
   "cells": 13,
   "heads": [
@@ -15451,9 +16127,9 @@
   "about": "These commands choose notes in the pattern shown now and change the chosen notes together. The commands that start with sub divide part of a pattern into versions that take turns.",
   "part": "library",
   "group": "Commands",
-  "number": "7.107",
+  "number": "7.108",
   "path": "ref/cmd-select",
-  "cells": 36,
+  "cells": 42,
   "heads": [
    {
     "id": "sel-all",
@@ -15488,8 +16164,16 @@
     "text": "sel.flip"
    },
    {
+    "id": "sel-humanize",
+    "text": "sel.humanize"
+   },
+   {
     "id": "sel-join",
     "text": "sel.join"
+   },
+   {
+    "id": "sel-legato",
+    "text": "sel.legato"
    },
    {
     "id": "sel-length",
@@ -15524,16 +16208,16 @@
     "text": "sel.set"
    },
    {
-    "id": "sel-slide",
-    "text": "sel.slide"
-   },
-   {
     "id": "sel-split",
     "text": "sel.split"
    },
    {
     "id": "sel-stretch",
     "text": "sel.stretch"
+   },
+   {
+    "id": "sel-time",
+    "text": "sel.time"
    },
    {
     "id": "sel-toggle",
@@ -15584,6 +16268,10 @@
     "text": "sub.moveVar"
    },
    {
+    "id": "sub-mutate",
+    "text": "sub.mutate"
+   },
+   {
     "id": "sub-pick",
     "text": "sub.pick"
    },
@@ -15623,9 +16311,9 @@
   "about": "These commands set what every track shares: the tempo, the key, the scale and the tuning. They also start, save, open and export songs, and take back changes.",
   "part": "library",
   "group": "Commands",
-  "number": "7.108",
+  "number": "7.109",
   "path": "ref/cmd-song",
-  "cells": 22,
+  "cells": 32,
   "heads": [
    {
     "id": "disk-delete",
@@ -15642,10 +16330,6 @@
    {
     "id": "edit-undo",
     "text": "edit.undo"
-   },
-   {
-    "id": "file-export",
-    "text": "file.export"
    },
    {
     "id": "file-rename",
@@ -15668,12 +16352,28 @@
     "text": "limits.set"
    },
    {
+    "id": "song-audition",
+    "text": "song.audition"
+   },
+   {
+    "id": "song-auditionend",
+    "text": "song.auditionEnd"
+   },
+   {
     "id": "song-bpm",
     "text": "song.bpm"
    },
    {
     "id": "song-edit",
     "text": "song.edit"
+   },
+   {
+    "id": "song-export",
+    "text": "song.export"
+   },
+   {
+    "id": "song-exportstop",
+    "text": "song.exportStop"
    },
    {
     "id": "song-init",
@@ -15684,8 +16384,16 @@
     "text": "song.key"
    },
    {
+    "id": "song-load",
+    "text": "song.load"
+   },
+   {
     "id": "song-master",
     "text": "song.master"
+   },
+   {
+    "id": "song-meter",
+    "text": "song.meter"
    },
    {
     "id": "song-mode",
@@ -15708,12 +16416,36 @@
     "text": "song.scale"
    },
    {
+    "id": "song-swell",
+    "text": "song.swell"
+   },
+   {
     "id": "song-swing",
     "text": "song.swing"
    },
    {
     "id": "song-tuning",
     "text": "song.tuning"
+   },
+   {
+    "id": "tempo-clear",
+    "text": "tempo.clear"
+   },
+   {
+    "id": "tempo-point",
+    "text": "tempo.point"
+   },
+   {
+    "id": "tempo-pointdel",
+    "text": "tempo.pointDel"
+   },
+   {
+    "id": "tempo-points",
+    "text": "tempo.points"
+   },
+   {
+    "id": "tempo-shape",
+    "text": "tempo.shape"
    },
    {
     "id": "related-topics",
@@ -15727,9 +16459,9 @@
   "about": "A sound is what a track plays its notes with: four operators, a filter, envelopes and modulation. These commands name, reset, copy and save sounds, load presets, and move a wavetable along a path.",
   "part": "library",
   "group": "Commands",
-  "number": "7.109",
+  "number": "7.110",
   "path": "ref/cmd-sound",
-  "cells": 36,
+  "cells": 37,
   "heads": [
    {
     "id": "morph-aimpoint",
@@ -15884,6 +16616,10 @@
     "text": "sound.pad"
    },
    {
+    "id": "sound-put",
+    "text": "sound.put"
+   },
+   {
     "id": "sound-remove",
     "text": "sound.remove"
    },
@@ -15899,7 +16635,7 @@
   "about": "A wavetable set is a row or a cube of waves, called frames, that a TABLE operator reads. These commands make, draw, copy and order the frames of a set, and put the set on an operator.",
   "part": "library",
   "group": "Commands",
-  "number": "7.110",
+  "number": "7.111",
   "path": "ref/cmd-table",
   "cells": 27,
   "heads": [
@@ -16023,13 +16759,17 @@
   "about": "A track plays one part of the song: it has a sound, patterns and a strip in the mixer. These commands add, order and mix the tracks, send them to groups, tune them, and connect them to keyboards and other equipment.",
   "part": "library",
   "group": "Commands",
-  "number": "7.111",
+  "number": "7.112",
   "path": "ref/cmd-track",
-  "cells": 73,
+  "cells": 82,
   "heads": [
    {
     "id": "group-add",
     "text": "group.add"
+   },
+   {
+    "id": "group-drums",
+    "text": "group.drums"
    },
    {
     "id": "group-eq",
@@ -16040,12 +16780,20 @@
     "text": "group.eqOn"
    },
    {
+    "id": "group-fbloop",
+    "text": "group.fbLoop"
+   },
+   {
     "id": "group-level",
     "text": "group.level"
    },
    {
     "id": "group-mute",
     "text": "group.mute"
+   },
+   {
+    "id": "group-out",
+    "text": "group.out"
    },
    {
     "id": "group-pan",
@@ -16074,6 +16822,10 @@
    {
     "id": "group-solo",
     "text": "group.solo"
+   },
+   {
+    "id": "group-studio",
+    "text": "group.studio"
    },
    {
     "id": "midi-clock",
@@ -16168,12 +16920,20 @@
     "text": "track.knob"
    },
    {
+    "id": "track-knobs",
+    "text": "track.knobs"
+   },
+   {
     "id": "track-lang",
     "text": "track.lang"
    },
    {
     "id": "track-level",
     "text": "track.level"
+   },
+   {
+    "id": "track-lyric",
+    "text": "track.lyric"
    },
    {
     "id": "track-mic",
@@ -16280,8 +17040,16 @@
     "text": "track.width"
    },
    {
+    "id": "track-word",
+    "text": "track.word"
+   },
+   {
     "id": "track-wordsfrom",
     "text": "track.wordsFrom"
+   },
+   {
+    "id": "tuning-export",
+    "text": "tuning.export"
    },
    {
     "id": "tuning-import",
@@ -16355,9 +17123,9 @@
   "about": "These commands start and stop the music, play notes and record. They also hold the small studios that you play by hand, and the jam room for several players.",
   "part": "library",
   "group": "Commands",
-  "number": "7.112",
+  "number": "7.113",
   "path": "ref/cmd-transport",
-  "cells": 51,
+  "cells": 54,
   "heads": [
    {
     "id": "follow-adopt",
@@ -16402,6 +17170,10 @@
    {
     "id": "jam-syncplay",
     "text": "jam.syncPlay"
+   },
+   {
+    "id": "keys-hear",
+    "text": "keys.hear"
    },
    {
     "id": "keys-modwheel",
@@ -16544,8 +17316,24 @@
     "text": "transport.fill"
    },
    {
+    "id": "transport-from",
+    "text": "transport.from"
+   },
+   {
+    "id": "transport-locate",
+    "text": "transport.locate"
+   },
+   {
     "id": "transport-loop",
     "text": "transport.loop"
+   },
+   {
+    "id": "transport-loopbars",
+    "text": "transport.loopBars"
+   },
+   {
+    "id": "transport-loopoff",
+    "text": "transport.loopOff"
    },
    {
     "id": "transport-metro",
@@ -16579,10 +17367,78 @@
   "about": "The vid commands make the picture that plays with a song. Four layers are drawn one over the other, and cues in the sequence change what a layer shows from bar to bar.",
   "part": "library",
   "group": "Commands",
-  "number": "7.113",
+  "number": "7.114",
   "path": "ref/cmd-video",
-  "cells": 134,
+  "cells": 151,
   "heads": [
+   {
+    "id": "film-add",
+    "text": "film.add"
+   },
+   {
+    "id": "film-change",
+    "text": "film.change"
+   },
+   {
+    "id": "film-dup",
+    "text": "film.dup"
+   },
+   {
+    "id": "film-layer",
+    "text": "film.layer"
+   },
+   {
+    "id": "film-link",
+    "text": "film.link"
+   },
+   {
+    "id": "film-load",
+    "text": "film.load"
+   },
+   {
+    "id": "film-move",
+    "text": "film.move"
+   },
+   {
+    "id": "film-own",
+    "text": "film.own"
+   },
+   {
+    "id": "film-put",
+    "text": "film.put"
+   },
+   {
+    "id": "film-remove",
+    "text": "film.remove"
+   },
+   {
+    "id": "film-set",
+    "text": "film.set"
+   },
+   {
+    "id": "film-thingdup",
+    "text": "film.thingDup"
+   },
+   {
+    "id": "film-thingorder",
+    "text": "film.thingOrder"
+   },
+   {
+    "id": "film-thingremove",
+    "text": "film.thingRemove"
+   },
+   {
+    "id": "film-thingset",
+    "text": "film.thingSet"
+   },
+   {
+    "id": "film-thingshow",
+    "text": "film.thingShow"
+   },
+   {
+    "id": "film-thingswap",
+    "text": "film.thingSwap"
+   },
    {
     "id": "vid-a",
     "text": "vid.a"
@@ -17171,9 +18027,9 @@
   "about": "These commands set the options of the song's machine as a whole.",
   "part": "library",
   "group": "Commands",
-  "number": "7.114",
+  "number": "7.115",
   "path": "ref/cmd-view",
-  "cells": 10,
+  "cells": 11,
   "heads": [
    {
     "id": "dialog-answer",
@@ -17204,6 +18060,10 @@
     "text": "machine.led"
    },
    {
+    "id": "patch-set",
+    "text": "patch.set"
+   },
+   {
     "id": "patch-value",
     "text": "patch.value"
    },
@@ -17227,7 +18087,7 @@
   "about": "A VOICE operator sings the words of a pattern, with one to four singers. These commands choose who sings and how: the voice, the engine that makes it, the style, the vowels, the vibrato and the way the pitch moves.",
   "part": "library",
   "group": "Commands",
-  "number": "7.115",
+  "number": "7.116",
   "path": "ref/cmd-voice",
   "cells": 83,
   "heads": [
@@ -17575,13 +18435,17 @@
   "about": "Words are syllables on the notes of a pattern, and a VOICE operator sings them. These commands write the words, open the editors for them, and set how a word is pronounced.",
   "part": "library",
   "group": "Commands",
-  "number": "7.116",
+  "number": "7.117",
   "path": "ref/cmd-words",
-  "cells": 6,
+  "cells": 7,
   "heads": [
    {
     "id": "words-edit",
     "text": "words.edit"
+   },
+   {
+    "id": "words-flow",
+    "text": "words.flow"
    },
    {
     "id": "words-open",
@@ -17615,7 +18479,7 @@
   "about": "Lists the nodes of a sound design, the boxes you wire together to make an effect or a voice.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.117",
+  "number": "7.118",
   "path": "ref/words-dsp",
   "cells": 0,
   "heads": [
@@ -18051,7 +18915,7 @@
   "about": "Lists the functions of an effect, the program that runs for every sample of the sound of a track.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.118",
+  "number": "7.119",
   "path": "ref/words-effect",
   "cells": 1,
   "heads": [
@@ -18067,7 +18931,7 @@
   "about": "Lists what a mangle written in SPL can read, set and calculate for each note.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.119",
+  "number": "7.120",
   "path": "ref/words-mangle",
   "cells": 1,
   "heads": [
@@ -18095,7 +18959,7 @@
   "about": "Lists the nodes of a mangle design, the boxes you wire together to rewrite or make notes.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.120",
+  "number": "7.121",
   "path": "ref/words-note",
   "cells": 0,
   "heads": [
@@ -18255,7 +19119,7 @@
   "about": "Lists the nodes of a picture design, the boxes you wire together to give each pixel its color.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.121",
+  "number": "7.122",
   "path": "ref/words-pixel",
   "cells": 0,
   "heads": [
@@ -18428,7 +19292,7 @@
   "part": "play",
   "group": "Play",
   "number": "8.1",
-  "cells": 2,
+  "cells": 4,
   "heads": [
    {
     "id": "purpose",
@@ -18481,6 +19345,16 @@
    {
     "id": "tuning",
     "text": "Tuning",
+    "sub": 1
+   },
+   {
+    "id": "the-drone-lab-in-a-script",
+    "text": "The Drone Lab in a script",
+    "sub": 1
+   },
+   {
+    "id": "the-other-labs-in-a-script",
+    "text": "The other labs in a script",
     "sub": 1
    },
    {

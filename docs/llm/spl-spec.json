@@ -2722,6 +2722,10 @@
       "step",
       "value"
     ],
+    "arrange.take": [
+      "bars",
+      "value"
+    ],
     "arrange.view": [
       "v",
       "value"
@@ -2767,12 +2771,11 @@
     "audio.import": [
       "value"
     ],
-    "audio.join": [],
-    "audio.move": [
-      "k",
-      "at",
+    "audio.input": [
+      "on",
       "value"
     ],
+    "audio.join": [],
     "audio.place": [
       "id",
       "at",
@@ -2785,15 +2788,15 @@
       "value"
     ],
     "audio.record": [
+      "from",
+      "to",
+      "count",
       "value"
     ],
     "audio.recOut": [
       "value"
     ],
     "audio.recStop": [
-      "value"
-    ],
-    "audio.remove": [
       "value"
     ],
     "audio.sample": [
@@ -2835,7 +2838,12 @@
     "auto.add": [
       "track",
       "param",
+      "module",
       "label",
+      "lo",
+      "hi",
+      "name",
+      "points",
       "value"
     ],
     "auto.clear": [
@@ -2864,6 +2872,11 @@
     "auto.pointDel": [
       "id",
       "index",
+      "value"
+    ],
+    "auto.points": [
+      "id",
+      "points",
       "value"
     ],
     "auto.preset": [
@@ -2951,6 +2964,7 @@
     ],
     "cell.copyNotes": [
       "k",
+      "open",
       "t",
       "value"
     ],
@@ -2964,6 +2978,8 @@
     "cell.newNotes": [
       "alone",
       "k",
+      "len",
+      "open",
       "t",
       "value"
     ],
@@ -3154,6 +3170,13 @@
       "chord",
       "i",
       "p",
+      "value"
+    ],
+    "chord.triad": [
+      "i",
+      "minor",
+      "p",
+      "pc",
       "value"
     ],
     "chord.voicing": [
@@ -4352,11 +4375,18 @@
       "value"
     ],
     "drum.accentStep": [
+      "on",
       "s",
       "value"
     ],
     "drum.clear": [
       "pad",
+      "value"
+    ],
+    "drum.euclid": [
+      "hits",
+      "pad",
+      "turn",
       "value"
     ],
     "drum.fill": [
@@ -4367,8 +4397,12 @@
       "value"
     ],
     "drum.hit": [
+      "a",
+      "f",
+      "on",
       "pad",
       "s",
+      "v",
       "value"
     ],
     "drum.length": [
@@ -4486,9 +4520,21 @@
       "key",
       "value"
     ],
+    "env.put": [
+      "where",
+      "k",
+      "env",
+      "value"
+    ],
     "env.remove": [
       "where",
       "k",
+      "value"
+    ],
+    "env.shape": [
+      "where",
+      "k",
+      "shape",
       "value"
     ],
     "env.value": [
@@ -4497,7 +4543,17 @@
       "where",
       "value"
     ],
-    "file.export": [
+    "eq.flat": [
+      "t",
+      "pad",
+      "g",
+      "value"
+    ],
+    "eq.set": [
+      "eq",
+      "t",
+      "pad",
+      "g",
       "value"
     ],
     "file.new": [
@@ -4511,6 +4567,14 @@
     ],
     "files.tab": [
       "v",
+      "value"
+    ],
+    "film.link": [
+      "film",
+      "value"
+    ],
+    "film.load": [
+      "film",
       "value"
     ],
     "filter.lay": [
@@ -4657,6 +4721,10 @@
       "k",
       "value"
     ],
+    "go.to": [
+      "address",
+      "value"
+    ],
     "graphical.cell": [
       "step",
       "row",
@@ -4690,6 +4758,10 @@
     "group.add": [
       "value"
     ],
+    "group.drums": [
+      "t",
+      "value"
+    ],
     "group.eq": [
       "band",
       "g",
@@ -4699,11 +4771,19 @@
       "g",
       "value"
     ],
+    "group.fbLoop": [
+      "g",
+      "value"
+    ],
     "group.level": [
       "g",
       "value"
     ],
     "group.mute": [
+      "g",
+      "value"
+    ],
+    "group.out": [
       "g",
       "value"
     ],
@@ -4735,6 +4815,9 @@
     ],
     "group.solo": [
       "g",
+      "value"
+    ],
+    "group.studio": [
       "value"
     ],
     "help.back": [
@@ -4787,6 +4870,7 @@
     "insert.add": [
       "t",
       "type",
+      "slot",
       "pad",
       "g",
       "loss",
@@ -4902,9 +4986,19 @@
       "g",
       "loss"
     ],
+    "insert.program": [
+      "prog",
+      "t",
+      "slot",
+      "p",
+      "g",
+      "loss",
+      "value"
+    ],
     "insert.remove": [
       "slot",
       "t",
+      "keep",
       "pad",
       "g",
       "loss",
@@ -4922,6 +5016,36 @@
       "t",
       "slot",
       "seed",
+      "value"
+    ],
+    "instrument.assign": [
+      "t",
+      "key",
+      "value"
+    ],
+    "instrument.cc": [
+      "t",
+      "cc",
+      "key",
+      "value"
+    ],
+    "instrument.notes": [
+      "t",
+      "value"
+    ],
+    "instrument.put": [
+      "t",
+      "data",
+      "value"
+    ],
+    "instrument.release": [
+      "t",
+      "key",
+      "value"
+    ],
+    "instrument.state": [
+      "t",
+      "state",
       "value"
     ],
     "jam.accept": [
@@ -4947,6 +5071,13 @@
       "value"
     ],
     "jam.syncPlay": [
+      "value"
+    ],
+    "keys.hear": [
+      "notes",
+      "t",
+      "ms",
+      "vel",
       "value"
     ],
     "keys.modwheel": [
@@ -4980,6 +5111,12 @@
     "lane.automate": [
       "dst",
       "t",
+      "value"
+    ],
+    "lane.draw": [
+      "dst",
+      "vals",
+      "points",
       "value"
     ],
     "lane.dst": [
@@ -5067,6 +5204,11 @@
     ],
     "lfo.posY": [
       "k",
+      "value"
+    ],
+    "lfo.put": [
+      "k",
+      "lfo",
       "value"
     ],
     "lfo.rate": [
@@ -5597,6 +5739,11 @@
     "mix.abForget": [
       "value"
     ],
+    "mix.aging": [
+      "id",
+      "t",
+      "value"
+    ],
     "mix.console": [
       "value"
     ],
@@ -5643,6 +5790,9 @@
     "mix.pdc": [
       "value"
     ],
+    "mix.reset": [
+      "value"
+    ],
     "mix.scroll": [
       "by",
       "value"
@@ -5655,12 +5805,20 @@
       "value"
     ],
     "mix.smart": [
+      "eq",
+      "inserts",
       "value"
     ],
     "mix.smartClose": [
       "value"
     ],
     "mix.smartUndo": [
+      "value"
+    ],
+    "mix.summing": [
+      "value"
+    ],
+    "mix.summingDrive": [
       "value"
     ],
     "mix.view": [
@@ -5705,6 +5863,10 @@
       "k",
       "value"
     ],
+    "mod.sweep": [
+      "k",
+      "value"
+    ],
     "mod.via": [
       "k",
       "value"
@@ -5713,6 +5875,8 @@
       "src",
       "dst",
       "amt",
+      "one",
+      "lfo",
       "value"
     ],
     "morph.aimPoint": [
@@ -5868,16 +6032,35 @@
     "motion.wait": [
       "value"
     ],
+    "neuron.clear": [
+      "value"
+    ],
+    "neuron.route": [
+      "src",
+      "dst",
+      "mode",
+      "amt",
+      "value"
+    ],
     "note.add": [
       "mono",
       "notes",
       "words",
       "value"
     ],
+    "note.chord": [
+      "l",
+      "n",
+      "s",
+      "shape",
+      "v",
+      "value"
+    ],
     "note.edit": [
       "i",
       "l",
       "n",
+      "o",
       "s",
       "value"
     ],
@@ -5909,15 +6092,19 @@
       "idxs",
       "value"
     ],
+    "notes.put": [
+      "notes",
+      "value"
+    ],
+    "notes.set": [
+      "to",
+      "value"
+    ],
     "notes.svg": [
       "value"
     ],
     "notes.transpose": [
       "d",
-      "value"
-    ],
-    "notes.velocity": [
-      "to",
       "value"
     ],
     "notes.view": [
@@ -5954,6 +6141,12 @@
       "k",
       "value"
     ],
+    "op.model": [
+      "k",
+      "set",
+      "inst",
+      "value"
+    ],
     "op.modular": [
       "k",
       "name",
@@ -5974,6 +6167,22 @@
     "op.partial": [
       "h",
       "k",
+      "value"
+    ],
+    "op.point": [
+      "k",
+      "x",
+      "y",
+      "z",
+      "free",
+      "value"
+    ],
+    "op.put": [
+      "k",
+      "op",
+      "fresh",
+      "off",
+      "set",
       "value"
     ],
     "op.rack": [
@@ -6087,6 +6296,10 @@
     "pad.solo": [
       "pad",
       "t",
+      "value"
+    ],
+    "pad.whole": [
+      "what",
       "value"
     ],
     "paint.addFrame": [
@@ -6302,6 +6515,10 @@
     "paint.zoom": [
       "value"
     ],
+    "patch.set": [
+      "fields",
+      "value"
+    ],
     "patch.value": [
       "key",
       "value"
@@ -6482,9 +6699,14 @@
     "pattern.new": [
       "value"
     ],
+    "pattern.put": [
+      "pattern",
+      "value"
+    ],
     "pattern.queue": [
       "t",
-      "value"
+      "value",
+      "light"
     ],
     "perform.clearLane": [
       "k",
@@ -6818,6 +7040,104 @@
       "seed",
       "value"
     ],
+    "rack.aux": [
+      "k",
+      "to",
+      "value"
+    ],
+    "rack.case": [
+      "size",
+      "value"
+    ],
+    "rack.copy": [
+      "from",
+      "to",
+      "value"
+    ],
+    "rack.cube": [
+      "value"
+    ],
+    "rack.effect": [
+      "t",
+      "value"
+    ],
+    "rack.flat": [],
+    "rack.juice": [
+      "value",
+      "quick"
+    ],
+    "rack.link": [
+      "row",
+      "side",
+      "line",
+      "on",
+      "value"
+    ],
+    "rack.look": [
+      "name",
+      "value"
+    ],
+    "rack.module": [
+      "def",
+      "row",
+      "before",
+      "spot",
+      "value"
+    ],
+    "rack.move": [
+      "name",
+      "row",
+      "before",
+      "x",
+      "value"
+    ],
+    "rack.param": [
+      "node",
+      "name",
+      "value",
+      "even",
+      "quick"
+    ],
+    "rack.patch": [
+      "entry",
+      "value"
+    ],
+    "rack.remove": [
+      "name",
+      "value"
+    ],
+    "rack.slider": [
+      "id",
+      "dir",
+      "port",
+      "side",
+      "line",
+      "value"
+    ],
+    "rack.stage": [
+      "node",
+      "k",
+      "quick",
+      "value"
+    ],
+    "rack.unwire": [
+      "cords",
+      "value"
+    ],
+    "rack.vary": [
+      "amount",
+      "value"
+    ],
+    "rack.wire": [
+      "from",
+      "out",
+      "to",
+      "in",
+      "add",
+      "cord",
+      "lifted",
+      "value"
+    ],
     "radiophonic.keep": [
       "name",
       "value"
@@ -7141,10 +7461,16 @@
     ],
     "scene.launch": [
       "i",
+      "light",
       "value"
     ],
     "scene.newProg": [
       "k",
+      "open",
+      "value"
+    ],
+    "scene.now": [
+      "i",
       "value"
     ],
     "scene.prog": [
@@ -7245,6 +7571,10 @@
       "value"
     ],
     "section.add": [
+      "at",
+      "bars",
+      "blank",
+      "name",
       "value"
     ],
     "section.append": [
@@ -7264,6 +7594,10 @@
       "vary",
       "value"
     ],
+    "section.fitMeter": [
+      "k",
+      "value"
+    ],
     "section.ghost": [
       "k",
       "value"
@@ -7277,6 +7611,15 @@
       "to",
       "value"
     ],
+    "section.own": [
+      "k",
+      "tracks",
+      "patterns",
+      "here",
+      "name",
+      "bars",
+      "value"
+    ],
     "section.pc": [
       "k",
       "t",
@@ -7285,6 +7628,7 @@
     ],
     "section.remove": [
       "k",
+      "own",
       "value"
     ],
     "section.scene": [
@@ -7324,6 +7668,7 @@
     "sel.copyTo": [
       "dn",
       "ds",
+      "exact",
       "value"
     ],
     "sel.cut": [
@@ -7342,7 +7687,15 @@
     "sel.flip": [
       "value"
     ],
+    "sel.humanize": [
+      "amount",
+      "seed",
+      "value"
+    ],
     "sel.join": [
+      "value"
+    ],
+    "sel.legato": [
       "value"
     ],
     "sel.length": [
@@ -7352,6 +7705,8 @@
     "sel.move": [
       "dn",
       "ds",
+      "exact",
+      "wrap",
       "value"
     ],
     "sel.none": [
@@ -7360,6 +7715,8 @@
     "sel.nudge": [
       "dn",
       "ds",
+      "exact",
+      "wrap",
       "value"
     ],
     "sel.paste": [
@@ -7376,15 +7733,16 @@
       "idxs",
       "value"
     ],
-    "sel.slide": [
-      "by",
-      "value"
-    ],
     "sel.split": [
       "value"
     ],
     "sel.stretch": [
       "dl",
+      "value"
+    ],
+    "sel.time": [
+      "by",
+      "from",
       "value"
     ],
     "sel.toggle": [
@@ -7442,10 +7800,37 @@
       "tip",
       "value"
     ],
+    "song.audition": [
+      "song",
+      "value"
+    ],
+    "song.auditionEnd": [
+      "keep",
+      "song",
+      "value"
+    ],
     "song.bpm": [],
     "song.edit": [
       "ops",
       "label",
+      "value"
+    ],
+    "song.export": [
+      "mix",
+      "stems",
+      "midi",
+      "disk",
+      "project",
+      "score",
+      "format",
+      "rate",
+      "range",
+      "from",
+      "to",
+      "tail",
+      "value"
+    ],
+    "song.exportStop": [
       "value"
     ],
     "song.init": [
@@ -7454,7 +7839,17 @@
     "song.key": [
       "value"
     ],
+    "song.load": [
+      "song",
+      "fresh",
+      "value"
+    ],
     "song.master": [
+      "value"
+    ],
+    "song.meter": [
+      "den",
+      "num",
       "value"
     ],
     "song.mode": [
@@ -7473,6 +7868,9 @@
       "value"
     ],
     "song.scale": [
+      "value"
+    ],
+    "song.swell": [
       "value"
     ],
     "song.swing": [
@@ -7517,6 +7915,14 @@
     ],
     "sound.pad": [
       "pad",
+      "value"
+    ],
+    "sound.put": [
+      "sound",
+      "name",
+      "lyric",
+      "kept",
+      "card",
       "value"
     ],
     "sound.remove": [
@@ -7734,6 +8140,11 @@
       "v",
       "value"
     ],
+    "sub.mutate": [
+      "k",
+      "seed",
+      "value"
+    ],
     "sub.pick": [
       "k",
       "value"
@@ -7745,6 +8156,7 @@
     ],
     "sub.resize": [
       "hi",
+      "how",
       "k",
       "len",
       "lo",
@@ -8158,16 +8570,42 @@
       "by",
       "value"
     ],
+    "tempo.clear": [
+      "value"
+    ],
+    "tempo.point": [
+      "bar",
+      "bpm",
+      "index",
+      "to",
+      "value"
+    ],
+    "tempo.pointDel": [
+      "index",
+      "value"
+    ],
+    "tempo.points": [
+      "points",
+      "value"
+    ],
+    "tempo.shape": [
+      "index",
+      "to",
+      "value"
+    ],
     "text.type": [
       "value"
     ],
     "track.add": [
       "mode",
+      "kind",
+      "apart",
       "value"
     ],
     "track.addPreset": [
       "kind",
       "name",
+      "as",
       "value"
     ],
     "track.auxOut": [
@@ -8219,11 +8657,19 @@
       "key",
       "value"
     ],
+    "track.knobs": [
+      "t",
+      "set",
+      "value"
+    ],
     "track.lang": [
       "value"
     ],
     "track.level": [
       "t",
+      "value"
+    ],
+    "track.lyric": [
       "value"
     ],
     "track.mic": [
@@ -8322,6 +8768,8 @@
       "t",
       "id",
       "preset",
+      "state",
+      "name",
       "value"
     ],
     "track.tuning": [
@@ -8331,6 +8779,9 @@
       "t",
       "value"
     ],
+    "track.word": [
+      "value"
+    ],
     "track.wordsFrom": [
       "value"
     ],
@@ -8338,13 +8789,35 @@
       "on",
       "value"
     ],
+    "transport.from": [
+      "bar",
+      "value"
+    ],
+    "transport.locate": [
+      "bar",
+      "value"
+    ],
     "transport.loop": [
+      "value"
+    ],
+    "transport.loopBars": [
+      "from",
+      "to",
+      "label",
+      "kind",
+      "sec",
+      "bar",
+      "chord",
+      "value"
+    ],
+    "transport.loopOff": [
       "value"
     ],
     "transport.metro": [
       "value"
     ],
     "transport.play": [
+      "on",
       "value"
     ],
     "transport.rec": [
@@ -8356,6 +8829,10 @@
     "transport.toggle": [
       "value"
     ],
+    "tuning.export": [
+      "where",
+      "value"
+    ],
     "tuning.import": [
       "where",
       "value"
@@ -8363,6 +8840,17 @@
     "tuning.set": [
       "t",
       "where",
+      "value"
+    ],
+    "vector.at": [
+      "x",
+      "y",
+      "value"
+    ],
+    "vector.on": [
+      "value"
+    ],
+    "vector.orbit": [
       "value"
     ],
     "vid.aa": [
@@ -8794,6 +9282,7 @@
       "value"
     ],
     "voice.singers": [
+      "k",
       "value"
     ],
     "voice.square": [
@@ -8859,6 +9348,11 @@
     ],
     "words.edit": [
       "i",
+      "value"
+    ],
+    "words.flow": [
+      "syl",
+      "text",
       "value"
     ],
     "words.open": [

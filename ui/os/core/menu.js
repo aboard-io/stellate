@@ -12,7 +12,7 @@ const C = window.S88C, M = /** @type {Any} */ (window.S88), O = window.S88Ops, S
 const JOIN = ' > ', last = (/** @type {string} */ p) => p.slice(p.includes(JOIN) ? p.lastIndexOf(JOIN) + JOIN.length : 0), up = (/** @type {string} */ p) => p.includes(JOIN) ? p.slice(0, p.lastIndexOf(JOIN)) : '';
 
 // ======================================================================= the top of it, in order
-const TOP = ['Play', 'Track', 'Mix', 'Song', 'Chords', 'Arrange', 'Loop', 'Loss', 'Tape', 'Keyboards', 'Band', 'Library', 'Picture', 'Design', 'Studios', 'Program', 'Page'];
+const TOP = ['Play', 'Track', 'Mix', 'Song', 'Chords', 'Arrange', 'Loop', 'Loss', 'Tape', 'Keyboards', 'Band', 'Library', 'Picture', 'Design', 'Studios', 'Labs', 'Program', 'Page'];
 // ======================================================================= where the parts of a song are
 // (# is one of a list. What is not here is inside what holds it, under its own name. A kit's pads are the track's sound: the pad in front)
 /** @type {Record<string, string>} */
@@ -24,7 +24,7 @@ const PLACES = {
   mix: 'Mix', 'mix.eq': 'Mix > Tone', fx: 'Mix > Effect', groups: 'Mix > Bus', 'groups.#.inserts': 'Mix > Bus > Effect', 'groups.#.eq': 'Mix > Bus > Tone', console: 'Mix > Console',
   progs: 'Chords', scenes: 'Arrange > Scene', sections: 'Arrange > Section', automation: 'Arrange > Automation', perform: 'Arrange > Perform', remix: 'Arrange > Remix', prog: 'Chords > Old chords',
   loops: 'Loop', loss: 'Loss', 'loss.#.inserts': 'Loss > Effect', tapeTable: 'Tape > Table', zones: 'Keyboards > Zone', tempo: 'Song > Tempo change',
-  tables: 'Library > Table', cubes: 'Library > Cube', paths: 'Library > Path', micro: 'Library > Microcode', video: 'Picture',
+  tables: 'Library > Table', cubes: 'Library > Cube', paths: 'Library > Path', micro: 'Library > Microcode', video: 'Picture', labs: 'Labs',
 };
 /** a setting that is at home elsewhere than in what holds it @type {Record<string, string>} */
 const AWAY = { master: 'Mix', lossDry: 'Loss', fxOrder: 'Mix > Effect', fxPin: 'Mix > Effect', mixWas: 'Mix', curScene: 'Arrange > Scene', 'tracks.#.cur': 'Track > Pattern', sampleLoops: 'Library', importEra: 'Library', film: 'Picture > Film', band: 'Band' };
@@ -48,7 +48,8 @@ const HOMES = {
   Loop: 'loop', Loss: 'loss', 'Tape > Loop': 'tape', 'Tape > Table': 'tapeTable', 'Tape > Air': 'tapeAir', 'Tape > Hill': 'tapeHill', 'Tape > Walk': 'tapeWalk',
   'Keyboards > Zone': 'zone', 'Keyboards > MIDI': 'midi', Band: 'band', 'Library > Cube': 'cube', 'Library > Path': 'paths', 'Library > Kept': 'library',
   Picture: 'vid', 'Picture > Film': 'film', 'Picture > Motion': 'motion', 'Picture > Paint': 'paint', 'Picture > Solid': 'solid', Design: 'design',
-  'Studios > Studio': 'studio', 'Studios > Room': 'room', 'Studios > Play': 'play', 'Studios > Decks': 'dj', 'Studios > Course': 'course', 'Program > Script': 'spl', 'Program > Kit': 'sdk',
+  'Studios > Studio': 'studio', 'Studios > Room': 'room', 'Studios > Play': 'play', 'Studios > Decks': 'dj', 'Studios > Course': 'course',
+  'Labs > Drones': 'drone', 'Labs > West': 'west', 'Labs > Life': 'life', 'Labs > Radiophonic': 'radiophonic', 'Labs > Chord harp': 'chordHarp', 'Labs > Drawn sound': 'graphical', 'Labs > Synth book': 'synthbook', 'Labs > New school': 'newSchool', 'Labs > Videotape': 'videotape', 'Labs > Film': 'filmLab', 'Labs > Glitch': 'glitchLab', 'Program > Script': 'spl', 'Program > Kit': 'sdk',
   'Page > Go': 'go', 'Page > Menus': 'menu list dialog', 'Page > View': 'view text icon', 'Page > Help': 'help',
 };
 /** a command that is elsewhere than its family @type {Record<string, string>} */

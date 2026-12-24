@@ -68,6 +68,8 @@ headless (`tests/core.test.mjs`).
   and logs, over its hooks, and never through anything. `solve(things)`, `point(path, s)`, `nearest(path, x, y)`, `settle(things)`. The commands and the picture share it.
 - **`S88TapeGround`** is the Tape Mountain's ground (docs/TAPE-MOUNTAIN.md): how high it is anywhere, and the tape's path over
   it, slope counted. `ground(hill, x, y)`, `on(hill)`, `grow`, `over`, `faces`.
+- **`S88TapeTime`** is the Tape Table in time: the stretches of the loop as lengths of music, and a head kept so many sixteenths after
+  another, by where it stands.
 - **`S88TapeWalk`** is how its rabbits get from place to place: `way` round what stands there, `walk`, `round` and `push` (a cart,
   and the rabbit behind it) as rows of seconds, x, y and the way they face, and `at(leg, seconds)`. The engine follows the rows.
 - **`S88Path`** draws an effect's signal path from what `S88Effect.read` made of it (spec 74.3): `graph(read)`, its boxes,

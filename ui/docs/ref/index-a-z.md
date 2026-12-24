@@ -591,6 +591,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 ## L
 
+- [Lab commands](cmd-labs.md)
 - [Ladder filters](../filters.md#ladder-filters), Filters
 - [Ladders](ref-filters.md#ladders), Filters
 - [Lane](../song-format.md#lane), The song format
@@ -1162,6 +1163,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The cube-rhythm library](lib-cube-rhythm.md)
 - [The dials](../genres.md#the-dials), Genres and the composer
 - [The driver](../chips.md#the-driver), Chip sounds and the music driver
+- [The Drone Lab in a script](../studios.md#the-drone-lab-in-a-script), Studios and rooms
 - [The east library](lib-east.md)
 - [The effect block](../effects.md)
 - [The effects library](lib-effects.md)
@@ -1248,6 +1250,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The notes library](lib-notes.md)
 - [The operators and the algorithms](../sound.md#the-operators-and-the-algorithms), The sound of a track
 - [The oscillator window](../modulation.md#the-oscillator-window), Modulation
+- [The other labs in a script](../studios.md#the-other-labs-in-a-script), Studios and rooms
 - [The overview](../studio-window.md#the-overview), The Studio window
 - [The overview](ref-controls.md#the-overview), Controls of the Studio
 - [The page of the video](../video.md#the-page-of-the-video), Video

@@ -103,6 +103,8 @@ machine = The cards, the converter and the effects processor: see [Machine](#mac
 limits = What the song may use of the engine: see [Limits of the song](#limits-of-the-song). An empty object limits nothing
 mix = The master strip: see [Master strip](#master-strip)
 video = The picture: see [Video](#video). None is no picture
+film = The film that the picture is made from. None is no film
+tapeTable = The Tape Table: the loop, its heads and what stands along the tape. See [Looper, tape and deck commands](ref/cmd-loop.md)
 zones = The key zones of the keyboard: see [Key zone](#key-zone)
 lossDry = How loud the song is under the Loss loops, in percent
 loss = The four Loss loops: see [Loss loop](#loss-loop)
@@ -172,6 +174,14 @@ monoHz = The frequency under which the bass is mono, in hertz
 width = How wide the mix is: 100 as it is mixed, 0 one channel, 200 the sides twice as loud
 comp = The compressor
 glue = How much the compressor does
+bus = The bus compressor
+busThr = The level at which the bus compressor starts to work, in decibels
+busRatio = How hard the bus compressor works. 2 is gentle, 4 is firm and 10 is hard
+busAtk = How soon the bus compressor starts, in milliseconds. A slow one lets the hits through
+busRel = How soon the bus compressor lets go, in milliseconds. 0 follows the music
+busMake = The level added after the bus compressor, in decibels
+busMix = How much of the compressed sound you hear, in percent
+busHp = The frequency under which the bus compressor does not listen, in hertz. 0 is off
 tape = How much tape saturation
 limiter = The limiter
 ceiling = The highest level that the limiter lets through, in decibels
@@ -950,6 +960,7 @@ padMute = The muted pads of each track, one bit for each pad
 color = The colour of the scene
 lanes = Lanes that belong to the scene: see [Lane](#lane)
 prog = The chord sequence of the scene, by its `id`. Empty is the first one
+picture = The scene's part of the film. The engine does not read it
 @@end
 
 ## Section
@@ -960,6 +971,8 @@ bars = The length of one pass, in bars
 repeat = How many times the section plays
 pc = The sound that each track changes to at the start. 0 is its own, 1 to 15 the others, -1 no change
 transition = What happens at the end: see [Transition](#transition)
+picture = The section's part of the film. The engine does not read it
+entrance = How the section's picture comes in. The engine does not read it
 @@end
 
 ### Transition
@@ -1040,9 +1053,13 @@ lowF = The frequency of the low band, 20 to 500 Hz. 64 is 100 Hz
 mid = The gain of the middle band
 midF = The frequency of the middle band, 200 Hz to 8 kHz. 55 is 1 kHz
 midQ = The width of the middle band. A higher value is narrower
+mid2 = The level of the second middle band. 64 is no change
+mid2F = The frequency of the second middle band
+mid2Q = The width of the second middle band. A higher value is narrower
 high = The gain of the high band
 highF = The frequency of the high band, 1.5 to 16 kHz. 90 is 8 kHz
 cut = The low cut. 0 is off
+top = The high cut. 0 is off
 @@end
 
 ### Loss loop
