@@ -26,49 +26,40 @@ One plane. Close to, with the drawer under it, it is an ordinary DAW: tracks, a 
 | Library | Sounds, kits, effects, racks, songs, scores and genres: found, heard, used |
 | Rooms | All 69 studios and labs, and the racks, open without the Studio's page |
 
-## To rebuild
+## Rebuilt
 
-A: a command exists, so it needs only a control. B: a module exists that can be mounted. C: it is written into `spl-ui.js` and has to be made again.
+All that stood here to be rebuilt is on the page: the bar, song files, groups, recordings, notes and transforms, movement, NEURON,
+the instrument's own face, tunings and limits, chords, the score, composing, decks, export, video, scripts and the console, lessons
+and tutorials, your own things in the library, and the manual's cells. MIDI and MusicXML come in as well as out, and a sound file can
+be dropped anywhere, which the Studio could not do.
 
-| What | How | Where it goes |
-| --- | --- | --- |
-| Loop one part, key and scale, Remix, Perform, Export on the plane's bar | A | The bar |
-| Song files: open, save, floppy, songs in links (`#s=`, `#p=`) | A, B | Song menu |
-| Groups (buses), track output, sidechain, order of effects, plays-into | A | Mix, and the cords on the plane |
-| Recording: audio, takes, comps, warp, MIDI | A, B | A recording's own card, walked up to |
-| Notes: pattern length, chord stamp, ABC, Subs, humanise, legato | A | The notes tab |
-| Transforms (the mangle lanes) | C | Movement, beside the lines and waves |
-| Movement: drawn envelopes, macros, tempo points, lane presets | A | Movement |
-| NEURON editor: four voices, vector pad, matrix, cube path | C, the largest | The sound's card, close to |
-| Instrument window: a rack or model played on its own face | B | The sound's card, close to |
-| Zones, tunings and the tuning lab, limits | A, C | Sound and Song cards |
-| Chords: wheel, Tonnetz, circle of fifths, voicing | B, C | The Chords card, close to |
-| Score, staff and SVG | C | A pattern, close to |
-| Composer: motif, form, the genre page, own genres | B, C | A genre's tile, walked into |
-| DJ decks, looper | A | Perform |
-| Export: a range, tail, bit depth, rate, mastering, video | B | Export |
-| Video: move, copy, poses, the scene picker, pictures from the library | B | The Video card |
-| Scripts: read, edit, run; the REPL | C over `S88Ide`, `S88Repl` | A script's tile, walked into, and a console |
-| Lessons, courses, ear training | B | Learn, as rooms |
-| Follow-along tutorials | C: their steps point at Studio places | Learn, with new places |
-| Keeping your own sounds, kits, songs and genres | A | "Yours", first in each shelf |
-| On-screen keyboard, computer keys, CPU and look settings | C | The bar |
-| Pictures, scripts, recipes, operators, grooves, mangles: use from the library | A | The finder's Use |
-| The manual's cells, run in place | B | A chapter, close to |
+## What is lost when the Studio goes
 
-## Proposed to drop
+The list to say yes to. Nothing here is deleted before that.
 
-These go with the Studio unless someone wants them.
+Whole things, on purpose:
 
-| What | Why |
+| What | Instead |
 | --- | --- |
-| The Studio's row views, side drawers and its Overview | The plane and the drawer do this |
-| The Component Library page and the Studio's own UI scripts (`ui/spl/libraries/ui-*.spl`, `ui-prim`, `ui-kit`) | They draw the Studio |
-| Theme choices | One look, drawn one way |
-| Voice test (`VCHECK_QUEUE`) | A listening test for making the voice, not for users. A small page of its own if training still needs it |
-| Work kept in the browser by the Studio | It is under other names than the new page's. The last song can be brought over once, or not at all |
-| `ui/neural9-editor.js`, `ui/articulation-lanes.js`, `ui/wavecube.js`, `ui/material.js`, `ui/material-fit.js` † | Nothing loads or calls them |
-| The second list of effects and songs | One thing, one entry. The library's entry stays |
+| Its row views, side drawers and Overview | The plane and the drawer |
+| The Component Library page (`ui/components.html`) and the scripts that draw the Studio (`ui/spl/libraries/ui-*.spl`) | Nothing. They show the Studio's own controls |
+| Theme choices | One look |
+| The voice's listening test (`VCHECK_QUEUE`) | Nothing. It was for making the voice |
+| Its second list of effects and songs | The library's |
+| `neural9-editor.js`, `articulation-lanes.js`, `wavecube.js`, `material.js`, `material-fit.js` | Nothing loads them. The last two have a test and a tool of their own (`tools/model_lab/material_preview.mjs`), which would go too |
+
+Small things the new page cannot do yet:
+
+| Where | What |
+| --- | --- |
+| NEURON | The figure-of-eight orbits, "Make cube", and zones that learn from a key or pass notes through |
+| Instrument's face | Drone Lab and STELLATE 85 show knobs there, not their own panels. Their panels are in their studios |
+| Decks | They play the library's songs, not ones you saved |
+| Composing | "Rewrite" and "grow" have no command |
+| Score | A click on an empty staff adds no note |
+| Transforms | Keeping a set of them under a name, and seeing them as a script |
+| Sounds | Macros on a patch |
+| Notes | A pattern three beats long is made in More, not from a button |
 
 ## What leans on the Studio's page
 
@@ -83,9 +74,9 @@ These go with the Studio unless someone wants them.
 
 ## The order
 
-1. The library and the rooms on the plane. Working now, as a prototype.
-2. The library finished: your own things, every kind usable, the manual's cells, courses and scripts as rooms.
-3. The bar: loop, key, Remix, Perform, Export, song files.
-4. The A lines above, then the B lines, then the C lines, NEURON first of those.
-5. The plane becomes `index.html`: offline, Mac, iPhone and plug-ins checked.
-6. The Studio's code, tests and pages go, after the branches that are working in them are in `main`, and after a yes to the list of what is lost.
+Everything but the last is done: the library and the rooms, the bar, the controls, and the plane as the page that opens (offline,
+and as an app opens it, are tested; the Mac, iPhone and plug-in builds have not been run). What is left:
+
+1. The manual's chapters, for the new page.
+2. The tests of what lives on, pointed at the new page.
+3. The Studio's code, tests and pages go, after a yes to the list above.
