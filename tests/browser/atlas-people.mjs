@@ -138,7 +138,7 @@ async function run() {
   assert.equal(await desk.locator('img').count(), 0);
   await shot(desk, 'desktop');
   await press(desk, 'Mark all read');
-  await desk.waitForFunction(() => people.button.querySelector('b').textContent === '0');
+  await desk.waitForFunction(() => people.button.querySelector('b').hidden);
   await press(desk, 'Reply');
   await desk.keyboard.insertText('Ready for review');
   await desk.keyboard.press('Control+Enter');

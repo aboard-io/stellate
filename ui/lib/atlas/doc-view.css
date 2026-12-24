@@ -28,7 +28,7 @@
   .dp-line { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: var(--hang); text-indent: calc(-1 * var(--hang)) }
   .dp-line::after { content: ""; position: absolute; top: 1.55em; bottom: 0; left: calc(var(--hang) - 2ch); width: 2ch; background: var(--dp-soft);
     -webkit-mask: var(--wrap-sign) 0 0 / 1.7ch 1.55em repeat-y; mask: var(--wrap-sign) 0 0 / 1.7ch 1.55em repeat-y }
-  .dp-wide { overflow: visible } .dp-wide table { width: 100%; overflow-wrap: anywhere }
+  .dp-wide { overflow: visible } .dp-wide table { width: 100%; overflow-wrap: break-word } .dp-wide :is(code, a) { overflow-wrap: anywhere }
   .dp-wide.many :is(table, tbody, tr, td) { display: block } .dp-wide.many thead, .dp-wide.many tr:has(> th) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
   .dp-wide.many tr { padding: .7em 0; border-bottom: 1px solid var(--dp-line) }
   .dp-page .dp-wide.many td { padding: 0 0 .3em; border: 0; text-align: start } .dp-wide.many td:first-child { font-weight: 600 } .dp-wide.many td:empty { display: none }

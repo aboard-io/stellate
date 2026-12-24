@@ -2,11 +2,13 @@
 (function (root) {
 'use strict';
 const grounds = { paper: '#f4f3ee', white: '#ffffff', black: '#000000' };
-const first = ['#0072b2', '#e69f00', '#009e73', '#cc79a7', '#56b4e9', '#d55e00', '#f0e442', '#000000'];
+const first = ['#0072b2', '#e69f00', '#009e73', '#cc79a7',
+  '#56b4e9', '#d55e00', '#f0e442', '#000000'];
 const channels = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const hex = a => '#' + a.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
 function luminance(c) {
-  const a = channels(c).map(n => n / 255).map(n => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4);
+  const a = channels(c).map(n => n / 255)
+    .map(n => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4);
   return .2126 * a[0] + .7152 * a[1] + .0722 * a[2];
 }
 function contrast(a, b) {
@@ -14,7 +16,7 @@ function contrast(a, b) {
   return (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
 }
 // Keep roster order independent of arrival order. Move only as far towards
-// ink as the rounded sRGB bytes require. Words on the flag always use ink.
+// ink as the rounded sRGB bytes require. Words on the pill always use ink.
 function color(index, ground = 'paper') {
   const bg = grounds[ground], h = (index - first.length) * 137.507764 / 30;
   const base = first[index] || hex([0, 8, 4].map(n => {
@@ -32,7 +34,45 @@ const right = s => s.x + s.w, bottom = s => s.y + s.h;
 const hits = (a, b) => a.x < right(b) && b.x < right(a) && a.y < bottom(b) && b.y < bottom(a);
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const rect = (id, x, y, w, h, color, r = 0) => ({ op: 'rect', id, x, y, w, h, color, r, a: 1 });
-const initials = name => name.trim().split(/\s+/).slice(0, 2).map(w => Array.from(w)[0]).join('').toUpperCase();
+const nouns = {
+  worker: ['edit', 'edits'], news: ['edit', 'edits'], note: ['note', 'notes'],
+  person: ['person', 'people'], pointer: ['person', 'people'], edge: ['person', 'people'],
+  changed: ['change', 'changes']
+};
+
+// The renderer has rounded rectangles. Lay overlapping round nibs along short diagonals.
+function sign(kind, bar, ink, bg, weight) {
+  function stroke(x, y, dx, dy, width, color = ink) {
+    const steps = Math.ceil(Math.hypot(dx, dy) * 1.5);
+    const r = width / 2;
+    for (let i = 0; i <= steps; i++) {
+      bar(x + dx * i / steps - r, y + dy * i / steps - r, width, width, color, r);
+    }
+  }
+  if (kind === 'worker' || kind === 'news') {
+    stroke(8.5, 13.5, 7, -7, 4.8);
+    stroke(7, 15, -1.5, 1.5, 2);
+    stroke(12, 6, 4, 4, 1.3, bg);
+  } else if (kind === 'note') {
+    bar(5, 5, 14, 10, ink, 3);
+    bar(6.7, 6.7, 10.6, 6.6, bg, 1.5);
+    stroke(8, 14, 0, 3, 1.6);
+    stroke(8, 17, 4, -3, 1.6);
+  } else if (kind === 'changed') {
+    stroke(6, 11, 4, 4, 2.4);
+    stroke(10, 15, 8, -9, 2.4);
+  } else if (kind === 'person' || kind === 'pointer' || kind === 'edge') {
+    bar(9, 4, 6, 6, ink, 3);
+    bar(5.5, 11.5, 13, 7, ink, 3.5);
+    bar(5.5, 15, 13, 2, ink);
+    bar(5.5, 17, 13, 2, bg);
+  } else if (kind === 'in' || kind === 'out') {
+    const d = kind === 'in' ? 3 : 8, thick = clamp(weight, 2, 12);
+    for (let j = 0; j < 12; j += d + 2) {
+      bar(5 + j, 11 - thick / 2, Math.min(d, 12 - j), thick, ink);
+    }
+  } else bar(6, 6, 10, 10, ink);
+}
 
 // list is the scene's actual list, including pinned headings. Shown alone
 // cannot tell where a wrapped name ended. Return a replacement list for scopes
@@ -40,19 +80,21 @@ const initials = name => name.trim().split(/\s+/).slice(0, 2).map(w => Array.fro
 function build(shown, win, o) {
   const { list, measure, people = [], doing = [], presence = [], notes = [], joined = [],
     found, calm = 'lit', ground = 'paper', quiet, now } = o;
-  const u = clamp(o.u || 1, 1, 4), bg = grounds[ground], ink = ground === 'black' ? '#ffffff' : '#111111';
+  const u = clamp(o.u || 1, 1, 4), bg = grounds[ground];
+  const ink = ground === 'black' ? '#ffffff' : '#111111';
   const nodes = new Map(shown.map(s => [s.id, s])), hidden = new Set(), pale = new Set();
   const match = new Set(found?.ids), top = o.top || 0, marks = [], ops = [], blocked = [];
-  const roster = new Map(people.map((p, i) => [p.id, { name: p.name, i }]));
+  const roster = new Map(people.map((p, i) => [p.id, i]));
   const others = new Set([...doing, ...presence].map(e => e.who));
-  for (const id of [...others].sort()) if (!roster.has(id)) roster.set(id, { name: id, i: roster.size });
+  for (const id of [...others].sort()) if (!roster.has(id)) roster.set(id, roster.size);
   const colors = new Map();
   function paint(i) {
     if (!colors.has(i)) colors.set(i, color(i, ground));
     return colors.get(i);
   }
   const owner = q => nodes.has(q.id) ? q.id : q.id?.replace(/ (chosen|line|head)$/, '');
-  const base = [];
+  const base = [], faces = new Map(), headers = new Map();
+  const below = (id, y) => headers.set(id, Math.max(headers.get(id) ?? -Infinity, y));
   if (found && calm !== 'only') {
     for (const s of shown) {
       if (calm === 'sparse' && (pale.has(s.up) || hidden.has(s.up))) hidden.add(s.id);
@@ -64,7 +106,9 @@ function build(shown, win, o) {
     if (hidden.has(id)) continue;
     if (pale.has(id)) {
       if (calm === 'sparse') {
-        if (q.op === 'rect' && q.id === id) base.push({ ...q, color: bg, a: 1 }, { ...q, r: -2, color: ink, a: 1 });
+        if (q.op === 'rect' && q.id === id) {
+          base.push({ ...q, color: bg, a: 1 }, { ...q, r: -2, color: ink, a: 1 });
+        }
         continue;
       }
       // Wash the field only. Fading the letters would lose their contrast.
@@ -74,10 +118,18 @@ function build(shown, win, o) {
       } else if (q.op === 'text') base.push({ ...q, color: ink, a: 1 });
       else base.push(q);
     } else base.push(q);
+    if (q.op === 'rect' && q.id === id && nodes.has(id)) faces.set(id, q);
+    if (q.op === 'rect' && q.id === id + ' head') {
+      below(id, bottom(q) + 4);
+      blocked.push(q);
+    }
+    if (q.op === 'image' && q.id?.endsWith(' sign')) blocked.push(q);
     if (q.op === 'text') {
       const pad = 4 * u;
-      blocked.push({ x: q.x - pad, y: q.y - q.size - pad,
-        w: measure(q.text, q.weight) * q.size + 2 * pad, h: 1.35 * q.size + 2 * pad });
+      const box = { x: q.x - pad, y: q.y - q.size - pad,
+        w: measure(q.text, q.weight) * q.size + 2 * pad, h: 1.35 * q.size + 2 * pad };
+      blocked.push(box);
+      if (q.role !== 'line') below(id, bottom(box));
     }
   }
   let more = 0, missed = 0;
@@ -87,81 +139,63 @@ function build(shown, win, o) {
   function commit(kind, id, parts, boxes) {
     marks.push({ kind, id, boxes }); blocked.push(...boxes); ops.push(...parts);
   }
-  // One flag (including its pin, pointer or changed lines) spends one place.
-  // If even the initials collide, count it in the bar instead of moving a name.
   function flag(s, kind, label, hue, point, edit, weight = 1) {
     if (!s || marks.length >= 24) { ++more; return; }
     if (masked(s.id)) return;
-    const id = s.id, size = 12 * u, h = 22 * u, pad = 4 * u;
-    const left = Math.max(0, s.x), y0 = Math.max(top, s.y);
-    const x1 = Math.min(win.w, right(s)), y1 = Math.min(win.h, bottom(s));
-    const who = kind === 'worker' || point;
-    const labels = who ? [...new Set([label, initials(label)])] : [label];
-    for (const text of labels) {
-      const width = Math.ceil(measure(text, 600) * size), w = width + 24 * u;
-      const x = x1 - w, y = y1 - h;
-      const places = point ? [[point.x, point.y], [point.x - w, point.y], [point.x, point.y - h], [point.x - w, point.y - h]]
-        : [[x, y0], [left, y0], [x, y], [left, y]];
-      for (let [a, b] of places) {
-        if (point) { a = clamp(a, 0, win.w - w); b = clamp(b, top, win.h - h); }
-        else if (a < left || b < y0 || a + w > x1 || b + h > y1) continue;
-        const box = { x: a, y: b, w, h };
-        if (!clear(box)) continue;
-        const boxes = [box], parts = [rect(id, a, b, w, h, ink), rect(id, a + u, b + u, w - 2 * u, h - 2 * u, bg)];
-        const bar = (dx, dy, dw, dh, r) => parts.push(rect(id, a + dx * u, b + dy * u, dw * u, dh * u, hue, r && r * u));
-        if (kind === 'note') { bar(8, 9, 2, 10); bar(4, 3, 10, 10, 5); }
-        else if (kind === 'changed') {
-          bar(4, 7, 11, 3);
-          bar(4, 13, 11, 3);
-        } else if (kind === 'in' || kind === 'out') {
-          const d = kind === 'in' ? 3 : 8, stroke = clamp(weight, 2, 12);
-          for (let j = 0; j < 12; j += d + 2) bar(4 + j, 11 - stroke / 2, Math.min(d, 12 - j), stroke);
-        } else if (point) {
-          const dx = point.x < a + w / 2 ? 1 : -1, dy = point.y < b + h / 2 ? 1 : -1;
-          for (let j = 0; j < 4; ++j) {
-            const len = (8 - 2 * j) * u;
-            const px = dx > 0 ? a + u : a + w - u - len, py = dy > 0 ? b + (1 + j * 2) * u : b + h - (3 + j * 2) * u;
-            parts.push(rect(id, px, py, len, 2 * u, hue));
-          }
-          if (kind === 'edge') bar(dx > 0 ? 5 : w / u - 15, 10, 10, 3);
-        } else if (kind === 'worker') {
-          bar(2, 2, 14, 4); bar(2, 2, 4, 14);
-        } else bar(4, 6, 10, 10, kind === 'found' ? 0 : 5);
-        parts.push({ op: 'text', id, x: a + (point && point.x >= a + w / 2 ? pad : 19 * u),
-          y: b + 15 * u, size, weight: 600, text, most: width, role: 'note', color: ink, a: 1 });
-        if (edit && edit.from != null && s.size > 0) {
-          const t = s.y + s.h * edit.from / s.size, end = s.y + s.h * ((edit.to ?? edit.from) + 1) / s.size;
-          // (a slim bar down the edge, as an editor shows changed lines: it covers nothing)
-          const y = Math.max(y0, t), to = Math.min(y1, Math.max(end, t + 4 * u));
-          if (to > y) parts.push(rect(id, left, y, 3 * u, to - y, hue));
-        }
-        commit(kind, id, parts, boxes); return;
+    const id = s.id, size = 12 * u, h = 22 * u;
+    // The painted face is inset from its layout cell. Stay inside both it and the window.
+    const face = faces.get(id) || s;
+    const left = Math.max(0, face.x) + 4, x1 = Math.min(win.w, right(face)) - 4;
+    const y0 = Math.max(top, face.y) + 4, y1 = Math.min(win.h, bottom(face)) - 4;
+    const word = nouns[kind]?.[label === '1' ? 0 : 1];
+    const long = word && (u >= 1.4 || s.w >= 150);
+    for (const text of long ? [label + ' ' + word, label] : [label]) {
+      const width = Math.ceil(measure(text, 600) * size);
+      const dot = kind === 'worker' && hue && hue !== ink && width + 36 * u <= x1 - left;
+      const w = width + (dot ? 36 : 28) * u;
+      const head = Math.min(s.head || 0, 34 * u);
+      let x = x1 - w, y = Math.max(y0, s.y + head + 4, headers.get(id) || 0);
+      if (kind === 'in' || kind === 'out') {
+        // Keep connection counts separate from the people at the right.
+        x = left;
+        y = y0 + (kind === 'out' ? h + 4 : 0);
+        if (x + w > x1 || y + h > y1) continue;
+      } else if (kind === 'edge') {
+        // A locator for someone outside the viewport has no visible face.
+        x = clamp(point.x, 0, win.w - w);
+        y = clamp(point.y, top, win.h - h);
+        if (!clear({ x, y, w, h })) y = clamp(point.y - h, top, win.h - h);
+      } else if (x < left || y + h > y1) continue;
+      const box = { x, y, w, h };
+      if (!clear(box)) continue;
+      const boxes = [box], parts = [
+        rect(id, x, y, w, h, ink, h / 2),
+        rect(id, x + 1.5, y + 1.5, w - 3, h - 3, bg, h / 2 - 1.5)
+      ];
+      const bar = (dx, dy, dw, dh, color, r = 0) =>
+        parts.push(rect(id, x + dx * u, y + dy * u, dw * u, dh * u, color, r * u));
+      if (dot) bar(w / u - 12, 8.5, 5, 5, hue, 2.5);
+      sign(kind, bar, ink, bg, weight);
+      parts.push({ op: 'text', id, x: x + 21 * u, y: y + 15 * u, size, weight: 600,
+        text, most: width, role: 'note', color: ink, a: 1 });
+      if (edit && edit.from != null && s.size > 0) {
+        const t = s.y + s.h * edit.from / s.size;
+        const end = s.y + s.h * ((edit.to ?? edit.from) + 1) / s.size;
+        // A slim bar down the edge, as an editor shows changed lines: it covers nothing.
+        const from = Math.max(y0, t);
+        const to = Math.min(y1, Math.max(end, t + 4 * u));
+        if (to > from) parts.push(rect(id, Math.max(0, face.x), from, 3 * u, to - from, hue));
       }
-    }
-    // On a small face there may be room only for the folded corner.
-    if (kind === 'worker' && x1 - left >= 16 * u && y1 - y0 >= 16 * u) {
-      const x = x1 - 16 * u, box = { x, y: y0, w: 16 * u, h: 16 * u };
-      if (clear(box)) {
-        commit(kind, id, [rect(id, x, y0, box.w, box.h, bg),
-          rect(id, x + 2 * u, y0 + 2 * u, 12 * u, 4 * u, hue),
-          rect(id, x + 10 * u, y0 + 2 * u, 4 * u, 12 * u, hue)], [box]);
-        return;
-      }
+      below(id, bottom(box) + 4);
+      commit(kind, id, parts, boxes);
+      return;
     }
     ++more;
   }
   const counts = new Map();
   for (const m of o.company || []) {
-    const s = nodes.get(m.id);
-    const hint = o.details?.get(m);
-    const who = m.kind === 'doing' || m.kind === 'person';
-    const label = who && hint ? hint.label : String(m.n);
     const kind = m.kind === 'doing' ? 'worker' : m.kind;
-    const point = s && m.kind === 'person' && hint ? {
-      x: s.x + (hint.point?.x ?? .5) * s.w,
-      y: s.y + (hint.point?.y ?? .5) * s.h
-    } : null;
-    flag(s, kind, label, m.color, point, hint?.edit);
+    flag(nodes.get(m.id), kind, String(m.n), m.color, null, o.details?.get(m)?.edit);
   }
   function roll(id, kind, n = 1) {
     const s = nodes.get(id) || nodes.get(o.ancestor?.(id));
@@ -181,30 +215,34 @@ function build(shown, win, o) {
       const x = s.x + (p.point?.x ?? .5) * s.w, y = s.y + (p.point?.y ?? .5) * s.h;
       const point = { x: clamp(x, 0, win.w), y: clamp(y, top, win.h) };
       const person = roster.get(p.who);
-      flag(s, x === point.x && y === point.y ? 'pointer' : 'edge', person.name, paint(person.i), point);
+      flag(s, x === point.x && y === point.y ? 'pointer' : 'edge', '1', paint(person), point);
     }
     for (const e of active) {
       const s = nodes.get(e.id), person = roster.get(e.who);
-      if (!s || !s.near && (s.more & 1)) roll(e.id, 'news');
+      if (e.verb !== 'edit') roll(e.id, 'person');
+      else if (!s || !s.near && (s.more & 1)) roll(e.id, 'news');
       else {
-        const edit = e.verb === 'edit' && e;
-        let hue = paint(person.i);
-        if (edit && now != null && !o.still) {
+        let hue = paint(person);
+        if (now != null && !o.still) {
           // Fade the colour towards ink, never the sign towards its backing.
           const t = clamp((now - e.at) / 120000, 0, 1), end = channels(ink);
           hue = hex(channels(hue).map((v, i) => v + t * (end[i] - v)));
         }
-        flag(s, 'worker', person.name, hue, null, edit);
+        flag(s, 'worker', '1', hue, null, e);
       }
     }
   }
   for (const n of notes) if (!n.deleted_at && !n.resolved_at) roll(n.on, 'note');
-  if (found) for (const s of shown) if (!s.near && found.under[s.id] > 0) roll(s.id, 'found', found.under[s.id]);
+  if (found) for (const s of shown) {
+    if (!s.near && found.under[s.id] > 0) roll(s.id, 'found', found.under[s.id]);
+  }
   for (const { s, kind, n } of counts.values()) flag(s, kind, String(n), ink);
   for (const dir of ['in', 'out']) {
     const ends = joined.filter(e => e.dir === dir).sort((a, b) => b.n - a.n);
     more += Math.max(0, ends.length - 12);
-    for (const j of ends.slice(0, 12)) flag(nodes.get(j.id), dir, dir + ' ' + j.n, paint(dir === 'in' ? 0 : 5), null, null, j.n);
+    for (const j of ends.slice(0, 12)) {
+      flag(nodes.get(j.id), dir, dir + ' ' + j.n, ink, null, null, j.n);
+    }
   }
   return { list: base.concat(ops), ops, marks, more, missed };
 }

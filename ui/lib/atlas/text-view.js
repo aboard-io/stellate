@@ -167,9 +167,9 @@ function mount(box, o) {
     const probe = make('div', { class: 'ln', 'data-n': '' }, make('span', {}, '0'.repeat(50)));
     sheet.append(probe);
     const letter = /** @type {HTMLElement} */ (probe.firstElementChild).getBoundingClientRect().width / 50;
-    const style = getComputedStyle(probe);
+    const style = getComputedStyle(probe), sides = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
     probe.remove();
-    columns = Math.max(8, Math.floor((wide - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)) / letter));
+    columns = Math.max(8, Math.floor((wide - sides) / letter));
     for (const e of here.values()) e.remove();
     here.clear();
     guessed = new Set();

@@ -125,6 +125,16 @@ try {
   await p.waitForTimeout(500);
   await shot('open-phone');
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= 390 && /** @type {any} */ (document.querySelector('.dp')).scrollWidth <= 390), 'the page goes sideways');
+  // code: wrapped, with a sign before what goes on, and the line at the top is still there after a turn of the phone
+  await open('f:ui/lib/atlas/marks.js');
+  await p.waitForSelector('.cv.wrap .ln');
+  const code = await p.evaluate(() => {
+    const c = /** @type {any} */ (document.querySelector('.cv')), row = parseFloat(c.style.getPropertyValue('--row'));
+    const tall = [...c.querySelectorAll('.ln')].filter(e => e.offsetHeight > row * 1.5);
+    return { over: c.scrollWidth - c.clientWidth, tall: tall.length, sign: getComputedStyle(tall[0], '::after').maskImage.slice(0, 8), left: parseFloat(getComputedStyle(tall[0]).paddingLeft) };
+  });
+  assert(code.over <= 0 && code.tall > 0 && code.left > 30, JSON.stringify(code));
+  assert.equal(code.sign, 'url("dat', 'a wrapped line has its sign');
   await open('f:docs/GENRES.tsv');
   await p.waitForSelector('.vw-in table, .vw-in [role=table], .vw-in [role=grid]');
   await shot('open-phone-tsv');

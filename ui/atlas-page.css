@@ -75,5 +75,5 @@ button, input { font: inherit; color: inherit }
 /* a phone: the same two rows. A tap goes nearer and Up goes farther, so the zoom pair is not needed */
 @media (max-width: 820px) { :root { --bar: calc(52px + env(safe-area-inset-top)) }
   .ab { padding: env(safe-area-inset-top) 4px 0; gap: 0 } .ab.finding { padding-bottom: 8px }
-  .ab .where button:not(:last-of-type), .ab .where i, .key .wide, .key .zoom, .key .gap, .ab [data-wide] { display: none } .key { overflow-x: auto; scrollbar-width: none } .key:has(.in) { justify-content: flex-start } .key .part { padding: 0 6px; font-size: 13px } .ab .what { padding: 2px 8px } .ab .where button:last-of-type { max-width: 100% } .ab .as { margin: 0 4px }
+  .ab .where button:not(:last-of-type), .ab .where i, .key .wide, .key .zoom, .key .gap, .ab [data-wide] { display: none } .key { overflow-x: auto; scrollbar-width: none } .key:has(.in) { justify-content: flex-start } .key .part { padding: 0 6px; font-size: 13px } .ab .what { display: none } .ab .where button:last-of-type { max-width: 100% } .ab .as { margin: 0 4px }
   .key { padding: 0 4px; gap: 0; justify-content: space-between } .key button { padding: 0 5px 0 2px; gap: 4px; font-size: 13px } .key button:not(.sq) svg { width: 16px; height: 16px; padding: 3px } }
