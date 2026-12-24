@@ -39,7 +39,7 @@ export function read({ text, name }) {
   const firstLine = (lines[0] || '').trim();
   const isVtt = firstLine.startsWith('WEBVTT') || name.toLowerCase().endsWith('.vtt');
   const vttTitle = firstLine.startsWith('WEBVTT')
-    ? clean(firstLine.slice(6).replace(/^[-:]\s*/, '')) : '';
+    ? clean(firstLine.slice(6).replace(/^\s*[-:]\s*/, '')) : '';
 
   /** @type {string[][]} */
   const cues = [];

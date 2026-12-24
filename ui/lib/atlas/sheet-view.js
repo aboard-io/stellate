@@ -26,6 +26,7 @@ function drawing(high, l, says) {
   return s;
 }
 /** @param {HTMLElement} box @param {{ sheet: any, u?: number, ground?: string, focus?: boolean, go?: (path: string) => void }} o */
+const DATE = /^\d{4}-\d\d(-\d\d)?$/;
 function mount(box, o) {
   const s = o.sheet;
   const value = (/** @type {any[]} */ f) => {
@@ -44,7 +45,7 @@ function mount(box, o) {
     if (p.table) {
       const num = (/** @type {number} */ i) => /** @type {Record<string, string>} */ (p.table.right && p.table.right[i] ? { class: 'num' } : {});
       return h('table', {}, h('thead', {}, h('tr', {}, ...p.table.names.map((/** @type {string} */ n, /** @type {number} */ i) => h('th', { scope: 'col', ...num(i) }, n)))),
-        h('tbody', {}, ...p.table.rows.map((/** @type {string[]} */ r) => h('tr', {}, ...r.map((t, i) => h('td', num(i), t))))));
+        h('tbody', {}, ...p.table.rows.map((/** @type {string[]} */ r) => h('tr', {}, ...r.map((t, i) => h('td', DATE.test(t) ? { class: 'sv-date' } : /[^\s-]{12}/.test(t) ? { class: 'sv-long' } : num(i), t))))));
     }
     if (p.bars) return h('div', { class: 'sv-bars' }, ...p.bars.flatMap((/** @type {any[]} */ [n, a, said]) => [h('span', { class: 'sv-soft' }, n), h('div', { class: 'sv-bar', 'aria-hidden': 'true' }, h('i', { style: `width:${a * 100}%` })), h('span', { class: 'num' }, said)]));
     if (p.grid) return h('div', { class: 'sv-grid' }, ...p.grid.flatMap((/** @type {any[]} */ [n, l]) => [h('span', { class: 'sv-soft' }, n), h('div', { class: 'sv-cells' }, ...l.map((/** @type {string} */ t) => h('b', {}, t)))]));
@@ -80,7 +81,19 @@ function mount(box, o) {
     })) : null);
   box.append(el);
   if (o.focus !== false) el.focus({ preventScroll: true });
-  return { close() { el.remove(); }, get top() { return el.scrollTop; } };
+  const fit = () => {
+    for (const t of el.querySelectorAll('table')) {
+      const over = () => t.offsetWidth > /** @type {HTMLElement} */ (t.parentElement).clientWidth + 1;
+      t.classList.remove('sv-tight', 'sv-tighter');
+      if (over()) t.classList.add('sv-tight');
+      if (over()) t.classList.add('sv-tighter');
+    }
+  };
+  // (its width is known when it is laid out, and changes with the window)
+  let wide = -1;
+  const watch = new ResizeObserver(() => { if (wide !== el.clientWidth) { wide = el.clientWidth; fit(); } });
+  watch.observe(el);
+  return { close() { watch.disconnect(); el.remove(); }, get top() { return el.scrollTop; } };
 }
 /** @type {any} */ (root).S88AtlasSheetView = { mount };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

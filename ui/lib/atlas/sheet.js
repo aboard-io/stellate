@@ -52,6 +52,12 @@ function wrong(s) {
 
 /** No file is so long that a sheet of it is: the first of each, and how many more there are @param {Sheet} s @returns {Sheet} */
 function short(s) {
+  // ("Rules 6 rules" says it twice)
+  const once = (/** @type {any[]} */ f) => {
+    const m = /^([\d.,]+) (\w+)$/.exec(f[1]), stem = (/** @type {string} */ w) => w.toLowerCase().replace(/s$/, '').replace(/(ie|y|e)$/, '');
+    return m && f[0].split(' ').some((/** @type {string} */ w) => stem(w) === stem(m[2])) ? [f[0], m[1], ...f.slice(2)] : f;
+  };
+  if (s.facts) s = { ...s, facts: /** @type {any} */ (s.facts.map(once)) };
   const cut = (/** @type {string} */ t) => t.length > LONG ? t.slice(0, LONG) + '\u2026' : t;
   return { ...s, ...(s.about ? { about: cut(s.about) } : {}), parts: s.parts.map(p => {
     const more = (/** @type {number} */ n) => n > MOST ? `${p.name} (first ${MOST} of ${n})` : p.name;

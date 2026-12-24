@@ -18,6 +18,9 @@
 .sv table { border-collapse: collapse; width: 100%; }
 .sv th, .sv td { text-align: left; vertical-align: top; padding: 3px 14px 3px 0; overflow-wrap: break-word; }
 .sv section { overflow-x: clip; }
+.sv .sv-date { white-space: nowrap; }
+/* A table that is wider than its place breaks its long words, then any word, and loses no column */
+.sv table.sv-tight .sv-long, .sv table.sv-tighter td { overflow-wrap: anywhere; }
 .sv thead th { border-bottom: 1px solid var(--soft); }
 .sv .num { text-align: right; font-variant-numeric: tabular-nums; }
 .sv .sv-bars { display: grid; grid-template-columns: fit-content(42%) 1fr auto; gap: 2px 12px; align-items: center; }
