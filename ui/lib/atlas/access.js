@@ -47,6 +47,7 @@ function tree(space, scene, chosen) {
   function walk(h, indexes, parent, frame) {
     const c = h.c, siblings = indexes.map(i => ({ id: c.ids[i], name: c.names[i] || c.ids[i] }));
     const trail = parent ? parent.path.concat(ref(parent)) : [];
+    const most = Math.max(1, ...indexes.map(q => c.size[q] || 0));
     indexes.forEach((i, j) => {
       const { id, name } = siblings[j], cut = i > 0 && (c.more[i] & 1);
       const own = cut ? space.peek(id) : h, kids = own ? own.kids[cut ? 0 : i] : [];
@@ -61,7 +62,7 @@ function tree(space, scene, chosen) {
         children: kids.map(k => ({ id: own.c.ids[k], name: own.c.names[k] || own.c.ids[k] })),
         pending: !own, chosen: id === chosen, more: c.more[i], kind: c.kinds[c.kind[i]], color: c.colors[c.color[i]] || '', like: c.like && c.likes ? c.likes[c.like[i]] || '' : '', size: c.size[i],
         parts: own && !cut && kids.length && own.c.like && kids.every(k => own.c.likes[own.c.like[k]]) && !(own.c.likes[own.c.like[i]]) ? kids.map(k => ({ size: own.c.size[k] || 0, color: own.c.colors[own.c.color[k]] })) : [],
-        most: Math.max(1, ...indexes.map(q => c.size[q] || 0)) };
+        most };
       rows.push(row);
       if (expanded) walk(own, kids, row, cut ? box : frame);
     });
@@ -173,7 +174,10 @@ function mount(el, map, look = {}) {
   function button(parent, text, fn) {
     const b = add(parent, 'button', text); b.type = 'button'; b.onclick = fn; return b;
   }
+  let browser;
   const modes = { map: 'Map', tree: 'Outline', card: 'One at a time' }, switches = {};
+  const Columns = globalThis.S88AtlasColumnsView;
+  if (Columns) modes.browser = 'Browser';
   for (const [k, name] of Object.entries(modes)) switches[k] = button(bar, name, () => show(k));
   const actions = add(nav, 'div');
   nav.insertBefore(actions, items);
@@ -184,6 +188,7 @@ function mount(el, map, look = {}) {
   button(actions, 'Fold all', () => foldAll(true));
   button(actions, 'Unfold a level', () => foldAll(false));
   button(actions, 'Open', enter);
+  const outlineTools = [...actions.children];
   function resize(delta) {
     if (map.run) return map.run(delta > 0 ? 'type.larger' : 'type.smaller');
     const u = size(size(data.u).u + delta).u;
@@ -201,6 +206,7 @@ function mount(el, map, look = {}) {
     nav.addEventListener(t, e => e.stopPropagation());
 
   function focus() {
+    if (browser) return browser.focus();
     const target = mode === 'tree' ? cells.get(current) : mode === 'card' ? title : el;
     if (!target) return;
     target.focus({ preventScroll: true });
@@ -210,10 +216,44 @@ function mount(el, map, look = {}) {
     mode = nav.dataset.view = el.dataset.view = k;
     for (const key in modes) switches[key].setAttribute('aria-pressed', String(key === mode));
     actions.hidden = mode === 'map'; article.hidden = mode !== 'card';
+    const browsing = mode === 'browser';
+    items.hidden = browsing;
+    el.tabIndex = browsing ? -1 : 0;
+    for (const b of outlineTools) b.hidden = browsing;
+    actions.setAttribute('aria-label', browsing ? 'Reading preferences' : 'Outline');
+    map.setBrowser?.(browsing);
+    if (browsing) {
+      if (!browser) current = map.chosen || map.space.source.root;
+      range = waiting = null;
+      crumbs.hidden = true;
+      browser ??= Columns.mount(nav, map, {
+        ...look,
+        choose(id) {
+          current = id;
+          map.run('eye.go', { id, now: true });
+        },
+        open(n) {
+          show('map');
+          map.run('eye.go', { id: n.id, open: !!(n.more & 2), now: true });
+        }
+      });
+      browser.update(current, true);
+    } else if (browser) {
+      // The canvas can gather a small row that was chosen in Browser.
+      // Keep the way to it open even if it has no rectangle in the scene.
+      for (const n of browser.path.slice(0, -1)) expanded.add(n.id);
+      browser.close();
+      browser = null;
+      lastFrame = -1;
+      refresh();
+      crumbs.hidden = !root;
+    }
     if (mode === 'card') { expanded.add(current); refresh(); load(); }
     else if (lastCard) { lastCard = ''; body.replaceChildren(); title.textContent = ''; }
     if (take) focus();
   }
+  const restore = e => show(e.detail ? 'browser' : 'map');
+  el.addEventListener('atlas-view', restore);
   function announce(e) { message = say({ node: row() }, e); }
   function renderCard(r) {
     const c = card(r, data.quiet ? [] : data.news, data.notes, data.joined);
@@ -243,6 +283,7 @@ function mount(el, map, look = {}) {
   }
   // Keep the actual focused element mounted across insertions and revision changes.
   function refresh() {
+    if (browser) return browser.update(current);
     const prior = row(), active = doc.activeElement, had = items.contains(active), inCard = body.contains(active);
     rows = tree(space, { expanded, of: map.scene.of }, current);
     if (root) { // (inside a zoom only what is in it, and its levels from there)
@@ -346,6 +387,10 @@ function mount(el, map, look = {}) {
   items.onfocusin = () => { if (mode !== 'tree') show('tree', false); };
   nav.onkeydown = e => {
     e.stopPropagation();
+    if (browser) {
+      if (e.key === 'Escape') { e.preventDefault(); show('map'); }
+      return;
+    }
     if (!row()) return;
     if (!e.shiftKey && range && /^(Arrow|Home|End|Enter)/.test(e.key)) { current = range.b; range = null; }
     const k = e.key, r = row(), i = rows.indexOf(r), mod = e.ctrlKey || e.metaKey;
@@ -413,15 +458,17 @@ function mount(el, map, look = {}) {
     }
     if (map.moving || travelling || state === 'pulling') return;
     const id = map.chosen || first, changed = selected !== id;
+    if (browser) current = id;
     if (changed) { current = selected = id; data.joined = []; if (mode === 'card') expanded.add(id); }
     if (map.stats.frames !== lastFrame || changed) {
       lastFrame = map.stats.frames; refresh();
-      if (changed && !locked) { if (!message) announce({}); load(); }
+      if (changed && !locked && !browser) { if (!message) announce({}); load(); }
     }
     if (locked && state !== 'locked') {
       locked = false; nav.inert = false; nav.hidden = false;
       focus(); announce({ type: 'unlock' });
     }
+    if (browser?.waiting && !space.size.going) browser.update(current);
     if (waiting) {
       const id = waiting.id;
       if (id !== current || space.peek(id) || space.gone(id)) {
@@ -451,6 +498,12 @@ function mount(el, map, look = {}) {
   }
   update(); show('map', false); tick();
   return { show, get mode() { return mode; }, update, announce, close() {
+    if (browser) {
+      browser.close();
+      map.setBrowser?.(false);
+      el.tabIndex = 0;
+    }
+    el.removeEventListener('atlas-view', restore);
     shut = true; cancelAnimationFrame(frame); nav.remove(); live.remove();
     old?.removeAttribute('aria-hidden'); old?.setAttribute('role', 'status');
     dialog?.removeAttribute('aria-modal'); dialog?.removeEventListener('keydown', tab);

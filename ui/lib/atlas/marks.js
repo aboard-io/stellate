@@ -180,11 +180,22 @@ function build(shown, win, o) {
         text, most: width, role: 'note', color: ink, a: 1 });
       if (edit && edit.from != null && s.size > 0) {
         const t = s.y + s.h * edit.from / s.size;
-        const end = s.y + s.h * ((edit.to ?? edit.from) + 1) / s.size;
-        // A slim bar down the edge, as an editor shows changed lines: it covers nothing.
-        const from = Math.max(y0, t);
-        const to = Math.min(y1, Math.max(end, t + 4 * u));
-        if (to > from) parts.push(rect(id, Math.max(0, face.x), from, 3 * u, to - from, hue));
+        // Leave a gap at each word. Reserve the visible strokes with the flag
+        // so later marks cannot cover them either.
+        const y = Math.max(y0, t), h = Math.min(3 * u, y1 - y);
+        const stroke = { x: left, y, w: x1 - left, h };
+        const gaps = [...blocked, box].filter(b => hits(stroke, b)).sort((a, b) => a.x - b.x);
+        let start = left;
+        function drawTo(end) {
+          if (h <= 0 || end <= start) return;
+          boxes.push({ x: start, y, w: end - start, h });
+          parts.push(rect(id, start, y, end - start, h, hue));
+        }
+        for (const gap of gaps) {
+          drawTo(gap.x);
+          start = Math.max(start, right(gap));
+        }
+        drawTo(x1);
       }
       below(id, bottom(box) + 4);
       commit(kind, id, parts, boxes);

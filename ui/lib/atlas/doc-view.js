@@ -119,7 +119,8 @@ function nameCells(t) {
 }
 
 /** The page, in a box. at: the line to begin at
- * @param {HTMLElement} box @param {{ reader: any, text: string, name: string, at?: number, top?: number, ways?: Ways, go?: (id: string) => void }} o */
+ * @param {HTMLElement} box @param {{ reader: any, text: string, name: string, at?: number,
+ * top?: number, ways?: Ways, focus?: boolean, go?: (id: string) => void }} o */
 function mount(box, o) {
   const el = document.createElement('div'), page = document.createElement('article');
   el.className = 'dp';
@@ -166,7 +167,7 @@ function mount(box, o) {
       (same || page.querySelector('#' + CSS.escape(slug)))?.scrollIntoView({ block: 'start' });
     }
   });
-  el.focus({ preventScroll: true });
+  if (o.focus !== false) el.focus({ preventScroll: true });
   return { get top() { return el.scrollTop; }, close() { el.remove(); } };
 }
 

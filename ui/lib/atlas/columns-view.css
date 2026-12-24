@@ -1,0 +1,195 @@
+/* Use the whole page without resizing the map behind it. Its own path,
+   key and zoom tip describe the camera, which can face a different place. */
+body:has(#map[data-view="browser"]:not(.locked, .locking)) > :is(#bar, #key, .tip) {
+  visibility: hidden;
+}
+#map > .atlas-access[data-view="browser"] {
+  position: fixed;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 4;
+}
+.atlas-access[data-view="browser"] {
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  padding: 0;
+  --sheet: #fff;
+  --pick: #ffedbc;
+  --accent: #633b00;
+}
+[data-ground="black"] .atlas-access[data-view="browser"] {
+  --sheet: #000;
+  --pick: #493500;
+  --accent: #ffedbc;
+}
+.atlas-access[data-view="browser"][hidden],
+.atlas-access[data-view="browser"] [hidden] { display: none }
+
+.atlas-access[data-view="browser"] > .access-bar {
+  flex: none;
+  flex-wrap: wrap;
+  overflow: visible;
+  gap: 0;
+  padding: 0 4px;
+}
+.atlas-access[data-view="browser"] > .access-bar button {
+  padding-inline: .6em;
+  border-color: transparent;
+  background-color: transparent;
+}
+.atlas-access[data-view="browser"] > .access-bar[role="toolbar"] {
+  gap: 2px;
+  padding-block: 2px;
+}
+.atlas-browser {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: min(70%, max(280px, 12em));
+  min-width: 0;
+  border-top: 1px solid var(--edge);
+}
+.browser-head, .browser-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.browser-head { padding: 4px; border-bottom: 1px solid var(--edge) }
+.browser-head button { padding-inline: .5em }
+.browser-head button:disabled { color: var(--facts); border-style: dashed }
+.browser-path {
+  flex: 1 1 10em;
+  min-width: 0;
+  max-height: max(16dvh, 2.9em);
+  overflow-y: auto;
+}
+.browser-path button {
+  border: 0;
+  font-size: 1em;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.browser-path [aria-current] { font-weight: 700; text-decoration: none }
+.browser-split {
+  flex: 1 0 max(240px, 9em);
+  contain: size;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--sheet);
+}
+.browser-lists {
+  display: flex;
+  min-height: 44px;
+  overflow: hidden;
+}
+.browser-lists [role="listbox"] {
+  flex: 1 1 0;
+  overflow: hidden auto;
+  min-width: 0;
+  overflow-anchor: none;
+  scrollbar-gutter: stable;
+}
+.browser-lists [role="listbox"] + [role="listbox"] { border-left: 1px solid var(--edge) }
+.browser-sheet { position: relative }
+.browser-sheet [role="option"] {
+  position: absolute;
+  inset-inline: 0;
+  display: grid;
+  grid-template-columns: 1.6em minmax(0, 1fr);
+  gap: .3em;
+  align-items: center;
+  min-height: var(--minimum);
+  padding: .2em .45em;
+  line-height: 1.3;
+  border-left: 4px solid transparent;
+  cursor: pointer;
+}
+.browser-sheet [aria-hidden] {
+  text-align: center;
+  font-weight: 700;
+  height: 1.4em;
+  background: center / contain no-repeat;
+}
+.browser-sheet small {
+  display: block;
+  font-size: .875em;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--facts);
+}
+@media (hover: hover) {
+  .browser-sheet [role="option"]:hover { text-decoration: underline }
+}
+.browser-sheet [aria-selected="true"] {
+  background: var(--pick);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.browser-sheet [aria-selected="true"] small { color: var(--ink) }
+.browser-grip {
+  display: grid;
+  place-items: center;
+  border-block: 1px solid var(--edge);
+  cursor: row-resize;
+  touch-action: none;
+  background: var(--paper);
+}
+.browser-grip::after {
+  content: "";
+  width: min(5em, 50%);
+  height: 4px;
+  border-block: 2px solid var(--edge);
+}
+.browser-preview {
+  position: relative;
+  overflow: auto;
+  min-height: 44px;
+}
+.browser-preview > :is(h2, p) {
+  max-width: 68ch;
+  margin-inline: auto;
+  padding: .3em .7em;
+}
+.atlas-browser .browser-preview:focus-visible { outline: none }
+.browser-preview:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 3px var(--focus);
+}
+/* The existing readers share the browser's type floor and contrast. */
+.browser-preview .cv {
+  --cq: var(--facts);
+  --k: #63248b;
+  --s: #064625;
+  --n: #732800;
+  --v: #16368b;
+}
+[data-ground="black"] .browser-preview .cv {
+  --k: #d9a8ff;
+  --s: #7fe0a8;
+  --n: #ffb27a;
+  --v: #9dbcff;
+}
+.browser-preview .dp { --dp-soft: var(--facts) }
+.browser-preview .dp-page :is(pre, th, code) { font-size: max(.9em, 14px * var(--u)) }
+.browser-preview .dp-page pre code { font-size: inherit }
+.browser-preview .dv { --dv-muted: var(--ink) }
+.browser-preview .cv.media p { font: inherit }
+@media (max-width: 820px) {
+  .browser-path { order: -1; flex-basis: 100% }
+  .browser-head { justify-content: space-between }
+}
+@media (max-width: 480px) {
+  .browser-preview .cv.wrap .ln { padding-left: 4px; text-indent: 0 }
+  .browser-preview .cv.wrap .ln::before,
+  .browser-preview .cv.wrap .ln::after { display: none }
+}
+@media (forced-colors: active) {
+  .browser-sheet [aria-selected="true"] { text-decoration: underline; border-color: Highlight }
+  .browser-grip::after { border-color: ButtonText }
+}

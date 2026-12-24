@@ -83,7 +83,8 @@ function tops(total) {
 /**
  * @param {HTMLElement} box
  * @param {{
- *   name: string, row: number, note?: string, top?: number, at?: number, to?: number,
+ *   name: string, row: number, note?: string, focus?: boolean,
+ *   top?: number, at?: number, to?: number,
  *   text: (a: number, b: number) => any, retry: () => void,
  *   make: (tag: string, attrs: any, ...inside: any[]) => HTMLElement
  * }} o  `top`: the row to begin at. `at`, `to`: the lines of the part that was asked for
@@ -267,7 +268,7 @@ function mount(box, o) {
   const sized = new ResizeObserver(later);
   sized.observe(el);
   paint();
-  el.focus({ preventScroll: true });
+  if (o.focus !== false) el.focus({ preventScroll: true });
   return {
     /** the line at the top, to come back to */
     get top() {
