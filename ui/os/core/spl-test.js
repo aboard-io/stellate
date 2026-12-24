@@ -833,9 +833,9 @@
    * a result in lines, as the runner, the console and the page all print it
    * @param {SplTestResult} r @param {string} [file]
    */
-  function say(r, file = '') {
+  function say(r, file = '') { // ('-': say no place, for a test just typed)
     const at = (/** @type {number} */ line) =>
-      file == null ? '' : (file ? file + ':' : 'line ') + line + '  ';
+      file === '-' ? '' : (file ? file + ':' : 'line ') + line + '  ';
     if (r.ok) return ['ok    ' + at(r.line) + r.name + (r.of > 1 ? ' (' + r.of + ' cases)' : '')];
     const out = [];
     for (const f of r.failures.slice(0, 5)) {
@@ -899,7 +899,7 @@
       for (const t of file.tests) {
         sess.tests.set(t.name, src);
         const one = await run(file, t, env, { sess });
-        said.push(...say(one, null));
+        said.push(...say(one, '-'));
         if (!one.ok) failed = failed || one.failures[0];
       }
     } finally {
@@ -926,7 +926,7 @@
         if (!t) continue;
         file.parsed = { ...file.parsed, prog: [], defs: {}, uses: [], imports: [] };
         const one = await run(file, t, env, { sess });
-        out.push(...say(one, null));
+        out.push(...say(one, '-'));
         if (!one.ok) ++bad;
       }
     } finally {

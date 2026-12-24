@@ -271,7 +271,8 @@
     run_script: native(
       'name',
       async (line, name) => {
-        const src = await text(line, name);
+        // (a name, or a script's own text, as song_script() gives it)
+        const src = /\n/.test(String(name)) ? String(name) : await text(line, name);
         empty();
         blank = false;
         const sess = {
@@ -498,6 +499,16 @@
     }
     return out;
   };
+  /** the same, as what to print: each test's lines, how many there are and how many failed @param {string} src */
+  A.splTestLines = async src => {
+    const done = await A.splTestText(src), bad = done.filter(r => !r.ok).length;
+    return { ok: !bad, count: done.length, bad, out: done.flatMap(r => T.say(r)) };
+  };
+  /**
+   * a script that has run, and now the tests in it, on what it made
+   * @param {string} src @param {SplHost} on @param {SplSession} sess @param {SplResult} r
+   */
+  A.splTyped = async (src, on, sess, r) => (P.parse(src).tests?.length ? T.typed(src, on, sess, r) : r);
   const Host = window.S88Host;
   C.defs('global', [
     {

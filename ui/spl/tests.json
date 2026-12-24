@@ -427,7 +427,8 @@
   "{path} means the same when it is tidied, and is tidy after"
  ],
  "tests/songs.test": [
-  "{path} makes a song that can be heard"
+  "{path} makes a song that can be heard",
+  "{name}, written as a script and run, comes back the same, twice"
  ],
  "tests/studios.test": [
   "the studio {name} declares a room",

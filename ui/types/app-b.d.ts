@@ -497,6 +497,8 @@ interface S88AppApi {
   splTestEnv(): SplTestEnv;
   splTest(name: string, say?: (line: string) => void): Promise<SplTestResult[]>;
   splTestText(src: string, file?: string): Promise<SplTestResult[]>;
+  splTestLines(src: string): Promise<{ ok: boolean, count: number, bad: number, out: string[] }>;
+  splTyped(src: string, on: SplHost, sess: SplSession, r: SplResult): Promise<SplResult>;
   splTestAsk(session: { test(words: string): Promise<{ count: number, bad: number, out: string[] }> }, words: string, say: (line: string) => void): Promise<{ ok: boolean, said: string }>;
   consoleLine(text: string): Promise<{ ok: boolean, error?: string }>;
   // CONSOLES (ui/os/app/consoles.js, docs/CONSOLES.md)

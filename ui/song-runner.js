@@ -74,7 +74,7 @@ const cell = (src, from = {}) => queue(async () => {
     Object.assign(sess.defs, from.defs || {}); // (a cell's own functions over a library's of the same name)
     r = await w.S88Spl.run(src, host, sess);
     // (a document's cell with tests in it runs them, and says what each came to: docs/SPL-TESTS.md)
-    if (r.ok && from.tests && w.S88Spl.parse(src).tests?.length) r = await w.S88SplTest.typed(src, host, sess, r);
+    if (r.ok && from.tests) r = await w.S88App.splTyped(src, host, sess, r);
   } finally { w.S88Doc.end(); }
   if (!r.ok) return { ok: false, error: r.error, line: r.line || 0, out: r.out || [] };
   // (a recording the script made is in that page alone: it comes back with the song)
@@ -98,13 +98,9 @@ const picture = (song, step, status) => queue(async () => {
 
 /** the tests in a script's text, run in the hidden page: what each came to, a line at a time @param {string} src */
 const test = src => queue(async () => {
-  const w = await ready(), done = await w.S88App.splTestText(src);
+  const w = await ready();
   drawing = null;
-  return {
-    ok: done.every((/** @type {any} */ r) => r.ok), count: done.length,
-    bad: done.filter((/** @type {any} */ r) => !r.ok).length,
-    out: done.flatMap((/** @type {any} */ r) => w.S88SplTest.say(r)),
-  };
+  return w.S88App.splTestLines(src);
 });
 
 root.S88Songs = { cell, test, picture, machine: ready, HERE, places, idOf, pathOf, edited, keep, original, source, run };

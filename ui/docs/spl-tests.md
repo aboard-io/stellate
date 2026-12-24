@@ -251,7 +251,7 @@ Table: Functions that look at the program
 | --- | --- |
 | `scripts(kind)` | The names of the scripts of a kind: `"effects"`, `"racks"`, `"genres"` |
 | `script(name)` | The text of a script |
-| `run_script(name)` | Runs a script on the song of this test. Returns `commands`, `said` and `made`, a map of its names |
+| `run_script(name)` | Runs a script, by its name or its text, on the song of this test. Returns `commands`, `said` and `made`, a map of its names |
 | `presets(kind)` | The names of the presets for a kind |
 | `reads(text)` | `none` if a text is correct SPL, or the first error |
 | `meaning(text)` | A text that is the same for two scripts that differ only in layout |

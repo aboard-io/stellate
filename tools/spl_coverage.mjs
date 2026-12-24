@@ -150,7 +150,7 @@ export function gaps(cover) {
   if (closed.length)
     lines.push(
       '',
-      `${closed.length} known gaps are tested now: node tools/spl-test.mjs --write takes them off the list`,
+      `FAIL  ${closed.length} of the known gaps closed, or gone: node tools/spl-test.mjs --write takes this off the list`,
     );
-  return { ok: !fresh.length, lines };
+  return { ok: !fresh.length && !closed.length, lines };
 }
