@@ -9,6 +9,11 @@
 /** @typedef {import('./index').Hit} Hit */
 /** @typedef {import('./index').LiveEvent} LiveEvent */
 /** @typedef {import('./index').Source} Source */
+/** @typedef {import('./index').MoreSource} MoreSource */
+/** @typedef {import('./index').Doing} Doing */
+/** @typedef {import('./index').Person} Person */
+/** @typedef {import('./index').Presence} Presence */
+/** @typedef {import('./index').Note} Note */
 
 const PAGE_LINES = 2000;
 const KIND_RANK = { system: 5, product: 4, folder: 3, code: 2, doc: 2, image: 2, data: 2, class: 1, command: 1, function: 1, def: 1, heading: 1 };
@@ -66,9 +71,9 @@ function abortErr() {
 
 /**
  * Create a Source over a live atlas server or static export directory.
- * @param {string | { base?: string, mode?: 'auto' | 'server' | 'static', root?: string, tries?: number, retryDelay?: number, fetch?: typeof fetch, EventSource?: any }} urlOrOpts
- * @param {{ mode?: 'auto' | 'server' | 'static', root?: string, tries?: number, retryDelay?: number, fetch?: typeof fetch, EventSource?: any }} [more]
- * @returns {Source}
+ * @param {string | { base?: string, mode?: 'auto' | 'server' | 'static', root?: string, tries?: number, retryDelay?: number, token?: string, fetch?: typeof fetch, EventSource?: any }} urlOrOpts
+ * @param {{ mode?: 'auto' | 'server' | 'static', root?: string, tries?: number, retryDelay?: number, token?: string, fetch?: typeof fetch, EventSource?: any }} [more]
+ * @returns {Source & MoreSource & Record<string, any>}
  */
 function create(urlOrOpts, more) {
   const opts = typeof urlOrOpts === 'string' ? Object.assign({ base: urlOrOpts }, more || {}) : (urlOrOpts || {});
@@ -76,6 +81,7 @@ function create(urlOrOpts, more) {
   const rootId = opts.root || 'system';
   const tries = Math.max(1, opts.tries == null ? 3 : opts.tries);
   const retryDelay = opts.retryDelay == null ? 150 : opts.retryDelay;
+  const authToken = typeof opts.token === 'string' ? opts.token : '';
   const doFetch = opts.fetch || (typeof fetch !== 'undefined' ? fetch : null);
   const ES = opts.EventSource !== undefined ? opts.EventSource : (typeof EventSource !== 'undefined' ? EventSource : null);
   if (!doFetch) throw new Error('source-http requires fetch');
@@ -382,7 +388,193 @@ function create(urlOrOpts, more) {
     };
   }
 
-  return { root: rootId, chunk, content, search, path: pathOf, watch };
+  // --- live collaboration: people, notes, news, presence, doing, proposals, reviews ---
+
+  /** @param {Record<string, string>} [extra] */
+  function authHeaders(extra) {
+    const h = /** @type {Record<string, string>} */ (Object.assign({}, extra || {}));
+    if (authToken) h.Authorization = 'Bearer ' + authToken;
+    return h;
+  }
+
+  /** @param {string} url @param {string} method @param {any} [payload] @param {AbortSignal} [signal] */
+  async function sendJson(url, method, payload, signal) {
+    /** @type {RequestInit} */
+    const init = {
+      method,
+      headers: authHeaders(payload !== undefined ? { 'Content-Type': 'application/json' } : undefined),
+    };
+    if (payload !== undefined) init.body = JSON.stringify(payload);
+    if (signal) init.signal = signal;
+    const res = await doFetch(url, init);
+    if (res.ok) return await res.json();
+    const err = /** @type {any} */ (new Error(`HTTP ${res.status} for ${url}`));
+    err.status = res.status;
+    try { err.body = await res.json(); } catch { /* ignore */ }
+    throw err;
+  }
+
+  /** @param {string} url @param {AbortSignal} [signal] */
+  async function getLiveJson(url, signal) {
+    if (!authToken) return getJson(url, signal);
+    const init = /** @type {RequestInit} */ ({ headers: authHeaders() });
+    if (signal) init.signal = signal;
+    const res = await doFetch(url, init);
+    if (res.ok) return await res.json();
+    const err = /** @type {any} */ (new Error(`HTTP ${res.status} for ${url}`));
+    err.status = res.status;
+    throw err;
+  }
+
+  /** @param {AbortSignal} [signal] @returns {Promise<Person[]>} */
+  async function people(signal) {
+    if ((await resolveMode(signal)) === 'static') return [];
+    return getLiveJson(base + '/people', signal);
+  }
+
+  /** @param {string} [id] @param {AbortSignal} [signal] @returns {Promise<Note[]>} */
+  async function notes(id, signal) {
+    if ((await resolveMode(signal)) === 'static') return [];
+    const url = id ? `${base}/notes?on=${encodeURIComponent(id)}` : `${base}/notes`;
+    return getLiveJson(url, signal);
+  }
+
+  /** @param {number} [since] @param {AbortSignal} [signal] @returns {Promise<Doing[]>} */
+  async function news(since, signal) {
+    if ((await resolveMode(signal)) === 'static') return [];
+    const url = since != null && Number.isFinite(since) ? `${base}/news?since=${Math.floor(since)}` : `${base}/news`;
+    return getLiveJson(url, signal);
+  }
+
+  /** @param {Partial<Doing> & { file?: string, command?: string }} doing @param {AbortSignal} [signal] */
+  function sendDoing(doing, signal) {
+    return sendJson(base + '/doing', 'POST', doing, signal);
+  }
+
+  /** @param {Partial<Presence> & { leave?: boolean, conn?: string }} p @param {AbortSignal} [signal] */
+  function sendPresence(p, signal) {
+    return sendJson(base + '/presence', 'POST', p, signal);
+  }
+
+  /** @param {Record<string, any>} note @param {AbortSignal} [signal] */
+  function sendNote(note, signal) {
+    return sendJson(base + '/notes', 'POST', note, signal);
+  }
+
+  /** @param {string} id @param {AbortSignal} [signal] */
+  function resolveNote(id, signal) {
+    return sendJson(`${base}/notes/${encodeURIComponent(id)}/resolve`, 'POST', {}, signal);
+  }
+
+  /** @param {string} id @param {AbortSignal} [signal] */
+  function reopenNote(id, signal) {
+    return sendJson(`${base}/notes/${encodeURIComponent(id)}/reopen`, 'POST', {}, signal);
+  }
+
+  /** @param {string} id @param {AbortSignal} [signal] */
+  function deleteNote(id, signal) {
+    return sendJson(`${base}/notes/${encodeURIComponent(id)}`, 'DELETE', undefined, signal);
+  }
+
+  /** @param {string} id @param {string} text @param {AbortSignal} [signal] */
+  function propose(id, text, signal) {
+    return sendJson(base + '/proposals', 'POST', { id, text }, signal);
+  }
+
+  /** @param {string} changeId @param {'accept' | 'reject' | 'comment'} verdict @param {string} [text] @param {AbortSignal} [signal] */
+  function review(changeId, verdict, text, signal) {
+    return sendJson(base + '/reviews', 'POST', { change_id: changeId, verdict, text }, signal);
+  }
+
+  /** @param {Record<string, any>} payload @param {AbortSignal} [signal] */
+  function sendPerson(payload, signal) {
+    return sendJson(base + '/people', 'POST', payload, signal);
+  }
+
+  /**
+   * Subscribe to the unified /atlas/live SSE stream (hello, doing, presence, note, people, proposal, review, changed, live).
+   * @param {Record<string, (data: any) => void>} handlers
+   */
+  function watchLive(handlers) {
+    if (mode === 'static') return () => {};
+    const h = handlers || {};
+    let stopped = false;
+    /** @type {any} */ let es = null;
+    /** @type {AbortController | null} */ let ac = null;
+    /** @type {any} */ let retryTimer = null;
+    const events = ['hello', 'doing', 'presence', 'note', 'people', 'proposal', 'review', 'changed', 'live'];
+
+    const dispatch = (/** @type {string} */ evType, /** @type {string} */ rawData) => {
+      if (stopped || !rawData) return;
+      const fn = h[evType];
+      if (typeof fn !== 'function') return;
+      try {
+        const data = JSON.parse(rawData);
+        fn(evType === 'changed' && Array.isArray(data.ids) ? data.ids : data);
+      } catch { /* ignore malformed event */ }
+    };
+
+    const startFetchStream = () => {
+      if (stopped) return;
+      ac = new AbortController();
+      doFetch(base + '/live', {
+        signal: ac.signal,
+        headers: authHeaders({ Accept: 'text/event-stream' }),
+      }).then(async res => {
+        if (stopped || !res.ok || !res.body) return;
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        let buf = '';
+        while (!stopped) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let sep;
+          while ((sep = buf.indexOf('\n\n')) >= 0) {
+            const block = buf.slice(0, sep);
+            buf = buf.slice(sep + 2);
+            let evType = 'message', dataLines = [];
+            for (const line of block.split('\n')) {
+              if (line.startsWith('event:')) evType = line.slice(6).trim();
+              else if (line.startsWith('data:')) dataLines.push(line.slice(5).trimStart());
+            }
+            if (dataLines.length) dispatch(evType, dataLines.join('\n'));
+          }
+        }
+      }).catch(() => {}).finally(() => {
+        if (!stopped) retryTimer = setTimeout(startFetchStream, 500);
+      });
+    };
+
+    const connect = () => {
+      if (stopped) return;
+      if (ES) {
+        const esUrl = authToken ? `${base}/live?token=${encodeURIComponent(authToken)}` : `${base}/live`;
+        es = new ES(esUrl);
+        for (const ev of events) {
+          es.addEventListener(ev, (/** @type {any} */ e) => dispatch(ev, e.data));
+        }
+      } else {
+        startFetchStream();
+      }
+    };
+
+    if (mode === 'server') connect();
+    else resolveMode(undefined).then(m => { if (!stopped && m === 'server') connect(); }).catch(() => {});
+
+    return () => {
+      stopped = true;
+      if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+      if (es) { try { es.close(); } catch { /* ignore */ } es = null; }
+      if (ac) { try { ac.abort(); } catch { /* ignore */ } ac = null; }
+    };
+  }
+  // --- end live collaboration ---
+
+  return {
+    root: rootId, chunk, content, search, path: pathOf, watch,
+    people, notes, news, sendDoing, sendPresence, sendNote, resolveNote, reopenNote, deleteNote, propose, review, sendPerson, watchLive,
+  };
 }
 
 const api = { create, safeId };

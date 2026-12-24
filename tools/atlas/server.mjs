@@ -10,6 +10,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { buildIndex } from './index.mjs';
+import { createLive, hasForwardingHeader, checkOriginAndHost } from './live.mjs';
 
 const DEFAULT_PORT = 8097;
 const HOST = '127.0.0.1';
@@ -53,8 +54,8 @@ function corsHeaders(req) {
   if (origin && LOCALHOST_ORIGIN.test(origin)) {
     return {
       'Access-Control-Allow-Origin': origin,
-      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Atlas-Token',
       'Vary': 'Origin, Accept-Encoding',
     };
   }
@@ -62,6 +63,8 @@ function corsHeaders(req) {
 }
 
 function isLocalOriginOk(req) {
+  if (hasForwardingHeader(req.headers)) return false;
+  if (!checkOriginAndHost(req).ok) return false;
   const addr = req.socket && req.socket.remoteAddress;
   if (addr && !LOOPBACK_ADDR.has(addr)) return false;
   const host = req.headers.host;
@@ -105,12 +108,30 @@ export function createAtlas(opts = {}) {
   }
 
   function broadcastChanged(ids) {
-    if (ids && ids.length) broadcast('changed', { ids });
+    if (ids && ids.length) {
+      broadcast('changed', { ids });
+      live.broadcast('changed', { ids });
+    }
   }
 
   function broadcastLive(ev) {
     broadcast('live', ev);
+    live.broadcast('live', ev);
   }
+
+  // Live store for agents, people, presence, worktrees, notes, reviews, and permissions.
+  const live = opts.live || createLive({
+    index,
+    dataDir: opts.dataDir,
+    persist: opts.persist !== undefined ? opts.persist : (!!opts.dataDir || opts.watch !== false),
+    now: opts.now,
+    watchWorktrees: opts.watchWorktrees ?? (opts.watch !== false),
+    worktreePollMs: opts.worktreePollMs,
+    mainBranch: opts.mainBranch,
+    allowedHosts: opts.allowedHosts,
+    allowedOrigins: opts.allowedOrigins,
+    onLiveHeat: broadcastLive,
+  });
 
   function scheduleFileUpdate(rel) {
     if (closed) return;
@@ -122,7 +143,10 @@ export function createAtlas(opts = {}) {
       pending.delete(norm);
       if (closed) return;
       const res = index.updateFile(norm);
-      if (res && res.changedIds.length) broadcastChanged(res.changedIds);
+      if (res && res.changedIds.length) {
+        live.onFileUpdated(norm);
+        broadcastChanged(res.changedIds);
+      }
     }, debounceMs);
     pending.set(norm, timer);
   }
@@ -223,6 +247,12 @@ export function createAtlas(opts = {}) {
       res.writeHead(204, corsHeaders(req));
       return res.end();
     }
+
+    // --- live routes: SSE /atlas/live, /doing, /presence, /notes, /people, /news (tools/atlas/live.mjs) ---
+    if (live.handles(req.method, pathname)) {
+      return live.handleHttp(req, res, url, cancelled, { corsHeaders });
+    }
+    // --- end live routes ---
 
     if (req.method === 'POST' && pathname === '/atlas/live') {
       if (!isLocalOriginOk(req)) return sendError(req, res, 403, 'Localhost origin required');
@@ -435,6 +465,7 @@ export function createAtlas(opts = {}) {
   function close() {
     if (closed) return;
     closed = true;
+    live.close();
     clearInterval(keepalive);
     for (const t of pending.values()) clearTimeout(t);
     pending.clear();
@@ -444,7 +475,7 @@ export function createAtlas(opts = {}) {
     sseClients.clear();
   }
 
-  return { atlas, index, close, broadcastChanged, broadcastLive };
+  return { atlas, index, live, close, broadcastChanged, broadcastLive };
 }
 
 // Lazy singleton handler so tools/serve.mjs can mount `atlas(req, res)` directly without setup.
@@ -480,6 +511,7 @@ export function startServer(opts = {}) {
         url: `http://${HOST}:${port}/atlas`,
         atlas: inst.atlas,
         index: inst.index,
+        live: inst.live,
         broadcastChanged: inst.broadcastChanged,
         broadcastLive: inst.broadcastLive,
         close() {
