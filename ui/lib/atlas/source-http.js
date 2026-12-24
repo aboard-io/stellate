@@ -6,8 +6,12 @@
 'use strict';
 /** @typedef {import('./index').Chunk} Chunk */
 /** @typedef {import('./index').Content} Content */
+/** @typedef {import('./index').Found} Found */
 /** @typedef {import('./index').Hit} Hit */
+/** @typedef {import('./index').Links} Links */
 /** @typedef {import('./index').LiveEvent} LiveEvent */
+/** @typedef {import('./index').MoreSource} MoreSource */
+/** @typedef {import('./index').Scope} Scope */
 /** @typedef {import('./index').Source} Source */
 
 const PAGE_LINES = 2000;
@@ -86,15 +90,20 @@ function create(urlOrOpts, more) {
   let modePromise = null;
   /** @type {Promise<any> | null} */
   let staticIdxPromise = null;
+  /** @type {Promise<Links> | null} */
+  let staticLinksAllPromise = null;
+  /** @type {Promise<Links> | null} */
+  let staticLinksBetweenPromise = null;
 
-  /** Fetch JSON with bounded retries on network / 5xx / 429 errors, failing fast on 4xx or abort.
-   * @param {string} url @param {AbortSignal | undefined} signal */
-  async function getJson(url, signal) {
+  /** Fetch JSON (GET or POST) with bounded retries on network / 5xx / 429 errors, failing fast on 4xx or abort.
+   * @param {string} url @param {AbortSignal | undefined} signal @param {any} [fetchInit] */
+  async function fetchJson(url, signal, fetchInit) {
     let lastErr;
     for (let attempt = 0; attempt < tries; ++attempt) {
       if (signal && signal.aborted) throw abortErr();
       try {
-        const res = await doFetch(url, signal ? { signal } : undefined);
+        const init = fetchInit ? Object.assign({}, fetchInit, signal ? { signal } : {}) : (signal ? { signal } : undefined);
+        const res = await doFetch(url, init);
         if (res.ok) return await res.json();
         const status = res.status;
         const err = /** @type {any} */ (new Error(`HTTP ${status} for ${url}`));
@@ -113,6 +122,9 @@ function create(urlOrOpts, more) {
     }
     throw lastErr;
   }
+
+  /** @param {string} url @param {AbortSignal | undefined} signal */
+  function getJson(url, signal) { return fetchJson(url, signal, undefined); }
 
   /** Detect server vs static mode once via manifest.json when mode is 'auto'. @param {AbortSignal | undefined} signal */
   function resolveMode(signal) {
@@ -146,8 +158,15 @@ function create(urlOrOpts, more) {
         const names = /** @type {string[]} */ (raw.names || []);
         const kind = /** @type {number[]} */ (raw.kind || []);
         const chunk = /** @type {number[]} */ (raw.chunk || []);
+        const parent = /** @type {number[]} */ (raw.parent || []);
+        const layers = raw.layers || {};
+        const ageArr = /** @type {number[]} */ (layers.age || []);
+        const churnArr = /** @type {number[]} */ (layers.churn || []);
+        const testsArr = /** @type {number[]} */ (layers.tests || []);
+        const tsArr = /** @type {number[]} */ (raw.ts || []);
         const flatRanges = /** @type {number[]} */ (raw.ranges || []);
         chunks.forEach((cid, i) => chunkIdxById.set(cid, i));
+        const idToItemIdx = new Map();
         /** @type {any[]} */ const items = new Array(ids.length);
         for (let i = 0; i < ids.length; ++i) {
           const id = ids[i];
@@ -155,14 +174,27 @@ function create(urlOrOpts, more) {
           const k = kinds[kind[i]] || '';
           const ci = chunk[i];
           idToChunk.set(id, ci);
-          items[i] = { id, name: nm, lower: nm.toLowerCase(), relLower: id.startsWith('f:') || id.startsWith('s:') ? id.slice(2).toLowerCase() : '', kind: k, ci };
+          idToItemIdx.set(id, i);
+          items[i] = {
+            id,
+            name: nm,
+            lower: nm.toLowerCase(),
+            relLower: id.startsWith('f:') || id.startsWith('s:') ? id.slice(2).toLowerCase() : '',
+            kind: k,
+            ci,
+            parent: parent.length ? parent[i] : -1,
+            age: ageArr.length ? ageArr[i] / 100 : 0,
+            churn: churnArr.length ? churnArr[i] / 100 : 0,
+            tests: testsArr.length ? testsArr[i] / 100 : 0,
+            ts: tsArr.length ? tsArr[i] : 0,
+          };
         }
         const ranges = new Map();
         for (let i = 0; i < flatRanges.length; i += 3) {
           const id = ids[flatRanges[i]];
           if (id) ranges.set(id, [flatRanges[i + 1], flatRanges[i + 2]]);
         }
-        return { chunks, up, items, idToChunk, chunkIdxById, ranges };
+        return { rootId: raw.root || rootId, chunks, up, items, idToChunk, idToItemIdx, chunkIdxById, ranges };
       }).catch(err => { staticIdxPromise = null; throw err; });
     }
     const p = staticIdxPromise;
@@ -173,6 +205,51 @@ function create(urlOrOpts, more) {
       signal.addEventListener('abort', onAbort, { once: true });
       p.then(d => { signal.removeEventListener('abort', onAbort); resolve(d); }, e => { signal.removeEventListener('abort', onAbort); reject(e); });
     });
+  }
+
+  /** Load and cache static links JSON (either full `links.json` or `links-between.json`). */
+  function loadStaticLinks(betweenOnly, signal) {
+    let p = betweenOnly ? staticLinksBetweenPromise : staticLinksAllPromise;
+    if (!p) {
+      const url = base + (betweenOnly ? '/links-between.json' : '/links.json');
+      p = getJson(url, undefined).catch(err => {
+        if (betweenOnly) staticLinksBetweenPromise = null;
+        else staticLinksAllPromise = null;
+        throw err;
+      });
+      if (betweenOnly) staticLinksBetweenPromise = p;
+      else staticLinksAllPromise = p;
+    }
+    if (!signal) return p;
+    return new Promise((resolve, reject) => {
+      if (signal.aborted) return reject(abortErr());
+      const onAbort = () => reject(abortErr());
+      signal.addEventListener('abort', onAbort, { once: true });
+      p.then(d => { signal.removeEventListener('abort', onAbort); resolve(d); }, e => { signal.removeEventListener('abort', onAbort); reject(e); });
+    });
+  }
+
+  /** Encode `{ from, to, n, kind }` edge records into `Links` wire format. */
+  function encodeLinksList(rev, list, extraIds) {
+    list.sort((a, b) =>
+      (a.from < b.from ? -1 : a.from > b.from ? 1 : 0) ||
+      (a.to < b.to ? -1 : a.to > b.to ? 1 : 0) ||
+      (a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : 0)
+    );
+    /** @type {string[]} */ const ids = [];
+    const idMap = new Map();
+    /** @type {string[]} */ const kinds = [];
+    const kindMap = new Map();
+    const len = list.length;
+    const from = new Array(len), to = new Array(len), n = new Array(len), kind = new Array(len);
+    const idxOf = (/** @type {string} */ id) => { let i = idMap.get(id); if (i === undefined) { i = ids.length; ids.push(id); idMap.set(id, i); } return i; };
+    const kindOf = (/** @type {string} */ k) => { let i = kindMap.get(k); if (i === undefined) { i = kinds.length; kinds.push(k); kindMap.set(k, i); } return i; };
+    for (let i = 0; i < len; ++i) {
+      const e = list[i];
+      from[i] = idxOf(e.from); to[i] = idxOf(e.to); n[i] = e.n; kind[i] = kindOf(e.kind);
+    }
+    if (extraIds) for (const mid of extraIds) if (!idMap.has(mid)) ids.push(mid);
+    return { v: 1, rev, ids, from, to, n, kind, kinds };
   }
 
   /** @param {any} idx @param {number} ci */
@@ -307,6 +384,155 @@ function create(urlOrOpts, more) {
   }
 
   /**
+   * Fetch links for one node id, or between modules (`links()` / `links({ between: [...] })`).
+   * @param {string | { between?: string[] } | null} [idOrOpts]
+   * @param {AbortSignal} [signal]
+   * @returns {Promise<Links>}
+   */
+  async function links(idOrOpts, signal) {
+    const m = await resolveMode(signal);
+    const isBetween = idOrOpts == null || idOrOpts === '' || (typeof idOrOpts === 'object' && !Array.isArray(idOrOpts));
+    const betweenList = isBetween && idOrOpts && typeof idOrOpts === 'object' && Array.isArray(idOrOpts.between) ? idOrOpts.between : null;
+
+    if (m === 'server') {
+      if (isBetween) {
+        const q = betweenList && betweenList.length ? encodeURIComponent(betweenList.join(',')) : '';
+        return getJson(`${base}/links?between=${q}`, signal);
+      }
+      return getJson(`${base}/links/${encodeURIComponent(String(idOrOpts))}`, signal);
+    }
+
+    // Static mode: product-level between uses precomputed links-between.json directly.
+    if (isBetween && (!betweenList || !betweenList.length)) {
+      return loadStaticLinks(true, signal);
+    }
+
+    const [allLinks, idx] = await Promise.all([loadStaticLinks(false, signal), loadStaticIndex(signal)]);
+
+    // Helper: walk static `parent` indices to find which id in `targetSet` contains `nodeId`.
+    const ownerOf = (/** @type {string} */ nodeId, /** @type {Set<string>} */ targetSet, /** @type {Map<string, string>} */ cache) => {
+      const hit = cache.get(nodeId);
+      if (hit !== undefined) return hit;
+      let i = idx.idToItemIdx.get(nodeId);
+      let ans = '';
+      let guard = 0;
+      while (i !== undefined && i >= 0 && i < idx.items.length && ++guard <= 64) {
+        const curId = idx.items[i].id;
+        if (targetSet.has(curId)) { ans = curId; break; }
+        i = idx.items[i].parent;
+      }
+      cache.set(nodeId, ans);
+      return ans;
+    };
+
+    if (isBetween && betweenList) {
+      const mods = betweenList.filter(id => idx.idToItemIdx.has(id));
+      const modSet = new Set(mods);
+      const cache = new Map();
+      const agg = new Map();
+      for (let e = 0; e < allLinks.from.length; ++e) {
+        const mFrom = ownerOf(allLinks.ids[allLinks.from[e]], modSet, cache);
+        if (!mFrom) continue;
+        const mTo = ownerOf(allLinks.ids[allLinks.to[e]], modSet, cache);
+        if (!mTo || mTo === mFrom) continue;
+        const k = allLinks.kinds[allLinks.kind[e]] || '';
+        const key = mFrom + '|' + mTo + '|' + k;
+        const prev = agg.get(key);
+        if (prev) prev.n += allLinks.n[e] || 1;
+        else agg.set(key, { from: mFrom, to: mTo, kind: k, n: allLinks.n[e] || 1 });
+      }
+      return encodeLinksList(allLinks.rev, [...agg.values()], mods);
+    }
+
+    const targetId = String(idOrOpts);
+    if (!idx.idToItemIdx.has(targetId)) {
+      const err = /** @type {any} */ (new Error(`Node not found: ${targetId}`));
+      err.status = 404;
+      throw err;
+    }
+    const targetSet = new Set([targetId]);
+    const cache = new Map();
+    const list = [];
+    for (let e = 0; e < allLinks.from.length; ++e) {
+      const u = allLinks.ids[allLinks.from[e]];
+      const v = allLinks.ids[allLinks.to[e]];
+      const uIn = ownerOf(u, targetSet, cache) === targetId;
+      const vIn = ownerOf(v, targetSet, cache) === targetId;
+      if (uIn === vIn) continue;
+      list.push({ from: u, to: v, n: allLinks.n[e] || 1, kind: allLinks.kinds[allLinks.kind[e]] || '' });
+    }
+    return encodeLinksList(allLinks.rev, list, null);
+  }
+
+  /**
+   * Evaluate a `Scope` against the server (`POST /atlas/scope`) or static `search.json`.
+   * @param {Scope} s
+   * @param {AbortSignal} [signal]
+   * @returns {Promise<Found>}
+   */
+  async function scope(s, signal) {
+    const m = await resolveMode(signal);
+    if (m === 'server') {
+      return fetchJson(`${base}/scope`, signal, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(s || {}),
+      });
+    }
+    const idx = await loadStaticIndex(signal);
+    const scopeLib = /** @type {any} */ (root).S88AtlasScope;
+    if (scopeLib && typeof scopeLib.matchStatic === 'function') {
+      return scopeLib.matchStatic(idx, s || {});
+    }
+    // Inline fallback when scope.js is not loaded alongside source-http.js.
+    const q = s && typeof s === 'object' ? s : {};
+    const withinSet = Array.isArray(q.within) && q.within.length ? new Set(q.within) : null;
+    const kindsSet = Array.isArray(q.kinds) && q.kinds.length ? new Set(q.kinds) : null;
+    const terms = typeof q.words === 'string' && q.words.trim() ? q.words.trim().toLowerCase().split(/\s+/).filter(Boolean) : null;
+    const layerSpec = q.layer && typeof q.layer.name === 'string' && Number.isFinite(q.layer.min) ? q.layer : null;
+    const sinceSec = Number.isFinite(q.since) && /** @type {number} */ (q.since) > 0 ? (/** @type {number} */ (q.since) >= 1e11 ? /** @type {number} */ (q.since) / 1000 : /** @type {number} */ (q.since)) : 0;
+    const items = idx.items;
+    const memo = withinSet ? new Int8Array(items.length).fill(-1) : null;
+    const inWithin = (/** @type {number} */ i) => {
+      if (!withinSet) return true;
+      if (memo[i] >= 0) return memo[i] === 1;
+      let ans = withinSet.has(items[i].id) ? 1 : 0;
+      if (!ans && items[i].parent >= 0) ans = inWithin(items[i].parent) ? 1 : 0;
+      memo[i] = ans;
+      return ans === 1;
+    };
+    /** @type {string[]} */ const ids = [];
+    /** @type {Record<string, number>} */ const under = Object.create(null);
+    for (let i = 0; i < items.length; ++i) {
+      const e = items[i];
+      if (e.id === idx.rootId && !(withinSet && withinSet.has(e.id)) && !(kindsSet && kindsSet.has('system'))) continue;
+      if (withinSet && !inWithin(i)) continue;
+      if (kindsSet && !kindsSet.has(e.kind)) continue;
+      if (terms) {
+        const hay = e.lower + ' ' + e.relLower + ' ' + e.id.toLowerCase();
+        let ok = true;
+        for (let t = 0; t < terms.length; ++t) if (!hay.includes(terms[t])) { ok = false; break; }
+        if (!ok) continue;
+      }
+      if (layerSpec) {
+        const val = layerSpec.name === 'age' ? e.age : layerSpec.name === 'churn' ? e.churn : layerSpec.name === 'tests' ? e.tests : NaN;
+        if (!Number.isFinite(val) || val < layerSpec.min) continue;
+      }
+      if (q.doing === true || q.notes === true) continue;
+      if (sinceSec > 0 && (!e.ts || e.ts < sinceSec)) continue;
+      ids.push(e.id);
+      let p = e.parent, guard = 0;
+      while (p >= 0 && p < items.length && ++guard <= 64) {
+        const pid = items[p].id;
+        under[pid] = (under[pid] || 0) + 1;
+        p = items[p].parent;
+      }
+    }
+    ids.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    return { total: ids.length, ids, under };
+  }
+
+  /**
    * Subscribe to server-sent change and live events when connected to a live server.
    * Uses EventSource when present, falling back to a streaming fetch reader in environments without EventSource.
    * @param {(ids: string[]) => void} changed
@@ -382,7 +608,7 @@ function create(urlOrOpts, more) {
     };
   }
 
-  return { root: rootId, chunk, content, search, path: pathOf, watch };
+  return { root: rootId, chunk, content, search, path: pathOf, watch, links, scope };
 }
 
 const api = { create, safeId };

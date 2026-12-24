@@ -10,6 +10,8 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { buildIndex } from './index.mjs';
+import { buildLinks } from './links.mjs';
+import { match as matchScope, parseScopeQuery, updateFileTimestamp } from './scope.mjs';
 
 const DEFAULT_PORT = 8097;
 const HOST = '127.0.0.1';
@@ -73,10 +75,16 @@ function isLocalOriginOk(req) {
 
 /**
  * Create an atlas HTTP handler, watcher, and SSE hub for a repository.
- * @param {{ root?: string, index?: ReturnType<typeof buildIndex>, watch?: boolean, debounceMs?: number }} [opts]
+ * @param {{ root?: string, index?: ReturnType<typeof buildIndex>, links?: ReturnType<typeof buildLinks>, scopeContext?: any, watch?: boolean, debounceMs?: number }} [opts]
  */
 export function createAtlas(opts = {}) {
   const index = opts.index || buildIndex(opts.root);
+  let linksIndex = opts.links || null;
+  const getLinks = () => {
+    if (!linksIndex) linksIndex = buildLinks(index);
+    return linksIndex;
+  };
+  const getScopeCtx = () => (typeof opts.scopeContext === 'function' ? opts.scopeContext() : (opts.scopeContext || {}));
   const debounceMs = opts.debounceMs ?? 15;
   /** @type {Set<http.ServerResponse>} */
   const sseClients = new Set();
@@ -122,6 +130,8 @@ export function createAtlas(opts = {}) {
       pending.delete(norm);
       if (closed) return;
       const res = index.updateFile(norm);
+      updateFileTimestamp(index, norm);
+      if (linksIndex) linksIndex.updateFile(norm);
       if (res && res.changedIds.length) broadcastChanged(res.changedIds);
     }, debounceMs);
     pending.set(norm, timer);
@@ -292,6 +302,35 @@ export function createAtlas(opts = {}) {
       return res.end(reply);
     }
 
+    if (req.method === 'POST' && pathname === '/atlas/scope') {
+      const cl = parseInt(req.headers['content-length'] || '0', 10);
+      if (cl > MAX_LIVE_BYTES) return sendError(req, res, 413, 'Payload too large');
+      const chunks = [];
+      let total = 0;
+      try {
+        for await (const part of req) {
+          if (cancelled.aborted) return;
+          total += part.length;
+          if (total > MAX_LIVE_BYTES) return sendError(req, res, 413, 'Payload too large');
+          chunks.push(part);
+        }
+      } catch {
+        return;
+      }
+      if (cancelled.aborted) return;
+      let scope = {};
+      const raw = Buffer.concat(chunks).toString('utf8').trim();
+      if (raw) {
+        try { scope = JSON.parse(raw); } catch { return sendError(req, res, 400, 'Invalid JSON'); }
+      }
+      if (!scope || typeof scope !== 'object' || Array.isArray(scope)) {
+        return sendError(req, res, 400, 'Scope must be a JSON object');
+      }
+      const found = matchScope(index, scope, getScopeCtx());
+      const buf = Buffer.from(JSON.stringify(found), 'utf8');
+      return sendJson(req, res, buf, '', cancelled);
+    }
+
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       return sendError(req, res, 405, 'Method not allowed');
     }
@@ -429,6 +468,41 @@ export function createAtlas(opts = {}) {
       return sendJson(req, res, buf, etag, cancelled);
     }
 
+    if (pathname === '/atlas/links') {
+      const ln = getLinks();
+      if (url.searchParams.has('between')) {
+        const rawBetween = url.searchParams.get('between') || '';
+        const mods = rawBetween.split(',').map(s => s.trim()).filter(Boolean);
+        const data = ln.between(mods.length ? mods : undefined);
+        const etag = `"lb:${ln.rev}:${mods.join(',')}"`;
+        const buf = Buffer.from(JSON.stringify(data), 'utf8');
+        return sendJson(req, res, buf, etag, cancelled);
+      }
+      const data = ln.all();
+      const etag = `"la:${ln.rev}"`;
+      const buf = Buffer.from(JSON.stringify(data), 'utf8');
+      return sendJson(req, res, buf, etag, cancelled);
+    }
+
+    if (pathname.startsWith('/atlas/links/')) {
+      let id;
+      try { id = decodeURIComponent(pathname.slice('/atlas/links/'.length)); } catch { return sendError(req, res, 400, 'Bad id'); }
+      const ln = getLinks();
+      const data = ln.forNode(id);
+      if (!data) return sendError(req, res, 404, 'Node not found');
+      const etag = `"l:${ln.rev}:${id}"`;
+      const buf = Buffer.from(JSON.stringify(data), 'utf8');
+      return sendJson(req, res, buf, etag, cancelled);
+    }
+
+    if (pathname === '/atlas/scope') {
+      const scope = parseScopeQuery(url.searchParams);
+      const found = matchScope(index, scope, getScopeCtx());
+      const etag = `"sc:${index.rev}:${url.search}"`;
+      const buf = Buffer.from(JSON.stringify(found), 'utf8');
+      return sendJson(req, res, buf, etag, cancelled);
+    }
+
     return sendError(req, res, 404, 'Not found');
   }
 
@@ -444,7 +518,7 @@ export function createAtlas(opts = {}) {
     sseClients.clear();
   }
 
-  return { atlas, index, close, broadcastChanged, broadcastLive };
+  return { atlas, index, getLinks, close, broadcastChanged, broadcastLive };
 }
 
 // Lazy singleton handler so tools/serve.mjs can mount `atlas(req, res)` directly without setup.
@@ -480,6 +554,7 @@ export function startServer(opts = {}) {
         url: `http://${HOST}:${port}/atlas`,
         atlas: inst.atlas,
         index: inst.index,
+        getLinks: inst.getLinks,
         broadcastChanged: inst.broadcastChanged,
         broadcastLive: inst.broadcastLive,
         close() {

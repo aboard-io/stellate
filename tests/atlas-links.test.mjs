@@ -1,0 +1,1082 @@
+// Tests, fuzzers, scale benchmarks (40k nodes / 100k links), and real repository module graph report
+// for STELLATE 88 atlas connections (docs/ZUI.md, 10) and scopes (11).
+// Run: node tests/atlas-links.test.mjs
+// GPL-3.0-or-later
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import http from 'node:http';
+import { Duplex } from 'node:stream';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+import { buildIndex, MAX_CHUNK_NODES, MAX_CHUNK_BYTES } from '../tools/atlas/index.mjs';
+import { buildLinks, CERTAINTY, MIN_CERTAINTY } from '../tools/atlas/links.mjs';
+import { match as matchScope, parseScopeQuery } from '../tools/atlas/scope.mjs';
+import { startServer } from '../tools/atlas/server.mjs';
+import { exportStatic } from '../tools/atlas/export.mjs';
+
+const require = createRequire(import.meta.url);
+const A = require('../ui/lib/atlas/math.js');
+const LinksLib = require('../ui/lib/atlas/links.js');
+const ScopeLib = require('../ui/lib/atlas/scope.js');
+const SourceHttp = require('../ui/lib/atlas/source-http.js');
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+let checks = 0;
+let failed = 0;
+function ok(cond, msg) {
+  ++checks;
+  if (!cond) {
+    ++failed;
+    console.error('FAIL:', msg);
+  }
+}
+
+/** Deterministic xorshift32 PRNG for reproducible fuzzing. */
+function makeRng(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s ^= s << 13;
+    s ^= s >>> 17;
+    s ^= s << 5;
+    return (s >>> 0) / 4294967296;
+  };
+}
+
+function percentile(arr, p) {
+  if (!arr.length) return 0;
+  const s = [...arr].sort((a, b) => a - b);
+  return s[Math.min(s.length - 1, Math.floor((p / 100) * (s.length - 1)))];
+}
+
+// =========================================================================
+// HTTP / DUPLEX TRANSPORT HELPERS (matches tests/atlas-server.test.mjs)
+// =========================================================================
+async function probeTcpLoopback() {
+  const s = http.createServer((_q, r) => r.end('ok'));
+  await new Promise(r => s.listen(0, '127.0.0.1', r));
+  const port = s.address().port;
+  try {
+    await new Promise((resolve, reject) => {
+      const req = http.get({ host: '127.0.0.1', port, path: '/' }, res => { res.resume(); res.on('end', resolve); });
+      req.on('error', reject);
+    });
+    return true;
+  } catch (e) {
+    if (e && (e.code === 'EPERM' || e.code === 'EACCES')) return false;
+    throw e;
+  } finally {
+    await new Promise(r => s.close(r));
+  }
+}
+
+function makeDuplexPair() {
+  const makeSide = peerRef => {
+    const s = new Duplex({
+      read() {},
+      write(chunk, _enc, cb) {
+        const peer = peerRef();
+        if (!peer.destroyed) peer.push(chunk);
+        cb();
+      },
+      final(cb) {
+        const peer = peerRef();
+        if (!peer.destroyed) peer.push(null);
+        cb();
+      },
+      destroy(err, cb) {
+        const peer = peerRef();
+        if (peer && !peer.destroyed) peer.push(null);
+        cb(err);
+      },
+    });
+    s.remoteAddress = '127.0.0.1';
+    s.remoteFamily = 'IPv4';
+    s.remotePort = 54321;
+    s.setTimeout = () => s;
+    s.setNoDelay = () => s;
+    s.setKeepAlive = () => s;
+    return s;
+  };
+  let a, b;
+  a = makeSide(() => b);
+  b = makeSide(() => a);
+  return [a, b];
+}
+
+const USE_TCP = await probeTcpLoopback();
+
+function rawRequest(srv, reqPath, opts = {}) {
+  return new Promise((resolve, reject) => {
+    const reqOpts = {
+      host: '127.0.0.1',
+      port: srv.port,
+      method: opts.method || 'GET',
+      path: reqPath,
+      headers: opts.headers || {},
+    };
+    if (!USE_TCP) {
+      reqOpts.headers = { Connection: 'close', ...reqOpts.headers };
+      reqOpts.createConnection = () => {
+        const [clientSock, serverSock] = makeDuplexPair();
+        srv.server.emit('connection', serverSock);
+        return clientSock;
+      };
+    }
+    const req = http.request(reqOpts, res => {
+      const parts = [];
+      res.on('data', d => parts.push(d));
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(parts) }));
+    });
+    req.on('error', reject);
+    if (opts.body !== undefined) req.write(opts.body);
+    req.end();
+  });
+}
+
+function makeFetchFor(srv) {
+  return async (urlStr, init = {}) => {
+    const u = new URL(urlStr);
+    const res = await rawRequest(srv, u.pathname + u.search, {
+      method: init.method || 'GET',
+      headers: init.headers || {},
+      body: init.body,
+    });
+    return {
+      ok: res.status >= 200 && res.status < 300,
+      status: res.status,
+      async json() { return JSON.parse(res.body.toString('utf8')); },
+      async text() { return res.body.toString('utf8'); },
+    };
+  };
+}
+
+function startStaticServer(dir) {
+  const server = http.createServer((req, res) => {
+    const u = new URL(req.url || '/', 'http://127.0.0.1');
+    const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '');
+    const abs = path.resolve(dir, rel);
+    if (!abs.startsWith(path.resolve(dir))) { res.writeHead(403); return res.end(); }
+    fs.readFile(abs, (err, data) => {
+      if (err) { res.writeHead(404); return res.end('not found'); }
+      res.writeHead(200, { 'Content-Type': abs.endsWith('.json') ? 'application/json' : 'application/octet-stream' });
+      res.end(data);
+    });
+  });
+  return new Promise(resolve => {
+    server.listen(0, '127.0.0.1', () => {
+      const port = server.address().port;
+      resolve({
+        server,
+        port,
+        url: `http://127.0.0.1:${port}`,
+        close: () => new Promise(r => { server.close(() => r()); if (server.closeAllConnections) server.closeAllConnections(); }),
+      });
+    });
+  });
+}
+
+/** Check if any segment in `routes` crosses any name rect in `nameRects`. Returns count of violations. */
+function countNameCrossings(routes, nameRects) {
+  let hits = 0;
+  for (let i = 0; i < routes.length; ++i) {
+    const pts = routes[i].points;
+    for (let j = 0; j + 1 < pts.length; ++j) {
+      const a = pts[j], b = pts[j + 1];
+      for (let k = 0; k < nameRects.length; ++k) {
+        if (LinksLib.segHitsRect(a[0], a[1], b[0], b[1], nameRects[k], 0)) ++hits;
+      }
+    }
+  }
+  return hits;
+}
+
+/** Measure max point movement ratio relative to a small view move. */
+function maxRouteMoveRatio(routesA, routesB, viewMoveMag) {
+  if (routesA.length !== routesB.length) return Infinity;
+  let maxMove = 0;
+  for (let i = 0; i < routesA.length; ++i) {
+    const pa = routesA[i].points, pb = routesB[i].points;
+    if (pa.length !== pb.length) return Infinity;
+    for (let j = 0; j < pa.length; ++j) {
+      const d = Math.hypot(pb[j][0] - pa[j][0], pb[j][1] - pa[j][1]);
+      if (d > maxMove) maxMove = d;
+    }
+  }
+  return viewMoveMag > 0 ? maxMove / viewMoveMag : 0;
+}
+
+// =========================================================================
+// 1. REAL REPOSITORY LINKS, INCREMENTAL UPDATE, AND MODULE GRAPH REPORT
+// =========================================================================
+const repoIdx = buildIndex(ROOT);
+const repoLinks = buildLinks(repoIdx);
+const repoStats = repoLinks.stats();
+const repoAll = repoLinks.all();
+
+ok(repoAll.v === 1 && typeof repoAll.rev === 'string' && repoAll.rev.length > 0, 'real repo Links has v=1 and rev');
+ok(repoAll.from.length === repoAll.to.length && repoAll.from.length === repoAll.n.length && repoAll.from.length === repoAll.kind.length, 'Links column lengths match');
+ok(repoStats.edges > 3000, `real repo extracted ${repoStats.edges} verified edges`);
+
+// Verify every requested link kind is present on the real repository
+for (const k of ['import', 'script', 'package', 'global', 'include', 'cmake', 'command', 'test']) {
+  ok((repoStats.byKind[k] || 0) > 0, `real repo has '${k}' links (count=${repoStats.byKind[k] || 0})`);
+}
+
+// Verify all link ids exist in index.nodes and no self-loops exist
+let badId = 0, selfLoop = 0, symbolTargets = 0;
+for (let i = 0; i < repoAll.ids.length; ++i) {
+  if (!repoIdx.nodes.has(repoAll.ids[i])) ++badId;
+  if (repoAll.ids[i].startsWith('s:')) ++symbolTargets;
+}
+for (let e = 0; e < repoAll.from.length; ++e) {
+  if (repoAll.from[e] === repoAll.to[e]) ++selfLoop;
+}
+ok(badId === 0, `all link endpoint ids exist in index (bad=${badId})`);
+ok(selfLoop === 0, `zero self-loops (found=${selfLoop})`);
+ok(symbolTargets > 20, `certain symbol-level links extracted for commands (count=${symbolTargets})`);
+
+// Spot-check concrete real links of each category
+const hasEdge = (linksObj, fromId, toId, kind) => {
+  const fi = linksObj.ids.indexOf(fromId);
+  const ti = linksObj.ids.indexOf(toId);
+  if (fi < 0 || ti < 0) return false;
+  for (let e = 0; e < linksObj.from.length; ++e) {
+    if (linksObj.from[e] === fi && linksObj.to[e] === ti && (!kind || linksObj.kinds[linksObj.kind[e]] === kind)) return true;
+  }
+  return false;
+};
+ok(hasEdge(repoAll, 'f:tools/atlas/index.mjs', 'f:tools/atlas/tokens.mjs', 'import'), 'JS/MJS import link found (index.mjs -> tokens.mjs)');
+ok(hasEdge(repoAll, 'f:tools/atlas/index.mjs', 'f:ui/lib/atlas/math.js', 'import'), 'require() link found (index.mjs -> math.js)');
+ok(hasEdge(repoAll, 'f:ui/atlas.html', 'f:ui/lib/atlas/math.js', 'script'), 'HTML <script src> link found (atlas.html -> math.js)');
+ok(hasEdge(repoAll, 'f:ui/export-page.js', 'f:ui/export-worker.js', 'script'), 'Worker link found (export-page.js -> export-worker.js)');
+ok(hasEdge(repoAll, 'f:ui/export-worker.js', 'f:ui/export-core.js', 'script'), 'importScripts link found (export-worker.js -> export-core.js)');
+ok(hasEdge(repoAll, 'f:ui/web-backend.js', 'f:ui/worklet.js', 'script'), 'audioWorklet.addModule link found (web-backend.js -> worklet.js)');
+ok(hasEdge(repoAll, 'f:ui/index.html', 'f:ui/os/packages.json', 'package'), 'page -> packages.json link found');
+ok(hasEdge(repoAll, 'f:ui/os/packages.json', 'f:ui/os/core/commands.js', 'package'), 'packages.json -> package file link found');
+ok(hasEdge(repoAll, 'f:src/stellate88/Engine.cpp', 'f:src/stellate88/Engine.h', 'include'), 'C++ #include link found (Engine.cpp -> Engine.h)');
+ok(hasEdge(repoAll, 'f:src/stellate88/Engine.cpp', 'f:CMakeLists.txt', 'cmake'), 'CMake source -> target link found (Engine.cpp -> CMakeLists.txt)');
+ok(hasEdge(repoAll, 'f:tests/atlas-math.test.mjs', 'f:ui/lib/atlas/math.js', 'test'), 'test -> tested file link found (atlas-math.test.mjs -> math.js)');
+ok(hasEdge(repoAll, 'f:ui/surface-map.js', 'f:ui/os/core/commands.js', 'global'), 'global definer -> reader link found (surface-map.js -> commands.js via S88C)');
+// Verify at least one exact command symbol link (caller -> s:ui/os/app/...#cmd)
+let hasCmdSymEdge = false;
+for (let e = 0; e < repoAll.from.length; ++e) {
+  if (repoAll.kinds[repoAll.kind[e]] === 'command' && repoAll.ids[repoAll.to[e]].startsWith('s:')) {
+    hasCmdSymEdge = true;
+    break;
+  }
+}
+ok(hasCmdSymEdge, 'command invocation linked to exact command symbol node');
+
+// Verify single-file update latency (< 20 ms even on hub files)
+const updateTimes = [];
+for (const rel of ['ui/lib/atlas/math.js', 'ui/os/core/commands.js', 'ui/model.js', 'CMakeLists.txt', 'ui/os/app/song.js']) {
+  const u = repoLinks.updateFile(rel);
+  updateTimes.push({ rel, ms: u.ms });
+  ok(u.changed && u.ms < 20, `incremental updateFile(${rel}) took ${u.ms.toFixed(2)} ms (< 20 ms)`);
+}
+
+// Product-level module graph analysis on real STELLATE 88 repository
+const prodNodes = [...repoIdx.nodes.values()].filter(n => n.kind === 'product');
+const prodModules = prodNodes.map(n => ({ id: n.id, size: n.size }));
+const prodLinks = repoLinks.between();
+const realBetween = LinksLib.between(prodLinks, prodModules);
+const realMatrix = LinksLib.matrix(prodLinks, prodModules);
+
+ok(realMatrix.order.length === prodModules.length, 'matrix order covers all real products');
+ok(realMatrix.belowWeight + realMatrix.aboveWeight === realMatrix.totalWeight, 'matrix weight accounting exact');
+ok(realMatrix.belowWeight > realMatrix.aboveWeight, 'matrix puts majority of real repo links below the diagonal');
+// Verify between() enforces <= 2 normal outgoing per module and keeps every anti-layer edge
+{
+  const normOut = new Map();
+  let againstCount = 0;
+  for (const e of realBetween.edges) {
+    if (e.against) ++againstCount;
+    else {
+      ok(e.n > e.expected, `between normal edge ${e.from}->${e.to} exceeds expected (${e.n} > ${e.expected})`);
+      normOut.set(e.from, (normOut.get(e.from) || 0) + 1);
+    }
+  }
+  for (const [m, c] of normOut) ok(c <= 2, `module ${m} has ${c} <= 2 normal outgoing links`);
+  const matrixAbove = realMatrix.cells.filter(c => c.above).length;
+  ok(againstCount === matrixAbove, `between() includes all ${matrixAbove} anti-layer cycle edges`);
+}
+
+// Test roll() + route() on REAL repository treemap geometry
+{
+  const rootChunk = repoIdx.chunk('system');
+  const win = { w: 1280, h: 720 };
+  const view = A.hold({ x: 0, y: 0, w: 1, h: 1 / rootChunk.aspect }, win, { share: 0.94 });
+  const prodRects = new Map();
+  const prodNameRects = [];
+  for (let i = 1; i < rootChunk.ids.length; ++i) {
+    const id = rootChunk.ids[i];
+    const r = {
+      x: rootChunk.rects[4 * i],
+      y: rootChunk.rects[4 * i + 1] / rootChunk.aspect,
+      w: rootChunk.rects[4 * i + 2],
+      h: rootChunk.rects[4 * i + 3] / rootChunk.aspect,
+    };
+    const sr = A.place(view, r);
+    const nr = { x: sr.x + 0.08 * sr.w, y: sr.y + 0.14 * sr.h, w: 0.84 * sr.w, h: 0.72 * sr.h };
+    prodRects.set(id, { ...sr, nameRect: nr });
+    prodNameRects.push(nr);
+  }
+  const parentMap = new Map();
+  for (const n of repoIdx.nodes.values()) if (n.parent) parentMap.set(n.id, n.parent.id);
+
+  const chosenProd = 'p:studio';
+  const studioLinks = repoLinks.forNode(chosenProd);
+  const rolled = LinksLib.roll(studioLinks, prodRects, chosenProd, { parentOf: parentMap });
+  const inC = rolled.filter(x => x.dir === 'in').length;
+  const outC = rolled.filter(x => x.dir === 'out').length;
+  ok(inC <= 12 && outC <= 12 && rolled.length <= 24, `real repo roll(p:studio) within limits (${inC} in, ${outC} out)`);
+  ok(rolled.every(x => x.under >= 1), 'rolled-up links to closed products report under >= 1');
+
+  const routed = LinksLib.route(rolled, prodRects, win, { chosen: chosenProd, names: prodNameRects });
+  ok(routed.length === rolled.length && routed.length > 0, `routed all ${routed.length} real product links`);
+  ok(countNameCrossings(routed, prodNameRects) === 0, 'zero name-rect crossings on real repo product map');
+
+  // Also test route() on real between() links
+  const betweenRouted = LinksLib.route(realBetween.edges, prodRects, win, { names: prodNameRects });
+  ok(betweenRouted.length === realBetween.edges.length, 'routed all real between() module links');
+  ok(countNameCrossings(betweenRouted, prodNameRects) === 0, 'zero name-rect crossings on real between() routes');
+}
+
+// =========================================================================
+// 2. MADE-UP GRAPH UNIT TESTS (roll, between, matrix, route, certainty)
+// =========================================================================
+{
+  // A. roll() limits, rollup counts, and ancestor exclusion
+  const ids = ['root', 'a', 'b', 'c', ...Array.from({ length: 30 }, (_, i) => `in${i}`), ...Array.from({ length: 25 }, (_, i) => `out${i}`)];
+  const from = [], to = [], n = [], kind = [];
+  for (let i = 0; i < 30; ++i) { from.push(4 + i); to.push(1); n.push(i + 1); kind.push(0); } // in0..in29 -> a
+  for (let i = 0; i < 25; ++i) { from.push(1); to.push(34 + i); n.push(i + 1); kind.push(0); } // a -> out0..out24
+  const synth = { v: 1, rev: 'r1', ids, from, to, n, kind, kinds: ['import'] };
+  const drawn = new Set(ids);
+  const rolled = LinksLib.roll(synth, drawn, 'a');
+  const ins = rolled.filter(x => x.dir === 'in');
+  const outs = rolled.filter(x => x.dir === 'out');
+  ok(ins.length === 12 && outs.length === 12, 'roll caps at 12 in and 12 out');
+  ok(rolled.more.in === 18 && rolled.more.out === 13, `roll counts remaining (in=${rolled.more.in}, out=${rolled.more.out})`);
+  ok(ins[0].id === 'in29' && ins[0].n === 30 && ins[11].id === 'in18', 'roll keeps 12 heaviest incoming');
+  ok(outs[0].id === 'out24' && outs[0].n === 25 && outs[11].id === 'out13', 'roll keeps 12 heaviest outgoing');
+  ok(ins.every(x => x.under === 0) && outs.every(x => x.under === 0), 'directly drawn targets have under=0');
+
+  // Closed folder roll-up: in0..in9 all live under folder 'closedF', which is drawn instead of its children
+  const parentOf = new Map();
+  for (let i = 0; i < 10; ++i) parentOf.set(`in${i}`, 'closedF');
+  const drawnClosed = new Set(['a', 'closedF', 'in10', 'in11']);
+  const rolledClosed = LinksLib.roll(synth, drawnClosed, 'a', { parentOf });
+  const cf = rolledClosed.find(x => x.id === 'closedF');
+  ok(cf && cf.dir === 'in' && cf.under === 10 && cf.n === 55, 'closed folder rolls up 10 ends with summed weight 55');
+
+  // B. between() + matrix() on a pure DAG
+  const dagLinks = {
+    v: 1, rev: 'd1',
+    ids: ['app', 'mid', 'core', 'base'],
+    from: [0, 0, 1, 2],
+    to:   [1, 2, 2, 3],
+    n:    [10, 5, 20, 30],
+    kind: [0, 0, 0, 0],
+    kinds: ['import'],
+  };
+  const dagMat = LinksLib.matrix(dagLinks, ['app', 'mid', 'core', 'base']);
+  const dagBet = LinksLib.between(dagLinks, ['app', 'mid', 'core', 'base']);
+  ok(dagMat.aboveWeight === 0 && dagMat.blocks.length === 0, 'pure DAG has zero above-diagonal edges and zero cycle blocks');
+  ok(dagBet.cycles.length === 0, 'pure DAG has zero Tarjan cycles');
+  ok(dagBet.layers.base === 0 && dagBet.layers.core === 1 && dagBet.layers.mid === 2 && dagBet.layers.app === 3, 'DAG layers computed exact from foundation sink');
+
+  // C. between() always includes a light cycle back-edge even if n=1 << expected and module already has 2 normal outgoing edges
+  const cycLinks = {
+    v: 1, rev: 'c1',
+    ids: ['top', 'mid', 'low', 'aux1', 'aux2'],
+    from: [0, 0, 0, 1, 2, 2, 2],
+    to:   [1, 3, 4, 2, 0, 3, 4],
+    n:    [80, 70, 60, 90, 1, 50, 40], // low -> top (n=1) closes cycle top->mid->low->top
+    kind: [0, 0, 0, 0, 0, 0, 0],
+    kinds: ['import'],
+  };
+  const cycBet = LinksLib.between(cycLinks, ['top', 'mid', 'low', 'aux1', 'aux2']);
+  const cycMat = LinksLib.matrix(cycLinks, ['top', 'mid', 'low', 'aux1', 'aux2']);
+  ok(cycBet.cycles.length === 1 && cycBet.cycles[0].length === 3, 'Tarjan finds exact 3-node cycle {top, mid, low}');
+  ok(cycMat.blocks.length === 1 && cycMat.aboveWeight === 1, 'Held-Karp cycle order places only the weight-1 back-edge above diagonal');
+  ok(cycBet.edges.some(e => e.from === 'low' && e.to === 'top' && e.against === true), 'between() always includes tiny anti-layer back-edge (low -> top, n=1)');
+
+  // D. route() bundling check + obstacle avoidance + determinism
+  const boxes = {
+    src:  { x: 40,  y: 200, w: 120, h: 80 },
+    obs:  { x: 240, y: 120, w: 180, h: 240 },
+    dst1: { x: 520, y: 120, w: 120, h: 60 },
+    dst2: { x: 520, y: 210, w: 120, h: 60 },
+    dst3: { x: 520, y: 300, w: 120, h: 60 },
+  };
+  const nRects = Object.values(boxes).map(r => ({ x: r.x + 8, y: r.y + 8, w: r.w - 16, h: r.h - 16 }));
+  const reqs = [
+    { id: 'dst1', dir: 'out', n: 10, kinds: ['import'], under: 0 },
+    { id: 'dst2', dir: 'out', n: 8,  kinds: ['import'], under: 0 },
+    { id: 'dst3', dir: 'out', n: 6,  kinds: ['import'], under: 0 },
+  ];
+  const r1 = LinksLib.route(reqs, boxes, { w: 800, h: 500 }, { chosen: 'src', names: nRects });
+  const r2 = LinksLib.route(reqs, boxes, { w: 800, h: 500 }, { chosen: 'src', names: nRects });
+  ok(JSON.stringify(r1) === JSON.stringify(r2), 'route() is bit-for-bit deterministic');
+  ok(countNameCrossings(r1, nRects) === 0, 'route() avoids large blocking obstacle name rectangle completely');
+  ok(r1.some(r => r.trunk > 0.2), `route() bundles parallel links along shared border trunk (trunks=${r1.map(r => r.trunk).join(',')})`);
+}
+
+// =========================================================================
+// 3. RANDOM GRAPH FUZZ TESTS (roll, matrix, between, route + 3x view-move)
+// =========================================================================
+const rng = makeRng(0x58811042);
+
+// 3A. Fuzz roll() on 150 random trees + graphs
+let rollFuzzCases = 0;
+for (let trial = 0; trial < 150; ++trial) {
+  const N = 8 + Math.floor(rng() * 140);
+  const E = Math.floor(N * (1 + rng() * 4));
+  const ids = Array.from({ length: N }, (_, i) => `n${i}`);
+  const parentOf = new Map();
+  // Random rooted tree (parent of i > 0 is in 0..i-1)
+  for (let i = 1; i < N; ++i) parentOf.set(ids[i], ids[Math.floor(rng() * i)]);
+  const from = [], to = [], n = [], kind = [];
+  const kinds = ['import', 'global', 'command', 'test'];
+  for (let e = 0; e < E; ++e) {
+    const u = Math.floor(rng() * N), v = Math.floor(rng() * N);
+    if (u === v) continue;
+    from.push(u); to.push(v);
+    n.push(1 + Math.floor(rng() * 20));
+    kind.push(Math.floor(rng() * kinds.length));
+  }
+  const graph = { v: 1, rev: 'f' + trial, ids, from, to, n, kind, kinds };
+  // Random drawn frontier: pick ~40% of nodes plus chosen
+  const chosen = ids[Math.floor(rng() * N)];
+  const drawn = new Set([chosen]);
+  for (let i = 0; i < N; ++i) if (rng() < 0.4) drawn.add(ids[i]);
+
+  const res = LinksLib.roll(graph, drawn, chosen, { parentOf });
+  const res2 = LinksLib.roll(graph, drawn, chosen, { parentOf });
+  const ins = res.filter(x => x.dir === 'in');
+  const outs = res.filter(x => x.dir === 'out');
+
+  ok(ins.length <= 12 && outs.length <= 12 && res.length <= 24, `roll fuzz #${trial} respects 12/12 limits`);
+  ok(ins.length + res.more.in === res.total.in && outs.length + res.more.out === res.total.out, `roll fuzz #${trial} rest counts exact`);
+  ok(JSON.stringify(res) === JSON.stringify(res2), `roll fuzz #${trial} deterministic`);
+
+  // No self-link or ancestor link; all returned ids are drawn; weights descending
+  const chosenAnc = new Set([chosen]);
+  for (let cur = chosen; parentOf.has(cur); cur = parentOf.get(cur)) chosenAnc.add(parentOf.get(cur));
+  for (const item of res) {
+    ok(drawn.has(item.id) && !chosenAnc.has(item.id), `roll fuzz #${trial} target ${item.id} is drawn and outside chosen ancestors`);
+  }
+  for (let i = 1; i < ins.length; ++i) ok(ins[i - 1].n >= ins[i].n, `roll fuzz #${trial} in sorted desc`);
+  for (let i = 1; i < outs.length; ++i) ok(outs[i - 1].n >= outs[i].n, `roll fuzz #${trial} out sorted desc`);
+  ++rollFuzzCases;
+}
+
+// 3B. Fuzz matrix() and between() on 150 random directed weighted graphs
+let matrixFuzzCases = 0;
+for (let trial = 0; trial < 150; ++trial) {
+  const M = 3 + Math.floor(rng() * 22);
+  const mods = Array.from({ length: M }, (_, i) => ({ id: `m${i}`, size: 10 + Math.floor(rng() * 500) }));
+  const density = 0.08 + rng() * 0.35;
+  const ids = mods.map(m => m.id);
+  const from = [], to = [], n = [], kind = [];
+  for (let u = 0; u < M; ++u) {
+    for (let v = 0; v < M; ++v) {
+      if (u === v || rng() > density) continue;
+      from.push(u); to.push(v);
+      n.push(1 + Math.floor(rng() * 40));
+      kind.push(0);
+    }
+  }
+  const graph = { v: 1, rev: 'm' + trial, ids, from, to, n, kind, kinds: ['import'] };
+  const mat = LinksLib.matrix(graph, mods);
+  const bet = LinksLib.between(graph, mods);
+
+  ok(mat.order.length === M && new Set(mat.order).size === M, `matrix fuzz #${trial} order is permutation of all ${M} modules`);
+  ok(mat.belowWeight + mat.aboveWeight === mat.totalWeight, `matrix fuzz #${trial} weight sum exact`);
+
+  // Every above-diagonal cell MUST lie inside a contiguous cycle block (zero inter-SCC back-edges!)
+  for (const cell of mat.cells) {
+    ok(cell.above === (cell.row < cell.col), `matrix fuzz #${trial} above flag matches row < col`);
+    if (cell.above) {
+      const inBlock = mat.blocks.some(b => cell.row >= b.start && cell.row < b.end && cell.col >= b.start && cell.col < b.end);
+      ok(inBlock, `matrix fuzz #${trial} above-diagonal cell (${cell.row},${cell.col}) lies inside a cycle block`);
+    }
+  }
+
+  // Verify between() invariants
+  const outCnt = new Map();
+  const matAboveKeys = new Set(mat.cells.filter(c => c.above).map(c => c.from + '->' + c.to));
+  const betAgainstKeys = new Set();
+  for (const e of bet.edges) {
+    if (e.against) betAgainstKeys.add(e.from + '->' + e.to);
+    else {
+      ok(e.n > e.expected, `between fuzz #${trial} normal edge exceeds expected`);
+      outCnt.set(e.from, (outCnt.get(e.from) || 0) + 1);
+    }
+  }
+  for (const [, c] of outCnt) ok(c <= 2, `between fuzz #${trial} <= 2 normal outgoing per module`);
+  ok(betAgainstKeys.size === matAboveKeys.size, `between fuzz #${trial} includes every anti-layer edge`);
+  for (const k of matAboveKeys) ok(betAgainstKeys.has(k), `between fuzz #${trial} contains back-edge ${k}`);
+  ++matrixFuzzCases;
+}
+
+// 3C. Fuzz route() on 80 random treemap layouts + 40 random non-treemap obstacle layouts
+//     Verifying: (1) zero name crossings, (2) determinism, (3) small view move <= 3x point movement
+let routeFuzzCases = 0;
+let routeTotalSegments = 0;
+let routeTotalCrossings = 0;
+let worstPanRatio = 0;
+let worstZoomRatio = 0;
+let worstComboRatio = 0;
+
+for (let trial = 0; trial < 120; ++trial) {
+  const win = { w: 1280, h: 720 };
+  const isTreemap = trial < 80;
+  const K = 8 + Math.floor(rng() * 24);
+  const worldRects = new Map();
+
+  if (isTreemap) {
+    const weights = Array.from({ length: K }, () => 5 + Math.floor(rng() * 400));
+    const laid = A.strips(weights, A.ground({ x: 0, y: 0, w: 1, h: 0.625 }));
+    for (let i = 0; i < K; ++i) {
+      worldRects.set(`b${i}`, A.inset(laid[i], 0.004));
+    }
+  } else {
+    // Random non-overlapping-ish + some overlapping boxes with explicit name rects
+    for (let i = 0; i < K; ++i) {
+      const w = 0.06 + rng() * 0.14;
+      const h = 0.05 + rng() * 0.12;
+      const x = rng() * (1 - w);
+      const y = rng() * (0.625 - h);
+      worldRects.set(`b${i}`, { x, y, w, h });
+    }
+  }
+
+  const project = v => {
+    const rm = new Map();
+    const nrs = [];
+    for (const [id, wr] of worldRects) {
+      const sr = A.place(v, wr);
+      // Explicit name rect inside each box (face or heading)
+      const nr = trial % 2 === 0
+        ? { x: sr.x + 0.07 * sr.w, y: sr.y + 0.14 * sr.h, w: 0.86 * sr.w, h: 0.72 * sr.h }
+        : { x: sr.x + 0.04 * sr.w, y: sr.y + 0.02 * sr.h, w: 0.92 * sr.w, h: Math.min(0.2 * sr.h, 24) };
+      rm.set(id, sr);
+      nrs.push(nr);
+    }
+    return { rm, nrs };
+  };
+
+  // Pick up to 12 routes from a chosen box
+  const chosenId = `b${Math.floor(rng() * K)}`;
+  const reqCount = Math.min(K - 1, 2 + Math.floor(rng() * 14));
+  const usedTargets = new Set([chosenId]);
+  const joined = [];
+  for (let r = 0; r < reqCount; ++r) {
+    const tid = `b${Math.floor(rng() * K)}`;
+    if (usedTargets.has(tid)) continue;
+    usedTargets.add(tid);
+    joined.push({ id: tid, dir: rng() < 0.5 ? 'out' : 'in', n: 1 + Math.floor(rng() * 30), kinds: ['import'], under: 0 });
+  }
+  if (!joined.length) continue;
+
+  const v0 = A.hold({ x: 0, y: 0, w: 1, h: 0.625 }, win, { share: 0.9 });
+  const p0 = project(v0);
+  const out0 = LinksLib.route(joined, p0.rm, win, { chosen: chosenId, names: p0.nrs });
+  const out0b = LinksLib.route(joined, p0.rm, win, { chosen: chosenId, names: p0.nrs });
+  ok(JSON.stringify(out0) === JSON.stringify(out0b), `route fuzz #${trial} deterministic`);
+
+  for (const rt of out0) routeTotalSegments += Math.max(0, rt.points.length - 1);
+  const cross = countNameCrossings(out0, p0.nrs);
+  routeTotalCrossings += cross;
+  ok(cross === 0, `route fuzz #${trial} zero name crossings (got ${cross})`);
+
+  // Test 1: small pan by (dx, dy) screen pixels
+  const panDx = (rng() - 0.5) * 16 || 4;
+  const panDy = (rng() - 0.5) * 16 || 3;
+  const panMag = Math.hypot(panDx, panDy);
+  const vPan = { x: v0.x - panDx / v0.z, y: v0.y - panDy / v0.z, z: v0.z };
+  const pPan = project(vPan);
+  const outPan = LinksLib.route(joined, pPan.rm, win, { chosen: chosenId, names: pPan.nrs });
+  const panRatio = maxRouteMoveRatio(out0, outPan, panMag);
+  if (panRatio > worstPanRatio) worstPanRatio = panRatio;
+  ok(panRatio <= 3.0, `route fuzz #${trial} pan move ratio ${panRatio.toFixed(3)} <= 3.0`);
+
+  // Test 2: small zoom by 1.015 about window center
+  const vZoom = A.zoomTo(v0, v0.z * 1.015, win.w / 2, win.h / 2);
+  const pZoom = project(vZoom);
+  let maxCornerMove = 0;
+  for (const [id, r0] of p0.rm) {
+    const rZ = pZoom.rm.get(id);
+    maxCornerMove = Math.max(
+      maxCornerMove,
+      Math.hypot(rZ.x - r0.x, rZ.y - r0.y),
+      Math.hypot(rZ.x + rZ.w - (r0.x + r0.w), rZ.y + rZ.h - (r0.y + r0.h))
+    );
+  }
+  const outZoom = LinksLib.route(joined, pZoom.rm, win, { chosen: chosenId, names: pZoom.nrs });
+  const zoomRatio = maxRouteMoveRatio(out0, outZoom, maxCornerMove);
+  if (zoomRatio > worstZoomRatio) worstZoomRatio = zoomRatio;
+  ok(zoomRatio <= 3.0, `route fuzz #${trial} zoom move ratio ${zoomRatio.toFixed(3)} <= 3.0`);
+
+  // Test 3: combined small pan + zoom
+  const vCombo = A.zoomTo(vPan, vPan.z * 0.99, win.w * 0.4, win.h * 0.6);
+  const pCombo = project(vCombo);
+  let maxComboMove = 0;
+  for (const [id, r0] of p0.rm) {
+    const rC = pCombo.rm.get(id);
+    maxComboMove = Math.max(
+      maxComboMove,
+      Math.hypot(rC.x - r0.x, rC.y - r0.y),
+      Math.hypot(rC.x + rC.w - (r0.x + r0.w), rC.y + rC.h - (r0.y + r0.h))
+    );
+  }
+  const outCombo = LinksLib.route(joined, pCombo.rm, win, { chosen: chosenId, names: pCombo.nrs });
+  const comboRatio = maxRouteMoveRatio(out0, outCombo, maxComboMove);
+  if (comboRatio > worstComboRatio) worstComboRatio = comboRatio;
+  ok(comboRatio <= 3.0, `route fuzz #${trial} combined pan+zoom move ratio ${comboRatio.toFixed(3)} <= 3.0`);
+
+  ++routeFuzzCases;
+}
+
+// =========================================================================
+// 4. SCOPES (tools/atlas/scope.mjs & ui/lib/atlas/scope.js) + SERVER & EXPORT PARITY
+// =========================================================================
+{
+  // A. Scope match on real repository
+  const atlasScope = matchScope(repoIdx, { within: ['p:studio'], kinds: ['code'], words: 'atlas' });
+  ok(atlasScope.total > 10 && atlasScope.ids.includes('f:ui/lib/atlas/math.js'), `real scope within studio+code+atlas found ${atlasScope.total} matches`);
+  ok(atlasScope.under['p:studio'] === atlasScope.total, 'under[p:studio] equals total matches inside p:studio');
+  ok(atlasScope.under['system'] === atlasScope.total, 'under[system] equals total matches');
+
+  const highChurn = matchScope(repoIdx, { kinds: ['code'], layer: { name: 'churn', min: 0.5 } });
+  ok(highChurn.total >= 0 && highChurn.ids.every(id => repoIdx.nodes.get(id).churn >= 0.5), 'layer churn>=0.5 matches only high-churn code');
+
+  const doingScope = matchScope(repoIdx, { doing: true }, { doing: [{ id: 'f:ui/lib/atlas/math.js' }, { id: 'f:ui/lib/atlas/links.js' }] });
+  ok(doingScope.total === 2 && doingScope.ids.includes('f:ui/lib/atlas/math.js'), 'doing:true scope filters by active doing ids');
+
+  const notesScope = matchScope(repoIdx, { notes: true }, { notes: [{ on: 'f:docs/ZUI.md' }] });
+  ok(notesScope.total === 1 && notesScope.ids[0] === 'f:docs/ZUI.md', 'notes:true scope filters by noted ids');
+
+  const parsedQ = parseScopeQuery(new URLSearchParams('within=p:studio&kinds=code,doc&words=atlas&layer=churn:0.4&doing=1&since=1700000000'));
+  ok(parsedQ.within[0] === 'p:studio' && parsedQ.kinds.length === 2 && parsedQ.layer.name === 'churn' && parsedQ.layer.min === 0.4 && parsedQ.doing === true && parsedQ.since === 1700000000, 'parseScopeQuery parses all query params');
+
+  // B. Fixture repo with certainty drop test, live edit link update, server routes, static export, SourceHttp parity, and ScopeLib.only()
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-links-fx-'));
+  try {
+    fs.mkdirSync(path.join(tmpDir, 'products'), { recursive: true });
+    fs.mkdirSync(path.join(tmpDir, 'ui/os/core'), { recursive: true });
+    fs.mkdirSync(path.join(tmpDir, 'ui/os/app'), { recursive: true });
+    fs.mkdirSync(path.join(tmpDir, 'src'), { recursive: true });
+    fs.mkdirSync(path.join(tmpDir, 'tests'), { recursive: true });
+
+    fs.writeFileSync(path.join(tmpDir, 'products/products.json'), JSON.stringify({
+      order: ['app', 'core', 'engine'],
+      products: {
+        app: { name: 'App', does: 'UI', files: ['ui/index.html', 'ui/os/app/**', 'ui/os/packages.json'] },
+        core: { name: 'Core', does: 'Logic', files: ['ui/os/core/**', 'tests/**'] },
+        engine: { name: 'Engine', does: 'C++', files: ['src/**', 'CMakeLists.txt'] },
+      },
+    }));
+    fs.writeFileSync(path.join(tmpDir, 'ui/os/packages.json'), JSON.stringify({
+      packages: [
+        { name: 'core', dir: 'core', exports: ['S88Core'], uses: [], files: ['core.js'] },
+        { name: 'app', dir: 'app', exports: ['S88Ui'], uses: ['core'], files: ['main.js', 'dup1.js', 'dup2.js'] },
+      ],
+    }));
+    fs.writeFileSync(path.join(tmpDir, 'ui/index.html'), '<script src="os/core/core.js"></script><script>fetch("os/packages.json");</script>\n');
+    fs.writeFileSync(path.join(tmpDir, 'ui/os/core/core.js'), 'window.S88Core = { ping() {} };\nC.def("core.ping", () => 1);\n');
+    fs.writeFileSync(path.join(tmpDir, 'ui/os/app/main.js'), 'import "../core/core.js";\nwindow.S88Ui = { go() { S88Core.ping(); S88C.exec("core.ping"); S88Ambig.x(); } };\n');
+    // Ambiguous global S88Ambig defined unconditionally in TWO files -> must be dropped, never drawn as a fact!
+    fs.writeFileSync(path.join(tmpDir, 'ui/os/app/dup1.js'), 'window.S88Ambig = { x() {} };\n');
+    fs.writeFileSync(path.join(tmpDir, 'ui/os/app/dup2.js'), 'window.S88Ambig = { x() {} };\n');
+    fs.writeFileSync(path.join(tmpDir, 'src/dsp.h'), '#pragma once\nint dsp();\n');
+    fs.writeFileSync(path.join(tmpDir, 'src/dsp.cpp'), '#include "dsp.h"\nint dsp() { return 42; }\n');
+    fs.writeFileSync(path.join(tmpDir, 'CMakeLists.txt'), 'add_library(dsp STATIC src/dsp.cpp)\n');
+    // Test file with an exact relative import AND an ambiguous bare filename read('missing.js') (certainty 0.4 -> dropped!)
+    fs.writeFileSync(path.join(tmpDir, 'tests/core.test.mjs'), 'import "../ui/os/core/core.js";\nconst x = read("nonexistent_guess.js");\n');
+
+    const fxIdx = buildIndex(tmpDir);
+    const fxLinks = buildLinks(fxIdx);
+    const fxAll = fxLinks.all();
+
+    ok(hasEdge(fxAll, 'f:ui/os/app/main.js', 'f:ui/os/core/core.js', 'import'), 'fixture import edge');
+    ok(hasEdge(fxAll, 'f:ui/os/app/main.js', 'f:ui/os/core/core.js', 'global'), 'fixture unique global edge');
+    ok(hasEdge(fxAll, 'f:ui/os/app/main.js', 's:ui/os/core/core.js#core.ping', 'command'), 'fixture exact command symbol edge');
+    ok(!hasEdge(fxAll, 'f:ui/os/app/main.js', 'f:ui/os/app/dup1.js', 'global') &&
+       !hasEdge(fxAll, 'f:ui/os/app/main.js', 'f:ui/os/app/dup2.js', 'global'), 'ambiguous multi-definer global S88Ambig dropped (no guesses)');
+    ok(fxLinks.stats().dropped >= 1, `low-certainty guess dropped (dropped=${fxLinks.stats().dropped}, threshold=${MIN_CERTAINTY}, guess=${CERTAINTY.guess})`);
+
+    // Start server and test all new HTTP routes + static export + SourceHttp parity
+    const srv = await startServer({ port: 0, index: fxIdx, links: fxLinks, watch: false });
+    const exportDir = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-links-exp-'));
+    try {
+      const liveFetch = makeFetchFor(srv);
+      const liveSrc = SourceHttp.create(srv.url, { fetch: liveFetch });
+
+      // Direct HTTP route checks: GET /atlas/links/<id>, GET /atlas/links?between=, GET /atlas/scope, POST /atlas/scope
+      const rNode = await rawRequest(srv, '/atlas/links/' + encodeURIComponent('f:ui/os/app/main.js'));
+      ok(rNode.status === 200, 'GET /atlas/links/<id> returns 200');
+      const rMissing = await rawRequest(srv, '/atlas/links/does-not-exist');
+      ok(rMissing.status === 404, 'GET /atlas/links/<missing> returns 404');
+      const rBetween = await rawRequest(srv, '/atlas/links?between=');
+      ok(rBetween.status === 200, 'GET /atlas/links?between= returns 200');
+      const rBetweenSub = await rawRequest(srv, '/atlas/links?between=p:app,p:core');
+      ok(rBetweenSub.status === 200, 'GET /atlas/links?between=p:app,p:core returns 200');
+      const rScopeGet = await rawRequest(srv, '/atlas/scope?within=p:core&kinds=code');
+      const rScopePost = await rawRequest(srv, '/atlas/scope', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ within: ['p:core'], kinds: ['code'] }),
+      });
+      ok(rScopeGet.status === 200 && rScopePost.status === 200, 'both GET and POST /atlas/scope return 200');
+      ok(rScopeGet.body.toString('utf8') === rScopePost.body.toString('utf8'), 'GET and POST /atlas/scope return identical Found');
+
+      // Export static site and verify 100% parity via SourceHttp.links() & SourceHttp.scope()
+      const expRes = await exportStatic({ outDir: exportDir, index: fxIdx, links: fxLinks });
+      ok(expRes.linksBytes > 0 && expRes.linksBetweenBytes > 0, 'static export wrote links.json and links-between.json');
+
+      const staticSrv = await startStaticServer(exportDir);
+      try {
+        const staticSrc = SourceHttp.create(staticSrv.url, { fetch: makeFetchFor(staticSrv) });
+
+        const [lNodeLive, lNodeStat] = await Promise.all([
+          liveSrc.links('f:ui/os/app/main.js'),
+          staticSrc.links('f:ui/os/app/main.js'),
+        ]);
+        ok(JSON.stringify(lNodeLive) === JSON.stringify(lNodeStat), 'SourceHttp.links(fileId) identical across server and static');
+
+        const [lProdLive, lProdStat] = await Promise.all([
+          liveSrc.links('p:core'),
+          staticSrc.links('p:core'),
+        ]);
+        ok(JSON.stringify(lProdLive) === JSON.stringify(lProdStat), 'SourceHttp.links(productId) identical across server and static');
+
+        const [lBetLive, lBetStat] = await Promise.all([
+          liveSrc.links({ between: [] }),
+          staticSrc.links({ between: [] }),
+        ]);
+        ok(JSON.stringify(lBetLive) === JSON.stringify(lBetStat), 'SourceHttp.links(between all) identical across server and static');
+
+        const [lBet2Live, lBet2Stat] = await Promise.all([
+          liveSrc.links({ between: ['p:app', 'p:core'] }),
+          staticSrc.links({ between: ['p:app', 'p:core'] }),
+        ]);
+        ok(JSON.stringify(lBet2Live) === JSON.stringify(lBet2Stat), 'SourceHttp.links(between subset) identical across server and static');
+
+        const [scLive, scStat] = await Promise.all([
+          liveSrc.scope({ within: ['p:app', 'p:core'], kinds: ['code'], words: 'core' }),
+          staticSrc.scope({ within: ['p:app', 'p:core'], kinds: ['code'], words: 'core' }),
+        ]);
+        ok(scLive.total === scStat.total && JSON.stringify(scLive.ids) === JSON.stringify(scStat.ids) && JSON.stringify(scLive.under) === JSON.stringify(scStat.under), 'SourceHttp.scope() identical across server and static');
+
+        // ScopeLib.only(source, found): test on liveSrc and staticSrc
+        const foundCode = await liveSrc.scope({ kinds: ['code'] });
+        const onlySrc = ScopeLib.only(liveSrc, foundCode, { name: 'All code' });
+        const onlyRoot = await onlySrc.chunk(onlySrc.root);
+        ok(onlyRoot.v === 1 && onlyRoot.ids.length === foundCode.total + 1, 'only() lays out all matched items in root chunk');
+        ok(onlyRoot.ids.slice(1).every((_, i) => onlyRoot.notes[i + 1].length > 0), 'every item in only() carries its path as its note');
+        const sampleId = foundCode.ids[0];
+        const samplePath = await onlySrc.path(sampleId);
+        ok(samplePath[0] === onlySrc.root, 'only().path() returns chunk chain inside only source');
+        const sampleContent = await onlySrc.content(sampleId, 0);
+        ok(sampleContent && sampleContent.type === 'text' && sampleContent.lines.length > 0, 'only().content() reads through to underlying source');
+        const onlyHits = await onlySrc.search('core', 10);
+        ok(onlyHits.length > 0, 'only().search() finds matches within scoped source');
+
+        // Live edit updates links incrementally (< 20 ms) and server serves updated link immediately
+        fs.appendFileSync(path.join(tmpDir, 'ui/os/app/dup1.js'), 'import "../core/core.js";\n');
+        fxIdx.updateFile('ui/os/app/dup1.js');
+        const uRes = fxLinks.updateFile('ui/os/app/dup1.js');
+        ok(uRes.ms < 20, `fixture live edit links update in ${uRes.ms.toFixed(2)} ms (< 20 ms)`);
+        const afterEditLinks = await liveSrc.links('f:ui/os/app/dup1.js');
+        ok(hasEdge(afterEditLinks, 'f:ui/os/app/dup1.js', 'f:ui/os/core/core.js', 'import'), 'server serves newly added link right after incremental update');
+      } finally {
+        await staticSrv.close();
+      }
+    } finally {
+      await srv.close();
+      fs.rmSync(exportDir, { recursive: true, force: true });
+    }
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+
+  // C. ScopeLib.only() multi-chunk contract limit test: 2,500 matches must split into chunks <= 600 nodes & <= 64 KB
+  const manyIds = Array.from({ length: 2500 }, (_, i) => `f:pkg${i % 20}/sub${i % 50}/module_item_${String(i).padStart(4, '0')}.js`);
+  const metaMap = new Map();
+  for (let i = 0; i < manyIds.length; ++i) {
+    const id = manyIds[i];
+    metaMap.set(id, {
+      name: `module_item_${String(i).padStart(4, '0')}.js`,
+      kind: 'code',
+      color: '#4f738a',
+      size: 20 + (i % 300),
+      more: 2,
+      note: `pkg${i % 20} / sub${i % 50}`,
+    });
+  }
+  const bigOnly = ScopeLib.only(
+    { root: 'system', chunk: async () => { throw new Error('unused'); }, content: async id => ({ id, rev: '1', type: 'text', lines: ['ok'], from: 0, total: 1 }), search: async () => [], path: async () => ['system'] },
+    { total: manyIds.length, ids: manyIds, under: { system: manyIds.length } },
+    { name: 'Big Scope', meta: metaMap }
+  );
+  const visitedChunks = new Set();
+  const seenLeaves = new Set();
+  let maxOnlyNodes = 0, maxOnlyBytes = 0;
+  async function walkOnly(cid) {
+    if (visitedChunks.has(cid)) return;
+    visitedChunks.add(cid);
+    const c = await bigOnly.chunk(cid);
+    const bytes = Buffer.byteLength(JSON.stringify(c), 'utf8');
+    if (c.ids.length > maxOnlyNodes) maxOnlyNodes = c.ids.length;
+    if (bytes > maxOnlyBytes) maxOnlyBytes = bytes;
+    ok(c.ids.length <= MAX_CHUNK_NODES, `only chunk ${cid} nodes ${c.ids.length} <= ${MAX_CHUNK_NODES}`);
+    ok(bytes <= MAX_CHUNK_BYTES, `only chunk ${cid} bytes ${bytes} <= ${MAX_CHUNK_BYTES}`);
+    for (let i = 1; i < c.ids.length; ++i) {
+      if (c.more[i] & 1) await walkOnly(c.ids[i]);
+      else {
+        seenLeaves.add(c.ids[i]);
+        ok(c.notes[i].length > 0, `only leaf ${c.ids[i]} has path note`);
+      }
+    }
+  }
+  await walkOnly(bigOnly.root);
+  ok(seenLeaves.size === manyIds.length, `only() preserved all ${manyIds.length} results across ${visitedChunks.size} chunks (max ${maxOnlyNodes} nodes, ${maxOnlyBytes} B)`);
+}
+
+// =========================================================================
+// 5. SCALE BENCHMARK: 40,000 NODES AND 100,000 LINKS (TIME & MEMORY)
+// =========================================================================
+const SCALE_N = 40000;
+const SCALE_E = 100000;
+const scaleRng = makeRng(0x40100088);
+
+const memBefore = process.memoryUsage();
+const scaleBuildT0 = performance.now();
+
+// 20 products -> 400 folders -> 4,000 files -> 35,580 symbols = 40,000 nodes
+const scaleIds = new Array(SCALE_N);
+const scaleParent = new Map();
+const scaleModOf = new Map();
+const scaleModules = [];
+for (let p = 0; p < 20; ++p) {
+  const pid = `p:m${p}`;
+  scaleIds[p] = pid;
+  scaleModules.push({ id: pid, size: 2000 });
+  scaleModOf.set(pid, pid);
+}
+for (let f = 0; f < 400; ++f) {
+  const id = `d:m${f % 20}/dir${f}`;
+  const pid = `p:m${f % 20}`;
+  scaleIds[20 + f] = id;
+  scaleParent.set(id, pid);
+  scaleModOf.set(id, pid);
+}
+for (let i = 0; i < 4000; ++i) {
+  const id = `f:dir${i % 400}/file${i}.js`;
+  const did = `d:m${(i % 400) % 20}/dir${i % 400}`;
+  scaleIds[420 + i] = id;
+  scaleParent.set(id, did);
+  scaleModOf.set(id, `p:m${(i % 400) % 20}`);
+}
+for (let i = 4420; i < SCALE_N; ++i) {
+  const fi = 420 + (i % 4000);
+  const id = `s:dir${(fi - 420) % 400}/file${fi - 420}.js#sym${i}`;
+  scaleIds[i] = id;
+  scaleParent.set(id, scaleIds[fi]);
+  scaleModOf.set(id, scaleModOf.get(scaleIds[fi]));
+}
+
+const scaleFrom = new Int32Array(SCALE_E);
+const scaleTo = new Int32Array(SCALE_E);
+const scaleN = new Int32Array(SCALE_E);
+const scaleKind = new Int32Array(SCALE_E);
+for (let e = 0; e < SCALE_E; ++e) {
+  const u = 420 + Math.floor(scaleRng() * (SCALE_N - 420));
+  let v = 420 + Math.floor(scaleRng() * (SCALE_N - 420));
+  if (v === u) v = 420 + ((u - 420 + 1) % (SCALE_N - 420));
+  scaleFrom[e] = u;
+  scaleTo[e] = v;
+  scaleN[e] = 1 + Math.floor(scaleRng() * 5);
+  scaleKind[e] = e & 3;
+}
+const scaleGraph = {
+  v: 1,
+  rev: 'scale40k',
+  ids: scaleIds,
+  from: scaleFrom,
+  to: scaleTo,
+  n: scaleN,
+  kind: scaleKind,
+  kinds: ['import', 'global', 'command', 'test'],
+};
+const scaleBuildMs = performance.now() - scaleBuildT0;
+
+// Drawn set simulating a typical zoomed view: 20 products + 20 open folders + 80 visible files
+const scaleDrawn = new Set();
+for (let i = 0; i < 40; ++i) scaleDrawn.add(scaleIds[i]);
+for (let i = 420; i < 500; ++i) scaleDrawn.add(scaleIds[i]);
+
+// Measure roll() cold (first call builds CSR cache) and warm (per-frame calls on leaf & container nodes)
+const rollColdT0 = performance.now();
+const scaleRoll0 = LinksLib.roll(scaleGraph, scaleDrawn, scaleIds[450]);
+const rollColdMs = performance.now() - rollColdT0;
+ok(scaleRoll0.length <= 24, '40k/100k roll respects limits');
+
+const rollWarmLeafMs = [];
+for (let i = 0; i < 40; ++i) {
+  const target = scaleIds[420 + i];
+  const t0 = performance.now();
+  LinksLib.roll(scaleGraph, scaleDrawn, target);
+  rollWarmLeafMs.push(performance.now() - t0);
+}
+
+const rollWarmParentMs = [];
+for (let i = 0; i < 20; ++i) {
+  const target = scaleIds[420 + i];
+  const t0 = performance.now();
+  LinksLib.roll(scaleGraph, scaleDrawn, target, { parentOf: scaleParent });
+  rollWarmParentMs.push(performance.now() - t0);
+}
+
+// Measure between() + matrix() aggregating 100k links onto 20 modules (one-time / on-change)
+const between100kT0 = performance.now();
+const scaleBetween = LinksLib.between(scaleGraph, scaleModules, { moduleOf: scaleModOf });
+const between100kMs = performance.now() - between100kT0;
+ok(scaleBetween.order.length === 20, '40k/100k between() succeeded on 20 modules');
+
+// Measure between() + matrix() on already-aggregated 20-module Links (per-frame / far view)
+const agg20Ids = scaleModules.map(m => m.id);
+const agg20From = [], agg20To = [], agg20N = [], agg20K = [];
+for (let u = 0; u < 20; ++u) for (let v = 0; v < 20; ++v) if (u !== v && (u + v) % 3 !== 0) {
+  agg20From.push(u); agg20To.push(v); agg20N.push(10 + ((u * 7 + v * 13) % 80)); agg20K.push(0);
+}
+const agg20Graph = { v: 1, rev: 'agg20', ids: agg20Ids, from: agg20From, to: agg20To, n: agg20N, kind: agg20K, kinds: ['import'] };
+const between20Times = [];
+const matrix20Times = [];
+for (let i = 0; i < 30; ++i) {
+  let t0 = performance.now();
+  LinksLib.between(agg20Graph, scaleModules);
+  between20Times.push(performance.now() - t0);
+  t0 = performance.now();
+  LinksLib.matrix(agg20Graph, scaleModules);
+  matrix20Times.push(performance.now() - t0);
+}
+
+// Measure route() on maximum interactive budget: 24 rolled routes (12 in + 12 out) over 60 drawn boxes
+const routeWin = { w: 2560, h: 1440 };
+const routeWeights = Array.from({ length: 60 }, (_, i) => 10 + ((i * 37) % 200));
+const routeLaid = A.strips(routeWeights, A.ground({ x: 0, y: 0, w: 1, h: 9 / 16 }));
+const routeView = A.hold({ x: 0, y: 0, w: 1, h: 9 / 16 }, routeWin, { share: 0.94 });
+const routeRects = new Map();
+const routeNames = [];
+for (let i = 0; i < 60; ++i) {
+  const sr = A.place(routeView, A.inset(routeLaid[i], 0.004));
+  const nr = { x: sr.x + 0.07 * sr.w, y: sr.y + 0.14 * sr.h, w: 0.86 * sr.w, h: 0.72 * sr.h };
+  routeRects.set(`r${i}`, sr);
+  routeNames.push(nr);
+}
+const routeReqs24 = [];
+for (let i = 1; i <= 12; ++i) routeReqs24.push({ id: `r${i}`, dir: 'out', n: 20 - i, kinds: ['import'], under: 0 });
+for (let i = 13; i <= 24; ++i) routeReqs24.push({ id: `r${i}`, dir: 'in', n: 30 - i, kinds: ['global'], under: 0 });
+const route24Times = [];
+let route24Sample = [];
+for (let i = 0; i < 20; ++i) {
+  const t0 = performance.now();
+  route24Sample = LinksLib.route(routeReqs24, routeRects, routeWin, { chosen: 'r0', names: routeNames });
+  route24Times.push(performance.now() - t0);
+}
+ok(route24Sample.length === 24 && countNameCrossings(route24Sample, routeNames) === 0, '24-route stress benchmark has zero name crossings');
+
+// Measure full 40k-node / 100k-edge Tarjan + matrix (stress test of iterative Tarjan stack safety)
+const tarjan40kT0 = performance.now();
+const mat40k = LinksLib.matrix(scaleGraph);
+const tarjan40kMs = performance.now() - tarjan40kT0;
+ok(mat40k.order.length === SCALE_N, 'iterative Tarjan + matrix completes on 40,000 nodes / 100,000 edges without stack overflow');
+
+const memAfter = process.memoryUsage();
+const heapDeltaMB = (memAfter.heapUsed - memBefore.heapUsed) / (1024 * 1024);
+const rssMB = memAfter.rss / (1024 * 1024);
+
+// =========================================================================
+// 6. REAL STELLATE 88 MODULE GRAPH REPORT (for the owner)
+// =========================================================================
+console.log('\n=== STELLATE 88 REAL MODULE GRAPH ===');
+console.log(`Extracted ${repoStats.edges} verified links across ${repoStats.nodes} nodes in ${repoLinks.buildMs.toFixed(1)} ms`);
+console.log('By kind:', Object.entries(repoStats.byKind).map(([k, v]) => `${k}=${v}`).join(', '));
+
+// Build per-product incoming/outgoing summary from matrix cells
+const prodInW = new Map(), prodOutW = new Map();
+for (const c of realMatrix.cells) {
+  prodOutW.set(c.from, (prodOutW.get(c.from) || 0) + c.n);
+  prodInW.set(c.to, (prodInW.get(c.to) || 0) + c.n);
+}
+console.log('\nProducts in dependency order (foundations -> consumers):');
+for (let i = 0; i < realMatrix.order.length; ++i) {
+  const pid = realMatrix.order[i];
+  const node = repoIdx.nodes.get(pid);
+  const lay = realMatrix.layers[pid];
+  const blk = realMatrix.blocks.findIndex(b => i >= b.start && i < b.end);
+  const cycTag = blk >= 0 ? ` [cycle #${blk + 1}]` : '';
+  console.log(
+    `  ${String(i).padStart(2)}. ${pid.padEnd(11)} (${(node?.name || pid).padEnd(19)})` +
+    ` layer=${lay}  size=${String(node?.size || 0).padStart(7)}  uses=${String(prodOutW.get(pid) || 0).padStart(5)}  usedBy=${String(prodInW.get(pid) || 0).padStart(5)}${cycTag}`
+  );
+}
+
+console.log('\nTarjan cycles (strongly connected components of size >= 2):');
+if (realMatrix.blocks.length === 0) {
+  console.log('  (none: module graph is a pure DAG)');
+} else {
+  realMatrix.blocks.forEach((b, idx) => {
+    console.log(`  Cycle #${idx + 1} (rows ${b.start}..${b.end - 1}): ${b.ids.join(' <-> ')}`);
+  });
+}
+
+console.log('\nLinks going AGAINST the layers (above the diagonal in the matrix):');
+const antiEdges = realBetween.edges.filter(e => e.against);
+if (!antiEdges.length) {
+  console.log('  (none)');
+} else {
+  for (const e of antiEdges) {
+    console.log(`  ${e.from.padEnd(11)} -> ${e.to.padEnd(11)} n=${String(e.n).padStart(4)}  [${e.kinds.join(', ')}]`);
+  }
+}
+
+console.log('\nSignificant module dependencies (above expected from size, <= 2 per product):');
+for (const e of realBetween.edges.filter(x => !x.against)) {
+  console.log(`  ${e.from.padEnd(11)} -> ${e.to.padEnd(11)} n=${String(e.n).padStart(4)}  (expected ${String(e.expected).padStart(6)}, lift ${e.lift.toFixed(2)}x)  [${e.kinds.join(', ')}]`);
+}
+console.log(
+  `\nMatrix balance: ${realMatrix.belowWeight}/${realMatrix.totalWeight} (${(100 * realMatrix.belowWeight / Math.max(1, realMatrix.totalWeight)).toFixed(1)}%) below diagonal, ` +
+  `${realMatrix.aboveWeight} (${(100 * realMatrix.aboveWeight / Math.max(1, realMatrix.totalWeight)).toFixed(1)}%) above diagonal`
+);
+
+// =========================================================================
+// 7. SUMMARY & PERFORMANCE MEASUREMENTS
+// =========================================================================
+const rollLeafMed = percentile(rollWarmLeafMs, 50), rollLeafP95 = percentile(rollWarmLeafMs, 95);
+const rollParentMed = percentile(rollWarmParentMs, 50), rollParentP95 = percentile(rollWarmParentMs, 95);
+const bet20Med = percentile(between20Times, 50), mat20Med = percentile(matrix20Times, 50);
+const route24Med = percentile(route24Times, 50), route24P95 = percentile(route24Times, 95);
+
+console.log('\n=== ATLAS LINKS & SCOPES TEST SUMMARY ===');
+console.log([
+  `checks:       ${failed ? `${failed} of ${checks} FAILED` : `${checks} passed`} (transport=${USE_TCP ? 'tcp' : 'duplex-http1'})`,
+  `updateFile:   ${updateTimes.map(u => `${path.basename(u.rel)}=${u.ms.toFixed(2)}ms`).join(', ')} (all < 20 ms)`,
+  `fuzz:         roll=${rollFuzzCases}, matrix/between=${matrixFuzzCases}, route=${routeFuzzCases} (${routeTotalSegments} segments, ${routeTotalCrossings} name crossings)`,
+  `view move:    worst ratio pan=${worstPanRatio.toFixed(4)}x, zoom=${worstZoomRatio.toFixed(4)}x, combo=${worstComboRatio.toFixed(4)}x (limit <= 3.0x)`,
+  `scale 40k/100k (build=${scaleBuildMs.toFixed(1)}ms, heapDelta=${heapDeltaMB.toFixed(1)}MB, rss=${rssMB.toFixed(1)}MB):`,
+  `  roll(leaf, warm):       median ${rollLeafMed.toFixed(3)} ms, p95 ${rollLeafP95.toFixed(3)} ms (cold CSR build: ${rollColdMs.toFixed(2)} ms)`,
+  `  roll(parentOf, warm):   median ${rollParentMed.toFixed(3)} ms, p95 ${rollParentP95.toFixed(3)} ms`,
+  `  between/matrix (20mod): between ${bet20Med.toFixed(3)} ms, matrix ${mat20Med.toFixed(3)} ms (100k raw agg: ${between100kMs.toFixed(2)} ms)`,
+  `  route(24 links/60box):  median ${route24Med.toFixed(2)} ms, p95 ${route24P95.toFixed(2)} ms`,
+  `  Tarjan+matrix (40k):    ${tarjan40kMs.toFixed(1)} ms (one-time / full graph)`,
+].join('\n'));
+
+process.exit(failed ? 1 : 0);
