@@ -23,6 +23,24 @@ let before = null;
 function run(id, args, merge, label) {
   const a = { ...args }, s = S(), sec = linked() && s.sections[a.i];
   if (!s.film) before = JSON.stringify(project()); if (!s.film || (sec && !sec.picture && !(s.scenes.find(x => x.id === sec.scene) || {}).picture)) a.from = copy(project());
+  // Older film.change commands accept the wipe but reject its own controls.
+  // Save the same entrance through the general edit command on those hosts.
+  if (id === 'film.change' && a.set.set && !C.when(id, a)) {
+    const trans = { ...project().scenes[a.i].trans, ...a.set };
+    let path, value;
+    if (sec) {
+      path = ['sections', a.i, 'entrance'];
+      value = trans;
+    } else {
+      path = ['film'];
+      value = copy(s.film || a.from);
+      value.scenes[a.i].trans = trans;
+    }
+    const ops = [window.S88Ops.set(path, value)];
+    const ok = C.exec('song.edit', { ops, label: 'WIPE' }, { merge }) !== false;
+    if (ok) VP().refresh();
+    return ok;
+  }
   const ok = C.exec(id, a, { ...(merge ? { merge } : {}), ...(label ? { label } : {}) }) !== false; if (ok) VP().refresh(); return ok;
 }
 // (the first change undone leaves the song with no film again: what was shown before it is put back)
