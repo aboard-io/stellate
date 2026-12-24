@@ -132,6 +132,7 @@
     'os/core/state.js',
     'os/core/tape-path.js',
     'os/core/tape-heads.js',
+    'os/core/tape-time.js',
     'os/core/tape-ground.js',
     'os/core/tape-walk.js',
     'os/core/defs.js',
@@ -404,8 +405,10 @@
   (async () => {
     const inPlugin = !!window.__JUCE__;
     const toLoad = CORE.filter(file => !(inPlugin && (file === 'midi-io.js' || file.startsWith('web-backend.js'))));
-    await Promise.all(toLoad.map(load));
+    await Promise.all(toLoad.map(load)); try { sessionStorage.removeItem('s88again'); } catch { /* (no storage) */ }
   })().catch(e => {
+    // (a file that did not come: the page is asked for once more, quietly, so everything runs in its order; then it says so)
+    try { if (!window.__JUCE__ && !sessionStorage.getItem('s88again')) { sessionStorage.setItem('s88again', '1'); location.reload(); return; } sessionStorage.removeItem('s88again'); } catch { /* (no storage: it says so at once) */ }
     console.error(e);
     const app = document.getElementById('app');
     if (app) app.innerHTML = '<div class="loading">Could not load: ' + String(e && e.message || e).replace(/[<>&]/g, '') + '</div>';

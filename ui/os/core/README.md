@@ -64,8 +64,8 @@ headless (`tests/core.test.mjs`).
   through `reference` and vector programs with the engine through `microRun`.
 - **`S88TapeHeads`** is what can be wrong with a head of the Tape Table and how each looks (docs/TAPE-HEADS.md): the settings and
   their starting points, and its shapes, as numbers.
-- **`S88TapePath`** is the Tape Table's tape seen from above (docs/TAPE-TABLE.md): the closed line pulled tight round its posts
-  and logs. `solve(things)`, `point(path, s)`, `nearest(path, x, y)`, `settle(things)`. The commands and the picture share it.
+- **`S88TapePath`** is the way of the Tape Table's tape (docs/TAPE-TABLE.md): one closed line, threaded and pulled tight round its posts
+  and logs, over its hooks, and never through anything. `solve(things)`, `point(path, s)`, `nearest(path, x, y)`, `settle(things)`. The commands and the picture share it.
 - **`S88TapeGround`** is the Tape Mountain's ground (docs/TAPE-MOUNTAIN.md): how high it is anywhere, and the tape's path over
   it, slope counted. `ground(hill, x, y)`, `on(hill)`, `grow`, `over`, `faces`.
 - **`S88TapeWalk`** is how its rabbits get from place to place: `way` round what stands there, `walk`, `round` and `push` (a cart,

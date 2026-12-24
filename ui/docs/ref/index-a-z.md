@@ -155,6 +155,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 ## B
 
 - [Backdrops](../spl-pictures.md#backdrops), Picture programs
+- [Backwards](../studios.md#backwards), Studios and rooms
 - [Band and composer commands](cmd-band.md)
 - [Bands](../effects.md#bands), The effect block
 - [Basic](ref-wavetables.md#basic), Wave sets
@@ -171,6 +172,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Break and continue](../spl-statements.md#break-and-continue), Statements
 - [BREAK OUTSIDE A LOOP](../spl-errors.md#break-outside-a-loop), Error messages
 - [Bringing in a sound file](../recording.md#bringing-in-a-sound-file), Recording audio
+- [Broken heads](../studios.md#broken-heads), Studios and rooms
 - [Build on it](../libraries.md#build-on-it), Writing a library
 - [Build your own](../cubes.md#build-your-own), Cubes
 - [Building a library](../libraries.md#building-a-library), Writing a library
@@ -529,6 +531,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [HALL 16](ref-inserts.md#hall-16), Insert effects
 - [hand](ref-articulations.md#hand), Articulations
 - [Hand transition](../song-format.md#hand-transition), The song format
+- [Hang the tape](../studios.md#hang-the-tape), Studios and rooms
 - [HARMONIZER](ref-effects.md#harmonizer), Send effects
 - [HARMONIZER](ref-inserts.md#harmonizer), Insert effects
 - [Harmony](../spl-cookbook.md#harmony), Recipes

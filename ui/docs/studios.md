@@ -309,8 +309,30 @@ Table: What stands on the table
 | **Lumpy wheel**, **Sprung arm**, **Sticky roller** | Pull the tape and let it go. |
 | **Hammer**, **Pinch** | Strike it or crumple it, in time with the song if you like. |
 | **Post** | Holds the tape out. |
+| **Hook**, **Pulley** | Hold the tape up from the ceiling. |
+| **Weight** | Hangs in the tape and pulls the loop tighter. |
 
 Drag a head along the tape. Drag a log or a post anywhere. Press one to see its settings under the picture.
+
+### Hang the tape
+
+Choose **Add**, then **Hook** or **Pulley**. The tape goes up over it. Drag it to move it, and drag the arrows beside it to raise or lower it. A longer path is a longer loop, up and down too. **From the ceiling** starts you off.
+
+Tape that hangs free sags and sways, and its pitch goes with it a little. A **Weight** steadies it.
+
+Two stretches of tape never go through each other. When they meet, both bend. They wear each other, and each prints a faint ghost of itself on the other.
+
+### Backwards
+
+Choose **Backwards** to turn the tape about. It slows, stops and comes up to speed the other way. When the loop is set to **Bars**, it comes up on a beat. A log of bark takes more off the tape this way, against the grain.
+
+Hold the tape itself to stop it. Drag it to rock it to and fro by hand.
+
+A new loop is always recorded forwards, then turns about if **Backwards** is on.
+
+### Broken heads
+
+Choose a head, then **Condition**. A play head can be worn, dirty, crooked, magnetised, loose or cracked, or hum. A record head can have too little bias or too much. **Fault** adds one more thing. You can see each fault on the head in the room.
 
 ### Marbles
 

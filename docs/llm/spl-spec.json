@@ -7983,6 +7983,7 @@
       "x",
       "y",
       "at",
+      "z",
       "value"
     ],
     "tapeTable.again": [
@@ -8013,6 +8014,9 @@
     "tapeTable.erase": [
       "value"
     ],
+    "tapeTable.even": [
+      "value"
+    ],
     "tapeTable.every": [
       "k",
       "value"
@@ -8024,6 +8028,9 @@
       "value"
     ],
     "tapeTable.from": [
+      "value"
+    ],
+    "tapeTable.grid": [
       "value"
     ],
     "tapeTable.headKind": [
@@ -8038,6 +8045,11 @@
     "tapeTable.headState": [
       "k",
       "value"
+    ],
+    "tapeTable.height": [
+      "k",
+      "value",
+      "snap"
     ],
     "tapeTable.later": [
       "value"
@@ -8057,6 +8069,12 @@
       "k",
       "x",
       "y",
+      "snap",
+      "value"
+    ],
+    "tapeTable.pull": [
+      "cm",
+      "hold",
       "value"
     ],
     "tapeTable.record": [
@@ -8065,7 +8083,15 @@
     "tapeTable.remove": [
       "value"
     ],
+    "tapeTable.rocks": [
+      "value"
+    ],
     "tapeTable.secs": [
+      "value"
+    ],
+    "tapeTable.section": [
+      "from",
+      "to",
       "value"
     ],
     "tapeTable.send": [

@@ -17,7 +17,7 @@ const slotOf = (/** @type {string} */ who) => { const k = +who.slice(1); return 
 const list = (/** @type {any} */ t, /** @type {string} */ who) => (who[0] === 's' ? t.air?.speakers : who[0] === 'm' ? t.air?.mics : who[0] === 't' ? t.things : t.walk?.rabbits) || [];
 const one = (/** @type {any} */ t, /** @type {string} */ who) => list(t, who)[+who.slice(1)];
 /** @param {any} t @param {any} who @returns {string[]} */
-const those = (t, who) => { if (!t) return []; const all = (t.walk?.rabbits || []).map((/** @type {any} */ _x, /** @type {number} */ k) => 'r' + k), l = String(who || '').trim() === 'rabbits' ? all : String(who || '').split(/[\s,]+/); return [...new Set(l)].filter(w => /^[smtr]\d+$/.test(w) && !!one(t, w) && (w[0] !== 't' || Path.wraps(one(t, w)))); };
+const those = (t, who) => { if (!t) return []; const all = (t.walk?.rabbits || []).map((/** @type {any} */ _x, /** @type {number} */ k) => 'r' + k), l = String(who || '').trim() === 'rabbits' ? all : String(who || '').split(/[\s,]+/); return [...new Set(l)].filter(w => /^[smtr]\d+$/.test(w) && !!one(t, w) && (w[0] !== 't' || (!!t.hill && Path.wraps(one(t, w))))); };
 const orders = (/** @type {any} */ t) => t.walk?.orders || [];
 const has = (/** @type {any} */ o, /** @type {string} */ who) => (o.legs || []).some((/** @type {any} */ l) => l.who === who);
 const home = (/** @type {any} */ t, /** @type {string} */ who) => { const q = one(t, who); return { x: q.x, y: q.y, turn: q.turn || 0 }; };

@@ -34,9 +34,9 @@ function on(hill) {
   if (!hill) return Path;
   const key = [hill.x, hill.y, hill.h, hill.w, hill.seed].join(); let w = ways.get(key); if (w) return w; if (ways.size > 40) ways.clear();
   const at = (/** @type {number} */ x, /** @type {number} */ y) => ground(hill, x, y);
-  /** each part of the way with how far along it is, flat (f) and in truth (d), and the height of the ground there @param {any[]} things */
+  /** each part of the way with how far along it is, flat (f) and in truth (d), and the height of the ground there @param {any} things the things, or their table */
   const solve = things => {
-    const flat = Path.solve(things), F = /** @type {number[]} */ ([]), D = /** @type {number[]} */ ([]), Z = /** @type {number[]} */ ([]); let d = 0;
+    const flat = Path.solve(Path.thread({ things: Array.isArray(things) ? things : things.things }, true) || things), F = /** @type {number[]} */ ([]), D = /** @type {number[]} */ ([]), Z = /** @type {number[]} */ ([]); let d = 0;
     const put = (/** @type {number} */ f, /** @type {number} */ z) => { const n = F.length; if (n) d += Math.hypot(f - F[n - 1], z - Z[n - 1]); F.push(f); D.push(d); Z.push(z); };
     const level = (/** @type {any} */ p) => (p && p.arc ? at(p.cx, p.cy) : null), n = flat.parts.length;
     flat.parts.forEach((/** @type {any} */ p, /** @type {number} */ i) => {

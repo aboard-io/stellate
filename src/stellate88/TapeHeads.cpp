@@ -362,7 +362,7 @@ void TapeHeadWorks::hear(float& l, float& r) {
     l = x[0]; r = x[1];
 }
 
-void TapeHeadWorks::put(TapeBed& bed, double from, double go, const float x0[2], const float x1[2], float level, float keep, uint32_t salt) {
+void TapeHeadWorks::put(TapeBed& bed, double from, double go, const float x0[2], const float x1[2], float level, float keep, uint32_t salt, bool mirrored) {
     if (idle || go <= 0 || go > 16 || bed.n < 4) return;
     const TapeHeadSet& s = now.v;
     const auto round = [&](long k) { k %= bed.n; return k < 0 ? k + bed.n : k; };
@@ -385,12 +385,12 @@ void TapeHeadWorks::put(TapeBed& bed, double from, double go, const float x0[2],
         return;
     }
     const Curve& C = theCurve();
-    { double d = std::fabs(from - endAt); d = std::min(d, std::fabs(d - double(bed.n))); if (endAt < 0 || d > .5) for (int ch = 0; ch < 2; ++ch) { side[ch] = Side {}; side[ch].edge = kind == TW_REC ? sideways(ch) : 0; side[ch].was = 1e9f; } }
+    { double d = std::fabs(from - endAt); d = std::min(d, std::fabs(d - double(bed.n))); if (endAt < 0 || d > .5) for (int ch = 0; ch < 2; ++ch) { side[ch] = Side {}; side[ch].edge = kind == TW_REC ? (mirrored ? -sideways(ch) : sideways(ch)) : 0; side[ch].was = 1e9f; } }
     endAt = from + go; if (endAt >= double(bed.n)) endAt -= double(bed.n);
     const float gap = GAP + 10 * s.worn, drive = s.drive > 0 ? s88m::exp(s.drive * .11512925f) : 1.f;
     for (int ch = 0; ch < 2; ++ch) {
         Side& q = side[ch];
-        const double by = kind == TW_REC ? sideways(ch) : 0, a = from + q.edge, b = from + go + by;
+        const double by = kind == TW_REC ? (mirrored ? -sideways(ch) : sideways(ch)) : 0, a = from + q.edge, b = from + go + by;
         q.edge = by;
         if (b <= a) { q.edge = a - from - go; continue; } // (turned faster than the tape runs: it waits for the tape)
         const float strong = ch ? s.right : s.left;

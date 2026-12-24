@@ -11,8 +11,8 @@ namespace s88 {
 
 namespace {
 const char* const HEADS[] = { "OFF", "PLAY", "RECORD", "ERASE", "LOSS" };
-const char* const THINGS[] = { "NONE", "POST", "PINE", "BIRCH", "OAK", "SANDPAPER", "STONE", "GLASS", "FELT", "IRON", "TIN", "ICE", "HONEY", "MAGNET", "MARBLE", "CAM", "HAMMER", "ARM", "ROLLER", "PINCH" };
-const float SIZES[] = { 2, 2.2f, 6, 4.5f, 7, 5, 6, 4, 6, 5, 5, 6, 5, 2, 1.7f, 4.5f, 2, 2.6f, 2.6f, 2 }; // (S88TapePath.SIZE)
+const char* const THINGS[] = { "NONE", "POST", "PINE", "BIRCH", "OAK", "SANDPAPER", "STONE", "GLASS", "FELT", "IRON", "TIN", "ICE", "HONEY", "MAGNET", "MARBLE", "CAM", "HAMMER", "ARM", "ROLLER", "PINCH", "HOOK", "PULLEY", "WEIGHT" };
+const float SIZES[] = { 2, 2.2f, 6, 4.5f, 7, 5, 6, 4, 6, 5, 5, 6, 5, 2, 1.7f, 4.5f, 2, 2.6f, 2.6f, 2, 1, 2.6f, 2.6f }; // (S88TapePath.SIZE)
 template <int N> int indexOf(const char* const (&list)[N], const std::string& s, int def) { for (int i = 0; i < N; ++i) if (s == list[i]) return i; return def; }
 float part(const Json& j, const char* key, double def, double lo, double hi) { return float(std::clamp(j[key].num(def), lo, hi)); }
 constexpr int cellFrames = 7; // a place in the worn take: fourteen numbers of 16 bits
@@ -67,6 +67,7 @@ void tapeFromJson(Song& s, const Json& j) {
     t.on = j["on"].integer(1) != 0;
     t.run = j["run"].integer(1) != 0;
     t.always = j["always"].integer(1) != 0;
+    t.back = j["back"].integer(0) != 0;
     t.hold = j["hold"].integer(0) != 0;
     t.bars = j["lock"].str("BARS") != "FREE";
     t.speed = part(j, "speed", 19.05, 2, 80);
@@ -109,18 +110,23 @@ void tapeFromJson(Song& s, const Json& j) {
         q.dist = part(e, "dist", 1.5, 0.2, 8);
         q.period = part(e, "period", 4, 0.2, 120);
         q.swing = part(e, "swing", 3, 0, 8);
-        q.every = part(e, "every", 0, 0, 256);
+        q.every = part(e, "every", 0, 0, 1024);
         q.x = part(e, "x", 0, -40000, 40000); q.y = part(e, "y", 0, -40000, 40000);
         q.r = part(e, "r", 0, 0, 13); if (q.r <= 0) q.r = SIZES[q.kind];
         q.side = e["side"].num(1) < 0 ? -1.f : 1.f;
+        q.z = part(e, "z", 0, 0, 230); if (q.z <= 0) q.z = 5.3f;
+        q.off = e["off"].num(0) > 0;
         q.vx = part(e, "vx", 0, -160, 160); q.vy = part(e, "vy", 0, -160, 160);
     }
-    t.floor.tilt = part(j, "tilt", 0, 0, 10); t.floor.lean = part(j, "lean", 0, 0, 360) / 360; t.floor.rock = part(j, "rock", 0, 0, 120); t.floor.dish = part(j, "dish", 0, 0, 100) / 100;
+    t.floor.tilt = part(j, "tilt", 0, 0, 10); t.floor.lean = part(j, "lean", 0, 0, 360) / 360; t.floor.rock = part(j, "rock", 0, 0, 120); t.floor.dish = part(j, "dish", 0, 0, 100) / 100; t.floor.rocks = part(j, "rocks", 0, 0, 1024);
     const Json& fl = j["flicks"];
     t.flicks = fl.isArray() ? int(std::min(fl.size(), size_t(tapeFlicks))) : 0;
     for (int k = 0; k < t.flicks; ++k) { const Json& e = fl[size_t(k)]; t.flick[k] = { e["k"].integer(0), std::max(0., e["lap"].num(0)), part(e, "vx", 0, -160, 160), part(e, "vy", 0, -160, 160) }; }
-    t.path.make(t.things, t.heads);
-    if (j["hill"].isObject() || j["air"].isObject()) t.walk = walkFromJson(j);
+    const Json& w = j["way"]; const bool hilly = j["hill"].isObject(); // (over a hill the tape goes by its things' places)
+    int way[tapeLines]; const int ways = w.isArray() && !hilly ? int(std::min(w.size(), size_t(tapeLines))) : 0;
+    for (int i = 0; i < ways; ++i) way[i] = std::clamp(w[size_t(i)].integer(0), 0, 65535);
+    t.path.make(t.things, t.heads, ways ? way : nullptr, ways, j["start"].num(0));
+    if (hilly || j["air"].isObject()) t.walk = walkFromJson(j);
     // ---- loudspeakers and microphones round it (TapeAir.h): where they stand, as the commands found it on the ground
     const Json& a = j["air"];
     if (!a.isObject()) return;
@@ -219,8 +225,8 @@ void Studio::sendReel(int act, std::unique_ptr<TapeReel> r, double x) {
 }
 
 int Studio::tableAct(const std::string& act, double x) {
-    static const char* const ACTS[] = { "RECORD", "DUB", "ERASE", "RESTART", "CLEAR", "LATER", "CLEAN" };
-    static const int IS[] = { TA_RECORD, TA_DUB, TA_ERASE, TA_RESTART, TA_CLEAR, TA_LATER, TA_CLEAN };
+    static const char* const ACTS[] = { "RECORD", "DUB", "ERASE", "RESTART", "CLEAR", "LATER", "CLEAN", "ROCK", "LETGO" };
+    static const int IS[] = { TA_RECORD, TA_DUB, TA_ERASE, TA_RESTART, TA_CLEAR, TA_LATER, TA_CLEAN, TA_ROCK, TA_LETGO };
     const int k = indexOf(ACTS, act, -1), a = k < 0 ? -1 : IS[k];
     if (a < 0 || !doc["tapeTable"].isObject()) return 0;
     if (a != TA_RECORD) { sendReel(a, nullptr, x); if (a == TA_CLEAR) { tapeMedia = tapeWorn = 0; tapeKept = -1; tapeSave.reset(); } return 1; }
@@ -358,7 +364,7 @@ int Studio::saveWorn(int cells) {
                 ox(0, p.ox[0], p.from == TF_BLANK); ox(1, p.ox[1], p.from == TF_OWN);
                 put(2, p.rough[0] / 28); put(3, p.rough[1] / 28); put(4, p.pull[0]); put(5, p.pull[1]); put(6, p.dirt); put(7, p.slip / 900);
                 put(8, float(p.crease) / 65535); put(9, float(p.wet) / 65535); put(10, float(p.print) / 65535); put(11, float(p.ripple) / 65535);
-                put(12, float(p.tilt) / 32767);
+                put(12, float(p.tilt) / 32767); put(13, float(p.rubbed) / 65535);
             }
             if (!w.out.add(x, long(m) * cellFrames)) return full();
         }
@@ -406,12 +412,18 @@ Json Studio::tableTape() const {
             for (int k = 0; k < last; ++k) { a.push(r->spun[k]); b.push(r->swung[k]); }
             o.set("spun", std::move(a)); o.set("swung", std::move(b));
             const TapeMotion& m = r->motion; // (what rolls and pulls, as it is)
-            const auto of = [&](int k) { const auto& q = m.of[k]; return std::array<float, 13> { q.x, q.y, q.vx, q.vy, q.d, q.v, q.a, q.b, q.phase, q.mode, q.t, q.count, m.melt[k] }; };
+            const auto of = [&](int k) { const auto& q = m.of[k]; return std::array<float, 13> { q.x, q.y, q.vx, q.vy, q.d * m.way, q.v * m.way, q.a, q.b, q.phase, q.mode, q.t, q.count, m.melt[k] }; };
             Json c = Json::array(); last = 0;
             for (int k = 0; k < tapeThings; ++k) for (float v : of(k)) if (v != 0) last = k + 1;
             for (int k = 0; k < last; ++k) for (float v : of(k)) c.push(double(v));
-            if (last || m.time > 0) { o.set("moved", std::move(c)); o.set("flicked", m.flicked); o.set("rocked", m.time); }
-        } else for (const char* key : { "at", "spun", "swung", "moved", "flicked", "rocked" }) if (doc["tapeTable"]["tape"].has(key)) o.set(key, doc["tapeTable"]["tape"][key]);
+            Json d = Json::array(); last = 0; // (where it lies on itself, and where it hangs free: five numbers each, and two)
+            float held[tapeRubs * 5 + tapeHung * 2]; for (int k = 0; k < tapeRubs; ++k) { const auto& q = m.chafe[k]; const float v[5] = { q.d * m.way, q.v * m.way, q.t, q.count, q.held ? 1.f : 0.f }; std::copy(v, v + 5, held + k * 5); }
+            for (int k = 0; k < tapeHung; ++k) { held[tapeRubs * 5 + k * 2] = m.sway[k].d; held[tapeRubs * 5 + k * 2 + 1] = m.sway[k].v; }
+            for (int k = 0; k < int(std::size(held)); ++k) if (held[k] != 0) last = k + 1;
+            for (int k = 0; k < last; ++k) d.push(double(held[k]));
+            if (last) o.set("held", std::move(d));
+            if (last || c.size() || m.time > 0) { o.set("moved", std::move(c)); o.set("flicked", m.flicked); o.set("rocked", m.time); }
+        } else for (const char* key : { "at", "spun", "swung", "moved", "held", "flicked", "rocked" }) if (doc["tapeTable"]["tape"].has(key)) o.set(key, doc["tapeTable"]["tape"][key]);
     }
     return o;
 }
@@ -502,7 +514,7 @@ void Studio::tableFromSong(const Json& old) {
             p.dirt = std::clamp(get(3, 0), 0.f, 1.f); p.slip = std::clamp(get(3, 1) * 900 * float(k), -900.f, 900.f);
             const auto un = [&](long at, int ch) { return uint16_t(std::lround(std::clamp(get(at, ch), 0.f, 1.f) * 65535)); };
             p.crease = un(4, 0); p.wet = un(4, 1); p.print = un(5, 0); p.ripple = un(5, 1);
-            p.tilt = int16_t(whole(f + 6, 0)); r->tilted |= p.tilt != 0;
+            p.tilt = int16_t(whole(f + 6, 0)); r->tilted |= p.tilt != 0; p.rubbed = un(6, 1);
             r->cell[size_t(c / TapeReel::partCells)][c % TapeReel::partCells] = p;
             const float lost = 2.f - p.ox[0] - p.ox[1];
             r->goneIn[size_t(c / TapeReel::partCells)] += lost;
@@ -517,6 +529,12 @@ void Studio::tableFromSong(const Json& old) {
         if (c.isArray()) {
             m.fresh = m.still = false;
             for (int h = 0; h < tapeThings; ++h) { float* const to[13] = { &m.of[h].x, &m.of[h].y, &m.of[h].vx, &m.of[h].vy, &m.of[h].d, &m.of[h].v, &m.of[h].a, &m.of[h].b, &m.of[h].phase, &m.of[h].mode, &m.of[h].t, &m.of[h].count, &m.melt[h] }; for (int i = 0; i < 13; ++i) *to[i] = float(std::clamp(c[size_t(h * 13 + i)].num(0), -1e6, 1e6)); }
+            const Json& d = e["held"];
+            if (d.isArray()) {
+                const auto of = [&](int i) { return float(std::clamp(d[size_t(i)].num(0), -1e6, 1e6)); };
+                for (int h = 0; h < tapeRubs; ++h) m.chafe[h] = { of(h * 5), of(h * 5 + 1), of(h * 5 + 2), of(h * 5 + 3), of(h * 5 + 4) > 0.5f };
+                for (int h = 0; h < tapeHung; ++h) m.sway[h] = { of(tapeRubs * 5 + h * 2), of(tapeRubs * 5 + h * 2 + 1) };
+            }
             m.flicked = std::max(0., e["flicked"].num(0)); m.time = std::max(0., e["rocked"].num(0));
         }
     } else worn = 0;

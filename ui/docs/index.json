@@ -11325,15 +11325,11 @@
   "group": "Commands",
   "number": "7.85",
   "path": "ref/cmd-arrange",
-  "cells": 47,
+  "cells": 41,
   "heads": [
    {
     "id": "arrange-locate",
     "text": "arrange.locate"
-   },
-   {
-    "id": "arrange-take",
-    "text": "arrange.take"
    },
    {
     "id": "form-go",
@@ -11428,10 +11424,6 @@
     "text": "scene.newProg"
    },
    {
-    "id": "scene-now",
-    "text": "scene.now"
-   },
-   {
     "id": "scene-prog",
     "text": "scene.prog"
    },
@@ -11460,10 +11452,6 @@
     "text": "section.copy"
    },
    {
-    "id": "section-fitmeter",
-    "text": "section.fitMeter"
-   },
-   {
     "id": "section-ghost",
     "text": "section.ghost"
    },
@@ -11474,10 +11462,6 @@
    {
     "id": "section-move",
     "text": "section.move"
-   },
-   {
-    "id": "section-own",
-    "text": "section.own"
    },
    {
     "id": "section-pc",
@@ -11500,16 +11484,8 @@
     "text": "section.transition"
    },
    {
-    "id": "section-txamount",
-    "text": "section.txAmount"
-   },
-   {
     "id": "section-txlen",
     "text": "section.txLen"
-   },
-   {
-    "id": "section-txmix",
-    "text": "section.txMix"
    },
    {
     "id": "section-unlink",
@@ -11529,7 +11505,7 @@
   "group": "Commands",
   "number": "7.86",
   "path": "ref/cmd-audio",
-  "cells": 48,
+  "cells": 28,
   "heads": [
    {
     "id": "aud-kind",
@@ -11576,12 +11552,12 @@
     "text": "audio.import"
    },
    {
-    "id": "audio-input",
-    "text": "audio.input"
-   },
-   {
     "id": "audio-join",
     "text": "audio.join"
+   },
+   {
+    "id": "audio-move",
+    "text": "audio.move"
    },
    {
     "id": "audio-place",
@@ -11606,6 +11582,10 @@
    {
     "id": "audio-record",
     "text": "audio.record"
+   },
+   {
+    "id": "audio-remove",
+    "text": "audio.remove"
    },
    {
     "id": "audio-sample",
@@ -11648,94 +11628,6 @@
     "text": "audio.window"
    },
    {
-    "id": "clip-add",
-    "text": "clip.add"
-   },
-   {
-    "id": "clip-crossfade",
-    "text": "clip.crossfade"
-   },
-   {
-    "id": "clip-dup",
-    "text": "clip.dup"
-   },
-   {
-    "id": "clip-fit",
-    "text": "clip.fit"
-   },
-   {
-    "id": "clip-mark",
-    "text": "clip.mark"
-   },
-   {
-    "id": "clip-markmove",
-    "text": "clip.markMove"
-   },
-   {
-    "id": "clip-move",
-    "text": "clip.move"
-   },
-   {
-    "id": "clip-mute",
-    "text": "clip.mute"
-   },
-   {
-    "id": "clip-remove",
-    "text": "clip.remove"
-   },
-   {
-    "id": "clip-reverse",
-    "text": "clip.reverse"
-   },
-   {
-    "id": "clip-set",
-    "text": "clip.set"
-   },
-   {
-    "id": "clip-slip",
-    "text": "clip.slip"
-   },
-   {
-    "id": "clip-split",
-    "text": "clip.split"
-   },
-   {
-    "id": "clip-straighten",
-    "text": "clip.straighten"
-   },
-   {
-    "id": "clip-trim",
-    "text": "clip.trim"
-   },
-   {
-    "id": "clip-unmark",
-    "text": "clip.unmark"
-   },
-   {
-    "id": "comp-audition",
-    "text": "comp.audition"
-   },
-   {
-    "id": "comp-choose",
-    "text": "comp.choose"
-   },
-   {
-    "id": "comp-flatten",
-    "text": "comp.flatten"
-   },
-   {
-    "id": "comp-make",
-    "text": "comp.make"
-   },
-   {
-    "id": "comp-remove",
-    "text": "comp.remove"
-   },
-   {
-    "id": "comp-set",
-    "text": "comp.set"
-   },
-   {
     "id": "related-topics",
     "text": "Related topics"
    }
@@ -11749,7 +11641,7 @@
   "group": "Commands",
   "number": "7.87",
   "path": "ref/cmd-automation",
-  "cells": 29,
+  "cells": 27,
   "heads": [
    {
     "id": "auto-add",
@@ -11774,10 +11666,6 @@
    {
     "id": "auto-pointdel",
     "text": "auto.pointDel"
-   },
-   {
-    "id": "auto-points",
-    "text": "auto.points"
    },
    {
     "id": "auto-preset",
@@ -11806,10 +11694,6 @@
    {
     "id": "lane-clear",
     "text": "lane.clear"
-   },
-   {
-    "id": "lane-draw",
-    "text": "lane.draw"
    },
    {
     "id": "lane-dst",
@@ -12097,7 +11981,7 @@
   "group": "Commands",
   "number": "7.90",
   "path": "ref/cmd-chord",
-  "cells": 43,
+  "cells": 42,
   "heads": [
    {
     "id": "chord-add",
@@ -12158,10 +12042,6 @@
    {
     "id": "chord-suggest",
     "text": "chord.suggest"
-   },
-   {
-    "id": "chord-triad",
-    "text": "chord.triad"
    },
    {
     "id": "chord-voicing",
@@ -12957,7 +12837,7 @@
   "group": "Commands",
   "number": "7.93",
   "path": "ref/cmd-drum",
-  "cells": 27,
+  "cells": 22,
   "heads": [
    {
     "id": "dnb-block",
@@ -12990,10 +12870,6 @@
    {
     "id": "drum-clear",
     "text": "drum.clear"
-   },
-   {
-    "id": "drum-euclid",
-    "text": "drum.euclid"
    },
    {
     "id": "drum-fill",
@@ -13064,10 +12940,6 @@
     "text": "pad.solo"
    },
    {
-    "id": "pad-whole",
-    "text": "pad.whole"
-   },
-   {
     "id": "related-topics",
     "text": "Related topics"
    }
@@ -13081,7 +12953,7 @@
   "group": "Commands",
   "number": "7.94",
   "path": "ref/cmd-insert",
-  "cells": 19,
+  "cells": 18,
   "heads": [
    {
     "id": "insert-add",
@@ -13142,10 +13014,6 @@
    {
     "id": "insert-prog",
     "text": "insert.prog"
-   },
-   {
-    "id": "insert-program",
-    "text": "insert.program"
    },
    {
     "id": "insert-remove",
@@ -13269,7 +13137,7 @@
   "group": "Commands",
   "number": "7.96",
   "path": "ref/cmd-loop",
-  "cells": 90,
+  "cells": 99,
   "heads": [
    {
     "id": "dj-blendgo",
@@ -13536,6 +13404,10 @@
     "text": "tapeTable.arm"
    },
    {
+    "id": "tapetable-back",
+    "text": "tapeTable.back"
+   },
+   {
     "id": "tapetable-bars",
     "text": "tapeTable.bars"
    },
@@ -13576,6 +13448,10 @@
     "text": "tapeTable.erase"
    },
    {
+    "id": "tapetable-even",
+    "text": "tapeTable.even"
+   },
+   {
     "id": "tapetable-every",
     "text": "tapeTable.every"
    },
@@ -13590,6 +13466,10 @@
    {
     "id": "tapetable-from",
     "text": "tapeTable.from"
+   },
+   {
+    "id": "tapetable-grid",
+    "text": "tapeTable.grid"
    },
    {
     "id": "tapetable-headat",
@@ -13614,6 +13494,10 @@
    {
     "id": "tapetable-headstate",
     "text": "tapeTable.headState"
+   },
+   {
+    "id": "tapetable-height",
+    "text": "tapeTable.height"
    },
    {
     "id": "tapetable-hiss",
@@ -13676,6 +13560,10 @@
     "text": "tapeTable.press"
    },
    {
+    "id": "tapetable-pull",
+    "text": "tapeTable.pull"
+   },
+   {
     "id": "tapetable-record",
     "text": "tapeTable.record"
    },
@@ -13688,6 +13576,10 @@
     "text": "tapeTable.rock"
    },
    {
+    "id": "tapetable-rocks",
+    "text": "tapeTable.rocks"
+   },
+   {
     "id": "tapetable-rough",
     "text": "tapeTable.rough"
    },
@@ -13698,6 +13590,10 @@
    {
     "id": "tapetable-secs",
     "text": "tapeTable.secs"
+   },
+   {
+    "id": "tapetable-section",
+    "text": "tapeTable.section"
    },
    {
     "id": "tapetable-seed",
@@ -13893,7 +13789,7 @@
   "group": "Commands",
   "number": "7.98",
   "path": "ref/cmd-mix",
-  "cells": 50,
+  "cells": 39,
   "heads": [
    {
     "id": "fx-boost",
@@ -13942,10 +13838,6 @@
    {
     "id": "mix-abforget",
     "text": "mix.abForget"
-   },
-   {
-    "id": "mix-aging",
-    "text": "mix.aging"
    },
    {
     "id": "mix-bits",
@@ -14068,10 +13960,6 @@
     "text": "mix.pdc"
    },
    {
-    "id": "mix-reset",
-    "text": "mix.reset"
-   },
-   {
     "id": "mix-smart",
     "text": "mix.smart"
    },
@@ -14082,14 +13970,6 @@
    {
     "id": "mix-smartundo",
     "text": "mix.smartUndo"
-   },
-   {
-    "id": "mix-summing",
-    "text": "mix.summing"
-   },
-   {
-    "id": "mix-summingdrive",
-    "text": "mix.summingDrive"
    },
    {
     "id": "mix-tape",
@@ -14117,7 +13997,7 @@
   "group": "Commands",
   "number": "7.99",
   "path": "ref/cmd-modulation",
-  "cells": 43,
+  "cells": 39,
   "heads": [
    {
     "id": "env-add",
@@ -14152,16 +14032,8 @@
     "text": "env.point"
    },
    {
-    "id": "env-put",
-    "text": "env.put"
-   },
-   {
     "id": "env-remove",
     "text": "env.remove"
-   },
-   {
-    "id": "env-shape",
-    "text": "env.shape"
    },
    {
     "id": "env-sus",
@@ -14202,10 +14074,6 @@
    {
     "id": "lfo-posy",
     "text": "lfo.posY"
-   },
-   {
-    "id": "lfo-put",
-    "text": "lfo.put"
    },
    {
     "id": "lfo-rate",
@@ -14278,10 +14146,6 @@
    {
     "id": "mod-src",
     "text": "mod.src"
-   },
-   {
-    "id": "mod-sweep",
-    "text": "mod.sweep"
    },
    {
     "id": "mod-via",
@@ -14433,7 +14297,7 @@
   "group": "Commands",
   "number": "7.101",
   "path": "ref/cmd-op",
-  "cells": 42,
+  "cells": 39,
   "heads": [
    {
     "id": "cube-make",
@@ -14548,10 +14412,6 @@
     "text": "op.live"
    },
    {
-    "id": "op-model",
-    "text": "op.model"
-   },
-   {
     "id": "op-modular",
     "text": "op.modular"
    },
@@ -14562,14 +14422,6 @@
    {
     "id": "op-partial",
     "text": "op.partial"
-   },
-   {
-    "id": "op-point",
-    "text": "op.point"
-   },
-   {
-    "id": "op-put",
-    "text": "op.put"
    },
    {
     "id": "op-rackknob",
@@ -15101,7 +14953,7 @@
   "group": "Commands",
   "number": "7.104",
   "path": "ref/cmd-pattern",
-  "cells": 56,
+  "cells": 42,
   "heads": [
    {
     "id": "cell-copynotes",
@@ -15126,10 +14978,6 @@
    {
     "id": "note-add",
     "text": "note.add"
-   },
-   {
-    "id": "note-chord",
-    "text": "note.chord"
    },
    {
     "id": "note-edit",
@@ -15164,20 +15012,16 @@
     "text": "notes.erase"
    },
    {
-    "id": "notes-put",
-    "text": "notes.put"
-   },
-   {
-    "id": "notes-set",
-    "text": "notes.set"
-   },
-   {
     "id": "notes-svg",
     "text": "notes.svg"
    },
    {
     "id": "notes-transpose",
     "text": "notes.transpose"
+   },
+   {
+    "id": "notes-velocity",
+    "text": "notes.velocity"
    },
    {
     "id": "notes-view",
@@ -15214,10 +15058,6 @@
    {
     "id": "pattern-new",
     "text": "pattern.new"
-   },
-   {
-    "id": "pattern-put",
-    "text": "pattern.put"
    },
    {
     "id": "pattern-queue",
@@ -15613,7 +15453,7 @@
   "group": "Commands",
   "number": "7.107",
   "path": "ref/cmd-select",
-  "cells": 42,
+  "cells": 36,
   "heads": [
    {
     "id": "sel-all",
@@ -15648,16 +15488,8 @@
     "text": "sel.flip"
    },
    {
-    "id": "sel-humanize",
-    "text": "sel.humanize"
-   },
-   {
     "id": "sel-join",
     "text": "sel.join"
-   },
-   {
-    "id": "sel-legato",
-    "text": "sel.legato"
    },
    {
     "id": "sel-length",
@@ -15692,16 +15524,16 @@
     "text": "sel.set"
    },
    {
+    "id": "sel-slide",
+    "text": "sel.slide"
+   },
+   {
     "id": "sel-split",
     "text": "sel.split"
    },
    {
     "id": "sel-stretch",
     "text": "sel.stretch"
-   },
-   {
-    "id": "sel-time",
-    "text": "sel.time"
    },
    {
     "id": "sel-toggle",
@@ -15752,10 +15584,6 @@
     "text": "sub.moveVar"
    },
    {
-    "id": "sub-mutate",
-    "text": "sub.mutate"
-   },
-   {
     "id": "sub-pick",
     "text": "sub.pick"
    },
@@ -15797,7 +15625,7 @@
   "group": "Commands",
   "number": "7.108",
   "path": "ref/cmd-song",
-  "cells": 32,
+  "cells": 22,
   "heads": [
    {
     "id": "disk-delete",
@@ -15814,6 +15642,10 @@
    {
     "id": "edit-undo",
     "text": "edit.undo"
+   },
+   {
+    "id": "file-export",
+    "text": "file.export"
    },
    {
     "id": "file-rename",
@@ -15836,28 +15668,12 @@
     "text": "limits.set"
    },
    {
-    "id": "song-audition",
-    "text": "song.audition"
-   },
-   {
-    "id": "song-auditionend",
-    "text": "song.auditionEnd"
-   },
-   {
     "id": "song-bpm",
     "text": "song.bpm"
    },
    {
     "id": "song-edit",
     "text": "song.edit"
-   },
-   {
-    "id": "song-export",
-    "text": "song.export"
-   },
-   {
-    "id": "song-exportstop",
-    "text": "song.exportStop"
    },
    {
     "id": "song-init",
@@ -15868,16 +15684,8 @@
     "text": "song.key"
    },
    {
-    "id": "song-load",
-    "text": "song.load"
-   },
-   {
     "id": "song-master",
     "text": "song.master"
-   },
-   {
-    "id": "song-meter",
-    "text": "song.meter"
    },
    {
     "id": "song-mode",
@@ -15900,36 +15708,12 @@
     "text": "song.scale"
    },
    {
-    "id": "song-swell",
-    "text": "song.swell"
-   },
-   {
     "id": "song-swing",
     "text": "song.swing"
    },
    {
     "id": "song-tuning",
     "text": "song.tuning"
-   },
-   {
-    "id": "tempo-clear",
-    "text": "tempo.clear"
-   },
-   {
-    "id": "tempo-point",
-    "text": "tempo.point"
-   },
-   {
-    "id": "tempo-pointdel",
-    "text": "tempo.pointDel"
-   },
-   {
-    "id": "tempo-points",
-    "text": "tempo.points"
-   },
-   {
-    "id": "tempo-shape",
-    "text": "tempo.shape"
    },
    {
     "id": "related-topics",
@@ -15945,7 +15729,7 @@
   "group": "Commands",
   "number": "7.109",
   "path": "ref/cmd-sound",
-  "cells": 37,
+  "cells": 36,
   "heads": [
    {
     "id": "morph-aimpoint",
@@ -16100,10 +15884,6 @@
     "text": "sound.pad"
    },
    {
-    "id": "sound-put",
-    "text": "sound.put"
-   },
-   {
     "id": "sound-remove",
     "text": "sound.remove"
    },
@@ -16245,15 +16025,11 @@
   "group": "Commands",
   "number": "7.111",
   "path": "ref/cmd-track",
-  "cells": 82,
+  "cells": 73,
   "heads": [
    {
     "id": "group-add",
     "text": "group.add"
-   },
-   {
-    "id": "group-drums",
-    "text": "group.drums"
    },
    {
     "id": "group-eq",
@@ -16264,20 +16040,12 @@
     "text": "group.eqOn"
    },
    {
-    "id": "group-fbloop",
-    "text": "group.fbLoop"
-   },
-   {
     "id": "group-level",
     "text": "group.level"
    },
    {
     "id": "group-mute",
     "text": "group.mute"
-   },
-   {
-    "id": "group-out",
-    "text": "group.out"
    },
    {
     "id": "group-pan",
@@ -16306,10 +16074,6 @@
    {
     "id": "group-solo",
     "text": "group.solo"
-   },
-   {
-    "id": "group-studio",
-    "text": "group.studio"
    },
    {
     "id": "midi-clock",
@@ -16404,20 +16168,12 @@
     "text": "track.knob"
    },
    {
-    "id": "track-knobs",
-    "text": "track.knobs"
-   },
-   {
     "id": "track-lang",
     "text": "track.lang"
    },
    {
     "id": "track-level",
     "text": "track.level"
-   },
-   {
-    "id": "track-lyric",
-    "text": "track.lyric"
    },
    {
     "id": "track-mic",
@@ -16524,16 +16280,8 @@
     "text": "track.width"
    },
    {
-    "id": "track-word",
-    "text": "track.word"
-   },
-   {
     "id": "track-wordsfrom",
     "text": "track.wordsFrom"
-   },
-   {
-    "id": "tuning-export",
-    "text": "tuning.export"
    },
    {
     "id": "tuning-import",
@@ -16609,7 +16357,7 @@
   "group": "Commands",
   "number": "7.112",
   "path": "ref/cmd-transport",
-  "cells": 54,
+  "cells": 51,
   "heads": [
    {
     "id": "follow-adopt",
@@ -16654,10 +16402,6 @@
    {
     "id": "jam-syncplay",
     "text": "jam.syncPlay"
-   },
-   {
-    "id": "keys-hear",
-    "text": "keys.hear"
    },
    {
     "id": "keys-modwheel",
@@ -16800,24 +16544,8 @@
     "text": "transport.fill"
    },
    {
-    "id": "transport-from",
-    "text": "transport.from"
-   },
-   {
-    "id": "transport-locate",
-    "text": "transport.locate"
-   },
-   {
     "id": "transport-loop",
     "text": "transport.loop"
-   },
-   {
-    "id": "transport-loopbars",
-    "text": "transport.loopBars"
-   },
-   {
-    "id": "transport-loopoff",
-    "text": "transport.loopOff"
    },
    {
     "id": "transport-metro",
@@ -16853,76 +16581,8 @@
   "group": "Commands",
   "number": "7.113",
   "path": "ref/cmd-video",
-  "cells": 151,
+  "cells": 134,
   "heads": [
-   {
-    "id": "film-add",
-    "text": "film.add"
-   },
-   {
-    "id": "film-change",
-    "text": "film.change"
-   },
-   {
-    "id": "film-dup",
-    "text": "film.dup"
-   },
-   {
-    "id": "film-layer",
-    "text": "film.layer"
-   },
-   {
-    "id": "film-link",
-    "text": "film.link"
-   },
-   {
-    "id": "film-load",
-    "text": "film.load"
-   },
-   {
-    "id": "film-move",
-    "text": "film.move"
-   },
-   {
-    "id": "film-own",
-    "text": "film.own"
-   },
-   {
-    "id": "film-put",
-    "text": "film.put"
-   },
-   {
-    "id": "film-remove",
-    "text": "film.remove"
-   },
-   {
-    "id": "film-set",
-    "text": "film.set"
-   },
-   {
-    "id": "film-thingdup",
-    "text": "film.thingDup"
-   },
-   {
-    "id": "film-thingorder",
-    "text": "film.thingOrder"
-   },
-   {
-    "id": "film-thingremove",
-    "text": "film.thingRemove"
-   },
-   {
-    "id": "film-thingset",
-    "text": "film.thingSet"
-   },
-   {
-    "id": "film-thingshow",
-    "text": "film.thingShow"
-   },
-   {
-    "id": "film-thingswap",
-    "text": "film.thingSwap"
-   },
    {
     "id": "vid-a",
     "text": "vid.a"
@@ -17513,7 +17173,7 @@
   "group": "Commands",
   "number": "7.114",
   "path": "ref/cmd-view",
-  "cells": 11,
+  "cells": 10,
   "heads": [
    {
     "id": "dialog-answer",
@@ -17542,10 +17202,6 @@
    {
     "id": "machine-led",
     "text": "machine.led"
-   },
-   {
-    "id": "patch-set",
-    "text": "patch.set"
    },
    {
     "id": "patch-value",
@@ -17921,15 +17577,11 @@
   "group": "Commands",
   "number": "7.116",
   "path": "ref/cmd-words",
-  "cells": 7,
+  "cells": 6,
   "heads": [
    {
     "id": "words-edit",
     "text": "words.edit"
-   },
-   {
-    "id": "words-flow",
-    "text": "words.flow"
    },
    {
     "id": "words-open",
@@ -18834,6 +18486,21 @@
    {
     "id": "tape-table",
     "text": "Tape Table"
+   },
+   {
+    "id": "hang-the-tape",
+    "text": "Hang the tape",
+    "sub": 1
+   },
+   {
+    "id": "backwards",
+    "text": "Backwards",
+    "sub": 1
+   },
+   {
+    "id": "broken-heads",
+    "text": "Broken heads",
+    "sub": 1
    },
    {
     "id": "marbles",
