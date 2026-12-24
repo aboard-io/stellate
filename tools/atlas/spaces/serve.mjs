@@ -27,7 +27,10 @@ const TYPES = /** @type {Record<string, string>} */ ({
 
 /** @type {Record<string, { says: string, make: (o: Record<string, string>) => Promise<any> }>} */
 export const SPACES = {
-  repo: { says: '--root <a clone>', make: async o => buildIndex(need(o, 'root')) },
+  repo: { says: '--root <a clone>', make: async o => {
+    const index = await buildIndex(need(o, 'root'));
+    return Object.assign(index, { about: { title: path.basename(path.resolve(o.root)) } });
+  } },
   religions: { says: '--zim <file.zim> --from <the folder of gather.mjs>',
     make: async o => religions({ from: await gathered(o), zim: openZim(need(o, 'zim')) }) },
   time: { says: '--zim <file.zim> --from <the folder of gather.mjs>',
