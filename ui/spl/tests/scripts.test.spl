@@ -1,0 +1,22 @@
+# What holds for every script in the library, whatever it makes.
+
+let kinds = ["effects", "instruments", "racks", "studios", "courses", "lessons", "examples", "songs",
+  "mangles", "clip-mangles", "pictures", "panels", "voices", "stellate-85", "faces", "genres", "scores"]
+
+# every script there is, by its place: effects/wah
+def everything(kinds)
+  let out = []
+  for kind in kinds
+    for name in scripts(kind)
+      push(out, kind + "/" + name)
+    end
+  end
+  return out
+end
+
+test "{path} means the same when it is tidied, and is tidy after" for path in everything(kinds)
+  let text = script(path)
+  let neat = tidied(text)
+  expect meaning(neat) is meaning(text)
+  expect tidied(neat) is neat
+end

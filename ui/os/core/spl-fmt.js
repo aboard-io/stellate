@@ -8,7 +8,10 @@
 
   const RAW_BLOCKS = new Set(['mangle', 'clipmangle', 'panel', 'rack', 'voice']);
   const SPL_BLOCKS = new Set(['effect', 'dsp']);
-  const OPEN_KW = new Set(['if', 'repeat', 'for', 'while', 'def', 'dsp', 'effect', 'oversample']);
+  const OPEN_KW = new Set(['if', 'repeat', 'for', 'while', 'def', 'dsp', 'effect', 'oversample', 'test']);
+  // what an effect says of itself, in words and numbers side by side (control TRIM "Trim" linear -12 0): no sums in them,
+  // so a minus there is a number's own
+  const FACE_LINES = new Set(['control', 'mark', 'scope', 'signal', 'meter', 'picture', 'handle', 'faceplate', 'about']);
   const MID_KW = new Set(['else', 'elif']);
   const BIN_OPS = new Set(['+', '*', '/', '%', '==', '!=', '<', '<=', '>', '>=', '??', '|', '=>', '->']);
   const UNARY_PREV = new Set([',', ':', '=', '(', '[', '{', '?', '|', '..', '..=', '=>', '==', '!=', '<', '<=', '>', '>=', '+', '-', '*', '/', '%', '??', '...']);
@@ -226,8 +229,11 @@
       const pad = unit.repeat(blockLevel + contLevel);
 
       let formattedCode = '';
+      const says = !inRaw && blocks.some(b => b.kind === 'effect') && FACE_LINES.has(first) && toks[1]?.kind !== 'op';
       if (inRaw && !isEnd) {
         formattedCode = trimmed;
+      } else if (says) {
+        formattedCode = toks.reduce((s, t, i) => s + (i && !(toks[i - 1].text === '-') ? ' ' : '') + t.text, '');
       } else if (trimmed) {
         const hasTopPipe = (() => {
           let d = 0;
