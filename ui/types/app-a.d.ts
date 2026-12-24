@@ -615,6 +615,14 @@ interface NotesParts {
 
 interface S88AppApi {
   /** the command that puts a value at a place in the song, and a change made by it (os/app/shell.js) */
+  /** what clip.set takes: each setting's range, or how it is kept */
+  CLIP_SETTINGS: Record<string, [number, number] | 'text' | 'word' | 'list'>;
+  /** a page's loop of bars, for transport.loopBars: null ends it */
+  barLoop?: { on(): boolean; set(loop: any): void };
+  /** the song as a file, where a page makes its own: a floppy, the score that is open, or the project with its recordings */
+  songFile?(kind: 'disk' | 'project' | 'score'): Promise<{ name: string; bytes: Uint8Array; mime: string } | null>;
+  /** the page that can render a song, for song.export (ui/export-page.js) */
+  exporter?: { plan(o: any): { error?: string }; run(o: any): Promise<any>; stop(): void; busy(): boolean };
   commandAt(path: (string | number)[], value: any): [string, Record<string, any>, FrontPlace] | null; editBy(ops: any[], label: string, merge?: string | null, more?: { history?: boolean; played?: boolean; at?: FrontPlace }): boolean;
   // (notes.js)
   selectAfterEdit(c: CommandCtx, ops: Op[], after: number[], target?:number): Op[];
@@ -691,6 +699,14 @@ interface S88AppApi {
   /** an insert the KEY is for: a COMPRESSOR or NOISE GATE's (keyed), or a VOCODER's */
   hasKey(it: { type: string } | null | undefined): boolean;
   insList(s: Song, a: InsWhere): Insert[];
+  /** the first empty place in a list of inserts: an OFF, else past the last */
+  insertFree(list: (Insert | null)[] | null | undefined): number;
+  /** old gear as inserts, by id */
+  AGING: { id: string; units: { type: string; mix: number; p: number[] }[] }[];
+  /** ops that set some of the master's settings */
+  mixOps(s: Song, some: Record<string, unknown>): Op[];
+  /** how SMART MIX is to mix a song: its genre's */
+  smartOpts(song: Song): any;
   insMax(a: InsWhere): number;
   insName(s: Song, a: InsWhere): string; plainBus(name: string, g: number): boolean;
   insOps(s: Song, a: InsWhere, fn: (list: Insert[]) => Insert[]): Op[];
@@ -732,6 +748,7 @@ interface S88AppApi {
   /** a Scala file into the song's tuning or the selected track's */
   tuningTable(t: Tuning | null | undefined, key: number): number[] | null;
   importTuning(where: string): Promise<null>;
+  scalaText(t: Tuning | null | undefined): string;
   /** the sequence a scene plays */
   copyProg(s: Song, p: number): Prog;
   playingChord(p: number): number;
@@ -770,7 +787,7 @@ interface S88AppApi {
   PAGE_NEEDS: Record<string, () => string>;
   U: UiState;
   add(p: ScreenPage): ScreenPage;
-  addTrack(o?: NonNullable<Init>): void;
+  addTrack(o?: NonNullable<Init>, how?: { label?: string; apart?: boolean }): void;
   canRedo(): boolean;
   canUndo(): boolean;
   chart(): TransportState;

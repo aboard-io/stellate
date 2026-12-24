@@ -15,7 +15,6 @@ preset.load for="fx" slot=0 name="Small hall"
 preset.load for="fx" slot=2 name="Long hall"
 # Keep the answering echo on bus B between the two halls.
 fx.type k=1 value=5
-fx.sync k=1
 fx.div k=1 value=3
 fx.ret k=1 value=60
 fx.param k=1 j=0 value=50

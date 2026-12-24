@@ -669,9 +669,9 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       ui.timeBars=a.bars;
       ui.timelineStart=a.bars ? Math.max(0,Math.floor(bar-a.bars/2)) : 0;
     } },
-  { id:'vid.timeMenu',args:{open:'fn?'},label:'ZOOM',icon:'caret',tip:'Choose how many bars to show',gen:()=>({}),run:(c,a)=>a.open?.() },
-  { id:'vid.scenes',args:{open:'fn?'},label:'SCENES',icon:'filmMotion',tip:'Open a picture or start a new scene',gen:()=>({}),run:(c,a)=>a.open?.() },
-  { id:'vid.more',args:{open:'fn?'},label:'MORE',icon:'caret',tip:'Clip storage, cue list, generator settings and broadcast tools',gen:()=>({}),run:(c,a)=>a.open?.() },
+  { id:'vid.timeMenu',screen: 'It opens a list on the page', args:{open:'fn?'},label:'ZOOM',icon:'caret',tip:'Choose how many bars to show',gen:()=>({}),run:(c,a)=>a.open?.() },
+  { id:'vid.scenes',screen: 'It opens a list on the page', args:{open:'fn?'},label:'SCENES',icon:'filmMotion',tip:'Open a picture or start a new scene',gen:()=>({}),run:(c,a)=>a.open?.() },
+  { id:'vid.more',screen: 'It opens a list on the page', args:{open:'fn?'},label:'MORE',icon:'caret',tip:'Clip storage, cue list, generator settings and broadcast tools',gen:()=>({}),run:(c,a)=>a.open?.() },
   { id: 'vid.view', args: { value: 'int' }, label: 'VID VIEW', noIcon: 'a choice', tip: (c, a) => a.value != null ? 'Show ' + vid.viewLabel(vid.VIEWS[Host.clamp(a.value | 0, 0, NV - 1)]) : 'Choose a video view',
     get: () => vid.ui().view | 0, gen: (c, r) => ({ value: rnd(r, NV) }), run: (c, a) => { vid.ui().view = Host.clamp(a.value | 0, 0, NV - 1); } },
   // TYPE CARTRIDGE 1 (43.13): in or out of the card's slot (the machine's, not the song's)
@@ -726,7 +726,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
   { id: 'vid.karaBars', args: {}, label: 'PITCH BARS', noIcon: 'its name', tip: 'The singer\'s notes as bars by pitch, over the lines', on: c => !!vid.kara((c || C.ctx()).s).bars, gen: () => ({}),
     run: c => vid.karaOps(c.s, 'bars', vid.kara(c.s).bars ? 0 : 1) },
   // SING ALONG (43.21): the microphone (the host's) against the singer's notes: a live line on the pitch bars, a score
-  { id: 'vid.karaSing', needs: c => vid.kara(c.s).on ? null : ['vid.kara', {}], args: {}, label: 'SING ALONG', icon: 'singer', tip: 'Sing into the microphone: your pitch as a line on the bars, and a score',
+  { id: 'vid.karaSing', screen: 'It listens to a microphone', needs: c => vid.kara(c.s).on ? null : ['vid.kara', {}], args: {}, label: 'SING ALONG', icon: 'singer', tip: 'Sing into the microphone: your pitch as a line on the bars, and a score',
     when: c => !!vid.kara(c.s).on, on: () => !!vid.singing(), gen: () => ({}), run: () => vid.sing(!vid.singing()) },
   { id: 'vid.karaFrom', args: { value: 'int' }, label: 'SINGER', noIcon: 'a choice', tip: 'The track whose words the lines show', get: c => vid.kara(c.s).t + 1,
     gen: (c, r) => ({ value: rnd(r, c.s.tracks.length + 1) }), run: (c, a) => vid.karaOps(c.s, 't', Host.clamp((a.value | 0) - 1, -1, c.s.tracks.length - 1)) },

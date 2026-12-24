@@ -41,7 +41,25 @@ const PF = /** @type {Record<string, [string, number, number, number, string]>} 
   c: ['CURVE', -100, 100, 0, 'The bend into this point: up fast, or slow'],
 });
 const where3 = (/** @type {CommandArgs} */ a) => a.where === 'op' || a.where === 'menv'; // (a TABLE's MORPH envelope stays A D S R)
+/** the shapes an envelope can be drawn as @type {Record<string, Partial<Env>>} */
+A.MSEG_SHAPES = {
+  pluck:  { pts: [[8, 100, -40], [260, 12, -55], [480, 0, -35]], sus: -1, ls: -1, le: -1, loop: 'NONE', r: 300 },
+  swell:  { pts: [[1800, 100, -25], [2200, 68, 15], [3500, 0, -30]], sus: 1, ls: -1, le: -1, loop: 'NONE', r: 4200 },
+  tail30: { pts: [[40, 100, -50], [2500, 72, -10], [8000, 42, -15], [19000, 0, -35]], sus: 1, ls: -1, le: -1, loop: 'NONE', r: 28000 },
+  pulse:  { pts: [[10, 100, 0], [180, 15, -45], [10, 100, 0], [180, 15, -45], [320, 0, -20]], sus: -1, ls: 0, le: 2, loop: 'REPEAT', r: 450 },
+  bounce: { pts: [[10, 100, -30], [240, 0, 50], [180, 72, -30], [200, 0, 50], [140, 46, -30], [220, 0, 0]], sus: -1, ls: -1, le: -1, loop: 'NONE', r: 220 },
+  stair:  { pts: [[15, 100, -85], [320, 70, -85], [320, 42, -85], [320, 18, -85], [450, 0, 0]], sus: -1, ls: -1, le: -1, loop: 'NONE', r: 380 },
+};
 C.defs('global', [
+  // an envelope, whole or some of it: a drag on its picture moves two at once. A field given as null goes
+  { id: 'env.put', args: { where: 'str', k: 'int', env: 'obj' }, writes: ['tracks'], label: (c, a) => (a.where === 'menv' ? 'MOD' : 'ABCD'[a.k | 0]) + ' ENVELOPE', noIcon: 'drawn', when: (c, a) => where3(a) && !!a.env && (a.where === 'menv' ? !!O.get(c.s, A.soundPath(c)) : !!A.soundOp(c, a.k)),
+    whyNot: 'There is no envelope there', tip: 'Set an envelope whole: its times, or its points', gen: (c, r) => ({ where: 'menv', k: 0, env: { a: rnd(r, 400), d: 100 + rnd(r, 900) } }),
+    run: (c, a) => { const e = /** @type {any} */ (envOf(c, a)), next = Object.assign({}, e || {}, O.clone(a.env)); for (const k of Object.keys(next)) if (next[k] == null) delete next[k]; return O.equal(e, next) ? [] : [O.set(envPath(c, a), next)]; } },
+  // drawn as points to a shape there is (none: A D S R again)
+  { id: 'env.shape', args: { where: 'str', k: 'int', shape: 'str?' }, writes: ['tracks'], label: (c, a) => a.shape ? 'MSEG ' + String(a.shape).toUpperCase() : 'ADSR MODE', noIcon: 'its label', when: (c, a) => where3(a) && (!a.shape || !!A.MSEG_SHAPES[a.shape]) && (a.where === 'menv' || !!A.soundOp(c, a.k)),
+    whyNot: (c, a) => 'A shape is one of ' + Object.keys(A.MSEG_SHAPES).join(', '), tip: 'Draw the envelope as one of the ready shapes', gen: (c, r) => ({ where: 'menv', k: 0, shape: Object.keys(A.MSEG_SHAPES)[rnd(r, 6)] }),
+    run: (c, a) => { const e = /** @type {any} */ (O.clone(envOf(c, a) || {})), base = Object.assign({ a: 4, d: 300, s: a.where === 'menv' ? 0 : 80, r: 250 }, e); for (const k of ['pts', 'sus', 'ls', 'le', 'loop']) delete base[k];
+      return [O.set(envPath(c, a), Object.assign(base, a.shape ? O.clone(A.MSEG_SHAPES[a.shape]) : {}))]; } },
   { id: 'env.mseg', args: { where: 'str', k: 'int' }, label: 'MSEG', short: 'MSEG', noIcon: 'its label', when: (c, a) => where3(a) && !!envOf(c, a), on: isMseg,
     tip: (c, a) => isMseg(c, a) ? 'Back to A D S R' : 'Draw the envelope as points: curves, a loop', gen: genEnv,
     run: (c, a) => editEnv(c, a, e => ptsOf(e).length ? { pts: undefined, sus: undefined, ls: undefined, le: undefined, loop: undefined, inv: undefined }
@@ -66,7 +84,7 @@ C.defs('global', [
     on: (c, a) => { const e = /** @type {any} */ (envOf(c, a) || {}); return e[key] != null && e[key] >= 0 && e[key] === pickOf(a, ptsOf(envOf(c, a)).length); },
     tip, gen: genEnv,
     run: (c, a) => { const e = /** @type {any} */ (envOf(c, a)), i = pickOf(a, ptsOf(e).length); return editEnv(c, a, () => ({ [key]: e[key] === i ? -1 : i })); } }))),
-  { id: 'menu.mseg', args: { open: 'fn?' }, label: 'EDIT THE MSEG', short: 'EDIT', noIcon: 'its label', tip: 'Add or remove a point, the sustain, the loop, invert', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
+  { id: 'menu.mseg', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'EDIT THE MSEG', short: 'EDIT', noIcon: 'its label', tip: 'Add or remove a point, the sustain, the loop, invert', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'env.loop', args: { where: 'str', k: 'int' }, label: 'LOOP', short: 'LOOP', noIcon: 'a choice', when: (c, a) => where3(a) && isMseg(c, a),
     tip: 'Repeat from START to END, go back and forth, or hold at the last point',
     value: { path: (c, a) => envPath(c, a).concat('loop'), show: v => Math.max(0, A.MSEG_LOOPS.indexOf(v || 'NONE')), unshow: i => A.MSEG_LOOPS[i] || 'NONE', choices: () => A.MSEG_LOOPS },

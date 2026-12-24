@@ -661,6 +661,20 @@ E.resizeSub = (s, t, p, k, r, top = 127) => {
   rebase(u, r).forEach(x => { if (corner || x.dropped) ops.push(O.set(at.concat('vars', x.v, 'notes'), x.notes)); });
   return ops;
 };
+// a SUB resized with its notes fitted to its new length, those of every variant: 'tile' repeats them along it, 'stretch' spreads them
+E.refitSub = (s, t, p, k, r, top = 127, how = 'tile') => {
+  const q = s.tracks[t].patterns[p], u = (q.subs || [])[k], ops = E.resizeSub(s, t, p, k, r, top); if (!u || !ops.length || r.len === u.len || TYPES.of(u).own) return ops;
+  if (how === 'tile' && r.len < u.len) return ops;
+  const q1 = O.applyAll(s, ops).tracks[t].patterns[p], u1 = /** @type {Sub} */ ((q1.subs || [])[k]), by = r.len / u.len;
+  /** the notes of a box, counted from its first step @param {Note[]} was as they were @param {Note[]} now after the resize */
+  const fit = (was, now) => how === 'stretch' ? was.filter(n => n.n >= 0 && n.n <= r.hi - r.lo).map(n => { const at = Math.min(r.len - 1, Math.max(0, Math.round(n.s * by))); return Object.assign({}, n, { s: at, l: Math.max(1, Math.min(r.len - at, Math.round((n.l || 1) * by))) }); })
+    : Array.from({ length: Math.ceil(r.len / u.len) }, (_, i) => now.filter(n => n.s < u.len && n.s + i * u.len < r.len).map(n => Object.assign({}, n, { s: n.s + i * u.len, l: Math.min(n.l || 1, r.len - n.s - i * u.len) }, i ? { id: 0, lines: [] } : {}))).flat();
+  const rel = (/** @type {Note[]} */ ns, /** @type {Sub} */ b) => ns.filter(n => E.subInside(b, n)).map(n => Object.assign({}, n, { s: n.s - b.s, n: n.n - r.lo }));
+  const goes = (/** @type {Note} */ n) => E.subInside(u1, n) || how === 'stretch' && E.subInside(u, n) && n.n >= r.lo && n.n <= r.hi;
+  ops.push(O.set(NP(t, p), q1.notes.filter(n => !goes(n)).concat(fit(rel(q.notes, u), rel(q1.notes, u1)).map(n => Object.assign(n, { s: n.s + r.s, n: n.n + r.lo })))));
+  u1.vars.forEach((v, i) => { if (i !== (u1.sel || 0)) ops.push(O.set(SP(t, p).concat(k, 'vars', i, 'notes'), fit((u.vars[i].notes || []).map(n => Object.assign({}, n, { n: n.n + u.lo - r.lo })), v.notes || []))); });
+  return ops;
+};
 E.moveSub = (s, t, p, k, to, top = 127) => {
   const q = s.tracks[t].patterns[p], u = (q.subs || [])[k]; if (!u) return [];
   const r = { s: to.s, len: u.len, lo: to.lo, hi: to.lo + u.hi - u.lo };

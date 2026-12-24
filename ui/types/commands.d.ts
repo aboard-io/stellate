@@ -55,6 +55,8 @@ interface CommandSpec {
   writes?: string[];
   /** the one place in the song its run sets, or a list where its arguments choose (C.placeOf): 'tracks.$t.kit.$pad.pan', $name an argument, @track what is in front */
   place?: string | string[];
+  /** it needs a page (a list it opens, a picture it draws on): why, in words. Without it a command runs with no screen */
+  screen?: string;
   /** the argument that is the value put there, where it is not `value` */
   placeArg?: string;
   /** it takes no value: it turns its place over (its `on` tells which way it is) */
@@ -112,6 +114,14 @@ interface S88CApi {
   itemOpts(id: string, args?: CommandArgs): Record<string, any>;
   describe(id: string, args?: CommandArgs): ControlDesc;
   act(id: string, args?: CommandArgs, value?: any): any;
+  /** say what arguments are, by name: 'scene.prog.k' one command's, 'scene.k' a family's, 'k' any one's */
+  about(table: Record<string, CommandArgAbout>): void;
+  /** what a command takes, each argument whole */
+  argsOf(id: string, args?: CommandArgs, o?: { now?: boolean }): CommandArg[];
+  /** a command whole; now: false leaves out its value and whether it can run */
+  info(id: string, args?: CommandArgs, o?: { now?: boolean }): CommandInfo;
+  /** every command whole, or those that match; screen: false leaves out those that need a page */
+  graph(o?: { match?: string; family?: string; page?: string; now?: boolean; screen?: boolean }): CommandInfo[];
   keyOf(e: KeyboardEvent | { key?: string; metaKey?: boolean; ctrlKey?: boolean; altKey?: boolean; shiftKey?: boolean }): string;
   forKey(key: string, page?: string): CommandSpec | null;
   key(e: KeyboardEvent): boolean;
@@ -127,6 +137,12 @@ interface S88CApi {
   lint(): string[];
 }
 
+/** what an argument is (C.about): of names what an index counts */
+interface CommandArgAbout { tip?: Lazy<string>; min?: Lazy<number>; max?: Lazy<number>; step?: number; unit?: string; choices?: Lazy<any[]>; of?: string }
+/** an argument, whole: a choice is { value, label } or a word; now is its value, for `value` */
+interface CommandArg { name: string; type: string; optional?: boolean; tip?: string; min?: number; max?: number; step?: number; unit?: string; choices?: any[]; of?: string; now?: any; def?: any }
+/** a command, whole (C.info, C.graph; docs/GRAPH.md) */
+interface CommandInfo { id: string; family: string; page: string; kind: ControlDesc['kind']; label: string; tip: string; icon?: string; keys?: string[]; args: CommandArg[]; /** the arguments its value and `enabled` are told for, where it must be given some */ example?: CommandArgs; writes?: string[]; needs?: string[]; asks?: 'confirm' | 'prompt'; screen?: string; value?: any; text?: string; on?: boolean; enabled?: boolean; why?: string }
 /** one control as data, for any surface (C.describe) */
 interface ControlDesc {
   id: string; args: CommandArgs; kind: 'action' | 'toggle' | 'number' | 'choice' | 'text' | 'ask';

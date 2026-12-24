@@ -10,7 +10,13 @@
 //     its when, if it has one as well), writes?: ['tracks.*.patterns'] (its effects: the song paths its ops may change),
 //     args: { name: type } (what it may be given: 'int', 'num', 'bool', 'str', 'fn', 'obj', 'list', 'null' or 'any', several
 //     joined by '|', '?' at the end when it may be left out; a value command's value, and a prompt's answer, are
-//     declared by the value and the prompt, never here). C.exec checks what it is given against it }
+//     declared by the value and the prompt, never here). C.exec checks what it is given against it,
+//     place?: 'tracks.$t.level' (the one place in the song it sets, its arguments and the front's by name: a write there by
+//     path, A.editBy, finds the command by it), toggles?: true (it turns that place over, and takes no value),
+//     placeArg?: 'v' (the argument that is the value, when it is not value),
+//     screen?: 'why' (it needs a page: what cannot run in tests/headless.js says so) }
+// The registry is the graph of what STELLATE can do. C.graph() and C.info(id, args) read it whole, for an interface to be made
+// from; C.about says what arguments are (ui/os/app/args.js); C.front and C.exec's o.at say what a command acts on: docs/GRAPH.md
 // Widgets name a command (a button by {cmd, args}, C.bind(cmd, args) for a value); their label, icon and
 // tooltip come from here. A key goes to the command of the page first, then the everywhere ones. Commands are pages'
 // too: each page's file registers its own with C.defs. Defines window.S88C.
@@ -424,7 +430,7 @@ C.describe = (id, args = {}) => {
   const d = { id, args, label: safe(() => call(c.label, ctx, args, ''), id), short: c.short != null ? safe(() => call(c.short, ctx, args), undefined) : undefined,
     icon: safe(() => call(c.icon, ctx, args), undefined), tip: safe(() => C.tipOf(id, args), ''), keys: c.keys || [], page: c.scope };
   if (cv) {
-    const r = C.range(id, args), v = safe(() => C.getValue(id, args), r.def), shown = cv.show ? cv.show(v) : v;
+    const r = safe(() => C.range(id, args), {}), v = safe(() => C.getValue(id, args), r.def), shown = cv.show ? cv.show(v) : v;
     const opts = cv.choices ? safe(() => cv.choices(ctx, args), null) : r.opts;
     const name = (/** @type {any} */ o) => o && typeof o === 'object' ? o.label : String(o), fmt = cv.fmtOf ? safe(() => cv.fmtOf(ctx, args), null) : cv.fmt; // (fmtOf: a command of many values, each its own way to read)
     Object.assign(d, { value: shown, def: r.def });
@@ -445,6 +451,52 @@ C.describe = (id, args = {}) => {
   d.enabled = C.when(id, cur, ctx);
   if (!d.enabled) d.why = C.whyNot(id, cur) || C.needsOf(id).join(', ');
   return d;
+};
+// ======================================================================= the whole graph, to be read (docs/GRAPH.md)
+// What an argument is, in words and as a range, by its name: 'scene.prog.k' for one command's, 'scene.k' for a family's, 'k' for any.
+// { tip, min, max, step, unit, choices, of } each a value or a function of (ctx, args); of: what an index counts, 'tracks'
+// (ui/os/app/args.js holds the shared ones; a page's own commands add theirs with C.about)
+/** @type {Map<string, CommandArgAbout>} */ const ABOUT = new Map();
+C.about = table => { for (const k in table) ABOUT.set(k, table[k]); };
+const aboutOf = (/** @type {string} */ id, /** @type {string} */ k) => { const w = id.split('.'); for (let i = w.length; i >= 0; i--) { const x = ABOUT.get(w.slice(0, i).concat(k).join('.')); if (x) return x; } return null; };
+/** @type {S88CApi['argsOf']} */
+C.argsOf = (id, args = {}, o = {}) => {
+  const c = cmd(id), ctx = C.ctx(), safe = (/** @type {() => any} */ f) => { try { return f(); } catch (e) { return undefined; } };
+  const spec = /** @type {Record<string, string>} */ (Object.assign({}, c.args));
+  if (c.value && !spec.value) spec.value = 'any'; if (c.prompt && !spec.value) spec.value = 'str';
+  return Object.entries(spec).map(([name, type]) => {
+    /** @type {any} */ const x = { name, type: type.replace(/\?$/, ''), optional: /\?$/.test(type) || undefined }, about = aboutOf(id, name);
+    if (about) for (const [k, v] of Object.entries(about)) { if (o.now === false && k !== 'tip' && k !== 'choices' && typeof v === 'function') continue; const y = safe(() => call(v, ctx, args)); if (y != null) x[k] = y; }
+    if (name === 'value' && (c.value || c.get || c.range)) {
+      const d = safe(() => C.describe(id, args)) || {}, cd = /** @type {any} */ (c);
+      if (cd.value) x.type = typeof safe(() => C.getValue(id, args)) === 'string' ? 'str' : 'num';
+      const cv = cd.value, raw = cv && cv.choices ? safe(() => cv.choices(ctx, args)) : cv ? safe(() => C.range(id, args).opts) : cd.opts ? safe(() => /** @type {any} */ (c).opts(ctx, args)) : null;
+      // (a choice as the command takes it: a word, or its place in the list)
+      if (raw && raw.length) x.choices = raw.map((/** @type {any} */ o, /** @type {number} */ i) => { const l = o && typeof o === 'object' ? o.label : String(o); return { value: cv ? (cv.unshow ? safe(() => cv.unshow(i)) : x.type === 'str' ? l : i) : o && typeof o === 'object' && 'value' in o ? o.value : i, label: l }; });
+      else for (const k of ['min', 'max', 'step']) if (d[k] != null && x[k] == null) x[k] = d[k];
+      const now = safe(() => (cv ? C.getValue(id, args) : cd.get ? /** @type {any} */ (c).get(ctx, args) : undefined)); if (o.now !== false && now !== undefined && (typeof now !== 'object' || now === null)) x.now = now;
+      if (d.def != null && typeof d.def !== 'object') x.def = d.def;
+      if (!x.unit && d.kind === 'number' && typeof d.text === 'string') { const u = /^[-+]?[\d.,]+\s*(dB|Hz|kHz|ms|s|%|st|ct|BPM|bpm|\u00b0)$/.exec(d.text.trim()); if (u) x.unit = u[1]; }
+    }
+    return x;
+  });
+};
+// (a command that must be told something is shown as an example of it would be: the walk's own arguments, the same each time)
+const exampleOf = (/** @type {CommandSpec} */ c) => { if (!c.gen || !Object.entries(c.args || {}).some(([k, t]) => k !== 'value' && !/\?$/.test(t))) return null; let n = 7; try { return c.gen(C.ctx(), () => { n = (n * 16807) % 2147483647; return n / 2147483647; }); } catch (e) { return null; } };
+/** one command, whole: what it is, what it takes, what it writes, and (now) its value and whether it can run @type {S88CApi['info']} */
+C.info = (id, given, o = {}) => {
+  const c = /** @type {any} */ (cmd(id)), args = given || exampleOf(c) || {}, d = C.describe(id, args), writes = c.writes || (c.value || c.place ? C.placeOf(id) : undefined);
+  /** @type {any} */ const x = { id, family: id.split('.')[0], page: c.scope, kind: d.kind, label: d.label, tip: d.tip, icon: d.icon, keys: d.keys.length ? d.keys : undefined, example: given || !Object.keys(args).length ? undefined : args, args: C.argsOf(id, args, o),
+    writes, needs: C.needsOf(id).length ? C.needsOf(id) : undefined, asks: c.confirm ? 'confirm' : c.prompt ? 'prompt' : undefined, screen: c.screen };
+  if (o.now !== false) Object.assign(x, { value: d.value, text: d.text, on: d.on, enabled: d.enabled, why: d.why });
+  for (const k in x) if (x[k] === undefined) delete x[k];
+  return x;
+};
+/** the graph: every command, or those of a page, a family or whose id, name or words match @type {S88CApi['graph']} */
+C.graph = (o = {}) => {
+  const q = String(o.match || '').toLowerCase().trim();
+  return C.all().filter(c => (!o.family || c.id.split('.')[0] === o.family) && (!o.page || c.scope === o.page) && (o.screen !== false || !(/** @type {any} */ (c)).screen))
+    .map(c => C.info(c.id, undefined, { now: o.now })).filter(x => !q || (x.id + ' ' + x.label + ' ' + x.tip).toLowerCase().includes(q));
 };
 // and to act on it: run it, with a value for a value control (what a surface's control gives back)
 C.act = (id, args = {}, value) => {

@@ -165,7 +165,7 @@ function prepare(c,f,reuse=false) {
   return {entry,index,ops:[O.set(['micro'],list.concat([entry]))]};
 }
 C.defs('design', [
-  { id: 'design.studioMenu', args: { open: 'fn?' }, label: 'STUDIOS', icon: 'folder', tip: 'Studio tools and pieces', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
+  { id: 'design.studioMenu', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'STUDIOS', icon: 'folder', tip: 'Studio tools and pieces', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'design.studio', args: { name: 'str?', card: 'int?', tool: 'int?' }, label: (c, a) => { const f = toolAt(a); return f ? f.name : 'A STUDIO\'S TOOL'; }, icon: 'link',
     when: (c, a) => !!toolAt(a) && progs(c.s).length < 64, whyNot: c => progs(c.s).length >= 64 ? '64 designs at most' : 'No such tool on the cards',
     tip: (c, a) => { const f = toolAt(a); return f ? f.tip : 'Studio tool'; },

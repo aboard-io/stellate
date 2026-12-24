@@ -91,7 +91,7 @@ C.defs('chip', [
     run: c => { Host.say('A chip for ' + (patchOf(c).name || 'the sound')); return [O.set(CP(c), newChip())]; } },
   { id: 'chip.remove', args: {}, label: 'REMOVE THE CHIP', short: 'REMOVE', icon: 'del', requires: ['chip.on'], needs: needChip, tip: 'Take the chip off: the sound plays as before', gen: () => ({}),
     run: c => { Host.say('The chip is off'); return [O.set(CP(c), undefined)]; } },
-  { id: 'menu.chipStart', args: { open: 'fn?' }, label: 'STARTS', short: 'STARTS', icon: 'star', tip: 'Start from a program: arps, sweeps, drums, the buzzer', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
+  { id: 'menu.chipStart', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'STARTS', short: 'STARTS', icon: 'star', tip: 'Start from a program: arps, sweeps, drums, the buzzer', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'chip.start', args: { name: 'str' }, label: (c, a) => a.name || 'A START', icon: 'star', when: (c, a) => !!STARTS.find(p => p.name === a.name),
     tip: (c, a) => (STARTS.find(p => p.name === a.name) || { tip: 'A chip program' }).tip, gen: (c, r) => ({ name: STARTS[rnd(r, STARTS.length)].name }),
     run: (c, a) => {

@@ -19,7 +19,7 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
   - `sync()`: edits made in place become ops.
   - `fromEngine(ops)` and `engineSong(song)`.
   - `listeners`.
-- **`S88Edits`**: the song's larger edits, as ops.
+- **`S88Edits`, `S88Clips`**: the song's larger edits, as ops.
   - Tracks, patterns, scenes, sections, subs, variants, mangles, lanes and notes, e.g. `addTrack`, `removeTrack`,
     `moveSection`, `addSub` ...
   - `keyRemap`: a hook the desk's logic fills, for a key's remap when tracks move.

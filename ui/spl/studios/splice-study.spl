@@ -25,7 +25,7 @@ end
 
 # ---- the order changed (3 1 4 2), laid out with air between, and the third piece turned round
 for k in [2, 0, 3, 1] as place
-  audio.move k=k at=place * 8
+  clip.move k=k at=place * 8
 end
 audio.clip k=3
 audio.edit op="REVERSE"

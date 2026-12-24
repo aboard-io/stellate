@@ -95,7 +95,7 @@ function cleanPoints(pts) {
   const sorted = (pts || []).map(p => ({
     bar: Math.max(0, +(Number(p.bar) || 0).toFixed(2)),
     val: clamp(+(Number(p.val) || 0).toFixed(3), 0, 1),
-    curve: CURVES.includes(String(p.curve || 'linear')) ? String(p.curve) : 'linear',
+    curve: CURVES.includes(String(p.curve)) ? String(p.curve) : 'linear',
   })).sort((a, b) => a.bar - b.bar);
   /** @type {AutoPoint[]} */
   const out = [];
@@ -267,18 +267,20 @@ C.defs('arrange', [
     run: (c, a) => {
       state.showArrange = a.on != null ? !!a.on : !state.showArrange;
     } },
-  { id: 'auto.add', args: { track: 'int?', param: 'str?', label: 'str?' }, label: '+ AUTO LANE', icon: 'plus',
+  { id: 'auto.add', args: { track: 'int?', param: 'str?', module: 'str?', label: 'str?', lo: 'num?', hi: 'num?', name: 'str?', points: 'list?' }, label: '+ AUTO LANE', icon: 'plus',
     tip: 'Add a new arrangement-spanning automation lane',
     when: () => lanes().length < LANES_MAX, whyNot: () => 'A song holds ' + LANES_MAX + ' automation lanes at most',
     gen: () => ({ track: U.track | 0, param: 'cutoff' }),
     run: (c, a) => {
       const t = a.track != null ? clamp(a.track | 0, 0, Math.max(0, M.song.tracks.length - 1)) : (U.track | 0);
       const p = String(a.param || 'cutoff');
-      const target = { track: t, param: p, label: a.label ? String(a.label) : '' };
+      const target = /** @type {any} */ ({ track: t, param: p, label: a.label ? String(a.label) : '' }); // (lo and hi: what 0 and 1 of the lane are)
+      if (a.module) target.module = a.module; // (master, bus or send: the song's own, not the track's)
+      if (a.lo != null) target.lo = a.lo; if (a.hi != null) target.hi = a.hi;
       const hit = findLane(target); // (one lane a target: two would fight over it)
       if (hit) { state.selId = hit.lane.id; state.showArrange = true; return Host.say(laneName(target) + ' has a lane already'); }
       const list = lanes().slice(), id = newId();
-      list.push({ id, name: laneName(target), target, mode: 'override', on: 1, points: presetPoints('RISE') });
+      list.push({ id, name: String(a.name || laneName(target)).slice(0, 24), target, mode: 'override', on: 1, points: cleanPoints(a.points && a.points.length ? a.points : presetPoints('RISE')) });
       state.selId = id;
       state.showArrange = true;
       return [O.set(['automation'], list)];
@@ -304,7 +306,7 @@ C.defs('arrange', [
     when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => 'No such automation lane', gen: () => null,
     run: (c, a) => editLane(String(a.id), l => {
       const pts = (l.points || []).slice();
-      const pt = { bar: clamp(Number(a.bar) || 0, 0, totalBars()), val: clamp(Number(a.val) || 0, 0, 1), curve: a.curve ? String(a.curve) : 'linear' };
+      const pt = { bar: clamp(Number(a.bar) || 0, 0, 9999), val: clamp(Number(a.val) || 0, 0, 1), curve: a.curve ? String(a.curve) : 'linear' };
       if (a.index != null && pts[a.index | 0]) {
         pt.curve = a.curve ? String(a.curve) : (pts[a.index | 0].curve || 'linear');
         pts[a.index | 0] = pt;
@@ -313,6 +315,9 @@ C.defs('arrange', [
       }
       return Object.assign(l, { points: cleanPoints(pts) });
     }) },
+  { id: 'auto.points', args: { id: 'str', points: 'list' }, label: 'DRAW THE CURVE', icon: 'pencil', tip: 'Every point of this automation curve at once, each a bar and a value from 0 to 1',
+    when: (c, a) => lanes().some(l => l.id === a.id) && a.points.length > 0 && a.points.length <= 256, whyNot: (c, a) => lanes().some(l => l.id === a.id) ? 'A curve has 1 to 256 points' : 'No such automation lane', gen: () => null,
+    run: (c, a) => editLane(String(a.id), l => Object.assign(l, { points: cleanPoints(a.points) })) },
   { id: 'auto.pointDel', args: { id: 'str', index: 'int' }, label: 'DELETE POINT', icon: 'trash', tip: 'Delete a breakpoint from this automation curve',
     when: (c, a) => { const l = lanes().find(q => q.id === a.id); return !!l && l.points.length > 1; }, whyNot: () => 'Cannot delete last point', gen: () => null,
     run: (c, a) => editLane(String(a.id), l => {

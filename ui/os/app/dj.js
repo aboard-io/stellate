@@ -192,7 +192,7 @@ const ready = (/** @type {unknown} */ c, /** @type {any} */ a) => isReady(a);
 const why = (/** @type {unknown} */ c, /** @type {any} */ a) => !isDeck(a) ? 'Deck A or B' : D.decks[a.deck].state === 'LOADING' ? 'Still loading' : 'Load a song on this deck first';
 const AB = (/** @type {any} */ a) => 'AB'[a.deck] || '';
 C.defs('global', [ // (global: the DJ page runs them, and so does the DJ training, on STUDIOS)
-  { id: 'menu.djLoad', args: { deck: 'int', open: 'fn?' }, label: 'LOAD', icon: 'open', tip: (c, a) => 'Choose a song for deck ' + AB(a), when: deckOk, whyNot: why, gen: (c, r) => ({ deck: Math.floor(r() * 2) }), run: (c, a) => { if (a.open) a.open(); } },
+  { id: 'menu.djLoad', screen: 'It opens a list on the page', args: { deck: 'int', open: 'fn?' }, label: 'LOAD', icon: 'open', tip: (c, a) => 'Choose a song for deck ' + AB(a), when: deckOk, whyNot: why, gen: (c, r) => ({ deck: Math.floor(r() * 2) }), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'dj.load', args: { deck: 'int', genre: 'str' }, label: 'LOAD', icon: 'open', tip: (c, a) => 'Load ' + (a.genre || 'this song') + ' on deck ' + AB(a), when: deckOk, whyNot: why, gen: (c, r) => ({ deck: Math.floor(r() * 2), genre: 'HOUSE' }),
     run: (c, a) => { load(a.deck, String(a.genre || '')); } },
   { id: 'dj.play', args: { deck: 'int' }, label: (c, a) => D.decks[a.deck] && D.decks[a.deck].playing ? 'STOP' : 'PLAY', icon: 'play', on: (c, a) => !!D.decks[a.deck] && D.decks[a.deck].playing,

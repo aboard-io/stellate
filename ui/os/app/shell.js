@@ -38,6 +38,15 @@ A.padMix = (tr,k) => {
   return {mute,solo,off,status,icon:mute?'mixMute':solo?'mixSolo':null};
 };
 const drumTracks = (/** @type {Song} */ s) => s.tracks.map((t, i) => t.mode === 3 ? i : -1).filter(i => i >= 0);
+// ---- the kinds of track there are to add, each with the sound it starts from
+const startLfos = () => [{}, { shape: 7 }, {}].map(o => M.lfo(Object.assign({ div: M.LFO_DIVS.indexOf('1/4') }, o)));
+/** @type {Record<string, { tip: string, make: (s: Song, n: number) => any }>} */
+const KINDS = {
+  KEYS: { tip: 'a grand piano', make: (s, n) => ({ name: 'TRACK ' + n, mode: 0, level: 80, patch: M.patch({ name: 'GRAND PIANO', algo: 0, lfo: startLfos() }) }) },
+  DRUMS: { tip: 'the drum kit the song has, or eight pads', make: (s, n) => { const has = s.tracks.find(t => t.mode === 3 && t.kit); return Object.assign({ name: 'DRUMS ' + n, mode: 3, level: 90 }, has ? { kit: A.clone(has.kit) } : {}); } },
+  VOICE: { tip: 'a singer, and words to sing', make: (s, n) => ({ name: 'VOX-ML ' + n, mode: 0, level: 84, lyric: 'la ah oh ee', patch: M.patch({ name: 'VOX-ML ' + n, algo: 11, filter: 0, cut: 127, width: 40, lfo: startLfos(),
+    ops: [M.op({ type: 'VOICE', engine: 4, voiceType: 1, style: 1, choir: 1, level: 100, diction: 78, effort: 60, singRing: 24, env: { a: 10, d: 400, s: 88, r: 280 } })] }) }) },
+};
 C.need('tracks.room', c => c.s.tracks.length < A.maxTracks(), 'room for another track');
 C.need('tracks.more', c => c.s.tracks.length > 1, 'more than one track');
 const padOk = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!c.s.tracks[a.t] && c.s.tracks[a.t].mode === 3 && Number.isInteger(a.pad) && a.pad >= 0 && a.pad < M.padsOf(c.s.tracks[a.t]);
@@ -75,6 +84,12 @@ const CUBE_KEY = 's88.cubes';
 /** @type {Record<string, string>} */
 const CUBE_VIEWS = { wire: 'a wire cube you turn by dragging', slices: 'three flat faces, a point to drag in each', frames: 'what each corner holds, laid flat', ribbon: 'what the path reads, in time', torus: 'a wrapped plane tiled, its edges joined' };
 try { Object.assign(U.cubeView, JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(CUBE_KEY)) || '{}') || {}); } catch (e) { /* private mode */ }
+/** the song's playhead at a bar, stopped or playing @param {number} [bar] */
+const goBar = bar => { if (M.start) M.start(); if (M.flush) M.flush(); if (M.transport) M.transport.mode = M.song.sections.length ? 'SONG' : 'PATTERN'; if (bar != null && M.locate) M.locate({ bar: Math.max(0, bar) }); };
+// notes heard for a moment: the last ones let go before the next chord, so that they do not pile up
+/** @type {(() => void) | null} */ let letGo = null;
+/** @param {number} t @param {number[]} notes @param {number} ms @param {number} vel */
+const hear = (t, notes, ms, vel) => { if (letGo && notes.length > 1) letGo(); if (!M.noteOn || !M.noteOff) return; if (M.start) M.start(); for (const n of notes) M.noteOn(t, n, vel); let on = true; const off = () => { if (!on) return; on = false; for (const n of notes) M.noteOff(t, n); if (letGo === off) letGo = null; }; if (notes.length > 1) letGo = off; setTimeout(off, ms); };
 C.defs('global', [
   { id: 'view.more', args: { id: 'str' }, label: (c, a) => U.more[a.id] ? 'LESS' : 'MORE', noIcon: 'a word', on: (c, a) => !!U.more[a.id], tip: (c, a) => U.more[a.id] ? 'Fold these away' : 'Show what is set less often',
     when: (c, a) => typeof a.id === 'string' && !!a.id, whyNot: () => 'Name the fold', gen: () => ({ id: 'test' }),
@@ -88,10 +103,11 @@ C.defs('global', [
   { id: 'cube.focus', args: { id: 'str' }, label: (c, a) => U.cubeFocus === a.id ? 'BACK' : 'EXPAND', short: (c, a) => U.cubeFocus === a.id ? 'BACK' : 'EXPAND', icon: 'cube16', on: (c, a) => U.cubeFocus === a.id,
     tip: (c, a) => U.cubeFocus === a.id ? 'Back to the page as it was' : 'Lay the cube large over the page to turn it and place or type the point',
     when: (c, a) => typeof a.id === 'string' && !!a.id, whyNot: () => 'Name the cube', gen: () => ({ id: 'test' }), run: (c, a) => { U.cubeFocus = U.cubeFocus === String(a.id) ? null : String(a.id); } },
+  { id: 'go.to', args: { address: 'str' }, label: 'GO TO', icon: 'jump', tip: 'Go to any place an interface has an address for: in the Studio #/track/2, #/library/songs, #/docs (ui/routes.js)', when: (c, a) => /^#\//.test(String(a.address)), whyNot: 'An address begins with #/', gen: () => ({ address: '#/' }), run: (c, a) => { Host.go(String(a.address)); } },
   { id: 'transport.toggle', args: {}, label: 'PLAY OR STOP', noIcon: 'the space bar', keys: ['space'], tip: 'Play or stop', gen: () => ({}), run: () => { if (own()) return ownPlay(); A.transport('TOGGLE'); } },
-  { id: 'transport.play', args: {}, label: 'PLAY', icon: 'play', on: () => chart().state === 'PLAYING', gen: () => ({}),
+  { id: 'transport.play', args: { on: 'bool?' }, label: 'PLAY', icon: 'play', on: () => chart().state === 'PLAYING', gen: () => ({}),
     tip: () => chart().state === 'PLAYING' ? 'Stop the song' : X.looping(chart()) ? 'Back to the song at the next bar, from this scene' : 'Play the song from here',
-    run: () => { if (own() && chart().state !== 'PLAYING') return ownPlay(); A.transport(chart().state === 'PLAYING' ? 'STOP' : 'PLAY'); } },
+    run: (c, a) => { if (own() && chart().state !== 'PLAYING') return ownPlay(); A.transport(chart().state === 'PLAYING' && !a.on ? 'STOP' : 'PLAY'); } },
   { id: 'transport.loop', args: {}, label: 'LOOP SCENE', icon: 'loop', on: () => X.looping(chart()), gen: () => ({}),
     tip: () => { const st = chart().state, n = sceneName(A.playingScene());
       return st === 'STOPPED' ? 'Loop ' + n + ' from its start' : st === 'PLAYING' ? 'Loop ' + n + ', the scene playing, from the next bar'
@@ -100,12 +116,21 @@ C.defs('global', [
   { id: 'transport.stop', args: {}, label: 'STOP', icon: 'stop', tip: 'Stop, and release every note', gen: () => ({}), run: () => { const a = /** @type {any} */ (A); if (a.studioStop) a.studioStop(); A.transport('STOP'); } },
   { id: 'transport.rec', args: {}, label: 'RECORD', icon: 'rec', on: () => chart().armed || chart().state === 'RECORDING', gen: () => ({}),
     tip: () => chart().state === 'RECORDING' ? 'Stop recording' : 'Record into the looping scene', run: () => { A.transport('REC'); } },
+  // by the bar, for a page with a playhead of its own: play from one, go to one, or play some bars over and over
+  { id: 'transport.from', args: { bar: 'num?' }, label: 'PLAY THE SONG FROM', icon: 'play', tip: (c, a) => a.bar == null ? 'Play the song from where it stands' : 'Play the song from bar ' + (Math.floor(a.bar) + 1), gen: (c, r) => ({ bar: Math.floor(r() * 4) }), run: (c, a) => { goBar(a.bar); if (!(M.transport && M.transport.playing)) M.play(); A.followEngine(); } },
+  { id: 'transport.locate', args: { bar: 'num' }, label: 'GO TO A BAR', icon: 'jump', tip: 'Put the playhead at a bar. A song that plays goes on from there', gen: (c, r) => ({ bar: Math.floor(r() * 4) }), run: (c, a) => { goBar(a.bar); } },
+  { id: 'transport.loopBars', args: { from: 'num', to: 'num', label: 'str?', kind: 'str?', sec: 'int?', bar: 'int?', chord: 'int?' }, label: 'LOOP SOME BARS', icon: 'loop', on: () => !!(A.barLoop && A.barLoop.on()), when: (c, a) => !!A.barLoop && a.to > a.from, whyNot: (c, a) => A.barLoop ? 'The loop ends after it starts' : 'This page has no loop of bars', screen: 'A page with a playhead turns it back at the end of the loop', tip: 'Play from one bar to another over and over', gen: () => ({ from: 0, to: 2 }), run: (c, a) => { if (A.barLoop) A.barLoop.set(a); } },
+  { id: 'transport.loopOff', args: {}, label: 'LOOP OFF', icon: 'right', when: () => !!(A.barLoop && A.barLoop.on()), whyNot: 'No bars are looping', tip: 'Let the song go on past the loop', gen: () => null, walk: 'a loop of bars, on a page with one', run: () => { if (A.barLoop) A.barLoop.set(null); } },
   { id: 'transport.metro', args: {}, label: 'METRONOME', icon: 'metro', on: () => !!(M.transport && M.transport.metro), tip: 'Metronome on or off', gen: () => ({}), run: () => { M.transport.metro = !M.transport.metro; } },
   { id: 'transport.fill', args: { on: 'bool' }, label: 'FILL', icon: 'fill', on: () => !!M.fill, tip: 'Hold to play the fill steps', gen: (c, r) => ({ on: r() < 0.5 }), run: (c, a) => { M.fill = !!a.on; } },
-  { id: 'menu.more', args: { open: 'fn?' }, label: 'MORE', noIcon: 'a word', tip: 'The rest of this page\'s actions', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
-  { id: 'menu.song', args: { open: 'fn?' }, label: 'SONGS', icon: 'pFiles', tip: 'New, open, save as, export, import', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
+  { id: 'menu.more', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'MORE', noIcon: 'a word', tip: 'The rest of this page\'s actions', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
+  { id: 'menu.song', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'SONGS', icon: 'pFiles', tip: 'New, open, save as, export, import', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'file.rename', args: {}, label: 'RENAME…', icon: 'rename', tip: 'Rename the song', prompt: { title: 'RENAME SONG', text: "The song's name:", value: c => c.s.name || 'SONG', max: 20 }, gen: (c, r) => ({ value: 'NAME ' + Math.floor(r() * 9) }), run: (c, a) => [O.set(['name'], a.value)] },
-  { id: 'file.export', args: {}, label: 'EXPORT PNG', icon: 'export', tip: 'Export the song as a floppy PNG', gen: () => ({}), run: () => A.exportSong() },
+  // files made from the song: one command, whatever asks (a dialog, the REPL's words, a script). The page that can render lends its hands (A.exporter)
+  { id: 'song.export', args: { mix: 'bool?', stems: 'bool?', midi: 'str?', disk: 'bool?', project: 'bool?', score: 'bool?', format: 'str?', rate: 'int?', range: 'str?', from: 'int?', to: 'int?', tail: 'num?' }, label: 'EXPORT', icon: 'export', tip: 'Make files of the song: the mix, a stem for each track, the MIDI (played or written), a floppy (disk: a picture with the song in it), the open score (score: a drawing), or the song itself (project)',
+    screen: 'The sound is rendered beside a page and saved by it; the MIDI and the floppy too', when: (c, a) => a.score ? !!A.songFile : a.disk || a.project ? true : !!A.exporter && !A.exporter.plan(a).error, whyNot: (c, a) => A.exporter ? String(A.exporter.plan(a).error || '') : 'Nothing here can render a song', gen: () => ({ disk: true }),
+    run: (c, a) => { if (a.disk || a.project || a.score) return A.songFile ? A.songFile(a.disk ? 'disk' : a.score ? 'score' : 'project').then(f => { if (f) Host.download(f.name, f.bytes, f.mime); return !!f; }) : A.exportSong(); return A.exporter ? A.exporter.run(a) : false; } },
+  { id: 'song.exportStop', args: {}, label: 'STOP THE EXPORT', icon: 'stop', tip: 'Give up the export under way', when: () => !!(A.exporter && A.exporter.busy()), whyNot: 'Nothing is being exported', gen: () => null, walk: 'an export under way, on a page', run: () => { if (A.exporter) A.exporter.stop(); } },
   { id: 'track.select', args: { t: 'int' }, label: 'SELECT TRACK', icon: 'hand', tip: (c, a) => 'Edit ' + (c.s.tracks[a.t] || c.tr).name, gen: (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }), requires: ['track.at'], run: (c, a) => { A.selectTrack(a.t); } },
   { id: 'track.mute', place: 'tracks.$t.mute', toggles: true, args: { t: 'int' }, label: 'MUTE', icon: 'mixMute', on: (c, a) => !!(c.s.tracks[a.t] || {}).mute, tip: (c, a) => {
       const tr=c.s.tracks[a.t] || c.tr, state=A.trackListen(c.s,tr);
@@ -119,14 +144,14 @@ C.defs('global', [
     tip: (c, a) => (A.padBit(c.s.tracks[a.t], 'padMute', a.pad) ? 'Unmute ' : 'Mute ') + A.padName(c.s.tracks[a.t], a.pad) + ' of ' + (c.s.tracks[a.t] || c.tr).name + ' in every section' },
   { id: 'pad.solo', args: { pad: 'int', t: 'int' }, label: 'SOLO A PAD', icon: 'solo', on: (c, a) => A.padBit(c.s.tracks[a.t], 'padSolo', a.pad), requires: ['pad'], writes: ['tracks.*.padSolo'], needs: padNeeds, gen: padGen, run: (c, a) => padFlip(c, a, 'padSolo'),
     tip: (c, a) => (A.padBit(c.s.tracks[a.t], 'padSolo', a.pad) ? 'Stop soloing ' : 'Solo ') + A.padName(c.s.tracks[a.t], a.pad) + ' in every section' },
-  { id: 'menu.pads', args: { open: 'fn?', t: 'int?' }, label: 'PADS', icon: 'mDRUMS', tip: 'Mute or solo the pads of this drum track', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
+  { id: 'menu.pads', screen: 'It opens a list on the page', args: { open: 'fn?', t: 'int?' }, label: 'PADS', icon: 'mDRUMS', tip: 'Mute or solo the pads of this drum track', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   // (a drum track follows nothing: OFF is all it takes, so a script can set every track's FOLLOW the same way)
   { id: 'track.follow', args: { t: 'int', value: 'int' }, label: 'FOLLOW THE CHORDS', icon: 'follow', when: (c, a) => !!c.s.tracks[a.t] && a.value >= 0 && a.value < 4 && (c.s.tracks[a.t].mode !== 3 || a.value === 0),
     whyNot: (c, a) => c.s.tracks[a.t] && c.s.tracks[a.t].mode === 3 ? 'A drum track follows nothing: its FOLLOW is OFF' : '', on: (c, a) => !!c.s.tracks[a.t] && (c.s.tracks[a.t].follow || 'DEGREE') !== 'OFF',
     tip: (c, a) => a.value != null ? FOLLOW_TIP[a.value] : 'Follow the chords: ' + ((c.s.tracks[a.t] || c.tr).follow || 'DEGREE'),
     gen: (c, r) => { const ts = c.s.tracks.map((t, i) => t.mode !== 3 ? i : -1).filter(i => i >= 0); return ts.length ? { t: ts[Math.floor(r() * ts.length)], value: Math.floor(r() * 4) } : null; },
     run: (c, a) => { const v = FOLLOWS[a.value]; return (c.s.tracks[a.t].follow || 'DEGREE') === v ? [] : [O.set(['tracks', a.t, 'follow'], v)]; } },
-  { id: 'menu.follow', args: { open: 'fn?' }, label: 'FOLLOW', icon: 'follow', tip: 'How this track follows the chords', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
+  { id: 'menu.follow', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'FOLLOW', icon: 'follow', tip: 'How this track follows the chords', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'follow.adopt', args: { t: 'int?' }, label: (c, a) => a.t == null ? 'MAKE THE TRACKS FOLLOW' : 'FOLLOW THE CHORDS', icon: 'follow',
     when: (c, a) => !!M.call && (a.t == null ? A.unfollowing(c.s).length > 0 : !!c.s.tracks[a.t] && c.s.tracks[a.t].mode !== 3 && (c.s.tracks[a.t].follow || 'DEGREE') === 'OFF'),
     tip: (c, a) => a.t == null ? 'Every pitched track follows the chords' : (c.s.tracks[a.t] || c.tr).name + ' follows the chords',
@@ -142,18 +167,21 @@ C.defs('global', [
       Host.say(want.length ? who(want) + ' follow' + (want.length === 1 ? 's' : '') + ' the chords' + (moved.length ? (done.size ? '. ' + who(moved) + ': notes moved' : ': notes moved') : '') : 'Nothing to change');
       return ops;
     }) },
-  { id: 'track.rename', place: 'tracks.$t.name', args: { t: 'int' }, label: 'RENAME TRACK', icon: 'rename', tip: 'Rename the track', requires: ['track.at'], prompt: { title: 'RENAME TRACK', text: "The track's name:", value: (c, a) => c.s.tracks[a.t].name, max: 10 },
-    gen: (c, r) => ({ t: Math.floor(r() * c.s.tracks.length), value: 'T' + Math.floor(r() * 99) }), run: (c, a) => [O.set(['tracks', a.t, 'name'], String(a.value).slice(0, 10))] },
-  { id: 'menu.addTrack', args: { open: 'fn?' }, whyNot: () => 'The song has all ' + A.maxTracks() + ' tracks. Remove one first', label: 'ADD TRACK', short: 'TRACK', icon: 'plus', requires: ['tracks.room'], tip: c => c.s.tracks.length < A.maxTracks() ? 'Add a POLY, MONO or DRUM track, or one from a preset' : A.maxTracks() + ' tracks is the most', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
-  { id: 'track.add', args: { mode: 'int' }, whyNot: () => 'The song has all ' + A.maxTracks() + ' tracks. Remove one first', label: (c, a) => ['POLY', 'MONO', '', 'DRUM'][a.mode || 0] + ' TRACK', icon: (c, a) => ['mPOLY', 'mMONO', 'mMONO', 'mDRUMS'][a.mode || 0], requires: ['tracks.room'],
-    tip: (c, a) => ['Chords and pads, up to eight voices', 'One note at a time, with glide', '', 'Eight drum pads'][a.mode || 0], gen: (c, r) => ({ mode: [0, 1, 3][Math.floor(r() * 3)] }),
-    run: (c, a) => { const n = c.s.tracks.length + 1; A.addTrack({ name: ['POLY ', 'MONO ', '', 'DRUMS '][a.mode || 0] + n, mode: a.mode || 0 }); } },
-  { id: 'track.addPreset', args: { kind: 'str', name: 'str' }, whyNot: () => 'The song has all ' + A.maxTracks() + ' tracks. Remove one first', label: (c, a) => a.name || 'FROM A PRESET', icon: (c, a) => a.kind === 'kit' ? 'mDRUMS' : 'mPOLY', requires: ['tracks.room'], tip: (c, a) => 'A track playing ' + (a.name || 'a preset'),
+  { id: 'track.rename', place: 'tracks.$t.name', args: { t: 'int' }, label: 'RENAME TRACK', icon: 'rename', tip: 'Rename the track', requires: ['track.at'], prompt: { title: 'RENAME TRACK', text: "The track's name:", value: (c, a) => c.s.tracks[a.t].name, max: 24 },
+    gen: (c, r) => ({ t: Math.floor(r() * c.s.tracks.length), value: 'T' + Math.floor(r() * 99) }), run: (c, a) => [O.set(['tracks', a.t, 'name'], String(a.value).trim().slice(0, 24))] },
+  { id: 'menu.addTrack', screen: 'It opens a list on the page', args: { open: 'fn?' }, whyNot: () => 'The song has all ' + A.maxTracks() + ' tracks. Remove one first', label: 'ADD TRACK', short: 'TRACK', icon: 'plus', requires: ['tracks.room'], tip: c => c.s.tracks.length < A.maxTracks() ? 'Add a POLY, MONO or DRUM track, or one from a preset' : A.maxTracks() + ' tracks is the most', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
+  // (kind: VOICE sings, KEYS plays a piano, DRUMS has the song's own kit. apart: it plays in no scene yet)
+  { id: 'track.add', args: { mode: 'int?', kind: 'str?', apart: 'bool?' }, whyNot: (c, a) => a.kind && !KINDS[a.kind] ? 'A track is one of ' + Object.keys(KINDS).join(', ') : 'The song has all ' + A.maxTracks() + ' tracks. Remove one first',
+    label: (c, a) => (a.kind ? 'ADD ' + a.kind : ['POLY', 'MONO', '', 'DRUM', 'AUDIO'][a.mode || 0]) + ' TRACK', icon: (c, a) => ['mPOLY', 'mMONO', 'mMONO', 'mDRUMS', 'mAUDIO'][a.kind === 'DRUMS' ? 3 : a.mode || 0], requires: ['tracks.room'], when: (c, a) => !a.kind || !!KINDS[a.kind],
+    tip: (c, a) => a.kind ? 'A new track: ' + KINDS[a.kind]?.tip : ['Chords and pads, up to eight voices', 'One note at a time, with glide', '', 'Eight drum pads', 'Recordings, as clips on the bars'][a.mode || 0], gen: (c, r) => ({ mode: [0, 1, 3, 4][Math.floor(r() * 4)] }),
+    run: (c, a) => { const n = c.s.tracks.length + 1; A.addTrack(a.kind ? KINDS[a.kind].make(c.s, n) : { name: ['POLY ', 'MONO ', '', 'DRUMS ', 'AUDIO '][a.mode || 0] + n, mode: a.mode || 0, ...(a.mode === 4 ? { clips: [] } : {}) }, { label: C.labelOf('track.add', a), apart: a.apart }); } },
+  { id: 'track.addPreset', args: { kind: 'str', name: 'str', as: 'str?' }, whyNot: () => 'The song has all ' + A.maxTracks() + ' tracks. Remove one first', label: (c, a) => a.name || 'FROM A PRESET', icon: (c, a) => a.kind === 'kit' ? 'mDRUMS' : 'mPOLY', requires: ['tracks.room'], tip: (c, a) => 'A track playing ' + (a.name || 'a preset'),
     gen: (c, r) => { const k = (L.presets.kits || []).filter(p => p.kit); return k.length ? { kind: 'kit', name: k[Math.floor(r() * k.length)].name } : null; },
     run: (c, a) => {
       const all = a.kind === 'kit' ? (L.presets.kits || []) : (L.presets.patches || []), p = window.S88Library.named(all, a.name); if (!p) return;
-      if (a.kind === 'kit') A.addTrack({ name: p.name.slice(0, 10), mode: 3, kit: /** @type {Init[]} */ (p.kit).map((q, k) => M.patch(Object.assign({ note: 36 + k }, A.clone(q)))) });
-      else { const mono = /^(Bass|Woodwind)$/i.test(String(p.cat)) || /^Lead$/i.test(String(p.group || p.cat)); A.addTrack({ name: p.name.slice(0, 10), mode: mono ? 1 : 0, patch: L.patchFrom(p) }); }
+      const name = (a.as || p.name).slice(0, 10); // (as: what the track is called)
+      if (a.kind === 'kit') A.addTrack({ name, mode: 3, kit: /** @type {Init[]} */ (p.kit).map((q, k) => M.patch(Object.assign({ note: 36 + k }, A.clone(q)))) });
+      else { const mono = /^(Bass|Woodwind)$/i.test(String(p.cat)) || /^Lead$/i.test(String(p.group || p.cat)); A.addTrack({ name, mode: mono ? 1 : 0, patch: L.patchFrom(p) }); }
     } },
   { id: 'track.dup', args: { t: 'int?' }, whyNot: () => 'The song has all ' + A.maxTracks() + ' tracks. Remove one first', label: 'DUPLICATE TRACK', icon: 'dup', requires: ['tracks.room'], tip: 'Duplicate the selected track, or track t', gen: () => ({}), run: (c, a) => { A.dupTrack(a.t ?? c.t); } },
   { id: 'track.remove', args: { t: 'int?' }, whyNot: 'A song keeps at least one track', label: 'REMOVE TRACK', icon: 'trash', requires: ['tracks.more'], tip: 'Remove the selected track, or track t', gen: () => ({}), run: (c, a) => { A.removeTrack(a.t ?? c.t); } },
@@ -171,6 +199,8 @@ C.defs('global', [
   // key pressed while a zone LEARNs sets its end. own: the track's own key (NOTES' keys, to hear a row), no zones
   { id: 'keys.note', args: { key: 'str?', n: 'int', on: 'bool?', tap: 'bool?' }, label: 'PLAY A NOTE', icon: 'piano', keys: QW.split(''), keyArgs: (c, key) => ({ n: 60 + U.oct * 12 + QW.indexOf(key), on: true, key }), tip: 'Play notes on the selected track', gen: (c, r) => ({ n: 48 + Math.floor(r() * 24), tap: true }),
     run: (c, a) => { if (M.start) M.start(); if (a.on || a.tap) { if (U.zones.learn) A.zoneLearn(a.n); keyDown(c.t, a.n, 100); U.sample.last = a.n; } if (a.tap || a.on === false) keyUp(c.t, a.n); if (a.key && a.on) U.keys.typed[a.key] = a.n; } },
+  { id: 'keys.hear', args: { notes: 'list', t: 'int?', ms: 'num?', vel: 'int?' }, label: 'HEAR NOTES', icon: 'speaker', tip: 'Play some notes together on a track for a moment: a chord to try, a note just drawn', when: (c, a) => Array.isArray(a.notes) && a.notes.length > 0 && !!c.s.tracks[a.t == null ? c.t : a.t], whyNot: 'Give it notes, and a track there is', gen: () => ({ notes: [60, 64, 67], ms: 200 }), run: (c, a) => { hear(a.t == null ? c.t : a.t, a.notes, a.ms || 260, a.vel || 100); } },
+  { id: 'audio.input', args: { on: 'bool' }, label: 'MICROPHONE', icon: 'mic', tip: 'Let the microphone, or what is plugged in, into the machine', gen: () => ({ on: false }), run: (c, a) => { if (a.on && M.start) M.start(); return Promise.resolve(M.audioInput ? M.audioInput(!!a.on) : false).then(ok => { if (a.on && !ok) Host.say('No microphone. Allow it, then try again'); return !!ok && !!a.on; }); } },
   { id: 'keys.play', args: { n: 'int', on: 'bool?', tap: 'bool?', vel: 'int?', own: 'bool?' }, label: 'PLAY A KEY', icon: 'piano', tip: 'Play the note. Lower on the key is louder', gen: (c, r) => ({ n: 36 + Math.floor(r() * 48), vel: 100, tap: true }),
     run: (c, a) => { if (M.start) M.start(); if (a.on || a.tap) { if (!a.own && U.zones.learn) A.zoneLearn(a.n); if (a.own) M.liveNoteOn(c.t, a.n, a.vel || 100); else keyDown(c.t, a.n, a.vel || 100); U.sample.last = a.n; } if (a.tap || a.on === false) { if (a.own) M.liveNoteOff(c.t, a.n); else keyUp(c.t, a.n); } } },
   // presets, by where you are (A.presetPicker): only what fits

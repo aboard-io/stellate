@@ -7,7 +7,7 @@
 // play, on the track and operator you are on, and does play's part itself.
 (function () {
 'use strict';
-const A = window.S88App, C = window.S88C, M = window.S88, U = window.S88State.U, L = window.S88L, Host = window.S88Host;
+const A = window.S88App, C = window.S88C, M = window.S88, O = window.S88Ops, U = window.S88State.U, L = window.S88L, Host = window.S88Host;
 
 /** the racks there are, from the catalog @returns {{ id: string, title: string, icon: string, about: string }[]} */
 A.modularRacks = () => (A.splFiles.racks || []).map((/** @type {string} */ id) => {
@@ -59,5 +59,134 @@ C.defs('modular', [
       const r = await A.splRun(src);
       if (!r.ok) Host.say(name + ': ' + r.error); else Host.say(name + ' IN THE RACK: PATCH IT');
       return null; } },
+]);
+
+// ======================================================================= the rack a track plays (docs/RACKS.md)
+// What the rack page does to a patch, by name, on the track in front: its knobs, cords, modules, case, matrix lines and corners. Each
+// is compiled as it is written; what will not compile is refused, and A.rackError says why. A rack that is a cube has eight
+// patches: CORNER (0 to 7, the first when not said) is the one changed. QUICK is a try while a hand is on it: nothing printed.
+const RK = () => window.S88Racks, KS = () => window.S88RackCase, C8 = () => window.S88RackCube, MX = () => window.S88RackMatrix, NT = () => window.S88Micro.NODES, HS = () => window.S88Hosts;
+/** @typedef {{ at: { design: number, table: number, op: number }, e: MicroProg, g: any }} RackHere */
+/** @param {CommandCtx} c @returns {RackHere | null} */
+const rackHere = c => { const at = c.tr && RK() ? RK().rackAt(c.s, c.t) : null, e = at && (c.s.micro || [])[at.design]; return e ? { at, e, g: e.graph } : null; };
+const refuse = (/** @type {string} */ why, quiet = false) => { A.rackError = why; if (!quiet) Host.say(why); return false; };
+/** the graph a change is made to: a cube's corner, or all of it @param {any} g @param {CommandArgs} a */
+const cornerOf = (g, a) => O.clone(g.cube ? C8().view(g, a.corner || 0) : g);
+/** @param {any} g @param {any} shown @param {CommandArgs} a */
+const folded = (g, shown, a) => (g.cube ? C8().put(g, shown, a.corner || 0) : shown);
+/** the ops of a CHANGE to the rack (false: it could not be made); WHOLE: to the cube itself, not a corner
+ * @param {CommandCtx} c @param {CommandArgs} a @param {(g: any) => any} change @param {{ gain?: boolean, whole?: boolean }} [o] @returns {any} */
+const rackEdit = (c, a, change, o = {}) => {
+  const h = /** @type {RackHere} */ (rackHere(c)), g = o.whole ? O.clone(h.g) : cornerOf(h.g, a); A.rackError = '';
+  if (change(g) === false) return false;
+  const r = RK().editOps(c.s, h.at, o.whole ? g : folded(h.g, g, a), { gain: !!o.gain, quick: !!a.quick });
+  return r.error ? refuse(r.error, !!a.quick) : r.ops;
+};
+/** @param {CommandCtx} c @returns {any[]} */
+const mods = c => { const h = rackHere(c); return h ? RK().rackOf(h.g).modules : []; };
+const named = (/** @type {CommandCtx} */ c, /** @type {unknown} */ name) => mods(c).some(m => m.name === name);
+const RACK = { writes: ['micro', 'tables', 'tracks'], when: (/** @type {CommandCtx} */ c) => !!rackHere(c), whyNot: 'The track plays no rack', needs: (/** @type {CommandCtx} */ c) => /** @type {any} */ (c.drum || rackHere(c) ? null : ['op.modular', { k: 0, name: 'east' }]) };
+const CORNER = { corner: 'int?' }, pick = (/** @type {() => number} */ r, /** @type {any[]} */ l) => l[Math.floor(r() * l.length)];
+/** how far a knob goes, in its node's own numbers: what VARY may do with it (nothing, to a level, a pitch or a count of beats) @param {any} g @param {any} n @param {string} p */
+const reachOf = (g, n, p) => {
+  const label = n.knobs[p]; if (/^(LEVEL|MASTER|VOLUME|SMOOTH|TUNE|TRANSPOSE|PITCH|FINE|OCTAVE|BEATS|STEPS|CV|STEP|ROOT)/.test(label)) return null;
+  const T = NT()[n.type].params.find((/** @type {any[]} */ q) => q[0] === p), d = RK().dial({ name: label, node: n.id, param: p, value: n.p[p] ?? T[1], min: T[2], max: T[3], ...(n.dial && n.dial[p] ? { dial: n.dial[p] } : {}) }, n.type, n.mod);
+  return d.kind === 'switch' || d.kind === 'choice' || d.names || d.step >= 1 && d.max - d.min < 17 ? null : { lo: Math.max(T[2], d.min / d.scale), hi: Math.min(T[3], d.max / d.scale), log: d.curve !== 'lin' };
+};
+C.defs('modular', [
+  // EVEN: as loud as it was, so that a knob that is a level is heard as one
+  { id: 'rack.param', ...RACK, args: { node: 'str', name: 'str', value: 'num', even: 'bool?', quick: 'bool?', ...CORNER }, label: 'A KNOB OF THE RACK', noIcon: 'drawn', tip: 'Turn a knob or a switch of the rack',
+    when: (c, a) => { const h = rackHere(c), n = h && h.g.nodes.find((/** @type {any} */ q) => q.id === a.node); return !!n && NT()[n.type].params.some((/** @type {any[]} */ q) => q[0] === a.name); }, whyNot: c => rackHere(c) ? 'The rack has no such knob' : 'The track plays no rack',
+    gen: (c, r) => { const k = pick(r, mods(c).flatMap(m => m.knobs)); return k ? { node: k.node, name: k.param, value: k.min + (k.max - k.min) * r(), even: true } : null; },
+    run: (c, a) => rackEdit(c, a, g => { RK().param(g, NT(), { id: a.node, name: a.name, value: a.value }); }, { gain: a.even }) },
+  { id: 'rack.juice', ...RACK, args: { value: 'num', quick: 'bool?', ...CORNER }, label: 'JUICE', noIcon: 'a slider', tip: 'What a real rack does to a sound: drive, fuller bass, oscillators that drift. 0 is none', gen: (c, r) => rackHere(c) ? { value: Math.floor(r() * 101) } : null,
+    run: (c, a) => rackEdit(c, a, g => { g.juice = Math.max(0, Math.min(100, a.value)); }, { gain: true }) },
+  // LIFTED: the cord as it was, when an end of it is moved. ADD: beside the cords in the jack. CORD: drawn, though both ends are one module's
+  { id: 'rack.wire', ...RACK, args: { from: 'str', out: 'int', to: 'str', in: 'int', add: 'bool?', cord: 'bool?', lifted: 'obj?', ...CORNER }, label: 'PATCH A CORD', noIcon: 'drawn', tip: 'A cord from an output into an input',
+    when: (c, a) => { const h = rackHere(c), T = NT(), find = (/** @type {string} */ id) => h && h.g.nodes.find((/** @type {any} */ n) => n.id === id), f = find(a.from), t = find(a.to); return !!f && !!t && !!T[f.type].outs[a.out] && !!T[t.type].ins[a.in]; }, whyNot: c => rackHere(c) ? 'The rack has no such jacks' : 'The track plays no rack',
+    gen: (c, r) => { const j = mods(c).flatMap(m => m.jacks).filter((/** @type {any} */ x) => !x.kind || x.kind === 'a'), o = pick(r, j.filter(x => x.dir === 'out')), i = pick(r, j.filter(x => x.dir === 'in')); return o && i ? { from: o.node, out: o.port, to: i.node, in: i.port } : null; },
+    run: (c, a) => rackEdit(c, a, g => { if (a.lifted) RK().unwire(g, NT(), a.lifted); RK().wire(g, NT(), { from: a.from, out: a.out, to: a.to, in: a.in, ...(a.add ? { add: 1 } : {}), ...(a.cord ? { cord: 1 } : {}) }); }) },
+  { id: 'rack.unwire', ...RACK, args: { cords: 'list', ...CORNER }, label: 'PULL A CORD OUT', noIcon: 'drawn', tip: 'Take cords out of the rack: each { to, in, from, out }', gen: (c, r) => { const x = rackHere(c) && pick(r, RK().rackOf(/** @type {RackHere} */ (rackHere(c)).g).cables); return x ? { cords: [{ to: x.to.node, in: x.to.port, from: x.from.node, out: x.from.port }] } : null; },
+    run: (c, a) => rackEdit(c, a, g => { for (const x of a.cords) RK().unwire(g, NT(), x); }) },
+  // a module of the library (racks.json says which there are), or one written here (its SRC). SPOT: { row, x } in a case; else ROW, before BEFORE
+  { id: 'rack.module', ...RACK, args: { def: 'obj', row: 'int?', before: 'str?', spot: 'obj?', ...CORNER }, label: (c, a) => 'ADD ' + String((a.def || {}).title || 'A MODULE').toUpperCase(), icon: 'plus', tip: 'Add a module to the rack. It waits to be patched',
+    when: (c, a) => !!rackHere(c) && !!a.def && !!a.def.lib && !!a.def.fn, gen: c => rackHere(c) ? { def: { lib: 'east', fn: 'oscillator', title: 'OSCILLATOR', args: ((A.splModules || []).find((/** @type {ModuleDef} */ m) => m.lib === 'east' && m.fn === 'oscillator') || { args: [] }).args } } : null,
+    run: async (c, a) => {
+      const h = /** @type {RackHere} */ (rackHere(c)), t = c.t; A.rackError = '';
+      const r = await RK().addModule(cornerOf(h.g, a), { title: 'MODULE', args: [], ...a.def }, a.row || 0, (/** @type {string} */ n) => A.splHost.lib(n)); if (!r.ok) return refuse(r.error);
+      if ((M.song.micro || [])[h.at.design] !== h.e || !M.song.tracks[t]) return refuse('The rack has changed. Try it again');
+      if (r.graph.case) { const m = (!a.spot || KS().move(r.graph, r.name, a.spot.row, a.spot.x)) && KS().places(r.graph).list.find((/** @type {any} */ q) => q.name === r.name); if (!m || m.row >= r.graph.case.rows) return refuse('No room for ' + r.name + ' there. Take a module out, or choose a larger case.'); KS().fix(r.graph); }
+      else if (a.row != null) RK().moveModule(r.graph, r.name, a.row, a.before);
+      const e = RK().editOps(M.song, h.at, folded(h.g, r.graph, a)); if (e.error) return refuse(e.error);
+      // (springs or repeats the module brings: the machine's insert on the track, when it has none)
+      const list = (M.song.tracks[t].inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF'), more = r.inserts.filter((/** @type {string} */ x) => !list.some((/** @type {any} */ q) => q.type === x)).map((/** @type {string} */ type) => M.insert({ type }));
+      return more.length && list.length + more.length <= 3 ? e.ops.concat([O.set(['tracks', t, 'inserts'], more.concat(list))]) : e.ops; } },
+  { id: 'rack.remove', ...RACK, args: { name: 'str', ...CORNER }, label: (c, a) => 'REMOVE ' + (a.name || 'A MODULE'), icon: 'trash', tip: 'Take a module out of the rack, and every cord of it', when: (c, a) => named(c, a.name), whyNot: c => rackHere(c) ? 'The rack has no such module' : 'The track plays no rack',
+    gen: (c, r) => { const m = pick(r, mods(c).filter(x => x.face)); return m ? { name: m.name } : null; }, run: (c, a) => rackEdit(c, a, g => RK().removeModule(g, a.name)) },
+  // X: a place in a case, in HP
+  { id: 'rack.move', ...RACK, args: { name: 'str', row: 'int', before: 'str?', x: 'int?', ...CORNER }, label: (c, a) => 'MOVE ' + (a.name || 'A MODULE'), noIcon: 'drawn', tip: 'Move a module along its row, or to another', when: (c, a) => named(c, a.name), whyNot: c => rackHere(c) ? 'The rack has no such module' : 'The track plays no rack',
+    gen: (c, r) => { const h = rackHere(c), m = pick(r, mods(c).filter(x => x.face)); return m && h && !h.g.case ? { name: m.name, row: Math.floor(r() * 3) } : null; }, run: (c, a) => rackEdit(c, a, g => g.case && a.x != null ? KS().move(g, a.name, a.row, a.x) : RK().moveModule(g, a.name, a.row, a.before)) },
+  { id: 'rack.look', ...RACK, args: { name: 'str', ...CORNER }, label: (c, a) => 'COLOUR ' + (a.name || ''), noIcon: 'a choice', tip: 'The colour of the rack\'s panels', when: (c, a) => { const h = rackHere(c); return !!h && (h.g.looks || []).some((/** @type {any} */ l) => l.name === a.name); }, whyNot: 'The rack has no such colour',
+    gen: (c, r) => { const h = rackHere(c), l = h && pick(r, h.g.looks || []); return l ? { name: l.name } : null; }, run: (c, a) => rackEdit(c, a, g => { g.look = a.name; }) },
+  { id: 'rack.case', ...RACK, args: { size: 'obj', ...CORNER }, label: 'CASE', noIcon: 'a choice', tip: 'The size of the rack\'s case: { rows, hp, depth }', gen: (c, r) => rackHere(c) ? { size: O.clone(pick(r, KS().CASES)) } : null, run: (c, a) => rackEdit(c, a, g => { KS().start(g, a.size); }) },
+  { id: 'rack.slider', ...RACK, args: { id: 'str', dir: 'str', port: 'int', side: 'str', line: 'int', ...CORNER }, label: (c, a) => a.line ? 'TO LINE ' + a.line : 'OFF THE LINES', noIcon: 'drawn', tip: 'A matrix slider moved to a line, or to 0, off', when: c => !!(rackHere(c) || { g: {} }).g.matrix, whyNot: 'Only a matrix rack has lines', needs: () => null,
+    gen: () => null, run: (c, a) => rackEdit(c, a, g => MX().slider(g, { id: a.id, dir: a.dir, port: a.port, side: a.side, line: a.line })) },
+  { id: 'rack.link', ...RACK, args: { row: 'int', side: 'str', line: 'int', on: 'bool', ...CORNER }, label: (c, a) => (a.on ? 'LINK' : 'PART') + ' LINE ' + a.line, noIcon: 'drawn', tip: 'Join a matrix line to the row below, or part them', when: c => !!(rackHere(c) || { g: {} }).g.matrix, whyNot: 'Only a matrix rack has lines', needs: () => null,
+    gen: () => null, run: (c, a) => rackEdit(c, a, g => MX().link(g, { row: a.row, side: a.side, line: a.line, on: a.on })) },
+  // a sequencer goes to stage K at the next pulse and stays there
+  { id: 'rack.stage', ...RACK, args: { node: 'str', k: 'int', quick: 'bool?', ...CORNER }, label: (c, a) => 'STAGE ' + a.k, noIcon: 'drawn', tip: 'Hold the sequencer on one stage', when: (c, a) => { const h = rackHere(c); return !!h && a.k > 0 && a.k < 9 && h.g.nodes.some((/** @type {any} */ n) => n.id === a.node && n.type === 'STEPS'); }, whyNot: 'The rack has no such sequencer', needs: () => null,
+    gen: (c, r) => { const h = rackHere(c), n = h && h.g.nodes.find((/** @type {any} */ q) => q.type === 'STEPS'); return n ? { node: n.id, k: 1 + Math.floor(r() * 8) } : null; },
+    run: (c, a) => rackEdit(c, a, g => { const n = g.nodes.find((/** @type {any} */ q) => q.id === a.node), put = (/** @type {string} */ name, /** @type {number} */ value) => RK().param(g, NT(), { id: a.node, name, value }); for (let i = 1; i <= 8; ++i) put('play' + i, i === a.k ? 1 : 0);
+      if (a.k > (n.p && n.p.count != null ? n.p.count : 8)) put('count', 8); }, { gain: true }) }, // (one past the last it goes round can still be heard)
+  { id: 'rack.patch', ...RACK, args: { entry: 'obj' }, label: 'THE RACK\'S PATCH', noIcon: 'a script', tip: 'Put a whole patch in the rack: a design as the song keeps it', when: (c, a) => !!rackHere(c) && !!a.entry && a.entry.tool === 'VOICE' && !!a.entry.graph, whyNot: c => rackHere(c) ? 'That is not a voice design' : 'The track plays no rack',
+    gen: c => { const h = rackHere(c); return h ? { entry: O.clone(h.e) } : null; }, run: (c, a) => { const h = /** @type {RackHere} */ (rackHere(c)); return h.e === a.entry ? [] : [O.set(['micro', h.at.design], a.entry)]; } },
+  { id: 'rack.aux', ...RACK, writes: ['groups', 'tracks'], args: { k: 'int', to: 'int' }, label: (c, a) => 'AUX OUTPUT ' + ((a.k | 0) + 1), noIcon: 'a choice', tip: 'Where an AUX OUT of the rack goes: 0 its main output, or a mixer group', when: (c, a) => !!rackHere(c) && a.k >= 0 && a.k < 4 && a.to >= 0 && a.to <= Math.min((c.s.groups || []).length + 1, M.MAX_GROUPS), whyNot: c => rackHere(c) ? 'No such output, or no such group' : 'The track plays no rack',
+    gen: (c, r) => rackHere(c) ? { k: Math.floor(r() * 4), to: Math.floor(r() * ((c.s.groups || []).length + 1)) } : null, run: (c, a) => RK().auxOps(c.s, c.t, a.k, a.to) },
+  { id: 'rack.effect', ...RACK, args: { t: 'int' }, label: 'RACK AS EFFECT', noIcon: 'a choice', tip: 'Hang the rack on a track as an effect. Its TRACK IN hears that track',
+    when: (c, a) => { const h = rackHere(c), x = c.s.tracks[a.t]; return !!h && !!x && h.g.nodes.some((/** @type {any} */ n) => n.type === 'KEY') && (x.inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF').length < (M.MAX_INSERTS || 3); },
+    whyNot: (c, a) => { const h = rackHere(c); return !h ? 'The track plays no rack' : !h.g.nodes.some((/** @type {any} */ n) => n.type === 'KEY') ? 'A rack with a TRACK IN module can hang on a track as an effect' : c.s.tracks[a.t] ? 'That track has three effects already.' : 'No such track'; }, needs: () => null,
+    gen: (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }),
+    run: (c, a) => { const list = O.clone(c.s.tracks[a.t].inserts || []); let at = list.findIndex((/** @type {any} */ x) => !x || x.type === 'OFF'); if (at < 0) at = list.length; list[at] = HS().effectOf(c.s, /** @type {RackHere} */ (rackHere(c)).at.design); return [O.set(['tracks', a.t, 'inserts'], list)]; } },
+  // eight patches of the rack, one a corner of a cube, mixed by where the point stands (docs/RACK-CUBE.md)
+  { id: 'rack.cube', ...RACK, args: {}, label: 'CUBE', noIcon: 'its label', tip: 'Eight patches of this rack, one on each corner of a cube', when: c => { const h = rackHere(c); return !!h && !h.g.cube; }, whyNot: c => rackHere(c) ? 'The rack is a cube already' : 'The track plays no rack', gen: () => ({}), run: c => rackEdit(c, {}, g => { C8().start(g); }, { whole: true }) },
+  { id: 'rack.flat', ...RACK, args: CORNER, label: 'ONE PATCH', noIcon: 'its label', tip: 'Keep only one corner of the cube', when: c => !!(rackHere(c) || { g: {} }).g.cube, whyNot: 'Only a rack that is a cube', needs: c => rackHere(c) ? ['rack.cube', {}] : null, gen: (c, r) => ({ corner: Math.floor(r() * 8) }),
+    run: (c, a) => rackEdit(c, a, g => { const out = C8().flat(g, a.corner || 0); delete g.cube; Object.assign(g, out); }, { whole: true }) },
+  { id: 'rack.copy', ...RACK, args: { from: 'int', to: 'int' }, label: 'COPY CORNER', noIcon: 'a choice', tip: 'Copy one corner of the cube to another', when: (c, a) => !!(rackHere(c) || { g: {} }).g.cube && a.from !== a.to && [a.from, a.to].every(k => k >= 0 && k < 8), whyNot: 'Two corners of a rack that is a cube, 0 to 7', needs: c => rackHere(c) ? ['rack.cube', {}] : null,
+    gen: (c, r) => { const from = Math.floor(r() * 8); return { from, to: (from + 1 + Math.floor(r() * 7)) % 8 }; }, run: (c, a) => rackEdit(c, a, g => { C8().copy(g, a.from, a.to); }, { whole: true }) },
+  // as many of its knobs as the voice has room to mix: all, then fewer
+  { id: 'rack.vary', ...RACK, args: { amount: 'num?', ...CORNER }, label: (c, a) => 'VARY CORNER ' + ((a.corner || 0) + 1), noIcon: 'its label', tip: 'Move the knobs of one corner at random, by up to a third of their reach', when: c => !!(rackHere(c) || { g: {} }).g.cube, whyNot: 'Only a rack that is a cube', needs: c => rackHere(c) ? ['rack.cube', {}] : null, gen: (c, r) => ({ corner: Math.floor(r() * 8) }),
+    run: (c, a) => {
+      const h = /** @type {RackHere} */ (rackHere(c)), all = new Map(); A.rackError = '';
+      for (const part of [1, 0.6, 0.35, 0.2, 0.1, 0.05]) {
+        const some = new Map(), out = /** @type {any} */ (C8().vary(h.g, a.corner || 0, a.amount || 0.35, (n, p) => { const key = n.id + '.' + p; if (!all.has(key)) all.set(key, reachOf(h.g, n, p)); if (!some.has(key)) some.set(key, Math.random() < part); return some.get(key) ? all.get(key) : null; }));
+        const r = RK().editOps(c.s, h.at, out); if (!r.error) return r.ops;
+      }
+      return refuse('This voice has no room for more knobs that differ.'); } },
+]);
+
+// ======================================================================= an instrument with a page of its own (os/core/hosts.js)
+// A rack or a studio a track plays: twelve of its knobs are RACK 1 to 12, which a lane, an LFO or a controller moves; what a studio
+// keeps is its state. T: the track.
+const host = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const tr = c.s.tracks[a.t]; return (tr && /** @type {any} */ (tr).host) || null; };
+const inst = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (c.s.tracks[a.t] && HS() ? HS().at(c.s, a.t) : null);
+const knobIn = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => HS().params(c.s, a.t).find((/** @type {any} */ p) => p.key === a.key);
+const HOST = { when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!inst(c, a), whyNot: 'The track has no instrument with a page of its own', needs: () => null };
+const hostTrack = (/** @type {CommandCtx} */ c, /** @type {(k: any) => boolean} */ f) => c.s.tracks.findIndex((_, i) => { const x = HS().at(c.s, i); return !!x && f(x); });
+C.defs('modular', [
+  { id: 'instrument.assign', ...HOST, args: { t: 'int', key: 'str' }, label: 'MOVE A KNOB', noIcon: 'a word', tip: 'Make a knob one of the twelve an LFO, a lane or a controller can move', when: (c, a) => !!inst(c, a) && !!knobIn(c, a) && !HS().assignOps(c.s, a.t, a.key).error,
+    whyNot: (c, a) => !inst(c, a) ? HOST.whyNot : !knobIn(c, a) ? 'The instrument has no such knob' : HS().assignOps(c.s, a.t, a.key).error, gen: (c, r) => { const t = hostTrack(c, x => x.kind === 'rack'), p = t >= 0 && pick(r, HS().params(c.s, t).filter((/** @type {any} */ q) => !q.why && q.slot < 0)); return p ? { t, key: p.key } : null; }, run: (c, a) => HS().assignOps(c.s, a.t, a.key).ops },
+  { id: 'instrument.release', ...HOST, args: { t: 'int', key: 'str' }, label: 'LEAVE A KNOB', noIcon: 'a word', tip: 'Take a knob off the twelve that can be moved', when: (c, a) => !!inst(c, a) && !!knobIn(c, a) && knobIn(c, a).slot >= 0, whyNot: 'That knob is not one of the twelve',
+    gen: (c, r) => { const t = hostTrack(c, x => x.kind === 'rack'), p = t >= 0 && pick(r, HS().params(c.s, t).filter((/** @type {any} */ q) => q.slot >= 0)); return p ? { t, key: p.key } : null; }, run: (c, a) => HS().releaseOps(c.s, a.t, a.key).ops },
+  { id: 'instrument.state', ...HOST, place: 'tracks.$t.host.state', placeArg: 'state', args: { t: 'int', state: 'obj' }, writes: ['tracks'], label: 'THE STUDIO\'S STATE', noIcon: 'a script', tip: 'Everything a studio on a track is set to', when: (c, a) => !!host(c, a) && (inst(c, a) || {}).kind === 'studio', whyNot: 'Only a studio on a track keeps a state',
+    gen: c => { const t = hostTrack(c, x => x.kind === 'studio'); return t >= 0 ? { t, state: O.clone(host(c, { t }).state) } : null; }, run: (c, a) => O.equal(host(c, a).state, a.state) ? [] : HS().stateOps(c.s, a.t, a.state) },
+  { id: 'instrument.notes', ...HOST, args: { t: 'int' }, label: (c, a) => 'NOTES ' + String(a.value || ''), noIcon: 'a choice', tip: 'What plays the studio: KEYS, the track\'s notes, or OWN, its own', when: (c, a) => !!host(c, a), value: { path: (c, a) => ['tracks', a.t, 'host', 'notes'], choices: () => ['KEYS', 'OWN'] },
+    gen: (c, r) => { const t = hostTrack(c, x => x.kind === 'studio'); return t >= 0 ? { t, value: r() < 0.5 ? 'KEYS' : 'OWN' } : null; } },
+  // CC under 0 takes the controller off
+  { id: 'instrument.cc', ...HOST, writes: ['tracks'], args: { t: 'int', cc: 'int', key: 'str' }, label: 'MIDI KNOB', noIcon: 'a word', tip: 'A knob of a MIDI controller moves a knob of the instrument', when: (c, a) => !!inst(c, a) && !!knobIn(c, a) && a.cc < 128, whyNot: 'The instrument has no such knob',
+    gen: (c, r) => { const t = hostTrack(c, () => true), p = t >= 0 && pick(r, HS().params(c.s, t)); return p ? { t, cc: Math.floor(r() * 128), key: p.key } : null; },
+    run: (c, a) => { const h = host(c, a), cc = Object.fromEntries(Object.entries((h && h.cc) || {}).filter(([k, v]) => v !== a.key && k !== String(a.cc))); if (a.cc >= 0) cc[a.cc] = a.key; return [O.set(['tracks', a.t, 'host'], h ? { ...O.clone(h), cc } : { id: 'rack', v: 1, name: '', notes: 'KEYS', cc })]; } },
+  // DATA: what an instrument's script says (S88Hosts.read), a rack's or a studio's
+  { id: 'instrument.put', args: { t: 'int', data: 'obj' }, writes: ['tracks', 'micro', 'tables'], label: (c, a) => ('INSTRUMENT ' + String((a.data || {}).name || '')).trim(), noIcon: 'a script', tip: 'Put a saved instrument on a track', when: (c, a) => !!c.s.tracks[a.t] && !!a.data && !HS().presetOps(c.s, a.t, a.data).error, whyNot: (c, a) => !c.s.tracks[a.t] ? 'No track' : a.data ? HS().presetOps(c.s, a.t, a.data).error : 'There is no instrument there',
+    gen: c => { const t = hostTrack(c, x => x.kind === 'studio'), h = t >= 0 && host(c, { t }); return h ? { t, data: O.clone(h) } : null; }, run: (c, a) => HS().presetOps(c.s, a.t, a.data).ops },
 ]);
 })();

@@ -404,7 +404,7 @@ A.panelItems = () => {
 };
 
 C.defs('global', [
-  { id: 'spl.tools', args: { open: 'fn?' }, label: 'TOOLS', icon: 'shText', tip: 'Choose a musical tool for selected notes or the whole pattern',
+  { id: 'spl.tools', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'TOOLS', icon: 'shText', tip: 'Choose a musical tool for selected notes or the whole pattern',
     gen: () => ({}), run: (c,a) => { if (a.open) a.open(); } },
   { id: 'spl.tool', args: { name: 'str' }, label: 'OPEN PANEL', icon: 'shText', tip: 'Open a tool in Script and preview it in Notes',
     when: (c,a) => tools.some(o => o.name === a.name && (!c.drum || !o.pitched)), whyNot: 'Choose a pitched track',

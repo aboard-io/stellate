@@ -1,9 +1,9 @@
-// Audio clips as data (ui/clip-ops.js) against the engine that plays them, and what a recording says about itself
+// Audio clips as data (ui/os/doc/clips.js) against the engine that plays them, and what a recording says about itself
 // (ui/clip-analysis.js).   node tests/clips.test.mjs   (the engine: ui/s88engine.wasm as built)
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-const require = createRequire(import.meta.url), K = require('../ui/clip-ops.js'), A = require('../ui/clip-analysis.js');
+const require = createRequire(import.meta.url), K = require('../ui/os/doc/clips.js'), A = require('../ui/clip-analysis.js');
 await import('../ui/export-core.js');
 const X = globalThis.S88Export, wasm = readFileSync(new URL('../ui/s88engine.wasm', import.meta.url)), RATE = 48000, ok = t => console.log('ok   ' + t);
 const engine = async () => X.openEngine(require('../ui/s88engine.js'), { wasm: wasm.buffer.slice(wasm.byteOffset, wasm.byteOffset + wasm.byteLength) }, RATE);

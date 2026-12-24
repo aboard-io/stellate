@@ -79,6 +79,7 @@
     "S88SubTypes",
     "S88Schema",
     "S88Edits",
+    "S88Clips",
     "S88Doc",
     "S88SongSpl"
    ],
@@ -95,6 +96,7 @@
     "sub-types.js",
     "schema.js",
     "edits.js",
+    "clips.js",
     "store.js",
     "song-spl.js"
    ]
@@ -279,6 +281,7 @@
     "perform.js",
     "sample.js",
     "audio.js",
+    "clips.js",
     "memory.js",
     "design.js",
     "help.js",
@@ -289,6 +292,7 @@
     "video.js",
     "karaoke.js",
     "vid.js",
+    "film.js",
     "render.js",
     "raster.js",
     "icon-editor.js",
@@ -346,7 +350,8 @@
     "gm.js",
     "archive.js",
     "pages.js",
-    "ready.js"
+    "ready.js",
+    "args.js"
    ]
   },
   {
