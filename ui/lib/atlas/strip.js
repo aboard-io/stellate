@@ -4,7 +4,7 @@
 (function (root) {
 'use strict';
 /** @typedef {{ id: string, name: string }} Item */
-/** @typedef {{ lines?: string[], spans?: number[][], classes?: string[], url?: string }} Preview */
+/** @typedef {{ lines?: string[], spans?: number[][], classes?: string[], url?: string, sheet?: any }} Preview */
 
 const W = 132, H = 74, AT_ONCE = 4;
 const INKS = /** @type {Record<string, string>} */ ({ keyword: '#7b2cbf', string: '#0b6b3a', comment: '#8a8980', number: '#a33d00', name: '#1846c7' });
@@ -33,6 +33,20 @@ function draw(cv, p) {
   c.scale(k, k);
   c.fillStyle = '#fff';
   c.fillRect(0, 0, W, H);
+  if (p.sheet) {
+    // (set as it would be in a box four times as large: small print, with its headings to be told apart)
+    const by = 0.42, l = /** @type {any} */ (root).S88AtlasSheet.lay(p.sheet, (W - 12) / by, (H - 8) / by, (/** @type {string} */ t, /** @type {number} */ w) => { c.font = `${w} 100px "Avenir Next", system-ui, sans-serif`; return c.measureText(t).width / 100; }, [13]);
+    const inks = /** @type {Record<string, string>} */ ({ ink: '#1c1e21', soft: '#55585c', track: '#d3dadd', accent: '#2456b8' });
+    c.translate(6, 4);
+    c.scale(by, by);
+    for (const m of l.marks) {
+      c.fillStyle = inks[m.ink] || m.ink;
+      if (m.op === 'rect') { c.fillRect(m.x, m.y, m.w, m.h); continue; }
+      c.font = `${m.weight} ${m.size}px "Avenir Next", system-ui, sans-serif`;
+      c.fillText(m.text, m.x, m.y);
+    }
+    return;
+  }
   const lines = (p.lines || []).slice(0, 120), top = afterLicence(lines);
   let y = 9;
   lines.forEach((line, i) => {

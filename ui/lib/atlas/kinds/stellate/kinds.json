@@ -1,0 +1,6 @@
+{
+  "about": "What STELLATE 88's own files say. A kind here reads SPL without running it (spl.mjs).",
+  "kinds": [
+    { "id": "genre", "name": "Genre", "ends": ["spl"], "path": "(^|/)genres/", "has": "let genre", "whole": true }
+  ]
+}

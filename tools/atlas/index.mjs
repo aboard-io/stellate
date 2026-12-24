@@ -13,6 +13,7 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dataOf, format } from './format.mjs';
+import { isWhole, sheetOf } from './kinds.mjs';
 import { CLASSES, tokenizeLines } from './tokens.mjs';
 
 const require = createRequire(import.meta.url);
@@ -1135,7 +1136,7 @@ export function buildIndex(rootDir) {
         let nl = 1;
         for (let i = 0; i < text.length; ++i) if (text.charCodeAt(i) === 10) ++nl;
         linesCount = nl;
-        if (SCAN_EXTS.has(ext)) symbols = scanSymbols(text, rel);
+        if (SCAN_EXTS.has(ext) && !isWhole(rel, text)) symbols = scanSymbols(text, rel);
         else if (TEXT_DATA_EXTS.has(ext)) hasInner = hasParts(text);
         if (isTest(rel)) textCache.set(rel, text);
       } catch { /* unreadable */ }
@@ -1447,7 +1448,7 @@ export function buildIndex(rootDir) {
       let nl = 1;
       for (let i = 0; i < text.length; ++i) if (text.charCodeAt(i) === 10) ++nl;
       newSize = nl;
-      if (SCAN_EXTS.has(ext)) newSymbols = scanSymbols(text, norm);
+      if (SCAN_EXTS.has(ext) && !isWhole(norm, text)) newSymbols = scanSymbols(text, norm);
       fileNode.lazy = TEXT_DATA_EXTS.has(ext) && hasParts(text);
     }
 
@@ -1651,6 +1652,7 @@ export function buildIndex(rootDir) {
     const text = await fsp.readFile(abs, { encoding: 'utf8', signal });
     if (signal && signal.aborted) throw Object.assign(new Error('aborted'), { name: 'AbortError' });
 
+    const sheet = written || from || node.id !== 'f:' + node.relPath ? null : await sheetOf({ path: node.relPath, text, rev: root + ' ' + node.fileRev }, p => fileNodes.has(p));
     const laid = written ? null : easy(node.relPath, node.fileRev, text);
     if (laid) {
       const part = node.endLine > node.startLine ? regionOf(laid, node) : null, l = part ? laid.lines.slice(...part) : laid.lines, first = part ? part[0] : 0;
@@ -1659,6 +1661,7 @@ export function buildIndex(rootDir) {
         id, rev: node.fileRev, type: 'text', lines: tok.lines, from: tok.from, total: tok.total, spans: tok.spans, classes: tok.classes,
         nums: laid.from.slice(first + tok.from, first + tok.from + tok.lines.length),
         ...(laid.data && !part && !from ? { data: laid.data } : {}),
+        ...(sheet ? { sheet } : {}),
         ...(part && node.id.startsWith('s:') ? { of: 'f:' + node.relPath, at: part[0], to: part[1] } : {}),
       };
     }
@@ -1671,6 +1674,7 @@ export function buildIndex(rootDir) {
       id: id0,
       rev: node.fileRev,
       type: 'text',
+      ...(sheet ? { sheet } : {}),
       lines: tok.lines,
       from: tok.from,
       total: tok.total,

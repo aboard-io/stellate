@@ -78,6 +78,10 @@ function viewer(/** @type {any} */ n, /** @type {HTMLElement} */ box,
     if (t.total < 0 && !t.failed) { setTimeout(() => { if (!gone) open(); }, 20); return; }
     if (t.whole) { of = t.whole; at = t.at; }
     if (!preview) beside();
+    if (t.sheet && !plain) {
+      now = W.S88AtlasSheetView.mount(inner, { sheet: t.sheet, u: map.model.set.type, ground: map.model.set.ground, focus: !preview, go: (/** @type {string} */ p) => follow('f:' + p) });
+      return;
+    }
     const made = t.type === 'text' && !plain ? madeFor(of) : '', how = made !== 'code' ? made : t.data && of === n.id ? 'values' : '';
     if (how) try {
       if (how === 'values') { now = show(t.data); return; }
@@ -191,7 +195,7 @@ function paintBar() {
     h('nav', { class: 'where', 'aria-label': 'Where' }, l.flatMap((q, i) => [i ? h('i', { 'aria-hidden': 'true' }, '/') : null, h('button', { type: 'button', 'data-k': 'w' + i, title: W.S88AtlasScene.PARTS[q.kind] ? W.S88AtlasScene.PARTS[q.kind][2] + ' ' + q.name : q.name, 'aria-current': i === l.length - 1 ? 'true' : null, onclick: () => { if (locked()) { map.run('lock.close'); if (i < l.length - 1) { const w = setInterval(() => { if (map.lock.state === 'free') { clearInterval(w); map.go(q.id); } }, 30); } } else map.go(q.id); } }, W.S88AtlasScene.PARTS[q.kind] ? h('b', { class: 'sig', style: `--p:${W.S88AtlasScene.PARTS[q.kind][1]}`, 'aria-hidden': 'true' }, W.S88AtlasScene.PARTS[q.kind][0]) : null, q.name)])),
     W.S88AtlasScene.PARTS[n.kind] || partly && LANG[(n.name.split('.').pop() || '').toLowerCase()] ? h('span', { class: 'what' }, W.S88AtlasScene.PARTS[n.kind] ? W.S88AtlasScene.PARTS[n.kind][2] : LANG[(n.name.split('.').pop() || '').toLowerCase()] + ' file') : null,
     n.more & 2 && (partly) ? h('button', { class: 'as', 'data-k': 'as', type: 'button', title: inn ? 'Back to its parts (Escape)' : 'As text (F)', onclick: () => map.run(inn ? 'lock.close' : 'choose.file', inn ? undefined : { id: n.id }) }, inn ? 'Map' : 'File') : null,
-    inn && madeFor(n.id) ? h('button', { class: 'as', 'data-k': 'plain', type: 'button', 'aria-pressed': String(plain), title: 'The text as it is written (V)', onclick: () => map.run('view.source') }, 'Source') : null,
+    inn && (madeFor(n.id) || map.space.text(n.id, 0, 0).sheet) ? h('button', { class: 'as', 'data-k': 'plain', type: 'button', 'aria-pressed': String(plain), title: 'The text as it is written (V)', onclick: () => map.run('view.source') }, 'Source') : null,
     inn || about.turns === false ? null : h('button', { class: 'sq', 'data-k': 'turn', 'data-wide': true, type: 'button', 'aria-pressed': String(!!map.model.set.turn), 'aria-label': 'Turn the map: by product or by kind', title: map.model.set.turn ? 'By product (T)' : 'By kind (T)', onclick: () => map.run('see.turn') }, pic(TURN)),
     inn ? null : h('button', { class: 'sq', 'data-k': 'read', type: 'button', 'aria-label': 'Read as a list, larger type, other grounds', title: 'As a list', onclick: () => reads.show(reads.mode === 'map' ? 'tree' : 'map') }, pic(READ)),
     h('button', { class: 'sq', 'data-k': 'find', type: 'button', 'aria-label': 'Find', title: 'Find (/)', onclick: () => find(true) }, pic(FIND)),

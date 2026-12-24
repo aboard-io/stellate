@@ -10,6 +10,7 @@ import {
     layoutSubtree, makeNode, rollup, searchIn,
 } from '../index.mjs';
 import { tokenizeLines } from '../tokens.mjs';
+import { sheetOf } from '../kinds.mjs';
 
 const GROUND = '#a5a49c';
 
@@ -28,7 +29,7 @@ const GROUND = '#a5a49c';
  * @typedef {{ from: string, to: string, kind: string, n?: number }} Join
  * @typedef {{ title: string, note?: string, unit?: string, credit?: string, likes: Like[], things: Thing[],
  * ordered?: boolean, joins?: Join[],
- *   read?: (id: string) => { text: string, end?: string } | null | Promise<{ text: string, end?: string } |
+ *   read?: (id: string) => { text: string, end?: string, path?: string } | null | Promise<{ text: string, end?: string, path?: string } |
  * null>, root?: string }} Spec
  */
 
@@ -94,9 +95,11 @@ export function indexTree(spec) {
     if (!n || !n.hasContent || !spec.read) return null;
     const got = await spec.read(id);
     if (!got) return null;
+    // (a space may say which file its text is: then there may be a kind that can tell what it says)
+    const sheet = got.path && !from ? await sheetOf({ path: got.path, text: got.text }) : null;
     const t = tokenizeLines(got.text.split('\n'), got.end || 'md', from, 2000);
     return { id, rev: n.fileRev, type: 'text', lines: t.lines, from: t.from, total: t.total, spans: t.spans,
-      classes: t.classes };
+      classes: t.classes, ...(sheet ? { sheet } : {}) };
   }
 
   const root = path.resolve(spec.root || '.');

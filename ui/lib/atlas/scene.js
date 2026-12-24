@@ -6,6 +6,7 @@
 'use strict';
 const A = /** @type {any} */ (root).S88AtlasMath || (typeof require !== 'undefined' ? require('./math.js') : null);
 const Reading = /** @type {any} */ (root).S88AtlasReading || (typeof require !== 'undefined' ? require('./reading.js') : null);
+const Sheet = /** @type {any} */ (root).S88AtlasSheet || (typeof require !== 'undefined' ? require('./sheet.js') : null);
 /** @typedef {import('./index').Op} Op */
 /** @typedef {import('./index').View} View */
 /** what was drawn of a node, for a press, the arrows and the lock
@@ -263,9 +264,24 @@ function create(o) {
         put(line.length, INK);
       }
     }
+    /** What a file says, set in its box (sheet.js, docs/ZUI-KINDS.md). It is set again only when the box has another size in whole steps, so that nothing moves by itself */
+    function sheet(/** @type {string} */ id, /** @type {any} */ t, /** @type {any} */ s, /** @type {number} */ top, /** @type {number} */ a, /** @type {number} */ bar) {
+      const p = Math.max(padOf(s.w), 0.012 * s.w), W = Math.floor((s.w - 2 * p) / U / 8) * 8, H = Math.floor((s.h - bar - 1.5 * p) / U / 8) * 8;
+      if (W < 48 || H < 16) return;
+      const kept = t.laid || (t.laid = new Map()), key = W + ' ' + H;
+      let l = kept.get(key);
+      if (!l) { if (kept.size > 40) kept.clear(); kept.set(key, l = Sheet.lay(t.sheet, W, H, wide)); }
+      const inks = /** @type {Record<string, string>} */ ({ ink: INK, soft: '#55585c', track: '#d3dadd', accent: '#2456b8' }), x0 = s.x + p, y0 = s.y + bar + p * 0.5;
+      for (const m of l.marks) {
+        const x = x0 + m.x * U, y = y0 + m.y * U, color = inks[m.ink] || m.ink;
+        if (x > win.w || x + m.w * U < 0 || y - m.size * U > win.h || y + m.h * U < top) continue;
+        if (m.op === 'text') out.push({ op: 'text', x, y, size: m.size * U, weight: m.weight, color, a, text: m.text, most: W * U, id, role: 'line' });
+        else out.push({ op: 'rect', x, y, w: m.w * U, h: m.h * U, r: 0, color, a, id: id + ' line' });
+      }
+    }
     /** a text in its place, in as many columns as make its letters largest */
     function lines(id, s, top, a, bar) {
-      const t = space.text(id, 0), n = t.total; if (t.type === 'image' && t.url) { out.push({ op: 'image', x: s.x + 8 * U, y: s.y + bar + 4 * U, w: s.w - 16 * U, h: s.h - bar - 12 * U, a, src: t.url, id }); return; } if (n <= 0) return; if (t.form) { read(id, t, s, top, a, bar); return; }
+      const t = space.text(id, 0), n = t.total; if (t.type === 'image' && t.url) { out.push({ op: 'image', x: s.x + 8 * U, y: s.y + bar + 4 * U, w: s.w - 16 * U, h: s.h - bar - 12 * U, a, src: t.url, id }); return; } if (n <= 0) return; if (t.sheet) { sheet(id, t, s, top, a, bar); return; } if (t.form) { read(id, t, s, top, a, bar); return; }
       const pad = 0.012 * s.w, W = s.w - 2 * pad, H = s.h - bar - 2 * pad, CH = wideOf(t) + 2; let cols = 1, best = 0; for (let k = 1; k <= 80; ++k) { const z = Math.min(W / k / (CH * 0.6), H / Math.ceil(n / k) / 1.4); if (z > best) { best = z; cols = k; } } /* (a few words do not grow to fill a large box: the size of letters says nothing about what they say) */ best = Math.min(best, H / 1.4 / FEW, W / 0.6 / 32); const per = Math.ceil(n / cols), size = best, lh = size * 1.4, cw = Math.min(W / cols, size * 0.6 * CH), words = A.clamp((size / U - LINE_LOW) / (LINE_FULL - LINE_LOW), 0, 1), x0 = s.x + pad, y0 = s.y + bar + pad;
       if (size < 0.7 * U) return;
       const f = Math.max(0, Math.floor((top - y0) / lh)), l = Math.min(per - 1, Math.ceil((win.h - y0) / lh)), c0 = Math.max(0, Math.floor(-x0 / cw)), c1 = Math.min(cols - 1, Math.floor((win.w - x0) / cw)); if (c1 < c0 || l < f) return; space.text(id, c0 * per + f, c1 * per + l);

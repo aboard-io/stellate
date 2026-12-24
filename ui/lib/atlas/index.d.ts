@@ -70,6 +70,8 @@ export interface Content {
   nums?: number[];
   /** single values, like things or a list, to be set in the room there is: reading.js */
   form?: { record: Array<[string, string, string]> } | { table: { names: string[]; right: boolean[]; rows: string[][] } } | { list: string[]; right?: boolean };
+  /** what the file says, when there is a kind that can tell: sheet.js, docs/ZUI-KINDS.md */
+  sheet?: any;
   /** a file of code that is only data: that data */
   data?: any;
   /** image, html, audio: where its picture is; `file`: the thing itself, to play or keep; `note`: how long it is, how many notes */
