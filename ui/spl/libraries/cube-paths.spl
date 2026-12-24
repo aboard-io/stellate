@@ -109,7 +109,10 @@ def cube_time(x, where)
     return {bars: divs[s]}
   end
   let w = split(s, " ")
-  let n = num(w[0])
+  let n = -1
+  if index("0123456789.", slice(s, 0, 1)) >= 0
+    n = num(w[0])
+  end
   if len(w) == 2 and n >= 0
     if w[1] == "BARS" or w[1] == "BAR"
       return {bars: n}
