@@ -22,9 +22,9 @@ function fxMove(s,from,to) {
 function fxRoute(s,k) {
   const slots=FX(s), off=!slots[k]?.type || slots[k].type==='OFF';
   const to=off?-1:M.fxNext(s,k), order=M.fxOrderOf(s);
-  const feed=Math.round(slots[k]?.feed || 0), letter='ABC'[k];
+  const feed=Math.round(slots[k]?.feed || 0), letter='ABCDEFGH'[k];
   const label=off?'EFFECT '+letter+' OFF':to<0?letter+' ENDS THE CHAIN':
-    'FEED '+letter+' INTO '+'ABC'[to]+' '+slots[to].type;
+    'FEED '+letter+' INTO '+'ABCDEFGH'[to]+' '+slots[to].type;
   return {to,feed,label,skip:to>=0 && order.indexOf(to)>order.indexOf(k)+1};
 }
 const reverbOrder=(/** @type {Song} */ s)=>M.fxReverbLast(FX(s),M.fxOrderOf(s));
@@ -368,7 +368,7 @@ C.defs('mix', [
     gen: (c, r) => { const at = /** @type {{ t: number, slot: number }[]} */ ([]); c.s.tracks.forEach((tr, t) => A.inserts(tr).forEach((x, slot) => { if (x.type === 'FIR ECHO') at.push({ t, slot }); })); return at.length ? Object.assign(at[rnd(r, at.length)], { k: rnd(r, 8), value: rnd(r, 256) - 128 }) : null; },
     run: (c, a) => editSlot(a, x => { const f = M.firTaps(x); f[a.k | 0] = clamp(a.value | 0, -128, 127); return Object.assign(x, { fir: f, mode: 5 }); }) },
   { id: 'menu.insertPreset', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'INSERT PRESETS', short: 'PRESET', icon: 'star', tip: 'Load an insert preset into this slot', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
-  { id: 'track.send', args: { k: 'int', t: 'int' }, label: 'SEND', noIcon: 'a bar', tip: (c, a) => (T(c, a) || c.tr).name + ' send to effect ' + 'ABC'[a.k] + ' (' + (FX(c.s)[a.k] || {}).type + ')', when: (c, a) => !!T(c, a), value: { path: (c, a) => ['tracks', a.t, 'sends', a.k] }, gen: (c, r) => ({ t: tg(c, r), k: rnd(r, 3), value: rnd(r, 101) }) },
+  { id: 'track.send', args: { k: 'int', t: 'int' }, label: 'SEND', noIcon: 'a bar', tip: (c, a) => (T(c, a) || c.tr).name + ' send to effect ' + 'ABCDEFGH'[a.k] + ' (' + (FX(c.s)[a.k] || {}).type + ')', when: (c, a) => !!T(c, a) && !!FX(c.s)[a.k], value: { path: (c, a) => ['tracks', a.t, 'sends', a.k] }, gen: (c, r) => ({ t: tg(c, r), k: rnd(r, 3), value: rnd(r, 101) }) },
   { id: 'track.pan', args: { t: 'int' }, label: 'PAN', noIcon: 'a bar', tip: (c, a) => (T(c, a) || c.tr).name + ' pan', when: (c, a) => !!T(c, a), value: { path: (c, a) => ['tracks', a.t, 'pan'], fmt: C.fmt.pan }, gen: (c, r) => ({ t: tg(c, r), value: rnd(r, 201) - 100 }) },
   // the strip EQ by band (14.1): the shelves' gains and corners, the mid's gain, frequency and width, each 0..127 (64 flat
   // for a gain), to a tenth, as the mixer's own suggestions leave them; the knobs on screen are PERFORM's (EQ LOW ...)
@@ -393,11 +393,11 @@ C.defs('mix', [
     run: c => c.s.tracks.flatMap((q, i) => [O.set(['tracks', i, 'level'], 80), O.set(['tracks', i, 'pan'], 0), O.set(['tracks', i, 'sends'], [0, 0, 0])]) },
   { id: 'mix.scroll', args: { by: 'int' }, label: 'SCROLL THE STRIPS', icon: 'right', tip: 'Scroll the strips', gen: (c, r) => ({ by: rnd(r, 5) - 2 }), run: (c, a) => { U.mix.scroll = clamp(U.mix.scroll + a.by, 0, Math.max(0, mixCols(c.s).length - 1)); } },
   // the effects
-  { id: 'fx.type', place: 'fx.$k.type', args: { k: 'int', value: 'int|str' }, label: 'EFFECT TYPE', noIcon: 'a choice', tip: (c, a) => 'The effect in slot ' + 'ABC'[a.k], when: (c, a) => !!FX(c.s)[a.k] && (a.value == null || D.FX_TYPES.includes(fxName(a.value))), whyNot: (c, a) => FX(c.s)[a.k] ? 'No effect called ' + a.value : 'A song has three effects, k 0 to 2',
+  { id: 'fx.type', place: 'fx.$k.type', args: { k: 'int', value: 'int|str' }, label: 'EFFECT TYPE', noIcon: 'a choice', tip: (c, a) => 'The effect in slot ' + 'ABCDEFGH'[a.k], when: (c, a) => !!FX(c.s)[a.k] && (a.value == null || D.FX_TYPES.includes(fxName(a.value))), whyNot: (c, a) => FX(c.s)[a.k] ? 'No effect called ' + a.value : 'A song has three effects, k 0 to 2',
     get: (c, a) => Math.max(0, D.FX_TYPES.indexOf((FX(c.s)[a.k] || {}).type)), opts: () => D.FX_TYPES.slice(),
     gen: (c, r) => ({ k: rnd(r, 3), value: rnd(r, D.FX_TYPES.length) }),
     run: (c, a) => fxName(a.value) === FX(c.s)[a.k].type ? [] : A.fxSlotOps(c.s, a.k, fxAs(c.s, a.k, fxName(a.value))) },
-  { id: 'menu.fxPreset', screen: 'It opens a list on the page', args: { k: 'int?', open: 'fn?' }, label: 'EFFECT PRESETS', icon: 'star', tip: (c, a) => 'Load an effect preset into slot ' + 'ABC'[a.k || 0], gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
+  { id: 'menu.fxPreset', screen: 'It opens a list on the page', args: { k: 'int?', open: 'fn?' }, label: 'EFFECT PRESETS', icon: 'star', tip: (c, a) => 'Load an effect preset into slot ' + 'ABCDEFGH'[a.k || 0], gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'fx.init', args: { k: 'int' }, label: 'INIT THE EFFECT', icon: 'init', tip: 'Turn this effect off', gen: (c, r) => ({ k: rnd(r, 3) }), run: (c, a) => A.fxSlotOps(c.s, a.k, A.INIT.fx()) },
   { id: 'fx.ret', args: { k: 'int' }, label: 'EFFECT RETURN', short: 'TO MIX', noIcon: 'a slider', tip: 'How much of this effect reaches the mix. FEED still works at zero.', value: { path: (c, a) => ['fx', a.k, 'ret'] }, gen: (c, r) => ({ k: rnd(r, 3), value: rnd(r, 101) }) },
   { id: 'fx.boost', args: { k: 'int' }, label: 'RETURN BOOST', short: 'BOOST', noIcon: 'a slider', tip: 'More of this effect than its return gives, up to 24 dB: for a room louder than the part in it', value: { path: (c, a) => ['fx', a.k, 'boost'], fmt: v => Math.round(v * 10) / 10 + ' dB', def: 0, max: 24 }, gen: (c, r) => ({ k: rnd(r, 3), value: rnd(r, 25) }) },
@@ -406,14 +406,17 @@ C.defs('mix', [
   { id: 'fx.div', args: { k: 'int' }, label: 'SYNCED TIME', noIcon: 'a choice', tip: 'Its time as a length of the song. Choosing one locks it to the tempo', when: (c, a) => !!D.FX_SYNC[(FX(c.s)[a.k] || {}).type], whyNot: 'This effect has no time to lock to the tempo', value: { path: (c, a) => ['fx', a.k, 'div'], prep: (c, a) => FX(c.s)[a.k].sync ? [] : [O.set(['fx', a.k, 'sync'], 1)], choices: (c, a) => syncList(c, a).slice(), max: (c, a) => syncList(c, a).length - 1 }, gen: (c, r) => ({ k: rnd(r, 3), value: rnd(r, 8) }) },
   // the chain (3.1): each slot's FEED into the next slot that is on; the order, A B C unless set by hand (pinned); REVERB LAST sorts it
   { id: 'fx.feed', args: { k: 'int' }, label: 'FEED', short: 'FEED', noIcon: 'a slider', when: (c, a) => M.fxNext(c.s, a.k) >= 0,
-    tip: (c, a) => { const n = M.fxNext(c.s, a.k); return 'How much of effect ' + 'ABC'[a.k] + ' goes on into ' + (n >= 0 ? 'effect ' + 'ABC'[n] + ' (' + FX(c.s)[n].type + '), the next in the chain' : 'the next effect in the chain'); },
+    tip: (c, a) => { const n = M.fxNext(c.s, a.k); return 'How much of effect ' + 'ABCDEFGH'[a.k] + ' goes on into ' + (n >= 0 ? 'effect ' + 'ABCDEFGH'[n] + ' (' + FX(c.s)[n].type + '), the next in the chain' : 'the next effect in the chain'); },
     value: { path: (c, a) => ['fx', a.k, 'feed'], fmt: C.fmt.pct, def: 0 }, gen: (c, r) => { const ks = [0, 1, 2].filter(k => M.fxNext(c.s, k) >= 0); return ks.length ? { k: ks[rnd(r, ks.length)], value: rnd(r, 101) } : null; } },
-  { id: 'fx.order', args: { from: 'int', to: 'int' }, label: 'MOVE THE EFFECT', icon: 'hand', when: (c, a) => a.from >= 0 && a.from < 3 && a.to >= 0 && a.to < 3 && a.from !== a.to,
+  { id: 'fx.add', args: {}, writes: ['fx', 'fxOrder', 'tracks.*.sends', 'groups.*.sends'], label: 'ADD A SHARED EFFECT', icon: 'plus', when: c => FX(c.s).length < M.MAX_FX, whyNot: () => 'A song has ' + M.MAX_FX + ' shared effects at most', tip: 'One more place for an effect that every track can send to', gen: () => ({}),
+    run: c => { const s = /** @type {any} */ (c.s), n = FX(s).length, more = (/** @type {any[]} */ l, /** @type {string} */ k) => (l || []).flatMap((x, i) => (x.sends || []).length <= n ? [O.set([k, i, 'sends'], Array.from({ length: n + 1 }, (_, j) => (x.sends || [])[j] || 0))] : []);
+      return [O.set(['fx'], FX(s).concat([/** @type {any} */ (Object.assign(A.INIT.fx(), { div: 0, feed: 0 }))])), O.set(['fxOrder'], M.fxOrderOf(s).concat([n])), ...more(s.tracks, 'tracks'), ...more(s.groups, 'groups')]; } },
+  { id: 'fx.order', args: { from: 'int', to: 'int' }, label: 'MOVE THE EFFECT', icon: 'hand', when: (c, a) => a.from >= 0 && a.to >= 0 && Math.max(a.from, a.to) < M.fxOrderOf(c.s).length && a.from !== a.to,
     tip: (c, a) => {
       const slot=M.fxOrderOf(c.s)[a.from];
-      if (slot==null || !(a.to>=0 && a.to<3)) return 'Move an effect earlier or later in the chain';
+      if (slot==null || !(a.to>=0 && a.to<M.fxOrderOf(c.s).length)) return 'Move an effect earlier or later in the chain';
       const order=fxMove(c.s,a.from,a.to), route=fxRoute({...c.s,fxOrder:order},slot);
-      return 'Move '+'ABC'[slot]+(a.to<a.from?' earlier. ':' later. ')+route.label+(route.to<0?'':' '+route.feed+'%');
+      return 'Move '+'ABCDEFGH'[slot]+(a.to<a.from?' earlier. ':' later. ')+route.label+(route.to<0?'':' '+route.feed+'%');
     }, gen: (c, r) => { const from = rnd(r, 3); return { from, to: (from + 1 + rnd(r, 2)) % 3 }; },
     run: (c, a) => { const o = fxMove(c.s,a.from,a.to); return [O.set(['fxOrder'], o), O.set(['fxPin'], 1)]; } },
   { id: 'fx.reverbLast', args: {}, label: 'REVERB LAST', short: 'REVERB LAST', icon: 'mixReverbLast', on: c => reverbOrder(c.s).join() === M.fxOrderOf(c.s).join(), tip: 'Move reverbs to the end. Keep the other effects in their current order.',

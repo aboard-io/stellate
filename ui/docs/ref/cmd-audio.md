@@ -65,6 +65,16 @@ Table: Commands on this page
 | [`comp.make`](#comp-make) | Lays the passes of a recording made round a loop one under another, to choose the best of each. |
 | [`comp.remove`](#comp-remove) | Takes a comp, and the clips it plays, off the track. |
 | [`comp.set`](#comp-set) | Sets the name of a comp and how long one take fades into the next, or the name and colour of one of its lanes. |
+| [`free.clipAdd`](#free-clipadd) | Adds a clip to a free track. |
+| [`free.clipMove`](#free-clipmove) | Moves a clip of a free track to another time. |
+| [`free.clipRemove`](#free-clipremove) | Removes a clip from a free track. |
+| [`free.clipResize`](#free-clipresize) | Changes the length of a clip, or trims its start. |
+| [`free.clipSet`](#free-clipset) | Changes the settings of a clip, such as its level and its fades. |
+| [`free.clipSplit`](#free-clipsplit) | Cuts a clip in two at a time. |
+| [`free.clipWarp`](#free-clipwarp) | Stretches parts of a clip in time. |
+| [`free.noteAdd`](#free-noteadd) | Adds a note to a clip of a free track, at any time in the clip. |
+| [`free.noteEdit`](#free-noteedit) | Changes a note of a clip. |
+| [`free.noteRemove`](#free-noteremove) | Removes a note from a clip of a free track. |
 
 ## aud.kind
 
@@ -1563,6 +1573,328 @@ LEAD
 ```
 
 See also: [`comp.choose`](cmd-audio.md#comp-choose).
+
+## free.clipAdd
+
+```text
+free.clipAdd [t=WHOLE] clip=MAP
+```
+
+Adds a clip to a free track. A clip holds notes or a recording, and starts at any time.
+
+Table: Arguments of free.clipAdd
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `clip` | map | Yes |  |  | The clip. `start` and `dur` are its place and length, in the time of the track. `notes` holds its notes, and `media` a recording. |
+
+Needs: a free track, from `track.addFree`.
+
+```spl alone
+track.addFree freeKind="MIDI" timeBase="BEATS"
+free.clipAdd clip={start: 2, dur: 4, name: "ONE"}
+say song.tracks[song.tracks.length - 1].freeClips[0].start
+```
+
+```result
+2
+```
+
+See also: [`track.addFree`](cmd-track.md#track-addfree), [`free.noteAdd`](cmd-audio.md#free-noteadd).
+
+## free.clipMove
+
+```text
+free.clipMove [t=WHOLE] [k=WHOLE] [id=TEXT] start=NUMBER [was=MAP]
+```
+
+Moves a clip of a free track to another time.
+
+Table: Arguments of free.clipMove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `k` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
+| `id` | string | No |  |  | The clip by its id, in place of `k`. |
+| `start` | number | Yes |  |  | The new start, in the time of the track. |
+| `was` | map | No |  |  | The clip as it was when a drag began. A script leaves it out. |
+
+Needs: a free track with a clip.
+
+```spl alone
+track.addFree freeKind="MIDI" timeBase="BEATS"
+free.clipAdd clip={start: 2, dur: 4, name: "ONE"}
+free.clipMove k=0 start=3.5
+```
+
+```result
+song.tracks[8].freeClips[0].id: changed
+song.tracks[8].freeClips[0].start: changed
+```
+
+See also: [`free.clipResize`](cmd-audio.md#free-clipresize).
+
+## free.clipRemove
+
+```text
+free.clipRemove [t=WHOLE] [k=WHOLE] [id=TEXT]
+```
+
+Removes a clip from a free track.
+
+Table: Arguments of free.clipRemove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `k` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
+| `id` | string | No |  |  | The clip by its id, in place of `k`. |
+
+Needs: a free track with a clip.
+
+```spl alone
+track.addFree freeKind="MIDI" timeBase="BEATS"
+free.clipAdd clip={start: 2, dur: 4, name: "ONE"}
+free.clipRemove k=0
+```
+
+```result
+song.tracks[8].freeClips length: was 1, now 0
+```
+
+See also: [`free.clipAdd`](cmd-audio.md#free-clipadd).
+
+## free.clipResize
+
+```text
+free.clipResize [t=WHOLE] [k=WHOLE] [id=TEXT] [start=NUMBER] [dur=NUMBER] [offset=NUMBER] [was=MAP]
+```
+
+Changes the length of a clip, or trims its start.
+
+Table: Arguments of free.clipResize
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `k` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
+| `id` | string | No |  |  | The clip by its id, in place of `k`. |
+| `start` | number | No |  |  | The new start. |
+| `dur` | number | No |  |  | The new length. |
+| `offset` | number | No |  |  | How far into its sound or notes the clip begins. |
+| `was` | map | No |  |  | The clip as it was when a drag began. A script leaves it out. |
+
+Needs: a free track with a clip.
+
+```spl alone
+track.addFree freeKind="MIDI" timeBase="BEATS"
+free.clipAdd clip={start: 2, dur: 4, name: "ONE"}
+free.clipResize k=0 dur=2.5
+```
+
+```result
+song.tracks[8].freeClips[0].id: changed
+song.tracks[8].freeClips[0].dur: changed
+```
+
+See also: [`free.clipMove`](cmd-audio.md#free-clipmove), [`free.clipSplit`](cmd-audio.md#free-clipsplit).
+
+## free.clipSet
+
+```text
+free.clipSet [t=WHOLE] [k=WHOLE] [id=TEXT] set=MAP
+```
+
+Changes the settings of a clip, such as its level and its fades.
+
+Table: Arguments of free.clipSet
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `k` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
+| `id` | string | No |  |  | The clip by its id, in place of `k`. |
+| `set` | map | Yes |  |  | The settings to change: `gainDb`, `fadeIn`, `fadeOut`, `fadeCurve`, `rate`, `pitchSemi`, `loop`, `mute`, `name`, `color` and `media`. |
+
+Needs: a free track with a clip.
+
+```spl alone
+track.addFree freeKind="MIDI" timeBase="BEATS"
+free.clipAdd clip={start: 2, dur: 4, name: "ONE"}
+free.clipSet k=0 set={gainDb: -6, fadeIn: 0.5}
+```
+
+```result
+song.tracks[8].freeClips[0].id: changed
+song.tracks[8].freeClips[0].gainDb: changed
+song.tracks[8].freeClips[0].fadeIn: changed
+```
+
+See also: [`free.clipWarp`](cmd-audio.md#free-clipwarp).
+
+## free.clipSplit
+
+```text
+free.clipSplit [t=WHOLE] [k=WHOLE] [id=TEXT] at=NUMBER
+```
+
+Cuts a clip in two at a time. A note under the cut is divided between the two.
+
+Table: Arguments of free.clipSplit
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `k` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
+| `id` | string | No |  |  | The clip by its id, in place of `k`. |
+| `at` | number | Yes |  |  | The time of the cut. It is inside the clip. |
+
+Needs: a free track with a clip.
+
+```spl alone
+track.addFree freeKind="MIDI" timeBase="BEATS"
+free.clipAdd clip={start: 2, dur: 4, name: "ONE"}
+free.clipSplit k=0 at=3
+```
+
+```result
+song.tracks[8].freeClips length: was 1, now 2
+```
+
+See also: [`free.clipResize`](cmd-audio.md#free-clipresize).
+
+## free.clipWarp
+
+```text
+free.clipWarp [t=WHOLE] [k=WHOLE] [id=TEXT] warpPts=LIST
+```
+
+Stretches parts of a clip in time. Each pin ties a place in the sound to a place in the clip.
+
+Table: Arguments of free.clipWarp
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `k` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
+| `id` | string | No |  |  | The clip by its id, in place of `k`. |
+| `warpPts` | list | Yes |  |  | The pins, in order. Each is a pair: the place in the sound, then the place in the clip. An empty list takes them all off. |
+
+Needs: a free track with a clip.
+
+```spl alone
+track.addFree freeKind="MIDI" timeBase="BEATS"
+free.clipAdd clip={start: 2, dur: 4, name: "ONE"}
+free.clipWarp k=0 warpPts=[[0, 0], [2, 1], [4, 4]]
+```
+
+```result
+song.tracks[8].freeClips[0].id: changed
+song.tracks[8].freeClips[0].warpPts length: changed
+```
+
+See also: [`free.clipSet`](cmd-audio.md#free-clipset).
+
+## free.noteAdd
+
+```text
+free.noteAdd [t=WHOLE] [k=WHOLE] [id=TEXT] note=MAP
+```
+
+Adds a note to a clip of a free track, at any time in the clip.
+
+Table: Arguments of free.noteAdd
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `k` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
+| `id` | string | No |  |  | The clip by its id, in place of `k`. |
+| `note` | map | Yes |  |  | The note. `t` is its time from the start of the clip, `dur` its length, `pitch` its MIDI note and `vel` its velocity. `chan` and `bend` are its channel and pitch bend. |
+
+Needs: a free track with a clip.
+
+```spl alone
+track.addFree freeKind="MIDI" timeBase="BEATS"
+free.clipAdd clip={start: 2, dur: 4, name: "ONE"}
+free.noteAdd k=0 note={t: 0.3, dur: 1, pitch: 60, vel: 100}
+```
+
+```result
+song.tracks[8].freeClips[0].id: changed
+song.tracks[8].freeClips[0].notes length: changed
+```
+
+See also: [`free.noteEdit`](cmd-audio.md#free-noteedit), [`free.noteRemove`](cmd-audio.md#free-noteremove).
+
+## free.noteEdit
+
+```text
+free.noteEdit [t=WHOLE] [k=WHOLE] [id=TEXT] i=WHOLE note=MAP
+```
+
+Changes a note of a clip. What is left out stays as it is.
+
+Table: Arguments of free.noteEdit
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `k` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
+| `id` | string | No |  |  | The clip by its id, in place of `k`. |
+| `i` | whole number | Yes |  |  | The note, counted from 0. |
+| `note` | map | Yes |  |  | What to change, as in `free.noteAdd`. |
+
+Needs: a free track with a note in a clip.
+
+```spl alone
+track.addFree freeKind="MIDI" timeBase="BEATS"
+free.clipAdd clip={start: 2, dur: 4, name: "ONE"}
+free.noteAdd k=0 note={t: 0.3, dur: 1, pitch: 60, vel: 100}
+free.noteEdit k=0 i=0 note={pitch: 67}
+```
+
+```result
+song.tracks[8].freeClips[0].id: changed
+song.tracks[8].freeClips[0].notes[0].pitch: changed
+```
+
+See also: [`free.noteAdd`](cmd-audio.md#free-noteadd).
+
+## free.noteRemove
+
+```text
+free.noteRemove [t=WHOLE] [k=WHOLE] [id=TEXT] i=WHOLE
+```
+
+Removes a note from a clip of a free track.
+
+Table: Arguments of free.noteRemove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `k` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
+| `id` | string | No |  |  | The clip by its id, in place of `k`. |
+| `i` | whole number | Yes |  |  | The note, counted from 0. |
+
+Needs: a free track with a note in a clip.
+
+```spl alone
+track.addFree freeKind="MIDI" timeBase="BEATS"
+free.clipAdd clip={start: 2, dur: 4, name: "ONE"}
+free.noteAdd k=0 note={t: 0.3, dur: 1, pitch: 60, vel: 100}
+free.noteRemove k=0 i=0
+```
+
+```result
+song.tracks[8].freeClips[0].id: changed
+song.tracks[8].freeClips[0].notes length: changed
+```
+
+See also: [`free.noteAdd`](cmd-audio.md#free-noteadd).
 
 ## Related topics
 

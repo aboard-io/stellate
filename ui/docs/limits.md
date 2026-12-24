@@ -164,7 +164,7 @@ These things change the number of places:
 | Cycles for effects | The limit `effects` |
 | Delay that is made up between tracks | 16,383 samples |
 
-A song can also have a limit on the processing of its effects. The program then pays for the three send effects first, then the inserts of the groups, then the inserts of the tracks in order. An insert that does not fit passes its sound through unchanged. [Inserts](ref/ref-inserts.md) and [Effects](ref/ref-effects.md) have the cost of each.
+A song can also have a limit on the processing of its effects. The program then pays for the send effects first, then the inserts of the groups, then the inserts of the tracks in order. An insert that does not fit passes its sound through unchanged. [Inserts](ref/ref-inserts.md) and [Effects](ref/ref-effects.md) have the cost of each.
 
 ## Recordings and memory
 

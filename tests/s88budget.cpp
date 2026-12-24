@@ -88,8 +88,8 @@ int main(int argc, char** argv) {
     const int partN = mode == "songs" && argc > 3 ? std::max(1, std::atoi(argv[3])) : 1, partK = partN > 1 ? std::atoi(argv[2]) % partN : 0;
     const std::string meta = readFile(ui + "/samples.json"), wav = readFile(ui + "/samples.wav");
 
-    // ---- sixteen tracks: the engine's slots, the host's parameters
-    check(numTracks == 16 && numParams == 16 * (TP_COUNT + EP_COUNT) + 9 + numGroups * GP_COUNT + EP_COUNT, "sixteen tracks: a block of host parameters for each, then the song's");
+    // ---- thirty-two tracks: the engine's slots, the host's parameters
+    check(numTracks == 32 && numLegacyParams == 16 * (TP_COUNT + EP_COUNT) + 9 + numGroups * GP_COUNT + EP_COUNT && numParams == numLegacyParams + 16 * (TP_COUNT + EP_COUNT) + (numFx - legacyFx) + numGroups, "thirty-two tracks: a block of host parameters for each of sixteen, the song's, then the rest");
 
     // ---- the fold-down, against the fixtures (the JS kernel's ui/os/doc/fold.js is checked against the same)
     if (rest) {

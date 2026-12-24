@@ -397,7 +397,7 @@ E.setCell = (s, k, t, p, alone) => {
 // scene for that section only
 E.setCellPad = (s, k, t, pad, alone) => {
   const sc = E.sceneOf(s, k); if (!sc || pad < 0 || pad >= M().padsOf(s.tracks[t])) return [];
-  const pm = (sc.padMute || []).slice(0, 16); while (pm.length <= t) pm.push(0); pm[t] = (pm[t] | 0) ^ (1 << pad);
+  const pm = (sc.padMute || []).slice(); while (pm.length <= t) pm.push(0); pm[t] = (pm[t] | 0) ^ (1 << pad);
   if (!alone) return [O.set(['scenes', E.sceneIndex(s, sc.id), 'padMute'], pm)];
   if (!E.sceneRoom(s)) return [];
   const copy = Object.assign(clone(sc), { id: newId(s), name: (String(sc.name || '').slice(0, 13) + ' *'), padMute: pm });

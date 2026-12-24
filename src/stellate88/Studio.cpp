@@ -272,11 +272,11 @@ bool Studio::setValues(const Json& edits) {
                 if (mc.a == MIX_MASTER) pi = P_MASTER;
                 else if (mc.a == MIX_TRK_LEVEL) pi = trackParam(mc.b, TP_LEVEL);
                 else if (mc.a == MIX_TRK_PAN) pi = trackParam(mc.b, TP_PAN);
-                else if (mc.a == MIX_TRK_SEND) pi = trackParam(mc.b, TP_SENDA + mc.c);
-                else if (mc.a == MIX_FX_RET) pi = P_RETURN + mc.b;
+                else if (mc.a == MIX_TRK_SEND) pi = mc.c < 3 ? trackParam(mc.b, TP_SENDA + mc.c) : -1;
+                else if (mc.a == MIX_FX_RET) pi = mc.b < legacyFx ? P_RETURN + mc.b : P_EXTRA_RETURN + (mc.b - legacyFx);
                 else if (mc.a == MIX_GRP_LEVEL) pi = P_GROUP + mc.b * GP_COUNT + GP_LEVEL;
                 else if (mc.a == MIX_GRP_PAN) pi = P_GROUP + mc.b * GP_COUNT + GP_PAN;
-                else if (mc.a == MIX_GRP_SEND) pi = P_GROUP + mc.b * GP_COUNT + GP_SENDA + mc.c;
+                else if (mc.a == MIX_GRP_SEND) pi = mc.c < 3 ? P_GROUP + mc.b * GP_COUNT + GP_SENDA + mc.c : -1;
                 if (pi >= 0) onParamFromSong(pi, paramFromSong(*last, pi));
             }
         }

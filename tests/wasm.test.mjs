@@ -115,7 +115,7 @@ check(r0.ms < secs * 1000 * 0.5, 'fast enough: under half of realtime on one cor
   const dSame = engDests.length === M.DESTS.length && engDests.every((d, i) => JSON.stringify(d) === JSON.stringify(M.DESTS[i]));
   if (!dSame) engDests.forEach((d, i) => { if (JSON.stringify(d) !== JSON.stringify(M.DESTS[i])) console.log('     dest ' + i + ': engine ' + JSON.stringify(d) + ', model.js ' + JSON.stringify(M.DESTS[i])); });
   check(dSame, `model.js M.DESTS is the engine's destination table (${engDests.length}: everything modulatable)`);
-  check(same && M.NUM_PARAMS === 273, `model.js M.PARAMS is the engine's (${M.NUM_PARAMS} host parameters + ${M.PARAMS.length - M.NUM_PARAMS} perform targets)`);
+  check(same && M.NUM_PARAMS === 522, `model.js M.PARAMS is the engine's (${M.NUM_PARAMS} host parameters + ${M.PARAMS.length - M.NUM_PARAMS} perform targets)`);
   // M.paramGet reads what the engine reads
   e.call('setSong', demo);
   const st = JSON.parse(e.m.UTF8ToString(e.m._s88_status(0)));

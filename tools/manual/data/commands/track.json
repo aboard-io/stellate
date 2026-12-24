@@ -1,6 +1,6 @@
 {
  "about": "A track plays one part of the song: it has a sound, patterns and a strip in the mixer. These commands add, order and mix the tracks, send them to groups, tune them, and connect them to keyboards and other equipment.",
- "intro": "Tracks, groups, sends and zones are counted from 0. A song has 1 to 16 tracks and up to 4 groups. A new song has the tracks DRUMS, BASS, KEYS, PAD, PERC, LEAD, VOICE and TEXTURE, so `t=2` is KEYS.\n\nA command with the argument `t` acts on that track, selected or not. A track command without it, such as `track.human`, acts on the selected track, so use `track.select` first. Where a value is one of a list of names, give the name: `track.div value=\"1/8\"`.\n\nA command that starts with `group` needs a group, and one that starts with `zone` needs a zone. Add them with `group.add` and `zone.add`. A zone sends some of the keys of a keyboard to one track. With no zones, a keyboard plays the selected track or the track on its MIDI channel.",
+ "intro": "Tracks, groups, sends and zones are counted from 0. A song has 1 to 32 tracks and up to 4 groups. A new song has the tracks DRUMS, BASS, KEYS, PAD, PERC, LEAD, VOICE and TEXTURE, so `t=2` is KEYS.\n\nA command with the argument `t` acts on that track, selected or not. A track command without it, such as `track.human`, acts on the selected track, so use `track.select` first. Where a value is one of a list of names, give the name: `track.div value=\"1/8\"`.\n\nA command that starts with `group` needs a group, and one that starts with `zone` needs a zone. Add them with `group.add` and `zone.add`. A zone sends some of the keys of a keyboard to one track. With no zones, a keyboard plays the selected track or the track on its MIDI channel.",
  "guide": [
   "mixing",
   "sound",
@@ -260,8 +260,8 @@
     "mode": "0, 1, 3, 4",
     "kind": "KEYS, DRUMS, VOICE"
    },
-   "needs": "fewer than 16 tracks in the song",
-   "errors": "`track.add REFUSED` when the song has 16 tracks, or when `kind` is not one of the three.",
+   "needs": "fewer than 32 tracks in the song",
+   "errors": "`track.add REFUSED` when the song has 32 tracks, or when `kind` is not one of the three.",
    "example": "track.select t=7\ntrack.remove\ntrack.add mode=1",
    "see": [
     "track.addPreset",
@@ -280,7 +280,7 @@
    "ranges": {
     "kind": "kit, patch"
    },
-   "needs": "fewer than 16 tracks in the song",
+   "needs": "fewer than 32 tracks in the song",
    "notes": "A name that is not in the library adds nothing, and no error is given.",
    "example": "track.select t=7\ntrack.remove\ntrack.addPreset kind=\"patch\" name=\"SUB BASS\"",
    "see": [
@@ -337,7 +337,7 @@
    "args": {
     "t": "The track to copy. Without it, the selected one."
    },
-   "needs": "fewer than 16 tracks in the song",
+   "needs": "fewer than 32 tracks in the song",
    "example": "track.select t=7\ntrack.remove\ntrack.select t=1\ntrack.dup",
    "see": [
     "track.add",
@@ -1140,6 +1140,69 @@
    "example": "midi.learn at=\"tracks.1.pan\" cc=21\nmidi.move cc=21 v=100\nsay song.tracks[1].pan",
    "see": [
     "midi.learn"
+   ]
+  },
+  "track.addFree": {
+   "about": "Adds a free track. Its clips stand anywhere along the song, off the grid and outside the scenes.",
+   "args": {
+    "freeKind": "What its clips hold: `\"MIDI\"` for notes, `\"AUDIO\"` for recordings.",
+    "timeBase": "What its times are counted in: `\"SECONDS\"`, `\"BEATS\"` or `\"SMPTE\"`.",
+    "fps": "The frames in a second, for SMPTE.",
+    "name": "The name of the track."
+   },
+   "needs": "fewer than 32 tracks in the song",
+   "example": "track.addFree freeKind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nsay song.tracks[song.tracks.length - 1].name",
+   "see": [
+    "free.clipAdd",
+    "track.setTimeBase"
+   ]
+  },
+  "track.setTimeBase": {
+   "about": "Sets what the times of a free track are counted in.",
+   "args": {
+    "t": "The track, counted from 0. Left out, it is the selected track.",
+    "timeBase": "`\"SECONDS\"`, `\"BEATS\"` or `\"SMPTE\"`.",
+    "fps": "The frames in a second, for SMPTE.",
+    "convert": "`true` keeps every clip where it sounds now."
+   },
+   "example": "track.addFree freeKind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\ntrack.setTimeBase timeBase=\"SECONDS\" convert=true",
+   "see": [
+    "track.addFree"
+   ]
+  },
+  "track.autoMode": {
+   "about": "Keeps a word for how the track's fader would write automation. The song stores it, and nothing records from it yet.",
+   "args": {
+    "t": "The track, counted from 0. Left out, it is the selected track.",
+    "autoMode": "`\"READ\"`, `\"TOUCH\"`, `\"LATCH\"` or `\"WRITE\"`."
+   },
+   "example": "track.autoMode t=0 autoMode=\"READ\"",
+   "see": [
+    "track.addFree"
+   ]
+  },
+  "track.vca": {
+   "about": "Makes the level of a track follow the VCA fader of a group. The track can go anywhere in the mix.",
+   "args": {
+    "t": "The track, counted from 0. Left out, it is the selected track.",
+    "value": "The group, counted from 1. 0 is none."
+   },
+   "needs": "a group, from `group.add`",
+   "example": "group.add\ntrack.vca t=1 value=1",
+   "see": [
+    "group.vca"
+   ]
+  },
+  "group.vca": {
+   "about": "Sets the VCA fader of a group. It turns the levels of the tracks that follow it up and down together.",
+   "args": {
+    "g": "The group, counted from 0.",
+    "value": "The level in percent. 100 leaves the tracks as they are."
+   },
+   "needs": "a group, from `group.add`",
+   "example": "group.add\ntrack.vca t=1 value=1\ngroup.vca g=0 value=80",
+   "see": [
+    "track.vca"
    ]
   }
  }

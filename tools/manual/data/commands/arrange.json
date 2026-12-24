@@ -558,6 +558,32 @@
     "section.txAmount",
     "section.transition"
    ]
+  },
+  "marker.add": {
+   "about": "Puts a named marker on the song.",
+   "args": {
+    "id": "An id for the marker. Left out, it gets one.",
+    "name": "The name of the marker.",
+    "timeBase": "What `at` is counted in: `\"SECONDS\"`, `\"BEATS\"` or `\"SMPTE\"`.",
+    "at": "Where the marker stands.",
+    "color": "The colour of the marker."
+   },
+   "example": "marker.add at=16 timeBase=\"BEATS\" name=\"DROP\"\nsay song.markers[0].name",
+   "see": [
+    "marker.remove"
+   ]
+  },
+  "marker.remove": {
+   "about": "Removes a marker from the song.",
+   "args": {
+    "id": "The marker by its id.",
+    "index": "The marker, counted from 0, in place of `id`."
+   },
+   "needs": "a marker in the song",
+   "example": "marker.add at=16 timeBase=\"BEATS\" name=\"DROP\"\nmarker.remove index=0",
+   "see": [
+    "marker.add"
+   ]
   }
  }
 }

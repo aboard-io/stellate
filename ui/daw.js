@@ -114,9 +114,9 @@ const sized = (cv, w, ht) => { const d = Math.min(2, devicePixelRatio || 1); cv.
 
 // ======================================================================= Arrange
 let ppb = 12, rh = 58;
-const headEl = (t, big) => { const tr = S().tracks[t], on = U.t === t;
+const headEl = (t, big) => { const tr = S().tracks[t], on = U.t === t, badge = tr.free && window.S88DawFreeForm ? h('span', { class: 'ff-badge' }, window.S88DawFreeForm.timeBaseBadge(tr.timeBase)) : null;
   return h('div', { class: 'head' + (on ? ' on' : '') + (tr.mute ? ' off' : ''), style: { '--c': color(t), '--tint': tint(color(t)) }, onclick: e => { if (!e.target.closest('.btns, .pl-sl')) pickTrack(t); } },
-    h('span', { class: 'tile', title: SI.of(tr).name }, icon(SI.of(tr).id, 22)), h('button', { type: 'button', class: 'name', 'data-k': 'tr' + t, 'aria-pressed': String(on), oncontextmenu: e => { e.preventDefault(); trackMenu(e.currentTarget, t); } }, nice(tr.name)),
+    h('span', { class: 'tile', title: SI.of(tr).name }, icon(SI.of(tr).id, 22)), h('button', { type: 'button', class: 'name', 'data-k': 'tr' + t, 'aria-pressed': String(on), oncontextmenu: e => { e.preventDefault(); trackMenu(e.currentTarget, t); } }, nice(tr.name), badge),
     h('span', { class: 'btns' }, h('button', { type: 'button', class: 'm s lamp', 'aria-label': 'Solo ' + nice(tr.name), title: 'Hear this alone', 'aria-pressed': String(!!tr.solo), onclick: () => act('track.solo', { t }) }, 'S'), h('button', { type: 'button', class: 'm lamp', 'aria-label': 'Mute ' + nice(tr.name), title: 'Mute', 'aria-pressed': String(!!tr.mute), onclick: () => act('track.mute', { t }) }, 'M')),
     big && slider({ id: 'lv' + t, label: nice(tr.name) + ' level', value: tr.level, max: 100, color: color(t), set: set(['tracks', t, 'level'], 'LEVEL'), done: paint })); };
 const pickTrack = t => { U.t = t; U.pad = 0; U.sel = []; A.U.track = t; U.shut = false; if (['chords', 'mix', 'moves', 'video'].includes(U.tab)) U.tab = 'sound'; paint(); };
@@ -406,6 +406,7 @@ async function openPage() {
   N = window.S88DawNotes({ U, nice, color, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, sized, addHere });
   X = window.S88DawRows({ U, nice, color, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card, panText, patAt, perBar, K });
   document.body.prepend(defs()); Doc.listeners.push((why, ops, recorded) => { if (why === 'engine' && !(recorded && recorded.length)) { if ((ops || []).some(o => o.path && o.path[0] === 'tapeTable')) save(); return; } /* (a loop just recorded on the tape is kept without another edit) */ save(); if (!P.dragging) paint(); }); addEventListener('resize', paint); document.addEventListener('keydown', keys); addEventListener('pointerdown', () => M.start(), { once: true, capture: true });
+  if (window.S88KeptSong && window.S88KeptSong.startAutosave) window.S88KeptSong.startAutosave(() => X.plain(), 30000, () => ({ undoLabel: Doc.undoLabel ? Doc.undoLabel() : '', undoCount: Doc.undoCount ? Doc.undoCount() : 0 }));
   LENT = helpers(); { const voice = S().tracks.findIndex(t => t.mode === 4 && (t.clips || []).length); U.t = voice >= 0 ? voice : Math.min(4, S().tracks.length - 1); } paint(); frame(); window.S88Daw.ready = true; // (a song with a recording in it opens with the recording to see)
 }
 /** another page on the same song (ui/surface.js): it lends paint, and gets the songs, the keys that play and undo, and this page's helpers */

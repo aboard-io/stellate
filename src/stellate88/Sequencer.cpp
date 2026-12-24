@@ -248,6 +248,8 @@ void Engine::play() {
     else queuedPreview = {};
     pos16 = mode == 1 ? double(startBar) * 16 : 0;
     if (mode == 0) sceneOrigin = 0; // the scene looping starts with the transport
+    freeForm.reset();
+    if (pos16 > 0) freeForm.seek(FreeFormEngine::beatsToSeconds(cur->song, pos16 / 4.0), pos16 / 4.0);
     relocate(pos16);
     for (auto& rt : trk) if (rt.queued >= 0) rt.queuedAt = 0;
     if (sceneModeAt >= 0) sceneModeAt = 0;
@@ -261,6 +263,7 @@ void Engine::stop() {
     if (!playing) return;
     playing = false;
     allOffSoft();
+    freeForm.reset();
     numPending = 0;
     for (auto& rt : trk) {
         rt.laneSost = rt.laneSustain = false;
@@ -287,6 +290,11 @@ void Engine::relocate(double pos) {
     warpSeat = true; // (a place given: on a curve, the whole sample playing up to it reaches)
     const Song& S = cur->song;
     if (numPending > 0 || pos != 0) allOffSoft();
+    {
+        FreeMidiEvent dummy[64];
+        (void)freeForm.flushActiveNotes(dummy, 64);
+    }
+    freeForm.seek(FreeFormEngine::beatsToSeconds(S, pos / 4.0), pos / 4.0);
     numPending = 0;
     const double loopLen = double(S.loop[1] - S.loop[0]) * 16;
     const double nextBar = std::floor(pos / 16 + 1e-9) * 16 + (std::fmod(pos, 16) > 1e-9 ? 16 : 0);
@@ -700,6 +708,7 @@ void Engine::sequenceTo(double p1, double limit) {
     // the tracks that sing another's words after the rest, so the words they take by time are there (spec 21.x)
     for (int t0 = 0; t0 < 2 * S.nTracks; ++t0) {
         const int t = t0 % S.nTracks;
+        if (S.tracks[size_t(t)].free) continue;
         if ((S.tracks[size_t(t)].wordsFrom >= 0) != (t0 >= S.nTracks)) continue;
         TrackRt& rt = trk[size_t(t)];
         const Track& tr = S.tracks[size_t(t)];

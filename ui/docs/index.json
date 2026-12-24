@@ -617,7 +617,7 @@
  {
   "name": "tracks",
   "title": "Tracks",
-  "about": "A track is one part of the music: a sound, the notes that it plays, and its place in the mix. A song has 1 to 16 tracks. Each one has a colour, and stands as a row in the song.",
+  "about": "A track is one part of the music: a sound, the notes that it plays, and its place in the mix. A song has 1 to 32 tracks. Each one has a colour, and stands as a row in the song.",
   "part": "studio",
   "group": "The Window",
   "number": "2.4",
@@ -11329,7 +11329,7 @@
   "group": "Commands",
   "number": "7.85",
   "path": "ref/cmd-arrange",
-  "cells": 47,
+  "cells": 49,
   "heads": [
    {
     "id": "arrange-locate",
@@ -11350,6 +11350,14 @@
    {
     "id": "form-wander",
     "text": "form.wander"
+   },
+   {
+    "id": "marker-add",
+    "text": "marker.add"
+   },
+   {
+    "id": "marker-remove",
+    "text": "marker.remove"
    },
    {
     "id": "place-air",
@@ -11533,7 +11541,7 @@
   "group": "Commands",
   "number": "7.86",
   "path": "ref/cmd-audio",
-  "cells": 48,
+  "cells": 58,
   "heads": [
    {
     "id": "aud-kind",
@@ -11738,6 +11746,46 @@
    {
     "id": "comp-set",
     "text": "comp.set"
+   },
+   {
+    "id": "free-clipadd",
+    "text": "free.clipAdd"
+   },
+   {
+    "id": "free-clipmove",
+    "text": "free.clipMove"
+   },
+   {
+    "id": "free-clipremove",
+    "text": "free.clipRemove"
+   },
+   {
+    "id": "free-clipresize",
+    "text": "free.clipResize"
+   },
+   {
+    "id": "free-clipset",
+    "text": "free.clipSet"
+   },
+   {
+    "id": "free-clipsplit",
+    "text": "free.clipSplit"
+   },
+   {
+    "id": "free-clipwarp",
+    "text": "free.clipWarp"
+   },
+   {
+    "id": "free-noteadd",
+    "text": "free.noteAdd"
+   },
+   {
+    "id": "free-noteedit",
+    "text": "free.noteEdit"
+   },
+   {
+    "id": "free-noteremove",
+    "text": "free.noteRemove"
    },
    {
     "id": "related-topics",
@@ -14425,8 +14473,12 @@
   "group": "Commands",
   "number": "7.99",
   "path": "ref/cmd-mix",
-  "cells": 50,
+  "cells": 51,
   "heads": [
+   {
+    "id": "fx-add",
+    "text": "fx.add"
+   },
    {
     "id": "fx-boost",
     "text": "fx.boost"
@@ -16805,7 +16857,7 @@
   "group": "Commands",
   "number": "7.112",
   "path": "ref/cmd-track",
-  "cells": 84,
+  "cells": 89,
   "heads": [
    {
     "id": "group-add",
@@ -16872,6 +16924,10 @@
     "text": "group.studio"
    },
    {
+    "id": "group-vca",
+    "text": "group.vca"
+   },
+   {
     "id": "midi-clock",
     "text": "midi.clock"
    },
@@ -16916,8 +16972,16 @@
     "text": "track.add"
    },
    {
+    "id": "track-addfree",
+    "text": "track.addFree"
+   },
+   {
     "id": "track-addpreset",
     "text": "track.addPreset"
+   },
+   {
+    "id": "track-automode",
+    "text": "track.autoMode"
    },
    {
     "id": "track-auxout",
@@ -17068,6 +17132,10 @@
     "text": "track.sendPre"
    },
    {
+    "id": "track-settimebase",
+    "text": "track.setTimeBase"
+   },
+   {
     "id": "track-shuffle",
     "text": "track.shuffle"
    },
@@ -17086,6 +17154,10 @@
    {
     "id": "track-tuning",
     "text": "track.tuning"
+   },
+   {
+    "id": "track-vca",
+    "text": "track.vca"
    },
    {
     "id": "track-width",

@@ -57,11 +57,11 @@ struct Rig {
     Studio studio;
     int block;
     std::vector<float> L, R;
-    std::vector<std::vector<float>> tr = std::vector<std::vector<float>>(32);
-    float* outs[32];
+    std::vector<std::vector<float>> tr = std::vector<std::vector<float>>(size_t(2 * numTracks));
+    float* outs[2 * numTracks];
     explicit Rig(int blk = 256) : block(blk), L(size_t(blk)), R(size_t(blk)) {
         studio.prepare(SR, block);
-        for (int c = 0; c < 32; ++c) { tr[size_t(c)].assign(size_t(block), 0.f); outs[c] = tr[size_t(c)].data(); }
+        for (int c = 0; c < 2 * numTracks; ++c) { tr[size_t(c)].assign(size_t(block), 0.f); outs[c] = tr[size_t(c)].data(); }
     }
     Engine& e() { return studio.engine(); }
     void run(int blocks, const MidiEvent* m = nullptr, int nm = 0) {

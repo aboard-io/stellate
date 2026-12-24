@@ -66,12 +66,12 @@ const INITS = () => {
     ['SOUND', 'pSound', 'This track\'s sound (or the selected pad)', () => tr.mode === 3 ? [O.set(T.concat('kit', U.pad), Object.assign(D.initPatch(), { name: 'PAD ' + (U.pad + 1), note: 36 + U.pad }))] : [O.set(T.concat('patch'), D.initPatch())]],
     ['KIT', 'mDRUMS', 'Eight plain pads', () => [O.set(T.concat('kit'), A.INIT.kit())]],
     ['OPERATOR', 'oOSC', 'One operator of the sound', () => { const pt = A.patch(); const path = tr.mode === 3 ? T.concat('kit', U.pad) : T.concat('patch'); return pt && pt.ops[U.op] ? [O.set(path.concat('ops', U.op), D.initOp())] : []; }],
-    ['EFFECTS', 'pMix', 'All three send effects off', () => [O.set(['fx'], [A.INIT.fx(), A.INIT.fx(), A.INIT.fx()])]],
+    ['EFFECTS', 'pMix', 'Every send effect off', () => [O.set(['fx'], (s.fx || []).map(() => A.INIT.fx()))]],
     ['INSERT', 'link', 'This track\'s inserts off', () => A.insertOps(t, () => [])],
     ['MANGLES', 'pMangle', 'No mangles on this track', () => [O.set(T.concat('mangles'), [])]],
     ['ARRANGEMENT', 'pSong', 'The song one section: the first scene, eight bars', () => [O.set(['sections'], [{ scene: s.scenes[0].id, bars: 8 }])]],
     ['SCENES', 'scene', 'One scene (what the tracks play now), the song one section of it', () => [O.set(['sections'], [{ scene: 's1', bars: 8 }]), O.set(['curScene'], 0), O.set(['scenes'], [{ id: 's1', name: 'LOOP', color: 't0', pats: s.tracks.map(t => t.cur) }])]],
-    ['MIX', 'pMix', 'Every level 80, centred, no sends', () => s.tracks.flatMap((q, i) => [O.set(['tracks', i, 'level'], 80), O.set(['tracks', i, 'pan'], 0), O.set(['tracks', i, 'sends'], [0, 0, 0])])],
+    ['MIX', 'pMix', 'Every level 80, centred, no sends', () => s.tracks.flatMap((q, i) => [O.set(['tracks', i, 'level'], 80), O.set(['tracks', i, 'pan'], 0), O.set(['tracks', i, 'sends'], (q.sends || [0, 0, 0]).map(() => 0))])],
     ['TABLES', 'pTable', 'No drawn wavetables', () => [O.set(['tables'], [])]],
   ];
 };

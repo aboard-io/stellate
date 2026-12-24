@@ -1,0 +1,356 @@
+// STELLATE 88 Free-Form linear track helpers (pure math, zero DOM, zero audio).
+// Defines window.S88FreeForm (and module.exports in node): timebase conversion
+// (SECONDS / BEATS / SMPTE), tempo-map integration, piecewise-linear warp points,
+// fade curve gain evaluation, continuous clip move/resize/split, and marker helpers.
+(function (root) {
+'use strict';
+
+const FF = {};
+const clamp = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
+const finite = (v, def = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : def);
+
+FF.TIME_BASES = ['SECONDS', 'BEATS', 'SMPTE'];
+FF.FREE_KINDS = ['MIDI', 'AUDIO'];
+FF.AUTO_MODES = ['READ', 'TOUCH', 'LATCH', 'WRITE'];
+FF.FADE_CURVES = ['LINEAR', 'EQUAL', 'SCURVE', 'EXP'];
+FF.SMPTE_RATES = [23.976, 24, 25, 29.97, 30, 50, 59.94, 60];
+
+// ======================================================================= Tempo integration
+function sortedTempo(song) {
+  const base = clamp(finite(song && song.bpm, 120), 20, 300);
+  const pts = song && Array.isArray(song.tempo) ? song.tempo : [];
+  if (!pts.length) return { base, pts: [] };
+  const clean = pts
+    .filter(p => p && typeof p.bar === 'number' && typeof p.bpm === 'number')
+    .map(p => ({ bar: Math.max(0, p.bar), bpm: clamp(p.bpm, 20, 300), to: p.to || 'HOLD' }))
+    .sort((a, b) => a.bar - b.bar);
+  return { base, pts: clean };
+}
+
+/** Integral of dt/dBeat over [0, dBeats] for a segment transitioning b0 -> b1 with shape `to`. */
+function segTime(dBeats, b0, b1, to) {
+  if (dBeats <= 0) return 0;
+  if (to === 'HOLD' || Math.abs(b1 - b0) < 1e-6) return dBeats * 60 / b0;
+  // Exact Simpson integration (matches Tempo.cpp shapes closely).
+  const N = Math.max(8, Math.ceil(dBeats * 8));
+  const h = dBeats / N;
+  const bpmAt = u => {
+    const t = clamp(u / dBeats, 0, 1);
+    const e = to === 'LATE' ? t * t : to === 'EARLY' ? 1 - (1 - t) * (1 - t) : t;
+    return b0 + (b1 - b0) * e;
+  };
+  let sum = 60 / bpmAt(0) + 60 / bpmAt(dBeats);
+  for (let i = 1; i < N; ++i) sum += (i % 2 ? 4 : 2) * (60 / bpmAt(i * h));
+  return sum * h / 3;
+}
+
+function segBeatAt(targetSec, dBeats, b0, b1, to) {
+  if (targetSec <= 0) return 0;
+  if (to === 'HOLD' || Math.abs(b1 - b0) < 1e-6) return targetSec * b0 / 60;
+  let lo = 0, hi = dBeats;
+  for (let i = 0; i < 32; ++i) {
+    const mid = (lo + hi) * 0.5;
+    if (segTime(mid, b0, b1, to) < targetSec) lo = mid; else hi = mid;
+  }
+  return (lo + hi) * 0.5;
+}
+
+FF.beatsToSeconds = (beats, song) => {
+  const b = Math.max(0, finite(beats, 0));
+  if (b === 0) return 0;
+  const { base, pts } = sortedTempo(song);
+  if (!pts.length) return b * 60 / base;
+  let sec = 0, cur = 0;
+  if (pts[0].bar * 4 > 0) {
+    const lead = Math.min(b, pts[0].bar * 4);
+    sec += lead * 60 / base;
+    cur += lead;
+    if (cur >= b) return sec;
+  }
+  for (let i = 0; i < pts.length; ++i) {
+    const p = pts[i], next = pts[i + 1];
+    if (!next) return sec + (b - cur) * 60 / p.bpm;
+    const endBeat = next.bar * 4;
+    if (endBeat <= cur) continue;
+    const segLen = endBeat - cur;
+    if (b <= endBeat) return sec + segTime(b - cur, p.bpm, next.bpm, p.to);
+    sec += segTime(segLen, p.bpm, next.bpm, p.to);
+    cur = endBeat;
+  }
+  return sec;
+};
+
+FF.secondsToBeats = (sec, song) => {
+  const s = Math.max(0, finite(sec, 0));
+  if (s === 0) return 0;
+  const { base, pts } = sortedTempo(song);
+  if (!pts.length) return s * base / 60;
+  let rem = s, cur = 0;
+  if (pts[0].bar * 4 > 0) {
+    const leadBeats = pts[0].bar * 4;
+    const leadSec = leadBeats * 60 / base;
+    if (rem <= leadSec) return rem * base / 60;
+    rem -= leadSec;
+    cur = leadBeats;
+  }
+  for (let i = 0; i < pts.length; ++i) {
+    const p = pts[i], next = pts[i + 1];
+    if (!next) return cur + rem * p.bpm / 60;
+    const segBeats = Math.max(0, next.bar * 4 - cur);
+    const tSeg = segTime(segBeats, p.bpm, next.bpm, p.to);
+    if (rem <= tSeg) return cur + segBeatAt(rem, segBeats, p.bpm, next.bpm, p.to);
+    rem -= tSeg;
+    cur = next.bar * 4;
+  }
+  return cur;
+};
+
+FF.formatSmpte = (sec, fps = 30) => {
+  const rate = finite(fps, 30) > 0 ? fps : 30;
+  const s = Math.max(0, finite(sec, 0));
+  const fpsInt = Math.max(1, Math.round(rate));
+  const totalFrames = Math.floor(s * rate + 1e-6);
+  const ff = totalFrames % fpsInt;
+  const totalSec = Math.floor(s + 1e-9);
+  const ss = totalSec % 60;
+  const mm = Math.floor(totalSec / 60) % 60;
+  const hh = Math.floor(totalSec / 3600);
+  const p2 = n => String(n).padStart(2, '0');
+  return `${p2(hh)}:${p2(mm)}:${p2(ss)}:${p2(ff)}`;
+};
+
+FF.formatSeconds = sec => {
+  const s = Math.max(0, finite(sec, 0));
+  const mm = Math.floor(s / 60);
+  const rem = s - mm * 60;
+  return `${mm}:${rem.toFixed(2).padStart(5, '0')}`;
+};
+
+FF.formatBeats = beats => {
+  const b = Math.max(0, finite(beats, 0));
+  const bar = Math.floor(b / 4) + 1;
+  const beat = Math.floor(b % 4) + 1;
+  const sub = Math.floor(((b % 1) * 4)) + 1;
+  return `${bar}.${beat}.${sub}`;
+};
+
+FF.formatTime = (val, timeBase, song, fps = 30) => {
+  if (timeBase === 'BEATS') return FF.formatBeats(val);
+  if (timeBase === 'SMPTE') return FF.formatSmpte(val, fps);
+  return FF.formatSeconds(val);
+};
+
+FF.toSeconds = (val, timeBase, song) => (timeBase === 'BEATS' ? FF.beatsToSeconds(val, song) : Math.max(0, finite(val, 0)));
+FF.fromSeconds = (sec, timeBase, song) => (timeBase === 'BEATS' ? FF.secondsToBeats(sec, song) : Math.max(0, finite(sec, 0)));
+
+FF.clipSongRange = (clip, timeBase, song) => {
+  const s0 = FF.toSeconds(clip.start || 0, timeBase, song);
+  const s1 = FF.toSeconds((clip.start || 0) + (clip.dur || 0), timeBase, song);
+  const b0 = timeBase === 'BEATS' ? Math.max(0, clip.start || 0) : FF.secondsToBeats(s0, song);
+  const b1 = timeBase === 'BEATS' ? Math.max(b0, (clip.start || 0) + (clip.dur || 0)) : FF.secondsToBeats(s1, song);
+  return { startSec: s0, endSec: s1, durSec: Math.max(0, s1 - s0), startBeat: b0, endBeat: b1, durBeat: Math.max(0, b1 - b0) };
+};
+
+// ======================================================================= Warp points
+FF.normalizeWarpPts = pts => {
+  if (!Array.isArray(pts)) return [];
+  const clean = pts
+    .filter(p => Array.isArray(p) && p.length >= 2 && Number.isFinite(p[0]) && Number.isFinite(p[1]))
+    .map(p => [Math.max(0, p[0]), Math.max(0, p[1])])
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const out = [];
+  for (const p of clean) {
+    if (out.length && Math.abs(out[out.length - 1][0] - p[0]) < 1e-6) out[out.length - 1] = p;
+    else out.push(p);
+  }
+  return out.slice(0, 256);
+};
+
+function mapPts(pts, x, reverse) {
+  const list = FF.normalizeWarpPts(pts);
+  if (!list.length) return x;
+  const a = reverse ? 1 : 0, b = reverse ? 0 : 1;
+  if (list.length === 1) return x + (list[0][b] - list[0][a]);
+  const sorted = reverse ? list.slice().sort((p, q) => p[1] - q[1]) : list;
+  if (x <= sorted[0][a]) {
+    const da = sorted[1][a] - sorted[0][a];
+    if (Math.abs(da) < 1e-12) return sorted[0][b];
+    const slope = clamp((sorted[1][b] - sorted[0][b]) / da, 0.05, 20);
+    return sorted[0][b] + (x - sorted[0][a]) * slope;
+  }
+  for (let i = 0; i + 1 < sorted.length; ++i) {
+    const p0 = sorted[i], p1 = sorted[i + 1];
+    if (x <= p1[a] || i + 2 === sorted.length) {
+      const da = p1[a] - p0[a];
+      if (Math.abs(da) < 1e-12) return p1[b];
+      return p0[b] + ((x - p0[a]) / da) * (p1[b] - p0[b]);
+    }
+  }
+  return sorted[sorted.length - 1][b];
+}
+
+FF.warpSrcToDst = (pts, src) => mapPts(pts, src, false);
+FF.warpDstToSrc = (pts, dst) => mapPts(pts, dst, true);
+
+// ======================================================================= Fades
+FF.fadeGain = (t, dur, fadeIn = 0, fadeOut = 0, curve = 'EQUAL') => {
+  if (!(dur > 0)) return 1;
+  const shape = u => {
+    const x = clamp(u, 0, 1);
+    if (curve === 'LINEAR') return x;
+    if (curve === 'SCURVE') return x * x * (3 - 2 * x);
+    if (curve === 'EXP') return x * x;
+    return Math.sin(x * Math.PI * 0.5);
+  };
+  let g = 1;
+  if (fadeIn > 1e-9 && t < fadeIn) g *= shape(t / fadeIn);
+  if (fadeOut > 1e-9 && dur - t < fadeOut) g *= shape((dur - t) / fadeOut);
+  return g;
+};
+
+// ======================================================================= Clips & Markers
+let seq = 1;
+FF.newId = (prefix = 'fc') => `${prefix}_${Date.now().toString(36)}_${(seq++).toString(36)}`;
+
+FF.tidyClip = raw => {
+  const c = Object.assign({
+    id: FF.newId('fc'),
+    start: 0,
+    dur: 4,
+    offset: 0,
+    rate: 1,
+    pitchSemi: 0,
+    gainDb: 0,
+    fadeIn: 0,
+    fadeOut: 0,
+    fadeCurve: 'EQUAL',
+    warpPts: [],
+    loop: 0,
+    mute: 0,
+    media: 0,
+    notes: [],
+    cc: [],
+    name: '',
+    color: '',
+  }, raw || {});
+  c.id = String(c.id || FF.newId('fc')).slice(0, 32);
+  c.start = Math.max(0, finite(c.start, 0));
+  c.dur = Math.max(0.001, finite(c.dur, 4));
+  c.offset = Math.max(0, finite(c.offset, 0));
+  c.rate = clamp(finite(c.rate, 1), 0.0625, 16);
+  c.pitchSemi = clamp(finite(c.pitchSemi, 0), -48, 48);
+  c.gainDb = clamp(finite(c.gainDb, 0), -60, 24);
+  c.fadeIn = clamp(finite(c.fadeIn, 0), 0, c.dur);
+  c.fadeOut = clamp(finite(c.fadeOut, 0), 0, c.dur);
+  c.fadeCurve = FF.FADE_CURVES.includes(c.fadeCurve) ? c.fadeCurve : 'EQUAL';
+  c.warpPts = FF.normalizeWarpPts(c.warpPts);
+  c.loop = c.loop ? 1 : 0;
+  c.mute = c.mute ? 1 : 0;
+  c.media = Math.max(0, Math.round(finite(c.media, 0)));
+  c.name = String(c.name || '').slice(0, 40);
+  c.color = String(c.color || '').slice(0, 16);
+  c.notes = Array.isArray(c.notes) ? c.notes.slice(0, 8192).map(n => ({
+    t: Math.max(0, finite(n.t, 0)),
+    dur: Math.max(0.001, finite(n.dur, 0.25)),
+    pitch: clamp(Math.round(finite(n.pitch, 60)), 0, 127),
+    vel: clamp(Math.round(finite(n.vel, 100)), 1, 127),
+    chan: clamp(Math.round(finite(n.chan, 0)), 0, 15),
+    bend: clamp(finite(n.bend, 0), -8192, 8191),
+  })) : [];
+  c.cc = Array.isArray(c.cc) ? c.cc.slice(0, 8192).map(k => ({
+    t: Math.max(0, finite(k.t, 0)),
+    cc: clamp(Math.round(finite(k.cc, 1)), 0, 127),
+    val: clamp(Math.round(finite(k.val, 0)), 0, 127),
+  })) : [];
+  return c;
+};
+
+FF.moveClip = (clip, start) => FF.tidyClip({ ...clip, start: Math.max(0, finite(start, clip.start)) });
+
+FF.resizeClip = (clip, start, dur, offset) => {
+  const nextStart = start == null ? clip.start : Math.max(0, finite(start, clip.start));
+  const nextDur = dur == null ? clip.dur : Math.max(0.001, finite(dur, clip.dur));
+  const nextOffset = offset == null ? clip.offset : Math.max(0, finite(offset, clip.offset));
+  return FF.tidyClip({
+    ...clip,
+    start: nextStart,
+    dur: nextDur,
+    offset: nextOffset,
+    fadeIn: Math.min(clip.fadeIn || 0, nextDur),
+    fadeOut: Math.min(clip.fadeOut || 0, nextDur),
+  });
+};
+
+FF.splitClip = (clip, at) => {
+  const local = at - clip.start;
+  if (!(local > 0.001 && local < clip.dur - 0.001)) return [clip];
+  const srcCut = clip.warpPts && clip.warpPts.length ? FF.warpDstToSrc(clip.warpPts, local) : local;
+  const leftNotes = [], rightNotes = [];
+  for (const n of clip.notes || []) {
+    const nEnd = n.t + n.dur;
+    if (nEnd <= local * clip.rate + 1e-6) leftNotes.push({ ...n });
+    else if (n.t >= local * clip.rate - 1e-6) rightNotes.push({ ...n, t: Math.max(0, n.t - local * clip.rate) });
+    else {
+      leftNotes.push({ ...n, dur: Math.max(0.001, local * clip.rate - n.t) });
+      rightNotes.push({ ...n, t: 0, dur: Math.max(0.001, nEnd - local * clip.rate) });
+    }
+  }
+  const leftCc = [], rightCc = [];
+  for (const k of clip.cc || []) {
+    if (k.t < local * clip.rate) leftCc.push({ ...k });
+    else rightCc.push({ ...k, t: Math.max(0, k.t - local * clip.rate) });
+  }
+  const left = FF.tidyClip({
+    ...clip,
+    dur: local,
+    fadeOut: Math.min(clip.fadeOut || 0, local * 0.5),
+    notes: leftNotes,
+    cc: leftCc,
+    warpPts: (clip.warpPts || []).filter(p => p[1] <= local),
+  });
+  const right = FF.tidyClip({
+    ...clip,
+    id: FF.newId('fc'),
+    start: clip.start + local,
+    dur: clip.dur - local,
+    offset: (clip.offset || 0) + srcCut * clip.rate,
+    fadeIn: Math.min(clip.fadeIn || 0, (clip.dur - local) * 0.5),
+    notes: rightNotes,
+    cc: rightCc,
+    warpPts: (clip.warpPts || []).filter(p => p[1] >= local).map(p => [Math.max(0, p[0] - srcCut), Math.max(0, p[1] - local)]),
+  });
+  return [left, right];
+};
+
+FF.convertClipTimeBase = (clip, fromTB, toTB, song) => {
+  if (fromTB === toTB || (fromTB !== 'BEATS' && toTB !== 'BEATS')) return FF.tidyClip(clip);
+  const s0 = FF.toSeconds(clip.start, fromTB, song);
+  const s1 = FF.toSeconds(clip.start + clip.dur, fromTB, song);
+  const newStart = FF.fromSeconds(s0, toTB, song);
+  const newEnd = FF.fromSeconds(s1, toTB, song);
+  const scale = clip.dur > 1e-6 ? (newEnd - newStart) / clip.dur : 1;
+  return FF.tidyClip({
+    ...clip,
+    start: newStart,
+    dur: Math.max(0.001, newEnd - newStart),
+    fadeIn: (clip.fadeIn || 0) * scale,
+    fadeOut: (clip.fadeOut || 0) * scale,
+    warpPts: (clip.warpPts || []).map(p => [p[0] * scale, p[1] * scale]),
+    notes: (clip.notes || []).map(n => ({ ...n, t: n.t * scale, dur: Math.max(0.001, n.dur * scale) })),
+    cc: (clip.cc || []).map(k => ({ ...k, t: k.t * scale })),
+  });
+};
+
+FF.makeMarker = (raw = {}) => ({
+  id: String(raw.id || FF.newId('mk')).slice(0, 32),
+  name: String(raw.name || 'MARKER').slice(0, 40),
+  timeBase: FF.TIME_BASES.includes(raw.timeBase) ? raw.timeBase : 'BEATS',
+  at: Math.max(0, finite(raw.at, 0)),
+  color: String(raw.color || '').slice(0, 16),
+});
+
+FF.markerToSeconds = (marker, song) => FF.toSeconds(marker.at || 0, marker.timeBase || 'BEATS', song);
+
+root.S88FreeForm = FF;
+if (typeof module !== 'undefined' && module.exports) module.exports = FF;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -79,14 +79,15 @@ console = The console the song is mixed through, by name, and how far, 0 to 100:
 mixWas = What the console set on the whole song, and what was there before it. The Studio writes it, and the engine does not read it
 master = The main level
 tracks = The tracks: see [Track](#track)
+markers = The markers on the song, each with a name and a time
 tempo = The points of the tempo curve: see [Tempo point](#tempo-point)
 swell = Leans the time inside every bar, in percent. The bar keeps its length
 labs = What the labs of the Studio are set to, by the name of the lab: see [Lab commands](ref/cmd-labs.md). The engine does not read it
 scenes = The scenes: see [Scene](#scene)
 sections = The arrangement, in order: see [Section](#section)
 curScene = The scene in hand
-fx = The three send effects, A, B and C: see [Send effect](#send-effect)
-fxOrder = The order in which the three send effects run
+fx = The send effects, A to H, three in a new song: see [Send effect](#send-effect)
+fxOrder = The order in which the send effects run
 fxPin = Keeps the order of the send effects as set by hand
 progs = The chord sequences: see [Chord sequence](#chord-sequence)
 perform = The settings of live playing: see [Perform](#perform)
@@ -121,6 +122,9 @@ limits = What the song may use, each a number and left out for no limit: see [Li
 @@ meter
 num = How many beats a bar has
 den = The note that is one beat
+groups = How the beats are grouped, such as 3, 2 and 2 for seven beats
+unmetered = No meter: the beats are not counted
+cycleName = What the cycle is called, such as Rupak
 @@end
 
 ### Tempo point
@@ -285,7 +289,7 @@ word = The word in hand
 level = The level of the fader
 pan = The place between left and right
 width = The stereo width, in percent
-sends = The amounts to send effects A, B and C
+sends = The amounts to the send effects, A first
 mute = Silences the track
 solo = Plays only the soloed tracks
 padMute = The muted pads, one bit for each pad
@@ -335,6 +339,13 @@ kindWas = The last sound the track had of each other kind, by the name of the ki
 vid = The video layer that the notes play: 0 none
 clips = The recordings of an AUDIO track: see [Audio clip](#audio-clip)
 comps = The comps of an AUDIO track: see [Comp](#comp)
+vca = The group whose VCA fader turns this track up and down, counted from 1. 0 is none
+free = A free track: its clips stand anywhere along the song
+freeKind = What the clips of a free track hold
+timeBase = What the times of a free track are counted in
+fps = The frames in a second, for SMPTE
+autoMode = A word kept for how the fader would write automation. Nothing records from it yet
+freeClips = The clips of a free track
 @@end
 
 ### Track sound
@@ -600,7 +611,7 @@ free = A note takes up the path where the last note left it
 @@ tracks.[].patch.strip
 level = The level of the pad. 100 leaves it as it is
 pan = The place between left and right
-sends = The amounts to send effects A, B and C
+sends = The amounts to the send effects, A first
 sendPre = Takes each send before the pad's level
 insert = One effect: see [Insert](#insert)
 eq = The equalizer: see [Equalizer](#equalizer)
@@ -1013,12 +1024,13 @@ level = The level of the fader
 pan = The place between left and right
 out = Where the group goes: 0 the main mix, 1 to 4 another group
 fbLoop = How much of the group returns to its own input
-sends = The amounts to send effects A, B and C
+sends = The amounts to the send effects, A first
 sendPre = Takes each send before the fader
 mute = Silences the group
 solo = Plays only the soloed strips
 inserts = The effects, in series: see [Insert](#insert)
 eq = The equalizer: see [Equalizer](#equalizer)
+vca = The VCA fader of the group, in percent. 100 leaves the tracks that follow it as they are
 @@end
 
 ## Insert

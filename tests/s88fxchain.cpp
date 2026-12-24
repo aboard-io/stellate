@@ -184,17 +184,17 @@ Json chainSong(const std::string& sends, const std::string& fx, const std::strin
 int main() {
     // ================================================================ 1. the order
     {
-        FxSlot fx[3];
-        int o[3];
+        FxSlot fx[numFx];
+        int o[numFx];
         fx[0].type = FX_HALL; fx[1].type = FX_PINGPONG; fx[2].type = FX_OFF;
         reverbLastOrder(fx, o);
-        check(o[0] == 1 && o[1] == 2 && o[2] == 0, "reverbs last: HALL PING-PONG OFF -> B C A");
+        check(o[0] == 1 && o[1] == 2 && o[numFx - 1] == 0, "reverbs last: HALL PING-PONG OFF -> B C .. A");
         fx[0].type = FX_ROOM; fx[1].type = FX_ECHO; fx[2].type = FX_SHIMMER;
         reverbLastOrder(fx, o);
-        check(o[0] == 1 && o[1] == 0 && o[2] == 2, "reverbs last, stable: ROOM ECHO SHIMMER -> B A C");
+        check(o[0] == 1 && o[numFx - 2] == 0 && o[numFx - 1] == 2, "reverbs last, stable: ROOM ECHO SHIMMER -> B .. A C");
         fx[0].type = FX_ECHO; fx[1].type = FX_ENSEMBLE; fx[2].type = FX_REVERSE;
         reverbLastOrder(fx, o);
-        check(o[0] == 0 && o[1] == 1 && o[2] == 2, "already in order: ECHO ENSEMBLE REVERSE stays A B C");
+        check(o[0] == 0 && o[1] == 1 && o[numFx - 1] == 2, "already in order: ECHO ENSEMBLE REVERSE stays A B .. C");
         const Song a = songFromJson(parsed("{\"v\":3,\"tracks\":[{}],\"fxOrder\":[0,0,1]}")), b = songFromJson(parsed("{\"v\":3,\"tracks\":[{}],\"fxOrder\":[2,0,1],\"fxPin\":1}"));
         check(a.fxOrder[0] == 0 && a.fxOrder[1] == 1 && a.fxOrder[2] == 2 && b.fxOrder[0] == 2 && b.fxOrder[1] == 0 && b.fxOrder[2] == 1 && b.fxPin == 1,
               "fxOrder: a permutation is read, anything else is A B C");

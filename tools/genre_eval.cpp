@@ -73,8 +73,8 @@ Render play(const Json& doc, int startBar, double secs) {
     Render r;
     r.tl.resize(size_t(nt)); r.tr.resize(size_t(nt));
     std::vector<float> L(BLOCK), R(BLOCK);
-    std::vector<std::vector<float>> to(32, std::vector<float>(BLOCK));
-    float* outs[32];
+    std::vector<std::vector<float>> to(size_t(2 * numTracks), std::vector<float>(BLOCK));
+    float* outs[2 * numTracks];
     for (int k = 0; k < 32; ++k) outs[k] = to[size_t(k)].data();
     e.process(L.data(), R.data(), outs, BLOCK);
     st->setTransport(1, 0, 0, -1);

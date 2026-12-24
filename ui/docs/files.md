@@ -127,7 +127,7 @@ To open such a file:
 
 ![The card after a MIDI file: 1 what came in, 2 each part with its sound, 3 adds the parts to the song that was open, 4 keeps the new song](img/files-notes-card.png)
 
-Undo brings back the song that was open. A song has 16 tracks at most, so a song that is full takes no parts.
+Undo brings back the song that was open. A song has 32 tracks at most, so a song that is full takes no parts.
 
 ## Sending a song as a link
 

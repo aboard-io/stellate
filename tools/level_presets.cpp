@@ -167,9 +167,9 @@ struct Measure {
         st->setSong(song);
         Engine& e = st->engine();
         std::vector<float> L(BLOCK), R(BLOCK);
-        std::vector<std::vector<float>> to(32, std::vector<float>(BLOCK));
-        float* outs[32];
-        for (int c = 0; c < 32; ++c) outs[c] = to[size_t(c)].data();
+        std::vector<std::vector<float>> to(size_t(2 * numTracks), std::vector<float>(BLOCK));
+        float* outs[2 * numTracks];
+        for (int c = 0; c < 2 * numTracks; ++c) outs[c] = to[size_t(c)].data();
         e.process(L.data(), R.data(), outs, BLOCK);
         st->setTransport(1, 0, 0, -1);
         st->command({ Command::Play });

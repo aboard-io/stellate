@@ -179,7 +179,15 @@ M.FILTER_LIB = [
   ['SCREAM 12', 'CHARACTER', 2, 'SCREAM', 'Two poles, diodes in the feedback that scream. SHAPE drives them']];
 M.FILTERS = M.FILTER_LIB.map(f => f[0]);
 M.TMODES = ['POLY', 'MONO', '', 'DRUMS', 'AUDIO']; // by track.mode (2 is not used; 4: clips, section 44)
-M.MAX_TRACKS = 16; // a song has 1..16 tracks (the engine's numTracks; a song of more is folded: ui/os/doc/fold.js)
+M.LEGACY_TRACKS = 16;
+M.MAX_TRACKS = 32; // a song has 1..32 tracks (lifted ceiling; existing 16-track songs remain 100% compatible)
+M.LEGACY_FX = 3;
+M.MAX_FX = 8; // up to 8 shared send buses (A..H; existing 3-bus songs remain 100% compatible)
+M.FREE_KINDS = ['MIDI', 'AUDIO'];
+M.FREE_TIME_BASES = ['SECONDS', 'BEATS', 'SMPTE'];
+M.AUTO_MODES = ['READ', 'TOUCH', 'LATCH', 'WRITE'];
+M.FADE_CURVES = ['LINEAR', 'EQUAL', 'SCURVE', 'EXP'];
+M.SMPTE_RATES = [23.976, 24, 25, 29.97, 30, 50, 59.94, 60];
 // the budget (section 22; src/stellate88/Model.h): slots a sounding operator takes from the ISD-88's shared pool, by kind
 // (per unison voice, per singer), the pool, and the sample memory.
 M.OP_COST = { OFF: 0, OSC: 1, FM: 1, TABLE: 3, PD: 1, PLUCK: 2, SAMPLE: 2, VOICE: 6, DRUM: 6, MANGLE: 0, PHYS: 4, ADD: 6, SPECTRA: 12, VECTOR: 4, SPLICE: 3, SHAPER: 2, FORMANT: 6, CHAOS: 2, FM6: 4, FM4: 3, PIANO: 6, WIND: 3, BRASS: 3, BUILT: 8, GUITAR: 4, STRUCK: 4, NET: 8, WILD: 6 }; // (MANGLE: version 3's, as the engine keeps it; no kind now)
@@ -539,11 +547,12 @@ M.FX_PARAM_DEFS = {}; for (const t of M.PACK_FX) M.FX_PARAM_DEFS[t] = M.PACK[t].
 // (a slot moved, or REVERB LAST: song.fxPin marks it). A track's send still enters at its own slot.
 M.REVERB_FX = ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE', 'SPRING'];
 M.isReverbFx = type => M.REVERB_FX.includes(/** @type {string} */ (type));
-M.fxOrderOf = song => { const o = song && song.fxOrder; return Array.isArray(o) && o.length === 3 && [0, 1, 2].every(k => o.includes(k)) ? o.slice() : [0, 1, 2]; };
+M.fxOrderOf = song => { const o = song && song.fxOrder; const n = Math.max(3, Math.min(M.MAX_FX, ((song && song.fx) || []).length)), all = Array.from({ length: n }, (_, k) => k); // (as the engine reads it: those it does not name come after, in turn)
+  return Array.isArray(o) && o.length >= 3 && o.length <= n && all.slice(0, o.length).every(k => o.includes(k)) ? o.concat(all.slice(o.length)) : all; };
 // Move reverbs as a group without disturbing the order of either group.
 M.fxReverbLast = (fx, order = [0, 1, 2]) => order.filter(k => !M.isReverbFx(fx[k]?.type)).concat(order.filter(k => M.isReverbFx(fx[k]?.type)));
 // the slot a slot feeds (the next on in the chain), or -1
-M.fxNext = (song, k) => { const o = M.fxOrderOf(song), i = o.indexOf(k); for (let j = i + 1; j < 3; ++j) { const f = (song.fx || [])[o[j]]; if (f && f.type && f.type !== 'OFF') return o[j]; } return -1; };
+M.fxNext = (song, k) => { const o = M.fxOrderOf(song), i = o.indexOf(k); for (let j = i + 1; j < o.length; ++j) { const f = (song.fx || [])[o[j]]; if (f && f.type && f.type !== 'OFF') return o[j]; } return -1; };
 // What an effect costs (22.8): cycles a sample, as the engine prices them (Model.cpp FX_COST, INS_COST)
 M.FX_COST = { OFF: 0, HALL: 196, PLATE: 196, ROOM: 248, GATED: 208, ECHO: 92, 'PING-PONG': 120, ENSEMBLE: 192, FLANGER: 76, PHASER: 164, CRUSHER: 88, DRIVE: 208, 'TAPE ECHO': 128, SHIMMER: 348, REVERSE: 312,
   SPRING: 416, HARMONIZER: 100, ROTARY: 236, SPACE: 56, RESONATOR: 100 };
@@ -794,7 +803,7 @@ M.PAD_STRIP_DEFAULTS = () => ({ level: 100, pan: 0, sends: [0, 0, 0], sendPre: [
 // a pad's strip as it came (none, or every value at its default): the pad plays into its track as it always did
 M.padStripPass = s => !s || ((s.level == null || s.level === 100) && !s.pan && !(s.sends || []).some(x => x) && (!s.insert || s.insert.type === 'OFF') && M.eqFlat(s.eq));
 M.eqFlat = e => !e || e.on === 0 || ((e.low == null || e.low === 64) && (e.mid == null || e.mid === 64) && (e.high == null || e.high === 64) && !(/** @type {number} */ (e.cut) > 0));
-M.GROUP_DEFAULTS = k => ({ name: 'SUB ' + (k + 1), level: 80, pan: 0, out: 0, fbLoop: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], mute: 0, solo: 0, inserts: [] });
+M.GROUP_DEFAULTS = k => ({ name: 'SUB ' + (k + 1), level: 80, pan: 0, vca: 100, out: 0, fbLoop: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], mute: 0, solo: 0, inserts: [] });
 M.insert = o => { const t = M.INSERT_TYPES.find(x => x.name === ((o && o.type) || 'OFF')) || M.INSERT_TYPES[0];
   return Object.assign({ type: t.name, p: t.params.length ? t.params.map(q => q.def) : [50, 50, 50, 50], steps: 0xFFFF, mix: t.mix != null ? t.mix : 100, mode: 0, on: 1 }, o); };
 // a track's single `insert` (songs before inserts were a list) as `inserts`: [it], or [] when it is OFF; in place
@@ -904,9 +913,9 @@ M.EQ_DEFAULTS = () => ({ on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, 
 M.EQ_PARAMS = [{ id: 'eqLow', name: 'EQ LOW', key: 'low', def: 64 }, { id: 'eqMid', name: 'EQ MID', key: 'mid', def: 64 },
   { id: 'eqMidF', name: 'EQ MID FREQ', key: 'midF', def: 55 }, { id: 'eqHigh', name: 'EQ HIGH', key: 'high', def: 64 }];
 const eqParams = (/** @type {number} */ t) => M.EQ_PARAMS.forEach(q => M.PARAMS.push({ id: 't' + (t + 1) + '_' + q.id, name: 'T' + (t + 1) + ' ' + q.name, min: 0, max: 127, def: q.def, track: t, at: ['eq', q.key] }));
-for (let t = 0; t < M.MAX_TRACKS; ++t) { stripParams(t); eqParams(t); }
+for (let t = 0; t < M.LEGACY_TRACKS; ++t) { stripParams(t); eqParams(t); }
 M.PARAMS.push({ id: 'master', name: 'MASTER', min: 0, max: 100, def: 85, at: ['master'] });
-for (let k = 0; k < 3; ++k) M.PARAMS.push({ id: 'return' + 'ABC'[k], name: 'RETURN ' + 'ABC'[k], min: 0, max: 100, def: 0, at: ['fx', k, 'ret'] });
+for (let k = 0; k < M.LEGACY_FX; ++k) M.PARAMS.push({ id: 'return' + 'ABCDEFGH'[k], name: 'RETURN ' + 'ABCDEFGH'[k], min: 0, max: 100, def: 0, at: ['fx', k, 'ret'] });
 M.PARAMS.push({ id: 'stutter', name: 'STUTTER', min: 0, max: 1, def: 0, at: ['perform', 'stutter'] }, { id: 'stutterLen', name: 'STUTTER LEN', min: 0, max: 4, def: 2, at: ['perform', 'stutterLen'] });
 // the TRANSITION's mode and length (indexes into the lists; song.remix keeps the names), its mix
 M.PARAMS.push({ id: 'remixMode', name: 'TRANSITION MODE', min: 0, max: M.REMIX_MODES.length - 1, def: 0, at: ['remix', 'mode'], list: M.REMIX_MODES },
@@ -986,7 +995,12 @@ M.GROUP_PARAMS = [{ id: 'level', name: 'LEVEL', min: 0, max: 100, def: 80, at: [
   { id: 'sendA', name: 'SEND A', min: 0, max: 100, def: 0, at: ['sends', 0] }, { id: 'sendB', name: 'SEND B', min: 0, max: 100, def: 0, at: ['sends', 1] }, { id: 'sendC', name: 'SEND C', min: 0, max: 100, def: 0, at: ['sends', 2] }];
 for (let g = 0; g < M.MAX_GROUPS; ++g) M.GROUP_PARAMS.forEach(q => M.PARAMS.push({ id: 'g' + (g + 1) + '_' + q.id, name: 'GROUP ' + (g + 1) + ' ' + q.name, min: q.min, max: q.max, def: q.def, group: g, at: ['groups', g].concat(q.at) }));
 M.EQ_PARAMS.forEach(q => M.PARAMS.push({ id: 'masterEq' + q.id.slice(2), name: 'MASTER ' + q.name, min: 0, max: 127, def: q.def, at: ['mix', 'eq', q.key] }));
-M.NUM_PARAMS = M.PARAMS.length; // 273: 16 x 15 for the tracks, 9 for the song, 4 x 5 for the GROUPs, 4 for the master EQ
+M.NUM_LEGACY_PARAMS = M.PARAMS.length; // 273: preserved verbatim for pre-merge WASM compatibility
+// Extended tracks (17..32), FX returns (D..H), and Group VCA gains appended after legacy indices 0..272
+for (let t = M.LEGACY_TRACKS; t < M.MAX_TRACKS; ++t) { stripParams(t); eqParams(t); }
+for (let k = M.LEGACY_FX; k < M.MAX_FX; ++k) M.PARAMS.push({ id: 'return' + 'ABCDEFGH'[k], name: 'RETURN ' + 'ABCDEFGH'[k], min: 0, max: 100, def: 0, at: ['fx', k, 'ret'] });
+for (let g = 0; g < M.MAX_GROUPS; ++g) M.PARAMS.push({ id: 'g' + (g + 1) + '_vca', name: 'GROUP ' + (g + 1) + ' VCA', min: 0, max: 200, def: 100, group: g, at: ['groups', g, 'vca'] });
+M.NUM_PARAMS = M.PARAMS.length;
 for (let t = 0; t < M.MAX_TRACKS; ++t) M.PARAMS.push({ id: 't' + (t + 1) + '_mute', name: 'T' + (t + 1) + ' MUTE', min: 0, max: 1, def: 0, track: t, at: ['mute'], perform: true });
 // by id ('t3_cutoff', 'master'), or by track and key as the perform page names them (t -1: the master's)
 /** @type {Record<string, string>} */

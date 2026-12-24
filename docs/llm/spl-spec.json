@@ -4279,6 +4279,81 @@
       "seed",
       "value"
     ],
+    "free.clipAdd": [
+      "t",
+      "clip",
+      "value"
+    ],
+    "free.clipMove": [
+      "t",
+      "k",
+      "id",
+      "start",
+      "was",
+      "value"
+    ],
+    "free.clipRemove": [
+      "t",
+      "k",
+      "id",
+      "value"
+    ],
+    "free.clipResize": [
+      "t",
+      "k",
+      "id",
+      "start",
+      "dur",
+      "offset",
+      "was",
+      "value"
+    ],
+    "free.clipSet": [
+      "t",
+      "k",
+      "id",
+      "set",
+      "value"
+    ],
+    "free.clipSplit": [
+      "t",
+      "k",
+      "id",
+      "at",
+      "value"
+    ],
+    "free.clipWarp": [
+      "t",
+      "k",
+      "id",
+      "warpPts",
+      "value"
+    ],
+    "free.noteAdd": [
+      "t",
+      "k",
+      "id",
+      "note",
+      "value"
+    ],
+    "free.noteEdit": [
+      "t",
+      "k",
+      "id",
+      "i",
+      "note",
+      "value"
+    ],
+    "free.noteRemove": [
+      "t",
+      "k",
+      "id",
+      "i",
+      "value"
+    ],
+    "fx.add": [
+      "value"
+    ],
     "fx.boost": [
       "k",
       "value"
@@ -4417,6 +4492,10 @@
       "value"
     ],
     "group.studio": [
+      "value"
+    ],
+    "group.vca": [
+      "g",
       "value"
     ],
     "help.back": [
@@ -5120,6 +5199,19 @@
     "mangle.select": [
       "i",
       "op",
+      "value"
+    ],
+    "marker.add": [
+      "id",
+      "name",
+      "timeBase",
+      "at",
+      "color",
+      "value"
+    ],
+    "marker.remove": [
+      "id",
+      "index",
       "value"
     ],
     "memory.view": [
@@ -8263,10 +8355,22 @@
       "apart",
       "value"
     ],
+    "track.addFree": [
+      "freeKind",
+      "timeBase",
+      "fps",
+      "name",
+      "value"
+    ],
     "track.addPreset": [
       "kind",
       "name",
       "as",
+      "value"
+    ],
+    "track.autoMode": [
+      "t",
+      "autoMode",
       "value"
     ],
     "track.auxOut": [
@@ -8415,6 +8519,13 @@
       "t",
       "value"
     ],
+    "track.setTimeBase": [
+      "t",
+      "timeBase",
+      "fps",
+      "convert",
+      "value"
+    ],
     "track.shuffle": [
       "value"
     ],
@@ -8434,6 +8545,10 @@
       "value"
     ],
     "track.tuning": [
+      "value"
+    ],
+    "track.vca": [
+      "t",
       "value"
     ],
     "track.width": [

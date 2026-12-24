@@ -39,7 +39,8 @@ const setIn = (doc, path, value) => {
   if (!path.length) return value;
   const parent = path.slice(0, -1), k = path[path.length - 1];
   return update(doc, parent, 0, c => {
-    if (Array.isArray(c)) { if (typeof k !== 'number' || k < 0 || k > c.length) throw new Error('no index ' + k); if (value === undefined) throw new Error('cannot remove an array index with set'); const out = c.slice(); out[k] = value; return out; }
+    if (Array.isArray(c)) { const grows = typeof k === 'number' && typeof value === 'number' && k > c.length && k < 64 && c.length && c.every(x => typeof x === 'number'); // (a list of numbers, the sends: the ones between are 0)
+      if (typeof k !== 'number' || k < 0 || (k > c.length && !grows)) throw new Error('no index ' + k); if (value === undefined) throw new Error('cannot remove an array index with set'); const out = c.slice(); while (grows && out.length < k) out.push(0); out[k] = value; return out; }
     if (!isObj(c)) throw new Error('not an object at ' + JSON.stringify(parent));
     const out = Object.assign({}, c); if (value === undefined) delete out[k]; else out[k] = value; return out;
   });
@@ -64,7 +65,7 @@ O.apply = (doc, op) => {
   return fail(op, 'unknown op');
 };
 O.invert = (doc, op) => {
-  if (op.op === 'set') return { op: 'set', path: op.path, value: O.get(doc, op.path) };
+  if (op.op === 'set') { const up = op.path.slice(0, -1), list = op.path.length ? O.get(doc, up) : null; if (Array.isArray(list) && Number(op.path[op.path.length - 1]) >= list.length) return { op: 'set', path: up, value: list }; return { op: 'set', path: op.path, value: O.get(doc, op.path) }; }
   if (op.op === 'splice') { const arr = O.get(doc, op.path); return { op: 'splice', path: op.path, at: op.at, n: (op.items || []).length, items: arr.slice(op.at, op.at + (op.n | 0)) }; }
   if (op.op === 'move') return { op: 'move', path: op.path, at: op.to, n: op.n, to: op.at };
   return fail(op, 'unknown op');

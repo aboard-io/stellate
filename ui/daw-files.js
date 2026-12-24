@@ -120,6 +120,7 @@ const items = (g, el) => {
     { label: trT('songMenu.openFile', 'Open a file\u2026'), go: () => choose(g) },
     '-',
     { label: trT('songMenu.keepCopy', 'Keep a copy'), note: trT('songMenu.keepCopyNote', 'in this browser'), go: () => keepIt(g) },
+    { label: trT('songMenu.earlier', 'Earlier copies\u2026'), note: trT('songMenu.earlierNote', 'kept as you work'), go: async () => { const l = await window.S88KeptSong.getSnapshots(); if (!l.length) return g.say(trT('songMenu.earlierNone', 'No earlier copies yet')); P.menu(el, [{ head: trT('songMenu.earlier', 'Earlier copies\u2026') }, ...l.map(x => ({ label: g.nice(x.name), note: new Date(x.ts).toLocaleString(i18n ? i18n.lang() : 'en', { weekday: 'short', hour: 'numeric', minute: '2-digit' }), go: () => g.openSong(x.song) }))]); } },
     { label: trT('songMenu.rename', 'Rename\u2026'), go: () => g.ask(el, 'Song name', g.nice(M.song.name), v => g.edit([O.set(['name'], v)], 'RENAME SONG')) },
     '-',
     { label: trT('songMenu.export', 'Export\u2026'), note: trT('songMenu.exportNote', 'sound, notes, video'), go: () => g.enter('room:export') },

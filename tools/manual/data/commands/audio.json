@@ -753,6 +753,151 @@
    "see": [
     "comp.choose"
    ]
+  },
+  "free.clipAdd": {
+   "about": "Adds a clip to a free track. A clip holds notes or a recording, and starts at any time.",
+   "args": {
+    "t": "The track, counted from 0. Left out, it is the selected track.",
+    "clip": "The clip. `start` and `dur` are its place and length, in the time of the track. `notes` holds its notes, and `media` a recording."
+   },
+   "needs": "a free track, from `track.addFree`",
+   "example": "track.addFree freeKind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nsay song.tracks[song.tracks.length - 1].freeClips[0].start",
+   "see": [
+    "track.addFree",
+    "free.noteAdd"
+   ]
+  },
+  "free.clipMove": {
+   "about": "Moves a clip of a free track to another time.",
+   "args": {
+    "t": "The track, counted from 0. Left out, it is the selected track.",
+    "k": "The clip, counted from 0 in the order they start. Left out, it is the clip chosen last.",
+    "id": "The clip by its id, in place of `k`.",
+    "start": "The new start, in the time of the track.",
+    "was": "The clip as it was when a drag began. A script leaves it out."
+   },
+   "needs": "a free track with a clip",
+   "example": "track.addFree freeKind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.clipMove k=0 start=3.5",
+   "see": [
+    "free.clipResize"
+   ]
+  },
+  "free.clipResize": {
+   "about": "Changes the length of a clip, or trims its start.",
+   "args": {
+    "t": "The track, counted from 0. Left out, it is the selected track.",
+    "k": "The clip, counted from 0 in the order they start. Left out, it is the clip chosen last.",
+    "id": "The clip by its id, in place of `k`.",
+    "start": "The new start.",
+    "dur": "The new length.",
+    "offset": "How far into its sound or notes the clip begins.",
+    "was": "The clip as it was when a drag began. A script leaves it out."
+   },
+   "needs": "a free track with a clip",
+   "example": "track.addFree freeKind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.clipResize k=0 dur=2.5",
+   "see": [
+    "free.clipMove",
+    "free.clipSplit"
+   ]
+  },
+  "free.clipSplit": {
+   "about": "Cuts a clip in two at a time. A note under the cut is divided between the two.",
+   "args": {
+    "t": "The track, counted from 0. Left out, it is the selected track.",
+    "k": "The clip, counted from 0 in the order they start. Left out, it is the clip chosen last.",
+    "id": "The clip by its id, in place of `k`.",
+    "at": "The time of the cut. It is inside the clip."
+   },
+   "needs": "a free track with a clip",
+   "example": "track.addFree freeKind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.clipSplit k=0 at=3",
+   "see": [
+    "free.clipResize"
+   ]
+  },
+  "free.clipSet": {
+   "about": "Changes the settings of a clip, such as its level and its fades.",
+   "args": {
+    "t": "The track, counted from 0. Left out, it is the selected track.",
+    "k": "The clip, counted from 0 in the order they start. Left out, it is the clip chosen last.",
+    "id": "The clip by its id, in place of `k`.",
+    "set": "The settings to change: `gainDb`, `fadeIn`, `fadeOut`, `fadeCurve`, `rate`, `pitchSemi`, `loop`, `mute`, `name`, `color` and `media`."
+   },
+   "needs": "a free track with a clip",
+   "example": "track.addFree freeKind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.clipSet k=0 set={gainDb: -6, fadeIn: 0.5}",
+   "see": [
+    "free.clipWarp"
+   ]
+  },
+  "free.clipRemove": {
+   "about": "Removes a clip from a free track.",
+   "args": {
+    "t": "The track, counted from 0. Left out, it is the selected track.",
+    "k": "The clip, counted from 0 in the order they start. Left out, it is the clip chosen last.",
+    "id": "The clip by its id, in place of `k`."
+   },
+   "needs": "a free track with a clip",
+   "example": "track.addFree freeKind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.clipRemove k=0",
+   "see": [
+    "free.clipAdd"
+   ]
+  },
+  "free.clipWarp": {
+   "about": "Stretches parts of a clip in time. Each pin ties a place in the sound to a place in the clip.",
+   "args": {
+    "t": "The track, counted from 0. Left out, it is the selected track.",
+    "k": "The clip, counted from 0 in the order they start. Left out, it is the clip chosen last.",
+    "id": "The clip by its id, in place of `k`.",
+    "warpPts": "The pins, in order. Each is a pair: the place in the sound, then the place in the clip. An empty list takes them all off."
+   },
+   "needs": "a free track with a clip",
+   "example": "track.addFree freeKind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.clipWarp k=0 warpPts=[[0, 0], [2, 1], [4, 4]]",
+   "see": [
+    "free.clipSet"
+   ]
+  },
+  "free.noteAdd": {
+   "about": "Adds a note to a clip of a free track, at any time in the clip.",
+   "args": {
+    "t": "The track, counted from 0. Left out, it is the selected track.",
+    "k": "The clip, counted from 0 in the order they start. Left out, it is the clip chosen last.",
+    "id": "The clip by its id, in place of `k`.",
+    "note": "The note. `t` is its time from the start of the clip, `dur` its length, `pitch` its MIDI note and `vel` its velocity. `chan` and `bend` are its channel and pitch bend."
+   },
+   "needs": "a free track with a clip",
+   "example": "track.addFree freeKind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.noteAdd k=0 note={t: 0.3, dur: 1, pitch: 60, vel: 100}",
+   "see": [
+    "free.noteEdit",
+    "free.noteRemove"
+   ]
+  },
+  "free.noteEdit": {
+   "about": "Changes a note of a clip. What is left out stays as it is.",
+   "args": {
+    "t": "The track, counted from 0. Left out, it is the selected track.",
+    "k": "The clip, counted from 0 in the order they start. Left out, it is the clip chosen last.",
+    "id": "The clip by its id, in place of `k`.",
+    "i": "The note, counted from 0.",
+    "note": "What to change, as in `free.noteAdd`."
+   },
+   "needs": "a free track with a note in a clip",
+   "example": "track.addFree freeKind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.noteAdd k=0 note={t: 0.3, dur: 1, pitch: 60, vel: 100}\nfree.noteEdit k=0 i=0 note={pitch: 67}",
+   "see": [
+    "free.noteAdd"
+   ]
+  },
+  "free.noteRemove": {
+   "about": "Removes a note from a clip of a free track.",
+   "args": {
+    "t": "The track, counted from 0. Left out, it is the selected track.",
+    "k": "The clip, counted from 0 in the order they start. Left out, it is the clip chosen last.",
+    "id": "The clip by its id, in place of `k`.",
+    "i": "The note, counted from 0."
+   },
+   "needs": "a free track with a note in a clip",
+   "example": "track.addFree freeKind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nfree.noteAdd k=0 note={t: 0.3, dur: 1, pitch: 60, vel: 100}\nfree.noteRemove k=0 i=0",
+   "see": [
+    "free.noteAdd"
+   ]
   }
  }
 }

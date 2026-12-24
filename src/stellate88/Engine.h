@@ -383,7 +383,7 @@ public:
     // (the local tuning wins, as MTS-ESP asks), and never on a DRUMS track.
     void setHostTuning(const double* hz, const char* name = nullptr);
     double keyPitch(int t, double n) const; // a key's pitch on track t, as a fractional note: its tuning, the DAW's, or n
-    // outs: main L/R; trackOuts: 16 channels (L/R per track) or nullptr
+    // outs: main L/R; trackOuts: 2 * numTracks channels (L/R per track) or nullptr
     void process(float* mainL, float* mainR, float* const* trackOuts, int n, const MidiEvent* midi = nullptr, int numMidi = 0);
 
     // direct calls for the audio thread or a headless test (not thread safe against process())
@@ -531,7 +531,7 @@ private:
     void smoothBlock(int n);
     void runMotions(int n);
     int blockLen = 1;
-    float masterPrev = -1, retPrev[numFx] = { -1, -1, -1 }, feedPrev[numFx] = { -1, -1, -1 };
+    float masterPrev = -1, retPrev[numFx] = { -1, -1, -1, -1, -1, -1, -1, -1 }, feedPrev[numFx] = { -1, -1, -1, -1, -1, -1, -1, -1 };
     // Process.cpp
     void mix(float* mainL, float* mainR, float* const* trackOuts, int n);
     double clock16() const { return playing ? pos16 : free16; }
@@ -633,6 +633,10 @@ private:
     bool patternFor(int t, long k, int& pat, int& local) const;
     void schedule(double pos, uint8_t type, int t, int note, int vel, int flags = 0);
     void renderSpan(int i0, int i1);
+    // ---- Free-Form linear tracks (Audio & MIDI) running simultaneously alongside session tracks
+    FreeFormEngine freeForm;
+    std::array<FreeMidiEvent, 256> ffMidiBuf {};
+    double ffSec0 = 0, ffSec1 = 0, ffBeat0 = 0, ffBeat1 = 0;
     // ---- the AUDIO track (section 44): its clips over a span; the song's place (sixteenths from its first bar) at a
     // transport position (in a scene's loop: under the first section that plays it), and where that place next jumps
     void renderClips(int t, int i0, int i1);
@@ -812,7 +816,8 @@ private:
     std::vector<float> keyPadBuf;              // numTracks * 8 * maxBlock: a keyed pad's voices, mono
     std::vector<float> keyScratch;             // 2 * maxBlock: a keyed pad's voice, on its way into its track
     std::vector<float> ownKey;                 // maxBlock: a slot's own signal as its key (when it high-passes it)
-    int padSplit[numTracks] = {}, padKeyMask[numTracks] = {}, trackKeyMask = 0;
+    int padSplit[numTracks] = {}, padKeyMask[numTracks] = {};
+    uint32_t trackKeyMask = 0;
     float* voiceOut = nullptr;                 // where a voice plays (nullptr: its track)
     bool monitorMono = false;
     float* stemBuf = nullptr; // (STEMS: the caller's)

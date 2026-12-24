@@ -29,14 +29,14 @@ const char* DRY = "\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0";
 struct Rig {
     Studio st;
     std::vector<float> L = std::vector<float>(BLOCK), R = std::vector<float>(BLOCK);
-    std::vector<std::vector<float>> to = std::vector<std::vector<float>>(32, std::vector<float>(BLOCK));
-    float* outs[32];
+    std::vector<std::vector<float>> to = std::vector<std::vector<float>>(size_t(2 * numTracks), std::vector<float>(BLOCK));
+    float* outs[2 * numTracks];
     std::vector<float> ml, mr;
     std::vector<std::vector<float>> tm = std::vector<std::vector<float>>(16);
     Rig(const std::string& lib, const std::string& wav) {
         st.loadLibrary(lib, reinterpret_cast<const uint8_t*>(wav.data()), wav.size());
         st.prepare(SR, BLOCK);
-        for (int c = 0; c < 32; ++c) outs[c] = to[size_t(c)].data();
+        for (int c = 0; c < 2 * numTracks; ++c) outs[c] = to[size_t(c)].data();
     }
     void song(std::string s) {
         s.insert(s.size() - 1, ",\"machine\":{\"dac\":\"CLEAN\"}"); // the mixer measured, not the converter (s88dac)

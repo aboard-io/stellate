@@ -37,19 +37,19 @@ constexpr int BLOCK = 512;
 
 struct Render {
     std::vector<float> L = std::vector<float>(BLOCK), R = std::vector<float>(BLOCK);
-    std::vector<std::vector<float>> tr = std::vector<std::vector<float>>(32, std::vector<float>(BLOCK));
-    float* outs[32];
+    std::vector<std::vector<float>> tr = std::vector<std::vector<float>>(size_t(2 * numTracks), std::vector<float>(BLOCK));
+    float* outs[2 * numTracks];
     double trackPeak[16] = {}, trackMeter[16] = {}, mainPeak = 0; // meter: |L| + |R|, as engine.js's meters
     long nonFinite = 0;
     std::vector<float> wav;
-    Render() { for (int c = 0; c < 32; ++c) outs[c] = tr[size_t(c)].data(); }
+    Render() { for (int c = 0; c < 2 * numTracks; ++c) outs[c] = tr[size_t(c)].data(); }
     void block(Engine& e, const MidiEvent* m = nullptr, int nm = 0, bool keep = false) {
         e.process(L.data(), R.data(), outs, BLOCK, m, nm);
         for (int i = 0; i < BLOCK; ++i) {
             if (!std::isfinite(L[size_t(i)]) || !std::isfinite(R[size_t(i)])) ++nonFinite;
             mainPeak = std::max(mainPeak, double(std::fabs(L[size_t(i)])));
             if (keep) { wav.push_back(L[size_t(i)]); wav.push_back(R[size_t(i)]); }
-            for (int c = 0; c < 32; ++c) {
+            for (int c = 0; c < 2 * numTracks; ++c) {
                 const float x = tr[size_t(c)][size_t(i)];
                 if (!std::isfinite(x)) ++nonFinite;
                 trackPeak[c / 2] = std::max(trackPeak[c / 2], double(std::fabs(x)));
@@ -388,10 +388,10 @@ int main(int argc, char** argv) {
     };
     auto note = [](int s, int n, int l = 1, int v = 100) { Json x = Json::object(); x.set("s", s); x.set("n", n); x.set("l", l); x.set("v", v); return x; };
 
-    // the parameters: a block of 15 for each of 16 tracks (11 and its EQ's 4), then the song's: MASTER, RETURN A-C, STUTTER, STUTTER LEN, REMIX MODE, LEN, MIX, 4 GROUPs x 5, the master EQ's 4
+    // the parameters: a block of 15 for each of 16 tracks (11 and its EQ's 4), then the song's (and after them what came later: tracks 17 to 32, RETURN D-H, the VCAs): MASTER, RETURN A-C, STUTTER, STUTTER LEN, REMIX MODE, LEN, MIX, 4 GROUPs x 5, the master EQ's 4
     {
-        bool ok = P_MASTER == 240 && numParams == 273 && paramIndex("master") == 240 && paramIndex("g1_level") == 249 && paramIndex("masterEqHigh") == 272 && paramIndex("t1_mute") == 273;
-        for (int t = 0; t < numTracks; ++t) { const std::string p = "t" + std::to_string(t + 1); ok = ok && paramIndex(p + "_level") == t * 15 && paramIndex(p + "_eqLow") == t * 15 + 11 && paramIndex(p + "_eqHigh") == t * 15 + 14; }
+        bool ok = P_MASTER == 240 && numParams == 522 && paramIndex("master") == 240 && paramIndex("g1_level") == 249 && paramIndex("masterEqHigh") == 272 && paramIndex("t17_level") == 273 && paramIndex("returnD") == 513 && paramIndex("g1_vca") == 518 && paramIndex("t1_mute") == 522;
+        for (int t = 0; t < numTracks; ++t) { const std::string p = "t" + std::to_string(t + 1); const int at = t * 15 + (t < 16 ? 0 : 33); ok = ok && paramIndex(p + "_level") == at && paramIndex(p + "_eqLow") == at + 11 && paramIndex(p + "_eqHigh") == at + 14; }
         Json j = parsed(song);
         char id[32], nm[32];
         for (int i = 0; i < numParams && ok; ++i) {
@@ -400,14 +400,14 @@ int main(int argc, char** argv) {
             float v = std::round((p.min + (p.max - p.min) * 0.37f) * 100) / 100;
             if (i == P_REMIX_MODE || i == P_REMIX_LEN) v = std::round(v); // a choice from a list
             paramToJson(j, i, v);
-            if (trackParamAt(i).t < int(j["tracks"].size()) && (i < P_GROUP || i >= P_MEQ)) ok = ok && std::fabs(paramFromJson(j, i) - v) < 0.01f;
+            if (trackParamAt(i).t < int(j["tracks"].size()) && (i < P_GROUP || (i >= P_MEQ && i < P_EXTRA_RETURN))) ok = ok && std::fabs(paramFromJson(j, i) - v) < 0.01f;
             Song s = songFromJson(j);
             paramToSong(s, i, v);
             ok = ok && std::fabs(paramFromSong(s, i) - v) < 0.01f;
         }
         paramInfo(5, id, nm);
         std::printf("     %d host parameters; #5 is %s \"%s\"\n", numParams, id, nm);
-        check(ok, "273 host parameters, one block for each track and then the song's, round-trip through the song and its JSON by id");
+        check(ok, "522 host parameters, a block for each of 16 tracks, the song's, then tracks 17 to 32, returns D to H and the VCAs, round-trip through the song and its JSON by id");
     }
 
     // the chord track

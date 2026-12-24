@@ -73,6 +73,7 @@ void Master::reset() {
 }
 
 void Master::process(float* L, float* R, int n, const MixSettings& m, bool playing, MixStatus& st) {
+    if (n <= 0) return;
     if (playing && !wasPlaying) { for (auto& h : histCount) h = 0; st.lufsI = -100; } // the integrated loudness: since play
     wasPlaying = playing;
     // ---------------------------------------------------------------- the song's trim
@@ -318,7 +319,7 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
             const float* w = oHist[c].push(in[c]);
             tp = std::max(tp, std::fabs(in[c]));
             // the output's interpolated peaks, where they could beat the loudest so far (a meter, not the limiter)
-            if (std::max(std::fabs(w[TP_HALF - 1]), std::fabs(w[TP_HALF])) * 1.4f > std::max(tp, tpBins[tpBin]))
+            if (std::max(std::fabs(w[TP_HALF - 1]), std::fabs(w[TP_HALF])) * tpTaps->most > std::max(tp, tpBins[tpBin]))
                 tp = std::max(tp, TruePeak::between(*tpTaps, w, std::max(tp, tpBins[tpBin])));
             const double k = kHp.run(kShelf.run(in[c], c), c);
             e += k * k;

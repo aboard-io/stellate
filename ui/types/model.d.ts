@@ -183,7 +183,7 @@ interface S88Model {
   /** (docs/CUBE.md, the LFO cube) the closed-form shapes, in their order as the places of LFO SHAPES; a shape's place (-1: a generator); a place's X */
   LFO_PLACE_SHAPES: number[]; lfoPlace(shape: number): number; lfoPlacePos(i: number): number;
   lfoDivOfSync(sync: number): number;
-  FILTERS: string[]; TMODES: string[]; MAX_TRACKS: number;
+  FILTERS: string[]; TMODES: string[]; MAX_TRACKS: number; LEGACY_TRACKS: number; MAX_FX: number; LEGACY_FX: number; NUM_LEGACY_PARAMS: number; FREE_KINDS: string[]; FREE_TIME_BASES: string[]; AUTO_MODES: string[]; FADE_CURVES: string[]; SMPTE_RATES: number[];
   /** the filter library (section 50): [name, group, slots, shape label, tip] for each type */
   FILTER_LIB: [string, string, number, string, string][];
 
@@ -248,7 +248,7 @@ interface S88Model {
   PACK: Record<string, PackProgram>; PACK_FX: string[]; FX_PARAM_DEFS: Record<string, ParamDef[]>; /** each effect's SETTING cube: three 'id rule [scale low high unit]' */ FX_CUBE: Record<string, string[]>; /** each built-in insert's picture, where its port measures: 'kind id role [id role ...]' */ FX_PICTURE: Record<string, string>; /** an insert measured by another's port, which plays as it does */ FX_PICTURE_BY: Record<string, string>;
   REVERB_FX: string[];
   isReverbFx(type: string | undefined): boolean;
-  fxOrderOf(song: { fxOrder?: number[] } | null | undefined): number[];
+  fxOrderOf(song: { fxOrder?: number[]; fx?: any[] } | null | undefined): number[];
   fxReverbLast(fx: ({ type?: string } | null | undefined)[], order?: number[]): number[];
   fxNext(song: { fx?: ({ type?: string } | null)[]; fxOrder?: number[] }, k: number): number;
   dspText(d: { load: number; cap: number }): string; MSEG_MAX: number; FX_COST: Record<string, number>; INS_COST: Record<string, number>;

@@ -35,9 +35,9 @@ int main(int argc, char** argv) {
         const Song s = songFromJson(song);
         const int nt = s.nTracks;
         std::vector<float> L(B), R(B);
-        std::vector<std::vector<float>> outs(32, std::vector<float>(B));
-        float* op[32];
-        for (int c = 0; c < 32; ++c) op[c] = outs[size_t(c)].data();
+        std::vector<std::vector<float>> outs(size_t(2 * numTracks), std::vector<float>(B));
+        float* op[2 * numTracks];
+        for (int c = 0; c < 2 * numTracks; ++c) op[c] = outs[size_t(c)].data();
         st.engine().process(L.data(), R.data(), op, B);
         st.command({ Command::Play });
         const double secs = std::min(240.0, double(s.loop[1]) * 4 * 60 / s.bpm);

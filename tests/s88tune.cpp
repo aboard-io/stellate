@@ -440,9 +440,9 @@ int main(int argc, char** argv) {
             Engine& e = st->engine();
             const int nt = int(song["tracks"].size());
             std::vector<float> L(BLOCK), R(BLOCK);
-            std::vector<std::vector<float>> to(32, std::vector<float>(BLOCK)), tm(static_cast<size_t>(nt));
-            float* outs[32];
-            for (int c = 0; c < 32; ++c) outs[c] = to[size_t(c)].data();
+            std::vector<std::vector<float>> to(size_t(2 * numTracks), std::vector<float>(BLOCK)), tm(static_cast<size_t>(nt));
+            float* outs[2 * numTracks];
+            for (int c = 0; c < 2 * numTracks; ++c) outs[c] = to[size_t(c)].data();
             e.process(L.data(), R.data(), outs, BLOCK);
             st->setTransport(1, 0, 0, -1);
             st->command({ Command::Play });
@@ -559,9 +559,9 @@ int main(int argc, char** argv) {
             Engine& e = st->engine();
             std::vector<float> L(BLOCK), R(BLOCK), tl, ml;
             double tape = -100;
-            std::vector<std::vector<float>> to(32, std::vector<float>(BLOCK));
-            float* outs[32];
-            for (int c = 0; c < 32; ++c) outs[c] = to[size_t(c)].data();
+            std::vector<std::vector<float>> to(size_t(2 * numTracks), std::vector<float>(BLOCK));
+            float* outs[2 * numTracks];
+            for (int c = 0; c < 2 * numTracks; ++c) outs[c] = to[size_t(c)].data();
             e.process(L.data(), R.data(), outs, BLOCK);
             const std::vector<std::tuple<double, int, bool>> ev = { { 0.05, 55, true }, { 1.2, 60, true }, { 1.25, 55, false }, { 2.3, 60, false } };
             size_t k = 0;

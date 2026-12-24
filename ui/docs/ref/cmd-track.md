@@ -4,7 +4,7 @@
 
 A track plays one part of the song: it has a sound, patterns and a strip in the mixer. These commands add, order and mix the tracks, send them to groups, tune them, and connect them to keyboards and other equipment.
 
-Tracks, groups, sends and zones are counted from 0. A song has 1 to 16 tracks and up to 4 groups. A new song has the tracks DRUMS, BASS, KEYS, PAD, PERC, LEAD, VOICE and TEXTURE, so `t=2` is KEYS.
+Tracks, groups, sends and zones are counted from 0. A song has 1 to 32 tracks and up to 4 groups. A new song has the tracks DRUMS, BASS, KEYS, PAD, PERC, LEAD, VOICE and TEXTURE, so `t=2` is KEYS.
 
 A command with the argument `t` acts on that track, selected or not. A track command without it, such as `track.human`, acts on the selected track, so use `track.select` first. Where a value is one of a list of names, give the name: `track.div value="1/8"`.
 
@@ -30,6 +30,7 @@ Table: Commands on this page
 | [`group.sendPre`](#group-sendpre) | Changes a send of a group between before and after its fader. |
 | [`group.solo`](#group-solo) | Solos a group, or stops soloing it. |
 | [`group.studio`](#group-studio) | Puts three buses in place of the groups there are: DRUMS, BASS and MUSIC. |
+| [`group.vca`](#group-vca) | Sets the VCA fader of a group. |
 | [`midi.clock`](#midi-clock) | Turns the MIDI clock on a port on or off. |
 | [`midi.clockIn`](#midi-clockin) | Chooses the MIDI input that the clock comes from, when the tempo follows MIDI. |
 | [`midi.learn`](#midi-learn) | Makes a knob or a fader of the song follow a knob on a MIDI controller. |
@@ -41,7 +42,9 @@ Table: Commands on this page
 | [`midi.source`](#midi-source) | Chooses which tempo leads: the song's own, or one from outside. |
 | [`midi.web`](#midi-web) | Turns on MIDI in the browser, so that a MIDI keyboard plays STELLATE. |
 | [`track.add`](#track-add) | Adds a track at the end of the song and selects it. |
+| [`track.addFree`](#track-addfree) | Adds a free track. |
 | [`track.addPreset`](#track-addpreset) | Adds a track that plays a sound or a drum kit from the library. |
+| [`track.autoMode`](#track-automode) | Keeps a word for how the track's fader would write automation. |
 | [`track.auxOut`](#track-auxout) | Chooses where an aux output of a track's rack goes: with the rack's main output, or to a group of its own. |
 | [`track.clock`](#track-clock) | Chooses what the patterns of the selected track do when a new section starts. |
 | [`track.dac`](#track-dac) | Chooses the output converter of the selected track, which colors its sound. |
@@ -79,11 +82,13 @@ Table: Commands on this page
 | [`track.select`](#track-select) | Selects a track. |
 | [`track.send`](#track-send) | Sets how much of a track goes to a send effect. |
 | [`track.sendPre`](#track-sendpre) | Changes a send of a track between before and after its fader. |
+| [`track.setTimeBase`](#track-settimebase) | Sets what the times of a free track are counted in. |
 | [`track.shuffle`](#track-shuffle) | Plays every second sixteenth of the selected track late. |
 | [`track.snap`](#track-snap) | Turns the scale snap of the selected track on or off. |
 | [`track.solo`](#track-solo) | Solos a track, or stops soloing it. |
 | [`track.studio`](#track-studio) | Gives a track a studio as its instrument, such as the Drone Lab. |
 | [`track.tuning`](#track-tuning) | Gives the selected track a tuning of its own, or lets it use the tuning of the song. |
+| [`track.vca`](#track-vca) | Makes the level of a track follow the VCA fader of a group. |
 | [`track.width`](#track-width) | Sets how wide a track is between left and right. |
 | [`track.word`](#track-word) | Sets which word of the lyric the track sings next. |
 | [`track.wordsFrom`](#track-wordsfrom) | Makes the selected track sing the words of another track. |
@@ -526,6 +531,35 @@ MUSIC
 
 See also: [`group.drums`](cmd-track.md#group-drums), [`group.add`](cmd-track.md#group-add).
 
+## group.vca
+
+```text
+group.vca g=WHOLE value=NUMBER
+```
+
+Sets the VCA fader of a group. It turns the levels of the tracks that follow it up and down together.
+
+Table: Arguments of group.vca
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `g` | whole number | Yes |  |  | The group, counted from 0. |
+| `value` | number | Yes | 0 to 200 |  | The level in percent. 100 leaves the tracks as they are. |
+
+Needs: a group, from `group.add`.
+
+```spl alone
+group.add
+track.vca t=1 value=1
+group.vca g=0 value=80
+```
+
+```result
+song.groups[0].vca: was 100, now 80
+```
+
+See also: [`track.vca`](cmd-track.md#track-vca).
+
 ## midi.clock
 
 ```text
@@ -782,9 +816,9 @@ Table: Arguments of track.add
 | `kind` | string | No | KEYS, DRUMS, VOICE |  | A track with a sound of its own ready: `"KEYS"` is a grand piano, `"DRUMS"` the drum kit the song has or eight pads, and `"VOICE"` a singer with words. It is used in place of `mode`. |
 | `apart` | true or false | No |  |  | `true` leaves the new track out of every scene, so no section plays it yet. |
 
-Needs: fewer than 16 tracks in the song.
+Needs: fewer than 32 tracks in the song.
 
-Errors: `track.add REFUSED` when the song has 16 tracks, or when `kind` is not one of the three.
+Errors: `track.add REFUSED` when the song has 32 tracks, or when `kind` is not one of the three.
 
 ```spl alone
 track.select t=7
@@ -798,6 +832,37 @@ song.scenes[0].pats length: was 7, now 8
 ```
 
 See also: [`track.addPreset`](cmd-track.md#track-addpreset), [`track.dup`](cmd-track.md#track-dup), [`track.remove`](cmd-track.md#track-remove), [`track.mode`](cmd-track.md#track-mode).
+
+## track.addFree
+
+```text
+track.addFree [freeKind=TEXT] [timeBase=TEXT] [fps=NUMBER] [name=TEXT]
+```
+
+Adds a free track. Its clips stand anywhere along the song, off the grid and outside the scenes.
+
+Table: Arguments of track.addFree
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `freeKind` | string | No |  |  | What its clips hold: `"MIDI"` for notes, `"AUDIO"` for recordings. |
+| `timeBase` | string | No |  |  | What its times are counted in: `"SECONDS"`, `"BEATS"` or `"SMPTE"`. |
+| `fps` | number | No |  |  | The frames in a second, for SMPTE. |
+| `name` | string | No |  |  | The name of the track. |
+
+Needs: fewer than 32 tracks in the song.
+
+```spl alone
+track.addFree freeKind="MIDI" timeBase="BEATS"
+free.clipAdd clip={start: 2, dur: 4, name: "ONE"}
+say song.tracks[song.tracks.length - 1].name
+```
+
+```result
+FREE MIDI 9
+```
+
+See also: [`free.clipAdd`](cmd-audio.md#free-clipadd), [`track.setTimeBase`](cmd-track.md#track-settimebase).
 
 ## track.addPreset
 
@@ -815,7 +880,7 @@ Table: Arguments of track.addPreset
 | `name` | string | Yes |  |  | The name of the preset, in capitals as the library shows it. |
 | `as` | string | No |  |  | The name of the track, up to 10 letters. Without it, the name of the preset. |
 
-Needs: fewer than 16 tracks in the song.
+Needs: fewer than 32 tracks in the song.
 
 > **Note:** A name that is not in the library adds nothing, and no error is given.
 
@@ -831,6 +896,31 @@ song.scenes[0].pats length: was 7, now 8
 ```
 
 See also: [`track.add`](cmd-track.md#track-add), [`preset.load`](cmd-sound.md#preset-load).
+
+## track.autoMode
+
+```text
+track.autoMode [t=WHOLE] autoMode=TEXT
+```
+
+Keeps a word for how the track's fader would write automation. The song stores it, and nothing records from it yet.
+
+Table: Arguments of track.autoMode
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `autoMode` | string | Yes |  |  | `"READ"`, `"TOUCH"`, `"LATCH"` or `"WRITE"`. |
+
+```spl alone
+track.autoMode t=0 autoMode="READ"
+```
+
+```result
+song.tracks[0].autoMode: added "READ"
+```
+
+See also: [`track.addFree`](cmd-track.md#track-addfree).
 
 ## track.auxOut
 
@@ -951,7 +1041,7 @@ Table: Arguments of track.dup
 | --- | --- | --- | --- | --- | --- |
 | `t` | whole number | No |  |  | The track to copy. Without it, the selected one. |
 
-Needs: fewer than 16 tracks in the song.
+Needs: fewer than 32 tracks in the song.
 
 ```spl alone
 track.select t=7
@@ -1820,6 +1910,38 @@ song.tracks[2].sendPre: added [1,0,0]
 
 See also: [`track.send`](cmd-track.md#track-send), [`group.sendPre`](cmd-track.md#group-sendpre).
 
+## track.setTimeBase
+
+```text
+track.setTimeBase [t=WHOLE] timeBase=TEXT [fps=NUMBER] [convert=TRUE]
+```
+
+Sets what the times of a free track are counted in.
+
+Table: Arguments of track.setTimeBase
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `timeBase` | string | Yes |  |  | `"SECONDS"`, `"BEATS"` or `"SMPTE"`. |
+| `fps` | number | No |  |  | The frames in a second, for SMPTE. |
+| `convert` | true or false | No |  |  | `true` keeps every clip where it sounds now. |
+
+```spl alone
+track.addFree freeKind="MIDI" timeBase="BEATS"
+free.clipAdd clip={start: 2, dur: 4, name: "ONE"}
+track.setTimeBase timeBase="SECONDS" convert=true
+```
+
+```result
+song.tracks[8].timeBase: changed
+song.tracks[8].freeClips[0].id: changed
+song.tracks[8].freeClips[0].start: changed
+song.tracks[8].freeClips[0].dur: changed
+```
+
+See also: [`track.addFree`](cmd-track.md#track-addfree).
+
 ## track.shuffle
 
 ```text
@@ -1943,6 +2065,34 @@ song.tracks[3].tuning: added a map
 ```
 
 See also: [`tuning.set`](cmd-track.md#tuning-set), [`song.tuning`](cmd-song.md#song-tuning), [Tunings and scales](../tunings.md).
+
+## track.vca
+
+```text
+track.vca t=WHOLE value=WHOLE
+```
+
+Makes the level of a track follow the VCA fader of a group. The track can go anywhere in the mix.
+
+Table: Arguments of track.vca
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `value` | whole number | Yes |  |  | The group, counted from 1. 0 is none. |
+
+Needs: a group, from `group.add`.
+
+```spl alone
+group.add
+track.vca t=1 value=1
+```
+
+```result
+song.tracks[1].vca: added 1
+```
+
+See also: [`group.vca`](cmd-track.md#group-vca).
 
 ## track.width
 

@@ -238,7 +238,7 @@ Doc.listeners.push((why, applied, recorded) => {
   });
 });
 // ======================================================================= the commands
-const SENDK = (/** @type {number} */ k) => 'ABC'[k] || 'A, B or C'; // (asked with no send: any of them)
+const SENDK = (/** @type {number} */ k) => 'ABCDEFGH'[k] || 'A to H'; // (asked with no send: any of them)
 const sendsPre = (/** @type {{ sendPre?: number[] } | null | undefined} */ x, /** @type {number} */ k) => !!((x && x.sendPre) || [])[k];
 /** @param {(c: CommandCtx, a: CommandArgs) => boolean} on */
 const sendSwitch = on => ({
@@ -247,8 +247,8 @@ const sendSwitch = on => ({
 });
 /** @param {boolean} pre */
 const sendTip = pre => pre ? ' is PRE, so it stays up when the level falls' : ' is POST, so it fades with the level';
-const sendOf = (/** @type {number} */ k) => k >= 0 && k < 3 ? 'Send ' + SENDK(k) : 'A send';
-const flipPre = (/** @type {number[] | undefined} */ arr) => (/** @type {number} */ k) => { const v = (arr || [0, 0, 0]).slice(); while (v.length < 3) v.push(0); v[k] = v[k] ? 0 : 1; return v; };
+const sendOf = (/** @type {number} */ k) => k >= 0 && k < M.MAX_FX ? 'Send ' + SENDK(k) : 'A send';
+const flipPre = (/** @type {number[] | undefined} */ arr) => (/** @type {number} */ k) => { const v = (arr || [0, 0, 0]).slice(); while (v.length < Math.max(3, k + 1)) v.push(0); v[k] = v[k] ? 0 : 1; return v; };
 const outName = (/** @type {Song} */ s, /** @type {number} */ v) => v > 0 && groupOf(s, v - 1) ? groupOf(s, v - 1).name : 'MASTER';
 /** @type {EqBand[]} */
 const EQ_BANDS = [['low', 'LO', 'EQ LOW'], ['mid', 'MID', 'EQ MID'], ['midF', 'MF', 'MID FREQ'], ['high', 'HI', 'EQ HIGH'], ['cut', 'LC', 'LOW CUT']];
@@ -305,7 +305,7 @@ C.defs('mix', [
       prep: (c, a) => (c.s.tracks[a.t].auxOut ? [] : [O.set(['tracks', a.t, 'auxOut'], [0, 0, 0, 0])]).concat(newGroup(c, a)) }, gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), k: rnd(r, 4), value: rnd(r, groups(c.s).length + 1) }) },
   { id: 'track.phase', place: 'tracks.$t.phase', toggles: true, args: { t: 'int' }, label: 'POLARITY', short: 'INVERT', icon: 'mixPolarity', on: (c, a) => !!(c.s.tracks[a.t] || {}).phase, requires: ['track.at'], tip: (c, a) => ((c.s.tracks[a.t] || {}).phase ? 'Put back the polarity of ' : 'Invert the polarity of ') + (c.s.tracks[a.t] || c.tr).name,
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length) }), run: (c, a) => [O.set(['tracks', a.t, 'phase'], c.s.tracks[a.t].phase ? 0 : 1)] },
-  { id: 'track.sendPre', args: { k: 'int', t: 'int' }, label: 'PRE-FADER SEND', ...sendSwitch((c, a) => sendsPre(c.s.tracks[a.t], a.k)), when: (c, a) => !!c.s.tracks[a.t] && a.k >= 0 && a.k < 3,
+  { id: 'track.sendPre', args: { k: 'int', t: 'int' }, label: 'PRE-FADER SEND', ...sendSwitch((c, a) => sendsPre(c.s.tracks[a.t], a.k)), when: (c, a) => !!c.s.tracks[a.t] && !!(c.s.fx || [])[a.k],
     tip: (c, a) => sendOf(a.k) + ' of ' + (c.s.tracks[a.t] || c.tr).name + sendTip(sendsPre(c.s.tracks[a.t], a.k)),
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), k: rnd(r, 3) }), run: (c, a) => [O.set(['tracks', a.t, 'sendPre'], flipPre(c.s.tracks[a.t].sendPre)(a.k))] },
   { id: 'mix.pads', args: { pad: 'int?', t: 'int' }, label: 'THE PAD STRIPS', short: 'PADS', icon: (c, a) => U.mix.pads[a.t] ? 'left' : 'right', on: (c, a) => !!U.mix.pads[a.t], when: (c, a) => isDrum(c.s.tracks[a.t]),
@@ -318,7 +318,7 @@ C.defs('mix', [
   { id: 'group.remove', args: { g: 'int' }, writes: ['tracks', 'groups'], label: 'REMOVE THE GROUP', icon: 'trash', requires: ['desk.group'], tip: (c, a) => 'Remove ' + ((groupOf(c.s, a.g) || {}).name || 'the group') + ' and send its tracks to the master', gen: groupGen, needs: groupNeeds,
     run: (c, a) => { if (U.mix.sel && U.mix.sel.g != null) U.mix.sel = null;
       const left = (/** @type {number} */ o) => o === a.g + 1 ? 0 : o > a.g + 1 ? o - 1 : o; // (what went to it goes nowhere now, and the groups after it move down)
-      return c.s.tracks.flatMap((tr, t) => [...(left(tr.out || 0) !== (tr.out || 0) ? [O.set(['tracks', t, 'out'], left(tr.out || 0))] : []), ...(auxOf(tr).some(o => left(o) !== o) ? [O.set(['tracks', t, 'auxOut'], auxOf(tr).map(left))] : [])])
+      return c.s.tracks.flatMap((tr, t) => [...(left(tr.out || 0) !== (tr.out || 0) ? [O.set(['tracks', t, 'out'], left(tr.out || 0))] : []), ...(left(tr.vca || 0) !== (tr.vca || 0) ? [O.set(['tracks', t, 'vca'], left(tr.vca || 0))] : []), ...(auxOf(tr).some(o => left(o) !== o) ? [O.set(['tracks', t, 'auxOut'], auxOf(tr).map(left))] : [])])
         .concat(opOuts(c.s).filter(([, o]) => left(o) !== o).map(([path, o]) => O.set(path, left(o))),
           [O.set(['groups'], groups(c.s).filter((_, i) => i !== a.g).map(g => (g.out ? Object.assign({}, g, { out: left(g.out) }) : g)))]); } },
   // a bus into a later one (none goes back: there are no circles), and what its feedback is held to
@@ -345,9 +345,12 @@ C.defs('mix', [
     run: (c, a) => { U.mix.sel = { g: a.g }; U.mix.slot = 0; } },
   { id: 'group.level', args: { g: 'int' }, label: 'GROUP LEVEL', short: 'LEV', noIcon: 'a bar', requires: ['desk.group'], tip: (c, a) => ((groupOf(c.s, a.g) || {}).name || 'Group') + ' level (host parameter g' + (a.g + 1) + '_level)', value: { path: (c, a) => ['groups', a.g, 'level'] }, gen: (c, r) => { const x = groupGen(c, r); return x ? Object.assign(x, { value: rnd(r, 101) }) : null; }, needs: groupNeeds },
   { id: 'group.pan', args: { g: 'int' }, label: 'GROUP PAN', short: 'PAN', noIcon: 'a bar', requires: ['desk.group'], tip: (c, a) => ((groupOf(c.s, a.g) || {}).name || 'Group') + ' pan', value: { path: (c, a) => ['groups', a.g, 'pan'], fmt: C.fmt.pan }, gen: (c, r) => { const x = groupGen(c, r); return x ? Object.assign(x, { value: rnd(r, 201) - 100 }) : null; }, needs: groupNeeds },
-  { id: 'group.send', args: { g: 'int', k: 'int' }, label: 'GROUP SEND', noIcon: 'a bar', when: (c, a) => okGroup(c, a) && a.k >= 0 && a.k < 3, tip: (c, a) => ((groupOf(c.s, a.g) || {}).name || 'Group') + ' send to effect ' + SENDK(a.k) + ' (' + ((c.s.fx || [])[a.k] || {}).type + ')',
+  { id: 'group.vca', args: { g: 'int' }, label: 'GROUP VCA', short: 'VCA', noIcon: 'a bar', requires: ['desk.group'], tip: (c, a) => 'One fader for the levels of the tracks that follow ' + ((groupOf(c.s, a.g) || {}).name || 'the group') + ', wherever they go. 100 leaves them as they are', value: { path: (c, a) => ['groups', a.g, 'vca'], def: 100, fmt: C.fmt.pct }, gen: (c, r) => { const x = groupGen(c, r); return x ? Object.assign(x, { value: rnd(r, 201) }) : null; }, needs: groupNeeds },
+  { id: 'track.vca', args: { t: 'int', value: 'int' }, label: 'FOLLOWS THE VCA OF', short: 'VCA', noIcon: 'a choice', tip: 'The group whose VCA fader turns this track up and down. 0 is none', when: (c, a) => !!c.s.tracks[a.t] && a.value >= 0 && a.value <= groups(c.s).length, whyNot: 'There is no such track or group',
+    gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: rnd(r, groups(c.s).length + 1) }), run: (c, a) => [O.set(['tracks', a.t, 'vca'], a.value | 0)] },
+  { id: 'group.send', args: { g: 'int', k: 'int' }, label: 'GROUP SEND', noIcon: 'a bar', when: (c, a) => okGroup(c, a) && !!(c.s.fx || [])[a.k], tip: (c, a) => ((groupOf(c.s, a.g) || {}).name || 'Group') + ' send to effect ' + SENDK(a.k) + ' (' + ((c.s.fx || [])[a.k] || {}).type + ')',
     value: { path: (c, a) => ['groups', a.g, 'sends', a.k] }, gen: (c, r) => { const x = groupGen(c, r); return x ? Object.assign(x, { k: rnd(r, 3), value: rnd(r, 101) }) : null; }, needs: groupNeeds },
-  { id: 'group.sendPre', args: { g: 'int', k: 'int' }, writes: ['groups.*.sendPre'], label: 'GROUP PRE-FADER SEND', ...sendSwitch((c, a) => sendsPre(groupOf(c.s, a.g), a.k)), when: (c, a) => okGroup(c, a) && a.k >= 0 && a.k < 3,
+  { id: 'group.sendPre', args: { g: 'int', k: 'int' }, writes: ['groups.*.sendPre'], label: 'GROUP PRE-FADER SEND', ...sendSwitch((c, a) => sendsPre(groupOf(c.s, a.g), a.k)), when: (c, a) => okGroup(c, a) && !!(c.s.fx || [])[a.k],
     tip: (c, a) => sendOf(a.k) + ' of ' + ((groupOf(c.s, a.g) || {}).name || 'the group') + sendTip(sendsPre(groupOf(c.s, a.g), a.k)), gen: (c, r) => { const x = groupGen(c, r); return x ? Object.assign(x, { k: rnd(r, 3) }) : null; }, needs: groupNeeds,
     run: (c, a) => [O.set(['groups', a.g, 'sendPre'], flipPre(groupOf(c.s, a.g).sendPre)(a.k))] },
   { id: 'group.mute', place: 'groups.$g.mute', toggles: true, args: { g: 'int' }, writes: ['groups.*.mute'], label: 'MUTE THE GROUP', icon: 'mixMute', on: (c, a) => !!(groupOf(c.s, a.g) || {}).mute, requires: ['desk.group'], tip: (c, a) => (groupOf(c.s,a.g)?.mute?'Unmute ':'Mute ') + (groupOf(c.s,a.g)?.name || 'the group') + '. Member tracks keep their own sends.', gen: groupGen, needs: groupNeeds,

@@ -22,9 +22,10 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
   - `sync()`: edits made in place become ops.
   - `fromEngine(ops)` and `engineSong(song)`.
   - `listeners`.
-- **`S88Edits`, `S88Clips`**: the song's larger edits, as ops.
+- **`S88Edits`, `S88Clips`, `S88FreeForm`**: the song's larger edits, as ops, and pure Free-Form timeline helpers.
   - Tracks, patterns, scenes, sections, subs, variants, mangles, lanes and notes, e.g. `addTrack`, `removeTrack`,
     `moveSection`, `addSub` ...
+  - `S88FreeForm`: `SECONDS`/`BEATS`/`SMPTE` conversion with tempo-map integration, piecewise-linear warp mapping, fade gain curves, clip move/resize/split/convert, and marker helpers.
   - `keyRemap`: a hook the desk's logic fills, for a key's remap when tracks move.
 - **`S88Recordings`**: the sound files the program comes with (`ui/recordings`), each with its id, who made it and its licence.
 - **`S88SubTypes`**: the types of SUB (NOTES, LINKS, LIFE), one entry each. Its header says how to add one.
@@ -51,6 +52,7 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
 - `schema.js`
 - `edits.js`
 - `recordings.js`
+- `freeform.js`
 - `store.js`
 - `song-spl.js`
 - `note-score.js`

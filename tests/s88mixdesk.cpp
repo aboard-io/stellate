@@ -308,7 +308,7 @@ int main() {
     {
         char a[32], b[32];
         check(paramIndex("g1_level") == P_GROUP && paramIndex("g2_sendC") == P_GROUP + GP_COUNT + GP_SENDC && paramIndex("masterEqHigh") == P_MEQ + EP_HIGH, "the GROUPs' and the master EQ's host parameters, appended");
-        check(std::string(paramInfo(numParams - 1, a, b).name) == "MASTER EQ HIGH" && paramIndex("t1_mute") == P_MUTE, "the mutes after them");
+        check(std::string(paramInfo(numLegacyParams - 1, a, b).name) == "MASTER EQ HIGH" && paramIndex("t1_mute") == P_MUTE, "the mutes after them");
         Song s = songFromJson(Json::parse(song({ sineTrack("A", 57) }, ",\"groups\":[{\"name\":\"VOX\"}]")));
         paramToSong(s, P_GROUP + GP_LEVEL, 42);
         paramToSong(s, P_MEQ + EP_LOW, 30);

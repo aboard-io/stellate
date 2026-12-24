@@ -19,6 +19,8 @@ Table: Commands on this page
 | [`form.go`](#form-go) | Plays a scene. |
 | [`form.take`](#form-take) | Starts to record the order in which you play scenes. |
 | [`form.wander`](#form-wander) | Replaces the sections of the song with 8 sections made from its scenes, in a random order. |
+| [`marker.add`](#marker-add) | Puts a named marker on the song. |
+| [`marker.remove`](#marker-remove) | Removes a marker from the song. |
 | [`place.air`](#place-air) | Turns the effect of air on or off for the selected track. |
 | [`place.doppler`](#place-doppler) | Turns the Doppler effect on or off for the selected track. |
 | [`place.orbit`](#place-orbit) | Moves the selected track once round the listener in each pass of its pattern. |
@@ -182,6 +184,63 @@ say len(song.sections)
 ```
 
 See also: [`form.take`](cmd-arrange.md#form-take), [`section.move`](cmd-arrange.md#section-move).
+
+## marker.add
+
+```text
+marker.add [id=TEXT] [name=TEXT] [timeBase=TEXT] at=NUMBER [color=TEXT]
+```
+
+Puts a named marker on the song.
+
+Table: Arguments of marker.add
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | No |  |  | An id for the marker. Left out, it gets one. |
+| `name` | string | No |  |  | The name of the marker. |
+| `timeBase` | string | No |  |  | What `at` is counted in: `"SECONDS"`, `"BEATS"` or `"SMPTE"`. |
+| `at` | number | Yes |  |  | Where the marker stands. |
+| `color` | string | No |  |  | The colour of the marker. |
+
+```spl alone
+marker.add at=16 timeBase="BEATS" name="DROP"
+say song.markers[0].name
+```
+
+```result
+DROP
+```
+
+See also: [`marker.remove`](cmd-arrange.md#marker-remove).
+
+## marker.remove
+
+```text
+marker.remove [id=TEXT] [index=WHOLE]
+```
+
+Removes a marker from the song.
+
+Table: Arguments of marker.remove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | No |  |  | The marker by its id. |
+| `index` | whole number | No |  |  | The marker, counted from 0, in place of `id`. |
+
+Needs: a marker in the song.
+
+```spl alone
+marker.add at=16 timeBase="BEATS" name="DROP"
+marker.remove index=0
+```
+
+```result
+song.markers length: was 1, now 0
+```
+
+See also: [`marker.add`](cmd-arrange.md#marker-add).
 
 ## place.air
 

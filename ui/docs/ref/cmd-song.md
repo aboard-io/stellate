@@ -488,7 +488,7 @@ Table: Arguments of song.import
 
 Changes: the whole song, as one step of undo.
 
-Errors: `song.import REFUSED` when there is no file, or when `add` is asked for and the song has 16 tracks. A file that is not MIDI or MusicXML stops the script.
+Errors: `song.import REFUSED` when there is no file, or when `add` is asked for and the song has 32 tracks. A file that is not MIDI or MusicXML stops the script.
 
 > **Note:** Each part gets the library sound nearest its program. A song has one time signature and one key, so the first of each is kept. When a file has more parts than there is room for, parts with the same program are joined, and then the shortest are left out. The command gives back a report: the parts, their sounds, and what was left out.
 

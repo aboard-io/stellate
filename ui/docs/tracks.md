@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-A track is one part of the music: a sound, the notes that it plays, and its place in the mix. A song has 1 to 16 tracks. Each one has a colour, and stands as a row in the song.
+A track is one part of the music: a sound, the notes that it plays, and its place in the mix. A song has 1 to 32 tracks. Each one has a colour, and stands as a row in the song.
 
 ## Purpose
 
@@ -64,7 +64,7 @@ To add a track:
 3. Choose a kind, for example **Drums**.
    The new track appears under the others, and the drawer shows it.
 
-A sound file that you [drop on the window](files.md#dropping-a-file-on-the-window) makes a track of recordings by itself. A song that has 16 tracks takes no more: remove one first.
+A sound file that you [drop on the window](files.md#dropping-a-file-on-the-window) makes a track of recordings by itself. A song that has 32 tracks takes no more: remove one first.
 
 To remove a track:
 

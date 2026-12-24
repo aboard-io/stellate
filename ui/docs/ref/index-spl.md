@@ -905,6 +905,16 @@ This index lists every function, library function, command and block word of SPL
 - [fraction](lib-rhythm.md#fraction), The rhythm library
 - [fraction_add](lib-rhythm.md#fraction-add), The rhythm library
 - [fraction_steps](lib-rhythm.md#fraction-steps), The rhythm library
+- [free.clipAdd](cmd-audio.md#free-clipadd), Audio track commands
+- [free.clipMove](cmd-audio.md#free-clipmove), Audio track commands
+- [free.clipRemove](cmd-audio.md#free-clipremove), Audio track commands
+- [free.clipResize](cmd-audio.md#free-clipresize), Audio track commands
+- [free.clipSet](cmd-audio.md#free-clipset), Audio track commands
+- [free.clipSplit](cmd-audio.md#free-clipsplit), Audio track commands
+- [free.clipWarp](cmd-audio.md#free-clipwarp), Audio track commands
+- [free.noteAdd](cmd-audio.md#free-noteadd), Audio track commands
+- [free.noteEdit](cmd-audio.md#free-noteedit), Audio track commands
+- [free.noteRemove](cmd-audio.md#free-noteremove), Audio track commands
 - [FREEZE](words-dsp.md#freeze), Sound program nodes
 - [fresh](lib-writing.md#fresh), The writing library
 - [fromsong](lib-genres.md#fromsong), The genres library
@@ -921,6 +931,7 @@ This index lists every function, library function, command and block word of SPL
 - [functions248](lib-west200-generators.md#functions248), The west200-generators library
 - [functions281](lib-west200-control.md#functions281), The west200-control library
 - [fx](lib-presets.md#fx), The presets library
+- [fx.add](cmd-mix.md#fx-add), Mixer commands
 - [fx.boost](cmd-mix.md#fx-boost), Mixer commands
 - [fx.div](cmd-mix.md#fx-div), Mixer commands
 - [fx.feed](cmd-mix.md#fx-feed), Mixer commands
@@ -1002,6 +1013,7 @@ This index lists every function, library function, command and block word of SPL
 - [group.sendPre](cmd-track.md#group-sendpre), Track, group and zone commands
 - [group.solo](cmd-track.md#group-solo), Track, group and zone commands
 - [group.studio](cmd-track.md#group-studio), Track, group and zone commands
+- [group.vca](cmd-track.md#group-vca), Track, group and zone commands
 - [guide](lib-course.md#guide), The course library
 - [guide_steps](lib-step-compose.md#guide-steps), The step-compose library
 
@@ -1329,6 +1341,8 @@ This index lists every function, library function, command and block word of SPL
 - [manytoone](lib-euro-tools.md#manytoone), The euro-tools library
 - [map](functions.md#map), Built-in functions
 - [mark](lib-cube.md#mark), The cube library
+- [marker.add](cmd-arrange.md#marker-add), Arrangement commands
+- [marker.remove](cmd-arrange.md#marker-remove), Arrangement commands
 - [matrix984](lib-cabinet-control.md#matrix984), The cabinet-control library
 - [matrixrack](lib-matrix.md#matrixrack), The matrix library
 - [max](functions.md#max), Built-in functions
@@ -2687,7 +2701,9 @@ This index lists every function, library function, command and block word of SPL
 - [touch112](lib-hundred.md#touch112), The hundred library
 - [track_knob](lib-sdk.md#track-knob), The sdk library
 - [track.add](cmd-track.md#track-add), Track, group and zone commands
+- [track.addFree](cmd-track.md#track-addfree), Track, group and zone commands
 - [track.addPreset](cmd-track.md#track-addpreset), Track, group and zone commands
+- [track.autoMode](cmd-track.md#track-automode), Track, group and zone commands
 - [track.auxOut](cmd-track.md#track-auxout), Track, group and zone commands
 - [track.clock](cmd-track.md#track-clock), Track, group and zone commands
 - [track.dac](cmd-track.md#track-dac), Track, group and zone commands
@@ -2725,11 +2741,13 @@ This index lists every function, library function, command and block word of SPL
 - [track.select](cmd-track.md#track-select), Track, group and zone commands
 - [track.send](cmd-track.md#track-send), Track, group and zone commands
 - [track.sendPre](cmd-track.md#track-sendpre), Track, group and zone commands
+- [track.setTimeBase](cmd-track.md#track-settimebase), Track, group and zone commands
 - [track.shuffle](cmd-track.md#track-shuffle), Track, group and zone commands
 - [track.snap](cmd-track.md#track-snap), Track, group and zone commands
 - [track.solo](cmd-track.md#track-solo), Track, group and zone commands
 - [track.studio](cmd-track.md#track-studio), Track, group and zone commands
 - [track.tuning](cmd-track.md#track-tuning), Track, group and zone commands
+- [track.vca](cmd-track.md#track-vca), Track, group and zone commands
 - [track.width](cmd-track.md#track-width), Track, group and zone commands
 - [track.word](cmd-track.md#track-word), Track, group and zone commands
 - [track.wordsFrom](cmd-track.md#track-wordsfrom), Track, group and zone commands

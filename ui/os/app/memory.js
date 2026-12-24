@@ -43,7 +43,7 @@ const parts = r => {
   const voices = sum(r.voices), desk = sum(r.inserts) + (r.strips || 0) + (r.groups || 0), known = voices + desk + (r.sends || 0) + (r.master || 0);
   /** @type {[string, number, string][]} */
   const rows = [['ISD-88 VOICES', voices, 'The voices: every operator, filter and DAC of every note'], ['MXA-88 DESK', desk, 'The desk: inserts, EQ, strips, groups'],
-    ['DSP-88 SENDS', r.sends || 0, 'The three send effects'], ['MASTER', r.master || 0, 'The master section and its limiter'],
+    ['DSP-88 SENDS', r.sends || 0, 'The send effects'], ['MASTER', r.master || 0, 'The master section and its limiter'],
     ['SEQUENCER AND ROUTES', Math.max(0, (r.total || 0) - known), 'The rest of the engine: the sequencer, routes, lanes, the clock']];
   if (r.worklet && r.worklet.blocks) rows.push(['THE PAGE\'S COPIES', Math.max(0, r.worklet.ms - (r.total || 0) * r.worklet.blocks / Math.max(1, r.blocks)), 'The browser\'s part: the sound copied out, the status in']);
   return rows;

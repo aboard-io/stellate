@@ -219,7 +219,7 @@ async function render(eng, job, io = {}) {
     const tr = song.tracks || [], gr = song.groups || [], fx = song.fx || [], two = (/** @type {number} */ n) => String(n).padStart(2, '0'), cased = (/** @type {any} */ s, /** @type {string} */ or) => safe(s, or);
     for (let t = 0; t < Math.min(tr.length, lay.tracks); ++t) { const g = tr[t].out | 0, sub = g > 0 && g <= gr.length; labels.push({ k: t, sum: !sub, name: (sub ? 'Stems/In groups/' : 'Stems/') + two(t + 1) + ' ' + cased(tr[t].name, 'Track') + '.wav' }); }
     for (let g = 0; g < Math.min(gr.length, lay.groups); ++g) { const o = gr[g].out | 0, sub = o > g + 1 && o <= gr.length; labels.push({ k: lay.tracks + g, sum: !sub, name: (sub ? 'Stems/In groups/' : 'Stems/') + 'Group ' + (g + 1) + ' ' + cased(gr[g].name, '') .replace(/^Untitled$/, '') + '.wav' }); }
-    for (let k = 0; k < lay.sends; ++k) labels.push({ k: lay.tracks + lay.groups + k, sum: true, name: 'Stems/Send ' + 'ABC'[k] + ' ' + cased(fx[k] && fx[k].type, 'FX') + '.wav' });
+    for (let k = 0; k < lay.sends; ++k) labels.push({ k: lay.tracks + lay.groups + k, sum: true, name: 'Stems/Send ' + 'ABCDEFGH'[k] + ' ' + cased(fx[k] && fx[k].type, 'FX') + '.wav' });
     for (const l of labels) { l.name = l.name.replace(/ +\.wav$/, '.wav'); w.set(l, new Writer(l.name, rate, job.format, dither, 10 + l.k, bextFor(name + ' - ' + l.name.replace(/^.*\//, '').replace(/\.wav$/, '')))); }
   }
   const pre = lay ? new Writer('Stems/Mix before the master.wav', rate, job.format, dither, 5, bextFor(name + ' - Pre-master')) : null, rest = lay ? new Writer('Stems/Rest of the mix.wav', rate, job.format, dither, 6, bextFor(name + ' - Rest of mix')) : null;

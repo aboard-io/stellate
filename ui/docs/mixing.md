@@ -17,7 +17,7 @@ The sound of a track goes through these stages in this order:
 - Its effects, up to three, one after another.
 - Its equaliser.
 - Its level, its place and its width.
-- Its three sends, which copy the sound to the shared effects.
+- Its sends, which copy the sound to the shared effects.
 - Its output: a group, or the whole song.
 
 The whole song adds the groups and the shared effects. Then it goes through a desk, an equaliser, a compressor, tape and a limiter to the speakers.
@@ -122,7 +122,7 @@ One shared effect can go on into the next. Open **More** in the box **Where it g
 
 ## Grouping tracks on a bus
 
-A group, which other programs call a bus, adds several tracks together. It gives them one level, one place, one equaliser, three sends and up to three effects.
+A group, which other programs call a bus, adds several tracks together. It gives them one level, one place, one equaliser, its own sends and up to three effects.
 
 To group two tracks:
 
@@ -352,7 +352,7 @@ end
 ## Notes
 
 - A track that plays to a group keeps its own sends to the shared effects.
-- A song has up to sixteen tracks and four groups. [The limits of the song](limits.md#what-a-song-may-use) can also set a budget for its effects.
+- A song has up to thirty-two tracks and four groups. [The limits of the song](limits.md#what-a-song-may-use) can also set a budget for its effects.
 - In a script, a track whose output is a group that does not exist plays to the whole song. Add the group before you choose it.
 - [Commands for inserts](ref/cmd-insert.md) and [`mix.smartUndo`](ref/cmd-mix.md#mix-smartundo) work in scripts only.
 

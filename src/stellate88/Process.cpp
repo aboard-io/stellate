@@ -685,11 +685,25 @@ void Engine::renderSpan(int i0, int i1) {
     // CHIP (63.1): with tracks on the CONSOLE bus, every track's voices first, then the bus's one mixer, then each
     // track's DC blocker and converter (without, each track whole in turn, as ever)
     bool bus = false;
-    for (int t = 0; t < cur->song.nTracks && !bus; ++t) bus = cur->song.tracks[size_t(t)].console && cur->song.tracks[size_t(t)].mode != MODE_AUDIO;
+    for (int t = 0; t < cur->song.nTracks && !bus; ++t) {
+        const Track& tr = cur->song.tracks[size_t(t)];
+        bus = tr.console && tr.mode != MODE_AUDIO && !(tr.free && tr.freeKind == FREE_AUDIO);
+    }
     for (int t = 0; t < cur->song.nTracks; ++t) {
         const double tq = profNowMs(); // (MEMORY's CPU: each track's voices)
         trackAny[t] = false;
-        if (cur->song.tracks[size_t(t)].mode == MODE_AUDIO) renderClips(t, i0, i1);
+        const Track& tr = cur->song.tracks[size_t(t)];
+        if (tr.free && tr.freeKind == FREE_AUDIO) {
+            if (playing) {
+                float* L = &trackBuf[size_t(t * 2 * maxBlock)];
+                float* R = L + maxBlock;
+                const double s0 = ffSec0 + double(i0) / sr;
+                const double s1 = ffSec0 + double(i1) / sr;
+                const double b0 = warpOn ? warp.pos(warpX + i0) / 4.0 : (spanP0 + double(i0) / spanSps) / 4.0;
+                const double b1 = warpOn ? warp.pos(warpX + i1) / 4.0 : (spanP0 + double(i1) / spanSps) / 4.0;
+                freeForm.renderAudioTrack(cur->song, tr, L + i0, R + i0, i1 - i0, sr, s0, s1, b0, b1);
+            }
+        } else if (tr.mode == MODE_AUDIO) renderClips(t, i0, i1);
         else if (!playing || trk[size_t(t)].nShp == 0) renderTrackVoices(t, i0, i1, !bus);
         // a shaped lane moves through its step: its value worked out each control block, from the step's place in time
         else {
@@ -702,7 +716,10 @@ void Engine::renderSpan(int i0, int i1) {
     }
     if (!bus) return;
     consoleBus(i0, i1);
-    for (int t = 0; t < cur->song.nTracks; ++t) if (cur->song.tracks[size_t(t)].mode != MODE_AUDIO) trackTail(t, i0, i1, trackAny[t] || busAny[t]);
+    for (int t = 0; t < cur->song.nTracks; ++t) {
+        const Track& tr = cur->song.tracks[size_t(t)];
+        if (tr.mode != MODE_AUDIO && !(tr.free && tr.freeKind == FREE_AUDIO)) trackTail(t, i0, i1, trackAny[t] || busAny[t]);
+    }
 }
 
 // CHIP (63.1): the CONSOLE bus. The tracks on it put their chip voices' DAC inputs in busP (the pulse DAC's) and busT
@@ -1128,7 +1145,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         float sends[numFx];
         // a lane on LEVEL, PAN or a send writes it (0..127 over its range), shifted by a perform move from the song's own
         for (int k = 0; k < numFx; ++k) {
-            const float lv = rt.lane[LD_SENDA + k];
+            const float lv = k < 3 ? rt.lane[LD_SENDA + k] : -1.f;
             sends[k] = clampf(lv >= 0 ? lv / 127 * 100 + tr.sends[k] - tr.baseSends[k] : tr.sends[k], 0, 100) / 100;
         }
         float level = rt.lane[LD_LEVEL] >= 0 ? rt.lane[LD_LEVEL] / 127 * 100 + tr.level - tr.baseLevel : tr.level;
@@ -1136,7 +1153,10 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (tr.genT) { // routes to the strip (LEVEL, PAN, the sends)
             level = tmove(t, dLevel, level);
             pan = tmove(t, dPan, pan);
-            for (int k = 0; k < numFx; ++k) sends[k] = tmove(t, dSend + k, sends[k] * 100) / 100;
+            for (int k = 0; k < 3 && k < numFx; ++k) sends[k] = tmove(t, dSend + k, sends[k] * 100) / 100;
+        }
+        if (tr.vca >= 1 && tr.vca <= S.nGroups) {
+            level = clampf(level * (S.groups[size_t(tr.vca - 1)].vca / 100.0f), 0.f, 200.f);
         }
         if (tr.place.render != PLACE_OFF) { // PLACE (section 67): the track put around the listener, before its width and pan
             const PlaceSettings& pl = tr.place;
@@ -1597,6 +1617,11 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
 
     const double sps = s16();
     const double p0 = pos16, p1 = warpOn ? warp.pos(warpX + n) : playing ? p0 + n / sps : p0;
+    ffSec0 = freeForm.seconds();
+    ffSec1 = playing ? ffSec0 + double(n) / sr : ffSec0;
+    ffBeat0 = p0 / 4.0;
+    ffBeat1 = p1 / 4.0;
+    int nFf = 0;
     outClock(p0, p1, sps, n); // ---- MIDI out (section 60): the clock; the tracks' controllers where they moved
     for (int t = 0; t < S.nTracks; ++t) if (S.tracks[size_t(t)].midiPort > 0) outControls(t);
     spanP0 = p0; spanSps = sps;
@@ -1608,6 +1633,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     arpTicks(n);
     int nd = 0;
     if (playing) {
+        nFf = freeForm.collectMidi(S, ffSec0, ffSec1, ffBeat0, ffBeat1, n, ffMidiBuf.data(), int(ffMidiBuf.size()));
         sequence(p1);
         // beats: the metronome, and an armed resample starts on a bar
         for (; barNext * 4 < p1 && numPending < maxPending; barNext += 1) pend[numPending++] = { barNext * 4, ev::BEAT, 0, uint8_t(rtmod(long(barNext), 4) == 0 ? 1 : 0), 0, 0 };
@@ -1633,22 +1659,41 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         else std::sort(due, due + nd, [](const Due& a, const Due& b) { return a.pos < b.pos || (a.pos == b.pos && a.seq < b.seq); });
     }
 
-    int pos = 0, di = 0, mj = 0;
+    int pos = 0, di = 0, mj = 0, fi = 0;
     const uint64_t end = sampleClock + uint64_t(n);
     const int recT = rs.state > 0 && rs.track >= 0 ? rs.track : -1;
     for (;;) {
         const int nextDue = di < nd ? due[di].off : n;
         const int nextMidi = mj < numMidi ? std::clamp(midi[mj].offset, 0, n - 1) : n;
+        const int nextFf = fi < nFf ? std::clamp(ffMidiBuf[size_t(fi)].offset, 0, n - 1) : n;
         int li = -1;
         uint64_t la = end;
         for (int q = 0; q < numLive; ++q) if (liveQ[q].at < la) { la = liveQ[q].at; li = q; }
         const int nextLive = li >= 0 ? int(std::max<uint64_t>(la, sampleClock + uint64_t(pos)) - sampleClock) : n;
-        const int next = std::min(nextDue, std::min(nextMidi, nextLive));
+        const int next = std::min(std::min(nextDue, nextMidi), std::min(nextLive, nextFf));
         if (next >= n) break;
         renderSpan(pos, next);
         pos = std::max(pos, next);
         blockPos = pos;
         if (playing) pos16 = p0 + pos / sps; // so live notes record at the right place
+        if (nextFf <= nextDue && nextFf <= nextMidi && nextFf <= nextLive && fi < nFf) {
+            const FreeMidiEvent& fe = ffMidiBuf[size_t(fi++)];
+            if (fe.track >= 0 && fe.track < numTracks) {
+                TrackRt& frt = trk[size_t(fe.track)];
+                switch (fe.kind) {
+                case FreeMidiEvent::NoteOn: noteOn(fe.track, fe.note, fe.value, 0, -1, -2, -1, -1); break;
+                case FreeMidiEvent::NoteOff: noteOff(fe.track, fe.note, fe.value); break;
+                case FreeMidiEvent::Bend: frt.bend = fe.bend; break;
+                case FreeMidiEvent::Cc:
+                    if (fe.note == 1) frt.modWheel = float(fe.value) / 127.0f;
+                    else if (fe.note == 64) { frt.sustain = fe.value >= 64; frt.pedal = float(fe.value) / 127.0f; }
+                    else if (fe.note == 7) frt.lane[LD_LEVEL] = float(fe.value);
+                    else if (fe.note == 10) frt.lane[LD_PAN] = float(fe.value);
+                    break;
+                }
+            }
+            continue;
+        }
         if (nextLive <= nextDue && nextLive <= nextMidi && li >= 0) {
             const LiveEv e = liveQ[li];
             liveQ[li] = liveQ[--numLive];
@@ -1688,7 +1733,10 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     renderSpan(pos, n);
     blockPos = n;
     if (!notesOnly) runLooper(n, p0, sps); // ---- THE LOOPER (section 60): after the voices, before the inserts
-    if (playing) pos16 = p1;
+    if (playing) {
+        pos16 = p1;
+        freeForm.advance(ffSec1, ffBeat1);
+    }
     else free16 += n / sps;
     expectedPos = p1;
 

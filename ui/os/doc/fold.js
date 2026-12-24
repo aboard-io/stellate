@@ -1,4 +1,4 @@
-// STELLATE 88 song kernel: the fold-down (docs/STELLATE88.md section 22). The engine has sixteen tracks; a song saved
+// STELLATE 88 song kernel: the fold-down (docs/STELLATE88.md section 22). The engine has thirty-two tracks; a song saved
 // with more is folded into that many as it loads, so its music is kept where it can be:
 //   PADS     a drum track whose pads fit in another drum track's free pads plays from there (its patterns merged
 //            into that track's, its level put into the pads' trims);
@@ -10,7 +10,7 @@
 // Defines window.S88Fold (and module.exports in node).
 (function (root) {
 'use strict';
-const MAX = 16, MAX_PATS = 64, MAX_SOUNDS = 15;
+const MAX = 32, MAX_PATS = 64, MAX_SOUNDS = 15;
 /** @type {<T>(x: T) => T} */
 const clone = x => JSON.parse(JSON.stringify(x));
 /** @type {(a: number, b: number) => number} */

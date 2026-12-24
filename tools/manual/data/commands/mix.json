@@ -600,6 +600,16 @@
     "mix.mono",
     "mix.monoBass"
    ]
+  },
+  "fx.add": {
+   "about": "Adds one more shared effect, at the end of the order. Every track and group gets a send to it.",
+   "args": {},
+   "needs": "fewer than eight shared effects in the song",
+   "example": "fx.add\nfx.type k=3 value=\"HALL\"\ntrack.send t=1 k=3 value=40",
+   "see": [
+    "fx.order",
+    "fx.feed"
+   ]
   }
  }
 }

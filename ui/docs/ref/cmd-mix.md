@@ -14,6 +14,7 @@ Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
+| [`fx.add`](#fx-add) | Adds one more shared effect, at the end of the order. |
 | [`fx.boost`](#fx-boost) | Adds more of a send effect to the mix than its return gives, up to 24 dB. |
 | [`fx.div`](#fx-div) | Sets the note length for the time or the rate of a synced effect. |
 | [`fx.feed`](#fx-feed) | Sends some of a shared effect on into the next one, so an echo can go into a reverb. |
@@ -66,6 +67,28 @@ Table: Commands on this page
 | [`mix.tape`](#mix-tape) | Sets how much tape saturation the master strip adds. |
 | [`mix.wander`](#mix-wander) | Moves the selected track across the stage by a random path, once in each pass of its pattern. |
 | [`mix.width`](#mix-width) | Sets how wide the whole mix is. |
+
+## fx.add
+
+```text
+fx.add
+```
+
+Adds one more shared effect, at the end of the order. Every track and group gets a send to it.
+
+Needs: fewer than eight shared effects in the song.
+
+```spl alone
+fx.add
+fx.type k=3 value="HALL"
+track.send t=1 k=3 value=40
+```
+
+```result
+song.tracks[1].sends[3]: was 0, now 40
+```
+
+See also: [`fx.order`](cmd-mix.md#fx-order), [`fx.feed`](cmd-mix.md#fx-feed).
 
 ## fx.boost
 
