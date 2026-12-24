@@ -12,7 +12,6 @@ Found on 22 December 2026 while the guides were rewritten.
 | A note's timing offset | A song may hold up to 100 either way ([schema.js](../ui/os/doc/schema.js)); the engine stops at 50 |
 | Memory for singing | A sound that sings takes about 12 MB, kept until the engine closes, for each track it has sung on ([Engine.cpp](../src/stellate88/Engine.cpp), `setSnapshot`). Many singing songs opened in one session add up |
 | A chord's own voicing | A song may hold eight notes; the engine keeps six |
-| [package.json](../package.json) | It says the license is GPL 3 or later. [LICENSE](../LICENSE) is MIT |
 
 A lesson's place, its undo and the edits since the last save are kept only while the page is open. [Study recovery](#study-recovery) says what survives.
 

@@ -72,11 +72,20 @@ Signing and publishing are separate commands, never part of a build.
 
 Steps 3, 4 and 5 can run at the same time once 2 is done. Step 7 waits for the command tree and its order of importance.
 
-## To decide
+## Decided
 
-- **Licence.** `LICENSE` says MIT and `package.json` says GPL. JUCE is either AGPL or a paid or free tier of its own licence, by revenue. AGPL terms do not sit well with Apple's App Store, so iOS wants JUCE's own licence, or no JUCE. VST3 itself has been MIT since version 3.8.
-- **Free, or for sale?** It settles the licence, the installers and whether anything needs a key.
-- **Windows:** wanted early, or after the Mac is finished?
+- **Licence: GPL, version 3 or later**, for every target (2026-12-23). JUCE comes to the Mac apps and plug-ins under AGPL version 3, which may be combined with it. Whoever is given a build must be able to get its source.
+- **Windows comes later**, after the Mac apps and plug-ins are finished.
+
+## To settle before iOS
+
+Apple's App Store terms conflict with the GPL. Whoever owns all the code can still put it there, on terms of their own. Code owned by others can go only if its licence allows:
+
+- JUCE under its own licence, not AGPL, for that build alone; or no JUCE.
+- `ui/vendor/abc2svg-1.js`, the notation library, is LGPL. Check it, or leave it out.
+- Any GPL code borrowed from another project stays out of the iOS build. List each as it comes in.
+
+The web app has none of these limits.
 
 ## Risks
 
