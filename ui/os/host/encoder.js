@@ -1,9 +1,9 @@
 // STELLATE 88 system software: a browser's film encoder, put in as the host's (os/host/host.js `encoder`; spec 43.30)
 // wherever there is WebCodecs: the picture through a VideoEncoder, the sound through an AudioEncoder.
-// - H.264 + AAC (or opts.format === 'mp4' with an MP4-compatible pair) muxes a fast-start .mp4 via vendored Mp4Muxer.
-// - VP9, VP8 or AV1 with Opus muxes a .webm via vendored WebMMuxer (falling back to os/host/mkv.js when WebMMuxer is
-//   absent, or when auto mode needs Opus CodecDelay / DiscardPadding for sample-exact trimming).
-// - Matroska (.mkv) uses os/host/mkv.js.
+// - H.264 with AAC, or any pair MP4 holds when MP4 is asked for (opts.format): a fast-start .mp4 by mp4-muxer
+//   (ui/vendor/mp4-muxer.js), fetched when the first one is made.
+// - VP9, VP8 or AV1 with Opus: a .webm by os/host/mkv.js, which writes Opus's delay and padding, so the sound is to the
+//   sample. Any other pair is its .mkv.
 // Where the browser has no WebCodecs, or none of these codecs, it says so: the reason RENDER KARAOKE gives.
 // Nothing here knows the song or the chip: it is handed pictures (RGBA) and samples.
 (function () {
@@ -17,8 +17,9 @@ const AUDIO = [['opus', 'A_OPUS'], ['mp4a.40.2', 'A_AAC']];
 const AUDIO_MP4 = [['mp4a.40.2', 'A_AAC'], ['opus', 'A_OPUS']];
 const MP4_V = /** @type {Record<string, string>} */ ({ 'V_MPEG4/ISO/AVC': 'avc', V_VP9: 'vp9', V_AV1: 'av1' });
 const MP4_A = /** @type {Record<string, string>} */ ({ A_AAC: 'aac', A_OPUS: 'opus' });
-const WEBM_V = /** @type {Record<string, string>} */ ({ V_VP9: 'V_VP9', V_VP8: 'V_VP8', V_AV1: 'V_AV1' });
 const NAME = /** @type {Record<string, string>} */ ({ V_VP9: 'VP9', V_VP8: 'VP8', V_AV1: 'AV1', 'V_MPEG4/ISO/AVC': 'H.264', A_OPUS: 'OPUS', A_AAC: 'AAC' });
+/** the MP4 writer, fetched the first time */
+const muxer = () => W.Mp4Muxer ? Promise.resolve(W.Mp4Muxer) : new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'vendor/mp4-muxer.js'; e.onload = () => ok(W.Mp4Muxer); e.onerror = () => { e.remove(); no(new Error('The MP4 writer did not load')); }; document.body.append(e); });
 const turn = () => new Promise(res => { if (typeof MessageChannel === 'undefined') return setTimeout(res, 0); const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); res(null); }; c.port2.postMessage(0); });
 const bytesOf = (/** @type {any} */ d) => !d ? null : d instanceof Uint8Array ? d : ArrayBuffer.isView(d) ? new Uint8Array(d.buffer, d.byteOffset, d.byteLength) : new Uint8Array(d);
 
@@ -33,8 +34,6 @@ window.S88Host.use({
     if (typeof W.VideoEncoder !== 'function' || typeof W.AudioEncoder !== 'function' || typeof W.VideoFrame !== 'function' || typeof W.AudioData !== 'function')
       return { why: 'This browser has no WebCodecs. A recent Chrome, Edge or Firefox renders films' };
     const reqFmt = o.format === 'mp4' || o.format === 'webm' ? o.format : 'auto';
-    const mp4Lib = /** @type {any} */ (globalThis).Mp4Muxer || W.Mp4Muxer;
-    const webmLib = /** @type {any} */ (globalThis).WebMMuxer || W.WebMMuxer;
     const z = Math.max(1, o.scale | 0), w = o.w * z, h = o.h * z, fps = o.fps, rate = o.rate;
     /** @type {any} */ let vc = null, /** @type {any} */ ac = null;
     for (const [codec, id] of (reqFmt === 'mp4' ? VIDEO_MP4 : VIDEO)) {
@@ -47,8 +46,8 @@ window.S88Host.use({
       try { const r = await W.AudioEncoder.isConfigSupported(cfg); if (r && r.supported) { ac = { cfg, id }; break; } } catch (e) { /* the next */ }
     }
     if (!ac) return { why: 'This browser codes no sound for a film here (Opus or AAC)' };
-    const canMp4 = !!(mp4Lib && mp4Lib.Muxer && mp4Lib.ArrayBufferTarget && MP4_V[vc.id] && MP4_A[ac.id]);
-    const useMp4 = canMp4 && (reqFmt === 'mp4' || (reqFmt === 'auto' && vc.id === 'V_MPEG4/ISO/AVC' && ac.id === 'A_AAC'));
+    const useMp4 = !!(MP4_V[vc.id] && MP4_A[ac.id]) && (reqFmt === 'mp4' || (reqFmt === 'auto' && vc.id === 'V_MPEG4/ISO/AVC' && ac.id === 'A_AAC'));
+    /** @type {any} */ let mp4Lib = null; if (useMp4) try { mp4Lib = await muxer(); } catch (e) { return { why: String(e && /** @type {any} */ (e).message || e) }; }
     const isWebm = !useMp4 && Mkv.webm({ codec: vc.id }, { codec: ac.id });
     /** @type {{ track: number, ms: number, us: number, dur: number, key: boolean, data: Uint8Array, meta?: any, discardNs?: number }[]} */ const chunks = [];
     /** @type {Uint8Array | null} */ let vpriv = null, /** @type {Uint8Array | null} */ apriv = null, /** @type {any} */ vmeta = null, /** @type {any} */ ameta = null, /** @type {any} */ failed = null, frames = 0, packets = 0, samples = 0, last = performance.now();
@@ -101,7 +100,7 @@ window.S88Host.use({
         const head = ac.id === 'A_OPUS' ? apriv || Mkv.opusHead(2, rate, 312) : apriv;
         if (useMp4) {
           const target = new mp4Lib.ArrayBufferTarget();
-          const muxer = new mp4Lib.Muxer({
+          const mux = new mp4Lib.Muxer({
             target,
             video: { codec: MP4_V[vc.id], width: w, height: h, frameRate: fps },
             audio: { codec: MP4_A[ac.id], numberOfChannels: 2, sampleRate: rate },
@@ -113,47 +112,22 @@ window.S88Host.use({
           const vdef = Math.round(1e6 / fps);
           vlist.forEach((c, i) => {
             const meta = i === 0 ? (vmeta || c.meta || (vpriv ? { decoderConfig: { codec: vc.cfg.codec, codedWidth: w, codedHeight: h, description: vpriv } } : undefined)) : undefined;
-            muxer.addVideoChunkRaw(c.data, c.key ? 'key' : 'delta', c.us, c.dur || vdef, meta);
+            mux.addVideoChunkRaw(c.data, c.key ? 'key' : 'delta', c.us, c.dur || vdef, meta);
           });
           alist.forEach((c, i) => {
             const meta = i === 0 ? (ameta || c.meta || (head ? { decoderConfig: { codec: ac.cfg.codec, numberOfChannels: 2, sampleRate: rate, description: head } } : undefined)) : undefined;
             const dur = c.dur || (ac.id === 'A_OPUS' ? Math.round(opusSamples(c.data) * 1e6 / 48000) : Math.round(1024 * 1e6 / rate));
-            muxer.addAudioChunkRaw(c.data, 'key', c.us, dur, meta);
+            mux.addAudioChunkRaw(c.data, 'key', c.us, dur, meta);
           });
-          muxer.finalize();
+          mux.finalize();
           return { bytes: new Uint8Array(target.buffer), mime: 'video/mp4', ext: 'mp4', frames, packets };
         }
         const skip = ac.id === 'A_OPUS' && head ? (head[10] | head[11] << 8) : 0;
-        let hasDiscard = false;
         if (ac.id === 'A_OPUS') {
           let decoded = 0, tail;
           for (const c of chunks) if (c.track === 2) { decoded += opusSamples(c.data); tail = c; }
           const extra = decoded - skip - Math.round(samples * 48000 / rate);
-          if (tail && extra > 0 && extra < opusSamples(tail.data)) { tail.discardNs = Math.round(extra * 1e9 / 48000); hasDiscard = true; }
-        }
-        // WebMMuxer does not write Opus CodecDelay / DiscardPadding elements, so auto mode keeps S88Mkv when trimming is needed.
-        const useWebm = isWebm && !!(webmLib && webmLib.Muxer && webmLib.ArrayBufferTarget && WEBM_V[vc.id] && ac.id === 'A_OPUS') && (reqFmt === 'webm' || !(skip > 0 || hasDiscard));
-        if (useWebm) {
-          const target = new webmLib.ArrayBufferTarget();
-          const muxer = new webmLib.Muxer({
-            target,
-            video: { codec: WEBM_V[vc.id], width: w, height: h, frameRate: fps },
-            audio: { codec: 'A_OPUS', numberOfChannels: 2, sampleRate: rate },
-            firstTimestampBehavior: 'offset',
-          });
-          const ordered = chunks.slice().sort((a, b) => a.us - b.us || a.track - b.track);
-          let sentV = false, sentA = false;
-          for (const c of ordered) {
-            if (c.track === 1) {
-              const meta = !sentV ? (vmeta || c.meta) : undefined; sentV = true;
-              muxer.addVideoChunkRaw(c.data, c.key ? 'key' : 'delta', c.us, meta);
-            } else {
-              const meta = !sentA ? (ameta || c.meta || (head ? { decoderConfig: { codec: 'opus', numberOfChannels: 2, sampleRate: rate, description: head } } : undefined)) : undefined; sentA = true;
-              muxer.addAudioChunkRaw(c.data, 'key', c.us, meta);
-            }
-          }
-          muxer.finalize();
-          return { bytes: new Uint8Array(target.buffer), mime: 'video/webm', ext: 'webm', frames, packets };
+          if (tail && extra > 0 && extra < opusSamples(tail.data)) tail.discardNs = Math.round(extra * 1e9 / 48000);
         }
         const bytes = Mkv.mux({ video: { codec: vc.id, w, h, fps, priv: vc.id === 'V_MPEG4/ISO/AVC' ? vpriv : null },
           audio: { codec: ac.id, rate, channels: 2, priv: head, delayNs: skip * 1e9 / 48000, prerollNs: ac.id === 'A_OPUS' ? 80000000 : 0 }, chunks, ms, app: 'STELLATE 88 VSE-88' });

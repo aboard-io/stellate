@@ -49,8 +49,6 @@ uint32_t mediaHash(const Media& m);
 // ---- reading files: WAV (via dr_wav), FLAC (via dr_flac), MP3 (via dr_mp3), or AIFF / AIFC (PCM, sowt, fl32).
 // Interleaved floats, its channels and rate; false if none of them match.
 bool decodeAudioFile(const uint8_t* b, size_t n, std::vector<float>& x, int& ch, double& rate);
-// Same as decodeAudioFile(), plus offline r8brain resampling when targetRate > 0 differs from the file's rate.
-bool decodeAudioFile(const uint8_t* b, size_t n, std::vector<float>& x, int& ch, double& rate, double targetRate);
 
 // ---- the editor: a region [from, to) of a take's frames, each op making a new take
 enum AudioEdit { AE_CUT, AE_COPY, AE_PASTE, AE_SILENCE, AE_REVERSE, AE_NORMALISE, AE_FADE_IN, AE_FADE_OUT, AE_GAIN, AE_CROP, AE_EFFECT, AE_STRETCH, AE_COUNT };

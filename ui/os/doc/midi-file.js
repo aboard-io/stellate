@@ -1,5 +1,4 @@
-// STANDARD MIDI FILES, read and written via vendored midi-file (ui/vendor/midi-file.js, MidiFileLib) with a tolerant
-// byte-level fallback when absent or recovering damaged files. No screen and no song: a file is a score (note-score.js)
+// STANDARD MIDI FILES, read and written from their published description. No screen and no song: a file is a score (note-score.js)
 // here, and a score a file. Also used by the export's worker (ui/export-worker.js), so it asks for nothing else. Defines window.S88MidiFile.
 //   is(bytes)              true when it is one (MThd, or one inside a RIFF)
 //   read(bytes, name)      a score: formats 0, 1 and 2, running status, tempos, time and key signatures, names, lyrics (karaoke files' too),
@@ -17,79 +16,13 @@ const words = b => { try { return new TextDecoder('utf-8', { fatal: true }).deco
 const clean = (/** @type {string} */ s) => s.replace(/[\u0000-\u001f]+/g, ' ').trim();
 X.is = (/** @type {Uint8Array} */ b) => b.length > 14 && (tag(b, 0) === 'MThd' || (tag(b, 0) === 'RIFF' && tag(b, 8) === 'RMID'));
 
-const midiLib = () => { const L = /** @type {any} */ (root).MidiFileLib || (typeof globalThis !== 'undefined' ? /** @type {any} */ (globalThis).MidiFileLib : null); return L && typeof L.parseMidi === 'function' && typeof L.writeMidi === 'function' ? L : null; };
-/** @param {string} s */
-const rawBytes = s => Uint8Array.from(String(s || ''), c => c.charCodeAt(0) & 255);
-/** @param {Uint8Array} d */
-const isAscii = d => { for (let i = 0; i < d.length; ++i) if (d[i] >= 128) return false; return true; };
-/** @param {number} us */
-const tempoBytes = us => Uint8Array.of((us >> 16) & 255, (us >> 8) & 255, us & 255);
-/** convert a clean MidiFileLib.parseMidi result into S88MidiFile's event list @param {any} parsed @param {number} unit @param {number} format */
-function fromParsedMidi(parsed, unit, format) {
-  const out = /** @type {any[]} */ ([]); let trk = 0, shift = 0;
-  for (const track of parsed.tracks || []) {
-    let tick = 0;
-    for (const ev of track) {
-      if (!Number.isFinite(ev.deltaTime)) throw new Error('bad delta');
-      tick += ev.deltaTime; const t = shift + tick / unit;
-      if (ev.meta) {
-        switch (ev.type) {
-          case 'endOfTrack': out.push({ t, trk, end: true }); break;
-          case 'text': out.push({ t, trk, meta: 1, d: rawBytes(ev.text) }); break;
-          case 'copyrightNotice': out.push({ t, trk, meta: 2, d: rawBytes(ev.text) }); break;
-          case 'trackName': out.push({ t, trk, meta: 3, d: rawBytes(ev.text) }); break;
-          case 'instrumentName': out.push({ t, trk, meta: 4, d: rawBytes(ev.text) }); break;
-          case 'lyrics': out.push({ t, trk, meta: 5, d: rawBytes(ev.text) }); break;
-          case 'marker': out.push({ t, trk, meta: 6, d: rawBytes(ev.text) }); break;
-          case 'cuePoint': out.push({ t, trk, meta: 7, d: rawBytes(ev.text) }); break;
-          case 'portPrefix': out.push({ t, trk, meta: 0x21, d: Uint8Array.of(ev.port & 255) }); break;
-          case 'setTempo': out.push({ t, trk, meta: 0x51, d: tempoBytes(ev.microsecondsPerBeat) }); break;
-          case 'timeSignature': out.push({ t, trk, meta: 0x58, d: Uint8Array.of(ev.numerator & 255, Math.max(0, Math.round(Math.log2(ev.denominator || 1))), ev.metronome & 255, (ev.thirtyseconds || 8) & 255) }); break;
-          case 'keySignature': out.push({ t, trk, meta: 0x59, d: Uint8Array.of(ev.key & 255, ev.scale & 255) }); break;
-          case 'sequencerSpecific': out.push({ t, trk, meta: 0x7F, d: Uint8Array.from(ev.data || []) }); break;
-          case 'unknownMeta': out.push({ t, trk, meta: ev.metatypeByte, d: Uint8Array.from(ev.data || []) }); break;
-          default: break;
-        }
-        if (ev.type === 'endOfTrack') break;
-        continue;
-      }
-      if (ev.type === 'sysEx' || ev.type === 'endSysEx') continue;
-      const ch = ev.channel & 15;
-      if (ev.type === 'noteOff') out.push({ t, trk, k: 8, ch, x: ev.noteNumber & 127, y: ev.velocity & 127 });
-      else if (ev.type === 'noteOn') out.push({ t, trk, k: ev.velocity ? 9 : 8, ch, x: ev.noteNumber & 127, y: ev.velocity & 127 });
-      else if (ev.type === 'noteAftertouch') out.push({ t, trk, k: 10, ch, x: ev.noteNumber & 127, y: ev.amount & 127 });
-      else if (ev.type === 'controller') out.push({ t, trk, k: 11, ch, x: ev.controllerType & 127, y: ev.value & 127 });
-      else if (ev.type === 'programChange') out.push({ t, trk, k: 12, ch, x: ev.programNumber & 127, y: 0 });
-      else if (ev.type === 'channelAftertouch') out.push({ t, trk, k: 13, ch, x: ev.amount & 127, y: 0 });
-      else if (ev.type === 'pitchBend') { const raw = clamp(ev.value + 8192, 0, 16383); out.push({ t, trk, k: 14, ch, x: raw & 127, y: (raw >> 7) & 127 }); }
-    }
-    if (format === 2) shift = Math.max(shift, ...out.filter(e => e.trk === trk).map(e => e.t));
-    ++trk;
-  }
-  if (!trk) throw new Error('That MIDI file has no tracks in it');
-  return { list: out, format, trk, whole: true };
-}
 // ======================================================================= reading
 /** the events of every track, times in quarter notes @param {Uint8Array} b */
 function events(b) {
   if (tag(b, 0) === 'RIFF') { let at = 12; while (at + 8 < b.length && tag(b, at) !== 'data') at += 8 + (b[at + 4] | b[at + 5] << 8 | b[at + 6] << 16) + (b[at + 4] & 1); b = b.subarray(at + 8); }
   if (b.length < 14 || tag(b, 0) !== 'MThd') throw new Error('That is not a MIDI file');
-  const v = new DataView(b.buffer, b.byteOffset, b.length), format = v.getUint16(8), declared = v.getUint16(10), div = v.getUint16(12), film = div & 0x8000, unit = film ? (256 - (div >> 8)) * (div & 255) / 2 : div; // (film time: counted in seconds, and 120 beats a minute put to it)
+  const v = new DataView(b.buffer, b.byteOffset, b.length), format = v.getUint16(8), div = v.getUint16(12), film = div & 0x8000, unit = film ? (256 - (div >> 8)) * (div & 255) / 2 : div; // (film time: counted in seconds, and 120 beats a minute put to it)
   if (!(unit > 0)) throw new Error('That MIDI file has no time in it');
-  const L = midiLib();
-  if (L) {
-    let pos = 8 + v.getUint32(4), onlyMTrk = true, chunksFit = true, seenTrk = 0;
-    while (pos < b.length) {
-      if (pos + 8 > b.length) { chunksFit = false; break; }
-      const cid = tag(b, pos), sz = v.getUint32(pos + 4);
-      if (pos + 8 + sz > b.length) { chunksFit = false; break; }
-      if (cid !== 'MTrk') onlyMTrk = false; else ++seenTrk;
-      pos += 8 + sz;
-    }
-    if (onlyMTrk && chunksFit && seenTrk >= declared && seenTrk > 0) {
-      try { const p = L.parseMidi(b); return { ...fromParsedMidi(p, unit, format), film: !!film }; } catch (e) { /* fall back to tolerant parser */ }
-    }
-  }
   const out = /** @type {any[]} */ ([]); let at = 8 + v.getUint32(4), trk = 0, shift = 0, whole = true;
   while (at + 8 <= b.length) {
     const id = tag(b, at), size = v.getUint32(at + 4), stop = Math.min(b.length, at + 8 + size); let p = at + 8, tick = 0, run = 0; if (at + 8 + size > b.length) whole = false; at = stop; if (id !== 'MTrk') continue;
@@ -186,48 +119,8 @@ X.read = (bytes, file = '') => {
 
 // ======================================================================= writing
 const vlq = (/** @type {number} */ n) => { const b = [n & 127]; while ((n = Math.floor(n / 128)) > 0) b.unshift(n & 127 | 128); return b; }, meta = (/** @type {number} */ type, /** @type {ArrayLike<number>} */ d) => [0xFF, type, ...vlq(d.length), ...Array.from(d)];
-const META_TEXT = /** @type {Record<number, string>} */ ({ 1: 'text', 2: 'copyrightNotice', 3: 'trackName', 4: 'instrumentName', 5: 'lyrics', 6: 'marker', 7: 'cuePoint' });
-/** convert one raw event byte array to a MidiFileLib event object @param {number} deltaTime @param {number[]} b */
-function toWriterEvent(deltaTime, b) {
-  const s = b[0];
-  if (s === 0xFF) {
-    const type = b[1]; let p = 2, n = 0, c = 0; do { c = b[p++]; n = n * 128 + (c & 127); } while (c & 128 && p < b.length);
-    const d = Uint8Array.from(b.slice(p, p + n));
-    if (type === 0x2F) return { deltaTime, meta: true, type: 'endOfTrack' };
-    if (type === 0x21 && d.length >= 1) return { deltaTime, meta: true, type: 'portPrefix', port: d[0] };
-    if (type === 0x51 && d.length >= 3) return { deltaTime, meta: true, type: 'setTempo', microsecondsPerBeat: (d[0] << 16) | (d[1] << 8) | d[2] };
-    if (type === 0x58 && d.length >= 2) return { deltaTime, meta: true, type: 'timeSignature', numerator: d[0], denominator: 1 << d[1], metronome: d.length >= 3 ? d[2] : 24, thirtyseconds: d.length >= 4 ? d[3] : 8 };
-    if (type === 0x59 && d.length >= 2) return { deltaTime, meta: true, type: 'keySignature', key: d[0] << 24 >> 24, scale: d[1] };
-    if (type === 0x7F) return { deltaTime, meta: true, type: 'sequencerSpecific', data: Array.from(d) };
-    // Non-ASCII UTF-8 bytes go via unknownMeta so midi-file preserves exact byte length and encoding.
-    if (META_TEXT[type] && isAscii(d)) return { deltaTime, meta: true, type: META_TEXT[type], text: String.fromCharCode(...d) };
-    return { deltaTime, meta: true, type: 'unknownMeta', metatypeByte: type, data: Array.from(d) };
-  }
-  if (s === 0xF0) return { deltaTime, type: 'sysEx', data: b.slice(1) };
-  if (s === 0xF7) return { deltaTime, type: 'endSysEx', data: b.slice(1) };
-  const k = s >> 4, ch = s & 15;
-  if (k === 8) return { deltaTime, type: 'noteOff', channel: ch, noteNumber: b[1], velocity: b[2] };
-  if (k === 9) return { deltaTime, type: 'noteOn', channel: ch, noteNumber: b[1], velocity: b[2] };
-  if (k === 10) return { deltaTime, type: 'noteAftertouch', channel: ch, noteNumber: b[1], amount: b[2] };
-  if (k === 11) return { deltaTime, type: 'controller', channel: ch, controllerType: b[1], value: b[2] };
-  if (k === 12) return { deltaTime, type: 'programChange', channel: ch, programNumber: b[1] };
-  if (k === 13) return { deltaTime, type: 'channelAftertouch', channel: ch, amount: b[1] };
-  if (k === 14) return { deltaTime, type: 'pitchBend', channel: ch, value: ((b[2] << 7) | b[1]) - 0x2000 };
-  return null;
-}
 /** @param {{name:string, events:{at:number, b:number[], o?:number}[]}[]} tracks @param {number} [end] the tick the song ends on */
 X.file = (tracks, end = 0) => {
-  const L = midiLib();
-  if (L) {
-    const mfTracks = tracks.map((t, k) => {
-      const evs = t.events.map((e, i) => ({ ...e, at: Math.max(0, Math.round(e.at)), i })).sort((x, y) => x.at - y.at || (x.o || 0) - (y.o || 0) || x.i - y.i);
-      const out = /** @type {any[]} */ ([toWriterEvent(0, meta(3, utf(t.name)))]); let was = 0;
-      for (const e of evs) { const w = toWriterEvent(e.at - was, e.b); if (!w) { was = e.at; continue; } out.push(w); was = e.at; }
-      out.push({ deltaTime: k ? 0 : Math.max(0, Math.round(end) - was), meta: true, type: 'endOfTrack' });
-      return out;
-    });
-    return Uint8Array.from(L.writeMidi({ header: { format: 1, numTracks: tracks.length, ticksPerBeat: PPQ }, tracks: mfTracks }, { running: false }));
-  }
   const u32 = (/** @type {number} */ n) => [n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255], chunks = [Uint8Array.from([...utf('MThd'), ...u32(6), 0, 1, tracks.length >> 8, tracks.length & 255, PPQ >> 8, PPQ & 255])];
   tracks.forEach((t, k) => {
     const b = [0, ...meta(3, utf(t.name))]; let was = 0; const evs = t.events.map((e, i) => ({ ...e, at: Math.max(0, Math.round(e.at)), i })).sort((x, y) => x.at - y.at || (x.o || 0) - (y.o || 0) || x.i - y.i);

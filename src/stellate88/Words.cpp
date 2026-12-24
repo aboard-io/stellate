@@ -10,6 +10,10 @@
 #include <cstring>
 #include <set>
 
+#if defined(S88_HAS_ESPEAK_NG) && !defined(__EMSCRIPTEN__)
+#include <espeak-ng/speak_lib.h>
+#endif
+
 namespace s88 {
 
 const char* const LANG_NAMES[LANG_COUNT] = { "EN", "LA", "JA", "ES", "KO", "FR", "DE", "IT", "PT", "IPA" };
@@ -1122,7 +1126,6 @@ Pron pronounce(const std::string& word, int lang, const Exceptions* ex) {
 }
 
 #if defined(S88_HAS_ESPEAK_NG) && !defined(__EMSCRIPTEN__)
-#include <espeak-ng/speak_lib.h>
 namespace {
 std::vector<Ph> espeakFallback(const std::string& w) {
     static std::mutex esMu;

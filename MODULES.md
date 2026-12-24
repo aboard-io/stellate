@@ -14,7 +14,7 @@ Open [`ui/lib/index.html`](ui/lib/index.html) for the live portal hub. Every lib
 
 | Export | Directory | Environment | Contents | Key Files |
 | --- | --- | --- | --- | --- |
-| `stellate88/surface` | `ui/lib/surface/` | Browser + Node math | `ZoomStage`, `holdRect`, `zoomAtPoint`, `flyTrajectory`, `createWheelClassifier`, `isVisible`, `fitScaledBox`, `packStrips`, `packFolder`, `buildTree` | `camera.js`, `layout.js`, `stage.mjs`, `surface.css` |
+| `stellate88/surface` | `ui/lib/surface/` | Browser + Node math | `holdRect`, `zoomAtPoint`, `flyTrajectory`, `createWheelClassifier`, `isVisible`, `fitScaledBox`, `packStrips`, `packFolder`, `buildTree` | `camera.js`, `layout.js` |
 | `stellate88/plain` | `ui/lib/plain/` | Browser DOM | `knob`, `fader`, `slider`, `choice`, `menu`, `control`, `modules`, `HUES`, `Icons` (445 SVG icons), light/dark CSS tokens | `theme.css` + `ui/kit/{plain,controls,icons,iconsvg}.js` |
 | `stellate88/audio-visuals` | `ui/lib/audio-visuals/` | Browser DOM / SVG | `FxMeasure`, `FxPictures`, `Sketch`, `drawEffectPicture`, `compileSketchPage` | `ui/kit/{fx-measure,fx-pictures,sketch-paper}.js` |
 | `stellate88/music` | `ui/lib/music/` | Browser + Node 24 | `Chords`, `Phrase`, `Counterpoint`, `Harmony`, `Bass`, `Drums`, `Rhythm`, `Abc`, `Automata` | `ui/os/music/*.js` |

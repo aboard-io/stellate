@@ -2,7 +2,7 @@
 
 Stellate 88 is **GPL-3.0-or-later** (downstream of JUCE), works offline in both native plugins and WebAssembly, and enforces bit-exact determinism via `third_party/musl-math`. Every candidate below is license-compatible with GPL-3.0-or-later and works offline without cloud services.
 
-> **Status:** Proposal / engineering audit only. No new runtime dependencies or vendored packages were added in this pass; adopt candidates selectively after reviewing WASM binary-size budgets and golden audio tests.
+> **What came of it (December 2026).** In use: PocketFFT, dr_libs and yyjson in the engine; mp4-muxer and marked in the page. Tried and left out: Rubber Band and r8brain (nothing called them), and fflate, webm-muxer, midi-file and Tonal in the page (each stood beside code of our own that did the same and had to stay, or that the browser does itself). `MicroFrame` keeps its own FFT: the page computes the same bits. The line counts below are from before.
 
 Already adopted cleanly under `third_party/`:
 - `third_party/musl-math` (MIT) — bit-exact transcendentals across macOS/Linux/WASM.
@@ -44,7 +44,7 @@ Already adopted cleanly under `third_party/`:
 
 Do **not** replace these with generic third-party packages; they are the unique core libraries Stellate should publish and maintain:
 
-- **`ui/lib/surface/`** — Semantic-zooming 2D canvas + DOM stage (`ZoomStage`, van Wijk & Nuij trajectories, trackpad/mouse discrimination, auto-fitting scaled boxes, strip treemap layout).
+- **`ui/lib/surface/`** — Semantic-zooming 2D canvas + DOM stage (van Wijk & Nuij trajectories, trackpad/mouse discrimination, auto-fitting scaled boxes, strip treemap layout).
 - **`ui/lib/plain/` & `ui/lib/audio-visuals/`** — Accessible `dragId`-coalesced audio controls, semantic parameter hues, measured DSP effect curves (`fx-measure`/`fx-pictures`), and seeded hand-drawn procedural panels (`sketch-paper`).
 - **`ui/lib/ops/`** — Tiny structural-sharing JSON-path op store (~116 LOC + store wrapper); simpler and more predictable than CRDT/state-management frameworks.
 - **SPL + DSP-88 `Micro` VM + `vse88` + physical modeling voices** — Unique fantasy-workstation architecture, deterministic cycle budget, and native↔WASM bit identity.

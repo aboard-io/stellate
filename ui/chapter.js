@@ -1,6 +1,7 @@
 // A CHAPTER OF THE MANUAL, DRAWN: its Markdown (ui/docs) as headings, steps, tables, notes and figures, its links followed, and
-// the search of every chapter's words (ui/doc-search.js). Uses vendored marked (ui/vendor/marked.js) when loaded, with a
-// lightweight fallback parser otherwise. The cells of SPL in it are ui/doc-cells-plane.js. Defines S88Chapter:
+// the search of every chapter's words (ui/doc-search.js). marked (ui/vendor/marked.js) reads the Markdown, and is
+// fetched when the first chapter is opened: wait for ready() before prose() or inline(). The cells of SPL in it are ui/doc-cells-plane.js. Defines S88Chapter:
+//   ready()                a promise that Markdown can be read
 //   prose(md)              the chapter as HTML. Its headings carry their places (data-at), as ui/doc-cells.js names them
 //   follow(box, name, go)  its links: go(chapter, place) for one that leads into the manual
 //   show(box, place)       brings a heading to the top
@@ -19,9 +20,9 @@ const safeUrl = u => {
 };
 const cleanImg = u => String(u || '').replace(/^(\.\.?\/)+/, '');
 const isSafeImg = u => /^[\w./-]+$/.test(u);
-const inlineFallback = s => safe(s).replace(/`([^`]+)`/g, (_, c) => '<code>' + c + '</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>').replace(/!\[([^\]]*)\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, t, u) => `<a href="${attr(safeUrl(u))}">${t}</a>`);
 const slug = s => String(s).toLowerCase().replace(/`/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'part';
-const markedLib = () => { const m = root.marked || (typeof globalThis !== 'undefined' ? globalThis.marked : null); return m && typeof m.Marked === 'function' && typeof m.Renderer === 'function' ? m : null; };
+const lib = () => { const m = root.marked || globalThis.marked; if (!m) throw new Error('marked has not loaded: wait for S88Chapter.ready()'); return m; };
+const ready = () => root.marked ? Promise.resolve() : root.S88Rooms.need('vendor/marked.js');
 
 function makeMarked(M, place) {
   const r = new M.Renderer();
@@ -57,37 +58,12 @@ function makeMarked(M, place) {
   return new M.Marked({ gfm: true, breaks: false, renderer: r });
 }
 
-function inline(s) {
-  const M = markedLib();
-  if (!M) return inlineFallback(s);
-  return makeMarked(M, slug).parseInline(String(s ?? ''));
-}
-
-function proseFallback(md) {
-  let out = '', list = '', code = null, codeLang = '', table = false, note = false; const used = new Set();
-  const place = t => { const s = slug(t); let id = s, n = 2; while (used.has(id)) id = s + '-' + n++; used.add(id); return id; };
-  const shut = () => { if (list) { out += `</${list}>`; list = ''; } if (table) { out += '</table>'; table = false; } if (note) { out += '</div>'; note = false; } };
-  for (const l of md.replace(/<!--[\s\S]*?-->/g, '').split('\n')) {
-    const f = l.match(/^```(\w*)/); if (code != null) { if (f) { const cls = codeLang ? ` class="language-${attr(codeLang)}"` : ''; out += `<pre><code${cls}>${safe(code)}</code></pre>`; code = null; codeLang = ''; } else code += l + '\n'; continue; } if (f) { shut(); code = ''; codeLang = f[1] || ''; continue; }
-    const t = l.match(/^(#{1,4}) (.*)/), b = l.match(/^\s*(?:[-*]|(\d+)\.) (.*)/), q = l.match(/^>\s?(.*)/), pic = l.match(/^!\[([^\]]*)\]\(([\w./-]+)\)\s*$/);
-    if (t) { shut(); if (t[1].length > 1) out += `<h${t[1].length} data-at="${place(t[2])}">${inlineFallback(t[2])}</h${t[1].length}>`; else place(t[2]); }
-    else if (q) { if (!note) { shut(); out += '<div class="wnote">'; note = true; } if (q[1].trim()) out += `<p>${inlineFallback(q[1])}</p>`; }
-    else if (pic) { shut(); out += `<figure><img src="docs/${attr(cleanImg(pic[2]))}" alt="" loading="lazy" decoding="async"><figcaption>${inlineFallback(pic[1])}</figcaption></figure>`; }
-    else if (/^\|/.test(l)) { if (/^\|[\s:|-]+$/.test(l)) continue; const cells = l.replace(/^\||\|\s*$/g, '').split('|').map(c => inlineFallback(c.trim())); if (!table) { shut(); out += '<table>'; table = true; } out += '<tr>' + cells.map(c => `<td>${c}</td>`).join('') + '</tr>'; }
-    else if (b) { const k = b[1] ? 'ol' : 'ul'; if (list !== k) { shut(); out += `<${k}>`; list = k; } out += `<li>${inlineFallback(b[2])}`; }
-    else if (!l.trim()) { if (!list) shut(); }
-    else if (list && /^\s/.test(l)) out += '<br>' + inlineFallback(l.trim());
-    else { shut(); out += `<p>${inlineFallback(l)}</p>`; }
-  }
-  shut(); return out;
-}
+const inline = s => makeMarked(lib(), slug).parseInline(String(s ?? ''));
 
 function prose(md) {
-  const M = markedLib(), src = String(md ?? '').replace(/<!--[\s\S]*?-->/g, '');
-  if (!M) return proseFallback(src);
-  const used = new Set();
+  const src = String(md ?? '').replace(/<!--[\s\S]*?-->/g, ''), used = new Set();
   const place = t => { const s = slug(t); let id = s, n = 2; while (used.has(id)) id = s + '-' + n++; used.add(id); return id; };
-  return makeMarked(M, place).parse(src);
+  return makeMarked(lib(), place).parse(src);
 }
 /** a link of a chapter: the chapter it leads to and the place in it, or null */
 function leads(href, name) { const m = /^(?:\.\.?\/|ref\/)*([\w-]+)\.md(?:#([\w.-]+))?$/.exec(href); if (m) return [m[1], m[2] || '']; const h = /^#([\w.-]+)$/.exec(href); return h ? [name, h[1]] : null; }
@@ -102,5 +78,5 @@ async function search(q, index) {
 }
 /** each figure stands for a dozen lines */
 const lines = md => md.split('\n').reduce((a, l) => a + (/^!\[/.test(l) ? 12 : l.trim() ? Math.max(1, Math.ceil(l.length / 58)) + (/^#/.test(l) ? 1.4 : /^[\w[*`]/.test(l) ? 0.5 : 0.1) : 0), 3);
-root.S88Chapter = { prose, inline, follow, show, search, lines };
+root.S88Chapter = { ready, prose, inline, follow, show, search, lines };
 })(typeof window !== 'undefined' ? window : globalThis);

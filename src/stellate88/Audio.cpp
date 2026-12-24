@@ -1,6 +1,5 @@
 // The AUDIO track and the hard-disk recorder (docs/machine/recording.md section 44). See Audio.h.
 #include "Audio.h"
-#include "Resampler.h"
 #include "S88Fft.h"
 #include "Warp.h"
 #include <algorithm>
@@ -130,8 +129,36 @@ bool decodeFlac(const uint8_t* b, size_t n, std::vector<float>& x, int& ch, doub
     return true;
 }
 
+// the length in bytes of the MPEG Layer III frame whose header is at p, or 0 where there is none
+size_t mp3Frame(const uint8_t* p) {
+    if (p[0] != 0xFF || (p[1] & 0xE0) != 0xE0) return 0;
+    const int version = p[1] >> 3 & 3, layer = p[1] >> 1 & 3, bitrate = p[2] >> 4, hz = p[2] >> 2 & 3; // (version: 3 is MPEG-1, 2 is 2, 0 is 2.5)
+    if (version == 1 || layer != 1 || bitrate == 0 || bitrate == 15 || hz == 3) return 0;
+    static const int KBPS1[15] = { 0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320 };
+    static const int KBPS2[15] = { 0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160 };
+    static const int HZ[3] = { 44100, 48000, 32000 };
+    const bool one = version == 3;
+    const int sr = HZ[hz] >> (one ? 0 : version == 2 ? 1 : 2), kbps = (one ? KBPS1 : KBPS2)[bitrate];
+    return size_t((one ? 144 : 72) * kbps * 1000 / sr + (p[2] >> 1 & 1));
+}
+
+// an MP3 says so nowhere but in its frames. dr_mp3 looks for one anywhere, and finds one by chance in most large files; here
+// the first must stand at the start (past an ID3 tag and its padding), with the next where it ends (or the file ending there)
+bool isMp3(const uint8_t* b, size_t n) {
+    size_t at = 0;
+    if (n >= 10 && std::memcmp(b, "ID3", 3) == 0)
+        at = 10 + (size_t(b[6] & 127) << 21 | size_t(b[7] & 127) << 14 | size_t(b[8] & 127) << 7 | size_t(b[9] & 127)) + ((b[5] & 0x10) != 0 ? 10 : 0);
+    while (at < n && b[at] == 0) ++at;
+    if (at + 4 > n) return false;
+    const size_t len = mp3Frame(b + at);
+    if (len < 4) return false;
+    const size_t next = at + len;
+    if (next + 4 > n) return true;
+    return mp3Frame(b + next) != 0 && (b[at + 1] & 0xFE) == (b[next + 1] & 0xFE) && (b[at + 2] & 0x0C) == (b[next + 2] & 0x0C);
+}
+
 bool decodeMp3(const uint8_t* b, size_t n, std::vector<float>& x, int& ch, double& rate) {
-    if (b == nullptr || n < 4) return false;
+    if (b == nullptr || !isMp3(b, n)) return false;
     drmp3_config cfg {};
     drmp3_uint64 totalFrames = 0;
     float* pcm = drmp3_open_memory_and_read_pcm_frames_f32(b, n, &cfg, &totalFrames, nullptr);
@@ -216,17 +243,6 @@ bool decodeAudioFile(const uint8_t* b, size_t n, std::vector<float>& x, int& ch,
         return false;
     }
     return ch > 0 && rate >= 1000 && rate <= 384000;
-}
-
-bool decodeAudioFile(const uint8_t* b, size_t n, std::vector<float>& x, int& ch, double& rate, double targetRate) {
-    if (!decodeAudioFile(b, n, x, ch, rate)) return false;
-    if (targetRate > 0.0 && std::fabs(rate - targetRate) > 1e-6 * targetRate) {
-        std::vector<float> resampled;
-        if (!resampleOffline(x.data(), x.size() / size_t(ch), ch, rate, targetRate, resampled)) return false;
-        x.swap(resampled);
-        rate = targetRate;
-    }
-    return true;
 }
 
 void resolveAudio(Song& s, const MediaStore& m, WarpPools* pools) {

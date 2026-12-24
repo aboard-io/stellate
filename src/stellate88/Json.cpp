@@ -74,6 +74,80 @@ bool hasBareNegZero(const std::string& text) {
     return false;
 }
 
+// the bytes of the UTF-8 character at p (n left), or 0 where they are not one
+size_t utf8At(const char* p, size_t n) {
+    const auto b = [p](size_t i) { return static_cast<unsigned char>(p[i]); };
+    const auto more = [&](size_t i) { return (b(i) & 0xC0) == 0x80; };
+    if (b(0) < 0x80) return 1;
+    if (b(0) >= 0xC2 && b(0) < 0xE0) return n >= 2 && more(1) ? 2 : 0;
+    if (b(0) >= 0xE0 && b(0) < 0xF0) {
+        if (n < 3 || !more(1) || !more(2) || (b(0) == 0xE0 && b(1) < 0xA0) || (b(0) == 0xED && b(1) >= 0xA0)) return 0;
+        return 3;
+    }
+    if (b(0) >= 0xF0 && b(0) < 0xF5) {
+        if (n < 4 || !more(1) || !more(2) || !more(3) || (b(0) == 0xF0 && b(1) < 0x90) || (b(0) == 0xF4 && b(1) >= 0x90)) return 0;
+        return 4;
+    }
+    return 0;
+}
+
+bool isUtf8(const std::string& s) {
+    for (size_t i = 0; i < s.size();) {
+        const size_t len = utf8At(s.data() + i, s.size() - i);
+        if (len == 0) return false;
+        i += len;
+    }
+    return true;
+}
+
+// S with every stray byte the replacement character
+std::string cleanUtf8(const std::string& s) {
+    std::string out;
+    out.reserve(s.size() + 8);
+    for (size_t i = 0; i < s.size();) {
+        const size_t len = utf8At(s.data() + i, s.size() - i);
+        if (len == 0) { out += "\xEF\xBF\xBD"; ++i; } else { out.append(s, i, len); i += len; }
+    }
+    return out;
+}
+
+int hex4(const std::string& s, size_t at) { // (-1: not four digits)
+    if (at + 4 > s.size()) return -1;
+    int v = 0;
+    for (size_t i = at; i < at + 4; ++i) {
+        const char c = s[i];
+        const int d = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1;
+        if (d < 0) return -1;
+        v = v * 16 + d;
+    }
+    return v;
+}
+
+// A text the strict reader refused, its words made good, so a song with half an emoji, a stray byte or a bare tab in a name
+// still opens: half a surrogate pair and a stray byte are the replacement character, a bare control character its escape.
+// What is wrong outside a string stays wrong.
+std::string mendStrings(const std::string& text) {
+    const std::string s = isUtf8(text) ? text : cleanUtf8(text);
+    std::string out;
+    out.reserve(s.size() + 16);
+    bool in = false;
+    for (size_t i = 0; i < s.size(); ++i) {
+        const char c = s[i];
+        if (c == '"') { in = !in; out += c; continue; }
+        if (!in) { out += c; continue; }
+        if (static_cast<unsigned char>(c) < 0x20) { char b[8]; std::snprintf(b, sizeof b, "\\u%04x", unsigned(c)); out += b; continue; }
+        if (c != '\\' || i + 1 >= s.size()) { out += c; continue; }
+        const int u = s[i + 1] == 'u' ? hex4(s, i + 2) : -1;
+        if (u >= 0xD800 && u < 0xE000) {
+            const int low = u < 0xDC00 && i + 7 < s.size() && s[i + 6] == '\\' && s[i + 7] == 'u' ? hex4(s, i + 8) : -1;
+            if (low >= 0xDC00 && low < 0xE000) { out.append(s, i, 12); i += 11; } else { out += "\\ufffd"; i += 5; }
+            continue;
+        }
+        out += c; out += s[++i];
+    }
+    return out;
+}
+
 Json fromYyjson(yyjson_val* v, int depth, bool& ok) {
     if (v == nullptr || depth > kMaxJsonDepth) {
         ok = false;
@@ -129,6 +203,13 @@ Json fromYyjson(yyjson_val* v, int depth, bool& ok) {
     }
 }
 
+// (text that is not UTF-8 is written clean: every reader takes what is written here)
+yyjson_mut_val* words(yyjson_mut_doc* doc, const std::string& s) {
+    if (isUtf8(s)) return yyjson_mut_strn(doc, s.data(), s.size());
+    const std::string clean = cleanUtf8(s);
+    return yyjson_mut_strncpy(doc, clean.data(), clean.size());
+}
+
 yyjson_mut_val* toYyjson(yyjson_mut_doc* doc, const Json& j, int depth) {
     if (doc == nullptr || depth > kMaxJsonDepth) return yyjson_mut_null(doc);
     switch (j.type()) {
@@ -147,7 +228,7 @@ yyjson_mut_val* toYyjson(yyjson_mut_doc* doc, const Json& j, int depth) {
         return yyjson_mut_real(doc, num);
     }
     case Json::Type::String:
-        return yyjson_mut_strn(doc, j.str().data(), j.str().size());
+        return words(doc, j.str());
     case Json::Type::Array: {
         yyjson_mut_val* arr = yyjson_mut_arr(doc);
         if (arr == nullptr) return nullptr;
@@ -160,7 +241,7 @@ yyjson_mut_val* toYyjson(yyjson_mut_doc* doc, const Json& j, int depth) {
         yyjson_mut_val* obj = yyjson_mut_obj(doc);
         if (obj == nullptr) return nullptr;
         for (const auto& kv : j.members()) {
-            yyjson_mut_val* k = yyjson_mut_strn(doc, kv.first.data(), kv.first.size());
+            yyjson_mut_val* k = words(doc, kv.first);
             yyjson_mut_val* v = toYyjson(doc, kv.second, depth + 1);
             yyjson_mut_obj_add(obj, k, v);
         }
@@ -212,13 +293,17 @@ Json& Json::set(const std::string& key, Json v) {
 
 Json Json::parse(const std::string& text, bool* ok) {
     yyjson_read_err err {};
-    // YYJSON_READ_NOFLAG enforces strict RFC 8259 (rejects trailing junk, comments, NaN/Inf, malformed UTF-8).
+    // YYJSON_READ_NOFLAG is strict RFC 8259: trailing junk, comments, NaN and Inf are refused.
     // When a bare "-0" appears, keep the raw validated number token so "-0.0"'s sign bit matches strtod().
     const yyjson_read_flag flg = hasBareNegZero(text) ? YYJSON_READ_NUMBER_AS_RAW : YYJSON_READ_NOFLAG;
     yyjson_doc* doc = yyjson_read_opts(const_cast<char*>(text.data()), text.size(), flg, nullptr, &err);
-    if (doc == nullptr) {
-        if (ok != nullptr) *ok = false;
-        return {};
+    if (doc == nullptr) { // (its words, not its shape: once more with them made good)
+        const std::string mended = mendStrings(text);
+        if (mended != text) doc = yyjson_read_opts(const_cast<char*>(mended.data()), mended.size(), flg, nullptr, &err);
+        if (doc == nullptr) {
+            if (ok != nullptr) *ok = false;
+            return {};
+        }
     }
     bool good = true;
     Json out = fromYyjson(yyjson_doc_get_root(doc), 0, good);
@@ -234,7 +319,7 @@ std::string Json::dump() const {
     yyjson_mut_doc_set_root(doc, root);
     size_t len = 0;
     yyjson_write_err err {};
-    char* text = yyjson_mut_write_opts(doc, YYJSON_WRITE_ALLOW_INVALID_UNICODE, nullptr, &len, &err);
+    char* text = yyjson_mut_write_opts(doc, YYJSON_WRITE_NOFLAG, nullptr, &len, &err);
     std::string out;
     if (text != nullptr) {
         out.assign(text, len);

@@ -13,7 +13,7 @@
 <script>
 (async () => {
   const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = res; s.onerror = () => rej(new Error(src + ' did not load')); document.body.append(s); });
-  await Promise.all(['vendor/fflate.js', 'vendor/mp4-muxer.js', 'vendor/webm-muxer.js', 'vendor/marked.js', 'vendor/midi-file.js', 'vendor/tonal.js', 'model.js', 'midi-io.js', 'web-backend.js', 'bridge.js'].map(load));
+  await Promise.all(['model.js', 'midi-io.js', 'web-backend.js', 'bridge.js'].map(load));
   const man = await (await fetch('os/packages.json')).json();
   await Promise.all(man.packages.filter(p => !p.bootstrap && !p.lazy).flatMap(p => p.files.map(f => p.dir === '..' ? f : 'os/' + p.dir + '/' + f)).concat('sound-kinds.js', 'kit/plain.js', 'kit/cube.js', 'kit/controls.js', 'kit/fx-measure.js', 'kit/fx-pictures.js', 'kit/synth-icons.js', 'export-core.js', 'song-automation.js', 'export-page.js', 'genre-qualities.js', 'daw-moves.js', 'kit/model-shapes.js', 'kit/model-pictures.js', 'daw-rows.js', 'daw-grid.js', 'daw-settings.js', 'daw-parts.js', 'daw-notes.js', 'takes.js', 'tape-studio.js', 'new-school.js', 'video-engine.js', 'videotape.js', 'tape-room.js', 'tape-table.js', 'kept-song.js', 'daw.js').map(load));
   await window.S88App.ready();

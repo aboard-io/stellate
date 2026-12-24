@@ -53,15 +53,4 @@ double clipSteps(const Clip& c, double secPerStep); // the clip's length on the 
 void renderClip(const Clip& c, double s0, double ds, int n, double sr, double secPerStep, float* L, float* R, const TempoClock* bend = nullptr);
 bool warpNeedsPool(const Clip& c);
 
-// Offline time-stretch and formant-preserving pitch-shift via Rubber Band Library R3
-// (third_party/rubberband, GPL-2.0+). Never call from the real-time audio thread.
-// `input` holds one vector per channel of equal frame length; `timeRatio` is output/input duration (> 0);
-// `pitchScale` is target/source frequency ratio (> 0). `output` is trimmed/padded to round(frames * timeRatio).
-bool rubberbandStretch(double sampleRate,
-                       const std::vector<std::vector<float>>& input,
-                       double timeRatio,
-                       double pitchScale,
-                       std::vector<std::vector<float>>& output,
-                       bool preserveFormants = true);
-
 } // namespace s88

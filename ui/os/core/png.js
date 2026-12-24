@@ -7,29 +7,20 @@
 //     u32 length of the deflated PCM, the PCM (16-bit little-endian, mono), deflated
 //
 // Library samples are referenced by name, not stored. Drawn tables are in the JSON already
-// (song.tables). Deflate prefers vendored fflate (sync zlib), falling back to CompressionStream('deflate'). Defines window.S88PNG.
+// (song.tables). Deflate is CompressionStream('deflate'). Defines window.S88PNG.
 (function () {
 'use strict';
 const P = window.S88PNG = /** @type {S88PNGApi} */ ({});
 const te = new TextEncoder(), td = new TextDecoder();
 
 // ======================================================================= deflate, crc
-const fflateLib = () => { const f = /** @type {any} */ (globalThis).fflate; return f && typeof f.zlibSync === 'function' && typeof f.unzlibSync === 'function' ? f : null; };
 /** @param {Uint8Array} bytes @param {CompressionStream | DecompressionStream} stream */
 async function pipe(bytes, stream) {
   const s = new Blob([bytes.buffer instanceof ArrayBuffer ? /** @type {Uint8Array<ArrayBuffer>} */ (bytes) : bytes.slice()]).stream().pipeThrough(stream);
   return new Uint8Array(await new Response(s).arrayBuffer());
 }
-P.deflate = b => {
-  const f = fflateLib();
-  if (f) { const u = b instanceof Uint8Array ? b : new Uint8Array(b); return Promise.resolve(/** @type {Uint8Array<ArrayBuffer>} */ (f.zlibSync(u))); }
-  return pipe(b, new CompressionStream('deflate'));
-};
-P.inflate = b => {
-  const f = fflateLib();
-  if (f) { const u = b instanceof Uint8Array ? b : new Uint8Array(b); return Promise.resolve(/** @type {Uint8Array<ArrayBuffer>} */ (f.unzlibSync(u))); }
-  return pipe(b, new DecompressionStream('deflate'));
-};
+P.deflate = b => pipe(b, new CompressionStream('deflate'));
+P.inflate = b => pipe(b, new DecompressionStream('deflate'));
 const CRC = new Uint32Array(256);
 for (let n = 0; n < 256; ++n) { let c = n; for (let k = 0; k < 8; ++k) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; CRC[n] = c >>> 0; }
 /** @param {Uint8Array} b */

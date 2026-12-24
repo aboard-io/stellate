@@ -68,7 +68,7 @@ if [ -n "$MSTALE" ]; then
   STALE="$STALE musl"
 fi
 
-# vendored third-party C/C++ libraries (pocketfft C, yyjson, Rubber Band R3 with wasm exceptions)
+# vendored third-party C/C++ libraries (pocketfft, yyjson)
 POCKET=third_party/pocketfft
 if [ ! -f "$OBJ/pocketfft.o" ] || [ "$POCKET/pocketfft.c" -nt "$OBJ/pocketfft.o" ] || [ "$POCKET/pocketfft.h" -nt "$OBJ/pocketfft.o" ] || [ wasm/build.sh -nt "$OBJ/pocketfft.o" ]; then
   echo "compiling: pocketfft"
@@ -78,19 +78,12 @@ fi
 YYJSON=third_party/yyjson
 if [ ! -f "$OBJ/yyjson.o" ] || [ "$YYJSON/yyjson.c" -nt "$OBJ/yyjson.o" ] || [ "$YYJSON/yyjson.h" -nt "$OBJ/yyjson.o" ] || [ wasm/build.sh -nt "$OBJ/yyjson.o" ]; then
   echo "compiling: yyjson"
-  $EMC -std=c99 -O3 -ffp-contract=off -w -I$YYJSON $THREAD_FLAGS -c "$YYJSON/yyjson.c" -o "$OBJ/yyjson.o"
+  $EMC -std=c99 -Os -ffp-contract=off -w -DYYJSON_DISABLE_FILE=1 -DYYJSON_DISABLE_INCR_READER=1 -DYYJSON_DISABLE_UTILS=1 -DYYJSON_DISABLE_NON_STANDARD=1 -I$YYJSON $THREAD_FLAGS -c "$YYJSON/yyjson.c" -o "$OBJ/yyjson.o"
   STALE="$STALE yyjson"
-fi
-RB=third_party/rubberband
-if [ ! -f "$OBJ/rubberband.o" ] || [ "$RB/single/RubberBandSingle.cpp" -nt "$OBJ/rubberband.o" ] || [ wasm/build.sh -nt "$OBJ/rubberband.o" ] ||
-   [ -n "$(find $RB/rubberband $RB/src \( -name '*.h' -o -name '*.cpp' \) -newer "$OBJ/rubberband.o" 2>/dev/null | head -1)" ]; then
-  echo "compiling: rubberband"
-  $EMCC $CFLAGS -fexceptions -fwasm-exceptions -DALREADY_CONFIGURED -DUSE_BQRESAMPLER -DUSE_BUILTIN_FFT -DNO_THREADING -DNO_THREAD_CHECKS -DNO_TIMING -DLACK_SINCOS -w -I$RB -c "$RB/single/RubberBandSingle.cpp" -o "$OBJ/rubberband.o"
-  STALE="$STALE rubberband"
 fi
 
 OBJS=""; for n in $SRCS; do OBJS="$OBJS $OBJ/$n.o"; done
-OBJS="$OBJS $(ls $OBJ/musl/*.o | tr '\n' ' ') $OBJ/pocketfft.o $OBJ/yyjson.o $OBJ/rubberband.o"
+OBJS="$OBJS $(ls $OBJ/musl/*.o | tr '\n' ' ') $OBJ/pocketfft.o $OBJ/yyjson.o"
 # (nothing compiled and the module newer than every object, post.js and this script: nothing to link)
 if [ -z "$STALE" ] && [ -f ui/s88engine.wasm ] && [ -z "$(find $OBJ/*.o wasm/post.js wasm/build.sh -newer ui/s88engine.wasm 2>/dev/null)" ]; then
   echo "up to date"; ls -l ui/s88engine.js ui/s88engine.wasm; exit 0

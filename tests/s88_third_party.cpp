@@ -1,7 +1,6 @@
 // STELLATE 88 — Vendored Third-Party C/C++ Library Verification Suite (s88_third_party)
 // Checks: PocketFFT C (identity, sign, non-pow2, zero-alloc reuse), dr_libs (WAV 16/24/f32, FLAC, MP3) + AIFF,
-// r8brain (44.1 -> 48 kHz offline resampling accuracy & SNR/THD), yyjson (order, nesting, malformed UTF-8/JSON),
-// Rubber Band R3 (1.5x offline stretch & +5 st formant-preserving pitch-shift), and CLAP header version macros.
+// yyjson (order, nesting, malformed UTF-8/JSON) and CLAP header version macros.
 #ifndef S88_TEST_RT_ALLOC_GUARD
 #define S88_TEST_RT_ALLOC_GUARD
 #endif
@@ -9,9 +8,7 @@
 #include "s88_test_kit.h"
 #include "../src/stellate88/Audio.h"
 #include "../src/stellate88/Json.h"
-#include "../src/stellate88/Resampler.h"
 #include "../src/stellate88/S88Fft.h"
-#include "../src/stellate88/Warp.h"
 #include <clap/clap.h>
 
 #include <algorithm>
@@ -287,50 +284,15 @@ void testDrLibsAndAiff(Suite& t) {
         int ch = 0;
         double sr = 0;
         t.check(!decodeAudioFile(reinterpret_cast<const uint8_t*>(junk), std::strlen(junk), out, ch, sr), "garbage rejected");
+        // MP3 frames inside something else are not an MP3; behind an ID3 tag they are
+        std::vector<uint8_t> hidden(4000, 0x55);
+        hidden.insert(hidden.end(), kTinyMp3, kTinyMp3 + sizeof(kTinyMp3));
+        t.check(!decodeAudioFile(hidden.data(), hidden.size(), out, ch, sr), "MP3 frames in the middle of another file rejected");
+        std::vector<uint8_t> tagged = { 'I', 'D', '3', 4, 0, 0, 0, 0, 1, 0 };
+        tagged.resize(10 + 128, 0);
+        tagged.insert(tagged.end(), kTinyMp3, kTinyMp3 + sizeof(kTinyMp3));
+        t.check(decodeAudioFile(tagged.data(), tagged.size(), out, ch, sr) && sr == 22050.0, "MP3 behind an ID3 tag decodes");
     }
-}
-
-void testR8Brain(Suite& t) {
-    const double srcRate = 44100.0;
-    const double dstRate = 48000.0;
-    const double freq = 1000.0;
-    const size_t inFrames = 44100; // 1.0 s
-    std::vector<float> in(inFrames * 2);
-    for (size_t i = 0; i < inFrames; ++i) {
-        const float v = float(0.8 * std::sin(2.0 * kPi * freq * double(i) / srcRate));
-        in[i * 2] = v;
-        in[i * 2 + 1] = -v;
-    }
-
-    std::vector<float> out;
-    t.check(resampleOffline(in.data(), inFrames, 2, srcRate, dstRate, out), "r8brain 44.1->48 kHz succeeds");
-    const size_t expectedFrames = size_t(std::llround(double(inFrames) * dstRate / srcRate));
-    t.check(out.size() == expectedFrames * 2, "r8brain exact output length=" + std::to_string(out.size() / 2));
-
-    // Measure residual error against ideal 1 kHz sine in the steady interior (skip filter edge transients).
-    const size_t start = 2000;
-    const size_t end = expectedFrames - 2000;
-    double sigPow = 0.0, errPow = 0.0;
-    double maxDiff = 0.0;
-    for (size_t i = start; i < end; ++i) {
-        const double idealL = 0.8 * std::sin(2.0 * kPi * freq * double(i) / dstRate);
-        const double errL = double(out[i * 2]) - idealL;
-        const double errR = double(out[i * 2 + 1]) + idealL;
-        sigPow += idealL * idealL;
-        errPow += 0.5 * (errL * errL + errR * errR);
-        maxDiff = std::max({ maxDiff, std::fabs(errL), std::fabs(errR) });
-    }
-    const double snrDb = 10.0 * std::log10(sigPow / std::max(errPow, 1e-30));
-    t.check(snrDb > 90.0 && maxDiff < 1e-4,
-            "r8brain sine SNR=" + std::to_string(snrDb) + " dB, maxErr=" + std::to_string(maxDiff));
-
-    // Integrated Audio.cpp target-rate decode overload
-    const auto wav44 = makeWavPcm(in, 2, 44100, 32, true);
-    std::vector<float> decoded;
-    int ch = 0;
-    double outRate = 0.0;
-    t.check(decodeAudioFile(wav44.data(), wav44.size(), decoded, ch, outRate, 48000.0), "decodeAudioFile targetRate succeeds");
-    t.check(ch == 2 && outRate == 48000.0 && decoded.size() == expectedFrames * 2, "decodeAudioFile targetRate matches 48 kHz");
 }
 
 void testYyjson(Suite& t) {
@@ -366,56 +328,33 @@ void testYyjson(Suite& t) {
         "{\"a\":1,}",
         "{\"a\":NaN}",
         "{\"a\":1} trailing",
-        std::string("{\"a\":\"\xFF\xFE\"}"),
-        "{\"a\":\"\\uD800\"}",
+        "{\"a\":\"unended}",
+        "{\"a\":\"\\uD8\"}",
     };
     for (size_t i = 0; i < bad.size(); ++i) {
         bool okBad = true;
         (void)Json::parse(bad[i], &okBad);
         t.check(!okBad, "yyjson rejects malformed case " + std::to_string(i));
     }
-}
 
-void testRubberBand(Suite& t) {
-    const double sr = 48000.0;
-    const size_t inFrames = 24000; // 0.5 s
-    const double f0 = 440.0;
-    std::vector<std::vector<float>> in(2, std::vector<float>(inFrames));
-    for (size_t i = 0; i < inFrames; ++i) {
-        const float v = float(0.6 * std::sin(2.0 * kPi * f0 * double(i) / sr));
-        in[0][i] = v;
-        in[1][i] = v;
+    // A song always opens again: half an emoji, a stray byte or a bare tab in its words is made good, not refused
+    const std::string R = "\xEF\xBF\xBD";
+    const std::vector<std::pair<std::string, std::string>> words = {
+        { "\"caf\xE9!\"", "caf" + R + "!" }, { "\"x\\ud83d\"", "x" + R }, { "\"\\udc00y\"", R + "y" }, { "\"a\tb\"", "a\tb" },
+        { "\"\\ud83d\\ude00 \\\\ud83d \\ud83d\"", "\xF0\x9F\x98\x80 \\ud83d " + R },
+        { "\"\\ud83d\\n\"", R + "\n" }, { "\"q\\\"\\ud83d\"", "q\"" + R },
+    };
+    for (const auto& w : words) {
+        bool okWord = false;
+        const Json got = Json::parse("{\"name\":" + w.first + "}", &okWord);
+        t.check(okWord && got["name"].str() == w.second, "mended name " + w.first);
     }
-
-    // 1.5x time-stretch at unchanged pitch
-    std::vector<std::vector<float>> stretched;
-    t.check(rubberbandStretch(sr, in, 1.5, 1.0, stretched, true), "Rubber Band R3 1.5x stretch succeeds");
-    const size_t wantLen = size_t(std::llround(double(inFrames) * 1.5));
-    t.check(stretched.size() == 2 && stretched[0].size() == wantLen && stretched[1].size() == wantLen,
-            "Rubber Band 1.5x exact output length");
-    bool finite = true;
-    float pk = 0.f;
-    for (int c = 0; c < 2; ++c) {
-        for (float v : stretched[size_t(c)]) { finite &= std::isfinite(v); pk = std::max(pk, std::fabs(v)); }
-    }
-    const double mag440 = goertzelMag(stretched[0].data() + 4000, wantLen - 8000, sr, 440.0);
-    const double magOff = goertzelMag(stretched[0].data() + 4000, wantLen - 8000, sr, 660.0);
-    t.check(finite && pk > 0.1f && mag440 > 0.1 && mag440 > magOff * 5.0,
-            "Rubber Band 1.5x keeps 440 Hz peak (mag440=" + std::to_string(mag440) + ", pk=" + std::to_string(pk) + ")");
-
-    // +5 semitones formant-preserving pitch-shift
-    const double pitchScale = std::pow(2.0, 5.0 / 12.0);
-    const double targetHz = f0 * pitchScale;
-    std::vector<std::vector<float>> pitched;
-    t.check(rubberbandStretch(sr, in, 1.0, pitchScale, pitched, true), "Rubber Band R3 +5st pitch-shift succeeds");
-    t.check(pitched.size() == 2 && pitched[0].size() == inFrames, "Rubber Band +5st exact output length");
-    bool pFinite = true;
-    for (int c = 0; c < 2; ++c) for (float v : pitched[size_t(c)]) pFinite &= std::isfinite(v);
-    const double magTarget = goertzelMag(pitched[0].data() + 4000, inFrames - 8000, sr, targetHz);
-    const double magOrig = goertzelMag(pitched[0].data() + 4000, inFrames - 8000, sr, f0);
-    t.check(pFinite && magTarget > 0.05 && magTarget > magOrig * 4.0,
-            "Rubber Band +5st shifted peak to " + std::to_string(targetHz) + " Hz (target=" +
-                std::to_string(magTarget) + ", orig=" + std::to_string(magOrig) + ")");
+    Json named = Json::object();
+    named.set("name", Json(std::string("caf\xE9 \xED\xA0\x80")));
+    named.set("k\xFF", Json(1.0));
+    bool okNamed = false;
+    const Json back = Json::parse(named.dump(), &okNamed);
+    t.check(okNamed && back["name"].str() == "caf" + R + " " + R + R + R && back.has("k" + R), "a name with stray bytes is written so it reads");
 }
 
 void testClapHeaders(Suite& t) {
@@ -431,9 +370,7 @@ int main(int argc, char** argv) {
     Suite suite("s88_third_party");
     suite.add("pocketfft", testPocketFft);
     suite.add("dr_libs-and-aiff", testDrLibsAndAiff);
-    suite.add("r8brain", testR8Brain);
     suite.add("yyjson", testYyjson);
-    suite.add("rubberband-r3", testRubberBand);
     suite.add("clap-headers", testClapHeaders);
     return suite.run(argc, argv);
 }

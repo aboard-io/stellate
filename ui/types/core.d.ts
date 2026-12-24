@@ -532,8 +532,6 @@ interface S88ChordsApi {
   QUALS: string[];
   qualityName(q:string):string;
   intervals(q: string | undefined): number[];
-  enharmonic(note: string): string;
-  intervalName(fromOrSemis: string | number, to?: string): string;
   DEGREES: string[]; ROOTS: string[];
   /** the chord's root pitch class in a song */
   rootPc(ch: ChordLike, s: KeyScale): number;

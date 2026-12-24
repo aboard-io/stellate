@@ -73,11 +73,38 @@ void sincos2pi(long k, long n, double& s, double& c) {
 
 void Fft::init(int size) {
     n = size;
-    plan.init(size);
+    int lg = 0;
+    while ((1 << lg) < n) ++lg;
+    rev.assign(size_t(n), 0);
+    for (int i = 0; i < n; ++i) { int r = 0; for (int b = 0; b < lg; ++b) if (i & (1 << b)) r |= 1 << (lg - 1 - b); rev[size_t(i)] = r; }
+    c.assign(size_t(n / 2), 0); s.assign(size_t(n / 2), 0);
+    for (int k = 0; k < n / 2; ++k) sincos2pi(k, n, s[size_t(k)], c[size_t(k)]);
 }
 
 void Fft::run(double* re, double* im, bool inverse) const {
-    plan.run(re, im, inverse, false);
+    for (int i = 0; i < n; ++i) {
+        const int j = rev[size_t(i)];
+        if (i < j) { std::swap(re[i], re[j]); std::swap(im[i], im[j]); }
+    }
+    for (int i = 0; i + 1 < n; i += 2) { // (the first stage: its turn is 1)
+        const double tr = re[i + 1], ti = im[i + 1];
+        re[i + 1] = re[i] - tr; im[i + 1] = im[i] - ti;
+        re[i] = re[i] + tr; im[i] = im[i] + ti;
+    }
+    const double* cs = c.data();
+    const double* sn = s.data();
+    const double sg = inverse ? 1 : -1;
+    for (int len = 4; len <= n; len <<= 1) {
+        const int half = len >> 1, step = n / len;
+        for (int i = 0; i < n; i += len)
+            for (int k = 0; k < half; ++k) {
+                const double wr = cs[k * step], wi = sg * sn[k * step];
+                const int a = i + k, b = a + half;
+                const double tr = re[b] * wr - im[b] * wi, ti = re[b] * wi + im[b] * wr;
+                re[b] = re[a] - tr; im[b] = im[a] - ti;
+                re[a] = re[a] + tr; im[a] = im[a] + ti;
+            }
+    }
 }
 
 // ---------------------------------------------------------------- the factory's impulses, by technique

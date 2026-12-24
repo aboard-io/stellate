@@ -70,21 +70,6 @@ export interface SurfaceItem extends Rect {
   [key: string]: any;
 }
 
-export interface ZoomStageOptions {
-  items?: SurfaceItem[];
-  render?: (item: SurfaceItem, level: 1 | 2 | 3, stage: ZoomStage) => HTMLElement | null;
-  drawFar?: (ctx: CanvasRenderingContext2D, item: SurfaceItem, sx: number, sy: number, sw: number, sh: number, view: CameraView) => void;
-  levelOf?: (item: SurfaceItem, view: CameraView, currentLevel: number) => 0 | 1 | 2 | 3;
-  onSelect?: (item: SurfaceItem | null) => void;
-  onOpen?: (item: SurfaceItem) => void;
-  minimap?: boolean;
-  controls?: boolean;
-  hashRouting?: boolean;
-  minZoom?: number;
-  maxZoom?: number;
-  pad?: number;
-}
-
 export declare function clamp(value: number, min: number, max: number): number;
 export declare function holdRect(rect: Rect, viewport: ViewportSize, opts?: HoldRectOptions): CameraView;
 export declare function zoomAtPoint(view: CameraView, factor: number, px: number, py: number, opts?: { minZoom?: number; maxZoom?: number }): CameraView;
@@ -123,14 +108,3 @@ export declare function divide<T>(
   ways: Array<(items: T[]) => Array<[string, T[]]> | null>,
   opts?: { most?: number; othersLabel?: string }
 ): Array<{ name: string; items: T[]; kids: null }> | null;
-
-export declare class ZoomStage {
-  constructor(container: HTMLElement, options?: ZoomStageOptions);
-  setItems(items: SurfaceItem[]): void;
-  setView(view: CameraView): void;
-  flyTo(target: string | SurfaceItem, opts?: { durationMs?: number; pad?: number; pushStack?: boolean; onDone?: () => void }): boolean;
-  flyHome(opts?: { durationMs?: number; onDone?: () => void }): void;
-  back(): void;
-  zoomBy(factor: number, px?: number, py?: number, opts?: { animate?: boolean; durationMs?: number }): void;
-  destroy(): void;
-}

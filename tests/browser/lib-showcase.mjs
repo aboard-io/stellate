@@ -21,21 +21,18 @@ try {
   const overflowDesktop = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   assert.equal(overflowDesktop, false, 'portal has no horizontal overflow at 1440x900');
 
-  // 2. Surface demo (zoom, flyTo, Escape back)
+  // 2. Surface demo: a card is flown to, and Escape comes back
   await page.goto(home('lib/surface/demo.html'), { waitUntil: 'networkidle' });
-  await page.waitForSelector('.s88z-stage canvas');
-  const beforeZ = await page.evaluate(() => window.__atlasStage.view.z);
-  await page.evaluate(() => window.__atlasStage.flyTo('camera', { durationMs: 0 }));
-  await page.waitForTimeout(120);
-  const afterZ = await page.evaluate(() => window.__atlasStage.view.z);
-  assert(afterZ > beforeZ * 1.5, `surface flyTo zoomed in (${beforeZ.toFixed(3)} -> ${afterZ.toFixed(3)})`);
-  const mountedLvl = await page.locator('[data-id="camera"]').getAttribute('data-level');
-  assert(Number(mountedLvl) >= 2, `surface mounted camera card at LOD ${mountedLvl}`);
-  await page.locator('.s88z-stage').focus();
+  const width = () => page.locator('[data-id="holdRect"]').evaluate(e => e.getBoundingClientRect().width);
+  const settled = async f => { let was = -1; for (let i = 0; i < 40; ++i) { const w = await f(); if (w === was) return w; was = w; await page.waitForTimeout(80); } return was; };
+  const far = await width();
+  await page.locator('[data-id="holdRect"]').click();
+  await page.waitForTimeout(60);
+  const near = await settled(width);
+  assert(near > far * 1.5, `pressing a card flies to it (${far} -> ${near})`);
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(700);
-  const backZ = await page.evaluate(() => window.__atlasStage.view.z);
-  assert(backZ < afterZ * 0.85, `Escape zooms back out (${afterZ.toFixed(3)} -> ${backZ.toFixed(3)})`);
+  await page.waitForTimeout(60);
+  assert(Math.abs(await settled(width) - far) < 1, 'Escape comes back');
 
   // 3. Plain controls demo (keyboard knob adjust + dark theme)
   await page.goto(home('lib/plain/demo.html'), { waitUntil: 'networkidle' });
@@ -83,7 +80,7 @@ try {
   const overflowPhone = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   assert.equal(overflowPhone, false, 'portal has no horizontal overflow at 390x844');
   await page.goto(home('lib/surface/demo.html'), { waitUntil: 'networkidle' });
-  await page.waitForSelector('.s88z-stage canvas');
+  await page.waitForSelector('[data-id="holdRect"]');
 
   assert.deepEqual(errors, [], `unexpected browser errors:\n${errors.join('\n')}`);
   console.log('lib-showcase: ok (portal + 5 demos verified at 1440x900 and 390x844, 0 errors)');

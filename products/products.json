@@ -63,7 +63,7 @@
    "name": "Design system",
    "does": "The parts every screen is made of: controls, colours, type, icons, windows",
    "uses": [],
-   "files": ["ui/kit/**", "ui/hw-controls*", "ui/drag-lock.js", "ui/fonts/**", "ui/icons/**", "docs/icons/**", "docs/ACCESSIBLE.md", "tools/icons/**", "tools/fonts/**", "tools/clipart/**", "tests/drag-lock*", "tests/icons*", "ui/clipart/**", "tools/*icon*", "tools/check_copy.js"]
+   "files": ["ui/lib/**", "tests/lib-modules*", "ui/kit/**", "ui/hw-controls*", "ui/drag-lock.js", "ui/fonts/**", "ui/icons/**", "docs/icons/**", "docs/ACCESSIBLE.md", "tools/icons/**", "tools/fonts/**", "tools/clipart/**", "tests/drag-lock*", "tests/icons*", "ui/clipart/**", "tools/*icon*", "tools/check_copy.js"]
   },
   "presets": {
    "kind": "shared",
@@ -77,7 +77,7 @@
    "name": "Song",
    "does": "The song file: its schema, its edits, its SPL form, and note and score formats",
    "uses": [],
-   "files": ["ui/os/doc/**", "ui/os/music/**", "ui/os/core/**", "ui/model.js", "ui/song-runner.js", "ui/midi-io.js", "ui/vendor/**", "tests/midi*", "tests/abc*", "tests/note*", "tests/tempomap*", "tests/automata*", "tests/fixtures/life.json", "tools/life_fixture.mjs", "tests/fixtures/fold/**", "tests/fixtures/v2/**", "tests/fixtures/v3/**", "tests/fixtures/names.json", "tests/renamed*", "tests/core*"]
+   "files": ["ui/os/doc/**", "ui/os/music/**", "ui/os/core/**", "ui/model.js", "ui/song-runner.js", "ui/midi-io.js", "ui/vendor/**", "tests/third-party-web*", "tests/midi*", "tests/abc*", "tests/note*", "tests/tempomap*", "tests/automata*", "tests/fixtures/life.json", "tools/life_fixture.mjs", "tests/fixtures/fold/**", "tests/fixtures/v2/**", "tests/fixtures/v3/**", "tests/fixtures/names.json", "tests/renamed*", "tests/core*"]
   },
   "engine": {
    "kind": "shared",
@@ -91,7 +91,7 @@
    "name": "The repository",
    "does": "Building, checking and publishing",
    "uses": [],
-   "files": ["tests/together/**", "tools/blender/**", "products/**", ".github/**", ".editorconfig", ".gitignore", "*.md", "LICENSE", "*.json", "*.mjs", "docs/*", "ops/**", "scripts/**", "tools/products.mjs", "tools/test.mjs", "tools/check.sh", "tools/cache*", "tools/code_quality_check.mjs", "tools/build.mjs", "tools/targets/**", "targets/**", "tools/deploy/**", "tools/tsc*", "tests/spec-sections*"]
+   "files": ["llms.txt", "tests/together/**", "tools/blender/**", "products/**", ".github/**", ".editorconfig", ".gitignore", "*.md", "LICENSE", "*.json", "*.mjs", "docs/*", "ops/**", "scripts/**", "tools/products.mjs", "tools/test.mjs", "tools/check.sh", "tools/cache*", "tools/code_quality_check.mjs", "tools/build.mjs", "tools/targets/**", "targets/**", "tools/deploy/**", "tools/tsc*", "tests/spec-sections*"]
   }
  }
 }

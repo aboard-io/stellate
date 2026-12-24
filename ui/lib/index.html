@@ -20,7 +20,7 @@
     <nav class="hero-links" aria-label="Studio links">
       <a class="btn btn-primary" href="../index.html">Open Stellate 88</a>
       <a class="btn" href="../components.html">Studio Part Catalog</a>
-      <a class="btn" href="./surface/demo.html">Surface Atlas</a>
+      <a class="btn" href="./surface/demo.html">Surface Demo</a>
     </nav>
   </header>
 
@@ -65,7 +65,7 @@
       </div>
       <div class="cxx-card">
         <code>docs/THIRD-PARTY-AUDIT.md</code>
-        <p>File-by-file build-vs-buy audit identifying mature open-source replacements (Rubber Band, PFFFT, dr_libs, eSpeak NG, fflate, etc.).</p>
+        <p>Which open-source libraries could replace our own code, and which did.</p>
       </div>
     </div>
   </section>
@@ -78,9 +78,9 @@ const LIBRARIES = [
     name: 'Surface Zoom',
     pkg: 'stellate88/surface',
     color: '#3566bf',
-    env: 'Browser + Node math',
-    summary: 'Infinite-canvas camera with van Wijk & Nuij trajectories, cursor-anchored zoom, wheel/trackpad classifier, semantic LOD 0..3, minimap, Escape stack, and treemap layout.',
-    snippet: "import { ZoomStage, buildTree, packFolder } from './lib/surface/index.mjs';",
+    env: 'Browser + Node',
+    summary: 'The arithmetic of a zooming surface: framing, zoom about the cursor, van Wijk & Nuij flights, wheel or trackpad, and treemap layout. It draws nothing.',
+    snippet: "import { holdRect, flyTrajectory, packFolder } from './lib/surface/index.mjs';",
     demo: './surface/demo.html',
     readme: './surface/README.md',
     types: './surface/index.d.ts',

@@ -6,7 +6,7 @@
 
 Zero-build native ES modules (with `.d.ts` contracts, READMEs, and standalone interactive HTML demos). Browse them all at `ui/lib/index.html`.
 
-- [Surface Zoom (`./surface`)](ui/lib/surface/index.d.ts): 2D infinite-canvas camera, van Wijk & Nuij trajectories, cursor-anchored zoom, mouse-wheel vs trackpad classifier, semantic LOD 0..3 stage (`ZoomStage`), minimap, Escape stack, and strip/treemap layout (`packStrips`, `packFolder`, `buildTree`). Demo: `ui/lib/surface/demo.html`.
+- [Surface Zoom (`./surface`)](ui/lib/surface/index.d.ts): 2D infinite-canvas camera, van Wijk & Nuij trajectories, cursor-anchored zoom, mouse-wheel vs trackpad classifier, and strip/treemap layout (`packStrips`, `packFolder`, `buildTree`). Demo: `ui/lib/surface/demo.html`.
 - [Plain & Semantic Controls (`./plain`)](ui/lib/plain/index.d.ts): Accessible knobs, faders, sliders, segmented choices, keyboard menus, `dragId` gesture coalescing, hue-coded audio parameter controls, and 445 SVG icons. Demo: `ui/lib/plain/demo.html`.
 - [Audio Visuals & Sketch Paper (`./audio-visuals`)](ui/lib/audio-visuals/index.d.ts): Measured DSP effect curve renderer (`FxMeasure`, `FxPictures`) and seeded hand-drawn procedural modular panel SVG generator (`Sketch`). Demo: `ui/lib/audio-visuals/demo.html`.
 - [Music Theory & Patterns (`./music`)](ui/lib/music/index.d.ts): Pure Node 24 + Browser chords, voice leading, species counterpoint, 4-voice harmony, bass/drum checkers, Euclidean rhythms, ABC notation, and cellular automata. Demo: `ui/lib/music/demo.html`.
@@ -34,7 +34,7 @@ Enforced by `node tools/os_packages.mjs --check` against `ui/os/packages.json`:
 ## Catalogs & Audits
 
 - [MODULES.md](MODULES.md): Full JS, OS-package, and C++ module map with usage examples.
-- [docs/THIRD-PARTY-AUDIT.md](docs/THIRD-PARTY-AUDIT.md): Build-vs-buy audit of mature GPL-compatible replacements.
+- [docs/THIRD-PARTY-AUDIT.md](docs/THIRD-PARTY-AUDIT.md): Which libraries could replace our own code, and which did.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): System architecture and build guide.
 
 ## Key Verification Commands

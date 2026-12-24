@@ -15,7 +15,6 @@
 // (ui/os/core/micro-frame.js) computes the same bits, and wasm and native agree.
 #pragma once
 #include "MicroProg.h"
-#include "S88Fft.h"
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -45,10 +44,11 @@ std::vector<float> sampleImpulse(const float* x, size_t n, double rate, double s
 // sin and cos of 2 pi k / n by + - x / alone (a quarter turn's Taylor series): the same bits in the core
 void sincos2pi(long k, long n, double& s, double& c);
 
-// a complex FFT backed by a pre-allocated PocketFFT plan (zero heap allocations in run())
+// a complex FFT of a power of two, its tables made once (off the audio thread)
 struct Fft {
     int n = 0;
-    s88::FftPlan plan;
+    std::vector<int> rev;
+    std::vector<double> c, s; // cos, sin of 2 pi k / n, k < n/2
     void init(int size);
     void run(double* re, double* im, bool inverse) const; // (no 1/n)
 };

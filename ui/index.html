@@ -25,7 +25,7 @@
 { const id = new URLSearchParams(location.search).get('studio') || new URLSearchParams(location.search).get('refresh'); if (id) history.replaceState(null, '', './#studio:' + encodeURIComponent(id) + '/in'); } // (a studio's short address)
 (async () => {
   const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = res; s.onerror = () => rej(new Error(src + ' did not load')); document.body.append(s); });
-  await Promise.all(['vendor/fflate.js', 'vendor/mp4-muxer.js', 'vendor/webm-muxer.js', 'vendor/marked.js', 'vendor/midi-file.js', 'vendor/tonal.js', 'model.js', 'i18n.js', 'keymaps.js', ...(window.__JUCE__ ? [] : ['midi-io.js', 'web-backend.js']), 'bridge.js'].map(load)); // (an app or a plug-in has an engine of its own)
+  await Promise.all(['model.js', 'i18n.js', 'keymaps.js', ...(window.__JUCE__ ? [] : ['midi-io.js', 'web-backend.js']), 'bridge.js'].map(load)); // (an app or a plug-in has an engine of its own)
   await window.S88I18n.ready();
   { const l = document.querySelector('.loading'); if (l) l.textContent = window.S88I18n.t('app.loading'); }
   const man = await (await fetch('os/packages.json')).json();
