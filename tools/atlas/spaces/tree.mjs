@@ -20,9 +20,10 @@ const GROUND = '#a5a49c';
  * 0 being 1 BC.
  * `planned`: its parts are laid by the same plan as those of its neighbours, and shown with it from the
  * first.
+ * `aside`: it tells of what it is in, so its box is small and last, however long it is.
  * @typedef {{ id: string, name: string, kind: string, like?: string, color?: string, size?: number, note?:
  * string, ordered?: boolean, planned?: boolean,
- *   words?: boolean, when?: [number, number], main?: boolean, kids?: Thing[] }} Thing
+ *   aside?: boolean, words?: boolean, when?: [number, number], main?: boolean, kids?: Thing[] }} Thing
  * @typedef {{ id: string, name: string, color: string, main?: boolean }} Like
  * @typedef {{ from: string, to: string, kind: string, n?: number }} Join
  * @typedef {{ title: string, note?: string, unit?: string, credit?: string, likes: Like[], things: Thing[],
@@ -51,7 +52,7 @@ export function indexTree(spec) {
       id: t.id, name: t.name, kind: t.kind, color: t.color || (like ? like.color : up.color), note: t.note,
         parent: up, product: up.product || t.id,
       role: t.like || up.role, main: t.main ?? !!(like && like.main), rank: like ? like.rank : 99,
-        planned: t.planned, depth: up.depth + 1,
+        planned: t.planned, aside: t.aside, depth: up.depth + 1,
       layered: false, size: t.size || 0, hasContent: t.words, when: t.when, fileRev: rev,
         relPath: t.words && t.id.startsWith('f:') ? t.id.slice(2) : '',
     });
@@ -63,8 +64,10 @@ export function indexTree(spec) {
   for (const t of spec.things) add(t, top);
 
   const sort = (/** @type {any} */ n) => {
-    if (n.planned) n.children.sort((/** @type {any} */ a, /** @type {any} */ b) => a.rank - b.rank);
-    else if (!n.ordered) n.children.sort(compareByName);
+    if (n.planned) n.children.sort((/** @type {any} */ a, /** @type {any} */ b) =>
+      Number(a.aside) - Number(b.aside) || a.rank - b.rank);
+    else if (!n.ordered) n.children.sort((/** @type {any} */ a, /** @type {any} */ b) =>
+      Number(a.aside) - Number(b.aside) || compareByName(a, b));
     n.children.forEach(sort);
   };
   sort(top);

@@ -322,7 +322,7 @@ export function religions(o) {
     const a = n.art && !n.again && byArt.get(n.art) === n ? articles.get(n.art) : null,
       here = [...way, n.name];
     const kids = n.kids.map(k => thing(k, here)),
-      told = a ? leaf(a, 'tradition', 'article', 'About ' + n.name) : null;
+      told = a ? { ...leaf(a, 'tradition', 'article', 'About ' + n.name), aside: true } : null;
     const kind = way.length < 1 ? 'grouping' : n.group && !n.art ? 'group' : 'tradition';
     if (n.again) {
       joins.push({ from: n.id, to: n.again.id, kind: 'same as' });
@@ -351,7 +351,7 @@ export function religions(o) {
     if (!n.has.size) return { id: n.id, name: n.name, kind, like: 'tradition', kids: told ? [told, ...kids]
       : kids };
     /** @type {Thing[]} */ const parts = [];
-    if (told) parts.push({ ...told, main: true });
+    if (told) parts.push(told);
     if (kids.length) parts.push({ id: 'k:' + n.id + '/tradition', name: n.group && way.length < 2
       ? 'Traditions' : 'Branches', kind: 'part', like: 'tradition', main: true, kids });
     for (const q of LIKES) {
@@ -378,7 +378,7 @@ export function religions(o) {
   const ABOUT = 'f:About this map.md',
     taken = `${about.title || about.name} (${about.name}, ${about.date}), an offline copy of ${about.source || 'Wikipedia'}`;
   const credit = `Text from Wikipedia, CC BY-SA 4.0. ${about.name}, ${about.date}`;
-  top.push({ id: ABOUT, name: 'About this map', kind: 'note', like: 'text', size: 900, words: true,
+  top.push({ id: ABOUT, name: 'About this map', kind: 'note', like: 'text', size: 900, words: true, aside: true,
     note: 'Where the grouping is from, what a size means, and the licence' });
   const guide = () => `# About this map
 

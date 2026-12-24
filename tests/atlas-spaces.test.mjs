@@ -199,7 +199,7 @@ try {
   const rel = religions({ from: out, zim: z }), sun = rel.nodes.get('t:Sunism'),
     of = (/** @type {string} */ k) => rel.nodes.get('k:t:Sunism/' + k);
   eq(sun.children.map((/** @type {any} */ c) => c.name),
-    ['About Sunism', 'Branches', 'Texts', 'People', 'Festivals'],
+    ['Branches', 'Texts', 'People', 'Festivals', 'About Sunism'],
     'a tradition holds its kinds, in one order');
   eq([of('festival').children[0].name, of('text').children[0].name, of('person').children[0].name],
     ['Day of Light', 'Book of Rays', 'Ada Ray'], 'told from their first sentences');
@@ -242,3 +242,12 @@ try {
   z.close?.();
   console.log(`atlas spaces: ${n} checks pass`);
 } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+
+// ---- what only tells of a thing is a small box in it, however much there is to read
+{
+  const { sharesOf } = await import('../tools/atlas/index.mjs');
+  for (const words of [1, 900, 1e7]) {
+    const l = sharesOf([{ weight: 500 }, { weight: words, aside: true }, { weight: 40 }]), sum = l[0] + l[1] + l[2];
+    assert.ok(l[1] <= 0.04 * sum && l[1] < l[2], `an About of ${words} words is small: ${l}`);
+  }
+}

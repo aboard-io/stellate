@@ -73,7 +73,7 @@
 .te span { min-width: 0; overflow: hidden; text-overflow: ellipsis }
 .te.on { background: var(--ink); color: #fff } .te.on time { color: #fff }
 .te time:empty { display: none }
-.te.more { color: var(--mut); font-weight: 600 }
+.te.rest { color: var(--mut); font-weight: 600 }
 @media (hover: hover) { .te:not(.on):hover, .tb > h2 button:hover { background: var(--rec) } }
 /* what is known only to its year, or its century, beside the days of it: in the foot, so that it covers nothing */
 .tl {
@@ -97,14 +97,6 @@
   align-items: baseline; padding: 8px 10px;
 }
 .tl li button i { align-self: center }
-.tn {
-  position: absolute; left: var(--axis); right: 8px; top: 40%; text-align: center; color: var(--mut);
-  pointer-events: none;
-}
-.tn button {
-  pointer-events: auto; height: 44px; margin: 8px 4px; padding: 0 16px; border: 1px solid var(--line);
-  border-radius: 8px; background: var(--surf); cursor: pointer;
-}
 .ab .hits { max-height: 60vh }
 .ab .hits button { min-width: 0 }
 .ab .hits button span { overflow: hidden; text-overflow: ellipsis }

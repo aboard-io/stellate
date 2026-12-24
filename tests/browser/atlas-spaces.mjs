@@ -101,6 +101,24 @@ try {
     }
     // ---- the wheel moves, with ctrl it zooms where it is, and the keys choose
     await show(1700, 1850);
+    // through time in which nothing is known: nothing is in the way, and it goes in and out without end
+    await p.evaluate(() => time.set({ from: 1789.53000, to: 1789.53002 }));
+    await p.evaluate(() => time.ready());
+    await p.waitForTimeout(300);
+    assert.equal(await p.locator('#time button:visible').count(), 0, 'blank time is blank');
+    const long = () => p.evaluate(() => time.view.to - time.view.from), box = /** @type {any} */ (await p.locator('#time').boundingBox());
+    await p.mouse.move(box.x + box.width / 2, box.y + box.height * 0.45);
+    for (const [turn, way] of [[60, 1], [-60, -1], [60, 1]]) for (let k = 0; k < 4; ++k) {
+      const was = await long();
+      await p.keyboard.down('Control');
+      await p.mouse.wheel(0, turn);
+      await p.keyboard.up('Control');
+      await p.waitForFunction((/** @type {any} */ [w, d]) => (time.view.to - time.view.from - w) * d > 0, [was, way]);
+      assert(await p.locator('#time .tx span').count() > 0, 'and there is always an axis');
+    }
+    await p.evaluate(() => time.run('time.home'));
+    await p.waitForFunction(() => !time.moving);
+    await show(1700, 1850);
     const at = await p.evaluate(() => time.at(300)), top = (await p.locator('#time').boundingBox())?.y || 0;
     await p.mouse.move(250, top + 300);
     await p.keyboard.down('Control');

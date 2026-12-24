@@ -22,8 +22,8 @@ const el = (tag, o = {}, kids = []) => {
 const icon = (/** @type {string} */ d) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const main = $('#time'), axis = el('div', { className: 'tx', 'aria-hidden': 'true' }), boxes = el('div'),
-  loose = el('div', { className: 'tl' }), none = el('div', { className: 'tn', hidden: true });
-main.append(axis, boxes, none);
+  loose = el('div', { className: 'tl' });
+main.append(axis, boxes);
 $('#foot').append(loose, el('span', { id: 'credit' }));
 /** @type {Array<{ id: string, name: string, color: string, n: number }>} */ let kinds = [];
 let asked = false, loosely = '', settle = 0;
@@ -133,7 +133,7 @@ function paint() {
       const room = Math.max(1, Math.floor((b.h - T.HEAD * u - 6) / (T.ROW * u))), i = b.rows.length;
       let w = e.rows.get('more');
       if (!w) {
-        w = el('button', { type: 'button', className: 'te more', tabIndex: -1,
+        w = el('button', { type: 'button', className: 'te rest', tabIndex: -1,
           onclick: () => run('time.show', { from: b.step.from, to: b.step.to }) });
         e.append(w);
         e.rows.set('more', w);
@@ -154,7 +154,6 @@ function paint() {
     e.remove();
     had.delete(k);
   }
-  none.hidden = !q.whole || q.boxes.length > 0;
   bar(q.title);
 }
 
@@ -244,6 +243,9 @@ function address() {
 async function settled() {
   if (time.moving) return;
   address();
+  // (where nothing is known to have happened there is only time, and one goes on through it: it is told to who cannot see that)
+  const seen = time.picture();
+  if (seen.whole && !seen.boxes.length) $('#say').textContent = 'No events, ' + seen.title;
   const u = T.unitFor(time.height / (time.view.to - time.view.from), time.size),
     mid = time.at(time.height / 2), key = u.id + '|' + When.floor(mid, u) + time.liked;
   if (key === loosely) return;
@@ -274,10 +276,6 @@ async function settled() {
     return b;
   }));
 }
-none.append('No events here', el('br'),
-  el('button', { type: 'button', textContent: 'The one before', onclick: () => run('time.before') }),
-  el('button', { type: 'button', textContent: 'The next one', onclick: () => run('time.next') }));
-
 // ---- fingers, wheel and keys
 main.addEventListener('wheel', e => {
   e.preventDefault();

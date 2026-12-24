@@ -638,6 +638,7 @@ export function makeNode(o) {
     ownChunkId: '',    // non-empty when this node is node 0 of its own chunk
     isGroup: false,
     ordered: false,    // what is in it stays in its own order
+    aside: !!o.aside,  // it tells of what it is in: a small box, however much there is to read in it
     planned: !!o.planned, // it is laid by the plan of parts, and shown with them from the first
     lazy: false,       // its parts are made when they are asked for (json.mjs)
   };
@@ -675,12 +676,25 @@ export function rollup(node) {
 const byRole = (a, b) => a.rank - b.rank;
 /** A product's plan, the same for all: what it is made of large and on top (Interface, then Engine), what holds it up in a row along the bottom, always in the same thirds. */
 function plan(kids, box, least = 0.36, foot = 0) {
-  const main = kids.filter(k => k.main), rest = kids.filter(k => !main.includes(k)), out = new Map();
+  const large = kids.filter(k => k.main && !k.aside), main = large.length ? large : kids.some(k => k.aside) ? kids.filter(k => !k.aside) : [], rest = kids.filter(k => !main.includes(k)), out = new Map();
   const low = !rest.length ? 0 : !main.length ? 1 : foot ? Math.min(0.4, foot / box.h) : 0.24, h = box.h * low, row = (l, b, ws) => { const sum = ws.reduce((x, y) => x + y, 0); let at = 0; l.forEach((k, i) => { const w = b.w * ws[i] / sum; out.set(k, { x: b.x + at, y: b.y, w, h: b.h }); at += w; }); };
   if (main.length) { const f = A.fair(main.map(k => k.weight)), sum = f.reduce((x, y) => x + y, 0); row(main, { x: box.x, y: box.y, w: box.w, h: box.h - h }, f.length === 2 ? [A.clamp(f[0] / sum, least, 1 - least), A.clamp(f[1] / sum, least, 1 - least)] : f); }
-  row(rest, { x: box.x, y: box.y + box.h - h, w: box.w, h }, rest.map(() => 1));
+  row(rest, { x: box.x, y: box.y + box.h - h, w: box.w, h }, rest.map(k => k.aside ? 0.6 : 1));
   return kids.map(k => out.get(k));
 }
+
+/** The shares of what lies side by side. What only tells of the rest has less than the least of them, whatever its length
+ * @param {any[]} kids @returns {number[]} */
+export function sharesOf(kids) {
+  const real = kids.filter(k => !k.aside);
+  if (!real.length) return A.fair(kids.map(k => Math.max(1, k.weight)));
+  const fair = A.fair(real.map(k => Math.max(1, k.weight))), sum = fair.reduce((x, y) => x + y, 0);
+  const small = Math.min(0.6 * Math.min(...fair), ASIDE * sum);
+  let i = 0;
+  return kids.map(k => k.aside ? small : fair[i++]);
+}
+/** the most of a box that what tells of it has */
+const ASIDE = 0.04;
 
 /** Layout node's children in true world proportions using ui/lib/atlas/math.js. */
 export function layoutSubtree(node) {
@@ -688,7 +702,7 @@ export function layoutSubtree(node) {
   if (!kids.length) return;
   // (every product has a heading of one height and a bottom row of one height, whatever its size, so that all of them open at once and their type is one size)
   const inner = A.ground(node.rect), whole = node.parent ? node.parent.rect.w : 1; if (node.planned) { const y = node.rect.y + 0.02 * whole; inner.h += inner.y - y; inner.y = y; }
-  let weights = A.fair(kids.map(c => Math.max(1, c.weight))); if (node.kind === 'system') weights = A.fair(weights);
+  let weights = sharesOf(kids); if (node.kind === 'system' && !kids.some(k => k.aside)) weights = A.fair(weights);
   const rects = node.planned ? plan(kids, inner, 0.4, 0.036 * whole) : node.ordered || numbered(kids) ? A.rows(weights, inner) : A.strips(weights, inner);
   for (let i = 0; i < kids.length; ++i) {
     kids[i].rect = rects[i]; // (the gap between them is the drawing's: docs/ZUI-DESIGN.md)
@@ -986,15 +1000,15 @@ export function layViews(sysNode, roles, { chunks, chunkBufs, chunkParent }) {
     for (const g of groups) if (g.kids.length) { for (const q of g.kids) { const c = { ...q.k, name: q.name, parent: g.n, children: [] }; g.n.children.push(c); if (q.k.children.length) cut.add(c.id); } g.n.size = g.kids.reduce((x, q) => x + q.k.size, 0); g.n.weight = g.kids.reduce((x, q) => x + q.k.weight, 0); g.n.note = turned ? 'in ' + g.kids.length + ' places' : g.n.note; rootV.children.push(g.n); }
     rootV.size = sysNode.size;
     if (!turned && id.endsWith('~tall')) { // a phone: products in two even columns, or a few of them one under another, the largest first, each with room for its heading, so that all of them are open at once
-      const l = rootV.children.sort((x, y) => y.weight - x.weight || (x.name < y.name ? -1 : 1)), few = l.length <= 6, rows = few ? l.length : Math.ceil(l.length / 2), b = rootV.rect, m = 0.012 * b.w, H = (b.h - 2 * m) / rows, W = few ? b.w - 2 * m : b.w / 2 - m;
-      const share = A.fair(l.map(g => Math.max(1, g.weight))), whole = share.reduce((x, y) => x + y, 0);
+      const l = rootV.children.sort((x, y) => Number(x.aside) - Number(y.aside) || y.weight - x.weight || (x.name < y.name ? -1 : 1)), few = l.length <= 6, rows = few ? l.length : Math.ceil(l.length / 2), b = rootV.rect, m = 0.012 * b.w, H = (b.h - 2 * m) / rows, W = few ? b.w - 2 * m : b.w / 2 - m;
+      const share = sharesOf(l), whole = share.reduce((x, y) => x + y, 0);
       let down = b.y + m;
       // (more than a dozen are too small to be open here: then each has the colour of the most that is in it)
       if (l.length > 12) for (const g of l) if (g.children.length) g.color = g.children.reduce((x, y) => y.weight > x.weight ? y : x).color;
       l.forEach((g, i) => { const lone = i === l.length - 1 && i % 2 === 0; g.rect = few ? { x: b.x + m, y: down, w: W, h: (b.h - 2 * m) * share[i] / whole } : { x: b.x + m + (i % 2) * W, y: b.y + m + (i >> 1) * H, w: lone ? 2 * W : W, h: H };
         down += g.rect.h;
         const r = g.rect, gap = 0.012 * Math.min(r.w, r.h), roof = few ? Math.min(0.15 * r.h, 0.09 * r.w) : 0.15 * r.h, inner = { x: r.x + gap, y: r.y + roof, w: r.w - 2 * gap, h: r.h - roof - gap };
-        const at = g.planned || !few ? plan(g.children, inner, 0.44) : A.strips(A.fair(g.children.map(k => Math.max(1, k.weight))), inner);
+        const at = g.planned || !few ? plan(g.children, inner, 0.44) : A.strips(sharesOf(g.children), inner);
         at.forEach((q, k) => { g.children[k].rect = q; });
       });
     } else if (turned) { // a table. The products are in one order in every kind, so that each is found again; wide, a kind is a column and a product keeps its row

@@ -22,7 +22,7 @@ const W = typeof require === 'function' && typeof module !== 'undefined' ? requi
 
 const HEAD = 28, ROW = 24, PAD = 6, COLUMN = 300, LEAST = HEAD + 2 * ROW + PAD;
 // (there is room before the first event, so that the heading held at the top does not cover it)
-const FIRST = -14.8e9, SHORTEST = 30 / 525600, TILE = 64, KEPT = 240;
+const FIRST = -14.8e9, SHORTEST = 2 / 525600, TILE = 64, KEPT = 240;
 /** the places to go to at once. The last moment is given by the page: it is now */
 const AGES = /** @type {Array<{ id: string, name: string, from: number, to: number }>} */ ([
   { id: 'all', name: 'All time', from: FIRST, to: 0 },
@@ -192,9 +192,12 @@ function create(o) {
    * }} */ let last = { unit: null, steps: [] };
 
   const longest = () => now - FIRST;
+  /** the least that can be seen at once. Far back a number cannot tell two minutes apart, so it is more there
+   * @param {number} t */
+  const shortest = t => Math.max(SHORTEST, Math.abs(t) * 1e-11);
   /** @param {Span} q @returns {Span} */
   const good = q => {
-    let long = clamp(q.to - q.from, SHORTEST, longest()), from = q.from + (q.to - q.from - long) / 2;
+    let long = clamp(q.to - q.from, shortest(q.from), longest()), from = q.from + (q.to - q.from - long) / 2;
     // (there is a little room after the last moment, so that what was just now is not at the very edge)
     const end = now + Math.min(long * 0.06, 60);
     if (from + long > end) from = end - long;
@@ -292,7 +295,7 @@ function create(o) {
   }
   /** @param {number} by @param {number} [at] a height in the window @param {boolean} [slowly] */
   function zoom(by, at = height / 2, slowly = false) {
-    const base = slowly && way ? way.to : v, long = clamp((base.to - base.from) / by, SHORTEST, longest()),
+    const base = slowly && way ? way.to : v, long = clamp((base.to - base.from) / by, shortest(base.from), longest()),
       t = base.from + (base.to - base.from) * at / height, from = t - long * at / height,
       to = { from, to: from + long };
     if (slowly) return go(to, true);
