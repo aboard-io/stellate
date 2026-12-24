@@ -3,7 +3,7 @@
 The song as files: the mix, its stems, a MIDI file, or all of them in one zip.
 
 In the Studio: SONG, **Export: sound, stems, MIDI** (its address is `over=export`). In the REPL: `export`. In SPL:
-`song.export what="stems midi 24"`. The code is `ui/export-core.js` (rendering and the file formats), `ui/export-worker.js`
+`song.export stems=true midi="played" format="24"`. The code is `ui/export-core.js` (rendering and the file formats), `ui/export-worker.js`
 (its thread) and `ui/export-page.js` (the dialog, the words, the song made ready). The engine's part is
 `Engine::setStems` and `s88_stems`.
 

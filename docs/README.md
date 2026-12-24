@@ -33,6 +33,7 @@ These are not part of the manual. They say how the program is built, and why.
 | [The specification](STELLATE88.md) | Every part, by section number. Comments in the code cite it |
 | [The genre model](GENRE-MODEL.md), [genres](GENRES.md) | What a genre holds, how unlike they come out, what is weak, and how to write one |
 | [The interface rules](HIG.md) | Controls, words, colour and size |
+| [The graph](GRAPH.md) | Everything STELLATE can do, by name: how another interface reads it and runs it |
 | [The song's commands](../ui/os/README.md) | `ui/os`: its packages, and the rules between them |
 | [Use the engine from another program](STUDIO_HOSTS.md) | From Node, a page or C++ |
 | [The icons](icons/METAPHORS.md) | What each one is a picture of |
