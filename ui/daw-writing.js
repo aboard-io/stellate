@@ -218,6 +218,6 @@ const faint = x => shown(x) && W.tab === 'plays' && x.pat().mangles.some(m => m.
 const down = (x, ev, w) => shown(x) && W.tab === 'subs' && subDown(x, ev, w);
 /** the pitches a press writes */
 const pitches = n => { const kind = M.CHORDS[chord()]; if (kind === 'NOTE') return [n]; const l = window.S88Chords.rollPitches(n, { key: S().key || 0, scale: S().scale }, kind).filter(q => q >= 0 && q <= 127); if (l.length) return l; say('One note: that key has no ' + CHORDS[kind].toLowerCase() + ' in this scale'); return [n]; };
-return { shown, bar, panel, low, under, over, faint, down, pitches, W };
+return { shown, bar, panel, low, under, over, faint, down, quit: () => { W.ghost = null; }, pitches, W };
 };
 })();

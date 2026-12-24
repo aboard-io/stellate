@@ -8,6 +8,7 @@
 const M = window.S88, A = window.S88App, C = window.S88C, E = window.S88Edits, P = window.S88Plain, { h, icon, slider, menu, choice } = P;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), S = () => M.song, R = () => A.U.roll, BLACK = [1, 3, 6, 8, 10];
 Object.assign(P.ICONS, {
+  minus: 'M5 12h14', fillwin: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
   tpointer: { lines: 'M6 3l12 10h-6.500l3.500 7-2.500 1.200-3.500-7L6 18z' }, tpencil: { lines: 'M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19zM14 6.500l3.500 3.500' },
   tbrush: { lines: 'M20 4l-9.500 9.500M8 12.500l3.500 3.500M8.500 13c-3 0-3.500 2.500-3.500 4 0 1.500-1 2.500-2 3 4 .8 8.500 0 8.500-4.500' }, teraser: { lines: 'M4 15L14 5l6 6-9 9H8zM9 10l6 6M11 20h9' },
   tscissors: { lines: 'M7 3.500l10 13M17 3.500l-10 13M6 16a2.500 2.500 0 1 0 .1 0zM18 16a2.500 2.500 0 1 0 .1 0z' }, tglue: { lines: 'M2.500 9h7v6h-7zM14.500 9h7v6h-7zM9.500 12h5M12 5v3M12 16v3' }, tloud: { lines: 'M5 20v-5M10 20V9M15 20V4M20 20v-9' },
@@ -52,14 +53,19 @@ function notes(body, k0 = U.k, t0 = U.t) {
   let RH = drum ? 30 : 15, W = 600;
   // what More has to know of the editor, and the lane it puts under the notes
   const w88 = writing(), ctx = { k, t, pi, pat, drum, spb, grid, names, col, tr, rows, sel, run, can, front, hear: n => hear(n), x: s => x(s), sw: () => sw(), RH: () => RH, rowOf, where: e => where(e), drag: (...a) => drag(...a), redraw: () => draw() }, low = w88 && w88.low(ctx), LOUD = low ? low.H : 58, KW = drum ? 128 : low ? 76 : 54;
-  const cv = h('canvas', { tabindex: 0, role: 'application', 'data-k': 'roll', 'aria-label': (drum ? 'Drum grid' : 'Notes') + '. Number keys choose a tool. Arrows move what is selected, Delete removes it.' }), ruler = h('canvas', { class: 'ner' }), loud = h('canvas', { class: 'nel', 'data-k': 'loud', 'aria-label': low ? low.name + ', a value for each cell. Drag across it to draw' : 'How loud each one is' }), heads = h('div', { class: 'neh' });
+  // (each is as large as its notes, with a canvas in it no larger than what is seen of it, so any zoom costs the same)
+  const pane = at => h('div', at, h('canvas')), cv = pane({ class: 'neg', tabindex: 0, role: 'application', 'data-k': 'roll', 'aria-label': (drum ? 'Drum grid' : 'Notes') + '. Number keys choose a tool. Arrows move what is selected, Delete removes it.' }), ruler = pane({ class: 'ner' }), loud = pane({ class: 'nel', 'data-k': 'loud', 'aria-label': low ? low.name + ', a value for each cell. Drag across it to draw' : 'How loud each one is' }), heads = h('div', { class: 'neh' });
   const roll = h('div', { class: 'roll ne', 'data-scroll': 'roll' + t, style: { '--kw': KW + 'px' } }, h('div', { class: 'nei' }, h('span', { class: 'nec' }), ruler, heads, cv, h('span', { class: 'nec nelh' + (low ? ' low' : '') }, h('b', null, low ? low.name : drum ? 'Loudness' : 'Loud'), (low ? low.note : drum) && h('small', null, low ? low.note : names[U.pad])), loud, h('i', { class: 'nep' })));
   const at = n => n.s + (n.o || 0) / 100, x = s => s * W / grid, sw = () => W / grid, wide = n => drum ? 1 : n.l, y = n => rowOf(n) * RH;
 
   // ---- drawing
-  let box = null;
+  let box = null, drawn = null;
+  const seenNow = HT => { const a = clamp(roll.scrollLeft, 0, W), b = clamp(roll.scrollTop, 0, HT); return [a, Math.min(W, a + roll.clientWidth), b, Math.min(HT, b + roll.clientHeight)]; };
+  /** the part of a pane that is seen, and some round it, to draw on as if it were all there */
+  const on2 = (el, ht) => { const [a, b, u, v] = seenNow(rows.length * RH), x0 = Math.floor(Math.max(0, a - 200)), x1 = Math.ceil(Math.min(W, b + 200)), y0 = el === cv ? Math.floor(Math.max(0, u - 200)) : 0, y1 = el === cv ? Math.ceil(Math.min(ht, v + 200)) : ht, q = el.firstChild;
+    el.style.width = W + 'px'; el.style.height = ht + 'px'; const c = sized(q, Math.max(1, x1 - x0), Math.max(1, y1 - y0)); q.style.left = x0 + 'px'; q.style.top = y0 + 'px'; c.translate(-x0, -y0); if (el === cv) drawn = [x0, x1, y0, y1]; return c; };
   const draw = () => {
-    const q = pat(); if (!q || !cv.isConnected) return; const on = new Set(sel()), HT = rows.length * RH, c = sized(cv, W, HT), beat = spb / 4;
+    const q = pat(); if (!q || !cv.isConnected) return; const on = new Set(sel()), HT = rows.length * RH, c = on2(cv, HT), beat = spb / 4;
     rows.forEach((n, r) => {
       if (!drum) { c.fillStyle = inKey(n) ? '#fff' : '#edf0f0'; c.fillRect(0, r * RH, W, RH); if (n % 12 === (S().key || 0)) { c.fillStyle = `color-mix(in srgb, ${col} 9%, #fff)`; c.fillRect(0, r * RH, W, RH); } return; }
       c.fillStyle = n === U.pad ? `color-mix(in srgb, ${col} 12%, #fff)` : '#fff'; c.fillRect(0, r * RH, W, RH);
@@ -74,15 +80,22 @@ function notes(body, k0 = U.k, t0 = U.t) {
       if (on.has(i)) { c.strokeStyle = '#1c1e21'; c.lineWidth = 2.5; c.beginPath(); c.roundRect(X, Y, w, H, k); c.stroke(); } });
     c.globalAlpha = 1; if (w88) w88.over(ctx, c);
     if (box) { const [a, b, d, e] = box; c.fillStyle = 'rgba(28,30,33,.10)'; c.strokeStyle = '#1c1e21'; c.lineWidth = 1; c.fillRect(a, b, d - a, e - b); c.strokeRect(a + 0.5, b + 0.5, d - a, e - b); }
-    const u = sized(ruler, W, TOP); u.fillStyle = '#eceeee'; u.fillRect(0, 0, W, TOP); u.font = '600 11px "Avenir Next", system-ui, sans-serif'; u.textBaseline = 'middle';
+    const u = on2(ruler, TOP); u.fillStyle = '#eceeee'; u.fillRect(0, 0, W, TOP); u.font = '600 11px "Avenir Next", system-ui, sans-serif'; u.textBaseline = 'middle';
     for (let i = 0; i < grid; i += beat) { const bar = i % spb === 0; u.fillStyle = bar ? '#7d8485' : '#bcc3c3'; u.fillRect(x(i), bar ? 0 : 12, 1, TOP); if (bar || sw() * beat > 44) { u.fillStyle = bar ? '#1c1e21' : '#6a7073'; u.fillText(bar ? String(i / spb + 1) : (Math.floor(i / spb) + 1) + '.' + (i % spb / beat + 1), x(i) + 5, TOP / 2); } }
-    const v = sized(loud, W, LOUD); v.fillStyle = '#f7f8f8'; v.fillRect(0, 0, W, LOUD); v.fillStyle = '#d0d5d5'; v.fillRect(0, 0, W, 1); if (low) return low.draw(v, W, LOUD); for (let i = 0; i <= grid; i += beat) { v.fillStyle = i % spb ? '#e6eaea' : '#cdd3d3'; v.fillRect(x(i), 0, 1, LOUD); }
+    const v = on2(loud, LOUD); v.fillStyle = '#f7f8f8'; v.fillRect(0, 0, W, LOUD); v.fillStyle = '#d0d5d5'; v.fillRect(0, 0, W, 1); if (low) return low.draw(v, W, LOUD); for (let i = 0; i <= grid; i += beat) { v.fillStyle = i % spb ? '#e6eaea' : '#cdd3d3'; v.fillRect(x(i), 0, 1, LOUD); }
     q.notes.forEach((n, i) => { if (rowOf(n.n) < 0 && !drum) return; const mine = on.size ? on.has(i) : !drum || n.n === U.pad, H = n.v / 127 * (LOUD - 8), w = clamp(sw() - 5, 4, 14); v.globalAlpha = mine ? 1 : 0.18; v.fillStyle = col; v.beginPath(); v.roundRect(x(at(n)) + 2, LOUD - H, w, H, [3, 3, 0, 0]); v.fill(); v.globalAlpha = 1; });
   };
+  /** how large a step and a row are: as the zoom says, or, where it has not been set, as fits */
+  const measure = (px, py) => { const room = roll.clientHeight - TOP - LOUD, wide0 = roll.clientWidth - KW, touch = matchMedia('(pointer: coarse)').matches, fitX = Math.max(wide0 / grid, w88 && w88.shown(ctx) ? 10 : (drum ? 22 : 14) * (touch ? 1.8 : 1)), fitY = drum ? clamp(Math.floor(room / rows.length), touch ? 38 : 28, touch ? 46 : 40) : touch ? 26 : 15; // (a finger needs more room than a pointer)
+    A.rollFit = { x: fitX, y: fitY, least: wide0 / grid };
+    W = Math.max(wide0, grid * (px || fitX)); RH = py || fitY; roll.style.setProperty('--rh', RH + 'px'); roll.classList.toggle('big', RH >= 19); cv.style.width = ruler.style.width = loud.style.width = W + 'px'; cv.style.height = rows.length * RH + 'px'; };
+  const zoomed = () => { const z = R().zoom[drum ? 'drum' : 'notes']; return [z.x, z.y]; }, keyNow = [k, t, pi].join('.');
+  // (what is in the middle stays there, at another size or in another place)
+  const half = () => [(roll.clientWidth - KW) / 2, (roll.clientHeight - TOP - LOUD) / 2], note = () => { const [a, b] = half(); seen[keyNow] = { row: (roll.scrollTop + b) / RH, step: (roll.scrollLeft + a) / sw(), hi, fold, xs: Math.round(roll.scrollLeft / sw()), top: roll.scrollTop, left: roll.scrollLeft, rh: RH, sw: sw() }; if (U.k === k && U.t === t) R().xs = seen[keyNow].xs; };
   const fit = () => {
-    const room = roll.clientHeight - TOP - LOUD, wide0 = roll.clientWidth - KW; W = Math.max(wide0, grid * (w88 && w88.shown(ctx) ? 10 : drum ? 22 : 14)); RH = drum ? clamp(Math.floor(room / rows.length), 28, 40) : 15; roll.style.setProperty('--rh', RH + 'px');
-    draw(); const key = [k, t, pi].join('.'), was = seen[key]; if (was && was.fold === fold) { roll.scrollTop = was.top + (drum || fold ? 0 : (hi - was.hi) * RH); roll.scrollLeft = was.left; } else if (!drum) { const m = used.size ? (Math.min(...used) + Math.max(...used)) / 2 : homeNote(tr); let r = rows.findIndex(n => n <= m); if (r < 0) r = rows.length / 2; roll.scrollTop = r * RH - room / 2; }
-    const note = () => { seen[key] = { top: roll.scrollTop, left: roll.scrollLeft, hi, fold }; }; note(); roll.onscroll = note;
+    if (!roll.isConnected) return; const mine = U.k === k && U.t === t, xs = R().xs; measure(...zoomed()); const was = seen[keyNow], [a0, b0] = half();
+    if (was && was.fold === fold) { roll.scrollTop = (was.row + (drum || fold ? 0 : hi - was.hi)) * RH - b0; if (was.rh === RH) roll.scrollTop = was.top + (drum || fold ? 0 : hi - was.hi) * RH; roll.scrollLeft = mine && was.xs !== xs ? xs * sw() : was.sw === sw() ? was.left : was.step * sw() - a0; } else if (!drum) { const m = used.size ? (Math.min(...used) + Math.max(...used)) / 2 : homeNote(tr); let r = rows.findIndex(n => n <= m); if (r < 0) r = rows.length / 2; roll.scrollTop = r * RH - (roll.clientHeight - TOP - LOUD) / 2; }
+    draw(); note(); roll.onscroll = () => { note(); const [a, b, u, v] = seenNow(rows.length * RH); if (!drawn || a < drawn[0] || b > drawn[1] || u < drawn[2] || v > drawn[3]) draw(); };
   };
 
   // ---- the rows' names: a pad plays, and its menu fills, clears or shifts its row
@@ -90,7 +103,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     { label: 'Shift a step earlier', off: !can('drum.shift', { pad: n, by: -1 }), go: () => run('drum.shift', { pad: n, by: -1 }) }, { label: 'Shift a step later', off: !can('drum.shift', { pad: n, by: 1 }), go: () => run('drum.shift', { pad: n, by: 1 }) }, '-',
     { label: 'Select the row', go: () => { run('sel.set', { idxs: pat().notes.map((q, i) => q.n === n ? i : -1).filter(i => i >= 0) }); paint(); } }, { label: 'Clear the row', bad: true, off: !can('drum.clear', { pad: n }), go: () => run('drum.clear', { pad: n }) }], { label: names[n] });
   heads.append(...rows.map(n => drum ? h('div', { class: 'nerow' + (n === U.pad ? ' on' : '') }, h('button', { type: 'button', class: 'nen', 'data-k': 'row' + n, 'aria-pressed': String(n === U.pad), title: 'Hear it, and choose its row', onpointerdown: () => { M.start(); run('drum.pad', { pad: n, tap: true }); }, onclick: e => { if (!e.detail) run('drum.pad', { pad: n, tap: true }); U.pad = n; paint(); } }, names[n]), h('button', { type: 'button', class: 'nem', 'data-k': 'rowmenu' + n, 'aria-label': 'Fill, shift or clear ' + names[n], onclick: e => { U.pad = n; rowMenu(e.currentTarget, n); } }, icon('more', 14)))
-    : h('button', { type: 'button', tabindex: -1, class: 'nekey' + (BLACK.includes(n % 12) ? ' bl' : ''), 'aria-label': M.noteName(n), onpointerdown: () => heard(t, n) }, n % 12 === 0 || (fold && RH > 12 && !BLACK.includes(n % 12)) ? M.noteName(n) : '')));
+    : h('button', { type: 'button', tabindex: -1, class: 'nekey' + (BLACK.includes(n % 12) ? ' bl' : ''), 'aria-label': M.noteName(n), onpointerdown: () => heard(t, n) }, n % 12 === 0 || (fold && !BLACK.includes(n % 12)) ? M.noteName(n) : !BLACK.includes(n % 12) && h('span', { class: 'nx' }, M.noteName(n)))));
 
   // ---- pressing
   const where = ev => { const r = cv.getBoundingClientRect(), z = cv.offsetWidth / r.width || 1, X = (ev.clientX - r.left) * z, Y = (ev.clientY - r.top) * z; return { // (a page may show it larger or smaller)
@@ -99,7 +112,8 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const start = s => { const k = snap(); return k ? Math.floor(s / k) * k : Math.floor(s); }, taken = (s, n) => pat().notes.some(q => q.n === n && (drum ? q.s === s : s >= q.s && s < q.s + q.l));
   /** a note put at a place, if it is free */
   const put = (s0, n, l, id, ns = [n]) => { const s = start(s0); ns = ns.filter(q => !taken(s, q)); if (s >= len(n) || !ns.includes(n)) return -1; const o = snap() ? 0 : Math.round((s0 - s) * 100), was = pat().notes.length; if (!run('note.add', { notes: ns.map(q => ({ s, n: q, l: drum ? 1 : Math.min(l, len(q) - s), o })) }, id)) return -1; return was; }; // (gives the first one's place; ns: the chord a press writes)
-  const drag = (e0, move, end) => { const el = e0.currentTarget; el.setPointerCapture(e0.pointerId); P.dragging = true; const m = ev => { move(ev); draw(); }, up = ev => { el.removeEventListener('pointermove', m); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); P.dragging = false; if (end) end(ev); paint(); }; el.addEventListener('pointermove', m); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); draw(); };
+  let off = null; // (stops the drag under way, as if it had not been)
+  const drag = (e0, move, end) => { const el = e0.currentTarget; el.setPointerCapture(e0.pointerId); P.dragging = true; const m = ev => { move(ev); draw(); }, stop = off = () => { off = null; el.removeEventListener('pointermove', m); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); P.dragging = false; }, up = ev => { stop(); if (end) end(ev); paint(); }; el.addEventListener('pointermove', m); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); draw(); };
   const hear = (n, v) => { if (!playing()) heard(t, n, v); };
   let count = 0, born = 0;
   const moving = (ev, i, id) => { // what is selected goes where the pointer does; the end of a note is its length
@@ -115,7 +129,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const erase = (ev, id, row) => { const kill = e => { const w = where(e), i = hit(row == null ? w : { ...w, n: row }); if (i >= 0) run('notes.erase', { idxs: [i] }, id); }; kill(ev); drag(ev, kill); };
   const painting = (ev, id, row) => { let last = null; const dab = e => { const w = where(e), n = row ?? w.n, a = last ?? w.s, k = snap() || 1; for (let s = a; ; s += Math.sign(w.s - a) * k) { const over = w.s >= a ? s > w.s : s < w.s; put(start(over ? w.s : s), n, k, id); if (over || w.s === a) break; } last = w.s; }; dab(ev); hear(row ?? where(ev).n); drag(ev, dab); };
   const lasso = ev => { const w = where(ev), was = ev.shiftKey ? sel().slice() : []; drag(ev, e => { const z = where(e); box = [Math.min(w.X, z.X), Math.min(w.Y, z.Y), Math.max(w.X, z.X), Math.max(w.Y, z.Y)]; }, () => { const b = box; box = null; run('sel.set', { idxs: was.concat(b ? pat().notes.map((n, i) => { const r = rowOf(n.n); return r >= 0 && x(at(n) + wide(n)) > b[0] && x(at(n)) < b[2] && (r + 1) * RH > b[1] && r * RH < b[3] ? i : -1; }).filter(i => i >= 0) : []) }); }); };
-  cv.addEventListener('pointerdown', ev => {
+  const onNotes = ev => {
     if (ev.button) return; ev.preventDefault(); cv.focus({ preventScroll: true }); const w = where(ev), i = hit(w), id = 'ne' + (++count) + performance.now(); if (w88 && w88.down(ctx, ev, w)) return; front(); let z = tool(); if (ev.metaKey) z = z === 1 ? 0 : 1; if (drum) U.pad = w.n;
     if (z === 4) return erase(ev, id); if (z === 3) return painting(ev, id); if (z === 7) return i >= 0 ? louder(ev, i, id) : lasso(ev);
     if (z === 5) { if (i >= 0) { const c = snap() || 1; run('note.split', { i, at: Math.round(w.s / c) * c }); } return; } if (z === 6) { if (i >= 0) run('note.join', { i }); return; }
@@ -123,22 +137,41 @@ function notes(body, k0 = U.k, t0 = U.t) {
     if (i < 0 && z === 1) return lasso(ev);
     if (i < 0) { const ns = w88 && tr.mode === 0 && z === 0 ? w88.pitches(w.n) : [w.n], j = put(w.s, w.n, U.len || Math.max(2, snap()), id, ns); if (j < 0) return; born = performance.now(); run('sel.set', { idxs: pat().notes.map((_, q) => q).slice(j) }); pat().notes.slice(j).forEach(q => hear(q.n)); const n = pat().notes[j]; let l0 = n.l; return drag(ev, e => { const c = snap() || 1, l = clamp(Math.ceil((where(e).s - n.s) / c) * c, 1, len(n.n) - n.s); if (Math.abs(where(e).X - w.X) > 4 && l !== l0) { run('sel.length', { dl: Math.round(l - l0) }, id); l0 = U.len = l; } }); }
     if (ev.shiftKey) { run('sel.toggle', { i }); return paint(); } if (!sel().includes(i)) run('sel.set', { idxs: [i] }); hear(w.n, pat().notes[i].v); moving(ev, i, id);
-  });
+  };
+  cv.addEventListener('pointerdown', onNotes);
   cv.addEventListener('dblclick', ev => { const w = where(ev), i = hit(w), z = tool(); if (z === 1 && i < 0) { const j = put(w.s, w.n, U.len || 2); if (j >= 0) { run('sel.set', { idxs: [j] }); hear(w.n); } } else if (i >= 0 && (z === 1 || (z === 0 && !drum)) && performance.now() - born > 700) run('notes.erase', { idxs: [i] }); });
   cv.addEventListener('contextmenu', ev => { ev.preventDefault(); const w = where(ev), i = hit(w); if (i >= 0 && !sel().includes(i)) run('sel.set', { idxs: [i] }); draw(); const it = (label, id, note, bad) => ({ label, note, bad, off: !can(id), go: () => { run(id); paint(); } });
     menu({ getBoundingClientRect: () => ({ left: ev.clientX, right: ev.clientX, top: ev.clientY, bottom: ev.clientY }), focus: () => cv.focus() }, [it('Cut', 'sel.cut', '\u2318X'), it('Copy', 'sel.copy', '\u2318C'), it('Paste', 'sel.paste', '\u2318V'), it('Duplicate', 'sel.dup', '\u2318D'), '-', it('Select all', 'sel.all', '\u2318A'), it('Quantise', 'sel.quantize'), it('Reverse', 'sel.reverse'), !drum && it('Split in two', 'sel.split'), !drum && it('Join', 'sel.join'), '-', it('Delete', 'sel.delete', '\u232b', true)], { label: 'Notes' }); });
   if (host) cv.addEventListener('keydown', ev => { front(); if (keys(ev)) { ev.preventDefault(); ev.stopPropagation(); } });
   // the loudness lane: drag across it to draw; it changes what is selected, else the row in front or every note there
-  loud.addEventListener('pointerdown', ev => { if (ev.button) return; ev.preventDefault(); if (low) { front(); return low.down(ev, e => { const r = loud.getBoundingClientRect(), z = loud.offsetWidth / r.width || 1; return { s: (e.clientX - r.left) * z / sw(), y: (e.clientY - r.top) * z, H: LOUD }; }); } const id = 'lo' + (++count) + performance.now(), pick = sel().slice(); let last = null;
+  const onLoud = ev => { if (ev.button) return; ev.preventDefault(); if (low) { front(); return low.down(ev, e => { const r = loud.getBoundingClientRect(), z = loud.offsetWidth / r.width || 1; return { s: (e.clientX - r.left) * z / sw(), y: (e.clientY - r.top) * z, H: LOUD }; }); } const id = 'lo' + (++count) + performance.now(), pick = sel().slice(); let last = null;
     const set = e => { const r = loud.getBoundingClientRect(), z = loud.offsetWidth / r.width || 1, a = { s: (e.clientX - r.left) * z / sw(), v: clamp((1 - ((e.clientY - r.top) * z - 4) / (LOUD - 8)) * 127, 1, 127) }, b = last || a, l = Math.min(a.s, b.s), u = Math.max(a.s, b.s), to = [];
       pat().notes.forEach((n, i) => { const m = at(n); if (pick.length ? !pick.includes(i) : drum && n.n !== U.pad) return; if (Math.floor(l) <= m && m <= u) { const f = a.s === b.s ? 1 : clamp((m + 0.5 - b.s) / (a.s - b.s), 0, 1); to.push([i, { v: Math.round(b.v + (a.v - b.v) * f) }]); } }); if (to.length) run('notes.set', { to }, id); last = a; };
-    set(ev); drag(ev, set); });
+    set(ev); drag(ev, set); };
+  loud.addEventListener('pointerdown', onLoud);
+
+  // ---- fingers. One that moves scrolls, as anywhere. A tap does what the tool does, and so does a finger held still for a moment and
+  // then moved. The brush, the eraser and a note that is chosen take it at once. Two only ever scroll: what the first began is taken back
+  const fingers = new Set(); let held = null, top0 = null, two = null;
+  const last = () => window.S88Doc.history[window.S88Doc.history.length - 1];
+  const press = () => { const q = held; if (!q) return; held = null; clearTimeout(q.wait); top0 = last(); (q.on === cv ? onNotes : onLoud)({ currentTarget: q.on, pointerId: q.id, button: 0, clientX: q.x, clientY: q.y, preventDefault() {} }); };
+  const letBe = () => { if (held) clearTimeout(held.wait); held = null; }, calledOff = () => { letBe(); if (!off) return; off(); box = null; if (w88) w88.quit(); for (let i = 0; i < 9 && last() !== top0 && window.S88Doc.canUndo(); ++i) C.exec('edit.undo'); run('sel.set', { idxs: [] }); };
+  roll.addEventListener('pointerdown', ev => { if (ev.pointerType !== 'touch') return; fingers.add(ev.pointerId); const on = [cv, loud].find(e => e.contains(ev.target)); if (on) ev.stopPropagation(); if (fingers.size > 1) return calledOff(); if (!on) return;
+    held = { id: ev.pointerId, on, x: ev.clientX, y: ev.clientY, wait: setTimeout(press, 240) }; if (on === loud || [3, 4].includes(tool()) || sel().includes(hit(where(ev)))) press(); }, true);
+  roll.addEventListener('pointermove', ev => { if (held && held.id === ev.pointerId && Math.hypot(ev.clientX - held.x, ev.clientY - held.y) > 8) letBe(); }, true);
+  const lifted = ev => { if (!fingers.delete(ev.pointerId) || !held) return; if (ev.type === 'pointerup') press(); else letBe(); };
+  roll.addEventListener('pointerup', lifted, true); roll.addEventListener('pointercancel', lifted, true);
+  const mid = ev => [(ev.touches[0].clientX + ev.touches[1].clientX) / 2, (ev.touches[0].clientY + ev.touches[1].clientY) / 2];
+  roll.addEventListener('touchstart', ev => { two = ev.touches.length === 2 ? mid(ev) : null; }, { passive: true });
+  roll.addEventListener('touchmove', ev => { if (!ev.cancelable) return; if (off) return ev.preventDefault(); if (!two || ev.touches.length !== 2) return; ev.preventDefault(); const m = mid(ev); roll.scrollLeft -= m[0] - two[0]; roll.scrollTop -= m[1] - two[1]; two = m; }, { passive: false });
 
   // ---- the toolbar, and what is chosen
   const T = TOOLS.map((x, i) => [...x, i + 1]).filter(x => x[drum ? 4 : 3]), now = T.find(x => x[2] === tool()) || T[1], grids = [[spb, 'Bar'], [spb / 4, 'Beat'], [spb / 8, 'Half beat'], [1, 'Step'], [0, 'Off']].filter(([v], i, l) => (v >= 1 || !v) && l.findIndex(z => z[0] === v) === i);
   const bar = h('div', { class: 'nebar' }, h('div', { class: 'pl-seg', role: 'group', 'aria-label': 'Tools' }, T.map(x => h('button', { type: 'button', 'data-k': 'tool:' + x[0], 'aria-pressed': String(x === now), 'aria-label': x[0], title: x[0] + ' (' + x[5] + '). ' + x[drum ? 4 : 3], onclick: () => { run(x[1]); paint(); } }, icon('t' + (x[0] === 'Loudness' ? 'loud' : x[0].toLowerCase()), 20, 1.9)))), h('span', { class: 'netip' }, h('b', null, now[0]), ' ', now[drum ? 4 : 3]), h('span', { class: 'sp' }),
     h('label', null, 'Snap', h('select', { class: 'pl-pick', 'data-k': 'snap', 'aria-label': 'Snap', onchange: e => { run('roll.snap', { value: grids[e.target.selectedIndex][0] }); paint(); } }, grids.map(([v, w]) => h('option', { selected: v === snap() }, w)))),
     h('label', null, 'Rows', h('select', { class: 'pl-pick', 'data-k': 'fold', 'aria-label': 'Rows', onchange: e => { run('roll.fold', { value: [0, 1, 3].filter(v => v !== 1 || !drum)[e.target.selectedIndex] }); paint(); } }, (drum ? [[0, 'All'], [3, 'In use']] : [[0, 'All'], [1, 'In the key'], [3, 'In use']]).map(([v, w]) => h('option', { selected: v === fold }, w)))),
+    h('div', { class: 'pl-seg', role: 'group', 'aria-label': 'Zoom' }, [['minus', 'Zoom out', { axis: 'both', d: -1 }], ['plus', 'Zoom in', { axis: 'both', d: 1 }]].map(([i, w, a]) => h('button', { type: 'button', 'data-k': w, 'aria-label': w, title: w, disabled: !can('roll.zoom', a), onclick: () => { run('roll.zoom', a); paint(); } }, icon(i, 16))), h('button', { type: 'button', 'data-k': 'zoomfit', title: 'The size it was at first', disabled: !zoomed().some(Boolean), onclick: () => { run('roll.zoom', { axis: 'both', to: 0 }); paint(); } }, 'Fit')),
+    U.docked && g.settle && h('button', { type: 'button', class: 'pl-b', 'data-k': 'fillwin', 'aria-label': 'Fill the window with the notes', title: 'Fill the window with the notes', onclick: () => g.settle('t' + t + '.p' + k) }, icon('fillwin', 16)),
     choice('Pattern length', [1, 2, 4].map(n => [n, n + (n > 1 ? ' bars' : ' bar')]), p.len / spb, n => run('pattern.len', { value: n * spb })), h('button', { type: 'button', class: 'pl-b', 'data-k': 'double', disabled: !can('pattern.double'), title: 'Twice as long, with the notes again in the second half', onclick: () => run('pattern.double') }, 'Double'), w88 && w88.bar(ctx, tr.mode === 0 && now[0] === 'Pencil'));
   const picked = sel().filter(i => p.notes[i]), one = p.notes[picked[0]], uses = S().sections.filter((_, q) => patAt(q, t) === pi).length;
   const all = (label, f, o) => [h('label', null, label), slider(Object.assign({ id: 'n.' + f, label, value: one[f], max: 100, color: col, set: (v, id) => { run('sel.field', { k: f, value: Math.round(v) }, id); draw(); }, done: () => { paint(); const q = pat().notes[picked[0]]; if (q) hear(q.n, q.v); } }, o))], b = (label, id, args) => h('button', { type: 'button', class: 'pl-b', disabled: !can(id, args), 'data-k': id + (args && (args.every || args.by) ? '.' + (args.every || args.by) : ''), onclick: () => { run(id, args); paint(); } }, label);

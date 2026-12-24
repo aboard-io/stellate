@@ -6848,6 +6848,7 @@
     "roll.zoom": [
       "axis",
       "d",
+      "to",
       "value"
     ],
     "room.another": [

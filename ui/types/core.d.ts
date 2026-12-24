@@ -251,7 +251,7 @@ interface UiState {
     /** the notes copied */
     clip: { notes: Note[]; span: number; drum: boolean } | null;
     band: DragBox | null; lane: number; ltool: number; lline: DragBox | null; mangle: number;
-    zx: number; zy: number; xs: number; lz: number; sub: number; sband: DragBox | null;
+    zoom: Record<'notes' | 'drum', { x: number; y: number }>; xs: number; lz: number; sub: number; sband: DragBox | null;
     /** a SUB's box being moved or resized */
     sedit: { want: SubRect; r: SubRect | null; k: number; drop: number } | null;
     /** the last tap on a note (a double tap) */

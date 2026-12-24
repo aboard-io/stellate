@@ -1,6 +1,6 @@
 // WHAT THE MAP HAS THAT THE SONG'S OWN PAGE HAS NOT (docs/SURFACE.md): the names at the head of each sound, the tools that work on the whole
 // song standing over it, the library in its folders at the left (ui/surface-folders.js), and the manual under that. The song grows to
-// the right and down, so nothing here ever moves. Defines window.S88SurfaceLand: a function of the page's helpers (g), which gives
+// the right and down, so nothing here moves. (On a phone the library is under the song, and the manual under that.) Defines window.S88SurfaceLand: a function of the page's helpers (g), which gives
 // land(w): W is what ui/surface-map.js has laid out, and more is added to it.
 (function () {
 'use strict';
@@ -22,7 +22,7 @@ function songCard(body) {
   h('div', { class: 'acts' }, items.map(q => h('button', { type: 'button', class: 'pl-b', title: q.note || null, onclick: go(q) }, q.label.replace('\u2026', ''))))));
 }
 return function land(w) {
-  const { items, dist, rowY, CH, MOVE, X, songW, busX, H } = w, s = S(), tall = g.tall, add = o => { items.push(o); return o; }, low = CH + 12 + MOVE + 16, [LX, LY, LW, LH] = tall ? [-600, -16000, 13000, 14200] : [-17000, -1500, 14600, 8400], // (on a phone it is over the song, not beside it)
+  const { items, dist, rowY, CH, MOVE, X, songW, busX, H } = w, s = S(), tall = g.tall, add = o => { items.push(o); return o; }, low = CH + 12 + MOVE + 16, [LX, LY0, LW, LH] = tall ? [-600, 0, 13000, 14200] : [-17000, -1500, 14600, 8400],
     end = X.strip.x + X.strip.w;
   // ---- each sound: its head beside its notes, and after its level what is drawn or played as a whole
   const lw = tall ? 190 : 480; let far = end;
@@ -42,6 +42,8 @@ return function land(w) {
   dist.length = 0; const right = busX - 200, bottom = Math.max(...items.filter(i => i.x >= busX).map(i => i.y + i.h));
   dist.push({ id: 'song', name: 'Song', icon: 'pSong', x: -600, y: ty - 40, w: right + 600, h: H - ty + 20 }, { id: 'mix', name: 'Mix', icon: 'pMix', x: busX - 40, y: -640, w: Math.max(w.W, busX + 2600) - busX + 80, h: bottom + 680 },
     { spot: 1, id: 'sound', x: 0, y: low, w: X.colour.x + X.colour.w, h: CH }, { spot: 1, id: 'inserts', x: X.fx.x, y: low, w: end - X.fx.x, h: CH }, { spot: 1, id: 'shared', x: busX, y: 0, w: w.bw, h: bottom }, { spot: 1, id: 'master', x: w.masX, y: w.my, w: w.W - w.masX, h: w.mh });
+  // (on a phone the library is under the song, not beside it, and goes down 2000 at a time, so that a new sound seldom moves it)
+  const LY = tall ? Math.ceil((Math.max(H, bottom) + 400) / 2000) * 2000 : LY0;
   for (const i of items) i.area = i.x >= busX - 40 ? 'mix' : 'song';
   // ---- the library: every shelf a land, at the left, where the song never reaches
   const roots = []; const folder = (n, up, r) => { const it = add({ id: n.id, name: n.name, icon: n.icon, kind: 'folder', shelf: n.shelf, n: n.n, c: n.c || GREY, up, deep: up ? up.deep + 1 : 0, x: r.x, y: r.y, w: r.w, h: r.h, head: r.head, kids: [], leaf: !n.kids, sig: none }); (up ? up.kids : roots).push(it); return it; };
@@ -51,7 +53,7 @@ return function land(w) {
   function place(n, x, y, fw, fh) { const { folders, tiles } = F.lay(n, x, y, fw, fh, { shape }), of = new Map(); for (const r of folders) of.set(r, folder(r.node, r.up && of.get(r.up), r));
     for (const r of tiles) { const up = of.get(r.up), e = r.e, p = patchOf(e); up.kids.push(add({ id: e.id, name: e.name, about: e.about, of: up.name, kind: 'tile', e, up, shelf: up.shelf, icon: p ? SI.ofPatch(p).id : up.shelf === 'genres' ? up.icon : e.icon || up.icon, c: up.c, x: r.x, y: r.y, w: r.w, h: r.h, sig: () => g.near.sig(e) })); } }
   // ---- the manual, under it: a chapter is as wide as it is long, its words in columns
-  let foot = Math.max(H, LY + LH); const book = g.book; if (book) { const HT = 384 * MS, GAP = 10, y0 = (tall ? 0 : LY + LH + 260), all = book.parts.filter(p => p.chapters.length), chapterW = c => (g.chapter(c).cols * 168 + 14) * MS, need = p => p.chapters.reduce((a, c) => a + chapterW(c) + GAP, 0), widest = p => Math.max(420, ...p.chapters.map(c => chapterW(c) + GAP)), PAD = 24, HEAD = 70;
+  let foot = Math.max(H, LY + LH); const book = g.book; if (book) { const HT = 384 * MS, GAP = 10, y0 = LY + LH + 260, all = book.parts.filter(p => p.chapters.length), chapterW = c => (g.chapter(c).cols * 168 + 14) * MS, need = p => p.chapters.reduce((a, c) => a + chapterW(c) + GAP, 0), widest = p => Math.max(420, ...p.chapters.map(c => chapterW(c) + GAP)), PAD = 24, HEAD = 70;
     const top = add({ id: 'manual', name: 'Manual', icon: 'studyCode', kind: 'folder', shelf: 'manual', c: GREY, deep: 0, x: LX, y: y0, w: LW - 170, h: 0, head: 170, n: all.reduce((a, p) => a + p.chapters.length, 0), kids: [], sig: none }); roots.push(top); const full = LW - 250, PG = 50; let sy = y0 + 170;
     /** chapters in lines no wider than W: [[chapter, its width, line, x]] */ const lined = (p, wide) => { let cx = 0, n = 0; return p.chapters.map(c => { const cw = chapterW(c); if (cx && cx + cw > wide + 1) { cx = 0; n++; } const r = [c, cw, n, cx]; cx += cw + GAP; return r; }); }, count = l => l[l.length - 1][2] + 1;
     /** the narrowest a part can be in N lines */ const narrow = (p, n) => { let lo = widest(p), hi = need(p) + GAP; if (count(lined(p, lo)) <= n) return lo; for (let i = 0; i < 16; ++i) { const m = (lo + hi) / 2; if (count(lined(p, m)) <= n) hi = m; else lo = m; } return hi; };
@@ -59,7 +61,7 @@ return function land(w) {
     for (const l of rows) { let n = 1, ws; for (;; ++n) { ws = l.map(p => narrow(p, n) + 2 * PAD); if (ws.reduce((a, b) => a + b, 0) + PG * (l.length - 1) <= full || n > 60) break; } const spare = Math.max(0, full - PG * (l.length - 1) - ws.reduce((a, b) => a + b, 0)) / l.length, fh = HEAD + n * (HT + GAP) + PAD; let sx = LX + 40;
       l.forEach((p, i) => { const bw = ws[i] + spare, f = add({ id: 'part.' + p.id, name: p.title, about: p.about, icon: 'studyCode', kind: 'folder', shelf: 'manual', c: GREY, up: top, deep: 1, n: p.chapters.length, x: sx, y: sy, w: bw, h: fh, head: HEAD, kids: [], leaf: true, sig: none }); top.kids.push(f);
         for (const [c, cw, line, px] of lined(p, bw - 2 * PAD)) { const e = g.chapter(c); f.kids.push(add({ id: 'manual.' + c, name: e.title, about: e.about, of: p.title, kind: 'chapter', ms: MS, e, up: f, c: GREY, x: sx + PAD + px, y: sy + HEAD + line * (HT + GAP), w: cw, h: HT, sig: none })); } sx += bw + PG; }); sy += fh + PG; }
-    top.h = sy - y0; if (tall) { const up = LY - 260 - top.h; (function move(f) { f.y += up; (f.kids || []).forEach(move); })(top); } foot = Math.max(foot, top.y + top.h); }
+    top.h = sy - y0; foot = Math.max(foot, top.y + top.h); }
   for (const r of roots) (function unit(f) { const all = f.kids.map(k => Math.sqrt(k.w * k.h)).sort((a, b) => a - b); f.unit = f.shelf === 'manual' ? (f.leaf ? HTM : 1400) : all[all.length >> 2] || 1; // (by the smaller of them: all can be read when it opens)
     f.kids.forEach(k => { if (k.kids) unit(k); }); })(r);
   return Object.assign(w, { roots, x0: LX - 100, W: dist[1].x + dist[1].w, songEnd: right, top: Math.min(ty, LY, ...roots.map(q => q.y)) - 60, songTop: ty, foot, low });

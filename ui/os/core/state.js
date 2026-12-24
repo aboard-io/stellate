@@ -12,7 +12,7 @@ const SHAPE = {
   page: 'notes', track: 0, pad: 0, op: 0, oct: 0,
   // NOTES: the piano roll, the drum grid, the STEPS. tool 0 DRAW, 1 SELECT, 2 SUB; sel: indexes into the pattern's notes;
   // sub: the SUB whose strip shows (section 19); sband: a SUB being drawn; sedit: a SUB's box being moved or resized
-  roll: { scroll: 48, fscroll: 0, fold: 0, chord: 0, view: 0, tool: 0, snap: 1, sel: [], selKey: '', pat: null, clip: null, band: null, lane: -1, ltool: 0, lline: null, mangle: -1, zx: 0, zy: 0, xs: 0, lz: 0, sub: 0, sband: null, sedit: null, tap: null },
+  roll: { scroll: 48, fscroll: 0, fold: 0, chord: 0, view: 0, tool: 0, snap: 1, sel: [], selKey: '', pat: null, clip: null, band: null, lane: -1, ltool: 0, lline: null, mangle: -1, zoom: { notes: { x: 0, y: 0 }, drum: { x: 0, y: 0 } }, xs: 0, lz: 0, sub: 0, sband: null, sedit: null, tap: null },
   words: { pick: -1 }, // the note whose word is shown (NOTES' WORDS lane and LYRIC: spec 21.x)
   // ARRANGE: tool 0 DRAW, 1 SELECT; zoom 0..2; scroll in bars (fractions while a trackpad glides); follow the playhead
   arrange: { zoom: 1, scroll: 0, follow: 1, manualAt: -1e9, at: 0, view: 0 }, // view 0 ARRANGE, 1 PERFORM (14.3)

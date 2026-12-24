@@ -138,7 +138,7 @@ function focusStudy() {
   if (U.console.open) C.exec('console.open',{});
   if (st.goal?.kind==='pad') U.pad=st.goal.pad;
   if (st.goal) U.roll.fold=0;
-  U.roll.tool=0; U.roll.xs=0; U.roll.zx=0;
+  U.roll.tool=0; U.roll.xs=0; U.roll.zoom={notes:{x:0,y:0},drum:{x:0,y:0}};
   if (C.when('notes.view',{v:steps?1:0})) C.exec('notes.view',{v:steps?1:0});
   const lane=st.actions.find(a=>a.cmd==='lane.set');
   if (lane) C.exec('lane.tab',{j:lane.args.j});

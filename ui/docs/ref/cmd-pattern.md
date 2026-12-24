@@ -1327,13 +1327,11 @@ Table: Arguments of roll.scrollx
 | --- | --- | --- | --- | --- | --- |
 | `by` | whole number | Yes |  |  | The number of steps. A negative number scrolls towards the start. The view stops at either end. |
 
-Needs: a view that is zoomed in along the steps.
-
 ```spl alone
-roll.zoom axis="x" d=1
+roll.zoom axis="x" to=60
 roll.scrollx by=4
-roll.zoom axis="x" d=-1
-# The steps have their first width again.
+roll.zoom axis="x" to=0
+# The steps are as wide as fits again.
 ```
 
 The song does not change.
@@ -1401,24 +1399,25 @@ See also: [`roll.draw`](cmd-pattern.md#roll-draw), [`sub.add`](cmd-select.md#sub
 ## roll.zoom
 
 ```text
-roll.zoom axis=TEXT d=WHOLE
+roll.zoom axis=TEXT [d=WHOLE] [to=NUMBER]
 ```
 
-Makes the steps of the note editor wider or narrower, or its rows taller or shorter.
+Makes the steps of the note editor wider or narrower, or its rows taller or shorter. Notes and drums each keep their own size.
 
 Table: Arguments of roll.zoom
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `axis` | string | Yes | x, y |  | `"x"` for the steps, or `"y"` for the rows. |
-| `d` | whole number | Yes | -1 or 1 |  | 1 zooms in and -1 zooms out. The steps have 3 sizes and the rows have 4. |
+| `axis` | string | Yes | x, y, both |  | `"x"` for the steps, `"y"` for the rows, or `"both"`. |
+| `d` | whole number | No | -1 or 1 |  | 1 zooms in and -1 zooms out, by about a third each time. |
+| `to` | number | No | 0, or 3 to 240 for a step and 7 to 90 for a row |  | The size to have, in pixels. 0 is as large as fits. Without it, `d` says which way to go. |
 
 Errors: `roll.zoom REFUSED` at the largest or the smallest size.
 
 ```spl alone
 roll.zoom axis="x" d=1
-roll.zoom axis="x" d=-1
-# The steps have their first width again.
+roll.zoom axis="both" to=0
+# Steps and rows are as large as fits again.
 ```
 
 The song does not change.

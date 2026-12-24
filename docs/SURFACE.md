@@ -40,8 +40,16 @@ level, then the instrument, its voices, and the rest of its settings. The shared
 song stand the song itself (name, tempo, key, files) and what works on all of it: writing, chords, tuning, score, remix, decks,
 export, Perform.
 
-The library is to the left of the song, and the manual under it. (On a phone both are over the song.) They are at fixed places
-that depend on what there is and not on the song, so nothing moves when a song is opened.
+The library is to the left of the song, and the manual under it. (On a phone the song is at the top, the library under it, and the manual under that.) Beside the song they are at fixed
+places that depend on what there is and not on the song, so nothing moves when a song is opened. Under it, they start at the next
+multiple of 2000 below the song, so a new sound seldom moves them.
+
+**What is worked in snaps.** Notes, chords, video, the desk, rooms, studios and racks are not used at whatever size the eye has them.
+Pressed, or come near to, one grows from where it stands to fill the window under the bar, at its normal size, and stays (`snap`,
+`open1` in `ui/surface.js`). In it a finger or the wheel scrolls and nothing zooms. **Close**, Escape or a big pinch goes back out: fingers
+less than half as far apart as they were, or as much on a trackpad. A smaller pinch gives a little and comes back. In the notes a tap does
+what the tool does, a finger that moves scrolls, and one held still first drags. The size of the notes is set by the buttons.
+Cards of controls, for a sound or an effect, stay on the plane.
 
 **Folders.** The library is folders in folders, each as large as what it holds asks for, and none a list of more than 14
 (`ui/surface-folders.js`). Sounds are by how they are made: modelled instruments first, then voices, analogue, FM, wavetable and on to
@@ -56,7 +64,7 @@ the mix do the same.
 | A folder | It fills the window |
 | A genre, a song | It is the song, and you are at it. Undo brings the last one back |
 | A sound, a kit, an effect | You are at it and hear it. All its controls are in it, on a copy of its own (`ui/surface-near.js`), until **Put it on Pad** |
-| A studio, a rack, a lesson, a script | It runs where it stands. One is alive at a time: the one looked at |
+| Notes, chords, video, the desk, a studio, a rack, a lesson, a script | It snaps to the window (below). One is open at a time |
 | A command | It is done. One that wants a word has a place to write it |
 | A picture | It is in the video |
 

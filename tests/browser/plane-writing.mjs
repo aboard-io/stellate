@@ -29,6 +29,6 @@ try {
 
   // Sound: the envelope drawn, a route added and taken away
   await p.evaluate(() => { const g = window.S88Surface.page.g; g.U.tab = 'sound'; g.paint(); }); await wait(300); const patch = () => p.evaluate(a => JSON.parse(JSON.stringify(window.S88.song.tracks[a.t].patch)), at), was = await patch(); await tap(`openenv${at.t}`); await tap('shape:bounce'); const bent = await patch(); assert.ok(bent.ops.some(o => o.env && o.env.pts && o.env.pts.length > 3)); await K('envelope').focus(); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowUp'); assert.notDeepEqual((await patch()).ops, bent.ops, 'by the keys too');
-  await tap('addroute'); await p.locator('.pl-pop').getByRole('menuitem', { name: 'Filter', exact: true }).click(); await p.locator('.pl-pop').getByRole('menuitem', { name: 'Resonance' }).click(); const on = m => (m.mod || []).filter(r => r.src).length; assert.equal(on(await patch()), on(was) + 1); assert.ok((await patch()).mod.some(r => r.dst === 'RESONANCE' && r.src === 2));
+  await tap('addroute'); await p.locator('.pl-pop').getByRole('menuitem', { name: 'Filter', exact: true }).click(); await p.locator('.pl-pop').getByRole('menuitem', { name: 'Resonance', exact: true }).click(); const on = m => (m.mod || []).filter(r => r.src).length; assert.equal(on(await patch()), on(was) + 1); assert.ok((await patch()).mod.some(r => r.dst === 'RESONANCE' && r.src === 2));
   assert.deepEqual(errs, []); console.log('plane-writing: ok');
 } finally { await b.close(); }

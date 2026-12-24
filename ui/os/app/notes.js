@@ -221,7 +221,11 @@ A.laneShapeChoices = SHAPES.map((label,i)=>({
   hint:['Hold','Slide','Round','Climb','Decay'][i],tip:SHAPE_TIPS[label]
 }));
  // (the tests read the curve the screen draws)
-const ZX = [1, 2, 4], ROWH = [9, 12, 16, 22];
+// THE NOTE EDITOR'S ZOOM: how many pixels a step and a row are, for notes and for drums. 0: as fits (A.rollFit is what that comes to,
+// said by the page that draws it: ui/daw-notes.js)
+const ZOOM = /** @type {{ x: [number, number], y: [number, number] }} */ ({ x: [3, 240], y: [7, 90] }); A.rollFit = { x: 14, y: 15, least: 3 };
+const zoomKept = (/** @type {CommandCtx} */ c) => U.roll.zoom[c.drum ? 'drum' : 'notes'], zoomAxes = (/** @type {{ axis?: string }} */ a) => /** @type {('x' | 'y')[]} */ (a.axis === 'both' ? ['x', 'y'] : a.axis === 'x' || a.axis === 'y' ? [a.axis] : []);
+const zoomTo = (/** @type {CommandCtx} */ c, /** @type {{ to?: number, d?: number }} */ a, /** @type {'x' | 'y'} */ k) => { if (a.to != null) return a.to > 0 ? clamp(a.to, ...ZOOM[k]) : 0; const was = zoomKept(c)[k] || A.rollFit[k]; return clamp(was * Math.pow(1.3, a.d || 0), k === 'x' ? Math.max(ZOOM.x[0], Math.min(was, A.rollFit.least)) : ZOOM.y[0], ZOOM[k][1]); };
 const LP = (/** @type {CommandCtx} */ c) => /** @type {Path} */ ( ['tracks', c.t, 'patterns', c.p, 'lanes']);
 const MP = (/** @type {CommandCtx} */ c) => /** @type {Path} */ ( ['tracks', c.t, 'patterns', c.p, 'mangles']);
 const S3 = window.S88Schema;
@@ -693,11 +697,11 @@ C.defs('notes', [
     gen: (c, r) => { const x = mArgs(c, r); if (!x) return null; const d = D.mangleDef(c.pat.mangles[x.i].type); if (!d || !d.p.length) return null; const [k, , kind, lo, hi] = d.p[rnd(r, d.p.length)]; return Object.assign(x, { k, value: kind === 'n' ? lo + rnd(r, hi - lo + 1) : kind === 'o' ? rnd(r, D.optsOf(lo).length) : 'SONG' }); },
     run: (c, a) => { const m = mlist(c, a)[a.i], d = D.mangleDef(m.type), q = d && d.p.find(x => x[0] === a.k); let v = a.value; if (q && q[2] === 'n') v = clamp(Math.round(v), q[3], q[4]); if (q && q[2] === 'o') v = clamp(v | 0, 0, D.optsOf(q[3]).length - 1);
       return (m.p || {})[a.k] === v ? [] : [O.set(ML(c, a).concat(a.i, 'p'), Object.assign({}, m.p, { [a.k]: v }))]; } },
-  { id: 'roll.zoom', args: { axis: 'str', d: 'int' }, label: 'ZOOM', icon: (c, a) => a.axis === 'y' ? (a.d < 0 ? 'rowShorten' : 'rowHeighten') : (a.d < 0 ? 'stepNarrow' : 'stepWiden'), when: (c, a) => a.axis === 'y' ? U.roll.zy + a.d >= 0 && U.roll.zy + a.d < ROWH.length : U.roll.zx + a.d >= 0 && U.roll.zx + a.d < ZX.length,
-    tip: (c, a) => (a.axis === 'y' ? (a.d < 0 ? 'Shorter rows' : 'Taller rows') : (a.d < 0 ? 'Zoom out: more steps' : 'Zoom in: wider steps')) + '', gen: (c, r) => ({ axis: r() < 0.5 ? 'x' : 'y', d: r() < 0.5 ? -1 : 1 }),
-    run: (c, a) => { if (a.axis === 'y') U.roll.zy = clamp(U.roll.zy + a.d, 0, ROWH.length - 1); else { U.roll.zx = clamp(U.roll.zx + a.d, 0, ZX.length - 1); U.roll.xs = clamp(U.roll.xs, 0, Math.max(0, c.pat.len - Math.ceil(c.pat.len / ZX[U.roll.zx]))); } } },
+  { id: 'roll.zoom', args: { axis: 'str', d: 'int?', to: 'num?' }, label: 'ZOOM', icon: (c, a) => a.axis === 'y' ? (a.d < 0 ? 'rowShorten' : 'rowHeighten') : (a.d < 0 ? 'stepNarrow' : 'stepWiden'), when: (c, a) => a.to != null ? zoomAxes(a).length > 0 && a.to >= 0 : zoomAxes(a).some(k => Math.abs(zoomTo(c, a, k) - (zoomKept(c)[k] || A.rollFit[k])) > 0.01),
+    whyNot: (c, a) => a.d > 0 ? 'Zoomed in all the way' : 'Zoomed out all the way', tip: (c, a) => a.to === 0 ? 'As large as fits' : a.axis === 'y' ? (a.d < 0 ? 'Shorter rows' : 'Taller rows') : (a.d < 0 ? 'Zoom out: more steps' : 'Zoom in: wider steps'), gen: (c, r) => ({ axis: ['x', 'y', 'both'][rnd(r, 3)], d: r() < 0.5 ? -1 : 1 }),
+    run: (c, a) => { for (const k of zoomAxes(a)) zoomKept(c)[k] = zoomTo(c, a, k); } },
   { id: 'lane.zoom', args: { d: 'int' }, label: 'LANE HEIGHT', icon: (c, a) => a.d < 0 ? 'rowShorten' : 'rowHeighten', when: (c, a) => (U.roll.lz | 0) + a.d >= 0 && (U.roll.lz | 0) + a.d <= 2, tip: (c, a) => a.d < 0 ? 'Shorter lanes' : 'Taller lanes', gen: (c, r) => ({ d: r() < 0.5 ? -1 : 1 }), run: (c, a) => { U.roll.lz = clamp((U.roll.lz | 0) + a.d, 0, 2); } },
-  { id: 'roll.scrollx', needs: () => U.roll.zx > 0 ? null : ['roll.zoom', { axis: 'x', d: 1 }], args: { by: 'int' }, label: 'SCROLL THE STEPS', icon: 'right', when: () => U.roll.zx > 0, tip: 'Scroll along the pattern', gen: (c, r) => ({ by: rnd(r, 9) - 4 }), run: (c, a) => { const len=E.gridLength(c.pat,c.drum); U.roll.xs = clamp(U.roll.xs + a.by, 0, Math.max(0, len - Math.ceil(len / ZX[U.roll.zx]))); } },
+  { id: 'roll.scrollx', args: { by: 'int' }, label: 'SCROLL THE STEPS', icon: 'right', tip: 'Scroll along the pattern', gen: (c, r) => ({ by: rnd(r, 9) - 4 }), run: (c, a) => { U.roll.xs = clamp(U.roll.xs + a.by, 0, Math.max(0, E.gridLength(c.pat, c.drum) - 1)); } },
   { id: 'sel.split', needs: selNeeds, args: {}, writes: ['tracks.*.patterns'], label: 'SPLIT', icon: 'noteSplit', requires: ['notes.sel', '!drum'], tip: 'Split each selected note in two', gen: () => ({}), run: c => { const idx = sel(c), n0 = c.pat.notes.length; return A.selectAfterEdit(c, E.splitNotes(c.s, c.t, c.p, idx, 2), idx.concat(idx.filter(i => NL(c.pat.notes[i]) >= 2).map((_, k) => n0 + k))); } },
   { id: 'sel.join', needs: c => { if (!c.drum) return selNeeds(c); const t = c.s.tracks.findIndex(x => x.mode !== 3 && x.mode !== 4); return t >= 0 ? /** @type {[string, object]} */ (['track.select', { t }]) : null; }, args: {}, label: 'JOIN', icon: 'noteJoin', when: c => sel(c).length > 1 && !c.drum, tip: 'Join touching notes of the same pitch', gen: () => ({}), run: c => { const idx = sel(c); U.roll.sel = []; return E.joinNotes(c.s, c.t, c.p, idx); } },
 ]);
@@ -938,5 +942,5 @@ A.readNotes = (notes,s) => {
 };
 // what the page's drawing reads
 /** @type {NotesParts} */
-A.notesParts = { BLACK, audition, rnd, selKey, sel, SHAPES, shapedAt, heldVals, ZX, ROWH, mangleDsts, dstLabel, laneName, onOp, ML, opOk, mlist, mmax, mmode, mselGet, mselSet, at0, ghostNotes, subsOf, subK, LETTER, subName, SUB_TIP, playingVar, topOf, GRIP, subWant, subGesture, grooveItems, boxStart, boxMove, selDrag, drawPitches, drawHint, rollProgression, chordRows, rowsOf, scrollRoll };
+A.notesParts = { BLACK, audition, rnd, selKey, sel, SHAPES, shapedAt, heldVals, mangleDsts, dstLabel, laneName, onOp, ML, opOk, mlist, mmax, mmode, mselGet, mselSet, at0, ghostNotes, subsOf, subK, LETTER, subName, SUB_TIP, playingVar, topOf, GRIP, subWant, subGesture, grooveItems, boxStart, boxMove, selDrag, drawPitches, drawHint, rollProgression, chordRows, rowsOf, scrollRoll };
 })();

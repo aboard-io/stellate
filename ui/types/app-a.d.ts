@@ -577,7 +577,6 @@ interface NotesParts {
   SHAPES: string[];
   shapedAt: LaneShapedAt;
   heldVals(vals: number[], loop?:boolean): (number | null)[];
-  ZX: number[]; ROWH: number[];
   mangleDsts(c: CommandCtx): string[];
   dstLabel(c: CommandCtx, dst: string | null | undefined): string;
   laneName(c: CommandCtx, j: number): string;
@@ -614,6 +613,8 @@ interface NotesParts {
 }
 
 interface S88AppApi {
+  /** the note editor: how many pixels a step and a row are when nothing is set, and the least a step can be */
+  rollFit: { x: number; y: number; least: number };
   /** the command that puts a value at a place in the song, and a change made by it (os/app/shell.js) */
   /** what clip.set takes: each setting's range, or how it is kept */
   CLIP_SETTINGS: Record<string, [number, number] | 'text' | 'word' | 'list'>;
