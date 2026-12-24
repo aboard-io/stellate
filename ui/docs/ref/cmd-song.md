@@ -612,7 +612,7 @@ See also: [`track.level`](cmd-track.md#track-level), [Mixing](../mixing.md).
 ## song.meter
 
 ```text
-song.meter [den=WHOLE] [num=WHOLE]
+song.meter [den=WHOLE] [num=WHOLE] [groups=LIST] [unmetered=WHOLE] [cycleName=TEXT]
 ```
 
 Sets the time signature: how many beats a bar has, and which note is one beat.
@@ -623,6 +623,9 @@ Table: Arguments of song.meter
 | --- | --- | --- | --- | --- | --- |
 | `den` | whole number | No | 1, 2, 4, 8 or 16 |  | The note that is one beat: 1 is a whole note, 4 a quarter and 8 an eighth. |
 | `num` | whole number | No | 1 to 32 |  | The beats in a bar. |
+| `groups` | list | No |  |  | How the beats are grouped, as in `[3, 2, 2]`. They must add up to `num`, or give `num` when it is left out. `[]` takes the groups away. Another number of beats takes them away too. |
+| `unmetered` | whole number | No |  |  | 1 is no meter: the notes have no strong and weak beats. 0 counts them. |
+| `cycleName` | string | No |  |  | A name for the cycle, such as `"Rupak"`, up to 24 characters. |
 
 Changes: the field `meter` of the song.
 

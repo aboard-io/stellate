@@ -47,9 +47,21 @@ struct NoteTime { double start = 0, len = 0; float lead = -1; };
 // note's lead), the sustained vowel stretched to the note's end less its closing consonants. Starts in ms from 0.
 std::vector<SungEvent> timeStream(const std::vector<std::vector<SungEvent>>& perNote, const std::vector<NoteTime>& notes, float rate = 100);
 
-enum Lang { LANG_EN = 0, LANG_LA = 1, LANG_JA = 2 };
-int langFromName(const std::string& s); // "EN" "LA" "JA" (anything else: EN)
-extern const char* const LANG_NAMES[3];
+enum Lang {
+    LANG_EN = 0,
+    LANG_LA = 1,
+    LANG_JA = 2,
+    LANG_ES = 3,
+    LANG_KO = 4,
+    LANG_FR = 5,
+    LANG_DE = 6,
+    LANG_IT = 7,
+    LANG_PT = 8,
+    LANG_IPA = 9,
+    LANG_COUNT
+};
+int langFromName(const std::string& s); // "EN" "LA" "JA" "ES" "KO" "FR" "DE" "IT" "PT" "IPA" (anything else: EN)
+extern const char* const LANG_NAMES[LANG_COUNT];
 
 using Exceptions = std::map<std::string, std::string>; // a word (lower case) -> ARPAbet ("HH AH0 L OW1")
 

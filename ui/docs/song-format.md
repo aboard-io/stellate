@@ -314,7 +314,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `place` | object | none | The place of the track around the listener: see [Place](#place) |
 | `role` | AUTO, DRUMS, BASS, LEAD, VOICE, PAD, KEYS, OTHER | `AUTO` | What the automatic mixer takes the track for |
 | `sounds` | list, 0 to 15 objects | empty | More sounds that a section can choose: see [Track sound](#track-sound) |
-| `lang` | EN, LA, JA | `EN` | The language of the words: English, Latin or Japanese |
+| `lang` | EN, LA, JA, ES, KO, FR, DE, IT, PT, IPA | `EN` | The language of the words: English, Latin or Japanese |
 | `wordsFrom` | whole number, -1 to 15 | -1 | The track whose words this track sings. -1 is its own |
 | `playsInto` | whole number, -1 to 15 | -1 | The track whose instrument this track's notes play. -1 is its own. In a script, the name of the track works too |
 | `eq` | object | none | The equalizer: see [Equalizer](#equalizer) |

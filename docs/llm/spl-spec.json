@@ -7478,6 +7478,9 @@
     "song.meter": [
       "den",
       "num",
+      "groups",
+      "unmetered",
+      "cycleName",
       "value"
     ],
     "song.mode": [

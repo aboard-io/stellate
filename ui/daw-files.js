@@ -9,6 +9,7 @@
 (function () {
 'use strict';
 const M = window.S88, L = window.S88L, O = window.S88Ops;
+const I18n = () => window.S88I18n, KM = () => window.S88Keymaps, trT = (k, fb) => I18n() ? I18n().t(k) : fb;
 const need = (...f) => window.S88Rooms.need(...f);
 const put = (g, song, name) => { g.openSong(song, name); g.say(g.nice(M.song.name) + ' is open. Undo brings the last one back'); };
 const isSound = f => /\.(wav|wave|aiff?|aifc|flac|mp3|m4a|aac|ogg|oga|opus|webm|caf)$/i.test(f.name || '') || /^audio\/(?!.*midi?$)/.test(f.type || '');
@@ -94,10 +95,42 @@ async function link(g, hash) {
     g.edit([O.set(['tracks', t, 'patch'], p.patch), O.set(['tracks', t, 'vecOn'], p.vecOn ? 1 : 0), ...['vecX', 'vecY', 'vecOrbit'].map(k => O.set(['tracks', t, k], p[k]))], 'OPEN A SOUND'); g.say(g.nice(p.name) + ' is on ' + g.nice(M.song.tracks[t].name)); return true;
   } catch (e) { g.say('That link has no song in it'); return true; }
 }
-const items = (g, el) => [
-  { label: 'New song', go: () => { g.openSong(g.blankSong()); g.U.tab = 'notes'; g.U.shut = false; g.paint(); } }, { label: 'Write a new song\u2026', note: 'a genre, or your idea', go: () => g.enter('room:compose') }, { label: 'Open\u2026', note: 'yours, and others', go: () => g.find('songs') }, { label: 'Open a file\u2026', go: () => choose(g) }, '-',
-  { label: 'Keep a copy', note: 'in this browser', go: () => keepIt(g) }, { label: 'Rename\u2026', go: () => g.ask(el, 'Song name', g.nice(M.song.name), v => g.edit([O.set(['name'], v)], 'RENAME SONG')) }, '-',
-  { label: 'Export\u2026', note: 'sound, notes, video', go: () => g.enter('room:export') }, { label: 'Save as a disk', note: 'a picture with the song in it', go: () => save(g) }, { label: 'Copy a link', note: 'the song is in it', go: () => share(g) }];
+const items = (g, el) => {
+  const i18n = I18n(), km = KM(), P = window.S88Plain;
+  const langMenu = () => P.menu(el, [{ head: trT('songMenu.language', 'Language') }, ...(i18n ? i18n.SUPPORTED : ['en']).map(code => ({
+    label: i18n ? i18n.LANG_LABELS[code] : code,
+    note: code.toUpperCase(),
+    on: !!i18n && i18n.lang() === code,
+    go: async () => { if (i18n) { await i18n.setLang(code); if (g.paint) g.paint(); } },
+  }))], { label: trT('songMenu.language', 'Language') });
+  const noteMenu = () => P.menu(el, [{ head: trT('songMenu.noteNaming', 'Note names') }, ...(i18n ? i18n.NOTE_SYSTEMS : ['cde']).map(sys => ({
+    label: i18n ? i18n.NOTE_SYSTEM_LABELS[sys] : sys,
+    on: !!i18n && i18n.noteSystem() === sys,
+    go: () => { if (i18n) { i18n.setNoteSystem(sys); if (g.paint) g.paint(); } },
+  }))], { label: trT('songMenu.noteNaming', 'Note names') });
+  const keymapMenu = () => P.menu(el, [{ head: trT('songMenu.shortcuts', 'Shortcuts') }, ...(km ? km.PRESET_NAMES : ['stellate']).map(name => ({
+    label: trT('songMenu.keymap.' + name, name[0].toUpperCase() + name.slice(1)),
+    on: !!km && km.preset() === name,
+    go: () => { if (km) { km.setPreset(name); if (g.say) g.say(trT('songMenu.keymap.' + name, name)); } },
+  })), ...(km && Object.keys(km.overrides()).length ? ['-', { label: trT('songMenu.resetShortcuts', 'Reset custom shortcuts'), go: () => km.clearOverrides() }] : [])], { label: trT('songMenu.shortcuts', 'Shortcuts') });
+  return [
+    { label: trT('songMenu.newSong', 'New song'), go: () => { g.openSong(g.blankSong()); g.U.tab = 'notes'; g.U.shut = false; g.paint(); } },
+    { label: trT('songMenu.writeNewSong', 'Write a new song\u2026'), note: trT('songMenu.writeNewSongNote', 'a genre, or your idea'), go: () => g.enter('room:compose') },
+    { label: trT('songMenu.open', 'Open\u2026'), note: trT('songMenu.openNote', 'yours, and others'), go: () => g.find('songs') },
+    { label: trT('songMenu.openFile', 'Open a file\u2026'), go: () => choose(g) },
+    '-',
+    { label: trT('songMenu.keepCopy', 'Keep a copy'), note: trT('songMenu.keepCopyNote', 'in this browser'), go: () => keepIt(g) },
+    { label: trT('songMenu.rename', 'Rename\u2026'), go: () => g.ask(el, 'Song name', g.nice(M.song.name), v => g.edit([O.set(['name'], v)], 'RENAME SONG')) },
+    '-',
+    { label: trT('songMenu.export', 'Export\u2026'), note: trT('songMenu.exportNote', 'sound, notes, video'), go: () => g.enter('room:export') },
+    { label: trT('songMenu.saveDisk', 'Save as a disk'), note: trT('songMenu.saveDiskNote', 'a picture with the song in it'), go: () => save(g) },
+    { label: trT('songMenu.copyLink', 'Copy a link'), note: trT('songMenu.copyLinkNote', 'the song is in it'), go: () => share(g) },
+    '-',
+    { label: trT('songMenu.language', 'Language\u2026'), note: i18n ? i18n.LANG_LABELS[i18n.lang()] : 'English', go: langMenu },
+    { label: trT('songMenu.noteNaming', 'Note names\u2026'), note: i18n ? i18n.NOTE_SYSTEM_LABELS[i18n.noteSystem()] : 'C D E', go: noteMenu },
+    { label: trT('songMenu.shortcuts', 'Shortcuts\u2026'), note: km ? trT('songMenu.keymap.' + km.preset(), km.preset()) : 'Stellate', go: keymapMenu },
+  ];
+};
 const page = () => { const V = window.S88Surface; return V && V.ready ? V.page.g : null; };
 addEventListener('dragover', e => { const d = e.dataTransfer, g = page(); if (e.defaultPrevented) return unmark(); if (!d || ![...d.types].includes('Files')) return; e.preventDefault(); if (!g || !soundHeld(d)) return unmark(); d.dropEffect = 'copy'; show(g, e); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) unmark(); });

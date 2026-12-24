@@ -222,7 +222,8 @@
     "S88LabTakes",
     "S88OpticalLab",
     "S88LabBenches",
-    "S88LifePlay"
+    "S88LifePlay",
+    "S88PhonemesI18n"
    ],
    "uses": [
     "engine",
@@ -279,7 +280,8 @@
     "png.js",
     "fm.js",
     "instrument.js",
-    "lib.js"
+    "lib.js",
+    "phonemes-i18n.js"
    ]
   },
   {
