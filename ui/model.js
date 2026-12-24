@@ -1249,7 +1249,7 @@ M.wavFloats = wavFloats;
 M.loadLibrary = async (base = '') => {
   // (on the native machine the sound chips load their own, a line of the machine's: this is the screen's copy)
   const native = !!(window.S88Web && window.S88Web.native);
-  BOOT.begin('samples', native ? 'SAMPLES, CPU A' : 'SAMPLE ROM', { icon: 'bt:srom' });
+  BOOT.begin('samples', native ? 'SAMPLES, CPU A' : 'SAMPLE ROM');
   let lib = null;
   try {
     const meta = /** @type {SampleMeta[]} */ (JSON.parse(await M.bankIndex('samples.json',base)));
@@ -1360,7 +1360,7 @@ M.tableBytes = (base = '') => {
   return tables ??= read().catch(e => { tables = undefined; throw e; });
 };
 M.loadTables = async (base = '') => {
-  BOOT.begin('tables', window.S88Web && window.S88Web.native ? 'TABLES, CPU A' : 'WAVETABLE ROM', { icon: 'bt:trom' });
+  BOOT.begin('tables', window.S88Web && window.S88Web.native ? 'TABLES, CPU A' : 'WAVETABLE ROM');
   try {
     const meta = /** @type {TableMeta[]} */ (JSON.parse(await M.bankIndex('tables.json',base)));
     const buf = await M.tableBytes(base), pcm = wavFloats(buf);

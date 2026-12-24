@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <title>ex:band</title>
-  <rect x="2.5" y="2.5" width="19" height="19" rx="2.5" fill="currentColor"/>
-  <polyline points="6 16 10 8 14 13 18 6" stroke-width="1" style="stroke:var(--accent,#fb3)"/>
-  <circle cx="6" cy="16" r="1.5" stroke="none" style="fill:var(--accent,#fb3)"/>
-  <circle cx="10" cy="8" r="1.5" stroke="none" style="fill:var(--accent,#fb3)"/>
-  <circle cx="14" cy="13" r="1.5" stroke="none" style="fill:var(--accent,#fb3)"/>
-  <circle cx="18" cy="6" r="1.5" stroke="none" style="fill:var(--accent,#fb3)"/>
-</svg>

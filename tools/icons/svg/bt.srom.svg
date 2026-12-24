@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <title>bt:srom</title>
-  <path d="M4 3h16v12l-2 2v4H6v-4l-2-2z" style="fill:var(--accent,#888)"/>
-  <path d="M7 9c1.5-3 3-3 5 0s3.5 3 5 0"/>
-</svg>

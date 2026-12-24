@@ -94,9 +94,7 @@ The rule: every icon is a **thing**, not a squiggle. Before drawing, answer "wha
 | Icon | The thing |
 | --- | --- |
 | `studyMap` | a practice chart with the centre exercise filled in |
-| `studyNext` | next step |
 | `studyBack` | previous step |
-| `studyAgain` | repeat this step |
 | `studyNotes` | two joined notes for editing the phrase |
 | `studyCode` | angle brackets around the source |
 | `studyLeave` | an arrow through an open door |
@@ -131,7 +129,6 @@ The rule: every icon is a **thing**, not a squiggle. Before drawing, answer "wha
 | `dice` | a die showing five: at random |
 | `bake` | a loaf of bread: bake into notes |
 | `fill` | two drumsticks over a drum: a fill |
-| `more16` | three dots: there is more |
 | `smartmix` | a fader and a spark over it: the mix set by itself |
 | `eqBands` | three frequency bands at different levels for the equalizer |
 | `quarterTurn` | a bent arrow turning a drawing clockwise |
@@ -307,7 +304,6 @@ The rule: every icon is a **thing**, not a squiggle. Before drawing, answer "wha
 | Icon | The thing |
 | --- | --- |
 | `oMANGLE` | a laundry mangle: the notes fed through its rollers come out changed (small) |
-| `T_MANGLE` | a laundry mangle: the notes fed through its rollers come out changed |
 | `oOSC` | a scope showing a sine: the oscillator (small) |
 | `T_OSC` | one turn of a sine: the oscillator |
 | `oPD` | a scope with its sine bent: phase distortion (small) |
@@ -322,9 +318,7 @@ The rule: every icon is a **thing**, not a squiggle. Before drawing, answer "wha
 | `T_SAMPLE` | a cassette: a recording |
 | `oVOICE` | a singer in profile, hair swept back, mouth open on a note (small) |
 | `T_VOICE` | a microphone: a singer or a speaker |
-| `oDRUM` | a snare drum and its sticks (small) |
 | `T_DRUM` | a drum |
-| `oOFF` | an empty socket: nothing plugged in (small) |
 | `T_OFF` | an empty socket: nothing plugged in |
 | `T_PHYS` | a tuning fork, sounding: a body blown, bowed or struck |
 | `T_ADD` | partials, each lower than the last: additive |
@@ -344,7 +338,6 @@ The rule: every icon is a **thing**, not a squiggle. Before drawing, answer "wha
 | `T_STRUCK` | tuned bars and a mallet: a struck keyboard, a bar or a bell, modelled |
 | `T_WILD` | a loudhailer: people, birds, machines and strange bodies |
 | `T_AUDIO` | a waveform: recordings on the timeline |
-| `T_STUDIO` | three faders: a studio played as an instrument |
 | `T_RACK` | modules in a rack, and one cable |
 | `T_NET` | parts joined every way: anything playing anything |
 
@@ -353,17 +346,13 @@ The rule: every icon is a **thing**, not a squiggle. Before drawing, answer "wha
 | Icon | The thing |
 | --- | --- |
 | `pencil16` | a yellow pencil: exactly where you draw |
-| `eraser16` | an eraser, pink with a blue sleeve, seen from above the front: rub it out |
 | `smooth16` | a paintbrush: draws and softens |
 | `step16` | a flight of steps: a stepped wave |
 | `bullseye16` | a red and white target: aim the automorph |
 | `bullseye` | a red and white target: aim at a frame |
-| `rotate16` | an arrow going round: turn the cube |
 | `cube16` | a cube: the frames in three dimensions |
 | `waterfall16` | three waves one behind the other on a screen: the 3D view |
 | `grid16` | four small waves on a screen in a grid: the frames laid flat, the GRID view |
-| `morph16` | an arrow into a frame: morph to here |
-| `opentable` | the wavetable cube and an arrow out of it: open the table |
 | `fx:HALL 16` | twin towers and a vaulted door |
 
 ## Effects: inserts and sends
@@ -466,66 +455,21 @@ The rule: every icon is a **thing**, not a squiggle. Before drawing, answer "wha
 | Icon | The thing |
 | --- | --- |
 | `mg:EUCLID` | five beads spaced evenly round a ring: a Euclidean rhythm |
-| `mg:GROOVE` | a black record, its grooves catching the light: the groove of a genre |
-| `mg:ARP` | a harp: the notes of a chord one at a time |
-| `mg:PROGRESSION` | a row of chord cards: a progression |
-| `mg:ACID` | the acid smiley: an acid line |
-| `mg:THEME` | a songbird: a theme to sing over the chords |
-| `mg:FOLLOW` | notes riding the chord line: transposes the notes to follow the chords |
-| `mg:SCALE` | a magnet: snaps the notes to the scale |
-| `mg:CHORD` | the chord: each note becomes a chord |
 | `mg:HARMONY` | two bells ringing together: a second voice a third away |
 | `mg:STRUM` | a plectrum: the chord strummed |
-| `mg:OCTAVE` | a ladder: up and down the octaves |
-| `mg:SLIDE` | the playground slide: slides and accents, acid style |
-| `mg:VELOCITY` | a hammer: how hard each note is struck |
-| `mg:HUMANIZE` | a person: loosened, like a human plays |
-| `mg:THIN` | scissors: drops notes at random |
-| `mg:ROLL` | two drumsticks side by side: notes into rolls |
 | `mg:ECHO` | a bouncing ball, each bounce smaller: notes echoed as notes |
-| `mg:DEVELOP` | a seedling in its pot: the theme develops |
 
 ## Other
 
 | Icon | The thing |
 | --- | --- |
 | `singer` | a singer, head and shoulders, mouth open on a note: one voice of the choir (the shirt takes the accent, the track colour) |
-| `bt:chip` | a chip on its legs: a part of the machine |
-| `bt:isd` | a sound chip: its label striped in the track colours |
 | `bt:dsp` | an effects chip: a wave on its label |
-| `bt:mxa` | a mixing chip: three faders on its label |
-| `bt:vse` | a video chip: colour bars on its label |
-| `bt:cpu` | the 68000: a long chip with many legs (CPU A and CPU B) |
-| `bt:vdp` | the VDP-88: a monitor with a picture on it |
-| `bt:io` | the IO-88: a MIDI socket, five pins round a hole |
-| `bt:fdc` | the FDC-88: a 3.5-inch drive, its slot, its button and its lamp |
-| `bt:engine` | the engine: an expansion card, its chips and its gold fingers |
-| `bt:audio` | the audio out: a loudspeaker in its cabinet |
-| `bt:srom` | the sample ROM: a cartridge with a sound wave on its label |
-| `bt:trom` | the wavetable ROM: a cartridge with three waves stacked on its label |
-| `bt:os` | the system disk, a blue floppy labelled with the badge |
-| `bt:song` | a song: a red floppy with a note on its label |
-| `bt:sounds` | the sounds and kits: a row of piano keys |
-| `bt:effects` | the effects: a stomp box, its footswitch and its lamp |
-| `bt:grooves` | the grooves: a grid of steps, some lit |
-| `bt:boot` | the start-up screen: a monitor showing the badge, its eight bars |
-| `ex:voice` | VOICE: a studio microphone, its silver grille banded, on its stand |
-| `ex:table` | TABLE: wave cards fanned out, a wave on the front one |
-| `ex:cube` | CUBE: the wavetable cube, its lattice of frames at the corners |
-| `ex:subs` | SUBS: a box inside a box inside a box, a pattern within a pattern |
-| `ex:mangles` | MANGLES: a laundry mangle, two rollers in a frame and the crank to turn them |
-| `ex:chords` | CHORDS: three note heads on one stem, on the staff (the CHORDS page's own icon) |
-| `ex:remix` | TRANSITION: a record on a turntable, the arm across it |
-| `ex:smart` | SMART MIX: three faders set by themselves, a spark over them |
-| `ex:band` | BAND: a constellation on the night sky, its stars joined |
 | `ex:midi` | MIDI: a five-pin plug on its cable |
-| `ex:floppy` | FLOPPY: a disk with a picture on its label, a song as a PNG |
 | `driver` | a tracker's table on a screen, rows of numbers, the row playing lit, for the chip music driver |
 | `padmute` | a drum pad struck through in red: this pad muted |
 | `lowcut` | the high-pass curve on a screen, the lows rolled off: LOW CUT |
 | `budget` | a strip of slots, most of them taken: the chip budget |
-| `windowClose` | close this view |
-| `allColumns` | show every section in columns |
 | `stepNarrow` | narrower steps |
 | `stepWiden` | wider steps |
 | `rowShorten` | shorter rows |
@@ -542,27 +486,6 @@ The rule: every icon is a **thing**, not a squiggle. Before drawing, answer "wha
 | `clipMirror` | a picture reflected about the centre |
 | `clipSpin` | two reverse triangles for backspin |
 | `clipBounce` | two play arrows facing one another |
-| `clipEnd` | an arrow pointing to the cut at the end of a clip |
 | `clipAdvance` | step forward from the start mark |
 | `clipRetreat` | step back from the end mark |
 | `clipTrade` | arrows trading sides |
-
-## Pointers
-
-| Pointer | Size | The thing |
-| --- | --- | --- |
-| `arrow` | 11x18 | the arrow: point |
-| `finger` | 18x22 | a pointing finger: click this |
-| `hand` | 20x20 | an open hand: drag to pan |
-| `grabbing` | 20x18 | a closed hand: panning |
-| `grabcopy` | 24x20 | a closed hand with a green plus: dragging a copy |
-| `ns` | 9x17 | up and down arrows: drag up and down |
-| `ew` | 17x9 | left and right arrows: drag across |
-| `beam` | 9x18 | the text beam: type here |
-| `pencil` | 18x18 | a pencil: draw |
-| `eraser` | 18x16 | an eraser: rub out |
-| `bullseye` | 19x19 | a target: click a frame to aim at it |
-| `rotate` | 19x19 | an arrow going round: drag to turn |
-| `wait` | 11x16 | an hourglass: wait |
-| `no` | 18x18 | a no-entry sign: not here |
-| `cross` | 15x15 | a cross: pick a point |

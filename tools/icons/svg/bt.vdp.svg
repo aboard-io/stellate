@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <title>bt:vdp</title>
-  <rect x="2.5" y="3" width="19" height="14" rx="1.5"/>
-  <rect x="5.5" y="6" width="13" height="8" stroke="none" style="fill:var(--accent,#36e)"/>
-  <line x1="12" y1="17" x2="12" y2="20"/>
-  <line x1="7" y1="21" x2="17" y2="21"/>
-</svg>
