@@ -8,31 +8,36 @@
 // An id is room:KEY, or anything beginning with a room's `for` (course:, spl:). Its address is #ID/in. Defines window.S88Rooms.
 (function (root) {
 'use strict';
+const msg = window.S88L10n.t;
+
 const LIST = {
-  remix: { name: 'Remix', files: ['room-remix.js'] },
-  decks: { name: 'Decks', files: ['room-decks.js'] },
-  video: { name: 'Video', files: ['room-video.js'] },
-  export: { name: 'Export', files: ['room-export.js'] },
-  score: { name: 'Score', files: ['room-score.js'] },
-  neuron: { name: 'NEURON', files: ['room-neuron.js'] },
-  face: { name: 'Instrument', files: ['room-face.js'] },
-  recording: { name: 'Recording', files: ['room-recording.js'] },
-  harmony: { name: 'Chords', files: ['room-harmony.js'] },
-  compose: { name: 'Compose', files: ['room-compose.js'] },
-  tuning: { name: 'Tuning', files: ['room-tuning.js'] },
-  io: { name: 'I/O Patchbay', files: ['room-io.js'] },
-  script: { name: 'Script', files: ['room-script.js'], for: ['spl:'] },
-  learn: { name: 'Learn', files: ['room-learn.js'], for: ['course:', 'learn:', 'tut:', 'tutorial:'] },
+  remix: { get name() { return msg('rooms-remix'); }, files: ['room-remix.js'] },
+  decks: { get name() { return msg('rooms-decks'); }, files: ['room-decks.js'] },
+  video: { get name() { return msg('rooms-video'); }, files: ['room-video.js'] },
+  export: { get name() { return msg('rooms-export'); }, files: ['room-export.js'] },
+  score: { get name() { return msg('rooms-score'); }, files: ['room-score.js'] },
+  neuron: { get name() { return msg('rooms-neuron'); }, files: ['room-neuron.js'] },
+  face: { get name() { return msg('rooms-face'); }, files: ['room-face.js'] },
+  recording: { get name() { return msg('rooms-recording'); }, files: ['room-recording.js'] },
+  harmony: { get name() { return msg('rooms-harmony'); }, files: ['room-harmony.js'] },
+  compose: { get name() { return msg('rooms-compose'); }, files: ['room-compose.js'] },
+  tuning: { get name() { return msg('rooms-tuning'); }, files: ['room-tuning.js'] },
+  io: { get name() { return msg('rooms-io'); }, files: ['room-io.js'] },
+  script: { get name() { return msg('rooms-script'); }, files: ['room-script.js'], for: ['spl:'] },
+  learn: { get name() { return msg('rooms-learn'); }, files: ['room-learn.js'], for: ['course:', 'learn:', 'tut:', 'tutorial:'] },
 };
 const loaded = new Map(), made = {};
-const load = f => loaded.get(f) || (loaded.set(f, new Promise((ok, no) => { const css = /\.css$/.test(f), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = f; } else { e.src = f; e.async = false; } e.onload = ok; e.onerror = () => { loaded.delete(f); no(new Error(f + ' did not load')); }; (css ? document.head : document.body).append(e); })), loaded.get(f));
+const load = f => loaded.get(f) || (loaded.set(f, new Promise((ok, no) => { const css = /\.css$/.test(f), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = f; } else { e.src = f; e.async = false; } e.onload = ok; e.onerror = () => { loaded.delete(f); no(new Error(window.S88L10n.t('browse-did-not-load', { name: f }))); }; (css ? document.head : document.body).append(e); })), loaded.get(f));
 /** files loaded once, in order */
 const need = (...files) => files.reduce((p, f) => p.then(() => load(f)), Promise.resolve());
 /** the room an address means, or null */
 const of = id => { const m = /^room:(\w+)/.exec(id || ''), key = m ? m[1] : Object.keys(LIST).find(k => (LIST[k].for || []).some(p => String(id).startsWith(p))); return key && LIST[key] ? { key, ...LIST[key] } : null; };
-async function mount(id, el, g) { const r = of(id); if (!made[r.key]) await need(...r.files); if (!made[r.key]) throw new Error(r.name + ' is not here yet'); return (await made[r.key](el, g, id)) || {}; }
+async function mount(id, el, g) { const r = of(id); if (!made[r.key]) await need(...r.files); if (!made[r.key]) throw new Error(msg('rooms-is-not-here-yet', { name: r.name })); return (await made[r.key](el, g, id)) || {}; }
 // the ways in from the drawer: a button in the tab a room belongs to
-const doors = { chords: [['harmony', 'All the chords'], ['tuning', 'Tuning']], ...(root.S88.hosting ? { mix: [['io', 'I/O Patchbay']] } : {}) };
-for (const [tab, l] of Object.entries(doors)) root.S88Daw.plug(tab, g => (g.enter ? [{ id: 'doors', name: 'Closer', sections: [{ body: () => root.S88Plain.h('div', { class: 'doors' }, l.map(([key, words]) => root.S88Plain.h('button', { type: 'button', class: 'pl-b', 'data-k': 'to-' + key, onclick: () => g.enter('room:' + key) }, words))) }] }] : []));
+const doors = {
+  chords: [['harmony', () => msg('rooms-all-chords')], ['tuning', () => msg('rooms-tuning')]],
+  ...(root.S88.hosting ? { mix: [['io', () => msg('rooms-io')]] } : {})
+};
+for (const [tab, l] of Object.entries(doors)) root.S88Daw.plug(tab, g => (g.enter ? [{ id: 'doors', name: msg('rooms-closer'), sections: [{ body: () => root.S88Plain.h('div', { class: 'doors' }, l.map(([key, words]) => root.S88Plain.h('button', { type: 'button', class: 'pl-b', 'data-k': 'to-' + key, onclick: () => g.enter('room:' + key) }, words()))) }] }] : []));
 root.S88Rooms = { LIST, made, of, need, mount };
 })(window);

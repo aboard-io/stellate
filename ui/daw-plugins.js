@@ -4,6 +4,7 @@
 // and resilient fallback when running in Web/WASM without native host plugins.
 (function () {
 'use strict';
+const msg = window.S88L10n.t;
 const M = window.S88, P = window.S88Plain, { h, menu } = P;
 const S = () => M.song;
 
@@ -33,10 +34,10 @@ document.head.append(h('style', null, `
 `));
 
 const statusText = p => {
-  if (p.state === 'Crashed') return 'Crashed \u2014 Reload';
-  if (p.preferFreeze || p.state === 'Frozen') return 'Frozen';
-  if (p.state === 'Live') return 'Live';
-  return p.state || 'Missing';
+  if (p.state === 'Crashed') return msg('plugins-state-crashed');
+  if (p.preferFreeze || p.state === 'Frozen') return msg('plugins-state-frozen');
+  if (p.state === 'Live') return msg('plugins-state-live');
+  return !p.state || p.state === 'Missing' ? msg('plugins-state-missing') : p.state;
 };
 
 const renderCard = (g, t, p) => {
@@ -47,22 +48,22 @@ const renderCard = (g, t, p) => {
   const stateCls = p.preferFreeze ? 'Frozen' : (p.state || 'Missing');
   return h('div', { class: 'hp-card', 'data-plugin-slot': slotId },
     h('div', { class: 'hp-head' },
-      h('span', { class: 'hp-name' }, p.name || p.pluginId || 'External Plugin'),
+      h('span', { class: 'hp-name' }, p.name || p.pluginId || msg('plugins-external-plugin')),
       p.vendor ? h('span', { class: 'hp-vendor' }, p.vendor) : null,
-      h('span', { class: 'hp-badge ' + (p.format || 'CLAP') }, p.format || 'CLAP'),
+      h('span', { class: 'hp-badge ' + (p.format || 'CLAP') }, p.format || msg('plugins-clap')),
       h('span', { class: 'hp-state ' + stateCls }, statusText(p))),
     h('div', { class: 'hp-macros' },
       Array.from({ length: 8 }, (_, i) => {
         const val = macros[i] ?? 0.5;
         return h('label', { class: 'hp-mac' },
-          h('span', null, h('em', { style: { fontStyle: 'normal' } }, names[i] || 'M' + (i + 1)), h('b', null, Math.round(val * 100))),
+          h('span', null, h('em', { style: { fontStyle: 'normal' } }, names[i] || msg('plugins-m', { index: (i + 1) })), h('b', null, Math.round(val * 100))),
           h('input', {
             type: 'range',
             min: 0,
             max: 100,
             step: 1,
             value: Math.round(val * 100),
-            'aria-label': (p.name || 'Plugin') + ' ' + (names[i] || 'Macro ' + (i + 1)),
+            'aria-label': msg('plugins-macro-of', { plugin: p.name || msg('plugins-plugin'), macro: names[i] || msg('plugins-macro', { index: i + 1 }) }),
             oninput: e => act('plugin.macro', { t, slot: p.slot, index: i, value: (+e.target.value) / 100 }, 'pmac' + slotId + i),
           }));
       })),
@@ -75,9 +76,9 @@ const renderCard = (g, t, p) => {
             onclick: async () => {
               const r = M.host ? await M.host.reloadPlugin(slotId) : { ok: true };
               act('plugin.state', { t, slot: p.slot, state: r && r.ok !== false ? 'Live' : 'Crashed' });
-              say(r && r.ok !== false ? 'Plugin reloaded' : (r && r.error) || 'Reload failed');
+              say(r && r.ok !== false ? msg('plugins-plugin-reloaded') : (r && r.error) || msg('plugins-reload-failed'));
             },
-          }, 'Reload')
+          }, msg('plugins-reload'))
         : null,
       h('button', {
         type: 'button',
@@ -85,22 +86,22 @@ const renderCard = (g, t, p) => {
         'data-k': 'hp-open-' + p.slot,
         onclick: async () => {
           const r = M.host ? await M.host.openEditor(slotId) : { ok: false };
-          if (!r || !r.ok) say((r && r.error) || 'Floating plugin windows run in the native app');
+          if (!r || !r.ok) say((r && r.error) || msg('plugins-floating-plugin-windows-run-in-the'));
         },
-      }, 'Open Window'),
+      }, msg('plugins-open-window')),
       h('button', {
         type: 'button',
         class: 'pl-b' + (p.preferFreeze ? ' on' : ''),
         'data-k': 'hp-freeze-' + p.slot,
         onclick: async () => {
           const next = !p.preferFreeze;
-          if (next) { const r = await M.host.freezeTrack(t); if (!r || !r.ok) return say((r && r.error) || 'It could not be frozen'); }
+          if (next) { const r = await M.host.freezeTrack(t); if (!r || !r.ok) return say((r && r.error) || msg('plugins-it-could-not-be-frozen')); }
           act('plugin.freeze', { t, slot: p.slot, frozen: next });
-          say(next ? 'Frozen stem active for Web playback' : 'Switched back to Live plugin');
+          say(next ? msg('plugins-frozen-stem-active-for-web-playback') : msg('plugins-switched-back-to-live-plugin'));
         },
-      }, p.preferFreeze ? 'Unfreeze' : 'Freeze for Web'),
-      h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => act('plugin.bypass', { t, slot: p.slot }) }, p.bypass ? 'Enable' : 'Bypass'),
-      h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => act('plugin.remove', { t, slot: p.slot }) }, 'Remove')));
+      }, p.preferFreeze ? msg('plugins-unfreeze') : msg('plugins-freeze-for-web')),
+      h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => act('plugin.bypass', { t, slot: p.slot }) }, p.bypass ? msg('plugins-enable') : msg('plugins-bypass')),
+      h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => act('plugin.remove', { t, slot: p.slot }) }, msg('app-remove'))));
 };
 
 const openPicker = async (el, g, t) => {
@@ -112,11 +113,11 @@ const openPicker = async (el, g, t) => {
         go: () => g.act('plugin.load', { t, plugin: x }),
       }))
     : [
-        { head: M.plugin ? 'No scanned plugins yet' : 'Web mode: plugins play frozen stems' },
-        ...(M.plugin ? [{ label: 'Scan CLAP / AU / VST3 folders\u2026', go: async () => { await M.host.scanPlugins(); g.say('Plugin scan complete'); } }] : []),
-        { label: 'Add Frozen Placeholder (CLAP)', go: () => g.act('plugin.load', { t, plugin: { pluginId: 'placeholder://clap', name: 'External CLAP', vendor: 'Host', format: 'CLAP', state: 'Frozen', preferFreeze: 1 } }) },
+        { head: M.plugin ? msg('plugins-no-scanned-plugins-yet') : msg('plugins-web-mode-plugins-play-frozen-stems') },
+        ...(M.plugin ? [{ label: msg('plugins-scan-clap-au-vst3-folders'), go: async () => { await M.host.scanPlugins(); g.say(msg('plugins-plugin-scan-complete')); } }] : []),
+        { label: msg('plugins-add-frozen-placeholder-clap'), go: () => g.act('plugin.load', { t, plugin: { pluginId: 'placeholder://clap', name: msg('plugins-external-clap'), vendor: 'Host', format: 'CLAP', state: 'Frozen', preferFreeze: 1 } }) },
       ];
-  menu(el, items, { label: 'Add Hosted Plugin' });
+  menu(el, items, { label: msg('plugins-add-hosted-plugin') });
 };
 
 const buildModule = g => {
@@ -126,14 +127,14 @@ const buildModule = g => {
   const plugins = Array.isArray(tr.extPlugins) ? tr.extPlugins : [];
   return [{
     id: 'hosted-plugins-' + t,
-    name: 'Hosted Plugins',
+    name: msg('plugins-hosted-plugins'),
     sections: [{
       w: [4, 5, 6],
       body: () => h('div', { class: 'hp-list' },
-        plugins.length ? plugins.map(p => renderCard(g, t, p)) : h('p', { class: 'hp-empty' }, 'Host native CLAP, AU, or VST3 plugins in an isolated sandbox worker, or freeze them for Web.'),
+        plugins.length ? plugins.map(p => renderCard(g, t, p)) : h('p', { class: 'hp-empty' }, msg('plugins-host-native-clap-au-or-vst3')),
         h('div', { class: 'hp-actions' },
-          h('button', { type: 'button', class: 'pl-b', 'data-k': 'hp-add', onclick: e => openPicker(e.currentTarget, g, t) }, '+ Add Plugin'),
-          g.enter ? h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => g.enter('room:io') }, 'I/O Patchbay') : null)),
+          h('button', { type: 'button', class: 'pl-b', 'data-k': 'hp-add', onclick: e => openPicker(e.currentTarget, g, t) }, msg('plugins-add-plugin')),
+          g.enter ? h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => g.enter('room:io') }, msg('plugins-i-o-patchbay')) : null)),
     }],
   }];
 };

@@ -1,0 +1,11 @@
+{
+  "name": "Español",
+  "dir": "ltr",
+  "plurals": [
+    "one",
+    "many",
+    "other"
+  ],
+  "numerals": "latn",
+  "font": "system-ui, sans-serif"
+}

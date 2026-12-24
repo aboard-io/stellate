@@ -11,7 +11,7 @@ function player() {
   const p = { sent: new Set(), engine: null, status: null, on: null, level: null, an: null, song: null, full: false, turn: 0 };
   let coming = null;
   const make = async () => {
-    if (!root.S88Web) throw new Error('This app has one engine, the song\u2019s, so nothing can be heard beside it. Use it, and Undo takes it off again'); // (the browser can start a second)
+    if (!root.S88Web) throw new Error(root.S88L10n.t('audition-one-engine')); // (the browser can start a second)
     const e = await root.S88Web.engine({ status: s => { p.status = s; }, failed: () => { p.on = null; } }), ac = e.context, split = ac.createChannelSplitter(2);
     p.level = ac.createGain(); p.level.gain.value = 0; p.an = [0, 1, 2].map(() => { const a = ac.createAnalyser(); a.fftSize = 2048; a.smoothingTimeConstant = 0.7; return a; });
     e.node.connect(p.level); p.level.connect(ac.destination); p.level.connect(p.an[0]); p.level.connect(split); split.connect(p.an[1], 0); split.connect(p.an[2], 1); p.engine = e; return e;

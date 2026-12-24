@@ -5,6 +5,8 @@
 //   draw(ctx, t, i, w, h, ink)   clip I of row T, over a picture W wide
 (function () {
 'use strict';
+const msg = window.S88L10n.t;
+const Units = window.S88Units;
 const { h } = window.S88Plain, M = window.S88, C = window.S88C, K = window.S88Clips, TK = window.S88Takes, PEAK = 64, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const T = { rate: id => (TK.info(id) || {}).rate || 48000, len: id => (TK.info(id) || {}).frames || 0 };
 // ======================================================================= the picture of a sound: loudest and quietest of every 64 frames
@@ -39,17 +41,17 @@ function draw(g, t, i, w, ht, ink) {
 window.S88DawClips = { picture, draw };
 
 window.S88Daw.plug('sound', g => {
-  const t = g.U.t, tr = M.song.tracks[t]; if (!tr || tr.mode !== 4 || !(tr.clips || []).length) return []; const col = g.color(t), secs = f => (f < 0.1 ? Math.round(f * 1000) + ' ms' : f.toFixed(1) + ' s');
+  const t = g.U.t, tr = M.song.tracks[t]; if (!tr || tr.mode !== 4 || !(tr.clips || []).length) return []; const col = g.color(t), secs = f => (f < 0.1 ? Units.ms(f * 1000) : Units.seconds(f));
   return tr.clips.map((c, i) => {
     const rate = T.rate(c.media), len = (c.len || T.len(c.media)) / rate, run = (id, args, merge) => { C.exec(id, { k: i, ...args }, { at: { track: t }, ...(merge && { merge }) }); };
     const knob = (k, label, value, o, put) => window.S88Controls.control({ id: `clip${t}.${i}.${k}`, k, label, value, color: col, done: g.paint, ...o, set: v => run('clip.set', { set: { [k]: put ? put(v) : v } }, `clip${t}.${i}.${k}`) });
     const fade = (k, label) => knob(k, label, Math.min(2, (c[k] || 0) / rate), { min: 0, max: Math.min(2, Math.max(0.1, len / 2)), step: 0.01, def: 0, shape: 'dial', format: secs }, v => Math.round(v * rate));
     const lamp = (label, id, on) => h('button', { type: 'button', class: 'pl-b', 'data-k': id + i, 'aria-pressed': String(!!on), onclick: () => { run(id); g.paint(); } }, label);
-    return { id: `clip${t}.${i}`, name: c.name || 'Recording', most: 5, ...(i ? {} : { acts: [h('button', { type: 'button', class: 'pl-b', 'data-k': 'recs', onclick: () => g.enter('room:recording') }, 'Record and edit')], actsW: 140 }),
+    return { id: `clip${t}.${i}`, name: c.name || msg('clips-recording'), most: 5, ...(i ? {} : { acts: [h('button', { type: 'button', class: 'pl-b', 'data-k': 'recs', onclick: () => g.enter('room:recording') }, msg('clips-record-and-edit'))], actsW: 140 }),
       sections: [{ w: [3, 4, 6], body: (w, ht) => {
-        const cv = h('canvas', { class: 'clipwave', role: 'img', 'aria-label': 'The sound of ' + (c.name || 'the recording') + ', ' + secs(len) }), d = Math.min(2, devicePixelRatio || 1); cv.width = w * d; cv.height = ht * d; cv.style.width = w + 'px'; cv.style.height = ht + 'px';
+        const cv = h('canvas', { class: 'clipwave', role: 'img', 'aria-label': msg('clips-duration', { name: c.name || msg('clips-recording'), time: secs(len) }) }), d = Math.min(2, devicePixelRatio || 1); cv.width = w * d; cv.height = ht * d; cv.style.width = w + 'px'; cv.style.height = ht + 'px';
         const show = () => { const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); return draw(x, t, i, cv.width, cv.height, col); }; if (!show()) { const stop = picture.watch(() => { if (!cv.isConnected || show()) stop(); }); } return cv; },
-        list: [knob('gain', 'Level', c.gain || 0, { min: -24, max: 12, def: 0, format: v => (v > 0 ? '+' : '') + Math.round(v) + ' dB' }), knob('pitch', 'Pitch', c.pitch || 0, { min: -12, max: 12, def: 0, mid: true, format: v => (v > 0 ? '+' : '') + Math.round(v) }, v => Math.round(v)), fade('fadeIn', 'Fade in'), fade('fadeOut', 'Fade out'), h('div', { class: 'cliplamps' }, lamp('Backwards', 'clip.reverse', c.rev), lamp('Silent', 'clip.mute', c.mute))] }] };
+        list: [knob('gain', msg('clip-control-level'), c.gain || 0, { min: -24, max: 12, def: 0, format: v => Units.db(v) }), knob('pitch', msg('clip-control-pitch'), c.pitch || 0, { min: -12, max: 12, def: 0, mid: true, format: v => Units.number(v, { sign: true }) }, v => Math.round(v)), fade('fadeIn', msg('clip-control-fade-in')), fade('fadeOut', msg('clip-control-fade-out')), h('div', { class: 'cliplamps' }, lamp(msg('clips-backwards'), 'clip.reverse', c.rev), lamp(msg('clips-silent'), 'clip.mute', c.mute))] }] };
   });
 });
 })();

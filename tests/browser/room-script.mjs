@@ -38,7 +38,7 @@ try {
   const kept = await state();
   const up = n => `def up(p)\n  return p + ${n}\nend\ntest "a fifth up"\n  expect up(60) is 67\nend\n`;
   assert.match(await pressTest(up(7)), /The test passed/);
-  assert.match(await pressTest(up(6)), /1 of 1 tests failed[\s\S]*67/);
+  assert.match(await pressTest(up(6)), /1 of 1 test failed[\s\S]*67/);
   await line('test "sevenths" for a in [1, 2] expect a * 7 % 7 is 0 end', 'ok .*sevenths');
   await line('test', 'It passed');
   await line('test theory', 'All \\d+ passed');

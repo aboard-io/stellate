@@ -26,7 +26,7 @@
 .r-learn .first-stage { flex:1; min-height:0; overflow:auto; padding:4px; width:min(1140px,100%); margin:0 auto; box-sizing:border-box }
 .r-learn .first-intro { max-width:880px; margin:4vh auto; padding:clamp(16px,3vw,36px) }
 .r-learn .first-styles,.r-learn .first-layout { display:grid; grid-template-columns:repeat(2,minmax(0,1fr));gap:14px }
-.r-learn .first-styles button { display:grid; gap:9px; padding:20px; border-radius:14px; text-align:left; color:#182126; background:#a5decf; white-space:normal; line-height:1.4; min-height:158px; height:auto }
+.r-learn .first-styles button { display:grid; gap:9px; padding:20px; border-radius:14px; text-align:start; color:#182126; background:#a5decf; white-space:normal; line-height:1.4; min-height:158px; height:auto }
 .r-learn .first-styles button:nth-child(2) {background:#d9cdf7}
 .r-learn .first-styles button:nth-child(3) {background:#ffba91}
 .r-learn .first-styles button:nth-child(4) {background:#f8d878}
@@ -38,7 +38,7 @@
 .r-learn .first-layout h3 {margin:0;font-size:20px}
 .r-learn .first-top,.r-learn .first-controls,.r-learn .first-order {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .r-learn .first-top {margin:8px 0 16px}
-.r-learn .first-top span,.r-learn .first-controls .go {margin-left:auto}
+.r-learn .first-top span,.r-learn .first-controls .go {margin-inline-start:auto}
 .r-learn .first-work {display:grid;gap:14px;min-width:0}
 .r-learn .first-grid {display:grid;gap:5px;min-width:0;overflow:auto;padding:4px}
 .r-learn .first-grid .pl-b {min-width:0;min-height:36px; padding:4px; background:#e8efef; box-shadow:none; border-radius:7px}

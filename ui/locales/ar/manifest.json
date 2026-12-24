@@ -1,0 +1,14 @@
+{
+  "name": "العربية",
+  "dir": "rtl",
+  "plurals": [
+    "zero",
+    "one",
+    "two",
+    "few",
+    "many",
+    "other"
+  ],
+  "numerals": "arab",
+  "font": "\"Noto Sans Arabic\", Geeza Pro, Tahoma, system-ui, sans-serif"
+}

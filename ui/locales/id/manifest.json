@@ -1,0 +1,9 @@
+{
+  "name": "Bahasa Indonesia",
+  "dir": "ltr",
+  "plurals": [
+    "other"
+  ],
+  "numerals": "latn",
+  "font": "system-ui, sans-serif"
+}

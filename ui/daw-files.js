@@ -8,10 +8,19 @@
 //   link(g, hash)      an address with a song (#s=) or a sound (#p=) in it. True when it was one
 (function () {
 'use strict';
+const msg = window.S88L10n.t;
+const musicLabels = window.S88MusicLabels;
+const keymaps = {
+  stellate: () => msg('song-menu-keymap-stellate'),
+  logic: () => msg('song-menu-keymap-logic'),
+  ableton: () => msg('song-menu-keymap-ableton'),
+};
+const language = window.S88L10n;
 const M = window.S88, L = window.S88L, O = window.S88Ops;
-const I18n = () => window.S88I18n, KM = () => window.S88Keymaps, trT = (k, fb) => I18n() ? I18n().t(k) : fb;
+const KM = () => window.S88Keymaps;
+
 const need = (...f) => window.S88Rooms.need(...f);
-const put = (g, song, name) => { g.openSong(song, name); g.say(g.nice(M.song.name) + ' is open. Undo brings the last one back'); };
+const put = (g, song, name) => { g.openSong(song, name); g.say(msg('files-is-open-undo-brings-the-last', { name: g.nice(M.song.name) })); };
 /** a film. (A .webm is as often a recording of sound: it is a film only when it is dropped on the video editor) */
 const isFilm = f => /\.(mp4|m4v|mov)$/i.test(f.name || '') || /^video\/(?!webm)/.test(f.type || '');
 const isSound = f => !isFilm(f) && (/\.(wav|wave|aiff?|aifc|flac|mp3|m4a|aac|ogg|oga|opus|webm|caf)$/i.test(f.name || '') || /^audio\/(?!.*midi?$)/.test(f.type || ''));
@@ -24,13 +33,13 @@ async function open(g, file) {
   try {
     if (isFilm(file)) return toFilm(g, [file]);
     if (isSound(file)) return await land(g, [file], null);
-    if (/\.dawproject$/i.test(file.name)) { await need('os/export/zip.js', 'os/export/dawproject.js'); const r = await window.S88DawProject.importProject(new Uint8Array(await file.arrayBuffer())); if (!r || !r.song) throw new Error('That DAWproject could not be read'); put(g, window.S88Schema.migrate(r.song)); g.say(g.nice(M.song.name) + ' opened (' + r.report.parts.length + ' tracks, ' + r.report.notes + ' notes). Undo brings the last one back'); return; }
+    if (/\.dawproject$/i.test(file.name)) { await need('os/export/zip.js', 'os/export/dawproject.js'); const r = await window.S88DawProject.importProject(new Uint8Array(await file.arrayBuffer())); if (!r || !r.song) throw new Error(msg('files-that-dawproject-could-not-be-read')); put(g, window.S88Schema.migrate(r.song)); g.say(msg('files-opened-tracks-notes-undo-brings-the', { name: g.nice(M.song.name), count: r.report.parts.length, count2: r.report.notes })); return; }
     await need('note-files.js').catch(() => {}); const NF = window.S88NoteFiles; if (NF && NF.is(file)) return await NF.open(g, file); // (MIDI and MusicXML)
     if (/\.(scl|kbm)$/i.test(file.name)) { g.scala = { name: file.name, text: await file.text() }; return g.enter('room:tuning'); }
-    if (/^image\/png$/.test(file.type) || /\.png$/i.test(file.name)) { const s = await L.songFromPNG(new Uint8Array(await file.arrayBuffer())); if (!s) throw new Error('That picture has no song in it'); return put(g, typeof s === 'string' ? JSON.parse(s) : s); }
-    if (/\.(json|s88)$/i.test(file.name)) { await need('takes.js').catch(() => {}); let s = JSON.parse(await file.text()); if (window.S88Takes) s = await window.S88Takes.open(s) || s; if (!s || !Array.isArray(s.tracks) || !s.tracks.length) throw new Error('That file has no song in it'); return put(g, window.S88Schema.migrate(s)); }
+    if (/^image\/png$/.test(file.type) || /\.png$/i.test(file.name)) { const s = await L.songFromPNG(new Uint8Array(await file.arrayBuffer())); if (!s) throw new Error(msg('files-that-picture-has-no-song-in')); return put(g, typeof s === 'string' ? JSON.parse(s) : s); }
+    if (/\.(json|s88)$/i.test(file.name)) { await need('takes.js').catch(() => {}); let s = JSON.parse(await file.text()); if (window.S88Takes) s = await window.S88Takes.open(s) || s; if (!s || !Array.isArray(s.tracks) || !s.tracks.length) throw new Error(msg('files-that-file-has-no-song-in')); return put(g, window.S88Schema.migrate(s)); }
     if (/\.(spl|txt)$/i.test(file.name)) { await need('kernel.js', 'song-runner.js'); const r = await window.S88Songs.run(await file.text()); if (!r.ok) throw new Error(r.error); return put(g, r.song); }
-    throw new Error('Stellate can\u2019t open ' + file.name);
+    throw new Error(msg('files-stellate-can-t-open', { name: file.name }));
   } catch (e) { g.say(String(e.message || e)); }
 }
 /** files handed over, by a drop or the picker: the sounds among them where they were let go, or else the first as the song */
@@ -52,18 +61,19 @@ function placeAt(g, px, py) {
   const bar = Math.min(g.bars() - 1, Math.floor(x / W.BAR)), top = t >= 0 ? W.rowY[t] : Math.max(W.H, 0); return { kind: 'row', t: row, bar, box: boxOf({ x: bar * W.BAR, y: top, w: W.BAR, h: W.CH }) };
 }
 const cardName = (g, at) => at.kind === 'pad' ? g.padsOf(S().tracks[at.t])[at.pad] : g.nice(S().tracks[at.t].name);
-const says = (g, at) => at.kind === 'pad' ? cardName(g, at) + ', as its sample' : at.kind === 'sound' ? cardName(g, at) + ' plays it' : 'Bar ' + (at.bar + 1) + ', ' + (at.t >= 0 ? g.nice(S().tracks[at.t].name) : 'a new row');
-const list = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
+const says = (g, at) => at.kind === 'pad' ? msg('files-drop-on-pad', { name: cardName(g, at) }) : at.kind === 'sound' ? msg('files-drop-on-sound', { name: cardName(g, at) })
+  : at.t >= 0 ? msg('files-drop-in-row', { bar: at.bar + 1, name: g.nice(S().tracks[at.t].name) }) : msg('files-drop-new-row', { bar: at.bar + 1 });
+const list = language.list;
 /** SOUNDS put at a place, and what was done said. True when one went on a row */
 async function land(g, files, at) {
-  at = at || { kind: 'row', t: -1, bar: 0 }; const TK = window.S88Takes, C = window.S88C, Doc = window.S88Doc, bad = [], got = [], song = S().id; g.say('Reading ' + list(files.map(f => f.name)));
+  at = at || { kind: 'row', t: -1, bar: 0 }; const TK = window.S88Takes, C = window.S88C, Doc = window.S88Doc, bad = [], got = [], song = S().id; g.say(msg('files-reading', { name: list(files.map(f => f.name)) }));
   const plain = f => String(f.name || 'Recording').replace(/\.[^.]*$/, '').slice(0, 40) || 'Recording', card = at.kind !== 'row';
   // (all of it read first, so that what follows is one step)
   for (const f of at.kind === 'sound' ? files.slice(0, 1) : files) try {
     if (!card) got.push([f, await TK.fromFile(f)]);
     else { const i = await M.importSample(await f.arrayBuffer(), plain(f).slice(0, 24)); if (!(i >= 0) || !M.samples[i]) throw new Error(); got.push([f, M.samples[i].name]); }
   } catch (e) { bad.push(f.name); }
-  const no = bad.length ? 'Stellate can\u2019t read ' + list(bad) : ''; if (!got.length) { g.say(no); return false; } if (S().id !== song) return false;
+  const no = bad.length ? msg('files-cannot-read', { files: list(bad) }) : ''; if (!got.length) { g.say(no); return false; } if (S().id !== song) return false;
   const from = Doc.history.length; let done = 0, t = at.t, said = ''; Doc.seal(); Doc.begin();
   try {
     if (card) got.forEach(([, group], i) => {
@@ -72,14 +82,16 @@ async function land(g, files, at) {
       if (!(at.op >= 0)) g.edit(ops().map((o, j) => j !== k && o.type !== 'OFF' ? O.set(base.concat(j, 'type'), 'OFF') : null).filter(Boolean), 'USE SAMPLE'); // (it is the whole of the sound, not one more layer of it)
     });
     else {
-      if (t < 0) { const n = S().tracks.length; if (C.exec('track.add', { mode: 4 }) === false || S().tracks.length === n) { g.say('The song has all the rows it can have'); return false; } t = n; C.exec('track.rename', { t, value: plain(got[0][0]).slice(0, 24) }); }
+      if (t < 0) { const n = S().tracks.length; if (C.exec('track.add', { mode: 4 }) === false || S().tracks.length === n) { g.say(msg('files-the-song-has-all-the-rows')); return false; } t = n; C.exec('track.rename', { t, value: plain(got[0][0]).slice(0, 24) }); }
       let s = at.bar * 16; const K = window.S88Clips, T = { rate: id => (TK.info(id) || {}).rate || 48000, len: id => (TK.info(id) || {}).frames || 0 };
       for (const [f, id] of got) { const clip = { media: id, at: s, lock: 0, bpm: S().bpm, name: plain(f) }; if (C.exec('clip.add', { clip }, { at: { track: t } }) === false) break; done++; s = Math.ceil(K.geo(clip, T, K.clock(S(), M.tempoMap(S()))).end / 16 - 1e-6) * 16; } // (several follow one another, each from a bar)
       g.U.t = t;
     }
   } finally { Doc.end(); Doc.collapse(from, card ? 'USE SAMPLE' : 'ADD AUDIO'); }
-  const names = list(got.slice(0, done).map(([f]) => plain(f))); if (done) said = at.kind === 'row' ? names + ' starts at bar ' + (at.bar + 1) : at.kind === 'pad' ? names + ' is on ' + list(got.slice(0, done).map((_, i) => g.padsOf(S().tracks[t])[at.pad + i])) : cardName(g, at) + ' plays ' + names;
-  g.paint(); g.say([said, no].filter(Boolean).join('. ')); if (done && card) g.hearSoon(t, at.kind === 'pad' ? at.pad : undefined); return !!done && !card;
+  const names = list(got.slice(0, done).map(([f]) => plain(f))); if (done) said = at.kind === 'row' ? msg('files-dropped-in-row', { files: names, count: done, bar: at.bar + 1 })
+    : at.kind === 'pad' ? msg('files-dropped-on-pads', { files: names, count: done, pads: list(got.slice(0, done).map((_, i) => g.padsOf(S().tracks[t])[at.pad + i])) })
+      : msg('files-dropped-on-sound', { files: names, name: cardName(g, at) });
+  g.paint(); g.say(said && no ? msg('app-two-sentences', { first: said, second: no }) : said || no); if (done && card) g.hearSoon(t, at.kind === 'pad' ? at.pad : undefined); return !!done && !card;
 }
 // ---- the mark, while a file is held over the page
 let mark = null;
@@ -91,55 +103,55 @@ function show(g, e) {
 }
 /** whether what is held is a sound: a page is told a file's kind before it is let go, but not its name */
 const soundHeld = d => [...d.items || []].some(i => i.kind === 'file' && /^(audio\/(?!.*midi?$)|video\/webm$|application\/ogg$)/.test(i.type));
-const save = async g => { const cap = L.downloadsCapability(); try { g.say('Making the disk\u2026'); const name = (M.song.name || 'SONG').replace(/[^\w -]/g, '').trim() + '.png', r = await L.exportFile(name, await L.songPNG(), 'image/png', cap); g.say(r.ok ? 'Saved ' + (r.where || name) + '. The picture has the song in it' : r.cancelled ? 'Not saved' : 'It couldn\u2019t be saved: ' + (r.error || '')); } catch (e) { g.say('It couldn\u2019t be saved: ' + e.message); } };
-const keepIt = async g => { try { const n = await L.saveSongCopy(); g.say(g.nice(n) + ' is kept, under Songs, Yours'); } catch (e) { g.say('It couldn\u2019t be kept: ' + e.message); } };
+const save = async g => { const cap = L.downloadsCapability(); try { g.say(msg('files-making-the-disk')); const name = (M.song.name || 'SONG').replace(/[^\w -]/g, '').trim() + '.png', r = await L.exportFile(name, await L.songPNG(), 'image/png', cap); g.say(r.ok ? msg('files-saved-the-picture-has-the-song', { name: (r.where || name) }) : r.cancelled ? msg('files-not-saved') : msg('files-save-error', { error: (r.error || '') })); } catch (e) { g.say(msg('files-it-couldn-t-be-saved', { error: e.message })); } };
+const keepIt = async g => { try { const n = await L.saveSongCopy(); g.say(msg('files-is-kept-under-songs-yours', { name: g.nice(n) })); } catch (e) { g.say(msg('files-it-couldn-t-be-kept', { error: e.message })); } };
 const copyText = async s => { try { await navigator.clipboard.writeText(s); return true; } catch (e) { const t = document.createElement('textarea'); t.value = s; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } };
-const share = async g => { await need('n9-pack.js'); try { const r = await window.S88N9Pack.encodeSongUrl(M.song); if (r.url.length > 60000) return g.say('This song is too long for a link. Save it as a disk'); g.say(await copyText(r.url) ? 'The link is copied. It has the whole song in it' + ((M.song.tracks || []).some(t => t.mode === 4 && (t.clips || []).length) ? ', but not its recordings' : '') : 'The link could not be copied'); } catch (e) { g.say('This song won\u2019t go in a link: ' + e.message); } };
+const share = async g => { await need('n9-pack.js'); try { const r = await window.S88N9Pack.encodeSongUrl(M.song); if (r.url.length > 60000) return g.say(msg('files-this-song-is-too-long-for')); g.say(await copyText(r.url) ? msg('files-link-copied', { audio: M.song.tracks.some(t => t.mode === 4 && t.clips?.length) ? 'yes' : 'no' }) : msg('files-the-link-could-not-be-copied')); } catch (e) { g.say(msg('files-this-song-won-t-go-in', { error: e.message })); } };
 async function link(g, hash) {
   if (!/^#[sp]=/.test(hash || '')) return false; await need('n9-pack.js'); const N = window.S88N9Pack;
   try {
     if (hash.startsWith('#s=')) { const s = await N.decodeSongHash(hash); if (!s || !Array.isArray(s.tracks)) throw new Error(); put(g, window.S88Schema.migrate(s)); return true; }
     const p = N.decodePresetHash(hash); if (!p || !p.patch) throw new Error(); const t = Math.max(0, M.song.tracks[g.U.t].mode < 3 ? g.U.t : M.song.tracks.findIndex(x => x.mode < 3));
-    g.edit([O.set(['tracks', t, 'patch'], p.patch), O.set(['tracks', t, 'vecOn'], p.vecOn ? 1 : 0), ...['vecX', 'vecY', 'vecOrbit'].map(k => O.set(['tracks', t, k], p[k]))], 'OPEN A SOUND'); g.say(g.nice(p.name) + ' is on ' + g.nice(M.song.tracks[t].name)); return true;
-  } catch (e) { g.say('That link has no song in it'); return true; }
+    g.edit([O.set(['tracks', t, 'patch'], p.patch), O.set(['tracks', t, 'vecOn'], p.vecOn ? 1 : 0), ...['vecX', 'vecY', 'vecOrbit'].map(k => O.set(['tracks', t, k], p[k]))], 'OPEN A SOUND'); g.say(msg('files-is-on', { name: g.nice(p.name), track: g.nice(M.song.tracks[t].name) })); return true;
+  } catch (e) { g.say(msg('files-that-link-has-no-song-in')); return true; }
 }
 const items = (g, el) => {
-  const i18n = I18n(), km = KM(), P = window.S88Plain;
-  const langMenu = () => P.menu(el, [{ head: trT('songMenu.language', 'Language') }, ...(i18n ? i18n.SUPPORTED : ['en']).map(code => ({
-    label: i18n ? i18n.LANG_LABELS[code] : code,
+  const labels = musicLabels, km = KM(), P = window.S88Plain;
+  const langMenu = () => P.menu(el, [{ head: msg('song-menu-language-title') }, ...Object.keys(language.languages).map(code => ({
+    label: language.languages[code].name,
     note: code.toUpperCase(),
-    on: !!i18n && i18n.lang() === code,
-    go: async () => { if (i18n) { await i18n.setLang(code); if (g.paint) g.paint(); } },
-  }))], { label: trT('songMenu.language', 'Language') });
-  const noteMenu = () => P.menu(el, [{ head: trT('songMenu.noteNaming', 'Note names') }, ...(i18n ? i18n.NOTE_SYSTEMS : ['cde']).map(sys => ({
-    label: i18n ? i18n.NOTE_SYSTEM_LABELS[sys] : sys,
-    on: !!i18n && i18n.noteSystem() === sys,
-    go: () => { if (i18n) { i18n.setNoteSystem(sys); if (g.paint) g.paint(); } },
-  }))], { label: trT('songMenu.noteNaming', 'Note names') });
-  const keymapMenu = () => P.menu(el, [{ head: trT('songMenu.shortcuts', 'Shortcuts') }, ...(km ? km.PRESET_NAMES : ['stellate']).map(name => ({
-    label: trT('songMenu.keymap.' + name, name[0].toUpperCase() + name.slice(1)),
+    on: language.lang() === code,
+    go: () => language.setLang(code),
+  }))], { label: msg('song-menu-language-title') });
+  const noteMenu = () => P.menu(el, [{ head: msg('song-menu-note-naming-title') }, ...(labels ? labels.NOTE_SYSTEMS : ['cde']).map(sys => ({
+    label: labels ? labels.NOTE_SYSTEM_LABELS[sys] : sys,
+    on: !!labels && labels.noteSystem() === sys,
+    go: () => { if (labels) { labels.setNoteSystem(sys); if (g.paint) g.paint(); } },
+  }))], { label: msg('song-menu-note-naming-title') });
+  const keymapMenu = () => P.menu(el, [{ head: msg('song-menu-shortcuts-title') }, ...(km ? km.PRESET_NAMES : ['stellate']).map(name => ({
+    label: keymaps[name](),
     on: !!km && km.preset() === name,
-    go: () => { if (km) { km.setPreset(name); if (g.say) g.say(trT('songMenu.keymap.' + name, name)); } },
-  })), ...(km && Object.keys(km.overrides()).length ? ['-', { label: trT('songMenu.resetShortcuts', 'Reset custom shortcuts'), go: () => km.clearOverrides() }] : [])], { label: trT('songMenu.shortcuts', 'Shortcuts') });
+    go: () => { if (km) { km.setPreset(name); if (g.say) g.say(keymaps[name]()); } },
+  })), ...(km && Object.keys(km.overrides()).length ? ['-', { label: msg('song-menu-reset-shortcuts'), go: () => km.clearOverrides() }] : [])], { label: msg('song-menu-shortcuts-title') });
   return [
-    { label: trT('songMenu.learnCompose', 'Learn / Compose'), go: () => window.S88Start.show() },
-    { label: trT('songMenu.newSong', 'New song'), go: () => { g.openSong(g.blankSong()); g.U.tab = 'notes'; g.U.shut = false; g.paint(); } },
-    { label: trT('songMenu.writeNewSong', 'Write a new song\u2026'), note: trT('songMenu.writeNewSongNote', 'a genre, or your idea'), go: () => g.enter('room:compose') },
-    { label: trT('songMenu.open', 'Open\u2026'), note: trT('songMenu.openNote', 'yours, and others'), go: () => g.find('songs') },
-    { label: trT('songMenu.openFile', 'Open a file\u2026'), go: () => choose(g) },
+    { label: msg('song-menu-learn-compose'), go: () => window.S88Start.show() },
+    { label: msg('song-menu-new-song'), go: () => { g.openSong(g.blankSong()); g.U.tab = 'notes'; g.U.shut = false; g.paint(); } },
+    { omitOnMap: true, label: msg('song-menu-write-new-song'), note: msg('song-menu-write-new-song-note'), go: () => g.enter('room:compose') },
+    { label: msg('song-menu-open'), note: msg('song-menu-open-note'), go: () => g.find('songs') },
+    { label: msg('song-menu-open-file'), go: () => choose(g) },
     '-',
-    { label: trT('songMenu.defaultSong', 'Open a default song'), note: 'River', go: () => window.S88Start.example() },
-    { label: trT('songMenu.keepCopy', 'Keep a copy'), note: trT('songMenu.keepCopyNote', 'in this browser'), go: () => keepIt(g) },
-    { label: trT('songMenu.earlier', 'Earlier copies\u2026'), note: trT('songMenu.earlierNote', 'kept as you work'), go: async () => { const l = await window.S88KeptSong.getSnapshots(); if (!l.length) return g.say(trT('songMenu.earlierNone', 'No earlier copies yet')); P.menu(el, [{ head: trT('songMenu.earlier', 'Earlier copies\u2026') }, ...l.map(x => ({ label: g.nice(x.name), note: new Date(x.ts).toLocaleString(i18n ? i18n.lang() : 'en', { weekday: 'short', hour: 'numeric', minute: '2-digit' }), go: () => g.openSong(x.song) }))]); } },
-    { label: trT('songMenu.rename', 'Rename\u2026'), go: () => g.ask(el, 'Song name', g.nice(M.song.name), v => g.edit([O.set(['name'], v)], 'RENAME SONG')) },
+    { label: msg('song-menu-default-song'), note: 'River', go: () => window.S88Start.example() },
+    { label: msg('song-menu-keep-copy'), note: msg('song-menu-keep-copy-note'), go: () => keepIt(g) },
+    { label: msg('song-menu-earlier'), note: msg('song-menu-earlier-note'), go: async () => { const l = await window.S88KeptSong.getSnapshots(); if (!l.length) return g.say(msg('song-menu-earlier-none')); P.menu(el, [{ head: msg('song-menu-earlier') }, ...l.map(x => ({ label: g.nice(x.name), note: language.date(x.ts, { weekday: 'short', hour: 'numeric', minute: '2-digit' }), go: () => g.openSong(x.song) }))]); } },
+    { omitOnMap: true, label: msg('song-menu-rename'), go: () => g.ask(el, msg('files-song-name'), g.nice(M.song.name), v => g.edit([O.set(['name'], v)], 'RENAME SONG')) },
     '-',
-    { label: trT('songMenu.export', 'Export\u2026'), note: trT('songMenu.exportNote', 'sound, notes, video'), go: () => g.enter('room:export') },
-    { label: trT('songMenu.saveDisk', 'Save as a disk'), note: trT('songMenu.saveDiskNote', 'a picture with the song in it'), go: () => save(g) },
-    { label: trT('songMenu.copyLink', 'Copy a link'), note: trT('songMenu.copyLinkNote', 'the song is in it'), go: () => share(g) },
+    { omitOnMap: true, label: msg('song-menu-export'), note: msg('song-menu-export-note'), go: () => g.enter('room:export') },
+    { label: msg('song-menu-save-disk'), note: msg('song-menu-save-disk-note'), go: () => save(g) },
+    { label: msg('song-menu-copy-link'), note: msg('song-menu-copy-link-note'), go: () => share(g) },
     '-',
-    { label: trT('songMenu.language', 'Language\u2026'), note: i18n ? i18n.LANG_LABELS[i18n.lang()] : 'English', go: langMenu },
-    { label: trT('songMenu.noteNaming', 'Note names\u2026'), note: i18n ? i18n.NOTE_SYSTEM_LABELS[i18n.noteSystem()] : 'C D E', go: noteMenu },
-    { label: trT('songMenu.shortcuts', 'Shortcuts\u2026'), note: km ? trT('songMenu.keymap.' + km.preset(), km.preset()) : 'Stellate', go: keymapMenu },
+    { label: msg('song-menu-language'), note: language.languages[language.lang()]?.name || language.lang(), go: langMenu },
+    { label: msg('song-menu-note-naming'), note: labels ? labels.NOTE_SYSTEM_LABELS[labels.noteSystem()] : msg('song-menu-note-system-cde'), go: noteMenu },
+    { label: msg('song-menu-shortcuts'), note: km ? keymaps[km.preset()]() : keymaps.stellate(), go: keymapMenu },
   ];
 };
 const page = () => { const V = window.S88Surface; return V && V.ready ? V.page.g : null; };

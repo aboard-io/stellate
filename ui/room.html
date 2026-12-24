@@ -49,12 +49,22 @@
 <style>html, body { height: 100%; margin: 0 } .wait { padding: 40px; font: 600 16px "Avenir Next", system-ui, sans-serif } #room { min-height: 100%; } #room .tt { min-height: 100vh; box-sizing: border-box }</style>
 </head>
 <body>
-<div id="room"><p class="wait" role="status">Opening…</p></div>
+<div id="room"><p class="wait" role="status"></p></div>
 <script>
 (async () => {
   const id = decodeURIComponent(location.hash.slice(1)), up = window.parent !== window && window.parent;
   if (!up || !up.S88Surface) { location.replace('./#' + encodeURIComponent(id) + '/in'); return; }
   // (what the page has already: the song, its commands, the engine, the lists. A room's own drawing is loaded here)
+  const setLanguage = () => {
+    document.documentElement.lang = up.S88L10n.lang();
+    document.documentElement.dir = up.S88L10n.dir();
+    const font = up.document.documentElement.style.getPropertyValue('--s88-language-font');
+    document.documentElement.style.setProperty('--s88-language-font', font);
+  };
+  setLanguage();
+  addEventListener('pagehide', up.S88L10n.onChange(setLanguage), { once: true });
+  up.S88L10n.el(document.querySelector('.wait'), 'room-opening');
+  up.S88L10n.el(document.querySelector('title'), 'app-title');
   for (const k of Object.getOwnPropertyNames(up)) if (/^(S88|__JUCE__)/.test(k) && !(k in window) && !/^S88(Surface|Finder|Daw|Kit|Icons|Plain|Controls|StudioLabs|SysModules|Shelf|GenrePicks)/.test(k)) window[k] = up[k];
   // (what a room hangs on the page's own objects is taken off again when it closes: the page has its handlers back, and the room is let go)
   const mine = v => v instanceof Object, seen = new Map(), look = (o, deep) => { if (!o || typeof o !== 'object' && typeof o !== 'function' || seen.has(o) || o === up || o.nodeType) return; const ks = Object.getOwnPropertyNames(o); if (ks.length > 800) return; const was = new Map(); seen.set(o, was);
@@ -88,7 +98,7 @@
   ];
   await Promise.all(DRAWN.concat('room-host.js').map(load));
   await window.S88RoomHost.open(id, document.getElementById('room'), up);
-})().catch(e => { console.error(e); document.getElementById('room').textContent = 'This room did not open: ' + (e && e.message || e); });
+})().catch(e => { console.error(e); document.getElementById('room').textContent = window.S88L10n?.t('room-open-error', { error: String(e) }) || String(e); });
 </script>
 </body>
 </html>
