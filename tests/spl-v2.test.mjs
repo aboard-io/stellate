@@ -535,15 +535,16 @@ say msg
 // ---------------------------------------------------------------- an effect in a script that uses libraries, as the page runs one
 {
   FX.setLibResolver(null); // (the page has none: the script's own libraries are at hand)
+  const page = (src, libs = {}) => SP.run(src, { ...mkHost(libs), has: () => true });
   const effect = body => 'effect "X"\n  knob DRIVE = 40\n  for x in stereo\n    x = ' + body + '\n  end\nend\nsay "made"';
   const twice = { mine: 'export def twice(x)\n  return x * 2\nend\nexport def saturate(x)\n  return 0\nend' };
-  let r = await run('use "widgets"\nuse "euclid"\n' + effect('x * DRIVE'));
+  let r = await page('use "widgets"\nuse "euclid"\n' + effect('x * DRIVE'));
   check(r.ok && r.out[0] === 'made', 'an effect stands in a script that uses libraries for something else: ' + (r.error || ''));
-  r = await run('use "mine"\n' + effect('twice(x) * DRIVE'), twice);
+  r = await page('use "mine"\n' + effect('twice(x) * DRIVE'), twice);
   check(r.ok, 'and it can call what they have: ' + (r.error || ''));
   const made = lib => { const k = FX.from('use "mine"\n' + effect('saturate(x)'), false, { lib: () => lib }).prog.code; return JSON.stringify(k); };
   check(made(twice.mine) === made('export def other(x)\n  return x\nend'), 'the chip\'s own operations are not replaced by a library\'s');
-  r = await run('use "nowhere"\n' + effect('x * DRIVE'));
+  r = await page('use "nowhere"\n' + effect('x * DRIVE'));
   check(!r.ok && r.line === 1 && /NO LIBRARY NOWHERE/.test(r.error), 'a library that is not there is said at its line: ' + r.line + ' ' + r.error);
   FX.setLibResolver(readRealLib);
 }
