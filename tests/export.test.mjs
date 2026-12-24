@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runInThisContext } from 'node:vm';
 const ui = f => new URL('../ui/' + f, import.meta.url), read = f => readFileSync(ui(f)), require = createRequire(import.meta.url);
-runInThisContext(read('export-core.js').toString());
+for (const f of ['os/doc/note-score.js', 'os/doc/midi-file.js', 'os/doc/musicxml.js', 'export-core.js']) runInThisContext(read(f).toString());
 const X = globalThis.S88Export, factory = require('../ui/s88engine.js');
 let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
@@ -118,8 +118,9 @@ for (const wait of [401, 1024]) {
   const off = Math.max(...bass.notes.map((x, i) => Math.abs(x[0] - (Math.floor(i / 3) * 16 + [0, 4, 10][i % 3]) * 240)));
   check(bass.notes.length === 12 && bass.notes.map(x => x[2]).slice(0, 3).join() === '36,43,39' && bass.notes[1][3] === 80 && off <= 1 && bass.hung === 0, 'as played: each note on its place within ' + off + ' of 960 ticks a beat, its velocity, let go');
   check(keys.notes.length === 6 && lead.notes.length > 8, 'the arpeggio is in it: ' + lead.notes.length + ' notes for 8 written');
-  const w = midi(X.midiFile([{ name: 'x', events: X.conductor(table(96, 64), 0, 64, song.meter) }, ...X.midiFromSong(song, 0, 64)]));
-  check(w.tracks[3].notes.length === 8 && w.tracks[3].notes[0].join() === '480,480,72,100' && w.tracks[1].notes.length === 12, 'as written: the notes of the patterns and no more'); }
+  const w = midi(X.noteFiles(job({ midi: 'written' })).files[0].bytes);
+  check(w.tracks[3].notes.length === 8 && w.tracks[3].notes[0].join() === '480,480,72,100' && w.tracks[1].notes.length === 12, 'as written: the notes of the patterns and no more');
+  const p = await run({ musicxml: 'played', midi: 'written', split: true }), n = p.notes.map(f => f.name), page = globalThis.S88MusicXml.read(new TextDecoder().decode(p.notes[p.notes.length - 1].bytes)); check(n.length === 5 && n[1] === 'MIDI/01 BASS.mid' && n[4] === 'Test song.musicxml' && page.parts[0].notes.length === 12 && page.parts[0].notes.every((x, i) => Math.abs(x.t * 4 - (Math.floor(i / 3) * 16 + [0, 4, 10][i % 3])) < 0.01) && page.parts[2].notes.length === lead.notes.length, 'as played on the page, each note on its step, and a MIDI file a track: ' + n.join(', ')); }
 
 // the folder
 { const b = new Uint8Array(await new Blob(X.folder(r, job({ stems: true, midi: 'played' }))).arrayBuffer()), dir = mkdtempSync(join(tmpdir(), 's88zip-')), p = join(dir, 'x.zip'); writeFileSync(p, b);

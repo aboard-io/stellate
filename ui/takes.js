@@ -1,6 +1,6 @@
 // The Studio's recordings (docs/machine/recording.md 44.12): in the engine by id while it runs, kept in this browser's
 // storage (IndexedDB) as they are made, put back when a song that plays them is opened, and carried in a song's file.
-// Defines window.S88Takes. A take goes in and out in parts of 65536 frames, so the music goes on.
+// A recording the program comes with (ui/os/doc/recordings.js) is read from its file instead, and never kept. Defines window.S88Takes. A take goes in and out in parts of 65536 frames, so the music goes on.
 (function (root) {
 'use strict';
 const M = root.S88, PART = 65536, FILE_MOST = 300 << 20;
@@ -53,7 +53,21 @@ async function keepOne(id) {
   const rec = { id, name: t.name, bpm: t.bpm, rate: t.rate, ...(t.pack ? { pack: 1 } : {}), frames: t.frames, made: Date.now() };
   await tx('readwrite', k => k.put(rec)); kept.add(id); if (known) known.set(id, rec);
 }
+const shipped = id => root.S88Recordings && root.S88Recordings.of(id);
+/** any sound file's bytes as the browser decodes them, interleaved in stereo, or null */
+async function decoded(buf, rate) {
+  const a = await new OfflineAudioContext(2, 1, rate).decodeAudioData(buf).catch(() => null); if (!a) return null;
+  const l = a.getChannelData(0), r = a.numberOfChannels > 1 ? a.getChannelData(1) : l, data = new Float32Array(a.length * 2);
+  for (let i = 0; i < a.length; ++i) { data[i * 2] = l[i]; data[i * 2 + 1] = r[i]; } return { rate: a.sampleRate, data };
+}
+async function fromProgram(r) {
+  const f = await fetch(r.file); if (!f.ok) throw new Error(r.title + ' did not load');
+  const s = await decoded(await f.arrayBuffer(), r.rate); if (!s) throw new Error(r.title + ' could not be read');
+  return await put(r.id, { name: r.title, rate: s.rate }, s.data.length / 2, k => s.data.slice(k * PART * 2, (k + 1) * PART * 2)) === r.id;
+}
+const coming = new Map(); // (asked for twice at once, it is read once)
 async function bring(id) {
+  const own = shipped(id); if (own) { if (!coming.has(id)) coming.set(id, fromProgram(own).finally(() => coming.delete(id))); return coming.get(id); }
   const r = known && known.get(id); if (!r) return false;
   const part = k => tx('readonly', (_, p) => p.get([id, k]));
   return await put(id, { name: r.name, bpm: r.bpm, rate: r.rate, ...(r.pack ? { pack: 1 } : {}) }, r.frames, async k => { const x = await part(k); if (!x) throw new Error('a part of the recording is missing'); return x instanceof Int16Array ? Float32Array.from(x, v => v / 32768) : x; }) === id;
@@ -69,13 +83,15 @@ function sync() {
       for (const id of idsOf(M.song)) {
         const why = info(id) ? 'keep' : 'bring'; // (given up on only for the reason it failed: a take just recorded is in the song before it is known here)
         if (busy.get(id) === why) continue;
-        try { if (!info(id)) { if (await bring(id)) got = true; else busy.set(id, why); } else if (!kept.has(id)) await keepOne(id); }
+        try { if (!info(id)) { if (await bring(id)) got = true; else busy.set(id, why); } else if (!kept.has(id) && !shipped(id)) await keepOne(id); }
         catch (e) { trouble = String(e && e.message || e); busy.set(id, why); root.S88Host.say(info(id) ? 'A recording could not be kept in this browser: ' + trouble + '. Save the song as a file.' : 'A recording could not be read back: ' + trouble); }
       }
       if (got) await M.refreshTakes();
     } while (again);
   })().finally(() => { going = null; });
 }
+/** those of these takes the program comes with, read in: another song's, about to be sent somewhere */
+const have = async ids => { for (const id of ids) if (shipped(id) && !info(id)) await bring(id); };
 const lost = song => [...idsOf(song || M.song)].filter(id => !info(id));
 
 // ======================================================================= in a song's file
@@ -104,10 +120,8 @@ async function fromFile(f) {
   const buf = await f.arrayBuffer(), name = String(f.name || 'Audio').replace(/\.[^.]*$/, '').slice(0, 40);
   let s = root.S88Clips.readWav(buf);
   if (!s) {
-    const rate = M.sampleRate ? M.sampleRate() : 48000, a = await new OfflineAudioContext(2, 1, rate).decodeAudioData(buf).catch(() => null);
-    if (!a) throw new Error('This browser cannot read ' + (f.name || 'that file') + '.');
-    const l = a.getChannelData(0), r = a.numberOfChannels > 1 ? a.getChannelData(1) : l, data = new Float32Array(a.length * 2);
-    for (let i = 0; i < a.length; ++i) { data[i * 2] = l[i]; data[i * 2 + 1] = r[i]; } s = { rate: a.sampleRate, data };
+    s = await decoded(buf, M.sampleRate ? M.sampleRate() : 48000);
+    if (!s) throw new Error('This browser cannot read ' + (f.name || 'that file') + '.');
   }
   if (!s.data.length) throw new Error((f.name || 'That file') + ' is empty.');
   const id = await add({ name, rate: s.rate }, s.data); if (!(id > 0)) throw new Error('There is no room for ' + (f.name || 'that file') + '. A recording is an hour at most, and all of them 1 GB.');
@@ -115,9 +129,10 @@ async function fromFile(f) {
 }
 
 if (M) {
+  const out = M.audioOut; if (out) M.audioOut = async ids => { await have(ids); return out(ids); }; // (a file, an export and a deck are given them too)
   const was = M.onTakes; M.onTakes = () => { if (was) was(); sync(); };
   first = Promise.resolve(M.ready).then(async () => { await listKept(); await M.call('audioNext', 1000000 + Math.floor(Math.random() * 0x3F000000)); await M.refreshTakes(); }).catch(() => {}); // (ids of this visit's own: another tab's takes keep theirs)
-  if (root.S88Doc) root.S88Doc.listeners.push(() => { for (const id of idsOf(M.song)) if (!info(id) || !kept.has(id)) { sync(); return; } });
+  if (root.S88Doc) root.S88Doc.listeners.push(() => { for (const id of idsOf(M.song)) if (!info(id) || !kept.has(id) && !shipped(id)) { sync(); return; } });
 }
-root.S88Takes = { ready: () => first, read, whole, put, add, sync, lost, file, open, fromFile, idsOf, info, kept: listKept, forget: async id => { await tx('readwrite', (k, p) => { p.delete(IDBKeyRange.bound([id, 0], [id, 1e6])); return k.delete(id); }); kept.delete(id); if (known) known.delete(id); }, trouble: () => trouble };
+root.S88Takes = { ready: () => first, read, whole, put, add, sync, have, lost, file, open, fromFile, idsOf, info, kept: listKept, forget: async id => { await tx('readwrite', (k, p) => { p.delete(IDBKeyRange.bound([id, 0], [id, 1e6])); return k.delete(id); }); kept.delete(id); if (known) known.delete(id); }, trouble: () => trouble };
 })(window);

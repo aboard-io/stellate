@@ -21,7 +21,10 @@
   "sample.use": {
    "about": "Puts an instrument on the selected operator, which becomes a SAMPLE operator, or on the selected pad.",
    "args": {
-    "group": "The name of the instrument, such as `\"CELLO\"`. Without it, the chosen one."
+    "group": "The name of the instrument, such as `\"CELLO\"`. Without it, the chosen one.",
+    "t": "The track, from 0. Without it, the selected one.",
+    "pad": "The pad of a drum track, from 0. Without it, the selected one.",
+    "op": "The operator, from 0. Without it, the selected one."
    },
    "example": "track.select t=2\nsample.use group=\"CELLO\"",
    "see": [

@@ -4,6 +4,7 @@
 //   a note       [step, pitch, length, velocity, {more}]: "D2" or a number; on a drum track "KICK", "SNARE" ... or a pad's
 //                number. What is left off the end is 1 step long at 100
 //   a scene      the pattern each track plays, by its place (0 the first), -1 for a rest
+//   a clip       of a recording the program comes with: recording: "to-the-river", its name (recordings.js), for its number
 // The songs the machine comes with are kept this way (ui/spl/songs), and any song can be. Defines window.S88SongSpl.
 (function () {
 'use strict';
@@ -69,6 +70,11 @@ const morePatch = (/** @type {any} */ p) => {
   return out;
 };
 
+// ---- a clip or a comp's lane that plays a recording the program comes with: by its name in the text, by its number in the song
+const R = window.S88Recordings, every = (/** @type {any} */ t, /** @type {(c: any) => any} */ f) => ({ ...t, ...(t.clips ? { clips: t.clips.map(f) } : {}), ...(t.comps ? { comps: t.comps.map((/** @type {any} */ k) => ({ ...k, lanes: (k.lanes || []).map(f) })) } : {}) });
+const byName = (/** @type {any} */ c) => { const r = R.of(c.media); if (!r) return c; const { media, ...rest } = c; void media; return { recording: r.name, ...rest }; };
+const byNumber = (/** @type {any} */ c) => { if (!c || c.recording == null) return c; const { recording, ...rest } = c, r = R.named(recording); if (!r) throw new Error('No recording is called "' + recording + '". There is ' + R.list.map((/** @type {any} */ x) => x.name).join(', ')); return { media: r.id, ...rest }; };
+
 // ---- a note as a row
 const pitchName = (/** @type {number} */ n) => NAMES[n % 12] + (Math.floor(n / 12) - 1);
 const row = (/** @type {any} */ x, /** @type {string} */ kind) => {
@@ -105,7 +111,7 @@ X.build = (/** @type {any} */ data) => {
     if (!isObj(d)) throw new Error('Track ' + (i + 1) + ' is not a track: {name: "BASS", patterns: [...]}');
     const mode = typeof d.mode === 'string' ? MODES[d.mode.toUpperCase()] : d.mode || 0, who = String(d.name || 'Track ' + (i + 1));
     if (mode === undefined) throw new Error(who + ': the mode is one of ' + Object.keys(MODES).join(', '));
-    const { patch, kit, sounds, patterns, ...rest } = d, t = more(trackBase(i, mode), rest), drums = mode === 3;
+    const { patch, kit, sounds, patterns, ...rest } = every(d, byNumber), t = more(trackBase(i, mode), rest), drums = mode === 3;
     t.mode = mode;
     t.patch = patch === null ? null : patch ? morePatch(patch) : startPatch(); // (one with no sound of its own has a new track's, never silence)
     t.kit = kit ? kit.map(morePatch) : drums && kit === undefined ? Array.from({ length: 8 }, (_, k) => ({ ...startPatch(), name: 'PAD ' + (k + 1), note: 36 + k })) : null;
@@ -204,7 +210,7 @@ X.write = (song, o = {}) => {
     const patch = its && same(ownPatch, its.patch) ? null : ownPatch, kit = its && same(ownKit, its.kit) ? null : ownKit, // (the same sound twice is said once)
       drums = mode === 3, id = name(called, 'track');
     vars.push(id); void kindWas; void mixWas; void mic; // (what it was before is no part of the song's text)
-    const top = less(mix, trackBase(i, mode)), kind = drums ? 'drums' : 'pitch';
+    const top = every(less(mix, trackBase(i, mode)), byName), kind = drums ? 'drums' : 'pitch';
     if (its && tracks.filter((/** @type {any} */ x) => x.name === its.name).length === 1) top.playsInto = its.name;
     let line = '# ---- ' + (i + 1) + ' ' + called + '\nlet ' + id + ' = ' + text({ name: called, mode: modeName(mode), ...top }, '', 8 + id.length) + '\n' + id + '.patterns = [\n';
     for (const p of patterns) {

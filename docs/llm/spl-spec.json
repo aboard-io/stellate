@@ -3503,6 +3503,10 @@
     "design.genre.density": [
       "value"
     ],
+    "design.genre.dial": [
+      "name",
+      "value"
+    ],
     "design.genre.drum": [
       "lane",
       "step",
@@ -4236,6 +4240,12 @@
     "dj.seek": [
       "deck",
       "at",
+      "value"
+    ],
+    "dj.song": [
+      "deck",
+      "file",
+      "name",
       "value"
     ],
     "dj.sync": [
@@ -7453,6 +7463,9 @@
     ],
     "sample.use": [
       "group",
+      "t",
+      "pad",
+      "op",
       "value"
     ],
     "scene.delete": [
@@ -7890,6 +7903,14 @@
       "tap",
       "value"
     ],
+    "sound.blend": [
+      "x",
+      "y",
+      "value"
+    ],
+    "sound.blended": [
+      "value"
+    ],
     "sound.builtGm": [
       "value"
     ],
@@ -7901,10 +7922,24 @@
       "p",
       "value"
     ],
+    "sound.feed": [
+      "from",
+      "to",
+      "mode",
+      "amt",
+      "value"
+    ],
     "sound.gm": [
       "value"
     ],
     "sound.init": [
+      "value"
+    ],
+    "sound.join": [
+      "from",
+      "to",
+      "mode",
+      "amt",
       "value"
     ],
     "sound.keep": [
@@ -7929,10 +7964,18 @@
       "p",
       "value"
     ],
+    "sound.round": [
+      "value"
+    ],
     "sound.toChip": [
       "value"
     ],
     "sound.toDriver": [
+      "value"
+    ],
+    "sound.voice": [
+      "k",
+      "op",
       "value"
     ],
     "spl.action": [

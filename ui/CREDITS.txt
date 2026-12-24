@@ -551,3 +551,12 @@ The dance material free on archive.org is drum-machine loops, one drummer's hits
 and breaths; there were no free orchestra stabs or risers to be had, so the STABS are the last
 chords of two 1917 and 1918 jazz records, the FX the stop-time breaks of one of them, two bugle
 calls from 1920, and swept breaths.
+
+
+12. The recordings the program comes with (ui/recordings, listed in ui/os/doc/recordings.js)
+--------------------------------------------------------------------------------------------
+- To the River: the first four lines of the poem by Edgar Allan Poe (1829), read by Newgatenovelist
+  for LibriVox (Weekly Poetry, January 2019), reading 07. Cut to those lines, and made louder.
+  https://archive.org/details/to_the_river_1901.poem_librivox   https://librivox.org/to-the-river-by-edgar-allan-poe/
+  Marked: Public Domain Mark 1.0.
+  Used for: the voice that opens RIVER (ui/recordings/to-the-river.mp3).

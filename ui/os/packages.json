@@ -80,9 +80,13 @@
     "S88Schema",
     "S88Settings",
     "S88Edits",
+    "S88Recordings",
     "S88Clips",
     "S88Doc",
-    "S88SongSpl"
+    "S88SongSpl",
+    "S88Score",
+    "S88MidiFile",
+    "S88MusicXml"
    ],
    "uses": [
     "engine",
@@ -98,9 +102,13 @@
     "schema.js",
     "settings.js",
     "edits.js",
+    "recordings.js",
     "clips.js",
     "store.js",
-    "song-spl.js"
+    "song-spl.js",
+    "note-score.js",
+    "midi-file.js",
+    "musicxml.js"
    ]
   },
   {
@@ -318,6 +326,7 @@
     "design.js",
     "help.js",
     "files.js",
+    "note-files.js",
     "band.js",
     "words.js",
     "spl-catalog.js",

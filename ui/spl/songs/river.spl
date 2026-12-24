@@ -1,5 +1,6 @@
-# RIVER: 104 BPM, D DORIAN, 8 tracks, 96 bars
-# The demo on eight tracks. D dorian: intro, two verses, a choir chorus, a gated breakdown, a peak and an outro.
+# RIVER: 104 BPM, D DORIAN, 9 tracks, 96 bars
+# The demo on nine tracks. D dorian: a voice over the intro, two verses, a choir chorus, a gated breakdown, a
+# peak and an outro.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
@@ -27,24 +28,24 @@ data.progs = [
 
 # ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
 data.scenes = [
-  {id: "s1", name: "INTRO B", color: "SKY", pats: [0, -1, -1, 0, 0, -1, -1, 2], prog: "p1"},
-  {id: "s3", name: "BUILD", color: "YELLOW", pats: [2, 1, 0, 0, 1, -1, -1, -1], prog: "p1"},
-  {id: "s4", name: "CHORUS C", color: "ORANGE", pats: [3, 0, 0, 0, -1, 0, -1, 0], prog: "p1"},
-  {id: "s5", name: "VERSE 2 B", color: "GREEN", pats: [4, 0, 0, 0, 0, 1, 0, -1], prog: "p1"},
-  {id: "s6", name: "BREAKDOWN", color: "TEAL", pats: [-1, -1, -1, -1, 0, -1, 2, 2], prog: "p1"},
-  {id: "s7", name: "PEAK", color: "RED", pats: [6, 0, 1, 0, 0, 2, 2, 0], prog: "p1"},
-  {id: "s9", name: "INTRO", color: "t0", pats: [-1, -1, -1, 0, 0, -1, -1, -1], prog: "p1"},
-  {id: "s10", name: "VERSE", color: "t1", pats: [1, 0, -1, 0, 0, -1, -1, -1], prog: "p1"},
-  {id: "s11", name: "VERSE B", color: "t2", pats: [1, 0, 0, 0, -1, -1, 0, -1], prog: "p1"},
-  {id: "s12", name: "CHORUS", color: "t3", pats: [3, 0, 0, 0, -1, -1, -1, 0], prog: "p1"},
-  {id: "s13", name: "CHORUS B", color: "t4", pats: [3, 0, 0, 0, -1, -1, -1, 1], prog: "p1"},
-  {id: "s14", name: "CHORUS D", color: "t5", pats: [3, 0, 0, 0, -1, 0, -1, 1], prog: "p1"},
-  {id: "s15", name: "VERSE 2", color: "t6", pats: [4, 0, 0, 0, 0, -1, 0, -1], prog: "p1"},
-  {id: "s16", name: "BREAKDOWN B", color: "t7", pats: [5, 2, -1, -1, 0, -1, 2, 2], prog: "p1"},
-  {id: "s17", name: "BUILD 2", color: "t0", pats: [2, 1, 0, -1, 1, -1, 2, -1], prog: "p1"},
-  {id: "s18", name: "PEAK B", color: "t1", pats: [6, 0, 1, 0, 0, 2, 2, 1], prog: "p1"},
-  {id: "s19", name: "OUTRO", color: "t2", pats: [0, 2, -1, 0, 0, -1, 1, -1], prog: "p1"},
-  {id: "s20", name: "OUTRO B", color: "t3", pats: [7, -1, -1, 0, 0, -1, -1, 2], prog: "p1"},
+  {id: "s1", name: "INTRO B", color: "SKY", pats: [8, -1, -1, 0, 0, -1, -1, 2, -1], prog: "p1"},
+  {id: "s3", name: "BUILD", color: "YELLOW", pats: [2, 1, 0, 0, 1, -1, -1, -1, -1], prog: "p1"},
+  {id: "s4", name: "CHORUS C", color: "ORANGE", pats: [3, 0, 0, 0, -1, 0, -1, 0, -1], prog: "p1"},
+  {id: "s5", name: "VERSE 2 B", color: "GREEN", pats: [4, 0, 0, 0, 0, 1, 0, -1, -1], prog: "p1"},
+  {id: "s6", name: "BREAKDOWN", color: "TEAL", pats: [-1, -1, -1, -1, 0, -1, 2, 2, -1], prog: "p1"},
+  {id: "s7", name: "PEAK", color: "RED", pats: [6, 0, 1, 0, 0, 2, 2, 0, -1], prog: "p1"},
+  {id: "s9", name: "INTRO", color: "t0", pats: [-1, -1, -1, 1, 2, -1, -1, -1, -1], prog: "p1"},
+  {id: "s10", name: "VERSE", color: "t1", pats: [1, 0, -1, 0, 0, -1, -1, -1, -1], prog: "p1"},
+  {id: "s11", name: "VERSE B", color: "t2", pats: [1, 0, 0, 0, -1, -1, 0, -1, -1], prog: "p1"},
+  {id: "s12", name: "CHORUS", color: "t3", pats: [3, 0, 0, 0, -1, -1, -1, 0, -1], prog: "p1"},
+  {id: "s13", name: "CHORUS B", color: "t4", pats: [3, 0, 0, 0, -1, -1, -1, 1, -1], prog: "p1"},
+  {id: "s14", name: "CHORUS D", color: "t5", pats: [3, 0, 0, 0, -1, 0, -1, 1, -1], prog: "p1"},
+  {id: "s15", name: "VERSE 2", color: "t6", pats: [4, 0, 0, 0, 0, -1, 0, -1, -1], prog: "p1"},
+  {id: "s16", name: "BREAKDOWN B", color: "t7", pats: [5, 2, -1, -1, 0, -1, 2, 2, -1], prog: "p1"},
+  {id: "s17", name: "BUILD 2", color: "t0", pats: [2, 1, 0, -1, 1, -1, 2, -1, -1], prog: "p1"},
+  {id: "s18", name: "PEAK B", color: "t1", pats: [6, 0, 1, 0, 0, 2, 2, 1, -1], prog: "p1"},
+  {id: "s19", name: "OUTRO", color: "t2", pats: [0, 2, -1, 0, 0, -1, 1, -1, -1], prog: "p1"},
+  {id: "s20", name: "OUTRO B", color: "t3", pats: [7, -1, -1, 0, 0, -1, -1, 2, -1], prog: "p1"},
 ]
 
 # ---- the song: its scenes in order
@@ -283,6 +284,44 @@ drums.patterns = [
     [60, "RIM", 2, 70, {p: 50}], [62, "TOM", 1, 60], [62, "RIM", 1, 55, {p: 90}],
   ],
    lanes: [{dst: "SEND C", vals: list(48, 15) + list(4, 90) + list(12, 15), play: "LOOP", on: 1}]},
+  {name: "COMING IN", len: 64, notes: [
+    [0, "KICK"], [0, "OPEN HAT"], [0, "RIM", 1, 85, {p: 90}], [0, "BELL", 1, 80], [2, "CLAP", 1, 60],
+    [2, "RIM", 1, 55, {p: 90}], [3, "OPEN HAT", 1, 70], [4, "TOM"], [4, "RIM", 1, 85, {p: 90}],
+    [6, "CLAP", 1, 60], [6, "TOM"], [6, "RIM", 1, 55, {p: 90}], [8, "SNARE", 1, 70], [8, "OPEN HAT"],
+    [8, "RIM", 1, 85, {p: 90}], [10, "KICK", 1, 80], [10, "CLAP", 1, 60], [10, "OPEN HAT"],
+    [10, "RIM", 1, 55, {p: 90}], [12, "TOM", 1, 80], [12, "TOM", 1, 90, {p: 70}], [12, "RIM", 1, 85, {p: 90}],
+    [14, "CLAP", 1, 60], [14, "TOM", 1, 70], [14, "RIM", 1, 55, {p: 90}],
+    [16, "KICK"], [16, "OPEN HAT"], [16, "RIM", 1, 85, {p: 90}], [18, "CLAP", 1, 60],
+    [18, "RIM", 1, 55, {p: 90}], [19, "TOM"], [20, "TOM"], [20, "RIM", 1, 85, {p: 90}], [22, "CLAP", 1, 60],
+    [22, "OPEN HAT", 1, 70], [22, "RIM", 1, 55, {p: 90}], [24, "SNARE", 1, 70], [24, "OPEN HAT", 1, 80],
+    [24, "RIM", 1, 85, {p: 90}], [26, "KICK", 1, 80], [26, "CLAP", 1, 60], [26, "TOM"],
+    [26, "RIM", 1, 55, {p: 90}], [28, "OPEN HAT"], [28, "RIM", 1, 85, {p: 90}], [28, "RIM", 2, 70, {p: 50}],
+    [30, "CLAP", 1, 60], [30, "TOM", 1, 60], [30, "RIM", 1, 55, {p: 90}],
+    [32, "KICK"], [32, "OPEN HAT"], [32, "RIM", 1, 85, {p: 90}], [34, "CLAP", 1, 60],
+    [34, "RIM", 1, 55, {p: 90}], [35, "OPEN HAT", 1, 70], [36, "TOM"], [36, "RIM", 1, 85, {p: 90}],
+    [38, "CLAP", 1, 60], [38, "TOM"], [38, "RIM", 1, 55, {p: 90}], [40, "SNARE", 1, 70], [40, "OPEN HAT"],
+    [40, "RIM", 1, 85, {p: 90}], [42, "KICK", 1, 80], [42, "CLAP", 1, 60], [42, "OPEN HAT"],
+    [42, "RIM", 1, 55, {p: 90}], [44, "TOM", 1, 80], [44, "TOM", 1, 90, {p: 70}], [44, "RIM", 1, 85, {p: 90}],
+    [46, "CLAP", 1, 60], [46, "TOM", 1, 70], [46, "RIM", 1, 55, {p: 90}],
+    [48, "KICK"], [48, "OPEN HAT"], [48, "RIM", 1, 85, {p: 90}], [50, "CLAP", 1, 60],
+    [50, "RIM", 1, 55, {p: 90}], [51, "TOM"], [52, "TOM"], [52, "RIM", 1, 85, {p: 90}], [54, "CLAP", 1, 60],
+    [54, "OPEN HAT", 1, 70], [54, "RIM", 1, 55, {p: 90}], [56, "SNARE", 1, 70], [56, "OPEN HAT", 1, 80],
+    [56, "RIM", 1, 85, {p: 90}], [58, "KICK", 1, 80], [58, "CLAP", 1, 60], [58, "TOM"],
+    [58, "RIM", 1, 55, {p: 90}], [60, "OPEN HAT"], [60, "RIM", 1, 85, {p: 90}], [60, "RIM", 2, 70, {p: 50}],
+    [62, "CLAP", 1, 60], [62, "TOM", 1, 60], [62, "RIM", 1, 55, {p: 90}],
+  ],
+   lanes: [
+     {dst: "SEND C", vals: list(4, 90) + list(60, 15), play: "LOOP", on: 1},
+     {
+       dst: "LEVEL",
+       vals: [
+         5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9, 9, 10, 10, 10, 10, 11,
+         11, 11, 12, 12, 12, 13, 13, 13, 14, 14, 14, 15, 15, 16, 16, 16, 17, 17, 17, 18, 18, 19, 19, 19, 20, 20,
+         21, 21, 22, 22, 23, 23,
+       ],
+       play: "LOOP", on: 1,
+     },
+   ]},
 ]
 
 # ---- 2 BASS
@@ -391,6 +430,22 @@ pad.patterns = [
        play: "LOOP", on: 1,
      },
    ]},
+  {name: "UNDER", len: 64, notes: [
+    [0, "D3", 32, 80], [0, "A3", 32, 70], [0, "D4", 32, 70],
+    [32, "D3", 32, 80], [32, "A3", 32, 70], [32, "F4", 32, 70],
+  ],
+   lanes: [
+     {
+       dst: "TABLE Y",
+       vals: [
+         52, 52, 53, 53, 54, 54, 55, 55, 56, 56, 57, 57, 58, 58, 59, 59, 60, 60, 61, 61, 62, 62, 62, 63, 63, 64,
+         64, 65, 65, 66, 66, 67, 67, 68, 68, 69, 69, 70, 70, 71, 71, 72, 72, 72, 73, 73, 74, 74, 75, 75, 76, 76,
+         77, 77, 78, 78, 79, 79, 80, 80, 81, 81, 82, 82,
+       ],
+       play: "LOOP", on: 1,
+     },
+     {dst: "LEVEL", vals: list(64, 5), play: "LOOP", on: 1},
+   ]},
 ]
 
 # ---- 5 TEXTURE
@@ -416,6 +471,12 @@ texture.patterns = [
        play: "LOOP", on: 1,
      },
    ]},
+  {name: "UNDER", len: 32, notes: [
+    [0, "D5", 2, 80], [3, "A5", 2, 60, {p: 70}], [6, "F5", 2, 70], [11, "C5", 2, 60, {p: 60}],
+    [16, "A4", 2, 80], [21, "E5", 2, 60], [26, "D5", 4, 70, {p: 80}],
+  ],
+   mangles: [{type: "ECHO", on: 1, p: {time: 3, repeats: 3, decay: 55, pitch: 0}}],
+   lanes: [{dst: "LEVEL", vals: list(32, 14), play: "LOOP", on: 1}]},
 ]
 
 # ---- 6 LEAD
@@ -515,6 +576,44 @@ choir.patterns = [
        play: "LOOP", on: 1,
      },
    ]},
+]
+
+# ---- 9 VOICE
+let voice = {
+  name: "VOICE", mode: "AUDIO", color: "TEAL", level: 45, sends: [0, 0, 30],
+  clips: [
+    {
+      recording: "to-the-river", at: 4, from: 3528, len: 59094, fadeIn: 882, fadeOut: 5292, gain: 0, lock: 0,
+      name: "Fair river",
+    },
+    {
+      recording: "to-the-river", at: 16, from: 84672, len: 177723, fadeIn: 882, fadeOut: 5292, gain: 0, lock: 0,
+      name: "In thy bright",
+    },
+    {
+      recording: "to-the-river", at: 48, from: 275184, len: 59976, fadeIn: 882, fadeOut: 5292, gain: 0, lock: 0,
+      name: "Wandering water",
+    },
+    {
+      recording: "to-the-river", at: 64, from: 359415, len: 153027, fadeIn: 882, fadeOut: 5292, gain: 0,
+      lock: 0, name: "An emblem",
+    },
+    {
+      recording: "to-the-river", at: 92, from: 533610, len: 70560, fadeIn: 882, fadeOut: 5292, gain: 0, lock: 0,
+      name: "Unhidden heart",
+    },
+    {
+      recording: "to-the-river", at: 106, from: 533610, len: 70560, fadeIn: 13230, fadeOut: 26460, gain: -8,
+      lock: 0, name: "Unhidden heart, again",
+    },
+    {
+      recording: "to-the-river", at: 119.3, from: 5292, len: 55125, fadeIn: 35280, fadeOut: 882, gain: -4,
+      lock: 0, name: "Fair river, turned round", rev: 1,
+    },
+  ],
+}
+voice.patterns = [
+  {name: "A", len: 16},
 ]
 
 # ---- the sounds
@@ -647,7 +746,7 @@ texture.sounds = [
   {
     name: "RISER",
     patch: {
-      name: "RISER", filter: 4, cut: 10, res: 40, menv: {a: 4000, d: 100, s: 100, r: 500}, gain: 3.1,
+      name: "Riser", filter: 4, cut: 10, res: 40, menv: {a: 4000, d: 100, s: 100, r: 500}, gain: 3.1,
       ops: [
         {
           type: "OSC", wave: 6, pos: 10, vel: 40, env: {a: 4000, d: 100, s: 100, r: 500}, table: "",
@@ -742,5 +841,8 @@ choir.patch = {
   mod: [{src: 5, dst: "CUTOFF", amt: 28}, {src: 7, dst: "SPEECH VIB", amt: 45}],
 }
 
-data.tracks = [drums, bass, keys_track, pad, texture, lead, singer, choir]
+# VOICE
+voice.patch = {}
+
+data.tracks = [drums, bass, keys_track, pad, texture, lead, singer, choir, voice]
 song.put value=data

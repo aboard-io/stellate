@@ -221,7 +221,7 @@ const soundCard = (tr, what) => { const cv = h('canvas'); const b = h('button', 
 /** the sound that is chosen, as modules, in the order it is made: what it is, its layers, how it plays, filter, shape, colour, then how loud and where to */
 function sound() {
   const t = U.t, tr = cur(), T = ['tracks', t], c = color(t), hear = () => { if (!playing()) hearSoon(t); };
-  if (tr.mode === 4) return [{ el: h('p', { class: 'none' }, 'This row plays recordings.', h('br'), LENT.enter && h('button', { type: 'button', class: 'pl-b', 'data-k': 'recs', onclick: () => LENT.enter('room:recording') }, 'Record and edit')), w: [4, 6, 99] }];
+  if (tr.mode === 4) return window.S88DawClips && (tr.clips || []).length ? [] /* (a card for each: ui/daw-clips.js) */ : [{ el: h('p', { class: 'none' }, 'This row plays recordings.', h('br'), LENT.enter && h('button', { type: 'button', class: 'pl-b', 'data-k': 'recs', onclick: () => LENT.enter('room:recording') }, 'Record and edit')), w: [4, 6, 99] }];
   if (tr.mode === 3) return drums(tr, t);
   const PP = T.concat('patch'), i = (tr.patch.ops || []).map((o, k) => k).filter(k => tr.patch.ops[k].type !== 'OFF' && tr.patch.ops[k].level > 0), pic = Z.shapeOf(tr), wc = i.find(k => tr.patch.ops[k].type === 'TABLE'), every = (at, F, name, only, o) => G.every(at, F, c, name, { only, ...o });
   /** one envelope for every layer: each moves by as much as the first does */
@@ -382,7 +382,7 @@ async function openPage() {
   N = window.S88DawNotes({ U, nice, color, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, sized, addHere });
   X = window.S88DawRows({ U, nice, color, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card, panText, patAt, perBar, K });
   document.body.prepend(defs()); Doc.listeners.push((why, ops, recorded) => { if (why === 'engine' && !(recorded && recorded.length)) { if ((ops || []).some(o => o.path && o.path[0] === 'tapeTable')) save(); return; } /* (a loop just recorded on the tape is kept without another edit) */ save(); if (!P.dragging) paint(); }); addEventListener('resize', paint); document.addEventListener('keydown', keys); addEventListener('pointerdown', () => M.start(), { once: true, capture: true });
-  LENT = helpers(); U.t = Math.min(4, S().tracks.length - 1); paint(); frame(); window.S88Daw.ready = true;
+  LENT = helpers(); { const voice = S().tracks.findIndex(t => t.mode === 4 && (t.clips || []).length); U.t = voice >= 0 ? voice : Math.min(4, S().tracks.length - 1); } paint(); frame(); // (a song with a recording in it opens with the recording to see) window.S88Daw.ready = true;
 }
 /** another page on the same song (ui/surface.js): it lends paint, and gets the songs, the keys that play and undo, and this page's helpers */
 const helpers = () => ({ songMenu, tempoMenu, exportMenu, play, playing, barNow, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, drawer, headEl, keep, K, knobs: sendKnobs, paramKnob, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, loop: goLoop, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, blankSong: blank, sized, paint, GOOD, X, Z, N, D, G, U });

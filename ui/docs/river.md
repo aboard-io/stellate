@@ -15,20 +15,21 @@ The last idea is the main one. In RIVER the chorus starts at bar 29 and the melo
 
 ## Before you start
 
-RIVER has 96 bars at 104 beats per minute, in the key of D with the Dorian scale. It has eight tracks.
+RIVER has 96 bars at 104 beats per minute, in the key of D with the Dorian scale. It has nine tracks.
 
 Table: The tracks of RIVER
 
 | Track | What it plays | Patterns |
 | --- | --- | --- |
-| DRUMS | Kick, snare, hats, conga, bongo, shaker and gong | 8 |
+| DRUMS | Kick, snare, hats, conga, bongo, shaker and gong | 9 |
 | BASS | A riff of two bars, a pulse of eighths, and a held note | 3 |
 | KEYS | Chords, held or pushed | 2 |
-| PAD | One long chord that follows the round | 1 |
-| TEXTURE | Drops of a kalimba with echo, and a rising note | 2 |
+| PAD | One long chord that follows the round, and the same chord held down under the voice | 2 |
+| TEXTURE | Drops of a kalimba with echo, the same held down, and a rising note | 3 |
 | LEAD | The melody, its answer, and the melody an octave higher | 3 |
 | SINGER | A sung line, a last line, and chords cut by a gate | 3 |
 | CHOIR | Two halves of the chorus, and a long vowel | 3 |
+| VOICE | A recording: four lines of “To the River”, by Edgar Allan Poe, cut into phrases | None |
 
 To hear the wait in the song itself:
 
@@ -122,7 +123,7 @@ Table: The form of RIVER
 
 | Bars | Sections | What changes |
 | --- | --- | --- |
-| 1 to 8 | INTRO | The pad and the texture. Drums and choir come in at bar 5. |
+| 1 to 8 | INTRO | The voice reads, with the pad and the texture held down under it. Drums and choir come in at bar 5, and rise as the voice ends. |
 | 9 to 24 | VERSE | Drums and bass. Keys and the singer come in at bar 17. |
 | 25 to 28 | BUILD | The bass plays eighths, and a long note rises. |
 | 29 to 36 | CHORUS, CHORUS B | The choir sings. The lead is silent. |

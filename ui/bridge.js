@@ -657,7 +657,7 @@ onEvent('s88status', onStatus);
 M.audioRec = { state: 0, track: -1, in: 0, frames: 0, input: 0, armed: false, media: -1 };
 M.takes = [];
 let mediaVersion = -1;
-async function refreshTakes() { const l = await call('audioList'); M.takes = Array.isArray(l) ? l : []; M.onTakes && M.onTakes(); }
+async function refreshTakes() { const l = await call('audioList'); M.takes = Array.isArray(l) ? l : []; M.onTakes && M.onTakes(); if (M.onTakesDrawn) M.onTakesDrawn(); }
 M.refreshTakes = refreshTakes;
 M.audioPeaks = (id, from, to, cols) => call('audioPeaks', id, from, to, cols);
 M.audioImport = (b64, name) => call('audioImport', b64, name || 'TAKE');

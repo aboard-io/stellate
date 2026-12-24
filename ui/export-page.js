@@ -8,7 +8,8 @@
 (function (root) {
 'use strict';
 const M = root.S88, KEEP = 's88.export.v1';
-const DEFAULTS = { mix: true, stems: false, midi: '', format: '24', rate: 48000, range: 'song', tail: 10 };
+const DEFAULTS = { mix: true, stems: false, midi: '', musicxml: '', split: false, format: '24', rate: 48000, range: 'song', tail: 10 };
+const NONE = 'Choose at least one of mix, stems, MIDI and MusicXML.', WAYS = ['played', 'written'];
 const num = (v, or) => (v != null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : or);
 const barsOf = sec => (sec.bars || 4) * (sec.repeat || 1);
 const songBars = s => (s.sections || []).reduce((a, x) => a + barsOf(x), 0);
@@ -64,7 +65,7 @@ const grown = (/** @type {any} */ s) => s.tracks.map((/** @type {any} */ tr, /**
 function plan(source, o, tools = root.S88Automation) {
   const opts = Object.assign({}, DEFAULTS, o), r = rangeOf(source, opts);
   if (r.error) return r;
-  if (!opts.mix && !opts.stems && !opts.midi) return { error: 'Choose at least one of mix, stems and MIDI.' };
+  if (!opts.mix && !opts.stems && !opts.midi && !opts.musicxml) return { error: NONE };
   if (!root.S88Export.FORMATS[opts.format]) return { error: 'The formats are 16, 24 and 32f.' };
   if (![44100, 48000, 96000].includes(opts.rate)) return { error: 'The rates are 44.1, 48 and 96 kHz.' };
   // (lanes on the knobs of a track's instrument: the song as they leave it at the start, and what they send after)
@@ -73,7 +74,7 @@ function plan(source, o, tools = root.S88Automation) {
   const times = Float64Array.from({ length: steps + 1 }, (_, i) => map ? i === steps ? map.secs : map.at(i) : i * 15 / (song.bpm || 120));
   const m = song.meter || {}, den = [1, 2, 4, 8, 16].includes(Math.round(m.den)) ? Math.round(m.den) : 4;
   return { song, name: (song.name || 'Untitled') + (r.name ? ' ' + r.name : ''), rate: opts.rate, format: opts.format, times, from: r.from * 16, to: r.to * 16, tail: opts.tail,
-    mix: !!opts.mix, stems: !!opts.stems, midi: opts.midi || '', meter: { num: Math.max(1, Math.min(32, Math.round(m.num) || 4)), den }, grown: opts.midi === 'written' ? grown(song) : null, auto: hosted.auto.concat(automation(song, r.from, r.to, tools)).sort((a, b) => a[0] - b[0]) };
+    mix: !!opts.mix, stems: !!opts.stems, midi: opts.midi || '', musicxml: opts.musicxml || '', split: !!opts.split, meter: { num: Math.max(1, Math.min(32, Math.round(m.num) || 4)), den }, grown: (opts.midi || opts.musicxml) && song.tracks && song.sections ? grown(song) : null, auto: hosted.auto.concat(automation(song, r.from, r.to, tools)).sort((a, b) => a[0] - b[0]) };
 }
 
 /** SMART MIX with ears: the song played through an engine of its own, off the page, and what to change
@@ -114,9 +115,9 @@ function save(blob, name) {
 }
 
 /** the options whole: the mix when no file is named @param {any} o */
-const fill = o => ({ ...DEFAULTS, ...o, mix: o.mix == null ? !o.stems && !o.midi : o.mix });
+const fill = o => ({ ...DEFAULTS, ...o, mix: o.mix == null ? !o.stems && !o.midi && !o.musicxml : o.mix });
 /** why it could not be made, before any work */
-const check = o => { const x = fill(o), r = rangeOf(M.song, x); return r.error ? r : !x.mix && !x.stems && !x.midi ? { error: 'Choose at least one of mix, stems and MIDI.' } : !root.S88Export.FORMATS[x.format] ? { error: 'The formats are 16, 24 and 32f.' } : ![44100, 48000, 96000].includes(x.rate) ? { error: 'The rates are 44.1, 48 and 96 kHz.' } : x.midi && !['played', 'written'].includes(x.midi) ? { error: 'The MIDI is played or written.' } : {}; };
+const check = o => { const x = fill(o), r = rangeOf(M.song, x); return r.error ? r : !x.mix && !x.stems && !x.midi && !x.musicxml ? { error: NONE } : !root.S88Export.FORMATS[x.format] ? { error: 'The formats are 16, 24 and 32f.' } : ![44100, 48000, 96000].includes(x.rate) ? { error: 'The rates are 44.1, 48 and 96 kHz.' } : (x.midi && !WAYS.includes(x.midi)) || (x.musicxml && !WAYS.includes(x.musicxml)) ? { error: 'The notes are played or written.' } : {}; };
 let io = {};
 /** the command song.export, with what the page wants told as it goes: { line, name?, error? } @param {any} o @param {any} [how] { progress } */
 const ask = async (o, how) => { const no = busy ? 'An export is already running.' : check(o).error; if (no) return { error: no, line: 'Not exported. ' + no }; io = how || {}; try { return await root.S88C.exec('song.export', o); } finally { io = {}; } };
@@ -128,15 +129,16 @@ async function run(o, io = {}) {
   if (busy) throw new Error('An export is already running.');
   const job = plan(M.song, o);
   if (job.error) throw new Error(job.error);
-  const sound = job.mix || job.stems || job.midi === 'played';
-  if (sound && !(root.S88Web && root.S88Web.exportRoms)) throw new Error('Only the MIDI as written can be exported here. In a plugin, the host records the sound.');
+  const sound = job.mix || job.stems || job.midi === 'played' || job.musicxml === 'played';
+  if (sound && !(root.S88Web && root.S88Web.exportRoms)) throw new Error('Only the notes as written can be exported here. In a plugin, the host records the sound.');
   let given = false, worker = null, end = () => {};
   busy = { stop: () => { given = true; if (worker) worker.postMessage({ stop: true }); else end(); } };
   try {
     let done;
     if (!sound) {
-      const X = root.S88Export, midi = X.midiFile([{ name: X.safe(job.name), events: X.conductor(job.times, job.from, job.to, job.meter) }, ...X.midiFromSong(job.song, job.from, job.to, undefined, job.grown)]);
-      done = X.packed({ name: X.safe(job.name), files: [], stems: null, midi, seconds: job.times[job.to] - job.times[job.from], took: 0 }, job);
+      for (const f of ['note-score', 'midi-file', 'musicxml']) if (!root[/** @type {any} */ ({ 'note-score': 'S88Score', 'midi-file': 'S88MidiFile', musicxml: 'S88MusicXml' })[f]]) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'os/doc/' + f + '.js'; s.onload = ok; s.onerror = () => no(new Error('The page could not load what writes notes')); document.head.append(s); });
+      const X = root.S88Export, name = X.safe(job.name), notes = X.noteFiles(job);
+      done = X.packed({ name, files: [], stems: null, notes: notes.files, left: notes.left, seconds: job.times[job.to] - job.times[job.from], took: 0, rate: job.rate, format: job.format }, job);
     } else {
       await carry(job);
       const roms = await root.S88Web.exportRoms();
@@ -152,10 +154,11 @@ async function run(o, io = {}) {
     return done;
   } finally { if (worker) worker.terminate(); busy = null; }
 }
-const says = r => r ? r.name + ', ' + (r.blob.size / 1048576).toFixed(1) + ' MB' + (r.took ? ', made in ' + r.took.toFixed(1) + ' s' : '') + (r.over ? '. ' + r.over + ' samples were past full scale: lower the master, or use 32-bit' : '') : 'Export stopped.';
+const size = b => b < 1e5 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
+const says = r => r ? r.name + ', ' + size(r.blob.size) + (r.took ? ', made in ' + r.took.toFixed(1) + ' s' : '') + (r.over ? '. ' + r.over + ' samples were past full scale: lower the master, or use 32-bit' : '') : 'Export stopped.';
 
 // ======================================================================= the words
-const USAGE = 'export [mix] [stems] [midi | midi written] [all] [16|24|32f] [44.1|48|96] [section <n> | loop | bars <a>-<b>] [tail <seconds>] | export stop';
+const USAGE = 'export [mix] [stems] [midi | midi written] [musicxml | musicxml written] [split] [all] [16|24|32f] [44.1|48|96] [section <n> | loop | bars <a>-<b>] [tail <seconds>] | export stop';
 /** @param {string[]} words */
 function command(words) {
   const o = { ...DEFAULTS, mix: false }, w = words.map(x => String(x).toLowerCase());
@@ -164,6 +167,8 @@ function command(words) {
     if (x === 'mix' || x === 'wav') o.mix = true;
     else if (x === 'stems') o.stems = true;
     else if (x === 'midi') { o.midi = 'played'; if (next === 'written' || next === 'played') { o.midi = next; ++i; } }
+    else if (x === 'musicxml') { o.musicxml = 'played'; if (WAYS.includes(next)) { o.musicxml = next; ++i; } }
+    else if (x === 'split') o.split = true;
     else if (x === 'all') { o.mix = o.stems = true; o.midi = o.midi || 'played'; }
     else if (x === '16' || x === '24' || x === '32f' || x === '32') o.format = x === '32' ? '32f' : x;
     else if (x === '44.1' || x === '44100' || x === '48' || x === '48000' || x === '96' || x === '96000') o.rate = Number(x) < 1000 ? Number(x) * 1000 : Number(x);
@@ -173,7 +178,7 @@ function command(words) {
     else if (x === 'tail' && num(next, -1) >= 0) { o.tail = Math.min(60, Number(next)); ++i; }
     else return { error: 'Usage: ' + USAGE };
   }
-  if (!o.stems && !o.midi) o.mix = true;
+  if (!o.stems && !o.midi && !o.musicxml) o.mix = true;
   return { o };
 }
 

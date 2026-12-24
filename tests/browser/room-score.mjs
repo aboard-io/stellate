@@ -15,7 +15,7 @@ try {
   const staves = () => p.locator('.r-score .sys').first().locator('.staff').count(), one = await staves(), other = await p.evaluate(t => window.S88.song.tracks.findIndex((x, i) => i !== t && x.mode !== 4), a.t); await p.locator(`[data-k=staff${other}]`).click(); assert.equal(await staves(), one + 1, 'a staff for each sound chosen');
   await p.locator('[data-k=beats]').selectOption({ index: 2 }); assert.equal((await state()).meter.num, 3, 'the metre is the song\u2019s');
   await p.locator('[data-k=text]').click(); await p.locator('[data-k=whose]').selectOption({ index: a.t < other ? 0 : 1 }); await p.locator('[data-k=abc]').fill('X:1\nM:4/4\nL:1/4\nK:C\nC D E F |'); await p.locator('[data-k=write]').click(); await p.waitForTimeout(250); const w = await state(); assert.equal(w.notes, 4, 'the tune is written in'); assert.equal(await p.locator('.r-score .rbar').innerText().then(x => /false|undefined/.test(x)), false);
-  const [file] = await Promise.all([p.waitForEvent('download'), p.locator('[data-k=save]').click()]); assert.match(file.suggestedFilename(), /score\.svg$/);
+  const saves = async name => { await p.locator('[data-k=save]').click(); return (await Promise.all([p.waitForEvent('download'), p.getByRole('menuitem', { name }).click()]))[0].suggestedFilename(); }; assert.match(await saves(/A picture/), /score\.svg$/); assert.match(await saves(/MusicXML/), /\.musicxml$/);
   await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(500); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'fits a phone');
   assert.deepEqual(errs, []); console.log('room-score: ok');
 } finally { await b.close(); }

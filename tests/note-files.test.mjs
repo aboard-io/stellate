@@ -1,0 +1,82 @@
+// MIDI AND MUSICXML IN AND OUT (ui/os/doc/note-score.js, midi-file.js, musicxml.js, ui/os/app/note-files.js): songs of the library
+// written, read back and made songs again, their notes, tempo, metre and key compared; small files written here by hand for the
+// awkward cases; the order of MusicXML's elements; the command, its undo, and the sound.   node tests/note-files.test.mjs
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { deflateRawSync } from 'node:zlib';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { C, M, Doc, root, engine, rms, clone } from './hosts-kit.mjs';
+const { S88Score: S, S88MidiFile: MF, S88MusicXml: MX, S88L: L, S88Schema: Schema } = window;
+await L.presetsReady('patches'); await L.presetsReady('kits'); const lib = { patches: L.loadPresets('patches'), kits: L.loadPresets('kits') }, ok = t => console.log('ok   ' + t);
+const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a}, not ${b}`), song = f => Schema.migrate(JSON.parse(readFileSync(new URL('ui/songs/' + f + '.json', root), 'utf8')));
+
+for (const g of S.GM) for (const n of [g.sound, g.light]) assert.ok(lib.patches.some(p => p.name === n), g.name + ' has no sound: ' + n);
+ok('each of the 128 programs has a sound in the library');
+
+// ---- there and back. MIDI keeps a note's place to a tick; MusicXML to a 24th of a beat, its length to the page
+const parts = sc => sc.parts.filter(p => p.notes.length), sorted = p => p.notes.slice().sort((a, b) => a.n - b.n || a.t - b.t);
+function same(a, b, tol, what, long = tol) {
+  const x = parts(a), y = parts(b); assert.equal(y.length, x.length, what + ': its parts');
+  x.forEach((p, i) => { const q = y[i], m = sorted(p), n = sorted(q); assert.equal(q.drums, p.drums, what); assert.equal(n.length, m.length, what + ' ' + p.name + ': its notes');
+    m.forEach((k, j) => { near(n[j].t, k.t, tol, `${what} ${p.name} note ${j}, its place`); assert.equal(n[j].n, k.n, `${what} ${p.name} note ${j}, its key`); near(n[j].v, k.v, 1, `${what} ${p.name} note ${j}, its velocity`); near(n[j].d, k.d, long, `${what} ${p.name} note ${j}, its length`); assert.equal(n[j].w || '', k.w && k.w !== '-' && k.w !== '_' ? k.w : '', `${what} ${p.name} note ${j}, its word`); }); });
+  assert.equal(b.meters[0].num + '/' + b.meters[0].den, a.meters[0].num + '/' + a.meters[0].den, what); assert.equal(b.keys[0].fifths, a.keys[0].fifths, what); assert.equal(b.keys[0].minor, a.keys[0].minor, what);
+  assert.equal(b.tempos.length, a.tempos.length, what + ': its tempos'); a.tempos.forEach((k, j) => { near(b.tempos[j].t, k.t, 0.05, what); near(b.tempos[j].bpm, k.bpm, 0.01, what); });
+}
+const dir = mkdtempSync(join(tmpdir(), 's88notes-')), lint = text => { const f = join(dir, 'x.musicxml'); writeFileSync(f, text); const r = spawnSync('xmllint', ['--noout', '--nonet', f], { encoding: 'utf8' }); if (!r.error) assert.equal(r.status, 0, r.stderr.slice(0, 400)); };
+// the order MusicXML's schema has the elements in
+const ORDER = { note: 'chord pitch unpitched rest duration tie instrument voice type dot accidental time-modification stem notehead staff beam notations lyric', attributes: 'divisions key time staves clef transpose', direction: 'direction-type staff sound', 'score-part': 'part-name score-instrument midi-instrument', 'midi-instrument': 'midi-channel midi-program midi-unpitched volume pan', notations: 'tied tuplet', lyric: 'syllabic text', pitch: 'step alter octave', key: 'fifths mode', 'score-partwise': 'work identification part-list part' };
+function ordered(text, bar) {
+  const stack = [{ tag: '', at: 0 }]; let pos = 0, dur = 0, chord = false;
+  for (const m of text.matchAll(/<(\/?)([\w-]+)[^>]*?(\/?)>/g)) {
+    if (m[1]) { const x = stack.pop(); assert.equal(x.tag, m[2]); if (x.tag === 'measure') { assert.equal(pos, bar, 'a bar is full'); pos = 0; } continue; }
+    const up = stack[stack.length - 1], list = ORDER[up.tag]; if (list) { const i = list.split(' ').indexOf(m[2]); assert.ok(i >= up.at, `${m[2]} is out of its place in ${up.tag}`); up.at = i; } if (!m[3]) stack.push({ tag: m[2], at: 0 });
+    if (m[2] === 'note') chord = false; else if (m[2] === 'chord') chord = true; else if (m[2] === 'duration') { dur = +/^<duration>(\d+)/.exec(text.slice(m.index, m.index + 40))[1]; assert.ok(dur > 0); if (!chord) pos += up.tag === 'backup' ? -dur : dur; }
+  }
+}
+for (const f of ['new-river', 'hymn', 'fugue', 'general-midi', 'band-jazz', 'band-afrobeat', 'six-in-a-room', 'river']) {
+  const a = S.fromSong(song(f)), midi = MF.read(MF.write(a), f + '.mid'); same(a, midi, 0.0011, f + ', MIDI', 0.0011);
+  a.parts.filter(p => p.notes.length).forEach((p, i) => { if (!p.drums) assert.equal(midi.parts[i].program, p.program); assert.equal(midi.parts[i].name, p.name.trim()); });
+  const again = S.toSong(midi, lib), b = S.fromSong(again.song); same({ ...a, tempos: midi.tempos }, b, 0.0025, f + ', MIDI, a song again', 0.0025); assert.deepEqual(Schema.validate(again.song), []);
+  const page = MX.write(a); lint(page.text); ordered(page.text, a.meters[0].num * 96 / a.meters[0].den); const back = MX.read(page.text), grid = (await MX.open(new TextEncoder().encode(page.text))).parts.length; assert.equal(grid, back.parts.length); same(a, back, 0.07, f + ', MusicXML', f === 'hymn' || f === 'fugue' ? 0.01 : Infinity);
+  assert.deepEqual(Schema.validate(S.toSong(back, lib).song), []);
+}
+ok('eight songs go out and come back, as MIDI and as MusicXML');
+{ const a = S.fromSong(song('band-jazz')), l = MF.split(a); assert.equal(l.length, a.parts.length); l.forEach((f, i) => { const r = MF.read(f.bytes, 'x.mid'); assert.equal(r.parts.length, 1); assert.equal(r.parts[0].notes.length, a.parts[i].notes.length); near(r.tempos[0].bpm, a.tempos[0].bpm, 0.01, 'the tempo'); }); ok('a file for each part'); }
+
+// ---- small MIDI files
+const u16 = n => [n >> 8, n & 255], u32 = n => [0, 0, n >> 8, n & 255], str = s => [...new TextEncoder().encode(s)], mid = (format, div, ...tracks) => Uint8Array.from([...str('MThd'), ...u32(6), ...u16(format), ...u16(tracks.length), ...u16(div), ...tracks.flatMap(t => [...str('MTrk'), ...u32(t.length + 4), ...t, 0, 0xFF, 0x2F, 0])]), meta = (k, d) => [0xFF, k, d.length, ...d];
+{ // type 0, running status, note-on at velocity 0 to let go, two channels, triplets
+  const r = MF.read(mid(0, 96, [0, ...meta(0x51, [0x07, 0xA1, 0x20]), 0, 0xC1, 73, 0, 0x91, 60, 90, 32, 60, 0, 0, 62, 80, 32, 62, 0, 0, 64, 70, 32, 64, 0, 0, 0x99, 38, 100, 48, 38, 0]), 'three.mid');
+  assert.equal(r.parts.length, 2); const [flute, drums] = r.parts; assert.equal(flute.name, 'Flute'); assert.equal(flute.program, 73); assert.deepEqual(flute.notes.map(n => [n.n, n.v]), [[60, 90], [62, 80], [64, 70]]); near(flute.notes[1].t, 1 / 3, 1e-9, 'a triplet'); assert.ok(drums.drums); near(r.tempos[0].bpm, 120, 1e-6, 'the tempo');
+  const { song: s, report } = S.toSong(r, lib); assert.equal(s.tracks[0].patch.name, 'Flute, model'); assert.equal(s.tracks[1].mode, 3); assert.equal(s.tracks[1].kit[0].name, 'Snare'); near(S.fromSong(s).parts[0].notes[2].t, 2 / 3, 1e-4, 'the third of three'); assert.equal(report.parts.length, 2); assert.equal(s.name, 'three'); ok('type 0, running status and triplets'); }
+{ // the pedal, volume by expression, a bend with its range, karaoke words
+  const r = MF.read(mid(1, 480, [0, ...meta(3, str('Tempo')), 0, ...meta(0x58, [3, 2, 24, 8]), 0, ...meta(0x59, [0xFD, 1])], [0, ...meta(3, str('Voice')), 0, 0xB0, 7, 100, 0, 11, 64, 0, 101, 0, 0, 100, 0, 0, 6, 12, 0, 64, 127, 0, ...meta(5, str('Hal')), 0, 0x90, 60, 90, 60, 60, 0, 0, 0xE0, 0, 96, 60, 0xB0, 64, 0, 0x78, ...meta(5, str('lo ')), 0, 0x90, 60, 90, 120, 60, 0]), 'x.kar');
+  const n = r.parts[0].notes; near(n[0].d, 0.25, 1e-9, 'the pedal holds it'); assert.deepEqual(n.map(x => x.w), ['Hal-', 'lo']); assert.equal(r.parts[0].level, 50); assert.equal(Math.max(...n[0].b.filter((_, i) => i % 2)), 6); assert.deepEqual([r.meters[0].num, r.keys[0].fifths, r.keys[0].minor], [3, -3, true]); const s = S.toSong(r, lib).song; assert.deepEqual([s.key, s.scale, s.meter.num], [0, 'MINOR', 3]); ok('the pedal, expression, bends and words'); }
+{ // an upbeat: a bar of one quarter, then 4/4. The bar lines fall on the song's
+  const r = MF.read(mid(1, 96, [0, ...meta(0x58, [1, 2, 24, 8]), 96, ...meta(0x58, [4, 2, 24, 8])], [0, 0x90, 67, 90, 96, 67, 0, 0, 72, 90, 0x83, 0, 72, 0]), 'up.mid'), s = S.toSong(r, lib).song; assert.deepEqual(s.tracks[0].patterns[0].notes.map(x => x.s), [12, 16]); assert.equal(s.meter.num, 4); ok('an upbeat ends where a bar begins'); }
+{ // twenty parts: like ones joined, the rest said; and a broken file
+  const note = [0x90, 60, 90, 96, 60, 0], tr = (i, p, k, ch = i % 9) => [0, ...meta(0x21, [i / 9 | 0]), 0, 0xC0 | ch, p, 0, 0x90 | ch, k, 90, 96, k, 0], r = MF.read(mid(1, 96, ...Array.from({ length: 20 }, (_, i) => tr(i, i < 4 ? 40 : 40 + i, 40 + i))), 'many.mid'), { song: s, report } = S.toSong(r, lib); assert.equal(s.tracks.length, 16); assert.match(report.left.join(' '), /is with/); assert.match(report.left.join(' '), /Left out, for want of room/);
+  assert.match(MF.read(mid(1, 96, [0, ...note, 0, 0x45]).slice(0, -6), 'x.mid').left.join(), /damaged/); assert.throws(() => MF.read(new Uint8Array(20)), /not a MIDI file/); ok('too many parts and a damaged file are said'); }
+
+// ---- small MusicXML files
+const xml = (body, about = '') => `<?xml version="1.0"?><!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd"><score-partwise><work><work-title>A &amp; B</work-title></work><part-list><score-part id="P1"><part-name>Clarinet</part-name>${about}</score-part></part-list><part id="P1">${body}</part></score-partwise>`, attrs = (time = '4,4', more = '', key = 0) => `<attributes><divisions>12</divisions><key><fifths>${key}</fifths></key><time><beats>${time.split(',')[0]}</beats><beat-type>${time.split(',')[1]}</beat-type></time>${more}</attributes>`, nt = (p, d, more = '', pre = '') => `<note>${pre}<pitch><step>${p[0]}</step>${p.length > 2 ? '<alter>1</alter>' : ''}<octave>${p[1]}</octave></pitch><duration>${d}</duration>${more}</note>`, bar = (n, s, at = '') => `<measure number="${n}"${at}>${s}</measure>`;
+const keysOf = r => r.parts[0].notes.map(x => x.n);
+{ const e = (n, type) => `<barline><ending number="${n}" type="${type}"/>${type === 'stop' && n === 1 ? '<repeat direction="backward"/>' : ''}</barline>`, r = MX.read(xml(bar(1, attrs() + nt('C4', 48)) + bar(2, '<barline location="left"><repeat direction="forward"/></barline>' + nt('D4', 48)) + bar(3, e(1, 'start') + nt('E4', 48) + e(1, 'stop')) + bar(4, e(2, 'start') + nt('F4', 48) + e(2, 'stop')) + bar(5, nt('G4', 48))), 'x.xml');
+  assert.deepEqual(keysOf(r), [60, 62, 64, 62, 65, 67]); assert.equal(r.end, 24); assert.equal(r.name, 'A & B'); ok('a repeat with two endings is played out'); }
+{ const r = MX.read(xml(bar(0, attrs('4,4', '<transpose><diatonic>-1</diatonic><chromatic>-2</chromatic></transpose>', 2) + '<direction><direction-type><dynamics><p/></dynamics></direction-type><sound tempo="90"/></direction>' + nt('D5', 12), ' implicit="yes"') + bar(1, nt('E5', 48, '<tie type="start"/>')) + bar(2, nt('E5', 12, '<tie type="stop"/>') + nt('G5', 4) + nt('A5', 4) + nt('B5', 4) + '<note><rest/><duration>24</duration></note>')), 'x.xml');
+  const n = r.parts[0].notes; assert.deepEqual(n.map(x => x.n), [72, 74, 77, 79, 81]); assert.equal(n[1].d, 5); near(n[3].t, 6 + 1 / 3, 1e-9, 'a triplet'); assert.equal(n[0].v, 54); assert.equal(r.keys[0].fifths, 0); assert.equal(r.tempos[0].bpm, 90); assert.equal(r.parts[0].program, 71);
+  const s = S.toSong(r, lib).song; assert.deepEqual(s.tracks[0].patterns[0].notes.slice(0, 2).map(x => [x.s, x.l]), [[9, 3], [12, 15]]); assert.equal(s.tracks[0].div, 3); assert.equal(s.key, 0); ok('an upbeat, a tie across a bar, a triplet and a transposing part'); }
+{ const lyr = (t, k) => `<lyric number="1"><syllabic>${k}</syllabic><text>${t}</text></lyric>`, r = MX.read(xml(bar(1, attrs('3,4', '<staves>2</staves>') + '<note><grace/><pitch><step>B</step><octave>4</octave></pitch><voice>1</voice><staff>1</staff></note>' + nt('C5', 24, '<voice>1</voice><staff>1</staff>' + lyr('Glo', 'begin')) + nt('E5', 24, '<voice>1</voice><staff>1</staff>', '<chord/>') + nt('D5', 12, '<voice>1</voice><staff>1</staff>' + lyr('ry', 'end')) + '<backup><duration>36</duration></backup>' + nt('C3', 36, '<voice>5</voice><staff>2</staff>')), '<midi-instrument id="i"><midi-program>1</midi-program></midi-instrument>'), 'x.xml');
+  assert.equal(r.parts.length, 2); assert.equal(r.parts[1].into, r.parts[0].id); assert.deepEqual(r.parts[0].notes.map(x => x.w || ''), ['', 'Glo-', '', 'ry']); assert.ok(r.parts[0].notes[0].d < 0.2); const s = S.toSong(r, lib).song; assert.equal(s.tracks[1].playsInto, 0); assert.equal(s.meter.num, 3); ok('two staves, a chord, a grace note and words'); }
+const zip = files => { const out = [], dirs = []; let at = 0; for (const [name, text, pack] of files) { const n = Buffer.from(name), raw = Buffer.from(text), d = pack ? deflateRawSync(raw) : raw, h = Buffer.alloc(30); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(pack ? 8 : 0, 8); h.writeUInt32LE(d.length, 18); h.writeUInt32LE(raw.length, 22); h.writeUInt16LE(n.length, 26); const c = Buffer.alloc(46); c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(pack ? 8 : 0, 10); c.writeUInt32LE(d.length, 20); c.writeUInt32LE(raw.length, 24); c.writeUInt16LE(n.length, 28); c.writeUInt32LE(at, 42); out.push(h, n, d); dirs.push(c, n); at += 30 + n.length + d.length; } const e = Buffer.alloc(22), size = dirs.reduce((a, b) => a + b.length, 0); e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(files.length, 8); e.writeUInt16LE(files.length, 10); e.writeUInt32LE(size, 12); e.writeUInt32LE(at, 16); return new Uint8Array(Buffer.concat([...out, ...dirs, e])); };
+{ const z = zip([['META-INF/container.xml', '<container><rootfiles><rootfile full-path="music/a.xml"/></rootfiles></container>', false], ['music/a.xml', xml(bar(1, attrs() + nt('C4', 48))), true]]); assert.ok(MX.is(z)); assert.deepEqual(keysOf(await MX.open(z, 'a.mxl')), [60]); await assert.rejects(MX.open(z.slice(0, 60), 'a.mxl'), /damaged/); ok('a compressed .mxl'); }
+
+// ---- the command: a new song in one step, parts added to it, and the sound
+await C.exec('song.init', {}, { confirmed: true }); const before = JSON.stringify(M.song), data = Buffer.from(MF.write(S.fromSong(song('fugue')))).toString('base64'), n0 = Doc.history.length;
+const rep = await C.exec('song.import', { data, name: 'fugue.mid' }); assert.equal(rep.parts.length, 3); assert.equal(rep.notes, 233); assert.equal(Doc.history.length, n0 + 1);
+const e = await engine(M.song); e.call('transport', { mode: 'SONG', rec: false, metro: false }); e.call('play'); assert.ok(rms(e.play(3)) > 0.005, 'it is heard');
+const alone = clone(M.song), more = await C.exec('song.import', { text: xml(bar(1, attrs() + nt('C4', 48)) + bar(2, nt('E4', 48))), name: 'two.musicxml', add: true }); assert.equal(more.added, 1); assert.equal(M.song.tracks.length, 4); const sc = S.fromSong(M.song); assert.deepEqual(sc.parts[3].notes.map(x => [x.t, x.n]), [[0, 60], [4, 64]]); same({ ...S.fromSong(alone) }, { ...sc, parts: sc.parts.slice(0, 3) }, 1e-9, 'the parts it had');
+await C.exec('edit.undo'); assert.equal(JSON.stringify(M.song.tracks), JSON.stringify(alone.tracks)); await C.exec('edit.undo'); assert.equal(JSON.stringify(M.song), before); ok('the command, its undo, its parts added, and the sound');
+rmSync(dir, { recursive: true }); console.log('all passed'); process.exit(0);

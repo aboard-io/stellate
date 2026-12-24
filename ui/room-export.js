@@ -1,4 +1,4 @@
-// EXPORT, as a room: the song made into files. What: the whole song, each sound on its own, the notes, the video. Which bars: the song
+// EXPORT, as a room: the song made into files. What: the whole song, each sound on its own, the notes (MIDI, MusicXML), the video. Which bars: the song
 // drawn as its parts, pressed or dragged across. Sound: how it is written, how it ends, and the master it is finished with. Under
 // them, how long and how big it will be, and one button. The sound and the notes are made by ui/export-page.js, off the page, with
 // an engine of their own, so the song can be heard and changed meanwhile. The video is made here: that same sound, and the
@@ -17,8 +17,8 @@ let job = null; // (what is being made: kept past the room, so leaving it does n
 window.S88Rooms.made.export = async (el, g) => {
   await window.S88Rooms.need('room-export.css'); const X = window.S88ExportPage, web = !!(window.S88Web && window.S88Web.exportRoms), S = () => M.song;
   let kept = {}; try { kept = JSON.parse(localStorage.getItem(KEEP) || '{}') || {}; } catch (e) { /* (none) */ }
-  const o = { mix: true, stems: false, midi: '', video: false, format: '24', rate: 48000, tail: 10, ...kept, from: 1, to: g.bars() }; if (!web) Object.assign(o, { mix: false, stems: false, video: false, midi: 'written' });
-  const keep = () => { try { localStorage.setItem(KEEP, JSON.stringify({ mix: o.mix, stems: o.stems, midi: o.midi, video: o.video, tail: o.tail, format: o.format, rate: o.rate })); } catch (e) { /* (not kept) */ } }, put = q => { Object.assign(o, q); keep(); paint(); };
+  const o = { mix: true, stems: false, midi: '', as: 'midi', split: false, video: false, format: '24', rate: 48000, tail: 10, ...kept, from: 1, to: g.bars() }; if (!web) Object.assign(o, { mix: false, stems: false, video: false, midi: 'written' });
+  const keep = () => { try { localStorage.setItem(KEEP, JSON.stringify({ mix: o.mix, stems: o.stems, midi: o.midi, as: o.as, split: o.split, video: o.video, tail: o.tail, format: o.format, rate: o.rate })); } catch (e) { /* (not kept) */ } }, put = q => { Object.assign(o, q); keep(); paint(); };
   const what = h('section', { class: 'rcard ex-what' }), where = h('section', { class: 'rcard ex-where' }), sound = h('section', { class: 'rcard ex-sound' }), go = h('section', { class: 'rcard ex-go', 'aria-label': 'Make it' }), done = job && !job.busy ? job : null;
   el.append(h('div', { class: 'rbar' }, h('h2', null, 'Export')), h('div', { class: 'ex-page' }, what, where, h('div', { class: 'ex-pair' }, sound, go))); if (done) job = null;
 
@@ -54,7 +54,7 @@ window.S88Rooms.made.export = async (el, g) => {
     if (job && job.busy) return stop(); const f = files(); if (!f.length) return; const mine = job = { busy: true, p: 0, words: 'Getting ready', out: [], stop: false, tell: null }; paint();
     const tell = (p, w) => { mine.p = p; if (w) mine.words = w; if (mine.tell) mine.tell(); }, r0 = { ...range(), format: o.format, rate: o.rate, tail: o.tail }, both = (o.mix || o.stems || o.midi) && o.video ? 0.4 : 1;
     try {
-      if (o.mix || o.stems || o.midi) { const r = await X.ask({ ...r0, mix: o.mix, stems: o.stems, midi: o.midi }, { progress: p => tell(p * both, 'Making the sound') }); if (r.error) throw new Error(r.error); if (r.name) mine.out.push(r); else mine.stop = true; }
+      if (o.mix || o.stems || o.midi) { const r = await X.ask({ ...r0, mix: o.mix, stems: o.stems, midi: o.as === 'xml' ? '' : o.midi, musicxml: o.as === 'midi' ? '' : o.midi, split: o.as !== 'xml' && o.split }, { progress: p => tell(p * both, 'Making the sound') }); if (r.error) throw new Error(r.error); if (r.name) mine.out.push(r); else mine.stop = true; }
       if (o.video && !mine.stop) { const r = await film(mine, r0, (p, w) => tell(both === 1 ? p : 0.4 + p * 0.6, w)); if (r) mine.out.push(r); else mine.stop = true; }
     } catch (e) { mine.error = String(e && e.message || e); }
     mine.busy = false; if (mine.tell) mine.tell(true); else g.say(mine.error ? 'The export stopped: ' + mine.error : mine.out.length ? 'Saved ' + mine.out.map(x => x.name).join(' and ') : 'The export was stopped');
@@ -82,7 +82,7 @@ window.S88Rooms.made.export = async (el, g) => {
   // ======================================================================= the page
   const tile = (id, title, says, on, flip, off) => h('button', { type: 'button', class: 'ex-tile', 'data-k': 'ex-' + id, 'aria-pressed': String(!!on), disabled: off, onclick: flip }, h('span', { style: { display: 'contents' }, html: `<svg viewBox="0 0 72 58" aria-hidden="true">${PIC[id]}</svg>` }), h('b', null, title), h('span', null, says));
   const line = (words, e) => h('div', { class: 'ex-line' }, h('span', null, words), e);
-  function made(x) { const over = x.over ? h('p', { class: 'ex-bad' }, 'It was too loud in ' + (x.over === 1 ? 'one place' : x.over + ' places') + ' and those peaks were cut. Turn the song\u2019s level down, or choose 32-bit.') : ''; return [h('p', { class: 'ex-ok' }, h('b', null, 'Saved ' + x.name), ', ' + big(x.blob.size)), over, x.missing ? h('p', { class: 'ex-bad' }, 'Some of its pictures did not load, and are not in the video.') : '']; }
+  function made(x) { const over = x.over ? h('p', { class: 'ex-bad' }, 'It was too loud in ' + (x.over === 1 ? 'one place' : x.over + ' places') + ' and those peaks were cut. Turn the song\u2019s level down, or choose 32-bit.') : ''; return [h('p', { class: 'ex-ok' }, h('b', null, 'Saved ' + x.name), ', ' + big(x.blob.size)), over, (x.left || []).length ? h('p', null, x.left.map(q => q + '.').join(' ')) : '', x.missing ? h('p', { class: 'ex-bad' }, 'Some of its pictures did not load, and are not in the video.') : '']; }
   function paintGo() {
     const on = job && job.busy, f = files(), last = !on && (job || done), bar = h('div', { class: 'ex-prog', role: 'progressbar', 'aria-label': 'How far it is', 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('i')), pc = h('span', { role: 'status' });
     const tell = end => { if (end) { job.tell = null; return paint(); } const v = Math.round(job.p * 100); bar.setAttribute('aria-valuenow', v); bar.firstChild.style.width = v + '%'; pc.textContent = job.words + ', ' + v + '%'; };
@@ -92,7 +92,8 @@ window.S88Rooms.made.export = async (el, g) => {
   function paint() {
     if (P.dragging) return; o.to = Math.min(o.to, all()); o.from = Math.min(o.from, o.to); const busy = !!(job && job.busy), noSound = !(o.mix || o.stems || o.video), eras = A.eras(), era = A.eraNow();
     g.keep(() => {
-      what.replaceChildren(h('h3', null, 'What'), h('div', { class: 'ex-tiles' }, tile('mix', 'The song', 'One file, as you hear it', o.mix, () => put({ mix: !o.mix }), !web), tile('stems', 'Each sound', 'A file for every sound', o.stems, () => put({ stems: !o.stems }), !web), tile('midi', 'The notes', 'MIDI, for other music programs', o.midi, () => put({ midi: o.midi ? '' : web ? 'played' : 'written' })), tile('video', 'Video', 'The pictures with the song', o.video, () => put({ video: !o.video }), !web)),
+      what.replaceChildren(h('h3', null, 'What'), h('div', { class: 'ex-tiles' }, tile('mix', 'The song', 'One file, as you hear it', o.mix, () => put({ mix: !o.mix }), !web), tile('stems', 'Each sound', 'A file for every sound', o.stems, () => put({ stems: !o.stems }), !web), tile('midi', 'The notes', 'For other music programs', o.midi, () => put({ midi: o.midi ? '' : web ? 'played' : 'written' })), tile('video', 'Video', 'The pictures with the song', o.video, () => put({ video: !o.video }), !web)),
+        o.midi ? line('Written as', choice('Written as', [['midi', 'MIDI'], ['xml', 'MusicXML'], ['both', 'Both']], o.as, v => put({ as: v }))) : '', o.midi && o.as !== 'xml' ? line('MIDI files', choice('MIDI files', [[false, 'One'], [true, 'One for each sound too']], o.split, v => put({ split: v }))) : '',
         o.midi ? line('The notes', choice('The notes', [...(web ? [['played', 'As they are played']] : []), ['written', 'As they are written']], o.midi, v => put({ midi: v }))) : '');
       where.replaceChildren(h('h3', null, 'Which bars'), label, strip(), h('div', { class: 'ex-nums' }, h('button', { type: 'button', class: 'pl-b', 'data-k': 'exall', 'aria-pressed': String(whole()), onclick: () => put({ from: 1, to: all() }) }, 'The whole song'), num('From bar', 'from', 1, all()), num('To bar', 'to', 1, all())));
       sound.classList.toggle('off', noSound); sound.replaceChildren(h('h3', null, 'Sound'), line('Quality', choice('Quality', [['16', '16-bit'], ['24', '24-bit'], ['32f', '32-bit']], o.format, v => put({ format: v }))), line('Rate', choice('Rate', [[44100, '44.1 kHz'], [48000, '48 kHz'], [96000, '96 kHz']], o.rate, v => put({ rate: v }))), line('The end', choice('The end', [[0, 'Cut'], [10, 'Rings 10 s'], [30, 'Rings 30 s']], o.tail, v => put({ tail: v }))),

@@ -11,7 +11,8 @@ try {
   const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ['microphone'] })).newPage(), errors = []; p.on('pageerror', e => errors.push(String(e.stack || e)));
   await p.goto(home()); await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
   const key = k => p.locator(`[data-k="rec.${k}"]`), row = f => p.evaluate(`(${f})(window.S88.song.tracks.at(-1))`), clips = () => row('t => t.clips'), steps = () => p.evaluate(() => window.S88Doc.history.length);
-  await p.evaluate(() => { const s = window.S88Surface.page.g; s.enter('room:recording'); }); await key('new').click(); await p.waitForFunction(() => window.S88.song.tracks.at(-1).mode === 4);
+  await p.evaluate(() => { const s = window.S88Surface.page.g; window.S88C.exec('track.remove', { t: 8 }); s.enter('room:recording'); }); // (without River's own recordings, a song that has none)
+  await key('new').click(); await p.waitForFunction(() => window.S88.song.tracks.at(-1).mode === 4);
   await p.locator('.r-recording input[type=file]').setInputFiles({ name: 'Beats.wav', mimeType: 'audio/wav', buffer: wav }); await p.waitForFunction(() => window.S88.song.tracks.at(-1).clips.length === 1);
   await key('Find its tempo').click(); await p.waitForFunction(() => window.S88.song.tracks.at(-1).clips[0].lock === 1, null, { timeout: 15000 }); let c = (await clips())[0]; assert.ok(Math.abs(c.bpm - 120) < 0.5, 'its tempo is found'); assert.equal(c.at, 0);
   const b = await p.locator('.rec-view canvas').boundingBox(), px = b.width / 256, drag = async (x0, y, x1) => { await p.mouse.move(b.x + x0, b.y + y); await p.mouse.down(); await p.mouse.move(b.x + (x0 + x1) / 2, b.y + y, { steps: 3 }); await p.mouse.move(b.x + x1, b.y + y, { steps: 3 }); await p.mouse.up(); };

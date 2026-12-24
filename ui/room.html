@@ -66,6 +66,9 @@
   const mine = v => v instanceof Object, seen = new Map(), look = (o, deep) => { if (!o || typeof o !== 'object' && typeof o !== 'function' || seen.has(o) || o === up || o.nodeType) return; const ks = Object.getOwnPropertyNames(o); if (ks.length > 800) return; const was = new Map(); seen.set(o, was);
     for (const k of ks) { const d = Object.getOwnPropertyDescriptor(o, k); if (d && 'value' in d) { was.set(k, d.value); if (deep && k !== 'song') look(d.value, deep - 1); } } };
   for (const k of Object.getOwnPropertyNames(up)) if (/^(S88|ensure|renderVse)/.test(k)) look(up[k], 2);
+  // (what a lab's page draws for its commands goes with it: after that they say why not, where they would wait for a page that is gone)
+  const store = up.S88LabStore, drawn = []; if (store) window.S88LabStore = { ...store, screen: (name, fn) => { if (fn !== undefined) drawn.push([name, fn]); return store.screen(name, fn); } };
+  window.addEventListener('pagehide', () => { for (const [name, fn] of drawn) if (store.screen(name) === fn) store.screen(name, null); });
   const tops = new Set(Object.getOwnPropertyNames(up));
   window.addEventListener('pagehide', () => { for (const k of Object.getOwnPropertyNames(up)) if (!tops.has(k)) { const d = Object.getOwnPropertyDescriptor(up, k); if (d && d.configurable && mine(d.value)) delete up[k]; }
     for (const [o, was] of seen) { try { if (Array.isArray(o)) { for (let i = o.length; i--;) if (mine(o[i])) o.splice(i, 1); continue; } if (o instanceof up.Set || o instanceof up.Map) for (const x of [...o.keys()]) if (mine(x) || o instanceof up.Map && mine(o.get(x))) o.delete(x);

@@ -743,7 +743,7 @@ The Studio's processor meter shows the pool, and sets a limit of 256, 512 or 204
 
 ### 22.6 The demo songs
 
-The songs that come with it have eight tracks or fewer. `tests/commands/kernel.js` checks it.
+The songs that come with it have eight tracks or fewer, and RIVER has a ninth of recordings. `tests/commands/kernel.js` checks it.
 
 ### 22.7 Tests
 

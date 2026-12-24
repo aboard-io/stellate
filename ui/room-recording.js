@@ -18,29 +18,7 @@ const T = { rate: id => { const t = TK.info(id); return t ? t.rate : 48000; }, l
 let clockOf = null, clockNow = null; const clock = () => { if (clockOf !== song()) { clockOf = song(); clockNow = K.clock(clockOf, M.tempoMap ? M.tempoMap(clockOf) : null); } return clockNow; };
 const here = c => !!TK.info(c.media), geo = c => (here(c) ? K.geo(c, T, clock()) : null);
 
-// ======================================================================= the picture of a sound: loudest and quietest of every 64 frames
-const pics = new Map(); let drawn = () => {};
-function peaks(id) {
-  const p = pics.get(id); if (p) return p.data;
-  const t = TK.info(id); if (!t) return null;
-  const e = { data: null }, d = new Float32Array(Math.ceil(t.frames / PEAK) * 2); pics.set(id, e);
-  TK.read(id, (x, at) => { for (let i = 0, n = x.length / 2, b = at / PEAK; i < n; ++b) { let lo = 0, hi = 0; for (const z = Math.min(n, i + PEAK); i < z; ++i) { const l = Math.min(x[i * 2], x[i * 2 + 1]), u = Math.max(x[i * 2], x[i * 2 + 1]); if (l < lo) lo = l; if (u > hi) hi = u; } d[b * 2] = lo; d[b * 2 + 1] = hi; } return new Promise(ok => setTimeout(ok, 0)); }) // (a part at a time: the music goes on)
-    .then(() => { e.data = d; drawn(); }, () => { pics.delete(id); });
-  return null;
-}
-/** a clip's sound between two pixels, as loud as it is heard: its level and its fades are in the picture. step(x): the song there */
-function wave(g, c, G, x0, x1, y, ht, step, W, ink) {
-  const d = peaks(c.media), mid = y + ht / 2, amp = ht / 2 * Math.pow(10, (c.gain || 0) / 20), a = Math.max(Math.floor(x0), 0), b = Math.min(Math.ceil(x1), W); g.fillStyle = ink;
-  if (!d) { g.fillRect(a, mid, Math.max(0, b - a), 1); return; }
-  const frame = v => { const p = clamp(Math.floor(v / G.len + 1e-9), 0, G.loops - 1), u = clamp(v - p * G.len, 0, G.len); return c.rev ? G.from + G.len - u : G.from + u; };
-  const fi = c.fadeIn || 0, fo = c.fadeOut || 0, all = G.len * G.loops; let v0 = G.at(step(a)), f0 = frame(v0);
-  for (let x = a; x < b; ++x) {
-    const v1 = G.at(step(x + 1)), f1 = frame(v1); let p = Math.floor(Math.min(f0, f1) / PEAK), q = Math.ceil(Math.max(f0, f1) / PEAK), lo = 0, hi = 0; if (q <= p || q - p > all / PEAK / 2) q = p + 1; // (where a loop begins again, not the whole sound at once)
-    for (let i = Math.max(0, p), by = Math.max(1, Math.floor((q - p) / 64)); i < q && i * 2 < d.length; i += by) { if (d[i * 2] < lo) lo = d[i * 2]; if (d[i * 2 + 1] > hi) hi = d[i * 2 + 1]; }
-    const e = (fi && v0 < fi ? clamp(v0 / fi, 0, 1) : 1) * (fo && all - v0 < fo ? clamp((all - v0) / fo, 0, 1) : 1) * amp, up = clamp(hi * e, 0, ht / 2 - 2), dn = clamp(-lo * e, 0, ht / 2 - 2);
-    g.fillRect(x, mid - up, 1, Math.max(1, up + dn)); v0 = v1; f0 = f1;
-  }
-}
+const Pic = window.S88DawClips.picture, wave = (...a) => Pic.wave(...a); // (the picture of a sound: ui/daw-clips.js)
 // ---- what a recording says of itself, its attacks and its tempo: found by a worker, once each
 const listened = new Map();
 function listen(id) {
@@ -142,7 +120,7 @@ async function room(el, g) {
   const clipH = () => (comp() ? clamp(HT * 0.36, 84, 170) : Math.max(80, HT - RULE - 12)), laneTop = () => RULE + 5 + clipH() + GAP, laneRoom = () => { const k = comp(); return k ? Math.max(0, k.lanes.length * LANE - (HT - laneTop() - 4)) : 0; };
   const end = () => Math.max(g.bars() * 16, ...clips().map(c => { const G = geo(c); return G ? G.end : c.at + 16; })), show = s => { if (s < P.x || s > S(W) - 4) P.x = Math.max(0, s - W / P.px * 0.2); };
   const zoom = (f, x = W / 2) => { const s = S(x); P.px = clamp(P.px * f, 0.3, 3000); P.x = Math.max(0, s - x / P.px); draw(); }, all = () => { P.x = 0; P.px = clamp(W / (end() + 2), 0.3, 3000); draw(); };
-  const draw = drawn = () => { if (!asked && !gone) asked = requestAnimationFrame(() => { asked = 0; if (!gone) picture(); }); };
+  const draw = () => { if (!asked && !gone) asked = requestAnimationFrame(() => { asked = 0; if (!gone) picture(); }); }, unwatch = Pic.watch(() => draw());
   /** where a frame of a clip is on the song */
   const spot = (c, G, f) => (G.lock ? c.at + G.beat(f) - G.beat(G.from) : G.place(f - G.from));
   function picture() {
@@ -299,7 +277,7 @@ async function room(el, g) {
     else { const t = 'Record at bar ' + (Math.floor(P.cur / 16) + 1); if (time.textContent !== t) time.textContent = t; }
   };
   paint(); requestAnimationFrame(tick); const lost = TK.lost(song()); if (lost.length) say('Bringing back ' + lost.length + (lost.length > 1 ? ' recordings' : ' recording')); TK.sync(); look().then(() => { if (!gone) panel(); });
-  return { paint, keys, close: () => { if (rec) stop(); takes.quiet(); if (heardSelf) C.exec('loop.monitor'); if (P.input !== 'off') { M.audioInput(false); P.input = 'off'; } gone = true; Plain.dragging = false; size.disconnect(); drawn = () => {}; if (M.onTakes === onTakes) M.onTakes = takesWere; } };
+  return { paint, keys, close: () => { if (rec) stop(); takes.quiet(); if (heardSelf) C.exec('loop.monitor'); if (P.input !== 'off') { M.audioInput(false); P.input = 'off'; } gone = true; Plain.dragging = false; size.disconnect(); unwatch(); if (M.onTakes === onTakes) M.onTakes = takesWere; } };
 }
 Rooms.made.recording = room;
 })();
