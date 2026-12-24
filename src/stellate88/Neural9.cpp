@@ -334,7 +334,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                 curRaw[k] = rawNow;
                 v.n9Env[k] += (std::fabs(rawNow) - v.n9Env[k]) * n9EnvK;
             }
-            const float lv2 = opLv[k], outm = mono / float(nu) * lv2;
+            const float lv2 = blk.opLv0[k] + (opLv[k] - blk.opLv0[k]) * (float(j + 1) / float(blk.n)), outm = mono / float(nu) * lv2;
             s.o2 = s.o1;
             s.o1 = mono / float(nu);
             outv[k] = outm * 2.2f;

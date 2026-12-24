@@ -398,6 +398,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         const Kernel program = n9::program(o.type);
         s.st = program == Kernel::Silent ? 0 : 1;
         s.env = 0;
+        s.lv = -1;
         s.mg = MsegRt();
         s.done = program == Kernel::Silent;
         s.o1 = s.o2 = 0;
@@ -1420,6 +1421,13 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     b.fm = fm;
     if (cOn) chipBlock(cs, P.chip, P.ops, opHz, sr); // (section 63: the chip voices' constants)
     if (cOn) for (int k = 0; k < 4; ++k) if (b.program[k] == Kernel::Chip) nus[k] = 1; // (a chip voice has no unison)
+    // the levels go in a line from the last block's to this one's: a level that stepped each 16 samples would buzz at 3 kHz.
+    // A note's first block is there at once, and a chip's volume register steps as the chip's did
+    for (int k = 0; k < 4; ++k) {
+        OpState& s = v.ops[k];
+        b.opLv0[k] = s.lv < 0 || b.program[k] == Kernel::Chip ? opLv[k] : s.lv;
+        s.lv = opLv[k];
+    }
     return true;
 }
 

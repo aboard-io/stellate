@@ -202,11 +202,11 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
             if (filt) V[l]->flt.set(filt, B[l]->fc, B[l]->rr, engine.sr, B[l]->grit, B[l]->ramp);
         }
         // the lanes' constants and state
-        f4 fm4, drive4, vlev4, opLv[4], opPan[4], fbScale[4], pwv[4], wp[4];
+        f4 fm4, drive4, vlev4, opLv[4], opLv0[4], opPan[4], fbScale[4], pwv[4], wp[4];
         for (int l = 0; l < 4; ++l) {
             fm4[l] = B[l]->fm; drive4[l] = B[l]->drive; vlev4[l] = B[l]->vlev;
             for (int k = 0; k < 4; ++k) {
-                opLv[k][l] = B[l]->opLv[k]; opPan[k][l] = B[l]->opPan[k]; fbScale[k][l] = B[l]->fbScale[k];
+                opLv[k][l] = B[l]->opLv[k]; opLv0[k][l] = B[l]->opLv0[k]; opPan[k][l] = B[l]->opPan[k]; fbScale[k][l] = B[l]->fbScale[k];
                 pwv[k][l] = B[l]->pwv[k]; wp[k][l] = B[l]->wp[k];
             }
         }
@@ -421,8 +421,8 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                             }
                     }
                 }
-                const f4 lv2 = opLv[k];
                 for (int j = 0; j < n; ++j) {
+                    const f4 lv2 = opLv0[k] + (opLv[k] - opLv0[k]) * (float(j + 1) / float(n));
                     const f4 outm = mono[j] / float(nu) * lv2;
                     o2[k] = sel(on, o1[k], o2[k]);
                     o1[k] = sel(on, mono[j] / float(nu), o1[k]);
@@ -505,7 +505,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                         sumR += w * (1 + pp);
                     }
                 }
-                const f4 lv2 = opLv[k], outm = mono / float(nu) * lv2;
+                const f4 lv2 = opLv0[k] + (opLv[k] - opLv0[k]) * (float(j + 1) / float(n)), outm = mono / float(nu) * lv2;
                 o2[k] = sel(on, o1[k], o2[k]);
                 o1[k] = sel(on, mono / float(nu), o1[k]);
                 outv[k] = sel(on, outm * 2.2f, f4(0));

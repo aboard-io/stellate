@@ -29,6 +29,7 @@ These are not part of the manual. They say how the program is built, and why.
 | --- | --- |
 | [Architecture](ARCHITECTURE.md) | Where things are, what happens to a press, builds and tests |
 | [The signal chain, measured](SIGNAL-CHAIN.md) | Every stage a sample passes, its limits, what it measures, what to fix next |
+| [What Surge XT teaches](SURGE.md) | Its oscillators, mixing and levels beside ours: what we took, and what to take next |
 | [SMART MIX](SMART-MIX.md) | How it listens, where it puts each part, and how we know it does |
 | [The specification](STELLATE88.md) | Every part, by section number. Comments in the code cite it |
 | [The genre model](GENRE-MODEL.md), [genres](GENRES.md) | What a genre holds, how unlike they come out, what is weak, and how to write one |

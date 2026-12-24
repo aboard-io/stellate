@@ -90,6 +90,16 @@ int main() {
         std::printf("     synced %-8s %s its master: worst %.1f dB, C2 to C6\n", y.name, after ? "after " : "before", worst);
         check(worst < y.most, std::string("hard sync, ") + y.name + ": clean");
     }
+    // a level on the move: a low sine dying away has nothing over 1.5 kHz (it stepped each 16 samples once, a buzz at 3 kHz)
+    for (const int d : { 100, 300 }) {
+        const auto x = play("{\"type\":\"OSC\",\"wave\":0,\"level\":60,\"env\":{\"a\":1,\"d\":" + std::to_string(d) + ",\"s\":0,\"r\":100}}", { 55 }, 0.5);
+        const auto m = power(x, 960, 8192);
+        double all = 0, over = 0;
+        for (size_t i = 0; i < m.size(); ++i) { all += m[i]; if (double(i) * SR / 8192 > 1500) over += m[i]; }
+        const double buzz = 10 * std::log10(over / all);
+        std::printf("     a sine's %d ms decay: %.1f dB over 1.5 kHz\n", d, buzz);
+        check(buzz < -80, "a level moves in a line");
+    }
     // the lanes and the reference: unison, PWM from an LFO, PM from a second operator, a chord out of step
     const std::string four[] = { osc("\"wave\":2,\"unison\":5,\"detune\":20"), osc("\"wave\":3,\"pw\":40,\"unison\":3"), osc("\"wave\":13,\"pos\":70"), osc("\"wave\":3,\"sub\":50") + "," + osc("\"wave\":2") };
     bool same = true;

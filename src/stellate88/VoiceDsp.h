@@ -19,6 +19,7 @@ struct VoiceBlock {
     double shape = 0.5; // the filter's SHAPE, 0..1 (the library's types: FilterLib.h)
     float drive = 1, vlev = 0, bits = 0, fm = 1, hr = 1; // (hr: a singer's headroom into the drive, Synth.cpp)
     float opLv[4] = {}, opPan[4] = {};
+    float opLv0[4] = {}; // where each operator's level comes from: it goes to opLv in a line over the block
     // per operator
     double inc[4][8], srate[4][8];
     int nus[4], mip[4];
