@@ -78,7 +78,7 @@ let songs = [], styles = [];
 const open = (song, name) => { if (playing()) A.transport('STOP'); A.setSong(song, name, { label: 'OPEN' }); Object.assign(U, { t: 0, k: 0, sel: [], live: null, pad: 0 }); A.U.arrange.at = 0; home(); setTimeout(home, 200); paint(); };
 /** back to bar 1, once the engine has stopped */
 const home = () => { if (playing()) return; at = from = 0; A.U.arrange.stopBar = null; if (M.flush) M.flush(); M.locate({ bar: 0 }); };
-const songMenu = el => menu(el, [
+const songMenu = el => U.host && window.S88DawFiles ? menu(el, window.S88DawFiles.items(LENT, el), { label: 'Song' }) : menu(el, [
   { label: 'New song', go: () => { open(blank()); U.view = 'arrange'; U.tab = 'notes'; U.shut = false; } }, { label: 'Start from a style\u2026', go: () => menu(el, [{ head: 'A new song, written for you' }, ...styles.map(n => ({ label: nice(n), go: async () => { say('Writing a ' + nice(n) + ' song\u2026'); try { open(await A.bandMake(n, 1 + Math.floor(Math.random() * 9000)), nice(n) + ' idea'); say('Here is a ' + nice(n) + ' song. It\u2019s yours to change'); } catch (e) { say('It couldn\u2019t be written: ' + e.message); } } }))]) },
   { label: 'Rename\u2026', go: () => ask(el, 'Song name', nice(S().name), v => edit([O.set(['name'], v)], 'RENAME SONG')) }, '-', { head: 'Songs' },
   ...songs.map(x => ({ label: nice(x.name), note: x.bpm + ' bpm', on: S().name === x.name, go: async () => { try { open(await (await fetch('songs/' + x.file)).json()); } catch (e) { say('That song did not open'); } } }))], { label: 'Songs' });
@@ -380,7 +380,7 @@ async function openPage() {
   LENT = helpers(); U.t = Math.min(4, S().tracks.length - 1); paint(); frame(); window.S88Daw.ready = true;
 }
 /** another page on the same song (ui/surface.js): it lends paint, and gets the songs, the keys that play and undo, and this page's helpers */
-const helpers = () => ({ songMenu, tempoMenu, exportMenu, play, playing, barNow, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, drawer, headEl, keep, K, knobs: sendKnobs, paramKnob, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, loop: goLoop, remix, moves1: moves, launch, sceneList, stopTake, exportSong, sized, paint, GOOD, X, Z, N, D, G, U });
+const helpers = () => ({ songMenu, tempoMenu, exportMenu, play, playing, barNow, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, drawer, headEl, keep, K, knobs: sendKnobs, paramKnob, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, loop: goLoop, remix, moves1: moves, launch, sceneList, stopTake, exportSong, blankSong: blank, sized, paint, GOOD, X, Z, N, D, G, U });
 async function lend(host) { U.host = host; await openPage(); return LENT; }
 window.S88Daw = { open: openPage, lend, plug, ui: U, paint, ready: false };
 })();
