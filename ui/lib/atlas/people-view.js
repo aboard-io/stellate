@@ -337,7 +337,21 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
   const list = el('div', '', 'pp-list');
   const exports = el('div', '', 'pp-tools');
   exports.append(action('Export', () => output(false)),
-    action('Copy for a model', () => output(true)));
+    action('Copy for a model', () => output(true)),
+    action('Paste answers', () => pasting(answers.hidden)));
+  // What a model wrote back: its lines are put in here, checked by the server as one, and all of them kept or none.
+  const answers = el('div', '', 'pp-answers');
+  const pasted = el('textarea');
+  pasted.setAttribute('aria-label', 'Answers from a model');
+  pasted.placeholder = '{"id":"…","action":"reply","text":"…"}';
+  pasted.rows = 5;
+  pasted.spellcheck = false;
+  const wrong = fact('');
+  wrong.setAttribute('role', 'alert');
+  const answerTools = el('div', '', 'pp-tools');
+  answerTools.append(action('Add answers', takeAnswers), action('Cancel', () => pasting(false)));
+  answers.append(answerTools, wrong, pasted);
+  answers.hidden = true;
   const read = action('Mark all read', async () => {
     try {
       await source.markSeen(seq);
@@ -351,7 +365,7 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
   top.append(heading, send);
   tools.append(cancel, pick, mention);
   composer.append(top, quote, input.el, tools, tip);
-  body.append(status, composer, exports, read, list);
+  body.append(status, composer, exports, answers, read, list);
   panel.append(head, body);
   const buttons = ['Notes', 'Chat', 'Now'].map((label, i) => {
     const b = action(label, () => open(label));
@@ -391,6 +405,28 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
   function tell(text) {
     status.textContent = text;
     say(text);
+  }
+  /** @param {boolean} on */
+  function pasting(on) {
+    answers.hidden = !on;
+    wrong.textContent = '';
+    if (on) pasted.focus();
+    else exports.querySelectorAll('button')[2].focus();
+  }
+  async function takeAnswers() {
+    // (a model often puts its lines in a fence, whatever it was told)
+    const text = pasted.value.replace(/^\s*```.*$/gm, '').trim();
+    if (!text) return pasted.focus();
+    try {
+      const { count } = await source.answer(text);
+      pasted.value = '';
+      pasting(false);
+      await refresh('notes');
+      tell(count === 1 ? 'Added 1 answer.' : 'Added ' + count + ' answers.');
+    } catch (err) {
+      const why = /** @type {any} */ (err)?.message || '';
+      wrong.textContent = ('Nothing was added. ' + (/^Line \d+:/.test(why) ? why : 'The answers could not be sent.'));
+    }
   }
   /** @param {boolean} copy */
   async function output(copy) {
@@ -715,6 +751,7 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
     const top = anchor ? anchor.getBoundingClientRect().top : 0;
     list.replaceChildren();
     exports.hidden = tab !== 'Notes';
+    if (exports.hidden) answers.hidden = true;
     if (tab === 'Notes') notesList();
     else if (tab === 'Now') nowList();
     else {

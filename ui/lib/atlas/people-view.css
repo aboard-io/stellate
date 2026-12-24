@@ -140,7 +140,7 @@ button.people-button {
   outline-offset: 2px;
 }
 .people-panel section { padding: var(--pad) }
-.people-panel :is(.pp-tools, .pp-compose) { margin-block: .6em }
+.people-panel :is(.pp-tools, .pp-compose, .pp-answers) { margin-block: .6em }
 .people-panel .pp-compose { margin-top: 0 }
 .people-panel textarea {
   display: block;

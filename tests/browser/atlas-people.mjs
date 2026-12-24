@@ -225,6 +225,22 @@ async function run() {
   assert.equal(note.thread.at(-1).text, 'From model');
   assert.equal(note.original, 'const size = 1;');
   assert.equal(note.current, 'const size = 2;');
+  // the same from the page: a line that is wrong adds nothing and is named; right ones go in, fence and all
+  if (!await desk.locator('.people-panel').isVisible()) await desk.locator('.people-button').click();
+  await desk.locator('.pp-tabs button', { hasText: 'Notes' }).click();
+  await desk.getByRole('button', { name: 'Paste answers' }).click();
+  const box = desk.getByLabel('Answers from a model');
+  const good = JSON.stringify({ id, action: 'reply', text: 'Pasted from a model' });
+  await box.fill(good + '\n{"id":"nobody","action":"resolve"}');
+  await desk.getByRole('button', { name: 'Add answers' }).click();
+  await desk.locator('.people-panel', { hasText: 'Nothing was added. Line 2: Unknown note' }).waitFor();
+  assert.equal(live.notes().some(n => n.text === 'Pasted from a model'), false);
+  await shot(desk, 'answers');
+  await box.fill('```json\n' + good + '\n```');
+  await desk.getByRole('button', { name: 'Add answers' }).click();
+  await desk.locator('.people-panel', { hasText: 'Added 1 answer.' }).waitFor();
+  await desk.locator('.pp-list', { hasText: 'Pasted from a model' }).waitFor();
+  assert.equal(await box.isVisible(), false);
   assert.deepEqual(errors, []);
   console.log('PASS two people, phone, desktop, keyboard, type, contrast, follow and server round trip');
 }

@@ -715,6 +715,20 @@ function create(urlOrOpts, more) {
     return sendJson(base + '/notes', 'POST', note, signal);
   }
 
+  /**
+   * What a model wrote back, as JSON Lines: all of it is kept or none. A refusal says which line it was.
+   * @param {string} answers @param {AbortSignal} [signal] @returns {Promise<{ ok: true, count: number }>}
+   */
+  async function answer(answers, signal) {
+    try {
+      return await sendJson(base + '/notes/answer', 'POST', { answers }, signal);
+    } catch (err) {
+      const e = /** @type {any} */ (err);
+      if (typeof e?.body?.error === 'string') e.message = e.body.error;
+      throw e;
+    }
+  }
+
   /** @param {string} id @param {AbortSignal} [signal] */
   function resolveNote(id, signal) {
     return sendJson(`${base}/notes/${encodeURIComponent(id)}/resolve`, 'POST', {}, signal);
@@ -1088,7 +1102,7 @@ function create(urlOrOpts, more) {
     root: rootId, chunk, content, search, path: pathOf, watch, picture, links, scope,
     people, notes, news, changed, missed, rooms, ensureRoom, messages, sendMessage,
     editMessage, deleteMessage, unread, markSeen, sendDoing, sendPresence,
-    sendNote, resolveNote, reopenNote, deleteNote, propose, review, sendPerson,
+    sendNote, answer, resolveNote, reopenNote, deleteNote, propose, review, sendPerson,
     watchLive, connectLive, liveMode: () => resolveMode(),
   };
   /** The first level laid another way (tools/atlas/index.mjs VIEWS): the same source with another first chunk. */
