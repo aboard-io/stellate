@@ -19,7 +19,7 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 # The STELLATE 88 engine's sources (plain C++17: the plugin, the tests, WebAssembly and the fuzzers build them)
 set(S88_ENGINE_SOURCES
-  src/stellate88/Json.cpp src/stellate88/Model.cpp src/stellate88/Samples.cpp
+  src/stellate88/Json.cpp src/stellate88/FreeForm.cpp src/stellate88/Model.cpp src/stellate88/Samples.cpp
   src/stellate88/Fx.cpp src/stellate88/FxPack.cpp src/stellate88/Doomed.cpp src/stellate88/FxLib.cpp src/stellate88/Engine.cpp src/stellate88/Studio.cpp
   src/stellate88/Tables.cpp src/stellate88/Phonemes.cpp src/stellate88/Words.cpp src/stellate88/CmuDict.cpp src/stellate88/Speech.cpp src/stellate88/Glottis.cpp src/stellate88/Drums.cpp src/stellate88/Synth.cpp src/stellate88/Neural9.cpp
   src/stellate88/Harmony.cpp src/stellate88/Mangles.cpp src/stellate88/Life.cpp src/stellate88/Insert.cpp src/stellate88/Sequencer.cpp
@@ -195,6 +195,9 @@ else()
   target_compile_options(s88_engine PUBLIC -ffp-contract=off)
 endif()
 
+add_executable(s88freeform tests/s88freeform.cpp)
+target_link_libraries(s88freeform PRIVATE s88_engine)
+add_test(NAME s88freeform COMMAND s88freeform)
 add_executable(s88test tests/s88test.cpp)
 target_link_libraries(s88test PRIVATE s88_engine)
 target_compile_definitions(s88test PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui")

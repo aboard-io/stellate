@@ -15,6 +15,7 @@
 #include "TxProgram.h"
 #include "Eq.h"
 #include "Json.h"
+#include "FreeForm.h"
 #include "Life.h"
 #include "Words.h" // (the words side: PhonemeStream.h, the stream to VOICE)
 #include "Tables.h"
@@ -37,12 +38,13 @@ struct SampleAlts; // (Vintage.h: a SAMPLE operator's coded copies)
 constexpr double PI = 3.14159265358979323846;
 
 #ifndef S88_TRACKS
-#define S88_TRACKS 16
+#define S88_TRACKS 32
 #endif
+constexpr int legacyTracks = 16, legacyFx = 3;
 constexpr int numTracks = S88_TRACKS, numVoices = 32, numOps = 4; // tracks x 32 voices, and as many for the MANGLE operators' layers
 constexpr int minPads = 8, maxPads = 16; // a DRUMS track's kit: 8 pads, or as many as 16 (a pad is a voice, so maxPads <= numVoices)
 static_assert(numTracks >= 8 && numTracks <= 32, "bit masks over the tracks are ints");
-constexpr int numFx = 3;
+constexpr int numFx = 8;
 
 // the operator types (spec section 1), by their names in the song
 // OP_MANGLE: a version 3 song's MANGLE operator (its chain moved onto the operator to its left by the migration to
@@ -752,13 +754,20 @@ struct Track {
     std::vector<Seg> allSegs; // the whole lyric, for SAY
     int word = 0;
     float level = 80, pan = 0;
-    float sends[3] = { 0, 0, 0 };
+    float sends[numFx] = {};
     float width = 100; // the strip's stereo width (section 3.1): 0 mono, 100 as it is, 200 the side doubled (the mono sum untouched)
     int mute = 0, solo = 0;
     // ---- the MXA-88 desk (section 35): where the strip goes (0 the master, 1..numGroups a GROUP), which sends are taken
     // before the fader (bit k: send k pre-fader; it still follows the mute), and the polarity (1: inverted, at the input)
     float lossSends[4] = {};
-    int out = 0, sendPre = 0, phase = 0;
+    int out = 0, vca = 0, sendPre = 0, phase = 0; // vca: 0 none, 1..numGroups GroupBus VCA gain
+    // ---- Free-Form linear track (Audio & MIDI) running simultaneously alongside session tracks
+    bool free = false;
+    int freeKind = FREE_MIDI;
+    int timeBase = TB_SECONDS;
+    float fps = 30.0f;
+    int autoMode = AUTO_READ;
+    std::vector<FreeClip> freeClips;
     int auxOut[auxOuts] = {}; // a rack's AUX OUTs (RackOuts.h): the GROUP each goes to, 1..numGroups; 0 the rack's main output
     // ---- Neural9 4-Corner Vector XY Pad across INST 1–4 (0=off, 1=on; X/Y 0..100; Orbit 0=off,1=circ,2=fig8,3=sweep)
     int vecOn = 0, vecOrbit = 0;
@@ -818,7 +827,7 @@ struct Track {
     std::vector<OpLayer>& layersOf(int p) { p = soundOk(p); return p ? sounds[size_t(p - 1)].layers : layers; }
     bool hasLayers() const { if (!layers.empty()) return true; for (const auto& g : sounds) if (!g.layers.empty()) return true; return false; }
     float baseGlide = 0;
-    float baseLevel = 80, basePan = 0, baseSends[3] = {}, baseDecay = 50; // as written: a lane's value is shifted by a perform move away from these
+    float baseLevel = 80, basePan = 0, baseSends[numFx] = {}, baseDecay = 50; // as written: a lane's value is shifted by a perform move away from these
     // ---- MXA-88 (Mix.h): the track's role in the mix (ROLE_NAMES; 0 AUTO), the role resolved
     int role = 0, roleNow = 0;
     // everything modulatable (Dests.h): the general voice destinations its routes (patch and pads) and lanes move, each a slot
@@ -959,7 +968,7 @@ struct RemixSettings { int mode = 0, length = 2, quant = 4, target = -1, slice =
 constexpr int numGroups = 4;
 struct GroupBus {
     std::string name;
-    float level = 80, pan = 0;
+    float level = 80, pan = 0, vca = 100; // vca: 0..200% Track Stack / Group VCA gain
     int out = 0; // 0 = MASTER, 1..numGroups = cascade to higher Submix Chip (acyclic: out > g+1)
     int fbLoop = 0; // 0..100: DC-blocked + tanh soft-limited feedback tap drive for cybernetic Neural9 loops
     float sends[numFx] = {};
@@ -1025,11 +1034,12 @@ struct Song {
     // PARAPHONIC track's keys, which share what follows the voices, have the main output alone
     int auxOn(const Track& t) const;
     int opOuts(const Track& t) const; // the GROUPs its operators go to by themselves (Op::out), a bit each
-    int fxOrder[numFx] = { 0, 1, 2 }; // the chain (section 3.1): the slots in order, each feeding the next by its feed
+    int fxOrder[numFx] = { 0, 1, 2, 3, 4, 5, 6, 7 }; // the chain (section 3.1): the slots in order, each feeding the next by its feed
     int fxPin = 0;                    // the order was set by hand (a slot moved, REVERB LAST); nothing re-orders it on its own
     float master = 85;
     std::vector<Scene> scenes;
     std::vector<Section> sections;
+    std::vector<Marker> markers;
     std::vector<int> sectionStart; // each section's first bar (repeats included), then the end
     // the sound each track plays in each section (its sound changes chased from the song's start, where every track
     // plays its own sound), and in each scene looped (as in the first section that plays the scene; -1 unchanged)
@@ -1124,18 +1134,32 @@ bool mangleFromJson(const Json& j, int key, const std::string& scale, MangleDef&
 enum TrackParam { TP_LEVEL, TP_PAN, TP_CUTOFF, TP_RES, TP_DRIVE, TP_ENV, TP_DECAY, TP_AGE, TP_SENDA, TP_SENDB, TP_SENDC, TP_COUNT };
 enum EqParam { EP_LOW, EP_MID, EP_MIDF, EP_HIGH, EP_COUNT }; // 0..127
 enum GroupParam { GP_LEVEL, GP_PAN, GP_SENDA, GP_SENDB, GP_SENDC, GP_COUNT };
-constexpr int trackStride = TP_COUNT + EP_COUNT;
-constexpr int trackParam(int t, int k) { return t * trackStride + k; }
-constexpr int trackEqParam(int t, int k) { return trackParam(t, TP_COUNT + k); }
-constexpr int P_MASTER = numTracks * trackStride, P_RETURN = P_MASTER + 1, P_STUTTER = P_RETURN + numFx, P_STUTTER_LEN = P_STUTTER + 1;
+constexpr int trackStride = int(TP_COUNT) + int(EP_COUNT);
+constexpr int P_MASTER = legacyTracks * trackStride, P_RETURN = P_MASTER + 1, P_STUTTER = P_RETURN + legacyFx, P_STUTTER_LEN = P_STUTTER + 1;
 constexpr int P_REMIX_MODE = P_STUTTER_LEN + 1, P_REMIX_LEN = P_REMIX_MODE + 1, P_REMIX_MIX = P_REMIX_LEN + 1;
-constexpr int P_GROUP = P_REMIX_MIX + 1, P_MEQ = P_GROUP + numGroups * GP_COUNT, numParams = P_MEQ + EP_COUNT;
+constexpr int P_GROUP = P_REMIX_MIX + 1, P_MEQ = P_GROUP + numGroups * GP_COUNT, numLegacyParams = P_MEQ + EP_COUNT;
+// Extra params appended after legacy indices 0..272 so pre-existing parameter automation & pre-merge WASM stay aligned.
+constexpr int P_EXTRA_TRACKS = numLegacyParams;
+constexpr int P_EXTRA_RETURN = P_EXTRA_TRACKS + (numTracks - legacyTracks) * trackStride;
+constexpr int P_GROUP_VCA = P_EXTRA_RETURN + (numFx - legacyFx);
+constexpr int numParams = P_GROUP_VCA + numGroups;
+constexpr int trackParam(int t, int k) {
+    return t < legacyTracks ? t * trackStride + k : P_EXTRA_TRACKS + (t - legacyTracks) * trackStride + k;
+}
+constexpr int trackEqParam(int t, int k) { return trackParam(t, TP_COUNT + k); }
 // which track and which of its parameters i is: k a TrackParam, or (eq) an EqParam; t -1 when i is not a track's
 struct TrackParamAt { int t = -1, k = 0; bool eq = false; };
 constexpr TrackParamAt trackParamAt(int i) {
-    if (i < 0 || i >= P_MASTER) return {};
-    const int k = i % trackStride;
-    return k < TP_COUNT ? TrackParamAt { i / trackStride, k, false } : TrackParamAt { i / trackStride, k - TP_COUNT, true };
+    if (i >= 0 && i < P_MASTER) {
+        const int k = i % trackStride;
+        return k < TP_COUNT ? TrackParamAt { i / trackStride, k, false } : TrackParamAt { i / trackStride, k - TP_COUNT, true };
+    }
+    if (i >= P_EXTRA_TRACKS && i < P_EXTRA_RETURN) {
+        const int rel = i - P_EXTRA_TRACKS;
+        const int k = rel % trackStride;
+        return k < TP_COUNT ? TrackParamAt { legacyTracks + rel / trackStride, k, false } : TrackParamAt { legacyTracks + rel / trackStride, k - TP_COUNT, true };
+    }
+    return {};
 }
 // Perform-only targets after the host parameters: a track's MUTE (ramp only; not automatable)
 constexpr int P_MUTE = numParams, numPerformTargets = numParams + numTracks;

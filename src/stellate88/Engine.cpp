@@ -1000,7 +1000,7 @@ void Engine::deskMasks() {
         int kt, kp;
         if (!s.on || !keyTap(s, kt, kp)) return;
         if (kp >= 0) padKeyMask[kt] |= 1 << kp;
-        else trackKeyMask |= 1 << kt;
+        else trackKeyMask |= 1u << kt;
     };
     for (int t = 0; t < S.nTracks; ++t) {
         const Track& tr = S.tracks[size_t(t)];

@@ -232,7 +232,7 @@ public:
 
 private:
     float wNow = 1, wHp = 0;
-    float gl = -1, gr = -1, gm = -1, gs[numFx] = { -1, -1, -1 };
+    float gl = -1, gr = -1, gm = -1, gs[numFx] = { -1, -1, -1, -1, -1, -1, -1, -1 };
     float tl0 = 0, tr0 = 0, ts0[numFx] = {}; // the last block's targets: this block's glide from them
 };
 

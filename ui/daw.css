@@ -207,3 +207,50 @@ body.pl { background: var(--pl-ground) }
 .strip .nm { flex: 1; min-width: 0; font-weight: 700; font-size: 15px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 26px } .pl .strip .nm { padding: 0 } .rt { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; width: 84px } .lamps { display: flex; flex-direction: column; gap: 6px; align-self: stretch } .ms { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
 .eqpic svg { display: block } .pics svg { flex: 2 1 0; min-width: 0; width: 100% } .pics .mp-far { flex: 1 1 0 } .vside { display: flex; flex-direction: column } .vside .vthings { width: auto } .vside > .pl-b { flex: none } canvas.stage { aspect-ratio: auto; object-fit: contain } .chord { min-width: 0 }
 .gr { display: flex; flex-direction: row-reverse; gap: 3px; justify-content: space-between; align-self: stretch } .gr i { flex: 1; height: 5px; border-radius: 3px; background: #c3caca; box-shadow: 0 1px 1px rgba(24,30,34,.3) inset } .gr i.on { background: #ffab2e; box-shadow: 0 0 6px #ffab2e }
+/* Free-Form linear editor & mastering metering strip (ui/daw-freeform.js) */
+.ff-wrap { display: flex; flex-direction: column; gap: 6px; min-width: 0; height: 100% }
+.ff-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: none }
+.pl .ff-bar .pl-pick { height: 28px; font-size: 12.5px; width: auto; padding: 0 8px }
+.ff-ruler { position: relative; height: 20px; border-radius: 6px; background: #eceeee; font-size: 10.5px; font-weight: 600; color: var(--pl-soft); overflow: hidden; flex: none }
+.ff-ruler span { position: absolute; top: 3px; transform: translateX(-2px); white-space: nowrap; font-variant-numeric: tabular-nums }
+.ff-ruler .ff-mk { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--pl-ink) }
+.ff-lane { position: relative; flex: 1 1 68px; min-height: 68px; border-radius: 10px; background: #f3f5f5; box-shadow: var(--pl-sunk); overflow: hidden }
+.ff-clip { position: absolute; top: 6px; bottom: 6px; border-radius: 8px; background: var(--c); color: #fff; box-shadow: 0 1px 3px rgba(24,30,34,.28); overflow: hidden; cursor: grab; touch-action: none }
+.ff-clip.on { outline: 2.5px solid var(--pl-ink); outline-offset: 1px }
+.ff-clip.off { opacity: .45 }
+.ff-clip .ff-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.ff-clbl { position: relative; display: block; padding: 3px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px rgba(0,0,0,.35); pointer-events: none }
+.ff-edge { position: absolute; top: 0; bottom: 0; width: 10px; cursor: ew-resize; touch-action: none }
+.ff-edge.l { left: 0 } .ff-edge.r { right: 0 }
+.ff-cset { display: flex; flex-direction: column; gap: 8px; overflow: auto }
+.ff-read { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; font-weight: 600; color: var(--pl-soft); font-variant-numeric: tabular-nums }
+.ff-crls { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-evenly }
+.ff-busacts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px }
+.ff-inline { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600 }
+.ff-businfo { font-size: 12px; color: var(--pl-soft); font-variant-numeric: tabular-nums }
+.ff-warpwrap { display: flex; flex-direction: column; gap: 4px }
+.ff-warp { position: relative; height: 44px; border-radius: 8px; background: #f3f5f5; box-shadow: var(--pl-sunk); cursor: crosshair }
+.ff-warp svg { width: 100%; height: 100%; display: block }
+.pl .ff-wpt { position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: var(--pl-ink); border: 2px solid #fff; padding: 0 }
+.ff-warprow { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--pl-soft) }
+.ff-noteswrap { display: flex; flex-direction: column; gap: 4px; height: 100% }
+.ff-roll { position: relative; flex: 1 1 88px; min-height: 88px; border-radius: 9px; background: linear-gradient(rgba(28,30,33,.04) 1px, transparent 1px) 0 0 / 100% 16px, #f7f8f8; box-shadow: var(--pl-sunk); cursor: crosshair; overflow: hidden }
+.pl .ff-note { position: absolute; height: 10px; border-radius: 3px; background: var(--c); padding: 0; border: 0; opacity: .88 }
+.pl .ff-note.on { opacity: 1; outline: 2px solid var(--pl-ink) }
+.ff-meters { display: flex; flex-direction: column; gap: 6px; justify-content: center; font-variant-numeric: tabular-nums; font-size: 12.5px }
+.ff-mrow { display: grid; grid-template-columns: 92px 1fr 48px; align-items: center; gap: 8px }
+.ff-mlbl { color: var(--pl-soft); font-weight: 600; white-space: nowrap }
+.ff-mval { text-align: right; font-weight: 700 }
+.ff-mval.hot { color: #cf3a1c }
+.ff-mbar { position: relative; height: 7px; border-radius: 4px; background: #dde1e1; overflow: hidden }
+.ff-mbar i { position: absolute; inset: 0; background: #27855a; transform: scaleX(0); transform-origin: 0 0 }
+.ff-msep { height: 1px; background: #e3e6e6 }
+.ff-corr { position: relative; height: 7px; border-radius: 4px; background: #dde1e1 }
+.ff-corr em { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #7b8286 }
+.ff-corr u { position: absolute; top: -2px; left: 50%; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; background: #27855a; box-shadow: 0 1px 2px rgba(0,0,0,.35) }
+.ff-corr u.warn { background: #cf3a1c }
+.ff-msrow { display: flex; justify-content: space-between; font-size: 12px; color: var(--pl-soft) }
+.ff-mhint { margin: 2px 0 0; font-size: 11.5px; color: var(--pl-soft) }
+.ff-vca { display: flex; flex-direction: column; gap: 8px }
+.ff-vcalist { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-evenly }
+.ff-prewrap { display: flex; flex-wrap: wrap; gap: 5px }

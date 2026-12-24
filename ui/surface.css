@@ -109,3 +109,8 @@ body.finding .ehead { left: calc(var(--finder-w) + 30px) } .pl.finding .erow { l
 .words tr:first-child td { font-weight: 650; border-top: 0 }
 @media (max-width: 1000px) { .pl .read { grid-template-columns: minmax(0, 780px); padding: 18px 18px 100px } .pl .read nav { display: none } }
 @media (max-width: 700px) { .pl .read { padding: 12px 10px 88px } .words.page { padding: 18px 16px; border-radius: 12px; font-size: 15px } }
+/* Free-form timebase badges & ruler markers (ui/daw-freeform.js) */
+.ff-badge { display: inline-block; margin-left: 6px; padding: 1px 5px; border-radius: 5px; font-size: 10px; font-weight: 700; letter-spacing: .04em; background: rgba(28,30,33,.14); color: inherit; vertical-align: middle }
+.erow .ff-badge { background: rgba(255,255,255,.24); color: #fff; margin-left: 2px }
+.pl .rmk { position: absolute; left: 0; top: 30px; height: 18px; padding: 0 5px; border-radius: 4px; background: #1c1e21; color: #fff; font-size: 10px; font-weight: 700; white-space: nowrap; pointer-events: auto; cursor: pointer }
+.pl .rmk::before { content: ""; position: absolute; left: 0; top: -24px; width: 1.5px; height: 24px; background: #1c1e21; opacity: .45 }

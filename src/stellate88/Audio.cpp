@@ -114,9 +114,12 @@ inline float cubic(float y0, float y1, float y2, float y3, float f) {
 
 std::set<int> mediaOfSong(const Json& song) {
     std::set<int> ids;
-    for (const auto& t : song["tracks"].items())
+    for (const auto& t : song["tracks"].items()) {
         if (t["mode"].integer(0) == MODE_AUDIO)
             for (const auto& c : t["clips"].items()) if (c["media"].isNumber()) ids.insert(int(c["media"].integer(-1)));
+        if (t["freeClips"].isArray())
+            for (const auto& c : t["freeClips"].items()) if (c["media"].isNumber() && c["media"].integer(-1) > 0) ids.insert(int(c["media"].integer(-1)));
+    }
     for (const auto& c : song["cubes"].items()) if (c["media"].isNumber()) ids.insert(int(c["media"].integer(-1))); // (14.9)
     for (const auto& l : song["loops"].items())
         for (const char* key : {"media", "firstMedia", "latestMedia"})
@@ -142,6 +145,12 @@ bool decodeAudioFile(const uint8_t* b, size_t n, std::vector<float>& x, int& ch,
 void resolveAudio(Song& s, const MediaStore& m, WarpPools* pools) {
     for (int t = 0; t < s.nTracks; ++t) {
         Track& tr = s.tracks[size_t(t)];
+        if (tr.free && tr.freeKind == FREE_AUDIO) {
+            for (FreeClip& fc : tr.freeClips) {
+                const Media* md = fc.media > 0 ? m.find(fc.media) : nullptr;
+                fc.take = md != nullptr ? md->take : nullptr;
+            }
+        }
         if (tr.mode != MODE_AUDIO) { tr.clips.clear(); continue; }
         for (Clip& c : tr.clips) {
             const Media* md = m.find(c.media);

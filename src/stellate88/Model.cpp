@@ -1664,7 +1664,7 @@ void readTrackPatch(Track& tr, const Json& tj, int key, const std::string& scale
 void trackBases(Track& tr) {
     tr.baseGlide = tr.patch.glide;
     tr.baseLevel = tr.level; tr.basePan = tr.pan; tr.baseDecay = tr.decay;
-    for (int k = 0; k < 3; ++k) tr.baseSends[k] = tr.sends[k];
+    for (int k = 0; k < numFx; ++k) tr.baseSends[k] = tr.sends[k];
     for (int g = 0; g <= int(tr.sounds.size()); ++g)
         for (int k = 0; k <= tr.pads(); ++k) {
             const Patch& P = k == 0 ? tr.sound(g) : tr.kitOf(g)[size_t(k - 1)];
@@ -1849,6 +1849,13 @@ static void readTrack(Song& s, const Json& j, int t) {
     tr.mode = std::clamp(inum(tj, "mode", 0), 0, 4);
     readTrackPatch(tr, tj, s.key, s.scale, limitsFromJson(j["limits"]).slots);
     if (tr.mode == MODE_AUDIO) clipsFromJson(tr, tj["clips"]); // (section 44; resolveAudio finds their takes)
+    tr.free = inum(tj, "free", 0) != 0;
+    tr.freeKind = freeKindFrom(tj["freeKind"]);
+    if (tr.mode == MODE_AUDIO && tr.free) tr.freeKind = FREE_AUDIO;
+    tr.timeBase = timeBaseFrom(tj["timeBase"]);
+    tr.fps = clampf(num(tj, "fps", 30), 23.976f, 60.0f);
+    tr.autoMode = autoModeFrom(tj["autoMode"]);
+    if (tr.free || tj["freeClips"].isArray()) freeClipsFromJson(tr, tj["freeClips"]);
     tr.lyric = tj["lyric"].str("");
     tr.word = std::max(0, inum(tj, "word", 0));
     tr.lang = tj["lang"].isString() ? langFromName(tj["lang"].str()) : lyricIsLatin(tr.lyric) ? LANG_LA : LANG_EN;
@@ -1858,7 +1865,7 @@ static void readTrack(Song& s, const Json& j, int t) {
     tr.level = num(tj, "level", 80);
     tr.pan = num(tj, "pan", 0);
     tr.width = clampf(num(tj, "width", 100), 0, 200);
-    for (int k = 0; k < 3; ++k) tr.sends[k] = float(tj["sends"][size_t(k)].num(0));
+    for (int k = 0; k < numFx; ++k) tr.sends[k] = float(tj["sends"][size_t(k)].num(0));
     tr.mute = inum(tj, "mute", 0);
     tr.solo = inum(tj, "solo", 0);
     tr.padMute = inum(tj, "padMute", 0) & 0xFFFF;
@@ -1912,6 +1919,7 @@ static void readTrack(Song& s, const Json& j, int t) {
     tr.baseEq = tr.eq;
     // ---- the MXA-88 desk (section 35): the output (a GROUP), the pre-fader sends, the polarity
     tr.out = std::clamp(inum(tj, "out", 0), 0, numGroups);
+    tr.vca = std::clamp(inum(tj, "vca", 0), 0, numGroups);
     for (int k = 0; k < auxOuts; ++k) tr.auxOut[k] = std::clamp(int(tj["auxOut"][size_t(k)].integer(0)), 0, numGroups);
     tr.vecOn = inum(tj, "vecOn", 0) ? 1 : 0;
     tr.vecX = clampf(num(tj, "vecX", 50), 0, 100);
@@ -1952,15 +1960,21 @@ static void readFx(Song& s, const Json& j) {
         fx.boost = clampf(num(f, "boost", 0), 0, 24);
         fx.feed = clampf(num(f, "feed", 0), 0, 100); // (an older song: none, so it sounds as it did)
     }
-    { // the chain (section 3.1): the slots' order, a permutation (anything else: A B C)
-        int o[numFx], seen = 0;
-        bool ok = j["fxOrder"].isArray() && j["fxOrder"].size() == size_t(numFx);
-        for (int k = 0; ok && k < numFx; ++k) {
+    { // the chain (section 3.1): the slots' order, a permutation of 3..numFx slots (remaining appended in order)
+        int o[numFx] = {}, seen = 0;
+        const int sz = j["fxOrder"].isArray() ? int(j["fxOrder"].size()) : 0;
+        bool ok = sz >= legacyFx && sz <= numFx;
+        for (int k = 0; ok && k < sz; ++k) {
             o[k] = int(j["fxOrder"][size_t(k)].integer(-1));
-            if (o[k] < 0 || o[k] >= numFx || (seen >> o[k]) & 1) ok = false;
+            if (o[k] < 0 || o[k] >= sz || (seen >> o[k]) & 1) ok = false;
             else seen |= 1 << o[k];
         }
-        for (int k = 0; k < numFx; ++k) s.fxOrder[k] = ok ? o[k] : k;
+        if (ok) {
+            for (int k = 0; k < sz; ++k) s.fxOrder[k] = o[k];
+            for (int k = sz; k < numFx; ++k) s.fxOrder[k] = k;
+        } else {
+            for (int k = 0; k < numFx; ++k) s.fxOrder[k] = k;
+        }
         s.fxPin = j["fxPin"].integer(0) ? 1 : 0;
     }
 }
@@ -2107,6 +2121,7 @@ Song songFromJson(const Json& j0) {
     }
     tapeFromJson(s, j["tapeTable"]);
     s.master = float(j["master"].num(85));
+    markersFromJson(s, j["markers"]);
     readProgs(s, j);
     // scenes, and the sections that place them
     for (const auto& sc : j["scenes"].items()) {
@@ -2229,6 +2244,7 @@ Song songFromJson(const Json& j0) {
         g.name = gj["name"].str(nm);
         g.level = clampf(num(gj, "level", 80), 0, 200);
         g.pan = clampf(num(gj, "pan", 0), -100, 100);
+        g.vca = clampf(num(gj, "vca", 100), 0, 200);
         g.out = std::clamp(inum(gj, "out", 0), 0, numGroups);
         g.fbLoop = std::clamp(inum(gj, "fbLoop", 0), 0, 100);
         for (int k = 0; k < numFx; ++k) { g.sends[k] = clampf(float(gj["sends"][size_t(k)].num(0)), 0, 100); if (gj["sendPre"][size_t(k)].integer(0)) g.sendPre |= 1 << k; }
@@ -2400,13 +2416,25 @@ ParamInfo paramInfo(int i, char* id, char* name) {
         std::snprintf(name, 32, "GROUP %d %s", g + 1, NAMES[k]);
         return { id, name, k == GP_PAN ? -100.f : 0.f, 100, k == GP_LEVEL ? 80.f : 0.f };
     }
-    if (i >= P_MEQ && i < numParams) {
+    if (i >= P_MEQ && i < numLegacyParams) {
         static const char* const IDS[EP_COUNT] = { "masterEqLow", "masterEqMid", "masterEqMidF", "masterEqHigh" };
         static const char* const NAMES[EP_COUNT] = { "MASTER EQ LOW", "MASTER EQ MID", "MASTER EQ MID FREQ", "MASTER EQ HIGH" };
         const int k = i - P_MEQ;
         std::snprintf(id, 32, "%s", IDS[k]);
         std::snprintf(name, 32, "%s", NAMES[k]);
         return { id, name, 0, 127, k == EP_MIDF ? EqSettings {}.midF : 64.f };
+    }
+    if (i >= P_EXTRA_RETURN && i < P_GROUP_VCA) {
+        const int k = legacyFx + (i - P_EXTRA_RETURN);
+        std::snprintf(id, 32, "return%c", 'A' + k);
+        std::snprintf(name, 32, "RETURN %c", 'A' + k);
+        return { id, name, 0, 100, 0 };
+    }
+    if (i >= P_GROUP_VCA && i < numParams) {
+        const int g = i - P_GROUP_VCA;
+        std::snprintf(id, 32, "g%d_vca", g + 1);
+        std::snprintf(name, 32, "GROUP %d VCA", g + 1);
+        return { id, name, 0, 200, 100 };
     }
     const int t = std::clamp(i - P_MUTE, 0, numTracks - 1);
     std::snprintf(id, 32, "t%d_mute", t + 1);
@@ -2452,10 +2480,12 @@ float paramFromSong(const Song& s, int i) {
         const int k = (i - P_GROUP) % GP_COUNT;
         return k == GP_LEVEL ? g.level : k == GP_PAN ? g.pan : g.sends[k - GP_SENDA];
     }
-    if (i >= P_MEQ && i < numParams) {
+    if (i >= P_MEQ && i < numLegacyParams) {
         const EqSettings& e = s.mix.eq;
         switch (i - P_MEQ) { case EP_LOW: return e.low; case EP_MID: return e.mid; case EP_MIDF: return e.midF; default: return e.high; }
     }
+    if (i >= P_EXTRA_RETURN && i < P_GROUP_VCA) return s.fx[size_t(legacyFx + (i - P_EXTRA_RETURN))].ret;
+    if (i >= P_GROUP_VCA && i < numParams) return s.groups[size_t(i - P_GROUP_VCA)].vca;
     return float(s.tracks[size_t(std::clamp(i - P_MUTE, 0, numTracks - 1))].mute);
 }
 
@@ -2496,11 +2526,13 @@ void paramToSong(Song& s, int i, float v) {
         else if (k == GP_PAN) g.pan = clampf(v, -100, 100);
         else g.sends[k - GP_SENDA] = clampf(v, 0, 100);
     }
-    else if (i >= P_MEQ && i < numParams) {
+    else if (i >= P_MEQ && i < numLegacyParams) {
         EqSettings& e = s.mix.eq;
         v = clampf(v, 0, 127);
         switch (i - P_MEQ) { case EP_LOW: e.low = v; break; case EP_MID: e.mid = v; break; case EP_MIDF: e.midF = v; break; default: e.high = v; }
     }
+    else if (i >= P_EXTRA_RETURN && i < P_GROUP_VCA) s.fx[size_t(legacyFx + (i - P_EXTRA_RETURN))].ret = clampf(v, 0, 100);
+    else if (i >= P_GROUP_VCA && i < numParams) s.groups[size_t(i - P_GROUP_VCA)].vca = clampf(v, 0, 200);
     else if (i < numPerformTargets) s.tracks[size_t(i - P_MUTE)].mute = v >= 0.5f || !trackOpen(s.limits, i - P_MUTE) ? 1 : 0;
 }
 
@@ -2539,10 +2571,12 @@ float paramFromJson(const Json& song, int i) {
         const int k = (i - P_GROUP) % GP_COUNT;
         return k == GP_LEVEL ? float(g["level"].num(80)) : k == GP_PAN ? float(g["pan"].num(0)) : float(g["sends"][size_t(k - GP_SENDA)].num(0));
     }
-    if (i >= P_MEQ && i < numParams) {
+    if (i >= P_MEQ && i < numLegacyParams) {
         static const char* const KEYS[EP_COUNT] = { "low", "mid", "midF", "high" };
         return float(song["mix"]["eq"][KEYS[i - P_MEQ]].num(info.def));
     }
+    if (i >= P_EXTRA_RETURN && i < P_GROUP_VCA) return float(song["fx"][size_t(legacyFx + (i - P_EXTRA_RETURN))]["ret"].num(0));
+    if (i >= P_GROUP_VCA && i < numParams) return float(song["groups"][size_t(i - P_GROUP_VCA)]["vca"].num(100));
     return float(song["tracks"][size_t(std::clamp(i - P_MUTE, 0, numTracks - 1))]["mute"].num(0));
 }
 
@@ -2631,10 +2665,22 @@ void paramToJson(Json& song, int i, float v) {
         }
         return;
     }
-    if (i >= P_MEQ && i < numParams) { // the master EQ, in song.mix
+    if (i >= P_MEQ && i < numLegacyParams) { // the master EQ, in song.mix
         Json* mx = song.find("mix");
         if (mx == nullptr || !mx->isObject()) mx = &song.set("mix", Json::object());
         eqIn(*mx).set(EQ_KEYS[i - P_MEQ], num);
+        return;
+    }
+    if (i >= P_EXTRA_RETURN && i < P_GROUP_VCA) {
+        Json* fx = song.find("fx");
+        const size_t k = size_t(legacyFx + (i - P_EXTRA_RETURN));
+        if (fx != nullptr && fx->isArray() && k < fx->size()) fx->at(k).set("ret", num);
+        return;
+    }
+    if (i >= P_GROUP_VCA && i < numParams) {
+        Json* groups = song.find("groups");
+        const size_t g = size_t(i - P_GROUP_VCA);
+        if (groups != nullptr && groups->isArray() && g < groups->size() && groups->at(g).isObject()) groups->at(g).set("vca", num);
         return;
     }
     if (i < numPerformTargets) {
