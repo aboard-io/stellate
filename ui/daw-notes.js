@@ -143,7 +143,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
 }
 /** the keys, wherever the pointer is, while the notes are in front. The commands say which they are */
 const keys = e => {
-  if ((!U.host && (U.tab !== 'notes' || U.shut || U.view === 'remix')) || e.altKey || document.querySelector('.pl-pop, .browse') || patAt(U.k, U.t) < 0) return false; const cmd = e.metaKey || e.ctrlKey, drum = S().tracks[U.t].mode === 3;
+  if (((!U.host || U.docked) && (U.tab !== 'notes' || U.shut || U.view === 'remix')) || e.altKey || document.querySelector('.pl-pop, .browse') || patAt(U.k, U.t) < 0) return false; const cmd = e.metaKey || e.ctrlKey, drum = S().tracks[U.t].mode === 3;
   if (!cmd && /^[1-7]$/.test(e.key)) { const x = TOOLS[e.key - 1]; if (!x[drum ? 4 : 3]) return false; run0(x[1]); paint(); return true; }
   const k = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Escape: 'esc', Backspace: 'backspace', Delete: 'delete' }[e.key] || e.key.toLowerCase(), key = (cmd ? 'cmd+' : '') + (e.shiftKey ? 'shift+' : '') + k; if (!cmd && k.length === 1) return false;
   if (/left|right|up|down/.test(k) && e.target.closest('[role=slider], [role=group]')) return false;

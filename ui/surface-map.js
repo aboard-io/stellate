@@ -97,7 +97,7 @@ function build() {
       for (const [c, e, w, px, py] of put) add({ id: 'manual.' + c, name: e.title, about: e.about, of: part.title, kind: 'chapter', ms: MS, e, c: GREY, x: sx1 + px, y: sy1 + LB + py, w, h: HT, sig: () => '' }); sx1 += bw1 + 80; deep1 = Math.max(deep1, tall); }
     foot = sy1 + deep1;
     dist.push({ id: 'manual', name: 'Manual', x: 0, y: yy - 58, w: W, h: foot - yy + 58 }); }
-  return { items, dist, W, H, foot, MOVE, top: cy0, X, songW, BAR, rowY, CH, busX, bw, masX, my, mh, stages: [['Notes', 0, songW], ['Playing', X.play.x, X.play.w], ['Source', X.source.x, X.source.w], ['Filter', X.filter.x, X.filter.w], ['Shape', X.shape.x, X.shape.w], ['Colour', X.colour.x, X.colour.w], ['Effects', X.fx.x, X.fx.w], ['Tone', X.tone.x, X.tone.w], ['Level', X.strip.x, X.strip.w], ['Shared effects', busX, bw], ['Master', masX, W - masX]] };
+  return { items, dist, W, H, OVER: PART + 28 + overH, foot, MOVE, top: cy0, X, songW, BAR, rowY, CH, busX, bw, masX, my, mh, stages: [['Notes', 0, songW], ['Playing', X.play.x, X.play.w], ['Source', X.source.x, X.source.w], ['Filter', X.filter.x, X.filter.w], ['Shape', X.shape.x, X.shape.w], ['Colour', X.colour.x, X.colour.w], ['Effects', X.fx.x, X.fx.w], ['Tone', X.tone.x, X.tone.w], ['Level', X.strip.x, X.strip.w], ['Shared effects', busX, bw], ['Master', masX, W - masX]] };
 }
 /** a modelled instrument as it stands in the room (ui/kit/model-pictures.js) */
 const modelPic = (op, p) => { const d = window.S88ModelPictures.draw(op, p, 360, 210, { bare: true, dry: !p.micPair }); return d ? h('span', { class: 'mpic', html: `<svg class="mp" viewBox="0 0 360 210" width="100%" height="100%">${d.replace(/tabindex="0" role="slider"/g, '')}</svg>` }) : null; };
