@@ -1,5 +1,7 @@
 // The AUDIO track and the hard-disk recorder (docs/machine/recording.md section 44). See Audio.h.
 #include "Audio.h"
+#include "Resampler.h"
+#include "S88Fft.h"
 #include "Warp.h"
 #include <algorithm>
 #include <cmath>
@@ -7,17 +9,54 @@
 #include <cstring>
 #include "Maths.h"
 
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wshadow"
+#pragma clang diagnostic ignored "-Wconversion"
+#pragma clang diagnostic ignored "-Wsign-conversion"
+#pragma clang diagnostic ignored "-Wunused-function"
+#pragma clang diagnostic ignored "-Wunused-parameter"
+#pragma clang diagnostic ignored "-Wunused-but-set-variable"
+#pragma clang diagnostic ignored "-Wimplicit-fallthrough"
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wshadow"
+#pragma GCC diagnostic ignored "-Wconversion"
+#pragma GCC diagnostic ignored "-Wsign-conversion"
+#pragma GCC diagnostic ignored "-Wunused-function"
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+#pragma GCC diagnostic ignored "-Wunused-but-set-variable"
+#pragma GCC diagnostic ignored "-Wimplicit-fallthrough"
+#endif
+
+#define DR_WAV_NO_STDIO
+#define DR_WAV_IMPLEMENTATION
+#include "../../third_party/dr_libs/dr_wav.h"
+
+#define DR_FLAC_NO_STDIO
+#define DR_FLAC_IMPLEMENTATION
+#include "../../third_party/dr_libs/dr_flac.h"
+
+#define DR_MP3_NO_STDIO
+#define DR_MP3_IMPLEMENTATION
+#include "../../third_party/dr_libs/dr_mp3.h"
+
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#elif defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
+
 namespace s88 {
 
 namespace {
 constexpr double PI_A = 3.14159265358979323846;
-inline uint32_t le32(const uint8_t* p) { return uint32_t(p[0]) | uint32_t(p[1]) << 8 | uint32_t(p[2]) << 16 | uint32_t(p[3]) << 24; }
-inline uint16_t le16(const uint8_t* p) { return uint16_t(p[0] | p[1] << 8); }
 inline uint32_t be32(const uint8_t* p) { return uint32_t(p[3]) | uint32_t(p[2]) << 8 | uint32_t(p[1]) << 16 | uint32_t(p[0]) << 24; }
 inline uint16_t be16(const uint8_t* p) { return uint16_t(p[1] | p[0] << 8); }
 inline int16_t q16(float v) { return int16_t(std::lround(std::clamp(v, -1.f, 1.f) * 32767.f)); }
 
-// samples of `bits` at p, as floats: little or big endian, integer (8-bit unsigned in a WAV) or float
+// samples of `bits` at p, as floats: little or big endian, integer or float (used by decodeAiff)
 bool readPcm(const uint8_t* p, size_t bytes, int bits, bool isFloat, bool big, bool u8, std::vector<float>& out) {
     const int w = bits / 8;
     if (w < 1 || w > 8 || bits % 8 != 0) return false;
@@ -51,27 +90,61 @@ double extended80(const uint8_t* p) { // an AIFF's sample rate: IEEE 754 80-bit 
 }
 
 bool decodeWav(const uint8_t* b, size_t n, std::vector<float>& x, int& ch, double& rate) {
-    if (n < 12 || std::memcmp(b, "RIFF", 4) != 0 || std::memcmp(b + 8, "WAVE", 4) != 0) return false;
-    int fmt = 0, bits = 0;
-    ch = 0; rate = 0;
-    for (size_t at = 12; at + 8 <= n;) {
-        const uint8_t* c = b + at;
-        const size_t len = le32(c + 4), body = at + 8, end = std::min(n, body + len);
-        if (std::memcmp(c, "fmt ", 4) == 0 && end - body >= 16) {
-            fmt = le16(b + body);
-            ch = le16(b + body + 2);
-            rate = le32(b + body + 4);
-            bits = le16(b + body + 14);
-            if (fmt == 0xFFFE && end - body >= 26) fmt = le16(b + body + 24); // (EXTENSIBLE: its sub-format's first two bytes)
-        } else if (std::memcmp(c, "data", 4) == 0 && ch > 0) {
-            if ((fmt != 1 && fmt != 3) || rate <= 0) return false;
-            if (!readPcm(b + body, end - body, bits, fmt == 3, false, bits == 8, x)) return false;
-            x.resize(x.size() / size_t(ch) * size_t(ch));
-            return !x.empty();
-        }
-        at = body + len + (len & 1);
+    if (b == nullptr || n < 12) return false;
+    drwav wav;
+    if (!drwav_init_memory(&wav, b, n, nullptr)) return false;
+    if (wav.channels == 0 || wav.channels > 16 || wav.sampleRate == 0 || wav.totalPCMFrameCount == 0) {
+        drwav_uninit(&wav);
+        return false;
     }
-    return false;
+    const drwav_uint64 frames = wav.totalPCMFrameCount;
+    if (frames > (drwav_uint64(1) << 28) / wav.channels) {
+        drwav_uninit(&wav);
+        return false;
+    }
+    x.resize(size_t(frames) * size_t(wav.channels));
+    const drwav_uint64 got = drwav_read_pcm_frames_f32(&wav, frames, x.data());
+    ch = int(wav.channels);
+    rate = double(wav.sampleRate);
+    drwav_uninit(&wav);
+    if (got == 0) { x.clear(); return false; }
+    x.resize(size_t(got) * size_t(ch));
+    for (float& v : x) if (!std::isfinite(v)) v = 0.f;
+    return true;
+}
+
+bool decodeFlac(const uint8_t* b, size_t n, std::vector<float>& x, int& ch, double& rate) {
+    if (b == nullptr || n < 4 || std::memcmp(b, "fLaC", 4) != 0) return false;
+    unsigned int channels = 0, sampleRate = 0;
+    drflac_uint64 totalFrames = 0;
+    float* pcm = drflac_open_memory_and_read_pcm_frames_f32(b, n, &channels, &sampleRate, &totalFrames, nullptr);
+    if (pcm == nullptr || channels == 0 || channels > 16 || sampleRate == 0 || totalFrames == 0) {
+        if (pcm != nullptr) drflac_free(pcm, nullptr);
+        return false;
+    }
+    x.assign(pcm, pcm + size_t(totalFrames) * size_t(channels));
+    drflac_free(pcm, nullptr);
+    for (float& v : x) if (!std::isfinite(v)) v = 0.f;
+    ch = int(channels);
+    rate = double(sampleRate);
+    return true;
+}
+
+bool decodeMp3(const uint8_t* b, size_t n, std::vector<float>& x, int& ch, double& rate) {
+    if (b == nullptr || n < 4) return false;
+    drmp3_config cfg {};
+    drmp3_uint64 totalFrames = 0;
+    float* pcm = drmp3_open_memory_and_read_pcm_frames_f32(b, n, &cfg, &totalFrames, nullptr);
+    if (pcm == nullptr || cfg.channels == 0 || cfg.channels > 16 || cfg.sampleRate == 0 || totalFrames == 0) {
+        if (pcm != nullptr) drmp3_free(pcm, nullptr);
+        return false;
+    }
+    x.assign(pcm, pcm + size_t(totalFrames) * size_t(cfg.channels));
+    drmp3_free(pcm, nullptr);
+    for (float& v : x) if (!std::isfinite(v)) v = 0.f;
+    ch = int(cfg.channels);
+    rate = double(cfg.sampleRate);
+    return true;
 }
 
 bool decodeAiff(const uint8_t* b, size_t n, std::vector<float>& x, int& ch, double& rate) {
@@ -135,8 +208,22 @@ uint32_t mediaHash(const Media& m) {
 
 bool decodeAudioFile(const uint8_t* b, size_t n, std::vector<float>& x, int& ch, double& rate) {
     if (b == nullptr) return false;
-    if (!decodeWav(b, n, x, ch, rate) && !decodeAiff(b, n, x, ch, rate)) return false;
+    if (!decodeWav(b, n, x, ch, rate) && !decodeAiff(b, n, x, ch, rate) &&
+        !decodeFlac(b, n, x, ch, rate) && !decodeMp3(b, n, x, ch, rate)) {
+        return false;
+    }
     return ch > 0 && rate >= 1000 && rate <= 384000;
+}
+
+bool decodeAudioFile(const uint8_t* b, size_t n, std::vector<float>& x, int& ch, double& rate, double targetRate) {
+    if (!decodeAudioFile(b, n, x, ch, rate)) return false;
+    if (targetRate > 0.0 && std::fabs(rate - targetRate) > 1e-6 * targetRate) {
+        std::vector<float> resampled;
+        if (!resampleOffline(x.data(), x.size() / size_t(ch), ch, rate, targetRate, resampled)) return false;
+        x.swap(resampled);
+        rate = targetRate;
+    }
+    return true;
 }
 
 void resolveAudio(Song& s, const MediaStore& m, WarpPools* pools) {
@@ -158,31 +245,6 @@ void resolveAudio(Song& s, const MediaStore& m, WarpPools* pools) {
 }
 
 // ---- 14.9: cubes
-namespace {
-void fftc(std::vector<std::complex<double>>& a, bool inverse) { // radix 2, in place
-    const size_t n = a.size();
-    for (size_t i = 1, j = 0; i < n; ++i) {
-        size_t bit = n >> 1;
-        for (; j & bit; bit >>= 1) j ^= bit;
-        j ^= bit;
-        if (i < j) std::swap(a[i], a[j]);
-    }
-    for (size_t len = 2; len <= n; len <<= 1) {
-        const double ang = 2 * PI_A / double(len) * (inverse ? 1 : -1);
-        const std::complex<double> wl(s88m::cos(ang), s88m::sin(ang));
-        for (size_t i = 0; i < n; i += len) {
-            std::complex<double> w(1);
-            for (size_t j = 0; j < len / 2; ++j) {
-                const auto u = a[i + j], v = a[i + j + len / 2] * w;
-                a[i + j] = u + v;
-                a[i + j + len / 2] = u - v;
-                w *= wl;
-            }
-        }
-    }
-}
-} // namespace
-
 double pitchOf(const float* x, size_t n, double rate, double expectHz) {
     if (x == nullptr || n < 64 || rate <= 0) return 0;
     const double lo = expectHz > 0 ? expectHz / 1.5 : 40, hi = expectHz > 0 ? expectHz * 1.5 : 2000;
@@ -198,10 +260,11 @@ double pitchOf(const float* x, size_t n, double rate, double expectHz) {
     std::vector<std::complex<double>> A(N), Bf(N);
     for (size_t i = 0; i < w; ++i) A[i] = x[i];
     for (size_t i = 0; i < w + L && i < n; ++i) Bf[i] = x[i];
-    fftc(A, false);
-    fftc(Bf, false);
+    const FftPlan plan(static_cast<int>(N));
+    plan.run(A, false, false);
+    plan.run(Bf, false, false);
     for (size_t k = 0; k < N; ++k) A[k] = std::conj(A[k]) * Bf[k];
-    fftc(A, true);
+    plan.run(A, true, false);
     double e0 = 0;
     for (size_t i = 0; i < w; ++i) e0 += double(x[i]) * double(x[i]);
     double e1 = e0; // (the window at lag 0, slid along: one sample in, one out)
@@ -239,7 +302,7 @@ std::vector<float> cubeFrame(const float* x, size_t n, double rate, double f0, d
         const double v = cubic(at(k - 1), at(k), at(k + 1), at(k + 2), f);
         s[i] = v * (0.5 - 0.5 * s88m::cos(2 * PI_A * double(i) / double(M)));
     }
-    fftc(s, false);
+    fftComplex(s, false, false);
     const int top = int(std::min({ double(HM), 20000 / f0, rate / 2 * 0.95 / f0 }));
     // the harmonics' magnitudes (every NP-th bin), one set of low-peak phases (a quadratic law) for every frame
     std::vector<std::complex<double>> fr(size_t(pts), 0);
@@ -249,7 +312,7 @@ std::vector<float> cubeFrame(const float* x, size_t n, double rate, double f0, d
         fr[size_t(h)] = std::complex<double>(m * s88m::cos(ph), m * s88m::sin(ph));
         fr[size_t(pts - h)] = std::conj(fr[size_t(h)]);
     }
-    fftc(fr, true);
+    fftComplex(fr, true, false);
     double mx = 0;
     for (int i = 0; i < pts; ++i) mx = std::max(mx, std::fabs(fr[size_t(i)].real()));
     for (int i = 0; i < pts; ++i) out[size_t(i)] = mx > 0 ? float(fr[size_t(i)].real() * 0.95 / mx) : 0.f;

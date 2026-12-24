@@ -3,6 +3,7 @@
 #include "Chip.h"
 #include "Json.h"
 #include "Maths.h"
+#include "S88Fft.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -99,16 +100,6 @@ double chipNoiseHz(double hz, int clock) {
 // into a step and scaled to end at 1
 namespace {
 using cplx = std::complex<double>;
-void fft(std::vector<cplx>& a, bool inv) {
-    const size_t n = a.size();
-    for (size_t i = 1, j = 0; i < n; ++i) { size_t bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) std::swap(a[i], a[j]); }
-    for (size_t len = 2; len <= n; len <<= 1) {
-        const double ang = 2 * 3.14159265358979323846 / double(len) * (inv ? 1 : -1);
-        const cplx wl(std::cos(ang), std::sin(ang));
-        for (size_t i = 0; i < n; i += len) { cplx w(1); for (size_t k = 0; k < len / 2; ++k) { const cplx u = a[i + k], v = a[i + k + len / 2] * w; a[i + k] = u + v; a[i + k + len / 2] = u - v; w *= wl; } }
-    }
-    if (inv) for (auto& x : a) x /= double(n);
-}
 } // namespace
 
 const float* chipMinBlep() {
@@ -121,14 +112,15 @@ const float* chipMinBlep() {
             const double w = 0.42 - 0.5 * std::cos(2 * 3.14159265358979323846 * i / (NI - 1)) + 0.08 * std::cos(4 * 3.14159265358979323846 * i / (NI - 1));
             a[size_t(i)] = s * w;
         }
-        fft(a, false);
+        const FftPlan plan(static_cast<int>(N));
+        plan.run(a, false, true);
         for (auto& x : a) x = std::log(std::max(std::abs(x), 1e-12));
-        fft(a, true); // (the real cepstrum)
+        plan.run(a, true, true); // (the real cepstrum)
         for (size_t i = 1; i < N / 2; ++i) a[i] *= 2;
         for (size_t i = N / 2 + 1; i < N; ++i) a[i] = 0;
-        fft(a, false);
+        plan.run(a, false, true);
         for (auto& x : a) x = std::exp(x);
-        fft(a, true); // (the minimum-phase impulse)
+        plan.run(a, true, true); // (the minimum-phase impulse)
         std::vector<float> t(size_t(MINBLEP_LEN * OS + 1));
         double acc = 0;
         for (size_t i = 0; i < t.size(); ++i) { acc += a[i].real(); t[i] = float(acc); }

@@ -1,4 +1,5 @@
 #include "Glottis.h"
+#include "S88Fft.h"
 #include <algorithm>
 #include <cmath>
 #include <complex>
@@ -10,30 +11,6 @@ namespace sing {
 namespace {
 constexpr double PI_ = 3.14159265358979323846;
 using cd = std::complex<double>;
-
-void fft(std::vector<cd>& a, bool inverse) { // iterative radix 2, in place; inverse without the 1/n
-    const size_t n = a.size();
-    for (size_t i = 1, j = 0; i < n; ++i) {
-        size_t bit = n >> 1;
-        for (; j & bit; bit >>= 1) j ^= bit;
-        j ^= bit;
-        if (i < j) std::swap(a[i], a[j]);
-    }
-    // each stage's turns are worked out once (not once for every block of the stage: a sine and a cosine a butterfly,
-    // fourteen times over at 16384 points), and by the machine's own maths, as every table is (std::polar took the
-    // platform's sine and cosine, the one place a table's last bit was the C library's to choose)
-    std::vector<cd> w(n / 2);
-    for (size_t len = 2; len <= n; len <<= 1) {
-        const double ang = 2 * PI_ / double(len) * (inverse ? 1 : -1);
-        for (size_t k = 0; k < len / 2; ++k) w[k] = cd(s88m::cos(ang * double(k)), s88m::sin(ang * double(k)));
-        for (size_t i = 0; i < n; i += len)
-            for (size_t k = 0; k < len / 2; ++k) {
-                const cd u = a[i + k], v = a[i + k + len / 2] * w[k];
-                a[i + k] = u + v;
-                a[i + k + len / 2] = u - v;
-            }
-    }
-}
 } // namespace
 
 PulseShape pulseShape(double rd) {
@@ -96,6 +73,9 @@ PulseTables::PulseTables() {
     d.assign(size_t(rowLen) * RD_N, 0.f);
     constexpr int M = 16384;
     std::vector<cd> X(M);
+    const FftPlan fwdPlan(M);
+    std::vector<FftPlan> invPlans(MIPS);
+    for (int m = 0; m < MIPS; ++m) invPlans[size_t(m)].init(len[m]);
     for (int r = 0; r < RD_N; ++r) {
         const double rd = RD_LO + RD_STEP * float(r);
         const PulseShape s = pulseShape(rd);
@@ -112,7 +92,7 @@ PulseTables::PulseTables() {
         for (int i = 0; i <= FLOW_N; ++i) flow[r][i] = float((U[size_t(i * (M / FLOW_N))] - umin) / (umax - umin));
         flow[r][FLOW_N] = flow[r][0];
         for (int i = 0; i < M; ++i) X[size_t(i)] = cd(x[size_t(i)], 0);
-        fft(X, false);
+        fwdPlan.run(X, false, false);
         // the power from 300 Hz to 4 kHz at 150 Hz (harmonics 2..26), made the same for every row
         double p = 0;
         for (int h = 2; h <= 26; ++h) p += std::norm(X[size_t(h)]) / (double(M) * M);
@@ -127,7 +107,7 @@ PulseTables::PulseTables() {
                 Y[size_t(h)] = X[size_t(h)] / double(M) * g;
                 Y[size_t(L - h)] = std::conj(Y[size_t(h)]);
             }
-            fft(Y, true);
+            invPlans[size_t(m)].run(Y, true, false);
             float* t = d.data() + size_t(r) * size_t(rowLen) + size_t(off[m]);
             for (int i = 0; i < L; ++i) t[i] = float(Y[size_t(i)].real());
             t[L] = t[0];

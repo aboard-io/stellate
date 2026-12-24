@@ -2,6 +2,7 @@
 // at the end of Model.h's OpType, and the same row in ui/model.js (build/s88kinds --js prints it).
 #include "Kinds.h"
 #include "Model.h"
+#include "S88Fft.h"
 #include "Samples.h"
 #include "Wild.h"
 #include <cstring>
@@ -357,11 +358,25 @@ const Def DEFS[] = {
 };
 #undef S88_KIND
 
-struct Twiddle {
-    float c[512], s[512];
-    Twiddle() { for (int i = 0; i < 512; ++i) { c[i] = float(s88m::cos(2 * PI * i / 1024)); s[i] = float(s88m::sin(2 * PI * i / 1024)); } }
+struct KindFftPlans {
+    cfft_plan p[11] = {}; // indices 0..10 correspond to sizes 2^0..2^10 (1..1024)
+    KindFftPlans() {
+        for (int k = 1; k <= 10; ++k) p[k] = make_cfft_plan(size_t(1) << k);
+    }
+    ~KindFftPlans() {
+        for (int k = 1; k <= 10; ++k) if (p[k] != nullptr) destroy_cfft_plan(p[k]);
+    }
+    cfft_plan get(int n) const noexcept {
+        if (n <= 1 || n > 1024 || (n & (n - 1)) != 0) return nullptr;
+        int k = 0;
+        while ((1 << k) < n) ++k;
+        return p[k];
+    }
 };
-const Twiddle TW;
+const KindFftPlans& kindFftPlans() {
+    static const KindFftPlans plans;
+    return plans;
+}
 
 } // namespace
 
@@ -439,22 +454,20 @@ const char* jsTable() {
 }
 
 void fft(float* re, float* im, int n, bool inv) {
-    for (int i = 1, j = 0; i < n; ++i) { // bit reversal
-        int bit = n >> 1;
-        for (; j & bit; bit >>= 1) j ^= bit;
-        j ^= bit;
-        if (i < j) { const float a = re[i]; re[i] = re[j]; re[j] = a; const float b = im[i]; im[i] = im[j]; im[j] = b; }
+    if (re == nullptr || im == nullptr || n <= 1) return;
+    if (const cfft_plan plan = kindFftPlans().get(n); plan != nullptr) {
+        // Shared immutable plans + thread-local scratch keep Spectral.cpp zero-alloc and thread-safe.
+        thread_local double work[2048];
+        thread_local double scratch[2048];
+        for (int i = 0; i < n; ++i) { work[i * 2] = double(re[i]); work[i * 2 + 1] = double(im[i]); }
+        const int rc = inv
+            ? cfft_backward_scratch(plan, work, 1.0, scratch)
+            : cfft_forward_scratch(plan, work, 1.0, scratch);
+        (void)rc;
+        for (int i = 0; i < n; ++i) { re[i] = float(work[i * 2]); im[i] = float(work[i * 2 + 1]); }
+        return;
     }
-    for (int len = 2; len <= n; len <<= 1) {
-        const int half = len >> 1, step = 1024 / len;
-        for (int i = 0; i < n; i += len)
-            for (int k = 0; k < half; ++k) {
-                const float c = TW.c[k * step], s = inv ? TW.s[k * step] : -TW.s[k * step];
-                const float xr = re[i + k + half] * c - im[i + k + half] * s, xi = re[i + k + half] * s + im[i + k + half] * c;
-                re[i + k + half] = re[i + k] - xr; im[i + k + half] = im[i + k] - xi;
-                re[i + k] += xr; im[i + k] += xi;
-            }
-    }
+    fftComplex(re, im, n, inv, false);
 }
 
 double sampleHz(const Sample& s) { return 440.0 * s88m::pow(2.0, (double(s.root) + double(s.tune) / 100 - 69) / 12); }
