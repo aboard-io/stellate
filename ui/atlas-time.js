@@ -255,7 +255,9 @@ async function settled() {
   const l = r.loose.filter((/** @type {any} */ g) => g.to - g.from < 1100)
     .slice(0, matchMedia('(max-width: 700px)').matches ? 1 : 3);
   loose.replaceChildren(...l.map((/** @type {any} */ g) => {
-    const said = `Some time in ${g.to - g.from > 1.01 ? When.span(g.from, g.to) : When.said(g.from, g.to)}: ${g.n.toLocaleString('en')} ${g.n === 1 ? 'event' : 'events'}`, b = el('button', { type: 'button', textContent: said, 'aria-expanded': 'false' });
+    const when = g.to - g.from > 1.01 ? When.span(g.from, g.to) : When.said(g.from, g.to);
+    const said = `Some time in ${when}: ${g.n.toLocaleString('en')} ${g.n === 1 ? 'event' : 'events'}`;
+    const b = el('button', { type: 'button', textContent: said, 'aria-expanded': 'false' });
     b.onclick = () => {
       const open = b.getAttribute('aria-expanded') === 'true';
       for (const x of loose.querySelectorAll('ul')) x.remove();

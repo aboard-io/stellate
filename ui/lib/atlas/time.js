@@ -21,7 +21,8 @@ const W = typeof require === 'function' && typeof module !== 'undefined' ? requi
  * Box */
 
 const HEAD = 28, ROW = 24, PAD = 6, COLUMN = 300, LEAST = HEAD + 2 * ROW + PAD;
-const FIRST = -14.2e9, SHORTEST = 30 / 525600, TILE = 64, KEPT = 240;
+// (there is room before the first event, so that the heading held at the top does not cover it)
+const FIRST = -14.8e9, SHORTEST = 30 / 525600, TILE = 64, KEPT = 240;
 /** the places to go to at once. The last moment is given by the page: it is now */
 const AGES = /** @type {Array<{ id: string, name: string, from: number, to: number }>} */ ([
   { id: 'all', name: 'All time', from: FIRST, to: 0 },
