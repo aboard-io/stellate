@@ -18,10 +18,10 @@ let genre = {
     level: -1, dark: 1, reverb: 20,
   },
   bass: {
-    sound: {"Upright bass, sampled": 5, "Finger bass, sampled": 1}, reverb: 0,
+    sound: {"Upright bass, model": 5, "Finger bass, model": 1}, reverb: 0,
   },
   chords: {
-    sound: {"Steel guitar, sampled": 5, "Twelve-string, model": 1}, player: "STEEL GUITAR",
+    sound: {"Steel guitar, model": 5, "Twelve-string, model": 1}, player: "STEEL GUITAR",
     plays: "chords", amp: none, pan: 0, reverb: 0,
   },
   lead: {
@@ -31,8 +31,8 @@ let genre = {
   bassline: {style: "two beat"},
   comping: {style: "boom chick"},
   melody: {style: "country"},
-  rhythm: {sound: "Steel guitar, sampled", plays: "strum", level: -12},
+  rhythm: {sound: "Steel guitar, model", plays: "strum", level: -12},
   counter: {sound: "Tremolo guitar, sampled", plays: "answers", level: 8},
-  voice: {sound: "Fiddle, sampled", plays: "answers", level: -2},
+  voice: {sound: "Violin, model", plays: "answers", level: -2},
   style: {glue: 4},
 }

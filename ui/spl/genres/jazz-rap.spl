@@ -18,11 +18,11 @@ let genre = {
     kit: "Room kit, sampled", reverb: 6, effect: {type: "warm", amount: 50, mix: 90},
   },
   bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT", level: 1,
+    sound: "Upright bass, model", player: "UPRIGHT", level: 1,
     effect: {type: "warm", amount: 65, mix: 100},
   },
   chords: {
-    sound: "Jazz guitar, sampled", player: "GUITAR", amp: "jazz", level: 3, dark: 1, pan: -26,
+    sound: "Electric guitar, model", player: "GUITAR", amp: "jazz", level: 3, dark: 1, pan: -26,
     reverb: 15, effect: {type: "phaser", amount: 45, mix: 90},
     moves: {shape: "tremolo", depth: 35, every: "1/8"}, grows: {type: "TAPE", low: 4, high: 12},
   },

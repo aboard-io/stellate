@@ -30,7 +30,7 @@ let genre = {
     moves: {shape: "wobble", depth: 45, every: "1/8"},
   },
   chords: {
-    sound: {"Synth pluck": 3, "Soft saw pad": 2, "Melodica, sampled": 1}, player: "SYNTH PLUCK",
+    sound: {"Synth pluck": 3, "Soft saw pad": 2, "Melodica, model": 1}, player: "SYNTH PLUCK",
     level: -2, pan: -6, chorus: 0, echo: 0, reverb: 11,
   },
   lead: {

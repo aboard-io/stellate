@@ -20,10 +20,10 @@ let genre = {
     kit: "Standard kit, sampled", reverb: 17, effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
-    sound: "Finger bass, sampled", reverb: 4, effect: {type: "warm", amount: 40, mix: 70},
+    sound: "Finger bass, model", reverb: 4, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Clean guitar, sampled", amp: "clean", dark: 1, pan: -15, chorus: 30, echo: 10,
+    sound: "Electric guitar, model", amp: "clean", dark: 1, pan: -15, chorus: 30, echo: 10,
     reverb: 30, effect: {type: "chorus", amount: 60, mix: 90},
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
   },

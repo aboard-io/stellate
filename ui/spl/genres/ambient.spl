@@ -20,7 +20,7 @@ let genre = {
     player: "PAD", level: 0, pan: -15, reverb: 90, grows: {type: "CLOUD", low: 8, high: 24},
   },
   lead: {
-    sound: {"Tubular bells, sampled": 2, "Felt piano, sampled": 4, "Glass pad": 2},
+    sound: {"Tubular bells, model": 2, "Grand piano, model": 4, "Glass pad": 2},
     player: "BELLS", level: 1, pan: 15, echo: 75, reverb: 100, grows: none,
   },
   comping: {style: "slow pads"},

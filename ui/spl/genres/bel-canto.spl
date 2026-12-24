@@ -13,7 +13,7 @@ let genre = {
     trills: 30, turns: 30, runs: 25, broken: 35, rubato: 40, pauses: 20, slows: 30, swells: 25,
   },
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 15},
-  bass: {sound: "Low cello, sampled", player: "UPRIGHT", level: 1, reverb: 21},
+  bass: {sound: "Double bass, model", player: "UPRIGHT", level: 1, reverb: 21},
   chords: {
     sound: "String section, sampled", player: "STRINGS", plays: "line", level: -1, pan: -8,
     reverb: 32,
@@ -26,6 +26,6 @@ let genre = {
   bassline: {style: "classical"},
   comping: {style: "oompah"},
   melody: {style: "aria"},
-  counter: {sound: "Flute, sampled", plays: "answers"},
+  counter: {sound: "Flute, model", plays: "answers"},
   style: {sound: "opera", mix: "OPERA", glue: 3},
 }

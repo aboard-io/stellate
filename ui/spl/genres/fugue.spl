@@ -17,11 +17,11 @@ let genre = {
   drums: {reverb: 17},
   bass: {player: "BASSES", level: -1, reverb: 34},
   chords: {
-    sound: "Drawbar and pipe organ", player: "ORGAN", plays: "chords", level: -1, pan: -14,
+    sound: "Pipe organ, model", player: "ORGAN", plays: "chords", level: -1, pan: -14,
     reverb: 41, grows: none,
   },
   lead: {
-    sound: "Drawbar and pipe organ", player: "ORGAN", phrases: "pairs", in_thirds: true,
+    sound: "Pipe organ, model", player: "ORGAN", phrases: "pairs", in_thirds: true,
     level: 0, dark: 2, pan: 17, chorus: 10, echo: 0, reverb: 53,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "TANK", low: 6, high: 16},
   },

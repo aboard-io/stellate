@@ -11,9 +11,9 @@ let genre = {
   form: {plan: "strophic"},
   dials: {trills: 25, graces: 20, melisma: 25, varies: 25, unison: 35, rubato: 15},
   drums: {plays: false, kit: "World kit, sampled", reverb: 14},
-  bass: {sound: "Oud, sampled", player: "DRONE STRING", level: -1, reverb: 28},
+  bass: {sound: "Oud, model", player: "DRONE STRING", level: -1, reverb: 28},
   chords: {
-    sound: "Oud, sampled", player: "OUD", plays: "line", level: 2, dark: 1, pan: -26,
+    sound: "Oud, model", player: "OUD", plays: "line", level: 2, dark: 1, pan: -26,
     reverb: 35,
   },
   lead: {

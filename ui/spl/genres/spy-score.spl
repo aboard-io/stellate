@@ -18,10 +18,10 @@ let genre = {
     effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
-    sound: "Finger bass, sampled", effect: {type: "warm", amount: 40, mix: 70},
+    sound: "Finger bass, model", effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Clean guitar, sampled", player: "GUITAR", amp: "clean", level: 3, dark: 1, pan: 2,
+    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 3, dark: 1, pan: 2,
     chorus: 30, echo: 10, effect: {type: "chorus", amount: 60, mix: 90},
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
   },

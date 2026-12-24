@@ -13,7 +13,7 @@ let genre = {
     pauses: 20, slows: 35, swells: 20,
   },
   drums: {reverb: 0},
-  bass: {sound: "Finger bass, sampled", player: "BASS", level: 1, reverb: 25},
+  bass: {sound: "Finger bass, model", player: "BASS", level: 1, reverb: 25},
   chords: {plays: "line", level: 2, pan: -12, reverb: 30, grows: none},
   lead: {
     phrases: "long", level: -3, pan: 10, echo: 10, reverb: 40,
@@ -22,6 +22,6 @@ let genre = {
   bassline: {style: "classical"},
   comping: {style: "romantic chords"},
   melody: {style: "fado"},
-  counter: {sound: "Mandolin, sampled", plays: "answers", level: -9},
+  counter: {sound: "Mandolin, model", plays: "answers", level: -9},
   style: {sound: "folk", mix: "FADO", glue: 3},
 }

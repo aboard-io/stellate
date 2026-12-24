@@ -5,8 +5,8 @@ let genre = {
   scale: "major", tune_scale: "penta major", practice: "response",
   dials: {graces: 15, bends: 15, room: 15, rubato: 25, pauses: 25, echo: none},
   drums: {reverb: 15},
-  chords: {sound: "Recorder, sampled", pan: -11, reverb: 31},
-  lead: {sound: "Recorder, sampled", phrases: "pairs", pan: -5, reverb: 34},
+  chords: {sound: "Recorder, model", pan: -11, reverb: 31},
+  lead: {sound: "Recorder, model", phrases: "pairs", pan: -5, reverb: 34},
   comping: {style: "heterophony"},
   melody: {
     style: "long string", by: {song: 3, tones: 1}, notes: [2, 6], range: [1, 9], leaps: 34,

@@ -19,7 +19,7 @@ let genre = {
   beat: {style: "hard and simple"},
   bass: {level: 2, effect: {type: "warm", amount: 25, mix: 50}},
   chords: {
-    sound: "Violin, sampled", player: "VIOLA", amp: none, level: -1, pan: -6, reverb: 24,
+    sound: "Violin, model", player: "VIOLA", amp: none, level: -1, pan: -6, reverb: 24,
     grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {sound: "Lead singer, sung", player: "SINGER", reverb: 25, grows: none},

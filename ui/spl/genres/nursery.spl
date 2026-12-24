@@ -15,8 +15,8 @@ let genre = {
     rim: [],
     reverb: 14,
   },
-  bass: {sound: "Finger bass, sampled"},
-  chords: {sound: "Grand piano, sampled", pan: -11, reverb: 27},
+  bass: {sound: "Finger bass, model"},
+  chords: {sound: "Grand piano, model", pan: -11, reverb: 27},
   lead: {
     sings: "CHILD", pan: -3, reverb: 33, grows: {type: "TAPE", low: 4, high: 12},
   },

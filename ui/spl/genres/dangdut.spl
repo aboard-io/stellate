@@ -22,11 +22,11 @@ let genre = {
   },
   beat: {style: "hand drums"},
   bass: {
-    sound: "Finger bass, sampled", player: "FINGER BASS", reverb: 1,
+    sound: "Finger bass, model", player: "FINGER BASS", reverb: 1,
     effect: {type: "fuzz", amount: 55, mix: 60},
   },
   chords: {
-    sound: "Clean guitar, sampled", player: "CLEAN GUITAR", plays: "chords", amp: none,
+    sound: "Electric guitar, model", player: "CLEAN GUITAR", plays: "chords", amp: none,
     level: -1, pan: -11, chorus: 40, reverb: 23, effect: {type: "warm", amount: 75, mix: 100},
     moves: {shape: "tremolo", depth: 30, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
   },
@@ -41,6 +41,6 @@ let genre = {
     figures: [[1, -1, 1, -1], [-1, -1, 1]],
   },
   percussion: {sound: "Hand drum kit, sampled", plays: "hand drums", level: -8},
-  voice: {sound: "Flute, sampled", plays: "answers", level: -18},
+  voice: {sound: "Flute, model", plays: "answers", level: -18},
   style: {glue: 6},
 }

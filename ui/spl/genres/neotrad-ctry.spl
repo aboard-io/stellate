@@ -15,9 +15,9 @@ let genre = {
     then: none,
     reverb: 18,
   },
-  bass: {sound: "Upright bass, sampled", reverb: 3},
+  bass: {sound: "Upright bass, model", reverb: 3},
   chords: {
-    sound: "Steel guitar, sampled", player: "GUITAR", pan: -11, reverb: 11,
+    sound: "Steel guitar, model", player: "GUITAR", pan: -11, reverb: 11,
     grows: {type: "HALL 16", low: 4, high: 12},
   },
   lead: {sings: "OUTLAW", pan: 19, reverb: 31, grows: none},
@@ -26,6 +26,6 @@ let genre = {
   melody: {
     triplets: 14, range: [-4, 8], leaps: 36, figures: [[1, -1, -1], [-1, 1, -2]],
   },
-  rhythm: {sound: "Steel guitar, sampled", plays: "strum", level: -13},
-  counter: {sound: "Fiddle, sampled", plays: "answers", level: -1},
+  rhythm: {sound: "Steel guitar, model", plays: "strum", level: -13},
+  counter: {sound: "Violin, model", plays: "answers", level: -1},
 }

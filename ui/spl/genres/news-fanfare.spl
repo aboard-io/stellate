@@ -26,7 +26,7 @@ let genre = {
     echo: 40, reverb: 24, effect: {type: "crush", amount: 75, mix: 80},
   },
   lead: {
-    sound: "Brass section, sampled", player: "HORNS", sings: "OPERA SOPRANO", dark: 2, pan: 4,
+    sound: "Brass section, model", player: "HORNS", sings: "OPERA SOPRANO", dark: 2, pan: 4,
     echo: 25, reverb: 26, effect: {type: "crush", amount: 60, mix: 60},
     moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 4, high: 12},
   },

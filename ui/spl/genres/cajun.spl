@@ -14,9 +14,9 @@ let genre = {
     kit: "Room kit, sampled", level: 1, dark: 1, reverb: 18,
   },
   beat: {style: "dance"},
-  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 2},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 2},
   chords: {
-    sound: "Accordion, sampled", player: "SQUEEZE", pan: -9, reverb: 20,
+    sound: "Accordion, model", player: "SQUEEZE", pan: -9, reverb: 20,
     effect: {type: "chorus", amount: 40, mix: 60},
     moves: {shape: "tremolo", depth: 16, every: "1/8"},
     grows: {type: "HALL 16", low: 5, high: 14},
@@ -32,6 +32,6 @@ let genre = {
     repeats: 36,
   },
   percussion: {sound: "World kit, sampled", plays: "bells", level: 3},
-  counter: {sound: "Fiddle, sampled", plays: "unison", level: 2},
+  counter: {sound: "Violin, model", plays: "unison", level: 2},
   style: {sound: "folk", mix: "CAJUN", glue: 3},
 }

@@ -24,7 +24,7 @@ let genre = {
   },
   bass: {level: 3, reverb: 34, effect: {type: "chorus", amount: 60, mix: 100}},
   chords: {
-    sound: "Clean guitar, sampled", player: "PAD", amp: none, level: -2, pan: -15, chorus: 40,
+    sound: "Electric guitar, model", player: "PAD", amp: none, level: -2, pan: -15, chorus: 40,
     echo: 30, reverb: 60, effect: {type: "flanger", amount: 30, mix: 80},
     moves: {shape: "wobble", depth: 25, every: "4 bars"},
     grows: {type: "BBD", low: 10, high: 32},

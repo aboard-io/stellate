@@ -10,12 +10,12 @@ let genre = {
     trills: 25, turns: none, runs: 30, hands: none, broken: none, slows: 20, swells: 25,
   },
   drums: {reverb: 18},
-  bass: {sound: "Low cello, sampled", player: "UPRIGHT", reverb: 24},
+  bass: {sound: "Double bass, model", player: "UPRIGHT", reverb: 24},
   chords: {
-    sound: "Flute, sampled", player: "FLUTE", level: -4, pan: -25, reverb: 33, grows: none,
+    sound: "Flute, model", player: "FLUTE", level: -4, pan: -25, reverb: 33, grows: none,
   },
   lead: {
-    sound: "Cello, sampled", player: "CELLO", pan: 14, echo: 10, reverb: 36,
+    sound: "Cello, model", player: "CELLO", pan: 14, echo: 10, reverb: 36,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "TANK", low: 6, high: 16},
   },
   bassline: {style: "romantic"},
@@ -23,6 +23,6 @@ let genre = {
   melody: {
     style: "classical", by: {song: 2, line: 2, arpeggio: 2}, notes: [5, 14], range: [-3, 13],
   },
-  counter: {sound: "Clarinet, sampled", plays: "answers"},
-  voice: {sound: "Cello, sampled", plays: "counter", level: -6},
+  counter: {sound: "Clarinet, model", plays: "answers"},
+  voice: {sound: "Cello, model", plays: "counter", level: -6},
 }

@@ -25,7 +25,7 @@ let genre = {
     chorus: 0, reverb: 0, effect: none, moves: none,
   },
   lead: {
-    sound: "Drawbar and pipe organ", player: "ORGAN", phrases: "long", sings: "DEADPAN",
+    sound: "Tonewheel organ, model", player: "ORGAN", phrases: "long", sings: "DEADPAN",
     level: 0, dark: 2, chorus: 40, echo: 30, reverb: 40,
     effect: {type: "warm", amount: 40, mix: 60},
     moves: {shape: "tremolo", depth: 20, every: "1/8"},

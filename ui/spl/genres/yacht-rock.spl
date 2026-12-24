@@ -19,7 +19,7 @@ let genre = {
   },
   bass: {player: "BASS", level: 0, effect: {type: "warm", amount: 35, mix: 60}},
   chords: {
-    sound: "Tine piano, FM", player: "TINES", level: -1, pan: -12, chorus: 40, echo: 15,
+    sound: "Tine piano, model", player: "TINES", level: -1, pan: -12, chorus: 40, echo: 15,
     reverb: 35, effect: none, moves: {shape: "tremolo", depth: 18, every: "1/8"}, grows: none,
   },
   lead: {

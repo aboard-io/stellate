@@ -10,7 +10,7 @@ let genre = {
   drums: {kit: "Standard kit, sampled", reverb: 13},
   bass: {player: "BASS", level: 2, reverb: 3},
   chords: {
-    sound: "Dulcimer, sampled", player: "HARP", level: -1, pan: -22, echo: 10,
+    sound: "Dulcimer, model", player: "HARP", level: -1, pan: -22, echo: 10,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", sings: "FOLK", level: -2, dark: 1, pan: -8,
@@ -20,6 +20,6 @@ let genre = {
   melody: {
     by: {song: 3, riff: 1}, notes: [3, 7], shape: {falls: 3, arch: 1}, leaps: 26,
   },
-  drone: {sound: "Fiddle, sampled", plays: "drone", level: -13},
-  counter: {sound: "Fiddle, sampled", plays: "thirds", level: -6},
+  drone: {sound: "Violin, model", plays: "drone", level: -13},
+  counter: {sound: "Violin, model", plays: "thirds", level: -6},
 }

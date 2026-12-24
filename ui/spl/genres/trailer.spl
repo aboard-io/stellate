@@ -18,7 +18,7 @@ let genre = {
   bass: {reverb: 12},
   chords: {pan: 0, reverb: 34},
   lead: {
-    sound: "Brass section, sampled", player: "BRASS SECTION", sings: "MAQAM", level: 2, dark: 2,
+    sound: "Brass section, model", player: "BRASS SECTION", sings: "MAQAM", level: 2, dark: 2,
     pan: 10, reverb: 42,
   },
   melody: {

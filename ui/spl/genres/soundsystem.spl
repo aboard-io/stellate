@@ -23,7 +23,7 @@ let genre = {
     effect: {type: "warm", amount: 50, mix: 80},
   },
   chords: {
-    sound: "Scooped tenor, sampled", player: "TENOR SAX", pan: -5, echo: 38, reverb: 30,
+    sound: "Tenor sax, model", player: "TENOR SAX", pan: -5, echo: 38, reverb: 30,
     effect: {type: "chorus", amount: 50, mix: 80},
   },
   lead: {

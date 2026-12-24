@@ -16,9 +16,9 @@ let genre = {
     pauses: none, hurries: 10,
   },
   drums: {reverb: 9},
-  bass: {sound: "Finger bass, sampled", player: "BASS", level: 1, reverb: 11},
+  bass: {sound: "Finger bass, model", player: "BASS", level: 1, reverb: 11},
   chords: {
-    sound: "Steel guitar, sampled", player: "GUITAR", level: 2, dark: 1, pan: -16, reverb: 24,
+    sound: "Steel guitar, model", player: "GUITAR", level: 2, dark: 1, pan: -16, reverb: 24,
     grows: {type: "HALL 16", low: 4, high: 12},
   },
   lead: {

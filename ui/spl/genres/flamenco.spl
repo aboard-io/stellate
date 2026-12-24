@@ -20,9 +20,9 @@ let genre = {
     kit: "Hand drum kit, sampled", level: -1, reverb: 20,
   },
   beat: {style: "hand drums"},
-  bass: {sound: "Upright bass, sampled", player: "UPRIGHT BASS", level: -3},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT BASS", level: -3},
   chords: {
-    sound: "Ringing nylon guitar", player: "NYLON GUITAR", amp: "nylon", level: 2, pan: -12,
+    sound: "Nylon guitar, model", player: "NYLON GUITAR", amp: "nylon", level: 2, pan: -12,
     reverb: 25,
   },
   lead: {
@@ -34,6 +34,6 @@ let genre = {
   comping: {style: "strum"},
   melody: {style: "flamenco"},
   percussion: {sound: "Hand drum kit, sampled", plays: "claps", level: 5},
-  rhythm: {sound: "Nylon guitar, sampled", plays: "strum", level: -4},
+  rhythm: {sound: "Nylon guitar, model", plays: "strum", level: -4},
   style: {sound: "world", mix: "FLAMENCO"},
 }

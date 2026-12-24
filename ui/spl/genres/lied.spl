@@ -13,10 +13,10 @@ let genre = {
   },
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 17},
   bass: {
-    sound: "Layered grand, sampled", player: "CONCERT GRAND", level: 1, reverb: 23,
+    sound: "Grand piano, model", player: "CONCERT GRAND", level: 1, reverb: 23,
   },
   chords: {
-    sound: "Layered grand, sampled", player: "CONCERT GRAND", plays: "line", level: -1,
+    sound: "Grand piano, model", player: "CONCERT GRAND", plays: "line", level: -1,
     pan: -16, reverb: 36,
   },
   lead: {

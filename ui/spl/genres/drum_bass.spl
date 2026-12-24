@@ -26,13 +26,13 @@ let genre = {
     moves: {shape: "wobble", depth: 25, every: "1/4"},
   },
   chords: {
-    sound: {"Soft saw pad": 4, "Tine piano, FM": 2, "String machine": 2}, player: "PAD",
+    sound: {"Soft saw pad": 4, "Tine piano, model": 2, "String machine": 2}, player: "PAD",
     pan: -12, chorus: 30, echo: 30, reverb: 80, effect: {type: "flanger", amount: 30, mix: 80},
     moves: {shape: "wobble", depth: 20, every: "4 bars"},
     grows: {type: "FIR ECHO", low: 8, high: 22},
   },
   lead: {
-    sound: {"Tubular bells, sampled": 3, "Lead singer, sung": 3, "Synth pluck": 2},
+    sound: {"Tubular bells, model": 3, "Lead singer, sung": 3, "Synth pluck": 2},
     player: "BELLS", sings: "DIVA", dark: 2, pan: 14, echo: 60, reverb: 80, effect: none,
     moves: none, grows: none,
   },

@@ -23,7 +23,7 @@ let genre = {
   },
   beat: {style: "hard and simple"},
   bass: {
-    sound: "Picked bass, sampled", effect: {type: "fuzz", amount: 60, mix: 70},
+    sound: "Picked bass, model", effect: {type: "fuzz", amount: 60, mix: 70},
   },
   chords: {
     sound: "Driven guitar, sampled", player: "PAD", amp: none, level: -1, dark: 0, pan: -7,
@@ -38,6 +38,6 @@ let genre = {
     by: {song: 2, riff: 2}, notes: [6, 9], rests: 14, repeats: 34,
     chorus: {simpler: 2, higher: 2},
   },
-  counter: {sound: "Brass section, sampled", plays: "stabs", level: -13},
+  counter: {sound: "Brass section, model", plays: "stabs", level: -13},
   style: {sound: "punk", mix: "PUNK", glue: 6},
 }

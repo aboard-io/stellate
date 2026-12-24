@@ -24,7 +24,7 @@ let genre = {
     effect: {type: "warm", amount: 65, mix: 100},
   },
   chords: {
-    sound: "Clav, sampled", player: "GUITAR", amp: "clean", level: 2, dark: 1, pan: -25,
+    sound: "Clav, model", player: "GUITAR", amp: "clean", level: 2, dark: 1, pan: -25,
     chorus: 0, reverb: 21, effect: {type: "phaser", amount: 45, mix: 90},
     moves: {shape: "tremolo", depth: 35, every: "1/8"}, grows: none,
   },

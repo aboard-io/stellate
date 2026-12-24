@@ -13,7 +13,7 @@ let genre = {
     slows: 15, swells: none,
   },
   drums: {kit: "Hand drum kit, sampled", reverb: 13},
-  bass: {sound: "Low cello, sampled", player: "UPRIGHT"},
+  bass: {sound: "Double bass, model", player: "UPRIGHT"},
   chords: {
     plays: "line", pan: -12, reverb: 30, grows: {type: "HALL 16", low: 6, high: 18},
   },

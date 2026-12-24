@@ -20,11 +20,11 @@ let genre = {
     reverb: 20, effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
-    sound: "Picked bass, sampled", player: "BASS", level: 1, reverb: 0,
+    sound: "Picked bass, model", player: "BASS", level: 1, reverb: 0,
     effect: {type: "warm", amount: 45, mix: 70},
   },
   chords: {
-    sound: "Drawbar and pipe organ", player: "ORGAN", amp: none, level: -1, dark: 0, pan: -12,
+    sound: "Tonewheel organ, model", player: "ORGAN", amp: none, level: -1, dark: 0, pan: -12,
     chorus: 20, echo: 0, effect: {type: "warm", amount: 40, mix: 60},
     grows: {type: "TAPE", low: 5, high: 16},
   },

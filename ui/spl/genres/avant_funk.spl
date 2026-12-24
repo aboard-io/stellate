@@ -22,7 +22,7 @@ let genre = {
   },
   bass: {player: "BASS", level: 1, effect: {type: "warm", amount: 50, mix: 80}},
   chords: {
-    sound: "Jazz organ, synth", player: "ORGAN", amp: none, level: 0, pan: -7, reverb: 5,
+    sound: "Tonewheel organ, model", player: "ORGAN", amp: none, level: 0, pan: -7, reverb: 5,
     effect: none, moves: none, grows: {type: "CLOUD", low: 12, high: 30},
   },
   lead: {

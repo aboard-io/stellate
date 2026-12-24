@@ -12,7 +12,7 @@ let genre = {
     plays: false, level: 0, reverb: 25,
   },
   bass: {
-    sound: "Low cello, sampled", reverb: 14, effect: {type: "warm", amount: 40, mix: 70},
+    sound: "Double bass, model", reverb: 14, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
     sound: "String section, sampled", player: "STRING SECTION", level: -1, pan: -5, chorus: 30,
@@ -20,7 +20,7 @@ let genre = {
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
   },
   lead: {
-    sound: "Violin, sampled", player: "VIOLIN", phrases: "vary", dark: 1, pan: 9, chorus: 30,
+    sound: "Violin, model", player: "VIOLIN", phrases: "vary", dark: 1, pan: 9, chorus: 30,
     reverb: 39, grows: {type: "TAPE", low: 6, high: 18},
   },
   melody: {style: "suspense"},

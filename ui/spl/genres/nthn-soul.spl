@@ -22,11 +22,11 @@ let genre = {
     with_bass: false, reverb: 12, effect: {type: "warm", amount: 35, mix: 80},
   },
   bass: {
-    sound: "Finger bass, sampled", player: "UPRIGHT", level: 2,
+    sound: "Finger bass, model", player: "UPRIGHT", level: 2,
     effect: {type: "warm", amount: 45, mix: 90},
   },
   chords: {
-    sound: "Grand piano, sampled", player: "PIANO", level: 0, pan: -7, chorus: 30, reverb: 36,
+    sound: "Grand piano, model", player: "PIANO", level: 0, pan: -7, chorus: 30, reverb: 36,
     effect: {type: "chorus", amount: 60, mix: 100}, moves: none, grows: none,
   },
   lead: {
@@ -37,6 +37,6 @@ let genre = {
   comping: {style: "disco"},
   melody: {notes: [5, 9], offbeat: 40, triplets: 4, leaps: 30, chorus: "higher"},
   percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 6},
-  counter: {sound: "Brass section, sampled", plays: "stabs", level: -13},
+  counter: {sound: "Brass section, model", plays: "stabs", level: -13},
   style: {glue: 5},
 }

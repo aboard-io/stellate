@@ -11,14 +11,14 @@ let genre = {
   dials: {leaps: 50, room: 20, clusters: 25, pauses: 10, contrast: 40, touch: 35},
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 15},
   bass: {
-    sound: "Layered grand, sampled", player: "CONCERT GRAND", level: -1, reverb: 19,
+    sound: "Grand piano, model", player: "CONCERT GRAND", level: -1, reverb: 19,
   },
   chords: {
-    sound: "Layered grand, sampled", player: "CONCERT GRAND", pan: 5, reverb: 33,
+    sound: "Grand piano, model", player: "CONCERT GRAND", pan: 5, reverb: 33,
     grows: {type: "TAPE", low: 4, high: 12},
   },
   lead: {
-    sound: "Layered grand, sampled", player: "CONCERT GRAND", phrases: "pairs",
+    sound: "Grand piano, model", player: "CONCERT GRAND", phrases: "pairs",
     sings: "ART SONG", level: -1, pan: -3, reverb: 28,
   },
   bassline: {style: "fragments"},

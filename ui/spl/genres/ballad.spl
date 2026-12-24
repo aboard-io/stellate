@@ -16,7 +16,7 @@ let genre = {
     rim: [4, 12],
     plays: false, kit: "Brush kit, sampled", reverb: 18,
   },
-  bass: {sound: "Cello, sampled", level: 2},
+  bass: {sound: "Cello, model", level: 2},
   chords: {
     sound: "Lute, synth", player: "PIANO", plays: "line", level: -1, pan: -8, echo: 10,
     reverb: 26,

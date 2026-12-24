@@ -11,9 +11,9 @@ let genre = {
   form: {even: true},
   dials: {answers: 25, claps: 0, pauses: 15, hurries: 10, slows: 20, accents: 20},
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 13},
-  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 1, reverb: 13},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 1, reverb: 13},
   chords: {
-    sound: "Upright piano, sampled", player: "UPRIGHT PIANO", pan: -8, reverb: 21,
+    sound: "Upright piano, model", player: "UPRIGHT PIANO", pan: -8, reverb: 21,
     grows: {type: "TAPE", low: 4, high: 12},
   },
   lead: {

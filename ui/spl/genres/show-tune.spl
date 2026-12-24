@@ -14,7 +14,7 @@ let genre = {
     swells: 35, contrast: 30,
   },
   drums: {reverb: 10},
-  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 1, reverb: 13},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 1, reverb: 13},
   chords: {
     sound: "String section, sampled", player: "STRINGS", plays: "line", level: -1, reverb: 30,
     grows: {type: "FIR ECHO", low: 8, high: 26},

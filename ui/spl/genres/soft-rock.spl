@@ -19,11 +19,11 @@ let genre = {
     effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
-    sound: "Finger bass, sampled", player: "UPRIGHT", level: 2,
+    sound: "Finger bass, model", player: "UPRIGHT", level: 2,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Grand piano, sampled", player: "PIANO", amp: none, level: 0, pan: -23, chorus: 30,
+    sound: "Grand piano, model", player: "PIANO", amp: none, level: 0, pan: -23, chorus: 30,
     echo: 10, reverb: 33, effect: {type: "chorus", amount: 60, mix: 90},
     moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: {type: "BBD", low: 8, high: 24},
   },
@@ -32,7 +32,7 @@ let genre = {
     pan: 3, chorus: 30, echo: 15, reverb: 39, effect: none,
   },
   melody: {style: "ballad", notes: [4, 7], offbeat: 38, held: 84, leaps: 26},
-  rhythm: {sound: "Steel guitar, sampled", plays: "strum", level: -10},
+  rhythm: {sound: "Steel guitar, model", plays: "strum", level: -10},
   counter: {sound: "String section, sampled", plays: "held", level: -2},
   voice: {sound: "Alto trio, sung", plays: "thirds", level: -1},
   style: {mix: "SOFT ROCK", glue: 4},

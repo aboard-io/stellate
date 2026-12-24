@@ -15,7 +15,7 @@ let genre = {
     kit: "Standard kit, sampled", reverb: 11,
   },
   bass: {reverb: 1},
-  chords: {sound: "Tine piano, FM", player: "TINES", pan: -19, reverb: 33},
+  chords: {sound: "Tine piano, model", player: "TINES", pan: -19, reverb: 33},
   lead: {pan: 11, reverb: 35},
   melody: {
     style: "ballad", notes: [5, 9], held: 84, leaps: 26, figures: [[-1, -1, 1], [1, -1, -1]],

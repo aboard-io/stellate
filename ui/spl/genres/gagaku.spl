@@ -12,7 +12,7 @@ let genre = {
   },
   bass: {reverb: 27},
   chords: {
-    sound: "Harmonium, sampled", player: "HARMONIUM", level: -2, pan: -29, reverb: 60,
+    sound: "Harmonium, model", player: "HARMONIUM", level: -2, pan: -29, reverb: 60,
   },
   lead: {sound: "Shehnai, sampled", player: "SHENAI", level: -1, pan: 4},
   bassline: {style: "gong"},

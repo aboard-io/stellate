@@ -12,9 +12,9 @@ let genre = {
     trills: 25, strum: 35, clusters: 10, rubato: 45, pauses: 15, slows: 20, swells: 20,
   },
   drums: {plays: false, kit: "World kit, sampled", reverb: 18},
-  bass: {sound: "Cello, sampled", player: "CELLO", level: 1, reverb: 21},
+  bass: {sound: "Cello, model", player: "CELLO", level: 1, reverb: 21},
   chords: {
-    sound: "Harpsichord, sampled", player: "HARPSI", level: 1, pan: -19, reverb: 34,
+    sound: "Harpsichord, model", player: "HARPSI", level: 1, pan: -19, reverb: 34,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "CHORAL", level: -2,

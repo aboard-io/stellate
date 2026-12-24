@@ -19,8 +19,8 @@ let genre = {
     level: -1, reverb: 19,
   },
   beat: {style: "latin"},
-  chords: {sound: "Layered grand, sampled", level: 0, pan: -8, reverb: 29},
-  lead: {sound: "Trumpet, sampled", player: "TRUMPET", pan: 0, reverb: 38},
+  chords: {sound: "Grand piano, model", level: 0, pan: -8, reverb: 29},
+  lead: {sound: "Trumpet, model", player: "TRUMPET", pan: 0, reverb: 38},
   bassline: {style: "tumbao"},
   comping: {style: "montuno"},
   melody: {
@@ -29,5 +29,5 @@ let genre = {
     offbeat: 72, repeats: 14, chromatic: 26,
   },
   percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -2},
-  voice: {sound: "Trumpet, sampled", plays: "thirds", level: -9},
+  voice: {sound: "Trumpet, model", plays: "thirds", level: -9},
 }

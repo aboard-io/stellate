@@ -41,7 +41,7 @@ A genre says only what differs from the one it starts from:
 let genre = {
   name: "PORCH HOUSE", from: "HOUSE", tempo: [112, 118],
   drums: {clap: [4, 12], tom: none},
-  bass: {sound: "Upright bass, sampled"},
+  bass: {sound: "Upright bass, model"},
   dials: {layers: none, swells: 30},
 }
 ```
@@ -58,7 +58,7 @@ let genre = {
 | `dials` | [How it is played](#dials) |
 | `drums` | Each drum's steps, 0 to 15, with a chance where it is not every bar. `always` and `never` are rules. `then` gives up to three more bars, `steady` leaves out the small fill every fourth bar |
 | `bass` `chords` `lead` | Each player's sound, line, level and effects |
-| `percussion` `drone` `rhythm` `texture` `counter` `voice` | Players beside the four. `plays` says how: `counter: {sound: "Cello, sampled", plays: "counter"}` |
+| `percussion` `drone` `rhythm` `texture` `counter` `voice` | Players beside the four. `plays` says how: `counter: {sound: "Cello, model", plays: "counter"}` |
 | `melody` `bassline` `comping` `beat` `flow` | How the tune, bass, chords, drummer and rapper make up their parts. `style` names a kind and the rest is what this genre does its own way |
 | `style` | The kind of record it sounds like |
 
@@ -102,6 +102,14 @@ A dial does one thing and leaves the rest of the song as it was. More is what th
 | Time | `lilt` `pocket` `rubato` `pauses` `hurries` `slows` |
 | Loudness | `swells` `accents` `echoes` `contrast` `touch` |
 | Sound | `space` `echo` `dirt` `wear` `bright` |
+
+### Models first
+
+The factory's genres play the model of an instrument wherever there is one. `B.MODELLED` in `ui/stellate.js` lists each recording and the model that takes its place, and `tests/genre-models.test.mjs` builds every genre to check. Instruments with no model yet stay recorded: a string section, a slapped bass, a guitar through an amp, a tin whistle, a shamisen. A genre of your own can name any sound.
+
+### A piano is three tracks
+
+`LEFT HAND` and `RIGHT HAND` hold the notes. Both play into `PIANO`, which holds the instrument, its strip and its lanes, and has no notes. The genre's bass, chords and tune, whichever the piano plays, are shared between the hands. A piano that has only the tune gets a left hand: the bass line in a classical piece, the chords elsewhere. The printed scores open the same way. `pianoHands` in `ui/stellate.js` does it, last in the build.
 
 ## Check it
 

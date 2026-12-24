@@ -18,7 +18,7 @@ let genre = {
     reverb: 28,
   },
   beat: {style: "drummer"},
-  bass: {sound: "Finger bass, sampled", reverb: 11},
+  bass: {sound: "Finger bass, model", reverb: 11},
   chords: {sound: "Soprano quartet, sung", player: "CHOIR", pan: -17},
   lead: {
     sound: "Tin whistle, sampled", player: "WHISTLE", level: -3, pan: 15, reverb: 45,
@@ -28,5 +28,5 @@ let genre = {
   melody: {style: "desert whistle"},
   percussion: {sound: "Hand drum kit, sampled", plays: "cajon", level: -9},
   texture: {sound: "Wide choir, sung", plays: "held", level: -23},
-  counter: {sound: "Trumpet, sampled", plays: "answers", level: -3},
+  counter: {sound: "Trumpet, model", plays: "answers", level: -3},
 }

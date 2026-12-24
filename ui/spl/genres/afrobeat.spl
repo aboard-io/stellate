@@ -25,11 +25,11 @@ let genre = {
   beat: {style: "soul"},
   bass: {level: 0, effect: {type: "warm", amount: 50, mix: 80}},
   chords: {
-    sound: {"Clean guitar, sampled": 5, "Drawbar and pipe organ": 2}, amp: "clean", level: 1,
+    sound: {"Electric guitar, model": 5, "Tonewheel organ, model": 2}, amp: "clean", level: 1,
     pan: 0, reverb: 0, effect: none, moves: none,
   },
   lead: {
-    sound: {"Brass section, sampled": 4, "Tenor sax, sampled": 3}, player: "HORNS",
+    sound: {"Brass section, model": 4, "Tenor sax, model": 3}, player: "HORNS",
     in_thirds: true, sings: "AFRO", level: 0, pan: 10, echo: 15, reverb: 30,
     effect: {type: "warm", amount: 40, mix: 60}, moves: none,
   },
@@ -38,7 +38,7 @@ let genre = {
   melody: {style: "afrobeat horns"},
   percussion: {sound: "World kit, sampled", plays: "shaker", level: 1},
   rhythm: {sound: "Muted guitar, sampled", plays: "afrobeat", level: -19},
-  counter: {sound: "Brass section, sampled", plays: "stabs", level: -14},
+  counter: {sound: "Brass section, model", plays: "stabs", level: -14},
   voice: {sound: "Alto trio, sung", plays: "answers", level: -10},
   style: {mix: "AFRO"},
 }

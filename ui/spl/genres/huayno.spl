@@ -17,9 +17,9 @@ let genre = {
     kit: "Hand drum kit, sampled", reverb: 18,
   },
   beat: {style: "latin"},
-  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 2, reverb: 3},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 2, reverb: 3},
   chords: {
-    sound: "Harp, sampled", player: "HARP", level: 2, pan: 3, reverb: 19,
+    sound: "Harp, model", player: "HARP", level: 2, pan: 3, reverb: 19,
     effect: {type: "chorus", amount: 40, mix: 60},
     moves: {shape: "tremolo", depth: 16, every: "1/8"},
   },
@@ -31,6 +31,6 @@ let genre = {
   bassline: {style: "two beat"},
   comping: {style: "strum"},
   melody: {style: "andean"},
-  counter: {sound: "Pan flute, sampled", plays: "thirds", level: -1},
+  counter: {sound: "Pan pipes, model", plays: "thirds", level: -1},
   style: {sound: "latin", mix: "LATIN", glue: 3},
 }

@@ -29,5 +29,5 @@ let genre = {
     chromatic: 14, phrases: {abcd: 1, abac: 2},
   },
   texture: {sound: "String section, sampled", plays: "held", level: -16},
-  counter: {sound: "Cello, sampled", plays: "counter", level: 6},
+  counter: {sound: "Cello, model", plays: "counter", level: 6},
 }

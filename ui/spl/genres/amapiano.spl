@@ -26,11 +26,11 @@ let genre = {
     moves: {shape: "wobble", depth: 15, every: "1/4"},
   },
   chords: {
-    sound: {"Grand piano, sampled": 3, "Tine piano, FM": 3}, player: "PIANO", chorus: 20,
+    sound: {"Grand piano, model": 3, "Tine piano, model": 3}, player: "PIANO", chorus: 20,
     echo: 20, moves: none,
   },
   lead: {
-    sound: {"Lead singer, sung": 5, "Flute, sampled": 2, "Tin whistle, sampled": 1},
+    sound: {"Lead singer, sung": 5, "Flute, model": 2, "Tin whistle, sampled": 1},
     phrases: "hold", sings: "AFRO", echo: 25, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "log drum"},

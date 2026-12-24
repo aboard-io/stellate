@@ -13,9 +13,9 @@ let genre = {
     trills: 15, turns: 20, thirds: 25, broken: 40, rubato: 30, slows: 25, swells: 15,
   },
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 7},
-  bass: {sound: "Grand piano, sampled", player: "LEFT", level: -1, reverb: 11},
+  bass: {sound: "Grand piano, model", player: "LEFT", level: -1, reverb: 11},
   chords: {
-    sound: "Ringing nylon guitar", player: "NYLON GUITAR", amp: "nylon", level: 3, pan: -1,
+    sound: "Nylon guitar, model", player: "NYLON GUITAR", amp: "nylon", level: 3, pan: -1,
     reverb: 24, grows: {type: "TAPE", low: 4, high: 12},
   },
   lead: {

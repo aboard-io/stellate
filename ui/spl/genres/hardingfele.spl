@@ -16,12 +16,12 @@ let genre = {
   drums: {kit: "Hand drum kit, sampled", reverb: 4},
   bass: {sound: "Swelling string drone", player: "DRONE STRING", reverb: 9},
   chords: {
-    sound: "Fiddle, sampled", player: "FIDDLE", plays: "line", pan: -20, reverb: 22,
+    sound: "Violin, model", player: "FIDDLE", plays: "line", pan: -20, reverb: 22,
   },
   lead: {phrases: "long", sings: "THROAT", pan: 7, reverb: 35, grows: none},
   bassline: {style: "drone"},
   comping: {style: "drone"},
   melody: {style: "drone fiddle", notes: [4, 8]},
-  drone: {sound: "Fiddle, sampled", plays: "drone and fifth", level: -6},
+  drone: {sound: "Violin, model", plays: "drone and fifth", level: -6},
   style: {mix: "NORDIC"},
 }

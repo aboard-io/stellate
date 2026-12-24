@@ -17,7 +17,7 @@ let genre = {
     then: none,
     level: 1, dark: 1, reverb: 16,
   },
-  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 2},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 2},
   chords: {
     sound: "Soft saw pad", player: "PAD", pan: 1, echo: 23, reverb: 46, grows: none,
   },

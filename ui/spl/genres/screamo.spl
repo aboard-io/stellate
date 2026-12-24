@@ -18,7 +18,7 @@ let genre = {
     reverb: 9,
   },
   chords: {
-    sound: {"Clean guitar, sampled": 2, "Driven guitar, sampled": 3}, player: "PAD",
+    sound: {"Electric guitar, model": 2, "Driven guitar, sampled": 3}, player: "PAD",
     plays: "line", amp: none, level: -1, pan: -17, reverb: 19,
   },
   lead: {level: -2, pan: -1, reverb: 19},

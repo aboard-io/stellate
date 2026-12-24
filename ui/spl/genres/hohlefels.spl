@@ -14,7 +14,7 @@ let genre = {
     sound: "Swelling string drone", player: "DRONE STRING", level: -1, reverb: 26,
   },
   chords: {
-    sound: "Shakuhachi, sampled", player: "SHAKU", plays: "line", level: -3, reverb: 37,
+    sound: "Shakuhachi, model", player: "SHAKU", plays: "line", level: -3, reverb: 37,
   },
   lead: {
     sound: "Breath and sine", player: "SHAKU", sings: "ANCIENT", level: -3, pan: 7, reverb: 37,

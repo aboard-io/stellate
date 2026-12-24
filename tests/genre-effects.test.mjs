@@ -21,7 +21,7 @@ for (const line of report.slice(1)) {
     [style, a, b, c, chains, destinations, cost], 'Refresh tools/genre-effects.js report for ' + name);
   for (const x of B.genre(name).motion || []) {
     const t = s.band.members[x.m];
-    for (const tr of s.tracks.filter((tr, i) => i === t || tr.band?.layer?.of === t)) {
+    for (const tr of s.tracks.filter((tr, i) => i === (s.tracks[t].playsInto ?? -1) || (i === t && !(tr.playsInto >= 0)) || tr.band?.layer?.of === t)) {
       const idx = tr.inserts.findIndex(ins => ins.type === x.type);
       assert(idx >= 0, name + ' missing ' + x.type);
       const l = moving(tr, 'INSERT ' + (idx + 1) + ' MIX');

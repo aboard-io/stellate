@@ -25,7 +25,7 @@ let genre = {
   lead: {pan: 24, reverb: 26},
   melody: {style: "soukous guitar"},
   percussion: {sound: "Hand drum kit, sampled", plays: "shaker", level: 8},
-  rhythm: {sound: "Clean guitar, sampled", plays: "soukous", level: 1},
+  rhythm: {sound: "Electric guitar, model", plays: "soukous", level: 1},
   counter: {sound: "Electric guitar, model", plays: "thirds", level: -9},
   voice: {sound: "Tenor duet, sung", plays: "thirds", level: 0},
 }

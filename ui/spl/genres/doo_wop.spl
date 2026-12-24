@@ -18,7 +18,7 @@ let genre = {
     kit: "Room kit, sampled", reverb: 30,
   },
   beat: {style: "soul"},
-  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 2},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 2},
   chords: {
     player: "PIANO", level: -2, pan: -10, reverb: 30, grows: {type: "TAPE", low: 5, high: 16},
   },

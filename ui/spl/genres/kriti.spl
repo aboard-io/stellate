@@ -18,7 +18,7 @@ let genre = {
   },
   bass: {reverb: 0},
   chords: {
-    sound: "Violin, sampled", player: "SOLO VIOLIN", level: 2, dark: 1, pan: 6, chorus: 0,
+    sound: "Violin, model", player: "SOLO VIOLIN", level: 2, dark: 1, pan: 6, chorus: 0,
     reverb: 15,
   },
   lead: {
@@ -27,7 +27,7 @@ let genre = {
   },
   bassline: {style: "drone and pulse"},
   melody: {style: "kriti"},
-  drone: {sound: "Sitar, sampled", plays: "drone and fifth", level: -4},
-  counter: {sound: "Violin, sampled", plays: "unison", level: -6},
+  drone: {sound: "Sitar, model", plays: "drone and fifth", level: -4},
+  counter: {sound: "Violin, model", plays: "unison", level: -6},
   style: {glue: 4},
 }

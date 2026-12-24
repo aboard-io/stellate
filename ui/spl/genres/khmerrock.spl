@@ -19,7 +19,7 @@ let genre = {
   },
   bass: {reverb: 4, effect: {type: "fuzz", amount: 55, mix: 60}},
   chords: {
-    sound: "Jazz organ, synth", player: "ORGAN", amp: none, level: 0, pan: -6, chorus: 40,
+    sound: "Tonewheel organ, model", player: "ORGAN", amp: none, level: 0, pan: -6, chorus: 40,
     reverb: 22, effect: {type: "warm", amount: 75, mix: 100},
     moves: {shape: "tremolo", depth: 30, every: "1/8"},
   },

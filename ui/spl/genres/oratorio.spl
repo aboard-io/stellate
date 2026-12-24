@@ -13,7 +13,7 @@ let genre = {
     trills: 20, turns: none, varies: none, imitation: 20, rubato: 15, pauses: 10, slows: 30,
     echoes: none, contrast: 30,
   },
-  bass: {sound: "Low cello, sampled", player: "UPRIGHT", reverb: 34},
+  bass: {sound: "Double bass, model", player: "UPRIGHT", reverb: 34},
   chords: {
     level: -2, pan: -19, reverb: 42, grows: {type: "HALL 16", low: 6, high: 18},
   },

@@ -19,16 +19,16 @@ let genre = {
   },
   beat: {style: "latin"},
   bass: {
-    sound: {"Finger bass, sampled": 4, "Sub bass": 1}, player: "FINGER BASS", level: -1,
+    sound: {"Finger bass, model": 4, "Sub bass": 1}, player: "FINGER BASS", level: -1,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Clean guitar, sampled", player: "GUITAR", amp: "clean", level: 2, dark: 1, pan: -12,
+    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 2, dark: 1, pan: -12,
     echo: 15, reverb: 25, effect: {type: "chorus", amount: 40, mix: 60},
     grows: {type: "FIR ECHO", low: 8, high: 26},
   },
   lead: {
-    sound: {"Accordion, sampled": 4, "Flute, sampled": 2, "Clarinet, sampled": 2},
+    sound: {"Accordion, model": 4, "Flute, model": 2, "Clarinet, model": 2},
     player: "SQUEEZE", phrases: "hold", sings: "LATIN", level: -1, pan: 10, echo: 15,
     reverb: 30, effect: {type: "chorus", amount: 50, mix: 70},
     moves: {shape: "tremolo", depth: 18, every: "1/8"},
@@ -37,6 +37,6 @@ let genre = {
   comping: {style: "cumbia"},
   melody: {style: "cumbia"},
   percussion: {sound: "Hand drum kit, sampled", plays: "shaker", level: 8},
-  counter: {sound: "Accordion, sampled", plays: "answers", level: -5},
+  counter: {sound: "Accordion, model", plays: "answers", level: -5},
   style: {sound: "latin", mix: "LATIN"},
 }

@@ -26,7 +26,7 @@ let genre = {
     moves: {shape: "wobble", depth: 25, every: "2 bars"},
   },
   chords: {
-    sound: {"String section, sampled": 2, "Rave chord stab": 3, "Grand piano, sampled": 3},
+    sound: {"String section, sampled": 2, "Rave chord stab": 3, "Grand piano, model": 3},
     player: "STRINGS", level: -2, dark: 0, pan: -14, chorus: 20, echo: 20, reverb: 50,
     effect: {type: "phaser", amount: 40, mix: 70}, moves: none, grows: none,
   },

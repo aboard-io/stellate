@@ -38,6 +38,6 @@ let genre = {
     shape: {falls: 4, late: 1},
   },
   percussion: {sound: "Hand drum kit, sampled", plays: "hand drums", level: -6},
-  voice: {sound: "Trumpet, sampled", plays: "answers", level: -9},
+  voice: {sound: "Trumpet, model", plays: "answers", level: -9},
   style: {sound: "world", mix: "ARABIC", glue: 5},
 }

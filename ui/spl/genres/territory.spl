@@ -19,7 +19,7 @@ let genre = {
   beat: {style: "jazz"},
   bass: {level: 2, reverb: 9},
   chords: {
-    sound: "Brass section, sampled", player: "HORNS", level: 1, pan: -22, reverb: 23,
+    sound: "Brass section, model", player: "HORNS", level: 1, pan: -22, reverb: 23,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", sings: "CROONER", level: -1, pan: 8,
@@ -30,7 +30,7 @@ let genre = {
   melody: {
     style: "swing riff", by: {riff: 4, answer: 1}, triplets: 14, range: [-1, 8], repeats: 46,
   },
-  counter: {sound: "Tenor sax, sampled", plays: "stabs", level: -7},
-  voice: {sound: "Trumpet, sampled", plays: "stabs", level: -7},
+  counter: {sound: "Tenor sax, model", plays: "stabs", level: -7},
+  voice: {sound: "Trumpet, model", plays: "stabs", level: -7},
   style: {mix: "SWING"},
 }

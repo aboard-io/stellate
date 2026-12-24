@@ -18,9 +18,9 @@ let genre = {
     kit: "World kit, sampled", level: -1, reverb: 21,
   },
   beat: {style: "hand drums"},
-  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 2, reverb: 24},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 2, reverb: 24},
   chords: {
-    sound: "Brass section, sampled", player: "HORNS", plays: "line", dark: 1, pan: -7,
+    sound: "Brass section, model", player: "HORNS", plays: "line", dark: 1, pan: -7,
     chorus: 20, echo: 10, reverb: 33, moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {

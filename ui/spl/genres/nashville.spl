@@ -17,7 +17,7 @@ let genre = {
     level: 0, reverb: 18,
   },
   beat: {style: "drummer"},
-  bass: {sound: "Upright bass, sampled", reverb: 3},
+  bass: {sound: "Upright bass, model", reverb: 3},
   chords: {
     sound: "String section, sampled", player: "STRINGS", level: -1, pan: -12, reverb: 9,
   },

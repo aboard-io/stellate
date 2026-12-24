@@ -17,7 +17,7 @@ let genre = {
   },
   bass: {reverb: 2},
   chords: {
-    sound: "Steel guitar, sampled", player: "STEEL GUITAR", level: -3, pan: -26, reverb: 28,
+    sound: "Steel guitar, model", player: "STEEL GUITAR", level: -3, pan: -26, reverb: 28,
   },
   lead: {
     sound: "Tin whistle, sampled", player: "TIN WHISTLE", level: -2, pan: 12, reverb: 36,

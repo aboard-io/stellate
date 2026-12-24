@@ -19,11 +19,11 @@ let genre = {
     reverb: 22, effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
-    sound: "Finger bass, sampled", level: 2, reverb: 3,
+    sound: "Finger bass, model", level: 2, reverb: 3,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Steel guitar, sampled", player: "GUITAR", level: 3, dark: 1, pan: -6, chorus: 30,
+    sound: "Steel guitar, model", player: "GUITAR", level: 3, dark: 1, pan: -6, chorus: 30,
     echo: 10, reverb: 29, effect: {type: "chorus", amount: 60, mix: 90},
     moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: {type: "BBD", low: 8, high: 24},
   },

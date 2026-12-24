@@ -17,7 +17,7 @@ let genre = {
     then: [{clap: [4, 12, 15]}],
     kit: "Club kit", level: 1, dark: 1, reverb: 9,
   },
-  bass: {sound: "Finger bass, sampled", player: "UPRIGHT", level: 1},
+  bass: {sound: "Finger bass, model", player: "UPRIGHT", level: 1},
   chords: {
     sound: "String machine", player: "PAD", level: 0, pan: -7, echo: 8, reverb: 37, grows: none,
   },

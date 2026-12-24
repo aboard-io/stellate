@@ -14,7 +14,7 @@ let genre = {
     tremolo: 25, layers: 0, rubato: 30, slows: 30, swells: 50, contrast: 35, touch: 70,
   },
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 11},
-  bass: {sound: "Low cello, sampled", player: "UPRIGHT", level: 1, reverb: 22},
+  bass: {sound: "Double bass, model", player: "UPRIGHT", level: 1, reverb: 22},
   chords: {
     sound: "String section, sampled", player: "STRINGS", plays: "line", level: -1, pan: -12,
     reverb: 33,
@@ -29,7 +29,7 @@ let genre = {
   melody: {
     style: "romantic", notes: [2, 6], rests: 6, chromatic: 38, phrases: {abcd: 3, aabc: 1},
   },
-  counter: {sound: "French horn, sampled", plays: "counter", level: -9},
+  counter: {sound: "French horn, model", plays: "counter", level: -9},
   voice: {sound: "English horn, model", plays: "answers", level: -2},
   style: {sound: "opera", mix: "OPERA", glue: 3},
 }

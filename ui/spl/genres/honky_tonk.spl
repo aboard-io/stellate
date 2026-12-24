@@ -19,7 +19,7 @@ let genre = {
   },
   bass: {reverb: 11},
   chords: {
-    sound: "Clean guitar, sampled", player: "GUITAR", amp: "clean", level: 2, dark: 1, pan: -12,
+    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 2, dark: 1, pan: -12,
     reverb: 28, grows: none,
   },
   lead: {
@@ -32,7 +32,7 @@ let genre = {
     style: "country", triplets: 12, rests: 36, range: [-3, 7], shape: {falls: 4, arch: 1},
     repeats: 30,
   },
-  rhythm: {sound: "Steel guitar, sampled", plays: "strum", level: -9},
-  counter: {sound: "Fiddle, sampled", plays: "answers", level: -11},
+  rhythm: {sound: "Steel guitar, model", plays: "strum", level: -9},
+  counter: {sound: "Violin, model", plays: "answers", level: -11},
   style: {mix: "COUNTRY"},
 }

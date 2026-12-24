@@ -20,7 +20,7 @@ let genre = {
     effect: {type: "hard", amount: 45, mix: 60},
   },
   bass: {
-    sound: "Picked bass, sampled", player: "BASS", level: 0, reverb: 0,
+    sound: "Picked bass, model", player: "BASS", level: 0, reverb: 0,
     effect: {type: "fuzz", amount: 55, mix: 60},
   },
   chords: {

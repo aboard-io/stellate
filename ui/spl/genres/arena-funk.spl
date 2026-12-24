@@ -22,7 +22,7 @@ let genre = {
     kit: "Power kit, sampled", level: 0, reverb: 8, effect: {type: "hard", amount: 45, mix: 60},
   },
   bass: {
-    sound: "Picked bass, sampled", player: "BASS", reverb: 2,
+    sound: "Picked bass, model", player: "BASS", reverb: 2,
     effect: {type: "fuzz", amount: 55, mix: 60},
   },
   chords: {

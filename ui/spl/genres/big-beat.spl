@@ -20,7 +20,7 @@ let genre = {
     sound: "Fat saw bass", effect: {type: "fuzz", amount: 50, mix: 60}, moves: none,
   },
   chords: {
-    sound: "Rock organ, sampled", player: "ORGAN", level: -1, pan: -12, chorus: 0, echo: 0,
+    sound: "Tonewheel organ, model", player: "ORGAN", level: -1, pan: -12, chorus: 0, echo: 0,
     reverb: 20, effect: {type: "warm", amount: 50, mix: 80},
     grows: {type: "FIR ECHO", low: 8, high: 22},
   },

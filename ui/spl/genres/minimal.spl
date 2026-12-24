@@ -15,7 +15,7 @@ let genre = {
     plays: false, kit: "Hand drum kit, sampled", level: 1, echo: 60, reverb: 58,
   },
   bass: {
-    sound: "Low cello, sampled", player: "UPRIGHT", level: 2, reverb: 44,
+    sound: "Double bass, model", player: "UPRIGHT", level: 2, reverb: 44,
     effect: {type: "chorus", amount: 60, mix: 100},
   },
   chords: {

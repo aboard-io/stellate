@@ -26,7 +26,7 @@ let genre = {
     effect: {type: "warm", amount: 65, mix: 100},
   },
   chords: {
-    sound: "Clav, sampled", player: "PAD", level: 1, dark: 1, pan: -12, chorus: 0, echo: 8,
+    sound: "Clav, model", player: "PAD", level: 1, dark: 1, pan: -12, chorus: 0, echo: 8,
     reverb: 25, effect: {type: "phaser", amount: 45, mix: 90},
     moves: {shape: "tremolo", depth: 35, every: "1/8"}, grows: none,
   },

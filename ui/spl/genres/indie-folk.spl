@@ -20,7 +20,7 @@ let genre = {
   },
   beat: {style: "dance"},
   bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT", reverb: 0, effect: none,
+    sound: "Upright bass, model", player: "UPRIGHT", reverb: 0, effect: none,
   },
   chords: {player: "PAD", level: 0, dark: 1, chorus: 0, reverb: 14},
   lead: {

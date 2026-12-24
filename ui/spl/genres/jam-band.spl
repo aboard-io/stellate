@@ -23,7 +23,7 @@ let genre = {
     player: "UPRIGHT", level: 2, reverb: 2, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "Clean guitar, sampled", amp: "clean", level: 2, dark: 1, pan: -6, chorus: 15,
+    sound: "Electric guitar, model", amp: "clean", level: 2, dark: 1, pan: -6, chorus: 15,
     reverb: 32, effect: none, moves: none,
   },
   lead: {

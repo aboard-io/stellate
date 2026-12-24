@@ -23,7 +23,7 @@ let genre = {
     moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: "French horn, sampled", player: "COR", phrases: "vary", dark: 1, pan: 15, chorus: 30,
+    sound: "French horn, model", player: "COR", phrases: "vary", dark: 1, pan: 15, chorus: 30,
     echo: 15, reverb: 45, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "ostinato"},

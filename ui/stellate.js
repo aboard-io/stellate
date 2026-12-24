@@ -306,36 +306,36 @@ B.library = (key, scale) => {
 // sits in chairs 1..3; the guitarist's amp is the instrument. Every name the 516 genres use has a preset here.
 B.SOUNDS = {
   'PHYS:PLUCK': 'Plucked string, synth', 'VOICE:VOX LEAD': 'Lead singer, sung', 'ANALOG:SOFT PAD': 'Soft saw pad', 'ANALOG:ENSEMBLE': 'String machine',
-  'SAMPLE:PIANO': 'Grand piano, sampled', 'TRIO:FAT BASS': 'Fat saw bass', 'VOICE:CHOIR AAH': 'Soprano quartet, sung', 'ANALOG:ACID': 'Acid bass',
-  'FM6:FLUTE': 'Flute, sampled', 'WHEEL:FULL ORGAN': 'Drawbar and pipe organ', 'ANALOG:VIOLIN': 'Violin, sampled', 'FM6:TINE EP': 'Tine piano, FM',
-  'FM6:TRUMPET': 'Trumpet, sampled', 'FM6:SAX': 'Tenor sax, sampled', 'ANALOG:SQR BASS': 'Square bass', 'ANALOG:SUB BASS': 'Sub bass',
-  'ANALOG:POLY SYNTH': 'Poly synth', 'FM6:BELL': 'FM bell', 'ANALOG:ACCORDION': 'Accordion, sampled', 'ANALOG:SAW LEAD': 'Saw lead',
+  'SAMPLE:PIANO': 'Grand piano, model', 'TRIO:FAT BASS': 'Fat saw bass', 'VOICE:CHOIR AAH': 'Soprano quartet, sung', 'ANALOG:ACID': 'Acid bass',
+  'FM6:FLUTE': 'Flute, model', 'WHEEL:FULL ORGAN': 'Tonewheel organ, model', 'ANALOG:VIOLIN': 'Violin, model', 'FM6:TINE EP': 'Tine piano, model',
+  'FM6:TRUMPET': 'Trumpet, model', 'FM6:SAX': 'Tenor sax, model', 'ANALOG:SQR BASS': 'Square bass', 'ANALOG:SUB BASS': 'Sub bass',
+  'ANALOG:POLY SYNTH': 'Poly synth', 'FM6:BELL': 'FM bell', 'ANALOG:ACCORDION': 'Accordion, model', 'ANALOG:SAW LEAD': 'Saw lead',
   'VOICE:WHISPER': 'Whisper', 'ANALOG:POLY BRASS': 'Poly brass', 'FM6:FM BASS': 'FM bass', 'ANALOG:LADDER BASS': 'Ladder bass',
-  'ANALOG:CLARINET': 'Clarinet, sampled', 'VOICE:WOW BASS': 'Talking bass', 'FM6:BRASS': 'Brass, FM', 'ANALOG:PWM STR': 'Pulse-width strings',
-  'WHEEL:JAZZ PERC': 'Jazz organ, synth', 'ANALOG:WIND': 'Breath and sine', 'PHYS:HARP': 'Harp, sampled', 'TRIO:SYNC LEAD': 'Sync lead',
-  'WHEEL:ROCK DRIVE': 'Rock organ, sampled', 'FM6:PLUCK': 'FM pluck', 'LOFI:ARP 8BIT': 'Crushed arp pluck', 'ANALOG:CHORUS PAD': 'Chorus pad',
-  'PHYS:BOWED METAL': 'Bowed metal, sampled', 'FM6:ORGAN': 'FM organ', 'ANALOG:PLUCK': 'Synth pluck', 'FM6:VIBES': 'Vibraphone, FM',
-  'PHYS:DRONE STRING': 'Swelling string drone', 'PHYS:BELL TREE': 'Bell tree, sampled', 'LOFI:PULSE LD': 'Pulse lead', 'WHEEL:GOSPEL': 'Gospel organ, sampled',
+  'ANALOG:CLARINET': 'Clarinet, model', 'VOICE:WOW BASS': 'Talking bass', 'FM6:BRASS': 'Brass, FM', 'ANALOG:PWM STR': 'Pulse-width strings',
+  'WHEEL:JAZZ PERC': 'Tonewheel organ, model', 'ANALOG:WIND': 'Breath and sine', 'PHYS:HARP': 'Harp, model', 'TRIO:SYNC LEAD': 'Sync lead',
+  'WHEEL:ROCK DRIVE': 'Tonewheel organ, model', 'FM6:PLUCK': 'FM pluck', 'LOFI:ARP 8BIT': 'Crushed arp pluck', 'ANALOG:CHORUS PAD': 'Chorus pad',
+  'PHYS:BOWED METAL': 'Bowed metal, sampled', 'FM6:ORGAN': 'FM organ', 'ANALOG:PLUCK': 'Synth pluck', 'FM6:VIBES': 'Vibraphone, model',
+  'PHYS:DRONE STRING': 'Swelling string drone', 'PHYS:BELL TREE': 'Bell tree, sampled', 'LOFI:PULSE LD': 'Pulse lead', 'WHEEL:GOSPEL': 'Tonewheel organ, model',
   'ANALOG:RAVE': 'Rave chord stab', 'ANALOG:BRASS': 'Synth brass, sampled', 'FM6:PAD': 'FM pad', 'LOFI:WAVE BASS': 'Digital wave bass',
-  'TRIO:RING BELL': 'Ring-mod bell', 'PHYS:MARIMBA': 'Marimba, sampled',
+  'TRIO:RING BELL': 'Ring-mod bell', 'PHYS:MARIMBA': 'Marimba, model',
 };
 // who sits in the chair, where that names an instrument (the chair names a generic job: the sound decides)
 B.WHO = {
-  UPRIGHT: 'Upright bass, sampled', STRINGS: 'String section, sampled', PIANO: 'Grand piano, sampled', TINES: 'Tine piano, FM', 'E.PIANO': 'FM piano, sampled',
-  FLUTE: 'Flute, sampled', SAX: 'Tenor sax, sampled', TRUMPET: 'Trumpet, sampled', TRUMPETS: 'Brass section, sampled', HORNS: 'Brass section, sampled', BRASS: 'Brass section, sampled',
-  CHOIR: 'Soprano quartet, sung', SITAR: 'Sitar, sampled', FIDDLE: 'Fiddle, sampled', VIOLIN: 'Violin, sampled', VIOLA: 'Violin, sampled', CELLO: 'Cello, sampled',
-  CLARINET: 'Clarinet, sampled', HARP: 'Harp, sampled', HARPSI: 'Harpsichord, sampled', HARPSICH: 'Harpsichord, sampled', RECORDER: 'Recorder, sampled',
-  HARMONIUM: 'Harmonium, sampled', TUBA: 'Tuba, sampled', SHAKU: 'Shakuhachi, sampled', BANJO: 'Banjo, sampled', VIBES: 'Vibraphone, FM', KOTO: 'Koto, sampled',
-  SHAMISEN: 'Shamisen, sampled', OBOE: 'Oboe, sampled', COR: 'French horn, sampled', PANPIPE: 'Pan flute, sampled', PANS: 'Steel pans, sampled', SQUEEZE: 'Accordion, sampled',
-  BANDO: 'Bandoneon, model', 'ACID': 'Acid bass', 'BOOM': 'Boom sub bass', SUB: 'Sub bass', BARITONE: 'Baritone sax, sampled', BASSES: 'Low cello, sampled',
-  OUD: 'Oud, sampled', LUTE: 'Lute, synth', VIHUELA: 'Nylon guitar, sampled', ERHU: 'Erhu, synth', SHENAI: 'Shehnai, sampled', DULCIMER: 'Dulcimer, sampled',
-  MELODICA: 'Melodica, sampled', WHISTLE: 'Tin whistle, sampled', GLASS: 'Glass harmonica', SARON: 'Gamelan, FM', BONANG: 'Gamelan, FM',
-  'LOG DRUM': 'Log drum, sampled', GONG: 'Gong, sampled', BELLS: 'Tubular bells, sampled', TANPURA: 'Tanpura, synth', DRONE: 'Swelling string drone',
-  REEDS: 'Clarinet, sampled', CANTE: 'Lead singer, sung', MC: 'Robot, spoken', POLY: 'Poly synth', ARP: 'Crushed arp pluck', SQUARE: 'Square lead',
+  UPRIGHT: 'Upright bass, model', STRINGS: 'String section, sampled', PIANO: 'Grand piano, model', TINES: 'Tine piano, model', 'E.PIANO': 'FM piano, sampled',
+  FLUTE: 'Flute, model', SAX: 'Tenor sax, model', TRUMPET: 'Trumpet, model', TRUMPETS: 'Brass section, model', HORNS: 'Brass section, model', BRASS: 'Brass section, model',
+  CHOIR: 'Soprano quartet, sung', SITAR: 'Sitar, model', FIDDLE: 'Violin, model', VIOLIN: 'Violin, model', VIOLA: 'Viola, model', CELLO: 'Cello, model',
+  CLARINET: 'Clarinet, model', HARP: 'Harp, model', HARPSI: 'Harpsichord, model', HARPSICH: 'Harpsichord, model', RECORDER: 'Recorder, model',
+  HARMONIUM: 'Harmonium, model', TUBA: 'Tuba, model', SHAKU: 'Shakuhachi, model', BANJO: 'Banjo, model', VIBES: 'Vibraphone, model', KOTO: 'Koto, model',
+  SHAMISEN: 'Shamisen, sampled', OBOE: 'Oboe, model', COR: 'French horn, model', PANPIPE: 'Pan pipes, model', PANS: 'Steel pan, model', SQUEEZE: 'Accordion, model',
+  BANDO: 'Bandoneon, model', 'ACID': 'Acid bass', 'BOOM': 'Boom sub bass', SUB: 'Sub bass', BARITONE: 'Baritone sax, model', BASSES: 'Double bass, model',
+  OUD: 'Oud, model', LUTE: 'Lute, synth', VIHUELA: 'Nylon guitar, model', ERHU: 'Erhu, synth', SHENAI: 'Shehnai, sampled', DULCIMER: 'Dulcimer, model',
+  MELODICA: 'Melodica, model', WHISTLE: 'Tin whistle, sampled', GLASS: 'Glass harmonica', SARON: 'Gamelan, FM', BONANG: 'Gamelan, FM',
+  'LOG DRUM': 'Log drum, sampled', GONG: 'Gong, sampled', BELLS: 'Tubular bells, model', TANPURA: 'Tanpura, synth', DRONE: 'Swelling string drone',
+  REEDS: 'Clarinet, model', CANTE: 'Lead singer, sung', MC: 'Robot, spoken', POLY: 'Poly synth', ARP: 'Crushed arp pluck', SQUARE: 'Square lead',
   'LEAD GTR': 'Gliding lead guitar', TRIANGLE: 'Bell tree, sampled', VOX: 'Lead singer, sung', CHORDS: null, MELODY: null, LEAD: null, LEFT: null,
 };
-B.AMPS = { CLEAN: 'Clean guitar, sampled', CRUNCH: 'Crunch guitar, sampled', DRIVE: 'Driven guitar, sampled', FUZZ: 'Fuzz guitar, sampled', JAZZ: 'Jazz guitar, sampled',
-  NYLON: 'Nylon guitar, sampled', WAH: 'Wah guitar, sampled', WASH: 'Guitar wall' };
+B.AMPS = { CLEAN: 'Electric guitar, model', CRUNCH: 'Crunch guitar, sampled', DRIVE: 'Driven guitar, sampled', FUZZ: 'Fuzz guitar, sampled', JAZZ: 'Electric guitar, model',
+  NYLON: 'Nylon guitar, model', WAH: 'Wah guitar, sampled', WASH: 'Guitar wall' };
 // where the STELLATE 88 has no such instrument, the nearest it can make (the test lists these)
 B.APPROX = { OUD: 'PLUCK model + mandolin sample', LUTE: 'PLUCK model + nylon guitar', ERHU: 'bowed PLUCK model + STRINGS table, glide',
   TANPURA: 'two long-decay PLUCK strings', SARON: 'FM bell + balafon (GAMELAN)', BONANG: 'FM bell + balafon (GAMELAN)', GLASS: 'wine glass sample',
@@ -352,6 +352,25 @@ const CHANT_KIND = { ORGANUM: 'organum', WINCHESTER: 'organum', STICHERON: 'ison
 B.isChant = name => CHANT.test(name);
 B.chantKind = name => CHANT.test(name) ? CHANT_KIND[name] || 'plain' : null;
 B.MACHINE_KITS = ['Boom kit', 'Club kit', 'Twelve-bit kit, sampled', 'Electro kit', 'Electronic kit, sampled', 'Rhythm box kit', 'Boom kit, sampled'];
+// MODELLED: a recording or an older synthesis of an instrument, and the model of that instrument. A genre plays the model
+// wherever there is one (tests/genre-models.test.mjs reads every genre). What is not here has no model yet: a string section, a slapped
+// bass, a guitar through an amp, a tin whistle, a shamisen. A genre of your own may still name a recording.
+/** @type {Record<string, string>} */
+B.MODELLED = { 'Grand piano, sampled': 'Grand piano, model', 'Layered grand, sampled': 'Grand piano, model', 'Felt piano, sampled': 'Grand piano, model', 'Upright piano, sampled': 'Upright piano, model',
+  'Honky-tonk piano': 'Upright piano, model', 'Tine piano, FM': 'Tine piano, model', 'Tine piano, sampled': 'Tine piano, model', 'Clav, sampled': 'Clav, model',
+  'Harpsichord, sampled': 'Harpsichord, model', 'Accordion, sampled': 'Accordion, model', 'Harmonium, sampled': 'Harmonium, model', 'Melodica, sampled': 'Melodica, model',
+  'Jazz organ, synth': 'Tonewheel organ, model', 'Gospel organ, sampled': 'Tonewheel organ, model', 'Rock organ, sampled': 'Tonewheel organ, model', 'Church organ, sampled': 'Pipe organ, model',
+  'Nylon guitar, sampled': 'Nylon guitar, model', 'Ringing nylon guitar': 'Nylon guitar, model', 'Steel guitar, sampled': 'Steel guitar, model', 'Clean guitar, sampled': 'Electric guitar, model',
+  'Jazz guitar, sampled': 'Electric guitar, model', 'Sitar, sampled': 'Sitar, model', 'Banjo, sampled': 'Banjo, model', 'Mandolin, sampled': 'Mandolin, model',
+  'Oud, sampled': 'Oud, model', 'Harp, sampled': 'Harp, model', 'Koto, sampled': 'Koto, model', 'Dulcimer, sampled': 'Dulcimer, model',
+  'Upright bass, sampled': 'Upright bass, model', 'Finger bass, sampled': 'Finger bass, model', 'Picked bass, sampled': 'Picked bass, model', 'Violin, sampled': 'Violin, model',
+  'Fiddle, sampled': 'Violin, model', 'Cello, sampled': 'Cello, model', 'Low cello, sampled': 'Double bass, model', 'Trumpet, sampled': 'Trumpet, model',
+  'Muted trumpet, sampled': 'Muted trumpet, model', 'Trombone, sampled': 'Trombone, model', 'French horn, sampled': 'French horn, model', 'Tuba, sampled': 'Tuba, model',
+  'Brass section, sampled': 'Brass section, model', 'Flute, sampled': 'Flute, model', 'Recorder, sampled': 'Recorder, model', 'Pan flute, sampled': 'Pan pipes, model',
+  'Shakuhachi, sampled': 'Shakuhachi, model', 'Clarinet, sampled': 'Clarinet, model', 'Oboe, sampled': 'Oboe, model', 'Alto sax, sampled': 'Alto sax, model',
+  'Scooped alto, sampled': 'Alto sax, model', 'Tenor sax, sampled': 'Tenor sax, model', 'Scooped tenor, sampled': 'Tenor sax, model', 'Baritone sax, sampled': 'Baritone sax, model',
+  'Vibraphone, FM': 'Vibraphone, model', 'Marimba, sampled': 'Marimba, model', 'Tubular bells, sampled': 'Tubular bells, model', 'Music box, sampled': 'Music box, model',
+  'Kalimba, sampled': 'Kalimba, model', 'Steel pans, sampled': 'Steel pan, model' };
 // the kit a genre names; one that names none has hand drums where its drummer has them, else a plain kit
 B.kitFor = g => (g.sounds?.[0]?.startsWith('KIT:') ? g.sounds[0].slice(4) : g.kit === 'PERC' || g.sounds?.[0] === 'DRUM:PERC KIT' ? 'Hand drum kit, sampled' : 'Standard kit, sampled');
 // a chair's sound: the one the genre names (PATCH:), else what its player and its older sound words stand for
@@ -366,9 +385,9 @@ function baseSound(g, member) {
   if (member === 2 && g.amp && g.amp !== 'NONE' && B.AMPS[g.amp]) return B.AMPS[g.amp];
   // LEADGTR (the lead is a guitar) unless the chair names its instrument: TAQSIM's OUD, RAGA's SITAR, GUQIN's KOTO,
   // BLUEGRASS's BANJO and ESTAMPIE's DULCIMER were played on a distorted LEAD GUITAR ("the oud sounds like an angry cat")
-  if (member === 3 && (g.flags || []).includes('LEADGTR') && !(who && B.WHO[who] && who !== 'LEAD GTR')) return g.amp === 'NYLON' ? 'Nylon guitar, sampled' : g.flags.includes('TREM') ? 'Tremolo guitar, sampled' : 'Gliding lead guitar';
+  if (member === 3 && (g.flags || []).includes('LEADGTR') && !(who && B.WHO[who] && who !== 'LEAD GTR')) return g.amp === 'NYLON' ? 'Nylon guitar, model' : g.flags.includes('TREM') ? 'Tremolo guitar, sampled' : 'Gliding lead guitar';
   if (who && B.WHO[who]) return B.WHO[who];
-  if (snd === 'PHYS:PLUCK') return member === 1 ? (who === 'BASS' ? 'Finger bass, sampled' : 'Upright bass, sampled') : who === 'GUITAR' ? 'Steel guitar, sampled' : 'Plucked string, synth';
+  if (snd === 'PHYS:PLUCK') return member === 1 ? (who === 'BASS' ? 'Finger bass, model' : 'Upright bass, model') : who === 'GUITAR' ? 'Steel guitar, model' : 'Plucked string, synth';
   if (who === 'SINGER' && snd.startsWith('VOICE:')) return snd === 'VOICE:CHOIR AAH' ? 'Soprano quartet, sung' : snd === 'VOICE:WHISPER' ? 'Whisper' : 'Lead singer, sung';
   return B.SOUNDS[snd] || (member === 1 ? 'Fat saw bass' : member === 2 ? 'Soft saw pad' : 'Saw lead');
 }
@@ -458,12 +477,12 @@ function castTrack(song, t, m, g, gx) {
 // the amp's chain, a strum): a distorted guitar cast where Stellate had a pluck plays as a distorted guitar
 /** @type {Record<string, string>} */
 const AMP_OF = { 'Clean guitar, sampled': 'CLEAN', 'Crunch guitar, sampled': 'CRUNCH', 'Driven guitar, sampled': 'DRIVE', 'Fuzz guitar, sampled': 'FUZZ', 'Jazz guitar, sampled': 'JAZZ',
-  'Nylon guitar, sampled': 'NYLON', 'Ringing nylon guitar': 'NYLON', 'Wah guitar, sampled': 'WAH', 'Guitar wall': 'WASH' };
+  'Nylon guitar, sampled': 'NYLON', 'Ringing nylon guitar': 'NYLON', 'Nylon guitar, model': 'NYLON', 'Wah guitar, sampled': 'WAH', 'Guitar wall': 'WASH' };
 B.castAmp = g => {
   const own = g.amp && g.amp !== 'NONE' ? g.amp : null;
   if (!CAST && !patchOf(g, 2)) return own;
   const snd = B.soundFor(g, 2);
-  return AMP_OF[snd] || (own && snd === B.AMPS[own] ? own : null);
+  return AMP_OF[snd] || (own && snd === B.AMPS[own] ? own : snd === 'Electric guitar, model' ? 'CLEAN' : null); // (one model, clean or jazz as the genre says)
 };
 // a rock kit's clap pad becomes a crash, struck on each section's downbeat (cast.json crash): the sample, or null
 B.crashOf = g => {
@@ -1114,6 +1133,7 @@ B.RANGES = {
 for (const [as, of] of [['Scooped tenor, sampled', 'Tenor sax, sampled'], ['Scooped alto, sampled', 'Alto sax, sampled'], ['Ringing nylon guitar', 'Nylon guitar, sampled']]) B.RANGES[as] = B.RANGES[of];
 B.RANGES['Layered grand, sampled'] = [21, 108];
 B.RANGES['Upright piano, sampled'] = B.RANGES['Grand piano, sampled'];
+for (const [was, now] of Object.entries(B.MODELLED)) if (B.RANGES[was]) B.RANGES[now] ||= B.RANGES[was]; // (the instrument is the same, and so is its range)
 B.HIGH = new Set(Object.keys(B.RANGES).filter(k => B.RANGES[k][1] > 86));
 B.rangeFor = (sound, m) => B.RANGES[sound] || RANGE[m];
 // a bar into the range: the whole bar by octaves first (the contour kept), then any note still outside
@@ -1984,7 +2004,7 @@ B.canHear = (patch, dst) => {
 /** a group of voices */ const CHOIRS = /^(Alto|Tenor duet|Alto trio|Soprano quartet|Wide choir|Fifths choir|Robot choir|Schola|Organum pair), sung$/;
 const isPad = (/** @type {string | undefined} */ snd) => /\bpad\b|strings|string machine|choir|organ|drone|chant|schola|(duet|trio|quartet), sung|^alto, sung|wall/i.test(snd || '');
 /** @param {string | null | undefined} snd */
-const isWind = snd => /sax|scooped|flute|trumpet|clarinet|oboe|recorder|whistle|shakuhachi|shehnai|melodica|harmonica|brass|horn/i.test(snd || '');
+const isWind = snd => /sax|scooped|flute|trumpet|clarinet|oboe|recorder|whistle|shakuhachi|shehnai|pan pipes|trombone|tuba|melodica|harmonica|brass|horn/i.test(snd || '');
 /** @param {Patch | null | undefined} patch */
 const voiceOp = patch => (patch && patch.ops || []).find(o => o.type === 'VOICE');
 // a route by name into the first free slot (sixteen at most); a route the patch cannot hear is not made
@@ -2495,6 +2515,7 @@ function layerSong(out, g) {
   const S = B.styleSound(g), members = (out.band && out.band.members) || [], t = members[2];
   if (!S.dbl || B.isChant(idiom(g)) || t == null || t < 0 || out.tracks.length >= 8) return;
   const src = out.tracks[t];
+  if (PIANO.test(src?.sound || '')) return; // (one piano, not two a little apart)
   if (!src || !src.patch || !(src.patterns || []).some(p => (p.notes || []).length)) return;
   const peak0 = B.budget(out).peak;
   const dbl = clone(src), n = out.tracks.length;
@@ -2530,6 +2551,67 @@ function oneKeyboard(song) {
   }
 }
 B.oneKeyboard = oneKeyboard;
+// A piano is three tracks: a LEFT HAND and a RIGHT HAND, and the PIANO they both play into, which holds the instrument, its
+// strip and its lanes and has no notes of its own. Whatever the genre gave the piano, its bass, its chords or its tune,
+// is shared between the hands as it sounds, bar by bar. A piano with only a tune gets a left hand under it: the bass
+// line in a classical piece, the chords elsewhere.
+const PIANO = /^(Grand|Upright) piano, model$/;
+/** @param {BandBuiltSong} song @param {BandGenre} g @param {BandSongCtx} K @param {BandUnits} form */
+function pianoHands(song, g, K, form) {
+  const scenes = song.scenes || [], secs = song.sections || [], sceneOf = /** @param {number} si */ si => scenes.find(x => x.id === secs[si].scene);
+  for (let at = 0; at < song.tracks.length; ++at) {
+    const its = song.tracks[at], n = song.tracks.length; if (!PIANO.test(its.sound || '') || its.mode === 3 || (its.playsInto ?? -1) >= 0) continue;
+    const group = song.tracks.map((_, t) => t).filter(t => t === at || song.tracks[t].playsInto === at), chair = /** @param {number} m */ m => group.includes(song.band.members[m]) ? song.band.members[m] : -1;
+    const bass = chair(1), tune = chair(3), chords = group.filter(t => t !== bass && t !== tune); if (n + 3 - group.length > MAX_TRACKS) continue;
+    const heard = /** @param {number} t */ t => barsOfTrack(song, K, t, true), join = /** @param {number[]} ts */ ts => ts.map(heard).reduce((a, b) => Array.from({ length: form.total }, (_, i) => [...(a[i] || []), ...(b[i] || [])]), /** @type {BandNote[][]} */ ([]));
+    let left = /** @type {BandNote[][]} */ ([]), right = /** @type {BandNote[][]} */ ([]);
+    if (bass >= 0 && tune >= 0) { // (all of it: the chords where they lie, above middle C or below)
+      const mid = join(chords); left = join([bass]).map((b, i) => [...b, ...(mid[i] || []).filter(x => x.n < 60)]); right = join([tune]).map((b, i) => [...b, ...(mid[i] || []).filter(x => x.n >= 60)]); }
+    else if (bass >= 0 && chords.length) { left = heard(bass); right = join(chords); }
+    else if (tune >= 0 && chords.length) { left = join(chords); right = heard(tune); }
+    else if (tune >= 0) { // the tune alone: something under it, only while it plays
+      right = heard(tune); const from = song.band.members[g.family === 'CLASSICAL' ? 1 : 2], under = from >= 0 ? from : song.band.members[1];
+      if (under >= 0) left = heard(under).map((ns, b) => (right[b] || []).length ? (ns || []).map(x => { let k = x.n; while (k < 36) k += 12; while (k > 64) k -= 12; return { ...x, n: k, v: clamp(x.v - 14, 1, 127) }; }) : []);
+    } else { // chords, a riff or a line: the lower notes to the left, at middle C or, where all of it is to one side, at its middle
+      const all = join(group), ns = all.flatMap(b => b || []).map(x => x.n).sort((a, b) => a - b); if (!ns.length) continue;
+      const split = ns[0] < 60 && ns[ns.length - 1] >= 60 ? 60 : ns[ns.length >> 1];
+      left = all.map(b => (b || []).filter(x => x.n < split)); right = all.map(b => (b || []).filter(x => x.n >= split));
+    }
+    const base = clone(its), hands = [bass >= 0 && (tune >= 0 || chords.length) ? bass : tune >= 0 && chords.length ? chords[0] : -1];
+    hands.push(group.find(t => t !== hands[0] && (tune < 0 || t === tune)) ?? at); if (hands[0] < 0) hands[0] = newTrack(song, {});
+    const spare = group.filter(t => !hands.includes(t)), piano = spare.length ? /** @type {number} */ (spare.shift()) : newTrack(song, {});
+    const old = scenes.map(sc => (sc.pats || [])[at] ?? -1), human = (base.patterns.find(p => (p.mangles || []).length) || {}).mangles;
+    [left, right].forEach((bars, h) => {
+      const tr = /** @type {BandTrack} */ (song.tracks[hands[h]] = /** @type {any} */ ({ ...clone(base), name: h ? 'RIGHT HAND' : 'LEFT HAND', mode: 0, follow: 'OFF', patterns: [], cur: 0, inserts: [], playsInto: piano }));
+      const same = /** @type {Set<string>} */ (new Set()); bars.forEach(b => { if (b) { same.clear(); b.splice(0, b.length, ...b.filter(x => { const k = x.s + ':' + x.n; return !same.has(k) && !!same.add(k); })); } }); // (a key is struck once)
+      const mine = writeMember(song, K, form, hands[h], bars);
+      if (human) tr.patterns.forEach(p => { p.mangles = clone(human); });
+      if (!tr.patterns.length) tr.patterns.push({ name: 'REST', len: K.BN, notes: [], mangles: [], lanes: [] });
+      scenes.forEach(sc => { (sc.pats || (sc.pats = []))[hands[h]] = -1; }); mine.forEach((p, si) => { const sc = sceneOf(si); if (sc) sc.pats[hands[h]] = p; });
+    });
+    song.tracks[piano] = { ...base, name: 'PIANO', mode: 0, cur: 0, patterns: base.patterns.map(p => { const q = { ...p, notes: [], mangles: [] }; delete q.subs; return q; }) };
+    delete song.tracks[piano].playsInto;
+    scenes.forEach((sc, i) => { sc.pats[piano] = old[i]; });
+    if (chair(1) >= 0) song.band.members[1] = hands[0];
+    if (chair(2) >= 0) song.band.members[2] = tune >= 0 && bass >= 0 ? -1 : tune >= 0 ? hands[0] : hands[1];
+    if (tune >= 0) song.band.members[3] = hands[1];
+    if (song.band.space) while (song.band.space.was.length < song.tracks.length) song.band.space.was.push([...(song.band.space.was[at] || [0, 0])]);
+    // side by side, the hands and then the piano
+    const mine = [...hands, piano], first = Math.min(...mine), rest = song.tracks.map((_, t) => t).filter(t => !mine.includes(t));
+    orderTracks(song, [...rest.filter(t => t < first), ...mine, ...rest.filter(t => t > first)]);
+    at = first + 2;
+  }
+}
+// the tracks in another order (order[k]: the track that comes k-th), and everything that names one by its number
+/** @param {BandBuiltSong} song @param {number[]} order */
+function orderTracks(song, order) {
+  const to = /** @param {number} t */ t => t < 0 ? t : order.indexOf(t), row = /** @template T @param {T[]} a @param {T} none */ (a, none) => order.map(t => a[t] ?? none), b = song.band;
+  song.tracks = order.map((t, k) => { const tr = song.tracks[t]; tr.midiCh = k + 1; if ((tr.playsInto ?? -1) >= 0) tr.playsInto = to(/** @type {number} */ (tr.playsInto)); if (tr.band?.layer) tr.band.layer.of = to(tr.band.layer.of); (tr.inserts || []).forEach(x => { if (/** @type {number} */ (x.key ?? -1) >= 0) x.key = to(/** @type {number} */ (x.key)); }); return tr; });
+  (song.scenes || []).forEach(sc => { sc.pats = row(sc.pats || [], -1); if (sc.padMute) sc.padMute = row(sc.padMute, 0); });
+  (song.sections || []).forEach(x => { if (Array.isArray(x.pc)) x.pc = row(x.pc, -1); });
+  b.members = b.members.map(to); (b.added || []).forEach(x => { x.track = to(x.track); }); (b.layers || []).forEach(x => { x.track = to(x.track); x.of = to(x.of); });
+  if (b.space) b.space.was = row(b.space.was, [0, 0]);
+}
 // a layer plays its source's part again (after MORE LIKE moved the source's notes)
 /** @param {BandSong} song */
 function relayer(song) {
@@ -3163,7 +3245,7 @@ B.rollScore = (g, score, seed, hold) => {
     score: { id: score.id, source: score.source, seeds, picks },
     units: score.order.map((_, i) => ({ start: i * L, bars: L, si: i })) };
   for (const [hand, name] of ['LEFT HAND', 'RIGHT HAND'].entries()) {
-    newTrack(song, { name, mode: 0, patch: clone(patch.patch), sound: score.patch, level: 74, follow: 'OFF', ...(hand ? { playsInto: 0 } : {}), // (one piano, two hands)
+    newTrack(song, { name, mode: 0, patch: clone(patch.patch), sound: score.patch, level: 74, follow: 'OFF', playsInto: 2, // (one piano, two hands)
       patterns: score.order.map(section => {
         const notes = /** @type {BandPatternNote[]} */ ([]);
         picks[section.part].forEach((id, i) => {
@@ -3178,12 +3260,25 @@ B.rollScore = (g, score, seed, hold) => {
         return { name: section.name, len: N * L, notes, mangles: [], lanes: [] };
       }) });
   }
+  pianoUnder(song);
   song.scenes = score.order.map((section, i) => ({ id: 's' + (i + 1), name: section.name,
-    color: section.part ? 'SKY' : 'ORANGE', pats: [i, i] }));
+    color: section.part ? 'SKY' : 'ORANGE', pats: [i, i, -1] }));
   song.sections = song.scenes.map(scene => ({ scene: scene.id, bars: N * L / 16 }));
   finishV3(song);
   B.moveSlots(song, B.BAND_SLOTS);
   B.chainFx(song);
+  return song;
+};
+// the instrument two written hands play into: a track after them, with the sound and no notes
+/** @param {BandSong} song */
+function pianoUnder(song) { const its = clone(song.tracks[0]); delete its.playsInto; newTrack(song, { ...its, name: 'PIANO', patterns: its.patterns.slice(0, 1).map(p => ({ ...p, notes: [] })) }); }
+// a printed score as it opens: a piano's as two hands on one piano, anything else (a fiddle, one hand alone) on a track
+/** @param {Parameters<typeof B.playStudy>[0]} study @param {number} seed @param {number} [staff] */
+B.openStudy = (study, seed, staff) => {
+  const song = B.playStudy(study, seed, staff); if (staff != null || !PIANO.test(study.instrument)) return song;
+  const [left, right] = [1, 0].map(h => B.playStudy(study, seed, h).tracks[0]); song.tracks = [];
+  [left, right].forEach((tr, h) => song.tracks.push({ ...tr, name: h ? 'RIGHT HAND' : 'LEFT HAND', midiCh: h + 1, playsInto: 2 })); pianoUnder(song);
+  song.scenes.forEach(sc => { sc.pats = [sc.pats[0], sc.pats[0], -1]; }); if (song.band) song.band.members = [-1, 0, -1, 1];
   return song;
 };
 // One instrument, even when two hands play. Repeated sections reference
@@ -3523,6 +3618,7 @@ B.build = (song, o) => {
   const curve = turning.time(dialled(res.bars, reach(g)), dials, out.bpm, B.pulse(g.meter).transport);
   if (curve) out.tempo = curve;
   turning.sound(out, dials, { members });
+  pianoHands(out, g, K, units);
   B.fitBudget(out);
   if (typeof B.smartMix === 'function') B.smartMix(out); // (SMART MIX, when the engine has it: the levels refined by measure)
   return out;
@@ -3550,8 +3646,8 @@ function fromBand(song) {
   return { K, form, H };
 }
 // the notes a track plays, bar by bar of the band's song (to listen to): its pattern in each section's scene, looped
-/** @param {BandSong} song @param {BandSongCtx} K @param {number | null | undefined} t @returns {BandNote[][]} */
-function barsOfTrack(song, K, t) {
+/** @param {BandSong} song @param {BandSongCtx} K @param {number | null | undefined} t @param {boolean} [whole] with each note's timing, slide, accent and chance too @returns {BandNote[][]} */
+function barsOfTrack(song, K, t, whole = false) {
   const out = /** @type {BandNote[][]} */ ([]), BN = K.BN;
   if (t == null || t < 0 || !song.tracks[t]) return out;
   const tr = song.tracks[t], form = unitsOfBand(song);
@@ -3574,7 +3670,7 @@ function barsOfTrack(song, K, t) {
       const abs = start + o + n.s, bar = Math.floor(abs / BN);
       let pitch = n.n;
       if (follows && home) { const c = chordAtBeat(Math.floor((o + n.s) / BN) * beatsPerBar + Math.floor((((o + n.s) % BN) / BN) * beatsPerBar + 1e-6)); if (c) pitch = /** @type {{ follow: (n: number, ch: BandChordRoot, home: BandChordRoot) => number }} */ (ops).follow(n.n, chordRoot(c, song.key, song.scale), home); }   // (following: ops)
-      (out[bar] = out[bar] || []).push({ s: abs - bar * BN, n: pitch, l: n.l, v: n.v });
+      (out[bar] = out[bar] || []).push({ ...(whole ? n : {}), s: abs - bar * BN, n: pitch, l: n.l, v: n.v });
     });
   });
   return out;

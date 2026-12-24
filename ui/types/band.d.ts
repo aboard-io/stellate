@@ -441,6 +441,7 @@ interface BandApi {
   // the genres and the presets
   studies: BandStudy[];
   playStudy(study: BandStudy, seed: number, staff?: number): BandSong;
+  openStudy(study: BandStudy, seed: number, staff?: number): BandSong;
   energyBase(profile: BandEnergyProfile | null | undefined): string;
   studyDynamics(study: BandStudy, genre: string, seed: number, profile?: BandEnergyProfile | null, entries?: BandEnergyEntries | null): BandStudyDynamics;
   studyTransition(a: number, b: number, dynamics: BandStudyDynamics, seed: number): { mode: string; length: string; mix: number; seed: number } | undefined;
@@ -479,7 +480,7 @@ interface BandApi {
   library(key: number, scale: number[] | null | undefined): BandLibRec[];
   LIB_FEELS: string[];
   // sounds
-  SOUNDS: Record<string, string>; WHO: Record<string, string | null>; AMPS: Record<string, string>; APPROX: Record<string, string>;
+  MODELLED: Record<string, string>; SOUNDS: Record<string, string>; WHO: Record<string, string | null>; AMPS: Record<string, string>; APPROX: Record<string, string>;
   KITS: Record<string, string>; MACHINE_KITS: string[];
   isChant(name: string): boolean;
   chantKind(name: string): BandChantKind | null;

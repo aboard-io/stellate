@@ -21,7 +21,7 @@ let genre = {
   beat: {style: "latin"},
   bass: {level: 2},
   chords: {
-    sound: "Clarinet, sampled", player: "CLARINET", pan: -18, reverb: 23, grows: none,
+    sound: "Clarinet, model", player: "CLARINET", pan: -18, reverb: 23, grows: none,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", sings: "LATIN", level: -2, pan: -4,
@@ -30,7 +30,7 @@ let genre = {
   melody: {
     style: "ranch song", notes: [5, 9], offbeat: 24, triplets: 24, repeats: 30,
   },
-  counter: {sound: "Clarinet, sampled", plays: "thirds", level: -6},
-  voice: {sound: "Trombone, sampled", plays: "answers", level: -8},
+  counter: {sound: "Clarinet, model", plays: "thirds", level: -6},
+  voice: {sound: "Trombone, model", plays: "answers", level: -8},
   style: {sound: "latin", mix: "MEXICAN"},
 }

@@ -15,9 +15,9 @@ let genre = {
     then: [{kick: [{at: 0, hard: true}, 8], rim: [3, 6, 10, 12, 14]}],
     plays: true, reverb: 23,
   },
-  bass: {sound: "Cello, sampled", player: "GONG", level: 0, reverb: 18},
+  bass: {sound: "Cello, model", player: "GONG", level: 0, reverb: 18},
   chords: {
-    sound: {"Violin, sampled": 3, "Oud, sampled": 3}, pan: -11, chorus: 20, echo: 10,
+    sound: {"Violin, model": 3, "Oud, model": 3}, pan: -11, chorus: 20, echo: 10,
     reverb: 31, moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
@@ -29,7 +29,7 @@ let genre = {
     phrases: {aabb: 2, abab: 1},
   },
   percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 8},
-  counter: {sound: "Violin, sampled", plays: "unison", level: -1},
+  counter: {sound: "Violin, model", plays: "unison", level: -1},
   voice: {sound: "Bass choir, sung", plays: "answers", level: 1},
   style: {glue: 2},
 }

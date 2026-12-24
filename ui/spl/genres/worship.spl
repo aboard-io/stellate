@@ -22,7 +22,7 @@ let genre = {
     sound: "Fat saw bass", reverb: 1, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "Clean guitar, sampled", player: "GUITAR", amp: "clean", level: 2, dark: 1, pan: -2,
+    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 2, dark: 1, pan: -2,
     chorus: 15, echo: 0, effect: none, grows: none,
   },
   lead: {

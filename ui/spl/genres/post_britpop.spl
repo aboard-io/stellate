@@ -15,7 +15,7 @@ let genre = {
     then: none,
   },
   bass: {reverb: 4},
-  chords: {sound: "Grand piano, sampled", player: "PIANO", pan: -21, reverb: 30},
+  chords: {sound: "Grand piano, model", player: "PIANO", pan: -21, reverb: 30},
   lead: {pan: 7},
   melody: {
     style: "ballad", offbeat: 36, range: [-4, 10], leaps: 40, repeats: 24, chorus: "higher",

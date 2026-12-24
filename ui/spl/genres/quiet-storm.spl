@@ -18,7 +18,7 @@ let genre = {
     kit: "Brush kit, sampled", level: 1, reverb: 26,
   },
   bass: {level: 2, reverb: 0},
-  chords: {sound: "Gospel organ, sampled", pan: -3},
+  chords: {sound: "Tonewheel organ, model", pan: -3},
   lead: {sings: "SMOOTH", pan: 3, reverb: 53},
   bassline: {style: "smooth soul"},
   comping: {style: "smooth keys"},

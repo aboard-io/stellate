@@ -14,10 +14,10 @@ let genre = {
     with_bass: true, reverb: 15, effect: {type: "hard", amount: 45, mix: 60},
   },
   bass: {
-    sound: "Picked bass, sampled", reverb: 4, effect: {type: "fuzz", amount: 55, mix: 60},
+    sound: "Picked bass, model", reverb: 4, effect: {type: "fuzz", amount: 55, mix: 60},
   },
   chords: {
-    sound: {"Twelve-string, model": 3, "Tine piano, FM": 3}, player: "E.PIANO", level: -1,
+    sound: {"Twelve-string, model": 3, "Tine piano, model": 3}, player: "E.PIANO", level: -1,
     pan: -11, chorus: 40, echo: 0, reverb: 28, effect: {type: "warm", amount: 75, mix: 100},
     moves: {shape: "tremolo", depth: 30, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
   },
@@ -29,7 +29,7 @@ let genre = {
     style: "city lights", notes: [4, 7], offbeat: 34, held: 90, range: [-3, 7], leaps: 22,
     repeats: 26,
   },
-  rhythm: {sound: "Steel guitar, sampled", plays: "strum", level: -21},
+  rhythm: {sound: "Steel guitar, model", plays: "strum", level: -21},
   voice: {sound: "Alto trio, sung", plays: "thirds", level: -3},
   style: {glue: 6},
   console: "Dry layers",

@@ -24,7 +24,7 @@ let genre = {
     sound: "Sub bass", player: "BASS", level: -1, effect: {type: "warm", amount: 55, mix: 100},
   },
   chords: {
-    sound: {"FM organ": 5, "Tine piano, FM": 3, "Grand piano, sampled": 3}, player: "ORGAN",
+    sound: {"FM organ": 5, "Tine piano, model": 3, "Grand piano, model": 3}, player: "ORGAN",
     level: 0, chorus: 20, reverb: 30, effect: {type: "phaser", amount: 50, mix: 80},
     moves: {shape: "tremolo", depth: 25, every: "1/8"},
   },

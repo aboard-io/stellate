@@ -18,9 +18,9 @@ let genre = {
     dark: 1, reverb: 15,
   },
   beat: {style: "dance"},
-  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 1, reverb: 2},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 1, reverb: 2},
   chords: {
-    sound: "Steel guitar, sampled", player: "PAD", dark: 1, pan: -9, reverb: 6,
+    sound: "Steel guitar, model", player: "PAD", dark: 1, pan: -9, reverb: 6,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "FOLK", level: -2,

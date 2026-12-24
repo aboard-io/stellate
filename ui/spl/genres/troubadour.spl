@@ -12,9 +12,9 @@ let genre = {
     graces: 20, varies: 20, drone: 0, strum: 25, lilt: 10, rubato: 20, pauses: 15,
   },
   drums: {plays: false, kit: "World kit, sampled", reverb: 21},
-  bass: {sound: "Low cello, sampled", player: "BASSES", level: -1, reverb: 40},
+  bass: {sound: "Double bass, model", player: "BASSES", level: -1, reverb: 40},
   chords: {
-    sound: {"Lute, synth": 3, "Fiddle, sampled": 2}, player: "LUTE", plays: "line", level: 2,
+    sound: {"Lute, synth": 3, "Violin, model": 2}, player: "LUTE", plays: "line", level: 2,
     pan: -21, reverb: 49,
   },
   lead: {
@@ -27,6 +27,6 @@ let genre = {
     style: "medieval dance", by: "song", held: 95, rests: 24, shape: "arch", leaps: 14,
     phrases: {abab: 2, abac: 2},
   },
-  drone: {sound: "Harmonium, sampled", plays: "drone and fifth", level: -11},
+  drone: {sound: "Harmonium, model", plays: "drone and fifth", level: -11},
   style: {sound: "early", mix: "EARLY MUSIC", glue: 2},
 }

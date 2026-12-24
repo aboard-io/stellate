@@ -18,7 +18,7 @@ let genre = {
   },
   beat: {style: "drummer"},
   bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT", reverb: 0,
+    sound: "Upright bass, model", player: "UPRIGHT", reverb: 0,
     effect: {type: "warm", amount: 65, mix: 100},
   },
   chords: {

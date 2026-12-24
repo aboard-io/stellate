@@ -17,7 +17,7 @@ let genre = {
   },
   beat: {style: "march"},
   bass: {
-    sound: "Low cello, sampled", player: "UPRIGHT", level: 2, reverb: 17,
+    sound: "Double bass, model", player: "UPRIGHT", level: 2, reverb: 17,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
@@ -26,7 +26,7 @@ let genre = {
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
   },
   lead: {
-    sound: "Brass section, sampled", player: "HORNS", sings: "OPERA SOPRANO", level: -1,
+    sound: "Brass section, model", player: "HORNS", sings: "OPERA SOPRANO", level: -1,
     dark: 1, pan: -1, chorus: 30, echo: 15, reverb: 47, moves: {shape: "vibrato", depth: 1},
     grows: {type: "TAPE", low: 6, high: 18},
   },
@@ -36,7 +36,7 @@ let genre = {
     style: "film theme", by: {song: 4, sequence: 1}, notes: [3, 8], leaps: 48, chromatic: 24,
   },
   percussion: {sound: "Orchestral kit, sampled", plays: "gongs", level: -3},
-  counter: {sound: "French horn, sampled", plays: "counter", level: -5},
-  voice: {sound: "Violin, sampled", plays: "thirds", level: -2},
+  counter: {sound: "French horn, model", plays: "counter", level: -5},
+  voice: {sound: "Violin, model", plays: "thirds", level: -2},
   style: {sound: "orchestral", mix: "SCORE"},
 }

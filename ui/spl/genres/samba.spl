@@ -21,15 +21,15 @@ let genre = {
     dark: 0, reverb: 20,
   },
   bass: {
-    sound: "Finger bass, sampled", player: "BASS", level: 2, reverb: 0,
+    sound: "Finger bass, model", player: "BASS", level: 2, reverb: 0,
     effect: {type: "warm", amount: 30, mix: 50},
   },
   chords: {
-    sound: {"Ukulele, model": 4, "Ringing nylon guitar": 3}, amp: "nylon", level: 2, dark: 0,
+    sound: {"Ukulele, model": 4, "Nylon guitar, model": 3}, amp: "nylon", level: 2, dark: 0,
     pan: -14, echo: 10, reverb: 30, effect: {type: "chorus", amount: 40, mix: 60},
   },
   lead: {
-    sound: {"Lead singer, sung": 5, "Flute, sampled": 2, "Trombone, sampled": 1},
+    sound: {"Lead singer, sung": 5, "Flute, model": 2, "Trombone, model": 1},
     in_thirds: false, level: -2, dark: 0, pan: 12, reverb: 35,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "BBD", low: 8, high: 24},
   },
@@ -37,7 +37,7 @@ let genre = {
   comping: {style: "samba"},
   melody: {style: "samba"},
   percussion: {sound: "Hand drum kit, sampled", plays: "second drum", level: 1},
-  rhythm: {sound: "Nylon guitar, sampled", plays: "samba", level: -1},
+  rhythm: {sound: "Nylon guitar, model", plays: "samba", level: -1},
   voice: {sound: "Alto trio, sung", plays: "thirds", level: 2},
   style: {glue: 3},
 }

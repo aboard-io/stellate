@@ -20,9 +20,9 @@ let genre = {
     reverb: 25,
   },
   beat: {style: "march"},
-  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 1},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 1},
   chords: {
-    sound: "Layered grand, sampled", player: "CONCERT GRAND", level: -2, pan: -10, reverb: 30,
+    sound: "Grand piano, model", player: "CONCERT GRAND", level: -2, pan: -10, reverb: 30,
   },
   lead: {
     sound: "String section, sampled", player: "STRINGS", sings: "CROONER", level: -1, pan: 10,
@@ -32,8 +32,8 @@ let genre = {
   bassline: {style: "waltz"},
   comping: {style: "waltz"},
   melody: {style: "waltz"},
-  counter: {sound: "Violin, sampled", plays: "thirds", level: -7},
-  voice: {sound: "Cello, sampled", plays: "counter", level: 2},
+  counter: {sound: "Violin, model", plays: "thirds", level: -7},
+  voice: {sound: "Cello, model", plays: "counter", level: 2},
   style: {sound: "classical", mix: "WALTZ", glue: 3},
   score: "waltz-1793",
 }

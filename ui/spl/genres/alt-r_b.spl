@@ -20,7 +20,7 @@ let genre = {
   },
   beat: {style: "trap"},
   bass: {
-    sound: "Finger bass, sampled", player: "UPRIGHT", slides: false, level: 2, reverb: 3,
+    sound: "Finger bass, model", player: "UPRIGHT", slides: false, level: 2, reverb: 3,
   },
   chords: {
     sound: "Chorus pad", player: "PAD", level: -1, pan: -10, reverb: 26,

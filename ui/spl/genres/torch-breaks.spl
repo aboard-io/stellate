@@ -19,7 +19,7 @@ let genre = {
     level: 1, dark: 1, reverb: 14,
   },
   beat: {style: "drummer"},
-  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 2},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 2},
   chords: {
     sound: "Soft saw pad", player: "PAD", pan: -14, echo: 23, reverb: 43,
     grows: {type: "FIR ECHO", low: 8, high: 22},

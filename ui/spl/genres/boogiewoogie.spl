@@ -15,14 +15,14 @@ let genre = {
   },
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 12},
   bass: {
-    sound: "Upright piano, sampled", player: "UPRIGHT PIANO", level: 1, reverb: 17,
+    sound: "Upright piano, model", player: "UPRIGHT PIANO", level: 1, reverb: 17,
   },
   chords: {
-    sound: "Upright piano, sampled", player: "UPRIGHT PIANO", pan: -20, reverb: 23,
+    sound: "Upright piano, model", player: "UPRIGHT PIANO", pan: -20, reverb: 23,
     grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: "Upright piano, sampled", player: "UPRIGHT PIANO", phrases: "pairs", sings: "BLUES",
+    sound: "Upright piano, model", player: "UPRIGHT PIANO", phrases: "pairs", sings: "BLUES",
     level: -1, pan: -6, reverb: 20,
   },
   bassline: {style: "boogie"},

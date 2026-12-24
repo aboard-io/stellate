@@ -22,11 +22,11 @@ let genre = {
   },
   bass: {player: "UPRIGHT BASS", reverb: 0},
   chords: {
-    sound: "Layered grand, sampled", player: "CONCERT GRAND", amp: none, level: -2, dark: 0,
+    sound: "Grand piano, model", player: "CONCERT GRAND", amp: none, level: -2, dark: 0,
     pan: -10, reverb: 30,
   },
   lead: {
-    sound: {"Bandoneon, model": 5, "Violin, sampled": 3}, player: "BANDO", phrases: "pairs",
+    sound: {"Bandoneon, model": 5, "Violin, model": 3}, player: "BANDO", phrases: "pairs",
     in_thirds: false, sings: "FADO", level: -1, dark: 0, pan: 10, chorus: 20, echo: 0,
     reverb: 35, effect: {type: "warm", amount: 30, mix: 50},
     moves: {shape: "tremolo", depth: 14, every: "1/8"},
@@ -34,7 +34,7 @@ let genre = {
   },
   bassline: {style: "tango"},
   melody: {style: "tango"},
-  counter: {sound: "Cello, sampled", plays: "counter", level: -17},
-  voice: {sound: "Violin, sampled", plays: "thirds", level: -18},
+  counter: {sound: "Cello, model", plays: "counter", level: -17},
+  voice: {sound: "Violin, model", plays: "thirds", level: -18},
   style: {mix: "TANGO", glue: 3},
 }

@@ -19,7 +19,7 @@ let genre = {
     kit: "World kit, sampled", reverb: 27,
   },
   beat: {style: "hand drums"},
-  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 2, reverb: 24},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 2, reverb: 24},
   chords: {
     sound: "String section, sampled", player: "STRINGS", plays: "line", level: -1, dark: 1,
     pan: -8, chorus: 20, echo: 10, reverb: 32,
@@ -36,6 +36,6 @@ let genre = {
     chorus: {higher: 3, new: 1},
   },
   percussion: {sound: "Hand drum kit, sampled", plays: "hand drums", level: -1},
-  counter: {sound: "Violin, sampled", plays: "unison", level: -6},
+  counter: {sound: "Violin, model", plays: "unison", level: -6},
   style: {sound: "world", mix: "ARABIC", glue: 2},
 }

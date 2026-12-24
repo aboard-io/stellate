@@ -19,7 +19,7 @@ let genre = {
     kit: "Power kit, sampled", reverb: 19, effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
-    sound: "Picked bass, sampled", reverb: 0, effect: {type: "warm", amount: 30, mix: 60},
+    sound: "Picked bass, model", reverb: 0, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
     sound: "Driven guitar, sampled", amp: "drive", level: 2, dark: 0, pan: -5, chorus: 15,

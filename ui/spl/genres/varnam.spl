@@ -23,6 +23,6 @@ let genre = {
   melody: {
     by: {song: 3, line: 2}, notes: [7, 14], leaps: 20, repeats: 8, phrases: {abab: 2, aabb: 2},
   },
-  drone: {sound: "Sitar, sampled", plays: "drone and fifth", level: -5},
-  counter: {sound: "Violin, sampled", plays: "answers", level: 3},
+  drone: {sound: "Sitar, model", plays: "drone and fifth", level: -5},
+  counter: {sound: "Violin, model", plays: "answers", level: 3},
 }

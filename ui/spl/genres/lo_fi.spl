@@ -24,11 +24,11 @@ let genre = {
   },
   bass: {sound: "Sub bass", effect: {type: "warm", amount: 40, mix: 70}},
   chords: {
-    sound: "Tine piano, FM", pan: -10, echo: 10, reverb: 35,
+    sound: "Tine piano, model", pan: -10, echo: 10, reverb: 35,
     moves: {shape: "vibrato", depth: 3}, grows: {type: "VINYL", low: 12, high: 26},
   },
   lead: {
-    sound: "Grand piano, sampled", player: "PIANO", phrases: "long", sings: "SMOKY", level: 0,
+    sound: "Grand piano, model", player: "PIANO", phrases: "long", sings: "SMOKY", level: 0,
     effect: {type: "crush", amount: 80, mix: 40}, grows: none,
   },
   comping: {style: "jazz comping"},

@@ -13,9 +13,9 @@ let genre = {
     touch: 62, space: none,
   },
   drums: {kit: "Hand drum kit, sampled", reverb: 0},
-  bass: {sound: "Low cello, sampled", player: "BASSES", reverb: 50},
+  bass: {sound: "Double bass, model", player: "BASSES", reverb: 50},
   chords: {
-    sound: "Drawbar and pipe organ", player: "ORGAN", plays: "chords", level: -1, pan: -12,
+    sound: "Pipe organ, model", player: "ORGAN", plays: "chords", level: -1, pan: -12,
     reverb: 55, grows: none,
   },
   lead: {

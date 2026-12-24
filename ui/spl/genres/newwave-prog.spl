@@ -20,7 +20,7 @@ let genre = {
   },
   bass: {reverb: 1},
   chords: {
-    sound: "Clean guitar, sampled", player: "GUITAR", amp: "clean", level: 1, pan: -3,
+    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 1, pan: -3,
     reverb: 29,
   },
   lead: {

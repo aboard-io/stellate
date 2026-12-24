@@ -17,13 +17,13 @@ let genre = {
     dark: 1, reverb: 16,
   },
   bass: {level: 1, reverb: 0},
-  chords: {sound: "Harmonium, sampled", dark: 1, pan: 9, reverb: 11},
+  chords: {sound: "Harmonium, model", dark: 1, pan: 9, reverb: 11},
   lead: {level: -2, dark: 1, pan: 22, chorus: 0, echo: 15, reverb: 30},
   melody: {
     style: "tarab", notes: [3, 10], rests: 30, figures: [[1, -1, -1], [1, 1, -1, -1]],
     phrases: {aaab: 3, aabc: 1},
   },
-  drone: {sound: "Sitar, sampled", plays: "drone and fifth", level: -7},
-  counter: {sound: "Violin, sampled", plays: "answers", level: -6},
+  drone: {sound: "Sitar, model", plays: "drone and fifth", level: -7},
+  counter: {sound: "Violin, model", plays: "answers", level: -6},
   style: {glue: 4},
 }
