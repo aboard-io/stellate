@@ -3,15 +3,20 @@
 ## Voice
 
 voice-all-tunings = All tunings
+voice-any-channel = Any
 voice-apply-lyrics = Apply
 voice-as-large-as-the-page = As large as the page
 voice-as-my-own = As my own
 voice-clear-lyrics = Clear
 voice-converter = Converter
+# The chip that turns numbers into sound in an old machine.
+voice-converter-named = Converter { $name }
 voice-drag-it = Drag it
 voice-each-one = Each one
 voice-every-key-plays-the-sound-you = Every key plays the sound you choose. Give a sound keys of its
     own, and one keyboard plays several
+# There is no limit on this one.
+voice-free = Free
 voice-give-this-sound-keys-of-its = Give this sound keys of its own
 voice-hardest = Hardest
 voice-heard-and-drawn = Heard and drawn
@@ -36,6 +41,8 @@ voice-lang-ja = Japanese
 voice-lang-ko = Korean
 voice-lang-la = Church Latin
 voice-lang-pt = Portuguese
+# One limit of a small machine and its value: Voices 8.
+voice-limit = { $name } { $value }
 voice-limits = Limits on the song
 voice-lyric-placeholder = Type lyrics, spaces or hyphens…
 voice-lyrics = Lyrics

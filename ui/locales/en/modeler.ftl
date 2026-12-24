@@ -47,8 +47,10 @@ neuron-another-sound = Another sound
 neuron-another-voice = Another voice
 neuron-another-walk = Another walk
 neuron-as-points-each-with-its-own = As points, each with its own time and level
+neuron-attack = Attack
 neuron-blend = Blend
 neuron-blend-of-the-voices = Blend of the voices
+neuron-blend-off = Off, each voice is at its own level
 neuron-body = Body
 neuron-breath = Breath
 neuron-bright = Bright
@@ -60,8 +62,19 @@ neuron-change-its-sound = Change its { $value } sound, { $value2 }
 neuron-change-its-sound-2 = Change its { $value } sound
 neuron-change-voice = Change voice { $index }
 neuron-choose-one-from-each-side = Choose one from each side
+# Said while a source is chosen and its target is not.
+neuron-choosing-target = { $source } moves…
 neuron-colour = Colour
 neuron-copies-apart = Copies apart
+neuron-count-places = { $count ->
+    [one] { $count } place
+   *[other] { $count } places
+    }
+neuron-count-points = { $count ->
+    [one] { $count } point
+   *[other] { $count } points
+    }
+neuron-decay = Decay
 neuron-does-this-to = Does this to
 neuron-drive = Drive
 neuron-each-at-its-own-level-press = Each at its own level. Press here to blend them
@@ -79,12 +92,19 @@ neuron-engine-singers = Singers
 neuron-engine-strings = Strings
 neuron-engine-wave-cubes = Wave cubes
 neuron-engine-waves-and-phase = Waves and phase
+# Neural engines: ways of making sound.
+neuron-engines = Engines
 neuron-fine-tune = Fine tune
 neuron-follow = Follow
+# It moves nothing yet.
+neuron-free = Free
+neuron-from-voice = from { $index }
 neuron-getting-them-ready = Getting them ready…
 neuron-goes-round = Goes round
+neuron-has-its-own-face = This sound is { $name }, which has a face of its own
 neuron-hear-it = Hear it
 neuron-high-notes-are-brighter = High notes are brighter
+neuron-hold = Hold
 neuron-how-it-plays = How it plays
 neuron-how-much-of-it-is-let = How much of it is let through by
 neuron-how-much-of-the-top-you = How much of the top you hear
@@ -94,15 +114,16 @@ neuron-is-moved-by = { $value } is moved by…
 neuron-keep-as-my-own = Keep as my own
 neuron-keep-it-as = Keep it as
 neuron-key-let-go = Key let go
+neuron-layers = Layers
 neuron-level = Level
 neuron-long-tail = Long tail
 neuron-loudness = Loudness
 neuron-morph = Morph
 neuron-movement = Movement
 neuron-moves = { $value } moves { $value2 }
-neuron-moves-2 = { $value } moves…
 neuron-moves-nothing-yet = Moves nothing yet
 neuron-moves-that = Moves that
+neuron-moves-these = Moves { $targets }
 neuron-ms = { $value } { -ms }
 neuron-neural-bright = Bright
 neuron-neural-copies = Copies
@@ -121,11 +142,15 @@ neuron-opens-the-filter = Opens the filter
 neuron-pad = Pad
 neuron-path = Path { $index }
 neuron-path-2 = Path
+# A path is a line drawn through space. $axis is X, Y or Z.
+neuron-path-across = Path { $index }, { $axis }
 neuron-place = Place
 neuron-place-2 = Place { $index }
 neuron-place-in = Place in { $name }
 neuron-points = Points
 neuron-ready-shapes = Ready shapes
+neuron-recipes = Recipes
+neuron-release = Release
 neuron-route = { $mode ->
     [1] { $who } bends voice { $index }
     [2] { $who } rings with voice { $index }
@@ -134,9 +159,13 @@ neuron-route = { $mode ->
     [5] { $who } folds voice { $index }
    *[other] { $who } leads voice { $index }
     }
+# Sets of waves in one line, on a flat sheet, or in a solid cube.
+neuron-rows = Rows
 neuron-s = { $value } { -seconds }
 neuron-shape = Shape
+neuron-sheets = Sheets
 neuron-smooth = Smooth
+neuron-solid-cubes = Solid cubes
 neuron-speed = Speed
 neuron-srcs-a-line-in-the-song = A line in the song
 neuron-srcs-chance-each-note = Chance, each note
@@ -165,20 +194,41 @@ neuron-the-waves = The waves
 neuron-this = This
 neuron-this-row-plays-recordings-which-have = This row plays recordings, which have no voices to shape
 neuron-this-sound-has-all-the-movement = This sound has all the movement it can hold
+# Settings of one voice of a sound. They follow its number: Voice 1, body.
+neuron-to-body = body
+neuron-to-bright = bright
+neuron-to-copies = copies
+neuron-to-copies-apart = copies apart
+neuron-to-cube-x = cube X
+neuron-to-cube-y = cube Y
+neuron-to-cube-z = cube Z
+neuron-to-drive = drive
+neuron-to-fine-tune = fine tune
+neuron-to-morph = morph
+# Left or right between the speakers.
+neuron-to-place = place
+neuron-to-pulse-width = pulse width
+neuron-to-space = space
+# How hard it is struck.
+neuron-to-strike = strike
 neuron-touch = Touch
 neuron-tune = Tune
 neuron-two-waves-carry-the-point-round = Two waves carry the point round
 neuron-voice = Voice { $index }, { $value }
 neuron-voice-2 = Voice { $index }
 neuron-voice-cube = Voice { $index }’s cube
+neuron-voice-everything = Voice { $index }, everything
 neuron-voice-level = Voice { $index } { $level } percent
 neuron-voice-number = Voice { $index }
 neuron-voice-part = Voice { $index }, its { $part } sound
+neuron-voice-setting = Voice { $index }, { $setting }
 neuron-voices = Voices
 neuron-vowel = Vowel
 neuron-wave = Wave { $index }
 neuron-wave-2 = Wave
 neuron-wave-cubes = Wave cubes
+# How fast a slow wave goes round.
+neuron-wave-speed = Wave { $index }, speed
 neuron-ways-bends = Bends
 neuron-ways-folds = Folds
 neuron-ways-leads = Leads

@@ -34,10 +34,10 @@ document.head.append(h('style', null, `
 `));
 
 const statusText = p => {
-  if (p.state === 'Crashed') return 'Crashed \u2014 Reload';
-  if (p.preferFreeze || p.state === 'Frozen') return 'Frozen';
-  if (p.state === 'Live') return 'Live';
-  return p.state || 'Missing';
+  if (p.state === 'Crashed') return msg('plugins-state-crashed');
+  if (p.preferFreeze || p.state === 'Frozen') return msg('plugins-state-frozen');
+  if (p.state === 'Live') return msg('plugins-state-live');
+  return !p.state || p.state === 'Missing' ? msg('plugins-state-missing') : p.state;
 };
 
 const renderCard = (g, t, p) => {
@@ -63,7 +63,7 @@ const renderCard = (g, t, p) => {
             max: 100,
             step: 1,
             value: Math.round(val * 100),
-            'aria-label': (p.name || 'Plugin') + ' ' + (names[i] || 'Macro ' + (i + 1)),
+            'aria-label': msg('plugins-macro-of', { plugin: p.name || msg('plugins-plugin'), macro: names[i] || msg('plugins-macro', { index: i + 1 }) }),
             oninput: e => act('plugin.macro', { t, slot: p.slot, index: i, value: (+e.target.value) / 100 }, 'pmac' + slotId + i),
           }));
       })),

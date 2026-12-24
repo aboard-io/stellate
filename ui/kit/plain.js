@@ -34,7 +34,7 @@ const icon = (name, size = 18, w = 2.2) => { const d = ICONS[name] || ICONS.keys
 function valued(e, o, show) {
   const lo = o.min ?? 0, hi = o.max ?? 100, step = o.step || (hi - lo > 20 ? 1 : (hi - lo) / 100), snap = v => clamp(Math.round(v / step) * step, lo, hi);
   let v = clamp(o.value ?? lo, lo, hi);
-  const text = () => o.format ? o.format(v) : String(Math.round(v));
+  const text = () => o.format ? o.format(v) : root.S88L10n ? root.S88L10n.number(Math.round(v)) : String(Math.round(v));
   const paint = live => { e.setAttribute('aria-valuenow', String(+v.toFixed(2))); e.setAttribute('aria-valuetext', text()); show((v - lo) / (hi - lo || 1), text(), live); };
   const put = (n, id, live) => { n = snap(n); if (n !== v) { v = n; paint(live); o.set(v, id); } };
   e.sees = (n, live) => { v = clamp(n, lo, hi); paint(live); }; // (turned by something else: a picture's handle)

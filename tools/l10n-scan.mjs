@@ -23,6 +23,17 @@ const local = {
   'daw.js': ['env', 'pickOne']
 };
 const screen = /^(?:room|surface|daw|finder)/;
+// In these files every text that looks like words is reported, wherever it stands. Text that is not for reading, or is
+// kept in the song, is listed in tools/l10n-data.txt.
+const strict = /^(?:(?:room-|surface|daw|finder|browse|home|rooms|audition).*|kit\/(?:plain|controls))\.js$/;
+const wordy = /(?:^|[^A-Za-z-])[A-Z][a-z]|[a-z] [a-z]|^ [a-z]|^[a-z]+, |%$/;
+const markup = /^\s*[<.#]|^color-mix|gradient\(|^\d+ \d+px|Avenir|^use strict$/;
+// calls whose arguments are names, and properties and assignments that hold styles or keys
+const plumbing = new RegExp('^(?:querySelector(?:All)?|closest|matches|test|exec|getElementById|getItem|setItem|removeItem|setProperty|' +
+  'addEventListener|warn|info|error|act|run|get|has|includes|indexOf|startsWith|endsWith|split|join|icon|need|load|import|fetch|set|' +
+  't|msg|replace|match|add|toggle|remove|setAttribute|patternOf|preset|presetNamed|patchFrom)$');
+const keyed = /^(?:class|cls|style|d|viewBox|transform|k|key|id|data-k|gridArea|grid-template-columns|font|fill|stroke|path|src|href|rel|icon|html|tag|type|kind|args)$/;
+const drawnBy = /^(?:cssText|className|innerHTML|d|font|fillStyle|strokeStyle|gridTemplateColumns|transform|background|width|left|cursor)$/;
 const human = /\p{L}/u;
 
 /** @param {string} file @param {string} text */
@@ -183,6 +194,29 @@ export function scan(file, src) {
     });
     for (const n of prose) {
       if (!covered.some(([a, b]) => n.start >= a && n.end <= b)) display(n, 'prose');
+    }
+    /** a text that is not for reading, by where it stands */
+    function structural(n, up) {
+      const parent = up.get(n);
+      if (parent.type === 'Property' && parent.key === n || parent.type === 'MemberExpression' || parent.type === 'SwitchCase') return true;
+      if (parent.type === 'BinaryExpression' && /^(?:[!=]==?|in)$/.test(parent.operator)) return true;
+      for (let child = n, at = parent; at; child = at, at = up.get(at)) {
+        if (at.type === 'Property' && at.value === child && keyed.test(prop(at.key))) return true;
+        if (at.type === 'AssignmentExpression' && drawnBy.test(name(at.left))) return true;
+        if (at.type === 'CallExpression') return at.arguments.includes(child) && plumbing.test(name(at.callee));
+        if (/Function|Statement|Declarator/.test(at.type)) return false;
+      }
+      return false;
+    }
+    if (strict.test(file)) {
+      const up = new Map();
+      walk(program, (n, parent) => up.set(n, parent));
+      walk(program, n => {
+        const text = literal(n) ? n.value : n.type === 'TemplateLiteral' ? n.quasis.map(q => q.value.cooked).join('{}') : '';
+        if (!wordy.test(text) || markup.test(text) || seen.has(offset + n.start)) return;
+        if (covered.some(([a, b]) => n.start >= a && n.end <= b) || structural(n, up)) return;
+        if (/[A-Za-z]/.test(text) || text === '%') found.push({ file, line: line(offset + n.start), text, kind: 'loose', id: suggest(file, text) });
+      });
     }
   }
   if (file.endsWith('.html')) {

@@ -4,7 +4,11 @@
 
 compose-32-bars = 32 bars
 compose-a-bar-of-its-drums = A bar of its drums
+compose-a-kick-on-every-beat = a kick on every beat
+compose-a-kick-that-moves = a kick that moves around
+compose-a-late-kick = a late kick
 compose-a-new-song = A new song
+compose-a-snare-on-two-and-four = a snare on two and four
 compose-add-a-copy = Add a copy
 compose-another-one = Another one
 compose-another-take = Another take
@@ -12,10 +16,28 @@ compose-bars = { $count ->
         [one] { $name }, one bar
        *[other] { $name }, { $count } bars
     }
+compose-bass = Bass
+# The drum pattern of a style of music.
+compose-beat = Beat
+compose-beats-a-minute = { $bpm } beats a minute
+compose-beats-a-minute-between = { $from } to { $to } beats a minute
 compose-begin-from = Begin from
 compose-change-the-dials-then-keep-it = Change the dials, then keep it under a name.
 compose-changed-since-you-kept-it = Changed since you kept it.
 compose-choose-a-genre-to-begin = Choose a genre to begin.
+compose-chords = Chords
+# Kinds of chord.
+compose-chords-bluesy = Bluesy
+# $chords is a kind of chord, $moves the chords one after the other, as Roman numerals.
+compose-chords-in-scale = { $count ->
+    [0] { $chords } in { $scale }
+   *[other] { $chords } in { $scale }: { $moves }
+    }
+compose-chords-jazz = Jazz
+compose-chords-ninths = Ninths
+compose-chords-plain = Plain
+compose-chords-sevenths = Sevenths
+compose-claps-on-two-and-four = claps on two and four
 compose-clear = Clear
 compose-copy-is = Copy { $value } is
 compose-drum-bell = Bell
@@ -27,6 +49,7 @@ compose-drum-open-hat = Open hat
 compose-drum-rim = Rim
 compose-drum-snare = Snare
 compose-drum-tom = Tom
+compose-drums = Drums
 compose-energy = Energy
 compose-energy-as-it-goes = As it goes
 compose-energy-falls = Falls
@@ -36,7 +59,13 @@ compose-energy-up-and-down = Up and down
 compose-energy-waves = Waves
 compose-every-dial = Every dial
 compose-family = Family
+compose-few-hats = few hats
 compose-find-a-genre = Find a genre
+# $form says how a song is built. $bars is how long each of its parts is.
+compose-form-in-parts = { $bars ->
+    [one] { $form }, in { $bars }-bar parts
+   *[other] { $form }, in { $bars }-bar parts
+    }
 # Head here means the opening tune in a jazz performance.
 compose-forms-a-tune-solos-then-the-tune = a tune, solos, then the tune
 compose-forms-builds-and-drops = builds and drops
@@ -64,7 +93,13 @@ compose-grow-varied = Varied
 compose-grown = Grown
 compose-grown-into-a-line = Grown into a line
 compose-hear = Hear
+compose-hear-this = Hear { $name }
 compose-high = High
+# Drum hits in one bar.
+compose-hits-a-bar = { $count ->
+    [one] { $count } a bar
+   *[other] { $count } a bar
+    }
 compose-how-high = How high
 compose-how-it-is-played = How it is played
 compose-how-long = How long
@@ -74,10 +109,14 @@ compose-is-open-undo-brings-the-last = { $value } is open. Undo brings the last 
 compose-is-removed = { $name } is removed
 compose-it-has-nothing-to-put-there = It has nothing to put there
 compose-its-name = Its name
+compose-its-own-form = its own form
+compose-its-own-scale = its own scale
 compose-its-parts = Its parts: { $name }
 compose-its-parts-2 = Its parts
 compose-keep-it = Keep it
 compose-length = Length
+# A line about a style of music, made into a sentence.
+compose-line = { $words }.
 compose-low = Low
 compose-middle = Middle
 compose-mode-a-five-note-major-scale = a five-note major scale
@@ -95,6 +134,7 @@ compose-mode-phrygian-a-dark-minor-key = phrygian, a dark minor key
 compose-mode-shur = shur
 compose-more-of-the-genre = More of the genre
 compose-no-drums = No drums.
+compose-no-kick = no kick
 compose-nothing-by-that-name = Nothing by that name.
 compose-one-bar = One bar
 compose-one-part = One part
@@ -102,11 +142,14 @@ compose-one-part-of-this-song = One part of this song
 compose-one-sound-of-this-song = One sound of this song
 compose-open-as-the-song = Open as the song
 compose-part = Part
+compose-plain-chords = plain chords
+compose-playing = Playing
 compose-plays-it-in = { $value } plays it in { $value2 }
 compose-press-again-to-remove-it-for = Press again to remove it for good
 compose-press-to-put-a-note-down = Press to put a note down, and drag to the right to hold it. Press a
     note to take it away.
 compose-put-it-in = Put it in
+compose-quick-hats = quick hats
 compose-remove-it = Remove it
 compose-remove-this-genre = Remove this genre
 compose-rewritten = { $name } is written again. Undo brings it back
@@ -115,8 +158,22 @@ compose-rich-four-note-seventh-chords = Four-note seventh chords
 compose-rich-jazz-chords-full-of-extra-notes = Jazz chords, full of extra notes
 compose-rich-lush-ninth-chords = Lush ninth chords
 compose-rich-plain-three-note-chords = Plain three-note chords
+compose-scale = Scale
+# How a song is built from its parts.
+compose-shape = Shape
 compose-sound = Sound
+compose-speed = Speed
+compose-steady-hats = steady hats
 compose-step = { $value }, step { $index }
+compose-stop = Stop
+compose-stop-hearing = Stop { $name }
+# The notes are evenly spaced, not swung.
+compose-straight = straight
+compose-style-bass = { $style } bass
+compose-style-chords = { $style } chords
+compose-style-tune = { $style } tune
+# Every second note comes a little late.
+compose-swung = swung
 compose-take-it-from = Take it from { $name }
 compose-that-could-not-be-written = That could not be written
 compose-that-genre-is-not-here = That genre is not here
@@ -124,6 +181,7 @@ compose-the-copies-in-order = The copies, in order
 compose-the-genre = The genre
 compose-the-idea = The idea
 compose-the-idea-steps-across-notes-of = The idea: steps across, notes of the scale up
+compose-the-line = the line
 compose-the-one-shown-here-your-song = The one shown here. Your song can be brought back with Undo.
 compose-the-song-it-writes = The song it writes
 compose-there-is-a-genre-by-that = There is a genre by that name already
@@ -131,6 +189,7 @@ compose-this-genre-has-nothing-to-put = This genre has nothing to put there
 compose-this-genre-sets-none-turn-on = This genre sets none. Turn on every dial to add some.
 compose-this-one-is-yours = This one is yours.
 compose-this-sound-plays-no-tune-here = This sound plays no tune here
+compose-tune = Tune
 compose-two-bars = Two bars
 compose-what-to-do-with-it = What to do with it
 compose-who-plays = Who plays
@@ -164,14 +223,21 @@ first-a-pattern-is-a-bit-of = A pattern is a bit of music for one instrument. Yo
     melody ending. The other players keep going so we can hear what changed.
 first-a-relaxed-groove-with-a-singing = A relaxed groove with a singing top line.
 first-a-steady-pulse-with-room-for = A steady pulse with room for a bouncing bass.
+# A louder note.
+first-accent = Accent
 first-accent-a-melody-note = Accent a melody note
+first-acoustic-folk = Acoustic folk
 first-add-a-pulse-of-your-own = Add a pulse of your own
 first-back = Back
 first-bass = Bass
+first-bass-in-a-gap = Your bass begins on { $note } in a gap in the melody. Compare with and without bass.
+first-bass-under = Your bass begins on { $note } under { $tune } in the melody. Compare with and without bass.
 first-beat = { $half ->
         [yes] { $label } { $note } on the & after { $beat }
        *[other] { $label } { $note } on beat { $beat }
     }
+# Stands before the numbers of the beats: 1 & 2 &.
+first-beat-row = Beat
 first-bpm-4 = { $name } · { $bpm } { -bpm } · { $value }/4
 first-bring-a-back = Bring A back
 first-change-at-least-one-note-in = Change at least one note in B and keep a melody.
@@ -179,6 +245,10 @@ first-change-the-harmony = Change the harmony
 first-choose-a-different-chord-for-the = Choose a different chord for the last beat.
 first-choose-a-note = Choose a note.
 first-choose-one-chord-for-the-opening = Choose one chord for the opening.
+first-chord-and-tune = { $shared ->
+    [yes] The { $chord } chord shares { $note } with your tune. Try Without chords.
+   *[no] The { $chord } chord leaves { $note } outside the chord. Can you hear the tension? Try Without chords.
+    }
 first-continue-step = Continue step { $value } →
 first-copy-a-again = Copy A again
 first-copy-a-to-b = Copy A to B
@@ -191,6 +261,7 @@ first-find-the-beat = Find the beat
 first-give-it-a-groove = Give it a groove
 first-hear = Hear
 first-hear-order = Hear { $order }
+first-house = House
 first-keep-the-melody-pick-a-different = Keep the melody. Pick a different chord for the last beat. A
     small m means minor. The middle note sits a little closer to the bottom note than in a major chord.
     Listen with and without chords. What changed about the same melody?
@@ -202,8 +273,12 @@ first-listen-to-a-followed-by-b = Listen to A followed by B. Try bringing A back
     keep writing.
 first-make-a-melody = Make a melody
 first-meter = { $tempo } { -bpm } · { $meter }
+first-minuet = Minuet
 first-my-song = My song
+# The name of a new song.
+first-my-song-in = My { $style } song
 first-next = Next →
+first-no-preview = Preview unavailable. Your choices are saved.
 first-now-we-need-chords = Now we need chords
 first-one-note = One note
 first-one-pitch-different-timing = One pitch, different timing
@@ -212,10 +287,17 @@ first-opening-chord = Opening chord · { $value }
 first-pitch-and-rhythm-together = Pitch and rhythm together
 first-place-at-least-one-hit-leave = Place at least one hit. Leave space to hear your bass.
 first-place-at-least-two-bass-notes = Place at least two bass notes. Compare with and without bass.
+# Stands before a row of squares, one for each time the note plays.
+first-play = Play
 first-position = { $name } position { $index }
 first-put-a-chord-under-the-melody = Put a chord under the melody
+# The squares that play the same note again.
+first-repeat = Repeat
+# The note a chord is built on.
+first-root = Root
 first-shape-the-dance = Shape the dance
 first-song-name = Song name
+first-soul = Soul
 first-start = Start →
 first-start-fresh = Start fresh
 first-start-with-a-single-note-you = Start with a single note. You write every note. The style sets the
@@ -230,6 +312,7 @@ first-tap-the-low-drum-where-you = Tap the low drum where you would stamp a foot
 first-the-bass-is-the-low-line = The bass is the low line. It can anchor a chord or move against the
     melody. Try the root, the letter that names the chord. Then put another low note where the melody
     rests or changes direction.
+first-the-draft-is-not-kept = This draft can only stay open for this session.
 first-the-editor-opens-a-new-song = The editor opens a new song. Undo brings your previous song back.
 first-try-humming-your-line-without-pressing = Try humming your line without pressing Hear. Which note
     do you remember best?
@@ -245,5 +328,11 @@ first-what-does-the-bass-do = What does the bass do?
 first-without = Without { $mute }
 first-write-an-answer = Write an answer
 first-write-my-first-song = Write my first song
+# $note is the letter of a note.
+first-you-chose = You chose { $note }. Try another letter or keep this one and find its rhythm.
+first-you-used-spaces = { $count ->
+    [one] You used { $count } space. Tap a lit space to leave a rest. Can you clap your rhythm?
+   *[other] You used { $count } spaces. Tap a lit space to leave a rest. Can you clap your rhythm?
+    }
 first-your-arrangement = Your arrangement
 first-your-first-pitch = Your first pitch

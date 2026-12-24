@@ -88,7 +88,7 @@ function staff(card) {
   return box;
 }
 const mixed=lessons.length;
-const title=n=>lessons[n]?.title || 'Mixed quiz';
+const title=n=>lessons[n]?.title || msg('notation-mixed-quiz');
 const key=n=>'notation:'+n;
 const button=(text,k,go,primary=false)=>h('button',{class:'pl-b'+(primary?' go':''),type:'button','data-k':k,onclick:go},text);
 

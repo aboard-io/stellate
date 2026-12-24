@@ -76,6 +76,8 @@ learn-choose-where-to-breathe = Choose where to breathe
 learn-choose-your-ending-first-leave-a = Choose your ending first. Leave a question open or bring the
     listener home.
 learn-circle-of-fifths = Circle of fifths
+# The twelve keys drawn in a ring.
+learn-circle-picture = The circle of fifths
 learn-clap-on-two-and-four-can = Clap on two and four. Can you feel the snare answering the kick?
 learn-clap-the-repeating-pattern-while-your = Clap the repeating pattern while your foot keeps an even
     pulse.
@@ -116,11 +118,13 @@ learn-ear-minor = Minor
 learn-ear-minor-seventh = Minor seventh
 learn-ear-minor-sixth = Minor sixth
 learn-ear-minor-third = Minor third
+learn-ear-no = That was not { $answer }. Listen again.
 learn-ear-octave = Octave
 learn-ear-semitone = Semitone
 learn-ear-tone = Tone
 learn-ear-training = Ear training
 learn-ear-tritone = Tritone
+learn-ear-yes = Yes, { $answer }.
 learn-empty-pad = empty
 learn-every-interval = Every interval
 learn-every-triad = Every triad
@@ -141,6 +145,7 @@ learn-given-alone = Given alone
 learn-given-tune = Given tune
 learn-go-anticlockwise-on-the-inside-then = Go anticlockwise on the inside, then out: A minor, D minor,
     G, C.
+learn-go-on = Go on.
 learn-half-steps-and-whole-steps = Half steps and whole steps
 learn-half-time-moves-the-main-snare = Half time moves the main snare accents farther apart while the
     clock stays steady.
@@ -167,6 +172,17 @@ learn-keep-the-fifth-bring-the-third = Keep the fifth. Bring the third one half 
     Flat names mean one half step lower.
 learn-keep-the-letters-of-c-major = Keep the letters of C major, C, E and G. This time E is already in
     the bass. Add the other two letters above it.
+# The name of a key, such as B flat major.
+learn-key-major = { $sign ->
+    [flat] { $letter } flat major
+    [sharp] { $letter } sharp major
+   *[none] { $letter } major
+    }
+learn-key-minor = { $sign ->
+    [flat] { $letter } flat minor
+    [sharp] { $letter } sharp minor
+   *[none] { $letter } minor
+    }
 learn-leave-out-the-third-add-the = Leave out the third. Add the fourth and fifth, five and seven half
     steps above D. Listen for two notes close together.
 learn-length = Length
@@ -186,6 +202,7 @@ learn-listen-for-the-third-scale-degree = Listen for the third scale degree. It 
     minor.
 learn-listen-for-this = Listen for this
 learn-listen-for-which-chord-feels-most = Listen for which chord feels most settled.
+learn-listen-then-answer = Listen, then answer.
 learn-listen-to-the-example = Listen to the example.
 learn-make-a-line-you-can-sing = Make a line you can sing
 learn-make-it-the-song-s-key = Make it the song’s key
@@ -248,6 +265,14 @@ learn-sing-the-lowest-note-then-listen = Sing the lowest note, then listen for t
 learn-slide = / Slide
 learn-song = Song · { $name }
 learn-sound = Sound
+# Said by a screen reader for one square of the grid of notes.
+learn-square = { $more ->
+    [yes] { $note }, bar { $bar }, step { $step }, { $says }
+   *[no] { $note }, bar { $bar }, step { $step }
+    }, { $full ->
+    [yes] a note
+   *[no] empty
+    }
 learn-start-with-g-major-add-its = Start with G major. Add its major third and fifth, then the F above
     them, ten half steps above G.
 learn-starting-on-a-different-chord-can = Starting on a different chord can shift what feels like home.
@@ -484,6 +509,8 @@ script-a-script-of-the-library-s = A script of the library’s. Change it as you
     and it can be put back.
 script-chords = the chords
 script-console = Console
+# $command is a name such as song.put. An explanation follows.
+script-could-not-be-done = { $command } could not be done:
 script-count-the-distance-from-a-sound = Count the distance from a sound to its first repeat. Delay time
     sets that gap. Feedback changes how long the repeats continue.
 script-count-through-a-missing-kick-if = Count through a missing kick. If you still feel the beat, your
@@ -508,6 +535,7 @@ script-effects = { $change ->
        *[other] { $name }: its effects
     }
 script-equalizer = the final EQ
+script-error-at-line = Line { $line }. { $error }
 script-explore-the-idea = Explore the idea ↗
 script-follow-the-low-voice-on-one = Follow the low voice on one pass and the high voice on the next.
     Notice where one waits for the other.
@@ -563,6 +591,7 @@ script-parts = { $count ->
         [one] One part, it had { $old }
        *[other] { $count } parts, it had { $old }
     }
+script-playing-a-copy = Playing a copy
 script-put-it-back-as-it-came = Put it back as it came
 script-removed = { $count ->
         [one] One sound taken out
@@ -570,6 +599,7 @@ script-removed = { $count ->
     }
 script-run-it-or-listen-and-move = Run it, or listen, and move them.
 script-run-on-the-song = Run on the song
+script-sound-number = Sound { $index }
 # A button. It runs the tests written in the script.
 script-test = Test
 script-test-help = Run the tests in this script. The song is not changed
@@ -596,6 +626,9 @@ script-tap-a-steady-pulse-while-watching = Tap a steady pulse while watching. Do
     beat or between beats? Compare with your eyes shut.
 script-tap-the-rhythm-without-singing-a = Tap the rhythm without singing a pitch. Which gap tells you
     the phrase is over?
+# Stand in: Undone: the change.
+script-the-change = the change
+script-the-last-change = the last change
 script-the-notes-are-kept-in-this = The notes are kept in this part
 script-the-order-of-the-parts-or = The order of the parts, or what plays in them
 script-the-script = The script
@@ -618,6 +651,11 @@ script-transform = { $state ->
     }
 script-tremolo-varies-loudness-vibrato-varies-pitch = Tremolo varies loudness. Vibrato varies pitch.
     Keep a steady count underneath the pulsing sound.
+# What a word typed at the prompt does.
+script-try-help = every word it knows
+script-try-notes = write notes
+script-try-show = the notes of this part
+script-try-tempo = the tempo
 script-undo = Undo
 script-untitled = Untitled
 script-wait = Wait…
@@ -643,10 +681,13 @@ sight-connect-a-usb-midi-keyboard-or = Connect a USB MIDI keyboard or tap the pi
     not play it again.
 sight-connect-midi = Connect MIDI
 sight-countdown = In { $seconds } { -seconds }
+# How far from the beat a key was pressed. $time is in milliseconds.
+sight-early = { $time } early
 sight-get-ready = Get ready
 sight-how-to-practise-and-adjust-midi = How to practise and adjust MIDI timing
 sight-input-delay-ms = Input delay ({ -ms })
 sight-keyboard = Keyboard
+sight-late = { $time } late
 sight-leave-at-zero-to-start-if = Leave at zero to start. If a device consistently delivers notes late,
     enter its delay here. Positive values move those events earlier. Turn off Piano sound if your
     keyboard already makes sound.
@@ -700,6 +741,11 @@ sight-source = { $source } · { $meter } · { $count ->
     }
 sight-start = Start
 sight-start-on-first-note = Start on first note
+# $extra is how many keys were pressed that are not in the score.
+sight-tally = { $count ->
+    [one] { $hits } / { $count } note · { $extra } extra
+   *[other] { $hits } / { $count } notes · { $extra } extra
+    }
 sight-the-shaded-strip-is-the-timing = The shaded strip is the timing allowance. Generous gives you more
     room. At very slow tempos the count-in takes at most four seconds. Change speed even while playing.
     Repeat gives you a fresh count-in after each pass.

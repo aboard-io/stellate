@@ -3,12 +3,13 @@
 // On a site of its own the page is kept offline too (sw.js), and says when a newer one is ready.
 (function () {
 'use strict';
+const msg = window.S88L10n.t;
 const C = window.S88C, page = () => window.S88Surface.page, g = () => page().g;
 const does = {
   toggle_play: () => g().play(),
   open_instrument: a => { g().U.t = a.track; page().enter('room:face'); },
   /** a line of its own for a knob of the instrument, in Movement */
-  add_auto_lane: a => { const p = a.host; if (p && C.exec('auto.add', { track: a.track, param: p.id, label: p.label, lo: p.lo, hi: p.hi, name: g().nice(window.S88.song.tracks[a.track].name) + ' ' + p.label })) { g().U.t = a.track; g().U.tab = 'moves'; g().paint(); g().say(p.label + ' has a line in Movement'); } },
+  add_auto_lane: a => { const p = a.host; if (p && C.exec('auto.add', { track: a.track, param: p.id, label: p.label, lo: p.lo, hi: p.hi, name: g().nice(window.S88.song.tracks[a.track].name) + ' ' + p.label })) { g().U.t = a.track; g().U.tab = 'moves'; g().paint(); g().say(msg('app-has-a-line-in-movement', { name: p.label })); } },
 };
 window.S88SplHome = {
   act: a => (does[a.do] ? does[a.do](a) : console.warn('The page has no', a.do)),
@@ -19,9 +20,9 @@ window.S88SplHome = {
 
 /** a question over the page, answered with its button, Return or Escape: yes(answer) when it is agreed to */
 function question(q, yes, line) {
-  const { h } = window.S88Plain, was = document.activeElement, field = line && h('input', { class: 'pl-in', 'aria-label': q.title || 'Name', value: q.value || '', maxlength: q.max || 64, autofocus: true });
-  const box = h('dialog', { class: 'pl-ask', 'aria-label': q.title || 'A question' }, h('form', { method: 'dialog', onsubmit: ev => { ev.preventDefault(); const v = line ? field.value.trim() : true; if (line && !v) return; box.close(); yes(line && q.upper ? v.toUpperCase() : v); } },
-    h('h2', null, g().nice(q.title || 'Are you sure?')), q.text && h('p', null, q.text), field, h('div', null, h('button', { type: 'button', class: 'pl-b', onclick: () => box.close() }, 'Cancel'), h('button', { class: 'pl-b pl-go', autofocus: !line }, g().nice(q.ok || (line ? 'Save' : 'OK'))))));
+  const { h } = window.S88Plain, was = document.activeElement, field = line && h('input', { class: 'pl-in', 'aria-label': q.title || msg('app-name'), value: q.value || '', maxlength: q.max || 64, autofocus: true });
+  const box = h('dialog', { class: 'pl-ask', 'aria-label': q.title || msg('app-a-question') }, h('form', { method: 'dialog', onsubmit: ev => { ev.preventDefault(); const v = line ? field.value.trim() : true; if (line && !v) return; box.close(); yes(line && q.upper ? v.toUpperCase() : v); } },
+    h('h2', null, g().nice(q.title || msg('app-are-you-sure'))), q.text && h('p', null, q.text), field, h('div', null, h('button', { type: 'button', class: 'pl-b', onclick: () => box.close() }, msg('app-cancel')), h('button', { class: 'pl-b pl-go', autofocus: !line }, g().nice(q.ok || (line ? msg('app-save') : msg('app-ok')))))));
   box.addEventListener('close', () => { box.remove(); if (was && was.isConnected) was.focus(); }); box.addEventListener('keydown', ev => ev.stopPropagation()); document.querySelector('.pl').append(box); box.showModal(); if (field) field.select();
 }
 let frame = 0;
@@ -37,7 +38,7 @@ async function offline() {
   const workers = navigator.serviceWorker, build = document.documentElement.dataset.build, local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   if (window.__JUCE__ || window.top !== window || !workers || !(location.protocol === 'https:' || local)) return;
   if (build !== 'dev') {
-    workers.addEventListener('message', e => { if (e.source !== workers.controller || !e.data || e.data.type !== 'stellate.build' || e.data.version === build) return; document.title = 'Stellate · Update ready'; g().say('A newer Stellate is ready. Reload to use it'); });
+    workers.addEventListener('message', e => { if (e.source !== workers.controller || !e.data || e.data.type !== 'stellate.build' || e.data.version === build) return; document.title = msg('app-title-update-ready'); g().say(msg('app-a-newer-one-is-ready')); });
     const ask = () => workers.controller && workers.controller.postMessage('stellate.build'); workers.addEventListener('controllerchange', ask); ask();
   }
   try { await window.S88.ready; if (window.S88Web && window.S88Web.banks) await window.S88Web.banks(); await workers.register('sw.js?editor=1', { updateViaCache: 'none' }); } catch (e) { console.info('No offline copy here (' + (e && e.message || e) + ')'); }
@@ -48,6 +49,7 @@ window.S88Offline = offline;
 // First visit and return visits both use the Surface and its normal addresses.
 (function (root) {
 'use strict';
+const msg = root.S88L10n.t;
 const key = 's88.surface.last.v1', surface = () => root.S88Surface;
 let dialog, save;
 function prepare(g) {
@@ -116,7 +118,7 @@ async function example() {
     const voice = song.tracks.findIndex(t=>t.mode===4 && t.clips?.length);
     g.U.t = Math.max(0,voice); g.U.tab = 'sound'; g.paint();
     save();
-  } catch { g.say('River could not be opened. Try again from the song menu.'); }
+  } catch { g.say(msg('start-example-did-not-open')); }
 }
 function show() {
   if (dialog?.open) return;
@@ -139,7 +141,7 @@ function show() {
   };
   const button = (text, id) => h('button',{type:'button',onclick:()=>go(id)},text);
   function group(title,more,shelf,rows) {
-    return h('section',{'aria-label':title},h('header',null,h('h2',null,title),button(more+' →','library/'+shelf)),
+    return h('section',{'aria-label':title},h('header',null,h('h2',null,title),button(msg('start-onward', { what: more }),'library/'+shelf)),
       h('div',{class:'start-list'},rows.map(([id,art,color,title,desc])=>
         h('button',{type:'button',class:'start-choice',onclick:()=>go(id)},
           h('span',{class:'start-art',style:{background:color},html:drawing(art)}),
@@ -151,39 +153,39 @@ function show() {
       b.setAttribute('aria-pressed',String(b.dataset.path === selected));
     }
   }
-  dialog = h('dialog',{class:'s88-start','aria-label':'Learn or compose',onkeydown:e=>e.stopPropagation(),
+  dialog = h('dialog',{class:'s88-start','aria-label':msg('start-learn-or-compose'),onkeydown:e=>e.stopPropagation(),
     oncancel:e=>{e.preventDefault();go();}},
     h('div',{class:'start-inner'},
-      h('header',{class:'start-head'},h('b',{tabindex:'-1',autofocus:true},'STELLATE ',h('em',null,'88')),h('div',null,button('Open a default song','example'),button(root.S88Daw.hasDraft || root.S88Doc.canUndo() ? 'Back to '+g.nice(root.S88.song.name)+' →' : 'Open editor →'))),
-      h('nav',{class:'start-switch','aria-label':'Choose a path'},['Learn','Compose'].map(label =>
-        h('button',{type:'button','data-path':label,onclick:()=>switchTo(label)},label,label==='Compose' && h('small',null,count+' genres')))),
+      h('header',{class:'start-head'},h('b',{tabindex:'-1',autofocus:true},'STELLATE ',h('em',null,'88')),h('div',null,button(msg('start-open-the-example'),'example'),button(root.S88Daw.hasDraft || root.S88Doc.canUndo() ? msg('start-back-to', { name: g.nice(root.S88.song.name) }) : msg('start-open-the-editor')))),
+      h('nav',{class:'start-switch','aria-label':msg('start-choose-a-path')},[['Learn',msg('start-learn')],['Compose',msg('start-compose')]].map(([path,label]) =>
+        h('button',{type:'button','data-path':path,onclick:()=>switchTo(path)},label,path==='Compose' && h('small',null,msg('start-count-genres', { count }))))),
       h('main',null,
-        group('Learn','All lessons','learn',[
-          ['learn:first','keys','#97dbc3','Write my first song','Choose a genre. Start with one note and write your own melody, chords and bass.'],
-          ['learn:notation','bars','#abcfee','Read music','Learn the staff one note at a time. Take short quizzes on pitch, rhythm and chords.'],
-          ['learn:sight','keys','#a7dcca','Piano sight-reading','Play a moving score on your MIDI keyboard, one hand at a time or together.'],
-          ['learn:notebook','keys','#f8d791','Anna Magdalena Bach','Choose a dance, a chorale or a partita from the 1725 notebook.'],
-          ['learn:hanon','bars','#d4c4f6','Hanon exercises','All 60 exercises. Practise one hand at a time, then put them together.'],
-          ['learn:theory','plus','#f7ce5e','Build a chord','Start with two notes. Try thirds, triads, inversions and sevenths.'],
-          ['learn:chords','orbit','#d4c4f6','How chords work','Hear what makes a chord feel like home.'],
-          ['course:counterpoint','bars','#abcfee','Learn counterpoint','Give a second melody a voice of its own.'],
-          ['tut:drop','drop','#fb774e','Make a big drop','Build a club beat, take away the bass and bring it back.'],
-          ['tut:bigger','bars','#ffb36a','Make the drop much bigger','Part 2 · Add Dropify, a beat of silence and a chord that hits with the bass.'],
-          ['tut:minuet','dance','#d4c4f6','Write a minuet','Count in three with harpsichord, strings and cello.'],
-          ['tut:acid','drum','#f7ce5e','Make an acid house groove','Add a sliding bass line to a drum beat.'],
-          ['tut:return','form','#a7dcca','Shape a song','Turn two notes into three sections.'],
-          ['learn:ear','ear','#abcfee','Train your ear','Listen and see what you can recognize.'],
-          ['tut:mirror','film','#f4b6b0','Make a music video','Give a song its first moving picture.']
+        group(msg('start-learn'),msg('start-all-lessons'),'learn',[
+          ['learn:first','keys','#97dbc3',msg('start-first'),msg('start-first-about')],
+          ['learn:notation','bars','#abcfee',msg('start-notation'),msg('start-notation-about')],
+          ['learn:sight','keys','#a7dcca',msg('start-sight'),msg('start-sight-about')],
+          ['learn:notebook','keys','#f8d791',msg('start-notebook'),msg('start-notebook-about')],
+          ['learn:hanon','bars','#d4c4f6',msg('start-hanon'),msg('start-hanon-about')],
+          ['learn:theory','plus','#f7ce5e',msg('start-theory'),msg('start-theory-about')],
+          ['learn:chords','orbit','#d4c4f6',msg('start-chords'),msg('start-chords-about')],
+          ['course:counterpoint','bars','#abcfee',msg('start-counterpoint'),msg('start-counterpoint-about')],
+          ['tut:drop','drop','#fb774e',msg('start-drop'),msg('start-drop-about')],
+          ['tut:bigger','bars','#ffb36a',msg('start-bigger'),msg('start-bigger-about')],
+          ['tut:minuet','dance','#d4c4f6',msg('start-minuet'),msg('start-minuet-about')],
+          ['tut:acid','drum','#f7ce5e',msg('start-acid'),msg('start-acid-about')],
+          ['tut:return','form','#a7dcca',msg('start-return'),msg('start-return-about')],
+          ['learn:ear','ear','#abcfee',msg('start-ear'),msg('start-ear-about')],
+          ['tut:mirror','film','#f4b6b0',msg('start-mirror'),msg('start-mirror-about')]
         ]),
-        group('Compose','Open a song','songs',[
-          ['room:compose','keys','#649fdc','Compose in '+count+' genres','From house to a string quartet. Pick a style, shape the sound and hear your song.'],
-          ['room:compose?idea=1','bars','#a7dcca','Start with a few notes','Draw a short idea and try different answers.'],
-          ['room:compose?genre=MINUET','orbit','#ffcf62','Explore a minuet','Hear a version and change it before you keep it.'],
-          ['room:compose?genre=HOUSE','drum','#f4b6b0','Start a house track','Shape the groove and hear the whole band.'],
-          ['lab:tape-table','reel','#d4c4f6','Play with tape loops','Move the tape and listen to the sound change.'],
-          ['blank','plus','#c4d8ed','Start from scratch','Open an empty song in the note editor.']
+        group(msg('start-compose'),msg('start-open-a-song'),'songs',[
+          ['room:compose','keys','#649fdc',msg('start-compose-in', { count }),msg('start-compose-in-about')],
+          ['room:compose?idea=1','bars','#a7dcca',msg('start-compose-idea-1'),msg('start-compose-idea-1-about')],
+          ['room:compose?genre=MINUET','orbit','#ffcf62',msg('start-compose-genre-minuet'),msg('start-compose-genre-minuet-about')],
+          ['room:compose?genre=HOUSE','drum','#f4b6b0',msg('start-compose-genre-house'),msg('start-compose-genre-house-about')],
+          ['lab:tape-table','reel','#d4c4f6',msg('start-tape-table'),msg('start-tape-table-about')],
+          ['blank','plus','#c4d8ed',msg('start-blank'),msg('start-blank-about')]
         ])),
-      h('footer',null,'Come back here from the song menu. Your next visit opens where you left off.')));
+      h('footer',null,msg('start-come-back-here'))));
   switchTo('Learn');
   document.body.append(dialog); dialog.showModal();
 }

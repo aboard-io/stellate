@@ -316,7 +316,58 @@ function wrapLines(text, maxWidth, most, measure, locale) {
   return Object.assign(res, { over });
 }
 
+/**
+ * Numbers as people read them, in the digits of the language: S88Units.db(-3) is "-3 dB". Each gives text for a label
+ * or a message. What the song and the engine keep stays a plain number.
+ */
+/** @typedef {{places?: number, upTo?: number, sign?: boolean}} How places: always this many decimals. upTo: at most.
+ * sign: a plus on what is over nothing */
+/** @param {How} how @returns {Intl.NumberFormatOptions} */
+const digits = how => ({
+  minimumFractionDigits: how.upTo == null ? how.places || 0 : 0,
+  maximumFractionDigits: how.upTo ?? how.places ?? 0,
+  signDisplay: how.sign ? 'exceptZero' : 'negative',
+  useGrouping: false
+});
+const units = {
+  /** @param {number} n @param {How} [how] */
+  number: (n, how = {}) => language.number(n, digits(how)),
+  /** @param {number} n Hundredths. @param {How} [how] */
+  percent: (n, how = {}) => language.percent(n, digits(how)),
+  /** @param {number} n @param {How} [how] */
+  db: (n, how = { sign: true }) => msg('unit-db', { value: units.number(n, how) }),
+  /** @param {number} n Hz, written in kHz from a thousand. */
+  hz: n => n < 1000 ? msg('unit-hz', { value: units.number(n) })
+    : msg('unit-khz', { value: units.number(n / 1000, { places: n < 9950 ? 1 : 0 }) }),
+  /** @param {number} n Milliseconds, written in seconds from a thousand. @param {How} [how] */
+  ms: (n, how = {}) => n < 1000 ? msg('unit-ms', { value: units.number(n, how) })
+    : units.seconds(n / 1000, { places: n < 9950 ? 1 : 0 }),
+  /** @param {number} n @param {How} [how] */
+  seconds: (n, how = { places: 1 }) => msg('unit-seconds', { value: units.number(n, how) }),
+  /** @param {number} n */
+  bpm: n => msg('unit-bpm', { value: units.number(n) }),
+  /** @param {number} n Hundredths of a semitone. */
+  cents: n => msg('unit-cents', { value: units.number(n, { sign: true }) }),
+  /** @param {number} n @param {How} [how] */
+  semitones: (n, how = { places: 1, sign: true }) => msg('unit-semitones', { value: units.number(n, how) }),
+  /** @param {number} n */
+  degrees: n => msg('unit-degrees', { value: units.number(n) }),
+  /** @param {number} n Metres, written in cm under one. */
+  metres: n => n < 1 ? msg('unit-cm', { value: units.number(n * 100) })
+    : msg('unit-m', { value: units.number(n, { upTo: 1 }) }),
+  /** @param {number} n Bytes. */
+  bytes: n => n < 1e6 ? msg('unit-kb', { value: units.number(Math.max(1, n / 1e3)) })
+    : n < 1e9 ? msg('unit-mb', { value: units.number(n / 1048576, { places: n < 1e7 ? 1 : 0 }) })
+      : msg('unit-gb', { value: units.number(n / 1073741824, { places: 1 }) }),
+  /** where a sound sits between the speakers. @param {number} n -100 to 100 */
+  pan: n => Math.abs(n) < 1 ? msg('unit-pan-centre')
+    : n < 0 ? msg('unit-pan-left', { value: units.number(-n) }) : msg('unit-pan-right', { value: units.number(n) }),
+  /** a year, or a year BC. @param {number} y */
+  year: y => y < 0 ? msg('unit-year-bc', { year: units.number(-y) }) : units.number(y)
+};
+
 const api = {
+  units,
   NOTE_SYSTEMS,
   NOTE_SYSTEM_LABELS,
   NOTE_TABLES,
@@ -333,5 +384,6 @@ const api = {
 };
 
 root.S88MusicLabels = api;
+root.S88Units = units;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

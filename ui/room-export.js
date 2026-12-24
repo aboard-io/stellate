@@ -6,10 +6,11 @@
 (function () {
 'use strict';
 const msg = window.S88L10n.t;
+const Units = window.S88Units;
 
 const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, { h, choice } = P, KEEP = 's88.export.v1', FPS = 30, W = 1280, H = 720;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), wait = ms => new Promise(ok => setTimeout(ok, ms)), BYTES = { 16: 2, 24: 3, '32f': 4 };
-const time = s => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, big = b => b < 1e6 ? Math.max(1, Math.round(b / 1e3)) + ' KB' : b < 1e9 ? (b / 1048576).toFixed(b < 1e7 ? 1 : 0) + ' MB' : (b / 1073741824).toFixed(1) + ' GB';
+const time = s => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, big = Units.bytes;
 const PIC = { mix: '<path d="M4 30H12L17 12L25 48L33 6L41 52L48 20L53 36L58 30H68" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>', stems: ['#b8740a', '#27855a', '#3566bf'].map((c, i) => `<path d="M6 ${12 + i * 18}H14L19 ${5 + i * 18}L26 ${19 + i * 18}L33 ${7 + i * 18}L39 ${17 + i * 18}L44 ${12 + i * 18}H66" fill="none" stroke="${c}" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>`).join(''),
   midi: '<path d="M6 48H22M22 34H36M36 20H48M48 34H66M36 48H52" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>', video: '<rect x="6" y="8" width="60" height="42" rx="6" fill="none" stroke="currentColor" stroke-width="4"/><path d="M29 19L47 29L29 39Z" fill="currentColor"/>',
   als: '<path d="M10 10V48M22 10V48M34 10V48M46 14H64M46 26H64M46 38H64M46 48H64" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>',
@@ -119,7 +120,7 @@ window.S88Rooms.made.export = async (el, g) => {
   function made(x) { const over = x.over ? h('p', { class: 'ex-bad' }, msg('export-clipping', { count: x.over })) : ''; return [h('p', { class: 'ex-ok' }, h('b', null, msg('export-saved', { name: x.name })), ', ' + big(x.blob.size)), over, (x.left || []).length ? h('p', null, x.left.map(q => q + '.').join(' ')) : '', x.missing ? h('p', { class: 'ex-bad' }, msg('export-some-of-its-pictures-did-not')) : '']; }
   function paintGo() {
     const on = job && job.busy, f = files(), last = !on && (job || done), bar = h('div', { class: 'ex-prog', role: 'progressbar', 'aria-label': msg('export-how-far-it-is'), 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('i')), pc = h('span', { role: 'status' });
-    const tell = end => { if (end) { job.tell = null; return paint(); } const v = Math.round(job.p * 100); bar.setAttribute('aria-valuenow', v); bar.firstChild.style.width = v + '%'; pc.textContent = job.words + ', ' + v + '%'; };
+    const tell = end => { if (end) { job.tell = null; return paint(); } const v = Math.round(job.p * 100); bar.setAttribute('aria-valuenow', v); bar.firstChild.style.width = v + '%'; pc.textContent = msg('export-progress', { doing: job.words, done: Units.percent(v) }); };
     go.replaceChildren(h('div', { class: 'ex-words' }, ...(on ? [pc, bar] : [sum, ...(last ? last.error ? [h('p', { class: 'ex-bad' }, msg('export-it-could-not-be-made', { error: last.error }))] : last.out.length ? last.out.flatMap(made) : [h('p', null, msg('export-stopped-nothing-was-saved'))] : [])])), h('button', { type: 'button', class: 'pl-b ex-start' + (on ? ' on' : ''), 'data-k': 'exgo', disabled: !on && !f.length, onclick: start }, on ? msg('export-stop') : msg('export-go')));
     if (on) { job.tell = tell; tell(); }
   }

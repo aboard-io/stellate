@@ -3,6 +3,7 @@
 (function () {
 'use strict';
 const msg = window.S88L10n.t;
+const Units = window.S88Units;
 const M = window.S88, O = window.S88Ops, A = window.S88App, P = window.S88Plain, SI = window.S88SynthIcons, Sch = window.S88Schema, { h } = P, CT = window.S88Controls, knob = CT.control;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), deep = (o, p) => p.reduce((x, k) => x == null ? x : x[k], o), S = () => M.song;
 const T = window.S88Settings, { word, LISTS, kindOf, EQSAY } = T;
@@ -35,13 +36,13 @@ function every(path, s, c, title, o = {}) {
 }
 const PF = Sch.patch, OPF = Sch.op, MIXF = Sch.song.fields.mix, FXF = Sch.song.fields.fx.item, TF = Sch.track, FILT = ['filter', 'cut', 'res', 'fenv', 'keytrack', 'fshape', 'menv'], FILT2 = ['filter2', 'cut2', 'res2', 'fenv2', 'fshape2', 'push'], COL = ['drive', 'grit', 'crush', 'bits', 'rate', 'law', 'age', 'slop', 'width'];
 /** the filter of the sound at D, then the second one, after the drive: only which it is until there is one */
-const filters = (D, c) => { const [own, ...rest] = every(D, PF, c, 'Filter', { only: FILT }), on = (deep(S(), D) || {}).filter2; return [own, ...every(D, PF, c, msg('settings-second-filter'), { only: on ? FILT2 : ['filter2'] }), ...rest]; };
+const filters = (D, c) => { const [own, ...rest] = every(D, PF, c, msg('settings-filter'), { only: FILT }), on = (deep(S(), D) || {}).filter2; return [own, ...every(D, PF, c, msg('settings-second-filter'), { only: on ? FILT2 : ['filter2'] }), ...rest]; };
 /** a layer: what every kind has, then its kind's own settings by the names they have there. What another kind has does nothing here, and is not shown */
 function layer(D, c, j) { const op = deep(S(), D), { top, own, says } = T.layer(op), named = Object.fromEntries(own.filter(k => OPF.fields[k]).map(k => [k, says[k]]));
   const cube = op.type === 'TABLE', org = ['originX', 'originY', 'originZ'], mine = cube ? own.filter(k => !['pos', 'posY', 'posZ', ...org].includes(k)) : op.type === 'VECTOR' ? own.filter(k => k !== 'pos' && k !== 'posY') : own;
-  return [group(msg('settings-layer', { name: SI.ofOp(op).name, index: (j + 1) }), top.map(k => one(D.concat(k), OPF.fields[k], c, says[k])), T.BY.op), op.type === 'VECTOR' ? group(msg('settings-the-stick'), [pad(D, 'pos', 'posY', 'Place')]) : null, cube ? group(msg('settings-the-whole-cube-moved-by'), [h('div', { style: { width: '230px', height: '170px' } }, CT.cube({ id: D.concat('origin').join('.'), label: msg('settings-the-whole-cube-moved-by'), color: c, lo: -127, hi: 127, point: org.map(k => op[k] ?? 0), set3: (v, id) => edit(org.map((k, i) => O.set(D.concat(k), v[i])), 'CUBE ORIGIN', id), done: g.paint }))]) : null, ...every(D, OPF, c, msg('settings-its-own-settings'), { only: mine, says: named })]; }
+  return [group(msg('settings-layer', { name: SI.ofOp(op).name, index: (j + 1) }), top.map(k => one(D.concat(k), OPF.fields[k], c, says[k])), T.BY.op), op.type === 'VECTOR' ? group(msg('settings-the-stick'), [pad(D, 'pos', 'posY', msg('settings-place'))]) : null, cube ? group(msg('settings-the-whole-cube-moved-by'), [h('div', { style: { width: '230px', height: '170px' } }, CT.cube({ id: D.concat('origin').join('.'), label: msg('settings-the-whole-cube-moved-by'), color: c, lo: -127, hi: 127, point: org.map(k => op[k] ?? 0), set3: (v, id) => edit(org.map((k, i) => O.set(D.concat(k), v[i])), 'CUBE ORIGIN', id), done: g.paint }))]) : null, ...every(D, OPF, c, msg('settings-its-own-settings'), { only: mine, says: named })]; }
 const EQ0 = () => Object.assign({}, A.EQ_DEF, M.EQ_MORE());
-const tones = (at, c, keys) => keys.map(k => { const E = at.concat('eq'), gain = !EQSAY[k], e = deep(S(), E); return knob({ id: E.concat(k).join('.'), k, label: k === 'cut' ? msg('settings-low-cut') : word(k), min: 0, max: 127, def: EQ0()[k], mid: gain, value: Object.assign(EQ0(), e)[k], color: c, format: EQSAY[k] || (v => { const d = M.eqDb(v); return (d > 0 ? '+' : '') + d.toFixed(1) + ' dB'; }),
+const tones = (at, c, keys) => keys.map(k => { const E = at.concat('eq'), gain = !EQSAY[k], e = deep(S(), E); return knob({ id: E.concat(k).join('.'), k, label: k === 'cut' ? msg('settings-low-cut') : word(k), min: 0, max: 127, def: EQ0()[k], mid: gain, value: Object.assign(EQ0(), e)[k], color: c, format: EQSAY[k] || (v => Units.db(M.eqDb(v), { places: 1, sign: true })),
   set: (v, id) => { const e = deep(S(), E); edit([e && e.on !== 0 ? O.set(E.concat(k), v) : O.set(E, Object.assign({}, A.EQ_DEF, e, { on: 1, [k]: v }))], 'TONE', id + k + E.join('.')); }, done: g.paint }); });
 return { pad, word, LISTS, pick, one, BY: T.BY, kindOf, group, every, PF, OPF, MIXF, FXF, TF, FILT, FILT2, filters, COL, layer, tones };
 };

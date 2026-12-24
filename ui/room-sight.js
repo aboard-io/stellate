@@ -3,6 +3,7 @@
 (function(root){
 'use strict';
 const msg = window.S88L10n.t;
+const Units = window.S88Units;
 const {h}=root.S88Plain, Abc=root.S88Abc, name=n=>root.S88.noteName(n);
 const originals=[
   ['bach-menuet-g','Minuet in G · Petzold','Anna Magdalena Bach’s notebook · BWV Anh. 114'],
@@ -45,7 +46,7 @@ const field=(label,input)=>h('label',null,label,input);
 const pick=(key,items,onchange)=>h('select',{class:'pl-pick','data-k':key,onchange},items.map((x,j)=>h('option',{value:String(j)},x)));
 const number=(key,min,max,value,onchange)=>h('input',{class:'pl-pick',type:'number',min,max,value,'data-k':key,
   onchange:e=>{const t=e.target;t.value=clamp(Math.round(+t.value||min),min,max);onchange();}});
-const timing=ms=>Math.abs(ms)<25?msg('sight-on-time'):Math.round(Math.abs(ms))+' ms '+(ms<0?'early':'late');
+const timing=ms=>Math.abs(ms)<25?msg('sight-on-time'):ms<0?msg('sight-early',{time:Units.ms(-ms)}):msg('sight-late',{time:Units.ms(ms)});
 
 root.S88Sight=function(el,g,voice,route='sight'){
   const books=root.S88PianoBooks, groups=[originals,books.notebook,books.hanon];
@@ -281,7 +282,7 @@ root.S88Sight=function(el,g,voice,route='sight'){
     if(beat>=0&&feedback.textContent===msg('sight-get-ready'))feedback.textContent=msg('sight-play-now');
     if(run==='playing')position.style.setProperty('--pulse',String(1-(within%1)));
     const tally=task.tally();
-    const text=tally.hits+' / '+tally.total+' notes · '+tally.extra+' extra';
+    const text=msg('sight-tally',{hits:tally.hits,count:tally.total,extra:tally.extra});
     if(count.textContent!==text)count.textContent=text;
   }
   function tick(){

@@ -21,7 +21,7 @@ const P = window.S88Plain, { h, icon } = P;
 
 const shelfLbl = s => s ? shelves[s.id]?.name() || s.name : '';
 const shelfAbout = s => s ? shelves[s.id]?.about() || s.about : '';
-const famLbl = name => name === 'Yours' ? msg('shelves-yours') : name === 'Others' ? msg('shelves-others') : name;
+const famLbl = name => window.S88SurfaceFolders.title(name);
 window.S88Finder = (g, page) => {
 const B = g.browse, Icons = window.S88Icons, pic = (e, size) => /^synth:/.test(e.icon || '') ? h('span', { class: 'ic' }, icon(e.icon, size + 2)) : h('span', { class: 'ic', html: (e.icon && Icons.svg(e.icon, size)) || '' });
 let q = '', at = '', e = null, shut = true, more = '';

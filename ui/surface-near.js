@@ -8,6 +8,7 @@
 (function () {
 'use strict';
 const msg = window.S88L10n.t;
+const Units = window.S88Units;
 const M = window.S88, O = window.S88Ops, C = window.S88C, A = window.S88App, P = window.S88Plain, SI = window.S88SynthIcons, CT = window.S88Controls, Au = window.S88Audition, { h, icon } = P;
 const deep = (o, p) => p.reduce((x, k) => x == null ? x : x[k], o), KINDS = new Set(['patches', 'kits', 'programs', 'models', 'gm', 'drones', 'waves', 'recordings', 'ops', 'recipes', 'inserts', 'fx']);
 window.S88SurfaceNear = (g, redraw) => {
@@ -49,7 +50,7 @@ const asks = c => { const q = c.prompt, call = (f, or = '') => { try { return ty
 const acts = (it, went) => { const e = it.e, d = made.get(e.id), t = target(e), on = g.browse.on === e.id; return h('span', { class: 'nacts' }, e.hear && button(on ? msg('surface-near-stop') : msg('surface-near-hear'), 'hear', () => { if (d) sound(e, d, true); else g.browse.hear(e); }), e.src && e.src.prompt && e.use && asks(e.src), !e.item && e.use && !(e.src && e.src.prompt) && button(e.shelf === 'genres' ? msg('surface-near-make-a-song-of-it') : e.shelf === 'songs' ? msg('surface-near-open-it') : msg('surface-near-do-it'), 'use', () => e.shelf === 'commands' ? C.can(e.src.id, {}) ? C.exec(e.src.id, {}, { confirmed: true }) : g.say(C.whyNot(e.src.id, {}) || msg('surface-near-not-here')) : g.browse.use(e, g.U.t)), e.item && e.use && t >= 0 && button(msg('surface-near-put-it-on', { name: nice(M.song.tracks[t].name) }), 'use', async () => { const to = await put(e); if (to) went(to); }),
   e.item && /^(patches|kits)$/.test(e.item.kind) && M.song.tracks.length < A.maxTracks() && button(msg('surface-near-add-it-to-the-song'), 'new', () => { const n = M.song.tracks.length; C.exec('track.addPreset', { kind: e.item.kind === 'kits' ? 'kit' : 'patch', name: e.item.name || e.name }); if (M.song.tracks.length > n) { g.U.t = n; g.paint(); g.say(msg('surface-near-is-in-the-song', { name: e.name })); went('t' + n); } }),
   e.del && button(msg('surface-near-throw-it-away'), 'del', ev => { const b = ev.currentTarget; if (b.dataset.sure) g.browse.remove(e).then(() => g.say(msg('surface-near-is-gone', { name: e.name }))); else { b.dataset.sure = 1; b.textContent = msg('surface-near-press-again-to-throw-it-away'); } })); };
-const facts = e => { const r = (e.src && e.src.raw) || {}; return [r.year != null ? (r.year < 0 ? -r.year + ' BC' : r.year) : '', r.place, r.tradition && !/Tradition:/.test(e.about) && nice(r.tradition), r.composer].filter(Boolean).join(', '); };
+const facts = e => { const r = (e.src && e.src.raw) || {}; return [r.year != null ? Units.year(r.year) : '', r.place, r.tradition && !/Tradition:/.test(e.about) && nice(r.tradition), r.composer].filter(Boolean).join(', '); };
 const info = (it, went) => { const e = it.e; return [e.about && h('p', null, e.about), facts(e) && h('p', { class: 'facts' }, facts(e)), acts(it, went)]; };
 return { has, want, put, acts, info, sig: e => (g.browse.on === e.id) + '|' + (made.get(e.id) ? made.get(e.id).v : '') + '|' + (g.U.t || 0), keep: it => { const d = made.get(it.id); if (d) d.d3 = it.d3; } };
 };

@@ -7,6 +7,7 @@
 (function () {
 'use strict';
 const msg = window.S88L10n.t;
+const Units = window.S88Units;
 const M = window.S88, P = window.S88Plain, { h } = P, S = () => M.song;
 const PAL = ['#b8740a', '#cf5522', '#27855a', '#1b7d90', '#3566bf', '#7350bd', '#b83e80', '#a93a38'];
 
@@ -52,7 +53,7 @@ const getIo = () => {
   };
 };
 
-const chLabel = b => (b.width === 1 ? 'Ch ' + ((b.firstCh | 0) + 1) : 'Ch ' + ((b.firstCh | 0) + 1) + '\u2013' + ((b.firstCh | 0) + 2));
+const chLabel = b => (b.width === 1 ? msg('io-channel', { channel: (b.firstCh | 0) + 1 }) : msg('io-channels', { first: (b.firstCh | 0) + 1, last: (b.firstCh | 0) + 2 }));
 
 window.S88Rooms.made.io = async (el, g) => {
   await window.S88Rooms.need('room-io.css');
@@ -84,15 +85,15 @@ window.S88Rooms.made.io = async (el, g) => {
         }
       } else if (typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
         const list = await navigator.mediaDevices.enumerateDevices();
-        st.inputs = list.filter(d => d.kind === 'audioinput').map((d, i) => ({ id: d.deviceId || 'in' + i, name: d.label || 'Audio Input ' + (i + 1) }));
-        st.outputs = list.filter(d => d.kind === 'audiooutput').map((d, i) => ({ id: d.deviceId || 'out' + i, name: d.label || 'Audio Output ' + (i + 1) }));
+        st.inputs = list.filter(d => d.kind === 'audioinput').map((d, i) => ({ id: d.deviceId || 'in' + i, name: d.label || msg('io-audio-input', { index: i + 1 }) }));
+        st.outputs = list.filter(d => d.kind === 'audiooutput').map((d, i) => ({ id: d.deviceId || 'out' + i, name: d.label || msg('io-audio-output', { index: i + 1 }) }));
         const ac = window.S88Web && window.S88Web.context ? window.S88Web.context() : null;
-        if (ac && typeof ac.setSinkId === 'function') st.deviceNote = 'Browser audio (output routing supported)';
+        if (ac && typeof ac.setSinkId === 'function') st.deviceNote = msg('io-browser-audio');
       } else {
-        st.deviceNote = 'Default system audio (no enumerable devices in this environment)';
+        st.deviceNote = msg('io-no-devices');
       }
     } catch (e) {
-      st.deviceNote = 'Using default system audio';
+      st.deviceNote = msg('io-system-audio');
     }
     try {
       const mp = M.midiPorts ? M.midiPorts() : { inputs: [], outputs: [] };
@@ -121,17 +122,17 @@ window.S88Rooms.made.io = async (el, g) => {
     const io = getIo();
     const sendBus = io.hwInsert.sendBus >= 0 ? io.hwInsert.sendBus : Math.min(1, io.outputBuses.length - 1);
     const returnBus = io.hwInsert.returnBus >= 0 ? io.hwInsert.returnBus : 0;
-    st.pingStatus = 'Measuring\u2026';
+    st.pingStatus = msg('io-measuring');
     paint();
     try {
       const res = M.io ? await M.io.pingHardware(sendBus, returnBus) : { ok: true, latencySamples: io.bufferSize * 2, latencyMs: (io.bufferSize * 2 * 1000) / io.sampleRate, simulated: true };
       const samples = Math.max(0, Math.round(Number(res.latencySamples || 0)));
       g.act('io.hwInsert.set', { sendBus, returnBus, latencySamples: samples, calibrated: res.simulated ? 0 : 1 });
-      const ms = (samples * 1000 / Math.max(8000, io.sampleRate)).toFixed(2);
-      st.pingStatus = samples + ' samples (' + ms + ' ms)' + (res.simulated ? ' est.' : ' calibrated');
-      g.say(msg('io-hardware-ping', { value: st.pingStatus }));
+      const ms = Units.number(samples * 1000 / Math.max(8000, io.sampleRate), { places: 2 });
+      st.pingStatus = msg('io-delay-measured', { count: samples, ms, how: res.simulated ? 'guessed' : 'measured' });
+      g.say(msg('io-hardware-ping', { result: st.pingStatus }));
     } catch (e) {
-      st.pingStatus = 'Loopback unavailable';
+      st.pingStatus = msg('io-loopback-unavailable');
     }
     paint();
   };
@@ -178,7 +179,7 @@ window.S88Rooms.made.io = async (el, g) => {
           class: 'pl-b',
           'data-k': 'add-' + dir + '-bus',
           onclick: () => {
-            const nm = st[nameKey].trim() || (dir === 'in' ? 'In ' : 'Out ') + (list.length + 1);
+            const nm = st[nameKey].trim() || (dir === 'in' ? msg('io-in-number', { index: list.length + 1 }) : msg('io-out-number', { index: list.length + 1 }));
             g.act('io.bus.add', { dir, name: nm, width: st[widthKey] });
             st[nameKey] = '';
             paint();
@@ -287,7 +288,7 @@ window.S88Rooms.made.io = async (el, g) => {
           h('div', { class: 'io-row' },
             h('button', { type: 'button', class: 'pl-b', 'data-k': 'io-ping', onclick: runPing }, msg('io-ping-hardware')),
             h('span', { class: 'io-ping-out', 'data-k': 'io-ping-out' },
-              st.pingStatus || (io.hwInsert.calibrated ? io.hwInsert.latencySamples + ' spl (' + (io.hwInsert.latencySamples * 1000 / Math.max(8000, io.sampleRate)).toFixed(2) + ' ms)' : msg('io-not-calibrated'))))),
+              st.pingStatus || (io.hwInsert.calibrated ? msg('io-delay', { count: io.hwInsert.latencySamples, ms: Units.number(io.hwInsert.latencySamples * 1000 / Math.max(8000, io.sampleRate), { places: 2 }) }) : msg('io-not-calibrated'))))),
 
         // ---- Named Buses
         busEditor('in', msg('io-input-buses-up-to-32-ch'), io.inputBuses),
@@ -321,7 +322,7 @@ window.S88Rooms.made.io = async (el, g) => {
                     'aria-label': msg('io-cue', { name: tr.name, letter: (ci === 0 ? 'A' : 'B') }),
                     oninput: e => g.act('io.track.cueSend', { t, cue: ci, value: (+e.target.value) / 100 }, 'cue' + t + ci),
                   }),
-                  h('span', null, Math.round((cues[ci] || 0) * 100) + '%'));
+                  h('span', null, Units.percent((cues[ci] || 0) * 100)));
                 return h('tr', null,
                   h('td', null, h('span', { class: 'io-tname' }, h('i', { class: 'io-dot', style: { background: PAL[t % PAL.length] } }), g.nice(tr.name))),
                   h('td', null, inSel),

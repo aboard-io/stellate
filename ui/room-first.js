@@ -4,13 +4,13 @@
 'use strict';
 const msg = window.S88L10n.t;
 const styles = {
-  house: { name: 'House', bpm: 124, lead: 'Marimba', bass: 'Picked bass', keys: 'Tine piano', kit: 'Club kit',
+  house: { get name() { return msg('first-house'); }, bpm: 124, lead: 'Marimba', bass: 'Picked bass', keys: 'Tine piano', kit: 'Club kit',
     get feel() { return msg('first-a-steady-pulse-with-room-for'); }, get rhythm() { return msg('first-try-the-numbered-beats-for-a'); } },
-  minuet: { name: 'Minuet', bpm: 90, lead: 'Oboe', bass: 'Cello', keys: 'Harpsichord', triple: true,
+  minuet: { get name() { return msg('first-minuet'); }, bpm: 90, lead: 'Oboe', bass: 'Cello', keys: 'Harpsichord', triple: true,
     get feel() { return msg('first-a-court-dance-with-a-strong'); }, get rhythm() { return msg('first-count-one-two-three-choose-a'); } },
-  soul: { name: 'Soul', bpm: 82, lead: 'Alto sax', bass: 'Finger bass', keys: 'Tine piano', kit: 'Room kit, model',
+  soul: { get name() { return msg('first-soul'); }, bpm: 82, lead: 'Alto sax', bass: 'Finger bass', keys: 'Tine piano', kit: 'Room kit, model',
     get feel() { return msg('first-a-relaxed-groove-with-a-singing'); }, get rhythm() { return msg('first-try-the-snare-on-beats-two'); } },
-  folk: { name: 'Acoustic folk', bpm: 104, lead: 'Recorder', bass: 'Upright bass', keys: 'Steel guitar', kit: 'Hand drum kit, model',
+  folk: { get name() { return msg('first-acoustic-folk'); }, bpm: 104, lead: 'Recorder', bass: 'Upright bass', keys: 'Steel guitar', kit: 'Hand drum kit, model',
     get feel() { return msg('first-a-clear-hummable-tune-with-light'); }, get rhythm() { return msg('first-tap-the-low-drum-where-you'); } }
 };
 const range = n => Array.from({length:n}, (_,i) => i);
@@ -24,7 +24,7 @@ const button = (text, key, action, selected, disabled) => root.S88Plain.h('butto
 function songFor(g, style, draft, order, mute) {
   const s = g.blankSong(), lib = root.S88L, len = style.triple ? 12 : 16;
   s.bpm = style.bpm; s.meter = { num:len / 4, den:4 };
-  s.name = draft.name.trim() || 'My ' + style.name.toLowerCase() + ' song';
+  s.name = draft.name.trim() || msg('first-my-song-in', { style: style.name.toLocaleLowerCase(root.S88L10n.lang()) });
   const parts = order.includes(1) ? [draft.a,draft.b] : [draft.a];
   const chords = Object.entries(draft.a.chords).map(([at,n]) => ({
     deg:root.S88Learn.ROMAN_NUMS[n], q:[1,2,5].includes(n)?'MIN':'MAJ', inv:0, beats:+at?1:len/4-1
@@ -61,7 +61,7 @@ root.S88First = function (el,g,reading) {
   const {h} = root.S88Plain, storage = 's88.first.v1', player = root.S88Audition.player();
   let store = {}, timer, pulse, turn = 0, playing = '', closed = false, error = '', history = [];
   try { store = JSON.parse(localStorage.getItem(storage)) || {}; } catch {}
-  const save = () => { try { localStorage.setItem(storage, JSON.stringify(store)); } catch { error = 'This draft can only stay open for this session.'; } };
+  const save = () => { try { localStorage.setItem(storage, JSON.stringify(store)); } catch { error = msg('first-the-draft-is-not-kept'); } };
   const stop = () => { ++turn; clearTimeout(timer); clearInterval(pulse); playing = ''; player.stop(); };
   const stage = h('div',{class:'first-stage'}); el.append(stage);
   function choose(id) {
@@ -130,22 +130,22 @@ root.S88First = function (el,g,reading) {
           }
         },50);
         timer = setTimeout(()=>{stop();draw();},seconds*1000);
-      } catch { if (token === turn) { stop(); error = 'Preview unavailable. Your choices are saved.'; draw(); } }
+      } catch { if (token === turn) { stop(); error = msg('first-no-preview'); draw(); } }
     }
     function feedback() {
       if (!ready) return hint;
       const tune = Object.values(d.a.melody);
-      if (i===0) return 'You chose '+letters[tune[0]]+'. Try another letter or keep this one and find its rhythm.';
-      if (i===1) return 'You used '+tune.length+' spaces. Tap a lit space to leave a rest. Can you clap your rhythm?';
+      if (i===0) return msg('first-you-chose', { note: letters[tune[0]] });
+      if (i===1) return msg('first-you-used-spaces', { count: tune.length });
       if (i===2) return msg('first-try-humming-your-line-without-pressing');
       if (i===3 || i===4) {
         const at = i===3?0:split, n = d.a.chords[at], pitch = Object.entries(d.a.melody).find(([t])=>+t>=at && (i===4 || +t<split))?.[1];
         if (pitch==null) return msg('first-a-gap-in-the-tune-lets');
-        return 'The '+chordName(n)+' chord '+([0,2,4].includes((pitch-n+7)%7)?'shares '+letters[pitch]+' with your tune.':'leaves '+letters[pitch]+' outside the chord. Can you hear the tension?')+' Try Without chords.';
+        return msg('first-chord-and-tune', { chord: chordName(n), note: letters[pitch], shared: [0,2,4].includes((pitch-n+7)%7) ? 'yes' : 'no' });
       }
       if (i===5) {
         const [at,n]=Object.entries(d.a.bass)[0], m=d.a.melody[at];
-        return 'Your bass begins on '+letters[n]+(m==null?' in a gap in the melody.':' under '+letters[m]+' in the melody.')+' Compare with and without bass.';
+        return m==null ? msg('first-bass-in-a-gap', { note: letters[n] }) : msg('first-bass-under', { note: letters[n], tune: letters[m] });
       }
       if (i===7) return msg('first-listen-for-the-change-between-a');
       return hint;
@@ -172,12 +172,12 @@ root.S88First = function (el,g,reading) {
         button(d.returnA?msg('first-end-on-b'):msg('first-bring-a-back'),'return',()=>change(()=>{d.returnA=!d.returnA;})),
         h('label',null,msg('first-song-name'),h('input',{class:'pl-pick',value:d.name,placeholder:msg('first-my-song'),maxlength:40,oninput:e=>{d.name=e.target.value;save();}})));
     } else {
-      grid.append(row(b?'B':'Beat',taps.map(j=>h('b',null,j%2?'&':j/2+1))));
+      grid.append(row(b?'B':msg('first-beat-row'),taps.map(j=>h('b',null,j%2?'&':j/2+1))));
       if (b) grid.append(notesRow('A',d.a.melody),button(msg('first-copy-a-again'),'recopy',()=>change(()=>{d.b=structuredClone(d.a);})));
-      if (i === 1) grid.append(row('Play',taps.map(j=> pitch('Repeat',j,target.melody[0] ?? Object.values(target.melody)[0] ?? 0,target.melody))));
+      if (i === 1) grid.append(row(msg('first-play'),taps.map(j=> pitch(msg('first-repeat'),j,target.melody[0] ?? Object.values(target.melody)[0] ?? 0,target.melody))));
       else if (i === 2 || b || i === 5) {
-        if (i === 5) grid.append(notesRow(msg('first-tune'),target.melody),row('Root',taps.map(j=>h('span',null,letters[target.chords[j<split?0:split]]))));
-        const label=i===5?'Bass':'Tune';
+        if (i === 5) grid.append(notesRow(msg('first-tune'),target.melody),row(msg('first-root'),taps.map(j=>h('span',null,letters[target.chords[j<split?0:split]]))));
+        const label=i===5?msg('first-bass'):msg('first-tune');
         for (const n of range(7).reverse()) grid.append(row(letters[n],taps.map(j=>pitch(label,j,n,i===5?target.bass:target.melody))));
       } else if (i===3 || i===4) {
         grid.append(notesRow(msg('first-tune'),target.melody));
@@ -185,7 +185,7 @@ root.S88First = function (el,g,reading) {
         if (i===4) grid.append(h('p',null,msg('first-opening-chord', { value: chordName(target.chords[0]) })));
         grid.append(h('div',{class:'first-chords'},range(6).map(n=>button([h('strong',null,chordName(n)),h('small',null,[0,2,4].map(x=>letters[(n+x)%7]).join(' · '))],
           'chord-'+n,()=>{change(()=>{target.chords[at]=n;});hear();},target.chords[at]===n))));
-      } else if (style.triple) grid.append(row('Accent',taps.map(j=>button(letters[target.melody[j]]||'–','accent-'+j,()=>change(()=>toggle(target.accents,j,true)),!!target.accents[j],target.melody[j]==null))));
+      } else if (style.triple) grid.append(row(msg('first-accent'),taps.map(j=>button(letters[target.melody[j]]||'–','accent-'+j,()=>change(()=>toggle(target.accents,j,true)),!!target.accents[j],target.melody[j]==null))));
       else {
         grid.append(notesRow(msg('first-tune'),target.melody),notesRow(msg('first-bass'),target.bass));
         for (const pad of [0,1,3]) {

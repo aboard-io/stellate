@@ -8,6 +8,7 @@
 (function () {
 'use strict';
 const msg = window.S88L10n.t;
+const Units = window.S88Units;
 const M = window.S88, A = window.S88App, O = window.S88Ops, E = window.S88Edits, P = window.S88Plain, { h, icon, menu, fader } = P, knob = window.S88Controls.control;
 const S = () => M.song, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), INK = '#4d5358', DUCK = '#c02a45', LIT = '#4fe08a';
 const groups = () => S().groups || [], MOST = M.MAX_GROUPS || 4, busy = x => !!x && x.type !== 'OFF';
@@ -25,9 +26,9 @@ document.head.append(h('style', null, `
 `));
 
 /** a group's name: the one it was made with is just its number */
-const gname = (g, nice) => { const n = String((groups()[g] || {}).name || ''); return /^(SUB|GROUP) \d$/.test(n) || !n ? 'Group ' + (g + 1) : nice(n); };
+const gname = (g, nice) => { const n = String((groups()[g] || {}).name || ''); return /^(SUB|GROUP) \d$/.test(n) || !n ? msg('mixing-group', { index: g + 1 }) : nice(n); };
 /** what an effect hears another sound for */
-const HEARS = window.S88L10n.table(() => ({ 'NOISE GATE': msg('mixing-opened-by'), VOCODER: msg('mixing-speaks-with'), USER: msg('mixing-second-input') })), hears = x => HEARS[x.type] || 'Ducked by';
+const HEARS = window.S88L10n.table(() => ({ 'NOISE GATE': msg('mixing-opened-by'), VOCODER: msg('mixing-speaks-with'), USER: msg('mixing-second-input') })), hears = x => HEARS[x.type] || msg('mixing-ducked-by');
 
 window.S88Daw.plug('mix', g => {
   const { U, nice, color, act, edit, say, ask, paint, Z, D } = g, s = S(), n = s.tracks.length, gs = groups();
@@ -78,18 +79,18 @@ window.S88Daw.plug('mix', g => {
   }
   /** the shared effects in the order they feed one another */
   const shared = () => { const order = M.fxOrderOf(S()), on = order.map((k, i) => ({ k, i })).filter(q => busy((S().fx || [])[q.k])); if (on.length < 2) return [];
-    return [{ name: msg('mixer-order-of-the-shared-effects'), w: [4, 4, 5], body: () => chain(g, { list: on.map(q => ({ at: q.i, name: nice(S().fx[q.k].type), on: true })), id: 'fxo', c: '#0f8193', from: 'Sends', to: 'Song', move: (from, to) => act('fx.order', { from, to }) }),
+    return [{ name: msg('mixer-order-of-the-shared-effects'), w: [4, 4, 5], body: () => chain(g, { list: on.map(q => ({ at: q.i, name: nice(S().fx[q.k].type), on: true })), id: 'fxo', c: '#0f8193', from: msg('mixing-sends'), to: msg('app-song'), move: (from, to) => act('fx.order', { from, to }) }),
       list: on.filter(q => M.fxNext(S(), q.k) >= 0).map(q => g.K(msg('mixer-into', { name: nice(S().fx[q.k].type), name2: nice(S().fx[M.fxNext(S(), q.k)].type) }), ['fx', q.k, 'feed'], { def: 0, color: '#0f8193', shape: 'cap', icon: 'send', about: msg('mixer-how-much-of-it-goes-on') })) }]; };
   const some = shared(), where = { id: 'where', name: msg('mixer-where-it-goes'), sections: [{ w: [4, 5, 8], body: map }], more: some.length ? () => shared() : null, before: 'ret' };
 
   // ======================================================================= a group, as a channel
-  const EQ = window.S88L10n.table(() => ([[msg('mixing-low-cut'), 'cut'], [msg('mixing-low'), 'low'], [msg('mixing-middle'), 'mid'], [msg('mixing-middle-at'), 'midF'], [msg('mixing-high'), 'high']])), hz = v => v < 1000 ? Math.round(v) + ' Hz' : (v / 1000).toFixed(1) + ' kHz', full = e => Object.assign({}, A.EQ_DEF, M.EQ_MORE(), e);
-  const db = v => { const d = M.eqDb(v); return (d > 0 ? '+' : '') + d.toFixed(1) + ' dB'; }, says = { cut: v => v < 1 ? 'Off' : hz(M.eqLowHz(v)), midF: v => hz(M.eqMidHz(v)) };
+  const EQ = window.S88L10n.table(() => ([[msg('mixing-low-cut'), 'cut'], [msg('mixing-low'), 'low'], [msg('mixing-middle'), 'mid'], [msg('mixing-middle-at'), 'midF'], [msg('mixing-high'), 'high']])), hz = v => Units.hz(v), full = e => Object.assign({}, A.EQ_DEF, M.EQ_MORE(), e);
+  const db = v => Units.db(M.eqDb(v), { places: 1, sign: true }), says = { cut: v => v < 1 ? msg('mixer-off') : hz(M.eqLowHz(v)), midF: v => hz(M.eqMidHz(v)) };
   const curve = (e, W, H) => { const f = M.eqCurve(full(e)); let d = ''; for (let i = 0; i <= 80; ++i) d += (i ? 'L' : 'M') + (i / 80 * W).toFixed(1) + ' ' + (H / 2 - clamp(f(20 * 1000 ** (i / 80)), -18, 18) / 18 * (H / 2 - 3)).toFixed(1); return h('span', { class: 'eqpic', 'aria-hidden': 'true', html: `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><path d="M0 ${H / 2}H${W}" stroke="#c4cbcb"/><path d="${d}L${W} ${H / 2}L0 ${H / 2}Z" fill="${INK}" opacity=".16"/><path d="${d}" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/></svg>` }); };
   const add = (el, k) => menu(el, g.GOOD.flatMap(([head, l]) => [{ head }, ...l.filter(x => M.INSERT_TYPES.some(y => y.name === x)).map(x => ({ label: nice(x), go: () => act('insert.add', { g: k, type: x }) }))]), { label: msg('mixer-effects') });
   const channel = (q, k) => { const name = gname(k, nice), eqOn = !!q.eq && q.eq.on !== 0, who = S().tracks.map((tr, t) => ({ tr, t })).filter(x => (x.tr.out || 0) === k + 1), G = ['groups', k];
     const eqLamp = Z.lamp(msg('mixer-eq'), eqOn, LIT, { 'aria-label': msg('mixer-eq-2', { name }), 'data-k': 'geq' + k, onclick: () => { edit([O.set(G.concat('eq'), Object.assign(full(q.eq), { on: eqOn ? 0 : 1 }))], 'GROUP EQ'); if (!q.eq) { U.open.add('group' + k); paint(); } } });
-    return { id: 'group' + k, name, cls: 'strip', before: 'ret', title: h('button', { type: 'button', class: 'nm', 'aria-haspopup': 'menu', title: msg('mixer-rename-or-remove-it'), onclick: e => groupMenu(e.currentTarget, k) }, name, q.vca != null && q.vca !== 100 ? h('span', { class: 'ff-badge' }, msg('mixer-vca', { value: Math.round(q.vca) })) : null), sections: [{ w: [3, 3, 3], body: () => h('div', { class: 'ch mx-g' }, h('div', { class: 'fd' }, fader({ id: 'gfd' + k, song: 'groups.' + k + '.level', label: msg('mixer-level', { name }), value: q.level ?? 80, def: 80, color: INK, set: (v, id) => act('group.level', { g: k, value: v }, id), done: paint })),
+    return { id: 'group' + k, name, cls: 'strip', before: 'ret', title: h('button', { type: 'button', class: 'nm', 'aria-haspopup': 'menu', title: msg('mixer-rename-or-remove-it'), onclick: e => groupMenu(e.currentTarget, k) }, name, q.vca != null && q.vca !== 100 ? h('span', { class: 'ff-badge' }, msg('mixer-vca', { value: Units.percent(q.vca) })) : null), sections: [{ w: [3, 3, 3], body: () => h('div', { class: 'ch mx-g' }, h('div', { class: 'fd' }, fader({ id: 'gfd' + k, song: 'groups.' + k + '.level', label: msg('mixer-level', { name }), value: q.level ?? 80, def: 80, color: INK, set: (v, id) => act('group.level', { g: k, value: v }, id), done: paint })),
         h('div', { class: 'rt' }, knob({ id: 'gpan' + k, song: 'groups.' + k + '.pan', label: msg('mixer-place'), size: 'small', shape: 'dial', min: -100, max: 100, def: 0, mid: true, value: q.pan || 0, color: INK, format: g.panText, set: (v, id) => act('group.pan', { g: k, value: v }, id), done: paint }), h('div', { class: 'lamps' }, eqLamp, h('span', { class: 'ms' }, Z.lamp(msg('mixer-m'), q.mute, Z.LIGHT.mute, { 'aria-label': msg('mixer-mute-button', { name }), 'data-k': 'gm' + k, onclick: () => act('group.mute', { g: k }) }), Z.lamp(msg('mixer-s'), q.solo, Z.LIGHT.solo, { 'aria-label': msg('mixer-solo-button', { name }), 'data-k': 'gs' + k, onclick: () => act('group.solo', { g: k }) })))),
         h('div', { class: 'mx-in', role: 'group', 'aria-label': msg('mixer-in', { name }) }, who.length ? who.map(x => h('span', { style: { '--c': color(x.t) } }, nice(x.tr.name))) : h('p', null, msg('mixer-empty-drag-sounds-onto-it-in')))) }],
       more: () => [{ name: msg('mixer-eq'), of: name, off: !eqOn, w: [2, 3, 3], body: (W, H) => curve(q.eq, Math.round(W), Math.round(H)), list: EQ.map(([label, f]) => knob({ id: 'geq' + k + f, k: 'eq' + f, label, min: 0, max: 127, def: full(null)[f], value: full(q.eq)[f], mid: !says[f], hue: says[f] ? 'plain' : 'tone', shape: 'cap', color: INK, format: says[f] || db, set: (v, id) => act('group.eq', { g: k, band: f, value: v }, id + f), done: paint })) },
@@ -119,7 +120,7 @@ window.S88Daw.plug('effects', g => {
   const key = ({ x, at }) => { if (!A.hasKey(x)) return null; const a = { t, slot: at }, all = A.keyChoices(S(), a), now = A.keyIndex(S(), a, x);
     return h('label', { class: 'mx-key' + (now ? ' on' : '') }, hears(x), h('select', { class: 'pl-pick', 'data-k': 'key' + at, 'aria-label': nice(x.type) + ', ' + hears(x).toLowerCase(), onchange: e => act('insert.key', { t, slot: at, value: e.target.selectedIndex }) }, all.map((q, i) => h('option', { selected: i === now }, i ? q.label.split(': ').map(nice).join(', ') : q.label === 'NONE' ? msg('mixer-nothing') : msg('mixer-itself'))))); };
   const knobs = list.filter(q => A.keyed(q.x) && q.x.key >= 0);
-  return [{ id: 'order' + t, name: list.length > 1 ? msg('mixer-order') : msg('mixer-listens-to'), before: 'fx', sections: [{ w: [4, 5, 7], body: () => chain(g, { list: list.map(q => ({ at: q.at, name: nice(q.x.type), on: q.x.on !== 0, key: key(q) })), id: 'ord', c: color(t), from: nice(tr.name), to: 'Level', move: (from, to) => act('insert.move', { t, slot: from, to }) }) }],
-    more: knobs.length ? () => [{ name: msg('mixer-what-it-listens-for'), list: knobs.map(q => knob({ id: 'khp' + q.at, label: msg('mixer-ignores-bass', { name: nice(q.x.type) }), min: 0, max: 127, def: 0, value: q.x.keyHp || 0, hue: 'tone', shape: 'dial', color: color(t), format: v => v < 1 ? 'Off' : Math.round(M.eqCutHz ? M.eqCutHz(v) : v) + ' Hz', about: msg('mixer-it-takes-no-notice-of-what'), set: (v, id) => act('insert.keyHp', { t, slot: q.at, value: v }, id), done: g.paint })) }] : null }];
+  return [{ id: 'order' + t, name: list.length > 1 ? msg('mixer-order') : msg('mixer-listens-to'), before: 'fx', sections: [{ w: [4, 5, 7], body: () => chain(g, { list: list.map(q => ({ at: q.at, name: nice(q.x.type), on: q.x.on !== 0, key: key(q) })), id: 'ord', c: color(t), from: nice(tr.name), to: msg('mixing-level'), move: (from, to) => act('insert.move', { t, slot: from, to }) }) }],
+    more: knobs.length ? () => [{ name: msg('mixer-what-it-listens-for'), list: knobs.map(q => knob({ id: 'khp' + q.at, label: msg('mixer-ignores-bass', { name: nice(q.x.type) }), min: 0, max: 127, def: 0, value: q.x.keyHp || 0, hue: 'tone', shape: 'dial', color: color(t), format: v => v < 1 ? msg('mixer-off') : Units.hz(M.eqCutHz ? M.eqCutHz(v) : v), about: msg('mixer-it-takes-no-notice-of-what'), set: (v, id) => act('insert.keyHp', { t, slot: q.at, value: v }, id), done: g.paint })) }] : null }];
 });
 })();

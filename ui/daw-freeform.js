@@ -5,6 +5,7 @@
 (function () {
 'use strict';
 const msg = window.S88L10n.t;
+const Units = window.S88Units;
 const M = window.S88;
 const A = window.S88App;
 const C = window.S88C;
@@ -146,9 +147,9 @@ function markerMenu(el, atSec, paint) {
 }
 
 // ======================================================================= mastering loudness & correlation meters
-const fmtLufs = v => (typeof v === 'number' && Number.isFinite(v) && v > -69.5 ? v.toFixed(1) : '—');
-const fmtDb = v => (typeof v === 'number' && Number.isFinite(v) && v > -69.5 ? (v > 0 ? '+' : '') + v.toFixed(1) : '—');
-const fmtCorr = v => (typeof v === 'number' && Number.isFinite(v) ? (v > 0 ? '+' : '') + v.toFixed(2) : '—');
+const fmtLufs = v => (typeof v === 'number' && Number.isFinite(v) && v > -69.5 ? Units.number(v, { places: 1 }) : '—');
+const fmtDb = v => (typeof v === 'number' && Number.isFinite(v) && v > -69.5 ? Units.number(v, { places: 1, sign: true }) : '—');
+const fmtCorr = v => (typeof v === 'number' && Number.isFinite(v) ? Units.number(v, { places: 2, sign: true }) : '—');
 
 let meterRaf = 0;
 function updateMeters() {
@@ -217,8 +218,8 @@ function meterStrip() {
       h('span', { class: 'ff-corr', 'aria-hidden': 'true' }, h('em'), h('u', { 'data-ffb': 'corr' })),
       h('b', { class: 'ff-mval', 'data-ffm': 'corr' }, '—')),
     h('div', { class: 'ff-msrow' },
-      h('span', null, msg('freeform-mid'), h('b', { 'data-ffm': 'mid' }, '—'), msg('freeform-db')),
-      h('span', null, msg('freeform-side'), h('b', { 'data-ffm': 'side' }, '—'), msg('freeform-db'))),
+      h('span', null, msg('freeform-meter-mid'), h('b', { 'data-ffm': 'mid' }, '—')),
+      h('span', null, msg('freeform-meter-side'), h('b', { 'data-ffm': 'side' }, '—'))),
     h('p', { class: 'ff-mhint', 'data-ffm': 'hint', hidden: true }, msg('freeform-live-metering-awaits-wasm-rebuild')));
   queueMicrotask(updateMeters);
   startMeterLoop();
@@ -255,14 +256,14 @@ if (window.S88Daw && window.S88Daw.plug) {
               value: grp.vca ?? 100,
               color: '#4d5358',
               shape: 'cap',
-              format: v => Math.round(v) + '%',
+              format: v => Units.percent(v),
               set: (v, id) => g.act('group.vca', { g: k, value: v }, id),
               done: g.paint,
             }))) : h('p', { class: 'ff-mhint' }, msg('freeform-add-a-group-in-where-it')),
             h('div', { class: 'ff-busacts' },
               tr && h('label', { class: 'ff-inline' }, msg('freeform-track-vca'),
                 h('select', { class: 'pl-pick', 'aria-label': msg('freeform-track-vca-group'), onchange: e => g.act('track.vca', { t: g.U.t, value: +e.target.value }) },
-                  [h('option', { value: '0', selected: !(tr.vca | 0) }, msg('freeform-none')), ...gs.map((grp, k) => h('option', { value: String(k + 1), selected: (tr.vca | 0) === k + 1 }, grp.name || ('Group ' + (k + 1))))])),
+                  [h('option', { value: '0', selected: !(tr.vca | 0) }, msg('freeform-none')), ...gs.map((grp, k) => h('option', { value: String(k + 1), selected: (tr.vca | 0) === k + 1 }, grp.name || msg('mixing-group', { index: k + 1 })))])),
               h('span', { class: 'ff-businfo' }, msg('freeform-buses', { fxCount, maxFx })),
               fxCount < maxFx && h('button', { type: 'button', class: 'pl-b', onclick: () => g.act('fx.add', {}) }, icon('plus', 14), msg('freeform-add-send-bus'))),
             tr && fxCount > 0 && h('div', { class: 'ff-prewrap' }, Array.from({ length: fxCount }, (_, i) => h('button', {
@@ -328,7 +329,7 @@ if (window.S88Daw && window.S88Daw.plug) {
         const el = h('div', {
           class: 'ff-clip' + (idx === ci ? ' on' : '') + (cl.mute ? ' off' : ''),
           style: { left: xOf(cl.start).toFixed(1) + 'px', width: pxW.toFixed(1) + 'px', '--c': cl.color || c },
-          title: (cl.name || 'Clip') + ' · ' + FF.formatTime(cl.start, tb, s, fps),
+          title: msg('freeform-clip-at', { name: cl.name || msg('freeform-clip'), time: FF.formatTime(cl.start, tb, s, fps) }),
           onpointerdown: ev => {
             if (ev.button || ev.target.classList.contains('ff-edge')) return;
             ev.preventDefault();
@@ -355,7 +356,7 @@ if (window.S88Daw && window.S88Daw.plug) {
           },
         },
         cv,
-        h('span', { class: 'ff-clbl' }, cl.name || (tr.freeKind === 'AUDIO' ? 'Audio' : 'MIDI')),
+        h('span', { class: 'ff-clbl' }, cl.name || (tr.freeKind === 'AUDIO' ? msg('freeform-audio') : msg('freeform-midi'))),
         h('i', {
           class: 'ff-edge l',
           title: msg('freeform-trim-start-non-destructive-offset'),
@@ -444,7 +445,7 @@ if (window.S88Daw && window.S88Daw.plug) {
     const mods = [{
       id: 'ff-timeline',
       first: true,
-      name: (tr.freeKind === 'AUDIO' ? 'Free-Form Audio' : 'Free-Form MIDI') + ' · ' + timeBaseBadge(tb),
+      name: msg('freeform-heading', { kind: tr.freeKind === 'AUDIO' ? 'audio' : 'midi', base: timeBaseBadge(tb) }),
       sections: [{ w: [4, 6, 8], body: stripBody }],
     }];
 
@@ -478,7 +479,7 @@ if (window.S88Daw && window.S88Daw.plug) {
             type: 'button',
             class: 'ff-wpt',
             style: { left: clamp((p[0] / sel.dur) * 100, 0, 100) + '%', top: clamp((1 - p[1] / sel.dur) * 100, 0, 100) + '%' },
-            title: msg('freeform-double-click-to-remove', { value: p[0].toFixed(2), value2: p[1].toFixed(2) }),
+            title: msg('freeform-double-click-to-remove', { time: Units.number(p[0], { places: 2 }), plays: Units.number(p[1], { places: 2 }) }),
             ondblclick: ev => {
               ev.stopPropagation();
               const next = pts.filter((_, i) => i !== idx);
@@ -502,14 +503,14 @@ if (window.S88Daw && window.S88Daw.plug) {
           body: () => h('div', { class: 'ff-cset' },
             h('div', { class: 'ff-read' },
               h('span', null, msg('freeform-start', { time: FF.formatTime(sel.start, tb, s, fps) })),
-              h('span', null, msg('freeform-duration', { base: tb, value: sel.dur.toFixed(2) })),
-              h('span', null, msg('freeform-offset', { value: (sel.offset || 0).toFixed(2) }))),
+              h('span', null, msg('freeform-duration', { base: tb, value: Units.number(sel.dur, { places: 2 }) })),
+              h('span', null, msg('freeform-offset', { value: Units.number(sel.offset || 0, { places: 2 }) }))),
             h('div', { class: 'ff-crls' },
-              knob({ id: 'ff.gain', label: msg('freeform-gain'), min: -36, max: 18, step: 0.5, def: 0, mid: true, value: sel.gainDb || 0, color: c, shape: 'cap', format: v => (v > 0 ? '+' : '') + v.toFixed(1) + ' dB', set: (v, id) => setC('gainDb', v, id), done: g.paint }),
-              knob({ id: 'ff.rate', label: msg('freeform-rate'), min: 0.25, max: 4, step: 0.05, def: 1, value: sel.rate || 1, color: c, shape: 'cap', format: v => v.toFixed(2) + 'x', set: (v, id) => setC('rate', v, id), done: g.paint }),
-              knob({ id: 'ff.pitch', label: msg('freeform-pitch'), min: -24, max: 24, step: 0.5, def: 0, mid: true, value: sel.pitchSemi || 0, color: c, shape: 'cap', format: v => (v > 0 ? '+' : '') + v.toFixed(1) + ' st', set: (v, id) => setC('pitchSemi', v, id), done: g.paint }),
-              knob({ id: 'ff.fin', label: msg('freeform-fade-in'), min: 0, max: Math.max(0.1, sel.dur), step: 0.01, def: 0, value: sel.fadeIn || 0, color: c, shape: 'cap', format: v => v.toFixed(2), set: (v, id) => setC('fadeIn', v, id), done: g.paint }),
-              knob({ id: 'ff.fout', label: msg('freeform-fade-out'), min: 0, max: Math.max(0.1, sel.dur), step: 0.01, def: 0, value: sel.fadeOut || 0, color: c, shape: 'cap', format: v => v.toFixed(2), set: (v, id) => setC('fadeOut', v, id), done: g.paint })),
+              knob({ id: 'ff.gain', label: msg('freeform-gain'), min: -36, max: 18, step: 0.5, def: 0, mid: true, value: sel.gainDb || 0, color: c, shape: 'cap', format: v => Units.db(v, { places: 1, sign: true }), set: (v, id) => setC('gainDb', v, id), done: g.paint }),
+              knob({ id: 'ff.rate', label: msg('freeform-rate'), min: 0.25, max: 4, step: 0.05, def: 1, value: sel.rate || 1, color: c, shape: 'cap', format: v => msg('freeform-rate-times', { rate: Units.number(v, { places: 2 }) }), set: (v, id) => setC('rate', v, id), done: g.paint }),
+              knob({ id: 'ff.pitch', label: msg('freeform-pitch'), min: -24, max: 24, step: 0.5, def: 0, mid: true, value: sel.pitchSemi || 0, color: c, shape: 'cap', format: v => Units.semitones(v), set: (v, id) => setC('pitchSemi', v, id), done: g.paint }),
+              knob({ id: 'ff.fin', label: msg('freeform-fade-in'), min: 0, max: Math.max(0.1, sel.dur), step: 0.01, def: 0, value: sel.fadeIn || 0, color: c, shape: 'cap', format: v => Units.number(v, { places: 2 }), set: (v, id) => setC('fadeIn', v, id), done: g.paint }),
+              knob({ id: 'ff.fout', label: msg('freeform-fade-out'), min: 0, max: Math.max(0.1, sel.dur), step: 0.01, def: 0, value: sel.fadeOut || 0, color: c, shape: 'cap', format: v => Units.number(v, { places: 2 }), set: (v, id) => setC('fadeOut', v, id), done: g.paint })),
             h('div', { class: 'ff-busacts' },
               h('select', { class: 'pl-pick', 'aria-label': msg('freeform-fade-curve'), onchange: e => { setC('fadeCurve', e.target.value); g.paint(); } },
                 FF.FADE_CURVES.map(cv => h('option', { value: cv, selected: (sel.fadeCurve || 'EQUAL') === cv }, cv))),
@@ -551,7 +552,7 @@ if (window.S88Daw && window.S88Daw.plug) {
                   type: 'button',
                   class: 'ff-note' + (st.note === ni ? ' on' : ''),
                   style: { left: left.toFixed(2) + '%', width: nw.toFixed(2) + '%', top: top.toFixed(2) + '%', '--c': c },
-                  title: msg('freeform-remove-note', { note: M.noteName ? M.noteName(n.pitch) : n.pitch, time: n.t.toFixed(2) }),
+                  title: msg('freeform-remove-note', { note: M.noteName ? M.noteName(n.pitch) : n.pitch, time: Units.number(n.t, { places: 2 }) }),
                   onclick: ev => { ev.stopPropagation(); st.note = ni; g.paint(); },
                   ondblclick: ev => { ev.stopPropagation(); C.exec('free.noteRemove', { t, id: sel.id, i: ni }); g.paint(); },
                 }));

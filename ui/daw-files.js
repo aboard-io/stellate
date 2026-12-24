@@ -61,7 +61,8 @@ function placeAt(g, px, py) {
   const bar = Math.min(g.bars() - 1, Math.floor(x / W.BAR)), top = t >= 0 ? W.rowY[t] : Math.max(W.H, 0); return { kind: 'row', t: row, bar, box: boxOf({ x: bar * W.BAR, y: top, w: W.BAR, h: W.CH }) };
 }
 const cardName = (g, at) => at.kind === 'pad' ? g.padsOf(S().tracks[at.t])[at.pad] : g.nice(S().tracks[at.t].name);
-const says = (g, at) => at.kind === 'pad' ? cardName(g, at) + ', as its sample' : at.kind === 'sound' ? cardName(g, at) + ' plays it' : 'Bar ' + (at.bar + 1) + ', ' + (at.t >= 0 ? g.nice(S().tracks[at.t].name) : 'a new row');
+const says = (g, at) => at.kind === 'pad' ? msg('files-drop-on-pad', { name: cardName(g, at) }) : at.kind === 'sound' ? msg('files-drop-on-sound', { name: cardName(g, at) })
+  : at.t >= 0 ? msg('files-drop-in-row', { bar: at.bar + 1, name: g.nice(S().tracks[at.t].name) }) : msg('files-drop-new-row', { bar: at.bar + 1 });
 const list = language.list;
 /** SOUNDS put at a place, and what was done said. True when one went on a row */
 async function land(g, files, at) {
@@ -72,7 +73,7 @@ async function land(g, files, at) {
     if (!card) got.push([f, await TK.fromFile(f)]);
     else { const i = await M.importSample(await f.arrayBuffer(), plain(f).slice(0, 24)); if (!(i >= 0) || !M.samples[i]) throw new Error(); got.push([f, M.samples[i].name]); }
   } catch (e) { bad.push(f.name); }
-  const no = bad.length ? 'Stellate can\u2019t read ' + list(bad) : ''; if (!got.length) { g.say(no); return false; } if (S().id !== song) return false;
+  const no = bad.length ? msg('files-cannot-read', { files: list(bad) }) : ''; if (!got.length) { g.say(no); return false; } if (S().id !== song) return false;
   const from = Doc.history.length; let done = 0, t = at.t, said = ''; Doc.seal(); Doc.begin();
   try {
     if (card) got.forEach(([, group], i) => {
@@ -87,8 +88,10 @@ async function land(g, files, at) {
       g.U.t = t;
     }
   } finally { Doc.end(); Doc.collapse(from, card ? 'USE SAMPLE' : 'ADD AUDIO'); }
-  const names = list(got.slice(0, done).map(([f]) => plain(f))); if (done) said = at.kind === 'row' ? names + ' starts at bar ' + (at.bar + 1) : at.kind === 'pad' ? names + ' is on ' + list(got.slice(0, done).map((_, i) => g.padsOf(S().tracks[t])[at.pad + i])) : cardName(g, at) + ' plays ' + names;
-  g.paint(); g.say([said, no].filter(Boolean).join('. ')); if (done && card) g.hearSoon(t, at.kind === 'pad' ? at.pad : undefined); return !!done && !card;
+  const names = list(got.slice(0, done).map(([f]) => plain(f))); if (done) said = at.kind === 'row' ? msg('files-dropped-in-row', { files: names, count: done, bar: at.bar + 1 })
+    : at.kind === 'pad' ? msg('files-dropped-on-pads', { files: names, count: done, pads: list(got.slice(0, done).map((_, i) => g.padsOf(S().tracks[t])[at.pad + i])) })
+      : msg('files-dropped-on-sound', { files: names, name: cardName(g, at) });
+  g.paint(); g.say(said && no ? msg('app-two-sentences', { first: said, second: no }) : said || no); if (done && card) g.hearSoon(t, at.kind === 'pad' ? at.pad : undefined); return !!done && !card;
 }
 // ---- the mark, while a file is held over the page
 let mark = null;

@@ -8,7 +8,7 @@ decks-b-is-ahead-of-a-hold = B is ahead of A. Hold it back.
 decks-b-is-behind-a-push-it = B is behind A. Push it on.
 decks-back-to-cue = Back to cue
 decks-between-the-decks = Between the decks
-decks-bpm-of = { $value } { -bpm }, { $time } of { $time2 }
+decks-bpm-of = { $tempo } { -bpm }, { $time } of { $length }
 decks-choose-a-song = Choose a song
 decks-crossfader = Crossfader
 decks-deck = Deck { $value }
@@ -30,6 +30,7 @@ decks-match-tempo = Match tempo
 decks-match-the-tempo-of-the-other = Match the tempo of the other deck, then play it on the first beat
     of a bar.
 decks-middle = Middle
+decks-off = Off
 decks-place-in-the-song-deck = Place in the song, deck { $value }
 decks-play-deck = Play deck { $deck }
 decks-play-one-song-match-the-other = Play one song, match the other to it, then slide across. The A and
@@ -39,6 +40,7 @@ decks-playing-starts-from-here-and-comes = Playing starts from here, and comes b
 decks-press-play-on-a-deck = Press play on a deck.
 decks-press-to-go-there = Press to go there
 decks-push-it-on-a-little = Push it on a little
+decks-put-a-song-on-each = Put a song on each deck.
 decks-set-cue = Set cue
 decks-songs-by-tempo = Songs, by tempo
 decks-speed = Speed
@@ -55,7 +57,6 @@ decks-yours = Yours
 
 ## Playing
 
-playing-1-bar = 1 bar
 playing-a-click-on-every-beat = A click on every beat
 playing-as-it-records = As it records
 playing-backwards = Backwards
@@ -67,6 +68,8 @@ playing-control-half-as-long = Half as long
 playing-control-twice-as-long = Twice as long
 playing-drums = Drums
 playing-for = For
+# The loop is as long as what was sung or played into it.
+playing-free-length = Free
 playing-goes-with-the-song = Goes with the song
 playing-how-far-a-recorded-note-is = How far a recorded note is moved to the nearest step
 playing-how-it-plays = How it plays
@@ -101,6 +104,9 @@ playing-redo = Redo
 playing-start-the-song-s-parts-by = Start the song’s parts by hand, and mix them
 playing-stop = Stop
 playing-straighten = Straighten
+playing-tape-room = Tape
+# "Heads" are the magnetic heads of a tape machine.
+playing-tape-room-about = A loop of tape, a magnet and four heads
 playing-teach-knobs = Teach knobs
 playing-this-part-has-no-room-for = This part has no room for more notes
 playing-touch-a-knob-on-the-page = Touch a knob on the page, then move one on your MIDI controller. It

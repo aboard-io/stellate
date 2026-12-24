@@ -8,6 +8,8 @@ import { inventory } from './l10n-scan.mjs';
 import { build, resources } from './l10n-build.mjs';
 
 const baseline = new URL('l10n-known.txt', import.meta.url);
+// text that looks like words and is not to be translated: names, marks kept in a song, keys
+const data = new URL('l10n-data.txt', import.meta.url);
 const lines = text => text.split('\n').filter(Boolean);
 const problem = reason => {
   console.error(reason);
@@ -151,7 +153,10 @@ async function run(command) {
   }
   const old = lines(fs.readFileSync(baseline, 'utf8'));
   checkGrowth(old);
-  for (const [key, n] of compare(old, known(found))) {
+  const kept = new Set(lines(fs.readFileSync(data, 'utf8')).filter(l => !l.startsWith('#')));
+  const now = known(found);
+  for (const key of kept) if (!now.includes(key)) problem('Remove from data list ' + key);
+  for (const [key, n] of compare(old, now.filter(key => !kept.has(key)))) {
     problem((n > 0 ? 'New text ' : 'Remove from known list ') + key);
   }
   build(true);

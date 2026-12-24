@@ -5,6 +5,7 @@
 (function () {
 'use strict';
 const msg = window.S88L10n.t;
+const Units = window.S88Units;
 const M = window.S88, A = window.S88App, C = window.S88C, L = window.S88L, P = window.S88Plain, SI = window.S88SynthIcons, F = window.S88SurfaceFolders, { h, icon } = P;
 const GREY = '#4d5358', INK = '#1c1e21', MS = 0.28, HTM = 107;
 // the rooms that are for the whole song (ui/rooms.js), each with what it is for
@@ -27,7 +28,7 @@ function tab(body, name, t) { const was = [U.tab, U.shut, U.t]; U.tab = name; U.
 function songCard(body) {
   const s = S(), G = g.G, go = q => () => { if (q.go) q.go(); }, items = window.S88DawFiles.items(g, body).filter(q => q && q.label && !q.omitOnMap);
   body.append(h('div', { class: 'songcard' }, h('div', { class: 'kn' }, h('label', { class: 'fld' }, h('input', { class: 'pl-in', 'aria-label': msg('surface-land-song-name'), value: nice(s.name), maxlength: 24, onchange: e => e.target.value.trim() && g.edit([window.S88Ops.set(['name'], e.target.value.trim())], 'RENAME SONG') }), h('b', null, msg('surface-land-name'))),
-    g.K(msg('surface-land-tempo'), ['bpm'], { min: 50, max: 200, def: 120, color: INK, format: v => msg('app-bpm', { n: Math.round(v) }) }), g.K(msg('surface-land-swing'), ['swing'], { min: 50, max: 75, def: 50, color: INK, format: v => Math.round(v) + '%' }), G.pick(msg('surface-land-key'), M.NOTE_NAMES, s.key || 0, i => C.exec('song.modulate', { key: i, scale: S().scale })), G.pick(msg('surface-land-scale'), M.SCALE_NAMES, M.SCALE_NAMES.indexOf(s.scale), i => C.exec('song.modulate', { key: S().key || 0, scale: M.SCALE_NAMES[i] }))),
+    g.K(msg('surface-land-tempo'), ['bpm'], { min: 50, max: 200, def: 120, color: INK, format: v => msg('app-bpm', { n: Math.round(v) }) }), g.K(msg('surface-land-swing'), ['swing'], { min: 50, max: 75, def: 50, color: INK, format: v => Units.percent(v) }), G.pick(msg('surface-land-key'), M.NOTE_NAMES, s.key || 0, i => C.exec('song.modulate', { key: i, scale: S().scale })), G.pick(msg('surface-land-scale'), M.SCALE_NAMES, M.SCALE_NAMES.indexOf(s.scale), i => C.exec('song.modulate', { key: S().key || 0, scale: M.SCALE_NAMES[i] }))),
   h('div', { class: 'acts' }, items.map(q => h('button', { type: 'button', class: 'pl-b', title: q.note || null, onclick: go(q) }, q.label.replace('\u2026', ''))))));
 }
 return function land(w) {
