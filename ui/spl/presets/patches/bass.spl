@@ -300,7 +300,7 @@ push(presets, patch({
   },
 }))
 
-# Two filters with the drive between them (docs/SURGE.md, lesson 6): the first chooses what is bent, the second tames it.
+# Two filters with the drive between them (docs/SIGNAL-CHAIN.md, the voice): the first chooses what is bent, the second tames it.
 push(presets, patch({
   name: "Throat bass", cat: "Bass", group: "Synth bass", tags: ["held"],
   about: "A band of a saw driven hard, then closed down again, so it growls low in the throat.",

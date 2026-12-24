@@ -253,7 +253,7 @@ std::vector<DestDef> build() {
         static const float DR[4] = { 24, 127, 100, 100 };
         for (int q = 0; q < 4; ++q) put({ "", "", DS_TRACK, DC_LIN, -DR[q], DR[q], F_T_PADDRUM, 0, q, 0, false, "DRUMS" }, "PAD " + std::to_string(k + 1) + " " + DP[q], "PADS", k, 0);
     }
-    // the second filter (docs/SURGE.md; appended, the indexes above hold)
+    // the second filter (docs/SIGNAL-CHAIN.md; appended, the indexes above hold)
     put({ "", "", DS_VOICE, DC_LIN, 0, 127, F_CUT2, 0, 0, 0, false, "FILTER2" }, "FILTER 2 CUTOFF", "FILTER", 0, 0);
     put({ "", "", DS_VOICE, DC_LIN, 0, 127, F_RES2, 0, 0, 0, false, "FILTER2" }, "FILTER 2 RESONANCE", "FILTER", 0, 0);
     put({ "", "", DS_VOICE, DC_LIN, -127, 127, F_FENV2, 0, 0, 0, false, "FILTER2" }, "FILTER 2 ENV", "FILTER", 0, 0);

@@ -1142,7 +1142,7 @@ M.cubeOps = p => {
 };
 M.patch = o => {
   /** @type {Patch} */ const p = /** @type {any} */ (Object.assign({ name: 'INIT', algo: 11, filter: 1, cut: 110, res: 10, drive: 0, grit: 0, keytrack: 30, fenv: 0,
-    filter2: 0, cut2: 127, res2: 0, fenv2: 0, fshape2: 64, push: 0, // (the second filter, after the drive: docs/SURGE.md)
+    filter2: 0, cut2: 127, res2: 0, fenv2: 0, fshape2: 64, push: 0, // (the second filter, after the drive: docs/SIGNAL-CHAIN.md)
     menv: env(5, 300, 0, 300), glide: 0, glideMode: 0, keep: 0, priority: 0, again: 0, voices: 0, accent: 50, panMode: 0, width: 30, bits: 16, rate: 0, law: 0, crush: 0, age: 0, level: 90, gain: 0, note: 60, choke: 0, slop: 15, player: 0, handling: 50, micPair: 0, micLX: 27, micLY: 62, micRX: 73, micRY: 62, micHeight: 32, micPattern: 1, fshape: 64, board: 0, sympathy: 0, hammerNoise: 0,
     speech: { rate: 100, size: 100, vib: 30, glide: 35 } }, o));
   p.ops = (o && o.ops || []).map(M.op); while (p.ops.length < 4) p.ops.push(M.op({}));
