@@ -64,9 +64,21 @@ const WHY = 'The film has no such scene', MUSIC = 'This film follows the music: 
 const base = { args: { i: 'int', from: 'obj?' }, writes: ['film', 'scenes.*.picture', 'sections.*.picture'], when: has, whyNot: WHY, gen: () => ({ i: 0 }) };
 const thing = { ...base, args: { i: 'int', id: 'any', from: 'obj?' }, when: hasThing, whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (has(c, a) ? 'Choose a thing in the scene first' : WHY), needs: () => /** @type {[string, CommandArgs]} */ (['film.put', { i: 0, thing: { kind: 'TEXT', name: 'Words', text: 'HELLO', layer: 0 } }]),
   gen: (/** @type {CommandCtx} */ c) => (things(shotAt(c.s, {}, 0)).length ? { i: 0, id: 0 } : null) };
-const CHANGE = ['mode', 'beats', 'soft', 'border', 'bcol', 'angle', 'rev', 'amount', 'seed'], SCENE = ['name', 'bg', 'color', 'bars'];
+const CHANGE = ['mode', 'beats', 'soft', 'border', 'bcol', 'angle', 'rev', 'amount', 'seed', 'set'], SCENE = ['name', 'bg', 'color', 'bars'];
 const only = (/** @type {any} */ set, /** @type {string[]} */ list) => !!set && Object.keys(set).length > 0 && Object.keys(set).every(k => list.includes(k));
 
+/** A glitch wipe's own settings, by name. The library of wipes is not in the core, so what each can be is not known here:
+ * only that a song can keep it, a number or a word @param {any} set */
+const wipeSet = set => set === undefined || (!!set && typeof set === 'object' && !Array.isArray(set) &&
+  Object.values(set).every(v => (typeof v === 'number' ? Number.isFinite(v) : typeof v === 'string' && v.length <= 32)));
+/** the change a scene comes in with, and what is set over it @param {any} was @param {any} set */
+const changed = (was, set) => {
+  const n = { ...copy(was), ...copy(set) };
+  // Another wipe has other settings: those of the last one do not go on to it.
+  const own = { ...(n.mode === was.mode ? was.set : null), ...set.set };
+  if (Object.keys(own).length) n.set = own; else delete n.set;
+  return n;
+};
 /** how many beats a scene has @param {Song} s @param {CommandArgs} a */
 const beatsOf = (s, a) => {
   const sec = linked(s) && s.sections[a.i];
@@ -121,8 +133,8 @@ C.defs('vid', [
       const ops = Object.keys(set).length || !link ? put(c, a, n) : [];
       return name != null && link ? ops.concat(O.set(['scenes', E.sceneIndex(c.s, c.s.sections[a.i].scene), 'name'], String(name).slice(0, 16))) : ops;
     } },
-  { ...base, id: 'film.change', args: { ...base.args, set: 'obj' }, writes: ['film', 'sections.*.entrance'], label: 'HOW IT COMES IN', short: 'CHANGE', noIcon: 'its picture', when: (c, a) => has(c, a) && only(a.set, CHANGE), whyNot: (c, a) => has(c, a) ? 'A change has ' + CHANGE.join(', ') : WHY, tip: 'The change a scene comes in with: its kind (mode), the beats it takes, its soft edge, its line (border, bcol), its angle, and whether it goes backward (rev)', gen: (c, r) => ({ i: 0, set: { mode: r() < 0.5 ? 'CROSSFADE' : 'CUT', beats: 1 + Math.floor(r() * 4) } }),
-    run: (c, a) => { const x = shotAt(c.s, a), sec = linked(c.s) && c.s.sections[a.i], n = { ...copy((sec && sec.entrance) || x.trans || plain(a.i).trans), ...a.set }; return sec ? [O.set(['sections', a.i, 'entrance'], n)] : put(c, a, { ...copy(x), trans: n }); } },
+  { ...base, id: 'film.change', args: { ...base.args, set: 'obj' }, writes: ['film', 'sections.*.entrance'], label: 'HOW IT COMES IN', short: 'CHANGE', noIcon: 'its picture', when: (c, a) => has(c, a) && only(a.set, CHANGE) && wipeSet(a.set.set), whyNot: (c, a) => !has(c, a) ? WHY : only(a.set, CHANGE) ? 'A wipe\'s own settings (set) are numbers and words, by name' : 'A change has ' + CHANGE.join(', '), tip: 'The change a scene comes in with: its kind (mode), the beats it takes, its soft edge, its line (border, bcol), its angle, whether it goes backward (rev), and a glitch wipe\'s own settings (set)', gen: (c, r) => ({ i: 0, set: { mode: r() < 0.5 ? 'CROSSFADE' : 'CUT', beats: 1 + Math.floor(r() * 4) } }),
+    run: (c, a) => { const x = shotAt(c.s, a), sec = linked(c.s) && c.s.sections[a.i], n = changed((sec && sec.entrance) || x.trans || plain(a.i).trans, a.set); return sec ? [O.set(['sections', a.i, 'entrance'], n)] : put(c, a, { ...copy(x), trans: n }); } },
   { ...base, id: 'film.own', args: { ...base.args, on: 'bool?' }, writes: ['sections.*.picture'], label: 'THIS TIME ONLY', short: 'ONCE', icon: 'scoreUnlink', when: (c, a) => linked(c.s) && has(c, a), whyNot: c => linked(c.s) ? WHY : 'This is for a film that follows the music', needs: c => c.s.sections.length ? ['film.link', {}] : null, on: (c, a) => linked(c.s) && !!(c.s.sections[a.i] || {}).picture, tip: 'A picture for this section alone, begun from the one its scene has. Again: the scene\'s picture', gen: c => linked(c.s) ? { i: 0 } : null,
     run: (c, a) => { const was = !!c.s.sections[a.i].picture, on = a.on == null ? !was : a.on; return on === was ? [] : [O.set(['sections', a.i, 'picture'], on ? copy(shotAt(c.s, a)) : null)]; } },
   { ...base, id: 'film.layer', args: { ...base.args, layer: 'int', on: 'bool?' }, label: 'SHOW A LAYER', short: 'LAYER', icon: 'layers', when: (c, a) => has(c, a) && a.layer >= 0 && a.layer < LAYERS, whyNot: (c, a) => has(c, a) ? 'A scene has four layers, 0 at the front' : WHY, on: (c, a) => !((((shotAt(c.s, a) || {}).layers || [])[a.layer] || {}).mute), tip: 'Show or hide everything on one of a scene\'s four layers', gen: (c, r) => ({ i: 0, layer: Math.floor(r() * LAYERS) }),

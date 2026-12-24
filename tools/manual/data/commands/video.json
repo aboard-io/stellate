@@ -1777,7 +1777,7 @@
   "film.change": {
    "about": "Sets how a scene comes in: the kind of change, how many beats it takes, the soft edge of a wipe, its line, its angle and its direction.",
    "args": {
-    "set": "The change: `mode` such as `\"CUT\"` or `\"CROSSFADE\"`, `beats`, `soft`, `border`, `bcol`, `angle`, `rev` and `amount`."
+    "set": "The change: `mode` such as `\"CUT\"` or `\"CROSSFADE\"`, `beats`, `soft`, `border`, `bcol`, `angle`, `rev`, `amount` and `set`, a glitch wipe's own settings, such as `{floor:8}`."
    },
    "changes": "the film; for a film that follows the music, the entrance of the section",
    "example": "film.load film={scenes:[{name:\"INTRO\",bars:4},{name:\"VERSE\",bars:8}]}\nfilm.change i=1 set={mode:\"CROSSFADE\", beats:4}\nsay song.film.scenes[1].trans",
