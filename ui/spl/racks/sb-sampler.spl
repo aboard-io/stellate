@@ -1,25 +1,60 @@
-# SYNTHBOOK V.22 — DIGITAL SAMPLER / FAIRLIGHT & EMULATOR (1979-1988)
-# Harmonic sample core pushed through S&H bit-rate clock crunch & warm analog filter.
+# SYNTHBOOK V.22 — LIGHT-PEN SAMPLER (1979 to 1988)
+# The drawn wave is its first eleven harmonics, a sine and a cosine of each: the page works them out from the 24 points and sets
+# them here. Then the converter: five bits, and a sample clock that can be run down until it whistles; and the filter.
 # @icon studioEast
-# @title Digital Sampler
-# @about Hand-drawn 1979-1988 light-pen waveform sampler & Page-R steps.
+# @title Light-Pen Sampler
+# @about A drawn wave, a slow sample clock and a filter.
 use "east"
 
 track.select t=1
-let r = rack("SAMPLER")
+let r = rack("LIGHT-PEN SAMPLER")
 style(r, "east")
-let src = oscillator(r, "SAMPLE", 1)
-let sh = samplehold(r, "8BIT CLOCK", 12, 0.28)
-let vcf = ladder(r, "ANALOG LP")
-let env = adsr(r, "LOOP ENV", 6, 420, 0.56)
-let vca = amp(r, "VCA")
-patch(src.saw, vcf.input)
-patch(sh.out, vcf.cv2)
+let m = module(r, "WAVE BUFFER")
+let sum = ""
+for k in range(1, 12)
+  for q in [["s", ""], ["c", " + 0.25"]]
+    let w = formula(m, "w" + q[0] + str(k), "sine(A * " + str(k) + q[1] + ")", {})
+    let g = node(m, q[0] + str(k), "GAIN", {}, {}, {amt: upper(q[0]) + str(k)})
+    patch(r.keys, jack(w, 0))
+    wire(w, g, 0)
+    set(g, "amt", 0)
+    if sum == ""
+      sum = g
+    else
+      let a = node(m, "a" + q[0] + str(k), "ADD", {}, {}, {})
+      wire(sum, a, 0)
+      wire(g, a, 1)
+      sum = a
+    end
+  end
+end
+set("wavebuffer.s1", "amt", 0.7)
+set("wavebuffer.s2", "amt", 0.35)
+set("wavebuffer.s3", "amt", 0.23)
+let out = node(m, "out", "GAIN", {}, {out: "OUT"}, {})
+wire(sum, out, 0)
+let c = module(r, "CONVERTER")
+let hz = node(c, "clock", "HERTZ", {}, {}, {hz: "CLOCK"})
+let ph = node(c, "ph", "RAMP", {}, {}, {})
+let sh = node(c, "sh", "SH", {in: "IN"}, {}, {})
+let bits = formula(c, "bits", "floor(A * 16 + 0.5) / 16", {out: "OUT"})
+set(hz, "hz", 9000)
+wire(hz, ph, 0)
+wire(ph, sh, 1)
+wire(sh, bits, 0)
+let vcf = ladder(r, "LPF")
+let env = adsr(r, "ENVELOPE", 2, 260, 0.12)
+let vca = amp(r, "OUTPUT")
+set("lpf.cut", "b", 14)
+set("lpf.a1", "b", 8)
+set("envelope.r", "v", 160)
+patch(jack(out, 0), jack(sh, 0))
+patch(jack(bits, 0), vcf.input)
 patch(env.out, vcf.cv1)
 patch(vcf.out, vca.input)
 patch(env.out, vca.cv)
 patch(vca.out, r.out)
-play(r, 1000)
-patch.value key="gain" value=-1.50
+play(r, 1200)
+patch.value key="gain" value=0.00
 pattern.len value=16
-note.add notes=[{s: 0, n: 48, l: 4, v: 108}, {s: 4, n: 55, l: 4, v: 102}, {s: 8, n: 51, l: 4, v: 106}, {s: 12, n: 58, l: 4, v: 104}]
+note.add notes=[{s: 0, n: 48, l: 2, v: 100}, {s: 3, n: 48, l: 2, v: 100}, {s: 6, n: 48, l: 2, v: 100}, {s: 8, n: 48, l: 2, v: 100}, {s: 12, n: 48, l: 2, v: 100}, {s: 14, n: 48, l: 2, v: 100}]

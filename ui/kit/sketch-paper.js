@@ -352,6 +352,8 @@ function createSplHost(opts) {
   let mounted = null; // { track, design, name, nodes, cost }
   let pendingEdits = new Map();
   let flushTimer = 0;
+  let press = ''; // the press of the pointer a change is made in: a turn of a knob is one step of undo
+  const pressNow = () => { const g = root.S88Host && root.S88Host.gesture; return (press = String((g && g()) || '')); };
 
   const S88 = () => root.S88;
   const R = () => root.S88Racks;
@@ -425,15 +427,22 @@ function createSplHost(opts) {
     for (const { nodeKey, param, value } of pendingEdits.values()) {
       const n = resolveNode(g, nodeKey);
       if (!n) continue;
-      R().param(g, n.id, param, value);
+      R().param(g, root.S88Micro.NODES, { id: n.id, name: param, value });
       changed = true;
     }
+    const names = [...pendingEdits.keys()].join(); // (a knob's turn is one step of undo, and the next knob's another)
     pendingEdits.clear();
     if (!changed) return;
     const res = R().editOps(S88().song, cur.at, g, { quick: true, gain: true });
     if (!res.error && res.ops && res.ops.length) {
-      change(res.ops, title + ' param', 'sketch ' + track);
+      change(res.ops, title + ' param', 'sketch ' + track + ' ' + names + press);
     }
+  }
+
+  /** a knob on a macro set: the hosts take its value as they show it, a percentage for 0 to 1 */
+  function macroOps(song, key, value) {
+    const p = H().params(song, track).find((x) => x.key === key);
+    return (p && H().setOps(song, track, key, value * p.scale).ops) || [];
   }
 
   function setParam(nodeKey, param, value) {
@@ -444,12 +453,11 @@ function createSplHost(opts) {
     const fullKey = node.id + '.' + param;
     const isRidden = (cur.entry.graph.moves || []).some((m) => m.node === node.id && m.param === param);
     if (isRidden && H()) {
-      const r = H().setOps(S88().song, track, fullKey, value);
-      if (r && r.ops && r.ops.length) {
-        change(r.ops, title + ' ' + param, 'sketch-fast ' + track + ' ' + fullKey);
-      }
+      const ops = macroOps(S88().song, fullKey, value);
+      if (ops.length) change(ops, title + ' ' + param, 'sketch-fast ' + track + ' ' + fullKey + pressNow());
       return true;
     }
+    pressNow();
     pendingEdits.set(fullKey, { nodeKey: node.id, param, value });
     if (!flushTimer) flushTimer = root.setTimeout(flushEdits, 60);
     return true;
@@ -461,17 +469,21 @@ function createSplHost(opts) {
     if (flushTimer) { root.clearTimeout(flushTimer); flushTimer = 0; }
     pendingEdits.clear();
     const g = clone(cur.entry.graph);
-    const fastOps = [];
+    // (the macros are one list on the track: each is set over the last, or only the last of them would be)
+    const fastOps = new Map(), song = { ...S88().song, tracks: S88().song.tracks.slice() };
+    song.tracks[track] = clone(song.tracks[track]);
     let dirtyGraph = false;
     for (const [nodeKey, param, value] of entries) {
       const node = resolveNode(g, nodeKey);
       if (!node) continue;
       const isRidden = (cur.entry.graph.moves || []).some((m) => m.node === node.id && m.param === param);
       if (isRidden && H()) {
-        const r = H().setOps(S88().song, track, node.id + '.' + param, value);
-        if (r && r.ops && r.ops.length) fastOps.push(...r.ops);
+        for (const op of macroOps(song, node.id + '.' + param, value)) {
+          fastOps.set(op.path.join('/'), op);
+          op.path.slice(2, -1).reduce((x, k) => x[k], song.tracks[track])[op.path[op.path.length - 1]] = clone(op.value);
+        }
       } else {
-        R().param(g, node.id, param, value);
+        R().param(g, root.S88Micro.NODES, { id: node.id, name: param, value });
         dirtyGraph = true;
       }
     }
@@ -480,7 +492,7 @@ function createSplHost(opts) {
       const res = R().editOps(S88().song, cur.at, g, { quick: true, gain: true });
       if (!res.error && res.ops && res.ops.length) ops.push(...res.ops);
     }
-    if (fastOps.length) ops.push(...fastOps);
+    ops.push(...fastOps.values());
     if (ops.length) change(ops, title + ' preset');
     return ops.length > 0;
   }
@@ -687,14 +699,14 @@ function compilePage(spec, state) {
       }
       parts.push(`<g class="sb-plot">${frame}${slices}<path class="sb-curve" data-sb-plot="wavestack" data-x="${x}" data-y="${y}" data-w="${w}" data-h="${h}" d="M ${x + 18} ${y + h - 16} L ${x + w - 24} ${y + h - 16}" stroke="${esc(pl.color || '#1d6bff')}"/></g>`);
     } else if (kind === 'fmalgo') {
-      // Hand-drawn 6-op FM algorithm block diagram (lines connecting ops 1..6)
+      // Hand-drawn FM algorithm 5: three pairs, each even operator pushing the odd one under it, 6 pushing itself too
       const ops = [
-        { id: 6, x: x + w * 0.24, y: y + 26 },
-        { id: 5, x: x + w * 0.52, y: y + 26 },
-        { id: 4, x: x + w * 0.80, y: y + 26 },
-        { id: 3, x: x + w * 0.24, y: y + h - 28 },
-        { id: 2, x: x + w * 0.52, y: y + h - 28 },
-        { id: 1, x: x + w * 0.80, y: y + h - 28 },
+        { id: 2, x: x + w * 0.24, y: y + 26 },
+        { id: 4, x: x + w * 0.52, y: y + 26 },
+        { id: 6, x: x + w * 0.80, y: y + 26 },
+        { id: 1, x: x + w * 0.24, y: y + h - 28 },
+        { id: 3, x: x + w * 0.52, y: y + h - 28 },
+        { id: 5, x: x + w * 0.80, y: y + h - 28 },
       ];
       let diag = '';
       diag += arrowSvg(ops[0].x, ops[0].y + 14, ops[0].x, y + h * 0.5, ops[3].x, ops[3].y - 16, '#1d6bff', 901);
@@ -866,7 +878,7 @@ function compilePage(spec, state) {
     parts.push(`<g class="sb-ribbon" data-sb-ribbon="1" data-x="${rb.x}" data-w="${rb.w}" data-low="${rb.low || 48}" data-high="${rb.high || 79}">
       ${crookedBoxPaths([[rb.x, rb.y], [rb.x + rb.w, rb.y], [rb.x + rb.w, rb.y + rb.h], [rb.x, rb.y + rb.h]], 1700, 'sb-chassis', 'sb-chassis-ghost', 'sb-chassis-fill')}
       <line x1="${rb.x + 8}" y1="${f1(rb.y + rb.h * 0.5)}" x2="${rb.x + rb.w - 8}" y2="${f1(rb.y + rb.h * 0.5)}" stroke="#b8338a" stroke-width="2.6" opacity="0.65"/>
-      <circle data-sb-ribbon-ring cx="${f1(rb.x + rb.w * 0.4)}" cy="${f1(rb.y + rb.h * 0.5)}" r="11" fill="rgba(244,241,234,0.6)" stroke="#16130f" stroke-width="2.2"/>
+      <circle data-sb-ribbon-ring cx="${f1(rb.x + rb.w * ((s.params && s.params[rb.id]) || 0))}" cy="${f1(rb.y + rb.h * 0.5)}" r="11" fill="rgba(244,241,234,0.6)" stroke="#16130f" stroke-width="2.2"/>
       ${hw('RIBBON RING (slide anywhere)', rb.x + rb.w * 0.5, rb.y + rb.h + 18, { size: 9.0, align: 'middle', italic: true, seed: 1710 })}
     </g>`);
   }

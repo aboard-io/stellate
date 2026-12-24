@@ -2,8 +2,8 @@
 // Renders the Table of Contents index, Chapter navigation, embedded Model D &
 // West Distributor pages, and all 20 declarative pages via S88Sketch.compilePage()
 // backed by real native SPL racks running on s88_engine. The page draws and runs commands: the page it is open at and its controls are
-// the song's (song.labs.synthbook: ui/os/core/lab-synthbook.js), its commands ui/os/app/lab-synthbook.js, its sound a rack on a track
-// (ui/os/core/rack-player.js). Where there are no commands to put it there, a plain Web Audio note stands in.
+// the song's (song.labs.synthbook: ui/os/core/lab-synthbook.js, which sets the page's rack by them as they move), its commands
+// ui/os/app/lab-synthbook.js, its sound a rack on a track (ui/os/core/rack-player.js). The scope and the VU show that sound. Where there are no commands to put it there, a plain Web Audio note stands in.
 // Exports window.S88Synthbook = { mount, stop, runtime, goTo }.
 (function (root) {
 'use strict';
@@ -59,6 +59,7 @@ function initPageState(page) {
   const sp = page && page.spec || {};
   const at = runtime.state.sheets[page.id], get = k => at[k];
   const params = {}, rockers = {}, xys = {}, matrices = {}, bars = {}, steps = {};
+  if (sp.ribbon) params[sp.ribbon.id] = get(sp.ribbon.id);
   [...(sp.knobs || []), ...(sp.sliders || [])].forEach(k => { params[k.id] = get(k.id); });
   (sp.rockers || []).forEach(k => { rockers[k.id] = !!get(k.id); });
   (sp.xys || []).forEach(k => { xys[k.id] = { x: get(k.id + '.x'), y: get(k.id + '.y') }; });
@@ -167,7 +168,7 @@ function renderTocHtml() {
   </div>`;
 }
 
-const riffName = page => (page.isDrum ? 'SEQ' : 'RIFF') + (runtime.state.riff ? ' ON' : '');
+const riffName = page => (page.notes ? 'SEQ' : 'RIFF') + (runtime.state.riff ? ' ON' : '');
 
 function renderControlsHtml(page) {
   if (!page || page.customMount) return '';
@@ -202,7 +203,7 @@ function updateLiveVisuals() {
   if (!svg) return;
   const page = currentPage();
   const st = runtime.pageState;
-  const pwr = runtime.power ? 1 : 0;
+  const pwr = runtime.power || (commanded() && Player().held) ? 1 : 0;
 
   // Live wires & knob halos
   svg.querySelectorAll('.sb-wire-live').forEach(el => {
@@ -212,19 +213,16 @@ function updateLiveVisuals() {
     el.style.opacity = (pwr * (0.28 + 0.58 * runtime.vu)).toFixed(2);
   });
 
-  // Scope
+  // Scope: what is heard, from where it next climbs through nothing
   const sc = svg.querySelector('[data-sb-plot="scope"]');
   if (sc) {
     const x = Number(sc.dataset.x), y = Number(sc.dataset.y), w = Number(sc.dataset.w), h = Number(sc.dataset.h);
-    const n = 44;
-    let d = '';
+    const heard = runtime.wave, n = 180;
+    let from = 0, d = '', top = 0.05;
+    if (heard) { for (let i = 1; i < heard.length / 2; i++) if (heard[i - 1] <= 0 && heard[i] > 0) { from = i; break; } for (let i = 0; i < 1000; i++) top = Math.max(top, Math.abs(heard[from + i] || 0)); }
     for (let i = 0; i < n; i++) {
-      const t = i / (n - 1);
-      const amp = pwr ? (0.24 + runtime.vu * 0.72) : 0.08;
-      const v = Math.sin(t * Math.PI * 6 + runtime.time * 12) * 0.65 + Math.sin(t * Math.PI * 14 - runtime.time * 7) * 0.35;
-      const px = x + 6 + t * (w - 12);
-      const py = y + h * 0.5 - v * amp * (h * 0.36);
-      d += (i === 0 ? 'M ' : 'L ') + f1(px) + ' ' + f1(py) + ' ';
+      const t = i / (n - 1), v = heard ? (heard[from + Math.round(t * 1000)] || 0) / top : 0;
+      d += (i === 0 ? 'M ' : 'L ') + f1(x + 6 + t * (w - 12)) + ' ' + f1(y + h * 0.5 - v * h * 0.4) + ' ';
     }
     sc.setAttribute('d', d);
   }
@@ -247,6 +245,20 @@ function updateLiveVisuals() {
     fl.setAttribute('d', d);
   }
 
+  // The PPG's place in its table, and the CZ's bent clock, from their knobs
+  const ws = svg.querySelector('[data-sb-plot="wavestack"]');
+  if (ws && st) {
+    const x = Number(ws.dataset.x), y = Number(ws.dataset.y), w = Number(ws.dataset.w), h = Number(ws.dataset.h), at = st.params.index;
+    let d = '';
+    for (let i = 0; i < 60; i++) { const a = i / 59, s = Math.sin(a * Math.PI * 2) * (1 - at) + Math.sin(a * Math.PI * 2 * (1 + Math.round(at * 6))) * at; d += (i ? 'L ' : 'M ') + f1(x + 14 + at * 32 + a * (w - 58)) + ' ' + f1(y + h - 16 - at * (h - 28) - s * 9) + ' '; }
+    ws.setAttribute('d', d);
+  }
+  const pw = svg.querySelector('[data-sb-plot="phasewarp"]');
+  if (pw && st) {
+    const x = Number(pw.dataset.x), y = Number(pw.dataset.y), w = Number(pw.dataset.w), h = Number(pw.dataset.h), knee = 0.5 - 0.48 * Math.min(1, st.params.dcw * 1.1 * st.params.st1);
+    pw.setAttribute('d', `M ${x + 8} ${y + h - 8} L ${f1(x + 8 + knee * (w - 16))} ${f1(y + h * 0.5)} L ${x + w - 8} ${y + 8}`);
+  }
+
   // VU needle
   const vu = svg.querySelector('[data-sb-plot="vu"]');
   if (vu) {
@@ -261,15 +273,16 @@ function updateLiveVisuals() {
   const tm = svg.querySelector('[data-sb-plot="tapemeter"]');
   if (tm) {
     const x0 = Number(tm.dataset.x), w = Number(tm.dataset.w);
-    const pos = pwr ? ((runtime.time * 0.125) % 1) : 0;
+    const held = commanded() && Player().held, pos = held ? Math.min(1, (Date.now() - held.at) / 8000) : 0; // (a key held: its strip runs, and stops at its end)
     tm.setAttribute('x', f1(x0 + pos * (w - 24)));
   }
 
   // Playhead highlight on step rows
-  if (page && page.isDrum) {
+  if (page && page.notes) {
+    const n = 16 / ((page.spec.steps[0].count) || 16);
     svg.querySelectorAll('.sb-step').forEach(el => {
       const idx = Number(el.dataset.sbStep.split(':')[1]);
-      el.classList.toggle('is-playhead', pwr === 1 && idx === runtime.stepIdx);
+      el.classList.toggle('is-playhead', pwr === 1 && runtime.stepIdx >= 0 && idx === Math.floor(runtime.stepIdx / n));
     });
   }
 }
@@ -282,10 +295,12 @@ function tick(ts) {
   runtime.lastTs = ts;
   runtime.time += dt;
   runtime.vu *= Math.exp(-dt * (runtime.power ? 3.5 : 8));
+  const wave = runtime.wave = commanded() ? Player().wave() : null;
+  if (wave) { let e = 0; for (let i = 0; i < wave.length; i += 2) e += wave[i] * wave[i]; runtime.vu = Math.max(runtime.vu, Math.min(1, Math.sqrt(e * 2 / wave.length) * 4)); }
 
   if (commanded()) runtime.stepIdx = Player().step < 0 ? -1 : Player().step % 16; // (the lab's player goes round by itself)
   else if (runtime.power && runtime.state.riff) {
-    if (page.isDrum) {
+    if (page.notes) {
       runtime.stepTimer -= dt;
       if (runtime.stepTimer <= 0) {
         runtime.stepTimer = 0.135;
@@ -293,14 +308,14 @@ function tick(ts) {
         const st = runtime.pageState.steps;
         const firstRow = Object.keys(st)[0];
         if (firstRow && st[firstRow][runtime.stepIdx]) {
-          playNote(page.id === 'tb303' ? (36 + [0, 0, 12, 3, 0, 7, 10, 0][runtime.stepIdx % 8]) : 48, 112);
+          playNote(48, 112);
         }
       }
     } else if (page.riff && page.riff.length) {
       runtime.riffTimer -= dt;
       if (runtime.riffTimer <= 0) {
         runtime.riffTimer = 0.42;
-        const midi = page.riff[runtime.riffIdx % page.riff.length];
+        const midi = [].concat(page.riff[runtime.riffIdx % page.riff.length])[0];
         runtime.riffIdx++;
         playNote(midi, 104);
       }
@@ -395,7 +410,6 @@ function bindDeclarativeEvents(box, page) {
         const ny = Math.max(0, Math.min(1, 1 - (loc.y - y0) / h));
         st.xys[id] = { x: nx, y: ny }; turn({ [id + '.x']: nx, [id + '.y']: ny });
         if (puck) { puck.setAttribute('cx', f1(x0 + nx * w)); puck.setAttribute('cy', f1(y0 + (1 - ny) * h)); }
-        if (page.id === 'theremin' && runtime.power) playNote(Math.round(52 + nx * 24), Math.round(50 + ny * 72));
       };
       move(e);
       const up = () => { xy.removeEventListener('pointermove', move); xy.removeEventListener('pointerup', up); };
@@ -407,22 +421,32 @@ function bindDeclarativeEvents(box, page) {
     const pin = e.target.closest('.sb-pin');
     if (pin) {
       const [id, r, c] = pin.dataset.sbPin.split(':');
-      const k = `${r}:${c}`;
+      const k = `${r}:${c}`, most = (page.spec.matrices.find(m => m.id === id) || {}).most;
+      if (most && !st.matrices[id][k] && Object.values(st.matrices[id]).filter(Boolean).length >= most) { runtime.statusMsg = `All ${most} routes are in use. Take a pin out first.`; updateBar(); return; }
       st.matrices[id][k] = !st.matrices[id][k]; turn({ [`${id}.${+r + 1}.${+c + 1}`]: +st.matrices[id][k] });
       pin.classList.toggle('is-on', st.matrices[id][k]);
       return;
     }
 
+    // the bars are drawn across: the one under the pointer, and any it passed over since the last move
     const bar = e.target.closest('.sb-bar');
     if (bar) {
-      const [id, idxS] = bar.dataset.sbBar.split(':');
-      const yTop = Number(bar.dataset.y), h = Number(bar.dataset.h);
-      const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
-      const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
-      const v = Math.max(0.05, Math.min(1, 1 - (loc.y - yTop) / h));
-      st.bars[id][Number(idxS)] = v; turn({ [`${id}.${Number(idxS) + 1}`]: v });
-      const fill = bar.querySelector('.sb-bar-fill');
-      if (fill) { fill.setAttribute('y', f1(yTop + h - v * h)); fill.setAttribute('height', f1(v * h)); }
+      e.preventDefault();
+      const id = bar.dataset.sbBar.split(':')[0], all = [...svg.querySelectorAll('.sb-bar')].filter(el => el.dataset.sbBar.startsWith(id + ':'));
+      const box = page.spec.bars.find(b => b.id === id), yTop = Number(bar.dataset.y), h = Number(bar.dataset.h);
+      const where = ev => { const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const loc = pt.matrixTransform(svg.getScreenCTM().inverse()); return { i: Math.max(0, Math.min(all.length - 1, Math.floor((loc.x - box.x) / box.w * all.length))), v: Math.max(0, Math.min(1, 1 - (loc.y - yTop) / h)) }; };
+      let last = where(e); svg.setPointerCapture(e.pointerId);
+      const draw = ev => {
+        const to = where(ev), set = {}, n = Math.abs(to.i - last.i);
+        for (let k = n ? 1 : 0; k <= n; k++) {
+          const i = last.i + Math.sign(to.i - last.i) * k, v = n ? last.v + (to.v - last.v) * k / n : to.v; st.bars[id][i] = set[`${id}.${i + 1}`] = v;
+          const fill = all[i].querySelector('.sb-bar-fill'), tall = Math.max(4, v * (box.h - 14)); fill.setAttribute('y', f1(box.y + box.h - 6 - tall)); fill.setAttribute('height', f1(tall));
+        }
+        last = to; turn(set);
+      };
+      draw(e);
+      const up = () => { svg.removeEventListener('pointermove', draw); svg.removeEventListener('pointerup', up); svg.removeEventListener('pointercancel', up); };
+      svg.addEventListener('pointermove', draw); svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
       return;
     }
 
@@ -441,21 +465,23 @@ function bindDeclarativeEvents(box, page) {
 
     const rb = e.target.closest('.sb-ribbon');
     if (rb) {
-      const x0 = Number(rb.dataset.x), w = Number(rb.dataset.w), lo = Number(rb.dataset.low), hi = Number(rb.dataset.high);
-      const ring = rb.querySelector('[data-sb-ribbon-ring]');
+      const x0 = Number(rb.dataset.x), w = Number(rb.dataset.w), lo = Number(rb.dataset.low);
+      const ring = rb.querySelector('[data-sb-ribbon-ring]'), id = page.spec.ribbon.id;
+      e.preventDefault();
       rb.setPointerCapture(e.pointerId);
+      // (the lowest note held, and the ring where the finger is: every pitch between two keys is there)
       const slide = ev => {
         const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
         const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
         const t = Math.max(0, Math.min(1, (loc.x - x0) / w));
         if (ring) ring.setAttribute('cx', f1(x0 + t * w));
-        if (!runtime.power) { runtime.power = true; updateBar(); }
-        playNote(Math.round(lo + t * (hi - lo)), 108);
+        turn({ [id]: t });
       };
-      slide(e);
-      const up = () => { rb.removeEventListener('pointermove', slide); rb.removeEventListener('pointerup', up); };
+      slide(e); playNote(lo, 108);
+      const up = () => { rb.removeEventListener('pointermove', slide); rb.removeEventListener('pointerup', up); rb.removeEventListener('pointercancel', up); releaseNote(); };
       rb.addEventListener('pointermove', slide);
       rb.addEventListener('pointerup', up);
+      rb.addEventListener('pointercancel', up);
       return;
     }
 
@@ -465,7 +491,7 @@ function bindDeclarativeEvents(box, page) {
       const midi = Number(key.dataset.sbMidi);
       key.classList.add('is-down');
       runtime.activeKeyEl = key;
-      if (!runtime.power) { runtime.power = true; updateBar(); }
+      if (page.spec.ribbon && st.params[page.spec.ribbon.id]) { st.params[page.spec.ribbon.id] = 0; turn({ [page.spec.ribbon.id]: 0 }); const ring = svg.querySelector('[data-sb-ribbon-ring]'); if (ring) ring.setAttribute('cx', f1(page.spec.ribbon.x)); } // (at the keys the ring is at rest)
       playNote(midi, 108);
       const up = () => { key.classList.remove('is-down'); releaseNote(); root.removeEventListener('pointerup', up); };
       root.addEventListener('pointerup', up);
@@ -511,7 +537,7 @@ function render() {
   runtime.splLabel = `SPL: ${page.rackPath}`;
   runtime.statusMsg = page.about || '';
   const P = Player(); let held = null;
-  if (P) P.changed = () => { if (P.held && P.held !== held) runtime.vu = Math.min(1, runtime.vu + 0.52); held = P.held; if (runtime.power !== P.on) { runtime.power = P.on; updateBar(); } };
+  if (P) P.changed = () => { if (P.held && P.held !== held) runtime.vu = Math.min(1, runtime.vu + 0.52); held = P.held; if (P.say) runtime.statusMsg = P.say; if (runtime.power !== P.on || P.say) { runtime.power = P.on; updateBar(); } };
 
   const pageSpec = {
     ...page.spec,
@@ -560,7 +586,7 @@ function bindRootEvents(box) {
         if (runtime.power && commanded()) power(true);
         updateBar();
       } else if (act.dataset.sbAct === 'edit-spl' && page && runtime.host && runtime.host.openInIde) {
-        runtime.host.openInIde(page.rackPath, page.title, 'racks');
+        runtime.host.openInIde(page.rackPath, page.title, page.rackPath.split('/')[1]);
       }
     }
   });

@@ -1,25 +1,103 @@
 # SYNTHBOOK I.2 — ONDES MARTENOT (1928)
-# Ribbon oscillator, resonant formant ladder, touche d'intensite envelope & vibrato.
+# A ring on a wire slides the pitch over the whole keyboard; the left hand's key, the touche, is the loudness; and the sound
+# goes to four speakers: PRINCIPAL, a plain cone; PALME, strings that ring with the note; METAL, a gong driven from
+# behind; RESON, springs (the track's SPRING).
 # @icon studioEast
 # @title Ondes Martenot
-# @about Hand-drawn 1928 ribbon & resonant speaker synth.
+# @about A ring on a wire, a key for loudness, and speakers with strings and a gong in them.
 use "east"
 
 track.select t=1
 let r = rack("ONDES MARTENOT")
 style(r, "east")
-let osc = oscillator(r, "RIBBON OSC", 1)
-let vib = lfo2(r, "VIB", 5.2, 0.009)
-let filt = ladder(r, "DIFFUSEUR")
-let env = adsr(r, "TOUCHE", 85, 480, 0.78)
+let ring = module(r, "RIBBON")
+let at = node(ring, "at", "NUMBER", {}, {}, {v: "RING"})
+let slow = node(ring, "slow", "SMOOTH", {}, {}, {})
+let pitch = node(ring, "pitch", "ADD", {b: "VIBRATO"}, {out: "PITCH"}, {})
+set(at, "v", 0)
+set(slow, "ms", 18)
+wire(at, slow, 0)
+wire(slow, pitch, 0)
+let vib = lfo2(r, "VIBRATO", 5.8, 0.008)
+let osc = oscillator(r, "HETERODYNE", 1)
+let mix = mixer4(r, "REGISTERS")
+let vcf = ladder(r, "TIMBRE")
+let key = module(r, "TOUCHE")
+let press = node(key, "press", "NUMBER", {}, {}, {v: "PRESS"})
+let felt = node(key, "felt", "SMOOTH", {}, {}, {})
+let law = formula(key, "law", "A * A", {})
+let g = node(key, "g", "MULT", {a: "IN"}, {out: "OUT"}, {})
+set(press, "v", 0.72)
+set(felt, "ms", 20)
+wire(press, felt, 0)
+wire(felt, law, 0)
+wire(law, g, 1)
+let env = adsr(r, "KEY", 25, 200, 1)
 let vca = amp(r, "VCA")
-patch(vib.tri, osc.pitch)
-patch(osc.tri, filt.input)
-patch(env.out, filt.cv1)
-patch(filt.out, vca.input)
+row(r)
+let d = module(r, "DIFFUSEURS")
+let input = node(d, "in", "GAIN", {in: "IN"}, {}, {})
+let plain = node(d, "principal", "GAIN", {}, {}, {amt: "PRINCIPAL"})
+let wire1 = node(d, "strings", "RING", {}, {}, {})
+let palme = node(d, "palme", "GAIN", {}, {}, {amt: "PALME"})
+set(wire1, "hz", 1)
+set(wire1, "fb", 0.985)
+set(wire1, "tone", 5200)
+wire(input, plain, 0)
+wire(input, wire1, 0)
+wire(wire1, palme, 0)
+let gong = node(d, "metal", "GAIN", {}, {}, {amt: "METAL"})
+let modes = []
+for hz in [417, 1163, 2390] as k
+  let h = node(d, "hz" + str(k), "HERTZ", {}, {}, {})
+  let b = node(d, "plate" + str(k), "BANDPASS", {}, {}, {})
+  set(h, "hz", hz)
+  set(b, "q", 14)
+  wire(input, b, 0)
+  wire(h, b, 1)
+  push(modes, b)
+end
+let s1 = node(d, "s1", "ADD", {}, {}, {})
+let s2 = node(d, "s2", "ADD", {}, {}, {})
+wire(modes[0], s1, 0)
+wire(modes[1], s1, 1)
+wire(s1, s2, 0)
+wire(modes[2], s2, 1)
+wire(s2, gong, 0)
+let s3 = node(d, "s3", "ADD", {}, {}, {})
+let s4 = node(d, "s4", "ADD", {}, {out: "OUT"}, {})
+wire(plain, s3, 0)
+wire(palme, s3, 1)
+wire(s3, s4, 0)
+wire(gong, s4, 1)
+set(plain, "amt", 0.8)
+set(palme, "amt", 0.12)
+set(gong, "amt", 0)
+let lvl = attenuator(r, "LEVEL")
+set("level.g", "amt", 0.78)
+patch(vib.tri, jack(pitch, 1))
+patch(jack(pitch, 0), osc.pitch)
+patch(osc.saw, mix.in1)
+patch(osc.pulse, mix.in2)
+patch(osc.tri, mix.in3)
+set("registers.g1", "amt", 0.4)
+set("registers.g2", "amt", 0.3)
+set("registers.g3", "amt", 0.5)
+set("registers.g4", "amt", 0)
+patch(mix.out, vcf.input)
+set("timbre.cut", "b", 6)
+set("timbre.ladder", "res", 0.2)
+patch(vcf.out, jack(g, 0))
+patch(jack(g, 0), vca.input)
 patch(env.out, vca.cv)
-patch(vca.out, r.out)
-play(r, 1100)
+patch(vca.out, jack(input, 0))
+patch(jack(s4, 0), lvl.input)
+patch(lvl.out, r.out)
+play(r, 2500)
+track.mode v=1
+patch.value key="glide" value=45
+patch.value key="glideMode" value=1
+insert.add t=1 type="SPRING"
 patch.value key="gain" value=0.00
 pattern.len value=16
-note.add notes=[{s: 0, n: 60, l: 6, v: 98}, {s: 6, n: 63, l: 2, v: 104}, {s: 8, n: 67, l: 4, v: 110}, {s: 12, n: 62, l: 4, v: 96}]
+note.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 63, l: 4, v: 100}, {s: 8, n: 67, l: 4, v: 100}, {s: 12, n: 62, l: 4, v: 100}]

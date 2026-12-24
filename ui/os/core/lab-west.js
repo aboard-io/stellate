@@ -2,7 +2,7 @@
 // ui/west-distributor-dsp.js. Names: mix2.3 channel 2's third input, mute2.3 it muted, level2 the channel into the distributor,
 // pin2.c how much of it always goes to output C, vs2.c the knob C over dial 2, compass2.x where dial 2 stands, rate2 its turns a second.
 // A lead takes one of the 20 voltages (1a to 4e: dial, output) to a place in the distributor (3c) or an input of the mixer (mix2.3).
-// Its rack on a track (ui/spl/racks/west-distributor.spl) follows what it has of these: rack(), follow(). The power, and where the
+// Its rack on a track (ui/spl/racks/west-distributor.spl) has a place for all of it and follows it: params, cables, tank. The power, and where the
 // dials have turned to, are the player's (rack-player.js) and the page's: they are not kept. ui/os/app/lab-west.js makes the commands;
 // the page (ui/west-distributor.js) and the plug-in's page run the same.
 (function (/** @type {any} */ root) {
@@ -57,14 +57,35 @@ function rest(/** @type {any} */ was, /** @type {any} */ is) {
 }
 // ---------------------------------------------------------------- its rack
 const RACK = 'WEST DISTRIBUTOR', R = () => root.S88Racks;
-/** what the rack has of the state: [node, param, value] */
-const params = (/** @type {any} */ s) => [['distributor.master', 'v', s.master], ...CH.map(c => ['distributor.level' + (c + 1), 'amt', s.distLevel[c]]), ['259complex.timbre', 'b', s.mixer[0][1]], ['259complex.fm', 'b', s.mixer[0][2]], ...CH.map(c => ['281voltage.f' + (c + 1), 'fall', 0.1 + (1 - s.rates[c]) * 1.2])];
+const TRIM = [[1, 0.8, 0.6], [1, 0.8, 1], [1.6, 1, 0.6], [2, 0.8, 0.7]]; // the twelve sources made as loud as one another
+/** all the state as the rack has it: [node, param, value]. A dial's hand is an angle and how far out it is; standing still it is only that,
+ * turning it goes on from there. Its gate falls over each quarter turn */
+const params = (/** @type {any} */ s) => /** @type {[string, string, number][]} */ ([
+  ['distributor.master', 'v', s.master], 
+  ...CH.flatMap(c => {
+    const d = 'dial' + (c + 1) + '.', rate = s.running && s.rates[c] > 0.005 ? s.rates[c] : 0, low = !rate ? 0.65 : c === 2 ? 0.08 : 0.22, scale = D.SCALES[s.scale] || D.SCALES.PENT, { x, y } = s.compass[c];
+    return [
+      ['distributor.level' + (c + 1), 'amt', s.distLevel[c]], [d + 'turn', 'hz', rate], [d + 'on', 'amt', rate ? 1 : 0], [d + 'from', 'v', ((Math.atan2(y, x) / (2 * Math.PI)) + 1) % 1], [d + 'far', 'v', Math.min(1, Math.hypot(x, y))],
+      [d + 'hit', 'amt', rate ? 1 - low : 0], [d + 'floor', 'v', low], ...range(4, q => [d + 'notes', 'v' + (q + 1), D.CHANNELS[c].baseOct + (s.rootMidi - 48 + scale[(q + c * 2) % scale.length]) / 12]),
+      // (the third of the first channel is no sound but how far its pitch is shaken. The middle's voltage does not turn: it is worked out here)
+      ...range(3, k => [c === 0 && k === 2 ? 'generators.shake' : 'mixer.m' + (c + 1) + (k + 1), 'amt', s.inputMute[c][k] ? 0 : s.mixer[c][k] * TRIM[c][k]]), ...range(5, k => ['distributor.pin' + (c + 1) + OUT[k].toUpperCase(), 'b', s.matrixBias[c][k]]),
+      ...range(4, k => [d + 'k' + OUT[k].toUpperCase(), 'amt', s.vsKnobs[c][k]]), [d + 'vE', 'v', s.vsKnobs[c][4] * Math.max(0, 1 - 1.18 * (x * x + y * y))],
+    ];
+  }),
+]);
+/** the 20 leads as cables of a graph: each voltage to the pin or the mixer's channel it is taken to, where several add up */
+const cables = (/** @type {any} */ g, /** @type {any} */ s) => {
+  g.wires = g.wires.filter((/** @type {any} */ w) => !(/^dial\d\.v[A-E]$/.test(w.from) && /^(distributor\.pin|mixer\.open)/.test(w.to)));
+  for (const l of s.leads) R().wire(g, root.S88Micro.NODES, { from: 'dial' + (l.fromCh + 1) + '.v' + OUT[l.fromOut].toUpperCase(), out: 0, to: l.toKind === 'mix' ? 'mixer.open' + (l.toCh + 1) : 'distributor.pin' + (l.toCh + 1) + OUT[l.toIdx].toUpperCase(), in: 0, add: true });
+};
 /** a graph of the rack set to the state (only what differs from WAS, where there is one) */
-const dial = (/** @type {any} */ g, /** @type {any} */ s, /** @type {any} */ was) => { const old = was && params(was); let n = 0; params(s).forEach(([id, name, value], i) => { if (old && old[i][2] === value) return; ++n; R().param(g, root.S88Micro.NODES, { id, name, value }); }); return n; };
+const dial = (/** @type {any} */ g, /** @type {any} */ s, /** @type {any} */ was) => { const old = was && params(was), led = !was || !Store.same(was.leads, s.leads); let n = led ? 1 : 0; if (led) cables(g, s); params(s).forEach(([id, name, value], i) => { if (old && old[i][2] === value) return; ++n; R().param(g, root.S88Micro.NODES, { id, name, value }); }); return n; };
+/** its tank on the track: how much of it is heard */
+const tank = (/** @type {any} */ song, /** @type {number} */ t, /** @type {any} */ s) => { const i = ((song.tracks[t] || {}).inserts || []).findIndex((/** @type {any} */ x) => x && x.type === 'SPRING'); return i < 0 ? [] : [root.S88Ops.set(['tracks', t, 'inserts', i, 'mix'], Math.round(s.spring * 70))]; };
 /** the track its rack plays on, or -1 */
 const track = (song = root.S88 && root.S88.song) => (song && R() ? song.tracks.findIndex((/** @type {any} */ _, /** @type {number} */ t) => { const at = R().rackAt(song, t); return !!at && song.micro[at.design].graph.nodes.some((/** @type {any} */ n) => n.mod === 'DISTRIBUTOR') && song.micro[at.design].name.startsWith(RACK); }) : -1);
 /** the rack moved with the lab: ops @param {any} was @param {any} is @param {any} [song] */
-const follow = (was, is, song = root.S88 && root.S88.song) => { const t = track(song); if (t < 0) return []; const at = R().rackAt(song, t), g = Store.clone(song.micro[at.design].graph); if (!dial(g, is, was)) return []; return R().editOps(song, at, g, { gain: true, quick: true }).ops; };
+const follow = (was, is, song = root.S88 && root.S88.song) => { const t = track(song); if (t < 0) return []; const at = R().rackAt(song, t), g = Store.clone(song.micro[at.design].graph), ops = was.spring === is.spring ? [] : tank(song, t, is); return dial(g, is, was) ? ops.concat(R().editOps(song, at, g, { gain: true, quick: true }).ops) : ops; };
 Store.define({ id: 'west', title: 'WEST DISTRIBUTOR', fresh: () => read(null), read, setting, keys: () => KEYS, acts, rest, follow });
-root.S88WestLab = { dial, track, RACK, fromName, toName };
+root.S88WestLab = { dial, track, tank, RACK, fromName, toName };
 })(typeof window !== 'undefined' ? window : globalThis);

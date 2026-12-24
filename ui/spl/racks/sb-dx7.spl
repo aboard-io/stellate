@@ -1,26 +1,88 @@
-# SYNTHBOOK IV.17 — DX7 6-OP FM (1983)
-# High-index FM operator pair (modulator ratio -> carrier + feedback) with glassy ADSR.
-# @icon studioWest
-# @title DX7 FM
-# @about Hand-drawn 1983 6-operator FM algorithm sketch & ratios.
-use "west200"
+# SYNTHBOOK IV.17 — DX7 (1983)
+# Six operators, all sines, as algorithm 5 has them: three pairs, the even one pushing the phase of the odd one. RATIO tunes
+# operator 2, INDEX is how far all three push, FEEDBACK is operator 6 pushing itself, and every envelope is scaled by
+# DECAY. No filter anywhere.
+# @icon studioEast
+# @title DX7
+# @about Six sines in three pairs, one of each pair bending the other.
 use "east"
 
 track.select t=1
-let r = rack("DX7 FM")
-style(r, "west")
-let ops = complex259(r, "FM OPS")
-let env = adsr(r, "MOD ENV", 2, 460, 0.22)
-let aenv = adsr(r, "AMP ENV", 2, 820, 0.35)
+let r = rack("DX7 6-OP")
+style(r, "east")
+let c = module(r, "PANEL")
+let push_all = node(c, "index", "NUMBER", {}, {}, {v: "FM INDEX"})
+let decay = node(c, "decay", "NUMBER", {}, {}, {v: "ENV DEC"})
+set(push_all, "v", 0.5)
+set(decay, "v", 1.2)
+def contour(m, decay, times)
+  let g = node(m, "gate", "GATE", {}, {}, {})
+  let t = node(m, "time", "Cx", {}, {}, {})
+  let e = node(m, "env", "FUNC", {}, {}, {})
+  set(t, "b", times)
+  set(e, "rise", 0.0015)
+  set(e, "shape", -0.6)
+  wire(decay, t, 0)
+  wire(g, e, 0)
+  wire(t, e, 2)
+  return e
+end
+# operator EVEN at RATIO pushing operator ODD; DEEP its push at full index, FAST and LONG their decays, FB its own feedback
+def pair(r, even, odd, ratio, tune, deep, fast, long, fb, push_all, decay)
+  let m = module(r, "OP " + str(even))
+  let ph = node(m, "ph", "RAMP", {}, {}, {hz: "RATIO"})
+  set(ph, "hz", ratio)
+  let e = contour(m, decay, fast)
+  let s = node(m, "sin", "SINE", {}, {}, {})
+  if fb
+    let back = node(m, "fb", "GAIN", {}, {}, {amt: "FEEDBACK"})
+    let a = node(m, "in", "ADD", {}, {}, {})
+    set(back, "amt", 0.1)
+    wire(s, back, 0)
+    wire(ph, a, 0)
+    wire(back, a, 1)
+    wire(a, s, 0)
+  else
+    wire(ph, s, 0)
+  end
+  let shaped = node(m, "shaped", "MULT", {}, {}, {})
+  let depth = node(m, "deep", "GAIN", {}, {out: "OUT"}, {amt: "LEVEL"})
+  let by = node(m, "by", "MULT", {}, {}, {})
+  set(depth, "amt", deep)
+  wire(s, shaped, 0)
+  wire(e, shaped, 1)
+  wire(shaped, by, 0)
+  wire(push_all, by, 1)
+  wire(by, depth, 0)
+  let n = module(r, "OP " + str(odd))
+  let cp = node(n, "ph", "RAMP", {}, {}, {hz: "RATIO"})
+  set(cp, "hz", tune)
+  let sum = node(n, "in", "ADD", {b: "PHASE"}, {}, {})
+  let cs = node(n, "sin", "SINE", {}, {}, {})
+  let ce = contour(n, decay, long)
+  let out = node(n, "out", "MULT", {}, {out: "OUT"}, {})
+  wire(cp, sum, 0)
+  patch(jack(depth, 0), jack(sum, 1))
+  wire(sum, cs, 0)
+  wire(cs, out, 0)
+  wire(ce, out, 1)
+  return jack(out, 0)
+end
+let one = pair(r, 2, 1, 8, 1, 0.24, 0.35, 2.4, 0, push_all, decay)
+let two = pair(r, 4, 3, 1, 1.0015, 0.3, 1.1, 3, 0, push_all, decay)
+row(r)
+let three = pair(r, 6, 5, 1, 0.9985, 0.34, 0.8, 1.8, 1, push_all, decay)
+let mix = mixer4(r, "OUTPUT MIX")
+let env = adsr(r, "KEY", 2, 400, 1)
 let vca = amp(r, "VCA")
-set("fmops.mod", "hz", 3)
-set("fmops.fm", "b", 0.68)
-set("fmops.timbre", "b", 0.18)
-patch(env.out, ops.fm)
-patch(ops.out, vca.input)
-patch(aenv.out, vca.cv)
+set("key.r", "v", 220)
+patch(one, mix.in1)
+patch(two, mix.in2)
+patch(three, mix.in3)
+patch(mix.out, vca.input)
+patch(env.out, vca.cv)
 patch(vca.out, r.out)
-play(r, 950)
-patch.value key="gain" value=-2.50
+play(r, 2000)
+patch.value key="gain" value=0.00
 pattern.len value=16
-note.add notes=[{s: 0, n: 60, l: 4, v: 108}, {s: 4, n: 64, l: 4, v: 104}, {s: 8, n: 67, l: 4, v: 110}, {s: 12, n: 72, l: 4, v: 106}]
+note.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 64, l: 4, v: 100}, {s: 8, n: 67, l: 4, v: 100}, {s: 12, n: 72, l: 4, v: 100}]

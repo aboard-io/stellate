@@ -277,7 +277,6 @@ function toggleRocker(s, id) {
   else if (id === 'kbd2') s.kbd2 = !s.kbd2;
   else if (id === 'glideOn') s.glideOn = !s.glideOn;
   else if (id === 'decayOn') s.decayOn = !s.decayOn;
-  else if (id === 'a440') s.a440 = !s.a440;
   else if (id.startsWith('mix.')) s.mix[id.slice(4)] = !s.mix[id.slice(4)];
 }
 
@@ -311,9 +310,10 @@ function buildKeyboardSvg() {
     const x = xStart + (b.afterWhiteIdx + 1) * kw - bw * 0.5;
     return `<rect class="md-key-black" data-midi="${b.midi}" x="${f1(x)}" y="${yTop}" width="${f1(bw)}" height="${blackH}"/>`;
   }).join('');
-  return `<g class="md-keyboard">${whiteEls}${blackEls}`
+  // (the case first, under the keys, or it takes the presses meant for them)
+  return `<g class="md-keyboard">`
     + crookedBoxPaths([[xStart, yTop], [xStart + kbW, yTop - 1], [xStart + kbW + 1, yTop + whiteH], [xStart - 1, yTop + whiteH + 1]], 990, 'md-chassis', 'md-chassis-ghost')
-    + `</g>`;
+    + `${whiteEls}${blackEls}</g>`;
 }
 
 function buildSchematicSvg(s) {
@@ -358,7 +358,7 @@ function buildSchematicSvg(s) {
     const col = [C.osc1, C.osc2, C.osc3][i];
     return `${handWrite('OSC ' + (i + 1), 274, oy - 31, { size: 8.8, stroke: col, strokeWidth: 0.95, opacity: 0.92, seed: 500 + i })}
       ${knobSvg(`osc.${i}.range`, 316, oy, 20, s.osc[i].range / 5, 'RANGE', col, 510 + i * 10, { ticks: dsp.RANGES, steps: 6, labelSize: 8.4, labelOffset: 13 })}
-      ${knobSvg(`osc.${i}.freq`,  396, oy, 20, s.osc[i].freq,      i === 0 ? 'REF' : 'FREQ', col, 515 + i * 10, { labelSize: 8.4, labelOffset: 13 })}
+      ${/* (the first oscillator is what the others are tuned against: it has no knob of its own) */ i ? knobSvg(`osc.${i}.freq`, 396, oy, 20, s.osc[i].freq, 'FREQ', col, 515 + i * 10, { labelSize: 8.4, labelOffset: 13 }) : ''}
       ${knobSvg(`osc.${i}.wave`,  478, oy, 20, s.osc[i].wave / 5,  'WAVE', col, 520 + i * 10, { ticks: dsp.WAVES, steps: 6, labelSize: 8.4, labelOffset: 13 })}
       ${waveGlyph(s.osc[i].wave, 478, oy - 35, 22, 10)}`;
   }).join('');
@@ -473,7 +473,6 @@ function buildSchematicSvg(s) {
       ${handWrite('VU', 1018, 232, { size: 8.8, align: 'middle', strokeWidth: 0.9, opacity: 0.65, seed: 839 })}
     </g>
     ${knobSvg('volume', 1018, 314, 24, s.volume, 'VOLUME', C.out, 850)}
-    ${rockerSvg('a440', 1018, 382, 'A-440', s.a440, '#1d6bff', 860)}
 
     <!-- LOWER LEFT: GLIDE/DECAY + PITCH/MOD WHEELS -->
     ${rockerSvg('glideOn', 140, 516, 'GLIDE', s.glideOn, '#1d6bff', 910)}
@@ -956,5 +955,5 @@ function stop() {
   runtime.dom = null;
 }
 
-root.S88ModelD = { mount, stop, runtime };
+root.S88ModelD = { mount, stop, runtime, setParam, toggleRocker, draw: buildSchematicSvg, sync: syncSingleWalnutParam, entries: walnutParamEntries };
 })(typeof window !== 'undefined' ? window : globalThis);

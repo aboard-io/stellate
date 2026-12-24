@@ -1,38 +1,50 @@
 # SYNTHBOOK III.13 — JUNO-60 (1982)
-# Single DCO (saw + pulse + sub) -> highpass -> 24dB ladder -> ADSR + lush chorus LFO.
+# One DCO, clocked so it never drifts: a saw, a pulse whose width the LFO moves, a square an octave down, and noise. Then a
+# high-pass, a four-pole low-pass, one ADSR for the filter and the VCA, and the chorus: a bucket-brigade chip, in stereo.
+# The page sets which of its two buttons are in.
 # @icon studioEast
 # @title Juno-60
-# @about Hand-drawn 1982 DCO polysynth with HPF, sub osc & Chorus I/II.
+# @about One oscillator that never drifts, through a four-pole filter and a stereo chorus.
 use "east"
 
 track.select t=1
 let r = rack("JUNO-60")
 style(r, "east")
+let lfo = lfo2(r, "LFO", 0.6, 1)
+let pwm = attenuator(r, "PWM")
 let dco = oscillator(r, "DCO", 1)
 let sub = oscillator(r, "SUB", 0.5)
 let nz = noisesource(r, "NOISE")
+row(r)
 let mix = mixer4(r, "MIX")
 let hpf = highpass(r, "HPF")
 let vcf = ladder(r, "VCF")
-let lfo = lfo2(r, "LFO", 1.8, 0.008)
-let env = adsr(r, "ENV", 14, 520, 0.45)
+let env = adsr(r, "ENV", 14, 520, 0.6)
 let vca = amp(r, "VCA")
+set("dco.drift", "depth", 0)
+set("sub.drift", "depth", 0)
+patch(lfo.tri, pwm.input)
+patch(pwm.out, dco.pwm)
+set("pwm.g", "amt", 0.24)
 patch(dco.saw, mix.in1)
 patch(dco.pulse, mix.in2)
 patch(sub.pulse, mix.in3)
 patch(nz.white, mix.in4)
-set("mix.g1", "amt", 0.85)
-set("mix.g2", "amt", 0.65)
-set("mix.g3", "amt", 0.55)
+set("mix.g1", "amt", 0.6)
+set("mix.g2", "amt", 0.5)
+set("mix.g3", "amt", 0.4)
 set("mix.g4", "amt", 0.05)
-patch(lfo.tri, dco.pitch)
 patch(mix.out, hpf.input)
 patch(hpf.out, vcf.input)
 patch(env.out, vcf.cv1)
+set("vcf.cut", "b", 5)
+set("vcf.a1", "b", 12)
+set("env.r", "v", 420)
 patch(vcf.out, vca.input)
 patch(env.out, vca.cv)
 patch(vca.out, r.out)
-play(r, 1000)
+play(r, 3000)
+insert.add t=1 type="BBD"
 patch.value key="gain" value=-1.00
-pattern.len value=16
-note.add notes=[{s: 0, n: 53, l: 4, v: 100}, {s: 4, n: 57, l: 4, v: 100}, {s: 8, n: 60, l: 4, v: 102}, {s: 12, n: 64, l: 4, v: 104}]
+pattern.len value=32
+note.add notes=[{s: 0, n: 41, l: 7, v: 96}, {s: 0, n: 57, l: 7, v: 96}, {s: 0, n: 60, l: 7, v: 96}, {s: 0, n: 64, l: 7, v: 96}, {s: 0, n: 67, l: 7, v: 96}, {s: 16, n: 43, l: 7, v: 96}, {s: 16, n: 59, l: 7, v: 96}, {s: 16, n: 62, l: 7, v: 96}, {s: 16, n: 65, l: 7, v: 96}, {s: 16, n: 69, l: 7, v: 96}]

@@ -1,35 +1,39 @@
-# SYNTHBOOK IV.19 — PROPHET VS VECTOR (1986)
-# Four distinct corner waves (A saw, B pulse, C tri, D noise) blended through a ladder.
+# SYNTHBOOK IV.19 — PROPHET VS (1986)
+# Four oscillators, one at each corner of a diamond, each with a wave of its own; where the stick is says how much of each is
+# heard. Then an analog four-pole filter.
 # @icon studioEast
 # @title Prophet VS
-# @about Hand-drawn 1986 4-corner A/B/C/D diamond vector synthesizer.
+# @about Four waves at the corners of a diamond, mixed by a stick.
 use "east"
 
 track.select t=1
 let r = rack("PROPHET VS")
 style(r, "east")
-let a = oscillator(r, "WAVE A", 1)
-let b = oscillator(r, "WAVE B", 1.5)
-let c = oscillator(r, "WAVE C", 2)
-let d = noisesource(r, "WAVE D")
+let a = oscillator(r, "OSC A", 1)
+let c = oscillator(r, "OSC C", 1.003)
+let w = module(r, "OSC B AND D")
+let bell = formula(w, "b", "sine(A * 2 + 0.4 * sine(A * 7))", {out: "B"})
+let voice = formula(w, "d", "sine(A * 6) * (1 - A) * 1.3 + sine(A) * 0.4", {out: "D"})
+patch(r.keys, jack(bell, 0))
+patch(r.keys, jack(voice, 0))
+set("oscc.w", "v", 0.3)
 let mix = mixer4(r, "VECTOR")
-let vcf = ladder(r, "CURTIS VCF")
-let env = adsr(r, "ENV", 60, 740, 0.65)
-let vca = amp(r, "VCA")
 patch(a.saw, mix.in1)
-patch(b.pulse, mix.in2)
-patch(c.tri, mix.in3)
-patch(d.white, mix.in4)
-set("vector.g1", "amt", 0.55)
-set("vector.g2", "amt", 0.45)
-set("vector.g3", "amt", 0.35)
-set("vector.g4", "amt", 0.12)
+patch(jack(bell, 0), mix.in2)
+patch(c.pulse, mix.in3)
+patch(jack(voice, 0), mix.in4)
+let vcf = ladder(r, "VCF")
+let env = adsr(r, "ENVELOPE", 10, 900, 0.6)
+let vca = amp(r, "VCA")
+set("vcf.cut", "b", 9)
+set("vcf.a1", "b", 10)
+set("envelope.r", "v", 500)
 patch(mix.out, vcf.input)
 patch(env.out, vcf.cv1)
 patch(vcf.out, vca.input)
 patch(env.out, vca.cv)
 patch(vca.out, r.out)
-play(r, 1200)
-patch.value key="gain" value=-2.00
+play(r, 3000)
+patch.value key="gain" value=0.00
 pattern.len value=16
-note.add notes=[{s: 0, n: 50, l: 8, v: 98}, {s: 8, n: 57, l: 8, v: 98}]
+note.add notes=[{s: 0, n: 50, l: 4, v: 100}, {s: 4, n: 57, l: 4, v: 100}, {s: 8, n: 62, l: 4, v: 100}, {s: 12, n: 53, l: 4, v: 100}]

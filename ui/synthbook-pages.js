@@ -1,6 +1,9 @@
 // SYNTHBOOK PAGES — 22 Hand-Drawn Historical Synthesizers (1920–1990)
 // Organized chronologically across 5 Chapters; compiled via S88Sketch.compilePage()
 // with real native SPL rack paths running on s88_engine.
+// Beside each drawing, what its controls set: wire { control: 'place lo hi curve' }, fixed, more(v), notes(v), and the effects the
+// page brings (fx): the words are in ui/os/core/lab-synthbook.js, which reads them. A control with no line here does nothing, so
+// there is none (tests/synthbook-real.test.mjs plays every one). riff: its notes, or chords, each `beat` steps long at `bpm`.
 // Exports window.S88SynthbookPages = { CHAPTERS, PAGES }.
 (function (root) {
 'use strict';
@@ -13,6 +16,20 @@ const CHAPTERS = [
   { id: 'sampling',   num: 'V',   title: 'SAMPLING',   years: '1963–1990' },
 ];
 
+// a matrix of pins as wires: each crossing 0 or its own depth
+const pinWires = (id, depth, rows, cols, place) => Object.fromEntries(Array.from({ length: rows * cols }, (_, i) => [1 + Math.floor(i / cols), 1 + i % cols]).map(([r, c]) => [`${id}.${r}.${c}`, `${place(r, c)} 0 ${depth(r, c)}`]));
+const stepsOn = (v, id, n = 16) => Array.from({ length: n }, (_, k) => k).filter(k => v[`${id}.${k + 1}`]);
+// the TR-808's rows: its name on the page, the pad that plays it in the kit, and its circuit's name (drum-machines.js)
+const TR = [['bd', 0, 'KICK'], ['sd', 1, 'SNARE'], ['lt', 5, 'LOW TOM'], ['mt', 8, 'MID TOM'], ['ht', 9, 'HIGH TOM'], ['rs', 6, 'RIM'], ['cp', 2, 'CLAP'], ['cb', 7, 'COWBELL'], ['cy', 15, 'CYMBAL'], ['oh', 4, 'OPEN HAT'], ['ch', 3, 'CLOSED HAT']];
+// what the MATRIX-12's rows move and its columns are, by the engine's own numbers (orrery_movers, orrery_moved in classics.spl), and how far
+const MOVERS = [1, 2, 6, 7, 21], MOVED = [[2, 0.4], [3, 0.4], [4, 1], [10, 0.6], [11, 1], [9, 1], [14, 1], [13, -0.9]];
+// a drawn wave's first LOOP of its 24 points as eleven harmonics, a sine and a cosine of each, about as loud whatever is drawn
+const drawn = v => {
+  const n = Math.max(3, Math.round(24 * (0.12 + 0.88 * v.loop))), x = Array.from({ length: n }, (_, i) => v['wave.' + (i + 1)] * 2 - 1), out = {}; let sum = 0;
+  for (let k = 1; k <= 11; k++) for (const [q, f] of [['s', Math.sin], ['c', Math.cos]]) { const a = 2 * k <= n ? x.reduce((s, y, i) => s + y * f(2 * Math.PI * k * i / n), 0) * 2 / n : 0; sum += a * a; out[`wavebuffer.${q}${k}/amt`] = a; }
+  const to = 0.75 / Math.max(0.25, Math.sqrt(sum)); for (const k in out) out[k] *= to; return out;
+};
+
 const kbStd = (low = 48, high = 72) => ({ x: 96, y: 536, w: 992, h: 174, low, high });
 
 const PAGES = [
@@ -20,15 +37,17 @@ const PAGES = [
   {
     id: 'theremin', num: 1, chapter: 'prehistory', title: 'THEREMIN', year: '1920',
     subtitle: 'heterodyne dual-RF oscillators & aerial hand capacitance',
-    rackPath: 'spl/racks/sb-theremin.spl', accent: '#1d6bff',
+    rackPath: 'spl/racks/sb-theremin.spl', mono: true, accent: '#1d6bff',
     about: 'No keyboard, no touch — move the ink puck to bend pitch & loudness through glowing air loops.',
-    riff: [64, 67, 71, 69, 64, 62, 64, 71],
+    riff: [64, 67, 71, 69, 64, 62, 64, 71], bpm: 92, drone: 64,
+    fixed: { 'patch/gain': -0.5 },
+    wire: { 'field.x': 'pitchrod.hand/v -1 1', 'field.y': 'volumeloop.hand/v 0 1', vibRate: 'vibrato.rate/hz 2 9 log', vibDepth: 'vibrato.depth/amt 0 0.12 sq', tone: 'valve.warm/x 0 1', vol: 'vca.lvl/amt 0 1.6 sq' },
     spec: {
       seed: 101, badge: 'CH. I · NO TOUCH',
       stains: [{ kind: 'coffee', x: 180, y: 62, r: 52 }, { kind: 'tape', x: 86, y: 92, w: 56, h: 18, angle: -34 }],
       woods: [{ x: 78, y: 112, w: 32, h: 356 }, { x: 1054, y: 112, w: 32, h: 356 }],
       boxes: [{ x: 110, y: 114, w: 944, h: 352, title: 'HETERODYNE CABINET' }],
-      xys: [{ id: 'field', x: 158, y: 176, w: 468, h: 244, x0: 0.46, y0: 0.72, color: '#1d6bff', label: 'PITCH (X) · VOLUME (Y) — DRAG LIKE HANDS' }],
+      xys: [{ id: 'field', x: 158, y: 176, w: 468, h: 244, x0: 0.5, y0: 0.72, color: '#1d6bff', label: 'PITCH (X) · VOLUME (Y) — DRAG LIKE HANDS' }],
       plots: [
         { kind: 'scope', x: 678, y: 176, w: 326, h: 102, color: '#1d6bff', label: 'HETERODYNE BEAT WAVE' },
         { kind: 'vu', x: 678, y: 316, w: 156, h: 86, label: 'SIGNAL' },
@@ -55,9 +74,10 @@ const PAGES = [
   {
     id: 'ondes', num: 2, chapter: 'prehistory', title: 'ONDES MARTENOT', year: '1928',
     subtitle: 'pull-ring ribbon, touche d’intensite & resonant diffuseurs',
-    rackPath: 'spl/racks/sb-ondes.spl', accent: '#b8338a',
+    rackPath: 'spl/racks/sb-ondes.spl', mono: true, accent: '#b8338a',
     about: 'Slide the continuous ribbon ring like Maurice Martenot and shape tone through resonant speakers.',
-    riff: [60, 63, 67, 62, 60, 58, 60, 67],
+    riff: [60, 63, 67, 62, 60, 58, 60, 67], bpm: 84, fx: ['SPRING'], fixed: { 'patch/gain': 2.2, 'fx0/mix': 38 },
+    wire: { spPrincipal: 'diffuseurs.principal/amt 0 0.8', spPalme: 'diffuseurs.palme/amt 0 0.16', spMetal: 'diffuseurs.metal/amt 0 2.8', spReson: 'fx0/on 0 1', touche: 'touche.press/v 0 1', cutoff: 'timbre.cut/b 0.8 40 log', vib: 'vibrato.depth/amt 0 0.04 sq', vol: 'level.g/amt 0 1.6 sq', ring: 'ribbon.at/v 0 2.583333' },
     spec: {
       seed: 102, badge: 'CH. I · RIBBON',
       stains: [{ kind: 'tape', x: 1018, y: 92, w: 58, h: 18, angle: 28 }, { kind: 'smudge', x: 220, y: 446, rx: 54, ry: 18 }],
@@ -82,7 +102,7 @@ const PAGES = [
         { id: 'vib', x: 852, y: 362, r: 22, val: 0.44, color: '#7b2cbf', label: 'VIBRATO' },
         { id: 'vol', x: 956, y: 362, r: 24, val: 0.78, color: '#141311', label: 'LEVEL' },
       ],
-      ribbon: { x: 110, y: 500, w: 944, h: 48, low: 48, high: 79 },
+      ribbon: { id: 'ring', x: 110, y: 500, w: 944, h: 48, low: 48, high: 79 },
       keys: { x: 110, y: 578, w: 944, h: 122, low: 48, high: 72 },
       whiteouts: [{ x: 152, y: 406, w: 320, h: 32, text: '12 tuned strings in the Palme!', stroke: '#b8338a' }],
       crossouts: [{ x: 610, y: 432, wrong: 'spring pitch', right: 'free continuous ring!', rx: 760, ry: 430 }],
@@ -93,7 +113,9 @@ const PAGES = [
     subtitle: '91 spinning steel discs, 9 harmonic drawbars & rotary horn',
     rackPath: 'spl/racks/sb-tonewheel.spl', accent: '#e07a00',
     about: 'Pull down the 9 harmonic drawbars (16’ through 1’) and flip rotary Leslie speed fast or slow.',
-    riff: [48, 55, 60, 51, 58, 53, 55, 48],
+    riff: [[48, 55, 64], [48, 57, 65], [46, 53, 62], [48, 55, 60]], beat: 8, bpm: 126, fx: ['ROTARY'],
+    fixed: { 'patch/gain': -6.0 },
+    wire: { ...Object.fromEntries(Array.from({ length: 9 }, (_, i) => ['db' + i, `drawbars.bar${i + 1}/depth 0 1 sq`])), percOn: 'percussion.level/amt 0 0.6', perc3rd: 'percussion.tone/hz 2 2.9966', rotFast: 'fx0/p0 1 2', drive: 'fx0/p1 0 100; preamp.tube/drive 0.5 9 log; preamp.back/amt 1.15 0.5', click: 'keyclick.level/amt 0 2 sq', vol: 'swell.lvl/amt 0 1.6 sq' },
     spec: {
       seed: 103, badge: 'CH. I · ADDITIVE',
       stains: [{ kind: 'coffee', x: 960, y: 78, r: 44 }],
@@ -131,7 +153,8 @@ const PAGES = [
     subtitle: 'twin test oscillators, ring modulator & spliced tape loops',
     rackPath: 'spl/racks/sb-radiophonic.spl', accent: '#0b9e68',
     about: '1958 BBC Workshop vibes: ring-modulate twin sine generators and spin them through a spliced tape loop.',
-    riff: [57, 64, 60, 52, 57, 63, 64, 57],
+    riff: [57, 64, 60, 52, 57, 63, 64, 57], bpm: 100, fx: ['BBD', 'SPRING'], fixed: { 'fx0/mode': 3, 'fx0/mix': 42, 'fx0/p3': 48, 'patch/gain': 2.6 },
+    wire: { oscA: 'gena.osc/hz 0.5 2 log', oscB: 'genb.osc/hz 0.5 8 log', ringAmt: 'ringmodulator.depth/x 0 1', shift: 'shifter.by/v 0 400 sq', tapeSpd: 'fx0/p0 95 8', spring: 'fx1/mix 0 85' },
     spec: {
       seed: 104, badge: 'CH. I · TAPE LAB',
       stains: [{ kind: 'coffee', x: 320, y: 120, r: 46 }, { kind: 'tape', x: 90, y: 88, w: 58, h: 18, angle: -22 }],
@@ -141,10 +164,10 @@ const PAGES = [
         { x: 740, y: 112, w: 336, h: 354, title: 'TAPE LOOP & TANK' },
       ],
       knobs: [
-        { id: 'oscA', x: 174, y: 224, r: 34, val: 0.48, color: '#1d6bff', label: 'GEN A (Hz)' },
-        { id: 'oscB', x: 310, y: 224, r: 34, val: 0.64, color: '#0b9e68', label: 'GEN B (Hz)' },
+        { id: 'oscA', x: 174, y: 224, r: 34, val: 0.5, color: '#1d6bff', label: 'GEN A' },
+        { id: 'oscB', x: 310, y: 224, r: 34, val: 0.4, color: '#0b9e68', label: 'GEN B' },
         { id: 'ringAmt', x: 566, y: 238, r: 36, val: 0.58, color: '#d9381e', label: 'RING DEPTH' },
-        { id: 'shift', x: 566, y: 366, r: 24, val: 0.42, color: '#e07a00', label: 'SHIFT' },
+        { id: 'shift', x: 566, y: 366, r: 24, val: 0.2, color: '#e07a00', label: 'SHIFT' },
         { id: 'tapeSpd', x: 834, y: 356, r: 24, val: 0.52, color: '#0b9e68', label: 'VARISPEED' },
         { id: 'spring', x: 976, y: 356, r: 24, val: 0.62, color: '#7b2cbf', label: 'SPRING' },
       ],
@@ -166,9 +189,13 @@ const PAGES = [
   {
     id: 'system55', num: 5, chapter: 'modular', title: 'SYSTEM 55', year: '1964',
     subtitle: 'East Coast 3-oscillator + 904A ladder + 911 envelopes + 960 seq',
-    rackPath: 'spl/racks/cabinet-55.spl', accent: '#1d6bff',
+    rackPath: 'spl/racks/sb-system55.spl', mono: true, accent: '#1d6bff',
     about: 'The towering black modular cabinet: raw harmonically rich oscillators sculpted by the 904A ladder filter.',
     riff: [36, 48, 39, 46, 36, 43, 41, 34],
+    fixed: { 'patch/gain': 3.8 },
+    wire: { osc1: '921bosc1.fine/v -2 2', osc2: '921bosc2.fine/v -2 2', osc3: '921bosc3.fine/v -2 2', mix: 'cp3output.g/amt 0 1.7 sq', cutoff: '904alowpass.cut/b 0.6 50 log', regen: '904alowpass.ladder/res 0 1.05', atk: '911envelope.a/v 1 1500 log', dec: '911envelope.d/v 20 4000 log', sus: '911envelope.s/v 0 1', rate: 'song/bpm 60 180' },
+    // the 960: eight steps, an eighth each, the row's own pitches where a step is lit
+    notes: v => stepsOn(v, 's960', 8).map(k => ({ s: k * 2, n: [36, 48, 39, 46, 36, 43, 41, 34][k], l: 1.6, v: 100 })),
     spec: {
       seed: 201, badge: 'CH. II · EAST COAST',
       stains: [{ kind: 'tape', x: 86, y: 92, w: 62, h: 18, angle: -24 }, { kind: 'smudge', x: 860, y: 420, rx: 64, ry: 22 }],
@@ -179,14 +206,15 @@ const PAGES = [
       ],
       knobs: [
         { id: 'osc1', x: 168, y: 206, r: 24, val: 0.5, color: '#1d6bff', label: 'OSC 1' },
-        { id: 'osc2', x: 246, y: 206, r: 24, val: 0.52, color: '#0b9e68', label: 'OSC 2' },
+        { id: 'osc2', x: 246, y: 206, r: 24, val: 0.502, color: '#0b9e68', label: 'OSC 2' },
         { id: 'osc3', x: 324, y: 206, r: 24, val: 0.25, color: '#e07a00', label: 'OSC 3' },
         { id: 'mix', x: 246, y: 318, r: 26, val: 0.78, color: '#141311', label: 'MIX' },
         { id: 'cutoff', x: 492, y: 318, r: 30, val: 0.44, color: '#c81d4e', label: 'CUTOFF' },
         { id: 'regen', x: 628, y: 318, r: 26, val: 0.56, color: '#c81d4e', label: 'REGEN' },
-        { id: 'atk', x: 806, y: 224, r: 20, val: 0.04, color: '#7b2cbf', label: 'ATK' },
-        { id: 'dec', x: 886, y: 224, r: 20, val: 0.48, color: '#7b2cbf', label: 'DEC' },
-        { id: 'sus', x: 966, y: 224, r: 20, val: 0.26, color: '#7b2cbf', label: 'SUS' },
+        { id: 'atk', x: 786, y: 224, r: 20, val: 0.12, color: '#7b2cbf', label: 'ATK' },
+        { id: 'dec', x: 864, y: 224, r: 20, val: 0.56, color: '#7b2cbf', label: 'DEC' },
+        { id: 'sus', x: 942, y: 224, r: 20, val: 0.26, color: '#7b2cbf', label: 'SUS' },
+        { id: 'rate', x: 1024, y: 224, r: 20, val: 0.45, color: '#e07a00', label: '960 RATE' },
       ],
       plots: [
         { kind: 'filter', x: 446, y: 162, w: 240, h: 102, color: '#c81d4e', label: '904A 24dB SLOPE' },
@@ -211,9 +239,13 @@ const PAGES = [
   {
     id: 'vcs3', num: 7, chapter: 'modular', title: 'VCS3 PIN MATRIX', year: '1969',
     subtitle: '3 oscs, ring mod, trapezoid env, joystick & 8x8 patch pin grid',
-    rackPath: 'spl/racks/matrix-cabinet.spl', accent: '#d9381e',
+    rackPath: 'spl/racks/sb-vcs3.spl', mono: true, accent: '#d9381e',
     about: 'Click intersections in the matrix to drop penciled X pins and drag the wooden XY joystick.',
-    riff: [48, 55, 62, 51, 58, 50, 48, 60],
+    riff: [48, 55, 62, 51, 58, 50, 48, 60], bpm: 96,
+    fixed: { 'patch/gain': 1.5 },
+    wire: { osc1: 'osc1.fine/v -2 2', osc2: 'osc2.fine/v -2 2', osc3: 'osc3.fine/v -7 1', ring: 'ringmod.level/amt 0 2.4', cutoff: 'filter.cut/b 0.6 50 log', res: 'filter.ladder/res 0 1.1', trap: 'trapezoid.d/v 40 4000 log', 'joy.x': 'joystick.x/v -1 1', 'joy.y': 'joystick.y/v -1 1',
+      // (noise is soft, and the third oscillator slow: each is pushed further)
+      ...pinWires('pins', (r, c) => +([0.6, 0.8, 0.8, 0.5, 0.35, 0.35, 1.2, 0.8][c - 1] * (r === 4 && c > 4 ? 3 : 1)).toFixed(3), 8, 8, (r, c) => `matrix.r${r}c${c}/b`) },
     spec: {
       seed: 203, badge: 'CH. II · PIN MATRIX',
       stains: [{ kind: 'coffee', x: 964, y: 80, r: 42 }],
@@ -224,9 +256,9 @@ const PAGES = [
         { x: 836, y: 114, w: 224, h: 354, title: 'XY JOYSTICK' },
       ],
       knobs: [
-        { id: 'osc1', x: 168, y: 204, r: 22, val: 0.44, color: '#1d6bff', label: 'OSC 1' },
-        { id: 'osc2', x: 262, y: 204, r: 22, val: 0.62, color: '#0b9e68', label: 'OSC 2' },
-        { id: 'osc3', x: 356, y: 204, r: 22, val: 0.28, color: '#e07a00', label: 'OSC 3' },
+        { id: 'osc1', x: 168, y: 204, r: 22, val: 0.5, color: '#1d6bff', label: 'OSC 1' },
+        { id: 'osc2', x: 262, y: 204, r: 22, val: 0.502, color: '#0b9e68', label: 'OSC 2' },
+        { id: 'osc3', x: 356, y: 204, r: 22, val: 0.25, color: '#e07a00', label: 'OSC 3' },
         { id: 'ring', x: 444, y: 204, r: 20, val: 0.48, color: '#b8338a', label: 'RING' },
         { id: 'cutoff', x: 192, y: 318, r: 24, val: 0.56, color: '#c81d4e', label: 'FILTER' },
         { id: 'res', x: 300, y: 318, r: 24, val: 0.64, color: '#c81d4e', label: 'RESP' },
@@ -235,7 +267,8 @@ const PAGES = [
       matrices: [{
         id: 'pins', x: 560, y: 174, w: 232, h: 232, rows: 8, cols: 8, color: '#d9381e',
         rowLabels: ['O1', 'O2', 'O3', 'NZ', 'RM', 'TR', 'JX', 'JY'],
-        colLabels: ['F', 'R', 'M', 'S', '1', '2', '3', 'L'],
+        colLabels: ['FL', 'RA', 'RB', 'OUT', 'O1', 'O2', 'O3', 'CUT'],
+        def: [[1, 1], [2, 1], [1, 2], [3, 3], [5, 4], [6, 8], [7, 8], [8, 6]],
       }],
       xys: [{ id: 'joy', x: 862, y: 178, w: 172, h: 172, x0: 0.5, y0: 0.5, color: '#d9381e', label: 'JOYSTICK' }],
       plots: [{ kind: 'scope', x: 134, y: 388, w: 328, h: 60, color: '#d9381e' }],
@@ -246,17 +279,18 @@ const PAGES = [
   },
   {
     id: 'arp2600', num: 8, chapter: 'modular', title: 'FIELD CASE 2600', year: '1971',
-    subtitle: 'semi-modular sliders, normalled arrows, S&H & spring reverb',
-    rackPath: 'spl/racks/field-case.spl', accent: '#0b9e68',
+    subtitle: 'semi-modular sliders, normalled arrows & spring reverb',
+    rackPath: 'spl/racks/field-case.spl', mono: true, accent: '#0b9e68',
     about: 'Everything is pre-wired behind the aluminum panel; patch a cord only to break the penciled arrow.',
-    riff: [40, 47, 52, 43, 45, 52, 40, 55],
+    riff: [40, 47, 52, 43, 45, 52, 40, 55], bpm: 104, fixed: { 'patch/gain': 12.2, 'fieldcase.i_vcf_env/v': 0.42 },
+    wire: { v1: 'fieldcase.i_vcf_square/v 0 1', v2: 'fieldcase.i_vcf_pulse/v 0 1', v3: 'fieldcase.i_vcf_saw/v 0 1', nz: 'fieldcase.i_vcf_noise/v 0 1', cut: 'fieldcase.i_cutoff/v 20 12000 log', res: 'fieldcase.i_resonance/v 0 1', atk: 'fieldcase.i_attack/v 0.001 2 log; fieldcase.i_rise/v 0.001 2 log', rel: 'fieldcase.i_let_go/v 0.01 8 log; fieldcase.i_fall/v 0.01 8 log', spr: 'fieldcase.i_spring_l/v 0 0.8; fieldcase.i_spring_r/v 0 0.8' },
     spec: {
       seed: 204, badge: 'CH. II · SEMI-MOD',
       stains: [{ kind: 'tape', x: 998, y: 92, w: 60, h: 18, angle: 26 }],
       boxes: [
         { x: 92, y: 112, w: 320, h: 356, title: 'VCO 1 / 2 / 3' },
         { x: 430, y: 112, w: 296, h: 356, title: 'VCF & AR/ADSR' },
-        { x: 744, y: 112, w: 332, h: 356, title: 'S&H · SPRING · SPKR' },
+        { x: 744, y: 112, w: 332, h: 356, title: 'SPRING · SPKR' },
       ],
       sliders: [
         { id: 'v1', x: 138, y: 180, h: 162, val: 0.72, color: '#1d6bff', label: 'VCO1' },
@@ -293,7 +327,9 @@ const PAGES = [
     subtitle: 'divide-down octave ranks & triple-BBD ensemble shimmer',
     rackPath: 'spl/racks/sb-ensemble.spl', accent: '#7b2cbf',
     about: 'Flip Violin / Viola / Cello / Brass stops into a thick, swirling triple-chorus string wash.',
-    riff: [57, 60, 64, 59, 62, 65, 57, 64],
+    riff: [[57, 60, 64, 69], [53, 57, 60, 65], [55, 60, 64, 67], [55, 59, 62, 67]], beat: 8, bpm: 92, held: 0.97, fx: ['ENSEMBLE'],
+    fixed: { 'patch/gain': -5.3 },
+    wire: { ...Object.fromEntries(['violin', 'viola', 'cello', 'brass', 'horn'].map(k => [k, `stops.${k}/amt 0 1`])), swell: 'crescendo.a/v 8 2500 log', sus: 'crescendo.r/v 30 5000 log', mod: 'fx0/mix 0 100; fx0/p1 0 100', vol: 'vca.lvl/amt 0 1.6 sq' },
     spec: {
       seed: 301, badge: 'CH. III · ENSEMBLE',
       stains: [{ kind: 'coffee', x: 162, y: 430, r: 44 }],
@@ -310,9 +346,9 @@ const PAGES = [
         { id: 'horn', x: 600, y: 242, on: false, color: '#d9381e', label: 'HORN' },
       ],
       sliders: [
-        { id: 'swell', x: 196, y: 312, h: 112, val: 0.56, color: '#7b2cbf', label: 'CRESC' },
+        { id: 'swell', x: 196, y: 312, h: 112, val: 0.42, color: '#7b2cbf', label: 'CRESC' },
         { id: 'sus', x: 316, y: 312, h: 112, val: 0.72, color: '#7b2cbf', label: 'SUSTAIN' },
-        { id: 'mod', x: 436, y: 312, h: 112, val: 0.78, color: '#b8338a', label: 'ENSEMBLE' },
+        { id: 'mod', x: 436, y: 312, h: 112, val: 0.6, color: '#b8338a', label: 'ENSEMBLE' },
         { id: 'vol', x: 556, y: 312, h: 112, val: 0.78, color: '#141311', label: 'LEVEL' },
       ],
       plots: [{ kind: 'scope', x: 734, y: 176, w: 282, h: 122, color: '#7b2cbf', label: '3-PHASE BBD SHIMMER' }],
@@ -326,7 +362,9 @@ const PAGES = [
     subtitle: 'five voices, poly-mod matrix & microprocessor patch memory',
     rackPath: 'spl/racks/quintet.spl', accent: '#1d6bff',
     about: 'The first polyphonic synth that remembered its knobs — complete with Poly-Mod arrows.',
-    riff: [48, 55, 59, 64, 50, 57, 60, 62],
+    riff: [[48, 55, 64, 71], [45, 52, 60, 67], [41, 57, 60, 64], [43, 55, 59, 62]], beat: 8, bpm: 100, fixed: { 'patch/gain': 2.1, 'quintet.i_pulse_a/v': 1, 'quintet.i_env_amount/v': 0.4 },
+    wire: { fEnv: 'quintet.i_poly_env/v 0 1', oscB: 'quintet.i_poly_b/v 0 1 sq', freqA: 'quintet.i_freq_a/v 0 48 int', freqB: 'quintet.i_freq_b/v 0 48 int', cutoff: 'quintet.i_cutoff/v 30 14000 log', res: 'quintet.i_resonance/v 0 1',
+      pmFreq: 'quintet.i_poly_freq_a/v 0 1', pmPw: 'quintet.i_poly_width_a/v 0 1', pmFlt: 'quintet.i_poly_filter/v 0 1', unison: 'quintet.i_unison/v 0 1; track/mode 0 1' },
     spec: {
       seed: 302, badge: 'CH. III · 5-VOICE POLY',
       stains: [{ kind: 'tape', x: 96, y: 92, w: 56, h: 18, angle: -26 }],
@@ -340,12 +378,12 @@ const PAGES = [
         { id: 'fEnv', x: 184, y: 214, r: 22, val: 0.42, color: '#b8338a', label: 'FILT ENV' },
         { id: 'oscB', x: 298, y: 214, r: 22, val: 0.28, color: '#e07a00', label: 'OSC B' },
         { id: 'freqA', x: 468, y: 214, r: 22, val: 0.5, color: '#1d6bff', label: 'FREQ A' },
-        { id: 'freqB', x: 618, y: 214, r: 22, val: 0.54, color: '#0b9e68', label: 'FREQ B' },
-        { id: 'cutoff', x: 800, y: 214, r: 26, val: 0.58, color: '#c81d4e', label: 'CUTOFF' },
+        { id: 'freqB', x: 618, y: 214, r: 22, val: 0.5, color: '#0b9e68', label: 'FREQ B' },
+        { id: 'cutoff', x: 800, y: 214, r: 26, val: 0.46, color: '#c81d4e', label: 'CUTOFF' },
         { id: 'res', x: 938, y: 214, r: 24, val: 0.36, color: '#c81d4e', label: 'RES' },
       ],
       rockers: [
-        { id: 'pmFreq', x: 168, y: 318, on: true, color: '#b8338a', label: 'FREQ A' },
+        { id: 'pmFreq', x: 168, y: 318, on: false, color: '#b8338a', label: 'FREQ A' },
         { id: 'pmPw', x: 248, y: 318, on: false, color: '#1d6bff', label: 'PW A' },
         { id: 'pmFlt', x: 328, y: 318, on: true, color: '#c81d4e', label: 'FILTER' },
         { id: 'unison', x: 540, y: 318, on: false, color: '#d9381e', label: 'UNISON' },
@@ -359,38 +397,39 @@ const PAGES = [
   {
     id: 'tr808', num: 12, chapter: 'analog', title: 'TR-808 RHYTHM', year: '1980',
     subtitle: 'bridged-T sine boom, snappy snare, 6 metallic squares & 16 steps',
-    rackPath: 'spl/racks/sb-808.spl', accent: '#cf3a2a',
-    about: 'Iconic 4-color red/orange/yellow/cream step sequencer with classic booming kick, snare & hat rows.',
+    rackPath: 'spl/examples/tr-808.spl', kit: 'Boom machine kit', accent: '#cf3a2a',
+    about: 'Eleven circuits, each with a level, a tone or a tuning, and a decay. Light the steps, light the accents, turn the tempo.',
     isDrum: true,
+    fixed: { 'patch/gain': -0.2 },
+    wire: {
+      ...Object.fromEntries(TR.flatMap(([id, , name]) => [[id + 'Lvl', `kit/${name}.LEVEL 0 10`], [id === 'sd' ? 'sdSnap' : id + 'Dec', `kit/${name}.${id === 'sd' ? 'SNAP' : 'DECAY'} 0 10`], ['lt', 'mt', 'ht', 'rs', 'cb'].includes(id) ? [id + 'Tun', `kit/${name}.TUNE 2.5 7.5`] : [id + 'Tone', `kit/${name}.TONE 0 10`]])),
+      accent: 'kit/ACCENT.LEVEL 0 10', tempo: 'song/bpm 60 180', master: 'track/level 0 100',
+    },
+    // the cymbal's TONE turns its sizzle, which is short, and with it the top of its long ring
+    more: v => ({ 'strip/CYMBAL.high': 64 + (v.cyTone - 0.5) * 76 }),
+    // an accented step is every drum on it, louder by ACCENT
+    notes: v => TR.flatMap(([id, pad]) => stepsOn(v, id).map(k => ({ s: k, n: pad, l: 1, v: 100, ...(v['ac.' + (k + 1)] ? { a: 1 } : {}) }))),
     spec: {
-      seed: 303, badge: 'CH. III · DRUM MACHINE',
+      seed: 303, badge: 'CH. III · DRUM MACHINE', viewBox: [0, -24, 1180, 960],
       stains: [{ kind: 'coffee', x: 966, y: 74, r: 44 }, { kind: 'tape', x: 90, y: 88, w: 58, h: 18, angle: -24 }],
       boxes: [
-        { x: 92, y: 112, w: 984, h: 288, title: 'ANALOG DRUM VOICES (BD · SD · LT · MT · HT · CP · CH · OH)' },
-        { x: 92, y: 422, w: 984, h: 248, title: '16-STEP RHYTHM COMPOSER' },
+        { x: 92, y: 112, w: 984, h: 326, title: 'ELEVEN DRUM CIRCUITS' },
+        { x: 92, y: 458, w: 984, h: 428, title: '16-STEP RHYTHM COMPOSER' },
       ],
       knobs: [
-        { id: 'bdLvl', x: 158, y: 204, r: 19, val: 0.92, color: '#cf3a2a', label: 'BD LVL' },
-        { id: 'bdDec', x: 158, y: 296, r: 19, val: 0.78, color: '#cf3a2a', label: 'BD DEC' },
-        { id: 'sdLvl', x: 274, y: 204, r: 19, val: 0.78, color: '#e8802c', label: 'SD LVL' },
-        { id: 'sdSnap', x: 274, y: 296, r: 19, val: 0.72, color: '#e8802c', label: 'SNAPPY' },
-        { id: 'ltLvl', x: 390, y: 204, r: 18, val: 0.62, color: '#e9c53c', label: 'LT LVL' },
-        { id: 'ltTun', x: 390, y: 296, r: 18, val: 0.44, color: '#e9c53c', label: 'TUNE' },
-        { id: 'cpLvl', x: 506, y: 204, r: 18, val: 0.68, color: '#d9381e', label: 'CLAP' },
-        { id: 'cbLvl', x: 506, y: 296, r: 18, val: 0.56, color: '#1d6bff', label: 'COWBELL' },
-        { id: 'chLvl', x: 622, y: 204, r: 18, val: 0.64, color: '#141311', label: 'CH LVL' },
-        { id: 'ohDec', x: 622, y: 296, r: 18, val: 0.62, color: '#141311', label: 'OH DEC' },
-        { id: 'accent', x: 744, y: 204, r: 21, val: 0.74, color: '#cf3a2a', label: 'ACCENT' },
-        { id: 'master', x: 744, y: 296, r: 21, val: 0.84, color: '#141311', label: 'MASTER' },
+        ...TR.flatMap(([id], i) => { const x = 134 + i * 77, U = id.toUpperCase(), tuned = ['lt', 'mt', 'ht', 'rs', 'cb'].includes(id), color = ['#cf3a2a', '#e8802c', '#e9c53c', '#e9c53c', '#e9c53c', '#78716c', '#d9381e', '#1d6bff', '#0b9e68', '#141311', '#141311'][i];
+          return [{ id: id + 'Lvl', x, y: 190, r: 17, val: [0.92, 0.78, 0.7, 0.7, 0.7, 0.66, 0.76, 0.58, 0.6, 0.62, 0.62][i], color, label: U + ' LVL', name: U + ' LEVEL' },
+            { id: id + (tuned ? 'Tun' : 'Tone'), x, y: 274, r: 17, val: [0.42, 0.5, 0.32, 0.56, 0.78, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5][i], color, label: tuned ? 'TUNE' : 'TONE', name: U + (tuned ? ' TUNE' : ' TONE') },
+            { id: id === 'sd' ? 'sdSnap' : id + 'Dec', x, y: 358, r: 17, val: [0.7, 0.62, 0.5, 0.5, 0.5, 0.4, 0.5, 0.5, 0.55, 0.5, 0.42][i], color, label: id === 'sd' ? 'SNAPPY' : 'DECAY', name: U + (id === 'sd' ? ' SNAPPY' : ' DECAY') }]; }),
+        { id: 'tempo', x: 1010, y: 190, r: 20, val: 0.42, color: '#e07a00', label: 'TEMPO' },
+        { id: 'accent', x: 1010, y: 274, r: 20, val: 0.74, color: '#cf3a2a', label: 'ACCENT' },
+        { id: 'master', x: 1010, y: 358, r: 20, val: 0.5, color: '#141311', label: 'MASTER' },
       ],
-      plots: [{ kind: 'scope', x: 822, y: 174, w: 224, h: 118, color: '#cf3a2a', label: 'BOOM OUT' }],
-      steps: [
-        { id: 'bd', x: 162, y: 472, w: 880, h: 36, count: 16, eightOhEight: true, label: 'KICK', def: [1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0] },
-        { id: 'sd', x: 162, y: 536, w: 880, h: 36, count: 16, eightOhEight: true, label: 'SNARE', def: [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0] },
-        { id: 'hh', x: 162, y: 600, w: 880, h: 36, count: 16, eightOhEight: true, label: 'HATS', def: [1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1] },
-      ],
-      whiteouts: [{ x: 816, y: 318, w: 230, h: 28, text: '800Hz + 540Hz cowbell!', stroke: '#cf3a2a' }],
-      crossouts: [{ x: 140, y: 374, wrong: 'real drums', right: 'boom that shakes walls!', rx: 286, ry: 372 }],
+      steps: Object.entries({
+        ac: 'x.....x...x.....', bd: 'x.....x...x.....', sd: '....x.......x...', lt: '..............x.', mt: '.............x..', ht: '................', rs: '...x......x.....',
+        cp: '............x...', cb: '..x..x..x..x..x.', cy: '................', oh: '......x.......x.', ch: 'x.xxx...x.xxx...',
+      }).map(([id, row], i) => ({ id, x: 162, y: 496 + i * 31 + (i ? 8 : 0), w: 880, h: 25, count: 16, eightOhEight: true, label: id === 'ac' ? 'ACCNT' : id.toUpperCase(), def: [...row].map(c => +(c === 'x')) })),
+      crossouts: [{ x: 140, y: 420, wrong: 'real drums', right: 'boom that shakes walls!', rx: 286, ry: 418 }],
     },
   },
   {
@@ -398,7 +437,10 @@ const PAGES = [
     subtitle: 'rock-solid DCO, sub-osc, HPF, IR3109 VCF & Chorus I / II',
     rackPath: 'spl/racks/sb-juno60.spl', accent: '#1d6bff',
     about: 'One digitally-clocked oscillator that never drifts, sweetened by the famous analog BBD Chorus I & II.',
-    riff: [53, 57, 60, 64, 55, 59, 62, 67],
+    riff: [[41, 57, 60, 64, 67], [43, 59, 62, 65, 69], [40, 55, 59, 62, 67], [45, 57, 60, 64, 67]], beat: 8, bpm: 108, fx: ['BBD'], fixed: { 'patch/gain': -1.3, 'fx0/mix': 50, 'fx0/p0': 50, 'fx0/p1': 60, 'fx0/p2': 50, 'fx0/p3': 0 },
+    wire: { lfoRate: 'lfo.rate/hz 0.1 20 log', pwm: 'pwm.g/amt 0 0.46', saw: 'mix.g1/amt 0 0.9', sub: 'mix.g3/amt 0 0.9', noise: 'mix.g4/amt 0 0.7 sq', hpf: 'hpf.hp/hz 0.1 14 log', cutoff: 'vcf.cut/b 0.5 70 log', res: 'vcf.ladder/res 0 1.02', envAmt: 'vcf.a1/b 0 60 sq', atk: 'env.a/v 1 3000 log', dec: 'env.d/v 10 6000 log', sus: 'env.s/v 0 1', rel: 'env.r/v 10 6000 log' },
+    // the two chorus buttons: neither, I (slow), II (faster), or both, which is a third setting of the same chip
+    more: v => ({ 'fx0/on': v.chI || v.chII ? 1 : 0, 'fx0/mode': v.chI && v.chII ? 2 : v.chII ? 1 : 0 }),
     spec: {
       seed: 304, badge: 'CH. III · DCO + CHORUS',
       stains: [{ kind: 'tape', x: 1004, y: 92, w: 58, h: 18, angle: 30 }],
@@ -415,12 +457,14 @@ const PAGES = [
         { id: 'saw', x: 266, y: 184, h: 148, val: 0.86, color: '#1d6bff', label: 'SAW' },
         { id: 'sub', x: 376, y: 184, h: 148, val: 0.56, color: '#d9381e', label: 'SUB' },
         { id: 'noise', x: 438, y: 184, h: 148, val: 0.08, color: '#78716c', label: 'NOIZ' },
-        { id: 'hpf', x: 500, y: 184, h: 148, val: 0.22, color: '#0b9e68', label: 'HPF' },
-        { id: 'cutoff', x: 604, y: 184, h: 148, val: 0.54, color: '#c81d4e', label: 'FREQ' },
-        { id: 'res', x: 660, y: 184, h: 148, val: 0.38, color: '#c81d4e', label: 'RES' },
-        { id: 'atk', x: 720, y: 184, h: 148, val: 0.06, color: '#7b2cbf', label: 'A' },
-        { id: 'dec', x: 760, y: 184, h: 148, val: 0.48, color: '#7b2cbf', label: 'D' },
-        { id: 'sus', x: 800, y: 184, h: 148, val: 0.54, color: '#7b2cbf', label: 'S' },
+        { id: 'hpf', x: 500, y: 184, h: 148, val: 0.3, color: '#0b9e68', label: 'HPF' },
+        { id: 'cutoff', x: 582, y: 184, h: 148, val: 0.46, color: '#c81d4e', label: 'FREQ' },
+        { id: 'res', x: 618, y: 184, h: 148, val: 0.3, color: '#c81d4e', label: 'RES' },
+        { id: 'envAmt', x: 654, y: 184, h: 148, val: 0.45, color: '#c81d4e', label: 'ENV' },
+        { id: 'atk', x: 700, y: 184, h: 148, val: 0.3, color: '#7b2cbf', label: 'A' },
+        { id: 'dec', x: 738, y: 184, h: 148, val: 0.62, color: '#7b2cbf', label: 'D' },
+        { id: 'sus', x: 776, y: 184, h: 148, val: 0.6, color: '#7b2cbf', label: 'S' },
+        { id: 'rel', x: 814, y: 184, h: 148, val: 0.6, color: '#7b2cbf', label: 'R' },
       ],
       rockers: [
         { id: 'chI', x: 904, y: 212, on: true, color: '#e07a00', label: 'CH I' },
@@ -437,7 +481,10 @@ const PAGES = [
     subtitle: '12 voices, 15-mode filter & 20-slot modulation web',
     rackPath: 'spl/racks/orrery.spl', accent: '#7b2cbf',
     about: 'Everything modulates everything: drag the modulation routing nodes to watch live web lines flare.',
-    riff: [48, 52, 55, 60, 50, 57, 62, 55],
+    riff: [[36, 55, 60, 64, 71], [33, 52, 60, 64, 67], [41, 53, 60, 64, 69], [31, 53, 59, 62, 69]], beat: 16, bpm: 104, held: 0.95, fixed: { 'patch/gain': -9.1, 'orrery.i_fm_to/v': 1, 'orrery.i_saw1/v': 0, 'orrery.i_pulse1/v': 1, 'orrery.i_vol1/v': 1, 'orrery.i_vol2/v': 0.65, 'orrery.i_env1_attack/v': 0.05, 'orrery.i_env1_sustain/v': 0.2, 'orrery.i_env2_attack/v': 0.02, 'orrery.i_lfo1_rate/v': 2.6, 'orrery.i_lfo1_depth/v': 1, 'orrery.i_lfo2_rate/v': 0.7, 'orrery.i_lfo2_wave/v': 0, 'orrery.i_lfo1_start/v': 1 },
+    wire: { cutoff: 'orrery.i_cutoff/v 30 14000 log', res: 'orrery.i_resonance/v 0 1', fm: 'orrery.i_fm/v 0 1 sq', detune: 'orrery.i_detune/v 0 1; orrery.i_fine2/v 0 0.4; orrery.i_wide/v 0 1' },
+    // the web's pins, row by row, in the machine's twenty routes (it has no more: the page puts in no twenty-first)
+    more: v => { const out = {}; let n = 0; MOVERS.forEach((from, r) => MOVED.forEach(([to, much], c) => { if (v[`modweb.${r + 1}.${c + 1}`] && n < 20) { n++; out[`orrery.i_m${n}_from/v`] = from; out[`orrery.i_m${n}_to/v`] = to; out[`orrery.i_m${n}_amount/v`] = much; } })); for (let k = n + 1; k <= 20; k++) for (const q of ['from', 'to', 'amount']) out[`orrery.i_m${k}_${q}/v`] = 0; return out; },
     spec: {
       seed: 305, badge: 'CH. III · MOD MATRIX',
       boxes: [
@@ -446,13 +493,13 @@ const PAGES = [
       ],
       plots: [{ kind: 'filter', x: 126, y: 168, w: 392, h: 124, color: '#7b2cbf', label: 'MULTIMODE CURVE' }],
       knobs: [
-        { id: 'cutoff', x: 174, y: 368, r: 24, val: 0.56, color: '#7b2cbf', label: 'CUTOFF' },
+        { id: 'cutoff', x: 174, y: 368, r: 24, val: 0.48, color: '#7b2cbf', label: 'CUTOFF' },
         { id: 'res', x: 284, y: 368, r: 24, val: 0.42, color: '#c81d4e', label: 'RES' },
-        { id: 'fm', x: 394, y: 368, r: 24, val: 0.28, color: '#e07a00', label: 'FILTER FM' },
+        { id: 'fm', x: 394, y: 368, r: 24, val: 0.06, color: '#e07a00', label: 'FILTER FM' },
         { id: 'detune', x: 492, y: 368, r: 20, val: 0.36, color: '#1d6bff', label: 'SPREAD' },
       ],
       matrices: [{
-        id: 'modweb', x: 628, y: 178, w: 412, h: 204, rows: 5, cols: 8, color: '#7b2cbf',
+        id: 'modweb', most: 20, def: [[1, 4], [3, 3], [4, 7]], x: 628, y: 178, w: 412, h: 204, rows: 5, cols: 8, color: '#7b2cbf',
         rowLabels: ['E1', 'E2', 'L1', 'L2', 'VL'],
         colLabels: ['P1', 'P2', 'PW', 'CT', 'RS', 'FM', 'PN', 'LV'],
       }],
@@ -463,15 +510,21 @@ const PAGES = [
   {
     id: 'tb303', num: 15, chapter: 'analog', title: 'ACID TB-303', year: '1982',
     subtitle: 'single saw/square, diode ladder filter, accent & slide steps',
-    rackPath: 'spl/racks/silverfish.spl', accent: '#0b9e68',
+    rackPath: 'spl/racks/silverfish.spl', mono: true, accent: '#0b9e68',
     about: 'Click steps to toggle acid bass hits, crank Resonance & Env Mod, and watch the diode filter scream.',
     isDrum: true,
+    fixed: { 'patch/gain': 6.8 },
+    wire: { tune: 'silverfish.i_tune/v -12 12', cutoff: 'silverfish.i_cutoff/v 150 2600 log', res: 'silverfish.i_resonance/v 0 1', envMod: 'silverfish.i_env/v 0 1', decay: 'silverfish.i_decay/v 0.2 2.5 log', accent: 'silverfish.i_accent/v 0 1', tempo: 'song/bpm 60 180', wave: 'silverfish.i_wave/v 0 1' },
+    // a step: its pitch the bar over it, a semitone each up to two octaves; accented; slid into, the step before held until it
+    notes: v => { const out = []; for (const k of stepsOn(v, 'note')) { const o = { s: k, n: 33 + Math.round(v['pitch.' + (k + 1)] * 24), l: 0.58, v: 96 }, was = out[out.length - 1]; if (v['acc.' + (k + 1)]) o.a = 1; if (v['sld.' + (k + 1)] && was) { o.g = 1; was.l = k - was.s; } out.push(o); }
+      const a = out[0], z = out[out.length - 1]; if (a && v['sld.' + (a.s + 1)]) { a.g = 1; z.l = 16 + a.s - z.s; } return out; // (the first slides from the last, as it comes round)
+    },
     spec: {
-      seed: 306, badge: 'CH. III · ACID BASS',
+      seed: 306, viewBox: [0, -24, 1180, 850], badge: 'CH. III · ACID BASS',
       stains: [{ kind: 'coffee', x: 208, y: 80, r: 44 }],
       boxes: [
         { x: 92, y: 112, w: 984, h: 286, title: 'SILVERFISH DIODE BASSLINE' },
-        { x: 92, y: 422, w: 984, h: 248, title: '16-STEP ACID PATTERN' },
+        { x: 92, y: 422, w: 984, h: 350, title: '16-STEP ACID PATTERN' },
       ],
       knobs: [
         { id: 'tune', x: 172, y: 246, r: 24, val: 0.5, color: '#141311', label: 'TUNING' },
@@ -480,13 +533,15 @@ const PAGES = [
         { id: 'envMod', x: 558, y: 246, r: 28, val: 0.72, color: '#e07a00', label: 'ENV MOD' },
         { id: 'decay', x: 688, y: 246, r: 26, val: 0.44, color: '#7b2cbf', label: 'DECAY' },
         { id: 'accent', x: 810, y: 246, r: 26, val: 0.68, color: '#d9381e', label: 'ACCENT' },
+        { id: 'tempo', x: 960, y: 344, r: 22, val: 0.5, color: '#141311', label: 'TEMPO' },
       ],
-      rockers: [{ id: 'wave', x: 172, y: 344, on: true, color: '#1d6bff', label: 'SAW/SQR' }],
+      rockers: [{ id: 'wave', x: 172, y: 344, on: false, color: '#1d6bff', label: 'SQUARE' }],
       plots: [{ kind: 'filter', x: 874, y: 176, w: 176, h: 116, color: '#0b9e68', label: 'DIODE 18dB' }],
+      bars: [{ id: 'pitch', label: 'PITCH', x: 162, y: 484, w: 880, h: 70, count: 16, color: '#0b9e68', name: 'PITCH', def: [0, 0, 12, 3, 0, 7, 10, 0, 0, 0, 12, 3, 0, 7, 10, 12].map(n => n / 24) }],
       steps: [
-        { id: 'note', x: 162, y: 478, w: 880, h: 36, count: 16, color: '#0b9e68', label: 'GATE', def: [1,0,1,1,0,1,0,1,1,0,1,0,1,1,0,1] },
-        { id: 'acc',  x: 162, y: 540, w: 880, h: 34, count: 16, color: '#d9381e', label: 'ACCNT', def: [1,0,0,1,0,0,0,0,1,0,0,0,0,1,0,0] },
-        { id: 'sld',  x: 162, y: 600, w: 880, h: 34, count: 16, color: '#1d6bff', label: 'SLIDE', def: [0,0,1,0,0,0,0,1,0,0,0,0,1,0,0,0] },
+        { id: 'note', x: 162, y: 574, w: 880, h: 36, count: 16, color: '#0b9e68', label: 'GATE', def: [1,0,1,1,0,1,0,1,1,0,1,0,1,1,0,1] },
+        { id: 'acc',  x: 162, y: 640, w: 880, h: 34, count: 16, color: '#d9381e', label: 'ACCNT', def: [1,0,0,1,0,0,0,0,1,0,0,0,0,1,0,0] },
+        { id: 'sld',  x: 162, y: 700, w: 880, h: 34, count: 16, color: '#1d6bff', label: 'SLIDE', def: [0,0,1,0,0,0,0,1,0,0,0,0,1,0,0,0] },
       ],
       crossouts: [{ x: 300, y: 368, wrong: 'bassist replacement', right: 'INVENTED ACID HOUSE!', rx: 520, ry: 366 }],
     },
@@ -498,11 +553,13 @@ const PAGES = [
     subtitle: '8-bit digital wavetable stack into warm analog Curtis lowpass',
     rackPath: 'spl/racks/sb-ppg.spl', accent: '#1d6bff',
     about: 'Step through a 3D stack of digital waveforms and tame the crystalline shimmer with an analog VCF.',
-    riff: [55, 62, 60, 58, 55, 67, 62, 60],
+    riff: [55, 62, 60, 58, 55, 67, 62, 60], bpm: 108,
+    fixed: { 'patch/gain': 1.1 },
+    wire: { index: 'waveposition.at/v 0 5', scan: 'waveposition.scan/amt 0 2.5', fold: 'waveposition.throw/amt 0 4', cutoff: 'vcf.cut/b 0.6 60 log', res: 'vcf.ladder/res 0 1.02', vol: 'vca.lvl/amt 0 1.6 sq' },
     spec: {
       seed: 401, badge: 'CH. IV · WAVETABLE',
       boxes: [
-        { x: 92, y: 112, w: 486, h: 356, title: 'DIGITAL WAVETABLE (64 SLICES)' },
+        { x: 92, y: 112, w: 486, h: 356, title: 'DIGITAL WAVETABLE' },
         { x: 598, y: 112, w: 478, h: 356, title: 'ANALOG FILTER HYBRID' },
       ],
       plots: [
@@ -511,8 +568,8 @@ const PAGES = [
       ],
       knobs: [
         { id: 'index', x: 214, y: 406, r: 24, val: 0.42, color: '#1d6bff', label: 'WAVE POS' },
-        { id: 'scan', x: 344, y: 406, r: 24, val: 0.56, color: '#0b9e68', label: 'SCAN LFO' },
-        { id: 'fold', x: 474, y: 406, r: 24, val: 0.62, color: '#e07a00', label: 'TIMBRE' },
+        { id: 'scan', x: 344, y: 406, r: 24, val: 0.34, color: '#0b9e68', label: 'SCAN LFO' },
+        { id: 'fold', x: 474, y: 406, r: 24, val: 0.4, color: '#e07a00', label: 'ENV SCAN' },
         { id: 'cutoff', x: 716, y: 374, r: 26, val: 0.54, color: '#c81d4e', label: 'CUTOFF' },
         { id: 'res', x: 848, y: 374, r: 26, val: 0.38, color: '#c81d4e', label: 'EMPH' },
         { id: 'vol', x: 974, y: 374, r: 24, val: 0.78, color: '#141311', label: 'LEVEL' },
@@ -526,7 +583,9 @@ const PAGES = [
     subtitle: 'phase-modulation operator stacks, feedback loop & glassy envelopes',
     rackPath: 'spl/racks/sb-dx7.spl', accent: '#0b9e68',
     about: 'No subtractive filter at all — shape bright EP bells, brass & basses by dialing FM ratios & index.',
-    riff: [60, 64, 67, 72, 69, 64, 62, 67],
+    riff: [[53, 60, 64, 69], [52, 59, 62, 67], [50, 57, 60, 65], [48, 55, 59, 64]], beat: 8, bpm: 92,
+    fixed: { 'patch/gain': -3.9 },
+    wire: { ratio: 'op2.ph/hz 1 16 int', index: 'panel.index/v 0 1.6', fb: 'op6.fb/amt 0 0.5', decay: 'panel.decay/v 0.08 6 log' },
     spec: {
       seed: 402, badge: 'CH. IV · 6-OP FM',
       stains: [{ kind: 'tape', x: 98, y: 92, w: 58, h: 18, angle: -24 }],
@@ -539,8 +598,8 @@ const PAGES = [
         { kind: 'scope', x: 642, y: 170, w: 390, h: 102, color: '#0b9e68', label: 'FM SIDEBAND WAVE' },
       ],
       knobs: [
-        { id: 'ratio', x: 688, y: 344, r: 24, val: 0.48, color: '#1d6bff', label: 'RATIO' },
-        { id: 'index', x: 788, y: 344, r: 26, val: 0.68, color: '#0b9e68', label: 'FM INDEX' },
+        { id: 'ratio', x: 688, y: 344, r: 24, val: 0.86, color: '#1d6bff', label: 'OP2 RATIO' },
+        { id: 'index', x: 788, y: 344, r: 26, val: 0.4, color: '#0b9e68', label: 'FM INDEX' },
         { id: 'fb', x: 888, y: 344, r: 24, val: 0.34, color: '#d9381e', label: 'OP6 FB' },
         { id: 'decay', x: 988, y: 344, r: 24, val: 0.62, color: '#7b2cbf', label: 'ENV DEC' },
       ],
@@ -554,12 +613,14 @@ const PAGES = [
     subtitle: 'phase distortion waveshaping & DCW brightness contour',
     rackPath: 'spl/racks/sb-cz101.spl', accent: '#7b2cbf',
     about: 'Warp the phase readout angle of a plain sine wave to forge saw, square, pulse & resonant bells.',
-    riff: [52, 55, 59, 64, 57, 60, 64, 67],
+    riff: [52, 55, 59, 64, 57, 60, 64, 67], bpm: 104,
+    fixed: { 'patch/gain': 0.0 },
+    wire: { dcw: 'dcw.amt/amt 0 1.1', detune: 'line2.ph/hz 1 1.03 sq', ring: 'ring.mix/x 0 1', st0: 'dcwenvelope.r1/v 0.002 2 log', st1: 'dcwenvelope.l1/v 0 1', st2: 'dcwenvelope.r2/v 0.02 4 log', st3: 'dcwenvelope.l2/v 0 1', st4: 'dcwenvelope.r3/v 0.05 8 log', st5: 'dcwenvelope.l3/v 0 1' },
     spec: {
       seed: 403, badge: 'CH. IV · PHASE DISTORTION',
       boxes: [
         { x: 92, y: 112, w: 486, h: 356, title: 'PHASE READOUT WARP (DCW)' },
-        { x: 598, y: 112, w: 478, h: 356, title: 'LINE 1+2 & 8-STAGE ENV' },
+        { x: 598, y: 112, w: 478, h: 356, title: 'DCW ENVELOPE: TIMES & LEVELS' },
       ],
       plots: [
         { kind: 'phasewarp', x: 132, y: 174, w: 406, h: 176, color: '#7b2cbf', label: 'TRANSFER CURVE' },
@@ -567,10 +628,10 @@ const PAGES = [
       knobs: [
         { id: 'dcw', x: 222, y: 408, r: 24, val: 0.72, color: '#7b2cbf', label: 'DCW AMT' },
         { id: 'detune', x: 352, y: 408, r: 24, val: 0.28, color: '#1d6bff', label: 'DETUNE' },
-        { id: 'ring', x: 482, y: 408, r: 24, val: 0.22, color: '#d9381e', label: 'RING' },
+        { id: 'ring', x: 482, y: 408, r: 24, val: 0.1, color: '#d9381e', label: 'RING' },
       ],
-      sliders: [0.06, 0.85, 0.42, 0.56, 0.34, 0.22].map((v, i) => ({
-        id: 'st' + i, x: 662 + i * 64, y: 192, h: 162, val: v, color: '#7b2cbf', label: 'S' + (i + 1),
+      sliders: [0.12, 0.9, 0.5, 0.56, 0.6, 0.22].map((v, i) => ({
+        id: 'st' + i, x: 662 + i * 64, y: 192, h: 162, val: v, color: '#7b2cbf', label: ['T1', 'L1', 'T2', 'L2', 'T3', 'L3'][i],
       })),
       whiteouts: [{ x: 650, y: 408, w: 326, h: 30, text: 'phase bend mimics VCF!', stroke: '#7b2cbf' }],
       keys: kbStd(48, 72),
@@ -581,7 +642,11 @@ const PAGES = [
     subtitle: '4-corner A/B/C/D vector diamond mixing digital waves into analog VCF',
     rackPath: 'spl/racks/sb-vector.spl', accent: '#7b2cbf',
     about: 'Drag the ink puck across the A/B/C/D diamond to morph seamlessly between four digital wave corners.',
-    riff: [50, 57, 62, 53, 55, 62, 50, 65],
+    riff: [[50, 57, 62, 65], [46, 53, 62, 65], [48, 55, 60, 64], [45, 52, 60, 64]], beat: 8, bpm: 96,
+    fixed: { 'patch/gain': -4.3 },
+    wire: { cutoff: 'vcf.cut/b 0.6 60 log', res: 'vcf.ladder/res 0 1.02', vol: 'vca.lvl/amt 0 1.6 sq' },
+    // how much of each corner: all of it there, a quarter of each in the middle
+    more: v => { const hold = x => Math.max(0, Math.min(1, x)), x = v['vec.x'] * 2 - 1, y = v['vec.y'] * 2 - 1, s = hold((x + y + 1) / 2), t = hold((y - x + 1) / 2); return { 'vector.g1/amt': s * t, 'vector.g2/amt': s * (1 - t), 'vector.g3/amt': (1 - s) * (1 - t), 'vector.g4/amt': (1 - s) * t }; },
     spec: {
       seed: 404, badge: 'CH. IV · VECTOR DIAMOND',
       boxes: [
@@ -603,14 +668,18 @@ const PAGES = [
     subtitle: 'paintable 16-harmonic Fourier spectrum drawn straight in ink',
     rackPath: 'spl/racks/sb-additive.spl', accent: '#1d6bff',
     about: 'Drag your pointer right across the 16 harmonic bars to sculpt bells, organs, reeds & formants by hand.',
-    riff: [48, 55, 60, 52, 55, 59, 64, 48],
+    riff: [48, 55, 60, 52, 55, 59, 64, 48], bpm: 100,
+    fixed: { 'patch/gain': -0.4 },
+    wire: { vol: 'vca.lvl/amt 0 1.6 sq' },
+    // each bar a harmonic, by its square; TILT leans the row, 9 dB an octave at either end
+    more: v => Object.fromEntries(Array.from({ length: 16 }, (_, i) => [`harmonics.h${i + 1}/depth`, Math.min(4, v['harm.' + (i + 1)] ** 2 * Math.pow(i + 1, (v.tilt - 0.5) * 3))])),
     spec: {
       seed: 405, badge: 'CH. IV · FOURIER BARS',
       boxes: [{ x: 92, y: 112, w: 984, h: 356, title: 'DRAG ACROSS 16 HARMONIC PARTIALS (1f – 16f)' }],
-      bars: [{ id: 'harm', x: 140, y: 184, w: 620, h: 224, count: 16, color: '#1d6bff', label: 'PARTIAL AMPLITUDES (DRAW!)' }],
+      bars: [{ id: 'harm', x: 140, y: 184, w: 620, h: 224, count: 16, def: Array.from({ length: 16 }, (_, i) => Math.max(0.08, 0.92 * Math.pow(0.84, i))), name: 'HARMONIC', color: '#1d6bff', label: 'PARTIAL AMPLITUDES (DRAW!)' }],
       plots: [{ kind: 'scope', x: 794, y: 184, w: 242, h: 114, color: '#1d6bff', label: 'SUMMED WAVE' }],
       knobs: [
-        { id: 'tilt', x: 856, y: 374, r: 24, val: 0.54, color: '#e07a00', label: 'TILT' },
+        { id: 'tilt', x: 856, y: 374, r: 24, val: 0.5, color: '#e07a00', label: 'TILT' },
         { id: 'vol', x: 974, y: 374, r: 24, val: 0.78, color: '#141311', label: 'LEVEL' },
       ],
       whiteouts: [{ x: 146, y: 422, w: 320, h: 26, text: 'every timbre = sum of sines!', stroke: '#1d6bff' }],
@@ -624,7 +693,9 @@ const PAGES = [
     subtitle: '35 magnetic tape strips — 8 seconds max before snap-rewind!',
     rackPath: 'spl/racks/sb-mellotron.spl', accent: '#e07a00',
     about: 'Hold a note to watch the 8-second tape strip run toward the end marker — classic flute, strings & choir.',
-    riff: [60, 59, 57, 64, 62, 60, 59, 57],
+    riff: [60, 59, 57, 64, 62, 60, 59, 57], bpm: 84,
+    fixed: { 'patch/gain': -7.1 },
+    wire: { flute: 'tracks.g1/amt 0 0.8', strings: 'tracks.g2/amt 0 0.8', choir: 'tracks.g3/amt 0 0.8', pitch: 'capstan.speed/v -0.5 0.5', tone: 'head.hz/hz 500 9000 log', wow: 'capstan.wow/v 0 0.05 sq' },
     spec: {
       seed: 501, badge: 'CH. V · TAPE REPLAY',
       stains: [{ kind: 'coffee', x: 196, y: 74, r: 44 }, { kind: 'tape', x: 1004, y: 92, w: 58, h: 18, angle: 28 }],
@@ -653,9 +724,14 @@ const PAGES = [
   },
   {
     id: 'sampler', num: 22, chapter: 'sampling', title: 'LIGHT-PEN SAMPLER', year: '1979–88',
-    subtitle: 'Fairlight & Emulator: sketched waveform, 8-bit crunch & Page-R steps',
+    subtitle: 'Fairlight & Emulator: sketched waveform, 5-bit crunch & Page-R steps',
     rackPath: 'spl/racks/sb-sampler.spl', accent: '#d9381e',
     about: 'Draw the sample waveform directly with your pointer, crunch the sample clock down, and sequence Page-R.',
+    fixed: { 'patch/gain': 1.9 },
+    wire: { clock: 'converter.clock/hz 1200 22000 log', cutoff: 'lpf.cut/b 0.6 60 log', vol: 'output.lvl/amt 0 1.6 sq', tempo: 'song/bpm 60 180' },
+    more: drawn,
+    // two tracks of the one sound: the second a fifth over an octave up
+    notes: v => [['pr1', 41], ['pr2', 60]].flatMap(([id, n]) => stepsOn(v, id).map(k => ({ s: k, n, l: 1.5, v: 100 }))),
     spec: {
       seed: 502, badge: 'CH. V · 8/12-BIT SAMPLER',
       stains: [{ kind: 'tape', x: 96, y: 92, w: 56, h: 18, angle: -24 }],
@@ -664,12 +740,13 @@ const PAGES = [
         { x: 730, y: 112, w: 346, h: 288, title: 'CLOCK CRUNCH & FILTER' },
         { x: 92, y: 422, w: 984, h: 248, title: 'PAGE-R STEP TABLE' },
       ],
-      bars: [{ id: 'wave', x: 124, y: 176, w: 556, h: 188, count: 24, color: '#0b9e68', label: 'DRAW SAMPLE WITH LIGHT-PEN!' }],
+      bars: [{ id: 'wave', x: 124, y: 176, w: 556, h: 188, count: 24, def: [0.5, 0.82, 0.97, 0.9, 0.7, 0.62, 0.74, 0.8, 0.66, 0.44, 0.35, 0.46, 0.55, 0.42, 0.22, 0.12, 0.2, 0.36, 0.38, 0.22, 0.06, 0.05, 0.2, 0.38], name: 'POINT', color: '#0b9e68', label: 'DRAW SAMPLE WITH LIGHT-PEN!' }],
       knobs: [
-        { id: 'clock', x: 816, y: 218, r: 24, val: 0.48, color: '#d9381e', label: 'BIT/CLK' },
-        { id: 'loop', x: 962, y: 218, r: 24, val: 0.62, color: '#0b9e68', label: 'LOOP LEN' },
-        { id: 'cutoff', x: 816, y: 326, r: 24, val: 0.64, color: '#c81d4e', label: 'LPF' },
-        { id: 'vol', x: 962, y: 326, r: 24, val: 0.80, color: '#141311', label: 'OUTPUT' },
+        { id: 'clock', x: 800, y: 218, r: 24, val: 0.48, color: '#d9381e', label: 'CLOCK' },
+        { id: 'loop', x: 902, y: 218, r: 24, val: 1, color: '#0b9e68', label: 'LOOP LEN' },
+        { id: 'cutoff', x: 800, y: 326, r: 24, val: 0.64, color: '#c81d4e', label: 'LPF' },
+        { id: 'vol', x: 902, y: 326, r: 24, val: 0.80, color: '#141311', label: 'OUTPUT' },
+        { id: 'tempo', x: 1008, y: 272, r: 22, val: 0.42, color: '#141311', label: 'TEMPO' },
       ],
       steps: [
         { id: 'pr1', x: 162, y: 484, w: 880, h: 38, count: 16, color: '#d9381e', label: 'TRK 1', def: [1,0,0,1,0,0,1,0,1,0,0,0,1,0,1,0] },

@@ -1,84 +1,252 @@
-# WEST DISTRIBUTOR: hand-drawn West Coast quadraphonic modular synth running natively on s88_engine.
-# Pairs 259 complex osc, 258 dual osc, 266 uncertainty, 281 cycling voltage source,
-# 292 coupled vactrol low-pass gates, and 227 spatial distributor (bus A/B + master).
+# WEST DISTRIBUTOR: four voices going round a room by themselves, as the drawing has it (ui/west-distributor.js).
+# Each channel has three sources and a dial. A dial goes round, and at each quarter turn its channel takes the next note of its row
+# and its gate is struck. Round the dial stand five outputs, A to D at the corners and E in the middle: the nearer the hand is to
+# one, the higher that voltage, up to its knob. The 20 voltages go by leads to the distributor, where channel meets output, each
+# pin with a little of its own always let through. A and B are the front of the room, C and D the back, duller, E the middle.
+# One note held plays it: C3 is the note it is written in, and another key moves all of it.
 # Run from an empty machine: node tools/spl.js ui/spl/racks/west-distributor.spl
 # @icon studioWest
 # @title West Distributor
-# @about Hand-drawn West Coast quadraphonic modular synth: 259, 258, 266, 281, 292 LPGs & 227 distributor.
-use "west200"
-use "west200-control"
-use "west200-generators"
-use "west200-shapers"
+# @about Four voices of three sources each, turned round five outputs by four dials.
+use "west"
 
 track.select t=2
 let r = rack("WEST DISTRIBUTOR")
 style(r, "west")
 
-let cx1 = complex259(r, "259 COMPLEX")
-let o2 = osc258(r, "258 DUAL")
-let un = uncertainty266(r, "266 UNCERT")
-let fn1 = functions281(r, "281 VOLTAGE")
-let lpg = gates292(r, "292 GATES")
-let dist = interface227(r, "DISTRIBUTOR")
+# the dials: a turn as a ramp from where the hand stands, its place as two sines a quarter apart, and its quarter
+let dials = []
+for hz in [0.22, 0.16, 0.34, 0.11] as c
+  let n = str(c + 1)
+  let m = module(r, "DIAL " + n)
+  let turn = node(m, "turn", "RAMP", {}, {}, {hz: "RATE"})
+  set(turn, "hz", hz)
+  let on = node(m, "on", "GAIN", {}, {}, {amt: "TURNING"})
+  wire(turn, on, 0)
+  let start = node(m, "from", "NUMBER", {}, {}, {v: "FROM"})
+  set(start, "v", [0.6, 0.89, 0.14, 0.37][c])
+  let place = formula(m, "place", "A + B - floor(A + B)", {})
+  wire(on, place, 0)
+  wire(start, place, 1)
+  let far = node(m, "far", "NUMBER", {}, {}, {v: "FAR OUT"})
+  set(far, "v", 0.74)
+  # how near each output is, by the square of how far the hand leans its way: 1 pointing at it, nothing pointing away. One lean
+  # does for A and C, which face each other, and one for D and B
+  let volts = []
+  for turned in [0.125, 0.375] as k
+    let lean = formula(m, "lean" + str(k + 1), ["sine(A + 0.125)", "sine(A + 0.375)"][k], {})
+    wire(place, lean, 0)
+    let far1 = node(m, "arm" + str(k + 1), "GAIN", {}, {}, {})
+    wire(lean, far1, 0)
+    wire(far, far1, 1)
+    let arm = node(m, "at" + str(k + 1), "CONTROL", {}, {}, {})
+    wire(far1, arm, 0)
+    for o in [["A", "C"], ["D", "B"]][k] as j
+      let near = formula(m, "near" + o, ["0.5 - A * 0.5", "0.5 + A * 0.5"][j], {})
+      wire(arm, near, 0)
+      let twice = node(m, "twice" + o, "MULT", {}, {}, {})
+      wire(near, twice, 0)
+      wire(near, twice, 1)
+      let knob = node(m, "k" + o, "GAIN", {}, {}, {amt: o})
+      set(knob, "amt", 0.85)
+      wire(twice, knob, 0)
+      let out = node(m, "v" + o, "CONTROL", {}, {v: o}, {})
+      wire(knob, out, 0)
+      push(volts, out)
+    end
+  end
+  # (in the order A to E: the middle is in reach as long as the hand is short, so it does not change as the dial goes round)
+  volts = [volts[0], volts[3], volts[1], volts[2]]
+  let middle = node(m, "vE", "NUMBER", {}, {v: "E"}, {v: "E"})
+  set(middle, "v", 0.2)
+  push(volts, middle)
+  # the quarter it is in, the note that goes with it, and the gate struck as it comes in
+  let four = formula(m, "four", "A * 4", {})
+  wire(place, four, 0)
+  let quarter = formula(m, "quarter", "floor(A)", {})
+  wire(four, quarter, 0)
+  let notes = node(m, "notes", "ROW", {}, {v: "NOTE"}, {})
+  set(notes, "stages", 4)
+  for s in range(4)
+    set(notes, "v" + str(s + 1), ([0, 1, 0, -1][c] * 12 + [0, 3, 5, 7, 10, 12, 15, 19][(s + c * 2) % 8]) / 12)
+  end
+  wire(quarter, notes, 0)
+  # (the gate falls over the quarter, the mallet's faster)
+  let left = formula(m, "left", "1 - A + B", {})
+  wire(four, left, 0)
+  wire(quarter, left, 1)
+  let deep = node(m, "deep", "MULT", {}, {}, {})
+  wire(left, deep, 0)
+  wire(left, deep, 1)
+  if c == 2
+    let more = node(m, "more", "MULT", {}, {}, {})
+    wire(deep, more, 0)
+    wire(deep, more, 1)
+    deep = more
+  end
+  let hit = node(m, "hit", "GAIN", {}, {}, {amt: "STRIKE"})
+  set(hit, "amt", 0.78)
+  wire(deep, hit, 0)
+  let floor = node(m, "floor", "NUMBER", {}, {}, {v: "FLOOR"})
+  set(floor, "v", 0.22)
+  let rest = node(m, "rest", "ADD", {}, {}, {})
+  wire(hit, rest, 0)
+  wire(floor, rest, 1)
+  let soft = node(m, "soft", "SMOOTH", {}, {}, {})
+  set(soft, "ms", 2.5)
+  wire(rest, soft, 0)
+  push(dials, {volts: volts, note: notes, gate: soft, quarter: quarter, deep: deep})
+end
 
-# Cycling quadrature voltage source driving vactrol strikes & wavefold/FM orbit
-set("281voltage.f1", "mode", 1)
-set("281voltage.f1", "rise", 0.08)
-set("281voltage.f1", "fall", 0.42)
-set("281voltage.f2", "mode", 1)
-set("281voltage.f2", "rise", 0.14)
-set("281voltage.f2", "fall", 0.56)
-set("281voltage.f3", "mode", 1)
-set("281voltage.f3", "rise", 0.04)
-set("281voltage.f3", "fall", 0.28)
-set("281voltage.f4", "mode", 1)
-set("281voltage.f4", "rise", 0.22)
-set("281voltage.f4", "fall", 0.72)
+# the sources: three to a channel, all at the note of the channel's dial
+let gen = module(r, "GENERATORS")
+def osc(gen, note, part, times)
+  let o = node(gen, part, "VCO", {}, {}, {})
+  set(o, "hz", times)
+  design.wire from=note out=0 to=o in=1
+  return o
+end
+# 1: a sine, the same folded over, and how far a second one shakes its pitch
+let mod = formula(gen, "mod", "sine(A * 0.5)", {})
+wire(osc(gen, dials[0].note, "moda", 1.414), mod, 0)
+let shaken = node(gen, "shake", "GAIN", {}, {}, {amt: "FM"})
+wire(mod, shaken, 0)
+let sine1 = formula(gen, "sine1", "sine(A * 0.5 + B)", {})
+wire(osc(gen, dials[0].note, "osc1", 1), sine1, 0)
+wire(shaken, sine1, 1)
+let fold1 = formula(gen, "fold1", "sine(A * 0.8)", {})
+wire(sine1, fold1, 0)
+# 2: two oscillators a fifth apart, and the one times the other
+let osca = osc(gen, dials[1].note, "osca", 1)
+let oscb = osc(gen, dials[1].note, "oscb", 1.502)
+let a2 = formula(gen, "a2", "sine(A * 0.5)", {})
+wire(osca, a2, 0)
+let b2 = formula(gen, "b2", "sine(A * 0.5)", {})
+wire(oscb, b2, 0)
+let ring = node(gen, "ring", "MULT", {}, {}, {})
+wire(a2, ring, 0)
+wire(b2, ring, 1)
+# 3: a mallet: the knock of it, the ping, and the ring of a bar, higher and longer
+let hiss = node(gen, "hiss", "NOISE", {}, {}, {})
+let dull = node(gen, "dull", "LOWPASS", {}, {}, {})
+set(dull, "hz", 2600)
+wire(hiss, dull, 0)
+let knock = node(gen, "knock", "MULT", {}, {}, {})
+wire(dull, knock, 0)
+wire(dials[2].deep, knock, 1)
+let ping = formula(gen, "ping", "sine(A * 0.5)", {})
+wire(osc(gen, dials[2].note, "pinga", 1), ping, 0)
+let bar = formula(gen, "bar", "sine(A * 0.5)", {})
+wire(osc(gen, dials[2].note, "bara", 2.756), bar, 0)
+# 4: noise, a tone that wanders, and one that jumps to a new place at each quarter and stays there
+let wind = node(gen, "wind", "BANDPASS", {}, {}, {})
+set(wind, "hz", 700)
+set(wind, "q", 0.7)
+let air = node(gen, "air", "NOISE", {}, {}, {})
+wire(air, wind, 0)
+let lost = node(gen, "lost", "DRIFT", {}, {}, {})
+set(lost, "rate", 2.2)
+set(lost, "depth", 0.5)
+let flucta = osc(gen, dials[3].note, "flucta", 2)
+design.wire from=lost out=0 to=flucta in=2
+let fluct = formula(gen, "fluct", "sine(A * 0.5)", {})
+wire(flucta, fluct, 0)
+let held = node(gen, "held", "SH", {}, {}, {})
+let dice = node(gen, "dice", "NOISE", {}, {}, {})
+wire(dice, held, 0)
+let sooner = formula(gen, "sooner", "A - 0.9", {})
+wire(dials[3].gate, sooner, 0)
+wire(sooner, held, 1)
+let storeda = osc(gen, dials[3].note, "storeda", 4)
+design.wire from=held out=0 to=storeda in=2
+let stored = formula(gen, "stored", "sine(A * 0.5)", {})
+wire(storeda, stored, 0)
 
-# Ch 1: 259 complex folded oscillator -> LPG 1 -> Distributor IN 1
-set("259complex.mod", "hz", 0.5)
-set("259complex.fm", "b", 0.32)
-set("259complex.timbre", "b", 0.56)
-patch(fn1.out2, cx1.timbre)
-patch(un.fluct1, cx1.fm)
-patch(cx1.out, lpg.in1)
-patch(fn1.peak1, lpg.cv1)
-set("292gates.lpg1", "fall", 480)
-patch(lpg.out1, dist.in1)
+# the mixer: twelve levels, and for each channel a place for leads, which open all of it further
+let names = [["SINE", "FOLD", "FM"], ["OSC A", "OSC B", "RING"], ["STRIKE", "PING", "RESON"], ["NOISE", "FLUCT", "STORED"]]
+let mix = module(r, "MIXER")
+let levels = [[0.72, 0.58, 0.34], [0.54, 0.42, 0.48], [0.64, 0.36, 0.3], [0.24, 0.44, 0.46]]
+let from = [[sine1, fold1, 0], [a2, b2, ring], [knock, ping, bar], [wind, fluct, stored]]
+let dist = module(r, "DISTRIBUTOR")
+let lines = []
+for c in range(4)
+  let all = 0
+  for k in range(3)
+    if c == 0 and k == 2
+      set(shaken, "amt", 0.2)
+    else
+      let g = node(mix, "m" + str(c + 1) + str(k + 1), "GAIN", {}, {}, {amt: names[c][k]})
+      set(g, "amt", levels[c][k])
+      wire(from[c][k], g, 0)
+      if k == 0
+        all = g
+      else
+        let a = node(mix, "a" + str(c + 1) + str(k + 1), "ADD", {}, {}, {})
+        wire(all, a, 0)
+        wire(g, a, 1)
+        all = a
+      end
+    end
+  end
+  let open = node(mix, "open" + str(c + 1), "C+", {a: "OPEN " + str(c + 1)}, {}, {})
+  set(open, "b", 1)
+  let opened = node(mix, "opened" + str(c + 1), "GAIN", {}, {}, {})
+  wire(all, opened, 0)
+  wire(open, opened, 1)
+  let level = node(dist, "level" + str(c + 1), "GAIN", {}, {}, {amt: "LEVEL " + str(c + 1)})
+  set(level, "amt", [0.82, 0.74, 0.76, 0.62][c])
+  wire(opened, level, 0)
+  let struck = node(dist, "gate" + str(c + 1), "MULT", {}, {}, {})
+  wire(dials[c].gate, struck, 0)
+  wire(level, struck, 1)
+  push(lines, struck)
+end
 
-# Ch 2: 258 dual oscillator -> LPG 2 -> Distributor IN 2
-set("258dual.freqa", "v", 0.5)
-set("258dual.freqb", "v", 1.5)
-patch(o2.outa, lpg.in2)
-patch(fn1.peak2, lpg.cv2)
-set("292gates.lpg2", "fall", 620)
-patch(lpg.out2, dist.in2)
-
-# Ch 3: 258 B mallet ping -> LPG 3 -> Distributor IN 3
-patch(o2.outb, lpg.in3)
-patch(fn1.peak3, lpg.cv3)
-set("292gates.lpg3", "fall", 240)
-patch(lpg.out3, dist.in3)
-
-# Ch 4: 266 uncertainty noise & stepped voltage -> LPG 4 -> Distributor IN 4
-patch(un.noise, lpg.in4)
-patch(fn1.peak4, lpg.cv4)
-set("292gates.lpg4", "fall", 520)
-patch(lpg.out4, dist.in4)
-
-# Spatial Distributor Bus A/B balance -> Master out
-set("distributor.level1", "amt", 0.78)
-set("distributor.level2", "amt", 0.72)
-set("distributor.level3", "amt", 0.64)
-set("distributor.level4", "amt", 0.42)
-set("distributor.bus1", "v", 0.2)
-set("distributor.bus2", "v", 0.8)
-set("distributor.bus3", "v", 0.6)
-set("distributor.bus4", "v", 0.4)
-set("distributor.master", "v", 0.74)
-patch(dist.out, r.out)
-
-play(r, 900)
-patch.value key="gain" value=-4.00
+# the distributor: channel by output, each crossing what comes by its lead and what its pin lets through
+let outs = []
+for o in ["A", "B", "C", "D", "E"] as k
+  let all = 0
+  for c in range(4)
+    let n = str(c + 1) + o
+    let pin = node(dist, "pin" + n, "C+", {a: n}, {}, {b: n + " PIN"})
+    set(pin, "b", 0)
+    wire(dials[c].volts[k], pin, 0)
+    let g = node(dist, "x" + n, "GAIN", {}, {}, {})
+    wire(lines[c], g, 0)
+    wire(pin, g, 1)
+    if c == 0
+      all = g
+    else
+      let a = node(dist, "s" + str(c + 1) + o, "ADD", {}, {}, {})
+      wire(all, a, 0)
+      wire(g, a, 1)
+      all = a
+    end
+  end
+  push(outs, all)
+end
+# the back of the room is duller, and the middle is in both
+def side(dist, n, front, rear, middle, master)
+  let far = node(dist, "far" + n, "LOWPASS", {}, {}, {})
+  set(far, "hz", 1500)
+  wire(rear, far, 0)
+  let both = formula(dist, "both" + n, "A + B", {})
+  wire(front, both, 0)
+  wire(far, both, 1)
+  let mid = formula(dist, "mid" + n, "A + B", {})
+  wire(both, mid, 0)
+  wire(middle, mid, 1)
+  let g = node(dist, "out" + n, "GAIN", {}, {out: n}, {})
+  wire(mid, g, 0)
+  wire(master, g, 1)
+  return g
+end
+let master = node(dist, "master", "NUMBER", {}, {}, {v: "MASTER"})
+set(master, "v", 0.72)
+patch(jack(side(dist, "L", outs[0], outs[3], outs[4], master), 0), {id: "out", port: 0})
+patch(jack(side(dist, "R", outs[1], outs[2], outs[4], master), 0), {id: "out", port: 1})
+play(r, 6000)
+insert.add t=2 type="SPRING"
+patch.value key="gain" value=7.00
 pattern.len value=16
-note.add notes=[{s: 0, n: 45, l: 16, v: 110}]
+note.add notes=[{s: 0, n: 48, l: 16, v: 110}]

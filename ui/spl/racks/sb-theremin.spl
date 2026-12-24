@@ -1,24 +1,58 @@
 # SYNTHBOOK I.1 — THEREMIN (1920)
-# Heterodyne sine oscillator, smooth glide lag, vibrato LFO & gentle spring room.
+# Two hands in the air: one moves the pitch, an octave either way of the key, the other the loudness. The two radio oscillators
+# are heard only as the beat between them, a near-sine; WARMTH is the valve after it, pushed until its harmonics come.
 # @icon studioEast
 # @title Theremin
-# @about Hand-drawn 1920 heterodyne pitch/volume loop synth.
+# @about One tone played with two hands in the air.
 use "east"
 
 track.select t=1
 let r = rack("THEREMIN")
 style(r, "east")
-let osc = oscillator(r, "OSC 1", 1)
-let vib = lfo2(r, "VIBRATO", 5.8, 0.008)
-let sl = lag(r, "GLIDE")
-let env = adsr(r, "VOLUME", 180, 320, 0.85)
+let rod = module(r, "PITCH ROD")
+let hand = node(rod, "hand", "NUMBER", {}, {}, {v: "HAND"})
+let slow = node(rod, "slow", "SMOOTH", {}, {}, {ms: "LAG"})
+let bend = node(rod, "bend", "ADD", {b: "VIBRATO"}, {out: "PITCH"}, {})
+set(hand, "v", 0)
+set(slow, "ms", 35)
+wire(hand, slow, 0)
+wire(slow, bend, 0)
+let vib = lfo2(r, "VIBRATO", 5.4, 0.02)
+let beat = oscillator(r, "BEAT", 1)
+let valve = module(r, "VALVE")
+let push1 = node(valve, "drive", "DRIVE", {}, {}, {})
+let warm = node(valve, "warm", "MIX", {a: "SINE", b: "SAW"}, {out: "OUT"}, {x: "WARMTH"})
+let lp = node(valve, "lp", "LOWPASS", {}, {}, {})
+set(push1, "drive", 2)
+set(warm, "x", 0.3)
+set(lp, "hz", 9)
+wire(push1, lp, 0)
+wire(lp, warm, 1)
+let loop = module(r, "VOLUME LOOP")
+let near = node(loop, "hand", "NUMBER", {}, {}, {v: "HAND"})
+let soft = node(loop, "slow", "SMOOTH", {}, {}, {ms: "LAG"})
+let sq = formula(loop, "law", "A * A", {})
+let g = node(loop, "g", "MULT", {a: "IN"}, {out: "OUT"}, {})
+set(near, "v", 0.72)
+set(soft, "ms", 25)
+wire(near, soft, 0)
+wire(soft, sq, 0)
+wire(sq, g, 1)
+let env = adsr(r, "HANDS UP", 70, 200, 1)
 let vca = amp(r, "VCA")
-patch(vib.tri, osc.pitch)
-patch(osc.sine, sl.input)
-patch(sl.out, vca.input)
+set("handsup.r", "v", 180)
+patch(vib.tri, jack(bend, 1))
+patch(jack(bend, 0), beat.pitch)
+patch(beat.sine, jack(warm, 0))
+patch(beat.saw, jack(push1, 0))
+patch(jack(warm, 0), jack(g, 0))
+patch(jack(g, 0), vca.input)
 patch(env.out, vca.cv)
 patch(vca.out, r.out)
-play(r, 1200)
-patch.value key="gain" value=-1.00
+play(r, 700)
+track.mode v=1
+patch.value key="glide" value=90
+patch.value key="glideMode" value=1
+patch.value key="gain" value=0.00
 pattern.len value=16
-note.add notes=[{s: 0, n: 64, l: 4, v: 96}, {s: 4, n: 67, l: 4, v: 100}, {s: 8, n: 71, l: 4, v: 104}, {s: 12, n: 69, l: 4, v: 92}]
+note.add notes=[{s: 0, n: 64, l: 4, v: 100}, {s: 4, n: 67, l: 4, v: 100}, {s: 8, n: 71, l: 4, v: 100}, {s: 12, n: 69, l: 4, v: 100}]

@@ -42,11 +42,29 @@ test('All 20 declarative Synthbook pages compile cleanly via S88Sketch.compilePa
   assert.equal(compiled, 20);
 });
 
-test('All 14 new Synthbook sb-*.spl racks execute cleanly via tools/spl.js', () => {
+test('every control drawn on a page is wired to its sound, and every wire has a control', () => {
+  const { pg } = loadAll();
+  for (const p of pg.PAGES) {
+    if (p.customMount) continue;
+    const s = p.spec, all = [...(s.knobs || []), ...(s.sliders || []), ...(s.rockers || [])].map(k => k.id);
+    for (const k of s.xys || []) all.push(k.id + '.x', k.id + '.y');
+    if (s.ribbon) all.push(s.ribbon.id);
+    for (const k of s.matrices || []) for (let r = 1; r <= k.rows; r++) for (let c = 1; c <= k.cols; c++) all.push(`${k.id}.${r}.${c}`);
+    for (const k of [...(s.bars || []), ...(s.steps || [])]) for (let i = 1; i <= (k.count || 16); i++) all.push(`${k.id}.${i}`);
+    assert.equal(new Set(all).size, all.length, `${p.id}: two controls of one name`);
+    for (const k of Object.keys(p.wire || {})) assert.ok(all.includes(k), `${p.id}: ${k} is wired and not drawn`);
+    // (what more and notes read of the controls, as they are worked out)
+    const read = new Set(Object.keys(p.wire || {})), v = new Proxy({}, { get: (_, k) => { read.add(String(k)); return 1; } });
+    if (p.more) p.more(v); if (p.notes) p.notes(v);
+    for (const k of all) assert.ok(read.has(k), `${p.id}: ${k} is drawn and does nothing`);
+  }
+});
+
+test('All 15 new Synthbook sb-*.spl racks execute cleanly via tools/spl.js', () => {
   const splTool = path.join(ROOT, 'tools', 'spl.js');
   const rackDir = path.join(ROOT, 'ui', 'spl', 'racks');
   const files = fs.readdirSync(rackDir).filter(f => f.startsWith('sb-') && f.endsWith('.spl')).sort();
-  assert.equal(files.length, 14);
+  assert.equal(files.length, 15);
   for (const f of files) {
     const res = spawnSync(process.execPath, [splTool, path.join(rackDir, f)], { encoding: 'utf8' });
     assert.equal(res.status, 0, `${f} failed: ${res.stderr}`);

@@ -1,35 +1,63 @@
-# SYNTHBOOK III.10 — STRING ENSEMBLE / SOLINA (1974)
-# Three detuned sawtooth string ranks into a warm ladder & lush chorus vibe.
+# SYNTHBOOK III.10 — STRING ENSEMBLE (1974)
+# One master clock divided down, so every key plays at once: a saw at the note, one an octave up and one down. Each stop is a
+# filter over one of them. CRESCENDO is how slowly a note comes, SUSTAIN how long it stays, and the shimmer is three
+# bucket-brigade lines moving a third of a turn apart (the track's ENSEMBLE).
 # @icon studioEast
 # @title String Ensemble
-# @about Hand-drawn 1974 divide-down string ensemble with lush chorus.
+# @about Five stops over one divided clock, into three moving delay lines.
 use "east"
 
 track.select t=1
 let r = rack("STRING ENSEMBLE")
 style(r, "east")
-let o1 = oscillator(r, "VIOLIN", 1)
-let o2 = oscillator(r, "VIOLA", 1.005)
-let o3 = oscillator(r, "CELLO", 0.5)
-let mix = mixer4(r, "STOPS")
-let filt = ladder(r, "WARMTH")
-let ens = lfo2(r, "ENSEMBLE", 0.65, 0.006)
-let vib = lfo2(r, "CHORUS", 5.8, 0.003)
-let env = adsr(r, "SWELL", 320, 680, 0.88)
+let hi = oscillator(r, "OCTAVE UP", 2)
+let mid = oscillator(r, "NOTE", 1)
+let low = oscillator(r, "OCTAVE DOWN", 0.5)
+for n in ["octaveup", "note", "octavedown"]
+  set(n + ".drift", "depth", 0)
+end
+let m = module(r, "STOPS")
+def stop(m, part, name, from, kind, hz, q, loud)
+  let h = node(m, part + "hz", "HERTZ", {}, {}, {})
+  let f = node(m, part + "f", kind, {}, {}, {})
+  let t = node(m, part + "t", "GAIN", {}, {}, {})
+  let g = node(m, part, "GAIN", {}, {}, {amt: name})
+  set(h, "hz", hz)
+  set(f, "q", q)
+  set(t, "amt", loud)
+  set(g, "amt", 0)
+  patch(from, jack(f, 0))
+  wire(h, f, 1)
+  wire(f, t, 0)
+  wire(t, g, 0)
+  return g
+end
+let stops = [stop(m, "violin", "VIOLIN", hi.saw, "HIGHPASS", 900, 0.8, 0.5),
+             stop(m, "viola", "VIOLA", mid.saw, "HIGHPASS", 420, 0.8, 0.5),
+             stop(m, "cello", "CELLO", low.saw, "LOWPASS", 1500, 0.8, 0.5),
+             stop(m, "brass", "BRASS", mid.saw, "LOWPASS", 1100, 2.6, 0.45),
+             stop(m, "horn", "HORN", mid.tri, "LOWPASS", 520, 1.4, 1)]
+let sum = stops[0]
+for k in [1, 2, 3, 4]
+  let a = node(m, "s" + str(k), "ADD", {}, {}, {})
+  wire(sum, a, 0)
+  wire(stops[k], a, 1)
+  sum = a
+end
+let out = node(m, "out", "GAIN", {}, {out: "OUT"}, {})
+set(out, "amt", 0.6)
+wire(sum, out, 0)
+for n in ["violin", "viola", "cello"]
+  set("stops." + n, "amt", 1)
+end
+let env = adsr(r, "CRESCENDO", 120, 400, 1)
 let vca = amp(r, "VCA")
-patch(o1.saw, mix.in1)
-patch(o2.saw, mix.in2)
-patch(o3.saw, mix.in3)
-set("stops.g1", "amt", 0.72)
-set("stops.g2", "amt", 0.68)
-set("stops.g3", "amt", 0.64)
-patch(ens.tri, o2.pitch)
-patch(vib.tri, o1.pitch)
-patch(mix.out, filt.input)
-patch(filt.out, vca.input)
+set("crescendo.r", "v", 700)
+patch(jack(out, 0), vca.input)
 patch(env.out, vca.cv)
 patch(vca.out, r.out)
-play(r, 1400)
-patch.value key="gain" value=-1.50
-pattern.len value=16
-note.add notes=[{s: 0, n: 57, l: 16, v: 92}, {s: 0, n: 60, l: 16, v: 92}, {s: 0, n: 64, l: 16, v: 92}]
+play(r, 5000)
+insert.add t=1 type="ENSEMBLE"
+patch.value key="gain" value=-1.00
+pattern.len value=32
+note.add notes=[{s: 0, n: 57, l: 14, v: 100}, {s: 0, n: 60, l: 14, v: 100}, {s: 0, n: 64, l: 14, v: 100}, {s: 16, n: 53, l: 14, v: 100}, {s: 16, n: 57, l: 14, v: 100}, {s: 16, n: 60, l: 14, v: 100}]

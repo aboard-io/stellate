@@ -1,28 +1,65 @@
 # SYNTHBOOK IV.16 — PPG WAVE (1981)
-# Digital wavefolder table scan fed into an analog 24dB ladder filter & envelope.
-# @icon studioWest
+# A table of single waves, each unlike the last, read at a place between two of them: WAVE POS is the place, the LFO scans over
+# it and the envelope throws it forward (TIMBRE). Eight-bit, so the steps are heard; then an analog four-pole filter.
+# @icon studioEast
 # @title PPG Wave
-# @about Hand-drawn 1981 wavetable hybrid into analog ladder filter.
-use "west200"
+# @about A digital wavetable scanned by an LFO and an envelope, into an analog filter.
 use "east"
 
 track.select t=1
 let r = rack("PPG WAVE")
 style(r, "east")
-let wt = complex259(r, "WAVETABLE")
-let scan = lfo2(r, "WAVE SCAN", 0.75, 0.45)
-let vcf = ladder(r, "ANALOG VCF")
-let env = adsr(r, "ENV", 18, 620, 0.48)
+let lfo = lfo2(r, "SCAN LFO", 0.45, 1)
+let env = adsr(r, "ENVELOPE", 4, 900, 0.45)
+let p = module(r, "WAVE POSITION")
+let at = node(p, "at", "NUMBER", {}, {}, {v: "WAVE POS"})
+let scan = node(p, "scan", "GAIN", {in: "LFO"}, {}, {amt: "SCAN"})
+let throw = node(p, "throw", "GAIN", {in: "ENV"}, {}, {amt: "TIMBRE"})
+let s1 = node(p, "s1", "ADD", {}, {}, {})
+let s2 = node(p, "s2", "ADD", {}, {}, {})
+let pos = formula(p, "pos", "min(max(A, 0), 5)", {out: "OUT"})
+set(at, "v", 2.1)
+set(scan, "amt", 0.7)
+set(throw, "amt", 1.5)
+wire(at, s1, 0)
+wire(scan, s1, 1)
+wire(s1, s2, 0)
+wire(throw, s2, 1)
+wire(s2, pos, 0)
+patch(lfo.tri, jack(scan, 0))
+patch(env.out, jack(throw, 0))
+row(r)
+let t = module(r, "WAVETABLE")
+let waves = ["sine(A)", "sine(A) * 0.6 + sine(A * 3) * 0.5", "sine(A + 0.35 * sine(A * 2))", "sine(A * 5 + 0.2 * sine(A)) * (1 - A)", "sine(A + 0.6 * sine(A * 7))", "1 - 2 * A"]
+let sum = ""
+for w in waves as k
+  let f = formula(t, "wave" + str(k), w, {})
+  patch(r.keys, jack(f, 0))
+  let g = formula(t, "near" + str(k), "A * max(0, 1 - abs(B - " + str(k) + "))", {})
+  wire(f, g, 0)
+  wire(pos, g, 1)
+  if k == 0
+    sum = g
+  else
+    let a = node(t, "sum" + str(k), "ADD", {}, {}, {})
+    wire(sum, a, 0)
+    wire(g, a, 1)
+    sum = a
+  end
+end
+let bits = formula(t, "bits", "floor(A * 24 + 0.5) / 24", {out: "OUT"})
+wire(sum, bits, 0)
+let vcf = ladder(r, "VCF")
 let vca = amp(r, "VCA")
-set("wavetable.timbre", "b", 0.62)
-set("wavetable.fm", "b", 0.24)
-patch(scan.tri, wt.timbre)
-patch(wt.out, vcf.input)
+set("vcf.cut", "b", 8)
+set("vcf.a1", "b", 10)
+set("envelope.r", "v", 350)
+patch(jack(bits, 0), vcf.input)
 patch(env.out, vcf.cv1)
 patch(vcf.out, vca.input)
 patch(env.out, vca.cv)
 patch(vca.out, r.out)
-play(r, 1100)
-patch.value key="gain" value=-3.00
+play(r, 2500)
+patch.value key="gain" value=0.00
 pattern.len value=16
-note.add notes=[{s: 0, n: 55, l: 8, v: 98}, {s: 8, n: 60, l: 8, v: 102}]
+note.add notes=[{s: 0, n: 55, l: 4, v: 100}, {s: 4, n: 62, l: 4, v: 100}, {s: 8, n: 60, l: 4, v: 100}, {s: 12, n: 58, l: 4, v: 100}]

@@ -1,35 +1,90 @@
-# SYNTHBOOK I.3 — TONEWHEEL ORGAN / B-3 (1935)
-# Four harmonic drawbar oscillators (16', 8', 5-1/3', 4') into a rotary-flavored shimmer.
+# SYNTHBOOK I.3 — TONEWHEEL B-3 (1935)
+# Nine sines a key, one for each drawbar, at the wheels' own tempered places: 16', 5 1/3', 8', 4', 2 2/3', 2', 1 3/5', 1 1/3', 1'.
+# A struck second or third harmonic that dies away, the click of nine contacts, and the turning speaker (the track's
+# ROTARY), whose valve is the overdrive.
 # @icon studioEast
 # @title Tonewheel Organ
-# @about Hand-drawn 1935 harmonic drawbar tonewheel organ.
+# @about Nine drawbars, percussion, key click, and a speaker that turns.
 use "east"
 
 track.select t=1
-let r = rack("TONEWHEEL B3")
+let r = rack("TONEWHEEL B-3")
 style(r, "east")
-let d1 = oscillator(r, "DRAW 16", 0.5)
-let d2 = oscillator(r, "DRAW 8", 1)
-let d3 = oscillator(r, "DRAW 5", 1.5)
-let d4 = oscillator(r, "DRAW 4", 2)
-let mix = mixer4(r, "DRAWBARS")
-let rot = lfo2(r, "ROTARY", 6.1, 0.003)
-let env = adsr(r, "KEY CLICK", 2, 180, 0.92)
-let vca = amp(r, "VCA")
-patch(d1.sine, mix.in1)
-patch(d2.sine, mix.in2)
-patch(d3.sine, mix.in3)
-patch(d4.sine, mix.in4)
-set("drawbars.g1", "amt", 0.72)
-set("drawbars.g2", "amt", 0.88)
-set("drawbars.g3", "amt", 0.44)
-set("drawbars.g4", "amt", 0.58)
-patch(rot.tri, d2.pitch)
-patch(rot.tri, d4.pitch)
+let wheels = [["16", 0.5], ["5 1/3", 1.4983], ["8", 1], ["4", 2], ["2 2/3", 2.9966], ["2", 4], ["1 3/5", 5.0397], ["1 1/3", 5.9932], ["1", 8]]
+let m = module(r, "DRAWBARS")
+let sum = ""
+for w in wheels as k
+  let o = node(m, "bar" + str(k + 1), "LFO", {}, {}, {depth: w[0]})
+  set(o, "hz", w[1])
+  set(o, "depth", [0.6, 0.18, 0.85, 0.41, 0.06, 0.23, 0.02, 0.03, 0.1][k])
+  if k == 0
+    sum = o
+  else
+    let a = node(m, "sum" + str(k), "ADD", {}, {}, {})
+    wire(sum, a, 0)
+    wire(o, a, 1)
+    sum = a
+  end
+end
+let bars = node(m, "out", "GAIN", {}, {out: "OUT"}, {})
+set(bars, "amt", 0.42)
+wire(sum, bars, 0)
+let p = module(r, "PERCUSSION")
+let gate = node(p, "gate", "GATE", {}, {}, {})
+let tone = node(p, "tone", "LFO", {}, {}, {hz: "HARMONIC"})
+let die = node(p, "die", "FUNC", {}, {}, {fall: "DECAY"})
+let hit = node(p, "hit", "MULT", {}, {}, {})
+let plevel = node(p, "level", "GAIN", {}, {out: "OUT"}, {amt: "LEVEL"})
+set(tone, "hz", 2.9966)
+set(die, "rise", 0.001)
+set(die, "fall", 0.45)
+set(die, "shape", -0.6)
+set(plevel, "amt", 0.5)
+wire(gate, die, 0)
+wire(tone, hit, 0)
+wire(die, hit, 1)
+wire(hit, plevel, 0)
+let c = module(r, "KEY CLICK")
+let cg = node(c, "gate", "GATE", {}, {}, {})
+let nz = node(c, "n", "NOISE", {}, {}, {})
+let hp = node(c, "hp", "HIGHPASS", {}, {}, {})
+let hz = node(c, "hz", "HERTZ", {}, {}, {})
+let cut = node(c, "snap", "FUNC", {}, {}, {})
+let x = node(c, "x", "MULT", {}, {}, {})
+let clevel = node(c, "level", "GAIN", {}, {out: "OUT"}, {amt: "LEVEL"})
+set(hz, "hz", 1400)
+set(cut, "rise", 0.0004)
+set(cut, "fall", 0.014)
+set(clevel, "amt", 0.5)
+wire(nz, hp, 0)
+wire(hz, hp, 1)
+wire(hp, x, 0)
+wire(cg, cut, 0)
+wire(cut, x, 1)
+wire(x, clevel, 0)
+let mix = mixer4(r, "MIX")
+let env = adsr(r, "CONTACTS", 3, 100, 1)
+let vca = amp(r, "SWELL")
+set("contacts.r", "v", 14)
+for k in ["g1", "g2", "g3"]
+  set("mix." + k, "amt", 1)
+end
+patch(jack(bars, 0), mix.in1)
+patch(jack(plevel, 0), mix.in2)
+patch(jack(clevel, 0), mix.in3)
 patch(mix.out, vca.input)
 patch(env.out, vca.cv)
-patch(vca.out, r.out)
-play(r, 900)
+# the cabinet's own amplifier, a tube pushed harder and let out softer
+let amper = module(r, "PREAMP")
+let tube = node(amper, "tube", "DRIVE", {in: "IN"}, {}, {drive: "DRIVE"})
+let back = node(amper, "back", "GAIN", {}, {out: "OUT"}, {amt: "OUT"})
+set(tube, "drive", 1)
+set(back, "amt", 1)
+wire(tube, back, 0)
+patch(vca.out, jack(tube, 0))
+patch(jack(back, 0), r.out)
+play(r, 400)
+insert.add t=1 type="ROTARY"
 patch.value key="gain" value=-2.00
 pattern.len value=16
-note.add notes=[{s: 0, n: 48, l: 8, v: 100}, {s: 0, n: 55, l: 8, v: 92}, {s: 8, n: 51, l: 8, v: 100}, {s: 8, n: 58, l: 8, v: 92}]
+note.add notes=[{s: 0, n: 48, l: 7, v: 100}, {s: 0, n: 55, l: 7, v: 100}, {s: 0, n: 64, l: 7, v: 100}, {s: 8, n: 53, l: 7, v: 100}, {s: 8, n: 57, l: 7, v: 100}, {s: 8, n: 63, l: 7, v: 100}]
