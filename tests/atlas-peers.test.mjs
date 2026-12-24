@@ -58,6 +58,8 @@ const summary = {
   ops3States: 0,
   ops3Depth: 0,
   hostileStates: 0,
+  hostile3States: 0,
+  hostileEquivStates: 0,
   faultsCaught: 0,
   randomSteps: 0,
   randomConverged: 0,
@@ -144,16 +146,39 @@ await runPart('2-bfs-model-check', async () => {
   summary.hostileStates = rHostile.states;
   ok(rHostile.ok, `BFS hostile2 failed: ${rHostile.violation?.property}`);
   console.log(
-    `  hostile2: states=${rHostile.states} raw=${rHostile.rawExpanded} `
+    `  hostile2:     states=${rHostile.states} raw=${rHostile.rawExpanded} `
     + `depth=${rHostile.maxDepth} exhausted=${rHostile.exhausted} (${rHostile.ms.toFixed(0)} ms)`
   );
-  ok(PROPERTIES.length === 8, 'all 8 named properties declared');
+
+  const rHostile3 = checkScenario('hostile3', { maxStates: 10000 });
+  summary.hostile3States = rHostile3.states;
+  ok(
+    rHostile3.ok,
+    `BFS hostile3 failed: ${rHostile3.violation?.property} (${rHostile3.trace.join(' -> ')})`
+  );
+  console.log(
+    `  hostile3:     states=${rHostile3.states} raw=${rHostile3.rawExpanded} `
+    + `depth=${rHostile3.maxDepth} exhausted=${rHostile3.exhausted} (${rHostile3.ms.toFixed(0)} ms)`
+  );
+
+  const rEquiv = checkScenario('hostileEquiv', { maxStates: 2000 });
+  summary.hostileEquivStates = rEquiv.states;
+  ok(
+    rEquiv.ok,
+    `BFS hostileEquiv failed: ${rEquiv.violation?.property} (${rEquiv.trace.join(' -> ')})`
+  );
+  console.log(
+    `  hostileEquiv: states=${rEquiv.states} raw=${rEquiv.rawExpanded} `
+    + `depth=${rEquiv.maxDepth} exhausted=${rEquiv.exhausted} (${rEquiv.ms.toFixed(0)} ms)`
+  );
+
+  ok(PROPERTIES.length === 15, `all 15 named properties declared (${PROPERTIES.length})`);
 });
 
 // =========================================================================
-// PART 3: 8 SEEDED FAULTS (PROVE MODEL CHECKER CATCHES EVERY BUG)
+// PART 3: 15 SEEDED FAULTS (PROVE MODEL CHECKER CATCHES EVERY BUG)
 // =========================================================================
-await runPart('3-eight-seeded-faults', async () => {
+await runPart('3-fifteen-seeded-faults', async () => {
   let caughtCount = 0;
   for (const spec of SEEDED_FAULTS) {
     const res = checkScenario(spec.scenario, {
@@ -170,12 +195,12 @@ await runPart('3-eight-seeded-faults', async () => {
       + `(got ${res.violation?.property || 'none'})`
     );
     console.log(
-      `  fault ${spec.fault.padEnd(22)} -> ${spec.property.padEnd(17)} `
+      `  fault ${spec.fault.padEnd(24)} -> ${spec.property.padEnd(21)} `
       + `${caught ? 'CAUGHT' : 'MISSED'} states=${res.states} traceLen=${res.trace.length}`
     );
   }
   summary.faultsCaught = caughtCount;
-  ok(caughtCount === 8, `all 8 seeded faults caught (${caughtCount}/8)`);
+  ok(caughtCount === 15, `all 15 seeded faults caught (${caughtCount}/15)`);
 });
 
 // =========================================================================
@@ -545,11 +570,13 @@ await runPart('4-random-long-runs-6-peers', async () => {
 const totalSec = ((performance.now() - T_START) / 1000).toFixed(2);
 console.log([
   `atlas peers: ${failed ? `${failed} of ${checks} failed` : `${checks} checks passed`} in ${totalSec} s`,
-  `  BFS neg2:     ${summary.neg2States} states, depth ${summary.neg2Depth}`,
-  `  BFS ops3:     ${summary.ops3States} states, depth ${summary.ops3Depth}`,
-  `  BFS hostile2: ${summary.hostileStates} states`,
-  `  seeded bugs:  ${summary.faultsCaught}/8 faults caught`,
-  `  6-peer runs:  ${summary.randomConverged}/4 converged (${summary.randomSteps} steps)`,
+  `  BFS neg2:         ${summary.neg2States} states, depth ${summary.neg2Depth}`,
+  `  BFS ops3:         ${summary.ops3States} states, depth ${summary.ops3Depth}`,
+  `  BFS hostile2:     ${summary.hostileStates} states`,
+  `  BFS hostile3:     ${summary.hostile3States} states`,
+  `  BFS hostileEquiv: ${summary.hostileEquivStates} states`,
+  `  seeded bugs:      ${summary.faultsCaught}/15 faults caught`,
+  `  6-peer runs:      ${summary.randomConverged}/4 converged (${summary.randomSteps} steps)`,
 ].join('\n'));
 
 process.exit(failed ? 1 : 0);

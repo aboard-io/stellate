@@ -54,10 +54,18 @@ Each peer pair opens two `RTCDataChannel`s on one `RTCPeerConnection`:
 | `sync.more` | reliable | `{ kind: 'sync.more' }` | 32 B | Never |
 | `op` | reliable | `{ kind, op: { id, author, seq, hlc, deps, kind, target, text?, sig } }` | 36 KB | Yes |
 
-- `op.text` is capped at 32 KB UTF-8 (`MAX_BODY_BYTES`); total channel message limit is 64 KB.
+- `op.text` must be a UTF-8 string capped at `limits.maxTextBytes` (default 32 KB, clamped to
+  `limits.maxMsgBytes`, 64 KB); objects or oversized strings are rejected.
+- Incoming ops are whitelisted to the exact signed fields (`id`, `author`, `seq`, `hlc`, `deps`,
+  `kind`, `target`, `room`, `place`, `text`, `sig`); unsigned extra fields are stripped before
+  verification, storage, or forwarding.
 - Per-peer outbound queue is capped at `limits.maxQueue` (default 32). When full, unreliable
   presence frames drop silently; reliable queues clear and mark `needsSync = true` so the slow
-  peer catches up via `sync.vc` once `rtc.dc.drain` fires.
+  peer catches up via `sync.vc` / `sync.more` once `rtc.dc.drain` fires.
+- When `ops` reaches `limits.maxOps` and cannot be compacted, remote ops are refused with
+  `{ type: 'ops.full', id, limit, needServerSync: true }` and the next `server.up` emits
+  `{ type: 'server.catchup', reason: 'ops-full' }`. Local writes past `limits.maxPendingServer`
+  are refused with `{ type: 'op.rejected', reason: 'pending-server-full' }` (never acked).
 
 ## What is trusted and what is NOT
 
@@ -68,11 +76,17 @@ Each peer pair opens two `RTCDataChannel`s on one `RTCPeerConnection`:
   - Durable `.atlas/atlas.sqlite` history and server-assigned catch-up sequence numbers.
 - **NOT trusted**:
   - Any peer's claim of another peer's identity, role, or public key.
-  - Any unsigned or invalidly signed op (rejected with `{ type: 'op.forged' }`, zero state
-    change, never forwarded).
+  - Any direct-DC `presence` frame whose `data.who !== from` (`presence.forged`).
+  - Any `sig.offer` from a peer not in the server-supplied room roster (`sig.rejected`).
+  - Any `create` op whose `target !== id` (prevents hijacking another author's note).
+  - Any future clock skew beyond `max(now, hlc.ts) + limits.maxClockSkewMs` (default 5 min).
+  - Any unsigned or invalidly signed op (`op.forged`, zero state change, never forwarded).
+  - Two differently-signed ops sharing one `id` (equivocation): emits `op.conflict`, picks a
+    deterministic winner by `hashOp(op)`, and propagates the winner so all pages converge.
   - Peer-only state for anything meant to be kept permanently: offline ops are held in page
-    storage (`persist.save`) and uploaded to the server once each (`server.push` + write-ahead
-    `serverInFlight` + `server.sync` on reconnect).
+    storage (`persist.save` with `snapshot` + incremental `delta`, compacted by author watermarks
+    so deleted/acked history stays bounded) and uploaded once each (`server.sync` gates newer
+    pushes until `server.have` confirms earlier in-flight ops).
   - Late edits trying to revive a deleted message (`delete` is a permanent tombstone).
 
 ## Binding `ui/lib/atlas/peers.js` to `RTCPeerConnection` (for the lead)
@@ -101,8 +115,11 @@ events in and runs the returned `effects[]`:
    - `sig.send`: send `{ type: effect.msg.type, to: effect.to, ... }` on `/atlas/ws`.
    - `timer.set` / `timer.clear`: map `effect.key` to `setTimeout` / `clearTimeout`, feeding
      expiry back as `{ type: 'timer.fire', key }`.
-   - `persist.save`: write `effect.snapshot` to `localStorage` / `IndexedDB`.
-   - `server.push` / `server.sync` / `server.presence`: send via `source-http.js` `connectLive()`.
+   - `persist.save`: write `effect.snapshot` (or apply `effect.delta` incrementally) to
+     `localStorage` / `IndexedDB`. Saved automatically on `room.join` after a reload so a double
+     crash still advances `bootEpoch`.
+   - `server.push` / `server.sync` / `server.catchup` / `server.presence`: send via
+     `source-http.js` `connectLive()`.
 3. **Feed incoming browser callbacks back to `peers.send(event)`**:
    - `/atlas/ws` open/close -> `server.up` / `server.down`; roster -> `room.join` / `peer.joined`
      / `peer.left`; vouch -> `server.vouch`; signals -> `sig.offer` / `sig.answer` / `sig.ice`;

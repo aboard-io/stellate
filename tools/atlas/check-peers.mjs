@@ -21,6 +21,13 @@ export const PROPERTIES = Object.freeze([
   'serverOnce',
   'forgedIgnored',
   'boundedMemory',
+  'boundedClockSkew',
+  'presenceAuthenticated',
+  'createOwnsTarget',
+  'onlySignedKept',
+  'validTextOnly',
+  'strangersRejected',
+  'equivocationConverges',
 ]);
 
 export const SEEDED_FAULTS = Object.freeze([
@@ -32,6 +39,17 @@ export const SEEDED_FAULTS = Object.freeze([
   { fault: 'dup_server_push', property: 'serverOnce', scenario: 'ops3' },
   { fault: 'skip_verify', property: 'forgedIgnored', scenario: 'hostile2' },
   { fault: 'unbounded_queue', property: 'boundedMemory', scenario: 'hostile2' },
+  { fault: 'unbounded_clock_skew', property: 'boundedClockSkew', scenario: 'hostile3' },
+  { fault: 'spoof_presence', property: 'presenceAuthenticated', scenario: 'hostile3' },
+  { fault: 'hijack_create', property: 'createOwnsTarget', scenario: 'hostile3' },
+  { fault: 'keep_unsigned', property: 'onlySignedKept', scenario: 'hostile3' },
+  { fault: 'unchecked_text', property: 'validTextOnly', scenario: 'hostile3' },
+  { fault: 'accept_stranger', property: 'strangersRejected', scenario: 'hostile3' },
+  { fault: 'equivocation_first_wins', property: 'equivocationConverges', scenario: 'hostileEquiv' },
+]);
+
+const ALLOWED_OP_KEYS = new Set([
+  'id', 'author', 'seq', 'hlc', 'deps', 'kind', 'target', 'room', 'place', 'text', 'sig',
 ]);
 
 function clone(v) {
@@ -162,6 +180,7 @@ function hashWorld(world, useSymmetry) {
     serverPushCount: Object.entries(world.serverPushCount).sort(),
     acked: world.acked.slice().sort(),
     deleted: world.deleted.slice().sort(),
+    equivocated: !!world.equivocated,
     budgets: world.budgets,
   };
   for (const id of world.ids) {
@@ -169,19 +188,24 @@ function hashWorld(world, useSymmetry) {
     norm.peers[id] = {
       mode: p.mode,
       so: p.serverOnline,
+      sp: !!p.serverSyncPending,
       be: p.bootEpoch,
       seq: p.mySeq,
       hlc: p.hlc,
+      members: (p.members || []).slice().sort(),
+      presence: (p.presence || []).map(([k, v]) => [k, v.clock, v.point]).sort(),
       conns: p.conns
         .map(([k, c]) => [k, c.state, c.epoch, c.remoteEpoch, c.dcOpen, c.queued.length, c.extraOpen || 0])
         .sort(),
-      ops: p.ops.map(([k, o]) => [k, o.kind, o.target, o.text || '']).sort(),
+      ops: p.ops.map(([k, o]) => [k, o.kind, o.target, o.text || '', Object.keys(o).sort()]).sort(),
       opOrder: p.opOrder,
       def: p.deferred.map(([k]) => k).sort(),
       del: p.deletedTargets.slice().sort(),
       pend: p.pendingServer.map(([k]) => k).sort(),
       inf: p.serverInFlight.slice().sort(),
+      ackF: (p.serverAckedFloor || []).slice().sort(),
       ack: p.serverAcked.slice().sort(),
+      cc: p.conflictCount || 0,
     };
   }
   const baseStr = JSON.stringify(norm);
@@ -222,18 +246,23 @@ function checkSafety(world, opts) {
     }
   }
 
-  // 3. sameOpsSameView: identical applied op-id sets MUST produce identical materialized views
+  // 3. sameOpsSameView: identical applied op sets (by id + content hash) produce identical views
+  const opSigOf = id => world.peers[id].ops
+    .map(([k, o]) => `${k}@${Peers.hashOp(o)}`)
+    .sort()
+    .join(',');
   for (let i = 0; i < world.ids.length; ++i) {
     for (let j = i + 1; j < world.ids.length; ++j) {
       const a = world.ids[i];
       const b = world.ids[j];
-      const aOps = states[a].opIds.join(',');
-      const bOps = states[b].opIds.join(',');
-      if (aOps === bOps) {
+      if (opSigOf(a) === opSigOf(b)) {
         const va = JSON.stringify(views[a]);
         const vb = JSON.stringify(views[b]);
         if (va !== vb) {
-          return { property: 'sameOpsSameView', detail: `${a} and ${b} saw [${aOps}] but views differ` };
+          return {
+            property: 'sameOpsSameView',
+            detail: `${a} and ${b} saw identical ops but views differ`,
+          };
         }
       }
     }
@@ -286,6 +315,119 @@ function checkSafety(world, opts) {
       if (c.queued > lim.maxQueue) {
         return { property: 'boundedMemory', detail: `${id}->${peer} queue ${c.queued} > ${lim.maxQueue}` };
       }
+    }
+  }
+
+  // 9-15. Hostile-peer properties checked on all honest peers
+  const honestIds = world.hostileId
+    ? world.ids.filter(id => id !== world.hostileId)
+    : world.ids;
+  const maxSkew = lim.maxClockSkewMs !== undefined ? lim.maxClockSkewMs : 300000;
+  const maxText = Math.min(
+    lim.maxTextBytes !== undefined ? lim.maxTextBytes : 32768,
+    lim.maxMsgBytes !== undefined ? lim.maxMsgBytes : 65536
+  );
+
+  for (const id of honestIds) {
+    const st = states[id];
+    const pRaw = world.peers[id];
+
+    // 9. boundedClockSkew: rogue future clocks cannot pull honest HLC past skew bound
+    if (st.hlc.ts > world.clock + maxSkew) {
+      return {
+        property: 'boundedClockSkew',
+        detail: `${id} hlc.ts=${st.hlc.ts} > clock+skew (${world.clock + maxSkew})`,
+      };
+    }
+
+    // 10. presenceAuthenticated: peer A cannot spoof peer C's presence
+    for (const [who, entry] of Object.entries(st.presence)) {
+      if (entry.point && entry.point.id === 'spoofed') {
+        return {
+          property: 'presenceAuthenticated',
+          detail: `${id} accepted spoofed presence for ${who}`,
+        };
+      }
+    }
+
+    // 11. createOwnsTarget: a create op must never take over another author's note
+    for (const [, op] of pRaw.ops) {
+      if (op.kind === 'create' && op.target !== op.id) {
+        return {
+          property: 'createOwnsTarget',
+          detail: `${id} accepted create ${op.id} targeting ${op.target}`,
+        };
+      }
+    }
+    if (world.ownerCheck && views[id][world.ownerCheck.id]) {
+      const item = views[id][world.ownerCheck.id];
+      if (!item.deleted && item.author !== world.ownerCheck.author) {
+        return {
+          property: 'createOwnsTarget',
+          detail: `${id} view[${world.ownerCheck.id}].author became ${item.author}`,
+        };
+      }
+    }
+
+    // 12. onlySignedKept: no unsigned extra fields stored in ops or relayed by honest peers
+    for (const [, op] of pRaw.ops) {
+      for (const k of Object.keys(op)) {
+        if (!ALLOWED_OP_KEYS.has(k)) {
+          return {
+            property: 'onlySignedKept',
+            detail: `${id} kept unsigned field '${k}' on op ${op.id}`,
+          };
+        }
+      }
+    }
+
+    // 13. validTextOnly: every kept op/view text is a string within maxTextBytes
+    for (const [, op] of pRaw.ops) {
+      if (op.text !== undefined) {
+        if (typeof op.text !== 'string' || Buffer.byteLength(op.text, 'utf8') > maxText) {
+          return {
+            property: 'validTextOnly',
+            detail: `${id} accepted invalid text on op ${op.id}`,
+          };
+        }
+      }
+    }
+
+    // 14. strangersRejected: unvouched strangers never enter members/conns or break mesh mode
+    for (const m of st.members) {
+      if (!world.ids.includes(m)) {
+        return {
+          property: 'strangersRejected',
+          detail: `${id} added stranger '${m}' to members`,
+        };
+      }
+    }
+    for (const k of Object.keys(st.conns)) {
+      if (!world.ids.includes(k)) {
+        return {
+          property: 'strangersRejected',
+          detail: `${id} allocated conn for stranger '${k}'`,
+        };
+      }
+    }
+    if (world.ids.length <= lim.maxMesh && st.mode !== 'mesh') {
+      return {
+        property: 'strangersRejected',
+        detail: `${id} left mesh mode (mode=${st.mode}) due to strangers`,
+      };
+    }
+  }
+
+  // 15. equivocationConverges: once conflicting same-id ops settle, honest peers agree & noticed
+  if (world.equivocated && world.dc.length === 0) {
+    const v1 = JSON.stringify(views.p1);
+    const v2 = JSON.stringify(views.p2);
+    if (v1 !== v2 || states.p1.conflictCount === 0 || states.p2.conflictCount === 0) {
+      const cc = `${states.p1.conflictCount},${states.p2.conflictCount}`;
+      return {
+        property: 'equivocationConverges',
+        detail: `p1/p2 diverged or missed conflict after equivocation (cc=${cc})`,
+      };
     }
   }
 
@@ -362,7 +504,8 @@ function checkNegotiationLiveness(world, opts) {
 // ------------------------------------------------------------------ initial worlds & transitions
 
 function makeInitialWorld(scenario, opts) {
-  const ids = scenario === 'ops3' ? ['p0', 'p1', 'p2'] : ['p0', 'p1'];
+  const threePeer = scenario === 'ops3' || scenario === 'hostile3' || scenario === 'hostileEquiv';
+  const ids = threePeer ? ['p0', 'p1', 'p2'] : ['p0', 'p1'];
   const vouched = {};
   for (const id of ids) {
     vouched[id] = 'key:' + id;
@@ -370,7 +513,10 @@ function makeInitialWorld(scenario, opts) {
   const world = {
     scenario,
     ids,
-    clock: 100,
+    hostileId: (scenario === 'hostile3' || scenario === 'hostileEquiv') ? 'p0' : null,
+    ownerCheck: null,
+    equivocated: false,
+    clock: 1000000,
     peers: {},
     saved: {},
     sig: [],
@@ -435,6 +581,26 @@ function makeInitialWorld(scenario, opts) {
         machines[id].send({ type: 'server.down' });
       }
       world.saved[id] = machines[id].snapshot();
+    }
+    if (scenario === 'hostile3') {
+      // Establish honest note p1:1 on p1 & p2 so hostile p0 can try to hijack it.
+      const fxCreate = machines.p1.send({
+        type: 'op.local', kind: 'create', room: 'r', text: 'honest', at: world.clock,
+      });
+      const ack = fxCreate.find(e => e.type === 'op.ack');
+      if (ack) {
+        world.acked.push(ack.id);
+        world.ownerCheck = { id: ack.id, author: 'p1' };
+        machines.p2.send({ type: 'dc.msg', from: 'p1', payload: { kind: 'op', op: ack.op } });
+      }
+      const fxPres = machines.p2.send({
+        type: 'presence.local', at: world.clock, point: { id: 'real', x: 1, y: 1 },
+      });
+      for (const e of fxPres) {
+        if (e.type === 'dc.send' && e.peer === 'p1') {
+          machines.p1.send({ type: 'dc.msg', from: 'p2', payload: e.payload });
+        }
+      }
     }
   }
 
@@ -699,6 +865,126 @@ function expandWorld(world, opts) {
     }
   }
 
+  if (world.scenario === 'hostile3') {
+    const signHostile = (seq, more) => {
+      const op = {
+        id: `p0:${seq}`,
+        author: 'p0',
+        seq,
+        hlc: { ts: world.clock + 1, c: 0 },
+        deps: [],
+        kind: 'create',
+        target: `p0:${seq}`,
+        room: 'r',
+        text: 'ok',
+        ...more,
+      };
+      return { ...op, sig: Peers.defaultSign(op, 'p0') };
+    };
+    // Attack 3: future clock years ahead
+    if (world.budgets.clockSkew > 0) {
+      pushStep('hostileClockSkew(p0->p1)', (w, peers) => {
+        w.budgets.clockSkew -= 1;
+        const op = signHostile(1, { hlc: { ts: w.clock + 365 * 86400000 * 10, c: 0 } });
+        const fx = peers.p1.send({ type: 'dc.msg', from: 'p0', payload: { kind: 'op', op } });
+        applyEffects(w, 'p1', fx, opts);
+      });
+    }
+    // Attack 4: spoof another peer's presence
+    if (world.budgets.spoofPresence > 0) {
+      pushStep('hostileSpoofPresence(p0->p1:as-p2)', (w, peers) => {
+        w.budgets.spoofPresence -= 1;
+        const data = {
+          who: 'p2',
+          clock: { ts: w.clock + 10, c: 0 },
+          point: { id: 'spoofed', x: 9, y: 9 },
+        };
+        const fx = peers.p1.send({ type: 'dc.msg', from: 'p0', payload: { kind: 'presence', data } });
+        applyEffects(w, 'p1', fx, opts);
+      });
+    }
+    // Attack 5: create op targeting honest peer p1's note
+    if (world.budgets.hijackCreate > 0) {
+      pushStep('hostileHijackCreate(p0->p1:p1:1)', (w, peers) => {
+        w.budgets.hijackCreate -= 1;
+        const op = signHostile(2, { target: 'p1:1', text: 'hijacked', hlc: { ts: w.clock + 5, c: 0 } });
+        const fx = peers.p1.send({ type: 'dc.msg', from: 'p0', payload: { kind: 'op', op } });
+        applyEffects(w, 'p1', fx, opts);
+      });
+    }
+    // Attack 6: unsigned extra field attached to signed op
+    if (world.budgets.extraField > 0) {
+      pushStep('hostileExtraField(p0->p1)', (w, peers) => {
+        w.budgets.extraField -= 1;
+        const op = { ...signHostile(3, { text: 'clean' }), junk: 'UNSIGNED_EXTRA' };
+        const fx = peers.p1.send({ type: 'dc.msg', from: 'p0', payload: { kind: 'op', op } });
+        applyEffects(w, 'p1', fx, opts);
+      });
+    }
+    // Attack 7: non-string object text and oversized text
+    if (world.budgets.badText > 0) {
+      pushStep('hostileBadText(p0->p1)', (w, peers) => {
+        w.budgets.badText -= 1;
+        const objOp = signHostile(4, { text: { evil: 1 } });
+        const bigOp = signHostile(5, { text: 'x'.repeat(opts.limits.maxTextBytes + 64) });
+        const fx1 = peers.p1.send({
+          type: 'dc.msg', from: 'p0', payload: { kind: 'op', op: objOp },
+        });
+        applyEffects(w, 'p1', fx1, opts);
+        const fx2 = peers.p1.send({
+          type: 'dc.msg', from: 'p0', payload: { kind: 'op', op: bigOp },
+        });
+        applyEffects(w, 'p1', fx2, opts);
+      });
+    }
+    // Attack 8: offers from unvouched strangers (enough to exceed maxMesh if accepted)
+    if (world.budgets.strangers > 0) {
+      pushStep('hostileStrangers(x0..x7->p1)', (w, peers) => {
+        w.budgets.strangers -= 1;
+        for (let i = 0; i < 8; ++i) {
+          const fx = peers.p1.send({
+            type: 'sig.offer', from: 'stranger' + i, bootEpoch: 1, epoch: 10001, connId: 1, sdp: '',
+          });
+          applyEffects(w, 'p1', fx, opts);
+        }
+      });
+    }
+  }
+
+  if (world.scenario === 'hostileEquiv') {
+    // Attack 11: equivocation — hostile p0 signs two different ops with the same id p0:1
+    if (world.budgets.equivocate > 0) {
+      pushStep('hostileEquivocate(p0->p1:one,p0->p2:two)', (w, peers) => {
+        w.budgets.equivocate -= 1;
+        w.equivocated = true;
+        const mk = text => {
+          const op = {
+            id: 'p0:1',
+            author: 'p0',
+            seq: 1,
+            hlc: { ts: w.clock + 1, c: 0 },
+            deps: [],
+            kind: 'create',
+            target: 'p0:1',
+            room: 'r',
+            text,
+          };
+          return { ...op, sig: Peers.defaultSign(op, 'p0') };
+        };
+        const one = mk('one');
+        const two = mk('two');
+        const fx1 = peers.p1.send({
+          type: 'dc.msg', from: 'p0', payload: { kind: 'op', op: one },
+        });
+        applyEffects(w, 'p1', fx1, opts);
+        const fx2 = peers.p2.send({
+          type: 'dc.msg', from: 'p0', payload: { kind: 'op', op: two },
+        });
+        applyEffects(w, 'p2', fx2, opts);
+      });
+    }
+  }
+
   return next;
 }
 
@@ -715,6 +1001,12 @@ export function checkScenario(scenario, userOpts = {}) {
       creates: 1, edits: 2, deletes: 1, serverFlaps: 3,
     },
     hostile2: { losses: 0, dups: 0, timers: 0, crashes: 0, forges: 1, slowFloods: 6 },
+    hostile3: {
+      losses: 0, dups: 0, timers: 0, crashes: 0,
+      clockSkew: 1, spoofPresence: 1, hijackCreate: 1,
+      extraField: 1, badText: 1, strangers: 1,
+    },
+    hostileEquiv: { losses: 0, dups: 0, timers: 0, crashes: 0, equivocate: 1 },
   };
   const opts = {
     fault: userOpts.fault || null,
@@ -724,7 +1016,8 @@ export function checkScenario(scenario, userOpts = {}) {
     limits: Object.assign(
       {
         maxMesh: 6, maxOps: 64, maxQueue: 3, maxPendingServer: 32,
-        maxPresence: 16, retryMs: 100, maxRetries: 3, syncBatch: 8,
+        maxPresence: 16, maxTextBytes: 512, maxMsgBytes: 2048,
+        maxClockSkewMs: 300000, retryMs: 100, maxRetries: 3, syncBatch: 8,
       },
       userOpts.limits || {}
     ),
@@ -812,9 +1105,10 @@ export function checkScenario(scenario, userOpts = {}) {
   };
 }
 
-/** Run all three clean scenarios plus all 8 seeded fault checks. */
+/** Run all clean scenarios plus all 15 seeded fault checks. */
 export function runAllChecks(userOpts = {}) {
-  const clean = ['neg2', 'ops3', 'hostile2'].map(sc => checkScenario(sc, userOpts[sc] || {}));
+  const clean = ['neg2', 'ops3', 'hostile2', 'hostile3', 'hostileEquiv']
+    .map(sc => checkScenario(sc, userOpts[sc] || {}));
   const faults = SEEDED_FAULTS.map(spec => {
     const res = checkScenario(spec.scenario, {
       ...(userOpts[spec.scenario] || {}),

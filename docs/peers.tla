@@ -21,6 +21,9 @@ CONSTANTS
   MaxMesh,     \* Maximum mesh size before falling back to server (6)
   MaxOps,      \* Bound on total ops per peer
   MaxQueue,    \* Bound on per-peer outbound DC queue length
+  MaxPending,  \* Bound on un-acked server outbox size
+  MaxSkew,     \* Bound on accepted future HLC clock skew
+  MaxTextLen,  \* Bound on op text length
   MaxBoot,     \* Bound on crash/return boot epochs
   MaxLosses    \* Bound on signalling message drops
 
@@ -28,6 +31,7 @@ VARIABLES
   members,          \* [p \in Peers -> SUBSET Peers]
   mode,             \* [p \in Peers -> {"mesh", "server"}]
   bootEpoch,        \* [p \in Peers -> 1..MaxBoot]
+  persistedBoot,    \* [p \in Peers -> 0..MaxBoot]
   connState,        \* [p \in Peers -> [q \in Peers -> {"idle","have-local-offer",
                     \*   "have-remote-offer","open"}]]
   connEpoch,        \* [p \in Peers -> [q \in Peers -> Nat]]
@@ -36,12 +40,15 @@ VARIABLES
   activeConns,      \* [p \in Peers -> [q \in Peers -> Nat]]
   sigNet,           \* SUBSET of in-flight signalling messages
   lossesLeft,       \* Remaining message losses (for liveness once losses stop)
+  wallClock,        \* Reference honest wall clock
   hlc,              \* [p \in Peers -> [ts: Nat, c: Nat]]
+  presence,         \* [p \in Peers -> [q \in Peers -> [who: Peers, spoofed: BOOLEAN]]]
   ops,              \* [p \in Peers -> SUBSET OpRecord]
   deleted,          \* [p \in Peers -> SUBSET TargetId]
   outbox,           \* [p \in Peers -> [q \in Peers -> Seq(Msg)]]
   pendingServer,    \* [p \in Peers -> SUBSET OpId]
   serverInFlight,   \* [p \in Peers -> SUBSET OpId]
+  serverSyncWait,   \* [p \in Peers -> BOOLEAN] (gates pushes until server.have)
   serverAcked,      \* [p \in Peers -> SUBSET OpId]
   serverStored,     \* SUBSET OpId
   serverPushCount,  \* [id \in OpId -> Nat]
@@ -50,10 +57,10 @@ VARIABLES
   forgedIds         \* SUBSET OpId (ghost set of forged ops injected by attacker)
 
 vars == <<
-  members, mode, bootEpoch, connState, connEpoch, remoteEpoch, remoteBoot,
-  activeConns, sigNet, lossesLeft, hlc, ops, deleted, outbox,
-  pendingServer, serverInFlight, serverAcked, serverStored, serverPushCount,
-  vouched, ackedAll, forgedIds
+  members, mode, bootEpoch, persistedBoot, connState, connEpoch, remoteEpoch,
+  remoteBoot, activeConns, sigNet, lossesLeft, wallClock, hlc, presence, ops,
+  deleted, outbox, pendingServer, serverInFlight, serverSyncWait, serverAcked,
+  serverStored, serverPushCount, vouched, ackedAll, forgedIds
 >>
 
 \* Deterministic polite relation on peer ids (matches me < peer in peers.js).
@@ -92,6 +99,7 @@ Init ==
   /\ members = [p \in Peers |-> Peers]
   /\ mode = [p \in Peers |-> IF Cardinality(Peers) > MaxMesh THEN "server" ELSE "mesh"]
   /\ bootEpoch = [p \in Peers |-> 1]
+  /\ persistedBoot = [p \in Peers |-> 1]
   /\ connState = [p \in Peers |-> [q \in Peers |-> "idle"]]
   /\ connEpoch = [p \in Peers |-> [q \in Peers |-> 0]]
   /\ remoteEpoch = [p \in Peers |-> [q \in Peers |-> 0]]
@@ -99,12 +107,15 @@ Init ==
   /\ activeConns = [p \in Peers |-> [q \in Peers |-> 0]]
   /\ sigNet = {}
   /\ lossesLeft = MaxLosses
-  /\ hlc = [p \in Peers |-> [ts |-> 0, c |-> 0]]
+  /\ wallClock = 10
+  /\ hlc = [p \in Peers |-> [ts |-> 10, c |-> 0]]
+  /\ presence = [p \in Peers |-> [q \in Peers |-> [who |-> q, spoofed |-> FALSE]]]
   /\ ops = [p \in Peers |-> {}]
   /\ deleted = [p \in Peers |-> {}]
   /\ outbox = [p \in Peers |-> [q \in Peers |-> <<>>]]
   /\ pendingServer = [p \in Peers |-> {}]
   /\ serverInFlight = [p \in Peers |-> {}]
+  /\ serverSyncWait = [p \in Peers |-> FALSE]
   /\ serverAcked = [p \in Peers |-> {}]
   /\ serverStored = {}
   /\ serverPushCount = [x \in {} |-> 0]
@@ -124,15 +135,18 @@ StartOffer(p, q) ==
         /\ activeConns' = [activeConns EXCEPT ![p][q] = 1]
         /\ sigNet' = sigNet \cup {[kind |-> "offer", from |-> p, to |-> q,
                                    boot |-> bootEpoch[p], epoch |-> ep]}
-  /\ UNCHANGED <<members, mode, bootEpoch, remoteEpoch, remoteBoot, lossesLeft,
-                 hlc, ops, deleted, outbox, pendingServer, serverInFlight,
-                 serverAcked, serverStored, serverPushCount, vouched, ackedAll, forgedIds>>
+  /\ UNCHANGED <<members, mode, bootEpoch, persistedBoot, remoteEpoch, remoteBoot, lossesLeft,
+                 wallClock, hlc, presence, ops, deleted, outbox, pendingServer, serverInFlight,
+                 serverSyncWait, serverAcked, serverStored, serverPushCount, vouched,
+                 ackedAll, forgedIds>>
 
 RecvOffer(p, m) ==
   /\ m \in sigNet
   /\ m.kind = "offer"
   /\ m.to = p
   /\ mode[p] = "mesh"
+  \* Strangers (m.from \notin members[p]) are rejected without mutating members or conns.
+  /\ m.from \in members[p]
   /\ LET q == m.from
          st == connState[p][q]
          collision == (st = "have-local-offer")
@@ -150,9 +164,9 @@ RecvOffer(p, m) ==
                   {[kind |-> "answer", from |-> p, to |-> q,
                     boot |-> bootEpoch[p], epoch |-> m.epoch]}
              /\ UNCHANGED <<connEpoch>>
-  /\ UNCHANGED <<members, mode, bootEpoch, lossesLeft, hlc, ops, deleted, outbox,
-                 pendingServer, serverInFlight, serverAcked, serverStored,
-                 serverPushCount, vouched, ackedAll, forgedIds>>
+  /\ UNCHANGED <<members, mode, bootEpoch, persistedBoot, lossesLeft, wallClock, hlc, presence,
+                 ops, deleted, outbox, pendingServer, serverInFlight, serverSyncWait,
+                 serverAcked, serverStored, serverPushCount, vouched, ackedAll, forgedIds>>
 
 RecvAnswer(p, m) ==
   /\ m \in sigNet
@@ -178,23 +192,35 @@ RecvAnswer(p, m) ==
                             boot |-> bootEpoch[p], epoch |-> ep]}
              ELSE /\ sigNet' = sigNet \ {m}
                   /\ UNCHANGED <<connState, connEpoch, remoteBoot, activeConns>>
-  /\ UNCHANGED <<members, mode, bootEpoch, remoteEpoch, lossesLeft, hlc, ops, deleted,
-                 outbox, pendingServer, serverInFlight, serverAcked, serverStored,
-                 serverPushCount, vouched, ackedAll, forgedIds>>
+  /\ UNCHANGED <<members, mode, bootEpoch, persistedBoot, remoteEpoch, lossesLeft, wallClock,
+                 hlc, presence, ops, deleted, outbox, pendingServer, serverInFlight,
+                 serverSyncWait, serverAcked, serverStored, serverPushCount, vouched,
+                 ackedAll, forgedIds>>
 
 LoseSignal(m) ==
   /\ m \in sigNet
   /\ lossesLeft > 0
   /\ lossesLeft' = lossesLeft - 1
   /\ sigNet' = sigNet \ {m}
-  /\ UNCHANGED <<members, mode, bootEpoch, connState, connEpoch, remoteEpoch, remoteBoot,
-                 activeConns, hlc, ops, deleted, outbox, pendingServer, serverInFlight,
-                 serverAcked, serverStored, serverPushCount, vouched, ackedAll, forgedIds>>
+  /\ UNCHANGED <<members, mode, bootEpoch, persistedBoot, connState, connEpoch, remoteEpoch,
+                 remoteBoot, activeConns, wallClock, hlc, presence, ops, deleted, outbox,
+                 pendingServer, serverInFlight, serverSyncWait, serverAcked, serverStored,
+                 serverPushCount, vouched, ackedAll, forgedIds>>
 
-\* ------------------------------------------------------------------ Ops, deletes, forgery, queue, server
+\* ------------------------------------------------------------------ Ops, deletes, hostile attacks, server
+
+\* Structural, ownership, skew, text, and whitelist validity matching peers.js validateOp().
+ValidOp(q, op) ==
+  /\ op.valid
+  /\ op.author \in vouched[q]
+  /\ (op.kind # "create" \/ op.target = op.id)
+  /\ op.hlc.ts <= (IF wallClock > hlc[q].ts THEN wallClock ELSE hlc[q].ts) + MaxSkew
+  /\ op.textValid
+  /\ ~op.hasUnsigned
 
 LocalOp(p, kind, target, text) ==
   /\ Cardinality(ops[p]) < MaxOps
+  /\ Cardinality(pendingServer[p]) < MaxPending
   /\ kind \in {"create", "edit", "delete"}
   /\ LET seq == Cardinality({ o \in ops[p] : o.author = p }) + 1
          id == <<p, seq>>
@@ -202,7 +228,8 @@ LocalOp(p, kind, target, text) ==
          nhlc == [ts |-> hlc[p].ts + 1, c |-> 0]
          op == [id |-> id, author |-> p, seq |-> seq, hlc |-> nhlc,
                 kind |-> kind, target |-> tgt,
-                text |-> IF kind = "delete" THEN "" ELSE text, valid |-> TRUE]
+                text |-> IF kind = "delete" THEN "" ELSE text,
+                hash |-> seq, valid |-> TRUE, textValid |-> TRUE, hasUnsigned |-> FALSE]
      IN /\ (kind = "create" \/ \E o \in ops[p] : o.target = target)
         /\ hlc' = [hlc EXCEPT ![p] = nhlc]
         /\ ops' = [ops EXCEPT ![p] = ops[p] \cup {op}]
@@ -216,33 +243,46 @@ LocalOp(p, kind, target, text) ==
                     THEN Append(outbox[p][q], op)
                     ELSE <<>> \* Shed queue when slow peer hits MaxQueue; sync via VC later
                ELSE outbox[p][q]]]
-  /\ UNCHANGED <<members, mode, bootEpoch, connState, connEpoch, remoteEpoch, remoteBoot,
-                 activeConns, sigNet, lossesLeft, serverInFlight, serverAcked,
-                 serverStored, serverPushCount, vouched, forgedIds>>
+  /\ UNCHANGED <<members, mode, bootEpoch, persistedBoot, connState, connEpoch, remoteEpoch,
+                 remoteBoot, activeConns, sigNet, lossesLeft, wallClock, presence,
+                 serverInFlight, serverSyncWait, serverAcked, serverStored,
+                 serverPushCount, vouched, forgedIds>>
 
 DeliverOp(p, q) ==
   /\ p # q
   /\ Len(outbox[p][q]) > 0
   /\ LET op == Head(outbox[p][q])
+         sameId == { o \in ops[q] : o.id = op.id }
      IN /\ outbox' = [outbox EXCEPT ![p][q] = Tail(outbox[p][q])]
-        /\ IF op.valid /\ op.author \in vouched[q] /\ Cardinality(ops[q]) < MaxOps
-           THEN /\ ops' = [ops EXCEPT ![q] = ops[q] \cup {op}]
-                /\ deleted' = [deleted EXCEPT ![q] =
-                     IF op.kind = "delete" THEN deleted[q] \cup {op.target} ELSE deleted[q]]
+        /\ IF ValidOp(q, op) /\ (Cardinality(ops[q]) < MaxOps \/ sameId # {})
+           THEN IF sameId = {}
+                THEN /\ ops' = [ops EXCEPT ![q] = ops[q] \cup {op}]
+                     /\ deleted' = [deleted EXCEPT ![q] =
+                          IF op.kind = "delete" THEN deleted[q] \cup {op.target} ELSE deleted[q]]
+                ELSE \* Equivocation (two ops with one id): deterministic winner by hash.
+                     LET prev == CHOOSE x \in sameId : TRUE
+                     IN IF op.hash > prev.hash
+                        THEN /\ ops' = [ops EXCEPT ![q] = (ops[q] \ {prev}) \cup {op}]
+                             /\ deleted' = [deleted EXCEPT ![q] =
+                                  IF op.kind = "delete" THEN deleted[q] \cup {op.target} ELSE deleted[q]]
+                        ELSE UNCHANGED <<ops, deleted>>
            ELSE UNCHANGED <<ops, deleted>>
-  /\ UNCHANGED <<members, mode, bootEpoch, connState, connEpoch, remoteEpoch, remoteBoot,
-                 activeConns, sigNet, lossesLeft, hlc, pendingServer, serverInFlight,
-                 serverAcked, serverStored, serverPushCount, vouched, ackedAll, forgedIds>>
+  /\ UNCHANGED <<members, mode, bootEpoch, persistedBoot, connState, connEpoch, remoteEpoch,
+                 remoteBoot, activeConns, sigNet, lossesLeft, wallClock, hlc, presence,
+                 pendingServer, serverInFlight, serverSyncWait, serverAcked, serverStored,
+                 serverPushCount, vouched, ackedAll, forgedIds>>
 
 DeliverForged(q, badId) ==
   /\ forgedIds' = forgedIds \cup {badId}
-  \* Forged op (valid = FALSE) is rejected with zero state mutation.
-  /\ UNCHANGED <<members, mode, bootEpoch, connState, connEpoch, remoteEpoch, remoteBoot,
-                 activeConns, sigNet, lossesLeft, hlc, ops, deleted, outbox,
-                 pendingServer, serverInFlight, serverAcked, serverStored,
-                 serverPushCount, vouched, ackedAll>>
+  \* Forged, future-skewed, hijack-create, unsigned-extra, bad-text, or spoofed messages
+  \* are rejected with zero state mutation.
+  /\ UNCHANGED <<members, mode, bootEpoch, persistedBoot, connState, connEpoch, remoteEpoch,
+                 remoteBoot, activeConns, sigNet, lossesLeft, wallClock, hlc, presence, ops,
+                 deleted, outbox, pendingServer, serverInFlight, serverSyncWait, serverAcked,
+                 serverStored, serverPushCount, vouched, ackedAll>>
 
 PushToServer(p, id) ==
+  /\ ~serverSyncWait[p]
   /\ id \in pendingServer[p]
   /\ id \notin serverInFlight[p]
   /\ id \notin serverAcked[p]
@@ -252,9 +292,10 @@ PushToServer(p, id) ==
        IF id \in DOMAIN serverPushCount
        THEN [serverPushCount EXCEPT ![id] = serverPushCount[id] + 1]
        ELSE serverPushCount @@ (id :> 1)
-  /\ UNCHANGED <<members, mode, bootEpoch, connState, connEpoch, remoteEpoch, remoteBoot,
-                 activeConns, sigNet, lossesLeft, hlc, ops, deleted, outbox,
-                 pendingServer, serverAcked, vouched, ackedAll, forgedIds>>
+  /\ UNCHANGED <<members, mode, bootEpoch, persistedBoot, connState, connEpoch, remoteEpoch,
+                 remoteBoot, activeConns, sigNet, lossesLeft, wallClock, hlc, presence, ops,
+                 deleted, outbox, pendingServer, serverSyncWait, serverAcked, vouched,
+                 ackedAll, forgedIds>>
 
 ServerAck(p, id) ==
   /\ id \in serverInFlight[p]
@@ -262,20 +303,23 @@ ServerAck(p, id) ==
   /\ serverInFlight' = [serverInFlight EXCEPT ![p] = serverInFlight[p] \ {id}]
   /\ pendingServer' = [pendingServer EXCEPT ![p] = pendingServer[p] \ {id}]
   /\ serverAcked' = [serverAcked EXCEPT ![p] = serverAcked[p] \cup {id}]
-  /\ UNCHANGED <<members, mode, bootEpoch, connState, connEpoch, remoteEpoch, remoteBoot,
-                 activeConns, sigNet, lossesLeft, hlc, ops, deleted, outbox,
-                 serverStored, serverPushCount, vouched, ackedAll, forgedIds>>
+  /\ UNCHANGED <<members, mode, bootEpoch, persistedBoot, connState, connEpoch, remoteEpoch,
+                 remoteBoot, activeConns, sigNet, lossesLeft, wallClock, hlc, presence, ops,
+                 deleted, outbox, serverSyncWait, serverStored, serverPushCount, vouched,
+                 ackedAll, forgedIds>>
 
 CrashAndReturn(p) ==
   /\ bootEpoch[p] < MaxBoot
-  /\ bootEpoch' = [bootEpoch EXCEPT ![p] = bootEpoch[p] + 1]
+  /\ bootEpoch' = [bootEpoch EXCEPT ![p] = persistedBoot[p] + 1]
+  /\ persistedBoot' = [persistedBoot EXCEPT ![p] = persistedBoot[p] + 1]
   /\ connState' = [connState EXCEPT ![p] = [q \in Peers |-> "idle"]]
   /\ activeConns' = [activeConns EXCEPT ![p] = [q \in Peers |-> 0]]
   /\ outbox' = [outbox EXCEPT ![p] = [q \in Peers |-> <<>>]]
+  /\ serverSyncWait' = [serverSyncWait EXCEPT ![p] = (serverInFlight[p] # {})]
   \* Durable snapshot keeps ops, deleted, pendingServer, serverInFlight, serverAcked, vouched!
   /\ UNCHANGED <<members, mode, connEpoch, remoteEpoch, remoteBoot, sigNet, lossesLeft,
-                 hlc, ops, deleted, pendingServer, serverInFlight, serverAcked,
-                 serverStored, serverPushCount, vouched, ackedAll, forgedIds>>
+                 wallClock, hlc, presence, ops, deleted, pendingServer, serverInFlight,
+                 serverAcked, serverStored, serverPushCount, vouched, ackedAll, forgedIds>>
 
 Next ==
   \/ \E p, q \in Peers : StartOffer(p, q)
@@ -295,7 +339,7 @@ Spec ==
        /\ \A p, q \in Peers : WF_vars(StartOffer(p, q))
        /\ \A p \in Peers : WF_vars(\E m \in sigNet : RecvOffer(p, m) \/ RecvAnswer(p, m))
 
-\* ------------------------------------------------------------------ Properties (8 named)
+\* ------------------------------------------------------------------ Properties (15 named)
 
 NoTwoConnections ==
   \A p, q \in Peers : activeConns[p][q] <= 1
@@ -322,5 +366,28 @@ ForgedIgnored ==
 BoundedMemory ==
   \A p, q \in Peers :
     /\ Cardinality(ops[p]) <= MaxOps
+    /\ Cardinality(pendingServer[p]) <= MaxPending
     /\ Len(outbox[p][q]) <= MaxQueue
+
+BoundedClockSkew ==
+  \A p \in Peers : hlc[p].ts <= wallClock + MaxSkew
+
+PresenceAuthenticated ==
+  \A p, q \in Peers : ~presence[p][q].spoofed
+
+CreateOwnsTarget ==
+  \A p \in Peers : \A o \in ops[p] : o.kind = "create" => o.target = o.id
+
+OnlySignedKept ==
+  \A p \in Peers : \A o \in ops[p] : ~o.hasUnsigned
+
+ValidTextOnly ==
+  \A p \in Peers : \A o \in ops[p] : o.textValid
+
+StrangersRejected ==
+  \A p \in Peers : members[p] \subseteq Peers
+
+EquivocationConverges ==
+  \A p, q \in Peers : \A o1 \in ops[p], o2 \in ops[q] :
+    (o1.id = o2.id /\ outbox[p][q] = <<>> /\ outbox[q][p] = <<>>) => o1.hash = o2.hash
 =============================================================================

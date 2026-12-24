@@ -30,6 +30,8 @@
  *   maxPendingServer?: number,
  *   maxPresence?: number,
  *   maxMsgBytes?: number,
+ *   maxTextBytes?: number,
+ *   maxClockSkewMs?: number,
  *   retryMs?: number,
  *   maxRetries?: number,
  *   syncBatch?: number
@@ -54,6 +56,8 @@ const DEFAULTS = Object.freeze({
   maxPendingServer: 256,
   maxPresence: 256,
   maxMsgBytes: 64 * 1024,
+  maxTextBytes: 32 * 1024,
+  maxClockSkewMs: 5 * 60 * 1000,
   retryMs: 1000,
   maxRetries: 5,
   syncBatch: 16,
@@ -114,6 +118,56 @@ function defaultVerify(op, pubKey) {
   return pubKey === ('key:' + op.author) && op.sig === defaultSign(op, op.author);
 }
 
+/** Pure UTF-8 byte length counter (no Node Buffer needed in browsers). @param {string} str */
+function utf8Bytes(str) {
+  let bytes = 0;
+  for (let i = 0; i < str.length; ++i) {
+    const code = str.charCodeAt(i);
+    if (code < 0x80) {
+      bytes += 1;
+    } else if (code < 0x800) {
+      bytes += 2;
+    } else if (code >= 0xd800 && code <= 0xdbff && i + 1 < str.length) {
+      bytes += 4;
+      ++i;
+    } else {
+      bytes += 3;
+    }
+  }
+  return bytes;
+}
+
+/** Deterministic 64-bit hex hash of an op's canonical signed body for equivocation tie-breaks. */
+function hashOp(op) {
+  const s = canonicalOpBody(op);
+  let h1 = 0x811c9dc5;
+  let h2 = 0x050c5d1f;
+  for (let i = 0; i < s.length; ++i) {
+    const ch = s.charCodeAt(i);
+    h1 ^= ch;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= ch + i;
+    h2 = Math.imul(h2, 0x85ebca6b);
+  }
+  return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+}
+
+/** Parse `${author}:${seq}` into its components, or null if malformed. @param {string} id */
+function parseOpId(id) {
+  if (typeof id !== 'string') {
+    return null;
+  }
+  const idx = id.lastIndexOf(':');
+  if (idx <= 0 || idx === id.length - 1) {
+    return null;
+  }
+  const seq = Number(id.slice(idx + 1));
+  if (!Number.isInteger(seq) || seq < 1) {
+    return null;
+  }
+  return { author: id.slice(0, idx), seq };
+}
+
 /** Deep-clone plain JSON data without sharing references across states. @param {any} v */
 function clone(v) {
   return v === undefined ? undefined : JSON.parse(JSON.stringify(v));
@@ -144,8 +198,14 @@ function create(opts) {
   let mode = 'mesh';
   /** @type {boolean} */
   let serverOnline = false;
+  /** @type {boolean} */
+  let serverSyncPending = false;
+  /** @type {boolean} */
+  let needsServerCatchup = false;
   /** @type {number} */
   let bootEpoch = 1;
+  /** @type {number} */
+  let persistedBoot = 0;
   /** @type {number} */
   let nextConnId = 1;
   /** @type {number} */
@@ -165,6 +225,8 @@ function create(opts) {
   const presence = new Map();
   /** @type {Map<string, PeerOp>} Applied op log keyed by op.id */
   const ops = new Map();
+  /** @type {Map<string, string>} Original canonical body hash per op id (for equivocation checks) */
+  const opHashes = new Map();
   /** @type {string[]} Arrival order of op ids (used only by seeded fault `arrival_order`) */
   const opOrder = [];
   /** @type {Map<string, PeerOp>} Ops waiting on causal deps */
@@ -177,12 +239,16 @@ function create(opts) {
   const pendingServer = new Map();
   /** @type {Set<string>} Op ids currently in flight to server */
   const serverInFlight = new Set();
-  /** @type {Set<string>} Op ids acknowledged by server (never pushed twice) */
+  /** @type {Map<string, number>} Compacted watermark: author -> highest contiguous server-acked seq */
+  const serverAckedFloor = new Map();
+  /** @type {Set<string>} Sparse server-acked op ids above serverAckedFloor */
   const serverAcked = new Set();
   /** @type {Set<string>} Op ids explicitly rejected by server permissions */
   const serverRejected = new Set();
   /** @type {number} */
   let forgedCount = 0;
+  /** @type {number} */
+  let conflictCount = 0;
   /** @type {number} */
   let slowDrops = 0;
 
@@ -208,16 +274,52 @@ function create(opts) {
   /** @param {Hlc} remote @param {number} [wall] */
   function mergeHlc(remote, wall) {
     const w = Number.isFinite(wall) ? Math.floor(/** @type {number} */ (wall)) : Math.floor(nowFn());
-    const maxTs = Math.max(w, hlc.ts, remote.ts);
+    const cap = fault === 'unbounded_clock_skew'
+      ? remote.ts
+      : Math.min(remote.ts, Math.max(w, hlc.ts) + lim.maxClockSkewMs);
+    const maxTs = Math.max(w, hlc.ts, cap);
     let c = 0;
-    if (maxTs === hlc.ts && maxTs === remote.ts) {
+    if (maxTs === hlc.ts && maxTs === cap) {
       c = Math.max(hlc.c, remote.c) + 1;
     } else if (maxTs === hlc.ts) {
       c = hlc.c + 1;
-    } else if (maxTs === remote.ts) {
+    } else if (maxTs === cap) {
       c = remote.c + 1;
     }
     hlc = { ts: maxTs, c };
+  }
+
+  /** Check whether an op id has already been acknowledged by the server. @param {string} id */
+  function isServerAcked(id) {
+    if (serverAcked.has(id)) {
+      return true;
+    }
+    const parsed = parseOpId(id);
+    if (!parsed) {
+      return false;
+    }
+    return parsed.seq <= (serverAckedFloor.get(parsed.author) || 0);
+  }
+
+  /** Record server acknowledgment and compact contiguous watermarks per author. @param {string} id */
+  function markServerAcked(id) {
+    const parsed = parseOpId(id);
+    if (!parsed) {
+      serverAcked.add(id);
+      return;
+    }
+    let floor = serverAckedFloor.get(parsed.author) || 0;
+    if (parsed.seq <= floor) {
+      return;
+    }
+    serverAcked.add(id);
+    while (serverAcked.has(`${parsed.author}:${floor + 1}`)) {
+      serverAcked.delete(`${parsed.author}:${floor + 1}`);
+      ++floor;
+    }
+    if (floor > 0) {
+      serverAckedFloor.set(parsed.author, floor);
+    }
   }
 
   /** Recompute vector clock entry for an author (allowing tombstoned seq skips). @param {string} author */
@@ -229,6 +331,70 @@ function create(opts) {
     if (cur > 0) {
       vc.set(author, cur);
     }
+  }
+
+  /** Compact already-deleted, server-acked ops and old tombstones so saved state stays bounded. */
+  function compactStorage() {
+    if (ops.size <= lim.maxOps && deletedTargets.size <= lim.maxOps) {
+      return;
+    }
+    // Never evict any target that still has an op waiting for the server.
+    const busyTargets = new Set();
+    for (const op of pendingServer.values()) {
+      busyTargets.add(op.target);
+    }
+    for (const id of serverInFlight) {
+      const op = ops.get(id);
+      if (op) {
+        busyTargets.add(op.target);
+      }
+    }
+
+    if (ops.size > lim.maxOps) {
+      for (const id of opOrder.slice()) {
+        if (ops.size <= lim.maxOps) {
+          break;
+        }
+        const op = ops.get(id);
+        if (!op) {
+          continue;
+        }
+        if (deletedTargets.has(op.target) && !busyTargets.has(op.target)
+          && !pendingServer.has(id) && !serverInFlight.has(id)) {
+          ops.delete(id);
+          opHashes.delete(id);
+        }
+      }
+      // Trim opOrder in place to match remaining ops.
+      let write = 0;
+      for (let i = 0; i < opOrder.length; ++i) {
+        if (ops.has(opOrder[i])) {
+          opOrder[write++] = opOrder[i];
+        }
+      }
+      opOrder.length = write;
+    }
+
+    if (deletedTargets.size > lim.maxOps) {
+      const liveTargets = new Set();
+      for (const op of ops.values()) {
+        liveTargets.add(op.target);
+      }
+      for (const t of [...deletedTargets]) {
+        if (deletedTargets.size <= lim.maxOps) {
+          break;
+        }
+        if (!liveTargets.has(t) && !busyTargets.has(t)) {
+          deletedTargets.delete(t);
+        }
+      }
+    }
+  }
+
+  /** Emit a persist.save effect with both full snapshot and incremental delta hint. */
+  function emitSave(fx, delta) {
+    persistedBoot = bootEpoch;
+    fx.push({ type: 'persist.save', snapshot: snapshot(), delta: delta || null });
   }
 
   /** Produce a JSON-safe durable snapshot for page storage (never includes presence or sockets). */
@@ -251,8 +417,10 @@ function create(opts) {
       mySeq,
       ops: opsArr,
       deletedTargets: [...deletedTargets],
+      vc: [...vc.entries()],
       pendingServer: pendArr,
       serverInFlight: [...serverInFlight],
+      serverAckedFloor: [...serverAckedFloor.entries()],
       serverAcked: [...serverAcked],
       serverRejected: [...serverRejected],
       vouched: [...vouched.entries()],
@@ -264,7 +432,9 @@ function create(opts) {
     if (!snap || typeof snap !== 'object') {
       return;
     }
-    bootEpoch = (Number(snap.bootEpoch) || 1) + 1;
+    const prevBoot = Number(snap.bootEpoch) || 1;
+    persistedBoot = prevBoot;
+    bootEpoch = prevBoot + 1;
     if (snap.hlc && Number.isFinite(snap.hlc.ts)) {
       hlc = { ts: snap.hlc.ts, c: snap.hlc.c || 0 };
     }
@@ -272,28 +442,41 @@ function create(opts) {
     for (const [k, v] of snap.vouched || []) {
       vouched.set(k, v);
     }
+    for (const [k, v] of snap.vc || []) {
+      vc.set(k, Number(v) || 0);
+    }
+    for (const [k, v] of snap.serverAckedFloor || []) {
+      serverAckedFloor.set(k, Number(v) || 0);
+    }
     for (const t of snap.deletedTargets || []) {
       deletedTargets.add(t);
     }
     for (const op of snap.ops || []) {
-      ops.set(op.id, clone(op));
-      opOrder.push(op.id);
-      updateVc(op.author);
+      const clean = sanitizeOp(op);
+      if (clean) {
+        ops.set(clean.id, clean);
+        opHashes.set(clean.id, hashOp(clean));
+        opOrder.push(clean.id);
+        updateVc(clean.author);
+      }
     }
     for (const id of snap.serverAcked || []) {
-      serverAcked.add(id);
+      markServerAcked(id);
     }
     for (const id of snap.serverRejected || []) {
       serverRejected.add(id);
     }
     for (const id of snap.serverInFlight || []) {
-      if (!serverAcked.has(id) && !serverRejected.has(id)) {
+      if (!isServerAcked(id) && !serverRejected.has(id)) {
         serverInFlight.add(id);
       }
     }
     for (const op of snap.pendingServer || []) {
-      if (!serverAcked.has(op.id) && !serverRejected.has(op.id)) {
-        pendingServer.set(op.id, clone(op));
+      if (!isServerAcked(op.id) && !serverRejected.has(op.id)) {
+        const clean = sanitizeOp(op);
+        if (clean) {
+          pendingServer.set(clean.id, clean);
+        }
       }
     }
   }
@@ -309,7 +492,10 @@ function create(opts) {
       room,
       mode,
       serverOnline,
+      serverSyncPending,
+      needsServerCatchup,
       bootEpoch,
+      persistedBoot,
       nextConnId,
       nextNegSeq,
       hlc: { ts: hlc.ts, c: hlc.c },
@@ -319,15 +505,18 @@ function create(opts) {
       conns: connArr,
       presence: [...presence.entries()].map(([k, v]) => [k, clone(v)]),
       ops: [...ops.entries()].map(([k, v]) => [k, clone(v)]),
+      opHashes: [...opHashes.entries()],
       opOrder: opOrder.slice(),
       deferred: [...deferred.entries()].map(([k, v]) => [k, clone(v)]),
       deletedTargets: [...deletedTargets],
       vc: [...vc.entries()],
       pendingServer: [...pendingServer.entries()].map(([k, v]) => [k, clone(v)]),
       serverInFlight: [...serverInFlight],
+      serverAckedFloor: [...serverAckedFloor.entries()],
       serverAcked: [...serverAcked],
       serverRejected: [...serverRejected],
       forgedCount,
+      conflictCount,
       slowDrops,
     };
   }
@@ -338,7 +527,10 @@ function create(opts) {
     room = full.room || null;
     mode = full.mode === 'server' ? 'server' : 'mesh';
     serverOnline = !!full.serverOnline;
+    serverSyncPending = !!full.serverSyncPending;
+    needsServerCatchup = !!full.needsServerCatchup;
     bootEpoch = full.bootEpoch || 1;
+    persistedBoot = full.persistedBoot || 0;
     nextConnId = full.nextConnId || 1;
     nextNegSeq = full.nextNegSeq || 1;
     hlc = { ts: full.hlc.ts, c: full.hlc.c };
@@ -362,6 +554,10 @@ function create(opts) {
     ops.clear();
     for (const [k, v] of full.ops || []) {
       ops.set(k, clone(v));
+    }
+    opHashes.clear();
+    for (const [k, v] of full.opHashes || []) {
+      opHashes.set(k, v);
     }
     opOrder.length = 0;
     for (const id of full.opOrder || []) {
@@ -387,6 +583,10 @@ function create(opts) {
     for (const id of full.serverInFlight || []) {
       serverInFlight.add(id);
     }
+    serverAckedFloor.clear();
+    for (const [k, v] of full.serverAckedFloor || []) {
+      serverAckedFloor.set(k, v);
+    }
     serverAcked.clear();
     for (const id of full.serverAcked || []) {
       serverAcked.add(id);
@@ -396,6 +596,7 @@ function create(opts) {
       serverRejected.add(id);
     }
     forgedCount = full.forgedCount || 0;
+    conflictCount = full.conflictCount || 0;
     slowDrops = full.slowDrops || 0;
   }
 
@@ -577,77 +778,215 @@ function create(opts) {
   }
 
   /** Flush offline/un-sent ops to the server, strictly once per op id. @param {any[]} fx */
+  /** Flush offline/un-sent ops to the server, strictly once per op id, in causal order. */
   function flushServer(fx) {
-    if (!serverOnline || !pendingServer.size) {
+    if (!serverOnline || !pendingServer.size || serverSyncPending) {
       return;
     }
-    let pushedAny = false;
-    for (const op of pendingServer.values()) {
+    const ordered = [...pendingServer.values()].sort(cmpOp);
+    const pushed = [];
+    for (const op of ordered) {
       if (fault !== 'dup_server_push') {
-        if (serverAcked.has(op.id) || serverInFlight.has(op.id) || serverRejected.has(op.id)) {
+        if (isServerAcked(op.id) || serverInFlight.has(op.id) || serverRejected.has(op.id)) {
           continue;
         }
       }
       serverInFlight.add(op.id);
-      pushedAny = true;
+      pushed.push(op.id);
       fx.push({ type: 'server.push', op: clone(op) });
     }
-    if (pushedAny) {
+    if (pushed.length) {
       // Persist in-flight intent before crash so a rebooted peer queries server.sync instead of duplicating.
-      fx.push({ type: 'persist.save', snapshot: snapshot() });
+      emitSave(fx, { inFlight: pushed });
     }
   }
 
   // ------------------------------------------------------------------ op validation & application
 
-  /** Verify signature against server-vouched key for `op.author`. @param {PeerOp} op */
-  function isValidOp(op) {
+  /** Whitelist and copy ONLY signed op fields so unsigned extra fields are never kept or relayed. */
+  function sanitizeOp(op) {
     if (!op || typeof op !== 'object') {
-      return false;
+      return null;
     }
-    if (typeof op.id !== 'string' || typeof op.author !== 'string' || !op.id || !op.author) {
-      return false;
+    if (fault === 'keep_unsigned') {
+      return clone(op);
     }
-    if (!Number.isInteger(op.seq) || op.seq < 1 || op.id !== `${op.author}:${op.seq}`) {
-      return false;
+    const deps = [];
+    if (Array.isArray(op.deps)) {
+      for (const d of op.deps) {
+        if (typeof d === 'string' && d.length <= 128) {
+          deps.push(d);
+        }
+      }
     }
-    if (!OP_KINDS.has(op.kind) || typeof op.target !== 'string' || !op.target) {
-      return false;
+    /** @type {any} */
+    const clean = {
+      id: String(op.id),
+      author: String(op.author),
+      seq: Number(op.seq),
+      hlc: { ts: Number(op.hlc.ts), c: Number(op.hlc.c) },
+      deps,
+      kind: op.kind,
+      target: String(op.target),
+    };
+    if (typeof op.room === 'string' && op.room) {
+      clean.room = op.room;
     }
-    if (!op.hlc || !Number.isFinite(op.hlc.ts) || !Number.isFinite(op.hlc.c)) {
-      return false;
+    if (typeof op.place === 'string' && op.place) {
+      clean.place = op.place;
     }
-    if (fault === 'skip_verify') {
-      return true;
+    if (op.kind !== 'delete' && op.text !== undefined) {
+      clean.text = fault === 'unchecked_text' ? clone(op.text) : String(op.text);
     }
-    const pubKey = vouched.get(op.author);
-    if (!pubKey) {
-      return false;
-    }
-    if (!verifyFn(op, pubKey)) {
-      return false;
-    }
-    if (canFn && !canFn(op.author, op.kind, op.target)) {
-      return false;
-    }
-    return true;
+    clean.sig = typeof op.sig === 'string' ? op.sig : '';
+    return clean;
   }
 
-  /** Apply one verified op (if causal deps satisfied, else defer) and drain newly unblocked ops. */
+  /** Verify structural rules, bounds, skew, ownership, and server-vouched signature on an op. */
+  function validateOp(op) {
+    if (!op || typeof op !== 'object') {
+      return { ok: false, reason: 'bad-shape' };
+    }
+    if (typeof op.id !== 'string' || typeof op.author !== 'string'
+      || !op.id || !op.author || op.id.length > 128 || op.author.length > 64) {
+      return { ok: false, reason: 'bad-id' };
+    }
+    if (!Number.isInteger(op.seq) || op.seq < 1 || op.id !== `${op.author}:${op.seq}`) {
+      return { ok: false, reason: 'bad-seq' };
+    }
+    if (!OP_KINDS.has(op.kind) || typeof op.target !== 'string'
+      || !op.target || op.target.length > 128) {
+      return { ok: false, reason: 'bad-target' };
+    }
+    // A `create` op MUST create its own id so an attacker cannot overwrite someone else's note.
+    if (fault !== 'hijack_create' && op.kind === 'create' && op.target !== op.id) {
+      return { ok: false, reason: 'hijack-create' };
+    }
+    if (!op.hlc || typeof op.hlc !== 'object'
+      || !Number.isFinite(op.hlc.ts) || !Number.isFinite(op.hlc.c)
+      || op.hlc.ts < 0 || !Number.isInteger(op.hlc.c) || op.hlc.c < 0) {
+      return { ok: false, reason: 'bad-hlc' };
+    }
+    // Bound future clock skew so one rogue peer cannot drag everyone's HLC into the future.
+    const wall = Math.floor(nowFn());
+    const maxTs = Math.max(wall, hlc.ts) + lim.maxClockSkewMs;
+    if (fault !== 'unbounded_clock_skew' && op.hlc.ts > maxTs) {
+      return { ok: false, reason: 'clock-skew' };
+    }
+    if (op.room !== undefined && (typeof op.room !== 'string' || op.room.length > 128)) {
+      return { ok: false, reason: 'bad-room' };
+    }
+    if (op.place !== undefined && (typeof op.place !== 'string' || op.place.length > 256)) {
+      return { ok: false, reason: 'bad-place' };
+    }
+    if (op.deps !== undefined) {
+      if (!Array.isArray(op.deps) || op.deps.length > 16
+        || op.deps.some(d => typeof d !== 'string' || !d || d.length > 128)) {
+        return { ok: false, reason: 'bad-deps' };
+      }
+    }
+    if (fault !== 'unchecked_text' && op.text !== undefined) {
+      if (typeof op.text !== 'string') {
+        return { ok: false, reason: 'bad-text' };
+      }
+      const maxBytes = Math.min(lim.maxTextBytes, lim.maxMsgBytes);
+      if (utf8Bytes(op.text) > maxBytes) {
+        return { ok: false, reason: 'text-too-large' };
+      }
+    }
+    const clean = sanitizeOp(op);
+    if (!clean) {
+      return { ok: false, reason: 'bad-shape' };
+    }
+    if (fault === 'skip_verify') {
+      return { ok: true, op: clean };
+    }
+    const pubKey = vouched.get(clean.author);
+    if (!pubKey) {
+      return { ok: false, reason: 'unvouched' };
+    }
+    if (!verifyFn(clean, pubKey)) {
+      return { ok: false, reason: 'bad-sig' };
+    }
+    if (canFn && !canFn(clean.author, clean.kind, clean.target)) {
+      return { ok: false, reason: 'forbidden' };
+    }
+    return { ok: true, op: clean };
+  }
+
+  /**
+   * Apply one verified, sanitized op (handling equivocation conflicts and causal deferral).
+   * Returns `{ status: 'added' | 'replaced' | 'kept' | 'dup' | 'deferred' | 'full', winner?: PeerOp }`.
+   */
   function applyOp(op, isLocal, fx) {
+    const incomingHash = hashOp(op);
     if (ops.has(op.id)) {
-      return false;
+      const prev = ops.get(op.id);
+      const prevHash = opHashes.get(op.id) || hashOp(prev);
+      if (incomingHash === prevHash) {
+        return { status: 'dup' };
+      }
+      if (fault === 'equivocation_first_wins') {
+        return { status: 'dup' };
+      }
+      // Two differently-signed ops share one id: pick deterministic winner by hash (tie-break body).
+      ++conflictCount;
+      const incomingWins = incomingHash > prevHash
+        || (incomingHash === prevHash && canonicalOpBody(op) > canonicalOpBody(prev));
+      fx.push({
+        type: 'op.conflict',
+        id: op.id,
+        prevHash,
+        newHash: incomingHash,
+        winner: incomingWins ? 'incoming' : 'existing',
+      });
+      if (!incomingWins) {
+        return { status: 'kept', winner: prev };
+      }
+      const storedWin = clone(op);
+      if (storedWin.kind === 'delete') {
+        deletedTargets.add(storedWin.target);
+        storedWin.text = '';
+      } else if (deletedTargets.has(storedWin.target)) {
+        storedWin.text = '';
+      }
+      ops.set(storedWin.id, storedWin);
+      opHashes.set(storedWin.id, incomingHash);
+      if (!isLocal) {
+        mergeHlc(storedWin.hlc);
+      }
+      return { status: 'replaced', winner: storedWin };
     }
-    if (ops.size >= lim.maxOps && !isLocal) {
-      return false;
+
+    if (!isLocal && ops.size >= lim.maxOps) {
+      compactStorage();
+      if (ops.size >= lim.maxOps) {
+        needsServerCatchup = true;
+        fx.push({
+          type: 'ops.full',
+          id: op.id,
+          limit: lim.maxOps,
+          needServerSync: true,
+        });
+        return { status: 'full' };
+      }
     }
+
     const deps = Array.isArray(op.deps) ? op.deps : [];
     const missingDep = deps.some(d => !ops.has(d) && !deletedTargets.has(d));
     if (missingDep) {
       if (deferred.size < lim.maxOps) {
         deferred.set(op.id, clone(op));
+        return { status: 'deferred' };
       }
-      return false;
+      needsServerCatchup = true;
+      fx.push({
+        type: 'ops.full',
+        id: op.id,
+        limit: lim.maxOps,
+        needServerSync: true,
+      });
+      return { status: 'full' };
     }
 
     const stored = clone(op);
@@ -666,6 +1005,7 @@ function create(opts) {
     }
 
     ops.set(stored.id, stored);
+    opHashes.set(stored.id, incomingHash);
     opOrder.push(stored.id);
     if (!isLocal) {
       mergeHlc(stored.hlc);
@@ -685,7 +1025,7 @@ function create(opts) {
         }
       }
     }
-    return true;
+    return { status: 'added', winner: stored };
   }
 
   /** Materialize the deterministic view from the applied op set. */
@@ -796,6 +1136,10 @@ function create(opts) {
           }
         }
       }
+      // Persist bumped bootEpoch immediately after a crash/reload so a second crash still advances it.
+      if (persistedBoot > 0 && bootEpoch !== persistedBoot) {
+        emitSave(fx, { bootEpoch });
+      }
       reconcileMode(fx);
       return fx;
     }
@@ -849,11 +1193,17 @@ function create(opts) {
 
     if (e.type === 'server.up') {
       serverOnline = true;
-      if (serverInFlight.size > 0 && fault !== 'dup_server_push') {
-        // Ask the server which in-flight ops it already stored before retrying any of them.
-        fx.push({ type: 'server.sync', ids: [...serverInFlight] });
+      if (needsServerCatchup) {
+        needsServerCatchup = false;
+        fx.push({ type: 'server.catchup', reason: 'ops-full' });
       }
-      flushServer(fx);
+      if (serverInFlight.size > 0 && fault !== 'dup_server_push') {
+        // Ask the server which in-flight ops it already stored before pushing ANY newer ops.
+        serverSyncPending = true;
+        fx.push({ type: 'server.sync', ids: [...serverInFlight] });
+      } else {
+        flushServer(fx);
+      }
       // Network/signalling returned: reset retry budget on any stalled mesh handshakes.
       if (joined && mode === 'mesh') {
         for (const c of conns.values()) {
@@ -867,21 +1217,26 @@ function create(opts) {
     }
 
     if (e.type === 'server.have') {
+      serverSyncPending = false;
       const have = new Set(Array.isArray(e.ids) ? e.ids : []);
+      const ackedIds = [];
       for (const id of [...serverInFlight]) {
         serverInFlight.delete(id);
         if (have.has(id)) {
           pendingServer.delete(id);
-          serverAcked.add(id);
+          markServerAcked(id);
+          ackedIds.push(id);
         }
       }
-      fx.push({ type: 'persist.save', snapshot: snapshot() });
+      compactStorage();
+      emitSave(fx, { ackedIds });
       flushServer(fx);
       return fx;
     }
 
     if (e.type === 'server.down') {
       serverOnline = false;
+      serverSyncPending = false;
       return fx;
     }
 
@@ -890,9 +1245,10 @@ function create(opts) {
         serverInFlight.delete(e.id);
         if (fault !== 'dup_server_push') {
           pendingServer.delete(e.id);
-          serverAcked.add(e.id);
+          markServerAcked(e.id);
         }
-        fx.push({ type: 'persist.save', snapshot: snapshot() });
+        compactStorage();
+        emitSave(fx, { ackedId: e.id });
       }
       return fx;
     }
@@ -903,8 +1259,9 @@ function create(opts) {
         if (!e.retryable) {
           pendingServer.delete(e.id);
           serverRejected.add(e.id);
+          compactStorage();
           fx.push({ type: 'op.rejected', id: e.id, reason: e.reason || 'denied' });
-          fx.push({ type: 'persist.save', snapshot: snapshot() });
+          emitSave(fx, { rejectedId: e.id });
         }
       }
       return fx;
@@ -916,7 +1273,14 @@ function create(opts) {
         return fx;
       }
       const p = e.from;
-      members.add(p);
+      // Reject offers from unvouched strangers so they cannot bloat memory or exit mesh mode.
+      if (fault !== 'accept_stranger' && !members.has(p)) {
+        fx.push({ type: 'sig.rejected', from: p, reason: 'stranger' });
+        return fx;
+      }
+      if (fault === 'accept_stranger') {
+        members.add(p);
+      }
       const c = getConn(p);
       const offerEpoch = Number(e.epoch) || 0;
       const offerBoot = Number(e.bootEpoch) || 1;
@@ -1166,6 +1530,22 @@ function create(opts) {
         fx.push({ type: 'op.rejected', reason: 'forbidden' });
         return fx;
       }
+      // Never acknowledge a local op if the server outbox cannot hold it for eventual upload.
+      if (pendingServer.size >= lim.maxPendingServer) {
+        fx.push({ type: 'op.rejected', reason: 'pending-server-full' });
+        return fx;
+      }
+      if (kind !== 'delete' && e.text !== undefined) {
+        if (typeof e.text !== 'string') {
+          fx.push({ type: 'op.rejected', reason: 'bad-text' });
+          return fx;
+        }
+        const maxBytes = Math.min(lim.maxTextBytes, lim.maxMsgBytes);
+        if (utf8Bytes(e.text) > maxBytes) {
+          fx.push({ type: 'op.rejected', reason: 'text-too-large' });
+          return fx;
+        }
+      }
       const seq = ++mySeq;
       const id = `${me}:${seq}`;
       const target = kind === 'create' ? id : String(e.target || '');
@@ -1197,17 +1577,15 @@ function create(opts) {
         target,
         ...(e.room ? { room: String(e.room) } : {}),
         ...(e.place ? { place: String(e.place) } : {}),
-        ...(kind !== 'delete' && e.text !== undefined ? { text: String(e.text) } : {}),
+        ...(kind !== 'delete' && e.text !== undefined ? { text: e.text } : {}),
         sig: '',
       };
       op.sig = signFn(op, me);
       applyOp(op, true, fx);
-
-      if (pendingServer.size < lim.maxPendingServer) {
-        pendingServer.set(op.id, clone(op));
-      }
+      pendingServer.set(op.id, clone(op));
+      compactStorage();
       fx.push({ type: 'op.ack', id: op.id, op: clone(op) });
-      fx.push({ type: 'persist.save', snapshot: snapshot() });
+      emitSave(fx, { addedOp: clone(op) });
 
       if (mode === 'mesh') {
         for (const c of conns.values()) {
@@ -1228,18 +1606,37 @@ function create(opts) {
       }
       if (msg.kind === 'presence' && msg.data && typeof msg.data.who === 'string') {
         const d = msg.data;
-        if (!d.clock || !Number.isFinite(d.clock.ts) || !Number.isFinite(d.clock.c)) {
+        // Over direct WebRTC DC, a peer may ONLY report its own presence (prevents spoofing).
+        if (e.type === 'dc.msg' && fault !== 'spoof_presence' && d.who !== e.from) {
+          ++forgedCount;
+          fx.push({ type: 'presence.forged', from: e.from || 'unknown', who: d.who });
           return fx;
         }
-        const prev = presence.get(d.who);
+        if (!d.clock || !Number.isFinite(d.clock.ts) || !Number.isFinite(d.clock.c)
+          || d.clock.ts < 0 || !Number.isInteger(d.clock.c) || d.clock.c < 0) {
+          return fx;
+        }
+        const wall = Math.floor(nowFn());
+        const maxTs = Math.max(wall, hlc.ts) + lim.maxClockSkewMs;
+        if (fault !== 'unbounded_clock_skew' && d.clock.ts > maxTs) {
+          return fx;
+        }
+        const cleanPres = {
+          who: d.who,
+          clock: { ts: d.clock.ts, c: d.clock.c },
+          ...(d.view !== undefined ? { view: clone(d.view) } : {}),
+          ...(typeof d.locked === 'string' ? { locked: d.locked.slice(0, 128) } : {}),
+          ...(d.point !== undefined ? { point: clone(d.point) } : {}),
+        };
+        const prev = presence.get(cleanPres.who);
         if (!prev) {
           if (presence.size < lim.maxPresence) {
-            presence.set(d.who, clone(d));
+            presence.set(cleanPres.who, cleanPres);
           }
         } else {
-          const cmp = cmpHlc(d.clock, prev.clock);
-          if (cmp > 0 || (cmp === 0 && d.who > prev.who)) {
-            presence.set(d.who, clone(d));
+          const cmp = cmpHlc(cleanPres.clock, prev.clock);
+          if (cmp > 0 || (cmp === 0 && cleanPres.who > prev.who)) {
+            presence.set(cleanPres.who, cleanPres);
           }
         }
         return fx;
@@ -1262,27 +1659,41 @@ function create(opts) {
       }
 
       if (msg.kind === 'op' && msg.op) {
-        const op = msg.op;
-        if (!isValidOp(op)) {
+        const check = validateOp(msg.op);
+        if (!check.ok || !check.op) {
           ++forgedCount;
-          fx.push({ type: 'op.forged', from: e.from || 'unknown', id: op.id || '' });
+          fx.push({
+            type: 'op.forged',
+            from: e.from || 'unknown',
+            id: typeof msg.op.id === 'string' ? msg.op.id : '',
+            reason: check.reason || 'invalid',
+          });
           return fx;
         }
-        const added = applyOp(op, false, fx);
-        if (added) {
+        const cleanOp = check.op;
+        const res = applyOp(cleanOp, false, fx);
+        if (res.status === 'added' || res.status === 'replaced') {
           // If received directly from server, never push it back to server.
           if (e.type === 'server.msg') {
-            serverAcked.add(op.id);
-            pendingServer.delete(op.id);
+            markServerAcked(cleanOp.id);
+            pendingServer.delete(cleanOp.id);
           }
-          fx.push({ type: 'persist.save', snapshot: snapshot() });
-          // Forward to other mesh peers (gossip) so 3+ peer graphs converge even across relays.
+          compactStorage();
+          emitSave(fx, { addedOp: clone(cleanOp) });
+          // Forward ONLY the sanitized, signed op to other mesh peers.
           if (mode === 'mesh') {
             for (const c of conns.values()) {
               if (c.peer !== e.from) {
-                sendToPeer(c, { kind: 'op', op }, true, fx);
+                sendToPeer(c, { kind: 'op', op: cleanOp }, true, fx);
               }
             }
+          }
+        } else if (res.status === 'kept' && res.winner && e.type === 'dc.msg'
+          && !deletedTargets.has(res.winner.target)) {
+          // Inform the sender of the deterministic hash winner so both sides converge.
+          const c = conns.get(e.from);
+          if (c && c.state === 'open') {
+            sendToPeer(c, { kind: 'op', op: res.winner }, true, fx);
           }
         }
         return fx;
@@ -1324,9 +1735,11 @@ function create(opts) {
       deferredCount: deferred.size,
       pendingServer: [...pendingServer.keys()].sort(),
       serverInFlight: [...serverInFlight].sort(),
+      serverAckedFloor: Object.fromEntries([...serverAckedFloor.entries()].sort()),
       serverAcked: [...serverAcked].sort(),
       vc: Object.fromEntries([...vc.entries()].sort()),
       forgedCount,
+      conflictCount,
       slowDrops,
     };
   }
@@ -1349,7 +1762,9 @@ function create(opts) {
   };
 }
 
-const api = { create, cmpHlc, cmpOp, canonicalOpBody, defaultSign, defaultVerify, DEFAULTS };
+const api = {
+  create, cmpHlc, cmpOp, canonicalOpBody, hashOp, defaultSign, defaultVerify, DEFAULTS,
+};
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = api;
 }
