@@ -170,6 +170,17 @@ const MIGRATIONS = [
       // FTS5 unavailable in this SQLite build; searchMessages falls back to LIKE.
     }
   },
+
+  // Version 3: which changes made between peers have reached this store, so that one given twice is kept once.
+  (db) => {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS peer_ops (
+        op_id TEXT PRIMARY KEY,
+        message_id TEXT NOT NULL,
+        at INTEGER NOT NULL
+      ) WITHOUT ROWID;
+    `);
+  },
 ];
 
 export const LATEST_SCHEMA_VERSION = MIGRATIONS.length;
@@ -205,21 +216,43 @@ export function createSqliteStore(opts = {}) {
   }
 
   const db = new sqlite.DatabaseSync(dbPath);
-  // WAL allows concurrent readers and safe crash recovery; secure_delete zeroes deleted text.
-  db.exec('PRAGMA journal_mode = WAL;');
-  db.exec('PRAGMA synchronous = NORMAL;');
+  // (first, or two servers that start at once do not wait for each other in what follows, and one of them stops)
   db.exec('PRAGMA busy_timeout = 5000;');
+  // WAL allows concurrent readers and safe crash recovery; secure_delete zeroes deleted text.
+  // (two who change to it at the same moment are refused at once, whatever the timeout: so it is asked again)
+  for (let tries = 0; ; ++tries) {
+    try {
+      db.exec('PRAGMA journal_mode = WAL;');
+      break;
+    } catch (err) {
+      if (tries >= 100 || !/locked|busy/.test(String(err))) {
+        db.close();
+        throw err;
+      }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10 + Math.random() * 20);
+    }
+  }
+  db.exec('PRAGMA synchronous = NORMAL;');
   db.exec('PRAGMA foreign_keys = ON;');
   db.exec('PRAGMA secure_delete = ON;');
 
-  const curVerRow = db.prepare('PRAGMA user_version').get();
-  let version = Number(curVerRow && curVerRow.user_version) || 0;
+  const readVersion = () => {
+    const row = db.prepare('PRAGMA user_version').get();
+    return Number(row && row.user_version) || 0;
+  };
+  let version = readVersion();
   const nowIso = new Date(now()).toISOString();
 
   while (version < maxVersion) {
-    const nextVer = version + 1;
     db.exec('BEGIN IMMEDIATE');
     try {
+      // (asked again now that nobody else can change it: another may have done this one while we waited)
+      version = readVersion();
+      if (version >= maxVersion) {
+        db.exec('COMMIT');
+        break;
+      }
+      const nextVer = version + 1;
       MIGRATIONS[nextVer - 1](db, nowIso);
       db.exec(`PRAGMA user_version = ${nextVer}`);
       db.exec('COMMIT');
@@ -371,6 +404,10 @@ export function createSqliteStore(opts = {}) {
     prune: db.prepare(`DELETE FROM events WHERE type IN ('live', 'doing', 'changed')
       AND (at < ? OR seq <= (SELECT MAX(seq) FROM events) - 20000)`),
     maxSeq: db.prepare('SELECT COALESCE(MAX(seq), 0) AS s FROM events'),
+    getPeerOp: version >= 3 ? db.prepare('SELECT message_id FROM peer_ops WHERE op_id = ?') : null,
+    addPeerOp: version >= 3
+      ? db.prepare('INSERT OR IGNORE INTO peer_ops (op_id, message_id, at) VALUES (?, ?, ?)')
+      : null,
     missedAll: db.prepare(
       'SELECT seq, type, at, payload_json FROM events WHERE seq > ? ORDER BY seq DESC LIMIT ?'
     ),
@@ -870,6 +907,18 @@ export function createSqliteStore(opts = {}) {
     },
 
     // --- events & doing ---
+    /** The message a change between peers was kept as, or '' when it has not come. */
+    peerOp(opId) {
+      const row = st.getPeerOp ? st.getPeerOp.get(opId) : null;
+      return row ? String(row.message_id) : '';
+    },
+
+    addPeerOp(opId, messageId) {
+      if (st.addPeerOp) {
+        st.addPeerOp.run(opId, messageId, now());
+      }
+    },
+
     appendEvent(ev) {
       const payload = JSON.stringify(ev.data);
       const info = st.insertEvent.run(
@@ -1170,6 +1219,7 @@ export function createMemoryStore(opts = {}) {
   const threads = new Map();
   const messages = new Map();
   const proposals = new Map();
+  const peerOps = new Map();
   const events = [];
   let seq = 0;
   let importedFlag = false;
@@ -1489,6 +1539,14 @@ export function createMemoryStore(opts = {}) {
       }
       hits.reverse();
       return hits.slice(0, limit);
+    },
+
+    peerOp(opId) {
+      return peerOps.get(opId) || '';
+    },
+
+    addPeerOp(opId, messageId) {
+      peerOps.set(opId, messageId);
     },
 
     appendEvent(ev) {

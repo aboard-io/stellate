@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
-import { atlas } from '../../tools/atlas/server.mjs';
+import { atlas, upgrade } from '../../tools/atlas/server.mjs';
 import { chromium, root } from './site.mjs';
 
 const TYPES = /** @type {Record<string, string>} */ ({ '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' });
@@ -16,6 +16,7 @@ const server = createServer((q, r) => {
   r.writeHead(200, { 'Content-Type': TYPES[extname(f)] || 'application/octet-stream' });
   createReadStream(f).pipe(r);
 });
+server.on('upgrade', upgrade);
 await new Promise(r => server.listen(0, '127.0.0.1', () => r(null)));
 const base = `http://127.0.0.1:${/** @type {any} */ (server.address()).port}/atlas.html`;
 const browser = await chromium.launch({ args: process.env.CI ? [] : ['--use-angle=metal', '--enable-gpu'] });

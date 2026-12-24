@@ -1304,30 +1304,42 @@ await runPart('4-ws-rfc6455-hostile-200', async () => {
     openSockets.push(slow);
     await new Promise(r => setTimeout(r, 20));
     const seqBeforeDrop = slow.messages.find(m => m.type === 'hello').seq;
-    // Pause client reading so server socket's writableLength grows past 4096 B
+    // Pause client reading so server socket's writableLength grows past 4096 B. On real TCP the kernel takes a few
+    // hundred KB to a few MB first (this side's send buffer, the other's receive buffer), and the server neither
+    // knows of that nor pays for it: so the flood goes on until the server itself has something waiting. Each
+    // message is as large as one may be, and the count is bounded: a server that never drops fails here.
     if (slow.clientSock) {
       slow.clientSock._pausePush = true;
     } else {
       slow.socket.pause();
     }
     let floodSent = 0;
-    for (let i = 0; i < 30; ++i) {
+    for (let i = 0; i < 1000 && srv.live.stats().wsSlowDropped === 0; ++i) {
       vTime += 200;
-      const r = srv.live.sendMessage('owner', { room_id: 'all', text: `flood-${i}-` + 'x'.repeat(300) });
+      const r = srv.live.sendMessage('owner', { room_id: 'all', text: `flood-${i}-` + 'x'.repeat(32000) });
       if (r.ok) {
         ++floodSent;
       }
+      // (a socket hands over what it can between one turn and the next)
+      await new Promise(done => setImmediate(done));
     }
-    await new Promise(r => setTimeout(r, 40));
+    metrics.wsSlowBytes = floodSent * 32000;
     metrics.wsSlowDropped = srv.live.stats().wsSlowDropped;
     ok(srv.live.stats().wsSlowDropped >= 1, `slow reader dropped under back pressure (dropped=${metrics.wsSlowDropped})`);
 
     // Reconnect slow reader with ?after=<seqBeforeDrop> -> catches up cleanly by sequence!
     const caughtUp = await openWs(srv, `/atlas/ws?after=${seqBeforeDrop}`, { Authorization: `Bearer ${guToken}` });
     openSockets.push(caughtUp);
-    await new Promise(r => setTimeout(r, 30));
-    const missedMsg = caughtUp.messages.find(m => m.type === 'missed');
-    ok(missedMsg && missedMsg.items.length === floodSent && missedMsg.more === 0,
+    let missedMsg;
+    for (let i = 0; i < 100 && !missedMsg; ++i) {
+      await new Promise(r => setTimeout(r, 10));
+      missedMsg = caughtUp.messages.find(m => m.type === 'missed');
+    }
+    // (every one is accounted for: the newest are sent, the rest are counted, and none is missing in between)
+    const seqs = missedMsg ? missedMsg.items.map(m => m.seq) : [];
+    ok(missedMsg && missedMsg.items.length === Math.min(MAX_MISSED_ITEMS, floodSent)
+      && missedMsg.items.length + missedMsg.more === floodSent
+      && seqs.every((q, i) => q === seqBeforeDrop + missedMsg.more + i + 1),
       `dropped slow reader caught up all ${floodSent} missed items by sequence`);
     caughtUp.close(1000);
     await new Promise(r => setTimeout(r, 20));
@@ -1476,6 +1488,11 @@ await runPart('5-sse-50p12a-phone-catchup', async () => {
         }, `walk-${i}`);
       }
       srv.live.flushPresence();
+      // (ten minutes pass here in a moment. A real minute has turns in which the sockets are written; without one now
+      // and then the whole ten minutes would wait in the server at once, and it lets go of whoever is so far behind)
+      if (tick % 10 === 0) {
+        await new Promise(done => setImmediate(done));
+      }
 
       if (tick % 50 === 0) {
         for (let a = 0; a < 12; ++a) {
@@ -1866,7 +1883,8 @@ const totalSec = ((performance.now() - T_START) / 1000).toFixed(2);
 console.log([
   `atlas live: ${failed ? `${failed} of ${checks} failed` : `${checks} checks passed`}${skipped ? ` (${skipped} skipped)` : ''} in ${totalSec} s (transport=${USE_TCP ? 'tcp' : 'duplex-http1'})`,
   `  sqlite:        fts5=${metrics.sqliteFts5}, two-proc=${metrics.twoProcWrites}/80, crash-acked=${metrics.crashAcked} (integrity_check ok)`,
-  `  websocket:     ${metrics.wsSocketsOpened} concurrent sockets, slow-reader dropped=${metrics.wsSlowDropped}`,
+  `  websocket:     ${metrics.wsSocketsOpened} concurrent sockets, slow-reader dropped=${metrics.wsSlowDropped}`
+    + ` after ${(metrics.wsSlowBytes / 1024).toFixed(0)} KB unread`,
   `  50p+12a walk:  ${metrics.simSec}s virtual -> ${metrics.bytesPerSecPerPerson.toFixed(1)} B/s/person, flush ${metrics.presenceFlushRateHz.toFixed(2)} Hz`,
   `  HTTP latency:  doing p50=${metrics.doingP50Ms.toFixed(2)} ms p95=${metrics.doingP95Ms.toFixed(2)} ms | presence p50=${metrics.presenceP50Ms.toFixed(2)} ms p95=${metrics.presenceP95Ms.toFixed(2)} ms`,
   `                 notes p50=${metrics.noteP50Ms.toFixed(2)} ms p95=${metrics.noteP95Ms.toFixed(2)} ms | GET p50=${metrics.getP50Ms.toFixed(2)} ms p95=${metrics.getP95Ms.toFixed(2)} ms`,

@@ -11,6 +11,6 @@ const server = http.createServer(async (q, r) => {
     r.writeHead(200, { ...head, 'Content-Type': TYPES[extname(f).slice(1)] || 'application/octet-stream', 'Content-Length': s.size }); if (q.method === 'HEAD') return r.end(); createReadStream(f).on('error', () => r.destroy()).pipe(r);
   } catch { r.writeHead(404, head); r.end('Not found'); }
 });
-server.on('upgrade', (q, socket, head) => { if (/^\/atlas\/ws/.test(q.url)) upgrade(q, socket, head); else socket.destroy(); });
+server.on('upgrade', upgrade); // (its WebSocket, /atlas/ws; any other is refused)
 let port = want; server.on('error', e => { if (e.code === 'EADDRINUSE' && port < want + 20) server.listen(++port, '127.0.0.1'); else throw e; });
 server.on('listening', () => console.log(`STELLATE is at http://localhost:${port}/`)); server.listen(port, '127.0.0.1');
