@@ -110,7 +110,10 @@ function build(shown, win, o) {
         const boxes = [box], parts = [rect(id, a, b, w, h, ink), rect(id, a + u, b + u, w - 2 * u, h - 2 * u, bg)];
         const bar = (dx, dy, dw, dh, r) => parts.push(rect(id, a + dx * u, b + dy * u, dw * u, dh * u, hue, r && r * u));
         if (kind === 'note') { bar(8, 9, 2, 10); bar(4, 3, 10, 10, 5); }
-        else if (kind === 'in' || kind === 'out') {
+        else if (kind === 'changed') {
+          bar(4, 7, 11, 3);
+          bar(4, 13, 11, 3);
+        } else if (kind === 'in' || kind === 'out') {
           const d = kind === 'in' ? 3 : 8, stroke = clamp(weight, 2, 12);
           for (let j = 0; j < 12; j += d + 2) bar(4 + j, 11 - stroke / 2, Math.min(d, 12 - j), stroke);
         } else if (point) {
@@ -159,6 +162,18 @@ function build(shown, win, o) {
     ++more;
   }
   const counts = new Map();
+  for (const m of o.company || []) {
+    const s = nodes.get(m.id);
+    const hint = o.details?.get(m);
+    const who = m.kind === 'doing' || m.kind === 'person';
+    const label = who && hint ? hint.label : String(m.n);
+    const kind = m.kind === 'doing' ? 'worker' : m.kind;
+    const point = s && m.kind === 'person' && hint ? {
+      x: s.x + (hint.point?.x ?? .5) * s.w,
+      y: s.y + (hint.point?.y ?? .5) * s.h
+    } : null;
+    flag(s, kind, label, m.color, point, hint?.edit);
+  }
   function roll(id, kind, n = 1) {
     const s = nodes.get(id) || nodes.get(o.ancestor?.(id));
     if (!s) { more += n; return; }

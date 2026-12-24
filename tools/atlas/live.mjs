@@ -9,6 +9,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { openStore } from './store.mjs';
+import { parseAnswers } from './answers.mjs';
 import {
   acceptUpgrade,
   attachWebSocket,
@@ -900,6 +901,7 @@ export function createLive(opts) {
     }
   }
 
+  let deferred = null;
   /** Record a durable event in the sequence log (unless ephemeral) and fan out to SSE + WS. */
   function broadcast(eventName, payload, meta = {}) {
     const ephemeral = eventName === 'presence'
@@ -923,7 +925,8 @@ export function createLive(opts) {
         data: payload,
       });
     }
-    fanout(eventName, payload, seq);
+    if (deferred) deferred.push([eventName, payload, seq]);
+    else fanout(eventName, payload, seq);
     return seq;
   }
 
@@ -1836,6 +1839,41 @@ export function createLive(opts) {
       place_id: onId || undefined,
       includeDeleted: !!listOpts.includeDeleted,
     });
+  }
+
+  // Apply through the same permission checks as individual writes. Do not publish before commit.
+  function answer(by, input) {
+    if (!can(by, 'read')) return { ok: false, status: 403, error: 'Forbidden' };
+    const pending = [];
+    let line = 1;
+    let status = 400;
+    deferred = pending;
+    try {
+      store.answerTransaction(() => {
+        const rows = parseAnswers(input, id => {
+          const msg = store.getMessage(id);
+          if (!msg?.thread_id || msg.deleted_at) return;
+          const on = store.getThread(msg.thread_id)?.place_id;
+          return index.nodes.has(on) ? on : undefined;
+        });
+        for (const row of rows) {
+          line = row.line;
+          const result = row.action === 'reply' ? addNote(by, { parent_id: row.id, text: row.text })
+            : row.action === 'resolve' ? resolveNote(by, row.id) : propose(by, row.on, row.diff);
+          if (!result.ok) {
+            status = result.status;
+            throw Error(result.error);
+          }
+        }
+      });
+    } catch (err) {
+      const error = /^Line \d+:/.test(err.message) ? err.message : `Line ${line}: ${err.message}`;
+      return { ok: false, status, error };
+    } finally {
+      deferred = null;
+    }
+    for (const event of pending) fanout(...event);
+    return { ok: true, status: 200, count: pending.length };
   }
 
   // ------------------------------------------------------------------ proposals & reviews
@@ -2820,6 +2858,10 @@ export function createLive(opts) {
       return replyJson(req, res, 400, { error: parsed.error }, corsHeaders);
     }
     const body = parsed.body;
+    if (method === 'POST' && pathname === '/atlas/notes/answer') {
+      const result = answer(actor, body.answers);
+      return replyJson(req, res, result.status, result, corsHeaders);
+    }
 
     if (method === 'PATCH' && pathname.startsWith('/atlas/messages/')) {
       let mid;
@@ -3088,6 +3130,7 @@ export function createLive(opts) {
     messages,
     markSeen,
     unreadFor,
+    answer,
     addNote,
     resolveNote,
     reopenNote,

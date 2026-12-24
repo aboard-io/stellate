@@ -572,6 +572,7 @@ export function createSqliteStore(opts = {}) {
 
   const api = {
     kind: 'sqlite',
+    answerTransaction: runTx,
     fts5: hasFts5,
     dbPath,
 
@@ -1178,6 +1179,24 @@ export function createMemoryStore(opts = {}) {
 
   const api = {
     kind: 'memory',
+    // Replies append events and may update the author, place and thread in place.
+    answerTransaction(fn) {
+      const tables = [people, places, threads, messages, proposals];
+      const saved = structuredClone(tables);
+      const count = events.length;
+      const start = seq;
+      try {
+        return fn();
+      } catch (error) {
+        tables.forEach((table, i) => {
+          table.clear();
+          for (const [id, row] of saved[i]) table.set(id, row);
+        });
+        events.length = count;
+        seq = start;
+        throw error;
+      }
+    },
     fts5: false,
     dbPath: null,
 
