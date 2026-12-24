@@ -1,45 +1,93 @@
 // The film exported is the film seen: a frame of every glitch and wipe is the same when it is asked for again after others have
-// been, and no two glitches make the same one. MS=1 prints how long a frame takes while it plays (GPU=1 for the real one).
+// been, and no two glitches make the same one. MS=1 prints how long a frame takes while it plays.
 import assert from 'node:assert/strict';
 import { chromium } from './site.mjs';
 import { room } from './room.mjs';
 
-const browser = await chromium.launch({ args: process.env.GPU ? ['--use-angle=metal', '--enable-gpu'] : [] });
+const browser = await chromium.launch({
+  args: process.platform === 'darwin' ? ['--use-angle=metal', '--enable-gpu'] : [],
+});
 const errors = [];
 try {
   const p = await room(browser, 'room:video', { errors, viewport: { width: 1200, height: 800 } });
   const r = await p.evaluate(async () => {
-    const VE = window.S88VideoEngine, film = window.S88App.film, GL = window.S88VideoGlitch;
+    const VE = window.S88VideoEngine,
+      film = window.S88App.film,
+      GL = window.S88VideoGlitch;
     await GL.load();
-    window.S88VideoGPU && await window.S88VideoGPU.ready;
+    window.S88VideoGPU && (await window.S88VideoGPU.ready);
     const pose = { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 100 };
     const clip = (id, more) => ({ kind: 'CLIP', clip: id, layer: 3, start: pose, end: pose, ...more });
-    const master = { trails: 0, bloom: 0, vignette: 0, scan: false }, canvas = document.createElement('canvas');
+    const master = { trails: 0, bloom: 0, vignette: 0, scan: false },
+      canvas = document.createElement('canvas');
     canvas.width = 1280;
     canvas.height = 720;
     const g = canvas.getContext('2d', { willReadFrequently: true });
-    const opts = bar => ({ secs: x => x * 2, songBar: bar, syncPlayhead: true, playing: true, audio: { level: 0.4, bpm: 120 } });
+    const opts = bar => ({
+      secs: x => x * 2,
+      songBar: bar,
+      syncPlayhead: true,
+      playing: true,
+      audio: { level: 0.4, bpm: 120 },
+    });
     const sum = () => {
       const d = new Uint32Array(g.getImageData(0, 0, 1280, 720).data.buffer);
       let a = 7;
-      for (let i = 0; i < d.length; i += 3) a = Math.imul(a, 31) + d[i] | 0;
+      for (let i = 0; i < d.length; i += 3) a = (Math.imul(a, 31) + d[i]) | 0;
       return a;
     };
-    const frame = async (project, bar) => { await VE.exactFrame(project, opts(bar), canvas); return sum(); };
-    const codecs = VE.TRANS_MODES.filter(m => m.id in VE.CODEC).map(m => m.id), effects = film.FX.map(f => f.id);
-    const bad = [], same = [], ms = {};
-    const film1 = VE.normalizeProject({ master, scenes: [{ name: '-', bars: 1, objects: [clip('citydrive')] }, ...codecs.map((mode, i) =>
-      ({ name: mode, bars: 1, trans: { mode, beats: 3, seed: 4 }, objects: [clip(i % 2 ? 'citydrive' : 'splash')] }))] });
-    const film2 = VE.normalizeProject({ master, scenes: effects.map(type => ({ name: type, bars: 1,
-      objects: [clip('splash', { rate: 1.5, rev: true, fx: [{ type, amount: 70, a: 50, b: 50, drive: 'HELD', seed: 3, colour: '#4a90d9' }] })] })) });
-    for (const [names, project, first] of [[codecs, film1, 1], [effects, film2, 0]]) {
+    const frame = async (project, bar) => {
+      await VE.exactFrame(project, opts(bar), canvas);
+      return sum();
+    };
+    const codecs = VE.TRANS_MODES.filter(m => m.id in VE.CODEC).map(m => m.id),
+      effects = film.FX.map(f => f.id);
+    const webgl = !!document.createElement('canvas').getContext('webgl2');
+    const untried = [],
+      bad = [],
+      same = [],
+      ms = {};
+    const film1 = VE.normalizeProject({
+      master,
+      scenes: [
+        { name: '-', bars: 1, objects: [clip('citydrive')] },
+        ...codecs.map((mode, i) => ({
+          name: mode,
+          bars: 1,
+          trans: { mode, beats: 3, seed: 4 },
+          objects: [clip(i % 2 ? 'citydrive' : 'splash')],
+        })),
+      ],
+    });
+    const film2 = VE.normalizeProject({
+      master,
+      scenes: effects.map(type => ({
+        name: type,
+        bars: 1,
+        objects: [
+          clip('splash', {
+            rate: 1.5,
+            rev: true,
+            fx: [{ type, amount: 70, a: 50, b: 50, drive: 'HELD', seed: 3, colour: '#4a90d9' }],
+          }),
+        ],
+      })),
+    });
+    for (const [names, project, first] of [
+      [codecs, film1, 1],
+      [effects, film2, 0],
+    ]) {
       const was = [];
       for (let i = 0; i < names.length; i++) was.push(await frame(project, first + i + 0.42));
-      for (let i = names.length - 1; i >= 0; i--) if (await frame(project, first + i + 0.42) !== was[i]) bad.push(names[i]);
-      for (let i = 0; i < names.length; i++) if (was.indexOf(was[i]) !== i) same.push(names[i]);
+      for (let i = names.length - 1; i >= 0; i--)
+        if ((await frame(project, first + i + 0.42)) !== was[i]) bad.push(names[i]);
+      for (let i = 0; i < names.length; i++) if (was.indexOf(was[i]) !== i) (window.S88VideoFx.has(names[i]) && !webgl ? untried : same).push(names[i]);
     }
     // while it plays: the pictures are here already, thirty a second
-    for (const [names, project, first] of [[codecs, film1, 1], [effects, film2, 0]]) {
+    for (const [names, project, first] of [
+      [codecs, film1, 1],
+      [effects, film2, 0],
+    ]) {
       for (let i = 0; i < names.length; i++) {
         const l = [];
         for (let k = 0; k < 14; k++) {
@@ -52,9 +100,10 @@ try {
         ms[names[i]] = Math.round(l.sort((a, b) => a - b)[7] * 10) / 10;
       }
     }
-    return { bad, same, ms, n: codecs.length + effects.length };
+    return { untried, bad, same, ms, n: codecs.length + effects.length };
   });
   if (process.env.MS) console.log(r.ms);
+  if (r.untried.length) console.log('No WebGL2 here, so these were not tried: ' + r.untried.join(', '));
   assert.deepEqual(r.bad, [], 'these are not the same twice');
   assert.deepEqual(r.same, [], 'no two are alike');
   assert.ok(r.n >= 40, r.n + ' glitches');

@@ -12,9 +12,17 @@ const M = window.S88, L = window.S88L, O = window.S88Ops;
 const I18n = () => window.S88I18n, KM = () => window.S88Keymaps, trT = (k, fb) => I18n() ? I18n().t(k) : fb;
 const need = (...f) => window.S88Rooms.need(...f);
 const put = (g, song, name) => { g.openSong(song, name); g.say(g.nice(M.song.name) + ' is open. Undo brings the last one back'); };
-const isSound = f => /\.(wav|wave|aiff?|aifc|flac|mp3|m4a|aac|ogg|oga|opus|webm|caf)$/i.test(f.name || '') || /^audio\/(?!.*midi?$)/.test(f.type || '');
+/** a film. (A .webm is as often a recording of sound: it is a film only when it is dropped on the video editor) */
+const isFilm = f => /\.(mp4|m4v|mov)$/i.test(f.name || '') || /^video\/(?!webm)/.test(f.type || '');
+const isSound = f => !isFilm(f) && (/\.(wav|wave|aiff?|aifc|flac|mp3|m4a|aac|ogg|oga|opus|webm|caf)$/i.test(f.name || '') || /^audio\/(?!.*midi?$)/.test(f.type || ''));
+/** films go to the video editor (ui/room-video.js), which reads them and puts the first in */
+const toFilm = (g, films) => {
+  g.films = films;
+  g.enter('room:video');
+};
 async function open(g, file) {
   try {
+    if (isFilm(file)) return toFilm(g, [file]);
     if (isSound(file)) return await land(g, [file], null);
     if (/\.dawproject$/i.test(file.name)) { await need('os/export/zip.js', 'os/export/dawproject.js'); const r = await window.S88DawProject.importProject(new Uint8Array(await file.arrayBuffer())); if (!r || !r.song) throw new Error('That DAWproject could not be read'); put(g, window.S88Schema.migrate(r.song)); g.say(g.nice(M.song.name) + ' opened (' + r.report.parts.length + ' tracks, ' + r.report.notes + ' notes). Undo brings the last one back'); return; }
     await need('note-files.js').catch(() => {}); const NF = window.S88NoteFiles; if (NF && NF.is(file)) return await NF.open(g, file); // (MIDI and MusicXML)
@@ -26,8 +34,8 @@ async function open(g, file) {
   } catch (e) { g.say(String(e.message || e)); }
 }
 /** files handed over, by a drop or the picker: the sounds among them where they were let go, or else the first as the song */
-const take = (g, files, at) => { const l = [...files], s = l.filter(isSound); return s.length ? land(g, s, at) : l[0] ? open(g, l[0]) : false; };
-const choose = g => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = '.png,.json,.s88,.spl,.txt,.scl,.kbm,.dawproject,.mid,.midi,.musicxml,.mxl,.xml,.wav,.aif,.aiff,.flac,.mp3,.m4a,.ogg,.webm,image/png,application/json,audio/*'; i.onchange = async () => { if (await take(g, i.files, null) === true) g.enter('room:recording'); }; i.click(); }; // (a sound picked from the menu is shown in the recording room)
+const take = (g, files, at) => { const l = [...files], s = l.filter(isSound), films = l.filter(isFilm); return films.length ? toFilm(g, films) : s.length ? land(g, s, at) : l[0] ? open(g, l[0]) : false; };
+const choose = g => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = '.png,.json,.s88,.spl,.txt,.scl,.kbm,.dawproject,.mid,.midi,.musicxml,.mxl,.xml,.wav,.aif,.aiff,.flac,.mp3,.m4a,.ogg,.webm,image/png,application/json,audio/*,video/*'; i.onchange = async () => { if (await take(g, i.files, null) === true) g.enter('room:recording'); }; i.click(); }; // (a sound picked from the menu is shown in the recording room)
 
 // ======================================================================= a sound file, and where it goes
 const S = () => M.song, isRow = t => !!S().tracks[t] && S().tracks[t].mode === 4, PAD = /^t(\d+)\.pad(\d+)$/, SOUND = /^t(\d+)\.(sound|op(\d+)|filter|shape|colour)$/;

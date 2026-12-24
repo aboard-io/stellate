@@ -4,7 +4,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const W = 640, H = 360, BYTES = W * H * 4;
+const W = 640,
+  H = 360,
+  BYTES = W * H * 4;
 const wasm = readFileSync(new URL('../ui/video-glitch.wasm', import.meta.url));
 const { instance } = await WebAssembly.instantiate(wasm, { env: { emscripten_notify_memory_growth() {} } });
 const g = /** @type {any} */ (instance.exports);
@@ -14,17 +16,21 @@ const pic = i => new Uint8ClampedArray(g.memory.buffer, g.gl_pic(i), BYTES);
 /** soft shapes, moved by dx and dy */
 function scene(dx, dy, tint) {
   const d = new Uint8ClampedArray(BYTES);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const u = x - dx, v = y - dy, k = (y * W + x) * 4;
-    d[k] = 128 + 60 * Math.sin(u / 17) + 50 * Math.cos(v / 23 + u / 41);
-    d[k + 1] = 120 + 70 * Math.sin(v / 13 + u / 60);
-    d[k + 2] = tint + 40 * Math.cos((u + v) / 29);
-    d[k + 3] = 255;
-  }
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const u = x - dx,
+        v = y - dy,
+        k = (y * W + x) * 4;
+      d[k] = 128 + 60 * Math.sin(u / 17) + 50 * Math.cos(v / 23 + u / 41);
+      d[k + 1] = 120 + 70 * Math.sin(v / 13 + u / 60);
+      d[k + 2] = tint + 40 * Math.cos((u + v) / 29);
+      d[k + 3] = 255;
+    }
   return d;
 }
-const hash = () => pic(2).reduce((a, v) => Math.imul(a, 31) + v >>> 0, 7);
-const a = scene(0, 0, 90), b = scene(40, 9, 170);
+const hash = () => pic(2).reduce((a, v) => (Math.imul(a, 31) + v) >>> 0, 7);
+const a = scene(0, 0, 90),
+  b = scene(40, 9, 170);
 
 // a JPEG from its first mark to its last
 const broken = seed => {
@@ -32,8 +38,9 @@ const broken = seed => {
   g.gl_break(40, 40, 0.8, 0.02, 0.3, 0, 0, seed);
   return hash();
 };
-const once = broken(5), file = new Uint8Array(g.memory.buffer, g.gl_file(), g.gl_fileSize()).slice();
-assert.deepEqual([...file.slice(0, 3), ...file.slice(-2)], [0xFF, 0xD8, 0xFF, 0xFF, 0xD9]);
+const once = broken(5),
+  file = new Uint8Array(g.memory.buffer, g.gl_file(), g.gl_fileSize()).slice();
+assert.deepEqual([...file.slice(0, 3), ...file.slice(-2)], [0xff, 0xd8, 0xff, 0xff, 0xd9]);
 assert.notEqual(broken(6), once, 'another seed, another breakage');
 assert.equal(broken(5), once, 'the same seed, the same');
 
@@ -55,8 +62,10 @@ pic(4).set(scene(0, 0, 90));
 pic(5).set(scene(6, 4, 90));
 g.gl_motion();
 const middle = axis => {
-  const v = new Int16Array(g.memory.buffer, g.gl_vectors(axis), cells), l = [];
-  for (let y = 4; y < g.gl_rows() - 4; y++) for (let x = 4; x < g.gl_cols() - 4; x++) l.push(v[y * g.gl_cols() + x]);
+  const v = new Int16Array(g.memory.buffer, g.gl_vectors(axis), cells),
+    l = [];
+  for (let y = 4; y < g.gl_rows() - 4; y++)
+    for (let x = 4; x < g.gl_cols() - 4; x++) l.push(v[y * g.gl_cols() + x]);
   return Math.abs(l.sort((p, q) => p - q)[l.length >> 1]);
 };
 assert.deepEqual([middle(0), middle(1)], [6, 4]);

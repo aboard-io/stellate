@@ -7,278 +7,570 @@
 //   film.key film.grade film.fx                     what moves, its colour, what is done to it
 // ui/video-engine.js draws all of it. No drawing here.
 (function () {
-'use strict';
-const Host = window.S88Host, C = window.S88C, O = window.S88Ops, A = window.S88App, clamp = Host.clamp, copy = O.clone;
-const { thing, inScene, shotAt, placeOf, beatsOf, hasThing, fresh, shots } = A.film;
-const LEAST = 1 / 16, SLOTS = 4, KEYS = 128;
-/** @typedef {any} Thing */
-/** the poses a key can hold */
-const POSE = ['x', 'y', 'w', 'h', 'scale', 'rot', 'rx', 'ry', 'opacity'];
-const EASES = ['LINEAR', 'SMOOTH', 'EASE IN', 'EASE OUT', 'BOUNCE', 'STEP'];
-const LOOPS = ['LOOP', 'PING', 'HOLD', 'ONCE'];
-const DRIVES = ['HELD', 'BEAT', 'BAR', 'SOUND', 'RISE', 'FALL'];
-/** what can be done to a thing's picture. amount is how much, and a and b are its own two knobs, all 0 to 100
- * @type {{ id: string, name: string, group: string, a?: string, b?: string, knobs?: any[], set: Record<string, any>, says: string }[]} */
-const FX = [
-  { id: 'JPEG', name: 'Bit rot', group: 'File damage', a: 'Crush', b: 'Spread', set: { amount: 55, a: 55, b: 40 },
-    says: 'The picture is written as a JPEG, bits of the file are turned over, and it is read back' },
-  { id: 'TABLES', name: 'Burnt edges', group: 'File damage', a: 'Crush', set: { amount: 60, a: 40 },
-    says: 'The file is read with the wrong quantisation tables' },
-  { id: 'DRIFT', name: 'Colour run', group: 'File damage', b: 'Spread', set: { amount: 45, b: 35 },
-    says: 'False steps in the file\u2019s DC values: light and colour run on until the next restart' },
-  { id: 'ORDER', name: 'Rows astray', group: 'File damage', a: 'Length', set: { amount: 45, a: 25 },
-    says: 'The file\u2019s segments are read in the wrong places' },
-  { id: 'MELT', name: 'Motion melt', group: 'File damage', a: 'Detail', b: 'Renew', set: { amount: 60, a: 30, b: 30 },
-    says: 'A film decoder that has lost its whole pictures: only the motion goes on' },
-  { id: 'TAPE', name: 'Worn tape', group: 'Tape', a: 'Colour late', b: 'Damage', set: { amount: 55, a: 45, b: 40 },
-    says: 'A cassette played too often: late colour, an unsteady line, the head change at the foot, dropouts' },
-  { id: 'SYNC', name: 'Lost sync', group: 'Tape', a: 'Roll', b: 'Fineness', set: { amount: 45, a: 25, b: 45 },
-    says: 'The picture loses its hold: rows slide, and the whole rolls' },
-  { id: 'FIELDS', name: 'Split fields', group: 'Tape', a: 'Down', b: 'Thickness', set: { amount: 45, a: 0, b: 45 },
-    says: 'The two fields of a picture, apart' },
-  { id: 'SPLIT', name: 'Colours apart', group: 'Lens', a: 'Way', b: 'From the middle', set: { amount: 35, a: 0, b: 40 },
-    says: 'Red one way and blue the other' },
-  { id: 'STUCK', name: 'Stuck buffer', group: 'Lens', a: 'Size', b: 'Distance', set: { amount: 45, a: 55, b: 45 },
-    says: 'Blocks of the picture shown from somewhere else' },
-  { id: 'SMEAR', name: 'Light smear', group: 'Lens', a: 'Way', b: 'From light', set: { amount: 50, a: 25, b: 45 },
-    says: 'What is bright runs across the picture' },
-  { id: 'TUNNEL', name: 'Feedback tunnel', group: 'Lens', a: 'Depth', b: 'Turn', set: { amount: 60, a: 30, b: 58 },
-    says: 'A camera pointed at its own screen' },
-  { id: 'MIRROR', name: 'Mirrors', group: 'Lens', a: 'Folds', b: 'Turn', set: { amount: 100, a: 45, b: 0 },
-    says: 'The picture folded round its middle' },
-  { id: 'DITHER', name: 'Few colours', group: 'Print', a: 'Dots', b: 'Ink', set: { amount: 70, a: 35, b: 0 },
-    says: 'A few colours, set in a pattern of dots' },
-  { id: 'KEY', name: 'Colour key', group: 'Print', a: 'Reach', b: 'Softness', set: { amount: 100, a: 45, b: 25, colour: '#00b140' },
-    says: 'One colour made clear, so that what is behind is seen' },
-];
-/** a library's effects, put among these: each its own knobs (ui/video-glitch.js says where it is plugged in)
- * @param {any[]} specs */
-const plug = specs => {
-  for (const x of specs) if (!fxOf(x.id)) FX.push({ id: x.id, name: x.name, group: 'Glitch: ' + x.category, knobs: x.controls, set: { amount: 100 }, says: x.about });
-};
-const fxOf = (/** @type {any} */ id) => FX.find(f => f.id === id);
-/** a thing's colour. light: in stops, 50 to one. The rest -100 to 100 @type {[string, string, number, number][]} */
-const GRADE = [['light', 'Light', -100, 100], ['contrast', 'Contrast', -100, 100], ['colour', 'Colour', -100, 100],
-  ['warm', 'Warmth', -100, 100], ['hue', 'Hue', -100, 100], ['fade', 'Faded', 0, 100], ['grain', 'Grain', 0, 100]];
-
-const spb = (/** @type {Song} */ s) => 60 / (s.bpm || 120);
-const round = (/** @type {number} */ v) => Math.round(v * 1e4) / 1e4;
-const snapped = (/** @type {number} */ v, /** @type {any} */ snap) => (snap > 0 ? Math.round(v / snap) * snap : v);
-/** where a thing is in its scene, in beats @param {Thing} o @param {number} all the scene's */
-const span = (o, all) => {
-  const at = Math.min(o.at || 0, all), len = o.len > 0 ? Math.min(o.len, all - at) : all - at;
-  return { at, len, end: at + len, whole: !(o.len > 0) };
-};
-/** its movement as keys, so that a cut does not change it @param {Thing} o @param {number} len */
-const keyed = (o, len) => {
-  if (o.keys && o.keys.length) return copy(o.keys);
-  const a = o.start || {}, b = o.end || {};
-  if (POSE.every(k => a[k] === b[k])) return [];
-  return [{ at: 0, ...copy(a), ease: o.ease || 'SMOOTH' }, { at: round(len), ...copy(b) }];
-};
-/** the thing begun `by` beats later (or earlier): its film, its keys and its movement stay where they were in the song
- * @param {Thing} o @param {number} by @param {number} len its length before @param {Song} s */
-const later = (o, by, len, s) => {
-  const keys = keyed(o, len);
-  if (keys.length) o.keys = keys.map((/** @type {any} */ k) => ({ ...k, at: round(k.at - by) }));
-  if (o.kind !== 'CLIP') return;
-  o.skip = round((o.skip || 0) + by * spb(s) * (o.rate || 1));
-  o.skipB = round((o.skipB || 0) + by);
-};
-const clip = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
-  const x = shotAt(c.s, a);
-  return x && x.objects && x.objects[placeOf(x, a.id)];
-};
-const isClip = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => hasThing(c, a) && clip(c, a).kind === 'CLIP';
-const base = { ...thing, writes: ['film', 'scenes.*.picture', 'sections.*.picture'] };
-const why = (/** @type {string} */ says) => (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (hasThing(c, a) ? says
-  : typeof thing.whyNot === 'function' ? thing.whyNot(c, a) : thing.whyNot);
-const first = (/** @type {CommandCtx} */ c, /** @type {any} */ more) => {
-  const g = thing.gen(c);
-  return g && { ...g, ...more };
-};
-const CLIP = { kind: 'CLIP', name: 'CAT', clip: 'cat', layer: 3, start: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 100 },
-  end: { x: 50, y: 50, w: 100, h: 100, scale: 110, opacity: 100 } };
-const needsClip = () => /** @type {[string, CommandArgs]} */ (['film.put', { i: 0, thing: CLIP }]);
-/** the first clip of the first scene, for a trial of a command @param {CommandCtx} c @param {any} more */
-const firstClip = (c, more) => {
-  const at = ((shotAt(c.s, { i: 0 }) || {}).objects || []).findIndex((/** @type {any} */ o) => o.kind === 'CLIP');
-  return at < 0 ? null : { i: 0, id: at, ...more };
-};
-
-Object.assign(A.film, { FX, fxOf, plug, GRADE, DRIVES, LOOPS, EASES, POSE, span, SLOTS });
-
-C.defs('vid', [
-  { ...base, id: 'film.trim', args: { ...base.args, edge: 'str', to: 'num', snap: 'num?', ripple: 'bool?' }, label: 'TRIM', icon: 'ruler',
-    when: (c, a) => hasThing(c, a) && (a.edge === 'IN' || a.edge === 'OUT') && Number.isFinite(a.to), whyNot: why('The edge is IN or OUT'),
-    tip: 'Move the beginning (IN) or the end (OUT) of a thing to a beat of its scene. What it shows stays where it is. ripple: what comes after it on its layer moves with its end',
-    gen: (c, r) => first(c, { edge: r() < 0.5 ? 'IN' : 'OUT', to: 1 + Math.floor(r() * 3) }),
-    run: (c, a) => inScene(c, a, (l, at) => {
-      const o = l[at], all = beatsOf(c.s, a), was = span(o, all), to = snapped(a.to, a.snap);
-      if (a.edge === 'IN') {
-        const on = clamp(to, 0, was.end - LEAST);
-        later(o, on - was.at, was.len, c.s);
-        o.at = round(on);
-        o.len = was.whole ? 0 : round(was.end - on);
-        return;
-      }
-      const end = clamp(to, was.at + LEAST, all), keys = keyed(o, was.len);
-      if (keys.length) o.keys = keys;
-      o.len = end >= all ? 0 : round(end - was.at);
-      if (!a.ripple) return;
-      for (const x of l) if (x !== o && x.layer === o.layer && (x.at || 0) >= was.end - 1e-6) x.at = round(clamp((x.at || 0) + end - was.end, 0, all));
-    }) },
-  { ...base, id: 'film.split', args: { ...base.args, at: 'num', snap: 'num?' }, label: 'SPLIT', icon: 'del',
-    when: (c, a) => {
-      if (!hasThing(c, a)) return false;
-      const w = span(clip(c, a), beatsOf(c.s, a)), at = snapped(a.at, a.snap);
-      return at > w.at + LEAST / 2 && at < w.end - LEAST / 2;
+  'use strict';
+  const Host = window.S88Host,
+    C = window.S88C,
+    O = window.S88Ops,
+    A = window.S88App,
+    clamp = Host.clamp,
+    copy = O.clone;
+  const { thing, inScene, shotAt, placeOf, beatsOf, hasThing, fresh, shots } = A.film;
+  const LEAST = 1 / 16,
+    SLOTS = 4,
+    KEYS = 128;
+  /** @typedef {any} Thing */
+  /** the poses a key can hold */
+  const POSE = ['x', 'y', 'w', 'h', 'scale', 'rot', 'rx', 'ry', 'opacity'];
+  const EASES = ['LINEAR', 'SMOOTH', 'EASE IN', 'EASE OUT', 'BOUNCE', 'STEP'];
+  const LOOPS = ['LOOP', 'PING', 'HOLD', 'ONCE'];
+  const DRIVES = ['HELD', 'BEAT', 'BAR', 'SOUND', 'RISE', 'FALL'];
+  /** what can be done to a thing's picture. amount is how much, and a and b are its own two knobs, all 0 to 100
+   * @type {{ id: string, name: string, group: string, a?: string, b?: string, knobs?: any[], set: Record<string, any>, says: string }[]} */
+  const FX = [
+    {
+      id: 'JPEG',
+      name: 'Bit rot',
+      group: 'File damage',
+      a: 'Crush',
+      b: 'Spread',
+      set: { amount: 55, a: 55, b: 40 },
+      says: 'The picture is written as a JPEG, bits of the file are turned over, and it is read back',
     },
-    whyNot: why('Put the line inside it first'), tip: 'Cut a thing in two at a beat of its scene. The two together show what the one did',
-    gen: c => first(c, { at: 1 }),
-    run: (c, a) => inScene(c, a, (l, k) => {
-      const o = l[k], all = beatsOf(c.s, a), w = span(o, all), at = snapped(a.at, a.snap), by = at - w.at, n = copy(o);
-      n.id = fresh(shots(c.s, a), 'o')();
-      const keys = keyed(o, w.len);
-      if (keys.length) o.keys = keys;
-      later(n, by, w.len, c.s);
-      Object.assign(n, { at: round(at), len: w.whole ? 0 : round(w.end - at), fadeIn: 0, wipeIn: 'NONE' });
-      Object.assign(o, { at: w.at, len: round(by), fadeOut: 0 });
-      l.splice(k + 1, 0, n);
-    }) },
-  { ...base, id: 'film.place', args: { ...base.args, at: 'num?', layer: 'int?', len: 'num?', snap: 'num?' }, label: 'PLACE', icon: 'hand', when: (c, a) =>
-    hasThing(c, a) && (a.at != null || a.layer != null || a.len != null) && (a.layer == null || (a.layer >= 0 && a.layer < 4)),
-    whyNot: why('Say a beat, a layer from 0 to 3, or a length'), tip: 'Move a thing to a beat of its scene, on to another layer (0 is the front), or give it a length in beats. snap: to the nearest so many beats',
-    gen: (c, r) => first(c, { at: Math.floor(r() * 4) }),
-    run: (c, a) => inScene(c, a, (l, k) => {
-      const o = l[k], all = beatsOf(c.s, a), w = span(o, all);
-      if (a.layer != null) o.layer = a.layer;
-      if (a.len != null) o.len = a.len > 0 ? round(Math.max(LEAST, a.len)) : 0;
-      if (a.at == null) return;
-      // (what lasted to the end of the scene keeps its length when it is moved earlier)
-      const at = clamp(snapped(a.at, a.snap), 0, all - LEAST);
-      if (w.whole && a.len == null && at < w.at) o.len = round(w.len);
-      o.at = round(at);
-    }) },
-  { ...base, id: 'film.ripple', args: { ...base.args, gap: 'bool?' }, label: 'REMOVE AND CLOSE UP', short: 'RIPPLE', icon: 'trash',
-    tip: 'Take a thing out, and move what comes after it on its layer up into its place. gap: leave it, and only close the gap before it',
-    run: (c, a) => inScene(c, a, (l, k) => {
-      const o = l[k], all = beatsOf(c.s, a), w = span(o, all), same = l.filter((/** @type {any} */ x) => x !== o && x.layer === o.layer);
-      let from = w.at, by = w.len;
-      if (a.gap) {
-        const ends = same.map((/** @type {any} */ x) => span(x, all).end).filter((/** @type {number} */ e) => e <= w.at + 1e-6);
-        from = w.at;
-        by = w.at - Math.max(0, ...ends);
-        if (w.whole && by > 0) o.len = round(w.len);
-        o.at = round(w.at - by);
-      }
-      for (const x of same) if ((x.at || 0) > from + 1e-6) {
-        const s = span(x, all);
-        if (s.whole) x.len = round(s.len);
-        x.at = round(Math.max(0, s.at - by));
-      }
-      if (!a.gap) l.splice(k, 1);
-    }) },
-  { ...base, id: 'film.rate', args: { ...base.args, rate: 'num?', rev: 'bool?', loop: 'str?', fit: 'num?' }, label: 'SPEED', icon: 'tempo', needs: needsClip,
-    when: (c, a) => isClip(c, a) && (a.loop == null || LOOPS.includes(a.loop)), whyNot: why('Only a clip has a speed. It goes on by LOOP, PING, HOLD or ONCE'),
-    tip: 'How fast a clip plays, an eighth to eight times; rev: backwards; loop: what it does at its end (LOOP, PING, HOLD, ONCE); fit: its part of the film lasts this many beats whatever the tempo, 0 to stop',
-    gen: (c, r) => firstClip(c, { rate: [0.25, 0.5, 2, 4][Math.floor(r() * 4)] }),
-    run: (c, a) => inScene(c, a, (l, k) => {
-      const o = l[k];
-      if (a.rate != null) {
-        const rate = clamp(Math.abs(a.rate) || 1, 0.125, 8);
-        o.skip = round((o.skip || 0));
-        o.rate = rate;
-        o.fit = 0;
-        if (a.rate < 0) o.rev = true;
-      }
-      if (a.rev != null) o.rev = a.rev;
-      if (a.loop != null) o.loop = a.loop;
-      if (a.fit != null) o.fit = clamp(a.fit, 0, 256);
-    }) },
-  { ...base, id: 'film.source', args: { ...base.args, from: 'num?', to: 'num?', slip: 'num?', film: 'obj?' }, label: 'PART OF THE FILM', short: 'SOURCE', icon: 'slide', needs: needsClip,
-    when: (c, a) => isClip(c, a) && (a.from == null || a.to == null || !(a.to > 0) || a.to > a.from), whyNot: why('Its part of the film has to end after it begins'),
-    tip: 'Which seconds of its film a clip has, from and to (0: to its end). slip: the film moved so many seconds under a clip that stays where it is. film: another film in its place, {clip, name, secs}',
-    gen: (c, r) => firstClip(c, { from: 1, to: 2 + Math.floor(r() * 3) }),
-    run: (c, a) => inScene(c, a, (l, k) => {
-      const o = l[k];
-      if (a.film && a.film.clip) Object.assign(o, { clip: String(a.film.clip), name: a.film.name || o.name, from: 0, to: 0, skip: 0, skipB: 0, secs: a.film.secs || 0 });
-      if (a.from != null) o.from = round(Math.max(0, a.from));
-      if (a.to != null) o.to = round(Math.max(0, a.to));
-      if (o.to > 0 && o.to <= (o.from || 0)) o.to = 0;
-      if (a.slip) o.skip = round((o.skip || 0) + a.slip);
-    }) },
-  { ...base, id: 'film.key', args: { ...base.args, at: 'num', pose: 'obj?', ease: 'str?', off: 'bool?' }, label: 'KEY', icon: 'diamond', noIcon: 'a diamond on its line',
-    when: (c, a) => hasThing(c, a) && Number.isFinite(a.at) && (a.ease == null || EASES.includes(a.ease)) && (!a.pose || Object.keys(a.pose).every(k => POSE.includes(k))),
-    whyNot: why('A key holds ' + POSE.join(', ') + ', and goes on by ' + EASES.join(', ')),
-    tip: 'Where a thing is at a beat of its own time: pose is any of x, y, w, h, scale, rot, rx, ry and opacity. ease: how it goes on to the next. off: take the key there away',
-    gen: (c, r) => first(c, { at: Math.floor(r() * 4), pose: { x: 20 + Math.floor(r() * 60) } }),
-    run: (c, a) => inScene(c, a, (l, k) => {
-      const o = l[k], w = span(o, beatsOf(c.s, a)), keys = keyed(o, w.len), near = keys.findIndex((/** @type {any} */ x) => Math.abs(x.at - a.at) < 1 / 32);
-      if (a.off) {
-        if (near < 0) return;
-        const [gone] = keys.splice(near, 1);
-        if (!keys.length) {
-          o.start = pose({ ...o.start, ...gone });
-          o.end = copy(o.start);
-        }
-      } else {
-        const was = near >= 0 ? keys[near] : { at: round(a.at), ...between(o, keys, a.at) }, n = { ...was, ...(a.pose || {}) };
-        if (a.ease) n.ease = a.ease;
-        if (near >= 0) keys[near] = n;
-        else if (keys.length < KEYS) keys.push(n);
-      }
-      o.keys = keys.sort((/** @type {any} */ x, /** @type {any} */ y) => x.at - y.at);
-    }) },
-  { ...base, id: 'film.grade', args: { ...base.args, set: 'obj?' }, label: 'COLOUR', icon: 'palette', noIcon: 'its knobs',
-    when: (c, a) => hasThing(c, a) && (!a.set || Object.keys(a.set).every(k => GRADE.some(g => g[0] === k))), whyNot: why('Colour has ' + GRADE.map(g => g[0]).join(', ')),
-    tip: 'A thing\u2019s colour: light, contrast, colour, warm and hue from -100 to 100, fade and grain from 0. With nothing set, as it was', gen: (c, r) => first(c, { set: { warm: Math.floor(r() * 80) } }),
-    run: (c, a) => inScene(c, a, (l, k) => {
-      const o = l[k], n = a.set ? { ...(o.grade || {}) } : {};
-      for (const [key, , lo, hi] of GRADE) if (a.set && a.set[key] != null) n[key] = clamp(Number(a.set[key]) || 0, lo, hi);
-      for (const key of Object.keys(n)) if (!n[key]) delete n[key];
-      o.grade = Object.keys(n).length ? n : null;
-    }) },
-  { ...base, id: 'film.fx', args: { ...base.args, slot: 'int', type: 'str?', set: 'obj?' }, label: 'EFFECT', icon: 'fx', noIcon: 'its name',
-    when: (c, a) => hasThing(c, a) && a.slot >= 0 && a.slot < SLOTS && (!a.type || a.type === 'OFF' || !!fxOf(a.type)) && (!!a.type || !!(clip(c, a).fx || [])[a.slot]) &&
-      (!a.set || !a.set.drive || DRIVES.includes(a.set.drive)),
-    whyNot: why('A thing has four effects, 0 to 3, each one of ' + FX.map(f => f.id).join(', ') + '. drive is ' + DRIVES.join(', ')),
-    tip: 'Put an effect on a thing: type is ' + FX.map(f => f.id).join(', ') + ', or OFF to take it away. set: amount, a and b (0 to 100), seed, off, colour, and drive, what moves it: ' + DRIVES.join(', '),
-    gen: (c, r) => first(c, { slot: 0, type: FX[Math.floor(r() * FX.length)].id }),
-    run: (c, a) => inScene(c, a, (l, k) => {
-      const o = l[k], list = o.fx || (o.fx = []), at = Math.min(a.slot, list.length);
-      if (a.type === 'OFF') {
-        list.splice(a.slot, 1);
-        return;
-      }
-      const f = fxOf(a.type || (list[at] || {}).type), n = f && (!list[at] || list[at].type !== f.id) ? { type: f.id, ...copy(f.set), drive: 'HELD', seed: 1 } : list[at];
-      for (const [key, v] of Object.entries(a.set || {})) {
-        if (['amount', 'a', 'b'].includes(key)) n[key] = clamp(Number(v) || 0, 0, 100);
-        else if (key === 'seed') n.seed = clamp(Math.round(Number(v) || 1), 1, 9999);
-        else if (f && (f.knobs || []).some(x => x.id === key)) n.set = { ...n.set, [key]: v };
-        else if (key === 'off') n.off = !!v;
-        else if (key === 'drive' || key === 'colour') n[key] = String(v);
-      }
-      list[at] = n;
-    }) },
-]);
-/** only what a pose has @param {any} o */
-function pose(o) {
-  /** @type {any} */
-  const n = {};
-  for (const k of POSE) if (o[k] != null) n[k] = o[k];
-  return n;
-}
-/** the pose between two keys, for a new one put there: it changes nothing until it is moved
- * @param {Thing} o @param {any[]} keys @param {number} at */
-function between(o, keys, at) {
-  if (!keys.length) return pose(o.start || {});
-  const i = Math.max(0, keys.filter(k => k.at <= at).length - 1), a = keys[i], b = keys[i + 1] || a;
-  const t = b.at > a.at ? clamp((at - a.at) / (b.at - a.at), 0, 1) : 0, base1 = o.start || {}, n = pose({});
-  for (const k of POSE) {
-    const x = a[k] ?? base1[k], y = b[k] ?? x;
-    if (x != null) n[k] = round(x + (y - x) * t);
+    {
+      id: 'TABLES',
+      name: 'Burnt edges',
+      group: 'File damage',
+      a: 'Crush',
+      set: { amount: 60, a: 40 },
+      says: 'The file is read with the wrong quantisation tables',
+    },
+    {
+      id: 'DRIFT',
+      name: 'Colour run',
+      group: 'File damage',
+      b: 'Spread',
+      set: { amount: 45, b: 35 },
+      says: 'False steps in the file\u2019s DC values: light and colour run on until the next restart',
+    },
+    {
+      id: 'ORDER',
+      name: 'Rows astray',
+      group: 'File damage',
+      a: 'Length',
+      set: { amount: 45, a: 25 },
+      says: 'The file\u2019s segments are read in the wrong places',
+    },
+    {
+      id: 'MELT',
+      name: 'Motion melt',
+      group: 'File damage',
+      a: 'Detail',
+      b: 'Renew',
+      set: { amount: 60, a: 30, b: 30 },
+      says: 'A film decoder that has lost its whole pictures: only the motion goes on',
+    },
+    {
+      id: 'TAPE',
+      name: 'Worn tape',
+      group: 'Tape',
+      a: 'Colour late',
+      b: 'Damage',
+      set: { amount: 55, a: 45, b: 40 },
+      says: 'A cassette played too often: late colour, an unsteady line, the head change at the foot, dropouts',
+    },
+    {
+      id: 'SYNC',
+      name: 'Lost sync',
+      group: 'Tape',
+      a: 'Roll',
+      b: 'Fineness',
+      set: { amount: 45, a: 25, b: 45 },
+      says: 'The picture loses its hold: rows slide, and the whole rolls',
+    },
+    {
+      id: 'FIELDS',
+      name: 'Split fields',
+      group: 'Tape',
+      a: 'Down',
+      b: 'Thickness',
+      set: { amount: 45, a: 0, b: 45 },
+      says: 'The two fields of a picture, apart',
+    },
+    {
+      id: 'SPLIT',
+      name: 'Colours apart',
+      group: 'Lens',
+      a: 'Way',
+      b: 'From the middle',
+      set: { amount: 35, a: 0, b: 40 },
+      says: 'Red one way and blue the other',
+    },
+    {
+      id: 'STUCK',
+      name: 'Stuck buffer',
+      group: 'Lens',
+      a: 'Size',
+      b: 'Distance',
+      set: { amount: 45, a: 55, b: 45 },
+      says: 'Blocks of the picture shown from somewhere else',
+    },
+    {
+      id: 'SMEAR',
+      name: 'Light smear',
+      group: 'Lens',
+      a: 'Way',
+      b: 'From light',
+      set: { amount: 50, a: 25, b: 45 },
+      says: 'What is bright runs across the picture',
+    },
+    {
+      id: 'TUNNEL',
+      name: 'Feedback tunnel',
+      group: 'Lens',
+      a: 'Depth',
+      b: 'Turn',
+      set: { amount: 60, a: 30, b: 58 },
+      says: 'A camera pointed at its own screen',
+    },
+    {
+      id: 'MIRROR',
+      name: 'Mirrors',
+      group: 'Lens',
+      a: 'Folds',
+      b: 'Turn',
+      set: { amount: 100, a: 45, b: 0 },
+      says: 'The picture folded round its middle',
+    },
+    {
+      id: 'DITHER',
+      name: 'Few colours',
+      group: 'Print',
+      a: 'Dots',
+      b: 'Ink',
+      set: { amount: 70, a: 35, b: 0 },
+      says: 'A few colours, set in a pattern of dots',
+    },
+    {
+      id: 'KEY',
+      name: 'Colour key',
+      group: 'Print',
+      a: 'Reach',
+      b: 'Softness',
+      set: { amount: 100, a: 45, b: 25, colour: '#00b140' },
+      says: 'One colour made clear, so that what is behind is seen',
+    },
+  ];
+  /** a library's effects, put among these: each its own knobs (ui/video-glitch.js says where it is plugged in)
+   * @param {any[]} specs */
+  const plug = specs => {
+    for (const x of specs)
+      if (!fxOf(x.id))
+        FX.push({
+          id: x.id,
+          name: x.name,
+          group: 'Glitch: ' + x.category,
+          knobs: x.controls,
+          set: { amount: 100 },
+          says: x.about,
+        });
+  };
+  const fxOf = (/** @type {any} */ id) => FX.find(f => f.id === id);
+  /** a thing's colour. light: in stops, 50 to one. The rest -100 to 100 @type {[string, string, number, number][]} */
+  const GRADE = [
+    ['light', 'Light', -100, 100],
+    ['contrast', 'Contrast', -100, 100],
+    ['colour', 'Colour', -100, 100],
+    ['warm', 'Warmth', -100, 100],
+    ['hue', 'Hue', -100, 100],
+    ['fade', 'Faded', 0, 100],
+    ['grain', 'Grain', 0, 100],
+  ];
+
+  const spb = (/** @type {Song} */ s) => 60 / (s.bpm || 120);
+  const round = (/** @type {number} */ v) => Math.round(v * 1e4) / 1e4;
+  const snapped = (/** @type {number} */ v, /** @type {any} */ snap) =>
+    snap > 0 ? Math.round(v / snap) * snap : v;
+  /** where a thing is in its scene, in beats @param {Thing} o @param {number} all the scene's */
+  const span = (o, all) => {
+    const at = Math.min(o.at || 0, all),
+      len = o.len > 0 ? Math.min(o.len, all - at) : all - at;
+    return { at, len, end: at + len, whole: !(o.len > 0) };
+  };
+  /** its movement as keys, so that a cut does not change it @param {Thing} o @param {number} len */
+  const keyed = (o, len) => {
+    if (o.keys && o.keys.length) return copy(o.keys);
+    const a = o.start || {},
+      b = o.end || {};
+    if (POSE.every(k => a[k] === b[k])) return [];
+    return [
+      { at: 0, ...copy(a), ease: o.ease || 'SMOOTH' },
+      { at: round(len), ...copy(b) },
+    ];
+  };
+  /** the thing begun `by` beats later (or earlier): its film, its keys and its movement stay where they were in the song
+   * @param {Thing} o @param {number} by @param {number} len its length before @param {Song} s */
+  const later = (o, by, len, s) => {
+    const keys = keyed(o, len);
+    if (keys.length) o.keys = keys.map((/** @type {any} */ k) => ({ ...k, at: round(k.at - by) }));
+    if (o.kind !== 'CLIP') return;
+    o.skip = round((o.skip || 0) + by * spb(s) * (o.rate || 1));
+    o.skipB = round((o.skipB || 0) + by);
+  };
+  const clip = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
+    const x = shotAt(c.s, a);
+    return x && x.objects && x.objects[placeOf(x, a.id)];
+  };
+  const isClip = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) =>
+    hasThing(c, a) && clip(c, a).kind === 'CLIP';
+  const base = { ...thing, writes: ['film', 'scenes.*.picture', 'sections.*.picture'] };
+  const why =
+    (/** @type {string} */ says) => (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) =>
+      hasThing(c, a) ? says : typeof thing.whyNot === 'function' ? thing.whyNot(c, a) : thing.whyNot;
+  const first = (/** @type {CommandCtx} */ c, /** @type {any} */ more) => {
+    const g = thing.gen(c);
+    return g && { ...g, ...more };
+  };
+  const CLIP = {
+    kind: 'CLIP',
+    name: 'CAT',
+    clip: 'cat',
+    layer: 3,
+    start: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 100 },
+    end: { x: 50, y: 50, w: 100, h: 100, scale: 110, opacity: 100 },
+  };
+  const needsClip = () => /** @type {[string, CommandArgs]} */ (['film.put', { i: 0, thing: CLIP }]);
+  /** the first clip of the first scene, for a trial of a command @param {CommandCtx} c @param {any} more */
+  const firstClip = (c, more) => {
+    const at = ((shotAt(c.s, { i: 0 }) || {}).objects || []).findIndex(
+      (/** @type {any} */ o) => o.kind === 'CLIP'
+    );
+    return at < 0 ? null : { i: 0, id: at, ...more };
+  };
+
+  Object.assign(A.film, { FX, fxOf, plug, GRADE, DRIVES, LOOPS, EASES, POSE, span, SLOTS });
+
+  C.defs('vid', [
+    {
+      ...base,
+      id: 'film.trim',
+      args: { ...base.args, edge: 'str', to: 'num', snap: 'num?', ripple: 'bool?' },
+      label: 'TRIM',
+      icon: 'ruler',
+      when: (c, a) => hasThing(c, a) && (a.edge === 'IN' || a.edge === 'OUT') && Number.isFinite(a.to),
+      whyNot: why('The edge is IN or OUT'),
+      tip: 'Move the beginning (IN) or the end (OUT) of a thing to a beat of its scene. What it shows stays where it is. ripple: what comes after it on its layer moves with its end',
+      gen: (c, r) => first(c, { edge: r() < 0.5 ? 'IN' : 'OUT', to: 1 + Math.floor(r() * 3) }),
+      run: (c, a) =>
+        inScene(c, a, (l, at) => {
+          const o = l[at],
+            all = beatsOf(c.s, a),
+            was = span(o, all),
+            to = snapped(a.to, a.snap);
+          if (a.edge === 'IN') {
+            const on = clamp(to, 0, was.end - LEAST);
+            later(o, on - was.at, was.len, c.s);
+            o.at = round(on);
+            o.len = was.whole ? 0 : round(was.end - on);
+            return;
+          }
+          const end = clamp(to, was.at + LEAST, all),
+            keys = keyed(o, was.len);
+          if (keys.length) o.keys = keys;
+          o.len = end >= all ? 0 : round(end - was.at);
+          if (!a.ripple) return;
+          for (const x of l)
+            if (x !== o && x.layer === o.layer && (x.at || 0) >= was.end - 1e-6)
+              x.at = round(clamp((x.at || 0) + end - was.end, 0, all));
+        }),
+    },
+    {
+      ...base,
+      id: 'film.split',
+      args: { ...base.args, at: 'num', snap: 'num?' },
+      label: 'SPLIT',
+      icon: 'del',
+      when: (c, a) => {
+        if (!hasThing(c, a)) return false;
+        const w = span(clip(c, a), beatsOf(c.s, a)),
+          at = snapped(a.at, a.snap);
+        return at > w.at + LEAST / 2 && at < w.end - LEAST / 2;
+      },
+      whyNot: why('Put the line inside it first'),
+      tip: 'Cut a thing in two at a beat of its scene. The two together show what the one did',
+      gen: c => first(c, { at: 1 }),
+      run: (c, a) =>
+        inScene(c, a, (l, k) => {
+          const o = l[k],
+            all = beatsOf(c.s, a),
+            w = span(o, all),
+            at = snapped(a.at, a.snap),
+            by = at - w.at,
+            n = copy(o);
+          n.id = fresh(shots(c.s, a), 'o')();
+          const keys = keyed(o, w.len);
+          if (keys.length) o.keys = keys;
+          later(n, by, w.len, c.s);
+          Object.assign(n, {
+            at: round(at),
+            len: w.whole ? 0 : round(w.end - at),
+            fadeIn: 0,
+            wipeIn: 'NONE',
+          });
+          Object.assign(o, { at: w.at, len: round(by), fadeOut: 0 });
+          l.splice(k + 1, 0, n);
+        }),
+    },
+    {
+      ...base,
+      id: 'film.place',
+      args: { ...base.args, at: 'num?', layer: 'int?', len: 'num?', snap: 'num?' },
+      label: 'PLACE',
+      icon: 'hand',
+      when: (c, a) =>
+        hasThing(c, a) &&
+        (a.at != null || a.layer != null || a.len != null) &&
+        (a.layer == null || (a.layer >= 0 && a.layer < 4)),
+      whyNot: why('Say a beat, a layer from 0 to 3, or a length'),
+      tip: 'Move a thing to a beat of its scene, on to another layer (0 is the front), or give it a length in beats. snap: to the nearest so many beats',
+      gen: (c, r) => first(c, { at: Math.floor(r() * 4) }),
+      run: (c, a) =>
+        inScene(c, a, (l, k) => {
+          const o = l[k],
+            all = beatsOf(c.s, a),
+            w = span(o, all);
+          if (a.layer != null) o.layer = a.layer;
+          if (a.len != null) o.len = a.len > 0 ? round(Math.max(LEAST, a.len)) : 0;
+          if (a.at == null) return;
+          // (what lasted to the end of the scene keeps its length when it is moved earlier)
+          const at = clamp(snapped(a.at, a.snap), 0, all - LEAST);
+          if (w.whole && a.len == null && at < w.at) o.len = round(w.len);
+          o.at = round(at);
+        }),
+    },
+    {
+      ...base,
+      id: 'film.ripple',
+      args: { ...base.args, gap: 'bool?' },
+      label: 'REMOVE AND CLOSE UP',
+      short: 'RIPPLE',
+      icon: 'trash',
+      tip: 'Take a thing out, and move what comes after it on its layer up into its place. gap: leave it, and only close the gap before it',
+      run: (c, a) =>
+        inScene(c, a, (l, k) => {
+          const o = l[k],
+            all = beatsOf(c.s, a),
+            w = span(o, all),
+            same = l.filter((/** @type {any} */ x) => x !== o && x.layer === o.layer);
+          let from = w.at,
+            by = w.len;
+          if (a.gap) {
+            const ends = same
+              .map((/** @type {any} */ x) => span(x, all).end)
+              .filter((/** @type {number} */ e) => e <= w.at + 1e-6);
+            from = w.at;
+            by = w.at - Math.max(0, ...ends);
+            if (w.whole && by > 0) o.len = round(w.len);
+            o.at = round(w.at - by);
+          }
+          for (const x of same)
+            if ((x.at || 0) > from + 1e-6) {
+              const s = span(x, all);
+              if (s.whole) x.len = round(s.len);
+              x.at = round(Math.max(0, s.at - by));
+            }
+          if (!a.gap) l.splice(k, 1);
+        }),
+    },
+    {
+      ...base,
+      id: 'film.rate',
+      args: { ...base.args, rate: 'num?', rev: 'bool?', loop: 'str?', fit: 'num?' },
+      label: 'SPEED',
+      icon: 'tempo',
+      needs: needsClip,
+      when: (c, a) => isClip(c, a) && (a.loop == null || LOOPS.includes(a.loop)),
+      whyNot: why('Only a clip has a speed. It goes on by LOOP, PING, HOLD or ONCE'),
+      tip: 'How fast a clip plays, an eighth to eight times; rev: backwards; loop: what it does at its end (LOOP, PING, HOLD, ONCE); fit: its part of the film lasts this many beats whatever the tempo, 0 to stop',
+      gen: (c, r) => firstClip(c, { rate: [0.25, 0.5, 2, 4][Math.floor(r() * 4)] }),
+      run: (c, a) =>
+        inScene(c, a, (l, k) => {
+          const o = l[k];
+          if (a.rate != null) {
+            const rate = clamp(Math.abs(a.rate) || 1, 0.125, 8);
+            o.skip = round(o.skip || 0);
+            o.rate = rate;
+            o.fit = 0;
+            if (a.rate < 0) o.rev = true;
+          }
+          if (a.rev != null) o.rev = a.rev;
+          if (a.loop != null) o.loop = a.loop;
+          if (a.fit != null) o.fit = clamp(a.fit, 0, 256);
+        }),
+    },
+    {
+      ...base,
+      id: 'film.source',
+      args: { ...base.args, from: 'num?', to: 'num?', slip: 'num?', film: 'obj?' },
+      label: 'PART OF THE FILM',
+      short: 'SOURCE',
+      icon: 'slide',
+      needs: needsClip,
+      when: (c, a) => isClip(c, a) && (a.from == null || a.to == null || !(a.to > 0) || a.to > a.from),
+      whyNot: why('Its part of the film has to end after it begins'),
+      tip: 'Which seconds of its film a clip has, from and to (0: to its end). slip: the film moved so many seconds under a clip that stays where it is. film: another film in its place, {clip, name, secs}',
+      gen: (c, r) => firstClip(c, { from: 1, to: 2 + Math.floor(r() * 3) }),
+      run: (c, a) =>
+        inScene(c, a, (l, k) => {
+          const o = l[k];
+          if (a.film && a.film.clip)
+            Object.assign(o, {
+              clip: String(a.film.clip),
+              name: a.film.name || o.name,
+              from: 0,
+              to: 0,
+              skip: 0,
+              skipB: 0,
+              secs: a.film.secs || 0,
+            });
+          if (a.from != null) o.from = round(Math.max(0, a.from));
+          if (a.to != null) o.to = round(Math.max(0, a.to));
+          if (o.to > 0 && o.to <= (o.from || 0)) o.to = 0;
+          if (a.slip) o.skip = round((o.skip || 0) + a.slip);
+        }),
+    },
+    {
+      ...base,
+      id: 'film.key',
+      args: { ...base.args, at: 'num', pose: 'obj?', ease: 'str?', off: 'bool?' },
+      label: 'KEY',
+      icon: 'diamond',
+      noIcon: 'a diamond on its line',
+      when: (c, a) =>
+        hasThing(c, a) &&
+        Number.isFinite(a.at) &&
+        (a.ease == null || EASES.includes(a.ease)) &&
+        (!a.pose || Object.keys(a.pose).every(k => POSE.includes(k))),
+      whyNot: why('A key holds ' + POSE.join(', ') + ', and goes on by ' + EASES.join(', ')),
+      tip: 'Where a thing is at a beat of its own time: pose is any of x, y, w, h, scale, rot, rx, ry and opacity. ease: how it goes on to the next. off: take the key there away',
+      gen: (c, r) => first(c, { at: Math.floor(r() * 4), pose: { x: 20 + Math.floor(r() * 60) } }),
+      run: (c, a) =>
+        inScene(c, a, (l, k) => {
+          const o = l[k],
+            w = span(o, beatsOf(c.s, a)),
+            keys = keyed(o, w.len),
+            near = keys.findIndex((/** @type {any} */ x) => Math.abs(x.at - a.at) < 1 / 32);
+          if (a.off) {
+            if (near < 0) return;
+            const [gone] = keys.splice(near, 1);
+            if (!keys.length) {
+              o.start = pose({ ...o.start, ...gone });
+              o.end = copy(o.start);
+            }
+          } else {
+            const was = near >= 0 ? keys[near] : { at: round(a.at), ...between(o, keys, a.at) },
+              n = { ...was, ...(a.pose || {}) };
+            if (a.ease) n.ease = a.ease;
+            if (near >= 0) keys[near] = n;
+            else if (keys.length < KEYS) keys.push(n);
+          }
+          o.keys = keys.sort((/** @type {any} */ x, /** @type {any} */ y) => x.at - y.at);
+        }),
+    },
+    {
+      ...base,
+      id: 'film.grade',
+      args: { ...base.args, set: 'obj?' },
+      label: 'COLOUR',
+      icon: 'palette',
+      noIcon: 'its knobs',
+      when: (c, a) =>
+        hasThing(c, a) && (!a.set || Object.keys(a.set).every(k => GRADE.some(g => g[0] === k))),
+      whyNot: why('Colour has ' + GRADE.map(g => g[0]).join(', ')),
+      tip: 'A thing\u2019s colour: light, contrast, colour, warm and hue from -100 to 100, fade and grain from 0. With nothing set, as it was',
+      gen: (c, r) => first(c, { set: { warm: Math.floor(r() * 80) } }),
+      run: (c, a) =>
+        inScene(c, a, (l, k) => {
+          const o = l[k],
+            n = a.set ? { ...(o.grade || {}) } : {};
+          for (const [key, , lo, hi] of GRADE)
+            if (a.set && a.set[key] != null) n[key] = clamp(Number(a.set[key]) || 0, lo, hi);
+          for (const key of Object.keys(n)) if (!n[key]) delete n[key];
+          o.grade = Object.keys(n).length ? n : null;
+        }),
+    },
+    {
+      ...base,
+      id: 'film.fx',
+      args: { ...base.args, slot: 'int', type: 'str?', set: 'obj?' },
+      label: 'EFFECT',
+      icon: 'fx',
+      noIcon: 'its name',
+      when: (c, a) =>
+        hasThing(c, a) &&
+        a.slot >= 0 &&
+        a.slot < SLOTS &&
+        (!a.type || a.type === 'OFF' || !!fxOf(a.type)) &&
+        (!!a.type || !!(clip(c, a).fx || [])[a.slot]) &&
+        (!a.set || !a.set.drive || DRIVES.includes(a.set.drive)),
+      whyNot: why(
+        'A thing has four effects, 0 to 3, each one of ' +
+          FX.map(f => f.id).join(', ') +
+          '. drive is ' +
+          DRIVES.join(', ')
+      ),
+      tip:
+        'Put an effect on a thing: type is ' +
+        FX.map(f => f.id).join(', ') +
+        ', or OFF to take it away. set: amount, a and b (0 to 100), seed, off, colour, and drive, what moves it: ' +
+        DRIVES.join(', '),
+      gen: (c, r) => first(c, { slot: 0, type: FX[Math.floor(r() * FX.length)].id }),
+      run: (c, a) =>
+        inScene(c, a, (l, k) => {
+          const o = l[k],
+            list = o.fx || (o.fx = []),
+            at = Math.min(a.slot, list.length);
+          if (a.type === 'OFF') {
+            list.splice(a.slot, 1);
+            return;
+          }
+          const f = fxOf(a.type || (list[at] || {}).type),
+            n =
+              f && (!list[at] || list[at].type !== f.id)
+                ? { type: f.id, ...copy(f.set), drive: 'HELD', seed: 1 }
+                : list[at];
+          for (const [key, v] of Object.entries(a.set || {})) {
+            if (['amount', 'a', 'b'].includes(key)) n[key] = clamp(Number(v) || 0, 0, 100);
+            else if (key === 'seed') n.seed = clamp(Math.round(Number(v) || 1), 1, 9999);
+            else if (f && (f.knobs || []).some(x => x.id === key)) n.set = { ...n.set, [key]: v };
+            else if (key === 'off') n.off = !!v;
+            else if (key === 'drive' || key === 'colour') n[key] = String(v);
+          }
+          list[at] = n;
+        }),
+    },
+  ]);
+  /** only what a pose has @param {any} o */
+  function pose(o) {
+    /** @type {any} */
+    const n = {};
+    for (const k of POSE) if (o[k] != null) n[k] = o[k];
+    return n;
   }
-  return n;
-}
+  /** the pose between two keys, for a new one put there: it changes nothing until it is moved
+   * @param {Thing} o @param {any[]} keys @param {number} at */
+  function between(o, keys, at) {
+    if (!keys.length) return pose(o.start || {});
+    const i = Math.max(0, keys.filter(k => k.at <= at).length - 1),
+      a = keys[i],
+      b = keys[i + 1] || a;
+    const t = b.at > a.at ? clamp((at - a.at) / (b.at - a.at), 0, 1) : 0,
+      base1 = o.start || {},
+      n = pose({});
+    for (const k of POSE) {
+      const x = a[k] ?? base1[k],
+        y = b[k] ?? x;
+      if (x != null) n[k] = round(x + (y - x) * t);
+    }
+    return n;
+  }
 })();
