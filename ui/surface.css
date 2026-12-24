@@ -76,3 +76,18 @@ body.finding .ehead { left: 386px } .pl.finding .erow { left: 384px }
 .pl .clip { position: relative } .clip canvas { position: absolute; inset: 0; width: 100%; height: 100% } .clip b { position: relative }
 .clipwave { display: block; border-radius: 9px; background: #eef1f1 }
 .cliplamps { display: flex; gap: 6px; align-items: center }
+
+/* the map (ui/surface-land.js, ui/surface-near.js): what the song's own page has not. Nothing here stands over the plane but the bar and the way back */
+.mapped .edge, .mapped .dock, .mapped .finder, .mapped .hand { display: none }
+.pl .tile .tin { display: flex; align-items: center; gap: 11px; width: 100%; flex: 1; min-height: 0; padding: 0 14px; text-align: left; overflow: hidden; cursor: pointer; box-sizing: border-box } .tin .ic { flex: none; display: grid; place-items: center } .tin .tt2 { min-width: 0 } .tin .tt2 b { display: block; font-size: 17px; line-height: 1.15; overflow-wrap: anywhere } .tin .tt2 small { display: block; color: var(--pl-soft); font-size: 13px; margin-top: 2px }
+.pl .tile.col .tin { flex-direction: column; justify-content: center; text-align: center; gap: 10px } .pl .tile.shot .tin { flex-direction: column; align-items: stretch; gap: 0; padding: 0 } .tile.shot .tin img { flex: 1; min-height: 0; width: 100%; object-fit: cover; object-position: top } .tile.shot .tin .tt2 { padding: 7px 12px 9px }
+.tile.big { padding: 0 0 12px } .tile.big .tin b { font-size: 24px } .tile.big > p { margin: 0 16px 8px; font-size: 14.5px; line-height: 1.35 } .tile.big > p.facts { color: var(--pl-soft) } .tile.big > .nacts { margin: 0 16px }
+.nacts { display: flex; flex-wrap: wrap; gap: 6px } .it header .nacts { margin-left: auto; flex-wrap: nowrap }
+.headbox { transform-origin: 0 0 } .headbox .head { width: 100%; height: 100%; margin: 0; box-sizing: border-box; align-content: center }
+.pick .all { flex: 1 1 auto; flex-direction: column; flex-wrap: nowrap; gap: 8px } .pick h4 { margin: 0 0 4px; font-size: 13px } .pick .row { display: flex; flex-wrap: wrap; gap: 5px }
+.live { position: absolute; background: #e4e7e7 } .live iframe { display: block; width: 100%; height: 100%; border: 0 } .live .nroom { touch-action: auto }
+.songcard { display: flex; flex-direction: column; gap: 14px; width: 100% } .living .foot { display: none } .mapped .crumb .pl-b, .mapped .crumb i { flex: none }
+.songcard { height: 100% } .songcard .kn { flex: none; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-end } .songcard .acts { display: flex; flex-wrap: wrap; gap: 6px }
+.pl .bar .seek { width: 150px } @media (max-width: 700px) { .pl .bar .seek { width: 88px } .mapped .bar .crumb { display: none } }
+.k-tile .near .picbox { min-height: 210px } .k-tile .near header { padding: 14px 18px 8px }
+@media (max-width: 700px) { .mapped.living .bar .crumb { display: flex } .mapped.living .bar .seek, .mapped.living .bar .crumb > i, .mapped.living .bar .crumb > b { display: none } }

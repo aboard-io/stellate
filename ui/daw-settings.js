@@ -7,7 +7,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), deep = (o, p) => p.r
 const T = window.S88Settings, { word, LISTS, kindOf, EQSAY } = T;
 
 window.S88DawSettings = g => {
-const { nice, edit, K } = g, pad = (at, a, b, label) => { const F = OPF.fields, v = deep(S(), at); return CT.pad({ id: at.concat(a).join('.'), label, x: { label: 'X', value: v[a] ?? 0, min: F[a].min, max: F[a].max }, y: { label: 'Y', value: v[b] ?? 0, min: F[b].min, max: F[b].max }, set: (q, id) => edit([O.set(at.concat(a), q[0]), O.set(at.concat(b), q[1])], 'PLACE IN THE CUBE', id), done: g.paint }); }, S = () => M.song;
+const { nice, edit, K } = g, pad = (at, a, b, label) => { const F = OPF.fields, v = deep(S(), at); return CT.pad({ id: at.concat(a).join('.'), label, x: { label: 'X', value: v[a] ?? 0, min: F[a].min, max: F[a].max }, y: { label: 'Y', value: v[b] ?? 0, min: F[b].min, max: F[b].max }, set: (q, id) => edit([O.set(at.concat(a), q[0]), O.set(at.concat(b), q[1])], 'PLACE IN THE CUBE', id), done: g.paint }); }, S = g.S || (() => M.song);
 // ======================================================================= any setting there is, from the schema
 const pick = (label, list, now, put) => h('label', { class: 'fld' }, h('select', { class: 'pl-pick', 'aria-label': label, onchange: e => put(e.target.selectedIndex) }, list.map((x, i) => h('option', { selected: i === now }, nice(x) || 'None'))), h('b', null, label));
 /** one setting: a knob, a list, a switch or words. Nothing for what is not a setting (a drawing, a table of numbers) */
