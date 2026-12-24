@@ -201,8 +201,15 @@ The sounds in the Voice factory come from [ui/spl/voices](../ui/spl/voices). `np
 
 ## Libraries from elsewhere
 
-- [Tonal](https://github.com/tonaljs/tonal) gives the names of intervals, through [a generator](../tools/spl_intervals.mjs). The SPL it writes is checked in and runs without npm.
+- [Tonal](https://github.com/tonaljs/tonal) gives the names of intervals through [a generator](../tools/spl_intervals.mjs) (the SPL it writes is checked in and runs without npm), and the vendored browser bundle [tonal.js](../ui/vendor/tonal.js) backs chord/interval/enharmonic lookups in `ui/os/music/theory.js`.
+- [fflate](https://github.com/101arrowz/fflate) ([fflate.js](../ui/vendor/fflate.js)) provides sync zlib deflate/inflate for floppy PNG song export/import in `ui/os/core/png.js`, with a `CompressionStream` fallback.
+- [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) ([mp4-muxer.js](../ui/vendor/mp4-muxer.js)) and [webm-muxer](https://github.com/Vanilagy/webm-muxer) ([webm-muxer.js](../ui/vendor/webm-muxer.js)) mux MP4 (fast-start H.264/AAC) and WebM film exports in `ui/os/host/encoder.js`, keeping `ui/os/host/mkv.js` as the Matroska writer and Opus-padding-exact fallback.
+- [marked](https://github.com/markedjs/marked) ([marked.js](../ui/vendor/marked.js)) parses manual chapter Markdown in `ui/chapter.js` with a custom renderer preserving `data-at` heading anchors, SPL fenced blocks, GFM tables, figures, link handling, and raw-HTML escaping.
+- [midi-file](https://github.com/carter-thaxton/midi-file) ([midi-file.js](../ui/vendor/midi-file.js)) parses and writes Standard MIDI Files in `ui/os/doc/midi-file.js` (and `ui/export-worker.js`), with a tolerant byte-level fallback for damaged files.
+- [abc2svg](../ui/vendor/abc2svg-1.js) and its paired font [abc2svg.ttf](../ui/vendor/abc2svg.ttf) engrave notation on demand in `ui/room-score.js` / `ui/os/music/abc.js`.
 - The [Surge Tuning Library](https://github.com/surge-synthesizer/tuning-library) reads Scala scales and keyboard maps. [Scala.cpp](../src/stellate88/Scala.cpp) is the adapter, used by the native build and the browser.
+
+All vendored web bundles live under [ui/vendor](../ui/vendor/README.md) with pinned versions, licenses in `ui/vendor/licenses/`, and update steps. They load offline with no CDN and no build step.
 
 Before adding one, write down its version, its license and how it will be updated. It has to work offline.
 

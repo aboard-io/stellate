@@ -2,27 +2,70 @@
 // (song.progs), each scene picks one (scene.prog). A chord: a degree in the song's key ('ii') or a fixed root ('D'), a
 // quality, an inversion, an optional bass note, a length in beats. Here: the qualities and their intervals, spelling a
 // chord into notes (voice-led from the chord before), reading and writing the old one-line text (song.prog), what
-// usually comes next, and a library of named sequences. The engine's model.js helpers win where they exist
+// usually comes next, and a library of named sequences. Uses vendored Tonal (ui/vendor/tonal.js) for chord/interval/
+// enharmonic lookups when loaded, with full built-in fallbacks. The engine's model.js helpers win where they exist
 // (M.CHORD_QUALITIES, M.spellChord, M.suggestChords, M.CHORD_LIBRARY). Defines window.S88Chords.
 (function (root) {
 'use strict';
 /** @type {Partial<S88Model>} */
 const M = root.S88 || {};
 const H = /** @type {S88ChordsApi} */ ({});
+const tonalLib = () => { const T = /** @type {any} */ (root).Tonal || (typeof globalThis !== 'undefined' ? /** @type {any} */ (globalThis).Tonal : null); return T && T.Note && T.ChordType && T.Interval ? T : null; };
+/** @type {Record<string, string>} */
+const TONAL_SYM = { MAJ: 'major', MIN: 'minor', '7': '7', MAJ7: 'maj7', M7: 'm7', DIM: 'dim', M7B5: 'm7b5', AUG: 'aug', SUS2: 'sus2', SUS4: 'sus4', '6': '6', M6: 'm6', '9': '9', ADD9: 'add9', MIN9: 'm9', '13': '13', '5': '5' };
+/** @type {Map<string, number[]>} */
+const ivCache = new Map();
+const SEMI_NAMES = ['1P', '2m', '2M', '3m', '3M', '4P', '4A', '5P', '6m', '6M', '7m', '7M', '8P'];
+/** @type {Record<string, string>} */
+const ENHARMONIC_FALLBACK = { 'C#': 'Db', Db: 'C#', 'D#': 'Eb', Eb: 'D#', 'F#': 'Gb', Gb: 'F#', 'G#': 'Ab', Ab: 'G#', 'A#': 'Bb', Bb: 'A#', 'E#': 'F', Fb: 'E', 'B#': 'C', Cb: 'B' };
 // (an older model's qualities were objects with a name)
 H.QUALS = (M.CHORD_QUALITIES && M.CHORD_QUALITIES.length ? M.CHORD_QUALITIES.map(q => /** @type {{ name?: string }} */ (/** @type {unknown} */ (q)).name || q) : null) ||
   ['MAJ', 'MIN', '7', 'MAJ7', 'M7', 'DIM', 'M7B5', 'AUG', 'SUS2', 'SUS4', '6', 'M6', '9', 'ADD9', 'MIN9', '11', '13', '5'];
 /** @type {Record<string, number[]>} */
 const IV = { MAJ: [0, 4, 7], MIN: [0, 3, 7], 7: [0, 4, 7, 10], MAJ7: [0, 4, 7, 11], M7: [0, 3, 7, 10], DIM: [0, 3, 6], M7B5: [0, 3, 6, 10], AUG: [0, 4, 8], SUS2: [0, 2, 7], SUS4: [0, 5, 7],
   6: [0, 4, 7, 9], M6: [0, 3, 7, 9], 9: [0, 4, 7, 10, 14], ADD9: [0, 4, 7, 14], MIN9: [0, 3, 7, 10, 14], 11: [0, 4, 7, 10, 14, 17], 13: [0, 4, 7, 10, 14, 21], 5: [0, 7] };
-H.intervals = q => (q != null && IV[q]) || IV.MAJ;
+H.intervals = q => {
+  if (q == null) return IV.MAJ;
+  const cached = ivCache.get(q);
+  if (cached) return cached;
+  // Tonal's "11" omits the major third; keep Stellate's full 6-note voicing for '11'.
+  const T = q === '11' ? null : tonalLib();
+  if (T) {
+    const ct = T.ChordType.get(TONAL_SYM[q] || q);
+    if (ct && !ct.empty && Array.isArray(ct.intervals) && ct.intervals.length) {
+      const semi = ct.intervals.map((/** @type {string} */ iv) => T.Interval.semitones(iv));
+      if (semi.every((/** @type {any} */ n) => Number.isFinite(n))) { ivCache.set(q, semi); return semi; }
+    }
+  }
+  return IV[q] || IV.MAJ;
+};
 /** @type {Record<string,string>} */
 const qualities = { MAJ:'major', MIN:'minor', DIM:'diminished', AUG:'augmented', '7':'dominant 7th',
   M7:'minor 7th', MAJ7:'major 7th', M7B5:'half-diminished 7th', DIM7:'diminished 7th',
   SUS2:'suspended 2nd', SUS4:'suspended 4th', '6':'major 6th', M6:'minor 6th',
   '9':'dominant 9th', ADD9:'add 9', MIN9:'minor 9th', '11':'dominant 11th',
   '13':'dominant 13th', '5':'power chord' };
-H.qualityName = q => qualities[q] || q;
+H.qualityName = q => {
+  if (qualities[q]) return qualities[q];
+  const T = tonalLib(), ct = T && T.ChordType.get(TONAL_SYM[q] || q);
+  return ct && !ct.empty && ct.name ? ct.name : q;
+};
+H.enharmonic = note => {
+  const s = String(note || '').trim();
+  const T = tonalLib();
+  if (T) { const r = T.Note.enharmonic(s); if (r) return r; }
+  return ENHARMONIC_FALLBACK[s] || s;
+};
+H.intervalName = (fromOrSemis, to) => {
+  const T = tonalLib();
+  if (typeof fromOrSemis === 'number') {
+    if (T && typeof T.Interval.fromSemitones === 'function') { const r = T.Interval.fromSemitones(fromOrSemis); if (r) return r; }
+    const n = ((fromOrSemis % 12) + 12) % 12;
+    return fromOrSemis === 12 ? '8P' : (SEMI_NAMES[n] || String(fromOrSemis));
+  }
+  if (T && to != null) { const r = T.Interval.distance(fromOrSemis, to); if (r) return r; }
+  return '';
+};
 H.DEGREES = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 H.ROOTS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 // A signature is a signed count of fifths from C. Spell each letter once,
@@ -59,6 +102,8 @@ const SCALE = s => { const sc = M.SCALES && M.SCALES[String(s.scale)]; return sc
 // the chord's root pitch class in a song
 H.rootPc = (ch, s) => {
   if (ch.root) {
+    const T=tonalLib();
+    if (T) { const chroma=T.Note.chroma(ch.root); if (typeof chroma==='number' && Number.isFinite(chroma)) return chroma; }
     const pcs=M.chordPcs?.({root:ch.root},s.key,s.scale);
     if (pcs) return pcs.root;
     const base=H.ROOTS.indexOf(ch.root[0].toUpperCase());
