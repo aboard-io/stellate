@@ -1066,6 +1066,8 @@ int tapeThingKind(const std::string& name);
 bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks);
 // the designs (song.micro) and the sets (song.tables) at those places read again: a rack's knob. False: read it all
 bool designsFromJson(Song& s, const Json& doc, const std::vector<int>& designs, const std::vector<int>& sets);
+// those parts of the song read again: whole tracks, the shared effects, the chords. False: read it all
+bool partsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks, bool fx, bool progs);
 // those tracks' patterns read again: a note drawn, moved or taken out. False: read it all
 bool patternsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks);
 // an insert slot and a strip EQ as the song writes them (a track's inserts[k], its eq)

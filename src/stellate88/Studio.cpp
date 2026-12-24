@@ -359,7 +359,8 @@ bool Studio::editSong(const Json& edits) {
         return j;
     };
     auto item = [](const Json& in, const Json& key) { return key.isNumber() && in.isArray() && key.num(-1) >= 0 && size_t(key.num(-1)) < in.size(); };
-    bool any = false;
+    std::vector<int> tracks;
+    bool any = false, fx = false, progs = false, whole = false; // (what is read again)
     for (const Json& e : edits.items()) {
         const Json& path = e[size_t(0)];
         if (!path.isArray() || path.size() == 0) return false;
@@ -369,7 +370,13 @@ bool Studio::editSong(const Json& edits) {
         const Json* in = parent(path);
         const Json& last = path[path.size() - 1];
         if (in == nullptr || !(last.isString() ? in->isObject() : item(*in, last) && e.size() > 1)) return false;
-        any = any || heard(path);
+        if (!heard(path)) continue;
+        any = true;
+        const int t = p0 == "tracks" ? path[size_t(1)].integer(-1) : -1;
+        if (t >= 0) { if (std::find(tracks.begin(), tracks.end(), t) == tracks.end()) tracks.push_back(t); }
+        else if (p0 == "fx" || p0 == "fxOrder" || p0 == "fxPin") fx = true;
+        else if (p0 == "progs") progs = true;
+        else whole = true;
     }
     std::vector<float> was;
     if (any && onParamFromSong) for (int i = 0; i < numParams; ++i) was.push_back(paramFromJson(doc, i));
@@ -385,6 +392,21 @@ bool Studio::editSong(const Json& edits) {
     }
     if (!any) return true;
     for (size_t i = 0; i < was.size(); ++i) if (const float v = paramFromJson(doc, int(i)); std::fabs(v - was[i]) > 1e-4f) onParamFromSong(int(i), v);
+    // the parts that changed read alone. (Under a host, whose hand on a parameter is in the document only, all of it is)
+    if (Song s; !whole && last != nullptr && !onParamFromSong && int(tracks.size()) * 2 <= last->nTracks + 1 && (s = *last, partsFromJson(s, doc, tracks, fx, progs))) {
+        *last = s;
+        auto snap = std::make_unique<Snapshot>();
+        snap->song = std::move(s);
+        snap->bank = bnk;
+        resolveTables(snap->song, snap->bank.tables.get());
+        applySampleLoops(snap->song, snap->bank);
+        resolveSamples(snap->song, snap->bank);
+        resolveAudio(snap->song, med, &warpPools);
+        noteCardsUsed(snap->song);
+        eng->setSnapshot(std::move(snap));
+        eng->collectGarbage();
+        return true;
+    }
     publish();
     return true;
 }
