@@ -23,7 +23,7 @@ The list of who owns what is [products/products.json](../products/products.json)
 | The repository | Building, checking, publishing |
 | The song's commands | Every edit and action by name, with no screen: `ui/os`. Listed as `machine` in `products.json` |
 
-There are no plugins to make.
+A product can also be built to run elsewhere: as an app, a plug-in or a command. [TARGETS.md](TARGETS.md) has the plan.
 
 ## Rules
 

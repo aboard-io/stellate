@@ -251,6 +251,8 @@ public:
         bool anyTrack = false;
         for (int t = 0; t < s88::numTracks; ++t) {
             if (t + 1 >= getBusCount(false) || !getBus(false, t + 1)->isEnabled()) continue;
+            // (a device with fewer channels than the app's 34 gives a buffer with fewer: a track past its end has nowhere to go)
+            if (getChannelIndexInProcessBlockBuffer(false, t + 1, 1) >= buffer.getNumChannels()) continue;
             auto b = getBusBuffer(buffer, false, t + 1);
             if (b.getNumChannels() < 2) continue;
             outs[t * 2] = b.getWritePointer(0);
