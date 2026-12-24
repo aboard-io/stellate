@@ -1,0 +1,133 @@
+# The math of the zoomable interface
+
+All of it, with nothing about a web page in it. `ui/lib/atlas/math.js` and `lock.js` are this in JavaScript. A port in another language (C++ for the
+Mac, iOS and the plug-ins, a terminal, the pads of a Move) is right when it gives the same answers to `tests/atlas-vectors.json`.
+
+A host gives the core four things: the size of its window, gestures as numbers, the time, and chunks. The core gives back a **display list**
+([12](#12-what-the-core-gives-a-renderer)). It never asks what a pixel, a mouse or a font is.
+
+## 1. The view
+
+The world is a plane, 1 wide, in doubles. A window is $W \times H$ units (CSS pixels, points, character cells, pads). A view is $(o, z)$: the world point at the
+window's top left, and units for one world unit.
+
+$$ s = (w - o)\,z \qquad w = o + s / z $$
+
+Scale is felt as a ratio, so everything about zoom is done on $\log z$. Where an axis has a scale of its own (time across, pitch down) $z$ is a pair, and
+every formula here holds for each axis alone. A screen of one line is the same with $y$ left out.
+
+## 2. Zoom about a point
+
+The world point under $p$ stays under $p$: $\; o' = o + p\,(1/z - 1/z')$.
+
+## 3. Two fingers
+
+Fingers at $a_0, b_0$ were over world points $A, B$ and are now at $a, b$. The view has no turn in it, so with $m$ the middle of each pair:
+
+$$ z' = \frac{|b-a|}{|B-A|} \qquad o' = \frac{A+B}{2} - \frac{a+b}{2z'} $$
+
+It is always reckoned from where the gesture **began**, never from the last frame, so nothing drifts. Fingers nearer than 24 units count as 24 apart.
+
+## 4. A wheel, a knob, a key
+
+- A pinch on a trackpad: $z' = z\,e^{-0.01\,d}$, $d$ held to $\pm 50$ an event.
+- A notch of a wheel, a click of an encoder: $z' = z \cdot 1.25^{\pm1}$, eased over 150 ms. An encoder zooms about the chosen thing, or the middle.
+- Letting go while moving at $v$: the eye goes on by $v\,\tau(1-e^{-t/\tau})$, $\tau = 325$ ms, and stops when $|v|e^{-t/\tau} < 10$ units a second.
+
+## 5. Hold a rectangle
+
+For a rectangle $r$, insets $i$, and a share $k$ of the room: $z = k \min\left(\frac{W - i_l - i_r}{r_w}, \frac{H - i_t - i_b}{r_h}\right)$, and the middle of $r$ goes to the middle of the room.
+
+## 6. The way over
+
+From middle $c_0$ and width $w_0 = W/z_0$ to $c_1, w_1$, with $u = |c_1 - c_0|$ and $\rho = \sqrt2$ (van Wijk and Nuij, 2003):
+
+$$ b_i = \frac{w_1^2 - w_0^2 + (-1)^i \rho^4 u^2}{2 w_i \rho^2 u} \qquad r_i = \ln\left(\sqrt{b_i^2+1} - b_i\right) \qquad S = \frac{r_1 - r_0}{\rho} $$
+
+$$ u(s) = \frac{w_0}{\rho^2}\left(\cosh r_0 \tanh(\rho s + r_0) - \sinh r_0\right) \qquad w(s) = \frac{w_0 \cosh r_0}{\cosh(\rho s + r_0)} $$
+
+When $u < 10^{-6}\,w_0$ it is a plain zoom: $S = |\ln(w_1/w_0)|/\rho$, $w(s) = w_0 e^{\pm\rho s}$.
+
+$S$ is how far apart two views **feel**. It sets the time, $T = \operatorname{clamp}(420\,S^{0.6},\ 120,\ 1100)$ ms, and $s = S\,e(t/T)$ with $e(t) = t^2(3-2t)$.
+Two views with $S < 0.002$ are the same view.
+
+$b_1$ is a small number made from two large ones when $w_1 \gg w_0$, so $r_i$ is reckoned as $-\operatorname{asinh}(b_i)$, which is the same and is exact.
+
+## 7. As deep as you like
+
+A double has 53 bits. At a view $(o, z)$ a place on the screen is wrong by about $|o|\,z\,2^{-53}$. For a hundredth of a unit that is $z < 9\cdot10^{13}$,
+which is more than files and their letters need. For a space with no floor, the view is kept in the unit space of a chunk near the eye. Going into a node with rectangle
+$r$ (both axes in the parent's widths):
+
+$$ o' = (o - r_{xy})/r_w \qquad z' = z\,r_w $$
+
+and out again $o = o'\,r_w + r_{xy}$, $z = z'/r_w$. It is done when $z > 2^{30}$ or $z < 2^{-30}$. A renderer only gets $(r - o)z$ for each chunk, which is small, so floats of 32 bits do for it.
+
+## 8. What to draw and what to ask for
+
+A node $r$ is $e = r_w z$ wide on the screen. A thing that changes at a threshold $E$ changes in at $E$ and back at $0.86E$, so it cannot flicker at the line.
+
+- Not in the window, or $e < 1$: nothing, and nothing under it.
+- $e < 160$: far. $e \ge 160$: near, and its children are drawn.
+- **Opening** $q$ goes to 1 (near) or 0 (far) at $\pm dt/260$ ms. The face is $1 - \sigma(2q)$, what is under it $\sigma(2q-1)$, $\sigma(t)=t^2(3-2t)$ held to 0..1. One is gone before the other comes, so two names are never on each other.
+- A node that is near and whose chunk is not here is drawn far. It asks for the chunk.
+
+**The order of asking**: $\text{cost} = d / \sqrt{\text{area on the screen}}$, $d$ from the middle of the window to the node, 0 inside it. The least first, six at a time.
+
+**While flying**, chunks are asked for from the view at the **end** of the flight, then from where the eye is. What is flown over is not worth fetching.
+
+## 9. Where things go
+
+An ordered treemap (Shneiderman and Wattenberg's strips), in an order that has nothing to do with size, such as the name.
+
+- Weight: $\hat w = 2^{\operatorname{round}(2\log_2 \max(w,1))/2}$. A file has to grow by about a fifth before anything moves.
+- Fill a strip with items until the mean of $\max(w/h, h/w)$ over it would get worse with one more. Strips run across, and down when the ground is taller than wide.
+- The heading takes $\min(0.12\,r_h, 0.06\,r_w)$ of the top, and the gap between things is $0.006$ of the shorter side.
+
+**Moved** is measured: the mean of how far the middles of the things that stayed went, over the diagonal. An edit to one file must give under 0.01.
+
+A song, or anything along time, is not packed. Across is time, $x = \text{bars}$, and the rows are in their own order.
+
+## 10. Lock
+
+$R$ is where the thing is on the screen and $L$ the window less its insets. Each is reached from the other with one zoom and no sideways swim, because the map
+from $R$ to $L$ has one fixed point:
+
+$$ f = \frac{c_L w_R - c_R w_L}{w_R - w_L} \qquad w(p) = w_R^{1-p}\,w_L^{\,p} \qquad c(p) = f + (c_R - f)\,\frac{w(p)}{w_R} $$
+
+Heights the same way, each axis alone. Where $|w_R - w_L| < 10^{-3} w_L$, $c$ goes straight. The camera goes to the view where $R$ has $L$'s middle and fits in it, by the same $p$.
+
+- **Cover** $= \max(\text{seen}_w / W, \text{seen}_h / H)$, of the part in sight.
+- **The give** of a pinch out by the factor $g < 1$: scale $1 - 0.12\,(1-g)/(1-g_u)$, held at 0.88, with $g_u$ the line (0.5, or 0.35).
+- Locked, the scale is exactly 1 and the corner is on a whole unit.
+
+The states and what moves between them are in [Lock and unlock](ZUI.md#4-lock-and-unlock).
+
+## 11. Moving without a pointer
+
+For arrows, a D-pad, a screen reader or pads. From a thing with middle $c$ going in direction $\hat d$, each thing at the same depth has $\Delta = c' - c$, and the next is the one with $\Delta\cdot\hat d > 0$ and the least
+
+$$ \Delta\cdot\hat d + 2\,|\Delta - (\Delta\cdot\hat d)\hat d| $$
+
+In goes to the first child, out to the parent. A device with 8 pads shows the first 8 children; its knobs are what the locked thing says they are.
+
+## 12. What the core gives a renderer
+
+A list, back to front, in window units:
+
+| Op | Is |
+| --- | --- |
+| `rect` | x, y, w, h, corner, color, alpha |
+| `text` | x, y (baseline), size, weight, color, alpha, the words, the most room |
+| `image` | x, y, w, h, alpha, a name |
+| `clip`, `unclip` | x, y, w, h |
+
+The renderer measures its own text: the core asks for one function, the width of a string at size 1.
+
+- **WebGL, Metal**: rectangles in one instanced call, text from a distance field. With a field whose spread is $q$ texels, drawn at $k$ screen pixels a texel, alpha is $\operatorname{clamp}((d-0.5)\cdot 2qk + 0.5)$, and $2qk$ must be at least 1.
+- **Canvas, Core Graphics**: as it comes.
+- **A terminal**: units are half cells, because a cell is about twice as tall as wide. A rectangle is a block of color, and text is where it fits a row.
+- **Pads**: a rectangle is the pad under its middle.
+
+**A globe**, if it is wanted far out, is done by the renderer. It takes the window's point $s$, made to run from $-1$ to $1$, to longitude $\lambda = \pi x$ and $\sin\varphi = y$ (equal areas stay equal),
+and to the screen by $(\cos\varphi\sin\lambda, \sin\varphi)$, mixed with the flat place by $\sigma$ of the zoom. A press goes back the same way. The core knows nothing of it.

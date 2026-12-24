@@ -1,0 +1,113 @@
+// @ts-check
+// THE MATH OF THE ZOOMABLE INTERFACE (docs/ZUI-MATH.md; the numbers of the sections are its). No page, no pixels, no clock: numbers in,
+// numbers out. A port is right when it gives tests/atlas-vectors.json the same answers. GPL-3.0-or-later
+(function (root) {
+'use strict';
+/** @typedef {{ x: number, y: number, z: number }} View */
+/** @typedef {{ x: number, y: number, w: number, h: number }} Rect */
+/** @typedef {{ w: number, h: number }} Size */
+/** @typedef {{ top?: number, right?: number, bottom?: number, left?: number }} Insets */
+const RHO = Math.SQRT2, FAR = 160, BACK = 0.86, OPEN_MS = 260, TAU = 325, DEEP = 2 ** 30;
+const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, v));
+const smooth = (/** @type {number} */ t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+
+// ---- 1, 2, 3, 4: the view and the hands
+/** @param {View} v @param {number} x @param {number} y */
+const toScreen = (v, x, y) => ({ x: (x - v.x) * v.z, y: (y - v.y) * v.z });
+/** @param {View} v @param {number} x @param {number} y */
+const toWorld = (v, x, y) => ({ x: v.x + x / v.z, y: v.y + y / v.z });
+/** @param {View} v @param {Rect} r @returns {Rect} */
+const place = (v, r) => ({ x: (r.x - v.x) * v.z, y: (r.y - v.y) * v.z, w: r.w * v.z, h: r.h * v.z });
+/** the same world point stays under (px, py) @param {View} v @param {number} z @param {number} px @param {number} py @returns {View} */
+const zoomTo = (v, z, px, py) => ({ z, x: v.x + px * (1 / v.z - 1 / z), y: v.y + py * (1 / v.z - 1 / z) });
+/** two fingers, from where the gesture began: `from` is the view then. Points are [x, y] on the screen
+ * @param {View} from @param {number[]} a0 @param {number[]} b0 @param {number[]} a @param {number[]} b @param {number} [lo] @param {number} [hi] @returns {View} */
+function pinch(from, a0, b0, a, b, lo = 0, hi = Infinity) {
+  const far = (/** @type {number[]} */ p, /** @type {number[]} */ q) => Math.max(24, Math.hypot(q[0] - p[0], q[1] - p[1]));
+  const z = clamp(from.z * far(a, b) / far(a0, b0), lo, hi), m = toWorld(from, (a0[0] + b0[0]) / 2, (a0[1] + b0[1]) / 2);
+  return { z, x: m.x - (a[0] + b[0]) / 2 / z, y: m.y - (a[1] + b[1]) / 2 / z };
+}
+const wheelFactor = (/** @type {number} */ d) => Math.exp(-0.01 * clamp(d, -50, 50));
+const notch = (/** @type {number} */ n) => Math.pow(1.25, n);
+/** how far a let-go eye has gone after t ms, and whether it has stopped. v in units a second @param {number} v @param {number} t */
+const coast = (v, t) => ({ d: v * TAU / 1000 * (1 - Math.exp(-t / TAU)), done: Math.abs(v) * Math.exp(-t / TAU) < 10 });
+
+// ---- 5: hold a rectangle
+/** @param {Rect} r @param {Size} win @param {{ share?: number, insets?: Insets, lo?: number, hi?: number }} [o] @returns {View} */
+function hold(r, win, o = {}) {
+  const i = o.insets || {}, l = i.left || 0, t = i.top || 0, w = Math.max(1, win.w - l - (i.right || 0)), h = Math.max(1, win.h - t - (i.bottom || 0));
+  const z = clamp((o.share == null ? 0.9 : o.share) * Math.min(w / r.w, h / r.h), o.lo || 0, o.hi || Infinity);
+  return { z, x: r.x + r.w / 2 - (l + w / 2) / z, y: r.y + r.h / 2 - (t + h / 2) / z };
+}
+
+// ---- 6: the way over
+/** how far apart two views feel, how long the way takes, and where the eye is at t (0..1)
+ * @param {View} a @param {View} b @param {Size} win */
+function flight(a, b, win) {
+  const w0 = win.w / a.z, w1 = win.w / b.z, k = win.h / win.w, cx = a.x + w0 / 2, cy = a.y + w0 * k / 2, dx = b.x + w1 / 2 - cx, dy = b.y + w1 * k / 2 - cy, u = Math.hypot(dx, dy);
+  /** @type {(s: number) => [number, number]} how much of the way, and the width */ let at, S = 0;
+  if (u < 1e-6 * Math.min(w0, w1)) { const l = Math.log(w1 / w0); S = Math.abs(l) / RHO; at = s => [S ? s / S : 1, w0 * Math.exp(Math.sign(l) * RHO * s)]; }
+  else {
+    const r2 = RHO * RHO, r4 = r2 * r2, b0 = (w1 * w1 - w0 * w0 + r4 * u * u) / (2 * w0 * r2 * u), b1 = (w1 * w1 - w0 * w0 - r4 * u * u) / (2 * w1 * r2 * u), r0 = -Math.asinh(b0), r1 = -Math.asinh(b1);
+    S = (r1 - r0) / RHO; at = s => [w0 / r2 * (Math.cosh(r0) * Math.tanh(RHO * s + r0) - Math.sinh(r0)) / u, w0 * Math.cosh(r0) / Math.cosh(RHO * s + r0)];
+  }
+  const same = S < 0.002;
+  return { S, ms: same ? 0 : clamp(420 * Math.pow(S, 0.6), 120, 1100),
+    /** @param {number} t @returns {View} */ at(t) { if (t >= 1 || same) return { x: b.x, y: b.y, z: b.z }; if (t <= 0) return { x: a.x, y: a.y, z: a.z }; const [q, w] = at(S * smooth(t)); return { z: win.w / w, x: cx + dx * q - w / 2, y: cy + dy * q - w * k / 2 }; } };
+}
+
+// ---- 7: as deep as you like. r is in the parent's widths, both ways
+/** @param {View} v @param {Rect} r @returns {View} */
+const into = (v, r) => ({ x: (v.x - r.x) / r.w, y: (v.y - r.y) / r.w, z: v.z * r.w });
+/** @param {View} v @param {Rect} r @returns {View} */
+const outOf = (v, r) => ({ x: v.x * r.w + r.x, y: v.y * r.w + r.y, z: v.z / r.w });
+const deep = (/** @type {View} */ v) => v.z > DEEP ? 1 : v.z < 1 / DEEP ? -1 : 0;
+
+// ---- 8: what to draw, what to ask for
+/** past a line, which is nearer going back than coming @param {number} e @param {number} line @param {boolean} was */
+const past = (e, line, was) => e >= (was ? line * BACK : line);
+/** how open a thing is a moment later @param {number} q @param {boolean} near @param {number} dt */
+const opening = (q, near, dt) => near ? Math.min(1, q + dt / OPEN_MS) : Math.max(0, q - dt / OPEN_MS);
+const faceOf = (/** @type {number} */ q) => 1 - smooth(2 * q), underOf = (/** @type {number} */ q) => smooth(2 * q - 1);
+/** @param {Rect} s on the screen @param {Size} win */
+const inSight = (s, win) => s.x < win.w && s.y < win.h && s.x + s.w > 0 && s.y + s.h > 0;
+/** the least is asked for first @param {Rect} s @param {Size} win */
+function cost(s, win) { const cx = win.w / 2, cy = win.h / 2, dx = Math.max(s.x - cx, 0, cx - s.x - s.w), dy = Math.max(s.y - cy, 0, cy - s.y - s.h); return Math.hypot(dx, dy) / Math.sqrt(Math.max(1, s.w * s.h)); }
+
+// ---- 9: where things go
+const step = (/** @type {number} */ w) => Math.pow(2, Math.round(2 * Math.log2(Math.max(w, 1))) / 2);
+/** an ordered treemap in strips. The order is the caller's, and stays @param {number[]} weights @param {Rect} box @returns {Rect[]} */
+function strips(weights, box) {
+  const n = weights.length, w = weights.map(step), sum = w.reduce((a, b) => a + b, 0), k = sum ? box.w * box.h / sum : 0, down = box.h > box.w, len = down ? box.h : box.w; /** @type {Rect[]} */ const out = [];
+  // (a strip is as long as the box's longer side)
+  const bad = (/** @type {number} */ i, /** @type {number} */ j) => { let a = 0; for (let q = i; q < j; ++q) a += w[q] * k; const t = a / len; let s = 0; for (let q = i; q < j; ++q) { const l = w[q] * k / t; s += Math.max(l / t, t / l); } return s / (j - i); };
+  let at = 0;
+  for (let i = 0; i < n;) { let j = i + 1; while (j < n && bad(i, j + 1) <= bad(i, j)) ++j; let a = 0; for (let q = i; q < j; ++q) a += w[q] * k; const t = a / len; let p = 0; for (; i < j; ++i) { const l = w[i] * k / t; out.push(down ? { x: box.x + at, y: box.y + p, w: t, h: l } : { x: box.x + p, y: box.y + at, w: l, h: t }); p += l; } at += t; }
+  return out;
+}
+/** the ground inside a thing, under its heading @param {Rect} r @returns {Rect} */
+const ground = r => { const g = 0.006 * Math.min(r.w, r.h), head = Math.min(0.12 * r.h, 0.06 * r.w); return { x: r.x + g, y: r.y + head, w: r.w - 2 * g, h: r.h - head - g }; };
+/** a thing with the gap round it @param {Rect} r @param {number} g @returns {Rect} */
+const inset = (r, g) => { const q = Math.min(g, r.w * 0.1, r.h * 0.1); return { x: r.x + q, y: r.y + q, w: r.w - 2 * q, h: r.h - 2 * q }; };
+/** how much a new layout moved what stayed: 0 not at all @param {Record<string, Rect>} a @param {Record<string, Rect>} b @param {Rect} box */
+function movedBy(a, b, box) { let s = 0, n = 0; for (const id in a) if (b[id]) { s += Math.hypot(a[id].x + a[id].w / 2 - b[id].x - b[id].w / 2, a[id].y + a[id].h / 2 - b[id].y - b[id].h / 2); ++n; } return n ? s / n / Math.hypot(box.w, box.h) : 0; }
+
+// ---- 10: lock
+/** from where it is on the screen to the window, p from 0 to 1, with no swim @param {Rect} R @param {Rect} L @param {number} p @returns {Rect} */
+function between(R, L, p) {
+  const axis = (/** @type {number} */ x0, /** @type {number} */ w0, /** @type {number} */ x1, /** @type {number} */ w1) => { const c0 = x0 + w0 / 2, c1 = x1 + w1 / 2, w = w0 * Math.pow(w1 / w0, p); if (Math.abs(w0 - w1) < 1e-3 * w1) return [c0 + (c1 - c0) * p - w / 2, w]; const f = (c1 * w0 - c0 * w1) / (w0 - w1); return [f + (c0 - f) * w / w0 - w / 2, w]; };
+  const [x, w] = axis(R.x, R.w, L.x, L.w), [y, h] = axis(R.y, R.h, L.y, L.h); return { x, y, w, h };
+}
+/** how much of the window a thing takes, of what is in sight @param {Rect} s @param {Size} win */
+const cover = (s, win) => inSight(s, win) ? Math.max((Math.min(win.w, s.x + s.w) - Math.max(0, s.x)) / win.w, (Math.min(win.h, s.y + s.h) - Math.max(0, s.y)) / win.h) : 0;
+/** how much smaller a locked thing is while it is pulled @param {number} f the gesture's scale so far @param {number} line */
+const give = (f, line) => f >= 1 ? 1 : 1 - 0.12 * Math.min(1, (1 - f) / (1 - line));
+
+// ---- 11: without a pointer
+/** the next thing that way, or -1 @param {Rect} from @param {Rect[]} all @param {number} dx @param {number} dy */
+function nextTo(from, all, dx, dy) { const cx = from.x + from.w / 2, cy = from.y + from.h / 2; let best = -1, least = Infinity; all.forEach((r, i) => { const x = r.x + r.w / 2 - cx, y = r.y + r.h / 2 - cy, along = x * dx + y * dy; if (along <= 1e-9 * Math.max(from.w, from.h)) return; const c = along + 2 * Math.hypot(x - along * dx, y - along * dy); if (c < least) { least = c; best = i; } }); return best; }
+
+const api = { FAR, BACK, clamp, smooth, toScreen, toWorld, place, zoomTo, pinch, wheelFactor, notch, coast, hold, flight, into, outOf, deep, past, opening, faceOf, underOf, inSight, cost, step, strips, ground, inset, movedBy, between, cover, give, nextTo };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+/** @type {any} */ (root).S88AtlasMath = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
