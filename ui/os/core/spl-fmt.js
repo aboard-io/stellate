@@ -15,6 +15,9 @@
   const MID_KW = new Set(['else', 'elif']);
   const BIN_OPS = new Set(['+', '*', '/', '%', '==', '!=', '<', '<=', '>', '>=', '??', '|', '=>', '->']);
   const UNARY_PREV = new Set([',', ':', '=', '(', '[', '{', '?', '|', '..', '..=', '=>', '==', '!=', '<', '<=', '>', '>=', '+', '-', '*', '/', '%', '??', '...']);
+  // the words of an EXPECT line that a value comes after (docs/SPL-TESTS.md)
+  const EXPECT_KW = new Set(['expect', 'is', 'near', 'within', 'between', 'has', 'plays', 'every', 'fails',
+    'changes']);
   const UNARY_PREV_KW = new Set(['return', 'say', 'fail', 'if', 'elif', 'while', 'in', 'and', 'or', 'not', 'let', 'for']);
   const RE_TOK = /f"(?:\\.|[^"\\])*"|"(?:\\.|[^"\\])*"|==|!=|<=|>=|\?\?|\?\.|\.\.\.|\.\.=|\.\.|=>|->|(\d+(?:\.(?!\.)\d*)?|\.\d+)(?:e[+-]?\d+)?|[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*|\.[A-Za-z_][A-Za-z0-9_]*|[-+*/%<>()=,\[\]{}:?|]/iy;
 
@@ -85,9 +88,12 @@
   function joinTokens(toks, isCmdLine, startParenDepth) {
     if (!toks.length) return '';
     let out = '', parenDepth = startParenDepth, ternDepth = 0;
+    // (HAS straight after EXPECT is the function, not the word)
+    const afterExpectWord = (/** @type {number} */ idx) => toks[0].text === 'expect' && parenDepth === 0
+      && EXPECT_KW.has(toks[idx - 1]?.text) && (idx === 1 || idx > 2);
     const isUnary = (/** @type {number} */ idx) => {
       const prev = idx > 0 ? toks[idx - 1] : null;
-      if (!prev) return true;
+      if (!prev || afterExpectWord(idx)) return true;
       if (prev.kind === 'op' && UNARY_PREV.has(prev.text)) return true;
       if (prev.kind === 'id' && UNARY_PREV_KW.has(prev.text)) return true;
       return false;
@@ -103,6 +109,8 @@
       if (t.kind === 'op' && t.text === '(') {
         if (prev && !(prev.kind === 'id' || prev.kind === 'dot' || (prev.kind === 'op' && ')]'.includes(prev.text)) || (prev.kind === 'op' && prev.text === '('))) {
           out += ' ';
+        } else if (afterExpectWord(i)) {
+          out += ' ';
         } else if (prev && prev.kind === 'id' && new Set(['if', 'elif', 'while', 'for', 'repeat', 'return', 'say', 'fail', 'and', 'or', 'not', 'in']).has(prev.text)) {
           out += ' ';
         }
@@ -117,6 +125,8 @@
       }
       if (t.kind === 'op' && t.text === '[') {
         if (prev && !(prev.kind === 'id' || prev.kind === 'dot' || (prev.kind === 'op' && ')]('.includes(prev.text)) || (prev.kind === 'op' && prev.text === '['))) {
+          out += ' ';
+        } else if (afterExpectWord(i)) {
           out += ' ';
         } else if (prev && prev.kind === 'id' && new Set(['if', 'elif', 'while', 'for', 'repeat', 'return', 'say', 'fail', 'and', 'or', 'not', 'in', 'let']).has(prev.text)) {
           out += ' ';

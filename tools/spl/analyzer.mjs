@@ -168,6 +168,7 @@ export function loadProjectContext(rootDir) {
 
 /** Detect script kind from AST & metadata. */
 export function detectKind(ast, filePath = '') {
+  if (/\.test\.spl$/.test(filePath)) return 'script';
   const uses = new Set(ast.body.filter(s => s.kind === 'UseStmt').map(s => s.lib));
   const blocks = ast.body.filter(s => s.kind === 'DomainBlock');
   if (blocks.some(b => b.blockKind === 'effect')) return 'effect';
@@ -178,6 +179,16 @@ export function detectKind(ast, filePath = '') {
   if (uses.has('studio')) return 'loop-studio';
   if (filePath.includes('/libraries/')) return 'library';
   return 'script';
+}
+
+/** the functions a test is given, read from where they are made: sound, any_int ... @param {string} rootDir */
+function testWords(rootDir) {
+  const words = [];
+  for (const f of ['ui/os/core/spl-test.js', 'ui/os/app/spl-test.js']) {
+    const src = fs.readFileSync(path.join(rootDir, f), 'utf8');
+    for (const m of src.matchAll(/^    (\w+): (?:\{\s*\.\.\.)?native\(/gm)) words.push(m[1]);
+  }
+  return words;
 }
 
 /**
@@ -226,6 +237,8 @@ export function analyze(source, { rootDir, filePath = '' }) {
     }
     if (st.kind === 'DefStmt' && st.name) topScope.add(st.name);
   }
+  // A file with tests in it has the words that only a test has
+  if (ast.body.some(st => st.kind === 'TestStmt')) for (const w of testWords(rootDir)) topScope.add(w);
   // Studio rooms can read injected globals `genre` and `form`
   if (kind === 'studio') { topScope.add('genre'); topScope.add('form'); }
 
@@ -315,6 +328,20 @@ export function analyze(source, { rootDir, filePath = '' }) {
         case 'WhileStmt':
           walkExpr(s.cond, scopes, inEffect, loopDepth);
           walkStmts(s.body, [...scopes, new Set()], inEffect, loopDepth + 1);
+          break;
+        case 'TestStmt': {
+          const sc = new Set();
+          for (const v of s.vars) {
+            walkExpr(v.of, [...scopes, sc], inEffect, loopDepth);
+            sc.add(v.name);
+          }
+          walkStmts(s.body, [...scopes, sc], false, 0);
+          break;
+        }
+        case 'ExpectStmt':
+          if (s.act) walkStmts([s.act], scopes, inEffect, loopDepth);
+          walkExpr(s.of, scopes, inEffect, loopDepth);
+          for (const w of s.wanted) walkExpr(w, scopes, inEffect, loopDepth);
           break;
         case 'DefStmt': {
           const sc = new Set(s.params);

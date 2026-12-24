@@ -657,7 +657,9 @@
     for (let n = from; n < lines.length; ++n) {
       // (its strings emptied and its comment gone, so a word or a bracket in them counts for nothing)
       const code = lines[n].replace(/"(?:\\.|[^"\\])*"/g, '""').replace(/#.*$/, '');
-      if (!open && /^\s*end\s*$/.test(code)) {
+      // (END alone on a line is never inside a bracket: one left open before it is a mistake for the test to tell)
+      if (/^\s*end\s*$/.test(code)) {
+        open = 0;
         if (raw) raw = false;
         else if (depth === 0) return n;
         else --depth;
@@ -807,17 +809,21 @@
         // An open bracket continues an expression on the next line.
         const open = /** @type {{open:string,close:string,line:number}[]} */ ([]);
         brackets(tk,line,open);
-        if (open.length) tk=tk.slice();
-        while (open.length) {
+        // (and so does a comma at the end of a test's first line: for a in ..., / b in ...)
+        const more = () => tk[0]?.v === 'test' && tk[1]?.t === 'str'
+          && tk.at(-1)?.t === 'op' && tk.at(-1)?.v === ',';
+        if (open.length || more()) tk=tk.slice();
+        while (open.length || more()) {
           if (++n >= lines.length) {
+            if (!open.length) throw spErr(line, 'TEST "NAME" FOR X IN XS, AND WHAT AFTER THE COMMA?');
             const last=open[open.length-1];
             return {ok:false,line:last.line, continuation:line, error:'Add '+last.close+' to close '+last.open};
           }
-          const more = tokens(lines[n], n + 1);
-          brackets(more,n+1,open);
+          const next = tokens(lines[n], n + 1);
+          brackets(next,n+1,open);
           // Tokens are cached by line text. Only the parser's private
           // continuation tokens can carry a physical source position.
-          for (const token of more) tk.push({...token,line:n+1});
+          for (const token of next) tk.push({...token,line:n+1});
         }
         if (!tk.length) continue;
         const top = stack[stack.length - 1], add = (/** @type {any} */ s) => { s.line = line; top.body.push(s); return s; };
