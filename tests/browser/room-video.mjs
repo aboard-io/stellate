@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { chromium, home } from './site.mjs';
 import { room, whole } from './room.mjs';
 
+const REEL = 'openroad'; // a clip of the library that has a sound
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const errors = [];
 const shot = async (p, name) => {
@@ -330,6 +331,268 @@ try {
   assert.equal(await steps(p), start);
   assert.equal(await p.evaluate(() => !!window.S88.song.film), false);
   await p.page.close();
+
+  // What goes wrong between two events: a drag that is cut short, a page drawn while a hand is on it, a film not open yet.
+  const r = await room(browser, 'room:video', { errors, viewport: { width: 1440, height: 900 } });
+  await r.waitForFunction(() => document.querySelectorAll('.v-card').length > 1);
+  const ed = k => r.locator('[data-k="ed.' + k + '"]');
+  const mouse = r.page.mouse;
+  /** a film of these scenes, each {bars, things: [[what, its settings]]}, with the first thing of a scene chosen */
+  const show = (scenes, scene = 0) =>
+    r.evaluate(([list, i]) => {
+      const { S88C: C, S88VideoPictures: VP, S88Video: V } = window;
+      const objects = l => (l || []).map(([what, set]) => ({ ...VP.make(what), ...set }));
+      const film = { scenes: list.map((x, k) => ({ ...V.project().scenes[0], id: '', layers: [{}, {}, {}, {}],
+        trans: { mode: 'CUT', beats: 1 }, name: 'SCENE ' + (k + 1), bars: x.bars || 4, objects: objects(x.things) })) };
+      C.exec('film.load', { film });
+      VP.refresh();
+      V.act({ do: 'video_pick', scene: i, id: V.project().scenes[i].objects[0]?.id });
+      window.S88Surface.page.g.paint();
+    }, [scenes, scene]).then(() => r.page.waitForTimeout(150));
+  const thing = (i = 0, k = 0) => r.evaluate(([a, b]) => window.S88Video.project().scenes[a].objects[b], [i, k]);
+  // (measured in one go: a box asked for in two steps can be of a control that was just drawn again)
+  const middle = what => what.evaluate(e => {
+    const b = e.getBoundingClientRect();
+    return [b.x + b.width / 2, b.y + b.height / 2];
+  });
+  const says = () => r.page.locator('.say').textContent();
+  const still = { x: 50, y: 50, w: 40, h: 30, scale: 100, rot: 0, rx: 0, ry: 0, opacity: 100 };
+  const word = set => ['TEXT:CHROME', { layer: 0, at: 0, len: 4, text: 'HELLO', start: still, end: still, ...set }];
+  const reel = set => ['CLIP:' + REEL, { layer: 3, at: 0, len: 0, loop: 'LOOP', ...set }];
+  const turned = tab => r.locator('[data-k="Settings:' + tab + '"]').click();
+  const CHECKS = {
+    'Escape in a drag lets go of it': async () => {
+      const held = { clip: () => r.locator('.v-clip.on'), ruler: () => ed('ruler'),
+        picture: () => r.locator('.v-stage'), dial: () => ed('tbeats') };
+      for (const [name, what] of Object.entries(held)) {
+        await show([{ things: [word()] }, {}]);
+        if (name === 'dial') {
+          await r.evaluate(() => window.S88DawVideo.run('film.change', { i: 1, set: { mode: 'IRIS IN' } }));
+          await ed('seam1').click();
+        }
+        const [x, y] = await middle(what());
+        await mouse.move(x, y);
+        await mouse.down();
+        await mouse.move(x + 30, y);
+        await r.page.keyboard.press('Escape');
+        await r.page.locator('.room').waitFor({ state: 'detached' });
+        await mouse.move(x + 60, y);
+        const stuck = await r.evaluate(() => window.S88Plain.dragging);
+        await mouse.up();
+        await r.evaluate(() => { window.S88Plain.dragging = false; });
+        await r.enter('room:video');
+        assert.equal(!!stuck, false, name);
+      }
+    },
+    'a shelf that comes late leaves Find alone': async () => {
+      await r.out();
+      await r.evaluate(() => {
+        const VP = window.S88VideoPictures, things = VP.things;
+        VP.things = () => new Promise(ok => { window.shelfComes = () => { VP.things = things; ok(things()); }; });
+      });
+      await r.enter('room:video');
+      await show([{ things: [word()] }]);
+      await ed('find').click();
+      await r.page.keyboard.type('sp');
+      await r.evaluate(() => window.shelfComes());
+      await r.waitForFunction(() => document.querySelectorAll('[data-k="ed.shelf"] option').length > 2);
+      await r.page.keyboard.type('las');
+      assert.equal(await ed('find').inputValue(), 'splas');
+      assert.equal(await r.locator('.v-card').count(), 1, 'and it looks on the shelf that came');
+      await r.page.keyboard.press('Backspace');
+      assert.ok(await thing(), 'the clip is still there');
+      await ed('find').fill('');
+    },
+    'a press on empty bars ends the typing': async () => {
+      await show([{ things: [word()] }]);
+      await ed('It says').fill('Typed');
+      const rows = await r.locator('.v-rows').boundingBox();
+      await mouse.click(rows.x + 76 + 200, rows.y + rows.height - 10);
+      await r.page.waitForTimeout(150);
+      assert.equal((await thing()).text, 'Typed');
+      assert.equal(await r.locator('.v-what').textContent(), 'Choose a clip');
+      assert.equal(await ed('It says').count(), 0, 'its settings go with it');
+    },
+    'a short section keeps what a long one has': async () => {
+      await r.evaluate(() => {
+        const { S88Ops: O, S88Doc: Doc, S88C: C, S88: M } = window;
+        if (!M.song.sections.length) C.exec('section.append', { i: 0 });
+        C.exec('section.ghost', { k: 0 });
+        Doc.dispatch([4, 8].flatMap((bars, i) =>
+          [O.set(['sections', i, 'bars'], bars), O.set(['sections', i, 'repeat'], 1)]));
+      });
+      await show([{ things: [word({ at: 14 }), word({ at: 20, layer: 1 })] }]);
+      await r.evaluate(() => {
+        window.S88C.exec('film.link', {});
+        const V = window.S88Video;
+        window.S88VideoPictures.refresh();
+        V.act({ do: 'video_pick', scene: 0, id: V.project().scenes[0].objects[0].id });
+        window.S88Surface.page.g.paint();
+      });
+      await r.page.waitForTimeout(150);
+      const drawn = i => r.locator('.v-clip[data-k^="ed.clip.' + i + '."]').count();
+      assert.deepEqual([await drawn(0), await drawn(1)], [1, 2], 'nothing drawn past the end of the first');
+      await turned('blend');
+      await ed('Layer').selectOption({ index: 2 });
+      const o = await thing(1);
+      assert.deepEqual([o.at, o.len, o.layer], [14, 4, 2]);
+    },
+    'From leaves To alone while a film opens': async () => {
+      await show([{ things: [reel({ from: 1, to: 3, secs: 5 })] }]);
+      await r.evaluate(async ref => {
+        const film = window.S88Footage.film(ref);
+        await film.opened;
+        window.wasFilm = [film.state, film.secs];
+        [film.state, film.secs] = ['opening', 1];
+        window.S88Surface.page.g.paint();
+      }, REEL);
+      await r.page.waitForTimeout(150);
+      await turned('cut');
+      try {
+        assert.equal(await ed('to').getAttribute('aria-valuenow'), '3');
+        await ed('from').press('ArrowRight');
+      } finally {
+        await r.evaluate(ref => {
+          const film = window.S88Footage.film(ref);
+          [film.state, film.secs] = window.wasFilm;
+        }, REEL);
+      }
+      const o = await thing();
+      assert.ok(o.from > 1);
+      assert.equal(o.to, 3);
+    },
+    'Later key stays on the clip': async () => {
+      const keys = [0, 4, 8].map(at => ({ at, ...still }));
+      await show([{ things: [word({ len: 8, keys })] }, {}]);
+      await turned('motion');
+      await ed('ruler').press('Home');
+      await ed('Later key').click();
+      await ed('Later key').click();
+      assert.equal(await r.locator('.v-clock').textContent(), 'Bar 2.4');
+      assert.equal(await ed('Take key away').count(), 1, 'and on its key');
+      await ed('x').press('ArrowRight');
+      assert.deepEqual((await thing()).keys.map(k => k.at), [0, 4, 8]);
+    },
+    'a clip held is not drawn again under the hand': async () => {
+      await show([{ things: [word()] }]);
+      const clip = await r.locator('.v-clip.on').elementHandle();
+      const send = type => clip.evaluate((el, t) => el.dispatchEvent(new PointerEvent(t, {
+        bubbles: true, isPrimary: true, pointerId: 23, pointerType: 'touch', clientX: 120, clientY: 30,
+      })), type);
+      await send('pointerdown');
+      await r.evaluate(() => window.S88Surface.page.g.paint());
+      await r.page.waitForTimeout(450);
+      assert.deepEqual(await clip.evaluate(e => [e.isConnected, e.classList.contains('held')]), [true, true]);
+      await send('pointercancel');
+      assert.equal(await clip.evaluate(e => e.isConnected), false, 'it is drawn when let go');
+    },
+    'a sound that will not go in leaves Redo': async () => {
+      await show([{ things: [reel()] }]);
+      await r.evaluate(() => {
+        const C = window.S88C, exec = C.exec;
+        exec('film.set', { i: 0, set: { bars: 8 } });
+        exec('edit.undo');
+        window.wasExec = exec;
+        C.exec = (id, ...a) => (id === 'clip.add' ? false : exec(id, ...a));
+      });
+      const now = () => r.evaluate(() => [window.S88.song.tracks.length, window.S88Doc.history.length,
+        window.S88Doc.future.map(x => x.label)]);
+      const had = await now();
+      await turned('sound');
+      try {
+        await ed('Put its sound in the song').click();
+        await r.page.locator('.say', { hasText: 'Could not add' }).waitFor({ timeout: 20000 });
+      } finally {
+        await r.evaluate(() => { window.S88C.exec = window.wasExec; });
+      }
+      assert.deepEqual(await now(), had);
+    },
+    'its sound waits as its picture does': async () => {
+      await show([{ bars: 32, things: [reel({ loop: 'HOLD', skip: -2, to: 999 })] }]);
+      await turned('sound');
+      const n = await r.evaluate(() => window.S88.song.tracks.length);
+      await ed('Put its sound in the song').click();
+      await r.waitForFunction(k => window.S88.song.tracks.length > k, n, { timeout: 20000 });
+      const [at, secs, long, bpm] = await r.evaluate(ref => {
+        const s = window.S88.song, c = s.tracks.at(-1).clips[0];
+        return [c.at, c.len / window.S88Takes.info(c.media).rate, window.S88Footage.film(ref).secs, s.bpm];
+      }, REEL);
+      assert.ok(Math.abs(at - 2 * bpm / 15) < 0.01, 'two seconds in: step ' + at);
+      assert.ok(Math.abs(secs - long) < 0.01, 'no longer than the film: ' + secs);
+    },
+    'a film with no file says so': async () => {
+      await show([{ things: [reel()] }]);
+      await turned('sound');
+      await r.evaluate(() => {
+        const F = window.S88Footage, blobOf = F.blobOf;
+        F.blobOf = async () => { F.blobOf = blobOf; return null; };
+      });
+      await ed('Put its sound in the song').click();
+      await r.page.waitForTimeout(300);
+      assert.match(await says(), /This film is not here/);
+    },
+    'the clip chosen outside is the one that opens': async () => {
+      await show([{ things: [word()] }, {}]);
+      await ed('seam1').click();
+      await r.out();
+      await r.evaluate(() => {
+        const V = window.S88Video;
+        V.act({ do: 'video_pick', scene: 0, id: V.project().scenes[0].objects[0].id });
+      });
+      await r.enter('room:video');
+      assert.equal(await ed('Split').isDisabled(), false);
+      assert.notEqual(await r.locator('.v-what').textContent(), 'Choose a clip');
+    },
+    'the picture gives a hand only what is seen': async () => {
+      const chosen = () => r.locator('.v-clip.on').count();
+      const [x, y] = await middle(r.locator('.v-stage'));
+      await show([{ things: [word({ at: 8 })] }]);
+      await ed('ruler').press('Home');
+      await mouse.click(x, y);
+      assert.equal(await chosen(), 0, 'not yet there');
+      await show([{ things: [word()] }]);
+      await mouse.click(x, y);
+      assert.equal(await chosen(), 1, 'there');
+      await r.evaluate(() => window.S88C.exec('film.layer', { i: 0, layer: 0, on: false }));
+      await mouse.click(x, y);
+      assert.equal(await chosen(), 0, 'on a hidden layer');
+    },
+    'dragged back, it is where it was': async () => {
+      await show([{ things: [word()] }]);
+      await ed('ruler').press('Home');
+      const [x, y] = await middle(r.locator('.v-stage'));
+      await mouse.move(x, y);
+      await mouse.down();
+      await mouse.move(x + 80, y);
+      await mouse.move(x, y);
+      await mouse.up();
+      assert.equal((await thing()).start.x, 50);
+    },
+    'the picture has the words sung': async () => {
+      await show([{ things: [word()] }]);
+      const got = await r.evaluate(async () => {
+        const { S88VideoEngine: VE, S88Video: V } = window, { renderFrame } = VE, { lyrics } = V;
+        let seen = null;
+        V.lyrics = () => ({ hasLyrics: true, curLine: 'LA LA', nextLine: '', activeWordIdx: 0 });
+        VE.renderFrame = (p, o, ...more) => { seen = o; return renderFrame(p, o, ...more); };
+        window.S88Surface.page.g.paint();
+        await new Promise(ok => setTimeout(ok, 400));
+        Object.assign(VE, { renderFrame });
+        Object.assign(V, { lyrics });
+        return [seen.lyrics?.curLine, !!seen.audio.cv];
+      });
+      assert.deepEqual(got, ['LA LA', true]);
+    },
+  };
+  for (const [name, check] of Object.entries(CHECKS)) {
+    try {
+      await check();
+    } catch (e) {
+      e.message = name + ': ' + e.message;
+      throw e;
+    }
+  }
+  await r.page.close();
 
   // a film dropped on the song opens the editor with it
   const d = await browser.newPage({ viewport: { width: 1200, height: 800 } });

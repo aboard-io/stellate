@@ -467,14 +467,17 @@
           const o = l[k],
             all = beatsOf(c.s, a),
             w = span(o, all);
+          // Sections of different lengths can share a scene, and this one may not reach the clip's end. Its own length is kept.
+          const own = o.len > 0 ? clamp(Number(o.len) || LEAST, LEAST, all) : w.len;
           // (a layer is a stack: words lie over the picture they are about. So a place that is taken is no reason to refuse, or to
           // cut what is moved. It keeps its length, and stops at the scene's edge)
           if (a.layer != null) o.layer = a.layer;
+          if (a.at == null && a.len == null) return;
           const wide = a.len != null ? (a.len > 0 ? clamp(a.len, LEAST, all) : 0) : 0;
           const to = a.at != null ? snapped(a.at, a.snap) : w.at;
           // what lasts to the end of the scene goes on doing so, unless it is moved earlier
           const whole = a.len != null ? a.len <= 0 : w.whole && to >= w.at;
-          const len = wide || w.len;
+          const len = wide || own;
           const at = clamp(to, 0, whole ? all - LEAST : all - len);
           const effLen = whole ? all - at : len;
           o.at = round(at);

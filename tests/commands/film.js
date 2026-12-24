@@ -2,7 +2,7 @@
 // with its pictures in the scenes and its changes in the sections. Each edit is one step of undo.
 'use strict';
 module.exports = (H, assert) => {
-  const T = {}, M = H.M, V = H.V, C = window.S88C, Doc = window.S88Doc;
+  const T = {}, M = H.M, V = H.V, C = window.S88C, A = window.S88App, Doc = window.S88Doc;
   const film = () => /** @type {any} */ (M.song).film, one = (id, a, look) => { const was = JSON.stringify(M.song); assert.notStrictEqual(C.exec(id, a), false, id + ' runs'); if (look) look(); Doc.undo(); assert.strictEqual(JSON.stringify(M.song), was, id + ' is one step of undo'); Doc.redo(); };
   const words = { kind: 'TEXT', name: 'Words', text: 'HELLO', layer: 0, start: { x: 50, y: 50, w: 40 }, end: { x: 50, y: 50, w: 40 } };
   T['film: a strip of its own: scenes and the things in them'] = async () => {
@@ -22,6 +22,11 @@ module.exports = (H, assert) => {
       one('film.add', { i: 0 }, () => assert.strictEqual(film().scenes.length, 2));
       one('film.set', { i: 1, set: { name: 'TWO', bars: 99, bg: '#000000' } }, () => assert.deepStrictEqual([film().scenes[1].name, film().scenes[1].bars], ['TWO', 32]));
       one('film.change', { i: 1, set: { mode: 'IRIS IN' } }, () => assert.strictEqual(film().scenes[1].trans.mode, 'IRIS IN'));
+      const trans = () => film().scenes[1].trans;
+      one('film.change', { i: 1, set: { mode: 'jpeg-collapse', set: { floor: 8, passes: 2 } } }, () => assert.deepStrictEqual(trans().set, { floor: 8, passes: 2 }));
+      one('film.change', { i: 1, set: { set: { floor: 9 } } }, () => assert.deepStrictEqual(trans().set, { floor: 9, passes: 2 }, 'one of a wipe\'s settings leaves the others'));
+      one('film.change', { i: 1, set: { mode: 'dc-flood' } }, () => assert.strictEqual('set' in trans(), false, 'another wipe does not get them'));
+      for (const set of [null, [], 'x', { floor: NaN }, { floor: {} }]) assert(!C.when('film.change', { i: 1, set: { set } }), 'no settings: ' + JSON.stringify(set));
       one('film.move', { i: 1, to: 0 }, () => assert.strictEqual(film().scenes[0].name, 'TWO'));
       one('film.dup', { i: 1 }, () => { const l = film().scenes; assert.strictEqual(l.length, 3); assert.notStrictEqual(l[2].id, l[1].id); assert.notStrictEqual(l[2].objects[0].id, l[1].objects[0].id); });
       one('film.remove', { i: 2 }, () => assert.strictEqual(film().scenes.length, 2));
@@ -42,6 +47,20 @@ module.exports = (H, assert) => {
       one('film.set', { i: 0, set: { name: 'CHORUS' } }, () => assert.strictEqual(S().scenes[k].name, 'CHORUS'));
       one('film.add', { i: 0 }, () => { assert.strictEqual(S().sections.length, n + 1); assert.notStrictEqual(S().sections[1].scene, S().sections[0].scene); });
       assert(!C.when('film.dup', { i: 0 }) && /section/.test(C.whyNot('film.dup', { i: 0 })), 'its order is the arrangement\'s');
+    } finally { Doc.load(start); }
+  };
+  T['film: a clip a short section shows a part of keeps its length'] = async () => {
+    const start = V.clone(M.song), S = () => /** @type {any} */ (M.song);
+    try {
+      await C.exec('song.init', {}, { confirmed: true });
+      if (!S().sections.length) C.exec('section.append', { i: 0 });
+      C.exec('section.ghost', { k: 0 });
+      const O = window.S88Ops; // two sections with one scene, the second twice as long
+      Doc.dispatch([O.set(['sections', 0, 'bars'], 4), O.set(['sections', 0, 'repeat'], 1), O.set(['sections', 1, 'bars'], 8), O.set(['sections', 1, 'repeat'], 1)]);
+      C.exec('film.link', { film: { scenes: [{ name: 'A', objects: [{ ...words, at: 14, len: 4 }] }] } });
+      const o = () => A.film.shotAt(S(), 1).objects[0];
+      one('film.place', { i: 0, id: 0, layer: 2 }, () => assert.deepStrictEqual([o().at, o().len, o().layer], [14, 4, 2]));
+      one('film.place', { i: 0, id: 0, at: 4 }, () => assert.deepStrictEqual([o().at, o().len], [4, 4]));
     } finally { Doc.load(start); }
   };
   return T;
