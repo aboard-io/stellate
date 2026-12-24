@@ -431,7 +431,7 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
   function showTyping() {
     const names = Array.from(typing.keys()).map(who);
     tip.textContent = tab === 'Chat' && names.length ? names.join(', ') + ' typing…'
-      : '⌘ Enter or Ctrl Enter to send';
+      : matchMedia('(pointer: coarse)').matches ? '' : '⌘ Enter or Ctrl Enter to send';
   }
   function written() {
     const text = input.value;

@@ -486,3 +486,24 @@
     padding-top: 0;
   }
 }
+
+/* On a phone a number stands with the other values, and one line is in the middle of its row. */
+.dv.dv-narrow td > button.dv-number {
+  text-align: left;
+}
+.dv-narrow td > button {
+  align-content: center;
+}
+.dv-narrow .dv-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .3em;
+  width: fit-content;
+}
+/* More below fades, and is never cut through a line; at the end the room below it is what fades. */
+.dv-narrow .dv-facts:not(:empty) {
+  max-height: 7.4em;
+  padding-bottom: 1.4em;
+  mask-image: linear-gradient(#000 calc(100% - 1.4em), #0000);
+}
