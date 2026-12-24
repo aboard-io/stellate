@@ -24,7 +24,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
     const int n = blk.n;
     const Patch& P = engine.patchOf(v);
     const Algo A = algoOf(P);
-    float* outL = engine.voiceOut != nullptr ? engine.voiceOut : &engine.trackBuf[size_t(v.t * 2 * engine.maxBlock)]; // (a split pad: its own strip, section 35)
+    float* outL = engine.currentVoiceOut() != nullptr ? engine.currentVoiceOut() : &engine.trackBuf[size_t(v.t * 2 * engine.maxBlock)]; // (a split pad: its own strip, section 35)
     float* outR = outL + engine.maxBlock;
     float* outv = v.outv;
     const float* opLv = blk.opLv;
@@ -48,13 +48,13 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
     const bool cOn = v.chip.on && P.chip.on;
     for (int k = 0; k < numOps; ++k) chipOp[k] = blk.program[k] == K::Chip;
     const bool console = cOn && P.chip.mix == CM_CONSOLE && (chipOp[0] || chipOp[1] || chipOp[2] || chipOp[3]);
-    const bool onBus = console && engine.voiceOut == nullptr && engine.cur->song.tracks[size_t(v.t)].console; // (63.1: the CONSOLE bus)
+    const bool onBus = console && engine.currentVoiceOut() == nullptr && engine.cur->song.tracks[size_t(v.t)].console; // (63.1: the CONSOLE bus)
     material::Body body;
     if (P.body.on) body.prepare(P.body, blk.baseHz, engine.sr);
     auto& plate=engine.trk[size_t(v.t)].stringBody;
     float notch[4]={}, opW[4]={};
     int stringKind[4]={};
-    const bool woodSend = engine.voiceOut == nullptr && v.pad < 0 && Engine::woodOps(P) == 2;
+    const bool woodSend = engine.currentVoiceOut() == nullptr && v.pad < 0 && Engine::woodOps(P) == 2;
     if(plate.family)for(int k=0;k<4;k++){
         const Op& ok=P.ops[size_t(k)];
         stringKind[k]=strings::Body::profile(P,ok);
@@ -72,7 +72,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
             mic.prepare(P,type,P.ops[k].wave,v.note,float(engine.sr));
     }
     // (RackOuts.h) the AUX OUTs of the rack this voice plays that go to a GROUP: a bit each, and the voice's part of their buses
-    const int auxGo = engine.voiceOut == nullptr && v.pad < 0 ? engine.auxRoute[v.t] : 0;
+    const int auxGo = engine.currentVoiceOut() == nullptr && v.pad < 0 ? engine.auxRoute[v.t] : 0;
     RackOuts::Voice* av = auxGo ? engine.auxVoice(v) : nullptr;
     RackOuts* auxBus = av ? engine.rackOuts[v.t].get() : nullptr;
     if (av && av->on) for (int k = 0; k < 4; ++k) if (blk.program[k] == K::LiveTable) for (Juice& q : av->juice) q.set(engine.cur->song.waveJuice[size_t(P.ops[size_t(k)].liveProg)], float(engine.sr));
@@ -358,7 +358,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                     const bool grand=o.type==OP_PIANO;
                     const float action=grand && s.kind.tick && !ring && !n9MatAny
                         ? piano::actionTap(s.pl.buf)*rsign : 0.f;
-                    if (grand && P.micPair && !o.out && !engine.voiceOut)
+                    if (grand && P.micPair && !o.out && !engine.currentVoiceOut())
                         engine.bridgeBuf[size_t(v.t*engine.maxBlock+i+j)] += outm*vlev*.3f*(v.fadeStep>0?v.fade:1.f);
                     s.capture.tick(mono,action,grand,ol,or_);
                     ol*=lv2*(1-opPan[k]); or_*=lv2*(1+opPan[k]);
@@ -373,7 +373,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                     ol = or_ = 0;
                 }
                 // an operator that goes to a GROUP by itself (Engine::mixOps)
-                if (o.out > 0 && o.out <= engine.cur->song.nGroups && engine.voiceOut == nullptr && ((engine.opRoute[v.t] >> (o.out - 1)) & 1)) {
+                if (o.out > 0 && o.out <= engine.cur->song.nGroups && engine.currentVoiceOut() == nullptr && ((engine.opRoute[v.t] >> (o.out - 1)) & 1)) {
                     const float sg = vlev * 0.3f * (v.fadeStep > 0 ? v.fade : 1.f);
                     float* gL = engine.opSide(v.t, o.out - 1);
                     const int gix = i + j;

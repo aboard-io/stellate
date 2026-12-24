@@ -53,6 +53,7 @@ add_custom_command(OUTPUT ${S88_UNIT_LIST}.new BYPRODUCTS ${S88_UNIT_LIST}
   DEPENDS ${S88_UNIT_SOURCES} ${CMAKE_SOURCE_DIR}/tools/units.cmake VERBATIM)
 set_source_files_properties(src/stellate88/Unit.cpp PROPERTIES INCLUDE_DIRECTORIES ${CMAKE_BINARY_DIR}/units OBJECT_DEPENDS "${S88_UNIT_LIST}.new;${S88_UNIT_LIST}")
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Guitar.cpp) # GUITAR, the modelled guitars (docs/GUITAR.md)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/IoMatrix.cpp src/stellate88/AudioGraph.cpp) # Multi-bus I/O matrix & lock-free DAG engine
 # Only the Surge adapter needs C++20 concepts.
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Scala.cpp)
 set_source_files_properties(src/stellate88/Scala.cpp PROPERTIES
@@ -162,8 +163,9 @@ enable_testing()
 # STELLATE 88: an imaginary 1986 groovebox (src/stellate88, ui/)
 # =============================================================================
 # The engine is plain C++17 with no JUCE, so it can run headless (and in WebAssembly).
+find_package(Threads REQUIRED)
 add_library(s88_engine STATIC ${S88_ENGINE_SOURCES})
-target_link_libraries(s88_engine PUBLIC s88_musl_math)
+target_link_libraries(s88_engine PUBLIC s88_musl_math Threads::Threads)
 target_compile_features(s88_engine PUBLIC cxx_std_17)
 if(MSVC)
   target_compile_options(s88_engine PRIVATE /W4)
@@ -420,9 +422,9 @@ foreach(f ${STELLATE88_UI})
   list(APPEND STELLATE88_FLAT ${CMAKE_BINARY_DIR}/ui_flat/${flat})
 endforeach()
 juce_add_binary_data(STELLATE88Data SOURCES ${STELLATE88_FLAT})
-target_sources(STELLATE88 PRIVATE src/stellate88/Plugin.cpp third_party/mts-esp/libMTSClient.cpp) # (MTS-ESP's client, 0BSD)
-target_compile_definitions(STELLATE88 PUBLIC JUCE_WEB_BROWSER=1 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
-target_link_libraries(STELLATE88 PRIVATE s88_engine STELLATE88Data juce::juce_audio_utils juce::juce_audio_formats juce::juce_gui_extra
+target_sources(STELLATE88 PRIVATE src/stellate88/Plugin.cpp src/host/ClapHost.cpp src/host/PluginHostManager.cpp third_party/mts-esp/libMTSClient.cpp) # (MTS-ESP's client, 0BSD)
+target_compile_definitions(STELLATE88 PUBLIC JUCE_WEB_BROWSER=1 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0 S88_HAS_JUCE=1)
+target_link_libraries(STELLATE88 PRIVATE s88_engine STELLATE88Data juce::juce_audio_utils juce::juce_audio_formats juce::juce_gui_extra ${CMAKE_DL_LIBS}
   PUBLIC juce::juce_recommended_config_flags ${S88_LTO_FLAGS} juce::juce_recommended_warning_flags)
 target_include_directories(STELLATE88 PRIVATE src/stellate88 third_party/mts-esp)
 set_source_files_properties(third_party/mts-esp/libMTSClient.cpp PROPERTIES COMPILE_OPTIONS "-w") # (ODDSound's code as it comes: its warnings are not ours)
@@ -861,6 +863,23 @@ target_link_libraries(circuit_ladder PRIVATE s88_engine)
 add_executable(s88_west_distributor tests/s88_west_distributor.cpp src/stellate88/Json.cpp)
 target_include_directories(s88_west_distributor PRIVATE ${CMAKE_SOURCE_DIR}/src/stellate88)
 add_test(NAME s88_west_distributor COMMAND s88_west_distributor)
+
+# Out-of-process plugin sandbox worker (built even with -DS88_PLUGINS=OFF) & native host test
+add_executable(s88-plugin-worker src/host/SandboxWorker.cpp src/host/ClapHost.cpp src/stellate88/Json.cpp)
+target_compile_features(s88-plugin-worker PRIVATE cxx_std_17)
+target_link_libraries(s88-plugin-worker PRIVATE ${CMAKE_DL_LIBS} Threads::Threads)
+target_include_directories(s88-plugin-worker PRIVATE ${CMAKE_SOURCE_DIR}/src)
+
+add_library(s88_host STATIC src/host/ClapHost.cpp src/host/PluginHostManager.cpp)
+target_compile_features(s88_host PUBLIC cxx_std_17)
+target_link_libraries(s88_host PUBLIC s88_engine ${CMAKE_DL_LIBS} Threads::Threads)
+target_include_directories(s88_host PUBLIC ${CMAKE_SOURCE_DIR}/src)
+
+add_executable(s88host tests/s88host.cpp)
+target_link_libraries(s88host PRIVATE s88_host s88_engine Threads::Threads)
+target_compile_definitions(s88host PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui" S88_WORKER_PATH="$<TARGET_FILE:s88-plugin-worker>")
+add_dependencies(s88host s88-plugin-worker)
+add_test(NAME s88host COMMAND s88host WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 
 # Self-contained individual Mac VST3/AU instrument plugins (plugins/)
 option(S88_MAC_VSTS "Build individual self-contained Mac VST3/AU instrument plugins" OFF)

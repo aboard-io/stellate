@@ -401,6 +401,7 @@
     "modular.js",
     "gm.js",
     "archive.js",
+    "host-io-commands.js",
     "pages.js",
     "ready.js",
     "args.js"

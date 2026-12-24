@@ -631,6 +631,11 @@ window.S88Web = {
   midiSetup: (/** @type {any} */ c) => (midiIO ? midiIO.setup(c) : null),
   midiClock: () => (midiIO ? midiIO.clock() : null),
   midiSysex: (/** @type {ArrayLike<number>} */ b, /** @type {number} */ port) => (midiIO ? midiIO.sysex(b, port) : 0),
+  hostFallback: (/** @type {string} */ cmd) => {
+    if (cmd === 'host.listPlugins' || cmd === 'host.scanPlugins') return [];
+    if (cmd === 'io.devices') return { inputs: [], outputs: [], sampleRates: [44100, 48000, 96000], bufferSizes: [64, 128, 256, 512, 1024], config: null };
+    return { ok: false, webFallback: true };
+  },
 };
 if (!document.body?.dataset?.script) B.behind = ['samples', 'tables']; // (the ROMs stream in behind: the start does not wait for them)
 booted = boot();

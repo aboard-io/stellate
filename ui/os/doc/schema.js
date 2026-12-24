@@ -121,7 +121,8 @@ function build(M) {
   const insert = obj({ type: oneOf(M.INSERT_TYPES.map((/** @type {any} */ t) => t.name), 'OFF'), p: arr(num(0, 100, 50), 0, 16), steps: int(0, 0xFFFF, 0xFFFF), mix: num(0, 100, 100), mode: int(0, M.FILTERS.length - 2, 0), on: bit(1),
     key: int(-1, (M.MAX_TRACKS || 8) - 1, -1), keyPad: int(-1, 15, -1), keyHp: num(0, 127, 0),
     prog: int(-1, 63, -1), // (section 49: a USER insert's program, song.micro[prog]; -1 none)
-    fir: arr(int(-128, 127, 0), 0, 8) }); // (section 62: FIR ECHO's OWN taps)
+    fir: arr(int(-128, 127, 0), 0, 8), // (section 62: FIR ECHO's OWN taps)
+    extHwSend: int(-1, 15, -1), extHwRet: int(-1, 15, -1), extHwLat: int(0, 65535, 0) }); // (EXT HW: IoMatrix send/return pair & ping latency)
   S.insert = insert;
   // the strip EQ (14.1): 0..127 each; gains 64 flat (0 -15 dB, 127 +15 dB); the frequencies and Q on log scales through
   // their defaults (lowF 20..500 Hz, 64 = 100 Hz; midF 200 Hz..8 kHz, 55 = 1 kHz; midQ 0.3..6, 51 = 1; highF 1.5..16 kHz,
@@ -232,6 +233,16 @@ function build(M) {
     comps: arr(obj({ id: str(16, 'comp'), name: str(24, 'Comp'), at: num(0, 1 << 20, 0), len: num(0.02, 1 << 20, 16), fade: num(0, 500, 10), lock: bit(1), bpm: num(20, 300, 120),
       lanes: arr(obj({ media: int(1, 0x7FFFFFFF, 1), from: int(0, 0x7FFFFFFF, 0), name: str(24, 'Take'), col: int(0, 7, 0) }, { req: ['media'] }), 1, 64),
       parts: arr(obj({ lane: int(0, 63, 0), q: num(0, 1 << 20, 0) }), 1, 1024) }, { req: ['id', 'lanes', 'parts'] }), 0, 64),
+    // Multi-bus I/O & hosted external plugins (CLAP/AU/VST3 + Auto-Freeze stem fallback)
+    arm: bit(0), monitor: oneOf(['OFF', 'AUTO', 'IN'], 'AUTO'), inputBus: int(-1, 15, 0), outputBus: int(0, 15, 0),
+    cueSend: arr(num(0, 1, 0), 0, 2),
+    extPlugins: arr(obj({
+      slot: int(0, 3, 0), pluginId: str(128, ''), name: str(64, ''), vendor: str(64, ''), bundlePath: str(256, ''),
+      format: oneOf(['CLAP', 'AU', 'VST3', 'NONE'], 'CLAP'), isInstrument: bit(0), bypass: bit(0),
+      latencySamples: int(0, 65535, 0), macros: arr(num(0, 1, 0.5), 0, 8), macroNames: arr(str(32, ''), 0, 8),
+      frozenMediaId: int(0, 0x7FFFFFFF, 0), frozenName: str(64, ''), preferFreeze: bit(0),
+      state: oneOf(['Empty', 'Live', 'Frozen', 'Crashed', 'Loading', 'Missing'], 'Empty'),
+    }, { open: true }), 0, 4),
   }, { req: ['name', 'mode', 'patterns'] });
   // ---- the MXA-88 desk (section 35): a GROUP bus, a strip of its own: inserts, EQ, level, pan, sends, mute, solo
   S.group = obj({ name: str(16, 'GROUP'), level: num(0, 100, 80), pan: num(-100, 100, 0), out: int(0, M.MAX_GROUPS || 4, 0), fbLoop: int(0, 100, 0), sends: arr(num(0, 100, 0), 3, 3), sendPre: arr(bit(0), 3, 3),
@@ -412,6 +423,17 @@ function build(M) {
       on: bit(1),
       points: arr(obj({ bar: num(0, 9999, 0), val: num(0, 1, 0.5), curve: oneOf(['linear', 'exp', 'log', 'smooth', 'step'], 'linear') }, { req: ['bar', 'val'] }), 0, 256),
     }, { req: ['id', 'target'] }), 0, 64),
+    // Multi-bus physical I/O matrix, direct monitoring, cue mixes, Low Latency Mode, MIDI/MPE descriptors
+    io: obj({
+      deviceName: str(128, 'Default'), sampleRate: num(8000, 384000, 48000), bufferSize: int(16, 8192, 256),
+      inputChannels: int(0, 32, 2), outputChannels: int(2, 32, 2),
+      lowLatencyLimitMs: num(0, 500, 0), lowLatencyActive: bit(0),
+      inputBuses: arr(obj({ id: str(32, ''), name: str(32, ''), firstCh: int(0, 31, 0), width: int(1, 2, 2), enabled: bit(1) }, { open: true }), 0, 16),
+      outputBuses: arr(obj({ id: str(32, ''), name: str(32, ''), firstCh: int(0, 31, 0), width: int(1, 2, 2), enabled: bit(1) }, { open: true }), 0, 16),
+      cues: arr(obj({ name: str(32, ''), outBus: int(-1, 15, -1), level: num(0, 2, 1), preFader: bit(1) }, { open: true }), 0, 2),
+      midiPorts: arr(obj({ portId: str(64, ''), name: str(64, ''), isInput: bit(1), enabled: bit(1), clock: bit(0), sync: bit(0), mpe: bit(0), channel: int(0, 16, 0), offsetMs: int(-500, 500, 0) }, { open: true }), 0, 32),
+      hwInsert: nul(obj({ sendBus: int(-1, 15, -1), returnBus: int(-1, 15, -1), latencySamples: int(0, 65535, 0), calibrated: bit(0) }, { open: true })),
+    }, { open: true }),
   }, { req: ['tracks'] });
 
   // ===================================================================== the schema at a path

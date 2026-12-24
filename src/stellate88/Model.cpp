@@ -92,7 +92,7 @@ const char* const INSERT_NAMES[INS_COUNT] = { "OFF", "TRANCE GATE", "CHOPPER", "
                                               "ENSEMBLE", "FLANGER", "PHASER",
                                               "PING-PONG II", "MAIL ECHO", "WIDER", "SPONSOR DUCK", "LAUGH TRACK", "VHS", "AUTO-TALENT", "SHOEBOX",
                                               "USER", "MULTIMODE", "CONVOLVER", "FIR ECHO", "BBD",
-                                              "HALL 16", "TANK", "CLOUD", "MULTIBAND", "LIMITER", "FREQ SHIFT", "DIODE CLIP", "GRANULAR", "AMP" };
+                                              "HALL 16", "TANK", "CLOUD", "MULTIBAND", "LIMITER", "FREQ SHIFT", "DIODE CLIP", "GRANULAR", "AMP", "EXT HW" };
 // a native block (section 49, NATIVE): any insert but OFF, USER and MULTIMODE, at its own price (after USER: the
 // CONVOLVER, FIR ECHO, BBD and the library's, appended). Its name may end in ":m", the
 // slot's mode m (0..9: FILTER's LOW, BAND, HIGH)
@@ -216,6 +216,7 @@ const int INS_COST[INS_COUNT] = {
     748, // DIODE CLIP: the circuit solved at twice the rate
     280, // GRANULAR (71.1): up to 28 grains of a stereo ring
     568, // AMP (71.2): two valves, the tone stack and the output pair at four times the rate, one channel
+    0,   // EXT HW: external hardware insert routed through IoMatrix
 };
 const double ECHO_SYNC_BEATS[numEchoSync] = { 0.25, 1.0 / 3, 0.5, 0.75, 2.0 / 3, 1, 1.5, 2, 4 };
 const double RATE_SYNC_BEATS[numRateSync] = { 16, 8, 4, 2, 1, 0.5, 0.25, 0.125 };
@@ -355,6 +356,9 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
     if (is.type == INS_USER && ins["net"].isString()) is.net = std::make_shared<const std::string>(ins["net"].str());
     if (is.type == INS_USER && ins["drone"].isString()) is.drone = drone::read(ins["drone"].str());
     if (is.type == INS_CONVOLVER) { is.ir = ins["ir"].str(""); if (is.ir.size() > 64) is.ir.resize(64); }
+    is.extHwSend = inum(ins, "extHwSend", -1);
+    is.extHwRet = inum(ins, "extHwRet", -1);
+    is.extHwLat = std::clamp(inum(ins, "extHwLat", 0), 0, PDC_CAP - 1);
 }
 // a strip EQ (14.1): missing, flat
 void eqFrom(const Json& e, EqSettings& q) {
@@ -1921,6 +1925,12 @@ static void readTrack(Song& s, const Json& j, int t) {
     tr.sendPre = 0;
     for (int k = 0; k < numFx; ++k) if (tj["sendPre"][size_t(k)].integer(0)) tr.sendPre |= 1 << k;
     tr.phase = inum(tj, "phase", 0) ? 1 : 0;
+    tr.arm = inum(tj, "arm", 0) != 0;
+    tr.inputBus = inum(tj, "inputBus", 0);
+    tr.outputBus = inum(tj, "outputBus", 0);
+    if (tj["monitor"].isString()) tr.monitor = int(monitorModeFrom(tj["monitor"].str("AUTO")));
+    else tr.monitor = std::clamp(inum(tj, "monitor", 1), 0, 2);
+    for (int c = 0; c < kMaxCueBuses; ++c) tr.cueSend[c] = clampf(float(tj["cueSend"][size_t(c)].num(0)), 0.f, 1.f);
     {
         const Json& f = tj["follow"];
         tr.follow = FOLLOW_DEGREE;
@@ -2266,6 +2276,8 @@ Song songFromJson(const Json& j0) {
         if (s.limits.converter >= 0) s.machine.dac = s.limits.converter;
         for (int t = 0; t < numTracks; ++t) if (!trackOpen(s.limits, t)) { s.tracks[size_t(t)].mute = 1; s.tracks[size_t(t)].solo = 0; }
     }
+    if (j["io"].isObject()) s.io = ioMatrixFromJson(j["io"]);
+    else s.io.ensureDefaults();
     for (const auto& tm : j["tempo"].items())
         if (tm.isObject()) s.tempo.emplace_back(std::max(0, tm["bar"].integer(0)), std::clamp(tm["bpm"].num(s.bpm), 20.0, 300.0));
     std::sort(s.tempo.begin(), s.tempo.end());

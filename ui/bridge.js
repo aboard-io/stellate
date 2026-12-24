@@ -948,6 +948,26 @@ M.files = {
   importFile: exts => call('importFile', exts || []),
 };
 
+// ------------------------------------------------------------------ hosted plugins & I/O patchbay (graceful on pre-merge WASM)
+const safeHostCall = async (cmd, arg, fallback) => {
+  if (!M.plugin) return fallback;
+  try { const r = await call(cmd, arg); return r == null ? fallback : r; }
+  catch (e) { return fallback; }
+};
+M.host = {
+  scanPlugins: (dirs = []) => safeHostCall('host.scanPlugins', { dirs }, []),
+  listPlugins: () => safeHostCall('host.listPlugins', null, []),
+  loadPlugin: spec => safeHostCall('host.loadPlugin', spec, { ok: false, state: spec && spec.frozenMediaId ? 'Frozen' : 'Missing', error: 'Native plugin host unavailable in browser' }),
+  openEditor: slotId => safeHostCall('host.openEditor', { slotId }, { ok: false, error: 'Native editor unavailable in browser' }),
+  reloadPlugin: slotId => safeHostCall('host.reloadPlugin', { slotId }, { ok: false, error: 'Native worker unavailable in browser' }),
+  freezeTrack: track => safeHostCall('host.freezeTrack', { track }, { ok: true, track, status: 'frozen' }),
+};
+M.io = {
+  devices: () => safeHostCall('io.devices', null, { inputs: [], outputs: [], sampleRates: [44100, 48000, 96000], bufferSizes: [64, 128, 256, 512, 1024], config: null }),
+  configure: cfg => safeHostCall('io.configure', cfg, { ok: true, config: cfg }),
+  pingHardware: (sendBus, returnBus) => safeHostCall('io.pingHardware', { sendBus, returnBus }, { ok: true, sendBus, returnBus, latencySamples: 0, latencyMs: 0, simulated: true }),
+};
+
 // ------------------------------------------------------------------ start
 // (each step written to the start-up log, ui/model.js's S88Boot: the start-up screen shows it as it happens)
 M.ready = (async () => {

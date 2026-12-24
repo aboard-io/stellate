@@ -7,6 +7,8 @@
 // process() never allocates, locks or frees.
 #pragma once
 #include "ConsoleColor.h"
+#include "AudioGraph.h"
+#include "ExternalNode.h"
 #include "Audio.h"
 #include "Looper.h"
 #include "TapeTable.h"
@@ -273,6 +275,9 @@ struct Status {
     // track's and its own inserts'), the delay the PDC adds to the output now (0 when off), and whether it is on
     int pdcTrack[numTracks] = {}, pdcGroup[numGroups] = {}, pdcTotal = 0;
     bool pdcOn = true;
+    bool lowLatencyOn = false;
+    double lowLatencyLimitMs = 0.0;
+    uint8_t lowLatencyBypassed[numTracks][maxInserts] = {};
 };
 
 // For tests: the notes the engine starts, in order (pos16 is the transport's, -1 for a live note while stopped)
@@ -304,6 +309,28 @@ public:
     int latencySamples() const { return pdcTotal.load(std::memory_order_relaxed) + master.latency(); }
     // ---- PDC (section 69): on (the paths lined up) or off (each as late as its inserts make it); a listen, not the song's
     std::atomic<bool> pdcOn { true };
+    // ---- Low Latency Mode: bypass high-latency inserts/plugins on armed tracks during live tracking
+    std::atomic<bool> lowLatencyOn { false };
+    std::atomic<double> lowLatencyLimitMs { 0.0 };
+    void setLowLatencyMode(bool on, double limitMs) {
+        lowLatencyLimitMs.store(std::max(0.0, limitMs), std::memory_order_relaxed);
+        lowLatencyOn.store(on, std::memory_order_relaxed);
+    }
+    int lowLatencyLimitSamples() const {
+        if (!lowLatencyOn.load(std::memory_order_relaxed)) return PDC_CAP;
+        const double ms = lowLatencyLimitMs.load(std::memory_order_relaxed);
+        if (ms <= 0.0) return PDC_CAP;
+        return std::clamp(int(std::lround(ms * 0.001 * sr)), 0, PDC_CAP - 1);
+    }
+    // ---- Parallel DAG track rendering (single-threaded on __EMSCRIPTEN__)
+    void setParallelTracks(bool on, int extraWorkers = 0);
+    bool parallelTracks() const { return parallelOn.load(std::memory_order_relaxed); }
+    int parallelWorkerCount() const { return graph.workerCount(); }
+    // ---- Hosted external plugin slots (CLAP/AU/VST3 + Auto-Freeze stem fallback)
+    void setExternalInsertSlot(int t, int k, std::shared_ptr<ExternalHostSlot> slot);
+    void setExternalInstrumentSlot(int t, std::shared_ptr<ExternalHostSlot> slot);
+    std::shared_ptr<ExternalHostSlot> externalInsertSlot(int t, int k) const;
+    std::shared_ptr<ExternalHostSlot> externalInstrumentSlot(int t) const;
 
     // resample handshake: when finished, the message thread takes the buffer
     bool resampleDone(size_t& len, int& track);
@@ -624,7 +651,9 @@ private:
     void kindStart(struct OpState& s, const Op& o, const Voice& v, int note, float vel, uint32_t seed, uint64_t now); // KindVoice.cpp (section 57): a kind's note and control block
     void kindBlock(struct OpState& s, const Op& o, const Voice& v, double hz, int n, float pos, float posY, float posZ, int nu, float det, uint64_t now, double key, bool fed);
     kind::Lfo* kindLfo(const struct OpState& s, const Op& o, const Voice& v); // (70.1: the instrument's one LFO, FM6 and FM4)
-    VoiceBlock& blockScratch() { return *vblocks.back(); }
+    float* currentVoiceOut() const { return tlsVoiceOut; }
+    std::vector<std::unique_ptr<VoiceBlock>>& currentVblocks() { return tlsVblocks ? *tlsVblocks : vblocks; }
+    VoiceBlock& blockScratch() { return *currentVblocks().back(); }
     bool laneable(const Voice& v) const; // VoiceSimd.cpp: this voice can run in a lane now
     bool simdOn = true; // the SIMD voice engine (off: the scalar reference, for tests)
     void sequence(double p1);
@@ -814,6 +843,14 @@ private:
     std::vector<float> ownKey;                 // maxBlock: a slot's own signal as its key (when it high-passes it)
     int padSplit[numTracks] = {}, padKeyMask[numTracks] = {}, trackKeyMask = 0;
     float* voiceOut = nullptr;                 // where a voice plays (nullptr: its track)
+    static inline thread_local float* tlsVoiceOut = nullptr;
+    static inline thread_local std::vector<std::unique_ptr<VoiceBlock>>* tlsVblocks = nullptr;
+    AudioGraph graph;
+    std::atomic<bool> parallelOn { false };
+    std::array<std::vector<std::unique_ptr<VoiceBlock>>, kMaxDagWorkers + 1> workerVblocks;
+    std::array<std::array<std::shared_ptr<ExternalHostSlot>, maxInserts>, numTracks> extInsertSlots {};
+    std::array<std::shared_ptr<ExternalHostSlot>, numTracks> extInstSlots {};
+    int64_t extPlayFrame = 0;
     bool monitorMono = false;
     float* stemBuf = nullptr; // (STEMS: the caller's)
     int stemStride = 0;

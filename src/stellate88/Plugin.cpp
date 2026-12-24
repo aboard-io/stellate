@@ -7,6 +7,7 @@
 #include "BinaryData.h"
 #include "Studio.h"
 #include "Pdc.h"
+#include "../host/PluginHostManager.h"
 #include "libMTSClient.h" // MTS-ESP (third_party/mts-esp, 0BSD): the DAW's tuning, 2b.4
 #include <juce_audio_formats/juce_audio_formats.h>
 #include <juce_audio_utils/juce_audio_utils.h>
@@ -461,6 +462,7 @@ public:
     void changeProgramName(int, const juce::String&) override {}
 
     s88::Studio studio;
+    s88::host::PluginHostManager hostManager;
     MTSClient* mts = MTS_RegisterClient(); // (MTS-ESP: answers equal temperament unless the user has it installed)
     std::mutex studioLock; // between the message thread and hosts that save or load state on other threads; never on the audio thread
     juce::Point<int> editorSize { screenW, screenH };
@@ -754,7 +756,18 @@ private:
         s88::Json args = s88::Json::array();
         for (int k = 1; k < a.size(); ++k) args.push(a[k].isString() ? s88::Json(a[k].toString().toStdString()) : toJson(a[k]));
         bool handled = false;
-        const s88::Json r = st.call(cmd.toStdString(), args, handled);
+        const std::string cmdName = cmd.toStdString();
+        if (cmdName.rfind("host.", 0) == 0 || cmdName.rfind("io.", 0) == 0) {
+            const s88::Json hr = proc.hostManager.callBridge(cmdName, args, handled);
+            if (handled) {
+                if (cmdName == "io.configure" && hr["ok"].num(0)) {
+                    const auto& io = proc.hostManager.ioConfig();
+                    st.engine().setLowLatencyMode(io.lowLatencyActive, io.lowLatencyLimitMs);
+                }
+                return hr.isString() ? juce::var(juce::String(hr.str())) : toVar(hr);
+            }
+        }
+        const s88::Json r = st.call(cmdName, args, handled);
         if (!handled) return juce::var();
         if (cmd == "settings") {
             juce::var v = toVar(r);

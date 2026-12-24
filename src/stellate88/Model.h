@@ -2,6 +2,8 @@
 // Plain C++17, no JUCE: the same code runs headless, in the plugin and (later) in WebAssembly.
 #pragma once
 #include "SongLimits.h"
+#include "ExternalNode.h"
+#include "IoMatrix.h"
 #include "Take.h"
 #include "Mpe.h"
 #include "Tempo.h"
@@ -138,6 +140,8 @@ enum InsertType { INS_OFF, INS_GATE, INS_CHOPPER, INS_FILTER, INS_DRIVE, INS_CRU
                   INS_GRANULAR,
                   // AMP (71.2, AmpFx.cpp): a guitar amplifier and its cabinet; six settings
                   INS_AMP,
+                  // EXT HW: external hardware insert routed through IoMatrix send/return pair with ping latency
+                  INS_EXT_HW,
                   INS_COUNT };
 constexpr int CONV_SAMPLE = 5; // (a CONVOLVER's mode past the factory's five impulses: a sample of the bank, by name)
 // (tests only: a pure delay of round(P1) samples, reported as its latency (section 69). No name, so no song can ask for it)
@@ -454,7 +458,11 @@ struct InsertSlot { int type = INS_OFF; float p[16] = { 50, 50, 50, 50, 50, 50, 
                     std::string ir; std::shared_ptr<const std::vector<float>> irData; int irRate = 0;
                     std::shared_ptr<const std::string> net; std::shared_ptr<const graph::Numbers> netNum; size_t netKey = 0; // (a USER insert that is a rack or a patch: NetInsert.h)
                     std::shared_ptr<const drone::Spec> drone; // (a USER insert that is the Drone Lab: Drone.h)
-                    std::array<int8_t, 8> fir { { 127, 0, 0, 0, 0, 0, 0, 0 } }; }; // (FIR ECHO's OWN taps, section 62)
+                    std::array<int8_t, 8> fir { { 127, 0, 0, 0, 0, 0, 0, 0 } }; // (FIR ECHO's OWN taps, section 62)
+                    // External hardware insert routing & auto-calibrated ping latency (IoMatrix.h)
+                    int extHwSend = -1, extHwRet = -1, extHwLat = 0;
+                    // Optional hosted external plugin descriptor (CLAP/AU/VST3 + Auto-Freeze stem fallback)
+                    std::shared_ptr<PluginSlotSpec> ext; };
 // a setting an insert slot does not give (P1 the first): the middle, but a GRANULAR's last three (SPREAD, FEEDBACK, FREEZE)
 inline float insertUnset(int type, int q) { return type == INS_GRANULAR ? (q == 4 ? 30.f : q >= 5 ? 0.f : 50.f) : type == INS_AMP && q == 5 ? 1.f : 50.f; }
 // the last of its modes (MULTIMODE: a filter type, LOW 12 first; CONVOLVER: an impulse; FIR ECHO: a preset, or OWN; BBD: CHORUS I .. FLANGE)
@@ -832,6 +840,13 @@ struct Track {
     int nCodeLane = 0;
     std::vector<Clip> clips; // an AUDIO track's (section 44), in the song's order
     static constexpr int maxClips = 256;
+    // Multi-bus I/O & live tracking metadata (IoMatrix.h)
+    bool arm = false;
+    int inputBus = 0, outputBus = 0;
+    int monitor = 1; // MonitorMode: 0=OFF, 1=AUTO, 2=IN
+    float cueSend[kMaxCueBuses] = { 0.f, 0.f };
+    // Optional hosted external instrument descriptor (CLAP/AU/VST3 + Auto-Freeze fallback)
+    std::shared_ptr<PluginSlotSpec> extInst;
 };
 // a POLY track played PARAPHONIC (section 65): its keys through one filter, one amp envelope, one VCA
 inline bool paraOn(const Track& tr) { return tr.mode == MODE_POLY && tr.para != PARA_OFF; }
@@ -1058,6 +1073,7 @@ struct Song {
     std::map<std::string, std::array<int, 2>> sampleLoops; // (62.5) a library sample's loop moved for this song: its name to [start, end)
     std::array<KeyZone, maxZones> zones; // KEY ZONES (section 59): the first nZones are the song's
     int nZones = 0;
+    IoMatrixConfig io = IoMatrixConfig::defaultConfig(); // Multi-bus physical I/O, cues, low-latency, MIDI descriptors
 };
 
 // Reads a song (any version; versions 1 and 2 migrated to 3 first), filling in the defaults.
