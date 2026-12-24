@@ -35,24 +35,23 @@ const TEXT_EXTS = new Set([
   'json', 'webmanifest', 'yml', 'yaml', 'conf', 'service', 'license', 'gitignore', 'editorconfig',
 ]);
 
-const PRODUCT_COLORS = {
-  composer: '#3b6ea5', voice: '#a35d8a', rack: '#c47a2c', modeler: '#4a8c6f',
-  play: '#c95b42', spl: '#6d5da8', commands: '#4b8594', studio: '#2f6f8f',
-  design: '#b86e56', presets: '#7a8a46', song: '#5a78a8', engine: '#8c4a4a',
-  repo: '#6e767a',
+/** What kind of thing a file is, by the folder it is in: the same five in every product, one color and one place each (docs/ZUI-DESIGN.md, Kinds).
+ * Color says the kind. The product is said by its place and its heading. */
+export const ROLES = [
+  { id: 'ui', name: 'Interface', color: '#7fa6d6', main: true, dirs: ['ui'] },
+  { id: 'engine', name: 'Engine', color: '#e29a72', main: true, dirs: ['src', 'wasm', 'cmake', 'third_party', 'plugins', 'CMakeLists.txt', '.clang-tidy', '.clang-format'] },
+  { id: 'tools', name: 'Tools', color: '#cdb565', main: false, dirs: [] },
+  { id: 'tests', name: 'Tests', color: '#86bf98', main: false, dirs: ['tests'] },
+  { id: 'docs', name: 'Docs', color: '#b59dcf', main: false, dirs: ['docs'] },
+];
+const roleOf = rel => {
+  const top = rel.split('/', 1)[0], hit = ROLES.find(q => q.dirs.includes(top));
+  return hit || (!rel.includes('/') && (/\.(md|txt)$/.test(rel) || rel === 'LICENSE') ? ROLES[4] : ROLES[2]);
 };
-const KIND_COLORS = {
-  system: '#d8ddd9',
-  code: '#4f738a',
-  doc: '#6e8c74',
-  image: '#b36b8c',
-  data: '#9e8447',
-  function: '#467499',
-  class: '#755c9e',
-  command: '#b8683c',
-  def: '#548c6e',
-  heading: '#6b8572',
-};
+const PRODUCT_COLOR = '#a5a49c';
+/** The other ways to lay the first level, each one more small chunk over the same parts: for a tall window, and turned about (kind, then product). */
+export const VIEWS = ['system~tall', 'system~kind', 'system~kind~tall'];
+const TALL_ASPECT = 0.52;
 
 const round6 = v => Math.round(v * 1e6) / 1e6;
 const round2 = v => Math.round(v * 100) / 100;
@@ -486,6 +485,7 @@ function makeNode(o) {
     note: o.note || '',
     parent: o.parent || null,
     product: o.product || '',
+    role: o.role || '',
     depth: o.depth || 0,
     relPath: o.relPath || '',
     hasContent: !!o.hasContent,
@@ -534,16 +534,25 @@ function rollup(node) {
   }
 }
 
+const byRole = (a, b) => ROLES.findIndex(q => q.id === a.role) - ROLES.findIndex(q => q.id === b.role);
+/** A product's plan, the same for all: what it is made of large and on top (Interface, then Engine), what holds it up in a row along the bottom, always in the same thirds. */
+function plan(kids, box, least = 0.36) {
+  const main = kids.filter(k => ROLES.find(q => q.id === k.role)?.main), rest = kids.filter(k => !main.includes(k)), out = new Map();
+  const low = !rest.length ? 0 : !main.length ? 1 : 0.24, h = box.h * low, row = (l, b, ws) => { const sum = ws.reduce((x, y) => x + y, 0); let at = 0; l.forEach((k, i) => { const w = b.w * ws[i] / sum; out.set(k, { x: b.x + at, y: b.y, w, h: b.h }); at += w; }); };
+  if (main.length) { const f = A.fair(main.map(k => k.weight)), sum = f.reduce((x, y) => x + y, 0); row(main, { x: box.x, y: box.y, w: box.w, h: box.h - h }, f.length === 2 ? [A.clamp(f[0] / sum, least, 1 - least), A.clamp(f[1] / sum, least, 1 - least)] : f); }
+  row(rest, { x: box.x, y: box.y + box.h - h, w: box.w, h }, rest.map(() => 1));
+  return kids.map(k => out.get(k));
+}
+
 /** Layout node's children in true world proportions using ui/lib/atlas/math.js. */
 function layoutSubtree(node) {
   const kids = node.children;
   if (!kids.length) return;
   const inner = A.ground(node.rect);
-  const weights = kids.map(c => Math.max(1, c.weight));
-  const rects = A.strips(weights, inner);
-  const gap = 0.003 * Math.min(inner.w, inner.h);
+  const weights = A.fair(kids.map(c => Math.max(1, c.weight)));
+  const rects = node.kind === 'product' ? plan(kids, inner) : A.strips(weights, inner);
   for (let i = 0; i < kids.length; ++i) {
-    kids[i].rect = A.inset(rects[i], gap);
+    kids[i].rect = rects[i]; // (the gap between them is the drawing's: docs/ZUI-DESIGN.md)
     layoutSubtree(kids[i]);
   }
 }
@@ -564,6 +573,8 @@ function encodeChunk(rootNode, list, cutSet) {
   const colorIdx = new Array(list.length);
   const colors = [];
   const colorMap = new Map();
+  const like = new Array(list.length);
+  const likes = [''];
   const more = new Array(list.length);
   const size = new Array(list.length);
   const notes = new Array(list.length);
@@ -594,6 +605,9 @@ function encodeChunk(rootNode, list, cutSet) {
     if (ci === undefined) { ci = colors.length; colors.push(n.color); colorMap.set(n.color, ci); }
     colorIdx[i] = ci;
 
+    if (n.role && !likes.includes(n.role)) likes.push(n.role);
+    like[i] = Math.max(0, likes.indexOf(n.role));
+
     // Bit 1 is NEVER set on node 0 because node 0's children live in THIS chunk (space.js relies on this).
     const isCut = i > 0 && cutSet.has(n.id);
     more[i] = (isCut ? 1 : 0) | (n.hasContent ? 2 : 0);
@@ -618,6 +632,8 @@ function encodeChunk(rootNode, list, cutSet) {
     kinds,
     color: colorIdx,
     colors,
+    like,
+    likes,
     more,
     size,
     notes,
@@ -649,7 +665,8 @@ function cutSubtree(rootNode, parentChunkId, chunkLevel, state) {
   let estNodes = 1 + rootNode.children.length;
   let estBytes = 420 + estNodes * 128;
 
-  // Level 0 (system) stops at products so each product is its own level-1 chunk.
+  // Level 0 (system) has the products and their parts, so one request draws the first picture; each part is its own level-1 chunk.
+  if (chunkLevel === 0) for (const p of rootNode.children) if (p.kind === 'product') { expanded.add(p.id); estNodes += p.children.length; }
   if (chunkLevel >= 1) {
     // BFS expansion of smaller subtrees while staying comfortably under node & byte caps.
     const queue = [...rootNode.children];
@@ -706,6 +723,7 @@ function cutSubtree(rootNode, parentChunkId, chunkLevel, state) {
         name: bucketLabel(slice[0].name, slice[slice.length - 1].name),
         kind: 'folder',
         color: rootNode.color,
+        role: rootNode.role,
         note: slice.length + ' items',
         parent: rootNode,
         product: rootNode.product,
@@ -852,7 +870,7 @@ export function buildIndex(rootDir) {
     id: ROOT_ID,
     name: 'STELLATE 88',
     kind: 'system',
-    color: KIND_COLORS.system,
+    color: PRODUCT_COLOR,
     note: files.length + ' files',
     depth: 0,
   });
@@ -870,7 +888,7 @@ export function buildIndex(rootDir) {
       id: 'p:' + key,
       name: spec ? spec.name : key,
       kind: 'product',
-      color: PRODUCT_COLORS[key] || '#5b7688',
+      color: PRODUCT_COLOR,
       note: spec ? (spec.does || '') : '',
       parent: sysNode,
       product: key,
@@ -882,18 +900,33 @@ export function buildIndex(rootDir) {
     return p;
   };
 
+  /** One kind of thing in one product: the second level, and a chunk of its own */
+  const getPart = (prodKey, role) => {
+    const id = 'k:' + prodKey + '/' + role.id;
+    let k = nodes.get(id);
+    if (k) return k;
+    const parent = getProduct(prodKey);
+    k = makeNode({ id, name: role.name, kind: 'part', color: role.color, role: role.id, note: '', parent, product: prodKey, depth: 2 });
+    parent.children.push(k);
+    nodes.set(id, k);
+    return k;
+  };
+
   const getFolder = (prodKey, dir) => {
+    const role = roleOf(dir + '/x');
+    if (role.dirs[0] === dir || dir === 'tools') return getPart(prodKey, role); // (a kind's own folder is the part itself)
     const fkey = prodKey + '/' + dir;
     let f = folderNodes.get(fkey);
     if (f) return f;
     const slash = dir.lastIndexOf('/');
-    const parent = slash < 0 ? getProduct(prodKey) : getFolder(prodKey, dir.slice(0, slash));
+    const parent = slash < 0 ? getPart(prodKey, role) : getFolder(prodKey, dir.slice(0, slash));
     const name = slash < 0 ? dir : dir.slice(slash + 1);
     f = makeNode({
       id: 'd:' + fkey,
       name,
       kind: 'folder',
       color: parent.color,
+      role: parent.role,
       note: '',
       parent,
       product: prodKey,
@@ -916,7 +949,8 @@ export function buildIndex(rootDir) {
         id: sid,
         name: sym.name,
         kind: sym.kind,
-        color: KIND_COLORS[sym.kind] || fileNode.color,
+        color: fileNode.color,
+        role: fileNode.role,
         note: 'L' + (sym.line + 1),
         parent: fileNode,
         product: fileNode.product,
@@ -941,7 +975,7 @@ export function buildIndex(rootDir) {
   for (const [rel, meta] of fileMeta) {
     const prodKey = productOf(rel);
     const dir = path.posix.dirname(rel);
-    const parent = dir === '.' ? getProduct(prodKey) : getFolder(prodKey, dir);
+    const parent = dir === '.' ? getPart(prodKey, roleOf(rel)) : getFolder(prodKey, dir);
     const base = path.posix.basename(rel);
     const ageVal = tsSpan > 0 && meta.ts > 0 ? round2((meta.ts - minTs) / tsSpan) : (meta.ts > 0 ? 0.5 : 0);
     const churnVal = maxCommits > 0 ? round2(Math.log1p(meta.commits) / logMaxCommits) : 0;
@@ -953,7 +987,8 @@ export function buildIndex(rootDir) {
       id: 'f:' + rel,
       name: base,
       kind: meta.kind,
-      color: KIND_COLORS[meta.kind] || parent.color,
+      color: parent.color,
+      role: parent.role,
       note: meta.kind === 'image' || (meta.kind === 'data' && !TEXT_DATA_EXTS.has(meta.ext)) ? 'KB' : '',
       parent,
       product: prodKey,
@@ -977,7 +1012,7 @@ export function buildIndex(rootDir) {
   // Sort every container's children alphabetically by name (math.js strips puts largest size classes first,
   // preserving name order within each class).
   const sortTree = n => {
-    if (n.children.length > 1) n.children.sort(compareByName);
+    if (n.children.length > 1) n.children.sort(n.kind === 'product' ? byRole : compareByName);
     for (const c of n.children) sortTree(c);
   };
   sortTree(sysNode);
@@ -997,6 +1032,33 @@ export function buildIndex(rootDir) {
   const state = { nodes, chunks, chunkBufs, chunkParent, chunkNodes };
   cutSubtree(sysNode, null, 0, state);
 
+  /** The first level laid in another way, over the same parts. A part's own chunk is in fractions of it, so it goes into any box */
+  const buildViews = () => {
+    const changed = [];
+    for (const id of VIEWS) {
+      const turned = id.includes('~kind'), rootV = makeNode({ id, name: sysNode.name, kind: 'system', color: PRODUCT_COLOR, note: sysNode.note, depth: 0 }), list = [rootV], cut = new Set();
+      rootV.rect = { x: 0, y: 0, w: 1, h: 1 / (id.endsWith('~tall') ? TALL_ASPECT : ROOT_ASPECT) };
+      const groups = turned ? ROLES.map(q => ({ n: makeNode({ id: 'r:' + q.id, name: q.name, kind: 'role', color: q.color, role: q.id, parent: rootV, depth: 1 }), kids: sysNode.children.flatMap(p => p.children.filter(k => k.role === q.id).map(k => ({ k, name: p.name }))) })) : sysNode.children.map(p => ({ n: { ...p, parent: rootV, children: [] }, kids: p.children.map(k => ({ k, name: k.name })) }));
+      for (const g of groups) if (g.kids.length) { for (const q of g.kids) { const c = { ...q.k, name: q.name, parent: g.n, children: [] }; g.n.children.push(c); cut.add(c.id); } g.n.size = g.kids.reduce((x, q) => x + q.k.size, 0); g.n.weight = g.kids.reduce((x, q) => x + q.k.weight, 0); g.n.note = turned ? 'in ' + g.kids.length + ' products' : g.n.note; rootV.children.push(g.n); }
+      rootV.size = sysNode.size;
+      if (id === 'system~tall') { // a phone: products in two even columns, the largest first, each with room for its heading, so that all of them are open at once
+        const l = rootV.children.sort((x, y) => y.weight - x.weight || (x.name < y.name ? -1 : 1)), rows = Math.ceil(l.length / 2), b = rootV.rect, m = 0.012 * b.w, H = (b.h - 2 * m) / rows, W = b.w / 2 - m;
+        l.forEach((g, i) => { const lone = i === l.length - 1 && i % 2 === 0; g.rect = { x: b.x + m + (i % 2) * W, y: b.y + m + (i >> 1) * H, w: lone ? 2 * W : W, h: H }; const r = g.rect, gap = 0.012 * Math.min(r.w, r.h), roof = 0.15 * r.h; plan(g.children, { x: r.x + gap, y: r.y + roof, w: r.w - 2 * gap, h: r.h - roof - gap }, 0.44).forEach((q, k) => { g.children[k].rect = q; }); });
+      } else { // turned: a table. The products are in one order in every kind, so that each is found again; wide, a kind is a column and a product keeps its row
+        const order = sysNode.children.slice().sort((x, y) => y.weight - x.weight || (x.name < y.name ? -1 : 1)).map(q => q.name), tall = id.endsWith('~tall'), b = rootV.rect, m = 0.012 * b.w, l = rootV.children, cols = tall ? 3 : 1;
+        for (const g of l) g.children.sort((x, y) => order.indexOf(x.name) - order.indexOf(y.name));
+        const rowsOf = g => tall ? Math.ceil(g.children.length / cols) : order.length, ROOF = tall ? 0.95 : 0.75, all = l.reduce((x, g) => x + rowsOf(g) + ROOF, 0); let y = b.y + m;
+        l.forEach((g, i) => { const rows = rowsOf(g), W = (b.w - 2 * m) / (tall ? 1 : l.length), H = tall ? (b.h - 2 * m) * (rows + ROOF) / all : b.h - 2 * m; g.rect = { x: b.x + m + (tall ? 0 : i * W), y: tall ? y : b.y + m, w: W, h: H }; if (tall) y += H;
+          const r = g.rect, gap = 0.012 * Math.min(W, H), roof = H * ROOF / (rows + ROOF), w = (W - 2 * gap) / cols, h = (H - roof - gap) / rows;
+          g.children.forEach((k, n) => { const at = tall ? n : order.indexOf(k.name); k.rect = { x: r.x + gap + (at % cols) * w, y: r.y + roof + Math.floor(at / cols) * h, w, h }; }); });
+      } for (const g of rootV.children) list.push(g, ...g.children);
+      const built = encodeChunk(rootV, list, cut); if (chunks.get(id)?.rev === built.chunk.rev) continue;
+      chunks.set(id, built.chunk); chunkBufs.set(id, { raw: built.buf, rev: built.chunk.rev, gz: null, br: null }); chunkParent.set(id, null); changed.push(id);
+    }
+    return changed;
+  };
+  buildViews();
+
   // Build search table (lightweight entries for fast substring/prefix/term search).
   let searchList = [];
   const rebuildSearchList = () => {
@@ -1014,7 +1076,7 @@ export function buildIndex(rootDir) {
   };
   rebuildSearchList();
 
-  const kindRank = { system: 5, product: 4, folder: 3, code: 2, doc: 2, image: 2, data: 2, class: 1, command: 1, function: 1, def: 1, heading: 1 };
+  const kindRank = { system: 5, product: 4, part: 4, folder: 3, code: 2, doc: 2, image: 2, data: 2, class: 1, command: 1, function: 1, def: 1, heading: 1 };
 
   /** Return the chunk-id chain from root to the chunk holding `id`, or null if unknown. */
   function pathOf(id) {
@@ -1220,6 +1282,7 @@ export function buildIndex(rootDir) {
       ancChunkId = chunkParent.get(ancChunkId) || null;
     }
 
+    for (const id of buildViews()) changedChunks.add(id);
     if (removedIds.length || newSymbols.length) rebuildSearchList();
 
     // Include fileNode.id so space.js drops any cached text lines for the edited file.
@@ -1299,6 +1362,8 @@ export function buildIndex(rootDir) {
     root,
     realRoot,
     rootId: ROOT_ID,
+    /** the kinds there are, for a page's key */
+    likes: () => ROLES.map(q => { const l = sysNode.children.flatMap(p => p.children.filter(k => k.role === q.id)); return { id: q.id, name: q.name, color: q.color, n: l.length, size: l.reduce((a, k) => a + k.size, 0) }; }).filter(q => q.n),
     fromGit,
     buildMs,
     nodes,

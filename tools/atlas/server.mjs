@@ -328,7 +328,7 @@ export function createAtlas(opts = {}) {
 
     if (pathname === '/atlas/manifest.json') {
       const etag = `"m:${index.rev}"`;
-      const buf = Buffer.from(JSON.stringify({ v: 1, mode: 'server', root: index.rootId, rev: index.rev }), 'utf8');
+      const buf = Buffer.from(JSON.stringify({ v: 1, mode: 'server', root: index.rootId, rev: index.rev, likes: index.likes() }), 'utf8');
       return sendJson(req, res, buf, etag, cancelled);
     }
 

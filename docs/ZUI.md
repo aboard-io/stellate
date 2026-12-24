@@ -148,7 +148,7 @@ Imports, calls, commands to their module, a send to its return. There are thousa
 ## 11. Calm: seeing less
 
 - **A scope** is a rule kept by name: within these things, these kinds, this layer above that number, these words, being worked on now, with notes, changed since a day.
-- **Three ways to apply it.** *Lit*: all is there, what is not in it is pale. *Sparse*: what is not in it is an outline with no name and no inside, and is not asked for. *Only*: the results alone, laid out anew, each with its path.
+- **Three ways to apply it.** *Lit*: all is there, what is not in it is pale. *Sparse*: what is not in it is not there and is not asked for, only its ground, and what holds it says how many. *Only*: the results alone, laid out anew, each with its path.
   Lit and sparse never move a thing. Only is another place, and says so: a flight there and a flight back to where the eye was.
 - The scope is in the address, and in the bar with its count and a way out of it. Searching is a scope that has not been kept.
 - **Quiet** turns off all news, flags and other people at once, until it is turned off. What was missed is counted.
@@ -163,3 +163,38 @@ Not a mode beside the map. The map has these always, and a test holds each.
 - **As a tree**: the same things as a real tree in the page (roles, levels, "3 of 12"), always there for a screen reader and shown when wanted. It holds what is held, no more, and grows as it is walked.
 - **Said**: every command says what it did in one sentence ("Studio, 412 files, 3 being worked on"), once, and never while moving.
 - **The eye follows** the chosen thing, and a magnifier (the system's own) finds a real focus to follow. All targets are 44 or more. All of it works at 400% browser zoom and with colors forced.
+
+## 13. The phone first
+
+Most people's only computer is a phone. The map is designed at 390 by 844, held in one hand, on a slow network, and then given more room; never the other way about.
+
+- **Everything by thumb.** Every command that is not only a report of a gesture has a way to it by touch (`touch` in its entry), and a test holds that. Nothing needs hover, a right click, two hands or a key. A pinch always has a one-finger twin:
+  tap to go in, the bar's Up to go out, + and − by the thumb to zoom.
+- **The bar is at the bottom**, within the thumb's reach and clear of the system's own edge: Up, where you are, Find, and More. What More holds comes up as a sheet of at most half the window, over the map, which stays live above it.
+- **One finger on the map pans, two zoom.** In a locked view one finger is the view's own (it scrolls, it draws), and two fingers pinched well in leave it. A pinch never makes, moves or presses anything.
+- **The strips are laid for the window.** A tall window gets tall chunks: a Source may be asked for a shape (`aspect`), so a phone is not shown a desktop's map made small.
+- **The network and the battery count.** First picture within 100 KB over the wire; nothing asked for twice; no frame drawn when nothing changes; the pixel ratio is held to 2 when 3 would miss frames; it goes on with what it holds when the network goes.
+- **The keyboard that comes up** never covers the field being typed in, and the map does not jump when it does.
+- Tests run at the phone's size first, with touch, with the processor slowed 4 times and a slow network. The desktop is the second run.
+
+## 14. Nothing without its name
+
+A map of nameless boxes says nothing. **No box is drawn unless its name can be read**, at any zoom, in any space, on any screen, and a test holds it for every frame of a flight.
+
+- What is too small for its name goes with its neighbours into one larger box that has one: "12 more: aco – ins". It is a thing like any other: choosing it goes in, and there they have names.
+- What cannot even be gathered is not drawn. The heading over it counts it: "3 too small to show".
+- One thing is let off: a **mark**, whose place says what it is, as a note on a staff or a point on a graph (`more` has the bit 4). A Source says so of what it draws to scale, and of nothing else. It is drawn where it is, has its name as soon as that fits, and is never gathered.
+- A folder opens only when more than half of what is in it would be named or gathered. Until then it is one box with its own name. That is what the zoom is for.
+- The layout helps: sizes are brought nearer to each other (`fair`: the power 0.6, none under a quarter of an even share). The true size is in the note.
+- A name stays in the part of its box that is in sight. It is reckoned from sizes alone, so a pan never changes what is gathered.
+
+## 15. The same kind of thing looks the same
+
+What comes again and again in a space (docs in every product, drums in every section) is said once, by color, sign and place, and not by reading its name each time.
+
+- **Color is the kind**, and there are at most six. What a thing belongs to is said by where it is and by the heading over it. A layer (age, churn) takes the color's place while it is on; the sign stays.
+- **The same place**: every product has one plan. What it is made of is large and on top, Interface then Engine; Tools, Tests and Docs are a row along the bottom, always in the same thirds.
+- **Kinds stay shut from far out.** A kind opens only when it is large (an extent of 416, or most of the window), so the first picture is the products and their few kinds, and no more.
+- **The key is the filter.** The kinds are listed in the bar with their colors and signs. Pressing one lights it everywhere and says how many; again, and all is as it was (`see.like`).
+- **Turned about** (`see.turn`): the same parts grouped by kind and then by product. Each part flies from its old place to its new one, so the eye keeps hold of it.
+- A Source gives `like` and `likes` in its chunks, and `turned({ turn, tall })` if it can. It is the first level alone that is laid again: a part's chunk is in fractions of the part, so it goes into any box.

@@ -98,10 +98,12 @@ function strips(weights, box) {
   }
   return out;
 }
+/** weights brought nearer to each other, so that small things have room for their names: the power 0.6, and none under a quarter of an even share. The order of sizes stays @param {number[]} weights @returns {number[]} */
+const fair = weights => { const p = weights.map(w => Math.pow(Math.max(0, w), 0.6)), least = p.reduce((a, b) => a + b, 0) / Math.max(1, p.length) / 4; return p.map(w => Math.max(w, least, 1e-9)); };
 /** how much of the top of a thing is its heading's. The layout keeps it free and the drawing keeps to it @param {{ w: number, h: number }} r */
 const head = r => Math.min(0.12 * r.h, 0.08 * r.w);
 /** the ground inside a thing, under its heading @param {Rect} r @returns {Rect} */
-const ground = r => { const g = 0.006 * Math.min(r.w, r.h), t = head(r); return { x: r.x + g, y: r.y + t, w: r.w - 2 * g, h: r.h - t - g }; };
+const ground = r => { const g = 0.012 * Math.min(r.w, r.h), t = head(r); return { x: r.x + g, y: r.y + t, w: r.w - 2 * g, h: r.h - t - g }; };
 /** a thing with the gap round it @param {Rect} r @param {number} g @returns {Rect} */
 const inset = (r, g) => { const q = Math.min(g, r.w * 0.1, r.h * 0.1); return { x: r.x + q, y: r.y + q, w: r.w - 2 * q, h: r.h - 2 * q }; };
 /** how much a new layout moved what stayed: 0 not at all @param {Record<string, Rect>} a @param {Record<string, Rect>} b @param {Rect} box */
@@ -124,7 +126,7 @@ const give = (f, line) => f >= 1 ? 1 : 1 - 0.12 * Math.min(1, (1 - f) / (1 - lin
 /** the next thing that way, or -1 @param {Rect} from @param {Rect[]} all @param {number} dx @param {number} dy */
 function nextTo(from, all, dx, dy) { const cx = from.x + from.w / 2, cy = from.y + from.h / 2; let best = -1, least = Infinity; all.forEach((r, i) => { const x = r.x + r.w / 2 - cx, y = r.y + r.h / 2 - cy, along = x * dx + y * dy; if (along <= 1e-9 * Math.max(from.w, from.h)) return; const c = along + 2 * Math.hypot(x - along * dx, y - along * dy); if (c < least) { least = c; best = i; } }); return best; }
 
-const api = { FAR, BACK, clamp, smooth, toScreen, toWorld, place, zoomTo, pinch, wheelFactor, notch, coast, hold, flight, into, outOf, deep, past, extent, isNear, opening, faceOf, underOf, inSight, cost, step, classOf, strips, head, ground, inset, movedBy, between, cover, faced, give, nextTo };
+const api = { FAR, BACK, clamp, smooth, toScreen, toWorld, place, zoomTo, pinch, wheelFactor, notch, coast, hold, flight, into, outOf, deep, past, extent, isNear, opening, faceOf, underOf, inSight, cost, step, classOf, strips, fair, head, ground, inset, movedBy, between, cover, faced, give, nextTo };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 /** @type {any} */ (root).S88AtlasMath = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

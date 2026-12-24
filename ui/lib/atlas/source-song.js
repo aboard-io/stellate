@@ -31,7 +31,7 @@ function create(song, o = {}) {
   /** the pattern a track plays in a part */
   const plays = (/** @type {any} */ p, /** @type {any} */ t, /** @type {number} */ i) => { const n = (p.scene.pats || [])[i]; return n >= 0 && t.patterns ? t.patterns[n] || null : null; };
   /** the inside of a thing under its heading */
-  const inner = (/** @type {number} */ a) => { const h = headOf(a), g = 0.006; return { x: g / Math.max(1, a), y: h, w: 1 - 2 * g / Math.max(1, a), h: 1 - h - g }; };
+  const inner = (/** @type {number} */ a) => { const h = headOf(a), g = 0.012; return { x: g / Math.max(1, a), y: h, w: 1 - 2 * g / Math.max(1, a), h: 1 - h - g }; };
 
   // where a part is in the song, and a track in a part: said once, so that the place a thing has and the shape its own chunk says are the same
   /** @param {any} p @param {number} bars @param {number} a */
@@ -55,7 +55,7 @@ function create(song, o = {}) {
   function region(i, j) {
     const s = song(), l = parts(), p = l[i], tr = s.tracks[j], q = p && tr && plays(p, tr, j); if (!q) throw Error('nothing plays there'); const pa = partShape(p, l), r = trackAt(j, s.tracks.length, pa), a = pa * r[2] / r[3], t = table(`song/p${i}/t${j}`, tr.name, a, hue(tr.color), q.notes.length, q.name), f = inner(a), div = tr.div > 0 ? tr.div : 1, long = p.bars * steps(s) * div, len = Math.max(1, q.len || long);
     let lo = Infinity, hi = -Infinity; for (const n of q.notes) { lo = Math.min(lo, n.n); hi = Math.max(hi, n.n); } const mid = (lo + hi) / 2, span = Math.max(12, hi - lo + 1), top = mid + span / 2, drum = tr.mode === 3; let left = 598;
-    for (let k = 0; k * len < long && left > 0; ++k) for (const [m, n] of q.notes.entries()) { const at = k * len + n.s; if (at >= long || left-- <= 0) continue; t.add({ id: `song/p${i}/t${j}/n${k}.${m}`, up: 0, r: [f.x + f.w * at / long, f.y + f.h * (top - n.n - 0.5) / (span + 1), f.w * Math.min(n.l || 1, long - at) / long * 0.96, f.h / (span + 1) * 0.9], name: n.w || (drum ? '' : pitch(n.n)) || 'hit ' + n.n, kind: 'note', color: hue(tr.color), size: n.v == null ? 100 : n.v }); }
+    for (let k = 0; k * len < long && left > 0; ++k) for (const [m, n] of q.notes.entries()) { const at = k * len + n.s; if (at >= long || left-- <= 0) continue; t.add({ id: `song/p${i}/t${j}/n${k}.${m}`, up: 0, r: [f.x + f.w * at / long, f.y + f.h * (top - n.n - 0.5) / (span + 1), f.w * Math.min(n.l || 1, long - at) / long * 0.96, f.h / (span + 1) * 0.9], name: n.w || (drum ? '' : pitch(n.n)) || 'hit ' + n.n, kind: 'note', more: 4, color: hue(tr.color), size: n.v == null ? 100 : n.v }); }
     return t.done();
   }
   const get = (/** @type {string} */ id) => { const m = /^song(?:\/p(\d+)(?:\/t(\d+))?)?$/.exec(id); if (!m) throw Error('there is no ' + id); return m[2] != null ? region(+m[1], +m[2]) : m[1] != null ? part(+m[1]) : whole(); };
