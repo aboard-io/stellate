@@ -253,7 +253,7 @@ C.defs('vid', [
         list.splice(a.slot, 1);
         return;
       }
-      const f = fxOf(a.type || (list[at] || {}).type), n = f && (!list[at] || list[at].type !== a.type) ? { type: f.id, ...copy(f.set), drive: 'HELD', seed: 1 } : list[at];
+      const f = fxOf(a.type || (list[at] || {}).type), n = f && (!list[at] || list[at].type !== f.id) ? { type: f.id, ...copy(f.set), drive: 'HELD', seed: 1 } : list[at];
       for (const [key, v] of Object.entries(a.set || {})) {
         if (['amount', 'a', 'b'].includes(key)) n[key] = clamp(Number(v) || 0, 0, 100);
         else if (key === 'seed') n.seed = clamp(Math.round(Number(v) || 1), 1, 9999);
