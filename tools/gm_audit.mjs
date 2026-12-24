@@ -36,7 +36,7 @@ async function evalInstrumentSpl(env, src) {
   }, session);
   if (!r || !r.ok) throw new Error('SPL error: ' + (r ? `line ${r.line}: ${r.error}` : 'unknown'));
   if (!captured) throw new Error('SPL script did not emit design.instrument');
-  return String(captured);
+  return typeof captured === 'string' ? captured : JSON.stringify(captured);
 }
 
 const env = makeSplEnv();

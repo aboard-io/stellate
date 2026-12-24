@@ -441,6 +441,14 @@ A.builtIssue = d => {
   if (builtRefused.why && d && JSON.stringify(d) === builtRefused.key) return builtRefused.why;
   if (!d || typeof d !== 'object' || Array.isArray(d)) return 'Give an instrument: use "instrument" and build one';
   if (typeof d.instrument !== 'string' || !d.instrument.trim()) return 'Give the instrument a name';
+  // (a kit: an instrument a key, or a few keys, each looked at as one alone)
+  if (Array.isArray(d.zones) && d.zones.length) {
+    for (const z of d.zones) {
+      const wrong = z && z.inst && !z.inst.zones ? A.builtIssue(z.inst) : 'Give each zone an instrument';
+      if (wrong) return wrong;
+    }
+    return JSON.stringify(d).length > 200000 ? 'The instrument is too long to keep in the song' : '';
+  }
   if (!Array.isArray(d.parts) || !d.parts.length) return 'The instrument has no parts';
   if (d.parts.length > 32) return 'An instrument has at most 32 parts';
   const cs = Array.isArray(d.controls) ? d.controls : [];

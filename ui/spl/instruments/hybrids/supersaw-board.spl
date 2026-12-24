@@ -16,4 +16,4 @@ control(i, "CUTOFF", "Analog ladder cutoff", 0.55, [move("f", "cutoff", 160, 120
 control(i, "DETUNE", "Supersaw unison spread", 0.45, [move("ss", "detune", 0, 100, "linear")])
 control(i, "RING", "String resonance decay", 0.65, [move("s1", "loss", 0.96, 0.999, "linear")])
 control(i, "CHORUS", "Ensemble width", 0.42, [move("ch", "mix", 0, 0.9, "linear")])
-design.instrument inst=json(i)
+design.instrument inst=i

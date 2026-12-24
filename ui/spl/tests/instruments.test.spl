@@ -1,0 +1,27 @@
+# What holds for every instrument written out as a model, and for the General MIDI bank made of them.
+use "gm-bank"
+
+# Two are far too quiet: the folds and the sax's tract leave their models at a thousandth of full scale, and their gain is
+# also in the engine's own copy (src/stellate88/BuiltLib.h). They are held to making some sound at all.
+let faint = ["folds", "sax-tract"]
+
+test "{name} plays a note" for name in scripts("instruments")
+  track.select t=2
+  run_script("instruments/" + name)
+  let s = sound(1, [[0, "C3", 12]])
+  expect s.broken is 0
+  expect s.peak < 1.5
+  if has(faint, name)
+    expect s.peak > 0
+  else
+    expect s.loudness > -50
+  end
+end
+
+test "General MIDI program {program} plays a note" for program in range(128)
+  track.select t=2
+  design.instrument inst=gm_program(program)
+  let s = sound(1, [[0, "C4", 12]], 0.2)
+  expect s.broken is 0
+  expect s.peak between 0.01 and 1.5
+end

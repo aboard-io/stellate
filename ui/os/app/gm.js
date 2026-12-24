@@ -106,7 +106,7 @@ async function compileBuiltSpl(key, getSrc) {
     has: (/** @type {string} */ id) => id === 'design.instrument',
     check: () => [],
     whyNot: () => '',
-    exec: (/** @type {string} */ _id, /** @type {any} */ args) => { got = typeof args.inst === 'string' ? JSON.parse(args.inst) : args.inst; },
+    exec: (/** @type {string} */ _id, /** @type {any} */ args) => { got = args.inst; },
   };
   await window.S88Spl.run(src, host);
   if (got) builtCache.set(key, got);
@@ -133,7 +133,7 @@ C.defs('sound', [
       const p = Math.max(0, Math.min(DRUMS, a.value | 0));
       const inst = await compileBuiltSpl('gm:' + p, async () => p === DRUMS
         ? await window.S88L.fetchText('spl/instruments/gm-drums.spl')
-        : 'use "gm-bank"\ndesign.instrument inst=json(gm(' + p + '))\n');
+        : 'use "gm-bank"\ndesign.instrument inst=gm(' + p + ')\n');
       return applyBuiltToTrack(c, inst, p === DRUMS ? 'GM DRUMS BUILT' : (BUILT_GM_NAMES[p] || ('GM ' + (p + 1))));
     } },
   { id: 'sound.builtHybrid', args: { name: 'str' }, label: 'SURREAL HYBRID', short: 'HYB', icon: 'T_BUILT', requires: ['track', '!drum'],

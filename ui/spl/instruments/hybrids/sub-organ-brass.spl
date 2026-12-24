@@ -18,4 +18,4 @@ control(i, "BRASS", "PlayerNet lip tension", 0.72, [move("pl", "embouchure", 0.1
 control(i, "CUTOFF", "Ladder cutoff", 0.5, [move("f", "cutoff", 140, 10000, "exp")])
 control(i, "SUB", "Sub-octave drawbar weight", 0.55, [move("sub", "level", 0, 1.2, "linear")])
 control(i, "CHORUS", "Ensemble depth", 0.4, [move("ch", "mix", 0, 0.9, "linear")])
-design.instrument inst=json(i)
+design.instrument inst=i

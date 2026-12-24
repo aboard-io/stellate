@@ -17,4 +17,4 @@ control(i, "DROP", "FM droplet shimmer", 0.55, [move("fm", "index", 0.5, 14, "li
 control(i, "FILTER", "SVF cutoff sweep", 0.55, [move("f", "cutoff", 250, 14000, "exp")])
 control(i, "RAIN", "Metallic noise splash", 0.45, [move("nz", "level", 0, 1.5, "linear")])
 control(i, "CHORUS", "Spatial wash", 0.55, [move("ch", "mix", 0, 0.95, "linear")])
-design.instrument inst=json(i)
+design.instrument inst=i

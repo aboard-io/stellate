@@ -21,4 +21,4 @@ control(i, "FM", "Through-zero bell index", 0.5, [move("fm", "index", 0.3, 12, "
 control(i, "FOLD", "Wavefolder shimmer", 0.42, [move("sh", "drive", 1, 10, "linear")])
 control(i, "DECAY", "Bar ring damping", 0.3, [move("bar", "t60", 0.2, 10.0, "exp")])
 control(i, "CHORUS", "Ensemble stereo shimmer", 0.4, [move("ch", "mix", 0, 0.9, "linear")])
-design.instrument inst=json(i)
+design.instrument inst=i
