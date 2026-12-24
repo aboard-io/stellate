@@ -1,23 +1,3 @@
-/* The effect units a room shows. */
+/* The colours of the kinds of effect, for a room. The picture on an effect is in daw.css. */
 :root { --fx-delay-ink: #111; --fx-mod-ink: #111; --fx-pitch: var(--magenta); --fx-pitch-bg: #FCE9F3; }
 html[data-theme="obsidian"] { --fx-pitch-bg: #2C1521; }
-
-.p-fx-svg { overflow: hidden; }
-.p-fx-svg:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
-.p-fx-svg text { font: 400 10px var(--sans); fill: var(--mut); }
-.p-fx-svg path, .fx-small path { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.fx-grid { stroke: var(--screen-grid); stroke-width: 1; }
-.fx-axis { stroke: var(--line); stroke-width: 1; }
-.p-fx-svg .fx-was, .fx-small .fx-was { stroke: var(--ink); stroke-width: 1; opacity: .65; }  /* before: thin, in ink */
-.fx-line { stroke: var(--u-accent); stroke-width: 2; }     /* after: the effect's colour */
-.fx-thin { stroke: var(--u-accent); stroke-width: 1; }
-.fx-stem { stroke: var(--u-accent); stroke-width: 3; }
-.p-fx-svg .fx-fill, .fx-small .fx-fill { fill: color-mix(in srgb, var(--u-accent) 32%, transparent); stroke: none; }
-.p-fx-svg .fx-edge { stroke: var(--u-accent); stroke-width: 1.5; }
-.p-fx-svg .fx-mark { stroke: var(--ink); stroke-width: 1; }
-.p-fx-svg.is-live .fx-art .fx-line, .p-fx-svg.is-live .fx-art .fx-thin { opacity: .3; }
-.p-fx-svg .fx-handle { fill: transparent; stroke: var(--ink); stroke-width: 2; }
-.p-fx-svg:hover .fx-handle, .p-fx-svg:focus-visible .fx-handle, .p-fx-svg[data-fx-dragging] .fx-handle { fill: var(--amber); }
-
-.fx-small { display: block; } .fx-small .fx-grid { display: none; }
-

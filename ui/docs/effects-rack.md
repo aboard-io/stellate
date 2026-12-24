@@ -12,7 +12,7 @@ This chapter explains the effects of a track, and then plays them by kind, so th
 
 ## The inserts of a track
 
-![The tab Effects with two effects: 1 the equaliser, 2 the chain, 3 an effect in the chain, 4 the menu Ducked by, 5 the box of an effect, 6 its switch, 7 the cross that removes it](img/effects-rack-inserts.png)
+![The tab Effects with two effects: 1 the chain, 2 an effect in the chain, 3 the menu Ducked by, 4 the box of an effect, 5 its picture, 6 the handle, 7 its switch, 8 the cross that removes it](img/effects-rack-inserts.png)
 
 The sound goes through the effects from left to right, and then through the equaliser, the level and the sends. A track has three places, a group three, and a drum pad one.
 
@@ -23,10 +23,43 @@ Table: Controls of an insert
 | **On** | ON, OFF | ON | Turns the effect on and off. |
 | Cross | Button | None | Removes the effect. |
 | **Amount** | 0 to 100 | 100, or less for echoes and reverbs | Sets how much of the effect is heard. |
+| Handle in the picture | Two knobs | None | Turns two knobs of the effect at once. |
 | Knobs and menus | 0 to 100, or a list | From the effect | Set the effect. [The effect types](ref/ref-inserts.md) lists them. |
 | **Ducked by**, **Second input** | A track, or a drum | **Itself**, **Nothing** | Chooses the sound that the effect listens to. Only some effects have it. |
 
 Each effect is also a card on the page of the song, in the folder **Effects**. Double-click it to fill the window with its knobs.
+
+An effect on one drum is on the tab **Sound**, beside the knobs of the drum that you chose.
+
+## Reading the picture
+
+The picture beside the knobs shows what the effect does to sound. The program plays a test sound through the effect and draws what comes out, so the picture changes with every knob. The thin dark line is the sound that goes in. The coloured line is the sound that comes out.
+
+Table: What the pictures show
+
+| Effects | Picture |
+| --- | --- |
+| Echoes | Each repeat as a line on the beats. For an echo that moves from side to side, the left is above the middle and the right is below. |
+| Reverbs | How the sound dies away in time. The thin line is the high part of the sound. |
+| Filters, **Wah**, **Flanger**, **Phaser** | How much of each frequency goes through. The coloured area is the ground that a moving filter covers. |
+| **Drive**, **Fuzz**, **Tape** and other distortions | The level that goes out for each level that goes in, and the wave of a tone. |
+| **Compressor**, **Limiter**, **Noise gate** | The loudness that goes out for each loudness that goes in, and one bar of drum hits. |
+| **Tremolo**, **Autopan**, **Trance gate**, **Rotary** | The level as it goes up and down. |
+| **Doubler**, **Ensemble**, **Wider** | How wide the sound is, from the low part at the bottom to the high part at the top. |
+| **Harmonizer**, **Ring mod** | The notes that come out for one note. |
+
+To set an effect in its picture:
+
+1. Play the song.
+2. Drag the round handle to the left or right.
+   One knob of the effect turns with it.
+3. Drag the handle up or down.
+   Another knob turns.
+4. Hold Shift while you drag to move more slowly.
+5. Double-click the handle.
+   The two knobs go back to the values that the effect started with.
+
+The two settings and their values appear in the picture while you hold the handle. One drag is one step of **Undo**. The arrow keys also move the handle after you click it, and Home puts it back.
 
 ## Adding an effect
 

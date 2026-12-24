@@ -23,11 +23,11 @@ function one1(path, s, c, o = {}) {
   return null;
 }
 const group = CT.modules;
-/** every setting of a thing: its own first, then each part of it under its name. o.only, o.skip: which fields */
+/** every setting of a thing: its own first, then each part of it under its name. o.only, o.skip: which fields ('strip.insert': one of a part's) */
 function every(path, s, c, title, o = {}) {
   const out = [], own = [], v = deep(S(), path); if (v == null || !s.fields) return out;
   for (const [k, f] of Object.entries(s.fields)) { if (o.only && !o.only.includes(k) || o.skip && o.skip.includes(k)) continue;
-    if (f.t === 'obj' && v[k] && typeof v[k] === 'object') out.push(...every(path.concat(k), f, c, word(k)));
+    if (f.t === 'obj' && v[k] && typeof v[k] === 'object') out.push(...every(path.concat(k), f, c, word(k), { skip: (o.skip || []).filter(q => q.startsWith(k + '.')).map(q => q.slice(k.length + 1)) }));
     else if (f.t === 'arr' && f.item && (f.item.t === 'num' || f.item.t === 'int') && Array.isArray(v[k]) && v[k].length && v[k].length <= 22 && f.item.max - f.item.min > 1) out.push(group(word(k), v[k].map((x, i) => v[k].length > 7 ? CT.bar({ id: path.concat(k, i).join('.'), label: String(i + 1), value: x, min: f.item.min, max: f.item.max, set: (n, id) => edit([O.set(path.concat(k, i), n)], word(k).toUpperCase(), id), done: g.paint }, i, v[k].length) : one(path.concat(k, i), f.item, c, { label: String(i + 1) }))));
     else own.push(one(path.concat(k), f, c, { owner: v, list: o.lists && o.lists[k], ...(o.says && o.says[k]) })); }
   const mine = group(title, own, kindOf(path)); return mine ? [mine, ...out] : out;

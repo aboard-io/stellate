@@ -923,6 +923,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Reading an entry](../commands.md#reading-an-entry), Commands and the console
 - [Reading and changing a script](../library.md#reading-and-changing-a-script), The Library
 - [Reading the manual by keyboard](../access.md#reading-the-manual-by-keyboard), Using STELLATE by keyboard
+- [Reading the picture](../effects-rack.md#reading-the-picture), The effects rack
 - [Reading this chapter](../grand-tour.md#reading-this-chapter), The grand tour
 - [Reading what a command has done](../spl-evaluation.md#reading-what-a-command-has-done), How a script runs
 - [Ready grooves](../drum-kits.md#ready-grooves), Drum kits
