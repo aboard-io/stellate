@@ -354,6 +354,14 @@ const isMixPath = (/** @type {(string | number)[]} */ path) => {
   }
   return false;
 };
+/** the same all the way down (what is undefined is not there, as in the text that is sent) @type {(x: any, y: any) => boolean} */
+const alike = (x, y) => {
+  if (x === y) return true;
+  if (!x || !y || typeof x !== 'object' || typeof y !== 'object' || Array.isArray(x) !== Array.isArray(y)) return false;
+  if (Array.isArray(x)) return x.length === y.length && x.every((v, i) => alike(v, y[i]));
+  const has = (/** @type {any} */ o) => Object.keys(o).filter(k => o[k] !== undefined), ky = has(y);
+  return has(x).length === ky.length && ky.every(k => alike(x[k], y[k]));
+};
 /** @type {(a: any, b: any) => [(string | number)[], any][] | null} */
 const patchEdits = (a, b) => {
   if (!a || !b || a.v < 3 || !Array.isArray(a.tracks) || !Array.isArray(b.tracks) || a.tracks.length !== b.tracks.length) return null;
@@ -369,6 +377,8 @@ const patchEdits = (a, b) => {
       const from = out.length; if (part(x, y, path)) return true;
       out.length = from; out.push([path.slice(), y]); return out.length <= 64;
     }
+    // a pattern drawn in: that pattern whole (a whole song for each note put down was 5 to 10 ms on the audio thread)
+    if (path.length === 4 && path[0] === 'tracks' && path[2] === 'patterns' && x && y) { if (!alike(x, y)) out.push([path.slice(), y]); return out.length <= 64; }
     // a track's pattern now (cur) as the screen copied it from the engine: the engine has it already (a whole song
     // sent back for it was 9 ms on the audio thread, on every page change while playing)
     if (path.length === 3 && path[0] === 'tracks' && path[2] === 'cur' && M.status && Array.isArray(M.status.cur) && M.status.cur[+path[1]] === y) return true;
@@ -418,7 +428,7 @@ const sendSong = () => {
   const atBar = M.replaceAtBar; M.replaceAtBar = false;
   const song = playedSong(M.song), edits = atBar ? null : patchEdits(sent, song);
   if (edits && !edits.length) return;
-  if (edits) { sendEdit('setValues', edits).then(ok => { if (ok === false || ok === 'false') { sent = null; M.commit(); } }); for (const [path, v] of edits) { let o = sent; for (let i = 0; i < path.length - 1; ++i) o = o[path[i]]; o[path[path.length - 1]] = v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; } return; }
+  if (edits) { sendEdit('setValues', edits.map(e => e[0].length === 4 && e[0][2] === 'patterns' ? [e[0], JSON.parse(JSON.stringify(e[1], withGrooves))] : e)).then(ok => { if (ok === false || ok === 'false') { sent = null; M.commit(); } }); for (const [path, v] of edits) { let o = sent; for (let i = 0; i < path.length - 1; ++i) o = o[path[i]]; o[path[path.length - 1]] = v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; } return; }
   const text = M.songForEngine();
   void sendEdit(atBar ? 'replaceSong' : 'setSong', text);
   sent = song && (song.v || 0) >= 3 ? JSON.parse(JSON.stringify(song)) : null;

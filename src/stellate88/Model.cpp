@@ -1777,6 +1777,43 @@ bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) {
     return true;
 }
 
+// how often each pattern has played through before each section (FREE counts from the song's start as it is)
+static void sectionPlays(Song& s) {
+    s.secPlays.clear();
+    std::map<std::pair<int, int>, int> plays;
+    for (const Section& x : s.sections) {
+        std::array<int, numTracks> now {};
+        for (int t = 0; t < s.nTracks; ++t) {
+            const Track& tr = s.tracks[size_t(t)];
+            const int p = s.scenes[size_t(x.scene)].pats[t];
+            if (p < 0 || tr.freeClock) continue;
+            int& n = plays[{ t, p }];
+            now[size_t(t)] = n;
+            n += int(std::ceil(double(x.bars * x.repeat) * 16 / DIV_STEPS[tr.div] / tr.patterns[size_t(p)].len - 1e-9));
+        }
+        s.secPlays.push_back(now);
+    }
+}
+
+// a pattern drawn in: its track's patterns, all of them (they share the track's list of curves, and a lyric flows from one
+// into the next), and what is worked out from them: the words, the role, the lanes' slots, the passes before each section
+bool patternsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) {
+    if (doc["v"].integer(0) < 4) return false;
+    for (int t : tracks) {
+        if (t < 0 || t >= s.nTracks) return false;
+        Track& tr = s.tracks[size_t(t)];
+        const Json& pj = doc["tracks"][size_t(t)]["patterns"];
+        if (pj.size() != tr.patterns.size()) return false;
+        tr.patterns.clear(); tr.exprs.clear();
+        for (const auto& p : pj.items()) tr.patterns.push_back(patternFrom(p, s.key, s.scale, tr.mode == MODE_DRUMS, tr.exprs));
+        flowLyric(tr, s, t); prepareWords(tr, s);
+        tr.roleNow = inferRole(tr);
+        resolveDests(tr);
+    }
+    if (!tracks.empty()) sectionPlays(s);
+    return true;
+}
+
 // Both the saved score and one-shot comparisons cross this boundary. Reject
 // incomplete moves before any part reaches the audio thread.
 TxProgram transitionFromJson(const Json& steps) {
@@ -2067,21 +2104,7 @@ Song songFromJson(const Json& j0) {
     }
     s.loop[0] = 0;
     s.loop[1] = std::max(1, s.sectionStart.back());
-    { // how often each pattern has played through before each section (FREE counts from the song's start as it is)
-        std::map<std::pair<int, int>, int> plays;
-        for (const Section& x : s.sections) {
-            std::array<int, numTracks> now {};
-            for (int t = 0; t < s.nTracks; ++t) {
-                const Track& tr = s.tracks[size_t(t)];
-                const int p = s.scenes[size_t(x.scene)].pats[t];
-                if (p < 0 || tr.freeClock) continue;
-                int& n = plays[{ t, p }];
-                now[size_t(t)] = n;
-                n += int(std::ceil(double(x.bars * x.repeat) * 16 / DIV_STEPS[tr.div] / tr.patterns[size_t(p)].len - 1e-9));
-            }
-            s.secPlays.push_back(now);
-        }
-    }
+    sectionPlays(s);
     // the sounds each section plays, chased from the start; a scene looped plays them as its first section does
     {
         std::array<int8_t, numTracks> now {};

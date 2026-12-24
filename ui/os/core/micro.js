@@ -2548,13 +2548,22 @@
   const looped = prog => prog.code.some((c, i) => c[0] === 'KLAST' && prog.code.slice(0, i).some(q => [1, 2, 3].some(j => q[j] === c[1] && OPS[IDX[q[0]]][j] === 'K')));
   /** a machine run a sample a call, as the engine runs a voice */
   const one = m => (l, r, p) => { const L = new Float32Array(l.length), R = new Float32Array(l.length); for (let i = 0; i < l.length; ++i) { const o = m.run(l.subarray(i, i + 1), r.subarray(i, i + 1), p); L[i] = o.L[0]; R[i] = o.R[0]; } return { L, R }; };
+  /** a voice run for each of its frames, both cycles and both sides. Its loudness on the left and on the right and its
+   * print are all read from the same runs, one after another, so the last voice's are kept (by its code, which is made new
+   * by each compile and never written to) */
+  let ranFor = /** @type {any} */ (null);
+  function voiceRuns(prog, shape, knobs) {
+    const nf = shape ? VOICE_FRAMES : 1, N = VOICE_PTS, k = knobs || [50, 50, 50], as = [nf, prog.mc, k[0], k[1], k[2], JSON.stringify(prog.lines), JSON.stringify(prog.init)].join('|');
+    if (ranFor && ranFor.code === prog.code && ranFor.tables === prog.tables && ranFor.as === as) return ranFor.runs;
+    const ph = new Float32Array(2 * N), loop = looped(prog); for (let i = 0; i < 2 * N; ++i) ph[i] = (i % N) / N;
+    const runs = Array.from({ length: nf }, (_, f) => { const m = machine(prog, N); return (loop ? one(m) : m.run)(ph, ph, [nf > 1 ? f / (nf - 1) * 100 : 0, k[0], k[1], k[2]]); });
+    ranFor = { code: prog.code, tables: prog.tables, as, runs }; return runs;
+  }
   /** a voice design's frames: an array of Float32Array(256), each -1..1 */
   function voiceFrames(prog, shape, knobs, raw, side) {
-    const nf = shape ? VOICE_FRAMES : 1, N = VOICE_PTS, ph = new Float32Array(2 * N), out = [];
-    for (let i = 0; i < 2 * N; ++i) ph[i] = (i % N) / N;
-    const k = knobs || [50, 50, 50];
+    const N = VOICE_PTS, runs = voiceRuns(prog, shape, knobs), nf = runs.length, out = [];
     for (let f = 0; f < nf; ++f) {
-      const m = machine(prog, N), r = (looped(prog) ? one(m) : m.run)(ph, ph, [nf > 1 ? f / (nf - 1) * 100 : 0, k[0], k[1], k[2]]), w = r[side === 'R' ? 'R' : 'L'].slice(N); if (prog.wide && !side) for (let i = 0; i < N; ++i) w[i] = (w[i] + r.R[N + i]) / 2; // (the print is one side: the middle)
+      const r = runs[f], w = r[side === 'R' ? 'R' : 'L'].slice(N); if (prog.wide && !side) for (let i = 0; i < N; ++i) w[i] = (w[i] + r.R[N + i]) / 2; // (the print is one side: the middle)
       let mean = 0; for (let i = 0; i < N; ++i) mean += Number.isFinite(w[i]) ? w[i] : 0; mean /= N;
       for (let i = 0; i < N; ++i) w[i] = Number.isFinite(w[i]) ? w[i] - mean : 0;
       out.push(w);

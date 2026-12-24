@@ -56,7 +56,7 @@ function put(slot, line) {
   if (!ok) { const now = P.el().querySelector(`[data-mx="${CSS.escape(slot.dataset.mx)}"]`); if (now) show(now, Number(now.dataset.mxLine)); return; }
   P.say(line ? tell(own) : name + ' is off'); if (line) light(own);
 }
-const show = (slot, line) => PT.stand(slot, line);
+const show = (slot, line) => { const m = slot.closest('.mx-mod'); if (m) m._was = null; PT.stand(slot, line); }; // (moved by hand: it no longer shows what its module was made from)
 /** the line under the hand: anywhere along the slot, the nearest */
 function under(slot, ev) { const r = slot.getBoundingClientRect(); return PT.lineAt(slot.dataset.mx[0], (ev.clientY - r.top) * STRIP / r.height); }
 /** the line a slider in the hand will be left at: a band the whole length of its cabinet */
