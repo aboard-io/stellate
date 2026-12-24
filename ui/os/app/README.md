@@ -88,6 +88,7 @@ What they all share is the core's (`core/commands.js`): `A.tr()` and `A.patch()`
 
 | Files | For |
 | --- | --- |
+| `shelves.js` | The library by command (`library.find`, `hear`, `use`, `forget`) and the ways round the page (`go.map`, `go.back`, `go.places` …) |
 | `song.js`, `common.js`, `shell.js`, `pages.js`, `ready.js`, `files.js`, `help.js` | The song, what is in front, starting up, files, the manual's text |
 | `notes.js`, `arrange.js`, `automation.js`, `words.js`, `chords.js`, `melody.js`, `path.js` | Writing a song |
 | `sound.js`, `fm.js`, `chip.js`, `voice.js`, `table.js`, `cube.js`, `sample.js`, `audio.js`, `modular.js`, `vintage.js`, `driver.js`, `memory.js`, `budget.js`, `limits.js` | Sounds, and where they are kept |

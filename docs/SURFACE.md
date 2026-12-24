@@ -113,6 +113,9 @@ The DAW page has the lines under each sound, and the waves too with **Rows, Wave
 | See everything | 0 |
 | Find | / |
 
+Each has a command, for a script or another interface: `go.to`, `go.back`, `go.all`, `go.zoom`, `go.map`, `go.song`, `go.places`, `go.where`, and
+`library.find`, `library.hear`, `library.use` for the library (`ui/os/app/shelves.js`).
+
 So that nobody is lost: the small map shows where you are, the path in the bar says what you are looking at, and the address
 keeps the place. On the song's own page the names of the rows and stages stay at the edges.
 

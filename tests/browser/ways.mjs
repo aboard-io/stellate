@@ -1,0 +1,20 @@
+// The page by its commands alone (ui/os/app/shelves.js): something found, heard, put on a track and undone; a place found, gone to and come back
+// from; a studio opened and closed. And the page's own buttons run the same commands.
+import assert from 'node:assert/strict';
+import { chromium, home } from './site.mjs';
+import { whole } from './room.mjs';
+const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errors = [];
+try {
+  const p = await b.newPage({ viewport: { width: 1440, height: 900 } }); p.on('pageerror', e => errors.push(String(e.stack).slice(0, 300))); await p.goto(home()); await whole(p);
+  const x = (id, a) => p.evaluate(([id, a]) => window.S88C.exec(id, a), [id, a]), song = () => p.evaluate(() => JSON.stringify(window.S88.song)), rest = ms => p.waitForTimeout(ms), was = await song();
+  const r = await x('library.find', { text: 'marimba', shelf: 'sounds' }), one = r.items.find(i => i.name === 'Marimba'); assert(one && one.use && one.hear, JSON.stringify(r)); assert((await x('library.find', { text: 'bossa', shelf: 'genres' })).n >= 1, 'genres too');
+  assert.equal(await x('library.hear', { id: one.id }), true); await p.waitForFunction(() => window.S88Audition.page.peak() > 0.003, null, { timeout: 20000 }); await x('library.hush'); assert.equal(await p.evaluate(() => window.S88App.shelves.on), ''); assert.equal(await song(), was, 'heard, and the song left alone');
+  assert.equal(await x('library.use', { id: one.id, t: 3 }), true); assert.match(await p.evaluate(() => window.S88.song.tracks[3].patch.name), /marimba/i); await x('edit.undo'); assert.equal(await song(), was); assert.equal(await x('library.use', { id: 'nothing at all' }), false);
+  const f = (await x('go.places', { text: 'pad filter' })).items[0]; assert.equal(f.id, 't3.filter'); await x('go.to', { address: f.address }); await rest(1800); assert.equal((await x('go.where')).at, 't3.filter');
+  await x('go.to', { address: '#t2.p3' }); await rest(1800); let w = await x('go.where'); assert.deepEqual([w.at, w.open, w.view], ['t2.p3', true, 'song']); await x('go.back'); await rest(600); assert.equal((await x('go.where')).open, false);
+  const s = (await x('library.find', { text: 'acid', shelf: 'studios' })).items.find(i => i.id === 'studio:acid'); await x('go.to', { address: s.address }); await p.frameLocator('.room iframe').getByText('Bass filter').waitFor({ timeout: 30000 }); await p.evaluate(() => { window.S88C.ran.length = 0; }); await p.getByRole('button', { name: 'Close', exact: true }).click(); await rest(600); assert.equal((await x('go.where')).open, false); assert(await p.evaluate(() => window.S88C.ran.some(q => q.id === 'go.back')), 'its button runs the command');
+  await x('go.map'); await rest(900); await x('go.all'); await rest(900); w = await x('go.where'); assert.equal(w.view, 'map'); await x('go.zoom', { by: 2 }); await rest(500); assert((await x('go.where')).zoom > w.zoom * 1.5); await x('go.song'); await rest(500); assert.equal((await x('go.where')).view, 'song'); assert.equal(await song(), was);
+  // a press in the library is the same command
+  await p.keyboard.press('/'); const lib = p.getByRole('complementary', { name: 'Library' }); await lib.getByRole('searchbox').fill('marimba'); await rest(400); await p.evaluate(() => { window.S88C.ran.length = 0; }); await lib.locator('[data-id="' + one.id + '"]').click(); await rest(600); assert(await p.evaluate(id => window.S88C.ran.some(q => q.id === 'library.hear' && q.args.id === id), one.id));
+  assert.deepEqual(errors, []); console.log('ways: ok');
+} finally { if (errors.length) console.log(errors); await b.close(); }

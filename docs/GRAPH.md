@@ -113,10 +113,22 @@ A host, `S88Host.use({ ... })`: how to say a short message, ask a question, ask 
 
 `go.to address="#map/songs"` reaches every place on the page ([addresses](ARCHITECTURE.md#addresses)). `go.mix`, `go.notes` and the like say what is wanted, and each interface chooses the page.
 
+`go.back` closes what is open or goes out one, `go.all` and `go.zoom` go further and nearer, `go.where` tells what is in front, and `go.places text="filter"` gives the addresses of the song's own places.
+
+The library is the same for every interface:
+
+    const r = await C.exec('library.find', { text: 'marimba', shelf: 'sounds' });   // { n, items: [{ id, name, address, hear, use, open, ... }] }
+    await C.exec('library.hear', { id: r.items[0].id });                            // the song is left as it is
+    await C.exec('library.use', { id: r.items[0].id, t: 2 });
+
+With no page, `library.find` looks through the sounds, effects and parts, and `library.use` puts on the presets among them.
+
 An interface that has these can offer more commands:
 
 | Put in | For |
 | --- | --- |
+| `S88App.shelves` | `library.hear`, `library.forget`, and all of the library for `library.find` and `library.use` |
+| `S88App.nav` | `go.map`, `go.song`, `go.back`, `go.all`, `go.zoom`, `go.places`, `go.where` |
 | `S88App.barLoop` | `transport.loopBars`, `transport.loopOff` |
 | `S88App.exporter` | `song.export` of sound and MIDI |
 | `S88App.songFile` | `song.export` of a floppy, a score or a project |

@@ -18081,15 +18081,67 @@
   "group": "Commands",
   "number": "7.115",
   "path": "ref/cmd-view",
-  "cells": 11,
+  "cells": 13,
   "heads": [
    {
     "id": "dialog-answer",
     "text": "dialog.answer"
    },
    {
+    "id": "go-all",
+    "text": "go.all"
+   },
+   {
+    "id": "go-back",
+    "text": "go.back"
+   },
+   {
+    "id": "go-map",
+    "text": "go.map"
+   },
+   {
+    "id": "go-places",
+    "text": "go.places"
+   },
+   {
+    "id": "go-song",
+    "text": "go.song"
+   },
+   {
+    "id": "go-to",
+    "text": "go.to"
+   },
+   {
+    "id": "go-where",
+    "text": "go.where"
+   },
+   {
+    "id": "go-zoom",
+    "text": "go.zoom"
+   },
+   {
+    "id": "library-find",
+    "text": "library.find"
+   },
+   {
+    "id": "library-forget",
+    "text": "library.forget"
+   },
+   {
+    "id": "library-hear",
+    "text": "library.hear"
+   },
+   {
+    "id": "library-hush",
+    "text": "library.hush"
+   },
+   {
     "id": "library-keep",
     "text": "library.keep"
+   },
+   {
+    "id": "library-use",
+    "text": "library.use"
    },
    {
     "id": "list-choose",

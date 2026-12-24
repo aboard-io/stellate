@@ -118,6 +118,147 @@
    "see": [
     "sound.put"
    ]
+  },
+  "library.find": {
+   "about": "Finds what the library has under some words: sounds, kits, effects, parts, songs, genres, racks, studios, lessons, scripts and commands. The best match is first.",
+   "args": {
+    "text": "The words to look for. All of them must be found, in the name, the family or the description.",
+    "shelf": "Look on one shelf only: `sounds`, `effects`, `parts`, `songs`, `genres`, `racks`, `studios`, `pictures`, `learn`, `scripts` or `commands`.",
+    "max": "How many to give, 20 when it is left out."
+   },
+   "notes": "It says how many there are and names the first five, each with its id. A program that runs the command gets a map: `n`, and `items`, each with its `id`, `name`, `shelf`, `family`, `about` and `address`, and `hear`, `use` and `open` for what can be done with it. Without the page it finds sounds, effects and parts only.",
+   "example": "library.find text=\"marimba\"",
+   "see": [
+    "library.use",
+    "library.hear",
+    "go.to"
+   ]
+  },
+  "library.use": {
+   "about": "Puts a sound, a kit or an effect from the library on a track. A song becomes the song, and a genre writes a new one.",
+   "args": {
+    "id": "Its id, as `library.find` gives it, or its name when only one thing has that name.",
+    "t": "The track, counted from 0. Without it, the selected track."
+   },
+   "notes": "Undo takes it off again, or brings the last song back. A script without the page can use the presets: patches, kits, inserts, shared effects, mangles and grooves. The rest are made by the page.",
+   "example": "library.use id=\"patches:poly-synth\" t=1",
+   "see": [
+    "library.find",
+    "preset.load"
+   ]
+  },
+  "library.hear": {
+   "about": "Plays something from the library and leaves the song as it is. The same one again stops it.",
+   "args": {
+    "id": "Its id or its name."
+   },
+   "needs": "the page, open",
+   "see": [
+    "library.hush",
+    "library.use"
+   ],
+   "why": "It needs the page, which plays it."
+  },
+  "library.hush": {
+   "about": "Stops what `library.hear` plays.",
+   "needs": "the page, open",
+   "see": [
+    "library.hear"
+   ],
+   "why": "It needs the page, which plays it."
+  },
+  "library.forget": {
+   "about": "Throws away a sound, a kit, a song or a script that you have kept. It asks first, and it cannot be undone.",
+   "args": {
+    "id": "Its id, which starts with `mine:` or `spl:mine/`."
+   },
+   "needs": "the page, open, and a thing of your own",
+   "changes": "the library of this browser, not the song",
+   "see": [
+    "sound.keep"
+   ],
+   "why": "It needs a thing of your own that you kept."
+  },
+  "go.map": {
+   "about": "Shows the map: everything there is, on one plane to zoom.",
+   "needs": "the page, open",
+   "see": [
+    "go.song",
+    "go.all"
+   ],
+   "why": "It needs the page, which it moves."
+  },
+  "go.song": {
+   "about": "Shows the song's own page, with its editor.",
+   "needs": "the page, open",
+   "see": [
+    "go.map"
+   ],
+   "why": "It needs the page, which it moves."
+  },
+  "go.back": {
+   "about": "Closes the notes, the room or the studio that is open. With none open, goes out one step.",
+   "needs": "the page, open",
+   "see": [
+    "go.to",
+    "go.all"
+   ],
+   "why": "It needs the page, which it moves."
+  },
+  "go.all": {
+   "about": "Goes out until all of it is in the window.",
+   "needs": "the page, open",
+   "see": [
+    "go.back",
+    "go.zoom"
+   ],
+   "why": "It needs the page, which it moves."
+  },
+  "go.zoom": {
+   "about": "Goes nearer or further.",
+   "args": {
+    "by": "How many times as near. 2 is twice as near and 0.5 half."
+   },
+   "needs": "the page, open, with no room or notes open",
+   "see": [
+    "go.all"
+   ],
+   "why": "It needs the page, which it moves."
+  },
+  "go.places": {
+   "about": "Finds places of the song by the words in their names: the parts of each track, its effects, the mix.",
+   "args": {
+    "text": "The words to look for. Without them, every place."
+   },
+   "needs": "the page, open",
+   "notes": "It says how many there are and names the first five, each with its id. Put `#` before an id for `go.to`. A program that runs the command gets a map: `n`, and `items`, the first 40.",
+   "see": [
+    "go.to",
+    "library.find"
+   ],
+   "why": "It needs the page, which it moves."
+  },
+  "go.where": {
+   "about": "Tells what the page is looking at.",
+   "needs": "the page, open",
+   "notes": "It says it. A program that runs the command gets a map: `view` is `map` or `song`, `at` the id of the thing in front, `name` its name, `open` whether it has the window, and `zoom` how near it is.",
+   "see": [
+    "go.places"
+   ],
+   "why": "It needs the page, which it moves."
+  },
+  "go.to": {
+   "about": "Goes to a place by its address. A studio, a room or a chapter is opened.",
+   "args": {
+    "address": "The address: `#` and an id, as in `#t2.filter`, `#studio:acid/in` or `#map/genres`. `go.places` and `library.find` give the ids."
+   },
+   "needs": "the page, open",
+   "see": [
+    "go.places",
+    "library.find",
+    "go.back"
+   ],
+   "why": "It needs the page, which it moves."
   }
  }
 }

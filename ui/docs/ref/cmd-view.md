@@ -11,7 +11,20 @@ Table: Commands on this page
 | Command | What it does |
 | --- | --- |
 | [`dialog.answer`](#dialog-answer) | The button that answers a question on the screen. |
+| [`go.all`](#go-all) | Goes out until all of it is in the window. |
+| [`go.back`](#go-back) | Closes the notes, the room or the studio that is open. |
+| [`go.map`](#go-map) | Shows the map: everything there is, on one plane to zoom. |
+| [`go.places`](#go-places) | Finds places of the song by the words in their names: the parts of each track, its effects, the mix. |
+| [`go.song`](#go-song) | Shows the song's own page, with its editor. |
+| [`go.to`](#go-to) | Goes to a place by its address. |
+| [`go.where`](#go-where) | Tells what the page is looking at. |
+| [`go.zoom`](#go-zoom) | Goes nearer or further. |
+| [`library.find`](#library-find) | Finds what the library has under some words: sounds, kits, effects, parts, songs, genres, racks, studios, lessons, scripts and commands. |
+| [`library.forget`](#library-forget) | Throws away a sound, a kit, a song or a script that you have kept. |
+| [`library.hear`](#library-hear) | Plays something from the library and leaves the song as it is. |
+| [`library.hush`](#library-hush) | Stops what `library.hear` plays. |
 | [`library.keep`](#library-keep) | Saves the pattern in your library, beside the drum patterns and themes that come with STELLATE. |
+| [`library.use`](#library-use) | Puts a sound, a kit or an effect from the library on a track. |
 | [`list.choose`](#list-choose) | The act of choosing a row in a list. |
 | [`machine.archive`](#machine-archive) | Adds a set of old recorded voices and dance hits to the samples of the song, or takes it out. |
 | [`machine.dac`](#machine-dac) | Sets the converter of the song, the stage that gives a sound its last color. |
@@ -38,6 +51,222 @@ The song does not change.
 
 See also: [`list.choose`](cmd-view.md#list-choose).
 
+## go.all
+
+```text
+go.all
+```
+
+Goes out until all of it is in the window.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which it moves.
+
+See also: [`go.back`](cmd-view.md#go-back), [`go.zoom`](cmd-view.md#go-zoom).
+
+## go.back
+
+```text
+go.back
+```
+
+Closes the notes, the room or the studio that is open. With none open, goes out one step.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which it moves.
+
+See also: [`go.to`](cmd-view.md#go-to), [`go.all`](cmd-view.md#go-all).
+
+## go.map
+
+```text
+go.map
+```
+
+Shows the map: everything there is, on one plane to zoom.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which it moves.
+
+See also: [`go.song`](cmd-view.md#go-song), [`go.all`](cmd-view.md#go-all).
+
+## go.places
+
+```text
+go.places [text=TEXT]
+```
+
+Finds places of the song by the words in their names: the parts of each track, its effects, the mix.
+
+Table: Arguments of go.places
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `text` | string | No |  |  | The words to look for. Without them, every place. |
+
+Needs: the page, open.
+
+> **Note:** It says how many there are and names the first five, each with its id. Put `#` before an id for `go.to`. A program that runs the command gets a map: `n`, and `items`, the first 40.
+
+This command has no example here. It needs the page, which it moves.
+
+See also: [`go.to`](cmd-view.md#go-to), [`library.find`](cmd-view.md#library-find).
+
+## go.song
+
+```text
+go.song
+```
+
+Shows the song's own page, with its editor.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which it moves.
+
+See also: [`go.map`](cmd-view.md#go-map).
+
+## go.to
+
+```text
+go.to address=TEXT
+```
+
+Goes to a place by its address. A studio, a room or a chapter is opened.
+
+Table: Arguments of go.to
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `address` | string | Yes |  |  | The address: `#` and an id, as in `#t2.filter`, `#studio:acid/in` or `#map/genres`. `go.places` and `library.find` give the ids. |
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which it moves.
+
+See also: [`go.places`](cmd-view.md#go-places), [`library.find`](cmd-view.md#library-find), [`go.back`](cmd-view.md#go-back).
+
+## go.where
+
+```text
+go.where
+```
+
+Tells what the page is looking at.
+
+Needs: the page, open.
+
+> **Note:** It says it. A program that runs the command gets a map: `view` is `map` or `song`, `at` the id of the thing in front, `name` its name, `open` whether it has the window, and `zoom` how near it is.
+
+This command has no example here. It needs the page, which it moves.
+
+See also: [`go.places`](cmd-view.md#go-places).
+
+## go.zoom
+
+```text
+go.zoom by=NUMBER
+```
+
+Goes nearer or further.
+
+Table: Arguments of go.zoom
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `by` | number | Yes |  |  | How many times as near. 2 is twice as near and 0.5 half. |
+
+Needs: the page, open, with no room or notes open.
+
+This command has no example here. It needs the page, which it moves.
+
+See also: [`go.all`](cmd-view.md#go-all).
+
+## library.find
+
+```text
+library.find text=TEXT [shelf=TEXT] [max=WHOLE]
+```
+
+Finds what the library has under some words: sounds, kits, effects, parts, songs, genres, racks, studios, lessons, scripts and commands. The best match is first.
+
+Table: Arguments of library.find
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `text` | string | Yes |  |  | The words to look for. All of them must be found, in the name, the family or the description. |
+| `shelf` | string | No |  |  | Look on one shelf only: `sounds`, `effects`, `parts`, `songs`, `genres`, `racks`, `studios`, `pictures`, `learn`, `scripts` or `commands`. |
+| `max` | whole number | No |  |  | How many to give, 20 when it is left out. |
+
+> **Note:** It says how many there are and names the first five, each with its id. A program that runs the command gets a map: `n`, and `items`, each with its `id`, `name`, `shelf`, `family`, `about` and `address`, and `hear`, `use` and `open` for what can be done with it. Without the page it finds sounds, effects and parts only.
+
+```spl alone
+library.find text="marimba"
+```
+
+The song does not change.
+
+See also: [`library.use`](cmd-view.md#library-use), [`library.hear`](cmd-view.md#library-hear), [`go.to`](cmd-view.md#go-to).
+
+## library.forget
+
+```text
+library.forget id=TEXT
+```
+
+Throws away a sound, a kit, a song or a script that you have kept. It asks first, and it cannot be undone.
+
+Table: Arguments of library.forget
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | Its id, which starts with `mine:` or `spl:mine/`. |
+
+Needs: the page, open, and a thing of your own. Changes: the library of this browser, not the song.
+
+> **Note:** On the screen this command asks before it acts. In a script it acts at once.
+
+This command has no example here. It needs a thing of your own that you kept.
+
+See also: [`sound.keep`](cmd-sound.md#sound-keep).
+
+## library.hear
+
+```text
+library.hear id=TEXT
+```
+
+Plays something from the library and leaves the song as it is. The same one again stops it.
+
+Table: Arguments of library.hear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | Its id or its name. |
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which plays it.
+
+See also: [`library.hush`](cmd-view.md#library-hush), [`library.use`](cmd-view.md#library-use).
+
+## library.hush
+
+```text
+library.hush
+```
+
+Stops what `library.hear` plays.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which plays it.
+
+See also: [`library.hear`](cmd-view.md#library-hear).
+
 ## library.keep
 
 ```text
@@ -63,6 +292,37 @@ library.keep value="NIGHT BASS"
 The song does not change.
 
 See also: [`groove.save`](cmd-transport.md#groove-save).
+
+## library.use
+
+```text
+library.use id=TEXT [t=WHOLE]
+```
+
+Puts a sound, a kit or an effect from the library on a track. A song becomes the song, and a genre writes a new one.
+
+Table: Arguments of library.use
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | Its id, as `library.find` gives it, or its name when only one thing has that name. |
+| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+
+> **Note:** Undo takes it off again, or brings the last song back. A script without the page can use the presets: patches, kits, inserts, shared effects, mangles and grooves. The rest are made by the page.
+
+```spl alone
+library.use id="patches:poly-synth" t=1
+```
+
+```result
+song.tracks[1].patch.name: was "INIT", now "Poly synth"
+song.tracks[1].patch.filter: was 1, now 2
+song.tracks[1].patch.cut: was 110, now 78
+song.tracks[1].patch.res: was 10, now 28
+and 54 more changes
+```
+
+See also: [`library.find`](cmd-view.md#library-find), [`preset.load`](cmd-sound.md#preset-load).
 
 ## list.choose
 

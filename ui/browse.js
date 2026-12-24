@@ -161,6 +161,10 @@ function search(q, shelf) {
 // (a sound or a song kept anywhere in the page is in the library at once)
 for (const k of ['saveUser', 'saveSongCopy']) { const was = L[k]; L[k] = async (...a) => { const r = await was(...a); if (coming) await again(); return r; }; }
 root.S88Browse.recipeOp = recipeOp; // (NEURON's room cooks them the same way)
-return { ready: () => coming || (coming = make()), get shelves() { return shelves; }, get: id => byId.get(id) || null, search, hear, sample: heardAs, use, stop, circuitOps, remove, again, get on() { return on; }, family: id => shelves.flatMap(s => s.families).find(f => f.id === id) || null };
+// (the page asks by the commands too, so what is done here is done by name: ui/os/app/shelves.js. A thing the lists do not have as it is, a studio
+// with what is in it now, is used as it stands)
+const all = { ready: () => coming || (coming = make()), get: id => byId.get(id) || null, search, hear, stop, use, remove, get on() { return on; } }; A.shelves = all;
+const listed = e => byId.get(e.id) === e, byName = { hear: e => listed(e) ? C.exec('library.hear', { id: e.id }) : hear(e), use: (e, t) => Promise.resolve(listed(e) ? C.exec('library.use', { id: e.id, t }) : use(e, t)), remove: e => listed(e) && e.del ? C.exec('library.forget', { id: e.id }, { confirmed: true }) : remove(e) };
+return { ready: () => coming || (coming = make()), get shelves() { return shelves; }, get: id => byId.get(id) || null, search, ...byName, sample: heardAs, stop, circuitOps, again, get on() { return on; }, family: id => shelves.flatMap(s => s.families).find(f => f.id === id) || null };
 };
 })(window);

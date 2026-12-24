@@ -4855,10 +4855,32 @@
       "seed",
       "value"
     ],
+    "library.find": [
+      "text",
+      "shelf",
+      "max",
+      "value"
+    ],
+    "library.forget": [
+      "id",
+      "value"
+    ],
+    "library.hear": [
+      "id",
+      "value"
+    ],
+    "library.hush": [
+      "value"
+    ],
     "library.keep": [
       "value"
     ],
     "library.open": [
+      "value"
+    ],
+    "library.use": [
+      "id",
+      "t",
       "value"
     ],
     "life.cell": [

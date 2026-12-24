@@ -62,7 +62,7 @@ const SHOWN = new Set(('arrange.view arrange.zoom arrange.follow arrange.picture
 /** commands that the manual leaves out, being taken out of the program: machine.expanded (song.limits is in its place), and those of the
  *  old canvas screens (machine.html), which go with them. A name here that the program no longer has can be struck out. */
 const LEAVING = new Set(('machine.expanded view.lores app.about op.morphMode file.save file.saveAs file.import vid.snapshot vid.blocksAir arrange.scroll scene.color scene.capture '
-  + 'sample.import sample.next sample.prev perform.gesture perform.master remix.pad studio.open studio.leave studio.keep studio.fresh').split(' ')), leaving = id => LEAVING.has(id) || SHOWN.has(id) || /^(go|lo|setup|icon)\./.test(id);
+  + 'sample.import sample.next sample.prev perform.gesture perform.master remix.pad studio.open studio.leave studio.keep studio.fresh').split(' ')), WAYS = new Set('go.to go.map go.song go.back go.all go.zoom go.places go.where'.split(' ')) /* (the ways round the page. The other go.* open an old screen) */, leaving = id => !WAYS.has(id) && (LEAVING.has(id) || SHOWN.has(id) || /^(go|lo|setup|icon)\./.test(id));
 
 let made = null;
 export const facts = () => made || (made = collect());

@@ -962,6 +962,14 @@ This index lists every function, library function, command and block word of SPL
 - [glitchLab.source](cmd-labs.md#glitchlab-source), Lab commands
 - [gm_names](lib-gm-bank.md#gm-names), The gm-bank library
 - [gm_program](lib-gm-bank.md#gm-program), The gm-bank library
+- [go.all](cmd-view.md#go-all), View and page commands
+- [go.back](cmd-view.md#go-back), View and page commands
+- [go.map](cmd-view.md#go-map), View and page commands
+- [go.places](cmd-view.md#go-places), View and page commands
+- [go.song](cmd-view.md#go-song), View and page commands
+- [go.to](cmd-view.md#go-to), View and page commands
+- [go.where](cmd-view.md#go-where), View and page commands
+- [go.zoom](cmd-view.md#go-zoom), View and page commands
 - [grand](lib-euro-units.md#grand), The euro-units library
 - [graphical.cell](cmd-labs.md#graphical-cell), Lab commands
 - [graphical.choose](cmd-labs.md#graphical-choose), Lab commands
@@ -1211,7 +1219,12 @@ This index lists every function, library function, command and block word of SPL
 - [lfo2](lib-east.md#lfo2), The east library
 - [lfo4](lib-euro-control.md#lfo4), The euro-control library
 - [lfo901](lib-cabinet.md#lfo901), The cabinet library
+- [library.find](cmd-view.md#library-find), View and page commands
+- [library.forget](cmd-view.md#library-forget), View and page commands
+- [library.hear](cmd-view.md#library-hear), View and page commands
+- [library.hush](cmd-view.md#library-hush), View and page commands
 - [library.keep](cmd-view.md#library-keep), View and page commands
+- [library.use](cmd-view.md#library-use), View and page commands
 - [life.cell](cmd-labs.md#life-cell), Lab commands
 - [life.cells](cmd-labs.md#life-cells), Lab commands
 - [life.choose](cmd-labs.md#life-choose), Lab commands

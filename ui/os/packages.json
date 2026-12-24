@@ -326,6 +326,7 @@
     "design.js",
     "help.js",
     "files.js",
+    "shelves.js",
     "note-files.js",
     "band.js",
     "words.js",
