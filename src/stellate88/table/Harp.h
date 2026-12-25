@@ -7,7 +7,7 @@
 //   the ring    a mass on the string: it cannot follow fast waves and sends them back, and lets slow ones by
 //   the bottle  a drag on the string: pressed, nothing gets by it. Laid on lightly it stills only what moves under it
 //   the box     48 modes of a spruce plate (ModeBank.h), solved together with all the strings, so no more comes back out of
-//               it than went in. The strings hear each other, a knock and what is led in through it, and in no other way
+//               it than went in. The strings hear each other, a knock and sound in the room or led in
 //   the wind    eddies leave a string 0.2 U / d times a second. They are a small oscillator (Facchinetti, de Langre and
 //               Biolley's wake) that pushes the string and is pushed by it: near an overtone, it falls in with it
 //   the tape    the bow's friction (StringContact.h), at the speed of the tape. A finger is that file's pick
@@ -121,9 +121,10 @@ public:
     float turns() const override { return b.rev; }
     // what drops on the strings plucks the one it lands on, and is thrown up again
     bool meets(World& w, Loose& q) override {
-        if (q.at.z < OVER - 2) return false;
-        if (q.at.z > OVER + q.r || q.v.z > 0) return true; // (over them still)
-        const float a = w.me().turn, x = (q.at.x - w.me().x) * s88m::cos(a) + (q.at.y - w.me().y) * s88m::sin(a);
+        if (q.at.z < OVER - 2 || q.at.z > OVER + q.r || q.v.z >= 0) return false;
+        const Vec here = w.me().local(q.at);
+        if (std::fabs(here.x) > 5.5f + q.r || std::fabs(here.y) > LONG / 2) return false;
+        const float a = w.me().turn, x = here.x;
         const int n = int(w.dial(D::COUNT)), i = std::clamp(int((x / 11 + 0.5f) * float(n)), 0, n - 1);
         if (!w.silent) pluck(i, std::min(1.f, -q.v.z * std::sqrt(q.grams) / 500), 0.8f);
         const float up = -0.7f * q.bounce * q.v.z, way = w.dice(uint32_t(w.now)) < 0.5f ? -1.f : 1.f, roll = up < 25 ? 45 : 5; // (it does not come to rest there: it rolls off)
@@ -171,8 +172,12 @@ public:
     // ---------------------------------------------------------------- sound
     void play(World& w, const Sound& in, Sound& out, int n) override {
         const float hears = w.dial(D::HEARS) * 0.01f, wood = w.dial(D::WOOD) * 0.01f;
+        // A little of the room reaches the box. Keep the return weak even
+        // when many untied harps are listening to each other.
+        std::array<float, STEP> air {};
+        if (hears > 0) air = w.heard({ w.me().x, w.me().y, OVER });
         float come = 0;
-        for (int i = 0; i < n; ++i) come = std::max(come, std::fabs(in.l[0][i]) + std::fabs(in.r[0][i]));
+        for (int i = 0; i < n; ++i) come = std::max(come, std::fabs(in.l[0][i]) + std::fabs(in.r[0][i]) + std::fabs(air[i]));
         if (come < 1e-6f && still()) return; // (what comes out was silence already)
         const float t0 = float(w.into) / STEP, t1 = float(w.into + n) / STEP;
         const auto mid = [&](float a, float z, float t) { return a + (z - a) * t; };
@@ -201,7 +206,9 @@ public:
             box.free(f0, 3);
             // what is led in, and a blow: a push on the box's top
             thumpV += knockIn * (thump - thumpV); thump *= 1 - 2 * knockIn; if (thump < 1e-6f) thump = 0;
-            const float led = hears * 0.5f * (in.l[0][k] + in.r[0][k]), push = led * HEARD + thumpV * THUMP;
+            const float wired = 0.5f * (in.l[0][k] + in.r[0][k]);
+            const float led = hears * (wired + 0.025f * std::clamp(air[k], -1.f, 1.f));
+            const float push = led * HEARD + thumpV * THUMP;
             const float shake = led * SHAKE; // (it moves the box bodily too, and the strings' ends with it)
             float a0 = 0, a1 = 0, sum = 0, side = 0;
             if (grit > 0) scrape += corner * (w.some(++grain) * 2 - 1 - scrape);

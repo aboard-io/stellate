@@ -60,3 +60,8 @@ assert(T.at(into, 0).x === 0 && Math.hypot(T.at(into, 1).x - 90, T.at(into, 1).y
 const post = b(1, 0, 0, 0, can), path = Array.from({ length: 41 }, (_, i) => [i - 20, 0.4, 0.1]), laid = Solid.round(path, [post], 0.4);
 assert(laid.slice(1, -1).every(p => Math.hypot(p[0], p[2]) > 3.3)); same([laid[0], laid[40]], [path[0], path[40]]);
 console.log(`ok: ${T.THINGS.length} things as solid as they are drawn; 480 things done to 60 tables and none in another (the slowest ${slow.toFixed(0)} ms, a whole table thrown down ${down.toFixed(0)} ms)`);
+
+// Search with the angle that will be saved, even beside a microphone.
+const beside = T.state({ mics: [[14, 27, 20], [100, 0, 40]] });
+const added = T.acts.add(beside, { kind: 'harp', turn: 0.49 });
+same(added.mics, beside.mics, 'adding the harp leaves the microphone alone');

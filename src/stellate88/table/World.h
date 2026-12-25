@@ -2,7 +2,10 @@
 // loose bodies. A step is 16 samples; every step is taken in the same order, so a take is the same in blocks of any size.
 #pragma once
 #include "Dials.h"
+#include "Solid.h"
 #include "../TapeWind.h"
+#include <array>
+#include <vector>
 
 namespace s88 {
 namespace tabletop {
@@ -12,6 +15,22 @@ struct Put {
     const Kind* kind = nullptr;
     float x = 0, y = 0, turn = 0;
     float dial[MOST_DIALS] = {};
+
+    Vec local(Vec p) const {
+        const float c = s88m::cos(turn), s = s88m::sin(turn);
+        return { (p.x - x) * c + (p.y - y) * s, (p.y - y) * c - (p.x - x) * s, p.z };
+    }
+    Contact touch(const Loose& q) const {
+        Contact hit;
+        const Vec p = local(q.at);
+        for (int i = 0; i < kind->parts; ++i) kind->solids[i].touch(p, q.r, hit);
+        if (hit.depth > 0) {
+            const float c = s88m::cos(turn), s = s88m::sin(turn);
+            const Vec n = hit.normal;
+            hit.normal = { n.x * c - n.y * s, n.x * s + n.y * c, n.z };
+        }
+        return hit;
+    }
 };
 
 // the song's loop of tape for this block, for the one thing that is its box (Tape.h): what the heads play, and what is led to it
@@ -24,6 +43,26 @@ struct Reel {
 };
 
 struct Knock { int due = 0, to = -1; float how = 0; int deep = 0; };
+
+// One delay line per untied source, shared by the room microphones and any listening thing.
+struct Air {
+    std::vector<float> line;
+    float far[2] = {}, gain[2] = {};
+    uint32_t valid = 0;
+    bool open = false;
+
+    float delay(float cm, double sr) const {
+        return std::min(cm * float(sr / 34300), float(line.size() - STEP * 2));
+    }
+    static float level(float cm) { return 30 / std::max(30.f, cm); }
+    float sample(uint32_t next, float delay_) const {
+        const uint32_t back = uint32_t(delay_), mask = uint32_t(line.size() - 1);
+        if (back == 0 || back > valid) return 0;
+        const float f = delay_ - float(back);
+        return line[(next - back) & mask] * (1 - f)
+            + (back < valid ? line[(next - back - 1) & mask] * f : 0);
+    }
+};
 
 class World {
 public:
@@ -82,6 +121,22 @@ public:
         return sum;
     }
 
+    // In play() only. A step at least for the sound to arrive, so even the first
+    // thing to play hears the last one, however the host splits the step.
+    std::array<float, STEP> heard(Vec p) const {
+        std::array<float, STEP> out {};
+        if (silent) return out;
+        for (int i = 0; i < things; ++i) {
+            const Air& a = air[i];
+            if (i == self || !a.open || !a.valid) continue;
+            const float cm = length(source(i) - p);
+            const float d = std::max(float(STEP), a.delay(cm, sr)), g = Air::level(cm);
+            for (int x = 0; x < samples; ++x)
+                out[x] += g * a.sample(next, d - float(x));
+        }
+        return out;
+    }
+
     // ---- wood: a blow on the table where the thing stands. The rest feel it, later and less the farther off they are,
     //      and each time it is passed on it is halved. Three times is the end of it
     void knock(float how, int deep = 0) { knockAt(me().x, me().y, how, self, deep); }
@@ -102,18 +157,24 @@ public:
     // ---- water: so many grams of it, come down at a place on the table. Whatever stands there gets it, and not what pours.
     //      false if it only wets the table
     bool pour(float x, float y, float grams) {
-        const int was = self;
-        bool met = false;
-        for (int i = 0; i < things && !met; ++i) {
-            if (i == was || !thing[i]) continue;
-            const float r = 0.5f * std::max(put[i].kind->w, put[i].kind->d), dx = put[i].x - x, dy = put[i].y - y;
-            if (dx * dx + dy * dy > r * r) continue;
-            self = i;
-            thing[i]->wetted(*this, grams);
-            met = true;
+        if (!(grams > 0) || !std::isfinite(grams)) return false;
+        float top = -1;
+        int at = -1;
+        for (int i = 0; i < things; ++i) {
+            const Kind* k = put[i].kind;
+            if (i == self || !k) continue;
+            const Vec p = put[i].local({ x, y, 0 });
+            for (int j = 0; j < k->parts; ++j) {
+                const float h = k->solids[j].roof(p);
+                if (h > top) { top = h; at = i; }
+            }
         }
+        if (at < 0) return false;
+        const int was = self;
+        self = at;
+        if (thing[at]) thing[at]->wetted(*this, grams);
         self = was;
-        return met;
+        return true;
     }
 
     // ---- what falls: gives it away for good. False where sixteen are already loose
@@ -135,6 +196,10 @@ public:
     }
 
     // ---- the table's own, below here
+    Air air[MOST_THINGS];
+    uint32_t next = 0;
+    int samples = 0;
+    Vec source(int i) const { return { put[i].x, put[i].y, put[i].kind->h * 0.6f }; }
     const Reel* reel = nullptr;      // null where the song has no tape, or nobody is listening
     int reelAt = 0;                  // how far into the block this is
     void toTape(Vec wind_, float shake) { if (reel && !silent) reel->wind->put(reel->first + uint64_t(reelAt), wind_.x, wind_.y, shake); }

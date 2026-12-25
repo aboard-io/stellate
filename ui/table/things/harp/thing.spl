@@ -58,7 +58,7 @@ thing harp v1
   control TOUCH "The tape rubs" linear 0 100 "%" "How hard the running tape leans on the strings. At 0 it is clear of them."
   control TAPE "Tape runs at" linear 0 60 "cm/s" "How fast the tape goes past. A belt from something that turns takes over from it."
   control WOOD "Wood" linear 0 100 "%" "How much of the strings goes into the box. At 0 they are nearly bare."
-  control HEARS "Hears" linear 0 100 "%" "How far what is led in shakes the box, and with it the strings."
+  control HEARS "Hears" linear 0 100 "%" "How much nearby sound and sound led in by a string shake the box."
   main BOTTLE
   group "Bottle and ring" BOTTLE PRESS SLIDE RING WEIGHT
   group "Strings" COUNT TUNED LOW THICK RINGS

@@ -209,6 +209,17 @@
     "tabletop.untie"
    ]
   },
+  "tabletop.pour": {
+   "about": "Pours water at one place on the Table at the start of each round. Move a thing under it to hear what changes.",
+   "args": {
+    "x": "Centimetres to the right of the middle.",
+    "y": "Centimetres towards you from the middle.",
+    "grams": "How much water falls, up to 1000 grams. Use 0 to stop pouring."
+   },
+   "needs": "a Table in the song",
+   "changes": "the Table",
+   "example": "tabletop.use t=0 preset=\"harp-window\"\ntabletop.pour x=0 y=0 grams=20"
+  },
   "tabletop.cloth": {
    "about": "Lays a cloth on the Table, or takes it off. With a cloth no knock goes from one thing to another.",
    "args": {

@@ -90,6 +90,7 @@ C.defs('tabletop', [
   act('string', { string: 'int', value: 'num' }, (_c, r) => ({ string: 0, value: Math.floor(r() * 100) })),
   act('choose', { slot: 'int' }, chosen),
   act('mic', { k: 'int', x: 'num?', y: 'num?', z: 'num?' }, (_c, r) => ({ k: Math.floor(r() * 2), x: Math.floor(r() * 60) - 30 })),
+  act('pour', { x: 'num', y: 'num', grams: 'num' }, () => ({ x: 0, y: 0, grams: 20 })),
   act('cloth', { value: 'bool?' }, () => ({})),
   act('bars', { value: 'int' }, (_c, r) => ({ value: [1, 2, 4, 8, 16][Math.floor(r() * 5)] }), { opts: () => [1, 2, 4, 8, 16].map(n => ({ label: String(n), value: n })) }),
   act('level', { value: 'num' }, (_c, r) => ({ value: Math.floor(r() * 120) })),

@@ -10,16 +10,75 @@
 
 namespace s88 {
 namespace tabletop {
+inline const Solid airbed_parts[] = {
+    { Solid::BOX, -9.f, 0.f, 0.f, 45.6f, 96.f, 15.2f },
+    { Solid::BOX, -9.f, 48.9f, 4.f, 3.6f, 2.4f, 4.f },
+    { Solid::BOX, -7.4f, -13.f, 0.f, 37.9f, 40.8f, 26.8f },
+    { Solid::BOX, 23.4f, -7.5f, 2.6f, 28.8f, 13.6f, 18.4f },
+    { Solid::BOX, 21.7f, 7.f, 3.4f, 24.6f, 11.6f, 15.8f },
+    { Solid::BOX, 20.4f, 19.f, 3.9f, 21.f, 10.f, 13.6f },
+    { Solid::CYLINDER, -9.f, 20.f, 0.f, 1.9f, 16.5f },
+    { Solid::BOX, 15.1f, 35.9f, 2.8f, 10.2f, 21.4f, 7.9f },
+    { Solid::BOX, 23.f, -39.f, 0.f, 15.f, 13.4f, 8.7f },
+    { Solid::BOX, 18.3f, -26.2f, 0.f, 17.f, 14.6f, 4.4f },
+};
+inline const Solid ball_parts[] = {
+    { Solid::CYLINDER, 0.f, 0.f, 0.f, 9.5f, 12.4f },
+    { Solid::BOX, -13.f, 0.f, 0.f, 7.2f, 13.2f, 1.6f },
+    { Solid::CYLINDER, -13.f, 0.f, 0.f, 0.9f, 58.5f },
+    { Solid::CYLINDER, 0.f, 0.f, 12.f, 7.9f, 45.f },
+    { Solid::BOX, -9.6f, 1.4f, 12.f, 9.f, 5.8f, 46.f },
+};
+inline const Solid fan_parts[] = {
+    { Solid::CYLINDER, 0.f, 0.f, 0.f, 10.8f, 6.f },
+    { Solid::CYLINDER, 0.f, 0.f, 6.f, 5.f, 16.f },
+    { Solid::CYLINDER, 0.f, 0.f, 11.4f, 16.7f, 31.1f },
+};
+inline const Solid harp_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 0.f, 17.6f, 63.4f, 9.f },
+    { Solid::BOX, 0.9f, 0.f, 0.f, 20.2f, 24.f, 12.8f },
+    { Solid::BOX, 0.f, -21.4f, 0.f, 19.2f, 4.f, 12.8f },
+    { Solid::BOX, 0.f, 27.4f, 0.f, 18.f, 5.6f, 14.2f },
+    { Solid::CYLINDER, 9.3f, -26.f, 0.f, 1.8f, 8.6f },
+};
+inline const Solid in_parts[] = {
+    { Solid::BOX, 0.05f, 0.f, 0.f, 13.1f, 12.1f, 20.1f },
+};
+inline const Solid out_parts[] = {
+    { Solid::BOX, -0.3f, 0.f, 0.f, 9.8f, 6.5f, 5.8f },
+};
+inline const Solid tape_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 0.f, 10.9f, 14.1f, 7.9f },
+};
+inline const Solid the_drop_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 0.f, 38.2f, 36.2f, 3.f },
+    { Solid::BOX, -46.7f, -0.9f, 3.f, 53.4f, 149.f, 840.f },
+    { Solid::BOX, -14.f, -1.2f, 3.f, 12.f, 148.4f, 840.f },
+    { Solid::BOX, -2.f, -3.1f, 3.f, 12.f, 144.6f, 840.f },
+    { Solid::BOX, 10.f, -10.7f, 3.f, 12.f, 129.4f, 840.f },
+    { Solid::BOX, 22.f, -19.7f, 3.f, 12.f, 111.4f, 840.f },
+    { Solid::BOX, 36.f, -26.1f, 3.f, 16.f, 98.6f, 840.f },
+    { Solid::BOX, 52.f, -30.9f, 3.f, 16.f, 84.2f, 840.f },
+    { Solid::BOX, 67.25f, -35.75f, 3.f, 14.5f, 69.5f, 840.f },
+};
 constexpr int KINDS = 8;
 inline const Kind KIND[KINDS] = {
-    { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1, []() -> Thing* { return new Airbed(); } },
-    { "ball", dials::ball::LIST, 7, 20.f, 20.f, 40.f, 1900.f, 0, 1, []() -> Thing* { return new Ball(); } },
-    { "fan", dials::fan::LIST, 8, 22.f, 30.f, 42.f, 2400.f, 1, 1, []() -> Thing* { return new Fan(); } },
-    { "harp", dials::harp::LIST, 17, 20.f, 66.f, 14.f, 2100.f, 1, 1, []() -> Thing* { return new Harp(); } },
-    { "in", nullptr, 0, 14.f, 12.f, 20.f, 1800.f, 0, 1, nullptr },
-    { "out", nullptr, 0, 9.f, 6.f, 5.f, 600.f, 1, 0, nullptr },
-    { "tape", nullptr, 0, 11.f, 15.f, 7.f, 1500.f, 1, 1, []() -> Thing* { return new Tape(); } },
-    { "the-drop", dials::the_drop::LIST, 9, 150.f, 148.f, 240.f, 290000.f, 1, 1, []() -> Thing* { return new TheDrop(); } },
+    { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1,
+      airbed_parts, 10, []() -> Thing* { return new Airbed(); } },
+    { "ball", dials::ball::LIST, 7, 20.f, 20.f, 40.f, 1900.f, 0, 1,
+      ball_parts, 5, []() -> Thing* { return new Ball(); } },
+    { "fan", dials::fan::LIST, 8, 22.f, 30.f, 42.f, 2400.f, 1, 1,
+      fan_parts, 3, []() -> Thing* { return new Fan(); } },
+    { "harp", dials::harp::LIST, 17, 20.f, 66.f, 14.f, 2100.f, 1, 1,
+      harp_parts, 5, []() -> Thing* { return new Harp(); } },
+    { "in", nullptr, 0, 14.f, 12.f, 20.f, 1800.f, 0, 1,
+      in_parts, 1, nullptr },
+    { "out", nullptr, 0, 9.f, 6.f, 5.f, 600.f, 1, 0,
+      out_parts, 1, nullptr },
+    { "tape", nullptr, 0, 11.f, 15.f, 7.f, 1500.f, 1, 1,
+      tape_parts, 1, []() -> Thing* { return new Tape(); } },
+    { "the-drop", dials::the_drop::LIST, 9, 150.f, 148.f, 240.f, 290000.f, 1, 1,
+      the_drop_parts, 9, []() -> Thing* { return new TheDrop(); } },
 };
 } // namespace tabletop
 } // namespace s88

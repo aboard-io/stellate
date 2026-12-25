@@ -1,11 +1,11 @@
 // The things that stand on the table (docs/TABLE-THINGS.md). Reads every ui/table/things/NAME/thing.spl and writes what the
 // page and the engine know of them, one line a thing, in the order of their names:
-//   ui/table/things.js  src/stellate88/table/Dials.h  src/stellate88/table/Kinds.h
+//   ui/table/things.js  ui/locales/en/table-things.ftl  src/stellate88/table/Dials.h  src/stellate88/table/Kinds.h
 //
 //   node tools/table-things.mjs            write them
 //   node tools/table-things.mjs --check    change nothing: put the five questions to every thing, and say what is missing
 //   node tools/table-things.mjs --check fan
-// When two people have each added a thing, take either side of a conflict in the three files and run it again.
+// When two people have each added a thing, take either side of a conflict in the generated files and run it again.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -140,17 +140,66 @@ export function check(name) {
   return wrong;
 }
 
-/** the three files, as they should be */
+/** Human words go to Fluent. The song, commands and presets keep their keys. */
+function wordsForTable(things, starts, way) {
+  const lines = ['# Written by tools/table-things.mjs from thing.spl and start.json.'];
+  const word = (id, text) => {
+    if (!text) return '';
+    const key = 'tablething-' + id;
+    lines.push(key + ' = ' + text);
+    return '@' + key;
+  };
+  for (const t of things) {
+    lines.push('', '# ' + t.title);
+    const say = (field, text) => word(t.id + '-' + field, text);
+    t.title = say('title', t.title);
+    t.about = say('about', t.about);
+    for (const key of QUESTIONS) t.when[key] = say('when-' + key, t.when[key]);
+    for (const list of ['ins', 'outs']) t[list] = t[list].map((v, i) => say(list + '-' + i, v));
+    for (const [i, group] of t.groups.entries()) group[0] = say('group-' + i, group[0]);
+    for (const [i, preset] of t.presets.entries()) preset.push(say('preset-' + i, preset[0]));
+    for (const d of t.dials) {
+      const base = 'dial-' + d.id.toLowerCase() + '-';
+      for (const key of ['name', 'unit', 'hint']) d[key] = say(base + key, d[key]);
+      for (const [i, mark] of (d.marks || []).entries()) mark[1] = say(base + 'mark-' + i, mark[1]);
+    }
+  }
+  lines.push('', '# Whole tables');
+  for (const p of starts) p.name = word('start-' + p.id, p.name);
+  const row = t => '  ' + js(t).replace(/"@(tablething-[a-z0-9_-]+)"/g, "msg('$1')") + ',';
+  const data = way + `(function () {
+'use strict';
+const root = typeof window !== 'undefined' ? window : globalThis;
+const msg = root.S88L10n?.t || (id => id);
+const table = root.S88L10n?.table || (make => make());
+root.S88TableThings = table(() => [
+${things.map(row).join('\n')}
+]);
+root.S88TableStarts = table(() => [
+${starts.map(row).join('\n')}
+]);
+})();
+`;
+  return { 'ui/table/things.js': data, 'ui/locales/en/table-things.ftl': lines.join('\n') + '\n' };
+}
+
+/** The files, as they should be. */
 export function written() {
   const list = names().map(n => load(n).thing), WAY = '// written by tools/table-things.mjs from ui/table/things/*/thing.spl. Change those, and run it again\n';
   const starts = names().map(n => read(path.join(FOLDER, n, 'start.json'))).filter(Boolean).map(s => JSON.parse(s));
-  const data = WAY + `(function () {\n'use strict';\nconst root = typeof window !== 'undefined' ? window : globalThis;\nroot.S88TableThings = [\n${list.map(t => '  ' + js(t) + ',').join('\n')}\n];\nroot.S88TableStarts = [\n${starts.map(q => '  ' + js(q) + ',\n').join('')}];\n})();\n`;
   const f = v => { const s = String(v); return /[.e]/.test(s) ? s + 'f' : s + '.f'; };
   const own = list.filter(t => t.dials.length);
   const dials = WAY + `#pragma once\n#include "Thing.h"\n\nnamespace s88 {\nnamespace tabletop {\nnamespace dials {\n` + own.map(t => `struct ${cId(t.id)} {\n    enum { ${t.dials.map(d => d.id).join(', ')} };\n    static constexpr Dial LIST[] = {\n${t.dials.map(d => `        { "${d.id}", ${d.curve.toUpperCase()}, ${f(d.lo)}, ${f(d.hi)}, ${f(d.rest)} },`).join('\n')}\n    };\n};\n`).join('') + '} // namespace dials\n} // namespace tabletop\n} // namespace s88\n';
-  const kinds = WAY + `#pragma once\n#include "World.h"\n${list.filter(t => t.native).map(t => `#include "${upper(t.native)}.h"\n`).join('')}\nnamespace s88 {\nnamespace tabletop {\nconstexpr int KINDS = ${list.length};\ninline const Kind KIND[KINDS] = {\n`
-    + list.map(t => `    { "${t.id}", ${t.dials.length ? `dials::${cId(t.id)}::LIST` : 'nullptr'}, ${t.dials.length}, ${t.size.map(f).join(', ')}, ${f(t.grams)}, ${t.ins.length}, ${t.outs.length}, ${t.native ? `[]() -> Thing* { return new ${upper(t.native)}(); }` : 'nullptr'} },\n`).join('') + '};\n} // namespace tabletop\n} // namespace s88\n';
-  return { 'ui/table/things.js': data, [`${WOOD}/Dials.h`]: dials, [`${WOOD}/Kinds.h`]: kinds };
+  const parts = t => t.solids.map(([shape, ...values]) => {
+    if (shape === 'capsule') values.splice(5, 0, 0); // no height before turn
+    return `    { Solid::${shape.toUpperCase()}, ${values.map(f).join(', ')} },`;
+  });
+  const shapes = list.map(t => [
+    `inline const Solid ${cId(t.id)}_parts[] = {`, ...parts(t), '};',
+  ].join('\n')).join('\n');
+  const kinds = WAY + `#pragma once\n#include "World.h"\n${list.filter(t => t.native).map(t => `#include "${upper(t.native)}.h"\n`).join('')}\nnamespace s88 {\nnamespace tabletop {\n${shapes}\nconstexpr int KINDS = ${list.length};\ninline const Kind KIND[KINDS] = {\n`
+    + list.map(t => `    { "${t.id}", ${t.dials.length ? `dials::${cId(t.id)}::LIST` : 'nullptr'}, ${t.dials.length}, ${t.size.map(f).join(', ')}, ${f(t.grams)}, ${t.ins.length}, ${t.outs.length},\n      ${cId(t.id)}_parts, ${t.solids.length}, ${t.native ? `[]() -> Thing* { return new ${upper(t.native)}(); }` : 'nullptr'} },\n`).join('') + '};\n} // namespace tabletop\n} // namespace s88\n';
+  return { ...wordsForTable(list, starts, WAY), [`${WOOD}/Dials.h`]: dials, [`${WOOD}/Kinds.h`]: kinds };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

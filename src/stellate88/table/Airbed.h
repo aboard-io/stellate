@@ -159,7 +159,8 @@ public:
     bool meets(World& w, Loose& q) override {
         const float c = s88m::cos(w.me().turn), s = s88m::sin(w.me().turn), dx = q.at.x - w.me().x, dy = q.at.y - w.me().y;
         const float x = dx * c + dy * s, y = dy * c - dx * s, top = TOP - low();
-        if (x < NEAR - q.r || x > FAR + q.r || std::fabs(y) > LONG + q.r || q.at.z > top + q.r) return true;
+        if (x < NEAR - q.r || x > FAR + q.r || std::fabs(y) > LONG + q.r) return false;
+        if (q.at.z > top + q.r) return true;
         if (q.at.z > top - 5) {
             if (q.r < 1.3f && b.marbles < MOST_IN && (x - FILL_X) * (x - FILL_X) + (y - FILL_Y) * (y - FILL_Y) < 9) { ++b.marbles; q.on = 0; return true; }
             const float hard = -q.v.z;
@@ -273,9 +274,13 @@ private:
         for (; asked < b.asked; --b.asked) if (b.marbles > 0) --b.marbles; else w.takeBack(q);
         if (b.out > 0) { --b.out; return; }
         if (plug && b.marbles > 0 && root > 0.2f) {
-            const float c = s88m::cos(w.me().turn), s = s88m::sin(w.me().turn), y = LONG + 1.5f, u = 40 + 150 * root, aside = 40 * w.drift(5, b.marbles * 1.7);
+            // Clear the lip of the plug. It turns the jet upwards so a
+            // marble can fly over a raised edge without going through it.
+            const float c = s88m::cos(w.me().turn), s = s88m::sin(w.me().turn);
+            const float y = LONG + 3, speed = 1.06f * (40 + 150 * root);
+            const float u = 0.6f * speed, aside = 16 * w.drift(5, b.marbles * 1.7);
             q.at = { w.me().x + PLUG_AT * c - y * s, w.me().y + PLUG_AT * s + y * c, PLUG_HIGH };
-            q.v = { -u * s + aside * c, u * c + aside * s, 0.35f * u };
+            q.v = { -u * s + aside * c, u * c + aside * s, 0.8f * speed };
             q.r = 0.8f; q.grams = 5.4f; q.bounce = 0.55f; q.drag = 0.02f;
             if (w.letGo(q)) { --b.marbles; ++b.taps; }
             b.out = int(0.18f / w.dt);

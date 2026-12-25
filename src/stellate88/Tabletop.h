@@ -40,6 +40,7 @@ struct Spec {
     bool taped = false;              // a string goes to it: that is what it records
     bool tied[MOST_THINGS] = {};     // something hears it by a string, so the microphones do not
     Vec mic[2];
+    float pourX = 0, pourY = 0, grams = 0;
     float level = 1, cloth = 0, bars = 4;
     int key = 0; uint32_t scale = 0xAB5;
     uint32_t seed = 1;
