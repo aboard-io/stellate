@@ -7212,6 +7212,9 @@ tree-shrink = Shrink
 # Track > Timing
 tree-shuffle = Shuffle
 
+# Labs > Stoats
+tree-shuffles = Shuffles
+
 # Choice for Song > Scale
 tree-shur = Shur
 
@@ -7607,6 +7610,9 @@ tree-still = Still
 
 # A layer of the kind Wild
 tree-stir = Stir
+
+# Labs
+tree-stoats = Stoats
 
 # Loss
 tree-stock = Stock

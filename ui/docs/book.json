@@ -18,7 +18,7 @@
    {"title": "Learning SPL", "chapters": ["spl", "repl", "commands", "documents", "spl-cookbook"]},
    {"title": "Tutorials", "chapters": ["acid", "clocks", "night-train", "tree", "river", "play-acid", "play-minuet", "play-mirror", "play-return", "play-rock", "lessons"]},
    {"title": "The Language", "chapters": ["spl-lexical", "spl-types", "spl-expressions", "spl-statements", "spl-functions", "spl-evaluation", "spl-modules", "spl-song", "spl-commands", "spl-time", "spl-notation"]},
-   {"title": "Blocks and Programs", "chapters": ["spl-blocks", "effects", "spl-mangles", "panels", "spl-pictures", "libraries"]},
+   {"title": "Blocks and Programs", "chapters": ["spl-blocks", "effects", "spl-mangles", "spl-games", "panels", "spl-pictures", "libraries"]},
    {"title": "Rules and Tools", "chapters": ["spl-errors", "spl-grammar", "spl-style", "spl-tests", "spl-tools", "spl-stability"]}
   ]},
   {"id": "library", "title": "SPL Library Reference", "about": "Every function, library and command of SPL, with an example of each.", "groups": [

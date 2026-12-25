@@ -19,6 +19,7 @@ Every lab has the same four commands to begin with. `set` puts a control at a nu
 - `chordHarp`: the Chord Harp, a chord on sixteen strings.
 - `graphical`: the Graphical Sound bench, a picture of 32 steps by 16 rows that is heard.
 - `life`: Life Lab, cells that live by a rule and play as notes.
+- `stoats`: [Stoats](../studios.md#stoats), a drum pattern as paths across a hill. `game.make` gives it levels.
 
 The undo of the song takes back each command.
 
@@ -94,6 +95,7 @@ Table: Commands on this page
 | [`filmLab.sheet`](#filmlab-sheet) | Prints the 64 frames as one PNG picture file, eight across. |
 | [`filmLab.source`](#filmlab-source) | Puts a picture on a strip of the Film Lab. |
 | [`filmLab.unmark`](#filmlab-unmark) | Takes the last mark off a strip. |
+| [`game.make`](#game-make) | Gives Stoats the levels of a [game block](../spl-games.md). |
 | [`glitchLab.choose`](#glitchlab-choose) | Gives one control of the Glitch Lab one of its kinds. |
 | [`glitchLab.clear`](#glitchlab-clear) | Takes the Glitch Lab out of the song. |
 | [`glitchLab.keep`](#glitchlab-keep) | Prints the 64 frames as a clip, and puts the clip in the scene that `to` says. |
@@ -143,6 +145,11 @@ Table: Commands on this page
 | [`radiophonic.set`](#radiophonic-set) | Puts one control of the Radiophonic Bench at a value. |
 | [`radiophonic.stop`](#radiophonic-stop) | Stops the mix. |
 | [`radiophonic.wav`](#radiophonic-wav) | Prints the mix as a WAV file. |
+| [`stoats.keep`](#stoats-keep) | Gives the beat of the open level a drum track of its own, and plays it in one part of the song. |
+| [`stoats.level`](#stoats-level) | Opens a level of Stoats, or your own beat. |
+| [`stoats.put`](#stoats-put) | Changes hits on the paths of a drum pattern. |
+| [`stoats.row`](#stoats-row) | Writes the whole path of one drum. |
+| [`stoats.shuffle`](#stoats-shuffle) | Sets how late every second sixteenth of the drum track is. |
 | [`synthbook.clear`](#synthbook-clear) | Takes the Synthbook out of the song. |
 | [`synthbook.keep`](#synthbook-keep) | Puts the rack of the open page on a track, and its riff in a pattern there when you ask for it. |
 | [`synthbook.note`](#synthbook-note) | Holds a key of the page in place of the last one. |
@@ -1839,6 +1846,28 @@ song.labs: added a map
 
 See also: [`filmLab.mark`](cmd-labs.md#filmlab-mark).
 
+## game.make
+
+```text
+game.make text=TEXT
+```
+
+Gives Stoats the levels of a [game block](../spl-games.md). The block calls this command, so a script seldom does.
+
+Table: Arguments of game.make
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `text` | string | Yes | up to 20,000 characters |  | The game, from its first line to its `end`. |
+
+Changes: the levels kept with the song.
+
+Errors: Refused for an actor or a tile that Stoats does not have.
+
+This command has no example here. A game block does it. See [The game block](../spl-games.md).
+
+See also: [`stoats.level`](cmd-labs.md#stoats-level).
+
 ## glitchLab.choose
 
 ```text
@@ -3009,6 +3038,155 @@ Needs: a browser, and an out point after the in point on each deck, and a mix of
 This command has no example here. A browser makes the file, and the machine that makes this page is not one.
 
 See also: [`radiophonic.keep`](cmd-labs.md#radiophonic-keep).
+
+## stoats.keep
+
+```text
+stoats.keep [scene=WHOLE]
+```
+
+Gives the beat of the open level a drum track of its own, and plays it in one part of the song. A beat that is kept already becomes one more pattern of that track.
+
+Table: Arguments of stoats.keep
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `scene` | whole number | No |  |  | The scene, counted from 0. Without it, the one that is open or playing. |
+
+Needs: an open level. Changes: the tracks and the scene.
+
+```spl alone
+stoats.level id="clave"
+stoats.keep scene=0
+```
+
+```result
+song.tracks length: was 9, now 10
+song.scenes[0].pats length: was 9, now 10
+```
+
+See also: [`stoats.level`](cmd-labs.md#stoats-level).
+
+## stoats.level
+
+```text
+stoats.level id=TEXT [again=TRUE]
+```
+
+Opens a level of Stoats, or your own beat. The first level adds a drum track called STOATS, which rests in every part of the song.
+
+Table: Arguments of stoats.level
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | The level, such as `"four"` or `"clave"`. `"own"` leaves the levels. |
+| `again` | true or false | No |  |  | Whether to begin the level again. What you did in it is replaced. |
+
+Changes: the level that is open, and the pattern and kit of its track.
+
+Errors: Refused for a name that is not a level, with the list of those that are.
+
+```spl alone
+stoats.level id="clave"
+```
+
+```result
+song.tracks length: was 8, now 9
+song.scenes[0].pats length: was 8, now 9
+song.labs: added {"stoats":{"level":"clave","shuffles":{"clave":0}}}
+```
+
+See also: [`stoats.keep`](cmd-labs.md#stoats-keep), [`game.make`](cmd-labs.md#game-make).
+
+## stoats.put
+
+```text
+stoats.put cells=LIST [t=WHOLE] [p=WHOLE]
+```
+
+Changes hits on the paths of a drum pattern. What a note has that a path cannot show stays on the note.
+
+Table: Arguments of stoats.put
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `cells` | list | Yes |  |  | The changes: a list of `[pad, step, mark]`. The marks are those of [a path](../spl-games.md#paths): `"x"`, `"X"`, `"o"`, `"x3"`, `"x?50"`, `"."` for nothing and `"/"` to end the path there. |
+| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `p` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
+
+Needs: a drum track. Changes: the notes of the pattern and the lengths of its pads.
+
+Errors: Refused past the end of a path.
+
+```spl alone
+track.select t=0
+stoats.put cells=[[0, 0, "X"], [0, 4, "x"], [2, 6, "o3"]]
+```
+
+```result
+song.tracks[0].patterns[0].notes length: was 0, now 3
+```
+
+See also: [`stoats.row`](cmd-labs.md#stoats-row), [`drum.hit`](cmd-drum.md#drum-hit).
+
+## stoats.row
+
+```text
+stoats.row pad=WHOLE row=TEXT [t=WHOLE] [p=WHOLE]
+```
+
+Writes the whole path of one drum. A path shorter than the pattern goes round, or has its own length when it ends in a burrow.
+
+Table: Arguments of stoats.row
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `pad` | whole number | Yes |  |  | The pad, counted from 0. |
+| `row` | string | Yes |  |  | The path, such as `"x...x..."`. A `/` at the end makes the path that long. |
+| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `p` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
+
+Needs: a drum track. Changes: the notes of the pad and its length.
+
+```spl alone
+track.select t=0
+stoats.row pad=2 row="x.o|"
+```
+
+```result
+song.tracks[0].patterns[0].notes length: was 0, now 2
+song.tracks[0].patterns[0].padSteps: added [0,0,3,0,0,0,0,0]
+```
+
+See also: [`stoats.put`](cmd-labs.md#stoats-put), [`drum.length`](cmd-drum.md#drum-length).
+
+## stoats.shuffle
+
+```text
+stoats.shuffle value=WHOLE [t=WHOLE]
+```
+
+Sets how late every second sixteenth of the drum track is.
+
+Table: Arguments of stoats.shuffle
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | Yes | 0 to 100 |  | The shuffle. |
+| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+
+Needs: a drum track. Changes: the track's shuffle.
+
+```spl alone
+track.select t=0
+stoats.shuffle value=40
+```
+
+```result
+song.tracks[0].shuffle: was 0, now 40
+```
+
+See also: [`track.shuffle`](cmd-track.md#track-shuffle).
 
 ## synthbook.clear
 

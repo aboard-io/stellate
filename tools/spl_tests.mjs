@@ -17,7 +17,7 @@ const OUT = join(SPL, 'tests.json');
 export function language() {
   if (api) return api;
   const ctx = createContext({ window: {}, console });
-  for (const f of ['spl.js', 'spl-test.js'])
+  for (const f of ['spl.js', 'spl-game.js', 'spl-test.js'])
     runInContext(readFileSync(join(ROOT, 'ui/os/core', f), 'utf8'), ctx, { filename: f });
   return (api = /** @type {any} */ (ctx).window);
 }

@@ -661,6 +661,12 @@
         "ratios4"
       ]
     },
+    "games": {
+      "uses": [],
+      "exports": [
+        "game_build"
+      ]
+    },
     "genre-ears": {
       "uses": [
         "genre-room"
@@ -4397,6 +4403,10 @@
       "k",
       "value"
     ],
+    "game.make": [
+      "text",
+      "value"
+    ],
     "go.to": [
       "address",
       "value"
@@ -7564,6 +7574,32 @@
       "v",
       "value"
     ],
+    "stoats.keep": [
+      "scene",
+      "value"
+    ],
+    "stoats.level": [
+      "id",
+      "again",
+      "value"
+    ],
+    "stoats.put": [
+      "cells",
+      "t",
+      "p",
+      "value"
+    ],
+    "stoats.row": [
+      "pad",
+      "row",
+      "t",
+      "p",
+      "value"
+    ],
+    "stoats.shuffle": [
+      "value",
+      "t"
+    ],
     "studio.keys": [
       "name",
       "card",
@@ -8870,12 +8906,13 @@
       "value"
     ]
   },
-  "iconsCount": 399,
+  "iconsCount": 401,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",
     "studioDnb",
     "studioEast",
+    "studioFlask",
     "studioFux",
     "studioGrains",
     "studioLoss",

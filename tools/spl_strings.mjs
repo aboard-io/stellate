@@ -64,6 +64,7 @@ const limitOf = (/** @type {string} */ where) => { const [id, ...rest] = where.s
 
 const ctx = { window: {}, console }; ctx.window.window = ctx.window; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'ui/os/core/spl.js'), 'utf8'), ctx, { filename: 'spl.js' });
+vm.runInContext(fs.readFileSync(path.join(ROOT, 'ui/os/core/spl-game.js'), 'utf8'), ctx, { filename: 'spl-game.js' });
 const S = ctx.window.S88Spl;
 
 /** every script: [id (kind/name), path] (the guided tutorials lie beside ui/spl) */

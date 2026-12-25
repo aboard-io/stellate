@@ -2,7 +2,7 @@
 
 <!-- language -->
 
-A block is a part of a script that is written for another reader than the script itself. It begins with a word such as `effect` or `mangle` and a name, and ends with `end`. This chapter gives the form that all blocks share, and the kinds of SPL file that are built in other ways.
+A block is a part of a script that is written for another reader than the script itself. It begins with a word such as `effect`, `mangle` or `game` and a name, and ends with `end`. This chapter gives the form that all blocks share, and the kinds of SPL file that are built in other ways.
 
 ## Kinds of program
 
@@ -12,6 +12,7 @@ Table: Programs written in SPL
 | --- | --- | --- | --- |
 | Effect | A block, `effect NAME` | For each sample of the sound | [The effect block](effects.md) |
 | Mangle | A block, `mangle NAME` | For each note, while a pattern plays | [The mangle block](spl-mangles.md) |
+| Game | A block, `game NAME` | At each pace of the song, in the room that plays it | [The game block](spl-games.md) |
 | Picture mangle | A script with [`vid.mangle`](ref/cmd-video.md) | Once, to set a clip | [Changing a clip of video](spl-mangles.md#changing-a-clip-of-video) |
 | Controls | A cell with `use "widgets"` | Again when a control changes | [Panels and controls](panels.md) |
 | Picture | A script with drawing commands | Once, to make the picture | [Picture programs](spl-pictures.md) |
@@ -82,7 +83,7 @@ The lines of a block are read by the reader of that block. They look like SPL, a
 - Names and functions of the script are not known inside. The functions of the block are its own, listed in [words of the effect block](ref/words-effect.md) and [words of the mangle block](ref/words-mangle.md).
 - Commands, `say`, `song` and `here` cannot be used.
 
-An effect may hold `if`, `repeat`, `for`, `while`, `def` and [`oversample`](effects.md#oversampling), each with its own `end`. A mangle has no blocks inside it, so its first `end` is its last line.
+An effect may hold `if`, `repeat`, `for`, `while`, `def` and [`oversample`](effects.md#oversampling), each with its own `end`. A mangle and a game have no blocks inside them, so their first `end` is the last line.
 
 ## Where a block may stand
 

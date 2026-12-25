@@ -9,5 +9,5 @@ test "a game block gives Stoats a level of your own"
       set tempo 100
       maud "x...x...x...x..."
   end
-  expect song.labs.stoats.own | contains(_, "A WALK") is true
+  expect len(split(song.labs.stoats.own, "A WALK")) is 2
 end

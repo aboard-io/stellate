@@ -875,6 +875,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Patch](../song-format.md#patch), The song format
 - [Path](../song-format.md#path), The song format
 - [Path commands](cmd-paths.md)
+- [Paths](../spl-games.md#paths), The game block
 - [Paths](../spl-song.md#paths), The song in a script
 - [Pattern](../song-format.md#pattern), The song format
 - [Pattern and note commands](cmd-pattern.md)
@@ -1127,6 +1128,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Step N needs a check](../spl-errors.md#step-n-needs-a-check), Error messages
 - [Step N needs its X](../spl-errors.md#step-n-needs-its-x), Error messages
 - [Step N needs where it happens](../spl-errors.md#step-n-needs-where-it-happens), Error messages
+- [Stoats](../studios.md#stoats), Studios and rooms
 - [Storage that is full](../troubleshooting.md#storage-that-is-full), Troubleshooting
 - [Strike the hour](../clocks.md#strike-the-hour), The clock shop
 - [String literals](../spl-lexical.md#string-literals), Lexical structure
@@ -1236,10 +1238,13 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The fm library](lib-fm.md)
 - [The form of a block](../spl-blocks.md#the-form-of-a-block), Blocks and other programs
 - [The form of a command](../spl-commands.md#the-form-of-a-command), Commands in a script
+- [The form of a game](../spl-games.md#the-form-of-a-game), The game block
 - [The form of a mangle](../spl-mangles.md#the-form-of-a-mangle), The mangle block
 - [The form of an effect](../effects.md#the-form-of-an-effect), The effect block
 - [The form of the piece](../grand-tour.md#the-form-of-the-piece), The grand tour
 - [The front of the effect](../effects.md#the-front-of-the-effect), The effect block
+- [The game block](../spl-games.md)
+- [The games library](lib-games.md)
 - [The genre-ears library](lib-genre-ears.md)
 - [The genre-room library](lib-genre-room.md)
 - [The genres library](lib-genres.md)
@@ -1508,6 +1513,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [WHAT IS X?](../spl-errors.md#what-is-x), Error messages
 - [What may stand in a block](../spl-blocks.md#what-may-stand-in-a-block), Blocks and other programs
 - [What moves a patch](../models.md#what-moves-a-patch), Models of instruments
+- [What Stoats reads](../spl-games.md#what-stoats-reads), The game block
 - [What the browser keeps](../setting-up.md#what-the-browser-keeps), Setting up
 - [What works](../access.md#what-works), Using STELLATE by keyboard
 - [What you need](../setting-up.md#what-you-need), Setting up

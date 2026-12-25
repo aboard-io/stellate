@@ -283,7 +283,7 @@ function clouds(s, w, h) {
 /** a line of hills that meets itself, trees on the near one */
 function hills(s, w, h, near) {
   const p = new Px(w, h), [a, b] = near ? s.near : s.far, line = ridge(near ? 5 : 2, w, near ? [[1, h * 0.12], [2, h * 0.1], [5, h * 0.03]] : [[1, h * 0.16], [3, h * 0.14], [7, h * 0.05]]), base = h * (near ? 0.52 : 0.4);
-  for (let x = 0; x < w; ++x) { const y0 = Math.round(base + line(x)), slope = line(x + 2) - line(x - 2); for (let y = y0; y < h; ++y) p.dot(x, y, weave([b, a], (y - y0) / (h * 0.45) + (slope > 0 ? 0.25 : -0.1), x, y)); }
+  for (let x = 0; x < w; ++x) { const y0 = Math.round(base + line(x)), slope = line(x + 2) - line(x - 2); for (let y = y0; y < h; ++y) p.dot(x, y, weave([b, a], (y - y0) / (h * 0.45) + Math.max(-0.15, Math.min(0.35, 0.1 + slope * 0.14)), x, y)); }
   if (s.winter && !near) for (let x = 0; x < w; ++x) { const y0 = Math.round(base + line(x)); for (let k = 0; k < 4 + hash(x >> 1) * 4; ++k) p.dot(x, y0 + k, '#ffffff'); }
   if (near) for (let i = 0; i < w / 7; ++i) {
     const x = Math.floor(hash(i, 21) * w), y = Math.round(base + line(x)) + 2 + Math.floor(hash(i, 22) * 5), t = 4 + Math.floor(hash(i, 23) * 6), pine = hash(i, 24) > 0.45, dark = s.near[0], lit = s.falls === 'leaves' ? s.leaf[1] : s.near[1];

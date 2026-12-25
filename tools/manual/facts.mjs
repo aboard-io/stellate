@@ -39,7 +39,7 @@ export const COMMAND_PAGES = [
   ['mix', 'Mixer commands', ['mix', 'fx']],
   ['insert', 'Insert commands', ['insert', 'post', 'weather', 'aquarium', 'moth']],
   ['loop', 'Looper, tape and deck commands', ['loop', 'tape', 'tapeTable', 'loss', 'dj']],
-  ['labs', 'Lab commands', ['drone', 'west', 'videotape', 'filmLab', 'glitchLab', 'newSchool', 'synthbook', 'radiophonic', 'chordHarp', 'graphical', 'life', 'ants', 'mishear', 'controls']],
+  ['labs', 'Lab commands', ['drone', 'west', 'videotape', 'filmLab', 'glitchLab', 'newSchool', 'synthbook', 'radiophonic', 'chordHarp', 'graphical', 'life', 'ants', 'stoats', 'game', 'mishear', 'controls']],
   ['band', 'Band and composer commands', ['band']],
   ['design', 'Design commands', ['design']],
   ['design-genre', 'Genre design commands', ['design.genre']],
