@@ -35,6 +35,13 @@
  *   load: (at: string) => Promise<any[]>,
  *   save: (at: string, record: any) => Promise<void>
  * }} LinkStore */
+/** Voice and screens on the same lines (talk.js). `open` has what sound and picture are sent by on one line,
+ * `heard` a few words the other said of theirs, and `gone` that the line is down.
+ * @typedef {{
+ *   open: (peer: string, line: { audio: any, video: any, say: (msg: any) => void }) => void,
+ *   heard: (peer: string, msg: any) => void,
+ *   gone: (peer: string) => void
+ * }} LinkMedia */
 /** @typedef {{
  *   send: (msg: any) => any,
  *   room?: string,
@@ -47,6 +54,8 @@
  *   iceServers?: any[],
  *   store?: LinkStore,
  *   limits?: any,
+ *   most?: number,
+ *   media?: LinkMedia,
  *   openMs?: number,
  *   peers?: any,
  *   RTCPeerConnection?: any
@@ -59,6 +68,7 @@ const MAX_FRAME = 200 * 1024;
 const MAX_PUSH_BYTES = 60 * 1024;
 const MAX_TEXT_BYTES = 32 * 1024;
 const MAX_HERE_BYTES = 2048;
+const MAX_MEDIA_BYTES = 256;
 /** How many changes the server is asked about in one message. */
 const ASK_AT_ONCE = 200;
 /** How long one whom the server does not see may say nothing before they are taken to be gone. */
@@ -487,11 +497,16 @@ function create(opts) {
     if (lines.get(line.peer) === line) {
       lines.delete(line.peer);
     }
-    for (const ch of [line.sure, line.loose]) {
-      ch.onopen = ch.onclose = ch.onmessage = ch.onbufferedamountlow = null;
+    for (const ch of [line.sure, line.loose, line.side]) {
+      if (ch) {
+        ch.onopen = ch.onclose = ch.onmessage = ch.onbufferedamountlow = null;
+      }
     }
     line.pc.onicecandidate = line.pc.onconnectionstatechange = null;
     line.pc.close();
+    if (line.heard && opts.media) {
+      opts.media.gone(line.peer);
+    }
   }
 
   /** A line that broke, or never came: tell the machine, which tries again. @param {any} line */
@@ -533,6 +548,10 @@ function create(opts) {
       // choose)
       sure: pc.createDataChannel('ops', { negotiated: true, id: 0, ordered: true }),
       loose: pc.createDataChannel('here', { negotiated: true, id: 1, ordered: false, maxRetransmits: 0 }),
+      side: opts.media ? pc.createDataChannel('media', { negotiated: true, id: 2 }) : null,
+      audio: null,
+      video: null,
+      heard: false,
       local: null,
       remote: false,
       early: [],
@@ -556,6 +575,10 @@ function create(opts) {
     line.sure.onclose = () => lost(line);
     line.sure.onmessage = (/** @type {any} */ e) => frame(line, e.data);
     line.loose.onmessage = (/** @type {any} */ e) => frame(line, e.data);
+    if (line.side) {
+      line.side.onopen = () => mediaOpen(line);
+      line.side.onmessage = (/** @type {any} */ e) => mediaWord(line, e.data);
+    }
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === 'failed') {
         lost(line);
@@ -581,9 +604,18 @@ function create(opts) {
     };
     line.local = (async () => {
       if (offerer) {
+        if (opts.media) {
+          // (one place each for sound and a picture, there from the start and empty: what is put in one later
+          // needs no new call)
+          line.audio = pc.addTransceiver('audio', { direction: 'sendrecv' });
+          line.video = pc.addTransceiver('video', { direction: 'sendrecv' });
+        }
         await pc.setLocalDescription(await pc.createOffer());
       } else {
         await remote(line, 'offer');
+        if (opts.media) {
+          takePlaces(line);
+        }
         await pc.setLocalDescription(await pc.createAnswer());
       }
       return pc.localDescription.sdp;
@@ -608,6 +640,48 @@ function create(opts) {
     line.remote = true;
     for (const c of line.early.splice(0)) {
       line.pc.addIceCandidate(c).catch(() => {});
+    }
+  }
+
+  /** The one called uses the places in the offer: the first for sound, the first for a picture. @param {any} line */
+  function takePlaces(line) {
+    for (const t of line.pc.getTransceivers()) {
+      const { kind } = t.receiver.track;
+      const more = kind !== 'audio' && kind !== 'video' || line[kind];
+      // (more than were agreed on is from no page of ours, and nothing is taken from it)
+      t.direction = more ? 'inactive' : 'sendrecv';
+      if (!more) {
+        line[kind] = t;
+      }
+    }
+  }
+
+  /** @param {any} line */
+  function mediaOpen(line) {
+    if (line.down || !opts.media || !line.audio || !line.video) {
+      return;
+    }
+    line.heard = true;
+    const { audio, video, side } = line;
+    const tell = (/** @type {any} */ msg) => {
+      if (!line.down && side.readyState === 'open') {
+        side.send(JSON.stringify(msg));
+      }
+    };
+    opts.media.open(line.peer, { audio, video, say: tell });
+  }
+
+  /** What the other says of its sound and picture: a few words, counted with all else. @param {any} line @param {any} data */
+  function mediaWord(line, data) {
+    if (tooMuch(line, data) || data.length > MAX_MEDIA_BYTES || !line.heard || !opts.media) {
+      return;
+    }
+    /** @type {any} */ let msg = null;
+    try {
+      msg = JSON.parse(data);
+    } catch { /* it is nothing then */ }
+    if (msg && typeof msg === 'object') {
+      opts.media.heard(line.peer, msg);
     }
   }
 
@@ -720,8 +794,8 @@ function create(opts) {
     });
   }
 
-  /** Something came on a line. @param {any} line @param {any} data */
-  function frame(line, data) {
+  /** Whether it is more than a line may bring; then the line is dropped. @param {any} line @param {any} data */
+  function tooMuch(line, data) {
     const now = Date.now();
     line.quiet = false;
     if (now - line.since > RATE_MS) {
@@ -734,6 +808,14 @@ function create(opts) {
       line.opened = false;
       fails.set(line.peer, Math.max(4, fails.get(line.peer) || 0));
       lost(line);
+      return true;
+    }
+    return false;
+  }
+
+  /** Something came on a line. @param {any} line @param {any} data */
+  function frame(line, data) {
+    if (tooMuch(line, data)) {
       return;
     }
     /** @type {any} */ let msg;
@@ -870,7 +952,7 @@ function create(opts) {
   }
 
   function join() {
-    opts.send({ type: 'rtc.join', room_id: room, peer: me, key: myKey });
+    opts.send({ type: 'rtc.join', room_id: room, peer: me, key: myKey, most: opts.most });
   }
 
   /** The server would not do something. @param {any} msg */
@@ -1086,8 +1168,8 @@ function create(opts) {
       members: s ? s.members : [],
       open,
       owed: s ? s.pendingServer.length : 0,
-      // (closing now loses nothing: what the server does not have is written down here)
-      saved: !unsaved && !saveNext && !saving,
+      // (closing now loses nothing: what the server does not have is written down here, or there is nothing)
+      saved: !seen.size || (!unsaved && !saveNext && !saving),
     };
   }
 
@@ -1180,6 +1262,24 @@ function create(opts) {
         }));
     },
     status: summary,
+    /**
+     * Call those with no line again, now. A browser that may use the microphone tells its real addresses, and
+     * so gets through where it did not before.
+     */
+    again() {
+      if (!machine || closed) {
+        return;
+      }
+      for (const peer of machine.state().members) {
+        const line = lines.get(peer);
+        if (peer !== me && !(line && line.opened)) {
+          drop(line);
+          never('again:' + peer);
+          fails.delete(peer);
+          run({ type: 'rtc.dc.close', peer });
+        }
+      }
+    },
     close() {
       if (closed) {
         return;
