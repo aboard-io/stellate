@@ -1,0 +1,14 @@
+# The way in: a small loudspeaker that plays what the track plays, for a table that a sound is sent through.
+# @title Way in
+# @about A small loudspeaker for what the track plays. Tie it to something, or let the microphones hear it.
+thing in v1
+  stands 14 12 20
+  weighs 1800
+  price 0
+  out "What the track plays"
+  only one
+  when knocked "Nothing."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "It sends the track's sound along the string and is silent itself."
+  when alone "It plays the track's sound into the air."

@@ -6,6 +6,7 @@
 #include "Built.h"
 #include "Net.h"
 #include "Drone.h"
+#include "Tabletop.h"
 #include "Words.h"
 #include "Dests.h"
 #include "FilterLib.h"
@@ -361,6 +362,7 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
     is.prog = std::clamp(inum(ins, "prog", -1), -1, 255);
     if (is.type == INS_USER && ins["net"].isString()) is.net = std::make_shared<const std::string>(ins["net"].str());
     if (is.type == INS_USER && ins["drone"].isString()) is.drone = drone::read(ins["drone"].str());
+    if (is.type == INS_USER && ins["tabletop"].isString()) is.tabletop = tabletop::read(ins["tabletop"].str());
     if (is.type == INS_CONVOLVER) { is.ir = ins["ir"].str(""); if (is.ir.size() > 64) is.ir.resize(64); }
     is.extHwSend = inum(ins, "extHwSend", -1);
     is.extHwRet = inum(ins, "extHwRet", -1);

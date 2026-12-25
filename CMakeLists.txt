@@ -41,6 +41,7 @@ set(S88_ENGINE_SOURCES
   src/stellate88/Vintage.cpp src/stellate88/FirEcho.cpp)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Chip.cpp) # CHIP (spec 63)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Drone.cpp) # the Drone Lab's instrument (docs/DRONE.md)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/Tabletop.cpp) # the Table and what stands on it (docs/TABLE-THINGS.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/SongLimits.cpp) # LIMITS, song.limits (docs/ENGINE-MODERN.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Mpe.cpp) # per-note expression: MPE in, a note's curves (Mpe.h)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Tempo.cpp) # the tempo curve (docs/STELLATE88.md, "The tempo curve")

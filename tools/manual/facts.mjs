@@ -39,6 +39,7 @@ export const COMMAND_PAGES = [
   ['automation', 'Automation commands', ['auto', 'lane']],
   ['mix', 'Mixer commands', ['mix', 'fx']],
   ['insert', 'Insert commands', ['insert', 'post', 'weather', 'aquarium', 'moth']],
+  ['tabletop', 'Table commands', ['tabletop']],
   ['loop', 'Looper, tape and deck commands', ['loop', 'tape', 'tapeTable', 'loss', 'dj']],
   ['labs', 'Lab commands', ['drone', 'west', 'videotape', 'filmLab', 'glitchLab', 'newSchool', 'synthbook', 'radiophonic', 'chordHarp', 'graphical', 'life', 'ants', 'stoats', 'game', 'mishear', 'controls']],
   ['band', 'Band and composer commands', ['band']],

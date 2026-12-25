@@ -91,6 +91,7 @@ headless (`tests/core.test.mjs`).
 - **`S88Inst`**: an instrument from files: SFZ, SoundFont, or WAVs named by note (`load`, `fromSFZ`, `fromNamed`).
 - **`S88L`**: files and presets. `api(cmd, ...)` goes to the engine and falls back to a local stand-in. Also the songs,
   presets, genres and samples, and `download` (the host's).
+- **`S88Tabletop`**: the Table: which things stand on it, where, what is tied to what, and its commands (docs/TABLE-THINGS.md).
 - **`S88PhonemesI18n`**: deterministic multilingual singing G2P targeting `PhonemeStream.h`'s inventory (`EN`, `LA`, `JA`, `ES`, `KO`, `FR`, `DE`, `IT`, `PT`, `IPA`): `g2p`, `splitLyric`, `decomposeHangul`, `kanaToRomaji`, `parseIpa`, `detectLang`.
 
 ## Files

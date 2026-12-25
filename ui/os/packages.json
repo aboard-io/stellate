@@ -148,7 +148,9 @@
     "S88CompingStyles",
     "S88Flow",
     "S88Melody",
-    "S88MelodyStyles"
+    "S88MelodyStyles",
+    "S88TableStarts",
+    "S88TableThings"
    ],
    "uses": [
     "engine",
@@ -175,6 +177,7 @@
     "drone-tunings.js",
     "drone-kinds.js",
     "drone-voices.js",
+    "table/things.js",
     "west-distributor-dsp.js",
     "synthbook-pages.js",
     "new-school.js",
@@ -247,7 +250,8 @@
     "S88OpticalLab",
     "S88LabBenches",
     "S88LifePlay",
-    "S88PhonemesI18n"
+    "S88PhonemesI18n",
+    "S88Tabletop"
    ],
    "uses": [
     "engine",
@@ -296,6 +300,7 @@
     "hosts.js",
     "control-surface.js",
     "host-studios.js",
+    "tabletop.js",
     "lab-store.js",
     "lab-takes.js",
     "drone-player.js",
@@ -408,6 +413,7 @@
     "weather.js",
     "aquarium.js",
     "moth.js",
+    "tabletop.js",
     "audition.js",
     "controls.js",
     "ant-farm.js",

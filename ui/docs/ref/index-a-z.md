@@ -1177,6 +1177,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 ## T
 
 - [TABLE](ref-operators.md#table), Operators
+- [Table commands](cmd-tabletop.md)
 - [Tables](../spl-tests.md#tables), Tests
 - [Tags](../libraries.md#tags), Writing a library
 - [Taking a rhythm lesson](../theory.md#taking-a-rhythm-lesson), Music of the world

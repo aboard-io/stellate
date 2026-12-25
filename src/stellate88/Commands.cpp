@@ -409,6 +409,12 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         }
         return false;
     }
+    if (cmd == "tabletopHits") { // (the table as text, slot, from, to in sixteenths, a note or -1) -> [at, note, how hard ...]: what that thing would strike, for printing
+        const auto spec = tabletop::read(a[0].str(""));
+        Json out = Json::array();
+        for (const auto& h : tabletop::hits(*spec, I(1, -1), D(2, 0), D(3, 16), std::clamp(D(4, 120), 20., 400.), eng->sampleRate(), I(5, -1), true)) { out.push(h.at); out.push(h.note); out.push(double(h.how)); }
+        return out;
+    }
     if (cmd == "tablePut") return tablePut(I(0, -1), long(D(1, 0)), D(2, 0));
     if (cmd == "tableSnapshot") { // (1: a little at a time, "MORE" until it is done)
         if (I(0, 0) == 0) { if (!syncTable(true)) return "FULL"; return tableTape(); }

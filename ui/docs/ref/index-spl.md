@@ -2695,6 +2695,26 @@ This index lists every function, library function, command and block word of SPL
 - [table.set](cmd-table.md#table-set), Wavetable commands
 - [table.shape](cmd-table.md#table-shape), Wavetable commands
 - [table.use](cmd-table.md#table-use), Wavetable commands
+- [tabletop.add](cmd-tabletop.md#tabletop-add), Table commands
+- [tabletop.bars](cmd-tabletop.md#tabletop-bars), Table commands
+- [tabletop.choose](cmd-tabletop.md#tabletop-choose), Table commands
+- [tabletop.cloth](cmd-tabletop.md#tabletop-cloth), Table commands
+- [tabletop.forget](cmd-tabletop.md#tabletop-forget), Table commands
+- [tabletop.from](cmd-tabletop.md#tabletop-from), Table commands
+- [tabletop.gesture](cmd-tabletop.md#tabletop-gesture), Table commands
+- [tabletop.level](cmd-tabletop.md#tabletop-level), Table commands
+- [tabletop.light](cmd-tabletop.md#tabletop-light), Table commands
+- [tabletop.mic](cmd-tabletop.md#tabletop-mic), Table commands
+- [tabletop.move](cmd-tabletop.md#tabletop-move), Table commands
+- [tabletop.off](cmd-tabletop.md#tabletop-off), Table commands
+- [tabletop.preset](cmd-tabletop.md#tabletop-preset), Table commands
+- [tabletop.set](cmd-tabletop.md#tabletop-set), Table commands
+- [tabletop.string](cmd-tabletop.md#tabletop-string), Table commands
+- [tabletop.take](cmd-tabletop.md#tabletop-take), Table commands
+- [tabletop.tie](cmd-tabletop.md#tabletop-tie), Table commands
+- [tabletop.turn](cmd-tabletop.md#tabletop-turn), Table commands
+- [tabletop.untie](cmd-tabletop.md#tabletop-untie), Table commands
+- [tabletop.use](cmd-tabletop.md#tabletop-use), Table commands
 - [tabs](lib-sdk.md#tabs), The sdk library
 - [tags](lib-genres.md#tags), The genres library
 - [takebar](lib-studio.md#takebar), The studio library

@@ -1,0 +1,280 @@
+{
+ "about": "The Table is a floor for things that act on each other: by strings, belts, wind and knocks. These commands put them there, tie them and play them.",
+ "intro": "One track of a song can have [the Table](#lab:table). What the track plays goes in at one end, through whatever it is led through, and out to the song.\n\nA thing is named by its `slot`, which it keeps for as long as it stands there. In the start called `first`, slot 0 is the way in, 1 the fan and 2 the way out.",
+ "args": {
+  "t": "The track, counted from 0. Leave it out for the track the Table is on."
+ },
+ "commands": {
+  "tabletop.use": {
+   "about": "Puts [the Table](#lab:table) on a track, with a few things on it to start from. The track's sound goes in at one end and out to the song at the other. A song has one Table, so it is moved from any other track.",
+   "args": {
+    "t": "The track, counted from 0. Leave it out for the selected track.",
+    "preset": "What it starts from, such as `first`, a fan with the track's sound led through it, or `air`, where the fan is heard across the room.",
+    "notes": "`true` for a table that is played by the track's notes and not sent its sound."
+   },
+   "needs": "a track",
+   "changes": "the track's instrument",
+   "example": "tabletop.use t=0 preset=\"first\"",
+   "see": [
+    "tabletop.add",
+    "tabletop.off"
+   ]
+  },
+  "tabletop.off": {
+   "about": "Takes the Table off its track, with everything on it. The track plays as it did before.",
+   "args": {
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table in the song",
+   "changes": "the Table",
+   "example": "tabletop.use t=0\ntabletop.off",
+   "see": [
+    "tabletop.use"
+   ]
+  },
+  "tabletop.add": {
+   "about": "Stands a thing on the Table at the nearest place with room for it, and leads it to the way out if there is one.",
+   "args": {
+    "kind": "Which thing, such as `fan`. The guide to things lists them.",
+    "x": "Centimetres to the right of the middle.",
+    "y": "Centimetres towards you from the middle.",
+    "turn": "Which way it looks, in degrees.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table in the song",
+   "changes": "the Table",
+   "example": "tabletop.use t=0\ntabletop.add kind=\"fan\" x=60 y=0",
+   "see": [
+    "tabletop.tie",
+    "tabletop.take"
+   ]
+  },
+  "tabletop.take": {
+   "about": "Takes a thing off the Table. What was led into it is led on to where it led.",
+   "args": {
+    "slot": "The thing's place in the list, as `song.tracks[t].host.state.things` has it.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table in the song",
+   "changes": "the Table",
+   "example": "tabletop.use t=0\ntabletop.take slot=1",
+   "see": [
+    "tabletop.add"
+   ]
+  },
+  "tabletop.move": {
+   "about": "Moves a thing. Nothing can stand in anything else, so it goes to the nearest free place.",
+   "args": {
+    "slot": "The thing's place in the list, as `song.tracks[t].host.state.things` has it.",
+    "x": "Centimetres to the right of the middle.",
+    "y": "Centimetres towards you from the middle.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table in the song",
+   "changes": "the Table",
+   "example": "tabletop.use t=0\ntabletop.move slot=1 x=20 y=-10",
+   "see": [
+    "tabletop.turn"
+   ]
+  },
+  "tabletop.turn": {
+   "about": "Turns a thing where it stands. A fan blows the way it looks.",
+   "args": {
+    "slot": "The thing's place in the list, as `song.tracks[t].host.state.things` has it.",
+    "value": "Degrees, from 0 to 359. At 0 it looks to the right, at 90 towards you.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table in the song",
+   "changes": "the Table",
+   "example": "tabletop.use t=0\ntabletop.turn slot=1 value=90",
+   "see": [
+    "tabletop.move"
+   ]
+  },
+  "tabletop.set": {
+   "about": "Sets one dial of a thing. Every dial goes from 0 to 100, whatever its own unit is.",
+   "args": {
+    "slot": "The thing's place in the list, as `song.tracks[t].host.state.things` has it.",
+    "key": "The dial's name in capitals, such as `SPEED`.",
+    "value": "From 0 to 100.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table in the song",
+   "changes": "the Table",
+   "example": "tabletop.use t=0\ntabletop.set slot=1 key=\"SPEED\" value=40",
+   "see": [
+    "tabletop.preset",
+    "tabletop.gesture"
+   ]
+  },
+  "tabletop.preset": {
+   "about": "Sets all the dials of a thing at once.",
+   "args": {
+    "slot": "The thing's place in the list, as `song.tracks[t].host.state.things` has it.",
+    "name": "One of the thing's presets, such as `Slow and close`.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table in the song",
+   "changes": "the Table",
+   "example": "tabletop.use t=0\ntabletop.preset slot=1 name=\"Slow and close\"",
+   "see": [
+    "tabletop.set"
+   ]
+  },
+  "tabletop.tie": {
+   "about": "Draws a string that leads the sound of one thing into another, or a belt between two that turn. A string that comes back round to where it began is heard a moment late, so that it cannot run away.",
+   "args": {
+    "from": "The slot of the thing it leads from.",
+    "to": "The slot of the thing it leads to.",
+    "fromEnd": "Which of its ways out, counted from 0.",
+    "toEnd": "Which of the other's ways in, counted from 0.",
+    "level": "How much it carries, from 0 to 100.",
+    "belt": "`true` for a belt.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table in the song",
+   "changes": "the Table",
+   "example": "tabletop.use t=0\ntabletop.untie string=0\ntabletop.tie from=0 to=1",
+   "see": [
+    "tabletop.untie",
+    "tabletop.string"
+   ]
+  },
+  "tabletop.untie": {
+   "about": "Takes a string or a belt off. A thing that leads nowhere is heard by the two microphones, across the air.",
+   "args": {
+    "string": "The string, counted from 0 in the order they were tied.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table in the song",
+   "changes": "the Table",
+   "example": "tabletop.use t=0\ntabletop.untie string=1",
+   "see": [
+    "tabletop.tie",
+    "tabletop.mic"
+   ]
+  },
+  "tabletop.string": {
+   "about": "Sets how much of the sound a string carries.",
+   "args": {
+    "string": "The string, counted from 0.",
+    "value": "From 0 to 100.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table in the song",
+   "changes": "the Table",
+   "example": "tabletop.use t=0\ntabletop.string string=0 value=60",
+   "see": [
+    "tabletop.tie"
+   ]
+  },
+  "tabletop.choose": {
+   "about": "Gives the notes of the track to this thing.",
+   "args": {
+    "slot": "The thing's place in the list, as `song.tracks[t].host.state.things` has it.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table in the song",
+   "changes": "the Table",
+   "example": "tabletop.use t=0\ntabletop.choose slot=1"
+  },
+  "tabletop.mic": {
+   "about": "Moves one of the two microphones. They hear what is tied to nothing, later and softer the farther off it is. The first is heard on the left.",
+   "args": {
+    "k": "0 for the left one, 1 for the right.",
+    "x": "Centimetres to the right of the middle.",
+    "y": "Centimetres towards you from the middle.",
+    "z": "How high it hangs, from 5 to 220 centimetres.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table in the song",
+   "changes": "the Table",
+   "example": "tabletop.use t=0\ntabletop.mic k=0 x=-60 y=40",
+   "see": [
+    "tabletop.untie"
+   ]
+  },
+  "tabletop.cloth": {
+   "about": "Lays a cloth on the Table, or takes it off. With a cloth no knock goes from one thing to another.",
+   "args": {
+    "value": "`true` or `false`. Leave it out to change it over.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table in the song",
+   "changes": "the Table",
+   "example": "tabletop.use t=0\ntabletop.cloth value=true"
+  },
+  "tabletop.bars": {
+   "about": "Sets how often everything goes back to where it was put. This is what makes a song the same each time it is played.",
+   "args": {
+    "value": "1, 2, 4, 8 or 16 bars.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table in the song",
+   "changes": "the Table",
+   "example": "tabletop.use t=0\ntabletop.bars value=8"
+  },
+  "tabletop.level": {
+   "about": "Sets how loud the whole Table is.",
+   "args": {
+    "value": "A percentage, from 0 to 200.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table in the song",
+   "changes": "the Table",
+   "example": "tabletop.use t=0\ntabletop.level value=80"
+  },
+  "tabletop.light": {
+   "about": "Sets how bright the lamp over the Table is. It changes nothing in the sound.",
+   "args": {
+    "value": "From 0 to 100.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table in the song",
+   "changes": "the Table",
+   "example": "tabletop.use t=0\ntabletop.light value=40"
+  },
+  "tabletop.from": {
+   "about": "Chooses whether the track's own sound is played into the Table, or only its notes.",
+   "args": {
+    "value": "`TRACK` for its sound, `KEYS` for its notes alone.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table in the song",
+   "changes": "the Table",
+   "example": "tabletop.use t=0\ntabletop.from value=\"KEYS\"",
+   "see": [
+    "tabletop.choose"
+   ]
+  },
+  "tabletop.gesture": {
+   "about": "Keeps the moves of a dial with their places in the song, so that they are made again each time. Moves kept before between the first and the last place are replaced.",
+   "args": {
+    "slot": "The thing's place in the list, as `song.tracks[t].host.state.things` has it.",
+    "key": "The dial's name in capitals.",
+    "list": "Places and values by turns: a place in sixteenths from the start of the song, then the dial from 0 to 100.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table in the song",
+   "changes": "the Table",
+   "example": "tabletop.use t=0\ntabletop.gesture slot=1 key=\"SPEED\" list=[0,20,16,80,32,20]",
+   "see": [
+    "tabletop.forget"
+   ]
+  },
+  "tabletop.forget": {
+   "about": "Forgets moves that were kept, of one dial, of one thing, or all of them.",
+   "args": {
+    "slot": "The thing's place in the list, as `song.tracks[t].host.state.things` has it. Leave it out for all.",
+    "key": "The dial's name. Leave it out for all of the thing's dials.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table in the song",
+   "changes": "the Table",
+   "example": "tabletop.use t=0\ntabletop.gesture slot=1 key=\"SPEED\" list=[0,20,16,80]\ntabletop.forget",
+   "see": [
+    "tabletop.gesture"
+   ]
+  }
+ }
+}

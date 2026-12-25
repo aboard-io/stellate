@@ -224,6 +224,7 @@ bool Studio::setValues(const Json& edits) {
     std::vector<Json*> at;
     std::vector<int> tracks, designs, sets, drawn; // (drawn: the tracks with a pattern written whole)
     std::vector<Command> mixCmds;
+    std::vector<std::pair<int, int>> tabletops; // (and the Table's, likewise)
     std::vector<std::pair<int, int>> drones; // (a Drone Lab's whole state, as text: its track and its insert)
     bool patchOnly = true, tapeOnly = true, videoOnly = true, mixOnly = true; // (the video, section 43: the VSE-88 in the page reads it, never the engine)
     for (const Json& e : edits.items()) {
@@ -255,6 +256,7 @@ bool Studio::setValues(const Json& edits) {
         if (part) continue;
         if (pattern) { const int t = path[size_t(1)].integer(-1); if (std::find(drawn.begin(), drawn.end(), t) == drawn.end()) drawn.push_back(t); continue; }
         if (path.size() == 5 && p0 == "tracks" && path[size_t(2)].str("") == "inserts" && path[size_t(4)].str("") == "drone" && e[size_t(1)].isString()) { drones.push_back({ path[size_t(1)].integer(-1), path[size_t(3)].integer(-1) }); continue; }
+        if (path.size() == 5 && p0 == "tracks" && path[size_t(2)].str("") == "inserts" && path[size_t(4)].str("") == "tabletop" && e[size_t(1)].isString()) { tabletops.push_back({ path[size_t(1)].integer(-1), path[size_t(3)].integer(-1) }); continue; }
         if (!inPatch) patchOnly = false;
         else if (std::find(tracks.begin(), tracks.end(), path[size_t(1)].integer(-1)) == tracks.end()) tracks.push_back(path[size_t(1)].integer(-1));
     }
@@ -310,6 +312,10 @@ bool Studio::setValues(const Json& edits) {
     for (const auto& [t, k] : drones) { // (a knob of the lab moved, by hand or by a lane: only its own text is read)
         if (t >= s.nTracks || k >= s.tracks[size_t(t)].nInserts || s.tracks[size_t(t)].inserts[size_t(k)].drone == nullptr) { publish(); return true; }
         s.tracks[size_t(t)].inserts[size_t(k)].drone = drone::read(doc["tracks"][size_t(t)]["inserts"][size_t(k)]["drone"].str());
+    }
+    for (const auto& [t, k] : tabletops) {
+        if (t >= s.nTracks || k >= s.tracks[size_t(t)].nInserts || s.tracks[size_t(t)].inserts[size_t(k)].tabletop == nullptr) { publish(); return true; }
+        s.tracks[size_t(t)].inserts[size_t(k)].tabletop = tabletop::read(doc["tracks"][size_t(t)]["inserts"][size_t(k)]["tabletop"].str());
     }
     if (!patchesFromJson(s, doc, tracks) || !designsFromJson(s, doc, designs, sets) || !patternsFromJson(s, doc, drawn)) { publish(); return true; }
     if (onParamFromSong) // the host parameters a patch holds (CUTOFF, RES, DRIVE, ENV, AGE)
@@ -1824,7 +1830,19 @@ std::string Studio::statusJson(bool withTape) const {
         o += "],\"place\":["; for (int k = 0; k < drone::VOICES; ++k) { if (k) o += ','; list(d.place[k], 3); }
         o += "],\"hz\":"; list(d.hz, drone::VOICES); o += ",\"node\":"; list(d.node, drone::NODES); o += ",\"insert\":"; list(d.insert, drone::INSERTS); o += ",\"out\":"; num(d.out); o += ",\"moved\":"; num(d.moved); o += ",\"blend\":"; num(d.blend); o += ",\"tick\":"; num(d.tick); o += ",\"open\":"; list(d.open, drone::VOICES); o += ",\"turns\":"; list(d.turns, drone::VOICES); o += '}';
     }
-    o += "],\"post\":["; // [t]: a POST OFFICE there (docs/POST-OFFICE.md), or null
+    o += "],\"tabletop\":"; // THE TABLE (docs/TABLE.md): { t, things: [slot -> [loud, windX, windY, what it tells...]], loose: [[from, x, y, z, r, rolled]], out, thump, pos }
+    if (s.tabletopTrack < 0 || !s.tabletop.on) o += "null";
+    else {
+        const tabletop::Report& d = s.tabletop;
+        const auto row = [&](const float* v, int n) { for (int i = 0; i < n; ++i) { if (i) o += ','; num(v[i]); } };
+        o += "{\"t\":"; num(s.tabletopTrack); o += ",\"things\":[";
+        for (int i = 0; i < d.things; ++i) { if (i) o += ','; o += '['; num(d.loud[i]); o += ','; row(d.wind[i], 2); o += ','; row(d.told[i], tabletop::MOST_TOLD); o += ']'; }
+        o += "],\"loose\":[";
+        bool any = false;
+        for (const auto& q : d.loose) if (q[0] >= 0) { if (any) o += ','; any = true; o += '['; row(q, 6); o += ']'; }
+        o += "],\"out\":"; num(d.out); o += ",\"thump\":"; num(d.thump); o += ",\"pos\":"; num(d.pos16); o += '}';
+    }
+    o += ",\"post\":["; // [t]: a POST OFFICE there (docs/POST-OFFICE.md), or null
     for (int t = 0; t < nt; ++t) {
         if (t) o += ',';
         const post::Report& d = s.post[t];

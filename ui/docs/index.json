@@ -17821,12 +17821,104 @@
   ]
  },
  {
+  "name": "cmd-tabletop",
+  "title": "Table commands",
+  "about": "The Table is a floor for things that act on each other: by strings, belts, wind and knocks. These commands put them there, tie them and play them.",
+  "part": "library",
+  "group": "Commands",
+  "number": "7.119",
+  "path": "ref/cmd-tabletop",
+  "cells": 20,
+  "heads": [
+   {
+    "id": "tabletop-add",
+    "text": "tabletop.add"
+   },
+   {
+    "id": "tabletop-bars",
+    "text": "tabletop.bars"
+   },
+   {
+    "id": "tabletop-choose",
+    "text": "tabletop.choose"
+   },
+   {
+    "id": "tabletop-cloth",
+    "text": "tabletop.cloth"
+   },
+   {
+    "id": "tabletop-forget",
+    "text": "tabletop.forget"
+   },
+   {
+    "id": "tabletop-from",
+    "text": "tabletop.from"
+   },
+   {
+    "id": "tabletop-gesture",
+    "text": "tabletop.gesture"
+   },
+   {
+    "id": "tabletop-level",
+    "text": "tabletop.level"
+   },
+   {
+    "id": "tabletop-light",
+    "text": "tabletop.light"
+   },
+   {
+    "id": "tabletop-mic",
+    "text": "tabletop.mic"
+   },
+   {
+    "id": "tabletop-move",
+    "text": "tabletop.move"
+   },
+   {
+    "id": "tabletop-off",
+    "text": "tabletop.off"
+   },
+   {
+    "id": "tabletop-preset",
+    "text": "tabletop.preset"
+   },
+   {
+    "id": "tabletop-set",
+    "text": "tabletop.set"
+   },
+   {
+    "id": "tabletop-string",
+    "text": "tabletop.string"
+   },
+   {
+    "id": "tabletop-take",
+    "text": "tabletop.take"
+   },
+   {
+    "id": "tabletop-tie",
+    "text": "tabletop.tie"
+   },
+   {
+    "id": "tabletop-turn",
+    "text": "tabletop.turn"
+   },
+   {
+    "id": "tabletop-untie",
+    "text": "tabletop.untie"
+   },
+   {
+    "id": "tabletop-use",
+    "text": "tabletop.use"
+   }
+  ]
+ },
+ {
   "name": "cmd-theory",
   "title": "Music of the world commands",
   "about": "The program has a shelf of rhythms, scales, tunings and short examples from many countries. These commands put one in the song, take it out, and name what the song is made of.",
   "part": "library",
   "group": "Commands",
-  "number": "7.119",
+  "number": "7.120",
   "path": "ref/cmd-theory",
   "cells": 5,
   "heads": [
@@ -17862,7 +17954,7 @@
   "about": "A track plays one part of the song: it has a sound, patterns and a strip in the mixer. These commands add, order and mix the tracks, send them to groups, tune them, and connect them to keyboards and other equipment.",
   "part": "library",
   "group": "Commands",
-  "number": "7.120",
+  "number": "7.121",
   "path": "ref/cmd-track",
   "cells": 95,
   "heads": [
@@ -18294,7 +18386,7 @@
   "about": "These commands start and stop the music, play notes and record. They also hold the small studios that you play by hand, and the jam room for several players.",
   "part": "library",
   "group": "Commands",
-  "number": "7.121",
+  "number": "7.122",
   "path": "ref/cmd-transport",
   "cells": 54,
   "heads": [
@@ -18538,7 +18630,7 @@
   "about": "The vid commands make the picture that plays with a song. Four layers are drawn one over the other, and cues in the sequence change what a layer shows from bar to bar.",
   "part": "library",
   "group": "Commands",
-  "number": "7.122",
+  "number": "7.123",
   "path": "ref/cmd-video",
   "cells": 146,
   "heads": [
@@ -19178,7 +19270,7 @@
   "about": "These commands set the options of the song's machine as a whole.",
   "part": "library",
   "group": "Commands",
-  "number": "7.123",
+  "number": "7.124",
   "path": "ref/cmd-view",
   "cells": 10,
   "heads": [
@@ -19278,7 +19370,7 @@
   "about": "A VOICE operator sings the words of a pattern, with one to four singers. These commands choose who sings and how: the voice, the engine that makes it, the style, the vowels, the vibrato and the way the pitch moves.",
   "part": "library",
   "group": "Commands",
-  "number": "7.124",
+  "number": "7.125",
   "path": "ref/cmd-voice",
   "cells": 81,
   "heads": [
@@ -19618,7 +19710,7 @@
   "about": "Words are syllables on the notes of a pattern, and a VOICE operator sings them. These commands write the words, open the editors for them, and set how a word is pronounced.",
   "part": "library",
   "group": "Commands",
-  "number": "7.125",
+  "number": "7.126",
   "path": "ref/cmd-words",
   "cells": 6,
   "heads": [
@@ -19658,7 +19750,7 @@
   "about": "Lists the nodes of a sound design, the boxes you wire together to make an effect or a voice.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.126",
+  "number": "7.127",
   "path": "ref/words-dsp",
   "cells": 0,
   "heads": [
@@ -20094,7 +20186,7 @@
   "about": "Lists the functions of an effect, the program that runs for every sample of the sound of a track.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.127",
+  "number": "7.128",
   "path": "ref/words-effect",
   "cells": 1,
   "heads": [
@@ -20110,7 +20202,7 @@
   "about": "Lists what a mangle written in SPL can read, set and calculate for each note.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.128",
+  "number": "7.129",
   "path": "ref/words-mangle",
   "cells": 1,
   "heads": [
@@ -20138,7 +20230,7 @@
   "about": "Lists the nodes of a mangle design, the boxes you wire together to rewrite or make notes.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.129",
+  "number": "7.130",
   "path": "ref/words-note",
   "cells": 0,
   "heads": [
@@ -20298,7 +20390,7 @@
   "about": "Lists the nodes of a picture design, the boxes you wire together to give each pixel its color.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.130",
+  "number": "7.131",
   "path": "ref/words-pixel",
   "cells": 0,
   "heads": [

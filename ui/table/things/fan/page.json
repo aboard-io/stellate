@@ -1,0 +1,35 @@
+{
+  "id": "table/fan",
+  "sentence": "Three pitched blades on a motor, between a sound and your ear.",
+  "chain": {
+    "makes": "A motor that takes a while to run up and longer to run down",
+    "shapes": "Blades that shut out the high part of a sound and send some of it back",
+    "stands": "On a foot, with a head that can turn"
+  },
+  "play": {
+    "how": "Lead a held voice or an organ into it. Then slow it until you can count the blades.",
+    "range": [36, 60],
+    "riff": [[0, 36, 4], [4, 36, 2], [6, 39, 2], [8, 43, 4], [12, 41, 4]]
+  },
+  "question": "Is the voice getting louder and softer, or is it also changing pitch?",
+  "defines": [
+    { "what": "The gaps", "listen": "The sound comes and goes three times a turn.",
+      "remove": { "set": "NEAR", "to": 0 }, "then": "The voice is steady and clear.",
+      "measure": { "of": "depth of the swing in loudness, 20 to 80 a second", "goes": "down" } },
+    { "what": "The blades move", "listen": "The growl rises as it runs up.",
+      "remove": { "set": "SPEED", "to": 0 }, "then": "Only a colour is left.",
+      "measure": { "of": "sidebands beside a steady tone", "goes": "down" } },
+    { "what": "The motor is heavy", "listen": "It takes its time to change speed.",
+      "remove": { "set": "WEIGHT", "to": 0 }, "then": "Every speed is there at once.",
+      "measure": { "of": "seconds from off to nine tenths of the speed", "goes": "down" } }
+  ],
+  "strange": [
+    { "name": "Slow and close", "why": "Slow enough to count: a tremolo with a hole in it." },
+    { "name": "Plays the bass", "why": "The blades pass as often as the note swings. The fan is the instrument." }
+  ],
+  "relatives": [
+    { "id": "effect/rotary", "why": "There the loudspeaker turns. Here the air does." }
+  ],
+  "history": "People have sung into fans for as long as there have been fans.",
+  "care": "Keep strings out of the blades."
+}

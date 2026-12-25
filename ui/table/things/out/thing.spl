@@ -1,0 +1,14 @@
+# The way out: what a string leads here goes to the track's channel, as loud wherever it stands.
+# @title Way out
+# @about A string that ends here goes to the song.
+thing out v1
+  stands 9 6 5
+  weighs 600
+  price 0
+  in "To the song"
+  only one
+  when knocked "Nothing."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "The song hears what the string carries, as loud wherever this stands."
+  when alone "Nothing."
