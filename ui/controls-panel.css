@@ -1,0 +1,89 @@
+/* The controls panel (ui/controls-panel.js): a control surface on the page. What is lit is dark ink on light, told by its
+   shape as well; the small screen alone is light on dark, as on the device. */
+.cp { max-width: 1120px; margin: 0 auto; padding: 14px 16px 28px; display: flex; flex-direction: column; gap: 14px; font-size: 15px }
+.cp [hidden] { display: none !important }
+.cp h2 { margin: 0; font-size: 16px; font-weight: 700 }
+.cp p { margin: 0 }
+.cp .pl-b, .cp .pl-seg button { min-height: 44px }
+.cp .cp-arrow { min-width: 44px; padding: 0 !important }
+.cp .pl-b[aria-pressed=true] { background: var(--pl-ink); color: #fff; box-shadow: none }
+.cp .pl-b:disabled { opacity: 1; color: #6b7176; background: none }
+.cp-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px }
+.cp-buttons { display: flex; flex-wrap: wrap; gap: 6px }
+.cp-track { display: flex; align-items: center; gap: 8px; font-weight: 600; min-width: 0 }
+.cp .cp-select { min-height: 44px; max-width: 200px; padding: 0 12px; border: 0; border-radius: var(--pl-r); background: linear-gradient(#fff, #eceeee); box-shadow: var(--pl-lift); font-weight: 600 }
+
+.cp-middle { display: grid; grid-template-columns: 408px minmax(0, 1fr); gap: 16px; align-items: stretch }
+.cp-screen { border-radius: 14px; background: #0a0c0d; padding: 12px; box-sizing: content-box; width: 384px; justify-self: center; line-height: 0; align-self: start }
+.cp-screen canvas { width: 100%; image-rendering: pixelated }
+.cp-side { background: var(--pl-face); border-radius: 14px; box-shadow: var(--pl-lift); padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 216px; max-height: 216px }
+.cp-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2px; margin-inline-start: -8px }
+.cp-crumbs .pl-b { padding: 0 8px !important; min-width: 44px }
+.cp .cp-crumbs .pl-b[aria-current] { font-size: 18px; font-weight: 700 !important }
+.cp-detail { font-size: 24px; line-height: 1.25; font-weight: 700; font-variant-numeric: tabular-nums; white-space: pre-wrap; min-height: 30px; margin: auto 0 !important }
+.cp-detail[data-hint=true] { font-size: 16px; font-weight: 500 }
+.cp-rows { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); align-content: start; gap: 4px; padding: 3px }
+.cp .cp-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 9px; text-align: start; font-weight: 600; background: #eef0f0 }
+.cp-row span:first-child { overflow: hidden; text-overflow: ellipsis }
+.cp .cp-row[data-kind=action] { background: none; box-shadow: 0 0 0 1px #8d9498 inset }
+.cp .cp-row[data-here=true] { background: var(--pl-ink); color: #fff; box-shadow: none }
+.cp-bars { display: flex; align-items: center; gap: 8px }
+.cp-count { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 88px; text-align: center }
+
+.cp-knobs { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; background: var(--pl-face); border-radius: 14px; box-shadow: var(--pl-lift); padding: 10px }
+.cp-knobs[data-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.cp-knobs[data-count="1"] { grid-template-columns: minmax(0, 260px); justify-content: center }
+.cp-knob { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 2px 8px; border-radius: 12px; min-width: 0; touch-action: none; cursor: ns-resize; user-select: none; -webkit-user-select: none; text-align: center }
+.cp-dial { width: 76px } .cp-knobs[data-count="4"] .cp-dial { width: 108px } .cp-knobs[data-count="1"] .cp-dial { width: 180px }
+.cp-dial path { fill: none; stroke-width: 9; stroke-linecap: round; stroke: #c3c9c9 }
+.cp-dial .v { stroke: var(--pl-ink); stroke-dasharray: calc(var(--at) * 100) 200 }
+.cp-dial circle { fill: url(#pl-cap); stroke: #aab0b2; stroke-width: 1 }
+.cp-dial .p { stroke: var(--pl-ink); stroke-width: 6; transform: rotate(calc((var(--at) - .5) * 270deg)); transform-origin: 50px 50px }
+.cp-knob b { font-size: 15px; font-weight: 700; line-height: 1.2; max-width: 100%; overflow-wrap: anywhere }
+.cp-value { font-size: 15px; line-height: 1.2; font-variant-numeric: tabular-nums; min-height: 18px; max-width: 100%; overflow-wrap: anywhere }
+.cp-knobs[data-count="1"] b, .cp-knobs[data-count="1"] .cp-value { font-size: 24px }
+.cp-knob[data-touched=true] { background: #e6e9e9 }
+.cp-knob[aria-disabled=true] { cursor: default } .cp-knob[aria-disabled=true] .v, .cp-knob[aria-disabled=true] .p { stroke: none }
+.cp-knob[data-kind=none] .cp-dial { opacity: .35 }
+
+.cp-part { display: flex; flex-direction: column; gap: 8px }
+.cp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-height: 44px }
+.cp-head > .cp-bars { margin-inline-start: auto }
+.cp-why { padding: 10px 0 !important }
+.cp-steps { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 6px }
+.cp .cp-step { min-height: 48px; border-radius: 9px; background: #fff; box-shadow: 0 0 0 1px #8d9498 inset; display: grid; place-items: center; position: relative }
+.cp .cp-step[data-beat=true]::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: 5px; height: 3px; border-radius: 2px; background: currentColor }
+.cp .cp-step[aria-pressed=true] { background: var(--pl-ink); color: #fff }
+.cp-step i { width: 10px; height: 10px; border-radius: 50% }
+.cp-step[aria-pressed=true] i { background: #fff } .cp-step[data-loud=true] i { width: 18px; height: 18px }
+.cp .cp-step[data-now=true] { box-shadow: 0 0 0 4px var(--pl-hot); z-index: 1 }
+.cp .cp-step[aria-disabled=true], .cp .cp-pad[aria-disabled=true] { color: #5d6468;  background: none; box-shadow: 0 0 0 1px #b9bfc1 inset; cursor: default }
+.cp-pads { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 6px }
+.cp .cp-pad { min-height: 58px; border-radius: 10px; background: linear-gradient(#fff, #eef0f0); box-shadow: 0 0 0 1px #8d9498 inset; font-weight: 700; font-size: 15px; padding: 2px 4px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; line-height: 1.1 }
+.cp .cp-pad[data-root=true] { background: var(--pl-ink); color: #fff }
+.cp .cp-pad[data-down=true] { box-shadow: 0 0 0 5px var(--pl-hot) inset }
+.cp-help summary { display: inline-flex; align-items: center; cursor: pointer; list-style: none } .cp-help summary::-webkit-details-marker { display: none }
+.cp-pads[data-mode=actions] { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)) }
+.cp .cp-pad[data-kind=none] { visibility: hidden }
+.cp-help p { max-width: 70ch; padding: 4px 8px }
+.cp-voice { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+@media (prefers-reduced-motion: no-preference) { .cp-step[data-now=true], .cp-pad[data-down=true] { transition: box-shadow .12s } }
+
+@media (max-width: 900px) {
+  .cp { padding: 8px 8px 24px; gap: 10px }
+  .cp-middle { grid-template-columns: minmax(0, 1fr); gap: 8px }
+  .cp-screen { box-sizing: border-box; width: 100%; max-width: 408px; padding: 8px }
+  .cp-side { min-height: 0; max-height: none; padding: 4px 10px 8px }
+  .cp-rows { max-height: 196px }
+  .cp-knobs[data-count="8"] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 6px }
+}
+@media (max-width: 600px) {
+  .cp-top { gap: 8px }
+  .cp-top .pl-seg { width: 100% } .cp .cp-top .pl-seg button { flex: 1 1 auto; padding: 0 6px; font-size: 14px }
+  .cp-track { flex: 1 } .cp .cp-select { flex: 1; max-width: none }
+  .cp-buttons { gap: 6px; width: 100%; display: grid; grid-template-columns: repeat(3, 1fr) } .cp-buttons .pl-b { padding: 0 6px !important }
+  .cp-screen { max-width: 336px } .cp-detail { font-size: 20px; min-height: 26px }
+  .cp-steps { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px } .cp-pads { gap: 3px } .cp .cp-pad { min-height: 48px; font-size: 13px; padding: 1px }
+  .cp-knobs[data-count="8"] .cp-dial { width: 64px } .cp-knobs[data-count="4"] .cp-dial { width: 76px }
+  .cp-knob b, .cp-value { font-size: 14px }
+}

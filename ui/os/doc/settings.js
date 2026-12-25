@@ -65,8 +65,16 @@ function how(/** @type {Any} */ s, /** @type {string} */ k, /** @type {Any} */ o
   return { control: 'drawn', text: () => '' };
 }
 /** along its curve: a place from 0 to 1 to a value, and back @type {(d: Any, u: number) => number} */
-const valueAt = (d, u) => { const v = d.curve === 'cube' ? u ** 3 * d.max : d.min + u * (d.max - d.min); return Math.max(d.min, Math.min(d.max, +(Math.round(v / d.step) * d.step).toFixed(4))); };
+const valueAt = (d, u) => {
+  const wide = d.max - d.min, v = d.curve === 'cube' ? u ** 3 * d.max : d.curve === 'log' ? d.min * (d.max / d.min) ** u : d.min + (d.curve === 'time' ? u ** (1 / 0.36) : u) * wide;
+  return Math.max(d.min, Math.min(d.max, +(Math.round(v / d.step) * d.step).toFixed(4)));
+};
+// (cube: a time or a pitch of the song's. log and time: a rack's knobs, as ui/hw-controls.js turns them)
 /** @type {(d: Any, v: number) => number} */
-const placeAt = (d, v) => d.curve === 'cube' ? Math.cbrt(v / d.max) : (v - d.min) / ((d.max - d.min) || 1);
+const placeAt = (d, v) => {
+  if (d.curve === 'cube') return Math.cbrt(v / d.max);
+  if (d.curve === 'log') return Math.log(Math.max(v, d.min) / d.min) / Math.log(d.max / d.min);
+  const u = (v - d.min) / ((d.max - d.min) || 1); return d.curve === 'time' ? Math.max(0, u) ** 0.36 : u;
+};
 window.S88Settings = { how, valueAt, placeAt, nice, word, WORDS, LISTS, OPS, OPL, MODS, BY, kindOf, layer, EQSAY, hz, ms, db };
 })();

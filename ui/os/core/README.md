@@ -28,6 +28,8 @@ headless (`tests/core.test.mjs`).
   (optional `v128` SIMD128 mode via `{ simd: true }`, zero `eval`/`MAP_JIT`, AudioWorklet & iOS Safari safe).
 - **`S88Hosts`**: a studio or a rack as a track's instrument (docs/STUDIO-INSTRUMENTS.md): what each keeps in the song, its
   knobs for lanes and controllers, and the parts a studio of several plays the engine as (`expand`).
+- **`S88ControlSurface`**: what a surface of knobs and pads and the menu tree say to each other (docs/CONTROLS.md): `declare` (what
+  it has), `view` (all there is to show, light and say, frozen), `send` (a touch, a turn, a pad, as a command), `lights`. No drawing.
 - **`S88LabStore`**: the labs' working state, one for all of them: `song.labs.NAME`, or a track's instrument. A lab says its
   settings by name (`setting`, `keys`) and its acts; `change` and `ops` do one, `acts` finds what a hand did as commands, and
   `page` is how a lab's page runs them. Each lab is a file, `lab-*.js`; its commands are in `ui/os/app/lab-*.js`.

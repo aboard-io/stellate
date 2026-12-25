@@ -226,7 +226,10 @@ function setLang(code, save = true) {
 }
 
 const api = {
-  t, el, table, languages, missing, choose, setLang, refresh, stretch,
+  t, el, table,
+  /** is there such a message? (a name that is only known as the page runs: ui/os/core/menu.js) @param {string} id */
+  has: id => !!english?.getMessage(id)?.value,
+  languages, missing, choose, setLang, refresh, stretch,
   lang: () => current,
   dir: () => meta().dir,
   /** resolves when the words of the chosen language are here, or could not come */
