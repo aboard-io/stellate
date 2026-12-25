@@ -125,7 +125,7 @@
    "name": "Design system",
    "does": "The parts every screen is made of: controls, colours, type, icons, windows",
    "uses": [],
-   "files": ["ui/lib/**", "tests/lib-modules*", "ui/kit/**", "ui/hw-controls*", "ui/drag-lock.js", "ui/fonts/**", "ui/icons/**", "docs/icons/**", "docs/ACCESSIBLE.md", "tools/icons/**", "tools/fonts/**", "tests/drag-lock*", "tests/icons*", "tools/*icon*", "tools/check_copy.js", "ui/spl/tests/effects.test.spl", "ui/music-labels.js"]
+   "files": ["ui/lib/**", "tests/lib-modules*", "tests/keybed*", "tests/browser/keybeds.mjs", "ui/kit/**", "ui/hw-controls*", "ui/drag-lock.js", "ui/fonts/**", "ui/icons/**", "docs/icons/**", "docs/ACCESSIBLE.md", "tools/icons/**", "tools/fonts/**", "tests/drag-lock*", "tests/icons*", "tools/*icon*", "tools/check_copy.js", "ui/spl/tests/effects.test.spl", "ui/music-labels.js"]
   },
   "presets": {
    "kind": "shared",

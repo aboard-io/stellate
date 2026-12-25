@@ -46,7 +46,7 @@
 .is-drum .lp-note { display: none; } .is-drum .on .lp-note { position: absolute; inset: calc(4px + var(--y) * 40px) 4px 4px; display: block; border-radius: 6px; background: var(--c); } .is-drum .accent .lp-note { background: var(--ink); box-shadow: inset 0 6px 0 var(--c); }
 .is-drum .on small { color: #fff; left: 7px; bottom: 5px; } .is-drum .on.accent small { color: var(--surf); }
 .lp-flags { gap: 6px; } .lp-about { flex: 1 1 0; } .lp-flags .p-btn { flex: 1 1 0; }
-.lp .lab-piano { height: 92px; } .lp .lab-key.black { width: 11%; height: 52px; }
+.lp .lab-piano { height: 92px; }
 .lp .lab-key span { font: 600 12px var(--sans); } .lp .lab-key.in span::before { content: ""; display: block; width: 6px; height: 6px; margin: 0 auto 3px; border-radius: 50%; background: currentColor; } .lp .lab-key.black span { font-size: 12px; }
 
 /* the kit: eight pads to play, and under them the steps of the one chosen; wide, each pad has its steps beside it */

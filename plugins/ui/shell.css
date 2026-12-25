@@ -18,7 +18,7 @@ body { display: flex; flex-direction: column; width: 100%; font: 500 14px/1.35 "
 .keys { display: flex; align-items: stretch; gap: 10px; padding: 10px 14px 12px } .keys .oct { display: flex; flex-direction: column; gap: 6px; justify-content: center }
 .keys .oct button { width: 38px; height: 34px; display: grid; place-items: center }
 .board { position: relative; flex: 1; height: 86px; touch-action: none } .board i { position: absolute; top: 0; border-radius: 0 0 6px 6px }
-.board .w { bottom: 0; margin-right: 2px; background: linear-gradient(#fff, #f3f4f4); box-shadow: var(--pl-lift) } .board .b { height: 58%; background: #3a3e43; z-index: 1 }
+.board .w { bottom: 0; margin-right: 2px; background: linear-gradient(#fff, #f3f4f4); box-shadow: var(--pl-lift) } .board .b { height: 64%; background: #3a3e43; z-index: 1 }
 .board .w.on { background: var(--own); box-shadow: none } .board .b.on { background: var(--own) } .board .w em { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font: 600 11px "Avenir Next", system-ui, sans-serif; color: var(--pl-soft) }
 /* a modelled instrument: itself, and what it is played with */
 .md { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; padding: 10px } .md-pics { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 10px; min-height: 0 } .md-side { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; min-height: 0 }

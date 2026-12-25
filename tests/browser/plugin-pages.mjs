@@ -11,7 +11,7 @@ import {join} from 'node:path';
 import {chromium, root} from './site.mjs';
 
 const all = JSON.parse(readFileSync(join(root, 'plugins/catalog.json'), 'utf8')).plugins, only = process.argv.slice(2), list = all.filter(p => !only.length || only.includes(p.id));
-if (!only.length) assert.equal(list.length, 20, 'twenty plug-ins'); assert(list.length, 'no plug-in called ' + only);
+if (!only.length) assert.equal(list.length, 21, 'twenty-one plug-ins'); assert(list.length, 'no plug-in called ' + only);
 const dir = mkdtempSync(join(tmpdir(), 's88-plugin-pages-')), KINDS = {html: 'text/html', js: 'text/javascript', css: 'text/css', webp: 'image/webp', png: 'image/png', svg: 'image/svg+xml'}, browser = await chromium.launch(), failed = [];
 for (const f of ['bake', 'page']) execFileSync(process.execPath, [join(root, `plugins/${f}.mjs`), dir, ...only], {stdio: ['ignore', 'ignore', 'inherit']});
 // (a folder is in a file's name there, as PluginShell.cpp serves it)
@@ -72,6 +72,9 @@ for (const plug of list) {
       else { await clear(); await p.locator('#head .play').click(); await p.waitForTimeout(100); assert.deepEqual((await told('hold'))[0], ['hold', 1], 'Play holds the drone'); }
       // (the computer's own keys play too)
       if (plug.kind !== 'drums') { await clear(); await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.keyboard.press('a'); await p.waitForTimeout(100); const n = await told('note', 'wdNote'); assert(n.length, 'a typed key tells it nothing'); } }
+    // its keyboard, if it has one: the black keys start flush with the back of the white ones
+    const keys = await p.evaluate(() => { const [w, b] = ['w', 'b'].map(c => document.querySelector('.board .' + c)?.getBoundingClientRect()); return w && b && b.height ? { off: Math.abs(w.top - b.top), long: b.height / w.height } : null; });
+    if (keys) assert(keys.off <= 1 && keys.long > .615 && keys.long < .665, 'its black keys: ' + JSON.stringify(keys));
     assert.deepEqual(await p.evaluate(() => [...window.S88L10n.missing.keys()]), [], 'words it has not got');
     assert.deepEqual(errors, []); assert.deepEqual(await p.evaluate(() => window.S88Errors || []), []); console.log('ok   ' + plug.name);
   } catch (e) { failed.push(plug.name); console.log(`FAIL ${plug.name}: ${e.message.split('\n').slice(0, 6).join(' | ')} ${errors.slice(0, 2).join(' | ')}`); }

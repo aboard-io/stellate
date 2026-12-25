@@ -3,6 +3,7 @@
 // Studio's picture is where the engine has it. After a shape is changed: node tools/model_shapes.mjs --write, and build the
 // engine. Without --write it says whether the table is stale.
 import { readFileSync, writeFileSync } from 'node:fs';
+await import('../ui/kit/keybed.js');
 await import('../ui/kit/model-shapes.js');
 const out = new URL('../src/stellate88/CaptureTable.h', import.meta.url), num = x => { const s = String(+x.toFixed(3)); return (/\./.test(s) ? s : s + '.') + 'f'; };
 const all = globalThis.S88ModelShapes.rows();

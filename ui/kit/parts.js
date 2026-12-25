@@ -246,10 +246,10 @@ function stand(el, line) {
 const NOTES = ['C', 'C sharp', 'D', 'D sharp', 'E', 'F', 'F sharp', 'G', 'G sharp', 'A', 'A sharp', 'B'], WHITES = [0, 2, 4, 5, 7, 9, 11];
 /** the keys from LOW (a C) up, the high ones at the top, each a button: {low, octaves, w, h, at, attr, name} */
 function keys(o) {
-  const low = o.low == null ? 48 : o.low, n = 7 * (o.octaves || 3), k = (o.h - 4) / n, x0 = 10, x1 = o.w - 18, cut = x0 + (x1 - x0) * 0.6, name = m => NOTES[m % 12] + ' ' + (Math.floor(m / 12) - 1), attr = o.attr || 'data-key'; let marks = '', out = [];
+  const low = o.low == null ? 48 : o.low, n = 7 * (o.octaves || 3), k = (o.h - 4) / n, x0 = 10, x1 = o.w - 18, KB = root.S88Keybed, cut = x0 + (x1 - x0) * KB.LONG, name = m => NOTES[m % 12] + ' ' + (Math.floor(m / 12) - 1), attr = o.attr || 'data-key'; let marks = '', out = [];
   for (let i = 0; i < n; ++i) { const oct = Math.floor(i / 7), d = WHITES[i % 7], note = low + 12 * oct + d, y = 2 + (n - 1 - i) * k; if (i % 7 === 0) marks += say('C' + (Math.floor(note / 12) - 1), { x: x1 + 3, y: y + k / 2 + 2.2, size: SMALL });
     out.push([note, `<button type="button" class="pt-key" ${attr}="${note}" aria-label="${name(note)}" style="left:${x0}px;top:${f(y)}px;width:${f(x1 - x0)}px;height:${f(k)}px"></button>`]);
-    if (d !== 4 && d !== 11 && i < n - 1) out.push([note + 1, `<button type="button" class="pt-key is-black" ${attr}="${note + 1}" aria-label="${name(note + 1)}" style="left:${x0}px;top:${f(y - k * 0.32)}px;width:${f(cut - x0)}px;height:${f(k * 0.64)}px"></button>`]); }
+    if (d !== 4 && d !== 11 && i < n - 1) out.push([note + 1, `<button type="button" class="pt-key is-black" ${attr}="${note + 1}" aria-label="${name(note + 1)}" style="left:${x0}px;top:${f(y - k * (KB.lean(note + 1) + KB.WIDE / 2))}px;width:${f(cut - x0)}px;height:${f(k * KB.WIDE)}px"></button>`]); }
   out.sort((a, b) => b[0] - a[0]); return `<div class="pt-keys k-rove" role="toolbar" aria-orientation="vertical" aria-label="${esc(o.name || 'Keys')}" style="${room(o)}">${out.map(q => q[1]).join('')}<svg class="pt-ink" aria-hidden="true"><path d="${marks}"/></svg></div>`;
 }
 

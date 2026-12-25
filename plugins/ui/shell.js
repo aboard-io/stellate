@@ -192,10 +192,10 @@ const arrow = (d, name, icon) => h('button', { type: 'button', class: 'pl-b pl-q
 function head() { at('head').replaceChildren(h('h1', null, about.name), h('span', { class: 'gap' }), h('div', { class: 'set' }, arrow(-1, msg('plugin-preset-before'), 'back1'), which, arrow(1, msg('plugin-preset-next'), 'fwd')), h('div', { class: 'loud', title: msg('plugin-loud') }, loud)); }
 
 // ---- the keys: a mouse, a finger, or the letters of the computer's own keyboard
-const BLACK = [1, 3, 6, 8, 10], ROW = 'awsedftgyhujkolp;'; let low = about.low || 36, board = null; const WHITE = 29;
+const ROW = 'awsedftgyhujkolp;'; let low = about.low || 36, board = null; const WHITE = 29;
 function keys() {
-  let n = low, x = 0; const list = []; while (x < WHITE) { if (!BLACK.includes(n % 12)) list.push([n, x++, 0]); else list.push([n, x, 1]); ++n; }
-  board = h('div', { class: 'board', role: 'group', 'aria-label': msg('plugin-keys') }, list.map(([k, a, b]) => h('i', { class: b ? 'b' : 'w', 'data-n': k, style: b ? { left: (a - 0.31) / WHITE * 100 + '%', width: 0.62 / WHITE * 100 + '%' } : { left: a / WHITE * 100 + '%', width: 100 / WHITE + '%' } }, !b && k % 12 === 0 && h('em', null, 'C' + (k / 12 - 1)))));
+  let high = low; for (let k = 1; k < WHITE; ) if (!root.S88Keybed.black(++high)) ++k;
+  board = h('div', { class: 'board', role: 'group', 'aria-label': msg('plugin-keys') }, root.S88Keybed.lay(low, high).keys.map(({ n: k, black: b, x, w }) => h('i', { class: b ? 'b' : 'w', 'data-n': k, style: { left: x * 100 + '%', width: w * 100 + '%' } }, !b && k % 12 === 0 && h('em', null, 'C' + (k / 12 - 1)))));
   let now = 0; const over = ev => { const q = doc.elementFromPoint(ev.clientX, ev.clientY); return q && q.closest('.board') === board ? +q.closest('[data-n]')?.dataset.n || 0 : 0; }, to = (n, ev) => { if (n === now) return; if (now) press(now, 0); now = n; if (n) { const r = board.querySelector(`[data-n="${n}"]`).getBoundingClientRect(); press(n, Math.round(48 + 76 * Math.min(1, (ev.clientY - r.top) / r.height))); } };
   board.addEventListener('pointerdown', ev => { ev.preventDefault(); board.setPointerCapture(ev.pointerId); to(over(ev), ev); }); board.addEventListener('pointermove', ev => { if (board.hasPointerCapture(ev.pointerId)) to(over(ev), ev); }); for (const t of ['pointerup', 'pointercancel']) board.addEventListener(t, ev => to(0, ev));
   const by = d => () => { low = Math.max(12, Math.min(72, low + d)); page.off(); keys(); }, b = (d, n, i) => h('button', { type: 'button', 'aria-label': n, title: n, onclick: by(d) }, P.icon(i, 18));

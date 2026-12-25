@@ -452,11 +452,10 @@ function barHtml(rack) {
   const noteHtml = `<div class="rk-note${state.bad ? ' is-bad' : ''}"${state.status ? '' : ' hidden'}><span role="${state.bad ? 'alert' : 'status'}" class="${state.bad ? 'is-bad' : ''}">${esc(state.status)}</span></div>`;
   return `<header class="rkb-head pl"><div class="rkb is-${mode}${sel ? ' is-sel' : ''}">${rowHtml}</div>${popHtml}</header>${noteHtml}`;
 }
-const BLACK = [1, 3, 6, 8, 10], noteName = n => ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][n % 12] + (Math.floor(n / 12) - 1);
+const noteName = n => ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][n % 12] + (Math.floor(n / 12) - 1);
 function keysHtml() {
-  const base = 12 * (state.oct + 1), keys = []; let whites = 0;
-  for (let i = 0; i < 25; ++i) { const b = BLACK.includes(i % 12); keys.push({ n: base + i, b, x: whites }); if (!b) ++whites; }
-  return `<div class="rk-keys"><button type="button" class="p-btn" data-rk-act="hold" aria-pressed="${state.hold ? 'true' : 'false'}" title="A key stays down until another is played">Hold</button><button type="button" class="p-btn" data-rk-act="oct-" title="An octave down" aria-label="An octave down">−</button><button type="button" class="p-btn" data-rk-act="oct+" title="An octave up" aria-label="An octave up">+</button><div class="rk-kbd k-rove" role="toolbar" aria-label="Keys" style="--n:${whites}">${keys.map(k => `<button type="button" class="${k.b ? 'rk-b' : 'rk-w'}${state.key === k.n ? ' is-down' : ''}"${k.b ? ` style="--x:${k.x}"` : ''} data-rk-key="${k.n}" aria-label="${noteName(k.n)}"></button>`).join('')}</div></div>`;
+  const base = 12 * (state.oct + 1), { whites, keys } = root.S88Keybed.lay(base, base + 24);
+  return `<div class="rk-keys"><button type="button" class="p-btn" data-rk-act="hold" aria-pressed="${state.hold ? 'true' : 'false'}" title="A key stays down until another is played">Hold</button><button type="button" class="p-btn" data-rk-act="oct-" title="An octave down" aria-label="An octave down">−</button><button type="button" class="p-btn" data-rk-act="oct+" title="An octave up" aria-label="An octave up">+</button><div class="rk-kbd k-rove" role="toolbar" aria-label="Keys" style="--n:${whites}">${keys.map(k => `<button type="button" class="${k.black ? 'rk-b' : 'rk-w'}${state.key === k.n ? ' is-down' : ''}"${k.black ? ` style="--x:${(k.x * whites).toFixed(3)}"` : ''} data-rk-key="${k.n}" aria-label="${noteName(k.n)}"></button>`).join('')}</div></div>`;
 }
 
 function rackNow() {

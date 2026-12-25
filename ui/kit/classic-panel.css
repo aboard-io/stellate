@@ -39,12 +39,15 @@
 .cl-voice.is-on::after { content: ''; position: absolute; inset: 1px; border-radius: 50%; box-shadow: 0 0 0 1.6px #ff8a3c, 0 0 7px 1px rgba(255, 138, 60, 0.7); }
 /* keys and wheels */
 .cl-keys { position: absolute; height: 118px; touch-action: none; }
-.cl-key, .cl-sharp { position: absolute; top: 0; margin: 0; padding: 0; border: 0; cursor: pointer; background: var(--pt-at, linear-gradient(var(--cap), var(--cap))) 0 0 no-repeat; }
+.cl-key, .cl-sharp { position: absolute; top: 0; margin: 0; padding: 0; border: 0; cursor: pointer; }
+.cl-key, .cl-sharp::before { background: var(--pt-at, linear-gradient(var(--cap), var(--cap))) 0 0 no-repeat; }
 .cl-key { width: 22px; height: 118px; background-size: 44px 118px; }
-.cl-sharp { width: 25px; height: 88px; background-size: 50px 88px; z-index: 1; }
-.cl-sharp::before { content: ''; position: absolute; }
+/* a black key is the button's own size, flush with the back (58% and 64% of a white one, ui/kit/keybed.js). Its picture has
+   room round it for a shadow, 6.5 px at the left and 7.6 at the back of 25 by 88, so it is laid that much outside the button */
+.cl-sharp { width: 12.76px; height: 75.5px; background: none; z-index: 1; clip-path: inset(0 -9px -9px); }
+.cl-sharp::before { content: ''; position: absolute; left: -6.7px; top: -7.9px; width: 26.4px; height: 91.3px; background-size: 200% 100%; }
 .cl-key.is-down { background-position-x: -22px; }
-.cl-sharp.is-down { background-position-x: -25px; }
+.cl-sharp.is-down::before { background-position-x: 100%; }
 .cl-key:focus-visible, .cl-sharp:focus-visible, .cl-wheel:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -2px; }
 .cl-wheel { position: absolute; width: 32px; height: 102px; cursor: ns-resize; touch-action: none; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 6px 6px / 20px 90px no-repeat) calc(var(--at) * -32px) 0 / 288px 102px no-repeat; }
 /* the wide key, and a display of red bars */
