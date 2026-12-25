@@ -1,5 +1,5 @@
-# ACID JAZZ: a London club that dances to old jazz records, and then the band gets on stage: wah guitar,
-# electric piano, horns, congas and a big singer.
+# ACID JAZZ: a London club that dances to old jazz records, and then the band gets on stage: wah guitar, organ,
+# horns, congas and a big singer.
 let genre = {
   name: "ACID JAZZ", from: "JAZZ-FUNK", year: 1988, place: "London", tempo: [100, 116],
   feel: {swing: 58},
@@ -15,12 +15,12 @@ let genre = {
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
     open_hat: [{at: 6, chance: 30}],
     then: [{kick: [{at: 0, hard: true}, 3, 10], snare: [{at: 4, hard: true}, {at: 12, hard: true}]}],
-    kit: "Standard kit, sampled", level: 0, reverb: 6,
+    level: 0, reverb: 6,
   },
   bass: {sound: "Finger bass, model", level: 0, reverb: 1},
   chords: {
-    player: "TINE EP", level: 6, pan: 2, reverb: 14,
-    effect: {type: "phaser", amount: 45, mix: 90},
+    sound: "Tonewheel organ, model", player: "ORGAN", level: 8, pan: 2, reverb: 14,
+    effect: {type: "phaser", amount: 45, mix: 90}, moves: none,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", sings: "DIVA", pan: 19, reverb: 24,
@@ -56,7 +56,7 @@ let reading = {
   scale: ["dorian", "minor"],
   steps: {kick: [0], snare: [4, 12]},
   chords: "few",
-  has: ["kick", "bass", "tine piano", "wah guitar", "flute", "conga", "singer", "brass"],
+  has: ["kick", "bass", "organ", "wah guitar", "flute", "conga", "singer", "brass"],
   lacks: ["acid bass", "boom kick", "string"],
   rhythm: "A break played live: full sixteenth hats, ghost strokes, a busy bass.",
   melody: "Bright soul refrains; flute or saxophone between.",
