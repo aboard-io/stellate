@@ -169,6 +169,120 @@
     "band.dice",
     "band.another"
    ]
+  },
+  "band.sliderTarget": {
+   "about": "Sets the target genre for the genre slider, and an optional second genre mixed into it.",
+   "args": {
+    "genre": "The primary target genre, such as `\"JAZZ\"`.",
+    "blend": "An optional second genre to mix into the target, such as `\"DASTGAH\"`. Empty removes the second genre.",
+    "mix": "How much of the second genre to mix in, from 0 to 100."
+   },
+   "ranges": {
+    "mix": "0 to 100"
+   },
+   "changes": "the slider target, and the song when the slider is above 0",
+   "example": "band.newSong genre=\"MINUET\"\nband.sliderTarget genre=\"JAZZ\" blend=\"DASTGAH\" mix=50",
+   "see": [
+    "band.slider",
+    "band.sliderLayer",
+    "band.sliderReset"
+   ]
+  },
+  "band.slider": {
+   "about": "Moves the open song toward the target genre by crossing each musical layer in turn. At 0 the original song comes back unchanged to the bit.",
+   "args": {
+    "value": "The slider position, from 0 to 100."
+   },
+   "ranges": {
+    "value": "0 to 100"
+   },
+   "changes": "the whole song in one undo step",
+   "example": "band.newSong genre=\"MINUET\"\nband.sliderTarget genre=\"JAZZ\" blend=\"DASTGAH\" mix=50\nband.slider value=50\nsay song.bpm",
+   "see": [
+    "band.sliderTarget",
+    "band.sliderLayer",
+    "band.sliderHold",
+    "band.sliderReset"
+   ]
+  },
+  "band.sliderCross": {
+   "about": "Moves the point where one layer is halfway to the target genre.",
+   "args": {
+    "layer": "The name of the layer, as for `band.sliderLayer`.",
+    "value": "The position on the main slider, from 0 to 100."
+   },
+   "notes": "A held layer follows the new crossing when you release it.",
+   "example": "band.sliderCross layer=\"feel\" value=35"
+  },
+  "band.sliderCompare": {
+   "about": "Switches playback between the starting song and the slider at the next bar.",
+   "args": {
+    "on": "True plays the original. False plays the slider. Leave it out to switch."
+   },
+   "example": "band.slider value=60\nband.sliderCompare on=true"
+  },
+  "band.sliderLayer": {
+   "about": "Sets one layer of the genre slider to its own position and holds it there independently of the main slider.",
+   "args": {
+    "layer": "The layer name: `\"feel\"`, `\"drums\"`, `\"bass\"`, `\"harmony\"`, `\"scale\"`, `\"ornament\"`, `\"instruments\"` or `\"formMix\"`.",
+    "value": "The layer position, from 0 to 100."
+   },
+   "ranges": {
+    "value": "0 to 100"
+   },
+   "changes": "the song in one undo step, and holds that layer",
+   "example": "band.newSong genre=\"MINUET\"\nband.sliderTarget genre=\"JAZZ\"\nband.sliderLayer layer=\"drums\" value=80",
+   "see": [
+    "band.slider",
+    "band.sliderHold",
+    "band.sliderReset"
+   ]
+  },
+  "band.sliderHold": {
+   "about": "Holds a slider layer where it stands so the main slider does not move it, or releases it back to follow the main slider.",
+   "args": {
+    "layer": "The layer name: `\"feel\"`, `\"drums\"`, `\"bass\"`, `\"harmony\"`, `\"scale\"`, `\"ornament\"`, `\"instruments\"` or `\"formMix\"`.",
+    "on": "True to hold the layer, false to release it. Omitting it toggles the hold."
+   },
+   "changes": "the held layer map, and the song when releasing moves the layer",
+   "example": "band.newSong genre=\"MINUET\"\nband.sliderTarget genre=\"JAZZ\"\nband.sliderHold layer=\"harmony\" on=true\nband.slider value=75",
+   "see": [
+    "band.sliderLayer",
+    "band.slider"
+   ]
+  },
+  "band.sliderSeed": {
+   "about": "Sets the seed used by the genre slider so the same song, target and seed always give the same result.",
+   "args": {
+    "value": "The seed, from 1 to 9999."
+   },
+   "ranges": {
+    "value": "1 to 9999"
+   },
+   "changes": "the slider seed, and the song when the slider is above 0",
+   "example": "band.sliderSeed value=42",
+   "see": [
+    "band.slider",
+    "band.seed"
+   ]
+  },
+  "band.sliderReset": {
+   "about": "Returns the genre slider to 0, releases all held layers and restores the starting song unchanged to the bit.",
+   "changes": "the whole song in one undo step",
+   "example": "band.newSong genre=\"MINUET\"\nband.sliderTarget genre=\"JAZZ\"\nband.slider value=50\nband.sliderReset",
+   "see": [
+    "band.slider",
+    "band.sliderCommit"
+   ]
+  },
+  "band.sliderCommit": {
+   "about": "Keeps the current slid song as the new starting song at 0 and releases all held layers.",
+   "changes": "the slider starting point, not the open song",
+   "example": "band.newSong genre=\"MINUET\"\nband.sliderTarget genre=\"JAZZ\"\nband.slider value=50\nband.sliderCommit",
+   "see": [
+    "band.slider",
+    "band.sliderReset"
+   ]
   }
  }
 }

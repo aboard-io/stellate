@@ -466,7 +466,7 @@ ok(repoIdx.nodes.has('s:ui/spl/libraries/cube-frames.spl#sine'), 'SPL def symbol
 ok(repoIdx.nodes.has('s:docs/ZUI.md#1. Chunks, not everything'), 'Markdown heading symbol scanned');
 ok(repoIdx.nodes.get('f:ui/lib/atlas/math.js')?.tests === 1, 'math.js marked tested by tests/atlas-math.test.mjs');
 ok(repoIdx.nodes.get('f:ui/s88engine.wasm')?.kind === 'data', 'wasm classified as data');
-ok(repoIdx.nodes.get('f:docs/screens.png')?.kind === 'image', 'png classified as image');
+ok(repoIdx.nodes.get('f:docs/pictures/rack-models-1280.png')?.kind === 'image', 'png classified as image');
 
 // Measure chunk serving speed over HTTP on the real repo
 const repoSrv = await startServer({ port: 0, index: repoIdx, watch: false });

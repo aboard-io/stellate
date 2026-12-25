@@ -768,6 +768,11 @@
         "sectiondrums",
         "sectionplays",
         "sixteenths",
+        "slide_blend",
+        "slide_hold",
+        "slide_layer",
+        "slide_reset",
+        "slide_to",
         "songlength",
         "spread",
         "tags",
@@ -2511,6 +2516,41 @@
       "value"
     ],
     "band.seed": [
+      "value"
+    ],
+    "band.slider": [
+      "value"
+    ],
+    "band.sliderCommit": [
+      "value"
+    ],
+    "band.sliderCompare": [
+      "on",
+      "value"
+    ],
+    "band.sliderCross": [
+      "layer",
+      "value"
+    ],
+    "band.sliderHold": [
+      "layer",
+      "on",
+      "value"
+    ],
+    "band.sliderLayer": [
+      "layer",
+      "value"
+    ],
+    "band.sliderReset": [
+      "value"
+    ],
+    "band.sliderSeed": [
+      "value"
+    ],
+    "band.sliderTarget": [
+      "genre",
+      "blend",
+      "mix",
       "value"
     ],
     "band.undo": [
@@ -6334,6 +6374,14 @@
       "value"
     ],
     "rack.flat": [],
+    "rack.instrument": [
+      "name",
+      "family",
+      "slots",
+      "module",
+      "replace",
+      "value"
+    ],
     "rack.juice": [
       "value",
       "quick"

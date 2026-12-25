@@ -436,7 +436,7 @@ async function loadMap(host, hash) {
     await window.S88Rooms.need('surface-atlas.js');
     const options = await window.S88LibraryMap.load(g);
     if (!host.isConnected) return;
-    const page = window.S88LibraryMap.mount(host, options, map.wavePic);
+    const page = window.S88LibraryMap.mount(host, options, map);
     atlas = page;
     await page.restore(hash);
     if (host.isConnected) return page;

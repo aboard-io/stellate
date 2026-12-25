@@ -22,17 +22,18 @@
 // --fit fits and saves tools/guitar/fitted/<model>.json; --judge renders and scores before and after (needs
 // build/guitar_probe: its top says how to build it); --write writes src/stellate88/GuitarTables.h when the judge
 // accepted (the held-out notes improve, and none of the playability checks the probe makes fails). The recordings'
-// measurements are read from /Users/ford/dev/stellate-ref/fit-cache/guitar-<set>.json (tools/guitar_measure.mjs).
+// measurements are read from ~/dev/stellate-ref/fit-cache/guitar-<set>.json (tools/guitar_measure.mjs).
 // The fit in use is now tools/pluck's (docs/GUITAR.md 8), and GuitarTables.h is written by tools/pluck/table.py: do not
 // write the header (--write, --header) from here, it would take the newer fits out.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { homedir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { simplex } from './guitar_measure.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const CACHE = '/Users/ford/dev/stellate-ref/fit-cache';
+const CACHE = join(homedir(), 'dev/stellate-ref/fit-cache');
 export const NG = 49, GRID = Array.from({ length: NG }, (_, i) => 50 * 2 ** (i / 6));
 const MODELS = ['nylon', 'steel', 'electric', 'bass', 'picked', 'upright'];
 const NAMES = { nylon: 'NYLON', steel: 'STEEL', electric: 'ELECTRIC', bass: 'BASS', picked: 'PICKED', upright: 'UPRIGHT' };

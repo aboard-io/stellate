@@ -92,6 +92,7 @@ compose-forms-verses-and-choruses = verses and choruses
 compose-forms-verses-that-fall-away-to-echoes = verses that fall away to echoes
 compose-from-a-genre = From a genre
 compose-from-an-idea = From an idea
+compose-genre-slider = Genre slider
 compose-genres = Genres
 compose-group-the-band = The band
 compose-group-the-bass = The bass
@@ -185,6 +186,27 @@ compose-rich-plain-three-note-chords = Plain three-note chords
 compose-scale = Scale
 # How a song is built from its parts.
 compose-shape = Shape
+compose-slider-controls = Genre slider controls
+compose-slider-hear-orig = Hear original
+compose-slider-hear-slid = Hear slider
+compose-slider-keep = Keep as start
+compose-slider-layer-bass = Bass
+compose-slider-layer-drums = Drums
+compose-slider-layer-feel = Feel
+compose-slider-layer-formMix = Form & mix
+compose-slider-layer-harmony = Harmony
+compose-slider-layer-instruments = Instruments
+compose-slider-layer-ornament = Ornament
+compose-slider-layer-scale = Scale & tuning
+compose-slider-layers = Layers
+compose-slider-mix-amount = Blend amount
+compose-slider-mix-with = Mix with
+compose-slider-new-seed = Seed { $seed }
+compose-slider-none = None
+compose-slider-percent = { $value }%
+compose-slider-position = Slider position
+compose-slider-reset = Reset to 0
+compose-slider-target = Target genre
 compose-sound = Sound
 compose-speed = Speed
 compose-steady-hats = steady hats
@@ -894,3 +916,65 @@ genre-unknown-field-in-try = is not a field of { $group }. Try { $word }
 genre-unknown-field-try = is not a field of a genre. Try { $word }
 # The part after the colon is typed as it stands.
 genre-write-as = Write a genre as: let genre = { "{" }name: "MINE", from: "HOUSE"{ "}" }
+
+# The genre slider. Both the master and the crossings use the same 0 to 100 scale.
+# An estimate for a song with no genre of its own.
+compose-slider-near = Near { $name }
+compose-slider-pair = { $name } + { $second }
+compose-slider-add = Mix with another genre. Current choice is { $name }.
+compose-slider-choose = Choose a target genre. Current target is { $name }.
+compose-slider-close = Close
+compose-slider-unmix = Remove mix
+compose-slider-journey = { $value } percent from { $from } toward { $to }
+compose-slider-cross = { $label } crossing
+compose-slider-at = Halfway at { $value } percent. { $amount }% from { $from } to { $to }.
+compose-slider-pinned = { $label } · Held
+compose-slider-release = Release { $label }
+compose-slider-freeze = Hold { $label } here
+compose-slider-guide = Drag a dot to move the crossing. Tap a name to hold it.
+compose-slider-speed = { $meter }, { $bpm } bpm
+compose-slider-swing = Swing, { $meter }
+compose-slider-glue = Glue { $value }%
+compose-slider-walk = Walking bass
+compose-slider-roots = Chord roots
+compose-slider-drone = Drone
+compose-slider-trills = Trills
+# A grace note is a short decoration just before the main note.
+compose-slider-grace = Grace notes
+compose-slider-touch = Light touch
+compose-slider-notes = { $count ->
+    [one] One note
+   *[other] { $count } notes
+    }
+compose-slider-count = { $count ->
+    [one] One chord
+   *[other] { $count } chords
+    }
+compose-slider-tempo-now = Now { $bpm } bpm with { $swing }% swing
+compose-slider-thin = Thinned the drum part
+compose-slider-fills = Brought in the full beat and fills
+compose-slider-kick = Brought in the kick
+compose-slider-backbeat = Added the backbeat
+compose-slider-hats = Changed the timekeeping
+compose-slider-bass-beat = Kept the roots and changed the rhythm
+compose-slider-bass-now = Changed the bass line to { $style }
+compose-slider-chords-now = { $count ->
+    [one] Changed the backing over one chord
+   *[other] Changed the backing over { $count } chords
+    }
+compose-slider-retuned = { $count ->
+    [0] Changed the tuning
+    [one] Moved one note
+   *[other] Moved { $count } notes
+    }
+compose-slider-added = { $count ->
+    [0] Changed the phrasing
+    [one] Added one ornament
+   *[other] Added { $count } ornaments
+    }
+compose-slider-swaps = { $count ->
+    [one] Changed one instrument
+   *[other] Changed { $count } instruments
+    }
+compose-slider-arc = Shaped the volume across sections
+compose-slider-pan = Adjusted effects and stereo placement

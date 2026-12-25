@@ -18,19 +18,35 @@ function player() {
   };
   const start = () => (p.engine ? Promise.resolve(p.engine) : coming || (coming = make().finally(() => { coming = null; })));
   const fade = v => { if (p.level) p.level.gain.setTargetAtTime(v, p.engine.context.currentTime, 0.02); };
-  /** play a song from its start, or (the same thing playing) go on with it changed */
-  p.play = async (id, song, media = []) => {
+  /** play a song from its start (or bar `at`), or (the same thing playing) go on with it changed */
+  p.play = async (id, song, media = [], at = 0) => {
     const mine = ++p.turn, e = await start(); if (mine !== p.turn) return false;
     const go = p.on === id; if (!go) { fade(0); p.on = id; }
     if (!p.full && sampled(song)) { p.full = true; await e.samples(); if (mine !== p.turn) return false; }
-    if (!go) { await pause(60); await e.call('stop'); }
+    if (!go) {
+      await pause(60);
+      if (mine !== p.turn) return false;
+      await e.call('stop');
+      if (mine !== p.turn) return false;
+    }
     // (the recordings it plays: this engine has none of the song's own)
     // (media: recordings that came with the song, and are no one else's: their numbers may be another recording's here)
     const M = root.S88, own = new Set(media.map(m => m.id)), ids = root.S88Takes ? [...root.S88Takes.idsOf(song)].filter(q => !p.sent.has(q) && !own.has(q)) : [];
     if (ids.length || media.length) { for (const m of [...media, ...(ids.length ? await M.audioOut(ids) : [])]) { for (const [meta, pcm] of M.mediaPuts(m)) await e.call('audioPut', m.id, meta, pcm); if (own.has(m.id)) p.sent.delete(m.id); else p.sent.add(m.id); } if (mine !== p.turn) return false; }
     const ok = await e.call('setSong', root.S88.songForEngine ? root.S88.songForEngine(song) : JSON.stringify(song)); if (mine !== p.turn) return false;
     if (ok !== true) { p.on = null; return false; } p.song = song;
-    if (!go) { await e.call('transport', { mode: 'SONG', rec: false, metro: false }); await e.call('locate', 0); await e.call('play'); if (e.context.state === 'suspended') await e.context.resume(); fade(0.9); } return true;
+    const loc = typeof at === 'number' && at > 0 ? { bar: at } : at || 0;
+    if (!go) {
+      await e.call('transport', { mode: 'SONG', rec: false, metro: false });
+      if (mine !== p.turn) return false;
+      await e.call('locate', loc);
+      if (mine !== p.turn) return false;
+      await e.call('play');
+      if (e.context.state === 'suspended') await e.context.resume();
+      if (mine !== p.turn) return false;
+      fade(0.9);
+    }
+    return true;
   };
   p.stop = async () => { ++p.turn; p.on = null; if (!p.engine) return; fade(0); const e = p.engine, t = p.turn; await pause(80); if (t === p.turn && e === p.engine) await e.call('stop'); };
   p.end = () => { ++p.turn; p.on = null; const e = p.engine; p.engine = null; p.sent.clear(); p.full = false; p.status = null; if (!e) return; p.level.gain.setTargetAtTime(0, e.context.currentTime, 0.02); setTimeout(() => e.dispose(), 300); };

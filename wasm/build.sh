@@ -9,11 +9,8 @@ cd "$(dirname "$0")/.."
 SRC=src/stellate88
 EMCC=${EMCC:-em++}
 OBJ=build-wasm
-# Every engine source except the desktop plug-in, disk and input adapters.
-SRCS=$(for f in $SRC/*.cpp; do
-    n=$(basename "$f" .cpp)
-    case $n in (Plugin|Files|AppInput) ;; (*) echo "$n" ;; esac
-done)
+# every engine source but the plugin's own (Plugin.cpp and AppInput.cpp, and Files.cpp: the desktop's disk): a new file needs no line here
+SRCS=$(for f in $SRC/*.cpp; do n=$(basename $f .cpp); case $n in (Plugin|Files|AppInput) ;; (*) echo $n ;; esac; done)
 # Optional multi-core WebAssembly threads (requires COOP/COEP headers, e.g. node tools/serve.mjs):
 #   MT=1 sh wasm/build.sh   -> outputs ui/s88engine-mt.js + ui/s88engine-mt.wasm
 #   sh wasm/build.sh        -> outputs ui/s88engine.js + ui/s88engine.wasm (default single-threaded)

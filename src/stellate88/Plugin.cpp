@@ -241,7 +241,8 @@ public:
         }
         token = {};
         if (!wg) return false;
-        return wg.join(token);
+        wg.join(token); // (it says nothing: the token does)
+        return bool(token);
     }
 #endif
 

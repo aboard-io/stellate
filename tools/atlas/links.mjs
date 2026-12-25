@@ -568,9 +568,11 @@ export function buildLinks(index, opts = {}) {
       return unconditional[0];
     }
     if (unconditional.length > 1) {
-      // Multiple unconditional definers outside a single owner: ambiguous, drop.
-      globalOwner.set(gName, '');
-      return '';
+      // Several files define it. The one that the main page loads is meant; else it is a guess, and dropped.
+      const loaded = unconditional.filter(rel => pkgInfo.fileOrder.has(rel));
+      const owner = loaded.length === 1 ? loaded[0] : '';
+      globalOwner.set(gName, owner);
+      return owner;
     }
     // Only conditional (`X = X || {}`) definers: pick the earliest in ui/os/packages.json load order if unique.
     let bestRel = '';

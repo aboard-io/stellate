@@ -130,11 +130,46 @@ async function songOf(e) {
   if (e.src.kind === 'song') { const r = await fetch('songs/' + e.src.file); if (!r.ok) throw new Error(msg('browse-that-song-did-not-open')); return r.json(); }
   await need('kernel.js', 'song-runner.js'); const r = await root.S88Songs.run(await (await fetch(e.src.path)).text()); if (!r.ok) throw new Error(r.error); return r.song;
 }
-let turn = 0, on = '';
-async function hear(e) { const mine = ++turn; if (on === e.id) return stop(); on = e.id; g.heardNow(); if (g.playing()) g.play(); try { const s = await heardAs(e); if (mine !== turn) return; if (!await Au.page.play(e.id + '#' + mine, s) && mine === turn) throw new Error(msg('browse-will-not-play', { name: e.name })); } catch (x) { if (mine === turn) { on = ''; g.say(String(x.message || x)); g.heardNow(); } return; }
-  // (a sound's phrase is played once; a song goes on until it is stopped)
-  if (e.shelf !== 'songs' && e.shelf !== 'genres') setTimeout(() => { if (mine === turn) stop(); }, 5200); }
-function stop() { ++turn; const was = on; on = ''; Au.page.stop(); if (was) g.heardNow(); }
+let turn = 0, on = '', quiet;
+const listeners = new Set();
+function heardNow() {
+  g.heardNow();
+  for (const tell of listeners) tell(on);
+}
+function watchHearing(tell) {
+  listeners.add(tell);
+  return () => listeners.delete(tell);
+}
+// A preview can supply its edited phrase. Give each press and each change
+// a fresh start, so even a change after the last note can be heard.
+async function hear(e, phrase) {
+  if (!phrase && on === e.id) return stop();
+  const mine = ++turn;
+  clearTimeout(quiet);
+  on = e.id;
+  heardNow();
+  if (g.playing()) g.play();
+  try {
+    const s = phrase || await heardAs(e);
+    if (mine !== turn) return;
+    if (!await Au.page.play(e.id + '#' + mine, s) && mine === turn)
+      throw new Error(msg('browse-will-not-play', { name: e.name }));
+    if (mine === turn && e.shelf !== 'songs' && e.shelf !== 'genres')
+      quiet = setTimeout(stop, 5200);
+  } catch (x) {
+    if (mine !== turn) return;
+    stop();
+    g.say(String(x.message || x));
+  }
+}
+function stop() {
+  ++turn;
+  clearTimeout(quiet);
+  const was = on;
+  on = '';
+  Au.page.stop();
+  if (was) heardNow();
+}
 /** the studio a tile is, where a track can have it as its instrument (ui/os/core/host-studios.js), or null */
 const hostOf = id => { const [k, n] = [id.split(':')[0], id.slice(id.indexOf(':') + 1)], d = k === 'lab' ? root.S88Hosts.get({ drone: 'drone', 'stellate-85': 's85' }[n]) : k === 'studio' ? root.S88Hosts.get(n) : null; return d && d.build ? d : null; };
 /** put on sound T, or opened as the song. One step of undo */
@@ -189,6 +224,10 @@ root.S88Browse.recipeOp = recipeOp; // (NEURON's room cooks them the same way)
 // with what is in it now, is used as it stands)
 const all = { ready: () => coming || (coming = make()), get: id => byId.get(id) || null, search, hear, stop, use, remove, get on() { return on; } }; A.shelves = all;
 const listed = e => byId.get(e.id) === e, byName = { hear: e => listed(e) ? C.exec('library.hear', { id: e.id }) : hear(e), use: (e, t) => Promise.resolve(listed(e) ? C.exec('library.use', { id: e.id, t }) : use(e, t)), remove: e => listed(e) && e.del ? C.exec('library.forget', { id: e.id }, { confirmed: true }) : remove(e) };
-return { ready: () => coming || (coming = make()), get shelves() { return shelves; }, get: id => byId.get(id) || null, search, ...byName, sample: heardAs, stop, circuitOps, again, get on() { return on; }, family: id => shelves.flatMap(s => s.families).find(f => f.id === id) || null };
+return {
+  ready: all.ready, get shelves() { return shelves; }, get: all.get, search, ...byName,
+  sample: heardAs, audition: hear, watchHearing, stop, circuitOps, again, get on() { return on; },
+  family: id => shelves.flatMap(s => s.families).find(f => f.id === id) || null
+};
 };
 })(window);

@@ -78,6 +78,11 @@ Table: Functions of genres
 | [`drumbar`](#drumbar) | Writes one of several bars of the drummer. |
 | [`sectionplays`](#sectionplays) | Says by name what the last section plays. |
 | [`fromsong`](#fromsong) | Opens a new genre made from the song: its sections, chords, themes and drum bars. |
+| [`slide_to`](#slide-to) | Sets the genre slider target and moves the open song toward it. |
+| [`slide_blend`](#slide-blend) | Mixes two genres as the slider target and moves the open song toward that mixture. |
+| [`slide_layer`](#slide-layer) | Sets and holds one layer of the genre slider independently of the main slider. |
+| [`slide_hold`](#slide-hold) | Holds a layer of the genre slider at its current position, or releases it back to follow the main slider. |
+| [`slide_reset`](#slide-reset) | Returns the genre slider to 0, releases all held layers and restores the starting song unchanged. |
 
 ## genre
 
@@ -1894,6 +1899,163 @@ UNTITLED 3
 ```
 
 See also: [`genre`](lib-genres.md#genre), [`design.genre.fromSong`](cmd-design-genre.md#design-genre-fromsong).
+
+## slide_to
+
+```text
+slide_to(target, pos)
+```
+
+Sets the genre slider target and moves the open song toward it.
+
+Table: Parameters of slide_to
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `target` | string | The target genre name, such as `"JAZZ"`. |
+| `pos` | number | The slider position, from 0 to 100. |
+
+Returns: `none`.
+
+```spl alone
+use "genres"
+band.newSong genre="MINUET"
+slide_to("JAZZ", 50)
+say song.bpm
+```
+
+```result
+198
+```
+
+See also: [`slide_blend`](lib-genres.md#slide-blend), [`slide_layer`](lib-genres.md#slide-layer), [`band.slider`](cmd-band.md#band-slider).
+
+## slide_blend
+
+```text
+slide_blend(target, other, mix, pos)
+```
+
+Mixes two genres as the slider target and moves the open song toward that mixture.
+
+Table: Parameters of slide_blend
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `target` | string | The primary target genre, such as `"JAZZ"`. |
+| `other` | string | The second genre to mix in, such as `"DASTGAH"`. |
+| `mix` | number | How much of the second genre to mix in, from 0 to 100. |
+| `pos` | number | The slider position, from 0 to 100. |
+
+Returns: `none`.
+
+```spl alone
+use "genres"
+band.newSong genre="MINUET"
+slide_blend("JAZZ", "DASTGAH", 50, 75)
+say song.scale
+```
+
+```result
+SHUR
+```
+
+See also: [`slide_to`](lib-genres.md#slide-to), [`slide_hold`](lib-genres.md#slide-hold), [`band.sliderTarget`](cmd-band.md#band-slidertarget).
+
+## slide_layer
+
+```text
+slide_layer(layer, value)
+```
+
+Sets and holds one layer of the genre slider independently of the main slider.
+
+Table: Parameters of slide_layer
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `layer` | string | One of `"feel"`, `"drums"`, `"bass"`, `"harmony"`, `"scale"`, `"ornament"`, `"instruments"` or `"formMix"`. |
+| `value` | number | The layer position, from 0 to 100. |
+
+Returns: `none`.
+
+```spl alone
+use "genres"
+band.newSong genre="MINUET"
+slide_to("JAZZ", 0)
+slide_layer("drums", 80)
+```
+
+```result
+song.name: was "UNTITLED", now "MINUET 1"
+song.key: was 0, now 7
+song.scale: was "MINOR", now "MAJOR"
+song.sections length: was 1, now 15
+and 34 more changes
+```
+
+See also: [`slide_hold`](lib-genres.md#slide-hold), [`band.sliderLayer`](cmd-band.md#band-sliderlayer).
+
+## slide_hold
+
+```text
+slide_hold(layer, on)
+```
+
+Holds a layer of the genre slider at its current position, or releases it back to follow the main slider.
+
+Table: Parameters of slide_hold
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `layer` | string | The layer name to hold or release. |
+| `on` | boolean | `true` to hold, `false` to release. |
+
+Returns: `none`.
+
+```spl alone
+use "genres"
+band.newSong genre="MINUET"
+slide_hold("harmony", true)
+slide_to("JAZZ", 75)
+```
+
+```result
+song.name: was "UNTITLED", now "MINUET 1"
+song.bpm: was 120, now 209
+song.swing: was 50, now 63
+song.swingDiv: was 16, now 8
+and 39 more changes
+```
+
+See also: [`slide_layer`](lib-genres.md#slide-layer), [`band.sliderHold`](cmd-band.md#band-sliderhold).
+
+## slide_reset
+
+```text
+slide_reset()
+```
+
+Returns the genre slider to 0, releases all held layers and restores the starting song unchanged.
+
+Returns: `none`.
+
+```spl alone
+use "genres"
+band.newSong genre="MINUET"
+slide_to("JAZZ", 50)
+slide_reset()
+```
+
+```result
+song.name: was "UNTITLED", now "MINUET 1"
+song.key: was 0, now 7
+song.scale: was "MINOR", now "MAJOR"
+song.sections length: was 1, now 15
+and 34 more changes
+```
+
+See also: [`slide_to`](lib-genres.md#slide-to), [`band.sliderReset`](cmd-band.md#band-sliderreset).
 
 ## Related topics
 

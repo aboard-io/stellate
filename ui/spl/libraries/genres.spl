@@ -359,3 +359,30 @@ end
 def fromsong()
   design.genre.fromSong
 end
+
+# ---- the genre slider: move the open song toward another genre (or a mixture of two), layer by layer
+def slide_to(target, pos)
+  band.sliderTarget genre=target blend="" mix=0
+  band.slider value=pos
+end
+
+# move the open song toward a mixture of two genres (such as "JAZZ" and "DASTGAH" at 50%)
+def slide_blend(target, other, mix, pos)
+  band.sliderTarget genre=target blend=other mix=mix
+  band.slider value=pos
+end
+
+# set and hold one layer ("feel", "drums", "bass", "harmony", "scale", "ornament", "instruments", "formMix")
+def slide_layer(layer, value)
+  band.sliderLayer layer=layer value=value
+end
+
+# hold a layer at its current position (true) or release it back to the main slider (false)
+def slide_hold(layer, on)
+  band.sliderHold layer=layer on=on
+end
+
+# return the slider to 0, release all held layers, and restore the original song bit-for-bit
+def slide_reset()
+  band.sliderReset
+end

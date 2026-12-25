@@ -283,6 +283,11 @@ interface UiState {
     genre: string | null; seed: number; amount: number; sort: string; desc: number; q: string;
     members: number[]; length: string; lyric: string; dice?: boolean; hold?: BandScoreHold;
   };
+  slider: {
+    crossings: Record<string, number>; comparing: boolean;
+    genre: string; blendGenre: string; blendAmount: number; position: number; seed: number;
+    held: Record<string, number>; account: GenreSliderAccountRow[]; summary: string;
+  };
   files: { tab: number; kind: string; cat: string; q: string; feel: string; sel: number; songs: SongEntry[] | null; loading: boolean };
   design: { hear: number; hearNote: number; test?: MicroProg; foldCode?: boolean; /** the drawing of an effect's path beside its script */ path?: boolean; tool: number; prog: number; sel: string; wire: { from: string; out: number } | null; view: number;
     /** the rack view's next move, asked by design.rackZoom, design.rackFit and design.rackFind and made where it is drawn */

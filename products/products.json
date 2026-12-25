@@ -7,7 +7,7 @@
    "name": "Composer",
    "does": "Pick a genre, turn the dials, get a song",
    "uses": ["song", "engine", "presets", "design", "spl", "commands"],
-   "files": ["ui/lesson-views-notes.js", "ui/kit/genre-picks.js", "ui/stellate.js", "ui/genre*", "ui/generators/**", "tests/melody*", "tests/generators*", "ui/cast.json", "ui/spl/genres/**", "docs/GENRE*", "tools/*genre*", "tools/test_band.js", "tools/cast_render*", "tests/genre*", "tests/compose*", "tests/chord*", "tests/harmony*", "tests/bassline*", "tests/counterpoint*", "tests/phrase*", "tests/drums.test.mjs", "tests/fixtures/band/**", "tests/chart*", "tests/performer.test.mjs", "tests/parts.test.mjs", "tools/band*", "tools/cast_check.js", "ui/spl/tests/genres.test.spl", "ui/spl/libraries/genre*.test.spl", "ui/spl/libraries/grooves.test.spl"]
+   "files": ["ui/lesson-views-notes.js", "ui/kit/genre-picks.js", "ui/stellate.js", "ui/genre*", "ui/generators/**", "tests/melody*", "tests/generators*", "ui/cast.json", "ui/spl/genres/**", "docs/GENRE*", "tools/*genre*", "tools/test_band.js", "tools/cast_render*", "tests/genre*", "tests/browser/genre-slider.mjs", "tests/compose*", "tests/chord*", "tests/harmony*", "tests/bassline*", "tests/counterpoint*", "tests/phrase*", "tests/drums.test.mjs", "tests/fixtures/band/**", "tests/chart*", "tests/performer.test.mjs", "tests/parts.test.mjs", "tools/band*", "tools/cast_check.js", "ui/spl/tests/genres.test.spl", "ui/spl/libraries/genre*.test.spl", "ui/spl/libraries/grooves.test.spl"]
   },
   "voice": {
    "kind": "product",
