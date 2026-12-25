@@ -948,6 +948,52 @@ lesson-beat-what-one = the one
 lesson-beat-what-parts = the start of each part
 lesson-beat-what-right = the right hand
 lesson-beat-yours = Press a place on the ring to put a hit there or take it out.
+
+## The pitch lessons (ui/lesson-views-pitch.js)
+
+lesson-pitch-add = Add to my song
+lesson-pitch-added = It is in your song.
+# Where on the string the finger touches it, in hundredths of its length.
+lesson-pitch-along = { $n } along
+lesson-pitch-bars = Notes to play
+lesson-pitch-beats = { $n } beats a second
+lesson-pitch-cents = cents
+lesson-pitch-chords = Chords
+lesson-pitch-down = Down a pure third
+lesson-pitch-empty = Nothing yet
+lesson-pitch-finger = How much of the string sounds
+lesson-pitch-first = The first
+lesson-pitch-from = It starts on { $name }.
+lesson-pitch-higher = Start one higher
+lesson-pitch-home = Home on
+lesson-pitch-key = key { $key }
+lesson-pitch-less = Take one off
+# How much of the string sounds, in hundredths of its length.
+lesson-pitch-long = { $n } of 100
+lesson-pitch-lower = Start one lower
+lesson-pitch-meets = It meets the first note
+lesson-pitch-n-cents = { $n } cents
+lesson-pitch-note = The orange note
+lesson-pitch-other = It was the other one. Hear them again.
+lesson-pitch-over = cents past the first note
+# Two notes, and how many times each shakes while the other does.
+lesson-pitch-ratio = { $a } against { $b }
+lesson-pitch-ring = { $name }, { $n } notes in a ring
+lesson-pitch-rough = Rough
+lesson-pitch-second = The second
+lesson-pitch-size = Size of every fifth
+lesson-pitch-still = Still
+lesson-pitch-string = A string, of which { $n } parts in 100 sound
+lesson-pitch-string-parts = A string that shakes in { $n } parts
+lesson-pitch-this = This one
+lesson-pitch-tune = Your tune
+lesson-pitch-tunings = Scales and tunings
+lesson-pitch-under = cents short of the first note
+lesson-pitch-up = Up a fifth
+lesson-pitch-where = Where you touch it
+
+## More lesson views
+
 lesson-views-add-a-section = Add a section
 # A place with no chord in it.
 lesson-views-empty = Empty

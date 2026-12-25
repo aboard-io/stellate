@@ -28,7 +28,7 @@ let spec = null;
  * @type {Record<string, { open: (room: any) => Promise<void>, met?: (c: any) => boolean | undefined, act?: (x: any) => Promise<boolean>, step?: () => void }>} */
 A.roomKinds = A.roomKinds || {};
 // the libraries a room may use: its own words, and the standard library (theory, rhythm, notes, lists, with what they bring)
-const ROOM_LIBS = ['room', 'sdk', 'genre-room', 'genre-ears', 'ear-room', 'theory', 'theory-tables', 'beat', 'pitch', 'intervals', 'rhythm', 'euclid', 'notes', 'lists'];
+const ROOM_LIBS = ['room', 'sdk', 'genre-room', 'genre-ears', 'ear-room', 'theory', 'theory-tables', 'beat', 'tune', 'pitch', 'intervals', 'rhythm', 'euclid', 'notes', 'lists'];
 /** @param {string} src @returns {Promise<RoomSpec>} */
 /* touch: told each library function the room calls, for its tests */
 A.readRoom = async (src, genre, form, touch) => {
