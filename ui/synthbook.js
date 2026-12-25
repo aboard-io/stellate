@@ -21,7 +21,6 @@ const runtime = {
   pageState: null,
   hold: null, // the page's hold on the lab in the song, and its copy of the state
   state: null,
-  splLabel: '',
   statusMsg: 'Turn any page to play its hand-drawn SPL synth.',
   raf: 0,
   lastTs: 0,
@@ -107,7 +106,7 @@ function sound(name, args) {
   const C = root.S88C, page = currentPage(), said = e => { runtime.statusMsg = String((e && e.message) || e); runtime.power = Player().on; updateBar(); };
   const r = C.exec('synthbook.' + name, args || {});
   if (r === false) { if (name !== 'stop') said(C.whyNot('synthbook.' + name, args || {})); }
-  else if (r && r.then) r.then(() => { const t = Lab.track(); if (t >= 0 && page && page.id === runtime.pageId) { runtime.splLabel = `SPL: ${page.rackPath} · track ${t + 1}`; runtime.statusMsg = page.about || ''; } updateBar(); }).catch(said);
+  else if (r && r.then) r.then(() => { const t = Lab.track(); if (t >= 0 && page && page.id === runtime.pageId) { runtime.statusMsg = page.about || ''; } updateBar(); }).catch(said);
 }
 
 function power(on) {
@@ -125,26 +124,19 @@ function stopEmbedded() {
 
 function renderNavHtml() {
   const { CHAPTERS, PAGES } = PG();
-  const cur = currentPage();
-  const curIdx = cur ? PAGES.findIndex(p => p.id === cur.id) : -1;
-  const chTabs = CHAPTERS.map(ch => {
-    const active = cur && cur.chapter === ch.id;
-    return `<button type="button" class="sb-btn${active ? ' is-active' : ''}" data-sb-chapter="${ch.id}">${ch.num}. ${ch.title}</button>`;
+  const cur = currentPage(), at = cur ? PAGES.findIndex(p => p.id === cur.id) : -1;
+  const tabs = CHAPTERS.map(ch => {
+    const on = cur && cur.chapter === ch.id;
+    return `<button type="button" class="k-seg-btn${on ? ' active' : ''}" data-sb-chapter="${ch.id}">${ch.title}</button>`;
   }).join('');
-  const opts = `<option value="toc"${!cur ? ' selected' : ''}>INDEX (ALL 22)</option>` + PAGES.map(p =>
-    `<option value="${p.id}"${cur && cur.id === p.id ? ' selected' : ''}>${p.num}. ${esc(p.title)} (${p.year})</option>`
-  ).join('');
-  return `<nav class="sb-nav" aria-label="Synthbook navigation">
-    <div class="sb-nav-group">
-      <button type="button" class="sb-btn${!cur ? ' is-active' : ''}" data-sb-goto="toc">INDEX</button>
-      ${chTabs}
-    </div>
-    <div class="sb-nav-group">
-      <button type="button" class="sb-btn" data-sb-nav="prev">← PREV</button>
-      <select class="sb-select" data-sb-select aria-label="Jump to page">${opts}</select>
-      <button type="button" class="sb-btn" data-sb-nav="next">NEXT →</button>
-      <span class="sb-pagenum">${cur ? `p.${curIdx + 1}/${PAGES.length}` : `${PAGES.length} pp.`}</span>
-    </div>
+  const opts = `<option value="toc"${!cur ? ' selected' : ''}>All ${PAGES.length}</option>` + PAGES.map(p =>
+    `<option value="${p.id}"${cur && cur.id === p.id ? ' selected' : ''}>${p.num}. ${esc(p.title)} (${p.year})</option>`).join('');
+  return `<nav class="paper-bar" aria-label="Synthbook navigation">
+    <div class="k-seg"><button type="button" class="k-seg-btn${!cur ? ' active' : ''}" data-sb-goto="toc">Index</button>${tabs}</div>
+    <button type="button" class="p-btn" data-sb-nav="prev" aria-label="Page before">←</button>
+    <select class="p-field" data-sb-select aria-label="Jump to page">${opts}</select>
+    <button type="button" class="p-btn" data-sb-nav="next" aria-label="Next page">→</button>
+    ${cur ? `<span class="paper-say">${at + 1} of ${PAGES.length}</span>` : ''}
   </nav>`;
 }
 
@@ -161,39 +153,32 @@ function renderTocHtml() {
   }).join('');
   return `<div class="sb-toc">
     <div class="sb-toc-head">
-      <div class="sb-toc-title">SYNTHBOOK</div>
-      <div class="sb-toc-sub">22 hand-drawn architectures · 1920 Prehistory → 1988 Sampling · Native SPL</div>
+      <div class="sb-toc-title">Synthbook</div>
+      <div class="sb-toc-sub">22 hand-drawn architectures · 1920 Prehistory → 1988 Sampling</div>
     </div>
     <div class="sb-toc-grid">${cols}</div>
-    <div class="sb-toc-foot"><strong>NOTE (white-out):</strong> Every page runs a real <code>.spl</code> rack on <code>s88_engine</code> — click any synth above to flip the notebook open, pull drawbars, drop VCS3 pins, program TR-808 steps, or draw waveforms with the light-pen.</div>
+    <div class="sb-toc-foot">Every page plays. Turn to one, then pull drawbars, drop VCS3 pins, program TR-808 steps, or draw waveforms with the light pen.</div>
   </div>`;
 }
 
-const riffName = page => (page.notes ? 'SEQ' : 'RIFF') + (runtime.state.riff ? ' ON' : '');
+const riffName = page => page.notes ? 'Sequence' : runtime.state.riff ? msg('instrument-riff-on') : msg('instrument-riff');
 
 function renderControlsHtml(page) {
   if (!page || page.customMount) return '';
-  return `<div class="sb-controls">
-    <div class="sb-nav-group">
-      <button type="button" class="sb-btn sb-btn--power${runtime.power ? ' is-active' : ''}" data-sb-act="power">${runtime.power ? '● POWER ON' : '○ POWER'}</button>
-      <button type="button" class="sb-btn${runtime.state.riff ? ' is-active' : ''}" data-sb-act="riff">${riffName(page)}</button>
-      <button type="button" class="sb-btn" data-sb-act="edit-spl">EDIT SPL</button>
-    </div>
-    <div class="sb-nav-group">
-      <span class="sb-pagenum" data-sb-spl-badge>${esc(runtime.splLabel || `SPL: ${page.rackPath}`)}</span>
-      <span class="sb-status" data-sb-status>${esc(runtime.statusMsg)}</span>
-    </div>
+  const b = (act, name, on) => `<button type="button" class="p-btn${on ? ' active' : ''}" data-sb-act="${act}">${name}</button>`;
+  return `<div class="paper-bar">
+    ${b('power', runtime.power ? msg('instrument-power-on') : msg('instrument-power-off'), runtime.power)}
+    ${b('riff', riffName(page), runtime.state.riff)}${b('edit-spl', 'Script')}
+    <span class="paper-say" data-sb-status>${esc(runtime.statusMsg)}</span>
   </div>`;
 }
 
 function updateBar() {
   if (!runtime.box) return;
   const pwr = runtime.box.querySelector('[data-sb-act="power"]');
-  if (pwr) { pwr.classList.toggle('is-active', runtime.power); pwr.textContent = runtime.power ? msg('instrument-power-on') : msg('instrument-power-off'); }
+  if (pwr) { pwr.classList.toggle('active', runtime.power); pwr.textContent = runtime.power ? msg('instrument-power-on') : msg('instrument-power-off'); }
   const rf = runtime.box.querySelector('[data-sb-act="riff"]'), page = currentPage();
-  if (rf && page) { rf.classList.toggle('is-active', !!runtime.state.riff); rf.textContent = riffName(page); }
-  const b = runtime.box.querySelector('[data-sb-spl-badge]');
-  if (b) b.textContent = runtime.splLabel;
+  if (rf && page) { rf.classList.toggle('active', !!runtime.state.riff); rf.textContent = riffName(page); }
   const st = runtime.box.querySelector('[data-sb-status]');
   if (st) st.textContent = runtime.statusMsg;
 }
@@ -519,23 +504,22 @@ function render() {
   const page = currentPage();
 
   if (!page) {
-    box.innerHTML = `<div class="sb-root">${renderNavHtml()}<div class="sb-sheet">${renderTocHtml()}</div></div>`;
+    box.innerHTML = `<div class="paper">${renderNavHtml()}<div class="sb-sheet">${renderTocHtml()}</div></div>`;
     return;
   }
 
   if (page.customMount === 'model-d' && root.S88ModelD) {
-    box.innerHTML = `<div class="sb-root">${renderNavHtml()}<div class="sb-sheet is-embedded" data-sb-embed></div></div>`;
+    box.innerHTML = `<div class="paper">${renderNavHtml()}<div class="sb-sheet is-embedded" data-sb-embed></div></div>`;
     root.S88ModelD.mount(box.querySelector('[data-sb-embed]'), runtime.host);
     return;
   }
   if (page.customMount === 'west-distributor' && root.S88WestDistributor) {
-    box.innerHTML = `<div class="sb-root">${renderNavHtml()}<div class="sb-sheet is-embedded" data-sb-embed></div></div>`;
+    box.innerHTML = `<div class="paper">${renderNavHtml()}<div class="sb-sheet is-embedded" data-sb-embed></div></div>`;
     root.S88WestDistributor.mount(box.querySelector('[data-sb-embed]'), runtime.host);
     return;
   }
 
   runtime.pageState = initPageState(page);
-  runtime.splLabel = `SPL: ${page.rackPath}`;
   runtime.statusMsg = page.about || '';
   const P = Player(); let held = null;
   if (P) P.changed = () => { if (P.held && P.held !== held) runtime.vu = Math.min(1, runtime.vu + 0.52); held = P.held; if (P.say) runtime.statusMsg = P.say; if (runtime.power !== P.on || P.say) { runtime.power = P.on; updateBar(); } };
@@ -548,7 +532,7 @@ function render() {
     chapter: page.num,
     accent: page.accent,
   };
-  box.innerHTML = `<div class="sb-root">${renderNavHtml()}<div class="sb-sheet">${SK().compilePage(pageSpec, runtime.pageState)}</div>${renderControlsHtml(page)}</div>`;
+  box.innerHTML = `<div class="paper">${renderNavHtml()}${renderControlsHtml(page)}<div class="sb-sheet">${SK().compilePage(pageSpec, runtime.pageState)}</div></div>`;
   bindDeclarativeEvents(box, page);
   updateLiveVisuals();
   runtime.lastTs = 0;

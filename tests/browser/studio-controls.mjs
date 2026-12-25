@@ -10,7 +10,7 @@ try {
   // the controls themselves on a sheet over the room, drawn and given hands as a panel does it
   const sheet = async f => { await f.evaluate(() => { const H = window.S88HwControls, box = document.createElement('div'), K = (label,min,max,value,o={}) => H.renderKnobHtml({label,min,max,value,...o}), F = (label,min,max,value,o={}) => H.renderSliderHtml({label,min,max,value,...o});
     box.id = 'sheet'; box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;overflow:auto;display:flex;flex-wrap:wrap;gap:24px;padding:40px;align-content:flex-start';
-    box.innerHTML = K('CUTOFF',20,20000,880,{unit:'Hz',size:'lg',def:880}) + K('DRIVE',0,100,64,{unit:'%',def:50}) + K('PAN',-100,100,-30,{def:0}) + K('WAVE',1,4,2,{stepped:true}) + K('MIX',0,100,35,{unit:'%',disabled:true}) + F('SUSTAIN',0,100,62,{unit:'%'}) + '<div style="width:300px">' + F('A TO B',-50,50,-12,{vertical:false,def:0}) + '</div>';
+    box.innerHTML = K('CUTOFF',20,20000,880,{unit:'Hz',size:'lg',def:880}) + K('DRIVE',0,100,64,{unit:'%',def:50}) + K('PAN',-100,100,-30,{def:0}) + K('WAVE',1,4,2,{stepped:true}) + K('MIX',0,100,35,{unit:'%',disabled:true}) + F('SUSTAIN',0,100,62,{unit:'%'}) + '<div style="width:300px">' + F('A to B',-50,50,-12,{vertical:false,def:0}) + '</div>';
     document.body.append(box); H.bindControls(box, () => {}); }); };
   const p = await room(browser,'lab:racks',{errors,viewport:{width:1440,height:900}}); await sheet(p);
   const family = p.locator('#sheet');
@@ -22,7 +22,7 @@ try {
   const wait = () => p.waitForTimeout(420); // (two clicks apart, and the wheel at rest)
 
   // ---- a knob: up is more, Shift a tenth of it, a double-click where it began
-  const drive = ctl('knob','DRIVE');
+  const drive = ctl('knob','Drive');
   assert.equal(await now(drive),64);
   const width = (await drive.boundingBox()).width;
   await drag(drive,0,-32);
@@ -49,7 +49,7 @@ try {
   assert.equal((await drive.boundingBox()).width,width,'a value changes no width');
 
   // ---- a frequency turns by ratio, says its unit, and is typed in it
-  const cut = ctl('knob','CUTOFF');
+  const cut = ctl('knob','Cutoff');
   assert.equal(await text(cut),'880 Hz');
   await cut.focus();
   await p.keyboard.type('1.5k'); await p.keyboard.press('Enter');
@@ -58,24 +58,24 @@ try {
   assert(Math.abs(await now(cut)/from-Math.pow(1000,.1))<.01,'a tenth of the travel is the same ratio anywhere');
 
   // ---- both ways from zero: lit from the middle, zero marked and easy to stop at
-  const pan = ctl('knob','PAN');
+  const pan = ctl('knob','Pan');
   assert.equal(await pan.locator('.hw-knob-zero').count(),1);
   await drag(pan,0,-23);
   assert.equal(await now(pan),0,'zero holds within a degree or two');
   assert.equal(await pan.locator('.hw-knob-arc').getAttribute('d'),'');
 
   // ---- in steps: a mark each, and whole places only
-  const wave = ctl('knob','WAVE');
+  const wave = ctl('knob','Wave');
   assert.equal((await wave.locator('.hw-knob-track').getAttribute('d')).split('M').length-1,4);
   await wave.focus(); await p.keyboard.press('ArrowUp'); assert.equal(await now(wave),3);
   await p.keyboard.press('PageUp'); assert.equal(await now(wave),4);
 
   // ---- off: nothing moves it
-  await drag(ctl('knob','MIX'),0,-60);
-  assert.equal(await now(ctl('knob','MIX')),35);
+  await drag(ctl('knob','Mix'),0,-60);
+  assert.equal(await now(ctl('knob','Mix')),35);
 
   // ---- a slider: the cap keeps under the pointer, and comes to a press on the slot
-  const sustain = ctl('slider','SUSTAIN'), rail = await sustain.locator('.hw-sl-rail').boundingBox();
+  const sustain = ctl('slider','Sustain'), rail = await sustain.locator('.hw-sl-rail').boundingBox();
   const at = async v => { const c = await sustain.locator('.hw-sl-cap').boundingBox(), r = await sustain.locator('.hw-sl-rail').boundingBox(); assert(Math.abs(c.y+c.height/2-(r.y+r.height*(1-v/100)))<1.5,'the cap is at '+v); };
   await at(62);
   await drag(sustain,0,-rail.height*.2,'.hw-sl-cap');
@@ -86,13 +86,13 @@ try {
   await p.mouse.click(r.x+r.width/2,r.y+r.height*.75);
   assert(Math.abs(await now(sustain)-25)<=2);
   assert.equal(await sustain.getAttribute('aria-orientation'),'vertical');
-  const aToB = ctl('slider','A TO B'); await drag(aToB,(await aToB.locator('.hw-sl-rail').boundingBox()).width*.3,0,'.hw-sl-cap');
+  const aToB = ctl('slider','A to B'); await drag(aToB,(await aToB.locator('.hw-sl-rail').boundingBox()).width*.3,0,'.hw-sl-cap');
   assert((await now(aToB))>5,'an across slider goes across');
   await p.page.close();
 
   // ---- a finger turns a knob and the page stays
   const c = await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}), t = await room(c,'lab:racks',{errors}); await sheet(t);
-  const k = t.locator('#sheet .hw-knob[aria-label="DRIVE"]').first();
+  const k = t.locator('#sheet .hw-knob[aria-label="Drive"]').first();
   await k.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'})); await t.waitForTimeout(200);
   const b = await k.boundingBox(), x = b.x+b.width/2, y = b.y+b.height/2, cdp = await c.newCDPSession(t.page);
   const touch = (type,...pts) => cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y])=>({x,y}))});

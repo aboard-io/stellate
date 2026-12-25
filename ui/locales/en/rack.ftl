@@ -115,8 +115,8 @@ rack-studio-no-cable = No cable in { $module } { $jack }
 # A rack with its cables, chosen from a list.
 rack-studio-patch = Patch
 rack-studio-small-racks = Small racks
-rack-studio-start = START
-rack-studio-stop = STOP
+rack-studio-start = Start
+rack-studio-stop = Stop
 rack-studio-that-output-carries-many-bands-at = That output carries many bands at once. It goes only into an input made for them.
 # Read aloud on the button that sets the zoom back to its full size.
 rack-studio-zoom-level = Zoom { $level }. Back to 100%
@@ -136,7 +136,7 @@ rack-matrix-is-off = { $name } is off
 # Beside a slider as it moves: it is on none of its lines.
 rack-matrix-off = { $name } off
 # A slider of the matrix is on none of its lines.
-rack-matrix-off-caps = OFF
+rack-matrix-off-caps = Off
 
 ## Rack cube
 

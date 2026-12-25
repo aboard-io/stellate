@@ -242,7 +242,7 @@ function bind(el, page) {
 /** after each drawing of the page */
 function drawn() { look1(); if (C.open === 'write') wrote(); clearTimeout(C.scope); C.scope = setTimeout(scopes, 60); }
 /** the bar's own buttons */
-const buttons = () => [['modules', 'MODULES'], ['case', 'CASE'], ['spl', 'SAVE']].filter(([k]) => k !== 'spl' || !P.state.only).map(([k, name]) => [k, name, !P.state.side && (C.open === k || k === 'modules' && C.open === 'write')]).map(([k, name, on]) => `<button type="button" class="p-btn${on ? ' active' : ''}" data-rc-act="${k}" aria-pressed="${on}">${name}</button>`).join('');
+const buttons = () => [['modules', 'Modules'], ['case', 'Case'], ['spl', 'Save']].filter(([k]) => k !== 'spl' || !P.state.only).map(([k, name]) => [k, name, !P.state.side && (C.open === k || k === 'modules' && C.open === 'write')]).map(([k, name, on]) => `<button type="button" class="p-btn${on ? ' active' : ''}" data-rc-act="${k}" aria-pressed="${on}">${name}</button>`).join('');
 /** how much of a voice the patch takes */
 const engine = e => { const n = e.wave.code.length; return `<span class="rc-voice" title="What a voice of the engine can hold">Voice <b>${n}</b> of 512<i><u style="width:${clamp(n / 5.12, 0, 100).toFixed(0)}%"></u></i></span>`; };
 root.S88CasePage = { look, rails, drawer, start, bind, drawn, buttons, engine, dragModule, shift, scopes, state: C, shown };

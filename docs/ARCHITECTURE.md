@@ -24,7 +24,7 @@ What happens on the hidden page does not change the open song. These use it:
 | Acid, Pulse and Loss | [loop-studio.js](../ui/loop-studio.js) | The loop's song. **Keep as my song** puts it in place of the open one, and Undo brings yours back |
 | Pictures and video effects | [picture-page.js](../ui/picture-page.js) | The picture's script |
 
-A guided tutorial ([tutorial.js](../ui/tutorial.js)) works on the open song. In Node, `tests/headless.js` loads the same packages.
+In Node, `tests/headless.js` loads the same packages.
 
 ## Inside the page
 
@@ -93,7 +93,7 @@ Everything has one, written after the `#`. [surface.js](../ui/surface.js) reads 
 | Editing, undo and command descriptions | `ui/os/doc`, `ui/os/core`, `ui/os/app` | `node tools/test.mjs "/^spl:/"`, with the command's own page |
 | The page: the plane, the song's rows, the drawer | `ui/surface*.js`, `ui/daw*.js` | `node tests/browser/run.mjs surface`, `plane`, `daw` |
 | The rooms | `ui/rooms.js`, `ui/room*.js` | `node tests/browser/run.mjs room` |
-| Lessons, loops, tutorials and pictures | `ui/lesson-room.js`, `ui/loop-studio.js`, `ui/tutorial.js`, `ui/picture-page.js` | `node tests/browser/run.mjs lessons`, `loop-page`, `room-learn`, `pictures` |
+| Lessons, loops and pictures | `ui/lesson-room.js`, `ui/loop-studio.js`, `ui/picture-page.js` | `node tests/browser/run.mjs lessons`, `loop-page`, `room-learn`, `pictures` |
 
 Follow the [package boundaries](../ui/os/README.md). The application runs without a bundler in several hosts. Keep the document and musical operations independent of drawing.
 

@@ -25,7 +25,7 @@ let last = 0, wide = 0;
 // ---- in the head: the drone held or let go, and its two faces
 const K = root.S88Plain, bar = K.h('div', { class: 'set' }); let view = 'machine';
 const head = () => { const on = !!P.run; bar.replaceChildren(K.h('button', { type: 'button', class: 'pl-b play', 'aria-pressed': String(on), onclick: () => (on ? P.stop() : P.start()) }, K.icon(on ? 'stop' : 'play', 18), on ? msg('plugin-stop') : msg('plugin-play')), K.choice(msg('plugin-view'), [['machine', msg('plugin-view-machine')], ['panel', msg('plugin-view-panel')]], view, v => { view = v; look(); head(); })); };
-const look = () => { box.dataset.face = view; const b = [...box.querySelectorAll('.lab-bar .k-seg-btn')].find(q => q.textContent.trim() === view.toUpperCase()); if (b) b.click(); };
+const look = () => { box.dataset.face = view; const b = [...box.querySelectorAll('.lab-bar .k-seg-btn')].find(q => q.textContent.trim().toLowerCase() === view); if (b) b.click(); };
 Object.assign(face, {
   mount(el) { box = root.S88Plain.h('div', { class: 'lab' }); el.append(box); root.S88DroneLab.mount(box, { scheduleRender() {}, hosted: { state: () => page.doc, changed: send, status: () => P.run && P.run.status } }); const was = P.changed; P.changed = () => { if (was) was(); head(); }; document.querySelector('#head .gap').after(bar); look(); head(); },
   opened() { sent = ''; if (page.doc) page.about.params.forEach((_, i) => stand(i)); // (the host may have moved them with this window closed)

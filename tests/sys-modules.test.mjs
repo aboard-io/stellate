@@ -20,7 +20,6 @@ function loadSysModules() {
 
 const SAMPLE_SOURCES = {
   labApps: [
-    { id: 'gallery', title: 'ALL STUDIOS', cat: 'INDEX', col: 'amber', about: 'Index' },
     { id: 'drone', title: 'DRONE LAB', cat: 'LABS', col: 'amber', about: '4-voice drone' },
     { id: 'visuals', title: 'VISUAL LAB', cat: 'VISUAL', col: 'cyan', about: 'Shaders' },
   ],

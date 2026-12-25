@@ -1,14 +1,12 @@
-/* STELLATE 88: the cabinets of SYS > RACK (ui/rack-studio.js). The page is flat, as the Studio is; the panels are of rendered
+/* The rack page (ui/rack-studio.js). Its bars and keys are the page's; the panels are of rendered
  * parts (ui/kit/rack-dress.js, ui/kit/parts.css), in the colours of the look the rack wears. */
-.rk-page { container: rack / inline-size; display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; background: #24262b; color: #f4f1ea; font: 700 11px/1.3 var(--mono); }
-.rk-keys > button, .rk-mod button { font: inherit; }
-.rk-keys > button { min-width: 30px; min-height: 28px; padding: 3px 8px; border: 1px solid #4a4f5b; background: #1b1d22; color: #f4f1ea; cursor: pointer; }
-.rk-keys > button[aria-pressed="true"] { background: #f4f1ea; color: #111111; }
-.rk-note .is-bad { color: var(--red-text, #B01512); font-weight: 700; }
+.rk-page { container: rack / inline-size; display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; color: var(--ink); font: 600 13px/1.3 var(--sans); }
+.rk-mod { font: 700 11px/1.3 var(--sans); } .rk-mod button { font: inherit; }
+.rk-note .is-bad { color: #a3190c; }
 .rk-empty { padding: 30px 14px; }
 .rk-view { flex: 1 1 auto; min-height: 0; overflow: auto; touch-action: pan-x pan-y; }
 .rk-view.is-moving, .rk-view.is-moving * { cursor: grabbing !important; }
-.rkb-juice input { width: 90px; accent-color: #e0572a; } .rkb-juice output { display: inline-block; min-width: 24px; text-align: right; }
+.rkb-juice input { width: 100px; } .rkb-juice output { display: inline-block; min-width: 24px; text-align: right; }
 .rkb-zoom { min-width: 52px; text-align: center; }
 .rk-size { margin: 0 auto; overflow: hidden; }
 .rk-case { position: relative; display: inline-block; transform-origin: 0 0; padding: 10px 14px; background: #4b3425; }
@@ -23,7 +21,7 @@
 /* (the lip of the case throws its shade on the panels) */
 .is-cased > .rk-rail::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(rgba(0, 0, 0, 0.42), transparent 9px), linear-gradient(90deg, rgba(0, 0, 0, 0.36), transparent 8px); }
 .rk-rail:last-of-type { margin-bottom: 0; }
-.rk-rail.is-into { outline: 3px solid #ffb800; outline-offset: -3px; }
+.rk-rail.is-into { outline: 3px solid #5b86ff; outline-offset: -3px; }
 
 .rk-mod { position: relative; box-sizing: border-box; flex: 0 0 auto; height: 372px; color: var(--ink); --pt-ink: color-mix(in srgb, var(--ink) 92%, transparent); user-select: none; -webkit-user-select: none; }
 .rk-blank { flex: 1 1 0; min-width: 0; height: 372px; }
@@ -31,9 +29,9 @@
 /* a panel's own edges: lit above and to the left, dark where the next begins */
 .rk-mod::before { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0.8px 0.8px rgba(255, 255, 255, 0.7), inset -1px -1px rgba(0, 0, 0, 0.5); }
 .rk-mod.is-dark::before { box-shadow: inset 0.8px 0.8px rgba(255, 255, 255, 0.2), inset -1px -1px rgba(0, 0, 0, 0.75); }
-.rk-mod.is-sel { outline: 2px solid #ffb800; outline-offset: -2px; z-index: 1; }
+.rk-mod.is-sel { outline: 2px solid #5b86ff; outline-offset: -2px; z-index: 1; }
 .rk-mod.is-lifted { opacity: 0.45; }
-.rk-mod.is-before::before { box-shadow: inset 4px 0 #ffb800; z-index: 1; }
+.rk-mod.is-before::before { box-shadow: inset 4px 0 #5b86ff; z-index: 1; }
 /* (its words are the ink's; these are what a screen reader and a test read) */
 .rk-title, .rk-jack span, .rkf-col u { color: transparent; font-size: 9px; }
 .rk-title { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 30px; padding: 0; border: 0; background: none; overflow: hidden; cursor: grab; touch-action: none; }
@@ -51,7 +49,7 @@
 .rk-row .rk-jack { position: absolute; inset: 0; width: 100%; }
 .rk-row .rk-jack i { top: calc(50% - 8.5px); }
 .rk-jack span { position: absolute; left: 0; right: 0; top: 20px; height: 12px; line-height: 12px; overflow: hidden; white-space: nowrap; }
-.rk-jack:hover i, .rk-jack.is-held i { box-shadow: 0 0 0 2.5px #ffb800; }
+.rk-jack:hover i, .rk-jack.is-held i { box-shadow: 0 0 0 2.5px #5b86ff; }
 
 /* a cable in hand: what it could go into is lit, and the rest stands back */
 .is-patching .rk-jack.is-open i { box-shadow: 0 0 0 2.5px #7dff8a, 0 0 13px 5px rgba(90, 255, 120, 0.75); animation: rk-open 0.9s ease-in-out infinite alternate; } .is-patching .rk-jack:not(.is-open, .is-held) i { opacity: 0.4; } .is-patching .rk-jack.is-open:hover i { box-shadow: 0 0 0 4px #ffffff, 0 0 18px 8px rgba(90, 255, 120, 0.95); animation: none; }
@@ -83,18 +81,19 @@
 .rk-ad .ad-nut { fill: #b9bcc2; stroke: #55585e; stroke-width: 0.7; } .rk-ad .ad-hole { fill: #060607; } .rk-ad .ad-tape { fill: #efe6c8; } .rk-ad .ad-say { fill: none; stroke: #eceae2; stroke-width: 0.75; stroke-linecap: round; stroke-linejoin: round; } .rk-ad .ad-say.is-ink { stroke: #23242a; } .rk-ad .ad-lamp { fill: #7dff8a; }
 .rk-ad .ad-stack { stroke: rgba(0, 0, 0, 0.65); stroke-width: 0.8; } .rk-ad .ad-ring { fill: none; stroke: rgba(255, 255, 255, 0.4); stroke-width: 0.8; }
 .rk-tails { position: absolute; left: 0; top: 0; z-index: 3; } .no-cables .rk-tails { display: none; }
-.rk-tail { position: absolute; width: 16px; height: 16px; margin: -8px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: crosshair; touch-action: none; } .rk-tail:hover, .rk-tail:focus-visible { box-shadow: 0 0 0 2px #ffb800; outline: 0; }
+.rk-tail { position: absolute; width: 16px; height: 16px; margin: -8px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: crosshair; touch-action: none; } .rk-tail:hover, .rk-tail:focus-visible { box-shadow: 0 0 0 2px #5b86ff; outline: 0; }
 .rk-ad-grip { position: absolute; border: 0; padding: 0; background: none; cursor: grab; touch-action: none; border-radius: 6px; }
 .rk-loose { stroke: #ffffff; stroke-width: 3.4; }
 .is-small .rk-fall, .is-small .rk-shine { display: none; }
 
-.rk-keys { display: flex; gap: 6px; align-items: stretch; flex: 0 0 auto; padding: 8px 10px; background: #0f1114; }
-.rk-kbd { position: relative; display: flex; flex: 1 1 auto; max-width: 760px; height: 54px; touch-action: none; }
-.rk-kbd button { padding: 0; border: 1px solid #111111; border-radius: 0; cursor: pointer; }
-.rk-w { flex: 1 1 0; background: #f4f1ea; }
-.rk-b { position: absolute; top: 0; height: 60%; width: max(24px, calc(62% / var(--n))); transform: translateX(-50%); left: calc(var(--x) * 100% / var(--n)); background: #111111; }
-.rk-kbd .is-down { background: #ffb800; }
-.rk-page :focus-visible { outline: 2px solid #6ea8ff; outline-offset: 1px; }
+.rk-keys { display: flex; gap: 8px; align-items: center; flex: 0 0 auto; padding: 10px 14px; }
+.rk-keys [aria-pressed=true] { background: var(--pl-ink); color: #fff; box-shadow: none; }
+.rk-kbd { position: relative; display: flex; flex: 1 1 auto; max-width: 760px; height: 58px; touch-action: none; }
+.rk-kbd button { padding: 0; border: 0; cursor: pointer; }
+.rk-w { flex: 1 1 0; margin: 0 1px; border-radius: 0 0 7px 7px; background: linear-gradient(#fff, #f3f4f4); box-shadow: var(--lift); }
+.rk-b { position: absolute; top: 0; height: 60%; width: max(24px, calc(62% / var(--n))); transform: translateX(-50%); left: calc(var(--x) * 100% / var(--n)); border-radius: 0 0 5px 5px; background: #3a3e43; }
+.rk-kbd .is-down { background: var(--blue); }
+.rk-page :focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 /* a narrow place, a phone or a window over the song: one octave of keys a finger can play */
 @container rack (max-width: 600px) { .rk-kbd { --n: 8 !important; } .rk-kbd button:nth-child(n+14) { display: none; } }
 

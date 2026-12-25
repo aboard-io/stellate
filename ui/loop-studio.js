@@ -33,7 +33,7 @@ function pool(box, n, make, paint) {
 }
 /** a list to choose from, the phone's own: opts [[value, label, group?]] */
 function select(/** @type {string} */ name, /** @type {(v: string) => void} */ pick, o = /** @type {any} */ ({})) {
-  const el = h('select.lp-select', { 'aria-label': name, title: o.title, onchange: () => pick(el.value) });
+  const el = h('select.p-field', { 'aria-label': name, title: o.title, onchange: () => pick(el.value) });
   el.set = (/** @type {any[][]} */ opts, /** @type {any} */ value) => {
     live(el, JSON.stringify(opts), () => {
       const groups = new Map(), at = (/** @type {string} */ g) => { if (!g) return el; if (!groups.has(g)) { const box = h('optgroup', { label: g }); groups.set(g, box); el.append(box); } return groups.get(g); };
@@ -69,7 +69,7 @@ function desk(/** @type {any} */ n, /** @type {any} */ w) {
     slider(/** @type {string} */ label, /** @type {() => any} */ bind, o = /** @type {any} */ ({})) {
       const el = h('div.lp-slider'); /** @type {any} */ let drop = null, last = '';
       const spec = (/** @type {any} */ b) => { const v = b.get(), name = typeof o.label === 'function' ? o.label() : label;
-        return { control: 'slider', lbl: name, lo: b.min, hi: b.max, step: b.step || 1, val: v, def: b.def ?? b.min, txt: b.fmt ? b.fmt(v) : String(v), unit: '', fmt: b.fmt || String, opts: { skin: 'studio', vertical: false, curve: o.curve } }; };
+        return { control: 'slider', lbl: name, lo: b.min, hi: b.max, step: b.step || 1, val: v, def: b.def ?? b.min, txt: b.fmt ? b.fmt(v) : String(v), unit: '', fmt: b.fmt || String, opts: { vertical: false, curve: o.curve } }; };
       const sync = () => {
         const b = bind(); el.hidden = !b; if (!b) return;
         const s = spec(b), key = [s.lbl, s.lo, s.hi, s.val, s.txt].join('|'); if (key === last) return; last = key;
@@ -98,15 +98,15 @@ const read = (/** @type {string} */ key) => { try { return JSON.parse(root.local
 const write = (/** @type {string} */ key, /** @type {any} */ v) => { try { root.localStorage.setItem(key, typeof v === 'string' ? v : JSON.stringify(v)); return true; } catch (e) { return false; } };
 const hash = (/** @type {string} */ s) => { let x = 5381; for (let i = 0; i < s.length; i++) x = (x * 33 ^ s.charCodeAt(i)) >>> 0; return x.toString(36); };
 
-/** the bar at the foot: play, tempo, undo and redo, where a thumb is
+/** the bar at the top: play, tempo, undo and redo. It stays as the page goes by
  * @param {any} d @param {{ play: () => void, playing: () => boolean, more?: any[], stopName?: string }} o */
-function footer(d, o) {
+function topBar(d, o) {
   const k = K(), { M, Doc } = d;
   const play = k.button(msg('app-play'), o.play, { main: true, icon: 'play' });
   const tempo = h('input.lp-tempo', { type: 'number', inputmode: 'numeric', min: 40, max: 240, 'aria-label': msg('loop-studio-tempo-beats-a-minute'), onchange: () => { const v = clamp(Math.round(+tempo.value) || M.song.bpm, 40, 240); d.ex('song.bpm', { value: v }); tempo.value = v; }, onfocus: () => tempo.select() });
   tempo.addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => { if (e.key === 'Enter') tempo.blur(); });
   const undo = k.button('', () => d.back(false), { icon: 'undo', name: 'Undo', title: msg('app-undo') }), redo = k.button('', () => d.back(true), { icon: 'redo', name: 'Redo', title: msg('app-redo') });
-  const el = h('footer.lp-foot', null, play, ...(o.more || []), h('label.lp-bpm', null, tempo, h('span', { 'aria-hidden': 'true' }, msg('loop-studio-bpm'))), h('span.lab-gap'), undo, redo);
+  const el = h('div.lp-bar', null, play, ...(o.more || []), h('label.lp-bpm', null, tempo, h('span', { 'aria-hidden': 'true' }, msg('loop-studio-bpm'))), h('span.lab-gap'), undo, redo);
   return { el, paint() {
     const on = o.playing(); live(play, String(on), () => play.set(on ? 'Stop' : 'Play', on ? 'stop' : 'play', on));
     if (doc.activeElement !== tempo && +tempo.value !== M.song.bpm) tempo.value = M.song.bpm;
@@ -596,10 +596,10 @@ async function buildLoop(n, what, host, w) {
   const keep = host.keep ? k.button(msg('loop-studio-keep-as-my-song'), () => { persist(); const song = JSON.parse(JSON.stringify(M.song)); for (const p of parts) song.tracks[p.track].name = p.label; host.keep(song, title); }, { icon: 'save', title: msg('loop-studio-replace-the-open-song-with-this') }) : null;
   const loss = !drafted ? null : k.button(msg('loop-studio-wear-it-out-in-loss'), () => { persist(); visit('loss', what.id); }, { icon: 'studioLoss', title: msg('loop-studio-record-these-parts-into-loops-and') });
   const around = k.button('', loop, { icon: 'loop', name: 'Repeat this section', title: msg('loop-studio-repeat-this-section'), pressed: false });
-  const foot = footer(d, { play, playing: () => A.playing(), more: [around] });
+  const bar = topBar(d, { play, playing: () => A.playing(), more: [around] });
   const songRow = h('div.lp-row.lp-song', null, keep, loss, gs.length ? guideBtn : null, drafted ? over : null);
   const body = h('div.lp-cols', null, h('div.lp-stack', null, ...(parts.length > 1 ? [partBox] : []), guideCard, lengthRow, bassCard, drumCard, copyMore), h('div.lp-stack.lp-side', null, ...[filterCard, envMore, mangleMore, fxMore, chordMore].filter(Boolean)), h('div.lp-stack.lp-pair', null, mixCard, timeCard));
-  n.el.replaceChildren(sectionBox, body, songRow, n.say, foot.el);
+  n.el.replaceChildren(bar.el, sectionBox, body, songRow, n.say);
   focus();
   if (!M.libraryLoaded) say(msg('loop-studio-the-samples-are-still-loading'));
   let lastStep = '';
@@ -609,7 +609,7 @@ async function buildLoop(n, what, host, w) {
     if (record && step != null) for (const [x, m] of moves) writeStep(x, m.v); else if (record && !A.playing() && lastStep.startsWith('p')) endTake();
     n.el.style.setProperty('--c', 'var(--' + tone(t) + ')'); bassCard.hidden = filterCard.hidden = !t; drumCard.hidden = !!t; if (envMore) envMore.hidden = !t;
     paintSections(); live(partBox, d.rev, paintParts); paintLength(); if (t) { paintBass(); paintFilter(); } else paintDrums(); paintGuide();
-    live(n.el, beat, () => { d.sync(); paintMangles(); paintEffects(); paintCopies(); }); paintChords(); foot.paint();
+    live(n.el, beat, () => { d.sync(); paintMangles(); paintEffects(); paintCopies(); }); paintChords(); bar.paint();
     live(around, String(looping()), () => { around.set('', 'loop', looping()); }); lastStep = (A.playing() ? 'p' : 's');
     if (!keeps && !n.told) { n.told = true; say(msg('loop-studio-this-device-has-no-room-for')); }
   };
@@ -724,18 +724,18 @@ async function buildLoss(n, what, host, w) {
       pool(srcRow, 2, j => { const id = ['acid', 'pulse'][j], b = sure('', 'Tap again to replace', () => { if (drafts().some(x => x.id === id)) openDraft(id); else visit(id); }, { rest: () => d.rev++, when: () => loops().some(l => l.state !== 'EMPTY') && drafts().some(x => x.id === id) }); return b; }, (b, j) => { const id = ['acid', 'pulse'][j], there = all.some(x => x.id === id); b.set(there ? 'Start from ' + cap(id) : 'Open ' + cap(id), 'studio' + cap(id)); });
       if (!from) srcMore.open = true;
     });
-    loopCard.hidden = feedCard.hidden = machineCard.hidden = motion.hidden = insMore.hidden = deckRow.hidden = foot.el.hidden = !from; if (keep) keep.hidden = !from;
-    live(n.el, [d.rev, dk, l.level].join(), () => d.sync()); foot.paint();
+    loopCard.hidden = feedCard.hidden = machineCard.hidden = motion.hidden = insMore.hidden = deckRow.hidden = bar.el.hidden = !from; if (keep) keep.hidden = !from;
+    live(n.el, [d.rev, dk, l.level].join(), () => d.sync()); bar.paint();
   };
   d.back = (/** @type {boolean} */ redo) => { if (redo) A.redo(); else A.undo(); d.rev++; }; n.back = d.back;
   const play = () => { M.start(); if (host.quiet) host.quiet(); if (running()) { ex('loss.stopAll'); ex('transport.stop'); } else if (from) ex('section.launch', { k: 0 }); }; n.play = play;
-  const foot = footer(d, { play, playing: running });
+  const bar = topBar(d, { play, playing: running });
   const back = k.button(msg('loop-studio-back-to', { name: cap(what.from || 'acid') }), async () => { await keepNow(); visit(what.from); }, { icon: 'left' });
   const keep = host.keep ? k.button(msg('loop-studio-keep-as-my-song'), async () => {
     if (recording()) return say(msg('loop-studio-wait-for-the-recording-to-finish'));
     try { say(msg('loop-studio-bringing-the-recordings-over')); const { song, media } = await L.songWithMedia(JSON.stringify(M.song)), map = await root.S88.audioIn(media); L.remapMedia(song, map); host.keep(song, 'Loss'); } catch (e) { say(msg('loop-studio-the-recordings-could-not-be-brought')); }
   }, { icon: 'save', title: msg('loop-studio-replace-the-open-song-with-this-2') }) : null;
-  n.el.replaceChildren(deckRow, h('div.lp-cols', null, h('div.lp-stack', null, loopCard, feedCard), h('div.lp-stack', null, machineCard, insMore, motion)), srcMore, h('div.lp-row.lp-song', null, keep, what.from ? back : null), n.say, foot.el);
+  n.el.replaceChildren(bar.el, deckRow, h('div.lp-cols', null, h('div.lp-stack', null, loopCard, feedCard), h('div.lp-stack', null, machineCard, insMore, motion)), srcMore, h('div.lp-row.lp-song', null, keep, what.from ? back : null), n.say);
   Doc.listeners.push((/** @type {string} */ why) => { if (why === 'engine' || busy) return; d.rev++; soon(); });
   /** @type {any} */ const kept = await shelf(s => s.get('loss')).catch(() => null);
   if (now !== n) return;

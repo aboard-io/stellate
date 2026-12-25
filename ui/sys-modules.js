@@ -89,7 +89,7 @@ function buildCatalog(sources) {
 
   // 1. Studios & Experimental Labs
   for (const app of labs) {
-    if (!app || app.id === 'gallery') continue;
+    if (!app) continue;
     byCat.studios.push({
       uid: 'lab:' + app.id,
       cat: 'studios',

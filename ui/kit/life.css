@@ -10,30 +10,20 @@
 .lf-own .lab-pick.one .lab-pick-btn { display: block; } .lf-own .lab-pick.one .lab-pick-art { height: 92px; border: 0; }
 .lf-ns { display: grid; grid-template-columns: repeat(9, minmax(0, 34px)); gap: 3px; }
 .p-btn.lf-n { min-width: 0; padding: 0; justify-content: center; } .p-btn.lf-n.active { background: var(--green); color: #111; }
-.lf-text { width: 150px; min-height: var(--btn-h); box-sizing: border-box; padding: 0 7px; border: var(--b2); background: var(--surf); color: var(--ink); font: 700 var(--ctrl-fs) var(--mono); }
+.lf-text { width: 150px; min-height: var(--btn-h); box-sizing: border-box; padding: 0 7px; border: var(--b1); border-radius: var(--r); background: var(--surf); color: var(--ink); font: 600 var(--ctrl-fs) var(--sans); }
 
 /* over the SUB's box in the note editor */
  /* (under the box's edges, which come after it, and under the ruler and the names) */
 
 /* the strip */
-.lf-mini { width: 52px; height: 24px; background: var(--screen-bg); }
-.lf-pop .ed-pop-sum { padding-left: 6px; }
-.lf-pop > .ed-pop-body { left: 0; right: auto; width: min(560px, 92vw); max-height: 58vh; align-items: flex-start; }
-.lf-pop.wide > .ed-pop-body { width: min(820px, 92vw); }
-.lf-gen { display: inline-flex; align-items: center; gap: 0; } .lf-num { min-width: 82px; text-align: center; font: 700 var(--ctrl-fs) var(--mono); } .lf-num b { font-weight: inherit; }
 
 @media (max-width: 768px) {
- .lf-mini { display: none; }
-  .lf-pop .ed-pop-sum { padding: 0 6px; gap: 3px; } .lf-pop .ed-pop-sum .p-lbl { max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .lf-gen .p-btn { min-height: 44px; padding: 0 4px; min-width: 30px; } .lf-num { min-width: 22px; } .lf-num b { display: none; }
-  .ne-modal .lf-pop > .ed-pop-body, .ne-modal .lf-pop.wide > .ed-pop-body { left: 0; right: 0; width: auto; max-height: 50vh; }
   .lf-tabs .k-seg-btn { padding: 0 6px; min-width: 0; }
-  .lf-pop .lab-pick.small { grid-template-columns: repeat(3, minmax(0, 1fr)); } .lf-pop .lab-pick-name { overflow-wrap: anywhere; font-size: 11px; }
 }
 
 /* LifeLab */
-.lf-lab .lf-board { width: 100%; height: clamp(260px, 46vh, 520px); border: var(--b2); }
+.lf-lab .lf-board { width: 100%; height: clamp(260px, 46vh, 520px); border: var(--b1); border-radius: var(--r); }
 .lf-wrap { display: grid; grid-template-columns: 38px minmax(0, 1fr); }
-.lf-keys { display: flex; flex-direction: column; border: var(--b2); border-right: 0; } .lf-keys span { flex: 1 1 0; min-height: 0; display: grid; place-items: center start; padding-left: 5px; font: 700 11px/1 var(--mono); color: var(--mut); }
+.lf-keys { display: flex; flex-direction: column; border: var(--b1); border-radius: var(--r); border-right: 0; } .lf-keys span { flex: 1 1 0; min-height: 0; display: grid; place-items: center start; padding-left: 5px; font: 600 12px/1 var(--sans); color: var(--mut); }
 .lf-lab .k-group.full { width: 100%; } .lf-lab .k-group.full > .k-group-row { width: 100%; }
 @media (max-width: 768px) { .lf-lab .lf-board { height: 300px; } .lf-lab .lab-pick.small { grid-template-columns: repeat(3, minmax(0, 1fr)); } .lf-lab .lab-pick-name { overflow-wrap: anywhere; } }

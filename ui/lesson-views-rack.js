@@ -170,7 +170,7 @@ root.S88LessonRoom.views.rack = (/** @type {any} */ c) => {
       const k = knob(x.b.module, x.b.knob); x.k = k; x.el.hidden = !k; if (!k || inHand(x.el, k)) continue;
       live(x.el, U.room.prog + ':' + k.value, () => {
         const tr = A.roomTravel(x.b, k), pc = (/** @type {number} */ v) => Math.round(tr.at(v) * 100), v = pc(k.value);
-        const s = { control: x.b.slider ? 'slider' : 'knob', lbl: x.b.label, lo: 0, hi: 100, step: 1, val: v, def: pc(k.def), unit: '%', txt: v + '%', opts: { skin: 'studio', size: x.b.slider ? 'md' : 'lg', length: 68, name: x.b.label + ', ' + x.b.module + ' ' + x.b.knob } };
+        const s = { control: x.b.slider ? 'slider' : 'knob', lbl: x.b.label, lo: 0, hi: 100, step: 1, val: v, def: pc(k.def), unit: '%', txt: v + '%', opts: { size: x.b.slider ? 'md' : 'lg', length: 68, name: x.b.label + ', ' + x.b.module + ' ' + x.b.knob } };
         if (x.on) { x.el.updateInfoSpec(s); return; }
         x.on = true; HW().attachControl(x.el, s, { update: (/** @type {number} */ q, /** @type {boolean} */ moving) => turn(x.k, A.roomTravel(x.b, x.k).to(q / 100), !moving) });
       });

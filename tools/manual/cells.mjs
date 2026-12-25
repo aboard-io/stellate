@@ -30,7 +30,7 @@ export async function runChapter(name, text = readFileSync(pathOf(name), 'utf8')
   return out;
 }
 /** the scripts that are wrong on purpose: a "text wrong" fence, and the message in the result fence under it: [{ line, src, want, got }] */
-async function tutorial(src) { globalThis.S88Tutorial || require(join(root, 'ui/tutorial.js')); try { await globalThis.S88Tutorial.read(src); return { ok: true }; } catch (e) { return { ok: false, error: e.message }; } }
+async function tutorial(src) { globalThis.S88TutorialCard || require(join(root, 'ui/tutorials/card.js')); try { await globalThis.S88TutorialCard.read(src); return { ok: true }; } catch (e) { return { ok: false, error: e.message }; } }
 export async function runWrong(text) {
   const { run } = await machine(), out = [];
   for (const m of text.matchAll(/^```text wrong\n([\s\S]*?)\n```\s*\n+```result\n([\s\S]*?)\n```/gm)) { const r = /^let tutorial\b/m.test(m[1]) ? await tutorial(m[1]) : await run(m[1], { script: true }); out.push({ line: text.slice(0, m.index).split('\n').length, src: m[1], want: m[2].trim(), got: r.ok ? 'it runs' : (r.line ? 'Line ' + r.line + ': ' : '') + r.error }); }

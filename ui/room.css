@@ -1,0 +1,105 @@
+/* The rooms that open in a frame (ui/room.html). They look as the page does: kit/plain.css has the colours, the letters and
+   the light, and is loaded first. What can be pressed stands up (--lift), what holds things is sunk, corners are round.
+   Here are the names the rooms call these by, and what every room has: buttons, fields, cards, bars, dialogs. */
+:root {
+  --bg: #e4e7e7; --surf: var(--pl-face); --rec: #eceeee; --line: #cfd4d4; --ink: var(--pl-ink); --mut: var(--pl-soft);
+  --screen-bg: #fff; --screen-grid: #dfe3e3; --b1: 1px solid var(--line);
+  --btn-h: 36px; --ctrl-fs: 14px; --meta-fs: 13px;
+  --r: var(--pl-r); --lift: var(--pl-lift); --sunk: var(--pl-sunk); --up: linear-gradient(#fff, #eceeee);
+  --sans: "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", var(--s88-language-font, system-ui), sans-serif;
+  --code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* (code alone) */
+  /* a colour is a kind of thing (ui/kit/controls.js), never a choice */
+  --blue: #3a63cc; --green: #22875a; --amber: #e8a31c; --red: #c93a24; --violet: #7d4cc2; --orange: #d9541e; --magenta: #bd3783;
+  --fx-delay: #0f8193; --fx-space: #7d4cc2; --fx-mod: #22875a; --fx-dyn: #a26c00; --fx-filter: #3a63cc; --fx-drive: #c02a45; --fx-util: #59626a;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; -webkit-tap-highlight-color: transparent;
+  background: var(--bg); color: var(--ink); font: 500 14px/1.35 var(--sans); }
+button, input, textarea, select { font: inherit; color: inherit; }
+/* while a control is dragged nothing under it scrolls (ui/drag-lock.js) */
+[data-drag-lock] { touch-action: none; }
+html.s88-drag-lock, body.s88-drag-lock { overscroll-behavior: none !important; touch-action: none !important; user-select: none !important; -webkit-user-select: none !important; }
+
+/* a button, as the page's .pl-b */
+.p-btn, .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 0 0 auto; min-height: var(--btn-h); padding: 0 13px; border: 0;
+  border-radius: var(--r); background: var(--up); box-shadow: var(--lift); color: var(--ink); font: 600 var(--ctrl-fs)/1.2 var(--sans); white-space: nowrap; cursor: pointer; text-decoration: none; }
+.p-btn.ico-only { width: var(--btn-h); padding: 0; }
+.p-btn:hover, .btn:hover { background: #fff; }
+.p-btn:active, .btn:active { box-shadow: var(--sunk); background: #e4e7e7; }
+.p-btn:disabled, .btn:disabled { opacity: 0.45; cursor: default; box-shadow: none; }
+/* on, chosen, or the one main thing to do: ink */
+.p-btn.active, .btn.active, .btn.primary { background: var(--pl-ink); color: #fff; box-shadow: none; }
+.p-btn.active.t-red { background: var(--red); }
+
+.p-field { width: 100%; min-height: 34px; padding: 5px 11px; border: 0; border-radius: var(--r); background: #fff; box-shadow: var(--sunk), 0 0 0 1px var(--line); font: 500 14px var(--sans); user-select: text; -webkit-user-select: text; }
+
+select.p-field { appearance: none; -webkit-appearance: none; width: auto; max-width: 100%; min-height: var(--btn-h); padding: 0 30px 0 12px; box-shadow: var(--lift); font-weight: 600; cursor: pointer;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%231c1e21' stroke-width='2'/%3E%3C/svg%3E") right 10px center no-repeat, var(--up); }
+/* the browser's own slider: a sunk slot and a white cap */
+input[type=range] { appearance: none; -webkit-appearance: none; height: 28px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
+input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--pl-well); box-shadow: var(--sunk); }
+input[type=range]::-moz-range-track { height: 8px; border-radius: 4px; background: var(--pl-well); box-shadow: var(--sunk); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 26px; margin-top: -9px; border-radius: 7px; background: var(--up); box-shadow: var(--lift); }
+input[type=range]::-moz-range-thumb { width: 18px; height: 26px; border: 0; border-radius: 7px; background: var(--up); box-shadow: var(--lift); }
+
+input[type=file] { color: var(--mut); font-size: 13px; max-width: 100%; }
+input::file-selector-button { min-height: 32px; margin-right: 8px; padding: 0 12px; border: 0; border-radius: var(--r); background: var(--up); box-shadow: var(--lift); font: 600 13px var(--sans); }
+.raw-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.raw-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px; border-radius: 14px; background: var(--surf); box-shadow: var(--lift); }
+.raw-card-title { font-size: 14px; font-weight: 600; }
+
+.popover-backdrop { position: fixed; inset: 0; z-index: 8000; background: rgba(28, 30, 33, 0.42); }
+.raw-modal { position: fixed; inset: 20px; z-index: 8100; display: flex; flex-direction: column; border-radius: 16px; background: var(--surf); box-shadow: 0 16px 50px rgba(24, 30, 34, 0.34); overflow: hidden; }
+@media (max-width: 768px) { .raw-modal { inset: 6px; } }
+
+/* a drawing on paper (Model D, the West Distributor, the Synthbook): its controls are the page's, over it */
+.paper { display: flex; flex-direction: column; gap: 14px; padding: 14px 20px 24px; }
+.paper-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.paper-bar > select { flex: 0 1 auto; min-width: 0; } .paper-say { margin: 0; color: var(--mut); } .paper-dot { display: inline-flex; align-items: center; gap: 5px; margin-right: 6px; font-size: 13px; }
+.paper-dot i { width: 10px; height: 10px; border-radius: 50%; }
+
+/* a studio run from its script (ui/studio-runner.js) */
+.sr-wrap { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.sr-wrap, #room > .lab { padding: 14px 20px 24px; }
+.sr-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.sr-about, .sr-say { margin: 0; color: var(--mut); font-size: 14px; } .sr-about { flex: 1 1 320px; max-width: 76ch; } .sr-say:empty { display: none; }
+.sr-say { font-variant-numeric: tabular-nums; }
+.sr-warn { margin: 0; padding: 10px 14px; border-radius: 12px; background: #fbe9e5; color: #8c2413; }
+.sr-body { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.sr-two-col { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.sr-chip { padding: 2px 9px; border-radius: 8px; background: var(--pl-well); font-size: 13px; font-weight: 600; }
+.sr-coach { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px; border-radius: 14px; background: var(--surf); box-shadow: var(--lift); }
+.sr-coach p { flex: 1 1 260px; margin: 0; } .sr-coach-n { font-weight: 600; color: var(--mut); font-variant-numeric: tabular-nums; } .is-done > .sr-coach-n { color: var(--green); }
+.sr-sdk-split { display: flex; gap: 14px; min-width: 0; } .sr-sdk-split.is-column { flex-direction: column; }
+.sr-sdk-cell { display: flex; flex-direction: column; gap: 10px; min-width: 0; } .sr-sdk-panel { height: 100%; }
+/* the drawn part of one: a sheet with things on it that are pressed, moved and hit */
+.sr-canvas-view, .sr-xy-pad, .sr-auto-svg { position: relative; width: 100%; border-radius: var(--r); background: var(--screen-bg); box-shadow: var(--sunk); touch-action: none; user-select: none; }
+.sr-canvas-view { min-height: 290px; overflow: hidden; }
+.sr-cv-txt { position: absolute; font-size: 13px; font-weight: 600; pointer-events: none; }
+.sr-cv-ring { position: absolute; transform: translate(-50%, -50%); aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--line); pointer-events: none; }
+.sr-cv-pad { position: absolute; z-index: 2; font-size: 13px; }
+.sr-cv-tri { box-shadow: none; } .sr-cv-tri span { position: absolute; transform: translate(-50%, -50%); }
+.sr-cv-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .sr-cv-lines line { stroke-width: 2; vector-effect: non-scaling-stroke; }
+.sr-cv-pad.sr-cv-ball { left: 0; top: 0; width: 38px; height: 38px; min-height: 0; padding: 0; border-radius: 50%; color: #fff; }
+.sr-cv-pad.sr-cv-poly { aspect-ratio: 1; min-height: 0; padding: 0; transform: translate(-50%, -50%); background: none; box-shadow: none; }
+.sr-cv-poly svg { width: 100%; height: 100%; } .sr-cv-poly .now { fill: var(--ink); } .sr-cv-poly span { position: absolute; }
+.sr-cv-grid { position: absolute; display: grid; gap: 3px; z-index: 2; }
+.sr-cv-cell { min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 5px; background: var(--rec); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
+.sr-cv-cell[aria-pressed=true] { background: var(--on); } .sr-cv-cell.now { box-shadow: inset 0 0 0 2px var(--ink); }
+.sr-cv-scope { position: absolute; border-radius: 8px; background: var(--rec); pointer-events: none; }
+.sr-cv-xy { position: absolute; inset: 55% 0 0 0; border-top: 2px dashed var(--line); touch-action: none; cursor: crosshair; }
+.sr-cv-orb { position: absolute; transform: translate(-50%, -50%); padding: 6px 12px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; pointer-events: none; }
+.sr-xy-pad { height: 170px; cursor: crosshair; }
+.sr-xy-cross-x, .sr-xy-cross-y { position: absolute; background: var(--line); pointer-events: none; } .sr-xy-cross-x { top: 0; bottom: 0; width: 1px; } .sr-xy-cross-y { left: 0; right: 0; height: 1px; }
+.sr-xy-dot { position: absolute; width: 22px; height: 22px; transform: translate(-50%, -50%); border: 3px solid #fff; border-radius: 50%; background: var(--fx-dyn); box-shadow: 0 2px 6px rgba(24, 30, 34, 0.42); pointer-events: none; }
+.sr-xy-lbl { position: absolute; left: 10px; bottom: 7px; font-size: 13px; color: var(--mut); font-variant-numeric: tabular-nums; pointer-events: none; }
+.sr-auto-svg { display: block; height: 120px; cursor: crosshair; } .sr-auto-line { fill: none; stroke: var(--fx-dyn); stroke-width: 2.5; }
+.sr-auto-dot { fill: #fff; stroke: var(--fx-dyn); stroke-width: 3; cursor: grab; }
+/* what an effect's script joins to what */
+.sr-dsp-svg { display: block; width: 100%; max-height: 420px; } .sr-dsp-svg rect { fill: #fff; stroke: var(--line); } .sr-dsp-svg .is-end rect { fill: var(--rec); } .sr-dsp-svg .is-knob rect { stroke: var(--fx-dyn); stroke-width: 2; }
+.sr-dsp-svg text { font-size: 13px; font-weight: 600; fill: var(--ink); text-anchor: middle; } .sr-dsp-svg .sr-dsp-id { font-size: 12px; font-weight: 500; fill: var(--mut); } .sr-dsp-wire { fill: none; stroke: var(--mut); stroke-width: 2; }
+@media (max-width: 700px) {
+  .sr-wrap, .paper, #room > .lab { padding: 10px 14px 20px; }
+  .sr-sdk-split { flex-direction: column; }
+}
+@media (pointer: coarse) { :root { --btn-h: 44px; } .p-btn, .k-more-sum { min-width: 44px; min-height: 44px; } .p-field { min-width: 64px; min-height: 44px; font-size: 16px; } }

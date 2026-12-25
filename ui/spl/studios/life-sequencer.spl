@@ -13,7 +13,7 @@ let room = {
     jam_bar(),
     split_hw([
       panel_col("CELLULAR MATRIX · GEN {state.life_gen}", "play", canvas_view("LIFE SEQUENCER", [
-        draw_text(0.04, 0.06, "CLICK CELLS TO SEED · EVOLVE GROWS NEW MELODIES · COMMIT WRITES TO SONG", "amber"),
+        draw_text(0.04, 0.06, "Tap cells to seed them", "amber"),
         step_grid(0.04, 0.14, 0.92, 0.58, 4, 8, 1, [72, 69, 67, 64], "play", "life"),
         pad_rect(0.04, 0.78, 0.22, 0.16, "EVOLVE", "amber", act_evolve_grid("life", 4, 8)),
         pad_rect(0.28, 0.78, 0.24, 0.16, "COMMIT", "play", act_commit_grid("life", 1, [72, 69, 67, 64])),

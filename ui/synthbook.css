@@ -3,84 +3,14 @@
  * cross-outs, masking tape, and live multiply colored-marker signal flow.
  */
 
-.sb-root {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-  background: #23201b;
-  min-height: 100%;
-  box-sizing: border-box;
-  font-family: "Bradley Hand", "Noteworthy", "Chalkboard SE", "Segoe Print", Georgia, serif;
-}
-
-.sb-nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  max-width: 1180px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 6px 10px;
-  background: #e4dfd4;
-  border: 1px solid #4c4335;
-}
-
-.sb-nav-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-}
-
-.sb-btn {
-  appearance: none;
-  border: 1px solid #2b241c;
-  background: #f0ece2;
-  color: #1f1b15;
-  font-family: "SF Mono", "Menlo", monospace;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  padding: 4px 8px;
-  cursor: pointer;
-}
-.sb-btn:hover { background: #fbf8f1; }
-.sb-btn.is-active { background: #1d1914; color: #f4f1ea; }
-.sb-btn--power.is-active { background: #d9381e; border-color: #9e2411; color: #fff; }
-.sb-select {
-  border: 1px solid #2b241c;
-  background: #f0ece2;
-  color: #1f1b15;
-  font-family: "SF Mono", "Menlo", monospace;
-  font-size: 10px;
-  padding: 3px 6px;
-}
-
-.sb-pagenum {
-  font-family: "SF Mono", "Menlo", monospace;
-  font-size: 10px;
-  font-weight: 700;
-  color: #5b5142;
-  padding: 0 6px;
-}
-
 .sb-sheet {
   position: relative;
   width: 100%;
-  max-width: min(1180px, calc((100vh - 220px) * 1.53));
+  max-width: min(1180px, calc((100vh - 170px) * 1.53));
   margin: 0 auto;
   overflow: hidden;
-  border: 1px solid #4c4335;
-  /* Stacked right-hand deckle page edge */
-  box-shadow:
-    inset 0 0 68px rgba(54, 44, 30, 0.24),
-    4px 0 0 #d5cfc1,
-    5px 0 0 #4c4335,
-    8px 0 0 #cdc6b6,
-    9px 0 0 #4c4335;
+  border-radius: 14px;
+  box-shadow: inset 0 0 68px rgba(54, 44, 30, 0.24);
   background-color: #e4dfd4;
   background-image:
     linear-gradient(
@@ -104,8 +34,7 @@
 
 .sb-sheet.is-embedded {
   max-width: 1180px;
-  box-shadow: 4px 0 0 #d5cfc1, 5px 0 0 #4c4335;
-  border: 0;
+  box-shadow: none;
   background: transparent;
 }
 
@@ -130,7 +59,6 @@
   position: relative;
   z-index: 1;
 }
-
 
 .sb-chassis-fill { fill: rgba(246, 242, 232, 0.28); stroke: none; }
 .sb-chassis-dark { fill: rgba(34, 29, 22, 0.16); stroke: none; }
@@ -185,6 +113,7 @@
   position: relative;
   z-index: 2;
   padding: 22px 26px 24px 48px;
+  font-family: "Bradley Hand", "Noteworthy", "Chalkboard SE", "Segoe Print", Georgia, serif;
   color: #1a1611;
 }
 .sb-toc-head {
@@ -197,11 +126,11 @@
 }
 .sb-toc-title {
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.08em;
 }
 .sb-toc-sub {
-  font-size: 12px;
+  font-size: 14px;
   font-style: italic;
   color: #5b5142;
 }
@@ -213,16 +142,15 @@
 @media (max-width: 1020px) {
   .sb-toc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+@media (max-width: 600px) { .sb-toc { padding: 18px 14px; } .sb-toc-grid { grid-template-columns: minmax(0, 1fr); } .sb-toc-head { display: block; } .sb-toc-item { min-height: 44px; } }
 .sb-toc-ch {
   border: 1px dashed rgba(42, 34, 24, 0.45);
   background: rgba(248, 244, 234, 0.45);
   padding: 8px;
 }
 .sb-toc-ch-h {
-  font-family: "SF Mono", "Menlo", monospace;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-size: 14px;
+  font-weight: 600;
   color: #9e2411;
   border-bottom: 1px solid rgba(42, 34, 24, 0.35);
   padding-bottom: 4px;
@@ -242,14 +170,13 @@
   padding: 5px 2px;
   cursor: pointer;
   font-family: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   color: #1f1b15;
 }
 .sb-toc-item:hover { background: rgba(29, 107, 255, 0.12); color: #0f3f9e; }
 .sb-toc-yr {
-  font-family: "SF Mono", "Menlo", monospace;
-  font-size: 9px;
+  font-size: 14px;
   color: #665c4c;
 }
 .sb-toc-foot {
@@ -257,27 +184,7 @@
   padding: 8px 12px;
   background: #f6f3ec;
   border: 1px solid #d4ccbc;
-  font-size: 12px;
+  font-size: 14px;
   font-style: italic;
   color: #2b241c;
-}
-
-/* Bottom control bar */
-.sb-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  max-width: 1180px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 7px 10px;
-  background: #e4dfd4;
-  border: 1px solid #4c4335;
-}
-.sb-status {
-  font-size: 11px;
-  font-style: italic;
-  color: #3a3328;
 }

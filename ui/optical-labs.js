@@ -224,13 +224,13 @@ function bench(el, film, id, page, st) {
   }
   const keep=button(msg('optical-labs-keep-clip'),()=>make('clip'),'hot');
   const screen=h('div',{class:'ws-monitor'},frame,row(play,button('−1',()=>seek(at-1)),button('+1',()=>seek(at+1)),counter,scrub),
-    h('div',{class:'ws-frames'},thumbs.map(q=>q.b)),range('Projector · frames / sec',1,24,st.fps,x=>put(s=>{s.fps=x;})));
+    h('div',{class:'ws-frames'},thumbs.map(q=>q.b)),range('Projector, frames a second',1,24,st.fps,x=>put(s=>{s.fps=x;})));
   const tools=film?panel('Emulsion',pick('Work on',[['0','Strip A'],['1','Strip B']],'0',x=>active=+x),
     pick('Tool',Lab.TOOLS.map(x=>[x,x[0]+x.slice(1).toLowerCase()]),pen,x=>pen=x),
     range('Width',1,16,width,x=>width=x),button(msg('optical-labs-undo-stroke'),()=>{ if (act('unmark',{strip:'ab'[active]})!==false) { st=page.now();dirty=true; } }),
     pick('Print through',[['screen','Double exposure'],['multiply','Contact'],['difference','Difference'],['lighter','Add light']],st.blend,x=>put(s=>{s.blend=x;})),
     range('Gate weave',0,8,st.weave,x=>put(s=>{s.weave=x;})),h('span',{},msg('optical-labs-draw-on-the-picture-a-scratch'))):
-    panel('Signal path',pick('Processor',Lab.FAULTS.map(x=>[x,x]),st.mode,x=>put(s=>{s.mode=x;})),
+    panel('Signal path',pick('Processor',Lab.FAULTS.map(x=>[x,x[0]+x.slice(1).toLowerCase()]),st.mode,x=>put(s=>{s.mode=x;})),
       pick('Mode',[['1','Wipe A into B'],['0','Damage A']],String(st.wipe),x=>put(s=>{s.wipe=+x;})),
       ...st.layers.map((l,i)=>pick('Source '+(i?'B':'A'),choices,l.source,x=>put(s=>{s.layers[i].source=x;}))),
       range('Damage',0,100,st.depth,x=>put(s=>{s.depth=x;})),
@@ -242,8 +242,8 @@ function bench(el, film, id, page, st) {
         info.textContent=msg('optical-labs-wipe-into',{name:scenes[b-1].name});
       }));
   if(Takes.list.length)el.append(row(soundtrack,button(msg('optical-labs-print-movie'),()=>make('movie'),'hot'),h('span',{},msg('optical-labs-one-print-per-loop-print-movie'))));
-  el.append(h('div',{class:'ws-split'},screen,tools));
-  if (film) el.append(h('div',{class:'ws-split ws-strips'},...st.layers.map(strip)));
+  const benches=[h('div',{class:'ws-split'},screen,tools)];
+  if (film) benches.push(h('div',{class:'ws-split ws-strips'},...st.layers.map(strip)));
   // the prints of this lab in the film, and a new one
   const prints=()=>root.S88Video.project().scenes.flatMap((sc,i)=>sc.objects.flatMap(o=>o.printLab===id && o.recipe ? [{o,i,name:sc.name}] : []));
   const recall=pick('Reopen print',[],'',key=>{
@@ -253,7 +253,7 @@ function bench(el, film, id, page, st) {
   }), again=()=>recall.querySelector('select').replaceChildren(new Option('New print','',false,!st.print),...prints().map(({o,name},k)=>new Option(name+' · '+o.name+' '+(k+1),o.id,false,o.id===st.print)));
   const reopen=()=>{ shut(); el.replaceChildren(); next=bench(el,film,id,page,page.now()); };
   let next=null; again();
-  el.append(row(recall,pick('Print to',scenes.map((s,i)=>[String(i+1),(i+1)+' · '+s.name]),String(st.to),x=>put(s=>{s.to=+x;})),keep,button(msg('optical-labs-print-png-sheet'),()=>make('sheet')),info,button(msg('optical-labs-open-video'),()=>location.hash='#/video/'+st.to)));
+  el.append(row(recall,pick('Print to',scenes.map((s,i)=>[String(i+1),(i+1)+' · '+s.name]),String(st.to),x=>put(s=>{s.to=+x;})),keep,button(msg('optical-labs-print-png-sheet'),()=>make('sheet')),info,button(msg('optical-labs-open-video'),()=>location.hash='#/video/'+st.to)),...benches);
   raf=requestAnimationFrame(loop);
   const shut=()=>{closed=true;voice?.stop();voice=null;ac?.close();ac=null;cancelAnimationFrame(raf);};
   return is=>next ? next(is) : is ? mine : (shut(),false);

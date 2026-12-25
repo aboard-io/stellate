@@ -23,7 +23,7 @@ function ready() {
   }).catch(() => { wait = null; }));
 }
 
-// What an effect does, by family: the word a person knows it by, its colour (raw.css --fx-*), and the picture it has.
+// What an effect does, by family: the word a person knows it by, its colour (room.css --fx-*), and the picture it has.
 const FAMILIES = {
   delay:   { word: 'Echo',       colour: 'var(--fx-delay)',  picture: 'taps' },
   space:   { word: 'Room',       colour: 'var(--fx-space)',  picture: 'decay' },

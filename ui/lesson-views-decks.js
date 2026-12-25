@@ -7,7 +7,7 @@ const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const views = root.S88LessonRoom.views;
 const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, v));
 /** a line of the commands' as a sentence: the decks keep their letters */
-const words = (/** @type {any} */ s) => { const t = String(s || '').replace(/^✓ /, '').toLowerCase().replace(/\bbpm\b/g, 'BPM').replace(/\brec head\b/g, 'record head').replace('bright line', 'heavy line').replace(/\b(deck|on|low|play|than|to) ([ab])\b/g, (_, w, x) => w + ' ' + x.toUpperCase())
+const words = (/** @type {any} */ s) => { const t = String(s || '').replace(/^✓ /, '').toLowerCase().replace(/\brec head\b/g, 'record head').replace('bright line', 'heavy line').replace(/\b(deck|on|low|play|than|to) ([ab])\b/g, (_, w, x) => w + ' ' + x.toUpperCase())
   .replace(/\bb\b/g, 'B').replace(/\ba's\b/g, "A's"); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
 /** @type {Record<string, string>} */ let hues = {}; let huesAt = -1e9;
 /** a colour of the theme, for a canvas */
@@ -15,7 +15,7 @@ const hue = (/** @type {string} */ n) => { if (performance.now() - huesAt > 500)
 
 /** a slider or a knob told its value each frame. o: { name, lo, hi, step, def, get, set, txt(v), opts, unit } */
 const control = (/** @type {any} */ c, /** @type {any} */ o) => {
-  const f = c.h('div.ld-ctl'), spec = () => { const v = clamp(o.get(), o.lo, o.hi); return { control: o.knob ? 'knob' : 'slider', lbl: o.name, lo: o.lo, hi: o.hi, step: o.step || 1, val: v, def: o.def || 0, unit: o.unit || '', fmt: 1, txt: o.txt(v), opts: Object.assign({ skin: 'studio', vertical: false }, o.opts) }; };
+  const f = c.h('div.ld-ctl'), spec = () => { const v = clamp(o.get(), o.lo, o.hi); return { control: o.knob ? 'knob' : 'slider', lbl: o.name, lo: o.lo, hi: o.hi, step: o.step || 1, val: v, def: o.def || 0, unit: o.unit || '', fmt: 1, txt: o.txt(v), opts: Object.assign({ vertical: false }, o.opts) }; };
   // (a hold ends with its step: a fader still in the hand as the next step is set out must not undo it)
   let mine = -1; for (const k of ['pointerdown', 'keydown', 'wheel']) f.addEventListener(k, () => { mine = c.U.room.step; }, { capture: true, passive: true });
   root.S88HwControls.attachControl(f, spec(), { update: (/** @type {number} */ v) => { if (mine === c.U.room.step) o.set(v); }, format: o.txt });
@@ -91,7 +91,7 @@ views.dj = c => {
       for (const { k, name, tempo, where, all, parts } of decks) {
         const d = dj.deck(k), ready = d.state === 'READY';
         live(name, d.name, () => { const t = d.name.toLowerCase(); name.textContent = t ? t[0].toUpperCase() + t.slice(1) : ''; });
-        const t = ready ? d.tempo.toFixed(1) + ' BPM' : Math.round(d.progress * 100) + '%'; live(tempo, t, () => { tempo.textContent = t; });
+        const t = ready ? d.tempo.toFixed(1) + ' bpm' : Math.round(d.progress * 100) + '%'; live(tempo, t, () => { tempo.textContent = t; });
         const p = ready ? 'Bar ' + (Math.floor(d.beat / 4) + 1) + ', beat ' + (Math.floor(d.beat) % 4 + 1) : ''; live(where, p, () => { where.textContent = p; });
         live(all, [ready ? Math.round(d.pos * 10) : d.progress, all.clientWidth, d.state, hue('ink')].join(), () => drawWhole(all, d, k));
         live(all.parentElement, String(fin), () => { all.classList.toggle('is-live', fin); if (fin) { all.tabIndex = 0; all.setAttribute('role', 'slider'); all.setAttribute('aria-label', msg('lesson-decks-place-in', { deck: AB[k] })); } else { all.removeAttribute('tabindex'); all.setAttribute('role', 'img'); } });
@@ -292,7 +292,7 @@ views.dnb = c => {
       if (bars > 1) shown(rows[1], len > 16);
       all.forEach((b, s) => {
         const v = s < len ? D.cell(p, s) : -1, x = sl[v];
-        live(b, v + ':' + aim.includes(s), () => { b.textContent = x ? x.name : String(s % 16 + 1); b.className = 'ld-cell' + (x ? ' is-' + x.kind : '') + (aim.includes(s) ? ' is-aim' : '') + (s % 4 ? '' : ' is-beat'); if (!read) b.setAttribute('aria-label', (len > 16 ? 'Bar ' + (Math.floor(s / 16) + 1) + ', cell ' : 'Cell ') + (s % 16 + 1) + ': ' + (x ? x.label : 'empty')); });
+        live(b, v + ':' + aim.includes(s), () => { b.textContent = x ? x.name : String(s % 16 + 1); b.className = 'ld-cell' + (x ? ' is-' + x.kind : '') + (aim.includes(s) ? ' is-aim' : '') + (s % 4 ? '' : ' is-beat'); if (!read) b.setAttribute('aria-label', (len > 16 ? 'Bar ' + (Math.floor(s / 16) + 1) + ', cell ' : 'CELL ') + (s % 16 + 1) + ': ' + (x ? x.label : 'empty')); });
         lit(b, 'is-now', s === at); if (!read) lit(b, 'is-shown', shows('CELL ' + s));
       });
     } };
@@ -352,7 +352,7 @@ views.dnb = c => {
     for (const x of [wave, gridBox, rollBox, switchBox]) if (x.inert !== busy()) x.inert = busy();
     if (!wave.hidden) paintWave();
     if (on) {
-      grid.paint(); const s = sl[D.sel()], t = s ? 'Slice ' + s.name + ', ' + s.label.toLowerCase() + ', goes in the cell you choose.' : ''; live(chosen, t, () => { chosen.textContent = t; });
+      grid.paint(); const s = sl[D.sel()], t = s ? 'SLICE ' + s.name + ', ' + s.label.toLowerCase() + ', goes in the cell you choose.' : ''; live(chosen, t, () => { chosen.textContent = t; });
       shown(pitch, v === 'half' || k.dnb === 'pitch'); if (!pitch.hidden) pitch.tell();
     }
     if (r) {

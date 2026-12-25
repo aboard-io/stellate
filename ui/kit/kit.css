@@ -1,5 +1,5 @@
-/* The shared components (ui/kit/kit.js). The look is raw.css's: flat, 1 px lines, no
-   radius. Sizes: a control is --btn-h; under a finger (coarse) it is 44, or 36 inside a dense row. */
+/* The shared components (ui/kit/kit.js), in the look of room.css: raised, round, in the page's letters.
+   Under a finger (coarse) a control is 44 high, or 36 inside a dense row. */
 .k-svg { display: block; flex: none; }
 .k-ico { display: inline-flex; flex: none; color: inherit; }
 .k-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -11,14 +11,11 @@
 .raw-modal:focus, .raw-modal:focus-visible { outline: none; box-shadow: none; }
 
 /* one of a few */
-.k-seg { display: inline-flex; flex-wrap: wrap; border: var(--b2); background: var(--surf); max-width: 100%; }
+.k-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; max-width: 100%; padding: 3px; border-radius: 12px; background: var(--pl-well); box-shadow: var(--sunk); }
 .k-seg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: calc(var(--btn-h) - 2px); padding: 0 9px; border: 0;
-  border-right: var(--b1); background: transparent; color: var(--ink); font: 700 var(--ctrl-fs) var(--mono); cursor: pointer; white-space: nowrap; }
-.k-seg-btn:last-child { border-right: 0; }
+  border-radius: 9px; background: transparent; color: var(--ink); font: 600 var(--ctrl-fs) var(--sans); cursor: pointer; white-space: nowrap; }
 .k-seg-btn:hover { background: var(--rec); }
-.k-seg-btn.active { background: var(--inv-bg); color: var(--inv-ink); }
-.k-seg.t-blue .k-seg-btn.active { background: var(--blue); color: #fff; }
-.k-seg.t-amber .k-seg-btn.active { background: var(--amber); color: #111; }
+.k-seg-btn.active { background: var(--up); box-shadow: var(--lift); color: var(--ink); }
 
 /* tools that belong together */
 .k-group { display: inline-flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -27,8 +24,8 @@
 
 /* folded */
 .k-more { min-width: 0; }
-.k-more-sum { display: inline-flex; align-items: center; gap: 6px; min-height: var(--btn-h); padding: 0 8px; border: var(--b2); background: var(--surf);
-  font: 700 var(--ctrl-fs) var(--mono); cursor: pointer; list-style: none; }
+.k-more-sum { display: inline-flex; align-items: center; gap: 6px; min-height: var(--btn-h); padding: 0 8px; border: 0; border-radius: var(--r); box-shadow: var(--lift); background: var(--up);
+  font: 600 var(--ctrl-fs) var(--sans); cursor: pointer; list-style: none; }
 .k-more-sum::-webkit-details-marker { display: none; }
 .k-more-sum::after { content: "▸"; }
 .k-more[open] > .k-more-sum::after { content: "▾"; }
@@ -36,37 +33,19 @@
 .k-more-body { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-end; padding: 8px 0; }
 
 /* steps in order */
-.k-steps { display: flex; margin: 0; padding: 0; list-style: none; min-width: 0; }
-.k-step { flex: 1 1 0; min-width: 0; border-bottom: 3px solid var(--line); }
-.k-step-btn { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 36px; padding: 0 8px; border: 0; background: none; color: var(--mut);
-  font: 700 var(--ctrl-fs) var(--mono); cursor: pointer; text-align: left; }
-.k-step-n { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1px solid currentColor; flex: none; }
-.k-step.done { border-color: var(--ink); } .k-step.done .k-step-btn { color: var(--ink); }
-.k-step.active { border-color: var(--blue); } .k-step.active .k-step-btn { color: var(--ink); }
-.k-step.active .k-step-n { background: var(--blue); border-color: var(--blue); color: #fff; }
-.k-step-btn:hover { background: var(--rec); }
 
 /* an effect: its icon on its family's colour */
 .k-fx { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
-.k-fx-tile { display: inline-grid; place-items: center; padding: 3px; background: var(--k-col, var(--ink)); color: #fff; --accent: #fff; --accent-in: var(--k-col, var(--ink)); flex: none; }
-.k-fx-name { font: 700 var(--ctrl-fs) var(--mono); }
-.k-fx-word { font: 400 11px var(--sans); color: var(--mut); }
+.k-fx-tile { display: inline-grid; place-items: center; padding: 3px; border-radius: 6px; background: var(--k-col, var(--ink)); color: #fff; --accent: #fff; --accent-in: var(--k-col, var(--ink)); flex: none; }
+.k-fx-name { font: 600 var(--ctrl-fs) var(--sans); }
+.k-fx-word { font: 400 12px var(--sans); color: var(--mut); }
 
 .k-empty { display: grid; justify-items: center; align-content: center; gap: 10px; padding: 28px 16px; min-height: 140px; text-align: center; }
 .k-empty-txt { margin: 0; font: 400 13px/1.45 var(--sans); color: var(--mut); max-width: 44ch; }
-.k-error { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 9px 12px; border: var(--b2); border-left: 6px solid var(--red); background: var(--surf); }
 
 @media (pointer: coarse) {
-  .k-seg-btn, .k-more-sum, .k-step-btn { min-height: 44px; }
-}
-@media (max-width: 600px) {
-  .k-step-lbl { display: none; } .k-step.active .k-step-lbl { display: inline; } .k-step.active { flex-grow: 3; }
-  .k-step-btn { justify-content: center; padding: 0 4px; }
+  .k-seg-btn, .k-more-sum { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
-
-/* words on the bright fills: ink, where white fails 4.5:1 (green, amber, orange, cyan) */
-.p-btn.active.t-green, .p-btn.t-green.playing, .p-btn.primary.t-green { color: #111; }
-.p-btn.active.t-red { background: #C71C18; color: #fff; }

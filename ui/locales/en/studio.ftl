@@ -1041,7 +1041,7 @@ host-error-at-line = Line { $line }: { $error }
 io-active = Active
 io-add-bus = Add bus
 io-arm = Arm
-io-arm-2 = ARM
+io-arm-2 = Arm
 # Tracks that will be recorded.
 io-armed-tracks = Armed Tracks
 io-audio-input = Audio Input { $index }
@@ -1115,7 +1115,7 @@ io-no-external-midi-ports-detected-yet = No external MIDI ports detected yet. Co
 io-none = None
 io-not-calibrated = Not calibrated
 io-offset-ms = Offset { -ms }
-io-out = OUT
+io-out = Out
 io-out-number = Out { $index }
 io-output = Output
 io-output-bus = Output Bus
@@ -1853,7 +1853,7 @@ rooms-harmony = Chords
 rooms-io = I/O Patchbay
 rooms-is-not-here-yet = { $name } is not here yet
 rooms-learn = Learn
-rooms-neuron = NEURON
+rooms-neuron = Neuron
 rooms-recording = Recording
 rooms-remix = Remix
 rooms-score = Score
@@ -3185,17 +3185,16 @@ studio-labs-a-folded-wave-through-a-low = A folded wave through a low-pass gate.
 studio-labs-a-ladder-filter-and-quick-envelopes = A ladder filter and quick envelopes: basses and leads.
 studio-labs-a-loop-of-tape-strung-over = A loop of tape strung over bark, past a magnet and four heads. It wears a little every lap.
 studio-labs-a-stack-of-detuned-saws-under = A stack of detuned saws under a break.
-studio-labs-acid-box = ACID BOX
+studio-labs-acid-box = Acid box
 studio-labs-across-pan-front-louder = Across: pan. Front: louder
-studio-labs-add-ball = ADD BALL
-studio-labs-add-to-track = ADD TO TRACK
-studio-labs-add-to-video = ADD TO VIDEO
+studio-labs-add-ball = Add ball
+studio-labs-add-to-track = Add to track
+studio-labs-add-to-video = Add to video
 studio-labs-adds-the-bass-keys-and-lead = Adds the bass, keys and lead to the song as a pattern
 studio-labs-adds-the-route-to-the-song = Adds the route to the song as a pattern of chords
 studio-labs-adds-these-effects-to-the-chosen = Adds these effects to the chosen track
-studio-labs-all-studios = ALL STUDIOS
 studio-labs-an-8-bit-studio-of-its = An 8-bit studio of its own: a chip, FM, a voice that says what you type, and drums.
-studio-labs-back-one = BACK ONE
+studio-labs-back-one = Back one
 # How many balls there are, of the most there can be.
 studio-labs-balls-of = { $count } of { $most }
 # $notes is a list of note names. Space is the space bar.
@@ -3215,78 +3214,75 @@ studio-labs-beats-there-and-back = { $count ->
     [one] { $count } beat there and back
    *[other] { $count } beats there and back
     }
-studio-labs-blue-jazz = BLUE JAZZ
+studio-labs-blue-jazz = Blue jazz
 studio-labs-brush = Brush
-studio-labs-buchla-100 = BUCHLA 100
-studio-labs-cabinet-55-drone = CABINET 55 DRONE
+studio-labs-buchla-100 = Buchla 100
+studio-labs-cabinet-55-drone = Cabinet 55 drone
 studio-labs-cells-that-live-by-a-rule = Cells that live by a rule, played as notes: Life, and fifty more.
 studio-labs-chord = Chord
-studio-labs-chord-harp = CHORD HARP
+studio-labs-chord-harp = Chord harp
 studio-labs-chords = Chords
 studio-labs-chords-as-stations-ride-a-line = Chords as stations: ride a line, or make a route of your own.
 # Takes everything out of the picture, the garden or the route.
-studio-labs-clear = CLEAR
+studio-labs-clear = Clear
 studio-labs-colour = Colour
 studio-labs-colours = Colours
-studio-labs-coral-film = CORAL FILM
+studio-labs-coral-film = Coral film
 studio-labs-crackle-and-a-hard-edge = Crackle and a hard edge.
 studio-labs-cut-and-splice-sounds-on-three = Cut and splice sounds on three variable-speed decks. Mix a cue.
-studio-labs-digital = DIGITAL
+studio-labs-digital = Digital
 # What makes a track sound old: a gramophone record.
-studio-labs-disc = DISC
-studio-labs-dnb-rig = DNB RIG
+studio-labs-disc = Disc
+studio-labs-dnb-rig = DnB rig
 studio-labs-drag-across-the-strings-to-strum = Drag across the strings to strum.
 studio-labs-draw-a-score-play-a-bank = Draw a score, play a bank of partials and set discs turning in different rhythms.
-studio-labs-drone-lab = DRONE LAB
+studio-labs-drone-lab = Drone Lab
 studio-labs-each-track-stands-here-once-the = Each track stands here once the song has one.
-studio-labs-east-coast = EAST COAST
-studio-labs-every-lab-play-studio-and-rack = Every lab, play studio and rack.
+studio-labs-east-coast = East Coast
 studio-labs-every-ring-another-count = Every ring another count
 studio-labs-few-bits-the-wave-in-steps = Few bits: the wave in steps.
 # Paints the whole picture in one colour.
-studio-labs-fill = FILL
-studio-labs-film = FILM
-studio-labs-film-lab = FILM LAB
+studio-labs-fill = Fill
+studio-labs-film = Film
+studio-labs-film-lab = Film Lab
 studio-labs-find-a-picture = Find a picture
 studio-labs-four-held-voices-twelve-lfos-a = Four held voices, twelve LFOs, a circle of feedback and two trays of inserts, joined by dragging.
 studio-labs-four-rings-of-different-lengths-turning = Four rings of different lengths turning round one chord.
-studio-labs-full-screen = FULL SCREEN
+studio-labs-full-screen = Full screen
 # $weather is the time of day: dawn. $plants is a list of studio-labs-garden-plant.
 studio-labs-garden = Garden, { $weather }. { $plants }. The arrow keys move, Space plants
 studio-labs-garden-empty = Garden, { $weather }. Nothing planted. The arrow keys move, Space plants
 # What is planted, a stone or a reed, and the note it plays.
 studio-labs-garden-plant = { $kind } { $note }
-studio-labs-garden-pocket = GARDEN & POCKET
+studio-labs-garden-pocket = Garden & pocket
 studio-labs-gives-the-chosen-track-this-cutoff = Gives the chosen track this cutoff and resonance
-studio-labs-glitch-lab = GLITCH LAB
-studio-labs-gold-pop = GOLD POP
+studio-labs-glitch-lab = Glitch Lab
+studio-labs-gold-pop = Gold pop
 studio-labs-grain-then-the-top-taken-off = Grain, then the top taken off.
-studio-labs-graphical-sound = GRAPHICAL SOUND
-studio-labs-gravity-pendulum = GRAVITY & PENDULUM
-studio-labs-green-lift = GREEN LIFT
+studio-labs-graphical-sound = Graphical sound
+studio-labs-gravity-pendulum = Gravity & pendulum
+studio-labs-green-lift = Green lift
 studio-labs-hand-drawn-1970-moog-model-d = Hand-drawn 1970 Moog Model D mono synth: 3 oscillators, 24dB ladder filter, overload feedback loop, wheels & playable sketched keys.
 studio-labs-hand-drawn-west-coast-quadraphonic-modular = Hand-drawn West Coast quadraphonic modular synth: 12-input dual mixer, 4x5 spatial distributor, quad voltage source & live color signal flow.
-studio-labs-harmonic-subway = HARMONIC SUBWAY
+studio-labs-harmonic-subway = Harmonic Subway
 studio-labs-harp-strings = Harp strings
 studio-labs-hold-a-chord-and-sweep-across = Hold a chord and sweep across the strings to record a pattern.
 studio-labs-in-steps = In steps
-studio-labs-keep-in-song = KEEP IN SONG
-# A heading: rooms to try things in.
-studio-labs-labs = LABS
-studio-labs-lifelab = LIFELAB
+studio-labs-keep-in-song = Keep in song
+studio-labs-lifelab = LifeLab
 # A line of an underground railway.
 studio-labs-line = Line
 studio-labs-loss-is-on = { $name } is on the chosen track. Undo takes it off
 studio-labs-make-a-track-sound-old = Make a track sound old
 studio-labs-make-a-track-sound-old-or = Make a track sound old, or open a modular rack.
-studio-labs-model-d-sketch = MODEL D SKETCH
+studio-labs-model-d-sketch = Model D sketch
 studio-labs-next-ball = Next ball
 studio-labs-no-picture-has-that-in-its = No picture has that in its name.
 # How many notes sound in one turn of a ring.
 studio-labs-notes = Notes
 studio-labs-one-saw-a-filter-near-singing = One saw, a filter near singing, and accents.
 studio-labs-open-its-script = Open its script
-studio-labs-open-rack = OPEN RACK
+studio-labs-open-rack = Open rack
 studio-labs-open-the-script-of = Open the script of { $name }
 studio-labs-opens-the-rack-as-a-script = Opens the rack as a script
 # How long a pendulum takes, and the note it plays.
@@ -3305,7 +3301,6 @@ studio-labs-picture = Picture
 studio-labs-picture-now = { $name }, { $palette } colours. The arrow keys move its centre
 studio-labs-plant-notes-for-fireflies-to-find = Plant notes for fireflies to find, or play a harp and four chords.
 studio-labs-play-a-scene-through-two-heads = Play a scene through two heads on the Tape Table. Mix the worn pictures and keep a clip.
-studio-labs-play-studios = PLAY STUDIOS
 studio-labs-play-twelve-touch-plates-or-patch = Play twelve touch plates or patch a sequencer into a pair of oscillators.
 # A player on a stage. $pan is C, L20 or R20: the middle, the left or the right.
 studio-labs-player = { $name }, pan { $pan }, level { $level } percent
@@ -3315,7 +3310,7 @@ studio-labs-puts-the-painting-on-the-video = Puts the painting on the video trac
 studio-labs-puts-the-picture-as-it-is = Puts the picture as it is now on the video track
 studio-labs-knock-on-berts-door = Knock on Bert’s door. Nell plays it back over the hill. Move the rabbits to change the echo.
 studio-labs-racks = Racks
-studio-labs-radiophonic-workshop = RADIOPHONIC WORKSHOP
+studio-labs-radiophonic-workshop = Radiophonic workshop
 studio-labs-reading-the-list-of-pictures = Reading the list of pictures.
 # A ring of $steps steps, $hits of which sound.
 studio-labs-ring = { $name } { $hits ->
@@ -3326,48 +3321,47 @@ studio-labs-ring-off = { $name } off
 # $rings is a list of studio-labs-ring and studio-labs-ring-off. $chord is the name of a chord.
 studio-labs-rings = Rings round the chord { $chord }: { $rings }. Space changes the chord
 # The sound of a room.
-studio-labs-room = ROOM
+studio-labs-room = Room
 studio-labs-rounded-and-duller = Rounded and duller.
 studio-labs-route = Route
-studio-labs-save-png = SAVE PNG
+studio-labs-save-png = Save PNG
 studio-labs-scratch-two-strips-of-film-slip = Scratch two strips of film, slip their registration and make a contact print.
 # Opens the text the rack is made of.
-studio-labs-script = SCRIPT
+studio-labs-script = Script
 # A heading over the knobs that bend a picture.
 studio-labs-shape = Shape
-studio-labs-shuffle = SHUFFLE
+studio-labs-shuffle = Shuffle
 studio-labs-silences-it-or-lets-it-play = Silences it, or lets it play
-studio-labs-solar-system = SOLAR SYSTEM
+studio-labs-solar-system = Solar system
 studio-labs-stage-the-arrow-keys-move-a = Stage. The arrow keys move a player: across for pan, up for quieter
-studio-labs-start-over = START OVER
+studio-labs-start-over = Start over
 studio-labs-stations = Stations
 studio-labs-stellate-85 = STELLATE 85
-studio-labs-straighten = STRAIGHTEN
+studio-labs-straighten = Straighten
 # A string of a harp, by its note.
 studio-labs-string = String { $note }
-studio-labs-synthbook = SYNTHBOOK
-studio-labs-tape = TAPE
-studio-labs-tape-and-racks = TAPE AND RACKS
+studio-labs-synthbook = Synthbook
+studio-labs-tape = Tape
 studio-labs-a-very-long-goodnight = A very long goodnight
-studio-labs-tape-racks = TAPE & RACKS
-studio-labs-tape-table = TAPE TABLE
+studio-labs-tape-racks = Tape & racks
+studio-labs-tape-table = Tape Table
 studio-labs-tear-rows-freeze-blocks-and-smear = Tear rows, freeze blocks and smear a picture into the next scene.
 studio-labs-ten-moving-pictures-to-shape-a = Ten moving pictures to shape, a pixel painter, and the scripted pictures, for the video track.
-studio-labs-the-bandstand = THE BANDSTAND
+studio-labs-the-bandstand = The Bandstand
 studio-labs-three-oscillators-and-pink-noise-through = Three oscillators and pink noise through a bank of fixed filters.
 # What is planted with a press.
 studio-labs-tool = Tool
 studio-labs-two-banks-of-filters-a-drone = Two banks of filters: a drone that talks.
-studio-labs-undo = UNDO
-studio-labs-use-its-filter = USE ITS FILTER
-studio-labs-videotape-lab = VIDEOTAPE LAB
-studio-labs-visual-lab = VISUAL LAB
+studio-labs-undo = Undo
+studio-labs-use-its-filter = Use its filter
+studio-labs-videotape-lab = Videotape Lab
+studio-labs-visual-lab = Visual Lab
 # Plays the picture called $name.
 studio-labs-watch = Watch { $name }
 studio-labs-weather = Weather
-studio-labs-west-200 = WEST 200
-studio-labs-west-distributor = WEST DISTRIBUTOR
-studio-labs-west-vocoder = WEST VOCODER
+studio-labs-west-200 = West 200
+studio-labs-west-distributor = West Distributor
+studio-labs-west-vocoder = West vocoder
 studio-labs-which-swing = Which swing
 studio-labs-whole-picture = Whole picture
 studio-labs-your-tracks-on-a-stage-left = Your tracks on a stage: left and right is pan, front and back is level.
@@ -3383,7 +3377,7 @@ loop-studio-an-empty-section-after-this-one = An empty section after this one
 # Goes back to the studio called $name.
 loop-studio-back-to = Back to { $name }
 loop-studio-beats = Beats
-loop-studio-bpm = BPM
+loop-studio-bpm = bpm
 loop-studio-bringing-the-recordings-over = Bringing the recordings over
 # Records the song into this loop.
 loop-studio-capture = Capture
@@ -4392,7 +4386,7 @@ goodnight-quiet-505-bert = It'll expect an answer.
 ## Drone lab
 
 drone-lab-adds-the-drone-to-the-song = Adds the drone to the song as a track, with the lab as its instrument
-drone-lab-amount = AMOUNT
+drone-lab-amount = Amount
 drone-lab-drag-a-voice-to-another-pitch = Drag a voice to another pitch
 drone-lab-drag-across = Drag across
 drone-lab-drag-from-one-circle-to-another = Drag from one circle to another, or tap one and then the other. Drag a number to set how much.
@@ -4402,28 +4396,28 @@ drone-lab-drag-it-onto-anything-with-a = Drag it onto anything with a knob
 drone-lab-drag-to-where-it-goes-or = Drag to where it goes, or tap it and then the place
 drone-lab-each-voice-hears-every-lfo-this = Each voice hears every LFO this far after the voice before it
 # Nothing is kept here.
-drone-lab-empty = EMPTY
+drone-lab-empty = Empty
 drone-lab-feedback-circle = Feedback circle
 drone-lab-feedback-of = { $name }, feedback
-drone-lab-filter-bank = FILTER BANK
-drone-lab-final-mix = FINAL MIX
+drone-lab-filter-bank = Filter bank
+drone-lab-final-mix = Final mix
 # Effects that every voice goes through.
-drone-lab-for-all = FOR ALL
-drone-lab-from-behind = FROM BEHIND
+drone-lab-for-all = For all
+drone-lab-from-behind = From behind
 # A line that carries sound from one thing to another.
 drone-lab-from-to = { $from } to { $to }
 # How long a note takes to reach another.
-drone-lab-glide = GLIDE
+drone-lab-glide = Glide
 # The move that was stopped goes on.
 drone-lab-go-on = GO ON
 # Other names for the same chord in another tuning.
-drone-lab-hear-it-as = HEAR IT AS
+drone-lab-hear-it-as = Hear it as
 drone-lab-heard-on = Heard on
 # Stops a move from one sound to another where it is.
-drone-lab-hold = HOLD
+drone-lab-hold = Hold
 drone-lab-in-orbit = In orbit
 drone-lab-in-orbit-or-where-its-pan = In orbit, or where its pan puts it
-drone-lab-keep-in-song = KEEP IN SONG
+drone-lab-keep-in-song = Keep in song
 # $slot is A, B, C or D.
 drone-lab-keeps-the-sound = Keeps the sound as it is now as { $slot }
 drone-lab-knob-tip = { $name }. Drag up or down; tap to see it large or take it away
@@ -4433,29 +4427,29 @@ drone-lab-lfo-number = LFO { $index }
 # LFO is a slow wave that moves a control. $shape is the name of the wave: SINE, SAW.
 drone-lab-lfo-shape = LFO { $index }: { $shape }
 drone-lab-lfos = LFOs
-drone-lab-lfos-caps = LFOS
+drone-lab-lfos-caps = LFOs
 # Followed by the controls that a slow wave moves.
-drone-lab-moves = MOVES
+drone-lab-moves = Moves
 drone-lab-name = Name
-drone-lab-name-caps = NAME
-drone-lab-noise-colour = NOISE COLOUR
+drone-lab-name-caps = Name
+drone-lab-noise-colour = Noise colour
 # The note the drone stands on.
 drone-lab-note = Note
 drone-lab-nothing-comes-in = nothing comes in
 drone-lab-octave = Octave
-drone-lab-open-as-a-new-song = OPEN AS A NEW SONG
+drone-lab-open-as-a-new-song = Open as a new song
 drone-lab-panned = Panned
 # The holes of a wheel that say when a voice sounds.
 drone-lab-pegs-of-voice = Pegs of voice { $index }
 # Where a voice stands round your head.
-drone-lab-place-number = PLACE { $index }
-drone-lab-play-drone = PLAY DRONE
+drone-lab-place-number = Place { $index }
+drone-lab-play-drone = Play drone
 drone-lab-saved-by-you = Saved by you
 # The voice does not go round your head.
-drone-lab-still = STILL
+drone-lab-still = Still
 drone-lab-tap-a-number-to-send-that = Tap a number to send that voice round your head
 drone-lab-tap-then-tap-a-control = Tap, then tap a control
-drone-lab-tempo = TEMPO
+drone-lab-tempo = Tempo
 # The move from one kept sound to another.
 drone-lab-the-move = The move
 drone-lab-the-pitches-of-the-tuning-two = The pitches of the tuning, two octaves under the root to three over it, and the four voices among them
@@ -4464,16 +4458,16 @@ drone-lab-the-voices-round-your-head-from = The voices round your head, from abo
 # Thousands of hertz on the edge of a small picture: 1k, 10k. Keep it as short as this.
 drone-lab-thousands = { $value }k
 # How long a move, a wave or an echo takes.
-drone-lab-time = TIME
+drone-lab-time = Time
 # A handle to drag on the picture. $name says what it changes.
 drone-lab-voice-grip = Voice { $index }, { $name }
 # One of the four held sounds of the drone.
 drone-lab-voice-number = Voice { $index }
-drone-lab-voice-to-voice = VOICE TO VOICE
+drone-lab-voice-to-voice = Voice to voice
 # The wave of one of the four held sounds.
 drone-lab-voice-wave = Voice { $index } wave
 # How long any change of the sound takes.
-drone-lab-weight = WEIGHT
+drone-lab-weight = Weight
 # The sounds a person kept.
 drone-lab-yours = Yours
 
@@ -4658,69 +4652,67 @@ control-cube-hint = Drag the point. Past the sheet’s edge, the sheet comes too
 control-menu = Menu
 # One letter on a rail beside a cube: the third direction.
 control-z = Z
-# $choice is what is chosen now.
-hw-controls-click-to-cycle = { $choice } (click to cycle)
 # Read aloud for the field where the number of a knob is typed.
 hw-controls-value-of = { $name } value
 
 ## The shelf
 
 # How a recording was made to sound old. $name is what aged it, as TAPE.
-sys-aging = { $name } AGING
+sys-aging = { $name } aging
 sys-modules-analog-desk-coloration-soft-transformer-drive = Analog desk coloration & soft transformer drive.
 sys-modules-arrange-verses-choruses-bridges-and-energy = Arrange verses, choruses, bridges, and energy arcs.
 sys-modules-broken-syncopated-808-beats-and-robotic = Broken syncopated 808 beats and robotic FM arpeggios.
-sys-modules-build-a-chord = BUILD A CHORD
+sys-modules-build-a-chord = Build a chord
 sys-modules-build-intervals-triads-inversions-and-sevenths = Build intervals, triads, inversions and sevenths by hand and ear.
 sys-modules-choose-a-case-put-modules-in = Choose a case, put modules in it, patch them with cords, and play it from a track. Fifty modules, and your own in SPL.
 sys-modules-choose-a-genre-and-write-a = Choose a genre and write a melody, chords, bass and contrasting sections.
-sys-modules-chords-studio = CHORDS STUDIO
-sys-modules-circle-of-fifths-tonnetz = CIRCLE OF FIFTHS & TONNETZ
+sys-modules-chords-studio = Chords studio
+sys-modules-circle-of-fifths-tonnetz = Circle of fifths & Tonnetz
 sys-modules-click-to-filter-and-audition-wav = Click to filter and audition WAV samples from this CD.
-sys-modules-digital = DIGITAL
+sys-modules-digital = Digital
 # A way to make a recording sound old: a gramophone record.
-sys-modules-disc = DISC
+sys-modules-disc = Disc
 sys-modules-drifting-chorus-modulation-tape-wobble = Drifting chorus modulation & tape wobble.
-sys-modules-ear-lab = EAR LAB
+sys-modules-ear-lab = Ear lab
 sys-modules-early-12-bit-sampler-grit-aliasing = Early 12-bit sampler grit, aliasing & punchy crunch.
-sys-modules-eurorack = EURORACK
+sys-modules-eurorack = Eurorack
 sys-modules-fast-chopped-breaks-over-rolling-sub = Fast chopped breaks over rolling sub and reese bass.
 # A way to make a recording sound old: the sound track of a film.
-sys-modules-film = FILM
+sys-modules-film = Film
 sys-modules-four-on-the-floor-kick-off = Four-on-the-floor kick, off-beat hats, warm minor 7th stabs.
 sys-modules-gated-snare-arpeggiated-analog-bass-bright = Gated snare, arpeggiated analog bass, bright nostalgic leads.
 sys-modules-hands-on-diatonic-chord-room-with = Hands-on diatonic chord room with progression playback.
 sys-modules-hypnotic-warehouse-pulse-industrial-textures-driving = Hypnotic warehouse pulse, industrial textures, driving rumble.
 sys-modules-interactive-lessons-with-live-keyboard-grid = Interactive lessons with live keyboard/grid checks and model answers.
 # The name of a machine of four loops that wear out.
-sys-modules-loss = LOSS
-sys-modules-machines = MACHINES
+sys-modules-loss = Loss
+sys-modules-machines = Machines
 # A way to make a recording sound old: its pitch wavers.
-sys-modules-motion = MOTION
+sys-modules-motion = Motion
 sys-modules-natural-studio-ambience-acoustic-air = Natural studio ambience & acoustic air.
 sys-modules-one-drop-space-skank-chords-long = One-drop space, skank chords, long tape echo throws.
 sys-modules-open-the-full-circle-of-fifths = Open the full Circle of Fifths, Tonnetz lattice, and voice-leading editor.
 sys-modules-optical-soundtrack-compression-flutter-nostalgic-grain = Optical soundtrack compression, flutter & nostalgic grain.
-sys-modules-piano-sight-reading = PIANO SIGHT-READING
+sys-modules-piano-sight-reading = Piano sight-reading
 sys-modules-practise-piano-with-midi-at-1 = Practise piano with MIDI at 1 bpm up to performance tempo.
-sys-modules-read-music = READ MUSIC
+sys-modules-read-music = Read music
 sys-modules-read-treble-and-bass-clefs-rhythm = Read treble and bass clefs, rhythm, rests, accidentals and chords.
 sys-modules-record-a-song-into-four-loops = Record a song into four loops and listen as each copy changes.
 # The sound of a room, added to a recording.
-sys-modules-room = ROOM
+sys-modules-room = Room
 sys-modules-slow-evolving-pads-long-reverb-tails = Slow evolving pads, long reverb tails, sparse harmonic drift.
-sys-modules-song-form-studio = SONG FORM STUDIO
+sys-modules-song-form-studio = Song form studio
 sys-modules-squelchy-resonant-303-bassline-twisting-over = Squelchy resonant 303 bassline twisting over punchy drums.
 sys-modules-swing-ride-cymbal-walking-bass-extended = Swing ride cymbal, walking bass, extended 9th/13th voicings.
 sys-modules-swung-breakbeat-deep-sub-bass-dusty = Swung breakbeat, deep sub bass, dusty jazz tine EP chords.
 # A way to make a recording sound old.
-sys-modules-tape = TAPE
+sys-modules-tape = Tape
 sys-modules-tight-syncopated-snare-slap-bass-pocket = Tight syncopated snare, slap bass pocket, brass stabs.
 sys-modules-train-intervals-triads-and-chord-progressions = Train intervals, triads, and chord progressions by ear.
 sys-modules-vinyl-crackle-warm-bass-contour-subtle = Vinyl crackle, warm bass contour & subtle surface noise.
 sys-modules-warm-saturation-wow-flutter-gentle-high = Warm saturation, wow/flutter, gentle high roll-off & hiss.
 sys-modules-warm-tape-wow-soft-dusty-drums = Warm tape wow, soft dusty drums, relaxed seventh chords.
-sys-modules-write-my-first-song = WRITE MY FIRST SONG
+sys-modules-write-my-first-song = Write my first song
 # $what says which pieces the book has.
 sys-practise-own-speed = { $what } · Practise at your own speed with a MIDI keyboard.
 # $family is the kind of music, as HOUSE.
@@ -4765,19 +4757,56 @@ studio-runner-resonant-303-bassline-twisting-over-punchy = Resonant 303 bassline
 studio-runner-swung-golden-era-break-with-dusty = Swung golden-era break with dusty minor jazz chords
 studio-runner-syncopated-808-rhythms-with-icy-machine = Syncopated 808 rhythms with icy machine arpeggios
 studio-runner-this-studio-opens-as-shipped-without = This studio opens as shipped, without your edits
+studio-runner-add-and-play = Add and play
+studio-runner-add-and-play-tip = Put it on the track and play the song
+studio-runner-add-to-track = Add to the track
+studio-runner-add-to-track-tip = Put it in the first free effect slot of the track you are on
+studio-runner-back = Back
+studio-runner-building = Building…
+studio-runner-could-not-read = { $error }. The studio works without what could not be read.
+studio-runner-cutoff = Cutoff
+studio-runner-done = Done
+studio-runner-drive = Drive
+studio-runner-drop = Drop
+studio-runner-how-the-sound-goes = How the sound goes
+# (Those of a piano)
+studio-runner-keys = Keys
+studio-runner-level-of = { $name } level
+studio-runner-next = Next
+studio-runner-notes = { $n ->
+    [one] { $n } note
+   *[other] { $n } notes
+}
+studio-runner-open-the-song = Open the song
+studio-runner-open-the-song-tip = It takes the place of yours. Undo brings yours back
+studio-runner-opening = Opening { $name }…
+studio-runner-play = Play
+studio-runner-press-to-add-a-point = Press to add a point. Drag one to move it.
+studio-runner-resonance = Resonance
+studio-runner-script = Script
+studio-runner-space = Space
+studio-runner-step-of = Step { $n } of { $all }
+studio-runner-stop = Stop
+studio-runner-swell = Swell
+# (Of the song, by its number)
+studio-runner-track = Track { $n }
+studio-runner-tracks = { $n ->
+    [one] { $n } track
+   *[other] { $n } tracks
+}
 
 ## Life lab
 
 life-lab-a-new-picture-each-time-the = A new picture each time the grid comes round
 life-lab-a-pattern-with-a-life-sub = A pattern with a LIFE Sub in it: it goes on growing in the song
 # A new picture each time the grid has been played through.
-life-lab-every-time-round = EVERY TIME ROUND
+life-lab-every-time-round = Every time round
 # Shows the next picture of cells that live and die.
-life-lab-grow = GROW
+life-lab-grow = Grow
 # A Sub is a part of a pattern that changes each time it plays.
-life-lab-keep-as-sub = KEEP AS SUB
+life-lab-keep-as-sub = Keep as sub
 # Puts the picture into the song as a pattern of notes.
-life-lab-keep-notes = KEEP NOTES
+life-lab-keep-notes = Keep notes
 life-lab-picture = Picture { $index }
 life-lab-the-next-picture = The next picture
 life-lab-this-picture-as-a-pattern-of = This picture as a pattern of ordinary notes

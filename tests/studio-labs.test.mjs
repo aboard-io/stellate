@@ -44,7 +44,7 @@ const SL = loadStudioLabs();
 
 test('APPS catalog includes all expected studios and experimental labs', () => {
   const ids = SL.APPS.map(a => a.id);
-  for (const need of ['gallery', 'drone', 'visuals', 'solar', 'life', 'gravity', 'garden', 'subway', 'bandstand', 'racks']) {
+  for (const need of ['drone', 'visuals', 'solar', 'life', 'gravity', 'garden', 'subway', 'bandstand', 'racks']) {
     assert.ok(ids.includes(need), `missing app ${need}`);
   }
 });

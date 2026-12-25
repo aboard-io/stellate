@@ -376,9 +376,10 @@ function analyzeFrame(data, bpm = 120, opts = {}) {
   return info;
 }
 
+const FACE = '"Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
 function drawTag(g, x, y, text, color, bg, align = 'left') {
   g.save();
-  g.font = '700 9px ui-monospace, SFMono-Regular, Menlo, monospace';
+  g.font = '700 11px ' + FACE;
   g.textBaseline = 'top';
   g.textAlign = align;
   const tw = g.measureText(text).width;
@@ -386,7 +387,7 @@ function drawTag(g, x, y, text, color, bg, align = 'left') {
   const bx = align === 'right' ? x - tw - padX * 2 : (align === 'center' ? x - tw * 0.5 - padX : x);
   if (bg) {
     g.fillStyle = bg;
-    g.fillRect(bx, y, tw + padX * 2, 12);
+    g.fillRect(bx, y, tw + padX * 2, 14);
   }
   g.fillStyle = color;
   g.fillText(text, align === 'right' ? x - padX : (align === 'center' ? x : x + padX), y + 1.5);
@@ -435,7 +436,7 @@ function drawWaveform(g, rect, data, info, pal, compact) {
   g.stroke();
 
   if (!compact) {
-    g.font = '600 9px ui-monospace, SFMono-Regular, Menlo, monospace';
+    g.font = '600 11px ' + FACE;
     g.fillStyle = pal.muted;
     g.textBaseline = 'middle';
     g.fillText(msg('scope-full-level'), x + 4, midY - ampY + 6);
@@ -572,7 +573,7 @@ function drawSpectrum(g, rect, data, info, pal, compact, asBackdrop) {
     g.stroke();
 
     if (!compact) {
-      g.font = '600 9px ui-monospace, SFMono-Regular, Menlo, monospace';
+      g.font = '600 11px ' + FACE;
       g.fillStyle = pal.muted;
       g.textBaseline = 'bottom';
       for (const f of ticks) {
@@ -687,7 +688,7 @@ function drawGoniometer(g, rect, data, info, pal, compact) {
   g.lineTo(cx, cy + rad);
   g.stroke();
 
-  g.font = '700 ' + (compact ? '8' : '9') + 'px ui-monospace, SFMono-Regular, Menlo, monospace';
+  g.font = '700 11px ' + FACE;
   g.fillStyle = pal.muted;
   g.textBaseline = 'middle';
   g.textAlign = 'center';
@@ -735,7 +736,7 @@ function drawGoniometer(g, rect, data, info, pal, compact) {
   g.fillRect(midX - 0.5, barY - 1, 1, barH + 2);
 
   if (!compact) {
-    g.font = '600 8px ui-monospace, SFMono-Regular, Menlo, monospace';
+    g.font = '600 11px ' + FACE;
     g.fillStyle = pal.muted;
     g.textBaseline = 'top';
     g.textAlign = 'left';
@@ -764,9 +765,9 @@ function drawQuad(g, w, h, data, info, pal) {
   drawSpectrum(g, { x: 0, y: splitY, w: splitX, h: h - splitY }, data, info, pal, false, false);
   drawGoniometer(g, { x: splitX, y: 0, w: w - splitX, h }, data, info, pal, false);
 
-  drawTag(g, 4, 3, 'WAVE · ' + state.channel.toUpperCase(), pal.muted, pal.tagBg, 'left');
-  drawTag(g, 4, splitY + 3, 'SPECTRUM · LOG', pal.muted, pal.tagBg, 'left');
-  drawTag(g, splitX + 4, 3, 'STEREO X-Y', pal.muted, pal.tagBg, 'left');
+  drawTag(g, 4, 3, 'Wave · ' + state.channel, pal.muted, pal.tagBg, 'left');
+  drawTag(g, 4, splitY + 3, 'Spectrum', pal.muted, pal.tagBg, 'left');
+  drawTag(g, splitX + 4, 3, 'Stereo', pal.muted, pal.tagBg, 'left');
 }
 
 function drawHoverCrosshair(g, w, h, info, pal, mode) {
@@ -863,7 +864,7 @@ function render(cvs, data, opts = {}) {
       const pitchTxt = info.note + ' ' + Math.round(info.freqHz) + 'Hz';
       drawTag(g, 2, 2, pitchTxt, pal.text, pal.tagBg, 'left');
     } else if (state.hold) {
-      drawTag(g, 2, 2, 'HOLD', pal.warn, pal.tagBg, 'left');
+      drawTag(g, 2, 2, 'Hold', pal.warn, pal.tagBg, 'left');
     }
     const rightTxt = info.clipLit
       ? 'CLIP'

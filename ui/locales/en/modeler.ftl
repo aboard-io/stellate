@@ -315,8 +315,8 @@ model-pictures-lfo = LFO
 model-pictures-microphones = Microphones
 # Heading over the settings of how an instrument is played.
 model-pictures-playing = Playing
-model-pictures-reset = RESET
-model-pictures-swap-l-and-r = SWAP L AND R
+model-pictures-reset = Reset
+model-pictures-swap-l-and-r = Swap L and R
 model-pictures-this-one-is-heard-through-a = This one is heard through a speaker, so that is what they stand in front of.
 # On the ruler of a drawing. $value is a number of centimetres.
 unit-centimetres-short = { $value } cm

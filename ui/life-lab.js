@@ -39,7 +39,7 @@ function mount(container, host) {
   let was = '';
   const tell = P.changed = () => {
     if (!page) return; if (P.on && !board.isConnected) return void setTimeout(stop, 0);
-    play.set(P.on ? 'STOP GRID' : 'PLAY GRID', P.on ? 'stop' : 'play', P.on); auto.set('EVERY TIME ROUND', 'loop', !!state().auto); count.textContent = msg('life-lab-picture',{index:P.gen() + 1});
+    play.set(P.on ? 'Stop grid' : 'Play grid', P.on ? 'stop' : 'play', P.on); auto.set('Every time round', 'loop', !!state().auto); count.textContent = msg('life-lab-picture',{index:P.gen() + 1});
     const g = grid(), now = g.keys.join(); if (now !== was) { was = now; names.replaceChildren(...g.keys.slice().reverse().map(n => h('span', null, K.noteName(n)))); }
     for (const p of Object.values(panels)) p.set(); if (!board.busy()) board.draw();
   };
