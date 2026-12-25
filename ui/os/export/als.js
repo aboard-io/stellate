@@ -366,7 +366,7 @@ const DONOR_TRACK = {
 
    He is right twice, and the second half is the interesting one. The table
    above is keyed on the CHAIR — lead, pad, bass — so a jazz guitar, a solo
-   voice and a Rhodes all landed on the same two devices, and the exporter had
+   voice and an electric piano all landed on the same two devices, and the exporter had
    the instrument the whole time: export/score.js has put `instr` on every lane
    since the fold was written, off `plan.cast()`. It was simply never read.
    That is this repo's most familiar bug (docs: "declared but never arriving"),

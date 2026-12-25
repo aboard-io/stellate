@@ -493,13 +493,14 @@ function testEffectFace() {
   face.mount({ append() {} });
   face.tick();
   assert.equal(active, 1);
-  assert.equal(labels[labels.length - 4], 'Live —');
+  assert.ok(labels.splice(0).includes('plugin-live-none'));
   deliver({ live: true, in: [-30, -60], out: [-45, -60] });
   face.tick();
   assert.deepEqual(bars, [104, 52]);
+  assert.ok(labels.splice(0).includes('plugin-live-peak'));
   deliver({ live: false });
   face.tick();
-  assert.equal(labels[labels.length - 4], 'Live —');
+  assert.ok(labels.includes('plugin-live-none') && !labels.includes('plugin-live-peak'));
   window.document.hidden = true;
   events.visibilitychange();
   assert.equal(active, 0);

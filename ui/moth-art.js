@@ -132,7 +132,7 @@ function jumper(g, w, h) {
     g.fillRect(px-.5, bottom-5, 1, 10);
     if (w < 610 && i%2) continue;
     const hz = 62.5 * 2**i;
-    g.fillText(hz >= 1000 ? hz/1000+'k' : String(Math.round(hz)), x(hz), bottom+18*u);
+    g.fillText(hz >= 1000 ? msg('moth-thousand', { value:hz/1000 }) : String(Math.round(hz)), x(hz), bottom+18*u);
   }
 }
 

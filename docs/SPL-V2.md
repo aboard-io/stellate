@@ -43,7 +43,7 @@ end
 ```spl
 use "euclid"                 # Flat import (backward-compatible)
 use "euclid" as eu           # Namespaced map: eu.hits(16, 5)
-use "modular/moog" as moog   # Nested path (rejects `..` and leading `/`)
+use "modular/ladder" as ladder   # Nested path (rejects `..` and leading `/`)
 ```
 
 Libraries may mark their public surface with `export def` or `export dsp`. When a library contains **any** `export`, only exported functions and DSP modules are visible externally; private helpers stay isolated inside the library with zero cross-library collisions. When a library contains no `export`, flat `use` exposes all defs (v1-compatible) and aliased `use ... as` exposes all non-`_` defs.

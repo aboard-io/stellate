@@ -1,7 +1,32 @@
 (function (root) {
 'use strict';
 const msg = root.S88L10n.t;
-const nameOf = who => msg('mishear-'+who);
+// Each word by its whole id, so that a tool that reads this file finds it (docs/LANGUAGES.md).
+const NAMES = {
+  pell: 'mishear-pell', moss: 'mishear-moss', abbott: 'mishear-abbott', fitch: 'mishear-fitch',
+  colin: 'mishear-colin',
+};
+const RULES = {
+  pell: 'mishear-pell-rule', moss: 'mishear-moss-rule', abbott: 'mishear-abbott-rule', fitch: 'mishear-fitch-rule',
+  colin: 'mishear-colin-rule',
+};
+const ONE = {
+  pell: 'mishear-pell-one', moss: 'mishear-moss-one', abbott: 'mishear-abbott-one', fitch: 'mishear-fitch-one',
+  colin: 'mishear-colin-one',
+};
+const TWO = {
+  pell: 'mishear-pell-two', moss: 'mishear-moss-two', abbott: 'mishear-abbott-two', fitch: 'mishear-fitch-two',
+  colin: 'mishear-colin-two',
+};
+const LINES = {
+  usual: 'mishear-line-usual', word: 'mishear-line-word', late: 'mishear-line-late',
+  dance: 'mishear-line-dance', short: 'mishear-line-short', own: 'mishear-line-own',
+};
+const HOWS = { turn: 'mishear-how-turn', round: 'mishear-how-round' };
+const HELP = {
+  on: 'mishear-on-help', pattern: 'mishear-pattern-help', lines: 'mishear-lines-help', how: 'mishear-how-help',
+};
+const nameOf = who => msg(NAMES[who]);
 
 /** who the line is, and what became of the tune, in two sentences */
 function describe(r, track, name) {
@@ -17,7 +42,7 @@ function describe(r, track, name) {
 /** one player's version, for a person who chose it */
 function version({ who,loads,left }) {
   return msg('mishear-version',{
-    rule:msg('mishear-'+who+'-rule'),notes:msg('count-notes',{ count:loads.length }),
+    rule:msg(RULES[who]),notes:msg('count-notes',{ count:loads.length }),
     changed:loads.filter(q => q.new).length,left:left.length,
   });
 }
@@ -34,7 +59,7 @@ function remark(r, k, at) {
     second = !!q && !q.new;
     if (second && !left.length) return msg('mishear-moss-two-all');
   }
-  return msg('mishear-'+who+(second ? '-two' : '-one'));
+  return msg((second ? TWO : ONE)[who]);
 }
 
 let page;
@@ -76,10 +101,10 @@ function mount(el, host) {
   const track = () => tracks()[t], pattern = () => track()?.patterns[p];
 
   const write = (el,s) => { if (el.textContent !== s) el.textContent = s; };
-  const button = (id,onclick,label = msg('mishear-'+id)) =>
+  const button = (id,onclick,label) =>
     h('button',{ type:'button',class:'pl-b','data-k':id,onclick },label);
   function picker(id,items) {
-    const title = msg('mishear-'+id+'-help');
+    const title = msg(HELP[id]);
     const b = button(id,() => P.menu(b,items().map(item => ({
       ...item,go() { item.go(); b.focus(); },
     })),{ label:title }),[h('span'),P.icon('down',14)]);
@@ -119,8 +144,8 @@ function mount(el, host) {
     write(keep,msg(all ? 'mishear-keep-all' : 'mishear-keep'));
     keep.title = msg(all ? 'mishear-keep-all-help' : 'mishear-keep-help');
     keep.disabled = !route || who === 'written' || !on;
-    const hint = all ? 'mishear-add' : who === 'written' ? 'mishear-compare' : 'mishear-replace';
-    write(guide,!route ? '' : !on ? msg('mishear-off') : msg(hint));
+    const next = all ? 'mishear-add' : who === 'written' ? 'mishear-compare' : 'mishear-replace';
+    write(guide,!route ? '' : !on ? msg('mishear-off') : msg(next));
     guide.hidden = !route;
     keep.setAttribute('aria-description',keep.title);
     lastX = undefined;
@@ -140,8 +165,8 @@ function mount(el, host) {
     write(onMenu.firstChild,msg('mishear-on',{ track:name }));
     write(which.firstChild,msg('mishear-pattern',{ name:source?.name || '' }));
     const preset = Object.keys(X.presets).find(id => X.presets[id].join() === now.line.join());
-    write(lines.firstChild,msg('mishear-lines',{ name:msg('mishear-line-'+(preset ?? 'own')) }));
-    write(how.firstChild,msg('mishear-how-'+now.how));
+    write(lines.firstChild,msg('mishear-lines',{ name:msg(LINES[preset ?? 'own']) }));
+    write(how.firstChild,msg(HOWS[now.how]));
     write(account,describe(route,name,source?.name));
     again.disabled = lines.disabled = how.disabled = !route;
     which.disabled = !track()?.patterns.some((_,i) => X.usable(track(),i));
@@ -170,7 +195,7 @@ function mount(el, host) {
     audition();
     const r = route.players.find(q => q.who === id);
     const text = off ? msg('mishear-all') : r ? version(r) : msg('mishear-written-says');
-    aside(off ? msg('mishear-all') : r ? msg('mishear-'+id+'-rule') : msg('mishear-written-says'),4200);
+    aside(off ? msg('mishear-all') : r ? msg(RULES[id]) : msg('mishear-written-says'),4200);
     write(status,text);
   }
   const seatSaid = id => () => {
@@ -196,14 +221,14 @@ function mount(el, host) {
     label:pat.name,on:i === p,off:!X.usable(track(),i),go:() => move(t,i),
   })));
   const lines = picker('lines',() => Object.keys(X.presets).map(id => ({
-    label:msg('mishear-line-'+id),on:X.presets[id].join() === X.settings(M.song).line.join(),
+    label:msg(LINES[id]),on:X.presets[id].join() === X.settings(M.song).line.join(),
     go:() => tell('mishear.line',{ line:id },'mishear-moved'),
   })));
   const how = picker('how',() => X.hows.map(id => ({
-    label:msg('mishear-how-'+id),on:X.settings(M.song).how === id,
+    label:msg(HOWS[id]),on:X.settings(M.song).how === id,
     go() { who = null; tell('mishear.how',{ how:id },id === 'round' ? 'mishear-round-says' : null); },
   })));
-  const again = button('again',() => tell('mishear.again',{},'mishear-again-says'));
+  const again = button('again',() => tell('mishear.again',{},'mishear-again-says'),msg('mishear-again'));
   again.title = msg('mishear-again-help');
   const keep = button('keep',() => {
     const all = who == null, args = all ? { t,p } : { t,p,who };
@@ -233,7 +258,7 @@ function mount(el, host) {
       write(guide,said);
       write(status,said);
     }
-  });
+  },msg('mishear-keep'));
   const extra = h('div',{ class:'bt-extra',id:'bt-extra' },how,lines,which);
   const more = button('more',() => {
     more.setAttribute('aria-expanded',String(extra.classList.toggle('open')));
@@ -254,7 +279,7 @@ function mount(el, host) {
   const home = h('div',{ class:'bt-home',role:'group','aria-label':msg('mishear-home') },door,hall);
   const people = new Map(X.cast.map(id => {
     const el = h('button',{ type:'button',class:'bt-person','data-who':id,
-      'aria-label':nameOf(id),'aria-description':msg('mishear-'+id+'-rule')+' '+msg('mishear-keys'),
+      'aria-label':nameOf(id),'aria-description':msg(RULES[id])+' '+msg('mishear-keys'),
       'aria-keyshortcuts':'ArrowLeft ArrowRight Delete',html:Art.person(id) });
     const frame = h('div',{ class:'bt-frame','data-of':id,'aria-hidden':'true',onclick:() => choose(id) },
       h('b',null,nameOf(id)),h('div'));
@@ -437,7 +462,7 @@ function mount(el, host) {
     const line = !route ? msg('mishear-empty') : ms < until ? remarkNow : !on ? msg('mishear-idle')
       : who === 'written' ? msg('mishear-written-says')
       : k >= 0 ? remark(route,k,speakerAt)
-      : who ? msg('mishear-'+who+'-rule') : msg('mishear-start');
+      : who ? msg(RULES[who]) : msg('mishear-start');
     if (speech.lastElementChild.textContent === line || spoken && ms-spoken < 1500 && ms >= until) return;
     spoken = ms;
     write(speech.lastElementChild,line);

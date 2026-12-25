@@ -11,7 +11,7 @@ the distance between two real takes.
 
 The ear: 38 gammatone bands one ERB apart (Glasberg and Moore 1990), power in 2 ms frames, the threshold in quiet
 (Terhardt 1979) with both sounds set to 70 dB SPL by loudness, a limit on how fast a band may fall after a loud sound
-(forward masking), and noise under a tone counted only above what the tone hides (Schroeder, Atal and Hall 1979).
+(forward masking), and noise under a tone counted only above what the tone hides (measured in 1979).
 """
 import argparse, json, sys, zlib
 from concurrent.futures import ProcessPoolExecutor

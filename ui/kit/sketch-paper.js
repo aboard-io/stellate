@@ -728,7 +728,7 @@ function compilePage(spec, state) {
     if (pl.label) parts.push(hw(pl.label, x + w * 0.5, y - 6, { size: 8.8, align: 'middle', opacity: 0.85, seed: 940 + i }));
   });
 
-  // 2D XY Pads (Theremin arena, VCS3 joystick, Prophet VS diamond)
+  // 2D XY Pads (an arena of two aerials, a joystick, a diamond of four waves)
   (spec.xys || []).forEach((xy, i) => {
     const val = (s.xys && s.xys[xy.id]) || { x: xy.x0 != null ? xy.x0 : 0.5, y: xy.y0 != null ? xy.y0 : 0.5 };
     const px = xy.x + val.x * xy.w;
@@ -786,7 +786,7 @@ function compilePage(spec, state) {
     parts.push(`<g class="sb-matrix">${grid}${cells}</g>`);
   });
 
-  // Paintable/draggable bars (K5 additive harmonics / Fairlight light-pen waveform)
+  // Paintable/draggable bars (harmonics, or a waveform drawn with a light pen)
   (spec.bars || []).forEach((br, i) => {
     const count = br.count || 16;
     const vals = (s.bars && s.bars[br.id]) || Array.from({ length: count }, (_, k) => Math.max(0.08, 1 - k / count));
@@ -852,7 +852,7 @@ function compilePage(spec, state) {
     </g>`);
   });
 
-  // 16-step sequencer bar (TR-808 4-color, TB-303, Page-R)
+  // 16-step sequencer bar (steps in four colours, an acid line, a page of steps)
   (spec.steps || []).forEach((stRow, ri) => {
     const n = stRow.count || 16;
     const sw = stRow.w / n;

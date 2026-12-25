@@ -51,9 +51,15 @@ plugin-video-off = Video copy, off
 plugin-in = In
 # Where the sound comes out.
 plugin-out = Out
-plugin-now = Now
+# On an effect’s face: under a drawing, along the length of the sound that is kept.
+plugin-position-range = Position 0–100%
+# Points at the drawing of the settings below it. Little room.
+plugin-settings-below = Settings ↓
+# Beside two moving bars: the loudest moment of the sound now, in decibels. Little room.
+plugin-live-peak = Live · peak dBFS
+# In the same place, while no sound is measured.
+plugin-live-none = Live —
 plugin-frozen = Frozen
-plugin-seconds-ago = A few seconds ago
 plugin-springs = Springs
 # Holds the sound that was just heard.
 plugin-freeze = Freeze

@@ -145,11 +145,13 @@ C.defs('global', [
       return [remember({ rhythm: '', scale: '', tuning: '', ...M.song.theory, guide: a.id || '' })];
     } },
   { id: 'theory.fit', args: { t: 'int?' }, label: 'MOVE NOTES INTO THE SCALE', icon: 'pitch', tip: 'Move each note of the pattern to the nearest one the scale has. A scale with one way up and another down gives each note the way it is going',
+  { id: 'theory.guide', place: 'theory.guide', placeArg: 'id', args: { id: 'str?' }, label: 'A TIMELINE AS A GUIDE', icon: 'ruler', tip: 'Show where a timeline falls, a clave or a bell, behind the drum editor\'s steps, to write against. Nothing is played. With no name, no guide',
+  { id: 'theory.fit', args: { t: 'int?' }, label: 'MOVE NOTES INTO THE SCALE', icon: 'noteRowsScale', tip: 'Move each note of the pattern to the nearest one the scale has. A scale with one way up and another down gives each note the way it is going',
     when: (c, a) => { const tr = c.s.tracks[a.t != null ? a.t : c.t]; return !!tr && tr.mode < 2 && tr.patterns[tr.cur || 0].notes.length > 0; }, whyNot: 'There are no notes in this pattern', gen: () => ({}),
     run: (c, a) => { const t = a.t != null ? a.t : c.t, tr = c.s.tracks[t], p = tr.cur || 0, sc = W.now(c.s).scale, key = c.s.key || 0, notes = tr.patterns[p].notes, line = notes.map((n, i) => ({ n: n.n, s: n.s, i })).sort((x, y) => x.s - y.s || x.n - y.n);
       const ok = (/** @type {number} */ n, /** @type {number} */ way) => { if (!sc) return M.inScale(n, { key, scale: c.s.scale || 'MINOR' }); const q = W.say(sc, n - key); return q.in && (way > 0 ? q.up : way < 0 ? q.down : q.up || q.down); };
       return line.flatMap((x, k) => { const next = line.slice(k + 1).find(y => y.s > x.s), way = next ? Math.sign(next.n - x.n) : 0; if (ok(x.n, way)) return []; for (let d = 1; d < 7; ++d) for (const g of way < 0 ? [-d, d] : [d, -d]) if (ok(x.n + g, way)) return [O.set(['tracks', t, 'patterns', p, 'notes', x.i, 'n'], Math.max(0, Math.min(127, x.n + g)))]; return []; }); } },
-  { id: 'theory.why', args: {}, label: 'WHY DOES THIS WORK', icon: 'help', tip: 'What the song is made of, named: its cycle, the lines it shares with other music, its scale, its feel', gen: () => ({}),
+  { id: 'theory.why', args: {}, label: 'WHY DOES THIS WORK', icon: 'mHELP', tip: 'What the song is made of, named: its cycle, the lines it shares with other music, its scale, its feel', gen: () => ({}),
     run: async c => { await A.worldReady(); const found = W.why(c.s); return /** @type {any} */ ({ found }); } },
 ]);
 })();

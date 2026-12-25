@@ -957,16 +957,9 @@ freeform-heading = { $kind ->
     [audio] Free-Form Audio · { $base }
    *[midi] Free-Form MIDI · { $base }
     }
-freeform-live-metering-awaits-wasm-rebuild = Live metering awaits WASM rebuild
 freeform-loop = Loop
-freeform-loudness = Loudness
 freeform-marker = Marker
 freeform-markers = Markers
-freeform-mastering-loudness-and-phase-meters = Mastering loudness and phase meters
-# The middle of a stereo sound (what both sides share), not the middle of the pitches.
-freeform-meter-mid = Mid
-# The sides of a stereo sound (what the two sides do not share).
-freeform-meter-side = Side
 freeform-midi = MIDI
 freeform-mute = Mute
 freeform-none = None
@@ -975,7 +968,6 @@ freeform-notes-click-lane-to-add-double = { $count ->
        *[other] { $count } notes · click lane to add, double-click note to remove
     }
 freeform-offset = Offset { $value }
-freeform-phase = Phase
 freeform-pitch = Pitch
 freeform-pre = Pre { $value }
 freeform-rate = Rate
@@ -1605,7 +1597,6 @@ notes-pointer-drums = Drag a box to select. Drag hits to move them, with Alt to 
 notes-pointer-help = Drag a box to select. Drag notes to move them, with Alt to copy
 notes-press-to-add = Press anywhere to add a note.
 notes-quantise = Quantise
-notes-record-and-edit = Record and edit
 notes-remove = Remove
 notes-repeats = Repeats
 notes-reverse = Reverse
@@ -2409,6 +2400,7 @@ sung-tune-one = Tune this note
 sung-tune-chosen = Tune selection
 sung-tune-all = Tune all notes
 sung-not-here = This recording is not here, so its notes can’t be shown.
+# Notes found in a recording of someone singing. The name of a part of the screen.
 sung-notes = Sung notes
 sung-nothing = No notes were found. The pitch may be too unsteady, or there is only speech or noise.
 sung-octave-above = An octave above
@@ -5366,6 +5358,8 @@ moth-on = On: { $track }
 moth-on-help = Choose the track that lights the lamp
 moth-label = Dad’s best
 moth-care = Pull over
+# On an axis of pitch under the drawing: $value thousand vibrations a second. No room for more.
+moth-thousand = { $value }k
 moth-idle = Dad’s asked me to keep an eye on this.
 moth-mark = Oh good. He’s marked the spot.
 moth-measure = I measure twice. Sometimes upwards of forty times.
@@ -5390,7 +5384,9 @@ moth-read-hole = { $hz } Hz, { $depth }% cut.
 moth-hz = { $hz } Hz
 
 pitchfix-about = Listens to one voice or instrument and tunes it to the scale or to another track.
+# A musical key, such as D.
 pitchfix-root = KEY
+# A musical scale, such as minor.
 pitchfix-scale = SCALE
 pitchfix-follow = FOLLOW
 pitchfix-speed = SPEED
@@ -5405,6 +5401,7 @@ tap-range = Enter 20 to 300 beats a minute.
 tap-learn = Choose a MIDI pad for tempo
 tap-next = Strike the pad once to choose it.
 tap-forget = Stop tapping with the MIDI pad
+# Keep the recording that was just made.
 keep-short = Keep take
 keep-playing = Keep what I just played
 keep-empty = Play some notes first. Then keep them here.
@@ -5415,13 +5412,16 @@ keep-guess = Use this tempo
 keep-half = Half
 keep-double = Double
 keep-tempo = Keep the song tempo
+# A track of the song. To freeze it is to store it as sound, so that it needs less work to play.
 print-freeze = Freeze track
 print-inside = With effects. Mix stays live.
+# A track of the song.
 print-thaw = Unfreeze track
 print-frozen = Frozen
 print-stale = Frozen · Out of date
 print-bounce = Bounce in place
 print-part = Bounce this part in place
+# A track of the song.
 print-wait = Rendering track…
 print-done = Audio added beside the muted track.
 print-failed = Could not keep the take. Check the recording space and try again without editing.
@@ -5472,6 +5472,7 @@ stoats-keep-word = Keep it
 stoats-kept = Kept. { $name } has a track of its own in the song now.
 stoats-next = Next level
 stoats-hint = Hint
+# A part of a long pattern. Its number follows.
 stoats-part = Part
 stoats-own = Your own beat
 stoats-own-on = Your beat: { $track }
@@ -5692,15 +5693,32 @@ theory-resume = Continue
 theory-next = Next lesson
 theory-own = In this song
 theory-rhythms = Rhythms
+# Musical scales.
 theory-scales = Scales
 theory-tunings = Tunings
 theory-examples = Examples
 # $parts: the names of its parts
 theory-example-said = { $name }, drawn as notes. Its parts: { $parts }
 theory-this-song = This song
+# Known all over the world.
+theory-region-everywhere = Everywhere
+theory-region-africa = Africa
+theory-region-west-asia = West Asia
+theory-region-south-asia = South Asia
+theory-region-southeast-asia = Southeast Asia
+theory-region-east-asia = East Asia
+theory-region-europe = Europe
+theory-region-caribbean = The Caribbean
+theory-region-north-america = North America
+theory-region-south-america = South America
+theory-region-oceania = Oceania
+# Tunings and scales somebody made up lately, in no one part of the world.
+theory-region-new = New
 theory-more-rhythms = More rhythms…
+# Musical scales.
 theory-more-scales = More scales…
 theory-all-rhythms = All rhythms
+# Musical scales.
 theory-all-scales = All scales
 theory-all-tunings = All tunings
 # $name: a subject, such as Rhythm
@@ -5788,7 +5806,9 @@ theory-l-chords = Chords
 theory-l-form = Song form
 theory-l-drums = Drums
 theory-l-bass = Bass lines
+# A lesson: writing for four voices, or parts, at once.
 theory-l-harmony = Four voices
+# A lesson: writing two parts that go at once.
 theory-l-counterpoint = Two voices
 theory-l-score = The score
 theory-s-sound = Sound and hearing

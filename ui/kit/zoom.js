@@ -34,19 +34,23 @@ function bind(host, o) {
   // two fingers: where each began stays under it
   let two = null; const down = new Map();
   const mid = t => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2, far: Math.max(20, Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY)) });
-  host.addEventListener('pointerdown', ev => { if (ev.pointerType === 'touch') down.set(ev.pointerId, ev.target); }, true);
+  // (a press may draw the page again, and a finger is told of only to what it went down on: once that is gone, it is listened to itself)
+  const ours = new WeakSet(), held2 = t => inside(t) || ours.has(t), lost = ev => { if (!host.contains(ev.currentTarget)) FINGERS[ev.type](ev); };
+  host.addEventListener('pointerdown', ev => {
+    if (ev.pointerType !== 'touch') return; down.set(ev.pointerId, ev.target); if (!inside(ev.target) || ours.has(ev.target)) return;
+    ours.add(ev.target); for (const k in FINGERS) ev.target.addEventListener(k, lost, { passive: false });
+  }, true);
   for (const k of ['pointerup', 'pointercancel']) root.document.addEventListener(k, ev => down.delete(ev.pointerId), true);
-  host.addEventListener('touchstart', ev => {
-    if (ev.touches.length !== 2 || !inside(ev.touches[0].target) || !inside(ev.touches[1].target)) { two = null; return; }
+  const end2 = () => { two = null; }, FINGERS = /** @type {Record<string, (ev: any) => void>} */ ({ touchstart: ev => {
+    if (ev.touches.length !== 2 || !held2(ev.touches[0].target) || !held2(ev.touches[1].target)) { two = null; return; }
     two = { ...mid(ev.touches), k: o.scale() }; ev.preventDefault();
-    for (const [id, t] of [...down]) if (t.isConnected) t.dispatchEvent(new root.PointerEvent('pointercancel', { pointerId: id, pointerType: 'touch', bubbles: true })); // (what one of them had begun to turn or carry is let go)
+    for (const [id, t] of [...down]) (t.isConnected ? t : host).dispatchEvent(new root.PointerEvent('pointercancel', { pointerId: id, pointerType: 'touch', bubbles: true })); // (what one of them had begun to turn or carry is let go)
     down.clear();
-  }, { passive: false, capture: true });
-  host.addEventListener('touchmove', ev => {
+  }, touchmove: ev => {
     if (!two || ev.touches.length !== 2) return; ev.preventDefault(); const m = mid(ev.touches), view = o.view();
     if (view) { view.scrollLeft -= m.x - two.x; view.scrollTop -= m.y - two.y; } about(two.k * m.far / two.far, m.x, m.y); two.x = m.x; two.y = m.y;
-  }, { passive: false, capture: true });
-  for (const k of ['touchend', 'touchcancel']) host.addEventListener(k, () => { two = null; }, true);
+  }, touchend: end2, touchcancel: end2 });
+  for (const k in FINGERS) host.addEventListener(k, FINGERS[k], { passive: false, capture: true });
   // (Safari's trackpad pinch is an event of its own)
   let from = 1;
   host.addEventListener('gesturestart', ev => { if (inside(ev.target)) { ev.preventDefault(); from = o.scale(); } });

@@ -27,6 +27,8 @@ function set(doc, how = {}) {
   if (doc === M.song) return; const no = Doc.rules.map(f => f(M.song, doc)).find(r => r && r.no); if (no) { root.S88App.rackError = no.no; return; }
   const t = performance.now(), same = how.merge && how.merge === last.merge && t - last.at < 1500; if (how.history !== false && !same) { Doc.history.push(M.song); if (Doc.history.length > 100) Doc.history.shift(); } last = { merge: how.merge, at: t };
   M.song = doc; Doc.listeners.forEach(f => f('edit', [], [])); clearTimeout(set.later); set.later = 0; tell();
+function set(doc, how = {}, ops = []) {
+  M.song = doc; Doc.listeners.forEach(f => f(how.history === false ? 'undo' : 'user', ops, ops)); clearTimeout(set.later); set.later = 0; tell();
 }
 /** the song as the shell has it, and where its parameters stand put into the panel's copy of it */
 root.S88PluginSong = { open(page) { M.song = page.doc || page.song; Doc.history.length = 0; bay = page.about.params.some(q => q.sets[0].path[0] === 'micro'); page.about.params.forEach((_, i) => this.stand(page, i)); clearTimeout(set.later); sent = played(M.song); joined = bay ? cords() : ''; Doc.listeners.forEach(f => f('edit', [], [])); },
@@ -38,12 +40,15 @@ root.S88PluginSong = { open(page) { M.song = page.doc || page.song; Doc.history.
     if (s !== M.song) { M.song = s; panel = null; clearTimeout(set.later); set.later = setTimeout(() => { sent = played(M.song); }, 60); } } };
 /** what the panel has a setting at, asked once for a song */
 let panel = null, asked = null; const has = key => { if (!panel || asked !== M.song) { asked = M.song; panel = new Map(H().panelParams(M.song, 0).map(p => [p.key, p.value])); } return panel.get(key); };
+root.S88PluginSong = { open(page) { M.song = page.doc || page.song; Doc.history.length = 0; page.about.params.forEach((_, i) => this.stand(page, i)); sent = played(M.song); Doc.listeners.forEach(f => f('load', [], [])); },
 
 root.S88C = { defs(_, list) { for (const x of list) specs.set(x.id, x); }, get: id => specs.get(id) || {},
   exec(id, args = {}, o = {}) {
     if (id === 'edit.undo') { const was = Doc.history.pop(); if (was) set(was, { history: false }); return !!was; }
     const x = specs.get(id); if (!x) return false; const s = M.song, c = { s, t: 0, tr: s.tracks[0], p: 0, k: 0, drum: s.tracks[0].mode === 3 }; if (typeof x.when === 'function' && !x.when(c, args)) return false;
-    const ops = x.run(c, args); if (ops === false) return false; if (ops && ops.length) set(O.applyAll(s, ops), o); return true; } };
+    const ops = x.run(c, args); if (ops === false) return false; if (!ops || !ops.length) return true; let to = O.applyAll(s, ops);
+    for (const f of Doc.rules) { const more = f(s, to); if (more && !Array.isArray(more)) return false; if (more) to = O.applyAll(to, more); } // (what must hold of the song, as the app asks it: ui/os/doc/store.js)
+    set(to, o, ops); return true; } };
 root.S88C.defs('plugin', [
   { id: 'track.knob', run: (c, a) => H().setOps(c.s, 0, a.key, +a.value).ops || false },
   { id: 'track.knobs', run: (c, a) => { let s = c.s; const ops = []; for (const [key, v] of Object.entries(a.set)) { const x = H().setOps(s, 0, key, +v).ops || []; if (x.length) { ops.push(...x); s = O.applyAll(s, x); } } return ops; } },

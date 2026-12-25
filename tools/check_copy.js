@@ -24,6 +24,8 @@ const MARKET_RE = wordRe(MARKETING), FILLER_RE = wordRe(FILLER);
 const EMOJI_RE = /\p{Extended_Pictographic}/u;
 // the glyphs the pixel fonts draw on purpose (transport and key symbols, the check mark)
 const GLYPHS_OK = /[⌘⇧⌥▶■●○◆◇★☆✓✕←→↑↓↔↕▲▼◀►♪♯♭…·×÷±°]/gu;
+const DATA_RE = /^[A-Za-z0-9+/=]{60,}$/; // (a file kept in the code as base64, which may well begin with //)
+const SCRIPT_WRITER = path.join('ui', 'os', 'doc', 'song-spl.js'); // (it writes a song as a script: its # lines are the script's comments)
 const EYEBROW_RE = /^\s*(\/\/|\d{2}\s*[—–-]\s|#\s)/;
 const NOT_X_RE = /\b(it's|it is|this is)\s+not\b[^.]*[—,;]\s*(it's|it is)\b/i;
 
@@ -89,11 +91,11 @@ function scan() {
   for (const f of FILES()) {
     const rel = path.relative(ROOT, f);
     for (const { s, line } of literals(fs.readFileSync(f, 'utf8'))) {
-      if (!/[a-z]{2}/i.test(s)) continue;
+      if (!/[a-z]{2}/i.test(s) || DATA_RE.test(s)) continue;
       if (rel === CATALOG && /^[\w./-]+$/.test(s)) continue; // (a file's name or a function's in the generated index: "transform-lanes" is not said to anyone)
       // (an SPL block kept as written, a mangle's or an effect's: its # lines are the script's comments, not eyebrows;
       // nor is a script's header tag, # @title or # @about, which spl.js metadata() reads)
-      const script = (s.includes('\n') && /^\s*(mangle|effect)\s/m.test(s)) || /^\s*#\s*@(title|icon|about|author|pad|gallery|section|factory|insert|revision)\b/.test(s);
+      const script = (rel === SCRIPT_WRITER && s.startsWith('# ')) || (s.includes('\n') && /^\s*(mangle|effect)\s/m.test(s)) || /^\s*#\s*@(title|icon|about|author|pad|gallery|section|factory|insert|revision)\b/.test(s);
       for (const why of faults(s)) if (!(script && why === 'eyebrow prefix')) bad.push(rel + ':' + line + ' ' + why + ': "' + s.slice(0, 90) + '"');
     }
   }

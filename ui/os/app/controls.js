@@ -174,7 +174,7 @@ C.defs('controls', /** @type {CommandSpec[]} */ (/** @type {Any[]} */ ([
         return n && !own.endsWith(n[0]) ? own + n[0] : own;
       }).join(JOIN));
     } },
-  { id: 'controls.back', args: {}, icon: 'back', label: () => msg('controls-back'), tip: () => msg('controls-back-tip'), gen: () => ({}),
+  { id: 'controls.back', args: {}, icon: 'left', label: () => msg('controls-back'), tip: () => msg('controls-back-tip'), gen: () => ({}),
     run() {
       const q = U.controls, was = q.path; if (!was) { q.shows = 'menu'; return; }
       go(was.includes(JOIN) ? was.slice(0, was.lastIndexOf(JOIN)) : '');

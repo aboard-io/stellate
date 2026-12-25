@@ -217,3 +217,20 @@ assert.deepEqual(uncommented(messages(['a = Key', '# The key of the music.\nb = 
 const loose = src => scan('room-test.js', src).found.map(x => x.text);
 assert.deepEqual(loose("const f = v => v < 1 ? 'Off' : v + ' beats'; const T = [['a', 'Louder notes']]; if (k === 'Yours') act('song.put', { k: 'x y' });"), ['Louder notes', 'Off', ' beats']);
 console.log('l10n: English patterns, web view, language changes, Intl and source checks passed');
+
+// An id may come from a choice, a table, a list or what a function of the file is given. Each is checked. One put together is not known.
+{
+  const ids = src => scan('daw-x.js', "const msg = window.S88L10n.t;\n" + src).uses.map(x => x.id);
+  assert.deepEqual(ids("msg(a ? 'one-a' : 'one-b')"), ['one-a', 'one-b']);
+  assert.deepEqual(ids("const T = { a: 'one-a', b: 'one-b' }; msg(T[k]); msg(T.b)"), ['one-a', 'one-b', 'one-b']);
+  assert.deepEqual(ids("[['a', 'one-a'], ['b', 'one-b']].map(([k, w]) => msg(w))"), ['one-a', 'one-b']);
+  assert.deepEqual(ids("function say(x, w) { if (w) msg(w); } say(1, 'one-a'); say(2); say(3, on ? 'one-b' : null)"), ['one-a', 'one-b']);
+  assert.deepEqual(ids("function say(x, w) { msg(w); } say(1, 'one-a'); say(2)"), [null]);
+  assert.deepEqual(ids("msg('one-' + k)"), [null]);
+  assert.deepEqual(ids("const T = { a: 'one-a', b: other }; msg(T[k])"), [null]);
+  assert.deepEqual(ids("function say(w) { msg(w); } list.forEach(say)"), [null]);
+  // the first thing given is a control's key, and the second its words
+  const button = "const button = (id, label) => h('button', { 'data-k': id }, label); button('keep', 'Keep it now')";
+  assert.ok(!scan('moth.js', button).found.some(x => x.text === 'keep'));
+  assert.ok(scan('moth.js', "const button = label => h('button', {}, label); button('Keep')").found.some(x => x.text === 'Keep'));
+}

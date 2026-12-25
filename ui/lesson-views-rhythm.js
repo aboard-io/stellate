@@ -12,8 +12,10 @@ root.S88LessonRoom.views.rhythm = (/** @type {any} */ c) => {
   const el = h('div.ry', null, ringBox, h('div.ry-side', null, picks, drums, turns, sets, hint, h('div.ry-hands', null, near, pads), keep), words);
   /** @type {any} */ let pic = null, strip = null; /** @type {any[]} */ let dials = [], shown = 0;
   const hide = (/** @type {any} */ e, /** @type {boolean} */ on) => { if (e.hidden !== on) e.hidden = on; };
-  /** what a hand taps, in words */
-  const what = (/** @type {any} */ on) => on === 'LEFT' || on === 'RIGHT' ? msg(on === 'LEFT' ? 'lesson-beat-what-left' : 'lesson-beat-what-right') : Array.isArray(on) ? msg('lesson-beat-what-list', { list: on.join(', ') }) : ['beats', 'parts', 'claps', 'one'].includes(on) ? msg('lesson-beat-what-' + on) : nice(on);
+  /** what a hand taps, in words: each by its whole id, so that a tool that reads this file finds it (docs/LANGUAGES.md)
+   * @type {Record<string, string>} */
+  const WHAT = { beats: 'lesson-beat-what-beats', parts: 'lesson-beat-what-parts', claps: 'lesson-beat-what-claps', one: 'lesson-beat-what-one' };
+  const what = (/** @type {any} */ on) => on === 'LEFT' || on === 'RIGHT' ? msg(on === 'LEFT' ? 'lesson-beat-what-left' : 'lesson-beat-what-right') : Array.isArray(on) ? msg('lesson-beat-what-list', { list: on.join(', ') }) : Object.hasOwn(WHAT, on) ? msg(WHAT[on]) : nice(on);
   const hit = (/** @type {number} */ pad) => { if (U.room.phase === 'show') return; ex('beat.tap', { pad }); };
   const key = (/** @type {KeyboardEvent} */ e) => { if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || !el.isConnected) return; const on = /** @type {any} */ (e.target); if (on && on.closest && on.closest('input:not([type=range]), textarea, select, [contenteditable]')) return; const q = e.key.toLowerCase(), two = pads.children.length > 1; if (q !== 'f' && q !== 'j' || !pads.children.length) return; e.preventDefault(); hit(two && q === 'f' ? 1 : 0); };
   document.addEventListener('keydown', key);

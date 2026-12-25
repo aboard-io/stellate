@@ -1,6 +1,21 @@
 (function (root) {
 'use strict';
 const msg = root.S88L10n.t;
+// Each word by its whole id, so that a tool that reads this file finds it (docs/LANGUAGES.md).
+const NAMES = {
+  sink: 'aquarium-sink', bubbles: 'aquarium-bubbles', hunger: 'aquarium-hunger',
+  water: 'aquarium-water', mix: 'aquarium-mix', shallows: 'aquarium-shallows',
+  cathedral: 'aquarium-cathedral', soda: 'aquarium-soda', feeding: 'aquarium-feeding',
+};
+const HELP = {
+  sink: 'aquarium-sink-help', bubbles: 'aquarium-bubbles-help', hunger: 'aquarium-hunger-help',
+  water: 'aquarium-water-help', mix: 'aquarium-mix-help',
+};
+const LINES = {
+  alone: 'aquarium-alone', two: 'aquarium-two', school: 'aquarium-school', up: 'aquarium-up',
+  pop: 'aquarium-pop', eaten: 'aquarium-eaten', party: 'aquarium-party', gone: 'aquarium-gone',
+  shut: 'aquarium-shut', again: 'aquarium-again',
+};
 const quiet = { fish: [], taps: 0, meals: 0, shut: 0 };
 
 function describe(s) {
@@ -42,7 +57,7 @@ function admissions() {
       if (next !== line) {
         until = ms + 1900;
         line = next;
-        text = msg('aquarium-' + line);
+        text = msg(LINES[line]);
       }
       priority = 0;
       waiting = '';
@@ -115,8 +130,8 @@ function mount(el, host) {
   const defaults = M.insert({ type: 'AQUARIUM' });
   const controls = {};
   for (const [i, key] of ['sink', 'bubbles', 'hunger', 'water', 'mix'].entries()) {
-    const name = msg('aquarium-' + key);
-    const about = msg('aquarium-' + key + '-help');
+    const name = msg(NAMES[key]);
+    const about = msg(HELP[key]);
     const label = h('span', { 'aria-hidden': 'true' });
     const format = value => root.S88Units.percent(value);
     const slider = P.slider({
@@ -135,10 +150,10 @@ function mount(el, host) {
   }
   const presets = button('presets', [msg('aquarium-presets'), P.icon('down', 14)], () => {
     P.menu(presets, ['shallows', 'cathedral', 'soda', 'feeding'].map(preset => ({
-      label: msg('aquarium-' + preset),
+      label: msg(NAMES[preset]),
       go() {
         if (run('aquarium.use', { preset }))
-          say(msg('aquarium-read-preset', { preset: msg('aquarium-' + preset) }));
+          say(msg('aquarium-read-preset', { preset: msg(NAMES[preset]) }));
         presets.focus();
       },
     })), { label: msg('aquarium-presets') });

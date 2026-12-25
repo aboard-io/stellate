@@ -625,7 +625,7 @@ synthbook-theremin-note-rf-beats-f1-f2-audible = RF beats = f1 - f2 (audible!)
 # Handwriting on the drawing of THEREMIN.
 synthbook-theremin-note-vertical-rod-pitch-antenna = vertical rod = pitch antenna
 # Beside the drawing of TONEWHEEL B-3.
-synthbook-tonewheel-about = Pull down the 9 harmonic drawbars (16’ through 1’) and flip rotary Leslie speed fast or slow.
+synthbook-tonewheel-about = Pull down the 9 harmonic drawbars (16’ through 1’) and turn the rotary speaker fast or slow.
 # Heading of a part of the drawing of TONEWHEEL B-3.
 synthbook-tonewheel-box-harmonic-drawbars-pull-down = Harmonic drawbars (pull down!)
 # Heading of a part of the drawing of TONEWHEEL B-3.

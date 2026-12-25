@@ -361,7 +361,9 @@ end`);
       const e = call('microRun', p, inL, inR, knobs, sr, null,null,null,null,null,null,null,null,[120,0,8/sr]);
       if (!(e && o.L.every((x, i) => x === Math.fround(e[0][i])) && o.R.every((x, i) => x === Math.fround(e[1][i])))) eng1 = false;
     }
-    check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE')===(!['folder','tremolo','look-comp','fuzz-2x','folder-2x','drive','exciter','compressor','noise-gate','de-esser','autopan','filter','wah','crusher','ring-mod','lo-fi','trance-gate','chopper','amp-tremolo','machine-echo','wider','ping-pong','flanger','doubler','transient','sponsor-duck','ensemble'].includes(f)) && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
+    // These run a line of samples at a time. The others have a part that needs its own last sample (SAMPLE): the
+    // compressor since 5ec6475d, whose gain is smoothed so that a hit does not click.
+    check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE')===(!['folder','tremolo','look-comp','fuzz-2x','folder-2x','drive','exciter','noise-gate','de-esser','autopan','filter','wah','crusher','ring-mod','lo-fi','trance-gate','chopper','amp-tremolo','machine-echo','wider','ping-pong','flanger','doubler','transient','sponsor-duck','ensemble'].includes(f)) && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
       f.toUpperCase() + ': compiles (' + p.code.length + ' steps, ' + v.cost + ' cycles), the program matches the block run as SPL at four settings (worst ' + worst.toExponential(1) + '), the engine plays it to the bit, the block kept with its comments');
   }
   // More temporary results than physical registers. The coefficient must

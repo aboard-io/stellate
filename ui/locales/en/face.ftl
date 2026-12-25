@@ -7,7 +7,6 @@ fxface-as-it-starts = As it starts
 fxface-compare = Compare two versions
 fxface-stop-comparing = Keep this one, stop comparing
 fxface-listen = Listen
-fxface-listening = Listening
 fxface-on = On
 fxface-off = Off
 fxface-more = More
@@ -21,11 +20,8 @@ fxface-remove = Remove { $name }
 ## What a picture shows
 
 fxface-live = Live
-fxface-live-tip = What is happening to the sound now
 fxface-test = Test
-fxface-test-tip = What it does to a known sound
 fxface-settings = Settings
-fxface-settings-tip = Drawn from the settings
 fxface-the-beat = the beat
 fxface-the-hit = the hit
 # $time is a length of time, such as 500 ms.
@@ -79,8 +75,6 @@ fxface-hears-nothing = It waits for hits, and hears nothing yet. Choose a track 
 
 ## A setting
 
-# The group of the one setting every effect has: how much of it is heard.
-fxface-blend = Mix
 fxface-difference = Hear the difference between the input and the mixed output.
 fxface-listen-unavailable = Listen is unavailable in this engine.
 fxface-cancel = Discard both versions
