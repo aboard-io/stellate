@@ -120,6 +120,8 @@ public:
     bool hasPack() const { return pks != nullptr; }
     // (section 69) the latency of what it ran in its last block, in samples (the engine plans from insertLatency)
     int latency() const { return lat; }
+    // (a rack's module, UnitFx.cpp) has it something still to give after a silence: a POST OFFICE's letters
+    bool waiting() const { return fxl::isLib(type) && libs[type - INS_HALL16] && libs[type - INS_HALL16]->waiting(); }
     // (INS_TEST_DELAY: its line, made off the audio thread, Engine::setSnapshot; the type passes dry until it is there)
     void provisionTest(int insType) { if (insType == INS_TEST_DELAY) testLine.make(2); }
     float reduction() const { return type == INS_COMPRESSOR ? -cGr * wet : type == INS_NGATE ? -20 * s88m::log10(std::max(1e-5f, gGain)) * wet : 0.f; } // dB, >= 0
@@ -143,6 +145,7 @@ private:
     std::atomic<fxl::Fx*> libNew[fxl::COUNT] {};
     std::atomic<bool> libAsked[fxl::COUNT] {};
     // MULTIMODE (section 50): the voice's filter, any type, stereo; its parameters set a 16-sample block at a time and glided
+    bool clean = false; // (reset, and nothing run since: a second reset has nothing to do)
     void multimode(const InsertSlot& s, float* L, float* R, int n, float target, float wk);
     isd::Filter mmf;
     bool mmFresh = true;

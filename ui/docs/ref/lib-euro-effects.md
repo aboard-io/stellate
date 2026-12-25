@@ -64,7 +64,7 @@ song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
 and 3 more changes
 ```
 
-See also: [`turned`](lib-euro-effects.md#turned), [`cv`](lib-euro-effects.md#cv), [`rack.module`](cmd-null.md#rack-module).
+See also: [`turned`](lib-euro-effects.md#turned), [`cv`](lib-euro-effects.md#cv), [`rack.module`](cmd-sound.md#rack-module).
 
 ## turned
 
@@ -202,8 +202,8 @@ Table: Space effects
 | `HALL 16` | SIZE, TIME, LOW, HIGH, MIX | Yes |
 | `TANK` | DECAY, DAMPING, SIZE, PRE-DELAY, MIX | No |
 | `CLOUD` | TIME, FEEDBACK, DIFFUSE, MOD, MIX | No |
-| `POST OFFICE` | ROUND, SORTING, AGAIN, STAMP, WEAR, MISTAKES, NEXT DOOR, SAW, RETURN, NEIGHBOUR, SNAIL, LAST ROUND, LOST, MIX | No |
-| `WEATHER` | Wind, Rain, Fog, Thunder, Distance, MIX | Yes |
+| `POST OFFICE` | ROUND, SORTING, AGAIN, STAMP, WEAR, MISTAKES, SAW, RETURN, SNAIL, LAST ROUND, LOST, MIX | No |
+| `WEATHER` | Wind, Rain, Fog, Thunder, Distance, Drops, MIX | Yes |
 | `DIFFUSER` | SIZE, DIFFUSE, RING, MIX | Yes |
 | `MID SIDE` | MID, SIDE, MIDCUT, SIDECUT, MIDTOP, SIDETOP, TURN | No |
 

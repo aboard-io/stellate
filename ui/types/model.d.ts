@@ -89,7 +89,7 @@ interface ModGroup { id: string; name: string; dsts: string[] }
 interface RouteUnit { unit: string; show(a: number): number; unshow(v: number): number; min: number; max: number; step: number; fmt(v: number): string }
 
 /** a parameter of an insert, a pack program or a mangle; with a list, the value is an index into it */
-interface ParamDef { id: string; label: string; min: number; max: number; def: number; list?: string[]; help?: string }
+interface ParamDef { id: string; label: string; min: number; max: number; def: number; list?: string[]; outside?: boolean; help?: string }
 /** an effects-pack program (M.PACK, M.DOOMED): its help, parameters, and a MIX or a KEY when it has one */
 interface PackProgram { kind?: string; help: string; params: ParamDef[]; mix?: number; key?: boolean }
 /** an insert's kind (M.INSERT_TYPES) */

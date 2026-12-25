@@ -366,7 +366,32 @@ const units = {
   year: y => y < 0 ? msg('unit-year-bc', { year: units.number(-y) }) : units.number(y)
 };
 
+// What stays in capitals in a label, and units as they are written.
+const CAPS = new Set(('LFO EQ MIDI CV SPL FM AM PM PD DAC ADSR AR VCF VCO VCA DCO DCW LPF HPF BPF PWM BBD FX DSP SDK WAV MP4 PNG '
+  + 'GIF SVG DJ TV VHS CD LP XY AC DC RAM KB MB GB BBC PPG VCS TR TB CZ ARP EMS SSM OK USB MPE VST AU CPU DNB UK US BC FM RMS '
+  + 'SMPTE CLAP IPA ST CC ID OST RGB').split(' '));
+const UNITS = { BPM: 'bpm', HZ: 'Hz', KHZ: 'kHz', DB: 'dB', MS: 'ms' };
+/**
+ * A label typed in capitals (a song's, a script's, the engine's tables) as a person writes it: "ENV AMOUNT" is
+ * "Env amount". Abbreviations, notes, chords, Roman numerals and names with a digit stay as they are.
+ */
+function sentence(text) {
+  const s = String(text ?? '');
+  let first = true;
+  return s.replace(/[\p{L}\p{M}\p{N}#'’]+/gu, (w, at) => {
+    const start = first || /[.!?:·]\s*$/u.test(s.slice(0, at));
+    first = false;
+    if (UNITS[w]) return UNITS[w];
+    if (/^\d+(ST|ND|RD|TH)$/.test(w)) return w.toLowerCase();
+    if (w === 'A') return !start && /\p{L}$/u.test(s.slice(0, at).trim()) && /^\s\p{L}{3}/u.test(s.slice(at + 1)) ? 'a' : w;
+    if (w.length < 2 || w !== w.toUpperCase() || CAPS.has(w) || /\d/.test(w) || /^([IVX]+|[A-G][#B]?)$/.test(w)) return w;
+    const low = w.toLowerCase();
+    return start ? low[0].toUpperCase() + low.slice(1) : low;
+  });
+}
+
 const api = {
+  sentence,
   units,
   NOTE_SYSTEMS,
   NOTE_SYSTEM_LABELS,

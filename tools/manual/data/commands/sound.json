@@ -612,6 +612,25 @@
    "see": [
     "sound.join"
    ]
+  },
+  "rack.module": {
+   "about": "Adds a module to the rack of the track. It waits there to be patched.",
+   "args": {
+    "effect": "The name of an effect to add as a module, such as \"HALL\".",
+    "def": "A module of a library instead: a map with `lib`, `fn`, `title` and `args`.",
+    "row": "The row of the rack, counted from 0.",
+    "before": "The module to put it in front of, by its panel name.",
+    "spot": "The place in a case: a map with `row` and `x`.",
+    "corner": "The corner of the cube to change, 0 to 7, when the rack is a cube of eight. Without it, the first."
+   },
+   "needs": "a rack on the track",
+   "changes": "the rack",
+   "errors": "Refused when there is no effect of that name, when there is no room, and when an effect would be the fifth heavy one.",
+   "example": "use \"classics\"\ntrack.select t=1\nsilverfish(rack(\"SILVERFISH\"), {})\nrack.module effect=\"HALL\"",
+   "see": [
+    "rack.instrument",
+    "euro-effects:effect"
+   ]
   }
  }
 }

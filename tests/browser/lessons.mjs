@@ -46,7 +46,7 @@ try {
       const peak = await page.waitForFunction(() => window.LOUD > 0.02 && window.LOUD, null, { timeout: 10000 }).then(v => v.jsonValue(), () => 0);
       assert.ok(peak, 'it makes no sound');
       if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/' + name + '.png' });
-      const show = page.locator('.lr-foot button', { hasText: 'Show me' });
+      const show = page.locator('.lr-bar button', { hasText: 'Show me' });
       if (await show.isVisible()) { await show.click(); await page.waitForFunction(() => window.S88LessonRoom.kernel.S88State.U.room.phase === 'show' || window.S88LessonRoom.kernel.S88App.fuxShowing(), null, { timeout: 5000 }); }
       await page.out();
       console.log('ok   ' + name);

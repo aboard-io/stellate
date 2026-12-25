@@ -35,6 +35,9 @@ struct Bond { std::string a, b; unit::JointKind kind = unit::JointKind::Hold; un
 struct Patch {
     std::string name;
     std::vector<Slot> slots; std::vector<Cable> cables; std::vector<Bond> joints;
+    // (a rack's: os/core/rack-net.js) what each of its outputs is made of, "out" or the number of a SEND: the RECEIVEs it is all
+    // from, or 0 among them when some of it is the rack's own. It is for how late the patch is, and changes no sound
+    std::vector<std::pair<std::string, std::vector<int>>> through;
     // false and a sentence when it cannot be played
     static bool read(const Json& j, Patch& out, std::string* why);
     Json write() const;
@@ -62,6 +65,7 @@ struct Program {
     std::vector<int> order;    // the slots, each after what feeds it wherever that can be
     int nums = 0, cost = 0;    // cost: slots of the pool a voice takes
     bool anyShared = false;
+    int heavy = 0;             // how many heavy effects it has (UnitFx.h)
     std::string key;           // two patches with one key have one Program
     unit::In input(int slot, int in) const;
 };
@@ -74,6 +78,8 @@ struct Numbers {
     uint64_t serial = 0;
 };
 bool compile(const Cube&, Program&, Numbers&, std::string* why);
+// how late the soonest of its sound is, in samples: each effect's block, the line to it and back, and what it looks ahead
+int lateness(const Cube&, double sr);
 
 struct Context { // what a control block is told
     const Numbers* num = nullptr;
@@ -162,6 +168,7 @@ struct Shared {
     std::vector<int> busOf;                     // slot * maxPort + port: its bus, or -1
     const Program* P = nullptr;
     uint64_t clock = 0; int quiet = 0;
+    bool rings = false; // an effect of it has more to give: it is run until it has given it
     float level = 0;
     // the voices that were there in the last block and those counted in this one, and what the newest of them plays
     struct Notes { int count = 0, held = 0; } were, here;
@@ -171,7 +178,7 @@ struct Shared {
     void render(const Context&, float* L, float* R, int n);
     // another program's instrument under sounding voices (its run.ready()): the units both have, and what is on the lines
     void take(Shared& was, const Context&);
-    bool sounding() const { return quiet < 48000; }
+    bool sounding() const { return quiet < 48000 || rings; }
 };
 
 } // namespace graph

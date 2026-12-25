@@ -141,13 +141,13 @@ playing-word-waits-for-the-bar = Waits for the bar
 ## Synthbook drawings
 
 # A switch on the drawing of an instrument, when it is off.
-instrument-power-off = ○ POWER
+instrument-power-off = ○ Power
 # A switch on the drawing of an instrument, when it is on.
-instrument-power-on = ● POWER ON
+instrument-power-on = ● Power on
 # Beside the drawing of FIELD CASE 2600.
 synthbook-arp2600-about = Everything is pre-wired behind the aluminum panel; patch a cord only to break the penciled arrow.
 # Heading of a part of the drawing of FIELD CASE 2600.
-synthbook-arp2600-box-spring-spkr = SPRING · SPKR
+synthbook-arp2600-box-spring-spkr = Spring · Spkr
 # Heading of a part of the drawing of FIELD CASE 2600.
 synthbook-arp2600-box-vcf-ar-adsr = VCF & AR/ADSR
 # Heading of a part of the drawing of FIELD CASE 2600.
@@ -159,45 +159,45 @@ synthbook-arp2600-instead = plays right out of case!
 # Handwriting on the drawing of FIELD CASE 2600.
 synthbook-arp2600-note-normalling-dotted-arrows = normalling = dotted arrows!
 # A chapter of the book of synthesizers.
-synthbook-chapter-analog = ANALOG
+synthbook-chapter-analog = Analog
 # A chapter of the book of synthesizers.
-synthbook-chapter-digital = DIGITAL
+synthbook-chapter-digital = Digital
 # A chapter of the book of synthesizers.
-synthbook-chapter-modular = MODULAR
+synthbook-chapter-modular = Modular
 # A chapter of the book of synthesizers.
-synthbook-chapter-prehistory = PREHISTORY
+synthbook-chapter-prehistory = Prehistory
 # A chapter of the book of synthesizers.
-synthbook-chapter-sampling = SAMPLING
+synthbook-chapter-sampling = Sampling
 # Beside the drawing of CZ-101 PD.
 synthbook-cz101-about = Warp the phase readout angle of a plain sine wave to forge saw, square, pulse & resonant bells.
 # Heading of a part of the drawing of CZ-101 PD.
-synthbook-cz101-box-dcw-envelope-times-levels = DCW ENVELOPE: TIMES & LEVELS
+synthbook-cz101-box-dcw-envelope-times-levels = DCW envelope: Times & levels
 # Heading of a part of the drawing of CZ-101 PD.
-synthbook-cz101-box-phase-readout-warp-dcw = PHASE READOUT WARP (DCW)
+synthbook-cz101-box-phase-readout-warp-dcw = Phase readout warp (DCW)
 # Handwriting on the drawing of CZ-101 PD.
 synthbook-cz101-note-phase-bend-mimics-vcf = phase bend mimics VCF!
 # Beside the drawing of DX7 6-OP FM.
 synthbook-dx7-about = No subtractive filter at all — shape bright EP bells, brass & basses by dialing FM ratios & index.
 # Heading of a part of the drawing of DX7 6-OP FM.
-synthbook-dx7-box-algorithm-diagram-ops-1-6 = ALGORITHM DIAGRAM (OPS 1–6)
+synthbook-dx7-box-algorithm-diagram-ops-1-6 = Algorithm diagram (ops 1–6)
 # Heading of a part of the drawing of DX7 6-OP FM.
-synthbook-dx7-box-ratios-index-feedback = RATIOS · INDEX · FEEDBACK
+synthbook-dx7-box-ratios-index-feedback = Ratios · Index · Feedback
 # Handwriting on the drawing of DX7 6-OP FM, crossed out: what a reader might expect. What is true is beside it.
 synthbook-dx7-crossed-out = cutoff knob
 # Handwriting on the drawing of DX7 6-OP FM, in place of the words crossed out.
 synthbook-dx7-instead = modulator index!
 # Handwriting on the drawing of DX7 6-OP FM.
-synthbook-dx7-note-zero-filter-pure-sidebands = ZERO FILTER — PURE SIDEBANDS!
+synthbook-dx7-note-zero-filter-pure-sidebands = Zero filter — pure sidebands!
 # Beside the drawing of JUNO-60.
 synthbook-juno60-about = One digitally-clocked oscillator that never drifts, sweetened by the famous analog BBD Chorus I & II.
 # Heading of a part of the drawing of JUNO-60.
-synthbook-juno60-box-chorus = CHORUS
+synthbook-juno60-box-chorus = Chorus
 # Heading of a part of the drawing of JUNO-60.
 synthbook-juno60-box-lfo-dco = LFO & DCO
 # Heading of a part of the drawing of JUNO-60.
-synthbook-juno60-box-sub-hpf = SUB & HPF
+synthbook-juno60-box-sub-hpf = Sub & HPF
 # Heading of a part of the drawing of JUNO-60.
-synthbook-juno60-box-vcf-env = VCF & ENV
+synthbook-juno60-box-vcf-env = VCF & env
 # Handwriting on the drawing of JUNO-60, crossed out: what a reader might expect. What is true is beside it.
 synthbook-juno60-crossed-out = 2nd VCO
 # Handwriting on the drawing of JUNO-60, in place of the words crossed out.
@@ -213,167 +213,167 @@ synthbook-k5-note-every-timbre-sum-of-sines = every timbre = sum of sines!
 # Lettering beside a control or a picture in the drawings of synthesizers, first on PROPHET-5.
 synthbook-legend-24db-curtis-ssm = 24dB CURTIS/SSM
 # Lettering beside a control or a picture in the drawings of synthesizers, first on STRING ENSEMBLE.
-synthbook-legend-3-phase-bbd-shimmer = 3-PHASE BBD SHIMMER
+synthbook-legend-3-phase-bbd-shimmer = 3-phase BBD shimmer
 # Lettering beside a control or a picture in the drawings of synthesizers, first on TONEWHEEL B-3.
 synthbook-legend-3rd = 3RD
 # Lettering beside a control or a picture in the drawings of synthesizers, first on SYSTEM 55.
 synthbook-legend-904a-24db-slope = 904A 24dB SLOPE
 # Lettering beside a control or a picture in the drawings of synthesizers, first on SYSTEM 55.
-synthbook-legend-960-rate = 960 RATE
+synthbook-legend-960-rate = 960 rate
 # Lettering beside a control or a picture in the drawings of synthesizers, first on JUNO-60.
 synthbook-legend-a = A
 # Lettering beside a control or a picture in the drawings of synthesizers, first on MELLOTRON M400.
-synthbook-legend-a-flute = A FLUTE
+synthbook-legend-a-flute = A flute
 # Lettering beside a control or a picture in the drawings of synthesizers, first on TR-808 RHYTHM.
-synthbook-legend-accent = ACCENT
+synthbook-legend-accent = Accent
 # Lettering beside a control or a picture in the drawings of synthesizers, first on TR-808 RHYTHM.
-synthbook-legend-accnt = ACCNT
+synthbook-legend-accnt = Accnt
 # Lettering beside a control or a picture in the drawings of synthesizers, first on PPG WAVE.
 synthbook-legend-analog-24db-vcf = ANALOG 24dB VCF
 # Lettering beside a control or a picture in the drawings of synthesizers, first on SYSTEM 55.
-synthbook-legend-atk = ATK
+synthbook-legend-atk = Atk
 # Lettering beside a control or a picture in the drawings of synthesizers, first on MELLOTRON M400.
-synthbook-legend-b-strings = B STRINGS
+synthbook-legend-b-strings = B strings
 # Lettering beside a control or a picture in the drawings of synthesizers, first on STRING ENSEMBLE.
-synthbook-legend-brass = BRASS
+synthbook-legend-brass = Brass
 # Lettering beside a control or a picture in the drawings of synthesizers, first on MELLOTRON M400.
-synthbook-legend-c-choir = C CHOIR
+synthbook-legend-c-choir = C choir
 # Lettering beside a control or a picture in the drawings of synthesizers, first on MELLOTRON M400.
-synthbook-legend-capstan-output = CAPSTAN OUTPUT
+synthbook-legend-capstan-output = Capstan output
 # Lettering beside a control or a picture in the drawings of synthesizers, first on STRING ENSEMBLE.
-synthbook-legend-cello = CELLO
+synthbook-legend-cello = Cello
 # Lettering beside a control or a picture in the drawings of synthesizers, first on JUNO-60.
 synthbook-legend-ch-i = CH I
 # Lettering beside a control or a picture in the drawings of synthesizers, first on JUNO-60.
 synthbook-legend-ch-ii = CH II
 # Lettering beside a control or a picture in the drawings of synthesizers, first on TONEWHEEL B-3.
-synthbook-legend-click = CLICK
+synthbook-legend-click = Click
 # Lettering beside a control or a picture in the drawings of synthesizers, first on LIGHT-PEN SAMPLER.
-synthbook-legend-clock = CLOCK
+synthbook-legend-clock = Clock
 # Lettering beside a control or a picture in the drawings of synthesizers, first on STRING ENSEMBLE.
-synthbook-legend-cresc = CRESC
+synthbook-legend-cresc = Cresc
 # Lettering beside a control or a picture in the drawings of synthesizers, first on FIELD CASE 2600.
-synthbook-legend-cut = CUT
+synthbook-legend-cut = Cut
 # Lettering beside a control or a picture in the drawings of synthesizers, first on SYSTEM 55.
-synthbook-legend-cutoff = CUTOFF
+synthbook-legend-cutoff = Cutoff
 # Lettering beside a control or a picture in the drawings of synthesizers, first on JUNO-60.
 synthbook-legend-d = D
 # Lettering beside a control or a picture in the drawings of synthesizers, first on CZ-101 PD.
-synthbook-legend-dcw-amt = DCW AMT
+synthbook-legend-dcw-amt = DCW amt
 # Lettering beside a control or a picture in the drawings of synthesizers, first on SYSTEM 55.
-synthbook-legend-dec = DEC
+synthbook-legend-dec = Dec
 # Lettering beside a control or a picture in the drawings of synthesizers, first on TR-808 RHYTHM.
-synthbook-legend-decay = DECAY
+synthbook-legend-decay = Decay
 # Lettering beside a control or a picture in the drawings of synthesizers, first on CZ-101 PD.
-synthbook-legend-detune = DETUNE
+synthbook-legend-detune = Detune
 # Lettering beside a control or a picture in the drawings of synthesizers, first on ACID TB-303.
 synthbook-legend-diode-18db = DIODE 18dB
 # Lettering beside a control or a picture in the drawings of synthesizers, first on LIGHT-PEN SAMPLER.
-synthbook-legend-draw-sample-with-light-pen = DRAW SAMPLE WITH LIGHT-PEN!
+synthbook-legend-draw-sample-with-light-pen = Draw sample with light-pen!
 # Lettering beside a control or a picture in the drawings of synthesizers, first on TONEWHEEL B-3.
-synthbook-legend-drawbar-sum-wave = DRAWBAR SUM WAVE
+synthbook-legend-drawbar-sum-wave = Drawbar sum wave
 # Lettering beside a knob: how loud a drum is. $drum is its two letters, as BD.
-synthbook-legend-drum-level = { $drum } LVL
+synthbook-legend-drum-level = { $drum } lvl
 # Lettering beside a control or a picture in the drawings of synthesizers, first on PPG WAVE.
-synthbook-legend-emph = EMPH
+synthbook-legend-emph = Emph
 # Lettering beside a control or a picture in the drawings of synthesizers, first on STRING ENSEMBLE.
-synthbook-legend-ensemble = ENSEMBLE
+synthbook-legend-ensemble = Ensemble
 # Lettering beside a control or a picture in the drawings of synthesizers, first on JUNO-60.
-synthbook-legend-env = ENV
+synthbook-legend-env = Env
 # Lettering beside a control or a picture in the drawings of synthesizers, first on DX7 6-OP FM.
-synthbook-legend-env-dec = ENV DEC
+synthbook-legend-env-dec = Env dec
 # Lettering beside a control or a picture in the drawings of synthesizers, first on ACID TB-303.
-synthbook-legend-env-mod = ENV MOD
+synthbook-legend-env-mod = Env mod
 # Lettering beside a control or a picture in the drawings of synthesizers, first on PPG WAVE.
-synthbook-legend-env-scan = ENV SCAN
+synthbook-legend-env-scan = Env scan
 # Lettering beside a control or a picture in the drawings of synthesizers, first on TONEWHEEL B-3.
-synthbook-legend-fast = FAST
+synthbook-legend-fast = Fast
 # Lettering beside a control or a picture in the drawings of synthesizers, first on PROPHET-5.
-synthbook-legend-filt-env = FILT ENV
+synthbook-legend-filt-env = Filt env
 # Lettering beside a control or a picture in the drawings of synthesizers, first on VCS3 PIN MATRIX.
-synthbook-legend-filter = FILTER
+synthbook-legend-filter = Filter
 # Lettering beside a control or a picture in the drawings of synthesizers, first on MATRIX-12 ORRERY.
-synthbook-legend-filter-fm = FILTER FM
+synthbook-legend-filter-fm = Filter FM
 # Lettering beside a control or a picture in the drawings of synthesizers, first on DX7 6-OP FM.
-synthbook-legend-fm-index = FM INDEX
+synthbook-legend-fm-index = FM index
 # Lettering beside a control or a picture in the drawings of synthesizers, first on DX7 6-OP FM.
-synthbook-legend-fm-sideband-wave = FM SIDEBAND WAVE
+synthbook-legend-fm-sideband-wave = FM sideband wave
 # Lettering beside a control or a picture in the drawings of synthesizers, first on ONDES MARTENOT.
-synthbook-legend-formant-contour = FORMANT CONTOUR
+synthbook-legend-formant-contour = Formant contour
 # Lettering beside a control or a picture in the drawings of synthesizers, first on JUNO-60.
-synthbook-legend-freq = FREQ
+synthbook-legend-freq = Freq
 # Lettering beside a control or a picture in the drawings of synthesizers, first on PROPHET-5.
-synthbook-legend-freq-a = FREQ A
+synthbook-legend-freq-a = Freq A
 # Lettering beside a control or a picture in the drawings of synthesizers, first on PROPHET-5.
-synthbook-legend-freq-b = FREQ B
+synthbook-legend-freq-b = Freq B
 # Lettering beside a control or a picture in the drawings of synthesizers, first on ACID TB-303.
-synthbook-legend-gate = GATE
+synthbook-legend-gate = Gate
 # Lettering beside a control or a picture in the drawings of synthesizers, first on RADIOPHONIC BENCH.
-synthbook-legend-gen-a = GEN A
+synthbook-legend-gen-a = Gen A
 # Lettering beside a control or a picture in the drawings of synthesizers, first on RADIOPHONIC BENCH.
-synthbook-legend-gen-b = GEN B
+synthbook-legend-gen-b = Gen B
 # Lettering beside a control or a picture in the drawings of synthesizers, first on THEREMIN.
-synthbook-legend-heterodyne-beat-wave = HETERODYNE BEAT WAVE
+synthbook-legend-heterodyne-beat-wave = Heterodyne beat wave
 # Lettering beside a control or a picture in the drawings of synthesizers, first on STRING ENSEMBLE.
-synthbook-legend-horn = HORN
+synthbook-legend-horn = Horn
 # Lettering beside a control or a picture in the drawings of synthesizers, first on JUNO-60.
 synthbook-legend-hpf = HPF
 # Lettering beside a control or a picture in the drawings of synthesizers, first on VCS3 PIN MATRIX.
-synthbook-legend-joystick = JOYSTICK
+synthbook-legend-joystick = Joystick
 # Lettering beside a control or a picture in the drawings of synthesizers, first on THEREMIN.
-synthbook-legend-level = LEVEL
+synthbook-legend-level = Level
 # Lettering beside a control or a picture in the drawings of synthesizers, first on LIGHT-PEN SAMPLER.
-synthbook-legend-loop-len = LOOP LEN
+synthbook-legend-loop-len = Loop len
 # Lettering beside a control or a picture in the drawings of synthesizers, first on LIGHT-PEN SAMPLER.
 synthbook-legend-lpf = LPF
 # Lettering beside a control or a picture in the drawings of synthesizers, first on TONEWHEEL B-3.
-synthbook-legend-master = MASTER
+synthbook-legend-master = Master
 # Lettering beside a control or a picture in the drawings of synthesizers, first on ONDES MARTENOT.
-synthbook-legend-metal = METAL
+synthbook-legend-metal = Metal
 # Lettering beside a control or a picture in the drawings of synthesizers, first on SYSTEM 55.
-synthbook-legend-mix = MIX
+synthbook-legend-mix = Mix
 # Lettering beside a control or a picture in the drawings of synthesizers, first on DX7 6-OP FM.
-synthbook-legend-modulators-to-carriers = MODULATORS -> CARRIERS
+synthbook-legend-modulators-to-carriers = Modulators -> carriers
 # Lettering beside a control or a picture in the drawings of synthesizers, first on FIELD CASE 2600.
-synthbook-legend-monitor = MONITOR
+synthbook-legend-monitor = Monitor
 # Lettering beside a control or a picture in the drawings of synthesizers, first on PROPHET VS.
-synthbook-legend-morph-a-b-c-d = MORPH A · B · C · D
+synthbook-legend-morph-a-b-c-d = Morph A · B · C · D
 # Lettering beside a control or a picture in the drawings of synthesizers, first on PROPHET VS.
-synthbook-legend-morphed-vector-out = MORPHED VECTOR OUT
+synthbook-legend-morphed-vector-out = Morphed vector out
 # Lettering beside a control or a picture in the drawings of synthesizers, first on MATRIX-12 ORRERY.
-synthbook-legend-multimode-curve = MULTIMODE CURVE
+synthbook-legend-multimode-curve = Multimode curve
 # Lettering beside a control or a picture in the drawings of synthesizers, first on FIELD CASE 2600.
-synthbook-legend-noiz = NOIZ
+synthbook-legend-noiz = Noiz
 # Lettering beside a control or a picture in the drawings of synthesizers, first on DX7 6-OP FM.
-synthbook-legend-op2-ratio = OP2 RATIO
+synthbook-legend-op2-ratio = OP2 ratio
 # Lettering beside a control or a picture in the drawings of synthesizers, first on DX7 6-OP FM.
 synthbook-legend-op6-fb = OP6 FB
 # Lettering beside a control or a picture in the drawings of synthesizers, first on SYSTEM 55.
-synthbook-legend-osc-1 = OSC 1
+synthbook-legend-osc-1 = Osc 1
 # Lettering beside a control or a picture in the drawings of synthesizers, first on SYSTEM 55.
-synthbook-legend-osc-2 = OSC 2
+synthbook-legend-osc-2 = Osc 2
 # Lettering beside a control or a picture in the drawings of synthesizers, first on SYSTEM 55.
-synthbook-legend-osc-3 = OSC 3
+synthbook-legend-osc-3 = Osc 3
 # Lettering beside a control or a picture in the drawings of synthesizers, first on PROPHET-5.
-synthbook-legend-osc-b = OSC B
+synthbook-legend-osc-b = Osc B
 # Lettering beside a control or a picture in the drawings of synthesizers, first on LIGHT-PEN SAMPLER.
-synthbook-legend-output = OUTPUT
+synthbook-legend-output = Output
 # Lettering beside a control or a picture in the drawings of synthesizers, first on TONEWHEEL B-3.
-synthbook-legend-overdrive = OVERDRIVE
+synthbook-legend-overdrive = Overdrive
 # Lettering beside a control or a picture in the drawings of synthesizers, first on ONDES MARTENOT.
-synthbook-legend-palme = PALME
+synthbook-legend-palme = Palme
 # Lettering beside a control or a picture in the drawings of synthesizers, first on ONDES MARTENOT.
-synthbook-legend-palme-metallique-resonance = PALME / METALLIQUE RESONANCE
+synthbook-legend-palme-metallique-resonance = Palme / metallique resonance
 # Lettering beside a control or a picture in the drawings of synthesizers, first on K5 ADDITIVE.
-synthbook-legend-partial-amplitudes-draw = PARTIAL AMPLITUDES (DRAW!)
+synthbook-legend-partial-amplitudes-draw = Partial amplitudes (draw!)
 # Lettering beside a control or a picture in the drawings of synthesizers, first on TONEWHEEL B-3.
-synthbook-legend-perc = PERC
+synthbook-legend-perc = Perc
 # Lettering beside a control or a picture in the drawings of synthesizers, first on ACID TB-303.
-synthbook-legend-pitch = PITCH
+synthbook-legend-pitch = Pitch
 # Lettering beside a control or a picture in the drawings of synthesizers, first on THEREMIN.
-synthbook-legend-pitch-x-volume-y-drag-like = PITCH (X) · VOLUME (Y) — DRAG LIKE HANDS
+synthbook-legend-pitch-x-volume-y-drag-like = Pitch (X) · Volume (Y) — drag like hands
 # Lettering beside a control or a picture in the drawings of synthesizers, first on ONDES MARTENOT.
-synthbook-legend-principal = PRINCIPAL
+synthbook-legend-principal = Principal
 # Lettering beside a control or a picture in the drawings of synthesizers, first on PROPHET-5.
 synthbook-legend-pw-a = PW A
 # Lettering beside a control or a picture in the drawings of synthesizers, first on JUNO-60.
@@ -381,87 +381,87 @@ synthbook-legend-pwm = PWM
 # Lettering beside a control or a picture in the drawings of synthesizers, first on JUNO-60.
 synthbook-legend-r = R
 # Lettering beside a control or a picture in the drawings of synthesizers, first on JUNO-60.
-synthbook-legend-rate = RATE
+synthbook-legend-rate = Rate
 # Lettering beside a control or a picture in the drawings of synthesizers, first on SYSTEM 55.
-synthbook-legend-regen = REGEN
+synthbook-legend-regen = Regen
 # Lettering beside a control or a picture in the drawings of synthesizers, first on FIELD CASE 2600.
-synthbook-legend-rel = REL
+synthbook-legend-rel = Rel
 # Lettering beside a control or a picture in the drawings of synthesizers, first on FIELD CASE 2600.
-synthbook-legend-res = RES
+synthbook-legend-res = Res
 # Lettering beside a control or a picture in the drawings of synthesizers, first on ACID TB-303.
-synthbook-legend-reso = RESO
+synthbook-legend-reso = Reso
 # Lettering beside a control or a picture in the drawings of synthesizers, first on ONDES MARTENOT.
-synthbook-legend-reson = RESON
+synthbook-legend-reson = Reson
 # Lettering beside a control or a picture in the drawings of synthesizers, first on VCS3 PIN MATRIX.
-synthbook-legend-resp = RESP
+synthbook-legend-resp = Resp
 # Lettering beside a control or a picture in the drawings of synthesizers, first on VCS3 PIN MATRIX.
-synthbook-legend-ring = RING
+synthbook-legend-ring = Ring
 # Lettering beside a control or a picture in the drawings of synthesizers, first on RADIOPHONIC BENCH.
-synthbook-legend-ring-depth = RING DEPTH
+synthbook-legend-ring-depth = Ring depth
 # Lettering beside a control or a picture in the drawings of synthesizers, first on JUNO-60.
 synthbook-legend-s = S
 # Lettering beside a control or a picture in the drawings of synthesizers, first on JUNO-60.
-synthbook-legend-saw = SAW
+synthbook-legend-saw = Saw
 # Lettering beside a control or a picture in the drawings of synthesizers, first on PPG WAVE.
-synthbook-legend-scan-lfo = SCAN LFO
+synthbook-legend-scan-lfo = Scan LFO
 # Lettering beside a control or a picture in the drawings of synthesizers, first on RADIOPHONIC BENCH.
-synthbook-legend-shift = SHIFT
+synthbook-legend-shift = Shift
 # Lettering beside a control or a picture in the drawings of synthesizers, first on THEREMIN.
-synthbook-legend-signal = SIGNAL
+synthbook-legend-signal = Signal
 # Lettering beside a control or a picture in the drawings of synthesizers, first on ACID TB-303.
-synthbook-legend-slide = SLIDE
+synthbook-legend-slide = Slide
 # Lettering beside a control or a picture in the drawings of synthesizers, first on TR-808 RHYTHM.
-synthbook-legend-snappy = SNAPPY
+synthbook-legend-snappy = Snappy
 # Lettering beside a control or a picture in the drawings of synthesizers, first on RADIOPHONIC BENCH.
-synthbook-legend-spliced-1-4-loop = SPLICED 1/4" LOOP
+synthbook-legend-spliced-1-4-loop = Spliced 1/4" loop
 # Lettering beside a control or a picture in the drawings of synthesizers, first on FIELD CASE 2600.
-synthbook-legend-spr = SPR
+synthbook-legend-spr = Spr
 # Lettering beside a control or a picture in the drawings of synthesizers, first on MATRIX-12 ORRERY.
-synthbook-legend-spread = SPREAD
+synthbook-legend-spread = Spread
 # Lettering beside a control or a picture in the drawings of synthesizers, first on RADIOPHONIC BENCH.
-synthbook-legend-spring = SPRING
+synthbook-legend-spring = Spring
 # Lettering beside a control or a picture in the drawings of synthesizers, first on ACID TB-303.
-synthbook-legend-square = SQUARE
+synthbook-legend-square = Square
 # Lettering beside a control or a picture in the drawings of synthesizers, first on JUNO-60.
-synthbook-legend-stereo-bbd = STEREO BBD
+synthbook-legend-stereo-bbd = Stereo BBD
 # Lettering beside a control or a picture in the drawings of synthesizers, first on JUNO-60.
-synthbook-legend-sub = SUB
+synthbook-legend-sub = Sub
 # Lettering beside a control or a picture in the drawings of synthesizers, first on RADIOPHONIC BENCH.
-synthbook-legend-sum-diff-sidebands = SUM/DIFF SIDEBANDS
+synthbook-legend-sum-diff-sidebands = Sum/diff sidebands
 # Lettering beside a control or a picture in the drawings of synthesizers, first on K5 ADDITIVE.
-synthbook-legend-summed-wave = SUMMED WAVE
+synthbook-legend-summed-wave = Summed wave
 # Lettering beside a control or a picture in the drawings of synthesizers, first on SYSTEM 55.
-synthbook-legend-sus = SUS
+synthbook-legend-sus = Sus
 # Lettering beside a control or a picture in the drawings of synthesizers, first on STRING ENSEMBLE.
-synthbook-legend-sustain = SUSTAIN
+synthbook-legend-sustain = Sustain
 # Lettering beside a control or a picture in the drawings of synthesizers, first on MELLOTRON M400.
-synthbook-legend-tape-position-no-loop = TAPE POSITION (NO LOOP!)
+synthbook-legend-tape-position-no-loop = Tape position (no loop!)
 # Lettering beside a control or a picture in the drawings of synthesizers, first on TR-808 RHYTHM.
-synthbook-legend-tempo = TEMPO
+synthbook-legend-tempo = Tempo
 # Lettering beside a control or a picture in the drawings of synthesizers, first on K5 ADDITIVE.
-synthbook-legend-tilt = TILT
+synthbook-legend-tilt = Tilt
 # Lettering beside a control or a picture in the drawings of synthesizers, first on ONDES MARTENOT.
-synthbook-legend-timbre = TIMBRE
+synthbook-legend-timbre = Timbre
 # Lettering beside a control or a picture in the drawings of synthesizers, first on TR-808 RHYTHM.
-synthbook-legend-tone = TONE
+synthbook-legend-tone = Tone
 # Lettering beside a control or a picture in the drawings of synthesizers, first on ONDES MARTENOT.
-synthbook-legend-touche = TOUCHE
+synthbook-legend-touche = Touche
 # Lettering beside a control or a picture in the drawings of synthesizers, first on CZ-101 PD.
-synthbook-legend-transfer-curve = TRANSFER CURVE
+synthbook-legend-transfer-curve = Transfer curve
 # Lettering beside a control or a picture in the drawings of synthesizers, first on VCS3 PIN MATRIX.
-synthbook-legend-trap = TRAP
+synthbook-legend-trap = Trap
 # Lettering beside a control or a picture in the drawings of synthesizers, first on LIGHT-PEN SAMPLER.
-synthbook-legend-trk-1 = TRK 1
+synthbook-legend-trk-1 = Trk 1
 # Lettering beside a control or a picture in the drawings of synthesizers, first on LIGHT-PEN SAMPLER.
-synthbook-legend-trk-2 = TRK 2
+synthbook-legend-trk-2 = Trk 2
 # Lettering beside a control or a picture in the drawings of synthesizers, first on TR-808 RHYTHM.
-synthbook-legend-tune = TUNE
+synthbook-legend-tune = Tune
 # Lettering beside a control or a picture in the drawings of synthesizers, first on ACID TB-303.
-synthbook-legend-tuning = TUNING
+synthbook-legend-tuning = Tuning
 # Lettering beside a control or a picture in the drawings of synthesizers, first on PROPHET-5.
-synthbook-legend-unison = UNISON
+synthbook-legend-unison = Unison
 # Lettering beside a control or a picture in the drawings of synthesizers, first on RADIOPHONIC BENCH.
-synthbook-legend-varispeed = VARISPEED
+synthbook-legend-varispeed = Varispeed
 # Lettering beside a control or a picture in the drawings of synthesizers, first on FIELD CASE 2600.
 synthbook-legend-vco1 = VCO1
 # Lettering beside a control or a picture in the drawings of synthesizers, first on FIELD CASE 2600.
@@ -469,37 +469,37 @@ synthbook-legend-vco2 = VCO2
 # Lettering beside a control or a picture in the drawings of synthesizers, first on FIELD CASE 2600.
 synthbook-legend-vco3 = VCO3
 # Lettering beside a control or a picture in the drawings of synthesizers, first on THEREMIN.
-synthbook-legend-vib-depth = VIB DEPTH
+synthbook-legend-vib-depth = Vib depth
 # Lettering beside a control or a picture in the drawings of synthesizers, first on THEREMIN.
-synthbook-legend-vib-rate = VIB RATE
+synthbook-legend-vib-rate = Vib rate
 # Lettering beside a control or a picture in the drawings of synthesizers, first on ONDES MARTENOT.
-synthbook-legend-vibrato = VIBRATO
+synthbook-legend-vibrato = Vibrato
 # Lettering beside a control or a picture in the drawings of synthesizers, first on STRING ENSEMBLE.
-synthbook-legend-viola = VIOLA
+synthbook-legend-viola = Viola
 # Lettering beside a control or a picture in the drawings of synthesizers, first on STRING ENSEMBLE.
-synthbook-legend-violin = VIOLIN
+synthbook-legend-violin = Violin
 # Lettering beside a control or a picture in the drawings of synthesizers, first on THEREMIN.
-synthbook-legend-warmth = WARMTH
+synthbook-legend-warmth = Warmth
 # Lettering beside a control or a picture in the drawings of synthesizers, first on PPG WAVE.
-synthbook-legend-wave-index-scan = WAVE INDEX SCAN
+synthbook-legend-wave-index-scan = Wave index scan
 # Lettering beside a control or a picture in the drawings of synthesizers, first on PPG WAVE.
-synthbook-legend-wave-pos = WAVE POS
+synthbook-legend-wave-pos = Wave pos
 # Lettering beside a control or a picture in the drawings of synthesizers, first on MELLOTRON M400.
-synthbook-legend-wow-flt = WOW/FLT
+synthbook-legend-wow-flt = Wow/flt
 # Beside the drawing of MATRIX-12 ORRERY.
 synthbook-matrix12-about = Everything modulates everything: drag the modulation routing nodes to watch live web lines flare.
 # Heading of a part of the drawing of MATRIX-12 ORRERY.
-synthbook-matrix12-box-15-mode-filter-voices = 15-MODE FILTER & VOICES
+synthbook-matrix12-box-15-mode-filter-voices = 15-mode filter & voices
 # Heading of a part of the drawing of MATRIX-12 ORRERY.
-synthbook-matrix12-box-20-route-modulation-web = 20-ROUTE MODULATION WEB
+synthbook-matrix12-box-20-route-modulation-web = 20-route modulation web
 # Handwriting on the drawing of MATRIX-12 ORRERY.
 synthbook-matrix12-note-12-voices-20-routes = 12 voices × 20 routes!
 # Beside the drawing of MELLOTRON M400.
 synthbook-mellotron-about = Hold a note to watch the 8-second tape strip run toward the end marker — classic flute, strings & choir.
 # Heading of a part of the drawing of MELLOTRON M400.
-synthbook-mellotron-box-3-track-tape-frame-a-b = 3-TRACK TAPE FRAME (A / B / C)
+synthbook-mellotron-box-3-track-tape-frame-a-b = 3-track tape frame (A / B / C)
 # Heading of a part of the drawing of MELLOTRON M400.
-synthbook-mellotron-box-8-second-strip-heads = 8-SECOND STRIP & HEADS
+synthbook-mellotron-box-8-second-strip-heads = 8-second strip & heads
 # Handwriting on the drawing of MELLOTRON M400, crossed out: what a reader might expect. What is true is beside it.
 synthbook-mellotron-crossed-out = digital memory
 # Handwriting on the drawing of MELLOTRON M400, in place of the words crossed out.
@@ -509,9 +509,9 @@ synthbook-model-d-about = Our full hand-drawn 1970 Model D running natively on U
 # Beside the drawing of ONDES MARTENOT.
 synthbook-ondes-about = Slide the continuous ribbon ring like Maurice Martenot and shape tone through resonant speakers.
 # Heading of a part of the drawing of ONDES MARTENOT.
-synthbook-ondes-box-diffuseur-speakers = DIFFUSEUR SPEAKERS
+synthbook-ondes-box-diffuseur-speakers = Diffuseur speakers
 # Heading of a part of the drawing of ONDES MARTENOT.
-synthbook-ondes-box-touche-timbre = TOUCHE & TIMBRE
+synthbook-ondes-box-touche-timbre = Touche & timbre
 # Handwriting on the drawing of ONDES MARTENOT, crossed out: what a reader might expect. What is true is beside it.
 synthbook-ondes-crossed-out = spring pitch
 # Handwriting on the drawing of ONDES MARTENOT, in place of the words crossed out.
@@ -521,39 +521,39 @@ synthbook-ondes-note-12-tuned-strings-in-the-palme = 12 tuned strings in the Pal
 # Beside the drawing of PPG WAVE.
 synthbook-ppg-about = Step through a 3D stack of digital waveforms and tame the crystalline shimmer with an analog VCF.
 # Heading of a part of the drawing of PPG WAVE.
-synthbook-ppg-box-analog-filter-hybrid = ANALOG FILTER HYBRID
+synthbook-ppg-box-analog-filter-hybrid = Analog filter hybrid
 # Heading of a part of the drawing of PPG WAVE.
-synthbook-ppg-box-digital-wavetable = DIGITAL WAVETABLE
+synthbook-ppg-box-digital-wavetable = Digital wavetable
 # Handwriting on the drawing of PPG WAVE.
 synthbook-ppg-note-cold-digital-warm-analog = cold digital + warm analog!
 # Beside the drawing of PROPHET-5.
 synthbook-prophet5-about = The first polyphonic synth that remembered its knobs — complete with Poly-Mod arrows.
 # Heading of a part of the drawing of PROPHET-5.
-synthbook-prophet5-box-filter-envs = FILTER & ENVS
+synthbook-prophet5-box-filter-envs = Filter & envs
 # Heading of a part of the drawing of PROPHET-5.
-synthbook-prophet5-box-osc-a-b = OSC A + B
+synthbook-prophet5-box-osc-a-b = Osc A + B
 # Heading of a part of the drawing of PROPHET-5.
-synthbook-prophet5-box-poly-mod = POLY-MOD
+synthbook-prophet5-box-poly-mod = Poly-mod
 # Handwriting on the drawing of PROPHET-5, crossed out: what a reader might expect. What is true is beside it.
 synthbook-prophet5-crossed-out = pencil charts
 # Handwriting on the drawing of PROPHET-5, in place of the words crossed out.
 synthbook-prophet5-instead = push 1..8!
 # Handwriting on the drawing of PROPHET-5.
-synthbook-prophet5-note-40-patch-slots-saved = 40 PATCH SLOTS SAVED!
+synthbook-prophet5-note-40-patch-slots-saved = 40 patch slots saved!
 # Beside the drawing of PROPHET VS.
 synthbook-prophetvs-about = Drag the ink puck across the A/B/C/D diamond to morph seamlessly between four digital wave corners.
 # Heading of a part of the drawing of PROPHET VS.
-synthbook-prophetvs-box-a-b-c-d-vector-joystick = A/B/C/D VECTOR JOYSTICK
+synthbook-prophetvs-box-a-b-c-d-vector-joystick = A/B/C/D vector joystick
 # Heading of a part of the drawing of PROPHET VS.
-synthbook-prophetvs-box-corner-mix-curtis-vcf = CORNER MIX & CURTIS VCF
+synthbook-prophetvs-box-corner-mix-curtis-vcf = Corner mix & Curtis VCF
 # Beside the drawing of RADIOPHONIC BENCH.
 synthbook-radiophonic-about = 1958 BBC Workshop vibes: ring-modulate twin sine generators and spin them through a spliced tape loop.
 # Heading of a part of the drawing of RADIOPHONIC BENCH.
-synthbook-radiophonic-box-ring-modulator = RING MODULATOR
+synthbook-radiophonic-box-ring-modulator = Ring modulator
 # Heading of a part of the drawing of RADIOPHONIC BENCH.
-synthbook-radiophonic-box-tape-loop-tank = TAPE LOOP & TANK
+synthbook-radiophonic-box-tape-loop-tank = Tape loop & tank
 # Heading of a part of the drawing of RADIOPHONIC BENCH.
-synthbook-radiophonic-box-test-oscillators = TEST OSCILLATORS
+synthbook-radiophonic-box-test-oscillators = Test oscillators
 # Handwriting on the drawing of RADIOPHONIC BENCH, crossed out: what a reader might expect. What is true is beside it.
 synthbook-radiophonic-crossed-out = quantizer
 # Handwriting on the drawing of RADIOPHONIC BENCH, in place of the words crossed out.
@@ -563,11 +563,11 @@ synthbook-radiophonic-note-sidebands-a-b-and-a-b = sidebands = A+B and A-B
 # Beside the drawing of LIGHT-PEN SAMPLER.
 synthbook-sampler-about = Draw the sample waveform directly with your pointer, crunch the sample clock down, and sequence Page-R.
 # Heading of a part of the drawing of LIGHT-PEN SAMPLER.
-synthbook-sampler-box-clock-crunch-filter = CLOCK CRUNCH & FILTER
+synthbook-sampler-box-clock-crunch-filter = Clock crunch & filter
 # Heading of a part of the drawing of LIGHT-PEN SAMPLER.
-synthbook-sampler-box-light-pen-waveform-buffer = LIGHT-PEN WAVEFORM BUFFER
+synthbook-sampler-box-light-pen-waveform-buffer = Light-pen waveform buffer
 # Heading of a part of the drawing of LIGHT-PEN SAMPLER.
-synthbook-sampler-box-page-r-step-table = PAGE-R STEP TABLE
+synthbook-sampler-box-page-r-step-table = Page-R step table
 # Handwriting on the drawing of LIGHT-PEN SAMPLER, crossed out: what a reader might expect. What is true is beside it.
 synthbook-sampler-crossed-out = gigabytes
 # Handwriting on the drawing of LIGHT-PEN SAMPLER, in place of the words crossed out.
@@ -577,23 +577,23 @@ synthbook-sampler-note-orch5-hit-heard-on-every-record = ORCH5 hit heard on ever
 # Beside the drawing of STRING ENSEMBLE.
 synthbook-solina-about = Flip Violin / Viola / Cello / Brass stops into a thick, swirling triple-chorus string wash.
 # Heading of a part of the drawing of STRING ENSEMBLE.
-synthbook-solina-box-divide-down-stops = DIVIDE-DOWN STOPS
+synthbook-solina-box-divide-down-stops = Divide-down stops
 # Heading of a part of the drawing of STRING ENSEMBLE.
-synthbook-solina-box-triple-bbd-chorus = TRIPLE BBD CHORUS
+synthbook-solina-box-triple-bbd-chorus = Triple BBD chorus
 # Handwriting on the drawing of STRING ENSEMBLE, crossed out: what a reader might expect. What is true is beside it.
 synthbook-solina-crossed-out = mono
 # Handwriting on the drawing of STRING ENSEMBLE, in place of the words crossed out.
-synthbook-solina-instead = FULL POLYPHONY!
+synthbook-solina-instead = Full polyphony!
 # Handwriting on the drawing of STRING ENSEMBLE.
 synthbook-solina-note-3-detuned-lfo-delay-lines = 3 detuned LFO delay lines!
 # Beside the drawing of SYSTEM 55.
 synthbook-system55-about = The towering black modular cabinet: raw harmonically rich oscillators sculpted by the 904A ladder filter.
 # Heading of a part of the drawing of SYSTEM 55.
-synthbook-system55-box-904a-ladder-filter = 904A LADDER FILTER
+synthbook-system55-box-904a-ladder-filter = 904A ladder filter
 # Heading of a part of the drawing of SYSTEM 55.
-synthbook-system55-box-911-envs-960-seq = 911 ENVS & 960 SEQ
+synthbook-system55-box-911-envs-960-seq = 911 envs & 960 seq
 # Heading of a part of the drawing of SYSTEM 55.
-synthbook-system55-box-921b-oscillators = 921B OSCILLATORS
+synthbook-system55-box-921b-oscillators = 921B oscillators
 # Handwriting on the drawing of SYSTEM 55, crossed out: what a reader might expect. What is true is beside it.
 synthbook-system55-crossed-out = 12dB/oct
 # Handwriting on the drawing of SYSTEM 55, in place of the words crossed out.
@@ -603,17 +603,17 @@ synthbook-system55-note-4-matched-transistors = 4 matched transistors!
 # Beside the drawing of ACID TB-303.
 synthbook-tb303-about = Click steps to toggle acid bass hits, crank Resonance & Env Mod, and watch the diode filter scream.
 # Heading of a part of the drawing of ACID TB-303.
-synthbook-tb303-box-16-step-acid-pattern = 16-STEP ACID PATTERN
+synthbook-tb303-box-16-step-acid-pattern = 16-step acid pattern
 # Heading of a part of the drawing of ACID TB-303.
-synthbook-tb303-box-silverfish-diode-bassline = SILVERFISH DIODE BASSLINE
+synthbook-tb303-box-silverfish-diode-bassline = Silverfish diode bassline
 # Handwriting on the drawing of ACID TB-303, crossed out: what a reader might expect. What is true is beside it.
 synthbook-tb303-crossed-out = bassist replacement
 # Handwriting on the drawing of ACID TB-303, in place of the words crossed out.
-synthbook-tb303-instead = INVENTED ACID HOUSE!
+synthbook-tb303-instead = Invented acid house!
 # Beside the drawing of THEREMIN.
 synthbook-theremin-about = No keyboard, no touch — move the ink puck to bend pitch & loudness through glowing air loops.
 # Heading of a part of the drawing of THEREMIN.
-synthbook-theremin-box-heterodyne-cabinet = HETERODYNE CABINET
+synthbook-theremin-box-heterodyne-cabinet = Heterodyne cabinet
 # Handwriting on the drawing of THEREMIN, crossed out: what a reader might expect. What is true is beside it.
 synthbook-theremin-crossed-out = play with keys
 # Handwriting on the drawing of THEREMIN, in place of the words crossed out.
@@ -627,21 +627,21 @@ synthbook-theremin-note-vertical-rod-pitch-antenna = vertical rod = pitch antenn
 # Beside the drawing of TONEWHEEL B-3.
 synthbook-tonewheel-about = Pull down the 9 harmonic drawbars (16’ through 1’) and flip rotary Leslie speed fast or slow.
 # Heading of a part of the drawing of TONEWHEEL B-3.
-synthbook-tonewheel-box-harmonic-drawbars-pull-down = HARMONIC DRAWBARS (PULL DOWN!)
+synthbook-tonewheel-box-harmonic-drawbars-pull-down = Harmonic drawbars (pull down!)
 # Heading of a part of the drawing of TONEWHEEL B-3.
-synthbook-tonewheel-box-rotary-percussion = ROTARY & PERCUSSION
+synthbook-tonewheel-box-rotary-percussion = Rotary & percussion
 # Handwriting on the drawing of TONEWHEEL B-3, crossed out: what a reader might expect. What is true is beside it.
 synthbook-tonewheel-crossed-out = filter
 # Handwriting on the drawing of TONEWHEEL B-3, in place of the words crossed out.
-synthbook-tonewheel-instead = NO VCF!
+synthbook-tonewheel-instead = No VCF!
 # Handwriting on the drawing of TONEWHEEL B-3.
 synthbook-tonewheel-note-888000000-jimmy-smith-recipe = 888000000 = Jimmy Smith recipe
 # Beside the drawing of TR-808 RHYTHM.
 synthbook-tr808-about = Eleven circuits, each with a level, a tone or a tuning, and a decay. Light the steps, light the accents, turn the tempo.
 # Heading of a part of the drawing of TR-808 RHYTHM.
-synthbook-tr808-box-16-step-rhythm-composer = 16-STEP RHYTHM COMPOSER
+synthbook-tr808-box-16-step-rhythm-composer = 16-step rhythm composer
 # Heading of a part of the drawing of TR-808 RHYTHM.
-synthbook-tr808-box-eleven-drum-circuits = ELEVEN DRUM CIRCUITS
+synthbook-tr808-box-eleven-drum-circuits = Eleven drum circuits
 # Handwriting on the drawing of TR-808 RHYTHM, crossed out: what a reader might expect. What is true is beside it.
 synthbook-tr808-crossed-out = real drums
 # Handwriting on the drawing of TR-808 RHYTHM, in place of the words crossed out.
@@ -649,26 +649,26 @@ synthbook-tr808-instead = boom that shakes walls!
 # Beside the drawing of VCS3 PIN MATRIX.
 synthbook-vcs3-about = Click intersections in the matrix to drop penciled X pins and drag the wooden XY joystick.
 # Heading of a part of the drawing of VCS3 PIN MATRIX.
-synthbook-vcs3-box-oscs-ring-trapezoid = OSCS · RING · TRAPEZOID
+synthbook-vcs3-box-oscs-ring-trapezoid = Oscs · Ring · Trapezoid
 # Heading of a part of the drawing of VCS3 PIN MATRIX.
-synthbook-vcs3-box-patch-pin-matrix = PATCH PIN MATRIX
+synthbook-vcs3-box-patch-pin-matrix = Patch pin matrix
 # Heading of a part of the drawing of VCS3 PIN MATRIX.
-synthbook-vcs3-box-xy-joystick = XY JOYSTICK
+synthbook-vcs3-box-xy-joystick = XY joystick
 # Handwriting on the drawing of VCS3 PIN MATRIX, crossed out: what a reader might expect. What is true is beside it.
 synthbook-vcs3-crossed-out = cables
 # Handwriting on the drawing of VCS3 PIN MATRIX, in place of the words crossed out.
 synthbook-vcs3-instead = shorting pins
 # Handwriting on the drawing of VCS3 PIN MATRIX.
-synthbook-vcs3-note-no-patch-cords-just-pins = NO PATCH CORDS — JUST PINS!
+synthbook-vcs3-note-no-patch-cords-just-pins = No patch cords — just pins!
 # Beside the drawing of WEST DISTRIBUTOR.
 synthbook-west-distributor-about = Our full hand-drawn West Coast quadraphonic modular synth running natively on s88_engine.
 
 ## Model D
 
 # A switch that plays a short tune.
-instrument-riff = RIFF
+instrument-riff = Riff
 # A switch that plays a short tune, when it plays.
-instrument-riff-on = RIFF ON
+instrument-riff-on = Riff on
 # What the preset ACID ZAP is.
 model-d-about-acid = High-emphasis squelchy ladder contour with overloaded sharktooth edge.
 # What the preset WARM BRASS is.
@@ -682,24 +682,36 @@ model-d-about-space = Osc 3 unhooked from keyboard in LO mode sweeping both pitc
 # What the preset TUBE SUB is.
 model-d-about-sub = Deep triangle & narrow pulse sub pushed hard through the red feedback wire.
 # Lettering beside a knob: the input from outside.
-model-d-ext-in = EXT IN
+model-d-ext-in = Ext in
 # Lettering beside a knob.
-model-d-noise = NOISE
+model-d-noise = Noise
 # Lettering beside a knob: the first oscillator.
-model-d-osc-1 = OSC 1
+model-d-osc-1 = Osc 1
 # Lettering beside a knob: the second oscillator.
-model-d-osc-2 = OSC 2
+model-d-osc-2 = Osc 2
 # Lettering beside a knob: the third oscillator.
-model-d-osc-3 = OSC 3
+model-d-osc-3 = Osc 3
+# (A patch of the Model D, in a menu.)
+model-d-patch-acid = Acid zap
+# (A patch of the Model D, in a menu.)
+model-d-patch-brass = Warm brass
+# (A patch of the Model D, in a menu.)
+model-d-patch-funk = Funk bass
+# (A patch of the Model D, in a menu.)
+model-d-patch-lucky = Lucky lead
+# (A patch of the Model D, in a menu.)
+model-d-patch-space = Space LFO
+# (A patch of the Model D, in a menu.)
+model-d-patch-sub = Tube sub
 
 ## West distributor
 
 # Read aloud on a knob of the mixer: Ch is short for channel. $input is what comes in.
 west-mixer-knob = Ch { $index } { $name } · { $input }
 # A switch: the sound circles the four speakers.
-west-orbit-on = ORBIT ON
+west-orbit-on = Orbit on
 # A switch: the sound no longer circles the four speakers.
-west-orbit-paused = PAUSED
+west-orbit-paused = Paused
 # A fifth speaker, in the middle.
 west-speaker-center = center (if used)
 west-speaker-left-front = left front
@@ -711,7 +723,7 @@ west-speaker-right-rear = right rear
 
 drone-machine-the-drone-as-a-machine = The drone as a machine
 # A knob: where to keep the drone as it is now.
-drone-travel-store = STORE
+drone-travel-store = Store
 # A knob: which stored drone to move to.
 drone-travel-to = TO
 

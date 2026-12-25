@@ -85,7 +85,9 @@ function layout(w,h,count) {
   const u = tall ? Math.min(w/570,h/875) : Math.min(w/940,h/550);
   const x = w*(tall ? .275 : .19), y = h*(tall ? .808 : .565);
   const left = tall ? 0 : w*.37, width = w-left, height = h*(tall ? .635 : 1);
-  const r = Math.min(62*u, width*.137, height*(count > 4 ? .61/count : .148));
+  // One or two chambers have the glass to themselves, so they are dug larger.
+  const roomy = [1,1.8,1.3][count] ?? 1;
+  const r = roomy*Math.min(62*u, width*.137, height*(count > 4 ? .61/count : .148));
   const places = [[],[.5],[.3,.71],[.29,.754,.38],
     [.28,.73,.24,.66],[.31,.75,.23,.69,.32]][count] ?? Array.from(
       { length:count },(_,i) => i%2 ? .71 : .29);

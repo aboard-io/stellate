@@ -133,7 +133,7 @@ To put an effect in a rack:
 
 A cable to a jack under **CV IN** moves that setting, for example from a slow wave to **CUTOFF**. **MIX** sets how much of the effect you hear.
 
-An effect takes the sound of all the notes at once, so put it after the module that shapes their loudness. Some effects say **heavy**: they take much of the processor, and a rack holds four of them.
+An effect takes the sound of all the notes at once, so put it after the module that shapes their loudness. Some effects say **heavy**: they take much of the processor, and the racks of a track hold four of them together.
 
 [All the effects and their settings](ref/lib-euro-effects.md)
 

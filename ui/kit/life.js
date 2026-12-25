@@ -52,7 +52,7 @@ function rules(o) {
   const familyOf = rule => (A.RULES.find(r => r.rule === rule) || { family: 'OWN' }).family;
   let fam = familyOf(o.life().rule), tiles = null, was = '';
   const about = h('p.lf-say', { 'aria-live': 'polite' }), body = h('div.lf-body');
-  const tabs = LK().seg('Kind of rule', A.FAMILIES.map(([id, tip]) => [id, id, '', tip]).concat([['OWN', 'YOURS', '', 'Say when a cell is born and when it stays']]), fam, id => { fam = id; build(); });
+  const tabs = LK().seg('Kind of rule', A.FAMILIES.map(([id, tip]) => [id, root.S88MusicLabels.sentence(id), '', tip]).concat([['OWN', 'Yours', '', 'Say when a cell is born and when it stays']]), fam, id => { fam = id; build(); });
   const say = () => { const r = A.RULES.find(x => x.rule === o.life().rule); about.textContent = fam === 'OWN' ? '' : r && r.family === fam ? r.about : A.FAMILIES.find(f => f[0] === fam)[1]; };
   const pick = rule => { const r = A.RULES.find(x => x.rule === rule); o.change(begun(r, o), r.name); say(); };
   function build() {
@@ -95,9 +95,9 @@ function first(o) {
     const had = box.contains(doc.activeElement) ? doc.activeElement.dataset.v : null, R = A.parse(l.rule), dice = Math.max(1, l.seed);
     const at = cells => (c, w, H) => paint(c, w, H, A.begin({ rule: l.rule, rows: q.rows, cols: q.cols, wrap: l.wrap, seed: l.seed, fill: l.fill, cells }).frame(0), R, q.rows, q.cols);
     const shapes = LK().picker('First picture', A.shapesFor(l.rule).map(s => ({ id: s.id, name: s.name, icon: s.id === 'random' ? 'dice' : '', tip: s.id === 'random' ? 'Another one each time you press' : s.id === 'empty' ? 'Nothing: draw your own' : '', paint: at(A.shape(s.id, q.rows, q.cols, l.rule)) })), '', id => o.change(id === 'random' ? { seed: dice % 999999 + 1, cells: null } : { cells: A.shape(id, q.rows, q.cols, l.rule) }, 'FIRST PICTURE'), { acts: true, cls: 'small' });
-    const seed = LK().stepper('seed', l.seed, 0, 999999, n => o.change({ seed: n, cells: null }, 'SEED'));
-    const kids = [shapes, h('div.lf-line', null, group('Random number', seed), A.full(R) || R.kind === 'ANT' ? null : group('How full', LK().seg('How full', [15, 30, 45, 60].map(n => [n, n + '%']), l.fill, n => o.change({ fill: n, cells: null }, 'HOW FULL'))),
-      o.at() > 0 ? LK().button('START FROM THIS PICTURE', () => o.change({ cells: cellsOf(l, o.now(), q.rows, q.cols) }, 'START HERE'), { title: 'The picture shown now becomes the first' }) : null)];
+    const seed = LK().stepper('seed', l.seed, 0, 999999, n => o.change({ seed: n, cells: null }, 'Seed'));
+    const kids = [shapes, h('div.lf-line', null, group('Random number', seed), A.full(R) || R.kind === 'ANT' ? null : group('How full', LK().seg('How full', [15, 30, 45, 60].map(n => [n, n + '%']), l.fill, n => o.change({ fill: n, cells: null }, 'How full'))),
+      o.at() > 0 ? LK().button('Start from this picture', () => o.change({ cells: cellsOf(l, o.now(), q.rows, q.cols) }, 'Start here'), { title: 'The picture shown now becomes the first' }) : null)];
     box.replaceChildren(...kids); if (had != null) { const b = box.querySelector('[data-v="' + had + '"]'); if (b) b.focus(); }
   };
   box.set(); return box;
@@ -107,15 +107,15 @@ const count = (name, unit, key, lo, hi, o) => { const s = LK().stepper(unit, o.l
 const panel = list => { const box = h('div.lf-line', null, list); box.set = () => list.forEach(x => x.set()); return box; };
 /** how it goes on */
 const grows = (o, turns = true) => panel([
-  chosen('When it dies or settles', [['AGAIN', 'START AGAIN', '', 'From the first picture'], ['NEW', 'NEW RANDOM', '', 'From another random picture, the same ones each time the song plays'], ['HOLD', 'HOLD', '', 'Stay as it is, or silent']], 'end', o),
-  chosen('Edges', [[1, 'JOINED', '', 'What leaves on one side comes in on the other'], [0, 'WALLS', '', 'Nothing beyond the edge']], 'wrap', o),
+  chosen('When it dies or settles', [['AGAIN', 'Start again', '', 'From the first picture'], ['NEW', 'New random', '', 'From another random picture, the same ones each time the song plays'], ['HOLD', 'Hold', '', 'Stay as it is, or silent']], 'end', o),
+  chosen('Edges', [[1, 'Joined', '', 'What leaves on one side comes in on the other'], [0, 'Walls', '', 'Nothing beyond the edge']], 'wrap', o),
 ].concat(turns ? [count('Times round a picture', 'times round', 'every', 1, 16, o)] : []));
 /** how cells become notes */
 const notes = (o, drum) => panel([
-  ...(drum ? [] : [chosen('Keys', [['FIVE', 'FIVE NOTES', '', 'Five of the scale: none of them clash'], ['SCALE', 'SCALE', '', 'The song\'s scale'], ['ALL', 'ALL KEYS', '', 'Every key of the box']], 'keys', o)]),
+  ...(drum ? [] : [chosen('Keys', [['FIVE', 'Five notes', '', 'Five of the scale: none of them clash'], ['SCALE', 'Scale', '', 'The song\'s scale'], ['ALL', 'All keys', '', 'Every key of the box']], 'keys', o)]),
   count('Steps a cell', 'steps', 'step', 1, 16, o), count('Most at once', 'notes', 'most', 1, 16, o),
-  chosen('Side by side', [[1, 'ONE LONG NOTE'], [0, 'SEPARATE']], 'join', o), chosen('Which sound', [[0, 'ALL'], [1, 'ONLY NEW ONES', '', 'A cell sounds when it is born']], 'fresh', o),
-  chosen('Velocity', [50, 75, 100, 120].map(n => [n, String(n)]), 'v', o), chosen('Older cells', [[0, 'QUIETER'], [1, 'AS LOUD']], 'flat', o),
+  chosen('Side by side', [[1, 'One long note'], [0, 'Separate']], 'join', o), chosen('Which sound', [[0, 'All'], [1, 'Only new ones', '', 'A cell sounds when it is born']], 'fresh', o),
+  chosen('Velocity', [50, 75, 100, 120].map(n => [n, String(n)]), 'v', o), chosen('Older cells', [[0, 'Quieter'], [1, 'As loud']], 'flat', o),
 ]);
 
 // ---- the board
@@ -164,95 +164,5 @@ function board(o) {
   return cvs;
 }
 
-// ---- in the note editor
-const song = () => root.S88 && root.S88.song;
-const playing = () => { const t = root.S88 && root.S88.transport; return !!(t && t.playing); };
-/** the SUB a strip or a board is for, and the picture it shows: the one that plays now, else the one asked for (as while another pattern of the track plays) */
-function here(spec) {
-  const s = song(), tr = s && s.tracks[spec.track], p = tr && tr.patterns[spec.pat], u = p && (p.subs || [])[spec.k]; if (!u || u.type !== 'LIFE') return null;
-  const ts = (root.S88.trackState || [])[spec.track], live = playing() && tr.cur === spec.pat && (root.S88.playSteps || [])[spec.track] >= 0, g = live ? L.pictureAt(u, ((ts && ts.before) || 0) + ((ts && ts.pass) || 0)) : spec.gen || 0;
-  return { s, u, p, drum: tr.mode === 3, live, g };
-}
-const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-/** what the panels are given, for a SUB */
-function forSub(el, api) {
-  const x = () => here(el._kitSpec) || el._last;
-  return {
-    life: () => L.of(x().u), grid: () => { const y = x(); return L.grid(y.s, y.drum, y.u); }, at: () => x().g, now: () => { const y = x(); return L.run(y.s, y.drum, y.u).run.frame(y.g); },
-    untouched: () => { const y = x(), q = L.grid(y.s, y.drum, y.u), now = JSON.stringify(y.u.life.cells); return A.shapesFor(y.u.life.rule).some(s => { const c = A.shape(s.id, q.rows, q.cols, y.u.life.rule); return !!c && JSON.stringify(c.slice().sort((a, b) => a - b)) === now; }); },
-    change: (by, label) => api.act({ do: 'ne_life', k: el._kitSpec.k, by, label }),
-  };
-}
-function pop(name, tip, make, cls) { // a fold of the strip: made when it is first opened
-  const label = h('span.p-lbl', null, name), sum = h('summary.ed-pop-sum', { title: tip, 'aria-label': tip }, label), body = h('div.ed-pop-body'), d = h('details.ed-pop.up.lf-pop' + (cls || ''), null, sum, body);
-  d.set = () => { if (d.open) { if (!d._in) { d._in = make(); body.append(d._in); } d._in.set(); } }; d.addEventListener('toggle', d.set); d.label = label; d.sum = sum;
-  return d;
-}
-/** calls each() while the element is on the page; more often while the song plays */
-const watch = (el, each) => { clearInterval(el._watch); el._watch = setInterval(each, 60); root.requestAnimationFrame(each); }; // (it is made before it is on the page)
-
-K.define('sub-life', {
-  mount(el, spec, api) {
-    const x = here(spec); if (!x) return; el._last = x; const o = forSub(el, api);
-    const pic = h('canvas.lf-mini', { 'aria-hidden': 'true' }), rule = pop('', 'The rule', () => rules(o), '.wide'); rule.sum.prepend(pic);
-    const start = pop('START', 'The first picture', () => first(o), '.wide'), then = pop('GROWS', 'How it goes on', () => grows(o)), how = pop('NOTES', 'How cells become notes', () => notes(o, x.drum));
-    const go = d => api.act({ do: 'ne_life_gen', gen: Math.max(0, o.at() + d) });
-    const less = LK().button('', () => go(-1), { icon: 'left', name: 'The picture before' }), more = LK().button('', () => go(1), { icon: 'right', name: 'The next picture' }), num = h('span.lf-num');
-    const keep = LK().button('KEEP NOTES', () => api.act({ do: 'ne_life_keep', k: el._kitSpec.k, g: o.at() }), { icon: 'noteKeep', title: 'This picture as ordinary notes. The Sub goes' });
-    el.append(rule, start, h('div.lf-gen', { role: 'group', 'aria-label': 'Which picture' }, less, num, more), then, how, keep);
-    let was = '', t = 0;
-    el._tell = () => { if (!el.isConnected || !here(el._kitSpec)) return;
-      const y = here(el._kitSpec); if (!y) return; el._last = y; const l = y.u.life, now = JSON.stringify([l, y.g, y.live, el._kitSpec, song().key, song().scale]);
-      if (!K.reduced() && pic.offsetParent && ++t % 4 === 0) { const f = LK().fit(pic); if (f) { f.g.clearRect(0, 0, f.w, f.h); tile(l.rule)(f.g, f.w, f.h, t * 0.06); } }
-      if (now === was) return; was = now; rule.label.textContent = A.nameOf(l.rule); num.replaceChildren(h('b', null, 'PICTURE '), String(y.g + 1)); less.disabled = y.live || !y.g; more.disabled = y.live; for (const d of [rule, start, then, how]) d.set();
-    };
-    watch(el, el._tell);
-  },
-  update(el) { if (el._tell) el._tell(); },
-  drop(el) { clearInterval(el._watch); el._tell = null; },
-});
-
-K.define('sub-life-grid', {
-  mount(el, spec, api) {
-    const o = forSub(el, api); let firstFrom = -1, was = '';
-    // (the first picture is shown while it is drawn, though another plays: until the next one comes)
-    const x = () => { const y = here(el._kitSpec) || el._last; el._last = y; if (y.live && firstFrom === y.g) return Object.assign({}, y, { g: 0 }); firstFrom = -1; return y; };
-    if (!here(spec)) return; el._rows = new Map();
-    const name = (y, n) => (y.drum ? 'Pad ' + (n + 1) : NAMES[n % 12] + (Math.floor(n / 12) - 1));
-    const col = (y, q) => { if (!y.live) return -1; const at = root.S88.playSteps[el._kitSpec.track] - y.u.s; return at >= 0 && at < y.u.len ? Math.floor(at / q.step) : -1; };
-    const cvs = board({
-      name: 'Cells of the Sub: keys by steps. The arrow keys move, Space makes or takes a cell', beat: 4,
-      look: () => { const y = x(), { l, g, run } = L.run(y.s, y.drum, y.u), frame = run.frame(y.g); return { life: l, frame, rows: g.rows, cols: g.cols, notes: A.notes(frame, g.rows, g.cols, l), first: y.g === 0, now: col(y, g), y: r => el._rows.get(g.keys[r]) || [-99, 0], label: r => name(y, g.keys[r]) }; },
-      draw: cells => o.change({ cells }, 'DRAW CELLS'), hear: r => api.act({ do: 'ne_life_hear', n: o.grid().keys[r] }),
-      toFirst: () => { const y = here(el._kitSpec); if (y.live) firstFrom = y.g; else api.act({ do: 'ne_life_gen', gen: 0 }); cvs.draw(); },
-    });
-    el.append(cvs);
-    el._tell = () => { if (!el.isConnected || !here(el._kitSpec)) return;
-      const y = x(), sp = el._kitSpec, q = o.grid(), now = JSON.stringify([y.u, y.g, sp, col(y, q), y.s.key, y.s.scale]); if (now === was && !cvs.stale()) return; was = now;
-      const u = y.u, top0 = el.getBoundingClientRect().top, rows = [...el.closest('.ne-grid').querySelectorAll('.ne-row[data-pitch]')].filter(e => Number(e.dataset.pitch) >= u.lo && Number(e.dataset.pitch) <= u.hi).map(e => { const b = e.getBoundingClientRect(); return [Number(e.dataset.pitch), b.top - top0, b.height]; }); // (measured: a drum grid stretches, and a folded one leaves keys out)
-      const top = Math.min(...rows.map(b => b[1])), foot = Math.max(...rows.map(b => b[1] + b[2])); el._rows = new Map(rows.map(([n, a, d]) => [n, [a - top, d]])); cvs.hidden = !rows.length;
-      Object.assign(cvs.style, { left: sp.key_w + u.s * sp.step_w + 'px', top: top + 'px', width: Math.min(u.len, sp.steps - u.s) * sp.step_w + 'px', height: foot - top + 'px', pointerEvents: sp.on ? 'auto' : 'none' });
-      if (!cvs.busy()) cvs.draw();
-    };
-    watch(el, el._tell);
-  },
-  update(el) { if (el._tell) el._tell(); },
-  drop(el) { clearInterval(el._watch); el._tell = null; },
-});
-
-/** what of a life a command is given: the settings it has a word for (no cells is the picture its seed makes) */
-const given = by => Object.fromEntries(Object.keys(root.S88SubLife.DEFAULTS).concat('cells').filter(f => by[f] != null).map(f => [f, by[f]]));
-/** the strip's actions. host: {song, ed (the editor's state), command(id, args, how), say(text), render, hear(track, key)} */
-function act(a, host) {
-  const { ed, command } = host, s = host.song, t = ed.track, p = ed.pat, k = Number(a.k ?? a.sub_idx ?? ed.sel_sub ?? 0), q = p >= 0 && s.tracks[t] ? s.tracks[t].patterns[p] : null, u = q && (q.subs || [])[k];
-  if (a.do === 'ne_life_hear') return host.hear(t, a.n);
-  if (!u) return;
-  if (a.do === 'ne_sub_type') { ed.sel = []; ed.life_gen = 0; command('sub.type', { k, type: a.type }, { label: 'SUB ' + a.type }); if (a.type === 'LINKS' && ed.tool !== 'lines') { root.S88SubLines.act({ do: 'ne_lines_mode' }, { ...host, song: song() }); return; } if (ed.tool === 'lines' || ed.tool === 'sub') ed.tool = 'draw'; }
-  else if (a.do === 'ne_life') { if ('cells' in a.by || a.by.rule) ed.life_gen = 0; command('sub.life', { k, ...given(a.by) }, { label: a.label || 'LIFE' }); }
-  else if (a.do === 'ne_life_gen') ed.life_gen = Math.max(0, a.gen);
-  else if (a.do === 'ne_life_lab') { const life = root.S88LifeLab && root.S88LifeLab.current(); if (life) { ed.life_gen = 0; command('sub.life', { k, ...given(life) }, { label: 'FROM LIFELAB' }); } }
-  else if (a.do === 'ne_life_keep') { ed.life_gen = 0; ed.sel_sub = Math.max(0, k - 1); command('sub.dissolve', { k, g: a.g }, { label: 'KEEP THE NOTES' }); }
-  host.render();
-}
-root.S88LifeKit = { rules, first, grows, notes, board, paint, cellsOf, begun, act };
+root.S88LifeKit = { rules, first, grows, notes, board, paint, cellsOf, begun };
 })(typeof window !== 'undefined' ? window : globalThis);

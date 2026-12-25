@@ -458,7 +458,7 @@ struct InsertSlot { int type = INS_OFF; float p[16] = { 50, 50, 50, 50, 50, 50, 
                     int key = -1, keyPad = -1; float keyHp = 0; int prog = -1;
                     // CONVOLVER (49.6): the sample its impulse is (a name; found in the bank by resolveSamples, off the audio thread)
                     std::string ir; std::shared_ptr<const std::vector<float>> irData; int irRate = 0;
-                    std::shared_ptr<const std::string> net; std::shared_ptr<const graph::Numbers> netNum; size_t netKey = 0; // (a USER insert that is a rack or a patch: NetInsert.h)
+                    std::shared_ptr<const std::string> net; std::shared_ptr<const graph::Numbers> netNum; size_t netKey = 0; int netLate = 0; // (a USER insert that is a rack or a patch: NetInsert.h)
                     std::shared_ptr<const drone::Spec> drone; // (a USER insert that is the Drone Lab: Drone.h)
                     std::array<int8_t, 8> fir { { 127, 0, 0, 0, 0, 0, 0, 0 } }; // (FIR ECHO's OWN taps, section 62)
                     // External hardware insert routing & auto-calibrated ping latency (IoMatrix.h)
@@ -469,12 +469,13 @@ struct InsertSlot { int type = INS_OFF; float p[16] = { 50, 50, 50, 50, 50, 50, 
 inline float insertUnset(int type, int q) {
     constexpr float POST[13] = { 1, 70, 50, 40, 40, 50, 0, 1, 1, 1, 1, 1, 1 }; // (a POST OFFICE's all)
     if (type == INS_POST) return q >= 0 && q < 13 ? POST[q] : 50.f;
+    if (type == INS_WEATHER) return q == 4 || q == 5 ? 1.f : 50.f;
     return type == INS_GRANULAR ? (q == 4 ? 30.f : q >= 5 ? 0.f : 50.f) : type == INS_AMP && q == 5 ? 1.f : 50.f;
 }
 // the last of its modes (MULTIMODE: a filter type, LOW 12 first; CONVOLVER: an impulse; FIR ECHO: a preset, or OWN; BBD: CHORUS I .. FLANGE)
 int insertModes(int type);
 // how many of its settings an insert reads and routes move
-inline int insertKnobs(int type) { return type == INS_WEATHER ? 5 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : type == INS_POST ? 13 : type == INS_AMP ? 6 : 4; }
+inline int insertKnobs(int type) { return type == INS_WEATHER ? 6 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : type == INS_POST ? 13 : type == INS_AMP ? 6 : 4; }
 constexpr int maxInserts = 3; // a track's inserts, in series before its level and sends
 // ---- the MXA-88 desk (section 35): a DRUMS track's pad strip. Each pad of a kit has its own strip, kept in the kit
 // (kit[k].strip, so a kit preset carries it): one insert, the strip EQ, a level (100 is unity, 0..127), a pan (a
@@ -752,6 +753,7 @@ struct Clip {
 constexpr int auxOuts = 4; // a rack's AUX OUTs, each a stereo pair (RackOuts.h)
 struct Track {
     std::vector<std::shared_ptr<graph::Use>> nets; // (the engine's: its NET operators that have an instrument's shared units)
+    int netLate = 0, netHeavy = 0; // (graph::look: how late all it plays is, and the heavy effects its inserts' racks have)
     std::string name;
     int mode = MODE_POLY;
     Patch patch;

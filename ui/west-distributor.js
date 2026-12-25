@@ -54,7 +54,7 @@ const turning = ch => runtime.state.running && (runtime.state.rates[ch] || 0) > 
 function take(s) {
   const st = runtime.state, was = st && st.compass; if (!st) { runtime.state = { ...s, power: false }; return; }
   const pins = st.preset !== s.preset, leads = JSON.stringify(st.leads) !== JSON.stringify(s.leads); Object.assign(st, s, { power: st.power }); st.compass = s.compass.map((c, ch) => (turning(ch) && was ? was[ch] : { ...c }));
-  if (leads) redrawLeads(); if (runtime.box && runtime.dom) { const sc = runtime.box.querySelector('[data-wd-scale]'); if (sc) sc.value = st.scale; if (pins) runtime.box.querySelectorAll('[data-wd-preset]').forEach(el => el.classList.toggle('is-active', el.getAttribute('data-wd-preset') === st.preset)); paintFrame(); }
+  if (leads) redrawLeads(); if (runtime.box && runtime.dom) { const sc = runtime.box.querySelector('[data-wd-scale]'); if (sc) sc.value = st.scale; const pre = runtime.box.querySelector('[data-wd-presets]'); if (pre) pre.value = st.preset; paintFrame(); }
 }
 /** one act by its name (lab-west.js) */
 const run = (act, args) => !!runtime.page && runtime.page.run(act, args) !== false;
@@ -84,7 +84,7 @@ const runtime = {
   lastTs: 0,
   selectedSrc: null, // { fromCh, fromOut } while repatching a control lead
   dom: null,
-  statusMsg: 'Click POWER to hear it.',
+  statusMsg: 'Press Power to hear it.',
   keyHandler: null,
 };
 
@@ -120,6 +120,7 @@ const PWR_RED_X = 966, PWR_BLK_X = 992, PWR_TERM_Y = 260;
 
 const SK = () => root.S88Sketch;
 const esc = s => SK().esc(s);
+const sentence = s => root.S88MusicLabels.sentence(s);
 const f1 = n => SK().f1(n);
 const seededRng = (...a) => SK().seededRng(...a);
 const freehandLineD = (...a) => SK().freehandLineD(...a);
@@ -513,41 +514,23 @@ function renderSvgMarkup(state) {
 }
 
 function renderMarginHtml(state) {
-  const D = DSP();
-  const presetBtns = Object.values(D.PRESETS).map(p =>
-    `<button type="button" class="wd-mbtn${state.preset === p.id ? ' is-active' : ''}" data-wd-preset="${p.id}">${esc(p.name)}</button>`
-  ).join('');
+  const D = DSP(), b = (attr, name, on) => `<button type="button" class="p-btn${on ? ' active' : ''}" ${attr}>${name}</button>`;
+  const presetOpts = Object.values(D.PRESETS).map(p =>
+    `<option value="${p.id}"${state.preset === p.id ? ' selected' : ''}>${esc(sentence(p.name))}</option>`).join('');
   const scaleOpts = Object.keys(D.SCALES).map(sc =>
-    `<option value="${sc}"${state.scale === sc ? ' selected' : ''}>${sc}</option>`
-  ).join('');
-  const plates = [0, 2, 4, 5, 7].map((semi, i) =>
-    `<button type="button" class="wd-mbtn" data-wd-plate="${semi}">T${i + 1}</button>`
-  ).join('');
-  const legend = D.CHANNELS.map(ch =>
-    `<span><i class="wd-leg-dot" style="background:${ch.color}"></i>${ch.short}</span>`
-  ).join('');
-  return `
-    <div class="wd-margin">
-      <div class="wd-mgroup">
-        <button type="button" class="wd-mbtn is-pwr${state.power ? ' is-active' : ''}" data-wd-btn="power">${state.power ? '● POWER ON' : '○ POWER'}</button>
-        <button type="button" class="wd-mbtn${state.running ? ' is-active' : ''}" data-wd-btn="orbit">${state.running ? 'ORBIT ON' : 'PAUSED'}</button>
-        <button type="button" class="wd-mbtn" data-wd-btn="strike">STRIKE</button>
-        <button type="button" class="wd-mbtn" data-wd-btn="reset">RESET LEADS</button>
-      </div>
-      <div class="wd-mgroup">
-        <span class="wd-mlbl">PATCH</span>${presetBtns}
-      </div>
-      <div class="wd-mgroup">
-        <span class="wd-mlbl">KEYS</span>${plates}
-        <select class="wd-mbtn" data-wd-scale="1" aria-label="Quantizer scale">${scaleOpts}</select>
-        <button type="button" class="wd-mbtn" data-wd-btn="export">→ WEST 200 RACK</button>
-      </div>
-      <div class="wd-mgroup">
-        <div class="wd-legend">${legend}</div>
-        <button type="button" class="wd-mbtn" data-wd-btn="edit-spl">EDIT SPL</button>
-        <span class="wd-status" data-wd-status="1">${esc(runtime.statusMsg)}</span>
-      </div>
-    </div>`;
+    `<option value="${sc}"${state.scale === sc ? ' selected' : ''}>${esc(sentence(sc))}</option>`).join('');
+  const plates = [0, 2, 4, 5, 7].map((semi, i) => b(`data-wd-plate="${semi}"`, String(i + 1))).join('');
+  const legend = D.CHANNELS.map(ch => `<span class="paper-dot"><i style="background:${ch.color}"></i>${ch.short}</span>`).join('');
+  return `<div class="paper-bar">
+      ${b('data-wd-btn="power"', state.power ? msg('instrument-power-on') : msg('instrument-power-off'), state.power)}
+      ${b('data-wd-btn="orbit"', state.running ? msg('west-orbit-on') : msg('west-orbit-paused'), state.running)}
+      ${b('data-wd-btn="strike"', 'Strike')}${b('data-wd-btn="reset"', 'Reset leads')}
+      <select class="p-field" data-wd-presets aria-label="Patch">${presetOpts}</select>
+      <select class="p-field" data-wd-scale="1" aria-label="Scale">${scaleOpts}</select>
+      ${b('data-wd-btn="export"', 'Open as a rack')}${b('data-wd-btn="edit-spl"', 'Script')}
+    </div>
+    <div class="paper-bar"><span class="paper-say">Touch plates</span>${plates}<span>${legend}</span></div>
+    <p class="paper-say" data-wd-status="1">${esc(runtime.statusMsg)}</p>`;
 }
 
 function setStatus(msg) {
@@ -564,8 +547,8 @@ function cacheDom() {
   runtime.dom = {
     sheet: b.querySelector('.wd-sheet'),
     needle: b.querySelector('[data-wd-needle]'),
-    pwrBtn: b.querySelector('.wd-mbtn.is-pwr'),
-    orbitBtn: b.querySelector('.wd-mbtn[data-wd-btn="orbit"]'),
+    pwrBtn: b.querySelector('.p-btn[data-wd-btn="power"]'),
+    orbitBtn: b.querySelector('.p-btn[data-wd-btn="orbit"]'),
     ledPower: b.querySelector('[data-wd-led="power"]'),
     ledOrbit: b.querySelector('[data-wd-led="orbit"]'),
     ledStrike: b.querySelector('[data-wd-led="strike"]'),
@@ -629,11 +612,11 @@ function paintFrame() {
 
   d.sheet.classList.toggle('is-powered', !!st.power);
   if (d.pwrBtn) {
-    d.pwrBtn.classList.toggle('is-active', !!st.power);
+    d.pwrBtn.classList.toggle('active', !!st.power);
     d.pwrBtn.textContent = st.power ? msg('instrument-power-on') : msg('instrument-power-off');
   }
   if (d.orbitBtn) {
-    d.orbitBtn.classList.toggle('is-active', !!st.running);
+    d.orbitBtn.classList.toggle('active', !!st.running);
     d.orbitBtn.textContent = st.running ? msg('west-orbit-on') : msg('west-orbit-paused');
   }
   if (d.ledPower) d.ledPower.style.fill = st.power ? '#d9381e' : '#5a544a';
@@ -795,14 +778,14 @@ function bindEvents() {
       const act = btn.getAttribute('data-wd-btn');
       if (act === 'power') {
         sound(st.power ? 'off' : 'on');
-        if (st.power) setStatus('POWER ON — drag compasses, knobs, or repatch control leads.'); else setStatus('POWER OFF — monochrome schematic standby.');
+        if (st.power) setStatus('On. Drag the compasses and knobs, or move a lead.'); else setStatus('Off.');
         paintFrame();
       } else if (act === 'edit-spl') {
         if (runtime.host && runtime.host.openInIde) runtime.host.openInIde('spl/racks/west-distributor.spl', 'WEST DISTRIBUTOR', 'racks');
         return;
       } else if (act === 'orbit') { // (stopped: the dials stay where they have come to, and are kept there)
         const s = { ...runtime.page.now(), running: st.running ? 0 : 1, compass: st.compass.map(c => ({ ...c })) }; st.running = s.running; runtime.page.push(isNative() ? st : s);
-        setStatus(st.running ? 'Quadrature orbits running.' : 'Orbits paused — drag compass dials manually.');
+        setStatus(st.running ? 'Quadrature orbits running.' : 'Orbits paused. Drag the compass dials by hand.');
         paintFrame();
       } else if (act === 'strike') {
         sound('strike'); if (st.power) setStatus('Struck all 4 vactrol low-pass gates.');
@@ -816,26 +799,14 @@ function bindEvents() {
         const script = D.buildWestSplScript(st);
         if (runtime.host && runtime.host.runSplCode) {
           runtime.host.runSplCode(script);
-          setStatus('Sent patch to native Stellate WEST 200 rack.');
+          setStatus('Sent to the West 200 rack.');
         } else if (root.navigator && root.navigator.clipboard && root.navigator.clipboard.writeText) {
           root.navigator.clipboard.writeText(script).catch(() => {});
-          setStatus('Copied WEST 200 SPL script to clipboard.');
+          setStatus('The script is on the clipboard.');
         } else {
-          setStatus('Generated WEST 200 SPL script.');
+          setStatus('The script is made.');
         }
       }
-      return;
-    }
-
-    const pBtn = ev.target.closest('[data-wd-preset]');
-    if (pBtn) {
-      const pid = pBtn.getAttribute('data-wd-preset');
-      run('use', { value: pid });
-      box.querySelectorAll('[data-wd-preset]').forEach(el => el.classList.toggle('is-active', el.getAttribute('data-wd-preset') === pid));
-      const scEl = box.querySelector('[data-wd-scale]');
-      if (scEl) scEl.value = st.scale;
-      setStatus(`Loaded ${D.PRESETS[pid].name}.`);
-      paintFrame();
       return;
     }
 
@@ -884,6 +855,14 @@ function bindEvents() {
     }
   });
 
+  const preSel = box.querySelector('[data-wd-presets]');
+  if (preSel) preSel.addEventListener('change', () => {
+    run('use', { value: preSel.value });
+    const scEl = box.querySelector('[data-wd-scale]');
+    if (scEl) scEl.value = st.scale;
+    setStatus(`${sentence(D.PRESETS[preSel.value].name)}.`);
+    paintFrame();
+  });
   const scSel = box.querySelector('[data-wd-scale]');
   if (scSel) {
     scSel.addEventListener('change', () => {
@@ -976,10 +955,10 @@ function mount(container, host) {
   runtime.page = Store.page('west', { own: () => (kept ? null : { state: runtime.state, changed: s => { Object.assign(runtime.state, s); pushNativeState(); } }), moved: take });
   if (kept) take(runtime.page.now()); const P = Player(); if (P && kept) { runtime.state.power = P.on; P.changed = () => { if (runtime.state) { runtime.state.power = P.on; paintFrame(); } }; }
 
-  container.innerHTML = `<div class="wd-root">
+  container.innerHTML = `<div class="paper">
+    ${renderMarginHtml(runtime.state)}
     <div class="wd-sheet${runtime.state.power ? ' is-powered' : ''}">
       ${renderSvgMarkup(runtime.state)}
-      ${renderMarginHtml(runtime.state)}
     </div>
   </div>`;
   if (isNative()) {

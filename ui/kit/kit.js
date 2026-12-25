@@ -149,7 +149,7 @@ function drawEffect(el, s) {
     const e = root.S88Icons.effect(s.effect, s.icon);
     el.classList.add('k-fx'); el.style.setProperty('--k-col', e.colour);
     el.innerHTML = '<span class="k-fx-tile">' + root.S88Icons.svg(e.icon, s.size || 16) + '</span>';
-    if (s.label !== false) el.append(h('span.k-fx-name', null, s.label || s.effect));
+    if (s.label !== false) el.append(h('span.k-fx-name', null, root.S88MusicLabels.sentence(s.label || s.effect)));
     if (s.word) el.append(h('span.k-fx-word', null, e.word));
   };
   draw(); root.S88Icons.ready().then(draw);

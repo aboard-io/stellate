@@ -7,7 +7,7 @@ import { chromium } from './site.mjs';
 import { room } from './room.mjs';
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errors = [];
 try {
-  const p = await room(await browser.newContext({ viewport: { width: 1400, height: 1100 } }), 'lab:synthbook', { errors }); await p.waitForSelector('.sb-root');
+  const p = await room(await browser.newContext({ viewport: { width: 1400, height: 1100 } }), 'lab:synthbook', { errors }); await p.waitForSelector('.paper');
   const go = async id => { await p.locator('[data-sb-select], .sb-toc-item').first().waitFor(); if (await p.locator('[data-sb-select]').count()) await p.locator('[data-sb-select]').selectOption(id); else await p.locator(`.sb-toc-item[data-sb-goto=${id}]`).click(); await p.waitForSelector('.sb-svg'); await p.waitForTimeout(200); };
   const on = id => p.evaluate(k => window.S88LabStore.state('synthbook').sheets[k], id), power = () => p.locator('[data-sb-act=power]').click();
   // how bright what the page's own engine gives out is, over its whole tune: the middle of its spectrum by energy, and its level
@@ -31,6 +31,6 @@ try {
   const turn = async (id, dy) => { const k = await p.locator(`.md-knob[data-knob=${id}]`).boundingBox(), x = k.x + k.width / 2, y = k.y + k.height / 3; await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x, y + dy, { steps: 10 }); await p.mouse.up(); await p.waitForTimeout(250); };
   const first = await rack(); await turn('cutoff', 50); const low = await rack(); assert(low.macros[0] < first.macros[0] - 20, 'its cutoff goes a long way: ' + JSON.stringify([first, low]));
   await turn('tune', -50); const sharp = await rack(); assert(sharp.tune > 1, 'its tuning is on the rack: ' + sharp.tune); await p.evaluate(() => window.S88Doc.undo()); const flat = await rack(); assert.equal(flat.tune, first.tune, 'one drag, one step'); assert.deepEqual(flat.macros, low.macros);
-  if (process.env.PICTURES) for (const id of await p.evaluate(() => window.S88SynthbookLab.PAGES.map(x => x.id))) { if (['west', 'modeld'].includes(id)) continue; await go(id).catch(() => {}); await p.locator('.sb-root').screenshot({ path: join(process.env.PICTURES, id + '.png') }); }
+  if (process.env.PICTURES) for (const id of await p.evaluate(() => window.S88SynthbookLab.PAGES.map(x => x.id))) { if (['west', 'modeld'].includes(id)) continue; await go(id).catch(() => {}); await p.locator('.paper').screenshot({ path: join(process.env.PICTURES, id + '.png') }); }
   assert.deepEqual(errors, []); console.log('synthbook under the hand ok');
 } finally { await browser.close(); }

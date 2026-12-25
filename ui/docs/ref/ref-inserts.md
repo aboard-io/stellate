@@ -1550,17 +1550,18 @@ See also: [`io.hwInsert.set`](cmd-song.md#io-hwinsert-set).
 
 ## WEATHER
 
-The track makes the weather. Ida forecasts which boot gets the next drop. Listen to the other side.
+Puts the sound out in the weather. What you play decides the wind, the rain, the fog and the thunder. [Weather](#lab:weather) is the same effect with the forecaster in it.
 
 Table: Controls of WEATHER
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **Wind** | 0 to 100 | 26 |  |
-| **Rain** | 0 to 100 | 60 |  |
-| **Fog** | 0 to 100 | 42 |  |
-| **Thunder** | 0 to 100 | 48 |  |
-| **Distance** | 1 s, 2 s | 2 s |  |
+| **Wind** | 0 to 100 | 26 | Sets how far louder playing pulls the pitch and the place between left and right. At 0 there is no wind. |
+| **Rain** | 0 to 100 | 60 | Sets the level of the short pieces of the last half beat that land in time, left or right. |
+| **Fog** | 0 to 100 | 42 | Sets how much of the highs is lost while dark notes play. Bright notes clear it. |
+| **Thunder** | 0 to 100 | 48 | Sets the level of a loud hit when it comes back at half speed, an octave down. |
+| **Distance** | 1 s, 2 s | 2 s | Chooses how long after the lightning the thunder comes: 1 or 2 seconds. |
+| **Drops** | 1/4, 1/8, 1/16 | 1/8 | Chooses the notes that the rain lands on: quarters, eighths or sixteenths. |
 
 ```spl alone
 track.select t=2
@@ -1570,6 +1571,8 @@ insert.add t=2 type="WEATHER"
 ```result
 song.tracks[2].inserts length: was 0, now 1
 ```
+
+See also: [`POST OFFICE`](ref-inserts.md#post-office), [`CLOUD`](ref-inserts.md#cloud), [`TAPE ECHO`](ref-inserts.md#tape-echo).
 
 ## Related topics
 

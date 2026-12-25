@@ -512,7 +512,7 @@ void Engine::pdcPlan(const Song& S, const bool (*fits)[maxInserts]) {
                 if (((padSplit[t] >> p) & 1) && ps.on && !(insHush[t] && ps.type == INS_USER) && pdcPad[t][p].get() != nullptr) pdc.padLat[t] = std::max(pdc.padLat[t], insertLatency(ps, S, sr));
             }
         }
-        int L = pdc.padLat[t];
+        int L = pdc.padLat[t] + tr.netLate;
         for (int k = 0; k < tr.nInserts; ++k) {
             const InsertSlot& is = tr.inserts[size_t(k)];
             int insLat = (is.on && fits[t][k] && !(insHush[t] && is.type == INS_USER)) ? insertLatency(is, S, sr) : 0;
@@ -532,7 +532,7 @@ void Engine::pdcPlan(const Song& S, const bool (*fits)[maxInserts]) {
         if (og > 0) fed[og - 1] = true;
         if (og > 0) pdc.groupIn[og - 1] = std::max(pdc.groupIn[og - 1], pdc.trackLat[t]);
         else total = std::max(total, pdc.trackLat[t]);
-        for (int g = 0; g < numGroups; ++g) if ((opRoute[t] >> g) & 1) fed[g] = true;
+        for (int g = 0; g < numGroups; ++g) if ((opRoute[t] >> g) & 1) { fed[g] = true; pdc.groupIn[g] = std::max(pdc.groupIn[g], S.tracks[size_t(t)].netLate); }
         for (int p = 0; p < auxOuts; ++p) if (const int g = auxGroup(t, p); g > 0) fed[g - 1] = true; // (a rack's AUX OUT leaves before the inserts: it is never late itself)
     }
     // a GROUP that plays into a later one is late into it, as a track is: in the GROUPs' order each one's input is done
@@ -897,7 +897,7 @@ void Engine::mixOps(int t, float* const* sl, float* const* sr2, const float* col
     for (int g = 0; opRoute[t] >> g && g < S.nGroups; ++g) {
         if (!((opRoute[t] >> g) & 1)) continue;
         float *L = opSide(t, g), *R = L + maxBlock, *out = &groupBuf[size_t(g * 2 * maxBlock)];
-        if (pdc.on) if (PdcLine* l = pdcOp[t][g].get()) l->run(L, R, n, pdc.comp ? pdc.groupIn[g] : 0);
+        if (pdc.on) if (PdcLine* l = pdcOp[t][g].get()) l->run(L, R, n, pdc.comp ? pdc.groupIn[g] - tr.netLate : 0);
         bool muted = rt.muteHold >= 0 ? rt.muteHold != 0 : tr.mute != 0;
         if (anySolo && !tr.solo && !S.groups[size_t(g)].solo) muted = true;
         opStrips[t][g].process(L, R, 100, 0, muted, none, out, out + maxBlock, sl, sr2, nullptr, nullptr, n, sr, 0, color);
@@ -995,7 +995,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     auto keyOf = [&](const InsertSlot& s, const float* L, const float* R, PdcSlot* kl = nullptr, int kd = 0) -> const float* {
         if (!insertKeyed(s.type)) return nullptr;
         int kt, kp;
-        if (keyTap(s, kt, kp)) return keyLate(keyTapBuf(kt, kp), kl, kd, 0);
+        if (keyTap(s, kt, kp)) return keyLate(keyTapBuf(kt, kp), kl, std::max(0, kd - S.tracks[size_t(kt)].netLate), 0);
         if (s.keyHp <= 0) return nullptr;
         for (int i = 0; i < n; ++i) ownKey[size_t(i)] = (L[i] + R[i]) * 0.5f;
         return ownKey.data();
@@ -1080,7 +1080,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         }
         st.weather[t] = {};
         unsigned metered = 0;
-        int late = pdc.padLat[t]; // (PDC: how late the insert's input is, for its KEY)
+        int late = pdc.padLat[t] + tr.netLate; // (PDC: how late the insert's input is, for its KEY)
         for (int k = 0; k < tr.nInserts; ++k) // up to three inserts in series; each its own dice (the first's as when there was one)
             if (tr.inserts[size_t(k)].on && dspFits[t][k] && !st.lowLatencyBypassed[t][k] && !(insHush[t] && tr.inserts[size_t(k)].type == INS_USER)) {
                 const uint32_t dice = k == 0 ? hash32(S.seed, uint32_t(t), 0x1A5u) : hash32(S.seed, uint32_t(t), 0x1A5u + uint32_t(k));
@@ -1093,7 +1093,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     late += es->effectiveLatencySamples();
                     continue;
                 }
-                { int kt, kp; tctx.side = (own.type == INS_VOCODER || own.type == INS_USER) && keyTap(own, kt, kp) && kt != t ? keyLate(keyTapBuf(kt, kp), kl, kd, 1) : nullptr; } // (a VOCODER's modulator, a USER program's second input: its tap)
+                { int kt, kp; tctx.side = (own.type == INS_VOCODER || own.type == INS_USER) && keyTap(own, kt, kp) && kt != t ? keyLate(keyTapBuf(kt, kp), kl, std::max(0, kd - S.tracks[size_t(kt)].netLate), 1) : nullptr; } // (a VOCODER's modulator, a USER program's second input: its tap)
                 const auto peak = [&]() {
                     float level = 0;
                     for (int i = 0; i < n; ++i)
@@ -1104,7 +1104,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     const bool meter = slot.type == INS_USER && slot.prog >= 0;
                     const float input = meter ? peak() : 0.f;
                     inserts[t][k].process(slot, aL[t], aR[t], n, clk, dice, &tctx, keyOf(slot, aL[t], aR[t], kl, kd));
-                    if (slot.type == INS_WEATHER && slot.mix > 0 && st.weather[t].slot < 0) {
+                    if (slot.type == INS_WEATHER && st.weather[t].slot < 0) {
                         st.weather[t] = inserts[t][k].weatherNow();
                         st.weather[t].slot = k;
                     }

@@ -28,6 +28,7 @@ Table: Commands on this page
 | [`preset.delete`](#preset-delete) | Deletes a preset of your own from the library. |
 | [`preset.load`](#preset-load) | Loads a preset by its name into a track, a pad, an operator, an effect slot or a pattern. |
 | [`rack.instrument`](#rack-instrument) | Makes the selected rack a playable instrument and keeps its SPL in Sounds. |
+| [`rack.module`](#rack-module) | Adds a module to the rack of the track. |
 | [`solid.add`](#solid-add) | Adds a solid to the MOTION scene and selects it: a basic shape, letters, a chart, or a model from the library. |
 | [`solid.amb`](#solid-amb) | Sets the ambient light, which lights every face the same. |
 | [`solid.cam`](#solid-cam) | Sets one value of the camera that sees the solids. |
@@ -481,6 +482,44 @@ song.tracks[1].patch.ops[0].pos: changed
 song.tracks[1].patch.ops[0].table: changed
 and 18 more changes
 ```
+
+See also: [`rack.module`](cmd-sound.md#rack-module).
+
+## rack.module
+
+```text
+rack.module [def=MAP] [effect=TEXT] [row=WHOLE] [before=TEXT] [spot=MAP] [corner=WHOLE]
+```
+
+Adds a module to the rack of the track. It waits there to be patched.
+
+Table: Arguments of rack.module
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `def` | map | No |  |  | A module of a library instead: a map with `lib`, `fn`, `title` and `args`. |
+| `effect` | string | No |  |  | The name of an effect to add as a module, such as "HALL". |
+| `row` | whole number | No |  |  | The row of the rack, counted from 0. |
+| `before` | string | No |  |  | The module to put it in front of, by its panel name. |
+| `spot` | map | No |  |  | The place in a case: a map with `row` and `x`. |
+| `corner` | whole number | No |  |  | The corner of the cube to change, 0 to 7, when the rack is a cube of eight. Without it, the first. |
+
+Needs: a rack on the track. Changes: the rack.
+
+Errors: Refused when there is no effect of that name, when there is no room, and when an effect would be the fifth heavy one.
+
+```spl alone
+use "classics"
+track.select t=1
+silverfish(rack("SILVERFISH"), {})
+rack.module effect="HALL"
+```
+
+```result
+song.micro[0].graph.nodes length: was 15, now 25
+```
+
+See also: [`rack.instrument`](cmd-sound.md#rack-instrument), [`effect`](lib-euro-effects.md#effect).
 
 ## solid.add
 

@@ -851,6 +851,22 @@
    "see": [
     "io.hwInsert.set"
    ]
+  },
+  "WEATHER": {
+   "about": "Puts the sound out in the weather. What you play decides the wind, the rain, the fog and the thunder. [Weather](#lab:weather) is the same effect with the forecaster in it.",
+   "params": {
+    "wind": "Sets how far louder playing pulls the pitch and the place between left and right. At 0 there is no wind.",
+    "rain": "Sets the level of the short pieces of the last half beat that land in time, left or right.",
+    "fog": "Sets how much of the highs is lost while dark notes play. Bright notes clear it.",
+    "thunder": "Sets the level of a loud hit when it comes back at half speed, an octave down.",
+    "distance": "Chooses how long after the lightning the thunder comes: 1 or 2 seconds.",
+    "step": "Chooses the notes that the rain lands on: quarters, eighths or sixteenths."
+   },
+   "see": [
+    "inserts:POST OFFICE",
+    "inserts:CLOUD",
+    "inserts:TAPE ECHO"
+   ]
   }
  },
  "about": "An insert effect is an effect on one track, one drum pad or one group. The whole sound passes through it before the fader and the sends. A track holds up to three inserts in a chain, and each one works on what the one before it gives out.",

@@ -33,7 +33,7 @@ try {
 
     // the fifth heavy one is refused, in words, and nothing is put in
     for (const name of ['SPRING','AMP','FUZZ']) { await q.fill('[data-rc-q]',name); await press(card(q,name)); await q.waitForSelector(`.rc-rail [data-rk-module="${name}"]`); await busy(q); }
-    const had=await nodes(q); await snap(q,`fx-six-${size}`); await q.fill('[data-rc-q]','EIGHT STRINGS'); await press(card(q,'EIGHT STRINGS')); await q.waitForTimeout(500); await snap(q,`fx-full-${size}`); await q.waitForFunction(()=>/four heavy effects/.test(document.body.innerText)); assert.deepEqual(await nodes(q),had);
+    const had=await nodes(q); await snap(q,`fx-six-${size}`); await q.fill('[data-rc-q]','EIGHT STRINGS'); await press(card(q,'EIGHT STRINGS')); await q.waitForTimeout(500); await snap(q,`fx-full-${size}`); await q.waitForFunction(()=>[document,parent.document].some(d=>/four heavy effects/.test(d.body.innerText))); assert.deepEqual(await nodes(q),had);
     await snap(q,`fx-full-${size}`);
     assert.deepEqual(errors,[]);
   }

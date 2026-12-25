@@ -21,8 +21,14 @@ namespace graph {
 
 constexpr int maxVoicesNet = 96;
 
-struct Checked { bool ok = false; std::string why; std::shared_ptr<const Program> prog; std::shared_ptr<const Numbers> num; };
+struct Checked { bool ok = false; std::string why; std::shared_ptr<const Program> prog; std::shared_ptr<const Numbers> num;
+    std::shared_ptr<const Cube> cube; // (only when an effect in it makes it late: what lateness() reads)
+};
 Checked check(const std::string& json); // read and compiled (the last few kept by their text)
+int lateOf(const Checked&, double sr);
+// a new snapshot, before anything is made for it: how late each track's operators and each insert's rack are, and the
+// heavy effects of a track or a GROUP counted. An insert's rack past the most there may be is left out: it passes dry
+void look(Song& s, double sr);
 const std::string& libraryText(int i);
 int libraryCount();
 const std::string& textOf(const Op& o);
@@ -32,18 +38,21 @@ struct Pool {
     std::shared_ptr<const Program> prog; double sr = 48000;
     Voice voice[maxVoicesNet];
     std::atomic<int> n { 0 };
-    std::vector<std::unique_ptr<Shared>> shared; // one a track that plays it, when it has any (sized once, filled before the snapshot goes)
+    std::vector<std::unique_ptr<Shared>> shared; // one a track and seat that plays it, when it has any (sized once, filled before the snapshot goes)
     std::atomic<uint64_t> used { 0 };
     uint64_t seenUsed = 0; bool inSong = false; std::chrono::steady_clock::time_point seenAt = std::chrono::steady_clock::now(); // (the message thread's)
     Voice* claim(const void* owner, uint64_t now);
-    Shared* sharedOf(int t) const { return t >= 0 && size_t(t) < shared.size() ? shared[size_t(t)].get() : nullptr; }
+    static constexpr int seats = 4; // (a track's shared instruments: TrackNets::most)
+    Shared* sharedOf(int t, int seat) const { return t >= 0 && seat >= 0 && size_t(t * seats + seat) < shared.size() ? shared[size_t(t * seats + seat)].get() : nullptr; }
 };
 // what an operator of a snapshot holds
 struct Use {
     std::shared_ptr<Pool> pool; std::shared_ptr<const Numbers> num;
     std::shared_ptr<const std::vector<std::shared_ptr<Pool>>> peers; // every pool a voice may still be sounding on
     std::shared_ptr<const std::string> text;
+    int seat = -1; // which of its track's shared instruments is its own (-1: none, and its effects are silent)
     float level = 1; float knob[15] = {};
+    bool sameAs(const Use& u) const { return u.pool == pool && std::fabs(u.level - level) < 1e-6f && std::equal(knob, knob + 15, u.knob) && ((!u.text && !text) || (u.text && text && *u.text == *text)); }
     bool knows(const Pool* p) const { if (peers) for (const auto& q : *peers) if (q.get() == p) return true; return false; }
 };
 struct Registry {
@@ -54,7 +63,7 @@ struct Registry {
 
 // a track's shared instruments, one a NET operator that has any (Engine::renderTrackVoices)
 struct TrackNets {
-    static constexpr int most = 4;
+    static constexpr int most = Pool::seats;
     struct At { Pool* pool = nullptr; const Pool* next = nullptr; } at[most];
     using List = std::vector<std::shared_ptr<Use>>;
     // before a span's voices: a changed patch's shared units on their way out, or handed over

@@ -61,7 +61,7 @@ int crossings(const float* x, int start, int n) {
 int main() {
     fx.prepare(rate, true, true, true);
     fx.provisionRing(INS_WEATHER);
-    check(insertKnobs(INS_WEATHER) == 5 && insertRinged(INS_WEATHER), "five knobs plus mix");
+    check(insertKnobs(INS_WEATHER) == 6 && insertRinged(INS_WEATHER), "six knobs plus mix");
     setup(100, 100, 100, 100);
     play(a, 0, length);
     check(!energy(a.l, 0, length) && !energy(a.r, 0, length), "a silent sky");
@@ -144,8 +144,9 @@ int main() {
         check(!energy(a.l, flash+11, boom-flash-11) && absf(count.elapsed - far - 1) < 0.001f,
               "distance latched through the countdown");
         const auto hat = play(a, boom, boom+21);
-        check(hat.hat > 0 && a.l[boom] > 1 && a.l[boom+20] < -0.8f,
-              "huge copy on the exact sample, twice as long");
+        check(hat.hat > 0 && a.l[boom] > 0.65f && a.l[boom] < 1.f &&
+              a.l[boom+20] < -0.45f && a.l[boom+20] > -1.f,
+              "loud copy on the exact sample, twice as long, below full scale");
         play(a, boom+21, length);
         check(!energy(a.r, boom+22, length-boom-22), "no feedback or retrigger");
     }
@@ -211,5 +212,183 @@ int main() {
           sky["fall"].num(0) > 0 && sky["forecast"].integer(0) == 1 &&
           sky["target"].integer(0) == -1,
           "the live report identifies the slot and the falling grain");
+
+    // Point 1: headroom below full scale, equal-power wind pan, clickless thunder on tones.
+    {
+        setup(100, 100, 0, 100, 0);
+        a.tone(220, 0.45f);
+        for (int i = 1000; i < length; i += beat) a.hit(i, 0.95f);
+        play(a, 0, length);
+        float maxOut = 0;
+        for (int i = 0; i < length; ++i) {
+            if (absf(a.l[i]) > maxOut) maxOut = absf(a.l[i]);
+            if (absf(a.r[i]) > maxOut) maxOut = absf(a.r[i]);
+        }
+        check(maxOut < 1.f, "max settings stay below full scale for sub-full-scale input");
+
+        setup(100, 0, 0, 0);
+        a.tone(1800, 0.24f);
+        dry = a;
+        play(a, 0, rate / 2);
+        const float panSum = energy(a.l, 18000, 6000) + energy(a.r, 18000, 6000);
+        const float drySum = energy(dry.l, 18000, 6000) + energy(dry.r, 18000, 6000);
+        check(panSum > drySum * 0.85f && panSum < drySum * 1.15f,
+              "wind pan keeps equal power");
+
+        setup(0, 0, 0, 100, 0);
+        for (int i = 0; i < rate / 2; ++i)
+            a.hit(i, 0.5f * float(s88m::sin(6.283185307 * 180 * i / rate)));
+        play(a, 0, length);
+        float maxJump = 0;
+        for (int i = rate - 10; i < rate + 400; ++i) {
+            const float d = absf(a.l[i] - a.l[i - 1]);
+            if (d > maxJump) maxJump = d;
+        }
+        check(maxJump < 0.08f, "thunder on a smooth tone enters without a click");
+    }
+
+    // Point 2: NaN and Inf inputs or parameters never stick.
+    {
+        setup(0, 50, 100, 50);
+        a.tone(440, 0.2f);
+        a.l[100] = 0.f / 0.f;
+        a.r[101] = 1.f / 0.f;
+        slot.p[2] = 0.f / 0.f;
+        play(a, 0, 2048);
+        slot.p[2] = 100.f;
+        play(a, 2048, 4096);
+        bool finite = true;
+        for (int i = 0; i < 4096; ++i)
+            finite = finite && std::isfinite(a.l[i]) && std::isfinite(a.r[i]);
+        check(finite && energy(a.l, 3000, 500) > 0.1f, "NaN and Inf never latch");
+    }
+
+    // Point 3: partial mix with wind has no comb double-hit; wind 0 passes dry untouched.
+    {
+        setup(80, 0, 0, 0);
+        slot.mix = 65;
+        for (int i = 0; i < 12000; ++i)
+            a.hit(i, 0.25f * float(s88m::sin(6.283185307 * 440 * i / rate)));
+        a.hit(15000, 0.8f);
+        play(a, 0, 16000);
+        int peaks = 0;
+        for (int i = 14990; i < 15500; ++i)
+            if (absf(a.l[i]) > 0.15f && absf(a.l[i]) >= absf(a.l[i - 1]) &&
+                absf(a.l[i]) > absf(a.l[i + 1])) ++peaks;
+        check(peaks == 1, "partial-mix wind keeps a drum impulse as one sharp peak");
+
+        setup(0, 0, 0, 0);
+        slot.mix = 65;
+        a.tone(330, 0.95f);
+        dry = a;
+        play(a, 0, 8192);
+        check(!memcmp(a.l, dry.l, 8192 * sizeof(float)) &&
+              !memcmp(a.r, dry.r, 8192 * sizeof(float)),
+              "wind zero passes dry untouched sample for sample");
+    }
+
+    // Point 4: seek, loop, stop and tempo jump drop no stale rain/thunder and do not click.
+    {
+        setup(0, 100, 0, 100, 0);
+        a.hit(7123, 0.7f);
+        play(a, 0, 18000);
+        const double step = 120.0 / (15.0 * rate);
+        for (int i = 18000; i < rate * 3; i += 128) {
+            const Clock clock { (i - 18000) * step, step, 120, rate, true };
+            fx.process(slot, a.l + i, a.r + i,
+                       i + 128 < rate * 3 ? 128 : rate * 3 - i, clock, 7);
+        }
+        check(!energy(a.l, 18000, rate * 2) && !energy(a.r, 18000, rate * 2),
+              "seek back cancels falling rain and booked thunder");
+
+        setup(0, 100, 0, 0);
+        for (int i = 0; i < 12000; ++i) a.hit(i, 0.6f);
+        play(a, 0, beat + 200);
+        const Clock stopped { 0, step, 120, rate, false };
+        fx.process(slot, a.l + beat + 200, a.r + beat + 200, 1024, stopped, 7);
+        float maxJump = 0;
+        for (int i = beat + 200; i < beat + 500; ++i) {
+            const float d = absf(a.r[i] - a.r[i - 1]);
+            if (d > maxJump) maxJump = d;
+        }
+        check(maxJump < 0.08f && !energy(a.r, beat + 600, 500),
+              "stop mid-grain fades out without clicking");
+
+        setup(0, 100, 0, 0);
+        a.hit(7123, 0.6f);
+        play(a, 0, 18000, 128, 120);
+        const double fast = 200.0 / (15.0 * rate);
+        for (int i = 18000; i < 40000; i += 128) {
+            const Clock clock { 18000 * step + (i - 18000) * fast, fast, 200, rate, true };
+            fx.process(slot, a.l + i, a.r + i,
+                       i + 128 < 40000 ? 128 : 40000 - i, clock, 7);
+        }
+        check(!energy(a.l, 18000, 20000) && !energy(a.r, 18000, 20000),
+              "tempo jump cancels stale falling rain");
+    }
+
+    // Point 5: two Weathers on one track reports the first one that is on.
+    {
+        Studio two;
+        two.prepare(rate, 128);
+        two.setSong(Json::parse(R"({
+            "v":4, "bpm":120, "tracks":[{"name":"Pier", "mode":0, "level":80,
+            "inserts":[
+              {"type":"WEATHER","mode":0,"on":0,"p":[40,85,30,50,1,1],"mix":70},
+              {"type":"WEATHER","mode":2,"on":1,"p":[40,85,30,50,1,1],"mix":70}
+            ],
+            "patch":{"algo":11,"level":90,"ops":[{"type":"OSC","level":90,"ratio":1}]},
+            "patterns":[{"len":16,"notes":[{"s":0,"n":60,"l":6,"v":100}]}]}],
+            "scenes":[{"name":"A","pats":[0]}],
+            "sections":[{"scene":0,"bars":2,"repeat":1}]
+        })"));
+        two.setTransport(1, 0, 0, -1);
+        two.command({Command::Play});
+        for (int i = 0; i < 40; ++i) two.engine().process(a.l, a.r, nullptr, 128);
+        const auto s1 = Json::parse(two.statusJson(false));
+        check(s1["weather"][size_t(0)]["slot"].integer(-1) == 1,
+              "bypassed first Weather reports the active second slot");
+    }
+
+    // Point 6: silence pin keeps issue 0; same-side pin keeps issue; unpin resets hold.
+    {
+        setup(0, 100, 0, 0);
+        play(a, 0, 512);
+        slot.mode = 2;
+        const auto silentPin = play(a, 512, 1024);
+        check(silentPin.issue == 0 && silentPin.forecast == 1,
+              "pinning in silence does not force a correction bulletin");
+
+        setup(0, 100, 0, 0);
+        a.hit(7123, -0.5f);
+        const auto first = play(a, 0, 14000);
+        slot.mode = first.forecast < 0 ? 1 : 2;
+        const auto samePin = play(a, 14000, 14512);
+        check(samePin.issue == first.issue,
+              "pinning the same side does not force a correction");
+
+        slot.mode = 0;
+        for (int i = 15000; i < 25000; ++i)
+            a.hit(i, 0.25f * float(s88m::sin(6.283185307 * 9000 * i / rate)));
+        const auto unpinned = play(a, 14512, 26000);
+        check(unpinned.forecast == 1, "unpinning resets hold for the next active beat");
+    }
+
+    // Third change: selectable rain subdivisions (1/4, 1/8 default, 1/16).
+    {
+        setup(0, 100, 0, 0);
+        slot.p[5] = 0; // quarters
+        a.hit(7123, -0.6f);
+        play(a, 0, beat * 2 + 300);
+        check(!energy(a.r, 7124, beat * 2 - 7124) && a.r[beat * 2] < -0.2f,
+              "quarter-note rain lands one full beat later");
+
+        setup(0, 100, 0, 0);
+        slot.p[5] = 2; // sixteenths
+        a.hit(2000, -0.6f);
+        play(a, 0, beat / 2 + 300);
+        check(!energy(a.r, 2001, beat / 2 - 2001) && a.r[beat / 2] < -0.2f,
+              "sixteenth-note rain lands on the next sixteenth");
+    }
     return failed != 0;
 }

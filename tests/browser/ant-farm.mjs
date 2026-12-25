@@ -69,6 +69,8 @@ try {
     }
     assert.match(await part('policy').textContent(),/^Policy:/);
     const result = await notes(true);
+    // (closing More makes the stage taller, and it is drawn again for that)
+    await p.evaluate(() => new Promise(done => requestAnimationFrame(() => setTimeout(done,100))));
     const svg = await p.locator('.af-print svg').elementHandle();
     await part('original').click();
     assert.deepEqual(await notes(true),original);

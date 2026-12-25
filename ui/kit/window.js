@@ -75,7 +75,7 @@ function open(spec) {
   if (!el) { from = doc.activeElement; frame(); place(); }
   if (spec.alone) for (const x of tabs.filter(q => q.id !== String(spec.id))) close(x.id, true);
   let t = tabs.find(x => x.id === String(spec.id));
-  if (!t) { t = { id: String(spec.id), spec, body: h('div.kw-pane', { role: 'tabpanel', 'aria-label': spec.title }), it: null, bar: spec.bar ? h('div.kw-bar', { role: 'group', 'aria-label': spec.title + ', controls' }) : null }; tabs.push(t); if (t.bar) el.querySelector('.kw-body').before(t.bar); el.querySelector('.kw-body').append(t.body); pick(t.id); try { if (t.bar) spec.bar(t.bar); t.it = spec.mount(t.body) || null; } catch (e) { console.error(e); t.body.append(h('p.k-error', { role: 'alert' }, spec.title + ' did not open: ' + e.message)); } sized(); }
+  if (!t) { t = { id: String(spec.id), spec, body: h('div.kw-pane', { role: 'tabpanel', 'aria-label': spec.title }), it: null, bar: spec.bar ? h('div.kw-bar', { role: 'group', 'aria-label': spec.title + ', controls' }) : null }; tabs.push(t); if (t.bar) el.querySelector('.kw-body').before(t.bar); el.querySelector('.kw-body').append(t.body); pick(t.id); try { if (t.bar) spec.bar(t.bar); t.it = spec.mount(t.body) || null; } catch (e) { console.error(e); t.body.append(h('p.sr-warn', { role: 'alert' }, spec.title + ' did not open: ' + e.message)); } sized(); }
   else { t.spec = Object.assign(t.spec, spec); pick(t.id); }
   if (spec.focus !== false) el.focus({ preventScroll: true });
   return t.body;

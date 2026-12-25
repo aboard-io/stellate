@@ -56,6 +56,7 @@ public:
     void process(const float* p, float* xl, float* xr, float* yl, float* yr, int n, const FxCtx& c) override;
     void act(int what, int a, int b) override; // (the audio thread's, between blocks)
     const post::Report* report() const override { return &said; }
+    bool waiting() const override { return busy || said.n > 0 || lostState == 2; } // (letters in the wall)
 
 private:
     struct Letter {

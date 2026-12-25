@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {chromium} from './site.mjs';
 import {room} from './room.mjs';
 const browser = await chromium.launch({args: ['--autoplay-policy=no-user-gesture-required']}), errors = [];
-const open = async o => { const p = await room(await browser.newContext(o), 'lab:drone', {errors}); p.setDefaultTimeout(30000); await p.waitForSelector('.dl'); await p.getByRole('radio', {name: 'MACHINE', exact: true}).click(); await p.waitForFunction(() => S88DroneMachine.state.wheels[3].felt && S88.TABLE_ROM.some(x => x.name === 'VOWEL CUBE')); await p.waitForTimeout(700); return p; };
+const open = async o => { const p = await room(await browser.newContext(o), 'lab:drone', {errors}); p.setDefaultTimeout(30000); await p.waitForSelector('.dl'); await p.getByRole('radio', {name: 'Machine', exact: true}).click(); await p.waitForFunction(() => S88DroneMachine.state.wheels[3].felt && S88.TABLE_ROM.some(x => x.name === 'VOWEL CUBE')); await p.waitForTimeout(700); return p; };
 const snap = async (p, name) => { if (process.env.PICTURES) await p.locator('.dm-plate').screenshot({path: join(process.env.PICTURES, name + '.png')}); };
 try {
   const p = await open({viewport: {width: 1400, height: 1100}}), st = () => p.evaluate(() => JSON.parse(JSON.stringify(S88DroneLab.runtime.state))), get = f => p.evaluate(`(${f})(S88DroneMachine.state)`);
@@ -61,7 +61,7 @@ try {
   await p.evaluate(() => { S88LabStore.run('drone', 'set', { control: 'weight', value: 0 }); });
 
   // it beats: the level follows the pegs, at the clock's own rate
-  await p.getByText('PLAY DRONE').click(); await p.waitForFunction(() => S88DroneLab.runtime.run && S88DroneLab.runtime.run.status);
+  await p.getByText('Play drone').click(); await p.waitForFunction(() => S88DroneLab.runtime.run && S88DroneLab.runtime.run.status);
   await p.evaluate(() => { const l = {}, D = S88DroneVoices; l.state = D.preset('cab55'); Object.assign(l.state, {space: 0, routes: []}); Object.assign(l.state.pulse, {rate: D.rateFor(120), swing: 0}); l.state.voices.forEach((v, k) => { v.mute = k ? 1 : 0; v.holes = 4; v.fall = 10; }); D.peg(l.state.voices[0], 0); D.peg(l.state.voices[0], 2); S88LabStore.run('drone', 'put', { value: l.state }); }); await p.waitForTimeout(2500);
   const beat = await p.evaluate(async () => { const r = S88DroneLab.runtime.run, x = new Float32Array(1024), out = []; const t0 = performance.now(); while (performance.now() - t0 < 6000) { r.left.getFloatTimeDomainData(r.l); x.set(r.l.subarray(-1024)); out.push([r.ac.currentTime, Math.sqrt(x.reduce((a, q) => a + q * q, 0) / 1024)]); await new Promise(q => setTimeout(q, 12)); } const top = Math.max(...out.map(q => q[1])), low = Math.min(...out.map(q => q[1])), hits = []; let up = false; for (const [t, v] of out) { if (v > top * 0.5 && !up) { hits.push(t); up = true; } if (v < top * 0.25) up = false; } return {top, low, hits}; });
   const gap = (beat.hits.at(-1) - beat.hits[0]) / (beat.hits.length - 1); assert(beat.top > 0.02 && beat.low < beat.top * 0.15, 'it opens and shuts: ' + JSON.stringify(beat)); assert(Math.abs(gap - 1) < 0.04, 'two ticks of 120 a minute from peg to peg: ' + gap); await snap(p, 'beating');
@@ -69,8 +69,8 @@ try {
 
   // the keyboard, Undo, and back to the panel with the same sound
   await p.locator('[data-part="Voice 2, pegs"]').focus(); await p.keyboard.press('ArrowRight'); await p.keyboard.press('Enter'); assert.equal((await st()).voices[1].pegs[1], 100); await p.locator('[data-part="Note"]').focus(); const n = (await st()).root; await p.keyboard.press('ArrowUp'); assert.equal((await st()).root, (n + 1) % 12);
-  await p.waitForTimeout(500); await p.evaluate(() => S88Doc.undo()); assert.equal((await st()).root, n, 'Undo'); await p.locator('[data-part="Voice 4, solo"]').focus(); await p.keyboard.press('Enter'); assert.equal((await st()).voices[3].solo, 1); await p.keyboard.press('Enter'); const d0 = (await st()).drive; await p.locator('[data-part="Drive"]').focus(); await p.keyboard.press('ArrowUp'); assert.equal((await st()).drive, d0 + 1); await p.getByText('STOP DRONE').click();
-  await p.getByRole('radio', {name: 'PANEL', exact: true}).click(); assert.equal(await p.locator('.dl-pulse .dl-hole.on').count() >= 2, true, 'the pegs are on the panel'); await p.locator('[data-key="peg0.1"]').click(); assert.equal((await st()).voices[0].pegs[1], 100);
+  await p.waitForTimeout(500); await p.evaluate(() => S88Doc.undo()); assert.equal((await st()).root, n, 'Undo'); await p.locator('[data-part="Voice 4, solo"]').focus(); await p.keyboard.press('Enter'); assert.equal((await st()).voices[3].solo, 1); await p.keyboard.press('Enter'); const d0 = (await st()).drive; await p.locator('[data-part="Drive"]').focus(); await p.keyboard.press('ArrowUp'); assert.equal((await st()).drive, d0 + 1); await p.getByText('Stop drone').click();
+  await p.getByRole('radio', {name: 'Panel', exact: true}).click(); assert.equal(await p.locator('.dl-pulse .dl-hole.on').count() >= 2, true, 'the pegs are on the panel'); await p.locator('[data-key="peg0.1"]').click(); assert.equal((await st()).voices[0].pegs[1], 100);
 
   // a phone: a finger on a part moves it, on the paper it scrolls, and nothing passes the edge
   const q = await open({viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true}); assert(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await q.locator('.dm-plate').evaluate(e => e.scrollIntoView({block: 'start'}));

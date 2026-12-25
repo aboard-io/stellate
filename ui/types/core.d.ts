@@ -888,14 +888,15 @@ declare var S88RackNet: S88RackNetApi;
 /** an effect as a rack's module reads it (os/core/rack-fx.js): its settings, its modes, its own MIX (null: a setting of its own), its price */
 interface RackFx {
   name: string; unit: string; kind: string; about: string; modes: string[] | null; mix: number | null; key: boolean; program?: any;
-  settings: { port: string; name: string; def: number; max: number; list: string[] | null; first: boolean; tell: ((v: number) => string) | null }[]; cost(mode: number): number;
+  settings: { id: string; port: string; name: string; def: number; list: string[] | null; by?: number; first: boolean; tell: (v: number) => string }[]; cost(mode: number, p?: number[]): number;
 }
 /** every effect as a module of a rack */
 interface S88RackFxApi {
-  KINDS: [string, string][]; HEAVY: number; MOST: number; FULL: string; isFx(unit: any): boolean;
+  KINDS: [string, string][]; HEAVY: number; MOST: number; FULL: string; CROWDED: string; isFx(unit: any): boolean;
   of(name: string): RackFx | null; ofNode(n: any): RackFx | null; all(song?: any): RackFx[];
   add(g: MicroGraph, a: any): string; unit(n: any): any; slot(n: any, o?: any): any;
-  heavy(g: MicroGraph): number; isHeavy(n: any): boolean; modeOf(n: any): number; slotsOf(cycles: number): number;
+  heavy(g: MicroGraph): number; isHeavy(g: MicroGraph, n: any): boolean;
+  crowded(song: any, prog: number, g: MicroGraph | null | undefined, to?: number): string; modeOf(n: any): number; slotsOf(cycles: number): number;
   dials(g: MicroGraph, n: any): Record<string, any> | null; face(n: any): any; defs(song?: any): any[];
 }
 declare var S88RackFx: S88RackFxApi;

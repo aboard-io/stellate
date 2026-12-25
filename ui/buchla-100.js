@@ -51,7 +51,7 @@ builders['buchla-100'] = (el, host) => {
   el.append(h('div', { class: 'b1-bar' }, view,
     job('Print WAV', async p => { wav(p.title, await render(p, 1, 2)); says.textContent = msg('hundred-printed',{count:p.stages}); }),
     job('Keep notes', p => { const notes = p.a.slice(0, p.stages).map((o, i) => ({ s: i * 2, n: p.base + Math.round(o * 12), l: 2, v: Math.round((0.15 + 0.85 * p.b[i]) * 110), p: 100, c: 0, r: 1, o: 0, g: 0, a: 0 })).filter((_, i) => p.b[i] > 0); if (!notes.length) { host.toast(msg('hundred-all-at-rest')); return; } host.commitNotes('HUNDRED', notes, 16, { track: p.track }); }),
-    h('span', { class: 'b1-loop' }, name, job('Keep loop', async p => { const x = await render(p, 2, 0), one = x.l.slice(x.turn, 2 * x.turn).map((v, i) => (v + x.r[x.turn + i]) / 2), t = keepTake((name.value.trim() || p.title) + ' · ' + Math.round(p.tempo) + ' BPM · ' + p.stages + ' stages', one); says.textContent = msg('hundred-loop-ready',{name:t.name}); })),
+    h('span', { class: 'b1-loop' }, name, job('Keep loop', async p => { const x = await render(p, 2, 0), one = x.l.slice(x.turn, 2 * x.turn).map((v, i) => (v + x.r[x.turn + i]) / 2), t = keepTake((name.value.trim() || p.title) + ' · ' + Math.round(p.tempo) + ' bpm · ' + p.stages + ' stages', one); says.textContent = msg('hundred-loop-ready',{name:t.name}); })),
     button(msg('hundred-open-workshop'), () => { root.location.hash = '#/open/lab/radiophonic'; }, 'p-btn'), says), rack);
   RS().mountCabinet(rack, ID, host); const dark = scope(view);
   return () => { dark(); RS().stopAll(); if (RS().state.el === rack) RS().state.el = null; };

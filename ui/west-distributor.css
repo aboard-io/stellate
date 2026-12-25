@@ -3,24 +3,13 @@
  * colored-pencil / marker washes bleed into the paper when powered on.
  */
 
-.wd-root {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-  background: #23201b;
-  min-height: 100%;
-  box-sizing: border-box;
-  font-family: "Bradley Hand", "Noteworthy", "Chalkboard SE", "Segoe Print", Georgia, serif;
-}
-
 .wd-sheet {
   position: relative;
   width: 100%;
-  max-width: min(1180px, calc((100vh - 182px) * 1.535));
+  max-width: min(1180px, calc((100vh - 130px) * 1.535));
   margin: 0 auto;
   overflow: hidden;
-  border: 1px solid #4c4335;
+  border-radius: 14px;
   box-shadow: inset 0 0 68px rgba(54, 44, 30, 0.24);
   /* Brighter chalky aged vellum / xerox parchment + ragged fold creases & stains */
   background-color: #e4dfd4;
@@ -374,88 +363,4 @@
 
 .wd-sheet.is-powered .wd-meter-needle {
   stroke: #c82e18;
-}
-
-/* Rough penciled marginalia bar along bottom edge */
-.wd-margin {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 7px 14px 9px;
-  border-top: 1px solid rgba(48, 40, 28, 0.30);
-  background: rgba(222, 216, 202, 0.56);
-  position: relative;
-  z-index: 4;
-}
-
-.wd-mgroup {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
-}
-
-.wd-mlbl {
-  font-family: "Bradley Hand", "Noteworthy", "Chalkboard SE", Georgia, serif;
-  font-size: 11px;
-  font-weight: 700;
-  font-style: italic;
-  letter-spacing: 0.06em;
-  color: rgba(34, 28, 20, 0.8);
-  margin-right: 2px;
-}
-
-.wd-mbtn {
-  padding: 3px 8px;
-  border: 1px solid rgba(36, 30, 21, 0.62);
-  background: rgba(242, 238, 226, 0.68);
-  color: #1f1a13;
-  font-family: "Bradley Hand", "Noteworthy", "Chalkboard SE", Georgia, serif;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  cursor: pointer;
-}
-
-.wd-mbtn:hover {
-  background: rgba(252, 248, 238, 0.94);
-}
-
-.wd-mbtn.is-active {
-  background: rgba(34, 29, 22, 0.88);
-  color: #f0ead8;
-}
-
-.wd-mbtn.is-pwr.is-active {
-  background: rgba(196, 42, 22, 0.92);
-  border-color: #6f1a0c;
-  color: #fff8eb;
-}
-
-.wd-legend {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: "Bradley Hand", "Noteworthy", "Chalkboard SE", Georgia, serif;
-  font-size: 11px;
-  font-weight: 700;
-  color: #241e16;
-}
-
-.wd-leg-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border: 1px solid rgba(25, 20, 14, 0.72);
-  margin-right: 3px;
-  vertical-align: -1px;
-}
-
-.wd-status {
-  font-family: "Bradley Hand", "Noteworthy", "Chalkboard SE", Georgia, serif;
-  font-size: 11px;
-  font-style: italic;
-  color: rgba(32, 26, 18, 0.84);
 }

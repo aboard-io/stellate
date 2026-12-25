@@ -2,9 +2,15 @@
 
 These rules are strict. A rule that cannot be kept is changed here first. The numbers stay: code and tests name them.
 
-They are for the page (`ui/index.html`) and its rooms. The page and the rooms drawn on it use `ui/kit/plain.js` and
-`ui/kit/controls.js`, and nothing else ([Controls](DAW.md#controls)). The studios, labs, racks and lessons that open in a frame
-(`ui/room.html`) are older: they use `ui/hw-controls.js`, `ui/kit/kit.js` and `ui/raw.css`, and move to the first set as they are redone.
+They are for the page (`ui/index.html`) and its rooms, and there is one set. Its colors, sizes and shapes are variables at the
+top of `ui/kit/plain.css`, and its parts are `ui/kit/plain.js` and `ui/kit/controls.js` ([Controls](DAW.md#controls)). A studio, lab,
+rack or lesson that opens in a frame (`ui/room.html`) loads the same sheet, and `ui/room.css` gives the same look to what it is built
+from (`ui/kit/labs.js`, `ui/kit/kit.js`, `ui/hw-controls.js`): nobody can tell a room from the page.
+
+**The look.** A light grey ground. What is pressed is white, raised by a soft shadow, with round corners; what is chosen or typed in
+is sunk. No outlines. Dark ink is for the one main action and for what is on. The letters are Avenir; typewriter letters are for code
+alone (`--code`). Three things keep a look of their own: the panels of hardware, STELLATE 85, and the drawn worlds. The controls
+around them are the page's, above the drawing.
 
 The aim is the fewest kinds of thing on screen. Many things on a screen is fine when they are clearly grouped; many
 *kinds* of thing is not.
@@ -19,7 +25,7 @@ Everything on screen is one of a few parts. A page never draws its own version o
 | Choice | one of a few | `S88Plain.choice` |
 | Menu | one of many, or actions about one thing | `S88Plain.menu` |
 | Knob, slider, bar | a value you set by ear or compare by eye ([16](#16-the-studios-knobs-and-sliders)) | `S88Plain.knob`, `fader`, `slider`; `S88Controls.control` chooses |
-| Field | a name, a search, a script | an input, class `pl-in` |
+| Field | a name, a search, a script | an input; in a frame, class `p-field` |
 | Cube | a place in a wave set | `S88Controls.cube` |
 | Picture | an effect, a wave, an envelope | `ui/daw-parts.js` |
 
@@ -28,13 +34,13 @@ Everything on screen is one of a few parts. A page never draws its own version o
 ## 2. Sizes
 
 A control is 30 px high, 24 in a row's head, and 44 under a finger. Nothing pressed is smaller than 24. The sizes and the
-spaces are variables at the top of `ui/raw.css`; a page does not write its own. Things in a column share their edges, so
+spaces are variables at the top of `ui/kit/plain.css`; a page does not write its own. Things in a column share their edges, so
 names start on one line and values end on one line.
 
 ## 3. Type
 
-The sizes are in `ui/raw.css`. A label is short and never cut off: if it does not fit, it is left out whole or the layout
-changes. Sentences (lessons, help, tips) are sentence case. An action's label is a verb.
+The sizes are in `ui/kit/plain.css`, and nothing a person reads is under 11 px. Numbers that change use tabular figures. A label is short and never cut off: if it does not fit, it is left out whole or the layout
+changes. Labels and sentences are sentence case. An action's label is a verb.
 
 ## 4. Color says what a thing belongs to
 
@@ -46,9 +52,9 @@ Color is never decoration and never the page's.
 | an effect family's color | this is that kind of effect |
 | green | go: the main action, what is playing |
 | red | recording; destroys something |
-| amber | the thing chosen |
+| dark ink | what is on, or chosen |
 
-A control takes the color of what it belongs to. No hex colors outside the palette in `ui/raw.css`. Color is never the
+A control takes the color of what it belongs to. No hex colors outside the palette in `ui/kit/plain.css`. Color is never the
 only sign.
 
 ## 5. A page's head
@@ -165,7 +171,7 @@ has no SVG, when a file breaks the style, or when `iconsvg.js` is stale.
 
 ## 16. The Studio's knobs and sliders
 
-One family (`ui/hw-controls.js`, `ui/hw-controls.css`), on every rack, lab and SPL panel; SYS > COMPONENTS shows it.
+One family (`ui/hw-controls.js`, `ui/hw-controls.css`), on every rack, lab and SPL panel.
 
 **Which.** A **knob** for one setting turned by ear: a frequency, a resonance, a drive, a pan. A **slider** when the
 eye compares values, or reads a place: an envelope's four times together, a mixer's levels, a filter's bands, a row of
@@ -192,8 +198,8 @@ turn anywhere. Zero holds a little. One drag is one undo step.
 **In SPL.** `p_knob(label, lo, hi, step, value, text, action, opts)` and `p_fader(...)` with the same arguments;
 `p_fader_bank([...])` puts sliders side by side. The options are in `ui-prim.spl`.
 
-    p_knob("CUTOFF", 20, 20000, 1, hz, none, {do: "set_cut", quiet: true}, {unit: "Hz", def: 1000})
-    p_fader("LEVEL", 0, 100, 1, level, none, {do: "set_level", quiet: true}, {unit: "%", vertical: false})
+    p_knob("Cutoff", 20, 20000, 1, hz, none, {do: "set_cut", quiet: true}, {unit: "Hz", def: 1000})
+    p_fader("Level", 0, 100, 1, level, none, {do: "set_level", quiet: true}, {unit: "%", vertical: false})
 
 **On a rendered panel** (every rack, `ui/kit/parts.js`) the same three are pictures of real ones, rendered by
 `tools/blender`: `renderKnobHtml({part: true, cap: '#1f62c4'})`, and so the slider and the switch. Hands, keys and names are
@@ -204,7 +210,7 @@ Matrix Cabinet's by `ui/kit/rack-panel.js` and the rest by `ui/os/core/rack-case
 and knobs grow to fill their room.
 Each family of racks has its own knobs, jacks, metal and case ([RACKS.md](RACKS.md#how-a-rack-is-drawn)); a new one picks from the
 parts before it adds any. A picture comes only when a part that needs it is on the screen; until then each part is drawn flat in its place and colour.
-Do not mix the two drawings on one panel. COMPONENTS, Panel parts, shows them.
+Do not mix the two drawings on one panel.
 
 ## 17. Words
 
@@ -214,8 +220,8 @@ For labels, help, lessons and these documents.
 - **The ear first, the term second.** "Notes that do not fall on the beat" comes before "syncopation".
 - **Use the musician's name for a thing**: pattern, section, chord, echo. Do not make up names, and call a thing the
   same everywhere.
-- **Sentence case** for headings, tips and sentences. Capitals only for the short labels on controls, and when a
-  sentence names one: press RUN.
+- **Sentence case** everywhere, labels too: Start again, not START AGAIN. Capitals only for abbreviations (LFO, EQ, MIDI, CV,
+  SPL), for notes and chords, and for what is printed on a hardware panel. `S88MusicLabels.sentence` turns a song's own names.
 - **No marketing and no metaphors.** Say what it does. Leave out "powerful", "simply", "just" and "magic".
 - **Numbers have units**: 1.2 kHz, 240 ms, 8 bars.
 - **An error says what is wrong and what to try**, and names the line or the control. "Add ) to close (" is one.
@@ -228,13 +234,9 @@ For labels, help, lessons and these documents.
 
 The rules the parts share, in the rooms that open in a frame.
 
-**Sizes.** A control is 30 px (`--btn-h`), one in a row's head 24 (`--sq`), one under a finger 44
+**Sizes.** A control is 30 px (`--btn-h`), one under a finger 44
 (`@media (pointer: coarse)`), or 24 where a dense grid has no room. Nothing pressed is smaller than 24. Nothing runs off
 a screen 390 px wide.
-
-**The square.** Every option in a row's head is one 24 px square: a picture, or one letter (a button with no
-label). Its name is spoken, and shown on hover. Squares that belong together share their edges. A row's name comes
-first, its options next, and its three LFOs last, at the right edge. An LFO is a faint line until it moves something.
 
 **Many buttons.** Eight or more different buttons side by side are a fault.
 Say what the person came to do, and then:

@@ -47,6 +47,9 @@ Table: Commands on this page
 | [`post.put`](#post-put) | Puts a copy of the newest note in a pigeonhole. |
 | [`post.snail`](#post-snail) | Puts the snail in a pigeonhole, where it eats the highs of what it finds. |
 | [`post.use`](#post-use) | Opens a post office on a track: an insert called POST OFFICE that delivers every note later, in time with the song. |
+| [`weather.set`](#weather-set) | Sets one control of the weather on a track. |
+| [`weather.umbrella`](#weather-umbrella) | Holds the umbrella over one boot, so that new rain sounds on the other side. |
+| [`weather.use`](#weather-use) | Puts the weather on a track: an insert called WEATHER. |
 
 ## insert.add
 
@@ -856,6 +859,92 @@ song.tracks[0].inserts length: was 0, now 1
 ```
 
 See also: [`post.bell`](cmd-insert.md#post-bell), [`post.nextDoor`](cmd-insert.md#post-nextdoor), [`POST OFFICE`](ref-inserts.md#post-office).
+
+## weather.set
+
+```text
+weather.set [t=WHOLE] key=TEXT value=WHOLE
+```
+
+Sets one control of the weather on a track.
+
+Table: Arguments of weather.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `key` | string | Yes |  |  | The control: `wind`, `rain`, `fog`, `thunder`, `distance`, `step` or `mix`. |
+| `value` | whole number | Yes |  |  | 0 to 100. For `distance` it is 1 or 2 seconds, and for `step` it is 4, 8 or 16, a note length. |
+
+Needs: a WEATHER on the track. Changes: the insert.
+
+```spl alone
+weather.use t=0
+weather.set t=0 key="rain" value=40
+```
+
+```result
+song.tracks[0].inserts[0].p[1]: was 60, now 40
+```
+
+See also: [`weather.use`](cmd-insert.md#weather-use), [`insert.param`](cmd-insert.md#insert-param).
+
+## weather.umbrella
+
+```text
+weather.umbrella [t=WHOLE] side=TEXT
+```
+
+Holds the umbrella over one boot, so that new rain sounds on the other side.
+
+Table: Arguments of weather.umbrella
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `side` | string | Yes |  |  | The boot to cover: `left` or `right`. `auto` lets the forecaster choose. |
+
+Needs: a WEATHER on the track. Changes: the insert.
+
+> **Note:** A drop that is already falling keeps its side.
+
+```spl alone
+weather.use t=0
+weather.umbrella t=0 side="left"
+```
+
+```result
+song.tracks[0].inserts[0].mode: was 0, now 1
+```
+
+See also: [`weather.use`](cmd-insert.md#weather-use), [`weather.set`](cmd-insert.md#weather-set).
+
+## weather.use
+
+```text
+weather.use [t=WHOLE] [preset=TEXT]
+```
+
+Puts the weather on a track: an insert called WEATHER. With a preset it also sets the controls.
+
+Table: Arguments of weather.use
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `preset` | string | No |  |  | Where the controls start: `pier`, `drizzle`, `channel` or `storm`. Without it, a new one starts as `pier`, and one that is there is switched on as it was. |
+
+Needs: an empty place among the inserts of the track, or a WEATHER on it. Changes: the track's list of inserts.
+
+```spl alone
+weather.use t=0 preset="drizzle"
+```
+
+```result
+song.tracks[0].inserts length: was 0, now 1
+```
+
+See also: [`weather.set`](cmd-insert.md#weather-set), [`weather.umbrella`](cmd-insert.md#weather-umbrella), [`WEATHER`](ref-inserts.md#weather).
 
 ## Related topics
 

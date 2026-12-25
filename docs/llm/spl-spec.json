@@ -2310,6 +2310,12 @@
     }
   },
   "commands": {
+    "ants.keep": [
+      "t",
+      "p",
+      "value"
+    ],
+    "ants.plan": [],
     "arrange.locate": [
       "bar",
       "value"

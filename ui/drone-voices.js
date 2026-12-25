@@ -100,7 +100,7 @@ const ALL = { drive: ['DRIVE', 0, 100, 1, pct, 0], space: ['SPACE', 0, 100, 1, p
 const DELAY = { time: ['TIME', 0, 100, 0.5, v => D.delayTime(v), 62, measured(TIME, 0.02, 6, secs => 100 * Math.log(secs / 0.02) / Math.log(300))], feedback: ['FEEDBACK', 0, 100, 1, pct, 45], tone: ['TONE', 0, 100, 1, pct, 55], mix: ['MIX', 0, 100, 1, pct, 0] };
 const make = (o, key, id, who, [name, lo, hi, step, show, def, read, fine]) => ({ id, name: (who ? who + ' ' : '') + name, label: name, lo, hi, step, show: show || String, def, read: read || plain(), fine: fine || 0, get: () => o[key], set: v => { o[key] = clamp(v, lo, hi); } });
 const lineOf = (s, a, b) => (s.ties || []).find(x => x.from === a && x.to === b), wireOf = (s, a, b) => (s.wires || []).find(x => x.from === a && x.to === b);
-D.span = t => (t < 0.05 ? 'AT ONCE' : t < 10 ? +t.toFixed(1) + ' s' : t < 90 ? Math.round(t) + ' s' : t < 5400 ? (t / 60).toFixed(1) + ' min' : (t / 3600).toFixed(1) + ' h');
+D.span = t => (t < 0.05 ? 'At once' : t < 10 ? +t.toFixed(1) + ' s' : t < 90 ? Math.round(t) + ' s' : t < 5400 ? (t / 60).toFixed(1) + ' min' : (t / 3600).toFixed(1) + ' h');
 D.label = id => { const m = /^([vfip])(\d+)$/.exec(id); return m ? ({ v: 'VOICE ', f: 'FEEDBACK ', i: 'INSERT ', p: 'PLACE ' })[m[1]] + m[2] : ({ fb: 'FEEDBACK', bank: 'FILTER BANK', out: 'OUT' })[id] || id; };
 /** a control: { id, name, lo, hi, step, fine (its step under Shift, 0 for none), def, show(v), read(text, shown), get(), set(v) }, or null. LFO control ids: v1.x, f3.tune, lfo2.rate, bank.4,
  * i5.p2, i5.mix, drive, v1>f3 (a feedback line's amount), v1:i2 (an insert line's) */

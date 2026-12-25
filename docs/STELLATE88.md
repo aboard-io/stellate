@@ -70,7 +70,6 @@ They run in a hidden page of the same site, `ui/script.html`, with a song and an
 | `ui/lesson-room.js`, `ui/lesson-views*.js` | a lesson: its steps, and the instrument, deck, staff or mixer it is about |
 | `ui/loop-studio.js` | Acid, Pulse and Loss |
 | `ui/picture-page.js` | a picture or a video effect written in SPL |
-| `ui/tutorial.js` | a guided tutorial. It is a card along the foot of the page, and works on the open song |
 
 A lesson and a loop studio each open a hidden page and close it when you leave. **Keep as my song** makes a loop studio's song the open one.
 

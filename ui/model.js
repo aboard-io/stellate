@@ -506,7 +506,7 @@ M.FX_PARAMS = {
 const INTERVALS = ['-12 OCTAVE', '-11', '-10', '-9 6TH', '-8', '-7 5TH', '-6', '-5 4TH', '-4 3RD', '-3 MINOR 3RD', '-2', '-1', 'UNISON',
   '+1', '+2', '+3 MINOR 3RD', '+4 3RD', '+5 4TH', '+6', '+7 5TH', '+8', '+9 6TH', '+10', '+11', '+12 OCTAVE'];
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-/** @type {(id: string, label: string, def: number, o?: { list?: string[] }) => ParamDef} */
+/** @type {(id: string, label: string, def: number, o?: { list?: string[], outside?: boolean }) => ParamDef} */
 const q_ = (id, label, def, o) => Object.assign({ id, label, min: 0, max: o && o.list ? o.list.length - 1 : 100, def }, o || {});
 M.PACK = {
   HARMONIZER: { kind: 'pitch', help: 'A PITCH SHIFTER: AN INTERVAL, A HARMONY IN THE KEY, OR A DETUNED PAIR', params: [q_('interval', 'INTERVAL', 19, { list: INTERVALS }),
@@ -737,8 +737,8 @@ M.INS_COST.BBD = 88;
     'POST OFFICE': { mix: 50, help: 'EVERY NOTE IS POSTED AND DELIVERED LATER. SOME COME BACK STAMPED. MISTAKES ARE MADE', params: [ // (docs/POST-OFFICE.md)
       q_('round', 'ROUND', 1, { list: ['1/2 BAR', '1 BAR', '2 BARS', '4 BARS'] }), q_('sorting', 'SORTING', 70), q_('again', 'AGAIN', 50),
       q_('stamp', 'STAMP', 40), q_('wear', 'WEAR', 40), q_('mistakes', 'MISTAKES', 50),
-      q_('nextdoor', 'NEXT DOOR', 0, { list: ['OFF'].concat(Array.from({ length: M.MAX_TRACKS }, (_, t) => 'TRACK ' + (t + 1))) }),
-      ...[['saw', 'SAW'], ['return', 'RETURN'], ['neighbour', 'NEIGHBOUR'], ['snail', 'SNAIL'], ['last', 'LAST ROUND'], ['lost', 'LOST']].map(([id, name]) => q_(id, name, 1, { list: ['OFF', 'ON'] }))] }, // (each mistake, may it happen)
+      q_('nextdoor', 'NEXT DOOR', 0, { list: ['OFF'].concat(Array.from({ length: M.MAX_TRACKS }, (_, t) => 'TRACK ' + (t + 1))), outside: true }), // (outside: it reaches another track, which a rack's module cannot)
+      ...[['saw', 'SAW'], ['return', 'RETURN'], ['neighbour', 'NEIGHBOUR'], ['snail', 'SNAIL'], ['last', 'LAST ROUND'], ['lost', 'LOST']].map(([id, name]) => q_(id, name, 1, { list: ['OFF', 'ON'], ...(id === 'neighbour' ? { outside: true } : {}) }))] }, // (each mistake, may it happen)
     'EXT HW': { idle: true, help: 'AN EFFECT OUTSIDE THE COMPUTER. NOTHING IS SENT OUT YET: THE SOUND PASSES AS IT IS', params: [
       q_('send', 'SEND', 50), q_('return', 'RETURN', 50), q_('phase', 'PHASE', 0, { list: ['NORM', 'INV'] }), q_('trim', 'TRIM', 50)] },
   };
@@ -746,13 +746,13 @@ M.INS_COST.BBD = 88;
 }
 {
   const words = /** @type {any} */ (window).S88L10n;
-  const ids = ['wind', 'rain', 'fog', 'thunder', 'distance'];
+  const ids = ['wind', 'rain', 'fog', 'thunder', 'distance', 'step'];
   M.INSERT_TYPES.push({
     name: 'WEATHER', mix: 65, help: words?.t('weather-about') || 'WEATHER',
     params: ids.map((id, k) => ({
       id, label: words?.t('weather-' + id) || id,
-      min: 0, max: k === 4 ? 1 : 100, def: [26, 60, 42, 48, 1][k],
-      ...(k === 4 ? { list: ['1 s', '2 s'] } : {}),
+      min: 0, max: k === 4 ? 1 : k === 5 ? 2 : 100, def: [26, 60, 42, 48, 1, 1][k],
+      ...(k === 4 ? { list: ['1 s', '2 s'] } : k === 5 ? { list: ['1/4', '1/8', '1/16'] } : {}),
     })),
   });
 }
