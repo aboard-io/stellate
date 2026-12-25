@@ -1,0 +1,20 @@
+# @title A drone
+# @icon laneOnce
+# @order 20
+# @about One note that stays under a tune, from bagpipes to the iso of southern Albania
+use "room"
+use "voicing"
+
+let room = {
+  title: "A drone", surface: "voices",
+  lesson: [
+    with_voices(from_piece(holding("One note stays", "Hold the pad down under the tune.", "DRONE", 8, "A note that stays under a tune is a drone. Most bagpipes have one to three of them."), "harmony/europe/drone-and-tune"), ["TUNE"]),
+    with_voices(from_piece(leaving_only("Take it away", "Now leave out the drone, and listen to the tune alone.", ["TUNE"], "The same tune, with nothing under it. Now your memory has to keep the low D."), "harmony/europe/drone-and-tune"), []),
+    with_distances(from_piece(listening("Rest and pull", "Watch the numbers. They count the notes from the drone to the tune.", 14, "8 and 5 lie still on a drone. 7 and 2 want to go on. A tune over a drone goes from one to the other and back."), "harmony/europe/drone-and-tune"), "DRONE", "TUNE"),
+    from_piece(shifting("Another floor", "Move the drone down to A, three notes lower.", "DRONE", -3, "The tune is the same, and yet D is no longer home. The ear takes its bearings from the note that stays."), "harmony/europe/drone-and-tune"),
+    from_piece(choosing("Two voices over one note", "Choose Iso, from southern Albania.", ["harmony/europe/drone-and-tune", "harmony/europe/iso"], "harmony/europe/iso", "One singer takes the song and another turns it. The rest of the group holds one note, the iso."), "harmony/europe/drone-and-tune"),
+    with_voices(from_piece(holding("Hold the iso", "Hold the pad down with the singers.", "ISO", 10, "Among the Tosks the iso never stops: the group takes breath at different times. Among the Labs it may follow the words."), "harmony/europe/iso"), ["TAKER", "TURNER"]),
+    from_piece(composing("A tune of yours", "Go back to the pipe tune, and change four places in it.", ["TUNE"], 4, "Over a drone you cannot get lost. Any note has its place, near home or far from it."), "harmony/europe/drone-and-tune"),
+    taking("Add your tune and its drone to your song.", "One note that stays gives all the others a place. In India the tanpura does this, and in Sardinia, Bulgaria and Georgia it is often voices.")
+  ]
+}

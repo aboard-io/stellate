@@ -1,0 +1,24 @@
+# @title Georgia
+# @icon layers
+# @order 25
+# @about Three voices from the Caucasus, and a chord of a fourth and a fifth
+use "room"
+use "voicing"
+
+def lead_line()
+  return "c4@4 d4@4 e4@8 | f4@8 e4@8 | d4@8 c4@8 | f4@16 | f4@8 e4@8 | d4@8 c4@8 | bb3@16 | c4@16"
+end
+
+let room = {
+  title: "Georgia", surface: "voices",
+  lesson: [
+    with_voices(from_piece(singing("Sing the bass", "Tap each note of bani, the bass.", "BANI", 7, "Bani is the bass, mtkmeli leads in the middle, and modzakhili is on top. In many songs a whole group sings bani."), "harmony/georgia/three-voices"), ["MTKMELI", "MODZAKHILI"]),
+    in_places(with_lines(from_piece(writing("The chord", "In bar 4 the middle voice sings E. Put it on F.", "MTKMELI", lead_line(), "C, F and G at once: a fourth, a fifth, and a second between the two upper voices. It is called the Georgian triad."), "harmony/georgia/three-voices"), {MTKMELI: "c4@4 d4@4 e4@8 | f4@8 e4@8 | d4@8 c4@8 | e4@16 | f4@8 e4@8 | d4@8 c4@8 | bb3@16 | c4@16"}), 16),
+    with_distances(from_piece(leaving_only("The rub", "Hear only the two upper voices, and find each 2.", ["MODZAKHILI", "MTKMELI"], "Books from elsewhere tell singers to leave a second quickly. Here it may be held, and it is part of the beauty."), "harmony/georgia/three-voices"), "MTKMELI", "MODZAKHILI"),
+    with_voices(from_piece(listening("How it ends", "Listen to the last two bars.", 28, "All three come to one note. Many songs end so, or on an open fifth."), "harmony/georgia/three-voices"), []),
+    from_piece(choosing("At the table", "Choose the table song, from the east of the country.", ["harmony/georgia/three-voices", "harmony/georgia/long-bass"], "harmony/georgia/long-bass", "In Kartli and Kakheti two singers turn and decorate over a long bass. In Guria, in the west, three free lines may go at once, one of them yodelled."), "harmony/georgia/three-voices"),
+    with_voices(from_piece(holding("Hold the bass", "Hold the pad down. Your note changes with the bass.", "BASS", 12, "Everyone at the table can do this, and does. The two soloists are free because the bass is not."), "harmony/georgia/long-bass"), ["HIGH", "LEAD"]),
+    from_piece(composing("Your upper voice", "Change four places in the high voice.", ["HIGH"], 4, "The old tuning cannot be played on these keys. Its third lies between our two, and singers today differ in how much of it they keep."), "harmony/georgia/long-bass"),
+    taking("Add your three voices to your song.", "Three voices, built on fourths, fifths and seconds. A chord does not need a third.")
+  ]
+}

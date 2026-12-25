@@ -1,0 +1,20 @@
+# @title Call and answer
+# @icon follow
+# @order 30
+# @about One voice calls and a group answers, after it, over it, or note by note
+use "room"
+use "voicing"
+
+let room = {
+  title: "Call and answer", surface: "voices",
+  lesson: [
+    with_voices(with_lines(from_piece(entering("Answer the leader", "Press the pad when the leader stops, at the start of bar 2.", {GROUP: 16}, "A call, and an answer that is the same for everyone. Work songs, church songs and football songs do this."), "harmony/southern-africa/call-and-answer"), {GROUP: "e4@4 e4@4 g4@8 | -@16 | e4@4 d4@4 c4@8 | -@16"}), ["LEADER"]),
+    with_entries(with_lines(from_piece(entering("Do not wait", "Let the group come in one beat sooner.", {GROUP: 12}, "Now the answer starts over the end of the call, and there is no gap. Much African singing overlaps like this."), "harmony/southern-africa/call-and-answer"), {GROUP: "e4@4 e4@4 g4@8 | -@16 | e4@4 d4@4 c4@8 | -@16"}), {GROUP: 16}),
+    from_piece(choosing("Walk softly", "Choose the leader and group from South Africa.", ["harmony/southern-africa/call-and-answer", "harmony/southern-africa/leader-and-group", "harmony/oceania/two-pipers"], "harmony/southern-africa/leader-and-group", "Isicathamiya is the soft singing of Zulu choirs of men. The answer is in four parts, with most singers on the bass."), "harmony/southern-africa/call-and-answer"),
+    with_voices(from_piece(singing("In the bass", "Tap the bass notes of each answer.", "BASS", 9, "All parts move in one rhythm, so the words stay clear. The older, louder style is mbube, the lion."), "harmony/southern-africa/leader-and-group"), ["LEADER", "HIGH", "MIDDLE", "LOW"]),
+    from_piece(choosing("Note by note", "Choose the two pipers.", ["harmony/southern-africa/call-and-answer", "harmony/southern-africa/leader-and-group", "harmony/oceania/two-pipers"], "harmony/oceania/two-pipers", "Pairs of panpipes in the Solomon Islands share a tune like this. Here the answer comes after every single note."), "harmony/southern-africa/leader-and-group"),
+    with_voices(from_piece(singing("Be the second piper", "Tap the notes the first piper leaves out.", "SECOND PIPER", 8, "Call and answer at its closest. Two people are needed for one tune."), "harmony/oceania/two-pipers"), ["FIRST PIPER"]),
+    in_places(from_piece(composing("Your call", "Change four places in what the leader sings.", ["LEADER"], 4, "The leader may change the call each time round. The answer holds the song together."), "harmony/southern-africa/call-and-answer"), 4),
+    taking("Add your call and its answer to your song.", "One asks and many reply. It also works with a horn and a choir, or with two synths.")
+  ]
+}

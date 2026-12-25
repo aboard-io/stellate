@@ -1,0 +1,19 @@
+# @title One tune in two octaves
+# @icon noteOctaveUp
+# @order 21
+# @about High and low voices sing the same tune, and it is still one tune
+use "room"
+use "voicing"
+
+let room = {
+  title: "One tune in two octaves", surface: "voices",
+  lesson: [
+    with_voices(from_piece(singing("Sing along, lower", "Tap each note as the high voice sings it. Yours are an octave lower.", "LOW", 8, "Women and men sing like this without being told to. It counts as one tune."), "harmony/europe/two-octaves"), ["HIGH"]),
+    with_distances(with_moves(from_piece(shifting("Find the octave", "Both sing the same notes now. Move the low voice down seven notes.", "LOW", -7, "From 1 to 8 the names of the notes come round again. That distance is an octave, and the two voices melt."), "harmony/europe/two-octaves"), {LOW: 7}), "LOW", "HIGH"),
+    with_distances(from_piece(shifting("One note short", "Move the low voice one note higher.", "LOW", 1, "Now they are 7 apart, and you hear two people. No other distance melts as an octave does."), "harmony/europe/two-octaves"), "LOW", "HIGH"),
+    with_cents(from_piece(tuning_to("Tune it by ear", "The low voice is flat. Raise it until the shaking stops.", "LOW", "HIGH", [1, 2], -4, 4, "In a true octave the high voice vibrates exactly twice as fast. A little off, and the two beat against each other."), "harmony/europe/two-octaves"), {LOW: -24}),
+    in_places(with_lines(from_piece(writing("The end of the line", "The low voice has lost its last four notes. Write A, A, G and G.", "LOW", "g3@8 a3@4 b3@4 | d4@8 b3@8 | a3@8 g3@4 a3@4 | b3@16 | d4@8 e4@4 d4@4 | b3@8 g3@8 | a3@8 a3@8 | g3@8 g3@8", "You followed the high voice. A book from about 895 already takes such doubling for granted, with men and boys."), "harmony/europe/two-octaves"), {LOW: "g3@8 a3@4 b3@4 | d4@8 b3@8 | a3@8 g3@4 a3@4 | b3@16 | d4@8 e4@4 d4@4 | b3@8 g3@8 | -@32"}), 8),
+    from_piece(composing("Go your own way a little", "Let the low voice leave the tune in three places.", ["LOW"], 3, "Two versions of one tune at once are called heterophony. Much music of the Middle East and East Asia is made this way."), "harmony/europe/two-octaves"),
+    taking("Add your two voices to your song.", "An octave thickens a tune and adds no second one. That is why a bass and a flute can play the same line.")
+  ]
+}

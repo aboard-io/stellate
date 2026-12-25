@@ -1,0 +1,20 @@
+# @title Organum
+# @icon noteDrawPower
+# @order 22
+# @about A second voice beside a chant, a fourth or a fifth away, as books from the ninth century describe it
+use "room"
+use "voicing"
+
+let room = {
+  title: "Organum", surface: "voices",
+  lesson: [
+    with_voices(from_piece(singing("Beside the chant", "Tap each note with the chant. Yours lie below it.", "SECOND VOICE", 7, "Church singers in western Europe did this more than a thousand years ago. They called it organum."), "harmony/europe/parallel-organum"), ["CHANT"]),
+    with_distances(with_moves(from_piece(shifting("A fourth", "Both sing the chant now. Move the second voice down three notes.", "SECOND VOICE", -3, "Count the chant's note as 1 and go down to 4: a fourth. The second voice goes wherever the chant goes."), "harmony/europe/parallel-organum"), {"SECOND VOICE": 3}), "SECOND VOICE", "CHANT"),
+    with_distances(from_piece(shifting("A fifth", "Move it one note lower still.", "SECOND VOICE", -1, "A fifth is a little wider and sounds as firm. The old books allow the fourth, the fifth and the octave."), "harmony/europe/parallel-organum"), "SECOND VOICE", "CHANT"),
+    with_distances(from_piece(shifting("A third", "Now bring it closer: one note higher than the fourth.", "SECOND VOICE", 1, "Thirds sound sweet to many of us. The writers of those books did not count them as blending. Singers elsewhere did, and do."), "harmony/europe/parallel-organum"), "SECOND VOICE", "CHANT"),
+    from_piece(choosing("Start together", "Choose the organum that meets, and watch how it begins and ends.", ["harmony/europe/parallel-organum", "harmony/europe/meeting-organum"], "harmony/europe/meeting-organum", "The second voice waits until the chant is a fourth away. Then it goes along, and at the end the two meet."), "harmony/europe/parallel-organum"),
+    in_places(with_distances(with_lines(from_piece(writing("Wait, then follow", "Write the second voice: C four times, D once, then C to the end.", "SECOND VOICE", "c4@8 c4@8 c4@8 c4@8 d4@8 c4@8 c4@8 c4@8", "One note stands still and the other walks away from it. Two voices no longer do the same thing."), "harmony/europe/meeting-organum"), {"SECOND VOICE": "-@64"}), "SECOND VOICE", "CHANT"), 8),
+    in_places(with_distances(from_piece(composing("Your second voice", "Change it in three places. Listen for where it blends and where it bites.", ["SECOND VOICE"], 3, "Later singers in Paris and elsewhere made the second voice freer still, until it was a tune of its own."), "harmony/europe/meeting-organum"), "SECOND VOICE", "CHANT"), 8),
+    taking("Add your organum to your song.", "Voices that keep one distance thicken a tune. When they leave it, there are two tunes.")
+  ]
+}
