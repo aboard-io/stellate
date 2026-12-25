@@ -37,7 +37,10 @@ let genre = {
     style: "rock and roll", by: {song: 2, riff: 1}, triplets: 20, repeats: 44,
     chorus: {simpler: 3, higher: 2},
   },
-  percussion: {sound: "Hand drum kit, model", plays: "tambourine", level: 2},
+  percussion: {
+    sound: "Clap and tap kit, model", steps: {kick: [0, 4, 8, 12], clap: [4, 12]}, player: "BOOTS",
+    level: 4,
+  },
   texture: {
     sound: "String section, sampled", plays: "held", player: "STRINGS", level: -17,
   },
@@ -81,5 +84,5 @@ let reading = {
   articles: ["Glam rock", "T. Rex (band)", "Electric Warrior", "Hot Love (T. Rex song)"],
   sure: "well",
   own: ["Tempo in numbers", "The major two"],
-  cannot: ["Boots on a wooden floor", "Glitter"],
+  cannot: ["Glitter"],
 }

@@ -20,12 +20,12 @@ let genre = {
   },
   drums: {plays: false, cycle: true},
   bass: {
-    sound: "Cello, model", player: "BASS VIOL",
+    sound: "Bass viol, model", player: "BASS VIOL", level: -3,
     line: [[[0, 1, 14], [16, 1, 16]], [[0, 1, 16], [16, 1, 12], [28, 2, 4]]],
     pan: 8, reverb: 30,
   },
   chords: {
-    sound: "Lute, synth", player: "THEORBO", octave: -1, level: 4, pan: -10, reverb: 28,
+    sound: "Theorbo, model", player: "THEORBO", octave: -1, level: -4, pan: -10, reverb: 28,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "ART SONG", level: 3,
@@ -51,7 +51,7 @@ let reading = {
   meter: ["4/4"],
   scale: ["harmonic minor", "minor"],
   chords: "many",
-  has: ["singer", "lute", "pipe organ", "cello", "bass"],
+  has: ["singer", "theorbo", "pipe organ", "bass viol", "bass"],
   lacks: ["drum kit", "piano", "harpsichord"],
   rhythm: "That of speaking: quick syllables, then a long one, then silence. The bass moves about once in half a bar.",
   melody: "Repeated notes, sudden drops and small ornaments at the end of a line.",
@@ -72,5 +72,5 @@ let reading = {
   articles: ["Seconda pratica", "Monody", "Claudio Monteverdi"],
   sure: "well",
   own: ["The chords described; tempo"],
-  cannot: ["A dissonance cannot be placed on a chosen word", "The bass viol is a cello"],
+  cannot: ["A dissonance cannot be placed on a chosen word"],
 }

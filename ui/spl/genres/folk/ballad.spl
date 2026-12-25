@@ -16,7 +16,7 @@ let genre = {
   dials: {graces: 10, melisma: 5, varies: 15, pauses: 10, slows: 30, touch: 60},
   drums: {plays: false, kit: "World kit, model"},
   bass: {
-    sound: "Cello, model", player: "BASS VIOL", level: -3, pan: 10, reverb: 18,
+    sound: "Bass viol, model", player: "BASS VIOL", level: -3, pan: 10, reverb: 18,
   },
   chords: {sound: "Lute, synth", player: "LUTE", level: 5, pan: -16, reverb: 18},
   lead: {

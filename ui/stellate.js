@@ -382,8 +382,8 @@ B.WHO = {
   HARMONIUM: 'Harmonium, model', TUBA: 'Tuba, model', SHAKU: 'Shakuhachi, model', BANJO: 'Banjo, model', VIBES: 'Vibraphone, model', KOTO: 'Koto, model',
   SHAMISEN: 'Shamisen, sampled', OBOE: 'Oboe, model', COR: 'French horn, model', PANPIPE: 'Pan pipes, model', PANS: 'Steel pan, model', SQUEEZE: 'Accordion, model',
   BANDO: 'Bandoneon, model', 'ACID': 'Acid bass', 'BOOM': 'Boom sub bass', SUB: 'Sub bass', BARITONE: 'Baritone sax, model', BASSES: 'Double bass, model',
-  OUD: 'Oud, model', LUTE: 'Lute, synth', VIHUELA: 'Nylon guitar, model', ERHU: 'Erhu, synth', SHENAI: 'Shehnai, sampled', DULCIMER: 'Dulcimer, model',
-  MELODICA: 'Melodica, model', WHISTLE: 'Tin whistle, sampled', GLASS: 'Glass harmonica', SARON: 'Gamelan, FM', BONANG: 'Gamelan, FM',
+  OUD: 'Oud, model', LUTE: 'Lute, synth', VIHUELA: 'Nylon guitar, model', ERHU: 'Erhu, model', SHENAI: 'Shehnai, sampled', DULCIMER: 'Dulcimer, model',
+  MELODICA: 'Melodica, model', WHISTLE: 'Tin whistle, model', GLASS: 'Glass harmonica', SARON: 'Saron, model', BONANG: 'Kenong, model',
   'LOG DRUM': 'Log drum, sampled', GONG: 'Gong, sampled', BELLS: 'Tubular bells, model', TANPURA: 'Tanpura, synth', DRONE: 'Swelling string drone',
   REEDS: 'Clarinet, model', CANTE: 'Lead singer, sung', MC: 'Robot, spoken', POLY: 'Poly synth', ARP: 'Crushed arp pluck', SQUARE: 'Square lead',
   'LEAD GTR': 'Gliding lead guitar', TRIANGLE: 'Bell tree, sampled', VOX: 'Lead singer, sung', CHORDS: null, MELODY: null, LEAD: null, LEFT: null,
@@ -408,7 +408,7 @@ B.chantKind = x => chantOf(x)?.kind || null;
 B.MACHINE_KITS = ['Boom kit', 'Club kit', 'Twelve-bit kit, sampled', 'Electro kit', 'Electronic kit, sampled', 'Rhythm box kit', 'Boom kit, sampled'];
 // MODELLED: a recording or an older synthesis of an instrument, and the model of that instrument. A genre plays the model
 // wherever there is one (tests/genre-models.test.mjs reads every genre). What is not here has no model yet: a string section, a slapped
-// bass, a guitar through an amp, a tin whistle, a shamisen. A genre of your own may still name a recording.
+// bass, a guitar through an amp, a shamisen. A genre of your own may still name a recording.
 /** @type {Record<string, string>} */
 B.MODELLED = { 'Grand piano, sampled': 'Grand piano, model', 'Layered grand, sampled': 'Grand piano, model', 'Felt piano, sampled': 'Grand piano, model', 'Upright piano, sampled': 'Upright piano, model',
   'Honky-tonk piano': 'Upright piano, model', 'Tine piano, FM': 'Tine piano, model', 'Tine piano, sampled': 'Tine piano, model', 'Clav, sampled': 'Clav, model',
@@ -424,7 +424,7 @@ B.MODELLED = { 'Grand piano, sampled': 'Grand piano, model', 'Layered grand, sam
   'Shakuhachi, sampled': 'Shakuhachi, model', 'Clarinet, sampled': 'Clarinet, model', 'Oboe, sampled': 'Oboe, model', 'Alto sax, sampled': 'Alto sax, model',
   'Scooped alto, sampled': 'Alto sax, model', 'Tenor sax, sampled': 'Tenor sax, model', 'Scooped tenor, sampled': 'Tenor sax, model', 'Baritone sax, sampled': 'Baritone sax, model',
   'Vibraphone, FM': 'Vibraphone, model', 'Marimba, sampled': 'Marimba, model', 'Tubular bells, sampled': 'Tubular bells, model', 'Music box, sampled': 'Music box, model',
-  'Kalimba, sampled': 'Kalimba, model', 'Steel pans, sampled': 'Steel pan, model' };
+  'Kalimba, sampled': 'Kalimba, model', 'Steel pans, sampled': 'Steel pan, model', 'Tin whistle, sampled': 'Tin whistle, model', 'Erhu, synth': 'Erhu, model' };
 // the kit a genre names; one that names none has hand drums where its drummer has them, else a plain kit
 B.kitFor = g => (g.sounds?.[0]?.startsWith('KIT:') ? g.sounds[0].slice(4) : g.kit === 'PERC' || g.sounds?.[0] === 'DRUM:PERC KIT' ? 'Hand drum kit, sampled' : 'Standard kit, sampled');
 // a chair's sound: the one the genre names (PATCH:), else what its player and its older sound words stand for
@@ -1255,6 +1255,18 @@ B.RANGES = {
   'Shamisen, sampled': [48, 84], 'Harp, sampled': [36, 96], 'Grand piano, sampled': [36, 96], 'Tine piano, FM': [40, 88], 'FM piano, sampled': [40, 88], 'Harpsichord, sampled': [41, 89], 'Accordion, sampled': [48, 84], 'Harmonium, sampled': [45, 84],
 };
 for (const [as, of] of [['Scooped tenor, sampled', 'Tenor sax, sampled'], ['Scooped alto, sampled', 'Alto sax, sampled'], ['Ringing nylon guitar', 'Nylon guitar, sampled']]) B.RANGES[as] = B.RANGES[of];
+// the instruments of docs/HANDS.md and docs/MORE-INSTRUMENTS.md: where a player of each one stays
+Object.assign(B.RANGES, {
+  'Ney, model': [57, 84], 'Kaval, model': [62, 91], 'Quena, model': [67, 93], 'Tin whistle, model': [74, 97],
+  'Uilleann pipes, model': [62, 86], 'Cornett, model': [57, 82], 'Khaen, model': [57, 86], 'Sho, model': [69, 90],
+  'Qanun, model': [45, 88], 'Bouzouki, model': [48, 86], 'Saz, model': [50, 86], 'Theorbo, model': [31, 69],
+  'Dobro, model': [43, 80], 'Pedal steel, model': [47, 88], 'Cavaquinho, model': [62, 88], 'Charango, model': [67, 93],
+  'Tres, model': [55, 84], 'Tumbi, model': [62, 76], 'Jaw harp, model': [60, 88], 'Plucked cello, model': [36, 69],
+  'Biwa, model': [40, 76], 'Pipa, model': [45, 88], 'Guqin, model': [36, 74], 'Guzheng, model': [38, 86],
+  'Erhu, model': [62, 88], 'Jinghu, model': [69, 91], 'Sarangi, model': [48, 81], 'Bass viol, model': [38, 76],
+  'Plunger trumpet, model': [54, 82], 'Plunger trombone, model': [40, 72],
+  'Saron, model': [60, 79], 'Kenong, model': [55, 76], 'Gong ageng, model': [31, 55],
+});
 B.RANGES['Layered grand, sampled'] = [21, 108];
 B.RANGES['Upright piano, sampled'] = B.RANGES['Grand piano, sampled'];
 for (const [was, now] of Object.entries(B.MODELLED)) if (B.RANGES[was]) B.RANGES[now] ||= B.RANGES[was]; // (the instrument is the same, and so is its range)

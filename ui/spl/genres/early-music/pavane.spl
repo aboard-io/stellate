@@ -21,9 +21,9 @@ let genre = {
     kick: [{at: 0, hard: true}, 8, 12],
     cycle: true, kit: "World kit, model", level: 2, reverb: 24,
   },
-  bass: {sound: "Cello, model", player: "BASS VIOL", pan: 12, reverb: 26},
+  bass: {sound: "Bass viol, model", player: "BASS VIOL", level: -5, pan: 12, reverb: 26},
   chords: {
-    sound: "Viola, model", player: "TENOR VIOL", plays: "line", pan: 8, reverb: 26,
+    sound: "Bass viol, model", player: "TENOR VIOL", level: -7, plays: "line", pan: 8, reverb: 26,
   },
   lead: {
     sound: "Recorder, model", player: "RECORDER", phrases: "pairs", level: 2, pan: -10,
@@ -57,7 +57,7 @@ let reading = {
   scale: ["dorian", [0, 2, 3, 5, 7, 9, 10, 11]],
   steps: {kick: [0, 8, 12]},
   chords: "many",
-  has: ["recorder", "viol", "lute", "frame drum", "cello"],
+  has: ["recorder", "viol", "lute", "frame drum", "bass viol"],
   lacks: ["singer", "drum kit", "piano", "harpsichord"],
   rhythm: "Two slow beats to a bar: a long step, then two short ones.",
   melody: "Dignified and narrow, moving mostly by step, on top of the consort.",
@@ -78,5 +78,5 @@ let reading = {
   articles: ["Pavane", "Tielman Susato"],
   sure: "well",
   own: ["Byrd and Dowland; the recordings"],
-  cannot: ["The viols are a cello and violas"],
+  cannot: ["The alto viol is a viola: a treble viol would be nearer"],
 }

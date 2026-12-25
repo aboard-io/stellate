@@ -41,7 +41,7 @@ let genre = {
     sound: "World kit, model", steps: {hat: [0, 4, 6, 8, 12, 14]}, player: "RIQ", level: 9,
   },
   texture: {sound: "Grand piano, model", plays: "arpeggio", player: "PIANO"},
-  counter: {sound: "Shakuhachi, model", plays: "answers", player: "NEY"},
+  counter: {sound: "Ney, model", plays: "answers", player: "NEY", level: 16},
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "CHOIR", level: -1},
 }
 
@@ -57,7 +57,7 @@ let reading = {
   meter: ["4/4"],
   scale: ["harmonic minor", "minor"],
   chords: "many",
-  has: ["soprano", "string section", "shakuhachi", "piano", "double bass"],
+  has: ["soprano", "string section", "ney", "piano", "double bass"],
   lacks: ["synth", "electric", "drum kit"],
   rhythm: "A light hand drum, almost a walk; none at all in the bridge.",
   melody: "Sung as written, high and even, with the refrain higher.",

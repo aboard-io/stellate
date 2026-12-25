@@ -16,9 +16,10 @@ let genre = {
   },
   dials: {trills: 14, graces: 12, varies: 12, lilt: 10, accents: 25, echoes: 12},
   drums: {
-    kick: [{at: 0, hard: true}, 4],
-    hat: [0, 2, 3, 4, 6, 7],
-    cycle: true, kit: "Hand drum kit, model", reverb: 18,
+    snare: [{at: 0, hard: true}, 4],
+    clap: [{at: 0, hard: true}, 4],
+    hat: [2, 3, 6, 7],
+    cycle: true, kit: "Salsa kit, model", reverb: 18,
   },
   bass: {
     sound: "Double bass, model", player: "DOUBLE BASS", level: 4, reverb: 10,
@@ -55,9 +56,9 @@ let reading = {
   tempo: [80, 112],
   meter: ["2/4"],
   scale: ["major"],
-  steps: {kick: [0, 4]},
+  steps: {snare: [0, 4]},
   chords: "few",
-  has: ["violin", "flute", "clarinet", "double bass", "piano", "cajon", "shaker"],
+  has: ["violin", "flute", "clarinet", "double bass", "piano", "timbale", "guiro"],
   lacks: ["singer", "synth", "guitar", "snare"],
   rhythm: "A European country dance over an Afro-Cuban bass, which puts a stroke just before the second beat.",
   melody: "Neat two-bar phrases in eighths and sixteenths, the second half brighter than the first.",
@@ -74,5 +75,5 @@ let reading = {
   articles: ["Contradanza"],
   sure: "well",
   own: ["Saumell's piece, the tempo, who takes which repeat"],
-  cannot: ["The guiro is a shaker", "The cornets and the ophicleide are left out"],
+  cannot: ["The kettledrums are timbales", "The cornets and the ophicleide are left out"],
 }

@@ -43,9 +43,16 @@ let genre = {
     style: "soft piano", by: {tones: 3, song: 2}, notes: [1, 4], rests: 34, leaps: 28,
   },
   percussion: {
-    sound: "World kit, model", plays: "hand drums",
-    steps: {rim: [0, {at: 3, chance: 70}, 6, {at: 7, chance: 40}, 10, {at: 14, chance: 60}], bell: [0, {at: 8, chance: 65}, {at: 11, chance: 40}], open_hat: [{at: 4, chance: 30}]},
-    player: "TABLAS", level: 12,
+    sound: "Tabla kit, model",
+    steps: {
+      snare: [0, 6],
+      open_hat: [{at: 3, chance: 70}, 10],
+      tom: [{at: 14, chance: 60}],
+      hat: [{at: 7, chance: 40}],
+      kick: [0, {at: 8, chance: 65}, {at: 11, chance: 40}],
+      clap: [{at: 4, chance: 30}],
+    },
+    player: "TABLAS", level: 23,
   },
   rhythm: {
     sound: "Vibraphone, model", plays: "arpeggio", player: "VIBES", level: -8,
@@ -68,7 +75,7 @@ let reading = {
   meter: ["4/4"],
   scale: ["penta major", "major"],
   chords: "few",
-  has: ["marimba", "piano", "strings", "dayan|bayan", "vibraphone"],
+  has: ["marimba", "piano", "strings", "tabla", "vibraphone"],
   lacks: ["singer", "drum kit", "brass", "synth"],
   rhythm: "An even, light pulse in uneven groups, passed among wood, metal and skin.",
   melody: "Two or three notes, a rest, and one more. The mallets have more to say than the piano.",

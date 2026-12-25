@@ -25,7 +25,7 @@ for (const raw of [...genres].sort((a, b) => a.name < b.name ? -1 : a.name > b.n
   else if (['PELOG','HIJAZ','SHUR','HOMAYUN','CHAHARGAH'].includes(g.mode)) issues.push('12-TET approximation');
   if (['CARNATIC','HINDUSTANI'].includes(g.tradition)) issues.push('raga grammar and tala');
   if (['SERIAL','FUGUE','COUNTERPOINT','ISORHYTHM','PIANO SONATA'].includes(g.name)) issues.push('form and development');
-  if (['PIPA','GUQIN','GAGAKU','DHRUPAD','CARNATIC','VARNAM','KRITI','DASTGAH','TASNIF','GAMELAN'].includes(g.name)) issues.push('instrument proxy');
+  if (['VARNAM','DASTGAH','TASNIF'].includes(g.name)) issues.push('instrument proxy');
   if (['TAQSIM','SEANNOS','FIELD HOLLER','DOINA'].includes(g.name) || B.chantKind(g.name)) issues.push('free timing');
   if (['BULGARIAN','BALKAN BRASS','BARCAROLLE','JIG','IRISH TRAD'].includes(g.name)) issues.push('meter alternatives');
   if (['ANCIENT','MEDIEVAL'].includes(g.tradition)) issues.push('historical reconstruction');

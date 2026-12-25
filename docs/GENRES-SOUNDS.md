@@ -8,6 +8,25 @@ The order is the number of genres whose readings ask for each. A reading that sa
 so a number is the least there is. Several rows are one piece of work: a small-guitar model with paired strings serves
 nine instruments, and so does a skin under a string.
 
+Many of these now exist as models, and the genres play them (docs/GENRES-SOUNDS-MAP.tsv has the plan, seat by seat). The
+table stays as the readings left it. What the seats took:
+
+- Lutes and zithers: oud, saz, bouzouki, tres, cavaquinho, charango, tumbi, theorbo, biwa, pipa, guqin, guzheng, qanun.
+- Bows: erhu, jinghu, sarangi, bass viol. Slides: dobro, pedal steel. Plucked cello: kroncong.
+- Winds: ney, kaval, quena, tin whistle, uilleann pipes, cornett, khaen, sho (which also plays the sheng).
+- Bronze: saron, kenong, and a gong kit. Strokes: tabla, pakhawaj, mridangam, dhol, kendang.
+- Hands and scrapers: claps, snaps, feet and taps; a samba kit, a salsa kit with a guiro, a washboard kit.
+
+These rows of the map were not followed as written:
+
+- SPAGHETTI keeps its bell and wood block. All ten seats are taken, so the jaw harp has none.
+- AL JEEL claps with its drum machine, as its records do.
+- NEWORLEANS keeps the trombone and the lead cornet open. A second cornet has the plunger.
+- HAMBONE, PSYCH FUNK, INDIE FOLK and QAWWALI clap from the samba kit, which also has their shaker or tambourine.
+- KRONCONG plucks its cello in a seat with a written line, for a drum pad has one note.
+
+Still played by a neighbour: the veena, tar, santur, sanxian, gender, Portuguese guitar, requinto, vihuela and bajo sexto.
+
 | What is wanted | Genres | What stands in for it now | What it would have to be |
 | --- | ---: | --- | --- |
 | Words | 109 | syllables | singing and speech in a language that a listener would know: this is the largest want of all, and it is not one instrument |
