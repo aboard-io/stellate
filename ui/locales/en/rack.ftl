@@ -28,3 +28,132 @@ host-this-script-makes-no-effect = This script makes no effect
 
 shelves-racks = Racks
 shelves-racks-about = Modules patched with cords
+
+## Lesson rack
+
+lesson-rack-a-new-line-in-the-style = A new line in the style. Roll again, or change what you get
+# Two letters on a small switch: accent.
+lesson-rack-ac = AC
+lesson-rack-accent-harder-and-brighter = Accent: harder and brighter
+# Makes a step louder and brighter.
+lesson-rack-accent-step = Accent step { $step }
+lesson-rack-choose-a-step-to-set-its = Choose a step to set its pitch
+lesson-rack-choose-this-note-then-its-pitch = Choose this note, then its pitch below
+lesson-rack-drag-a-cable-between-two-jacks = Drag a cable between two jacks, or click one and then the other.
+# Followed by the knobs and sockets that this step needs, each a button.
+lesson-rack-find = Find
+# Followed by a socket, a button. Nothing is plugged into it, as asked.
+lesson-rack-free = Free:
+# Moves the picture to a knob or a socket.
+lesson-rack-go-to = Go to { $name }
+# The hi-hat of a drum kit.
+lesson-rack-hat = Hat
+# A drum, and the step it can be hit on.
+lesson-rack-hit = { $name }, step { $step }
+# Stands between two sockets, which are buttons: VCO OUT is patched to VCF IN. The cable is in.
+lesson-rack-is-patched-to = is patched to
+lesson-rack-kick = Kick
+lesson-rack-knobs = Knobs
+# The knobs of the instrument called $name.
+lesson-rack-knobs-of = { $name } knobs
+lesson-rack-pitch-of-step = Pitch of step { $step }
+lesson-rack-pitches = Pitches
+lesson-rack-put-a-note-here = Put a note here
+lesson-rack-rack = Rack
+lesson-rack-roll-a-line = Roll a line
+lesson-rack-set-the-rack-up-again-as = Set the rack up again as the lesson begins
+# Two letters on a small switch: slide.
+lesson-rack-sl = SL
+lesson-rack-slide-into = Slide into step { $step }
+lesson-rack-slide-into-this-step-from-the = Slide into this step from the note before
+lesson-rack-snare = Snare
+lesson-rack-start-fresh = Start fresh
+# A step of a pattern and its note. A slide glides from the note before. An accent is louder.
+lesson-rack-step = Step { $step }, { $note }{ $slide ->
+    [yes] , slide
+   *[no] { "" }
+    }{ $accent ->
+    [yes] , accent
+   *[no] { "" }
+    }
+# A step with no note in it.
+lesson-rack-step-rest = Step { $step }, rest
+lesson-rack-steps = Steps
+lesson-rack-take-it-out = Take it out
+# Followed by a socket, a button. Its cable is to be taken out.
+lesson-rack-take-out = Take out:
+lesson-rack-take-the-note-out = Take the note out
+lesson-rack-this-is-how-you-left-it = This is how you left it last time.
+# Stands between two sockets, which are buttons: VCO OUT to VCF IN. The cable is still to put in.
+lesson-rack-to = to
+lesson-rack-what-this-step-needs = What this step needs
+
+## Rack page
+
+rack-studio-a-cable-goes-from-an-output = A cable goes from an output to an input, and both of those are outputs.
+rack-studio-a-cable-goes-from-an-output-2 = A cable goes from an output to an input, and both of those are inputs.
+rack-studio-a-square-jack-is-a-joint = A square jack is a joint. It takes a cable to another square one.
+rack-studio-add-a-module = Add a module
+# $far is the kind of socket the loose end can go to.
+rack-studio-cable-in-hand = The cable is in your hand. Click another { $far ->
+    [output] output
+   *[input] input
+    }, or an empty place to take it out.
+# $from is out when the cable starts at an output.
+rack-studio-click-other-end = Now click the { $from ->
+    [out] input it goes to
+   *[other] output it comes from
+    }.
+# A cable was taken from this socket with the keyboard. $from is out when it is an output.
+rack-studio-jack-in-hand = { $module } { $jack } in hand. Go to { $from ->
+    [out] an input
+   *[other] an output
+    } with the arrows or Tab and press Enter. Escape lets go.
+rack-studio-let-go = Let go
+rack-studio-module-added = { $module } added. Patch it to be heard.
+rack-studio-no-cable = No cable in { $module } { $jack }
+# A rack with its cables, chosen from a list.
+rack-studio-patch = Patch
+rack-studio-small-racks = Small racks
+rack-studio-start = START
+rack-studio-stop = STOP
+rack-studio-that-output-carries-many-bands-at = That output carries many bands at once. It goes only into an input made for them.
+# Read aloud on the button that sets the zoom back to its full size.
+rack-studio-zoom-level = Zoom { $level }. Back to 100%
+
+## Rack case
+
+rack-case-copied = Copied
+rack-case-row-full = Row { $row } has no room for { $name }
+rack-case-saved = { $name } saved
+rack-case-that-is-a-studio-not-a = That is a studio, not a rack
+rack-case-this-browser-does-not-let-a = This browser does not let a page copy. Select the text instead.
+
+## Rack matrix
+
+# A slider of the matrix is on none of its lines.
+rack-matrix-is-off = { $name } is off
+# Beside a slider as it moves: it is on none of its lines.
+rack-matrix-off = { $name } off
+# A slider of the matrix is on none of its lines.
+rack-matrix-off-caps = OFF
+
+## Rack cube
+
+# $index is the place among the effects of the track.
+rack-cube-on-track = On { $name } as effect { $index }
+rack-cube-that-track-has-three-effects-already = That track has three effects already.
+
+## Hundred
+
+hundred-all-at-rest = Every stage is at rest in row B
+hundred-could-not-make = That could not be made: { $reason }
+hundred-loop-name = Loop name
+hundred-loop-ready = Loop { $name } is ready on all three decks
+hundred-open-workshop = Open Workshop
+# One turn of the sequencer was written to a sound file. A stage is one of its steps.
+hundred-printed = Printed one turn, { $count ->
+    [one] { $count } stage
+   *[other] { $count } stages
+    }
+hundred-scope = Scope

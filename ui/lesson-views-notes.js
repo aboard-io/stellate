@@ -3,6 +3,7 @@
 // commands (c.A) every frame and draws what changed. Their looks: ui/kit/lesson-notes.css, and the course's board's.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const views = root.S88LessonRoom.views;
 const title = (/** @type {any} */ s) => { const t = String(s || '').toLowerCase(); return t[0] ? (t[0].toUpperCase() + t.slice(1)).replace(/\b[bcdfghjklmnpqrstvwxz]{2}\b/gi, x => x.toUpperCase()) : ''; }; // (FM, EP)
 const esc = (/** @type {any} */ s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => (/** @type {any} */ ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }))[c]);
@@ -108,11 +109,11 @@ views.counterpoint = c => {
   const { h, A, U, kit, live, ex } = c, page = { c: { name: 'Counterpoint' }, playing: '', touch: (/** @type {number} */ s, /** @type {number} */ n) => { if (!A.fuxShowing()) ex('course.place', { s, n }); } };
   const board1 = root.S88Course.noteBoard(page), say = h('p.ln-say', { role: 'status' });
   const guide = kit.seg('Allowed notes', [['guide', 'Always'], ['hint', 'When stuck'], ['off', 'Never']], U.room.coach || 'guide', (/** @type {string} */ m) => ex('room.coach', { mode: m }));
-  const fresh = kit.button('New given line', () => ex('course.cantus'), { icon: 'dice', title: 'Another line to write against. Yours is kept with the old one' });
-  const back = kit.button('Go back', () => ex('room.backtrack'), { icon: 'undo', title: 'To the first bar that still has a way on' });
-  const fix = kit.button('Hear a better note', () => ex('room.hearFix'), { icon: 'speaker', title: 'Your note, then one that keeps the rules. Your line stays as it is' });
+  const fresh = kit.button(msg('lesson-notes-new-given-line'), () => ex('course.cantus'), { icon: 'dice', title: msg('lesson-notes-another-line-to-write-against-yours') });
+  const back = kit.button(msg('lesson-notes-go-back'), () => ex('room.backtrack'), { icon: 'undo', title: msg('lesson-notes-to-the-first-bar-that-still') });
+  const fix = kit.button(msg('lesson-notes-hear-a-better-note'), () => ex('room.hearFix'), { icon: 'speaker', title: msg('lesson-notes-your-note-then-one-that-keeps') });
   const el = h('div.lab.ln', null, h('div.ln-says', null, say, back, fix), board1.el,
-    h('div.ln-under', null, legend(h, [['given', 'Given'], ['mine', 'Yours'], ['good', 'Allowed'], ['bad', 'Breaks a rule']]), h('div.lab-bar.low', null, kit.group('Show allowed notes', guide), fresh)));
+    h('div.ln-under', null, legend(h, [['given', 'Given'], ['mine', 'Yours'], ['good', 'Allowed'], ['bad', 'Breaks a rule']]), h('div.lab-bar.low', null, kit.group(msg('lesson-notes-show-allowed-notes'), guide), fresh)));
   return { el, paint() {
     const demo = A.fuxShowing(), g = A.fuxGrid(); if (!g || !g.cols.length) return; page.playing = demo ? 'example' : '';
     const wide = el.clientWidth, key = JSON.stringify([demo, wide, U.room.step, U.room.coach, g.cf, g.cp, g.marks, g.bars, g.coach && g.coach.at, g.rows]);
@@ -130,7 +131,7 @@ views.counterpoint = c => {
       if (!demo && q && q.showGhosts && q.deadEnd && q.backtrack) v.back = q.backtrack.thread;
       board1.draw(v);
     });
-    live(say, demo + '|' + g.say, () => { say.textContent = demo ? 'The example, once round.' : String(g.say || ''); say.classList.toggle('is-bad', !demo && !!g.issue); say.classList.toggle('is-ok', !demo && !!g.ok); });
+    live(say, demo + '|' + g.say, () => { say.textContent = demo ? msg('lesson-notes-the-example-once-round') : String(g.say || ''); say.classList.toggle('is-bad', !demo && !!g.issue); say.classList.toggle('is-ok', !demo && !!g.ok); });
     live(guide, U.room.coach || 'guide', () => guide.set(U.room.coach || 'guide'));
     const b = !demo && g.coach && g.coach.backtrack; hide(back, !b || !c.C.when('room.backtrack')); if (b) live(back, String(b.unit), () => back.set('Go back to bar ' + b.unit, 'undo'));
     hide(fix, demo || !c.C.when('room.hearFix')); off(fresh, demo || !c.C.when('course.cantus'));
@@ -140,8 +141,8 @@ views.counterpoint = c => {
 
 // ======================================================================= the ear: one question, big answers
 views.ear = c => {
-  const { h, A, U, live, ex } = c, list = h('div.ln-ears', { role: 'group', 'aria-label': 'What did you hear?' }), said = h('p.ln-said', { role: 'status' });
-  const hear = c.kit.button('Play it', () => ex('room.ear.play'), { icon: 'play', main: true });
+  const { h, A, U, live, ex } = c, list = h('div.ln-ears', { role: 'group', 'aria-label': msg('lesson-notes-what-did-you-hear') }), said = h('p.ln-said', { role: 'status' });
+  const hear = c.kit.button(msg('lesson-notes-play-it'), () => ex('room.ear.play'), { icon: 'play', main: true });
   /** @type {any[]} */ let bs = [];
   return { el: h('div.lab.ln.ln-ear', null, h('div.ln-hear', null, hear), list, said), play: 'room.ear.play', playing: () => false, ownPlay: true, paint() {
     const q = A.roomEar(); hide(list, !q); if (!q) return;
@@ -150,10 +151,10 @@ views.ear = c => {
     live(bs, [busy, mine && q.picked, q.was, q.ok, U.room.focus].join(), () => bs.forEach((b, i) => {
       const right = mine && i === q.was, wrong = mine && !q.ok && i === q.picked, shown = U.room.phase === 'show' && (U.room.focus || []).includes(q.choices[i].label);
       b.classList.toggle('is-right', right); b.classList.toggle('is-wrong', wrong); b.classList.toggle('is-shown', shown);
-      b.setAttribute('aria-disabled', String(busy)); b.lastChild.textContent = right ? (q.ok ? 'Right' : 'It was this') : wrong ? 'Not this one' : ''; // (not `disabled`: the keyboard stays on it while the next question plays)
+      b.setAttribute('aria-disabled', String(busy)); b.lastChild.textContent = right ? (q.ok ? 'Right' : 'It was this') : wrong ? msg('lesson-notes-not-this-one') : ''; // (not `disabled`: the keyboard stays on it while the next question plays)
     }));
     live(hear, String(q.c >= 0) + q.busy, () => { hear.set(q.busy ? 'Listen' : q.c >= 0 ? 'Play it again' : 'Play it', q.busy ? 'speaker' : 'play'); hear.setAttribute('aria-disabled', String(!!q.busy)); });
-    live(said, [mine, q.ok, q.was, q.right + q.wrong].join(), () => { said.textContent = !mine ? '' : q.ok ? 'Right: ' + word(q.was).toLowerCase() + '.' : 'It was ' + word(q.was).toLowerCase() + '. You hear it once more, then the next.'; });
+    live(said, [mine, q.ok, q.was, q.right + q.wrong].join(), () => { said.textContent = !mine ? '' : q.ok ? msg('lesson-notes-right', { answer: word(q.was).toLowerCase() }) : msg('lesson-notes-wrong', { answer: word(q.was).toLowerCase() }); });
   } };
 };
 
@@ -169,7 +170,7 @@ views.melody = c => {
   const roll = B('Roll a motif', 'room.melody.roll', null, 'dice'), clear = B('Clear', 'room.melody.clear', null, 'eraser');
   const copy = B('Copy 1-4 to 5-8', 'room.melody.copy', null, 'dup'), bed = B('New bed', 'room.melody.bed', null, 'chord'), minor = B('Minor', 'room.melody.minor', null, 'chord');
   const half = kit.seg('Bars shown', [[0, 'Bars 1-4'], [1, 'Bars 5-8']], 0, (/** @type {number} */ k) => ex('room.melody.half', { h: k })), long = kit.seg('Length', [[4, '4 bars'], [8, '8 bars']], 4, (/** @type {number} */ n) => ex('room.melody.bars', { n }));
-  const gLast = kit.group('The last note', ...last), gTune = kit.group('The tune', roll, clear), gLong = kit.group('Eight bars', copy, long), gBed = kit.group('The chords', bed, minor), gHalf = kit.group('Show', half);
+  const gLast = kit.group(msg('lesson-notes-the-last-note'), ...last), gTune = kit.group(msg('lesson-notes-the-tune'), roll, clear), gLong = kit.group(msg('lesson-notes-eight-bars'), copy, long), gBed = kit.group(msg('lesson-notes-the-chords'), bed, minor), gHalf = kit.group(msg('lesson-notes-show'), half);
   const chords = h('p.lv-note', null), key = legend(h, [['shade', 'In the chord'], ['home', 'Home note'], ['mine', 'Your notes']]);
   const el = h('div.lab.ln', null, b.el, h('div.ln-under', null, key, chords), h('div.lab-bar.low', null, gLast, gTune, gHalf, gLong, gBed));
   const steps = (spec.lesson || []).map((/** @type {any} */ s) => String(s.melody || (s.check && s.check.melody) || '')), from = (/** @type {string} */ w) => { const i = steps.indexOf(w); return i >= 0 && (U.room.step >= i || U.room.finished); };
@@ -185,7 +186,7 @@ views.melody = c => {
       b.draw({ rows, from: s0, end, cell, beat: 4, shade, tall: 24, bars: Array.from({ length: bars }, (_, k) => ({ s: s0 + k * bar, l: bar, text: (s0 / bar + k + 1) + '  ' + q.chords[s0 / bar + k].name })),
         notes: notes.map((/** @type {any} */ x) => ({ ...x, tone: q.demo ? 'example' : x.s === q.sel ? 'last' : 'mine' })),
         line: q.what === 'shape' ? notes : null, frames: show ? [...(q.motif && q.motif.length ? [0] : []), ...(q.motifs || [])].map(k => ({ s: k * bar, l: bar })).filter(inn) : [],
-        marks: q.what === 'breathe' ? (q.breaths || []).filter(inn).map((/** @type {any} */ x) => ({ s: x.s, ok: x.ok, text: x.ok ? 'breath' : 'rest here' })) : q.what === 'shape' && top && notes.filter((/** @type {any} */ x) => x.n === top).length === 1 ? [{ s: notes.find((/** @type {any} */ x) => x.n === top).s, ok: true, text: 'peak' }] : [],
+        marks: q.what === 'breathe' ? (q.breaths || []).filter(inn).map((/** @type {any} */ x) => ({ s: x.s, ok: x.ok, text: x.ok ? msg('lesson-notes-breath') : msg('lesson-notes-rest-here') })) : q.what === 'shape' && top && notes.filter((/** @type {any} */ x) => x.n === top).length === 1 ? [{ s: notes.find((/** @type {any} */ x) => x.n === top).s, ok: true, text: msg('lesson-notes-peak') }] : [],
         word: (/** @type {number} */ s) => 'bar ' + (Math.floor(s / bar) + 1) + ' beat ' + (mod(s, bar) / 4 + 1) }, draw);
     }
     b.tick(q.play);
@@ -201,16 +202,16 @@ views.melody = c => {
 views.band = c => {
   const { h, A, U, M, C, kit, live, ex } = c, locked = () => !!U.room.busy || U.room.phase === 'show';
   const b = board(c, { name: 'Your part: its rows by steps. The arrows move, Enter writes or takes out a note', locked, tap: (/** @type {number} */ s, /** @type {number} */ n) => A.roomTap(n, s) });
-  const name = h('b', null), about = h('span.ln-about', null), change = kit.button('Change genre', () => open(pick.hidden), { title: 'Learn another genre here' });
-  const hear = kit.button('Hear the band', () => ex('room.example'), { icon: 'speaker', title: 'The band\'s own song for a few bars, then yours comes back' }), other = kit.button('Another', () => ex('room.another'), { icon: 'dice', title: 'Another song from the same rules. Yours stays' });
-  const pick = h('div.ln-pick-genre', { hidden: true }), kin = h('p.ln-kin', null), rules = h('ul.ln-rules', { 'aria-label': 'What the part needs' }), key = legend(h, [['mine', 'Yours'], ['hint', 'Where the genre plays'], ['home', 'Home note']]);
-  const says = h('p.lv-note', null), band = h('div.ln-band', { role: 'group', 'aria-label': 'The band' }), write = h('div.ln-write', null, h('div.ln-under', null, says, key), b.el, rules);
+  const name = h('b', null), about = h('span.ln-about', null), change = kit.button(msg('lesson-notes-change-genre'), () => open(pick.hidden), { title: msg('lesson-notes-learn-another-genre-here') });
+  const hear = kit.button(msg('lesson-notes-hear-the-band'), () => ex('room.example'), { icon: 'speaker', title: msg('lesson-notes-the-band-s-own-song-for') }), other = kit.button(msg('lesson-notes-another'), () => ex('room.another'), { icon: 'dice', title: msg('lesson-notes-another-song-from-the-same-rules') });
+  const pick = h('div.ln-pick-genre', { hidden: true }), kin = h('p.ln-kin', null), rules = h('ul.ln-rules', { 'aria-label': msg('lesson-notes-what-the-part-needs') }), key = legend(h, [['mine', 'Yours'], ['hint', 'Where the genre plays'], ['home', 'Home note']]);
+  const says = h('p.lv-note', null), band = h('div.ln-band', { role: 'group', 'aria-label': msg('lesson-notes-the-band') }), write = h('div.ln-write', null, h('div.ln-under', null, says, key), b.el, rules);
   /** @type {any} */ let picker = null; let made = '';
   // (the same list of genres and pictures the Library has, choosing for this lesson)
   const open = (/** @type {boolean} */ on) => {
     hide(pick, !on); change.set(on ? 'Close the list' : 'Change genre', null); change.setAttribute('aria-expanded', String(on)); if (!on || picker) return;
     const G = root.S88GenrePicks; root.S88Kit.picker.source('lesson-genres', { items: G.items, picture: G.picture, big: G.big, pick: (/** @type {any} */ it, /** @type {boolean} */ same) => { if (!same) go(it.id); else open(false); } });
-    picker = h('div.ln-picker'); pick.append(picker); root.S88Kit.mount(picker, { name: 'picker', label: 'Genre', source: 'lesson-genres', value: U.room.genre });
+    picker = h('div.ln-picker'); pick.append(picker); root.S88Kit.mount(picker, { name: 'picker', label: msg('lesson-notes-genre'), source: 'lesson-genres', value: U.room.genre });
   };
   const go = (/** @type {string} */ g) => { open(false); change.focus({ preventScroll: true }); ex('room.genre', { name: g }); };
   // tempo and swing: the lessons ask for them
@@ -235,7 +236,7 @@ views.band = c => {
   };
   const drawBar = (/** @type {any} */ g, /** @type {any} */ p, /** @type {any} */ pat, /** @type {number} */ from) => {
     const n = g.pulse.steps, tr = M.song.tracks[p.t], drum = tr.mode === 3, rows = drum ? [...new Set(pat.notes.map((/** @type {any} */ q) => q.n))].sort((x, y) => Number(x) - Number(y)) : g.study ? ['High', 'Low'] : ['']; // (a score: its two hands apart)
-    if (!rows.length) { p.cols = []; p.at = -1; p.grid.replaceChildren(h('span.ln-lane', null, 'Silent here')); return; }
+    if (!rows.length) { p.cols = []; p.at = -1; p.grid.replaceChildren(h('span.ln-lane', null, msg('lesson-notes-silent-here'))); return; }
     p.grid.replaceChildren(...rows.flatMap(r => {
       const cells = Array.from({ length: n }, (_, i) => h('i' + (g.pulse.starts.includes(i) ? '.is-beat' : ''), null)), at = (/** @type {number} */ x) => Math.floor(x) - from;
       for (const q of pat.notes) if (drum ? q.n === r : !r || (r === 'High') === (q.n >= 60)) { const i = at(q.s); if (i >= n || at(q.s + (q.l || 1) - 0.01) < 0) continue; if (cells[i]) { cells[i].className += ' is-hit'; if (!drum && (!cells[i].n || q.n < cells[i].n)) { cells[i].n = q.n; cells[i].textContent = kit.NOTES[mod(q.n, 12)]; } }
@@ -249,7 +250,7 @@ views.band = c => {
     live(name, g.name, () => {
       name.textContent = title(g.title || g.name); about.textContent = [g.author || '', [g.place, g.year && (g.year < 0 ? -g.year + ' BC' : g.year)].filter(Boolean).map(x => (typeof x === 'string' && x === x.toUpperCase() ? x.toLowerCase().replace(/(^|[\s,-])\p{L}/gu, l => l.toUpperCase()) : x)).join(', '), Math.round(g.bpm || 120) + ' BPM', g.pulse.name].filter(Boolean).join(' · ');
       const near = (g.kin || []).slice(0, 5); kin.replaceChildren(...(near.length ? ['Related: ', ...near.map((/** @type {string} */ x) => h('button.ln-link', { type: 'button', onclick: () => go(x) }, title(x)))] : []));
-      if (picker) { root.S88Kit.update(picker, { name: 'picker', label: 'Genre', source: 'lesson-genres', value: g.name }); }
+      if (picker) { root.S88Kit.update(picker, { name: 'picker', label: msg('lesson-notes-genre'), source: 'lesson-genres', value: g.name }); }
     });
     hide(write, !pad); hide(band, !!pad); hide(dials, !!pad); hide(kin, !!pad); hide(hear, !!spec.listen || study);
     off(hear, !C.when('room.example')); off(other, !C.when('room.another')); off(change, !!U.room.busy);
@@ -262,13 +263,13 @@ views.band = c => {
           notes: pad.notes.filter((/** @type {any} */ n) => n.s < pad.steps && at.includes(n.n)).map((/** @type {any} */ n) => ({ s: n.s, n: n.n, l: pad.drum ? 1 : n.l || 1 })), word: (/** @type {number} */ x) => 'step ' + (x + 1) }, draw);
       }
       const t = s && s.part != null ? s.part | 0 : 0, p = A.playStep(t); b.tick(p == null ? -1 : p % pad.steps);
-      live(says, [s && s.section, t].join(), () => { says.textContent = title(A.band.ROLES[t]) + (t && g.who && g.who[t - 1] ? ' (' + title(g.who[t - 1]) + ')' : '') + ', in the ' + String(s.section || '').toLowerCase(); });
+      live(says, [s && s.section, t].join(), () => { says.textContent = (t && g.who && g.who[t - 1] ? msg('lesson-notes-part-by', { part: title(A.band.ROLES[t]), who: title(g.who[t - 1]), section: String(s.section || '').toLowerCase() }) : msg('lesson-notes-part', { part: title(A.band.ROLES[t]), section: String(s.section || '').toLowerCase() })); });
       live(key.lastChild, String(pad.drum), () => hide(key.lastChild, pad.drum));
       const fit = A.roomFit(); live(rules, JSON.stringify(fit && fit.says), () => rules.replaceChildren(...(fit ? fit.says : []).map((/** @type {string} */ x) => { const ok = x.startsWith('✓'), note = x.startsWith('  '); return h('li' + (ok ? '.is-ok' : note ? '.is-note' : ''), null, h('i', { 'aria-hidden': 'true' }, ok ? '✓' : note ? '' : '○'), h('span', null, title(x.replace(/^[✓·\s]+/, '')))); })));
     } else {
       const key2 = [g.name, M.song.band && M.song.band.seed, U.band.seed, M.song.tracks.map((/** @type {any} */ t) => t.name), JSON.stringify(M.song.band && M.song.band.members)].join(); if (made !== key2) { made = key2; drawBand(g); }
       for (const p of parts) {
-        const mu = !!(M.song.tracks[p.t] || {}).mute; live(p.mute, String(mu), () => { p.mute.textContent = mu ? 'Muted' : 'Mute'; p.mute.setAttribute('aria-pressed', String(mu)); p.mute.setAttribute('aria-label', 'Mute ' + p.role.toLowerCase()); p.mute.classList.toggle('active', mu); p.row.classList.toggle('is-off', mu); });
+        const mu = !!(M.song.tracks[p.t] || {}).mute; live(p.mute, String(mu), () => { p.mute.textContent = mu ? msg('lesson-notes-muted') : msg('lesson-notes-mute'); p.mute.setAttribute('aria-pressed', String(mu)); p.mute.setAttribute('aria-label', msg('lesson-notes-mute-part', { part: p.role.toLowerCase() })); p.mute.classList.toggle('active', mu); p.row.classList.toggle('is-off', mu); });
         const tr = M.song.tracks[p.t], n = g.pulse.steps, pat = tr.patterns[(M.status && M.status.cur && M.status.cur[p.t]) ?? tr.cur ?? 0] || tr.patterns[0], x = A.playStep(p.t), step = x == null ? -1 : Math.floor(x), bar = step < 0 ? p.bar || 0 : Math.floor(step / n); p.bar = bar;
         live(p.grid, pat.name + tr.patterns.indexOf(pat) + ':' + bar + ':' + pat.notes.length + ':' + made, () => drawBar(g, p, pat, bar * n));
         const at = step < 0 ? -1 : step % n; if (at !== p.at) { for (const l of p.cols) { if (l.children[p.at]) l.children[p.at].classList.remove('is-now'); if (l.children[at]) l.children[at].classList.add('is-now'); } p.at = at; }
@@ -337,10 +338,10 @@ views.cube = c => {
   };
   const nearest = (/** @type {number} */ v, /** @type {number} */ i, /** @type {number} */ n, /** @type {boolean} */ r) => (r ? mod(Math.round(v * n / 128), n) === i : Math.round(v / 127 * (n - 1)) === i);
   /** the wave that sounds, big */
-  const wave = () => { const s = h('canvas.ln-wave', { role: 'img', 'aria-label': 'The wave you hear' }); let was = ''; s.paint = () => { const st = set(), p = heard() || at(), wr = wraps(), near = !!(A.roomCube().op.rule | 0), key = [s.clientWidth, st && st.name, p.map(v => Math.round(v * 2)), wr, near, kit.ink().bg].join(); if (key === was || !st) return; const f = kit.fit(s); if (!f) return; was = key; const k = kit.ink(); f.g.fillStyle = k.bg; f.g.fillRect(0, 0, f.w, f.h); drawWave(f.g, waveAt(st, p, wr, near), 8, 4, f.w - 16, f.h - 8, '#1D5BFF', 3); }; return s; };
+  const wave = () => { const s = h('canvas.ln-wave', { role: 'img', 'aria-label': msg('lesson-notes-the-wave-you-hear') }); let was = ''; s.paint = () => { const st = set(), p = heard() || at(), wr = wraps(), near = !!(A.roomCube().op.rule | 0), key = [s.clientWidth, st && st.name, p.map(v => Math.round(v * 2)), wr, near, kit.ink().bg].join(); if (key === was || !st) return; const f = kit.fit(s); if (!f) return; was = key; const k = kit.ink(); f.g.fillStyle = k.bg; f.g.fillRect(0, 0, f.w, f.h); drawWave(f.g, waveAt(st, p, wr, near), 8, 4, f.w - 16, f.h - 8, '#1D5BFF', 3); }; return s; };
   /** the cube standing in space: places joined by a line, and the point on it */
   const solid = (/** @type {() => number[][]} */ marks) => {
-    const s = h('canvas.ln-solid', { role: 'img', 'aria-label': 'The places in the cube' }); let was = '';
+    const s = h('canvas.ln-solid', { role: 'img', 'aria-label': msg('lesson-notes-the-places-in-the-cube') }); let was = '';
     s.paint = () => {
       const m = marks(), q = heard(), key = JSON.stringify([s.clientWidth, m, q && q.map(v => Math.round(v)), kit.ink().bg]); if (key === was) return; const f = kit.fit(s); if (!f) return; was = key; const { g, w: W, h: H } = f, k = kit.ink();
       const e = Math.min(H / 2.15, W / 1.9), at3 = (/** @type {number[]} */ v) => { const [x, y, z] = v.map(n => n / 127); return [W / 2 + (x - y) * e * 0.866, H / 2 + ((x + y - 1) / 2 - (z - 0.5)) * e]; };
@@ -362,7 +363,7 @@ views.cube = c => {
   /** places put in by clicking a face at a depth of your choosing (a path's, a chip's ticks) */
   const places = (/** @type {any} */ o) => {
     let z = 0; const pad = face({ ax: [0, 1], name: o.name + '. The arrows move, Enter puts a place there', z: () => z, marks: o.marks, press: (/** @type {number} */ x, /** @type {number} */ y) => { if (o.on()) o.add([x, y, z]); else c.say(o.first); } });
-    const depth = slider('Depth, Z', 127, () => z, v => { z = v; }), box = solid(o.marks), out = kit.button('Take back the last', () => { if (!locked()) o.del(); }, { icon: 'undo' });
+    const depth = slider('Depth, Z', 127, () => z, v => { z = v; }), box = solid(o.marks), out = kit.button(msg('lesson-notes-take-back-the-last'), () => { if (!locked()) o.del(); }, { icon: 'undo' });
     return { kids: [h('div.lab-bar', null, o.start, out), h('div.ln-two', null, h('div.lv-stack', null, named('Front of the cube', pad, 'X across, Y up'), depth), named('The cube', box, o.word))], paint() { pad.paint(); box.paint(); depth.paint(); off(o.start, locked() || !o.can()); off(out, locked() || !o.drop()); } };
   };
 
@@ -373,13 +374,13 @@ views.cube = c => {
     },
     wire() { // a path through the cube
       const p = () => { const q = pathOf(); return q ? q.places.map((/** @type {any} */ x) => [x.x || 0, x.y || 0, x.z || 0]) : []; };
-      return places({ name: 'The path', word: 'The point walks from 1 on', first: 'Press New path first', start: kit.button('New path', () => ex('cube.path', { k: 0 }), { icon: 'plus' }), on: () => !!pathOf(), can: () => C.when('cube.path', { k: 0 }), marks: p,
+      return places({ name: 'The path', word: 'The point walks from 1 on', first: 'Press New path first', start: kit.button(msg('lesson-notes-new-path'), () => ex('cube.path', { k: 0 }), { icon: 'plus' }), on: () => !!pathOf(), can: () => C.when('cube.path', { k: 0 }), marks: p,
         add: (/** @type {number[]} */ q) => { const r = pathOf(); if (r) ex('path.addPlace', { n: r.n, x: q[0], y: q[1], z: q[2] }); }, drop: () => p().length > 1, del: () => { const r = pathOf(); if (r) ex('path.delPlace', { n: r.n, i: r.places.length - 1 }); } });
     },
     frames() { // the waves in their rows: an axis wrapped, the read stepped
       const what = String((c.step().check || {}).cube || ''), f = face({ ax: [0, 1], name: 'The point, X across and Y up. The arrows move it', move: (/** @type {number} */ x, /** @type {number} */ y) => put({ pos: x, posY: y }) }), big = wave();
-      const wrap = kit.button('Wrap X', () => { uses++; put({ wrapX: A.roomCube().op.wrapX ? 0 : 1 }); }, { icon: 'loop' }), read = kit.seg('Between two waves', [[0, 'Mix'], [1, 'Step']], 0, (/** @type {number} */ v) => { uses++; put({ rule: v }); });
-      return { kids: [h('div.lab-bar.low', null, what === 'wrap' ? wrap : kit.group('Between two waves', read)), h('div.ln-two.is-wide', null, named('The waves', f, what === 'wrap' ? 'X across, Y up. Wrapped, the grey goes round to the first again' : 'X across, Y up'), named('What you hear', big))],
+      const wrap = kit.button(msg('lesson-notes-wrap-x'), () => { uses++; put({ wrapX: A.roomCube().op.wrapX ? 0 : 1 }); }, { icon: 'loop' }), read = kit.seg('Between two waves', [[0, 'Mix'], [1, 'Step']], 0, (/** @type {number} */ v) => { uses++; put({ rule: v }); });
+      return { kids: [h('div.lab-bar.low', null, what === 'wrap' ? wrap : kit.group(msg('lesson-notes-between-two-waves'), read)), h('div.ln-two.is-wide', null, named('The waves', f, what === 'wrap' ? 'X across, Y up. Wrapped, the grey goes round to the first again' : 'X across, Y up'), named('What you hear', big))],
         paint() { f.paint(); big.paint(); const o = A.roomCube().op; live(wrap, String(!!o.wrapX), () => wrap.set('Wrap X', 'loop', !!o.wrapX)); live(read, String(o.rule | 0), () => read.set(o.rule | 0)); off(wrap, locked()); } };
     },
     lfo() { // the LFO's shape is a place on a line of shapes
@@ -388,7 +389,7 @@ views.cube = c => {
       const names = M.LFO_PLACE_SHAPES.map((/** @type {number} */ i) => title(M.LFO_SHAPES[i])), pick = kit.picker('Shape', M.LFO_PLACE_SHAPES.map((/** @type {number} */ v, /** @type {number} */ i) => ({ id: v, name: names[i], paint: (/** @type {any} */ g, /** @type {number} */ W, /** @type {number} */ H) => drawWave(g, line({ shape: v }), 6, 4, W - 12, H - 8, kit.ink().ink) })), L().shape | 0, (/** @type {number} */ v) => { if (!locked()) ex('lfo.shape', { k: 0, value: v }); }, { cls: 'small.ln-shapes' });
       const between = (/** @type {number} */ v) => { const x = v / 127 * 8, i = Math.min(8, Math.round(x)), a = Math.floor(x), b = Math.min(8, a + 1); return Math.abs(x - i) < 0.04 ? names[i] : names[a] + ' to ' + names[b].toLowerCase() + ', ' + Math.round((x - a) * 100) + '%'; };
       const s = kit.stage({ name: 'Between the shapes: drag, or use left and right', cls: 'ln-strip', grid: [32, 1], ...(() => { const go = (/** @type {number} */ x) => { if (!locked()) C.exec('lfo.pos', { k: 0, value: Math.round(x * 127) }, { merge: 'lesson.lfo' + uses }); }; return { press: (/** @type {number} */ x) => { uses++; go(x); }, drag: go, move: go }; })() });
-      const big = h('canvas.ln-wave.is-tall', { role: 'img', 'aria-label': 'The shape now' }), now = h('p.ln-now', { role: 'status' }); let was = '';
+      const big = h('canvas.ln-wave.is-tall', { role: 'img', 'aria-label': msg('lesson-notes-the-shape-now') }), now = h('p.ln-now', { role: 'status' }); let was = '';
       return { kids: [pick, h('div.lv-stack', null, named('Drag the point between two shapes', s), now, named('The wobble now', big))], paint() {
         const l = L(); if (!l) return; const v = pos(), key = [v, l.shape, s.clientWidth, !!s.at, s.dirty, kit.ink().bg].join(); if (key === was) return;
         const f = kit.fit(s), b = kit.fit(big); if (!f || !b) return; was = key; s.dirty = false; const k = kit.ink();
@@ -400,25 +401,25 @@ views.cube = c => {
     },
     harmony() { // the chords as places, each one move from the last
       const MOVES = [['P', 'P', 'Major to minor, or back'], ['L', 'L', 'The leading note moves'], ['R', 'R', 'To the relative'], ['UP', 'Fifth up', 'Five notes higher'], ['DOWN', 'Fifth down', 'Five notes lower']];
-      const chs = () => ((M.song.progs || [])[0] || { chords: [] }).chords, nm = (/** @type {any} */ ch) => X.name(ch, M.song), letter = (/** @type {any} */ ch) => X.ROOTS[mod(X.rootPc(ch, M.song), 12)] + (/m$/.test(nm(ch)) ? 'm' : ''), chain = h('ol.ln-chain', { 'aria-label': 'The chords' }), net = h('div.ln-net', null), last = () => chs().length - 1;
+      const chs = () => ((M.song.progs || [])[0] || { chords: [] }).chords, nm = (/** @type {any} */ ch) => X.name(ch, M.song), letter = (/** @type {any} */ ch) => X.ROOTS[mod(X.rootPc(ch, M.song), 12)] + (/m$/.test(nm(ch)) ? 'm' : ''), chain = h('ol.ln-chain', { 'aria-label': msg('lesson-notes-the-chords') }), net = h('div.ln-net', null), last = () => chs().length - 1;
       const step = (/** @type {string} */ mv) => { if (!locked() && last() >= 0) { ex('chord.walk', { p: 0, i: last(), move: mv }); U.chords.sel = last(); } }, bs = MOVES.map(([id, t, tip]) => h('button.lv-chord.ln-move', { type: 'button', title: tip, onclick: () => step(id) }, h('b', null, t), h('span', null)));
-      const undo = kit.button('Take back the last', () => { if (!locked()) ex('chord.remove', { p: 0, i: last() }); }, { icon: 'undo' });
-      return { kids: [chain, h('div.ln-moves', { role: 'group', 'aria-label': 'Add a chord one move away' }, ...bs), h('div.lab-bar', null, undo), net], paint() {
+      const undo = kit.button(msg('lesson-notes-take-back-the-last'), () => { if (!locked()) ex('chord.remove', { p: 0, i: last() }); }, { icon: 'undo' });
+      return { kids: [chain, h('div.ln-moves', { role: 'group', 'aria-label': msg('lesson-notes-add-a-chord-one-move-away') }, ...bs), h('div.lab-bar', null, undo), net], paint() {
         const all = chs(), ps = A.progStep ? A.progStep() : -1; off(undo, locked() || all.length < 2);
         live(chain, all.map(nm).join() + ps, () => chain.replaceChildren(...all.map((/** @type {any} */ ch, /** @type {number} */ i) => h('li' + (i === all.length - 1 ? '.is-last' : ''), null, h('b', null, letter(ch)), h('span', null, nm(ch))))));
-        live(bs, (all.length ? nm(all[last()]) : '') + locked(), () => bs.forEach((b, i) => { b.disabled = locked(); b.lastChild.textContent = all.length ? 'to ' + letter(X.walk(all[last()], M.song, MOVES[i][0])) : ''; }));
+        live(bs, (all.length ? nm(all[last()]) : '') + locked(), () => bs.forEach((b, i) => { b.disabled = locked(); b.lastChild.textContent = all.length ? msg('lesson-notes-to-chord', { chord: letter(X.walk(all[last()], M.song, MOVES[i][0])) }) : ''; }));
         live(net, all.map(nm).join() + net.clientWidth, () => { const CE = root.S88ChordEditor; if (!CE) return; const path = X.pathOf(all, M.song).map((/** @type {any} */ q, /** @type {number} */ i) => ({ pc: X.rootPc(all[i], M.song), z: q.at[2] ? 1 : 0, idx: i }));
           CE.mountTonnetz(net, { keyPc: mod(M.song.key | 0, 12), scaleSteps: [0, 2, 4, 5, 7, 9, 11], names: X.ROOTS, path, selIdx: all.length - 1, playingIdx: -1 }); net.inert = true; net.setAttribute('aria-hidden', 'true'); }); // (a picture: the buttons walk)
       } };
     },
     rhythm() { // the hat's bar as a place
       const q = () => A.rhythmPlace(C.ctx(), {}), row = () => A.rhythmRow(C.ctx()); let last = '', now = /** @type {any} */ (null);
-      const more = kit.button('More hits', () => { if (!locked()) ex('rhythm.density', { d: 1 }); }, {}), less = kit.button('Fewer hits', () => { if (!locked()) ex('rhythm.density', { d: -1 }); }, {}), bar = h('div.ln-hits', { role: 'img' }), count = h('p.ln-now', { role: 'status' });
+      const more = kit.button(msg('lesson-notes-more-hits'), () => { if (!locked()) ex('rhythm.density', { d: 1 }); }, {}), less = kit.button(msg('lesson-notes-fewer-hits'), () => { if (!locked()) ex('rhythm.density', { d: -1 }); }, {}), bar = h('div.ln-hits', { role: 'img' }), count = h('p.ln-now', { role: 'status' });
       const go = (/** @type {number} */ x, /** @type {number} */ y) => { if (locked()) return; const p = q(); ex('rhythm.make', { x: x * 127, y: (1 - y) * 127, z: p.at[2], pad: p.row }); };
       const s = kit.stage({ name: 'The drum\'s place: hits across, off the beat up. The arrows move it', cls: 'ln-face', press: go, drag: go, move: go, grid: [16, 8] });
       return { kids: [h('div.lab-bar', null, less, more), h('div.ln-two', null, named(title(((M.song.tracks[0].kit || [])[row().row] || {}).name || 'Drum'), s, 'More hits to the right, more off the beat going up'), h('div.lv-stack', null, count, bar))], paint() {
         const r = row(), ps = A.playStep(0), at0 = ps == null ? -1 : Math.floor(ps) % r.n, key = r.hits.join() + '/' + r.n; off(more, locked() || !C.when('rhythm.density', { d: 1 })); off(less, locked() || !C.when('rhythm.density', { d: -1 }));
-        if (key !== last) { last = key; now = q(); s.dirty = true; count.textContent = r.hits.length + (r.hits.length === 1 ? ' hit in ' : ' hits in ') + r.n + ' steps'; const on = new Set(r.hits); bar.style.setProperty('--n', String(Math.min(16, r.n))); bar.setAttribute('aria-label', 'Hits on steps ' + r.hits.map((/** @type {number} */ x) => x + 1).join(', ')); bar.replaceChildren(...Array.from({ length: r.n }, (_, i) => h('i' + (on.has(i) ? '.is-hit' : '') + (i % 4 ? '' : '.is-beat')))); bar._at = -1; }
+        if (key !== last) { last = key; now = q(); s.dirty = true; count.textContent = msg('lesson-notes-hits-in', { count: r.hits.length, steps: r.n }); const on = new Set(r.hits); bar.style.setProperty('--n', String(Math.min(16, r.n))); bar.setAttribute('aria-label', msg('lesson-notes-hits-on', { steps: root.S88L10n.list(r.hits.map((/** @type {number} */ x) => String(x + 1)), { type: 'unit' }) })); bar.replaceChildren(...Array.from({ length: r.n }, (_, i) => h('i' + (on.has(i) ? '.is-hit' : '') + (i % 4 ? '' : '.is-beat')))); bar._at = -1; }
         if (at0 !== bar._at) { if (bar.children[bar._at]) bar.children[bar._at].classList.remove('is-now'); if (bar.children[at0]) bar.children[at0].classList.add('is-now'); bar._at = at0; }
         const k2 = s.clientWidth + kit.ink().bg; if (!s.dirty && s._k === k2) return; const f = kit.fit(s); if (!f) return; s._k = k2; s.dirty = false; const { g, w: W, h: H } = f, k = kit.ink(), RH = w.S88Rhythm, n = Math.min(16, now.n);
         g.fillStyle = k.bg; g.fillRect(0, 0, W, H); // (each place's bar, drawn where it is)
@@ -428,7 +429,7 @@ views.cube = c => {
     },
     chip() { // the chip's ticks as places
       const p = () => { const q = A.roomCube().chip; return !q ? [] : Array.from({ length: q.n }, (_, i) => q.ms.map((/** @type {number[]} */ m) => (m.length ? m[Math.min(i, m.length - 1)] : 0))); };
-      return places({ name: 'The chip\'s ticks', word: 'The point jumps from tick to tick', first: 'Press Add a chip first', start: kit.button('Add a chip', () => ex('chip.add'), { icon: 'plus' }), on: () => !!A.roomCube().chip, can: () => C.when('chip.add'), marks: p, add: (/** @type {number[]} */ q) => A.roomChipEdit().add(p().length, q), drop: () => p().length > 1, del: () => A.roomChipEdit().del(p().length - 1) });
+      return places({ name: 'The chip\'s ticks', word: 'The point jumps from tick to tick', first: 'Press Add a chip first', start: kit.button(msg('lesson-notes-add-a-chip'), () => ex('chip.add'), { icon: 'plus' }), on: () => !!A.roomCube().chip, can: () => C.when('chip.add'), marks: p, add: (/** @type {number[]} */ q) => A.roomChipEdit().add(p().length, q), drop: () => p().length > 1, del: () => A.roomChipEdit().del(p().length - 1) });
     },
   });
   return { el, paint() {

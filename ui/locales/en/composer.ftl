@@ -362,3 +362,71 @@ first-you-used-spaces = { $count ->
     }
 first-your-arrangement = Your arrangement
 first-your-first-pitch = Your first pitch
+
+## Lesson notes
+
+lesson-notes-add-a-chip = Add a chip
+lesson-notes-add-a-chord-one-move-away = Add a chord one move away
+# Another song from the same rules.
+lesson-notes-another = Another
+lesson-notes-another-line-to-write-against-yours = Another line to write against. Yours is kept with the old one
+lesson-notes-another-song-from-the-same-rules = Another song from the same rules. Yours stays
+lesson-notes-between-two-waves = Between two waves
+# Written small over a tune: here is a pause, as asked.
+lesson-notes-breath = breath
+lesson-notes-change-genre = Change genre
+# What makes the tune eight bars long.
+lesson-notes-eight-bars = Eight bars
+lesson-notes-fewer-hits = Fewer hits
+lesson-notes-genre = Genre
+lesson-notes-go-back = Go back
+lesson-notes-hear-a-better-note = Hear a better note
+lesson-notes-hear-the-band = Hear the band
+lesson-notes-hits-in = { $count ->
+    [one] { $count } hit in { $steps } steps
+   *[other] { $count } hits in { $steps } steps
+    }
+# $steps is a list of numbers.
+lesson-notes-hits-on = Hits on steps { $steps }
+lesson-notes-learn-another-genre-here = Learn another genre here
+lesson-notes-more-hits = More hits
+lesson-notes-mute = Mute
+# Silences a part of the band.
+lesson-notes-mute-part = Mute { $part }
+lesson-notes-muted = Muted
+lesson-notes-new-given-line = New given line
+lesson-notes-new-path = New path
+lesson-notes-not-this-one = Not this one
+lesson-notes-part = { $part }, in the { $section }
+# A part of the band, the instrument that plays it, and the section of the song: Bass (Upright), in the verse.
+lesson-notes-part-by = { $part } ({ $who }), in the { $section }
+# Written small over the highest note of a tune.
+lesson-notes-peak = peak
+lesson-notes-play-it = Play it
+# Written small over a tune: take a breath here, play nothing.
+lesson-notes-rest-here = rest here
+lesson-notes-right = Right: { $answer }.
+# Followed by the two halves of the tune, to choose which is shown.
+lesson-notes-show = Show
+lesson-notes-show-allowed-notes = Show allowed notes
+# The part does not play in this section.
+lesson-notes-silent-here = Silent here
+lesson-notes-take-back-the-last = Take back the last
+lesson-notes-the-band = The band
+lesson-notes-the-band-s-own-song-for = The band's own song for a few bars, then yours comes back
+lesson-notes-the-chords = The chords
+lesson-notes-the-example-once-round = The example, once round.
+# What can be done with the note put in last.
+lesson-notes-the-last-note = The last note
+lesson-notes-the-places-in-the-cube = The places in the cube
+lesson-notes-the-shape-now = The shape now
+lesson-notes-the-tune = The tune
+lesson-notes-the-wave-you-hear = The wave you hear
+# Written small on a button that adds a chord: the chord it goes to.
+lesson-notes-to-chord = to { $chord }
+lesson-notes-to-the-first-bar-that-still = To the first bar that still has a way on
+lesson-notes-what-did-you-hear = What did you hear?
+lesson-notes-what-the-part-needs = What the part needs
+lesson-notes-wrap-x = Wrap X
+lesson-notes-wrong = It was { $answer }. You hear it once more, then the next.
+lesson-notes-your-note-then-one-that-keeps = Your note, then one that keeps the rules. Your line stays as it is

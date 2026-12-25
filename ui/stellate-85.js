@@ -4,6 +4,7 @@
 // undone with everything else. Defines window.S88Stellate85 {mount, stop, runtime}.
 'use strict';
 (function (root) {
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const D = root.S88S85, HEX = D.HEX;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const copy = x => JSON.parse(JSON.stringify(x));
@@ -51,8 +52,8 @@ async function script(name) {
   return D.clean(sess.vars.get('piece'));
 }
 async function demo(name) {
-  try { const p = await script(name); S.pat = p.chain[0]; S.place = 0; S.page = 0; S.view = 'song'; S.picked.clear(); if (!change('DEMO', n => { Object.assign(n, p); }, { quiet: true })) push(); look(); draw(); say(p.name + ' LOADED. PRESS PLAY.'); }
-  catch (e) { console.error(e); say('That demo did not open.'); }
+  try { const p = await script(name); S.pat = p.chain[0]; S.place = 0; S.page = 0; S.view = 'song'; S.picked.clear(); if (!change('DEMO', n => { Object.assign(n, p); }, { quiet: true })) push(); look(); draw(); say(msg('stellate-85-loaded', { name: p.name })); }
+  catch (e) { console.error(e); say(msg('stellate-85-that-demo-did-not-open')); }
 }
 
 // ============================================================================ the sound
@@ -64,14 +65,14 @@ async function engine() {
     let e = null;
     try {
       const run = { status: null, timer: 0, playing: false };
-      e = await root.S88Web.engine({ status: s => { run.status = s; S.dirty = true; }, failed: () => { if (S.run === run) { S.run = null; say('The sound stopped. Press PLAY to start it again.'); buttons(); } } });
+      e = await root.S88Web.engine({ status: s => { run.status = s; S.dirty = true; }, failed: () => { if (S.run === run) { S.run = null; say(msg('stellate-85-the-sound-stopped-press-play-to')); buttons(); } } });
       if (S.box !== box) { e.dispose(); return null; }
       const ac = e.context, gain = ac.createGain(), scope = ac.createAnalyser(); scope.fftSize = 1024; e.node.connect(gain); gain.connect(scope); gain.connect(ac.destination);
       Object.assign(run, { engine: e, gain, ac, scope, wave: new Float32Array(1024) });
       if ((await e.call('setSong', JSON.stringify(built()))) !== true) throw new Error('The engine refused the piece');
       e.call('transport', { mode: 'SONG' }); if (S.box !== box) { e.dispose(); return null; }
       return S.run = run;
-    } catch (x) { console.error(x); if (e) e.dispose(); say('The sound did not start.'); return null; } finally { S.busy = null; }
+    } catch (x) { console.error(x); if (e) e.dispose(); say(msg('stellate-85-the-sound-did-not-start')); return null; } finally { S.busy = null; }
   })();
 }
 /** the piece as it is now, to the engine */
@@ -92,7 +93,7 @@ const hear = pad => setTimeout(() => { if (S.box) sound(S.t === DRUMS ? pad || 0
 // a key held down, from the screen or the typing keyboard
 function down(who, n) {
   if (S.held.has(who) || n < T().lo || n > T().hi) return;
-  if (S.held.size >= T().voices) { say(T().name + ' has ' + ['', '', 'two', '', 'four'][T().voices] + ' voices.'); return; }
+  if (S.held.size >= T().voices) { say(msg('stellate-85-has-voices', { name: T().name, voices: T().voices })); return; }
   S.held.set(who, { n, t: S.t }); sound(n, S.t, 0); lit();
   if (S.step) enter(n);
 }
@@ -106,7 +107,7 @@ function lit() { if (S.box) S.box.querySelectorAll('.s5-keys button').forEach(b 
 // ============================================================================ the notes
 const setNotes = (label, list, o) => change(label, p => { p.pats[S.pat].notes[S.t] = list; }, o);
 const fresh = (s, n, l) => ({ s, n, l: S.t === DRUMS ? 1 : l });
-const noRoom = () => say(T().name + ' has ' + (T().voices === 4 ? 'four voices' : 'two voices') + ', and one note to a key. No room there.');
+const noRoom = () => say(msg('stellate-85-no-room', { name: T().name, voices: T().voices }));
 /** list with these added, or null when the track has no room */
 function joined(list, add) { const out = list.slice(); for (const q of add) { if (q.n < T().lo || q.n > T().hi || q.s < 0 || q.s + q.l > pattern().len || !D.room(S.t, out, q)) return null; out.push(q); } return out; }
 const stamp = () => CHORDS[S.chord][1].slice(0, T().voices);
@@ -120,17 +121,17 @@ const shift = (ds, dn) => edit('MOVE', q => { q.s += ds; q.n += dn; return q; })
 const stretch = by => S.t !== DRUMS && edit('LENGTH', q => { q.l = Math.max(1, q.l + by); return q; });
 const loud = () => edit('LOUD', q => { if (q.a) delete q.a; else q.a = 1; return q; });
 function remove() { if (!S.picked.size) return; const list = notes().filter(q => !S.picked.has(id(q))); S.picked.clear(); setNotes('DELETE', list); }
-function copyNotes() { const list = picked(); if (!list.length) return say('Pick some notes first.'); const s = Math.min(...list.map(q => q.s)); S.clip = list.map(q => ({ ...q, s: q.s - s })); say(list.length + (list.length === 1 ? ' note' : ' notes') + ' copied. Paste puts them at the cursor.'); draw(); }
+function copyNotes() { const list = picked(); if (!list.length) return say(msg('stellate-85-pick-some-notes-first')); const s = Math.min(...list.map(q => q.s)); S.clip = list.map(q => ({ ...q, s: q.s - s })); say(msg('stellate-85-notes-copied', { count: list.length })); draw(); }
 function paste() { if (!S.clip) return; const add = S.clip.map(q => { const o = { ...q, s: q.s + S.cur.s }; if (S.t !== 2) delete o.w; if (S.t === DRUMS) o.l = 1; return o; }), list = joined(notes(), add); if (!list) return noRoom(); S.picked = new Set(add.map(id)); setNotes('PASTE', list); }
 // step entry: keys go in at the cursor, together while they are held together
 function enter(n) { const q = fresh(S.cur.s, n, Math.min(S.len, pattern().len - S.cur.s)), list = joined(notes().filter(x => !(x.s === q.s && x.n === n)), [q]); if (!list) return noRoom(); setNotes('STEP', list, { quiet: true }); }
 function advance(by) { S.cur.s = (S.cur.s + by * S.len + pattern().len * 4) % pattern().len; show(); tell(); S.dirty = true; }
 async function words(text) {
-  const n = D.onsets(notes()).length; if (!n && text.trim()) return say('Put in some notes first: each one takes a syllable.');
+  const n = D.onsets(notes()).length; if (!n && text.trim()) return say(msg('stellate-85-put-in-some-notes-first-each'));
   let syl = D.tokens(text);
   if (!/\S-|-\s|[_/]/.test(text) && text.trim()) { try { const got = await root.S88.call('lyricSplit', text, 'EN'); if (Array.isArray(got) && got.length) syl = got.map(x => x.w); } catch (e) { console.error(e); } } // (cut by the dictionary unless the writer has cut it)
   if (S.t !== 2) return; setNotes('WORDS', D.setWords(notes(), syl));
-  say(!syl.length ? 'No words. The voice sings AH.' : syl.length > n ? 'The words have ' + syl.length + ' syllables and there are ' + n + ' notes. Add ' + (syl.length - n) + ' more.' : '');
+  say(!syl.length ? msg('stellate-85-no-words-the-voice-sings-ah') : syl.length > n ? msg('stellate-85-words-too-long', { syllables: syl.length, notes: n, more: syl.length - n }) : '');
 }
 
 // ============================================================================ the editor's picture
@@ -153,7 +154,7 @@ function paint() {
     x.fillStyle = live.includes(n) ? COLOR[S.t] : black(n) ? '#1A1A5E' : DIM; x.fillRect(0, y, gut - 2, rh - 1);
     if (n % 12 === 0) { x.fillStyle = '#1A1A5E'; x.font = px; x.fillText(keyName(n), 4, y + 11); } }
   for (let i = 0; i <= g.cols; ++i) { const s = g.from + i; x.fillStyle = s % 16 === 0 ? DIM : s % 4 === 0 ? LINE : SCREEN; x.fillRect(Math.round(gut + i * sw) - 1, s % 4 ? top : 4, 1, foot - (s % 4 ? top : 4));
-    if (i < g.cols && s % 4 === 0) { x.fillStyle = s % 16 ? DIM : WHITE; x.font = px; x.fillText(s % 16 ? (Math.floor(s / 16) + 1) + '.' + (s % 16 / 4 + 1) : 'BAR ' + (s / 16 + 1), gut + i * sw + 3, 13, 4 * sw - 5); } }
+    if (i < g.cols && s % 4 === 0) { x.fillStyle = s % 16 ? DIM : WHITE; x.font = px; x.fillText(s % 16 ? (Math.floor(s / 16) + 1) + '.' + (s % 16 / 4 + 1) : msg('stellate-85-bar-number', { index: s / 16 + 1 }), gut + i * sw + 3, 13, 4 * sw - 5); } }
   x.save(); x.beginPath(); x.rect(gut, top, w - gut, h - top); x.clip();
   const block = (q, color, ghost) => { const X = Math.round(g.x(q.s)), Y = g.y(q.n), W = Math.max(4, Math.round(q.l * sw) - 2); if (X > w || X + W < gut || Y < top || Y >= foot) return;
     x.fillStyle = color;
@@ -189,7 +190,7 @@ function look() {
 }
 /** the cursor brought into the picture */
 function show() { const g = geo(); if (!g) return; const page = Math.floor(S.cur.s / g.cols); if (page !== S.page) { S.page = page; draw(); } if (S.cur.n < g.low) S.low[S.t] = S.cur.n; else if (S.cur.n > g.low + g.R - 1) S.low[S.t] = S.cur.n - g.R + 1; }
-function tell() { const q = notes().find(x => x.n === S.cur.n && x.s <= S.cur.s && S.cur.s < x.s + x.l), el = S.box.querySelector('.s5-tell'); if (el) el.textContent = `Bar ${Math.floor(S.cur.s / 16) + 1}, step ${S.cur.s % 16 + 1}, ${label(S.cur.n)}. ` + (q ? `${S.t === DRUMS ? 'Hit' : 'Note, ' + q.l + ' steps'}${q.a ? ', loud' : ''}${q.w ? ', ' + q.w : ''}` : 'Empty'); }
+function tell() { const q = notes().find(x => x.n === S.cur.n && x.s <= S.cur.s && S.cur.s < x.s + x.l), el = S.box.querySelector('.s5-tell'); if (el) el.textContent = (q ? msg('stellate-85-cursor-on', { bar: Math.floor(S.cur.s / 16) + 1, step: S.cur.s % 16 + 1, note: label(S.cur.n), kind: S.t === DRUMS ? 'hit' : 'note', steps: q.l, loud: q.a ? 'yes' : 'no', sung: q.w ? 'yes' : 'no', word: q.w || '' }) : msg('stellate-85-cursor-empty', { bar: Math.floor(S.cur.s / 16) + 1, step: S.cur.s % 16 + 1, note: label(S.cur.n) })); }
 
 // ============================================================================ the hand on it
 function at(e) { const g = geo(), b = g.c.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; return { g, x, y, s: clamp(g.from + Math.floor((x - g.gut) / g.sw), g.from, g.from + g.cols - 1), n: clamp(g.low + g.R - 1 - Math.floor((y - RULER) / g.rh), T().lo, T().hi) }; }
@@ -272,15 +273,15 @@ const track = t => { release(); if (S.t !== t) S.cur.s = 0; S.t = t; S.picked.cl
 const open = i => { S.pat = i; S.page = 0; S.cur.s = 0; S.picked.clear(); look(); push(); draw(); };
 const meter = parent => { const m = el(parent, 'div', 's5-meter', null, { 'aria-hidden': 'true' }); for (let i = 0; i < 16; ++i) el(m, 'i'); };
 function top(box) {
-  const a = el(box, 'div', 's5-title'); el(a, 'b', '', 'STELLATE 85'); el(a, 'span', 's5-push', S.p.name);
-  const b = el(a, 'label', 's5-lab'), n = el(b, 'input', 's5-bpm', null, { type: 'number', min: 40, max: 240, 'aria-label': 'Tempo, beats a minute', 'data-k': 'bpm' }); n.value = S.p.bpm; n.onchange = () => { change('TEMPO', p => { p.bpm = n.value; }); n.value = S.p.bpm; }; b.append('BPM');
+  const a = el(box, 'div', 's5-title'); el(a, 'b', '', msg('stellate-85-stellate-85')); el(a, 'span', 's5-push', S.p.name);
+  const b = el(a, 'label', 's5-lab'), n = el(b, 'input', 's5-bpm', null, { type: 'number', min: 40, max: 240, 'aria-label': msg('stellate-85-tempo-beats-a-minute'), 'data-k': 'bpm' }); n.value = S.p.bpm; n.onchange = () => { change('TEMPO', p => { p.bpm = n.value; }); n.value = S.p.bpm; }; b.append(msg('stellate-85-bpm'));
   const h = el(box, 'div', 's5-row s5-menu'); button(h, '', 'play', () => play(), { cls: 's5-play' });
   VIEWS.forEach(([v, text], i) => { const x = button(h, '', 'view-' + v, () => view(v), { on: S.view === v, label: text }); el(x, 'small', '', i + 1); x.append(text); });
   button(h, 'UNDO', 'undo', () => undo()); button(h, 'REDO', 'redo', () => undo(true));
   el(box, 'div', 's5-say', S.say, { role: 'status' });
 }
 function buttons() { // what the transport and the document say now
-  const box = S.box; if (!box) return; const p = box.querySelector('.s5-play'), on = !!(S.run && S.run.playing), d = doc(); if (!p) return; p.textContent = on ? 'STOP' : 'PLAY'; p.setAttribute('aria-pressed', on);
+  const box = S.box; if (!box) return; const p = box.querySelector('.s5-play'), on = !!(S.run && S.run.playing), d = doc(); if (!p) return; p.textContent = on ? msg('stellate-85-stop') : msg('stellate-85-play'); p.setAttribute('aria-pressed', on);
   box.querySelector('[data-k=undo]').disabled = !mine(d && d.history); box.querySelector('[data-k=redo]').disabled = !mine(d && d.future); S.dirty = true;
 }
 /** a pattern's notes on one track, small */
@@ -290,55 +291,55 @@ function mini(c, t, pat, w, h) {
   list.forEach(q => x.fillRect(Math.round(q.s * k), Math.round((hi - q.n) / (hi - lo) * (h - 8)) + 2, Math.max(2, Math.round(q.l * k) - 1), 4));
 }
 function songView(box) {
-  const p = S.p, g = el(box, 'div', 's5-song'), heads = el(g, 'div', 's5-heads'), lanes = el(g, 'div', 's5-lanes', null, { role: 'group', 'aria-label': 'The song, a column a place' });
+  const p = S.p, g = el(box, 'div', 's5-song'), heads = el(g, 'div', 's5-heads'), lanes = el(g, 'div', 's5-lanes', null, { role: 'group', 'aria-label': msg('stellate-85-the-song-a-column-a-place') });
   D.TRACKS.forEach((q, t) => {
-    const x = p.tracks[t], c = el(heads, 'section', 's5-head', null, { 'aria-label': q.name + ' track' }); c.style.setProperty('--on', VAR[t]);
-    const b = button(c, q.name, 'track-' + t, () => { track(t); view('notes'); }, { cls: 's5-name', label: 'Edit ' + q.name + ', ' + (D.soundName(t, x.code) || x.code) }); b.removeAttribute('title');
-    button(c, 'MUTE', 'mute-' + t, () => change('MUTE', z => { z.tracks[t].mute = x.mute ? 0 : 1; }), { on: x.mute, cls: 's5-mute', label: 'Mute ' + q.name });
+    const x = p.tracks[t], c = el(heads, 'section', 's5-head', null, { 'aria-label': msg('stellate-85-track-of', { name: q.name }) }); c.style.setProperty('--on', VAR[t]);
+    const b = button(c, q.name, 'track-' + t, () => { track(t); view('notes'); }, { cls: 's5-name', label: msg('stellate-85-edit', { name: q.name, sound: D.soundName(t, x.code) || x.code }) }); b.removeAttribute('title');
+    button(c, 'MUTE', 'mute-' + t, () => change('MUTE', z => { z.tracks[t].mute = x.mute ? 0 : 1; }), { on: x.mute, cls: 's5-mute', label: msg('stellate-85-mute', { name: q.name }) });
     sixteen(c, q.name + ' volume', 'vol-' + t, x.level, i => String(i), i => change('VOLUME', z => { z.tracks[t].level = i; }, { merge: 'vol' + t, quiet: true }), VAR[t]); meter(c);
   });
   p.chain.forEach((i, k) => {
     const pat = p.pats[i], c = el(lanes, 'div', 's5-col'), w = Math.max(44, pat.len * 1.5); c.style.width = w + 'px';
-    button(c, D.letter(i), 'place-' + k, () => { S.place = k; if (S.run && S.run.playing && S.mode === 'SONG') S.run.engine.call('locate', k); open(i); }, { on: k === S.place, cls: 's5-place', label: 'Place ' + (k + 1) + ', pattern ' + D.letter(i) });
-    D.TRACKS.forEach((q, t) => { const b = button(c, null, 'cell-' + k + '-' + t, () => { S.place = k; S.pat = i; S.page = 0; track(t); view('notes'); }, { cls: 's5-cell' + (p.tracks[t].mute ? ' off' : ''), label: 'Edit ' + q.name + ' in place ' + (k + 1) + ', pattern ' + D.letter(i) + (pat.notes[t].length ? '' : ', empty') }); mini(el(b, 'canvas'), t, pat, w - 4, 48); });
+    button(c, D.letter(i), 'place-' + k, () => { S.place = k; if (S.run && S.run.playing && S.mode === 'SONG') S.run.engine.call('locate', k); open(i); }, { on: k === S.place, cls: 's5-place', label: msg('stellate-85-place', { index: k + 1, pattern: D.letter(i) }) });
+    D.TRACKS.forEach((q, t) => { const b = button(c, null, 'cell-' + k + '-' + t, () => { S.place = k; S.pat = i; S.page = 0; track(t); view('notes'); }, { cls: 's5-cell' + (p.tracks[t].mute ? ' off' : ''), label: msg('stellate-85-edit-in-place', { name: q.name, index: k + 1, pattern: D.letter(i), empty: pat.notes[t].length ? 'no' : 'yes' }) }); mini(el(b, 'canvas'), t, pat, w - 4, 48); });
   });
-  const row = el(box, 'div', 's5-row', null, { role: 'group', 'aria-label': 'The place picked' }); el(row, 'span', 's5-lab', 'PLACE ' + (S.place + 1) + ' PLAYS');
+  const row = el(box, 'div', 's5-row', null, { role: 'group', 'aria-label': msg('stellate-85-the-place-picked') }); el(row, 'span', 's5-lab', msg('stellate-85-place-plays', { index: S.place + 1 }));
   const now = p.chain[S.place], put = f => change('CHAIN', x => f(x.chain, x));
   menu(row, 'Pattern at this place', 'place-pat', p.pats.map((_, i) => [i, D.letter(i)]).concat([['new', '+ EMPTY'], ['copy', '+ COPY OF ' + D.letter(now)]]), now, v => {
     if (v !== 'new' && v !== 'copy') { S.pat = +v; put(c => { c[S.place] = +v; }); return; }
-    if (p.pats.length >= D.MAX_PATS) { say('Sixteen patterns is the most.'); return draw(); }
+    if (p.pats.length >= D.MAX_PATS) { say(msg('stellate-85-sixteen-patterns-is-the-most')); return draw(); }
     S.pat = p.pats.length; put((c, x) => { x.pats.push(v === 'new' ? D.blankPattern(p.pats[now].len) : copy(p.pats[now])); c[S.place] = p.pats.length; }); });
-  button(row, 'ADD PLACE', 'place-add', () => { const k = S.place + 1; S.place = k; put(c => { c.splice(k, 0, now); }); }, { off: p.chain.length >= D.MAX_CHAIN, label: 'Add a place after this one, with the same pattern' });
-  button(row, 'REMOVE', 'place-del', () => put(c => { c.splice(S.place, 1); }), { off: p.chain.length < 2, label: 'Take this place out of the song' });
+  button(row, 'ADD PLACE', 'place-add', () => { const k = S.place + 1; S.place = k; put(c => { c.splice(k, 0, now); }); }, { off: p.chain.length >= D.MAX_CHAIN, label: msg('stellate-85-add-a-place-after-this-one') });
+  button(row, 'REMOVE', 'place-del', () => put(c => { c.splice(S.place, 1); }), { off: p.chain.length < 2, label: msg('stellate-85-take-this-place-out-of-the') });
   const swap = by => { const a = S.place, b = a + by; S.place = b; put(c => { [c[a], c[b]] = [c[b], c[a]]; }); };
-  button(row, '◀', 'place-back', () => swap(-1), { off: !S.place, label: 'Move this place earlier' }); button(row, '▶', 'place-on', () => swap(1), { off: S.place >= p.chain.length - 1, label: 'Move this place later' });
+  button(row, '◀', 'place-back', () => swap(-1), { off: !S.place, label: msg('stellate-85-move-this-place-earlier') }); button(row, '▶', 'place-on', () => swap(1), { off: S.place >= p.chain.length - 1, label: msg('stellate-85-move-this-place-later') });
 }
 function tabs(box) {
-  const row = el(box, 'div', 's5-tabs', null, { role: 'group', 'aria-label': 'Track' });
+  const row = el(box, 'div', 's5-tabs', null, { role: 'group', 'aria-label': msg('stellate-85-track') });
   D.TRACKS.forEach((q, t) => { const c = el(row, 'div'); c.style.setProperty('--on', VAR[t]); button(c, q.name, 'track-' + t, () => { track(t); draw(); }, { on: t === S.t, color: VAR[t], label: q.name }); meter(c); });
 }
 function editor(box) {
-  const color = VAR[S.t], drums = S.t === DRUMS, bar = el(box, 'div', 's5-row', null, { role: 'group', 'aria-label': 'Pattern and notes' });
+  const color = VAR[S.t], drums = S.t === DRUMS, bar = el(box, 'div', 's5-row', null, { role: 'group', 'aria-label': msg('stellate-85-pattern-and-notes') });
   menu(bar, 'Pattern', 'pat', S.p.pats.map((_, i) => [i, 'PATTERN ' + D.letter(i)]), S.pat, v => { const k = S.p.chain.indexOf(+v); if (k >= 0) S.place = k; open(+v); });
   menu(bar, 'Pattern length', 'pat-len', D.LENS.map(n => [n, n / 16 + (n === 16 ? ' BAR' : ' BARS')]), pattern().len, v => change('LENGTH', x => { x.pats[S.pat].len = +v; }));
   menu(bar, drums ? 'Steps between hits' : 'Note length', 'len', [1, 2, 3, 4, 6, 8, 12, 16, 32].map(n => [n, (drums ? 'EVERY ' : '') + (n === 1 ? (drums ? 'STEP' : '1 STEP') : n + ' STEPS')]), S.len, v => { S.len = +v; S.dirty = true; });
   if (!drums) {
     menu(bar, 'Chord', 'chord', CHORDS.map(([n, k], i) => [i, n, k]).filter(([, , k]) => k.length <= T().voices).map(([i, n]) => [i, n]), S.chord, v => { S.chord = +v; });
-    const off = !S.picked.size; button(bar, 'LOUD', 'loud', loud, { off, label: 'Make the picked notes loud, or plain' }); button(bar, 'DELETE', 'delete', remove, { off, label: 'Delete the picked notes' });
+    const off = !S.picked.size; button(bar, 'LOUD', 'loud', loud, { off, label: msg('stellate-85-make-the-picked-notes-loud-or') }); button(bar, 'DELETE', 'delete', remove, { off, label: msg('stellate-85-delete-the-picked-notes') });
   }
-  const c = el(box, 'canvas', 's5-roll', null, { tabindex: 0, role: 'application', 'data-k': 'roll', 'aria-label': T().name + ' notes, pattern ' + D.letter(S.pat) + '. Arrows move the cursor, Enter adds or removes a note, Shift and arrows move it, [ and ] change its length', 'aria-describedby': 's5-tell' });
+  const c = el(box, 'canvas', 's5-roll', null, { tabindex: 0, role: 'application', 'data-k': 'roll', 'aria-label': msg('stellate-85-roll', { name: T().name, pattern: D.letter(S.pat) }), 'aria-describedby': 's5-tell' });
   c.onpointerdown = press; c.onpointermove = drag; c.onpointerup = c.onpointercancel = drop; c.oncontextmenu = e => e.preventDefault(); c.onfocus = c.onblur = () => { S.dirty = true; };
   el(box, 'div', 's5-hide s5-tell', '', { id: 's5-tell', role: 'status' });
-  if (S.t === 2) { const w = el(box, 'label', 's5-words'); el(w, 'span', 's5-lab', 'WORDS'); const i = el(w, 'input', '', null, { type: 'text', 'data-k': 'words', maxlength: 600, placeholder: 'A syllable goes to each note', autocomplete: 'off', spellcheck: 'false' }); i.value = notes().some(q => q.w) ? D.line(notes()) : ''; i.onchange = () => words(i.value); i.onkeydown = e => { if (e.key === 'Enter') i.blur(); }; }
+  if (S.t === 2) { const w = el(box, 'label', 's5-words'); el(w, 'span', 's5-lab', msg('stellate-85-words')); const i = el(w, 'input', '', null, { type: 'text', 'data-k': 'words', maxlength: 600, placeholder: msg('stellate-85-a-syllable-goes-to-each-note'), autocomplete: 'off', spellcheck: 'false' }); i.value = notes().some(q => q.w) ? D.line(notes()) : ''; i.onchange = () => words(i.value); i.onkeydown = e => { if (e.key === 'Enter') i.blur(); }; }
   const g = geo(), nav = el(box, 'div', 's5-row');
   if (g.pages > 1) for (let i = 0; i < g.pages; ++i) button(nav, g.cols === 16 ? 'BAR ' + (i + 1) : 'BARS ' + (i * g.cols / 16 + 1) + '-' + ((i + 1) * g.cols / 16), 'page-' + i, () => { S.page = i; draw(); }, { on: i === S.page, color });
   const see = by => { S.low[S.t] = clamp(S.low[S.t] + by, T().lo, T().hi - g.R + 1); draw(); };
-  if (!drums) { button(nav, 'LOWER', 'view-down', () => see(-12), { off: S.low[S.t] <= T().lo, label: 'Show lower notes' }); button(nav, 'HIGHER', 'view-up', () => see(12), { off: S.low[S.t] >= T().hi - g.R + 1, label: 'Show higher notes' }); }
-  button(nav, 'STEP ENTRY', 'step', () => { S.step = !S.step; say(S.step ? 'PLAY A KEY. KEYS HELD TOGETHER MAKE A CHORD.' : ''); draw(); }, { on: S.step, color });
+  if (!drums) { button(nav, 'LOWER', 'view-down', () => see(-12), { off: S.low[S.t] <= T().lo, label: msg('stellate-85-show-lower-notes') }); button(nav, 'HIGHER', 'view-up', () => see(12), { off: S.low[S.t] >= T().hi - g.R + 1, label: msg('stellate-85-show-higher-notes') }); }
+  button(nav, 'STEP ENTRY', 'step', () => { S.step = !S.step; say(S.step ? msg('stellate-85-play-a-key-keys-held-together') : ''); draw(); }, { on: S.step, color });
   if (S.step) { button(nav, 'BACK', 'step-back', () => advance(-1)); button(nav, 'REST', 'step-rest', () => advance(1)); }
 }
 function keys(box) {
-  const drums = S.t === DRUMS, k = el(box, 'div', 's5-keys' + (drums ? ' s5-pads' : ''), null, { role: 'group', 'aria-label': drums ? 'Pads' : 'Keyboard' }); k.style.setProperty('--on', VAR[S.t]);
+  const drums = S.t === DRUMS, k = el(box, 'div', 's5-keys' + (drums ? ' s5-pads' : ''), null, { role: 'group', 'aria-label': drums ? msg('stellate-85-pads') : msg('stellate-85-keyboard') }); k.style.setProperty('--on', VAR[S.t]);
   const key = (n, cls, text) => { const b = el(k, 'button', cls, text, { 'aria-label': label(n), 'data-n': n, 'data-k': 'key-' + n }); b.type = 'button';
     b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); down('p' + e.pointerId, n); }; b.onpointerup = b.onpointercancel = e => up('p' + e.pointerId);
     b.onclick = e => { if (e.detail === 0) { down('click', n); setTimeout(() => up('click'), 250); } }; return b; }; // (from the keyboard or a screen reader)
@@ -348,33 +349,33 @@ function keys(box) {
   const row = el(box, 'div', 's5-row'); button(row, 'OCTAVE −', 'oct-down', () => octave(-12)); button(row, 'OCTAVE +', 'oct-up', () => octave(12));
 }
 function soundView(box) {
-  const t = S.t, x = S.p.tracks[t], c = el(box, 'section', 's5-sound', null, { 'aria-label': T().name + ' sound' }); c.style.setProperty('--on', VAR[t]);
+  const t = S.t, x = S.p.tracks[t], c = el(box, 'section', 's5-sound', null, { 'aria-label': msg('stellate-85-sound-of', { name: T().name }) }); c.style.setProperty('--on', VAR[t]);
   const use = (code, o) => change('SOUND', p => { p.tracks[t].code = code; }, o), list = D.SOUNDS[t], i = list.findIndex(q => q.code === x.code), row = el(c, 'div', 's5-row');
   const go = by => { use(list[(i + by + list.length + (i < 0 && by < 0 ? 1 : 0)) % list.length].code); hear(); };
-  button(row, '◀', 'snd-back', () => go(-1), { label: 'Sound before' }); menu(row, T().name + ' sounds', 'snd', (i < 0 ? [['', 'YOUR OWN']] : []).concat(list.map(q => [q.code, q.name])), i < 0 ? '' : x.code, v => { if (v) { use(v); hear(); } }); button(row, '▶', 'snd-on', () => go(1), { label: 'Next sound' });
-  const code = el(row, 'input', 's5-code', null, { type: 'text', maxlength: 9, 'aria-label': 'The sound as eight digits', 'data-k': 'code', spellcheck: 'false', autocomplete: 'off' }); code.value = x.code;
-  code.onchange = () => { const v = code.value.toUpperCase().replace(/[^0-9A-F]/g, ''); if (D.isCode(v)) { use(v); hear(); } else { say('A sound is eight digits, each 0 to 9 or A to F.'); code.value = S.p.tracks[t].code; } };
+  button(row, '◀', 'snd-back', () => go(-1), { label: msg('stellate-85-sound-before') }); menu(row, T().name + ' sounds', 'snd', (i < 0 ? [['', 'YOUR OWN']] : []).concat(list.map(q => [q.code, q.name])), i < 0 ? '' : x.code, v => { if (v) { use(v); hear(); } }); button(row, '▶', 'snd-on', () => go(1), { label: msg('stellate-85-next-sound') });
+  const code = el(row, 'input', 's5-code', null, { type: 'text', maxlength: 9, 'aria-label': msg('stellate-85-the-sound-as-eight-digits'), 'data-k': 'code', spellcheck: 'false', autocomplete: 'off' }); code.value = x.code;
+  code.onchange = () => { const v = code.value.toUpperCase().replace(/[^0-9A-F]/g, ''); if (D.isCode(v)) { use(v); hear(); } else { say(msg('stellate-85-a-sound-is-eight-digits-each')); code.value = S.p.tracks[t].code; } };
   const sc = el(row, 'canvas', 's5-scope', null, { 'aria-hidden': 'true' }); sc.width = 64; sc.height = 17;
   const eight = el(c, 'div', 's5-digits');
   T().controls.forEach(([name, read], k) => { const v = D.digits(x.code)[k], d = el(eight, 'div', 's5-digit'); el(d, 'span', '', name); const b = el(d, 'b', '', HEX[v]), out = root.document.createElement('output'); out.textContent = read(v);
     sixteen(d, T().name + ' ' + name, 'digit-' + k, v, read, n => { b.textContent = HEX[n]; out.textContent = read(n); use(D.withDigit(S.p.tracks[t].code, k, n), { merge: 'digit' + t + k, quiet: true }); code.value = S.p.tracks[t].code; if (t === DRUMS) hear(k); }, VAR[t]); d.append(out); });
 }
 function fileView(box) {
-  const l = el(box, 'label', 's5-words'); el(l, 'span', 's5-lab', 'NAME'); const n = el(l, 'input', '', null, { type: 'text', maxlength: D.NAME_MAX, 'data-k': 'name' }); n.value = S.p.name; n.onchange = () => change('NAME', p => { p.name = n.value.trim() || 'NEW PIECE'; });
+  const l = el(box, 'label', 's5-words'); el(l, 'span', 's5-lab', msg('stellate-85-name')); const n = el(l, 'input', '', null, { type: 'text', maxlength: D.NAME_MAX, 'data-k': 'name' }); n.value = S.p.name; n.onchange = () => change('NAME', p => { p.name = n.value.trim() || 'NEW PIECE'; });
   const list = el(box, 'div', 's5-dir'), line = (text, about, key, act) => { const b = button(list, '', key, act); el(b, 'b', '', text); el(b, 'span', '', about); };
-  line('NEW PIECE', 'Four empty tracks', 'new', () => { S.pat = S.place = S.page = 0; S.view = 'song'; S.picked.clear(); change('NEW', p => { Object.assign(p, D.blank()); }); say('A NEW PIECE. UNDO BRINGS THE LAST ONE BACK.'); });
+  line('NEW PIECE', 'Four empty tracks', 'new', () => { S.pat = S.place = S.page = 0; S.view = 'song'; S.picked.clear(); change('NEW', p => { Object.assign(p, D.blank()); }); say(msg('stellate-85-a-new-piece-undo-brings-the')); });
   if (!S.hosted) { line('KEEP IN SONG', 'Add the four tracks to your song', 'keep', keep); line('OPEN AS A NEW SONG', 'The whole piece, as ordinary tracks', 'open', asSong); }
   DEMOS.forEach(([file, name]) => line(name, 'Demo', 'demo-' + file, () => demo(file)));
 }
 function keep() {
   const d = doc(), k = D.keep(S.p, song(), root.S88Ops, root.S88Edits, S.pat), n = song().tracks.length;
-  if (k.error) return say(k.error + ' OPEN AS A NEW SONG needs none.');
-  if (d.dispatch(k.ops, { label: 'S85 KEEP' })) { say('Kept as tracks ' + (n + 1) + ' to ' + (n + 4) + ', playing pattern ' + D.letter(S.pat) + ' at your song\'s tempo.'); if (S.host && S.host.scheduleRender) S.host.scheduleRender(); if (S.host && S.host.changed) S.host.changed(-1); } else say('The song did not take them.');
+  if (k.error) return say(msg('stellate-85-new-song-needs-none', { error: k.error }));
+  if (d.dispatch(k.ops, { label: 'S85 KEEP' })) { say(msg('stellate-85-kept-as-tracks', { first: n + 1, last: n + 4, pattern: D.letter(S.pat) })); if (S.host && S.host.scheduleRender) S.host.scheduleRender(); if (S.host && S.host.changed) S.host.changed(-1); } else say(msg('stellate-85-the-song-did-not-take-them'));
   buttons();
 }
 function asSong() {
   play(false); const next = D.newSong(S.p, root.S88Edits); next.s85 = copy(S.p); S.seen = JSON.stringify(S.p);
-  if (doc().load(next, { undoable: true, label: 'S85 NEW SONG' })) { say(S.p.name + ' is your song now. UNDO brings the last one back.'); if (S.host && S.host.changed) S.host.changed(0); } else say('The song did not open.');
+  if (doc().load(next, { undoable: true, label: 'S85 NEW SONG' })) { say(msg('stellate-85-is-your-song', { name: S.p.name })); if (S.host && S.host.changed) S.host.changed(0); } else say(msg('stellate-85-the-song-did-not-open'));
   buttons();
 }
 function draw() {

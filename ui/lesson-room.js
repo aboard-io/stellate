@@ -9,6 +9,7 @@
 // paint() changes only what is different: nothing is rebuilt under a hand or the focus. Defines window.S88LessonRoom.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const h = (/** @type {string} */ what, /** @type {any} */ attrs, /** @type {any[]} */ ...kids) => root.S88Kit.h(what, attrs, ...kids);
 const kit = () => root.S88LabKit;
 /** @type {Record<string, (c: any) => { el: HTMLElement, paint: () => void, play?: string | (() => void), playing?: () => boolean, ownPlay?: boolean, close?: () => void }>} */ const views = {};
@@ -34,7 +35,7 @@ const close = () => {
 function mount(stage, what, host = {}) {
   if (now && now.id === what.id && stage.contains(now.el)) return now.opened;
   close();
-  const say = h('p.lr-say', { role: 'status' }, 'Getting the instruments ready');
+  const say = h('p.lr-say', { role: 'status' }, msg('lesson-room-getting-the-instruments-ready'));
   const el = h('section.lr', { 'aria-label': what.title || what.id }, say);
   stage.replaceChildren(el);
   const n = now = { id: what.id, el, kernel: root.S88Kernel.open({ sound: true }), raf: 0, w: null, view: null, opened: null };
@@ -58,29 +59,29 @@ function build(n, what, host, say) {
   const make = views[spec.surface]; if (!make) throw new Error('There is no page yet for a ' + spec.surface + ' lesson');
 
   // the top: where you are, and what to do with the whole of it
-  const dots = h('ol.lr-dots', { 'aria-label': 'Steps' }, ...steps.map((/** @type {any} */ s, /** @type {number} */ i) => h('li', null, h('button', { type: 'button', title: sentence(s.goal), 'aria-label': 'Step ' + (i + 1) + ': ' + sentence(s.goal), onclick: () => ex('room.step', { k: i }) }))));
+  const dots = h('ol.lr-dots', { 'aria-label': msg('lesson-room-steps') }, ...steps.map((/** @type {any} */ s, /** @type {number} */ i) => h('li', null, h('button', { type: 'button', title: sentence(s.goal), 'aria-label': msg('lesson-room-step', { index: i + 1, goal: sentence(s.goal) }), onclick: () => ex('room.step', { k: i }) }))));
   const framed = !!n.el.closest('.sys-ws-wrap'); // (its title and its script's button are there already)
   const head = h('header.lr-head', null, ...(framed ? [] : [h('h2.lr-title', null, sentence(spec.title))]), dots, h('div.lr-tools', null,
-    ...(host.source && !framed ? [k.button('Edit SPL', host.source, { title: 'The lesson\'s script' })] : []),
-    ...(host.keep ? [k.button('Keep as my song', () => host.keep(JSON.parse(JSON.stringify(M.song)), sentence(spec.title)), { title: 'Replace the open song with the music made here. Undo brings yours back' })] : [])));
+    ...(host.source && !framed ? [k.button(msg('lesson-room-edit-spl'), host.source, { title: msg('lesson-room-the-lesson-s-script') })] : []),
+    ...(host.keep ? [k.button(msg('lesson-room-keep-as-my-song'), () => host.keep(JSON.parse(JSON.stringify(M.song)), sentence(spec.title)), { title: msg('lesson-room-replace-the-open-song-with-the') })] : [])));
   // the step
   const count = h('span.lr-count', null), goal = h('h3.lr-goal', null), ask = h('p.lr-ask', null), learned = h('p.lr-learned', null);
   const meter = h('div.lr-meter', { role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('span.lr-span', null), h('span.lr-at', null)), score = h('p.lr-score', null);
   const card = h('div.lr-card', { 'aria-live': 'polite' }, count, goal, ask, h('div.lr-far', null, meter, score), learned);
   // the actions, the main one last
-  const back = k.button('Back', () => ex('room.back')), show = k.button('Show me', () => ex('room.show'), { title: 'Watch and listen while this step is done once' });
+  const back = k.button(msg('lesson-room-back'), () => ex('room.back')), show = k.button(msg('lesson-room-show-me'), () => ex('room.show'), { title: msg('lesson-room-watch-and-listen-while-this-step') });
   const view = n.view = make(c), sounding = () => !!(view.playing ? view.playing() : A.playing());
-  const play = k.button('Play', () => (typeof view.play === 'function' ? view.play() : ex(view.play || 'room.play')), { icon: 'play' }), next = k.button('Skip', () => ex(U.room.finished ? 'room.step' : 'room.next', U.room.finished ? { k: 0 } : {}), { main: true });
+  const play = k.button(msg('app-play'), () => (typeof view.play === 'function' ? view.play() : ex(view.play || 'room.play')), { icon: 'play' }), next = k.button(msg('lesson-room-skip'), () => ex(U.room.finished ? 'room.step' : 'room.next', U.room.finished ? { k: 0 } : {}), { main: true });
   const foot = h('footer.lr-foot', null, back, h('span.lr-gap', null), show, play, next);
   const body = h('div.lr-body.lr-' + spec.surface, null, view.el);
-  say.textContent = M.libraryLoaded ? '' : 'The samples are still loading';
+  say.textContent = M.libraryLoaded ? '' : msg('lesson-room-the-samples-are-still-loading');
   if (!M.libraryLoaded) { const was = M.onLibrary; M.onLibrary = () => { if (was) was(); if (now === n && /still loading/.test(say.textContent || '')) say.textContent = ''; }; }
   n.el.replaceChildren(head, card, body, foot, say);
 
   const top = () => {
     const R = U.room, s = step(), fin = !!R.finished, watching = R.phase === 'show', sc = fin || watching || !steps.length ? null : A.roomScore();
-    live(count, fin + ':' + R.step, () => { count.textContent = fin || !steps.length ? '' : (R.step + 1) + ' of ' + steps.length; goal.textContent = fin ? 'That is ' + sentence(spec.title) : s ? sentence(s.goal) : ''; card.hidden = !steps.length; });
-    live(ask, [fin, watching, R.step, watching ? R.said : ''].join(':'), () => { ask.textContent = fin ? 'Keep playing, or start again from the first step.' : watching ? sentence(R.said) || 'Watch and listen.' : s ? String(s.ask || '') : ''; card.classList.toggle('is-watching', watching); });
+    live(count, fin + ':' + R.step, () => { count.textContent = fin || !steps.length ? '' : msg('lesson-room-step-of', { step: R.step + 1, steps: steps.length }); goal.textContent = fin ? msg('lesson-room-finished', { name: sentence(spec.title) }) : s ? sentence(s.goal) : ''; card.hidden = !steps.length; });
+    live(ask, [fin, watching, R.step, watching ? R.said : ''].join(':'), () => { ask.textContent = fin ? msg('lesson-room-keep-playing-or-start-again-from') : watching ? sentence(R.said) || msg('lesson-room-watch-and-listen') : s ? String(s.ask || '') : ''; card.classList.toggle('is-watching', watching); });
     live(learned, R.praise || '', () => { learned.textContent = R.praise || ''; learned.hidden = !R.praise; });
     live(meter, sc ? [Math.round(sc.at * 200), sc.lo, sc.hi, sc.ok, sc.text].join(':') : '', () => {
       meter.parentElement.hidden = !sc; if (!sc) return;

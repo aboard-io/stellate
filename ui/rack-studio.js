@@ -6,6 +6,7 @@
 // (docs/EURORACK.md) is drawn to scale, with a drawer of modules, by ui/rack-case.js. Exports window.S88RackStudio.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 
 const HP = () => root.S88HundredPanel, CL = () => root.S88Classics, F = () => root.S88RackFaces, D = () => root.S88RackDress, LP = () => root.S88RackLamps, RK = () => root.S88RackKit, HW = () => root.S88HwControls, CP = () => root.S88CasePage, CU = () => root.S88RackCubePage, MX = () => root.S88MatrixPage, RP = () => root.S88RackPanel, PT = () => root.S88Parts, R = () => root.S88Racks, Doc = () => root.S88Doc, M = () => root.S88;
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -88,7 +89,7 @@ const ORDER = ['eurorack', 'cabinet-55', 'cabinet-35', 'cabinet-15', 'matrix-cab
 const cabinetsOf = () => {
   const d = state.data; if (!d) return [];
   const named = [...new Set(d.racks.map(r => r.cabinet).filter(Boolean))].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
-  return named.map(id => ({ id, title: d.racks.find(r => r.id === id).title, patches: d.racks.filter(r => r.cabinet === id) })).concat([{ id: 'small', title: 'Small racks', patches: d.racks.filter(r => !r.cabinet) }]);
+  return named.map(id => ({ id, title: d.racks.find(r => r.id === id).title, patches: d.racks.filter(r => r.cabinet === id) })).concat([{ id: 'small', title: msg('rack-studio-small-racks'), patches: d.racks.filter(r => !r.cabinet) }]);
 };
 /** the patch in hand, drawn, in the bar */
 const patchPic = () => (RK() ? RK().patchPicture(state.rack) : '');
@@ -207,7 +208,7 @@ const ZOOM = { min: 0.1, max: 6 }, pct = () => Math.round(state.scale * 100) + '
 function size(k) {
   const el = state.el, box = el.querySelector('.rk-case'), size = el.querySelector('.rk-size'), read = el.querySelector('.rkb-zoom'); state.scale = k;
   box.style.transform = k === 1 ? '' : `scale(${k})`; box.classList.toggle('is-small', k < 0.6); box.classList.toggle('is-tiny', k < 0.3); PT().near(box, k * root.devicePixelRatio > PT().LO); size.style.width = box.offsetWidth * k + 'px'; size.style.height = box.offsetHeight * k + 'px';
-  if (read) { read.textContent = pct(); read.setAttribute('aria-label', 'Zoom ' + pct() + '. Back to 100%'); }
+  if (read) { read.textContent = pct(); read.setAttribute('aria-label', msg('rack-studio-zoom-level',{level:root.S88Units.percent(state.scale*100)})); }
 }
 /** a scale chosen by hand, and no longer the page's */
 const free = k => { state.byHand = true; if (state.fit) { state.fit = ''; const b = state.el.querySelector('[data-rk-act="fit"]'); if (b) { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); } } size(k); };
@@ -379,7 +380,7 @@ function touchPlate(ev, k) {
 /** the first plate's note: what START holds */
 const baseNote = () => { const m = state.rack3 && state.rack3.modules.find(q => q.knobs.some(k => k.name === 'BASE')), k = m && m.knobs.find(q => q.name === 'BASE'), n = k && rackNow().graph.nodes.find(q => q.id === k.node); return k ? Math.round(n && n.p && n.p[k.param] != null ? n.p[k.param] : k.value) : 48; };
 /** the clock's own button: it is in while the first plate is held by it */
-function running() { const b = state.el && state.el.querySelector('[data-rk-act="run"]'), on = !!(state.hold && state.key); if (b) { b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'STOP' : 'START'); } if (root.dispatchEvent) root.dispatchEvent(new CustomEvent('s88rackrun', { detail: on })); }
+function running() { const b = state.el && state.el.querySelector('[data-rk-act="run"]'), on = !!(state.hold && state.key); if (b) { b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? msg('rack-studio-stop') : msg('rack-studio-start')); } if (root.dispatchEvent) root.dispatchEvent(new CustomEvent('s88rackrun', { detail: on })); }
 /** a stage's plunger: while it is in, the sequencer goes to that stage at the next pulse and stays; with nothing playing, that stage is played */
 function startStage(b, ev) {
   if (state.stage) return; const k = Number(b.dataset.rkStage), now = rackNow(), node = now && now.graph.nodes.find(n => n.type === 'STEPS' && state.rack3.modules.find(m => m.name === b.closest('[data-rk-module]').dataset.rkModule).nodes.includes(n.id)); if (!node) return;
@@ -414,9 +415,9 @@ function light() {
 /** a cable between two jacks, either way round */
 function patch(a, b, lifted) {
   const from = a.jack.dir === 'out' ? a : b, to = from === a ? b : a;
-  if (from.jack.dir === to.jack.dir) { say(a.jack.dir === 'out' ? 'A cable goes from an output to an input, and both of those are outputs.' : 'A cable goes from an output to an input, and both of those are inputs.', true); return false; }
-  if ((from.jack.kind === 'j') !== (to.jack.kind === 'j')) { say('A square jack is a joint. It takes a cable to another square one.', true); return false; }
-  if (['s', 'v'].some(k => (from.jack.kind === k) !== (to.jack.kind === k))) { say('That output carries many bands at once. It goes only into an input made for them.', true); return false; }
+  if (from.jack.dir === to.jack.dir) { say(a.jack.dir === 'out' ? msg('rack-studio-a-cable-goes-from-an-output') : msg('rack-studio-a-cable-goes-from-an-output-2'), true); return false; }
+  if ((from.jack.kind === 'j') !== (to.jack.kind === 'j')) { say(msg('rack-studio-a-square-jack-is-a-joint'), true); return false; }
+  if (['s', 'v'].some(k => (from.jack.kind === k) !== (to.jack.kind === k))) { say(msg('rack-studio-that-output-carries-many-bands-at'), true); return false; }
   // (beside the cables that are in it; what a module does behind its panel gives way to the first)
   const beside = state.rack3.cables.some(c => c.to === to.jack && !(lifted && lifted.to === c.to.node && lifted.in === c.to.port && lifted.from === c.from.node && lifted.out === c.from.port));
   return edit('PATCH ' + from.module + ' ' + from.jack.name, 'rack.wire', { from: from.jack.node, out: from.jack.port, to: to.jack.node, in: to.jack.port, add: beside, cord: from.module === to.module, ...(lifted ? { lifted } : {}) }, from.module + ' ' + from.jack.name + ' into ' + to.module + ' ' + to.jack.name);
@@ -442,7 +443,7 @@ function startCable(ev, b, tail) {
   const up = e => {
     if (!state.pick) { stop(); return; }
     const over = document.elementFromPoint(e.clientX, e.clientY), of = over && over.closest && over.closest('[data-rk-of]'), to = of ? jackEl(...of.dataset.rkOf.split('|')) : over && over.closest && over.closest('[data-rk-jack]');
-    if (!moved) { state.pick.stay = true; say(cable ? 'The cable is in your hand. Click another ' + (far ? 'output' : 'input') + ', or an empty place to take it out.' : 'Now click the ' + (j.jack.dir === 'out' ? 'input it goes to.' : 'output it comes from.')); document.removeEventListener('pointerup', up); return; }
+    if (!moved) { state.pick.stay = true; say(cable ? msg('rack-studio-cable-in-hand',{far:far?'output':'input'}) : msg('rack-studio-click-other-end',{from:j.jack.dir})); document.removeEventListener('pointerup', up); return; }
     stop(); const pick = state.pick; state.pick = null;
     if (to && to !== b) { if (!patch(pick, jackOf(to), pick.lifted)) draw(); } else if (to === b) draw(); else drop(pick);
   };
@@ -481,14 +482,14 @@ async function addModule(def, spot = null) {
     // (after the one picked, or at the end; in a case, where it was let go)
     const by = state.sel && !now.graph.case ? neighbours(state.sel) : null, next = by && by.row >= 0 ? by.rows[by.row][by.i + 1] : '', had = new Set(now.whole.nodes.map(n => n.mod)); root.S88App.rackError = '';
     if (await run('rack.module', { def, ...(spot ? { spot: { row: spot.row, x: spot.x } } : {}), ...(by && by.row >= 0 ? { row: by.row, ...(next ? { before: next } : {}) } : {}) }) === false) { say(sentence(root.S88App.rackError || 'It cannot be added'), true); return; }
-    const more = rackNow().whole.nodes.find(n => n.mod && !had.has(n.mod)); if (more) { state.sel = more.mod; say(more.mod + ' added. Patch it to be heard.'); }
+    const more = rackNow().whole.nodes.find(n => n.mod && !had.has(n.mod)); if (more) { state.sel = more.mod; say(msg('rack-studio-module-added',{module:more.mod})); }
   } finally { state.busy = false; draw(); const m = state.el.querySelector('[data-rk-module].is-sel'); if (m) m.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
 }
 /** a patch or a module, picked by its picture */
 function choose(what) {
   if (!state.data || state.busy || !RK()) return; const again = () => state.el.querySelector(`[data-rk-sel="${what}"]`);
-  if (what === 'patch') RK().pick({ title: 'Patch', source: 'cabinet-patches', value: state.rack, again, pick: it => mountRack(it.id, { fresh: true }) });
-  else RK().pick({ title: 'Add a module', source: 'cabinet-modules', again, pick: it => addModule(state.data.modules[Number(it.id)]) });
+  if (what === 'patch') RK().pick({ title: msg('rack-studio-patch'), source: 'cabinet-patches', value: state.rack, again, pick: it => mountRack(it.id, { fresh: true }) });
+  else RK().pick({ title: msg('rack-studio-add-a-module'), source: 'cabinet-modules', again, pick: it => addModule(state.data.modules[Number(it.id)]) });
 }
 /** a rack's script run, its first voice drawn small and large: [small, large] */
 async function pictureOf(id, paint) {
@@ -509,14 +510,14 @@ async function pictureOf(id, paint) {
 /** the keyboard's cable: Enter takes one from a jack, Enter puts it in another, Escape lets go, Delete pulls one out */
 function byKey(b) {
   const x = jackOf(b), held = state.pick;
-  if (!held) { state.pick = x; hang(); b.classList.add('is-held'); say(x.module + ' ' + x.jack.name + ' in hand. Go to ' + (x.jack.dir === 'out' ? 'an input' : 'an output') + ' with the arrows or Tab and press Enter. Escape lets go.'); return; }
+  if (!held) { state.pick = x; hang(); b.classList.add('is-held'); say(msg('rack-studio-jack-in-hand',{module:x.module,jack:x.jack.name,from:x.jack.dir})); return; }
   state.pick = null;
-  if (held.jack.node === x.jack.node && held.jack.port === x.jack.port && held.jack.dir === x.jack.dir) { say('Let go'); draw(); return; }
+  if (held.jack.node === x.jack.node && held.jack.port === x.jack.port && held.jack.dir === x.jack.dir) { say(msg('rack-studio-let-go')); draw(); return; }
   if (!patch(held, x, held.lifted)) draw();
 }
 function pull(b) {
   const x = jackOf(b), out = x.jack.dir === 'out', list = state.rack3.cables.filter(c => (out ? c.from : c.to).node === x.jack.node && (out ? c.from : c.to).port === x.jack.port);
-  if (!list.length) { say('No cable in ' + x.module + ' ' + x.jack.name); return; }
+  if (!list.length) { say(msg('rack-studio-no-cable',{module:x.module,jack:x.jack.name})); return; }
   edit('UNPLUG ' + x.module + ' ' + x.jack.name, 'rack.unwire', { cords: list.map(c => ({ to: c.to.node, in: c.to.port, from: c.from.node, out: c.from.port })) }, x.module + ' ' + x.jack.name + ' unplugged');
 }
 const ACTS = {

@@ -4,34 +4,35 @@
 // starts to sound before PLAY, and what stands still is drawn as it will move.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
 
 const APPS = [
-  { id: 'gallery', title: 'ALL STUDIOS', cat: 'INDEX', col: 'amber', about: 'Every lab, play studio and rack.' },
-  { id: 'drone', title: 'DRONE LAB', cat: 'LABS', col: 'amber', about: 'Four held voices, twelve LFOs, a circle of feedback and two trays of inserts, joined by dragging.' },
-  { id: 'film', title: 'FILM LAB', cat: 'LABS', col: 'amber', about: 'Scratch two strips of film, slip their registration and make a contact print.' },
-  { id: 'glitch', title: 'GLITCH LAB', cat: 'LABS', col: 'violet', about: 'Tear rows, freeze blocks and smear a picture into the next scene.' },
-  { id: 'buchla-100', title: 'BUCHLA 100', cat: 'PLAY', col: 'blue', about: 'Play twelve touch plates or patch a sequencer into a pair of oscillators.' },
-  { id: 'radiophonic', title: 'RADIOPHONIC WORKSHOP', cat: 'LABS', col: 'red', about: 'Cut and splice sounds on three variable-speed decks. Mix a cue.' },
-  { id: 'chord-harp', title: 'CHORD HARP', cat: 'PLAY', col: 'amber', about: 'Hold a chord and sweep across the strings to record a pattern.' },
-  { id: 'graphical', title: 'GRAPHICAL SOUND', cat: 'PLAY', col: 'violet', about: 'Draw a score, play a bank of partials and set discs turning in different rhythms.' },
-  { id: 'videotape', title: 'VIDEOTAPE LAB', cat: 'LABS', col: 'violet', about: 'Play a scene through two heads on the Tape Table. Mix the worn pictures and keep a clip.' },
-  { id: 'tape-table', title: 'TAPE TABLE', cat: 'LABS', col: 'red', about: 'A loop of tape strung over bark, past a magnet and four heads. It wears a little every lap.' },
-  { id: 'tape-mountain', title: 'TAPE MOUNTAIN', cat: 'LABS', col: 'green', about: 'Rabbits carry a loop of tape over a mountain. Loudspeakers play it to microphones, and near enough it howls.' },
-  { id: 'stellate-85', title: 'STELLATE 85', cat: '8-BIT', col: 'violet', about: 'An 8-bit studio of its own: a chip, FM, a voice that says what you type, and drums.' },
-  { id: 'synthbook', title: 'SYNTHBOOK', cat: 'LABS', col: 'amber', about: '22 hand-drawn synthesizers in an engineer\'s notebook — 1920 Prehistory through Sampling, all running natively on SPL.' },
-  { id: 'west-distributor', title: 'WEST DISTRIBUTOR', cat: 'LABS', col: 'amber', about: 'Hand-drawn West Coast quadraphonic modular synth: 12-input dual mixer, 4x5 spatial distributor, quad voltage source & live color signal flow.' },
-  { id: 'model-d', title: 'MODEL D SKETCH', cat: 'LABS', col: 'amber', about: 'Hand-drawn 1970 Moog Model D mono synth: 3 oscillators, 24dB ladder filter, overload feedback loop, wheels & playable sketched keys.' },
-  { id: 'visuals', title: 'VISUAL LAB', cat: 'VISUAL', col: 'cyan', about: 'Ten moving pictures to shape, a pixel painter, and the scripted pictures, for the video track.' },
-  { id: 'solar', title: 'SOLAR SYSTEM', cat: 'PLAY', col: 'blue', about: 'Four rings of different lengths turning round one chord.' },
-  { id: 'life', title: 'LIFELAB', cat: 'PLAY', col: 'green', about: 'Cells that live by a rule, played as notes: Life, and fifty more.' },
-  { id: 'gravity', title: 'GRAVITY & PENDULUM', cat: 'PLAY', col: 'violet', about: 'Balls that play a note when they bounce, and pendulums that swing in different counts.' },
-  { id: 'garden', title: 'GARDEN & POCKET', cat: 'PLAY', col: 'green', about: 'Plant notes for fireflies to find, or play a harp and four chords.' },
-  { id: 'subway', title: 'HARMONIC SUBWAY', cat: 'PLAY', col: 'amber', about: 'Chords as stations: ride a line, or make a route of your own.' },
-  { id: 'bandstand', title: 'THE BANDSTAND', cat: 'PLAY', col: 'blue', about: 'Your tracks on a stage: left and right is pan, front and back is level.' },
-  { id: 'racks', title: 'TAPE & RACKS', cat: 'RACKS', col: 'red', about: 'Make a track sound old, or open a modular rack.' },
+  { id: 'gallery', get title() { return msg('studio-labs-all-studios'); }, cat: 'INDEX', col: 'amber', get about() { return msg('studio-labs-every-lab-play-studio-and-rack'); } },
+  { id: 'drone', get title() { return msg('studio-labs-drone-lab'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-four-held-voices-twelve-lfos-a'); } },
+  { id: 'film', get title() { return msg('studio-labs-film-lab'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-scratch-two-strips-of-film-slip'); } },
+  { id: 'glitch', get title() { return msg('studio-labs-glitch-lab'); }, cat: 'LABS', col: 'violet', get about() { return msg('studio-labs-tear-rows-freeze-blocks-and-smear'); } },
+  { id: 'buchla-100', get title() { return msg('studio-labs-buchla-100'); }, cat: 'PLAY', col: 'blue', get about() { return msg('studio-labs-play-twelve-touch-plates-or-patch'); } },
+  { id: 'radiophonic', get title() { return msg('studio-labs-radiophonic-workshop'); }, cat: 'LABS', col: 'red', get about() { return msg('studio-labs-cut-and-splice-sounds-on-three'); } },
+  { id: 'chord-harp', get title() { return msg('studio-labs-chord-harp'); }, cat: 'PLAY', col: 'amber', get about() { return msg('studio-labs-hold-a-chord-and-sweep-across'); } },
+  { id: 'graphical', get title() { return msg('studio-labs-graphical-sound'); }, cat: 'PLAY', col: 'violet', get about() { return msg('studio-labs-draw-a-score-play-a-bank'); } },
+  { id: 'videotape', get title() { return msg('studio-labs-videotape-lab'); }, cat: 'LABS', col: 'violet', get about() { return msg('studio-labs-play-a-scene-through-two-heads'); } },
+  { id: 'tape-table', get title() { return msg('studio-labs-tape-table'); }, cat: 'LABS', col: 'red', get about() { return msg('studio-labs-a-loop-of-tape-strung-over'); } },
+  { id: 'tape-mountain', get title() { return msg('studio-labs-tape-mountain'); }, cat: 'LABS', col: 'green', get about() { return msg('studio-labs-rabbits-carry-a-loop-of-tape'); } },
+  { id: 'stellate-85', get title() { return msg('studio-labs-stellate-85'); }, cat: '8-BIT', col: 'violet', get about() { return msg('studio-labs-an-8-bit-studio-of-its'); } },
+  { id: 'synthbook', get title() { return msg('studio-labs-synthbook'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-22-hand-drawn-synthesizers-in-an'); } },
+  { id: 'west-distributor', get title() { return msg('studio-labs-west-distributor'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-hand-drawn-west-coast-quadraphonic-modular'); } },
+  { id: 'model-d', get title() { return msg('studio-labs-model-d-sketch'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-hand-drawn-1970-moog-model-d'); } },
+  { id: 'visuals', get title() { return msg('studio-labs-visual-lab'); }, cat: 'VISUAL', col: 'cyan', get about() { return msg('studio-labs-ten-moving-pictures-to-shape-a'); } },
+  { id: 'solar', get title() { return msg('studio-labs-solar-system'); }, cat: 'PLAY', col: 'blue', get about() { return msg('studio-labs-four-rings-of-different-lengths-turning'); } },
+  { id: 'life', get title() { return msg('studio-labs-lifelab'); }, cat: 'PLAY', col: 'green', get about() { return msg('studio-labs-cells-that-live-by-a-rule'); } },
+  { id: 'gravity', get title() { return msg('studio-labs-gravity-pendulum'); }, cat: 'PLAY', col: 'violet', get about() { return msg('studio-labs-balls-that-play-a-note-when'); } },
+  { id: 'garden', get title() { return msg('studio-labs-garden-pocket'); }, cat: 'PLAY', col: 'green', get about() { return msg('studio-labs-plant-notes-for-fireflies-to-find'); } },
+  { id: 'subway', get title() { return msg('studio-labs-harmonic-subway'); }, cat: 'PLAY', col: 'amber', get about() { return msg('studio-labs-chords-as-stations-ride-a-line'); } },
+  { id: 'bandstand', get title() { return msg('studio-labs-the-bandstand'); }, cat: 'PLAY', col: 'blue', get about() { return msg('studio-labs-your-tracks-on-a-stage-left'); } },
+  { id: 'racks', get title() { return msg('studio-labs-tape-racks'); }, cat: 'RACKS', col: 'red', get about() { return msg('studio-labs-make-a-track-sound-old-or'); } },
 ];
 
 const VISUAL_MODES = [
@@ -75,28 +76,28 @@ const SUBWAY_STATIONS = [
 ];
 
 const SUBWAY_LINES = [
-  { id: 'GOLD', label: 'GOLD POP', col: '#FFB800', stops: [0, 3, 1, 2] },
-  { id: 'BLUE', label: 'BLUE JAZZ', col: '#1D5BFF', stops: [4, 3, 0, 1] },
-  { id: 'CORAL', label: 'CORAL FILM', col: '#FF4B4B', stops: [0, 6, 7, 9] },
-  { id: 'GREEN', label: 'GREEN LIFT', col: '#00A859', stops: [1, 2, 0, 5] },
+  { id: 'GOLD', get label() { return msg('studio-labs-gold-pop'); }, col: '#FFB800', stops: [0, 3, 1, 2] },
+  { id: 'BLUE', get label() { return msg('studio-labs-blue-jazz'); }, col: '#1D5BFF', stops: [4, 3, 0, 1] },
+  { id: 'CORAL', get label() { return msg('studio-labs-coral-film'); }, col: '#FF4B4B', stops: [0, 6, 7, 9] },
+  { id: 'GREEN', get label() { return msg('studio-labs-green-lift'); }, col: '#00A859', stops: [1, 2, 0, 5] },
 ];
 
 const RACKS_CATALOG = [
-  { id: 'cabinet-55-drone', title: 'CABINET 55 DRONE', path: 'spl/racks/cabinet-55-drone.spl', about: 'Three oscillators and pink noise through a bank of fixed filters.', cut: 48, res: 54 },
-  { id: 'east-coast', title: 'EAST COAST', path: 'spl/racks/east-coast.spl', about: 'A ladder filter and quick envelopes: basses and leads.', cut: 62, res: 32 },
-  { id: 'west-200', title: 'WEST 200', path: 'spl/racks/west-200.spl', about: 'A folded wave through a low-pass gate.', cut: 78, res: 40 },
-  { id: 'acid-box', title: 'ACID BOX', path: 'spl/racks/acid-box.spl', about: 'One saw, a filter near singing, and accents.', cut: 42, res: 82 },
-  { id: 'dnb-rig', title: 'DNB RIG', path: 'spl/racks/dnb-rig.spl', about: 'A stack of detuned saws under a break.', cut: 55, res: 48 },
-  { id: 'west-vocoder', title: 'WEST VOCODER', room: 'west-cabinet-vocoder', path: 'spl/racks/west-cabinet-vocoder.spl', about: 'Two banks of filters: a drone that talks.', cut: 68, res: 62 },
+  { id: 'cabinet-55-drone', get title() { return msg('studio-labs-cabinet-55-drone'); }, path: 'spl/racks/cabinet-55-drone.spl', get about() { return msg('studio-labs-three-oscillators-and-pink-noise-through'); }, cut: 48, res: 54 },
+  { id: 'east-coast', get title() { return msg('studio-labs-east-coast'); }, path: 'spl/racks/east-coast.spl', get about() { return msg('studio-labs-a-ladder-filter-and-quick-envelopes'); }, cut: 62, res: 32 },
+  { id: 'west-200', get title() { return msg('studio-labs-west-200'); }, path: 'spl/racks/west-200.spl', get about() { return msg('studio-labs-a-folded-wave-through-a-low'); }, cut: 78, res: 40 },
+  { id: 'acid-box', get title() { return msg('studio-labs-acid-box'); }, path: 'spl/racks/acid-box.spl', get about() { return msg('studio-labs-one-saw-a-filter-near-singing'); }, cut: 42, res: 82 },
+  { id: 'dnb-rig', get title() { return msg('studio-labs-dnb-rig'); }, path: 'spl/racks/dnb-rig.spl', get about() { return msg('studio-labs-a-stack-of-detuned-saws-under'); }, cut: 55, res: 48 },
+  { id: 'west-vocoder', get title() { return msg('studio-labs-west-vocoder'); }, room: 'west-cabinet-vocoder', path: 'spl/racks/west-cabinet-vocoder.spl', get about() { return msg('studio-labs-two-banks-of-filters-a-drone'); }, cut: 68, res: 62 },
 ];
 
 // each adds its effects to the track (ui/browse.js); wear(y, x) is its picture: what it does to a sine
 const LOSS_PRESETS = [
-  { id: 'tape', label: 'TAPE', fx: ['DRIVE', 'FILTER'], about: 'Rounded and duller.', wear: y => Math.tanh(y * 2.4) * 0.8 },
-  { id: 'film', label: 'FILM', fx: ['CRUSHER', 'FILTER'], about: 'Grain, then the top taken off.', wear: (y, x) => y * 0.8 + 0.09 * Math.sin(x * 61) * Math.sin(x * 23) },
-  { id: 'disc', label: 'DISC', fx: ['CRUSHER', 'DRIVE'], about: 'Crackle and a hard edge.', wear: (y, x) => Math.tanh(y * 1.6) * 0.8 + (Math.sin(x * 9.7) > 0.985 ? 0.5 : 0) },
-  { id: 'digital', label: 'DIGITAL', fx: ['CRUSHER'], about: 'Few bits: the wave in steps.', wear: (y, x) => Math.round(Math.sin(Math.floor(x * 5) / 5) * 3) / 3 * 0.85 },
-  { id: 'room', label: 'ROOM', fx: ['COMPRESSOR', 'FILTER'], about: 'Pressed level, as from across a room.', wear: y => Math.sign(y) * Math.pow(Math.abs(y), 0.55) * 0.6 },
+  { id: 'tape', get label() { return msg('studio-labs-tape'); }, fx: ['DRIVE', 'FILTER'], get about() { return msg('studio-labs-rounded-and-duller'); }, wear: y => Math.tanh(y * 2.4) * 0.8 },
+  { id: 'film', get label() { return msg('studio-labs-film'); }, fx: ['CRUSHER', 'FILTER'], get about() { return msg('studio-labs-grain-then-the-top-taken-off'); }, wear: (y, x) => y * 0.8 + 0.09 * Math.sin(x * 61) * Math.sin(x * 23) },
+  { id: 'disc', get label() { return msg('studio-labs-disc'); }, fx: ['CRUSHER', 'DRIVE'], get about() { return msg('studio-labs-crackle-and-a-hard-edge'); }, wear: (y, x) => Math.tanh(y * 1.6) * 0.8 + (Math.sin(x * 9.7) > 0.985 ? 0.5 : 0) },
+  { id: 'digital', get label() { return msg('studio-labs-digital'); }, fx: ['CRUSHER'], get about() { return msg('studio-labs-few-bits-the-wave-in-steps'); }, wear: (y, x) => Math.round(Math.sin(Math.floor(x * 5) / 5) * 3) / 3 * 0.85 },
+  { id: 'room', get label() { return msg('studio-labs-room'); }, fx: ['COMPRESSOR', 'FILTER'], get about() { return msg('studio-labs-pressed-level-as-from-across-a'); }, wear: y => Math.sign(y) * Math.pow(Math.abs(y), 0.55) * 0.6 },
 ];
 
 // ============================================================================
@@ -193,11 +194,11 @@ const runtime = {
     deg: 0, // (the next ball's note)
     balls: START_BALLS(),
     pendulums: [
-      { period: 2, label: '2B', deg: 0, col: '#FFB800', lastSide: 0 },
-      { period: 3, label: '3B', deg: 2, col: '#00A859', lastSide: 0 },
-      { period: 4, label: '4B', deg: 4, col: '#38BDF8', lastSide: 0 },
-      { period: 5, label: '5B', deg: 5, col: '#A78BFA', lastSide: 0 },
-      { period: 7, label: '7B', deg: 6, col: '#FF4B4B', lastSide: 0 },
+      { period: 2, deg: 0, col: '#FFB800', lastSide: 0 },
+      { period: 3, deg: 2, col: '#00A859', lastSide: 0 },
+      { period: 4, deg: 4, col: '#38BDF8', lastSide: 0 },
+      { period: 5, deg: 5, col: '#A78BFA', lastSide: 0 },
+      { period: 7, deg: 6, col: '#FF4B4B', lastSide: 0 },
     ],
   },
   garden: {
@@ -260,9 +261,9 @@ function categorizeSplStudio(sd) {
 
 function mountGallery(container, host) {
   const groups = [
-    { label: 'LABS', ids: ['drone', 'tape-table', 'videotape', 'film', 'glitch', 'radiophonic', 'tape-mountain', 'stellate-85', 'synthbook', 'west-distributor', 'model-d', 'visuals'] },
-    { label: 'PLAY STUDIOS', ids: ['buchla-100', 'chord-harp', 'graphical', 'solar', 'life', 'gravity', 'garden', 'subway', 'bandstand'] },
-    { label: 'TAPE AND RACKS', ids: ['racks'] },
+    { label: msg('studio-labs-labs'), ids: ['drone', 'tape-table', 'videotape', 'film', 'glitch', 'radiophonic', 'tape-mountain', 'stellate-85', 'synthbook', 'west-distributor', 'model-d', 'visuals'] },
+    { label: msg('studio-labs-play-studios'), ids: ['buchla-100', 'chord-harp', 'graphical', 'solar', 'life', 'gravity', 'garden', 'subway', 'bandstand'] },
+    { label: msg('studio-labs-tape-and-racks'), ids: ['racks'] },
   ];
   const sections = groups.map(grp => {
     const tiles = grp.ids.map(id => {
@@ -506,7 +507,7 @@ function mountVisualLab(container, host) {
 function shaderLab(container, host, tabs) {
   const K = LK(), v = runtime.vis; if (calm() && !v.asked) v.playing = false;
   const name = () => VISUAL_MODES.find(m => m.id === v.mode).name;
-  const say = () => { cvs.setAttribute('aria-label', name() + ', ' + v.palette.toLowerCase() + ' colours. The arrow keys move its centre'); cvs.dirty = true; };
+  const say = () => { cvs.setAttribute('aria-label', msg('studio-labs-picture-now', { name: name(), palette: v.palette.toLowerCase() })); cvs.dirty = true; };
   const cvs = K.stage({ name: '', cls: 'wide2', press: at, drag: at, move: at });
   cvs.width = SHADER_W; cvs.height = SHADER_H;
   function at(x, y) { v.px = clamp(x, 0.05, 0.95); v.py = clamp(y, 0.05, 0.95); }
@@ -516,13 +517,13 @@ function shaderLab(container, host, tabs) {
   const lit = () => play.set(v.playing ? 'PAUSE' : 'PLAY', v.playing ? 'stop' : 'play');
   const still = () => cvs.toDataURL('image/png');
   lit(); say();
-  page(container, K.bar(tabs), K.group('Picture', modes),
+  page(container, K.bar(tabs), K.group(msg('studio-labs-picture'), modes),
     K.h('div.lab-cols', null, cvs, K.h('div.lab-side', null,
-      K.bar(K.button('ADD TO VIDEO', () => host && host.sendImageToVideo && host.sendImageToVideo(still(), name()), { main: true, icon: 'pVid', title: 'Puts the picture as it is now on the video track' }), play),
-      K.group('Shape', knobs(v, [['speed', 'SPEED', 0, 100, 55], ['paramA', 'SLANT', 0, 100, 50], ['paramB', 'BEND', 0, 100, 50]], '%', say)),
-      K.group('Colours', pals),
-      K.bar(K.button('SAVE PNG', () => { const link = document.createElement('a'); link.download = 'stellate-' + v.mode + '.png'; link.href = still(); link.click(); }, { icon: 'export' }),
-        cvs.requestFullscreen && K.button('FULL SCREEN', () => cvs.requestFullscreen().catch(() => {}), { icon: 'full' })))));
+      K.bar(K.button(msg('studio-labs-add-to-video'), () => host && host.sendImageToVideo && host.sendImageToVideo(still(), name()), { main: true, icon: 'pVid', title: msg('studio-labs-puts-the-picture-as-it-is') }), play),
+      K.group(msg('studio-labs-shape'), knobs(v, [['speed', 'SPEED', 0, 100, 55], ['paramA', 'SLANT', 0, 100, 50], ['paramB', 'BEND', 0, 100, 50]], '%', say)),
+      K.group(msg('studio-labs-colours'), pals),
+      K.bar(K.button(msg('studio-labs-save-png'), () => { const link = document.createElement('a'); link.download = 'stellate-' + v.mode + '.png'; link.href = still(); link.click(); }, { icon: 'export' }),
+        cvs.requestFullscreen && K.button(msg('studio-labs-full-screen'), () => cvs.requestFullscreen().catch(() => {}), { icon: 'full' })))));
   const g = cvs.getContext('2d'); let small = 0;
   run('visuals', cvs, () => v.playing, dt => { v.t += dt * 60 * (0.015 + (v.speed / 100) * 0.055); }, t => {
     renderShaderFrame(g, SHADER_W, SHADER_H, v);
@@ -540,23 +541,23 @@ function paintLab(container, host, tabs) {
   const line = (x, y) => { const to = cell(x, y), from = last || to, n = Math.max(1, Math.abs(to[0] - from[0]), Math.abs(to[1] - from[1])); for (let i = 0; i <= n; ++i) dab(Math.round(from[0] + (to[0] - from[0]) * i / n), Math.round(from[1] + (to[1] - from[1]) * i / n)); last = to; };
   const cvs = K.stage({ name: 'Painting, 32 by 20. The arrow keys move, Space paints', grid: [W, H], press: (x, y) => { keep(); last = null; line(x, y); }, drag: line, up: () => { last = null; },
     key: (x, y) => { keep(); const [cx, cy] = cell(x, y); dab(cx, cy); root.S88Kit.announce((v.paintTool === 'erase' ? 'cleared' : colour()) + ', column ' + (cx + 1) + ', row ' + (cy + 1)); } });
-  const back = K.button('UNDO', () => { const was = v.paintPast.pop(); if (was) v.paintGrid = was; back.disabled = !v.paintPast.length; cvs.dirty = true; }, { icon: 'undo', name: 'Undo the last stroke' }); back.disabled = !v.paintPast.length;
+  const back = K.button(msg('studio-labs-undo'), () => { const was = v.paintPast.pop(); if (was) v.paintGrid = was; back.disabled = !v.paintPast.length; cvs.dirty = true; }, { icon: 'undo', name: 'Undo the last stroke' }); back.disabled = !v.paintPast.length;
   const all = c => { keep(); v.paintGrid = v.paintGrid.map(() => c); cvs.dirty = true; };
   const sheet = () => { const s = Object.assign(document.createElement('canvas'), { width: W * 16, height: H * 16 }); draw(s.getContext('2d'), s.width, s.height); return s.toDataURL('image/png'); };
   const draw = (g, w, h) => { g.fillStyle = '#0E141A'; g.fillRect(0, 0, w, h); v.paintGrid.forEach((c, i) => { if (!c) return; const x = i % W, y = Math.floor(i / W); g.fillStyle = c; g.fillRect(Math.floor(x * w / W), Math.floor(y * h / H), Math.ceil(w / W) + 1, Math.ceil(h / H) + 1); }); };
   const lean = () => { cvs.style.transform = v.dveRx || v.dveRy || v.dveRz ? `perspective(900px) rotateX(${v.dveRx}deg) rotateY(${v.dveRy}deg) rotateZ(${v.dveRz}deg) scale(0.86)` : ''; };
-  const swatches = K.h('div.vl-swatches.k-rove', { role: 'radiogroup', 'aria-label': 'Colour' });
+  const swatches = K.h('div.vl-swatches.k-rove', { role: 'radiogroup', 'aria-label': msg('studio-labs-colour') });
   const chosen = () => swatches.querySelectorAll('button').forEach(b => { const is = b.dataset.v === v.paintCol; b.classList.toggle('active', is); b.setAttribute('aria-checked', String(is)); b.tabIndex = is ? 0 : -1; });
   for (const [n, c] of PAINT_COLORS) swatches.append(K.h('button.vl-sw', { role: 'radio', 'aria-label': n, title: n, 'data-v': c, style: { '--c': c }, onclick: () => { v.paintCol = c; chosen(); } }));
   chosen(); lean();
   let tilt = null; const tiltKnobs = () => knobs(v, [['dveRx', 'TILT', -45, 45, 0], ['dveRy', 'TURN', -45, 45, 0], ['dveRz', 'ROLL', -45, 45, 0]], '°', lean);
   tilt = tiltKnobs();
   page(container, K.bar(tabs), K.h('div.lab-cols', null, K.h('div.vl-sheet', null, cvs), K.h('div.lab-side', null,
-    K.bar(K.button('ADD TO VIDEO', () => host && host.sendImageToVideo && host.sendImageToVideo(sheet(), 'PAINT FRAME', { rx: v.dveRx, ry: v.dveRy, rz: v.dveRz }), { main: true, icon: 'pVid', title: 'Puts the painting on the video track' })),
-    K.group('Brush', K.seg('Brush', [['draw', 'DRAW', 'pencil'], ['mirror', 'MIRROR', 'flip', 'Paints both halves at once'], ['erase', 'ERASE', 'eraser']], v.paintTool, id => { v.paintTool = id; })),
-    K.group('Colour', swatches),
-    K.group('Whole picture', back, K.button('FILL', () => all(v.paintCol), { icon: 'fill' }), K.button('CLEAR', () => all(''), { icon: 'trash' })),
-    K.more('TILT', [tilt, K.button('STRAIGHTEN', () => { v.dveRx = v.dveRy = v.dveRz = 0; lean(); const next = tiltKnobs(); tilt.replaceWith(next); tilt = next; })], { open: v.tiltOpen, toggle: x => { v.tiltOpen = x; } }))));
+    K.bar(K.button(msg('studio-labs-add-to-video'), () => host && host.sendImageToVideo && host.sendImageToVideo(sheet(), 'PAINT FRAME', { rx: v.dveRx, ry: v.dveRy, rz: v.dveRz }), { main: true, icon: 'pVid', title: msg('studio-labs-puts-the-painting-on-the-video') })),
+    K.group(msg('studio-labs-brush'), K.seg('Brush', [['draw', 'DRAW', 'pencil'], ['mirror', 'MIRROR', 'flip', 'Paints both halves at once'], ['erase', 'ERASE', 'eraser']], v.paintTool, id => { v.paintTool = id; })),
+    K.group(msg('studio-labs-colour'), swatches),
+    K.group(msg('studio-labs-whole-picture'), back, K.button(msg('studio-labs-fill'), () => all(v.paintCol), { icon: 'fill' }), K.button(msg('studio-labs-clear'), () => all(''), { icon: 'trash' })),
+    K.more('TILT', [tilt, K.button(msg('studio-labs-straighten'), () => { v.dveRx = v.dveRy = v.dveRz = 0; lean(); const next = tiltKnobs(); tilt.replaceWith(next); tilt = next; })], { open: v.tiltOpen, toggle: x => { v.tiltOpen = x; } }))));
   run('visuals', cvs, () => false, () => {}, () => {
     const f = K.fit(cvs); if (!f) return; const { g, w, h } = f; draw(g, w, h);
     g.strokeStyle = 'rgba(255,255,255,0.1)'; g.lineWidth = 1; g.beginPath(); for (let x = 1; x < W; ++x) { g.moveTo(Math.round(x * w / W) + 0.5, 0); g.lineTo(Math.round(x * w / W) + 0.5, h); } for (let y = 1; y < H; ++y) { g.moveTo(0, Math.round(y * h / H) + 0.5); g.lineTo(w, Math.round(y * h / H) + 0.5); } g.stroke();
@@ -577,12 +578,12 @@ function scriptLab(container, host, tabs) {
   const K = LK(), v = runtime.vis, pics = (host && host.getPictures ? host.getPictures() : []) || [], list = K.h('div.vl-pics'), none = K.h('p.lab-say', { role: 'status' });
   const look = new root.IntersectionObserver(seen => seen.forEach(e => { if (!e.isIntersecting) return; look.unobserve(e.target); const card = e.target; readScript(card._pic).then(s => { root.S88Icons.draw(card.querySelector('.k-ico'), s.icon, 26); card.querySelector('.vl-strip').append(...s.colours.map(c => K.h('i', { style: { background: c } }))); }); }));
   const cards = pics.map(p => { const name = p.name || p.id, card = K.h('div.vl-pic', null,
-    K.h('button.vl-watch', { title: p.about, 'aria-label': 'Watch ' + name, onclick: () => host.addPictureScene && host.addPictureScene(p.id, name) }, K.icon('pVid', 26), K.h('span', null, name, K.h('span.vl-strip', { 'aria-hidden': 'true' }))),
-    K.h('button.vl-code', { title: 'Open its script', 'aria-label': 'Open the script of ' + name, onclick: () => host.openInIde && host.openInIde(p.path || 'spl/pictures/' + p.id + '.spl', name, 'pictures') }, K.icon('newdoc', 16)));
+    K.h('button.vl-watch', { title: p.about, 'aria-label': msg('studio-labs-watch', { name }), onclick: () => host.addPictureScene && host.addPictureScene(p.id, name) }, K.icon('pVid', 26), K.h('span', null, name, K.h('span.vl-strip', { 'aria-hidden': 'true' }))),
+    K.h('button.vl-code', { title: msg('studio-labs-open-its-script'), 'aria-label': msg('studio-labs-open-the-script-of', { name }), onclick: () => host.openInIde && host.openInIde(p.path || 'spl/pictures/' + p.id + '.spl', name, 'pictures') }, K.icon('newdoc', 16)));
     card._pic = p; look.observe(card); return card; });
-  const filter = () => { const q = v.picFilter.trim().toLowerCase(); let n = 0; for (const c of cards) { c.hidden = !!q && !((c._pic.name || '') + ' ' + c._pic.id + ' ' + (c._pic.about || '')).toLowerCase().includes(q); if (!c.hidden) ++n; } none.textContent = !pics.length ? 'Reading the list of pictures.' : n ? '' : 'No picture has that in its name.'; };
+  const filter = () => { const q = v.picFilter.trim().toLowerCase(); let n = 0; for (const c of cards) { c.hidden = !!q && !((c._pic.name || '') + ' ' + c._pic.id + ' ' + (c._pic.about || '')).toLowerCase().includes(q); if (!c.hidden) ++n; } none.textContent = !pics.length ? msg('studio-labs-reading-the-list-of-pictures') : n ? '' : msg('studio-labs-no-picture-has-that-in-its'); };
   list.append(...cards);
-  page(container, K.bar(tabs, K.h('input.vl-find', { type: 'search', value: v.picFilter, placeholder: 'Find a picture', 'aria-label': 'Find a picture', oninput: e => { v.picFilter = e.target.value; filter(); } })), none, list);
+  page(container, K.bar(tabs, K.h('input.vl-find', { type: 'search', value: v.picFilter, placeholder: msg('studio-labs-find-a-picture'), 'aria-label': msg('studio-labs-find-a-picture'), oninput: e => { v.picFilter = e.target.value; filter(); } })), none, list);
   filter();
   if (!pics.length) { let tries = 0; const wait = () => { if (!list.isConnected || ++tries > 20) return; if ((host.getPictures ? host.getPictures() : []).length) mountVisualLab(container, host); else runtime.timers.push(setTimeout(wait, 500)); }; runtime.timers.push(setTimeout(wait, 300)); }
 }
@@ -595,24 +596,24 @@ const melodic = host => (host && host.melodicTrack ? host.melodicTrack() : 0);
 
 function mountSolar(container, host) {
   const K = LK(), s = runtime.solar, ch = () => SOLAR_CHORDS[s.chordIdx % 4];
-  const say = () => { cvs.setAttribute('aria-label', 'Rings round the chord ' + ch().name + ': ' + s.planets.map(p => p.name.toLowerCase() + (p.muted ? ' off' : ' ' + p.hits + ' notes in ' + p.steps)).join(', ') + '. Space changes the chord'); cvs.dirty = true; };
+  const say = () => { cvs.setAttribute('aria-label', msg('studio-labs-rings', { chord: ch().name, rings: root.S88L10n.list(s.planets.map(p => (p.muted ? msg('studio-labs-ring-off', { name: p.name.toLowerCase() }) : msg('studio-labs-ring', { name: p.name.toLowerCase(), hits: p.hits, steps: p.steps }))), { type: 'unit' }) })); cvs.dirty = true; };
   const chord = (i, tell) => { s.chordIdx = i % 4; chords.set(s.chordIdx); say(); if (host && host.playNote) ch().semis.forEach(sm => host.playNote(melodic(host), 60 + sm, 380, 90)); if (tell) root.S88Kit.announce('Chord ' + ch().name); };
   const chords = K.seg('Chord', SOLAR_CHORDS.map((c, i) => [i, c.name, '', c.label]), s.chordIdx % 4, i => chord(i));
   const cvs = K.stage({ name: '', cursor: false, press: (x, y) => { const w = cvs.clientWidth, h = cvs.clientHeight; if (Math.hypot((x - 0.5) * w, (y - 0.5) * h) < 34) chord(s.chordIdx + 1, true); }, key: () => chord(s.chordIdx + 1, true) });
   const play = K.button('', () => { s.playing = !s.playing; lit(); }, { main: true }), lit = () => play.set(s.playing ? 'STOP RINGS' : 'PLAY RINGS', s.playing ? 'stop' : 'play', s.playing);
   const rows = s.planets.map(p => {
-    const name = p.name.toLowerCase(), on = K.h('button.p-btn', { title: 'Silences it, or lets it play', 'aria-pressed': String(!p.muted), onclick: () => { p.muted = !p.muted; on.setAttribute('aria-pressed', String(!p.muted)); say(); } }, K.h('span.lab-dot', { style: { '--c': p.col } }), p.name);
+    const name = p.name.toLowerCase(), on = K.h('button.p-btn', { title: msg('studio-labs-silences-it-or-lets-it-play'), 'aria-pressed': String(!p.muted), onclick: () => { p.muted = !p.muted; on.setAttribute('aria-pressed', String(!p.muted)); say(); } }, K.h('span.lab-dot', { style: { '--c': p.col } }), p.name);
     const hits = K.stepper(name + ' notes', p.hits, 1, p.steps, n => { p.hits = n; say(); }), steps = K.stepper(name + ' steps', p.steps, 4, 16, n => { p.steps = n; p.hits = Math.min(p.hits, n); hits.set(p.hits, n); say(); });
-    return { el: K.h('div.lab-sol-row', null, on, K.group('Notes', hits), K.group('In steps', steps)), set: () => { steps.set(p.steps); hits.set(p.hits, p.steps); } };
+    return { el: K.h('div.lab-sol-row', null, on, K.group(msg('studio-labs-notes'), hits), K.group(msg('studio-labs-in-steps'), steps)), set: () => { steps.set(p.steps); hits.set(p.hits, p.steps); } };
   });
   lit(); say();
   page(container, K.bar(play,
-    K.button('SHUFFLE', () => { s.planets.forEach(p => { p.steps = 4 + Math.floor(Math.random() * 13); p.hits = 1 + Math.floor(Math.random() * Math.min(8, p.steps)); }); rows.forEach(r => r.set()); say(); }, { icon: 'random', title: 'Every ring another count' }),
-    K.button('KEEP IN SONG', () => {
+    K.button(msg('studio-labs-shuffle'), () => { s.planets.forEach(p => { p.steps = 4 + Math.floor(Math.random() * 13); p.hits = 1 + Math.floor(Math.random() * Math.min(8, p.steps)); }); rows.forEach(r => r.set()); say(); }, { icon: 'random', title: msg('studio-labs-every-ring-another-count') }),
+    K.button(msg('studio-labs-keep-in-song'), () => {
       const notes = s.planets.filter(p => !p.isDrum && !p.muted).flatMap(p => euclidSteps(p.hits, p.steps, 0).map(st => ({ s: Math.round((st / p.steps) * 16) % 16, n: 60 + p.noteOff + ch().semis[st % 3], l: 2, v: 98 })));
       if (host && host.commitNotes) host.commitNotes('SOLAR ' + ch().label, notes.filter((n, i) => notes.findIndex(m => m.s === n.s && m.n === n.n) === i), 16);
-    }, { icon: 'down', title: 'Adds the bass, keys and lead to the song as a pattern' })),
-    K.h('div.lab-cols', null, cvs, K.h('div.lab-side', null, K.group('Chord', chords), K.h('div.lab-sol-rows', null, ...rows.map(r => r.el)))));
+    }, { icon: 'down', title: msg('studio-labs-adds-the-bass-keys-and-lead') })),
+    K.h('div.lab-cols', null, cvs, K.h('div.lab-side', null, K.group(msg('studio-labs-chord'), chords), K.h('div.lab-sol-rows', null, ...rows.map(r => r.el)))));
   run('solar', cvs, () => s.playing, dt => {
     s.angle += dt * 1.5;
     s.planets.forEach(p => {
@@ -649,15 +650,15 @@ function fall(b, n = 1) {
 function mountGravity(container, host) {
   const K = LK(), g = runtime.gravity, arena = g.sub === 'arena', MOST = 12, name = d => K.noteName(degree(d)).replace(/\d/, '');
   const tabs = K.seg('Kind', [['arena', 'BALLS'], ['pendulum', 'PENDULUMS']], g.sub, id => { g.sub = id; mountGravity(container, host); container.querySelector('.lab-bar [aria-checked=true]').focus({ preventScroll: true }); });
-  const say = () => { cvs.setAttribute('aria-label', arena ? g.balls.length + ' balls, playing ' + g.balls.map(b => name(b.deg)).join(', ') + '. The arrow keys move, Space drops one' : 'Pendulums: ' + g.pendulums.map(p => p.period + ' beats plays ' + name(p.deg) + (p.off ? ', off' : '')).join(', ')); if (arena) { count.textContent = g.balls.length + ' of ' + MOST; add.disabled = g.balls.length >= MOST; } cvs.dirty = true; };
+  const say = () => { cvs.setAttribute('aria-label', arena ? msg('studio-labs-balls-playing', { count: g.balls.length, notes: root.S88L10n.list(g.balls.map(b => name(b.deg)), { type: 'unit' }) }) : msg('studio-labs-pendulums', { list: root.S88L10n.list(g.pendulums.map(p => (p.off ? msg('studio-labs-pendulum-off', { count: p.period, note: name(p.deg) }) : msg('studio-labs-pendulum', { count: p.period, note: name(p.deg) }))), { type: 'unit' }) })); if (arena) { count.textContent = msg('studio-labs-balls-of', { count: g.balls.length, most: MOST }); add.disabled = g.balls.length >= MOST; } cvs.dirty = true; };
   const drop = (x, y, tell) => { if (g.balls.length >= MOST) return; g.balls.push({ x, y, vx: (Math.random() - 0.5) * 0.7, vy: -0.35 - Math.random() * 0.3, deg: g.deg }); say(); if (tell) root.S88Kit.announce('Ball ' + name(g.deg) + ', ' + g.balls.length + ' of ' + MOST); };
-  const cvs = K.stage({ name: '', cursor: arena, press: arena ? (x, y) => drop(x, y) : null, key: arena ? (x, y) => drop(x, y, true) : null }), count = K.h('span.lab-say'), add = K.button('ADD BALL', () => drop(0.2 + Math.random() * 0.6, 0.25), { icon: 'plus' });
+  const cvs = K.stage({ name: '', cursor: arena, press: arena ? (x, y) => drop(x, y) : null, key: arena ? (x, y) => drop(x, y, true) : null }), count = K.h('span.lab-say'), add = K.button(msg('studio-labs-add-ball'), () => drop(0.2 + Math.random() * 0.6, 0.25), { icon: 'plus' });
   const what = arena ? 'BALLS' : 'PENDULUMS', play = K.button('', () => { g.playing = !g.playing; lit(); }, { main: true }), lit = () => play.set((g.playing ? 'STOP ' : 'PLAY ') + what, g.playing ? 'stop' : 'play', g.playing);
-  const reset = K.button('START OVER', () => { if (arena) g.balls = START_BALLS(); g.t = 0; say(); }, { icon: 'left' });
+  const reset = K.button(msg('studio-labs-start-over'), () => { if (arena) g.balls = START_BALLS(); g.t = 0; say(); }, { icon: 'left' });
   lit(); say();
   page(container, K.bar(play, reset, K.h('span.lab-gap'), tabs), cvs,
-    arena ? K.h('div.lab-bar.low', null, K.group('Next ball', K.seg('Next ball', MAJOR_SCALE.map((_, d) => [d, name(d)]), g.deg, d => { g.deg = d; })), add, count)
-      : K.group('Which swing', ...g.pendulums.map(p => { const b = K.h('button.p-btn', { 'aria-pressed': String(!p.off), title: p.period + ' beats there and back', onclick: () => { p.off = !p.off; b.setAttribute('aria-pressed', String(!p.off)); say(); } }, K.h('span.lab-dot', { style: { '--c': p.col } }), p.period + ' BEATS, ' + name(p.deg)); return b; })));
+    arena ? K.h('div.lab-bar.low', null, K.group(msg('studio-labs-next-ball'), K.seg('Next ball', MAJOR_SCALE.map((_, d) => [d, name(d)]), g.deg, d => { g.deg = d; })), add, count)
+      : K.group(msg('studio-labs-which-swing'), ...g.pendulums.map(p => { const b = K.h('button.p-btn', { 'aria-pressed': String(!p.off), title: msg('studio-labs-beats-there-and-back', { count: p.period }), onclick: () => { p.off = !p.off; b.setAttribute('aria-pressed', String(!p.off)); say(); } }, K.h('span.lab-dot', { style: { '--c': p.col } }), msg('studio-labs-beats-and-note', { count: p.period, note: name(p.deg) })); return b; })));
   run('gravity', cvs, () => g.playing, dt => {
     const note = (d, ms, vel) => host && host.playNote && host.playNote(melodic(host), degree(d), ms, vel);
     if (arena) g.balls.forEach(b => { if (fall(b, dt * 60)) { b.hit = performance.now(); note(b.deg, 180, 82); } });
@@ -709,7 +710,7 @@ function mountGarden(container, host) {
   if (gd.sub === 'pocket') { harp(container, host, tabs); return; }
   const MOST = 24, W = () => WEATHER[gd.weather], sound = it => { it.lastHit = Date.now(); if (host && host.playNote) host.playNote(melodic(host), gardenNote(it) + W().up, W().ring, 82); };
   const near = (x, y) => gd.items.findIndex(it => Math.hypot((it.x - x) * cvs.clientWidth, (it.y - y) * cvs.clientHeight) < 20);
-  const say = () => { cvs.setAttribute('aria-label', 'Garden, ' + gd.weather.toLowerCase() + '. ' + (gd.items.length ? gd.items.map(it => it.kind + ' ' + K.noteName(gardenNote(it))).join(', ') : 'Nothing planted') + '. The arrow keys move, Space plants'); clear.disabled = !gd.items.length; cvs.dirty = true; };
+  const say = () => { cvs.setAttribute('aria-label', (gd.items.length ? msg('studio-labs-garden', { weather: gd.weather.toLowerCase(), plants: root.S88L10n.list(gd.items.map(it => msg('studio-labs-garden-plant', { kind: it.kind, note: K.noteName(gardenNote(it)) })), { type: 'unit' }) }) : msg('studio-labs-garden-empty', { weather: gd.weather.toLowerCase() }))); clear.disabled = !gd.items.length; cvs.dirty = true; };
   const act = (x, y, tell) => {
     const i = near(x, y); let what = '';
     if (gd.tool === 'dig') { if (i >= 0) { what = 'Dug up ' + K.noteName(gardenNote(gd.items[i])); gd.items.splice(i, 1); } }
@@ -719,11 +720,11 @@ function mountGarden(container, host) {
   };
   const cvs = K.stage({ name: '', grid: [24, 14], press: (x, y) => act(x, y), key: (x, y) => act(x, y, true) });
   const play = K.button('', () => { gd.playing = !gd.playing; lit(); }, { main: true }), lit = () => play.set(gd.playing ? 'STOP GARDEN' : 'PLAY GARDEN', gd.playing ? 'stop' : 'play', gd.playing);
-  const clear = K.button('CLEAR', () => { gd.items = []; say(); }, { icon: 'trash' });
+  const clear = K.button(msg('studio-labs-clear'), () => { gd.items = []; say(); }, { icon: 'trash' });
   const weather = K.picker('Weather', Object.keys(WEATHER).map(k => ({ id: k, name: k, paint: (g, w, h) => { gardenGround(g, w, h, k); for (let i = 0; i < WEATHER[k].flies; ++i) { g.fillStyle = '#FFB800'; g.strokeStyle = '#111'; g.lineWidth = 1; g.beginPath(); g.arc(w * (0.12 + i * 0.15), h * (0.35 + 0.22 * (i % 2)), 3.5, 0, 7); g.fill(); g.stroke(); } } })), gd.weather, k => { gd.weather = k; say(); });
-  lit(); say(); const sky = K.group('Weather', weather); sky.classList.add('full');
+  lit(); say(); const sky = K.group(msg('studio-labs-weather'), weather); sky.classList.add('full');
   page(container, K.bar(play, K.h('span.lab-gap'), tabs), cvs,
-    K.h('div.lab-cols', null, sky, K.group('Tool', K.seg('Tool', [['stone', 'STONE', '', 'Plants a high note'], ['reed', 'REED', '', 'Plants a low note'], ['dig', 'DIG UP', '', 'Takes one out']], gd.tool, t => { gd.tool = t; }), clear)));
+    K.h('div.lab-cols', null, sky, K.group(msg('studio-labs-tool'), K.seg('Tool', [['stone', 'STONE', '', 'Plants a high note'], ['reed', 'REED', '', 'Plants a low note'], ['dig', 'DIG UP', '', 'Takes one out']], gd.tool, t => { gd.tool = t; }), clear)));
   run('garden', cvs, () => gd.playing, dt => {
     gd.flies.slice(0, W().flies).forEach(f => {
       f.x += f.vx * 0.9 * dt * W().speed; f.y += f.vy * 0.9 * dt * W().speed; if (f.x < 0.03 || f.x > 0.97) { f.vx *= -1; f.x = clamp(f.x, 0.03, 0.97); } if (f.y < 0.05 || f.y > 0.95) { f.vy *= -1; f.y = clamp(f.y, 0.05, 0.95); }
@@ -745,16 +746,16 @@ function harp(container, host, tabs) {
   const K = LK(), flash = b => { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 180); };
   // pressed: the note at once; the keyboard's press comes as a click with no pointer before it
   const pressed = (b, act) => { b.addEventListener('pointerdown', e => { if (!e.button) act(); }); b.addEventListener('click', e => { if (!e.detail) act(); }); };
-  const strings = K.h('div.lab-harp.k-rove', { role: 'toolbar', 'aria-label': 'Harp strings' }); let over = null;
+  const strings = K.h('div.lab-harp.k-rove', { role: 'toolbar', 'aria-label': msg('studio-labs-harp-strings') }); let over = null;
   for (let i = 0; i < 8; ++i) {
-    const n = 60 + MAJOR_SCALE[i % 7] + (i >= 7 ? 12 : 0), b = K.h('button.lab-harp-str', { 'aria-label': 'String ' + K.noteName(n), style: { '--l': (82 - i * 6) + '%', '--w': (4 - i * 0.35).toFixed(1) + 'px' } }, K.h('span', null, K.noteName(n)));
+    const n = 60 + MAJOR_SCALE[i % 7] + (i >= 7 ? 12 : 0), b = K.h('button.lab-harp-str', { 'aria-label': msg('studio-labs-string', { note: K.noteName(n) }), style: { '--l': (82 - i * 6) + '%', '--w': (4 - i * 0.35).toFixed(1) + 'px' } }, K.h('span', null, K.noteName(n)));
     b._pluck = () => { flash(b); if (host && host.playNote) host.playNote(melodic(host), n, 420, 96); }; b.addEventListener('click', e => { if (!e.detail) b._pluck(); }); strings.append(b);
   }
   const under = e => { const el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest('.lab-harp-str'); if (b !== over) { over = b; if (b && b._pluck) b._pluck(); } };
   strings.addEventListener('pointerdown', e => { if (e.button) return; strings.setPointerCapture(e.pointerId); over = null; under(e); });
   strings.addEventListener('pointermove', e => { if (strings.hasPointerCapture(e.pointerId)) under(e); });
-  const chords = K.h('div.lab-chords.k-rove', { role: 'toolbar', 'aria-label': 'Chords' }, POCKET_CHORDS.map(([name, , notes, col]) => { const b = K.h('button.lab-chord', { style: { '--c': col } }, name, K.h('small', null, notes.map(n => K.noteName(n).replace(/\d/, '')).join(' '))); pressed(b, () => { flash(b); notes.forEach(n => host && host.playNote && host.playNote(melodic(host), n, 520, 92)); }); return b; }));
-  page(container, K.bar(K.h('span.lab-say', null, 'Drag across the strings to strum.'), K.h('span.lab-gap'), tabs), strings, chords);
+  const chords = K.h('div.lab-chords.k-rove', { role: 'toolbar', 'aria-label': msg('studio-labs-chords') }, POCKET_CHORDS.map(([name, , notes, col]) => { const b = K.h('button.lab-chord', { style: { '--c': col } }, name, K.h('small', null, notes.map(n => K.noteName(n).replace(/\d/, '')).join(' '))); pressed(b, () => { flash(b); notes.forEach(n => host && host.playNote && host.playNote(melodic(host), n, 520, 92)); }); return b; }));
+  page(container, K.bar(K.h('span.lab-say', null, msg('studio-labs-drag-across-the-strings-to-strum')), K.h('span.lab-gap'), tabs), strings, chords);
 }
 
 // ============================================================================
@@ -766,12 +767,12 @@ function mountSubway(container, host) {
   const make = (tag, attrs, ...kids) => { const el = document.createElementNS(NS, tag); for (const [k, x] of Object.entries(attrs)) el.setAttribute(k, x); el.append(...kids); return el; };
   const sound = id => { if (host && host.playNote) chordOf(station(id)).notes.forEach(n => host.playNote(melodic(host), n, 520, 88)); };
   let narrow = null, map = null, riding = -1;
-  const path = K.h('ol.lab-route', { 'aria-label': 'Route' }), play = K.button('', ride, { main: true });
+  const path = K.h('ol.lab-route', { 'aria-label': msg('studio-labs-route') }), play = K.button('', ride, { main: true });
   const lit = () => play.set(riding < 0 ? 'PLAY ROUTE' : 'STOP ROUTE', riding < 0 ? 'play' : 'stop', riding >= 0);
   const draw = () => {
     lit(); play.disabled = back.disabled = clear.disabled = keep.disabled = !sw.route.length;
     path.replaceChildren(...sw.route.map((id, i) => K.h('li' + (i === riding ? '.now' : ''), null, label(id))));
-    if (!sw.route.length) path.append(K.h('span.lab-say', null, 'Press a station to begin a route.'));
+    if (!sw.route.length) path.append(K.h('span.lab-say', null, msg('studio-labs-press-a-station-to-begin-a')));
     const col = (SUBWAY_LINES.find(l => l.id === sw.line) || { col: '#FFB800' }).col; map.style.setProperty('--sel', col); map.style.setProperty('--sel-ink', col === '#1D5BFF' ? '#fff' : '#111');
     map.querySelectorAll('.lab-sub-node').forEach(n => { const id = Number(n.dataset.subId); n.classList.toggle('on', sw.route.includes(id)); n.classList.toggle('now', riding >= 0 && sw.route[riding] === id); });
     map.querySelectorAll('polyline').forEach(p => { const on = p.dataset.line === sw.line; p.setAttribute('stroke-width', on ? 9 : 4); p.setAttribute('opacity', on ? 1 : 0.45); });
@@ -779,12 +780,12 @@ function mountSubway(container, host) {
   function halt() { for (const t of runtime.timers) clearTimeout(t); runtime.timers = []; riding = -1; }
   function ride() { if (riding >= 0) { halt(); draw(); return; } const go = i => { if (!path.isConnected) return; if (i >= sw.route.length) { halt(); draw(); return; } riding = i; sound(sw.route[i]); draw(); runtime.timers = [setTimeout(() => go(i + 1), 560)]; }; go(0); }
   const visit = id => { halt(); sw.route.push(id); if (sw.route.length > MOST) sw.route.shift(); sw.line = ''; lines.set(''); sound(id); draw(); root.S88Kit.announce('Route ' + sw.route.map(label).join(', ')); };
-  const back = K.button('BACK ONE', () => { halt(); sw.route.pop(); draw(); }, { icon: 'left' }), clear = K.button('CLEAR', () => { halt(); sw.route = []; sw.line = ''; lines.set(''); draw(); }, { icon: 'trash' });
-  const keep = K.button('KEEP IN SONG', () => { const n = sw.route.length, l = Math.min(16, Math.floor(64 / n / 4) * 4); if (n && host && host.commitNotes) host.commitNotes('ROUTE', sw.route.flatMap((id, i) => chordOf(station(id)).notes.map(p => ({ s: i * l, n: p, l, v: 92 }))), n * l); }, { icon: 'down', title: 'Adds the route to the song as a pattern of chords' });
+  const back = K.button(msg('studio-labs-back-one'), () => { halt(); sw.route.pop(); draw(); }, { icon: 'left' }), clear = K.button(msg('studio-labs-clear'), () => { halt(); sw.route = []; sw.line = ''; lines.set(''); draw(); }, { icon: 'trash' });
+  const keep = K.button(msg('studio-labs-keep-in-song'), () => { const n = sw.route.length, l = Math.min(16, Math.floor(64 / n / 4) * 4); if (n && host && host.commitNotes) host.commitNotes('ROUTE', sw.route.flatMap((id, i) => chordOf(station(id)).notes.map(p => ({ s: i * l, n: p, l, v: 92 }))), n * l); }, { icon: 'down', title: msg('studio-labs-adds-the-route-to-the-song') });
   const lines = K.picker('Line', SUBWAY_LINES.map(l => ({ id: l.id, name: l.label, tip: l.stops.map(label).join(', '), paint: (g, w, h) => { const c = K.ink(); g.fillStyle = l.col; g.fillRect(8, h / 2 - 3, w - 16, 6); g.font = '700 10px ' + MONO; g.textAlign = 'center'; l.stops.forEach((id, i) => { const x = 20 + i * (w - 40) / 3; g.fillStyle = c.surf; g.strokeStyle = c.ink; g.lineWidth = 1.5; g.beginPath(); g.arc(x, h / 2, 5, 0, 7); g.fill(); g.stroke(); g.fillStyle = c.ink; g.fillText(label(id), x, h / 2 - 11); }); } })), sw.line, id => { halt(); sw.line = id; sw.route = SUBWAY_LINES.find(l => l.id === id).stops.slice(); draw(); });
   const build = () => { // (a phone's map stands on end, its names big enough to read)
     const W = narrow ? 400 : 860, H = narrow ? 560 : 380, xy = s => (narrow ? [(s.y - 0.2) / 0.6 * 0.72 * W + 0.14 * W, (s.x - 0.16) / 0.66 * 0.8 * H + 0.09 * H] : [s.x * W, s.y * H - 6]);
-    const next = make('svg', { viewBox: `0 0 ${W} ${H}`, class: 'lab-sub-map', role: 'group', 'aria-label': 'Stations' });
+    const next = make('svg', { viewBox: `0 0 ${W} ${H}`, class: 'lab-sub-map', role: 'group', 'aria-label': msg('studio-labs-stations') });
     for (const l of SUBWAY_LINES) next.append(make('polyline', { points: l.stops.map(id => xy(station(id)).join()).join(' '), fill: 'none', stroke: l.col, 'stroke-linejoin': 'round', 'data-line': l.id }));
     for (const s of SUBWAY_STATIONS) {
       const [x, y] = xy(s), t = (dy, size, cls, text) => { const e = make('text', { x, y: y + dy, 'font-size': size, class: cls }); e.textContent = text; return e; }, name = s.name[0] + s.name.slice(1).toLowerCase();
@@ -793,7 +794,7 @@ function mountSubway(container, host) {
     }
     if (map) map.replaceWith(next); map = next; draw();
   };
-  const stop = K.group('Line', lines); stop.classList.add('full');
+  const stop = K.group(msg('studio-labs-line'), lines); stop.classList.add('full');
   const size = () => { const n = container.clientWidth < 560; if (n !== narrow) { narrow = n; build(); } }; size();
   page(container, K.bar(play, keep, back, clear), stop, path, map);
   const watch = new root.ResizeObserver(() => { if (!path.isConnected) watch.disconnect(); else size(); }); watch.observe(container);
@@ -806,13 +807,13 @@ const PLAYER_COLS = ['#ff6633', '#ffbb22', '#99dd44', '#33ccbb', '#55aaff', '#88
 const panName = p => (p ? (p < 0 ? 'L' : 'R') + Math.abs(p) : 'C');
 function mountBandstand(container, host) {
   const K = LK(), song = () => (host && host.getSong ? host.getSong() : null), tracks = () => { const s = song(); return s && Array.isArray(s.tracks) ? s.tracks : []; };
-  if (!tracks().length) { page(container, K.h('div.k-empty', null, K.icon('speaker', 32), K.h('p.k-empty-txt', null, 'Each track stands here once the song has one.'))); return; }
-  const floor = K.h('canvas.lab-band-floor', { 'aria-hidden': 'true' }), room = K.h('div.lab-band', { id: 'st-bs-stage', role: 'group', 'aria-label': 'Stage. The arrow keys move a player: across for pan, up for quieter' }, floor); let told = 0; const players = [];
+  if (!tracks().length) { page(container, K.h('div.k-empty', null, K.icon('speaker', 32), K.h('p.k-empty-txt', null, msg('studio-labs-each-track-stands-here-once-the')))); return; }
+  const floor = K.h('canvas.lab-band-floor', { 'aria-hidden': 'true' }), room = K.h('div.lab-band', { id: 'st-bs-stage', role: 'group', 'aria-label': msg('studio-labs-stage-the-arrow-keys-move-a') }, floor); let told = 0; const players = [];
   const seal = () => { if (root.S88Doc && root.S88Doc.seal) root.S88Doc.seal(); };
   tracks().forEach((tr, i) => {
-    const name = String(tr.name || 'T' + (i + 1)), read = K.h('small'), el = K.h('div.lab-band-p' + (tr.mute ? '.is-muted' : ''), { tabindex: 0, role: 'button', 'aria-roledescription': 'player', 'data-bs-t': i, style: { '--c': PLAYER_COLS[i % 8] }, title: 'Across: pan. Front: louder' }, name.slice(0, 12), read);
+    const name = String(tr.name || 'T' + (i + 1)), read = K.h('small'), el = K.h('div.lab-band-p' + (tr.mute ? '.is-muted' : ''), { tabindex: 0, role: 'button', 'aria-roledescription': 'player', 'data-bs-t': i, style: { '--c': PLAYER_COLS[i % 8] }, title: msg('studio-labs-across-pan-front-louder') }, name.slice(0, 12), read);
     let pan = Number(tr.pan) || 0, level = Number(tr.level != null ? tr.level : 80), off = null;
-    const show = () => { el.style.left = 50 + pan * 0.42 + '%'; el.style.top = 12 + Math.sqrt(level / 100) * 76 + '%'; read.textContent = panName(pan) + ' ' + Math.round(level) + '%'; el.setAttribute('aria-label', name + ', pan ' + panName(pan) + ', level ' + Math.round(level) + ' percent'); };
+    const show = () => { el.style.left = 50 + pan * 0.42 + '%'; el.style.top = 12 + Math.sqrt(level / 100) * 76 + '%'; read.textContent = panName(pan) + ' ' + Math.round(level) + '%'; el.setAttribute('aria-label', msg('studio-labs-player', { name, pan: panName(pan), level: root.S88Units.number(level) })); };
     const set = (p, l) => { p = p === pan ? pan : clamp(Math.round(p), -100, 100); l = l === level ? level : clamp(Math.round(l), 0, 100); if (p === pan && l === level) return; pan = p; level = l; show(); floor.dirty = true; if (host && host.setTrackMix) host.setTrackMix(i, pan, level); };
     el.addEventListener('pointerdown', e => { if (e.button) return; const r = el.getBoundingClientRect(); off = [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2]; el.setPointerCapture(e.pointerId); });
     el.addEventListener('pointermove', e => { if (!off) return; const r = room.getBoundingClientRect(); let p = ((e.clientX - off[0] - players[i].shift - r.left) / r.width - 0.5) / 0.0042; if (Math.abs(p) < 4) p = 0; set(p, 100 * (clamp((e.clientY - off[1] - r.top) / r.height - 0.12, 0, 0.76) / 0.76) ** 2); });
@@ -851,14 +852,14 @@ function mountRacks(container, host) {
   const K = LK(), ls = runtime.loss, sine = x => Math.sin(x);
   const wear = p => (g, w, h) => { const c = K.ink(), curve = (fn, col, width) => { g.strokeStyle = col; g.lineWidth = width; g.beginPath(); for (let i = 0; i <= w; ++i) { const x = i / w * 4 * Math.PI, y = h / 2 - clamp(fn(sine(x), x), -1, 1) * h * 0.42; g[i ? 'lineTo' : 'moveTo'](i, y); } g.stroke(); }; curve(y => y * 0.85, c.line, 1.5); curve(p.wear, c.ink, 2); };
   const response = r => (g, w, h) => { const c = K.ink(), fc = 40 * Math.pow(400, r.cut / 127), q = 0.6 + r.res / 127 * 7; g.beginPath(); for (let i = 0; i <= w; ++i) { const f = 30 * Math.pow(600, i / w) / fc, m = 1 / Math.sqrt((1 - f * f) ** 2 + (f / q) ** 2), y = h * 0.42 - 20 * Math.log10(m) * h / 60; g[i ? 'lineTo' : 'moveTo'](i, clamp(y, 2, h)); } g.lineTo(w, h); g.lineTo(0, h); g.closePath(); g.fillStyle = '#1D5BFF33'; g.fill(); g.strokeStyle = c.ink; g.lineWidth = 2; g.stroke(); };
-  const age = K.h('p.lab-say'), chain = K.h('span.lab-fx'), about = K.h('p.lab-say'), open = K.h('a.p-btn', { style: { 'text-decoration': 'none' } }, K.icon('mixRoute'), K.h('span', null, 'OPEN RACK'));
+  const age = K.h('p.lab-say'), chain = K.h('span.lab-fx'), about = K.h('p.lab-say'), open = K.h('a.p-btn', { style: { 'text-decoration': 'none' } }, K.icon('mixRoute'), K.h('span', null, msg('studio-labs-open-rack')));
   const loss = () => LOSS_PRESETS.find(p => p.id === ls.preset) || LOSS_PRESETS[0], rack = () => RACKS_CATALOG.find(r => r.id === ls.rack) || RACKS_CATALOG[0];
   const show = () => { age.textContent = loss().about; chain.replaceChildren(...loss().fx.map(n => { const el = K.h('span'); root.S88Kit.mount(el, { name: 'effect', effect: n }); return el; })); about.textContent = rack().about; open.href = '#/open/room/' + (rack().room || rack().id); };
   const ages = K.picker('Age', LOSS_PRESETS.map(p => ({ id: p.id, name: p.label, paint: wear(p) })), loss().id, id => { ls.preset = id; show(); });
   const racks = K.picker('Rack', RACKS_CATALOG.map(r => ({ id: r.id, name: r.title, paint: response(r) })), rack().id, id => { ls.rack = id; show(); });
   show();
-  page(container, K.h('h3.lab-h', null, 'Make a track sound old'), ages, K.bar(K.button('ADD TO TRACK', () => { if (!host || !host.applyLossPreset) return; host.applyLossPreset(ls.preset); if (host.toast) host.toast(loss().label + ' is on the chosen track. Undo takes it off'); }, { main: true, icon: 'plus', title: 'Adds these effects to the chosen track' }), chain, age),
-    K.h('h3.lab-h', null, 'Racks'), racks, K.bar(open, K.button('USE ITS FILTER', () => host && host.setTrackFilter && host.setTrackFilter(rack().cut, rack().res, 0, rack().title), { icon: 'lowcut', title: 'Gives the chosen track this cutoff and resonance' }), K.button('SCRIPT', () => host && host.openInIde && host.openInIde(rack().path, rack().title, 'racks'), { icon: 'newdoc', title: 'Opens the rack as a script' }), about));
+  page(container, K.h('h3.lab-h', null, msg('studio-labs-make-a-track-sound-old')), ages, K.bar(K.button(msg('studio-labs-add-to-track'), () => { if (!host || !host.applyLossPreset) return; host.applyLossPreset(ls.preset); if (host.toast) host.toast(msg('studio-labs-loss-is-on', { name: loss().label })); }, { main: true, icon: 'plus', title: msg('studio-labs-adds-these-effects-to-the-chosen') }), chain, age),
+    K.h('h3.lab-h', null, msg('studio-labs-racks')), racks, K.bar(open, K.button(msg('studio-labs-use-its-filter'), () => host && host.setTrackFilter && host.setTrackFilter(rack().cut, rack().res, 0, rack().title), { icon: 'lowcut', title: msg('studio-labs-gives-the-chosen-track-this-cutoff') }), K.button(msg('studio-labs-script'), () => host && host.openInIde && host.openInIde(rack().path, rack().title, 'racks'), { icon: 'newdoc', title: msg('studio-labs-opens-the-rack-as-a-script') }), about));
 }
 
 function mountStudioStage(container, appId, host) {

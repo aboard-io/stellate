@@ -316,6 +316,59 @@ first-you-used-spaces = { $count ->
     }
 first-your-arrangement = Your arrangement
 first-your-first-pitch = Your first pitch
+lesson-notes-add-a-chip = Add a chip
+lesson-notes-add-a-chord-one-move-away = Add a chord one move away
+lesson-notes-another = Another
+lesson-notes-another-line-to-write-against-yours = Another line to write against. Yours is kept with the old one
+lesson-notes-another-song-from-the-same-rules = Another song from the same rules. Yours stays
+lesson-notes-between-two-waves = Between two waves
+lesson-notes-breath = breath
+lesson-notes-change-genre = Change genre
+lesson-notes-eight-bars = Eight bars
+lesson-notes-fewer-hits = Fewer hits
+lesson-notes-genre = Genre
+lesson-notes-go-back = Go back
+lesson-notes-hear-a-better-note = Hear a better note
+lesson-notes-hear-the-band = Hear the band
+lesson-notes-hits-in = { $count ->
+    [one] { $count } hit in { $steps } steps
+   *[other] { $count } hits in { $steps } steps
+    }
+lesson-notes-hits-on = Hits on steps { $steps }
+lesson-notes-learn-another-genre-here = Learn another genre here
+lesson-notes-more-hits = More hits
+lesson-notes-mute = Mute
+lesson-notes-mute-part = Mute { $part }
+lesson-notes-muted = Muted
+lesson-notes-new-given-line = New given line
+lesson-notes-new-path = New path
+lesson-notes-not-this-one = Not this one
+lesson-notes-part = { $part }, in the { $section }
+lesson-notes-part-by = { $part } ({ $who }), in the { $section }
+lesson-notes-peak = peak
+lesson-notes-play-it = Play it
+lesson-notes-rest-here = rest here
+lesson-notes-right = Right: { $answer }.
+lesson-notes-show = Show
+lesson-notes-show-allowed-notes = Show allowed notes
+lesson-notes-silent-here = Silent here
+lesson-notes-take-back-the-last = Take back the last
+lesson-notes-the-band = The band
+lesson-notes-the-band-s-own-song-for = The band's own song for a few bars, then yours comes back
+lesson-notes-the-chords = The chords
+lesson-notes-the-example-once-round = The example, once round.
+lesson-notes-the-last-note = The last note
+lesson-notes-the-places-in-the-cube = The places in the cube
+lesson-notes-the-shape-now = The shape now
+lesson-notes-the-tune = The tune
+lesson-notes-the-wave-you-hear = The wave you hear
+lesson-notes-to-chord = to { $chord }
+lesson-notes-to-the-first-bar-that-still = To the first bar that still has a way on
+lesson-notes-what-did-you-hear = What did you hear?
+lesson-notes-what-the-part-needs = What the part needs
+lesson-notes-wrap-x = Wrap X
+lesson-notes-wrong = It was { $answer }. You hear it once more, then the next.
+lesson-notes-your-note-then-one-that-keeps = Your note, then one that keeps the rules. Your line stays as it is
 `,
 `face-all-its-knobs = All its knobs
 face-all-of-it = All of it
@@ -699,6 +752,93 @@ host-there-is-no-here = There is no { $value } here
 host-this-script-makes-no-effect = This script makes no effect
 shelves-racks = Racks
 shelves-racks-about = Modules patched with cords
+lesson-rack-a-new-line-in-the-style = A new line in the style. Roll again, or change what you get
+lesson-rack-ac = AC
+lesson-rack-accent-harder-and-brighter = Accent: harder and brighter
+lesson-rack-accent-step = Accent step { $step }
+lesson-rack-choose-a-step-to-set-its = Choose a step to set its pitch
+lesson-rack-choose-this-note-then-its-pitch = Choose this note, then its pitch below
+lesson-rack-drag-a-cable-between-two-jacks = Drag a cable between two jacks, or click one and then the other.
+lesson-rack-find = Find
+lesson-rack-free = Free:
+lesson-rack-go-to = Go to { $name }
+lesson-rack-hat = Hat
+lesson-rack-hit = { $name }, step { $step }
+lesson-rack-is-patched-to = is patched to
+lesson-rack-kick = Kick
+lesson-rack-knobs = Knobs
+lesson-rack-knobs-of = { $name } knobs
+lesson-rack-pitch-of-step = Pitch of step { $step }
+lesson-rack-pitches = Pitches
+lesson-rack-put-a-note-here = Put a note here
+lesson-rack-rack = Rack
+lesson-rack-roll-a-line = Roll a line
+lesson-rack-set-the-rack-up-again-as = Set the rack up again as the lesson begins
+lesson-rack-sl = SL
+lesson-rack-slide-into = Slide into step { $step }
+lesson-rack-slide-into-this-step-from-the = Slide into this step from the note before
+lesson-rack-snare = Snare
+lesson-rack-start-fresh = Start fresh
+lesson-rack-step = Step { $step }, { $note }{ $slide ->
+    [yes] , slide
+   *[no] { "" }
+    }{ $accent ->
+    [yes] , accent
+   *[no] { "" }
+    }
+lesson-rack-step-rest = Step { $step }, rest
+lesson-rack-steps = Steps
+lesson-rack-take-it-out = Take it out
+lesson-rack-take-out = Take out:
+lesson-rack-take-the-note-out = Take the note out
+lesson-rack-this-is-how-you-left-it = This is how you left it last time.
+lesson-rack-to = to
+lesson-rack-what-this-step-needs = What this step needs
+rack-studio-a-cable-goes-from-an-output = A cable goes from an output to an input, and both of those are outputs.
+rack-studio-a-cable-goes-from-an-output-2 = A cable goes from an output to an input, and both of those are inputs.
+rack-studio-a-square-jack-is-a-joint = A square jack is a joint. It takes a cable to another square one.
+rack-studio-add-a-module = Add a module
+rack-studio-cable-in-hand = The cable is in your hand. Click another { $far ->
+    [output] output
+   *[input] input
+    }, or an empty place to take it out.
+rack-studio-click-other-end = Now click the { $from ->
+    [out] input it goes to
+   *[other] output it comes from
+    }.
+rack-studio-jack-in-hand = { $module } { $jack } in hand. Go to { $from ->
+    [out] an input
+   *[other] an output
+    } with the arrows or Tab and press Enter. Escape lets go.
+rack-studio-let-go = Let go
+rack-studio-module-added = { $module } added. Patch it to be heard.
+rack-studio-no-cable = No cable in { $module } { $jack }
+rack-studio-patch = Patch
+rack-studio-small-racks = Small racks
+rack-studio-start = START
+rack-studio-stop = STOP
+rack-studio-that-output-carries-many-bands-at = That output carries many bands at once. It goes only into an input made for them.
+rack-studio-zoom-level = Zoom { $level }. Back to 100%
+rack-case-copied = Copied
+rack-case-row-full = Row { $row } has no room for { $name }
+rack-case-saved = { $name } saved
+rack-case-that-is-a-studio-not-a = That is a studio, not a rack
+rack-case-this-browser-does-not-let-a = This browser does not let a page copy. Select the text instead.
+rack-matrix-is-off = { $name } is off
+rack-matrix-off = { $name } off
+rack-matrix-off-caps = OFF
+rack-cube-on-track = On { $name } as effect { $index }
+rack-cube-that-track-has-three-effects-already = That track has three effects already.
+hundred-all-at-rest = Every stage is at rest in row B
+hundred-could-not-make = That could not be made: { $reason }
+hundred-loop-name = Loop name
+hundred-loop-ready = Loop { $name } is ready on all three decks
+hundred-open-workshop = Open Workshop
+hundred-printed = Printed one turn, { $count ->
+    [one] { $count } stage
+   *[other] { $count } stages
+    }
+hundred-scope = Scope
 `,
 `command-transport-toggle-doc = Play or stop the song.
 command-transport-toggle-label = Play or stop
@@ -1438,6 +1578,400 @@ sight-to = to
 sight-try-to-start = { $name } · Try { $name2 } to start
 sight-web-midi-unavailable-use-chrome-or = Web MIDI unavailable. Use Chrome or Edge over HTTPS, or play
     the piano below.
+lesson-text-a-melody-is-notes-going-up = A melody is notes going up and down. You can hear which way before you can name how far.
+lesson-text-a-scale-going-up-tap-major = A scale going up. Tap MAJOR or MINOR.
+lesson-text-a-seventh-is-a-major-chord = A seventh is a major chord with an extra note on top that pulls toward home.
+lesson-text-a-song-starts-by-setting-the = A song starts by setting the scene. Tap INTRO.
+lesson-text-a-verse-then-the-chorus = A verse, then the chorus
+lesson-text-a-whole-decade-of-slow-dances = A whole decade of slow dances. V at the end wants to go round again.
+lesson-text-an-octave-is-the-same-note = An octave is the same note higher. A fifth is open and strong. A third is sweet.
+lesson-text-answer-down = DOWN
+lesson-text-answer-fifth = FIFTH
+lesson-text-answer-hat = HAT
+lesson-text-answer-kick = KICK
+lesson-text-answer-major = MAJOR
+lesson-text-answer-minor = MINOR
+lesson-text-answer-octave = OCTAVE
+lesson-text-answer-seventh = SEVENTH
+lesson-text-answer-snare = SNARE
+lesson-text-answer-third = THIRD
+lesson-text-answer-up = UP
+lesson-text-avoid-parallel-perfects = Avoid parallel perfects
+lesson-text-away-and-home = Away and home
+lesson-text-contrary-motion-keeps-two-voices-apart = Contrary motion keeps two voices apart and easy to follow.
+lesson-text-ending-on-v-asks-a-question = Ending on V asks a question. Ending on I answers it. That pull is what makes chords move.
+lesson-text-every-key-has-a-home-chord = Every key has a home chord, numeral one. Tap I.
+lesson-text-fifth-species-variety-in-the-line = Fifth species: variety in the line, agreement on the strong beats.
+lesson-text-first-species-one-note-against-each = First species: one note against each cantus note, every pair a consonance.
+lesson-text-four-chords-of-pop = Four chords of pop
+lesson-text-four-notes-in-each-bar-land = Four notes in each bar. Land on a 3, 5, 6 or 8 at the start of each.
+lesson-text-fourth-species-a-held-clash-falls = Fourth species: a held clash falls a step. Tension, then release.
+lesson-text-hear-the-intervals = Hear the intervals
+lesson-text-hold-and-resolve = Hold and resolve
+lesson-text-home = Home
+lesson-text-how-far-apart = How far apart
+lesson-text-i-is-home-a-song-can = I is home. A song can wander anywhere, and it sounds finished when it comes back here.
+lesson-text-intro-verse-chorus-verse-chorus-bridge = Intro, verse, chorus, verse, chorus, bridge, chorus, outro: the shape of most songs you know.
+lesson-text-iv-steps-away-v-pulls-hard = IV steps away. V pulls hard back to I. Folk, blues and rock and roll are built on these three.
+lesson-text-kick-snare-or-hat = Kick, snare or hat
+lesson-text-major-or-minor = Major or minor
+lesson-text-major-or-minor-scale = Major or minor scale
+lesson-text-major-sounds-bright-minor-darker-the = Major sounds bright, minor darker. The third is a half step lower in minor.
+lesson-text-mix-the-rhythms = Mix the rhythms
+lesson-text-move-against-the-cantus = Move against the cantus
+lesson-text-one-bar-is-marked-move-its = One bar is marked. Move its note so the voices go opposite ways.
+lesson-text-one-chord-each-time-bright-is = One chord each time. Bright is MAJOR, dark is MINOR. Tap which.
+lesson-text-one-chord-each-time-tap-major = One chord each time. Tap MAJOR, MINOR or SEVENTH.
+lesson-text-one-drum-each-time-tap-kick = One drum each time. Tap KICK, SNARE or HAT.
+lesson-text-one-note-in-each-bar-start = One note in each bar. Start and end on an 8, and move mostly by step.
+lesson-text-two-notes-up-or-down = Two notes: does the second go up, or down? Tap your answer.
+lesson-text-repetition-is-the-hook-by-the = Repetition is the hook. By the second chorus the listener sings along.
+lesson-text-say-it-again = Say it again
+lesson-text-second-species-the-beat-agrees-and = Second species: the beat agrees, and the note between may pass by step.
+lesson-text-somewhere-new = Somewhere new
+lesson-text-start = Start
+lesson-text-start-sad = Start sad
+lesson-text-tag-notes = NOTES
+lesson-text-tap-bridge-then-chorus-somewhere-the = Tap BRIDGE, then CHORUS: somewhere the song has not been, then home.
+lesson-text-tap-four-chords-of-your-own = Tap four chords of your own. End on I to finish, or on V to want more.
+lesson-text-tap-halfway-through-each-bar-the = Tap halfway through each bar. The note holds over the bar line.
+lesson-text-tap-i-iv-v-then-i = Tap I, IV, V, then I again: the oldest progression.
+lesson-text-tap-i-v-vi-iv-the = Tap I, V, vi, IV: the four chords of a hundred hits.
+lesson-text-tap-i-vi-iv-v-the = Tap I, vi, IV, V: the doo-wop changes.
+lesson-text-tap-one-note-above-each-grey = Tap one note above each grey note. Aim for a third, fifth, sixth or octave.
+lesson-text-tap-outro-to-finish-and-hear = Tap OUTRO to finish, and hear the whole song from the top.
+lesson-text-tap-verse-then-chorus-again-the = Tap VERSE, then CHORUS again. The chorus coming back is what people remember.
+lesson-text-tap-verse-then-chorus-the-verse = Tap VERSE, then CHORUS. The verse tells the story, the chorus says the big thing.
+lesson-text-tap-vi-iv-i-v-the = Tap vi, IV, I, V: the same four, starting on the minor one.
+lesson-text-tap-where-each-note-starts-mix = Tap where each note starts. Mix quarters, halves and whole notes.
+lesson-text-the-bridge-is-new-chords-and = The bridge is new chords and a new feeling. After it, the last chorus sounds like coming home.
+lesson-text-the-end = The end
+lesson-text-the-fifties = The fifties
+lesson-text-the-intro-tells-you-where-you = The intro tells you where you are: the tempo, the sound, the key. Then the song can begin.
+lesson-text-the-kick-is-low-and-round = The kick is low and round, the snare a crack in the middle, the hat a tick up high.
+lesson-text-the-same-chords-in-another-order = The same chords in another order make another song. Start on vi and it sounds sadder.
+lesson-text-the-same-idea-as-chords-stretched = The same idea as chords, stretched across all seven notes of the key.
+lesson-text-the-verse-is-thinner-and-changes = The verse is thinner and changes its words. The chorus is bigger and keeps them. That is why the chorus lands.
+lesson-text-third-species-steps-carry-the-clashes = Third species: steps carry the clashes, and leaps land on agreement.
+lesson-text-thirds-sixths-and-octaves-are-at = Thirds, sixths and octaves are at rest. Seconds, fourths and sevenths pull.
+lesson-text-three-chords = Three chords
+lesson-text-two-fifths-or-octaves-in-a = Two fifths or octaves in a row fuse the voices into one.
+lesson-text-two-notes-each-time-tap-octave = Two notes each time. Tap OCTAVE, FIFTH or THIRD.
+lesson-text-two-notes-in-each-bar-the = Two notes in each bar. The first of each pair is a 3, 5, 6 or 8.
+lesson-text-two-perfect-intervals-come-in-a = Two perfect intervals come in a row. Change one note to break them.
+lesson-text-up-or-down = Up or down
+lesson-text-vi-is-the-minor-one-the = vi is the minor one, the bittersweet chord in the middle. These four, round and round, are half the radio.
+lesson-text-write-four-against-one = Write four against one
+lesson-text-write-note-against-note = Write note against note
+lesson-text-write-two-against-one = Write two against one
+lesson-text-write-your-own-line-in-any = Write your own line in any rhythm. Come home by step to the octave.
+lesson-text-write-your-own-piece = Write your own piece
+lesson-text-you-wrote-a-two-voice-piece = You wrote a two-voice piece by the rules students have kept for 300 years.
+lesson-text-your-own = Your own
+lesson-room-back = Back
+lesson-room-edit-spl = Edit SPL
+lesson-room-finished = That is { $name }
+lesson-room-getting-the-instruments-ready = Getting the instruments ready
+lesson-room-keep-as-my-song = Keep as my song
+lesson-room-keep-playing-or-start-again-from = Keep playing, or start again from the first step.
+lesson-room-replace-the-open-song-with-the = Replace the open song with the music made here. Undo brings yours back
+lesson-room-show-me = Show me
+lesson-room-skip = Skip
+lesson-room-step = Step { $index }: { $goal }
+lesson-room-step-of = { $step } of { $steps }
+lesson-room-steps = Steps
+lesson-room-the-lesson-s-script = The lesson's script
+lesson-room-the-samples-are-still-loading = The samples are still loading
+lesson-room-watch-and-listen = Watch and listen.
+lesson-room-watch-and-listen-while-this-step = Watch and listen while this step is done once
+lesson-views-add-a-section = Add a section
+lesson-views-empty = Empty
+lesson-views-nothing-yet-add-a-section-below = Nothing yet. Add a section below.
+lesson-views-place = Place { $index }: { $numeral }, { $chord }
+lesson-views-place-empty = Place { $index }: empty
+lesson-views-sections-to-add = Sections to add
+lesson-views-still-to-do = Still to do: { $missing }
+lesson-views-take-this-chord-out = Take this chord out
+lesson-views-take-this-section-out = Take this section out
+lesson-views-the-key-s-chords = The key's chords
+lesson-views-your-chords = Your chords
+lesson-views-your-song = Your song
+lesson-decks-ahead = Ahead
+lesson-decks-back = Back
+lesson-decks-bar-number = Bar { $index }
+lesson-decks-bars-half = Bars { $first } and { $last }: half-time
+lesson-decks-bars-rolling = Bars { $first } and { $last }: rolling
+lesson-decks-beat-of-b = Beat of B
+lesson-decks-break = Break
+lesson-decks-cell = { $note }, bar { $bar }, cell { $cell }
+lesson-decks-deck = Deck { $deck }
+lesson-decks-deck-b-back-to-its-start = Deck B back to its start
+lesson-decks-echo = echo { $time }
+lesson-decks-half = Half
+lesson-decks-hear-it-and-choose-it = Hear it, and choose it
+lesson-decks-loading-the-records = Loading the records
+lesson-decks-new-tape = New tape
+lesson-decks-note-length = Note length
+lesson-decks-place-in = Place in record { $deck }
+lesson-decks-play = Play deck { $deck }
+lesson-decks-push = Push
+lesson-decks-record-a-pass = Record a pass
+lesson-decks-reverse = Reverse
+lesson-decks-roll = Roll
+lesson-decks-second-tape = Second tape
+lesson-decks-sixteen-bars-two-to-a-block = Sixteen bars, two to a block
+lesson-decks-slice = Slice { $name }, { $sound }
+lesson-decks-stop = Stop deck { $deck }
+lesson-decks-the-beats-of-both-records-a = The beats of both records, A above B. The line in the middle is now
+lesson-decks-the-break-cut-into-slices = The break, cut into slices
+lesson-decks-the-break-its-snares-marked = The break, its snares marked
+lesson-decks-the-phrase-as-it-was-recorded = The phrase as it was recorded: no cuts, no loop
+lesson-decks-the-reese = The reese
+lesson-decks-the-tape-as-it-plays-now = The tape as it plays now, recorded once over what is there
+lesson-decks-the-tape-machine-two-reels-the = The tape machine: two reels, the play head and the record head
+lesson-decks-two-bars = Bars { $first }–{ $last }
+lesson-decks-when-each-loop-starts-over-the = When each loop starts, over the coming seconds
+lesson-decks-whole-of = The whole of record { $deck }
+repl-amount-on = { $amount ->
+    [silent] Silent
+    [soft] Soft
+    [mix] Mix
+    [full] Full
+    [hard-left] Hard L
+    [left] Left
+    [centre] Center
+    [right] Right
+    [hard-right] Hard R
+   *[nominal] Nominal
+    } on { $track }
+repl-at-pattern = { $track } · { $pattern } · { $tempo } BPM
+repl-at-track = { $track } · { $tempo } BPM
+repl-cmd-abc = Export active pattern to ABC or import ABC notes
+repl-cmd-accent = Accent the notes on these steps (numbered from 0, as rows shows them)
+repl-cmd-add = Append a single MIDI note to active pattern
+repl-cmd-alias = List or define custom command shortcuts
+repl-cmd-append = Append a phrase on the next bar boundary
+repl-cmd-bars = Resize active section length in bars
+repl-cmd-bpm = Set song tempo in beats per minute
+repl-cmd-cascade = Each note sets off later ones, each from the one before: scale steps, semitones, steps later, softer
+repl-cmd-chord = Set the active scene chord progression
+repl-cmd-clear = Clear the REPL output log
+repl-cmd-clip = Edit an audio clip on the active track
+repl-cmd-clips = Open the recordings, or list the track's clips
+repl-cmd-cloud = Notes at random in the key, inside bounds that move: two values go from the first to the last. again: another draw
+repl-cmd-copy = Copy active pattern notes to REPL clipboard
+repl-cmd-cutoff = Hold the filter cutoff, or sweep it through several values, over the pattern or measures
+repl-cmd-def = Define a reusable SPL function
+repl-cmd-del = Clear all notes from active pattern
+repl-cmd-down = Transpose active pattern down by semitones
+repl-cmd-drums = Write drum rows by name (x a hit, X a hard one, . a rest); the pads not named stay. Alone: show the rows
+repl-cmd-euclid = Generate an evenly-spaced Euclidean rhythm or motif
+repl-cmd-export = Save the song as sound files, stems, a MIDI file, or all of them in a zip
+repl-cmd-for = Iterate over a list in SPL
+repl-cmd-gate = How much of its length each note you write sounds, in percent
+repl-cmd-genre = Pick a genre, change a field of its script, hear a song of it
+repl-cmd-harm = Add a diatonic harmony voice (default 2 = third)
+repl-cmd-hear = Audition the active pattern immediately
+repl-cmd-help = Show console help or a focused topic
+repl-cmd-history = Show recent commands (rerun with !N)
+repl-cmd-hold = How long the notes sound, in steps or as 1/8, filled in from the first to the last
+repl-cmd-in = Enter a track, section, measure range, or compound scope
+repl-cmd-inv = Invert melody intervals around first note
+repl-cmd-key = Set song root key and optional scale
+repl-cmd-kind = Show or change the kind of sound on this track. It comes back to the last sound it had of that kind
+repl-cmd-len = Show or set active pattern length in steps (1..256)
+repl-cmd-let = Bind a variable in the persistent SPL session
+repl-cmd-ls = List tracks, scenes, or available presets
+repl-cmd-mangle = Add or change what plays on top of the pattern: ACID, ARP, ROLL, ECHO, HUMANIZE ...
+repl-cmd-master = Set final mix master output level (0..100)
+repl-cmd-meter = Show or set song time signature (e.g. 4/4, 3/4, 7/8, 11/8, 13/16)
+repl-cmd-mono = One note at a time on this track, so slides glide
+repl-cmd-mute = Toggle mute on active or specified track
+repl-cmd-notes = Write a phrase directly to the active pattern
+repl-cmd-oct = Shift active pattern by octaves (e.g. 1 or -1)
+repl-cmd-out = Pop back up one context level (or all to song root)
+repl-cmd-pan = Set track stereo pan (-50 L .. 50 R)
+repl-cmd-paste = Paste REPL clipboard into active pattern
+repl-cmd-pitch = The pitch of the notes, filled in from the first to the last in the key; their rhythm stays
+repl-cmd-play = Start song playback
+repl-cmd-poly = Chords on this track
+repl-cmd-preset = Load a sound by its name, or a part of it
+repl-cmd-redo = Redo the previously undone edit
+repl-cmd-repeat = Run an SPL block n times
+repl-cmd-rev = Reverse pattern note order (retrograde)
+repl-cmd-rows = Display active pattern as step-grid rows
+repl-cmd-say = Print an SPL expression to the REPL log
+repl-cmd-scale = Set song scale for composition & transforms
+repl-cmd-section = List the sections, or change the one you are in
+repl-cmd-show = Print active pattern as phrase text & prefill editor
+repl-cmd-slide = Glide into the notes on these steps (numbered from 0, as rows shows them)
+repl-cmd-solo = Toggle solo on active or specified track
+repl-cmd-stats = Show SPL runtime stats and loaded libraries
+repl-cmd-step = Move notes diatonically within song scale
+repl-cmd-stop = Stop song playback
+repl-cmd-style = Switch phrase display/input notation mode
+repl-cmd-sub = Make some steps change as the pattern loops: what is there now is A, each phrase a variant after it
+repl-cmd-swing = Set global groove swing amount (50 straight .. 75 hard)
+repl-cmd-tempo = Bend the tempo: a point at a bar and how it goes on to the next, or a swell in every bar
+repl-cmd-test = Write a test, or run the ones you wrote or the machine's own
+repl-cmd-track = Select a track by number or name; add, rename or remove one
+repl-cmd-tuning = Set song alternate tuning or temperament (just, pythagorean, meantone, 19 equal, rast, pelog, slendro)
+repl-cmd-undo = Undo the last edit
+repl-cmd-unit = Give every note you write one length, over as many bars as it takes. off: a bar is shared by what is in it
+repl-cmd-up = Transpose active pattern up by semitones
+repl-cmd-vel = How loud the notes are, filled in from the first to the last. slow: most of the change comes late; fast: early
+repl-cmd-view = Switch workstation room
+repl-cmd-vol = Set track mixer level (0..100)
+repl-cmd-where = Show active song, track, pattern, BPM & key
+repl-cmd-write = Replace active pattern notes with a phrase
+repl-engine-audition-active-pattern = Audition active pattern
+repl-engine-browse-compose-mix-or-spl-help = Browse compose, mix, or spl help
+repl-engine-enter-a-pattern-on-active-track = Enter a pattern on active track
+repl-engine-enter-a-song-section-1-n = Enter a song section (1..N)
+repl-engine-evaluated-in-persistent-spl-session = Evaluated in persistent SPL session.
+repl-engine-example-bass-measures-1-4 = Example: Bass, measures 1-4
+repl-engine-example-bass-section-4-measures-1 = Example: Bass, section 4, measures 1-4
+repl-engine-example-drums-section-1 = Example: Drums, section 1
+repl-engine-exit-to-song-root = Exit to song root
+repl-engine-export-active-pattern-to-abc-notation = Export active pattern to ABC notation
+repl-engine-inspect-active-pattern-notes = Inspect active pattern notes
+repl-engine-jump-to-score-arrange-sound-mix = Jump to Score/Arrange/Sound/Mix/Learn/REPL
+repl-engine-load-a-sound-by-its-name = Load a sound by its name
+repl-engine-notes-c4-d-eb5-rest-chord = Notes c4 d# eb5 · rest ~ · chord [c4,e,g] · dur @2/@4 · bar | · repeat *4 · euclid (3,8)
+repl-engine-sample-abc-melody-import = Sample ABC melody import
+repl-engine-sample-arpeggio-with-rest = Sample arpeggio with rest
+repl-engine-scope-to-a-measure-range = Scope to a measure range
+repl-engine-scope-to-a-section = Scope to a section
+repl-engine-scope-to-measure-range-e-g = Scope to measure range (e.g. 1-4)
+repl-engine-scope-to-measures-1-4 = Scope to measures 1-4
+repl-engine-scope-to-section-1 = Scope to section 1
+repl-engine-set-scene-chord-progression = Set scene chord progression
+repl-engine-switch-active-track-context = Switch active track context
+repl-engine-write-a-quick-melody = Write a quick melody
+repl-intervals = Intervals: { $steps }
+repl-no-command = No built-in command matches "{ $word }"; press Enter to run as SPL code.
+repl-often-here = { $share } of the time here
+repl-pattern-notes = #{ $index } · { $count ->
+    [one] { $count } note
+   *[other] { $count } notes
+    }
+repl-scene-bars = { $name } ({ $count ->
+    [one] { $count } bar
+   *[other] { $count } bars
+    })
+repl-set-root = Set root to { $key } (add optional scale)
+repl-start-key = Set key/scale (now { $key } { $scale })
+repl-start-tempo = Set tempo (now { $tempo })
+repl-track-line = #{ $index } · vol { $level }{ $mute ->
+    [yes] { " " }[M]
+   *[no] { "" }
+    }{ $solo ->
+    [yes] { " " }[S]
+   *[no] { "" }
+    }
+repl-track-number = Track #{ $index } (add s <n> / m <a-b>)
+spl-word-about = Short summary displayed in FX picker and inspector.
+spl-word-abs = Absolute value of a number.
+spl-word-all = True if every element in list is truthy.
+spl-word-allpass = Phase-shifting all-pass filter stage.
+spl-word-and = Short-circuit logical AND.
+spl-word-any = True if at least one element in list is truthy.
+spl-word-as = Bind the 0-based loop counter in repeat.
+spl-word-atan2 = Arc tangent of y / x in radians.
+spl-word-bandpass = 2-pole band-pass filter.
+spl-word-beat-phase = Song-synced ramp 0..1 repeating every N beats.
+spl-word-break = Exit the innermost loop immediately.
+spl-word-call = Invoke a function value with arguments.
+spl-word-ceil = Round number up to the nearest integer.
+spl-word-clamp = Restrict x to the inclusive range [lo, hi].
+spl-word-continue = Skip to the next iteration of the innermost loop.
+spl-word-control = Define faceplate display curve and unit for a knob.
+spl-word-copy = Deep copy a list or map.
+spl-word-cos = Cosine of angle in radians.
+spl-word-cos-turns = Cosine evaluated in normalized cycles (0..1 = 2π rad).
+spl-word-def = Define a function. Last expression or return value is returned.
+spl-word-delay = Single-line delay helper.
+spl-word-effect = Declare a stereo effect, compiled to run in the engine.
+spl-word-elif = Else-if branch inside an if block. SPL rejects "else if".
+spl-word-else = Fallback branch inside an if block.
+spl-word-end = Close def, if, for, while, repeat, or effect block.
+spl-word-exp = Natural exponential e^x.
+spl-word-faceplate = Set effect unit faceplate title.
+spl-word-fail = Abort execution with an explicit error message.
+spl-word-false = Boolean false literal.
+spl-word-fill = Create a list of length n filled with val.
+spl-word-filter = Keep elements where fn(item) is truthy.
+spl-word-find = Index of first substring match, or -1.
+spl-word-float32 = Round number to IEEE-754 32-bit float precision.
+spl-word-floor = Round number down to the nearest integer.
+spl-word-for = Iterate over each element of a list (or range).
+spl-word-format = Format string with placeholders.
+spl-word-handle = Bind a graph drag axis (up, width, etc.) to a knob.
+spl-word-has = True if map contains key.
+spl-word-here = Current editing context map (track, pattern, notes).
+spl-word-highpass = 2-pole resonant high-pass filter.
+spl-word-if = Conditional branch. Use elif (never "else if").
+spl-word-in = Membership / iteration keyword used with for.
+spl-word-index = Index of val in list, or -1.
+spl-word-join = Join list items into a string separated by sep.
+spl-word-keys = List of all keys in a map.
+spl-word-knob = Declare a control knob (default value 0..100).
+spl-word-knobvalue = Parse a knob literal string into a numeric 0..100 value.
+spl-word-left = Output sample for the left stereo channel.
+spl-word-len = Length of a list, string, or map.
+spl-word-let = Declare a local variable in the current block scope.
+spl-word-line = Allocate a delay line buffer (max 25.6s total).
+spl-word-list = Construct a list from arguments or copy a sequence.
+spl-word-log = Natural logarithm ln(x).
+spl-word-log2 = Base-2 logarithm log₂(x).
+spl-word-lower = Convert string to lowercase.
+spl-word-lowpass = 2-pole resonant low-pass filter.
+spl-word-map = Transform each element via fn(item).
+spl-word-max = Largest of the given numbers.
+spl-word-meter = Attach a level/GR meter to the faceplate.
+spl-word-min = Smallest of the given numbers.
+spl-word-none = Empty / null sentinel value (use with ?? fallback).
+spl-word-not = Logical negation.
+spl-word-num = Convert string or value to a number.
+spl-word-or = Short-circuit logical OR.
+spl-word-oversample = In an effect: run these lines 2, 4 or 8 times as fast, so a curve does not fold back.
+spl-word-pick = Choose one element using the deterministic RNG.
+spl-word-picture = Select faceplate graph visualizer (cycle, taps, space, transfer, response).
+spl-word-pop = Remove and return the last element of list.
+spl-word-pow = Raise a to the power b.
+spl-word-push = Append val to list in place.
+spl-word-rand = Deterministic uniform random float in [0, 1).
+spl-word-randint = Deterministic random integer in [lo, hi].
+spl-word-range = List of integers from a up to b (exclusive).
+spl-word-read = Read interpolated sample from a delay line.
+spl-word-repeat = Repeat a block n times.
+spl-word-return = Return immediately from the enclosing def.
+spl-word-reverse = Return a reversed copy of list.
+spl-word-right = Output sample for the right stereo channel.
+spl-word-round = Round number to the nearest integer.
+spl-word-say = Emit a value/message to the REPL output log.
+spl-word-scaled = Read a knob mapped through its declared control() curve.
+spl-word-scope = Attach a stereo or mono mini oscilloscope.
+spl-word-seed = Seed the deterministic RNG for reproducible output.
+spl-word-sign = Return -1, 0, or 1 according to the sign of x.
+spl-word-signal = Choose audition signal when testing in isolation.
+spl-word-sin = Sine of angle in radians.
+spl-word-sin-turns = Sine evaluated in normalized cycles (0..1 = 2π rad).
+spl-word-slice = Sub-list or substring from index a to b.
+spl-word-song = Current song map in console/script execution.
+spl-word-sort = Return a sorted copy of list.
+spl-word-split = Split string s into a list on separator sep.
+spl-word-sqrt = Square root of x.
+spl-word-str = Convert any value to a string.
+spl-word-sum = Sum all numeric values in list.
+spl-word-tan = Tangent of angle in radians.
+spl-word-trim = Strip leading and trailing whitespace.
+spl-word-true = Boolean true literal.
+spl-word-type = Type name: "number", "string", "bool", "list", "map", "none".
+spl-word-upper = Convert string to uppercase.
+spl-word-use = Import a library from spl/libraries/ into this module.
+spl-word-while = Loop while condition stays true (bounded by step limit).
+spl-word-write = Write one sample into a delay line (once per sample).
 `,
 `-bpm = bpm
 -brand = STELLATE 88
@@ -1659,6 +2193,7 @@ daw-effects-space = Space
 daw-every-console = Every console
 daw-everything = Everything
 daw-export = Export
+daw-export-wavs = WAVs
 daw-filter = Filter
 daw-find-a-sound = Find a sound
 daw-fine-tune = Fine tune
@@ -4215,6 +4750,634 @@ writing-which-notes = { $count ->
 writing-which-setting-to-move = Which setting moves
 writing-writes = Writes
 writing-written-as = Written as
+studio-labs-22-hand-drawn-synthesizers-in-an = 22 hand-drawn synthesizers in an engineer's notebook — 1920 Prehistory through Sampling, all running natively on SPL.
+studio-labs-a-folded-wave-through-a-low = A folded wave through a low-pass gate.
+studio-labs-a-ladder-filter-and-quick-envelopes = A ladder filter and quick envelopes: basses and leads.
+studio-labs-a-loop-of-tape-strung-over = A loop of tape strung over bark, past a magnet and four heads. It wears a little every lap.
+studio-labs-a-stack-of-detuned-saws-under = A stack of detuned saws under a break.
+studio-labs-acid-box = ACID BOX
+studio-labs-across-pan-front-louder = Across: pan. Front: louder
+studio-labs-add-ball = ADD BALL
+studio-labs-add-to-track = ADD TO TRACK
+studio-labs-add-to-video = ADD TO VIDEO
+studio-labs-adds-the-bass-keys-and-lead = Adds the bass, keys and lead to the song as a pattern
+studio-labs-adds-the-route-to-the-song = Adds the route to the song as a pattern of chords
+studio-labs-adds-these-effects-to-the-chosen = Adds these effects to the chosen track
+studio-labs-all-studios = ALL STUDIOS
+studio-labs-an-8-bit-studio-of-its = An 8-bit studio of its own: a chip, FM, a voice that says what you type, and drums.
+studio-labs-back-one = BACK ONE
+studio-labs-balls-of = { $count } of { $most }
+studio-labs-balls-playing =
+    { $count ->
+        [0] No balls. The arrow keys move, Space drops one
+        [one] { $count } ball, playing { $notes }. The arrow keys move, Space drops one
+       *[other] { $count } balls, playing { $notes }. The arrow keys move, Space drops one
+    }
+studio-labs-balls-that-play-a-note-when = Balls that play a note when they bounce, and pendulums that swing in different counts.
+studio-labs-beats-and-note = { $count ->
+    [one] { $count } BEAT, { $note }
+   *[other] { $count } BEATS, { $note }
+    }
+studio-labs-beats-there-and-back = { $count ->
+    [one] { $count } beat there and back
+   *[other] { $count } beats there and back
+    }
+studio-labs-blue-jazz = BLUE JAZZ
+studio-labs-brush = Brush
+studio-labs-buchla-100 = BUCHLA 100
+studio-labs-cabinet-55-drone = CABINET 55 DRONE
+studio-labs-cells-that-live-by-a-rule = Cells that live by a rule, played as notes: Life, and fifty more.
+studio-labs-chord = Chord
+studio-labs-chord-harp = CHORD HARP
+studio-labs-chords = Chords
+studio-labs-chords-as-stations-ride-a-line = Chords as stations: ride a line, or make a route of your own.
+studio-labs-clear = CLEAR
+studio-labs-colour = Colour
+studio-labs-colours = Colours
+studio-labs-coral-film = CORAL FILM
+studio-labs-crackle-and-a-hard-edge = Crackle and a hard edge.
+studio-labs-cut-and-splice-sounds-on-three = Cut and splice sounds on three variable-speed decks. Mix a cue.
+studio-labs-digital = DIGITAL
+studio-labs-disc = DISC
+studio-labs-dnb-rig = DNB RIG
+studio-labs-drag-across-the-strings-to-strum = Drag across the strings to strum.
+studio-labs-draw-a-score-play-a-bank = Draw a score, play a bank of partials and set discs turning in different rhythms.
+studio-labs-drone-lab = DRONE LAB
+studio-labs-each-track-stands-here-once-the = Each track stands here once the song has one.
+studio-labs-east-coast = EAST COAST
+studio-labs-every-lab-play-studio-and-rack = Every lab, play studio and rack.
+studio-labs-every-ring-another-count = Every ring another count
+studio-labs-few-bits-the-wave-in-steps = Few bits: the wave in steps.
+studio-labs-fill = FILL
+studio-labs-film = FILM
+studio-labs-film-lab = FILM LAB
+studio-labs-find-a-picture = Find a picture
+studio-labs-four-held-voices-twelve-lfos-a = Four held voices, twelve LFOs, a circle of feedback and two trays of inserts, joined by dragging.
+studio-labs-four-rings-of-different-lengths-turning = Four rings of different lengths turning round one chord.
+studio-labs-full-screen = FULL SCREEN
+studio-labs-garden = Garden, { $weather }. { $plants }. The arrow keys move, Space plants
+studio-labs-garden-empty = Garden, { $weather }. Nothing planted. The arrow keys move, Space plants
+studio-labs-garden-plant = { $kind } { $note }
+studio-labs-garden-pocket = GARDEN & POCKET
+studio-labs-gives-the-chosen-track-this-cutoff = Gives the chosen track this cutoff and resonance
+studio-labs-glitch-lab = GLITCH LAB
+studio-labs-gold-pop = GOLD POP
+studio-labs-grain-then-the-top-taken-off = Grain, then the top taken off.
+studio-labs-graphical-sound = GRAPHICAL SOUND
+studio-labs-gravity-pendulum = GRAVITY & PENDULUM
+studio-labs-green-lift = GREEN LIFT
+studio-labs-hand-drawn-1970-moog-model-d = Hand-drawn 1970 Moog Model D mono synth: 3 oscillators, 24dB ladder filter, overload feedback loop, wheels & playable sketched keys.
+studio-labs-hand-drawn-west-coast-quadraphonic-modular = Hand-drawn West Coast quadraphonic modular synth: 12-input dual mixer, 4x5 spatial distributor, quad voltage source & live color signal flow.
+studio-labs-harmonic-subway = HARMONIC SUBWAY
+studio-labs-harp-strings = Harp strings
+studio-labs-hold-a-chord-and-sweep-across = Hold a chord and sweep across the strings to record a pattern.
+studio-labs-in-steps = In steps
+studio-labs-keep-in-song = KEEP IN SONG
+studio-labs-labs = LABS
+studio-labs-lifelab = LIFELAB
+studio-labs-line = Line
+studio-labs-loss-is-on = { $name } is on the chosen track. Undo takes it off
+studio-labs-make-a-track-sound-old = Make a track sound old
+studio-labs-make-a-track-sound-old-or = Make a track sound old, or open a modular rack.
+studio-labs-model-d-sketch = MODEL D SKETCH
+studio-labs-next-ball = Next ball
+studio-labs-no-picture-has-that-in-its = No picture has that in its name.
+studio-labs-notes = Notes
+studio-labs-one-saw-a-filter-near-singing = One saw, a filter near singing, and accents.
+studio-labs-open-its-script = Open its script
+studio-labs-open-rack = OPEN RACK
+studio-labs-open-the-script-of = Open the script of { $name }
+studio-labs-opens-the-rack-as-a-script = Opens the rack as a script
+studio-labs-pendulum = { $count ->
+    [one] { $count } beat plays { $note }
+   *[other] { $count } beats plays { $note }
+    }
+studio-labs-pendulum-off = { $count ->
+    [one] { $count } beat plays { $note }, off
+   *[other] { $count } beats plays { $note }, off
+    }
+studio-labs-pendulums = Pendulums: { $list }
+studio-labs-picture = Picture
+studio-labs-picture-now = { $name }, { $palette } colours. The arrow keys move its centre
+studio-labs-plant-notes-for-fireflies-to-find = Plant notes for fireflies to find, or play a harp and four chords.
+studio-labs-play-a-scene-through-two-heads = Play a scene through two heads on the Tape Table. Mix the worn pictures and keep a clip.
+studio-labs-play-studios = PLAY STUDIOS
+studio-labs-play-twelve-touch-plates-or-patch = Play twelve touch plates or patch a sequencer into a pair of oscillators.
+studio-labs-player = { $name }, pan { $pan }, level { $level } percent
+studio-labs-press-a-station-to-begin-a = Press a station to begin a route.
+studio-labs-pressed-level-as-from-across-a = Pressed level, as from across a room.
+studio-labs-puts-the-painting-on-the-video = Puts the painting on the video track
+studio-labs-puts-the-picture-as-it-is = Puts the picture as it is now on the video track
+studio-labs-rabbits-carry-a-loop-of-tape = Rabbits carry a loop of tape over a mountain. Loudspeakers play it to microphones, and near enough it howls.
+studio-labs-racks = Racks
+studio-labs-radiophonic-workshop = RADIOPHONIC WORKSHOP
+studio-labs-reading-the-list-of-pictures = Reading the list of pictures.
+studio-labs-ring = { $name } { $hits ->
+    [one] { $hits } note
+   *[other] { $hits } notes
+    } in { $steps }
+studio-labs-ring-off = { $name } off
+studio-labs-rings = Rings round the chord { $chord }: { $rings }. Space changes the chord
+studio-labs-room = ROOM
+studio-labs-rounded-and-duller = Rounded and duller.
+studio-labs-route = Route
+studio-labs-save-png = SAVE PNG
+studio-labs-scratch-two-strips-of-film-slip = Scratch two strips of film, slip their registration and make a contact print.
+studio-labs-script = SCRIPT
+studio-labs-shape = Shape
+studio-labs-shuffle = SHUFFLE
+studio-labs-silences-it-or-lets-it-play = Silences it, or lets it play
+studio-labs-solar-system = SOLAR SYSTEM
+studio-labs-stage-the-arrow-keys-move-a = Stage. The arrow keys move a player: across for pan, up for quieter
+studio-labs-start-over = START OVER
+studio-labs-stations = Stations
+studio-labs-stellate-85 = STELLATE 85
+studio-labs-straighten = STRAIGHTEN
+studio-labs-string = String { $note }
+studio-labs-synthbook = SYNTHBOOK
+studio-labs-tape = TAPE
+studio-labs-tape-and-racks = TAPE AND RACKS
+studio-labs-tape-mountain = TAPE MOUNTAIN
+studio-labs-tape-racks = TAPE & RACKS
+studio-labs-tape-table = TAPE TABLE
+studio-labs-tear-rows-freeze-blocks-and-smear = Tear rows, freeze blocks and smear a picture into the next scene.
+studio-labs-ten-moving-pictures-to-shape-a = Ten moving pictures to shape, a pixel painter, and the scripted pictures, for the video track.
+studio-labs-the-bandstand = THE BANDSTAND
+studio-labs-three-oscillators-and-pink-noise-through = Three oscillators and pink noise through a bank of fixed filters.
+studio-labs-tool = Tool
+studio-labs-two-banks-of-filters-a-drone = Two banks of filters: a drone that talks.
+studio-labs-undo = UNDO
+studio-labs-use-its-filter = USE ITS FILTER
+studio-labs-videotape-lab = VIDEOTAPE LAB
+studio-labs-visual-lab = VISUAL LAB
+studio-labs-watch = Watch { $name }
+studio-labs-weather = Weather
+studio-labs-west-200 = WEST 200
+studio-labs-west-distributor = WEST DISTRIBUTOR
+studio-labs-west-vocoder = WEST VOCODER
+studio-labs-which-swing = Which swing
+studio-labs-whole-picture = Whole picture
+studio-labs-your-tracks-on-a-stage-left = Your tracks on a stage: left and right is pan, front and back is level.
+loop-studio-a-copy-of-this-section-to = A copy of this section, to change on its own
+loop-studio-a-copy-of-your-song = A copy of your { $name } song. The original stays as it is
+loop-studio-a-new-song = A new { $name } song
+loop-studio-age-the-tape = Age the tape
+loop-studio-an-empty-section-after-this-one = An empty section after this one
+loop-studio-back-to = Back to { $name }
+loop-studio-beats = Beats
+loop-studio-bpm = BPM
+loop-studio-bringing-the-recordings-over = Bringing the recordings over
+loop-studio-capture = Capture
+loop-studio-capture-together = Capture together
+loop-studio-changes-on = { $count ->
+    [0] Changes
+   *[other] Changes, { $count } on
+    }
+loop-studio-chords = Chords
+loop-studio-clear-moves = Clear moves
+loop-studio-clear-this-curve = Clear this curve
+loop-studio-copy-section = Copy section
+loop-studio-did-not-open = It did not open: { $error }
+loop-studio-draw-here-it-repeats-with-the = Draw here. It repeats with the pattern
+loop-studio-each-copy-runs-through-these-so = Each copy runs through these, so their sound builds up pass by pass.
+loop-studio-earlier = Earlier
+loop-studio-effects-on = { $count ->
+    [0] Effects
+   *[other] Effects, { $count } on
+    }
+loop-studio-four-short-steps-on-your-own = Four short steps on your own song
+loop-studio-freeze-this-pass = Freeze this pass
+loop-studio-getting-the-instruments-ready = Getting the instruments ready
+loop-studio-give-this-section-its-own-chords = Give this section its own chords
+loop-studio-give-this-section-patterns-of-its = Give this section patterns of its own
+loop-studio-guide-step = { $step } of { $steps }
+loop-studio-hear-the-ending = Hear the ending
+loop-studio-hear-the-original = Hear the original
+loop-studio-hear-this-part-alone = Hear this part alone
+loop-studio-hear-this-recording-without-the-song = Hear this recording without the song
+loop-studio-is-copied-here = { $name } is copied here. Undo brings the old pattern back
+loop-studio-keep-as-my-song = Keep as my song
+loop-studio-later = Later
+loop-studio-length-copies-order-and-ending = Length, copies, order and ending
+loop-studio-loop-alone = Loop alone
+loop-studio-loop-number = Loop { $index }
+loop-studio-loop-this-section-and-keep-every = Loop this section and keep every move of these controls
+loop-studio-loops = Loops
+loop-studio-loops-meet = The loops all start together again after { $bars ->
+    [one] { $bars } bar
+   *[other] { $bars } bars
+    }. Make this section that long
+loop-studio-loss-records-loops-from-a-song = Loss records loops from a song. Choose one to begin.
+loop-studio-make-something-in-acid-or-pulse = Make something in Acid or Pulse first. Loss records it into loops.
+loop-studio-mix = Mix
+loop-studio-mute = Mute
+loop-studio-next = Next
+loop-studio-no-song-yet = There is no { $name } song on this device yet
+loop-studio-octave = Octave
+loop-studio-off = Off
+loop-studio-on = On
+loop-studio-part-is = { $name }, { $steps ->
+    [one] { $steps } step
+   *[other] { $steps } steps
+    }{ $muted ->
+    [yes] , muted
+   *[no] { "" }
+    }
+loop-studio-parts = Parts
+loop-studio-parts-that-follow-the-chords = Parts that follow the chords
+loop-studio-play-pad = Play { $name }
+loop-studio-play-pad-status = Play { $name }, { $status }
+loop-studio-play-the-pads-while-it-loops = Play the pads while it loops: each tap becomes a hit
+loop-studio-record-moves = Record moves
+loop-studio-record-taps = Record taps
+loop-studio-record-these-parts-into-loops-and = Record these parts into loops and copy the copies
+loop-studio-remove-chord = Remove chord
+loop-studio-repeat-section = Repeat section
+loop-studio-repeat-this-section = Repeat this section
+loop-studio-replace-the-open-song-with-this = Replace the open song with this one. Undo brings yours back
+loop-studio-replace-the-open-song-with-this-2 = Replace the open song with this one, recordings and all. Undo brings yours back
+loop-studio-rest = Rest
+loop-studio-restart-it = Restart it
+loop-studio-section = Section
+loop-studio-section-is = Section { $index }, { $bars ->
+    [one] { $bars } bar
+   *[other] { $bars } bars
+    }{ $repeats ->
+    [0] { "" }
+   *[other] , repeats section { $repeats }
+    }{ $transition ->
+    [yes] , { $change }
+   *[no] { "" }
+    }{ $playing ->
+    [yes] , playing
+   *[no] { "" }
+    }
+loop-studio-section-now-lasts = Section { $index } now lasts { $bars ->
+    [one] { $bars } bar
+   *[other] { $bars } bars
+    }
+loop-studio-section-number = Section { $index }
+loop-studio-sections = Sections
+loop-studio-silence-this-part = Silence this part
+loop-studio-silence-this-step-or-bring-its = Silence this step, or bring its note back
+loop-studio-solo = Solo
+loop-studio-song = Song
+loop-studio-sound = Sound
+loop-studio-starts-on = Starts on
+loop-studio-step-is = Step { $index }, { $kind ->
+    [rest] rest
+    [note] { $note }
+   *[hit] strength { $strength }
+    }{ $slide ->
+    [yes] , slide
+   *[no] { "" }
+    }{ $accent ->
+    [yes] , accent
+   *[no] { "" }
+    }{ $tie ->
+    [yes] , tie
+   *[no] { "" }
+    }
+loop-studio-step-note = Step { $index }, { $note }
+loop-studio-step-rest = Step { $index }, rest
+loop-studio-steps = Steps
+loop-studio-steps-of = { $name } steps
+loop-studio-take-off = Take off
+loop-studio-take-the-curves-off-this-part = Take the curves off this part in this section
+loop-studio-take-this-section-out-undo-brings = Take this section out. Undo brings it back
+loop-studio-tempo-beats-a-minute = Tempo, beats a minute
+loop-studio-that-could-not-be-done = That could not be done
+loop-studio-the-loop = The loop
+loop-studio-the-machine = The machine
+loop-studio-the-recording = The recording
+loop-studio-the-recording-could-not-be-kept = The recording could not be kept on this device
+loop-studio-the-recordings-could-not-be-brought = The recordings could not be brought over. Stop the loops and try again
+loop-studio-the-same-section-again-a-change = The same section again: a change to one is a change to both
+loop-studio-the-samples-are-still-loading = The samples are still loading
+loop-studio-there-is-no-room-for-another = There is no room for another section
+loop-studio-these-change-how-the-pattern-plays = These change how the pattern plays. The steps stay as you wrote them.
+loop-studio-this-device-has-no-room-for = This device has no room for a draft. Keep as my song saves it
+loop-studio-this-is-a-copy = This is a copy of your { $name } song.
+loop-studio-throw-this-draft-away-and-begin = Throw this draft away and begin again
+loop-studio-time = Time
+loop-studio-unlink = Unlink
+loop-studio-unmute-the-drums-first = Unmute the drums first
+loop-studio-wait-for-the-recording-to-finish = Wait for the recording to finish
+loop-studio-wear-it-out-in-loss = Wear it out in Loss
+loop-studio-what-to-record = What to record
+loop-studio-which-steps = Which steps
+loop-studio-your-last-loops = Your last loops are here. Start from { $name } to record new ones
+tape-table-a-beat-less = A beat less
+tape-table-a-beat-more = A beat more
+tape-table-a-drone = A drone
+tape-table-a-drone-from-the-drone-lab = A drone from the Drone Lab…
+tape-table-a-held-chord = A held chord
+tape-table-a-loop-of-tape-runs-over = A loop of tape runs over bark, stone and rust, is knocked by marbles, and wears a little every lap.
+tape-table-a-sound-for-the-tape = A sound for the tape
+tape-table-add-a-sound = Add a sound
+tape-table-add-to-the-table = Add to the table
+tape-table-after = After
+tape-table-after-what = After what
+tape-table-backwards = Backwards
+tape-table-by = By
+tape-table-by-hand = By hand
+tape-table-clean = Clean
+tape-table-clock = Clock
+tape-table-condition = Condition
+tape-table-did-not-open = It did not open: { $error }
+tape-table-does-not-fit = It does not fit there: { $length }
+tape-table-drag-up-and-down = Drag up and down
+tape-table-drone-lab = Drone Lab
+tape-table-erase = Erase
+tape-table-fault = Fault
+tape-table-flick = Flick
+tape-table-folds-back-and-forth = Folds, back and forth
+tape-table-from-to = { $from } to { $to }
+tape-table-getting-the-table-ready = Getting the table ready
+tape-table-hangs = { $height } cm up { $length }
+tape-table-head = Head
+tape-table-head-number = Head { $index }
+tape-table-hold = Hold
+tape-table-how-long = How long
+tape-table-how-long-the-loop-is = How long the loop is
+tape-table-how-often = How often
+tape-table-it-is = It is
+tape-table-keep-it-in-beats-go-by = Keep it in beats: go by the song’s clock
+tape-table-kept-whatever-moves = Kept, whatever moves
+tape-table-laps = { $count ->
+    [one] { $count } lap
+   *[other] { $count } laps
+    }
+tape-table-length-free = { $length } of tape, { $time } a lap. The path sets the length.
+tape-table-length-song = { $length } of tape, { $time } a lap. The motor follows the song: { $speed } cm a second.
+tape-table-let-it-go = Let it go
+tape-table-let-laps-go-by-unheard = Let laps go by unheard
+tape-table-loop = Loop
+tape-table-made-of = Made of
+tape-table-metres-more = { $metres } m more
+tape-table-metres-out-and-back = { $metres } m out and back
+tape-table-minutes = { $minutes } min
+tape-table-minutes-seconds = { $minutes } min { $seconds } s
+tape-table-more-tape = More tape
+tape-table-not-kept = Not kept
+tape-table-nothing = Nothing
+tape-table-nothing-on-the-tape-yet = Nothing on the tape yet
+tape-table-on-the-table = On the table
+tape-table-one-long-run = One long run
+tape-table-overdub = Overdub
+tape-table-own-time = Own time
+tape-table-play-the-song = Play the song
+tape-table-posts = Posts
+tape-table-posts-count = { $count ->
+    [one] { $count } post
+   *[other] { $count } posts
+    }
+tape-table-put-the-table-away = Put the table away
+tape-table-record = Record
+tape-table-record-a-chord = Record a chord
+tape-table-record-a-chord-or-a-drone = Record a chord or a drone on the tape
+tape-table-record-a-slow-walk-of-chords = Record a slow walk of chords
+tape-table-record-the-song = Record the song
+tape-table-records = Records
+tape-table-rocks-every = Rocks every
+tape-table-run-on = Run on
+tape-table-running-on = Running on
+tape-table-set-up = Set up
+tape-table-shift-while-you-drag-free = Shift while you drag: free
+tape-table-snap = Snap
+tape-table-snap-to = Snap to
+tape-table-something-wrong-with-it = Something wrong with it
+tape-table-start-again = Start again
+tape-table-starting-tables = Starting tables
+tape-table-stop-the-song = Stop the song
+tape-table-stopped = Stopped
+tape-table-stretch = { $from } to { $to }: { $length }
+tape-table-stretch-kept = { $from } to { $to }: { $length }, kept
+tape-table-stretch-kept-say = { $from } to { $to }, { $length }, kept
+tape-table-stretch-off = { $from } to { $to }: { $length }. It should be { $kept }, and something stands in the way
+tape-table-stretch-say = { $from } to { $to }, { $length }
+tape-table-table = Table
+tape-table-take-away = Take away
+tape-table-take-the-tape-off = Take the tape off
+tape-table-tape = Tape
+tape-table-tape-table = Tape Table
+tape-table-the-picture-needs-webgl-2-everything = The picture needs WebGL 2. Everything below still works.
+tape-table-the-song = The song
+tape-table-the-song-has-no-effects-on = The song has no effects on
+tape-table-the-starting-tables = The starting tables
+tape-table-the-table-comma-and-period-choose = The table. Comma and period choose what is on it, the arrows move it, Page Up and Page Down raise and lower a post or what hangs, brackets turn a log or pull the tape, plus and minus zoom, 0 shows it all, Enter goes to what is chosen
+tape-table-the-tape-could-not-be-brought = The tape could not be brought over
+tape-table-the-tape-table-is-in-your = The Tape Table is in your song
+tape-table-the-tape-table-is-out-of = The Tape Table is out of your song
+tape-table-the-whole-loop = The whole loop
+tape-table-time = Time
+tape-table-track = Track { $index }
+tape-table-turn-when-the-song-is-stopped = Turn when the song is stopped
+tape-table-turning = Turning
+tape-table-up-and-down = Up and down
+tape-table-videotape = Videotape
+tape-table-view = View
+tape-table-what-it-is-counted-from = What it is counted from
+tape-table-what-it-records = What it records
+tape-table-whole-bars = Whole bars
+drone-lab-adds-the-drone-to-the-song = Adds the drone to the song as a track, with the lab as its instrument
+drone-lab-amount = AMOUNT
+drone-lab-drag-a-voice-to-another-pitch = Drag a voice to another pitch
+drone-lab-drag-across = Drag across
+drone-lab-drag-from-one-circle-to-another = Drag from one circle to another, or tap one and then the other. Drag a number to set how much.
+drone-lab-drag-in-the-cube-x-and = Drag in the cube: X and Y. Pull past its edge, or drag the rail: Z. Double-click: the middle
+drone-lab-drag-it-onto-any-control-hold = Drag it onto any control. Hold: its shape
+drone-lab-drag-it-onto-anything-with-a = Drag it onto anything with a knob
+drone-lab-drag-to-where-it-goes-or = Drag to where it goes, or tap it and then the place
+drone-lab-each-voice-hears-every-lfo-this = Each voice hears every LFO this far after the voice before it
+drone-lab-empty = EMPTY
+drone-lab-feedback-circle = Feedback circle
+drone-lab-feedback-of = { $name }, feedback
+drone-lab-filter-bank = FILTER BANK
+drone-lab-final-mix = FINAL MIX
+drone-lab-for-all = FOR ALL
+drone-lab-from-behind = FROM BEHIND
+drone-lab-from-to = { $from } to { $to }
+drone-lab-glide = GLIDE
+drone-lab-go-on = GO ON
+drone-lab-hear-it-as = HEAR IT AS
+drone-lab-heard-on = Heard on
+drone-lab-hold = HOLD
+drone-lab-in-orbit = In orbit
+drone-lab-in-orbit-or-where-its-pan = In orbit, or where its pan puts it
+drone-lab-keep-in-song = KEEP IN SONG
+drone-lab-keeps-the-sound = Keeps the sound as it is now as { $slot }
+drone-lab-knob-tip = { $name }. Drag up or down; tap to see it large or take it away
+drone-lab-lfo-cube = LFO { $index } cube
+drone-lab-lfo-number = LFO { $index }
+drone-lab-lfo-shape = LFO { $index }: { $shape }
+drone-lab-lfos = LFOs
+drone-lab-lfos-caps = LFOS
+drone-lab-moves = MOVES
+drone-lab-name = Name
+drone-lab-name-caps = NAME
+drone-lab-noise-colour = NOISE COLOUR
+drone-lab-note = Note
+drone-lab-nothing-comes-in = nothing comes in
+drone-lab-octave = Octave
+drone-lab-open-as-a-new-song = OPEN AS A NEW SONG
+drone-lab-panned = Panned
+drone-lab-pegs-of-voice = Pegs of voice { $index }
+drone-lab-place-number = PLACE { $index }
+drone-lab-play-drone = PLAY DRONE
+drone-lab-saved-by-you = Saved by you
+drone-lab-still = STILL
+drone-lab-tap-a-number-to-send-that = Tap a number to send that voice round your head
+drone-lab-tap-then-tap-a-control = Tap, then tap a control
+drone-lab-tempo = TEMPO
+drone-lab-the-move = The move
+drone-lab-the-pitches-of-the-tuning-two = The pitches of the tuning, two octaves under the root to three over it, and the four voices among them
+drone-lab-the-same-from-behind-you = The same from behind you
+drone-lab-the-voices-round-your-head-from = The voices round your head, from above
+drone-lab-thousands = { $value }k
+drone-lab-time = TIME
+drone-lab-voice-grip = Voice { $index }, { $name }
+drone-lab-voice-number = Voice { $index }
+drone-lab-voice-to-voice = VOICE TO VOICE
+drone-lab-voice-wave = Voice { $index } wave
+drone-lab-weight = WEIGHT
+drone-lab-yours = Yours
+stellate-85-a-new-piece-undo-brings-the = A NEW PIECE. UNDO BRINGS THE LAST ONE BACK.
+stellate-85-a-sound-is-eight-digits-each = A sound is eight digits, each 0 to 9 or A to F.
+stellate-85-a-syllable-goes-to-each-note = A syllable goes to each note
+stellate-85-add-a-place-after-this-one = Add a place after this one, with the same pattern
+stellate-85-bar-number = BAR { $index }
+stellate-85-bpm = BPM
+stellate-85-cursor-empty = Bar { $bar }, step { $step }, { $note }. Empty
+stellate-85-cursor-on = Bar { $bar }, step { $step }, { $note }. { $kind ->
+    [hit] Hit
+   *[note] Note, { $steps } steps
+    }{ $loud ->
+    [yes] , loud
+   *[no] { "" }
+    }{ $sung ->
+    [yes] , { $word }
+   *[no] { "" }
+    }
+stellate-85-delete-the-picked-notes = Delete the picked notes
+stellate-85-edit = Edit { $name }, { $sound }
+stellate-85-edit-in-place = Edit { $name } in place { $index }, pattern { $pattern }{ $empty ->
+    [yes] , empty
+   *[no] { "" }
+    }
+stellate-85-has-voices = { $voices ->
+    [2] { $name } has two voices.
+    [4] { $name } has four voices.
+   *[other] { $name } has { $voices } voices.
+    }
+stellate-85-is-your-song = { $name } is your song now. UNDO brings the last one back.
+stellate-85-kept-as-tracks = Kept as tracks { $first } to { $last }, playing pattern { $pattern } at your song's tempo.
+stellate-85-keyboard = Keyboard
+stellate-85-loaded = { $name } LOADED. PRESS PLAY.
+stellate-85-make-the-picked-notes-loud-or = Make the picked notes loud, or plain
+stellate-85-move-this-place-earlier = Move this place earlier
+stellate-85-move-this-place-later = Move this place later
+stellate-85-mute = Mute { $name }
+stellate-85-name = NAME
+stellate-85-new-song-needs-none = { $error } OPEN AS A NEW SONG needs none.
+stellate-85-next-sound = Next sound
+stellate-85-no-room = { $voices ->
+    [4] { $name } has four voices, and one note to a key. No room there.
+   *[other] { $name } has two voices, and one note to a key. No room there.
+    }
+stellate-85-no-words-the-voice-sings-ah = No words. The voice sings AH.
+stellate-85-notes-copied = { $count ->
+    [one] { $count } note copied. Paste puts them at the cursor.
+   *[other] { $count } notes copied. Paste puts them at the cursor.
+    }
+stellate-85-pads = Pads
+stellate-85-pattern-and-notes = Pattern and notes
+stellate-85-pick-some-notes-first = Pick some notes first.
+stellate-85-place = Place { $index }, pattern { $pattern }
+stellate-85-place-plays = PLACE { $index } PLAYS
+stellate-85-play = PLAY
+stellate-85-play-a-key-keys-held-together = PLAY A KEY. KEYS HELD TOGETHER MAKE A CHORD.
+stellate-85-put-in-some-notes-first-each = Put in some notes first: each one takes a syllable.
+stellate-85-roll = { $name } notes, pattern { $pattern }. Arrows move the cursor, Enter adds or removes a note, Shift and arrows move it, { "[" } and ] change its length
+stellate-85-show-higher-notes = Show higher notes
+stellate-85-show-lower-notes = Show lower notes
+stellate-85-sixteen-patterns-is-the-most = Sixteen patterns is the most.
+stellate-85-sound-before = Sound before
+stellate-85-sound-of = { $name } sound
+stellate-85-stellate-85 = STELLATE 85
+stellate-85-stop = STOP
+stellate-85-take-this-place-out-of-the = Take this place out of the song
+stellate-85-tempo-beats-a-minute = Tempo, beats a minute
+stellate-85-that-demo-did-not-open = That demo did not open.
+stellate-85-the-place-picked = The place picked
+stellate-85-the-song-a-column-a-place = The song, a column a place
+stellate-85-the-song-did-not-open = The song did not open.
+stellate-85-the-song-did-not-take-them = The song did not take them.
+stellate-85-the-sound-as-eight-digits = The sound as eight digits
+stellate-85-the-sound-did-not-start = The sound did not start.
+stellate-85-the-sound-stopped-press-play-to = The sound stopped. Press PLAY to start it again.
+stellate-85-track = Track
+stellate-85-track-of = { $name } track
+stellate-85-words = WORDS
+stellate-85-words-too-long = The words have { $syllables ->
+    [one] { $syllables } syllable
+   *[other] { $syllables } syllables
+    } and there are { $notes ->
+    [one] { $notes } note
+   *[other] { $notes } notes
+    }. Add { $more } more.
+sound-workshops-bbc-radiophonic-workshop-study-a-lift = BBC Radiophonic Workshop study · A lift arriving on the moon. Cut a sound, change its speed and layer the returns.
+sound-workshops-choose-a-chord-then-sweep-the = Choose a chord, then sweep the strings. The take holds four bars.
+sound-workshops-choose-kept-loops-on-any-deck = Choose kept loops on any deck. Print WAV before closing this tab.
+sound-workshops-chord-notes = { $chord } · { $count ->
+    [one] { $count } note
+   *[other] { $count } notes
+    }
+sound-workshops-clear = Clear
+sound-workshops-clear-take = Clear take
+sound-workshops-could-not-decode-this-recording = Could not decode this recording.
+sound-workshops-discs-added-to-video-scene-1 = Discs added to video scene 1 · Keep notes to play the glow
+sound-workshops-draw-from-left-to-right-height = Draw from left to right. Height selects pitch. Draw over a mark to erase it. Harmonics play at exact ratios here and round to the nearest semitone in the song.
+sound-workshops-film-lab = Film Lab
+sound-workshops-glitch-lab = Glitch Lab
+sound-workshops-keep-discs-in-video = Keep discs in video
+sound-workshops-keep-mix = Keep mix
+sound-workshops-keep-notes = Keep notes
+sound-workshops-load-deck = Load deck { $index }
+sound-workshops-mix-name = Mix name
+sound-workshops-play-mix = Play mix
+sound-workshops-play-some-notes-first = Play some notes first
+sound-workshops-print-wav = Print WAV
+sound-workshops-ready = { $name } · ready in this tab
+sound-workshops-reverse = Reverse
+sound-workshops-rhythmicon = Rhythmicon
+sound-workshops-solo = Solo
+optical-labs-choose-wipe-mode-and-two-consecutive = Choose wipe mode and two consecutive scenes.
+optical-labs-draw-on-the-picture-a-scratch = Draw on the picture. A scratch returns with its frame.
+optical-labs-frame-of = Frame { $index } / { $count }
+optical-labs-frames-over = { $count } frames over { $time }
+optical-labs-keep-clip = Keep clip
+optical-labs-kept-in = Kept in { $name }
+optical-labs-one-print-per-loop-print-movie = One print per loop · Print movie includes the soundtrack
+optical-labs-open-video = Open video
+optical-labs-pause = Pause
+optical-labs-print-frame = Print frame
+optical-labs-print-movie = Print movie
+optical-labs-print-png-sheet = Print PNG sheet
+optical-labs-printing = Printing { $count } frames
+optical-labs-run = Run
+optical-labs-set-incoming-wipe = Set incoming wipe
+optical-labs-undo-stroke = Undo stroke
+optical-labs-wipe-into = Wipe into { $name }
+song-lane-expression-1 = Pos / Stops / Cube X
+song-lane-expression-2 = Bow / Snare / Cube Y
+song-lane-expression-3 = Open / Vibrato / Cube Z
+song-lane-expression-4 = Stick / Chiff / Attack
+song-lane-expression-5 = Swell / Brightness
+song-lane-expression-6 = Room / Hall / Rotary
+song-lane-grit = Grit
+song-lane-pitch = Tune / Pitch
+song-lane-width = Width
 `,
 `voice-all-tunings = All tunings
 voice-any-channel = Any

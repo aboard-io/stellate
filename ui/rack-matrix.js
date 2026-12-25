@@ -5,6 +5,7 @@
 // drag, click the line it should stand at, or with the keyboard: 1 to 9 and 0 pick a line, the arrows move, Delete is off.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const X = () => root.S88RackMatrix, PT = root.S88Parts, RP = root.S88RackPanel, { N, LINE, STRIP, LINES: COLOURS } = PT, HIGH = RP.HIGH, SIDE = 44;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), word = s => (s === 'a' ? 'above' : 'below');
 let P = null; // the page: { g(), rack(), el(), edit, say }
@@ -54,7 +55,7 @@ function put(slot, line) {
   const [side, dir, id, port] = slot.dataset.mx.split('|'), name = slot.dataset.mxName, own = ownOf(slot, line); if (Number(slot.dataset.mxLine) === line) { show(slot, line); return; }
   const ok = P.edit(name + (line ? ' TO LINE ' + line : ' OFF'), 'rack.slider', { id, dir, port: Number(port), side: word(side), line });
   if (!ok) { const now = P.el().querySelector(`[data-mx="${CSS.escape(slot.dataset.mx)}"]`); if (now) show(now, Number(now.dataset.mxLine)); return; }
-  P.say(line ? tell(own) : name + ' is off'); if (line) light(own);
+  P.say(line ? tell(own) : msg('rack-matrix-is-off',{name})); if (line) light(own);
 }
 const show = (slot, line) => { const m = slot.closest('.mx-mod'); if (m) m._was = null; PT.stand(slot, line); }; // (moved by hand: it no longer shows what its module was made from)
 /** the line under the hand: anywhere along the slot, the nearest */
@@ -69,7 +70,7 @@ function drag(ev, slot) {
   slot.focus({ preventScroll: true }); slot.classList.add('is-held');
   const tag = document.createElement('div'); tag.className = 'mx-tag'; document.body.appendChild(tag);
   // (above a finger, which covers what is under it)
-  const tip = e => { tag.style.setProperty('--l', line ? COLOURS[line - 1] : '#4b5159'); tag.innerHTML = '<b></b><span></span>'; tag.firstChild.textContent = line || 'OFF'; tag.lastChild.textContent = line ? tell(ownOf(slot, line)) : slot.dataset.mxName + ' off'; tag.style.left = clamp(touch ? e.clientX - tag.offsetWidth / 2 : e.clientX + 16, 8, root.innerWidth - tag.offsetWidth - 8) + 'px'; tag.style.top = clamp(e.clientY - (touch ? 64 + tag.offsetHeight : 44), 8, root.innerHeight - tag.offsetHeight - 8) + 'px'; };
+  const tip = e => { tag.style.setProperty('--l', line ? COLOURS[line - 1] : '#4b5159'); tag.innerHTML = '<b></b><span></span>'; tag.firstChild.textContent = line || msg('rack-matrix-off-caps'); tag.lastChild.textContent = line ? tell(ownOf(slot, line)) : msg('rack-matrix-off',{name:slot.dataset.mxName}); tag.style.left = clamp(touch ? e.clientX - tag.offsetWidth / 2 : e.clientX + 16, 8, root.innerWidth - tag.offsetWidth - 8) + 'px'; tag.style.top = clamp(e.clientY - (touch ? 64 + tag.offsetHeight : 44), 8, root.innerHeight - tag.offsetHeight - 8) + 'px'; };
   const at = e => { show(slot, line); light(line ? ownOf(slot, line) : ''); land(slot, line); tip(e); };
   const move = e => { if (e.pointerId !== ev.pointerId || (!moved && Math.hypot(e.clientX - from.x, e.clientY - from.y) < 4)) return; moved = true; line = under(slot, e); at(e); };
   const stop = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', cancel); slot.classList.remove('is-held'); land(slot, 0); tag.remove(); };

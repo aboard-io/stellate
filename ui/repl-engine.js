@@ -3,6 +3,7 @@
 // S88Ops, S88Edits, S88Phrase, S88Abc, presets, local samples, and S88Spl.session.
 (function (root) {
 'use strict';
+const L10n = root.S88L10n || require('./lib/l10n/index.js'), msg = L10n.t;
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const KEY_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -30,84 +31,84 @@ const VIEW_SPECS = [
   ['ops', 'Operators & modulation routing'],
 ];
 const CMD_SPECS = [
-  { cmd: '=', cat: 'COMPOSE', syntax: '= <notes | [chord] | ~ | |>', desc: 'Write a phrase directly to the active pattern', example: '= c4 e g c5 | b4 g f d', takesArgs: true },
-  { cmd: 'write', cat: 'COMPOSE', syntax: 'write <phrase>', desc: 'Replace active pattern notes with a phrase', example: 'write c4 e g b', takesArgs: true },
-  { cmd: 'append', cat: 'COMPOSE', syntax: 'append <phrase>', desc: 'Append a phrase on the next bar boundary', example: 'append a4 g4 e4 c4', takesArgs: true },
-  { cmd: 'show', cat: 'COMPOSE', syntax: 'show', desc: 'Print active pattern as phrase text & prefill editor', example: 'show', takesArgs: false },
-  { cmd: 'rows', cat: 'COMPOSE', syntax: 'rows', desc: 'Display active pattern as step-grid rows', example: 'rows', takesArgs: false },
-  { cmd: 'style', cat: 'COMPOSE', syntax: 'style <notes|intervals|tracker>', desc: 'Switch phrase display/input notation mode', example: 'style intervals', takesArgs: true },
-  { cmd: 'hear', cat: 'COMPOSE', syntax: 'hear', desc: 'Audition the active pattern immediately', example: 'hear', takesArgs: false },
-  { cmd: 'abc', cat: 'COMPOSE', syntax: 'abc [ABC notes]', desc: 'Export active pattern to ABC or import ABC notes', example: 'abc CDEF | G2E2', takesArgs: true },
-  { cmd: 'up', cat: 'COMPOSE', syntax: 'up <semitones>', desc: 'Transpose active pattern up by semitones', example: 'up 2', takesArgs: true },
-  { cmd: 'down', cat: 'COMPOSE', syntax: 'down <semitones>', desc: 'Transpose active pattern down by semitones', example: 'down 2', takesArgs: true },
-  { cmd: 'oct', cat: 'COMPOSE', syntax: 'oct <octaves>', desc: 'Shift active pattern by octaves (e.g. 1 or -1)', example: 'oct 1', takesArgs: true },
-  { cmd: 'unit', cat: 'COMPOSE', syntax: 'unit [1/1|1/2|1/4|1/8|1/16|off]', desc: 'Give every note you write one length, over as many bars as it takes. off: a bar is shared by what is in it', example: 'unit 1/8', takesArgs: true },
-  { cmd: 'gate', cat: 'COMPOSE', syntax: 'gate [5..100]', desc: 'How much of its length each note you write sounds, in percent', example: 'gate 50', takesArgs: true },
-  { cmd: 'step', cat: 'COMPOSE', syntax: 'step <degrees>', desc: 'Move notes diatonically within song scale', example: 'step 2', takesArgs: true },
-  { cmd: 'inv', cat: 'COMPOSE', syntax: 'inv', desc: 'Invert melody intervals around first note', example: 'inv', takesArgs: false },
-  { cmd: 'rev', cat: 'COMPOSE', syntax: 'rev', desc: 'Reverse pattern note order (retrograde)', example: 'rev', takesArgs: false },
-  { cmd: 'harm', cat: 'COMPOSE', syntax: 'harm [degrees]', desc: 'Add a diatonic harmony voice (default 2 = third)', example: 'harm 2', takesArgs: true },
-  { cmd: 'copy', cat: 'COMPOSE', syntax: 'copy', desc: 'Copy active pattern notes to REPL clipboard', example: 'copy', takesArgs: false },
-  { cmd: 'paste', cat: 'COMPOSE', syntax: 'paste', desc: 'Paste REPL clipboard into active pattern', example: 'paste', takesArgs: false },
-  { cmd: 'del', cat: 'COMPOSE', syntax: 'del', desc: 'Clear all notes from active pattern', example: 'del', takesArgs: false },
-  { cmd: 'add', cat: 'COMPOSE', syntax: 'add <midi 0..127>', desc: 'Append a single MIDI note to active pattern', example: 'add 60', takesArgs: true },
-  { cmd: 'chord', cat: 'COMPOSE', syntax: 'chord <sym1> <sym2> ...', desc: 'Set the active scene chord progression', example: 'chord C Am F G', takesArgs: true },
-  { cmd: 'kind', cat: 'SOUND', syntax: 'kind [neuron|cube|sample|audio|studio|voice]', desc: 'Show or change the kind of sound on this track. It comes back to the last sound it had of that kind', example: 'kind cube', takesArgs: true },
-  { cmd: 'preset', cat: 'SOUND', syntax: 'preset <name>', desc: 'Load a sound by its name, or a part of it', example: 'preset SPEECH NARRATOR', takesArgs: true },
-  { cmd: 'bpm', cat: 'SESSION', syntax: 'bpm <20..300>', desc: 'Set song tempo in beats per minute', example: 'bpm 122', takesArgs: true },
-  { cmd: 'tempo', cat: 'SESSION', syntax: 'tempo <bar> <bpm> [line|hold|late|early] | tempo swell <-50..50> | tempo off', desc: 'Bend the tempo: a point at a bar and how it goes on to the next, or a swell in every bar', example: 'tempo 5 90', takesArgs: true },
-  { cmd: 'swing', cat: 'SESSION', syntax: 'swing <50..75>', desc: 'Set global groove swing amount (50 straight .. 75 hard)', example: 'swing 58', takesArgs: true },
-  { cmd: 'master', cat: 'MIX', syntax: 'master <0..100>', desc: 'Set final mix master output level (0..100)', example: 'master 85', takesArgs: true },
-  { cmd: 'bars', cat: 'SESSION', syntax: 'bars <1..32>', desc: 'Resize active section length in bars', example: 'bars 8', takesArgs: true },
-  { cmd: 'meter', cat: 'SESSION', syntax: 'meter [num/den]', desc: 'Show or set song time signature (e.g. 4/4, 3/4, 7/8, 11/8, 13/16)', example: 'meter 7/8', takesArgs: true },
-  { cmd: 'len', cat: 'COMPOSE', syntax: 'len [1..256]', desc: 'Show or set active pattern length in steps (1..256)', example: 'len 19', takesArgs: true },
-  { cmd: 'euclid', cat: 'COMPOSE', syntax: 'euclid <hits> [steps=16] [pitch]', desc: 'Generate an evenly-spaced Euclidean rhythm or motif', example: 'euclid 5 16', takesArgs: true },
-  { cmd: 'genre', cat: 'COMPOSE', syntax: 'genre <name> | <field> [value] | hear | edit | differs | new <name> | back', desc: 'Pick a genre, change a field of its script, hear a song of it', example: 'genre tempo [120, 126]', takesArgs: true },
-  { cmd: 'cloud', cat: 'COMPOSE', syntax: 'cloud [low-high ...] [hits n ...] [vel n ...] [hold n ...] [low|mid|high|even] [bars n] [seed n] [chromatic] | cloud again', desc: 'Notes at random in the key, inside bounds that move: two values go from the first to the last. again: another draw', example: 'cloud c3-c4 c5-c6 hits 4 12 vel 40 110 low', takesArgs: true },
-  { cmd: 'vel', cat: 'COMPOSE', syntax: 'vel [1..127 ...] [slow|fast]', desc: 'How loud the notes are, filled in from the first to the last. slow: most of the change comes late; fast: early', example: 'vel 40 110', takesArgs: true },
-  { cmd: 'pitch', cat: 'COMPOSE', syntax: 'pitch [note ...] [slow|fast] [chromatic]', desc: 'The pitch of the notes, filled in from the first to the last in the key; their rhythm stays', example: 'pitch c3 c5', takesArgs: true },
-  { cmd: 'hold', cat: 'COMPOSE', syntax: 'hold [steps ...] [slow|fast]', desc: 'How long the notes sound, in steps or as 1/8, filled in from the first to the last', example: 'hold 0.5 4', takesArgs: true },
-  { cmd: 'cascade', cat: 'COMPOSE', syntax: 'cascade <1..32> [step n ...] [up n ...] [every n ...] [fade %] [on steps]', desc: 'Each note sets off later ones, each from the one before: scale steps, semitones, steps later, softer', example: 'cascade 4 step 2 every 3 fade 20', takesArgs: true },
-  { cmd: 'slide', cat: 'COMPOSE', syntax: 'slide [steps] | slide off [steps]', desc: 'Glide into the notes on these steps (numbered from 0, as rows shows them)', example: 'slide 3 7 10-11', takesArgs: true },
-  { cmd: 'accent', cat: 'COMPOSE', syntax: 'accent [steps] | accent off [steps]', desc: 'Accent the notes on these steps (numbered from 0, as rows shows them)', example: 'accent 0 6 12', takesArgs: true },
-  { cmd: 'cutoff', cat: 'SOUND', syntax: 'cutoff [0..127 ...] | cutoff off', desc: 'Hold the filter cutoff, or sweep it through several values, over the pattern or measures', example: 'cutoff 20 110', takesArgs: true },
-  { cmd: 'sub', cat: 'COMPOSE', syntax: 'sub <from-to> [low-high] = <phrase> / <phrase> | sub <from-to> [low-high] life <rule> <shape> | sub <n> <a..p|add|dup|rep|del|keep|type|life>', desc: 'Make some steps change as the pattern loops: what is there now is A, each phrase a variant after it', example: 'sub 12-15 = c5 g4 / ~', takesArgs: true },
-  { cmd: 'drums', cat: 'COMPOSE', syntax: 'drums [kick x... snare ....x... hat x.x.]', desc: 'Write drum rows by name (x a hit, X a hard one, . a rest); the pads not named stay. Alone: show the rows', example: 'drums kick x... snare ....x... hat x.x.', takesArgs: true },
-  { cmd: 'mangle', cat: 'COMPOSE', syntax: 'mangle [name] [setting value ...] | mangle <n> <setting value ...|on|off|del>', desc: 'Add or change what plays on top of the pattern: ACID, ARP, ROLL, ECHO, HUMANIZE ...', example: 'mangle acid seed 7 density 80', takesArgs: true },
-  { cmd: 'mono', cat: 'SOUND', syntax: 'mono', desc: 'One note at a time on this track, so slides glide', example: 'mono', takesArgs: false },
-  { cmd: 'poly', cat: 'SOUND', syntax: 'poly', desc: 'Chords on this track', example: 'poly', takesArgs: false },
-  { cmd: 'section', cat: 'SESSION', syntax: 'section [add [bars]|copy|repeat|remove|move <n>]', desc: 'List the sections, or change the one you are in', example: 'section copy', takesArgs: true },
-  { cmd: 'key', cat: 'SESSION', syntax: 'key <C..B> [scale]', desc: 'Set song root key and optional scale', example: 'key A MINOR', takesArgs: true },
-  { cmd: 'scale', cat: 'SESSION', syntax: 'scale <SCALE>', desc: 'Set song scale for composition & transforms', example: 'scale DORIAN', takesArgs: true },
-  { cmd: 'tuning', cat: 'SESSION', syntax: 'tuning <name|equal|list>', desc: 'Set song alternate tuning or temperament (just, pythagorean, meantone, 19 equal, rast, pelog, slendro)', example: 'tuning just', takesArgs: true },
-  { cmd: 'play', cat: 'SESSION', syntax: 'play', desc: 'Start song playback', example: 'play', takesArgs: false },
-  { cmd: 'stop', cat: 'SESSION', syntax: 'stop', desc: 'Stop song playback', example: 'stop', takesArgs: false },
-  { cmd: 'clips', cat: 'SESSION', syntax: 'clips [open <track> | list]', desc: 'Open the recordings, or list the track\'s clips', example: 'clips list', takesArgs: true },
-  { cmd: 'clip', cat: 'SESSION', syntax: 'clip <n> gain <dB> | pitch <semitones> | rev | mute | mode <beats|tones|texture|full|repitch> | move <bar> | split <bar> | loops <n> | tempo <bpm|find> | straighten | delete', desc: 'Edit an audio clip on the active track', example: 'clip 1 pitch -5', takesArgs: true },
-  { cmd: 'export', cat: 'SESSION', syntax: 'export [mix] [stems] [midi | midi written] [all] [16|24|32f] [44.1|48|96] [section <n> | loop | bars <a>-<b>] [tail <seconds>] | export stop', desc: 'Save the song as sound files, stems, a MIDI file, or all of them in a zip', example: 'export stems midi 24 48', takesArgs: true },
-  { cmd: 'undo', cat: 'SESSION', syntax: 'undo', desc: 'Undo the last edit', example: 'undo', takesArgs: false },
-  { cmd: 'redo', cat: 'SESSION', syntax: 'redo', desc: 'Redo the previously undone edit', example: 'redo', takesArgs: false },
-  { cmd: 'in', cat: 'SESSION', syntax: 'in <track> [s <n>] [m <from-to>] | in /', desc: 'Enter a track, section, measure range, or compound scope', example: 'in b s 4 m 1-4', takesArgs: true },
-  { cmd: 'out', cat: 'SESSION', syntax: 'out [all]', desc: 'Pop back up one context level (or all to song root)', example: 'out', takesArgs: false },
-  { cmd: 'where', cat: 'SESSION', syntax: 'where', desc: 'Show active song, track, pattern, BPM & key', example: 'where', takesArgs: false },
-  { cmd: 'ls', cat: 'SESSION', syntax: 'ls [tracks|scenes|presets]', desc: 'List tracks, scenes, or available presets', example: 'ls tracks', takesArgs: true },
-  { cmd: 'track', cat: 'MIX', syntax: 'track <n|name> | track add <poly|mono|drums> [name] | track rename <name> | track remove', desc: 'Select a track by number or name; add, rename or remove one', example: 'track bass', takesArgs: true },
-  { cmd: 'mute', cat: 'MIX', syntax: 'mute [track]', desc: 'Toggle mute on active or specified track', example: 'mute 1', takesArgs: true },
-  { cmd: 'solo', cat: 'MIX', syntax: 'solo [track]', desc: 'Toggle solo on active or specified track', example: 'solo lead', takesArgs: true },
-  { cmd: 'vol', cat: 'MIX', syntax: 'vol [track] <0..100>', desc: 'Set track mixer level (0..100)', example: 'vol 80', takesArgs: true },
-  { cmd: 'pan', cat: 'MIX', syntax: 'pan [track] <-50..50>', desc: 'Set track stereo pan (-50 L .. 50 R)', example: 'pan -15', takesArgs: true },
-  { cmd: 'view', cat: 'VIEW', syntax: 'view <room>', desc: 'Switch workstation room', example: 'view sound', takesArgs: true },
-  { cmd: 'help', cat: 'SESSION', syntax: 'help [compose|mix|spl|menu]', desc: 'Show console help or a focused topic', example: 'help compose', takesArgs: true },
-  { cmd: 'alias', cat: 'SESSION', syntax: 'alias [name=cmd]', desc: 'List or define custom command shortcuts', example: 'alias g=view score', takesArgs: true },
-  { cmd: 'history', cat: 'SESSION', syntax: 'history', desc: 'Show recent commands (rerun with !N)', example: 'history', takesArgs: false },
-  { cmd: 'stats', cat: 'SESSION', syntax: 'stats', desc: 'Show SPL runtime stats and loaded libraries', example: 'stats', takesArgs: false },
-  { cmd: 'clear', cat: 'SESSION', syntax: 'clear', desc: 'Clear the REPL output log', example: 'clear', takesArgs: false },
-  { cmd: 'let', cat: 'SPL', syntax: 'let <name> = <expr>', desc: 'Bind a variable in the persistent SPL session', example: 'let root = 60', takesArgs: true },
-  { cmd: 'repeat', cat: 'SPL', syntax: 'repeat <n> as <i> ... end', desc: 'Run an SPL block n times', example: 'repeat 4 as i say i end', takesArgs: true },
-  { cmd: 'for', cat: 'SPL', syntax: 'for <x> in <list> ... end', desc: 'Iterate over a list in SPL', example: 'for n in [60,64,67] say n end', takesArgs: true },
-  { cmd: 'def', cat: 'SPL', syntax: 'def <name>(args) ... end', desc: 'Define a reusable SPL function', example: 'def dbl(x) return x * 2 end', takesArgs: true },
-  { cmd: 'test', cat: 'SPL', syntax: 'test ["<name>" ... end | <name>]', desc: 'Write a test, or run the ones you wrote or the machine\'s own', example: 'test "a fifth" expect 60 + 7 is 67 end', takesArgs: true },
-  { cmd: 'say', cat: 'SPL', syntax: 'say <expr>', desc: 'Print an SPL expression to the REPL log', example: 'say map([1,2,3], str)', takesArgs: true },
+  { cmd: '=', cat: 'COMPOSE', syntax: '= <notes | [chord] | ~ | |>', get desc() { return msg('repl-cmd-notes'); }, example: '= c4 e g c5 | b4 g f d', takesArgs: true },
+  { cmd: 'write', cat: 'COMPOSE', syntax: 'write <phrase>', get desc() { return msg('repl-cmd-write'); }, example: 'write c4 e g b', takesArgs: true },
+  { cmd: 'append', cat: 'COMPOSE', syntax: 'append <phrase>', get desc() { return msg('repl-cmd-append'); }, example: 'append a4 g4 e4 c4', takesArgs: true },
+  { cmd: 'show', cat: 'COMPOSE', syntax: 'show', get desc() { return msg('repl-cmd-show'); }, example: 'show', takesArgs: false },
+  { cmd: 'rows', cat: 'COMPOSE', syntax: 'rows', get desc() { return msg('repl-cmd-rows'); }, example: 'rows', takesArgs: false },
+  { cmd: 'style', cat: 'COMPOSE', syntax: 'style <notes|intervals|tracker>', get desc() { return msg('repl-cmd-style'); }, example: 'style intervals', takesArgs: true },
+  { cmd: 'hear', cat: 'COMPOSE', syntax: 'hear', get desc() { return msg('repl-cmd-hear'); }, example: 'hear', takesArgs: false },
+  { cmd: 'abc', cat: 'COMPOSE', syntax: 'abc [ABC notes]', get desc() { return msg('repl-cmd-abc'); }, example: 'abc CDEF | G2E2', takesArgs: true },
+  { cmd: 'up', cat: 'COMPOSE', syntax: 'up <semitones>', get desc() { return msg('repl-cmd-up'); }, example: 'up 2', takesArgs: true },
+  { cmd: 'down', cat: 'COMPOSE', syntax: 'down <semitones>', get desc() { return msg('repl-cmd-down'); }, example: 'down 2', takesArgs: true },
+  { cmd: 'oct', cat: 'COMPOSE', syntax: 'oct <octaves>', get desc() { return msg('repl-cmd-oct'); }, example: 'oct 1', takesArgs: true },
+  { cmd: 'unit', cat: 'COMPOSE', syntax: 'unit [1/1|1/2|1/4|1/8|1/16|off]', get desc() { return msg('repl-cmd-unit'); }, example: 'unit 1/8', takesArgs: true },
+  { cmd: 'gate', cat: 'COMPOSE', syntax: 'gate [5..100]', get desc() { return msg('repl-cmd-gate'); }, example: 'gate 50', takesArgs: true },
+  { cmd: 'step', cat: 'COMPOSE', syntax: 'step <degrees>', get desc() { return msg('repl-cmd-step'); }, example: 'step 2', takesArgs: true },
+  { cmd: 'inv', cat: 'COMPOSE', syntax: 'inv', get desc() { return msg('repl-cmd-inv'); }, example: 'inv', takesArgs: false },
+  { cmd: 'rev', cat: 'COMPOSE', syntax: 'rev', get desc() { return msg('repl-cmd-rev'); }, example: 'rev', takesArgs: false },
+  { cmd: 'harm', cat: 'COMPOSE', syntax: 'harm [degrees]', get desc() { return msg('repl-cmd-harm'); }, example: 'harm 2', takesArgs: true },
+  { cmd: 'copy', cat: 'COMPOSE', syntax: 'copy', get desc() { return msg('repl-cmd-copy'); }, example: 'copy', takesArgs: false },
+  { cmd: 'paste', cat: 'COMPOSE', syntax: 'paste', get desc() { return msg('repl-cmd-paste'); }, example: 'paste', takesArgs: false },
+  { cmd: 'del', cat: 'COMPOSE', syntax: 'del', get desc() { return msg('repl-cmd-del'); }, example: 'del', takesArgs: false },
+  { cmd: 'add', cat: 'COMPOSE', syntax: 'add <midi 0..127>', get desc() { return msg('repl-cmd-add'); }, example: 'add 60', takesArgs: true },
+  { cmd: 'chord', cat: 'COMPOSE', syntax: 'chord <sym1> <sym2> ...', get desc() { return msg('repl-cmd-chord'); }, example: 'chord C Am F G', takesArgs: true },
+  { cmd: 'kind', cat: 'SOUND', syntax: 'kind [neuron|cube|sample|audio|studio|voice]', get desc() { return msg('repl-cmd-kind'); }, example: 'kind cube', takesArgs: true },
+  { cmd: 'preset', cat: 'SOUND', syntax: 'preset <name>', get desc() { return msg('repl-cmd-preset'); }, example: 'preset SPEECH NARRATOR', takesArgs: true },
+  { cmd: 'bpm', cat: 'SESSION', syntax: 'bpm <20..300>', get desc() { return msg('repl-cmd-bpm'); }, example: 'bpm 122', takesArgs: true },
+  { cmd: 'tempo', cat: 'SESSION', syntax: 'tempo <bar> <bpm> [line|hold|late|early] | tempo swell <-50..50> | tempo off', get desc() { return msg('repl-cmd-tempo'); }, example: 'tempo 5 90', takesArgs: true },
+  { cmd: 'swing', cat: 'SESSION', syntax: 'swing <50..75>', get desc() { return msg('repl-cmd-swing'); }, example: 'swing 58', takesArgs: true },
+  { cmd: 'master', cat: 'MIX', syntax: 'master <0..100>', get desc() { return msg('repl-cmd-master'); }, example: 'master 85', takesArgs: true },
+  { cmd: 'bars', cat: 'SESSION', syntax: 'bars <1..32>', get desc() { return msg('repl-cmd-bars'); }, example: 'bars 8', takesArgs: true },
+  { cmd: 'meter', cat: 'SESSION', syntax: 'meter [num/den]', get desc() { return msg('repl-cmd-meter'); }, example: 'meter 7/8', takesArgs: true },
+  { cmd: 'len', cat: 'COMPOSE', syntax: 'len [1..256]', get desc() { return msg('repl-cmd-len'); }, example: 'len 19', takesArgs: true },
+  { cmd: 'euclid', cat: 'COMPOSE', syntax: 'euclid <hits> [steps=16] [pitch]', get desc() { return msg('repl-cmd-euclid'); }, example: 'euclid 5 16', takesArgs: true },
+  { cmd: 'genre', cat: 'COMPOSE', syntax: 'genre <name> | <field> [value] | hear | edit | differs | new <name> | back', get desc() { return msg('repl-cmd-genre'); }, example: 'genre tempo [120, 126]', takesArgs: true },
+  { cmd: 'cloud', cat: 'COMPOSE', syntax: 'cloud [low-high ...] [hits n ...] [vel n ...] [hold n ...] [low|mid|high|even] [bars n] [seed n] [chromatic] | cloud again', get desc() { return msg('repl-cmd-cloud'); }, example: 'cloud c3-c4 c5-c6 hits 4 12 vel 40 110 low', takesArgs: true },
+  { cmd: 'vel', cat: 'COMPOSE', syntax: 'vel [1..127 ...] [slow|fast]', get desc() { return msg('repl-cmd-vel'); }, example: 'vel 40 110', takesArgs: true },
+  { cmd: 'pitch', cat: 'COMPOSE', syntax: 'pitch [note ...] [slow|fast] [chromatic]', get desc() { return msg('repl-cmd-pitch'); }, example: 'pitch c3 c5', takesArgs: true },
+  { cmd: 'hold', cat: 'COMPOSE', syntax: 'hold [steps ...] [slow|fast]', get desc() { return msg('repl-cmd-hold'); }, example: 'hold 0.5 4', takesArgs: true },
+  { cmd: 'cascade', cat: 'COMPOSE', syntax: 'cascade <1..32> [step n ...] [up n ...] [every n ...] [fade %] [on steps]', get desc() { return msg('repl-cmd-cascade'); }, example: 'cascade 4 step 2 every 3 fade 20', takesArgs: true },
+  { cmd: 'slide', cat: 'COMPOSE', syntax: 'slide [steps] | slide off [steps]', get desc() { return msg('repl-cmd-slide'); }, example: 'slide 3 7 10-11', takesArgs: true },
+  { cmd: 'accent', cat: 'COMPOSE', syntax: 'accent [steps] | accent off [steps]', get desc() { return msg('repl-cmd-accent'); }, example: 'accent 0 6 12', takesArgs: true },
+  { cmd: 'cutoff', cat: 'SOUND', syntax: 'cutoff [0..127 ...] | cutoff off', get desc() { return msg('repl-cmd-cutoff'); }, example: 'cutoff 20 110', takesArgs: true },
+  { cmd: 'sub', cat: 'COMPOSE', syntax: 'sub <from-to> [low-high] = <phrase> / <phrase> | sub <from-to> [low-high] life <rule> <shape> | sub <n> <a..p|add|dup|rep|del|keep|type|life>', get desc() { return msg('repl-cmd-sub'); }, example: 'sub 12-15 = c5 g4 / ~', takesArgs: true },
+  { cmd: 'drums', cat: 'COMPOSE', syntax: 'drums [kick x... snare ....x... hat x.x.]', get desc() { return msg('repl-cmd-drums'); }, example: 'drums kick x... snare ....x... hat x.x.', takesArgs: true },
+  { cmd: 'mangle', cat: 'COMPOSE', syntax: 'mangle [name] [setting value ...] | mangle <n> <setting value ...|on|off|del>', get desc() { return msg('repl-cmd-mangle'); }, example: 'mangle acid seed 7 density 80', takesArgs: true },
+  { cmd: 'mono', cat: 'SOUND', syntax: 'mono', get desc() { return msg('repl-cmd-mono'); }, example: 'mono', takesArgs: false },
+  { cmd: 'poly', cat: 'SOUND', syntax: 'poly', get desc() { return msg('repl-cmd-poly'); }, example: 'poly', takesArgs: false },
+  { cmd: 'section', cat: 'SESSION', syntax: 'section [add [bars]|copy|repeat|remove|move <n>]', get desc() { return msg('repl-cmd-section'); }, example: 'section copy', takesArgs: true },
+  { cmd: 'key', cat: 'SESSION', syntax: 'key <C..B> [scale]', get desc() { return msg('repl-cmd-key'); }, example: 'key A MINOR', takesArgs: true },
+  { cmd: 'scale', cat: 'SESSION', syntax: 'scale <SCALE>', get desc() { return msg('repl-cmd-scale'); }, example: 'scale DORIAN', takesArgs: true },
+  { cmd: 'tuning', cat: 'SESSION', syntax: 'tuning <name|equal|list>', get desc() { return msg('repl-cmd-tuning'); }, example: 'tuning just', takesArgs: true },
+  { cmd: 'play', cat: 'SESSION', syntax: 'play', get desc() { return msg('repl-cmd-play'); }, example: 'play', takesArgs: false },
+  { cmd: 'stop', cat: 'SESSION', syntax: 'stop', get desc() { return msg('repl-cmd-stop'); }, example: 'stop', takesArgs: false },
+  { cmd: 'clips', cat: 'SESSION', syntax: 'clips [open <track> | list]', get desc() { return msg('repl-cmd-clips'); }, example: 'clips list', takesArgs: true },
+  { cmd: 'clip', cat: 'SESSION', syntax: 'clip <n> gain <dB> | pitch <semitones> | rev | mute | mode <beats|tones|texture|full|repitch> | move <bar> | split <bar> | loops <n> | tempo <bpm|find> | straighten | delete', get desc() { return msg('repl-cmd-clip'); }, example: 'clip 1 pitch -5', takesArgs: true },
+  { cmd: 'export', cat: 'SESSION', syntax: 'export [mix] [stems] [midi | midi written] [all] [16|24|32f] [44.1|48|96] [section <n> | loop | bars <a>-<b>] [tail <seconds>] | export stop', get desc() { return msg('repl-cmd-export'); }, example: 'export stems midi 24 48', takesArgs: true },
+  { cmd: 'undo', cat: 'SESSION', syntax: 'undo', get desc() { return msg('repl-cmd-undo'); }, example: 'undo', takesArgs: false },
+  { cmd: 'redo', cat: 'SESSION', syntax: 'redo', get desc() { return msg('repl-cmd-redo'); }, example: 'redo', takesArgs: false },
+  { cmd: 'in', cat: 'SESSION', syntax: 'in <track> [s <n>] [m <from-to>] | in /', get desc() { return msg('repl-cmd-in'); }, example: 'in b s 4 m 1-4', takesArgs: true },
+  { cmd: 'out', cat: 'SESSION', syntax: 'out [all]', get desc() { return msg('repl-cmd-out'); }, example: 'out', takesArgs: false },
+  { cmd: 'where', cat: 'SESSION', syntax: 'where', get desc() { return msg('repl-cmd-where'); }, example: 'where', takesArgs: false },
+  { cmd: 'ls', cat: 'SESSION', syntax: 'ls [tracks|scenes|presets]', get desc() { return msg('repl-cmd-ls'); }, example: 'ls tracks', takesArgs: true },
+  { cmd: 'track', cat: 'MIX', syntax: 'track <n|name> | track add <poly|mono|drums> [name] | track rename <name> | track remove', get desc() { return msg('repl-cmd-track'); }, example: 'track bass', takesArgs: true },
+  { cmd: 'mute', cat: 'MIX', syntax: 'mute [track]', get desc() { return msg('repl-cmd-mute'); }, example: 'mute 1', takesArgs: true },
+  { cmd: 'solo', cat: 'MIX', syntax: 'solo [track]', get desc() { return msg('repl-cmd-solo'); }, example: 'solo lead', takesArgs: true },
+  { cmd: 'vol', cat: 'MIX', syntax: 'vol [track] <0..100>', get desc() { return msg('repl-cmd-vol'); }, example: 'vol 80', takesArgs: true },
+  { cmd: 'pan', cat: 'MIX', syntax: 'pan [track] <-50..50>', get desc() { return msg('repl-cmd-pan'); }, example: 'pan -15', takesArgs: true },
+  { cmd: 'view', cat: 'VIEW', syntax: 'view <room>', get desc() { return msg('repl-cmd-view'); }, example: 'view sound', takesArgs: true },
+  { cmd: 'help', cat: 'SESSION', syntax: 'help [compose|mix|spl|menu]', get desc() { return msg('repl-cmd-help'); }, example: 'help compose', takesArgs: true },
+  { cmd: 'alias', cat: 'SESSION', syntax: 'alias [name=cmd]', get desc() { return msg('repl-cmd-alias'); }, example: 'alias g=view score', takesArgs: true },
+  { cmd: 'history', cat: 'SESSION', syntax: 'history', get desc() { return msg('repl-cmd-history'); }, example: 'history', takesArgs: false },
+  { cmd: 'stats', cat: 'SESSION', syntax: 'stats', get desc() { return msg('repl-cmd-stats'); }, example: 'stats', takesArgs: false },
+  { cmd: 'clear', cat: 'SESSION', syntax: 'clear', get desc() { return msg('repl-cmd-clear'); }, example: 'clear', takesArgs: false },
+  { cmd: 'let', cat: 'SPL', syntax: 'let <name> = <expr>', get desc() { return msg('repl-cmd-let'); }, example: 'let root = 60', takesArgs: true },
+  { cmd: 'repeat', cat: 'SPL', syntax: 'repeat <n> as <i> ... end', get desc() { return msg('repl-cmd-repeat'); }, example: 'repeat 4 as i say i end', takesArgs: true },
+  { cmd: 'for', cat: 'SPL', syntax: 'for <x> in <list> ... end', get desc() { return msg('repl-cmd-for'); }, example: 'for n in [60,64,67] say n end', takesArgs: true },
+  { cmd: 'def', cat: 'SPL', syntax: 'def <name>(args) ... end', get desc() { return msg('repl-cmd-def'); }, example: 'def dbl(x) return x * 2 end', takesArgs: true },
+  { cmd: 'test', cat: 'SPL', syntax: 'test ["<name>" ... end | <name>]', get desc() { return msg('repl-cmd-test'); }, example: 'test "a fifth" expect 60 + 7 is 67 end', takesArgs: true },
+  { cmd: 'say', cat: 'SPL', syntax: 'say <expr>', get desc() { return msg('repl-cmd-say'); }, example: 'say map([1,2,3], str)', takesArgs: true },
 ];
 /** the graph's commands as rows beside the REPL's own words: id, arguments, what it does (S88C.graph; the host says which a script may run) */
 let graphRows = null;
@@ -2430,22 +2431,22 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
     const cleanTrim = raw.trim();
     if (!cleanTrim) {
       const starters = [
-        { label: '= c4 e g c5 | b4 g f d', insert: '= c4 e g c5 | b4 g f d', cat: 'PHRASE', desc: 'Write a quick melody' },
-        { label: 'preset ', insert: 'preset ', cat: 'SOUND', desc: 'Load a sound by its name' },
-        { label: 'bpm ', insert: 'bpm ', cat: 'SESSION', desc: 'Set tempo (now ' + curBpm + ')' },
-        { label: 'key ', insert: 'key ', cat: 'SESSION', desc: 'Set key/scale (now ' + si.keyName + ' ' + si.scaleName + ')' },
-        { label: 'chord ', insert: 'chord ', cat: 'COMPOSE', desc: 'Set scene chord progression' },
-        { label: 'in track ', insert: 'in track ', cat: 'SESSION', desc: 'Switch active track context' },
-        { label: 'view ', insert: 'view ', cat: 'VIEW', desc: 'Jump to Score/Arrange/Sound/Mix/Learn/REPL' },
-        { label: 'show', insert: 'show', cat: 'COMPOSE', desc: 'Inspect active pattern notes' },
-        { label: 'hear', insert: 'hear', cat: 'COMPOSE', desc: 'Audition active pattern' },
-        { label: 'help ', insert: 'help ', cat: 'SESSION', desc: 'Browse compose, mix, or spl help' },
+        { label: '= c4 e g c5 | b4 g f d', insert: '= c4 e g c5 | b4 g f d', cat: 'PHRASE', desc: msg('repl-engine-write-a-quick-melody') },
+        { label: 'preset ', insert: 'preset ', cat: 'SOUND', desc: msg('repl-engine-load-a-sound-by-its-name') },
+        { label: 'bpm ', insert: 'bpm ', cat: 'SESSION', desc: msg('repl-start-tempo',{tempo:curBpm}) },
+        { label: 'key ', insert: 'key ', cat: 'SESSION', desc: msg('repl-start-key',{key:si.keyName,scale:si.scaleName}) },
+        { label: 'chord ', insert: 'chord ', cat: 'COMPOSE', desc: msg('repl-engine-set-scene-chord-progression') },
+        { label: 'in track ', insert: 'in track ', cat: 'SESSION', desc: msg('repl-engine-switch-active-track-context') },
+        { label: 'view ', insert: 'view ', cat: 'VIEW', desc: msg('repl-engine-jump-to-score-arrange-sound-mix') },
+        { label: 'show', insert: 'show', cat: 'COMPOSE', desc: msg('repl-engine-inspect-active-pattern-notes') },
+        { label: 'hear', insert: 'hear', cat: 'COMPOSE', desc: msg('repl-engine-audition-active-pattern') },
+        { label: 'help ', insert: 'help ', cat: 'SESSION', desc: msg('repl-engine-browse-compose-mix-or-spl-help') },
       ];
       return {
         help: {
           syntax: 'type command · = notes · Tab to complete',
           cat: 'READY',
-          desc: trName + (patName && patName !== '—' ? ' · ' + patName : '') + ' · ' + curBpm + ' BPM',
+          desc: patName && patName !== '—' ? msg('repl-at-pattern',{track:trName,pattern:patName,tempo:curBpm}) : msg('repl-at-track',{track:trName,tempo:curBpm}),
           example: '= c4 e g c5 | b4 g f d',
           live: scaleLive,
         },
@@ -2470,7 +2471,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
         help: {
           syntax: (isEq ? '=' : prefix.trim()) + ' <notes | [chord] | ~ | @len | | | *n | (k,n)>',
           cat: 'COMPOSE',
-          desc: 'Notes c4 d# eb5 · rest ~ · chord [c4,e,g] · dur @2/@4 · bar | · repeat *4 · euclid (3,8)',
+          desc: msg('repl-engine-notes-c4-d-eb5-rest-chord'),
           example: pfxSpace + 'c4 e g c5 | b4 g f d',
           live: [unit ? 'unit 1/' + 16 / unit : '', gate < 100 ? 'gate ' + gate : '', scaleLive].filter(Boolean).join(' · '),
         },
@@ -2518,7 +2519,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
         } : {
           syntax: 'SPL expression',
           cat: 'SPL',
-          desc: 'No built-in command matches "' + tokens[0] + '"; press Enter to run as SPL code.',
+          desc: msg('repl-no-command',{word:tokens[0]}),
           example: 'say 1 + 2',
           live: scaleLive,
         },
@@ -2545,7 +2546,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       label: t.name,
       insert: pfx + t.name,
       cat: 'TRACK',
-      desc: '#' + (t.idx + 1) + ' · vol ' + t.vol + (t.mute ? ' [M]' : '') + (t.solo ? ' [S]' : ''),
+      desc: msg('repl-track-line',{index:t.idx + 1,level:t.vol,mute:t.mute ? 'yes' : 'no',solo:t.solo ? 'yes' : 'no'}),
       match: t.name + ' ' + (t.idx + 1),
     })), q, 12);
 
@@ -2555,7 +2556,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       desc: spec.desc,
       example: spec.example,
       live: '',
-    } : { syntax: rawCmd + ' ...', cat: 'SPL', desc: 'Evaluated in persistent SPL session.', example: 'help spl', live: '' };
+    } : { syntax: rawCmd + ' ...', cat: 'SPL', desc: msg('repl-engine-evaluated-in-persistent-spl-session'), example: 'help spl', live: '' };
 
     if (spec && spec.cmd.includes('.') && root.S88C && root.S88C.get(spec.cmd)) { // (a command of the graph: its arguments, and what each may be)
       const eq = curArg.indexOf('='), given = new Set(argParts.slice(0, -1).map(a => a.split('=')[0])), head = raw.slice(0, raw.length - curArg.length), args = root.S88C.argsOf(spec.cmd);
@@ -2586,19 +2587,19 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
     }
     if (rawCmd === 'key') {
       if (argParts.length <= 1) {
-        const hits = rankItems(KEY_NAMES.map(k => ({ label: k, insert: 'key ' + k, cat: 'KEY', desc: 'Set root to ' + k + ' (add optional scale)', match: k })), curArg, 12);
+        const hits = rankItems(KEY_NAMES.map(k => ({ label: k, insert: 'key ' + k, cat: 'KEY', desc: msg('repl-set-root',{key:k}), match: k })), curArg, 12);
         baseHelp.live = 'Current: ' + si.keyName + ' ' + si.scaleName + ' · Flats OK (Db Eb Gb Ab Bb)';
         return { help: baseHelp, items: hits };
       }
       const rootTok = tokens[1] ? tokens[1].toUpperCase() : si.keyName;
       const scQuery = tokens.slice(2).join(' ') + (hasTrailingSpace && tokens.length >= 2 ? '' : '');
-      const hits = rankItems(SCALE_NAMES.map(sc => ({ label: sc, insert: 'key ' + rootTok + ' ' + sc, cat: 'SCALE', desc: 'Intervals: ' + SCALE_INTERVALS[sc].join(','), match: sc })), hasTrailingSpace ? '' : scQuery, 12);
+      const hits = rankItems(SCALE_NAMES.map(sc => ({ label: sc, insert: 'key ' + rootTok + ' ' + sc, cat: 'SCALE', desc: msg('repl-intervals',{steps:SCALE_INTERVALS[sc].join(',')}), match: sc })), hasTrailingSpace ? '' : scQuery, 12);
       baseHelp.live = 'Root: ' + rootTok + ' · Current scale: ' + si.scaleName;
       return { help: baseHelp, items: hits };
     }
     if (rawCmd === 'scale') {
       const q = hasTrailingSpace ? argRest.trim() : argRest;
-      const hits = rankItems(SCALE_NAMES.map(sc => ({ label: sc, insert: 'scale ' + sc, cat: 'SCALE', desc: 'Intervals: ' + SCALE_INTERVALS[sc].join(','), match: sc })), q, 12);
+      const hits = rankItems(SCALE_NAMES.map(sc => ({ label: sc, insert: 'scale ' + sc, cat: 'SCALE', desc: msg('repl-intervals',{steps:SCALE_INTERVALS[sc].join(',')}), match: sc })), q, 12);
       baseHelp.live = 'Current: ' + scaleLive;
       return { help: baseHelp, items: hits };
     }
@@ -2620,15 +2621,15 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
     if (rawCmd === 'in') {
       const kind = (tokens[1] || '').toLowerCase();
       if (argParts.length <= 1) {
-        const direct = trackList.map(t => ({ label: t.name, insert: 'in ' + t.name.toLowerCase(), cat: 'TRACK', desc: 'Track #' + (t.idx + 1) + ' (add s <n> / m <a-b>)', match: t.name }));
+        const direct = trackList.map(t => ({ label: t.name, insert: 'in ' + t.name.toLowerCase(), cat: 'TRACK', desc: msg('repl-track-number',{index:t.idx + 1}), match: t.name }));
         const kinds = [
-          { label: 's <n>', insert: 'in s ', cat: 'CTX', desc: 'Enter a song section (1..N)', match: 'section s' },
-          { label: 'm <a-b>', insert: 'in m ', cat: 'CTX', desc: 'Scope to measure range (e.g. 1-4)', match: 'measures m' },
-          { label: 'd s 1', insert: 'in d s 1', cat: 'SCOPE', desc: 'Example: Drums, section 1', match: 'd s 1 drums' },
-          { label: 'b m 1-4', insert: 'in b m 1-4', cat: 'SCOPE', desc: 'Example: Bass, measures 1-4', match: 'b m 1-4 bass' },
-          { label: 'b s 4 m 1-4', insert: 'in b s 4 m 1-4', cat: 'SCOPE', desc: 'Example: Bass, section 4, measures 1-4', match: 'b s 4 m 1-4' },
-          { label: 'pattern ', insert: 'in pattern ', cat: 'CTX', desc: 'Enter a pattern on active track', match: 'pattern' },
-          { label: '/', insert: 'in /', cat: 'CTX', desc: 'Exit to song root', match: '/ root' },
+          { label: 's <n>', insert: 'in s ', cat: 'CTX', desc: msg('repl-engine-enter-a-song-section-1-n'), match: 'section s' },
+          { label: 'm <a-b>', insert: 'in m ', cat: 'CTX', desc: msg('repl-engine-scope-to-measure-range-e-g'), match: 'measures m' },
+          { label: 'd s 1', insert: 'in d s 1', cat: 'SCOPE', desc: msg('repl-engine-example-drums-section-1'), match: 'd s 1 drums' },
+          { label: 'b m 1-4', insert: 'in b m 1-4', cat: 'SCOPE', desc: msg('repl-engine-example-bass-measures-1-4'), match: 'b m 1-4 bass' },
+          { label: 'b s 4 m 1-4', insert: 'in b s 4 m 1-4', cat: 'SCOPE', desc: msg('repl-engine-example-bass-section-4-measures-1'), match: 'b s 4 m 1-4' },
+          { label: 'pattern ', insert: 'in pattern ', cat: 'CTX', desc: msg('repl-engine-enter-a-pattern-on-active-track'), match: 'pattern' },
+          { label: '/', insert: 'in /', cat: 'CTX', desc: msg('repl-engine-exit-to-song-root'), match: '/ root' },
         ];
         baseHelp.live = 'Now in: ' + (w ? formatScope(w) : trName);
         return { help: baseHelp, items: rankItems(direct.concat(kinds), curArg, 12) };
@@ -2642,7 +2643,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
           label: String(i + 1),
           insert: 'in ' + kind + ' ' + (i + 1),
           cat: 'SEC',
-          desc: (sc.scene || ('S' + (i + 1))) + ' (' + (sc.bars || 4) + ' bars)',
+          desc: msg('repl-scene-bars',{name:sc.scene || 'S' + (i + 1),count:sc.bars || 4}),
           match: String(i + 1) + ' ' + String(sc.scene || ''),
         })) : [];
         baseHelp.live = secs.length + ' sections in song';
@@ -2653,7 +2654,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
           label: p.name || ('P' + i),
           insert: 'in ' + kind + ' ' + i,
           cat: 'PAT',
-          desc: '#' + i + ' · ' + ((p.notes || []).length) + ' notes',
+          desc: msg('repl-pattern-notes',{index:i,count:(p.notes || []).length}),
           match: (p.name || '') + ' ' + i,
         })) : [];
         baseHelp.live = trName + ': ' + pats.length + ' patterns';
@@ -2666,17 +2667,17 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
           label: String(i + 1),
           insert: pfx + (i + 1),
           cat: 'SEC',
-          desc: (sc.scene || ('S' + (i + 1))) + ' (' + (sc.bars || 4) + ' bars)',
+          desc: msg('repl-scene-bars',{name:sc.scene || 'S' + (i + 1),count:sc.bars || 4}),
           match: String(i + 1),
         })) : [];
         baseHelp.live = secs.length + ' sections · add m <a-b> after section';
         return { help: baseHelp, items: rankItems(secs, curArg, 12) };
       }
       const follow = [
-        { label: 's 1', insert: pfx + 's 1', cat: 'SEC', desc: 'Scope to section 1', match: 's section 1' },
-        { label: 'm 1-4', insert: pfx + 'm 1-4', cat: 'MEAS', desc: 'Scope to measures 1-4', match: 'm measures 1-4' },
-        { label: 'section ', insert: pfx + 'section ', cat: 'SEC', desc: 'Scope to a section', match: 'section' },
-        { label: 'measures ', insert: pfx + 'measures ', cat: 'MEAS', desc: 'Scope to a measure range', match: 'measures' },
+        { label: 's 1', insert: pfx + 's 1', cat: 'SEC', desc: msg('repl-engine-scope-to-section-1'), match: 's section 1' },
+        { label: 'm 1-4', insert: pfx + 'm 1-4', cat: 'MEAS', desc: msg('repl-engine-scope-to-measures-1-4'), match: 'm measures 1-4' },
+        { label: 'section ', insert: pfx + 'section ', cat: 'SEC', desc: msg('repl-engine-scope-to-a-section'), match: 'section' },
+        { label: 'measures ', insert: pfx + 'measures ', cat: 'MEAS', desc: msg('repl-engine-scope-to-a-measure-range'), match: 'measures' },
       ];
       baseHelp.live = 'Compound scope: in <track> [s <n>] [m <a-b>]';
       return { help: baseHelp, items: rankItems(follow, curArg, 10) };
@@ -2690,12 +2691,12 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       const curVal = w && w.tr ? Math.round(isVol ? (w.tr.level ?? 80) : (w.tr.pan ?? 0)) : (isVol ? 80 : 0);
       baseHelp.live = trName + ' ' + rawCmd + ': ' + curVal + (isVol ? ' (0..100)' : ' (-50..50)');
       if (argParts.length <= 1) {
-        const nums = (isVol ? [['0', 'Silent'], ['40', 'Soft'], ['65', 'Mix'], ['80', 'Nominal'], ['100', 'Full']] : [['-50', 'Hard L'], ['-25', 'Left'], ['0', 'Center'], ['25', 'Right'], ['50', 'Hard R']])
-          .map(([v, d]) => ({ label: v, insert: rawCmd + ' ' + v, cat: rawCmd.toUpperCase(), desc: d + ' on ' + trName, match: v }));
+        const nums = (isVol ? [['0', 'silent'], ['40', 'soft'], ['65', 'mix'], ['80', 'nominal'], ['100', 'full']] : [['-50', 'hard-left'], ['-25', 'left'], ['0', 'centre'], ['25', 'right'], ['50', 'hard-right']])
+          .map(([v, d]) => ({ label: v, insert: rawCmd + ' ' + v, cat: rawCmd.toUpperCase(), desc: msg('repl-amount-on',{amount:d,track:trName}), match: v }));
         return { help: baseHelp, items: rankItems(nums.concat(trackItems(rawCmd + ' ', curArg)), curArg, 12) };
       }
       const target = tokens[1];
-      const vals = (isVol ? [['0', 'Silent'], ['40', 'Soft'], ['65', 'Mix'], ['80', 'Nominal'], ['100', 'Full']] : [['-50', 'Hard L'], ['-25', 'Left'], ['0', 'Center'], ['25', 'Right'], ['50', 'Hard R']])
+      const vals = (isVol ? [['0', 'silent'], ['40', 'soft'], ['65', 'mix'], ['80', 'nominal'], ['100', 'full']] : [['-50', 'hard-left'], ['-25', 'left'], ['0', 'centre'], ['25', 'right'], ['50', 'hard-right']])
         .map(([v, d]) => ({ label: v, insert: rawCmd + ' ' + target + ' ' + v, cat: rawCmd.toUpperCase(), desc: d, match: v }));
       return { help: baseHelp, items: rankItems(vals, curArg, 10) };
     }
@@ -2801,9 +2802,9 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       return {
         help: baseHelp,
         items: [
-          { label: 'abc', insert: 'abc', cat: 'ABC', desc: 'Export active pattern to ABC notation', match: 'abc' },
-          { label: 'CDEF | G2E2', insert: 'abc CDEF | G2E2', cat: 'ABC', desc: 'Sample ABC melody import', match: 'cdef' },
-          { label: 'CEGc | BGEz', insert: 'abc CEGc | BGEz', cat: 'ABC', desc: 'Sample arpeggio with rest', match: 'cegc' },
+          { label: 'abc', insert: 'abc', cat: 'ABC', desc: msg('repl-engine-export-active-pattern-to-abc-notation'), match: 'abc' },
+          { label: 'CDEF | G2E2', insert: 'abc CDEF | G2E2', cat: 'ABC', desc: msg('repl-engine-sample-abc-melody-import'), match: 'cdef' },
+          { label: 'CEGc | BGEz', insert: 'abc CEGc | BGEz', cat: 'ABC', desc: msg('repl-engine-sample-arpeggio-with-rest'), match: 'cegc' },
         ],
       };
     }
@@ -2813,7 +2814,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
   // a line of SPL: what tends to come next in the SPL here (ui/spl-next.js), a name, a number or a text
   function nextInSpl(raw) {
     const N = root.S88SplNext; if (!N) return [];
-    return N.next(hist.slice(-40).filter(l => !CMD_SPECS.some(c => c.cat !== 'SPL' && c.cmd === l.trim().split(/\s+/)[0])).concat(raw).join('\n'), { most: 24 }).filter(x => /^[\w"]/.test(x.word)).slice(0, 8).map(x => ({ label: x.word, insert: raw.slice(0, raw.length - x.typed.length) + x.word, cat: 'NEXT', desc: Math.max(1, Math.round(x.sure * 100)) + '% of the time here', match: x.word }));
+    return N.next(hist.slice(-40).filter(l => !CMD_SPECS.some(c => c.cat !== 'SPL' && c.cmd === l.trim().split(/\s+/)[0])).concat(raw).join('\n'), { most: 24 }).filter(x => /^[\w"]/.test(x.word)).slice(0, 8).map(x => ({ label: x.word, insert: raw.slice(0, raw.length - x.typed.length) + x.word, cat: 'NEXT', desc: msg('repl-often-here',{share:L10n.number(Math.max(0.01, Math.round(x.sure * 100) / 100), { style: 'percent' })}), match: x.word }));
   }
 
   return {

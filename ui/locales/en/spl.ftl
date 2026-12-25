@@ -786,3 +786,460 @@ sight-to = to
 sight-try-to-start = { $name } · Try { $name2 } to start
 sight-web-midi-unavailable-use-chrome-or = Web MIDI unavailable. Use Chrome or Edge over HTTPS, or play
     the piano below.
+
+## Lesson texts
+
+lesson-text-a-melody-is-notes-going-up = A melody is notes going up and down. You can hear which way before you can name how far.
+lesson-text-a-scale-going-up-tap-major = A scale going up. Tap MAJOR or MINOR.
+lesson-text-a-seventh-is-a-major-chord = A seventh is a major chord with an extra note on top that pulls toward home.
+lesson-text-a-song-starts-by-setting-the = A song starts by setting the scene. Tap INTRO.
+lesson-text-a-verse-then-the-chorus = A verse, then the chorus
+lesson-text-a-whole-decade-of-slow-dances = A whole decade of slow dances. V at the end wants to go round again.
+lesson-text-an-octave-is-the-same-note = An octave is the same note higher. A fifth is open and strong. A third is sweet.
+lesson-text-answer-down = DOWN
+# The interval of a fifth.
+lesson-text-answer-fifth = FIFTH
+# The hi-hat of a drum kit.
+lesson-text-answer-hat = HAT
+lesson-text-answer-kick = KICK
+# An answer: a major chord or scale.
+lesson-text-answer-major = MAJOR
+# An answer: a minor chord or scale.
+lesson-text-answer-minor = MINOR
+lesson-text-answer-octave = OCTAVE
+lesson-text-answer-seventh = SEVENTH
+lesson-text-answer-snare = SNARE
+# The interval of a third.
+lesson-text-answer-third = THIRD
+# An answer to: does the second note go up?
+lesson-text-answer-up = UP
+lesson-text-avoid-parallel-perfects = Avoid parallel perfects
+lesson-text-away-and-home = Away and home
+lesson-text-contrary-motion-keeps-two-voices-apart = Contrary motion keeps two voices apart and easy to follow.
+lesson-text-ending-on-v-asks-a-question = Ending on V asks a question. Ending on I answers it. That pull is what makes chords move.
+lesson-text-every-key-has-a-home-chord = Every key has a home chord, numeral one. Tap I.
+lesson-text-fifth-species-variety-in-the-line = Fifth species: variety in the line, agreement on the strong beats.
+lesson-text-first-species-one-note-against-each = First species: one note against each cantus note, every pair a consonance.
+lesson-text-four-chords-of-pop = Four chords of pop
+lesson-text-four-notes-in-each-bar-land = Four notes in each bar. Land on a 3, 5, 6 or 8 at the start of each.
+lesson-text-fourth-species-a-held-clash-falls = Fourth species: a held clash falls a step. Tension, then release.
+lesson-text-hear-the-intervals = Hear the intervals
+lesson-text-hold-and-resolve = Hold and resolve
+# The home chord of a key.
+lesson-text-home = Home
+lesson-text-how-far-apart = How far apart
+lesson-text-i-is-home-a-song-can = I is home. A song can wander anywhere, and it sounds finished when it comes back here.
+lesson-text-intro-verse-chorus-verse-chorus-bridge = Intro, verse, chorus, verse, chorus, bridge, chorus, outro: the shape of most songs you know.
+lesson-text-iv-steps-away-v-pulls-hard = IV steps away. V pulls hard back to I. Folk, blues and rock and roll are built on these three.
+lesson-text-kick-snare-or-hat = Kick, snare or hat
+lesson-text-major-or-minor = Major or minor
+lesson-text-major-or-minor-scale = Major or minor scale
+lesson-text-major-sounds-bright-minor-darker-the = Major sounds bright, minor darker. The third is a half step lower in minor.
+lesson-text-mix-the-rhythms = Mix the rhythms
+lesson-text-move-against-the-cantus = Move against the cantus
+lesson-text-one-bar-is-marked-move-its = One bar is marked. Move its note so the voices go opposite ways.
+lesson-text-one-chord-each-time-bright-is = One chord each time. Bright is MAJOR, dark is MINOR. Tap which.
+lesson-text-one-chord-each-time-tap-major = One chord each time. Tap MAJOR, MINOR or SEVENTH.
+lesson-text-one-drum-each-time-tap-kick = One drum each time. Tap KICK, SNARE or HAT.
+lesson-text-one-note-in-each-bar-start = One note in each bar. Start and end on an 8, and move mostly by step.
+lesson-text-two-notes-up-or-down = Two notes: does the second go up, or down? Tap your answer.
+lesson-text-repetition-is-the-hook-by-the = Repetition is the hook. By the second chorus the listener sings along.
+lesson-text-say-it-again = Say it again
+lesson-text-second-species-the-beat-agrees-and = Second species: the beat agrees, and the note between may pass by step.
+lesson-text-somewhere-new = Somewhere new
+# The first part of a lesson on the parts of a song.
+lesson-text-start = Start
+lesson-text-start-sad = Start sad
+# A small mark on a mistake in counterpoint: the number of notes in a bar is wrong.
+lesson-text-tag-notes = NOTES
+lesson-text-tap-bridge-then-chorus-somewhere-the = Tap BRIDGE, then CHORUS: somewhere the song has not been, then home.
+lesson-text-tap-four-chords-of-your-own = Tap four chords of your own. End on I to finish, or on V to want more.
+lesson-text-tap-halfway-through-each-bar-the = Tap halfway through each bar. The note holds over the bar line.
+lesson-text-tap-i-iv-v-then-i = Tap I, IV, V, then I again: the oldest progression.
+lesson-text-tap-i-v-vi-iv-the = Tap I, V, vi, IV: the four chords of a hundred hits.
+lesson-text-tap-i-vi-iv-v-the = Tap I, vi, IV, V: the doo-wop changes.
+lesson-text-tap-one-note-above-each-grey = Tap one note above each grey note. Aim for a third, fifth, sixth or octave.
+lesson-text-tap-outro-to-finish-and-hear = Tap OUTRO to finish, and hear the whole song from the top.
+lesson-text-tap-verse-then-chorus-again-the = Tap VERSE, then CHORUS again. The chorus coming back is what people remember.
+lesson-text-tap-verse-then-chorus-the-verse = Tap VERSE, then CHORUS. The verse tells the story, the chorus says the big thing.
+lesson-text-tap-vi-iv-i-v-the = Tap vi, IV, I, V: the same four, starting on the minor one.
+lesson-text-tap-where-each-note-starts-mix = Tap where each note starts. Mix quarters, halves and whole notes.
+lesson-text-the-bridge-is-new-chords-and = The bridge is new chords and a new feeling. After it, the last chorus sounds like coming home.
+lesson-text-the-end = The end
+lesson-text-the-fifties = The fifties
+lesson-text-the-intro-tells-you-where-you = The intro tells you where you are: the tempo, the sound, the key. Then the song can begin.
+lesson-text-the-kick-is-low-and-round = The kick is low and round, the snare a crack in the middle, the hat a tick up high.
+lesson-text-the-same-chords-in-another-order = The same chords in another order make another song. Start on vi and it sounds sadder.
+lesson-text-the-same-idea-as-chords-stretched = The same idea as chords, stretched across all seven notes of the key.
+lesson-text-the-verse-is-thinner-and-changes = The verse is thinner and changes its words. The chorus is bigger and keeps them. That is why the chorus lands.
+lesson-text-third-species-steps-carry-the-clashes = Third species: steps carry the clashes, and leaps land on agreement.
+lesson-text-thirds-sixths-and-octaves-are-at = Thirds, sixths and octaves are at rest. Seconds, fourths and sevenths pull.
+lesson-text-three-chords = Three chords
+lesson-text-two-fifths-or-octaves-in-a = Two fifths or octaves in a row fuse the voices into one.
+lesson-text-two-notes-each-time-tap-octave = Two notes each time. Tap OCTAVE, FIFTH or THIRD.
+lesson-text-two-notes-in-each-bar-the = Two notes in each bar. The first of each pair is a 3, 5, 6 or 8.
+lesson-text-two-perfect-intervals-come-in-a = Two perfect intervals come in a row. Change one note to break them.
+lesson-text-up-or-down = Up or down
+lesson-text-vi-is-the-minor-one-the = vi is the minor one, the bittersweet chord in the middle. These four, round and round, are half the radio.
+lesson-text-write-four-against-one = Write four against one
+lesson-text-write-note-against-note = Write note against note
+lesson-text-write-two-against-one = Write two against one
+lesson-text-write-your-own-line-in-any = Write your own line in any rhythm. Come home by step to the octave.
+lesson-text-write-your-own-piece = Write your own piece
+lesson-text-you-wrote-a-two-voice-piece = You wrote a two-voice piece by the rules students have kept for 300 years.
+# Make four chords of your own.
+lesson-text-your-own = Your own
+
+## Lesson room
+
+# To the step before.
+lesson-room-back = Back
+lesson-room-edit-spl = Edit SPL
+# The lesson called $name is done.
+lesson-room-finished = That is { $name }
+lesson-room-getting-the-instruments-ready = Getting the instruments ready
+lesson-room-keep-as-my-song = Keep as my song
+lesson-room-keep-playing-or-start-again-from = Keep playing, or start again from the first step.
+lesson-room-replace-the-open-song-with-the = Replace the open song with the music made here. Undo brings yours back
+lesson-room-show-me = Show me
+# To the next step, without doing this one.
+lesson-room-skip = Skip
+lesson-room-step = Step { $index }: { $goal }
+# Which step of the lesson this is.
+lesson-room-step-of = { $step } of { $steps }
+lesson-room-steps = Steps
+lesson-room-the-lesson-s-script = The lesson's script
+lesson-room-the-samples-are-still-loading = The samples are still loading
+lesson-room-watch-and-listen = Watch and listen.
+lesson-room-watch-and-listen-while-this-step = Watch and listen while this step is done once
+
+## Lesson views
+
+lesson-views-add-a-section = Add a section
+# A place with no chord in it.
+lesson-views-empty = Empty
+lesson-views-nothing-yet-add-a-section-below = Nothing yet. Add a section below.
+# A place for a chord, the numeral of the chord in it, and its name: IV, F.
+lesson-views-place = Place { $index }: { $numeral }, { $chord }
+# A place for a chord, with none in it.
+lesson-views-place-empty = Place { $index }: empty
+lesson-views-sections-to-add = Sections to add
+lesson-views-still-to-do = Still to do: { $missing }
+lesson-views-take-this-chord-out = Take this chord out
+lesson-views-take-this-section-out = Take this section out
+# The seven chords of the key of the music.
+lesson-views-the-key-s-chords = The key's chords
+lesson-views-your-chords = Your chords
+lesson-views-your-song = Your song
+
+## Lesson decks
+
+# Moves the record a little ahead in time.
+lesson-decks-ahead = Ahead
+# Moves the record a little back in time.
+lesson-decks-back = Back
+# A bar of music, by its number.
+lesson-decks-bar-number = Bar { $index }
+lesson-decks-bars-half = Bars { $first } and { $last }: half-time
+# Rolling: the drums run at full speed.
+lesson-decks-bars-rolling = Bars { $first } and { $last }: rolling
+# Followed by a bar that shows how far the beat of record B is from the beat of A.
+lesson-decks-beat-of-b = Beat of B
+# A few bars of drums taken from a record.
+lesson-decks-break = Break
+# What is under the pointer in a grid of notes: sixteen cells to a bar.
+lesson-decks-cell = { $note }, bar { $bar }, cell { $cell }
+# One of two record players, A or B.
+lesson-decks-deck = Deck { $deck }
+lesson-decks-deck-b-back-to-its-start = Deck B back to its start
+# Written small under a tape machine: how long after the sound its echo comes.
+lesson-decks-echo = echo { $time }
+# The drums at half speed.
+lesson-decks-half = Half
+lesson-decks-hear-it-and-choose-it = Hear it, and choose it
+lesson-decks-loading-the-records = Loading the records
+lesson-decks-new-tape = New tape
+# How long each new note is.
+lesson-decks-note-length = Note length
+# How far through the record it is.
+lesson-decks-place-in = Place in record { $deck }
+lesson-decks-play = Play deck { $deck }
+# Moves a record a little, back or ahead, so that its beats meet the other one.
+lesson-decks-push = Push
+lesson-decks-record-a-pass = Record a pass
+# The tape runs backwards.
+lesson-decks-reverse = Reverse
+# The drums at full speed.
+lesson-decks-roll = Roll
+lesson-decks-second-tape = Second tape
+lesson-decks-sixteen-bars-two-to-a-block = Sixteen bars, two to a block
+# A piece of a drum break, its number and the drum in it.
+lesson-decks-slice = Slice { $name }, { $sound }
+lesson-decks-stop = Stop deck { $deck }
+lesson-decks-the-beats-of-both-records-a = The beats of both records, A above B. The line in the middle is now
+lesson-decks-the-break-cut-into-slices = The break, cut into slices
+lesson-decks-the-break-its-snares-marked = The break, its snares marked
+lesson-decks-the-phrase-as-it-was-recorded = The phrase as it was recorded: no cuts, no loop
+# A bass sound made of detuned saws. Keep the name.
+lesson-decks-the-reese = The reese
+lesson-decks-the-tape-as-it-plays-now = The tape as it plays now, recorded once over what is there
+lesson-decks-the-tape-machine-two-reels-the = The tape machine: two reels, the play head and the record head
+# Two bars of music, by their numbers.
+lesson-decks-two-bars = Bars { $first }–{ $last }
+lesson-decks-when-each-loop-starts-over-the = When each loop starts, over the coming seconds
+# $deck is A or B.
+lesson-decks-whole-of = The whole of record { $deck }
+
+## Typed commands
+
+# What a level or a place from left to right means, on a track.
+repl-amount-on = { $amount ->
+    [silent] Silent
+    [soft] Soft
+    [mix] Mix
+    [full] Full
+    [hard-left] Hard L
+    [left] Left
+    [centre] Center
+    [right] Right
+    [hard-right] Hard R
+   *[nominal] Nominal
+    } on { $track }
+# Where the typed commands act: a track, its pattern and the tempo.
+repl-at-pattern = { $track } · { $pattern } · { $tempo } BPM
+# Where the typed commands act: a track and the tempo.
+repl-at-track = { $track } · { $tempo } BPM
+repl-cmd-abc = Export active pattern to ABC or import ABC notes
+repl-cmd-accent = Accent the notes on these steps (numbered from 0, as rows shows them)
+repl-cmd-add = Append a single MIDI note to active pattern
+repl-cmd-alias = List or define custom command shortcuts
+repl-cmd-append = Append a phrase on the next bar boundary
+repl-cmd-bars = Resize active section length in bars
+repl-cmd-bpm = Set song tempo in beats per minute
+repl-cmd-cascade = Each note sets off later ones, each from the one before: scale steps, semitones, steps later, softer
+repl-cmd-chord = Set the active scene chord progression
+repl-cmd-clear = Clear the REPL output log
+repl-cmd-clip = Edit an audio clip on the active track
+repl-cmd-clips = Open the recordings, or list the track's clips
+repl-cmd-cloud = Notes at random in the key, inside bounds that move: two values go from the first to the last. again: another draw
+repl-cmd-copy = Copy active pattern notes to REPL clipboard
+repl-cmd-cutoff = Hold the filter cutoff, or sweep it through several values, over the pattern or measures
+repl-cmd-def = Define a reusable SPL function
+repl-cmd-del = Clear all notes from active pattern
+repl-cmd-down = Transpose active pattern down by semitones
+repl-cmd-drums = Write drum rows by name (x a hit, X a hard one, . a rest); the pads not named stay. Alone: show the rows
+repl-cmd-euclid = Generate an evenly-spaced Euclidean rhythm or motif
+repl-cmd-export = Save the song as sound files, stems, a MIDI file, or all of them in a zip
+repl-cmd-for = Iterate over a list in SPL
+repl-cmd-gate = How much of its length each note you write sounds, in percent
+repl-cmd-genre = Pick a genre, change a field of its script, hear a song of it
+repl-cmd-harm = Add a diatonic harmony voice (default 2 = third)
+repl-cmd-hear = Audition the active pattern immediately
+repl-cmd-help = Show console help or a focused topic
+repl-cmd-history = Show recent commands (rerun with !N)
+repl-cmd-hold = How long the notes sound, in steps or as 1/8, filled in from the first to the last
+repl-cmd-in = Enter a track, section, measure range, or compound scope
+repl-cmd-inv = Invert melody intervals around first note
+repl-cmd-key = Set song root key and optional scale
+repl-cmd-kind = Show or change the kind of sound on this track. It comes back to the last sound it had of that kind
+repl-cmd-len = Show or set active pattern length in steps (1..256)
+repl-cmd-let = Bind a variable in the persistent SPL session
+repl-cmd-ls = List tracks, scenes, or available presets
+repl-cmd-mangle = Add or change what plays on top of the pattern: ACID, ARP, ROLL, ECHO, HUMANIZE ...
+repl-cmd-master = Set final mix master output level (0..100)
+repl-cmd-meter = Show or set song time signature (e.g. 4/4, 3/4, 7/8, 11/8, 13/16)
+repl-cmd-mono = One note at a time on this track, so slides glide
+repl-cmd-mute = Toggle mute on active or specified track
+repl-cmd-notes = Write a phrase directly to the active pattern
+repl-cmd-oct = Shift active pattern by octaves (e.g. 1 or -1)
+repl-cmd-out = Pop back up one context level (or all to song root)
+repl-cmd-pan = Set track stereo pan (-50 L .. 50 R)
+repl-cmd-paste = Paste REPL clipboard into active pattern
+repl-cmd-pitch = The pitch of the notes, filled in from the first to the last in the key; their rhythm stays
+repl-cmd-play = Start song playback
+repl-cmd-poly = Chords on this track
+repl-cmd-preset = Load a sound by its name, or a part of it
+repl-cmd-redo = Redo the previously undone edit
+repl-cmd-repeat = Run an SPL block n times
+repl-cmd-rev = Reverse pattern note order (retrograde)
+repl-cmd-rows = Display active pattern as step-grid rows
+repl-cmd-say = Print an SPL expression to the REPL log
+repl-cmd-scale = Set song scale for composition & transforms
+repl-cmd-section = List the sections, or change the one you are in
+repl-cmd-show = Print active pattern as phrase text & prefill editor
+repl-cmd-slide = Glide into the notes on these steps (numbered from 0, as rows shows them)
+repl-cmd-solo = Toggle solo on active or specified track
+repl-cmd-stats = Show SPL runtime stats and loaded libraries
+repl-cmd-step = Move notes diatonically within song scale
+repl-cmd-stop = Stop song playback
+repl-cmd-style = Switch phrase display/input notation mode
+repl-cmd-sub = Make some steps change as the pattern loops: what is there now is A, each phrase a variant after it
+repl-cmd-swing = Set global groove swing amount (50 straight .. 75 hard)
+repl-cmd-tempo = Bend the tempo: a point at a bar and how it goes on to the next, or a swell in every bar
+repl-cmd-test = Write a test, or run the ones you wrote or the machine's own
+repl-cmd-track = Select a track by number or name; add, rename or remove one
+repl-cmd-tuning = Set song alternate tuning or temperament (just, pythagorean, meantone, 19 equal, rast, pelog, slendro)
+repl-cmd-undo = Undo the last edit
+repl-cmd-unit = Give every note you write one length, over as many bars as it takes. off: a bar is shared by what is in it
+repl-cmd-up = Transpose active pattern up by semitones
+repl-cmd-vel = How loud the notes are, filled in from the first to the last. slow: most of the change comes late; fast: early
+repl-cmd-view = Switch workstation room
+repl-cmd-vol = Set track mixer level (0..100)
+repl-cmd-where = Show active song, track, pattern, BPM & key
+repl-cmd-write = Replace active pattern notes with a phrase
+repl-engine-audition-active-pattern = Audition active pattern
+repl-engine-browse-compose-mix-or-spl-help = Browse compose, mix, or spl help
+repl-engine-enter-a-pattern-on-active-track = Enter a pattern on active track
+repl-engine-enter-a-song-section-1-n = Enter a song section (1..N)
+repl-engine-evaluated-in-persistent-spl-session = Evaluated in persistent SPL session.
+repl-engine-example-bass-measures-1-4 = Example: Bass, measures 1-4
+repl-engine-example-bass-section-4-measures-1 = Example: Bass, section 4, measures 1-4
+repl-engine-example-drums-section-1 = Example: Drums, section 1
+repl-engine-exit-to-song-root = Exit to song root
+repl-engine-export-active-pattern-to-abc-notation = Export active pattern to ABC notation
+repl-engine-inspect-active-pattern-notes = Inspect active pattern notes
+repl-engine-jump-to-score-arrange-sound-mix = Jump to Score/Arrange/Sound/Mix/Learn/REPL
+repl-engine-load-a-sound-by-its-name = Load a sound by its name
+repl-engine-notes-c4-d-eb5-rest-chord = Notes c4 d# eb5 · rest ~ · chord [c4,e,g] · dur @2/@4 · bar | · repeat *4 · euclid (3,8)
+repl-engine-sample-abc-melody-import = Sample ABC melody import
+repl-engine-sample-arpeggio-with-rest = Sample arpeggio with rest
+repl-engine-scope-to-a-measure-range = Scope to a measure range
+repl-engine-scope-to-a-section = Scope to a section
+repl-engine-scope-to-measure-range-e-g = Scope to measure range (e.g. 1-4)
+repl-engine-scope-to-measures-1-4 = Scope to measures 1-4
+repl-engine-scope-to-section-1 = Scope to section 1
+repl-engine-set-scene-chord-progression = Set scene chord progression
+repl-engine-switch-active-track-context = Switch active track context
+repl-engine-write-a-quick-melody = Write a quick melody
+# The steps of a scale in semitones.
+repl-intervals = Intervals: { $steps }
+repl-no-command = No built-in command matches "{ $word }"; press Enter to run as SPL code.
+# $share is a percentage: how often this word comes next.
+repl-often-here = { $share } of the time here
+repl-pattern-notes = #{ $index } · { $count ->
+    [one] { $count } note
+   *[other] { $count } notes
+    }
+repl-scene-bars = { $name } ({ $count ->
+    [one] { $count } bar
+   *[other] { $count } bars
+    })
+# Root is the note a key is named after. $key is its letter.
+repl-set-root = Set root to { $key } (add optional scale)
+repl-start-key = Set key/scale (now { $key } { $scale })
+repl-start-tempo = Set tempo (now { $tempo })
+# One track in a list. M is muted, S is solo, vol is its level.
+repl-track-line = #{ $index } · vol { $level }{ $mute ->
+    [yes] { " " }[M]
+   *[no] { "" }
+    }{ $solo ->
+    [yes] { " " }[S]
+   *[no] { "" }
+    }
+# s <n> and m <a-b> are typed as they stand.
+repl-track-number = Track #{ $index } (add s <n> / m <a-b>)
+
+## Words of SPL
+
+spl-word-about = Short summary displayed in FX picker and inspector.
+spl-word-abs = Absolute value of a number.
+spl-word-all = True if every element in list is truthy.
+spl-word-allpass = Phase-shifting all-pass filter stage.
+spl-word-and = Short-circuit logical AND.
+spl-word-any = True if at least one element in list is truthy.
+spl-word-as = Bind the 0-based loop counter in repeat.
+spl-word-atan2 = Arc tangent of y / x in radians.
+spl-word-bandpass = 2-pole band-pass filter.
+spl-word-beat-phase = Song-synced ramp 0..1 repeating every N beats.
+spl-word-break = Exit the innermost loop immediately.
+spl-word-call = Invoke a function value with arguments.
+spl-word-ceil = Round number up to the nearest integer.
+spl-word-clamp = Restrict x to the inclusive range [lo, hi].
+spl-word-continue = Skip to the next iteration of the innermost loop.
+spl-word-control = Define faceplate display curve and unit for a knob.
+spl-word-copy = Deep copy a list or map.
+spl-word-cos = Cosine of angle in radians.
+spl-word-cos-turns = Cosine evaluated in normalized cycles (0..1 = 2π rad).
+spl-word-def = Define a function. Last expression or return value is returned.
+spl-word-delay = Single-line delay helper.
+spl-word-effect = Declare a stereo effect, compiled to run in the engine.
+spl-word-elif = Else-if branch inside an if block. SPL rejects "else if".
+spl-word-else = Fallback branch inside an if block.
+spl-word-end = Close def, if, for, while, repeat, or effect block.
+spl-word-exp = Natural exponential e^x.
+spl-word-faceplate = Set effect unit faceplate title.
+spl-word-fail = Abort execution with an explicit error message.
+spl-word-false = Boolean false literal.
+spl-word-fill = Create a list of length n filled with val.
+spl-word-filter = Keep elements where fn(item) is truthy.
+spl-word-find = Index of first substring match, or -1.
+spl-word-float32 = Round number to IEEE-754 32-bit float precision.
+spl-word-floor = Round number down to the nearest integer.
+spl-word-for = Iterate over each element of a list (or range).
+spl-word-format = Format string with placeholders.
+spl-word-handle = Bind a graph drag axis (up, width, etc.) to a knob.
+spl-word-has = True if map contains key.
+spl-word-here = Current editing context map (track, pattern, notes).
+spl-word-highpass = 2-pole resonant high-pass filter.
+spl-word-if = Conditional branch. Use elif (never "else if").
+spl-word-in = Membership / iteration keyword used with for.
+spl-word-index = Index of val in list, or -1.
+spl-word-join = Join list items into a string separated by sep.
+spl-word-keys = List of all keys in a map.
+spl-word-knob = Declare a control knob (default value 0..100).
+spl-word-knobvalue = Parse a knob literal string into a numeric 0..100 value.
+spl-word-left = Output sample for the left stereo channel.
+spl-word-len = Length of a list, string, or map.
+spl-word-let = Declare a local variable in the current block scope.
+spl-word-line = Allocate a delay line buffer (max 25.6s total).
+spl-word-list = Construct a list from arguments or copy a sequence.
+spl-word-log = Natural logarithm ln(x).
+spl-word-log2 = Base-2 logarithm log₂(x).
+spl-word-lower = Convert string to lowercase.
+spl-word-lowpass = 2-pole resonant low-pass filter.
+spl-word-map = Transform each element via fn(item).
+spl-word-max = Largest of the given numbers.
+spl-word-meter = Attach a level/GR meter to the faceplate.
+spl-word-min = Smallest of the given numbers.
+spl-word-none = Empty / null sentinel value (use with ?? fallback).
+spl-word-not = Logical negation.
+spl-word-num = Convert string or value to a number.
+spl-word-or = Short-circuit logical OR.
+spl-word-oversample = In an effect: run these lines 2, 4 or 8 times as fast, so a curve does not fold back.
+spl-word-pick = Choose one element using the deterministic RNG.
+spl-word-picture = Select faceplate graph visualizer (cycle, taps, space, transfer, response).
+spl-word-pop = Remove and return the last element of list.
+spl-word-pow = Raise a to the power b.
+spl-word-push = Append val to list in place.
+spl-word-rand = Deterministic uniform random float in [0, 1).
+spl-word-randint = Deterministic random integer in [lo, hi].
+spl-word-range = List of integers from a up to b (exclusive).
+spl-word-read = Read interpolated sample from a delay line.
+spl-word-repeat = Repeat a block n times.
+spl-word-return = Return immediately from the enclosing def.
+spl-word-reverse = Return a reversed copy of list.
+spl-word-right = Output sample for the right stereo channel.
+spl-word-round = Round number to the nearest integer.
+spl-word-say = Emit a value/message to the REPL output log.
+spl-word-scaled = Read a knob mapped through its declared control() curve.
+spl-word-scope = Attach a stereo or mono mini oscilloscope.
+spl-word-seed = Seed the deterministic RNG for reproducible output.
+spl-word-sign = Return -1, 0, or 1 according to the sign of x.
+spl-word-signal = Choose audition signal when testing in isolation.
+spl-word-sin = Sine of angle in radians.
+spl-word-sin-turns = Sine evaluated in normalized cycles (0..1 = 2π rad).
+spl-word-slice = Sub-list or substring from index a to b.
+spl-word-song = Current song map in console/script execution.
+spl-word-sort = Return a sorted copy of list.
+spl-word-split = Split string s into a list on separator sep.
+spl-word-sqrt = Square root of x.
+spl-word-str = Convert any value to a string.
+spl-word-sum = Sum all numeric values in list.
+spl-word-tan = Tangent of angle in radians.
+spl-word-trim = Strip leading and trailing whitespace.
+spl-word-true = Boolean true literal.
+spl-word-type = Type name: "number", "string", "bool", "list", "map", "none".
+spl-word-upper = Convert string to uppercase.
+spl-word-use = Import a library from spl/libraries/ into this module.
+spl-word-while = Loop while condition stays true (bounded by step limit).
+spl-word-write = Write one sample into a delay line (once per sample).
