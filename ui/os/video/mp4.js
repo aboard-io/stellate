@@ -4,7 +4,7 @@
 // it, and each frame's place, length, time and whether it stands alone. Defines window.S88Mp4.
 (function (root) {
   'use strict';
-  /** @typedef {{ at: number, size: number, dts: number, time: number, dur: number, key: boolean }} Sample times in seconds */
+  /** @typedef {{ at: number, size: number, dts: number, time: number, dur: number, key: boolean, hidden?: boolean }} Sample times in seconds */
   /** @typedef {{ codec: string, description?: Uint8Array, w: number, h: number, turn: number, secs: number, sound: boolean,
    *   truncated?: boolean, samples: Sample[] }} Mp4 */
   /** a table no larger than this: more is not a table */
@@ -226,14 +226,65 @@
     return ((Math.round(Math.atan2(b, a) / (Math.PI / 2)) % 4) + 4) % 4;
   }
 
+  const u64 = (/** @type {DataView} */ v, /** @type {number} */ p) =>
+    v.getUint32(p) * 4294967296 + v.getUint32(p + 4);
+  const i64 = (/** @type {DataView} */ v, /** @type {number} */ p) =>
+    v.getInt32(p) * 4294967296 + v.getUint32(p + 4);
+  /** Parse a track's elst edit list. Supports a single rate-1 media edit (with optional tiny leading empty edit for
+   * B-frame alignment); throws on multi-segment, rate-changed or large empty edits so footage.js uses browser fallback.
+   * @param {DataView} v @param {{ from: number, to: number } | undefined} elst @param {number} movieScale @param {number} mediaScale */
+  function editOf(v, elst, movieScale, mediaScale) {
+    if (!elst || elst.from + 8 > elst.to) return null;
+    const ver = v.getUint8(elst.from);
+    const cnt = v.getUint32(elst.from + 4);
+    if (!cnt) return null;
+    if (!movieScale) throw new Error('Its edit list is read by the browser');
+    const stride = ver === 1 ? 20 : 12;
+    /** @type {{ dur: number, mt: number, rate: number }[]} */
+    const entries = [];
+    for (let i = 0; i < cnt; i++) {
+      const p = elst.from + 8 + i * stride;
+      if (p + stride > elst.to) break;
+      const segDur = ver === 1 ? u64(v, p) : v.getUint32(p);
+      const rawMt = ver === 1 ? i64(v, p + 8) : v.getInt32(p + 4);
+      const rateOff = p + (ver === 1 ? 16 : 8);
+      const rate = v.getInt16(rateOff) + v.getInt16(rateOff + 2) / 65536;
+      entries.push({
+        dur: segDur / movieScale,
+        mt: rawMt < 0 ? -1 : rawMt / mediaScale,
+        rate,
+      });
+    }
+    if (!entries.length) return null;
+    if (entries.length === 1) {
+      const e = entries[0];
+      if (e.mt < 0 || Math.abs(e.rate - 1) > 1e-4) throw new Error('Its edit list is read by the browser');
+      return { lead: 0, start: e.mt, dur: e.dur > 0 ? e.dur : null };
+    }
+    if (entries.length === 2) {
+      const [e0, e1] = entries;
+      if (e0.mt < 0 && e0.dur <= 0.25 && e1.mt >= 0 && Math.abs(e1.rate - 1) <= 1e-4) {
+        return { lead: e0.dur, start: e1.mt, dur: e1.dur > 0 ? e1.dur : null };
+      }
+    }
+    throw new Error('Its edit list is read by the browser');
+  }
+
   /** @param {Blob} file @returns {Promise<Mp4>} */
   async function read(file) {
     const v = await tables(file);
     /** @type {Mp4 | null} */
     let film = null;
     let sound = false;
+    let movieScale = 0;
     const [moov] = boxes(v, 0, v.byteLength);
     if (!moov) throw new Error('It is not an MP4 or a QuickTime film');
+    for (const x of boxes(v, moov.from, moov.to)) {
+      if (x.name === 'mvhd' && x.from + 16 <= x.to) {
+        const off = x.from + (v.getUint8(x.from) === 1 ? 20 : 12);
+        if (off + 4 <= x.to) movieScale = v.getUint32(off) || 0;
+      }
+    }
     for (const x of boxes(v, moov.from, moov.to)) {
       if (x.name === 'mvex') throw new Error('It is written in pieces, which are read by the browser');
       if (x.name !== 'trak') continue;
@@ -247,19 +298,60 @@
       const scale = scaleOff + 4 <= t.mdhd.to ? v.getUint32(scaleOff) || 1 : 1;
       const { samples, truncated } = samplesOf(v, t, scale, file.size);
       if (!samples.length) continue;
-      // (the first frame shown is at nought, whatever the reordering of B frames or an edit list put before it)
-      let first = Infinity,
-        last = 0,
-        lastEnd = 0;
-      for (const s of samples) if (s.time < first) first = s.time;
-      for (const s of samples) {
-        s.time -= first;
-        if (s.time > last) last = s.time;
-        const end = s.time + (s.dur > 0 ? s.dur : 0);
-        if (end > lastEnd) lastEnd = end;
+      const edit = editOf(v, t.elst, movieScale, scale);
+      let secs = 1 / 120;
+      if (edit) {
+        const editStart = edit.start;
+        const editEnd = edit.dur != null ? editStart + edit.dur : Infinity;
+        const lead = edit.lead;
+        let visCount = 0,
+          lastVisIdx = -1,
+          lastVis = 0,
+          lastVisEnd = 0;
+        for (let i = 0; i < samples.length; i++) {
+          const s = samples[i];
+          const vis =
+            s.dur > 0
+              ? s.time + s.dur > editStart + 1e-6 && s.time < editEnd - 1e-6
+              : s.time >= editStart - 1e-6 && s.time < editEnd - 1e-6;
+          if (!vis) {
+            s.time = lead + (s.time - editStart);
+            s.hidden = true;
+            continue;
+          }
+          if (s.time < editStart) {
+            s.dur = Math.max(0, Math.min(s.time + s.dur, editEnd) - editStart);
+            s.time = lead;
+          } else {
+            s.time = lead + (s.time - editStart);
+          }
+          visCount++;
+          lastVisIdx = i;
+          if (s.time > lastVis) lastVis = s.time;
+          const end = s.time + (s.dur > 0 ? s.dur : 0);
+          if (end > lastVisEnd) lastVisEnd = end;
+        }
+        if (!visCount) throw new Error('Its edit list is read by the browser');
+        // Keep preceding decode dependencies; trim only trailing samples beyond the edited end.
+        if (lastVisIdx + 1 < samples.length) samples.length = lastVisIdx + 1;
+        const fallbackStep = visCount > 1 ? (lastVis - lead) / (visCount - 1) : 1 / 30;
+        const naturalEnd = lastVisEnd > lastVis ? lastVisEnd : lastVis + fallbackStep;
+        secs = Math.max(1 / 120, edit.dur != null ? Math.min(lead + edit.dur, naturalEnd) : naturalEnd);
+      } else {
+        // (the first frame shown is at nought, whatever the reordering of B frames put before it)
+        let first = Infinity,
+          last = 0,
+          lastEnd = 0;
+        for (const s of samples) if (s.time < first) first = s.time;
+        for (const s of samples) {
+          s.time -= first;
+          if (s.time > last) last = s.time;
+          const end = s.time + (s.dur > 0 ? s.dur : 0);
+          if (end > lastEnd) lastEnd = end;
+        }
+        const fallbackStep = samples.length > 1 ? last / (samples.length - 1) : 1 / 30;
+        secs = Math.max(1 / 120, lastEnd > last ? lastEnd : last + fallbackStep);
       }
-      const fallbackStep = samples.length > 1 ? last / (samples.length - 1) : 1 / 30;
-      const secs = Math.max(1 / 120, lastEnd > last ? lastEnd : last + fallbackStep);
       film = {
         ...codecOf(v, t.stsd.from, t.stsd.to),
         turn: turnOf(v, t.tkhd),

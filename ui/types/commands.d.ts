@@ -197,7 +197,7 @@ interface S88HostApi {
   script(src: string): Promise<boolean>;
   /** the surface shows a page; headless, the page is kept in shown */
   go(page: string): void; shown?: string;
-  pickFile(exts: string[]): Promise<{ name: string; bytes: Uint8Array } | null>; download(name: string, bytes: Uint8Array, mime?: string): boolean;
+  pickFile(exts: string[]): Promise<{ name: string; bytes: Uint8Array } | null>; download(name: string, bytes: Uint8Array | Blob, mime?: string): boolean;
   exportFile?(name: string, base64: string, mime?: string): Promise<string> | string | void;
   use(impl: Partial<S88HostApi>): void; headless(): void; nextFrame(): void; said: string[];
   clamp(v: number, a: number, b: number): number;

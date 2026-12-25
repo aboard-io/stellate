@@ -388,20 +388,46 @@
 
   /** @typedef {{ playLast: Uint8ClampedArray | null, playStep: number, playInFlight: number,
    *   exact: Map<string, Uint8ClampedArray>, exactStep: number,
-   *   exactPending: Promise<any> | null, exactWantStep: number, syncInst: any, syncStep: number,
-   *   syncLast: Uint8ClampedArray | null }} PlugSlot */
+   *   exactPending: Promise<any> | null, exactWantStep: number,
+   *   exactReplay: { step: number, what: string, targetInp: any, next: number, needReset: boolean } | null,
+   *   syncInst: any, syncStep: number, syncLast: Uint8ClampedArray | null }} PlugSlot */
   /** @type {Map<string, PlugSlot>} */
   const plugged = new Map();
   /** how many finished pictures one glitch keeps while a film is made: as far back as any glitch looks */
   const EXACT_KEPT = 72;
   /** @type {Set<() => void>} */
   const exactCancelers = new Set();
+  /** Slots pinned for the duration of the active exactFrame so >16 simultaneous effects never thrash. */
+  const pinnedSlots = new Set();
+  let exactDepth = 0;
 
   /** what the library has of a kind @param {'effect' | 'wipe'} kind @returns {any[]} */
   const specs = kind => (root[LIBRARY[kind]] && root[LIBRARY[kind]].SPECS) || [];
 
-  /** @param {string} key @returns {PlugSlot} */
-  function slotOf(key) {
+  /** Evict unpinned, idle LRU slots when plugged exceeds 16. @param {string} skipKey */
+  function prunePlugged(skipKey) {
+    if (plugged.size <= 16) return;
+    for (const [k, slot] of [...plugged]) {
+      if (plugged.size <= 16) break;
+      if (k === skipKey || pinnedSlots.has(k) || slot.exactPending) continue;
+      plugged.delete(k);
+    }
+  }
+
+  function beginExact() {
+    exactDepth++;
+  }
+
+  function endExact() {
+    exactDepth = Math.max(0, exactDepth - 1);
+    if (exactDepth === 0) {
+      pinnedSlots.clear();
+      prunePlugged('');
+    }
+  }
+
+  /** @param {string} key @param {boolean} [pin] @returns {PlugSlot} */
+  function slotOf(key, pin) {
     let m = plugged.get(key);
     if (!m) {
       m = {
@@ -412,16 +438,18 @@
         exactStep: -1,
         exactPending: null,
         exactWantStep: -1,
+        exactReplay: null,
         syncInst: null,
         syncStep: -1,
         syncLast: null,
       };
       plugged.set(key, m);
-      if (plugged.size > 16) plugged.delete(/** @type {string} */ (plugged.keys().next().value));
     } else {
       plugged.delete(key);
       plugged.set(key, m);
     }
+    if (pin && exactDepth > 0) pinnedSlots.add(key);
+    prunePlugged(key);
     return m;
   }
 
@@ -471,10 +499,10 @@
   function plug(q) {
     const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     const key = [q.kind, q.id, q.key, q.seed, JSON.stringify(q.settings || {})].join(':');
-    const m = slotOf(key);
-    const info = historyInfo(q.kind, q.id, q.settings);
     const isExact = q.exact != null ? !!q.exact : (q.most || 1) > 1 && !q.sync;
     const isSync = !!q.sync || !q.inputs;
+    const m = slotOf(key, isExact);
+    const info = historyInfo(q.kind, q.id, q.settings);
 
     // ---- Sync fallback path (thumbnails / legacy callers passing q.frame without q.inputs)
     if (isSync) {
@@ -513,58 +541,76 @@
 
     // ---- Export / Exact mode: wait for every required frame in the worker
     if (isExact) {
-      const targetInp = q.inputs(q.step);
-      if (!targetInp) return null;
-      const inHash =
-        (sampleHash(targetInp.a.data) ^
-          (targetInp.b ? Math.imul(sampleHash(targetInp.b.data), 31) : 0) ^
-          Math.round((targetInp.t || 0) * 10000) ^
-          Math.round((typeof targetInp.drive === 'number' ? targetInp.drive : 1) * 1000)) >>>
-        0;
-      // (a wipe asks for the glitched picture at several steps in turn, so more than the last one is kept)
-      // (two moments can fall in one step, with a picture each)
-      const what = q.step + ' ' + inHash, had = m.exact.get(what);
-      if (had) return blit(had);
-      if (m.exactPending && m.exactWantStep === q.step) {
-        if (q.wait) q.wait(m.exactPending);
-        return null;
-      }
-      // Compute exact replay window [fromStep .. q.step] so seek == sequential play.
-      let fromStep = q.step;
-      let needReset = false;
-      const sequential = m.exactStep >= 0 && q.step === m.exactStep + 1;
-      const sameCycle =
-        info.cycle === 0 || Math.floor(q.step / info.cycle) === Math.floor(m.exactStep / info.cycle);
-      if (sequential) {
-        fromStep = q.step;
-        needReset = false;
-      } else if (m.exactStep >= 0 && q.step > m.exactStep && q.step - m.exactStep <= 16 && sameCycle) {
-        fromStep = m.exactStep + 1;
-        needReset = false;
-      } else if (info.back === 0) {
-        fromStep = q.step;
-        needReset = false;
-      } else {
-        needReset = true;
-        if (info.cycle > 0) {
-          if (q.kind === 'wipe' && q.step <= 32) {
-            fromStep = 0;
-          } else {
-            fromStep = Math.floor(q.step / info.cycle) * info.cycle;
-          }
-        } else {
-          fromStep = Math.max(0, q.step - info.back);
+      if (m.exactReplay && m.exactReplay.step !== q.step) m.exactReplay = null;
+      if (m.exactReplay) {
+        const had = m.exact.get(m.exactReplay.what);
+        if (had) {
+          m.exactReplay = null;
+          return blit(had);
         }
+        if (m.exactPending && m.exactWantStep === q.step) {
+          if (q.wait) q.wait(m.exactPending);
+          return null;
+        }
+      } else {
+        const targetInp = q.inputs(q.step);
+        if (!targetInp) return null;
+        const inHash =
+          (sampleHash(targetInp.a.data) ^
+            (targetInp.b ? Math.imul(sampleHash(targetInp.b.data), 31) : 0) ^
+            Math.round((targetInp.t || 0) * 10000) ^
+            Math.round((typeof targetInp.drive === 'number' ? targetInp.drive : 1) * 1000)) >>>
+          0;
+        // (a wipe asks for the glitched picture at several steps in turn, so more than the last one is kept)
+        // (two moments can fall in one step, with a picture each)
+        const what = q.step + ' ' + inHash,
+          had = m.exact.get(what);
+        if (had) return blit(had);
+        if (m.exactPending && m.exactWantStep === q.step) {
+          if (q.wait) q.wait(m.exactPending);
+          return null;
+        }
+        // Compute exact replay window [fromStep .. q.step] so seek == sequential play.
+        let fromStep = q.step;
+        let needReset = false;
+        const sequential = m.exactStep >= 0 && q.step === m.exactStep + 1;
+        const sameCycle =
+          info.cycle === 0 || Math.floor(q.step / info.cycle) === Math.floor(m.exactStep / info.cycle);
+        if (sequential) {
+          fromStep = q.step;
+          needReset = false;
+        } else if (m.exactStep >= 0 && q.step > m.exactStep && q.step - m.exactStep <= Math.max(16, info.back) && sameCycle) {
+          fromStep = m.exactStep + 1;
+          needReset = false;
+        } else if (info.back === 0) {
+          fromStep = q.step;
+          needReset = false;
+        } else {
+          needReset = true;
+          if (info.cycle > 0) {
+            if (q.kind === 'wipe' && q.step <= 32) {
+              fromStep = 0;
+            } else {
+              fromStep = Math.floor(q.step / info.cycle) * info.cycle;
+            }
+          } else {
+            fromStep = Math.max(0, q.step - info.back);
+          }
+        }
+        m.exactReplay = { step: q.step, what, targetInp, next: fromStep, needReset };
       }
-      // Gather all required input frames first; if any footage is still loading, abort cleanly.
+      // Submit consecutive available history frames incrementally so small footage caches never thrash.
+      const rep = m.exactReplay;
       const batch = [];
-      for (let n = fromStep; n <= q.step; n++) {
-        const inp = n === q.step ? targetInp : q.inputs(n);
-        if (!inp) return null;
+      for (let n = rep.next; n <= q.step; n++) {
+        const inp = n === q.step ? rep.targetInp : q.inputs(n);
+        if (!inp) break;
         batch.push({ step: n, inp });
       }
+      if (!batch.length) return null;
       const workerKey = 'X:' + key;
       let lastId = 0;
+      const lastStep = batch[batch.length - 1].step;
       for (let i = 0; i < batch.length; i++) {
         const item = batch[i];
         lastId = postStep(w, {
@@ -579,7 +625,7 @@
           a: item.inp.a,
           b: item.inp.b,
           keep: true,
-          reset: needReset && i === 0,
+          reset: rep.needReset && i === 0,
         });
       }
       m.exactWantStep = q.step;
@@ -603,12 +649,20 @@
         inflight.set(lastId, reply => {
           if (reply && reply.ok && !reply.dropped && reply.data) {
             const data = new Uint8ClampedArray(reply.data);
-            m.exact.set(what, data);
-            if (m.exact.size > EXACT_KEPT) m.exact.delete(/** @type {string} */ (m.exact.keys().next().value));
-            m.exactStep = q.step;
-            // Keep playback last-good frame aligned with exact settled frame!
-            m.playLast = data;
-            m.playStep = q.step;
+            m.exactStep = lastStep;
+            if (lastStep === q.step) {
+              m.exact.set(rep.what, data);
+              if (m.exact.size > EXACT_KEPT) m.exact.delete(/** @type {string} */ (m.exact.keys().next().value));
+              // Keep playback last-good frame aligned with exact settled frame!
+              m.playLast = data;
+              m.playStep = q.step;
+              if (m.exactReplay === rep) m.exactReplay = null;
+            } else if (m.exactReplay === rep) {
+              rep.next = lastStep + 1;
+              rep.needReset = false;
+            }
+          } else if (m.exactReplay === rep) {
+            m.exactReplay = null;
           }
           finish();
         });
@@ -661,14 +715,16 @@
   function cancelExact() {
     for (const fn of [...exactCancelers]) fn();
     exactCancelers.clear();
+    pinnedSlots.clear();
     for (const m of plugged.values()) {
       m.exactPending = null;
       m.exactWantStep = -1;
       m.exactStep = -1;
+      m.exactReplay = null;
       m.exact.clear();
     }
     if (workerTransport) {
-      workerTransport.post({ id: ++msgSeq, type: 'reset' });
+      workerTransport.post({ id: ++msgSeq, type: 'reset', cancel: 'exact' });
     }
   }
 
@@ -699,11 +755,14 @@
     specs,
     plug,
     read,
+    beginExact,
+    endExact,
     cancelExact,
     forget: () => {
       moshes.clear();
       cancelExact();
       plugged.clear();
+      if (workerTransport) workerTransport.post({ id: ++msgSeq, type: 'reset' });
     },
     terminate: () => {
       cancelExact();

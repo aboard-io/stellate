@@ -1165,6 +1165,106 @@ int main(int, char** argv) {
     }
   }
 
+  // Finding 3: 17 simultaneous library effects in one exact frame must complete without cache thrashing.
+  {
+    GL.beginExact();
+    try {
+      let tries = 0;
+      let done = [];
+      for (; tries < 10; tries++) {
+        const waits = [];
+        done = [];
+        for (let i = 0; i < 17; i++) {
+          const out = GL.plug({
+            kind: 'effect', id: 'jpeg-crush', settings: { quality: 35 }, seed: i + 1,
+            key: 'obj-' + i, step: 0, exact: true,
+            wait: p => waits.push(p),
+            inputs: () => ({ a: fSeq[i % fSeq.length], t: 0, drive: 1 }),
+          });
+          done.push(out);
+        }
+        if (done.every(Boolean)) break;
+        assert.ok(waits.length > 0);
+        await Promise.all(waits);
+      }
+      assert.ok(done.every(Boolean), '17 simultaneous exact effects must all resolve');
+      assert.ok(tries <= 2, '17 simultaneous exact effects must not thrash (took ' + tries + ' tries)');
+    } finally {
+      GL.endExact();
+    }
+  }
+
+  // Finding 2: Feedback needing 33 history frames succeeds with a 20-frame LRU footage cache.
+  {
+    const CAP = 20;
+    const cache = new Map();
+    const pendingFetches = [];
+    const frameAt = n => fSeq[n % fSeq.length];
+    let tries = 0;
+    let feedbackOut = null;
+    GL.beginExact();
+    try {
+      for (; tries < 40; tries++) {
+        const waits = [];
+        feedbackOut = GL.plug({
+          kind: 'effect', id: 'feedback', settings: null, seed: 42,
+          key: 'hd-feedback', step: 60, exact: true,
+          wait: p => waits.push(p),
+          inputs: n => {
+            if (cache.has(n)) {
+              const v = cache.get(n);
+              cache.delete(n);
+              cache.set(n, v);
+              return { a: v, t: n, drive: 1 };
+            }
+            // Simulate async decode into a 20-frame LRU cache (evicting oldest frame).
+            waits.push(new Promise(ok => {
+              queueMicrotask(() => {
+                cache.set(n, frameAt(n));
+                while (cache.size > CAP) cache.delete(cache.keys().next().value);
+                ok(null);
+              });
+            }));
+            return null;
+          },
+        });
+        if (feedbackOut) break;
+        assert.ok(waits.length > 0);
+        await Promise.all(waits);
+      }
+    } finally {
+      GL.endExact();
+    }
+    assert.ok(feedbackOut && feedbackOut._data, 'Feedback must complete on a 20-frame cache');
+    assert.ok(tries < 40, 'Feedback completed without exhausting retries');
+    // Verify bit-exact parity with direct JS replay of steps 28..60!
+    jpeg.useWasm(null);
+    motion.useWasm(null);
+    const refFb = effects.make('feedback', null, 42);
+    let refOut;
+    for (let s = 28; s <= 60; s++) refOut = refFb.frame(frameAt(s), s, 1);
+    assert.ok(bytesEqual(feedbackOut._data, refOut.data), 'Incremental Feedback replay must be bit-exact');
+  }
+
+  // Finding 11: Cancelled exact worker jobs are removed immediately on reset and never execute.
+  {
+    const cancelReplies = [];
+    const h = worker.createHandler(r => cancelReplies.push(r), { schedule: fn => setTimeout(fn, 0) });
+    for (let i = 0; i < 5; i++) {
+      h.enqueue({
+        id: 100 + i, key: 'X:fb', kind: 'effect', name: 'feedback', seed: 1, step: i, t: i,
+        keep: true, a: { data: fSeq[i].data.slice().buffer, w: fSeq[i].w, h: fSeq[i].h },
+      });
+    }
+    h.enqueue({ id: 199, type: 'reset', cancel: 'exact' });
+    // All 5 queued exact jobs are cancelled immediately on reset arrival — zero pending work left!
+    assert.equal(h.pending(), 0, 'queued exact jobs must be cleared immediately on reset');
+    const dropped = cancelReplies.filter(r => r.dropped && r.reason === 'cancelled');
+    assert.equal(dropped.length, 5, 'all 5 queued exact jobs must be dropped as cancelled');
+    assert.equal(cancelReplies.filter(r => r.data).length, 0, 'no cancelled job may produce rendered output');
+    assert.ok(cancelReplies.some(r => r.id === 199 && r.reset === true), 'reset reply sent');
+  }
+
   GL.terminate();
   await wt.terminate();
 }

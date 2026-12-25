@@ -43,24 +43,41 @@
   // ======================================================================= what is kept
   /** @type {Map<string, { shot: Shot, seen: number, bytes: number }>} */
   const kept = new Map();
+  /** Keys pinned while an exact frame is being gathered, released once drawn. */
+  const pinnedKeys = new Set();
+  let exactDepth = 0;
+  /** Evict least-recently-used unpinned frames until within BYTES. @param {string} skipKey */
+  function prune(skipKey) {
+    while (stats.bytes > BYTES && kept.size > 2) {
+      let old = '',
+        age = Infinity;
+      for (const [k, x] of kept) {
+        if (k === skipKey || pinnedKeys.has(k) || x.seen >= age) continue;
+        age = x.seen;
+        old = k;
+      }
+      if (!old) break;
+      drop(old);
+    }
+  }
   function keep(/** @type {string} */ key, /** @type {Shot} */ shot) {
     const was = kept.get(key);
     if (was) drop(key);
     const bytes = shot.w * shot.h * 4;
     kept.set(key, { shot, seen: ++tick, bytes });
     stats.bytes += bytes;
-    while (stats.bytes > BYTES && kept.size > 2) {
-      let old = '',
-        age = Infinity;
-      for (const [k, x] of kept) {
-        if (x.seen >= age) continue;
-        age = x.seen;
-        old = k;
-      }
-      if (old === key) break;
-      drop(old);
-    }
+    prune(key);
     stats.kept = kept.size;
+  }
+  function beginExact() {
+    exactDepth++;
+  }
+  function endExact() {
+    exactDepth = Math.max(0, exactDepth - 1);
+    if (exactDepth === 0) {
+      pinnedKeys.clear();
+      prune('');
+    }
   }
   function drop(/** @type {string} */ key) {
     const x = kept.get(key);
@@ -205,8 +222,11 @@
         output: (/** @type {any} */ x) => {
           if (this.dec === dec) this.flight = Math.max(0, this.flight - 1);
           stats.decoded++;
-          const i = f.indexAt(x.timestamp / 1e6);
           try {
+            const t = x.timestamp / 1e6;
+            // Ignore decoded pre-roll / post-edit dependency frames outside the visible timeline.
+            if (f.times.length && (t < f.times[0] - 1e-5 || t > f.times[f.times.length - 1] + 1e-5)) return;
+            const i = f.indexAt(t);
             if (((i >= this.lo && i <= this.hi) || f.isWanted(i)) && !kept.has(f.ref + '#' + i)) {
               f.take(i, x);
             }
@@ -381,21 +401,32 @@
       /** @type {any} */ this.el = null;
       /** @type {string} */ this.blobUrl = '';
       /** @type {Promise<void> | null} */ this.opening = null;
+      /** @type {(() => void) | null} */ this.cancelVideo = null;
+      this.gen = 0;
       /** @type {[number, (s: Shot | null) => void][]} */ this.waiting = [];
       this.moving = false;
       /** @type {Set<number>} the pictures a still waits for */ this.stills = new Set();
-      this.opened = this.open().catch(e => {
+      this.opened = this.startOpen();
+    }
+    startOpen() {
+      const g = this.gen;
+      this.state = 'opening';
+      return this.open(g).catch(e => {
+        if (this.gen !== g) return;
         this.state = 'lost';
         this.trouble = String((e && e.message) || e);
         this.settle();
         told();
       });
     }
-    async open() {
+    /** @param {number} g generation token invalidated by close() */
+    async open(g) {
       this.blob = await bytesOf(this.ref, this.card);
+      if (this.gen !== g) return;
       try {
         if (typeof W.VideoDecoder !== 'function') throw new Error('This browser has no decoder for a page');
         this.mp4 = await W.S88Mp4.read(this.blob);
+        if (this.gen !== g) return;
         const m = this.mp4,
           ok = await W.VideoDecoder.isConfigSupported({
             codec: m.codec,
@@ -403,15 +434,16 @@
             codedHeight: m.h,
             ...(m.description ? { description: m.description } : {}),
           });
+        if (this.gen !== g) return;
         if (!ok || !ok.supported) throw new Error('This browser does not read ' + m.codec);
         this.codes = m.samples;
-        const n = m.samples.length;
-        const idx = new Int32Array(n);
-        for (let i = 0; i < n; i++) idx[i] = i;
-        idx.sort((a, b) => m.samples[a].time - m.samples[b].time);
-        this.place = idx;
+        const vis = [];
+        for (let i = 0; i < m.samples.length; i++) if (!m.samples[i].hidden) vis.push(i);
+        vis.sort((a, b) => m.samples[a].time - m.samples[b].time);
+        const n = vis.length;
+        this.place = Int32Array.from(vis);
         const times = new Float64Array(n);
-        for (let i = 0; i < n; i++) times[i] = m.samples[idx[i]].time;
+        for (let i = 0; i < n; i++) times[i] = m.samples[vis[i]].time;
         this.times = times;
         this.count = n;
         this.secs = m.secs;
@@ -420,31 +452,41 @@
         this.state = 'ready';
         this.settle();
       } catch (e) {
+        if (this.gen !== g) return;
         this.trouble = String((e && /** @type {any} */ (e).message) || e);
-        await this.plain();
+        await this.plain(g);
       }
-      told();
+      if (this.gen === g) told();
     }
     /** the decoder cannot read it: a <video> goes on with it, for those who wait as well */
     async fallBack() {
+      const g = this.gen;
       for (const r of [...this.readers.values()]) r.close();
       try {
-        await this.plain();
+        await this.plain(g);
       } catch (e) {
+        if (this.gen !== g) return;
         this.state = 'lost';
         this.settle();
         return told();
       }
-      if (this.state === 'ready' && this.waiting.length) await this.seek(this.waiting[0][0]);
+      if (this.gen === g && this.state === 'ready' && this.waiting.length) await this.seek(this.waiting[0][0]);
     }
-    /** by a <video> instead: slower to move about in, but it reads all the browser can */
-    async plain() {
+    /** by a <video> instead: slower to move about in, but it reads all the browser can @param {number} [g] */
+    async plain(g = this.gen) {
+      if (this.gen !== g) return;
       if (this.opening) return this.opening;
-      return (this.opening = this.openPlain());
+      return (this.opening = this.openPlain(g));
     }
-    async openPlain() {
+    /** @param {number} g */
+    async openPlain(g) {
+      if (this.gen !== g) return;
       if (typeof document === 'undefined') {
         throw new Error(this.trouble || 'This browser cannot read ' + (this.card.name || 'that film'));
+      }
+      if (!this.blob) {
+        this.blob = await bytesOf(this.ref, this.card);
+        if (this.gen !== g) return;
       }
       const v = (this.el = document.createElement('video'));
       v.muted = true;
@@ -455,18 +497,30 @@
       try {
         await new Promise((ok, no) => {
           const tm = setTimeout(() => no(new Error('The film did not open. Try a shorter MP4 file')), 20000);
+          const stop = () => {
+            clearTimeout(tm);
+            if (this.cancelVideo === stop) this.cancelVideo = null;
+            ok(null);
+          };
+          this.cancelVideo = stop;
           v.onloadeddata = () => {
             clearTimeout(tm);
+            if (this.cancelVideo === stop) this.cancelVideo = null;
             ok(null);
           };
           v.onerror = () => {
             clearTimeout(tm);
+            if (this.cancelVideo === stop) this.cancelVideo = null;
             no(new Error('This browser cannot read ' + (this.card.name || 'that film')));
           };
         });
       } catch (e) {
         this.releaseVideo();
         throw e;
+      }
+      if (this.gen !== g) {
+        this.releaseVideo();
+        return;
       }
       if (!isFinite(v.duration)) {
         // (a recording a browser made does not say how long it is until its end is looked for)
@@ -476,10 +530,16 @@
           const done = () => {
             clearTimeout(tm);
             v.ondurationchange = v.onseeked = null;
+            if (this.cancelVideo === done) this.cancelVideo = null;
             ok(null);
           };
+          this.cancelVideo = done;
           v.ondurationchange = v.onseeked = done;
         });
+        if (this.gen !== g) {
+          this.releaseVideo();
+          return;
+        }
         v.currentTime = 0;
       }
       this.secs = (isFinite(v.duration) && v.duration > 0 ? v.duration : this.secs) || 1;
@@ -493,6 +553,9 @@
       this.settle();
     }
     releaseVideo() {
+      const cancel = this.cancelVideo;
+      this.cancelVideo = null;
+      if (cancel) cancel();
       if (this.blobUrl && typeof URL !== 'undefined' && URL.revokeObjectURL) {
         URL.revokeObjectURL(this.blobUrl);
         this.blobUrl = '';
@@ -507,26 +570,50 @@
       }
       this.opening = null;
     }
-    /** Close all decoders and video elements owned by this film. */
+    /** Close all decoders and video elements owned by this film and settle pending waiters. */
     close() {
+      this.gen++;
+      if (this.state === 'opening') this.state = 'closed';
       for (const r of [...this.readers.values()]) r.close();
       this.releaseVideo();
+      const waiters = this.waiting.splice(0);
+      for (const [, ok] of waiters) ok(null);
+      this.stills.clear();
+      wakeDecoderWaiters();
     }
     /** the key frame a coded frame leans on @param {number} code */
     keyOf(code) {
       while (code > 0 && !this.codes[code].key) code--;
       return code;
     }
-    /** the frame shown at a time @param {number} t */
-    indexAt(t) {
+    /** the highest visible frame index strictly before an exclusive source end time @param {number} [end] */
+    limitAt(end) {
       const n = this.count;
       if (n <= 1) return 0;
-      if (!this.times.length) return Math.max(0, Math.min(n - 1, Math.floor(t * this.fps + 1e-6)));
+      const EPS = 1e-6;
+      if (end == null) return n - 1;
+      if (!this.times.length) return Math.max(0, Math.min(n - 1, Math.ceil(end * this.fps - EPS) - 1));
       let lo = 0,
         hi = n - 1;
       while (lo < hi) {
         const mid = (lo + hi + 1) >> 1;
-        if (this.times[mid] <= t + 1e-4) lo = mid;
+        if (this.times[mid] < end - EPS) lo = mid;
+        else hi = mid - 1;
+      }
+      return lo;
+    }
+    /** the frame shown at a time, strictly before exclusive end when given @param {number} t @param {number} [end] */
+    indexAt(t, end) {
+      const n = this.count;
+      if (n <= 1) return 0;
+      const EPS = 1e-6;
+      const lim = this.limitAt(end);
+      if (!this.times.length) return Math.max(0, Math.min(lim, Math.floor(t * this.fps + EPS)));
+      let lo = 0,
+        hi = lim;
+      while (lo < hi) {
+        const mid = (lo + hi + 1) >> 1;
+        if (this.times[mid] <= t + EPS) lo = mid;
         else hi = mid - 1;
       }
       return lo;
@@ -579,6 +666,13 @@
     send(i, dir, who) {
       if (this.state !== 'ready') return;
       if (this.el) return void this.seek(i);
+      if (!this.mp4) {
+        const g = this.gen;
+        this.plain(g).then(() => {
+          if (this.gen === g && this.el) this.seek(i);
+        }).catch(() => {});
+        return;
+      }
       // Bound lookahead window to fit comfortably inside the current frame cache budget.
       const k = Math.min(1, LONGEST / Math.max(1, this.w, this.h));
       const estBytes = Math.max(1, Math.round(this.w * k) * Math.round(this.h * k) * 4);
@@ -592,7 +686,8 @@
       this.target = i;
       if (this.moving) return;
       this.moving = true;
-      while (this.target != null && this.el) {
+      const g = this.gen;
+      while (this.target != null && this.el && this.gen === g) {
         const k = /** @type {number} */ (this.waiting.length ? this.waiting[0][0] : this.target);
         if (!this.waiting.length || k === this.target) this.target = undefined;
         if (kept.has(this.ref + '#' + k)) {
@@ -606,47 +701,57 @@
           await new Promise(ok => {
             const tm = setTimeout(() => {
               v.onseeked = null;
+              if (this.cancelVideo === done) this.cancelVideo = null;
               ok(null);
             }, 3000);
-            v.onseeked = () => {
+            const done = () => {
               clearTimeout(tm);
               v.onseeked = null;
+              if (this.cancelVideo === done) this.cancelVideo = null;
               ok(null);
             };
+            this.cancelVideo = done;
+            v.onseeked = done;
             v.currentTime = wantT;
           });
         }
-        if (this.el) this.take(k, v);
+        if (this.el && this.gen === g) this.take(k, v);
         if (this.waiting.length) this.target = this.waiting[0][0];
       }
       this.moving = false;
     }
     /** the picture at a time, or the nearest there is; the right one is sent for. dir: the way it is playing
-     * @param {number} t @param {number} [dir] @param {string} [who] @returns {Shot | null} */
-    at(t, dir = 1, who = '') {
-      const i = this.indexAt(t),
+     * @param {number} t @param {number} [dir] @param {string} [who] @param {number} [end] @returns {Shot | null} */
+    at(t, dir = 1, who = '', end) {
+      if (this.state === 'closed') this.opened = this.startOpen();
+      const lim = this.limitAt(end),
+        i = this.indexAt(t, end),
         x = kept.get(this.ref + '#' + i);
       stats.shown++;
       if (x) {
         x.seen = ++tick;
         const on = i + dir * 4;
-        if (dir && on >= 0 && on < this.count && !kept.has(this.ref + '#' + on)) this.send(i, dir, who);
+        if (dir && on >= 0 && on <= lim && !kept.has(this.ref + '#' + on)) this.send(i, dir, who);
         return x.shot;
       }
       stats.late++;
       this.send(i, dir, who);
-      for (let k = 1; k < this.count && k < 90; k++) {
-        const near = kept.get(this.ref + '#' + (i - k)) || kept.get(this.ref + '#' + (i + k));
+      for (let k = 1; k <= lim && k < 90; k++) {
+        const near =
+          kept.get(this.ref + '#' + (i - k)) || (i + k <= lim ? kept.get(this.ref + '#' + (i + k)) : null);
         if (!near) continue;
         near.seen = ++tick;
         return near.shot;
       }
       return null;
     }
-    /** is the very picture at this time here? asks for it when it is not @param {number} t */
-    has(t) {
-      const i = this.indexAt(t),
-        here = this.state === 'lost' || kept.has(this.ref + '#' + i);
+    /** is the very picture at this time here? asks for it when it is not @param {number} t @param {number} [end] */
+    has(t, end) {
+      if (this.state === 'closed') this.opened = this.startOpen();
+      const i = this.indexAt(t, end),
+        key = this.ref + '#' + i,
+        here = this.state === 'lost' || kept.has(key);
+      if (exactDepth > 0 && this.state !== 'lost') pinnedKeys.add(key);
       if (!here) {
         this.stills.add(i);
         this.send(i, 0, 'still');
@@ -654,12 +759,15 @@
       return here;
     }
     /** the very picture at a time, waited for. null: the film is not here, or cannot be read
-     * @param {number} t @param {number} [dir] @param {string} [who] @returns {Promise<Shot | null>} */
-    async exact(t, dir = 1, who = 'exact') {
+     * @param {number} t @param {number} [dir] @param {string} [who] @param {number} [end] @returns {Promise<Shot | null>} */
+    async exact(t, dir = 1, who = 'exact', end) {
+      if (this.state === 'closed') this.opened = this.startOpen();
       await this.opened;
-      if (this.state === 'lost') return null;
-      const i = this.indexAt(t),
-        x = kept.get(this.ref + '#' + i);
+      if (this.state !== 'ready') return null;
+      const i = this.indexAt(t, end),
+        key = this.ref + '#' + i,
+        x = kept.get(key);
+      if (exactDepth > 0) pinnedKeys.add(key);
       if (x) {
         x.seen = ++tick;
         return x.shot;
@@ -998,6 +1106,8 @@
     pack,
     unpack,
     close,
+    beginExact,
+    endExact,
     plainRef,
     stats,
     /** (the tests: how much is kept) @param {number} n */
@@ -1011,6 +1121,8 @@
     },
     /** (the tests: reset cached films & DB handle) */
     _reset: () => {
+      exactDepth = 0;
+      pinnedKeys.clear();
       close();
       for (const k of [...kept.keys()]) drop(k);
       films.clear();

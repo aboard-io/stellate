@@ -62,6 +62,7 @@ module.exports = (H, assert) => {
 
   test('a split shows what the whole did', async () => {
     const [id] = await fresh(clip);
+    const A = window.S88App.film;
     one('film.split', { i: 0, id, at: 6 }, l => {
       assert.strictEqual(l.length, 2);
       const [a, b] = l;
@@ -69,17 +70,31 @@ module.exports = (H, assert) => {
       near(a.len, 6, 'the first is as long as the cut');
       near(b.at, 6, 'the second begins there');
       near(b.skip, (6 * 60) / song().bpm, 'its film goes on from there');
-      // the movement went from 20 to 80 in 16 beats, and still does, with every key inside its own clip
-      near(a.keys[0].at, 0, 'first half begins at 0');
-      near(a.keys[0].x, 20, 'first half starts at 20');
-      near(a.keys[1].at, 6, 'first half ends at its own length');
-      near(a.keys[1].x, 42.5, 'exact pose at the cut');
-      near(b.keys[0].at, 0, 'second half begins at 0');
-      near(b.keys[0].x, 42.5, 'second half continues from the cut');
-      near(b.keys[1].at, 10, 'second half ends at its own length');
-      near(b.keys[1].x, 80, 'and reaches 80');
+      // the movement went from 20 to 80 in 16 beats, and still does across both halves
+      near(A.poseAt(a, 0, 6).x, 20, 'first half starts at 20');
+      near(A.poseAt(a, 3, 6).x, 31.25, 'first half midpose');
+      near(A.poseAt(a, 6, 6).x, 42.5, 'exact pose at the cut');
+      near(A.poseAt(b, 0, 10).x, 42.5, 'second half continues from the cut');
+      near(A.poseAt(b, 5, 10).x, 61.25, 'second half midpose');
+      near(A.poseAt(b, 10, 10).x, 80, 'and reaches 80');
     });
     assert.strictEqual(C.when('film.split', { i: 0, id, at: 9 }), false, 'the line has to be inside it');
+
+    // Finding 6: splitting SMOOTH and STEP keeps the exact eased curve before and after the cut.
+    const [sid] = await fresh({ ...clip, start: pose(0), end: pose(100), ease: 'SMOOTH' });
+    one('film.split', { i: 0, id: sid, at: 8 }, ([a, b]) => {
+      // SMOOTH(4/16 = 0.25) = 0.25^2 * (3 - 0.5) = 0.15625 -> X = 15.625 (not 25!)
+      near(A.poseAt(a, 4, 8).x, 15.625, 'SMOOTH before cut keeps original curve');
+      near(A.poseAt(a, 8, 8).x, 50, 'SMOOTH at cut');
+      near(A.poseAt(b, 0, 8).x, 50, 'SMOOTH after cut starts at 50');
+      near(A.poseAt(b, 4, 8).x, 84.375, 'SMOOTH after cut keeps original curve');
+    });
+    const [tid] = await fresh({ ...clip, start: pose(0), end: pose(100), ease: 'STEP' });
+    one('film.split', { i: 0, id: tid, at: 8 }, ([a, b]) => {
+      // STEP(4/16 = 0.25 < 0.5) = 0 (not 100!)
+      near(A.poseAt(a, 4, 8).x, 0, 'STEP before cut stays at 0');
+      near(A.poseAt(b, 0, 8).x, 100, 'STEP at cut jumps to 100');
+    });
   });
   test('trimmed, it stays where it was in the song', async () => {
     const [id] = await fresh(clip);
@@ -92,6 +107,57 @@ module.exports = (H, assert) => {
     one('film.trim', { i: 0, id, edge: 'IN', to: 0 }, ([o]) =>
       near(o.skip, 0, 'pulled back out, nothing is lost')
     );
+
+    // Finding 6: trimming IN/OUT is reversible and preserves keys outside the visible range.
+    const [kid] = await fresh({
+      ...clip,
+      keys: [0, 2, 4, 8, 16].map((at, idx) => ({ at, ...pose(idx * 25), ease: 'SMOOTH' })),
+    });
+    one('film.trim', { i: 0, id: kid, edge: 'IN', to: 4 }, ([o]) => {
+      assert.deepStrictEqual(o.keys.map(k => k.at), [-4, -2, 0, 4, 12], 'keys shifted without deletion');
+    });
+    one('film.trim', { i: 0, id: kid, edge: 'IN', to: 0 }, ([o]) => {
+      assert.deepStrictEqual(o.keys.map(k => k.at), [0, 2, 4, 8, 16], 'all 5 keys restored after pulling IN back');
+      assert.deepStrictEqual(o.keys.map(k => k.x), [0, 25, 50, 75, 100], 'restored key poses intact');
+    });
+    one('film.trim', { i: 0, id: kid, edge: 'OUT', to: 6 }, ([o]) => {
+      assert.deepStrictEqual(o.keys.map(k => k.at), [0, 2, 4, 8, 16], 'trim OUT keeps later keys');
+    });
+    one('film.trim', { i: 0, id: kid, edge: 'OUT', to: 16 }, ([o]) => {
+      assert.deepStrictEqual(o.keys.map(k => k.at), [0, 2, 4, 8, 16], 'pulling OUT back restores full range');
+    });
+  });
+  test('split and trim follow tempo changes', async () => {
+    // Finding 7: 120 BPM for beats 0..4 (2s), then 60 BPM from beat 4 (bar 1) onward (4s for beats 4..8 -> 6s total).
+    const [id] = await fresh(clip);
+    const s = V.clone(song());
+    s.bpm = 120;
+    s.tempo = [{ bar: 1, bpm: 60, to: 'HOLD' }];
+    Doc.load(s);
+    one('film.split', { i: 0, id, at: 8 }, ([, b]) => {
+      near(b.skip, 6, 'split at beat 8 skips 6s across 120->60 BPM change');
+      near(b.skipB, 8, 'beat skip stays 8');
+    });
+    const [tid] = await fresh(clip);
+    const s2 = V.clone(song());
+    s2.bpm = 120;
+    s2.tempo = [{ bar: 1, bpm: 60, to: 'HOLD' }];
+    Doc.load(s2);
+    one('film.trim', { i: 0, id: tid, edge: 'IN', to: 8 }, ([o]) => {
+      near(o.skip, 6, 'trim IN to beat 8 skips 6s across tempo change');
+    });
+    one('film.trim', { i: 0, id: tid, edge: 'IN', to: 0 }, ([o]) => {
+      near(o.skip, 0, 'pulling IN back to beat 0 returns skip to 0');
+    });
+    // Fitted clip still tracks beats independently of tempo map.
+    const [fid] = await fresh({ ...clip, fit: 16 });
+    const s3 = V.clone(song());
+    s3.bpm = 120;
+    s3.tempo = [{ bar: 1, bpm: 60, to: 'HOLD' }];
+    Doc.load(s3);
+    one('film.split', { i: 0, id: fid, at: 8 }, ([, b]) => {
+      near(b.skipB, 8, 'fitted clip split keeps exact beat skip');
+    });
   });
   test('ripple: what follows moves up', async () => {
     const [a, b, c] = await fresh(
@@ -243,7 +309,7 @@ module.exports = (H, assert) => {
           assert(o.keys.length <= 128, stepLabel + ': too many keys');
           for (let i = 0; i < o.keys.length; i++) {
             const k = o.keys[i];
-            assert(k.at >= -1e-6 && k.at <= w.len + 1e-6, stepLabel + ': key outside clip: ' + k.at + ' not in [0,' + w.len + ']');
+            assert(Number.isFinite(k.at), stepLabel + ': non-finite key time: ' + k.at);
             if (i > 0) assert(k.at >= o.keys[i - 1].at - 1e-6, stepLabel + ': keys unsorted');
           }
         }

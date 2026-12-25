@@ -6,7 +6,8 @@
 //   film.rate film.source                           its speed and direction, and which part of its film
 //   film.key film.grade film.fx                     what moves, its colour, what is done to it
 // Held across every command: a trim, a split and a ripple put no clip over another, no clip goes outside its scene,
-// all keys lie inside [0, clipLen], and every numeric field is finite so saved songs open identically.
+// keys outside the visible range are kept so trims can be pulled back out and splits preserve eased curves,
+// and every numeric field is finite so saved songs open identically.
 // ui/video-engine.js draws all of it. No drawing here.
 (function () {
   'use strict';
@@ -200,7 +201,25 @@
   ];
 
   const fin = (/** @type {any} */ v) => typeof v === 'number' && Number.isFinite(v);
-  const spb = (/** @type {Song} */ s) => 60 / (s.bpm || 120);
+  /** bar where scene a.i begins in the song @param {Song} s @param {CommandArgs} a */
+  const sceneStartBars = (s, a) => {
+    const isLinked = A.film.linked(s);
+    const list = isLinked ? s.sections : shots(s, a);
+    let sum = 0;
+    for (let k = 0; k < a.i && k < list.length; k++) {
+      const x = list[k];
+      sum += isLinked ? Math.max(1, (x.bars || 4) * (x.repeat || 1)) : Math.max(1, x.bars || 4);
+    }
+    return sum;
+  };
+  /** seconds from the start of the song to a beat inside a scene starting at startBars
+   * @param {Song} s @param {number} startBars @param {number} beat */
+  const beatSecs = (s, startBars, beat) => {
+    const absBar = startBars + beat / 4;
+    const M = /** @type {any} */ (window).S88;
+    const map = M && typeof M.tempoMap === 'function' ? M.tempoMap(s) : null;
+    return map ? map.at(absBar * 16) : (absBar * 240) / (s.bpm || 120);
+  };
   const round = (/** @type {number} */ v) => {
     const r = Math.round((Number.isFinite(v) ? v : 0) * 1e4) / 1e4;
     return Object.is(r, -0) ? 0 : r;
@@ -263,48 +282,40 @@
       { at: round(len), ...pose(b) },
     ];
   };
-  /** Clip keys into [0, len], inserting exact interpolated boundary keys if any were cut away.
-   * @param {Thing} o @param {any[]} keys @param {number} len */
-  function clipKeys(o, keys, len) {
+  /** Sort, round and deduplicate keys without discarding keys outside the visible clip range.
+   * @param {any[]} keys */
+  function cleanKeys(keys) {
     if (!keys || !keys.length) return [];
-    const lim = Math.max(LEAST, round(len));
     const sorted = keys
       .filter(k => k && fin(k.at))
+      .map(k => ({ ...k, at: round(k.at) }))
       .sort((a, b) => a.at - b.at);
-    if (!sorted.length) return [];
-    const hasBelow = sorted[0].at < -1e-6;
-    const hasAbove = sorted[sorted.length - 1].at > lim + 1e-6;
-    const inside = sorted
-      .filter(k => k.at >= -1e-6 && k.at <= lim + 1e-6)
-      .map(k => ({ ...k, at: round(clamp(k.at, 0, lim)) }));
-    if (hasBelow && (!inside.length || inside[0].at > 1e-6)) {
-      const seg = sorted.filter(k => k.at <= 0).pop() || sorted[0];
-      const k0 = { at: 0, ...between(o, sorted, 0) };
-      if (seg && seg.ease) k0.ease = seg.ease;
-      inside.unshift(k0);
-    }
-    if (hasAbove && (!inside.length || inside[inside.length - 1].at < lim - 1e-6)) {
-      inside.push({ at: lim, ...between(o, sorted, lim) });
-    }
-    // Deduplicate identical boundary timestamps and cap at KEYS.
     const out = [];
-    for (const k of inside) {
+    for (const k of sorted) {
       if (out.length && Math.abs(out[out.length - 1].at - k.at) < 1e-6) out[out.length - 1] = k;
       else out.push(k);
     }
     return out.slice(0, KEYS);
   }
-  /** the thing begun `by` beats later (or earlier): its film, its keys and its movement stay where they were in the song,
-   * with keys always clipped inside [0, newLen].
-   * @param {Thing} o @param {number} by @param {number} len its length before @param {Song} s @param {number} newLen */
-  const later = (o, by, len, s, newLen) => {
+  /** Keep A.film.clipKeys for callers (ui/os/app/film.js) without discarding off-range keys.
+   * @param {Thing} _o @param {any[]} keys */
+  function clipKeys(_o, keys) {
+    return cleanKeys(keys);
+  }
+  /** the thing begun at newAt instead of oldAt: its film, its keys and its movement stay where they were
+   * in the song, keeping off-range keys and using the song's tempo map for skipped seconds.
+   * @param {Thing} o @param {number} oldAt @param {number} newAt @param {number} len @param {Song} s @param {CommandArgs} a */
+  const later = (o, oldAt, newAt, len, s, a) => {
+    const by = newAt - oldAt;
     const keys = keyed(o, len);
     if (keys.length) {
       const shifted = keys.map((/** @type {any} */ k) => ({ ...k, at: round(k.at - by) }));
-      o.keys = clipKeys(o, shifted, newLen);
+      o.keys = cleanKeys(shifted);
     }
     if (o.kind !== 'CLIP') return;
-    o.skip = round((o.skip || 0) + by * spb(s) * (o.rate || 1));
+    const startBars = sceneStartBars(s, a);
+    const deltaSecs = beatSecs(s, startBars, newAt) - beatSecs(s, startBars, oldAt);
+    o.skip = round((o.skip || 0) + deltaSecs * (o.rate || 1));
     o.skipB = round((o.skipB || 0) + by);
   };
   const clip = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
@@ -338,7 +349,11 @@
     return at < 0 ? null : { i: 0, id: at, ...more };
   };
 
-  Object.assign(A.film, { FX, fxOf, plug, GRADE, DRIVES, LOOPS, EASES, POSE, span, SLOTS, clipKeys, LEAST });
+  Object.assign(A.film, {
+    FX, fxOf, plug, GRADE, DRIVES, LOOPS, EASES, POSE, span, SLOTS, clipKeys, LEAST,
+    poseAt: (/** @type {Thing} */ o, /** @type {number} */ at, /** @type {number} */ len) =>
+      between(o, keyed(o, len), at),
+  });
 
   C.defs('vid', [
     {
@@ -367,7 +382,7 @@
             const lo = Math.min(was.at, prevEnd);
             const on = clamp(to, lo, Math.max(lo, was.end - LEAST));
             const newLen = was.end - on;
-            later(o, on - was.at, was.len, c.s, newLen);
+            later(o, was.at, on, was.len, c.s, a);
             o.at = round(on);
             o.len = was.whole ? 0 : round(newLen);
             return;
@@ -379,7 +394,7 @@
             const end = clamp(to, was.at + LEAST, hi);
             const newLen = end - was.at;
             const keys = keyed(o, was.len);
-            if (keys.length) o.keys = clipKeys(o, keys, newLen);
+            if (keys.length) o.keys = cleanKeys(keys);
             o.len = end >= all - 1e-6 && !laterSibs.length ? 0 : round(newLen);
             return;
           }
@@ -395,13 +410,13 @@
           const delta = end - was.end;
           const newLen = end - was.at;
           const keys = keyed(o, was.len);
-          if (keys.length) o.keys = clipKeys(o, keys, newLen);
+          if (keys.length) o.keys = cleanKeys(keys);
           o.len = end >= all - 1e-6 && !laterSibs.length ? 0 : round(newLen);
           for (const s of laterSibs) {
             const nextAt = round(clamp(s.at + delta, 0, all - LEAST));
             s.o.at = nextAt;
             if (s.whole && s.o.keys && s.o.keys.length) {
-              s.o.keys = clipKeys(s.o, s.o.keys, all - nextAt);
+              s.o.keys = cleanKeys(s.o.keys);
             }
           }
         }),
@@ -432,8 +447,8 @@
             n = copy(o);
           n.id = fresh(shots(c.s, a), 'o')();
           const keys = keyed(o, w.len);
-          if (keys.length) o.keys = clipKeys(o, keys, by);
-          later(n, by, w.len, c.s, rightLen);
+          if (keys.length) o.keys = cleanKeys(keys);
+          later(n, w.at, at, w.len, c.s, a);
           Object.assign(n, {
             at: round(at),
             len: w.whole ? 0 : round(rightLen),
@@ -479,7 +494,7 @@
           const effLen = whole ? all - at : len;
           o.at = round(at);
           o.len = whole ? 0 : round(effLen);
-          if (o.keys && o.keys.length) o.keys = clipKeys(o, o.keys, effLen);
+          if (o.keys && o.keys.length) o.keys = cleanKeys(o.keys);
         }),
     },
     {
@@ -609,7 +624,7 @@
           const o = l[k],
             w = span(o, beatsOf(c.s, a)),
             at = round(clamp(a.at, 0, w.len)),
-            keys = clipKeys(o, keyed(o, w.len), w.len),
+            keys = cleanKeys(keyed(o, w.len)),
             near = keys.findIndex((/** @type {any} */ x) => Math.abs(x.at - at) < 1 / 32);
           if (a.off) {
             if (near < 0) return;
@@ -626,7 +641,7 @@
             if (near >= 0) keys[near] = n;
             else if (keys.length < KEYS) keys.push(n);
           }
-          o.keys = clipKeys(o, keys, w.len);
+          o.keys = cleanKeys(keys);
         }),
     },
     {

@@ -139,8 +139,19 @@ function createHandler(postFn, opts) {
       : Effects.make(id, msg.settings || null, seed);
     instances.set(key, inst);
     if (instances.size > MAX_INST) {
-      const oldest = instances.keys().next().value;
-      if (oldest !== undefined) instances.delete(oldest);
+      let evict = null;
+      for (const k of instances.keys()) {
+        if (!k.startsWith('X:')) {
+          evict = k;
+          break;
+        }
+      }
+      if (evict !== null) {
+        instances.delete(evict);
+      } else if (instances.size > 128) {
+        const oldest = instances.keys().next().value;
+        if (oldest !== undefined) instances.delete(oldest);
+      }
     }
     return inst;
   }
@@ -236,6 +247,46 @@ function createHandler(postFn, opts) {
     return false;
   }
 
+  /** Drop matching queued jobs and reset matching instances immediately on reset arrival.
+   * @param {any} msg */
+  function applyReset(msg) {
+    const prefix = msg.key != null ? String(msg.key) + '|' : '';
+    const exactOnly = msg.cancel === 'exact';
+    const kept = [];
+    for (let i = 0; i < queue.length; i++) {
+      const q = queue[i];
+      if (!q || q.type === 'wasm' || q.type === 'backend' || q.type === 'reset') {
+        kept.push(q);
+        continue;
+      }
+      const key = msgKey(q);
+      const match = exactOnly
+        ? !!q.keep || key.startsWith('X:')
+        : !prefix || key === String(msg.key);
+      if (!match) {
+        kept.push(q);
+        continue;
+      }
+      const step = q.step != null ? q.step : (q.t == null ? 0 : q.t);
+      postFn({ id: q.id, key, step, ok: true, dropped: true, reason: 'cancelled' });
+    }
+    queue.length = 0;
+    for (let i = 0; i < kept.length; i++) queue.push(kept[i]);
+    if (exactOnly) {
+      for (const k of [...instances.keys()]) {
+        if (k.startsWith('X:')) instances.delete(k);
+      }
+    } else if (prefix) {
+      for (const k of [...instances.keys()]) {
+        if (k.startsWith(prefix)) instances.delete(k);
+      }
+    } else {
+      for (const inst of instances.values()) inst.reset();
+      instances.clear();
+    }
+    postFn({ id: msg.id, key: msgKey(msg), ok: true, dropped: false, reset: true });
+  }
+
   /** Drain queued messages in strict FIFO arrival order. */
   function drainStep() {
     scheduled = false;
@@ -274,16 +325,7 @@ function createHandler(postFn, opts) {
         continue;
       }
       if (msg.type === 'reset') {
-        const prefix = msg.key != null ? String(msg.key) + '|' : '';
-        if (prefix) {
-          for (const k of [...instances.keys()]) {
-            if (k.startsWith(prefix)) instances.delete(k);
-          }
-        } else {
-          for (const inst of instances.values()) inst.reset();
-          instances.clear();
-        }
-        postFn({ id: msg.id, key: msgKey(msg), ok: true, dropped: false, reset: true });
+        applyReset(msg);
         continue;
       }
       const key = msgKey(msg);
@@ -313,6 +355,10 @@ function createHandler(postFn, opts) {
 
   /** @param {any} msg */
   function enqueue(msg) {
+    if (msg && msg.type === 'reset') {
+      applyReset(msg);
+      return;
+    }
     queue.push(msg);
     if (!scheduled) {
       scheduled = true;

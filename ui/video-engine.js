@@ -1200,8 +1200,9 @@ function draw3DMesh(g, obj, p, glow, timeSec) {
   }
 }
 
-/** the time in a film that a clip shows, and which way it is going. sec, beat: how long it has been there
- * @returns {{ at: number, dir: number } | null} null: it has ended */
+/** the time in a film that a clip shows, and which way it is going. sec, beat: how long it has been there.
+ * end is the exclusive upper bound of the clip's source range, enforced by footage.indexAt(t, end).
+ * @returns {{ at: number, dir: number, end: number } | null} null: it has ended */
 function clipTime(obj, secs, sec, beat) {
   const to = obj.to > (obj.from || 0) ? Math.min(obj.to, secs) : secs, from = Math.min(obj.from || 0, Math.max(0, to - 0.02));
   const span = Math.max(0.02, to - from);
@@ -1212,7 +1213,7 @@ function clipTime(obj, secs, sec, beat) {
   let on = gone >= 0 ? gone : turns ? ((gone % round) + round) % round : 0, dir = 1;
   if (on >= span) {
     if (obj.loop === 'ONCE') return null;
-    if (obj.loop === 'HOLD') on = span - 1e-4;
+    if (obj.loop === 'HOLD') on = span;
     else if (obj.loop === 'PING') {
       on %= span * 2;
       if (on >= span) {
@@ -1221,8 +1222,8 @@ function clipTime(obj, secs, sec, beat) {
       }
     } else on %= span;
   }
-  on = Math.min(on, span - 1e-4);
-  return obj.rev ? { at: from + span - 1e-4 - on, dir: -dir } : { at: from + on, dir };
+  on = Math.min(on, span);
+  return obj.rev ? { at: from + span - on, dir: -dir, end: to } : { at: from + on, dir, end: to };
 }
 /** the picture a clip shows now, or null: it is not here yet (it is sent for), it is not to be had, or it is over */
 function clipShot(obj, p) {
@@ -1235,15 +1236,16 @@ function clipShot(obj, p) {
     if (rt.missing) rt.missing.push(film.opened);
     return null;
   }
-  const span = Math.max(0.02, (obj.to > 0 ? obj.to : film.secs) - (obj.from || 0));
-  const now = p.frame != null ? { at: (obj.from || 0) + p.frame / 63 * span * 0.999, dir: 0 } : clipTime(obj, film.secs, p.sec || 0, p.beat || 0);
+  const to = obj.to > (obj.from || 0) ? Math.min(obj.to, film.secs) : film.secs;
+  const span = Math.max(0.02, to - (obj.from || 0));
+  const now = p.frame != null ? { at: (obj.from || 0) + p.frame / 63 * span * 0.999, dir: 0, end: to } : clipTime(obj, film.secs, p.sec || 0, p.beat || 0);
   if (!now) {
     p.over = true;
     return null;
   }
   // (a still, and an export, have to have the very picture)
-  if (rt.missing && film.state !== 'lost' && !film.has(now.at)) rt.missing.push(film.exact(now.at, now.dir, obj.id));
-  return film.at(now.at, now.dir, obj.id);
+  if (rt.missing && film.state !== 'lost' && !film.has(now.at, now.end)) rt.missing.push(film.exact(now.at, now.dir, obj.id, now.end));
+  return film.at(now.at, now.dir, obj.id, now.end);
 }
 function waitPhoto(img) {
   if (!img || img.complete || !rt.missing) return;
@@ -1738,6 +1740,23 @@ const lowCanvas = name => {
   rt.low = rt.low || {};
   return rt.low[name] = rt.low[name] || root.S88VideoGlitch.canvas(root.S88VideoGlitch.W, root.S88VideoGlitch.H);
 };
+/** build the WebGL grade card for an object, or null when ungraded */
+function gradeCard(obj) {
+  const q = obj.grade;
+  if (!q) return null;
+  const n = k => (Number(q[k]) || 0) / 100;
+  return {
+    type: 'GRADE',
+    k: 1,
+    c0: [n('light') * 2, n('contrast'), n('colour'), n('warm')],
+    c1: [n('hue') * 0.5, n('fade'), 0, n('grain')],
+  };
+}
+/** build a WebGL FX card for a single built-in effect */
+function fxCard(f, k) {
+  const c0 = f.colour ? hexToRgb(f.colour).map(v => v / 255).concat(1) : undefined;
+  return { type: f.type, k, a: (f.a ?? 50) / 100, b: (f.b ?? 50) / 100, seed: f.seed || 1, c0 };
+}
 /** a thing drawn on its own through its colour and its effects. draw(g, beatsBack): it, on g */
 function throughFx(g, obj, p, own, sceneBeat, sec, audio, draw) {
   const FX = root.S88VideoFx, GL = root.S88VideoGlitch, w = Math.round(W * rt.q), h = Math.round(H * rt.q);
@@ -1745,24 +1764,86 @@ function throughFx(g, obj, p, own, sceneBeat, sec, audio, draw) {
     const c = ensureCanvas(w, h);
     rt.fx = { c, ctx: c.getContext('2d') };
   }
+  const initMissing = rt.missing ? rt.missing.length : 0;
   let pic = ground(rt.fx).c, at = 0;
   draw(rt.fx.ctx, 0);
   const cards = [], flush = () => {
     if (cards.length && FX) pic = FX.run(pic, cards, sec);
     cards.length = 0;
   };
-  const q = obj.grade;
-  if (q) {
-    const n = k => (Number(q[k]) || 0) / 100;
-    cards.push({ type: 'GRADE', k: 1, c0: [n('light') * 2, n('contrast'), n('colour'), n('warm')], c1: [n('hue') * 0.5, n('fade'), 0, n('grain')] });
+  const gCard = gradeCard(obj);
+  if (gCard) cards.push(gCard);
+  const fxList = obj.fx || [];
+  const maskEdge = obj.kind !== 'CLIP' && obj.kind !== 'PHOTO' && obj.kind !== 'VSE';
+  const isExact = !!(rt.missing || rt.exact);
+  const isSync = !isExact && rt.still;
+  /** render bare object + grade + preceding effects [0..limit) at `back` beats ago into `dst` (640x360) */
+  function renderPrefix(dst, limit, stepN, back, atSec, atOwn, atBeat) {
+    const held = rt.missing ? rt.missing.length : 0;
+    const wasT = rt.timeSec;
+    rt.timeSec = atSec;
+    try { draw(dst.ctx, back); } finally { rt.timeSec = wasT; }
+    if (rt.missing && rt.missing.length > held) return null;
+    const preCards = [];
+    const gc = gradeCard(obj);
+    if (gc) preCards.push(gc);
+    const flushPast = () => {
+      if (!preCards.length || !FX) return;
+      const res = FX.run(dst.c, preCards, atSec);
+      preCards.length = 0;
+      ground(dst).ctx.drawImage(res, 0, 0, W, H);
+    };
+    for (let j = 0; j < limit; j++) {
+      const pf = fxList[j];
+      if (!pf || pf.off) continue;
+      const pk = driven(pf, atOwn, atBeat, audio);
+      if (pk <= 0.004) continue;
+      if (FX && FX.has(pf.type)) {
+        preCards.push(fxCard(pf, pk));
+        continue;
+      }
+      if (!GL) continue;
+      const pOutside = GL.specs('effect').some(x => x.id === pf.type);
+      if (!pOutside && !GL.ready()) continue;
+      flushPast();
+      let pGot = null;
+      if (pOutside) {
+        const snap = GL.read(dst);
+        pGot = GL.plug({
+          kind: 'effect', id: pf.type, settings: pf.set, seed: pf.seed || 1, key: obj.id, step: stepN,
+          exact: isExact, sync: isSync, wait: pr => rt.missing && rt.missing.push(pr),
+          inputs: m => (m === stepN ? { a: snap, t: m, drive: pk } : null),
+        });
+      } else if (GL.breaks(pf.type)) {
+        const pSeed = (pf.seed || 1) * 131 + Math.floor(atBeat * 2);
+        pGot = GL.broken(dst, pf.type, pk * 100, pf.a ?? 50, pf.b ?? 50, pSeed);
+      }
+      if (!pGot) {
+        if (pOutside && isExact) return null;
+        continue;
+      }
+      const tmp = lowCanvas('pastOut');
+      ground(tmp).ctx.drawImage(pGot, 0, 0, W, H);
+      if (maskEdge) {
+        tmp.ctx.globalCompositeOperation = 'destination-in';
+        tmp.ctx.drawImage(dst.c, 0, 0, W, H);
+        tmp.ctx.globalCompositeOperation = 'source-over';
+      }
+      dst.ctx.save();
+      dst.ctx.imageSmoothingEnabled = false;
+      ground(dst).ctx.drawImage(tmp.c, 0, 0, W, H);
+      dst.ctx.restore();
+    }
+    flushPast();
+    return dst;
   }
-  for (const f of obj.fx || []) {
+  for (let fi = 0; fi < fxList.length; fi++) {
+    const f = fxList[fi];
     if (f.off) continue;
     const k = driven(f, own, sceneBeat, audio), seed = (f.seed || 1) * 131 + Math.floor(sceneBeat * 2);
     if (k <= 0.004) continue;
     if (FX && FX.has(f.type)) {
-      const c0 = f.colour ? hexToRgb(f.colour).map(v => v / 255).concat(1) : undefined;
-      cards.push({ type: f.type, k, a: (f.a ?? 50) / 100, b: (f.b ?? 50) / 100, seed: f.seed || 1, c0 });
+      cards.push(fxCard(f, k));
       continue;
     }
     const outside = !!GL && GL.specs('effect').some(x => x.id === f.type);
@@ -1774,36 +1855,37 @@ function throughFx(g, obj, p, own, sceneBeat, sec, audio, draw) {
       continue;
     }
     flush();
+    // Copy WebGL FX output into rt.fx so any FX.run during historical input rendering cannot overwrite pic.
+    if (pic !== rt.fx.c) {
+      ground(rt.fx).ctx.drawImage(pic, 0, 0, W, H);
+      pic = rt.fx.c;
+    }
+    // Never feed a blank placeholder into a stateful glitch while exact footage is still arriving.
+    if (rt.missing && rt.missing.length > initMissing) return;
     // what the breaker is given is drawn for it when it is first in the row, so that it is the same at every size of stage
     const low = ground(lowCanvas('fx')), beforeDraw = rt.missing ? rt.missing.length : 0;
-    if (at === 0 && pic === rt.fx.c) draw(low.ctx, 0);
+    if (at === 0 && !gCard && fi === 0) draw(low.ctx, 0);
     else low.ctx.drawImage(pic, 0, 0, W, H);
-    // Never feed a blank placeholder into a stateful glitch while exact footage is still arriving.
     if (rt.missing && rt.missing.length > beforeDraw) return;
     let got = null;
     if (outside) {
       const per = own.here > 1e-6 && own.sec > 0 ? own.sec / own.here : 60 / ((audio && audio.bpm) || 120);
       const step = Math.floor(own.sec * 30 + 1e-6);
-      const isExact = !!(rt.missing || rt.exact);
-      const isSync = !isExact && rt.still;
       got = GL.plug({
         kind: 'effect', id: f.type, settings: f.set, seed: f.seed || 1, key: obj.id, step,
-        exact: isExact, sync: isSync, wait: p => rt.missing && rt.missing.push(p),
+        exact: isExact, sync: isSync, wait: pr => rt.missing && rt.missing.push(pr),
         inputs: n => {
-          // (in an export each step has one picture, the one at its own time. Were it drawn at the time of whoever asks, what the
-          // glitch remembers would go by the order they asked in, and the film would not be the same twice)
-          const own1 = n !== step || isExact;
-          const c = own1 ? ground(lowCanvas('past')) : low, held = rt.missing ? rt.missing.length : 0;
-          if (own1) {
-            const wasT = rt.timeSec;
-            const back = own.here - n / 30 / per;
-            rt.timeSec = Math.max(0, sec - back * per);
-            try { draw(c.ctx, back); } finally { rt.timeSec = wasT; }
-          }
-          if (rt.missing && rt.missing.length > held) return null;
-          const back = own1 ? own.here - n / 30 / per : 0;
-          const driveAt = !own1 ? k : driven(f, { ...own, here: Math.max(0, own.here - back) }, Math.max(0, sceneBeat - back), audio);
-          return { a: GL.read(c), t: n, drive: driveAt };
+          // Reuse the already-graded/FX-processed `low` when it already represents step `n`;
+          // otherwise render the full preceding effect chain at step `n`'s exact time.
+          const reuseLow = n === step && (!isExact || Math.abs(own.sec - n / 30) < 1e-4);
+          if (reuseLow) return { a: GL.read(low), t: n, drive: k };
+          const back = own.here - n / 30 / per;
+          const atSec = Math.max(0, sec - back * per);
+          const atOwn = { ...own, here: Math.max(0, own.here - back) };
+          const atBeat = Math.max(0, sceneBeat - back);
+          const c = renderPrefix(ground(lowCanvas('past')), fi, n, back, atSec, atOwn, atBeat);
+          if (!c) return null;
+          return { a: GL.read(c), t: n, drive: driven(f, atOwn, atBeat, audio) };
         },
       });
     } else if (f.type === 'MELT') {
@@ -1812,11 +1894,11 @@ function throughFx(g, obj, p, own, sceneBeat, sec, audio, draw) {
       const per = own.here > 1e-6 && own.sec > 0 ? own.sec / own.here : 60 / ((audio && audio.bpm) || 120);
       const step = Math.floor(into * per * 30);
       const past = n => {
-        const c = ground(lowCanvas('past')), held = rt.missing ? rt.missing.length : 0;
-        const wasT = rt.timeSec, back = into - n / 30 / per;
-        rt.timeSec = Math.max(0, sec - back * per);
-        try { draw(c.ctx, back); } finally { rt.timeSec = wasT; }
-        return rt.missing && rt.missing.length > held ? null : c;
+        const back = into - n / 30 / per;
+        const atSec = Math.max(0, sec - back * per);
+        const atOwn = { ...own, here: Math.max(0, own.here - back) };
+        const atBeat = Math.max(0, sceneBeat - back);
+        return renderPrefix(ground(lowCanvas('past')), fi, n, back, atSec, atOwn, atBeat);
       };
       const mkey = ['melt', obj.id, Math.floor(own.here / every), f.seed || 1, Math.round(k * 100), f.a ?? 30, f.b ?? 50].join(':');
       got = GL.mosh({ key: mkey, step, most: rt.missing || rt.exact ? 999 : 6, first: () => past(0), at: past,
@@ -1828,19 +1910,15 @@ function throughFx(g, obj, p, own, sceneBeat, sec, audio, draw) {
     ground(c);
     o.drawImage(got, 0, 0, W, H);
     // (a JPEG has no clear parts: the thing's own edge is kept. What sorting or melting moved goes where it went)
-    if (obj.kind !== 'CLIP' && obj.kind !== 'PHOTO' && obj.kind !== 'VSE') {
+    if (maskEdge) {
       o.globalCompositeOperation = 'destination-in';
       o.drawImage(low.c, 0, 0, W, H);
       o.globalCompositeOperation = 'source-over';
     }
-    const n = pic === rt.fx.c ? rt.fx.ctx : (() => {
-      ground(rt.fx).ctx.drawImage(pic, 0, 0, W, H);
-      return rt.fx.ctx;
-    })();
-    n.save();
-    n.imageSmoothingEnabled = false;
-    n.drawImage(c.c, 0, 0, W, H);
-    n.restore();
+    rt.fx.ctx.save();
+    rt.fx.ctx.imageSmoothingEnabled = false;
+    rt.fx.ctx.drawImage(c.c, 0, 0, W, H);
+    rt.fx.ctx.restore();
     pic = rt.fx.c;
   }
   flush();
@@ -2266,6 +2344,19 @@ function paced(ms) {
   if (pace.slow > 8 && pace.at < SIZES.length - 1) Object.assign(pace, { at: pace.at + 1, slow: 0, quick: 0 });
   else if (pace.quick > 240 && pace.at > 0) Object.assign(pace, { at: pace.at - 1, slow: 0, quick: 0 });
 }
+/** Wait for every promise in list, ending immediately if signal aborts. */
+function waitAll(list, signal) {
+  if (!signal) return Promise.all(list);
+  if (signal.aborted) return Promise.resolve();
+  return new Promise((ok, no) => {
+    const onAbort = () => ok(null);
+    signal.addEventListener('abort', onAbort, { once: true });
+    Promise.all(list).then(
+      v => { signal.removeEventListener('abort', onAbort); ok(v); },
+      e => { signal.removeEventListener('abort', onAbort); no(e); }
+    );
+  });
+}
 /** a frame of a film that is being made: every picture in it waited for, at the full size. Then drawn as any is */
 async function exactFrame(proj, opts, canvas) {
   const signal = opts && opts.signal;
@@ -2284,6 +2375,8 @@ async function exactFrame(proj, opts, canvas) {
   const timeSec = secs((state.start || 0) + state.localFrac * Math.max(1, proj.scenes[state.sceneIdx].bars || 4));
   const onAbort = () => cancelExport();
   if (signal) signal.addEventListener('abort', onAbort, { once: true });
+  if (root.S88Footage && root.S88Footage.beginExact) root.S88Footage.beginExact();
+  if (root.S88VideoGlitch && root.S88VideoGlitch.beginExact) root.S88VideoGlitch.beginExact();
   try {
     for (let i = 0; i < 2000; ++i) {
       if (signal && signal.aborted) return null;
@@ -2294,12 +2387,16 @@ async function exactFrame(proj, opts, canvas) {
       rt.exact = true;
       const missing = rt.missing = [], pre = drawScenes(proj, opts, state, audio, timeSec * 1000);
       rt.missing = null;
+      if (signal && signal.aborted) return null;
       if (!missing.length) return renderFrame(proj, { ...opts, exact: true, _pre: pre }, canvas, null);
       rt.exact = false;
-      await Promise.all(missing);
+      await waitAll(missing, signal);
+      if (signal && signal.aborted) return null;
     }
     throw new Error('A picture of the film did not come');
   } finally {
+    if (root.S88VideoGlitch && root.S88VideoGlitch.endExact) root.S88VideoGlitch.endExact();
+    if (root.S88Footage && root.S88Footage.endExact) root.S88Footage.endExact();
     if (signal) signal.removeEventListener('abort', onAbort);
     rt.missing = null;
     rt.exact = false;
@@ -2424,7 +2521,7 @@ function sceneReady(sc, frac = 0.45) {
     if (o.kind === 'CLIP' && !o.tapePrint && own.on && root.S88Footage) {
       const film = root.S88Footage.film(o.clip || 'cat');
       const now = film.state === 'ready' && clipTime(o, film.secs, clock.secs(own.here / 4), own.here);
-      if (film.state === 'opening' || (now && !film.has(now.at))) ok = false;
+      if (film.state === 'opening' || (now && !film.has(now.at, now.end))) ok = false;
     }
     if ((o.fx || []).length && root.S88VideoGlitch && !root.S88VideoGlitch.ready()) {
       root.S88VideoGlitch.load();

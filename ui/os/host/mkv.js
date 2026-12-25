@@ -35,7 +35,7 @@ const ID = { EBML: [0x1A, 0x45, 0xDF, 0xA3], Segment: [0x18, 0x53, 0x80, 0x67], 
 X.webm = (/** @type {any} */ v, /** @type {any} */ a) => /^V_(VP8|VP9|AV1)$/.test(v.codec) && (!a || a.codec === 'A_OPUS');
 X.opusHead = (/** @type {number} */ channels, /** @type {number} */ rate, /** @type {number} */ preskip) => { const b = new Uint8Array(19), d = new DataView(b.buffer); b.set(str('OpusHead')); b[8] = 1; b[9] = channels; d.setUint16(10, preskip, true); d.setUint32(12, rate, true); return b; };
 
-X.mux = (/** @type {any} */ o) => {
+X.muxParts = (/** @type {any} */ o) => {
   const v = o.video, a = o.audio || null, webm = X.webm(v, a);
   const head = el(ID.EBML, [el([0x42, 0x86], uint(1)), el([0x42, 0xF7], uint(1)), el([0x42, 0xF2], uint(4)), el([0x42, 0xF3], uint(8)),
     el([0x42, 0x82], str(webm ? 'webm' : 'matroska')), el([0x42, 0x87], uint(4)), el([0x42, 0x85], uint(2))]);
@@ -71,8 +71,10 @@ X.mux = (/** @type {any} */ o) => {
   clusters.forEach((c, k) => { if (c.key) points.push(el([0xBB], [el([0xB3], uint(c.ms)), el([0xB7], [el([0xF7], uint(1)), el([0xF1], uint(at))])])); at += cls[k].length; });
   const cues = el(ID.Cues, points);
   const seek = el(ID.SeekHead, [seekOf(ID.Info, seekLen), seekOf(ID.Tracks, seekLen + info.length), seekOf(ID.Cues, at)]);
-  return cat([head, el(ID.Segment, [seek, info, tracks, ...cls, cues])]);
+  const segLen = at + cues.length;
+  return [head, Uint8Array.from(ID.Segment), vint(segLen), seek, info, tracks, ...cls, cues];
 };
+X.mux = (/** @type {any} */ o) => cat(X.muxParts(o));
 
 // ---- reading (what mux wrote; any Matroska whose sizes are known, read as far as these elements)
 X.read = (/** @type {Uint8Array} */ u) => {
