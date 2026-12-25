@@ -2,6 +2,7 @@
 #include "Net.h"
 #include "Kinds.h"
 #include "Model.h"
+#include "UnitFx.h"
 #include <algorithm>
 #include <cstring>
 #include <map>
@@ -64,9 +65,44 @@ Checked check(const std::string& text) {
         Runtime r; Shared s;
         if (built.count(p->key) != 0) { c.ok = true; c.prog = p; c.num = n; }
         else if (r.build(*p, 48000, false, &c.why) && (!p->anyShared || s.build(*p, 48000, &c.why))) { c.ok = true; c.prog = p; c.num = n; built[p->key] = true; }
+        for (const Patch& q : cube.corner) if (!q.through.empty() && !c.cube) c.cube = std::make_shared<Cube>(cube);
     }
     seen.emplace(text, c);
     return c;
+}
+
+int lateOf(const Checked& c, double sr) { return c.ok && c.cube ? lateness(*c.cube, sr) : 0; }
+
+// one operator that is not late, and the track is not: nothing of it may come too soon
+static int lateOf(const s88::Patch& p, double sr) {
+    int late = 1 << 28;
+    for (const Op& o : p.ops) if (o.type != OP_OFF && o.level > 0) late = std::min(late, o.type == OP_NET ? lateOf(check(textOf(o)), sr) : 0);
+    return late;
+}
+void look(Song& s, double sr) {
+    const auto racks = [&](auto& of, int n) {
+        int heavy = 0;
+        for (int k = 0; k < n; ++k) {
+            InsertSlot& is = of.inserts[size_t(k)];
+            is.netLate = 0;
+            if (is.type != INS_USER || !is.net || is.net->empty()) continue;
+            const Checked c = check(*is.net);
+            if (!c.ok) continue;
+            if (heavy + c.prog->heavy > unit::fxHeavyMost) { is.net.reset(); continue; }
+            heavy += c.prog->heavy;
+            if (is.on) is.netLate = lateOf(c, sr);
+        }
+        return heavy;
+    };
+    for (int g = 0; g < s.nGroups && g < numGroups; ++g) racks(s.groups[size_t(g)], s.groups[size_t(g)].nInserts);
+    for (int t = 0; t < s.nTracks && t < numTracks; ++t) {
+        Track& tr = s.tracks[size_t(t)];
+        tr.netHeavy = racks(tr, tr.nInserts);
+        int late = lateOf(tr.patch, sr);
+        for (const auto& d : tr.sounds) { late = std::min(late, lateOf(d.patch, sr)); for (const auto& l : d.layers) late = std::min(late, lateOf(l.patch, sr)); }
+        for (const auto& l : tr.layers) late = std::min(late, lateOf(l.patch, sr));
+        tr.netLate = tr.mode == MODE_DRUMS || late >= 1 << 28 ? 0 : late;
+    }
 }
 
 Voice* Pool::claim(const void* owner, uint64_t now) {
@@ -83,15 +119,17 @@ Voice* Pool::claim(const void* owner, uint64_t now) {
 }
 
 void Registry::provision(Song& s, double sr) {
-    struct Want { int voices = 0; std::vector<bool> tracks; };
+    struct Want { int voices = 0; std::vector<bool> places; };
     std::map<Pool*, Want> want;
     std::vector<std::shared_ptr<Use>> uses;
     for (int t = 0; t < s.nTracks && t < numTracks; ++t) {
         Track& tr = s.tracks[size_t(t)];
         tr.nets.clear();
+        int heavy = tr.netHeavy;
         std::map<Pool*, int> most;
         auto patch = [&](s88::Patch& p) {
             std::map<Pool*, int> here;
+            std::vector<int> mine; // the seats this patch's operators have
             for (Op& o : p.ops) {
                 o.netUse.reset();
                 if (o.type != OP_NET) continue;
@@ -100,16 +138,27 @@ void Registry::provision(Song& s, double sr) {
                 if (!c.ok) continue; // (refused: it plays nothing; the command net.check says why)
                 std::shared_ptr<Pool> pool;
                 for (auto& q : pools) if (q->sr == sr && q->prog->key == c.prog->key) { pool = q; break; }
-                if (!pool) { pool = std::make_shared<Pool>(); pool->prog = c.prog; pool->sr = sr; pool->shared.resize(size_t(numTracks)); pools.push_back(pool); }
+                if (!pool) { pool = std::make_shared<Pool>(); pool->prog = c.prog; pool->sr = sr; pool->shared.resize(size_t(numTracks * Pool::seats)); pools.push_back(pool); }
                 auto u = std::make_shared<Use>();
                 u->pool = pool; u->num = c.num; u->text = o.net; u->level = o.level / 100;
                 u->knob[0] = o.pos / 127; u->knob[1] = o.posY / 127; u->knob[2] = o.posZ / 127;
                 for (int i = 0; i < 12; ++i) u->knob[3 + i] = p.rack[i] / 100;
                 o.netUse = u; uses.push_back(u);
                 ++here[pool.get()];
-                Want& w = want[pool.get()]; w.tracks.resize(size_t(numTracks)); w.tracks[size_t(t)] = true;
-                bool there = false; for (const auto& q : tr.nets) there = there || q->pool == pool;
-                if (pool->prog->anyShared && !there && int(tr.nets.size()) < TrackNets::most) tr.nets.push_back(u);
+                Want& w = want[pool.get()]; w.places.resize(size_t(numTracks * Pool::seats));
+                if (!pool->prog->anyShared) continue;
+                // an operator has a shared instrument of its own. The same one in another sound or layer, set the same, is
+                // that one; and so is any of the same program when the track has no seat left
+                const int n = int(tr.nets.size());
+                for (int i = 0; i < n && u->seat < 0; ++i)
+                    if (tr.nets[size_t(i)]->sameAs(*u) && std::find(mine.begin(), mine.end(), i) == mine.end()) u->seat = i;
+                if (u->seat < 0 && n < TrackNets::most && heavy + pool->prog->heavy <= unit::fxHeavyMost) {
+                    u->seat = n; heavy += pool->prog->heavy; tr.nets.push_back(u);
+                }
+                for (int i = 0; i < n && u->seat < 0; ++i) if (tr.nets[size_t(i)]->pool == pool) u->seat = i;
+                if (u->seat < 0) continue;
+                mine.push_back(u->seat);
+                w.places[size_t(t * Pool::seats + u->seat)] = true;
             }
             for (const auto& h : here) most[h.first] = std::max(most[h.first], h.second);
         };
@@ -127,7 +176,7 @@ void Registry::provision(Song& s, double sr) {
                 p.voice[k].run = std::make_unique<Runtime>(); p.voice[k].run->build(*p.prog, sr, false, nullptr); p.voice[k].run->reset();
                 p.n.store(k + 1, std::memory_order_release);
             }
-            if (p.prog->anyShared) for (int t = 0; t < numTracks; ++t) if (w->second.tracks[size_t(t)] && !p.shared[size_t(t)]) { p.shared[size_t(t)] = std::make_unique<Shared>(); p.shared[size_t(t)]->build(*p.prog, sr, nullptr); }
+            if (p.prog->anyShared) for (size_t j = 0; j < p.shared.size(); ++j) if (w->second.places[j] && !p.shared[j]) { p.shared[j] = std::make_unique<Shared>(); p.shared[j]->build(*p.prog, sr, nullptr); }
         }
         if (w != want.end() || p.inSong || u != p.seenUsed) p.seenAt = now; // (in the song until now: a note may have begun on it just before)
         p.inSong = w != want.end(); p.seenUsed = u;
@@ -141,9 +190,9 @@ void Registry::provision(Song& s, double sr) {
 void TrackNets::before(const List& l, int t, uint64_t now, int n, const unit::SongClock& song) {
     for (int i = 0; i < most; ++i) {
         At& a = at[i]; const Use* u = i < int(l.size()) ? l[size_t(i)].get() : nullptr; Pool* p = u ? u->pool.get() : nullptr;
-        if (a.pool == p) { if (a.next) { if (Shared* s = p->sharedOf(t)) s->run.stay(); a.next = nullptr; } continue; }
-        Shared* was = a.pool != nullptr && u != nullptr && u->knows(a.pool) && a.pool->sr == p->sr ? a.pool->sharedOf(t) : nullptr;
-        Shared* is = p ? p->sharedOf(t) : nullptr;
+        if (a.pool == p) { if (a.next) { if (Shared* s = p->sharedOf(t, i)) s->run.stay(); a.next = nullptr; } continue; }
+        Shared* was = a.pool != nullptr && u != nullptr && u->knows(a.pool) && a.pool->sr == p->sr ? a.pool->sharedOf(t, i) : nullptr;
+        Shared* is = p ? p->sharedOf(t, i) : nullptr;
         if (was == nullptr || is == nullptr) { a.pool = p; a.next = nullptr; continue; }
         if (a.next != p) { was->run.leave(*p->prog); a.next = p; continue; }
         if (!was->run.ready()) continue;
@@ -158,7 +207,7 @@ bool TrackNets::after(const List& l, int t, uint64_t now, int n, const unit::Son
     for (int i = 0; i < most && i < int(l.size()); ++i) {
         Pool* p = at[i].pool; const Use& u = *l[size_t(i)];
         if (p == nullptr || !(p == u.pool.get() || u.knows(p))) continue;
-        Shared* s = p->sharedOf(t); if (s == nullptr || !(s->sounding() || at[i].next)) continue;
+        Shared* s = p->sharedOf(t, i); if (s == nullptr || !(s->sounding() || at[i].next)) continue;
         p->used.store(now, std::memory_order_relaxed);
         Context c; c.num = u.num.get(); c.now = now; c.n = n; c.song = song; c.held = true; std::copy(u.knob, u.knob + 15, c.knob);
         float a[lag] = {}, b[lag] = {};
@@ -175,7 +224,7 @@ bool TrackNets::after(const List& l, int t, uint64_t now, int n, const unit::Son
 namespace kind {
 namespace {
 struct St {
-    graph::Pool* pool; graph::Voice* v; uint32_t gen; const graph::Pool* next; int track, note; uint32_t played; bool dead; Expr x;
+    graph::Pool* pool; graph::Voice* v; uint32_t gen; const graph::Pool* next; int track, seat, note; uint32_t played; bool dead; Expr x;
 };
 static_assert(sizeof(St) <= stateBytes && std::is_trivially_copyable<St>::value, "a NET note's state is the voice's to copy");
 
@@ -189,16 +238,16 @@ graph::Context told(const St& S, const Ctl& c, const graph::Use& u) {
     return k;
 }
 unit::NoteOn noteOf(const Ctl& c, bool slur) { unit::NoteOn n; n.hz = c.hz; n.key = c.note; n.vel = clip(c.vel, 0, 1); n.seed = c.seed; n.slur = slur; n.accent = c.accent; n.slide = c.slid; n.voice = c.voice; return n; }
-bool claim(St& S, graph::Pool* p, const Ctl& c, const void* owner) {
-    graph::Voice* v = p->claim(owner, c.now); if (v == nullptr) return false;
-    S.pool = p; S.v = v; S.gen = v->gen; S.next = nullptr;
-    v->run->reset(); if (graph::Shared* s = p->sharedOf(S.track)) v->run->attach(s);
+bool claim(St& S, const graph::Use& u, const Ctl& c, const void* owner) {
+    graph::Pool* p = u.pool.get(); graph::Voice* v = p->claim(owner, c.now); if (v == nullptr) return false;
+    S.pool = p; S.v = v; S.gen = v->gen; S.next = nullptr; S.seat = u.seat;
+    v->run->reset(); v->run->attach(p->sharedOf(S.track, S.seat));
     return true;
 }
 void start(Mem m, const Ctl& c) {
     St& S = state<St>(m); S = St {}; S.track = c.track; S.note = c.note; S.played = c.played;
     const graph::Use* u = c.op ? c.op->netUse.get() : nullptr;
-    if (u == nullptr || u->pool->sr != c.sr || !claim(S, u->pool.get(), c, m.st)) { S.dead = true; return; }
+    if (u == nullptr || u->pool->sr != c.sr || !claim(S, *u, c, m.st)) { S.dead = true; return; }
     S.x.start(c.x);
     S.v->run->start(noteOf(c, false), told(S, c, *u));
 }
@@ -213,11 +262,12 @@ void block(Mem m, const Ctl& c) {
         if (S.next != u->pool.get()) { S.next = u->pool.get(); r->leave(*u->pool->prog); }
         else if (r->ready()) {
             graph::Voice* was = S.v;
-            if (!claim(S, u->pool.get(), c, m.st)) { S.dead = true; return; }
+            if (!claim(S, *u, c, m.st)) { S.dead = true; return; }
             S.v->run->take(*r, k); r = S.v->run.get();
             was->owner = nullptr;
         }
     } else if (S.next) { S.next = nullptr; r->stay(); } // (changed back before it had left)
+    else if (S.seat != u->seat) { S.seat = u->seat; r->attach(S.pool->sharedOf(S.track, S.seat)); } // (an operator before it was taken out)
     S.v->used = c.now; S.pool->used.store(c.now, std::memory_order_relaxed);
     if (c.note != S.note || c.played != S.played) { // (a MONO track's next note under the last: a slur. A kept voice's: the same units, struck again)
         const bool slur = c.played == S.played || !c.struck;

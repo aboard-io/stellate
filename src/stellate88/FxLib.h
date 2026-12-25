@@ -48,6 +48,8 @@ struct Fx {
     // (a POST OFFICE: what a hand does there, on the audio thread; and what its page draws)
     virtual void act(int /*what*/, int /*a*/, int /*b*/) {}
     virtual const post::Report* report() const { return nullptr; }
+    // is there more to come of it, however long it has been silent
+    virtual bool waiting() const { return false; }
 };
 std::unique_ptr<Fx> makeGranular();     // (GrainFx.cpp)
 std::unique_ptr<Fx> makeAmp();          // (AmpFx.cpp)

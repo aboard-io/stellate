@@ -38,7 +38,7 @@ const add = (g, a) => {
   if (FX() && FX().isFx(a.unit)) return FX().add(g, a);
   const u = U().get(String(a.unit)); if (!u || u.name === 'rack') return 'There is no model called ' + a.unit;
   if (a.config != null && (typeof a.config !== 'object' || JSON.stringify(a.config).length > 200000)) return 'A model\'s config is a patch';
-  const mod = String(a.mod).toUpperCase().slice(0, 16), p = String(a.id), S = root.S88Racks; let y = a.y | 0;
+  const mod = String(a.mod || '').trim().toUpperCase().slice(0, 16).trim() || u.name.toUpperCase().slice(0, 16), p = String(a.id), S = root.S88Racks; let y = a.y | 0;
   if (!/^[A-Za-z0-9_]{1,16}$/.test(p) || g.nodes.some((/** @type {any} */ n) => n.id.startsWith(p + '.'))) return p + ' is no name for a module, or is one already';
   const node = (/** @type {string} */ part, /** @type {string} */ type, /** @type {any} */ o) => { const n = S.add(g, NT(), { type, id: p + '.' + part, mod, x: a.x, y, face: a.face, row: a.row, ...o }); y += 30; return n; };
   const m = node('model', 'MODEL', u.name === 'nest' && !a.config ? { knobs: { patch: 'PATCH' } } : {}); m.unit = u.name; if (a.config) m.config = JSON.parse(JSON.stringify(a.config));
@@ -91,6 +91,25 @@ const wiring = (/** @type {any} */ e, slot = 'rack', effect = false) => {
   const hears = g.nodes.some((/** @type {any} */ n) => n.type === 'KEY');
   return [...(effect ? [] : [['in.audio', slot + '.in', 1]]), ...(hears ? [[effect ? 'in.audio' : 'in.track', slot + '.key', 1]] : []), ['knob.x', slot + '.x', 1], ...(w.cube ? [['knob.y', slot + '.y', 1], ['knob.z', slot + '.z', 1]] : []), ...[...used].sort((a, b) => a - b).map(k => ['knob.' + (k + 1), slot + '.' + (k + 1), 1])];
 };
+/** what each output of the rack is made of, for how late it is (Graph.cpp, lateness): the RECEIVEs it is all from, and 0
+ * when some of it is the rack's own. A number alone is not a sound @param {any} g what split() leaves */
+const through = g => {
+  const by = new Map(g.nodes.map((/** @type {any} */ n) => [n.id, n])), into = new Map();
+  for (const w of g.wires) into.set(w.to, (into.get(w.to) || []).concat(w.from));
+  const from = (/** @type {any} */ n) => {
+    const seen = new Set(), found = new Set(), walk = (/** @type {string} */ id) => {
+      if (seen.has(id)) return; seen.add(id);
+      const q = /** @type {any} */ (by.get(id)), more = into.get(id) || [];
+      if (!q || q.type === 'NUMBER') return;
+      if (q.type === 'RECEIVE') found.add(Math.round(own(q, 'port')) + 1); else if (!more.length && q !== n) found.add(0);
+      more.forEach(walk);
+    };
+    walk(n.id); return [...found].sort((a, b) => a - b);
+  };
+  const out = /** @type {Record<string, number[]>} */ ({});
+  for (const n of g.nodes) if (n.type === 'OUT') out.out = from(n); else if (n.type === 'SEND') out[Math.round(own(n, 'port')) + 1] = from(n);
+  return out;
+};
 const slotName = (/** @type {string} */ mod) => 'u ' + mod.replace(/\./g, '_');
 /** design E as a patch, or a cube of eight, for a NET operator. EFFECT: an insert's, whose TRACK IN is the track it is on, and which goes on from note to note @param {any} e @param {any} [o] { scale, key, effect } @returns {any} */
 const netOf = (e, o = {}) => {
@@ -103,20 +122,22 @@ const netOf = (e, o = {}) => {
     const cables = /** @type {any[]} */ (wiring(e, 'rack', !!o.effect)), sets = new Map(models.map((/** @type {any} */ m) => [m.mod, {}]));
     for (const n of inputs) {
       const i = decl(n).in.find((/** @type {any} */ q) => q.name === n.port); if (!i) continue;
+      const by = i.by || 1; // (an effect's: rack-fx.js, unit)
       const m = (g.moves || []).find((/** @type {any} */ q) => q.node === n.id && q.param === 'v');
-      if (!m) { sets.get(n.mod)[n.port] = round(value(n, 'v')); continue; }
-      const lo = norm(i, m.lo), hi = norm(i, m.hi); sets.get(n.mod)[n.port] = round(m.lo); cables.push(['knob.' + (m.slot + 1), slotName(n.mod) + '.' + n.port, round((hi - lo) / span(i))]);
+      if (!m) { sets.get(n.mod)[i.to || n.port] = round(value(n, 'v') * by); continue; }
+      const lo = norm(i, m.lo * by), hi = norm(i, m.hi * by); sets.get(n.mod)[i.to || n.port] = round(m.lo * by); cables.push(['knob.' + (m.slot + 1), slotName(n.mod) + '.' + (i.to || n.port), round((hi - lo) / span(i))]);
     }
     for (const c of s.cables) {
       const from = c.from[0] ? slotName(c.from[0]) + '.' + c.from[1] : 'rack.' + c.from[1];
       if (c.back != null) { cables.push([from, 'rack.in.' + (c.back + 1), 1]); continue; }
-      const n = by.get(c.to.id), i = decl(n).in.find((/** @type {any} */ q) => q.name === n.port); if (i) cables.push([from, slotName(n.mod) + '.' + n.port, round(unitAmount(i) * value(n, 'amt'))]);
+      const n = by.get(c.to.id), i = decl(n).in.find((/** @type {any} */ q) => q.name === n.port); if (i) cables.push([from, slotName(n.mod) + '.' + (i.to || n.port), round(unitAmount(i) * value(n, 'amt'))]);
     }
     const joints = (C && C.cords ? C.cords[k] : g.wires).filter((/** @type {any} */ w) => tie(by.get(w.from)) && tie(by.get(w.to))).map((/** @type {any} */ w) => {
       const a = /** @type {any} */ (by.get(w.from)), b = /** @type {any} */ (by.get(w.to)), port = (/** @type {any} */ n) => decl(n).port.find((/** @type {any} */ q) => q.name === n.port), kind = KINDS[Math.round(value(b, 'kind'))] || (port(a).domain === port(b).domain ? 'hold' : 'turn');
       return [slotName(a.mod) + '.' + a.port, slotName(b.mod) + '.' + b.port, kind, { amount: value(b, 'amount'), ratio: value(b, 'ratio'), stiff: value(b, 'stiff'), loss: value(b, 'loss') }]; });
     const slots = models.map((/** @type {any} */ m) => ({ name: slotName(m.mod), unit: m.unit, ...(FX() && FX().isFx(m.unit) ? FX().slot(m, o) : m.unit === 'nest' && !m.config ? { config: U().library[Math.round(value(m, 'patch'))] || U().library[0] } : m.config ? { config: m.config } : {}), level: 0, set: sets.get(m.mod) }));
-    return { slots: [k ? { name: 'rack', unit: 'rack', ...life } : rack, ...slots], cables, joints };
+    const late = models.some((/** @type {any} */ m) => FX() && FX().isFx(m.unit)) ? { through: through(s.graph) } : {};
+    return { slots: [k ? { name: 'rack', unit: 'rack', ...life } : rack, ...slots], cables, joints, ...late };
   };
   const eight = C && (C.cords || C.corners.some((/** @type {any} */ c) => Object.keys(c).some(k => { const n = by.get(k.slice(0, k.lastIndexOf('.'))); return n && /^(MODEL IN|JOINT IN)$/.test(n.type); })));
   if (!eight) return { v: 2, name: e.name, ...patch(0) };

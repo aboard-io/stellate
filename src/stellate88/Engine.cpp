@@ -214,6 +214,7 @@ void Engine::readyPads(PadMore& m, int t) {
 }
 
 void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
+    if (s) graph::look(s->song, sr); // (Net.h)
     // a send's program as an insert (section 37) gets its memory here, off the audio thread, the first time it is asked for
     if (s) for (int t = 0; t < std::min(numTracks, s->song.nTracks); ++t)
         for (int k = 0; k < std::min(maxInserts, s->song.tracks[size_t(t)].nInserts); ++k) {
@@ -315,6 +316,7 @@ void Engine::testLatency(int t, int k, int samples) {
 bool Engine::pdcSong(const Song& S) const {
     for (int t = 0; t < std::min(numTracks, S.nTracks); ++t) {
         const Track& tr = S.tracks[size_t(t)];
+        if (tr.netLate > 0) return true; // (a rack whose effects are late)
         for (int k = 0; k < std::min(maxInserts, tr.nInserts); ++k) {
             if (insertCanLate(tr.inserts[size_t(k)], S, sr)) return true;
             if (auto es = externalInsertSlot(t, k); es && es->effectiveLatencySamples() > 0) return true;

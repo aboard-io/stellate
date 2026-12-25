@@ -252,11 +252,18 @@ a new one is a module as soon as it is an effect.
 
 The command is `rack.module effect="HALL"`. In the page they are in **Modules**, under **Effects**, by kind.
 
-A module has the sound in and out, left and right. IN R is the same as IN L until a cord is in it. Each setting has a knob. It
+A module with no name has the effect's. It has the sound in and out, left and right. IN R is the same as IN L until a cord is in it. Each setting has a knob. It
 has a jack too where a voltage makes sense: anything along a line, and a switch of two places, the first eight of them. A
 voltage of 1 is the whole reach of the knob. A list of note lengths or of modes has a knob alone. MIX goes from the sound as it
-came to the effect alone, where the effect has no MIX of its own. COMPRESSOR, VOCODER and the others that listen to a second
+came to the effect alone, where the effect has no MIX of its own. A setting with no quantity of its own reads in per cent. COMPRESSOR, VOCODER and the others that listen to a second
 sound have a KEY jack.
+
+A script and a saved rack name a setting by its id in the effect's description (`S88.INSERT_TYPES`; for a program, its knob's
+name in small letters), never by its place. So a setting may move, or be given another label, and a rack made before still
+turns the one it meant.
+
+THE POST OFFICE is a module without two of its settings, NEXT DOOR and THE NEIGHBOUR: those send letters to another track, which
+a rack cannot reach. They stay as they start. Its bell and its other commands (`post.*`) are for the insert.
 
 ### How each class runs
 
@@ -266,7 +273,7 @@ or are C++. So an effect is a unit of the patch beside the rack, as the engine's
 
 | Class | How many | Runs as |
 | --- | --- | --- |
-| The machine's inserts | 59 | the insert's own C++, called with 16 samples at a time |
+| The machine's inserts | 61 | the insert's own C++, called with 16 samples at a time |
 | Microcode effects of the factory | 23 | their program, on the microcode machine, 16 samples at a time |
 | The song's own, made with MUSIC EFFECT | any | the same, with the program copied into the module |
 
@@ -290,21 +297,41 @@ effect that stands before the VCA has one more thing to know: a new note shares 
 is quieter for as long. Put it after the VCA. A setting moved by voltages of several notes takes their average. The last note
 stays until the effect has rung out, so an echo is not cut off.
 
+**One for each operator.** Two operators that play racks have an effect each, with its own settings, even when the rack is the
+same. The same rack set the same in another sound or layer of the track shares one. A track has four places for them; past
+that, operators with the same rack share.
+
+**What the other tracks are told.** The song's delay compensation counts a rack's effects, the 32 samples, 16 for each one
+chained, and the look-ahead of a LIMITER, and holds the other tracks back by as much. It takes the soonest way to OUT, so
+nothing ever comes too soon. It is therefore 0, and the effect is heard its few samples late, when:
+
+- the dry sound goes to OUT beside the effect
+- another operator, sound or layer of the track sounds without one
+- the track is a DRUMS track, whose sounds each have a time of their own
+
+A VCA after an effect opens with the note, those samples before the sound it opens for.
+
+**A number gone bad.** What comes in that is not a number is taken for silence. If an effect itself gives one, it is made as
+new, at most four times a second, and is heard again. This, and an effect taken out under a held note, are the only times its
+memory is cleared while it plays: a long one takes about 0.1 ms. A new note does not clear it.
+
 ### Heavy ones
 
 An effect's price is the one an insert has (`S88.INS_COST`), measured. One of 30 cycles takes about 10 ns a sample. An effect
-of more than 210 cycles is heavy, and a rack runs four of those. The fifth is refused in words, by the page, the command
-and SPL alike, and the engine refuses such a patch too.
+of more than 210 cycles is heavy, and a track runs four of those, in all its racks together, as operators and as inserts. The fifth is refused in
+words, by the page, the command and SPL alike. The engine refuses a patch with five, and of several racks the ones past the
+four are silent, or as an insert let the sound through. The price is that of the mode chosen, and of the most a setting is
+ever given by its knob, a corner of a cube or a cord: MULTIMODE is heavy in some modes, and in others only with DRIVE.
 
-| Heavy (29) | Cycles |
+| Heavy (30) | Cycles |
 | --- | --- |
 | EIGHT STRINGS, MAGNETIC TAPE, ONE CELL, THICK BASS | 1020 to 1150 |
 | CHAOS VOCODER, BAND SHUFFLE, DIODE CLIP | 750 to 890 |
 | FLOAT DELAY, AMP, CONVOLVER, SPRING | 410 to 610 |
 | FUZZ, HALL 16, SHIMMER, THREE COMBS, DIFFUSER, REVERSE, VOCODER | 300 to 370 |
-| OTA FILTER, SHOEBOX, GRANULAR, DIODE WDF, EXCITER, PITCH RING, ROOM, DRIVE, ROTARY, LIMITER, ZDF LADDER | 220 to 290 |
+| OTA FILTER, SHOEBOX, GRANULAR, DIODE WDF, EXCITER, PITCH RING, ROOM, DRIVE, ROTARY, LIMITER, WEATHER, ZDF LADDER | 220 to 290 |
 
-The other 53 are light. On a busy machine the four heaviest took 0.7 to 1 microsecond a sample each, so four together take under a
+The other 54 are light. On a busy machine the four heaviest took 0.7 to 1 microsecond a sample each, so four together take under a
 fifth of one core. A rack also has eight cords each way to its effects and models, which is four effects in stereo
 side by side; effects joined to each other do not use them.
 

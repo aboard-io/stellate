@@ -7,17 +7,19 @@
 // The module is a MODEL of the rack's (os/core/rack-net.js), so it is patched, turned and undone as they are:
 //   MODEL         unit "fx:HALL"; PATCH: which of its modes. An own effect keeps { program } in its config
 //   in_l, in_r    the sound in (the left alone is both); in_key: what a COMPRESSOR or a VOCODER listens to
-//   i_NAME        a setting: its knob, and a jack where a voltage makes sense. i_mix: from dry to the effect
+//   i_ID          a setting, by its id in the effect's description (never its place or its label, which may change): its
+//                 knob, and a jack where a voltage makes sense. i_mix: from dry to the effect
 //   out_l, out_r  the sound out
 // This file draws nothing: it says how the panel is divided, and ui/kit/rack-*.js draws it as any other.
 (function () {
 'use strict';
 /** @typedef {any} Any */
 const root = /** @type {Any} */ (typeof window !== 'undefined' ? window : globalThis);
-const M = () => root.S88, MC = () => root.S88Micro, S = () => root.S88Racks, U = () => root.S88NetUnits;
-/** a slot is ten nanoseconds a sample: an effect of eight is heavy, and a rack runs four (as in UnitFx.h) */
+const M = () => root.S88, MC = () => root.S88Micro, S = () => root.S88Racks;
+/** a slot is ten nanoseconds a sample: an effect of eight is heavy, and a track runs four (as in UnitFx.h) */
 const HEAVY = 8, MOST = 4, JACKS = 8;
 const FULL = 'This rack has four heavy effects, the most it can run. Take one out, or choose a lighter one';
+const CROWDED = 'The racks of this track have four heavy effects, the most a track can run. Take one out, or choose a lighter one';
 /** the shelves of the drawer, in their order, and the colour of the plates on each */
 const KINDS = /** @type {[string, string][]} */ ([
   ['space', '#27406b'], ['echo', '#3a5f73'], ['modulation', '#4d3f7a'], ['drive', '#a8472c'],
@@ -45,13 +47,15 @@ const scaleOf = rule => {
   const at = along(+w[3], +w[4], w[2] === 'exp');
   return (/** @type {number} */ v) => tell(at(v), w[5]);
 };
-/** the settings of an insert: { port, name, def, max, list, first (its main one), tell } @param {Any} t */
+const percent = (/** @type {number} */ v) => tell(v, '%'); // (a setting with no quantity of its own: how far along it is)
+/** the settings of an insert: { id, port (the engine's), name, def, list, first (its main one), tell }. One that reaches
+ * outside a rack, to another track, is left as it starts @param {Any} t */
 const ofInsert = t => {
   const rules = /** @type {string[]} */ (M().FX_CUBE[t.name] || []), id = (/** @type {string} */ r) => r.split(' ')[0];
   return t.params.map((/** @type {Any} */ q, /** @type {number} */ k) => ({
-    port: 'p' + (k + 1), name: q.label, def: q.def, max: q.max, list: q.list || null,
-    first: !!rules[0] && id(rules[0]) === q.id, tell: scaleOf(rules.find(r => id(r) === q.id) || ''),
-  }));
+    id: q.id, port: 'p' + (k + 1), name: q.label, def: q.def, list: q.list || null, outside: !!q.outside,
+    first: !!rules[0] && id(rules[0]) === q.id, tell: scaleOf(rules.find(r => id(r) === q.id) || '') || percent,
+  })).filter((/** @type {Any} */ q) => !q.outside);
 };
 /** what a program's script says of its knobs: control TIME "Time" exp 20 2000 "ms", and the marks of a choice
  * @param {string} text */
@@ -59,28 +63,33 @@ const said = text => {
   const out = /** @type {Record<string, Any>} */ ({});
   for (const m of text.matchAll(/^\s*control (\w+) "[^"]*" (\w+) (-?[\d.]+) (-?[\d.]+) "([^"]*)"/gm))
     out[m[1]] = { scale: m[2], lo: +m[3], hi: +m[4], unit: m[5], marks: [] };
-  for (const m of text.matchAll(/^\s*control (\w+) "[^"]*" switch\b/gm))
-    out[m[1]] = { scale: 'switch', lo: 0, hi: 1, unit: '', marks: [] };
+  for (const m of text.matchAll(/^\s*(?:control (\w+) "[^"]*" switch\b|switch (\w+) ")/gm))
+    out[m[1] || m[2]] = { scale: 'switch', lo: 0, hi: 1, unit: '', marks: [] };
   for (const m of text.matchAll(/^\s*mark (\w+) (-?[\d.]+) "([^"]*)"/gm)) if (out[m[1]]) out[m[1]].marks.push([+m[2], m[3]]);
   return out;
 };
-/** how a program's knob reads, from what its script says of it @param {Any} c */
-const reads = c => {
-  const steps = /^(choice|steps|switch)$/.test(c.scale) ? c.hi - c.lo : 0, at = along(c.lo, c.hi, /^(exp|powers)$/.test(c.scale));
-  return (/** @type {number} */ v) => {
-    if (c.scale === 'switch') return v >= 50 ? 'ON' : 'OFF';
-    const u = steps ? Math.round(v / 100 * steps) * 100 / steps : v;
-    const mark = steps && c.marks.find((/** @type {Any} */ q) => Math.abs(q[0] - u) < 0.5);
-    return mark ? mark[1] : tell(at(u), c.unit);
-  };
+const scale = (/** @type {Any} */ c) => along(c.lo, c.hi, /^(exp|powers)$/.test(c.scale));
+/** the places of a program's knob that stands in one of a few, by their marks; null for one that goes anywhere
+ * @param {Any} c */
+const places = c => {
+  if (c.scale === 'switch') return ['OFF', 'ON'];
+  if (!/^(choice|steps)$/.test(c.scale)) return null;
+  const last = Math.round(c.hi - c.lo), at = scale(c);
+  return Array.from({ length: last + 1 }, (_, k) => {
+    const mark = c.marks.find((/** @type {Any} */ q) => Math.abs(q[0] - k * 100 / last) < 1);
+    return mark ? mark[1] : tell(at(k * 100 / last), c.unit);
+  });
 };
 /** the settings of a program @param {Any} p */
 const ofProgram = p => {
   const says = said(String(p.spl || ''));
-  return (p.knobs || []).slice(0, 16).map((/** @type {string} */ name, /** @type {number} */ k) => ({
-    port: 'p' + (k + 1), name, def: (p.defaults || [])[k] ?? 50, max: 100, list: null,
-    first: k === 0, tell: says[name] ? reads(says[name]) : null,
-  }));
+  return (p.knobs || []).slice(0, 16).map((/** @type {string} */ name, /** @type {number} */ k) => {
+    const c = says[name], list = c ? places(c) : null, by = list ? 100 / (list.length - 1) : 1;
+    const def = (p.defaults || [])[k] ?? 50;
+    // (by: what a place of the list is to the engine, which has every knob of a program from 0 to 100)
+    return { id: slug(name), port: 'p' + (k + 1), name, def: Math.round(def / by * 1e6) / 1e6, list, by,
+      first: k === 0, tell: c && c.unit ? (/** @type {number} */ v) => tell(scale(c)(v), c.unit) : percent };
+  }).map((/** @type {Any} */ q) => (q.list ? { ...q, def: Math.round(q.def) } : q));
 };
 /** a program as the engine reads it: without its drawing, its script and its words @param {Any} p */
 const bare = p => {
@@ -92,7 +101,9 @@ const ofType = (/** @type {Any} */ t) => ({
   name: t.name, unit: 'fx:' + t.name, kind: t.kind || 'space', about: t.help || '', settings: ofInsert(t),
   modes: t.modes ? t.modes.filter((/** @type {string} */ m) => m !== 'OWN') : null, // (a recording: an insert's only)
   mix: t.mix != null ? t.mix : 100, key: !!t.keyed || !!t.key,
-  cost: (/** @type {number} */ mode) => M().insertCost({ micro: [] }, { type: t.name, mode, p: [] }),
+  // P: its settings as they are, for one whose price they change (MULTIMODE's DRIVE). Else as it starts
+  cost: (/** @type {number} */ mode, /** @type {number[]} */ p = t.params.map((/** @type {Any} */ q) => q.def)) =>
+    M().insertCost({ micro: [] }, { type: t.name, mode, p }),
 });
 const ofProg = (/** @type {Any} */ p, /** @type {string} */ kind) => ({
   name: p.name, unit: 'fx:program', kind, about: p.about || '', settings: ofProgram(p),
@@ -135,16 +146,52 @@ const turns = (/** @type {Any} */ q) => !q.list || q.list.length === 2;
 /** its settings with their nodes' names; MIX the last, where the effect has none itself @param {Any} d */
 const settings = d => {
   let left = JACKS;
-  const list = d.settings.map((/** @type {Any} */ q) => ({ ...q, id: 'i_' + slug(q.name), jack: turns(q) && left-- > 0 }));
-  if (d.mix != null) list.push({ port: 'mix', name: 'MIX', def: d.mix, max: 100, list: null, id: 'i_mix', jack: true, tell: null });
+  const list = d.settings.map((/** @type {Any} */ q) => ({ ...q, node: 'i_' + slug(q.id), jack: turns(q) && left-- > 0 }));
+  if (d.mix != null) list.push({ id: 'mix', port: 'mix', name: 'MIX', def: d.mix, list: null, node: 'i_mix', jack: true, tell: percent });
   return list;
 };
 const INS = [['in_l', 'left', 'IN L'], ['in_r', 'right', 'IN R'], ['in_key', 'key', 'KEY']];
 const OUTS = [['out_l', 'sound', 'OUT L'], ['out_r', 'other', 'OUT R']];
 const modeOf = (/** @type {Any} */ n) => Math.max(0, Math.round((n.p && +n.p.patch) || 0));
-const isHeavy = (/** @type {Any} */ n) => { const d = ofNode(n); return !!d && slotsOf(d.cost(modeOf(n))) >= HEAVY; };
+/** each setting of the effect N at the most it is ever given: by its knob, a corner of a cube, a move or a cord, as
+ * the engine reckons it (Graph.cpp, compile) @param {Any} g @param {Any} n @param {Any} d */
+const topOf = (g, n, d) => {
+  const top = /** @type {number[]} */ ([]);
+  for (const q of d.settings) {
+    const m = g.nodes.find((/** @type {Any} */ x) => x.type === 'MODEL IN' && x.mod === n.mod && x.port === q.id);
+    if (!m) continue; const key = m.id + '.v', most = q.list ? q.list.length - 1 : 100;
+    const move = (g.moves || []).find((/** @type {Any} */ x) => x.node === m.id && x.param === 'v');
+    const corners = ((g.cube || {}).corners || []).map((/** @type {Any} */ c) => c && c[key]).filter((/** @type {Any} */ v) => v != null);
+    const wired = move || g.wires.some((/** @type {Any} */ w) => w.to === m.id);
+    top[+q.port.slice(1) - 1] = wired ? most : Math.max((m.p && m.p.v) ?? q.def, ...corners);
+  }
+  return top;
+};
+const isHeavy = (/** @type {Any} */ g, /** @type {Any} */ n) => {
+  const d = ofNode(n); return !!d && slotsOf(d.cost(modeOf(n), topOf(g, n, d))) >= HEAVY;
+};
 /** how many heavy effects graph G has @param {Any} g */
-const heavy = g => g.nodes.filter((/** @type {Any} */ n) => n.type === 'MODEL' && isHeavy(n)).length;
+const heavy = g => g.nodes.filter((/** @type {Any} */ n) => n.type === 'MODEL' && isHeavy(g, n)).length;
+/** the designs track T of SONG plays or has hung on it as effects, each as often as it is there @param {Any} song @param {number} t */
+const onTrack = (song, t) => {
+  const tr = song.tracks[t] || {}, at = /** @type {number[]} */ ([]);
+  for (const o of (tr.patch || {}).ops || []) if (o && o.type === 'TABLE' && o.live)
+    at.push(((song.tables || []).find((/** @type {Any} */ x) => x.name === o.table) || {}).design ?? -1);
+  for (const x of tr.inserts || []) if (x && x.type === 'USER') at.push(x.prog ?? -1);
+  return at;
+};
+/** why design PROG may not come to be graph G, or '': all the racks of a track share its four heavy effects. TO: a track
+ * it is put on, beside what is there @param {Any} song @param {number} prog @param {Any} g @param {number} [to] */
+const crowded = (song, prog, g, to) => {
+  const n = g ? heavy(g) : 0, graph = (/** @type {number} */ k) => ((song.micro || [])[k] || {}).graph;
+  if (!n) return '';
+  const full = song.tracks.some((/** @type {Any} */ _, /** @type {number} */ t) => {
+    const at = onTrack(song, t); if (t === to) at.push(prog);
+    if (!at.includes(prog)) return false;
+    return at.reduce((sum, k) => sum + (k === prog ? n : graph(k) ? heavy(graph(k)) : 0), 0) > MOST;
+  });
+  return full ? CROWDED : '';
+};
 /** the module put on graph G: { unit: "fx:HALL", mod, id, x, y, face, row, patch (its mode), config }. '' or why not
  * @param {Any} g @param {Any} a */
 const add = (g, a) => {
@@ -153,7 +200,7 @@ const add = (g, a) => {
   if (!own && !of(name)) return 'There is no effect called ' + name;
   if (own && bad(own)) return bad(own);
   const d = own ? ofProg(own, 'yours') : of(name), mode = d.modes ? Math.max(0, Math.min(d.modes.length - 1, a.patch | 0)) : 0;
-  const mod = String(a.mod).toUpperCase().slice(0, 16), p = String(a.id); let y = a.y | 0;
+  const mod = String(a.mod || '').trim().toUpperCase().slice(0, 16).trim() || d.name.slice(0, 16), p = String(a.id); let y = a.y | 0;
   if (!/^[A-Za-z0-9_-]{1,16}$/.test(p) || g.nodes.some((/** @type {Any} */ n) => n.id.startsWith(p + '.')))
     return p + ' is no name for a module, or is one already';
   if (slotsOf(d.cost(mode)) >= HEAVY && heavy(g) >= MOST) return FULL;
@@ -167,22 +214,24 @@ const add = (g, a) => {
   if (d.modes) m.p = { patch: mode };
   for (const [id, port, label] of INS) if (port !== 'key' || d.key) node(id, 'MODEL IN', { ins: { in: label } }).port = port;
   for (const q of settings(d)) {
-    const n = node(q.id, 'MODEL IN', { knobs: { v: q.name }, ...(q.jack ? { ins: { in: q.name } } : {}) });
-    n.port = q.port; n.p = { v: q.def };
+    const n = node(q.node, 'MODEL IN', { knobs: { v: q.name }, ...(q.jack ? { ins: { in: q.name } } : {}) });
+    n.port = q.id; n.p = { v: q.def };
   }
   for (const [id, port, label] of OUTS) node(id, 'MODEL OUT', { outs: { out: label } }).port = port;
   if (g.case) root.S88RackCase.place(g, { mod, group: 'EFFECT', plate: plateOf(d.kind), plus: 40 + 5 * slotsOf(d.cost(mode)) });
   return '';
 };
-/** the unit a MODEL node is, as os/core/rack-net.js asks: the engine's inputs, and of a list how far a volt moves
- * it and how far its knob goes @param {Any} n */
+/** the unit a MODEL node is, as os/core/rack-net.js asks, from the effect's description alone: every effect has the
+ * same few inputs (UnitFx.cpp, declare). Of a setting: TO, the engine's name of it; of a list, BY, what a place is to
+ * the engine, how far a volt moves it and how far its knob goes @param {Any} n */
 const unit = n => {
-  const d = ofNode(n), u = d && U().get(d.unit); if (!u) return null;
-  const by = new Map(settings(d).map((/** @type {Any} */ q) => [q.port, q]));
-  return { ...u, in: u.in.map((/** @type {Any} */ i) => {
-    const q = /** @type {Any} */ (by.get(i.name)); if (!q || !q.list) return i;
-    const last = q.list.length - 1; return { ...i, volt: last / 100, reach: [0, last] };
-  }) };
+  const d = ofNode(n); if (!d) return null;
+  const port = (/** @type {string} */ name, /** @type {Any} */ o) => ({ name, unit: '', lo: 0, hi: 100, def: 0, audio: true, log: false, ...o });
+  return { name: d.unit, life: 'instrument', port: [], out: OUTS.map(o => ({ name: o[1] })),
+    in: [...INS.map(i => port(i[1], { lo: -1, hi: 1 })), ...settings(d).map((/** @type {Any} */ q) => {
+      const last = q.list ? q.list.length - 1 : 0, by = q.by || 1;
+      return port(q.id, { def: q.def, to: q.port, ...(q.list ? { by, volt: last * by / 100, reach: [0, last] } : {}) });
+    })] };
 };
 /** the slot of the patch it is: { unit, config } @param {Any} n @param {Any} [o] { scale, key } */
 const slot = (n, o = {}) => {
@@ -206,12 +255,12 @@ const dials = (g, n) => {
   const d = ofNode(m); if (!d) return null;
   const choice = (/** @type {string[]} */ names, /** @type {number} */ def) => ({ def, unit: '', low: 0, high: names.length - 1, names });
   if (n.type === 'MODEL') return d.modes ? { patch: choice(d.modes, 0) } : null;
-  const list = settings(d), q = list.find((/** @type {Any} */ x) => x.port === n.port); if (!q) return null;
+  const list = settings(d), q = list.find((/** @type {Any} */ x) => x.id === n.port); if (!q) return null;
   if (q.list) return { v: choice(q.list, q.def) };
   const main = list.find((/** @type {Any} */ x) => x.first && !x.list) || list.find((/** @type {Any} */ x) => !x.list);
   const cap = CAPS.find(c => c[0].test(q.name));
   return { v: { def: q.def, unit: '', low: 0, high: 100, curve: 'lin', size: q === main ? 'md' : 'sm',
-    cap: cap ? cap[1] : 'pale', ...(q.tell ? { tell: q.tell } : {}) } };
+    cap: cap ? cap[1] : 'pale', tell: q.tell } };
 };
 /** the sections of its panel, as S88RackCase.layout reads a face's: its settings, in two columns when they are
  * many, then the voltages that turn them, the sound in and the sound out @param {Any} n its MODEL node */
@@ -219,7 +268,7 @@ const face = n => {
   const d = ofNode(n); if (!d) return null; const list = settings(d);
   const is = (/** @type {(p: Any) => boolean} */ f) => ({ test: (/** @type {string} */ _, /** @type {Any} */ p) => !!p && f(p) });
   const jack = (/** @type {RegExp} */ part) => is(p => !!p.jack && part.test(p.jack.node));
-  const late = new Set(list.length > 6 ? list.slice(Math.ceil(list.length / 2)).map((/** @type {Any} */ q) => q.name) : []);
+  const late = new Set(list.length > 6 ? list.slice(Math.ceil(list.length / 2)).map((/** @type {Any} */ q) => q.name.slice(0, 10)) : []); // (as faceNames cuts it)
   const knobs = [[['', is(p => !p.jack && !late.has(p.name))]], ...(late.size ? [[['', is(p => !p.jack)]]] : [])];
   const cv = ['CV IN', jack(/\.i_/)], sound = [['SOUND IN', jack(/\.in_/)], ['SOUND OUT', jack(/\.out_/)]];
   const wide = list.filter((/** @type {Any} */ q) => q.jack).length > 4;
@@ -237,5 +286,5 @@ const defs = song => all(song).map((/** @type {Any} */ d) => ({
   lib: 'euro-effects', fn: 'effect', title: 'EURO ' + d.name, args: [JSON.stringify(d.name)], group: 'EFFECT',
   kind: d.kind, about: sentence(d.about || d.name), heavy: slotsOf(d.cost(0)) >= HEAVY,
 }));
-root.S88RackFx = { KINDS, HEAVY, MOST, FULL, isFx, of, ofNode, all, add, unit, slot, heavy, isHeavy, modeOf, dials, face, defs, slotsOf };
+root.S88RackFx = { KINDS, HEAVY, MOST, FULL, CROWDED, isFx, crowded, of, ofNode, all, add, unit, slot, heavy, isHeavy, modeOf, dials, face, defs, slotsOf };
 })();
