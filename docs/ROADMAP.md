@@ -18,6 +18,7 @@
 
 ## Being built
 
+- Putting a performance in tune: a live effect and an editor of sung notes ([the design](PITCH.md)). Being built.
 - One look for every room: move framed studios, labs, racks, and lessons onto the page's controls ([HIG.md](HIG.md)).
 - Every effect as a Eurorack module in the [Eurorack](EURORACK.md) drawer.
 

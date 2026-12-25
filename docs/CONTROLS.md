@@ -81,7 +81,7 @@ These pages were read through a tool that sums them up, so compare `move/schwung
 
 ### Assumptions to check on the day
 
-1. **glibc.** The Move's version is unknown. The Docker build targets glibc 2.35. Both ARM binaries must pass `readelf` checks for that ceiling and static C++ and GCC runtimes. Check actual requirements on the day.
+1. **glibc.** The Move's version is unknown. The Docker build uses Debian 12 (glibc 2.36), and the library it makes asks for no more than 2.35. Both ARM binaries must pass `readelf` checks for that ceiling and static C++ and GCC runtimes. Check actual requirements on the day.
 2. **Memory.** How much the Move has free is unknown. Measure it with the timing host before installing.
 3. **Time.** See above: a guess.
 4. **`host_module_get_param` and `host_module_set_param` in `ui_chain.js`** reach the slot's own sound, under our own names for the knobs. A comment in Schwung's source suggests it; the page does not say.
@@ -209,7 +209,7 @@ If a check fails, stop there. Keep the Move on power, quiet and out of use.
    If you need a compiler, check Mac and Docker free space first. Allow
    several GB for the base image, compiler, build cache and object files.
    With Docker running, `docker build -t stellate-move move` downloads
-   Ubuntu and the tools. Run the build again. This changes only the Mac.
+   Debian 12 and the tools. Run the build again. This changes only the Mac.
    Remove an image you created with `docker image rm stellate-move`.
    Docker may keep the build cache.
 

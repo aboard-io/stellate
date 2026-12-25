@@ -49,6 +49,7 @@ namespace simd { // four lanes a lane at a time: what Shaper.h needs, for a comp
 template <class T> struct four {
     T v[4];
     T operator[](int i) const { return v[i]; }
+    T& operator[](int i) { return v[i]; }
 };
 typedef four<float> f4;
 typedef four<double> d4;
@@ -60,6 +61,7 @@ typedef four<bool> m4;
     template <class T> inline four<T> operator op(double a, four<T> b) S88_LANES(four<T>, T(a) op b.v[i])
 S88_FOUR(+) S88_FOUR(-) S88_FOUR(*) S88_FOUR(/)
 template <class T> inline four<T> operator-(four<T> a) S88_LANES(four<T>, -a.v[i])
+template <class T> inline four<T>& operator+=(four<T>& a, four<T> b) { return a = a + b; }
 template <class T> inline m4 operator<(four<T> a, double b) S88_LANES(m4, a.v[i] < T(b))
 template <class T> inline m4 operator>(four<T> a, double b) S88_LANES(m4, a.v[i] > T(b))
 template <class T> inline four<T> sel(m4 m, four<T> a, four<T> b) S88_LANES(four<T>, m.v[i] ? a.v[i] : b.v[i])

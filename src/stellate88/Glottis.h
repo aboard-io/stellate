@@ -10,6 +10,7 @@
 // loudness; EFFORT's level is its own (Speech.cpp). The flow itself (U, 0 closed .. 1 at its peak) is kept coarse, for
 // the aspiration noise it gates.
 #pragma once
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 
