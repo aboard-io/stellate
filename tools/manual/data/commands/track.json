@@ -678,7 +678,7 @@
    "args": {
     "value": "The new name. Only the first 10 characters are kept."
    },
-   "example": "track.rename t=2 value=\"RHODES\"",
+   "example": "track.rename t=2 value=\"EPIANO\"",
    "see": [
     "track.role",
     "pattern.name",

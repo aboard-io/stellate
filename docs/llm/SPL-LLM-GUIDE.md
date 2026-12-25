@@ -138,7 +138,7 @@ play("once")
 Full specification and post-merge migration checklist: [SPL-V2.md](../SPL-V2.md).
 
 - **Pipe operator `|`:** `xs | map(n => n + 12) | filter(n => n < 72)` and `x | mod.f(a)` or explicit placeholder `x | map(_, n => n + 1)`. Also works inside `effect ... end`.
-- **Namespaced modules & explicit exports:** `use "euclid" as eu`, nested paths `use "modular/moog" as moog`, and `export def` / `export dsp` (when any `export` exists, only exported items are visible outside).
+- **Namespaced modules & explicit exports:** `use "euclid" as eu`, nested paths `use "modular/ladder" as ladder`, and `export def` / `export dsp` (when any `export` exists, only exported items are visible outside).
 - **Closures, lambdas & direct calls:** nested `def`, inline lambdas `x => x * 2`, `(a, b) => a + b`, `() => 42`, and direct calls `fn(x)`, `eu.hits(16, 5)`, `fns[0](v)`.
 - **Defaults, named args & spread:** `def chord(root: num, quality: str = "MAJ7", inv: num = 0) -> list`, `chord(60, inv=1)`, `[...a, 12, ...b]`, `{...base, cutoff: 900}`.
 - **Ranges, destructuring, comprehensions & f-strings:** `0..16`, `0..=16`, `let [a, b, ...rest] = xs`, `let {cutoff, res} = opts`, `[n + 12 for n in notes if n < 72]`, `f"Track {i}: {name}"`.

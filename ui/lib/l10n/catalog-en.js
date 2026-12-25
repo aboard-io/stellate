@@ -1615,7 +1615,7 @@ synthbook-theremin-instead = wave hands near aerial!
 synthbook-theremin-note-left-loop-volume-down-loud = left loop = volume (down=loud)
 synthbook-theremin-note-rf-beats-f1-f2-audible = RF beats = f1 - f2 (audible!)
 synthbook-theremin-note-vertical-rod-pitch-antenna = vertical rod = pitch antenna
-synthbook-tonewheel-about = Pull down the 9 harmonic drawbars (16’ through 1’) and flip rotary Leslie speed fast or slow.
+synthbook-tonewheel-about = Pull down the 9 harmonic drawbars (16’ through 1’) and turn the rotary speaker fast or slow.
 synthbook-tonewheel-box-harmonic-drawbars-pull-down = Harmonic drawbars (pull down!)
 synthbook-tonewheel-box-rotary-percussion = Rotary & percussion
 synthbook-tonewheel-crossed-out = filter

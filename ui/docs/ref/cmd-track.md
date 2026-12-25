@@ -2038,11 +2038,11 @@ Table: Arguments of track.rename
 | `value` | string | Yes |  |  | The new name. Only the first 10 characters are kept. |
 
 ```spl alone
-track.rename t=2 value="RHODES"
+track.rename t=2 value="EPIANO"
 ```
 
 ```result
-song.tracks[2].name: was "KEYS", now "RHODES"
+song.tracks[2].name: was "KEYS", now "EPIANO"
 ```
 
 See also: [`track.role`](cmd-track.md#track-role), [`pattern.name`](cmd-pattern.md#pattern-name), [`group.rename`](cmd-track.md#group-rename).
