@@ -426,6 +426,9 @@ void applyEnv(inst::Voice* v, const Ctl& c) {
 }
 inst::Voice* voiceOf(St& S) { return S.slot != nullptr && !S.dead && S.slot->gen == S.gen ? S.slot->v : nullptr; }
 
+// the pitches its parts can be tuned to; past them the voice is run faster or slower
+double tunable(double hz) { return std::clamp(hz, 8., 8000.); }
+
 void begin(St& S, const Ctl& c, bool fresh) {
     inst::Voice* v = voiceOf(S);
     if (v == nullptr) return;
@@ -435,7 +438,7 @@ void begin(St& S, const Ctl& c, bool fresh) {
     for (int k = 0; k < S.nctl; ++k) v->setControl(size_t(k), S.ctl[k]);
     // the voice is played at its key's own pitch, as the tuning pass played it (a jet near the edge of a register
     // answers a hair's difference with another note); what the engine asks besides, a bend or a tuning, is the rate
-    S.hz0 = c.hz < 8 ? 8 : c.hz > 8000 ? 8000 : c.hz;
+    S.hz0 = tunable(c.hz);
     const double key = std::round(69 + 12 * s88m::log2(S.hz0 / 440)), at = 440 * s88m::pow(2.0, (key - 69) / 12);
     if (std::fabs(1200 * s88m::log2(S.hz0 / at)) < 20) S.hz0 = at;
     S.ratio = c.hz / S.hz0; S.ph = 0; S.o0 = S.o1 = 0;
@@ -483,8 +486,9 @@ void block(Mem m, const Ctl& c) {
     applyEnv(v, c);
     // the pitch: bends, glides and vibrato by the voice's own rate (it is run faster or slower and read between its
     // samples); a new note far from the one it was tuned to (a slur on a MONO track) tunes it again
-    const double r = c.hz / S.hz0;
-    if (r > 1.19 || r < 0.84) { Ctl q = c; q.vel = c.vel; begin(S, q, false); if (!c.held) v->noteOff(); }
+    // (measured against what it can be tuned to: a key above that began again at every block)
+    const double r = c.hz / S.hz0, far = tunable(c.hz) / S.hz0;
+    if (far > 1.19 || far < 0.84) { Ctl q = c; q.vel = c.vel; begin(S, q, false); if (!c.held) v->noteOff(); }
     else S.ratio = r;
     if (S.airDriven) {
         float pressure=S.fixedSupply ? c.supply : c.air;

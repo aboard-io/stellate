@@ -7,6 +7,7 @@
 #include "../src/stellate88/Studio.h"
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <sstream>
@@ -33,8 +34,9 @@ std::string song(const char* kind, int model, const char* knobs) {
         "\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}]}";
 }
 
-// a voice is held under CEILING: one that runs away sits there. pinned: how much of the held note does
-constexpr float CEILING = .4f;
+// a voice that runs away, or begins again and again, sits against its limiter, between these two (a low bell may well be
+// louder: it falls). pinned: how much of the held note sits there
+constexpr float CEILING = .4f, OVER = .5f;
 struct Heard { float peak = 0; bool finite = true; double ends = -1; float late = 0; double pinned = 0; };
 // one key held for a fifth of a second; ends: when its voice was given back
 Heard play(const std::string& s, double sr, int key, double most) {
@@ -55,7 +57,7 @@ Heard play(const std::string& s, double sr, int key, double most) {
         float top = 0;
         int high = 0;
         for (float v : outs[0]) {
-            high += std::fabs(v) > CEILING;
+            high += std::fabs(v) > CEILING && std::fabs(v) < OVER;
             if (!std::isfinite(v)) h.finite = false;
             top = std::max(top, std::fabs(v));
         }
@@ -70,6 +72,7 @@ Heard play(const std::string& s, double sr, int key, double most) {
 
 int main(int argc, char** argv) {
     const bool all = argc > 1 && !std::strcmp(argv[1], "--all");
+    const int one = argc > 3 ? std::atoi(argv[3]) : -1; // (--all KIND KEY: that key alone)
     const std::string only = argc > 2 ? argv[2] : "";
     int bad = 0, count = 0;
     for (int t = OP_PHYS; t < OP_TYPE_COUNT; ++t) {
@@ -78,6 +81,7 @@ int main(int argc, char** argv) {
         for (int m = 0; m < d->nModels; ++m) for (const Knobs& k : KNOBS) {
             const std::string s = song(d->name, m, k.json);
             for (double sr : { 48000., 192000. }) for (int key : { 0, 112, 127 }) {
+                if (one >= 0) { if (key) continue; key = one; }
                 const Heard h = play(s, sr, key, .5);
                 ++count;
                 const bool ok = h.finite && h.peak < 4 && h.pinned < .5;
