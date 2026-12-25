@@ -2471,6 +2471,7 @@ This index lists every function, library function, command and block word of SPL
 - [song.scale](cmd-song.md#song-scale), Song and file commands
 - [song.swell](cmd-song.md#song-swell), Song and file commands
 - [song.swing](cmd-song.md#song-swing), Song and file commands
+- [song.tapTempo](cmd-song.md#song-taptempo), Song and file commands
 - [song.tuning](cmd-song.md#song-tuning), Song and file commands
 - [songlength](lib-genres.md#songlength), The genres library
 - [sort](functions.md#sort), Built-in functions
@@ -2781,6 +2782,8 @@ This index lists every function, library function, command and block word of SPL
 - [track.addPreset](cmd-track.md#track-addpreset), Track, group and zone commands
 - [track.autoMode](cmd-track.md#track-automode), Track, group and zone commands
 - [track.auxOut](cmd-track.md#track-auxout), Track, group and zone commands
+- [track.bounceInPlace](cmd-track.md#track-bounceinplace), Track, group and zone commands
+- [track.capture](cmd-track.md#track-capture), Track, group and zone commands
 - [track.clock](cmd-track.md#track-clock), Track, group and zone commands
 - [track.dac](cmd-track.md#track-dac), Track, group and zone commands
 - [track.div](cmd-track.md#track-div), Track, group and zone commands
@@ -2790,6 +2793,7 @@ This index lists every function, library function, command and block word of SPL
 - [track.eqCut](cmd-track.md#track-eqcut), Track, group and zone commands
 - [track.eqOn](cmd-track.md#track-eqon), Track, group and zone commands
 - [track.follow](cmd-track.md#track-follow), Track, group and zone commands
+- [track.freeze](cmd-track.md#track-freeze), Track, group and zone commands
 - [track.groove](cmd-track.md#track-groove), Track, group and zone commands
 - [track.human](cmd-track.md#track-human), Track, group and zone commands
 - [track.knob](cmd-track.md#track-knob), Track, group and zone commands
@@ -2823,6 +2827,7 @@ This index lists every function, library function, command and block word of SPL
 - [track.solo](cmd-track.md#track-solo), Track, group and zone commands
 - [track.studio](cmd-track.md#track-studio), Track, group and zone commands
 - [track.tuning](cmd-track.md#track-tuning), Track, group and zone commands
+- [track.unfreeze](cmd-track.md#track-unfreeze), Track, group and zone commands
 - [track.vca](cmd-track.md#track-vca), Track, group and zone commands
 - [track.width](cmd-track.md#track-width), Track, group and zone commands
 - [track.word](cmd-track.md#track-word), Track, group and zone commands

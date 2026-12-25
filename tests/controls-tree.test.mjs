@@ -133,7 +133,8 @@ test('every name has its words, and the words are the tree as it is now', async 
 test('action pads are safe, runnable, and plain phrases; Type/Kind knobs stay put', async () => {
   await song();
   const trackPads = Menu.controls('Track', { knobs: 8, pads: 32, press: true }).pads;
-  assert.deepEqual(trackPads.map(p => p.name), ['Add free track', 'Add track', 'Duplicate track']);
+  assert.deepEqual(trackPads.map(p => p.name), ['Add free track', 'Keep what I just played', 'Freeze track',
+    'Unfreeze track', 'Bounce in place', 'Add track', 'Duplicate track']);
   for (const p of Menu.whole().places) {
     const c = Menu.controls(p.path, { knobs: 8, pads: 64, press: true });
     for (const pad of c.pads) {

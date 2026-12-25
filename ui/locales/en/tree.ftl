@@ -879,6 +879,9 @@ tree-both = Both
 # Track > Sound > Layer > Voice
 tree-bounce = Bounce
 
+# Track
+tree-bounce-in-place = Bounce in place
+
 # A layer of the kind Phys
 tree-bow = Bow
 
@@ -2505,11 +2508,14 @@ tree-free-clip = Free clip
 # Track
 tree-free-kind = Free kind
 
-# The effect Granular
+# Track
 tree-freeze = Freeze
 
 # Track > Plug-in
 tree-freeze-plugin-for-web = Freeze plugin for web
+
+# Track
+tree-freeze-track = Freeze track
 
 # The effect Exciter
 tree-freq = Freq
@@ -3438,6 +3444,9 @@ tree-keep-the-path = Keep the path
 # Picture > Paint > Photo
 tree-keep-the-photo = Keep the photo
 
+# Track
+tree-keep-what-i-just-played = Keep what I just played
+
 # Arrange
 tree-keep-what-was-played = Keep what was played
 
@@ -4059,7 +4068,7 @@ tree-material = Material
 # Design
 tree-matrix = Matrix
 
-# Track > Free clip
+# Track > Freeze
 tree-media = Media
 
 # Loss
@@ -7497,6 +7506,9 @@ tree-stage-grand = Stage grand
 # The effect Phaser
 tree-stages = Stages
 
+# Track > Freeze
+tree-stale = Stale
+
 # The effect Post office
 tree-stamp = Stamp
 
@@ -7898,6 +7910,9 @@ tree-tank = Tank
 
 # The effect Spring
 tree-tanks = Tanks
+
+# Song
+tree-tap-tempo = Tap tempo
 
 # The top of the tree
 tree-tape = Tape
@@ -8471,6 +8486,9 @@ tree-undo-smart-mix = Undo smart mix
 
 # Labs > Film
 tree-undo-stroke = Undo stroke
+
+# Track
+tree-unfreeze-track = Unfreeze track
 
 # Track > Pattern > Sub
 tree-ungroup = Ungroup

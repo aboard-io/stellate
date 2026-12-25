@@ -209,6 +209,7 @@ function build(M) {
   S.tuning = obj({ name: str(24, 'EQUAL'), scale: arr(num(0, 100000, 1200), 0, 256), map: arr(int(-1, 255, -1), 0, 256), size: int(0, 256, 0), octave: int(0, 256, 0),
     first: int(0, 127, 0), last: int(0, 127, 127), root: int(0, 127, 60), keyed: bit(0), ref: int(-1, 127, -1), hz: num(0, 20000, 0) });
   S.track = obj({
+    freeze: obj({ media: int(1, 0x7FFFFFFF, 1), stale: bit(0) }, { req: ['media'] }),
     name: str(24, 'TRACK'), color: str(12, 'RED'), mode: oneOf([0, 1, 3, 4], 0), patch: nul(S.patch), kit: nul(arr(S.patch, 1, 16)), lyric: str(2000, ''), word: int(0, 99999, 0),
     level: num(0, 100, 80), pan: num(-100, 100, 0), width: num(0, 200, 100), sends: arr(num(0, 100, 0), 3, maxFx), mute: bit(0), solo: bit(0), padMute: int(0, 0xFFFF, 0), padSolo: int(0, 0xFFFF, 0), patterns: arr(S.pattern, 1, 64), cur: int(0, 63, 0),
     div: int(0, 4, 1), groove: num(-100, 100, 0), human: num(0, 100, 0), shuffle: num(0, 100, 0), dynamics: num(0, 200, 100), clock: oneOf(['RESET', 'FREE'], 'RESET'), snap: bit(1), midiCh: int(0, 16, 1), midiPort: int(0, 4, 0), midiOutCh: int(1, 16, 1), midiLocal: bit(1), console: bit(0), follow: oneOf(['OFF', 'DEGREE', 'SEMITONE', 'CHORD TONES'], 'DEGREE'), insert, inserts: arr(insert, 0, 3), decay: num(0, 100, 50), dac: oneOf(['SONG', 'LADDER', 'CLEAN', '8-BIT'], 'SONG'), tuning: nul(S.tuning),

@@ -14,6 +14,7 @@ Table: Anywhere
 
 | Key | What it does |
 | --- | --- |
+| F8 | Tap once on each beat to set the tempo. |
 | Space | Plays the song, or stops it. |
 | Command or Control-Z | Takes back the last change. |
 | Command or Control-Shift-Z | Makes the change again after you take it back. |

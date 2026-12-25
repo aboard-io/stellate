@@ -51,6 +51,9 @@ const play = () => { if (playing()) { stopTake(); U.live = null; C.exec('transpo
 const goBar = bar => { if (playing() && !U.loop) C.exec('arrange.locate', { bar: Math.floor(bar) }); else { const s = E.sectionAt(S(), bar); if (s) { U.k = s.k; A.U.arrange.at = s.k; at = bar; C.exec('transport.locate', { bar }); if (U.loop && playing()) loopHere(); } } };
 /** a scene going round, from the next bar, or at once when stopped. Straight to the engine: what is launched is not an edit, so it is no step of undo */
 const goRound = i => { from = playing() ? Math.floor(barNow()) + 1 : 0; C.exec('scene.launch', { i, light: true }); return from; };
+A.captureLoop = () => U.loop && S().sections[U.k] ? {
+  start:secStart(U.k)*16, length:S().sections[U.k].bars*16, origin:from*16
+} : null;
 const loopHere = () => { const i = E.sceneIndex(S(), S().sections[U.k].scene); if (i >= 0) goRound(i); };
 /** the chosen part goes round, or the song goes on */
 const goLoop = () => { U.loop = !U.loop; if (playing()) { if (U.loop) loopHere(); else C.exec('transport.play', { on: true }); } paintBar(); };
@@ -67,7 +70,7 @@ const barEl = () => h('header', { class: 'bar' },
     h('button', { type: 'button', class: 'pl-b play', 'data-k': 'play', 'aria-label': playing() ? msg('app-stop') : msg('app-play'), 'aria-pressed': String(playing()), onclick: play, html: playing() ? '<svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M5 5h14v14H5z"></path></svg>' : '<svg width="21" height="21" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4l14 8-14 8z"></path></svg>' }),
     U.view === 'arrange' && window.S88L10n.el(h('button', { type: 'button', class: 'pl-b', 'aria-pressed': String(U.loop), onclick: goLoop }, icon('loop')), 'app-repeat-part-button'),
     h('div', { class: 'lcd' }, h('span', { class: 'pos', 'aria-label': msg('app-bar-and-beat') }, '1.1'),
-      h('button', { type: 'button', title: msg('app-tempo'), onclick: e => tempoMenu(e.currentTarget) }, msg('app-bpm', { n: Math.round(S().bpm) })),
+      ...window.S88Performance.controls(helpers()),
       h('button', { type: 'button', class: 'hide-s', title: msg('app-key-and-scale'), onclick: e => keyMenu(e.currentTarget) }, pcName(S().key || 0) + ' ' + nice(S().scale).toLowerCase()))),
   h('div', null, h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('app-undo'), disabled: !Doc.canUndo(), onclick: () => undo() }, icon('undo')), h('button', { type: 'button', class: 'pl-b pl-q hide-s', 'aria-label': msg('app-redo'), disabled: !Doc.canRedo(), onclick: () => undo('edit.redo') }, icon('redo')),
     h('button', { type: 'button', class: 'pl-b', onclick: e => exportMenu(e.currentTarget) }, msg('app-export'))));
@@ -78,7 +81,11 @@ const tempoMenu = el => { const box = h('div', { style: { padding: '8px 12px 10p
   const meterSummary = labels && labels.meterInfo ? labels.meterInfo(curMeter, 16).label : ((curMeter.num || 4) + '/' + (curMeter.den || 4));
   box.append(v, slider({ id: 'bpm', label: msg('app-tempo'), min: 50, max: 200, value: S().bpm, format: x => msg('daw-tempo-value', { bpm: Math.round(x) }), set: (x, id) => { v.textContent = msg('app-bpm', { n: Math.round(x) }); set(['bpm'], 'TEMPO')(x, id); }, done: paint }),
     h('b', { style: { display: 'block', 'margin-top': '8px' } }, msg('app-swing')), slider({ id: 'swing', label: msg('app-swing'), min: 50, max: 75, value: S().swing || 50, format: x => window.S88L10n.number(x / 100, { style: 'percent' }), set: set(['swing'], 'SWING') }));
-  menu(el, [box, '-', { label: msg('meter-menu'), note: meterSummary, go: () => menu(el, [{ head: msg('meter-title') }, ...presets.map(p => ({
+  menu(el, [box, { label:msg('tap-type'), go:() =>
+    ask(el,msg('app-tempo'),String(S().bpm),s => {
+      if (Number(s) >= 20 && Number(s) <= 300) act('song.bpm',{ value:Number(s) });
+      else say(msg('tap-range'));
+    }) }, ...window.S88Performance.tempoItems(), '-', { label: msg('meter-menu'), note: meterSummary, go: () => menu(el, [{ head: msg('meter-title') }, ...presets.map(p => ({
     label: p.label(),
     on: p.unmetered ? !!curMeter.unmetered : (!curMeter.unmetered && curMeter.num === p.num && curMeter.den === p.den && JSON.stringify(curMeter.groups || []) === JSON.stringify(p.groups || []) && (curMeter.cycleName || '') === (p.cycleName || '')),
     go: () => act('song.meter', { num: p.num, den: p.den, groups: p.groups || [], unmetered: p.unmetered ? 1 : 0, cycleName: p.cycleName || '' }),
@@ -119,14 +126,16 @@ const sized = (cv, w, ht) => { const d = Math.min(2, devicePixelRatio || 1); cv.
 
 // ======================================================================= Arrange
 let ppb = 12, rh = 58;
-const headEl = (t, big, said) => { const tr = S().tracks[t], on = U.t === t, badge = tr.free && window.S88DawFreeForm ? h('span', { class: 'ff-badge' }, window.S88DawFreeForm.timeBaseBadge(tr.timeBase)) : null;
+const headEl = (t, big, said) => { const tr = S().tracks[t], on = U.t === t, badge = tr.freeze ? h('span', { class:'ff-badge' }, window.S88Performance.frozen(tr)) : tr.free && window.S88DawFreeForm ? h('span', { class: 'ff-badge' }, window.S88DawFreeForm.timeBaseBadge(tr.timeBase)) : null;
   return h('div', { class: 'head' + (on ? ' on' : '') + (tr.mute ? ' off' : ''), style: { '--c': color(t), '--tint': tint(color(t)) }, onclick: e => { if (!e.target.closest('.btns, .pl-sl')) pickTrack(t); } },
     h('span', { class: 'tile', title: SI.of(tr).name }, icon(SI.of(tr).id, 22)), h('button', { type: 'button', class: 'name', 'data-k': 'tr' + t, 'aria-label': said || null, 'aria-pressed': String(on), oncontextmenu: e => { e.preventDefault(); trackMenu(e.currentTarget, t); } }, nice(tr.name), badge),
     h('span', { class: 'btns' }, h('button', { type: 'button', class: 'm s lamp', 'aria-label': msg('daw-solo-button', { name: nice(tr.name) }), title: msg('daw-hear-this-alone'), 'aria-pressed': String(!!tr.solo), onclick: () => act('track.solo', { t }) }, msg('daw-solo-short')), h('button', { type: 'button', class: 'm lamp', 'aria-label': msg('daw-mute-button', { name: nice(tr.name) }), title: msg('daw-mute'), 'aria-pressed': String(!!tr.mute), onclick: () => act('track.mute', { t }) }, msg('daw-mute-short'))),
     big && slider({ id: 'lv' + t, label: msg('daw-level-of', { name: nice(tr.name) }), value: tr.level, max: 100, color: color(t), set: set(['tracks', t, 'level'], 'LEVEL'), done: paint })); };
 const pickTrack = t => { U.t = t; U.pad = 0; U.sel = []; A.U.track = t; U.shut = false; if (['chords', 'mix', 'moves', 'video'].includes(U.tab)) U.tab = 'sound'; paint(); };
 const pickCell = (k, t) => { U.k = k; U.t = t; U.sel = []; A.U.track = t; U.tab = 'notes'; U.shut = false; if (!playing()) goBar(secStart(k)); else if (U.loop) loopHere(); paint(); };
-const trackMenu = (el, t) => menu(el, [{ label: msg('daw-change-the-sound-item'), go: () => { U.t = t; paint(); if (U.host) U.toSounds(); else browse(); } }, { label: msg('daw-rename'), go: () => ask(el, msg('daw-name'), nice(S().tracks[t].name), v => edit([O.set(['tracks', t, 'name'], v)], 'RENAME')) }, { label: msg('daw-change-over-the-song'), go: () => X.laneMenu(el, t) }, { label: msg('daw-microphone-item'), note: S().tracks[t].mic ? nice(S().tracks[t].mic.name) : null, go: () => micMenu(el, t) }, { label: msg('daw-duplicate'), off: S().tracks.length >= A.maxTracks(), go: () => act('track.dup', { t }) },
+const trackMenu = (el, t) => menu(el, [
+  ...window.S88Performance.trackItems(helpers(),t),
+  { label: msg('daw-change-the-sound-item'), go: () => { U.t = t; paint(); if (U.host) U.toSounds(); else browse(); } }, { label: msg('daw-rename'), go: () => ask(el, msg('daw-name'), nice(S().tracks[t].name), v => edit([O.set(['tracks', t, 'name'], v)], 'RENAME')) }, { label: msg('daw-change-over-the-song'), go: () => X.laneMenu(el, t) }, { label: msg('daw-microphone-item'), note: S().tracks[t].mic ? nice(S().tracks[t].mic.name) : null, go: () => micMenu(el, t) }, { label: msg('daw-duplicate'), off: S().tracks.length >= A.maxTracks(), go: () => act('track.dup', { t }) },
   { label: msg('daw-move-up'), off: !t, go: () => { U.t = t - 1; act('track.move', { from: t, to: t - 1 }); } }, { label: msg('daw-move-down'), off: t >= S().tracks.length - 1, go: () => { U.t = t + 1; act('track.move', { from: t, to: t + 1 }); } }, '-', { label: msg('app-remove'), bad: true, off: S().tracks.length < 2, go: () => act('track.remove', { t }) }], { label: nice(S().tracks[t].name) });
 const secMenu = (el, k) => { const s = S(), x = s.sections[k], uses = s.sections.filter(y => y.scene === x.scene).length;
   menu(el, [{ head: uses > 1 ? msg('daw-part-played', { part: secName(k), count: uses }) : secName(k) }, h('div', { style: { padding: '2px 8px 8px' } }, choice(msg('daw-length'), [1, 2, 4, 8, 16].map(n => [n, msg('count-bars', { count: n })]), x.bars, n => { closeMenu(); act('section.bars', { k, bars: n }); })),
@@ -214,7 +223,7 @@ function drawer() {
   const tr = cur(), go = v => { U.shut = v === U.tab && !U.shut ? U.shut : false; U.tab = v; U.sel = []; paint(); }, own = TABS.includes(U.tab);
   const body = h('div', { class: 'body' + (U.tab === 'notes' ? ' stack' : ''), 'data-scroll': U.tab, style: { '--c': color(U.t), '--tint': tint(color(U.t)) } });
   const e = h('section', { class: 'draw' + (U.shut ? ' shut' : ''), 'aria-label': msg('tabs-editor') }, h('div', { class: 'dtop' },
-    h('h2', { style: { color: `color-mix(in srgb, ${color(U.t)} 78%, #000)` } }, nice(tr.name)), choice(msg('tabs-this-sound'), TABS.map(tabLbl), own ? U.tab : '', go), h('button', { type: 'button', class: 'pl-b pl-q hide-s', 'aria-label': msg('daw-menu-for', { name: nice(tr.name) }), onclick: e => trackMenu(e.currentTarget, U.t) }, icon('more')), h('span', { class: 'sp' }),
+    h('h2', { style: { color: `color-mix(in srgb, ${color(U.t)} 78%, #000)` } }, nice(tr.name)), choice(msg('tabs-this-sound'), TABS.map(tabLbl), own ? U.tab : '', go), h('button', { type: 'button', class: 'pl-b pl-q', 'data-k':'track-menu', 'aria-label': msg('daw-menu-for', { name: nice(tr.name) }), onclick: e => trackMenu(e.currentTarget, U.t) }, icon('more')), h('span', { class: 'sp' }),
     choice(msg('tabs-whole-song'), WHOLE.map(tabLbl), own ? '' : U.tab, go), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': U.shut ? msg('tabs-open-editor') : msg('tabs-close-editor'), 'aria-expanded': String(!U.shut), onclick: () => { U.shut = !U.shut; paint(); } }, icon(U.shut ? 'up' : 'down'))), body);
   /** what is in it, once it has a size: every tab but Notes is modules on one grid (ui/daw-grid.js) */
   e.fill = () => { if (U.shut) return; if (U.tab === 'notes') N.notes(body); else D.lay(body, withPlugs(({ sound, effects, chords, mix, moves, video: X.videoMods })[U.tab](), U.tab)); }; return e;
@@ -457,7 +466,12 @@ const flushSong = () => {
 const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(flushSong, 600); };
 addEventListener('pagehide', flushSong);
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushSong(); });
-const keys = e => { if (e.target.closest('input, select, textarea') || e.defaultPrevented) return; if ((!U.host || U.docked) && N.keys(e)) return e.preventDefault(); const kmAct = KM() ? KM().match(e) : null; if (kmAct === 'transport.toggle' && !e.target.closest('.pl-pop')) { e.preventDefault(); play(); return; } if (kmAct === 'edit.undo') { e.preventDefault(); undo('edit.undo'); return; } if (kmAct === 'edit.redo') { e.preventDefault(); undo('edit.redo'); return; } const cmd = e.metaKey || e.ctrlKey; if (e.key === ' ' && !e.target.closest('.pl-pop')) { e.preventDefault(); play(); } else if (cmd && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(e.shiftKey ? 'edit.redo' : 'edit.undo'); } };
+const keys = e => { if (e.target.closest('input, select, textarea') || e.defaultPrevented) return;
+  if (C.keyOf(e) === 'f8' && !e.target.closest('.pl-pop')) {
+    if (!e.repeat) C.exec('song.tapTempo');
+    return e.preventDefault();
+  }
+  if ((!U.host || U.docked) && N.keys(e)) return e.preventDefault(); const kmAct = KM() ? KM().match(e) : null; if (kmAct === 'transport.toggle' && !e.target.closest('.pl-pop')) { e.preventDefault(); play(); return; } if (kmAct === 'edit.undo') { e.preventDefault(); undo('edit.undo'); return; } if (kmAct === 'edit.redo') { e.preventDefault(); undo('edit.redo'); return; } const cmd = e.metaKey || e.ctrlKey; if (e.key === ' ' && !e.target.closest('.pl-pop')) { e.preventDefault(); play(); } else if (cmd && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(e.shiftKey ? 'edit.redo' : 'edit.undo'); } };
 
 async function openPage() {
   window.S88L10n.onChange(paint);

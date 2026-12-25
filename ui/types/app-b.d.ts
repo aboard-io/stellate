@@ -661,3 +661,18 @@ interface S88AppApi {
     seal(): void;
   };
 }
+
+interface S88AppApi {
+  captureLoop?(): { start:number; length:number; origin:number } | null;
+  capture: {
+    midi(st:number, a:number, b:number, t:number): boolean;
+    latest(): number;
+    recent(t:number): { notes:unknown[]; bpm?:number; first?:number; length?:number } | null;
+    guess(notes:{ms:number; v:number}[]): { bpm:number; first:number };
+    learn(on:boolean): void;
+    pad(): number | 'learn' | null;
+  };
+  printedLane(lane:{ target?:{ track?:number } }): boolean;
+  printSource(s:Song, t:number): Song;
+  printTake?(s:Song, t:number, from:number, to:number): Promise<number | false>;
+}

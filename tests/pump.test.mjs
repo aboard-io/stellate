@@ -71,6 +71,24 @@ ok('it is in the song\'s place wherever playing starts, and round a loop');
 { const p = { DEPTH: 80, ON: 'Hits', EVERY: '1/8', LENGTH: 90, AHEAD: 5 }, o = { kick: true, slot: { key: 1 } }, { g, dry } = gains(p, 4, o), zero = first(dry), got = bottoms(g, 0.2);
   assert.equal(got.length, TIMES.length, 'one dip for each hit: ' + got.map(b => ((b - zero) / RATE).toFixed(3))); let worst = 0; TIMES.forEach((h, i) => { worst = Math.max(worst, Math.abs((got[i] - zero) / RATE - h) * 1000); }); assert.ok(worst < 2.5, 'off the hit by ' + worst + ' ms');
   ok('six hits of another track, six dips, each lowest within ' + worst.toFixed(2) + ' ms of its hit'); const none = gains(p, 2, { kick: true }); assert.ok(none.g.every(v => Math.abs(v - 1) < 1e-6)); ok('with nothing to hear it leaves the sound alone'); }
+// ---- one drum of a kit, and not the others
+{
+  const drum = wave => ({ algo: 11, filter: 0, level: 90, note: 60, ops: [{ type: 'DRUM', wave, level: 100, env: { a: 0, d: 90, s: 0, r: 90 } }] });
+  // the first drum strikes at sixteenths 0 and 8, the second at 4, 10 and 12
+  const strikes = [[0, 8], [4, 10, 12]], hit = (s, n) => ({ s, n, l: 1, v: 120 });
+  const notes = strikes.flatMap((l, n) => l.map(at => hit(at, n)));
+  const kit = { name: 'KIT', mode: 3, level: 100, pan: 0, kit: [drum(0), drum(2), ...Array(6).fill(drum(0))], patterns: [{ name: 'A', len: 16, notes }] };
+  const pad = song([]).tracks[0], heard = [];
+  for (const keyPad of [0, 1]) {
+    const slot = { key: 1, keyPad }, inserts = [pump(P({ DEPTH: 80, ON: 'Hits', EVERY: '1/16', LENGTH: 80, AHEAD: 5 }), slot)];
+    const still = [pump(P({ DEPTH: 0, ON: 'Hits', EVERY: '1/16', LENGTH: 80, AHEAD: 5 }), slot)];
+    const run = inserts => play(inserts, 2, { song: { tracks: [{ ...pad, inserts }, kit] } });
+    const dry = run(still), g = run(inserts).map((v, i) => Math.abs(dry[i]) > 1e-3 ? v / dry[i] : 1), zero = first(dry);
+    heard.push(bottoms(g, 0.2).map(b => Math.round((b - zero) / 6000)));
+  }
+  assert.deepEqual(heard, strikes, 'each hears its own drum');
+  ok('it hears the one drum it was given, and none of the others');
+}
 // ---- no click: the level bends, it never steps
 for (const [what, p] of [['the fastest', { DEPTH: 100, EVERY: '1/32', LENGTH: 5, AHEAD: 1, BEND: -100 }], ['the slowest bend', { DEPTH: 100, EVERY: '1/16', LENGTH: 100, AHEAD: 1, BEND: 100 }]]) for (const bpm of [120, 240]) {
   const { g, dry } = gains(p, 2, { bpm }), zero = first(dry); let most = 0; for (let i = zero + 500; i < g.length; ++i) most = Math.max(most, Math.abs(g[i] - g[i - 1])); assert.ok(most < 0.036, what + ' moves ' + most + ' in a sample'); if (bpm === 240) ok(`${what} settings: never more than ${(most * 100).toFixed(1)}% in a sample`); }

@@ -245,7 +245,7 @@ function tick() {
   const list = lanes();
   if (!list.length || !AA.sdk) return;
   for (const lane of list) {
-    if (!lane || !lane.on || !lane.points || !lane.points.length) continue;
+    if (!lane || !lane.on || !lane.points || !lane.points.length || A.printedLane(lane)) continue;
     const v = evalAt(lane, bar);
     if (v == null) continue;
     if (lane.mode === 'offset') {

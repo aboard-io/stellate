@@ -374,6 +374,8 @@
     "blocks.js",
     "limits.js",
     "mpe.js",
+    "capture.js",
+    "freeze.js",
     "midi-knobs.js",
     "budget.js",
     "cube.js",

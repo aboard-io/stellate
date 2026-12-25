@@ -1,0 +1,376 @@
+// Played notes live here only. The first document operation is Keep.
+(function () {
+'use strict';
+const M = window.S88, A = window.S88App, C = window.S88C, H = window.S88Host;
+const D = window.S88Doc, E = window.S88Edits, O = window.S88Ops;
+let memory = [];
+const held = new Set(), pedal = new Set(), expression = new Map();
+const limit = 300000;
+let taps = [], run = 0, pad = null;
+const tempo = ms => H.clamp(Math.round(60000 / ms), 20, 300);
+function tap() {
+  const s = M.song;
+  if (!s) return;
+  const now = H.now(), gap = now - taps.at(-1);
+  const period = (taps.at(-1) - taps[0]) / (taps.length - 1);
+  // 300 BPM is 200 ms; anything faster is a double-hit, not a beat.
+  if (gap < 195) return;
+  if (!taps.length || gap > 3100 || gap > 1.55 * period || gap < .6 * period) {
+    taps = [now]; ++run; return;
+  }
+  taps.push(now);
+  if (taps.length > 9) taps.shift();
+  const bpm = tempo((now - taps[0]) / (taps.length - 1));
+  const points = s.tempo || [];
+  const here = M.tempoMap(s)?.bpm(M.heardSteps()) || s.bpm;
+  if (bpm === s.bpm && (!points.length || Math.round(here) === bpm)) return;
+  const ops = [O.set(['bpm'],bpm)];
+  if (points.length) ops.push(O.set(['tempo'],points.map(p =>
+    ({ ...p, bpm:H.clamp(p.bpm * bpm / here,20,300) }))));
+  if (A.playing()) M.tappedBpm = bpm;
+  D.dispatch(ops, { label:'Tap tempo', merge:'tap-' + run });
+  M.flush();
+}
+function expire(list, now) {
+  const oldest = now - limit;
+  let cut = Math.max(0, list.length - 16384);
+  while (cut < list.length && list[cut].ms < oldest) ++cut;
+  if (!cut) return;
+  for (let i = 0; i < cut; ++i) held.delete(list[i]);
+  list.splice(0, cut);
+}
+function flushExpr(n) {
+  if (!n.xl) return;
+  for (const [k, pt] of Object.entries(n.xl)) {
+    const line = n.x[k];
+    if (!line || line[line.length - 2] === pt[0]) continue;
+    if (line.length >= 256) { line[line.length - 2] = pt[0]; line[line.length - 1] = pt[1]; }
+    else line.push(pt[0], pt[1]);
+  }
+}
+function finish(n, rv = 64) {
+  n.end = H.now();
+  n.off = M.heardSteps();
+  n.rv = rv;
+  flushExpr(n);
+  held.delete(n);
+}
+function key(t, key, v, zones, ch = 0, route = ch, rv = 64) {
+  const song = M.song;
+  if (!song) return;
+  const now = H.now();
+  for (const n of held) {
+    if (n.ch !== ch || n.key !== key || (!ch && t !== n.input)) continue;
+    if (!v && n.pedal && (pedal.has(ch) || pedal.has(route))) {
+      n.released = true; n.rv = rv;
+    } else finish(n, rv);
+  }
+  if (!v) return;
+  let targets = [{ t }];
+  const studio = ch && window.S88Hosts?.at(song,t)?.kind === 'studio';
+  if (!studio && zones && song.zones?.length) {
+    targets = song.zones.filter(z => (!z.ch || z.ch === (route || 1)) &&
+      key >= (z.lo ?? 0) && key <= (z.hi ?? 127) &&
+      v >= (z.vlo ?? 1) && v <= (z.vhi ?? 127));
+  } else if (!studio && ch) {
+    const matches = song.tracks.flatMap((tr,i) => tr.midiCh === route ? [{ t:i }] : []);
+    if (matches.length) targets = matches;
+  }
+  const used = new Set();
+  for (const z of targets) {
+    const tr = song.tracks[z.t];
+    if (!tr || tr.mode === 4) continue;
+    const pitch = tr.mode === 3 ? M.padOfKey(tr, key, z.lo) : H.clamp(key + (z.tr || 0), 0, 127);
+    const id = z.t + '/' + pitch;
+    if (used.has(id)) continue;
+    used.add(id);
+    const list = memory[z.t] ||= [], loop = A.captureLoop?.();
+    const n = { key, input:t, pitch, ch, route, v, ms:now, pedal:z.pedal !== 0,
+      playing:A.playing(), at:M.heardSteps(), loop, x:{}, xs:{}, xc:{}, xl:{} };
+    for (const [k,value] of Object.entries(expression.get(ch) || {})) n.x[k] = [0,value];
+    list.push(n); held.add(n); expire(list, now);
+    if (held.size > 64) for (const h of held) if (h.ms < now - limit) held.delete(h);
+  }
+}
+M.playedKey = key;
+function midi(st, a, b, t) {
+  const kind = st & 240, ch = 1 + (st & 15), m = A.mpe;
+  const route = ch > 1 && ch <= m.lower + 1 ? 1 : ch < 16 && ch >= 16 - m.upper ? 16 : ch;
+  if (kind === 144 || kind === 128) {
+    const v = kind === 144 ? b : 0, id = ch * 128 + a;
+    if (pad === 'learn' && v) { pad = id; taps = []; return true; }
+    if (pad === id) { if (v) C.exec('song.tapTempo'); return true; }
+    key(t,a,v,true,ch,route,kind === 128 ? b : 64);
+  } else if (kind === 176 && a === 64) {
+    if (b >= 64) pedal.add(ch);
+    else {
+      pedal.delete(ch);
+      for (const n of held) if (n.released && !pedal.has(n.route) && !pedal.has(n.ch)) finish(n,n.rv);
+    }
+  } else {
+    const k = kind === 224 ? 'b' : kind === 208 ? 'p' : kind === 176 && a === 74 ? 'y' : '';
+    if (!k) return false;
+    const range = route === ch ? m.masterBend : m.bend;
+    const value = k === 'b' ? ((b * 128 + a) - 8192) * range / 8192 : k === 'p' ? a : b;
+    expression.set(ch, { ...expression.get(ch), [k]:value });
+    const now = H.now();
+    for (const n of held) if (ch === n.ch || ch === n.route) {
+      const dt = now - n.ms, line = n.x[k] ||= [0, k === 'y' ? 64 : 0];
+      n.xl[k] = [dt, value];
+      const stride = n.xs[k] || 1, count = (n.xc[k] = (n.xc[k] || 0) + 1);
+      if (count % stride) continue;
+      if (line.length >= 256) {
+        const sparse = line.filter((_,i) => i % 4 < 2);
+        line.splice(0,line.length,...sparse);
+        n.xs[k] = stride * 2;
+      }
+      line.push(dt,value);
+    }
+  }
+  return false;
+}
+
+// Simultaneous fingers count once. Score candidate tempos by pairwise beat
+// alignment, then fit the phase to the strongest cluster of attacks.
+function guess(notes) {
+  const fallback = M.song?.bpm || 120;
+  if (!notes.length) return { bpm:fallback, first:0 };
+  const hits = [];
+  for (const n of notes) {
+    const prev = hits.at(-1);
+    if (prev && n.ms - prev.t0 < 45) { prev.w += n.v; continue; }
+    hits.push({ ms:n.ms, t0:n.ms, v:n.v, w:n.v });
+  }
+  if (hits.length < 2) return { bpm:fallback, first:0 };
+  const sample = hits.slice(-64), start = hits[0].ms;
+  let bestBpm = fallback, bestScore = 0;
+  for (let bpm = 55; bpm <= 195; ++bpm) {
+    const beat = 60000 / bpm, sigma = H.clamp(beat * .06, 16, 30);
+    const inv2s2 = -.5 / (sigma * sigma);
+    const prior = Math.exp(-.5 * Math.pow(Math.log2(bpm / 115) / .78, 2));
+    let score = 0;
+    for (let i = 0; i < sample.length; ++i) {
+      for (let j = i + 1; j < sample.length; ++j) {
+        const dt = sample[j].ms - sample[i].ms;
+        if (dt > 4.2 * beat || dt > 4800) break;
+        const q = Math.round((dt / beat) * 4);
+        if (q < 1 || q > 16) continue;
+        const err = dt - (q / 4) * beat, g = Math.exp(err * err * inv2s2);
+        const mod = q % 4;
+        const kw = mod === 0 ? [0,1.8,1.3,.85,.9][q / 4]
+          : mod === 2 ? (q <= 6 ? .32 : .18) : (q <= 4 ? .1 : .04);
+        score += Math.sqrt(sample[i].w * sample[j].w) * g * kw;
+      }
+    }
+    const span = Math.max(1, (sample.at(-1).ms - sample[0].ms) / beat);
+    const total = (score / Math.sqrt(span)) * prior;
+    if (total > bestScore) { bestScore = total; bestBpm = bpm; }
+  }
+  const beat = 60000 / bestBpm;
+  let best = -1, phase = 0;
+  for (const hit of hits.slice(0,24)) {
+    let score = 0;
+    for (const n of hits) {
+      const d = (n.ms - hit.ms) / beat;
+      score += n.w * Math.max(0,1 - 6 * Math.abs(d - Math.round(d)));
+    }
+    if (score > best) { best = score; phase = ((hit.ms - start) % beat + beat) % beat; }
+  }
+  return { bpm:bestBpm, first:phase < 50 || beat - phase < 50 ? 0 : Math.round(phase) };
+}
+const REST = 8000; // ms
+const sameLoop = (a,b) => a === b || (!!a && !!b && a.start === b.start && a.length === b.length && a.origin === b.origin);
+function loopDurationMs(s, loop, length) {
+  if (!loop) {
+    const secs = M.tempoMap(s)?.secs;
+    if (secs > 0) return secs * 1000;
+  }
+  return length * 15000 / (s?.bpm || 120);
+}
+/** The track that was played last, or -1. */
+function latest() {
+  let t = -1, ms = -Infinity;
+  memory.forEach((list,i) => {
+    const tr = M.song?.tracks[i];
+    if (!tr || tr.mode === 4) return;
+    const n = list && list.at(-1);
+    if (n && n.ms > ms && recent(i)) { t = i; ms = n.ms; }
+  });
+  return t;
+}
+function recent(t) {
+  const list = memory[t] || [];
+  expire(list,H.now());
+  const last = list.at(-1);
+  if (!last) return null;
+  let i = list.length - 1;
+  // (a phrase played while the song is stopped begins after a long rest)
+  const joined = j => last.playing || list[j].ms - (list[j-1].end ?? list[j].ms) < REST;
+  while (i && list[i-1].playing === last.playing && joined(i) &&
+    (!last.playing || sameLoop(list[i-1].loop,last.loop))) i--;
+  let notes = list.slice(i);
+  if (!last.playing) return { notes, ...guess(notes) };
+  const length = Math.max(16, last.loop?.length || E.songBars(M.song) * 16);
+  const loopMs = loopDurationMs(M.song, last.loop, length);
+  const pass = n => Math.floor((n.at - (n.loop?.origin || 0)) / length);
+  const wraps = (dtMs, dAt) => {
+    if (dAt < 0) return 1;
+    if (last.loop || dtMs <= loopMs * .75) return 0;
+    const est = (dtMs / loopMs) * length;
+    return est - dAt > length * .5 ? Math.max(1, Math.round((est - dAt) / length)) : 0;
+  };
+  let wrap = 0;
+  const passes = notes.map((n,j) => {
+    if (j && pass(n) === pass(notes[j-1])) wrap += wraps(n.ms - notes[j-1].ms, n.at - notes[j-1].at);
+    return pass(n) + wrap;
+  });
+  const nowAt = M.heardSteps();
+  const curWrap = A.playing() && pass({ ...last, at:nowAt }) === pass(last)
+    ? wraps(H.now() - last.ms, nowAt - last.at) : 0;
+  const current = A.playing() ? pass({ ...last, at:nowAt }) + wrap + curWrap : passes.at(-1);
+  const full = Math.max(...passes.filter(p => p < current));
+  const keep = Number.isFinite(full) ? full : passes.at(-1);
+  notes = notes.filter((_,j) => passes[j] === keep);
+  return { notes, length, bpm:undefined, first:undefined };
+}
+function placed(q, bpm, bar, first) {
+  const speed = bpm / 15000, now = H.now(), live = A.playing(), nowAt = M.heardSteps();
+  return q.notes.map(n => {
+    const elapsed = (n.end ?? now) - n.ms;
+    let at = bar * 16 + (n.ms - q.notes[0].ms - first) * speed + (first ? 16 : 0);
+    let duration = elapsed * speed;
+    if (n.playing) {
+      at = (n.loop?.start || 0) + ((n.at - (n.loop?.origin || 0)) % q.length + q.length) % q.length;
+      if (n.off != null || live) {
+        let span = (n.off ?? nowAt) - n.at;
+        if (span <= 0 && elapsed > 0 && !n.loop) span = ((span % q.length) + q.length) % q.length;
+        if (span > 0) duration = span;
+      }
+    }
+    return { n, at, duration, rate:elapsed > 0 ? duration / elapsed : speed };
+  });
+}
+function writeNote({ n, at, duration, rate }, start, div, len) {
+  const step = Math.max(0, (at - start) / div);
+  let s = Math.floor(step), o = Math.round((step - s) * 100);
+  if (o >= 100) { if (s + 1 < len) { ++s; o = 0; } else o = 99; }
+  s = H.clamp(s, 0, Math.max(0, len - 1));
+  const note = { s, o, n:n.pitch, v:n.v, rv:n.rv ?? 64, l:H.clamp(duration / div, .01, 256) };
+  for (const [k, raw] of Object.entries(n.x)) {
+    const line = raw.slice(), last = n.xl?.[k];
+    if (last && line[line.length - 2] !== last[0]) {
+      if (line.length >= 256) { line[line.length - 2] = last[0]; line[line.length - 1] = last[1]; }
+      else line.push(last[0], last[1]);
+    }
+    note.x ||= {};
+    note.x[k] = line.map((v,i) => i % 2 ? v : Math.min(1023,v * rate / div));
+  }
+  return note;
+}
+// Make a separate pattern for each passage. A short pattern which used
+// to repeat must still play all its old notes after it is lengthened.
+function insert(s, t, notes) {
+  const tr = s.tracks[t], div = [2,1,.5,4/3,2/3][tr.div ?? 1];
+  const patterns = tr.patterns.slice(), scenes = s.scenes.slice(), sections = [];
+  const uses = new Map();
+  for (const sec of s.sections) uses.set(sec.scene, (uses.get(sec.scene) || 0) + 1);
+  let start = 0;
+  const part = (sec,bars,tpl = null) => {
+    const end = start + bars * 16;
+    const here = notes.filter(n => n.at >= start && n.at < end);
+    if (!here.length) { if (!tpl) sections.push(sec); }
+    else if (bars * 16 / div > 256) {
+      const size = Math.floor(16 * div);
+      for (let left = bars; left > 0; left -= size) {
+        const n = Math.min(left,size);
+        part({ ...sec,bars:n,repeat:1 }, n, tpl);
+      }
+      return;
+    } else {
+      const scIdx = tpl ? -1 : scenes.findIndex(x => x.id === sec.scene);
+      const sc = tpl || scenes[scIdx], pats = sc.pats.slice();
+      const p = patterns[pats[t]] || M.newPattern('A'), len = Math.round(bars * 16 / div);
+      const added = here.map(n => writeNote(n,start,div,len));
+      for (let i = 0; i < len; i += p.len) {
+        for (const x of p.notes) if (i + x.s < len) added.push({ ...x, s:i+x.s });
+      }
+      while (pats.length <= t) pats.push(-1);
+      pats[t] = patterns.length;
+      const lanes = (p.lanes || []).map(l => ({ ...l, steps:l.steps || p.len }));
+      patterns.push({ ...p, len, lanes, notes:added.sort((a,b) => a.s-b.s) });
+      let id = sc.id;
+      if (!tpl && scenes.length >= 64 && uses.get(sc.id) === 1 && sec.bars * (sec.repeat || 1) === bars) {
+        scenes[scIdx] = { ...sc, pats };
+      } else {
+        id = E.newSceneId({ ...s,scenes });
+        scenes.push({ ...sc, id, pats });
+      }
+      const out = sec.repeat > 1 ? { ...sec, scene:id, bars, repeat:1 } : { ...sec, scene:id };
+      sections.push(out);
+    }
+    start = end;
+  };
+  for (const sec of s.sections) part(sec,sec.bars * (sec.repeat || 1));
+  const end = Math.max(...notes.map(x => x.at + x.duration));
+  if (start < end && notes.some(n => n.at >= start)) {
+    const bars = Math.max(1,Math.ceil((end - start)/16));
+    const tpl = { id:'', name:'Capture', pats:Array(s.tracks.length).fill(-1) };
+    part({ scene:'', bars }, bars, tpl);
+  }
+  if (patterns.length > 64 || scenes.length > 64 || sections.length > 512 ||
+      patterns.some(p => p.notes.length > 4096)) return false;
+  return [O.set(['tracks',t,'patterns'],patterns), O.set(['scenes'],scenes), O.set(['sections'],sections)];
+}
+function capture(c,a) {
+  const t = a.t ?? (latest() < 0 ? c.t : latest()), q = recent(t);
+  if (!q || !c.s.tracks[t] || c.s.tracks[t].mode === 4) return false;
+  if (a.tempo && !['use','keep','half','double'].includes(a.tempo)) return false;
+  if (a.bar != null && (a.bar < 0 || a.bar > E.songBars(c.s))) return false;
+  if (q.bpm && !a.tempo) return { bpm:q.bpm, first:q.first };
+  const use = q.bpm && a.tempo !== 'keep';
+  const scale = a.tempo === 'half' ? .5 : a.tempo === 'double' ? 2 : 1;
+  const bpm = use ? H.clamp(q.bpm * scale,20,300) : c.s.bpm;
+  const bar = a.bar ?? E.sectionStart(c.s,A.U.arrange.at || 0);
+  const ops = insert(c.s,t,placed(q,bpm,bar,use ? q.first : 0));
+  if (!ops) return false;
+  if (bpm !== c.s.bpm) ops.push(O.set(['bpm'],bpm));
+  return ops;
+}
+A.capture = { midi, recent, latest, guess, learn:on => { pad = on ? 'learn' : null; }, pad:() => pad };
+D.listeners.push((why,ops) => {
+  if (why === 'load' || ops.some(x => !x.path.length)) {
+    delete M.tappedBpm;
+    memory = []; held.clear(); expression.clear(); pedal.clear(); taps = [];
+    return;
+  }
+  if (why === 'undo' || why === 'redo') {
+    taps = [];
+    if (M.tappedBpm && ops.some(x => x.path[0] === 'bpm')) M.tappedBpm = M.song.bpm;
+  }
+  if (M.tappedBpm !== M.song.bpm) delete M.tappedBpm;
+  // Keep unrecorded playing with its track when another row is added,
+  // moved or bounced. No note buffer goes into the history.
+  for (const op of ops) {
+    if (op.path.length !== 1 || op.path[0] !== 'tracks') continue;
+    if (op.op === 'set') { memory = []; held.clear(); continue; }
+    const last = op.op === 'move' ? Math.max(op.at,op.to) : op.at;
+    while (memory.length < last + op.n) memory.push([]);
+    const removed = memory.splice(op.at,op.n);
+    if (op.op === 'move') memory.splice(op.to,0,...removed);
+    else {
+      for (const list of removed) for (const n of list || []) held.delete(n);
+      memory.splice(op.at,0,...op.items.map(() => []));
+    }
+  }
+});
+C.defs('song', [
+  { id:'song.tapTempo', args:{}, label:'Tap tempo', keys:['f8'], scope:'global', icon:'tempo', writes:['bpm','tempo'],
+    tip:'Tap once on each beat. Two taps set the tempo.', run:tap }
+]);
+C.defs('track', [
+  { id:'track.capture', args:{ t:'int?', tempo:'str?', bar:'int?' },
+    label:'Keep what I just played', icon:'rec', writes:['tracks','sections','scenes','bpm'],
+    tip:'Keep recent notes. When stopped, choose the suggested tempo or keep the song tempo.',
+    run:capture }
+]);
+})();

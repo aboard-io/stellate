@@ -12,6 +12,10 @@
    "about": "These keys work wherever you are.",
    "keys": [
     [
+     "F8",
+     "Tap once on each beat to set the tempo."
+    ],
+    [
      "Space",
      "Plays the song, or stops it."
     ],

@@ -52,6 +52,8 @@ Table: Commands on this page
 | [`track.addPreset`](#track-addpreset) | Adds a track that plays a sound or a drum kit from the library. |
 | [`track.autoMode`](#track-automode) | Keeps a word for how the track's fader would write automation. |
 | [`track.auxOut`](#track-auxout) | Chooses where an aux output of a track's rack goes: with the rack's main output, or to a group of its own. |
+| [`track.bounceInPlace`](#track-bounceinplace) | Put the sound on a new audio track beside the original. |
+| [`track.capture`](#track-capture) | Keep the notes played on this track in the last five minutes. |
 | [`track.clock`](#track-clock) | Chooses what the patterns of the selected track do when a new section starts. |
 | [`track.dac`](#track-dac) | Chooses the output converter of the selected track, which colors its sound. |
 | [`track.div`](#track-div) | Sets how long each step of the selected track is. |
@@ -61,6 +63,7 @@ Table: Commands on this page
 | [`track.eqCut`](#track-eqcut) | Sets the low cut of a track, which removes the sound below a frequency. |
 | [`track.eqOn`](#track-eqon) | Turns the EQ of a track on or off. |
 | [`track.follow`](#track-follow) | Chooses how the notes of a track follow the chord track of the song. |
+| [`track.freeze`](#track-freeze) | Render a track with its inserts and EQ. |
 | [`track.groove`](#track-groove) | Makes the selected track play late or early against the others. |
 | [`track.human`](#track-human) | Sets how loosely the selected track plays: each note is a little off in time and in level. |
 | [`track.knob`](#track-knob) | Sets a knob of the instrument on a track, when the instrument is a studio or a rack. |
@@ -94,6 +97,7 @@ Table: Commands on this page
 | [`track.solo`](#track-solo) | Solos a track, or stops soloing it. |
 | [`track.studio`](#track-studio) | Gives a track a studio as its instrument, such as the Drone Lab. |
 | [`track.tuning`](#track-tuning) | Gives the selected track a tuning of its own, or lets it use the tuning of the song. |
+| [`track.unfreeze`](#track-unfreeze) | Return to the original notes, clips and effects. |
 | [`track.vca`](#track-vca) | Makes the level of a track follow the VCA fader of a group. |
 | [`track.width`](#track-width) | Sets how wide a track is between left and right. |
 | [`track.word`](#track-word) | Sets which word of the lyric the track sings next. |
@@ -1128,6 +1132,46 @@ song.tracks[1].auxOut: added [1,0,0,0]
 
 See also: [`track.out`](cmd-track.md#track-out), [`group.add`](cmd-track.md#group-add), [Modular racks](../racks.md).
 
+## track.bounceInPlace
+
+```text
+track.bounceInPlace [t=WHOLE] [from=WHOLE] [to=WHOLE]
+```
+
+Put the sound on a new audio track beside the original. Mute the original track. Without a range, take the whole song.
+
+Table: Arguments of track.bounceInPlace
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. |
+| `from` | whole number | No |  |  | First bar, counting from 1. |
+| `to` | whole number | No |  |  | Last bar to include, counting from 1. |
+
+This command has no example here. Rendering needs the open song and its recordings.
+
+See also: [`track.freeze`](cmd-track.md#track-freeze), [`track.unfreeze`](cmd-track.md#track-unfreeze).
+
+## track.capture
+
+```text
+track.capture [t=WHOLE] [tempo=TEXT] [bar=WHOLE]
+```
+
+Keep the notes played on this track in the last five minutes. While stopped, leave out `tempo` to get the suggested beats per minute and the first beat in milliseconds.
+
+Table: Arguments of track.capture
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. |
+| `tempo` | string | No |  |  | Use "use", "half" or "double" for the suggested tempo, or "keep" to stay at the song tempo. |
+| `bar` | whole number | No |  |  | Where to start when stopped, counting from 0. Without it, the chosen part. |
+
+This command has no example here. Play some notes on the page first.
+
+See also: [MIDI](../midi.md), [`song.tapTempo`](cmd-song.md#song-taptempo).
+
 ## track.clock
 
 ```text
@@ -1369,6 +1413,24 @@ song.tracks[1].follow: was "DEGREE", now "CHORD TONES"
 ```
 
 See also: [`track.snap`](cmd-track.md#track-snap), [`chords`](lib-classics.md#chords).
+
+## track.freeze
+
+```text
+track.freeze [t=WHOLE]
+```
+
+Render a track with its inserts and EQ. A take plays in its place. The fader, pan and sends still work. Run again to bring an old take up to date.
+
+Table: Arguments of track.freeze
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. |
+
+This command has no example here. Rendering needs the open song and its recordings.
+
+See also: [`track.unfreeze`](cmd-track.md#track-unfreeze), [`track.bounceInPlace`](cmd-track.md#track-bounceinplace).
 
 ## track.groove
 
@@ -2244,6 +2306,24 @@ song.tracks[3].tuning: added a map
 ```
 
 See also: [`tuning.set`](cmd-track.md#tuning-set), [`song.tuning`](cmd-song.md#song-tuning), [Tunings and scales](../tunings.md).
+
+## track.unfreeze
+
+```text
+track.unfreeze [t=WHOLE]
+```
+
+Return to the original notes, clips and effects. Keep changes made to the mix.
+
+Table: Arguments of track.unfreeze
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. |
+
+This command has no example here. It needs a frozen track.
+
+See also: [`track.freeze`](cmd-track.md#track-freeze).
 
 ## track.vca
 

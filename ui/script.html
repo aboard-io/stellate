@@ -14,6 +14,7 @@ if (/[?&]sound/.test(location.search)) delete document.body.dataset.script; // (
   const man = built || await (await fetch('os/packages.json')).json();
   const files = built ? built.os : man.packages.filter(p => !p.bootstrap && !p.lazy).flatMap(p => p.files.map(f => p.dir === '..' ? f : 'os/' + p.dir + '/' + f));
   await Promise.all(files.map(load));
+  await Promise.all(['export-core.js','song-automation.js','export-page.js'].map(load));
   await window.S88App.ready();
   window.S88ScriptReady = true;
 })().catch(e => { window.S88ScriptError = String(e && e.message || e); console.error(e); });

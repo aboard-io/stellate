@@ -16,7 +16,7 @@ To start with an empty song:
 3. Click **Song** in the bar.
    The song fills the window. Its one part, Verse, is 8 bars long.
 4. Turn the wheel of the mouse back, or pinch on the trackpad, until you see all four tracks.
-5. Click the tempo in the bar.
+5. Click the arrow beside the tempo in the bar.
 6. Drag **Tempo** to 118.
 7. Click the key in the bar.
 8. Choose A and **Minor** in the menu.

@@ -63,7 +63,7 @@ To change the meter:
 
 To set the swing:
 
-1. Click the tempo in the bar, such as 104 bpm.
+1. Click the arrow beside the tempo in the bar, such as 104 bpm.
    A menu opens.
 2. Drag **Swing** to the right.
    Every second sixteenth comes later.

@@ -194,6 +194,7 @@ const pathOf = q => q.path || (p => (p.track != null ? ['tracks', p.track] : [])
 /** the studio on track T, whose parts take their settings from the song */
 const studioOn = q => { const p = q.index != null && M.PARAMS[q.index], tr = p && p.track != null && S().tracks[p.track]; return !!(tr && tr.host && tr.host.id !== 'rack'); };
 function run(bar) { const ops = []; for (const l of lanes()) { if (!l || l.on === 0 || l.on === false || !l.target) continue; const v = AU.eval(l, bar); if (v == null) continue;
+  if (A.printedLane(l)) continue;
   if (String(l.target.param).startsWith('host:')) { knobRun(l, v); continue; } const q = AU.goes(S(), l); if (!q) continue;
   const path = pathOf(q), id = path.join('.'), x = Math.round((q.lo + v * (q.hi - q.lo)) * q.half) / q.half; if (sent.get(id) === x) continue; const was = O.get(S(), path); if (!hand.has(id)) hand.set(id, [path, was]); sent.set(id, x);
   if (q.path || studioOn(q)) { if (was !== x) ops.push(O.set(path, x)); } else M.ramp(q.index, x, 'JUMP'); } if (ops.length) A.editBy(ops, 'LANES', null, { played: true }); }

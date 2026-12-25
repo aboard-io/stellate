@@ -15,6 +15,45 @@
   "k": "The send effect: 0 is A, 1 is B and 2 is C."
  },
  "commands": {
+  "track.capture": {
+   "about": "Keep the notes played on this track in the last five minutes. While stopped, leave out `tempo` to get the suggested beats per minute and the first beat in milliseconds.",
+   "args": {
+    "tempo": "Use \"use\", \"half\" or \"double\" for the suggested tempo, or \"keep\" to stay at the song tempo.",
+    "bar": "Where to start when stopped, counting from 0. Without it, the chosen part."
+   },
+   "why": "Play some notes on the page first.",
+   "see": [
+    "midi",
+    "song.tapTempo"
+   ]
+  },
+  "track.freeze": {
+   "about": "Render a track with its inserts and EQ. A take plays in its place. The fader, pan and sends still work. Run again to bring an old take up to date.",
+   "why": "Rendering needs the open song and its recordings.",
+   "see": [
+    "track.unfreeze",
+    "track.bounceInPlace"
+   ]
+  },
+  "track.unfreeze": {
+   "about": "Return to the original notes, clips and effects. Keep changes made to the mix.",
+   "why": "It needs a frozen track.",
+   "see": [
+    "track.freeze"
+   ]
+  },
+  "track.bounceInPlace": {
+   "about": "Put the sound on a new audio track beside the original. Mute the original track. Without a range, take the whole song.",
+   "args": {
+    "from": "First bar, counting from 1.",
+    "to": "Last bar to include, counting from 1."
+   },
+   "why": "Rendering needs the open song and its recordings.",
+   "see": [
+    "track.freeze",
+    "track.unfreeze"
+   ]
+  },
   "group.add": {
    "about": "Adds a group: a mixer strip that several tracks go through on their way to the master. Its name is SUB 1, SUB 2 and so on, and its level is 80.",
    "changes": "the song's list of groups. No track goes to the group until `track.out` sends it there",

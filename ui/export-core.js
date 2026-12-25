@@ -167,7 +167,7 @@ async function openEngine(factory, roms, rate) {
  * the bars. tail: seconds after the last bar at most, 0 for none (it ends sooner once 0.5 s is under -90 dB).
  * auto: the Studio's automation, [[step, command, ...arguments]] in order
  * @typedef {{song:any, name?:string, media?:any[], samples?:any[], rate:number, format:string, dither?:boolean, bext?:boolean|any, times:ArrayLike<number>, from:number, to:number,
- *   tail?:number, mix?:boolean, stems?:boolean, stemsThroughMaster?:boolean, midi?:''|'played'|'written', musicxml?:''|'played'|'written', split?:boolean, grown?:any, pdc?:boolean, auto?:any[][], meter?:{num:number, den:number}}} ExportJob */
+ *   printTrack?:number, outputs?:{parts?:number[],group?:number}, tail?:number, mix?:boolean, stems?:boolean, stemsThroughMaster?:boolean, midi?:''|'played'|'written', musicxml?:''|'played'|'written', split?:boolean, grown?:any, pdc?:boolean, auto?:any[][], meter?:{num:number, den:number}}} ExportJob */
 
 /** a file being written: bytes gathered into Blobs as it goes, so a long one need not sit in memory */
 class Writer {
@@ -207,6 +207,21 @@ function load(eng, job) {
 async function render(eng, job, io = {}) {
   load(eng, job);
   const rate = eng.rate, song = job.song, name = safe(job.name || song.name), times = job.times, secs = times[job.to] - times[job.from], stopAt = Math.round(secs * rate);
+  const single = job.printTrack;
+  const outputs = single == null ? null : eng.openStems();
+  const slots = job.outputs?.parts ?? [job.outputs?.group != null ?
+    outputs.tracks + job.outputs.group : single];
+  // A studio may divide its voices among several tracks.
+  const combined = [new Float32Array(BLOCK),new Float32Array(BLOCK)];
+  const print = (/** @type {number} */ n) => {
+    if (slots.length === 1) return eng.stem(slots[0],n);
+    for (const ch of combined) ch.fill(0);
+    for (const k of slots) {
+      const pair = eng.stem(k,n);
+      for (let c = 0; c < 2; ++c) for (let i = 0; i < n; ++i) combined[c][i] += pair[c][i];
+    }
+    return combined;
+  };
   const throughMaster = !!(job.stems && job.stemsThroughMaster);
   const lay = job.stems && !throughMaster ? eng.openStems() : null, dither = job.dither !== false, w = new Map(), evs = /** @type {{t:number, frame:number, b:number[]}[]} */ ([]);
   const bextFor = desc => job.bext ? { ...(typeof job.bext === 'object' ? job.bext : {}), description: desc, originator: 'STELLATE 88' } : null;
@@ -228,14 +243,16 @@ async function render(eng, job, io = {}) {
   const mixB = big(), stemB = labels.map(big), preB = big(), restB = big();
   let mixN = 0, stemN = 0;
   // `late` samples of the mix and `pdc` of the stems go before the first that counts
-  let mixSkip = late, stemSkip = pdc, quiet = 0;
+  let mixSkip = single == null ? late : pdc, stemSkip = pdc, quiet = 0;
   const flushMix = () => { if (mixN && mixW) mixW.add(mixB[0].slice(0, mixN), mixB[1].slice(0, mixN)); mixN = 0; };
   const flushStems = () => { if (stemN) { labels.forEach((l, i) => w.get(l).add(stemB[i][0].slice(0, stemN), stemB[i][1].slice(0, stemN))); if (pre && rest) { pre.add(preB[0].slice(0, stemN), preB[1].slice(0, stemN)); rest.add(restB[0].slice(0, stemN), restB[1].slice(0, stemN)); } } stemN = 0; };
   // one block, up to n frames; returns its peak
   const block = (/** @type {number} */ n, /** @type {number} */ done, /** @type {number} */ endMix, /** @type {number} */ endStem) => {
-    const o = eng.process(n); let pk = 0;
+    const mix = eng.process(n);
+    const o = single == null ? mix : print(n);
+    let pk = 0;
     for (let c = 0; c < 2; ++c) for (let i = 0; i < n; ++i) { const a = Math.abs(o[c][i]); if (a > pk) pk = a; }
-    { let a = Math.min(mixSkip, n); mixSkip -= a; const e = Math.min(n, endMix - (done - late)); // (frame i of this block is frame done - late + i of the file)
+    { let a = Math.min(mixSkip, n); mixSkip -= a; const e = Math.min(n, endMix - (done - (single == null ? late : pdc))); // (frame i of this block is frame done - late + i of the file)
       while (a < e) { const m = Math.min(e - a, SIZE - mixN); mixB[0].set(o[0].subarray(a, a + m), mixN); mixB[1].set(o[1].subarray(a, a + m), mixN); mixN += m; a += m; if (mixN === SIZE) flushMix(); } }
     if (lay) {
       let a = Math.min(stemSkip, n); stemSkip -= a; const e = Math.min(n, endStem - (done - pdc)), src = labels.map(l => eng.stem(l.k, n)), all = eng.stem(lay.tracks + lay.groups + lay.sends, n);
@@ -276,7 +293,7 @@ async function render(eng, job, io = {}) {
     const left = (stopped ? most + more : stopAt) - done, n = Math.min(BLOCK, stopped && !tail ? stopAt + more - done : left);
     const pk = block(n, done, tail ? most : stopAt, tail ? most : stopAt);
     done += n;
-    if (stopped && tail) { quiet = pk < 3.2e-5 ? quiet + n : 0; if (quiet >= rate / 2 + more) { end = Math.max(stopAt, done - more); break; } }
+    if (stopped && tail) { quiet = pk < 3.2e-5 ? quiet + n : 0; if (quiet >= (single == null ? rate / 2 : rate * 3) + more) { end = Math.max(stopAt, done - more); break; } }
     if (!await chores()) return null;
   }
   flushMix(); flushStems();

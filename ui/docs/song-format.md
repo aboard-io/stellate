@@ -280,6 +280,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `freeze` | object | none | The rendered take. Its `media` is the take number. A `stale` value of 1 means the song has changed since it was made. |
 | `name` | text, up to 24 characters | required | The name of the track |
 | `color` | RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK | `RED` | The colour of the track |
 | `mode` | 0, 1, 3, 4 | required | How the track plays: 0 POLY, 1 MONO, 3 DRUMS, 4 AUDIO |
