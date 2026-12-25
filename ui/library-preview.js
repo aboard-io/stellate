@@ -118,8 +118,231 @@ function genre(n, data, msg, nice = root.S88Settings?.nice || String) {
   return { name: n.name, about: n.note, parts, facts };
 }
 
+// The Map owns the temporary phrase. Only Put and Add run song commands.
+const effects = new Set(['inserts', 'fx']);
+const parts = new Set(['waves', 'recordings', 'ops', 'recipes']);
+const editable = e => e?.hear && (e.shelf === 'sounds' ||
+  effects.has(e.item?.kind) || parts.has(e.item?.kind));
+
+function adjust(current) {
+  return {
+    id: 'preview.edit', touch: 'view', doc: root.S88L10n.t('library-change-preview'),
+    input: {
+      type: 'object', required: ['ops'], additionalProperties: false,
+      properties: { ops: { type: 'array', maxItems: 3, items: {
+        type: 'object', required: ['op', 'path', 'value'], additionalProperties: false,
+        properties: {
+          op: { enum: ['set'] }, path: { type: 'array', items: {}, maxItems: 10 }, value: {}
+        }
+      } } }
+    },
+    when: () => !!current(),
+    does: (_, { ops }) => current().change(ops)
+  };
+}
+
+// Keep the sample's notes, mix and other tracks out of the song.
+function put(e, sample, t, add) {
+  const { S88: M, S88Ops: O, S88C: C } = root;
+  const s = M.song, tr = sample.tracks[0], kind = e.item?.kind;
+  const name = e.name.toUpperCase().slice(0, 24);
+  const edit = ops => C.exec('song.edit', { ops, label: name });
+  if (kind === 'inserts') {
+    const have = (s.tracks[t].inserts || []).filter(x => x && x.type !== 'OFF');
+    if (have.length >= M.MAX_INSERTS) throw Error(root.S88L10n.t('browse-too-many-effects'));
+    return edit([O.set(['tracks', t, 'inserts'], have.concat(O.clone(tr.inserts[0])))]);
+  }
+  if (kind === 'fx') {
+    const unit = sample.fx[2];
+    const k = Math.max(0, s.fx.findIndex(x => x.type === 'OFF' || x.type === unit.type));
+    const ops = [O.set(['fx', k], O.clone(unit))];
+    if (!s.tracks[t].sends?.[k]) ops.push(O.set(['tracks', t, 'sends', k], 40));
+    return edit(ops);
+  }
+  const kit = tr.mode === 3, card = kind === 'gm';
+  const sound = O.clone(kit ? { kit: tr.kit } : { patch: tr.patch });
+  if (tr.host) sound.host = O.clone(tr.host);
+  if (!add) return C.exec('sound.put', { sound, name, card }, { at: { track: t } });
+  if (s.tracks.length >= root.S88App.maxTracks()) return false;
+  const mono = /^(Bass|Woodwind)$/i.test(e.family) || e.item?.group === 'Lead';
+  const ops = root.S88Edits.addTrack(s, { ...sound, name, mode: kit ? 3 : mono ? 1 : 0 });
+  if (card && !s.machine?.gm) ops.push(O.set(['machine'], { ...s.machine, gm: 1 }));
+  return edit(ops);
+}
+
+// A model assembled from parts carries a graph instead of a wave number.
+// Draw its family with the same shapes as a native layer.
+function instrument(op, patch, pictures) {
+  if (op.type === 'BUILT' && op.inst) {
+    const family = root.S88ModelKit?.describe(op);
+    const phys = wave => ({ type: 'PHYS', wave });
+    const shape = {
+      head: phys(op.inst.parts?.[1]?.set?.kettle ? 25 : 21),
+      plate: phys(6), electric: { type: 'STRUCK', wave: 0 }, organ: phys(34),
+      bowed: phys(9), flue: { type: 'WIND', wave: 10 }, bar: phys(4)
+    }[family];
+    if (shape) op = { ...op, ...shape };
+    else if (root.S88ModelShapes.TYPES.includes(family)) op = { ...op, type: family, wave: 0 };
+  }
+  const pic = pictures.modelPic(op, patch);
+  if (pic) {
+    pic.setAttribute('role', 'img');
+    pic.setAttribute('aria-label', root.S88ModelShapes.of(op).name);
+  }
+  return pic;
+}
+
+function editor(e, phrase, box, g, pictures, edit) {
+  const { S88: M, S88Ops: O, S88Controls: controls, S88Plain: { h } } = root;
+  const msg = root.S88L10n.t, { nice } = g;
+  const kind = e.item?.kind, effect = effects.has(kind), send = kind === 'fx';
+  const color = effect ? '#7a3fa0' : '#3566bf';
+  const first = ['tracks', 0], patch = first.concat('patch');
+  const tr = phrase.tracks[0], kit = tr.mode === 3;
+  const panels = h('div', { class: 'map-settings' });
+  const art = h('div', { class: 'map-instrument' });
+  let sample = O.clone(phrase), timer, curve, changed = false;
+  const S = () => sample, get = path => O.get(sample, path);
+  const key = path => 'preview.' + path.join('.');
+  const set = (path, value) => edit([O.set(path, value)]);
+  const K = (label, path, o = {}) => controls.control({
+    id: key(path), label, k: path.at(-1), color, value: get(path) ?? o.def ?? 0,
+    set: value => set(path, value), ...o
+  });
+  const G = root.S88DawSettings({ nice, edit, K, S, paint() {} });
+
+  function effectControls() {
+    const path = send ? ['fx', 2] : first.concat('inserts', 0);
+    const unit = get(path), type = unit.type;
+    const param = k => path.concat(k === 'div' ? k : ['p', k]);
+    curve = root.S88FxPictures.view({
+      id: 'preview.' + e.id, song: S, get: () => get(path), send, nice, color,
+      knob: k => key(param(k)), put: (k, v) => set(param(k), v)
+    });
+    box.append(curve);
+    function field(q, j) {
+      if (!q || (!send && !M.insertUses(unit, q.id))) return;
+      const at = param(j), label = nice(q.label);
+      const { min = 0, max = 100, def = 50, list } = q;
+      if (!list) return K(label, at, { min, max, def, mid: min < 0 });
+      const pick = G.pick(label, list, (get(at) ?? def) - min, i => set(at, min + i));
+      const select = pick.querySelector('select');
+      select.dataset.k = key(at);
+      select.sees = v => { select.selectedIndex = v - min; };
+      return pick;
+    }
+    const fields = send
+      ? (M.FX_PARAMS[type] || []).map((label, j) => M.FX_PARAM_DEFS[type]?.[j] || { label })
+      : root.S88D.insertParams(unit, sample);
+    const sync = send && unit.sync && M.FX_SYNC[type];
+    const knobs = fields.map((q, i) => {
+      if (i || !sync) return field(q, i);
+      const list = sync === 'ECHO' ? M.ECHO_SYNC : M.RATE_SYNC;
+      return field({ label: msg('daw-in-time-hint'), list, def: 3 }, 'div');
+    });
+    knobs.push(send ? K(msg('daw-level'), path.concat('ret'), { def: 60 })
+      : K(msg('daw-amount'), path.concat('mix'), { def: 100 }));
+    return G.group(nice(type), knobs);
+  }
+
+  function pad(name, i) {
+    const at = first.concat('kit', i);
+    return G.group(name, [
+      K(msg('daw-level'), at.concat('level'), { max: 127, def: 90 }),
+      K(msg('daw-tune'), at.concat('note'), { min: 12, max: 84, format: M.noteName }),
+      K(msg('daw-bright'), at.concat('cut'), { max: 127, def: 110 })
+    ]);
+  }
+
+  // Keep a layer in reach even when its level is turned down to zero.
+  const layers = p => p.ops.flatMap((op, i) => op.type !== 'OFF' && op.level > 0 ? [i] : []);
+  const live = !effect && !kit && layers(tr.patch);
+  function droneControls() {
+    const hosts = root.S88Hosts;
+    const params = hosts.params(sample, 0);
+    const group = (title, keys) => G.group(title, keys.map(k => {
+      const q = params.find(p => p.key === k);
+      return q && controls.control({
+        ...q, id: key(['host', k]), k, label: nice(q.name), color,
+        set: v => edit(hosts.setOps(sample, 0, k, v).ops)
+      });
+    }));
+    return [
+      group(e.name, ['level', 'weight', 'feed', 'drive', 'space']),
+      ...[1, 2, 3, 4].map(index => group(msg('drone-lab-voice-number', { index }),
+        ['level', 'ratio', 'fine', 'pan', 'noise', 'color'].map(k => 'v' + index + '.' + k)))
+    ].filter(Boolean);
+  }
+
+  function soundControls() {
+    if (tr.host) return droneControls();
+    if (kit) return g.padsOf(tr).map(pad);
+    const shape = G.OPF.fields.env;
+    return [
+      ...live.flatMap(i => {
+        const at = patch.concat('ops', i);
+        const name = root.S88SynthIcons.ofOp(get(at)).name;
+        return [...G.layer(at, color, i), ...G.every(at.concat('env'), shape, color,
+          msg('library-layer-shape', { name, index: i + 1 }))];
+      }),
+      ...G.filters(patch, color),
+      ...G.every(patch, G.PF, color, msg('daw-colour'), {
+        only: G.COL, lists: { rate: M.DAC_RATES }
+      }),
+      ...G.every(patch, G.PF, color, msg('daw-how-it-plays'), {
+        only: ['glide', 'glideMode', 'priority', 'voices', 'accent', 'level', 'gain']
+      })
+    ].filter(Boolean);
+  }
+  function draw() {
+    if (effect || tr.host) return;
+    const track = sample.tracks[0];
+    const patches = kit ? track.kit : [track.patch];
+    const models = patches.flatMap((p, k) => (kit ? layers(tr.kit[k]) : live)
+      .map(i => instrument(p.ops[i], p, pictures))).filter(Boolean);
+    if (!models.length) models.push(pictures.wavePic({ patch: patches[0] }, color));
+    art.replaceChildren(...models);
+  }
+  if (effect) panels.append(effectControls());
+  else {
+    draw();
+    if (!tr.host) box.append(art);
+    panels.append(...soundControls());
+    // Lists and switches can change which settings apply. Keep the hand
+    // and the keyboard on the same setting when rebuilding its neighbours.
+    function refresh(target) {
+      const selector = 'select,button,input';
+      const i = [...panels.querySelectorAll(selector)].indexOf(target);
+      if (i < 0) return;
+      panels.replaceChildren(...soundControls());
+      panels.querySelectorAll(selector)[i]?.focus({ preventScroll: true });
+    }
+    panels.onchange = event => refresh(event.target);
+    panels.onclick = event => refresh(event.target.closest('button'));
+  }
+  box.append(panels);
+  function hear() {
+    clearTimeout(timer);
+    if (box.isConnected) g.browse.audition(e, sample);
+  }
+  return {
+    hear, stop() { clearTimeout(timer); },
+    close() { clearTimeout(timer); curve?.close(); },
+    change(ops) {
+      if (!ops.length || ops.some(op => root.S88Schema.checkOp(sample, op).length)) return;
+      sample = O.applyAll(sample, ops);
+      changed = true;
+      draw();
+      clearTimeout(timer);
+      timer = setTimeout(hear, 100);
+    },
+    get changed() { return changed; },
+    put: (t, add) => put(e, sample, t, add)
+  };
+}
+
 function target(entry, tracks, selected) {
-  if (entry?.shelf !== 'sounds') return selected;
+  if (entry?.shelf !== 'sounds' && !parts.has(entry?.item?.kind)) return selected;
   const kit = entry.item?.kind === 'kits' || entry.kept?.kit;
   const fits = tr => tr && (kit ? tr.mode === 3 : tr.mode < 3);
   return fits(tracks[selected]) ? selected : tracks.findIndex(fits);
@@ -147,7 +370,9 @@ function gesture(commands, math) {
   } };
 }
 
-const api = { arrangement, genre, target, perform, gesture };
+const api = {
+  arrangement, genre, target, perform, gesture, editable, adjust, editor, put, instrument
+};
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 root.S88LibraryPreview = api;
 })(globalThis);

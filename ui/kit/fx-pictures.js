@@ -266,7 +266,12 @@ function view(o) {
   dot.addEventListener('keydown', ev => { // (across and up by a twentieth, with Shift by one; Home puts both back)
     if (ev.metaKey || ev.ctrlKey || ev.altKey || !t || !/^(Arrow|Home$)/.test(ev.key)) return; ev.preventDefault(); ev.stopPropagation(); if (ev.key === 'Home') return once(t.x.start, t.y.start, 'picturekeys.' + o.id);
     const by = q => (q.list || ev.shiftKey ? 1 : Math.max(1, Math.round(span(q) / 20))), dx = { ArrowRight: 1, ArrowLeft: -1 }[ev.key] || 0, dy = { ArrowUp: 1, ArrowDown: -1 }[ev.key] || 0; once(t.x.v + dx * by(t.x), t.y.v + dy * by(t.y), 'picturekeys.' + o.id); });
-  views.add(me); ro.observe(el); if (!start) ready().then(show); if (!looking) looking = root.setTimeout(look, 0); return el;
+  el.close = me.end;
+  views.add(me);
+  ro.observe(el);
+  if (!start) ready().then(() => { if (views.has(me)) show(); });
+  if (!looking) looking = root.setTimeout(look, 0);
+  return el;
 }
 
 root.S88FxPictures = { view, draw, ready, kindOf, snapped };
