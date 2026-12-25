@@ -123,7 +123,7 @@ function lines(box, thing) {
     const w = box.clientWidth, bars = g.bars();
     wide = Math.max(8, (w - grown.HEAD - 24) / bars);
     from = Math.max(0, Math.min(from, bars * wide - (w - grown.HEAD - 24)));
-    grown.show({ id: thing.id, t, c: g.color(t), of: g.nice(S().tracks[t].name), all: () => [] }, 1,
+    grown.show({ id: thing.id, t, c: g.color(t), of: g.nice(S().tracks[t].name) }, 1,
       { top: 0, x: grown.HEAD + 8 - from, U: wide, y: 0, h: 1, ny: 0, nh: 1, quiet: true, regions: notes });
   };
   function notes(c, y, height) {

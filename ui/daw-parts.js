@@ -80,9 +80,30 @@ const mixNow = () => Object.assign(M.MIX_DEFAULTS(), M.BUS_DEFAULTS(), S().mix),
 const mixKnob = ([label, k, about, o = {}]) => knob(Object.assign({ id: 'mix.' + k, k, label, shape: 'cap', value: mixNow()[k] || 0, def: M.BUS_DEFAULTS()[k] ?? 0, max: 100, about, color: '#4d5358', set: (v, id) => putMix(k, v, label.toUpperCase(), id), done: paint }, o));
 const BUS = window.S88L10n.table(() => ([[msg('parts-threshold'), 'busThr', msg('parts-where-it-starts-to-press'), { min: -40, max: 0, format: v => Units.db(v) }], [msg('parts-ratio'), 'busRatio', msg('parts-how-hard-it-presses'), { min: 1.5, max: 10, step: 0.5, format: v => msg('parts-ratio-to-one', { ratio: Units.number(v, { upTo: 1 }) }) }], [msg('parts-attack'), 'busAtk', msg('parts-a-slow-one-lets-the-hits'), { min: 0.1, max: 30, step: 0.1, format: v => Units.ms(v, { upTo: 1 }) }],
   [msg('parts-release'), 'busRel', msg('parts-at-auto-it-follows-the-music'), { max: 1200, step: 50, format: v => v < 1 ? msg('parts-auto') : Units.ms(v) }], [msg('parts-make-up'), 'busMake', msg('parts-level-added-after-it'), { max: 15, step: 0.5, format: v => Units.db(+v, { places: 1, sign: true }) }], [msg('parts-amount'), 'busMix', msg('parts-under-100-some-of-the-song'), { format: v => Units.percent(v) }], [msg('parts-bass-ignored'), 'busHp', msg('parts-it-takes-no-notice-of-what'), { max: 300, step: 5, format: v => v < 1 ? msg('parts-off') : Units.hz(v) }]]));
-const busLamp = (text = msg('parts-compressor-short')) => { const on = !!mixNow().bus; return lamp(text, on, LIGHT.in, { 'aria-label': msg('parts-compressor-the-whole-song'), onclick: () => putMix('bus', on ? 0 : 1, 'BUS COMPRESSOR') }); };
+const busLamp = (text = msg('parts-compressor-short')) => { const on = !!mixNow().bus; return lamp(text, on, LIGHT.in, { 'data-k': 'mix.bus', 'aria-label': msg('parts-compressor-the-whole-song'), onclick: () => putMix('bus', on ? 0 : 1, 'BUS COMPRESSOR') }); };
+/** a switch of the whole song's mix */
+const mixSwitch = (label, k) => {
+  const on = !!mixNow()[k], flip = () => putMix(k, on ? 0 : 1, label.toUpperCase());
+  const button = h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(on), 'aria-label': label, 'data-k': 'mix.' + k, onclick: flip }, h('i'));
+  return h('div', { class: 'fld' }, button, h('b', null, label));
+};
+/** the last steps of the whole song: how loud and how wide it is, and what stops its peaks */
+const outSection = () => {
+  const now = mixNow(), hz = v => Units.hz(v), db = v => Units.db(v, { places: 1 });
+  const list = [
+    mixKnob([msg('parts-trim'), 'gain', msg('parts-trim-about'), { min: -24, max: 24, step: 0.5, mid: true, format: db }]),
+    mixKnob([msg('parts-width'), 'width', msg('parts-width-about'), { max: 200, def: 100, mid: true, format: v => Units.percent(v) }]),
+    mixSwitch(msg('parts-bass-in-the-middle'), 'monoBass'),
+    now.monoBass && mixKnob([msg('parts-middle-below'), 'monoHz', msg('parts-middle-below-about'), { min: 40, max: 300, def: 120, step: 5, format: hz }]),
+    mixSwitch(msg('parts-limiter'), 'limiter'),
+    now.limiter && mixKnob([msg('parts-ceiling'), 'ceiling', msg('parts-ceiling-about'), { min: -12, max: 0, def: -1, step: 0.1, format: db }]),
+    mixKnob([msg('parts-bits'), 'bits', msg('parts-bits-about'), { min: 4, max: 16, def: 16, format: v => Units.number(v) }]),
+    mixSwitch(msg('parts-dither'), 'dither'),
+  ];
+  return { name: msg('parts-out'), of: msg('parts-the-whole-song'), list: list.filter(Boolean) };
+};
 const songSet = () => [eqSection(songEq()), { name: msg('parts-compressor'), of: msg('parts-the-whole-song'), off: !mixNow().bus, list: BUS.map(mixKnob) },
-  { name: msg('parts-desk'), of: msg('parts-the-whole-song'), list: [[msg('parts-glue'), 'glue', msg('parts-presses-the-whole-song-together-4')], [msg('parts-desk-drive'), 'consoleDrive', msg('parts-every-channel-pushed-into-the-desk')], [msg('parts-tape'), 'tape', msg('parts-the-whole-song-onto-tape')]].map(mixKnob) }];
+  { name: msg('parts-desk'), of: msg('parts-the-whole-song'), list: [[msg('parts-glue'), 'glue', msg('parts-presses-the-whole-song-together-4')], [msg('parts-desk-drive'), 'consoleDrive', msg('parts-every-channel-pushed-into-the-desk')], [msg('parts-tape'), 'tape', msg('parts-the-whole-song-onto-tape')]].map(mixKnob).concat(mixSwitch(msg('parts-desk-drive-is-on'), 'consoleOn'), mixSwitch(msg('parts-even-level'), 'comp')) }, outSection()];
 return { instrument, shapeOf, modelled, channel, songSet, songLamp: () => [eqLamp(songEq()), busLamp(), reduced('bus', msg('parts-what-the-compressor-takes-off-the'))], eq: t => { const w = trackEq(t), on = inEq(w.get()); return { id: 'eq' + t, name: msg('parts-eq'), off: !on, actsW: 44, acts: [eqLamp(w, on ? msg('parts-on') : msg('parts-off'))], sections: [{ ...eqSection(w, [3, 4, 99]), off: false }] }; }, lamp, LIGHT };
 };
 })();
