@@ -1,0 +1,23 @@
+# @title Selisir
+# @about Selisir: the most common mode of Balinese pelog.
+
+let scale = {
+  name: "Selisir",
+  kind: "mode",
+  place: "Bali, Indonesia",
+  region: "Southeast Asia",
+  who: "Players of gamelan gong kebyar",
+  steps: [0, 120, 270, 670, 785],
+  names: ["ding", "dong", "deng", "dung", "dang"],
+  king: 4,
+  rests: [1, 4],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  use: "Five of the seven notes of pelog: three close together, a gap, and two. Most Balinese gamelan that people hear is in it.",
+  varies: "The figures are a Javanese average. Each gamelan in Bali is made and tuned as one, and no two match. Its octaves are stretched.",
+  sure: "varies",
+  source: ["Wikipedia: Pelog", "Wikipedia: Gamelan gong kebyar",
+    "Which notes are strong: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/bali/selisir" thing=scale play=true

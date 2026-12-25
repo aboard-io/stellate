@@ -1,0 +1,21 @@
+# @title Bebop dominant
+# @about Bebop dominant: eight notes, so that a run of quavers lands right.
+
+let scale = {
+  name: "Bebop dominant",
+  kind: "scale",
+  place: "United States",
+  region: "North America",
+  who: "Jazz players since the 1940s; David Baker gave it the name",
+  steps: [0, 200, 400, 500, 700, 900, 1000, 1100],
+  names: ["1", "2", "3", "4", "5", "6", "flat 7", "7"],
+  king: 5,
+  rests: [1, 3, 5, 7],
+  phrases: [[9, 8, 7, 6, 5, 4, 3, 2, 1]],
+  use: "One extra note between flat 7 and the octave puts the notes of the chord on the beats as the run goes down.",
+  sure: "sources",
+  source: ["Wikipedia: Bebop scale"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/united-states/bebop-dominant" thing=scale play=true

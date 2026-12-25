@@ -1,0 +1,22 @@
+# @title Iwato
+# @about Iwato: a koto tuning with no true fifth above its first note.
+
+let scale = {
+  name: "Iwato",
+  native: "岩戸",
+  kind: "scale",
+  place: "Japan",
+  region: "East Asia",
+  who: "Koto players",
+  steps: [0, 100, 500, 600, 1000],
+  names: ["D", "E flat", "G", "A flat", "C"],
+  king: 3,
+  rests: [1, 3],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  use: "It is the row of hirajōshi begun from another of its notes. The fifth above the first note is a half step low, so the row never comes quite to rest.",
+  sure: "sources",
+  source: ["Wikipedia: Iwato scale", "Wikipedia: Hirajōshi scale"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/japan/iwato" thing=scale play=true

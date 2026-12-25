@@ -1,0 +1,24 @@
+# @title Ryukyu
+# @about Ryukyu: five notes of the southern islands, with a leap at the start.
+
+let scale = {
+  name: "Ryukyu",
+  native: "琉球音階",
+  said: "also the Okinawan scale",
+  kind: "scale",
+  place: "Okinawa, Japan",
+  region: "East Asia",
+  who: "Singers with the sanshin",
+  steps: [0, 400, 500, 700, 1100],
+  names: ["C", "E", "F", "G", "B"],
+  king: 4,
+  rests: [1, 4],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  use: "Two half steps, E to F and B to C, give its bright pull. Many songs of the southern islands use other rows too.",
+  varies: "The second note, D, comes in on the way in some songs.",
+  sure: "own",
+  source: ["Wikipedia: Ryukyuan music", "The notes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/japan/ryukyu" thing=scale play=true

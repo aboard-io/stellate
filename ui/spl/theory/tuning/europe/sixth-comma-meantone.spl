@@ -1,0 +1,20 @@
+# @title Sixth-comma meantone
+# @about Sixth-comma meantone: a gentler meantone: the wolf is quieter and the thirds are not quite pure.
+
+let tuning = {
+  name: "Sixth-comma meantone",
+  kind: "tuning",
+  place: "Europe",
+  region: "Europe",
+  who: "Some organ builders of the 18th century, and players of early music",
+  steps: [0, 88.595, 196.741, 304.888, 393.483, 501.629, 590.224, 698.371, 786.965, 895.112, 1003.259, 1091.853],
+  names: ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"],
+  phrases: [[1, 5, 8, 13]],
+  use: "Each fifth gives up a sixth of a comma. It is halfway between the sweet thirds of quarter-comma and the even keys of a piano.",
+  varies: "The wolf is put here between G sharp and E flat. Players moved it to suit the piece.",
+  sure: "sources",
+  source: ["Wikipedia: Meantone temperament"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/europe/sixth-comma-meantone" thing=tuning play=true

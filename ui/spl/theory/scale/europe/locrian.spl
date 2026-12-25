@@ -1,0 +1,21 @@
+# @title Locrian
+# @about Locrian: the mode whose fifth is a half step low.
+
+let scale = {
+  name: "Locrian",
+  kind: "mode",
+  place: "Europe",
+  region: "Europe",
+  who: "Theorists first, and since the 20th century jazz and metal players",
+  steps: [0, 100, 300, 500, 600, 800, 1000],
+  names: ["ti", "do", "re", "mi", "fa", "sol", "la"],
+  king: 4,
+  rests: [1, 4],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  use: "The seven notes heard from ti. With no pure fifth above the first note, it is hard to make a home of it.",
+  sure: "sources",
+  source: ["Wikipedia: Mode (music)", "Who plays it: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/europe/locrian" thing=scale play=true

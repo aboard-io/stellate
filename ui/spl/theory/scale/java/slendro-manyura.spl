@@ -10,12 +10,13 @@ let scale = {
   steps: [0, 240, 480, 720, 960],
   names: ["1", "2", "3", "5", "6"],
   king: 5,
+  second: 2,
   rests: [2, 5],
   phrases: [[3, 2, 1, 0], [0, 1, 2, 3, 2]],
-  use: "A pathet is a way of using the notes: which are strong, which phrases close, and what hour it suits.",
+  use: "The last pathet of the night. Lines close 3 2 1 6, and 5 is rare at the end of a phrase. A pathet says which notes are strong and which phrases close.",
   varies: "Every gamelan is tuned to itself. This is a rounded average, not any one set.",
   sure: "varies",
-  source: ["Wikipedia: Slendro", "The strong notes: from general knowledge; not checked against a source here"],
+  source: ["Wikipedia: Pathet", "Wikipedia: Slendro"],
 }
 
 # hear it: this puts it in the song

@@ -1,0 +1,22 @@
+# @title Jue mode
+# @about Jue mode: the five notes heard from the third, jue.
+
+let scale = {
+  name: "Jue mode",
+  native: "角调式",
+  kind: "mode",
+  place: "China",
+  region: "East Asia",
+  who: "Players of guqin, pipa, erhu and dizi, and singers",
+  steps: [0, 300, 500, 800, 1000],
+  names: ["jue", "zhi", "yu", "gong", "shang"],
+  king: 4,
+  rests: [1, 4],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  use: "The rarest of the five modes to end on. It has no fifth above its first note.",
+  sure: "sources",
+  source: ["Wikipedia: Chinese musicology"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/china/jue" thing=scale play=true

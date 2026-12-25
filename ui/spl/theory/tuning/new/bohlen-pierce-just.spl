@@ -1,0 +1,21 @@
+# @title Bohlen-Pierce, just
+# @about Bohlen-Pierce, just: no octave: a twelfth in thirteen steps, from ratios of odd numbers.
+
+let tuning = {
+  name: "Bohlen-Pierce, just",
+  kind: "tuning",
+  place: "Germany and the United States",
+  region: "New",
+  who: "Heinz Bohlen, John Pierce and those who write for its clarinets",
+  steps: [0, 133.238, 301.847, 435.084, 582.512, 736.931, 884.359, 1017.596, 1165.024, 1319.443, 1466.871,
+    1600.108, 1768.717],
+  period: 1901.955,
+  ratios: ["1/1", "27/25", "25/21", "9/7", "7/5", "75/49", "5/3", "9/5", "49/25", "15/7", "7/3", "63/25", "25/9"],
+  phrases: [[1, 7, 11, 14]],
+  use: "The chord 3:5:7 is at rest here, as 4:5:6 is in a major key.",
+  sure: "sources",
+  source: ["Wikipedia: Bohlen–Pierce scale", "The thirteen ratios: the program's drone tunings"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/new/bohlen-pierce-just" thing=tuning play=true

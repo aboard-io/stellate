@@ -1,0 +1,19 @@
+# @title Whole tone
+# @about Whole tone: six even steps, with nowhere to lean.
+
+let scale = {
+  name: "Whole tone",
+  kind: "scale",
+  place: "Europe and the United States",
+  region: "New",
+  who: "Composers since the 19th century, among them Debussy; jazz players, among them Thelonious Monk",
+  steps: [0, 200, 400, 600, 800, 1000],
+  names: ["C", "D", "E", "F sharp", "G sharp", "A sharp"],
+  phrases: [[1, 2, 3, 4, 5, 6, 7], [7, 5, 3, 1]],
+  use: "It has no fifth and no half step, so no note sounds like home. There are only two such rows on a keyboard.",
+  sure: "sources",
+  source: ["Wikipedia: Whole-tone scale"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/new/whole-tone" thing=scale play=true

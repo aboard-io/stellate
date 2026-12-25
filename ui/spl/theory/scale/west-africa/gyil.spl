@@ -1,0 +1,23 @@
+# @title Gyil
+# @about Gyil: five wooden steps, for a pair of xylophones and a drum.
+
+let scale = {
+  name: "Gyil",
+  kind: "xylophone tuning",
+  place: "Ghana, Burkina Faso and Ivory Coast",
+  region: "Africa",
+  who: "Dagara and Lobi players",
+  steps: [0, 200, 500, 700, 1000],
+  names: ["1", "2", "3", "4", "5"],
+  king: 4,
+  rests: [1, 4],
+  phrases: [[5, 4, 3, 2, 1], [1, 3, 2, 4, 3, 5]],
+  use: "Fourteen keys over gourds that buzz. It is played at funerals, by two people, and for pleasure.",
+  varies: "The keys of a piano are only near: makers space the five by ear, more evenly than this.",
+  sure: "own",
+  source: ["Wikipedia: Xylophone", "Wikipedia: Balafon",
+    "The notes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/west-africa/gyil" thing=scale play=true

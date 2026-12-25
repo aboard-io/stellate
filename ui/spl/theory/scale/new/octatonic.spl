@@ -1,0 +1,20 @@
+# @title Octatonic
+# @about Octatonic: whole and half steps in turn.
+
+let scale = {
+  name: "Octatonic",
+  said: "also diminished",
+  kind: "scale",
+  place: "Russia, France and the United States",
+  region: "New",
+  who: "Rimsky-Korsakov, Stravinsky, Bartók and Messiaen; jazz players",
+  steps: [0, 200, 300, 500, 600, 800, 900, 1100],
+  names: ["1", "2", "3", "4", "5", "6", "7", "8"],
+  phrases: [[1, 2, 3, 4, 5, 6, 7, 8, 9]],
+  use: "The pattern comes back every minor third, so there are only three such rows. It can also start with the half step.",
+  sure: "sources",
+  source: ["Wikipedia: Octatonic scale"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/new/octatonic" thing=scale play=true

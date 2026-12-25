@@ -1,0 +1,24 @@
+# @title Melodic minor
+# @about Melodic minor: minor that goes up one way and comes down another.
+
+let scale = {
+  name: "Melodic minor",
+  kind: "scale",
+  place: "Europe",
+  region: "Europe",
+  who: "Composers and players of written music, and their pupils",
+  steps: [0, 200, 300, 500, 700, 800, 900, 1000, 1100],
+  names: ["1", "2", "flat 3", "4", "5", "flat 6", "6", "flat 7", "7"],
+  up: [1, 2, 3, 4, 5, 7, 9],
+  down: [1, 2, 3, 4, 5, 6, 8],
+  king: 5,
+  rests: [1, 5],
+  phrases: [[5, 7, 9, 10], [10, 8, 6, 5]],
+  use: "Going up, the sixth and seventh are raised to lead to the top. Coming down they are lowered again.",
+  varies: "In jazz the raised form is used both ways.",
+  sure: "sources",
+  source: ["Wikipedia: Minor scale", "The jazz use: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/europe/melodic-minor" thing=scale play=true
