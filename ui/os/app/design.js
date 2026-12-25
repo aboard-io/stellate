@@ -709,6 +709,11 @@ C.defs('design', [
       if (toolOfProg(p) === 'VOICE') {
         const frames=voiceFrames(p);
         if (!frames) return [];
+        // (the racks of a track share its four heavy effects; the one it takes the place of is gone)
+        const ops = c.tr.patch.ops.map((/** @type {any} */ o, /** @type {number} */ k) => (k === U.op ? null : o));
+        const tracks = c.s.tracks.map(x => (x === c.tr ? { ...x, patch: { ...x.patch, ops } } : x));
+        const full = p.graph && window.S88RackFx.crowded({ ...c.s, tracks }, i, p.graph, c.t);
+        if (full) { Host.say(full + '.'); return false; }
         Host.say(p.name+' on '+c.tr.name+', operator '+'ABCD'[U.op]);
         return printVoice(c,p,i,frames).concat(window.S88Racks ? window.S88Racks.useOps(c.s,c.t,U.op,i) : []);
       }

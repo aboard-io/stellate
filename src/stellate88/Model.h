@@ -458,7 +458,7 @@ struct InsertSlot { int type = INS_OFF; float p[16] = { 50, 50, 50, 50, 50, 50, 
                     int key = -1, keyPad = -1; float keyHp = 0; int prog = -1;
                     // CONVOLVER (49.6): the sample its impulse is (a name; found in the bank by resolveSamples, off the audio thread)
                     std::string ir; std::shared_ptr<const std::vector<float>> irData; int irRate = 0;
-                    std::shared_ptr<const std::string> net; std::shared_ptr<const graph::Numbers> netNum; size_t netKey = 0; // (a USER insert that is a rack or a patch: NetInsert.h)
+                    std::shared_ptr<const std::string> net; std::shared_ptr<const graph::Numbers> netNum; size_t netKey = 0; int netLate = 0; // (a USER insert that is a rack or a patch: NetInsert.h)
                     std::shared_ptr<const drone::Spec> drone; // (a USER insert that is the Drone Lab: Drone.h)
                     std::array<int8_t, 8> fir { { 127, 0, 0, 0, 0, 0, 0, 0 } }; // (FIR ECHO's OWN taps, section 62)
                     // External hardware insert routing & auto-calibrated ping latency (IoMatrix.h)
@@ -752,6 +752,7 @@ struct Clip {
 constexpr int auxOuts = 4; // a rack's AUX OUTs, each a stereo pair (RackOuts.h)
 struct Track {
     std::vector<std::shared_ptr<graph::Use>> nets; // (the engine's: its NET operators that have an instrument's shared units)
+    int netLate = 0, netHeavy = 0; // (graph::look: how late all it plays is, and the heavy effects its inserts' racks have)
     std::string name;
     int mode = MODE_POLY;
     Patch patch;

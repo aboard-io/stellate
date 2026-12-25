@@ -7,6 +7,10 @@
 // insert's code takes a block, so 16 samples are gathered, run and given out: 16 late here, and 16 more on the way back
 // to the voices (graph::lag). A setting's jack is read once a block, and the insert glides between.
 //
+// Nothing is cleared as it plays: an effect that still has something to give is run until it has given it, so none is
+// ever found with an old sound in it. The one time is an effect whose own sums have gone wrong: it is made as new, at
+// most four times a second, and is silent until then.
+//
 // config: { mode, steps (a TRANCE GATE's), program (a microcode effect's), scale, key }
 #include "Unit.h"
 #include "UnitFx.h"
@@ -34,7 +38,7 @@ double gapOf(int type, const mc::Prog* p) {
     case INS_BBD: case INS_CLOUD: case INS_GRANULAR: case INS_CHOPPER: case INS_REVERSE: return 2.2;
     case INS_HALL: case INS_PLATE: case INS_ROOM: case INS_GATED: case INS_SHIMMER: case INS_SHOEBOX:
     case INS_SPRING: case INS_HALL16: case INS_TANK: case INS_CONVOLVER: return .4;
-    default: return .05;
+    default: return type > INS_POST ? 2.2 : .05; // (a new one: as long as any, until somebody says)
     }
 }
 
@@ -44,25 +48,24 @@ struct Fx final : Unit {
     const Tuned* tuned = nullptr; Tuned mine;
     int settings = 4, at = 0, since = 0; double gap = .05;
     float inL[BLOCK] = {}, inR[BLOCK] = {}, side[BLOCK] = {}, outL[BLOCK] = {}, outR[BLOCK] = {};
-    double beat = 0, step = 0, bpm = 120, time = -1, hz = 440; float vel = 1; bool held = false;
+    double beat = 0, step = 0, bpm = 120, hz = 440; float vel = 1; bool held = false;
+    int bad = 0;                         // the samples it is silent for yet, after its sums went wrong
     int still = 1 << 30, idle = 1 << 30; // the samples since it gave a sound, and since it was given one
     float open = 1;                      // (what hisses by itself is shut when nothing has come in for a while)
 
     void reset() override {
-        ip.reset(); at = since = 0; time = -1; still = idle = 1 << 30; open = 0;
+        ip.reset(); at = since = bad = 0; still = idle = 1 << 30; open = 0;
         for (int i = 0; i < BLOCK; ++i) inL[i] = inR[i] = side[i] = outL[i] = outR[i] = 0;
     }
     void start(const NoteOn&) override {}
     void control(const Block& b) override {
-        // (it was asleep, with something still in it: what it held is over)
-        if (time >= 0 && b.song.time - time > .1 && !done()) reset();
-        time = b.song.time; beat = b.song.beat; step = b.song.step; bpm = b.song.bpm; since = 0;
+        beat = b.song.beat; step = b.song.step; bpm = b.song.bpm; since = 0;
         hz = b.hz; vel = b.vel; held = b.held;
         tuned = b.data != nullptr ? static_cast<const Tuned*>(b.data) : &mine;
     }
     void run(const float* in) {
-        slot.mix = in[Mix];
-        for (int i = 0; i < settings; ++i) slot.p[i] = in[P1 + i];
+        slot.mix = real(in[Mix], slot.mix);
+        for (int i = 0; i < settings; ++i) slot.p[i] = real(in[P1 + i], slot.p[i]);
         Clock c; c.sr = sr; c.bpm = bpm; c.inc16 = step * 4; c.running = true; // (the beat runs on when the song is stopped)
         c.pos16 = (beat + step * (since - BLOCK)) * 4;
         FxCtx x; x.pos16 = c.pos16; x.inc16 = c.inc16; x.bpm = bpm; x.running = true;
@@ -74,15 +77,23 @@ struct Fx final : Unit {
         const bool given = loudest(inL, inR) > FLOOR;
         for (int i = 0; i < BLOCK; ++i) { outL[i] = inL[i]; outR[i] = inR[i]; }
         ip.process(slot, outL, outR, BLOCK, c, 0x5338u, &x, keyed && insertKeyed(slot.type) ? side : nullptr);
+        heal();
         idle = given ? 0 : idle + (idle < 1 << 29 ? BLOCK : 0);
         const bool shut = idle > int((gap + .4) * sr) && hisses();
         const float to = shut ? 0.f : 1.f, k = float(BLOCK / (.02 * sr));
         for (int i = 0; i < BLOCK; ++i) {
             open += (to - open) * k / BLOCK * (shut ? .2f : 1.f);
             if (shut) { outL[i] *= open; outR[i] *= open; }
-            if (!std::isfinite(outL[i]) || !std::isfinite(outR[i])) outL[i] = outR[i] = 0;
         }
         still = given || loudest(outL, outR) > FLOOR ? 0 : still + (still < 1 << 29 ? BLOCK : 0);
+    }
+    static float real(float x, float was) { return std::isfinite(x) ? x : was; }
+    void heal() {
+        bool fine = true;
+        for (int i = 0; i < BLOCK; ++i) fine = fine && std::isfinite(outL[i]) && std::isfinite(outR[i]);
+        if (bad > 0) bad -= BLOCK;
+        if (!fine && bad <= 0) { ip.reset(); bad = int(sr / 4); }
+        if (!fine || bad > 0) for (int i = 0; i < BLOCK; ++i) outL[i] = outR[i] = 0;
     }
     static float loudest(const float* l, const float* r) {
         float m = 0; for (int i = 0; i < BLOCK; ++i) m = std::max(m, std::max(std::fabs(l[i]), std::fabs(r[i]))); return m;
@@ -91,29 +102,40 @@ struct Fx final : Unit {
     bool hisses() const {
         switch (slot.type) {
         case INS_TAPE: case INS_LOFI: case INS_VINYL: case INS_VHS: case INS_LAUGH: case INS_USER: case INS_AMP: case INS_TAPEECHO: return true;
-        default: return false;
+        default: return slot.type > INS_POST;
         }
     }
     void end(const float* in, float* out) override {
         out[0] = outL[at]; out[1] = outR[at];
-        inL[at] = in[InL]; inR[at] = plug(InR) ? in[InR] : in[InL]; side[at] = in[Key];
-        if (!plug(InL) && plug(InR)) inL[at] = in[InR];
+        const float l = real(in[InL], 0), r = real(in[InR], 0);
+        inL[at] = plug(InL) || !plug(InR) ? l : r;
+        inR[at] = plug(InR) ? r : l;
+        side[at] = real(in[Key], 0);
         ++since;
         if (++at == BLOCK) { at = 0; run(in); }
     }
-    bool done() const override { return still > int(gap * sr); }
+    bool done() const override { return still > int(gap * sr) && !ip.waiting(); }
 };
 
 const FxDecl& declOf(const Decl& d);
 int scaleOf(const Json& c) { return c["scale"].integer(0xAB5); }
+// (a recording of the song's own is an insert's only)
+int modeOf(int type, const Json& config) {
+    const int last = type == INS_CONVOLVER ? CONV_SAMPLE - 1 : insertModes(type);
+    return std::min(last, std::max(0, config["mode"].integer(0)));
+}
+InsertSlot slotOf(int type, const Json& config, const float* set) {
+    InsertSlot s; s.type = type; s.mode = modeOf(type, config);
+    std::copy_n(set, SETTINGS, s.p);
+    return s;
+}
 
 std::unique_ptr<Unit> make(const Decl& d, const Json& config, double sr, std::string* why) {
     auto u = std::make_unique<Fx>();
     const int type = declOf(d).type;
     u->decl = &d; u->sr = sr; u->slot.type = type; u->settings = insertKnobs(type);
-    u->slot.mode = std::min(insertModes(type), std::max(0, config["mode"].integer(0)));
+    u->slot.mode = modeOf(type, config);
     u->slot.steps = config["steps"].integer(0xFFFF); // (a TRANCE GATE's)
-    if (type == INS_CONVOLVER) u->slot.mode = std::min(u->slot.mode, CONV_SAMPLE - 1); // (a recording of the song's own: an insert's only)
     u->ip.prepare(sr, true, true, true);
     if (type == INS_USER) {
         auto song = std::make_unique<Song>();
@@ -168,12 +190,27 @@ const FxDecl& declOf(const Decl& d) { for (const FxDecl& f : table()) if (&f.d =
 } // namespace
 
 int fxSlots(int cycles) { return (cycles + 29) / 30; } // (a price is three cycles a nanosecond, a slot ten nanoseconds)
-bool fxHeavy(const Decl& d, const Json& config) {
+bool fxHeavy(const Decl& d, const Json& config, const float* set) {
     if (!d.spread) return false;
-    const FxDecl& f = declOf(d);
-    if (f.type == INS_USER) { const mc::Prog p = mc::fromJson(config["program"]); return p.ok && fxSlots(p.cost) >= fxHeavySlots; }
-    if (f.type == INS_CONVOLVER) return fxSlots(convolverCost(mc::impulseSecs(config["mode"].integer(0)))) >= fxHeavySlots;
-    return d.need.slots >= fxHeavySlots;
+    const int type = declOf(d).type;
+    static const Song none {};
+    int cost;
+    if (type == INS_USER) { const mc::Prog p = mc::fromJson(config["program"]); cost = p.ok ? p.cost : 0; }
+    else cost = insertCost(none, slotOf(type, config, set)); // (a FILTER by its kind and its DRIVE, a room by its length)
+    return fxSlots(cost) >= fxHeavySlots;
+}
+int fxLate(const Decl& d, const Json& config, const float* set, double sr) {
+    if (!d.spread) return 0;
+    const int type = declOf(d).type;
+    static const Song none {};
+    if (type == INS_USER) return BLOCK + microLatency(mc::fromJson(config["program"]), set, sr);
+    InsertSlot s = slotOf(type, config, set); s.mix = 100;
+    return BLOCK + insertLatency(s, none, sr);
+}
+int fxSetting(const std::string& port) {
+    if (port.size() < 2 || port[0] != 'p' || port[1] < '1' || port[1] > '9') return -1;
+    const int k = std::atoi(port.c_str() + 1) - 1;
+    return k < SETTINGS ? k : -1;
 }
 const std::vector<const Decl*>& fxDecls() {
     static const std::vector<const Decl*> v = [] { std::vector<const Decl*> q; for (const FxDecl& f : table()) q.push_back(&f.d); return q; }();

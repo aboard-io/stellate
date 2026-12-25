@@ -15,6 +15,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <limits>
 #include <new>
 #include <set>
 #include <string>
@@ -389,9 +390,60 @@ void times() {
 }
 } // namespace
 
+// ---------------------------------------------------------------- the effects (UnitFx.cpp)
+const char* const HALF = R"({"program":{"mc":1,"name":"HALF","code":[["BMULI",0,0,0,0.5],["BMULI",1,1,0,0.5]]}})";
+void effects() {
+    std::printf("-- effects\n");
+    std::string deaf, held, loud; double worst = 0; std::string slow; int n = 0;
+    for (const Decl* d : unit::all()) if (d->spread) {
+        ++n; bool good = false;
+        const Json cfg = std::string(d->name) == "fx:program" ? Json::parse(HALF, &good) : Json();
+        const auto play = [&](unit::Unit& u, double from, double secs, float spoil) { // its level, a tone put in
+            float in[unit::maxIn] = {}; for (size_t i = 0; i < d->in.size(); ++i) in[i] = d->in[i].def;
+            u.plugged[0] = 1; double e = 0; const long m = long(secs * SR), at = long(from * SR);
+            for (long i = 0; i < m; ++i) {
+                if (i % 16 == 0) { unit::Block b; b.hz = 220; b.held = true; b.n = 16; b.song.beat = double(at + i) / 24000; b.song.step = 1 / 24000.; b.song.time = double(at + i) / SR; b.in = in; u.control(b); }
+                in[0] = spoil == 0 ? .3f * float(std::sin(6.283185307179586 * 220 * double(i) / SR)) : spoil;
+                float o[unit::maxOut] = {}; u.end(in, o);
+                if (!std::isfinite(o[0]) || !std::isfinite(o[1])) held = std::string(" ") + d->name;
+                e += double(o[0]) * o[0] + double(o[1]) * o[1];
+            }
+            return std::sqrt(e / double(m));
+        };
+        std::string why; auto u = d->make(*d, cfg, SR, &why);
+        if (!u) { deaf += std::string(" ") + d->name + " (" + why + ")"; continue; }
+        play(*u, 0, 6, 0); // (a gate opens for a note, a tape runs down: how it is once it has)
+        const double was = play(*u, 6, 6, 0);
+        for (float x : { std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity(), 16.f, 3e38f }) {
+            play(*u, 12, .01, x);
+            play(*u, 12.01, 4.99, 0);
+            const double is = play(*u, 17, 6, 0);
+            if (x > 100) { if (!(is > was * .2)) loud += std::string(" ") + d->name; } // (more than a cord can carry)
+            else if (!(is >= was * .2)) deaf += std::string(" ") + d->name + " (" + num(is) + " of " + num(was) + " after " + num(x) + ")";
+        }
+        const auto t0 = std::chrono::steady_clock::now(); u->reset();
+        const double us = std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - t0).count();
+        if (us > worst) { worst = us; slow = d->name; }
+    }
+    check(deaf.empty() && n > 50, std::to_string(n) + " effects, each heard again after what is not a number" + deaf);
+    check(held.empty(), "and none of them ever gives one" + held);
+    std::printf("   (after 3e38, still deaf:%s)\n", loud.c_str());
+    std::printf("   (made as new in at most %.0f us, %s)\n", worst, slow.c_str());
+    // how late: rack to effect to rack, one after another, one beside the dry sound, and a LIMITER's look-ahead
+    const auto late = [](const std::string& slots, const std::string& cables, const std::string& through) {
+        bool good = false; Cube c; std::string why;
+        const Json j = Json::parse("{\"v\":2,\"slots\":[{\"name\":\"rack\",\"unit\":\"rack\"}," + slots + "],\"cables\":[" + cables + "],\"through\":{" + through + "}}", &good);
+        return good && Cube::read(j, c, &why) ? lateness(c, SR) : -1;
+    };
+    const std::string a = R"({"name":"a","unit":"fx:ROOM","level":0})", b = R"({"name":"b","unit":"fx:ROOM","level":0})", l = R"({"name":"a","unit":"fx:LIMITER","level":0,"set":{"p4":0}})";
+    const std::string one = R"(["rack.out.1","a.left"],["a.sound","rack.in.1"])", two = R"(["rack.out.1","a.left"],["a.sound","b.left"],["b.sound","rack.in.1"])";
+    const int alone = late(a, one, R"("1":[0],"out":[1])"), chained = late(a + "," + b, two, R"("1":[0],"out":[1])"), beside = late(a, one, R"("1":[0],"out":[0,1])"), look = late(l, one, R"("1":[0],"out":[1])");
+    check(alone == 32 && chained == 48 && beside == 0 && look > 32, "late by " + std::to_string(alone) + ", two in a row by " + std::to_string(chained) + ", beside the dry sound by " + std::to_string(beside) + ", a LIMITER by " + std::to_string(look));
+}
+
 int main(int argc, char** argv) {
     const std::string only = argc > 1 ? argv[1] : "";
-    const struct { const char* name; void (*fn)(); } list[] = { { "units", units }, { "books", books }, { "passive", passive }, { "shared", sharedPlayer }, { "players", players }, { "song", songTime }, { "cello", reedOnCello }, { "bridge", bridges }, { "strings", openStrings }, { "drum", growingDrum }, { "slur", slurs }, { "change", changing }, { "cube", cube }, { "nest", nested } };
+    const struct { const char* name; void (*fn)(); } list[] = { { "units", units }, { "books", books }, { "passive", passive }, { "shared", sharedPlayer }, { "players", players }, { "song", songTime }, { "cello", reedOnCello }, { "bridge", bridges }, { "strings", openStrings }, { "drum", growingDrum }, { "slur", slurs }, { "change", changing }, { "cube", cube }, { "nest", nested }, { "effects", effects } };
     if (only == "--play" && argc > 2) { // a patch's level and pitch at a few keys, tenth by tenth: a bench for making one
         for (double hz : { 110.0, 220.0, 440.0 }) { Player p(argv[2]); if (!p.ok) { std::printf("%s\n", p.why.c_str()); return 1; } p.note(0, hz, .8f); auto a = p.run(1); std::printf("%g Hz:", hz); for (int i = 0; i < 10; ++i) std::printf(" %.3g", rms(a, i * .1, i * .1 + .1)); std::printf("  pitch %.1f\n", pitch(a, .5, 1, hz)); }
         return 0;

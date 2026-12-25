@@ -2,8 +2,8 @@
 # modules". A library (use "euro-systems" brings it). An effect stands once for the track, so an echo rings on from note to
 # note. Its settings, its words and where they start are the effect's own.
 #   let hall = effect(r, "HALL", "HALL")
-#   turned(hall, "decay", 80)
-#   cords([[v.out1, hall.in_l], [lfo.out, cv(hall, "size")], [hall.out_l, y.in1], [hall.out_r, y.in2]])
+#   turned(hall, "size", 80)
+#   cords([[v.out1, hall.in_l], [lfo.out, cv(hall, "damping")], [hall.out_l, y.in1], [hall.out_r, y.in2]])
 use "euro"
 
 # the effect KIND ("HALL", "TAPE ECHO", "FLOAT DELAY", or one of the song's own) as a module: its sounds in and out, left
@@ -14,8 +14,8 @@ def effect(r, name, kind)
   return {p: m.p, in_l: jack(m.p + ".in_l", 0), in_r: jack(m.p + ".in_r", 0), key: jack(m.p + ".in_key", 0), out_l: jack(m.p + ".out_l", 0), out_r: jack(m.p + ".out_r", 0)}
 end
 
-# one of its settings turned, by the name on the panel in small letters ("pre_delay"); of a list, the number of the
-# choice, from 0
+# one of its settings turned, by its id ("predelay", as an insert has it; of a program, its knob's name in small letters,
+# "pre_delay"), and "mix"; of a list, the number of the choice, from 0
 def turned(e, setting, value)
   set(e.p + ".i_" + setting, "v", value)
 end

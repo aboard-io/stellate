@@ -39,6 +39,7 @@ void InsertProc::prepare(double rate, bool withRing, bool lazyRing, bool lazyPac
     if (mc::Machine* m = mcNew.load()) m->prepare(sr);
     for (int i = 0; i < fxl::COUNT; ++i) { if (libs[i]) libs[i]->prepare(sr); if (fxl::Fx* f = libNew[i].load()) f->prepare(sr); }
     for (auto& b : bend) b.prepare(sr);
+    clean = false;
     reset();
 }
 
@@ -117,6 +118,8 @@ void InsertProc::provision(int t) {
 }
 
 void InsertProc::reset() {
+    if (clean) return; // (its rings are half a megabyte: cleared once, not again in the callback)
+    clean = true;
     weather = {};
     if (drone::Unit* k_ = droneU.load(std::memory_order_acquire)) k_->reset();
     type = INS_OFF;
@@ -174,6 +177,7 @@ static int bendLatency(const InsertSlot& s, double sr) {
 int insertLatency(const InsertSlot& s, const Song& song, double sr) {
     if (s.type == INS_TEST_DELAY) return std::clamp(int(std::lround(s.p[0])), 0, PDC_CAP - 1);
     if (s.type == INS_EXT_HW) return 0; // (nothing goes out to the hardware yet: the sound passes as it is, so it is not late either)
+    if (s.type == INS_USER && s.net) return s.netLate; // (a rack: Net.h, look)
     if (s.type == INS_USER) return s.prog >= 0 && s.prog < int(song.micro.size()) ? microLatency(song.micro[size_t(s.prog)], s.p, sr) : 0;
     if (s.type == INS_LIMITER) return fxl::limiterLook(s.p[3], sr); // (section 71: LOOK, its look-ahead)
     return bendLatency(s, sr); // (every other native type: see Insert.h)
@@ -188,11 +192,13 @@ bool insertCanLate(const InsertSlot& s, const Song& song, double sr) {
 void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed, const FxCtx* ctx, const float* key) {
     if (s.type == INS_EXT_HW) { // an effect outside the computer: nothing is sent out yet, so the sound passes as it is
         if (type != INS_EXT_HW) { reset(); type = INS_EXT_HW; }
+        clean = false;
         lat = 0;
         return;
     }
     if (s.type == INS_TEST_DELAY) { // (tests: a pure delay of P1 samples, its whole output; none until its line is made)
         if (type != INS_TEST_DELAY) { reset(); type = INS_TEST_DELAY; }
+        clean = false;
         wet = 1;
         lat = std::clamp(int(std::lround(s.p[0])), 0, PDC_CAP - 1);
         if (PdcLine* l = testLine.get()) l->hold(L, R, n, lat); else lat = 0;
@@ -211,6 +217,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         if (s.type != INS_OFF) type = s.type;
     }
     const float target = s.type == INS_OFF ? 0.f : clampf(s.mix, 0, 100) / 100;
+    if (type != INS_OFF) clean = false;
     if (type == INS_WEATHER) {
         weather.process(s, clk, sr, L, R, n, ring[0].data(), ring[1].data(),
                         int(ring[0].size()), wet);

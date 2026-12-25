@@ -63,6 +63,11 @@ bool Patch::read(const Json& j, Patch& o, std::string* why) {
     const Json& ca = j["cables"];
     if (int(ca.size()) > maxCables) return fail(why, "A patch has at most " + std::to_string(maxCables) + " cables");
     for (size_t i = 0; i < ca.size(); ++i) o.cables.push_back({ ca[i][0].str(""), ca[i][1].str(""), std::min(16.f, std::max(-16.f, finite(ca[i][2].num(1), 1))) });
+    for (const auto& kv : j["through"].members()) {
+        std::vector<int> from;
+        for (size_t i = 0; i < kv.second.size() && i < 16; ++i) from.push_back(kv.second[i].integer(0));
+        if (o.through.size() < 16) o.through.push_back({ kv.first, from });
+    }
     const Json& jo = j["joints"];
     if (int(jo.size()) > Joints::maxJoints) return fail(why, "A patch has at most " + std::to_string(Joints::maxJoints) + " joints");
     for (size_t i = 0; i < jo.size(); ++i) {
@@ -97,6 +102,11 @@ Json Patch::write() const {
         q.push(s); jo.push(q);
     }
     j.set("slots", sl); j.set("cables", ca); j.set("joints", jo);
+    if (!through.empty()) {
+        Json t = Json::object();
+        for (const auto& kv : through) { Json l = Json::array(); for (int k : kv.second) l.push(k); t.set(kv.first, l); }
+        j.set("through", t);
+    }
     return j;
 }
 
@@ -231,14 +241,84 @@ bool compile(const Cube& cube, Program& P, Numbers& N, std::string* why) {
     std::vector<int> mark(P.slots.size(), 0);
     struct Walk { static void go(int s, const Program& P, std::vector<int>& m, std::vector<int>& out) { if (m[size_t(s)]) return; m[size_t(s)] = 1; for (const auto& c : P.cables) if (c.to == s && c.from >= 0) go(c.from, P, m, out); out.push_back(s); } };
     for (size_t s = 0; s < P.slots.size(); ++s) Walk::go(int(s), P, mark, P.order);
-    int heavy = 0;
-    for (const auto& s : P.slots) heavy += unit::fxHeavy(*s.d, s.config) ? 1 : 0;
-    if (heavy > unit::fxHeavyMost) return fail(why, "The patch has more than " + std::to_string(unit::fxHeavyMost) + " heavy effects");
+    for (size_t s = 0; s < P.slots.size(); ++s) { // (each setting at the most any corner or cord gives it)
+        const auto& q = P.slots[s]; if (!q.d->spread) continue;
+        float top[16] = {};
+        for (size_t i = 0; i < q.d->in.size(); ++i) {
+            const int k = unit::fxSetting(q.d->in[i].name); if (k < 0) continue;
+            for (int c = 0; c < N.corners; ++c) top[k] = std::max(top[k], fromNorm(q.d->in[i], N.row[c][size_t(q.num) + i]));
+            for (const auto& w : P.cables) if (w.to == int(s) && w.in == int(i)) top[k] = q.d->in[i].hi;
+        }
+        P.heavy += unit::fxHeavy(*q.d, q.config, top) ? 1 : 0;
+    }
+    if (P.heavy > unit::fxHeavyMost) return fail(why, "The patch has more than " + std::to_string(unit::fxHeavyMost) + " heavy effects");
     P.key.clear();
     for (const auto& s : P.slots) P.key += s.key + "\n";
     for (const auto& c : P.cables) P.key += std::to_string(c.from) + "." + std::to_string(c.out) + ">" + std::to_string(c.to) + "." + std::to_string(c.in) + "\n";
     for (const auto& j : P.joints) P.key += std::to_string(j.a) + "." + std::to_string(j.ap) + "=" + std::to_string(int(j.kind)) + "=" + std::to_string(j.b) + "." + std::to_string(j.bp) + "\n";
     return true;
+}
+
+// ---------------------------------------------------------------- how late it is
+// The soonest way from what makes a sound to what is heard. A way is as late as the effects on it: a cord from an effect
+// to a voice's unit is a line of `lag`, and each effect gathers a block (unit::fxLate). What is not an effect is not late.
+static int latenessOf(const Patch& p, double sr) {
+    constexpr int NEVER = 1 << 28;
+    struct Heard { const Slot* s; std::string out; bool fx; int own, at; };
+    std::vector<Heard> all;
+    const auto end = [](const std::string& s, std::string& port) {
+        const size_t d = s.find('.'); port = d == std::string::npos ? "" : s.substr(d + 1); return s.substr(0, d); };
+    const auto place = [&](const Slot* s, const std::string& out) {
+        for (size_t i = 0; i < all.size(); ++i) if (all[i].s == s && (all[i].fx || all[i].out == out)) return int(i);
+        const Decl* d = unit::find(s->unit); float set[16];
+        for (int k = 0; k < 16; ++k) {
+            const int i = d->findIn("p" + std::to_string(k + 1)); set[k] = i < 0 ? 0.f : d->in[size_t(i)].def;
+            for (const auto& kv : s->set) if (unit::fxSetting(kv.first) == k) set[k] = kv.second;
+        }
+        all.push_back({ s, out, d->spread, d->spread ? unit::fxLate(*d, s->config, set, sr) : 0, d->spread || s->unit == "rack" ? NEVER : 0 });
+        return int(all.size()) - 1;
+    };
+    const auto slot = [&](const std::string& name) { for (const Slot& s : p.slots) if (s.name == name) return &s; return static_cast<const Slot*>(nullptr); };
+    // the soonest of what is put in the input called TO of slot S, and how many samples the way there takes
+    const auto into = [&](const Slot& s, const std::string& to, bool fx) {
+        int best = NEVER; std::string a, b;
+        for (const Cable& c : p.cables) {
+            std::string port; if (end(c.to, port) != s.name || port != to) continue;
+            a = end(c.from, b); const Slot* f = slot(a);
+            if (f == nullptr) return 0; // (the note's own sound, or a knob)
+            const int k = place(f, b);
+            best = std::min(best, all[size_t(k)].at + (all[size_t(k)].fx && !fx ? lag : 0));
+        }
+        return best;
+    };
+    std::vector<int> ends;
+    for (const Slot& s : p.slots) if (s.level > 0) ends.push_back(place(&s, s.unit == "rack" ? "out" : ""));
+    for (size_t round = 0; round < 3 * p.slots.size() + 16; ++round) {
+        bool moved = false;
+        for (size_t i = 0; i < all.size(); ++i) {
+            const Heard h = all[i]; int v = NEVER;
+            if (h.fx) v = h.own + std::min(into(*h.s, "left", true), into(*h.s, "right", true));
+            else if (h.s->unit == "rack") {
+                const std::string key = h.out.compare(0, 4, "out.") == 0 ? h.out.substr(4) : h.out;
+                bool said = false;
+                for (const auto& t : p.through) if (t.first == key) {
+                    said = true;
+                    for (int r : t.second) v = std::min(v, r == 0 ? 0 : into(*h.s, "in." + std::to_string(r), false));
+                }
+                if (!said) v = 0;
+            } else v = 0;
+            if (v < all[i].at) { all[i].at = v; moved = true; }
+        }
+        if (!moved) break;
+    }
+    int best = NEVER;
+    for (int e : ends) best = std::min(best, all[size_t(e)].at + (all[size_t(e)].fx ? lag : 0));
+    return best >= NEVER ? 0 : best;
+}
+int lateness(const Cube& c, double sr) {
+    int best = 1 << 28;
+    for (const Patch& p : c.corner) best = std::min(best, latenessOf(p, sr));
+    return best >= 1 << 28 ? 0 : best;
 }
 
 // ---------------------------------------------------------------- the ends of the line between a voice and the instrument
@@ -332,7 +412,7 @@ bool Runtime::build(const Program& prog, double rate, bool whose, std::string* w
 
 void Runtime::attach(Shared* s) {
     shared = s;
-    if (side) return;
+    if (side || s == nullptr) return;
     for (auto& e : ends) { // each line to the bus its joint reaches
         auto* l = static_cast<LinkEnd*>(e.get());
         const auto& j = P->joints[size_t(l->joint)]; const bool sa = P->slots[size_t(j.a)].shared;
@@ -591,11 +671,7 @@ void Runtime::tick(float in, float& L, float& R) {
 bool Runtime::done() const { return always ? false : tail <= 0 || (src[S_GATE] == 0 && peak < 2e-5f && age > .05 * sr && !waits()); }
 bool Runtime::waits() const {
     if (shared == nullptr || side || shared->newest != this) return false;
-    for (size_t s = 0; s < P->slots.size(); ++s) {
-        const St& q = shared->run.st[s];
-        if (P->slots[s].d->spread && q.u && q.awake && !q.dead && !q.u->done()) return true;
-    }
-    return false;
+    return shared->rings;
 }
 double Runtime::energy() const { double e = joints.energy(); for (const St& q : st) if (q.mine) e += q.u->energy(); return e; }
 double Runtime::work() const { double e = 0; for (const St& q : st) if (q.mine) e += q.u->work(); return e; }
@@ -649,17 +725,21 @@ void Shared::take(Shared& was, const Context& c) {
             if (a >= 0 && b >= 0) { bus[size_t(a)] = was.bus[size_t(b)]; was.bus[size_t(b)] = {}; }
         }
     }
-    quiet = was.quiet; level = was.level; hz = was.hz; vel = was.vel; was.quiet = 1 << 30; was.run.reset();
+    quiet = was.quiet; level = was.level; rings = was.rings; was.rings = false; hz = was.hz; vel = was.vel; was.quiet = 1 << 30; was.run.reset();
 }
 
 void Shared::render(const Context& c, float* L, float* R, int n) {
-    if (quiet >= 48000) { return; }
+    if (!sounding()) return;
     if (run.fresh) { NoteOn on; on.hz = c.hz; on.key = c.key; on.vel = 1; run.start(on, c); }
     Context k = c; k.n = n;
     run.control(k);
     float most = 0;
     for (int i = 0; i < n; ++i) { float l = 0, r = 0; run.tick(0, l, r); L[i] += l; R[i] += r; most = std::max(most, std::fabs(l) + std::fabs(r)); }
-    level = most;
+    level = most; rings = false;
+    for (size_t s = 0; s < P->slots.size(); ++s) {
+        const auto& q = run.st[s];
+        if (P->slots[s].d->spread && q.u && q.awake && !q.dead && !q.u->done()) rings = true;
+    }
     were = here; here = {};
     if (most < 1e-5f) quiet += n; else quiet = 0;
 }

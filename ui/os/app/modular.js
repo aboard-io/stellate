@@ -79,7 +79,9 @@ const folded = (g, shown, a) => (g.cube ? C8().put(g, shown, a.corner || 0) : sh
 const rackEdit = (c, a, change, o = {}) => {
   const h = /** @type {RackHere} */ (rackHere(c)), g = o.whole ? O.clone(h.g) : cornerOf(h.g, a); A.rackError = '';
   if (change(g) === false) return false;
-  const r = RK().editOps(c.s, h.at, o.whole ? g : folded(h.g, g, a), { gain: !!o.gain, quick: !!a.quick });
+  const next = o.whole ? g : folded(h.g, g, a), full = FX().heavy(next) > FX().heavy(h.g) && FX().crowded(c.s, h.at.design, next);
+  if (full) return refuse(full, !!a.quick);
+  const r = RK().editOps(c.s, h.at, next, { gain: !!o.gain, quick: !!a.quick });
   return r.error ? refuse(r.error, !!a.quick) : r.ops;
 };
 /** @param {CommandCtx} c @returns {any[]} */
@@ -120,7 +122,8 @@ C.defs('modular', [
       if ((M.song.micro || [])[h.at.design] !== h.e || !M.song.tracks[t]) return refuse('The rack has changed. Try it again');
       if (r.graph.case) { const m = (!a.spot || KS().move(r.graph, r.name, a.spot.row, a.spot.x)) && KS().places(r.graph).list.find((/** @type {any} */ q) => q.name === r.name); if (!m || m.row >= r.graph.case.rows) return refuse('No room for ' + r.name + ' there. Take a module out, or choose a larger case.'); KS().fix(r.graph); }
       else if (a.row != null) RK().moveModule(r.graph, r.name, a.row, a.before);
-      const e = RK().editOps(M.song, h.at, folded(h.g, r.graph, a)); if (e.error) return refuse(e.error);
+      const next = folded(h.g, r.graph, a), full = FX().crowded(M.song, h.at.design, next); if (full) return refuse(full + '.');
+      const e = RK().editOps(M.song, h.at, next); if (e.error) return refuse(e.error);
       // (springs or repeats the module brings: the machine's insert on the track, when it has none)
       const list = (M.song.tracks[t].inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF'), more = r.inserts.filter((/** @type {string} */ x) => !list.some((/** @type {any} */ q) => q.type === x)).map((/** @type {string} */ type) => M.insert({ type }));
       return more.length && list.length + more.length <= 3 ? e.ops.concat([O.set(['tracks', t, 'inserts'], more.concat(list))]) : e.ops; } },
@@ -149,7 +152,9 @@ C.defs('modular', [
     when: (c, a) => { const h = rackHere(c), x = c.s.tracks[a.t]; return !!h && !!x && h.g.nodes.some((/** @type {any} */ n) => n.type === 'KEY') && (x.inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF').length < (M.MAX_INSERTS || 3); },
     whyNot: (c, a) => { const h = rackHere(c); return !h ? 'The track plays no rack' : !h.g.nodes.some((/** @type {any} */ n) => n.type === 'KEY') ? 'A rack with a TRACK IN module can hang on a track as an effect' : c.s.tracks[a.t] ? 'That track has three effects already.' : 'No such track'; }, needs: () => null,
     gen: (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }),
-    run: (c, a) => { const list = O.clone(c.s.tracks[a.t].inserts || []); let at = list.findIndex((/** @type {any} */ x) => !x || x.type === 'OFF'); if (at < 0) at = list.length; list[at] = HS().effectOf(c.s, /** @type {RackHere} */ (rackHere(c)).at.design); return [O.set(['tracks', a.t, 'inserts'], list)]; } },
+    run: (c, a) => {
+      const h = /** @type {RackHere} */ (rackHere(c)), full = FX().crowded(c.s, h.at.design, h.g, a.t); if (full) return refuse(full + '.');
+      const list = O.clone(c.s.tracks[a.t].inserts || []); let at = list.findIndex((/** @type {any} */ x) => !x || x.type === 'OFF'); if (at < 0) at = list.length; list[at] = HS().effectOf(c.s, h.at.design); return [O.set(['tracks', a.t, 'inserts'], list)]; } },
   // eight patches of the rack, one a corner of a cube, mixed by where the point stands (docs/RACK-CUBE.md)
   { id: 'rack.cube', ...RACK, args: {}, label: 'CUBE', noIcon: 'its label', tip: 'Eight patches of this rack, one on each corner of a cube', when: c => { const h = rackHere(c); return !!h && !h.g.cube; }, whyNot: c => rackHere(c) ? 'The rack is a cube already' : 'The track plays no rack', gen: () => ({}), run: c => rackEdit(c, {}, g => { C8().start(g); }, { whole: true }) },
   { id: 'rack.flat', ...RACK, args: CORNER, label: 'ONE PATCH', noIcon: 'its label', tip: 'Keep only one corner of the cube', when: c => !!(rackHere(c) || { g: {} }).g.cube, whyNot: 'Only a rack that is a cube', needs: c => rackHere(c) ? ['rack.cube', {}] : null, gen: (c, r) => ({ corner: Math.floor(r() * 8) }),
