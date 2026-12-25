@@ -1,17 +1,18 @@
 """PLUCK LAB: the fits into C++. Writes src/stellate88/GuitarTables.h from tools/pluck/fitted/NAME.json, or, for an instrument
 this lab has not bettered, from tools/guitar/fitted/NAME.json (tools/guitar_fit.mjs); and StruckTables.h from the skins'.
-  python tools/pluck/table.py"""
+  python tools/pluck/table.py [--guitars]"""
 import json, os, re
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
-GUITARS = ['nylon', 'steel', 'electric', 'bass', 'picked', 'upright', 'harp', 'ukulele', 'banjo', 'sitar', 'mandolin', 'oud', 'koto', 'dulcimer']
+GUITARS = ['nylon', 'steel', 'electric', 'bass', 'picked', 'upright', 'harp', 'ukulele', 'banjo', 'sitar', 'mandolin', 'oud', 'koto', 'dulcimer',
+           'muted', 'harmonics', 'fretless', 'slap', 'pop', 'shamisen']
 NAMES = dict(picked='PICKED')
-LEN = dict(gainUp=6, open=6, B0=6, la=6, lb=6, lc=6, w=6, gain=6, G=49, H=217, R=49, fc=3, lev=3, bHz=6, bQ=6, bDb=6, fretLoss=2, feed=5, burstDb=7, burstDyn=3, mHz=96, mLoss=96, mG=96, len=6)
+LEN = dict(gainUp=6, buzz=6, open=6, B0=6, la=6, lb=6, lc=6, w=6, gain=6, G=49, H=217, R=49, fc=3, lev=3, bHz=6, bQ=6, bDb=6, fretLoss=2, feed=5, burstDb=7, burstDyn=3, mHz=96, mLoss=96, mG=96, len=6)
 ORDER = ['strings', 'open', 'scale', 'frets', 'B0', 'la', 'lb', 'lc', 'w', 'gain', 'G', 'hG', 'H', 'R', 'polCents', 'pluckM', 'fc', 'lev', 'nBody', 'bHz', 'bQ', 'bDb', 'pickupM', 'pickHz', 'pickQ',
-         'symp', 'relLoss', 'relMs', 'burstDb', 'burstMs', 'burstDyn', 'riseK', 'nMode', 'mHz', 'mLoss', 'mG', 'course', 'courseCents', 'under', 'wide', 'blur', 'follow', 'fretLoss', 'steep', 'feed', 'struck', 'glide', 'every', 'len', 'gainUp']
+         'symp', 'relLoss', 'relMs', 'burstDb', 'burstMs', 'burstDyn', 'riseK', 'nMode', 'mHz', 'mLoss', 'mG', 'course', 'courseCents', 'under', 'wide', 'blur', 'follow', 'fretLoss', 'steep', 'feed', 'struck', 'glide', 'every', 'len', 'buzz', 'gainUp']
 INT = {'strings', 'frets', 'nBody', 'nMode', 'course'}
 
 
-NEW = dict(steep=1, feed=[0, 0, 0, 1], struck=0, under=0, wide=0, blur=0, follow=0, fretLoss=[0, 0], glide=0, every=0, len=[], course=1, courseCents=0, gainUp=[])  # (what an older fit has not got)
+NEW = dict(steep=1, feed=[0, 0, 0, 1], struck=0, under=0, wide=0, blur=0, follow=0, fretLoss=[0, 0], glide=0, every=0, len=[], course=1, courseCents=0, buzz=[], gainUp=[])  # (what an older fit has not got)
 
 
 def num(v, k=''):
@@ -30,7 +31,7 @@ def old(name):
     f = os.path.join(ROOT, 'tools/guitar/fitted', name + '.json')
     if not os.path.exists(f): return None
     j = json.load(open(f)); p = dict(j['prof']); b = p.pop('body')
-    p.update(nBody=len(b), bHz=[x[0] for x in b], bQ=[x[1] for x in b], bDb=[x[2] for x in b], nMode=0, mHz=[], mLoss=[], mG=[], course=1, courseCents=0, steep=1, feed=[0, 0, 0, 1], struck=0, under=0, wide=0, blur=0, follow=0, fretLoss=[0, 0], glide=0, every=0, len=[], gainUp=[])
+    p.update(nBody=len(b), bHz=[x[0] for x in b], bQ=[x[1] for x in b], bDb=[x[2] for x in b], nMode=0, mHz=[], mLoss=[], mG=[], course=1, courseCents=0, steep=1, feed=[0, 0, 0, 1], struck=0, under=0, wide=0, blur=0, follow=0, fretLoss=[0, 0], glide=0, every=0, len=[], buzz=[], gainUp=[])
     p.setdefault('burstDb', [-200] * 7); p.setdefault('burstMs', 8); p.setdefault('burstDyn', [0, 0, 0]); p.setdefault('riseK', 1)
     return p, 'tools/guitar_fit.mjs, ' + j['note']
 
@@ -88,4 +89,7 @@ def skins():
     out.append('};'); open(os.path.join(ROOT, 'src/stellate88/StruckTables.h'), 'w').write('\n'.join(out) + '\n')
 
 
-if __name__ == '__main__': guitars(); skins()
+if __name__ == '__main__':
+    import sys
+    guitars()
+    if '--guitars' not in sys.argv: skins()  # (these are weighed by rendering them: they want build/lab/probe_d)

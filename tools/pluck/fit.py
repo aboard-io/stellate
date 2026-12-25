@@ -330,7 +330,7 @@ def full(I, P):
              symp=[P.get('symp', I.get('symp', 1))], relLoss=[I.get('relLoss', 30)], relMs=[I.get('relMs', 25)],
              burstDb=list(P.get('burstDb', [-200] * NBURST)), burstMs=[P.get('burstMs', 6)], burstDyn=list(P.get('burstDyn', [0, 0, 0])), riseK=[1],
              nMode=[int(P.get('nMode', 0))], mHz=pad(P.get('mHz', []), NBODY), mLoss=pad(P.get('mLoss', []), NBODY), mG=pad(P.get('mG', []), NBODY),
-             course=[I.get('course', 1)], courseCents=[P.get('courseCents', I.get('courseCents', 0))], steep=[P.get('steep', 1)], struck=[P.get('struck', 0)], feed=list(P.get('feed', [0, 0, 0, 1, 0])), follow=[P.get('follow', 0)], fretLoss=list(P.get('fretLoss', [0, 0])), wide=[P.get('wide', 0)], blur=[P.get('blur', 0)], under=[P.get('under', 0)], glide=[P.get('glide', 0)], every=[1 if I.get('every') else 0], len=pad(I.get('len', [])))
+             course=[I.get('course', 1)], courseCents=[P.get('courseCents', I.get('courseCents', 0))], steep=[P.get('steep', 1)], struck=[P.get('struck', 0)], feed=list(P.get('feed', [0, 0, 0, 1, 0])), follow=[P.get('follow', 0)], fretLoss=list(P.get('fretLoss', [0, 0])), wide=[P.get('wide', 0)], blur=[P.get('blur', 0)], under=[P.get('under', 0)], glide=[P.get('glide', 0)], every=[1 if I.get('every') else 0], len=pad(I.get('len', [])), buzz=pad(P.get('buzz', [])))
     return {k: [float('%.5g' % v) for v in a] for k, a in d.items()}
 
 
@@ -373,9 +373,13 @@ def search(I, N, P, budget, verbose=True):
     tilts = 3 if I.get('tilts') else 0 # (losses that lean from the low strings to the high, where one scale for all will not do)
     if tilts: names += ['laT', 'lbT', 'wT']
     if I.get('feed'): names[first:first] = ['f0', 'f1', 'f2', 'f3', 'f4']; first += 5
+    if I.get('buzz'): names[first:first] = ['z0', 'z2', 'z3', 'z4', 'z5']; first += 5  # (what the string touches: its swing, how far off that is, where, its loss, its softness)
     b0 = P.get('burstDb') if P.get('burstDb') is not None else [-34, -34, -36, -40, -44, -48, -54]
+    # held: the contact stays near where it was set by hand. A search that takes a note's average has an easy way to be no
+    # worse, which is to lift the string out of reach
+    touch = [.12, .12, .06, .3, .2] if I.get('touch') == 'held' else [.4, .4, .3, .8, .7]
     x0 = np.zeros(first); at = lambda f, v: np.interp(np.log2(np.asarray(f, float) / 50), np.linspace(0, 8, len(v)), v)
-    sig = np.array([.5] * 3 + [6.0] * NBURST + [.5, 3, 3, .35, 1.5, .25, .4, 4, .4, 4, 2, .5, 4, .3, .8, .15] + ([6, 3, .7, .4, .4] if I.get('feed') else []) + [2.0] * 9 + [.3] * 5 + [.5] * tilts)
+    sig = np.array([.5] * 3 + [6.0] * NBURST + [.5, 3, 3, .35, 1.5, .25, .4, 4, .4, 4, 2, .5, 4, .3, .8, .15] + ([6, 3, .7, .4, .4] if I.get('feed') else []) + (touch if I.get('buzz') else []) + [2.0] * 9 + [.3] * 5 + [.5] * tilts)
 
     def apply(x):
         Q = dict(P); z = dict(zip(names, x * sig))
@@ -387,6 +391,7 @@ def search(I, N, P, budget, verbose=True):
             k = np.exp(z['q']); Q['mLoss'] = P['mLoss'] * k
             Q['mG'] = P['mG'] * k ** .5 * 10 ** (np.interp(np.log(P['mHz']), np.log(HHZ), t) / 20)
         if I.get('feed'): a = P['feed']; Q['feed'] = [float(a[0] * 10 ** (z['f0'] / 20)), a[1] + z['f1'], float(np.clip(a[2] * np.exp(z['f2']), 1, 300)), float(np.clip(a[3] + z['f3'], .1, 3)), float(np.clip(a[4] + z['f4'], 0, 2))]
+        if I.get('buzz'): a = P['buzz']; Q['buzz'] = [float(np.clip(a[0] * np.exp(z['z0']), .02, 12)), a[1], float(np.clip(a[2] * np.exp(z['z2']), .01, 8)), float(np.clip(a[3] * np.exp(z['z3']), 0, .5)), float(np.clip(a[4] * np.exp(z['z4']), 0, 3)), float(np.clip(a[5] * np.exp(z['z5']), .02, 3))]
         Q['symp'] = float(np.clip(P.get('symp', I.get('symp', 1)) * np.exp(z['symp']), 0, 12)); Q['pluckM'] = float(P['pluckM'] * np.exp(z['where']))
         l = np.exp(z['loss']); h = np.exp(z['hloss'])
         Q['la'], Q['G'] = P['la'] * l, P['G'] * l * np.exp(at(GHZ, [z['G%d' % i] for i in range(5)])); Q['lb'], Q['lc'] = P['lb'] * h, P['lc'] * h
@@ -468,6 +473,7 @@ def run(name, budget=240, ship=False):
     if I.get('modes', 80): body(I, P)
     glide(I, use, P)
     if I.get('feed'): P['feed'] = list(I['feed'])
+    if I.get('buzz'): P['buzz'] = list(I['buzz'])
     P.update(I.get('fixed', {}))
     P['H'] = np.array(P['H'])
     if '--on' in sys.argv: # (from the fit already kept)
@@ -475,6 +481,7 @@ def run(name, budget=240, ship=False):
         for k in ('mHz', 'mLoss', 'mG'): P[k] = P[k][:m]
         for k in ('la', 'lb', 'lc', 'w', 'gain', 'B0'): P[k] = P[k][:len(I['open'])]
         P['under'] -= 2; P['hG'] -= .03; P['open'] = I['open']
+    if '--quiet' in sys.argv: P['buzz'] = []; I.pop('buzz', None)  # (the same instrument touching nothing: what the contact is worth)
     loudness(I, N, P)
     hold = [n for n in N if n['held']]
     before = score(I, hold, probe='probe_before') if I.get('was') else None

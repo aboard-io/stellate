@@ -1,4 +1,4 @@
-// The guitars modelled (GUITAR: NYLON, STEEL, ELECTRIC, BASS, PICKED BASS, UPRIGHT; src/stellate88/Guitar.cpp, docs/GUITAR.md) through the
+// The guitars modelled (GUITAR: NYLON, STEEL, ELECTRIC, BASS, PICKED BASS, UPRIGHT, MUTED, HARMONICS, FRETLESS, SLAP, POP, SITAR, SHAMISEN; src/stellate88/Guitar.cpp, docs/GUITAR.md) through the
 // wasm engine: each model over its whole range (E2 to E6 for the guitars, E1 to G4 for the electric basses, C1 to C4 for the upright) at pp, mf and ff:
 // every sample a number, in tune (the fundamental's own peak against equal temperament), no DC, silent after the
 // release, no click at the note off (tools/wind_measure.mjs releaseClick); louder and brighter played harder; a note
@@ -72,7 +72,9 @@ function centroid(x) {
 }
 const results = [];
 const check = (what, ok, detail) => { results.push([(ok ? '' : 'FAIL ') + what, detail]); if (!process.env.SOFT) assert(ok, `${what}: ${detail}`); };
-const MODELS = [['Nylon guitar, model', 40, 88], ['Steel guitar, model', 40, 88], ['Electric guitar, model', 40, 88], ['Finger bass, model', 28, 67], ['Picked bass, model', 28, 67], ['Upright bass, model', 24, 60]];
+const MODELS = [['Nylon guitar, model', 40, 88], ['Steel guitar, model', 40, 88], ['Electric guitar, model', 40, 88], ['Finger bass, model', 28, 67], ['Picked bass, model', 28, 67], ['Upright bass, model', 24, 60],
+  ['Muted guitar, model', 40, 84], ['Guitar harmonics, model', 52, 88], ['Fretless bass, model', 28, 67], ['Slap bass, model', 28, 67], ['Popped bass, model', 28, 67],
+  ['Sitar, model', 48, 84], ['Shamisen, model', 48, 84]];
 const DYN = [['pp', 33], ['mf', 80], ['ff', 112]];
 
 // 1. The whole range at three dynamics: finite, in tune, no DC, silent after the release, under full scale
@@ -114,7 +116,7 @@ for (const [preset, lo, hi] of MODELS) {
   const worst = [];
   for (const [preset, lo, hi] of MODELS) for (const key of [lo + 5, Math.round((lo + hi) / 2)]) {
     const got = {};
-    for (const [dyn, vel] of DYN) for (const [len, off] of [['long', 1.2], ['short', 0.3], ['inattack', 0.03]]) {
+    for (const [dyn, vel] of DYN) for (const [len, off] of [['long', /Muted/.test(preset) ? 0.15 : 1.2], ['short', 0.3], ['inattack', 0.03]]) { // (a muted string is gone long before 1.2 s)
       const x = await play({ preset, notes: [{ t: 0, key, vel, off }], secs: off + 0.6 });
       const c = releaseClick(x, sr, { tOff: off, ref: got[dyn + 'long'] });
       got[dyn + len] = c;

@@ -100,8 +100,8 @@ def build(name='probe', fit=True):
     from build/engine's library"""
     out = os.path.join(LAB, name)
     s = ROOT + '/src/stellate88/'
-    subprocess.run(['c++', '-std=c++17', '-O3', *(['-DGUITAR_FIT'] if fit else []), '-I' + s, ROOT + '/tools/pluck/probe.cpp', s + 'Guitar.cpp', s + 'HandPercussion.cpp', s + 'Struck.cpp',
-                    ROOT + '/build/engine/libs88_engine.a', ROOT + '/build/engine/libs88_musl_math.a', '-o', out + '.new'], check=True)
+    subprocess.run(['c++', '-std=c++17', '-O3', *(['-DGUITAR_FIT'] if fit else []), '-I' + s, ROOT + '/tools/pluck/probe.cpp', s + 'Guitar.cpp', s + 'Kinds.cpp', s + 'HandPercussion.cpp', s + 'Struck.cpp',
+                    *[ROOT + '/build/engine/libs88_%s.a' % l for l in ('engine', 'dsp_core', 'micro', 'pocketfft', 'yyjson', 'musl_math')], '-o', out + '.new'], check=True)
     os.replace(out + '.new', out)  # (a fit under way keeps the one it has)
     return out
 

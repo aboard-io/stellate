@@ -95,6 +95,11 @@ LIBRARY = {                                # folder; (pattern of a name whose la
     'oud': ('Turkish Oud Lute', [(r'Nvb_(\d\d)p', 'p', 60), (r'Nvb_(\d\d)f', 'f', 111)], 0, True),
     'koto': ('Japanese Koto', [(rf'nrm v{v} {N3}', f'v{v}', q) for v, q in ((3, 40), (5, 80), (7, 115))], 0, False),
     'dulcimer': ('Celtic Hammered Dulcimer', [(rf'-{k} {NAME}[a-z]\.aif$', k, q) for k, q in (('sft', 40), ('med', 80), ('hrd', 115))], 24, False),
+    'muted': ('Muted Electric Guitar', [(rf'CLEAN-{NAME}X0{i}\.aif$', f'x{i}', q) for i, q in ((1, 33), (2, 60), (3, 80), (4, 100), (5, 115))], 12, False),
+    'harmonics': ('Acoustic Harmonics', [(rf'Hrmncs {NAME}[a-d]\.aif$', 'mf', 80)], 12, True),
+    'slap': ('Slapped Electric Bass', [(rf'SLCO1{NAME}X0{i}\.aif$', f'x{i}', q) for i, q in ((3, 45), (4, 80), (5, 105))], 0, False),
+    'pop': ('Slapped Electric Bass', [(rf'SLCO1{NAME}X0{i}\.aif$', f'x{i}', q) for i, q in ((6, 60), (7, 90), (8, 115))], 0, False),
+    'fretless': ('Fretless Electric Bass', [(rf'BWACO1{NAME}X0{i}\.aif$', f'x{i}', q) for i, q in ((3, 45), (4, 70), (5, 95), (6, 115))], 0, False),
     'shakuhachi': ('Japanese Shakuhachi Flute', [(r'nrm ' + N3, 'mf', 80)], 0, False),
     'panpipes': ('Peruvian Panpipes', [(r'SoftAtk ' + N3, 'pp', 50), (r'HardAtk ' + N3, 'mf', 90)], 0, False),
     'englishhorn': ('English Horn Solo', [(r'sus_m[fp]_' + NAME, 'mf', 80)], 0, True),
@@ -179,8 +184,10 @@ def library_index(src):
             if k and 36 <= k <= 110: R.append(dict(key=k, vel=88, dyn='one', lib=str(path), at=(max(0, a - .05), float(b))))
     out, seen = [], {}
     for r in R:
-        x = library_load(r['lib'], r.get('at')); y = high(x, r['key']); a = blow(y) + int(.12 * SR); f, _ = wk.pitch(y[a:a + SR // 2], float(wk.hz(r['key'])), SR, 1.5)
-        if len(y) - a < SR // 3 or abs(1200 * np.log2(f / wk.hz(r['key']))) > 60: continue
+        x = library_load(r['lib'], r.get('at')); y = high(x, r['key']); a = blow(y) + int((.03 if src == 'muted' else .12) * SR)
+        if len(y) - a < SR // 20: continue
+        f, _ = wk.pitch(y[a:a + SR // 2], float(wk.hz(r['key'])), SR, 1.5)
+        if len(y) - a < (SR // 20 if src == 'muted' else SR // 3) or abs(1200 * np.log2(f / wk.hz(r['key']))) > 60: continue
         q = seen.setdefault((r['key'], r['dyn']), []); out.append(dict(r, set=src, take=len(q), flat=flat)); q.append(r)
     kept.parent.mkdir(parents=True, exist_ok=True); kept.write_text(json.dumps(out)); return out
 
