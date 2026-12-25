@@ -1,0 +1,19 @@
+# @title A wave in the sound
+# @icon meter
+# @order 6
+# @about Two gamelan keys tuned a little apart, so that they shimmer. From Bali
+use "room"
+use "scoring"
+
+let room = {
+  title: "A wave in the sound", surface: "colour",
+  lesson: [
+    start_with(start_with(opens_with(leaving_only("Add the second player", "Bring in the pengisep, the other one of the pair.", ["PENGUMBANG", "PENGISEP"], "The two are in tune with each other, and the sound stands still. A tuner in Bali would not leave it so."), "colour/bali/ombak"), "hear", ["PENGUMBANG"]), "fine", {PENGISEP: 0}),
+    tuning_apart("Start the wave", "Tune the pengisep higher, to 2 to 4 beats a second.", "PENGISEP", 2, 4, "The two tones get louder and softer together. That is called beating, and in Bali the wave is ombak."),
+    tuning_apart("Quicker", "Bring it to between 6 and 8 beats a second.", "PENGISEP", 6, 8, "Many Balinese gamelans beat about this quickly. Each has its own number, chosen by the maker."),
+    tuning_apart("Too far", "Go on to 12 beats a second or more.", "PENGISEP", 12, 15.5, "Now it is rough, and you begin to hear two notes. The wave is only alive in between."),
+    start_with(leaving_only("Take one away", "Listen to the pengisep alone.", ["PENGISEP"], "The wave is gone. It was in neither of the two, only in both together."), "fine", {PENGISEP: 23}),
+    start_with(may_tune(making_own("Your own wave", "Find the wave you like best. You can leave a player out, too.", 1, "Count it: how many times a second does yours beat?"), "PENGISEP"), "hear", []),
+    keeping_piece("Add your pair to your song.", "An accordion with two reeds and a twelve-string guitar do the same thing. In Java a gamelan is tuned without it.")
+  ]
+}

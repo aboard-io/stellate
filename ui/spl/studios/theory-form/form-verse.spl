@@ -1,0 +1,20 @@
+# @title Verse and refrain
+# @icon singer
+# @order 2
+# @about One singer tells the story, and everyone joins in where the words come back
+use "room"
+use "scoring"
+
+let room = {
+  title: "Verse and refrain", surface: "colour",
+  lesson: [
+    opens_with(tapping_starts("Hear everybody join in", "Tap when the refrain starts.", "Refrain", 2, "The refrain has the same words each time, so everyone can sing it. Pop songs call it the chorus."), "form/everywhere/verse-and-refrain"),
+    start_with(layering("Bring in the crowd", "Let everybody play in all three refrains.", {EVERYBODY: [2, 4, 6]}, "One voice, then many. Hymns, work songs and ballads in many countries use this difference."), "layers", {EVERYBODY: []}),
+    lettering("Give each part a letter", "Use one letter for the verses and one for the refrains.", ["A", "B", "A", "B", "A", "B"], "The words of the verse are new each time, and its tune is not. So all the verses have one letter."),
+    start_with(ordering("Refrain first", "Put the parts in this order: refrain, verse, refrain.", ["Refrain", "Verse", "Refrain"], "Now you know the refrain before the story starts. Many carols and many pop songs open like this."), "order", ["Refrain"]),
+    start_with(layering("Voices alone", "Silence the guitar in the last refrain only.", {GUITAR: [1, 2, 3]}, "When the last refrain has no guitar, you hear the voices. Take something away and people listen."), "order", ["Verse", "Refrain", "Verse", "Refrain"]),
+    by_ear(tapping_starts("Know the verse", "The notes are hidden. Tap when the verse starts.", "Verse", 2, "A song where every verse has the same tune is called strophic.")),
+    may_layer(may_order(making_own("Your own song", "Change the order, or who plays where.", 2, "How long can you wait for the refrain? Every song has its own answer.")), ["GUITAR", "EVERYBODY"]),
+    keeping_piece("Add your piece to your song.", "Many songs have only verses, and tell a long story to one tune. The refrain is one habit among others.")
+  ]
+}

@@ -1,0 +1,26 @@
+# @title Doubling
+# @about Doubling: more players on one tune, and it becomes a new sound.
+
+let example = {
+  name: "Doubling",
+  said: "an organ stop that adds an octave and a fifth is a twelfth, or nazard",
+  kind: "one tune, many heights",
+  place: "Europe: the organ and the orchestra",
+  region: "Europe",
+  who: "Organists pulling stops, and composers adding players to a tune",
+  bpm: 104,
+  parts: [
+    {name: "TUNE", sound: "Clarinet, model", text: "g4@4 a4@2 b4@2 c5@4 g4@4 | e4@4 f4@4 g4@8 | a4@4 c5@4 b4@4 a4@4 | g4@4 e4@4 c4@8"},
+    {name: "OCTAVE UP", sound: "Flute, model", text: "g5@4 a5@2 b5@2 c6@4 g5@4 | e5@4 f5@4 g5@8 | a5@4 c6@4 b5@4 a5@4 | g5@4 e5@4 c5@8"},
+    {name: "OCTAVE DOWN", sound: "Bassoon, model", text: "g3@4 a3@2 b3@2 c4@4 g3@4 | e3@4 f3@4 g3@8 | a3@4 c4@4 b3@4 a3@4 | g3@4 e3@4 c3@8"},
+    {name: "TWELFTH UP", sound: "Recorder, model", text: "d6@4 e6@2 f#6@2 g6@4 d6@4 | b5@4 c6@4 d6@8 | e6@4 g6@4 f#6@4 e6@4 | d6@4 b5@4 g5@8"},
+  ],
+  marks: [{at: 0, len: 64, says: "One tune, up to four heights"}],
+  use: "An octave above makes a tune brighter, and an octave below makes it bigger. The twelfth is the third partial of every note. Played softly it is not heard as a note: it changes the colour of the one below.",
+  varies: "The part at the twelfth moves in step with the tune and leaves the key now and then. That is no fault: it is a colour, and not a second voice.",
+  sure: "varies",
+  source: ["Samuel Adler, The Study of Orchestration", "Peter Williams, The Organ, on mixtures and mutations", "The tune: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="colour/europe/doubling" thing=example play=true

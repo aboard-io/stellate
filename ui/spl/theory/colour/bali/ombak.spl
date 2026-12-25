@@ -1,0 +1,26 @@
+# @title Ombak
+# @about Ombak: two instruments tuned a little apart, so that every note shimmers.
+
+let line = "c5@8 d5@8 | e5@16 | g5@8 e5@8 | d5@4 e5@4 c5@8"
+
+let example = {
+  name: "Ombak",
+  said: "wave. The lower of the pair is the pengumbang, and the higher the pengisep",
+  kind: "paired tuning",
+  place: "Bali, Indonesia",
+  region: "Southeast Asia",
+  who: "Makers who tune a gamelan, and pairs of players who strike together",
+  bpm: 80,
+  parts: [
+    {name: "PENGUMBANG", sound: "Gamelan, FM", text: line},
+    {name: "PENGISEP", sound: "Gamelan, FM", text: line, set: {fine: 23}},
+  ],
+  marks: [{at: 0, len: 64, says: "The same notes, a little apart"}],
+  use: "Two tones a few cycles apart beat: they get louder and softer as many times a second as they differ. The maker chooses that number, and keeps it nearly the same from low notes to high ones.",
+  varies: "About five to eight beats a second is often named, and each gamelan has its own. Here the pair is a fixed part of a semitone apart, so the high notes beat faster than the low ones, which a maker would not do.",
+  sure: "varies",
+  source: ["Michael Tenzer, Balinese Gamelan Music", "Colin McPhee, Music in Bali", "The tune: our own, on keys that stand for a Balinese tuning"],
+}
+
+# hear it: this puts it in the song
+theory.use id="colour/bali/ombak" thing=example play=true

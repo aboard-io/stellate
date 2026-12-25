@@ -1,0 +1,26 @@
+# @title The clarinet's registers
+# @about The clarinet's registers: one instrument with a dark voice and a clear one.
+
+let harp = "[e3,b3]@16? | [a2,e3]@8? [e3,b3]@8? | "
+
+let example = {
+  name: "The clarinet's registers",
+  said: "low is the chalumeau, high the clarion",
+  kind: "range and register",
+  place: "Europe, from the eighteenth century, and wherever the clarinet went",
+  region: "Europe",
+  who: "Clarinet players in orchestras, klezmer, jazz, and the bands of Turkey, Greece and the Balkans",
+  bpm: 112,
+  parts: [
+    {name: "CLARINET", sound: "Clarinet, model", text: "e3@4 g3@4 a3@6 g3@2 | b3@4 a3@4 e3@8 | e4@4 g4@4 a4@6 g4@2 | b4@4 a4@4 e4@8 | e5@4 g5@4 a5@6 g5@2 | b5@4 a5@4 e5@8"},
+    {name: "HARP", sound: "Harp, model", text: harp + harp + harp},
+  ],
+  marks: [{at: 0, len: 32, says: "Low: the chalumeau, dark and full"}, {at: 32, len: 32, says: "Middle: the throat notes, paler"}, {at: 64, len: 32, says: "High: the clarion, clear"}],
+  use: "The three phrases are one tune, an octave apart. Low down, the odd partials are much stronger than the even ones, and that makes the hollow sound.",
+  varies: "The middle phrase goes over the break between two registers, which a player learns to hide. The names are those of players in English, and the borders between them are a matter of a few notes.",
+  sure: "varies",
+  source: ["Samuel Adler, The Study of Orchestration", "The tune: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="colour/europe/clarinet-registers" thing=example play=true

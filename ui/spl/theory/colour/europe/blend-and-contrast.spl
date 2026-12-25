@@ -1,0 +1,23 @@
+# @title Blend and contrast
+# @about Blend and contrast: a second voice that melts into the first, or stands beside it.
+
+let example = {
+  name: "Blend and contrast",
+  kind: "two sounds together",
+  place: "Europe: the orchestra",
+  region: "Europe",
+  who: "Composers and arrangers choosing who plays with whom",
+  bpm: 92,
+  parts: [
+    {name: "FIRST", sound: "French horn, model", text: "e4@8 g4@4 f4@4 | e4@4 d4@4 c4@8 | f4@8 a4@4 g4@4 | f4@4 d4@4 e4@8"},
+    {name: "SECOND", sound: "Bassoon, model", text: "c4@8 e4@4 d4@4 | c4@4 b3@4 g3@8 | a3@8 f4@4 e4@4 | d4@4 b3@4 c4@8"},
+  ],
+  marks: [{at: 0, len: 64, says: "A tune and a second voice below it"}],
+  use: "A horn and a bassoon have their strength in the same place, so they sound like one instrument. Give the second voice to a violin or a muted trumpet, and you hear two people.",
+  varies: "Blend also depends on the room, on starting together, and on how the players listen. Some music wants the opposite: in a Baroque trio sonata, a jazz group or an Arab takht each player should be told apart.",
+  sure: "varies",
+  source: ["Nikolai Rimsky-Korsakov, Principles of Orchestration", "Gregory Sandell on blend and the middle of the spectrum, in Music Perception, 1995", "The two voices: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="colour/europe/blend-and-contrast" thing=example play=true

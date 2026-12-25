@@ -1,0 +1,20 @@
+# @title Build and drop
+# @icon up
+# @order 8
+# @about Take the bass away, make them wait, and bring it back. House and techno, from Chicago and Detroit
+use "room"
+use "scoring"
+
+let room = {
+  title: "Build and drop", surface: "colour",
+  lesson: [
+    opens_with(tapping_starts("Hear it land", "Tap when everything is back: the drop.", "Drop", 2, "The bass was gone for two parts. That is why it sounds so big when it is back."), "form/united-states/build-and-drop"),
+    layering("Drop without the drum", "Silence the kick in the build only.", {KICK: [1, 4]}, "In the build the kick gets quicker and quicker. Without it the drop comes as a surprise."),
+    layering("Drop without the bass", "Now bring back the kick, and silence the bass in the drop.", {KICK: [1, 3, 4], BASS: [1]}, "The build promised something, and it did not come. The drop needs the bass."),
+    start_with(ordering("Longer to wait", "Put a second build before the drop: groove, break, build, build, drop.", ["Groove", "Break", "Build", "Build", "Drop"], "A longer wait makes a bigger drop, up to a point. You heard where that point is."), "order", ["Groove", "Break"]),
+    by_ear(start_with(tapping_starts("Hear the bass go", "The notes are hidden. Tap when the break starts.", "Break", 2, "Bass is felt as much as heard. Dancers notice at once when it goes."), "order", ["Groove", "Break", "Build", "Drop"])),
+    start_with(layering("One thing at a time", "Four grooves. Let the bass in from the second one on.", {BASS: [2, 3, 4]}, "Much techno has no drop at all. It changes one thing every few bars, and that is its form."), "order", ["Groove", "Groove", "Groove", "Groove"]),
+    start_with(may_layer(may_order(making_own("Your own track", "Change the order, or who plays where.", 2, "What did you take away, and when did you bring it back?")), ["KICK", "BASS", "CHORDS", "LEAD"]), "order", ["Groove", "Break", "Build", "Drop"]),
+    keeping_piece("Add your track to your song.", "In a real track each part is 16 or 32 bars long, and it starts and ends with drums so that a DJ can join it to the next.")
+  ]
+}

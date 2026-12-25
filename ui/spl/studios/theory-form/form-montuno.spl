@@ -1,0 +1,20 @@
+# @title Song, then montuno
+# @icon hand
+# @order 6
+# @about A song is sung once, then chorus and lead take turns while people dance. From Cuba
+use "room"
+use "scoring"
+
+let room = {
+  title: "Song, then montuno", surface: "colour",
+  lesson: [
+    opens_with(tapping_starts("Hear the chorus", "Tap when the chorus starts.", "Chorus", 3, "This is the montuno of a Cuban son. The chorus sings one line, and the lead makes up an answer."), "form/caribbean/son-and-montuno"),
+    lettering("Give each part a letter", "The leads are never quite the same, but give them one letter.", ["A", "B", "C", "B", "C", "B", "C"], "The song comes once. Then two parts take turns for as long as people dance."),
+    leaving_only("Hear what goes round", "Silence the lead and the chorus.", ["TRES", "BASS"], "The tres and the bass repeat two bars from the first chorus on. That is what everybody stands on."),
+    start_with(start_with(ordering("Build it", "Put the parts in order: song, chorus, lead, chorus, lead.", ["Song", "Chorus", "Lead", "Chorus", "Lead"], "Add as many turns as you like. In salsa from New York or Puerto Rico this part is often the longest."), "hear", []), "order", ["Song"]),
+    layering("Stop the bass", "Silence the bass in the last chorus only.", {BASS: [1, 2, 3, 5]}, "Bands call this a break. Dancers miss the bass, and are glad when it is back."),
+    by_ear(tapping_starts("Whose turn is it?", "The notes are hidden. Tap when the lead starts.", "Lead", 2, "One calls and the others answer. You can hear this in West Africa, in church, and in work songs.")),
+    may_layer(may_order(making_own("Your own montuno", "Change the order, or who plays where.", 2, "How many turns before it wants to stop?")), ["LEAD", "CHORUS", "TRES", "BASS"]),
+    keeping_piece("Add your piece to your song.", "In Spanish the chorus is the coro, and what the lead sings is the pregón.")
+  ]
+}

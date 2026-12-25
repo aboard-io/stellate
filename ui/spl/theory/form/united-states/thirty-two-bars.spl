@@ -1,0 +1,32 @@
+# @title Thirty-two bars
+# @about Thirty-two bars, or AABA: one idea twice, another once, and the first again.
+
+let tune_a = "e5@6 d5@2 c5@4 a4@4 | g4@4 a4@4 c5@8 | "
+let tune_b = "a4@2 b4@2 c5@2 d5@2 e5@8 | f5@4 e5@2 d5@2 b4@8 | "
+let chords_a = "[e3,g3,c4]@8 [e3,g3,a3]@8 | [f3,a3,d4]@8 [f3,g3,b3]@8 | "
+let chords_b = "[g#3,b3,e4]@16 | [f#3,a3,c4]@8 [f3,g3,b3]@8 | "
+let bass_a = "c2@8 a2@8 | d2@8 g2@8 | "
+let bass_b = "e2@8 b2@8 | d2@8 g2@8 | "
+
+let example = {
+  name: "Thirty-two bars",
+  said: "AABA. The middle part is called the bridge, or the middle eight",
+  kind: "song form",
+  place: "United States: Broadway and Tin Pan Alley, then jazz",
+  region: "North America",
+  who: "Songwriters from the 1920s on, and the jazz players who took over their songs",
+  bpm: 132,
+  parts: [
+    {name: "TUNE", sound: "Clarinet, model", text: tune_a + tune_a + tune_b + tune_a},
+    {name: "CHORDS", sound: "Upright piano, model", text: chords_a + chords_a + chords_b + chords_a},
+    {name: "BASS", sound: "Upright bass, model", text: bass_a + bass_a + bass_b + bass_a},
+  ],
+  marks: [{at: 0, len: 32, says: "A: the idea"}, {at: 32, len: 32, says: "A: the idea again"}, {at: 64, len: 32, says: "B: the bridge, somewhere else"}, {at: 96, len: 32, says: "A: the idea, back home"}],
+  use: "The idea comes twice, so that you know it. The bridge leaves it, often in another key. When the idea is back it sounds like home.",
+  varies: "Each part is eight bars long in a real song, and two bars here, so that you can hear the whole shape in a few seconds. The last A often has another ending.",
+  sure: "varies",
+  source: ["The New Grove Dictionary of Music, on popular song form", "The tune and the chords: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="form/united-states/thirty-two-bars" thing=example play=true

@@ -1,0 +1,28 @@
+# @title One tune, four players
+# @about One tune, four players: from the darkest sound to the brightest.
+
+let tune = "c4@4 e4@4 g4@6 f4@2 | e4@4 d4@4 c4@8 | "
+let rest = "-@32 | "
+
+let example = {
+  name: "One tune, four players",
+  kind: "a sound to compare",
+  place: "Anywhere",
+  region: "Everywhere",
+  who: "An oboe, a horn, a trumpet and a flute, one after another",
+  bpm: 120,
+  parts: [
+    {name: "OBOE", sound: "Oboe, model", text: tune + rest + rest + rest},
+    {name: "HORN", sound: "French horn, model", text: rest + tune + rest + rest},
+    {name: "TRUMPET", sound: "Trumpet, model", text: rest + rest + tune + rest},
+    {name: "FLUTE", sound: "Flute, model", text: rest + rest + rest + tune},
+  ],
+  marks: [{at: 0, len: 32, says: "Oboe"}, {at: 32, len: 32, says: "Horn"}, {at: 64, len: 32, says: "Trumpet"}, {at: 96, len: 32, says: "Flute"}],
+  use: "The tune and the pitch are the same four times. A bright sound has strong high partials, and a dark one has most of its strength in the low ones.",
+  varies: "Every player can make a sound darker or brighter, and louder is brighter on most instruments. The order holds for these four as the program plays them, near middle C.",
+  sure: "own",
+  source: ["Measured on the program's own instruments: the middle of the sound at middle C is 500 Hz for the horn, 590 for the flute, 810 for the oboe and 1450 for the trumpet", "The tune: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="colour/everywhere/one-tune-four-players" thing=example play=true
