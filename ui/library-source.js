@@ -356,7 +356,9 @@ async function readNode(n, from, options) {
   if (doc) {
     const page = anchor ? n.parent : n;
     const path = 'docs/' + (doc.path || doc.name) + '.md';
-    page.lines ??= Promise.resolve(doc.md ?? options.read(path)).then(md => md.split(/\r?\n/));
+    page.lines ??= Promise.resolve(doc.md ?? options.read(path)).then(md =>
+      // (what a writer noted in it is not read, and every line keeps its number)
+      md.replace(/<!--[\s\S]*?-->/g, note => note.replace(/[^\n]/g, '')).split(/\r?\n/));
     // Let Atlas retry a failed read.
     const lines = await page.lines.catch(error => {
       delete page.lines;

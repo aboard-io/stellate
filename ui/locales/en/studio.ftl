@@ -1562,6 +1562,7 @@ notes-pointer = Pointer
 notes-pointer-drums = Drag a box to select. Drag hits to move them, with Alt to copy
 notes-pointer-help = Drag a box to select. Drag notes to move them, with Alt to copy
 notes-press-to-add = Press anywhere to add a note.
+notes-choose-one = Choose a note to set how loud it is, how often it plays and how often it repeats.
 notes-quantise = Quantise
 notes-remove = Remove
 notes-repeats = Repeats

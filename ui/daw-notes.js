@@ -307,7 +307,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     : [uses > 1 && [h('button', { type: 'button', class: 'pl-b', onclick: () => { run('cell.copyNotes', { k, t }); say(msg('notes-only-changes-now', { part: secName(k) })); paint(); } }, msg('notes-make-different')), h('p', null, msg('notes-these-notes-play-in-places-a', { count: uses }))],
       drum && [h('b', null, names[U.pad]), h('label', null, msg('notes-hit-every')), h('div', { class: 'two' }, b(msg('notes-fill-beat'), 'drum.fill', { pad: U.pad, every: Math.max(1, beatSteps) }), b(msg('notes-fill-2-steps'), 'drum.fill', { pad: U.pad, every: 2 }), b(msg('notes-fill-step'), 'drum.fill', { pad: U.pad, every: 1 }), b(msg('notes-clear-row'), 'drum.clear', { pad: U.pad })), h('label', null, msg('notes-shift-row')), h('div', { class: 'two' }, b(msg('notes-earlier'), 'drum.shift', { pad: U.pad, by: -1 }), b(msg('notes-later'), 'drum.shift', { pad: U.pad, by: 1 })), guidePick()],
       sc && window.S88TheoryPhrases && window.S88TheoryPhrases.pick(h, sc, draw),
-      !drum && !p.notes.length && h('p', null, msg('notes-press-to-add'))]);
+      !drum && h('p', null, msg(p.notes.length ? 'notes-choose-one' : 'notes-press-to-add'))]);
   body.append(bar, h('div', { class: 'nemid' }, roll, w88 && w88.panel(ctx) || side)); requestAnimationFrame(fit); live = { t, pi, e: roll.querySelector('.nep'), sw, KW };
 }
 /** the keys, wherever the pointer is, while the notes are in front. The commands say which they are */

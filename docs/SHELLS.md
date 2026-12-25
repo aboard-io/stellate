@@ -48,6 +48,35 @@ An id is an address: `#t1.notes` opens the notes of the second track.
 - A body is mounted once. A change of shell moves its box and does not make it again, so the caret, the scroll
   and the undo stay, and the sound goes on.
 
+## An address says where you are
+
+`#PLACE@VIEW&song@VIEW`: the place, where in it, and where the song is behind it. `ui/surface-where.js` reads and writes the views.
+
+| Address | What it shows |
+| --- | --- |
+| `#song@17-32,t3` | bars 17 to 32 of the song, from the fourth track |
+| `#t1.notes@5-8,c3-c5` | bars 5 to 8 of those notes, from C3 to C5 |
+| `#t1.notes@5-8,c3-c5&song@17-32` | the same, over that part of the song |
+| `#lab:drone/in@...` | a room, and the view the room itself tells |
+
+- A view is in bars, pitches and names, not in pixels, so it is the same view in a window of another size.
+- A place that nobody has moved has no view in its address.
+- The address is written when a movement has settled, in the place of the last one. Only going to another place adds a step to the
+  browser's Back.
+- A room tells its view with `S88Rooms.stand({ view, go, shows })`. There is no other way to do it.
+
+## The shapes of a window
+
+A shell's `narrow` says what gives way, and the library does it. No body is made again when the window changes, so a phone can be
+turned while a room plays.
+
+| Window, in points of the reader's type | Shell | Bar |
+| --- | --- | --- |
+| 1000 wide or more | Classic | one row |
+| 821 to 999 wide | Classic, the side folded | one row |
+| 640 to 820 wide, or less than 560 high | Phone | one row |
+| less than 640 wide | Phone | two rows |
+
 ## The order of the work
 
 Done, in this order:

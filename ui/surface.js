@@ -322,8 +322,10 @@ function toWorld(hash) {
   if (hash === '#map' && !finder.shut && finder.node.startsWith('lib/')) hash = '#map/at/' + encodeURIComponent(finder.node);
   mapHash = hash;
   if (location.hash !== hash) history.pushState(null, '', hash);
-  if (world) world.again();
-  else open('lib', room?.id);
+  // (a map that is on its way out is not the one to go on with)
+  const was = world, stays = was && opened().includes('lib');
+  if (!stays) open('lib', room?.id);
+  if (was && world === was) world.again();
   return world?.opening || true;
 }
 

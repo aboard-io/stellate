@@ -58,11 +58,13 @@ try {
         overflow: [board, board.parentElement, document.documentElement]
           .some(e => e.scrollWidth > e.clientWidth + 1),
         width: rail.width,
+        // (the room may stand beside the list of places)
+        share: rail.width / board.closest('.za-f').getBoundingClientRect().width,
       };
     });
     const first = await layout();
     assert.equal(first.count, 8);
-    assert.ok(first.visible >= 5 && first.aligned && first.width > width * 0.83);
+    assert.ok(first.visible >= 5 && first.aligned && first.share > 0.83);
     assert.equal(first.overflow, false);
     assert.equal(await page.locator('.w-sl-why').count(), 0);
     await key('sl-genre').click();
