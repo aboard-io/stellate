@@ -17,8 +17,14 @@ try {
     if (await p.evaluate(k => window.S88C.can('go.' + k, {}), key) === false) { assert.equal(key, 'table'); continue; }
     await x('go.' + key);
     const at = await p.evaluate(() => [window.S88Daw.ui.tab, document.querySelector('[data-k=find]')?.getAttribute('aria-pressed')]);
-    if (tabs[key]) assert.equal(at[0], tabs[key], key); else if (key !== 'arrange') { await p.waitForFunction(() => document.querySelector('[data-k=find]').getAttribute('aria-pressed') === 'true'); }
+    if (tabs[key]) assert.equal(at[0], tabs[key], key); else if (key !== 'arrange') {
+      await p.waitForFunction(() => document.querySelector('[data-k=find]').getAttribute('aria-pressed') === 'true');
+      const shelf = await p.evaluate(() => document.querySelector('.way')?.textContent || ''); assert.match(shelf, key === 'studios' ? /Studios/ : /Songs/, key);
+    }
   }
+  // from inside a room too, and the decks' tile opens the decks
+  await x('room.open', { name: 'dj-decks' }); await p.waitForFunction(() => /decks/.test(document.querySelector('.room')?.textContent + location.hash) && document.body.classList.contains('roomed'));
+  await x('go.arrange'); await p.waitForFunction(() => !document.body.classList.contains('roomed'));
   await p.evaluate(() => { window.S88Daw.ui.tab = 'notes'; window.S88Daw.ui.shut = false; window.S88Daw.paint(); });
   const f = (await x('go.places', { text: 'pad filter' })).items[0]; assert.equal(f.id, 't3.filter'); await x('go.to', { address: f.address }); await rest(1800); assert.equal((await x('go.where')).at, 't3.filter');
   await x('go.to', { address: '#t2.p3' }); await rest(1800); let w = await x('go.where'); assert.deepEqual([w.at, w.open, w.view], ['t2.p3', true, 'song']); await x('go.back'); await rest(600); assert.equal((await x('go.where')).open, false);

@@ -35,9 +35,10 @@ window.S88Host.use({
   go: key => {
     if (/^#/.test(key)) { location.hash = key; return; }
     const k = String(key).toLowerCase(), nav = window.S88App.nav, tab = TABS[k];
+    if (k === 'table') g().U.t = window.S88State.U.track; // (its cube is a track's: the one the command chose)
     if (tab) { g().U.tab = tab; g().U.shut = false; g().paint(); return; }
-    if (k === 'arrange' || k === 'song') nav.view(false);
-    if (k === 'studios' || k === 'files') { nav.view(false); nav.library(); }
+    if (k === 'arrange' || k === 'song') nav.song();
+    if (k === 'studios' || k === 'files') { nav.song(); nav.library(k === 'files' ? 'songs' : k); }
   },
 });
 
