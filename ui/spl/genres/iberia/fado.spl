@@ -1,22 +1,28 @@
-# FADO
+# FADO: a woman stands behind two guitarists and sings of what is gone. The viola gives bass and chord, the Portuguese
+# guitar weeps in the gaps, and the last word of each verse is held till the room can bear it no longer.
 let genre = {
-  name: "FADO", group: "IBERIAN", year: 1955, place: "Lisbon", tempo: 80,
-  feel: {swing: 52, on: 8, loose: true},
-  key: "E", scale: "minor", tune_scale: "minor",
+  name: "FADO", group: "IBERIAN", tags: ["LISBON", "SAUDADE", "GUITARRA"], year: 1955,
+  place: "Lisbon", tempo: [66, 80], key: ["E", "D", "F"], scale: "harmonic minor",
+  tune_scale: "harmonic minor",
   harmony: {
-    verse: [[1, 5, 5, 1], [1, 1, 5, 5]], chorus: [[6, 4, 1, 5], [4, 1, 5, 5]],
-    bridge: [1, 5, 5, 1], settle: true, lean: true,
+    verse: [[1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1], [1, 1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 4, {chord: 5, as: "7"}, 1]],
+    chorus: [[4, 1, {chord: 5, as: "7"}, 1], [{chord: 1, as: "7"}, 4, {chord: 1, then: 6}, {chord: 5, as: "7", then: 1}]],
+    bridge: [4, 1, {chord: 5, as: "7"}, 1],
   },
-  form: {plan: "strophic"},
+  form: {
+    even: true,
+    sections: [{role: "bridge", name: "Guitarra", bars: 4, with: ["bass", "chords", "counter"]}, {role: "verse", name: "First verse", bars: 16, with: ["bass", "chords", "lead", "voice"]}, {role: "bridge", name: "Guitarra", bars: 4, with: ["bass", "chords", "counter"]}, {role: "verse", name: "Second verse", bars: 8, with: ["bass", "chords", "lead", "voice"]}, {role: "chorus", name: "Last lines", bars: 8, with: ["bass", "chords", "lead", "voice"], tempo: [98, 90]}, {role: "chorus", name: "Again, slower", bars: 4, with: ["bass", "chords", "lead", "voice"], tempo: [92, 66]}],
+    key_change: -1,
+  },
   dials: {
-    trills: 20, melisma: 25, answers: 15, broken: 30, rubato: 45, pauses: 20, slows: 35,
-    swells: 20,
+    turns: 10, melisma: 14, slides: 8, rubato: 38, pauses: 35, swells: 20, touch: 62,
   },
-  drums: {plays: false, kit: "Hand drum kit, sampled"},
-  bass: {level: 1, reverb: 25},
+  drums: {plays: false, kit: "Hand drum kit, model"},
+  bass: {
+    sound: "Upright bass, model", player: "VIOLA BAIXO", level: -2, reverb: 14,
+  },
   chords: {
-    sound: "Nylon guitar, model", player: "NYLON GUITAR", plays: "line", amp: "nylon", level: 2,
-    pan: -12, reverb: 30,
+    sound: "Nylon guitar, model", player: "VIOLA", level: 3, pan: -18, reverb: 18,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "FADO", level: -3,
@@ -28,4 +34,46 @@ let genre = {
   melody: {style: "fado"},
   counter: {sound: "Mandolin, model", plays: "answers", level: -9},
   style: {sound: "folk", mix: "FADO", air: true, glue: 3},
+    sound: "Alto, sung", player: "FADISTA", phrases: "long", sings: "FADO", level: 3,
+    reverb: 26,
+  bassline: {style: "two beat"},
+  comping: {style: "boom chick"},
+  melody: {
+    style: "fado", by: {song: 3, recite: 1}, notes: [4, 8],
+    rhythms: [[2, 4, 6, 7, 8, 12], [2, 3, 4, 6, 8, 10, 12], [0, 6, 8, 10, 11, 12], [4, 6, 8, 10, 12]],
+    held: 90, rests: 18, range: [-3, 8], starts: [5, 3, 1], ends: [1, 5, 3],
+    shape: {arch: 3, falls: 3}, leaps: 16, repeats: 20, phrases: {abac: 2, aabb: 1},
+    chorus: {higher: 3, new: 1},
+  counter: {
+    sound: "Twelve-string, model", plays: "running", player: "GUITARRA", octave: 1, level: 3,
+  voice: {
+    sound: "Twelve-string, model", plays: "answers", player: "GUITARRA", octave: 1, level: 5,
+  style: {sound: "folk", mix: "FADO", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "One singer and two guitars, with the lights down",
+    "The Portuguese guitar: twelve steel strings, bright, answering each line",
+    "The viola, a Spanish guitar, with bass and chord",
+    "Minor, on two or three chords, sometimes turning major",
+    "The beat bends to the words, and a verse stops on a held note",
+    "Longing for what will not come back",
+  ],
+  tempo: [58, 92], meter: ["4/4"], scale: ["harmonic minor"], chords: "few",
+  has: ["alto", "guitarra", "nylon guitar", "bass"], lacks: ["drum kit", "piano", "brass"],
+  rhythm: "Bass, chord, bass, chord, in an even four. The singer comes late and catches up. No drum.",
+  melody: "Lines of the poem, narrow at first and higher at the end, turning round the long notes.",
+  harmony: "Home and the fifth, and the fourth near the end. The oldest fados have only the first two.",
+  instruments: "Voice, guitarra portuguesa, viola, and a bass guitar called viola baixo.",
+  form: "Verses of four lines to one tune, the guitarra between them, the last two lines again and slower.",
+  production: "A small tavern where nobody speaks: near, warm, no echo to notice.",
+  who: "Maria Severa, Alfredo Marceneiro, Amalia Rodrigues, Carlos do Carmo, Mariza; Armandinho and Carlos Paredes on the guitarra",
+  where: "Alfama, Mouraria and Bairro Alto in Lisbon. Coimbra's is sung by men of the university",
+  when: "From the 1820s to now; on UNESCO's list since 2011",
+  from: ["Lundu", "Modinha"], led_to: ["Novo fado"],
+  hear: ["Estranha forma de vida, Amalia Rodrigues", "Barco negro, Amalia Rodrigues", "A casa da Mariquinhas, Alfredo Marceneiro"],
+  articles: ["Fado", "Portuguese guitar"], sure: "well",
+  own: ["Where the fourth comes in", "The songs, the guitarists and the two older dances"],
+  cannot: ["The guitarra is a twelve-string guitar an octave up: it has not the pear-shaped body's ring or the shake of the left hand", "No Portuguese words"],
 }

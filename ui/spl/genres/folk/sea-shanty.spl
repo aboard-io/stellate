@@ -1,27 +1,77 @@
-# SEA SHANTY
+# SEA SHANTY: What shall we do with a drunken sailor. One man sings the line, all hands come in on the next, and every
+# stamp is a step along the deck with the rope. No instrument till the watch is over.
 let genre = {
-  name: "SEA SHANTY", from: "BALLAD", group: "FOLK", year: 1961, tempo: 88,
-  feel: {swing: 56},
-  scale: "dorian", tune_scale: "dorian",
+  name: "SEA SHANTY", group: "FOLK", tags: ["DRUNKEN SAILOR", "WORK SONG", "STAMP AND GO"],
+  year: 1961, place: "Liverpool", tempo: [90, 104], key: ["D", "C"], scale: "dorian",
+  tune_scale: "dorian",
   harmony: {
-    follow: "stay", verse: [[1, 1, 5, 1], [1, 4, 1, 5]], chorus: [[4, 1, 5, 1], [1, 4, 5, 1]],
-    bridge: [6, 4, 1, 7],
+    follow: "stay", verse: [{chord: 1, as: "m7"}, 7, {chord: 1, as: "m7"}, {chord: 7, then: 1}],
+    chorus: [{chord: 1, as: "m7"}, 7, {chord: 1, as: "m7"}, {chord: 7, then: 1}],
+    bridge: [1, 7, 1, {chord: 7, then: 1}],
   },
-  practice: "response",
-  dials: {
-    graces: none, melisma: none, varies: none, answers: 0, unison: 0, drone: none, stomp: 0,
-    rubato: none, hurries: 5, slows: none, accents: 25,
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Shantyman", bars: 4, with: ["chords"], tempo: 94}, {role: "chorus", name: "All hands", bars: 4, with: ["texture", "drums"]}, {role: "head", name: "Shantyman", bars: 4, with: ["chords", "drums"]}, {role: "drop", name: "All hands", bars: 4, with: ["texture", "drums", "drone"]}, {role: "verse", name: "Another", bars: 8, with: ["lead", "voice", "drums"]}, {role: "chorus", name: "All hands", bars: 4, with: ["texture", "drums", "drone"]}, {role: "verse", name: "Shantyman", bars: 4, with: ["chords", "drums"]}, {role: "chorus", name: "All hands", bars: 8, with: ["texture", "drums", "drone"], tempo: [103, 110]}],
+    key_change: -1,
   },
+  turns: [2, 2],
+  dials: {slides: 10, varies: 10, pauses: 8, hurries: 8, accents: 35, touch: 56},
   drums: {
-    kick: [],
-    rim: [],
-    reverb: 14,
+    kick: [{at: 0, hard: true}, {at: 8, hard: true}],
+    cycle: true, kit: "World kit, model", level: 8, reverb: 20,
   },
-  bass: {sound: "Bass choir, sung", player: "BASS SINGERS"},
-  chords: {sound: "Soprano quartet, sung", player: "CHOIR 4", pan: -4, reverb: 20},
+  bass: {sound: "Bass choir, sung", player: "NOBODY"},
+  chords: {
+    sound: "Lead singer, sung", player: "SHANTYMAN",
+    line: [[0, 5, 2], [2, 5, 1], [3, 5, 1], [4, 5, 2], [6, 5, 1], [7, 5, 1], [8, 5, 2], [10, 1, 2], [12, 3, 2], [14, 5, 2], [16, 4, 2], [18, 4, 1], [19, 4, 1], [20, 4, 2], [22, 4, 1], [23, 4, 1], [24, 4, 2], [26, -1, 2], [28, 2, 2], [30, 4, 2], [32, 5, 2], [34, 5, 1], [35, 5, 1], [36, 5, 2], [38, 5, 1], [39, 5, 1], [40, 5, 2], [42, 6, 2], [44, 7, 2], [46, 8, 2], [48, 7, 2], [50, 5, 2], [52, 4, 2], [54, 2, 2], [56, 1, 4], [60, 1, 4]],
+    plays: "line", level: 5, reverb: 18,
+  },
   lead: {
-    sings: "SHANTY", pan: 5, reverb: 28, grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Lead singer, sung", player: "SHANTYMAN", phrases: "pairs", sings: "SHANTY",
+    level: 4, reverb: 18,
   },
-  melody: {style: "shanty"},
-  voice: {sound: "Bass choir, sung", plays: "answers", level: -16},
+  melody: {
+    style: "shanty", by: "song", notes: [6, 9],
+    rhythms: [[0, 2, 3, 4, 6, 8, 10, 12], [0, 4, 6, 8, 10, 12], [0, 2, 4, 6, 7, 8, 12]],
+    rests: 6, range: [-2, 8], starts: [5, 1], ends: [1, 5], shape: {arch: 2, falls: 3},
+    leaps: 24, repeats: 26, phrases: {abab: 2, abac: 1}, chorus: "same",
+  },
+  drone: {
+    sound: "Bass choir, sung", plays: "held", player: "LOW HANDS", octave: 1, level: 0,
+  },
+  texture: {
+    sound: "Bass choir, sung",
+    line: [[0, 5, 4], [4, 5, 4], [8, 5, 2], [10, 1, 2], [12, 3, 2], [14, 5, 2], [16, 4, 4], [20, 4, 4], [24, 4, 2], [26, -1, 2], [28, 2, 2], [30, 4, 2], [32, 5, 4], [36, 5, 4], [40, 5, 2], [42, 6, 2], [44, 7, 2], [46, 8, 2], [48, 7, 2], [50, 5, 2], [52, 4, 2], [54, 2, 2], [56, 1, 4], [60, 1, 4]],
+    player: "ALL HANDS", level: 10,
+  },
+  voice: {
+    sound: "Tenor duet, sung", plays: "refrain", player: "ALL HANDS", level: 3,
+  },
+  style: {sound: "folk", mix: "FOLK", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "A song to pull or push to, on a sailing ship",
+    "One man calls, everybody answers",
+    "The stress falls where the hands haul",
+    "No instrument while there is work",
+    "The solo man makes up verses till the job is done",
+  ],
+  tempo: [80, 120], meter: ["4/4"], scale: ["dorian"], steps: {kick: [0, 8]}, chords: "few",
+  has: ["singer", "tenor", "bass choir"], lacks: ["guitar", "piano", "accordion"],
+  rhythm: "A stamp on one and three. A halyard shanty has two pulls in each answer; this one was for a run along the deck.",
+  melody: "Each line on one chord, the next a step lower, then up to the octave and home.",
+  harmony: "Two chords a step apart, and the crew mostly in unison.",
+  instruments: "Voices and feet. A fiddle or a concertina off watch.",
+  form: "Call, answer, call, answer, and faster as the rope comes in.",
+  production: "Open deck, no walls: dry, rough, near.",
+  who: "Stan Hugill, who sang as shantyman at sea and wrote them down; A. L. Lloyd and Ewan MacColl; black sailors and dockers before them",
+  where: "British and American merchant ships, and the ports of the Atlantic",
+  when: "At their height in the middle of the 19th century, gone from work with sail. Hugill's book came out in 1961",
+  from: ["Work songs of black Americans and the Caribbean", "Ballads", "Capstan chants"], led_to: ["Folk clubs", "The shanty craze of 2021"],
+  hear: ["Drunken Sailor", "Haul Away Joe", "Blow the Man Down, for halyards"],
+  articles: ["Sea shanty", "Drunken Sailor"], sure: "well",
+  own: ["Lloyd and MacColl"],
+  cannot: ["No words, and a shanty is mostly words", "The crew sings in tune and together"],
 }

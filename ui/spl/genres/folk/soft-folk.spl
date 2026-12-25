@@ -1,24 +1,74 @@
-# SOFT FOLK
+# SOFT FOLK: a man with a guitar on his knee and a tune that sits down beside you. The thumb walks, the fingers pull off
+# little ornaments in the chord, a cello and a double bass breathe with him. Nobody raises his voice.
 let genre = {
-  name: "SOFT FOLK", from: "FOLKDUO", year: 1970, place: "Chapel Hill", tempo: 88,
-  scale: "major", tune_scale: "penta major",
+  name: "SOFT FOLK", group: "FOLK", tags: ["FINGERSTYLE", "GENTLE", "CHAPEL HILL"], year: 1970,
+  place: "Chapel Hill", tempo: [70, 80],
+  feel: {swing: 54},
+  key: ["A", "G", "D"],
   harmony: {
-    voicing: "sevenths", follow: "degree", verse: [[1, 6, 4, 5], [1, 4, 6, 5]],
-    chorus: [[1, 6, 4, 5], [4, 1, 2, 5]], bridge: [4, 4, 5, 5],
+    verse: [[1, {chord: 5, as: "m7", then: 4}, 1, {chord: 5, as: "sus4"}], [1, {chord: 5, as: "m7", then: 4}, 1, {chord: 7, as: "maj7"}]],
+    chorus: [[4, {chord: 2, as: "m7", then: 1}, 4, {chord: 7, as: "maj7"}], [{chord: 7, as: "maj7"}, 1, {chord: 2, as: "m7"}, {chord: 5, as: "sus4"}]],
+    bridge: [1, {chord: 5, as: "m7", then: 4}, 1, 1],
   },
-  dials: {room: 10, thirds: none, broken: 45, strum: none, swells: 20, touch: 60},
+  form: {
+    even: true,
+    sections: [{role: "bridge", name: "Guitar", bars: 4, with: ["chords"]}, {role: "verse", name: "First verse", bars: 8, with: ["chords", "lead"]}, {role: "chorus", name: "Refrain", bars: 8, with: ["chords", "lead", "bass", "counter"]}, {role: "verse", name: "Second verse", bars: 8, with: ["chords", "lead", "bass", "drums"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Third verse", bars: 8, with: ["chords", "lead", "bass", "drums", "counter"]}, {role: "chorus", name: "Refrain", bars: 8, tempo: [100, 92]}],
+    key_change: -1,
+  },
+  dials: {graces: 8, slides: 10, strum: 15, lilt: 12, slows: 20, touch: 60},
   drums: {
     kick: [0, 8],
-    snare: [4, 12],
-    hat: [0, 2, 3, 4, 6, 8, 10, 12, 14],
-    plays: true, level: 0,
+    snare: [{at: 12, chance: 80}],
+    tom: [{at: 6, chance: 50}, {at: 14, chance: 70}],
+    kit: "Room kit, model", level: -10, reverb: 20,
   },
-  beat: {style: "dance"},
-  bass: {sound: "Upright bass, model", player: "UPRIGHT", reverb: 2},
-  chords: {pan: -1, reverb: 12},
-  comping: {style: "strum"},
+  bass: {sound: "Double bass, model", reverb: 14},
+  chords: {
+    sound: "Steel guitar, model", player: "GUITAR", level: 11, pan: -8, reverb: 12,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "FOLK", level: 2,
+    reverb: 14,
+  },
+  bassline: {style: "ballad"},
+  comping: {style: "fingerpicked"},
   melody: {
-    style: "folk song", notes: [4, 6], held: 94, rests: 28, range: [-2, 6], leaps: 18,
+    style: "folk song", by: {song: 3, sequence: 1}, notes: [4, 7],
+    rhythms: [[2, 3, 4, 6, 8, 11], [0, 3, 4, 6, 8], [2, 4, 6, 7, 10, 12], [4, 6, 7, 8, 10]],
+    offbeat: 30, rests: 22, range: [-3, 6], starts: [3, 5, 2], ends: [1, -2],
+    shape: {falls: 4, arch: 1}, leaps: 18, repeats: 22, phrases: {abac: 3, aabb: 1},
+    chorus: {higher: 3, new: 1},
   },
   style: {air: false},
+  counter: {sound: "Cello, model", plays: "counter", player: "BOWED BASS", level: 0},
+  voice: {
+    sound: "Tenor duet, sung", plays: "thirds", player: "SAME SINGER", level: -8,
+  },
+  style: {sound: "folk", mix: "FOLK", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "An acoustic guitar picked with the fingers, thumb and tune at once",
+    "Small hammered and pulled ornaments inside the chords",
+    "A soft, even voice in the middle of its range",
+    "Sad words to a comfortable tune",
+    "Drums that whisper, or none",
+  ],
+  tempo: [62, 96], meter: ["4/4"], scale: ["major"], chords: "few",
+  has: ["singer", "steel guitar", "double bass", "cello"], lacks: ["electric", "brass", "synth"],
+  rhythm: "Thumb on every beat and fingers between, a shade of swing.",
+  melody: "Falls. A line starts on the third or fifth and comes down to rest, with a pause to think.",
+  harmony: "Major, with the fifth made minor and the flat seventh as a major seventh chord. Both are the guitar's own ideas.",
+  instruments: "Guitar, voice, double bass bowed and plucked, piano, a few drums.",
+  form: "Guitar alone, verse and refrain three times.",
+  production: "A wooden room, drums far off with a dark boom on them.",
+  who: "James Taylor, who grew up in Chapel Hill; Nick Drake, Gordon Lightfoot, John Denver, Jim Croce",
+  where: "North Carolina and Los Angeles, and England by another road",
+  when: "Fire and Rain came out in 1970",
+  from: ["Folk revival", "Country fingerpicking"], led_to: ["Soft rock", "Indie folk"],
+  hear: ["Fire and Rain, James Taylor", "Carolina in My Mind, James Taylor", "Northern Sky, Nick Drake"],
+  articles: ["Fire and Rain (song)", "James Taylor"], sure: "well",
+  own: ["What the guitar does, and the chords", "The other singers"],
+  cannot: ["The hammered notes are graces over the picked chord, not made on the string"],
 }

@@ -1,16 +1,17 @@
-# REBETIKO
+# REBETIKO: a zeibekiko in a Piraeus basement, 1935. The bouzouki feels its way in alone, the guitar finds the nine beats,
+# and a man sings low with no trouble taken. The baglamas, small as a spoon, doubles it all an octave up.
 let genre = {
-  name: "REBETIKO", group: "GREEK", year: 1935, place: "Piraeus", tempo: [62, 76],
-  meter: "2+2+2+3/8",
-  feel: {swing: 52, loose: true},
-  key: "E", scale: "phrygian", tune_scale: "phrygian",
+  name: "REBETIKO", group: "GREEK", tags: ["ZEIBEKIKO", "BOUZOUKI", "PIRAEUS"], year: 1935,
+  place: "Piraeus", tempo: [62, 74], meter: "2+2+2+3/8", key: ["D", "E"], scale: "hijaz",
+  tune_scale: "hijaz",
   harmony: {
-    verse: [[1, 5, 1, 5], [1, 1, 5, 5]], chorus: [[1, 5, 1, 5], [1, 7, 2, 1]],
-    bridge: [1, 5, 5, 1], settle: true, lean: true,
+    verse: [[1, 1, 7, 1], [1, 1, 1, 1]], chorus: [[4, 1, 2, 1], [2, 7, 2, 1]],
+    bridge: [4, 4, 7, 1], settle: true,
   },
-  dials: {
-    trills: 20, graces: 15, runs: 15, slides: 15, tremolo: 30, unison: 15, drone: 10,
-    rubato: 10,
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Taximi", bars: 3, with: ["drone"], tempo: 80}, {role: "verse", name: "Bouzouki", bars: 4, with: ["bass", "chords", "counter", "rhythm"]}, {role: "verse", name: "Song", bars: 8, with: ["bass", "chords", "lead", "percussion"]}, {role: "chorus", name: "Refrain", bars: 4, with: ["bass", "chords", "lead", "voice", "percussion", "rhythm"]}, {role: "bridge", name: "Bouzouki", bars: 4, with: ["bass", "chords", "counter", "rhythm", "percussion"]}, {role: "verse", name: "Song", bars: 8, with: ["bass", "chords", "lead", "percussion"]}, {role: "chorus", name: "Refrain", bars: 4, with: ["bass", "chords", "lead", "voice", "percussion", "rhythm", "counter"], tempo: [100, 86]}],
+    key_change: -1,
   },
   drums: {
     kick: [{at: 0, hard: true}, 8],
@@ -22,18 +23,71 @@ let genre = {
   chords: {
     sound: "Steel guitar, model", player: "GUITAR", plays: "line", level: 2, dark: 1, pan: -21,
     reverb: 32, grows: {type: "HALL 16", low: 4, high: 12},
+  dials: {graces: 10, melisma: 8, slides: 12, rubato: 10, slows: 25},
+  drums: {plays: false, kit: "World kit, model"},
+  bass: {
+    sound: "Nylon guitar, model", player: "GUITAR BASS",
+    line: [[[0, 1, 4], [4, 5, 2], [8, 1, 4], [12, 5, 4], [16, 1, 2]], [[0, 1, 4], [6, 1, 2], [8, 5, 4], [12, 1, 4], [16, 5, 2]]],
+    level: 6, reverb: 10,
   },
+  chords: {sound: "Steel guitar, model", player: "GUITAR", pan: -20, reverb: 12},
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "FADO", level: -2,
-    pan: 11, echo: 10, reverb: 36, moves: {shape: "vibrato", depth: 2},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "BASS LEAD", level: 3,
+    reverb: 16,
   },
-  bassline: {style: "asymmetric"},
-  comping: {style: "strum"},
+  comping: {style: "asymmetric"},
   melody: {
-    style: "tarab", solo: {unfold: 2, line: 2}, notes: [4, 9],
-    rhythms: [[0, 4, 8, 12, 14, 16], [0, 2, 4, 8, 12, 16], [0, 4, 6, 8, 12, 14]],
-    range: [-2, 7], leaps: 14, phrases: {abab: 2, abac: 2},
+    style: "folk song", by: {song: 3, recite: 1}, notes: [4, 7],
+    rhythms: [[0, 2, 4, 8, 12], [2, 4, 6, 8, 12], [0, 4, 6, 8, 10, 12], [0, 4, 8, 10, 12, 16]],
+    held: 82, rests: 16, range: [-2, 6], starts: [5, 3, 4], ends: [1],
+    shape: {falls: 4, arch: 2}, leaps: 8, repeats: 24, phrases: {aabb: 1, abac: 2},
+    chorus: {higher: 3, same: 1},
+  },
+  percussion: {
+    sound: "Hand drum kit, model", steps: {rim: [0, 8, 12], hat: [4, 6, 10, 14, 16]},
+    player: "KOMBOLOI", level: 6,
+  },
+  drone: {
+    sound: "Twelve-string, model",
+    line: [[2, 1, 6], [8, 1, 1], [9, 2, 1], [10, 3, 4], [14, 2, 1], [15, 1, 3], [18, 3, 2], [20, 4, 2], [22, 5, 8], [30, 4, 1], [31, 5, 1], [32, 6, 1], [33, 5, 3], [36, 4, 2], [38, 3, 2], [40, 2, 4], [44, 3, 1], [45, 2, 1], [46, 1, 8]],
+    player: "BOUZOUKI", octave: 2, level: 8,
+  },
+  rhythm: {
+    sound: "Mandolin, model", plays: "varied", player: "BAGLAMAS", octave: 1, level: 5,
   },
   counter: {sound: "Mandolin, model", plays: "answers"},
   style: {sound: "world", mix: "BALKAN", air: true, glue: 3},
+  counter: {
+    sound: "Twelve-string, model", plays: "running", player: "BOUZOUKI", level: 4,
+  },
+  voice: {
+    sound: "Twelve-string, model", plays: "answers", player: "BOUZOUKI", level: 3,
+  },
+  style: {sound: "folk", mix: "BALKAN", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "Bouzouki in front, baglamas an octave above, guitar under",
+    "Nine slow beats, two, two, two and three, for one man to dance alone",
+    "Modes called dromoi, roads, that come from the Turkish makams",
+    "A taximi: the bouzouki alone, with no beat, before the song",
+    "A low, plain, unpolished voice",
+  ],
+  tempo: [54, 80], meter: ["2+2+2+3/8"], scale: ["hijaz"], chords: "few",
+  has: ["bouzouki", "baglamas", "guitar", "singer"], lacks: ["drum kit", "violin", "accordion"],
+  rhythm: "Zeibekiko, nine beats with the weight on the last three. Worry beads on a glass are the only drum. The other great dance is hasapiko, a slow two.",
+  melody: "Low and narrow, a few notes above home, falling through the flat second. The bouzouki answers between the lines.",
+  harmony: "Chords were put to the roads later: major at home, minor just below, major just above.",
+  instruments: "Bouzouki with three pairs of strings, baglamas, guitar. Smyrna's older style had violin, oud and santouri instead.",
+  form: "Taximi, the tune on the bouzouki, verse and refrain, the bouzouki again.",
+  production: "One microphone in a small room, a 78 of the time without its scratch.",
+  who: "Markos Vamvakaris, Batis, Anestis Delias, Stratos Pagioumtzis; Roza Eskenazi in the Smyrna style; later Vassilis Tsitsanis",
+  where: "Piraeus, and before it Smyrna and Constantinople",
+  when: "From the late 19th century; the Piraeus records are of the 1930s, until the censors of 1936",
+  from: ["Smyrna cafe music", "Songs of the prisons", "Ottoman makam"], led_to: ["Laiko"],
+  hear: ["Frangosyriani, Markos Vamvakaris, 1935", "Cloudy Sunday, Vassilis Tsitsanis"],
+  articles: ["Rebetiko", "Zeibekiko", "Bouzouki"], sure: "well",
+  own: ["Chords for the hijaz road", "The strokes of the guitar"],
+  cannot: ["The bouzouki is a twelve-string guitar, and the baglamas a mandolin an octave up", "A quarter tone in some of the roads"],
 }

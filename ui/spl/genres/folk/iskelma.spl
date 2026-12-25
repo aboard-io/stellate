@@ -1,39 +1,75 @@
-# ISKELMA
+# ISKELMA: a Finnish tango at a dance hall by a lake, in August, when the light is going. Accordion, violins, a baritone
+# who will never have what he sings about. In the minor, of course; the beat is a habanera that has learnt to march.
 let genre = {
-  name: "ISKELMA", group: "POPULAR SONG", year: 1955, place: "Helsinki", tempo: 104,
-  feel: {swing: 52, on: 8, loose: true},
-  key: "D", scale: "minor", tune_scale: "minor",
+  name: "ISKELMA", group: "POPULAR SONG", tags: ["FINNISH TANGO", "DANCE HALL", "ISKELMÄ"],
+  year: 1955, place: "Helsinki", tempo: [106, 118], key: ["D", "C", "A"],
+  scale: "harmonic minor", tune_scale: "harmonic minor",
   harmony: {
-    voicing: "jazz", verse: [[5, 1, 4, 1, 1, 4, 7, 3], [1, 1, 4, 4, 5, 5, 1, 1]],
-    chorus: [[5, 1, 4, 1, 1, 4, 7, 3], [4, 4, 1, 1, 7, 7, 5, 5]], bridge: [1, 5, 5, 1],
-    settle: true, lean: true,
+    verse: [1, 1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1],
+    chorus: [[{chord: 1, as: "7"}, 4, {chord: 5, as: "7"}, 1, 6, 4, {chord: 5, as: "7"}, 1], [4, 4, 1, 1, {chord: 2, as: "m7b5"}, {chord: 5, as: "7"}, 1, 1]],
+    bridge: [4, 1, {chord: 5, as: "7"}, 1],
   },
-  form: {plan: "strophic"},
-  dials: {
-    trills: 10, slides: 10, answers: 10, rubato: 5, slows: 15, swells: 20, accents: 10,
+  form: {
+    even: true,
+    sections: [{role: "bridge", name: "Accordion", bars: 8, with: ["drums", "bass", "chords", "texture"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Refrain", bars: 16}, {role: "bridge", name: "Accordion", bars: 8, with: ["drums", "bass", "chords", "texture", "voice"]}, {role: "chorus", name: "Refrain", bars: 16, tempo: 100}, {role: "bridge", name: "Last bars", bars: 4, with: ["drums", "bass", "chords", "texture", "voice"], tempo: [96, 74]}],
+    key_change: -1,
   },
+  dials: {slides: 12, slows: 25, swells: 25, accents: 20, touch: 56},
   drums: {
-    kick: [0, 4, 8, 12],
-    snare: [12],
-    rim: [2, 6, 10, 14],
-    reverb: 20,
+    kick: [0, 8],
+    snare: [0, 4, 8, 12, 14],
+    rim: [6],
+    kit: "Jazz kit, model", level: -8, reverb: 16,
   },
-  beat: {style: "drummer"},
-  bass: {sound: "Fat saw bass", level: 1},
-  chords: {
-    sound: "Accordion, model", player: "SQUEEZE", pan: -13, reverb: 21,
-    grows: {type: "TAPE", low: 4, high: 12},
-  },
+  bass: {sound: "Upright bass, model", level: 3, reverb: 10},
+  chords: {player: "PIANO", pan: -20, reverb: 16},
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "CROONER", level: -1,
-    pan: 22, chorus: 20, reverb: 27, effect: {type: "warm", amount: 30, mix: 50},
-    moves: {shape: "tremolo", depth: 14, every: "1/8"},
+    sound: "Lead singer, sung", player: "BARITONE", phrases: "long", sings: "CROONER", level: 4,
+    reverb: 24,
   },
-  bassline: {style: "two beat"},
-  comping: {style: "film strings"},
+  bassline: {style: "tango"},
+  comping: {style: "tango"},
   melody: {
-    style: "enka", notes: [5, 8], shape: {falls: 3, arch: 2}, leaps: 34, chromatic: 14,
-    figures: [[1, -1, -1], [-1, -1, -1]],
+    style: "tango", by: {song: 3, sequence: 1}, notes: [3, 6],
+    rhythms: [[0, 6, 8, 12], [0, 4, 8, 10, 12], [2, 4, 6, 8, 12], [0, 8, 12]], held: 94,
+    rests: 10, range: [-3, 8], starts: [5, 3, 1], ends: [1, 5], shape: {arch: 3, falls: 2},
+    leaps: 22, repeats: 16, phrases: {abac: 3, abab: 1}, chorus: {higher: 4, new: 1},
+  },
+  texture: {
+    sound: "Accordion, model", plays: "varied", player: "ACCORDION", level: 6,
+  },
+  counter: {
+    sound: "Accordion, model", plays: "answers", player: "ACCORDION", octave: 1, level: 3,
   },
   style: {sound: "folk", mix: "SCHLAGER", air: true, glue: 3},
+  voice: {
+    sound: "Violin, model", plays: "counter", player: "VIOLINS", octave: 2, level: 2,
+  },
+  style: {sound: "classical", mix: "SCHLAGER", glue: 3},
+}
+
+let reading = {
+  defines: [
+    "Finnish popular song, made for dancing in pairs",
+    "Mostly in the minor",
+    "Accordion always, violins often",
+    "Tango above all, and also waltz, foxtrot, humppa and jenkka",
+    "A plain baritone, longing, with no tricks",
+  ],
+  tempo: [94, 128], meter: ["4/4"], scale: ["harmonic minor"], steps: {kick: [0, 8]}, chords: "few",
+  has: ["accordion", "singer", "violin", "piano", "bass"], lacks: ["electric", "synth", "guitar"],
+  rhythm: "Habanera in the bass, even steps in the drum. Slower and squarer than Buenos Aires.",
+  melody: "Long lines that climb to the top of the voice in the refrain and sink again.",
+  harmony: "Minor home, its fifth, its fourth, and a dominant to the fourth for the sigh.",
+  instruments: "Accordion, violins, piano, bass, drums, a solo man or woman.",
+  form: "Accordion, verse, refrain, accordion, refrain.",
+  production: "A radio orchestra round one good microphone, 1955.",
+  who: "Olavi Virta, Toivo Karki who wrote the tunes, Georg Malmsten before the war, Reijo Taipale, Unto Mononen who wrote Satumaa, Laila Kinnunen",
+  where: "Finland: summer dance halls on lake shores, and a tango festival at Seinajoki",
+  when: "The word is of the 1920s; tango was at its height in the 1940s and again in the early 1960s",
+  from: ["Tango", "German Schlager", "Russian romance"], led_to: ["Suomipop"],
+  hear: ["Satumaa, Reijo Taipale, 1962", "Tayttynyt toive, Olavi Virta", "Liljankukka, Toivo Karki"],
+  articles: ["Iskelmä", "Finnish tango", "Olavi Virta"], sure: "well",
+  own: ["The three songs", "The chord that leads to the fourth"],
+  cannot: ["No Finnish words, whose long vowels set the tune"],
 }

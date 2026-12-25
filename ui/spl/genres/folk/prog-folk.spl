@@ -1,30 +1,78 @@
-# PROG FOLK
+# PROG FOLK: a cottage in the country, a very old song about barley, and musicians who have heard Coltrane. Five beats to
+# the bar, two guitars that do not agree, a flute that overblows, a double bass that wants to go somewhere.
 let genre = {
-  name: "PROG FOLK", from: "FOLK ROCK", year: 1970, place: "Aston Tirrold", tempo: 108,
-  feel: {swing: 58},
+  name: "PROG FOLK", group: "FOLK ROCK", tags: ["JAZZ FOLK", "FLUTE", "FIVE-FOUR"], year: 1970,
+  place: "Aston Tirrold", tempo: [126, 140], meter: "5/4", key: ["D", "E", "A"],
   scale: "dorian", tune_scale: "dorian",
   harmony: {
-    verse: [[1, 7, 4, 1, 1, 7, 4, 5], [1, 1, 7, 7, 4, 4, 1, 1]],
-    chorus: [[1, 7, 4, 1, 1, 7, 4, 5], [1, 4, 1, 7, 1, 4, 7, 5]],
+    verse: [{chord: 1, as: "m7"}, {chord: 1, as: "m7"}, 7, {chord: 1, as: "m7"}],
+    chorus: [[3, 7, {chord: 1, as: "m9"}, 4], [3, 4, {chord: 2, as: "m7"}, {chord: 1, as: "m9"}]],
+    bridge: [{chord: 1, as: "m9"}, {chord: 4, as: "9"}],
   },
-  dials: {
-    trills: 10, varies: 20, thirds: none, imitation: 10, broken: 40, strum: none, pushes: none,
-    fills: none, cross: 10, swells: 20,
+  form: {
+    even: true,
+    sections: [{role: "bridge", name: "Two guitars", bars: 4, with: ["chords", "rhythm"]}, {role: "verse", name: "Old song", bars: 8, with: ["chords", "lead", "rhythm"]}, {role: "verse", name: "With the band", bars: 8, with: ["chords", "lead", "bass", "drums", "counter"]}, {role: "bridge", name: "Flute", bars: 16, with: ["chords", "bass", "drums", "rhythm", "voice"]}, {role: "chorus", name: "Turn", bars: 8, with: ["chords", "lead", "bass", "drums", "counter", "rhythm"]}, {role: "verse", name: "Old song", bars: 8, with: ["chords", "lead", "rhythm"], tempo: [98, 84]}],
+    key_change: -1,
   },
+  dials: {graces: 14, runs: 8, slides: 8, varies: 15, touch: 52},
   drums: {
     kick: [0, 10],
-    hat: [0, 3, 4, 6, 8, 11, 12, 14],
-    rim: [7],
-    kit: "Standard kit, sampled", reverb: 17,
+    snare: [{at: 7, chance: 40}, {at: 18, chance: 50}],
+    hat: [0, 4, 6, 8, 12, 14, 16],
+    rim: [12],
+    bell: [0, 4, 7, 8, 12, 16, 19],
+    then: [{kick: [0, 6, 12], bell: [0, 4, 8, 11, 12, 16], snare: [{at: 10, chance: 60}], rim: [12]}],
+    kit: "Jazz kit, model", level: -6, reverb: 14,
   },
-  beat: {style: "dance"},
-  bass: {reverb: 2},
-  chords: {pan: -12, grows: none},
-  lead: {pan: 8, reverb: 35, grows: {type: "HALL 16", low: 4, high: 12}},
-  bassline: {style: "melodic pop"},
-  comping: {style: "fingerpicked"},
+  bass: {
+    sound: "Upright bass, model", player: "DOUBLE BASS",
+    line: [[[0, 1, 6], [6, 5, 4], [10, 7, 2], [12, 8, 4], [16, 5, 4]], [[0, 1, 4], [4, 1, 2], [6, 3, 4], [10, 4, 2], [12, 5, 4], [16, 7, 2], [18, 5, 2]]],
+    level: 4, reverb: 10,
+  },
+  chords: {
+    sound: "Steel guitar, model", player: "GUITAR LEFT",
+    line: [[0, 1, 2], [2, 5, 2], [4, 8, 2], [6, 7, 2], [8, 5, 2], [10, 3, 2], [12, 4, 2], [14, 5, 2], [16, 7, 2], [18, 5, 2]],
+    plays: "line", level: 5, pan: -30, reverb: 12,
+  },
+  lead: {
+    sound: "Alto, sung", player: "SINGER", phrases: "long", sings: "FOLK", level: 3, reverb: 20,
+  },
   melody: {
-    style: "folk song", by: {song: 3, sequence: 2}, offbeat: 28, leaps: 36,
-    figures: [[1, -1, 1, -1], [-1, -1, 1]], phrases: "abcd",
+    style: "folk song", by: {song: 3, sequence: 1}, notes: [4, 7],
+    rhythms: [[0, 4, 6, 8, 12, 16], [0, 6, 8, 12], [4, 6, 8, 10, 12, 16], [0, 4, 8, 12, 14]],
+    rests: 12, range: [1, 9], starts: [5, 1, 8], ends: [1, 5], shape: {arch: 3, falls: 2},
+    leaps: 24, repeats: 12, phrases: {abac: 1, abcd: 2}, chorus: {higher: 2, new: 2},
   },
+  rhythm: {
+    sound: "Nylon guitar, model", plays: "fingerpicked", player: "GUITAR RIGHT", level: 4,
+  },
+  counter: {sound: "Flute, model", plays: "answers", player: "FLUTE", level: 2},
+  voice: {sound: "Flute, model", plays: "own", player: "FLUTE", level: 6},
+  style: {sound: "folk", mix: "FOLK", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "Old songs, or new ones like them, with jazz and rock playing",
+    "Bars of five or seven, and changes of bar",
+    "Acoustic guitars that weave and do not strum",
+    "Double bass, light drums, flute",
+    "Long solos in the middle of a folk song",
+  ],
+  tempo: [104, 150], meter: ["5/4"], scale: ["dorian"], chords: "few",
+  has: ["steel guitar", "nylon guitar", "flute", "double bass", "alto"], lacks: ["electric", "synth", "brass"],
+  rhythm: "Five, felt as three and two, with a ride cymbal that floats over it.",
+  melody: "The singer keeps to the old mode, plainly. The flute takes it apart.",
+  harmony: "Dorian: a minor home with a bright fourth, held long enough to play over.",
+  instruments: "Two guitars, one to each ear, double bass, drums with a light hand, flute, sitar or organ in some bands.",
+  form: "The old song, the band, a long flute, a turn, and the old song alone.",
+  production: "Natural, wide, very little echo.",
+  who: "Pentangle, Traffic, Jethro Tull, the Incredible String Band, Gryphon, Comus; Roy Harper and John Martyn",
+  where: "England and Scotland. Traffic had a cottage at Aston Tirrold",
+  when: "About 1967 to 1975, with children in every decade since",
+  from: ["British folk revival", "Modal jazz", "Psychedelia"], led_to: ["Medieval folk rock", "Freak folk"],
+  hear: ["Light Flight, Pentangle", "John Barleycorn, Traffic, 1970", "Lyke-Wake Dirge, Pentangle"],
+  articles: ["Progressive folk", "Pentangle (band)", "John Barleycorn Must Die"], sure: "well",
+  own: ["Five beats as three and two", "The instruments' places"],
+  cannot: ["The flute cannot be sung into while it is blown"],
 }

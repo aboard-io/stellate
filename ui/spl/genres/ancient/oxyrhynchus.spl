@@ -1,24 +1,64 @@
-# OXYRHYNCHUS: a hymn in short, short, long for voices in unison, calm and without a chromatic note.
+# OXYRHYNCHUS: the oldest Christian hymn with its notes. Let everything be still, it says, and let all the powers answer
+# Amen. One voice in short, short, long, a note to a syllable; the others answer. No instrument.
 let genre = {
-  name: "OXYRHYNCHUS", from: "DELPHIC", year: 300, place: "Oxyrhynchus", tempo: [84, 100],
-  meter: "4/4", key: "G", scale: "mixolydian", tune_scale: "mixolydian",
-  harmony: {settle: true},
-  dials: {
-    melisma: none, unison: 0, drone: 0, rubato: 15, pauses: 20, slows: 10, accents: none,
+  name: "OXYRHYNCHUS", group: "ANCIENT", tags: ["CHRISTIAN HYMN", "PAPYRUS"], year: 300,
+  place: "Oxyrhynchus", tempo: [84, 100], key: ["F", "G"], scale: "mixolydian",
+  tune_scale: "mixolydian",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
+    settle: true,
   },
-  drums: {reverb: 19},
-  bass: {sound: "Bass choir, sung", player: "BASS SINGERS", line: [], reverb: 38},
-  chords: {
-    sound: "Soprano quartet, sung", player: "CHOIR 4",
-    line: [],
-    pan: 0, reverb: 49,
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Be silent", bars: 8, with: ["lead"], tempo: 92}, {role: "verse", name: "Stars and rivers", bars: 16, with: ["lead", "voice"]}, {role: "bridge", name: "We hymn", bars: 8, with: ["lead", "voice", "counter"]}, {role: "chorus", name: "Amen", bars: 16, with: ["lead", "voice", "counter"], tempo: [100, 92]}],
+    key_change: -1,
   },
+  turns: [6, 2],
+  dials: {melisma: 6, rubato: 10, pauses: 25, slows: 35, touch: 64, space: 62},
+  drums: {plays: false, kit: "World kit, model"},
+  bass: {sound: "Bass choir, sung", player: "BASSES"},
+  chords: {sound: "Soprano quartet, sung", player: "CHOIR"},
   lead: {
-    phrases: "long", level: -2, pan: 19, chorus: 10, reverb: 56,
-    moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "ANCIENT", level: 2,
+    pan: 4, reverb: 46,
   },
   melody: {
-    style: "chant", by: "song", triplets: 0, range: [-3, 8], shape: {arch: 3, falls: 1},
-    leaps: 14,
+    style: "chant", by: "song", notes: [4, 6],
+    rhythms: [[0, 2, 4, 8, 10, 12], [0, 2, 4, 8, 12], [0, 2, 4, 8, 10, 12], [0, 2, 4, 6, 8]],
+    triplets: 0, held: 98, rests: 14, range: [-1, 7], starts: [4, 1, 5], ends: [1],
+    shape: {arch: 3, falls: 1}, leaps: 14, repeats: 20, phrases: {abcd: 2, abac: 1},
+    chorus: {higher: 2, new: 1},
   },
+  counter: {sound: "Alto trio, sung", plays: "unison", player: "WOMEN", level: -2},
+  voice: {
+    sound: "Bass choir, sung", plays: "refrain", player: "ALL POWERS", level: 4,
+  },
+  style: {sound: "early", mix: "ANCIENT", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "Greek words and Greek notation, for a hymn to the Trinity",
+    "Short, short, long: the walking metre of Greek verse",
+    "Seven plain steps and not one chromatic note",
+    "An octave from top to bottom, and an end one step above the lowest note",
+    "A note to a syllable, with a few short runs",
+    "Amen, amen, from all the powers",
+  ],
+  tempo: [80, 104], meter: ["4/4"], scale: ["mixolydian"], chords: "none",
+  has: ["singer", "bass choir", "alto"], lacks: ["chords", "drum kit", "bass", "organ"],
+  rhythm: "Anapaests, short, short, long, with irregular places. Signs above the notes tell which are held.",
+  melody: "Within an octave, on the plain steps, to a last note one step above the lowest. Mostly a note to a syllable.",
+  harmony: "None.",
+  instruments: "Voices only.",
+  form: "What is left of one hymn: let the stars and the rivers be silent while we sing; let all the powers answer Amen; glory to the giver.",
+  production: "A small gathering in a room, then a larger one.",
+  who: "Not known. Grenfell and Hunt published the papyrus in 1922",
+  where: "Oxyrhynchus in Egypt",
+  when: "The papyrus is from the end of the 3rd century",
+  from: ["Greek hymns to the gods", "Greek vocal notation"],
+  hear: ["Oxyrhynchus hymn, in a recording of ancient Greek music", "The First Hymn, Chris Tomlin and Ben Fielding, 2025"],
+  articles: ["Oxyrhynchus hymn"], sure: "fairly",
+  own: ["The speed, one voice first and others after, and no instruments, as the early Church is said to have wished"],
+  cannot: ["The tune is new: its range, scale, metre and last note are the papyrus's, and its notes are not", "No Greek words, and so no word that says Amen"],
 }

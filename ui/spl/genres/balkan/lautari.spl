@@ -1,37 +1,76 @@
-# LAUTARI
+# LAUTARI: a taraf from Clejani. Two or three fiddles at full tilt, a small cimbalom going like hail, accordion, bass, and
+# an old man who sings a line and hands it back. The tempo is a dare.
 let genre = {
-  name: "LAUTARI", from: "DOINA", year: 1986, place: "Clejani", tempo: 132, key: "C",
+  name: "LAUTARI", group: "BALKAN", tags: ["TARAF", "CLEJANI", "CIMBALOM"], year: 1986,
+  place: "Clejani", tempo: [148, 168], key: ["A", "D"], scale: "nikriz", tune_scale: "nikriz",
   harmony: {
-    follow: "degree", verse: [[1, 1, 7, 1], [1, 1, 4, 1]], chorus: [[1, 4, 5, 1], [4, 7, 5, 1]],
-    bridge: [4, 1, 7, 1], held: true, settle: false, lean: false,
+    verse: [[{chord: 1, as: "minor"}, {chord: 1, as: "minor"}, {chord: 2, as: "major"}, {chord: 1, as: "minor"}], [{chord: 1, as: "minor"}, {chord: 1, as: "minor"}, {chord: 1, as: "minor"}, {chord: 5, as: "minor"}]],
+    chorus: [{chord: 2, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "minor"}, {chord: 1, as: "minor"}],
+    bridge: [{chord: 1, as: "minor"}, {chord: 2, as: "major"}, {chord: 2, as: "major"}, {chord: 1, as: "minor"}],
   },
-  form: {plan: "arc", even: false},
-  practice: none,
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Old man", bars: 4, with: ["voice", "chords"], tempo: 48}, {role: "verse", name: "Fiddles", bars: 16, with: ["bass", "chords", "lead", "rhythm"]}, {role: "verse", name: "Song", bars: 16, with: ["bass", "chords", "rhythm", "voice"]}, {role: "verse", name: "Accordion", bars: 8, with: ["bass", "chords", "texture"]}, {role: "chorus", name: "All in", bars: 16}, {role: "verse", name: "Faster", bars: 16, tempo: [106, 122]}],
+    key_change: -1,
+  },
   dials: {
-    trills: 25, graces: 20, turns: none, melisma: none, runs: 15, thirds: 15, unison: 20,
-    drone: none, rubato: none, pauses: none, hurries: 15, slows: none,
+    trills: 4, graces: 16, runs: 5, slides: 20, hurries: 30, accents: 15, touch: 45,
   },
-  drums: {
-    kick: [0, 4, 8, 12],
-    hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    plays: true, level: -1, reverb: 23,
-  },
-  beat: {style: "hand drums"},
-  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 2, reverb: 23},
+  drums: {plays: false, kit: "World kit, model"},
+  bass: {sound: "Double bass, model", player: "CONTRABAS", level: 3, reverb: 12},
   chords: {
-    sound: "Violin, model", player: "FIDDLE", level: 0, dark: 1, pan: 1, chorus: 20, echo: 10,
-    reverb: 31, moves: {shape: "tremolo", depth: 12, every: "1/8"},
+    sound: "Dulcimer, model", player: "TAMBAL MIC", level: 2, pan: -24, reverb: 14,
   },
   lead: {
-    sound: "Lead singer, sung", phrases: "long", in_thirds: false, sings: "THROAT", dark: 2,
-    pan: 12, chorus: 0, echo: 15, reverb: 35, moves: none,
+    sound: "Violin, model", player: "PRIMAS", phrases: "pairs", level: 3, pan: 14, reverb: 16,
   },
-  bassline: {style: "oompah"},
+  bassline: {style: "two beat"},
   comping: {style: "polka"},
   melody: {
-    style: "brass dance", by: {line: 3, song: 2}, range: [-3, 12], leaps: 24, chromatic: 22,
+    style: "reel", by: {sequence: 2, line: 2, song: 1}, notes: [7, 11],
+    rhythms: [[0, 2, 3, 4, 6, 8, 10, 11, 12, 14], [0, 1, 2, 3, 4, 6, 8, 9, 10, 11, 12, 14], [0, 2, 4, 5, 6, 8, 10, 12], [0, 3, 4, 6, 8, 10, 12, 13, 14]],
+    rests: 4, range: [1, 11], starts: [8, 5, 7], ends: [1], shape: {falls: 4, wave: 2},
+    leaps: 10, repeats: 14, chromatic: 6, phrases: {abab: 2, abac: 1},
+    chorus: {higher: 2, busier: 1},
+  },
+  rhythm: {
+    sound: "Accordion, model", plays: "stabs", player: "ACORDEON", level: -4,
   },
   rhythm: {sound: "Dulcimer, model", plays: "arpeggio", level: -9},
   counter: {sound: "Flute, model", plays: "unison", level: 1},
   style: {air: false},
+  texture: {
+    sound: "Accordion, model", plays: "running", player: "ACORDEON", level: 8,
+  },
+  counter: {sound: "Violin, model", plays: "varied", player: "VIOARA", level: 1},
+  voice: {
+    sound: "Lead singer, sung", plays: "skeleton", player: "BATRANUL", octave: -1, level: 3,
+  },
+  style: {sound: "folk", mix: "BALKAN", glue: 3},
+}
+
+let reading = {
+  defines: [
+    "Romani families who play for a living, father to son",
+    "A taraf: fiddles, small cimbalom, accordion, double bass",
+    "Everybody ornaments the same tune at once",
+    "Very fast, and faster at the end",
+    "A free, sad opening before the dance",
+  ],
+  tempo: [130, 190], meter: ["4/4"], scale: ["nikriz"], chords: "few",
+  has: ["violin", "dulcimer", "accordion", "bass", "singer"], lacks: ["drum kit", "brass", "guitar"],
+  rhythm: "A hard two from the bass with the cimbalom running in sixteenths between. No drums.",
+  melody: "Down from the top through the raised fourth, in sixteenths, with slides and shakes.",
+  harmony: "Minor at home and major on the step above, which is where the raised fourth belongs.",
+  instruments: "Violins, tambal mic hung from the neck, accordion, double bass, flute; voices of old men.",
+  form: "An old man's line without a beat, the fiddles, the song, the accordion, and all of them faster.",
+  production: "A village yard recorded with two microphones.",
+  who: "Taraf de Haidouks of Clejani: Nicolae Neacsu, Ion Manole, Cacurica. Before them Barbu Lautaru",
+  where: "Clejani, south-west of Bucharest; lautari work all over Romania and Moldova",
+  when: "Named since the 15th century. Speranta Radulescu recorded Clejani in 1983 and the first album came in 1991",
+  from: ["Doina", "Hora and sarba", "Ottoman court music"], led_to: ["Manele"],
+  hear: ["Dumbala Dumba, Taraf de Haidouks", "Balada conducatorului, Nicolae Neacsu, who pulls a loose hair across the string"],
+  articles: ["Lăutari", "Taraf de Haïdouks"], sure: "well",
+  own: ["Which chords go with the raised fourth", "The pieces and the loose horsehair"],
+  cannot: ["The fiddle pulled by a hair, and the rough edge of the bows"],
 }

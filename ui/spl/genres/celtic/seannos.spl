@@ -1,38 +1,59 @@
-# SEANNOS: a voice alone, unhurried, the turns different in every verse.
+# SEANNOS: a room goes quiet, somebody takes the singer's hand, and she begins. No instrument, no beat, no loud and soft:
+# all of it is in the turns between the notes, and those are never the same in the next verse.
 let genre = {
-  name: "SEANNOS", from: "BALLAD", group: "IRISH", tags: ["SEAN-NÓS", "SEAN NOS"], year: 1957,
-  place: "Carna", tempo: [54, 70],
-  feel: {loose: false},
-  key: "G", scale: "mixolydian", tune_scale: "mixolydian",
+  name: "SEANNOS", group: "IRISH", tags: ["SEAN-NOS", "UNACCOMPANIED", "CONNEMARA"], year: 1957,
+  place: "Carna", tempo: [56, 68], meter: "3/4", key: ["G", "A"], scale: "mixolydian",
+  tune_scale: "mixolydian",
   harmony: {
-    voicing: "triads", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1],
-    bridge: [1, 1, 1, 1], held: false, settle: true,
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
-  form: {even: true},
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "First verse", bars: 16, with: ["lead"]}, {role: "verse", name: "Second verse", bars: 16, with: ["lead"]}, {role: "verse", name: "Last verse", bars: 16, with: ["lead"], tempo: [98, 82]}],
+    key_change: -1,
+  },
   practice: "flexible",
   dials: {
-    graces: 30, rolls: 25, melisma: 35, slides: 15, varies: 25, drone: none, rubato: 50,
-    pauses: 25, slows: none,
+    graces: 18, turns: 16, melisma: 18, slides: 6, varies: 25, rubato: 50, pauses: 25,
   },
-  drums: {
-    kick: [],
-    rim: [],
-    kit: "World kit, sampled", reverb: 9,
-  },
-  bass: {
-    sound: "Bass choir, sung", player: "BASS SINGERS",
-    line: [],
-    level: -1, reverb: 23,
-  },
-  chords: {
-    sound: "Soprano quartet, sung", player: "CHOIR 4",
-    line: [],
-    pan: -23, echo: 0, reverb: 34,
-  },
+  drums: {plays: false, kit: "World kit, model"},
+  bass: {sound: "Bass choir, sung", player: "NOBODY"},
+  chords: {sound: "Alto trio, sung", player: "NOBODY"},
   lead: {
-    phrases: "pairs", in_thirds: true, sings: "THROAT", level: -1, dark: 0, pan: 9, chorus: 10,
-    echo: 0, reverb: 48, grows: none,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "FOLK", level: 4,
+    reverb: 14,
   },
-  melody: {style: "slow air"},
-  style: {mix: "CELTIC", glue: 2},
+  melody: {
+    style: "slow air", by: {song: 1}, notes: [3, 6],
+    rhythms: [[0, 4, 6, 8], [0, 4, 8, 10], [0, 2, 4, 8], [0, 6, 8, 10]], held: 94, rests: 12,
+    range: [-3, 9], starts: [-3, 1, 5], ends: [1], shape: {arch: 5, late: 1}, leaps: 24,
+    repeats: 14, phrases: {abba: 4, aaba: 1}, chorus: "same",
+  },
+  style: {sound: "folk", mix: "CELTIC", glue: 0},
+}
+
+let reading = {
+  defines: [
+    "One voice, in Irish, with nothing under it",
+    "Turns and slides in the long notes, new in each verse",
+    "The words lead and the beat follows, late",
+    "One level of loudness from end to end",
+    "The singer tells the story and does not act it",
+  ],
+  tempo: [50, 74], meter: ["3/4"], scale: ["mixolydian"], chords: "none",
+  has: ["singer"], lacks: ["chords", "bass", "drum kit", "flute"],
+  rhythm: "Free, with the ghost of a three under it.",
+  melody: "Four long lines, the middle two high and the outer two low, over more than an octave. Connacht's singers decorate most, Ulster's least.",
+  harmony: "None.",
+  instruments: "None. Pipers and fiddlers copy the singers when they play a slow air.",
+  form: "The same four lines for each verse, never sung the same way twice.",
+  production: "A kitchen or the back of a pub, nobody else breathing.",
+  who: "Joe Heaney, Sorcha Ni Ghuairim, Nioclas Toibin, Darach O Cathain, Iarla O Lionaird",
+  where: "The Irish-speaking west and south: Connemara, Ring, Cuil Aodha, Donegal",
+  when: "Songs of the 17th to 19th centuries. The name, old style, is from the 20th",
+  led_to: ["Slow airs", "Irish ballad revival"],
+  hear: ["Caoineadh na dTri Muire, Joe Heaney", "Roisin Dubh, Nioclas Toibin", "Donal Og"],
+  articles: ["Sean-nós singing"], sure: "well",
+  own: ["Lines in the order low, high, high, low", "The songs, and the held hand"],
+  cannot: ["No Irish words, and the words are most of it", "Notes between the keys, which many singers use for the third and the seventh"],
 }

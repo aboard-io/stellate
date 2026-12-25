@@ -1,27 +1,69 @@
-# HORA: a band's round dance, the accordion running under the tune.
+# HORA: hands joined in a ring, three steps in and one back. A broad two, bass and cimbalom, and pan pipes with the
+# fiddle on a tune in strains of eight, each played twice. In a major key, and not in a hurry.
 let genre = {
-  name: "HORA", from: "LAUTARI", tempo: 138,
-  feel: {swing: 56},
-  scale: "phrygian", tune_scale: "phrygian",
+  name: "HORA", group: "BALKAN", tags: ["ROMANIAN", "ROUND DANCE", "NAI"], year: 1935,
+  place: "Bucharest", tempo: [104, 120], meter: "2/4", key: ["G", "D", "C"],
   harmony: {
-    verse: [[1, 1, 7, 1], [1, 1, 2, 1]], chorus: [[1, 4, 5, 1], [4, 7, 2, 1]],
+    verse: [[1, 1, 5, 1], [1, 4, 5, 1]], chorus: [[6, 6, 3, 6], [6, 2, 3, 6]],
+    bridge: [4, 1, 5, 1], settle: true,
   },
-  form: {plan: "song"},
-  dials: {runs: 20, slides: 15, thirds: none, rubato: 10, hurries: 25},
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "First strain", bars: 16, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "Minor strain", bars: 16}, {role: "verse", name: "Fiddle", bars: 16, with: ["drums", "bass", "chords", "rhythm", "counter"]}, {role: "bridge", name: "Accordion", bars: 8}, {role: "chorus", name: "Minor strain", bars: 16}, {role: "verse", name: "First strain", bars: 16, tempo: [102, 108]}],
+    key_change: -1,
+  },
+  dials: {trills: 5, graces: 18, slides: 6, hurries: 8, accents: 20},
   drums: {
-    kick: [],
-    hat: [],
-    plays: false, level: 0, reverb: 21,
+    kick: [{at: 0, hard: true}],
+    hat: [2, 6],
+    rim: [{at: 4, chance: 60}],
+    kit: "World kit, model", level: -6, reverb: 14,
   },
-  bass: {level: 1, reverb: 20},
+  beat: {style: "hand drums"},
+  bass: {sound: "Double bass, model", level: 2, reverb: 10},
   chords: {
-    sound: "Accordion, model", player: "ACCORDION", level: 1, pan: -17, reverb: 37,
+    sound: "Dulcimer, model", player: "TAMBAL", level: 6, pan: -22, reverb: 20,
   },
-  lead: {pan: 17, reverb: 40},
-  comping: {style: "oompah"},
+  lead: {
+    sound: "Pan pipes, model", player: "NAI", phrases: "pairs", level: 9, pan: 8, reverb: 26,
+  },
+  bassline: {style: "oompah"},
+  comping: {style: "polka"},
   melody: {
-    style: "klezmer", notes: [6, 12], rests: 8, figures: [[1, -1, -1], [1, 1, -1]],
-    phrases: {aabb: 3, abab: 2},
+    style: "polka", by: {song: 3, sequence: 1}, notes: [3, 6],
+    rhythms: [[0, 2, 4, 6], [0, 3, 4, 6], [0, 2, 3, 4, 6], [0, 4], [0, 1, 2, 4, 6]], rests: 5,
+    range: [1, 9], starts: [5, 3, 8], ends: [1], shape: {arch: 2, falls: 2, wave: 1}, leaps: 18,
+    repeats: 14, phrases: {abab: 2, abac: 2}, chorus: {new: 2, higher: 1},
   },
-  counter: {sound: "Violin, model", plays: "thirds", level: 4},
+  rhythm: {
+    sound: "Accordion, model", plays: "held", player: "ACCORDION", level: -8,
+  },
+  counter: {sound: "Violin, model", plays: "varied", player: "VIOARA", level: 1},
+  style: {sound: "folk", mix: "BALKAN", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "A ring of dancers holding hands: three steps forward and one back",
+    "A broad two, slower than the other dances",
+    "Bass and cimbalom, one on the beat and one between",
+    "Strains of eight bars, each twice, one of them in the minor",
+    "Fiddle or pan pipes on the tune, all doubling it",
+  ],
+  tempo: [96, 130], meter: ["2/4"], scale: ["major"], steps: {kick: [0]}, chords: "few",
+  has: ["bass", "dulcimer", "accordion", "violin", "pan pipes"], lacks: ["electric", "brass"],
+  rhythm: "Two even beats with the weight on the first. Bass, then cimbalom.",
+  melody: "Plain and singable, in two-bar calls, with short shakes on the long notes.",
+  harmony: "Home, fourth and fifth; then the same in the minor a third below, and back.",
+  instruments: "Cimbalom, accordion, violin, viola, double bass, pan pipes; saxophone or trumpet at weddings.",
+  form: "Two strains by turns, and a different player in front each time.",
+  production: "A wedding tent or a radio studio of the 1930s: all in one room.",
+  who: "Grigoras Dinicu, Fanica Luca on the pan pipes, Gheorghe Zamfir",
+  where: "Romania and Moldova, and near relations in Bulgaria, Israel and Turkey",
+  when: "Danced at weddings now as centuries ago",
+  led_to: ["Israeli hora"],
+  hear: ["Hora Unirii, which is danced every 24 January", "Hora staccato, Grigoras Dinicu, 1906, for the concert hall"],
+  articles: ["Hora (dance)", "Lăutari"], sure: "fairly",
+  own: ["Dinicu, Luca and the two pieces' dates", "The minor strain a third below"],
+  cannot: ["The Israeli and the Bulgarian hora are other dances with this name"],
 }

@@ -1,23 +1,68 @@
-# NORDIC FOLK: a herding call and a slow song, high and clear, over a plucked zither.
+# NORDIC FOLK: evening at a summer farm. A woman calls the cows home from two hills away, high as a flute and as hard as
+# glass, without a shake in it. A birch horn answers. Under them, later, a bowed string holds one note.
 let genre = {
-  name: "NORDIC FOLK", from: "HARDINGFELE", year: 1853, tempo: [56, 72], meter: "4/4",
-  key: "D#", scale: "dorian", tune_scale: "dorian",
-  harmony: {held: true, settle: false, lean: true},
-  dials: {
-    trills: 20, varies: none, drone: 35, stomp: none, lilt: none, rubato: 30, slows: 20,
-    touch: 60,
+  name: "NORDIC FOLK", group: "NORDIC", tags: ["KULNING", "HERDING CALL", "SUMMER FARM"],
+  year: 1853, place: "Dalarna", tempo: [54, 66], key: ["A", "B"], scale: [0, 2, 3, 5, 7, 9, 10],
+  tune_scale: [0, 2, 3, 5, 7, 9, 10],
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
   drums: {kit: "Standard kit, sampled", reverb: 13},
   bass: {player: "BASS", level: 2, reverb: 3},
   chords: {sound: "Dulcimer, model", player: "HARP", level: -1, pan: -22, echo: 10},
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "First call", bars: 8, with: ["lead"]}, {role: "verse", name: "Horn", bars: 8, with: ["lead", "voice"]}, {role: "bridge", name: "Down the hill", bars: 8, with: ["lead", "voice", "bass"]}, {role: "chorus", name: "Two farms", bars: 8, with: ["lead", "voice", "bass", "counter"]}, {role: "verse", name: "Home", bars: 8, with: ["lead", "bass"], tempo: [96, 76]}],
+    key_change: -1,
+  practice: "flexible", turns: [2, 2],
+  dials: {graces: 18, slides: 20, room: 10, rubato: 40, pauses: 35, echo: 40},
+  drums: {plays: false, kit: "World kit, model"},
+  bass: {
+    sound: "Cello, model", player: "NYCKELHARPA",
+    line: [[0, 1, 16]],
+    level: -6, pan: -10, reverb: 40,
+  chords: {sound: "Viola, model", player: "NOBODY"},
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "FOLK", level: -2, dark: 1, pan: -8,
-    chorus: 20, echo: 20, reverb: 27, moves: {shape: "vibrato", depth: 1},
+    sound: "Soprano, sung", player: "HERDER", phrases: "hold", sings: "THROAT", octave: 1,
+    level: 3, pan: 6, echo: 45, reverb: 55,
   },
-  bassline: {style: "drone and pulse"},
   melody: {
-    by: {song: 3, riff: 1}, notes: [3, 7], shape: {falls: 3, arch: 1}, leaps: 26,
+    style: "slow air", by: {unfold: 2, song: 2}, notes: [3, 6],
+    rhythms: [[0, 1, 2, 8, 12], [0, 6, 7, 8], [0, 2, 3, 4, 12], [0, 4, 10, 11, 12]], held: 90,
+    rests: 14, range: [4, 12], starts: [8, 12, 9], ends: [8, 5], shape: {falls: 4, leap: 2},
+    leaps: 30, repeats: 18, chromatic: 6, phrases: {abac: 2, abcd: 1}, chorus: "same",
   },
-  drone: {sound: "Violin, model", plays: "drone", level: -13},
-  counter: {sound: "Violin, model", plays: "thirds", level: -6},
+  counter: {
+    sound: "Alto, sung", plays: "answers", player: "OTHER FARM", octave: 1, level: -6,
+  },
+  voice: {
+    sound: "French horn, model", plays: "refrain", player: "BIRCH HORN", level: 0,
+  },
+  style: {sound: "folk", mix: "NORDIC", glue: 0},
+}
+
+let reading = {
+  defines: [
+    "A call to animals across a valley, not a song for people",
+    "Very high, with no vibrato",
+    "Falling phrases with a hook at the end",
+    "Half steps and smaller, which make it sound cold and lonely",
+    "The hills as the only room",
+  ],
+  tempo: [48, 72], meter: ["4/4"], scale: ["dorian"], chords: "none",
+  has: ["soprano", "horn", "cello"], lacks: ["drum kit", "guitar", "piano"],
+  rhythm: "None. A call lasts a breath, and then she waits to hear.",
+  melody: "A leap to the top, held, then down in quick small notes. Each herder has her own, and the cows know it.",
+  harmony: "None. The held string is a player's of today.",
+  instruments: "Voice; a horn of birch or a cow's horn; key fiddle in the arrangements.",
+  form: "Call, horn, both, and home.",
+  production: "From far off, with the echo of the other side.",
+  who: "Mostly women, at the summer farms. Karin Edwards Johansson was recorded; now Lena Willemark, Jonna Jinton and Maria Misgeld",
+  where: "Sweden, above all Dalarna and Harjedalen, and Norway, where it is kauking",
+  when: "Since the Middle Ages at least; the farms emptied in the 20th century and singers took it up",
+  led_to: ["Nordic folk of the 1990s", "Film voices"],
+  hear: ["Kulning from Dalarna, on Swedish Radio's old recordings", "Lena Willemark, with Ale Moller"],
+  articles: ["Kulning", "Nordic folk music"], sure: "fairly",
+  own: ["The names, and what the horn plays"],
+  cannot: ["The soprano sings the call; she has not its metal, which is meant to carry for miles", "Quarter tones are rounded"],
 }

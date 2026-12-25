@@ -1,28 +1,75 @@
-# DELPHIC: five to the bar, long, short, long, for a procession, with double pipes on the tune.
+# DELPHIC: a hymn to Apollo for a procession, five beats to the bar: long, short, long. A choir in one line, the shrill
+# double pipe round it and the kithara under it. In the second verse the tune creeps among notes that lie close together.
 let genre = {
-  name: "DELPHIC", group: "ANCIENT", year: -128, place: "Delphi", tempo: [104, 128],
-  meter: "5/8", scale: "dorian", tune_scale: "dorian",
+  name: "DELPHIC", group: "ANCIENT", tags: ["PAEAN", "APOLLO", "ATHENAIOS"], year: -128,
+  place: "Delphi", tempo: [100, 120], meter: "5/8", key: ["B", "C"], scale: [0, 2, 3, 5, 7, 8],
+  tune_scale: [0, 2, 3, 5, 7, 8],
   harmony: {
-    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], lean: true,
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
-  form: {plan: "arc", even: true},
-  dials: {graces: 10, melisma: 10, unison: 35, drone: 10, pauses: 15, accents: 20},
-  drums: {plays: false, kit: "World kit, sampled", reverb: 20},
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Pipes", bars: 8, with: ["chords", "bass", "drone"]}, {role: "verse", name: "To the Muses", bars: 16, with: ["lead", "voice", "bass", "counter"]}, {role: "bridge", name: "Sacrifice", bars: 16, with: ["lead", "chords", "bass", "drone"], tempo: 94}, {role: "verse", name: "To Apollo", bars: 16}, {role: "chorus", name: "Procession", bars: 16, tempo: [108, 116]}],
+    key_change: -1,
+  },
+  practice: "heterophony",
+  dials: {graces: 8, melisma: 8, pauses: 15, slows: 25, accents: 25},
+  drums: {plays: false, kit: "World kit, model"},
   bass: {
-    sound: "Swelling string drone", player: "DRONE STRING", level: -1, reverb: 25,
+    sound: "Harp, model", player: "KITHARA",
+    line: [[0, 1, 4], [4, 5, 2], [6, 1, 4], [10, 1, 4], [14, 5, 2], [16, 4, 4], [20, 1, 4], [24, 5, 2], [26, 1, 4], [30, 4, 4], [34, 5, 2], [36, 1, 4]],
+    level: 2, pan: -16, reverb: 30,
   },
   chords: {
-    sound: "Clarinet, model", player: "HARP", plays: "line", level: -1, pan: -19, reverb: 32,
+    sound: "Oboe, model", player: "AULOS", plays: "line", level: -4, pan: 22, reverb: 32,
   },
   lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR", sings: "ANCIENT", level: -1, pan: 1,
-    reverb: 36,
+    sound: "Tenor duet, sung", player: "CHOIR", phrases: "long", sings: "ANCIENT", level: 2,
+    pan: 4, reverb: 38,
   },
-  bassline: {style: "drone and pulse"},
-  comping: {style: "sparse"},
+  comping: {style: "heterophony"},
   melody: {
-    style: "chant", by: "song", notes: [3, 6], range: [-4, 8], shape: {arch: 3, wave: 2},
-    leaps: 22,
+    style: "chant", by: "song", notes: [3, 4],
+    rhythms: [[0, 4, 6], [0, 2, 4, 6], [0, 4, 6, 8], [0, 4, 6]], held: 96, rests: 16,
+    range: [-3, 6], starts: [1, 5], ends: [1], shape: {arch: 3, wave: 2}, leaps: 20,
+    repeats: 24, chromatic: 10, phrases: {abac: 2, abcd: 1}, chorus: {higher: 2, busier: 1},
+  },
+  drone: {sound: "Oboe, model", plays: "drone", player: "SECOND PIPE", level: 0},
+  counter: {sound: "Harp, model", plays: "varied", player: "SMALL LYRE", level: 0},
+  voice: {
+    sound: "Bass choir, sung", plays: "unison", player: "LOW VOICES", level: -5,
   },
   style: {sound: "early", mix: "ANCIENT", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "Five beats to the bar: long, short, long",
+    "One line of tune, for a choir",
+    "A central note, the mese, that the tune keeps coming back to",
+    "A verse that winds among notes a half step apart or less",
+    "Aulos and kithara with the voices",
+    "Made for the Athenians' procession to Apollo",
+  ],
+  tempo: [96, 124], meter: ["5/8"], scale: [[0, 1, 2, 3, 5, 7, 8, 9]], chords: "none",
+  has: ["tenor", "oboe", "harp"], lacks: ["chords", "drum kit"],
+  rhythm: "Cretic: long, short, long, five beats; now and then a long is split into two shorts. The words carry it.",
+  melody: "Round a central note, with more above it than below. Below it steps are left out, so that it sounds of five notes; above it some lie a half step apart.",
+  harmony: "None. Voices, pipe and strings have the one line.",
+  instruments: "Choir; aulos, which the hymn itself calls shrill; kithara.",
+  form: "Three verses: to the Muses, on Parnassus; the sacrifice, in another key; to Apollo, who took the oracle. A dance followed, and nearly all of it is lost.",
+  production: "Outdoors on a hillside, a wall behind the singers.",
+  who: "Athenaios, son of Athenaios, wrote the first hymn; Limenios the second",
+  where: "Delphi, for a procession from Athens",
+  when: "128 BC, and the first perhaps ten years before",
+  from: ["Paean", "Greek choral song"],
+  led_to: ["Skolion", "Mesomedes' hymns"],
+  hear: ["First Delphic Hymn, Athenaios", "Second Delphic Hymn, Limenios"],
+  articles: ["Delphic Hymns"], sure: "fairly",
+  own: ["The speed, the two pipes with one on a held note, the low voices an octave down, Mesomedes"],
+  cannot: [
+    "The tune is new in the hymn's rhythm and range: the notes on the stone are not copied",
+    "Steps smaller than a half step are rounded",
+    "The aulos is an oboe and the kithara a harp. No Greek words",
+  ],
 }

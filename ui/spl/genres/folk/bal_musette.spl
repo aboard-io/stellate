@@ -1,29 +1,72 @@
-# BAL-MUSETTE
+# BAL-MUSETTE: a valse in the rue de Lappe. The accordion runs in eighths without breathing, in the minor, with its reeds
+# a little out of tune with one another; two guitars or a banjo say one, two, three; and the third part is major.
 let genre = {
-  name: "BAL-MUSETTE", from: "WALTZ", year: 1880, place: "Paris", tempo: 152, scale: "dorian",
-  tune_scale: "dorian",
+  name: "BAL-MUSETTE", group: "SOCIAL DANCE",
+  tags: ["VALSE MUSETTE", "ACCORDION", "RUE DE LAPPE"], year: 1935, place: "Paris",
+  tempo: [178, 200], meter: "3/4", key: ["D", "A", "E"], scale: "harmonic minor",
+  tune_scale: "harmonic minor",
   harmony: {
-    verse: [[1, 1, 5, 5, 1, 1, 5, 1], [1, 1, 4, 4, 5, 5, 1, 1]],
-    chorus: [[1, 1, 5, 5, 1, 1, 5, 1], [4, 4, 1, 1, 5, 5, 1, 1]],
+    verse: [1, 1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1],
+    chorus: [[4, 4, 1, 1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, {chord: 1, as: "7"}], [{chord: 1, as: "7"}, {chord: 1, as: "7"}, 4, 4, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1]],
+    bridge: [6, 6, {chord: 1, as: "m6"}, {chord: 1, as: "m6"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1],
   },
-  form: {plan: "strophic"},
-  dials: {
-    trills: 25, graces: 20, turns: 20, runs: 20, slides: none, thirds: 20, lilt: 15,
-    rubato: none, pauses: none, hurries: 5, slows: none, swells: none,
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "First part", bars: 16, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Second part", bars: 16, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "verse", name: "First part", bars: 16, with: ["drums", "bass", "chords", "lead", "counter"]}, {role: "bridge", name: "Trio", bars: 16, with: ["bass", "chords", "rhythm", "lead"]}, {role: "verse", name: "First part", bars: 16, tempo: [102, 108]}],
+    key_change: -1,
   },
+  dials: {trills: 5, graces: 16, runs: 5, hurries: 8, touch: 46},
   drums: {
-    kick: [],
-    rim: [],
-    plays: false, reverb: 18,
+    kick: [0],
+    hat: [4, 8],
+    kit: "Jazz kit, model", level: -8, reverb: 12,
   },
-  chords: {
-    sound: "Accordion, model", player: "SQUEEZE", pan: 4, reverb: 23,
-    grows: {type: "HALL 16", low: 6, high: 18},
-  },
+  bass: {sound: "Upright bass, model", level: 2, reverb: 10},
+  chords: {sound: "Banjo, model", player: "BANJO", level: -1, pan: -22, reverb: 10},
   lead: {
-    sound: "Accordion, model", player: "SQUEEZE", sings: "FADO", reverb: 38, grows: none,
+    sound: "Accordion, model", player: "ACCORDION", phrases: "long", level: 4, pan: 6,
+    reverb: 14, effect: {type: "chorus", amount: 30, mix: 50},
   },
-  melody: {style: "musette"},
-  rhythm: {sound: "Steel guitar, model", plays: "gypsy pump", level: -16},
-  style: {sound: "folk", mix: "CHANSON"},
+  bassline: {style: "waltz"},
+  comping: {style: "waltz"},
+  melody: {
+    style: "musette", by: {song: 2, sequence: 2, line: 1}, notes: [5, 6],
+    rhythms: [[0, 2, 4, 6, 8, 10], [0, 4, 6, 8, 10], [2, 4, 6, 8, 10], [0, 4, 8]], rests: 3,
+    range: [1, 11], starts: [5, 8, 3], ends: [1, 5], shape: {wave: 2, falls: 2, arch: 1},
+    leaps: 20, repeats: 6, chromatic: 10, phrases: {abac: 3, abab: 1},
+    chorus: {higher: 2, new: 2},
+  },
+  rhythm: {
+    sound: "Steel guitar, model", plays: "waltz", player: "GUITAR", level: 2,
+  },
+  counter: {
+    sound: "Clarinet, model", plays: "thirds", player: "CLARINET", level: -4,
+  },
+  style: {sound: "folk", mix: "CHANSON", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "A fast waltz on the accordion, in the minor",
+    "Reeds tuned slightly apart, so that each note shimmers",
+    "Eighths by the hundred, with chromatic turns",
+    "Three parts, the last in another key or mood",
+    "A dance hall for couples who hold each other close",
+  ],
+  tempo: [160, 220], meter: ["3/4"], scale: ["harmonic minor"], steps: {kick: [0]}, chords: "few",
+  has: ["accordion", "banjo", "guitar", "bass"], lacks: ["electric", "brass", "singer"],
+  rhythm: "One, two, three, the one in the bass; dancers turn on the spot. The java, its cousin, is slower and hops.",
+  melody: "Broken chords and small chromatic runs, long phrases without a gap.",
+  harmony: "Minor, its fifth and its fourth.",
+  instruments: "Accordion, banjo or guitars, bass, a little drum set called the jazz. Before 1900 the cabrette, the bagpipe of Auvergne.",
+  form: "First part, second, first, trio, first.",
+  production: "A 78 of the thirties: accordion in front, everything else a yard behind.",
+  who: "Emile Vacher, Charles Peguri, Gus Viseur, Jo Privat, Tony Murena; Manouche guitarists such as the Ferret brothers",
+  where: "Paris, round the Bastille and the rue de Lappe",
+  when: "Auvergne's migrants opened the bals in the 1880s; Italians brought the accordion; at its height between the wars",
+  from: ["Bourree of Auvergne", "Waltz", "Italian accordion"], led_to: ["Swing musette", "Chanson"],
+  hear: ["Reine de musette, Emile Vacher", "Flambee montalbanaise, Gus Viseur", "Indifference, Tony Murena"],
+  articles: ["Bal-musette", "Java (dance)"], sure: "well",
+  own: ["The three pieces", "How many parts and in what order"],
+  cannot: ["The beating of the reeds is made by an effect"],
 }
