@@ -37,5 +37,5 @@ let genre = {
   melody: {
     style: "smooth jazz", notes: [4, 7], held: 88, range: [-4, 8], chorus: {higher: 3, new: 2},
   },
-  style: {sound: "pop", mix: "SOFT ROCK", glue: 6},
+  style: {sound: "pop", mix: "SOFT ROCK", air: true, glue: 6},
 }

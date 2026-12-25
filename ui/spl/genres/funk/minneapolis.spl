@@ -44,5 +44,5 @@ let genre = {
     style: "synth hook", by: {riff: 2, answer: 2}, offbeat: 64, held: 46, repeats: 34,
     figures: [[1, -1, -1], [-1, -1, 1]],
   },
-  style: {sound: "synthpop", glue: 5},
+  style: {sound: "synthpop", air: true, glue: 5},
 }

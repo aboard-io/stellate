@@ -27,4 +27,5 @@ let genre = {
     style: "action pulse", by: {riff: 2, sequence: 1, song: 1}, range: [1, 9], leaps: 42,
     repeats: 30,
   },
+  style: {air: true},
 }

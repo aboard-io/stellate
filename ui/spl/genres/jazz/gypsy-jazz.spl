@@ -35,5 +35,5 @@ let genre = {
   melody: {style: "gypsy jazz"},
   rhythm: {sound: "Steel guitar, model", plays: "gypsy pump", level: -14},
   voice: {sound: "Violin, model", plays: "thirds", level: -4},
-  style: {sound: "jazz", mix: "JAZZ", glue: 2},
+  style: {sound: "jazz", mix: "JAZZ", air: true, glue: 2},
 }

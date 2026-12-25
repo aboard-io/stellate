@@ -71,7 +71,7 @@ say plan[8]
 {role: "CHORUS", bars: 4, parts: {DRUMS: "PULSE", BASS: "TIDE", KEYS: "GLOW", LEAD: "ANSWER", BELLS: "ECHO"}}
 ```
 
-See also: [`players`](lib-river-form.md#players), [`section`](lib-genres.md#section), [`rulescode`](lib-genres.md#rulescode).
+See also: [`players`](lib-line.md#players), [`section`](lib-genres.md#section), [`rulescode`](lib-genres.md#rulescode).
 
 ## Related topics
 

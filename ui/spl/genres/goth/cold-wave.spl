@@ -23,4 +23,5 @@ let genre = {
   melody: {
     style: "cold song", by: {riff: 2, song: 2}, notes: [3, 6], held: 66, rests: 44,
   },
+  style: {air: true},
 }

@@ -27,12 +27,12 @@ let genre = {
   },
   beat: {style: "soul"},
   bass: {
-    sound: {"Upright bass, model": 3, "Tonewheel organ, model": 1}, player: "UPRIGHT",
-    level: 0, reverb: 0, effect: {type: "warm", amount: 35, mix: 70},
+    sound: {"Upright bass, model": 3, "Tonewheel organ, model": 1}, player: "UPRIGHT", level: 0,
+    reverb: 0, effect: {type: "warm", amount: 35, mix: 70},
   },
   chords: {
-    sound: {"Tonewheel organ, model": 4, "Upright piano, model": 3}, player: "ORGAN",
-    level: -1, pan: -10, chorus: 40, reverb: 35, effect: {type: "warm", amount: 45, mix: 60},
+    sound: {"Tonewheel organ, model": 4, "Upright piano, model": 3}, player: "ORGAN", level: -1,
+    pan: -10, chorus: 40, reverb: 35, effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "tremolo", depth: 22, every: "1/8"}, grows: none,
   },
   lead: {
@@ -46,5 +46,5 @@ let genre = {
   percussion: {sound: "Hand drum kit, sampled", plays: "claps", level: 0},
   counter: {sound: "Tonewheel organ, model", plays: "answers", level: -9},
   voice: {sound: "Wide choir, sung", plays: "answers", level: 5},
-  style: {glue: 4},
+  style: {air: false, glue: 4},
 }

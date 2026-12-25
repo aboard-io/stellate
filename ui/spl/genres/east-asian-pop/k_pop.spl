@@ -33,5 +33,5 @@ let genre = {
     style: "dance pop", notes: [5, 11], triplets: 10, leaps: 26,
     phrases: {abac: 1, abab: 2, aaab: 1}, chorus: {new: 4, higher: 2},
   },
-  style: {sound: "dance-pop", mix: "POP", glue: 5},
+  style: {sound: "dance-pop", mix: "POP", air: true, glue: 5},
 }

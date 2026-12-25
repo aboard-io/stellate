@@ -355,11 +355,12 @@ function build(M) {
   // v: the channels' order (43.2): 2, channel 1 on top (a song without it, from before, had 4 on top: S.vidTop turns it round)
   S.video = obj({ v: int(1, 2, 2), fps: oneOf([30, 25], 30), wide: bit(0), channels: arr(S.vidChannel, 4, 4), generators: arr(obj({name:str(24,'SCENE'), variation:clipVariation, ...generatorFields}),0,2147483647), master: nul(S.vidMaster), cues: arr(S.vidCue, 0, 8000), clips: arr(nul(S.vidClip), 0, 2147483647), motion: arr(nul(S.motScene), 0, 2147483647),
     kara: nul(obj({ on: bit(0), t: int(-1, 15, -1), bars: bit(1) })) }); // karaoke: the lines of the track that sings, over the picture
-  // meter.step: the grid's steps in one beat of a cycle, 0 when a bar is the grid's own sixteen. theory: what the song took
+  // meter.step: the grid's steps in one beat of a cycle, 0 when a bar is the grid's own sixteen. turned: a cycle
+  // that ends on its heavy stroke, laid with that stroke on the bar's first beat (S88World.fit). theory: what the song took
   // from ui/spl/theory, by id (S88World.now says which of them it still keeps to)
   S.song = obj({
     v: int(1, 4, 4), name: str(24, 'UNTITLED'), id: str(64, ''), bpm: num(20, 300, 120), swing: num(50, 75, 50), swingDiv: oneOf([8, 16], 16), key: int(0, 11, 0),
-    scale: oneOf(M.SCALE_NAMES, 'MINOR'), meter: nul(obj({ num: int(1, 32, 4), den: oneOf([1, 2, 4, 8, 16], 4), groups: arr(int(1, 16, 1), 0, 16), unmetered: bit(0), cycleName: str(24, ''), step: int(0, 8, 0) })), theory: nul(obj({ rhythm: str(80, ''), scale: str(80, ''), tuning: str(80, ''), guide: str(80, '') })), tuning: nul(S.tuning), master: num(0, 100, 85), tracks: arr(S.track, 1, maxT), tempo: arr(obj({ bar: num(0, 9999, 0), bpm: num(20, 300, 120), to: oneOf(M.TEMPO_TO, 'HOLD') }), 0, 256), swell: num(-50, 50, 0),
+    scale: oneOf(M.SCALE_NAMES, 'MINOR'), meter: nul(obj({ num: int(1, 32, 4), den: oneOf([1, 2, 4, 8, 16], 4), groups: arr(int(1, 16, 1), 0, 16), unmetered: bit(0), cycleName: str(24, ''), step: int(0, 8, 0), turned: bit(0) })), theory: nul(obj({ rhythm: str(80, ''), scale: str(80, ''), tuning: str(80, ''), guide: str(80, '') })), tuning: nul(S.tuning), master: num(0, 100, 85), tracks: arr(S.track, 1, maxT), tempo: arr(obj({ bar: num(0, 9999, 0), bpm: num(20, 300, 120), to: oneOf(M.TEMPO_TO, 'HOLD') }), 0, 256), swell: num(-50, 50, 0),
     scenes: arr(S.scene, 1, 64), sections: arr(S.section, 0, 512), markers: arr(S.marker, 0, 512), curScene: int(0, 63, 0), fx: arr(fx, 3, maxFx),
     fxOrder: arr(int(0, maxFx - 1, 0), 3, maxFx), fxPin: bit(0), // the DSP-88's chain (3.1): the slots in order (a permutation), set by hand
     prog: obj({ text: str(4000, ''), bars: int(1, 16, 2) }), progs: arr(S.prog, 1, 64), perform: obj({ smooth: oneOf(M.SMOOTH || ['JUMP', 'STEP', '1/4', '1 BAR', '2 BARS', '4 BARS'], 'STEP'), stutter: bit(0), stutterLen: int(0, 4, 2) }),

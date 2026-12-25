@@ -128,6 +128,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `unmetered` | 0 or 1 | 0 | No meter: the beats are not counted |
 | `cycleName` | text, up to 24 characters | empty | What the cycle is called, such as Rupak |
 | `step` | whole number, 0 to 8 | 0 | The steps of the grid in one beat of the cycle. 0 when a bar is the usual sixteen |
+| `turned` | 0 or 1 | 0 | The cycle ends on its heavy stroke, and that stroke is on the first beat of the bar |
 
 ### Tempo point
 

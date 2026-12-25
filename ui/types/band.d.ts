@@ -37,6 +37,10 @@ type BandRng = () => number;
 type BandColour = [string, number, number, number, number, number, string, number, string, number];
 /** a swing: the song's 50..75, on eighths (8) or sixteenths (16) */
 interface BandFeel { swing: number; div: number }
+/** how a genre of chant is sung: the voices, the plan, and the words where they are its own */
+interface BandChant { kind: BandChantKind; way?: string; lines?: string[] }
+/** a rhythm of the theory shelf as a genre's player has it: its strokes in steps, and its drums, each on a lane of his kit */
+interface BandCycle { id: string; name: string; by: string; meter: any; steps: number; hits: { s: number, n: number, v: number, o: number }[]; kit: { lane: number, name: string, from: string, by: number }[] }
 /** a genre (ui/genres.json), with what the arranger lays over it (B.genre, section 28) */
 interface BandGenre {
   motion?: { m: number; type: string; low: number; high: number }[];
@@ -69,7 +73,7 @@ interface BandGenre {
   /** more players (a texture, another voice); how often a hit plays, by lane and step; the steps a lane always and never plays;
    * how full the song is from start to end, 0..1; what a song may use instead, and how often (B.rollGenre); genres mixed in */
   extras?: (BandPlayer & { trim?: number, plays?: string, who?: string, octave?: number, round?: number, lanes?: Record<string, { at: number, hard?: boolean, chance?: number }[]> })[];
-  octaves?: Record<number, number>; turns?: [number, number]; timeline?: { steps: number[], follow: number }; chance?: Record<string, Record<number, number>>; always?: Record<string, number[]>; never?: Record<string, number[]>;
+  octaves?: Record<number, number>; turns?: [number, number]; timeline?: { steps?: number[], follow?: number }; /** ids of the theory shelf (ui/spl/theory) */ theory?: { rhythm?: string, step?: number, player?: string, scale?: string, tuning?: string }; /** its rhythm, ready to play: B.rollGenre */ cycle?: BandCycle; chant?: BandChant; /** an exciter on the lead and the chords */ air?: number; chance?: Record<string, Record<number, number>>; always?: Record<string, number[]>; never?: Record<string, number[]>;
   /** how it is played, 0 to 100 each (genre-dials.js) */
   dials?: Record<string, number>;
   /** its cycles where a bar has more than a degree, and the drummer's bars after the first (the lanes that differ) */
@@ -487,8 +491,8 @@ interface BandApi {
   // sounds
   MODELLED: Record<string, string>; SOUNDS: Record<string, string>; WHO: Record<string, string | null>; AMPS: Record<string, string>; APPROX: Record<string, string>;
   KITS: Record<string, string>; MACHINE_KITS: string[];
-  isChant(name: string): boolean;
-  chantKind(name: string): BandChantKind | null;
+  isChant(g: BandGenreRef | string | null | undefined): boolean;
+  chantKind(g: BandGenreRef | string | null | undefined): BandChantKind | null;
   kitFor(g: BandGenre): string;
   soundFor(g: BandGenre, member: number): string;
   lyricFor(g: BandGenre, member: number): string;
@@ -533,7 +537,6 @@ interface BandApi {
   layerSong(out: BandBuiltSong, g: BandGenre): void;
   relayer(song: BandSong): void;
   // the effects pack (section 37)
-  TOO_DARK: Set<string>;
   fxPackSong(out: BandBuiltSong, g: BandGenre): void;
   smartMixOpts(name: string | BandGenreRef): { target: number; limit: number; profile: BandSmartProfile };
   SOUND_TRIMS: Record<string, number>;
@@ -573,7 +576,7 @@ interface BandApi {
   inferGenre(song: BandSong): { name: string; inferred: boolean; why: string };
   moreLike(song0: BandSong, o?: { amount?: number; seed?: number; genre?: string } | null): BandSong;
   // the arranger (section 28)
-  ONE_IS_RIGHT: RegExp;
+  oneIsRight(g: BandGenre): boolean;
   FILLS: Record<string, BandFill>;
   DRUMMERS: Record<string, BandDrummer>;
   drummerOf(g: BandGenreRef | string): BandDrummer;

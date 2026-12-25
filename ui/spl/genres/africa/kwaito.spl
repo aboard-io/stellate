@@ -39,5 +39,5 @@ let genre = {
   melody: {
     style: "club voice", by: {recite: 2, answer: 2}, notes: [3, 6], range: [-3, 4], repeats: 40,
   },
-  style: {sound: "house", mix: "HOUSE", glue: 5},
+  style: {sound: "house", mix: "HOUSE", air: true, glue: 5},
 }

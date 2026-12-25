@@ -152,6 +152,7 @@
     "S88Company",
     "S88Ensemble",
     "S88Scales",
+    "S88Shelf",
     "S88Comping",
     "S88CompingStyles",
     "S88Flow",
@@ -162,6 +163,7 @@
    ],
    "uses": [
     "engine",
+    "music",
     "doc"
    ],
    "files": [
@@ -176,6 +178,7 @@
     "generators/comping.js",
     "generators/beat.js",
     "generators/flow.js",
+    "generators/shelf.js",
     "generators/scales.js",
     "generators/ensemble.js",
     "generators/company.js",

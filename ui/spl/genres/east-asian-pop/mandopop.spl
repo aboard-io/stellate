@@ -20,4 +20,5 @@ let genre = {
   melody: {
     style: "ballad", notes: [5, 9], held: 84, leaps: 26, figures: [[-1, -1, 1], [1, -1, -1]],
   },
+  style: {air: false},
 }

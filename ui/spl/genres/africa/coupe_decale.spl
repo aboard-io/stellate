@@ -39,5 +39,5 @@ let genre = {
   },
   bassline: {style: "tresillo"},
   melody: {by: {riff: 3, recite: 1}, notes: [6, 11], leaps: 24, repeats: 34},
-  style: {sound: "house", glue: 5},
+  style: {sound: "house", air: true, glue: 5},
 }

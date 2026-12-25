@@ -9,9 +9,7 @@ let genre = {
   },
   drums: {kit: "Standard kit, sampled", reverb: 13},
   bass: {player: "BASS", level: 2, reverb: 3},
-  chords: {
-    sound: "Dulcimer, model", player: "HARP", level: -1, pan: -22, echo: 10,
-  },
+  chords: {sound: "Dulcimer, model", player: "HARP", level: -1, pan: -22, echo: 10},
   lead: {
     sound: "Lead singer, sung", player: "SINGER", sings: "FOLK", level: -2, dark: 1, pan: -8,
     chorus: 20, echo: 20, reverb: 27, moves: {shape: "vibrato", depth: 1},

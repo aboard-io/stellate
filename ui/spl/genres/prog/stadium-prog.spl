@@ -32,5 +32,5 @@ let genre = {
   melody: {
     style: "anthem", by: {song: 3, sequence: 1}, notes: [3, 7], offbeat: 26, leaps: 40,
   },
-  style: {sound: "hard-rock"},
+  style: {sound: "hard-rock", air: false},
 }

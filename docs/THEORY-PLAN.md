@@ -96,9 +96,10 @@ Still to come, and whose it is (section 8):
   `(song) => [{id, a, thing}]` in a file of its own, and hand its name to the merger. Say nothing that was not counted.
 - **Behaviour in the note editor** (part 3). The phrases of a raga or a maqam as faint shapes to write over, on request.
 
-What we ask of the genre files and the composer (their owner is another person): a field `theory: {rhythm, scale, tuning}` with
-ids of the shelf in a genre, so that a samba, a raga ambient piece and a muwashshah use the same record as the lesson;
-`song.theory` set when a song is made; and the composer's bars taken from `song.meter`, which are sixteen steps today.
+The genres draw on the same records. A genre's `theory: {rhythm, scale, tuning}` names them by id
+([how](GENRE-READING.md#the-theory-shelf)), the drummer plays the record's strokes, and `song.theory` and `song.meter` are set
+when a song is made. The composer reads `ui/generators/shelf.js`, which `node tools/spl_world.mjs` makes with the index: run it
+after any change to a record. Still sixteen steps: the unit in which a song's sections count their bars. That is the engine's.
 
 ## 5. A lesson
 

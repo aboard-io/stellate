@@ -281,6 +281,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Commands](../spl-tests.md#commands), Tests
 - [Commands and the console](../commands.md)
 - [Commands and the screen](../spl-commands.md#commands-and-the-screen), Commands in a script
+- [Commands for rules and chance](cmd-chance.md)
 - [Commands in a script](../spl-commands.md)
 - [Commands in a script](../spl.md#commands-in-a-script), SPL, a tour
 - [Commands that ask](../spl-commands.md#commands-that-ask), Commands in a script
@@ -729,6 +730,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Master strip](../song-format.md#master-strip), The song format
 - [Measure loudness](../reference.md#measure-loudness), Finish the mix
 - [Measuring which distances fit](../scores.md#measuring-which-distances-fit), Taking scores apart
+- [Melody lesson commands](cmd-line.md)
 - [Memory and the budget](../memory.md)
 - [Memory for recordings](../memory.md#memory-for-recordings), Memory and the budget
 - [Menus](../making-changes.md#menus), Making changes
@@ -922,6 +924,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Pitch and harmony](../effects-rack.md#pitch-and-harmony), The effects rack
 - [Pitch fix](../pitch-fix.md)
 - [PITCH FIX](ref-inserts.md#pitch-fix), Insert effects
+- [Pitch lesson commands](cmd-tune.md)
 - [Place](../song-format.md#place), The song format
 - [Places and numbers of bars](../spl-time.md#places-and-numbers-of-bars), Time in a script
 - [Places for notes](../memory.md#places-for-notes), Memory and the budget
@@ -1210,6 +1213,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The cabinet-sequence library](lib-cabinet-sequence.md)
 - [The cabinet-systems library](lib-cabinet-systems.md)
 - [The cells of this chapter](../filters.md#the-cells-of-this-chapter), Filters
+- [The changes library](lib-changes.md)
 - [The Chords room](../chords.md#the-chords-room), Chords and voices
 - [The Chords room](ref-controls.md#the-chords-room), Controls
 - [The Chords room](ref-keys.md#the-chords-room), Keyboard shortcuts
@@ -1298,6 +1302,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The libraries for scripts](../spl-modules.md#the-libraries-for-scripts), Modules
 - [The Library](../library.md)
 - [The line and its answers](../repl.md#the-line-and-its-answers), The command line
+- [The line library](lib-line.md)
 - [The lists library](lib-lists.md)
 - [The looper](../live.md#the-looper), Playing live
 - [The mangle block](../spl-mangles.md)
@@ -1351,6 +1356,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The room library](lib-room.md)
 - [The rows](../timeline.md#the-rows), The page of the song
 - [The rules](../counterpoint.md#the-rules), Counterpoint
+- [The rules library](lib-rules.md)
 - [The rules of a faster block](../effects.md#the-rules-of-a-faster-block), The effect block
 - [The rules of a library](../libraries.md#the-rules-of-a-library), Writing a library
 - [The s85 library](lib-s85.md)
@@ -1359,6 +1365,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The Score room](../score.md#the-score-room), The score
 - [The Score room](ref-controls.md#the-score-room), Controls
 - [The Score room](ref-keys.md#the-score-room), Keyboard shortcuts
+- [The scoring library](lib-scoring.md)
 - [The screen and the layers](../spl-pictures.md#the-screen-and-the-layers), Picture programs
 - [The Script room](../spl-tools.md#the-script-room), Tools
 - [The Script room](ref-controls.md#the-script-room), Controls
@@ -1396,6 +1403,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The track menu](ref-controls.md#the-track-menu), Controls
 - [The transform lanes](../mangles.md#the-transform-lanes), Mangles and transform lanes
 - [The transform-lanes library](lib-transform-lanes.md)
+- [The tune library](lib-tune.md)
 - [The Tuning room](../tunings.md#the-tuning-room), Tunings and scales
 - [The Tuning room](ref-controls.md#the-tuning-room), Controls
 - [The units](../models.md#the-units), Models of instruments

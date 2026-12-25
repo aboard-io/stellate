@@ -4,7 +4,8 @@
 let genre = {
   name: "TARAB", group: "ARAB MAQAM", year: 1934, place: "Cairo", tempo: [66, 84],
   feel: {swing: 52},
-  key: ["C", "D"], scale: "rast", tune_scale: "rast",
+  key: ["C", "D"],
+  theory: {rhythm: "rhythm/arab/maqsum", scale: "scale/arab/rast"},
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
@@ -16,9 +17,7 @@ let genre = {
   practice: "heterophony", turns: [6, 2],
   dials: {trills: 10, melisma: 15, slides: 15, varies: 40, rubato: 15},
   drums: {
-    kick: [{at: 0, hard: true}, 8],
-    snare: [2, 6, 12, {at: 15, chance: 25}],
-    hat: [{at: 4, chance: 40}, {at: 10, chance: 50}, {at: 14, chance: 60}],
+    hat: [{at: 4, chance: 40}, {at: 10, chance: 50}, {at: 14, chance: 60}, {at: 15, chance: 25}],
     cycle: true, kit: "World kit, model", level: 6, reverb: 18,
   },
   beat: {style: "hand drums"},
@@ -54,7 +53,6 @@ let reading = {
   tempo: [60, 88],
   meter: ["4/4"],
   scale: ["rast"],
-  steps: {kick: [0, 8], snare: [2, 6, 12]},
   chords: "none",
   has: ["alto", "oud", "koto", "violin", "tenor", "darbuka", "riq"],
   lacks: ["chords", "drum kit"],

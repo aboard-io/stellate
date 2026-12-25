@@ -8,7 +8,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v), text = v => typeof v === 'string' && !!v.trim(), texts = (v, a, b) => Array.isArray(v) && v.length >= a && v.length <= b && v.every(text);
-const SEEDS = [1, 7, 88], LANES = { kick: 0, snare: 1, clap: 2, hat: 3, open_hat: 4, tom: 5, rim: 6, bell: 7 };
+const SEEDS = [1, 7, 88], World = require('../ui/os/music/world.js'), Shelf = require('../ui/generators/shelf.js'), LANES = { kick: 0, snare: 1, clap: 2, hat: 3, open_hat: 4, tom: 5, rim: 6, bell: 7 };
 const CHORDS = ['none', 'one', 'few', 'many'], SURE = ['well', 'fairly', 'little'];
 
 // ---- the parts of a reading: [what is wrong with a value, or ''], whether it must be there
@@ -35,12 +35,13 @@ const barsOf = (B, song, t) => { const l = B.flatten(song, t); return Array.from
 const padOf = (tr, n) => String(tr.kit?.[n]?.name || '').toLowerCase();
 /** the tracks: {name, sound, seat, bars, sung, kit, most: the notes it strikes at once, words: what `has` and `lacks` may name} */
 function players(B, song) {
+  const cycle = Shelf.get(song.theory?.rhythm || song.theory?.guide), from = p => String(cycle?.kit?.find(d => d.name.toLowerCase() === p)?.from || '').split('/')[1] || '';   // (a shelf rhythm's stroke names, and the drums they are struck on)
   const kits = B.presets().kits, M = song.band.members;
   return song.tracks.map((tr, t) => {
     const bars = barsOf(B, song, t), notes = bars.flat(), kit = !!tr.kit && tr.mode === 3 || kits.some(k => k.name === tr.sound), used = [...new Set(notes.map(n => n.n))];
     const pads = kit ? used.map(n => padOf(tr, n) || String(kits.find(k => k.name === tr.sound)?.pads[n] || '').toLowerCase()) : [];
     const sung = !!tr.patch?.ops?.some(o => o.type === 'VOICE' && o.level > 0), at = new Map(); if (!kit) for (const [b, l] of bars.entries()) for (const n of l) { const k = b + ':' + n.s; at.set(k, (at.get(k) || new Set()).add(n.n)); }
-    const chords = [...at.values()].filter(s => s.size > 2).length / Math.max(1, at.size), words = [tr.sound, tr.name, ...pads].filter(Boolean).map(s => String(s).toLowerCase());
+    const chords = [...at.values()].filter(s => s.size > 2).length / Math.max(1, at.size), words = [tr.sound, tr.name, ...pads, ...pads.map(from)].filter(Boolean).map(s => String(s).toLowerCase());
     if (sung) words.push('singer'); if (chords > 0.1) words.push('chords'); if (M[1] === t) words.push('bass'); if (kit && pads.includes('kick') && pads.some(p => /snare/.test(p))) words.push('drum kit');
     return { t, name: tr.name, sound: tr.sound, seat: M.indexOf(t), bars, notes, kit, sung, chords, words, tr };
   }).filter(p => p.notes.length);
@@ -66,6 +67,14 @@ function check(B, G, name, reading, seeds = SEEDS) {
          from = song.band.form, hits = P.filter(p => p.kit).map(p => p.bars.map(l => l.filter(n => n.n === LANES[lane]).map(n => n.s)));
       const share = Math.max(0, ...hits.map(h => { let n = 0, ok = 0; for (const f of from) for (let b = f.start; b + round <= f.start + f.bars; b += round) { const l = h.slice(b, b + round).flatMap((x, i) => x.map(s => s + i * N)); if (!l.length) continue; ++n; if (steps.every(s => l.includes(s))) ++ok; } return n ? ok / n : 0; }));
       say(lane + ' on ' + steps.join(' '), 'in ' + Math.round(share * 100) + '% of its bars', share >= 0.6, seed);
+    }
+    // the rhythm its script takes from the theory shelf: every stroke of it, round after round from each section's first bar
+    const id = B.genre(name).theory?.rhythm, thing = id ? Shelf.get(id) : null, by = B.genre(name).theory?.player;
+    if (thing && (thing.kind !== 'timeline' || by)) {
+      const x = World.fit(thing, song.meter), line = thing.kind === 'timeline', rows = World.rows(x), want = World.hits(x).filter(h => !line || h.n === 0), len = World.steps(x); let n = 0, all = 0;
+      const p = P.find(q => q.kit && want.every(h => q.tr.kit?.some(d => d.name === rows[h.n])));
+      if (p) for (const f of song.band.form) for (let at = 0; at + len <= f.bars * N; at += len) { const got = want.map(h => { const s = at + h.s; return p.bars[f.start + Math.floor(s / N)].some(q => q.s === s % N && p.tr.kit[q.n]?.name === rows[h.n]); }); if (!got.some(Boolean)) continue; ++all; if (got.every(Boolean)) ++n; }
+      say('plays ' + thing.name, p ? 'in ' + Math.round(100 * n / (all || 1)) + '% of its rounds, by ' + p.name : 'by nobody', all && n / all >= 0.9, seed);
     }
     const prog = new Set(song.scenes.flatMap(s => (song.progs.find(p => p.id === s.prog)?.chords || []).map(c => c.deg.toLowerCase()))).size, struck = P.some(p => p.chords > 0.1), many = !struck && prog < 2 ? 'none' : prog < 2 ? 'one' : prog < 6 ? 'few' : 'many';
     say('chords: ' + reading.chords, many + ' (' + prog + ')', reading.chords === many || (reading.chords === 'none' && !struck && prog < 2) || (reading.chords === 'many' && prog > 3), seed);

@@ -24,4 +24,5 @@ let genre = {
   melody: {style: "crooner"},
   counter: {sound: "String section, sampled", plays: "counter", level: -8},
   voice: {sound: "Muted trumpet, model", plays: "answers", level: -10},
+  style: {air: false},
 }

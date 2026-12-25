@@ -40,5 +40,5 @@ let genre = {
   },
   flow: {style: "boom bap"},
   counter: {sound: "String section, sampled", plays: "counter", level: -4},
-  style: {sound: "chill", mix: "TRIP HOP"},
+  style: {sound: "chill", mix: "TRIP HOP", air: true},
 }

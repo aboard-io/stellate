@@ -8544,6 +8544,9 @@ tree-turn-y = Turn y
 # Picture > Paint > Move
 tree-turn-z = Turn z
 
+# Song > Meter
+tree-turned = Turned
+
 # Choice for video.master.screen
 tree-tv = TV
 

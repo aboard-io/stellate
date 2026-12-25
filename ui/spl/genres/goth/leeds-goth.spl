@@ -26,4 +26,5 @@ let genre = {
   bassline: {style: "synth eighths"},
   comping: {style: "jangle"},
   melody: {notes: [3, 6], held: 95, rests: 40, range: [-7, 2]},
+  style: {air: true},
 }

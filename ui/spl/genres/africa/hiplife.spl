@@ -8,7 +8,7 @@ let genre = {
   },
   form: {plan: "dance"},
   turns: none,
-  timeline: {steps: none, follow: none},
+  timeline: {follow: none},
   dials: {
     room: 10, thirds: none, answers: 25, dropouts: 15, broken: none, busy: none, claps: 15,
     cross: 20, kicks: 15, lilt: none,
@@ -36,4 +36,5 @@ let genre = {
   melody: {
     style: "afropop voice", by: {recite: 2, song: 2}, notes: [6, 11], leaps: 14, repeats: 48,
   },
+  style: {air: true},
 }

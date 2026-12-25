@@ -31,4 +31,5 @@ let genre = {
   melody: {
     style: "jangle", by: {arpeggio: 2, song: 2}, notes: [5, 9], offbeat: 44, leaps: 40,
   },
+  style: {air: true},
 }

@@ -9,7 +9,7 @@ let genre = {
     chorus: [[1, 4, 2, 4], [1, 6, 2, 4]], bridge: [4, 4, 5, 5],
   },
   form: {plan: "song", bars: 8},
-  timeline: {steps: none, follow: none},
+  timeline: {follow: none},
   dials: {
     layers: 30, dropouts: none, octaves: none, broken: 25, strum: 15, claps: 10, stomp: none,
     pocket: none, space: 65, echo: 25,
@@ -43,5 +43,5 @@ let genre = {
     style: "long tones", by: {song: 2, riff: 2}, notes: [2, 6], offbeat: 40, leaps: 34,
   },
   percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -14},
-  style: {sound: "chill", glue: 4},
+  style: {sound: "chill", air: false, glue: 4},
 }

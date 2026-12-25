@@ -13,9 +13,7 @@ let genre = {
     hat: [0, 6, 8, 14],
     level: 1, reverb: 44,
   },
-  bass: {
-    sound: "Finger bass, model", player: "FINGER BASS", level: 2, chorus: 5,
-  },
+  bass: {sound: "Finger bass, model", player: "FINGER BASS", level: 2, chorus: 5},
   chords: {
     sound: "Chorus pad", player: "PAD", amp: none, level: -2, pan: -3, chorus: 20, reverb: 28,
     grows: {type: "CLOUD", low: 10, high: 28},

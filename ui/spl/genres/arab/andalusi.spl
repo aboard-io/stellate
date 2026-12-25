@@ -22,5 +22,5 @@ let genre = {
   },
   percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 8},
   counter: {sound: "Violin, model", plays: "unison", level: -2},
-  style: {sound: "world"},
+  style: {sound: "world", air: true},
 }

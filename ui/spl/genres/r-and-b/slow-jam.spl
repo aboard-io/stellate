@@ -35,5 +35,5 @@ let genre = {
   bassline: {style: "smooth soul"},
   comping: {style: "smooth keys"},
   melody: {style: "smooth soul", notes: [3, 9], triplets: 34, held: 88, rests: 44},
-  style: {sound: "soul", glue: 4},
+  style: {sound: "soul", air: false, glue: 4},
 }

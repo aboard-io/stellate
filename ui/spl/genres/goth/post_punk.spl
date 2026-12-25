@@ -26,5 +26,5 @@ let genre = {
   melody: {
     style: "cold song", by: {recite: 2, riff: 2}, offbeat: 34, rests: 40, leaps: 24,
   },
-  style: {sound: "goth", mix: "GOTH"},
+  style: {sound: "goth", mix: "GOTH", air: false},
 }

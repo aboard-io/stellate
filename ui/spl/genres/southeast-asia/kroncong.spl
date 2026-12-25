@@ -13,8 +13,8 @@ let genre = {
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 7},
   bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 1, reverb: 16},
   chords: {
-    sound: "Nylon guitar, model", player: "NYLON GUITAR", plays: "line", amp: "nylon",
-    level: 2, reverb: 28, grows: {type: "HALL 16", low: 4, high: 12},
+    sound: "Nylon guitar, model", player: "NYLON GUITAR", plays: "line", amp: "nylon", level: 2,
+    reverb: 28, grows: {type: "HALL 16", low: 4, high: 12},
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "FADO", level: -2,
@@ -28,5 +28,5 @@ let genre = {
   },
   rhythm: {sound: "Ukulele, model", plays: "skank", level: -10},
   counter: {sound: "Flute, model", plays: "running", level: -10},
-  style: {sound: "world", mix: "SE ASIAN", glue: 3},
+  style: {sound: "world", mix: "SE ASIAN", air: true, glue: 3},
 }

@@ -4,8 +4,10 @@
 let genre = {
   name: "GAMELAN", group: "INDONESIAN",
   about: "Listen for the great gong, once in sixteen beats, and for one tune at three speeds at once",
-  year: 1365, place: "Surakarta", tempo: [104, 126], key: ["C", "C#", "D"], scale: "pelog nem",
-  tune_scale: "pelog nem",
+  year: 1365, place: "Surakarta", tempo: [104, 126], key: ["C", "C#", "D"],
+  theory: {
+    rhythm: "rhythm/java/lancaran", player: "percussion", scale: "scale/java/pelog-nem",
+  },
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
@@ -15,7 +17,7 @@ let genre = {
     key_change: -1,
   },
   practice: "heterophony",
-  dials: {varies: 10, touch: 60, accents: 10, space: 65, slows: 20},
+  dials: {varies: 10, slows: 20, accents: 10, touch: 60, space: 65},
   drums: {
     rim: [4, 10, 12, {at: 14, chance: 50}],
     bell: [{at: 0, hard: true}, 6, 8],
@@ -24,8 +26,8 @@ let genre = {
   },
   beat: {style: "cycle"},
   bass: {
-    sound: "Bell plate, model", player: "KENONG, KEMPUL",
-    line: [[0, 1, 16], [16, 1, 8], [24, 4, 8], [32, 1, 8], [40, 5, 8], [48, 1, 8], [56, 4, 8]],
+    sound: "Bell plate, model", player: "KENONG",
+    line: [[0, 1, 8], [8, 1, 8], [16, 5, 8], [24, 4, 8], [32, 1, 8], [40, 1, 8], [48, 4, 8], [56, 5, 8]],
     level: 11, pan: -14, reverb: 42,
   },
   chords: {
@@ -41,11 +43,7 @@ let genre = {
     offbeat: 0, triplets: 0, held: 100, rests: 0, pickups: 0, range: [-1, 6], leaps: 16,
     repeats: 8, phrases: {abac: 3, aabc: 1}, chorus: "same",
   },
-  percussion: {
-    sound: "World kit, sampled",
-    steps: {bell: [{at: 0, hard: true}], tom: [4, 12, 20, 28, 36, 44, 52, 60]}, bars: 4,
-    player: "GONG, KETUK", level: 21,
-  },
+  percussion: {sound: "World kit, sampled", player: "GONG, KETUK", level: 21},
   texture: {
     sound: "Vibraphone, model", plays: "skeleton", player: "SLENTHEM", octave: -2, level: 4,
   },
@@ -65,9 +63,8 @@ let reading = {
   tempo: [96, 132],
   meter: ["4/4"],
   scale: ["pelog nem", "slendro", "pelog barang"],
-  steps: {tom: [4, 12, 20, 28, 36, 44, 52, 60], bell: [0]},
   chords: "none",
-  has: ["gong", "log drum", "gamelan", "vibraphone", "bell plate", "bayan"],
+  has: ["gong", "woodblock", "gamelan", "vibraphone", "bell plate", "bayan"],
   lacks: ["chords", "drum kit", "singer", "marimba"],
   rhythm: "A lancaran: sixteen beats to the gong. The kenong marks each four, the kempul stands between them except the first time, the ketuk plays every other beat.",
   melody: "A tune of even notes on the saron. The peking has twice as many notes, the bonang goes round them, the slenthem has the plain line an octave or more below.",

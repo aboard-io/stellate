@@ -30,5 +30,5 @@ let genre = {
   },
   counter: {sound: "Violin, model", plays: "answers"},
   voice: {sound: "Oboe, model", plays: "answers"},
-  style: {sound: "opera", mix: "OPERA", glue: 2},
+  style: {sound: "opera", mix: "OPERA", air: true, glue: 2},
 }

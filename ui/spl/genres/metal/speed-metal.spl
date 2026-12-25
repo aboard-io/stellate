@@ -25,4 +25,5 @@ let genre = {
     style: "metal song", by: {song: 3, sequence: 1}, notes: [5, 9], offbeat: 14, range: [1, 11],
     repeats: 30,
   },
+  style: {air: false},
 }

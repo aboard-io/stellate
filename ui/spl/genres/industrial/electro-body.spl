@@ -36,5 +36,5 @@ let genre = {
     style: "harsh voice", by: {riff: 3, recite: 2}, notes: [4, 8], offbeat: 40, held: 46,
     rests: 34,
   },
-  style: {sound: "techno", mix: "INDUSTRIAL", glue: 5},
+  style: {sound: "techno", mix: "INDUSTRIAL", air: true, glue: 5},
 }

@@ -29,5 +29,5 @@ let genre = {
     style: "romantic", by: {song: 2, sequence: 2, arpeggio: 1}, notes: [4, 10], chromatic: 26,
     phrases: {aabb: 2, abac: 2},
   },
-  style: {sound: "vintage", mix: "SCORE", glue: 3},
+  style: {sound: "vintage", mix: "SCORE", air: true, glue: 3},
 }

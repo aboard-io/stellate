@@ -28,5 +28,5 @@ let genre = {
     style: "punk shout", notes: [4, 8], offbeat: 28, rests: 30, range: [-1, 6], leaps: 20,
     repeats: 46,
   },
-  style: {sound: "punk"},
+  style: {sound: "punk", air: true},
 }

@@ -23,9 +23,8 @@ let genre = {
     reverb: 36, moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
-    sound: {"Violin, model": 4, "Tin whistle, sampled": 3, "Flute, model": 2},
-    player: "FIDDLE", level: -1, dark: 2, pan: 0, echo: 15, reverb: 36, moves: none,
-    grows: none,
+    sound: {"Violin, model": 4, "Tin whistle, sampled": 3, "Flute, model": 2}, player: "FIDDLE",
+    level: -1, dark: 2, pan: 0, echo: 15, reverb: 36, moves: none, grows: none,
   },
   bassline: {style: "drone and pulse"},
   comping: {style: "strum"},
@@ -33,5 +32,5 @@ let genre = {
   percussion: {sound: "Hand drum kit, sampled", plays: "hand drums", level: 2},
   rhythm: {sound: "Steel guitar, model", plays: "strum", level: -7},
   counter: {sound: "Violin, model", plays: "unison", level: 8},
-  style: {glue: 2},
+  style: {air: false, glue: 2},
 }

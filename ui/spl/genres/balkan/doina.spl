@@ -31,5 +31,5 @@ let genre = {
     style: "slow air", by: {unfold: 3, song: 2}, range: [1, 11], shape: {falls: 4, late: 1},
     leaps: 16,
   },
-  style: {sound: "world", mix: "BALKAN", glue: 2},
+  style: {sound: "world", mix: "BALKAN", air: true, glue: 2},
 }

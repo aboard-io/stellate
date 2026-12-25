@@ -38,4 +38,5 @@ let genre = {
   percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 0},
   rhythm: {sound: "Twelve-string, model", plays: "strum", level: -11},
   voice: {sound: "Tenor duet, sung", plays: "thirds", level: -9},
+  style: {air: false},
 }

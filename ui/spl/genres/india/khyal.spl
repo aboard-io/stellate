@@ -2,7 +2,10 @@
 # tabla enters with tintal's sixteen beats and the pace climbs until the voice runs.
 let genre = {
   name: "KHYAL", group: "HINDUSTANI", year: 1740, place: "Delhi", tempo: [112, 136],
-  key: ["C", "C#", "D"], scale: "lydian", tune_scale: "lydian",
+  key: ["C", "C#", "D"],
+  theory: {
+    rhythm: "rhythm/north-india/tintal", step: 2, scale: "scale/north-india/yaman",
+  },
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
@@ -14,9 +17,8 @@ let genre = {
   practice: "heterophony",
   dials: {melisma: 12, runs: 8, slides: 20, varies: 25, swells: 10},
   drums: {
-    rim: [{at: 0, hard: true}, 2, 4, 6, {at: 8, hard: true}, 10, 12, 14, {at: 5, chance: 20}, {at: 13, chance: 30}],
-    bell: [{at: 0, hard: true}, 2, 4, 6, {at: 8, hard: true}, 10, 12, 14],
-    then: [{rim: [{at: 0, hard: true}, 2, 4, 6, 8, 10, 12, 14, {at: 7, chance: 25}, {at: 15, chance: 35}], bell: [0, 10, 12, 14]}],
+    rim: [{at: 5, chance: 20}, {at: 13, chance: 30}],
+    then: [{rim: [{at: 7, chance: 25}, {at: 15, chance: 35}]}],
     cycle: true, kit: "World kit, model", level: -2, pan: 14, reverb: 14,
   },
   beat: {style: "cycle"},
@@ -55,7 +57,6 @@ let reading = {
   tempo: [108, 140],
   meter: ["4/4"],
   scale: ["lydian"],
-  steps: {rim: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30], bell: [0, 2, 4, 6, 8, 10, 12, 14, 16, 26, 28, 30]},
   chords: "none",
   has: ["singer", "tanpura", "harmonium", "dayan", "bayan"],
   lacks: ["chords", "drum kit"],

@@ -35,5 +35,5 @@ let genre = {
   melody: {
     style: "sequencer", by: {riff: 3, arpeggio: 1}, notes: [5, 11], chromatic: 18,
   },
-  style: {sound: "synthpop", mix: "SYNTHWAVE"},
+  style: {sound: "synthpop", mix: "SYNTHWAVE", air: true},
 }

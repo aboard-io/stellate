@@ -29,5 +29,5 @@ let genre = {
   bassline: {style: "drone and pulse"},
   comping: {style: "sparse"},
   melody: {style: "folk song", offbeat: 6, held: 90, leaps: 28, chorus: "same"},
-  style: {sound: "folk", mix: "FOLK", glue: 3},
+  style: {sound: "folk", mix: "FOLK", air: true, glue: 3},
 }

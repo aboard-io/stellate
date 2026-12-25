@@ -30,5 +30,5 @@ let genre = {
   bassline: {style: "synth octaves"},
   comping: {style: "arpeggiator"},
   melody: {style: "chip"},
-  style: {sound: "chip", mix: "CHIP"},
+  style: {sound: "chip", mix: "CHIP", air: true},
 }

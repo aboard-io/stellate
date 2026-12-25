@@ -36,5 +36,5 @@ let genre = {
     style: "prog theme", by: {song: 3, riff: 1}, notes: [3, 8], rests: 22, chromatic: 16,
     phrases: {abac: 2, aabc: 1},
   },
-  style: {sound: "rock", mix: "ROCK", glue: 2},
+  style: {sound: "rock", mix: "ROCK", air: true, glue: 2},
 }

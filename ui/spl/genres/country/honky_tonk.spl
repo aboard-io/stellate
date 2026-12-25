@@ -34,5 +34,5 @@ let genre = {
   },
   rhythm: {sound: "Steel guitar, model", plays: "strum", level: -9},
   counter: {sound: "Violin, model", plays: "answers", level: -11},
-  style: {mix: "COUNTRY"},
+  style: {mix: "COUNTRY", air: false},
 }

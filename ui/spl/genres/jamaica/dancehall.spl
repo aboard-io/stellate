@@ -36,5 +36,5 @@ let genre = {
   bassline: {style: "digital"},
   comping: {style: "dancehall"},
   melody: {style: "deejay"},
-  style: {glue: 5},
+  style: {air: true, glue: 5},
 }

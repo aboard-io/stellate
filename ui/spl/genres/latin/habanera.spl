@@ -32,5 +32,5 @@ let genre = {
     rhythms: [[0, 3, 4, 6, 8, 12], [0, 6, 8, 10, 12], [0, 3, 4, 6, 8, 9, 10, 12]],
     shape: {falls: 3, arch: 1}, leaps: 28,
   },
-  style: {glue: 4},
+  style: {air: true, glue: 4},
 }

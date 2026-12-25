@@ -34,5 +34,5 @@ let genre = {
   comping: {style: "trap keys"},
   melody: {style: "suspense", by: {riff: 3, recite: 1}, notes: [3, 6], rests: 34},
   flow: {style: "boom bap"},
-  style: {sound: "chill", mix: "HIP HOP"},
+  style: {sound: "chill", mix: "HIP HOP", air: true},
 }

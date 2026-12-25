@@ -25,4 +25,5 @@ let genre = {
     style: "horn riff", by: {song: 2, answer: 2}, notes: [4, 9], triplets: 12, held: 60,
     rests: 30,
   },
+  style: {air: false},
 }

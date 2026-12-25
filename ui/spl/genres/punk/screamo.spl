@@ -28,4 +28,5 @@ let genre = {
     style: "harsh voice", by: {recite: 2, song: 2}, held: 82, range: [-2, 7],
     shape: {falls: 3, rises: 1},
   },
+  style: {air: false},
 }

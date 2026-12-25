@@ -24,8 +24,8 @@ let genre = {
     sound: "Poly synth", pan: -19, reverb: 36, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: {"Lead singer, sung": 5, "Alto sax, model": 1}, sings: "DEADPAN", level: -1,
-    pan: 15, reverb: 38, grows: none,
+    sound: {"Lead singer, sung": 5, "Alto sax, model": 1}, sings: "DEADPAN", level: -1, pan: 15,
+    reverb: 38, grows: none,
   },
   bassline: {style: "disco walk"},
   melody: {

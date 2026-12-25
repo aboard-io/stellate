@@ -32,4 +32,5 @@ let genre = {
     style: "quiet song", held: 86, rests: 28, range: [-4, 7], leaps: 30,
     chorus: {higher: 3, simpler: 1},
   },
+  style: {air: true},
 }

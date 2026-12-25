@@ -342,7 +342,7 @@ const depthBad = [];
   if (JSON.stringify(band.genre('SYMPHONY').themes) === JSON.stringify(band.genre('FADO').themes)) bad('SYMPHONY plays FADO\'s tune');
   // 2. the changes: one chord only where it is the music
   const one = all.filter(g => g.cycles.every(c => c.every(d => d === 0)));
-  const wrongOne = one.filter(g => !band.ONE_IS_RIGHT.test(g.name) && !['chant', 'techno'].includes(band.styleOf(g)));
+  const wrongOne = one.filter(g => !band.oneIsRight(g));
   if (wrongOne.length) bad('changes: one chord in ' + wrongOne.map(g => g.name).join(', '));
   for (const n of ['HEAVY METAL', 'SEA SHANTY', 'MAMBO', 'NEW ORLEANS', 'DEEP FUNK', 'GOTHIC ROCK', 'APPALACHIAN', 'NURSERY', 'BHANGRA', 'RAI']) { const g = band.genre(n); if (g && new Set(g.cycles[0]).size < 2) bad('changes: ' + n + ' on one chord'); }
   for (const n of ['TECHNO', 'RAGA', 'GAMELAN', 'DRONE', 'GREGORIAN']) { const g = band.genre(n); if (g && new Set([].concat(...g.cycles)).size > 1) bad('changes: ' + n + ' lost its one chord'); }

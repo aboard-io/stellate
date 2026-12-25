@@ -20,4 +20,5 @@ let genre = {
   melody: {
     style: "folk song", notes: [4, 6], held: 94, rests: 28, range: [-2, 6], leaps: 18,
   },
+  style: {air: false},
 }

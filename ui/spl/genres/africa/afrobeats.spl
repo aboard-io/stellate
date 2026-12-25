@@ -32,5 +32,5 @@ let genre = {
   melody: {style: "afropop voice"},
   percussion: {sound: "Hand drum kit, sampled", plays: "shaker", level: 8},
   voice: {sound: "Alto, sung", plays: "answers", level: -3},
-  style: {sound: "dance-pop"},
+  style: {sound: "dance-pop", air: false},
 }
