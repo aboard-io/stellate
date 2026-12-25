@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5983,
+ "count": 5993,
  "strings": [
   {
    "id": "001698d357",
@@ -921,6 +921,14 @@
    "at": [
     "presets/drones:67 map:about"
    ]
+  },
+  {
+   "id": "05fc06ea09",
+   "text": "Kotekan telu: two players share one fast line of three notes.",
+   "at": [
+    "theory/kotekan-telu:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "061c9e3ffc",
@@ -2083,6 +2091,14 @@
    ]
   },
   {
+   "id": "0d5325c1ac",
+   "text": "Parallel organum: a chant with a second voice that moves with it, a fourth below.",
+   "at": [
+    "theory/parallel-organum:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "0d54737ea2",
    "text": "1 a pulse as it passes a half; INVERTED is any voltage at INVERT turned over (1 less it).",
    "at": [
@@ -2513,6 +2529,13 @@
     "effects/ping-pong:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "0fa520f390",
+   "text": "[e3,bb3]@12 [e3,bb3]@4 | [e3,bb3]@16 | [e3,bb3]@12 [e3,bb3]@4 | [e3,bb3]@16 | [eb3,a3]@12 [eb3,a3]@4 | [eb3,a3]@16 | [e3,bb3]@12 [e3,bb3]@4 | [e3,bb3]@16 | [f3,b3]@16 | [eb3,a3]@16 | [e3,bb3]@12 [e3,bb3]@4 | [e3,bb3]@16",
+   "at": [
+    "theory/twelve-bar-blues:13 map:text"
+   ]
   },
   {
    "id": "0fb31a6e00",
@@ -4726,6 +4749,14 @@
    "at": [
     "libraries/transform-lanes:61 map:title"
    ]
+  },
+  {
+   "id": "1d5cfac704",
+   "text": "Twelve-bar blues",
+   "at": [
+    "theory/twelve-bar-blues:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "1d699ceb1d",
@@ -10266,6 +10297,14 @@
    "at": [
     "effects/look-comp:6 about"
    ]
+  },
+  {
+   "id": "3c211a73ce",
+   "text": "Heterophony",
+   "at": [
+    "theory/heterophony:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "3c3fe47afe",
@@ -26642,6 +26681,14 @@
    ]
   },
   {
+   "id": "98c2f1a37c",
+   "text": "Kotekan telu",
+   "at": [
+    "theory/kotekan-telu:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "98cd3704dd",
    "text": "Yo",
    "at": [
@@ -29100,6 +29147,14 @@
     "voices/organ:15 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "a7a9c56619",
+   "text": "Parallel organum",
+   "at": [
+    "theory/parallel-organum:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "a7b86fed00",
@@ -37272,6 +37327,14 @@
    ]
   },
   {
+   "id": "d66d8bbdbd",
+   "text": "Twelve-bar blues: three lines of four bars on three chords.",
+   "at": [
+    "theory/twelve-bar-blues:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "d679011fd4",
    "text": "A bar on two cords, struck: wood when DAMPING is up, metal when it is down.",
    "at": [
@@ -37873,6 +37936,14 @@
    "at": [
     "studios/west-coast:48 step(recap)"
    ]
+  },
+  {
+   "id": "da21fbf97d",
+   "text": "Heterophony: one tune by several players at once, each in their own way.",
+   "at": [
+    "theory/heterophony:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "da401f3422",
@@ -41478,6 +41549,13 @@
     "racks/field-case-droid:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "ee22d8cf19",
+   "text": "c2@4 e2@4 g2@4 a2@4 | bb2@4 a2@4 g2@4 e2@4 | c2@4 e2@4 g2@4 a2@4 | bb2@4 a2@4 g2@4 e2@4 | f2@4 a2@4 c3@4 d3@4 | eb3@4 d3@4 c3@4 a2@4 | c2@4 e2@4 g2@4 a2@4 | bb2@4 a2@4 g2@4 e2@4 | g2@4 b2@4 d3@4 b2@4 | f2@4 a2@4 c3@4 a2@4 | c2@4 e2@4 g2@4 a2@4 | bb2@4 a2@4 g2@4 e2@4",
+   "at": [
+    "theory/twelve-bar-blues:14 map:text"
+   ]
   },
   {
    "id": "ee26f57657",

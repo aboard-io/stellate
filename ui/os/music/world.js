@@ -12,7 +12,15 @@ const things = new Map();
 W.put = list => { for (const x of list) things.set(x.id, x); };
 W.get = id => things.get(String(id || '').replace(/^spl\/theory\/|\.spl$/g, '')) || null;
 W.all = kind => [...things.values()].filter(x => !kind || W.sort(x) === kind);
-W.sort = x => /** @type {any} */ (String(x.id || '').split('/')[0]) || (x.pulses ? 'rhythm' : 'scale');
+/** the subjects whose things are examples: a short score with what happens in it named. Their folder is the subject's name */
+W.EXAMPLES = ['sound', 'melody', 'harmony', 'form', 'colour', 'words', 'writing', 'chance'];
+W.sort = x => { const k = String(x.id || '').split('/')[0]; return /** @type {any} */ (W.EXAMPLES.includes(k) || (!k && x.bpm) ? 'example' : k || (x.pulses ? 'rhythm' : 'scale')); };
+W.subject = x => { const k = String(x.id || '').split('/')[0]; return k === 'scale' || k === 'tuning' ? 'pitch' : k; };
+const KEY = /** @type {Record<string, number>} */ ({ c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 });
+/** one part's line as notes. A word is c4@8, [c4,e4]@8 or -@8 (nothing), its length in steps, and `|` is for the eye. bad: the first word that is none of these */
+W.voice = text => { const notes = /** @type {any[]} */ ([]); let s = 0, bad = ''; for (const w of String(text || '').split(/\s+/)) { if (!w || w === '|') continue; const m = /^(-|\[?[a-g][#b]?\d(?:,[a-g][#b]?\d)*\]?)@(\d+)(!|\?)?$/.exec(w); if (!m) { bad = bad || w; continue; }
+  if (m[1] !== '-') for (const q of m[1].replace(/[[\]]/g, '').split(',')) notes.push({ s, n: KEY[q[0]] + (q[1] === '#' ? 1 : q[1] === 'b' ? -1 : 0) + 12 * (+q[q.length - 1] + 1), l: +m[2], v: m[3] === '!' ? 116 : m[3] === '?' ? 62 : 92 }); s += +m[2]; } return { notes, len: s, bad }; };
+W.score = x => { const parts = (x.parts || []).map(p => Object.assign({ name: p.name, sound: p.sound }, W.voice(p.text))); return { parts, len: Math.max(0, ...parts.map(p => p.len)), marks: x.marks || [] }; };
 W.find = (kind, text) => { const q = plain(text); return W.all(kind).filter(x => [x.name, x.native, x.said, x.place, x.region, x.kind, x.id].some(v => plain(v).includes(q))); };
 /** letters without their marks, small @param {unknown} v */
 const plain = v => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');

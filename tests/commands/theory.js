@@ -8,11 +8,12 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
     const all = await A.worldReady(); assert(all.length > 100, 'the shelf is read');
     for (const x of all) {
       blank(); await C.exec('theory.use', { id: x.id }); const s = M.song, now = W.now(s), kind = W.sort(x);
-      assert.strictEqual(now[kind] && now[kind].id, x.id, x.id + ' is what the song keeps to');
+      if (kind !== 'example') assert.strictEqual(now[kind] && now[kind].id, x.id, x.id + ' is what the song keeps to');
       const bad = S.validate ? S.validate(JSON.parse(JSON.stringify(s))) : []; assert(!bad || !bad.length || bad === true, x.id + ': ' + JSON.stringify(bad).slice(0, 200));
       if (kind === 'rhythm') { const t = W.trackOf(s), tr = s.tracks[t], p = tr.patterns[tr.cur || 0];
         assert.strictEqual(p.len, W.steps(x), x.id + ' as long as its cycle'); assert(p.notes.length > 1 && p.notes.every((/** @type {any} */ n) => n.s < p.len && n.n < tr.kit.length), x.id + ' in its pattern');
         assert.strictEqual(s.sections[0].bars * 16 % (p.len * (x.triple ? 4 / 3 : 1)), 0, x.id + ' comes round whole'); assert.strictEqual(s.meter.groups.reduce((/** @type {number} */ a, /** @type {number} */ b) => a + b, 0), x.pulses); }
+      else if (kind === 'example') { const q = W.score(x); for (const part of q.parts) assert(s.tracks.some((/** @type {any} */ t) => t.name === part.name && t.patterns[t.cur || 0].len === q.len && t.patterns[t.cur || 0].notes.length === part.notes.length), x.id + ' has ' + part.name); assert.strictEqual(s.bpm, x.bpm); assert.strictEqual(s.sections[0].bars * 16, q.len); }
       else if (W.fits(x)) { const key = W.keys(x), sc = s.tuning ? s.tuning.scale : Array.from({ length: 12 }, (_, i) => (i + 1) * 100); x.steps.forEach((/** @type {number} */ c, /** @type {number} */ i) => { if (i) assert(Math.abs(sc[key[i] - 1] - c) < 0.01, x.id + ' note ' + (i + 1)); }); }
     }
   };

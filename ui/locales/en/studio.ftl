@@ -5600,6 +5600,9 @@ theory-map = Lessons
 theory-rhythms = Rhythms
 theory-scales = Scales
 theory-tunings = Tunings
+theory-examples = Examples
+# $parts: the names of its parts
+theory-example-said = { $name }, drawn as notes. Its parts: { $parts }
 theory-this-song = This song
 theory-more-rhythms = More rhythms…
 theory-more-scales = More scales…

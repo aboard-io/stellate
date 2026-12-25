@@ -1,0 +1,69 @@
+{
+ "about": "The program has a shelf of rhythms, scales, tunings and short examples from many countries. These commands put one in the song, take it out, and name what the song is made of.",
+ "intro": "The name of an entry is its folder and its file, such as `rhythm/north-india/tintal`, `scale/arab/rast` or `tuning/java/slendro-manyura`. [The room](#room:theory/in) shows them all.",
+ "guide": [
+  "theory",
+  "tunings",
+  "rhythm"
+ ],
+ "commands": {
+  "theory.use": {
+   "about": "Puts a rhythm, a scale, a tuning or an example in the song. Each part of an example gets a track.",
+   "args": {
+    "id": "The name of the entry on the shelf.",
+    "thing": "An entry of your own, as a map with the same fields, in place of `id`.",
+    "play": "With `true`, the song plays afterwards.",
+    "tempo": "With `true`, the song takes the tempo of the rhythm. Without it, only an empty song does.",
+    "notes": "Hits of your own for the rhythm, in place of those on the shelf.",
+    "swing": "The swing of the song, as a percentage. 50 is straight."
+   },
+   "changes": "the metre and a drum track for a rhythm, the scale and the tuning for the others",
+   "example": "song.init\ntheory.use id=\"rhythm/north-india/tintal\"\nsay song.meter.cycleName",
+   "see": [
+    "theory.clear",
+    "theory.why",
+    "theory"
+   ]
+  },
+  "theory.clear": {
+   "about": "Lets go of a cycle, a scale or a tuning of the shelf. The notes stay.",
+   "args": {
+    "what": "What to let go: `\"rhythm\"`, `\"scale\"` or `\"tuning\"`. Without it, all three."
+   },
+   "example": "song.init\ntheory.use id=\"scale/arab/rast\"\ntheory.clear what=\"scale\"",
+   "see": [
+    "theory.use"
+   ]
+  },
+  "theory.guide": {
+   "about": "Shows where the strokes of a timeline fall, behind the steps of the drum editor. The guide makes no sound.",
+   "args": {
+    "id": "The name of a rhythm on the shelf. Without it, there is no guide."
+   },
+   "example": "song.init\ntheory.guide id=\"rhythm/caribbean/son-clave-3-2\"\nsay song.theory.guide",
+   "see": [
+    "theory.use",
+    "theory"
+   ]
+  },
+  "theory.fit": {
+   "about": "Moves each note of the selected pattern to the nearest note of the scale. In a scale with one way up and another way down, a note goes by the direction of the tune.",
+   "args": {
+    "t": "The track, counted from 0. Without it, the selected track."
+   },
+   "needs": "a scale from the shelf",
+   "example": "song.init\ntrack.select t=2\nnote.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 61, l: 4, v: 100}]\ntheory.use id=\"scale/north-india/bhupali\"\ntheory.fit",
+   "see": [
+    "theory.use"
+   ]
+  },
+  "theory.why": {
+   "about": "Says what the song is made of: its cycle, the timelines in its drums, its scale and its feel. The room shows the same on the tab **This song**.",
+   "example": "song.init\ntheory.use id=\"rhythm/caribbean/son-clave-3-2\"\ntheory.why",
+   "see": [
+    "theory.use",
+    "theory"
+   ]
+  }
+ }
+}

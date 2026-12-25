@@ -9,11 +9,12 @@ for (const [name, width, height] of [['desk', 1280, 860], ['phone', 390, 844]]) 
   const shot = async n => { if (dir) await p.page.screenshot({ path: `${dir}/${name}-${n}.png` }); }, tab = t => p.click(`.r-theory .pl-seg [data-k$=":${t}"]`);
   const fits = () => p.evaluate(() => { const r = document.querySelector('.nroom'); return r.scrollWidth <= r.clientWidth + 1; });
   await p.waitForSelector('.th-map'); assert.equal(await p.locator('.th-sub').count(), 10, 'ten subjects'); assert(await fits(), 'the map wraps'); await shot('map');
-  for (const kind of ['rhythm', 'scale', 'tuning']) { await tab(kind); await p.waitForSelector('.th-one'); assert(await fits(), kind + ' wraps'); await shot(kind); }
+  for (const kind of ['rhythm', 'scale', 'tuning', 'example']) { await tab(kind); await p.waitForSelector('.th-one'); assert(await fits(), kind + ' wraps'); await shot(kind); }
   await tab('rhythm'); await p.click('.th-items [data-k="rhythm/java/lancaran"]'); await shot('lancaran'); await p.click('.th-items [data-k="rhythm/spain/solea"]'); await shot('solea');
   const before = await p.evaluate(() => JSON.stringify(window.S88.song));
   await p.click('[data-k=hear]'); await p.waitForFunction(() => window.S88Audition.page.peak() > 0.01, null, { timeout: 30000 }); await p.waitForFunction(() => document.querySelector('.tr-hand').getAttribute('visibility') === 'visible'); await shot('hearing');
   assert.equal(await p.evaluate(() => JSON.stringify(window.S88.song)), before, 'heard with the song left alone'); await p.click('[data-k=hear]');
+  await tab('example'); await p.click('.th-items [data-k="harmony/bali/kotekan-telu"]'); await p.click('[data-k=hear]'); await p.waitForFunction(() => window.S88Audition.page.peak() > 0.01 && document.querySelector('.th-now').style.display === 'block', null, { timeout: 30000 }); await shot('kotekan'); await p.click('[data-k=hear]'); await tab('rhythm');
   await p.click('.th-items [data-k="rhythm/north-india/tintal"]'); await p.click('[data-k=use]'); await p.waitForFunction(() => window.S88.song.meter && window.S88.song.meter.cycleName === 'Tintal');
   await tab('scale'); await p.click('.th-items [data-k="scale/arab/rast"]'); await shot('rast'); await p.click('[data-k=use]'); await p.waitForFunction(() => window.S88.song.tuning && window.S88.song.tuning.name === 'Rast');
   await tab('why'); await p.waitForSelector('.th-why li'); assert((await p.locator('.th-why').innerText()).includes('Tintal')); await shot('why'); assert(await fits());
