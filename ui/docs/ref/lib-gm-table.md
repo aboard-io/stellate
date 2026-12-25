@@ -112,7 +112,7 @@ say str(len(models)) + " physical models"
 ```
 
 ```result
-33 physical models
+43 physical models
 ```
 
 See also: [`gm_entry`](lib-gm-table.md#gm-entry), [`universal_gm_entry`](lib-universal-gm.md#universal-gm-entry).
