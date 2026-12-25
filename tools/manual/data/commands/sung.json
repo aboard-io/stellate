@@ -1,0 +1,202 @@
+{
+ "about": "These commands find the notes in a recording of one voice, and move them, put them in tune and shape them. The recording itself never changes: a clip keeps the notes and what was done to them.",
+ "intro": "Give the notes in `notes`, as a list of numbers counted from 0, or as `all`. Without it, a command takes the notes that `sung.select` chose. `sung.snap`, `sung.set`, `sung.quantise`, `sung.reset`, `sung.notes` and `sung.match` take every note that the clip plays when none is chosen.\n\nA pitch is a key number and can have a fraction, so 57.23 is A3 and 23 cents. A place in time is in sixteenths from the start of the song. Each command is one step of undo.",
+ "guide": [
+  "sung-notes",
+  "recording"
+ ],
+ "args": {
+  "t": "The track, counted from 0. Without it, the command acts on the selected track.",
+  "k": "The clip, counted from 0. Without it, the chosen clip.",
+  "notes": "The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes.",
+  "was": "The notes as they were when a drag began, so that going back and forth loses nothing. A script leaves it out.",
+  "key": "The key, 0 to 11 from C. Without it, the key of the song.",
+  "scale": "The scale, by its name. Without it, the scale of the song.",
+  "name": "The name of the new track."
+ },
+ "commands": {
+  "sung.find": {
+   "about": "Listens to the recording of a clip and finds its notes.",
+   "needs": "a clip whose recording is here",
+   "changes": "the notes of the clip",
+   "errors": "It ends with a sentence when the recording sounds like chords, when it finds no notes, and when this version cannot listen",
+   "see": [
+    "sung.stop",
+    "sung.snap"
+   ],
+   "why": "It needs a recording of a voice, and a script in the manual has none"
+  },
+  "sung.stop": {
+   "about": "Stops the listening. The clip stays as it was.",
+   "see": [
+    "sung.find"
+   ],
+   "why": "It needs a recording of a voice, and a script in the manual has none"
+  },
+  "sung.select": {
+   "about": "Chooses notes for the commands that follow. An empty list chooses none.",
+   "needs": "a clip whose notes were found",
+   "see": [
+    "sung.move",
+    "sung.set"
+   ],
+   "why": "It needs a recording of a voice, and a script in the manual has none"
+  },
+  "sung.snap": {
+   "about": "Puts notes on the nearest right pitch, all the way or a part of it.",
+   "args": {
+    "to": "What is right: `key`, `scale` or `semitone`. Without it, the key and the scale of the song",
+    "amount": "How far to go, in percent. 100 is exactly in tune",
+    "drift": "How much of the slow wander stays, in percent"
+   },
+   "needs": "a clip whose notes were found",
+   "changes": "the pitches of the notes",
+   "see": [
+    "sung.move",
+    "sung.reset"
+   ],
+   "why": "It needs a recording of a voice, and a script in the manual has none"
+  },
+  "sung.move": {
+   "about": "Moves notes up or down, or to a pitch.",
+   "needs": "a clip whose notes were found, and a chosen note",
+   "changes": "the pitches of the notes",
+   "see": [
+    "sung.snap",
+    "sung.time"
+   ],
+   "why": "It needs a recording of a voice, and a script in the manual has none",
+   "args": {
+    "by": "How far, in semitones. Less than 0 is down",
+    "cents": "How far, in cents",
+    "steps": "How far, in steps of the scale",
+    "to": "The pitch, as a key number that can have a fraction",
+    "snap": "What to land on: `key`, `scale` or `semitone`. Without it, the exact place"
+   }
+  },
+  "sung.set": {
+   "about": "Sets how much of a note's own movement stays, its level and the size of the throat.",
+   "needs": "a clip whose notes were found",
+   "changes": "the settings of the notes",
+   "see": [
+    "sung.snap"
+   ],
+   "why": "It needs a recording of a voice, and a script in the manual has none",
+   "args": {
+    "drift": "How much of the slow wander stays, in percent",
+    "vib": "How much of the vibrato stays, in percent. 200 is twice as much",
+    "bend": "How much of the slide in from the note before stays, in percent",
+    "gain": "The level, in decibels",
+    "throat": "The size of the throat, in semitones. Less than 0 is a larger one"
+   }
+  },
+  "sung.time": {
+   "about": "Moves notes in time, or one end of a note.",
+   "needs": "a clip whose notes were found, and a chosen note",
+   "changes": "the start and the end of the notes",
+   "notes": "A note stops at the note beside it.",
+   "see": [
+    "sung.quantise"
+   ],
+   "why": "It needs a recording of a voice, and a script in the manual has none",
+   "args": {
+    "start": "Where the note starts, in sixteenths from the start of the song",
+    "end": "Where the note ends, in sixteenths from the start of the song",
+    "by": "How far to move the notes, in sixteenths"
+   }
+  },
+  "sung.quantise": {
+   "about": "Moves the starts of notes to the grid.",
+   "needs": "a clip whose notes were found",
+   "changes": "the start and the end of the notes",
+   "errors": "It is refused on a clip that plays backwards",
+   "see": [
+    "sung.time"
+   ],
+   "why": "It needs a recording of a voice, and a script in the manual has none",
+   "args": {
+    "grid": "The grid, in sixteenths. Without it, 2",
+    "amount": "How far to go, in percent"
+   }
+  },
+  "sung.split": {
+   "about": "Cuts a note in two. Each part finds its own pitch.",
+   "needs": "a clip whose notes were found, and a chosen note",
+   "changes": "the list of notes",
+   "see": [
+    "sung.join"
+   ],
+   "why": "It needs a recording of a voice, and a script in the manual has none",
+   "args": {
+    "at": "Where to cut, in sixteenths from the start of the song. Without it, the middle"
+   }
+  },
+  "sung.join": {
+   "about": "Joins notes that are beside each other into one.",
+   "needs": "a clip whose notes were found, and a chosen note",
+   "changes": "the list of notes",
+   "see": [
+    "sung.split"
+   ],
+   "why": "It needs a recording of a voice, and a script in the manual has none"
+  },
+  "sung.remove": {
+   "about": "Takes notes out of the list. Their sound stays, as it was sung.",
+   "needs": "a clip whose notes were found, and a chosen note",
+   "changes": "the list of notes",
+   "see": [
+    "sung.find",
+    "sung.reset"
+   ],
+   "why": "It needs a recording of a voice, and a script in the manual has none"
+  },
+  "sung.reset": {
+   "about": "Puts notes back as they were sung.",
+   "needs": "a clip whose notes were found",
+   "changes": "the pitches, the times and the settings of the notes",
+   "see": [
+    "sung.snap"
+   ],
+   "why": "It needs a recording of a voice, and a script in the manual has none"
+  },
+  "sung.notes": {
+   "about": "Writes the sung notes as notes of a pattern on another track.",
+   "needs": "a clip whose notes were found",
+   "changes": "a pattern of the other track, which is new without `to`",
+   "see": [
+    "sung.match",
+    "sung.harmony"
+   ],
+   "why": "It needs a recording of a voice, and a script in the manual has none",
+   "args": {
+    "to": "The track that gets the notes, counted from 0. Without it, a new one"
+   }
+  },
+  "sung.match": {
+   "about": "Moves each sung note to the note that another track plays at that time.",
+   "needs": "a clip whose notes were found, and a track with notes",
+   "changes": "the pitches of the notes",
+   "see": [
+    "sung.notes",
+    "sung.harmony"
+   ],
+   "why": "It needs a recording of a voice, and a script in the manual has none",
+   "args": {
+    "from": "The track to follow, counted from 0",
+    "octave": "Goes to the nearest octave of the other note"
+   }
+  },
+  "sung.harmony": {
+   "about": "Copies the clip to a new track and moves its notes by steps of the scale.",
+   "needs": "a clip whose notes were found",
+   "changes": "the list of tracks",
+   "see": [
+    "sung.match"
+   ],
+   "why": "It needs a recording of a voice, and a script in the manual has none",
+   "args": {
+    "by": "How far, in steps of the scale. 2 is a third above, and less than 0 is below"
+   }
+  }
+ }
+}

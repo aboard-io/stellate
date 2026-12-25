@@ -1137,12 +1137,51 @@
   ]
  },
  {
+  "name": "sung-notes",
+  "title": "Putting a voice in tune",
+  "about": "The program can find the notes in a recording of one voice, and show them on the grid of the note editor. You can then move each note, put it in tune, or change when it starts. The recording itself never changes.",
+  "part": "studio",
+  "group": "Recording and Playing",
+  "number": "2.12",
+  "cells": 1,
+  "heads": [
+   {
+    "id": "purpose",
+    "text": "Purpose"
+   },
+   {
+    "id": "finding-the-notes",
+    "text": "Finding the notes"
+   },
+   {
+    "id": "putting-notes-in-tune",
+    "text": "Putting notes in tune"
+   },
+   {
+    "id": "moving-notes",
+    "text": "Moving notes"
+   },
+   {
+    "id": "keys",
+    "text": "Keys"
+   },
+   {
+    "id": "in-spl",
+    "text": "In SPL"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
+   }
+  ]
+ },
+ {
   "name": "midi",
   "title": "MIDI",
   "about": "MIDI is a standard way to send and to write down notes, controls and tempo, so that musical programs and instruments can exchange them. STELLATE plays from a MIDI keyboard, follows the knobs of a controller, and reads and writes MIDI files.",
   "part": "studio",
   "group": "Recording and Playing",
-  "number": "2.12",
+  "number": "2.13",
   "cells": 2,
   "heads": [
    {
@@ -1197,7 +1236,7 @@
   "about": "Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. The tab Perform in the drawer holds the tools for it.",
   "part": "studio",
   "group": "Recording and Playing",
-  "number": "2.13",
+  "number": "2.14",
   "cells": 4,
   "heads": [
    {
@@ -1254,7 +1293,7 @@
   "about": "Automation is a control that moves by itself while the song plays. A line moves a control along the whole song. A pattern lane belongs to one pattern and repeats with it.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.14",
+  "number": "2.15",
   "cells": 8,
   "heads": [
    {
@@ -1293,7 +1332,7 @@
   "about": "Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The tab Mix in the drawer holds the whole mix, from left to right in the order of the sound.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.15",
+  "number": "2.16",
   "cells": 12,
   "heads": [
    {
@@ -1365,7 +1404,7 @@
   "about": "An insert is an effect that the whole sound of one track goes through. A track, a group and a drum pad each have places for inserts, which work one after another. The tab Effects in the drawer holds the ones of the chosen track.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.16",
+  "number": "2.17",
   "cells": 36,
   "heads": [
    {
@@ -1468,7 +1507,7 @@
   "about": "Ageing adds the faults of recording equipment to a sound: the hiss of tape, the crackle of a record, the lost high notes of a copy. An effect on a track adds one fault, and a loop can copy its recording again and again.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.17",
+  "number": "2.18",
   "cells": 13,
   "heads": [
    {
@@ -1538,7 +1577,7 @@
   "about": "A picture is a drawing made by a script and shown in time with the song. This chapter covers the pictures of the Library, shapes that move, pictures from a formula, and the picture of an effect.",
   "part": "studio",
   "group": "Pictures",
-  "number": "2.18",
+  "number": "2.19",
   "cells": 8,
   "heads": [
    {
@@ -1587,7 +1626,7 @@
   "about": "Video is the picture that goes with a song. It is made of scenes, which play one after another with the bars of the song. A script can also give the song a picture of its own, with four layers and cues.",
   "part": "studio",
   "group": "Pictures",
-  "number": "2.19",
+  "number": "2.20",
   "cells": 11,
   "heads": [
    {
@@ -1676,7 +1715,7 @@
   "about": "Exporting is saving a song, or a part of it, as files for other programs. The Export room makes a sound file of the song, a file of each sound, the notes as MIDI or MusicXML, and a video.",
   "part": "studio",
   "group": "Finishing",
-  "number": "2.20",
+  "number": "2.21",
   "cells": 1,
   "heads": [
    {
@@ -17002,12 +17041,88 @@
   ]
  },
  {
+  "name": "cmd-sung",
+  "title": "Sung note commands",
+  "about": "These commands find the notes in a recording of one voice, and move them, put them in tune and shape them. The recording itself never changes: a clip keeps the notes and what was done to them.",
+  "part": "library",
+  "group": "Commands",
+  "number": "7.113",
+  "path": "ref/cmd-sung",
+  "cells": 0,
+  "heads": [
+   {
+    "id": "sung-find",
+    "text": "sung.find"
+   },
+   {
+    "id": "sung-harmony",
+    "text": "sung.harmony"
+   },
+   {
+    "id": "sung-join",
+    "text": "sung.join"
+   },
+   {
+    "id": "sung-match",
+    "text": "sung.match"
+   },
+   {
+    "id": "sung-move",
+    "text": "sung.move"
+   },
+   {
+    "id": "sung-notes",
+    "text": "sung.notes"
+   },
+   {
+    "id": "sung-quantise",
+    "text": "sung.quantise"
+   },
+   {
+    "id": "sung-remove",
+    "text": "sung.remove"
+   },
+   {
+    "id": "sung-reset",
+    "text": "sung.reset"
+   },
+   {
+    "id": "sung-select",
+    "text": "sung.select"
+   },
+   {
+    "id": "sung-set",
+    "text": "sung.set"
+   },
+   {
+    "id": "sung-snap",
+    "text": "sung.snap"
+   },
+   {
+    "id": "sung-split",
+    "text": "sung.split"
+   },
+   {
+    "id": "sung-stop",
+    "text": "sung.stop"
+   },
+   {
+    "id": "sung-time",
+    "text": "sung.time"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
+   }
+  ]
+ },
+ {
   "name": "cmd-table",
   "title": "Wavetable commands",
   "about": "A wavetable set is a row or a cube of waves, called frames, that a TABLE operator reads. These commands make, draw, copy and order the frames of a set, and put the set on an operator.",
   "part": "library",
   "group": "Commands",
-  "number": "7.113",
+  "number": "7.114",
   "path": "ref/cmd-table",
   "cells": 25,
   "heads": [
@@ -17123,7 +17238,7 @@
   "about": "A track plays one part of the song: it has a sound, patterns and a strip in the mixer. These commands add, order and mix the tracks, send them to groups, tune them, and connect them to keyboards and other equipment.",
   "part": "library",
   "group": "Commands",
-  "number": "7.114",
+  "number": "7.115",
   "path": "ref/cmd-track",
   "cells": 95,
   "heads": [
@@ -17539,7 +17654,7 @@
   "about": "These commands start and stop the music, play notes and record. They also hold the small studios that you play by hand, and the jam room for several players.",
   "part": "library",
   "group": "Commands",
-  "number": "7.115",
+  "number": "7.116",
   "path": "ref/cmd-transport",
   "cells": 54,
   "heads": [
@@ -17783,7 +17898,7 @@
   "about": "The vid commands make the picture that plays with a song. Four layers are drawn one over the other, and cues in the sequence change what a layer shows from bar to bar.",
   "part": "library",
   "group": "Commands",
-  "number": "7.116",
+  "number": "7.117",
   "path": "ref/cmd-video",
   "cells": 146,
   "heads": [
@@ -18423,7 +18538,7 @@
   "about": "These commands set the options of the song's machine as a whole.",
   "part": "library",
   "group": "Commands",
-  "number": "7.117",
+  "number": "7.118",
   "path": "ref/cmd-view",
   "cells": 9,
   "heads": [
@@ -18519,7 +18634,7 @@
   "about": "A VOICE operator sings the words of a pattern, with one to four singers. These commands choose who sings and how: the voice, the engine that makes it, the style, the vowels, the vibrato and the way the pitch moves.",
   "part": "library",
   "group": "Commands",
-  "number": "7.118",
+  "number": "7.119",
   "path": "ref/cmd-voice",
   "cells": 81,
   "heads": [
@@ -18859,7 +18974,7 @@
   "about": "Words are syllables on the notes of a pattern, and a VOICE operator sings them. These commands write the words, open the editors for them, and set how a word is pronounced.",
   "part": "library",
   "group": "Commands",
-  "number": "7.119",
+  "number": "7.120",
   "path": "ref/cmd-words",
   "cells": 6,
   "heads": [
@@ -18899,7 +19014,7 @@
   "about": "Lists the nodes of a sound design, the boxes you wire together to make an effect or a voice.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.120",
+  "number": "7.121",
   "path": "ref/words-dsp",
   "cells": 0,
   "heads": [
@@ -19335,7 +19450,7 @@
   "about": "Lists the functions of an effect, the program that runs for every sample of the sound of a track.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.121",
+  "number": "7.122",
   "path": "ref/words-effect",
   "cells": 1,
   "heads": [
@@ -19351,7 +19466,7 @@
   "about": "Lists what a mangle written in SPL can read, set and calculate for each note.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.122",
+  "number": "7.123",
   "path": "ref/words-mangle",
   "cells": 1,
   "heads": [
@@ -19379,7 +19494,7 @@
   "about": "Lists the nodes of a mangle design, the boxes you wire together to rewrite or make notes.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.123",
+  "number": "7.124",
   "path": "ref/words-note",
   "cells": 0,
   "heads": [
@@ -19539,7 +19654,7 @@
   "about": "Lists the nodes of a picture design, the boxes you wire together to give each pixel its color.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.124",
+  "number": "7.125",
   "path": "ref/words-pixel",
   "cells": 0,
   "heads": [

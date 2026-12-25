@@ -43,7 +43,7 @@ const HOMES = {
   'Track > Moth': 'moth', 'Track > Post office': 'post',
   'Track > Tone': 'eq', 'Track > Place in the room': 'place',
   'Track > Pattern': 'pattern', 'Track > Pattern > Note': 'note', 'Track > Pattern > Step': 'step', 'Track > Pattern > Drums': 'drum rhythm groove dnb', 'Track > Pattern > Chosen notes': 'sel', 'Track > Pattern > Notes': 'notes phrase', 'Track > Pattern > Tools': 'roll',
-  'Track > Pattern > Lane': 'lane', 'Track > Pattern > Sub': 'sub', 'Track > Pattern > Mangle': 'mangle', 'Track > Pattern > Words': 'words', 'Track > Clip': 'clip audio', 'Track > Free clip': 'free', 'Track > Plug-in': 'plugin', 'Track > Clip > Takes': 'comp',
+  'Track > Pattern > Lane': 'lane', 'Track > Pattern > Sub': 'sub', 'Track > Pattern > Mangle': 'mangle', 'Track > Pattern > Words': 'words', 'Track > Clip': 'clip audio sung', 'Track > Free clip': 'free', 'Track > Plug-in': 'plugin', 'Track > Clip > Takes': 'comp',
   Mix: 'mix', 'Mix > Effect': 'fx', 'Mix > Bus': 'group', 'Mix > Console': 'console',
   Song: 'song edit', 'Song > File': 'file files disk init', 'Song > Tempo change': 'tempo', 'Song > Limits': 'limits', 'Song > Machine': 'machine memory', 'Song > Tuning': 'tuning',
   Chords: 'prog', 'Chords > Chord': 'chord chords', Arrange: 'arrange form', 'Arrange > Scene': 'scene', 'Arrange > Section': 'section', 'Arrange > Cell': 'cell', 'Arrange > Marker': 'marker', 'Arrange > Automation': 'auto', 'Arrange > Perform': 'perform', 'Arrange > Remix': 'remix',

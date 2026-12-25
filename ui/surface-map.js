@@ -57,7 +57,7 @@ function build() {
         const w0 = Math.max(40, (rng.durSec / secPerBar) * BAR);
         add({ ...base, id: `t${t}.c${i}`, kind: 'clip', free: true, name: fc.name || (isAudioLike ? msg('map-audio') : 'MIDI'), x: x0, w: w0, i, sig: () => JSON.stringify((S().tracks[t].freeClips || [])[i] || {}), press: () => { U.t = t; U.tab = 'sound'; U.shut = false; g.paint(); } });
       });
-    } else if (tr.mode === 4) { g.clipSpans(t).forEach((q, i) => add({ ...base, id: `t${t}.c${i}`, kind: 'clip', name: q.name, x: q.from * BAR + 3, w: Math.max(40, (q.to - q.from) * BAR - 6), i, sig: () => { const c = (S().tracks[t].clips || [])[i]; return c ? JSON.stringify(c) + window.S88DawClips.picture.state(c) : ''; }, press: () => { U.t = t; g.enter('room:recording'); } }));
+    } else if (tr.mode === 4) { g.clipSpans(t).forEach((q, i) => add({ ...base, id: `t${t}.c${i}`, kind: 'clip', name: q.name, x: q.from * BAR + 3, w: Math.max(40, (q.to - q.from) * BAR - 6), i, sig: () => { const c = (S().tracks[t].clips || [])[i]; return c ? JSON.stringify(c) + window.S88DawClips.picture.state(c) : ''; }, press: () => g.openClip(`t${t}.c${i}`) }));
       add({ ...base, id: `t${t}.rec`, name: msg('surface-map-record-and-edit'), kind: 'plus', x: X.source.x, w: X.source.w, sig: () => '', press: () => { U.t = t; g.enter('room:recording'); } }); }
     else s.sections.forEach((q, k) => { const p = g.patAt(k, t); add({ ...base, id: `t${t}.p${k}`, kind: 'region', name: g.secName(k), x: g.secStart(k) * BAR + 3, w: g.secBars(q) * BAR - 6, k, p, sig: () => { const p1 = g.patAt(k, t); return p1 + '|' + JSON.stringify(p1 < 0 ? 0 : [S().tracks[t].patterns[p1].notes, S().tracks[t].mode, (S().tracks[t].kit || []).length]); } }); });
     if (!isAudioLike) { const Lf = PF.fields.lfo.item, lists = { shape: M.LFO_SHAPES, div: M.LFO_DIVS }, P0 = () => S().tracks[t].patch || {};
@@ -131,7 +131,8 @@ return { build, wavePic, modelPic,
         t.name, t.mode, (t.kit || []).map(p => p.name),
         t.patch && [t.patch.name, t.patch.filter, (t.patch.ops || []).map(o => o.type + o.wave),
           (t.patch.mod || []).filter(r => r.src).length],
-        (t.inserts || []).map(x => x && x.type)
+        (t.inserts || []).map(x => x && x.type),
+        (t.clips || []).map(c => [c.media, c.at, c.from, c.len, c.loops, c.lock, c.bpm, c.name]) // (a clip cut or moved is another place to press)
       ]),
       (s.fx || []).map(f => f.type), !!s.mix, (s.automation || []).map(l => l.target),
       s.progs.map(p => [p.id, p.chords.length])

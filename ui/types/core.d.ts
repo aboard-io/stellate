@@ -240,6 +240,8 @@ interface RemixUi { mode: string | null; len: number; hold: number; target: numb
 interface MotionUi { param: string; t0: number; pts: unknown[]; from: number; step0: number }
 /** the screen's state (S88State.U): what shows and where, the selection, the tools */
 interface UiState {
+  /** the notes chosen in a recording (ui/os/app/sung.js): of which clip, and their numbers */
+  sung?: { key: string; sel: number[] } | null;
   page: string; track: number; pad: number; op: number; oct: number;
   // NOTES: tool 0 DRAW, 1 SELECT, 2 SUB; sel indexes into the notes; band, lline, sband: boxes and lines dragged out
   roll: {
@@ -252,7 +254,7 @@ interface UiState {
     /** the notes copied */
     clip: { notes: Note[]; span: number; drum: boolean } | null;
     band: DragBox | null; lane: number; ltool: number; lline: DragBox | null;
-    zoom: Record<'notes' | 'drum', { x: number; y: number }>; xs: number; lz: number; sub: number; sband: DragBox | null;
+    zoom: Record<'notes' | 'drum', { x: number; y: number }> & { sung?: { x: number; y: number } }; xs: number; lz: number; sub: number; sband: DragBox | null;
     /** a SUB's box being moved or resized */
     sedit: { want: SubRect; r: SubRect | null; k: number; drop: number } | null;
     /** the last tap on a note (a double tap) */

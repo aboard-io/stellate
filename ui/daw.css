@@ -281,3 +281,20 @@ body.pl { background: var(--pl-ground) }
 }
 /* the two ways to move a scene in the film, as its scenes stand: earlier to the left */
 .vid-order { display: inline-flex; gap: inherit }
+/* the notes sung in a recording, in the note editor (ui/daw-sung.js): their settings are a row under the tools */
+.sung .neg canvas { cursor: inherit } .sung .nel, .sung .nelh { display: none }
+.sungbar { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(110px, 1fr)); gap: 4px 20px; align-items: center; flex: none; font-size: 13px }
+.sung-word { font-weight: 600; font-size: 15px; line-height: 1.25; text-wrap: balance }
+.sung-making { color: var(--pl-soft) } .sung-set { min-width: 0 } .sung-set > span { display: flex; justify-content: space-between; font-weight: 600 } .sung-set output { color: var(--pl-soft); font-variant-numeric: tabular-nums }
+.sung-none p { margin: 0; color: var(--pl-ink); text-wrap: balance } .sung-none .sung-secs { color: var(--pl-soft); font-variant-numeric: tabular-nums }
+.sung-acts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 4px }
+.sung-wait { height: 6px; width: min(260px, 70vw); margin: 16px auto 8px; border-radius: 3px; overflow: hidden; background: var(--pl-well) }
+.sung-wait i { display: block; height: 100%; width: 35%; border-radius: 3px; background: var(--c); animation: sungwait 1.4s ease-in-out infinite alternate }
+@keyframes sungwait { to { transform: translateX(186%) } }
+@media (prefers-reduced-motion: reduce) { .sung-wait i { animation: none; width: 100%; opacity: .55 } }
+@media (max-width: 720px) {
+  .pl .forsung { flex-wrap: wrap; overflow: visible } .forsung .nerows, .forsung .nezoom { display: none } .forsung select { min-height: 44px }
+  .forsung > .pl-seg { flex: 1 1 100% } .forsung > .pl-seg button { flex: 1; min-height: 44px; display: grid; place-items: center } .forsung > .pl-b { min-height: 44px; min-width: 44px } .forsung > label { flex: 1 1 auto } .forsung > label select { flex: 1; min-width: 0 }
+  .sungbar { grid-template-columns: 1fr 1fr; gap: 2px 18px } .sungbar > :first-child { grid-column: 1 / -1 }
+}
+@media (pointer: coarse) { .sung-set .pl-sl { height: 44px; margin-block: -8px } .sung-set .pl-sl i { top: 20px } .sung-set .pl-sl u { top: 11px; width: 22px; height: 22px } }

@@ -408,7 +408,14 @@ function browse() {
 }
 
 // ======================================================================= painting: the page made again from the song, the place in it kept
-function keep(f) { const k = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null, sc = [...document.querySelectorAll('.surface, [data-scroll]')].map(e => [e.dataset.scroll || 'work' + U.view, e.scrollLeft, e.scrollTop]); f(); for (const e of document.querySelectorAll('.surface, [data-scroll]')) { const w = sc.find(x => x[0] === (e.dataset.scroll || 'work' + U.view)); if (w) { e.scrollLeft = w[1]; e.scrollTop = w[2]; } } if (k) { const e = document.querySelector(`[data-k="${CSS.escape(k)}"]`); if (e) e.focus({ preventScroll: true }); } }
+function keep(f) {
+  // (the drawer lies under an open room, and can hold a thing of the same name: each is found again where it was)
+  const place = e => (e.closest('.room') ? 'room ' : ''), name = e => place(e) + (e.dataset.scroll || 'work' + U.view), all = () => [...document.querySelectorAll('.surface, [data-scroll]')], on = document.activeElement;
+  const k = on && on.dataset ? on.dataset.k : null, where = k && place(on), sc = all().map(e => [name(e), e.scrollLeft, e.scrollTop]);
+  f();
+  for (const e of all()) { const w = sc.find(x => x[0] === name(e)); if (w) { e.scrollLeft = w[1]; e.scrollTop = w[2]; } }
+  if (k && document.activeElement !== on) { const e = [...document.querySelectorAll(`[data-k="${CSS.escape(k)}"]`)].find(q => place(q) === where); if (e) e.focus({ preventScroll: true }); }
+}
 let due = 0;
 function paint() { if (due) return; due = requestAnimationFrame(() => { due = 0; if (P.dragging) return; mend(); if (U.host) return U.host(); keep(() => { const dr = drawer(); $('#daw').replaceChildren(barEl(), h('main', { class: 'work' }, U.view === 'arrange' ? arrange() : remix()), dr); dr.fill(); }); line = $('.head2'); }); }
 let lastBar = -1, moved = -9999; addEventListener('wheel', () => { moved = performance.now(); }, { passive: true }); addEventListener('touchmove', () => { moved = performance.now(); }, { passive: true });
@@ -450,7 +457,7 @@ async function openPage() {
   else if (!old && !window.__JUCE__ && new URLSearchParams(location.search).get('demo') !== 'river') put(blank());
   G = window.S88DawSettings({ nice, edit, K, paint }); D = window.S88DawGrid({ U, paint });
   Z = window.S88DawParts({ U, nice, color, tint, edit, act, set, say, paint, K, fxPic, panText, playing, hearSoon });
-  N = window.S88DawNotes({ U, nice, color, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, sized, addHere });
+  N = window.S88DawNotes({ U, nice, color, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, sized, addHere, get enter() { return LENT && LENT.enter; } });
   X = window.S88DawRows({ U, nice, color, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card, panText, patAt, perBar, K });
   document.body.prepend(defs()); Doc.listeners.push((why, ops, recorded) => { if (why === 'engine' && !(recorded && recorded.length)) { if ((ops || []).some(o => o.path && o.path[0] === 'tapeTable')) save(); return; } /* (a loop just recorded on the tape is kept without another edit) */ save(); if (!P.dragging) paint(); }); addEventListener('resize', paint); document.addEventListener('keydown', keys); addEventListener('pointerdown', () => M.start(), { once: true, capture: true });
   if (window.S88KeptSong && window.S88KeptSong.startAutosave) window.S88KeptSong.startAutosave(() => X.plain(), 30000, () => ({ undoLabel: Doc.undoLabel ? Doc.undoLabel() : '', undoCount: Doc.undoCount ? Doc.undoCount() : 0 }));

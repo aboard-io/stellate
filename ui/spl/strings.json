@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5459,
+ "count": 5465,
  "strings": [
   {
    "id": "001698d357",
@@ -56,7 +56,7 @@
    "id": "0085298ff0",
    "text": "Quarter-note slices that often drop in pitch.",
    "at": [
-    "presets/inserts:755 map:about"
+    "presets/inserts:791 map:about"
    ]
   },
   {
@@ -122,7 +122,7 @@
    "id": "00d802ff9d",
    "text": "A strong wow from a bent record.",
    "at": [
-    "presets/inserts:862 map:about"
+    "presets/inserts:898 map:about"
    ]
   },
   {
@@ -195,7 +195,7 @@
    "id": "0187637b08",
    "text": "The syncopated gate of trance chords.",
    "at": [
-    "presets/inserts:705 map:about"
+    "presets/inserts:741 map:about"
    ]
   },
   {
@@ -1597,7 +1597,7 @@
    "id": "0b4a5fa810",
    "text": "A recorded audience laughs when the beat comes back.",
    "at": [
-    "presets/inserts:769 map:about"
+    "presets/inserts:805 map:about"
    ]
   },
   {
@@ -7896,6 +7896,13 @@
    ]
   },
   {
+   "id": "32953c807e",
+   "text": "Pulls each note quickly into the song’s scale.",
+   "at": [
+    "presets/inserts:703 map:about"
+   ]
+  },
+  {
    "id": "32bcbc99ff",
    "text": " to fix a ",
    "at": [
@@ -8499,7 +8506,7 @@
    "id": "35e07ac5c0",
    "text": "Cuts a break into eighths and shuffles them.",
    "at": [
-    "presets/inserts:743 map:about"
+    "presets/inserts:779 map:about"
    ]
   },
   {
@@ -11708,7 +11715,7 @@
    "id": "4b0eae1c71",
    "text": "A tape machine to bring to a halt.",
    "at": [
-    "presets/inserts:817 map:about"
+    "presets/inserts:853 map:about"
    ]
   },
   {
@@ -11980,7 +11987,7 @@
    "id": "4ca641798d",
    "text": "A video cassette's wobble, with a tick now and then.",
    "at": [
-    "presets/inserts:823 map:about"
+    "presets/inserts:859 map:about"
    ]
   },
   {
@@ -13196,6 +13203,13 @@
    "max": 180
   },
   {
+   "id": "544f84e56b",
+   "text": "Let the voice slide into the note.",
+   "at": [
+    "presets/inserts:697 map:about"
+   ]
+  },
+  {
    "id": "545b3e2f36",
    "text": "Select a few notes to drift.",
    "at": [
@@ -13272,7 +13286,7 @@
    "id": "54f740c983",
    "text": "Opens on the three hits of a tresillo.",
    "at": [
-    "presets/inserts:729 map:about"
+    "presets/inserts:765 map:about"
    ]
   },
   {
@@ -19503,7 +19517,7 @@
    "id": "7a4734557f",
    "text": "A small radio's band and noise.",
    "at": [
-    "presets/inserts:842 map:about"
+    "presets/inserts:878 map:about"
    ]
   },
   {
@@ -20434,7 +20448,7 @@
    "id": "81f5eca138",
    "text": "Opens in a galloping pattern.",
    "at": [
-    "presets/inserts:711 map:about"
+    "presets/inserts:747 map:about"
    ]
   },
   {
@@ -25412,7 +25426,7 @@
    "id": "a0b8e37c44",
    "text": "A good tape machine: soft top, a little saturation.",
    "at": [
-    "presets/inserts:805 map:about"
+    "presets/inserts:841 map:about"
    ]
   },
   {
@@ -27015,6 +27029,13 @@
    ]
   },
   {
+   "id": "ab4dfa49d8",
+   "text": "Lowers the throat without moving the tune.",
+   "at": [
+    "presets/inserts:715 map:about"
+   ]
+  },
+  {
    "id": "ab4f6dcf73",
    "text": "The waveform is cut where each hit starts: eight slices. Tap four of them to hear each alone.",
    "at": [
@@ -28041,7 +28062,7 @@
    "id": "b25c25a674",
    "text": "Wow, flutter and a dull top.",
    "at": [
-    "presets/inserts:811 map:about"
+    "presets/inserts:847 map:about"
    ]
   },
   {
@@ -28639,7 +28660,7 @@
    "id": "b546413714",
    "text": "Small high grains over the sound.",
    "at": [
-    "presets/inserts:777 map:about"
+    "presets/inserts:813 map:about"
    ]
   },
   {
@@ -30378,6 +30399,13 @@
    "max": 14
   },
   {
+   "id": "c0af1c2c45",
+   "text": "Gives a held voice room to move.",
+   "at": [
+    "presets/inserts:691 map:about"
+   ]
+  },
+  {
    "id": "c0b0506010",
    "text": "The 961 interface: any signal made a trigger. GATE is on while IN is over THRESHOLD; TRIGGER is a short pulse,",
    "at": [
@@ -30663,7 +30691,7 @@
    "id": "c299c1a0db",
    "text": "A heavy loss of bits and rate.",
    "at": [
-    "presets/inserts:797 map:about"
+    "presets/inserts:833 map:about"
    ]
   },
   {
@@ -31435,7 +31463,7 @@
    "id": "c7a6aba5dc",
    "text": "A telephone's narrow band.",
    "at": [
-    "presets/inserts:836 map:about"
+    "presets/inserts:872 map:about"
    ]
   },
   {
@@ -33019,7 +33047,7 @@
    "id": "d14d06239c",
    "text": "Eighth-note pulses with rounded edges and some swing.",
    "at": [
-    "presets/inserts:723 map:about"
+    "presets/inserts:759 map:about"
    ]
   },
   {
@@ -33275,7 +33303,7 @@
    "id": "d292d4e3ec",
    "text": "Opens and shuts on thirty-seconds.",
    "at": [
-    "presets/inserts:717 map:about"
+    "presets/inserts:753 map:about"
    ]
   },
   {
@@ -33529,7 +33557,7 @@
    "id": "d442f3fa2d",
    "text": "The sound broken up and strewn about.",
    "at": [
-    "presets/inserts:783 map:about"
+    "presets/inserts:819 map:about"
    ]
   },
   {
@@ -33719,7 +33747,7 @@
    "id": "d535beaefe",
    "text": "A hard, narrow horn.",
    "at": [
-    "presets/inserts:848 map:about"
+    "presets/inserts:884 map:about"
    ]
   },
   {
@@ -33778,7 +33806,7 @@
    "id": "d57b00ff15",
    "text": "A copy of a copy: more wobble, ticks and dropouts.",
    "at": [
-    "presets/inserts:828 map:about"
+    "presets/inserts:864 map:about"
    ]
   },
   {
@@ -33949,6 +33977,13 @@
     "racks/orrery-nebula:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "d6bcef7b7a",
+   "text": "Sings the notes played on track one.",
+   "at": [
+    "presets/inserts:721 map:about"
+   ]
   },
   {
    "id": "d6c00b3357",
@@ -34672,7 +34707,7 @@
    "id": "db6537832b",
    "text": "A recorded audience laughs every four bars.",
    "at": [
-    "presets/inserts:763 map:about"
+    "presets/inserts:799 map:about"
    ]
   },
   {
@@ -35675,7 +35710,7 @@
    "id": "e13bca1d92",
    "text": "Opens and shuts on every sixteenth.",
    "at": [
-    "presets/inserts:693 map:about"
+    "presets/inserts:729 map:about"
    ]
   },
   {
@@ -36102,6 +36137,13 @@
    "text": "Two drones and a chanter with no one to stop them.",
    "at": [
     "presets/drones:11 map:about"
+   ]
+  },
+  {
+   "id": "e416224d00",
+   "text": "Steps straight from one note to the next.",
+   "at": [
+    "presets/inserts:709 map:about"
    ]
   },
   {
@@ -36562,7 +36604,7 @@
    "id": "e696ccf928",
    "text": "Now and then repeats, reverses or drops a sixteenth.",
    "at": [
-    "presets/inserts:737 map:about"
+    "presets/inserts:773 map:about"
    ]
   },
   {
@@ -36926,7 +36968,7 @@
    "id": "e92079f26a",
    "text": "A turntable to switch off.",
    "at": [
-    "presets/inserts:874 map:about"
+    "presets/inserts:910 map:about"
    ]
   },
   {
@@ -37049,7 +37091,7 @@
    "id": "e9d0380bed",
    "text": "A narrow band and a steady hiss.",
    "at": [
-    "presets/inserts:868 map:about"
+    "presets/inserts:904 map:about"
    ]
   },
   {
@@ -37555,7 +37597,7 @@
    "id": "ecd213afb9",
    "text": "Plays many of the slices backwards.",
    "at": [
-    "presets/inserts:749 map:about"
+    "presets/inserts:785 map:about"
    ]
   },
   {
@@ -37932,7 +37974,7 @@
    "id": "ef02f1e44a",
    "text": "Opens on the offbeats.",
    "at": [
-    "presets/inserts:699 map:about"
+    "presets/inserts:735 map:about"
    ]
   },
   {
@@ -38149,7 +38191,7 @@
    "id": "f0732c5de1",
    "text": "A light loss of bits, as in an early sampler.",
    "at": [
-    "presets/inserts:791 map:about"
+    "presets/inserts:827 map:about"
    ]
   },
   {
@@ -39660,7 +39702,7 @@
    "id": "fab4d7bbc1",
    "text": "A light crackle and a slow wow.",
    "at": [
-    "presets/inserts:856 map:about"
+    "presets/inserts:892 map:about"
    ]
   },
   {

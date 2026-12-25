@@ -2587,6 +2587,21 @@ This index lists every function, library function, command and block word of SPL
 - [suitcase208](lib-west200-cabinet.md#suitcase208), The west200-cabinet library
 - [sum](functions.md#sum), Built-in functions
 - [SUM](words-dsp.md#sum), Sound program nodes
+- [sung.find](cmd-sung.md#sung-find), Sung note commands
+- [sung.harmony](cmd-sung.md#sung-harmony), Sung note commands
+- [sung.join](cmd-sung.md#sung-join), Sung note commands
+- [sung.match](cmd-sung.md#sung-match), Sung note commands
+- [sung.move](cmd-sung.md#sung-move), Sung note commands
+- [sung.notes](cmd-sung.md#sung-notes), Sung note commands
+- [sung.quantise](cmd-sung.md#sung-quantise), Sung note commands
+- [sung.remove](cmd-sung.md#sung-remove), Sung note commands
+- [sung.reset](cmd-sung.md#sung-reset), Sung note commands
+- [sung.select](cmd-sung.md#sung-select), Sung note commands
+- [sung.set](cmd-sung.md#sung-set), Sung note commands
+- [sung.snap](cmd-sung.md#sung-snap), Sung note commands
+- [sung.split](cmd-sung.md#sung-split), Sung note commands
+- [sung.stop](cmd-sung.md#sung-stop), Sung note commands
+- [sung.time](cmd-sung.md#sung-time), Sung note commands
 - [SVF](words-dsp.md#svf), Sound program nodes
 - [swarm](lib-euro-sources.md#swarm), The euro-sources library
 - [sweep](lib-studios.md#sweep), The studios library
