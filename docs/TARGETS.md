@@ -17,7 +17,7 @@ There are four faces to choose from:
 
 1. **Full page:** the song's page and the map.
 2. **One instrument:** a rack or a model filling a window.
-3. **Controls:** a menu tree, any number of knobs and pads, and a small screen or none.
+3. **Controls:** a menu tree, any number of knobs and pads, and a small screen or none ([CONTROLS.md](CONTROLS.md)).
 4. **Text:** the command line and SPL.
 
 ## The targets
@@ -30,7 +30,7 @@ There are four faces to choose from:
 | **Plug-ins** | One instrument | Web view, for its page alone | The music program | Twenty, for the Mac as VST3, Audio Unit and app, with one installer. Checked in a small host of ours and with `pluginval`, not yet in a music program |
 | **Whole-studio plug-in** | Full page | Web view | The music program | The same `STELLATE88` target makes VST3 and AU |
 | **Text** | Text | Node | Files, and audio out | `tests/headless.js` starts in 0.6 s. No program to install |
-| **Ableton Move** | Controls | A small JavaScript engine | Schwung, unofficial | Nothing. The face does not exist |
+| **Ableton Move** | Controls | A small JavaScript engine | Schwung, unofficial | Design in [CONTROLS.md](CONTROLS.md). The face does not exist yet |
 
 ### Plug-ins
 

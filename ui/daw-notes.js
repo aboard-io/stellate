@@ -180,8 +180,18 @@ function notes(body, k0 = U.k, t0 = U.t) {
     let moved = 0, copied = !ev.altKey; const minS = Math.min(...first.map(f => f.s)), maxS = Math.min(...first.map(f => len(f.n) - 1 - f.s)), top = Math.min(...first.map(f => rowOf(f.n))), low = Math.max(...first.map(f => rowOf(f.n))), r0 = rowOf(n0.n); let row = r0;
     drag(ev, e => { const w = where(e), k = snap(), raw = w.s - from.s; if (Math.abs(w.X - from.X) + Math.abs(w.Y - from.Y) < 4 && !moved && row === r0) return;
       const ds = clamp(k ? Math.round(raw / k) * k : Math.round(raw * 100) / 100, -minS, maxS), r1 = clamp(r0 + rowOf(w.n) - rowOf(from.n), r0 - top, rows.length - 1 - (low - r0)), go = [ds - moved, rows[r1] - rows[row]]; if (!go[0] && !go[1]) return;
-      if (!copied) { copied = true; run('sel.copyTo', { ds: Math.round(go[0]), dn: go[1] }, id); } else run('sel.move', { ds: go[0], dn: go[1] }, id);
-      if (go[1]) { hear(rows[r1], n0.v); if (drum) U.pad = rows[r1]; } moved = ds; row = r1; });
+      if (!copied) {
+        copied = true;
+        run('sel.copyTo', { ds: Math.round(go[0]), dn: 0 }, id);
+      } else if (go[0]) run('sel.move', { ds: go[0], dn: 0 }, id);
+      if (go[1]) {
+        // Counted from where each note began, so that it stays under the pointer however many rows it has crossed.
+        const by = rows[r1] - rows[r0], to = n => !drum && tr.snap && by ? M.snapToScale(n + by, S()) : n + by;
+        run('notes.set', { to: sel().map((k, j) => [k, { n: to(first[j].n) }]) }, id);
+        hear(to(n0.n), n0.v);
+        if (drum) U.pad = rows[r1];
+      }
+      moved = ds; row = r1; });
   };
   const louder = (ev, i, id) => { if (!sel().includes(i)) run('sel.set', { idxs: [i] }); const idx = sel().slice(), from = idx.map(k => pat().notes[k].v), y0 = ev.clientY; drag(ev, e => run('notes.set', { to: idx.map((k, j) => [k, { v: from[j] + Math.round(y0 - e.clientY) }]) }, id), () => hear(pat().notes[i].n, pat().notes[i].v)); };
   const erase = (ev, id, row) => { const kill = e => { const w = where(e), i = hit(row == null ? w : { ...w, n: row }); if (i >= 0) run('notes.erase', { idxs: [i] }, id); }; kill(ev); drag(ev, kill); };

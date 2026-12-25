@@ -1891,6 +1891,100 @@
    "see": [
     "film.thingSet"
    ]
+  },
+  "film.fx": {
+   "about": "Adds, changes or removes a picture effect on one thing. The effect can pulse with the beat or follow the loudness of the music.",
+   "args": {
+    "slot": "The place in the list of effects, counted from 0. The effects act in order.",
+    "type": "The built-in effects are `\"JPEG\"`, `\"TABLES\"`, `\"DRIFT\"`, `\"ORDER\"`, `\"MELT\"`, `\"TAPE\"`, `\"SYNC\"`, `\"FIELDS\"`, `\"SPLIT\"`, `\"STUCK\"`, `\"SMEAR\"`, `\"TUNNEL\"`, `\"MIRROR\"`, `\"DITHER\"` and `\"KEY\"`. Use `\"OFF\"` to remove an effect. Leave out `type` to adjust the effect there.",
+    "set": "`amount` sets the strength from 0 to 100. The controls `a` and `b` depend on the effect and run from 0 to 100. `seed` chooses a random pattern from 1 to 9999. `colour` picks the colour to remove with `\"KEY\"`. `off:true` bypasses the effect. Set `drive` to `\"HELD\"` for steady strength, `\"BEAT\"` or `\"BAR\"` for a pulse, or `\"SOUND\"` to follow the sound level. `\"RISE\"` and `\"FALL\"` increase or decrease the strength over the length of the thing."
+   },
+   "ranges": {
+    "slot": "0 to 3"
+   },
+   "notes": "The list has no gaps. A new effect goes in the first free slot if you give a higher number. Removing one moves the rest up.",
+   "example": "film.put i=0 thing={kind:\"CLIP\",clip:\"cat\",len:8}\nfilm.fx i=0 id=0 slot=0 type=\"SPLIT\" set={amount:70}\nfilm.fx i=0 id=0 slot=0 set={drive:\"BEAT\"}"
+  },
+  "film.grade": {
+   "about": "Adjusts the light and colour of one thing before its effects. Set `colour` to `-100` for black and white.",
+   "args": {
+    "set": "`light`, `contrast`, `colour`, `warm` and `hue` run from -100 to 100. Raising `light` by 50 adds one stop of exposure. `colour` sets the colour strength and `warm` shifts the balance from blue towards red. `fade` washes out the picture and `grain` adds specks. Both run from 0 to 100."
+   },
+   "notes": "Set a value to `0` to clear that adjustment. Leave out `set` to clear them all.",
+   "example": "film.put i=0 thing={kind:\"CLIP\",clip:\"cat\",len:8}\nfilm.grade i=0 id=0 set={colour:-100,grain:20}"
+  },
+  "film.key": {
+   "about": "Sets a key to mark where a thing is or how it looks on a beat. Between keys the picture changes from one pose to the next.",
+   "args": {
+    "at": "The beat from the start of the thing, from 0 through its length. For a title starting on beat 8, `at=2` falls on beat 10 of the scene.",
+    "pose": "`x` and `y` give the centre and `w` and `h` give the size, in percentages of the picture. `scale` and `opacity` are percentages. `rot` turns the picture. `rx` and `ry` turn a 3D shape about the X and Y axes. All three angles are in degrees.",
+    "ease": "How the picture moves from this key to the next. Choose `\"LINEAR\"`, `\"SMOOTH\"`, `\"EASE IN\"`, `\"EASE OUT\"`, `\"BOUNCE\"` or `\"STEP\"`. With `\"STEP\"` it jumps halfway between the keys.",
+    "off": "`true` removes the key."
+   },
+   "notes": "The command changes or removes the first key less than 1/32 of a beat from `at`. A thing holds up to 128 keys.",
+   "example": "film.put i=0 thing={kind:\"TEXT\",text:\"VERSE\",at:8,len:4}\nfilm.key i=0 id=0 at=0 pose={opacity:0}\nfilm.key i=0 id=0 at=2 pose={opacity:100}"
+  },
+  "film.place": {
+   "about": "Moves a thing to a beat or a layer of the scene, or sets how long it lasts. Other things stay in place and can overlap it.",
+   "args": {
+    "at": "The starting beat, counted from 0 in the scene. Beat 4 starts the second bar.",
+    "layer": "The layer, 0 at the front to 3 at the back.",
+    "len": "The length in beats, at least 1/16 of a beat. Use `0` to last to the end of the scene.",
+    "snap": "The grid spacing in beats. Use `0` for no snapping. Rounds only `at` to the nearest multiple of this value from the start of the scene. Use `1` for whole beats."
+   },
+   "notes": "A fixed length can force an earlier start to fit the scene. If a thing runs to the end, moving it earlier keeps its old length unless you give `len=0`.",
+   "errors": "Give at least one of `at`, `layer` and `len`.",
+   "example": "film.put i=0 thing={kind:\"TEXT\",text:\"VERSE\"}\nfilm.place i=0 id=0 at=4.2 snap=1 len=2"
+  },
+  "film.rate": {
+   "about": "Sets how fast a clip plays and which way it runs. The clip keeps its place and length in the scene.",
+   "args": {
+    "rate": "The speed as a multiple of normal speed, from 1/8 to 8. Use `0.5` for half speed. A negative value also turns on reverse play. A positive value leaves the direction unchanged.",
+    "rev": "`true` plays backwards and `false` plays forwards. If you also give `rate`, `rev` decides the direction.",
+    "loop": "What happens at the end of the chosen part. `\"LOOP\"` repeats it, `\"PING\"` plays it back and forth, `\"HOLD\"` keeps the last frame and `\"ONCE\"` hides the clip.",
+    "fit": "The number of beats for one pass through the chosen part, up to 256. Use `4` for one bar at any tempo. A positive `fit` overrides `rate`. Use `0` to return to `rate`."
+   },
+   "notes": "Setting `rate` cancels the fit unless you also give `fit`. A rate of `0` gives normal speed.",
+   "example": "film.put i=0 thing={kind:\"CLIP\",clip:\"cat\",len:8}\nfilm.rate i=0 id=0 fit=4 loop=\"PING\""
+  },
+  "film.ripple": {
+   "about": "Removes a thing and shifts later things on the same layer earlier by its length. Only those starting at or after its end move. They keep their lengths.",
+   "args": {
+    "gap": "`true` keeps the thing and closes the gap before it. The thing and those that follow move earlier by the length of the gap. The gap starts at the previous end on that layer, or at beat 0 if nothing comes before."
+   },
+   "example": "film.put i=0 thing={kind:\"CLIP\",clip:\"cat\",len:4}\nfilm.put i=0 thing={kind:\"TEXT\",text:\"VERSE\",at:8,len:4}\nfilm.ripple i=0 id=1 gap=true"
+  },
+  "film.source": {
+   "about": "Chooses the part of a film that a clip shows. You can time a movement to a beat without moving either end of the clip.",
+   "args": {
+    "from": "The start in seconds from the beginning of the source film.",
+    "to": "The end in seconds from the beginning of the source film. A frame that starts at `to` is left out. Use `0` for the end of the film.",
+    "slip": "Adds this many seconds to the playback position within the chosen part. At normal speed, `0.5` brings the action half a second earlier.",
+    "film": "A replacement film with its library id in `clip`, its title in `name` and its length in seconds in `secs`. A new film resets the chosen part and the slip."
+   },
+   "notes": "A clip fitted to beats with `film.rate` ignores `slip` during playback.",
+   "errors": "If you give both ends, a positive `to` must be later than `from`.",
+   "example": "film.put i=0 thing={kind:\"CLIP\",clip:\"cat\",len:8}\nfilm.source i=0 id=0 from=2 to=5 slip=0.5"
+  },
+  "film.split": {
+   "about": "Cuts a thing in two so you can edit each part separately. The second part gets a new id and continues the action at the cut. Later clips stay in place.",
+   "args": {
+    "at": "The beat of the cut, counted from 0 at the start of the scene.",
+    "snap": "The grid spacing in beats. Use `0` for no snapping. The cut goes to the nearest multiple of this value from the start of the scene. Use `4` to cut on a bar line."
+   },
+   "errors": "After snapping, each part must last at least 1/16 of a beat.",
+   "example": "film.put i=0 thing={kind:\"CLIP\",clip:\"cat\",len:8}\nfilm.split i=0 id=0 at=4"
+  },
+  "film.trim": {
+   "about": "Shortens or extends a thing at either end. The action and its keys stay on the same beats. You can pull the edge back to show what you cut.",
+   "args": {
+    "edge": "`\"IN\"` moves the start and `\"OUT\"` moves the end.",
+    "to": "The new position of the edge in beats from the start of the scene. At least 1/16 of a beat must remain.",
+    "snap": "The grid spacing in beats. Use `0` for no snapping. Rounds `to` to the nearest multiple of this value from the start of the scene. Use `0.5` for half beats.",
+    "ripple": "With `\"OUT\"`, `true` shifts things on the same layer that start at or after the old end. They move by the same amount as the end. Otherwise they stay in place."
+   },
+   "notes": "Normally the edge stops at its neighbour on the layer. A ripple stops when a later clip of fixed length reaches the scene end. A clip set to run to the end changes length as its start moves.",
+   "example": "film.put i=0 thing={kind:\"CLIP\",clip:\"cat\",len:8}\nfilm.put i=0 thing={kind:\"TEXT\",text:\"VERSE\",at:8,len:4}\nfilm.trim i=0 id=0 edge=\"OUT\" to=6 ripple=true"
   }
  },
  "about": "The `vid` commands make the picture that plays with a song. Four layers are drawn one over the other, and cues in the sequence change what a layer shows from bar to bar.",
