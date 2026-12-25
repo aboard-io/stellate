@@ -1,7 +1,7 @@
 // The Drone Lab's sound on an engine of its own (S88Web.engine), so the project plays on. It plays the lab's state in the song
 // (lab-store.js), follows every change to it, a script's too, and holds the note until it is stopped. A page that keeps the state
 // itself (a track's instrument, a plug-in) gives it by `source`. It needs a browser: with none, start() says so.
-// Defines window.S88DronePlayer { run, busy, say, start(), stop(), push(), progress(), now(), able(), source, changed, other }.
+// Defines window.S88DronePlayer { run, busy, say, start(), stop(), push(), progress(), now(), inside(), able(), source, changed, other }.
 (function (/** @type {any} */ root) {
 'use strict';
 const D = root.S88DroneVoices, Store = root.S88LabStore; if (!D) return;
@@ -13,6 +13,17 @@ P.able = () => !!(root.S88Web && root.S88Web.engine && root.AudioContext);
 P.now = () => { const r = P.run || (P.other && P.other()), s = r && r.status; return (s && (P.run ? s.drone && s.drone[0] : s.drone)) || null; };
 /** how far its move has come, 0..1; kept when the sound stops, and it goes on from there */
 P.progress = () => { const t = st().travel, n = P.now(); if (!t) { P.moved = null; return 1; } if (n && n.moved >= 0 && P.told === t.n) P.moved = { n: t.n, x: n.moved }; return P.moved && P.moved.n === t.n ? P.moved.x : 0; };
+/** inside the lab's own engine: { lfo, bands } as M.watch's 'drone' has them for a track (ui/bridge.js), or null. Each call asks for the
+ * next reading, and a second after the last call the engine is told to stop measuring */
+P.inside = () => {
+  const r = P.run; if (!r) return null;
+  clearTimeout(r.leave); r.leave = setTimeout(() => { const id = r.eye; r.eye = r.inside = null; if (id >= 0 && P.run === r) r.engine.call('tapStop', id); }, 1000);
+  if (r.eye == null) { r.eye = -1; r.engine.call('tapWatch', 0, 0, -1, KIND).then((/** @type {any} */ w) => { const id = w ? w.id : -1; if (r.eye === -1) r.eye = id; else if (id >= 0) r.engine.call('tapStop', id); }); }
+  else if (r.eye >= 0 && !r.asked) { r.asked = true; r.engine.call('tapPack', r.eye).then((/** @type {any} */ text) => { r.asked = false; const x = floats(text); if (x) { r.inside = { lfo: x.subarray(0, 48), bands: x.subarray(48) }; r.heard = Date.now(); } }); }
+  return r.inside && Date.now() - r.heard < 200 ? r.inside : null;
+};
+const KIND = 5, HEAD = 24; // (TAP_DRONE and the head of a reading: src/stellate88/Taps.h)
+const floats = (/** @type {any} */ text) => { if (!text) return null; const s = atob(text), b = Uint8Array.from(s, c => c.charCodeAt(0)); return b[4] === KIND && b[6] & 1 && b.length >= HEAD + 61 * 4 ? new Float32Array(b.buffer, HEAD, 61) : null; };
 const resumed = () => { const s = st(), x = P.progress(); if (s.travel) P.told = s.travel.n; return s.travel ? { ...s, travel: { ...s.travel, at: x } } : s; };
 P.start = async () => {
   if (P.run || P.busy) return true;
@@ -47,7 +58,7 @@ P.stop = () => {
   P.busy = false;
   const r = P.run; P.run = null;
   if (r) {
-    clearTimeout(r.pending);
+    clearTimeout(r.pending); clearTimeout(r.leave);
     r.gain.gain.cancelScheduledValues(r.ac.currentTime); r.gain.gain.setTargetAtTime(0, r.ac.currentTime, 0.06);
     setTimeout(() => { r.engine.dispose(); r.gain.disconnect(); }, 500);
   }

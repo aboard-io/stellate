@@ -6,6 +6,11 @@
 //   rms(samples)        the level of some samples, 0..1
 //   level(place)        one shared measurement of a track (M.watch 'level'): { rms(), live(), stop() }. place() says which, or null.
 //                       While the eight there may be are taken it is not live: a reading that is missing, never a guess
+//   voices(place)       which voice has which note, likewise shared: { of(note) -> { slot, held, level } or null, slot(i) -> { note, held,
+//                       level } or null, live(), stop() }
+//   wave(place)         a track's own wave, for a scope: { samples(), live(), stop() }: its last 512 points, 12000 a second. While it
+//                       cannot be measured, the project's, if nothing else sounds; or null
+//   drone(place)        inside a track's Drone Lab: { now() -> { lfo, bands } (ui/bridge.js, M.watch 'drone') or null, live(), stop() }
 //   clock()             seconds of the sound's own clock, which stops when the sound does
 //   runs()              the sound is running
 //   sounds(t, i)        a voice of track T is sounding, or its voice I: the engine's word. null where it does not say (a plug-in's page)
@@ -13,7 +18,7 @@
 //   pace(el)            when to draw: due(ms) -> seconds since the last picture, or 0 for not yet. At most 30 pictures a second,
 //                       2 with reduced motion (a still reading, brought up to date), none while EL cannot be seen. due(ms, true) is
 //                       for what a hand is moving, which reduced motion does not slow
-//   of(win)             the same of another window's engine (a lesson's song is not the page's): { level, clock, runs, sounds, alone }
+//   of(win)             the same of another window's engine (a lesson's song is not the page's): { level, voices, drone, wave, clock, runs, sounds, alone }
 //   still()             the person asks for less motion
 // Defines window.S88True.
 (function (/** @type {any} */ root) {
@@ -42,17 +47,36 @@ const rms = (/** @type {ArrayLike<number> | null} */ x) => { if (!x || !x.length
 /** what the engine of WIN says */
 const of = (/** @type {any} */ win) => {
 const M = () => win.S88;
-function level(/** @type {() => any} */ place) {
-  /** @type {any} */ let stop = null; let key = '', db = -120, live = false, tried = 0;
+/** one measurement, KIND, of the place that PLACE() says, for as long as it says one: take(d) hears each reading */
+function one(/** @type {() => any} */ place, /** @type {string} */ kind, /** @type {(d: any) => void} */ take) {
+  /** @type {any} */ let stop = null; let key = '', live = false, tried = 0;
   const off = () => { if (stop) stop(); stop = null; key = ''; live = false; };
   const look = () => {
     const at = place(), now = at ? JSON.stringify(at) : ''; if (now !== key) off(); if (!now || stop || !M() || typeof M().watch !== 'function') return;
     const t = Date.now(); if (now === key && t - tried < 500) return; tried = t; key = now;
-    // (each value is the peak of 64 samples, in dB; a wave's rms is near its peak less 3 dB)
-    try { stop = M().watch(at, 'level', (/** @type {any} */ d) => { live = !!d.live; if (!live || !d.out || !d.out.length) return; let e = 0; for (const q of d.out) e += Math.pow(10, q / 10); db = 10 * Math.log10(Math.max(1e-12, e / d.out.length)) - 3; }, { hz: 30 }); }
+    try { stop = M().watch(at, kind, (/** @type {any} */ d) => { live = !!d.live; if (live) take(d); }, { hz: 30 }); }
     catch { stop = null; live = false; /* (eight are measured already: asked again in half a second) */ }
   };
-  return { rms: () => { look(); return live && db > -90 ? Math.pow(10, db / 20) : 0; }, live: () => { look(); return live; }, stop: off };
+  return { live: () => { look(); return live; }, stop: off };
+}
+function level(/** @type {() => any} */ place) {
+  let db = -120; // (each value is the peak of 64 samples, in dB; a wave's rms is near its peak less 3 dB)
+  const w = one(place, 'level', d => { if (!d.out || !d.out.length) return; let e = 0; for (const q of d.out) e += Math.pow(10, q / 10); db = 10 * Math.log10(Math.max(1e-12, e / d.out.length)) - 3; });
+  return { ...w, rms: () => (w.live() && db > -90 ? Math.pow(10, db / 20) : 0) };
+}
+function voices(/** @type {() => any} */ place) {
+  /** @type {any} */ let s = null; const w = one(place, 'voices', d => { s = d.slots; });
+  const slot = (/** @type {number} */ i) => (w.live() && s[3 * i] >= 0 ? { note: s[3 * i], held: s[3 * i + 1] > 0, level: s[3 * i + 2] } : null);
+  // (a key struck again while its last note still rings has two: the one that is held is the key's)
+  return { ...w, slot, of: (/** @type {number} */ note) => { let best = null; if (w.live()) for (let i = 0; 3 * i < s.length; ++i) if (s[3 * i] === note && (!best || (!best.held && s[3 * i + 1] > 0))) best = { slot: i, held: s[3 * i + 1] > 0, level: s[3 * i + 2] }; return best; } };
+}
+function drone(/** @type {() => any} */ place) {
+  /** @type {any} */ let x = null; const w = one(place, 'drone', d => { x = d; });
+  return { ...w, now: () => (w.live() ? x : null) };
+}
+function wave(/** @type {() => any} */ place) {
+  /** @type {any} */ let x = null; const w = one(place, 'wave', d => { x = d.wave.subarray(-512); });
+  return { ...w, samples: () => { if (w.live()) return x; const at = place(), W = win.S88Web; return at && alone(at.t) && W && W.masterScope ? W.masterScope() : null; } };
 }
 
 const audio = () => (win.S88Web && win.S88Web.context ? win.S88Web.context() : null);
@@ -62,7 +86,7 @@ const runs = () => { const a = audio(); return !a || a.state === 'running'; };
 const ON = 0.14, any = (/** @type {ArrayLike<number> | undefined} */ list, least = ON) => { if (list) for (let i = 0; i < list.length; ++i) if (list[i] >= least) return true; return false; };
 const sounds = (/** @type {number} */ t, /** @type {number | null} */ i = null) => { const E = M(); if (!E || !E.activity || !E.activity[t]) return null; return runs() && (i == null ? any(E.activity[t]) : E.activity[t][i] >= ON); };
 const alone = (/** @type {number} */ t) => { const E = M(); if (!E || !E.activity) return false; return E.activity.every((/** @type {any} */ list, /** @type {number} */ i) => i === t || !any(list, 0.0005)); };
-return { level, clock, runs, sounds, alone };
+return { level, voices, drone, wave, clock, runs, sounds, alone };
 };
 
 /** @type {WeakMap<Element, { on: boolean }>} */ const watched = new WeakMap(); /** @type {any} */ let eye = null;

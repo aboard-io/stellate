@@ -814,7 +814,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     }
     if (cmd == "tapWatch") { // (placeKind, index, slot, kind) -> { id, error }
         const TapPlace pl { uint8_t(std::clamp(I(0, 3), 0, 3)), int8_t(I(1, 0)), int8_t(I(2, -1)) };
-        const TapKind kd = TapKind(std::clamp(I(3, 0), 0, 4));
+        const TapKind kd = TapKind(std::clamp(I(3, 0), 0, TAP_KINDS - 1));
         std::string err;
         const int id = eng->taps().watch(pl, kd, &err);
         Json r = Json::object();

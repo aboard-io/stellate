@@ -1,5 +1,5 @@
 // What the lamps and needles of the instruments are worked out from (ui/kit/true-lamps.js): a needle as a VU meter's, however many
-// pictures a second; the West Distributor's dials as its rack turns them; the voices' lamps from the engine's word; the drone's bands.
+// pictures a second; the West Distributor's dials as its rack turns them; the voices' lamps from the engine's word.
 //   node tests/true-lamps.test.mjs
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -38,7 +38,4 @@ near(T.loud(0.25), 1, 1e-9, 'the end of the scale is -12 dBFS'); near(T.rms(Floa
   const st = Store.state('west'), rt = D.createRuntime(); D.rackTick(st, rt, 0.3); D.rest(st, rt); assert([...rt.lpg, ...rt.pulseFlash, ...rt.leadVolt, ...rt.outLevel, ...rt.volts.flat()].every(v => v === 0), 'all out when nothing sounds');
   D.rackTick(st, rt, 0.3); const loud = Math.max(...rt.outLevel); st.master *= 0.3; D.rackTick(st, rt, 0); assert(Math.max(...rt.outLevel) < loud * 0.5, 'the master turned down'); }
 
-// ---- the drone's thirteen bands
-{ require(new URL('ui/drone-voices.js', root).pathname); const D = window.S88DroneVoices, hz = i => 20 * 1000 ** ((i + 0.5) / 96), at = (f, db) => D.bandLevels(96, i => (Math.abs(Math.log2(hz(i) / f)) < 0.06 ? db : -120), hz);
-  D.BANDS.forEach((f, b) => { const l = at(f, -20); assert.equal(l.indexOf(Math.max(...l)), b, f + ' Hz'); near(l[b], 0.1, 1e-6, 'its height'); }); assert(at(100, -200).every(v => v === 0), 'silence is nothing'); }
 console.log('true lamps: all well');

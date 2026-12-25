@@ -31,9 +31,10 @@ const runtime = {
   power: false,
   vu: 0,
   beep: null, // the plain note's own meter
-  pace: null, // when to draw, the needle, and the one measurement it follows (ui/kit/true-lamps.js)
+  pace: null, // when to draw, the needle, and the two measurements they follow (ui/kit/true-lamps.js)
   needle: null,
   level: null,
+  scope: null,
   audioCtx: null,
   activeMidi: 60,
   activeKeyEl: null,
@@ -120,7 +121,7 @@ function power(on) {
 }
 
 function stopEmbedded() {
-  if (runtime.level) { runtime.level.stop(); runtime.level = null; }
+  if (runtime.level) { runtime.level.stop(); runtime.scope.stop(); runtime.level = runtime.scope = null; }
   if (runtime.raf) { root.cancelAnimationFrame(runtime.raf); runtime.raf = 0; }
   const P = Player(); if (P) { P.changed = null; if (P.on) P.stop(); }
   if (root.S88ModelD && runtime.pageId === 'model-d') root.S88ModelD.stop();
@@ -281,7 +282,7 @@ function updateLiveVisuals() {
 /** what is heard, for the scope and the needle: the page's own player, the track it is on, or the plain note */
 function listen(secs) {
   const T = root.S88True, P = commanded() ? Player() : null; let level = 0;
-  if (P) { const t = Lab.track(); runtime.wave = P.wave(t >= 0 && T.sounds(t) && T.alone(t)); level = Math.max(T.rms(P.own()), runtime.level.rms()); }
+  if (P) { const t = Lab.track(); runtime.wave = P.wave(t >= 0 && T.sounds(t) ? runtime.scope.samples() : null); level = Math.max(T.rms(P.own()), runtime.level.rms()); }
   else if (runtime.beep) { runtime.beep.getFloatTimeDomainData(runtime.beepWave); runtime.wave = runtime.beepWave; level = T.rms(runtime.wave); }
   runtime.vu = T.still() ? runtime.needle.at(T.loud(level)) : runtime.needle.to(T.loud(level), secs);
 }
@@ -542,8 +543,8 @@ function render() {
   box.innerHTML = `<div class="paper">${renderNavHtml()}${renderControlsHtml(page)}<div class="sb-sheet">${SK().compilePage(pageSpec, runtime.pageState)}</div></div>`;
   bindDeclarativeEvents(box, page);
   const T = root.S88True;
-  if (runtime.level) runtime.level.stop();
-  runtime.wave = null; runtime.vu = 0; runtime.pace = T.pace(box); runtime.needle = T.needle(); runtime.level = T.level(() => { const t = commanded() ? Lab.track() : -1; return t >= 0 && T.sounds(t) ? { t } : null; });
+  if (runtime.level) { runtime.level.stop(); runtime.scope.stop(); }
+  runtime.wave = null; runtime.vu = 0; runtime.pace = T.pace(box); runtime.needle = T.needle(); { const own = () => { const t = commanded() ? Lab.track() : -1; return t >= 0 && T.sounds(t) ? { t } : null; }; runtime.level = T.level(own); runtime.scope = T.wave(own); }
   updateLiveVisuals();
   runtime.lastTs = 0;
   runtime.raf = root.requestAnimationFrame(tick);

@@ -139,6 +139,16 @@ Label each independent picture separately. A measured history can stand beside a
 
 Every continuous measurement used by **Live** must be fresh. Events such as hits can have gaps. Discard old traces on a route change. **Test** must belong to these settings, tempo, tuning and program. A previous result cannot fill a gap. Say **Live meter unavailable. Showing a test.** only when that test is displayed. Otherwise say what is missing.
 
+**What an instrument says of itself.** Three measurements are for its lamps, asked for like the others with `M.watch` (`ui/bridge.js`) and given 30 times a second. A page takes them from `ui/kit/true-lamps.js`.
+
+| Kind | What it has |
+| --- | --- |
+| `drone` | where each of the Drone Lab's 12 LFOs is in its cycle, for each of the 4 voices, and the peak through each of its 13 throttles |
+| `voices` | for each voice of the track: its note, whether its key is down, its level |
+| `wave` | the track's own sound at about 12000 points a second, for a small scope |
+
+A drone that is silent says nothing. `tests/lamp-taps.test.mjs` checks each against the sound, and that watching changes no sample of it.
+
 **What it costs to look.** The engine measures only for a face that is on the screen, at most 30 times a second, into memory made beforehand. Release all subscriptions on refusal, close, invisibility or leaving the viewport, even if the element stays in the page. With reduced motion, show a still picture and redraw on a change. A closed face costs nothing.
 
 ### Effects
