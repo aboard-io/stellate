@@ -178,8 +178,9 @@ void set(Mem m, const Ctl& c) {
     if (moved || c.vel != s.lastVel) study(s, c);
     s.connected = clip(2 * c.connection, 0, 1);
     s.envT = c.held ? 1.f : 0.f;
-    // Once lifted, the bow is where it was: the string rings on at its own pitch.
-    if (c.held) {
+    // Once lifted, the bow is where it was: the string rings on at its own pitch. (A voice let go under another patch begins
+    // here with the key up: it needs a place too, or the note that takes it up finds the bow on the bridge itself, and roars.)
+    if (c.held || s.target <= 0) {
         s.target = clip(s.beta + .22f * (c.posY - b.point), .025f, .3f);
         const float slow = (127 * c.posZ - 64) / 64;
         s.speed = s.pace * slow / b.speed * c.bowMotion;
