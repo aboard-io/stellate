@@ -216,7 +216,10 @@ function bert(pen, p, o = {}) {
   };
   const far = p.lx >= 0 ? -1 : 1; ear(far); if (far > 0 || far < 0) ear(-far); face(pen, p, 'bert');
   if (has(6)) {
-    const c = -p.lx * 1.5; g.save(); g.translate(c, -12.5); g.rotate(-0.08);
+    const tip = o.tip || 0;
+    g.save();
+    g.translate(-p.lx * 1.5 - 6 * tip, -12.5 - 10 * tip);
+    g.rotate(-0.08 - 0.26 * tip);
     pen.shape([[-8.4, 0], [-8, -6], [-4, -10], [2, -10.6], [7, -7.6], [8.4, 0]], '#4a3f3c', { line: 1.7, per: 5, seed: 72 }); pen.line([[-8, -2.2], [0, -1.2], [8.2, -2.2]], 2.4, { ink: C.red });
     pen.shape([[-13.5, -1], [-6, 1.2], [6, 1.2], [13.500, -1], [12, 1.8], [0, 3.6], [-12, 1.8]], '#4a3f3c', { line: 1.5, per: 4 }); g.restore();
   }

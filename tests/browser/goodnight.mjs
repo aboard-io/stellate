@@ -18,18 +18,18 @@ const runs = (p, id) => p.evaluate(id => window.S88C.ran.filter(c => c.id === id
 const wait = (p, id, on) => p.waitForFunction(([id, on]) =>
   document.querySelector(`[data-k="${id}"]`)?.getAttribute('aria-pressed') === String(on), [id, on]);
 
-async function fits(p) {
-  assert.deepEqual(await p.evaluate(() => {
+async function fits(p, fraction = 0.7) {
+  assert.deepEqual(await p.evaluate(fraction => {
     const stage = document.querySelector('.gn canvas').getBoundingClientRect();
     const root = document.documentElement;
-    const bad = [...document.querySelectorAll('.gn .pl-b, .gn .pl-pop button')].filter(b => {
+    const bad = [...document.querySelectorAll('.gn .pl-b, .gn .pl-sl, .gn .pl-pop button')].filter(b => {
       const r = b.getBoundingClientRect();
       return r.width && (r.width < 44 || r.height < 44 || r.left < 0 || r.right > innerWidth
         || r.bottom > innerHeight || (b.closest('.rbar') && r.bottom > stage.top));
     });
     return [root.scrollWidth <= innerWidth, root.scrollHeight <= innerHeight,
-      stage.height > innerHeight * 0.7, bad.map(b => b.textContent)];
-  }), [true, true, true, []]);
+      stage.height > innerHeight * fraction, bad.map(b => b.textContent)];
+  }, fraction), [true, true, true, []]);
 }
 
 async function drag(p, id, cmd) {
@@ -39,10 +39,15 @@ async function drag(p, id, cmd) {
   await p.mouse.move(x, y);
   await p.mouse.down();
   await p.mouse.move(x + (x > 195 ? -60 : 60), y, { steps: 12 });
-  assert.equal(await runs(p, cmd), count, id + ' is still under the finger');
+  const live = await runs(p, cmd);
+  assert.ok(live > count, id + ' sounds before release');
   await p.mouse.up();
-  assert.equal(await runs(p, cmd), count + 1, id + ' sends one command');
-  if (id === 'tape') return; // pull is a live tape action
+  if (id === 'tape') {
+    assert.equal(await runs(p, cmd), live + 1, 'let go of the tape');
+    assert.equal(await history(p), before, 'a live pull leaves the song alone');
+    return;
+  }
+  assert.equal(await runs(p, cmd), live, 'no duplicate edit on release');
   assert.equal(await history(p), before + 1, id + ' is one undo step');
   await p.keyboard.press('ControlOrMeta+z');
   await p.waitForFunction(s => JSON.stringify(window.S88.song.tapeTable) === s, original);
@@ -105,17 +110,31 @@ try {
     await part(p, id).press('Space');
     await wait(p, id, true);
   }
-  // told to stay, they say so; let go, they do it
+  // Stay stops their own ideas, not a request.
   await part(p, 'do-POLISH').press('Enter');
-  await p.waitForFunction(() => document.querySelector('.gn [role=status]').textContent.includes('told to stay'));
-  await p.evaluate(() => window.S88C.exec('night.stay', { on: false }));
-  await part(p, 'tricks').press('Space');
-  await part(p, 'do-POLISH').press('Enter');
-  await p.waitForFunction(() => document.querySelector('.gn [role=status]').textContent.includes('polishes'));
+  await p.waitForFunction(() =>
+    document.querySelector('.gn [role=status]').textContent.includes('polishes'));
   assert.equal(await runs(p, 'night.do'), 1);
+  await wait(p, 'stay', true);
+  await part(p, 'stay').tap();
+  await wait(p, 'stay', false);
+  await part(p, 'echo').press('ArrowRight');
+  await p.waitForFunction(() => window.S88.song.tapeTable.air.echo === 73);
+  await part(p, 'feed').press('ArrowRight');
+  await p.waitForFunction(() => window.S88.song.tapeTable.feed === 1);
+  await part(p, 'dub').tap();
+  await wait(p, 'dub', true);
+  await part(p, 'dub').tap();
+  await wait(p, 'dub', false);
+  await part(p, 'clear').tap();
+  await p.getByRole('menuitem', { name: 'Clear the tape' }).click();
+  assert.equal(await runs(p, 'tapeTable.clear'), 1);
   await part(p, 'record').tap();
   assert.equal(await runs(p, 'tapeTable.record'), 1);
 
+  await p.evaluate(() => { document.documentElement.style.fontSize = '24px'; });
+  await fits(p, 0.5);
+  await p.evaluate(() => { document.documentElement.style.fontSize = ''; });
   await p.emulateMedia({ reducedMotion: 'reduce' });
   await p.setViewportSize({ width: 1300, height: 800 });
   await p.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches

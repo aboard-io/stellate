@@ -240,15 +240,19 @@ const TRICKS = {
   },
   WINDING: {
     nell: n => [
-      [0, join(N.wind, { p: 0.1 }), 2], ...every(2, n - 7, 0.5, (t, i) => {
+      [0, N.wind, 2], ...every(2, n - 5, 0.5, (t, i) => {
         const a = i * TAU / 6;
-        return [[t, join(N.wind, { hrx: 9 + 11 * Math.cos(a), hry: -28 + 8 * Math.sin(a), p: clamp(0.15 + i * 0.05), tilt: 0.04 * Math.sin(a) }), 0.7, 'soft', 1]];
+        const hand = { hrx: 9 + 11 * Math.cos(a), hry: -28 + 8 * Math.sin(a),
+          tilt: 0.04 * Math.sin(a) };
+        return [[t, join(N.wind, hand), 0.7, 'soft', 1]];
       }),
-      [n - 7, join(N.seen, { p: 1 }), 1, 'quick'], [n - 4.6, join(N.oh, { p: 1 }), 0.8, 'quick'], [n - 2.6, join(N.oh, { p: 0, hrx: 20, hry: -30, hlx: -2, hly: -32 }), 0.7, 'quick'], [n - 1.6, null, 1.6],
+      [n - 5, N.seen, 0.8, 'quick'], [n - 4, N.oh, 0.8, 'quick'],
+      [n * 0.85 - 0.8, join(N.oh, { hrx: 20, hry: -30 }), 0.7, 'quick'],
+      [n - 1.6, null, 1.6],
     ],
     bert: n => [
       [1, B.tug, 1.5], ...every(4, n - 6, 4, (t, i) => [[t, join(B.tugged, { dx: -5 - i * 2 }), 1, 'quick', 1], [t + 2, join(B.tug, { dx: 1 - i * 2 }), 1.6, 'heavy', 1]]),
-      [n - 6, B.tug, 1], [n - 2.2, B.sprung, 0.5, 'quick'], [n - 0.9, null, 2],
+      [n - 5, B.tug, 1], [n * 0.85 - 0.6, B.sprung, 0.5, 'quick'], [n - 0.9, null, 2],
     ],
   },
   POLISH: {
@@ -264,7 +268,7 @@ const TRICKS = {
   MOTH: {
     nell: n => [
       [0, join(AT, N.spot), 1.5], [2.5, join(AT, N.poise), 2], [5, join(AT, N.poise, N.poiseOut), 1.6, 'soft', 1],
-      [7.8, join(AT, N.snatch), 0.45, 'quick'], [11, join(AT, N.pinch), 1.6],
+      [n * 0.45 - 1.2, join(AT, N.snatch), 0.4, 'quick'], [11, join(AT, N.pinch), 1.6],
       [n - 5, join(AT, N.letGo), 0.8], [n - 2, null, 2],
     ],
     bert: n => [[2, B.hold, 1.5], [10, B.puzzled, 2], [n - 3, null, 3]],
@@ -320,11 +324,27 @@ function keys(who, id, length) {
 /** how a trick is spread over the sixteenths it has: a short one is done faster rather than cut */
 function span(id, since, length) {
   const n = length > 0 ? length : 32, least = LEAST[id] || 16;
+  // Keep these gestures in proportion even on a longer take.
+  if (id === 'WINDING' || id === 'POLISH' || id === 'MOTH')
+    return { t: since * least / n, n: least };
   return n >= least ? { t: since, n } : { t: since * least / n, n: least };
 }
 function trick(who, id, since, length, base, still) {
   const s = span(id, since, Math.round(length * 4) / 4);
-  return sample(keys(who, id, s.n), s.t, base || REST[who], still);
+  const p = sample(keys(who, id, s.n), s.t, base || REST[who], still);
+  const part = s.t / s.n;
+  if (who === 'nell' && id === 'WINDING') {
+    // The last coil slips off just as the pitch breaks.
+    p.p = part < 0.85 ? part / 0.85 : 1 - soft(clamp((part - 0.85) / 0.06));
+  }
+  if (who === 'nell' && id === 'MOTH') {
+    const caught = s.t + 1e-9 >= 0.45 * s.n && p.q < 0.5;
+    p.p = caught ? 1 : 0;
+    const close = still ? p.p : soft((clamp(part, 0.35, 0.45) - 0.35) * 10) * (1 - p.q);
+    p.hlx = mix(p.hlx, p.hrx - 6, close);
+    p.hly = mix(p.hly, p.hry + 2, close);
+  }
+  return p;
 }
 function idle(who, name, t, seed, base, still) { return sample((IDLE[who][name] || IDLE[who].stand)(seed), t, base || REST[who], still); }
 /** the pose with its left and right changed over */
