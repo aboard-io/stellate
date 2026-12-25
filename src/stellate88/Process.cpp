@@ -1160,7 +1160,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     for (int h = 0; h < 3; ++h) {
                         busChPh[t][h] += dInc * (1.0 + 0.17 * h);
                         if (busChPh[t][h] >= 1.0) busChPh[t][h] -= 1.0;
-                        const float d = float(280.0 + 170.0 * std::sin(busChPh[t][h] * 6.283185307));
+                        const float d = float(280.0 + 170.0 * s88m::sin(busChPh[t][h] * 6.283185307));
                         const int di = int(d);
                         const float fr = d - float(di);
                         const float s0 = ring[(wp - di) & 2047];
@@ -1313,7 +1313,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     const float dc = x - x1 + 0.995f * y1;
                     x1 = x;
                     y1 = std::fabs(dc) < 1e-20f ? 0.f : dc;
-                    tap_[i] = std::tanh(y1 * drive) * trimFb;
+                    tap_[i] = s88m::tanh(y1 * drive) * trimFb;
                 }
                 subFbDc[g][0] = x1;
                 subFbDc[g][1] = y1;

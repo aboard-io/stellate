@@ -61,11 +61,11 @@ struct Barks {
                     const double at = (k + 0.7 * unit(hash2(211, uint32_t(k)))) / 7;
                     double d = std::fabs(t - at); d = std::min(d, 1 - d);
                     const float tall = 0.45f + 0.55f * unit(hash2(241 + s, uint32_t(k)));
-                    line = std::max(line, tall * float(std::exp(-(d / 0.009) * (d / 0.009))));
+                    line = std::max(line, tall * float(s88m::exp(-(d / 0.009) * (d / 0.009))));
                 }
                 h[1][side][i] = clamp01(0.07f + 0.05f * both(251, 40, 0.5f) + line);
                 // oak: long ridges close together, no two of a height
-                const float ridge = 0.5f + 0.5f * float(std::cos(PI2 * (t * 23 + 0.35 * roundNoise(307, t, 9))));
+                const float ridge = 0.5f + 0.5f * float(s88m::cos(PI2 * (t * 23 + 0.35 * roundNoise(307, t, 9))));
                 h[2][side][i] = clamp01(ridge * (0.62f + 0.38f * both(331, 23, 0.4f)));
                 const auto of = [&](int kind) -> float& { return h[kind - TT_PINE][side][i]; };
                 of(TT_SAND) = clamp01(0.55f + 0.1f * both(401, 311, 1)); // grit: the same all over
@@ -74,7 +74,7 @@ struct Barks {
                 of(TT_FELT) = clamp01(0.3f + 0.12f * both(431, 170, 0.9f)); // fibres
                 const float pit = both(441, 61, 0.5f), flake = both(451, 193, 0.8f);
                 of(TT_IRON) = clamp01(0.28f + 0.55f * std::max(0.f, pit) + 0.35f * std::fabs(flake)); // scale and pits
-                of(TT_TIN) = clamp01(0.5f + 0.42f * float(std::cos(PI2 * t * 32)) + 0.04f * both(461, 60, 1)); // folded evenly
+                of(TT_TIN) = clamp01(0.5f + 0.42f * float(s88m::cos(PI2 * t * 32)) + 0.04f * both(461, 60, 1)); // folded evenly
                 of(TT_ICE) = clamp01(0.42f + 0.3f * both(471, 45, 0.5f) + 0.16f * both(481, 160, 0.8f)); // frost
                 of(TT_HONEY) = clamp01(0.12f + 0.09f * both(491, 9, 0.1f)); // a thick coat, run a little
             }
@@ -180,7 +180,7 @@ float TapeReel::now(long f, int ch) const {
 // weights that keep the level whether the two sounds agree (a held note) or not
 static void joinWeights(double ab, double aa, double bb, double t, double& wa, double& wb) {
     const double rho = std::clamp(ab / std::sqrt(aa * bb + 1e-9), 0.0, 1.0);
-    wa = std::cos(t * PI2 / 4); wb = std::sin(t * PI2 / 4);
+    wa = s88m::cos(t * PI2 / 4); wb = s88m::sin(t * PI2 / 4);
     const double g = 1 / std::sqrt(wa * wa + wb * wb + 2 * rho * wa * wb);
     wa *= g; wb *= g;
 }
@@ -222,7 +222,7 @@ void TapeTable::prepare(double rate_, int block) {
         for (int n = 0; n <= R; ++n) {
             double v;
             if (t < 1e-6) v = n == 0 ? 1 : 0;
-            else v = t * (1 - std::exp(-PI2 / 2 * t) * ((n & 1) ? -1 : 1)) / (PI2 / 2 * (t * t + double(n) * n));
+            else v = t * (1 - s88m::exp(-PI2 / 2 * t) * ((n & 1) ? -1 : 1)) / (PI2 / 2 * (t * t + double(n) * n));
             kern[k][n] = float(v);
             sum += n ? 2 * v : v;
         }
@@ -385,7 +385,7 @@ float TapeTable::slipAt(double u) const {
     const struct { float slip; } a { of(c) }, b { of(c + 1 >= nc ? 0 : c + 1) };
     const auto wave = [&](int k) { const TapeCell& q = reel->cell[size_t(k / TapeReel::partCells)][k % TapeReel::partCells]; return q.epoch >= reel->newAt ? q.ripple : uint16_t(0); };
     const float w0 = wave(c), w1 = wave(c + 1 >= nc ? 0 : c + 1);
-    return a.slip + (b.slip - a.slip) * f + (w0 + w1 > 0 ? (w0 + (w1 - w0) * f) * (2.6f / 65535) * float(std::sin(PI2 * u / (WAVE * sr / reel->speed))) : 0.f);
+    return a.slip + (b.slip - a.slip) * f + (w0 + w1 > 0 ? (w0 + (w1 - w0) * f) * (2.6f / 65535) * float(s88m::sin(PI2 * u / (WAVE * sr / reel->speed))) : 0.f);
 }
 
 // what head h hears at one place: the magnetism there and round it, through the gap and by the oxide left
@@ -411,7 +411,7 @@ void TapeTable::fill(int h, Reader& r, int slot, long i, const TableSettings& s,
     float off_ = 0;
     if (A.crease | A.wet | A.ripple | B.crease | B.wet | B.ripple) {
         const auto by = [&](uint16_t a, uint16_t b) { return (a + (b - a) * f) * (1.f / 65535); };
-        off_ = 16 * by(A.crease, B.crease) + 3.5f * by(A.wet, B.wet) + 2.5f * by(A.ripple, B.ripple) * (1 + float(std::sin(PI2 * double(i) / (WAVE * sr / T.speed))));
+        off_ = 16 * by(A.crease, B.crease) + 3.5f * by(A.wet, B.wet) + 2.5f * by(A.ripple, B.ripple) * (1 + float(s88m::sin(PI2 * double(i) / (WAVE * sr / T.speed))));
     }
     for (int ch = 0; ch < 2; ++ch) {
         const float ox = A.ox[ch] + (B.ox[ch] - A.ox[ch]) * f, rough = A.rough[ch] + (B.rough[ch] - A.rough[ch]) * f + off_;
@@ -478,7 +478,7 @@ void TapeTable::fill(int h, Reader& r, int slot, long i, const TableSettings& s,
     }
     if (A.crease > 6000) { // (a crease clicks as it goes over)
         const long in_ = i - long(A.crease ? cellOf(i) : 0) * tapeCell;
-        if (in_ >= 0 && in_ < 40 && touch(cellOf(i)).crease > 6000) { const float g = touch(cellOf(i)).crease * (0.13f / 65535) * float(std::sin(PI2 * double(in_) / 40) * std::sin(PI2 / 2 * double(in_) / 40)); air_[0] += g; air_[1] += g; }
+        if (in_ >= 0 && in_ < 40 && touch(cellOf(i)).crease > 6000) { const float g = touch(cellOf(i)).crease * (0.13f / 65535) * float(s88m::sin(PI2 * double(in_) / 40) * s88m::sin(PI2 / 2 * double(in_) / 40)); air_[0] += g; air_[1] += g; }
     }
     if (A.dirt > 0.02f) {
         const uint32_t g = hash2(uint32_t(i), T.seed + 911);
@@ -538,7 +538,7 @@ void TapeTable::wear(const TableSettings& s, int slot, long c) {
     TapeCell& p = touch(int(c));
     q.took = 0;
     if (g.kind == TT_MAGNET) {
-        const double x = g.swing * std::sin(PI2 * T.swung[k]);
+        const double x = g.swing * s88m::sin(PI2 * T.swung[k]);
         const float slow = float(19.05 / std::max(1.0, T.speed));
         for (int ch = 0; ch < 2; ++ch) {
             const double y = x + (ch ? -0.3 : 0.3), r2 = std::max(0.04, double(g.dist) * g.dist + y * y); // (the two tracks, 6 mm apart)
@@ -1029,9 +1029,9 @@ void TapeTable::turn(const Ctx& c, const TableSettings& s, float* outL, float* o
             if (T.full && !capturing) {
                 const float *v = q.sh, x = part;
                 on = v[1] + 0.5f * x * (v[2] - v[0] + x * (2 * v[0] - 5 * v[1] + 4 * v[2] - v[3] + x * (3 * (v[1] - v[2]) + v[3] - v[0])));
-                if (whine[0] > 1e-4f && glassy >= 0) { near1 = whine[0] * std::max(0.3f, 1 - float(std::fabs(nearer(s.things[glassy].at - q.at, 1))) * s.path.length / 150); on += near1 * 2.4f * std::sin(PI2 * whineAt); }
-                if (whine[1] > 1e-4f && tinny >= 0) { near2 = whine[1] * std::max(0.3f, 1 - float(std::fabs(nearer(s.things[tinny].at - q.at, 1))) * s.path.length / 150); on += near2 * 2.2f * std::sin(PI2 * T.travel / (WAVE * sr / T.speed)); }
-                if (whine[2] > 1e-4f && chafing >= 0 && chafing < s.path.rubs) { const auto& e = s.path.rub[chafing]; near3 = whine[2] * std::max(0.3f, 1 - float(std::min(std::fabs(nearer(e.at - q.at, 1)), std::fabs(nearer(e.on - q.at, 1)))) * s.path.length / 150); on += near3 * 1.6f * std::sin(PI2 * chafeAt); }
+                if (whine[0] > 1e-4f && glassy >= 0) { near1 = whine[0] * std::max(0.3f, 1 - float(std::fabs(nearer(s.things[glassy].at - q.at, 1))) * s.path.length / 150); on += near1 * 2.4f * s88m::sin(PI2 * whineAt); }
+                if (whine[1] > 1e-4f && tinny >= 0) { near2 = whine[1] * std::max(0.3f, 1 - float(std::fabs(nearer(s.things[tinny].at - q.at, 1))) * s.path.length / 150); on += near2 * 2.2f * s88m::sin(PI2 * T.travel / (WAVE * sr / T.speed)); }
+                if (whine[2] > 1e-4f && chafing >= 0 && chafing < s.path.rubs) { const auto& e = s.path.rub[chafing]; near3 = whine[2] * std::max(0.3f, 1 - float(std::min(std::fabs(nearer(e.at - q.at, 1)), std::fabs(nearer(e.on - q.at, 1)))) * s.path.length / 150); on += near3 * 1.6f * s88m::sin(PI2 * chafeAt); }
             }
             const double u = wrapped(T.pos - q.at * n + on, n);
             stood[h][size_t(i)] = u;
@@ -1072,9 +1072,9 @@ void TapeTable::turn(const Ctx& c, const TableSettings& s, float* outL, float* o
                 } else { q.lp[0] = l; q.lp[1] = rr; }
                 const float blow = m.thump + m.tick;
                 float air_ = blow;
-                if (near1 > 0) air_ = float(air_ + near1 * 0.26f * (std::sin(PI2 * whineAt) + 0.35f * std::sin(2 * PI2 * whineAt)));
-                if (near2 > 0) { const double w = PI2 * T.travel / (WAVE * sr / T.speed); air_ += near2 * 0.036f * float(std::sin(w) + 0.7 * std::sin(2 * w) + 0.4 * std::sin(3 * w)); }
-                if (near3 > 0) air_ = float(air_ + near3 * 0.17f * (std::sin(PI2 * chafeAt) + 0.5f * std::sin(2 * PI2 * chafeAt) + 0.25f * std::sin(3 * PI2 * chafeAt)));
+                if (near1 > 0) air_ = float(air_ + near1 * 0.26f * (s88m::sin(PI2 * whineAt) + 0.35f * s88m::sin(2 * PI2 * whineAt)));
+                if (near2 > 0) { const double w = PI2 * T.travel / (WAVE * sr / T.speed); air_ += near2 * 0.036f * float(s88m::sin(w) + 0.7 * s88m::sin(2 * w) + 0.4 * s88m::sin(3 * w)); }
+                if (near3 > 0) air_ = float(air_ + near3 * 0.17f * (s88m::sin(PI2 * chafeAt) + 0.5f * s88m::sin(2 * PI2 * chafeAt) + 0.25f * s88m::sin(3 * PI2 * chafeAt)));
                 l += air_; rr += air_;
             }
             q.moves += ((q.fade > 0 ? 1.f : go) - q.moves) * lp5;
@@ -1214,7 +1214,7 @@ void TapeTable::status(TapeStatus& o) const {
     for (int h = 0; h < tapeHeads; ++h) { const auto& w = H[h].works; o.heads[h] = H[h].pk; o.works[h][0] = w.caked(0); o.works[h][1] = w.caked(1); o.works[h][2] = w.away(); o.works[h][3] = w.oscillator(); }
     for (int k = 0; k < tapeThings; ++k) { o.turns[k] = float(T.spun[k]); o.swings[k] = float(T.swung[k]); o.taking[k] = Th[k].took; }
     const TapeMotion& m = T.motion;
-    for (int k = 0; k < tapeThings; ++k) { const auto& q = m.of[k]; const bool ball = std::fabs(q.x) + std::fabs(q.y) > 0; const float v[4] = { ball ? q.x : q.d, ball ? q.y : q.a, q.phase, ball ? std::hypot(q.vx, q.vy) : q.t }; std::copy(v, v + 4, o.moves[k]); o.melt[k] = m.melt[k]; }
+    for (int k = 0; k < tapeThings; ++k) { const auto& q = m.of[k]; const bool ball = std::fabs(q.x) + std::fabs(q.y) > 0; const float v[4] = { ball ? q.x : q.d, ball ? q.y : q.a, q.phase, ball ? s88m::hypot(q.vx, q.vy) : q.t }; std::copy(v, v + 4, o.moves[k]); o.melt[k] = m.melt[k]; }
     for (int k = 0; k < tapeKnocks; ++k) if (m.knock[k].on) { o.knocks[k][0] = float(m.knock[k].at); o.knocks[k][1] = m.knock[k].d; o.knocks[k][2] = m.knock[k].a; }
     for (o.rubN = 0; o.rubN < tapeRubs && Rb[o.rubN].a >= 0; ++o.rubN) { o.rubbing[o.rubN] = Rb[o.rubN].took; o.rubs[o.rubN] = m.chafe[o.rubN].d; }
     for (o.hungN = 0; o.hungN < airs; ++o.hungN) o.sways[o.hungN] = m.sway[o.hungN].d;

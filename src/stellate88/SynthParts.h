@@ -8,6 +8,7 @@
 // Real-time guarantees: zero heap allocation after prepare(), bounded work per sample,
 // deterministic PRNG, finite clamping against blow-ups.
 #pragma once
+#include "Maths.h"
 #include "PlayerNet.h"
 #include "PortNet.h"
 #include <algorithm>
@@ -40,7 +41,7 @@ struct Adsr {
         }
         case Decay: {
             const double d = std::max(0.001, decay);
-            const double k = std::exp(-4.6 / (d * sr));
+            const double k = s88m::exp(-4.6 / (d * sr));
             val = sustain + (val - sustain) * k;
             if (std::fabs(val - sustain) < 1e-4) { val = sustain; st = Sustain; }
             return val;
@@ -48,7 +49,7 @@ struct Adsr {
         case Sustain: return sustain;
         case Release: {
             const double r = std::max(0.002, release);
-            const double k = std::exp(-5.5 / (r * sr));
+            const double k = s88m::exp(-5.5 / (r * sr));
             val *= k;
             if (val < 1e-5) { val = 0; st = Idle; }
             return val;
@@ -118,9 +119,9 @@ struct OscBlep : Exciter {
     double effortNow() override {
         const double e = env.tick();
         if (e <= 0) return 0;
-        if (pEnv > 1e-4 && std::fabs(pitchEnv) > 1e-4) pEnv *= std::exp(-4.6 / (std::max(0.002, pitchDecay) * sr));
+        if (pEnv > 1e-4 && std::fabs(pitchEnv) > 1e-4) pEnv *= s88m::exp(-4.6 / (std::max(0.002, pitchDecay) * sr));
         else pEnv = 0;
-        const double f = std::clamp(hz * std::pow(2.0, (detune / 1200.0) + (pitchEnv * pEnv / 12.0)), 4.0, sr * 0.45);
+        const double f = std::clamp(hz * s88m::pow(2.0, (detune / 1200.0) + (pitchEnv * pEnv / 12.0)), 4.0, sr * 0.45);
         const double dt = f / sr;
         ph += dt;
         if (ph >= 1.0) ph -= 1.0;
@@ -142,7 +143,7 @@ struct OscBlep : Exciter {
             triState = dt * 4.0 * sqv + (1.0 - dt * 0.25) * triState;
             y = std::clamp(triState, -1.5, 1.5);
         } else { // Sine
-            y = std::sin(2.0 * PI * ph);
+            y = s88m::sin(2.0 * PI * ph);
         }
         return y * e * level * drive;
     }
@@ -199,7 +200,7 @@ struct OscSupersaw : Exciter {
         double sum = 0;
         const double sideG = mix / 6.0;
         for (int i = 0; i < N; ++i) {
-            const double f = std::clamp(hz * std::pow(2.0, (OFF[i] * detune) / 1200.0), 4.0, sr * 0.45);
+            const double f = std::clamp(hz * s88m::pow(2.0, (OFF[i] * detune) / 1200.0), 4.0, sr * 0.45);
             const double dt = f / sr;
             ph[i] += dt; if (ph[i] >= 1.0) ph[i] -= 1.0;
             const double saw = 2.0 * ph[i] - 1.0 - polyBlep(ph[i], dt);
@@ -249,15 +250,15 @@ struct OscFm : Exciter {
     double effortNow() override {
         const double e = env.tick();
         if (e <= 0) return 0;
-        const double k = std::exp(-4.6 / (std::max(0.003, indexDecay) * sr));
+        const double k = s88m::exp(-4.6 / (std::max(0.003, indexDecay) * sr));
         mEnv = indexSus + (mEnv - indexSus) * k;
-        const double fc = std::clamp(hz * std::pow(2.0, detune / 1200.0), 4.0, sr * 0.45);
+        const double fc = std::clamp(hz * s88m::pow(2.0, detune / 1200.0), 4.0, sr * 0.45);
         const double fm = std::clamp(fc * ratio, 1.0, sr * 0.45);
         phM += fm / sr; if (phM >= 1.0) phM -= 1.0;
-        const double mod = std::sin(2.0 * PI * phM + feedback * 2.5 * lastM);
+        const double mod = s88m::sin(2.0 * PI * phM + feedback * 2.5 * lastM);
         lastM = mod;
         phC += fc / sr; if (phC >= 1.0) phC -= 1.0;
-        const double y = std::sin(2.0 * PI * phC + index * mEnv * drive * mod);
+        const double y = s88m::sin(2.0 * PI * phC + index * mEnv * drive * mod);
         return y * e * level * drive;
     }
     double solve(const Drive&) override { return effortNow(); }
@@ -336,9 +337,9 @@ struct OscNoise : Exciter {
             x = s * (1.0 / 6.0) + 0.15 * w;
         }
         // Tone lowpass + highpass
-        const double lpA = 1.0 - std::exp(-2.0 * PI * std::clamp(tone, 60.0, sr * 0.44) / sr);
+        const double lpA = 1.0 - s88m::exp(-2.0 * PI * std::clamp(tone, 60.0, sr * 0.44) / sr);
         lpZ += lpA * (x - lpZ);
-        const double hpR = std::exp(-2.0 * PI * std::clamp(hp, 10.0, sr * 0.4) / sr);
+        const double hpR = s88m::exp(-2.0 * PI * std::clamp(hp, 10.0, sr * 0.4) / sr);
         hpZ = hpR * (hpZ + lpZ - hpX);
         hpX = lpZ;
         return hpZ * e * level * drive;
@@ -523,7 +524,7 @@ struct DdspExciter : Exciter {
             addRng ^= addRng << 13; addRng ^= addRng >> 17; addRng ^= addRng << 5;
             return float(int32_t(addRng)) * (1.f / 2147483648.f);
         };
-        const double sag = (pr <= 2) ? (1.0 - 0.016 * dCtrl * std::exp(-age / 0.09)) : 1.0;
+        const double sag = (pr <= 2) ? (1.0 - 0.016 * dCtrl * s88m::exp(-age / 0.09)) : 1.0;
         const double f0 = hz * sag;
         double sum = 0.0;
 
@@ -539,10 +540,10 @@ struct DdspExciter : Exciter {
                 if (addPh[r] >= 1.0) addPh[r] -= 1.0;
                 const double g = (r == 1) ? 0.95 : (r == 0 ? (0.35 + 0.5 * reg) : std::clamp((reg - 0.08 * r) * 1.1, 0.0, 0.85));
                 const double ph = 6.283185307179586 * addPh[r] + extPm * 0.9;
-                const double w = (r == 2) ? std::sin(ph) : (std::sin(ph) + 0.24 * std::sin(ph * 2.0));
+                const double w = (r == 2) ? s88m::sin(ph) : (s88m::sin(ph) + 0.24 * s88m::sin(ph * 2.0));
                 sum += w * g;
             }
-            const double chiff = double(rnd()) * std::exp(-age / 0.030) * (0.12 + 0.42 * stCtrl);
+            const double chiff = double(rnd()) * s88m::exp(-age / 0.030) * (0.12 + 0.42 * stCtrl);
             sum = sum * 0.26 + chiff * 0.28;
         } else if (pr <= 6) {
             // Tonewheel / Transistor Combo Organ (9 drawbars + harmonic percussion + key click)
@@ -560,13 +561,13 @@ struct DdspExciter : Exciter {
                 addPh[d] += fd * invSr;
                 if (addPh[d] >= 1.0) addPh[d] -= 1.0;
                 const double g = PRES[pidx][d] * (d < 3 ? 1.0 : (0.25 + 1.15 * mCtrl));
-                sum += std::sin(6.283185307179586 * addPh[d] + extPm * 0.9) * g;
+                sum += s88m::sin(6.283185307179586 * addPh[d] + extPm * 0.9) * g;
             }
-            const double perc = std::sin(6.283185307179586 * addPh[3]) * std::exp(-age / 0.18) * (0.15 + 0.65 * stCtrl) * 0.45;
-            const double click = double(rnd()) * std::exp(-age / 0.0022) * (0.06 + 0.25 * stCtrl);
+            const double perc = s88m::sin(6.283185307179586 * addPh[3]) * s88m::exp(-age / 0.18) * (0.15 + 0.65 * stCtrl) * 0.45;
+            const double click = double(rnd()) * s88m::exp(-age / 0.0022) * (0.06 + 0.25 * stCtrl);
             sum = sum * 0.22 + perc + click;
             const double drv = 1.0 + dCtrl * 3.0;
-            sum = std::tanh(sum * drv) / std::tanh(drv);
+            sum = s88m::tanh(sum * drv) / s88m::tanh(drv);
         } else {
             // 32-Harmonic Spectral Additive (7=Harmonic Draw, 8=Odd/Even Morph, 9=Inharmonic Bell Stretch)
             const double stretch = (pr == 9) ? (0.002 + 0.014 * uCtrl) : (0.002 * uCtrl);
@@ -577,18 +578,18 @@ struct DdspExciter : Exciter {
                 if (fh >= sr * 0.44) break;
                 addPh[h] += fh * invSr;
                 if (addPh[h] >= 1.0) addPh[h] -= 1.0;
-                double w = 1.0 / std::pow(hk, tilt);
+                double w = 1.0 / s88m::pow(hk, tilt);
                 if (pr == 8) w *= ((h & 1) == 0 ? (1.0 - 0.65 * mCtrl) : (0.2 + 0.8 * mCtrl));
-                if (pr == 9) w *= std::exp(-age * (0.4 + 0.18 * hk * (1.0 - mCtrl)));
-                sum += std::sin(6.283185307179586 * addPh[h] + extPm * 0.5) * w;
+                if (pr == 9) w *= s88m::exp(-age * (0.4 + 0.18 * hk * (1.0 - mCtrl)));
+                sum += s88m::sin(6.283185307179586 * addPh[h] + extPm * 0.5) * w;
             }
             sum *= 0.42 * (0.65 + 0.45 * (1.0 + dCtrl * 0.5));
-            if (dCtrl > 0.02) sum = std::tanh(sum * (1.0 + dCtrl * 1.8)) / std::tanh(1.0 + dCtrl * 1.8);
+            if (dCtrl > 0.02) sum = s88m::tanh(sum * (1.0 + dCtrl * 1.8)) / s88m::tanh(1.0 + dCtrl * 1.8);
         }
         // Rotary / Chamber shimmer
         addLfoPh += (pr <= 2 ? 0.8 : (1.1 + 5.2 * spCtrl)) * invSr;
         if (addLfoPh >= 1.0) addLfoPh -= 1.0;
-        const double mod = 1.0 + spCtrl * 0.20 * std::sin(6.283185307179586 * addLfoPh);
+        const double mod = 1.0 + spCtrl * 0.20 * s88m::sin(6.283185307179586 * addLfoPh);
         // Swell box brightness scaling on organs
         const double swell = (pr <= 6) ? (0.45 + 0.65 * brCtrl) : 1.0;
         return std::isfinite(sum) ? sum * mod * swell : 0.0;
@@ -602,7 +603,7 @@ struct DdspExciter : Exciter {
         if (cubePh >= 1.0) cubePh -= std::floor(cubePh);
         double ph = cubePh + extPm * 0.28;
         ph -= std::floor(ph);
-        const double envSweep = stCtrl * std::exp(-age / 0.18);
+        const double envSweep = stCtrl * s88m::exp(-age / 0.18);
         const double x = std::clamp(mCtrl + envSweep * 0.45, 0.0, 1.0);
         const double y = std::clamp(dCtrl + envSweep * 0.30, 0.0, 1.0);
         const double z = std::clamp(uCtrl, 0.0, 1.0);
@@ -669,12 +670,12 @@ struct DdspExciter : Exciter {
         x[4] = ageNorm; x[5] = held ? 1.f : 0.f;
         x[6] = float(bright); x[7] = float(breath); x[8] = float(warmth); x[9] = float(vibrato);
         if (famM && m->inDim == 14) {
-            x[10] = float(std::sin(a1)); x[11] = float(std::cos(a1));
-            x[12] = float(std::sin(a2)); x[13] = float(std::cos(a2));
+            x[10] = float(s88m::sin(a1)); x[11] = float(s88m::cos(a1));
+            x[12] = float(s88m::sin(a2)); x[13] = float(s88m::cos(a2));
         } else if (m->inDim >= 30) {
             x[10 + fam] = 1.f;
-            x[26] = float(std::sin(a1)); x[27] = float(std::cos(a1));
-            x[28] = float(std::sin(a2)); x[29] = float(std::cos(a2));
+            x[26] = float(s88m::sin(a1)); x[27] = float(s88m::cos(a1));
+            x[28] = float(s88m::sin(a2)); x[29] = float(s88m::cos(a2));
         }
         rn.step(*m, x);
         for (int i = 0; i < 28; ++i) outY[i] = rn.y[i];
@@ -686,7 +687,7 @@ struct DdspExciter : Exciter {
         const int idB = physIdFor(coreB, morphTarget);
         if (idA >= 0 && idB >= 0) return; // pure dual physical models — skip DDSP frame synthesis
 
-        const float midiNorm = float(std::clamp((69.0 + 12.0 * std::log2(std::max(20.0, hz) / 440.0) - 24.0) / 72.0, 0.0, 1.0));
+        const float midiNorm = float(std::clamp((69.0 + 12.0 * s88m::log2(std::max(20.0, hz) / 440.0) - 24.0) / 72.0, 0.0, 1.0));
         const float ageNorm = float(std::min(1.0, age / 1.5));
         int progA = std::clamp(int(std::lround(program)), 0, 127);
         int progB = std::clamp(int(std::lround(morphTarget)), 0, 127);
@@ -728,12 +729,12 @@ struct DdspExciter : Exciter {
         const float dnaRing = mixF(dA.singerRing, dB.singerRing);
 
         pnet::DdspParams p;
-        const double vibRate = 5.15 + 0.35 * std::sin(2.0 * PI * 0.43 * age);
+        const double vibRate = 5.15 + 0.35 * s88m::sin(2.0 * PI * 0.43 * age);
         const double vib = vibrato > 0.01 && age > 0.15
-            ? std::sin(2.0 * PI * vibRate * age) * vibrato * 0.24 * std::min(1.0, (age - 0.15) * 2.6) : 0.0;
+            ? s88m::sin(2.0 * PI * vibRate * age) * vibrato * 0.24 * std::min(1.0, (age - 0.15) * 2.6) : 0.0;
         const bool windOrBow = (famA >= 5 && famA <= 9) || (mFrac > 0.35f && famB >= 5 && famB <= 9);
         const double onsetScoop = (windOrBow && age < 0.085) ? -0.14 * (1.0 - age / 0.085) : 0.0;
-        p.f0 = float(hz * std::pow(2.0, (vib + onsetScoop) / 12.0));
+        p.f0 = float(hz * s88m::pow(2.0, (vib + onsetScoop) / 12.0));
         p.amp = 1.0f;
 
         // Neural9 CoProcessor — 9 Unified Silicon Synthesis Cores (Core A <-> Core B continuous morph)
@@ -846,8 +847,8 @@ struct DdspExciter : Exciter {
                 const float phaseW = wtPos * 0.85f + wtD * 1.4f;
                 for (int b = 0; b < pnet::DDSP_H_BANDS; ++b) {
                     const float fb = float(b) / 15.f;
-                    const float ripple = 11.f * std::sin(fb * (4.5f + wtPos * 1.8f) + phaseW)
-                                       + 6.f * std::cos(fb * (9.f + wtPos * 1.1f) - phaseW * 0.7f);
+                    const float ripple = 11.f * s88m::sin(fb * (4.5f + wtPos * 1.8f) + phaseW)
+                                       + 6.f * s88m::cos(fb * (9.f + wtPos * 1.1f) - phaseW * 0.7f);
                     const float wtDb = std::clamp(-6.f - 14.f * fb + ripple, -52.f, 1.5f);
                     p.hBandDb[b] = p.hBandDb[b] * (1.f - 0.82f * wtWeight) + wtDb * (0.82f * wtWeight);
                 }
@@ -865,7 +866,7 @@ struct DdspExciter : Exciter {
             p.bw[1] = 160.f; p.bw[2] = 260.f;
             p.formantMix = 0.7f;
             p.bodyMix = std::clamp(0.22f + 0.35f * float(warmth), 0.08f, 0.65f);
-            p.noiseAmp = float(breath * (0.25 + 0.6 * std::exp(-age * 10.0)));
+            p.noiseAmp = float(breath * (0.25 + 0.6 * s88m::exp(-age * 10.0)));
             p.noiseHz = float(1800.0 + 4000.0 * bright);
         }
         voice.setFrame(p, snap);
@@ -896,7 +897,7 @@ struct DdspExciter : Exciter {
         const int i0 = std::clamp(int(readPh), 0, v.len - 2);
         const float fr = float(readPh - double(i0));
         const double out = double(v.data[i0] + (v.data[i0 + 1] - v.data[i0]) * fr);
-        const double rootHz = 440.0 * std::pow(2.0, double(v.root - 69) / 12.0);
+        const double rootHz = 440.0 * s88m::pow(2.0, double(v.root - 69) / 12.0);
         const double step = (v.rate / sr) * (hz / std::max(16.0, rootHz));
         ph += rev ? -step : step;
         if (doLoop && le > ls) {
@@ -1055,7 +1056,7 @@ struct DdspExciter : Exciter {
             if (idB >= 0) {
                 const bool doneB = !physB || !br.done || br.done(*physB);
                 double o = (!doneB && br.tick) ? double(br.tick(*physB)) * physGain(idB) * level : 0.0;
-                if (std::fabs(pmF) > 1e-4f) o = std::sin(o * 1.4 + double(pmF) * 0.85) * 0.92;
+                if (std::fabs(pmF) > 1e-4f) o = s88m::sin(o * 1.4 + double(pmF) * 0.85) * 0.92;
                 if (hasExtE) o += double(excF) * 0.35 * level;
                 return o;
             }
@@ -1066,7 +1067,7 @@ struct DdspExciter : Exciter {
             if (idA >= 0) {
                 const bool doneA = !physA || !br.done || br.done(*physA);
                 double o = (!doneA && br.tick) ? double(br.tick(*physA)) * physGain(idA) * level : 0.0;
-                if (std::fabs(pmF) > 1e-4f) o = std::sin(o * 1.4 + double(pmF) * 0.85) * 0.92;
+                if (std::fabs(pmF) > 1e-4f) o = s88m::sin(o * 1.4 + double(pmF) * 0.85) * 0.92;
                 if (hasExtE) o += double(excF) * 0.35 * level;
                 return o;
             }
@@ -1081,7 +1082,7 @@ struct DdspExciter : Exciter {
             const double sA = (!doneA && br.tick) ? double(br.tick(*physA)) * physGain(idA) : 0.0;
             const double sB = (!doneB && br.tick) ? double(br.tick(*physB)) * physGain(idB) : 0.0;
             double o = ((1.0 - mFrac) * sA + mFrac * sB) * level;
-            if (std::fabs(pmF) > 1e-4f) o = std::sin(o * 1.35 + double(pmF) * 0.85) * 0.90;
+            if (std::fabs(pmF) > 1e-4f) o = s88m::sin(o * 1.35 + double(pmF) * 0.85) * 0.90;
             if (hasExtE) o += double(excF) * 0.35 * level;
             return o;
         }
@@ -1176,15 +1177,15 @@ struct PlayerExciter : Exciter {
     void stepControl() {
         const int r = std::clamp(int(std::lround(role)), 0, 3);
         const pnet::Model* m = pnet::registry().get(pnet::Role(r));
-        const float midiN = float(std::clamp((69.0 + 12.0 * std::log2(std::max(20.0, hz) / 440.0) - 24.0) / 72.0, 0.0, 1.0));
+        const float midiN = float(std::clamp((69.0 + 12.0 * s88m::log2(std::max(20.0, hz) / 440.0) - 24.0) / 72.0, 0.0, 1.0));
         if (m && m->loaded && m->inDim >= 8 && m->outDim >= 6) {
             float x[pnet::MAX_IN] = {};
             x[0] = midiN; x[1] = float(drive * pressure); x[2] = float(std::min(1.0, age / 1.0));
             x[3] = held ? 1.f : 0.f; x[4] = float(embouchure); x[5] = float(vibrato);
-            x[6] = float(std::exp(-age * 18.0)); x[7] = float(pressure);
+            x[6] = float(s88m::exp(-age * 18.0)); x[7] = float(pressure);
             runner.step(*m, x);
             curAmp = std::clamp(double(runner.y[0]), 0.1, 1.5);
-            curPitch = std::pow(2.0, double(runner.y[1]) / 12.0);
+            curPitch = s88m::pow(2.0, double(runner.y[1]) / 12.0);
             curBright = std::clamp(double(runner.y[2]), 0.05, 1.0);
             curAir = std::clamp(double(runner.y[3]), 0.0, 0.6);
         } else {
@@ -1202,13 +1203,13 @@ struct PlayerExciter : Exciter {
         if (e <= 0) return 0;
         if (++frameCount >= frameLen) { frameCount = 0; stepControl(); }
         age += 1.0 / sr;
-        const double vib = std::sin(2.0 * PI * 5.2 * age) * vibrato * 0.2 * std::min(1.0, age * 2.5);
-        const double f = std::clamp(hz * curPitch * std::pow(2.0, vib / 12.0), 16.0, sr * 0.44);
+        const double vib = s88m::sin(2.0 * PI * 5.2 * age) * vibrato * 0.2 * std::min(1.0, age * 2.5);
+        const double f = std::clamp(hz * curPitch * s88m::pow(2.0, vib / 12.0), 16.0, sr * 0.44);
         const double dt = f / sr;
         ph += dt; if (ph >= 1.0) ph -= 1.0;
         // Blend rich asymmetric reed/lip pulse with sinusoidal fundamental + expressive breath noise
         const double saw = 2.0 * ph - 1.0 - polyBlep(ph, dt);
-        const double sinv = std::sin(2.0 * PI * ph);
+        const double sinv = s88m::sin(2.0 * PI * ph);
         rng = rng * 1664525u + 1013904223u;
         const double nz = double(int32_t(rng)) * (1.0 / 2147483648.0);
         const double sig = (1.0 - curBright) * sinv + curBright * saw + curAir * nz;
@@ -1249,17 +1250,17 @@ struct LadderFilter : Radiator {
     void prepare(double r) override { sr = r > 1000 ? r : 48000; s[0] = s[1] = s[2] = s[3] = 0; fEnv = 0; subCnt = 0; lastCut = -1; }
     void noteOn(double f, double v) override {
         hz = std::clamp(f, 20.0, 12000.0); vel = std::clamp(v, 0.0, 1.5); fEnv = 1.0;
-        envMul = std::exp(-4.6 * 16.0 / (std::max(0.003, envDecay) * sr));
-        kt = std::pow(hz / 261.63, keyTrack); lastHz = hz; lastKt = keyTrack; lastCut = -1; subCnt = 16;
+        envMul = s88m::exp(-4.6 * 16.0 / (std::max(0.003, envDecay) * sr));
+        kt = s88m::pow(hz / 261.63, keyTrack); lastHz = hz; lastKt = keyTrack; lastCut = -1; subCnt = 16;
     }
     double run(double in) override {
         if (++subCnt >= 16 || lastCut < 0) {
             subCnt = 0;
             if (fEnv > 1e-4) fEnv *= envMul; else fEnv = 0;
-            if (hz != lastHz || keyTrack != lastKt) { kt = std::pow(hz / 261.63, keyTrack); lastHz = hz; lastKt = keyTrack; lastCut = -1; }
+            if (hz != lastHz || keyTrack != lastKt) { kt = s88m::pow(hz / 261.63, keyTrack); lastHz = hz; lastKt = keyTrack; lastCut = -1; }
             if (fEnv > 1e-4 || cutoff != lastCut || res != lastRes) {
                 lastCut = cutoff; lastRes = res;
-                const double fc = std::clamp(cutoff * kt * (fEnv > 1e-4 ? std::pow(2.0, envAmt * fEnv * (0.4 + 0.6 * vel)) : 1.0), 24.0, sr * 0.42);
+                const double fc = std::clamp(cutoff * kt * (fEnv > 1e-4 ? s88m::pow(2.0, envAmt * fEnv * (0.4 + 0.6 * vel)) : 1.0), 24.0, sr * 0.42);
                 const double g = fastTan(PI * fc / sr);
                 inv1g = 1.0 / (1.0 + g);
                 G = g * inv1g;
@@ -1303,8 +1304,8 @@ struct SvfFilter : Radiator {
     void prepare(double r) override { sr = r > 1000 ? r : 48000; ic1 = ic2 = 0; fEnv = 0; subCnt = 0; lastCut = -1; }
     void noteOn(double f, double v) override {
         hz = std::clamp(f, 20.0, 12000.0); vel = std::clamp(v, 0.0, 1.5); fEnv = 1.0;
-        envMul = std::exp(-4.6 * 16.0 / (std::max(0.003, envDecay) * sr));
-        kt = std::pow(hz / 261.63, keyTrack); lastHz = hz; lastKt = keyTrack; lastCut = -1; subCnt = 16;
+        envMul = s88m::exp(-4.6 * 16.0 / (std::max(0.003, envDecay) * sr));
+        kt = s88m::pow(hz / 261.63, keyTrack); lastHz = hz; lastKt = keyTrack; lastCut = -1; subCnt = 16;
     }
     double run(double in) override {
         const int m = std::clamp(int(std::lround(mode)), 0, 3);
@@ -1313,10 +1314,10 @@ struct SvfFilter : Radiator {
         if (++subCnt >= 16 || lastCut < 0) {
             subCnt = 0;
             if (fEnv > 1e-4) fEnv *= envMul; else fEnv = 0;
-            if (hz != lastHz || keyTrack != lastKt) { kt = std::pow(hz / 261.63, keyTrack); lastHz = hz; lastKt = keyTrack; lastCut = -1; }
+            if (hz != lastHz || keyTrack != lastKt) { kt = s88m::pow(hz / 261.63, keyTrack); lastHz = hz; lastKt = keyTrack; lastCut = -1; }
             if (fEnv > 1e-4 || cutoff != lastCut || res != lastRes) {
                 lastCut = cutoff; lastRes = res;
-                const double fc = std::clamp(cutoff * kt * (fEnv > 1e-4 ? std::pow(2.0, envAmt * fEnv * (0.4 + 0.6 * vel)) : 1.0), 24.0, sr * 0.44);
+                const double fc = std::clamp(cutoff * kt * (fEnv > 1e-4 ? s88m::pow(2.0, envAmt * fEnv * (0.4 + 0.6 * vel)) : 1.0), 24.0, sr * 0.44);
                 const double g = LadderFilter::fastTan(PI * fc / sr);
                 k = 2.0 - 1.92 * std::clamp(res, 0.0, 0.98);
                 a1 = 1.0 / (1.0 + g * (g + k));
@@ -1353,9 +1354,9 @@ struct WaveFolder : Radiator {
     double sr = 48000, drive = 2.5, bias = 0.0, mix = 0.8, tone = 9000, lpZ = 0;
     void prepare(double r) override { sr = r > 1000 ? r : 48000; lpZ = 0; }
     double run(double in) override {
-        const double folded = std::sin((in * drive + bias) * (PI * 0.5));
+        const double folded = s88m::sin((in * drive + bias) * (PI * 0.5));
         const double y = in * (1.0 - mix) + folded * mix;
-        const double a = 1.0 - std::exp(-2.0 * PI * std::clamp(tone, 150.0, sr * 0.44) / sr);
+        const double a = 1.0 - s88m::exp(-2.0 * PI * std::clamp(tone, 150.0, sr * 0.44) / sr);
         lpZ += a * (y - lpZ);
         return lpZ;
     }

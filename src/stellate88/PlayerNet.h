@@ -1149,7 +1149,7 @@ struct DdspVoice {
                             peak += weights[fi] / (1.f + df * df);
                         }
                         const float hfTame = fh > 3800.f ? 1.f / (1.f + (fh - 3800.f) / 3000.f) : 1.f;
-                        const float vocalEnv = std::min(2.4f, std::pow(peak, 0.55f)) * hfTame;
+                        const float vocalEnv = std::min(2.4f, s88m::pow(peak, 0.55f)) * hfTame;
                         w *= (1.f - fOver) + fOver * vocalEnv;
                     }
                     if (sRing > 0.01f) {

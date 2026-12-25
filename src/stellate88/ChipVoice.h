@@ -2,6 +2,7 @@
 // one sample of a chip voice. Synth.cpp calls these from its control blocks and its samples; a patch without a chip never
 // reaches them. Internal to the engine.
 #pragma once
+#include "Maths.h"
 #include "Chip.h"
 #include "Model.h"
 #include <algorithm>
@@ -124,7 +125,7 @@ inline void chipBlock(ChipState& c, const ChipPatch& P, const std::array<Op, num
             const int shape = c.duty >= 0 ? c.duty : P.buzz; // (DUTY picks the buzzer's shape)
             c.dIdx[k] = shape;
             c.einc[k] = chipQuantHz(opHz[k] * double(P.ratio), P.clock, cv, true) / sr;
-            c.sinc[k] = chipQuantHz(opHz[k] * std::pow(2.0, double(P.semi) / 12), P.clock, CV_PULSE) / sr;
+            c.sinc[k] = chipQuantHz(opHz[k] * s88m::pow(2.0, double(P.semi) / 12), P.clock, CV_PULSE) / sr;
             const float g = P.sq / 100;
             const float lev = chipv::repeats(shape) || c.eph[k] < 1 ? chipv::meanVol() : (shape == BZ_DOWNHIGH || shape == BZ_UPHIGH ? 1.f : 0.f);
             c.center[k] = lev * (1 - 0.5f * g);

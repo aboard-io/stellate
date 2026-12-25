@@ -1,6 +1,7 @@
 // Closed-loop optical prints and records. Defects have an address on the
 // surface, while grain and contact noise change with each generation.
 #pragma once
+#include "Maths.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -91,7 +92,7 @@ public:
         // The spindle can be off centre. Bring the stylus home at the splice
         // when the recording cuts across a partial revolution.
         const double ramp = std::min(1., double(std::min(frame,len-1-frame))/std::max(1.,tick*32));
-        const double pos = double(frame) + ramp * drift * std::sin(phase*6.283185307179586);
+        const double pos = double(frame) + ramp * drift * s88m::sin(phase*6.283185307179586);
         auto read = [&](double p) {
             const long i = long(std::floor(p)), a = surface::wrap(i,len);
             const double x = data[2*a+ch], y = data[2*(a+1==len ? 0 : a+1)+ch];

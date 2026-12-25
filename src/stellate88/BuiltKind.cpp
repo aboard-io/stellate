@@ -1,6 +1,7 @@
 // BUILT (Built.h; docs/INSTRUMENT.md 11): the modelled instrument as an operator kind. The descriptions checked and
 // priced, the library, the pools, and the kind's three functions over a pooled voice.
 #define S88_BUILT_LIB_TEXT
+#include "Maths.h"
 #include "Built.h"
 #include "Performer.h"
 #include "Struck.h"
@@ -57,7 +58,7 @@ const kind::Model* physModelOf(int id) {
     return (id >= 0 && id < 19) ? MODELS[id] : nullptr;
 }
 void fillPhysCtl(const port::PhysParams& pp, Op& op, kind::Ctl& c, int n) {
-    const int note = std::clamp(int(std::lround(69.0 + 12.0 * std::log2(std::max(pp.hz, 20.0) / 440.0))), 21, 108);
+    const int note = std::clamp(int(std::lround(69.0 + 12.0 * s88m::log2(std::max(pp.hz, 20.0) / 440.0))), 21, 108);
     op = Op {};
     c = kind::Ctl {};
     c.op = &op;
@@ -432,8 +433,8 @@ void begin(St& S, const Ctl& c, bool fresh) {
     // the voice is played at its key's own pitch, as the tuning pass played it (a jet near the edge of a register
     // answers a hair's difference with another note); what the engine asks besides, a bend or a tuning, is the rate
     S.hz0 = c.hz < 8 ? 8 : c.hz > 8000 ? 8000 : c.hz;
-    const double key = std::round(69 + 12 * std::log2(S.hz0 / 440)), at = 440 * std::pow(2.0, (key - 69) / 12);
-    if (std::fabs(1200 * std::log2(S.hz0 / at)) < 20) S.hz0 = at;
+    const double key = std::round(69 + 12 * s88m::log2(S.hz0 / 440)), at = 440 * s88m::pow(2.0, (key - 69) / 12);
+    if (std::fabs(1200 * s88m::log2(S.hz0 / at)) < 20) S.hz0 = at;
     S.ratio = c.hz / S.hz0; S.ph = 0; S.o0 = S.o1 = 0;
     applyEnv(v, c);
     // More jet pressure alone can reduce output near the register break.

@@ -18,7 +18,7 @@ kit Hand drum kit, model	248c91c53d9de5e3
 kit Hand drum kit, sampled	70af4bffceb41f77
 kit Hard club machine kit	1feb6b960f3dfd7e
 kit Init kit	2ffc7e1685bea087
-kit Jazz kit, model	d9d582252e2dfddf
+kit Jazz kit, model	ec6a0b24957a354b
 kit Jazz kit, sampled	5c7c9990c5dfc9eb
 kit Lo-fi kit, sampled	234f02a2b7b0a823
 kit Long boom machine kit	0aa3e1f9ba6835f3
@@ -68,7 +68,7 @@ patch Boom sub bass	39e3833c5aae9b67
 patch Bowed bar, built	2b263fe46eeb46f3
 patch Bowed glass, sampled	22b73dc800608c67
 patch Bowed metal, sampled	88ed3a513afd565b
-patch Bowed plate, built	b5eb98b36a1b4e3f
+patch Bowed plate, built	23e3a29a4a0911e7
 patch Brake squeal	fee8bd16137a71bf
 patch Brass section, model	5fc50c4e34f0f725
 patch Brass section, sampled	cc6fb8d0d317a4f7
@@ -78,12 +78,12 @@ patch Breath into saw	f2b3732a758a1b9b
 patch Bright FM decay	8c719d03fc1b4acb
 patch Buzzing vowel, synth	0d17af51b664c36b
 patch Caged lead	1d0ea935287d6c27
-patch Cantor, sung	44d55dde89c2d673
+patch Cantor, sung	7594d351960ca05b
 patch Celesta, model	1000a5b194608423
 patch Celesta, sampled	1c2541aefe025794
 patch Cello, model	0115e9fc5b293d55
 patch Cello, sampled	c38281fe04b00a57
-patch Chant and organ drone	411687ae783cb674
+patch Chant and organ drone	7ab561a0131b0578
 patch Chant in a piano	9793e6e8fa9a35da
 patch Chanting crowd	790d0b3a6e162419
 patch Chaos drone	d3cda82577403ec3
@@ -273,7 +273,7 @@ patch Plucked string, built	b0b5188db50b1d53
 patch Plucked string, synth	887ab92e87db3934
 patch Poly brass	f5e33f6e4752dc0d
 patch Poly synth	07bbf69c0ed0b69c
-patch Prepared piano, built	4c1203a1ccaa9e57
+patch Prepared piano, built	85dad71b1bb14a53
 patch Press hit	5510bb4cc8ec8417
 patch Press in a throat	7c52493e0d21b263
 patch Pulsar vowels	6a1223412d4ec85b
@@ -303,7 +303,7 @@ patch Rolling boulder	4517e6c514b0e48f
 patch Rubber acid bass	23d1d89c13988d37
 patch Saw lead	32e2b3d413ce549a
 patch Scanned string	a97cd5f152d0950b
-patch Schola, sung	18865ee77cd9b630
+patch Schola, sung	2423fc0d45221a0c
 patch Scooped alto, sampled	ad6f2ca8f00fa4f7
 patch Scooped tenor, sampled	632b790349845a43
 patch Scraped rail	f40844ae1448927f
@@ -335,7 +335,7 @@ patch Soprano sax, model	3ce3a560fd38538b
 patch Soprano, sung	6430a820ac2ac183
 patch Space choir pad, sampled	bed7ea8d4773b60b
 patch Space drip, 6-op	420c55112c7bd227
-patch Speech synth, spoken	c3f3e6ee114a5d67
+patch Speech synth, spoken	f3765b968ddf4d4b
 patch Square bass	9a5c9064d7ce193b
 patch Square lead	a60fc7802d1519eb
 patch Squelch acid bass	98a54d1095246ddf
@@ -369,10 +369,10 @@ patch Synth bass, sampled	c4383776c09bb037
 patch Synth brass, sampled	2ea7cf38a51272eb
 patch Synth pluck	f116ffac6f24d168
 patch Synth strings, sampled	1db58ccc17a1c1b4
-patch Talking bass	8d5dc12d3cc45a67
+patch Talking bass	0465865f76c63387
 patch Tangent string, built	c89f882e02dac13f
 patch Tanpura, synth	6000ab73c22c04af
-patch Tenor duet, sung	6ef3f5f247cbe3e5
+patch Tenor duet, sung	51cd70e3a6497a54
 patch Tenor sax, model	ef3f27472a3f0957
 patch Tenor sax, sampled	657cccd31142ce8f
 patch Throat bass	a39ae9983e661b77
@@ -413,7 +413,7 @@ patch Violin, model	b170f9f1967bc802
 patch Violin, sampled	1c1f802c59dab2a7
 patch Vocoder voice	0f24f38c94ad258e
 patch Vowel pad	56f377ebf7f7e4e8
-patch Vowel sweep	d81f16b5bbc18387
+patch Vowel sweep	74c6efb1dd60187e
 patch Wah guitar, sampled	65181d22e9dfa69f
 patch Warm pad, sampled	e4beb6f1d046dc03
 patch Wave sequence	edb02ccaa8624e13

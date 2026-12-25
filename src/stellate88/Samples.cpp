@@ -331,7 +331,7 @@ int Bank::addSample(const float* src, size_t n, double rate, const std::string& 
                 const double d = double(k) - p, w = d / half;
                 if (std::fabs(w) >= 1) continue;
                 const double x = 3.14159265358979323846 * d * cut;
-                const double h = (std::fabs(x) < 1e-9 ? 1 : std::sin(x) / x) * (0.42 + 0.5 * std::cos(3.14159265358979323846 * w) + 0.08 * std::cos(2 * 3.14159265358979323846 * w));
+                const double h = (std::fabs(x) < 1e-9 ? 1 : s88m::sin(x) / x) * (0.42 + 0.5 * s88m::cos(3.14159265358979323846 * w) + 0.08 * s88m::cos(2 * 3.14159265358979323846 * w));
                 norm += h;
                 if (k >= 0 && k < long(n)) sum += h * src[k];
             }

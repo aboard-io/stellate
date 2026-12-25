@@ -650,6 +650,7 @@ add_executable(s88tempo tests/s88tempo.cpp)
 target_link_libraries(s88tempo PRIVATE s88_engine)
 add_test(NAME s88tempo COMMAND s88tempo WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 add_executable(s88loss tests/s88loss.cpp src/stellate88/Looper.cpp)
+target_link_libraries(s88loss PRIVATE s88_musl_math)
 add_test(NAME s88loss COMMAND s88loss WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 add_executable(s88lossins tests/s88lossins.cpp) # (the Loss Studio's loop inserts)
 target_link_libraries(s88lossins PRIVATE s88_engine)
@@ -793,6 +794,7 @@ add_executable(s88fmrender tools/fm_render.cpp)
 target_link_libraries(s88fmrender PRIVATE s88_engine)
 # THE JOIN (docs/INSTRUMENT.md): every exciter of Port.h on every resonator; fails on NaN, runaway or energy made
 add_executable(porttest tests/port.cpp)
+target_link_libraries(porttest PRIVATE s88_musl_math)
 target_compile_options(porttest PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2 -Wall -Wextra -Wshadow>)
 add_test(NAME port COMMAND porttest WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 # THE JOIN, extended (docs/INSTRUMENT.md 9): the fast path, the vector port, two-sided and three-way joins, moving
@@ -875,7 +877,7 @@ target_link_libraries(circuit_ladder PRIVATE s88_engine)
 # Native West Distributor DSP unit test
 add_executable(s88_west_distributor tests/s88_west_distributor.cpp src/stellate88/Json.cpp)
 target_include_directories(s88_west_distributor PRIVATE ${CMAKE_SOURCE_DIR}/src/stellate88)
-target_link_libraries(s88_west_distributor PRIVATE s88_yyjson)
+target_link_libraries(s88_west_distributor PRIVATE s88_yyjson s88_musl_math)
 add_test(NAME s88_west_distributor COMMAND s88_west_distributor)
 
 # Out-of-process plugin sandbox worker (built even with -DS88_PLUGINS=OFF) & native host test

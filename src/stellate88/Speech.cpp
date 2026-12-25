@@ -714,7 +714,7 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
 }
 
 float Choir::slopeAt(const Singer& s, float sec) const {
-    return s.slopeFrom * float(s88m::exp(-sec / 0.12f)) + driftT * s.slope * SLOPE_S * std::tanh(sec / SLOPE_S);
+    return s.slopeFrom * float(s88m::exp(-sec / 0.12f)) + driftT * s.slope * SLOPE_S * s88m::tanh(sec / SLOPE_S);
 }
 ChoirFrame Choir::eval(const Singer& s, int idx, double t, float shiftNow) const {
     ChoirFrame F;
@@ -2017,7 +2017,7 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
             dp.noiseAmp = 0.f;
         } else {
             const float velK = 0.72f + 0.28f * vel;
-            const float totalAmp = (vp.isPause ? predAmp * 0.15f : std::pow(std::max(0.f, predAmp), 0.90f)) * velK * (v4.version == 5 && !vp.isPause && !vowelish(sgN.kind) && sgN.kind != 'S' && sgN.kind != 'N' ? v4.cal[0] : 1.f);
+            const float totalAmp = (vp.isPause ? predAmp * 0.15f : s88m::pow(std::max(0.f, predAmp), 0.90f)) * velK * (v4.version == 5 && !vp.isPause && !vowelish(sgN.kind) && sgN.kind != 'S' && sgN.kind != 'N' ? v4.cal[0] : 1.f);
             const float voShare = std::sqrt(std::max(0.f, 1.f - predAp * 0.72f)) * vuvGate;
             const float noiseShare = std::sqrt(std::max(0.01f, std::max(predAp, 1.f - vuvGate)));
             // Normalize harmonic+noise split power so total RMS stays matched to totalAmp (exact v4 Python match)
@@ -2107,7 +2107,7 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
             dp.noiseAmp = 0.f;
         } else {
             // Soft power curve lifts quiet vowel/nasal transitions cleanly (lowers dead silence & spiky crest!)
-            const float envShape = std::pow(std::max(0.f, predAmp), 0.88f);
+            const float envShape = s88m::pow(std::max(0.f, predAmp), 0.88f);
             const float voScale = std::sqrt(std::max(0.f, 1.f - predAp * 0.65f)) * vuvGate;
             dp.amp = clampf(envShape * voScale, 0.f, 1.15f) * (0.68f + 0.32f * vel);
             const float nMix = std::sqrt(std::max(0.015f, std::max(predAp * 0.75f, 1.f - vuvGate)));
