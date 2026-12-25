@@ -2235,6 +2235,86 @@
    "icon": "hand"
   },
   {
+   "id": "sound-beating",
+   "name": "BEATS",
+   "path": "spl/studios/theory-sound/sound-beating.spl",
+   "about": "Two tones almost the same, and the slow wave between them",
+   "folder": "theory-sound",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sound-difference",
+   "name": "TONES THE EAR ADDS",
+   "path": "spl/studios/theory-sound/sound-difference.spl",
+   "about": "Two tones make a third one, in an amplifier and in your own ear",
+   "folder": "theory-sound",
+   "icon": "T_FM"
+  },
+  {
+   "id": "sound-glide",
+   "name": "THE ENDLESS GLIDE",
+   "path": "spl/studios/theory-sound/sound-glide.spl",
+   "about": "A tone that rises for ever and gets no higher, and how it is done",
+   "folder": "theory-sound",
+   "icon": "stairs"
+  },
+  {
+   "id": "sound-masking",
+   "name": "ONE SOUND HIDES ANOTHER",
+   "path": "spl/studios/theory-sound/sound-masking.spl",
+   "about": "Beeps behind noise, a tone that goes on where it stops, and room for a tune",
+   "folder": "theory-sound",
+   "icon": "mixSidechain"
+  },
+  {
+   "id": "sound-missing",
+   "name": "THE NOTE THAT IS NOT THERE",
+   "path": "spl/studios/theory-sound/sound-missing.spl",
+   "about": "Take the lowest tone out of a note, and hear it stay",
+   "folder": "theory-sound",
+   "icon": "ear"
+  },
+  {
+   "id": "sound-near",
+   "name": "LOUD AND NEAR",
+   "path": "spl/studios/theory-sound/sound-near.spl",
+   "about": "How much is twice as loud, and what makes a sound go away from you",
+   "folder": "theory-sound",
+   "icon": "speaker"
+  },
+  {
+   "id": "sound-partials",
+   "name": "A TONE AND WHAT IS IN IT",
+   "path": "spl/studios/theory-sound/sound-partials.spl",
+   "about": "Take a tone apart into the eight tones it is made of, and put it together another way",
+   "folder": "theory-sound",
+   "icon": "T_ADD"
+  },
+  {
+   "id": "sound-rough",
+   "name": "ROUGH AND SMOOTH",
+   "path": "spl/studios/theory-sound/sound-rough.spl",
+   "about": "Why some pairs of tones grate and others melt, and why it depends on the sound",
+   "folder": "theory-sound",
+   "icon": "T_SHAPER"
+  },
+  {
+   "id": "sound-sides",
+   "name": "LEFT AND RIGHT BY TIME",
+   "path": "spl/studios/theory-sound/sound-sides.spl",
+   "about": "How two ears place a sound, by loudness and by less than a thousandth of a second",
+   "folder": "theory-sound",
+   "icon": "mixPolarity"
+  },
+  {
+   "id": "sound-streams",
+   "name": "ONE LINE OR TWO",
+   "path": "spl/studios/theory-sound/sound-streams.spl",
+   "about": "When fast notes fall apart into two lines, and one player sounds like two",
+   "folder": "theory-sound",
+   "icon": "clipTrade"
+  },
+  {
    "id": "tonnetz-lattice",
    "name": "TONNETZ LATTICE",
    "path": "spl/studios/tonnetz-lattice.spl",

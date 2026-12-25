@@ -1,0 +1,20 @@
+# @title The endless glide
+# @icon stairs
+# @order 10
+# @about A tone that rises for ever and gets no higher, and how it is done
+use "room"
+use "hear"
+
+let room = {
+  title: "The endless glide", surface: "sound",
+  lesson: [
+    starts(setting("Turn it round", "It rises and never arrives. Make it fall.", "speed", -12, -2, -6, "Down for ever, too. Watch the picture: every tone fades out at one end while another comes in at the other."), "endless", {speed: 6}),
+    starts(comparing("One of them", "Hear all nine tones, then one alone.", [one_way("All nine", {all: 1}), one_way("One alone", {all: 0})], "Alone it only climbs and is gone. Together, an octave apart, they hide each other's coming and going."), "endless", {speed: 12}),
+    starts(setting("Spoil the trick", "Take away the fade at the ends, down to 15% or less.", "bell", 0, 15, 5, "Now you can catch one leaving at the top and one starting at the bottom. The soft ends were the whole secret."), "endless", {speed: 12}),
+    starts(setting("Stand still", "Slow it until it stands still.", "speed", 0, 0, 0, "You could name this note, and not say in which octave it is. A note's name and its height are two things."), "endless", {speed: 5}),
+    starts(comparing("A glide or stairs", "Hear the glide, then twelve stairs up.", [one_way("Glide", {mode: 0}), one_way("Stairs", {mode: 1})], "The thirteenth stair is the first one again. Roger Shepard made the stairs in 1964, and Jean-Claude Risset the glide a few years later."), "endless", {speed: 6}),
+    starts(comparing("Up or down", "Two notes, half an octave apart. Hum each pair, and mark if you go up or down.", [one_way("C, F sharp", {pc: 0}), one_way("E, A sharp", {pc: 4}), one_way("G sharp, D", {pc: 8})], "Both ways are as far, so no answer is wrong. Diana Deutsch found in 1986 that people disagree, and each is sure."), "endless", {mode: 2, pc: 0}),
+    starts(shaping("Your own glide", "Choose how fast it goes and how soft its ends are. Change both.", ["speed", "bell"], 2, "Films and games use it for a danger that keeps growing."), "endless", {speed: 3}),
+    starts(carrying("Add your glide to your song.", "It is an effect on a track with one long note. Lengthen the note, and it goes on."), "endless", {speed: 8})
+  ]
+}

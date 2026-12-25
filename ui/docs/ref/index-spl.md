@@ -59,6 +59,7 @@ This index lists every function, library function, command and block word of SPL
 - [all](functions.md#all), Built-in functions
 - [ALLPASS](words-dsp.md#allpass), Sound program nodes
 - [along](lib-cube-paths.md#along), The cube-paths library
+- [also](lib-hear.md#also), The hear library
 - [also](lib-line.md#also), The line library
 - [also](lib-rules.md#also), The rules library
 - [amp](lib-east.md#amp), The east library
@@ -212,6 +213,7 @@ This index lists every function, library function, command and block word of SPL
 - [bell](lib-euro-models.md#bell), The euro-models library
 - [bell](lib-parts.md#bell), The parts library
 - [bending](lib-changes.md#bending), The changes library
+- [between](lib-hear.md#between), The hear library
 - [between](lib-instrument.md#between), The instrument library
 - [between](lib-room.md#between), The room library
 - [bigknob](lib-room.md#bigknob), The room library
@@ -268,6 +270,7 @@ This index lists every function, library function, command and block word of SPL
 - [caption](lib-neon.md#caption), The neon library
 - [caption](lib-panels.md#caption), The panels library
 - [card](lib-course.md#card), The course library
+- [carrying](lib-hear.md#carrying), The hear library
 - [ceil](functions.md#ceil), Built-in functions
 - [cell.copyNotes](cmd-pattern.md#cell-copynotes), Pattern and note commands
 - [cell.editNotes](cmd-pattern.md#cell-editnotes), Pattern and note commands
@@ -323,6 +326,7 @@ This index lists every function, library function, command and block word of SPL
 - [choice](lib-controls.md#choice), The controls library
 - [choose](lib-rules.md#choose), The rules library
 - [choosing](lib-changes.md#choosing), The changes library
+- [choosing](lib-hear.md#choosing), The hear library
 - [choosing](lib-tune.md#choosing), The tune library
 - [choosing](lib-voicing.md#choosing), The voicing library
 - [chorale](lib-writing.md#chorale), The writing library
@@ -410,6 +414,7 @@ This index lists every function, library function, command and block word of SPL
 - [comp.remove](cmd-audio.md#comp-remove), Audio track commands
 - [comp.set](cmd-audio.md#comp-set), Audio track commands
 - [compact_sections](lib-step-compose.md#compact-sections), The step-compose library
+- [comparing](lib-hear.md#comparing), The hear library
 - [complex](lib-racks.md#complex), The racks library
 - [complex208](lib-west200.md#complex208), The west200 library
 - [complex259](lib-west200.md#complex259), The west200 library
@@ -1137,6 +1142,12 @@ This index lists every function, library function, command and block word of SPL
 - [headline](lib-broadcast.md#headline), The broadcast library
 - [headmoved](lib-room.md#headmoved), The room library
 - [hear](lib-room.md#hear), The room library
+- [hear.add](cmd-hear.md#hear-add), Sound lesson commands
+- [hear.keep](cmd-hear.md#hear-keep), Sound lesson commands
+- [hear.part](cmd-hear.md#hear-part), Sound lesson commands
+- [hear.pick](cmd-hear.md#hear-pick), Sound lesson commands
+- [hear.set](cmd-hear.md#hear-set), Sound lesson commands
+- [hear.tap](cmd-hear.md#hear-tap), Sound lesson commands
 - [hearchoices](lib-room.md#hearchoices), The room library
 - [heard](lib-room.md#heard), The room library
 - [hearing](lib-beat.md#hearing), The beat library
@@ -1498,6 +1509,7 @@ This index lists every function, library function, command and block word of SPL
 - [mark](lib-cube.md#mark), The cube library
 - [marker.add](cmd-arrange.md#marker-add), Arrangement commands
 - [marker.remove](cmd-arrange.md#marker-remove), Arrangement commands
+- [matching](lib-hear.md#matching), The hear library
 - [matrix984](lib-cabinet-control.md#matrix984), The cabinet-control library
 - [matrixrack](lib-matrix.md#matrixrack), The matrix library
 - [max](functions.md#max), Built-in functions
@@ -1512,6 +1524,7 @@ This index lists every function, library function, command and block word of SPL
 - [may_tune](lib-scoring.md#may-tune), The scoring library
 - [may_weigh](lib-scoring.md#may-weigh), The scoring library
 - [measured](lib-scoring.md#measured), The scoring library
+- [measuring](lib-hear.md#measuring), The hear library
 - [melody](lib-music.md#melody), The music library
 - [membrane](lib-parts.md#membrane), The parts library
 - [meter](lib-genres.md#meter), The genres library
@@ -1790,6 +1803,7 @@ This index lists every function, library function, command and block word of SPL
 - [on_note](lib-sdk.md#on-note), The sdk library
 - [on_notes](lib-voicing.md#on-notes), The voicing library
 - [on_section](lib-sdk.md#on-section), The sdk library
+- [one_way](lib-hear.md#one-way), The hear library
 - [oneafter](lib-room.md#oneafter), The room library
 - [onetomany](lib-euro-tools.md#onetomany), The euro-tools library
 - [onpart](lib-room.md#onpart), The room library
@@ -2222,6 +2236,7 @@ This index lists every function, library function, command and block word of SPL
 - [pulse](lib-music.md#pulse), The music library
 - [pulse_wave](lib-cube-frames.md#pulse-wave), The cube-frames library
 - [pulser208](lib-west200-control.md#pulser208), The west200-control library
+- [pulsing](lib-hear.md#pulsing), The hear library
 - [push](functions.md#push), Built-in functions
 - [put_part](lib-parts.md#put-part), The parts library
 
@@ -2522,6 +2537,7 @@ This index lists every function, library function, command and block word of SPL
 - [set_progression](lib-cube-harmony.md#set-progression), The cube-harmony library
 - [setstep](lib-room.md#setstep), The room library
 - [setting](lib-controls.md#setting), The controls library
+- [setting](lib-hear.md#setting), The hear library
 - [SETTING](words-note.md#setting), Note program nodes
 - [SETTING](words-pixel.md#setting), Picture program nodes
 - [settle](lib-broadcast.md#settle), The broadcast library
@@ -2533,6 +2549,7 @@ This index lists every function, library function, command and block word of SPL
 - [shape_env](lib-euro-control.md#shape-env), The euro-control library
 - [shaped](lib-euro.md#shaped), The euro library
 - [shapes](lib-instrument.md#shapes), The instrument library
+- [shaping](lib-hear.md#shaping), The hear library
 - [shaping](lib-line.md#shaping), The line library
 - [SHIFT](words-dsp.md#shift), Sound program nodes
 - [SHIFT](words-note.md#shift), Note program nodes
@@ -2543,6 +2560,7 @@ This index lists every function, library function, command and block word of SPL
 - [shifter285](lib-west200-shapers.md#shifter285), The west200-shapers library
 - [shifting](lib-tune.md#shifting), The tune library
 - [shifting](lib-voicing.md#shifting), The voicing library
+- [showing](lib-hear.md#showing), The hear library
 - [shown](lib-rules.md#shown), The rules library
 - [shows](lib-tune.md#shows), The tune library
 - [sideband](lib-sideband.md#sideband), The sideband library
@@ -2677,6 +2695,7 @@ This index lists every function, library function, command and block word of SPL
 - [start_with](lib-scoring.md#start-with), The scoring library
 - [starting](lib-line.md#starting), The line library
 - [startpart](lib-studio.md#startpart), The studio library
+- [starts](lib-hear.md#starts), The hear library
 - [starts](lib-room.md#starts), The room library
 - [starts](lib-rules.md#starts), The rules library
 - [starts](lib-tune.md#starts), The tune library
@@ -2770,10 +2789,12 @@ This index lists every function, library function, command and block word of SPL
 - [swarm](lib-euro-sources.md#swarm), The euro-sources library
 - [sweep](lib-studios.md#sweep), The studios library
 - [sweep_density](lib-cube-rhythm.md#sweep-density), The cube-rhythm library
+- [sweeping](lib-hear.md#sweeping), The hear library
 - [swing](lib-room.md#swing), The room library
 - [swinging](lib-beat.md#swinging), The beat library
 - [switch4](lib-euro-sequence.md#switch4), The euro-sequence library
 - [switch962](lib-cabinet-control.md#switch962), The cabinet-control library
+- [switching](lib-hear.md#switching), The hear library
 - [swung](lib-room.md#swung), The room library
 - [syllable](lib-birdsong.md#syllable), The birdsong library
 - [synth_face](lib-sdk.md#synth-face), The sdk library
@@ -3433,8 +3454,10 @@ This index lists every function, library function, command and block word of SPL
 - [with_moves](lib-voicing.md#with-moves), The voicing library
 - [with_only](lib-beat.md#with-only), The beat library
 - [with_second](lib-line.md#with-second), The line library
+- [with_tones](lib-hear.md#with-tones), The hear library
 - [with_tune](lib-changes.md#with-tune), The changes library
 - [with_voices](lib-voicing.md#with-voices), The voicing library
+- [with_ways](lib-hear.md#with-ways), The hear library
 - [with_words](lib-beat.md#with-words), The beat library
 - [wood](lib-euro-units.md#wood), The euro-units library
 - [word_of](lib-parts.md#word-of), The parts library

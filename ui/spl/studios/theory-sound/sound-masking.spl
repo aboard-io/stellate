@@ -1,0 +1,20 @@
+# @title One sound hides another
+# @icon mixSidechain
+# @order 5
+# @about Beeps behind noise, a tone that goes on where it stops, and room for a tune
+use "room"
+use "hear"
+
+let room = {
+  title: "One sound hides another", surface: "sound",
+  lesson: [
+    starts(measuring("Something is there", "Turn the noise down until you hear what is behind it.", "noise", "under", -30, 0, -46, "The beeps were there all the time. A sound that another one hides is masked."), "mask", {}),
+    between(starts(setting("Out of its way", "Leave the noise. Move the beeps up until they come out.", "toneHz", 1700, 4000, 2000, "They are no louder than before. Noise hides best what is near it in pitch, and hides more above it than below."), "mask", {tone: -40}), "toneHz", 1000, 4000),
+    starts(setting("Wider noise", "This noise is narrow, and you hear the beeps. Widen it until they are gone.", "wide", 150, 1200, 260, "Only the noise near the tone hides it, about 130 Hz of it here. Harvey Fletcher found this in 1940, and called it the critical band."), "mask", {even: 1, wide: 20, tone: -36, noise: -29}),
+    starts(setting("Mend the tone", "This tone has gaps. Fill them with noise until it seems to go on without a stop.", "noise", -30, -18, -25, "The tone still stops. Your ear takes it that the noise only covers it, as a cough covers a word."), "mask", {gaps: 1, tone: -40, noise: -60}),
+    starts(setting("A hole for the tune", "Chords cover a tune. Make a dip of 8 dB or more in the chords.", "dip", -14, -8, -10, "Nothing got louder, and the tune came forward. People who mix records spend much of the day on this."), "mix", {}),
+    starts(comparing("Or move it", "Hear the tune where it was, and an octave up.", [one_way("Where it was", {up: 0}), one_way("An octave up", {up: 12})], "An octave up it stands clear of the chords and needs no help. That is an arranger's way to do it."), "mix", {}),
+    starts(with_ways(shaping("Your own balance", "Make the tune clear in your own way. Change two things.", ["dip"], 2, "A sound is easy to hear when it has a place of its own."), [one_way("Where it was", {up: 0}), one_way("An octave up", {up: 12}), one_way("An octave down", {up: -12})]), "mix", {}),
+    starts(carrying("Add the chords and the tune to your song.", "When a part is lost, look first for what covers it. Turning it up comes last."), "mix", {dip: -9})
+  ]
+}

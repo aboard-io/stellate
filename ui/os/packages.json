@@ -469,6 +469,7 @@
     "chords-room.js",
     "colour-room.js",
     "chance-room.js",
+    "sound-room.js",
     "dj.js",
     "dnb.js",
     "tape.js",

@@ -1,0 +1,27 @@
+# @title One semitone, four octaves
+# @about The same step beats slowly when low and buzzes when high.
+
+let example = {
+  name: "One semitone, four octaves",
+  kind: "beats and roughness",
+  place: "Everywhere",
+  region: "Everywhere",
+  who: "Anyone with two notes",
+  bpm: 60,
+  parts: [
+    {name: "LOWER", sound: "Glass partials", text: "c2@16 | c3@16 | c4@16 | c5@16"},
+    {name: "A STEP ABOVE", sound: "Glass partials", text: "c#2@16 | c#3@16 | c#4@16 | c#5@16"},
+  ],
+  marks: [
+    {at: 0, len: 16, says: "3.9 beats a second"},
+    {at: 16, len: 16, says: "7.8 a second"},
+    {at: 32, len: 16, says: "15.6 a second: a flutter"},
+    {at: 48, len: 16, says: "31 a second: a buzz"},
+  ],
+  use: "Count the first, and hear how the others stop being countable. An octave up, everything goes twice as fast.",
+  sure: "sources",
+  source: ["Wikipedia: Beat (acoustics)", "The numbers: worked out for A at 440 Hz, equal steps"],
+}
+
+# hear it: this puts it in the song
+theory.use id="sound/everywhere/semitone-beats" thing=example play=true

@@ -1,0 +1,31 @@
+/* The sound lessons (ui/lesson-views-sound.js): the pictures of what sounds. The buttons, sliders and pads are lesson-rhythm.css's */
+.hr-box { width: 100%; max-width: 440px; margin: 0 auto; }
+.hr-pic { display: block; width: 100%; height: auto; border-radius: 14px; background: var(--pl-well); box-shadow: var(--sunk); color: var(--pl-ink); }
+.hr-axis { fill: none; stroke: var(--pl-ink); stroke-width: 1.5; opacity: .55; }
+.hr-t { font: 500 14px var(--sans); fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: rgb(205 210 210 / 85%); stroke-width: 4px; stroke-linejoin: round; } .hr-t.is-strong { font-weight: 700; }
+.hr-t[text-anchor=start] { text-anchor: start; } .hr-t[text-anchor=end] { text-anchor: end; }
+.hr-stem { fill: none; stroke-width: 3.5; } .hr-stem.is-dash, .hr-open { stroke: var(--pl-ink); stroke-width: 2.5; stroke-dasharray: 5 4; }
+.hr-h0 { fill: #dfe3e2; } .hr-h1 { fill: #7d8583; } .hr-block { stroke: #555a60; stroke-width: 1.5; }
+.hr-curve { fill: none; stroke: #a93a38; stroke-width: 2.5; stroke-linejoin: round; } .hr-curve.is-fill { fill: rgb(169 58 56 / 16%); }
+.hr-hand { stroke: var(--pl-ink); stroke-width: 2; opacity: .5; }
+.hr-pic .is-on { stroke: var(--pl-ink); stroke-width: 3; }
+.hr-ray { fill: none; stroke-linecap: round; } .hr-head { fill: #f1f4f3; stroke: var(--pl-ink); stroke-width: 2.5; } .hr-source { fill: #23282a; }
+.hr-key { display: flex; flex-wrap: wrap; gap: 4px 18px; justify-content: center; margin: 8px 0 0; font: 500 13px var(--sans); color: var(--ink); }
+.hr-key span { display: inline-flex; align-items: center; gap: 7px; } .hr-key i { width: 11px; height: 11px; background: #3566bf; border-radius: 50%; }
+.hr-key .is-1 i { background: #b8740a; border-radius: 2px; } .hr-key .is-2 i { background: #27855a; border-radius: 1px; transform: rotate(45deg); } .hr-key .is-chords i { background: rgb(169 58 56 / 30%); box-shadow: 0 0 0 2px #a93a38; border-radius: 2px; } .hr-key .is-tune i { background: #b8740a; }
+/* the tones inside a tone: a column each */
+.hr-tones { position: relative; height: 290px; padding: 0; border-radius: 14px; background: var(--pl-well); box-shadow: var(--sunk); overflow: hidden; }
+.hr-col { position: absolute; top: 34px; bottom: 6px; box-sizing: border-box; display: grid; grid-template-rows: minmax(0, 1fr) 24px 18px; justify-items: center; align-items: end; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--ink); font: 500 12px var(--sans); transform: translateX(-50%); }
+button.hr-col { cursor: pointer; touch-action: manipulation; } button.hr-col::before { content: ""; position: absolute; inset: 0 3px 44px; border-radius: 8px; background: var(--up); opacity: .75; z-index: -1; } .hr-col { z-index: 1; }
+button.hr-col:hover::before { opacity: 1; } button.hr-col:focus-visible { outline: 3px solid var(--blue); outline-offset: -2px; }
+.hr-bar { display: block; width: 46%; min-width: 14px; border-radius: 6px 6px 2px 2px; background: #3566bf; }
+.hr-col b { display: grid; place-content: center; width: 22px; height: 22px; border-radius: 50%; font: 700 13px var(--sans); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--mut); align-self: center; }
+.hr-col.is-on b { background: #3566bf; color: #fff; box-shadow: none; } .hr-col small { font: 500 12px var(--sans); color: var(--mut); font-variant-numeric: tabular-nums; }
+.hr-unit { position: absolute; right: 8px; top: 8px; font: 500 12px var(--sans); color: var(--mut); }
+.hr-whole { position: absolute; top: 34px; bottom: 50px; width: 0; border-left: 2px dotted var(--mut); opacity: .7; }
+.hr-ghost, .hr-probe { position: absolute; z-index: 2; top: 30px; bottom: 50px; width: 0; pointer-events: none; border-left: 3px dashed var(--pl-ink); } .hr-probe { border-left: 3px solid #27855a; }
+.hr-ghost em, .hr-probe em { position: absolute; left: -8px; top: -24px; white-space: nowrap; font: 700 13px var(--sans); color: var(--ink); }
+.hr-cut { position: absolute; left: 0; top: 0; bottom: 50px; background: rgb(85 90 96 / 16%); border-right: 2px solid #555a60; } .hr-cut em { position: absolute; left: 10px; top: 7px; white-space: nowrap; font: 600 13px var(--sans); }
+.hr-set > div { position: relative; } .hr-set .hw-sl-lbl { display: none; } .hr-set .ln-dial { position: static; min-height: 40px; width: 100%; grid-template-columns: minmax(0, 1fr); } .hr-set .hw-sl-val { position: absolute; right: 0; top: 0; width: auto; font: 600 13px var(--sans); } .hr-set .hw-sl-body { width: 100%; max-width: none; }
+.hr-tick { color: inherit; font-weight: 700; } .hr-set { display: grid; gap: 14px; }
+@media (max-width: 760px) { .lr:has(.hr) .lr-title { flex: 1 0 100%; } .hr-box { max-width: 420px; } .hr-tones { height: 226px; } .hr .ry-hands:not(:has(.ry-pads[hidden])) { order: 4; } }

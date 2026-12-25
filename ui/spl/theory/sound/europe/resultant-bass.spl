@@ -1,0 +1,28 @@
+# @title A bass from two pipes
+# @about Two low notes a fifth apart give a third one, an octave lower.
+
+let example = {
+  name: "A bass from two pipes",
+  said: "resultant, acoustic bass",
+  kind: "resultant tone",
+  place: "Europe",
+  region: "Europe",
+  who: "Organ builders without room for the longest pipes",
+  bpm: 66,
+  parts: [
+    {name: "LOWER PIPE", sound: "Pipe organ, model", text: "c3@16 d3@16 | f3@16 c3@16"},
+    {name: "A FIFTH ABOVE", sound: "Pipe organ, model", text: "-@8 g3@8 -@8 a3@8 | -@8 c4@8 -@8 g3@8"},
+  ],
+  marks: [
+    {at: 0, len: 8, says: "One pipe"},
+    {at: 8, len: 8, says: "Two pipes: the bass drops to C2"},
+    {at: 16, len: 48, says: "The same on D, F and C"},
+  ],
+  use: "When the upper pipe comes in, listen below the lower one. C3 and G3 are partials 2 and 3 of C2, so the ear hears C2. It is clearest in a large room and when the two are well in tune.",
+  varies: "On an organ the fifth is tuned pure. Here it is a piano's, 2 cents narrow, so the low tone wavers a little. Not everybody hears it.",
+  sure: "varies",
+  source: ["Wikipedia: Missing fundamental", "Wikipedia: Combination tone"],
+}
+
+# hear it: this puts it in the song
+theory.use id="sound/europe/resultant-bass" thing=example play=true

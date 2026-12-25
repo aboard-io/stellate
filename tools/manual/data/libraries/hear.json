@@ -1,0 +1,195 @@
+{
+ "about": "The `hear` library makes the steps of a lesson about sound and hearing. Each function returns one step, which says what the learner does and how the lesson checks it.",
+ "intro": "A lesson is a room with the surface `\"sound\"` and a list of these steps. Each step begins with a scene, such as two tones or a tone behind noise, and moves some of its settings.",
+ "guide": [
+  "theory",
+  "studios"
+ ],
+ "functions": {
+  "setting": {
+   "about": "Asks for one setting between two values.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "k": "(string) The short name of the setting.",
+    "lo": "(number) The lowest value that counts.",
+    "hi": "(number) The highest value that counts.",
+    "to": "(number) Where **Show me** takes it.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"hear\"\nlet one = setting(\"Fall\", \"Make it fall.\", \"speed\", -12, -2, -6, \"Down for ever.\")\nsay one.goal"
+  },
+  "measuring": {
+   "about": "Moves one setting and checks something worked out from it, such as the beats of two tones.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "k": "(string) The short name of the setting.",
+    "what": "(string) What is checked: `\"beats\"`, `\"apart\"`, `\"fifth\"`, `\"over\"`, `\"under\"` or `\"third\"`.",
+    "lo": "(number) The lowest value that counts.",
+    "hi": "(number) The highest value that counts.",
+    "to": "(number) Where **Show me** takes the setting.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"hear\"\nlet one = measuring(\"Slow\", \"Slow the beats.\", \"b\", \"beats\", 0.2, 1, 220.5, \"Closer is slower.\")\nsay one.goal"
+  },
+  "choosing": {
+   "about": "Asks for some of the eight tones inside a tone, and no others.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "on": "(list) The tones to leave on, counted from 1.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"hear\"\nlet one = choosing(\"Odd\", \"Leave the odd ones.\", [1, 3, 5, 7], \"Hollow.\")\nsay one.to.p"
+  },
+  "switching": {
+   "about": "Asks for one of the eight tones to go in and out a number of times.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "part": "(number) The tone, counted from 1.",
+    "n": "(number) How many times.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"hear\"\nlet one = switching(\"Hear it\", \"Put 5 in and out.\", 5, 4, \"It was there.\")\nsay one.goal"
+  },
+  "comparing": {
+   "about": "Asks the learner to hear every one of a few ways.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "ways": "(list) The ways, each made with `one_way`.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"hear\"\nlet one = comparing(\"Two\", \"Hear both.\", [one_way(\"Plain\", {rich: 0}), one_way(\"Full\", {rich: 1})], \"The same notes.\")\nsay len(one.pick)"
+  },
+  "matching": {
+   "about": "Asks for a plain tone at the pitch that is heard, to within half a semitone.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "hz": "(list) The pitches that count, in Hz. **Show me** goes to the first.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"hear\"\nlet one = matching(\"Find it\", \"Bring the tone to it.\", [110, 220], \"There.\")\nsay one.goal"
+  },
+  "pulsing": {
+   "about": "Asks for taps as fast as something that is heard.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "on": "(string) What to tap with: `\"beats\"`, or `\"high\"` for the high notes of a line.",
+    "n": "(number) How many taps.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"hear\"\nlet one = pulsing(\"Tap\", \"Tap with the swells.\", \"beats\", 6, \"Two a second.\")\nsay one.goal"
+  },
+  "sweeping": {
+   "about": "Asks for a setting to be moved over a part of its way, to hear what goes with it.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "k": "(string) The short name of the setting.",
+    "by": "(number) How far, in the unit of the setting.",
+    "to": "(number) Where **Show me** takes it.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"hear\"\nlet one = sweeping(\"Move it\", \"Move the second tone.\", \"b\", 250, 2020, \"The other way.\")\nsay one.goal"
+  },
+  "shaping": {
+   "about": "Asks the learner to make something of their own.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "ks": "(list) The settings that may be moved.",
+    "n": "(number) How many changes it takes.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"hear\"\nlet one = shaping(\"Yours\", \"Change two things.\", [\"gap\", \"ms\"], 2, \"Yours.\")\nsay one.move"
+  },
+  "carrying": {
+   "about": "Makes the last step of a lesson, which puts the sound in the open song.",
+   "params": {
+    "ask": "(string) The sentence that says what to do.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"hear\"\nsay carrying(\"Add it.\", \"Done.\").goal"
+  },
+  "starts": {
+   "about": "Says which sound a step begins with.",
+   "params": {
+    "s": "(map) The step.",
+    "scene": "(string) The scene: `\"tone\"`, `\"pair\"`, `\"mask\"`, `\"mix\"`, `\"near\"`, `\"equal\"`, `\"stream\"`, `\"shelf\"`, `\"ears\"` or `\"endless\"`.",
+    "v": "(map) Settings of the scene that differ from its usual ones."
+   },
+   "returns": "the step",
+   "example": "use \"hear\"\nlet one = starts(carrying(\"Add it.\", \"Done.\"), \"pair\", {a: 220, b: 222})\nsay one.set.scene"
+  },
+  "one_way": {
+   "about": "Makes one of the ways of a comparison.",
+   "params": {
+    "label": "(string) What its button says.",
+    "v": "(map) The settings it has."
+   },
+   "returns": "a way for `comparing` or `with_ways`",
+   "example": "use \"hear\"\nsay one_way(\"Full\", {rich: 1}).label"
+  },
+  "also": {
+   "about": "Lets a step move more settings.",
+   "params": {
+    "s": "(map) The step.",
+    "ks": "(list) Their names."
+   },
+   "returns": "the step",
+   "example": "use \"hear\"\nlet one = also(carrying(\"Add it.\", \"Done.\"), [\"b\"])\nsay one.move"
+  },
+  "with_tones": {
+   "about": "Lets a step put the eight tones in and out.",
+   "params": {
+    "s": "(map) The step."
+   },
+   "returns": "the step",
+   "example": "use \"hear\"\nsay with_tones(carrying(\"Add it.\", \"Done.\")).parts"
+  },
+  "with_ways": {
+   "about": "Gives a step a few ways to choose from, beside its settings.",
+   "params": {
+    "s": "(map) The step.",
+    "ways": "(list) The ways, each made with `one_way`."
+   },
+   "returns": "the step",
+   "example": "use \"hear\"\nlet one = with_ways(carrying(\"Add it.\", \"Done.\"), [one_way(\"Full\", {rich: 1})])\nsay len(one.pick)"
+  },
+  "between": {
+   "about": "Keeps a setting between two values in this step.",
+   "params": {
+    "s": "(map) The step.",
+    "k": "(string) The short name of the setting.",
+    "lo": "(number) The lowest value.",
+    "hi": "(number) The highest value."
+   },
+   "returns": "the step",
+   "example": "use \"hear\"\nlet one = between(carrying(\"Add it.\", \"Done.\"), \"b\", 214, 226)\nsay one.range.b"
+  },
+  "showing": {
+   "about": "Chooses what the picture of two tones shows.",
+   "params": {
+    "s": "(map) The step.",
+    "what": "(string) `\"waves\"` for the loudness as it goes, `\"rough\"` for how rough each distance is, `\"low\"` for the tones that an overload adds."
+   },
+   "returns": "the step",
+   "example": "use \"hear\"\nsay showing(carrying(\"Add it.\", \"Done.\"), \"waves\").see"
+  }
+ }
+}

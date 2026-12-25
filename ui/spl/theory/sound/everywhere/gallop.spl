@@ -1,0 +1,26 @@
+# @title The gallop
+# @about Low, high, low, rest. As the high note climbs, one line becomes two.
+
+let example = {
+  name: "The gallop",
+  kind: "one line or two",
+  place: "Everywhere",
+  region: "Everywhere",
+  who: "Listeners in experiments, since the 1970s",
+  bpm: 132,
+  parts: [
+    {name: "GALLOP", sound: "Glass partials", text: "e4@1 f4@1 e4@1 -@1 e4@1 f4@1 e4@1 -@1 e4@1 f4@1 e4@1 -@1 e4@1 f4@1 e4@1 -@1 | e4@1 g4@1 e4@1 -@1 e4@1 g4@1 e4@1 -@1 e4@1 g4@1 e4@1 -@1 e4@1 g4@1 e4@1 -@1 | e4@1 a4@1 e4@1 -@1 e4@1 a4@1 e4@1 -@1 e4@1 a4@1 e4@1 -@1 e4@1 a4@1 e4@1 -@1 | e4@1 c5@1 e4@1 -@1 e4@1 c5@1 e4@1 -@1 e4@1 c5@1 e4@1 -@1 e4@1 c5@1 e4@1 -@1 | e4@1 e5@1 e4@1 -@1 e4@1 e5@1 e4@1 -@1 e4@1 e5@1 e4@1 -@1 e4@1 e5@1 e4@1 -@1 | e4@1 e5@1 e4@1 -@1 e4@1 e5@1 e4@1 -@1 e4@1 e5@1 e4@1 -@1 e4@1 e5@1 e4@1 -@1"},
+  ],
+  marks: [
+    {at: 0, len: 16, says: "1 semitone apart: it gallops"},
+    {at: 16, len: 32, says: "3, then 5: either way"},
+    {at: 48, len: 48, says: "8, then 12: two even lines"},
+  ],
+  use: "In the middle it can go either way. Try to hear the gallop as long as you can, or to break it as early as you can.",
+  varies: "Where it breaks depends on the speed, on the listener, and on what the listener tries to hear.",
+  sure: "varies",
+  source: ["L. van Noorden, Temporal coherence in the perception of tone sequences, 1975", "Wikipedia: Auditory scene analysis"],
+}
+
+# hear it: this puts it in the song
+theory.use id="sound/everywhere/gallop" thing=example play=true

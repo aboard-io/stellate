@@ -1113,6 +1113,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Sound](ref-repl.md#sound), REPL commands
 - [Sound and mix](../spl-cookbook.md#sound-and-mix), Recipes
 - [Sound commands](cmd-sound.md)
+- [Sound lesson commands](cmd-hear.md)
 - [Sound program nodes](words-dsp.md)
 - [Sound that breaks up](../troubleshooting.md#sound-that-breaks-up), Troubleshooting
 - [Sound, for a singer](ref-controls.md#sound-for-a-singer), Controls
@@ -1289,6 +1290,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The grooves library](lib-grooves.md)
 - [The head of a track](../tracks.md#the-head-of-a-track), Tracks
 - [The head of a track](ref-controls.md#the-head-of-a-track), Controls
+- [The hear library](lib-hear.md)
 - [The hundred library](lib-hundred.md)
 - [The inserts of a track](../effects-rack.md#the-inserts-of-a-track), The effects rack
 - [The instrument library](lib-instrument.md)

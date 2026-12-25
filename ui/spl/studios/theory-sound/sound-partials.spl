@@ -1,0 +1,24 @@
+# @title A tone and what is in it
+# @icon T_ADD
+# @order 1
+# @about Take a tone apart into the eight tones it is made of, and put it together another way
+use "room"
+use "hear"
+
+def whole(s)
+  return starts(s, "tone", {})
+end
+
+let room = {
+  title: "A tone and what is in it", surface: "sound",
+  lesson: [
+    whole(choosing("Take it apart", "This is one note. Take out every tone but number 1.", [1], "One tone alone, with nothing in it but itself. A tuning fork comes close to this.")),
+    starts(choosing("Put it back", "Put all eight back, one after another.", [1, 2, 3, 4, 5, 6, 7, 8], "The pitch stayed where it was and the colour changed. The tones inside a note are its partials, and these lie at 110 Hz, twice that, three times that, and on."), "tone", {p: [1, 0, 0, 0, 0, 0, 0, 0]}),
+    whole(switching("Hear one inside", "Put number 5 in and out four times. Then listen for it in the whole.", 5, 4, "It was there all the time. Hermann von Helmholtz taught people to hear partials this way in 1863, by giving the ear a hint first.")),
+    whole(choosing("Only the odd ones", "Leave 1, 3, 5 and 7, and take out the rest.", [1, 3, 5, 7], "Hollow. The low notes of a clarinet are nearly like this: its even partials are weak.")),
+    whole(setting("Brighter", "Make the high tones as loud as the low ones, to within 1.5 dB.", "tilt", -1.5, 0, 0, "Strong high partials sound bright, weak ones sound dark. A player who blows or bows harder gets more of them.")),
+    starts(setting("Pull them apart", "Pull the tones off their places, by 60 % or more.", "stretch", 60, 100, 85, "One note became several, like a struck bar or a bell. Many gongs and metal bars have partials that are not whole multiples."), "tone", {tilt: -3}),
+    starts(with_tones(shaping("Your own tone", "Now it plays a tune. Change three things about it.", ["tilt", "stretch"], 3, "Building a sound from its partials is called additive synthesis. Pipe organs do it with their stops.")), "tone", {play: "tune"}),
+    starts(carrying("Add your tone to your song.", "Every steady note you hear is a handful of tones like these, and their loudness is most of its colour."), "tone", {play: "tune", p: [1, 0, 1, 1, 0, 1, 0, 1]})
+  ]
+}

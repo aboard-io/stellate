@@ -1,0 +1,28 @@
+# @title A pattern nobody plays
+# @about Two players interlock, and the ear finds a third part in their lowest notes.
+
+let example = {
+  name: "A pattern nobody plays",
+  said: "inherent patterns, as Gerhard Kubik called them",
+  kind: "interlocking parts",
+  place: "Buganda, Uganda",
+  region: "Africa",
+  who: "Players of the amadinda, a log xylophone: two face each other, and a third doubles the two lowest notes",
+  bpm: 132,
+  parts: [
+    {name: "FIRST PLAYER", sound: "Xylophone, model", text: "g3@1? -@1 c4@1? -@1 a3@1? -@1 d4@1? -@1 f4@1? -@1 a3@1? -@1 g3@1? -@1 d4@1? -@1 c4@1? -@1 a3@1? -@1 g4@1? -@1 c4@1? -@1 | g3@1? -@1 c4@1? -@1 a3@1? -@1 d4@1? -@1 f4@1? -@1 a3@1? -@1 g3@1? -@1 d4@1? -@1 c4@1? -@1 a3@1? -@1 g4@1? -@1 c4@1? -@1 | g3@1? -@1 c4@1? -@1 a3@1? -@1 d4@1? -@1 f4@1? -@1 a3@1? -@1 g3@1? -@1 d4@1? -@1 c4@1? -@1 a3@1? -@1 g4@1? -@1 c4@1? -@1 | g3@1? -@1 c4@1? -@1 a3@1? -@1 d4@1? -@1 f4@1? -@1 a3@1? -@1 g3@1? -@1 d4@1? -@1 c4@1? -@1 a3@1? -@1 g4@1? -@1 c4@1? -@1"},
+    {name: "SECOND PLAYER", sound: "Xylophone, model", text: "-@1 a4@1? -@1 a3@1? -@1 f4@1? -@1 g3@1? -@1 c4@1? -@1 g4@1? -@1 a3@1? -@1 f4@1? -@1 g3@1? -@1 a4@1? -@1 c4@1? -@1 a3@1? | -@1 a4@1? -@1 a3@1? -@1 f4@1? -@1 g3@1? -@1 c4@1? -@1 g4@1? -@1 a3@1? -@1 f4@1? -@1 g3@1? -@1 a4@1? -@1 c4@1? -@1 a3@1? | -@1 a4@1? -@1 a3@1? -@1 f4@1? -@1 g3@1? -@1 c4@1? -@1 g4@1? -@1 a3@1? -@1 f4@1? -@1 g3@1? -@1 a4@1? -@1 c4@1? -@1 a3@1? | -@1 a4@1? -@1 a3@1? -@1 f4@1? -@1 g3@1? -@1 c4@1? -@1 g4@1? -@1 a3@1? -@1 f4@1? -@1 g3@1? -@1 a4@1? -@1 c4@1? -@1 a3@1?"},
+    {name: "THIRD PLAYER", sound: "Xylophone, model", text: "-@48 | g5@1? -@1 -@1 a5@1? a5@1? -@1 -@1 g5@1? -@1 -@1 a5@1? -@1 g5@1? a5@1? -@1 -@1 -@1 g5@1? a5@1? -@1 -@1 -@1 -@1 a5@1? | g5@1? -@1 -@1 a5@1? a5@1? -@1 -@1 g5@1? -@1 -@1 a5@1? -@1 g5@1? a5@1? -@1 -@1 -@1 g5@1? a5@1? -@1 -@1 -@1 -@1 a5@1?"},
+  ],
+  marks: [
+    {at: 0, len: 48, says: "Two players, one fast line"},
+    {at: 48, len: 48, says: "The third picks out the two lowest notes, two octaves up"},
+  ],
+  use: "Before the third player comes in, listen for the lowest notes: they make a rhythm that neither player has. The third plays just that.",
+  varies: "The tune is our own, made in this manner, and is not from the court music of Buganda. An amadinda has five nearly equal steps in the octave and not the C, D, F, G and A used here. Its players also double their parts at the octave.",
+  sure: "own",
+  source: ["G. Kubik, The phenomenon of inherent rhythms in East and Central African instrumental music, 1962", "Wikipedia: Amadinda"],
+}
+
+# hear it: this puts it in the song
+theory.use id="sound/uganda/inherent-patterns" thing=example play=true

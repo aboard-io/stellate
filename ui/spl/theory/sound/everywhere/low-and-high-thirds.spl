@@ -1,0 +1,24 @@
+# @title A third, low and high
+# @about One chord sinks into mud as it goes down.
+
+let example = {
+  name: "A third, low and high",
+  kind: "roughness",
+  place: "Everywhere",
+  region: "Everywhere",
+  who: "Arrangers, who keep the low notes of a chord wide apart",
+  bpm: 80,
+  parts: [
+    {name: "THIRDS", sound: "Pipe organ, model", text: "[c5,e5]@8 [c4,e4]@8 [c3,e3]@8 [c2,e2]@8 | [c5,e5]@8 [c4,e4]@8 [c3,g3]@8 [c2,c3]@8"},
+  ],
+  marks: [
+    {at: 0, len: 32, says: "The same third, down four octaves"},
+    {at: 32, len: 32, says: "With a fifth, then an octave, for the low ones"},
+  ],
+  use: "The third is clear at the top and thick at the bottom. The second time, the low chords are opened to a fifth and to an octave.",
+  sure: "sources",
+  source: ["R. Plomp and W. J. M. Levelt, Tonal consonance and critical bandwidth, 1965"],
+}
+
+# hear it: this puts it in the song
+theory.use id="sound/everywhere/low-and-high-thirds" thing=example play=true

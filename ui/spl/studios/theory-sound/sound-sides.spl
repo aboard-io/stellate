@@ -1,0 +1,20 @@
+# @title Left and right by time
+# @icon mixPolarity
+# @order 9
+# @about How two ears place a sound, by loudness and by less than a thousandth of a second
+use "room"
+use "hear"
+
+let room = {
+  title: "Left and right by time", surface: "sound",
+  lesson: [
+    starts(setting("By loudness", "Make it louder on the right, by 6 dB or more.", "ear", 6, 15, 10, "It moved to the right. Most records place their sounds this way, and it works from two loudspeakers too."), "ears", {}),
+    starts(setting("By time alone", "Put on headphones. Let the right ear hear it first, by 0.3 to 0.7 ms.", "time", 300, 700, 500, "Both ears get the same loudness, and still it moved. A sound from the side needs about 0.65 ms to go round your head, and your ears measure that."), "ears", {}),
+    starts(setting("Back to the middle", "The left ear gets more now. Bring the sound back to the middle, with time.", "time", 100, 600, 300, "The two signs pull against each other, and the ear settles in between."), "ears", {ear: -5}),
+    between(starts(setting("The first one wins", "Let the left ear hear it first by 5 to 30 ms.", "echo", 5, 30, 18, "One sound, on the side that came first. This is the precedence effect, and it lets you find a voice in a room full of echoes."), "ears", {}), "echo", 0, 80),
+    starts(setting("Until there are two", "Go on, to 50 ms or more.", "echo", 50, 80, 70, "Now the second one is an echo. For short sounds that happens sooner, for slow music later."), "ears", {echo: 18}),
+    starts(comparing("Low and high", "The right ear is ahead by 0.6 ms. Hear it with a low tone, then with a high one.", [one_way("Low tone", {src: 1}), one_way("High tone", {src: 2})], "The low tone goes to the side, and the high one hardly does. For steady high tones the ear goes by loudness, as Lord Rayleigh wrote in 1907."), "ears", {src: 1, time: 600}),
+    starts(shaping("Your own place", "Put the sound where you want it. Change two things.", ["ear", "time", "echo"], 2, "A few milliseconds on one side make a part wide. Check it in mono, where the two sides meet again."), "ears", {}),
+    starts(carrying("Add it to your song, with its effect.", "Two ears, one head between them, and a difference of half a thousandth of a second."), "ears", {time: 400, ear: 3})
+  ]
+}

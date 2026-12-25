@@ -988,6 +988,28 @@
         "themes_yacht_rock"
       ]
     },
+    "hear": {
+      "uses": [],
+      "exports": [
+        "also",
+        "between",
+        "carrying",
+        "choosing",
+        "comparing",
+        "matching",
+        "measuring",
+        "one_way",
+        "pulsing",
+        "setting",
+        "shaping",
+        "showing",
+        "starts",
+        "sweeping",
+        "switching",
+        "with_tones",
+        "with_ways"
+      ]
+    },
     "instrument": {
       "uses": [],
       "exports": [
@@ -4886,6 +4908,30 @@
     ],
     "group.vca": [
       "g",
+      "value"
+    ],
+    "hear.add": [
+      "made",
+      "value"
+    ],
+    "hear.keep": [
+      "value"
+    ],
+    "hear.part": [
+      "n",
+      "on",
+      "value"
+    ],
+    "hear.pick": [
+      "i",
+      "value"
+    ],
+    "hear.set": [
+      "k",
+      "value"
+    ],
+    "hear.tap": [
+      "at",
       "value"
     ],
     "init.part": [

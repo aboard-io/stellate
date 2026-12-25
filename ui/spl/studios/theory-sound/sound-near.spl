@@ -1,0 +1,20 @@
+# @title Loud and near
+# @icon speaker
+# @order 6
+# @about How much is twice as loud, and what makes a sound go away from you
+use "room"
+use "hear"
+
+let room = {
+  title: "Loud and near", surface: "sound",
+  lesson: [
+    starts(setting("Twice as loud", "The phrase comes twice. Make the second time twice as loud as the first.", "level", 6, 14, 10, "Most people stop near 10 dB, as S. S. Stevens found. For that an amplifier needs ten times the power."), "near", {}),
+    starts(setting("The smallest step", "Bring it down to the smallest difference you still hear, 3 dB or less.", "level", 0.5, 3, 1.5, "Side by side, about 1 dB is the least most people notice. In the middle of a song it takes more."), "near", {level: 9}),
+    starts(comparing("Softer is not further", "Hear the phrase three ways.", [one_way("Loud", {level: 0, room: 0}), one_way("Soft", {level: -12, room: 0}), one_way("Soft, in a room", {level: -8, room: 80})], "Soft was only soft. With the sound of a room round it, it went away from you."), "near", {again: 0}),
+    starts(setting("Move it away", "Turn up the sound of the room, to 50% or more.", "room", 50, 100, 75, "Near you, the sound itself is strongest. Far away, the walls send you more than the player does."), "near", {again: 0, level: -4}),
+    starts(setting("Further still", "Now take the edge off. Bring the high part down to 4000 Hz or less.", "air", 1500, 4000, 2800, "Air swallows high sounds first. Near thunder cracks, and far thunder only rumbles."), "near", {again: 0, level: -6, room: 70}),
+    starts(setting("Low needs more", "With headphones: a high tone, then a low one of the same strength. Make them sound equally loud.", "low", 8, 30, 20, "The ear is weak at the bottom, and more so when it is quiet. Harvey Fletcher and Wilden Munson measured it in 1933."), "equal", {}),
+    starts(shaping("Your own distance", "Put the player where you want. Change two things.", ["level", "room", "air"], 2, "Loudness, room and edge together: that is how a mix gets a front and a back."), "near", {again: 0}),
+    starts(carrying("Add it to your song.", "Put one part near and one far, and a song has depth."), "near", {again: 0, level: -5, room: 60, air: 5000})
+  ]
+}

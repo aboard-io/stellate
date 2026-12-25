@@ -1,0 +1,24 @@
+# @title Rough and smooth
+# @icon T_SHAPER
+# @order 4
+# @about Why some pairs of tones grate and others melt, and why it depends on the sound
+use "room"
+use "hear"
+
+def two(s, v)
+  return showing(starts(s, "pair", v), "rough")
+end
+
+let room = {
+  title: "Rough and smooth", surface: "sound",
+  lesson: [
+    between(two(measuring("The roughest place", "Raise the second tone slowly, to where it sounds roughest.", "b", "apart", 15, 45, 466, "First slow beats, then a flutter, then a rattle. When beats come too fast to count, you hear them as roughness."), {a: 440, b: 440}), "b", 440, 640),
+    between(two(measuring("Until it is smooth", "Go on up, until the two tones stand clear of each other.", "b", "apart", 100, 200, 560, "Now they are two tones. The distance within which tones get in each other's way is called the critical band."), {a: 440, b: 466}), "b", 440, 640),
+    between(two(measuring("Low down", "The same, two octaves lower. Raise the second tone until it is smooth.", "b", "apart", 75, 110, 195, "Up there a third was wide enough. Down here it takes a sixth, which is why chords low on a piano sound muddy."), {a: 110, b: 116}), "b", 110, 220),
+    between(two(setting("Full tones", "These tones have partials, like a string. Find the smooth place near 330 Hz.", "b", 327, 333, 330, "At 330 Hz the partials of one fall on partials of the other. This is a fifth, 3 to 2."), {b: 312, rich: 1}), "b", 300, 360),
+    between(two(setting("Another one", "There is a smooth place below it. Find it, between 280 and 310 Hz.", "b", 290.5, 296.5, 293.3, "A fourth, 4 to 3. Reinier Plomp and Willem Levelt explained such places by roughness between partials, in 1965."), {b: 308, rich: 1}), "b", 270, 330),
+    between(two(comparing("The same two notes", "Hear them as plain tones and as full tones.", [one_way("Plain", {rich: 0}), one_way("Full", {rich: 1})], "Smooth, then rough, and the notes are the same. The colour of a sound decides which chords are smooth on it."), {b: 311.1, rich: 1}), "b", 220, 440),
+    between(two(with_ways(shaping("Your own pair", "Make a pair as smooth or as rough as you like. Change two things.", ["b", "drive"], 2, "Which roughness is right is a matter of taste and of place, not of the ear."), [one_way("Plain tones", {rich: 0}), one_way("Full tones", {rich: 1})]), {play: "tune", b: 293.3, rich: 1}), "b", 220, 440),
+    between(two(carrying("Add your pair to your song.", "In the west of Bulgaria, two voices sing a second apart and lean on it. They want it to ring like a bell."), {play: "tune", b: 330, rich: 1}), "b", 220, 440)
+  ]
+}

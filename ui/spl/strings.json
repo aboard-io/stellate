@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 8210,
+ "count": 8495,
  "strings": [
   {
    "id": "001698d357",
@@ -119,6 +119,13 @@
    ]
   },
   {
+   "id": "00968fa2fe",
+   "text": "Two tunes in one",
+   "at": [
+    "studios/sound-streams:14 setting(goal)"
+   ]
+  },
+  {
    "id": "00979b99e0",
    "text": "Each row models a different drum or cymbal. The kick carries the low pulse.",
    "at": [
@@ -153,6 +160,13 @@
    "text": "Quarter-triplet repeats from side to side.",
    "at": [
     "presets/fx:131 map:about"
+   ]
+  },
+  {
+   "id": "00b639b5f6",
+   "text": "Films and games use it for a danger that keeps growing.",
+   "at": [
+    "studios/sound-glide:17 shaping(recap)"
    ]
   },
   {
@@ -288,6 +302,13 @@
    ]
   },
   {
+   "id": "0161a12a5a",
+   "text": "Piano, 554.4 Hz",
+   "at": [
+    "studios/sound-difference:20 one_way(label)"
+   ]
+  },
+  {
    "id": "01703e6b97",
    "text": "Make it forget. Teach it twelve notes of your own, and then try a new number.",
    "at": [
@@ -404,6 +425,13 @@
    ]
   },
   {
+   "id": "01ffde0d60",
+   "text": "Back to the middle",
+   "at": [
+    "studios/sound-sides:13 setting(goal)"
+   ]
+  },
+  {
    "id": "02074bb7d2",
    "text": "Felt hammers on steel plates over wooden boxes.",
    "at": [
@@ -494,6 +522,13 @@
    "text": "A leap stands out, because the rest are steps. Most tunes in the world are mainly steps.",
    "at": [
     "studios/melody-up-and-down:14 leaping(recap)"
+   ]
+  },
+  {
+   "id": "024b135a27",
+   "text": "High tone",
+   "at": [
+    "studios/sound-sides:16 one_way(label)"
    ]
   },
   {
@@ -896,6 +931,13 @@
    ]
   },
   {
+   "id": "0416085a4b",
+   "text": "Your own distance",
+   "at": [
+    "studios/sound-near:17 shaping(goal)"
+   ]
+  },
+  {
    "id": "04223ff9ca",
    "text": "The outputs pushed into a hot desk: the kick turns to a growl.",
    "at": [
@@ -914,6 +956,13 @@
    "text": "MIDI Echo (3/16)",
    "at": [
     "libraries/transform-lanes:91 map:title"
+   ]
+  },
+  {
+   "id": "042bcb4560",
+   "text": "Still the same note, and nothing sounds at 110 Hz any more. The Dutch physicist J. F. Schouten called what you hear the residue, in 1940.",
+   "at": [
+    "studios/sound-missing:12 choosing(recap)"
    ]
   },
   {
@@ -1312,6 +1361,14 @@
    ]
   },
   {
+   "id": "0638e24676",
+   "text": "Plain tones",
+   "at": [
+    "studios/sound-beating:22 one_way(label)",
+    "studios/sound-rough:21 one_way(label)"
+   ]
+  },
+  {
    "id": "06447b3982",
    "text": "Two, three, two, three: the parts of a tala need not be the same length.",
    "at": [
@@ -1355,6 +1412,13 @@
    ]
   },
   {
+   "id": "066310e283",
+   "text": "A few milliseconds on one side make a part wide. Check it in mono, where the two sides meet again.",
+   "at": [
+    "studios/sound-sides:17 shaping(recap)"
+   ]
+  },
+  {
    "id": "0667009bfd",
    "text": "NINE SOURCES TUNED BY HAND: FIVE SINES, THREE SQUARES AND NOISE, ADDED. KEYED, THEY SOUND ONLY WHILE THE TRACK DOES",
    "at": [
@@ -1381,6 +1445,13 @@
    "text": "A plain sine, the simplest tone there is.",
    "at": [
     "presets/models:6 map:about"
+   ]
+  },
+  {
+   "id": "06799048f0",
+   "text": "Most people stop near 10 dB, as S. S. Stevens found. For that an amplifier needs ten times the power.",
+   "at": [
+    "studios/sound-near:11 setting(recap)"
    ]
   },
   {
@@ -1533,6 +1604,13 @@
    "text": ". Listen for a note that the melody returns to.",
    "at": [
     "libraries/genre-ears:31 step(recap)"
+   ]
+  },
+  {
+   "id": "075adf130c",
+   "text": "Now make the beats stop.",
+   "at": [
+    "studios/sound-beating:17 measuring(ask)"
    ]
   },
   {
@@ -1744,6 +1822,13 @@
    ]
   },
   {
+   "id": "0823832c72",
+   "text": "The thirteenth stair is the first one again. Roger Shepard made the stairs in 1964, and Jean-Claude Risset the glide a few years later.",
+   "at": [
+    "studios/sound-glide:15 comparing(recap)"
+   ]
+  },
+  {
    "id": "082b43179a",
    "text": "Two, five, one in minor: ii7 flat five, V7 and a minor home.",
    "at": [
@@ -1822,6 +1907,14 @@
    "at": [
     "studios/voices-close:32 leaving_only(recap)"
    ]
+  },
+  {
+   "id": "085a83b8a1",
+   "text": "One chord sinks into mud as it goes down.",
+   "at": [
+    "theory/low-and-high-thirds:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "085fa3b998",
@@ -1946,6 +2039,21 @@
    ]
   },
   {
+   "id": "090e504eb5",
+   "text": "Two tunes take turns, note by note. Move one up and both come clear.",
+   "at": [
+    "theory/two-tunes-one-line:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "09226e3381",
+   "text": "Take out what you like and keep the tune. Change three things.",
+   "at": [
+    "studios/sound-missing:17 shaping(ask)"
+   ]
+  },
+  {
    "id": "0931c589fb",
    "text": "Play G sharp in the third place, and A in the fourth.",
    "at": [
@@ -1959,6 +2067,13 @@
     "wipes/12-anticlock:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "0956de1fb4",
+   "text": "By loudness",
+   "at": [
+    "studios/sound-sides:11 setting(goal)"
+   ]
   },
   {
    "id": "095ed1d542",
@@ -2719,6 +2834,14 @@
    ]
   },
   {
+   "id": "0c7f801e64",
+   "text": "Two tunes in one line",
+   "at": [
+    "theory/two-tunes-one-line:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "0c80b3e583",
    "text": "Listen across the change",
    "at": [
@@ -3194,6 +3317,13 @@
    ]
   },
   {
+   "id": "0e55a438c3",
+   "text": "They are no louder than before. Noise hides best what is near it in pitch, and hides more above it than below.",
+   "at": [
+    "studios/sound-masking:12 setting(recap)"
+   ]
+  },
+  {
    "id": "0e5791fd91",
    "text": "a band. CUTOFF is a harmonic of the note. Jacks in: IN, CV (CV AMT harmonics a unit), CV 2 (a control, full depth).",
    "at": [
@@ -3300,6 +3430,13 @@
    "text": "VII",
    "at": [
     "studios/gravity-arp:39 bounce_ball(label)"
+   ]
+  },
+  {
+   "id": "0ebf9e5796",
+   "text": "Turn the noise down until you hear what is behind it.",
+   "at": [
+    "studios/sound-masking:11 measuring(ask)"
    ]
   },
   {
@@ -3419,6 +3556,13 @@
    ]
   },
   {
+   "id": "0f1269c99e",
+   "text": "Now they are two tones. The distance within which tones get in each other's way is called the critical band.",
+   "at": [
+    "studios/sound-rough:16 measuring(recap)"
+   ]
+  },
+  {
    "id": "0f277463d5",
    "text": "Hold each root for 12 steps. Use the last four to lead to the next root.",
    "at": [
@@ -3480,6 +3624,13 @@
    "text": "CANON: ",
    "at": [
     "racks/eurorack-canon:42 say"
+   ]
+  },
+  {
+   "id": "0f52bfc1d7",
+   "text": "Now leave 2, 4, 6 and 8.",
+   "at": [
+    "studios/sound-missing:15 choosing(ask)"
    ]
   },
   {
@@ -3616,6 +3767,13 @@
    "text": "FIFTH",
    "at": [
     "studios/ear:25 oneafter(label)"
+   ]
+  },
+  {
+   "id": "0fd98af1c8",
+   "text": "Up there a third was wide enough. Down here it takes a sixth, which is why chords low on a piano sound muddy.",
+   "at": [
+    "studios/sound-rough:17 measuring(recap)"
    ]
   },
   {
@@ -3804,6 +3962,13 @@
    ]
   },
   {
+   "id": "10a1ee4aa3",
+   "text": "Two tunes take turns, note by note. Lift the second one until you know them both.",
+   "at": [
+    "studios/sound-streams:14 setting(ask)"
+   ]
+  },
+  {
    "id": "10aba43418",
    "text": "A power chord",
    "at": [
@@ -3815,6 +3980,13 @@
    "text": "Add as many turns as you like. In salsa from New York or Puerto Rico this part is often the longest.",
    "at": [
     "studios/form-montuno:14 ordering(recap)"
+   ]
+  },
+  {
+   "id": "10b28a8c1e",
+   "text": "Full",
+   "at": [
+    "studios/sound-rough:20 one_way(label)"
    ]
   },
   {
@@ -3883,6 +4055,13 @@
     "racks/quintet-glass:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "11098d0777",
+   "text": "Make the high tones as loud as the low ones, to within 1.5 dB.",
+   "at": [
+    "studios/sound-partials:19 setting(ask)"
+   ]
   },
   {
    "id": "110c315bea",
@@ -4259,10 +4438,33 @@
    "max": 180
   },
   {
+   "id": "128e5c8de2",
+   "text": "The closer the tones, the slower the beats.",
+   "at": [
+    "studios/sound-beating:16 measuring(recap)"
+   ]
+  },
+  {
    "id": "129faaa888",
    "text": "Steep Band patch",
    "at": [
     "effects/patch-steep-band:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "12a6ae089d",
+   "text": "Two tones sound together, 220 and 222 Hz. Tap each time the sound swells.",
+   "at": [
+    "studios/sound-beating:15 pulsing(ask)"
+   ]
+  },
+  {
+   "id": "12aafda0ef",
+   "text": "Beats",
+   "at": [
+    "studios/sound-beating:1 @title",
+    "studios/sound-beating:13 map:title"
    ],
    "max": 40
   },
@@ -4604,6 +4806,13 @@
    ]
   },
   {
+   "id": "141b1ef5ff",
+   "text": "Only the even ones",
+   "at": [
+    "studios/sound-missing:15 choosing(goal)"
+   ]
+  },
+  {
    "id": "142ef9c12c",
    "text": "Clarinet, model",
    "at": [
@@ -4636,6 +4845,13 @@
    "text": "Look at the line, and you can almost hear it.",
    "at": [
     "studios/melody-contour:17 making(recap)"
+   ]
+  },
+  {
+   "id": "1457457bd4",
+   "text": "Write one fast line with wide leaps, and you have two parts for the price of one.",
+   "at": [
+    "studios/sound-streams:19 carrying(recap)"
    ]
   },
   {
@@ -4717,6 +4933,13 @@
    "text": "Mirror pitch",
    "at": [
     "panels/fold:6 slider(label)"
+   ]
+  },
+  {
+   "id": "14ab0885b8",
+   "text": "The high notes",
+   "at": [
+    "studios/sound-streams:17 one_way(label)"
    ]
   },
   {
@@ -4847,6 +5070,13 @@
    ]
   },
   {
+   "id": "15527f6964",
+   "text": "Put it back",
+   "at": [
+    "studios/sound-partials:16 choosing(goal)"
+   ]
+  },
+  {
    "id": "155afec1c5",
    "text": "Crystalline FM chime attack over a clear glassy sustain for GM 99.",
    "at": [
@@ -4870,6 +5100,13 @@
    ]
   },
   {
+   "id": "1574d1228c",
+   "text": "Now it plays a tune. Change three things about it.",
+   "at": [
+    "studios/sound-partials:21 shaping(ask)"
+   ]
+  },
+  {
    "id": "15782163a2",
    "text": "The hollow wave, a slow filter and few accents.",
    "at": [
@@ -4890,6 +5127,13 @@
    "at": [
     "studios/form-again:12 lettering(ask)",
     "studios/form-rondo:12 lettering(ask)"
+   ]
+  },
+  {
+   "id": "15b766da21",
+   "text": "Hear the glide, then twelve stairs up.",
+   "at": [
+    "studios/sound-glide:15 comparing(ask)"
    ]
   },
   {
@@ -5526,6 +5770,13 @@
    "max": 180
   },
   {
+   "id": "18c56450fd",
+   "text": "The beeps were there all the time. A sound that another one hides is masked.",
+   "at": [
+    "studios/sound-masking:11 measuring(recap)"
+   ]
+  },
+  {
    "id": "18d06ede05",
    "text": "Float Delay",
    "at": [
@@ -5736,6 +5987,13 @@
    ]
   },
   {
+   "id": "19c38a260d",
+   "text": "Leave only 3, 4, 5 and 6.",
+   "at": [
+    "studios/sound-missing:12 choosing(ask)"
+   ]
+  },
+  {
    "id": "19ca2bc4fb",
    "text": "The piano pattern repeats while the section plays. The same notes can appear in more than one section.",
    "at": [
@@ -5862,6 +6120,15 @@
    "text": "Look Comp",
    "at": [
     "effects/look-comp:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "1a36314b89",
+   "text": "Tones the ear adds",
+   "at": [
+    "studios/sound-difference:1 @title",
+    "studios/sound-difference:13 map:title"
    ],
    "max": 40
   },
@@ -6245,6 +6512,20 @@
    ]
   },
   {
+   "id": "1be94758a5",
+   "text": "Now take the edge off. Bring the high part down to 4000 Hz or less.",
+   "at": [
+    "studios/sound-near:15 setting(ask)"
+   ]
+  },
+  {
+   "id": "1bf85f787a",
+   "text": "Now with your ear",
+   "at": [
+    "studios/sound-difference:18 sweeping(goal)"
+   ]
+  },
+  {
    "id": "1c01046190",
    "text": "This is a fifth, the note that strings are tuned by in much of the world. The Greeks showed it on one string, the monochord.",
    "at": [
@@ -6317,6 +6598,13 @@
    ]
   },
   {
+   "id": "1c4f832ee0",
+   "text": "Listen for it when two flutes or two high voices sing close together. The third one is you.",
+   "at": [
+    "studios/sound-difference:22 carrying(recap)"
+   ]
+  },
+  {
    "id": "1c50ae78fe",
    "text": "On another side of the world",
    "at": [
@@ -6348,6 +6636,13 @@
    ]
   },
   {
+   "id": "1c6a0a9b2a",
+   "text": "Out of its way",
+   "at": [
+    "studios/sound-masking:12 setting(goal)"
+   ]
+  },
+  {
    "id": "1c75e18964",
    "text": "Two dums at the front in place of dum and tak. It is a heavier walk, loved in Egypt.",
    "at": [
@@ -6361,6 +6656,15 @@
     "racks/quintet-dawn:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "1c88e8237c",
+   "text": "The endless glide",
+   "at": [
+    "studios/sound-glide:1 @title",
+    "studios/sound-glide:9 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "1c8c389f47",
@@ -6718,7 +7022,8 @@
    "id": "1deda9b265",
    "text": "Glide",
    "at": [
-    "studios/acid:18 manglebutton(label)"
+    "studios/acid:18 manglebutton(label)",
+    "studios/sound-glide:15 one_way(label)"
    ]
   },
   {
@@ -6818,10 +7123,25 @@
    ]
   },
   {
+   "id": "1e54d471a1",
+   "text": "Two players interlock, and the ear finds a third part in their lowest notes.",
+   "at": [
+    "theory/inherent-patterns:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "1e65779186",
    "text": "2 a little, as the cabinet left the factory; more on an older one). The drift reaches the bank behind the panel.",
    "at": [
     "libraries/cabinet:79 @module about"
+   ]
+  },
+  {
+   "id": "1e667dd47c",
+   "text": "A plain tone follows the note. Bring it to the pitch you hum.",
+   "at": [
+    "studios/sound-missing:13 matching(ask)"
    ]
   },
   {
@@ -6994,6 +7314,13 @@
    "text": "Reverse granular cloud, folded low-pass gate ripples.",
    "at": [
     "presets/recipes:159 map:about"
+   ]
+  },
+  {
+   "id": "1f2ee6ae4d",
+   "text": "Go under the first tone, to between 215 and 217 Hz.",
+   "at": [
+    "studios/sound-beating:19 setting(ask)"
    ]
   },
   {
@@ -7541,12 +7868,28 @@
    "max": 180
   },
   {
+   "id": "213c7d9613",
+   "text": "One cello, two lines",
+   "at": [
+    "theory/one-cello-two-lines:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "213ed3ea45",
    "text": "last",
    "at": [
     "studios/chance-bells:12 counting(play)",
     "studios/chance-bells:15 reaching(play)",
     "studios/chance-bells:17 counting(play)"
+   ]
+  },
+  {
+   "id": "215cd1aef3",
+   "text": "One in each ear",
+   "at": [
+    "studios/sound-beating:21 comparing(goal)",
+    "studios/sound-difference:19 comparing(goal)"
    ]
   },
   {
@@ -7640,6 +7983,13 @@
    "max": 40
   },
   {
+   "id": "21c41db5d6",
+   "text": "Two ears, one head between them, and a difference of half a thousandth of a second.",
+   "at": [
+    "studios/sound-sides:18 carrying(recap)"
+   ]
+  },
+  {
    "id": "21d30aa620",
    "text": "Three shakes against two make a pure fifth, 702 cents. Violins are tuned in fifths, by listening for this.",
    "at": [
@@ -7690,6 +8040,14 @@
    ]
   },
   {
+   "id": "21f4200689",
+   "text": "Why some pairs of tones grate and others melt, and why it depends on the sound",
+   "at": [
+    "studios/sound-rough:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "21f92725b2",
    "text": "The filter takes away high frequencies. Can you still sing the same tune?",
    "at": [
@@ -7736,6 +8094,13 @@
    "text": "The beat is still there, even where no drum plays it.",
    "at": [
     "studios/rhythm-pulse:16 making(recap)"
+   ]
+  },
+  {
+   "id": "221f469e2f",
+   "text": "The roughest place",
+   "at": [
+    "studios/sound-rough:15 measuring(goal)"
    ]
   },
   {
@@ -7931,6 +8296,13 @@
    "text": "A chip pulse with a quick vibrato.",
    "at": [
     "presets/chip:89 map:about"
+   ]
+  },
+  {
+   "id": "23143b447f",
+   "text": "Pull them apart",
+   "at": [
+    "studios/sound-partials:20 setting(goal)"
    ]
   },
   {
@@ -8675,6 +9047,13 @@
    ]
   },
   {
+   "id": "25bf0b6013",
+   "text": "Make a pair as smooth or as rough as you like. Change two things.",
+   "at": [
+    "studios/sound-rough:21 shaping(ask)"
+   ]
+  },
+  {
    "id": "25ce94d029",
    "text": "The 281 quad function generator: four attack and decay generators, each fired by a pulse (the key until another",
    "at": [
@@ -9003,6 +9382,13 @@
    ]
   },
   {
+   "id": "275d439278",
+   "text": "A fourth, 4 to 3. Reinier Plomp and Willem Levelt explained such places by roughness between partials, in 1965.",
+   "at": [
+    "studios/sound-rough:19 setting(recap)"
+   ]
+  },
+  {
    "id": "276abf7b5d",
    "text": "Eka",
    "at": [
@@ -9283,6 +9669,13 @@
    ]
   },
   {
+   "id": "28b64195c1",
+   "text": "Hollow. The low notes of a clarinet are nearly like this: its even partials are weak.",
+   "at": [
+    "studios/sound-partials:18 choosing(recap)"
+   ]
+  },
+  {
    "id": "28b6e14bef",
    "text": "Shape the arrangement curve",
    "at": [
@@ -9440,6 +9833,13 @@
     "theory/saba:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "298bee8c77",
+   "text": "It rises and never arrives. Make it fall.",
+   "at": [
+    "studios/sound-glide:11 setting(ask)"
+   ]
   },
   {
    "id": "298dd89c72",
@@ -9644,6 +10044,13 @@
    ]
   },
   {
+   "id": "2a3a6aa863",
+   "text": "Building a sound from its partials is called additive synthesis. Pipe organs do it with their stops.",
+   "at": [
+    "studios/sound-partials:21 shaping(recap)"
+   ]
+  },
+  {
    "id": "2a3b982f27",
    "text": "Tap vi, IV, I, V: the same four, starting on the minor one.",
    "at": [
@@ -9695,6 +10102,13 @@
    "max": 180
   },
   {
+   "id": "2a84e5c662",
+   "text": "Leave 1, 3, 5 and 7, and take out the rest.",
+   "at": [
+    "studios/sound-partials:18 choosing(ask)"
+   ]
+  },
+  {
    "id": "2a8913bf31",
    "text": "PARALLELS",
    "at": [
@@ -9727,6 +10141,13 @@
    "text": "The song's beat as gates: BEATS is the length of one (a quarter: sixteenths). Half as fast, a quarter, an eighth.",
    "at": [
     "libraries/euro-sequence:6 @module about"
+   ]
+  },
+  {
+   "id": "2ab62645d9",
+   "text": "One sound, on the side that came first. This is the precedence effect, and it lets you find a voice in a room full of echoes.",
+   "at": [
+    "studios/sound-sides:14 setting(recap)"
    ]
   },
   {
@@ -9797,6 +10218,13 @@
    "at": [
     "libraries/euro-sound:10 pot(label)",
     "libraries/euro-tools:181 pot(label)"
+   ]
+  },
+  {
+   "id": "2ad7dd87e0",
+   "text": "Two notes, half an octave apart. Hum each pair, and mark if you go up or down.",
+   "at": [
+    "studios/sound-glide:16 comparing(ask)"
    ]
   },
   {
@@ -9884,6 +10312,13 @@
    "text": "The second note lasts longer. Which beat is silent?",
    "at": [
     "lessons/one:23 say"
+   ]
+  },
+  {
+   "id": "2b41267930",
+   "text": "Pull the tones off their places, by 60 % or more.",
+   "at": [
+    "studios/sound-partials:20 setting(ask)"
    ]
   },
   {
@@ -10152,6 +10587,13 @@
    "max": 160
   },
   {
+   "id": "2c98720719",
+   "text": "It is an effect on a track with one long note. Lengthen the note, and it goes on.",
+   "at": [
+    "studios/sound-glide:18 carrying(recap)"
+   ]
+  },
+  {
    "id": "2c9c63a294",
    "text": "Yürük semâî: an usul of 6 beats.",
    "at": [
@@ -10208,6 +10650,13 @@
    "text": "KNOB 1 to KNOB 3 are the instrument's own knobs as controls.",
    "at": [
     "libraries/matrix-control:314 @module about"
+   ]
+  },
+  {
+   "id": "2cf73d51fc",
+   "text": "Hear the tune where it was, and an octave up.",
+   "at": [
+    "studios/sound-masking:16 comparing(ask)"
    ]
   },
   {
@@ -10319,6 +10768,13 @@
    "text": "HOUSE",
    "at": [
     "presets/mangles:68 map:text"
+   ]
+  },
+  {
+   "id": "2d713326a5",
+   "text": "Bring it down to the smallest difference you still hear, 3 dB or less.",
+   "at": [
+    "studios/sound-near:12 setting(ask)"
    ]
   },
   {
@@ -10476,6 +10932,13 @@
    ]
   },
   {
+   "id": "2df8dfe96f",
+   "text": "Wider noise",
+   "at": [
+    "studios/sound-masking:13 setting(goal)"
+   ]
+  },
+  {
    "id": "2e032ad89e",
    "text": "g4@8 e4@8 | a4@12 g4@4 | ab4@12 f4@4 | g4@12 -@4 | c5@8 g4@8 | a4@8 c5@8 | ab4@8 f4@8 | e4@12 -@4",
    "at": [
@@ -10545,6 +11008,14 @@
    "at": [
     "studios/breaks-resample:27 step(goal)"
    ]
+  },
+  {
+   "id": "2e5e478f81",
+   "text": "When fast notes fall apart into two lines, and one player sounds like two",
+   "at": [
+    "studios/sound-streams:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "2e6f4ebcf3",
@@ -10950,6 +11421,14 @@
    "at": [
     "studios/colour-layers:16 weighing(goal)"
    ]
+  },
+  {
+   "id": "2fe6a43256",
+   "text": "Beeps behind noise, a tone that goes on where it stops, and room for a tune",
+   "at": [
+    "studios/sound-masking:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "2fe7cf908e",
@@ -12086,6 +12565,13 @@
    "max": 40
   },
   {
+   "id": "34118050b2",
+   "text": "Plain",
+   "at": [
+    "studios/sound-rough:20 one_way(label)"
+   ]
+  },
+  {
    "id": "341d559e39",
    "text": "Set Ratio to 1:1 and move Look ahead. Watch the hit shift. Raise Ratio to hear the peak soften.",
    "at": [
@@ -12100,6 +12586,13 @@
     "wipes/245-spiral-arms:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "34275a796c",
+   "text": "Albert Bregman called this work of the ear auditory scene analysis. It is how you follow one voice in a crowd.",
+   "at": [
+    "studios/sound-streams:18 shaping(recap)"
+   ]
   },
   {
    "id": "342c97a74d",
@@ -12509,6 +13002,13 @@
    "max": 180
   },
   {
+   "id": "35c48dc9ca",
+   "text": "One note became several, like a struck bar or a bell. Many gongs and metal bars have partials that are not whole multiples.",
+   "at": [
+    "studios/sound-partials:20 setting(recap)"
+   ]
+  },
+  {
    "id": "35d7bde890",
    "text": "PLAY IN {key} {scale}",
    "at": [
@@ -12890,6 +13390,13 @@
    "text": "The fixed filter bank: four bands at fixed harmonics (the body, the nose, the presence, the air), a level each.",
    "at": [
     "libraries/east:89 @module about"
+   ]
+  },
+  {
+   "id": "379481b029",
+   "text": "Stairs",
+   "at": [
+    "studios/sound-glide:15 one_way(label)"
    ]
   },
   {
@@ -13308,6 +13815,13 @@
    "max": 104
   },
   {
+   "id": "38e8d15444",
+   "text": "Here the third partial of one meets the second of the other, at 660 Hz. A piano leaves this fifth 0.4 Hz narrow, and it beats three times in four seconds.",
+   "at": [
+    "studios/sound-beating:20 measuring(recap)"
+   ]
+  },
+  {
    "id": "38f170bf8c",
    "text": "West pluck",
    "at": [
@@ -13452,6 +13966,13 @@
    "text": "Count to three. On which beat does the left hand answer the bass?",
    "at": [
     "repertoire/mazurka:11 map:question"
+   ]
+  },
+  {
+   "id": "39673fc1db",
+   "text": "No such tone is in the sound, so if you heard it, your ear made it. The violinist Giuseppe Tartini tuned his double stops by such tones, and wrote about them in 1754.",
+   "at": [
+    "studios/sound-difference:18 sweeping(recap)"
    ]
   },
   {
@@ -13624,6 +14145,13 @@
    ]
   },
   {
+   "id": "3a16bc87e0",
+   "text": "Raise the second tone slowly, to where it sounds roughest.",
+   "at": [
+    "studios/sound-rough:15 measuring(ask)"
+   ]
+  },
+  {
    "id": "3a19768e82",
    "text": "A single reed on a straight tube.",
    "at": [
@@ -13758,6 +14286,13 @@
    "text": "BREATH",
    "at": [
     "libraries/euro-models:177 pot(label)"
+   ]
+  },
+  {
+   "id": "3a946cce7d",
+   "text": "Side by side, about 1 dB is the least most people notice. In the middle of a song it takes more.",
+   "at": [
+    "studios/sound-near:12 setting(recap)"
    ]
   },
   {
@@ -14335,6 +14870,13 @@
    ]
   },
   {
+   "id": "3cde9f52af",
+   "text": "These tones have partials, like a string. Find the smooth place near 330 Hz.",
+   "at": [
+    "studios/sound-rough:18 setting(ask)"
+   ]
+  },
+  {
    "id": "3ce8a09a8c",
    "text": " waves",
    "at": [
@@ -14475,6 +15017,13 @@
    ]
   },
   {
+   "id": "3d82093003",
+   "text": "Chords cover a tune. Make a dip of 8 dB or more in the chords.",
+   "at": [
+    "studios/sound-masking:15 setting(ask)"
+   ]
+  },
+  {
    "id": "3d827cb3e1",
    "text": "LENGTH seconds, each time it goes over (a drum's hits firing an envelope). Jacks: IN; GATE, TRIGGER.",
    "at": [
@@ -14605,7 +15154,8 @@
    "at": [
     "studios/chance-phase:16 counting(goal)",
     "studios/colour-klang:16 making_own(goal)",
-    "studios/pitch-gamelan:17 making(goal)"
+    "studios/pitch-gamelan:17 making(goal)",
+    "studios/sound-streams:18 shaping(goal)"
    ]
   },
   {
@@ -14627,6 +15177,13 @@
    "text": "Tap cells to seed them",
    "at": [
     "studios/life-sequencer:16 draw_text(text)"
+   ]
+  },
+  {
+   "id": "3e6e441a66",
+   "text": "C, F sharp",
+   "at": [
+    "studios/sound-glide:16 one_way(label)"
    ]
   },
   {
@@ -14737,6 +15294,13 @@
    "text": "An ensemble chorus on this track alone.",
    "at": [
     "presets/inserts:260 map:about"
+   ]
+  },
+  {
+   "id": "3ee4d15b34",
+   "text": "It moved to the right. Most records place their sounds this way, and it works from two loudspeakers too.",
+   "at": [
+    "studios/sound-sides:11 setting(recap)"
    ]
   },
   {
@@ -15278,6 +15842,13 @@
    "max": 180
   },
   {
+   "id": "4180528469",
+   "text": "Both ways are as far, so no answer is wrong. Diana Deutsch found in 1986 that people disagree, and each is sure.",
+   "at": [
+    "studios/sound-glide:16 comparing(recap)"
+   ]
+  },
+  {
    "id": "418b45035e",
    "text": "Matrix squares",
    "at": [
@@ -15328,6 +15899,13 @@
     "loss/machines:25 map:title"
    ],
    "max": 16
+  },
+  {
+   "id": "41ae0aa87c",
+   "text": "Low and high",
+   "at": [
+    "studios/sound-sides:16 comparing(goal)"
+   ]
   },
   {
    "id": "41ae68d8bf",
@@ -15932,6 +16510,13 @@
    ]
   },
   {
+   "id": "4452969891",
+   "text": "Put the sound where you want it. Change two things.",
+   "at": [
+    "studios/sound-sides:17 shaping(ask)"
+   ]
+  },
+  {
    "id": "4453d46235",
    "text": "A dastgah of Iran: short melodies, each higher, and the way home",
    "at": [
@@ -16249,6 +16834,13 @@
    "max": 180
   },
   {
+   "id": "45a293979c",
+   "text": "Loud",
+   "at": [
+    "studios/sound-near:13 one_way(label)"
+   ]
+  },
+  {
    "id": "45a7a46e4d",
    "text": "Two major chords from the minor key, each a whole step under the next. Rock bands and film scores arrive this way.",
    "at": [
@@ -16505,6 +17097,13 @@
    ]
   },
   {
+   "id": "46c3db48fe",
+   "text": "The note jumped up an octave. All that is left are multiples of 220 Hz, so your ear says 220.",
+   "at": [
+    "studios/sound-missing:15 choosing(recap)"
+   ]
+  },
+  {
    "id": "46c7cc2f8d",
    "text": "Move the reflected strips from side to side.",
    "at": [
@@ -16562,6 +17161,13 @@
    "text": "QUINTET",
    "at": [
     "libraries/classics:51 classic(title)"
+   ]
+  },
+  {
+   "id": "46f627a6cb",
+   "text": "Take it apart",
+   "at": [
+    "studios/sound-partials:15 choosing(goal)"
    ]
   },
   {
@@ -16654,6 +17260,13 @@
    "text": "If you lose it, listen for the low drum in the middle: that is the long step.",
    "at": [
     "studios/rhythm-aksak:16 tapping(recap)"
+   ]
+  },
+  {
+   "id": "478900d6f9",
+   "text": "Alone it only climbs and is gone. Together, an octave apart, they hide each other's coming and going.",
+   "at": [
+    "studios/sound-glide:12 comparing(recap)"
    ]
   },
   {
@@ -17187,6 +17800,13 @@
    ]
   },
   {
+   "id": "49f5daf341",
+   "text": "An octave up it stands clear of the chords and needs no help. That is an arranger's way to do it.",
+   "at": [
+    "studios/sound-masking:16 comparing(recap)"
+   ]
+  },
+  {
    "id": "4a0039b883",
    "text": "A modelled clav.",
    "at": [
@@ -17285,6 +17905,13 @@
    "text": "Spin",
    "at": [
     "pictures/tv-news:10 slider(label)"
+   ]
+  },
+  {
+   "id": "4a823b975d",
+   "text": "With headphones: a high tone, then a low one of the same strength. Make them sound equally loud.",
+   "at": [
+    "studios/sound-near:16 setting(ask)"
    ]
   },
   {
@@ -17418,6 +18045,13 @@
    "text": "Your own montuno",
    "at": [
     "studios/form-montuno:17 making_own(goal)"
+   ]
+  },
+  {
+   "id": "4b4c51a1e3",
+   "text": "The low tone goes to the side, and the high one hardly does. For steady high tones the ear goes by loudness, as Lord Rayleigh wrote in 1907.",
+   "at": [
+    "studios/sound-sides:16 comparing(recap)"
    ]
   },
   {
@@ -18079,6 +18713,13 @@
    ]
   },
   {
+   "id": "4e2fa5c2d9",
+   "text": "Give the tune a companion and some overload. Change two things.",
+   "at": [
+    "studios/sound-difference:21 shaping(ask)"
+   ]
+  },
+  {
    "id": "4e31b9d39b",
    "text": "Turn Drive up and Level down. Listen to the speaker cabinet soften the top of the distorted sound.",
    "at": [
@@ -18098,6 +18739,13 @@
    "text": "Listen to one string until it is gone. The high partials move.",
    "at": [
     "studios/colour-buzz:16 hearing_out(ask)"
+   ]
+  },
+  {
+   "id": "4e66fd71cf",
+   "text": "Slow it down",
+   "at": [
+    "studios/sound-beating:16 measuring(goal)"
    ]
   },
   {
@@ -18127,6 +18775,15 @@
     "courses/bass:113 changes(text)",
     "courses/bass:143 changes(text)"
    ]
+  },
+  {
+   "id": "4e7a148f76",
+   "text": "One line or two",
+   "at": [
+    "studios/sound-streams:1 @title",
+    "studios/sound-streams:9 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "4e7b7f57e0",
@@ -18371,6 +19028,15 @@
    "max": 40
   },
   {
+   "id": "4f8e073c42",
+   "text": "Rough and smooth",
+   "at": [
+    "studios/sound-rough:1 @title",
+    "studios/sound-rough:13 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "4f915cf4c6",
    "text": "Jove male mome: a dance of eighteen quick counts, a seven and an eleven.",
    "at": [
@@ -18398,6 +19064,13 @@
    "text": "Third species fits four notes to one. Count four with each cello note.",
    "at": [
     "courses/counterpoint:141 card(text)"
+   ]
+  },
+  {
+   "id": "4f9e0cde9c",
+   "text": "280 Hz: twice 440, less 600. It is called a difference tone, or a combination tone.",
+   "at": [
+    "studios/sound-difference:17 matching(recap)"
    ]
   },
   {
@@ -18566,6 +19239,13 @@
    "max": 40
   },
   {
+   "id": "503f316da6",
+   "text": "Tap with the high notes only.",
+   "at": [
+    "studios/sound-streams:13 pulsing(ask)"
+   ]
+  },
+  {
    "id": "5040d3d871",
    "text": "It climbs to the note, and runs down when you let go.",
    "at": [
@@ -18635,6 +19315,14 @@
    "at": [
     "presets/kinds:439 map:about"
    ]
+  },
+  {
+   "id": "508d32606b",
+   "text": "The partials of a low C",
+   "at": [
+    "theory/partials:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "508f448ea4",
@@ -18806,6 +19494,13 @@
    "text": "A cello fitted to recordings.",
    "at": [
     "presets/models:130 map:about"
+   ]
+  },
+  {
+   "id": "50f77d04fe",
+   "text": "The same, two octaves lower. Raise the second tone until it is smooth.",
+   "at": [
+    "studios/sound-rough:17 measuring(ask)"
    ]
   },
   {
@@ -19142,6 +19837,13 @@
    ]
   },
   {
+   "id": "526bb4e27c",
+   "text": "In the pure one the added tones fit. In the other they lie beside it and growl, so loud guitars mostly play fifths.",
+   "at": [
+    "studios/sound-difference:20 comparing(recap)"
+   ]
+  },
+  {
    "id": "527331ae1b",
    "text": "Warm detuned saws and octave shimmer for GM 51.",
    "at": [
@@ -19174,6 +19876,13 @@
    "text": "Kick, snare or hat",
    "at": [
     "studios/ear:18 earstep(goal)"
+   ]
+  },
+  {
+   "id": "52961b14bb",
+   "text": "Turn up the sound of the room, to 50% or more.",
+   "at": [
+    "studios/sound-near:14 setting(ask)"
    ]
   },
   {
@@ -19302,6 +20011,13 @@
     "studios/colour-ombak:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "53288c0dd5",
+   "text": "Smooth, then rough, and the notes are the same. The colour of a sound decides which chords are smooth on it.",
+   "at": [
+    "studios/sound-rough:20 comparing(recap)"
+   ]
   },
   {
    "id": "532f193b4c",
@@ -19651,6 +20367,13 @@
    ]
   },
   {
+   "id": "545e4eedf0",
+   "text": "Organ builders use it too: two pipes a fifth apart can give a note an octave below the lower one.",
+   "at": [
+    "studios/sound-missing:18 carrying(recap)"
+   ]
+  },
+  {
    "id": "54606be25a",
    "text": "Swing ride",
    "at": [
@@ -19860,6 +20583,13 @@
    "text": "Hear it play itself",
    "at": [
     "studios/west-200:78 step(goal)"
+   ]
+  },
+  {
+   "id": "553899da4a",
+   "text": "The amplifier is clean now. Move the second tone slowly, and listen for a soft low one that goes the other way.",
+   "at": [
+    "studios/sound-difference:18 sweeping(ask)"
    ]
   },
   {
@@ -20332,6 +21062,13 @@
     "bpm",
     "key",
     "scale"
+   ]
+  },
+  {
+   "id": "573fc704c0",
+   "text": "Brighter",
+   "at": [
+    "studios/sound-partials:19 setting(goal)"
    ]
   },
   {
@@ -21345,6 +22082,14 @@
    ]
   },
   {
+   "id": "5b98673bec",
+   "text": "An octave up",
+   "at": [
+    "studios/sound-masking:16 one_way(label)",
+    "studios/sound-masking:17 one_way(label)"
+   ]
+  },
+  {
    "id": "5b9b115a58",
    "text": "A clapper between two brass bells, two seconds on and four off. Tap a key for a ting. The bells are tuned to it.",
    "at": [
@@ -21547,6 +22292,13 @@
    ]
   },
   {
+   "id": "5c588f010a",
+   "text": "The two are in tune. People who tune pianos and organs listen for this, not for the pitch.",
+   "at": [
+    "studios/sound-beating:17 measuring(recap)"
+   ]
+  },
+  {
    "id": "5c5af449a6",
    "text": "Change the time between turns while the loop stays on the beat",
    "at": [
@@ -21644,6 +22396,13 @@
    ]
   },
   {
+   "id": "5ccafb5024",
+   "text": "One of them",
+   "at": [
+    "studios/sound-glide:12 comparing(goal)"
+   ]
+  },
+  {
    "id": "5cd5ea1bb2",
    "text": "Put in ♭VII9, then ♭VI9, then ♭VII9.",
    "at": [
@@ -21662,6 +22421,13 @@
    "text": "Bamboo warmth",
    "at": [
     "libraries/gm-bank-ext:168 control(tip)"
+   ]
+  },
+  {
+   "id": "5cf2359334",
+   "text": "A hole for the tune",
+   "at": [
+    "studios/sound-masking:15 setting(goal)"
    ]
   },
   {
@@ -21706,6 +22472,13 @@
    "text": "EURO MANY TO ONE",
    "at": [
     "libraries/euro-tools:93 @module"
+   ]
+  },
+  {
+   "id": "5d1bfe59d2",
+   "text": "Now you can catch one leaving at the top and one starting at the bottom. The soft ends were the whole secret.",
+   "at": [
+    "studios/sound-glide:13 setting(recap)"
    ]
   },
   {
@@ -21758,6 +22531,14 @@
    "at": [
     "studios/chords-three:15 playing(ask)"
    ]
+  },
+  {
+   "id": "5d598d4a57",
+   "text": "How two ears place a sound, by loudness and by less than a thousandth of a second",
+   "at": [
+    "studios/sound-sides:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "5d5e6f3a6c",
@@ -22331,6 +23112,13 @@
    ]
   },
   {
+   "id": "5f71eb64f6",
+   "text": "Stand still",
+   "at": [
+    "studios/sound-glide:14 setting(goal)"
+   ]
+  },
+  {
    "id": "5f76764130",
    "text": "Choose Jhaptal. Watch the four parts.",
    "at": [
@@ -22594,6 +23382,13 @@
    ]
   },
   {
+   "id": "60d2a1ce34",
+   "text": "Low tone",
+   "at": [
+    "studios/sound-sides:16 one_way(label)"
+   ]
+  },
+  {
    "id": "60d2acce43",
    "text": "The ring modulator by its own wiring: a saw against a sine, neither in step with the other, into the springs.",
    "at": [
@@ -22621,6 +23416,14 @@
    "at": [
     "courses/counterpoint:120 phase(title)"
    ]
+  },
+  {
+   "id": "60e497710a",
+   "text": "The same step beats slowly when low and buzzes when high.",
+   "at": [
+    "theory/semitone-beats:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "60e79945a1",
@@ -22992,6 +23795,13 @@
    "text": "Accent a few steps",
    "at": [
     "studios/acid-line:70 step(goal)"
+   ]
+  },
+  {
+   "id": "62340dc315",
+   "text": "Make it louder on the right, by 6 dB or more.",
+   "at": [
+    "studios/sound-sides:11 setting(ask)"
    ]
   },
   {
@@ -23571,6 +24381,13 @@
    ]
   },
   {
+   "id": "649fa04ec9",
+   "text": "The same two notes",
+   "at": [
+    "studios/sound-rough:20 comparing(goal)"
+   ]
+  },
+  {
    "id": "64a066a346",
    "text": "Four low-pass stages feed back into the first. Blend the second and fourth outputs to change the slope.",
    "at": [
@@ -23689,6 +24506,13 @@
    ]
   },
   {
+   "id": "650809339a",
+   "text": "Find it",
+   "at": [
+    "studios/sound-missing:13 matching(goal)"
+   ]
+  },
+  {
    "id": "650eab80fe",
    "text": "Count to four with the kick. Clap on two and four. Keep both going for a bar.",
    "at": [
@@ -23797,6 +24621,13 @@
    ]
   },
   {
+   "id": "65746c8851",
+   "text": "Hear one inside",
+   "at": [
+    "studios/sound-partials:17 switching(goal)"
+   ]
+  },
+  {
    "id": "6578912eab",
    "text": "steps",
    "at": [
@@ -23811,6 +24642,13 @@
     "theory/tintal:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "657fd8799f",
+   "text": "In the west of Bulgaria, two voices sing a second apart and lean on it. They want it to ring like a bell.",
+   "at": [
+    "studios/sound-rough:22 carrying(recap)"
+   ]
   },
   {
    "id": "65816802ce",
@@ -23831,7 +24669,8 @@
    "id": "6588366e8f",
    "text": "One alone",
    "at": [
-    "studios/voices-against:12 leaving_only(goal)"
+    "studios/voices-against:12 leaving_only(goal)",
+    "studios/sound-glide:12 one_way(label)"
    ]
   },
   {
@@ -23910,6 +24749,13 @@
    "text": ": its time is a number of ms from the start",
    "at": [
     "libraries/cube-paths:445 fail"
+   ]
+  },
+  {
+   "id": "65c19700bb",
+   "text": "Split the gallop",
+   "at": [
+    "studios/sound-streams:11 setting(goal)"
    ]
   },
   {
@@ -24062,6 +24908,13 @@
    "max": 40
   },
   {
+   "id": "667527fb2e",
+   "text": "Go on up, until the two tones stand clear of each other.",
+   "at": [
+    "studios/sound-rough:16 measuring(ask)"
+   ]
+  },
+  {
    "id": "66851d5e28",
    "text": "Cabinet 55 Burble",
    "at": [
@@ -24103,6 +24956,13 @@
    "text": "Strings, choir, grains and a pad at four corners; move between them.",
    "at": [
     "presets/programs:39 map:about"
+   ]
+  },
+  {
+   "id": "66dbd8b05c",
+   "text": "Put all eight back, one after another.",
+   "at": [
+    "studios/sound-partials:16 choosing(ask)"
    ]
   },
   {
@@ -24177,6 +25037,15 @@
     "racks/quintet-strings:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "670b5dff59",
+   "text": "One sound hides another",
+   "at": [
+    "studios/sound-masking:1 @title",
+    "studios/sound-masking:9 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "670db51a0d",
@@ -24279,6 +25148,13 @@
     "loss/room:36 map:tip"
    ],
    "max": 80
+  },
+  {
+   "id": "676976145f",
+   "text": "Go on, to 50 ms or more.",
+   "at": [
+    "studios/sound-sides:15 setting(ask)"
+   ]
   },
   {
    "id": "67856d8962",
@@ -25089,6 +25965,14 @@
    ]
   },
   {
+   "id": "6abe1b9308",
+   "text": "One in each",
+   "at": [
+    "studios/sound-beating:21 one_way(label)",
+    "studios/sound-difference:19 one_way(label)"
+   ]
+  },
+  {
    "id": "6acab4e961",
    "text": "Hide the twist to see the bands coming towards you.",
    "at": [
@@ -25326,6 +26210,13 @@
    "max": 180
   },
   {
+   "id": "6b8570be2f",
+   "text": "Twice as loud",
+   "at": [
+    "studios/sound-near:11 setting(goal)"
+   ]
+  },
+  {
    "id": "6b89280eef",
    "text": "BANDSTAND LIVE",
    "at": [
@@ -25355,6 +26246,13 @@
    "text": "A pulse, and still no drum. In alap you could not have tapped at all.",
    "at": [
     "studios/form-alap:12 tapping_starts(recap)"
+   ]
+  },
+  {
+   "id": "6b9d596cd3",
+   "text": "Slow it down until it gallops again.",
+   "at": [
+    "studios/sound-streams:12 setting(ask)"
    ]
   },
   {
@@ -25439,6 +26337,14 @@
    ]
   },
   {
+   "id": "6beacb6875",
+   "text": "A pattern nobody plays",
+   "at": [
+    "theory/inherent-patterns:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "6bfe8645ae",
    "text": "A short chord now and then, far above the bass, gives the track a colour without crowding it.",
    "at": [
@@ -25481,6 +26387,14 @@
    "at": [
     "tutorials/return:6 map:about"
    ]
+  },
+  {
+   "id": "6c22880f12",
+   "text": "Low, high, low, rest. As the high note climbs, one line becomes two.",
+   "at": [
+    "theory/gallop:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "6c2e01f4ca",
@@ -25780,6 +26694,13 @@
    "max": 180
   },
   {
+   "id": "6d91383081",
+   "text": "A small loudspeaker",
+   "at": [
+    "studios/sound-missing:16 setting(goal)"
+   ]
+  },
+  {
    "id": "6d99ef50df",
    "text": "ABACA. The parts between are called episodes, and each one is new.",
    "at": [
@@ -25927,6 +26848,13 @@
    "max": 180
   },
   {
+   "id": "6e2f0d554f",
+   "text": "Let the left ear hear it first by 5 to 30 ms.",
+   "at": [
+    "studios/sound-sides:14 setting(ask)"
+   ]
+  },
+  {
    "id": "6e31ef7dac",
    "text": "Change three hits of the kick or the snare.",
    "at": [
@@ -25974,6 +26902,13 @@
    "text": "Hear the empty part",
    "at": [
     "studios/rhythm-tintal:13 tapping(goal)"
+   ]
+  },
+  {
+   "id": "6e62ec9c54",
+   "text": "The low notes",
+   "at": [
+    "studios/sound-streams:17 one_way(label)"
    ]
   },
   {
@@ -26443,7 +27378,8 @@
    "id": "700de10774",
    "text": "Another one",
    "at": [
-    "studios/melody-contour:12 picking(goal)"
+    "studios/melody-contour:12 picking(goal)",
+    "studios/sound-rough:19 setting(goal)"
    ]
   },
   {
@@ -26534,10 +27470,24 @@
    ]
   },
   {
+   "id": "70909a3806",
+   "text": "You could name this note, and not say in which octave it is. A note's name and its height are two things.",
+   "at": [
+    "studios/sound-glide:14 setting(recap)"
+   ]
+  },
+  {
    "id": "709a23220f",
    "text": "Name",
    "at": [
     "pictures/tv-lower-third:10 field(label)"
+   ]
+  },
+  {
+   "id": "70a5a90191",
+   "text": "One cello, one note at a time. Hear all of it, then its low notes, then its high ones.",
+   "at": [
+    "studios/sound-streams:17 comparing(ask)"
    ]
   },
   {
@@ -26547,6 +27497,13 @@
     "theory/wasla:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "70b8b10548",
+   "text": "Both ears get the same loudness, and still it moved. A sound from the side needs about 0.65 ms to go round your head, and your ears measure that.",
+   "at": [
+    "studios/sound-sides:12 setting(recap)"
+   ]
   },
   {
    "id": "70c61ef878",
@@ -27223,6 +28180,13 @@
    "max": 180
   },
   {
+   "id": "7356f1fee0",
+   "text": "Put the player where you want. Change two things.",
+   "at": [
+    "studios/sound-near:17 shaping(ask)"
+   ]
+  },
+  {
    "id": "735eec35ed",
    "text": "A call and its answer",
    "at": [
@@ -27820,6 +28784,13 @@
    "max": 180
   },
   {
+   "id": "75c4c89693",
+   "text": "Put one part near and one far, and a song has depth.",
+   "at": [
+    "studios/sound-near:18 carrying(recap)"
+   ]
+  },
+  {
    "id": "75c738b4e2",
    "text": "Surreal hybrid: resonant acid saw/pulse coupled directly through a morphing physical vocal tract.",
    "at": [
@@ -27847,6 +28818,13 @@
    "text": "Harmonize +5th",
    "at": [
     "libraries/transform-lanes:64 map:title"
+   ]
+  },
+  {
+   "id": "76012df756",
+   "text": "A third tone",
+   "at": [
+    "studios/sound-difference:15 setting(goal)"
    ]
   },
   {
@@ -27971,6 +28949,13 @@
    ]
   },
   {
+   "id": "767c17fbf9",
+   "text": "Low needs more",
+   "at": [
+    "studios/sound-near:16 setting(goal)"
+   ]
+  },
+  {
    "id": "768420f0d4",
    "text": "Seven against four, 969 cents. It is 31 lower than a piano's seventh, and barbershop quartets aim for it.",
    "at": [
@@ -28082,6 +29067,13 @@
    ]
   },
   {
+   "id": "770f3e9554",
+   "text": "Slow it until it stands still.",
+   "at": [
+    "studios/sound-glide:14 setting(ask)"
+   ]
+  },
+  {
    "id": "7714da7765",
    "text": "Go on to twelve. Listen to the last note and the first.",
    "at": [
@@ -28103,6 +29095,14 @@
     "studios/chance-dice:15 reaching(play)",
     "studios/chance-lengths:14 reaching(play)"
    ]
+  },
+  {
+   "id": "77375368ad",
+   "text": "Take the lowest tone out of a note, and hear it stay",
+   "at": [
+    "studios/sound-missing:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "773eed3409",
@@ -28146,6 +29146,13 @@
    "text": "Play all the bars from low to high.",
    "at": [
     "studios/pitch-sevens:11 ringing_bars(ask)"
+   ]
+  },
+  {
+   "id": "77838ca14d",
+   "text": "In Bali, the instruments of a gamelan are tuned in pairs, some Hz apart, so that every note shimmers. The word is ombak, wave, and each gamelan has its own speed.",
+   "at": [
+    "studios/sound-beating:18 measuring(recap)"
    ]
   },
   {
@@ -28213,10 +29220,27 @@
    ]
   },
   {
+   "id": "77b3fb52ea",
+   "text": "Full tones",
+   "at": [
+    "studios/sound-beating:22 one_way(label)",
+    "studios/sound-rough:18 setting(goal)",
+    "studios/sound-rough:21 one_way(label)"
+   ]
+  },
+  {
    "id": "77b6d1e43f",
    "text": "Sequence −1",
    "at": [
     "libraries/transform-lanes:102 map:title"
+   ]
+  },
+  {
+   "id": "77b830d47a",
+   "text": "Two sounds",
+   "at": [
+    "studios/sound-streams:15 one_way(label)",
+    "studios/sound-streams:18 one_way(label)"
    ]
   },
   {
@@ -28677,6 +29701,13 @@
    "max": 180
   },
   {
+   "id": "79cdc64107",
+   "text": "Add your tone to your song.",
+   "at": [
+    "studios/sound-partials:22 carrying(ask)"
+   ]
+  },
+  {
    "id": "79cf4edd2a",
    "text": "It is still a blues if the second line opens on IV and the last one finds its way home.",
    "at": [
@@ -28723,6 +29754,13 @@
     "libraries/studios:178 map:hint"
    ],
    "max": 160
+  },
+  {
+   "id": "79e4f28f41",
+   "text": "Two almost equal voices make a sound wide and alive. Accordions, twelve-string guitars and choirs do it.",
+   "at": [
+    "studios/sound-beating:22 shaping(recap)"
+   ]
   },
   {
    "id": "79e635156c",
@@ -28896,6 +29934,14 @@
    "max": 180
   },
   {
+   "id": "7aa8fe63a5",
+   "text": "The third tone",
+   "at": [
+    "theory/third-tone:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "7aaec55a90",
    "text": "Here is a rhythm of four notes. Give it the tune.",
    "at": [
@@ -28970,6 +30016,13 @@
    "text": "PlayerNet lip tension",
    "at": [
     "instruments/sub-organ-brass:17 control(tip)"
+   ]
+  },
+  {
+   "id": "7b13af11d3",
+   "text": "A shimmer",
+   "at": [
+    "studios/sound-beating:18 measuring(goal)"
    ]
   },
   {
@@ -29265,6 +30318,13 @@
    "text": "Your depth",
    "at": [
     "lessons/tremolo:29 step(title)"
+   ]
+  },
+  {
+   "id": "7c6b74e5f5",
+   "text": "Or move it",
+   "at": [
+    "studios/sound-masking:16 comparing(goal)"
    ]
   },
   {
@@ -29645,6 +30705,13 @@
    ]
   },
   {
+   "id": "7dc183a680",
+   "text": "A glide or stairs",
+   "at": [
+    "studios/sound-glide:15 comparing(goal)"
+   ]
+  },
+  {
    "id": "7dc3bc42a7",
    "text": "CV ",
    "at": [
@@ -29766,6 +30833,21 @@
    "text": "How the key is played, each voice its own, 0 to 1: PRESSURE as it is leant on, WHEEL the mod wheel, LIFT how fast it was let",
    "at": [
     "libraries/euro-cube:66 @module about"
+   ]
+  },
+  {
+   "id": "7e38b32254",
+   "text": "A tone that rises for ever and gets no higher, and how it is done",
+   "at": [
+    "studios/sound-glide:4 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "7e39b3f8f1",
+   "text": "Pure, 550 Hz",
+   "at": [
+    "studios/sound-difference:20 one_way(label)"
    ]
   },
   {
@@ -29904,6 +30986,13 @@
    ]
   },
   {
+   "id": "7ef6012d3b",
+   "text": "This tone has gaps. Fill them with noise until it seems to go on without a stop.",
+   "at": [
+    "studios/sound-masking:14 setting(ask)"
+   ]
+  },
+  {
    "id": "7efc96a000",
    "text": "Thirty-two bars, or AABA: one idea twice, another once, and the first again.",
    "at": [
@@ -30036,6 +31125,13 @@
    ]
   },
   {
+   "id": "7fc1d09693",
+   "text": "Add your glide to your song.",
+   "at": [
+    "studios/sound-glide:18 carrying(ask)"
+   ]
+  },
+  {
    "id": "7fc26d5cba",
    "text": "Four corners",
    "at": [
@@ -30069,6 +31165,13 @@
    "text": "The question is short and the answer is long. Try it the other way round and see which you like.",
    "at": [
     "tutorials/mirror:57 map:recap"
+   ]
+  },
+  {
+   "id": "7fe2492022",
+   "text": "The smallest step",
+   "at": [
+    "studios/sound-near:12 setting(goal)"
    ]
   },
   {
@@ -30174,6 +31277,13 @@
    ]
   },
   {
+   "id": "802e19e13e",
+   "text": "To the sides",
+   "at": [
+    "studios/sound-streams:16 setting(goal)"
+   ]
+  },
+  {
    "id": "8032785fd4",
    "text": "Turn the twelfth down until it is no longer a note: between 25 and 45.",
    "at": [
@@ -30189,10 +31299,26 @@
    "max": 40
   },
   {
+   "id": "805c9a21b7",
+   "text": "A tone and what is in it",
+   "at": [
+    "studios/sound-partials:1 @title",
+    "studios/sound-partials:13 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "8065e6c40a",
    "text": "With and without",
    "at": [
     "studios/colour-buzz:13 layering(goal)"
+   ]
+  },
+  {
+   "id": "806aef0f11",
+   "text": "Bring the second tone closer, until there is one beat a second or less.",
+   "at": [
+    "studios/sound-beating:16 measuring(ask)"
    ]
   },
   {
@@ -30460,12 +31586,26 @@
    ]
   },
   {
+   "id": "81b6160868",
+   "text": "Put number 5 in and out four times. Then listen for it in the whole.",
+   "at": [
+    "studios/sound-partials:17 switching(ask)"
+   ]
+  },
+  {
    "id": "81bf8eade7",
    "text": "High and low voices sing the same tune, and it is still one tune",
    "at": [
     "studios/voices-octaves:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "81c35de888",
+   "text": "Put on headphones. Hear the two tones in both ears, then one in each.",
+   "at": [
+    "studios/sound-beating:21 comparing(ask)"
+   ]
   },
   {
    "id": "81c5d49be9",
@@ -30745,6 +31885,13 @@
    ]
   },
   {
+   "id": "83131a08c9",
+   "text": "The tone still stops. Your ear takes it that the noise only covers it, as a cough covers a word.",
+   "at": [
+    "studios/sound-masking:14 setting(recap)"
+   ]
+  },
+  {
    "id": "8315fb76e0",
    "text": "Leaves some of the notes out.",
    "at": [
@@ -30813,6 +31960,13 @@
    "text": "The same note twice.",
    "at": [
     "studios/pitch-twelve:14 telling(right)"
+   ]
+  },
+  {
+   "id": "8350a6748b",
+   "text": "Leave 4 and 5 alone.",
+   "at": [
+    "studios/sound-missing:14 choosing(ask)"
    ]
   },
   {
@@ -31082,6 +32236,13 @@
    ]
   },
   {
+   "id": "846ff5b5dc",
+   "text": "Johann Sebastian Bach wrote it around 1720, and one player holds a bass and a tune. Players in Uganda do it with two on one xylophone.",
+   "at": [
+    "studios/sound-streams:17 comparing(recap)"
+   ]
+  },
+  {
    "id": "847bb973c4",
    "text": "Only notes above it move.",
    "at": [
@@ -31320,6 +32481,13 @@
    "text": "That is lancaran, whole.",
    "at": [
     "studios/rhythm-colotomy:15 placing(recap)"
+   ]
+  },
+  {
+   "id": "857fa7882d",
+   "text": "One cello",
+   "at": [
+    "studios/sound-streams:17 comparing(goal)"
    ]
   },
   {
@@ -31664,6 +32832,13 @@
    ]
   },
   {
+   "id": "86ea7d67ff",
+   "text": "One went up and the other went down. The new tone lies as far below the lower one as the upper one lies above it.",
+   "at": [
+    "studios/sound-difference:16 measuring(recap)"
+   ]
+  },
+  {
    "id": "86ef2679f6",
    "text": "Now the hat",
    "at": [
@@ -31879,6 +33054,13 @@
    "text": "and one that never stops wandering. Jacks in: PULSE IN. Out: RANDOM, WANDER. Knobs: SPREAD, RATE.",
    "at": [
     "libraries/west200-generators:354 @module about"
+   ]
+  },
+  {
+   "id": "87e83bdf58",
+   "text": "Take out more",
+   "at": [
+    "studios/sound-missing:12 choosing(goal)"
    ]
   },
   {
@@ -32210,6 +33392,13 @@
    "text": "Throw, choose and hold until you like all eight bars and hold them all.",
    "at": [
     "studios/chance-dice:17 counting(ask)"
+   ]
+  },
+  {
+   "id": "8974af8cf6",
+   "text": "Send the low notes left and the high ones right, by 60% or more.",
+   "at": [
+    "studios/sound-streams:16 setting(ask)"
    ]
   },
   {
@@ -32828,6 +34017,13 @@
    "max": 40
   },
   {
+   "id": "8bdaec0064",
+   "text": "Add the chords and the tune to your song.",
+   "at": [
+    "studios/sound-masking:18 carrying(ask)"
+   ]
+  },
+  {
    "id": "8bdb8dc891",
    "text": "Press a box to choose the last bar by hand.",
    "at": [
@@ -32985,7 +34181,8 @@
    "id": "8c61c8b9cf",
    "text": "Two thirds",
    "at": [
-    "studios/pitch-string:12 stopping(goal)"
+    "studios/pitch-string:12 stopping(goal)",
+    "studios/sound-difference:20 comparing(goal)"
    ]
   },
   {
@@ -33315,6 +34512,13 @@
    ]
   },
   {
+   "id": "8d5c2b5bfd",
+   "text": "Near you, the sound itself is strongest. Far away, the walls send you more than the player does.",
+   "at": [
+    "studios/sound-near:14 setting(recap)"
+   ]
+  },
+  {
    "id": "8d5c869f53",
    "text": "Slow cycling functions and chance sweeping a complex oscillator.",
    "at": [
@@ -33351,6 +34555,13 @@
     "studios/chance-bells:9 map:title"
    ],
    "max": 40
+  },
+  {
+   "id": "8d6db32e92",
+   "text": "With more time, the ear can follow the leap. So it is distance and speed together that part a line.",
+   "at": [
+    "studios/sound-streams:12 setting(recap)"
+   ]
   },
   {
    "id": "8d6dbf4bb1",
@@ -33520,6 +34731,14 @@
    ]
   },
   {
+   "id": "8e3ba31b6e",
+   "text": "Two high notes, and a soft low one that your ear adds.",
+   "at": [
+    "theory/third-tone:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "8e49c79b04",
    "text": "I vi IV V",
    "at": [
@@ -33560,6 +34779,13 @@
    "text": "The low drawbars with a click at the front.",
    "at": [
     "presets/keys:314 map:about"
+   ]
+  },
+  {
+   "id": "8e7ae99199",
+   "text": "Down for ever, too. Watch the picture: every tone fades out at one end while another comes in at the other.",
+   "at": [
+    "studios/sound-glide:11 setting(recap)"
    ]
   },
   {
@@ -34240,6 +35466,14 @@
    "max": 40
   },
   {
+   "id": "90ea326729",
+   "text": "Two low notes a fifth apart give a third one, an octave lower.",
+   "at": [
+    "theory/resultant-bass:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "9100cf1ab6",
    "text": "cube: the corners are a function's name, a map of places or a list of frames",
    "at": [
@@ -34306,6 +35540,13 @@
    ]
   },
   {
+   "id": "9145c00541",
+   "text": "Feel the wave",
+   "at": [
+    "studios/sound-beating:15 pulsing(goal)"
+   ]
+  },
+  {
    "id": "914bfe3e36",
    "text": "An octave",
    "at": [
@@ -34358,6 +35599,14 @@
    ]
   },
   {
+   "id": "9186c7ea9c",
+   "text": "Where it was",
+   "at": [
+    "studios/sound-masking:16 one_way(label)",
+    "studios/sound-masking:17 one_way(label)"
+   ]
+  },
+  {
    "id": "919dfd10e7",
    "text": "Spiral arms",
    "at": [
@@ -34392,6 +35641,13 @@
    "text": "The vowel the string sings through: A, I, U, E, then O",
    "at": [
     "instruments/hammered-voice:12 control(tip)"
+   ]
+  },
+  {
+   "id": "91b57f0ed5",
+   "text": "This noise is narrow, and you hear the beeps. Widen it until they are gone.",
+   "at": [
+    "studios/sound-masking:13 setting(ask)"
    ]
   },
   {
@@ -34434,7 +35690,18 @@
    "id": "920ae2fa4b",
    "text": "tune",
    "at": [
-    "studios/chance-lengths:11 reaching(play)"
+    "studios/chance-lengths:11 reaching(play)",
+    "studios/sound-beating:22 map:play",
+    "studios/sound-beating:23 map:play",
+    "studios/sound-difference:21 map:play",
+    "studios/sound-difference:22 map:play",
+    "studios/sound-missing:16 map:play",
+    "studios/sound-missing:17 map:play",
+    "studios/sound-missing:18 map:play",
+    "studios/sound-partials:21 map:play",
+    "studios/sound-partials:22 map:play",
+    "studios/sound-rough:21 map:play",
+    "studios/sound-rough:22 map:play"
    ]
   },
   {
@@ -34465,6 +35732,13 @@
    "text": "Lips, a mouthpiece and a narrow bore.",
    "at": [
     "presets/models:98 map:about"
+   ]
+  },
+  {
+   "id": "922d297a7e",
+   "text": "Hear the phrase three ways.",
+   "at": [
+    "studios/sound-near:13 comparing(ask)"
    ]
   },
   {
@@ -34677,6 +35951,13 @@
    ]
   },
   {
+   "id": "9312079878",
+   "text": "Take out the lowest",
+   "at": [
+    "studios/sound-missing:11 choosing(goal)"
+   ]
+  },
+  {
    "id": "931bb11dd8",
    "text": "Iso: two solo voices from southern Albania over a held note.",
    "at": [
@@ -34786,6 +36067,13 @@
    "text": "Reed recording contour, vocal formant chest.",
    "at": [
     "presets/recipes:127 map:about"
+   ]
+  },
+  {
+   "id": "935078a01d",
+   "text": "Hear a pure third and the third of a piano, both overloaded.",
+   "at": [
+    "studios/sound-difference:20 comparing(ask)"
    ]
   },
   {
@@ -35272,6 +36560,13 @@
    "max": 180
   },
   {
+   "id": "94eba7ba64",
+   "text": "You left the low line behind. Try it on the low one, and the high notes go to the back.",
+   "at": [
+    "studios/sound-streams:13 pulsing(recap)"
+   ]
+  },
+  {
    "id": "94f42f4306",
    "text": "Tap with the hanging gong between them, the kempul.",
    "at": [
@@ -35306,6 +36601,15 @@
    "at": [
     "studios/pitch-comma:12 stacking(recap)"
    ]
+  },
+  {
+   "id": "951ffbf578",
+   "text": "The note that is not there",
+   "at": [
+    "studios/sound-missing:1 @title",
+    "studios/sound-missing:9 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "95253203f7",
@@ -35362,6 +36666,13 @@
    "text": "Knobs: FREQ, MOD FREQ, MOD WAVE, FM INDEX, LOW ORDER, HIGH ORDER, WARP.",
    "at": [
     "libraries/west200-generators:82 @module about"
+   ]
+  },
+  {
+   "id": "95431d62b6",
+   "text": "Synthesizers call this detune. Now you can say how much, by counting.",
+   "at": [
+    "studios/sound-beating:23 carrying(recap)"
    ]
   },
   {
@@ -35711,6 +37022,13 @@
    "text": "THE NOTES' LOUDNESS FILLED IN FROM ONE VALUE TO ANOTHER OVER SOME BARS",
    "at": [
     "mangles/swell:5 about"
+   ]
+  },
+  {
+   "id": "968c009e49",
+   "text": "Soft",
+   "at": [
+    "studios/sound-near:13 one_way(label)"
    ]
   },
   {
@@ -36336,7 +37654,8 @@
    "id": "99253b7872",
    "text": "Your own wave",
    "at": [
-    "studios/colour-ombak:16 making_own(goal)"
+    "studios/colour-ombak:16 making_own(goal)",
+    "studios/sound-beating:22 shaping(goal)"
    ]
   },
   {
@@ -36462,6 +37781,13 @@
    ]
   },
   {
+   "id": "99b29ecd21",
+   "text": "The picture went flat, because the tones no longer meet in the air. Many people still hear a soft wave, made in the head: a binaural beat.",
+   "at": [
+    "studios/sound-beating:21 comparing(recap)"
+   ]
+  },
+  {
    "id": "99c21f7960",
    "text": "Two recorded sets of strings, the second an octave up.",
    "at": [
@@ -36480,6 +37806,13 @@
    "text": "Bass is felt as much as heard. Dancers notice at once when it goes.",
    "at": [
     "studios/form-drop:15 tapping_starts(recap)"
+   ]
+  },
+  {
+   "id": "99d6b06df0",
+   "text": "Twinkle, Twinkle and Frère Jacques. While they share the same notes they are hard to find, as Jay Dowling showed in 1973.",
+   "at": [
+    "studios/sound-streams:14 setting(recap)"
    ]
   },
   {
@@ -36641,6 +37974,13 @@
    "text": "This is called phasing. Steve Reich found it with two tape loops in 1965, and wrote Piano Phase for two players in 1967. There the second player slides ahead little by little.",
    "at": [
     "studios/chance-phase:18 taking(recap)"
+   ]
+  },
+  {
+   "id": "9aa6002eec",
+   "text": "Spoil the trick",
+   "at": [
+    "studios/sound-glide:13 setting(goal)"
    ]
   },
   {
@@ -36816,6 +38156,13 @@
    "text": "A struck bell's own modes; the pitch is an octave or two under the key.",
    "at": [
     "presets/mallets:274 map:about"
+   ]
+  },
+  {
+   "id": "9b64db6603",
+   "text": "The ear is weak at the bottom, and more so when it is quiet. Harvey Fletcher and Wilden Munson measured it in 1933.",
+   "at": [
+    "studios/sound-near:16 setting(recap)"
    ]
   },
   {
@@ -37586,6 +38933,13 @@
    ]
   },
   {
+   "id": "9eda4e2308",
+   "text": "The two signs pull against each other, and the ear settles in between.",
+   "at": [
+    "studios/sound-sides:13 setting(recap)"
+   ]
+  },
+  {
    "id": "9eed321ebc",
    "text": "Muted trumpet, model",
    "at": [
@@ -37852,6 +39206,13 @@
    ]
   },
   {
+   "id": "9fd702284e",
+   "text": "Only two left",
+   "at": [
+    "studios/sound-missing:14 choosing(goal)"
+   ]
+  },
+  {
    "id": "9fd7ff1c91",
    "text": "A song starts by setting the scene. Tap INTRO.",
    "at": [
@@ -37916,6 +39277,13 @@
    "text": "Home turned minor and became the ii of a new home, a step lower. Many jazz tunes walk down like this.",
    "at": [
     "studios/chords-two-five:15 filling(recap)"
+   ]
+  },
+  {
+   "id": "a02106ab4b",
+   "text": "Find it by ear",
+   "at": [
+    "studios/sound-difference:17 matching(goal)"
    ]
   },
   {
@@ -38001,6 +39369,14 @@
    "at": [
     "studios/form-wasla:15 tapping_starts(goal)"
    ]
+  },
+  {
+   "id": "a075b3fa38",
+   "text": "Two tones almost the same, and the slow wave between them",
+   "at": [
+    "studios/sound-beating:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "a076802c90",
@@ -38223,6 +39599,14 @@
    "at": [
     "studios/rhythm-clave:16 making(recap)"
    ]
+  },
+  {
+   "id": "a1468cbb48",
+   "text": "How much is twice as loud, and what makes a sound go away from you",
+   "at": [
+    "studios/sound-near:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "a1525bd71e",
@@ -38526,6 +39910,13 @@
    "max": 40
   },
   {
+   "id": "a29b96cf05",
+   "text": "Give this tune a wave you like. Change two things.",
+   "at": [
+    "studios/sound-beating:22 shaping(ask)"
+   ]
+  },
+  {
    "id": "a29f025627",
    "text": "Scale",
    "at": [
@@ -38698,6 +40089,13 @@
    "text": "Make it forget. Then play the same three notes, round and round, twice.",
    "at": [
     "studios/chance-listener:13 reaching(ask)"
+   ]
+  },
+  {
+   "id": "a383b891a0",
+   "text": "Something is there",
+   "at": [
+    "studios/sound-masking:11 measuring(goal)"
    ]
   },
   {
@@ -38931,6 +40329,13 @@
    "text": "RIGHT, for the OUTPUT's IN 1 and IN 2 or anywhere else a sound goes.",
    "at": [
     "libraries/matrix-control:335 @module about"
+   ]
+  },
+  {
+   "id": "a4939f33d1",
+   "text": "Only the odd ones",
+   "at": [
+    "studios/sound-partials:18 choosing(goal)"
    ]
   },
   {
@@ -39173,6 +40578,13 @@
    "at": [
     "presets/models:138 map:about",
     "presets/kinds:625 map:about"
+   ]
+  },
+  {
+   "id": "a5722579bd",
+   "text": "Only the noise near the tone hides it, about 130 Hz of it here. Harvey Fletcher found this in 1940, and called it the critical band.",
+   "at": [
+    "studios/sound-masking:13 setting(recap)"
    ]
   },
   {
@@ -39628,6 +41040,13 @@
    "max": 40
   },
   {
+   "id": "a74141e3ef",
+   "text": "Mend the tone",
+   "at": [
+    "studios/sound-masking:14 setting(goal)"
+   ]
+  },
+  {
    "id": "a7473727c5",
    "text": "WALKING",
    "at": [
@@ -39959,6 +41378,13 @@
    "max": 140
   },
   {
+   "id": "a8a53c741e",
+   "text": "All nine",
+   "at": [
+    "studios/sound-glide:12 one_way(label)"
+   ]
+  },
+  {
    "id": "a8b0c5cf49",
    "text": "Lays the sound's movement over strings.",
    "at": [
@@ -40065,6 +41491,13 @@
    "text": "A rhythm, then a tune",
    "at": [
     "studios/chance-lengths:11 reaching(goal)"
+   ]
+  },
+  {
+   "id": "a92fc554ea",
+   "text": "Here people part. Some hear the low note, some hear two high tones. Adrianus Houtsma and Julius Goldstein showed in 1972 that two are enough to carry a tune.",
+   "at": [
+    "studios/sound-missing:14 choosing(recap)"
    ]
   },
   {
@@ -40573,6 +42006,13 @@
    ]
   },
   {
+   "id": "ab82acf463",
+   "text": "One tone alone, with nothing in it but itself. A tuning fork comes close to this.",
+   "at": [
+    "studios/sound-partials:15 choosing(recap)"
+   ]
+  },
+  {
    "id": "ab833dcfb1",
    "text": "You wrote with a rule that depends on where you are going.",
    "at": [
@@ -40660,6 +42100,13 @@
    "text": "Choose In, from Japan.",
    "at": [
     "studios/pitch-five:15 choosing(ask)"
+   ]
+  },
+  {
+   "id": "abe630ad5e",
+   "text": "From below",
+   "at": [
+    "studios/sound-beating:19 setting(goal)"
    ]
   },
   {
@@ -40777,6 +42224,13 @@
    ]
   },
   {
+   "id": "ac79acdaef",
+   "text": "Two went in, and one more came out at 220 Hz. Guitarists know it: two strings and an overload, and the sound grows a bass.",
+   "at": [
+    "studios/sound-difference:15 setting(recap)"
+   ]
+  },
+  {
    "id": "ac7c05ce9b",
    "text": "Holes, and no tune. Nobody has the tune: it is between the players.",
    "at": [
@@ -40846,6 +42300,13 @@
    "text": "Two gates. BOTH, EITHER, ONE of them and not the other, and NOT A. OVER is on while A is more than LEVEL, so any signal can be a",
    "at": [
     "libraries/euro-control:189 @module about"
+   ]
+  },
+  {
+   "id": "acb25a70c9",
+   "text": "Air swallows high sounds first. Near thunder cracks, and far thunder only rumbles.",
+   "at": [
+    "studios/sound-near:15 setting(recap)"
    ]
   },
   {
@@ -41237,6 +42698,13 @@
    ]
   },
   {
+   "id": "ae34e87d6e",
+   "text": "Not one note moved. The ear puts together what is alike, in sound as in pitch.",
+   "at": [
+    "studios/sound-streams:15 comparing(recap)"
+   ]
+  },
+  {
    "id": "ae48c34ae7",
    "text": "Ribbon",
    "at": [
@@ -41425,6 +42893,13 @@
    "text": "NOTES OUT OF THE SONG'S SCALE DROPPED: THE MACHINE'S SCALE WITH HOW AT DROP",
    "at": [
     "mangles/drop:4 about"
+   ]
+  },
+  {
+   "id": "af0e5799f2",
+   "text": "Until there are two",
+   "at": [
+    "studios/sound-sides:15 setting(goal)"
    ]
   },
   {
@@ -41963,6 +43438,13 @@
    ]
   },
   {
+   "id": "b10dfe9244",
+   "text": "Make one line, or two. Change three things.",
+   "at": [
+    "studios/sound-streams:18 shaping(ask)"
+   ]
+  },
+  {
    "id": "b1130d4315",
    "text": "Nothing in the slot.",
    "at": [
@@ -42296,6 +43778,13 @@
     "presets/mangles:105 map:text",
     "presets/mangles:113 map:text",
     "presets/mangles:122 map:text"
+   ]
+  },
+  {
+   "id": "b2a45a953b",
+   "text": "Nothing got louder, and the tune came forward. People who mix records spend much of the day on this.",
+   "at": [
+    "studios/sound-masking:15 setting(recap)"
    ]
   },
   {
@@ -42678,6 +44167,14 @@
    "at": [
     "studios/rhythm-aksak:17 placing(goal)"
    ]
+  },
+  {
+   "id": "b43ac73a8d",
+   "text": "The opening of a prelude by Bach: a bass, a middle and a tune from one bow.",
+   "at": [
+    "theory/one-cello-two-lines:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "b43f703dbf",
@@ -43440,7 +44937,8 @@
    "text": "Add your pair to your song.",
    "at": [
     "studios/colour-blend:18 keeping_piece(ask)",
-    "studios/colour-ombak:17 keeping_piece(ask)"
+    "studios/colour-ombak:17 keeping_piece(ask)",
+    "studios/sound-rough:22 carrying(ask)"
    ]
   },
   {
@@ -43543,6 +45041,13 @@
    "text": "Listen to the life of a plucked note after the attack.",
    "at": [
     "lessons/string:1 @study"
+   ]
+  },
+  {
+   "id": "b780ff8131",
+   "text": "Two swells a second, because the tones are 2 Hz apart. Musicians call them beats.",
+   "at": [
+    "studios/sound-beating:15 pulsing(recap)"
    ]
   },
   {
@@ -43889,6 +45394,13 @@
    "max": 140
   },
   {
+   "id": "b942683953",
+   "text": "Add it to your song, with its effect.",
+   "at": [
+    "studios/sound-sides:18 carrying(ask)"
+   ]
+  },
+  {
    "id": "b945423a34",
    "text": "Change at least two steps in the sequencer below to lock a fresh syncopated bounce.",
    "at": [
@@ -44026,6 +45538,14 @@
    "at": [
     "presets/gm-synth:128 map:about"
    ]
+  },
+  {
+   "id": "b99c8442af",
+   "text": "One semitone, four octaves",
+   "at": [
+    "theory/semitone-beats:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "b9a3fb9ac6",
@@ -44208,6 +45728,13 @@
    "max": 40
   },
   {
+   "id": "ba49c0db7f",
+   "text": "Hear all nine tones, then one alone.",
+   "at": [
+    "studios/sound-glide:12 comparing(ask)"
+   ]
+  },
+  {
    "id": "ba4b6e312c",
    "text": "Ryukyu: five notes of the southern islands, with a leap at the start.",
    "at": [
@@ -44265,6 +45792,13 @@
    "text": "A large live room for a loud kit.",
    "at": [
     "presets/fx:57 map:about"
+   ]
+  },
+  {
+   "id": "ba6cefaf8e",
+   "text": "Now the second one is an echo. For short sounds that happens sooner, for slow music later.",
+   "at": [
+    "studios/sound-sides:15 setting(recap)"
    ]
   },
   {
@@ -44533,6 +46067,14 @@
    "at": [
     "studios/rhythm-swing:18 making(recap)"
    ]
+  },
+  {
+   "id": "bbc0e3df02",
+   "text": "A bass from two pipes",
+   "at": [
+    "theory/resultant-bass:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "bbc3d68b7b",
@@ -45013,6 +46555,13 @@
    "max": 40
   },
   {
+   "id": "bd96ffb216",
+   "text": "Hear them as plain tones and as full tones.",
+   "at": [
+    "studios/sound-rough:20 comparing(ask)"
+   ]
+  },
+  {
    "id": "bda729bd15",
    "text": "Write four against one",
    "at": [
@@ -45048,12 +46597,26 @@
    ]
   },
   {
+   "id": "bdf26738ff",
+   "text": "First slow beats, then a flutter, then a rattle. When beats come too fast to count, you hear them as roughness.",
+   "at": [
+    "studios/sound-rough:15 measuring(recap)"
+   ]
+  },
+  {
    "id": "bdf38535e5",
    "text": "One drop: a reggae beat with nothing on the first beat.",
    "at": [
     "theory/one-drop:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "bdfa527868",
+   "text": "Soft, in a room",
+   "at": [
+    "studios/sound-near:13 one_way(label)"
+   ]
   },
   {
    "id": "bdfc6a7a7b",
@@ -45106,6 +46669,13 @@
    ]
   },
   {
+   "id": "be573bfc60",
+   "text": "Which roughness is right is a matter of taste and of place, not of the ear.",
+   "at": [
+    "studios/sound-rough:21 shaping(recap)"
+   ]
+  },
+  {
    "id": "be5a0ef084",
    "text": "Kotekan empat",
    "at": [
@@ -45118,6 +46688,13 @@
    "text": "Home three times, and one new chord. Press it.",
    "at": [
     "studios/chords-three:11 finding(ask)"
+   ]
+  },
+  {
+   "id": "be7b3621a0",
+   "text": "Send it down",
+   "at": [
+    "studios/sound-difference:16 measuring(goal)"
    ]
   },
   {
@@ -45234,6 +46811,13 @@
    "text": "Change the order of the parts, or silence some.",
    "at": [
     "studios/form-again:17 making_own(ask)"
+   ]
+  },
+  {
+   "id": "bef6a4c24b",
+   "text": "The pitch stayed where it was and the colour changed. The tones inside a note are its partials, and these lie at 110 Hz, twice that, three times that, and on.",
+   "at": [
+    "studios/sound-partials:16 choosing(recap)"
    ]
   },
   {
@@ -45380,6 +46964,13 @@
    "text": "A 921B oscillator of a bank. Its pitch and width come from the driver it is cabled to (FREQ IN, WIDTH IN); RANGE",
    "at": [
     "libraries/cabinet:99 @module about"
+   ]
+  },
+  {
+   "id": "bf828b1424",
+   "text": "What you took out you can still follow. This effect is called the missing fundamental.",
+   "at": [
+    "studios/sound-missing:17 shaping(recap)"
    ]
   },
   {
@@ -45833,6 +47424,13 @@
    "max": 40
   },
   {
+   "id": "c1275bb907",
+   "text": "Place helps too. This needs headphones, or two loudspeakers with you between them.",
+   "at": [
+    "studios/sound-streams:16 setting(recap)"
+   ]
+  },
+  {
    "id": "c1280ff980",
    "text": "Raise Chance to repeat earlier slices. Set Reverse to zero before trying Pitch down. Listen for a slower, lower copy.",
    "at": [
@@ -46024,7 +47622,9 @@
    "id": "c24abda231",
    "text": "Your own pair",
    "at": [
-    "studios/colour-blend:17 making_own(goal)"
+    "studios/colour-blend:17 making_own(goal)",
+    "studios/sound-difference:21 shaping(goal)",
+    "studios/sound-rough:21 shaping(goal)"
    ]
   },
   {
@@ -46141,6 +47741,13 @@
    "text": "Three chords and a tune: people write new ones every day.",
    "at": [
     "studios/chords-three:17 making(recap)"
+   ]
+  },
+  {
+   "id": "c2cfc8f4f0",
+   "text": "Take away the fade at the ends, down to 15% or less.",
+   "at": [
+    "studios/sound-glide:13 setting(ask)"
    ]
   },
   {
@@ -46521,6 +48128,13 @@
    "max": 40
   },
   {
+   "id": "c454224d2d",
+   "text": "The right ear is ahead by 0.6 ms. Hear it with a low tone, then with a high one.",
+   "at": [
+    "studios/sound-sides:16 comparing(ask)"
+   ]
+  },
+  {
    "id": "c458000592",
    "text": "Three to one",
    "at": [
@@ -46633,6 +48247,13 @@
    "text": "Two lights",
    "at": [
     "studios/chords-minor:11 choosing(goal)"
+   ]
+  },
+  {
+   "id": "c4caf209a3",
+   "text": "Your own place",
+   "at": [
+    "studios/sound-sides:17 shaping(goal)"
    ]
   },
   {
@@ -46916,6 +48537,14 @@
    ]
   },
   {
+   "id": "c612c84737",
+   "text": "The scale that never ends",
+   "at": [
+    "theory/shepard-scale:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "c618bfbc3c",
    "text": "Change a hit in the copy. Tap an empty step to add one or a lit step to take one away.",
    "at": [
@@ -47002,6 +48631,14 @@
    "text": "BASS LINES",
    "at": [
     "courses/bass:9 course(title)"
+   ]
+  },
+  {
+   "id": "c67381a352",
+   "text": "One sound",
+   "at": [
+    "studios/sound-streams:15 one_way(label)",
+    "studios/sound-streams:18 one_way(label)"
    ]
   },
   {
@@ -47482,6 +49119,13 @@
     "theory/kotekan-turning:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "c848306514",
+   "text": "Loudness, room and edge together: that is how a mix gets a front and a back.",
+   "at": [
+    "studios/sound-near:17 shaping(recap)"
+   ]
   },
   {
    "id": "c84fe8b1ac",
@@ -47991,6 +49635,13 @@
    ]
   },
   {
+   "id": "ca5bebd257",
+   "text": "E, A sharp",
+   "at": [
+    "studios/sound-glide:16 one_way(label)"
+   ]
+  },
+  {
    "id": "ca6471ba85",
    "text": "Lips on a slide tube and an organ pipe.",
    "at": [
@@ -48023,6 +49674,13 @@
    "text": "Steel tongues plucked by the thumbs over a box.",
    "at": [
     "presets/mallets:477 map:about"
+   ]
+  },
+  {
+   "id": "ca8b1c09a9",
+   "text": "Hum this note. Then take out tone 1.",
+   "at": [
+    "studios/sound-missing:11 choosing(ask)"
    ]
   },
   {
@@ -48159,6 +49817,13 @@
    ]
   },
   {
+   "id": "cb19560968",
+   "text": "A sound is easy to hear when it has a place of its own.",
+   "at": [
+    "studios/sound-masking:17 shaping(recap)"
+   ]
+  },
+  {
    "id": "cb2168949d",
    "text": "Rupak starts on its wave. The first beat is the quiet one, and that is unusual.",
    "at": [
@@ -48207,6 +49872,13 @@
    "text": "The air in the kettle, a little to a lot",
    "at": [
     "instruments/kettle:12 control(tip)"
+   ]
+  },
+  {
+   "id": "cb70e60354",
+   "text": "The first one wins",
+   "at": [
+    "studios/sound-sides:14 setting(goal)"
    ]
   },
   {
@@ -48382,6 +50054,13 @@
    "text": "Rush",
    "at": [
     "libraries/transform-lanes:52 map:title"
+   ]
+  },
+  {
+   "id": "cc542062f3",
+   "text": "Make 6 to 9 beats a second.",
+   "at": [
+    "studios/sound-beating:18 measuring(ask)"
    ]
   },
   {
@@ -48652,6 +50331,20 @@
    ]
   },
   {
+   "id": "cd64f3d5ab",
+   "text": "It was there all the time. Hermann von Helmholtz taught people to hear partials this way in 1863, by giving the ear a hint first.",
+   "at": [
+    "studios/sound-partials:17 switching(recap)"
+   ]
+  },
+  {
+   "id": "cd68476a64",
+   "text": "Put on headphones. Hear the pair in both ears, then one tone in each.",
+   "at": [
+    "studios/sound-difference:19 comparing(ask)"
+   ]
+  },
+  {
    "id": "cd6c8422be",
    "text": "Two octaves up",
    "at": [
@@ -48672,6 +50365,13 @@
     "pictures/marquee:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "cd8acd388b",
+   "text": "This is one note. Take out every tone but number 1.",
+   "at": [
+    "studios/sound-partials:15 choosing(ask)"
+   ]
   },
   {
    "id": "cd8df8f315",
@@ -49045,6 +50745,13 @@
    "max": 180
   },
   {
+   "id": "cf12878693",
+   "text": "The left ear gets more now. Bring the sound back to the middle, with time.",
+   "at": [
+    "studios/sound-sides:13 setting(ask)"
+   ]
+  },
+  {
    "id": "cf19bf879b",
    "text": "Try song.swing value=62 or drag Swing beside the tempo. Listen to the spaces between hits.",
    "at": [
@@ -49123,6 +50830,13 @@
    "text": "path: no places in it",
    "at": [
     "libraries/cube-paths:63 fail"
+   ]
+  },
+  {
+   "id": "cf748f25d8",
+   "text": "Your own glide",
+   "at": [
+    "studios/sound-glide:17 shaping(goal)"
    ]
   },
   {
@@ -49352,7 +51066,11 @@
     "studios/rhythm-late:18 keeping(ask)",
     "studios/rhythm-polymetre:17 keeping(ask)",
     "studios/rhythm-swing:19 keeping(ask)",
-    "studios/rhythm-three-two:18 keeping(ask)"
+    "studios/rhythm-three-two:18 keeping(ask)",
+    "studios/sound-difference:22 carrying(ask)",
+    "studios/sound-missing:18 carrying(ask)",
+    "studios/sound-near:18 carrying(ask)",
+    "studios/sound-streams:19 carrying(ask)"
    ]
   },
   {
@@ -49892,6 +51610,14 @@
    "max": 14
   },
   {
+   "id": "d221f693aa",
+   "text": "Twelve steps up, and you are where you began.",
+   "at": [
+    "theory/shepard-scale:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "d23322db0f",
    "text": "More than one effect has ",
    "at": [
@@ -50115,6 +51841,13 @@
    ]
   },
   {
+   "id": "d30ccc3c90",
+   "text": "Low down",
+   "at": [
+    "studios/sound-rough:17 measuring(goal)"
+   ]
+  },
+  {
    "id": "d318f0784f",
    "text": "One note more",
    "at": [
@@ -50144,6 +51877,13 @@
    "text": "drive: the sound has four paths, its most",
    "at": [
     "libraries/cube:592 fail"
+   ]
+  },
+  {
+   "id": "d33c6afc83",
+   "text": "Choose how fast it goes and how soft its ends are. Change both.",
+   "at": [
+    "studios/sound-glide:17 shaping(ask)"
    ]
   },
   {
@@ -50297,6 +52037,13 @@
    "text": "Tape echo",
    "at": [
     "studios/tape:52 tapestep(goal)"
+   ]
+  },
+  {
+   "id": "d40a576b41",
+   "text": "Every steady note you hear is a handful of tones like these, and their loudness is most of its colour.",
+   "at": [
+    "studios/sound-partials:22 carrying(recap)"
    ]
   },
   {
@@ -50780,6 +52527,13 @@
    ]
   },
   {
+   "id": "d5a505ac5b",
+   "text": "The same beats as from above. They say how far apart two tones are, and never which is the higher.",
+   "at": [
+    "studios/sound-beating:19 setting(recap)"
+   ]
+  },
+  {
    "id": "d5acfbb70d",
    "text": "CABINET 905 REVERB",
    "at": [
@@ -50844,7 +52598,8 @@
     "studios/chords-sliding:16 making(goal)",
     "studios/chords-three:17 making(goal)",
     "studios/chords-two-five:18 making(goal)",
-    "studios/pitch-no-octave:18 making(goal)"
+    "studios/pitch-no-octave:18 making(goal)",
+    "studios/sound-missing:17 shaping(goal)"
    ]
   },
   {
@@ -51241,6 +52996,13 @@
    "text": "hit",
    "at": [
     "libraries/studio:60 map:goal"
+   ]
+  },
+  {
+   "id": "d7d7b18a56",
+   "text": "Put on headphones. Let the right ear hear it first, by 0.3 to 0.7 ms.",
+   "at": [
+    "studios/sound-sides:12 setting(ask)"
    ]
   },
   {
@@ -51818,6 +53580,13 @@
    ]
   },
   {
+   "id": "da0a160ad6",
+   "text": "Move it away",
+   "at": [
+    "studios/sound-near:14 setting(goal)"
+   ]
+  },
+  {
    "id": "da0c9e6ee9",
    "text": "Three Arab rhythms that differ by one or two strokes",
    "at": [
@@ -51927,6 +53696,14 @@
     "theory/son-clave-2-3:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "daa18385c7",
+   "text": "The tones inside one low C, one after another.",
+   "at": [
+    "theory/partials:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "daa37f87fc",
@@ -52134,6 +53911,13 @@
     "racks/matrix-cabinet-siren:6 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "db4c98887f",
+   "text": "All of it",
+   "at": [
+    "studios/sound-streams:17 one_way(label)"
+   ]
   },
   {
    "id": "db5506e55d",
@@ -52600,12 +54384,26 @@
    ]
   },
   {
+   "id": "dce911d26c",
+   "text": "The soft tone goes when each ear has only one of the two. It is made in the inner ear, before the two sides meet.",
+   "at": [
+    "studios/sound-difference:19 comparing(recap)"
+   ]
+  },
+  {
    "id": "dcea9a482f",
    "text": "Two reeds not quite together, over a drone.",
    "at": [
     "racks/quintet-bellows:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "dcf95b1d9a",
+   "text": "At 330 Hz the partials of one fall on partials of the other. This is a fifth, 3 to 2.",
+   "at": [
+    "studios/sound-rough:18 setting(recap)"
+   ]
   },
   {
    "id": "dcfd6987e4",
@@ -52696,6 +54494,13 @@
    "text": "The idea twice, something else, the idea again. B is called the bridge.",
    "at": [
     "studios/form-again:13 ordering(recap)"
+   ]
+  },
+  {
+   "id": "dd469737ed",
+   "text": "By time alone",
+   "at": [
+    "studios/sound-sides:12 setting(goal)"
    ]
   },
   {
@@ -53108,6 +54913,13 @@
    "max": 180
   },
   {
+   "id": "df098732df",
+   "text": "Stop it",
+   "at": [
+    "studios/sound-beating:17 measuring(goal)"
+   ]
+  },
+  {
    "id": "df0a6ad6ff",
    "text": "Follow the stripes toward the horizon. Move the sun down behind the ridge.",
    "at": [
@@ -53323,6 +55135,13 @@
    ]
   },
   {
+   "id": "dfdf51ba15",
+   "text": "These two are full tones, a fifth apart. Find where the beats stop.",
+   "at": [
+    "studios/sound-beating:20 measuring(ask)"
+   ]
+  },
+  {
    "id": "dfe21873b4",
    "text": "follows on. Jacks in: TRIG 1, TRIG 2. Out: OUT 1, OUT 2. Knobs: DELAY 1, DELAY 2, PARALLEL, SERIES.",
    "at": [
@@ -53385,6 +55204,13 @@
    "text": "In Purcell's Dido's Lament the bass falls by half steps. Hear wider gaps here.",
    "at": [
     "lessons/ground:25 say"
+   ]
+  },
+  {
+   "id": "e030d03b8c",
+   "text": "Your own balance",
+   "at": [
+    "studios/sound-masking:17 shaping(goal)"
    ]
   },
   {
@@ -53523,6 +55349,13 @@
    "text": "The flute's little sister. Play it from C6 up.",
    "at": [
     "presets/woodwind:130 map:about"
+   ]
+  },
+  {
+   "id": "e0ad9ffd51",
+   "text": "First one line that gallops, then two lines, each with an even beat of its own. Leon van Noorden mapped where it turns, in 1975.",
+   "at": [
+    "studios/sound-streams:11 setting(recap)"
    ]
   },
   {
@@ -53925,6 +55758,13 @@
    ]
   },
   {
+   "id": "e268560f92",
+   "text": "Until it is smooth",
+   "at": [
+    "studios/sound-rough:16 measuring(goal)"
+   ]
+  },
+  {
    "id": "e269bd228b",
    "text": "A modelled tenor saxophone, alone.",
    "at": [
@@ -53974,6 +55814,15 @@
    "at": [
     "libraries/euro-shapers:172 @module about"
    ]
+  },
+  {
+   "id": "e2ad45439c",
+   "text": "Loud and near",
+   "at": [
+    "studios/sound-near:1 @title",
+    "studios/sound-near:9 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "e2af5307f2",
@@ -54085,6 +55934,23 @@
     "effects/patch-fdn-4:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "e34c47def6",
+   "text": "The gallop",
+   "at": [
+    "theory/gallop:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "e354bd92ba",
+   "text": "Left and right by time",
+   "at": [
+    "studios/sound-sides:1 @title",
+    "studios/sound-sides:9 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "e35530949a",
@@ -54289,6 +56155,7 @@
    "at": [
     "libraries/beat:55 map:goal",
     "libraries/changes:98 map:goal",
+    "libraries/hear:57 map:goal",
     "libraries/line:88 map:goal",
     "libraries/rules:32 map:goal",
     "libraries/scoring:64 map:goal",
@@ -54448,6 +56315,13 @@
    ]
   },
   {
+   "id": "e4fb87a285",
+   "text": "The tune is the same tune, with its lowest tones nearly gone. Telephones worked like this for most of a century.",
+   "at": [
+    "studios/sound-missing:16 setting(recap)"
+   ]
+  },
+  {
    "id": "e4fd9d8b79",
    "text": "A felt hammer on a string and its board.",
    "at": [
@@ -54564,6 +56438,13 @@
     "effects/eight-strings:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "e580a84ba4",
+   "text": "The notes are close together. Hear them with one sound, then with two.",
+   "at": [
+    "studios/sound-streams:15 comparing(ask)"
+   ]
   },
   {
    "id": "e587efcd31",
@@ -54774,7 +56655,8 @@
    "id": "e63aba8585",
    "text": "Up or down",
    "at": [
-    "studios/ear:15 earstep(goal)"
+    "studios/ear:15 earstep(goal)",
+    "studios/sound-glide:16 comparing(goal)"
    ]
   },
   {
@@ -55409,6 +57291,13 @@
    ]
   },
   {
+   "id": "e8bc3e4720",
+   "text": "The note did not move. Your ear works it out from the tones that are left.",
+   "at": [
+    "studios/sound-missing:11 choosing(recap)"
+   ]
+  },
+  {
    "id": "e8bd820147",
    "text": "Pump",
    "at": [
@@ -55450,6 +57339,14 @@
    "at": [
     "studios/pitch-equal:11 sizing(recap)"
    ]
+  },
+  {
+   "id": "e9020c860d",
+   "text": "A third, low and high",
+   "at": [
+    "theory/low-and-high-thirds:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "e903ebea18",
@@ -55561,6 +57458,13 @@
    "max": 180
   },
   {
+   "id": "e94d4e864e",
+   "text": "Raise the second tone until the new one is down at 110 Hz.",
+   "at": [
+    "studios/sound-difference:16 measuring(ask)"
+   ]
+  },
+  {
    "id": "e951c710d8",
    "text": "Hold the low note",
    "at": [
@@ -55638,6 +57542,13 @@
    "text": "The horn is at 500 Hz. Give the second player the sound nearest to it.",
    "at": [
     "studios/colour-blend:12 giving_sound(ask)"
+   ]
+  },
+  {
+   "id": "e995f1480a",
+   "text": "Leave the noise. Move the beeps up until they come out.",
+   "at": [
+    "studios/sound-masking:12 setting(ask)"
    ]
   },
   {
@@ -55768,6 +57679,13 @@
    "text": "Try BACK and compare the tail of the same E.",
    "at": [
     "lessons/string:20 say"
+   ]
+  },
+  {
+   "id": "ea285ab11d",
+   "text": "Make the tune clear in your own way. Change two things.",
+   "at": [
+    "studios/sound-masking:17 shaping(ask)"
    ]
   },
   {
@@ -56137,6 +58055,13 @@
    "max": 180
   },
   {
+   "id": "eb7efe0762",
+   "text": "G sharp, D",
+   "at": [
+    "studios/sound-glide:16 one_way(label)"
+   ]
+  },
+  {
    "id": "eb82c2a977",
    "text": "MATRIX BASS: ",
    "at": [
@@ -56358,6 +58283,13 @@
    ]
   },
   {
+   "id": "ec506c7854",
+   "text": "There is a smooth place below it. Find it, between 280 and 310 Hz.",
+   "at": [
+    "studios/sound-rough:19 setting(ask)"
+   ]
+  },
+  {
    "id": "ec539ff201",
    "text": "Breath chiff and edge",
    "at": [
@@ -56425,7 +58357,8 @@
    "id": "ec97b4b749",
    "text": "Turn it round",
    "at": [
-    "studios/chords-twelve:15 filling(goal)"
+    "studios/chords-twelve:15 filling(goal)",
+    "studios/sound-glide:11 setting(goal)"
    ]
   },
   {
@@ -56435,6 +58368,13 @@
     "theory/rachenitsa:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "ecac9376a1",
+   "text": "Soft was only soft. With the sound of a room round it, it went away from you.",
+   "at": [
+    "studios/sound-near:13 comparing(recap)"
+   ]
   },
   {
    "id": "ecb598b577",
@@ -56500,6 +58440,13 @@
    "text": "Bb",
    "at": [
     "studios/dub-cartridge:38 pad_rect(label)"
+   ]
+  },
+  {
+   "id": "ecf340ecd0",
+   "text": "An octave down",
+   "at": [
+    "studios/sound-masking:17 one_way(label)"
    ]
   },
   {
@@ -56575,6 +58522,14 @@
    ]
   },
   {
+   "id": "ed5579635c",
+   "text": "Two tones make a third one, in an amplifier and in your own ear",
+   "at": [
+    "studios/sound-difference:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "ed5c7b72ce",
    "text": "Write the düm",
    "at": [
@@ -56587,6 +58542,14 @@
    "at": [
     "studios/drum-and-bass:173 step(goal)"
    ]
+  },
+  {
+   "id": "ed6637b79f",
+   "text": "Take a tone apart into the eight tones it is made of, and put it together another way",
+   "at": [
+    "studios/sound-partials:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "ed6fc2edda",
@@ -56673,6 +58636,13 @@
    "text": "NOW: {state.chord_name} · KEYS W/S SEMI · A/D 4TH/5TH · P/R/L/T/I",
    "at": [
     "studios/chord-compass:39 draw_text(text)"
+   ]
+  },
+  {
+   "id": "edbff24278",
+   "text": "It gallops. Raise the high notes until it falls apart in two.",
+   "at": [
+    "studios/sound-streams:11 setting(ask)"
    ]
   },
   {
@@ -56786,6 +58756,13 @@
    "text": "WEST 208 GATES",
    "at": [
     "libraries/west200-shapers:52 @module"
+   ]
+  },
+  {
+   "id": "ee101b7722",
+   "text": "Another sound",
+   "at": [
+    "studios/sound-streams:15 comparing(goal)"
    ]
   },
   {
@@ -57035,6 +59012,13 @@
    ]
   },
   {
+   "id": "ef2e54648e",
+   "text": "Further still",
+   "at": [
+    "studios/sound-near:15 setting(goal)"
+   ]
+  },
+  {
    "id": "ef3493e0b8",
    "text": "Orrery Antler",
    "at": [
@@ -57082,6 +59066,13 @@
    "text": "The melodies here are ours. The real ones are the radif, and pupils learn it by heart.",
    "at": [
     "studios/melody-gusheh:18 keeping(recap)"
+   ]
+  },
+  {
+   "id": "ef89bc9fc7",
+   "text": "When a part is lost, look first for what covers it. Turning it up comes last.",
+   "at": [
+    "studios/sound-masking:18 carrying(recap)"
    ]
   },
   {
@@ -58430,6 +60421,13 @@
    ]
   },
   {
+   "id": "f5562e1a7c",
+   "text": "Strong high partials sound bright, weak ones sound dark. A player who blows or bows harder gets more of them.",
+   "at": [
+    "studios/sound-partials:19 setting(recap)"
+   ]
+  },
+  {
    "id": "f55a33f6ba",
    "text": "Change the bass there",
    "at": [
@@ -58456,6 +60454,13 @@
    "text": "Press Show me, then Make this one different. Drag two harpsichord notes up or down to new light rows. Keep their timing. Try ending on G.",
    "at": [
     "tutorials/minuet:99 map:ask"
+   ]
+  },
+  {
+   "id": "f5724d574b",
+   "text": "The two tones, then a plain one. Bring it to the lowest tone you hear.",
+   "at": [
+    "studios/sound-difference:17 matching(ask)"
    ]
   },
   {
@@ -58559,7 +60564,8 @@
    "text": "A fifth",
    "at": [
     "lessons/one:34 step(title)",
-    "studios/voices-organum:13 shifting(goal)"
+    "studios/voices-organum:13 shifting(goal)",
+    "studios/sound-beating:20 measuring(goal)"
    ]
   },
   {
@@ -58650,6 +60656,13 @@
    "max": 40
   },
   {
+   "id": "f64101852b",
+   "text": "You wrote two parts and got more than two.",
+   "at": [
+    "studios/sound-difference:21 shaping(recap)"
+   ]
+  },
+  {
    "id": "f6793d08b3",
    "text": "A reed on a narrow cone.",
    "at": [
@@ -58661,6 +60674,13 @@
    "text": "A recorded marimba's knock for the attack, a sine for the note.",
    "at": [
     "presets/mallets:87 map:about"
+   ]
+  },
+  {
+   "id": "f68ddf565a",
+   "text": "That is the pitch your ear made. With a plain tone it is easy to land an octave above, and that counts.",
+   "at": [
+    "studios/sound-missing:13 matching(recap)"
    ]
   },
   {
@@ -59006,6 +61026,13 @@
    ]
   },
   {
+   "id": "f83fba1961",
+   "text": "Your own tone",
+   "at": [
+    "studios/sound-partials:21 shaping(goal)"
+   ]
+  },
+  {
    "id": "f840464fa7",
    "text": "The widest cone; its lowest notes honk.",
    "at": [
@@ -59074,6 +61101,13 @@
    "text": "Both notes are D, an octave apart. This drone recalls a bagpipe.",
    "at": [
     "repertoire/musette:13 map:answer"
+   ]
+  },
+  {
+   "id": "f889f21028",
+   "text": "Push these two tones into an overloaded amplifier, until a low one joins them.",
+   "at": [
+    "studios/sound-difference:15 setting(ask)"
    ]
   },
   {
@@ -59696,6 +61730,13 @@
    "max": 180
   },
   {
+   "id": "fb2072a487",
+   "text": "Softer is not further",
+   "at": [
+    "studios/sound-near:13 comparing(goal)"
+   ]
+  },
+  {
    "id": "fb21c6e107",
    "text": "The 257 adds the gates of stages 1 and 3. They strike the second 259, an octave down, playing row C.",
    "at": [
@@ -59779,6 +61820,13 @@
    "text": "Jacks in: IN 1A, IN 1B, IN 2A, IN 2B. Out: OUT 1, INV 1, OUT 2, INV 2.",
    "at": [
     "libraries/west200-control:292 @module about"
+   ]
+  },
+  {
+   "id": "fb8508a4e9",
+   "text": "Add your two tones to your song.",
+   "at": [
+    "studios/sound-beating:23 carrying(ask)"
    ]
   },
   {
@@ -60148,6 +62196,20 @@
    "max": 40
   },
   {
+   "id": "fd12f0f91b",
+   "text": "Join them again",
+   "at": [
+    "studios/sound-streams:12 setting(goal)"
+   ]
+  },
+  {
+   "id": "fd18082996",
+   "text": "Cut off everything below 300 Hz, as a small loudspeaker does.",
+   "at": [
+    "studios/sound-missing:16 setting(ask)"
+   ]
+  },
+  {
    "id": "fd1adf0ac1",
    "text": "Two players are at it. Hear only the clarinet.",
    "at": [
@@ -60277,6 +62339,13 @@
    "text": "Steel strings over a skin.",
    "at": [
     "presets/kinds:686 map:about"
+   ]
+  },
+  {
+   "id": "fd8a545b55",
+   "text": "Follow one",
+   "at": [
+    "studios/sound-streams:13 pulsing(goal)"
    ]
   },
   {
@@ -60444,6 +62513,13 @@
    "text": "Warm wooden bar modes, acoustic resonance.",
    "at": [
     "presets/recipes:135 map:about"
+   ]
+  },
+  {
+   "id": "fe71d72252",
+   "text": "The phrase comes twice. Make the second time twice as loud as the first.",
+   "at": [
+    "studios/sound-near:11 setting(ask)"
    ]
   },
   {
@@ -60735,6 +62811,14 @@
    "text": "Cello, model",
    "at": [
     "studios/colour-doubling:15 giving_sound(right)"
+   ]
+  },
+  {
+   "id": "fffd06f686",
+   "text": "Both ears",
+   "at": [
+    "studios/sound-beating:21 one_way(label)",
+    "studios/sound-difference:19 one_way(label)"
    ]
   },
   {

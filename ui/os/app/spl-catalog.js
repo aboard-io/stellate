@@ -569,6 +569,16 @@ window.S88App.splFiles = {
     "rhythm-tintal",
     "rhythm-usul",
     "sing-a-line",
+    "sound-beating",
+    "sound-difference",
+    "sound-glide",
+    "sound-masking",
+    "sound-missing",
+    "sound-near",
+    "sound-partials",
+    "sound-rough",
+    "sound-sides",
+    "sound-streams",
     "splice-study",
     "synth-drop-lab",
     "tape",
@@ -1118,6 +1128,7 @@ window.S88App.splFiles = {
     "genres",
     "gm-table",
     "grooves",
+    "hear",
     "hundred",
     "instrument",
     "intervals",
@@ -1274,7 +1285,7 @@ window.S88App.splFiles = {
     "staircase"
   ]
 };
-window.S88App.splRooms = ["acid-line","bandstand-live","breaks-resample","build-instrument","cabinet","chord-compass","chords","cubes","dj","drum-and-bass","dub-cartridge","ear","east-coast","form","fux","genre-ears","genres","gravity-arp","harmony-lab","horns","life-sequencer","melody","mix","pendulum-clock","perform-desk","piano-pedals","pocket-canvas","sing-a-line","synth-drop-lab","tape","chance-bells","chance-cards","chance-dice","chance-even","chance-lengths","chance-listener","chance-phase","chance-round","chance-row","chance-walk","colour-blend","colour-buzz","colour-doubling","colour-klang","colour-layers","colour-ombak","colour-range","colour-voice","form-again","form-alap","form-drop","form-montuno","form-rondo","form-sonata","form-verse","form-wasla","chords-borrowed","chords-bossa","chords-home","chords-leading","chords-minor","chords-one","chords-sevenths","chords-sliding","chords-spectrum","chords-three","chords-twelve","chords-two-five","voices-against","voices-answer","voices-bulgaria","voices-central-africa","voices-close","voices-drone","voices-georgia","voices-kotekan","voices-octaves","voices-organum","voices-round","voices-sardinia","melody-bend","melody-bhupali","melody-contour","melody-desh","melody-gusheh","melody-jins","melody-ornaments","melody-phrase","melody-rast","melody-rest","melody-two-ways","melody-up-and-down","pitch-comma","pitch-equal","pitch-fifth","pitch-five","pitch-gamelan","pitch-no-octave","pitch-seven","pitch-sevens","pitch-string","pitch-third","pitch-twelve","pitch-wolf","rhythm-aksak","rhythm-bell","rhythm-clave","rhythm-colotomy","rhythm-iqa","rhythm-late","rhythm-polymetre","rhythm-pulse","rhythm-swing","rhythm-three-two","rhythm-tintal","rhythm-usul","tonnetz-lattice","west-200","west-coast"];
+window.S88App.splRooms = ["acid-line","bandstand-live","breaks-resample","build-instrument","cabinet","chord-compass","chords","cubes","dj","drum-and-bass","dub-cartridge","ear","east-coast","form","fux","genre-ears","genres","gravity-arp","harmony-lab","horns","life-sequencer","melody","mix","pendulum-clock","perform-desk","piano-pedals","pocket-canvas","sing-a-line","synth-drop-lab","tape","chance-bells","chance-cards","chance-dice","chance-even","chance-lengths","chance-listener","chance-phase","chance-round","chance-row","chance-walk","colour-blend","colour-buzz","colour-doubling","colour-klang","colour-layers","colour-ombak","colour-range","colour-voice","form-again","form-alap","form-drop","form-montuno","form-rondo","form-sonata","form-verse","form-wasla","chords-borrowed","chords-bossa","chords-home","chords-leading","chords-minor","chords-one","chords-sevenths","chords-sliding","chords-spectrum","chords-three","chords-twelve","chords-two-five","voices-against","voices-answer","voices-bulgaria","voices-central-africa","voices-close","voices-drone","voices-georgia","voices-kotekan","voices-octaves","voices-organum","voices-round","voices-sardinia","melody-bend","melody-bhupali","melody-contour","melody-desh","melody-gusheh","melody-jins","melody-ornaments","melody-phrase","melody-rast","melody-rest","melody-two-ways","melody-up-and-down","pitch-comma","pitch-equal","pitch-fifth","pitch-five","pitch-gamelan","pitch-no-octave","pitch-seven","pitch-sevens","pitch-string","pitch-third","pitch-twelve","pitch-wolf","rhythm-aksak","rhythm-bell","rhythm-clave","rhythm-colotomy","rhythm-iqa","rhythm-late","rhythm-polymetre","rhythm-pulse","rhythm-swing","rhythm-three-two","rhythm-tintal","rhythm-usul","sound-beating","sound-difference","sound-glide","sound-masking","sound-missing","sound-near","sound-partials","sound-rough","sound-sides","sound-streams","tonnetz-lattice","west-200","west-coast"];
 window.S88App.splModules = [
   {
     "lib": "cabinet-control",
@@ -3041,7 +3052,17 @@ window.S88App.splPaths = {
   "studios/rhythm-swing": "studios/theory-rhythm/rhythm-swing",
   "studios/rhythm-three-two": "studios/theory-rhythm/rhythm-three-two",
   "studios/rhythm-tintal": "studios/theory-rhythm/rhythm-tintal",
-  "studios/rhythm-usul": "studios/theory-rhythm/rhythm-usul"
+  "studios/rhythm-usul": "studios/theory-rhythm/rhythm-usul",
+  "studios/sound-beating": "studios/theory-sound/sound-beating",
+  "studios/sound-difference": "studios/theory-sound/sound-difference",
+  "studios/sound-glide": "studios/theory-sound/sound-glide",
+  "studios/sound-masking": "studios/theory-sound/sound-masking",
+  "studios/sound-missing": "studios/theory-sound/sound-missing",
+  "studios/sound-near": "studios/theory-sound/sound-near",
+  "studios/sound-partials": "studios/theory-sound/sound-partials",
+  "studios/sound-rough": "studios/theory-sound/sound-rough",
+  "studios/sound-sides": "studios/theory-sound/sound-sides",
+  "studios/sound-streams": "studios/theory-sound/sound-streams"
 };
 if (window.S88L) window.S88L.splPaths = window.S88App.splPaths;
 window.S88App.splLibraries = {
@@ -3068,6 +3089,7 @@ window.S88App.splLibraries = {
   "gm-bank": {"funcs":{"gm_names":[],"_gm_name":["p"],"_b":["x"],"_gm_piano":["sub","name"],"_gm_chromatic":["sub","name"],"_gm_organ":["sub","name"],"_gm_guitar":["sub","name"],"_gm_bass":["sub","name"],"_gm_strings":["sub","name"],"_gm_ensemble":["sub","name"],"_gm_brass":["sub","name"],"gm_program":["p"]},"fields":{},"uses":["instrument","gm-table","gm-bank-ext"]},
   "gm-table": {"funcs":{"gm_families_table":[],"_gm_rows":[],"_gm_unpack":["p","r","fams"],"gm_names_table":[],"gm_table":[],"gm_entry":["prog"]},"fields":{"_gm_unpack":["prog","name","label","family","cat","group","source","preset","trim","needs_hearing","refit"]},"uses":[]},
   "grooves": {"funcs":{"cycle":["name"],"drums_bigroom":[],"drums_nu_jazz":[],"drums_electro_body":[],"drums_bleep_techno":[],"drums_girl_group":[],"drums_psych_funk":[],"drums_boom_bap":[],"drums_rock":[],"drums_coastrock":[],"drums_jangle_pop":[],"drums_punk":[],"drums_death_metal":[],"drums_speed_metal":[],"drums_pop__punk":[],"drums_ska_punk":[],"drums_blues":[],"drums_sludge_metal":[],"drums_folk_rock":[],"drums_doom_metal":[],"drums_rap_rock":[],"drums_j_jazz":[],"drums_reggae":[],"drums_vaporwave":[],"drums_dramascore":[],"drums_chip":[],"drums_bolero":[],"drums_filmi":[],"drums_mtn_ctry":[],"drums_synth_soul":[],"drums_tango":[],"drums_new_wave":[],"drums_shidaiqu":[],"drums_west_swing":[],"drums_mandopop":[],"drums_fantasyscore":[],"drums_ballad":[],"drums_breakbeat":[],"drums_klezmer":[],"drums_firqa":[],"drums_kunqu":[],"themes_house":[],"themes_techno":[],"themes_disco":[],"themes_funk":[],"themes_boom_bap":[],"themes_rock":[],"themes_punk":[],"themes_blues":[],"themes_jazz":[],"themes_ambient":[],"themes_chip":[],"themes_country":[],"themes_synthpop":[],"themes_gospel":[],"themes_trap":[],"themes_afrobeat":[],"themes_dub":[],"themes_kraut":[],"themes_dream_pop":[],"themes_waltz":[],"themes_ska":[],"themes_cumbia":[],"themes_tango":[],"themes_polka":[],"themes_highlife":[],"themes_swing":[],"themes_samba":[],"themes_reggaeton":[],"themes_city_pop":[],"themes_ballad":[],"themes_garage":[],"themes_chorale":[],"themes_bluegrass":[],"themes_mariachi":[],"themes_trip_hop":[],"themes_salsa":[],"themes_ragtime":[],"themes_big_beat":[],"themes_merengue":[],"themes_bachata":[],"themes_grunge":[],"themes_prog_rock":[],"themes_yacht_rock":[],"themes_new_jack":[],"themes_g__funk":[],"themes_klezmer":[],"themes_fado":[],"themes_gamelan":[],"themes_barbershop":[]},"fields":{"drums_bigroom":["K","C","O"],"drums_nu_jazz":["K","S","H"],"drums_electro_body":["K","S","H"],"drums_bleep_techno":["K","H"],"drums_girl_group":["K","S","H"],"drums_psych_funk":["K","S","H"],"drums_boom_bap":["K","S","H"],"drums_rock":["K","S","H"],"drums_coastrock":["K","S","H","O"],"drums_jangle_pop":["K","S","H"],"drums_punk":["K","S","H"],"drums_death_metal":["K","S","H"],"drums_speed_metal":["K","S","H"],"drums_pop__punk":["K","S","H"],"drums_ska_punk":["K","S","H","R"],"drums_blues":["K","S","H"],"drums_sludge_metal":["K","S","H"],"drums_folk_rock":["K","S","H","R"],"drums_doom_metal":["K","S","H"],"drums_rap_rock":["K","S","H"],"drums_j_jazz":["K","S","H"],"drums_reggae":["K","R","H"],"drums_vaporwave":["K","S","H"],"drums_dramascore":["R"],"drums_chip":["K","S","H"],"drums_bolero":["H","R"],"drums_filmi":["K","H","R"],"drums_mtn_ctry":["K","S","H"],"drums_synth_soul":["K","S","H"],"drums_tango":["K","R"],"drums_new_wave":["K","S","H"],"drums_shidaiqu":["K","S","H"],"drums_west_swing":["K","S","H"],"drums_mandopop":["K","S","H"],"drums_fantasyscore":["T"],"drums_ballad":["K","R"],"drums_breakbeat":["K","S","H"],"drums_klezmer":["K","R"],"drums_firqa":["K","H","R"],"drums_kunqu":["H","R"]},"uses":[]},
+  "hear": {"funcs":{"setting":["goal","ask","k","lo","hi","to","recap"],"measuring":["goal","ask","k","what","lo","hi","to","recap"],"choosing":["goal","ask","on","recap"],"switching":["goal","ask","part","n","recap"],"comparing":["goal","ask","ways","recap"],"matching":["goal","ask","hz","recap"],"pulsing":["goal","ask","on","n","recap"],"sweeping":["goal","ask","k","by","to","recap"],"shaping":["goal","ask","ks","n","recap"],"carrying":["ask","recap"],"starts":["s","scene","v"],"one_way":["label","v"],"also":["s","ks"],"with_tones":["s"],"with_ways":["s","ways"],"between":["s","k","lo","hi"],"showing":["s","what"]},"fields":{"switching":["set","goal","ask","parts","show","check","recap"],"comparing":["set","goal","ask","pick","show","check","recap"],"matching":["set","goal","ask","move","to","show","check","recap"],"pulsing":["set","goal","ask","show","check","recap"],"shaping":["set","goal","ask","move","show","check","recap"],"carrying":["set","goal","ask","keep","show","check","recap"],"one_way":["label","v"]},"uses":[]},
   "instrument": {"funcs":{"instrument":["name"],"part":["i","id","kind","values","fitted"],"tuned":["i","id","kind","values","ratio"],"excite":["i","x","port"],"between":["i","x","up","down"],"tie":["i","a","b","area"],"chest":["i","x","ports","areas"],"unison":["i","x","ports"],"bridge":["i","board","strings"],"radiate":["i","r","to"],"play":["i","exciters","dampers","soft","loud","release"],"control":["i","name","tip","value","moves"],"move":["p","param","lo","hi","curve"],"shape":["name"],"lane":["i","name","p","points"],"shapes":["i","name","p","points"],"chain":["i","ids"],"kit":["name"],"zone":["k","lo","hi","inst","pitchHz"],"keys_for":["i","lo","hi"],"json":["x"]},"fields":{"instrument":["instrument","parts","joins","radiate","play","controls","lanes"],"move":["part","param","lo","hi","curve"],"shape":["lane"],"kit":["instrument","gain","zones","range"]},"uses":[]},
   "intervals": {"funcs":{"tonalquality":["steps","span"]},"fields":{},"uses":[]},
   "lesson": {"funcs":{"lesson":["title"],"step":["title"],"play":["how"],"notesof":["t"]},"fields":{},"uses":["pitch"]},
@@ -5980,6 +6002,56 @@ window.S88App.splMetadata = {
     "title": "Usul",
     "icon": "hand",
     "about": "The cycles of Turkish music, beaten with two hands on the knees"
+  },
+  "studios/sound-beating": {
+    "title": "Beats",
+    "icon": "T_OSC",
+    "about": "Two tones almost the same, and the slow wave between them"
+  },
+  "studios/sound-difference": {
+    "title": "Tones the ear adds",
+    "icon": "T_FM",
+    "about": "Two tones make a third one, in an amplifier and in your own ear"
+  },
+  "studios/sound-glide": {
+    "title": "The endless glide",
+    "icon": "stairs",
+    "about": "A tone that rises for ever and gets no higher, and how it is done"
+  },
+  "studios/sound-masking": {
+    "title": "One sound hides another",
+    "icon": "mixSidechain",
+    "about": "Beeps behind noise, a tone that goes on where it stops, and room for a tune"
+  },
+  "studios/sound-missing": {
+    "title": "The note that is not there",
+    "icon": "ear",
+    "about": "Take the lowest tone out of a note, and hear it stay"
+  },
+  "studios/sound-near": {
+    "title": "Loud and near",
+    "icon": "speaker",
+    "about": "How much is twice as loud, and what makes a sound go away from you"
+  },
+  "studios/sound-partials": {
+    "title": "A tone and what is in it",
+    "icon": "T_ADD",
+    "about": "Take a tone apart into the eight tones it is made of, and put it together another way"
+  },
+  "studios/sound-rough": {
+    "title": "Rough and smooth",
+    "icon": "T_SHAPER",
+    "about": "Why some pairs of tones grate and others melt, and why it depends on the sound"
+  },
+  "studios/sound-sides": {
+    "title": "Left and right by time",
+    "icon": "mixPolarity",
+    "about": "How two ears place a sound, by loudness and by less than a thousandth of a second"
+  },
+  "studios/sound-streams": {
+    "title": "One line or two",
+    "icon": "clipTrade",
+    "about": "When fast notes fall apart into two lines, and one player sounds like two"
   },
   "studios/tonnetz-lattice": {
     "title": "TONNETZ LATTICE",

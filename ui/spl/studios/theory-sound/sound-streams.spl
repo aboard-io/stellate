@@ -1,0 +1,21 @@
+# @title One line or two
+# @icon clipTrade
+# @order 7
+# @about When fast notes fall apart into two lines, and one player sounds like two
+use "room"
+use "hear"
+
+let room = {
+  title: "One line or two", surface: "sound",
+  lesson: [
+    starts(setting("Split the gallop", "It gallops. Raise the high notes until it falls apart in two.", "gap", 8, 18, 12, "First one line that gallops, then two lines, each with an even beat of its own. Leon van Noorden mapped where it turns, in 1975."), "stream", {gap: 2}),
+    starts(setting("Join them again", "Slow it down until it gallops again.", "ms", 220, 320, 270, "With more time, the ear can follow the leap. So it is distance and speed together that part a line."), "stream", {gap: 9}),
+    starts(pulsing("Follow one", "Tap with the high notes only.", "high", 8, "You left the low line behind. Try it on the low one, and the high notes go to the back."), "stream", {gap: 14, ms: 125}),
+    starts(setting("Two tunes in one", "Two tunes take turns, note by note. Lift the second one until you know them both.", "gap", 10, 18, 12, "Twinkle, Twinkle and Frère Jacques. While they share the same notes they are hard to find, as Jay Dowling showed in 1973."), "stream", {tunes: 1, gap: 0, ms: 135}),
+    starts(comparing("Another sound", "The notes are close together. Hear them with one sound, then with two.", [one_way("One sound", {other: 0}), one_way("Two sounds", {other: 1})], "Not one note moved. The ear puts together what is alike, in sound as in pitch."), "stream", {gap: 3, ms: 105}),
+    starts(setting("To the sides", "Send the low notes left and the high ones right, by 60% or more.", "side", 60, 100, 85, "Place helps too. This needs headphones, or two loudspeakers with you between them."), "stream", {gap: 3, ms: 105}),
+    starts(comparing("One cello", "One cello, one note at a time. Hear all of it, then its low notes, then its high ones.", [one_way("All of it", {half: 0}), one_way("The low notes", {half: 1}), one_way("The high notes", {half: 2})], "Johann Sebastian Bach wrote it around 1720, and one player holds a bass and a tune. Players in Uganda do it with two on one xylophone."), "shelf", {id: "sound/europe/one-cello-two-lines", split: 57}),
+    starts(with_ways(shaping("Your own line", "Make one line, or two. Change three things.", ["gap", "ms", "side"], 3, "Albert Bregman called this work of the ear auditory scene analysis. It is how you follow one voice in a crowd."), [one_way("One sound", {other: 0}), one_way("Two sounds", {other: 1})]), "stream", {gap: 5}),
+    starts(carrying("Add it to your song.", "Write one fast line with wide leaps, and you have two parts for the price of one."), "stream", {gap: 12})
+  ]
+}
