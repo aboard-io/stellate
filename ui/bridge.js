@@ -321,6 +321,8 @@ const withGrooves = (k, v) => {
 // the song as the engine reads it (version 3)
 // (a track whose instrument is a studio of several parts, as the tracks that play it: os/core/hosts.js)
 const playedSong = (/** @type {any} */ whole) => {
+  // Audition the open pattern through the same path for deltas and full renders.
+  if (whole === M.song && M.previewPattern) whole = M.previewPattern(whole);
   const H = /** @type {any} */ (M).hosts;
   // (what the labs are set to is the screen's alone: a knob turned there sends the engine nothing)
   const s = whole?.labs ? { ...whole } : whole; if (whole?.labs) delete s.labs;
