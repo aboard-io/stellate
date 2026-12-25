@@ -83,11 +83,15 @@ It then plays each one live, with the sound on a second thread: blocks of changi
 
 **The source goes with them.** JUCE is under the AGPL, so the plug-ins as a whole are too, and whoever has them must be able to have their source. `Stellate plug-ins source.zip` is this repository at the last commit, and JUCE as it was used. It is on the disk image, beside it, and beside the packages for one plug-in. Each package's licence page names the file and the commit. Commit before you pack: a signed build stops if there are changes.
 
-**Signing** is ad hoc, which is enough for this Mac only. To give them to other people, name the two certificates and then have Apple check the disk image:
+**Signing** is ad hoc, which is enough for this Mac only, and nothing is sent anywhere. For other people's Macs, name the certificates and how to reach Apple (`tools/mac-sign.mjs`), and pack:
 
-    APPLE_SIGN_IDENTITY="Developer ID Application: ..." APPLE_INSTALLER_IDENTITY="Developer ID Installer: ..." node tools/package_mac_vsts.mjs
-    xcrun notarytool submit "dist/plugins/Stellate plug-ins.dmg" --keychain-profile NAME --wait
-    xcrun stapler staple "dist/plugins/Stellate plug-ins.dmg"
+    APPLE_SIGN_IDENTITY="Developer ID Application: ..." APPLE_INSTALLER_IDENTITY="Developer ID Installer: ..." \
+      NOTARY_PROFILE=NAME node tools/package_mac_vsts.mjs
+
+An App Store Connect key does in place of the profile: `APPLE_API_KEY_PATH`, `APPLE_API_KEY_ID` and `APPLE_API_ISSUER_ID`. None of these is ever printed. It then signs each plug-in from the inside out with the hardened runtime and a timestamp, sends them to Apple, fastens Apple's answer to each, and does the same for the packages and the disk image. An effect's app may use the microphone. Nothing else has an entitlement.
+
+- An installer needs both certificates. Without the "Developer ID Installer" one it says so before it starts, and makes one zip of the signed plug-ins, to be put in their folders by hand.
+- `--rehearse` goes through every step signed ad hoc, and prints what it would send to Apple instead of sending it.
 
 - **Formats to come:** CLAP if it proves cheap. AUv3 comes with iOS. AAX needs Avid's agreement, so it waits.
 - **Automation:** the settings a music program can automate come from the graph, in its order of importance. Their ids can never change after a release, because saved projects point at them.
