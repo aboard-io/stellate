@@ -97,9 +97,9 @@ public:
         const float hard = w.dial(D::HARD) * 0.01f;
         for (int i = 0; i < n; ++i) {
             const int here = w.into + i;
-            for (int k = 0; k < b.strokes; ++k) if (int(b.stroke[k].at) == here) strike(b.stroke[k], hard);
+            for (int j = 0; j < b.strokes; ++j) if (int(b.stroke[j].at) == here) strike(b.stroke[j], hard);
             float f = 0, click = 0;
-            for (Push& p : push) if (p.left > 0) { const float s = s88m::sin(3.14159265f * p.left / p.all) * p.how; if (p.bat) click += s; else f += s; p.left -= 1; if (p.left < 0) p.left = 0; }
+            for (Push& p : push) if (p.left > 0) { const float ring = s88m::sin(3.14159265f * p.left / p.all) * p.how; if (p.bat) click += ring; else f += ring; p.left -= 1; if (p.left < 0) p.left = 0; }
             float o = 0;
             for (int m = 0; m < MODES; ++m) {
                 const float a = re[m] * c[m] - im[m] * s[m] + f * g[m], d = re[m] * s[m] + im[m] * c[m];

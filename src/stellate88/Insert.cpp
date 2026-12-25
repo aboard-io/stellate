@@ -312,12 +312,12 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         clean = false;
         lat = 0;
         const float hz = key && s.keyHp > 0 ? float(eq::cutHz(s.keyHp)) : 0;
-        if (hz && hz != keyHz) {
+        if (hz != 0 && hz != keyHz) {
             if (keyHz <= 0) keyHpf.reset();
             keyHpf.highpass(hz, .7071, sr);
         }
         keyHz = hz;
-        if (!hz) surgical->process(s, sr, L, R, n, key, audition);
+        if (hz == 0) surgical->process(s, sr, L, R, n, key, audition);
         else for (int at = 0; at < n; at += 128) {
             float filtered[128];
             const int count = std::min(n - at, 128);

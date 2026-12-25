@@ -250,7 +250,7 @@ struct Path {
         channel = ch;
         if (!first && hz == f && q == w && gain == db) return;
         hz = f; q = w; gain = db;
-        const bool idle = (kind < 3 || kind == 10) && !db;
+        const bool idle = (kind < 3 || kind == 10) && db == 0;
         if (idle && flat) return;
         target = Design{};
         target.make(kind, f, w, db, sr);
@@ -386,10 +386,10 @@ struct Node {
              const float* key, int n, bool cold) {
         const int ch = int(norm(p[4]) * 4 + .5);
         const double range = (norm(p[6]) - .5) * 36;
-        if (!range && !depth && source >= 0) resetDetector();
-        if (!active && !range && p[1] == 50 && (kind < 3 || kind == 10)) return;
+        if (range == 0 && depth == 0 && source >= 0) resetDetector();
+        if (!active && range == 0 && p[1] == 50 && (kind < 3 || kind == 10)) return;
         const bool changed = path.shape != kind || path.channel != ch;
-        if (active && !path.flat && !range && !depth && !changed && frequency == norm(p[0])
+        if (active && !path.flat && range == 0 && depth == 0 && !changed && frequency == norm(p[0])
             && gain == (norm(p[1]) - .5) * 36 && wide == norm(p[2]))
             return apply(audio, n, sr);
         // A large retune would carry the old resonator's energy up the
@@ -401,7 +401,7 @@ struct Node {
         gain = approach(gain, (norm(p[1]) - .5) * 36, glide);
         wide = approach(wide, norm(p[2]), glide);
         double f = freq(frequency), q = width(wide);
-        if (range || depth) {
+        if (range != 0 || depth != 0) {
             const double center = limited(f, sr);
             const Band pass{s88m::tan(pi * center / sr), 1 / q, 0, 1 / q, 0};
             const double inv = svfInv(pass);
@@ -434,7 +434,7 @@ struct Node {
             const double ms = std::abs(goal) > std::abs(depth)
                 ? s88m::pow(100., norm(p[7])) : 10 * s88m::pow(100., norm(p[8]));
             depth = approach(depth, goal, 1 - s88m::exp(-1000 * n / (sr * ms)));
-            if (!range && !depth) resetDetector();
+            if (range == 0 && depth == 0) resetDetector();
         }
         // Cuts move the edge by an octave per 12 dB, a notch changes width.
         const double db = gain + depth;
@@ -449,7 +449,7 @@ struct Node {
         }
         if (fade >= 1 || start || !changed) path.set(kind, ch, f, q, db, sr);
         apply(audio, n, sr);
-        active = range || depth || !path.flat || fade < 1;
+        active = range != 0 || depth != 0 || !path.flat || fade < 1;
     }
 };
 }
@@ -487,7 +487,7 @@ void SurgicalEq::reset() { *state = State{}; }
 float SurgicalEq::move(int b) const { return float(state->bands[b].depth); }
 float SurgicalEq::level(int b) const {
     const auto& band = state->bands[b];
-    return band.peak ? float(std::max(-120., band.levelDb)) : -120.f;
+    return band.peak != 0 ? float(std::max(-120., band.levelDb)) : -120.f;
 }
 bool SurgicalEq::wet() const { return state->wet > 1e-6; }
 
@@ -498,13 +498,13 @@ void SurgicalEq::process(const InsertSlot& slot, double rate, float* left, float
     if (!installed) solo = -1;
     const double mix = slot.on && installed ? norm(slot.mix) : 0;
     if (s.wet < 0) s.wet = mix;
-    if (mix == 0 && s.wet == 0 && solo < 0 && !s.solo) {
+    if (mix == 0 && s.wet == 0 && solo < 0 && s.solo == 0) {
         if (!s.quiet) { reset(); s.wet = 0; }
         return;
     }
     // Neutral bells need neither slope nor bypass checks. Keep this path
     // separate from the list of active filters, even while music is playing.
-    if (installed && s.idle && solo < 0 && !s.solo && slot.p[surgical::trim] == 50 && s.trimKnob == 50
+    if (installed && s.idle && solo < 0 && s.solo == 0 && slot.p[surgical::trim] == 50 && s.trimKnob == 50
         && !s.remaining) {
         bool neutral = true;
         for (int b = 0; b < 8; ++b) {
@@ -513,9 +513,9 @@ void SurgicalEq::process(const InsertSlot& slot, double rate, float* left, float
         }
         if (neutral) { s.wet = mix; s.quiet = false; return; }
     }
-    if (s.quiet && solo < 0 && !s.solo) {
+    if (s.quiet && solo < 0 && s.solo == 0) {
         int i = 0;
-        while (i < frames && !left[i] && !right[i] && !(key && key[i])) ++i;
+        while (i < frames && left[i] == 0 && right[i] == 0 && !(key && key[i] != 0)) ++i;
         if (i == frames) { s.wet = mix; return; }
     }
     const float trim = installed ? slot.p[surgical::trim] : s.trimKnob;
@@ -536,7 +536,7 @@ void SurgicalEq::process(const InsertSlot& slot, double rate, float* left, float
         running[count++] = b;
         kinds[b] = kind;
     }
-    if (!count && solo < 0 && !s.solo && s.trim == 1 && !s.remaining) {
+    if (!count && solo < 0 && s.solo == 0 && s.trim == 1 && !s.remaining) {
         s.idle = true;
         s.wet = mix;
         s.quiet = false;
@@ -548,9 +548,9 @@ void SurgicalEq::process(const InsertSlot& slot, double rate, float* left, float
         bool silent = true;
         for (int j = 0; j < n; ++j) {
             audio[j] = input[j] = {left[at + j], right[at + j]};
-            silent &= !input[j].l && !input[j].r && !(key && key[at + j]);
+            silent &= input[j].l == 0 && input[j].r == 0 && !(key && key[at + j] != 0);
         }
-        if (silent && s.quiet && solo < 0 && !s.solo) { s.wet = mix; continue; }
+        if (silent && s.quiet && solo < 0 && s.solo == 0) { s.wet = mix; continue; }
         const bool cold = s.quiet;
         s.idle = !count;
         s.quiet = false;
@@ -565,7 +565,7 @@ void SurgicalEq::process(const InsertSlot& slot, double rate, float* left, float
                          key ? key + at : nullptr, n, cold);
         }
         if (s.remaining || s.trim != 1) s.applyTrim(audio, n);
-        if (!s.solo && solo != s.heard) {
+        if (s.solo == 0 && solo != s.heard) {
             s.heard = solo;
             s.monitor[0] = s.monitor[1] = {};
         }
@@ -601,8 +601,8 @@ void SurgicalEq::process(const InsertSlot& slot, double rate, float* left, float
             right[at + i] = float(y.r);
         }
         if (s.heard >= 0) { s.monitor[0].flush(); if (!channel) s.monitor[1].flush(); }
-        if (quiet && !s.solo && solo < 0) {
-            for (auto& b : s.bands) quiet &= !b.depth && b.peak < 1e-6 && b.nextPeak < 1e-6;
+        if (quiet && s.solo == 0 && solo < 0) {
+            for (auto& b : s.bands) quiet &= b.depth == 0 && b.peak < 1e-6 && b.nextPeak < 1e-6;
             if (quiet) { reset(); s.wet = mix; s.setTrim(trim, rate); }
         }
     }

@@ -62,10 +62,10 @@ public:
     }
     void step(World& w) override {
         if (b.owed > 0) { // (the rest of the table feels all of it. The wood's own sound is kept under the strings')
-            const float was = w.thump, how = b.owed;
+            const float was = w.thump, owing = b.owed;
             b.owed = 0;
-            w.knock(how);
-            w.thump = was + (w.silent ? 0.f : 0.10f * how * std::min(1.f, w.dial(D::CRASH) * 0.0125f)); // (catching up, nobody hears it)
+            w.knock(owing);
+            w.thump = was + (w.silent ? 0.f : 0.10f * owing * std::min(1.f, w.dial(D::CRASH) * 0.0125f)); // (catching up, nobody hears it)
         }
         b.was = b.z;
         b.hit = -1;
@@ -123,12 +123,12 @@ public:
     }
 
     // ---- the five questions
-    void knocked(World& w, float how) override {
+    void knocked(World& w, float force) override {
         if (b.state != DOWN) return;
-        b.tap = std::min(1.f, b.tap + how);
-        b.shake = std::min(1.f, b.shake + 0.3f * how);
+        b.tap = std::min(1.f, b.tap + force);
+        b.shake = std::min(1.f, b.shake + 0.3f * force);
         const float was = w.thump;
-        w.knock(0.3f * how, w.deep);
+        w.knock(0.3f * force, w.deep);
         if (w.silent) w.thump = was;
     }
     Vec blows(World&, Vec p) const override {
@@ -191,7 +191,7 @@ public:
             }
             // the wound strings' high partials: nothing beneath can reach them, a fall does. They are the clang
             if (key <= 56) for (int k = 0; k < 5; ++k) {
-                const int n = to + 2 + int((k + some(6)) * 1500 / f1);
+                const int n = to + 2 + int((float(k) + some(6)) * 1500 / f1);
                 const double nn = double(n) * n, ratio = n * std::sqrt((1 + d.B * nn) / (1 + d.B)), f = f1 * ratio, turn = 6.283185307 * f;
                 if (f < 9000) add(f, d.sigma + d.b3 * turn * turn + 0.4, 0, 30, 0.42, side, key);
             }
@@ -225,7 +225,7 @@ public:
             loud = std::max(std::max(std::fabs(l), std::fabs(r)), loud * fall);
             if (loud < 1e-7f) loud = 0;
             level[i] = loud;
-            x[i] = (l + r) * 0.5f * sings * (g0 + (g1 - g0) * ((w.into + i) * (1.f / STEP)));
+            x[i] = (l + r) * 0.5f * sings * (g0 + (g1 - g0) * (float(w.into + i) * (1.f / STEP)));
         }
         for (int i = 0; i < n;) { // from one thing that happens to the next
             if (w.into + i == b.hit) { strike(w, b.hard * crash, true); if (b.hard > 0.2f) { age = 0; next = 0; how = b.hard * crash; } }
