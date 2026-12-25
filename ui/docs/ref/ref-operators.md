@@ -172,7 +172,7 @@ Table: Controls of PHYS
 | **PRESSURE** (6 models) | 0 to 127 | Sets the air pressure on the reeds. More air is louder and brighter. |
 | **GAP** (6 models) | 0 to 127 | Sets the space between each reed and its frame, which changes how the pitch bends with pressure. |
 | **BANK** (ACCORDION, HARMONICA, REED ORGAN, MELODICA) | 0 to 127 | Sets the direction of the air, which moves between the two banks of reeds. |
-| **PIPE** (SHO, KHAEN) | 0 to 127 | Sets how much of the bamboo pipe is heard over each reed. At 0 the reeds are bare. |
+| **PIPE** (SHO, KHAEN) | 0 to 127 | Sets how near each bamboo pipe is tuned to its reed. At 0 the tone is thin, and at the top it is round and loud. |
 | **STRIKE** (18 models) | 0 to 127 | Sets how hard the hand hits and how firm it is. |
 | **PLACE** (10 models) | 0 to 127 | Sets where the hand lands, from the rim to the center. |
 | **PRESS** (16 models) | 0 to 127 | Sets how hard the other hand presses the skin. |
