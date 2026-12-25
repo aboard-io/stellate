@@ -3,6 +3,7 @@
 #include "PostOffice.h"
 #include "NetInsert.h"
 #include "Drone.h"
+#include "Tabletop.h"
 #include "ConsoleColor.h"
 #include "Mangles.h"
 #include "Ring.h"
@@ -94,13 +95,17 @@ void InsertProc::provisionLib(int t) {
     delete libNew[t - INS_HALL16].exchange(f.release(), std::memory_order_acq_rel);
 }
 
-InsertProc::~InsertProc() { letGo(); delete net.exchange(nullptr); delete droneU.exchange(nullptr); }
+InsertProc::~InsertProc() { letGo(); delete net.exchange(nullptr); delete droneU.exchange(nullptr); delete tabletopU.exchange(nullptr); }
 
 void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
     if (insertCanLate(s, song, sr)) bypassLine.make(2);
     if (s.type == INS_USER && s.drone) {
         drone::Unit* k_ = droneU.load(std::memory_order_acquire); if (k_ == nullptr) k_ = new drone::Unit();
         k_->provision(*s.drone, sr); droneU.store(k_, std::memory_order_release); return;
+    }
+    if (s.type == INS_USER && s.tabletop) {
+        tabletop::Unit* u = tabletopU.load(std::memory_order_acquire); if (!u) u = new tabletop::Unit();
+        u->provision(*s.tabletop, sr); tabletopU.store(u, std::memory_order_release); return;
     }
     if (s.type == INS_USER && s.net) {
         NetInsert* k_ = net.load(std::memory_order_acquire); if (k_ == nullptr) k_ = new NetInsert();
@@ -163,6 +168,7 @@ void InsertProc::reset() {
     weather = {};
     if (aquarium) *aquarium = {};
     if (drone::Unit* k_ = droneU.load(std::memory_order_acquire)) k_->reset();
+    if (tabletop::Unit* u = tabletopU.load(std::memory_order_acquire)) u->reset();
     type = INS_OFF;
     wet = 0;
     lat = 0;
@@ -840,6 +846,7 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
 // output: a NaN or an infinity is silence, and the level is held to +-4 (+12 dBFS), whatever the program does.
 void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, float target, float wk, const FxCtx& c, TapGrSink* tapSink) {
     if (s.drone) { if (drone::Unit* k_ = droneU.load(std::memory_order_acquire)) k_->process(*s.drone, s.p, L, R, n, clk, c); return; }
+    if (s.tabletop) { if (tabletop::Unit* u = tabletopU.load(std::memory_order_acquire)) u->process(*s.tabletop, s.p, L, R, n, clk, c); return; }
     if (s.net) {
         NetInsert* k_ = net.load(std::memory_order_acquire); if (k_ == nullptr) return;
         for (int i0 = 0; i0 < n; i0 += 256) {

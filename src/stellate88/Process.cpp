@@ -1235,6 +1235,8 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             st.post[t].on = false;
             for (int k = tr.nInserts; k-- > 0;) if (tr.inserts[size_t(k)].on) if (const post::Report* q = inserts[t][k].postReport()) if (q->on) st.post[t] = *q;
             for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].drone) if (const drone::Unit* d = inserts[t][k].droneUnit()) d->report(st.drone[t]);
+            if (st.tabletopTrack == t) st.tabletopTrack = -1;
+            if (st.tabletopTrack < 0) for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].tabletop) if (const tabletop::Unit* u = inserts[t][k].tabletopUnit()) { u->report(st.tabletop); st.tabletopTrack = t; }
             for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].on) gr = std::max(gr, inserts[t][k].reduction());
             st.mix.dynGr[t] = gr;
             for (int k = 0; k < maxInserts; ++k)

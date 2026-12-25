@@ -1,0 +1,104 @@
+// THE TABLE's contract with a thing (docs/TABLE-THINGS.md). A thing stands on the table and has two halves:
+//
+//   movement   step(): once every 16 samples, in the same order everywhere. All it moves is in one plain struct, its
+//              body, so the table can keep it and put it back when the song jumps. It never looks at the sound.
+//   sound      play(): 1 to 16 samples at a time. It may look at the movement, and keeps what it likes.
+//
+// Centimetres, seconds, grams where nothing else is said; x and y lie on the table, z is up. Angles in radians.
+#pragma once
+#include "../Maths.h"
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+
+namespace s88 {
+namespace tabletop {
+
+constexpr int STEP = 16;          // samples between two steps of movement
+constexpr int MOST_THINGS = 24;   // that stand on one table
+constexpr int MOST_LOOSE = 16;    // that roll about on it
+constexpr int MOST_STRINGS = 48;
+constexpr int MOST_DIALS = 24;    // that one thing has
+constexpr int MOST_ENDS = 4;      // that go in, and as many that come out
+constexpr int MOST_TOLD = 12;     // numbers a thing tells its picture
+
+struct Vec {
+    float x = 0, y = 0, z = 0;
+    Vec operator+(Vec b) const { return { x + b.x, y + b.y, z + b.z }; }
+    Vec operator-(Vec b) const { return { x - b.x, y - b.y, z - b.z }; }
+    Vec operator*(float k) const { return { x * k, y * k, z * k }; }
+};
+inline float dot(Vec a, Vec b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+inline float length(Vec a) { return std::sqrt(dot(a, a)); }
+
+// how a dial goes from 0..100, as the song has it, to what it means (thing.spl says which)
+enum Curve { LINEAR, EXP, CHOICE, SWITCH };
+struct Dial { const char* id; Curve curve; float lo, hi, rest; };
+inline float meant(const Dial& d, float at) {
+    const float f = std::clamp(at, 0.f, 100.f) * 0.01f;
+    if (d.curve == SWITCH) return at > 0 ? 1.f : 0.f;
+    if (d.curve == CHOICE) return std::floor(d.lo + (d.hi - d.lo) * f + 0.5f);
+    if (d.curve == EXP) return d.lo * s88m::pow(d.hi / d.lo, f);
+    return d.lo + (d.hi - d.lo) * f;
+}
+
+// the sound at a thing's ends, 16 samples or fewer
+struct Sound { float l[MOST_ENDS][STEP], r[MOST_ENDS][STEP]; };
+
+// a loose body: a ball, a bead, a grain. The table moves it; a thing gives it away once, with its mass, spin and speed
+struct Loose {
+    int on = 0, from = -1, kind = 0;  // from: the thing that let it go
+    Vec at, v, spin;
+    float r = 1, grams = 3, bounce = 0.8f;
+    float drag = 0;                   // how much the wind has of it: 0 none, 1 a table tennis ball
+    int still = 0;                    // steps it has not moved
+};
+
+class World;
+
+class Thing {
+public:
+    virtual ~Thing() = default;
+
+    // ---- before anything sounds, off the audio thread: the memory it needs
+    virtual void provision(double) {}
+    // no tail left
+    virtual void reset() {}
+
+    // ---- movement. body(): all of it, copied as bytes
+    virtual void* body() { return nullptr; }
+    virtual size_t bodySize() const { return 0; }
+    virtual void begin(World&) {}                    // as it stands before the first step
+    virtual void step(World&) {}
+
+    // ---- the five questions (thing.spl says them in words)
+    virtual void knocked(World&, float) {}           // through the wood: 1 is a fist on the table beside it
+    virtual Vec blows(World&, Vec) const { return {}; } // the wind it makes at a place, cm a second. A pure look
+    virtual void wetted(World&, float) {}            // grams of water
+    virtual void turned(World&, float) {}            // through a belt: the turns a second of what is at the other end
+    virtual float turns() const { return 0; }        // and its own
+    virtual bool meets(World&, Loose&) { return false; } // a loose body reached it: true if it has dealt with that
+
+    // ---- played
+    virtual void key(World&, int, float) {}          // a note struck on the track, and how hard, 0..1
+    virtual void held(World&, bool) {}               // whether any key is still down
+
+    // ---- sound
+    virtual void play(World&, const Sound&, Sound&, int) {}
+    virtual bool quiet() const { return true; }      // nothing of it would be heard if nothing came in
+    virtual int tell(float*) const { return 0; }     // up to MOST_TOLD numbers for its picture
+};
+
+// what the table's list says of a kind (written by tools/table-things.mjs from every thing.spl)
+struct Kind {
+    const char* id;
+    const Dial* dials;
+    int many;
+    float w, d, h, grams;
+    int in, out;                                     // how many sound ends
+    Thing* (*make)();                                // null: the table itself is it
+};
+
+} // namespace tabletop
+} // namespace s88

@@ -1,0 +1,590 @@
+// THE TABLE (Tabletop.h): what is between the things. Read here: the song's text; time and its jumps; the strings and the
+// air; and what falls. What a thing does by itself is in its own file (table/).
+#include "Tabletop.h"
+#include "FxPack.h"
+#include "Insert.h"
+#include "Json.h"
+#include "table/Kinds.h"
+#include <cstring>
+
+namespace s88 {
+namespace tabletop {
+
+// ------------------------------------------------------------------------------------------------ the song's text
+namespace {
+std::atomic<uint32_t> serials { 0 };
+float num(const Json& j, const char* k, float d) { return float(j[k].num(d)); }
+int kindOf(const std::string& id) {
+    for (int k = 0; k < KINDS; ++k) if (id == KIND[k].id) return k;
+    return -1;
+}
+int dialOf(const Kind& k, const std::string& id) {
+    for (int d = 0; d < k.many; ++d) if (id == k.dials[d].id) return d;
+    return -1;
+}
+
+// the order things sound in: one after all that lead to it. Where strings go round, the one that would be waited for for
+// ever is drawn slack: it carries what went in a step ago, and no more than it can hold
+void putInOrder(Spec& s) {
+    bool done[MOST_THINGS] = {};
+    for (;;) {
+        int next = -1, best = MOST_STRINGS + 1;
+        for (int i = 0; i < s.things; ++i) {
+            if (done[i] || !s.put[i].kind) continue;
+            int waits = 0;
+            for (const String& q : s.strings) waits += !q.belt && q.to == i && q.from != i && !done[q.from];
+            if (waits < best) { best = waits; next = i; }
+        }
+        if (next < 0) return;
+        for (String& q : s.strings) if (!q.belt && q.to == next && !done[q.from]) q.back = true;
+        done[next] = true;
+        s.order[s.many++] = next;
+    }
+}
+} // namespace
+
+std::shared_ptr<const Spec> read(const std::string& text) {
+    auto out = std::make_shared<Spec>();
+    Spec& s = *out;
+    s.serial = ++serials;
+    bool ok = false;
+    const Json j = Json::parse(text, &ok);
+    if (!ok || !j.isObject()) return out;
+    s.seed = uint32_t(j["seed"].integer(1));
+    s.bars = std::clamp(num(j, "bars", 4), 1.f, 16.f);
+    s.level = std::clamp(num(j, "level", 100), 0.f, 200.f) * 0.01f;
+    s.cloth = std::clamp(num(j, "cloth", 0), 0.f, 1.f);
+    s.key = ((j["key"].integer(0) % 12) + 12) % 12;
+    s.scale = uint32_t(j["scale"].integer(0xAB5)) & 0xFFF;
+    if (!s.scale) s.scale = 0xFFF;
+    for (const Json& t : j["things"].items()) {
+        const int i = t["slot"].integer(-1), k = kindOf(t["kind"].str(""));
+        if (i < 0 || i >= MOST_THINGS || k < 0 || s.put[i].kind) continue;
+        Put& p = s.put[i];
+        p.kind = &KIND[k];
+        p.x = std::clamp(num(t, "x", 0), -1e5f, 1e5f);
+        p.y = std::clamp(num(t, "y", 0), -1e5f, 1e5f);
+        p.turn = num(t, "turn", 0) * 0.01745329f;
+        for (int d = 0; d < p.kind->many; ++d) {
+            s.raw[i][d] = std::clamp(float(t["set"][p.kind->dials[d].id].num(p.kind->dials[d].rest)), 0.f, 100.f);
+            p.dial[d] = meant(p.kind->dials[d], s.raw[i][d]);
+        }
+        s.things = std::max(s.things, i + 1);
+        if (std::strcmp(p.kind->id, "tape") == 0) s.tape = i;
+    }
+    const auto there = [&](int i) { return i >= 0 && i < s.things && s.put[i].kind; };
+    for (const Json& t : j["strings"].items()) {
+        String q;
+        q.from = t[0].integer(-1); q.fromEnd = t[1].integer(0);
+        q.to = t[2].integer(-1); q.toEnd = t[3].integer(0);
+        q.level = std::clamp(float(t[4].num(100)), 0.f, 100.f) * 0.01f;
+        q.belt = t[5].integer(0) != 0;
+        if (!there(q.from) || !there(q.to) || s.strings.size() >= size_t(MOST_STRINGS)) continue;
+        if (!q.belt && (q.fromEnd < 0 || q.fromEnd >= s.put[q.from].kind->out || q.toEnd < 0 || q.toEnd >= s.put[q.to].kind->in)) continue;
+        if (!q.belt) s.tied[q.from] = true;
+        s.strings.push_back(q);
+    }
+    putInOrder(s);
+    for (const Json& t : j["hands"].items()) { // [which knob, thing, dial]
+        const int h = t[0].integer(-1), i = t[1].integer(-1);
+        if (h < 0 || h >= HANDS || !there(i)) continue;
+        const int d = dialOf(*s.put[i].kind, t[2].str(""));
+        if (d >= 0) s.hand[h] = { i, d };
+    }
+    for (const Json& t : j["gestures"].items()) { // [thing, dial, [at, to, at, to ...]]
+        const int i = t[0].integer(-1);
+        if (!there(i)) continue;
+        Lane l;
+        l.thing = i;
+        l.dial = dialOf(*s.put[i].kind, t[1].str(""));
+        const Json& v = t[2];
+        for (size_t k = 0; k + 1 < v.size(); k += 2) l.at.push_back({ v[k].num(0), std::clamp(float(v[k + 1].num(0)), 0.f, 100.f) });
+        if (l.dial >= 0 && !l.at.empty()) s.lanes.push_back(std::move(l));
+    }
+    s.chosen = j["chosen"].integer(-1);
+    if (!there(s.chosen)) s.chosen = -1;
+    for (int m = 0; m < 2; ++m) {
+        const Json& q = j["mics"][m];
+        s.mic[m] = { float(q[0].num(m ? 20 : -20)), float(q[1].num(60)), float(q[2].num(45)) };
+    }
+    return out;
+}
+
+// ------------------------------------------------------------------------------------------------ the table, running
+constexpr int KEPT = 16;       // places a round is kept at
+constexpr size_t BODY = 1024;  // the most a thing's body may be, in bytes
+constexpr int PINGS = 12;
+
+struct Unit::State {
+    double sr = 48000;
+    World w;
+    std::atomic<Thing*> made[MOST_THINGS][KINDS];
+    uint32_t serial = 0;
+    const Kind* was[MOST_THINGS] = {};
+    float raw[MOST_THINGS][MOST_DIALS] = {};
+    int into = 0, left = 0;       // samples since the last step, and until the next
+    bool ran = false;
+    double expect = 0;
+    long round = 0;
+    int idle = 0;
+    float handWas[HANDS] = { 50, 50, 50, 50, 50, 50, 50, 50 };
+
+    // a place in a round, to come back to
+    struct Place {
+        uint32_t serial = 0; long round = 0, step = -1; double inc16 = 0;
+        Put put[MOST_THINGS];
+        float raw[MOST_THINGS][MOST_DIALS];
+        Loose loose[MOST_LOOSE];
+        Knock knocks[World::MOST_KNOCKS];
+        int nKnocks = 0;
+        unsigned char body[MOST_THINGS][BODY];
+    };
+    std::vector<Place> kept;
+
+    // sound
+    Sound in[MOST_THINGS], out[MOST_THINGS];
+    float slack[MOST_STRINGS][2][STEP] = {};
+    struct Air { std::vector<float> line; float far[2] = {}, gain[2] = {}; bool set = false; } air[MOST_THINGS];
+    uint32_t heard = 0;           // samples written to the air
+    struct Ping { float re = 0, im = 0, c = 1, s = 0, k = 0, l = 0, r = 0; } ping[PINGS];
+    int nextPing = 0;
+    float loud[MOST_THINGS] = {}, wood = 0, woodV = 0, woodAt = 0, sum = 0, rolled[MOST_LOOSE] = {};
+    Vec blown[MOST_THINGS];
+    Vec mic[2];
+
+    State() { for (auto& a : made) for (auto& p : a) p.store(nullptr, std::memory_order_relaxed); }
+    ~State() { for (auto& a : made) for (auto& p : a) delete p.load(); }
+
+    void provision(const Spec& s, double rate) {
+        if (kept.empty()) kept.resize(KEPT);
+        sr = rate;
+        size_t n = 1024;
+        while (double(n) < rate * 0.045) n *= 2; // (fifteen metres of air)
+        for (int i = 0; i < s.things; ++i) {
+            const Kind* k = s.put[i].kind;
+            if (!k) continue;
+            if (k->out && air[i].line.empty()) air[i].line.assign(n, 0.f);
+            auto& at = made[i][k - KIND];
+            if (!k->make || at.load(std::memory_order_acquire)) continue;
+            std::unique_ptr<Thing> t(k->make());
+            if (t->bodySize() > BODY) continue;
+            t->provision(rate);
+            at.store(t.release(), std::memory_order_release);
+        }
+    }
+
+    // ---- what the song says now, taken over at the start of a block
+    void take(const Spec& s) {
+        if (s.serial == serial) return;
+        const bool first = serial == 0;
+        serial = s.serial;
+        w.sr = sr; w.dt = float(STEP / sr);
+        w.seed = s.seed; w.cloth = s.cloth; w.key = s.key; w.scale = s.scale;
+        w.things = s.things;
+        for (int i = 0; i < MOST_THINGS; ++i) {
+            const Kind* k = i < s.things ? s.put[i].kind : nullptr;
+            w.thing[i] = k && k->make ? made[i][k - KIND].load(std::memory_order_acquire) : nullptr;
+            if (k == was[i] && !first) { w.put[i].kind = k; continue; }
+            was[i] = k;
+            for (Loose& q : w.loose) if (q.on && q.from == i) q.on = 0;
+            stand(s, i);
+            if (Thing* t = w.thing[i]) { t->reset(); if (!first) start(i); }
+            air[i].set = false;
+        }
+        if (first) { for (int m = 0; m < 2; ++m) mic[m] = s.mic[m]; beginRound(s, 0); }
+        idle = 0;
+    }
+    void stand(const Spec& s, int i) {
+        w.put[i] = i < s.things ? s.put[i] : Put {};
+        if (i < s.things) std::copy_n(s.raw[i], MOST_DIALS, raw[i]);
+    }
+    void start(int i) { w.self = i; if (w.thing[i]) w.thing[i]->begin(w); }
+
+    // ---- time
+    void beginRound(const Spec& s, long r) {
+        round = r;
+        w.now = 0;
+        w.nKnocks = 0;
+        for (Loose& q : w.loose) q.on = 0;
+        for (int i = 0; i < s.things; ++i) { stand(s, i); aim(s, i, nullptr, 1); }
+        for (int k = 0; k < s.many; ++k) start(s.order[k]);
+    }
+    void keep(const Spec& s) {
+        const long per = std::max(1L, long(16 * s.bars / w.inc16 / STEP) / KEPT);
+        if (w.now % per || w.now / per >= KEPT) return;
+        Place& p = kept[size_t(w.now / per)];
+        p.serial = s.serial; p.round = round; p.step = w.now; p.inc16 = w.inc16;
+        std::copy_n(w.put, MOST_THINGS, p.put);
+        std::copy_n(&raw[0][0], MOST_THINGS * MOST_DIALS, &p.raw[0][0]);
+        std::copy_n(w.loose, MOST_LOOSE, p.loose);
+        std::copy_n(w.knocks, World::MOST_KNOCKS, p.knocks);
+        p.nKnocks = w.nKnocks;
+        for (int i = 0; i < s.things; ++i) if (Thing* t = w.thing[i]) if (t->bodySize()) std::memcpy(p.body[i], t->body(), t->bodySize());
+    }
+    // the song is somewhere else: stand as it would have stood there
+    void jump(const Spec& s, double pos, double inc, const float* hands) {
+        const double all = 16. * double(s.bars);
+        const long r = long(std::floor(pos / all + 1e-9));
+        const long into = long(std::floor((pos - double(r) * all) / inc + 1e-4)), target = into / STEP;
+        w.inc16 = inc;
+        const Place* best = nullptr;
+        for (const Place& p : kept)
+            if (p.serial == s.serial && p.round == r && p.step >= 0 && p.step <= target && std::fabs(p.inc16 - inc) < 1e-12 && (!best || p.step > best->step)) best = &p;
+        const double start = double(r) * all;
+        w.pos16 = start;
+        beginRound(s, r);
+        if (best) {
+            w.now = best->step;
+            std::copy_n(best->put, MOST_THINGS, w.put);
+            std::copy_n(&best->raw[0][0], MOST_THINGS * MOST_DIALS, &raw[0][0]);
+            std::copy_n(best->loose, MOST_LOOSE, w.loose);
+            std::copy_n(best->knocks, World::MOST_KNOCKS, w.knocks);
+            w.nKnocks = best->nKnocks;
+            for (int i = 0; i < s.things; ++i) if (Thing* t = w.thing[i]) if (t->bodySize()) std::memcpy(t->body(), best->body[i], t->bodySize());
+        }
+        w.silent = true;
+        while (w.now < target) { w.pos16 = start + double(w.now) * STEP * inc; step(s, hands, true); }
+        w.silent = false;
+        w.pos16 = start + double(w.now) * STEP * inc;
+        step(s, hands, true);
+        this->into = int(into - target * STEP);
+        left = std::min(STEP - this->into, upTo(s, pos, inc));
+    }
+    // samples until the round ends: the next one begins on its own first sample, and cuts the step short
+    int upTo(const Spec& s, double pos, double inc) const {
+        const double to = std::ceil((double(round + 1) * 16 * double(s.bars) - pos) / inc - 1e-4);
+        return to < STEP ? std::max(1, int(to)) : STEP;
+    }
+
+    // ---- a step
+    // each dial goes to where the song has it, in about a fiftieth of a second. k: how much of the way now
+    void aim(const Spec& s, int i, const float* hands, float k) {
+        const Put& to = s.put[i];
+        Put& p = w.put[i];
+        if (!to.kind) return;
+        p.x += (to.x - p.x) * k; p.y += (to.y - p.y) * k; p.turn += (to.turn - p.turn) * k;
+        for (int d = 0; d < to.kind->many; ++d) {
+            float want = s.raw[i][d];
+            if (w.running) for (const Lane& l : s.lanes) if (l.thing == i && l.dial == d) want = laneAt(l, w.pos16, want);
+            if (hands) for (int h = 0; h < HANDS; ++h) if (s.hand[h].thing == i && s.hand[h].dial == d) want = std::clamp(want + (hands[h] - 50) * 2, 0.f, 100.f);
+            float& at = raw[i][d];
+            if (at == want) continue;
+            const Dial& q = to.kind->dials[d];
+            at = q.curve >= CHOICE || std::fabs(want - at) < 0.01f ? want : at + (want - at) * k;
+            p.dial[d] = meant(q, at);
+        }
+    }
+    static float laneAt(const Lane& l, double pos, float before) {
+        const auto next = std::upper_bound(l.at.begin(), l.at.end(), pos, [](double p, const std::pair<double, float>& q) { return p < q.first; });
+        if (next == l.at.begin()) return before;
+        const auto last = next - 1;
+        if (next == l.at.end() || next->first - last->first > 1) return last->second;
+        const float f = float((pos - last->first) / std::max(1e-9, next->first - last->first));
+        return last->second + (next->second - last->second) * f;
+    }
+    void step(const Spec& s, const float* hands, bool keeps) {
+        if (keeps && w.running) keep(s);
+        const float k = std::min(1.f, w.dt * 50);
+        for (int i = 0; i < s.things; ++i) if (s.put[i].kind) aim(s, i, hands, k);
+        for (const String& q : s.strings) if (q.belt && w.thing[q.from] && w.thing[q.to]) { w.self = q.to; w.thing[q.to]->turned(w, w.thing[q.from]->turns()); }
+        tellKnocks();
+        for (int q = 0; q < s.many; ++q) { const int i = s.order[q]; if (Thing* t = w.thing[i]) { w.self = i; t->step(w); } }
+        fall();
+        ++w.now;
+    }
+    void tellKnocks() {
+        const int n = w.nKnocks;
+        int kept_ = 0;
+        Knock due[World::MOST_KNOCKS];
+        int many = 0;
+        for (int i = 0; i < n; ++i) { Knock q = w.knocks[i]; if (--q.due <= 0) due[many++] = q; else w.knocks[kept_++] = q; }
+        w.nKnocks = kept_;
+        for (int i = 0; i < many; ++i) if (Thing* t = w.thing[due[i].to]) { w.self = due[i].to; w.deep = due[i].deep; t->knocked(w, due[i].how); }
+        w.deep = 0;
+    }
+
+    // ---- what falls. Each body in turn: its way in this step, and the first thing in that way
+    void fall() {
+        for (int i = 0; i < MOST_LOOSE; ++i) {
+            Loose& q = w.loose[i];
+            if (!q.on) continue;
+            const Vec air_ = q.drag > 0 ? w.wind(q.at) : Vec {};
+            if (q.still > 400 && length(air_) < 60) { if (w.nKnocks == 0) continue; q.still = 0; }
+            const Vec rel = air_ - q.v;
+            const float drag = q.drag * length(rel) * 0.0012f; // (a table tennis ball falls no faster than 9 m a second)
+            q.v = q.v + rel * std::min(0.5f, drag * w.dt);
+            const bool down = q.at.z <= q.r + 0.01f && std::fabs(q.v.z) < 6;
+            if (down) { // it rolls
+                q.at.z = q.r; q.v.z = 0;
+                const float v = std::sqrt(q.v.x * q.v.x + q.v.y * q.v.y), slow = std::min(v, 9 * w.dt);
+                if (v > 1e-6f) { q.v.x -= q.v.x / v * slow; q.v.y -= q.v.y / v * slow; }
+            } else q.v.z -= 981 * w.dt;
+            const Vec to = q.at + q.v * w.dt;
+            if (!down && to.z < q.r && q.v.z < 0) { // the table, reached part of the way through the step
+                const float f = std::clamp((q.at.z - q.r) / std::max(1e-6f, q.at.z - to.z), 0.f, 1.f), hard = -q.v.z;
+                q.at = q.at + q.v * (w.dt * f);
+                q.at.z = q.r;
+                q.v.z = hard * q.bounce;
+                land(q, hard);
+                q.at = q.at + q.v * (w.dt * (1 - f));
+            } else q.at = to;
+            touch(q, i);
+            const float v = length(q.v);
+            q.still = v < 0.4f ? q.still + 1 : 0;
+            if (std::fabs(q.at.x) > 1e5f || std::fabs(q.at.y) > 1e5f) q.on = 0;
+            rolled[i] += v * w.dt;
+        }
+    }
+    // what a body does when it reaches the wood: a tick, and a knock as strong as the push
+    void land(const Loose& q, float hard) {
+        const float how = std::min(1.f, q.grams * hard * (1 + q.bounce) / 60000);
+        if (how > 0.002f) w.knockAt(q.at.x, q.at.y, how, -1);
+        tick(q.at, std::min(1.f, hard / 300) * std::min(1.f, std::sqrt(q.grams / 8)), 2600 / std::max(0.4f, q.r));
+    }
+    void touch(Loose& q, int me) {
+        for (int j = 0; j < w.things; ++j) {
+            const Put& p = w.put[j];
+            if (!p.kind) continue;
+            const float dx = q.at.x - p.x, dy = q.at.y - p.y, r = 0.5f * std::min(p.kind->w, p.kind->d) + q.r, d2 = dx * dx + dy * dy;
+            if (d2 > r * r || q.at.z > p.kind->h + q.r) continue;
+            w.self = j;
+            if (w.thing[j] && w.thing[j]->meets(w, q)) continue;
+            const float d = std::sqrt(std::max(1e-6f, d2)), nx = dx / d, ny = dy / d, in_ = q.v.x * nx + q.v.y * ny;
+            q.at.x = p.x + nx * r; q.at.y = p.y + ny * r;
+            if (in_ >= 0) continue;
+            q.v.x -= (1 + q.bounce) * in_ * nx; q.v.y -= (1 + q.bounce) * in_ * ny;
+            const float how = std::min(1.f, q.grams * -in_ / 20000);
+            if (how > 0.002f && w.thing[j]) w.thing[j]->knocked(w, how);
+            tick(q.at, std::min(1.f, -in_ / 300), 1500 / std::max(0.4f, q.r));
+        }
+        for (int j = 0; j < me; ++j) { // against another that rolls
+            Loose& o = w.loose[j];
+            if (!o.on) continue;
+            const Vec d = q.at - o.at;
+            const float l = length(d);
+            if (l >= q.r + o.r || l < 1e-4f) continue;
+            const Vec n = d * (1 / l);
+            const float in_ = dot(q.v - o.v, n), all = q.grams + o.grams, e = 1 + std::min(q.bounce, o.bounce);
+            q.at = o.at + n * (q.r + o.r);
+            if (in_ >= 0) continue;
+            q.v = q.v - n * (e * in_ * o.grams / all);
+            o.v = o.v + n * (e * in_ * q.grams / all);
+            o.still = 0;
+            tick(q.at, std::min(1.f, -in_ / 200), 4200);
+        }
+    }
+
+    // ---- sound
+    void tick(Vec at, float how, float hz) {
+        if (w.silent || how < 0.003f) return;
+        Ping& p = ping[nextPing++ % PINGS];
+        const float a = 6.2831853f * std::min(hz, 9000.f) / float(sr);
+        p.c = s88m::cos(a); p.s = s88m::sin(a); p.k = s88m::exp(float(-1 / (0.006 * sr)));
+        p.re = how * 0.35f; p.im = 0;
+        p.l = 30 / std::max(30.f, length(at - mic[0]));
+        p.r = 30 / std::max(30.f, length(at - mic[1]));
+    }
+    void sound(const Spec& s, float* L, float* R, int n) {
+        w.into = into;
+        for (int q = 0; q < s.many; ++q) for (int e = 0; e < s.put[s.order[q]].kind->in; ++e) {
+            std::fill_n(in[s.order[q]].l[e], n, 0.f); std::fill_n(in[s.order[q]].r[e], n, 0.f);
+        }
+        for (size_t k = 0; k < s.strings.size(); ++k) { // what goes round, from a step ago
+            const String& q = s.strings[k];
+            if (!q.back || q.belt) continue;
+            for (int i = 0; i < n; ++i) { in[q.to].l[q.toEnd][i] += slack[k][0][into + i]; in[q.to].r[q.toEnd][i] += slack[k][1][into + i]; }
+        }
+        float mixL[STEP] = {}, mixR[STEP] = {};
+        for (int o = 0; o < s.many; ++o) {
+            const int i = s.order[o];
+            const Kind& k = *s.put[i].kind;
+            for (int e = 0; e < k.out; ++e) { std::fill_n(out[i].l[e], n, 0.f); std::fill_n(out[i].r[e], n, 0.f); }
+            w.self = i;
+            if (Thing* t = w.thing[i]) t->play(w, in[i], out[i], n);
+            else if (k.out && !k.in) { std::copy_n(L, n, out[i].l[0]); std::copy_n(R, n, out[i].r[0]); } // the way in: what the track plays
+            else if (k.in && !k.out) for (int x = 0; x < n; ++x) { mixL[x] += in[i].l[0][x]; mixR[x] += in[i].r[0][x]; } // the way out
+            float pk = 0;
+            for (int e = 0; e < k.out; ++e) for (int x = 0; x < n; ++x) pk = std::max(pk, std::max(std::fabs(out[i].l[e][x]), std::fabs(out[i].r[e][x])));
+            if (!k.out) for (int x = 0; x < n; ++x) pk = std::max(pk, std::max(std::fabs(in[i].l[0][x]), std::fabs(in[i].r[0][x])));
+            if (!(pk < 64)) { for (int e = 0; e < k.out; ++e) { std::fill_n(out[i].l[e], n, 0.f); std::fill_n(out[i].r[e], n, 0.f); } if (w.thing[i]) w.thing[i]->reset(); pk = 0; }
+            loud[i] = std::max(pk, loud[i] * (1 - 0.0004f * float(n)));
+            for (size_t c = 0; c < s.strings.size(); ++c) {
+                const String& q = s.strings[c];
+                if (q.from != i || q.belt) continue;
+                const float *l = out[i].l[q.fromEnd], *r = out[i].r[q.fromEnd];
+                if (!q.back) { for (int x = 0; x < n; ++x) { in[q.to].l[q.toEnd][x] += l[x] * q.level; in[q.to].r[q.toEnd][x] += r[x] * q.level; } continue; }
+                const auto held = [&](float v) { v *= q.level; return v / std::sqrt(1 + v * v); };
+                for (int x = 0; x < n; ++x) { slack[c][0][into + x] = held(l[x]); slack[c][1][into + x] = held(r[x]); }
+            }
+            if (k.out && !s.tied[i]) room(i, k, n, mixL, mixR);
+        }
+        for (int x = 0; x < n; ++x) { // the table itself, struck, and the small hard things that land on it
+            const float push = w.thump;
+            w.thump = 0;
+            woodV += push * 0.02f; woodV -= (woodAt * woodAt * wood + 2.4f * woodAt * 0.12f * woodV); wood += woodV;
+            float l = wood, r = wood;
+            for (Ping& p : ping) if (p.re * p.re + p.im * p.im > 1e-10f) {
+                const float a = (p.re * p.c - p.im * p.s) * p.k; p.im = (p.re * p.s + p.im * p.c) * p.k; p.re = a;
+                l += p.im * p.l; r += p.im * p.r;
+            }
+            const float a = (mixL[x] + l) * s.level, b = (mixR[x] + r) * s.level;
+            L[x] = std::isfinite(a) ? std::clamp(a, -4.f, 4.f) : 0.f;
+            R[x] = std::isfinite(b) ? std::clamp(b, -4.f, 4.f) : 0.f;
+            sum = std::max(std::fabs(L[x]) + std::fabs(R[x]), sum * 0.9998f);
+        }
+        heard += uint32_t(n);
+        w.nHits = 0;
+    }
+    // heard only by the two microphones: as late and as soft as it is far. 30 cm away it is as loud as by a string
+    void room(int i, const Kind& k, int n, float* mixL, float* mixR) {
+        Air& a = air[i];
+        if (a.line.empty()) return;
+        const uint32_t mask = uint32_t(a.line.size() - 1);
+        for (int x = 0; x < n; ++x) {
+            float v = 0;
+            for (int e = 0; e < k.out; ++e) v += 0.5f * (out[i].l[e][x] + out[i].r[e][x]);
+            a.line[(heard + uint32_t(x)) & mask] = v;
+        }
+        const Vec from { w.put[i].x, w.put[i].y, k.h * 0.6f };
+        for (int m = 0; m < 2; ++m) {
+            const float cm = length(from - mic[m]), far = std::min(cm * float(sr / 34300), float(mask - STEP * 2)), gain = 30 / std::max(30.f, cm);
+            if (!a.set) { a.far[m] = far; a.gain[m] = gain; }
+            float d = a.far[m], g = a.gain[m];
+            const float step_ = std::clamp((far - d) * 0.002f, -0.05f, 0.05f), up = (gain - g) * 0.002f;
+            float* o = m ? mixR : mixL;
+            for (int x = 0; x < n; ++x) {
+                d += step_; g += up;
+                const float b = float(int(d)), f = d - b;
+                const uint32_t at = heard + uint32_t(x) - uint32_t(b);
+                o[x] += g * (a.line[at & mask] * (1 - f) + a.line[(at - 1) & mask] * f);
+            }
+            a.far[m] = d; a.gain[m] = g;
+        }
+        a.set = true;
+    }
+    bool asleep(const Spec& s, const float* L, const float* R, int n) {
+        float in_ = 0;
+        for (int i = 0; i < n; ++i) in_ = std::max(in_, std::fabs(L[i]) + std::fabs(R[i]));
+        bool still = in_ < 1e-6f && sum < 1e-6f && w.nKnocks == 0;
+        for (int i = 0; still && i < s.things; ++i) if (w.thing[i]) still = w.thing[i]->quiet();
+        for (const Loose& q : w.loose) if (q.on && q.still <= 400) still = false;
+        idle = still ? idle + n : 0;
+        return idle > int(sr * 0.1);
+    }
+
+    void run(const Spec& s, const float* hands, float* L, float* R, int n, const Clock& clk, const FxCtx& c) {
+        take(s);
+        woodAt = 6.2831853f * 96 / float(sr);
+        for (int m = 0; m < 2; ++m) mic[m] = mic[m] + (s.mic[m] - mic[m]) * std::min(1.f, float(n / sr) * 8);
+        const double all = 16. * double(s.bars);
+        const bool struck = c.struck && c.struck->n > 0;
+        bool moved = struck;
+        for (int h = 0; h < HANDS; ++h) if (hands[h] != handWas[h]) { handWas[h] = hands[h]; moved = true; }
+        if (moved) idle = 0;
+        if (clk.running && (!ran || std::fabs(clk.pos16 - expect) > 0.01)) { w.running = true; jump(s, clk.pos16, clk.inc16, hands); idle = 0; }
+        else if (!clk.running && ran) idle = 0;
+        w.running = clk.running;
+        w.inc16 = clk.inc16 > 0 ? clk.inc16 : clk.bpm / 15 / sr;
+        ran = clk.running;
+        expect = clk.pos16 + clk.inc16 * n;
+        const bool rests = asleep(s, L, R, n);
+        for (int i = 0; i < n;) {
+            if (left <= 0) {
+                left = STEP;
+                into = 0;
+                if (clk.running) {
+                    const double pos = clk.pos16 + clk.inc16 * i;
+                    w.pos16 = pos;
+                    if (pos >= double(round + 1) * all - 1e-9) beginRound(s, long(std::floor(pos / all + 1e-9)));
+                    left = upTo(s, pos, clk.inc16);
+                } else w.pos16 += w.inc16 * STEP;
+                if (!rests || clk.running) step(s, hands, true);
+                if (!rests) for (int k = 0; k < s.things; ++k) if (w.thing[k] && (w.now & 63) == 0) { w.self = k; blown[k] = w.wind({ w.put[k].x, w.put[k].y, w.put[k].kind->h * 0.6f }, k); }
+            }
+            int m = std::min(n - i, left);
+            m = std::min(m, noted(s, c, i, m));
+            if (rests) { std::fill_n(L + i, m, 0.f); std::fill_n(R + i, m, 0.f); w.nHits = 0; w.thump = 0; }
+            else sound(s, L + i, R + i, m);
+            left -= m;
+            into += m;
+            i += m;
+        }
+    }
+    // the notes struck at sample i, told to the chosen thing; how many samples there are to the next one
+    int noted(const Spec& s, const FxCtx& c, int i, int most) {
+        if (i == 0 && s.chosen >= 0) if (Thing* t = w.thing[s.chosen]) { w.self = s.chosen; t->held(w, c.held); }
+        if (!c.struck) return most;
+        int next = most;
+        for (int k = 0; k < c.struck->n; ++k) {
+            const auto& q = c.struck->now[k];
+            const int at = q.at - c.struckFrom - i;
+            if (at > 0) { next = std::min(next, at); continue; }
+            if (at < 0) continue;
+            w.note = q.note;
+            if (s.chosen < 0) continue;
+            if (Thing* t = w.thing[s.chosen]) { w.self = s.chosen; t->key(w, q.note, c.velocity); }
+        }
+        return std::max(1, next);
+    }
+};
+
+Unit::Unit() = default;
+Unit::~Unit() { delete state.exchange(nullptr); }
+void Unit::provision(const Spec& s, double sr) {
+    State* t = state.load(std::memory_order_acquire);
+    if (!t) { t = new State(); t->provision(s, sr); state.store(t, std::memory_order_release); }
+    else t->provision(s, sr);
+}
+void Unit::process(const Spec& s, const float* hands, float* L, float* R, int n, const Clock& clk, const FxCtx& c) {
+    if (State* t = state.load(std::memory_order_acquire)) t->run(s, hands, L, R, n, clk, c);
+}
+void Unit::reset() {
+    State* t = state.load(std::memory_order_acquire);
+    if (!t) return;
+    t->serial = 0; t->ran = false; t->left = 0; t->sum = 0; t->wood = t->woodV = 0;
+    for (auto& p : t->ping) p.re = p.im = 0;
+    for (auto& a : t->air) { std::fill(a.line.begin(), a.line.end(), 0.f); a.set = false; }
+    for (auto& a : t->slack) for (auto& b : a) std::fill_n(b, STEP, 0.f);
+}
+void Unit::report(Report& r) const {
+    const State* t = state.load(std::memory_order_acquire);
+    r.on = t != nullptr && t->serial != 0;
+    if (!r.on) return;
+    r.things = t->w.things;
+    r.thump = std::fabs(t->wood); r.out = t->sum; r.pos16 = t->w.pos16;
+    for (int i = 0; i < t->w.things; ++i) {
+        r.loud[i] = t->loud[i];
+        r.wind[i][0] = t->blown[i].x; r.wind[i][1] = t->blown[i].y;
+        if (t->w.thing[i]) t->w.thing[i]->tell(r.told[i]);
+    }
+    for (int i = 0; i < MOST_LOOSE; ++i) {
+        const Loose& q = t->w.loose[i];
+        const float v[6] = { q.on ? float(q.from) : -1.f, q.at.x, q.at.y, q.at.z, q.r, t->rolled[i] };
+        std::copy_n(v, 6, r.loose[i]);
+    }
+}
+
+std::vector<Hit> hits(const Spec& s, int which, double from16, double to16, double bpm, double sr, int note, bool held) {
+    std::vector<Hit> out;
+    const auto t = std::make_unique<Unit::State>();
+    t->provision(s, sr);
+    t->take(s);
+    World& w = t->w;
+    w.running = true;
+    const double inc = bpm / 15 / sr;
+    const auto press = [&] { if (note >= 0 && which >= 0 && w.thing[which]) { w.self = which; w.note = note; w.thing[which]->key(w, note, 0.8f); w.thing[which]->held(w, held); } };
+    t->jump(s, from16, inc, nullptr);
+    press();
+    const double all = 16. * double(s.bars);
+    for (double pos = from16; pos < to16 && out.size() < 20000; pos += STEP * inc) {
+        w.pos16 = pos;
+        if (pos >= double(t->round + 1) * all - 1e-9) { t->beginRound(s, t->round + 1); press(); }
+        w.nHits = 0;
+        t->step(s, nullptr, false);
+        for (int k = 0; k < w.nHits; ++k) if (w.hits[k].thing == which) out.push_back({ w.hits[k].pos16, w.hits[k].note, w.hits[k].how });
+    }
+    return out;
+}
+
+} // namespace tabletop
+} // namespace s88

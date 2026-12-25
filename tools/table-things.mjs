@@ -1,0 +1,151 @@
+// The things that stand on the table (docs/TABLE-THINGS.md). Reads every ui/table/things/NAME/thing.spl and writes what the
+// page and the engine know of them, one line a thing, in the order of their names:
+//   ui/table/things.js  src/stellate88/table/Dials.h  src/stellate88/table/Kinds.h
+//
+//   node tools/table-things.mjs            write them
+//   node tools/table-things.mjs --check    change nothing: put the five questions to every thing, and say what is missing
+//   node tools/table-things.mjs --check fan
+// When two people have each added a thing, take either side of a conflict in the three files and run it again.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const FOLDER = path.join(root, 'ui/table/things'), WOOD = 'src/stellate88/table';
+const CURVES = ['linear', 'exp', 'choice'], HANDLES = ['ring', 'top', 'lift', 'lever'];
+export const QUESTIONS = ['knocked', 'blown', 'wet', 'tied', 'alone'];
+
+/** one line of a declaration in words, and what stands in quotes whole */
+const words = line => [...line.matchAll(/"([^"]*)"|(\S+)/g)].map(m => (m[1] ?? m[2]));
+
+/** thing.spl read: { thing, wrong: [what is the matter] } */
+export function parse(text, name = '') {
+  const t = { id: '', v: 1, title: '', about: '', dials: [], groups: [], ins: [], outs: [], belt: false,
+    one: false, handles: [], presets: [], when: {}, main: '', native: '', price: null, size: null, grams: null };
+  const wrong = [], rests = {};
+  const dial = id => t.dials.find(d => d.id === id);
+  text.split('\n').forEach((raw, n) => {
+    const say = what => wrong.push(`line ${n + 1}: ${what}`);
+    const tag = /^#\s*@(title|about)\s+(.+)/.exec(raw);
+    if (tag) { t[tag[1]] = tag[2].trim(); return; }
+    const line = raw.trim();
+    if (!line || line[0] === '#') return;
+    const [w, ...a] = words(line), num = k => (Number.isFinite(+a[k]) && a[k] !== '' ? +a[k] : (say(`${w}: a number goes here`), 0));
+    if (w === 'thing') { t.id = a[0]; t.v = +String(a[1] || 'v1').slice(1) || 1; }
+    else if (w === 'knob') rests[a[0]] = num(2);
+    else if (w === 'native') t.native = a[0];
+    else if (w === 'stands') t.size = [num(0), num(1), num(2)];
+    else if (w === 'weighs') t.grams = num(0);
+    else if (w === 'price') t.price = num(0);
+    else if (w === 'control') {
+      if (!CURVES.includes(a[2])) say(`${a[0]}: a control is ${CURVES.join(', ')}`);
+      t.dials.push({ id: a[0], name: a[1], curve: a[2], lo: num(3), hi: num(4), unit: a[5] || '', hint: a[6] || '' });
+    } else if (w === 'switch') t.dials.push({ id: a[0], name: a[1], curve: 'switch', lo: 0, hi: 1, unit: '', hint: a[2] || '' });
+    else if (w === 'mark') { const d = dial(a[0]); if (d) (d.marks ||= []).push([num(1), a[2]]); else say(`mark: there is no ${a[0]}`); }
+    else if (w === 'main') t.main = a[0];
+    else if (w === 'group') t.groups.push([a[0], a.slice(1)]);
+    else if (w === 'in' || w === 'out') t[w + 's'].push(a[0]);
+    else if (w === 'belt') t.belt = true;
+    else if (w === 'only') t.one = true;
+    else if (w === 'handle') { t.handles.push([a[0], a[1]]); if (!HANDLES.includes(a[1])) say(`a handle is ${HANDLES.join(', ')}`); }
+    else if (w === 'preset') { const set = {}; for (let k = 1; k + 1 < a.length; k += 2) set[a[k]] = num(k + 1); t.presets.push([a[0], set]); }
+    else if (w === 'when') t.when[a[0]] = a[1] || '';
+    else say(`there is no such word as ${w}`);
+  });
+  for (const d of t.dials) { if (d.id in rests) d.rest = rests[d.id]; else wrong.push(`${d.id} has no knob line to say where it rests`); }
+  for (const id of Object.keys(rests)) if (!dial(id)) wrong.push(`the knob ${id} has no control`);
+  if (name && t.id !== name) wrong.push(`it calls itself ${t.id} in the folder ${name}`);
+  return { thing: t, wrong };
+}
+
+const read = p => (fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null);
+export const names = () => fs.readdirSync(FOLDER).filter(n => fs.existsSync(path.join(FOLDER, n, 'thing.spl'))).sort();
+export const load = name => parse(read(path.join(FOLDER, name, 'thing.spl')), name);
+const upper = s => s.split(/[-_]/).map(w => w[0].toUpperCase() + w.slice(1)).join('');
+const cId = s => s.replace(/-/g, '_');
+const js = s => JSON.stringify(s);
+
+/** what is wrong with one thing, in sentences */
+export function check(name) {
+  const here = f => path.join(FOLDER, name, f), { thing: t, wrong } = load(name), say = w => wrong.push(w);
+  const dial = id => t.dials.some(d => d.id === id), others = names().filter(n => n !== name);
+  // ---- the five questions
+  for (const q of QUESTIONS) if (!t.when[q]) say(`it does not say what happens when it is ${q === 'blown' ? 'blown on' : q === 'tied' ? 'tied to something' : q === 'alone' ? 'left alone' : q}. "Nothing." is an answer`);
+  for (const q of Object.keys(t.when)) if (!QUESTIONS.includes(q)) say(`nobody asks what happens when it is ${q}`);
+  // ---- what it is
+  if (!/^[a-z][a-z0-9-]*$/.test(t.id)) say('its name is small letters');
+  if (!t.title) say('it has no @title'); if (!t.about) say('it has no @about'); else if (t.about.length > 130) say('its @about is one short sentence');
+  if (!t.size) say('it does not say how large it stands (stands W D H, in centimetres)');
+  if (t.grams == null) say('it does not say what it weighs (weighs GRAMS)');
+  if (t.price == null) say('it does not say its price (price PERCENT of one core)');
+  if (t.dials.length > 24) say('it has more than 24 dials'); if (t.ins.length > 4 || t.outs.length > 4) say('it has more than four ends that go in or come out');
+  for (const d of t.dials) {
+    if (!d.hint) say(`${d.id} has no hint`);
+    if (d.curve === 'exp' && !(d.lo > 0)) say(`${d.id}: an exp control begins above 0`);
+    if (!t.groups.some(([, l]) => l.includes(d.id))) say(`${d.id} is in no group`);
+  }
+  for (const [g, l] of t.groups) for (const id of l) if (!dial(id)) say(`the group ${g} names ${id}, which there is not`);
+  for (const [p, set] of t.presets) for (const id of Object.keys(set)) if (!dial(id)) say(`the preset ${p} sets ${id}, which there is not`);
+  for (const [id] of t.handles) if (!dial(id)) say(`a handle moves ${id}, which there is not`);
+  if (t.dials.length && !dial(t.main)) say('it has no main dial');
+  // ---- its picture
+  const look = read(here('look.js'));
+  if (!look) say('it has no look.js');
+  else {
+    if (!look.includes(`S88TableLook('${name}'`)) say(`look.js does not call S88TableLook('${name}', ...)`);
+    for (const bad of ['document', 'fetch(', 'addEventListener', 'getContext', 'S88C', 'Math.random', 'Date.now']) if (look.includes(bad)) say(`look.js uses ${bad}: it draws from what it is given, and nothing else`);
+    for (const o of others) if (look.includes(`things/${o}`)) say(`look.js reaches into ${o}`);
+  }
+  // ---- its record
+  const text = read(here('page.json')); let page = null;
+  try { page = text && JSON.parse(text); } catch (e) { say('page.json does not read: ' + e.message); }
+  if (!text) say('it has no page.json');
+  if (page) {
+    if (page.id !== 'table/' + name) say(`page.json's id is not table/${name}`);
+    if (!page.sentence) say('page.json has no sentence');
+    if (!page.plain) {
+      for (const k of ['chain', 'play', 'question', 'defines', 'strange', 'relatives']) if (!page[k]) say(`page.json has no ${k}`);
+      if ((page.defines || []).length !== 3) say('page.json says three things that define it');
+      for (const d of page.defines || []) for (const k of ['what', 'listen', 'remove', 'then', 'measure']) if (!d[k]) say(`page.json: ${d.what || 'one'} has no ${k}`); else if (k === 'remove' && !dial(d.remove.set)) say(`page.json: ${d.what} removes ${d.remove.set}, which there is not`);
+      for (const s of page.strange || []) if (!t.presets.some(([p]) => p === s.name)) say(`page.json: ${s.name} is no preset of it`);
+    }
+  }
+  // ---- its half of the engine
+  if (t.native) {
+    const file = `${WOOD}/${upper(t.native)}.h`, c = read(path.join(root, file));
+    if (!c) say(`there is no ${file}`);
+    else {
+      if (!/^\/\/.*\n(\/\/.*\n)*/.exec(c)?.[0].includes('SPL')) say(`${file} does not begin by saying why it is not in SPL`);
+      for (const m of c.matchAll(/#include "([^"]+)"/g)) if (!/^(World\.h|Thing\.h|Dials\.h|\.\.\/)/.test(m[1])) say(`${file} includes ${m[1]}: a thing knows the table and no other thing`);
+      for (const bad of ['rand(', 'std::random', 'time(', 'steady_clock']) if (new RegExp('\\b' + bad.replace('(', '\\(')).test(c)) say(`${file} uses ${bad}: chance comes from World::dice, so a take is the same twice`);
+    }
+  }
+  if (!page?.plain && !fs.existsSync(path.join(root, `tests/table/${name}.test.mjs`))) say(`there is no tests/table/${name}.test.mjs`);
+  return wrong;
+}
+
+/** the three files, as they should be */
+export function written() {
+  const list = names().map(n => load(n).thing), WAY = '// written by tools/table-things.mjs from ui/table/things/*/thing.spl. Change those, and run it again\n';
+  const data = WAY + `(function () {\n'use strict';\nconst root = typeof window !== 'undefined' ? window : globalThis;\nroot.S88TableThings = [\n${list.map(t => '  ' + js(t) + ',').join('\n')}\n];\n})();\n`;
+  const f = v => { const s = String(v); return /[.e]/.test(s) ? s + 'f' : s + '.f'; };
+  const own = list.filter(t => t.dials.length);
+  const dials = WAY + `#pragma once\n#include "Thing.h"\n\nnamespace s88 {\nnamespace tabletop {\nnamespace dials {\n` + own.map(t => `struct ${cId(t.id)} {\n    enum { ${t.dials.map(d => d.id).join(', ')} };\n    static constexpr Dial LIST[] = {\n${t.dials.map(d => `        { "${d.id}", ${d.curve.toUpperCase()}, ${f(d.lo)}, ${f(d.hi)}, ${f(d.rest)} },`).join('\n')}\n    };\n};\n`).join('') + '} // namespace dials\n} // namespace tabletop\n} // namespace s88\n';
+  const kinds = WAY + `#pragma once\n#include "World.h"\n${list.filter(t => t.native).map(t => `#include "${upper(t.native)}.h"\n`).join('')}\nnamespace s88 {\nnamespace tabletop {\nconstexpr int KINDS = ${list.length};\ninline const Kind KIND[KINDS] = {\n`
+    + list.map(t => `    { "${t.id}", ${t.dials.length ? `dials::${cId(t.id)}::LIST` : 'nullptr'}, ${t.dials.length}, ${t.size.map(f).join(', ')}, ${f(t.grams)}, ${t.ins.length}, ${t.outs.length}, ${t.native ? `[]() -> Thing* { return new ${upper(t.native)}(); }` : 'nullptr'} },\n`).join('') + '};\n} // namespace tabletop\n} // namespace s88\n';
+  return { 'ui/table/things.js': data, [`${WOOD}/Dials.h`]: dials, [`${WOOD}/Kinds.h`]: kinds };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const asks = process.argv.includes('--check'), one = process.argv.slice(2).find(a => a[0] !== '-');
+  let bad = 0;
+  if (asks) for (const n of one ? [one] : names()) for (const w of check(n)) { console.log(`${n}: ${w}`); ++bad; }
+  for (const n of asks ? [] : names()) for (const w of load(n).wrong) { console.log(`${n}: ${w}`); ++bad; }
+  if (!bad || asks) for (const [f, text] of Object.entries(written())) {
+    if (read(path.join(root, f)) === text) continue;
+    if (asks) { console.log(`${f} is not what the things say now: node tools/table-things.mjs`); ++bad; }
+    else { fs.writeFileSync(path.join(root, f), text); console.log('wrote ' + f); }
+  }
+  if (!bad && asks) console.log(`${one || names().length + ' things'}: all five questions answered`);
+  process.exit(bad ? 1 : 0);
+}

@@ -1,0 +1,77 @@
+// THE TABLE (docs/TABLE.md, docs/TABLE-THINGS.md): things that stand on one table and act on each other. A USER insert
+// whose slot holds `tabletop`, the table as text (ui/os/core/tabletop.js writes it), is one: Insert.cpp gives the track's
+// sound and notes to a Unit here. Each thing is one file in src/stellate88/table/; this is what is between them.
+//
+// Time. A step of movement is 16 samples. While the song plays, movement is counted from the start of a round of so many
+// bars, where everything stands as it was put, so a take is the same live, exported, and after a jump: a jump goes back to
+// the last place kept (sixteen a round) and lets the time between go by unheard. With the song stopped it just goes on.
+#pragma once
+#include "table/World.h"
+#include <atomic>
+#include <memory>
+#include <string>
+#include <vector>
+
+namespace s88 {
+struct FxCtx;
+struct Clock;
+
+namespace tabletop {
+
+struct String { int from = 0, fromEnd = 0, to = 0, toEnd = 0; float level = 1; bool back = false, belt = false; };
+// a dial moved by hand while the song played: [sixteenths from the start of the song, where it was put, 0..100], in order
+struct Lane { int thing = 0, dial = 0; std::vector<std::pair<double, float>> at; };
+struct Hand { int thing = -1, dial = 0; }; // which dial one of the track's own knobs moves
+constexpr int HANDS = 8;
+
+// A thing keeps its place in every list here, its slot, for as long as it stands on the table: ui/os/core/tabletop.js
+// gives it one when it is put there. So there are gaps
+
+struct Spec {
+    int things = 0;                  // the highest slot there is, and one
+    Put put[MOST_THINGS];
+    float raw[MOST_THINGS][MOST_DIALS] = {}; // the dials, 0..100
+    std::vector<String> strings;     // sound first, in the order they are played; belts after
+    std::vector<Lane> lanes;
+    Hand hand[HANDS];
+    int order[MOST_THINGS] = {}, many = 0; // the slots in the order they sound in
+    int chosen = -1;                 // whose keys the track's notes are
+    int tape = -1;                   // the tape machine, where it stands on this table
+    bool tied[MOST_THINGS] = {};     // something hears it by a string, so the microphones do not
+    Vec mic[2];
+    float level = 1, cloth = 0, bars = 4;
+    int key = 0; uint32_t scale = 0xAB5;
+    uint32_t seed = 1;
+    uint32_t serial = 0;             // (each one read is another)
+};
+std::shared_ptr<const Spec> read(const std::string& text); // (never null)
+
+struct Report {
+    bool on = false;
+    int things = 0;
+    float told[MOST_THINGS][MOST_TOLD] = {}, loud[MOST_THINGS] = {}, wind[MOST_THINGS][2] = {};
+    float loose[MOST_LOOSE][6] = {}; // from (-1 none), x, y, z, r, how far it has rolled
+    float thump = 0, out = 0;
+    double pos16 = 0;
+};
+
+class Unit {
+public:
+    Unit(); ~Unit();
+    void provision(const Spec& s, double sr); // off the audio thread: the things that are new to it are made here
+    // (hands: the slot's first eight numbers, 50 the middle, which the song's lanes move)
+    void process(const Spec& s, const float* hands, float* L, float* R, int n, const Clock& clk, const FxCtx& c);
+    void report(Report& r) const;
+    void reset();
+    struct State;
+private:
+    std::atomic<State*> state { nullptr };
+    std::vector<std::unique_ptr<State>> kept; // (one that sounds is not taken away under the audio thread)
+};
+
+// the hits of thing `which` between two places of the song, by the same movement with nobody listening: for printing
+struct Hit { double at; int note; float how; };
+std::vector<Hit> hits(const Spec& s, int which, double from16, double to16, double bpm, double sr, int note, bool held);
+
+} // namespace tabletop
+} // namespace s88
