@@ -47,7 +47,8 @@ In Node, `tests/headless.js` loads the same packages.
 
 ### Addresses
 
-Everything has one, written after the `#`. [surface.js](../ui/surface.js) reads and writes them.
+Everything has one, written after the `#`. [surface.js](../ui/surface.js) reads and writes them. Where in a
+place a person is comes after an `@`, read and written by [surface-where.js](../ui/surface-where.js): [SHELLS.md](SHELLS.md) has the list.
 
 | Address | Shows |
 | --- | --- |

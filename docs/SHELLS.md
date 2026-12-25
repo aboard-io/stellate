@@ -92,9 +92,13 @@ Left, in this order:
 1. **The map of the library joins the one tree.** It is still a map of its own (`ui/surface-atlas.js`, on the older parts in
    `ui/lib/atlas`) inside a place. Its shelves should be places under **Library**, so that there is one map.
 2. **The library's lists** (`ui/finder.js`, `ui/library-view.js`) become a view of the same tree, for the same reason.
-3. **How the sound flows**, which the plane showed from notes to master, as a view of a track. Where each sound goes is in Mix.
-4. **Bodies near by on the map.** A place on the map is a picture until it is opened. The first controls of an instrument could
+3. **Large type is laid out again.** At 200% and 400% an editor is now drawn larger, by at most as much as a window 320 points
+   wide allows, which is 1.2 on a phone. That is not enough for low vision. Its parts should wrap and stack instead.
+4. **The library beside the song has a splitter**, a small one, moved by hand and by keyboard.
+5. **How the sound flows**, which the plane showed from notes to master, as a view of a track. Where each sound goes is in Mix.
+6. **Bodies near by on the map.** A place on the map is a picture until it is opened. The first controls of an instrument could
    be there, as they were on the cards.
-5. **The menus of the bar** (song, key, tempo, export) become the library's menus.
-6. **The rooms in a frame** (`ui/room.html`) lose their frame, one studio at a time.
-7. **Two editors at once** on a wide window: the second beside the first, by a drag of its tab.
+7. **The menus of the bar** (song, key, tempo, export) become the library's menus.
+8. **The rooms in a frame** (`ui/room.html`) lose their frame, one studio at a time.
+9. **Two editors at once** on a wide window: the second beside the first, by a drag of its tab.
+10. **The manual's chapters** that teach the drawer and the plane, about 30, are written again for the places.
