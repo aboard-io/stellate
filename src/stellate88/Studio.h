@@ -48,7 +48,7 @@ public:
     bool paramFromHost(int i, float v); // the host moved one: write it into the song
 
     // transport and notes (any of engine.js's calls the screen makes)
-    void command(const Command& c) { eng->command(c); }
+    bool command(const Command& c) { return eng->command(c); } // (false: the queue is full, and it is not in it)
     void setTransport(int mode, int rec, int metro, int quant);
     bool launchScene(int i); // the scene's patterns (its rests silent), from the next bar (now when stopped); then it loops
     // {len, notes}: what pattern p of track t plays from its launch, mangles and lanes included (bars, or its cycle)
