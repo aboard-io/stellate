@@ -227,7 +227,7 @@ for (const e of switched) {
 
   // Natural register tuning (within +-5 cents)
   let tuneNote = 60;
-  if ([32, 34, 38, 39, 47, 67, 70, 116, 117].includes(e.prog)) tuneNote = 48;
+  if ([32, 33, 34, 35, 36, 37, 38, 39, 47, 67, 70, 116, 117].includes(e.prog)) tuneNote = 48;
   if ([9, 13, 73, 79, 112].includes(e.prog)) tuneNote = 72;
   resetVoice();
   ev(0x90, tuneNote, 90);

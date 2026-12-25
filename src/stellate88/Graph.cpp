@@ -731,7 +731,7 @@ void Shared::take(Shared& was, const Context& c) {
 void Shared::render(const Context& c, float* L, float* R, int n) {
     if (!sounding()) return;
     if (run.fresh) { NoteOn on; on.hz = c.hz; on.key = c.key; on.vel = 1; run.start(on, c); }
-    Context k = c; k.n = n;
+    Context k = c; k.n = n; k.vel = vel; // (note.vel, into what a track has once: the last note struck)
     run.control(k);
     float most = 0;
     for (int i = 0; i < n; ++i) { float l = 0, r = 0; run.tick(0, l, r); L[i] += l; R[i] += r; most = std::max(most, std::fabs(l) + std::fabs(r)); }

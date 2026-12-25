@@ -6,9 +6,9 @@ body's resonances do from key to key stays. python even.py [--fix] NAMES (NAME:p
 import sys, os, json, numpy as np, lab, fit
 from refs import notes
 W = 9600; HERE = os.path.dirname(os.path.abspath(__file__))
-SPAN = dict(nylon=(40, 83), steel=(40, 88), electric=(40, 88), bass=(28, 67), picked=(28, 67), upright=(28, 67), harp=(24, 103), ukulele=(60, 84), banjo=(50, 84), sitar=(48, 84), mandolin=(55, 88), oud=(36, 72), koto=(50, 90), dulcimer=(43, 96))
-REAL = ('nylon', 'steel', 'bass', 'upright', 'harp'); FLAT = ('electric', 'picked')
-WORKED = dict(mandolin=10, oud=11, koto=12, dulcimer=13)
+SPAN = dict(nylon=(40, 83), steel=(40, 88), electric=(40, 88), bass=(28, 67), picked=(28, 67), upright=(28, 67), harp=(24, 103), ukulele=(60, 84), banjo=(50, 84), sitar=(48, 84), mandolin=(55, 88), oud=(36, 72), koto=(50, 90), dulcimer=(43, 96), muted=(40, 84), harmonics=(52, 88), fretless=(28, 67), slap=(28, 67), pop=(28, 67), shamisen=(48, 84))
+REAL = ('nylon', 'steel', 'bass', 'upright', 'harp'); FLAT = ('electric', 'picked', 'muted', 'fretless', 'slap', 'pop')
+WORKED = dict(mandolin=10, oud=11, koto=12, dulcimer=13, shamisen=19)
 loud = lambda x: 10 * np.log10(np.convolve(np.asarray(x, float) ** 2, np.ones(W) / W, 'valid')[::480].max() + 1e-12)
 
 

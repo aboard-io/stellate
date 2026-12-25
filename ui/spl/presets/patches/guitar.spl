@@ -312,6 +312,36 @@ push(presets, patch({
   flat: {env: "the model shapes its own decay: each partial dies at its own rate, the highs first"},
 }))
 
+# The same guitar with the edge of the right hand on its strings by the bridge, fitted to recordings of one played so.
+push(presets, plucked("Muted guitar, model", {
+  cat: "Guitar", group: "Electric guitar", tags: ["pick", "palm-mute"],
+  about: "The palm on the strings by the bridge: a short, dark thud.",
+}, 14, 0, "the model shapes its own decay: the palm takes the highs first, then the note"))
+
+# A finger on the middle of the string, taken away as it is plucked: the two halves sound, each an octave up.
+push(presets, plucked("Guitar harmonics, model", {
+  cat: "Guitar", group: "Acoustic guitar", home: 67, tags: ["pick"],
+  about: "The string touched at its middle: a clear, bell-like octave.",
+}, 15, 40, "the model shapes its own decay: few partials, and they ring long"))
+
+# The modelled guitar into the modelled amplifier, in one patch (Neural 9). The amplifier stands once for the track, so a
+# chord's strings drive the same valves and grind against each other, as they do. The first knob turns GAIN up. Valves so
+# driven play soft and hard notes alike: `loud` is how much of the loudness is left to the hand (the last note struck).
+def amplified(name, about, hand, cord, amp, loud)
+  return patch({name: name, cat: "Guitar", group: "Electric guitar", tags: ["pick"], about: about, patch: {filter: 0, slop: 0,
+    ops: [{type: "NET", vel: 0, pos: 0, posY: 0, posZ: 0, env: {a: 0, d: 200, s: 100, r: 300}, net: {v: 2, name: name,
+      slots: [{name: "guitar", unit: "GUITAR:ELECTRIC", level: 0, set: hand}, {name: "amp", unit: "fx:AMP", level: 1 - loud, set: amp}],
+      cables: [["guitar.sound", "amp.left", cord], ["knob.x", "amp.p1", 25], ["note.vel", "amp.level", loud]]}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}]},
+    flat: {env: "the string shapes its own decay, and the valves hold it up"}})
+end
+
+# (each tone stack set so that a riff's long spectrum lies on that of produced guitars of its kind: docs/GUITAR.md 10)
+push(presets, amplified("Overdriven guitar, model", "A small valve amplifier turned up: clean when soft, rough when hard.",
+  {pickup: 0.77, pick: 0.3}, 2.5, {p1: 64, p2: 42, p3: 40, p4: 11, p5: 36, p6: 1, mix: 100}, 0.5))
+
+push(presets, amplified("Distortion guitar, model", "Every valve flat out into four big speakers. It sings and sustains.",
+  {pickup: 0.79, pick: 0.6}, 4, {p1: 83, p2: 74, p3: 21, p4: 10, p5: 38, p6: 2, mix: 100}, 0.75))
+
 # ---- lutes
 
 push(presets, patch({
@@ -439,6 +469,11 @@ push(presets, plucked("Mandolin, model", {
   cat: "Guitar", group: "Lutes", home: 67, tags: ["pick"],
   about: "Pairs of short steel strings under a pick.",
 }, 10, 40, "the model shapes its own decay: pairs of strings beating as they fall"))
+
+push(presets, plucked("Shamisen, model", {
+  cat: "Guitar", group: "Lutes", tags: ["pick"],
+  about: "Three silk strings and a skin, struck by one broad plectrum.",
+}, 19, 60, "the model shapes its own decay: the skin takes the string's energy quickly"))
 
 push(presets, plucked("Oud, model", {
   cat: "Guitar", group: "Lutes", tags: ["pick"],

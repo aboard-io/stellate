@@ -920,6 +920,11 @@ endif()
 add_executable(circuit_ladder EXCLUDE_FROM_ALL tools/circuit/ladder.cpp) # WALNUT's filter against its circuit, part by part (docs/CLASSICS.md)
 target_link_libraries(circuit_ladder PRIVATE s88_engine)
 
+# The one-sided contact (OneSided.h): passive at any stiffness, and no folding
+add_executable(s88onesided tests/one-sided.cpp)
+target_include_directories(s88onesided PRIVATE ${CMAKE_SOURCE_DIR}/src/stellate88)
+add_test(NAME s88onesided COMMAND s88onesided)
+
 # Native West Distributor DSP unit test
 add_executable(s88_west_distributor tests/s88_west_distributor.cpp src/stellate88/Json.cpp)
 target_include_directories(s88_west_distributor PRIVATE ${CMAKE_SOURCE_DIR}/src/stellate88)

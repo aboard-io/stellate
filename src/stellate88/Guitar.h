@@ -28,6 +28,7 @@ constexpr int NSTR = 6;             // strings, at most
 constexpr int NBURST = 7;           // the pluck's noise: octave bands from 125 Hz (to 8 kHz)
 constexpr int NBODY = 96;          // a body given as its modes: the modes, at most
 constexpr int NANCH = 6;            // (an instrument with a string a key: the anchors its strings are drawn between)
+constexpr int NBUZZ = 6;            // (what a string may touch as it swings: Prof::buzz)
 constexpr int NBOX = 12;             // the body's lateness: all-pass resonances, 180 Hz to 5.6 kHz
 
 // one instrument, as fitted (tools/guitar_fit.mjs writes these into GuitarTables.h)
@@ -85,6 +86,11 @@ struct Prof {
     double glide = 0;               // the string stretched by its own swing: sharp by this at the pluck of an mf note, cents (as its size squared)
     bool every = false;             // every key a string of its own (a harp, a koto): open[] are anchors, all between them drawn
     double len[NANCH] = {};         // (and the strings' lengths there, m)
+    // what the string may touch as it swings (OneSided.h, docs/GUITAR.md 10): how far an mf pluck pulls it, mm (0: nothing to
+    // touch); what (1 the frets, 2 a board without, 3 a flat bridge, 4 an edge by the nut); how far under the string that is,
+    // mm (at the twelfth fret; a bridge at its front edge); how much of it matters (board: a share of the string; bridge and
+    // nut: m); what a touch loses, a share of the string's impedance; how soft it is, ms
+    double buzz[NBUZZ] = {};
     double gainUp[NSTR] = {};       // dB an octave up the string: a player evens out what the body and the string do not
 };
 

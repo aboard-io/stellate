@@ -682,7 +682,7 @@ See also: [`sound.edit`](cmd-sound.md#sound-edit), [`PHYS`](ref-operators.md#phy
 
 Computes guitars, basses, a harp and other plucked strings, each with its own body or pickup.
 
-Models: NYLON, STEEL, ELECTRIC, BASS, PICKED BASS, UPRIGHT, HARP, UKULELE, BANJO, SITAR, MANDOLIN, OUD, KOTO, DULCIMER.
+Models: NYLON, STEEL, ELECTRIC, BASS, PICKED BASS, UPRIGHT, HARP, UKULELE, BANJO, SITAR, MANDOLIN, OUD, KOTO, DULCIMER, MUTED, HARMONICS, FRETLESS, SLAP, POP, SHAMISEN.
 
 Table: Controls of GUITAR
 
@@ -690,10 +690,10 @@ Table: Controls of GUITAR
 | --- | --- | --- |
 | **PICK** | 0 to 127 | Sets what plucks the string, from flesh through a nail to a hard pick. |
 | **PLUCK** | 0 to 127 | Sets where the string is plucked, from near the bridge to over the neck. |
-| **NECK** (11 models) | 0 to 127 | Sets where on the neck the hand plays the notes. |
+| **NECK** (17 models) | 0 to 127 | Sets where on the neck the hand plays the notes. |
 | **DECAY** | 0 to 127 | Sets how long the strings ring. A low value is muted. |
-| **BODY** (11 models) | 0 to 127 | Sets how much the body rings and knocks. |
-| **PICKUP** (ELECTRIC, BASS, PICKED BASS) | 0 to 127 | Sets the place of the pickup, from thin at the bridge to full at the neck. |
+| **BODY** (13 models) | 0 to 127 | Sets how much the body rings and knocks. |
+| **PICKUP** (7 models) | 0 to 127 | Sets the place of the pickup, from thin at the bridge to full at the neck. |
 | **SYMPATHY** | 0 to 127 | Sets how much the other open strings ring along. |
 
 ```spl alone

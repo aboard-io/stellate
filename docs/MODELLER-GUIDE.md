@@ -35,7 +35,7 @@ What a note gives, as the start of a cable:
 
 | Name | What it is |
 | --- | --- |
-| `note.vel`, `note.lift` | How fast the key went down, and came up: 0 to 1 |
+| `note.vel`, `note.lift` | How fast the key went down, and came up: 0 to 1. Into a slot the track has once, `note.vel` is the last note struck |
 | `note.press` | How hard it is held: 0 to 1 |
 | `note.slide` | Where the finger is along the key: -1 to 1, 0 in the middle |
 | `note.bend` | The bend, 1 for 48 semitones. The note's pitch already follows it |

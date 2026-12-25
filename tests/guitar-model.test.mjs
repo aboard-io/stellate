@@ -1,4 +1,4 @@
-// The guitars modelled (GUITAR: NYLON, STEEL, ELECTRIC, BASS, PICKED BASS, UPRIGHT; src/stellate88/Guitar.cpp, docs/GUITAR.md) through the
+// The guitars modelled (GUITAR: NYLON, STEEL, ELECTRIC, BASS, PICKED BASS, UPRIGHT, MUTED, HARMONICS, FRETLESS, SLAP, POP, SITAR, SHAMISEN; src/stellate88/Guitar.cpp, docs/GUITAR.md) through the
 // wasm engine: each model over its whole range (E2 to E6 for the guitars, E1 to G4 for the electric basses, C1 to C4 for the upright) at pp, mf and ff:
 // every sample a number, in tune (the fundamental's own peak against equal temperament), no DC, silent after the
 // release, no click at the note off (tools/wind_measure.mjs releaseClick); louder and brighter played harder; a note
@@ -72,7 +72,9 @@ function centroid(x) {
 }
 const results = [];
 const check = (what, ok, detail) => { results.push([(ok ? '' : 'FAIL ') + what, detail]); if (!process.env.SOFT) assert(ok, `${what}: ${detail}`); };
-const MODELS = [['Nylon guitar, model', 40, 88], ['Steel guitar, model', 40, 88], ['Electric guitar, model', 40, 88], ['Finger bass, model', 28, 67], ['Picked bass, model', 28, 67], ['Upright bass, model', 24, 60]];
+const MODELS = [['Nylon guitar, model', 40, 88], ['Steel guitar, model', 40, 88], ['Electric guitar, model', 40, 88], ['Finger bass, model', 28, 67], ['Picked bass, model', 28, 67], ['Upright bass, model', 24, 60],
+  ['Muted guitar, model', 40, 84], ['Guitar harmonics, model', 52, 88], ['Fretless bass, model', 28, 67], ['Slap bass, model', 28, 67], ['Popped bass, model', 28, 67],
+  ['Sitar, model', 48, 84], ['Shamisen, model', 48, 84]];
 const DYN = [['pp', 33], ['mf', 80], ['ff', 112]];
 
 // 1. The whole range at three dynamics: finite, in tune, no DC, silent after the release, under full scale
@@ -114,7 +116,7 @@ for (const [preset, lo, hi] of MODELS) {
   const worst = [];
   for (const [preset, lo, hi] of MODELS) for (const key of [lo + 5, Math.round((lo + hi) / 2)]) {
     const got = {};
-    for (const [dyn, vel] of DYN) for (const [len, off] of [['long', 1.2], ['short', 0.3], ['inattack', 0.03]]) {
+    for (const [dyn, vel] of DYN) for (const [len, off] of [['long', /Muted/.test(preset) ? 0.15 : 1.2], ['short', 0.3], ['inattack', 0.03]]) { // (a muted string is gone long before 1.2 s)
       const x = await play({ preset, notes: [{ t: 0, key, vel, off }], secs: off + 0.6 });
       const c = releaseClick(x, sr, { tOff: off, ref: got[dyn + 'long'] });
       got[dyn + len] = c;
@@ -126,10 +128,11 @@ for (const [preset, lo, hi] of MODELS) {
   check('no click at the release', wj[1] < 6 && wh[2] < 6, `${worst.length} releases, the sharpest corner ${wj[1]} dB (${wj[0]}), the most highs ${wh[2]} dB (${wh[0]})`);
 }
 
-// 4. A note repeated is not the same twice (the seed varies the hand: level, the pluck's place and corner, the angle)
+// 4. A note repeated is not the same twice (the seed varies the hand: level, the pluck's place and corner, the angle).
+// Not from 0 s: a patch just loaded takes 0.3 s to glide to its own level
 for (const [preset, lo, hi] of MODELS) {
-  const key = Math.round((lo + hi) / 2), x = await play({ preset, notes: [{ t: 0, key, off: 0.5 }, { t: 1, key, off: 1.5 }], secs: 2 });
-  const a = x.subarray(0, Math.round(0.4 * sr)), b = x.subarray(sr, sr + Math.round(0.4 * sr));
+  const key = Math.round((lo + hi) / 2), x = await play({ preset, notes: [{ t: 0.5, key, off: 1 }, { t: 1.5, key, off: 2 }], secs: 2.5 });
+  const at = t => x.subarray(Math.round(t * sr), Math.round((t + 0.4) * sr)), a = at(0.5), b = at(1.5);
   let same = 0, diff = 0; for (let i = 0; i < a.length; ++i) { if (a[i] === b[i]) ++same; diff += (a[i] - b[i]) ** 2; }
   const rel = 10 * Math.log10(diff / a.reduce((s, v) => s + v * v, 0));
   check(preset + ': a repeated note varies', same < a.length / 2 && rel > -60 && rel < 0, `the second against the first: ${rel.toFixed(1)} dB of difference`);

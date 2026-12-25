@@ -90,8 +90,8 @@ models its pitch moves in semitone steps, each in tune (the frets it passes), on
 every overlapping note is a slur already.
 
 What it is not. No string-to-string coupling beyond the struck string driving the open ones (two strings sounding
-do not exchange energy); no nonlinear string (no pitch glide at a hard pluck, no phantom partials); no fret buzz, no
-harmonics (a finger touching a node: no field is left to ask for one); a vibrato is the pitch bend (every mode turned
+do not exchange energy); no nonlinear string (no pitch glide at a hard pluck, no phantom partials); no fret buzz unless
+a model asks for it (section 10); no harmonics but on the model of them (HARMONICS); a vibrato is the pitch bend (every mode turned
 faster). The body's response is static (each partial's level), its modes are three to six, not the hundreds a
 top has.
 
@@ -446,8 +446,64 @@ that suited it best). The held-out notes also chose between one fit and the next
 
 Against the machine's own short samples: MANDOLIN 5.3 (2 notes), KOTO 5.5 (1 note, its first 0.35 s), DULCIMER 8.9 (3 notes).
 
+## 10. What a string touches, and seven more instruments (December 2026)
+
+MUTED, HARMONICS, FRETLESS, SLAP, POP and SHAMISEN are models 14 to 19; SITAR was fitted again. The first five were measured from
+recordings by `fit.py`, the last worked out by `derive.py`. Every fifth note was held out.
+
+**The one-sided contact** (`src/stellate88/OneSided.h`, `tests/one-sided.cpp`) is one small part: a thing that swings, and something
+near it that can push it but never hold it. It keeps the root of twice the energy it holds, so it cannot add any, at any stiffness,
+and needs one division a sample and no search. Measured on a string of 40 modes: no energy added, what is given and what is lost
+agree to 1 %, an octave's level the same at 48 and 192 kHz within 0.43 dB, nothing over the last partial (-85 dB). It cannot fold,
+because all it does is set the string's own modes ringing.
+
+It is meant for more than strings. To hang a **loose screw** on a model, read the place and speed of the part it sits on, call
+`push(place, speed, take)`, and take the push off the speed there. `take` is one over the mass; for a set of modes, the sum of
+shape squared over mass. A screw with a weight of its own is the same, given the distance between the two.
+
+In the guitar a model asks for it with `buzz`: the string's swing in mm, the kind (1 frets, 2 a bare board, 3 a flat bridge, 4 one edge by
+the nut), the gap in mm, how far along it reaches, its loss, its softness in ms. At most four points along the string.
+A string that touches keeps its modes as true swing in mm; once nothing is in reach it becomes an ordinary note and costs the same as one.
+
+**Where it earned its place, and where it did not:**
+
+| instrument | with the contact | without | in use |
+|---|---|---|---|
+| SITAR | 6.1 | 5.7 (the bridge as it was before: 6.3) | with |
+| FRETLESS | 4.2 | 4.3 | without |
+| SLAP | 7.4 | 6.9 | without |
+| POP | 6.1 | 5.8 | without |
+
+(E in dB on the held-out notes, as section 8; nearer 0 is better.) The sitar keeps it for what the average does not show. In the recordings the share
+of the sound over 1 kHz climbs by 4 to 6 dB for half a second after the pluck. With the contact it climbs by 3 to 4 dB; without, it falls.
+Left to itself the search lifts the string clear of the bridge, so `touch='held'` keeps the five numbers near where they were set.
+On the basses the recorded share only falls, softly played or hard, and the pluck's measured corners already hold the frets' clack.
+There the contact cost two to three times as much and came no nearer.
+
+**Past the last fret** there is nothing to measure. A note up there is now the last fret's on an instrument so much smaller,
+its string, pluck, pickup and losses with it. Before, the hand and the pickup fell off the string's end: FINGER BASS was silent at key 108.
+
+**Their numbers.**
+
+- MUTED: 101 recorded notes, most a third to a half of a second long. 6.3 on the held-out ones. Its low strings fall faster than the
+  recorded ones do (4 dB each 50 ms against 1.5) and then do not stop as short.
+- HARMONICS: 17 notes only, keys 50 to 77, three held out: 6.7. The strings are half as long and an octave up.
+- FRETLESS 4.4, SLAP 6.9, POP 6.0. The recordings of POP, FRETLESS and MUTED grow no brighter from soft to hard, POP's darker: the players
+  or the makers levelled them. The models' corners were set to rise with the velocity all the same (costs 0.0 to 0.2 dB).
+- SHAMISEN has no recording. Its strings are silk by gauge and length, tuned C3 F3 C4, its box a banjo's made smaller, its lowest string
+  passes the edge at the nut (the sawari). Eight numbers were set against the machine's own three short samples: 8.2.
+
+**The electric through the amplifier.** `Overdriven guitar, model` and `Distortion guitar, model` are one patch each: a NET of
+`GUITAR:ELECTRIC` into `fx:AMP`. The amplifier stands once for the track, so the strings of a chord drive it together. Their tone was set so
+that a riff's long spectrum, in third octaves from 125 Hz to 8 kHz, lies on that of produced guitars of the kind (8 and 11 loops, measured where they
+lie): 3.5 and 2.0 dB off, where one such loop is 5.5 to 5.7 dB from their mean. Valves driven so hard play every touch
+alike; `note.vel` into the amplifier's level gives some of the loudness back to the hand. (For that a thing the track has once now hears
+the last note's velocity: `Graph.cpp`.)
+
 ## Sources
 
+- Bilbao, S., Ducceschi, M., Zama, F. (2023). Explicit exactly energy-conserving methods for Hamiltonian systems. J. Comput. Phys.
+- van Walstijn, M., Bridges, J. (2016). Simulation of distributed contact in string instruments: a modal expansion approach. EUSIPCO.
 - J. Woodhouse, "On the synthesis of guitar plucks", Acta Acustica united with Acustica 90 (2004) 928-944; and
   "Plucked guitar transients: comparison of measurements and synthesis", the same, 945-965. The model: string modes
   through the body's admittance, two polarisations.

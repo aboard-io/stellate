@@ -248,16 +248,18 @@ const Field NET_FIELDS[] = {
 // ---- GUITAR (docs/GUITAR.md, Guitar.h): plucked strings by physical model, each instrument fitted to recordings of a
 // real one. The model is the instrument. Bits: 0 NYLON, 1 STEEL, 2 ELECTRIC, 3 BASS (fingered), 4 PICKED BASS (another
 // electric bass, picked), 5 UPRIGHT (a double bass, plucked), 6 HARP, 7 UKULELE, 8 BANJO, 9 SITAR, 10 MANDOLIN, 11 OUD,
-// 12 KOTO, 13 DULCIMER (hammered). HARP, KOTO and DULCIMER have a string a key, and no neck
+// 12 KOTO, 13 DULCIMER (hammered), 14 MUTED (the electric under the palm), 15 HARMONICS, 16 FRETLESS, 17 SLAP (the thumb), 18 POP
+// (the finger under the string), 19 SHAMISEN. HARP, KOTO and DULCIMER have a string a key, and no neck
 const Model GUITAR_MODELS[] = { GUITAR_NYLON, GUITAR_STEEL, GUITAR_ELECTRIC, GUITAR_BASS, GUITAR_PICKED, GUITAR_UPRIGHT,
-    GUITAR_HARP, GUITAR_UKULELE, GUITAR_BANJO, GUITAR_SITAR, GUITAR_MANDOLIN, GUITAR_OUD, GUITAR_KOTO, GUITAR_DULCIMER };
+    GUITAR_HARP, GUITAR_UKULELE, GUITAR_BANJO, GUITAR_SITAR, GUITAR_MANDOLIN, GUITAR_OUD, GUITAR_KOTO, GUITAR_DULCIMER,
+    GUITAR_MUTED, GUITAR_HARMONICS, GUITAR_FRETLESS, GUITAR_SLAP, GUITAR_POP, GUITAR_SHAMISEN };
 const Field GUITAR_FIELDS[] = {
     { "pos", "PICK", "What plucks: flesh, a nail, then a hard pick", 0 },
     { "posY", "PLUCK", "Where it is plucked: near the bridge, or over the neck", 0 },
-    { "posZ", "NECK", "Where the hand plays: first position, or up the neck", 0xFBF },
+    { "posZ", "NECK", "Where the hand plays: first position, or up the neck", 0xFCFBF },
     { "damp", "DECAY", "How long the strings ring. Low is muted", 0 },
-    { "snap", "BODY", "How much the body rings, knocks and takes from the strings", 0x3FE3 },
-    { "snap", "PICKUP", "Where the pickup sits: by the bridge, thin, to the neck, full", 0x1C },
+    { "snap", "BODY", "How much the body rings, knocks and takes from the strings", 0x8BFE3 },
+    { "snap", "PICKUP", "Where the pickup sits: by the bridge, thin, to the neck, full", 0x7401C },
     { "cons", "SYMPATHY", "The other open strings ringing along", 0 },
 };
 

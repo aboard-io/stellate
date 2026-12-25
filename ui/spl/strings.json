@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 8497,
+ "count": 8555,
  "strings": [
   {
    "id": "001698d357",
@@ -29,13 +29,6 @@
    "text": "No two of them are a half step apart, so nothing pulls hard. Songs in China, West Africa and Scotland use rows like this one.",
    "at": [
     "studios/pitch-five:12 ringing_bars(recap)"
-   ]
-  },
-  {
-   "id": "0047937377",
-   "text": "Rock gently between the two main beats in each bar",
-   "at": [
-    "genres/barcarolle:4 map:about"
    ]
   },
   {
@@ -137,6 +130,13 @@
    "text": "A walk drifts away. Give it a strong pull to the green line.",
    "at": [
     "studios/chance-walk:14 reaching(ask)"
+   ]
+  },
+  {
+   "id": "009e924178",
+   "text": "Listen to the bass: three long steps to a bar are what the dancers walk on",
+   "at": [
+    "genres/kizomba:5 map:about"
    ]
   },
   {
@@ -989,6 +989,13 @@
    ]
   },
   {
+   "id": "043835a7d6",
+   "text": "Listen for the whole string section playing one line, with no chords under it, and for the single instruments that answer in the gaps",
+   "at": [
+    "genres/firqa:6 map:about"
+   ]
+  },
+  {
    "id": "043d18fe78",
    "text": " WHEELS",
    "at": [
@@ -1038,6 +1045,13 @@
    "text": "Watch the numbers. They count the notes from the drone to the tune.",
    "at": [
     "studios/voices-drone:13 listening(ask)"
+   ]
+  },
+  {
+   "id": "04a7bb5ee7",
+   "text": "Listen for how long it is before anybody sings, and for the snare that is hardly ever where you expect it",
+   "at": [
+    "genres/afrobeat:5 map:about"
    ]
   },
   {
@@ -2321,6 +2335,13 @@
    ]
   },
   {
+   "id": "0a6d309df0",
+   "text": "Listen for the lowest voice and the high voices that answer it, and then for the bass, which has a tune of its own",
+   "at": [
+    "genres/mbaqanga:5 map:about"
+   ]
+  },
+  {
    "id": "0a734affa9",
    "text": "The tune is the same, and it has your hand on it.",
    "at": [
@@ -3454,6 +3475,13 @@
    ]
   },
   {
+   "id": "0eca212f26",
+   "text": "the model shapes its own decay: the skin takes the string's energy quickly",
+   "at": [
+    "presets/guitar:476 plucked(about)"
+   ]
+  },
+  {
    "id": "0ed1050e8b",
    "text": "CABINET 960 SEQUENCER",
    "at": [
@@ -4067,7 +4095,7 @@
    "id": "110c315bea",
    "text": "A square through the acid filter, short and rubbery.",
    "at": [
-    "presets/bass:355 map:about"
+    "presets/bass:388 map:about"
    ]
   },
   {
@@ -5195,7 +5223,7 @@
    "id": "15e9ddd409",
    "text": "Gut-like strings on a deep bowl with no frets.",
    "at": [
-    "presets/guitar:445 map:about"
+    "presets/guitar:480 map:about"
    ]
   },
   {
@@ -5804,13 +5832,6 @@
    "text": "EURO DIRECTOR",
    "at": [
     "libraries/euro-tools:173 @module"
-   ]
-  },
-  {
-   "id": "19141ade9b",
-   "text": "The Homayun preset places the second between two piano keys",
-   "at": [
-    "genres/tasnif:4 map:about"
    ]
   },
   {
@@ -7201,6 +7222,13 @@
    ]
   },
   {
+   "id": "1eb1c607a1",
+   "text": "Listen for a second step that lies between two piano keys, and for the tar, which answers every line and never the same way",
+   "at": [
+    "genres/dastgah:5 map:about"
+   ]
+  },
+  {
    "id": "1eba140fdd",
    "text": "Jump",
    "at": [
@@ -8072,7 +8100,7 @@
    "id": "220722676c",
    "text": "A string that buzzes on a curved bridge over ringing strings.",
    "at": [
-    "presets/guitar:435 map:about"
+    "presets/guitar:465 map:about"
    ]
   },
   {
@@ -8389,6 +8417,13 @@
    "max": 140
   },
   {
+   "id": "2364f575a8",
+   "text": "Listen for the two low strokes at the head of the bar, close together, and for the accordion that finishes the singer's sentences",
+   "at": [
+    "genres/shaabi:5 map:about"
+   ]
+  },
+  {
    "id": "236b626a44",
    "text": "Press ANOTHER. Listen for a change in touch, pace or distance.",
    "at": [
@@ -8485,6 +8520,13 @@
    ]
   },
   {
+   "id": "23b8b36db7",
+   "text": "Listen for the clapping to begin, and after that for the same line, each time a little faster, until the words stop meaning and start working",
+   "at": [
+    "genres/qawwali:5 map:about"
+   ]
+  },
+  {
    "id": "23c110ab2b",
    "text": "A third with no still place",
    "at": [
@@ -8543,6 +8585,13 @@
    ]
   },
   {
+   "id": "24111f9b8f",
+   "text": "Listen for two rooms at once: hand drums that were there first, and a rock singer, synthesizer and big snare laid over them",
+   "at": [
+    "genres/worldbeat:5 map:about"
+   ]
+  },
+  {
    "id": "24167e8a1b",
    "text": "The smallest common saxophone.",
    "at": [
@@ -8568,6 +8617,13 @@
    "text": "The squeal grows as the wheel slows, then groans, then nothing.",
    "at": [
     "presets/wild:196 sound(about)"
+   ]
+  },
+  {
+   "id": "2426afcf19",
+   "text": "Listen for the hand drum's old pattern inside the drum machine, and for the claps that pull across it",
+   "at": [
+    "genres/al-jeel:5 map:about"
    ]
   },
   {
@@ -8870,13 +8926,6 @@
     "clip-mangles/22-shuttle:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "250e02c41a",
-   "text": "This five-note example takes its pitch collection from Mohanam",
-   "at": [
-    "genres/varnam:5 map:about"
-   ]
   },
   {
    "id": "250ee2ae94",
@@ -9275,7 +9324,7 @@
    "id": "2703cd6b95",
    "text": "A recorded hammered dulcimer that rings into the next note.",
    "at": [
-    "presets/guitar:481 map:about"
+    "presets/guitar:516 map:about"
    ]
   },
   {
@@ -9437,6 +9486,13 @@
    "text": "Two fifths or octaves in a row fuse the voices into one.",
    "at": [
     "studios/fux:27 map:recap"
+   ]
+  },
+  {
+   "id": "27a13bb981",
+   "text": "Listen for singer and violin trading, and for how every flight, however wild, ends by falling into the same few words on the same beat",
+   "at": [
+    "genres/carnatic:6 map:about"
    ]
   },
   {
@@ -10119,7 +10175,7 @@
    "id": "2a89cfed90",
    "text": "the model shapes its own decay: a short ring from a small box",
    "at": [
-    "presets/guitar:426 plucked(about)"
+    "presets/guitar:456 plucked(about)"
    ]
   },
   {
@@ -10551,6 +10607,13 @@
    ]
   },
   {
+   "id": "2c82716b58",
+   "text": "Listen for a highlife guitar going round against drum-machine drums, and for the verse that is said and the refrain that is sung",
+   "at": [
+    "genres/hiplife:5 map:about"
+   ]
+  },
+  {
    "id": "2c8a64abec",
    "text": "FILTER AUTOMATION",
    "at": [
@@ -10789,7 +10852,7 @@
    "id": "2d846cc882",
    "text": "A concert harp; every string rings until the key lets go.",
    "at": [
-    "presets/guitar:491 map:about"
+    "presets/guitar:526 map:about"
    ]
   },
   {
@@ -10932,6 +10995,13 @@
    ]
   },
   {
+   "id": "2df78e95b6",
+   "text": "Listen for the sway: a deep stroke, and two light ones just before the next. The instruments hurry in the gaps, never the singer",
+   "at": [
+    "genres/tasnif:5 map:about"
+   ]
+  },
+  {
    "id": "2df8dfe96f",
    "text": "Wider noise",
    "at": [
@@ -10978,6 +11048,13 @@
    "text": "Organs and harpsichords in Europe were tuned like this for two hundred years and more.",
    "at": [
     "studios/pitch-comma:15 choosing(recap)"
+   ]
+  },
+  {
+   "id": "2e2a1ea2ee",
+   "text": "An oud stands in for the pipa: both come from the Persian barbat",
+   "at": [
+    "genres/pipa:6 map:about"
    ]
   },
   {
@@ -11104,6 +11181,13 @@
    ]
   },
   {
+   "id": "2ea7f832e7",
+   "text": "Listen for five strokes in sixteen beats, unevenly set, and for a third on the lute that the piano does not have",
+   "at": [
+    "genres/abbasid:6 map:about"
+   ]
+  },
+  {
    "id": "2eb3cb4058",
    "text": "Two waves that excite each other. Press to couple them, slide to part them.",
    "at": [
@@ -11150,7 +11234,7 @@
    "id": "2ee9ed7b5d",
    "text": "A synthesised string with the recorded nylon guitar's attack.",
    "at": [
-    "presets/guitar:380 map:about"
+    "presets/guitar:410 map:about"
    ]
   },
   {
@@ -14181,13 +14265,6 @@
    ]
   },
   {
-   "id": "3a356a440b",
-   "text": "This tonal sketch does not enforce a twelve-tone row",
-   "at": [
-    "genres/serial:4 map:about"
-   ]
-  },
-  {
    "id": "3a36213791",
    "text": "Remember how heavy this feels. We will bring back the same two sounds at the same volume.",
    "at": [
@@ -14353,6 +14430,13 @@
    "text": "The same, in major",
    "at": [
     "studios/pitch-sevens:13 shifting(goal)"
+   ]
+  },
+  {
+   "id": "3ac2138b69",
+   "text": "The thumb knocks the string down on the frets.",
+   "at": [
+    "presets/bass:116 map:about"
    ]
   },
   {
@@ -14558,7 +14642,7 @@
    "id": "3b8f19cdd0",
    "text": "Three detuned oscillators through a 24 dB ladder: warm and solid.",
    "at": [
-    "presets/bass:159 map:about"
+    "presets/bass:192 map:about"
    ]
   },
   {
@@ -14641,6 +14725,13 @@
     "racks/walnut-snare:5 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "3be48d3957",
+   "text": "Listen for how little there is besides drums and a voice, and for the voice, which calls people and steps more than it sings",
+   "at": [
+    "genres/coupe_decale:5 map:about"
+   ]
   },
   {
    "id": "3bf34ebd6f",
@@ -14808,7 +14899,7 @@
    "id": "3c91806874",
    "text": "Light hammers on courses of steel strings that nothing damps.",
    "at": [
-    "presets/guitar:501 map:about"
+    "presets/guitar:536 map:about"
    ]
   },
   {
@@ -16333,7 +16424,7 @@
    "id": "43a7d82e82",
    "text": "A bent cosine that opens like a resonant filter and closes.",
    "at": [
-    "presets/bass:243 map:about"
+    "presets/bass:276 map:about"
    ]
   },
   {
@@ -16401,6 +16492,13 @@
    "text": "HARMONY",
    "at": [
     "courses/harmony:10 course(title)"
+   ]
+  },
+  {
+   "id": "43f8a29283",
+   "text": "The string touched at its middle: a clear, bell-like octave.",
+   "at": [
+    "presets/guitar:324 map:about"
    ]
   },
   {
@@ -16716,13 +16814,6 @@
    ]
   },
   {
-   "id": "450a4a4730",
-   "text": "Follow the three registers of the piano. This sketch does not model a complete sonata form",
-   "at": [
-    "genres/piano-sonata:4 map:about"
-   ]
-  },
-  {
    "id": "450dd1851b",
    "text": "Aksak semâî: an usul of 10 beats, 3 + 2 + 2 + 3.",
    "at": [
@@ -16868,6 +16959,13 @@
     "effects/transient:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "45d9ff477d",
+   "text": "Listen for the strings that rush in at the end of every line, and for a lowered second that makes each ending heavier",
+   "at": [
+    "genres/arabesque:5 map:about"
+   ]
   },
   {
    "id": "45f025e43b",
@@ -17210,7 +17308,7 @@
    "id": "47584dc4e9",
    "text": "A hollow square with a sine under it.",
    "at": [
-    "presets/bass:146 map:about"
+    "presets/bass:179 map:about"
    ]
   },
   {
@@ -17690,7 +17788,7 @@
    "id": "4941921020",
    "text": "A sine that falls into its note like a long kick drum and rings on.",
    "at": [
-    "presets/bass:105 map:about"
+    "presets/bass:138 map:about"
    ]
   },
   {
@@ -17836,6 +17934,13 @@
    "max": 40
   },
   {
+   "id": "4a234bcad2",
+   "text": "Listen for where the kick is not: the floor drops out at the third beat, and the toms and voices fall through the hole",
+   "at": [
+    "genres/gqom:5 map:about"
+   ]
+  },
+  {
    "id": "4a2dcb9951",
    "text": "Change 8 and 5 to stretch the circle. Make them equal to see a round iris.",
    "at": [
@@ -17905,6 +18010,13 @@
    "text": "Spin",
    "at": [
     "pictures/tv-news:10 slider(label)"
+   ]
+  },
+  {
+   "id": "4a73d88126",
+   "text": "Listen for the silences, which are as long as he likes, and for the way each phrase looks a little higher and then lands",
+   "at": [
+    "genres/taqsim:5 map:about"
    ]
   },
   {
@@ -18238,6 +18350,13 @@
    "max": 180
   },
   {
+   "id": "4c1050e3f8",
+   "text": "Listen for the word rai, thrown in where a line has a hole, and for a voice that keeps coming back to the same hurt note",
+   "at": [
+    "genres/rai:5 map:about"
+   ]
+  },
+  {
    "id": "4c135286db",
    "text": "Make both notes on D wait.",
    "at": [
@@ -18566,13 +18685,6 @@
    "text": "Four fifths up gave this third. Slide it down until it is still.",
    "at": [
     "studios/pitch-third:11 sliding(ask)"
-   ]
-  },
-  {
-   "id": "4d67beb4e8",
-   "text": "Listen for the lowered second in the Shur tuning preset",
-   "at": [
-    "genres/dastgah:5 map:about"
    ]
   },
   {
@@ -19851,6 +19963,13 @@
    ]
   },
   {
+   "id": "527c62ccaf",
+   "text": "Listen for the music between the verses: strings, then a flute, then a mandolin, each a small story while the lovers run",
+   "at": [
+    "genres/filmi:5 map:about"
+   ]
+  },
+  {
    "id": "527e86a506",
    "text": "gate.",
    "at": [
@@ -19912,6 +20031,13 @@
    "text": "A vowel on breath.",
    "at": [
     "presets/kinds:272 map:about"
+   ]
+  },
+  {
+   "id": "52c74c5f90",
+   "text": "Listen for how plain the singing is beside Cairo's, and for the chords, which Cairo would have left out",
+   "at": [
+    "genres/beirut-tarab:5 map:about"
    ]
   },
   {
@@ -21662,7 +21788,7 @@
    "id": "5a04feba34",
    "text": "A saw through a diode ladder with a short envelope; accents bite and slides glide.",
    "at": [
-    "presets/bass:333 map:about"
+    "presets/bass:366 map:about"
    ]
   },
   {
@@ -22510,6 +22636,13 @@
    ]
   },
   {
+   "id": "5d44b9d9ea",
+   "text": "Listen for the rim's five strokes, the same through the song, and for how much is left out round the voice",
+   "at": [
+    "genres/afrobeats:5 map:about"
+   ]
+  },
+  {
    "id": "5d47e9e5ee",
    "text": "Open the slit to soften edges. Weave lets the left and right tracks leak into each other.",
    "at": [
@@ -23163,6 +23296,13 @@
     "effects/pump:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "5fb30766ef",
+   "text": "Listen for the guitar's round, always the same, and for the runs that fall off the top of it each time the singer breathes",
+   "at": [
+    "genres/mande-guitar:5 map:about"
+   ]
   },
   {
    "id": "5fcf044d77",
@@ -23911,6 +24051,13 @@
    ]
   },
   {
+   "id": "629a6d60b5",
+   "text": "Wait for beat one. Everything floats until the singer turns towards it with the same little phrase, and voice and drum arrive together",
+   "at": [
+    "genres/bada-khyal:5 map:about"
+   ]
+  },
+  {
    "id": "62a0a20235",
    "text": "Build a 4-chord progression",
    "at": [
@@ -24317,7 +24464,7 @@
    "id": "64465f4219",
    "text": "Two sines and nothing above them: weight under a mix.",
    "at": [
-    "presets/bass:118 map:about"
+    "presets/bass:151 map:about"
    ]
   },
   {
@@ -24889,7 +25036,7 @@
    "id": "665ee9d393",
    "text": "the model shapes its own decay: three strings a key, undamped",
    "at": [
-    "presets/guitar:502 plucked(about)"
+    "presets/guitar:537 plucked(about)"
    ]
   },
   {
@@ -25600,13 +25747,6 @@
    ]
   },
   {
-   "id": "6962767e35",
-   "text": "Listen for separate lines. The engine does not yet enforce a fugal exposition",
-   "at": [
-    "genres/fugue:4 map:about"
-   ]
-  },
-  {
    "id": "6968ef4ebd",
    "text": "West Suitcase Bongos",
    "at": [
@@ -25932,7 +26072,7 @@
    "id": "6aa6a0feac",
    "text": "Three oscillators an octave apart through a closed filter.",
    "at": [
-    "presets/bass:131 map:about"
+    "presets/bass:164 map:about"
    ]
   },
   {
@@ -26634,6 +26774,13 @@
    "max": 40
   },
   {
+   "id": "6d5ae66a64",
+   "text": "Listen to the bass: it is the tune under the tune. Then the choir, which answers every line the singer gives it",
+   "at": [
+    "genres/makossa:5 map:about"
+   ]
+  },
+  {
    "id": "6d5e153f8b",
    "text": "Hold each root for three beats. Use beat four to lead into the next bar.",
    "at": [
@@ -26951,7 +27098,7 @@
    "id": "6ea4d7174a",
    "text": "A recorded harp with a synthesised string to ring on.",
    "at": [
-    "presets/guitar:452 map:about"
+    "presets/guitar:487 map:about"
    ]
   },
   {
@@ -27883,7 +28030,7 @@
    "id": "71ea347dcb",
    "text": "A sine bent by a curve: clean when soft, buzzing when hard.",
    "at": [
-    "presets/bass:290 map:about"
+    "presets/bass:323 map:about"
    ]
   },
   {
@@ -28070,7 +28217,7 @@
    "id": "72bc3f8a3a",
    "text": "Two detuned saws beating slowly against each other.",
    "at": [
-    "presets/bass:224 map:about"
+    "presets/bass:257 map:about"
    ]
   },
   {
@@ -28098,7 +28245,7 @@
    "id": "72ea3a32e2",
    "text": "Pairs of short steel strings under a pick.",
    "at": [
-    "presets/guitar:440 map:about"
+    "presets/guitar:470 map:about"
    ]
   },
   {
@@ -28262,7 +28409,7 @@
    "id": "738d631f44",
    "text": "A recorded koto with a long release.",
    "at": [
-    "presets/guitar:465 map:about"
+    "presets/guitar:500 map:about"
    ]
   },
   {
@@ -30115,6 +30262,13 @@
    "max": 40
   },
   {
+   "id": "7b8cf24a1a",
+   "text": "Listen for the teslim, the tune that comes back four times, and for how each player gets to the same notes by another road",
+   "at": [
+    "genres/ottoman:5 map:about"
+   ]
+  },
+  {
    "id": "7b9ca83a1a",
    "text": "Through a low pass gate",
    "at": [
@@ -31081,6 +31235,13 @@
    ]
   },
   {
+   "id": "7f7c69d5b7",
+   "text": "Wait for the middle, where the singing stops and the guitars take the song away from it",
+   "at": [
+    "genres/congorumba:5 map:about"
+   ]
+  },
+  {
    "id": "7f7d3dba22",
    "text": "Melodic minor",
    "at": [
@@ -31299,6 +31460,13 @@
    "max": 40
   },
   {
+   "id": "8044bf2f62",
+   "text": "Listen for the first half coming round again at exactly twice the speed. Nothing is changed and everything is",
+   "at": [
+    "genres/varnam:5 map:about"
+   ]
+  },
+  {
    "id": "805c9a21b7",
    "text": "A tone and what is in it",
    "at": [
@@ -31431,6 +31599,13 @@
     "effects/transient:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "80cb61350c",
+   "text": "Listen for the snare's rolling figure, and for the highest guitar: when it changes its loop, everybody changes the dance",
+   "at": [
+    "genres/soukous:5 map:about"
+   ]
   },
   {
    "id": "80d2b0b8db",
@@ -31713,6 +31888,13 @@
    "text": "A single string. Stiffness pushes its upper partials sharp, giving the sound a metallic edge.",
    "at": [
     "effects/stiff-string:6 about"
+   ]
+  },
+  {
+   "id": "8222d87647",
+   "text": "The palm on the strings by the bridge: a short, dark thud.",
+   "at": [
+    "presets/guitar:318 map:about"
    ]
   },
   {
@@ -32343,6 +32525,13 @@
    ]
   },
   {
+   "id": "84f1e193d4",
+   "text": "Pick one voice and follow it: it fits the holes in the others, and when it changes a note, they move",
+   "at": [
+    "genres/pygmy:6 map:about"
+   ]
+  },
+  {
    "id": "84fb2c1003",
    "text": " PIECES OF ONE TAKE",
    "at": [
@@ -32473,7 +32662,7 @@
    "id": "857442ded7",
    "text": "Four short nylon strings on a small box.",
    "at": [
-    "presets/guitar:425 map:about"
+    "presets/guitar:455 map:about"
    ]
   },
   {
@@ -33286,6 +33475,13 @@
    ]
   },
   {
+   "id": "88e5431db4",
+   "text": "Listen for a saxophone that slides up into its notes, and for a banjo where you expected a piano",
+   "at": [
+    "genres/tsaba_tsaba:5 map:about"
+   ]
+  },
+  {
    "id": "88eac0ab46",
    "text": " CLOUDS ON ",
    "at": [
@@ -33557,6 +33753,13 @@
    "max": 180
   },
   {
+   "id": "8a1612067e",
+   "text": "Listen for one old plucked string over a very new bass, and for the moment the dhol comes in and takes the song home",
+   "at": [
+    "genres/punjabi-pop:5 map:about"
+   ]
+  },
+  {
    "id": "8a1b9da502",
    "text": "Nudge it in",
    "at": [
@@ -33767,7 +33970,7 @@
    "id": "8aec66d777",
    "text": "A saw with a fast FM edge that rattles at the front of the note.",
    "at": [
-    "presets/bass:273 map:about"
+    "presets/bass:306 map:about"
    ]
   },
   {
@@ -33818,7 +34021,7 @@
    "id": "8b1c534627",
    "text": "More resonance and a deeper sweep: every accent squelches.",
    "at": [
-    "presets/bass:344 map:about"
+    "presets/bass:377 map:about"
    ]
   },
   {
@@ -34737,6 +34940,13 @@
     "theory/third-tone:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "8e402cae6b",
+   "text": "Count two, two, two, three; when it stops tripping you, you can dance. Then listen to a guitar with a lute's tune",
+   "at": [
+    "genres/anadolurock:5 map:about"
+   ]
   },
   {
    "id": "8e49c79b04",
@@ -35964,6 +36174,13 @@
     "theory/iso:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "931c4d8388",
+   "text": "Listen for three doors: the pulse beginning, the strumming that makes it gallop, and the first stroke of the tabla, long after",
+   "at": [
+    "genres/raga:5 map:about"
+   ]
   },
   {
    "id": "931d7e968c",
@@ -37554,6 +37771,13 @@
    ]
   },
   {
+   "id": "98a2ad5f18",
+   "text": "Listen for the two heads of the drum: a deep one that lands late, and a cane stick on the thin skin that never stops",
+   "at": [
+    "genres/bhangra:5 map:about"
+   ]
+  },
+  {
    "id": "98a88c44db",
    "text": "The mouth of the player, small to large",
    "at": [
@@ -37565,6 +37789,13 @@
    "text": "Tune the pengisep higher, to 2 to 4 beats a second.",
    "at": [
     "studios/colour-ombak:12 tuning_apart(ask)"
+   ]
+  },
+  {
+   "id": "98bf2aca93",
+   "text": "Three silk strings and a skin, struck by one broad plectrum.",
+   "at": [
+    "presets/guitar:475 map:about"
    ]
   },
   {
@@ -37615,6 +37846,13 @@
    "max": 180
   },
   {
+   "id": "98ef76f161",
+   "text": "Listen for the four chords, which never change, and for how an alto saxophone goes from talking to weeping over them",
+   "at": [
+    "genres/cape-jazz:5 map:about"
+   ]
+  },
+  {
    "id": "990ffd5e75",
    "text": "An octave under the bassoon; the reed's beats can be heard.",
    "at": [
@@ -37656,6 +37894,13 @@
    "at": [
     "studios/colour-ombak:16 making_own(goal)",
     "studios/sound-beating:22 shaping(goal)"
+   ]
+  },
+  {
+   "id": "99295fdf32",
+   "text": "Listen for the guitar's thumb and finger, which are two players, and for the bottle that keeps the time",
+   "at": [
+    "genres/palm_wine:5 map:about"
    ]
   },
   {
@@ -38113,7 +38358,7 @@
    "id": "9b311f2fbf",
    "text": "A sung vowel over a sine: the note opens like a mouth.",
    "at": [
-    "presets/bass:204 map:about"
+    "presets/bass:237 map:about"
    ]
   },
   {
@@ -39858,6 +40103,13 @@
    "max": 180
   },
   {
+   "id": "a25bf64548",
+   "text": "Listen for five notes with two narrow gaps in them, which no blues or pop scale has, played by a New York sort of band",
+   "at": [
+    "genres/ethio_jazz:5 map:about"
+   ]
+  },
+  {
    "id": "a261862811",
    "text": "Another key",
    "at": [
@@ -40370,7 +40622,7 @@
    "id": "a4b98c93bd",
    "text": "Two synthesised strings, open and buzzing, for a drone that never stops.",
    "at": [
-    "presets/guitar:409 map:about"
+    "presets/guitar:439 map:about"
    ]
   },
   {
@@ -40724,6 +40976,13 @@
    "text": "Fill the hats. Emphasize each beat. Kick on one, snare on two and four.",
    "at": [
     "courses/drums:74 guide(prompt)"
+   ]
+  },
+  {
+   "id": "a5c8133731",
+   "text": "A small valve amplifier turned up: clean when soft, rough when hard.",
+   "at": [
+    "presets/guitar:339 amplified(about)"
    ]
   },
   {
@@ -41261,6 +41520,13 @@
    ]
   },
   {
+   "id": "a83c1ed61a",
+   "text": "Listen for the old wedding rhythm under the noise, and for voices so tuned that they have become an instrument",
+   "at": [
+    "genres/mahraganat:5 map:about"
+   ]
+  },
+  {
    "id": "a84d17fe8f",
    "text": "The gentle ending",
    "at": [
@@ -41323,7 +41589,7 @@
    "id": "a87219176c",
    "text": "the model shapes its own decay: pairs of strings beating as they fall",
    "at": [
-    "presets/guitar:441 plucked(about)"
+    "presets/guitar:471 plucked(about)"
    ]
   },
   {
@@ -42698,6 +42964,13 @@
    ]
   },
   {
+   "id": "ae2ebcb211",
+   "text": "Listen for a voice that never holds a note it could turn into six, over a drum that limps on purpose",
+   "at": [
+    "genres/tappa:5 map:about"
+   ]
+  },
+  {
    "id": "ae34e87d6e",
    "text": "Not one note moved. The ear puts together what is alike, in sound as in pitch.",
    "at": [
@@ -43686,6 +43959,13 @@
    ]
   },
   {
+   "id": "b23a52ecb5",
+   "text": "Listen for a bass line you could sing, and for how the crowd says the end of each line with the leader",
+   "at": [
+    "genres/kwaito:5 map:about"
+   ]
+  },
+  {
    "id": "b23e7c9829",
    "text": "Turns a voice into a flat synthetic one.",
    "at": [
@@ -43860,6 +44140,13 @@
    ]
   },
   {
+   "id": "b2f749d0c6",
+   "text": "Listen for the lute that says each line with the singer and a little before her, and for how lightly the drum is touched",
+   "at": [
+    "genres/qiyan-court:6 map:about"
+   ]
+  },
+  {
    "id": "b2f7fd8f10",
    "text": "Bowed wood",
    "at": [
@@ -43931,13 +44218,6 @@
    "text": "A modelled upright.",
    "at": [
     "presets/kinds:601 map:about"
-   ]
-  },
-  {
-   "id": "b345413eaa",
-   "text": "This example uses a lute preset as a stand-in for the pipa",
-   "at": [
-    "genres/pipa:4 map:about"
    ]
   },
   {
@@ -44180,7 +44460,7 @@
    "id": "b43f703dbf",
    "text": "A stepped digital wavetable, bright and nasal.",
    "at": [
-    "presets/bass:189 map:about"
+    "presets/bass:222 map:about"
    ]
   },
   {
@@ -44662,7 +44942,7 @@
    "id": "b5fae1c377",
    "text": "Four operators, a hard knock and a hollow body.",
    "at": [
-    "presets/bass:174 map:about"
+    "presets/bass:207 map:about"
    ]
   },
   {
@@ -45276,6 +45556,13 @@
     "theory/one-note:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "b889704dfa",
+   "text": "Count ten: three, two, two, three. The low strokes fall on one, six and seven, and the tune walks across them as if it were the easiest thing in the world",
+   "at": [
+    "genres/muwashshah:5 map:about"
+   ]
   },
   {
    "id": "b88a654738",
@@ -46361,7 +46648,7 @@
    "id": "bcb0093fb7",
    "text": "the model shapes its own decay: the head takes the string's energy quickly",
    "at": [
-    "presets/guitar:431 plucked(about)"
+    "presets/guitar:461 plucked(about)"
    ]
   },
   {
@@ -46712,6 +46999,13 @@
    ]
   },
   {
+   "id": "be91bd7670",
+   "text": "Listen for the evening speeding up: no beat, a slow three, a quicker three, and a dance",
+   "at": [
+    "genres/andalusi:5 map:about"
+   ]
+  },
+  {
    "id": "be98651e37",
    "text": "Tap with the hat, on two and four.",
    "at": [
@@ -47019,6 +47313,13 @@
    ]
   },
   {
+   "id": "bfb35da015",
+   "text": "Every valve flat out into four big speakers. It sings and sustains.",
+   "at": [
+    "presets/guitar:342 amplified(about)"
+   ]
+  },
+  {
    "id": "bfbb2533f1",
    "text": "Your own dance",
    "at": [
@@ -47208,6 +47509,13 @@
    "text": "WEST CABINET ARCS: ",
    "at": [
     "racks/west-cabinet-arcs:50 say"
+   ]
+  },
+  {
+   "id": "c084dcb70a",
+   "text": "Listen for one short line that comes back coaxing, sulking, teasing; and for the last part, where the drum suddenly doubles",
+   "at": [
+    "genres/thumri:5 map:about"
    ]
   },
   {
@@ -47676,7 +47984,7 @@
    "id": "c284597afe",
    "text": "The recorded nylon guitar darkened over a synthesised string, played as an oud.",
    "at": [
-    "presets/guitar:361 map:about"
+    "presets/guitar:391 map:about"
    ]
   },
   {
@@ -47878,6 +48186,13 @@
     "effects/trance-gate:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "c33d6c12a3",
+   "text": "Listen for the end of each verse: the singer turns his tune back towards the refrain, and the crowd is already breathing in",
+   "at": [
+    "genres/zajal:5 map:about"
+   ]
   },
   {
    "id": "c35e6020d5",
@@ -48297,7 +48612,7 @@
    "id": "c4f80fffdd",
    "text": "A synthesised plucked string an octave down, bright at the pluck.",
    "at": [
-    "presets/bass:253 map:about"
+    "presets/bass:286 map:about"
    ]
   },
   {
@@ -48312,7 +48627,7 @@
    "id": "c50f2059db",
    "text": "A recorded sitar with a long buzzing ring.",
    "at": [
-    "presets/guitar:319 map:about"
+    "presets/guitar:349 map:about"
    ]
   },
   {
@@ -48986,7 +49301,7 @@
    "id": "c7c800b82c",
    "text": "A recorded banjo, short and bright.",
    "at": [
-    "presets/guitar:335 map:about"
+    "presets/guitar:365 map:about"
    ]
   },
   {
@@ -50376,6 +50691,13 @@
    "max": 40
   },
   {
+   "id": "cd760951d1",
+   "text": "Wait for the log drum. It can be a minute away, and everything before it is there to make you want it",
+   "at": [
+    "genres/amapiano:5 map:about"
+   ]
+  },
+  {
    "id": "cd8acd388b",
    "text": "This is one note. Take out every tone but number 1.",
    "at": [
@@ -50706,6 +51028,13 @@
    "text": "The bonang covers the tune. Turn it down to between 40 and 60.",
    "at": [
     "studios/colour-layers:16 weighing(ask)"
+   ]
+  },
+  {
+   "id": "cef1749efa",
+   "text": "Listen for the whistle bending its notes: the player tips it in his mouth and covers half the hole",
+   "at": [
+    "genres/kwela:5 map:about"
    ]
   },
   {
@@ -51221,7 +51550,7 @@
    "id": "d09c9a57fc",
    "text": "Steel strings over a tight skin: loud and soon gone.",
    "at": [
-    "presets/guitar:430 map:about"
+    "presets/guitar:460 map:about"
    ]
   },
   {
@@ -51762,6 +52091,13 @@
    "at": [
     "libraries/parts:95 fail",
     "libraries/parts:463 fail"
+   ]
+  },
+  {
+   "id": "d2bd0fa716",
+   "text": "No frets: the string sings against the bare wood.",
+   "at": [
+    "presets/bass:104 map:about"
    ]
   },
   {
@@ -52626,6 +52962,13 @@
    ]
   },
   {
+   "id": "d5efdd3cbe",
+   "text": "Listen to one note at a time. Each is approached from below, held until it is quite still, and left as if with regret",
+   "at": [
+    "genres/dhrupad:5 map:about"
+   ]
+  },
+  {
    "id": "d5f9b16f70",
    "text": "Into a minor home",
    "at": [
@@ -53344,6 +53687,13 @@
    "text": "Backbeat and eighth-note bass at 120.",
    "at": [
     "presets/grooves:165 map:about"
+   ]
+  },
+  {
+   "id": "d8dc6e508c",
+   "text": "Listen for the round of four chords. It has no beginning, and nobody ever finishes it: they only leave",
+   "at": [
+    "genres/marabi:5 map:about"
    ]
   },
   {
@@ -54457,7 +54807,7 @@
    "id": "dd16a94c59",
    "text": "the model shapes its own decay: pairs of strings stopped by the finger alone",
    "at": [
-    "presets/guitar:446 plucked(about)"
+    "presets/guitar:481 plucked(about)"
    ]
   },
   {
@@ -55638,7 +55988,7 @@
    "id": "e1b4a74465",
    "text": "Long silk-like strings on a hollow board; notes ring on.",
    "at": [
-    "presets/guitar:496 map:about"
+    "presets/guitar:531 map:about"
    ]
   },
   {
@@ -56604,6 +56954,13 @@
    ]
   },
   {
+   "id": "e60079bdc2",
+   "text": "A finger hooks the string and lets it snap on the frets.",
+   "at": [
+    "presets/bass:126 map:about"
+   ]
+  },
+  {
    "id": "e604daac90",
    "text": "A motif is the seed of a tune: a few notes and a rhythm you can hum after one hearing.",
    "at": [
@@ -56614,7 +56971,7 @@
    "id": "e6061da1e9",
    "text": "A band of a saw driven hard, then closed down again, so it growls low in the throat.",
    "at": [
-    "presets/bass:306 map:about"
+    "presets/bass:339 map:about"
    ]
   },
   {
@@ -57033,6 +57390,13 @@
    ]
   },
   {
+   "id": "e76160eab9",
+   "text": "Listen for the basses, who are the drum, the guitar and the floor, and for the leader far above who comes in when he pleases",
+   "at": [
+    "genres/mbube:5 map:about"
+   ]
+  },
+  {
    "id": "e76b929846",
    "text": "Every drawbar and a fast rotary.",
    "at": [
@@ -57175,6 +57539,13 @@
    "text": "IV opens the door, and V sends you home. In between is where many tunes have their high point.",
    "at": [
     "studios/chords-three:12 finding(recap)"
+   ]
+  },
+  {
+   "id": "e7f476a4d1",
+   "text": "Listen for the guitar that repeats what the singer has just sung, quicker, and for a bass that is never still",
+   "at": [
+    "genres/benga:5 map:about"
    ]
   },
   {
@@ -57405,6 +57776,13 @@
    "text": "8-frame wavetable drift, lush analog bed.",
    "at": [
     "presets/recipes:103 map:about"
+   ]
+  },
+  {
+   "id": "e92d385942",
+   "text": "Listen for six quick beats that dance as two, and for the violins, which swoop in whenever the singer lets go of a line",
+   "at": [
+    "genres/iranian-pop:5 map:about"
    ]
   },
   {
@@ -57769,7 +58147,7 @@
    "id": "ea4d1973f7",
    "text": "the model shapes its own decay: the flat bridge keeps the high partials alive",
    "at": [
-    "presets/guitar:436 plucked(about)"
+    "presets/guitar:466 plucked(about)"
    ]
   },
   {
@@ -58024,7 +58402,7 @@
    "id": "eb4625de6c",
    "text": "A recorded shamisen: a hard plectrum on skin.",
    "at": [
-    "presets/guitar:345 map:about"
+    "presets/guitar:375 map:about"
    ]
   },
   {
@@ -58605,13 +58983,6 @@
    ]
   },
   {
-   "id": "ed902a09d7",
-   "text": "Listen for the guitar against the programmed drums. In Ghanaian hiplife, listen also for how the rapper places words against that pulse.",
-   "at": [
-    "genres/hiplife:4 map:about"
-   ]
-  },
-  {
    "id": "ed975f927c",
    "text": "Press More, then Transforms, then Slide. Draw a bar up in the lane under the notes, below one of them.",
    "at": [
@@ -58729,6 +59100,13 @@
    "text": "FM droplet shimmer",
    "at": [
     "instruments/magnetic-rain-plate:16 control(tip)"
+   ]
+  },
+  {
+   "id": "eddbaad2bd",
+   "text": "Count three, two, two. Then listen for the accordion and the rubab, one all breath and the other all pluck, taking turns behind the voice",
+   "at": [
+    "genres/afghan-pop:5 map:about"
    ]
   },
   {
@@ -59024,8 +59402,8 @@
    "id": "ef2818c656",
    "text": "the model shapes its own decay: each partial dies at its own rate, the highs first",
    "at": [
-    "presets/guitar:492 plucked(about)",
-    "presets/guitar:497 plucked(about)"
+    "presets/guitar:527 plucked(about)",
+    "presets/guitar:532 plucked(about)"
    ]
   },
   {
@@ -59248,7 +59626,7 @@
    "id": "f031c26426",
    "text": "Resonance and drive turned up until the filter sings over the note.",
    "at": [
-    "presets/bass:377 map:about"
+    "presets/bass:410 map:about"
    ]
   },
   {
@@ -59521,7 +59899,7 @@
    "id": "f13a90f86c",
    "text": "The koto patch stands in for the guqin here",
    "at": [
-    "genres/guqin:3 map:about"
+    "genres/guqin:4 map:about"
    ]
   },
   {
@@ -59756,6 +60134,13 @@
    ]
   },
   {
+   "id": "f266e62936",
+   "text": "the model shapes its own decay: the palm takes the highs first, then the note",
+   "at": [
+    "presets/guitar:319 plucked(about)"
+   ]
+  },
+  {
    "id": "f26ca79a0d",
    "text": "Lips on a mouthpiece and a bore: brassier the harder it is blown.",
    "at": [
@@ -59932,7 +60317,7 @@
    "id": "f304b0fc8f",
    "text": "The acid filter nearly shut, so the line stays low and round.",
    "at": [
-    "presets/bass:366 map:about"
+    "presets/bass:399 map:about"
    ]
   },
   {
@@ -60395,10 +60780,24 @@
    ]
   },
   {
+   "id": "f52d7400cc",
+   "text": "Listen for the speed: every movement starts wider than the last one ended, and none of them slows down again",
+   "at": [
+    "genres/nuba:5 map:about"
+   ]
+  },
+  {
    "id": "f53bc0594d",
    "text": "Choose CHIP to find FEEDBACK in the two write lines.",
    "at": [
     "lessons/echo:27 say"
+   ]
+  },
+  {
+   "id": "f540fbf3e3",
+   "text": "Listen for the first line. It comes back after everything, a little richer each time, and the hands clap on one, five and seven",
+   "at": [
+    "genres/kriti:5 map:about"
    ]
   },
   {
@@ -60840,7 +61239,7 @@
    "id": "f7551522b8",
    "text": "A recorded synthesiser bass, short and round.",
    "at": [
-    "presets/bass:263 map:about"
+    "presets/bass:296 map:about"
    ]
   },
   {
@@ -61896,6 +62295,13 @@
    ]
   },
   {
+   "id": "fbb33819a7",
+   "text": "the model shapes its own decay: few partials, and they ring long",
+   "at": [
+    "presets/guitar:325 plucked(about)"
+   ]
+  },
+  {
    "id": "fbc4e2eddb",
    "text": "Drag SPEED down to half. Listen as it drops an octave and takes twice as long.",
    "at": [
@@ -62164,7 +62570,7 @@
    "id": "fcd004576a",
    "text": "A recorded mandolin, high double strings.",
    "at": [
-    "presets/guitar:393 map:about"
+    "presets/guitar:423 map:about"
    ]
   },
   {
@@ -62294,7 +62700,7 @@
    "id": "fd6389f4d0",
    "text": "Two resonant bands moving against each other with the drive between them, like a mouth.",
    "at": [
-    "presets/bass:320 map:about"
+    "presets/bass:353 map:about"
    ]
   },
   {

@@ -2625,6 +2625,9 @@ tree-fresh = Fresh
 # Choice for Wild model
 tree-fret = Fret
 
+# Choice for Guitar model
+tree-fretless = Fretless
+
 # Track > Sound > Layer > Morph
 tree-from = From
 
@@ -4616,6 +4619,9 @@ tree-mute = Mute
 
 # Track > Sound > Pad strip
 tree-mute-a-pad = Mute a pad
+
+# Choice for Guitar model
+tree-muted = Muted
 
 # Studios > Room
 tree-my-turn = My turn
@@ -7391,6 +7397,9 @@ tree-shaker = Shaker
 
 # Choice for Wind model
 tree-shakuhachi = Shakuhachi
+
+# Choice for Guitar model
+tree-shamisen = Shamisen
 
 # Track > Sound > Filter > Envelope
 tree-shape = Shape
