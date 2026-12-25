@@ -1,8 +1,12 @@
 // THE FIT core implementation (tools/fit/fit_core.h): pure C++17 with PocketFFT, no files, no threads, no OS clocks.
+// Its maths is the engine's (Maths.h), so the native tool and the browser's fitter give the same answer to the bit.
 #include "fit_core.h"
+#include "FilterLib.h"
 #include "Fit.h"
 #include "Json.h"
+#include "Maths.h"
 #include "Model.h"
+#include "StringBody.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -50,7 +54,7 @@ Scratch::~Scratch() {
 
 namespace {
 int pow2(double v) { int n = 1; while (n < v) n <<= 1; return n; }
-double dB(double p) { return 10.0 * std::log10(std::max(p, 1e-30)); }
+double dB(double p) { return 10.0 * s88m::log10(std::max(p, 1e-30)); }
 
 // Reusable per-N PocketFFT rfft plan, Blackman-Harris window, and bin->third-octave lookup table.
 Scratch::Plan& getPlan(Scratch& sc, int N, double sr) {
@@ -64,12 +68,12 @@ Scratch::Plan& getPlan(Scratch& sc, int N, double sr) {
     p->win.resize(size_t(N));
     for (int i = 0; i < N; ++i) {
         const double t = TWO_PI * i / N;
-        p->win[size_t(i)] = 0.35875 - 0.48829 * std::cos(t) + 0.14128 * std::cos(2 * t) - 0.01168 * std::cos(3 * t);
+        p->win[size_t(i)] = 0.35875 - 0.48829 * s88m::cos(t) + 0.14128 * s88m::cos(2 * t) - 0.01168 * s88m::cos(3 * t);
     }
     p->bandIdx.assign(size_t(N / 2 + 1), -1);
     for (int k = 1; k <= N / 2; ++k) {
         const double f = k * sr / N;
-        const int bi = int(std::floor(3.0 * std::log2(f / 50.0) + 0.5));
+        const int bi = int(std::floor(3.0 * s88m::log2(f / 50.0) + 0.5));
         if (bi >= 0 && bi < NBAND) p->bandIdx[size_t(k)] = int8_t(bi);
     }
     sc.plans[key] = p;
@@ -109,12 +113,12 @@ void harmonics(const std::vector<double>& P, int N, double sr, double f0, int ma
         const int k0 = int(std::lround(h * f0 / bin));
         int pk = k0;
         for (int k = std::max(1, k0 - 2); k <= k0 + 2; ++k) if (P[size_t(k)] > P[size_t(pk)]) pk = k;
-        const double l = std::log(P[size_t(pk - 1)] + 1e-30);
-        const double m = std::log(P[size_t(pk)] + 1e-30);
-        const double r = std::log(P[size_t(pk + 1)] + 1e-30);
+        const double l = s88m::log(P[size_t(pk - 1)] + 1e-30);
+        const double m = s88m::log(P[size_t(pk)] + 1e-30);
+        const double r = s88m::log(P[size_t(pk + 1)] + 1e-30);
         const double den = l - 2 * m + r;
         const double off = den < 0 ? 0.5 * (l - r) / den : 0;
-        sc.amp.push_back(std::exp(m - 0.25 * (l - r) * off));
+        sc.amp.push_back(s88m::exp(m - 0.25 * (l - r) * off));
         if (wantNhr) for (int k = std::max(0, pk - span); k <= std::min(N / 2, pk + span); ++k) sc.lobe[size_t(k)] = 1;
     }
     if (!wantNhr) { nhr = -45.0; return; }
@@ -128,7 +132,7 @@ void harmonics(const std::vector<double>& P, int N, double sr, double f0, int ma
     const double dens = nn ? noise / nn : 0;
     const double np = dens * na;
     const double hp = std::max({ 1e-30, lobes - dens * (na - nn), lobes * 1e-3 });
-    nhr = 10.0 * std::log10(std::max(np, 1e-30) / hp);
+    nhr = 10.0 * s88m::log10(std::max(np, 1e-30) / hp);
 }
 
 double gval(const Note& n, const ParamList& P, const char* name, double def, double t = 0) {
@@ -190,7 +194,7 @@ Audio decodeAudio(const uint8_t* b, size_t len) {
                 ch = be16(o + 8); frames = be32(o + 10); bits = be16(o + 14);
                 const int e = be16(o + 16) & 0x7fff;
                 const double m = double(be32(o + 18)) * 4294967296.0 + double(be32(o + 22));
-                a.sr = std::round(m * std::pow(2.0, e - 16383 - 63));
+                a.sr = std::round(m * s88m::pow(2.0, e - 16383 - 63));
             }
             if (!std::memcmp(b + o, "SSND", 4)) data = o + 16 + be32(o + 8);
             o += 8 + size + (size & 1);
@@ -260,7 +264,7 @@ void Job::prepare() {
     for (size_t i = 0; i < notes.size(); ++i) {
         Note& nt = notes[i];
         nt.wH = getW(nt, "H"); nt.wT = getW(nt, "T"); nt.wA = getW(nt, "A");
-        nt.wN = getW(nt, "N"); nt.wB = getW(nt, "B"); nt.wL = getW(nt, "L");
+        nt.wN = getW(nt, "N"); nt.wB = getW(nt, "B"); nt.wL = getW(nt, "L"); nt.wD = getW(nt, "D");
         nt.isMust = nt.group == "must" || !std::isnan(nt.must);
         nt.isHeld = !nt.isMust && nt.group == "held";
         nt.isFit = !nt.isMust && !nt.isHeld;
@@ -288,6 +292,7 @@ bool parseJobJson(const std::string& jsonText, Job& j, std::string* err) {
     if (!ok) { if (err) *err = "the job is not JSON"; return false; }
     j = Job {};
     j.kind = J["kind"].str("brass");
+    if (J.has("type")) for (int t = 0; t < OP_TYPE_COUNT; ++t) if (J["type"].str() == OP_TYPE_NAMES[t]) j.type = t;
     j.sr = J["sr"].num(44100);
     j.budget = J["budget"].num(0);
     j.sigma0 = J["sigma0"].num(0.2);
@@ -296,6 +301,8 @@ bool parseJobJson(const std::string& jsonText, Job& j, std::string* err) {
     j.seed = J["seed"].integer(1);
     j.gens = J["gens"].integer(400);
     j.maxEvals = J["maxEvals"].integer(0);
+    j.pull = J["pull"].num(0);
+    j.stale = std::max(1, J["stale"].integer(1));
     if (J.has("fast")) j.fast = J["fast"].num(1) > 0;
     j.cache = J["cache"].str("");
     for (const auto& [k, v] : J["weights"].members()) j.w[k] = v.num();
@@ -312,7 +319,7 @@ bool parseJobJson(const std::string& jsonText, Job& j, std::string* err) {
         N.id = n["id"].str(); N.group = n["group"].str("fit");
         N.model = n["model"].integer(0); N.wave = n.has("wave") ? n["wave"].integer(N.model) : N.model; N.key = n["key"].integer(60);
         N.frac = n["frac"].num(0);
-        N.f0 = n["f0"].num(440 * std::pow(2.0, (N.key - 69) / 12.0));
+        N.f0 = n["f0"].num(440 * s88m::pow(2.0, (N.key - 69) / 12.0));
         N.weight = n["weight"].num(1); N.dur = n["dur"].num(1.5);
         for (const auto& [k, v] : n["set"].members()) N.set[k] = v.num();
         if (n.has("must")) { N.must = n["must"].num(); N.group = "must"; }
@@ -410,43 +417,51 @@ Feat features(const float* x, size_t len, double sr, double f0nom, Scratch& sc, 
     double bestC = 0, bestS = -1e300;
     const int cStep = cheap ? 4 : 2;
     for (int c = -100; c <= 100; c += cStep) {
-        const double f = f0nom * std::pow(2.0, c / 1200.0);
+        const double f = f0nom * s88m::pow(2.0, c / 1200.0);
         double s = 0;
         for (int h = 1; h <= 8 && h * f < sr / 2 - 100; ++h) {
             const int k = int(std::lround(h * f * NL / sr));
-            s += std::log(std::max({ PL[size_t(k - 1)], PL[size_t(k)], PL[size_t(k + 1)] }) + 1e-20);
+            s += s88m::log(std::max({ PL[size_t(k - 1)], PL[size_t(k)], PL[size_t(k + 1)] }) + 1e-20);
         }
         if (s > bestS) { bestS = s; bestC = c; }
     }
     {
         double sw = 0, scC = 0;
         for (int h = 1; h <= 4; ++h) {
-            const double f = f0nom * std::pow(2.0, bestC / 1200.0) * h;
+            const double f = f0nom * s88m::pow(2.0, bestC / 1200.0) * h;
             const int k0 = int(std::lround(f * NL / sr));
             int pk = k0;
             for (int k = k0 - 3; k <= k0 + 3; ++k) if (k > 0 && k < NL / 2 && PL[size_t(k)] > PL[size_t(pk)]) pk = k;
-            const double l = std::log(PL[size_t(pk - 1)] + 1e-30);
-            const double m = std::log(PL[size_t(pk)] + 1e-30);
-            const double r = std::log(PL[size_t(pk + 1)] + 1e-30);
+            const double l = s88m::log(PL[size_t(pk - 1)] + 1e-30);
+            const double m = s88m::log(PL[size_t(pk)] + 1e-30);
+            const double r = s88m::log(PL[size_t(pk + 1)] + 1e-30);
             const double den = l - 2 * m + r;
             const double fk = (pk + (den < 0 ? 0.5 * (l - r) / den : 0)) * sr / NL / h;
             const double w = PL[size_t(pk)];
-            sw += w; scC += w * 1200.0 * std::log2(fk / f0nom);
+            sw += w; scC += w * 1200.0 * s88m::log2(fk / f0nom);
         }
         F.cents = sw > 0 ? scC / sw : bestC;
     }
-    F.f0 = f0nom * std::pow(2.0, F.cents / 1200.0);
+    F.f0 = f0nom * s88m::pow(2.0, F.cents / 1200.0);
     const int maxH = std::max(1, std::min(40, int(10500.0 / F.f0)));
+    // The whole note's loudness: how it dies away, or does not.
+    for (int i = 0; i < NLONG; ++i) {
+        const double t = ta + 0.05 + i * 0.05;
+        if (t * sr + e >= double(len)) break;
+        const size_t k = size_t(t * sr / eh);
+        if (k >= env.size()) break;
+        F.fall.push_back(std::max(-45.0, env[k] - top));
+    }
     // Wide-range check over +-12 semitones to catch slot/register jumps without slow JS YIN.
     if (!cheap) {
         double wb = 0, ws = -1e300;
         for (int semi = -12; semi <= 12; ++semi) {
-            const double f = f0nom * std::pow(2.0, semi / 12.0);
+            const double f = f0nom * s88m::pow(2.0, semi / 12.0);
             if (f < 25.0 || f > sr / 4) continue;
             double s = 0; int cnt = 0;
             for (int h = 1; h <= 6 && h * f < sr / 2 - 100; ++h) {
                 const int k = int(std::lround(h * f * NL / sr));
-                if (k >= 1 && k < NL / 2) { s += std::log(std::max({ PL[size_t(k - 1)], PL[size_t(k)], PL[size_t(k + 1)] }) + 1e-20); ++cnt; }
+                if (k >= 1 && k < NL / 2) { s += s88m::log(std::max({ PL[size_t(k - 1)], PL[size_t(k)], PL[size_t(k + 1)] }) + 1e-20); ++cnt; }
             }
             if (cnt) s /= cnt;
             if (s > ws) { ws = s; wb = semi * 100.0; }
@@ -545,6 +560,112 @@ Feat features(const float* x, size_t len, double sr, double f0nom, Scratch& sc, 
 }
 
 // ---- model renderer ----------------------------------------------------------------------------------------------
+namespace {
+// An operator's settings by the names a song gives them.
+struct Dial { const char* name; float Op::* at; };
+constexpr Dial DIALS[] = { { "op.pos", &Op::pos }, { "op.posY", &Op::posY }, { "op.posZ", &Op::posZ }, { "op.damp", &Op::damp },
+    { "op.snap", &Op::snap }, { "op.cons", &Op::cons }, { "op.breath", &Op::breath }, { "op.dens", &Op::dens },
+    { "op.detune", &Op::detune }, { "op.sub", &Op::sub }, { "op.vel", &Op::vel }, { "op.level", &Op::level } };
+constexpr int CTL = 16; // (the engine's control rate, EngineImpl.h)
+double cutHz(double cut) { return 20 * s88m::pow(2.0, cut / 127 * 9.8); } // (Synth.cpp's CUTOFF)
+
+// Any model of Kinds.h as the engine plays it for a preset of one operator: its settings, its envelope and VEL (where the
+// model has no loudness of its own), then the patch's two filters, a TILT and a PEAK, which carry the recording's colour.
+void renderOp(const Job& j, const Note& n, const ParamList& P, Scratch& sc, std::vector<float>& y) {
+    const double sr = j.sr;
+    Op o;
+    applyTypeDefaults(o, j.type);
+    o.wave = n.model;
+    float player = 0, handling = 0;
+    double tilt = 64, pivot = 64, peak = 64, at = 80, wide = 20;
+    for (const auto& [k, v] : P) {
+        for (const Dial& d : DIALS) if (k == d.name) o.*d.at = float(v);
+        if (k == "env.a") o.env.a = float(v);
+        else if (k == "env.d") o.env.d = float(v);
+        else if (k == "env.s") o.env.s = float(v);
+        else if (k == "env.r") o.env.r = float(v);
+        else if (k == "play.player") player = float(v) * .01f;
+        else if (k == "play.handling") handling = float(v) * .02f;
+        else if (k == "tone.tilt") tilt = v;
+        else if (k == "tone.pivot") pivot = v;
+        else if (k == "tone.peak") peak = v;
+        else if (k == "tone.at") at = v;
+        else if (k == "tone.wide") wide = v;
+    }
+    kind::Ctl c;
+    float lanes[LD_COUNT];
+    std::fill(lanes, lanes + LD_COUNT, -1.f);
+    c.op = &o; c.wave = n.model; c.sr = sr; c.note = n.key; c.lanes = lanes;
+    c.vel = float(gval(n, P, "vel", 100) / 127.0);
+    c.key = c.hz = 440.0 * s88m::pow(2.0, (n.key - 69) / 12.0);
+    c.seed = 12345;
+    c.pos = kind::clip(o.pos / 127, 0, 1);
+    c.posY = kind::clip(o.posY / 127, 0, 1);
+    c.posZ = kind::clip(o.posZ / 127, 0, 1);
+    c.damping = kind::clip(o.damp / 100, 0, 1);
+    const bool own = kind::ownsEnvelope(j.type);
+    const float gain = own ? o.level / 100 : o.level / 100 * (1 - o.vel / 100 * (1 - c.vel));
+    const double hold = gval(n, P, "hold", 1e9);
+    std::memset(sc.voiceBuf, 0, sizeof sc.voiceBuf);
+    sc.voiceSt = kind::State();
+    kind::noteOn(sc.voiceSt, sc.voiceBuf, c);
+    isd::XFilter lean, bump;
+    const bool leans = tilt != 64, bumps = peak != 64;
+    if (leans) { lean.set(isd::FILTER_TILT, std::min(cutHz(pivot), sr * .45), 0, tilt / 127, sr, 0); }
+    if (bumps) { bump.set(isd::FILTER_PEAK, std::min(cutHz(at), sr * .45), wide / 127, peak / 127, sr, 0); }
+    // A bowed string's whole voice goes into its body (Engine::renderWood), which hangs on after it.
+    const int box = j.type == OP_PHYS && n.model >= 9 && n.model <= 12 ? n.model - 9 : -1;
+    if (box >= 0) {
+        if (sc.woodRate != sr) { for (auto& w : sc.woods) w.reset(); sc.woodRate = sr; }
+        if (!sc.woods[box]) { sc.woods[box] = std::make_unique<wood::Voicing>(); wood::make(*sc.woods[box], box, sr); }
+        sc.body.rest();
+        sc.body.model = box;
+    }
+    // The hand that holds the bow is never still (KindVoice.cpp, perform): it is part of what a violin sounds like.
+    const double hz = c.hz;
+    const auto hand = [&](int at) {
+        if (box < 0 || player <= 0) return;
+        const auto h = bow::hold(box, n.key, c.vel, c.seed, at / sr, float(at / sr), player);
+        c.player = player; c.handling = player * handling;
+        c.bowMotion = h.speed; c.hz = hz * h.pitch;
+    };
+    float env = 0, was = own ? gain : 0;
+    bool rising = true;
+    const int N = int(y.size());
+    for (int i = 0; i < N; i += CTL) {
+        const int m = std::min(CTL, N - i);
+        c.held = i / sr < hold;
+        c.n = CTL;
+        c.now = uint64_t(i);
+        hand(i);
+        if (!own) { // (envStep, Synth.cpp)
+            if (!c.held) env -= env * float(1 - s88m::exp(-4.6 * CTL / std::max(1.0, o.env.r * sr / 1000)));
+            else if (rising) { env += float(CTL / std::max(1.0, o.env.a * sr / 1000)); if (env >= 1) { env = 1; rising = false; } }
+            else env += (o.env.s / 100 - env) * float(1 - s88m::exp(-4.6 * CTL / std::max(1.0, o.env.d * sr / 1000)));
+        }
+        c.env = own ? 1.f : env;
+        kind::control(sc.voiceSt, sc.voiceBuf, c);
+        const float to = own ? gain : gain * env;
+        for (int k = 0; k < m; ++k) {
+            float v = kind::tickCopy(sc.voiceSt, sc.voiceBuf, 0, 0);
+            if (!std::isfinite(v)) v = 0;
+            v *= was + (to - was) * float(k + 1) / CTL;
+            if (leans) { lean.step(); v = lean.run(0, v); }
+            if (bumps) { bump.step(); v = bump.run(0, v); }
+            y[size_t(i + k)] = v;
+        }
+        was = to;
+        if (box >= 0) {
+            float l[CTL] = {}, r[CTL] = {}, x[CTL] = {};
+            std::copy_n(&y[size_t(i)], m, x);
+            const unsigned busy = c.held ? 1u << int((strings::Body::notch(box + 1, n.key) + 1) * 1.5f + .5f) : 0;
+            sc.body.run(*sc.woods[box], x, l, r, m, o.dens / 50, o.breath * o.breath / 2500, busy, sr);
+            for (int k = 0; k < m; ++k) y[size_t(i + k)] = .5f * (l[k] + r[k]);
+        }
+    }
+}
+} // namespace
+
 void renderModel(const Job& j, size_t noteIdx, const ParamList& P, Scratch& sc, std::vector<float>& y, double maxDur) {
     fitp::ptr = P.data();
     fitp::count = P.size();
@@ -556,6 +677,7 @@ void renderModel(const Job& j, size_t noteIdx, const ParamList& P, Scratch& sc, 
     y.assign(size_t(N), 0.f);
     const auto op = [&](const char* k, double d) { const auto f = n.op.find(k); return f == n.op.end() ? d : f->second; };
     const double hold = gval(n, P, "hold", n.dur);
+    if (j.kind == "op") return renderOp(j, n, P, sc, y);
     if (j.kind == "synth") {
         double tilt = -9.0, nz = -30.0, atk = 30.0, br = 3.0;
         for (const auto& [k, v] : P) {
@@ -565,20 +687,20 @@ void renderModel(const Job& j, size_t noteIdx, const ParamList& P, Scratch& sc, 
             else if (k == "synth.bright") br = v;
         }
         const double breath = gval(n, P, "breath", 100) / 127.0;
-        const double f0 = 440.0 * std::pow(2.0, (n.key - 69) / 12.0);
+        const double f0 = 440.0 * s88m::pow(2.0, (n.key - 69) / 12.0);
         const int H = std::max(1, int(10000.0 / f0));
         std::vector<double> amp(static_cast<size_t>(H));
         double pw = 0;
         for (int h = 0; h < H; ++h) {
-            amp[size_t(h)] = std::pow(10.0, (tilt + br * (breath - 1.0)) * std::log2(h + 1.0) / 20.0);
+            amp[size_t(h)] = s88m::pow(10.0, (tilt + br * (breath - 1.0)) * s88m::log2(h + 1.0) / 20.0);
             pw += amp[size_t(h)] * amp[size_t(h)] * 0.5;
         }
-        const double nAmp = std::sqrt(pw * std::pow(10.0, nz / 10.0));
+        const double nAmp = std::sqrt(pw * s88m::pow(10.0, nz / 10.0));
         uint32_t s = 12345u + uint32_t(n.key);
         for (int i = 0; i < N; ++i) {
-            const double t = i / sr, ea = t * 1000 < atk ? 0.5 - 0.5 * std::cos(M_PI * t * 1000 / atk) : 1.0;
+            const double t = i / sr, ea = t * 1000 < atk ? 0.5 - 0.5 * s88m::cos(M_PI * t * 1000 / atk) : 1.0;
             double v = 0;
-            for (int h = 0; h < H; ++h) v += amp[size_t(h)] * std::sin(TWO_PI * f0 * (h + 1) * t + 0.7 * h * h);
+            for (int h = 0; h < H; ++h) v += amp[size_t(h)] * s88m::sin(TWO_PI * f0 * (h + 1) * t + 0.7 * h * h);
             s ^= s << 13; s ^= s >> 17; s ^= s << 5;
             v += nAmp * std::sqrt(3.0) * (double(s >> 8) / double(1 << 24) * 2.0 - 1.0);
             y[size_t(i)] = float(0.05 * breath * ea * v);
@@ -599,7 +721,7 @@ void renderModel(const Job& j, size_t noteIdx, const ParamList& P, Scratch& sc, 
     kind::Ctl c;
     c.op = &o; c.wave = wave; c.sr = sr; c.note = n.key;
     c.vel = float(gval(n, P, "vel", 100) / 127.0);
-    c.hz = 440.0 * std::pow(2.0, (n.key - 69) / 12.0);
+    c.hz = 440.0 * s88m::pow(2.0, (n.key - 69) / 12.0);
     c.seed = 12345;
     const auto set = [&](double t) {
         c.pos = kind::clip(float(gval(n, P, "breath", o.pos, t)) / 127.0f, 0.f, 1.f);
@@ -665,7 +787,13 @@ Parts compare(const Job& j, const Note& nt, const Feat& r, const Feat& m, bool c
     p.B = n ? s / n : 0;
     p.cents = m.cents; p.level = m.level; p.centroid = m.centroid; p.nhr = m.nhr;
     p.dCents = m.cents - (std::isfinite(r.cents) ? r.cents : 0);
-    p.total = nt.wH * p.H + nt.wT * p.T + nt.wA * p.A + nt.wN * p.N + nt.wB * p.B;
+    if (nt.wD > 0) {
+        s = 0;
+        const size_t nd = std::min(r.fall.size(), m.fall.size());
+        for (size_t i = 0; i < nd; ++i) s += std::fabs(r.fall[i] - m.fall[i]);
+        p.D = nd ? s / nd : 0;
+    }
+    p.total = nt.wH * p.H + nt.wT * p.T + nt.wA * p.A + nt.wN * p.N + nt.wB * p.B + nt.wD * p.D;
     return p;
 }
 
@@ -750,9 +878,9 @@ Score scoreOne(const Job& j, const Vals& v, Scratch& sc, const std::vector<uint8
 
 // ---- steppable CMA-ES --------------------------------------------------------------------------------------------
 double Rng::u() { s ^= s << 13; s ^= s >> 7; s ^= s << 17; return double(s >> 11) / double(1ull << 53); }
-double Rng::g() { const double a = u(), b = u(); return std::sqrt(-2.0 * std::log(a + 1e-300)) * std::cos(TWO_PI * b); }
-double toPhys(const Dim& d, double u) { u = std::clamp(u, 0.0, 1.0); return d.log ? d.lo * std::pow(d.hi / d.lo, u) : d.lo + (d.hi - d.lo) * u; }
-double toUnit(const Dim& d, double v) { return std::clamp(d.log ? std::log(v / d.lo) / std::log(d.hi / d.lo) : (v - d.lo) / (d.hi - d.lo), 0.0, 1.0); }
+double Rng::g() { const double a = u(), b = u(); return std::sqrt(-2.0 * s88m::log(a + 1e-300)) * s88m::cos(TWO_PI * b); }
+double toPhys(const Dim& d, double u) { u = std::clamp(u, 0.0, 1.0); return d.log ? d.lo * s88m::pow(d.hi / d.lo, u) : d.lo + (d.hi - d.lo) * u; }
+double toUnit(const Dim& d, double v) { return std::clamp(d.log ? s88m::log(v / d.lo) / s88m::log(d.hi / d.lo) : (v - d.lo) / (d.hi - d.lo), 0.0, 1.0); }
 
 Vals CmaSession::decode(const std::vector<double>& u) const {
     Vals v(static_cast<size_t>(n));
@@ -762,7 +890,10 @@ Vals CmaSession::decode(const std::vector<double>& u) const {
 double CmaSession::penalty(const std::vector<double>& u) const {
     double p = 0;
     for (double v : u) p += v < 0 ? v * v : v > 1 ? (v - 1) * (v - 1) : 0;
-    return 20.0 * p;
+    // (job "pull": what moving away from the start costs, so a few notes cannot drag a setting to its end for a trifle)
+    double far = 0;
+    for (size_t i = 0; i < u.size(); ++i) far += (u[i] - start[i]) * (u[i] - start[i]);
+    return 20.0 * p + job->pull * far;
 }
 
 void CmaSession::refreshMasks(const Score& fullRef) {
@@ -822,7 +953,7 @@ void CmaSession::init(const Job& j, const Score& s0) {
     bestScore = s0;
     evals = 1; cheapEvals = 0; fullEvals = 1; runs = 0; totalGens = 0;
     rng = Rng { 0x9E3779B97F4A7C15ull ^ uint64_t(j.seed) * 7919 };
-    lambda0 = std::max(4 + int(3 * std::log(double(std::max(1, n)))), std::min(j.threads, 16));
+    lambda0 = std::max(4 + int(3 * s88m::log(double(std::max(1, n)))), std::min(j.threads, 16));
     large = 0; spentLarge = 0; spentSmall = 0; staleRestarts = 0;
     beforeRestartBest = bestCost;
     finished = (n == 0);
@@ -835,7 +966,7 @@ void CmaSession::startRun(const std::vector<double>& m, double sig, int lam, int
     mu = lambda / 2;
     wts.resize(size_t(mu));
     double wsum = 0, w2 = 0;
-    for (int i = 0; i < mu; ++i) { wts[size_t(i)] = std::log(mu + 0.5) - std::log(i + 1.0); wsum += wts[size_t(i)]; }
+    for (int i = 0; i < mu; ++i) { wts[size_t(i)] = s88m::log(mu + 0.5) - s88m::log(i + 1.0); wsum += wts[size_t(i)]; }
     for (double& w : wts) { w /= wsum; w2 += w * w; }
     mueff = 1.0 / w2;
     cc = (4.0 + mueff / n) / (n + 4.0 + 2.0 * mueff / n);
@@ -947,7 +1078,7 @@ void CmaSession::tellFull(const std::vector<int>& indices, const std::vector<Sco
         psn += ps[size_t(i)] * ps[size_t(i)];
     }
     psn = std::sqrt(psn);
-    const bool hs = psn / std::sqrt(1.0 - std::pow(1.0 - cs, 2 * gen)) / chiN < 1.4 + 2.0 / (n + 1);
+    const bool hs = psn / std::sqrt(1.0 - s88m::pow(1.0 - cs, 2 * gen)) / chiN < 1.4 + 2.0 / (n + 1);
     for (int i = 0; i < n; ++i)
         pc[size_t(i)] = (1.0 - cc) * pc[size_t(i)] + (hs ? std::sqrt(cc * (2.0 - cc) * mueff) * yw[size_t(i)] : 0.0);
     for (int i = 0; i < n; ++i)
@@ -961,7 +1092,7 @@ void CmaSession::tellFull(const std::vector<int>& indices, const std::vector<Sco
                 + c1 * (pc[size_t(i)] * pc[size_t(q)] + (hs ? 0.0 : cc * (2.0 - cc) * C[size_t(i * n + q)]))
                 + cmu * r;
         }
-    sigma *= std::exp((cs / damps) * (psn / chiN - 1.0));
+    sigma *= s88m::exp((cs / damps) * (psn / chiN - 1.0));
     sigma = std::min(sigma, 0.5);
     std::vector<double> A = C, w;
     eigen(n, A, B, w);
@@ -979,7 +1110,7 @@ void CmaSession::tellFull(const std::vector<int>& indices, const std::vector<Sco
         if (gain < std::max(0.05, 0.005 * std::fabs(beforeRestartBest))) ++staleRestarts;
         else staleRestarts = 0;
     }
-    if ((job->fast && staleRestarts >= 1) || (job->budget <= 0 && job->maxEvals <= 0)) {
+    if ((job->fast && staleRestarts >= job->stale) || (job->budget <= 0 && job->maxEvals <= 0)) {
         finished = true;
         return;
     }
@@ -990,8 +1121,8 @@ void CmaSession::tellFull(const std::vector<int>& indices, const std::vector<Sco
         spentLarge += std::max(1, e0);
     } else {
         const double u = rng.u();
-        const int lam = std::max(lambda0, int(lambda0 * std::pow(0.5 * (lambda0 << std::max(large, 1)) / lambda0, rng.u() * rng.u())));
-        startRun(best, job->sigma0 * std::pow(10.0, -2.0 * u), lam, job->gens);
+        const int lam = std::max(lambda0, int(lambda0 * s88m::pow(0.5 * (lambda0 << std::max(large, 1)) / lambda0, rng.u() * rng.u())));
+        startRun(best, job->sigma0 * s88m::pow(10.0, -2.0 * u), lam, job->gens);
         spentSmall += std::max(1, lambda);
     }
 }
@@ -1009,6 +1140,10 @@ std::string featJson(const Feat& F) {
     for (int i = 0; i < NBAND; ++i) s += (i ? "," : "") + numStr(F.band[i]);
     s += "],\"early\":[";
     for (int i = 0; i < NEARLY; ++i) for (int h = 0; h < NEH; ++h) s += (i || h ? "," : "") + numStr(F.early[i][h]);
+    if (!F.fall.empty()) {
+        s += "],\"fall\":[";
+        for (size_t i = 0; i < F.fall.size(); ++i) s += (i ? "," : "") + numStr(F.fall[i]);
+    }
     return s + "]}";
 }
 
@@ -1017,7 +1152,7 @@ std::string scoreJson(const Job& j, const Score& S) {
     for (size_t i = 0; i < S.parts.size(); ++i) {
         const Parts& p = S.parts[i];
         s += std::string(i ? "," : "") + "{\"id\":\"" + j.notes[i].id + "\",\"total\":" + numStr(p.total) + ",\"H\":" + numStr(p.H) + ",\"T\":" + numStr(p.T) + ",\"A\":" + numStr(p.A) +
-            ",\"N\":" + numStr(p.N) + ",\"B\":" + numStr(p.B) + ",\"C\":" + numStr(p.C) + ",\"L\":" + numStr(p.L) + ",\"cents\":" + numStr(p.cents) + ",\"centroid\":" + numStr(p.centroid) + ",\"nhr\":" + numStr(p.nhr) + ",\"level\":" + numStr(p.level) + "}";
+            ",\"N\":" + numStr(p.N) + ",\"B\":" + numStr(p.B) + ",\"C\":" + numStr(p.C) + ",\"L\":" + numStr(p.L) + ",\"D\":" + numStr(p.D) + ",\"cents\":" + numStr(p.cents) + ",\"centroid\":" + numStr(p.centroid) + ",\"nhr\":" + numStr(p.nhr) + ",\"level\":" + numStr(p.level) + "}";
     }
     return s + "]}";
 }

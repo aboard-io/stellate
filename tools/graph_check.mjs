@@ -13,7 +13,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url)), UI = join(ROOT, 'ui');
-const SKIP = new Set(['os', 'vendor', 'spl', 'songs', 'docs', 'manual', 'tutorials', 'fonts', 'icons', 'clips', 'generators', 'types', 'presets', 's88engine.js', 'vse88.js']);
+const SKIP = new Set(['os', 'vendor', 'spl', 'songs', 'docs', 'manual', 'tutorials', 'fonts', 'icons', 'clips', 'generators', 'types', 'presets', 's88engine.js', 's88fit.js', 'vse88.js']);
 
 /** the page's own code, with what is in comments and strings blanked, so that a word in one is not a write (lines and columns kept) @param {string} src */
 export function bare(src) {

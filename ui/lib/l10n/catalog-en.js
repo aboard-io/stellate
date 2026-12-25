@@ -1157,6 +1157,111 @@ model-pictures-reset = Reset
 model-pictures-swap-l-and-r = Swap L and R
 model-pictures-this-one-is-heard-through-a = This one is heard through a speaker, so that is what they stand in front of.
 unit-centimetres-short = { $value } cm
+mfr-title = Model a recording
+mfr-choose = Choose a file
+mfr-record = Record
+mfr-record-stop = Stop · { $s } s
+mfr-recording-now = Recording. Play one note at a time.
+mfr-how = Drop a recording of single notes here, or record some.
+mfr-how-more = Three to ten notes from low to high work best. Let each one ring for a second or more, and leave a short gap before the next.
+mfr-cannot = Drums, voices and chords can’t be modelled from a recording yet. Put those on a track as a recording.
+mfr-winds = Winds
+mfr-brass = Brass
+mfr-bowed = Bowed strings
+mfr-plucked = Plucked strings
+mfr-struck = Bars and bells
+mfr-pianos = Pianos
+mfr-make = Make the model
+mfr-again = Make it again
+mfr-stop = Stop
+mfr-progress = How far the search has got
+mfr-keep = Keep
+mfr-name = Name
+mfr-kept-say = { $name } is on the track and in the library.
+mfr-listen = Listen to
+mfr-recording = Recording
+mfr-model = Model
+mfr-switch-tip = Press B to switch. Both play at the same loudness.
+mfr-play = Play notes
+mfr-play-stop = Stop playing
+mfr-instrument = Instrument
+mfr-which = Which is nearest to yours?
+mfr-others = All instruments
+mfr-pictures = The recording and the model
+mfr-harmonics = Harmonics
+mfr-bands = Tone, low to high
+mfr-loudness = Loudness over time
+mfr-seconds = { $s } s
+mfr-tone-says = The strength of each harmonic of { $note } in the recording and the model. They are { $db } dB apart.
+mfr-fall-says = How loud { $note } is as it goes on, in the recording and the model.
+mfr-listening = Listening…
+mfr-no-curves = Choose a note that is used to see it here.
+mfr-notes = Notes
+mfr-count = { $used } used · { $held } held back · { $out } left out
+mfr-note-used = Used
+mfr-note-held = Held back
+mfr-note-out = Left out
+mfr-note-bad = Not usable
+mfr-why-short = Too short. A note needs at least 0.4 seconds.
+mfr-why-quiet = Too quiet to hear its tone. Record it closer or louder.
+mfr-why-clipped = Clipped. Record it again at a lower level.
+mfr-why-unpitched = No clear pitch. If you can hear one, set it here.
+mfr-why-moves = More than one pitch. Trim it to one note.
+mfr-pitch = Pitch
+mfr-lower = A semitone lower
+mfr-higher = A semitone higher
+mfr-octave-down = Octave down
+mfr-octave-up = Octave up
+mfr-from = From (s)
+mfr-to = To (s)
+mfr-use = Use this note
+mfr-leave = Leave it out
+mfr-private = The recording stays on this page. It is never saved in the song or sent anywhere.
+mfr-finding = Finding the notes…
+mfr-guessing = Trying the instruments nearest to it…
+mfr-trying = Trying { $name }
+mfr-ask = Choose the instrument nearest to yours.
+mfr-fitting = { $near ->
+    [very] Very close:
+    [close] Close:
+    [like] Alike:
+   *[far] Still far:
+  } { $now } dB from the recording. It began at { $was }.
+mfr-begins = { $near ->
+    [very] The library’s { $name } is already very close: { $now } dB from the recording.
+    [close] The library’s { $name } is close: { $now } dB from the recording.
+    [like] The library’s { $name } is something like it: { $now } dB from the recording.
+   *[far] The library’s { $name } is { $now } dB from the recording.
+  }
+mfr-result = { $better ->
+    [yes] { $near ->
+        [very] Very close. The model is { $now } dB from the recording. The library’s { $name } was { $was }.
+        [close] Close. The model is { $now } dB from the recording. The library’s { $name } was { $was }.
+        [like] Closer, and you can still tell them apart. The model is { $now } dB from the recording. The library’s { $name } was { $was }.
+       *[far] Closer, but still a different sound: { $now } dB from the recording. The library’s { $name } was { $was }. Try another instrument.
+      }
+    [same] No closer than the library’s { $name }: { $now } dB from the recording.
+   *[no] Worse than the library’s { $name }: { $now } dB from the recording, and it was { $was }. Use the library’s, or try another instrument.
+  }
+mfr-judged = { $count ->
+    [one] Judged on the one note held back, which the search never hears.
+   *[other] Judged on the { $count } notes held back, which the search never hears.
+  }
+mfr-unjudged = Judged on the notes it was made from. With three or more notes, one is held back for a fairer test.
+mfr-tuning = { $way ->
+    [sharp] Your instrument is about { $cents } cents sharp. The model plays in tune.
+   *[flat] Your instrument is about { $cents } cents flat. The model plays in tune.
+  }
+mfr-cut = Only the first 3 minutes are used.
+mfr-kept = Kept as { $name }, on this track and in the library. Undo takes it off the track.
+mfr-failed = The model couldn’t be made. Try again, or use fewer notes.
+mfr-note-failed = One note has no tone at the pitch it was given. Correct its pitch or leave it out.
+mfr-silent = There are no notes in this recording. Record a few single notes with gaps between.
+mfr-unusable = None of these notes can be used. Choose one to see why.
+mfr-unreadable = Can’t read this file. Try a WAV file.
+mfr-microphone = The microphone isn’t available. Allow it in your browser, or choose a file.
+mfr-full = This track plays drums or recordings, and the song has no room for another. Remove a track first.
+mfr-unsaved = It is on the track, but this browser wouldn’t save it in the library.
 `,
 `decks-a-new-song-by-genre = A new song by genre
 decks-a-song-for-deck = A song for deck { $value }
@@ -7891,6 +7996,7 @@ tree-bcol = Bcol
 tree-bearing = Bearing
 tree-beat = Beat
 tree-beats = Beats
+tree-begin-from-an-instrument = Begin from an instrument
 tree-bell = Bell
 tree-belt = Belt
 tree-belter = Belter
@@ -8005,6 +8111,7 @@ tree-chip = Chip
 tree-chip-12 = Chip 12
 tree-chipmunk = Chipmunk
 tree-chirp = Chirp
+tree-choose-a-recording = Choose a recording
 tree-choose-notes = Choose notes
 tree-choose-reference = Choose reference
 tree-choose-take = Choose take
@@ -8101,6 +8208,7 @@ tree-copy-thing = Copy thing
 tree-copy-to-the-next = Copy to the next
 tree-cord = Cord
 tree-corners = Corners
+tree-correct-a-note = Correct a note
 tree-count = Count
 tree-count-in = Count in
 tree-country = Country
@@ -8400,6 +8508,7 @@ tree-find = Find
 tree-find-a-genre = Find a genre
 tree-find-clip = Find clip
 tree-find-loop = Find loop
+tree-find-the-nearest-instrument = Find the nearest instrument
 tree-find-the-notes = Find the notes
 tree-fine-tune = Fine tune
 tree-finish-the-mix = Finish the mix
@@ -8458,6 +8567,7 @@ tree-foot-cc = Foot cc
 tree-footswitch = Footswitch
 tree-forget-my-changes = Forget my changes
 tree-forget-progress = Forget progress
+tree-forget-the-recording = Forget the recording
 tree-form = Form
 tree-formant = Formant
 tree-format = Format
@@ -8479,6 +8589,7 @@ tree-freq = Freq
 tree-freq-shift = Freq shift
 tree-fresh = Fresh
 tree-from = From
+tree-from-a-recording = From a recording
 tree-from-the-colours = From the colours
 tree-from-the-form = From the form
 tree-from-the-library = From the library
@@ -8603,6 +8714,7 @@ tree-hear-notes = Hear notes
 tree-hear-original = Hear original
 tree-hear-the-band = Hear the band
 tree-hear-the-chord = Hear the chord
+tree-hear-the-notes = Hear the notes
 tree-height = Height
 tree-held-point = Held point
 tree-hi = Hi
@@ -8782,6 +8894,7 @@ tree-keep-notes = Keep notes
 tree-keep-part = Keep part
 tree-keep-slider-result = Keep slider result
 tree-keep-the-automorph = Keep the automorph
+tree-keep-the-model = Keep the model
 tree-keep-the-path = Keep the path
 tree-keep-the-photo = Keep the photo
 tree-keep-what-i-just-played = Keep what I just played
@@ -8978,6 +9091,7 @@ tree-make-independent = Make independent
 tree-make-room-for-a-sound = Make room for a sound
 tree-make-safe = Make safe
 tree-make-section-own = Make section own
+tree-make-the-model = Make the model
 tree-make-the-song = Make the song
 tree-make-up = Make up
 tree-make-your-own = Make your own
@@ -9048,6 +9162,7 @@ tree-mod-env-s = Mod env s
 tree-mod-wheel = Mod wheel
 tree-mode = Mode
 tree-model = Model
+tree-model-a-recording = Model a recording
 tree-modular = Modular
 tree-modulate = Modulate
 tree-module = Module
@@ -9806,9 +9921,11 @@ tree-record-a-drone = Record a drone
 tree-record-a-path = Record a path
 tree-record-audio = Record audio
 tree-record-loop = Record loop
+tree-record-notes = Record notes
 tree-record-the-filter = Record the filter
 tree-record-the-lfo-s-shape = Record the lfo's shape
 tree-recorder = Recorder
+tree-recording-or-model = Recording or model
 tree-redo = Redo
 tree-redo-layer = Redo layer
 tree-reed = Reed
@@ -10186,6 +10303,7 @@ tree-stock = Stock
 tree-stone = Stone
 tree-stop = Stop
 tree-stop-all = Stop all
+tree-stop-and-use-the-best = Stop and use the best
 tree-stop-drone = Stop drone
 tree-stop-grid = Stop grid
 tree-stop-hearing = Stop hearing
@@ -10491,6 +10609,7 @@ tree-upper = Upper
 tree-upper-at = Upper at
 tree-upright = Upright
 tree-use = Use
+tree-use-a-note = Use a note
 tree-use-it = Use it
 tree-use-moth = Use moth
 tree-use-on-song = Use on song

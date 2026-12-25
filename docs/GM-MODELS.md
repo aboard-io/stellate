@@ -338,10 +338,8 @@ Every program falls into one of three buckets: **(1) Dedicated physical model** 
 - **Explicit per-worker scratch (`Scratch`):** FFT plans, windows, bin-to-band lookup tables, voice memory, and audio buffers live in a caller-owned `Scratch` object instead of hidden globals.
 - **Deterministic evaluation budgets:** `maxEvals` stops search identically across runs with the same seed instead of depending on `steady_clock`.
 
-### Remaining changes to build and run `s88fit.wasm` in browser workers
+### In the browser
 
-1. **Thin Emscripten C API (`tools/fit/fit_wasm.cpp`):** Export `extern "C"` functions for `s88fit_create(jobJson)`, `s88fit_add_ref_audio(noteIdx, bytes, len)` (calling `decodeAudio` + `features`), `s88fit_ask_cheap()`, `s88fit_eval_note(candVals, noteIdx, cheap)`, `s88fit_tell_cheap()`, `s88fit_tell_full()`, `s88fit_result()`, and `s88fit_destroy()`.
-2. **Build script (`wasm/build_fit.sh`):** Compile `tools/fit/fit_core.cpp`, `tools/fit/fit_wasm.cpp`, `s88_musl_math`, `s88_pocketfft`, `s88_yyjson`, and the `S88_FIT`-compiled model sources (`Brass.cpp`, `Reed.cpp`, `Flue.cpp`, `FreeReed.cpp`, `Organ.cpp`, `Bowed.cpp`, `Kinds.cpp`, `Model.cpp`, `Json.cpp`) with `-DS88_FIT -O3 -ffp-contract=off -sMODULARIZE=1 -sEXPORT_ES6=1 -sENVIRONMENT=worker,web -sALLOW_MEMORY_GROWTH=1` (separate from `ui/s88engine.*`).
-3. **Remove `thread_local` from `Fit.h` under `__EMSCRIPTEN__`:** In single-threaded Web Workers, `Fit.h`'s `thread_local` degrades cleanly if guarded with `#ifdef __EMSCRIPTEN__` -> plain storage (avoids TLS emulation overhead in wasm).
-4. **Browser worker coordinator (JS):** Main thread holds one `CmaSession`, sends each dropped recording `ArrayBuffer` once to workers to compute/cache `Feat` (or computes `Feat` in IndexedDB), then dispatches `askCheap()` / `promote` slices to `N` Web Workers (`navigator.hardwareConcurrency - 1`) via `postMessage` and reports progress + live audition WAV/preset back to the UI.
-5. **Expose `StruckKeys.cpp`, `Guitar.cpp`, `Piano.cpp`, `Bowed.cpp` kinds in `renderModel()`:** Currently `fit_core.cpp` renders `brass`, `wind`, and `synth`; adding `bowed`, `flue`, `freereed`, `guitar`, `struck`, and `piano` (~20 lines each) lets browser workers fit every acoustic family through the same wasm module.
+Done: `wasm/build_fit.sh` builds `ui/s88fit.wasm`, `ui/fit-search.js` shares it out among workers, and the page is Model a
+recording. See [FIT.md, section 11](FIT.md#11-in-the-browser). It fits an instrument's own settings, so every kind that plays
+pitched notes is in it: winds, brass, bowed, plucked, struck bars, pianos. Drums and voices are not.
