@@ -23,7 +23,7 @@ set(S88_DSP_CORE_SOURCES
   src/stellate88/Bbd.cpp src/stellate88/Reverb.cpp src/stellate88/Antialias.cpp src/stellate88/Converter.cpp
   src/stellate88/Glottis.cpp src/stellate88/FmVoice.cpp)
 set(S88_MICRO_SOURCES
-  src/stellate88/Micro.cpp src/stellate88/MicroFrame.cpp)
+  src/stellate88/Micro.cpp src/stellate88/MicroFrame.cpp src/stellate88/MicroRest.cpp)
 
 # The STELLATE 88 engine's sources (plain C++17: the plugin, the tests, WebAssembly and the fuzzers build them)
 set(S88_ENGINE_SOURCES

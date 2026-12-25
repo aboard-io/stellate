@@ -7,7 +7,7 @@
 // of(id, o) makes a lab's player, of(id) finds it. o: { rack() {path, name}, track() the track it is on or -1, dial(graph)? the rack
 // set as the lab is, kit()? its sound is a drum kit, no rack, round()? {notes, len, bpm} what it goes round while it is on, or null,
 // solo()? the song that plays that, drone()? the note it holds when it goes round nothing }
-// Defines window.S88RackPlayer { of }: a player is { on, held, step, changed, build(), play(note, vel), off(), stop(), own(), wave(alone) }.
+// Defines window.S88RackPlayer { of }: a player is { on, held, step, changed, build(), play(note, vel), off(), stop(), own(), wave(track) }.
 (function (/** @type {any} */ root) {
 'use strict';
 const Store = root.S88LabStore; if (!Store) return;
@@ -72,10 +72,10 @@ const make = (/** @type {any} */ o) => {
   P.stop = () => { quit(); clearTimeout(timer); timer = 0; off(); P.on = false; P.step = -1; head(); };
   /** the last 2048 samples of its own engine, or null while that is not running */
   P.own = () => { const r = P.run; return r && r.engine.context.state === 'running' ? (r.tap.getFloatTimeDomainData(r.x), r.x) : null; };
-  /** the last 2048 samples of it, or null: its own engine's, and with ALONE (its track is all that sounds there) the project's */
-  P.wave = alone => {
-    const a = P.own(), W = root.S88Web, b = alone && W && W.masterScope ? W.masterScope() : null; if (!a || !b) return a || b;
-    const out = new Float32Array(a.length); for (let i = 0; i < out.length; ++i) out[i] = a[i] + (b[i] || 0); return out;
+  /** the last 2048 samples of it, or null: its own engine's, and TRACK, what is measured of its track there (as long, with fewer points) */
+  P.wave = track => {
+    const a = P.own(), b = track; if (!a || !b) return a || b;
+    const out = new Float32Array(a.length); for (let i = 0; i < out.length; ++i) out[i] = a[i] + (b[Math.floor(i * b.length / a.length)] || 0); return out;
   };
   return P;
 };

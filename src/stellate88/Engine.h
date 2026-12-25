@@ -323,6 +323,7 @@ public:
     bool popRecord(RecordEvent& e) { return records.pop(e); }
     Status status() const; // a copy of the last block's status (not for the audio thread)
     double sampleRate() const { return sr; }
+    bool insertResting(int t, int k) const { return inserts[t][k].resting(); }
     bool cpu(CpuReport& out) const { return prof.read(out); } // MEMORY's CPU (Prof.h): the last second's report
     // the output's latency, to report to the host: the PDC's delay now (section 69) and the limiter's lookahead (MXA-88)
     int latencySamples() const { return pdcTotal.load(std::memory_order_relaxed) + master.latency(); }

@@ -1,5 +1,6 @@
 // The DSP-88's microcode: its instructions, the verifier and the interpreter (Micro.h; docs/STELLATE88.md section 49).
 #include "Micro.h"
+#include "MicroRest.h"
 #include "Taps.h"
 #include "FxMath.h"
 #include "Json.h"
@@ -883,7 +884,31 @@ Prog fromJson(const Json& j) {
     return p;
 }
 
+// (a machine asleep: see letRest)
+struct Machine::Nap {
+    Rest plan;
+    struct Lists {
+        std::vector<Dec> dec; std::vector<double> opCache; std::vector<Region> regs;
+        int ncold = 0, nsuper = 0, nsampleHoist = 0, nkw = 0; uint16_t coldUsedMask = 0, qused = 0;
+        uint8_t kw[NK] = {}; bool coldK[NK] = {};
+    } other;
+    bool decoding = false, down = false, still = false;
+    int quiet = 0, look = 0;                  // samples of silence in; until its memory is looked at
+    size_t run[NLINE] = {}, at[NLINE] = {};   // how much of a line in a row was written silent, and where that got to
+    // as it stood when it last ran asleep: its registers, its filters, the vectors' memory, and all it is told
+    double k[NK] = {}, s[NBUF] = {};
+    Biquad q[NBQ];
+    std::vector<double> v;
+    // (one that settles) as it stood when last looked at, with k, s, q and v above; what each line is full of; the loudest since
+    std::vector<double> b, rmem; std::vector<float> ring; std::vector<Near> clean; std::vector<Twice> ends;
+    float full[NLINE] = {}, loud = 0; bool seen = false, probe = false;
+    struct Told { float p[NKNOB]; double bpm, pos, inc, gate, vel; int note, mask, key; bool running, side; } told {};
+};
+Machine::Machine() = default;
+Machine::~Machine() = default;
+
 bool Machine::load(const Prog& p, double rate) {
+    nap.reset();
     pr = p;
     live = false;
     if (!pr.ok) { pr.code.clear(); pr.lines.clear(); pr.natives.clear(); }
@@ -916,11 +941,14 @@ void Machine::prepare(double rate) {
     { bool any = false; for (const Ins& in : pr.code) any = any || in.op == BRING; ring.assign(any ? size_t(RING) : 0, 0.f); }
     { size_t n = 0, l = 0, v = 0; for (const Ins& in : pr.code) { n += in.op == BCLEAN; l += in.op == BLADDER || in.op == BPOLES; v += in.op == BVCO; } clean.assign(n, Near()); ends.assign(l, Twice()); edges.assign(v, Corner()); }
     fm = makeFrames(pr, srate); // (49.6) its spectra and convolutions
+    if (nap) nap->down = false;
     decode(); // (the native blocks remade, the vectors' memory: their places)
+    if (nap) decodeRest();
     reset();
 }
 
 void Machine::reset() {
+    if (nap) { if (nap->down) swapLists(); nap->quiet = 0; nap->still = false; }
     glideEnd();
     for (Osc& o : osc) o.met = false;
     std::memset(B, 0, sizeof B);
@@ -1112,6 +1140,7 @@ bool pure(int op) {
     }
 }
 } // namespace
+void scalarAccess(const Ins& in, int* rd, int& nr, int* wr, int& nw) { access(in, rd, nr, wr, nw); }
 
 // (a filter is designed at 48 kHz's numbers when its rate is a voice's: LIVE, or a print at 256 a cycle. A Hz there is a
 // harmonic, and the design's floor of 10 Hz would be the tenth)
@@ -1124,7 +1153,9 @@ void Machine::decode() {
     dec.clear();
     opCache.clear();
     ncold = 0; nsuper = 0; nsampleHoist = 0; nkw = 0; qused = 0; nring = 0;
-    for (const Ins& in : pr.code) nring += in.op == BRING;
+    // (the program at rest, decoded beside the whole one: places counted, and rates taken, as in the whole)
+    const Ins* const whole = nap && nap->decoding ? nap->plan.code.data() : pr.code.data();
+    for (size_t i = 0; i < pr.code.size(); ++i) nring += whole[i].op == BRING;
     std::memset(coldK, 0, sizeof coldK);
     if (!pr.ok) return;
     const int n = int(pr.code.size());
@@ -1239,15 +1270,15 @@ void Machine::decode() {
         case DCUBIC: case DTAP: x.p = &L[in.b]; break;
         case DWRITE: x.p = &L[in.d]; break;
         case NATIVE: x.p = N[int(in.imm)].get(); x.x[0] = R[in.a + 1]; x.x[1] = R[in.d + 1]; x.k = &K[in.b]; break;
-        case BVCO: for (const Ins* p = pr.code.data(); p < &in; ++p) x.n += p->op == BVCO; x.p = &edges[x.n]; x.x[0] = R[(q >> 4) & 15]; x.x[1] = R[(q >> 8) & 15]; x.x[2] = R[(q >> 12) & 15]; break;
-        case BCLEAN: for (const Ins* p = pr.code.data(); p < &in; ++p) x.n += p->op == BCLEAN; x.p = &clean[x.n]; break;
+        case BVCO: for (const Ins* p = whole; p < whole + idx; ++p) x.n += p->op == BVCO; x.p = &edges[x.n]; x.x[0] = R[(q >> 4) & 15]; x.x[1] = R[(q >> 8) & 15]; x.x[2] = R[(q >> 12) & 15]; break;
+        case BCLEAN: for (const Ins* p = whole; p < whole + idx; ++p) x.n += p->op == BCLEAN; x.p = &clean[x.n]; break;
         case BSTEP: x.x[0] = R[q & 15]; x.x[1] = R[(q >> 4) & 15]; break;
         case BFOLD: case BSH: case BLPG: x.x[0] = R[q & 15]; break;
         case DLOOP: case BCOMB: x.p = &L[q & 3]; x.x[0] = R[(q >> 4) & 15]; break;
         case BPOLES: x.x[2] = R[(q >> 8) & 15]; [[fallthrough]];
-        case BLADDER: for (const Ins* p = pr.code.data(); p < &in; ++p) x.n += p->op == BLADDER || p->op == BPOLES; x.p = &ends[x.n]; [[fallthrough]];
+        case BLADDER: for (const Ins* p = whole; p < whole + idx; ++p) x.n += p->op == BLADDER || p->op == BPOLES; x.p = &ends[x.n]; [[fallthrough]];
         case BPHASER: case BRING: case BSVF: case BDIODE: x.x[0] = R[q & 15]; x.x[1] = R[(q >> 4) & 15];
-            if (in.op == BRING) for (const Ins* p = pr.code.data(); p < &in; ++p) x.n += p->op == BRING;
+            if (in.op == BRING) for (const Ins* p = whole; p < whole + idx; ++p) x.n += p->op == BRING;
             break;
         case TREAD: x.p = &pr.tables[size_t(q & 3)]; break;
         case BUP: case BDOWN: { // (spec 74) a rate but x2: its memory
@@ -1276,7 +1307,7 @@ void Machine::decode() {
     uint8_t osOf[MAXCODE] = {};
     hasOs = false; upShift = 0;
     for (int i = 0, in2 = 0; i < n; ++i) {
-        const Ins& ci = pr.code[size_t(i)];
+        const Ins& ci = whole[size_t(i)];
         if (ci.op == BUP) { const int r = std::clamp(int(ci.imm), 0, 4); hasOs = true; in2 = 1 + r; if (r <= 2) upShift = std::max(upShift, r + 1); continue; }
         if (ci.op == BDOWN) { in2 = 0; continue; }
         osOf[i] = uint8_t(in2);
@@ -3189,6 +3220,240 @@ void Machine::run(const float* inL, const float* inR, float* outL, float* outR, 
 // ============================================================================
 // MachineQuad: 4-voice polyphonic SIMD execution in lockstep (zero RT allocs)
 // ============================================================================
+// ---- at rest (MicroRest.h). Asleep, the machine's two lists of instructions change places: the whole program's, and what
+// goes on by itself. The registers are the same ones, so there is nothing to bring up to date when it wakes
+bool Machine::restOn = true;
+
+void Machine::letRest() {
+    if (live || !pr.ok) return;
+    std::unique_ptr<Nap> x(new Nap());
+    x->plan = restOf(pr);
+    if (!x->plan.can) return;
+    x->v.assign(vst.size(), 0.0);
+    if (x->plan.settles) { x->b.assign(size_t(NBUF * CHUNK), 0.0); x->rmem = rmem; x->ring = ring; x->clean = clean; x->ends = ends; }
+    nap = std::move(x);
+    decodeRest();
+}
+void Machine::decodeRest() {
+    if (!nap->plan.runs) return;
+    swapLists();
+    nap->down = false;
+    pr.code.swap(nap->plan.code); // (each instruction kept is where it was, so the lists share the one program after)
+    nap->decoding = true;
+    dec.reserve(pr.code.size());
+    decode();
+    nap->decoding = false;
+    pr.code.swap(nap->plan.code);
+    swapLists();
+    nap->down = false;
+}
+void Machine::swapLists() { // (nothing allocated)
+    Nap::Lists& o = nap->other;
+    dec.swap(o.dec); opCache.swap(o.opCache); regs.swap(o.regs);
+    std::swap(ncold, o.ncold); std::swap(nsuper, o.nsuper); std::swap(nsampleHoist, o.nsampleHoist);
+    std::swap(nkw, o.nkw); std::swap(coldUsedMask, o.coldUsedMask); std::swap(qused, o.qused);
+    std::swap(kw, o.kw); std::swap(coldK, o.coldK);
+    nap->down = !nap->down;
+    fresh = true; // (what follows only the knobs is worked out again, the same)
+}
+bool Machine::canRest() const { return nap != nullptr; }
+bool Machine::resting() const { return nap && nap->down; }
+
+namespace {
+constexpr float SILENT = 1e-9f;    // -180 dB: a sound under it is none, in and in what remembers it
+constexpr float UNHEARD = 1e-7f;   // -140 dB: the most that may still come out as it falls asleep
+constexpr double NOTHING = 1e-12;  // a scalar kept (a level squared is one, -120 dB)
+bool under(const double* x, size_t n, double most) { bool ok = true; for (size_t i = 0; i < n; ++i) ok = ok && std::fabs(x[i]) < most; return ok; } // (a NaN is not)
+}
+
+// all that was supposed zero is as good as zero
+bool Machine::memoryQuiet() const {
+    const Rest& r = nap->plan;
+    for (uint8_t l : r.lines) if (nap->run[l] < L[l].buf.size()) return false;
+    for (uint8_t x : r.lookK) if (!(std::fabs(K[x]) < NOTHING)) return false;
+    for (uint8_t x : r.lookS) if (!(std::fabs(S[x]) < double(SILENT))) return false;
+    for (uint8_t x : r.lookB) if (!under(B[x], CHUNK, double(SILENT))) return false;
+    for (uint8_t x : r.q) if (!(std::fabs(Q[x >> 1].z1[x & 1]) < double(SILENT) && std::fabs(Q[x >> 1].z2[x & 1]) < double(SILENT))) return false;
+    for (uint16_t i : r.own) {
+        const Ins& in = pr.code[i];
+        int nth = 0;
+        const auto place = [&](auto is) { for (size_t j = 0; j < i; ++j) nth += is(pr.code[j].op); return size_t(nth); };
+        switch (in.op) {
+        case BLADDER: case BPOLES: if (!(ends[place([](int o) { return o == BLADDER || o == BPOLES; })].most() < double(SILENT))) return false; break;
+        case BCLEAN: if (!(clean[place([](int o) { return o == BCLEAN; })].most() < double(SILENT))) return false; break;
+        case BRING: {
+            const float* x = &ring[place([](int o) { return o == BRING; }) * (RING / 2)];
+            for (int j = 0, n = nring > 1 ? RING / 2 : RING; j < n; ++j) if (!(std::fabs(x[j]) < SILENT)) return false;
+            break;
+        }
+        case BUP: case BDOWN: if (in.imm > 0 && !under(&rmem[rat[i]], RMEM, double(SILENT))) return false; break;
+        case VBANK: { const size_t d = size_t(4 + 3 * vn[i]); if (!under(&vst[vat[i] + d], size_t(vecState(in, vn[i])) - d, double(SILENT))) return false; break; }
+        case VENV: if (!under(&vst[vat[i]], vn[i], NOTHING)) return false; break;
+        case CONV: if (nap->quiet < int((IR_SECS + 0.01) * srate) + 4 * CONV_HEAD) return false; break; // (an impulse is no longer than this)
+        default: break;
+        }
+    }
+    return !r.frames || framesQuiet(*fm, double(SILENT));
+}
+
+// one that settles: what it keeps, noted; and whether it all stands where it was noted
+void Machine::noteStand() {
+    Nap& a = *nap;
+    std::copy(K, K + NK, a.k); std::copy(S, S + NBUF, a.s); std::copy(Q, Q + NBQ, a.q); std::copy(vst.begin(), vst.end(), a.v.begin());
+    std::copy(&B[0][0], &B[0][0] + NBUF * CHUNK, a.b.begin()); std::copy(rmem.begin(), rmem.end(), a.rmem.begin());
+    std::copy(ring.begin(), ring.end(), a.ring.begin()); std::copy(clean.begin(), clean.end(), a.clean.begin()); std::copy(ends.begin(), ends.end(), a.ends.begin());
+}
+bool Machine::stands() const {
+    const Nap& a = *nap;
+    const Rest& r = a.plan;
+    const auto same = [](const auto* x, const auto* y, size_t n) { for (size_t i = 0; i < n; ++i) if (!(std::fabs(double(x[i]) - double(y[i])) < NOTHING)) return false; return true; };
+    for (uint8_t l : r.lines) if (a.run[l] < L[l].buf.size()) return false;
+    for (uint8_t x : r.lookK) if (!same(&K[x], &a.k[x], 1)) return false;
+    for (uint8_t x : r.lookS) if (!same(&S[x], &a.s[x], 1)) return false;
+    for (uint8_t x : r.lookB) if (!same(B[x], &a.b[size_t(x) * CHUNK], CHUNK)) return false;
+    for (uint8_t x : r.q) if (!same(&Q[x >> 1].z1[x & 1], &a.q[x >> 1].z1[x & 1], 1) || !same(&Q[x >> 1].z2[x & 1], &a.q[x >> 1].z2[x & 1], 1)) return false;
+    for (uint16_t i : r.own) {
+        const Ins& in = pr.code[i];
+        if ((in.op == BUP || in.op == BDOWN) && in.imm > 0 && !same(&rmem[rat[i]], &a.rmem[rat[i]], RMEM)) return false;
+        if ((in.op == VBANK || in.op == VENV) && !same(&vst[vat[i]], &a.v[vat[i]], in.op == VENV ? size_t(vn[i]) : size_t(vecState(in, vn[i])))) return false;
+        if (in.op == BRING && !same(ring.data(), a.ring.data(), ring.size())) return false;
+        if (in.op == BCLEAN) for (size_t j = 0; j < clean.size(); ++j) if (!(clean[j].from(a.clean[j]) < NOTHING)) return false;
+        if (in.op == BLADDER || in.op == BPOLES) for (size_t j = 0; j < ends.size(); ++j) if (!(ends[j].from(a.ends[j]) < NOTHING)) return false;
+    }
+    return true;
+}
+
+void Machine::fallAsleep() {
+    const Rest& r = nap->plan;
+    if (r.settles) { if (r.runs) swapLists(); else nap->down = true; nap->still = false; return; }
+    for (uint8_t x : r.zeroK) K[x] = 0;
+    for (uint8_t x : r.zeroS) S[x] = 0;
+    for (uint8_t x : r.zeroB) std::fill(B[x], B[x] + CHUNK, 0.0);
+    for (uint8_t x : r.q) Q[x >> 1].z1[x & 1] = Q[x >> 1].z2[x & 1] = 0;
+    for (uint8_t x : r.v) std::fill(vreg(x, 0), vreg(x, 0) + NLANE * CHUNK, 0.0);
+    for (uint16_t i : r.own) {
+        const Ins& in = pr.code[i];
+        size_t nth = 0;
+        for (size_t j = 0; j < i; ++j) nth += pr.code[j].op == in.op || (in.op == BLADDER && pr.code[j].op == BPOLES) || (in.op == BPOLES && pr.code[j].op == BLADDER);
+        switch (in.op) {
+        case BLADDER: case BPOLES: ends[nth].calm(); break;
+        case BCLEAN: clean[nth].calm(); break;
+        case BRING: std::fill_n(&ring[nth * (RING / 2)], nring > 1 ? RING / 2 : RING, 0.f); break;
+        case BUP: case BDOWN: if (in.imm > 0) std::fill_n(&rmem[rat[i]], RMEM, 0.0); break;
+        case VBANK: { const size_t d = size_t(4 + 3 * vn[i]); std::fill_n(&vst[vat[i] + d], size_t(vecState(in, vn[i])) - d, 0.0); break; }
+        case VENV: std::fill_n(&vst[vat[i]], vn[i], 0.0); break;
+        default: break; // (a line's silence is written as zeros while it is waited for: linesHeard)
+        }
+    }
+    if (r.frames) framesCalm(*fm);
+    if (r.runs) swapLists(); else nap->down = true;
+    nap->still = false;
+}
+
+// how long each line has been written silent; what was, made zero, so that when all of it is there is nothing in it
+void Machine::linesHeard() {
+    for (uint8_t l : nap->plan.lines) {
+        Line& x = L[l];
+        const size_t n = x.buf.size();
+        size_t& run = nap->run[l];
+        if (nap->plan.settles) { // (the same all along)
+            for (size_t i = nap->at[l]; i != x.w; i = i + 1 == n ? 0 : i + 1) { if (std::fabs(x.buf[i] - nap->full[l]) < SILENT) ++run; else { nap->full[l] = x.buf[i]; run = 1; } }
+            nap->at[l] = x.w;
+            continue;
+        }
+        for (size_t i = nap->at[l]; i != x.w; i = i + 1 == n ? 0 : i + 1) {
+            if (std::fabs(x.buf[i]) < SILENT) { x.buf[i] = 0; ++run; } else run = 0;
+        }
+        nap->at[l] = x.w;
+    }
+}
+
+// a block, as run() has it, or nothing to do: true if it rested (what comes out is silence)
+bool Machine::process(const float* inL, const float* inR, float* outL, float* outR, int n, const float (&p)[NKNOB], double bpm, double pos16, double inc16) {
+    if (!nap || !pr.ok) { run(inL, inR, outL, outR, n, p, bpm, pos16, inc16); return false; }
+    Nap& a = *nap;
+    bool silent = restOn && tapSink == nullptr; // (what is watched is what the whole program says)
+    if (silent) { float most = 0; bool sane = true; for (int i = 0; i < n; ++i) { const float x = std::fabs(inL[i]), y = std::fabs(inR[i]); most = std::max(most, std::max(x, y)); sane = sane && x == x && y == y; } silent = sane && most < SILENT; }
+    if (silent && a.plan.key && side != nullptr) for (int i = 0; i < n; ++i) if (!(std::fabs(side[i]) < SILENT)) { silent = false; break; }
+    if (a.plan.settles && !tell(p, bpm, pos16, inc16)) silent = false; // (it stands where what it is told holds it)
+    if (a.down && silent) { restFor(n, p, bpm, pos16, inc16); std::fill_n(outL, n, 0.f); std::fill_n(outR, n, 0.f); return true; }
+    if (a.down) { if (a.plan.runs) swapLists(); else { a.down = false; fresh = true; } a.quiet = 0; }
+    if (!silent) { run(inL, inR, outL, outR, n, p, bpm, pos16, inc16); a.quiet = 0; return false; }
+    if (a.quiet == 0) { for (uint8_t l : a.plan.lines) { a.at[l] = L[l].w; a.run[l] = 0; } a.look = 0; a.loud = 0; a.seen = a.probe = false; }
+    int i0 = 0;
+    bool stood = false;
+    if (a.probe && n > 1) { // (it stood a fiftieth of a second; and does it, a sample on? A clock's round could be as long as that)
+        noteStand();
+        run(inL, inR, outL, outR, 1, p, bpm, pos16, inc16);
+        stood = stands();
+        i0 = 1;
+        a.probe = false;
+        const float* const sd = side;
+        if (side) ++side;
+        run(inL + 1, inR + 1, outL + 1, outR + 1, n - 1, p, bpm, pos16 + inc16, inc16);
+        side = sd;
+    } else run(inL, inR, outL, outR, n, p, bpm, pos16, inc16);
+    linesHeard();
+    for (int i = 0; i < n; ++i) { const float x = std::max(std::fabs(outL[i]), std::fabs(outR[i])); a.loud = x <= a.loud ? a.loud : x == x ? x : 1.f; }
+    if (stood && a.loud < UNHEARD) { fallAsleep(); return false; }
+    if (i0) a.seen = false;
+    a.quiet = std::min(a.quiet + n, 1 << 30);
+    // (after a tenth of a second, and its own delay; then looked at every fiftieth)
+    if (a.quiet < int(0.1 * srate) || (a.look -= n) > 0) return false;
+    a.look = int(0.02 * srate);
+    if (!a.plan.settles) { if (a.loud < UNHEARD && memoryQuiet()) fallAsleep(); }
+    else { a.probe = a.seen && a.loud < UNHEARD && stands(); noteStand(); a.seen = true; }
+    a.loud = 0;
+    return false;
+}
+
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wfloat-equal" // exact on purpose: what it is told, and what stands still, bit for bit
+// what the machine is told, kept: whether it is as it was
+bool Machine::tell(const float (&p)[NKNOB], double bpm, double pos16, double inc16) {
+    Nap::Told t {};
+    std::copy(p, p + NKNOB, t.p);
+    t.bpm = bpm; t.gate = gate; t.vel = vel; t.note = trackNote; t.mask = scaleMask; t.key = scaleKey; t.running = running; t.side = side != nullptr;
+    if (nap->plan.pos) { t.pos = pos16; t.inc = inc16; }
+    const Nap::Told& o = nap->told;
+    const bool same = std::equal(t.p, t.p + NKNOB, o.p) && t.bpm == o.bpm && t.pos == o.pos && t.inc == o.inc && t.gate == o.gate && t.vel == o.vel
+        && t.note == o.note && t.mask == o.mask && t.key == o.key && t.running == o.running && t.side == o.side;
+    nap->told = t;
+    return same;
+}
+#pragma clang diagnostic pop
+
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wfloat-equal" // exact on purpose: what it is told, and what stands still, bit for bit
+// N samples asleep: what goes on by itself, unless it stands still and nothing it is told has changed
+void Machine::restFor(int n, const float (&p)[NKNOB], double bpm, double pos16, double inc16) {
+    Nap& a = *nap;
+    if (a.plan.frames) framesSkip(*fm, pr, n);
+    if (!a.plan.runs) { tick = (tick + uint32_t(n)) & 7; return; }
+    if (a.plan.still) {
+        const bool same = a.plan.settles || tell(p, bpm, pos16, inc16);
+        if (a.still && same && !(a.plan.side && side != nullptr)) { tick = (tick + uint32_t(n)) & 7; return; }
+        std::copy(K, K + NK, a.k); std::copy(S, S + NBUF, a.s); std::copy(Q, Q + NBQ, a.q); std::copy(vst.begin(), vst.end(), a.v.begin());
+        for (int i = 0; i < 4; ++i) a.k[i] = K[i] = double(std::clamp(p[i], 0.f, 100.f) / 100); // (what it is told is compared above)
+        a.k[7] = 0;
+    }
+    float none[256] = {}, l[256], r[256];
+    for (int i = 0; i < n; i += 256) {
+        const float* const sd = side;
+        if (side) side += i;
+        run(none, none, l, r, std::min(256, n - i), p, bpm, pos16 + inc16 * i, inc16);
+        side = sd;
+    }
+    for (uint8_t x : a.plan.free) if (std::fabs(K[x]) < (a.plan.settles ? 1e-30 : NOTHING)) K[x] = 0;
+    if (!a.plan.still) return;
+    a.still = true;
+    for (int i = KIN; i < NK && a.still; ++i) a.still = isInput(i) || K[i] == a.k[i];
+    for (int i = 0; i < NBUF && a.still; ++i) a.still = S[i] == a.s[i];
+    for (int i = 0; i < NBQ && a.still; ++i) for (int c = 0; c < 2; ++c) a.still = a.still && Q[i].z1[c] == a.q[i].z1[c] && Q[i].z2[c] == a.q[i].z2[c] && Q[i].b0 == a.q[i].b0 && Q[i].a1 == a.q[i].a1 && Q[i].a2 == a.q[i].a2;
+    for (size_t i = 0; i < a.v.size() && a.still; ++i) a.still = vst[i] == a.v[i];
+}
+#pragma clang diagnostic pop
+
 void MachineQuad::reserveLive() {
     for (int v = 0; v < 4; ++v) {
         ring[v].assign(size_t(RING), 0.f);

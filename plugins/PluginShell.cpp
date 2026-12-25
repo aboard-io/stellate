@@ -898,7 +898,7 @@ private:
                 return juce::var(o);
             }
             const s88::TapPlace pl { uint8_t(std::clamp(int(num(1, 3)), 0, 3)), int8_t(num(2, 0)), int8_t(num(3, -1)) };
-            const s88::TapKind kd = s88::TapKind(std::clamp(int(num(4, 0)), 0, 3));
+            const s88::TapKind kd = s88::TapKind(std::clamp(int(num(4, 0)), 0, s88::TAP_KINDS - 1));
             std::string err;
             const int id = proc.studio->engine().taps().watch(pl, kd, &err);
             o->setProperty("id", id);

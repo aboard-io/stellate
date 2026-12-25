@@ -32,6 +32,9 @@ try {
     await p.page.emulateMedia({ reducedMotion: 'reduce' }); await p.waitForTimeout(700); { const l = await watch(p, m, 1500); assert.equal(kinds(l.map(x => x.phase)), 1, 'nothing goes round'); assert(l.at(-1).loud > 0.05, 'and the reading is right'); } await p.page.emulateMedia({ reducedMotion: 'no-preference' });
     await p.getByText('Stop drone').click(); await p.waitForTimeout(1200); await rests(p, pic, 'the machine, stopped'); assert((await p.evaluate(m)).high.every(v => v === 0));
     await p.getByRole('radio', { name: 'Panel', exact: true }).click(); await p.waitForTimeout(800); await rests(p, () => [...document.querySelectorAll('.dl canvas')].map(c => { try { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i]) | 0; return h; } catch { return 0; } }), 'the panel, stopped');
+    // and nothing is drawn: a stopped drone costs no picture, as a panel and as a machine, until something is changed
+    const drawn = ms => p.evaluate(async ms => { const C = CanvasRenderingContext2D.prototype, keep = C.fillRect, set = C.setTransform; let n = 0; C.fillRect = function (...a) { ++n; return keep.apply(this, a); }; C.setTransform = function (...a) { ++n; return set.apply(this, a); }; await new Promise(r => setTimeout(r, ms)); C.fillRect = keep; C.setTransform = set; return n; }, ms);
+    for (const view of ['Panel', 'Machine']) { await p.getByRole('radio', { name: view, exact: true }).click(); await p.waitForTimeout(2500); assert.equal(await drawn(1000), 0, view + ', stopped, draws nothing'); const n = drawn(1000); await set(p, 'drone', 'space', view === 'Panel' ? 77 : 23); assert(await n > 0, view + ' shows a change'); }
     await p.page.close();
   });
   await part('quintet', async () => {

@@ -1272,7 +1272,26 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             }
             st.post[t].on = false;
             for (int k = tr.nInserts; k-- > 0;) if (tr.inserts[size_t(k)].on) if (const post::Report* q = inserts[t][k].postReport()) if (q->on) st.post[t] = *q;
-            for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].drone) if (const drone::Unit* d = inserts[t][k].droneUnit()) d->report(st.drone[t]);
+            for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].drone) if (const drone::Unit* d = inserts[t][k].droneUnit()) {
+                d->report(st.drone[t]);
+                const bool seen = tWatch && tapBank.placeNeeds(chanPl, TAP_DRONE); // (from the next block on, and no longer than it is watched)
+                d->look(seen);
+                float said[drone::Unit::WATCHED];
+                if (seen && tapBank.frameDue(chanPl, TAP_DRONE, n) && d->watched(said)) tapBank.pushFrame(chanPl, TAP_DRONE, said, drone::Unit::WATCHED);
+            }
+            if (tWatch && tapBank.frameDue(chanPl, TAP_VOICES, n)) { // (which slot has which note)
+                float said[3 * numVoices];
+                for (int vi = 0; vi < numVoices; ++vi) {
+                    const Voice& v = voices[size_t(t * numVoices + vi)];
+                    const bool on = v.on && v.fadeStep <= 0; // (one that is being taken for another note is the other's)
+                    float loud = 0;
+                    if (on) for (const auto& s : v.ops) loud = std::max(loud, s.env);
+                    said[3 * vi] = on ? float(v.note) : -1.f;
+                    said[3 * vi + 1] = on && v.held ? 1.f : 0.f;
+                    said[3 * vi + 2] = loud;
+                }
+                tapBank.pushFrame(chanPl, TAP_VOICES, said, 3 * numVoices);
+            }
             if (st.tabletopTrack == t) st.tabletopTrack = -1;
             if (st.tabletopTrack < 0) for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].tabletop) if (const tabletop::Unit* u = inserts[t][k].tabletopUnit()) { u->report(st.tabletop); st.tabletopTrack = t; }
             for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].on) gr = std::max(gr, inserts[t][k].reduction());

@@ -32,6 +32,8 @@ function list(modules, graph) {
 
 const now = () => T().clock();
 const pace = root.S88True.pace(() => on && on.host);
+/** the voice that has the note: its lamps are out when that one has ended, whatever else still sounds */
+const voices = root.S88True.voices(() => (on && note ? { t: on.track } : null));
 let on = null, held = [], note = 0, t0 = 0, off = 0, frame = 0, mine = 0;
 function watch(host, { graph, modules, track, lamps, tell }) {
   if (on && on.track !== track) { note = 0; held = []; }
@@ -55,10 +57,10 @@ function show(l, el, s, v) {
 function step(ms) {
   frame = 0; if (!on || !note) return;
   if (!on.host.isConnected) { stop(); return; }
-  const t = now(), sounds = T().sounds(on.track);
+  const t = now(), sounds = voices.live() ? !!voices.of(note) : T().sounds(on.track);
   if (!T().runs()) { dark(); run(); return; }
-  // over when no voice of the track sounds any more; where the engine does not say, soon after the key
-  if (off && t - off > (sounds ? 30 : sounds === false ? 0.05 : 0.4)) { note = 0; dark(); return; }
+  // over when its voice has ended (or, while that is not measured, when no voice of the track sounds any more); where the engine does not say, soon after the key
+  if (off && t - off > (sounds ? 30 : sounds === false ? 0.05 : 0.4)) { note = 0; voices.stop(); dark(); return; }
   // (held, and nothing heard of it a moment after: the sound was stopped, or never came)
   if (!off && sounds === false && t - t0 > 0.3) { dark(); run(); return; }
   if (!pace.due(ms)) { run(); return; }
@@ -75,6 +77,6 @@ function step(ms) {
   }
   run();
 }
-function stop() { note = 0; held = []; mine = 0; off = 0; dark(); if (frame) root.cancelAnimationFrame(frame); frame = 0; }
+function stop() { note = 0; voices.stop(); held = []; mine = 0; off = 0; dark(); if (frame) root.cancelAnimationFrame(frame); frame = 0; }
 root.S88RackLamps = { html, list, watch, key, stop, now: () => (on ? on.live.map((l, i) => ({ id: l.id, lit: on.state[i].lit })) : []) };
 })(typeof window !== 'undefined' ? window : globalThis);

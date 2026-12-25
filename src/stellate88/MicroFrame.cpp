@@ -539,6 +539,43 @@ void resetFrames(FrameMem& f) {
     for (auto& c : f.conv) if (c) c->reset();
 }
 
+// (st: 0 the magnitudes FREEZE and BLUR hold; 1 to 4 phases, which are no sound)
+bool framesQuiet(const FrameMem& f, double most) {
+    const auto quiet = [&](const std::vector<double>& x) { bool ok = true; for (double v : x) ok = ok && std::fabs(v) < most; return ok; };
+    for (const Frame& F : f.F) if (!(quiet(F.ring) && quiet(F.ola) && quiet(F.re) && quiet(F.im) && quiet(F.st[0]))) return false;
+    return true;
+}
+void framesCalm(FrameMem& f) {
+    for (Frame& F : f.F) {
+        F.fresh = false;
+        for (auto* x : { &F.ring, &F.ola, &F.re, &F.im, &F.st[0], &F.st[2], &F.st[4] }) std::fill(x->begin(), x->end(), 0.0);
+        std::fill(F.st[1].begin(), F.st[1].end(), 1.0); // (as silence leaves them)
+        std::fill(F.st[3].begin(), F.st[3].end(), 1.0);
+    }
+}
+void framesSkip(FrameMem& f, const Prog& p, int n) {
+    long hops[NF] = {}; // (each spectrum's, gone by: a chunk is never longer than a hop, so none is missed)
+    for (const Ins& in : p.code) {
+        if (!isFrameOp(in.op) || in.op == CONV) continue;
+        if (in.op == IFFT) { f.F[in.a].oPos += n; continue; }
+        Frame& D = f.F[in.d];
+        if (in.op == FFT) {
+            const long H = D.N / 4;
+            hops[in.d] = (D.cnt + n) / H - D.cnt / H;
+            D.cnt += n;
+            D.rp = int((D.rp + long(n)) & (D.N - 1));
+            continue;
+        }
+        hops[in.d] = hops[in.a];
+        if (in.op == FSHIFT) D.sv[0] = double((long(D.sv[0]) + hops[in.d]) % 4);
+        if (in.op == FROBOT && in.imm != 0) { // (the whisper: two random numbers a bin a hop, gone past at once)
+            uint32_t a = 1664525u, c = 1013904223u, s = uint32_t(D.sv[1]);
+            for (uint64_t k = uint64_t(hops[in.d]) * 2u * uint64_t(D.bins); k; k >>= 1) { if (k & 1) s = s * a + c; c *= a + 1; a *= a; }
+            D.sv[1] = double(s);
+        }
+    }
+}
+
 void frameChunk(FrameMem& f) { for (Frame& F : f.F) F.fresh = false; }
 
 const std::vector<float>* frameImpulse(const FrameMem& f, int k) { return k >= 0 && k < int(f.imp.size()) ? &f.imp[size_t(k)] : nullptr; }

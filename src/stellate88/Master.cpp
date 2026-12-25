@@ -392,6 +392,8 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
         if (cRR < 1e-30) cRR = 0;
         if (std::fabs(cLR) < 1e-30) cLR = 0;
     }
+    // (nor stays in it: the meters' filters, left in the smallest floats by a silence, cost ten times what they do on a sound)
+    for (Biquad* q : { &kShelf, &kHp }) for (int c = 0; c < 2; ++c) { if (std::fabs(q->z1[c]) < 1e-30) q->z1[c] = 0; if (std::fabs(q->z2[c]) < 1e-30) q->z2[c] = 0; }
     // nothing denormal leaves the master (the filters' tails die away into the smallest floats otherwise)
     for (int i = 0; i < n; ++i) { if (std::fabs(L[i]) < 1e-25f) L[i] = 0; if (std::fabs(R[i]) < 1e-25f) R[i] = 0; }
 }

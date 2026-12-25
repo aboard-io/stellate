@@ -50,7 +50,7 @@ const hands = new Map(), controls = new Set(), face = root.S88Face = root.S88Fac
 
 // ---- engine taps (M.watch) for a plug-in window (plugins/PluginShell.cpp)
 {
-  const TAP_MAX = 8, TAP_KINDS = { gain: 0, level: 1, spectrum: 2, hits: 3 };
+  const TAP_MAX = 8, TAP_KINDS = { gain: 0, level: 1, spectrum: 2, hits: 3, pitch: 4, drone: 5, voices: 6, wave: 7 };
   const byLocal = new Map(), byEngine = new Map();
   let nextLocal = 1, pollTimer = null, polling = false;
   const bytes = new Uint8Array(8 * (24 + 2048 * 16));
@@ -77,6 +77,9 @@ const hands = new Map(), controls = new Set(), face = root.S88Face = root.S88Fac
         inViews: views(inB), outViews: views(outB), keyViews: views(keyB),
         payload: { at: 0, live: false, in: inB.subarray(0, 0), out: outB.subarray(0, 0), key: null } }; }
     if (kd === 2) { const inB = new Float32Array(96).fill(-120), outB = new Float32Array(96).fill(-120); return { inB, outB, payload: { at: 0, live: false, in: inB, out: outB } }; }
+    if (kd === 4) { const heardB = new Float32Array(1024), givenB = new Float32Array(1024); return { heardB, givenB, payload: { at: 0, live: false, heard: heardB.subarray(0, 0), given: givenB.subarray(0, 0) } }; }
+    // (what an instrument says of itself: ui/bridge.js says what is in each)
+    if (kd >= 5) { const buf = new Float32Array([61, 96, 1024][kd - 5]).fill(kd === 6 ? -1 : 0); return { buf, payload: { at: 0, live: false, ...(kd === 5 ? { lfo: buf.subarray(0, 48), bands: buf.subarray(48) } : kd === 6 ? { slots: buf } : { wave: buf }) } }; }
     const pool = Array.from({ length: 2048 }, () => ({ at: 0, level: 0 })); return { pool, payload: { at: 0, live: false, hits: [] } };
   };
   const decode = len => {
@@ -110,6 +113,14 @@ const hands = new Map(), controls = new Set(), face = root.S88Face = root.S88Fac
           w.state.inB[i] = dv.getFloat32(pOff + i * 4, true);
           w.state.outB[i] = dv.getFloat32(pOff + (n + i) * 4, true);
         }
+      } else if (kind === 4) {
+        const n = Math.min(count, w.state.heardB.length);
+        for (let i = 0; i < n; ++i) { w.state.heardB[i] = dv.getFloat32(pOff + i * 4, true); w.state.givenB[i] = dv.getFloat32(pOff + (count + i) * 4, true); }
+        pay.heard = w.state.heardB.subarray(0, n); pay.given = w.state.givenB.subarray(0, n);
+      } else if (kind >= 5) { // (a wave's points come in at its end; the others are whole each time)
+        const buf = w.state.buf, n = Math.min(count, buf.length), to = kind === 7 ? buf.length - n : 0, from = kind === 7 ? count - n : 0;
+        if (kind === 7) buf.copyWithin(0, n);
+        for (let i = 0; i < n; ++i) buf[to + i] = dv.getFloat32(pOff + (from + i) * 4, true);
       } else if (kind === 3) {
         const n = Math.min(count, w.state.pool.length);
         pay.hits.length = n;
@@ -136,6 +147,8 @@ const hands = new Map(), controls = new Set(), face = root.S88Face = root.S88Fac
         if (w.kind === 0) pay.gr = w.state.grViews[0];
         else if (w.kind === 1) { pay.in = w.state.inViews[0]; pay.out = w.state.outViews[0]; pay.key = null; }
         else if (w.kind === 3) pay.hits.length = 0;
+        else if (w.kind === 4) { pay.heard = w.state.heardB.subarray(0, 0); pay.given = w.state.givenB.subarray(0, 0); }
+        else if (w.kind >= 5) w.state.buf.fill(w.kind === 6 ? -1 : 0);
         try { w.fn(pay); } catch (e) { root.S88Errors.push(String(e)); }
       }
     } finally { polling = false; }
@@ -148,7 +161,7 @@ const hands = new Map(), controls = new Set(), face = root.S88Face = root.S88Fac
     if (typeof fn !== 'function') throw new Error('Tap watcher requires a callback function.');
     const [pk, idx, slot] = parsePlace(place);
     const kd = TAP_KINDS[String(kind)];
-    if (kd == null) throw new Error('Unknown tap kind: use gain, level, spectrum, or hits.');
+    if (kd == null) throw new Error('Unknown tap kind: use gain, level, spectrum, hits, pitch, drone, voices or wave.');
     if (byLocal.size >= TAP_MAX) throw new Error('At most eight taps can be watched at once.');
     const hz = Math.max(1, Math.min(30, Number(opts && opts.hz != null ? opts.hz : 30) || 30));
     const localId = nextLocal++;
