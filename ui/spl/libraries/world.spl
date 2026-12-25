@@ -14,16 +14,37 @@ def tuned_drum(name, from, level, by)
 end
 
 # ---- a pair of tabla: the right drum rings (NA at the rim, TIN nearer the middle), the left one bends (GE), and KAT is
-# the left hand flat on the skin. The last is a stand-in: we have no closed left-hand stroke of our own yet.
+# the left hand flat on the skin, which stops it
 def tabla()
-  return [drum("NA", "World kit, model/DAYAN", 104), tuned_drum("TIN", "World kit, model/DAYAN", 88, -2),
-    drum("GE", "World kit, model/BAYAN", 100), drum("KAT", "Hand drum kit, model/CONGA SLAP", 70)]
+  return [drum("NA", "Tabla kit, model/NA", 104), drum("TIN", "Tabla kit, model/TIN", 88),
+    drum("GE", "Tabla kit, model/GE", 100), drum("KAT", "Tabla kit, model/KE", 70)]
 end
 
 # what each syllable is on the two drums. dha is na and ge together, dhin is tin and ge
 def tabla_strokes()
   return {dha: ["NA", "GE"], dhin: ["TIN", "GE"], dhi: ["TIN", "GE"], na: ["NA"], ta: ["NA"], tin: ["TIN"], ti: ["TIN"], tu: ["TIN"],
     ge: ["GE"], ga: ["GE"], dhage: ["NA", "GE"], ka: ["KAT"], ki: ["KAT"], ke: ["KAT"], kat: ["KAT"], ra: ["TIN"]}
+end
+
+# ---- the pakhawaj, the barrel drum of dhrupad: TA and DIN on the right head, GA and KA, open and shut, on the left, which
+# wears a cake of wet dough and is deeper than a tabla's
+def pakhawaj()
+  return [drum("TA", "Pakhawaj kit, model/TA", 104), drum("DIN", "Pakhawaj kit, model/DIN", 92),
+    drum("GA", "Pakhawaj kit, model/GA", 104), drum("KA", "Pakhawaj kit, model/KA", 78), drum("TI", "Pakhawaj kit, model/TI", 74)]
+end
+def pakhawaj_strokes()
+  return {dha: ["TA", "GA"], dhi: ["DIN", "GA"], din: ["DIN"], ta: ["TA"], ne: ["TA"], ti: ["TI"], te: ["TI"], kit: ["TI"],
+    ka: ["KA"], ga: ["GA"], ge: ["GA"], di: ["DIN"]}
+end
+
+# ---- the mridangam of the south: NAM at the rim, DHIN on the black patch, THOM the open left head. The syllables are the
+# ones the shelf writes its talas with, which mark the hand's signs and are not a lesson's own
+def mridangam()
+  return [drum("NAM", "Mridangam kit, model/NAM", 100), drum("DHIN", "Mridangam kit, model/DHIN", 92),
+    drum("THOM", "Mridangam kit, model/THOM", 104), drum("THA", "Mridangam kit, model/THA", 76)]
+end
+def mridangam_strokes()
+  return {dha: ["NAM", "THOM"], na: ["NAM"], tin: ["DHIN"], ta: ["THA"], ka: ["THA"]}
 end
 
 # ---- one hand drum struck in the middle and at the edge: dum and tak, or the Turkish düm and tek
@@ -45,18 +66,17 @@ def clave_drums()
     drum("BEAT", "Hand drum kit, model/CONGA", 84)]
 end
 
-# ---- the instruments that punctuate a Javanese cycle, from the smallest to the great gong. All but the first are one
-# recorded gong at several pitches: we have no gamelan of our own yet.
+# ---- the instruments that punctuate a Javanese cycle, from the smallest to the great gong
 def gamelan_drums()
-  return [tuned_drum("KEMPYANG", "World kit, model/TRIANGLE", 54, 0), tuned_drum("KETHUK", "World kit, model/WOODBLOCK", 84, -7),
-    tuned_drum("KENONG", "World kit, sampled/GONG", 82, 19), tuned_drum("KEMPUL", "World kit, sampled/GONG", 90, 9),
-    tuned_drum("GONG", "World kit, sampled/GONG", 118, 0)]
+  return [drum("KEMPYANG", "Gamelan kit, model/KEMPYANG", 60), drum("KETHUK", "Gamelan kit, model/KETHUK", 84),
+    drum("KENONG", "Gamelan kit, model/KENONG", 88), drum("KEMPUL", "Gamelan kit, model/KEMPUL", 96),
+    drum("GONG", "Gamelan kit, model/GONG", 118)]
 end
 
 # ---- hands: a clap that is loud and one that is not
 def palmas()
-  return [drum("LOUD CLAP", "Boom machine kit/CLAP", 112), drum("SOFT CLAP", "Hand drum kit, model/CONGA SLAP", 60),
-    drum("FOOT", "Hand drum kit, model/CAJON", 96)]
+  return [drum("LOUD CLAP", "Clap and tap kit, model/CLAPS", 112), drum("SOFT CLAP", "Clap and tap kit, model/CLAP", 60),
+    drum("FOOT", "Clap and tap kit, model/STAMP", 112)]
 end
 
 # ---- a drum kit

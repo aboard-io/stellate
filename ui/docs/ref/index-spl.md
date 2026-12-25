@@ -1764,6 +1764,8 @@ This index lists every function, library function, command and block word of SPL
 - [moved](lib-signs.md#moved), The signs library
 - [moving](lib-changes.md#moving), The changes library
 - [moving](lib-line.md#moving), The line library
+- [mridangam](lib-world.md#mridangam), The world library
+- [mridangam_strokes](lib-world.md#mridangam-strokes), The world library
 - [MULT](words-dsp.md#mult), Sound program nodes
 - [MULT](words-note.md#mult), Note program nodes
 - [MULT](words-pixel.md#mult), Picture program nodes
@@ -2087,6 +2089,8 @@ This index lists every function, library function, command and block word of SPL
 - [paint.text.words](cmd-paint.md#paint-text-words), Paint commands
 - [paint.tool](cmd-paint.md#paint-tool), Paint commands
 - [PAIR](words-dsp.md#pair), Sound program nodes
+- [pakhawaj](lib-world.md#pakhawaj), The world library
+- [pakhawaj_strokes](lib-world.md#pakhawaj-strokes), The world library
 - [palettes](lib-palettes.md#palettes), The palettes library
 - [palmas](lib-world.md#palmas), The world library
 - [PAN](words-dsp.md#pan), Sound program nodes

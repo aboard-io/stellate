@@ -12901,7 +12901,7 @@
   "group": "Libraries",
   "number": "7.98",
   "path": "ref/lib-world",
-  "cells": 14,
+  "cells": 18,
   "heads": [
    {
     "id": "drum",
@@ -12918,6 +12918,22 @@
    {
     "id": "tabla-strokes",
     "text": "tabla_strokes"
+   },
+   {
+    "id": "pakhawaj",
+    "text": "pakhawaj"
+   },
+   {
+    "id": "pakhawaj-strokes",
+    "text": "pakhawaj_strokes"
+   },
+   {
+    "id": "mridangam",
+    "text": "mridangam"
+   },
+   {
+    "id": "mridangam-strokes",
+    "text": "mridangam_strokes"
    },
    {
     "id": "goblet-drum",
