@@ -33,7 +33,10 @@ function shorts(list) {
   for (const p of list) { if (p.name.length <= 8 && !used.has(p.name)) { p.short = p.name; used.add(p.name); } }
   for (const p of list) { if (p.short) continue; let s = cut(p.name.replace(/ to$/, ' goal'), 0); for (let i = 2; used.has(s); ++i) s = cut(p.name, String(i).length) + i; p.short = s; used.add(s); }
 }
-const bank = (params, songs) => songs.map(({ name, song, doc, map }) => { fill(song, params); return { name, line: { song, ...(doc ? { doc } : {}), ...(map ? { map } : {}), p: params.map(q => { const x = V.stands(q, song, ((map && map[q.key]) || q.sets)[0]); return x < 0 ? V.norm(q, q.sets[0].or ?? q.min) : Math.round(x * 1e6) / 1e6; }) } }; });
+// the first twelve or so are the ones that matter most: a host's own page, and many a controller, shows eight. The rest are by module, each
+// module together. (before a preset says where each stands: that is by their order)
+const order = params => { for (const p of params) if (!p.group) p.group = first; const seen = [...new Set(params.map(p => p.group))]; if (seen.includes(first)) seen.sort((a, z) => (z === first) - (a === first)); params.sort((a, z) => seen.indexOf(a.group) - seen.indexOf(z.group)); return params; };
+const bank = (params, songs) => order(params) && songs.map(({ name, song, doc, map }) => { fill(song, params); return { name, line: { song, ...(doc ? { doc } : {}), ...(map ? { map } : {}), p: params.map(q => { const x = V.stands(q, song, ((map && map[q.key]) || q.sets)[0]); return x < 0 ? V.norm(q, q.sets[0].or ?? q.min) : Math.round(x * 1e6) / 1e6; }) } }; });
 
 const KINDS = {
   west(e) {
@@ -150,8 +153,7 @@ const IDS = table();
 for (const e of catalog.plugins) {
   if (only.length && !only.includes(e.id)) continue; const b = await KINDS[e.kind](e), dir = path.join(out, e.id); fs.mkdirSync(dir, { recursive: true });
   const names = new Set(); for (const p of b.params) { if (names.has(p.name)) throw new Error(e.id + ': two knobs called ' + p.name); names.add(p.name); } const { presets: _p, racks: _r, rackPrefix: _x, kits: _k, drones: _d, assign: _a, names: _n, without: _o, ...about } = e;
-  // the first twelve or so are the ones that matter most: a host's own page, and many a controller, shows eight. The rest are by module, each module together
-  for (const p of b.params) { if (!p.group) p.group = first; delete p.field; } { const seen = [...new Set(b.params.map(p => p.group))]; if (seen[0] !== first && seen.includes(first)) seen.sort((a, z) => (z === first) - (a === first)); b.params.sort((a, z) => seen.indexOf(a.group) - seen.indexOf(z.group)); } shorts(b.params);
+  for (const p of b.params) delete p.field; shorts(b.params);
   if (!process.env.S88_NEW_IDS) b.params = b.params.map(p => { const known = idOf(IDS, e.id, p); if (!known) throw new Error(`${e.id}: ${p.name} has no id (${meaning(p)}). node plugins/param-ids.mjs gives it one`); return { ...known, ...p }; });
   const meta = JSON.stringify({ ...about, version: catalog.version, ...(b.root == null ? {} : { root: b.root }), ...(b.ids ? { ids: b.ids } : {}), params: b.params, presets: b.presets.map(p => p.name) }), lines = b.presets.map(p => JSON.stringify(p.line)).join('\n') + '\n';
   const tell = JSON.stringify({ kind: e.kind, all: b.all, covers: Object.fromEntries(b.params.map(p => [p.name, covers(p)])), reads: b.params.map(p => [0, .25, .5, .8, 1].map(x => V.text(p, x))) }); // (for tests/plugin-settings.test.mjs and plugins/settings-check.cpp: not built in)

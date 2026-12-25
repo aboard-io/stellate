@@ -93,6 +93,11 @@ int main() {
         auto p = made(512); const Sound a = play(*p, 4800, { 512 }, {}, true); if (!effect && level(a) > 0) wrong("bypassed, it sounds");
         if (effect) { const int late = p->getLatencySamples(); double most = 0; for (int i = late + 1; i < 4800; ++i) most = std::max(most, std::fabs(double(a.getSample(0, i)) - (std::fmod((i - late) * 110 / RATE, 1.) - .5) * .3)); if (most > 1e-6) wrong("bypassed, the input is not as late as it says"); }
     }
+    if (product().kind == "drone") { // held by the page, it sounds at its Key, and at another when that is moved
+        const auto held = [&](float key) { auto p = made(512); for (size_t k = 0; k < p->params.size(); ++k) if (p->is.knobs[k].name == "Key" && key >= 0) p->params[k]->setValueNotifyingHost(key); p->hold(true); pump(60); return play(*p, 48000, { 512 }); };
+        const auto own = held(-1), low = held(0), high = held(1); if (level(own) < .001 || level(high) < .001 || apart(low, high) < .05) wrong("held, its Key moves nothing");
+        auto p = made(512); p->hold(true); play(*p, 24000, { 512 }); for (size_t k = 0; k < p->params.size(); ++k) if (p->is.knobs[k].name == "Key") p->params[k]->setValueNotifyingHost(1.f); pump(100); const double on = level(play(*p, 48000, { 512 }), 24000); p->hold(false); play(*p, 48000 * 30, { 512 }); const double after = level(play(*p, 9600, { 512 })); if (on < .001 || after > on * .2) wrong("its Key moved while it is held, it is " + juce::String(on, 4) + ", and let go " + juce::String(after, 4));
+    }
     if (product().kind == "drone") { // held by the page, it comes back after a host's reset
         auto p = made(512); p->hold(true); const double a = level(play(*p, 48000, { 512 }), 24000); p->reset(); const double cut = level(play(*p, 512, { 512 })); pump(100); const double b = level(play(*p, 48000, { 512 }), 24000); if (a < .001 || b < a * .3 || cut > a * .1) wrong("a reset does not silence it, or it does not come back: " + juce::String(a, 4) + " " + juce::String(cut, 4) + " " + juce::String(b, 4));
     }

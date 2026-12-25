@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import V from '../plugins/ui/moves.js';
 import { LEFT } from '../plugins/settings.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'plugin-settings-'));
@@ -34,5 +35,12 @@ test('each has a name, a short name and a place among the others', () => {
     assert(all.filter(p => p.group === 'Main').length <= 20, id + ': the first group is for what matters most');
     for (const p of all) { if (p.names && !p.between) assert.equal(p.names.length, Math.round(p.max - p.min) + 1, `${id} ${p.name}: its names`); assert(p.max > p.min, `${id} ${p.name}: its range`); }
     for (const [i, five] of has.reads.entries()) for (const t of five) assert(typeof t === 'string' && t && !/NaN|undefined|Infinity/.test(t), `${id} ${all[i].name} reads “${t}”`);
+  }
+});
+
+test('a preset says of every parameter where its song has it', () => {
+  for (const { id, about } of plugs) for (const [n, line] of fs.readFileSync(path.join(dir, id, 'bank.txt'), 'utf8').trim().split('\n').map(l => JSON.parse(l)).entries()) {
+    const seen = new Map(), off = about.params.filter((/** @type {any} */ q, /** @type {number} */ i) => { const x = V.stands(q, line.song, ((line.map && line.map[q.key]) || q.sets)[0], seen); return x >= 0 && Math.abs(x - line.p[i]) > 2e-6; });
+    assert.deepEqual(off.map(q => q.name), [], `${id}, ${about.presets[n]}`);
   }
 });

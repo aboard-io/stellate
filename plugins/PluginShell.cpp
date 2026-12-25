@@ -303,7 +303,7 @@ public:
         }
         studio->idle();
         report(studio->engine().latencySamples());
-        if (holding.load()) note(is.root, 100);
+        if (holding.load()) note(ground, 100);
     }
     void releaseResources() override {}
     /** silent from the next block on, and nothing left of what came before (any thread) */
@@ -351,9 +351,13 @@ public:
     bool change(int of, const Json& edits, const std::string& song, const std::string& copy, const Json& turned = Json::array(), const Json& map = {}) {
         const std::lock_guard<std::recursive_mutex> lock(mu);
         if (!studio || of != changes.load()) return false;
-        if (!song.empty()) { studio->setSong(filled(Json::parse(song))); std::fill(done.begin(), done.end(), -1.f); }
+        if (!song.empty()) { studio->setSong(filled(Json::parse(song))); if (map.isObject()) learn(map); Reader read { studio->song(), {} }; for (size_t k = 0; k < params.size(); ++k) check(read, k); }
         else if (edits.size() > 0 && studio->setValues(edits))
-            for (size_t k = 0; k < params.size(); ++k) for (const Move& m : moves(k)) for (const auto& e : edits.items()) if (restOf(e[0], m.path) >= 0) done[k] = -1;
+        {
+            if (map.isObject()) learn(map);
+            Reader read { studio->song(), {} };
+            for (size_t k = 0; k < params.size(); ++k) if (std::any_of(moves(k).begin(), moves(k).end(), [&](const Move& m) { return std::any_of(edits.items().begin(), edits.items().end(), [&](const Json& e) { return restOf(e[0], m.path) >= 0; }); })) check(read, k);
+        }
         if (map.isObject()) learn(map);
         for (const auto& t : turned.items()) if (const int k = t[0].integer(-1); k >= 0 && size_t(k) < params.size()) hand(size_t(k), float(t[1].num()));
         if (!copy.empty()) doc = copy;
@@ -403,7 +407,7 @@ public:
             Reader read { now, {} };
             for (size_t k = 0; k < params.size(); ++k) { // (one that a state does not have yet stands where the song has it)
                 const juce::Identifier id("@" + is.knobs[k].id);
-                if (s.hasProperty(id)) { own(k, float(double(s[id]))); done[k] = -1; } else if (west) stand(k, westAt(k)); else { const float v = where(read, k); stand(k, v >= 0 ? v : is.stands[0][k]); }
+                if (s.hasProperty(id)) { own(k, float(double(s[id]))); if (west) done[k] = -1; else check(read, k); } else if (west) stand(k, westAt(k)); else { const float v = where(read, k); stand(k, v >= 0 ? v : is.stands[0][k]); }
             }
             const int named = is.presets.indexOf(s["preset"].toString());
             program.store(named >= 0 ? named : std::clamp(int(s["program"]), 0, getNumPrograms() - 1));
@@ -425,11 +429,23 @@ public:
         s88::Command c { velocity > 0 ? drums ? s88::Command::LiveNoteOn : s88::Command::NoteOn : drums ? s88::Command::LiveNoteOff : s88::Command::NoteOff };
         c.b = key; c.c = velocity > 0 ? velocity : 64;
         lift();
-        if (velocity > 0) { if (ups[size_t(key)] == 0 && !studio->command(c) && holding.load() && key == is.root) again.store(true); }
+        if (velocity > 0) { if (ups[size_t(key)] == 0 && !studio->command(c) && holding.load() && key == ground) again.store(true); }
         else if (ups[size_t(key)] > 0 || !studio->command(c)) ++ups[size_t(key)];
     }
-    /** the drone's own note, held with no key down */
-    void hold(bool on) { if (is.kind != "drone" || holding.exchange(on) == on) return; note(is.root, on ? 100 : 0); }
+    /** the drone's own note, held with no key down: its Key and its Octave */
+    void hold(bool on) {
+        if (is.kind != "drone") return;
+        const std::lock_guard<std::recursive_mutex> lock(mu);
+        if (holding.load() == on) return;
+        if (on) ground = root(); // (before it is said to be held: an engine's timer looks at both)
+        holding.store(on); note(ground, on ? 100 : 0);
+    }
+    int root() const {
+        int key = is.root;
+        for (const char* name : { "root", "oct" }) for (size_t k = 0; k < params.size(); ++k) if (const Json& sub = is.knobs[k].moves[0].sub; sub.size() == 1 && sub[0].str() == name) {
+            const int v = int(std::lround(is.knobs[k].value(is.knobs[k].moves[0], params[k]->get(), Json()).num())); key = name[0] == 'r' ? key / 12 * 12 + v : (v + 1) * 12 + key % 12; }
+        return std::clamp(key, 0, 127);
+    }
     std::string mapText() { const std::lock_guard<std::recursive_mutex> lock(mu); return mapped; }
     std::string docText() { const std::lock_guard<std::recursive_mutex> lock(mu); return doc; }
     std::string songText() { const std::lock_guard<std::recursive_mutex> lock(mu); return west ? west->stateJson() : studio->songJson(false); }
@@ -443,6 +459,7 @@ public:
     std::vector<juce::AudioParameterFloat*> params;
     std::atomic<int> program { 0 }, asked { 0 }, changes { 0 }; // (the preset that is in, the one last asked for, and how many times another song has come)
     std::atomic<bool> holding { false };
+    int ground = is.root; // (the key it is held at)
     std::atomic<float> loud { 0 };
     int width = 0; // (of the window, as it was last left; 0: as it comes)
     // the last of what was heard, for the page to draw
@@ -534,6 +551,8 @@ private:
     }
     float westAt(size_t k) const { const Knob& q = is.knobs[k]; const Move& m = q.moves[0]; const double v = west->getParam(paths[k]); return float(m.words.empty() ? q.where(m, Json(v), Json()) : v / double(m.words.size() - 1)); }
     void toWest(size_t k) { const Knob& q = is.knobs[k]; const Move& m = q.moves[0]; const double x = q.snap(params[k]->get()); west->setParam(paths[k], float(m.words.empty() ? m.t.front() + (m.t.back() - m.t.front()) * x : x * double(m.words.size() - 1))); } // (each of its moves is even)
+    /** Is parameter K in the song where it stands? Then what the song has is left as it was written, to its last digit; if not, it is put there */
+    void check(Reader& read, size_t k) { const float v = where(read, k), x = params[k]->get(); done[k] = v >= 0 && std::fabs(is.knobs[k].snap(v) - is.knobs[k].snap(x)) < 2e-6 ? x : -1.f; }
     void touch(size_t k) { if (held[k] == 0) tell([&](auto& l) { l.audioProcessorParameterChangeGestureBegin(this, int(k)); }); held[k] = 20; }
     void hand(size_t k, float v) { if (std::fabs(params[k]->get() - v) < 1e-5f) { done[k] = v; return; } touch(k); stand(k, v); }
     /** something was moved: the mover is woken, from any thread, the audio one too */
@@ -575,6 +594,7 @@ private:
         }
         for (Text* t : written) { t->was = t->tree.dump(); Json e = Json::array(); e.push(t->path); e.push(t->was); edits.push(std::move(e)); }
         if (edits.size() > 0) studio->setValues(edits);
+        if (holding.load()) if (const int to = root(); to != ground) { const int from = ground; ground = to; note(to, 100); note(from, 0); } // (another key for the drone that is held)
     }
     /** the preset last asked for from another thread, if it is not in yet */
     void settle() { if (const uint64_t w = wanted.exchange(0); w != 0) load(int(uint32_t(w)) - 1, uint32_t(w >> 32)); }
@@ -587,7 +607,7 @@ private:
         follow();
         studio->idle();
         lift();
-        if (again.exchange(false) && holding.load()) note(is.root, 100);
+        if (again.exchange(false) && holding.load()) note(ground, 100);
         report(studio->engine().latencySamples());
     }
 
@@ -632,7 +652,7 @@ private:
             settle();
             const std::lock_guard<std::recursive_mutex> lock(mu);
             follow();
-            if (studio) { studio->idle(); lift(); if (again.exchange(false) && holding.load()) note(is.root, 100); }
+            if (studio) { studio->idle(); lift(); if (again.exchange(false) && holding.load()) note(ground, 100); }
         }
         if (clean.load()) forget();
         if (wet < 0) wet = bypassed ? 0.f : 1.f; // (it begins as it is; after that a bypass takes a moment, and does not click)

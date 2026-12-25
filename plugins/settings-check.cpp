@@ -144,6 +144,10 @@ int check() {
             if (is.west()) { const int i = s88::WestDistributor::paramAt(w.moves[0].path); if (std::fabs(q->west->getParam(i) - none.getParam(i)) > 1e-4) wrong(w.name + ": a state without it does not have it at its default"); }
         }
     }
+    if (!is.west()) for (int i = 0; i < made()->getNumPrograms(); ++i) { // every preset, saved and opened, is the same song to its last digit, with a knob turned or without
+        auto p = made(), q = made(); p->setCurrentProgram(i); pump(5); if (i & 1) to(*p, 0, p->params[0]->get() > .5f ? .2f : .8f);
+        juce::MemoryBlock b, c; p->getStateInformation(b); const auto was = p->songText(); q->setStateInformation(b.getData(), int(b.getSize())); q->getStateInformation(c); if (const auto now_ = q->songText(); now_ != was) { size_t at = 0; while (at < was.size() && at < now_.size() && was[at] == now_[at]) ++at; at = at < 60 ? 0 : at - 60; wrong(p->getProgramName(i) + ": saved and opened, its song is another: ..." + juce::String(was.substr(at, 90)) + " is ..." + juce::String(now_.substr(at, 90))); }
+    }
     double late = 0;
     { // a hand on the page, and a host, one at a time: neither is told what it said itself
         auto p = made(true); pump(60); Host h; p->addListener(&h); const size_t k = N - 1; const auto n = juce::String(int(k));
