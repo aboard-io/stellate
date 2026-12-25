@@ -50,7 +50,6 @@ float lobe(vec3 n, vec3 g, vec3 h, float rough, float streak) {
   return min(1. / (3.14159 * along * over * d * d), 60.); }
 /** light on stuff. close: 1 in the open, less where another thing stands near */
 vec3 shine(Stuff s, vec3 at, vec3 n, vec3 g, vec3 v, float sh, float close) {
-  if (eye.y < 0.) return light(at, n, v, s.base, s.rough, s.metal, sh) + s.add; // (upside down, under the floor's shine: plainly)
   vec3 L = normalize(sun - at), H = normalize(L + v), bare = sunny(at), key = bare * sh, lie = lying(at, n) * close;
   float nl = max(dot(n, L), 0.), nv = max(dot(n, v), .001), out_ = 1. - nv, rim = out_ * out_; rim *= rim * out_;
   vec3 f0 = mix(vec3(.045), s.base, s.metal), f = f0 + (max(vec3(1. - s.rough), f0) - f0) * rim;
@@ -64,7 +63,7 @@ vec3 shine(Stuff s, vec3 at, vec3 n, vec3 g, vec3 v, float sh, float close) {
   // light from behind: most when one looks towards the lamp through it. It is thin, so its own shadow does not count
   if (s.through.r + s.through.g + s.through.b > 0.) c += s.through * (bare * (.28 * max(dot(-n, L) + .25, 0.) + .8 * pow(max(dot(-v, normalize(L + n * .35)), 0.), 3.)) + lying(at, -n) * .35);
   vec2 off = max(abs(at.xz - loop.xy) - loop.zw, 0.);
-  if (max(off.x, off.y) < 60. && at.y < 60.) for (int k = 0; k < 4; ++k) { vec3 d = lampAt[k] - at; float q = dot(d, d); c += (s.base * max(dot(n, d) * inversesqrt(q), 0.) + f * .25) * lampCol[k] * 1.6 / (1. + q * .035); }
+  if (max(off.x, off.y) < 60. && at.y < 60. && dot(lampCol[0] + lampCol[1] + lampCol[2] + lampCol[3], vec3(1.)) > 0.) for (int k = 0; k < 4; ++k) { vec3 d = lampAt[k] - at; float q = dot(d, d); c += (s.base * max(dot(n, d) * inversesqrt(q), 0.) + f * .25) * lampCol[k] * 1.6 / (1. + q * .035); }
   return c + s.add; }
 
 /** wood all through: rings about a heart that lies off to one side, and fibres. o: a place in it, x along the grain, cm */
@@ -76,6 +75,7 @@ vec3 grown(vec3 o, vec3 col, float seed, out float ring) {
 
 /** a part of the Table: lit, with how much of it is seen in .a. o: its place on the part in cm, x along the longest side; q: its uv */
 vec4 made(int mat, vec3 at, vec3 n, vec3 g, vec3 v, vec3 o, vec2 q, vec3 col, float glow, vec3 how, float seed, float sh, float close) {
+  if (eye.y < 0.) return vec4(tone(light(at, n, v, col, .5, mat == 1 || mat == 24 || mat == 32 ? .8 : 0., sh)), mat == 25 ? glow * .6 : mat >= 28 && mat <= 30 ? .4 : 1.); // (upside down, under the floor's shine: plainly)
   Stuff s = Stuff(col, .4, 0., 0., 0., .05, vec3(0.), vec3(0.), vec3(0.), 1.); float edge = 1. - abs(dot(n, v)), smear = clamp(how.x, 0., 1.);
   if (mat == ${NUMBER.wood}) { float ring; s.base = grown(o, col, seed, ring); s.rough = mix(.46, .60, ring); s.coat = .55; s.coatRough = .30; }
   else if (mat == ${NUMBER.enamel}) { s.rough = .5; s.coat = 1.; s.coatRough = .035 + .4 * smear; } // lacquer: colour under a clear skin
@@ -99,7 +99,7 @@ vec4 made(int mat, vec3 at, vec3 n, vec3 g, vec3 v, vec3 o, vec2 q, vec3 col, fl
   else if (mat == ${NUMBER.glass}) { // the room bent through it, and mirrored at its edge
     vec3 in_ = refract(-v, n, .66), bent = around(at, normalize(in_ + reflect(in_, n) * .12), .06), mirror = around(at, reflect(-v, n), .02); float f = .04 + .96 * pow(edge, 5.), thick = pow(edge, 2.2);
     vec3 L = normalize(sun - at); float spot_ = lobe(n, g, normalize(L + v), .09, 0.) * .05; vec3 c = bent * mix(vec3(1.), col, .55 + .45 * thick) * (.32 + .5 * thick) + mirror * f + sunny(at) * (spot_ + col * .16 * thick);
-    if (eye.y < 0.) c = col * .2; return vec4(tone(c), clamp(.22 + .62 * thick + f + spot_, 0., 1.)); }
+    return vec4(tone(c), clamp(.22 + .62 * thick + f + spot_, 0., 1.)); }
   else if (mat == ${NUMBER.water}) { // rings run out from where it was struck, and die
     float r = length(o.xz), front = how.x * 24., away = r - front, ring = how.y * sin(away * 3.2) * exp(-away * away * .12) * exp(-how.x * 2.2); n = normalize(n + vec3(o.x, 0., o.z) / max(r, .01) * ring * .7); edge = 1. - abs(dot(n, v));
     float f = .02 + .98 * pow(edge, 5.); vec3 L = normalize(sun - at), c = around(at, reflect(-v, n), .01) * f + col * lying(at, n) * .3 + sunny(at) * sh * lobe(n, g, normalize(L + v), .08, 0.) * .06; return vec4(tone(c), clamp(.34 + f + .3 * abs(ring), 0., 1.)); }
