@@ -22,7 +22,7 @@ function mixed(n) {
 
 // Keep one scroll surface per parent. Names can wrap at any type size.
 // Reuse the reader's line heights to find a row without measuring its siblings.
-function list(box, select, sign) {
+function list(box, select, sign, countOf) {
   const doc = box.ownerDocument, sheet = doc.createElement('div');
   sheet.className = 'browser-sheet';
   box.append(sheet);
@@ -45,7 +45,7 @@ function list(box, select, sign) {
     function draw(i) {
       const item = col.at(i), selected = i === col.index;
       const n = selected ? col.selected : item.node;
-      const count = Columns.count(n, unit);
+      const count = countOf?.(n) ?? Columns.count(n, unit);
       let row = rows.get(i);
       if (!row) {
         row = doc.createElement('div');
@@ -368,7 +368,7 @@ function mount(parent, map, options) {
       if (!pane) {
         const box = doc.createElement('div');
         box.setAttribute('role', 'listbox');
-        pane = list(box, id => choose(id, true), options.sign);
+        pane = list(box, id => choose(id, true), options.sign, options.count);
         panes.set(key, pane);
       }
       if (before !== pane.box) lists.insertBefore(pane.box, before);

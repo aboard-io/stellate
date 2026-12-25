@@ -11,10 +11,10 @@
 }
 #library-map[data-ground=black] { background: black; color: white; color-scheme: dark }
 #library-map[data-ground=white] { background: white }
-#library-map [hidden] { display: none }
+#library-map [hidden] { display: none !important }
 #library-plane, .map-results { grid-area: 2 / 1 }
 #library-plane[inert] { visibility: hidden }
-#library-map > header, .map-search {
+.map-search {
   grid-area: 1 / 1;
   max-height: 40dvh;
   overflow: auto;
@@ -34,7 +34,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#library-map :is(header, .map-search, .map-results, .map-actions) button {
+#library-map :is(.map-search, .map-results, .map-actions) button {
   background: transparent;
   color: inherit;
   border: 1px solid currentColor;
@@ -46,7 +46,6 @@
   padding: 4px 7px;
   cursor: pointer;
 }
-#library-map header button[aria-pressed=true] { background: #214e99; color: white }
 #library-map :is(button, input):focus-visible { outline: 3px solid currentColor; outline-offset: -4px }
 .map-search input { font: inherit; min-width: 0; flex: 1; min-height: 44px }
 .map-results { overflow: auto; padding: 8px }
@@ -55,13 +54,54 @@
 .map-preview { display: flex; flex-direction: column; height: 100% }
 .map-actions { padding-inline: 8px; max-height: 40%; overflow: auto }
 .map-content { position: relative; flex: 1; min-height: 0; overflow: auto }
+.map-content > .browser-map { position: absolute; inset: 0 }
 .map-content > :is(h2, p) { margin: .6em 12px }
 .map-content > img { width: 100%; height: auto !important; object-fit: contain !important }
-@media (min-width: 900px) {
-  #library-map > header { display: flex; flex-wrap: wrap; gap: 12px }
-  .map-tools { flex: 1 }
+#library-map > .bar {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-wrap: wrap;
+  height: auto;
+  min-height: var(--bar-h);
+  margin: 8px 10px 4px;
+  padding: 0 8px 0 10px;
+  gap: 0 10px;
+  border-radius: 15px;
+  background: rgba(238,240,240,.96);
+  color: var(--pl-ink);
+  font: 500 14px/1.35 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  box-shadow: 0 4px 18px rgba(24,30,34,.2);
+  z-index: 1;
+}
+#library-map .map-tools { flex: 1 1 16em }
+#library-map .map-switch { overflow: visible }
+#library-map .pl-seg button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+#library-plane .access-bar[role=toolbar] {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex-wrap: wrap;
+  max-height: 35dvh;
+  overflow: auto;
+  background: var(--paper);
+}
+#library-plane .access-bar[role=toolbar] button { min-width: 0 }
+@media (max-width: 1100px) {
+  #library-map .map-word { display: none }
+  #library-map .bar :is(.pl-b, .pl-seg button) {
+    min-width: 44px;
+    padding-inline: 0 !important;
+  }
+  #library-map .bar > div { gap: 4px }
+}
+@media (max-width: 820px) {
+  #library-map > .bar { align-content: center; row-gap: 2px }
+  #library-map .map-switch, #library-map .map-tools { flex: 1 1 100% }
 }
 .map-content > .fxp { height: clamp(140px, 55%, 420px) }
 .map-content > .fxp u { display: none }
-/* The page already has view buttons. Tab goes straight into the outline. */
-#library-plane .atlas-access[data-view=map] > .access-bar { display: none }

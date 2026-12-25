@@ -30,7 +30,12 @@ const known = async (/** @type {any} */ w) => {
   Host.say(l.length ? l.length + ' things are called ' + w + '. Give the id of one: ' + l.slice(0, 4).map((/** @type {any} */ x) => x.id).join(', ') : 'Nothing is called ' + w); return null; };
 const told = (/** @type {any} */ e) => ({ id: e.id, address: '#' + e.id + (e.open ? '/in' : ''), name: e.name, shelf: e.shelf, family: e.family, about: e.about || '', hear: !!e.hear, use: !!e.use, open: !!e.open });
 /** a list found: said, for a script or a line typed, and given back */
-const list = (/** @type {any[]} */ l, /** @type {number} */ max) => { const items = l.slice(0, max); Host.say(l.length ? l.length + ' found: ' + items.slice(0, 5).map(x => x.name + ' (' + x.id + ')').join(', ') + (l.length > 5 ? '…' : '') : 'Nothing found'); return { n: l.length, items }; };
+const list = (/** @type {any[]} */ l, /** @type {number} */ max) => {
+  const items = l.slice(0, max);
+  const names = items.slice(0, 5).map(x => x.name).join(', ') + (l.length > 5 ? '…' : '');
+  Host.say(A.nav?.found?.(l.length, names) ?? (l.length ? l.length + ' found: ' + names : 'Nothing found'));
+  return { n: l.length, items };
+};
 const noPage = 'This needs the page', page = 'It moves the page', seen = () => !!A.nav;
 const go = (/** @type {string} */ id, /** @type {string} */ label, /** @type {string} */ icon, /** @type {string} */ tip, /** @type {any} */ run, /** @type {any} */ args = {}, /** @type {any} */ gen = () => ({})) => ({ id, args, label, icon, tip, screen: page, when: seen, whyNot: noPage, writes: [], gen, run });
 

@@ -530,6 +530,9 @@ window.S88App.nav = {
     if (mapped) return opening.then(page => page?.zoom(by));
     zoomStep(by, innerWidth / 2, (innerHeight + TOP) / 2);
   },
+  found(count, names) {
+    return count ? msg('library-found', { count, names }) : msg('app-nothing-found');
+  },
   places(q) {
     if (mapped) return opening.then(page => page?.places(q) || []);
     return ownOf(q).map(({ id, name, says }) => ({ id, name, of: says }));
@@ -552,7 +555,9 @@ const chaptersOf = q => { if (!g.book) return []; if (manualFor.q !== q) { manua
   if (!manualFor.list) return all.filter(c => has(c, c.title + ' ' + (c.about || '') + ' ' + c.heads.map(y => y.text).join(' '))).map(one);
   const named = all.filter(c => has(c, c.title)); return [...named.map(one), ...manualFor.list.filter(x => x.head && x.head !== x.title).map(x => ({ id: 'manual.' + x.name + '#' + x.at, name: x.head, says: x.title, icon: 'studyCode', go: () => chapterAt(x.name, x.at) }))]; };
 function relay() { const now = map.shape() + g.nice(S().name); if (now === shapeNow) return; const same = shapeNow && now.length; shapeNow = now; W = map.build(); byId = new Map(W.items.map(i => [i.id, i])); for (const [id, e] of [...els]) { const it = byId.get(id); if (!it || JSON.stringify([it.x, it.y, it.w, it.h, it.name, it.of, it.off, it.kind]) !== JSON.stringify([e.it.x, e.it.y, e.it.w, e.it.h, e.it.name, e.it.of, e.it.off, e.it.kind])) { drop({ id }); } else { it.d3 = it.d3 || e.it.d3; if (e.it.arg) it.arg = e.it.arg; e.it = it; } } if (same && sel && !byId.has(sel)) sel = null; }
-function repaint() { if (P.dragging || !map) return; g.tick = (g.tick || 0) + 1; relay(); { const q = room; if (q && q.on && q.on.paint) g.keep(() => room === q && q.on.paint()); } const tab = g.U.tab; if (!mapped && !dockOn && !room && (tab === 'chords' || tab === 'video') && tab !== lastTab) { const pr = (g.sceneAt(g.U.k) || {}).prog, to = tab === 'video' ? byId.get('video') : W.items.find(i => i.kind === 'drawer' && i.prog === pr); if (to) go(to); } lastTab = tab; bar(); edgeKey = crumbKey = ''; moved = true; }
+function repaint() {
+  if (mapped) atlas?.repaint();
+  if (P.dragging || !map) return; g.tick = (g.tick || 0) + 1; relay(); { const q = room; if (q && q.on && q.on.paint) g.keep(() => room === q && q.on.paint()); } const tab = g.U.tab; if (!mapped && !dockOn && !room && (tab === 'chords' || tab === 'video') && tab !== lastTab) { const pr = (g.sceneAt(g.U.k) || {}).prog, to = tab === 'video' ? byId.get('video') : W.items.find(i => i.kind === 'drawer' && i.prog === pr); if (to) go(to); } lastTab = tab; bar(); edgeKey = crumbKey = ''; moved = true; }
 let last = '', head, lastTab = '';
 function frame(now) {
   requestAnimationFrame(frame); if (mapped || document.hidden) return; grows(now); const on = g.playing(), quiet = now - settle > 80, b = on ? g.barNow() : null;

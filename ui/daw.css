@@ -55,8 +55,8 @@ body.pl { background: var(--pl-ground) }
 
 .grid { display: grid; gap: 7px; min-width: min-content; padding: 12px; width: max-content; min-width: 100% }
 .grid .stick { position: sticky; left: 12px; z-index: 2; background: #eceeee; box-shadow: -6px 0 0 6px #eceeee, 0 0 0 6px #eceeee }
-.pl .part { height: var(--ch); border-radius: 10px; background: linear-gradient(#fff, #eceeee); box-shadow: var(--pl-lift); font-weight: 600; font-size: 14px; padding: 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.pl .part.on { background: var(--pl-ink); color: #fff } .pl .part.next, .pl .clip.next { animation: wait .5s infinite alternate }
+.pl .grid .part { height: var(--ch); border-radius: 10px; background: linear-gradient(#fff, #eceeee); box-shadow: var(--pl-lift); font-weight: 600; font-size: 14px; padding: 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.pl .grid .part.on { background: var(--pl-ink); color: #fff } .pl .grid .part.next, .pl .clip.next { animation: wait .5s infinite alternate }
 .pl .clip { height: var(--ch); border-radius: 10px; background: var(--c); opacity: .5; position: relative; overflow: hidden; padding: 0 }
 .pl .clip canvas { position: absolute; inset: 0; width: 100%; height: 100% }
 .pl .clip:hover { opacity: .78 } .pl .clip.on { opacity: 1; box-shadow: 0 0 0 2.5px var(--pl-ink), 0 0 0 5px #fff } .pl .clip.off { background: #dadddd; opacity: 1 }
@@ -64,7 +64,7 @@ body.pl { background: var(--pl-ground) }
 @keyframes wait { to { filter: brightness(1.35); opacity: .75 } }
 .recbar { display: flex; align-items: center; gap: 12px; padding: 0 2px 12px; flex-wrap: wrap; color: var(--pl-soft) }
 .pl .rec[aria-pressed=true] { background: var(--pl-hot); color: #fff }
-.dot { width: 11px; height: 11px; border-radius: 50%; background: var(--pl-hot) } .rec[aria-pressed=true] .dot { background: #fff }
+.rec .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--pl-hot) } .rec[aria-pressed=true] .dot { background: #fff }
 
 .draw { flex: none; height: clamp(372px, 46vh, 540px); background: #f6f7f7; border-radius: 18px 18px 0 0; box-shadow: 0 -5px 22px rgba(24,30,34,.19), 0 1px 0 #fff inset; display: flex; flex-direction: column; z-index: 6 }
 .draw.shut { height: 58px }
@@ -200,7 +200,7 @@ body.pl { background: var(--pl-ground) }
 .pl .g-add { border: 2px dashed #c3caca; border-radius: 13px; background: none; color: var(--pl-soft); font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px } .pl .g-add:hover { color: var(--pl-ink); border-color: #929a9b; background: #fff }
 /* what is drawn in a module */
 .pads { display: grid; grid-auto-rows: 1fr; gap: 8px } .card.chord { align-items: stretch; text-align: center; padding: 10px } .ch, .songout { display: flex; gap: 6px; justify-content: space-between } .ch .rt { flex: 0 1 78px; min-width: 0 } .pl .lamps .pl-b, .pl .lamps button { min-width: 0; padding: 0 4px; margin: 0; width: 100%; box-sizing: border-box } .fd { display: flex; min-height: 0 } .songout .g-list { flex: 1; min-width: 0 }
-.strip .nm { flex: 1 1 auto; min-width: 0; font-weight: 700; font-size: 15px; text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 26px } .pl .strip .nm { padding: 0 } .rt { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; width: 84px } .lamps { display: flex; flex-direction: column; gap: 6px; align-self: stretch } .ms { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
+.strip .nm { flex: 1 1 auto; min-width: 0; font-weight: 700; font-size: 15px; text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 26px } .pl .strip .nm { padding: 0 } .ch .rt { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; width: 84px } .lamps { display: flex; flex-direction: column; gap: 6px; align-self: stretch } .ms { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
 .eqpic svg { display: block } .pics svg { flex: 2 1 0; min-width: 0; width: 100% } .pics .mp-far { flex: 1 1 0 } .vside { display: flex; flex-direction: column } .vside .vthings { width: auto } .vside > .pl-b { flex: none } canvas.stage { aspect-ratio: auto; object-fit: contain } .chord { min-width: 0 }
 .strip header .g-more { flex: 0 99 auto; overflow: hidden }
 .gr { display: flex; flex-direction: row-reverse; gap: 3px; justify-content: space-between; align-self: stretch } .gr i { flex: 1; height: 5px; border-radius: 3px; background: #c3caca; box-shadow: 0 1px 1px rgba(24,30,34,.3) inset } .gr i.on { background: #ffab2e; box-shadow: 0 0 6px #ffab2e }

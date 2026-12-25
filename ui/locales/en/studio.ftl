@@ -4687,3 +4687,23 @@ library-back = Back
 library-columns = Columns
 library-outline = Outline
 library-no-drums = No drum pattern
+library-meter = Time signature
+library-dorian = Dorian
+library-phrygian = Phrygian
+library-lydian = Lydian
+library-mixolydian = Mixolydian
+library-harmonic-minor = Harmonic minor
+library-major-pentatonic = Major pentatonic
+library-items = { $count ->
+    [one] { $count } item
+   *[other] { $count } items
+    }
+library-found = { $count } found: { $names }
+library-fold = Fold all
+library-unfold = Unfold a level
+library-smaller = Type −
+library-larger = Type +
+library-type = { $name }, now { $value } of 4
+library-paper = Paper
+library-white = White
+library-black = Black

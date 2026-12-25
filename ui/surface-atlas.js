@@ -6,7 +6,7 @@ const { h, choice } = W.S88Plain, msg = W.S88L10n.t;
 const exec = (id, args, how) => W.S88C.exec(id, args, how);
 const song = () => W.S88.song;
 const live = id => id === 'song' || id.startsWith('song/');
-const manual = n => n.kind === 'manual' || n.kind === 'heading';
+const manual = n => n.kind === 'manual';
 const address = (id, open = false) =>
   '#map/' + (open ? 'in/' : 'at/') + encodeURIComponent(id);
 const button = (name, onclick, label) =>
@@ -75,7 +75,7 @@ function catalog(options, wavePic) {
     } catch { return ''; }
   }
   async function sheet(n, data) {
-    if (n.kind === 'genre') return W.S88LibraryPreview.genre(n, data, msg);
+    if (n.kind === 'genre') return W.S88LibraryPreview.genre(n, data, msg, options.g.nice);
     const path = n.disk ? 'songs/' + n.disk.file : n.entry?.src?.path;
     if (!path || !/\.(json|spl)$/.test(path)) return;
     try {
@@ -86,7 +86,10 @@ function catalog(options, wavePic) {
     } catch { /* The catalog description still works offline. */ }
   }
   const aspect = innerWidth < innerHeight ? 0.56 : 1.8;
-  return W.S88LibrarySource.create({ ...options, aspect, patchOf, picture, poster, sheet });
+  const arrangement = box => W.S88LibraryPreview.arrangement(song(), options.g, box);
+  return W.S88LibrarySource.create({
+    ...options, aspect, patchOf, picture, poster, sheet, arrangement
+  });
 }
 
 let preferences = { type: 1.2, ground: 'paper' };
@@ -94,7 +97,7 @@ function mount(host, options, wavePic) {
   const { g } = options, source = catalog(options, wavePic);
   const el = h('div', { id: 'library-plane' });
   const name = h('strong'), tools = h('div', { class: 'map-tools' });
-  const bar = h('header', {}, tools);
+  const bar = h('header', { class: 'bar' }, tools);
   const results = h('div', { class: 'map-results', hidden: true });
   host.replaceChildren(bar, el, results);
   let reads, restoring = true, closed = false, finding = false;
@@ -108,10 +111,58 @@ function mount(host, options, wavePic) {
     told: message => reads?.announce({ message }),
     moved: () => requestAnimationFrame(update)
   });
-  reads = W.S88AtlasAccess.mount(el, map, {
-    bar: true, unit: () => '',
-    preview: (n, box) => preview(n, box, true)
+  const views = [
+    ['song', msg('app-song'), 'pSong'], ['map', msg('app-map'), 'vidGlobe'],
+    ['tree', msg('library-outline'), 'noteRowsAll'],
+    ['browser', msg('library-columns'), 'pTable']
+  ];
+  function caption(name, icon) {
+    const mark = h('span');
+    if (icon === 'minus' || icon === 'plus') mark.append(W.S88Plain.icon(icon));
+    else W.S88Icons.draw(mark, icon, 18);
+    return [mark, h('span', { class: 'map-word' }, name)];
+  }
+  const view = choice(msg('app-view'), views.map(([key, name, icon]) =>
+    [key, caption(name, icon)]), 'map', key => {
+    if (key === 'song') return exec('go.song');
+    if (map.model.L) map.out();
+    reads.show(key);
   });
+  views.forEach(([, name], i) => {
+    const b = view.children[i];
+    b.setAttribute('aria-label', name);
+    b.title = name;
+  });
+  let little;
+  reads = W.S88AtlasAccess.mount(el, map, {
+    bar: true, count: source.count,
+    navigation(mode) {
+      views.forEach(([key], i) =>
+        view.children[i].setAttribute('aria-pressed', String(mode === key)));
+    },
+    words: {
+      fold: msg('library-fold'), unfold: msg('library-unfold'), open: msg('app-open'),
+      smaller: msg('library-smaller'), larger: msg('library-larger'),
+      paper: msg('library-paper'), white: msg('library-white'), black: msg('library-black'),
+      type: (name, value) => msg('library-type', { name, value })
+    },
+    preview: (n, box) => n.kind === 'folder' ? miniature(n, box) : preview(n, box, true)
+  });
+
+  // One read-only canvas shared by the folder previews. Columns owns input.
+  function miniature(n, box) {
+    if (!little) {
+      const el = h('div', { class: 'browser-map', inert: true, 'aria-hidden': 'true' });
+      little = W.S88Atlas.create(el, {
+        source, ground: '#f4f3ee', address: false, plain: true, traits: () => null
+      });
+    }
+    box.append(little.el);
+    little.run('type.size', { times: map.model.set.type });
+    little.run('type.ground', { name: map.model.set.ground });
+    little.go(n.id, { now: true, share: 1 });
+    return { close: () => little.el.remove() };
+  }
   let started;
   const ready = new Promise(resolve => { started = resolve; });
   el.addEventListener('atlas-ready', started, { once: true });
@@ -137,6 +188,7 @@ function mount(host, options, wavePic) {
     host.dataset.ground = map.model.set.ground;
     tools.hidden = w.open;
     for (const b of bar.querySelectorAll('.map-switch > button')) b.hidden = w.open;
+    for (const b of [...view.children].slice(2)) b.hidden = w.open;
   }
   let returning = false, homeward = false;
   function write(hash) {
@@ -201,6 +253,7 @@ function mount(host, options, wavePic) {
       if (by < 1) back();
       return;
     }
+    if (reads.mode === 'tree') return reads.zoom(by);
     if (reads.mode !== 'map') reads.show('map');
     map.run('eye.zoom', { factor: by, x: map.size.w / 2, y: map.size.h / 2 });
     requestAnimationFrame(() => {
@@ -323,6 +376,7 @@ function mount(host, options, wavePic) {
     actions.append(status);
     async function draw() {
       if (manual(n)) return documentView(n, content, columns);
+      if (columns && n.id === 'song') return miniature(n, content);
       const data = live(n.id) ? {} : await source.content(n.id);
       if (!active()) return;
       if (data.sheet) return W.S88AtlasSheetView.mount(content, {
@@ -409,22 +463,23 @@ function mount(host, options, wavePic) {
     else return;
     e.preventDefault();
   };
-  tools.append(button(msg('library-back'), () => exec('go.back')), name,
-    button(msg('app-find'), () => find(true)),
-    button(msg('library-outline'), () => reads.show('tree')),
-    button(msg('library-columns'), () => reads.show('browser')));
-  const view = choice(msg('app-view'), [[false, msg('app-song')], [true, msg('app-map')]],
-    true, on => {
-      if (!on) return exec('go.song');
-      if (map.model.L) map.out();
-      reads.show('map');
-    });
+  function tool(name, icon, onclick) {
+    return h('button', { type: 'button', class: 'pl-b', title: name,
+      'aria-label': name, onclick }, caption(name, icon));
+  }
+  tools.append(tool(msg('library-back'), 'left', () => exec('go.back')), name,
+    tool(msg('app-find'), 'magnifier', () => find(true)));
   bar.prepend(h('div', { class: 'map-switch' }, view,
-    button(msg('app-everything'), () => exec('go.all')),
-    button('−', () => exec('go.zoom', { by: 1 / 1.6 }), msg('app-further')),
-    button('+', () => exec('go.zoom', { by: 1.6 }), msg('app-nearer'))));
+    tool(msg('app-everything'), 'full', () => exec('go.all')),
+    tool(msg('app-further'), 'minus', () => exec('go.zoom', { by: 1 / 1.6 })),
+    tool(msg('app-nearer'), 'plus', () => exec('go.zoom', { by: 1.6 }))));
   host.prepend(search);
   return { map, where, places, restore, route, all, zoom, back,
+    repaint() {
+      source.touch();
+      map.wake();
+      little?.wake();
+    },
     close() {
       closed = true;
       started();
@@ -432,6 +487,7 @@ function mount(host, options, wavePic) {
       const { type, ground } = map.model.set;
       preferences = { type, ground };
       reads.close();
+      little?.close();
       map.close();
     } };
 }

@@ -21,6 +21,67 @@ const locked = p => p.waitForFunction(id => {
 
 // Inspect the commands actually handed to the renderer, with its own font
 // metrics. A name in the source or outline alone doesn't make it legible.
+async function drawing(p, id) {
+  const ops = await p.evaluate(async id => {
+    const m = window.S88Surface.atlas, draw = m.draw.draw;
+    if (id) await m.go(id, { now: true });
+    let list;
+    try {
+      m.draw.draw = function (ops, ...args) {
+        list = ops;
+        return draw.call(this, ops, ...args);
+      };
+      m.wake();
+      await m.settle();
+      return list.filter(o => o.op === 'text' || o.op === 'rect');
+    } finally {
+      m.draw.draw = draw;
+    }
+  }, id);
+  for (const o of ops) if (o.op === 'text') {
+    assert.doesNotMatch(o.text, /PATCH:|KIT:|lib\/|\b(?:HOUSE|ARAB POP|INTRO B)\b/);
+  }
+  return ops;
+}
+
+async function pictures(p, viewport) {
+  const first = await drawing(p);
+  const cell = id => first.find(o => o.op === 'rect' && o.id === id);
+  const { tracks, parts } = await p.evaluate(() => ({
+    tracks: window.S88.song.tracks.length, parts: window.S88.song.sections.length
+  }));
+  for (const dim of ['w', 'h']) assert(Math.abs(cell('song')[dim] - cell('lib/songs')[dim]) < 1);
+  const boxes = first.filter(o => o.op === 'rect');
+  assert.equal(boxes.filter(o => /^song\/t\d+$/.test(o.id)).length, tracks);
+  assert.equal(boxes.filter(o => /^song\/p\d+$/.test(o.id)).length, parts);
+  assert(boxes.some(o => /^song\/p\d+\/t/.test(o.id)));
+  if (viewport.width < 500) {
+    for (const name of top.slice(1)) {
+      const id = first.find(o => o.text === name).id;
+      const notes = first.filter(o => o.id === id && o.role === 'note');
+      assert(notes.length, name);
+      if (cell(id).h > 100) assert.match(notes.at(-1).text, /\d+ more$/);
+    }
+  }
+  const sounds = await drawing(p, 'lib/sounds');
+  if (viewport.width > 500) {
+    for (const name of ['Waves', 'Neural parts', 'Mangles', 'Grooves']) {
+      const id = sounds.find(o => o.text === name).id;
+      assert(sounds.some(o => o.id === id && o.role === 'note'), name);
+    }
+  } else {
+    assert(sounds.filter(o => o.id === 'lib/sounds/@shaper' && o.role === 'face').length >= 2);
+  }
+  await drawing(p, 'lib/genres');
+  const house = 'lib/genres/genre:house';
+  const words = (await drawing(p, house)).filter(o => o.id === house && o.op === 'text');
+  for (const word of ['House', '122 bpm', 'Chicago', 'Dorian', 'Kick', 'Clap', 'Rim']) {
+    assert.equal(words.filter(o => o.text.includes(word)).length, 1, word);
+  }
+  await drawing(p, 'lib');
+  await rest(p);
+}
+
 async function names(p, cdp) {
   const labels = await p.evaluate(async names => {
     const m = window.S88Surface.atlas, draw = m.draw.draw;
@@ -90,20 +151,62 @@ async function check(browser, viewport) {
   await p.waitForFunction(() => window.S88Surface?.whole);
   assert(await p.evaluate(() => !window.S88Atlas && !window.S88LibrarySource));
   await p.evaluate(() => { window.S88Surface.page.g.U.t = 3; });
-  await p.locator('#daw .bar').getByRole('button', { name: 'Map', exact: true }).click();
+  const songBar = p.locator('#daw .bar').first();
+  const shape = button => button.evaluate(el => {
+    const style = getComputedStyle(el);
+    return [style.height, style.borderRadius];
+  });
+  const toggle = songBar.getByRole('button', { name: 'Map', exact: true });
+  const viewShape = await shape(toggle);
+  const toolShape = await shape(songBar.locator('[data-k=find]'));
+  await toggle.click();
   await rest(p);
   await names(p, cdp);
   const map = p.locator('#library-map'), plane = p.locator('#library-plane');
   const header = map.locator('header').first();
   const button = name => header.getByRole('button', { name, exact: true });
+  assert.deepEqual(await shape(button('Map')), viewShape);
+  assert.deepEqual(await shape(button('Find')), toolShape);
+  const controls = async active => {
+    for (const name of ['Map', 'Outline', 'Columns', 'Further', 'Nearer']) {
+      const b = map.getByRole('button', { name, exact: true });
+      assert.equal(await b.count(), 1, name);
+      assert.equal(await b.locator('svg').count(), 1, name);
+      assert(await b.locator('svg path').count(), name);
+      assert.equal(await b.locator('.map-word').isVisible(), viewport.width > 500);
+    }
+    assert.equal(await button(active).getAttribute('aria-pressed'), 'true');
+    assert.equal(await map.getByRole('button', {
+      name: /^(One at a time|Browser|Zoom in|Zoom out)$/
+    }).count(), 0);
+    assert(await header.evaluate(el => el.scrollWidth <= el.clientWidth));
+  };
+  await controls('Map');
+  await pictures(p, viewport);
   await button('Outline').click();
+  await controls('Outline');
   await map.getByRole('treeitem', { name: /^Sounds\b/ }).first().waitFor();
+  assert(await map.locator('.access-bar[role=toolbar]').evaluate(el =>
+    el.scrollWidth <= el.clientWidth && getComputedStyle(el).position === 'sticky'));
+  assert(await map.locator('.atlas-access .dot').evaluateAll(dots =>
+    dots.length && dots.every(dot => getComputedStyle(dot).backgroundColor === 'rgba(0, 0, 0, 0)')));
   const type = () => p.evaluate(() => window.S88Surface.atlas.model.set.type);
   const small = await type();
-  await map.getByRole('button', { name: 'Type +', exact: true }).click();
+  await map.getByRole('button', { name: /^Type \+(?:,|$)/ }).click();
   assert(await type() > small);
   await button('Columns').click();
   await map.getByRole('listbox').first().waitFor();
+  await controls('Columns');
+  for (const id of ['song', 'lib/songs', 'lib/sounds']) {
+    const n = await p.evaluate(async id => {
+      const src = window.S88Surface.atlas.space.source;
+      return (await src.chunk(id)).ids.length - 1;
+    }, id);
+    const row = map.locator(`[role=option][data-id="${id}"] small`);
+    assert.equal(await row.innerText(), n + ' items');
+  }
+  await map.locator('.browser-preview .browser-map canvas').waitFor();
+  assert.equal(await map.locator('.browser-preview > p').count(), 0);
   await button('Map').click();
   await graph(p, 'go.all');
   await rest(p);
@@ -145,6 +248,9 @@ async function check(browser, viewport) {
   await graph(p, 'go.back');
   await rest(p);
   const places = await graph(p, 'go.places', { text: 'flute model' });
+  const toast = await p.locator('.say').innerText();
+  assert.match(toast, /Flute, model/i);
+  assert.doesNotMatch(toast, /lib\/|patches:/);
   const address = places.items.find(x => x.id === id).address;
   await p.evaluate(() => { window.S88Surface.page.g.U.t = 3; });
   const old = await plane.elementHandle();
@@ -185,6 +291,10 @@ async function check(browser, viewport) {
   await map.locator('.dp-page h1, .dp-page h2').first().waitFor();
   await graph(p, 'go.to', { address: '#map/in/lib%2Fgenres%2Fgenre%3Ahouse' });
   await map.locator('.sv').getByText('Beat', { exact: true }).first().waitFor();
+  const sheet = await map.locator('.sv').innerText();
+  assert.doesNotMatch(sheet, /PATCH:|KIT:|\bDOR\b/);
+  for (const word of ['Dorian', 'Kit', 'Club kit', 'Sounds', 'Sub bass', 'Open hat'])
+    assert(sheet.includes(word), word);
   assert(!await p.evaluate(() => window.S88C.ran.some(x =>
     x.id === 'library.use' && x.args.id === 'genre:house')));
   const studio = 'lib/studios/studio:acid';

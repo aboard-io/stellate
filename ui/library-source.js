@@ -164,7 +164,7 @@ function documentNode(doc) {
     id: chapter(doc), name: doc.title, note: brief(doc.about), kind: 'manual', doc,
     children: heads.length ? () => heads.map(h => ({
       id: heading(doc, h.id), name: h.text, note: brief(doc.title),
-      kind: 'heading', doc, anchor: h.id
+      kind: 'manual', doc, anchor: h.id
     })) : null
   };
 }
@@ -261,11 +261,6 @@ function columns(parent, kids, pictures) {
   add(parent, [0, 0, 1, 1], -1);
   kids.forEach((n, i) => {
     const r = Atlas.inset(boxes[i], 0.002);
-    if (n.id === 'song') {
-      // Leave the timeline its own aspect, even in a narrow first column.
-      r.w = Math.min(r.w, r.h * 1.8);
-      r.h = r.w / 1.8;
-    }
     n.aspect = r.w / r.h;
     add(n, [r.x / aspect, r.y, r.w / aspect, r.h], 0);
   });
@@ -363,7 +358,26 @@ async function readNode(n, from, options) {
 function create(options) {
   const { l10n, browse, picture, searchDocs } = options;
   const msg = l10n.t;
-  const song = options.song && Song.create(options.song, { wide: 1.8 });
+  const nice = options.g?.nice || root.S88Settings?.nice || String;
+  // In song descriptions, change only names from the genre catalogue.
+  // Leave acronyms and the rest of the author's words alone.
+  let styles;
+  function description(text) {
+    styles ??= new Set(browse.shelves.find(s => s.id === 'genres')?.families
+      .flatMap(f => f.items.map(e => e.src.raw.name)));
+    return text.replace(/[A-Z][A-Z0-9-]+(?: [A-Z][A-Z0-9-]+)*/g,
+      name => styles.has(name) ? nice(name) : name);
+  }
+  // The editor repeats a whole section before starting the next one.
+  function timeline() {
+    const s = options.song();
+    if (!s.sections?.some(p => p.repeat > 1)) return s;
+    return { ...s, sections: s.sections.map(p => ({
+      ...p, bars: p.bars * (p.repeat || 1)
+    })) };
+  }
+  const shape = {};
+  const song = options.song && Song.create(timeline, shape);
   const top = folder('lib', msg('app-title'), () => shelves(options, msg));
   top.aspect = options.aspect || 1.8;
   const nodes = new Map([[top.id, top]]);
@@ -375,6 +389,8 @@ function create(options) {
     if (!p.kids) {
       p.kids = p.children().filter(named);
       for (const n of p.kids) {
+        if (n.entry || n.file || n.id.startsWith('lib/genres/')) n.name = nice(n.name);
+        if (n.disk && n.note) n.note = description(n.note);
         nodes.set(n.id, n);
         if (n.entry) byEntry.set(n.entry.id, n);
         n.parent = p;
@@ -401,11 +417,14 @@ function create(options) {
 
   function chunkOf(n) {
     if (n.aspect == null) chunkOf(n.parent);
-    return columns(n, children(n), picture);
+    const c = columns(n, children(n), picture);
+    if (n === top && song) shape.wide = nodes.get('song').aspect;
+    return c;
   }
 
   async function chunk(id) {
     if (!isSong(id)) return chunkOf(find(id));
+    if (!shape.wide) chunkOf(top);
     const c = await song.chunk(id);
     // The original source has English captions and permits unnamed drum marks.
     for (let i = 0; i < c.ids.length; i++) {
@@ -414,12 +433,17 @@ function create(options) {
         c.names[i] = msg('library-this-song');
         c.notes[i] = msg('app-bpm', { n: options.song().bpm || 120 });
       } else if (kind === 'section') {
+        // A short part is still a time span. Keep it addressable even
+        // when it is too narrow to print its name.
+        c.more[i] |= 4;
         const value = c.notes[i].split(' ').pop();
         c.notes[i] = msg('writing-bar', { value });
         if (c.names[i] === 'Part') c.names[i] = msg('daw-unnamed-part');
       } else if (kind === 'region' && c.notes[i] === 'recording') {
         c.notes[i] = msg('clips-recording');
       }
+      if (kind === 'section' || kind === 'region') c.names[i] = nice(c.names[i]);
+      if (kind === 'region') c.notes[i] = nice(c.notes[i]);
       if (!c.names[i]?.trim()) c.names[i] = kind === 'note' ? msg('learn-note') : msg('io-track');
     }
     c.rev = revision(JSON.stringify(c));
@@ -440,7 +464,11 @@ function create(options) {
 
   async function content(id, from = 0) {
     if (isSong(id)) return song.content(id, from);
-    return readNode(find(id.replace(/~written$/, '')), from, options);
+    const n = find(id.replace(/~written$/, ''));
+    const page = await readNode(n, from, options);
+    if (n.disk && page.sheet?.about)
+      page.sheet = { ...page.sheet, about: description(page.sheet.about) };
+    return page;
   }
 
   // Build the extra fields only for search, in shelf order regardless of
@@ -489,7 +517,7 @@ function create(options) {
     if (song) {
       if (options.song().name?.toLowerCase().includes(q.toLowerCase())) add(find('song'));
       for (const h of await song.search(q, limit)) {
-        hits.set(h.id, { ...h, path: [top.name, ...h.path] });
+        hits.set(h.id, { ...h, name: nice(h.name), path: [top.name, ...h.path.map(nice)] });
       }
     }
     for (const [n, text] of searchable) {
@@ -506,7 +534,26 @@ function create(options) {
     return [...hits.values()].slice(0, limit).map((h, i) => ({ ...h, score: hits.size - i }));
   }
 
+  // This is also available before the child chunk is requested on a phone.
+  function inside(id) {
+    const n = nodes.get(id);
+    if (n?.kind !== 'folder') return;
+    return n.labels ??= children(n).map(k => k.name);
+  }
+
   return {
+    inside, more: count => msg('surface-more-parts', { count }),
+    face(id, box, win, chosen) {
+      // At closer distances let the individual parts become destinations.
+      if (id === 'song' && !chosen?.startsWith('song/')
+          && box.w <= 1.5 * win.w && box.h <= 1.5 * win.h)
+        return options.arrangement;
+    },
+    count(n) {
+      const total = n.id === 'song' ? options.song().sections?.length
+        : inside(n.id)?.length ?? n.kids.length;
+      return total ? msg('library-items', { count: total }) : '';
+    },
     root: top.id, chunk, path, place, search, content, watch: song?.watch, touch: song?.touch,
     commands(id, context) {
       return isSong(id) ? both(command('go.song')) : actions(find(id), context);

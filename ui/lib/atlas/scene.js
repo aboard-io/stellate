@@ -75,6 +75,41 @@ function create(o) {
   const signOf = (/** @type {any} */ c, /** @type {number} */ k) => { if (PARTS[c.kinds[c.kind[k]]]) return 'part:' + c.kinds[c.kind[k]]; const l = c.like && c.like[k] ? c.likes[c.like[k]] : ''; return l && o.icon && o.icon(l, INK) && (c.up[k] < 0 || c.like[c.up[k]] !== c.like[k]) ? l : ''; };
   const padOf = (/** @type {number} */ w) => (w < 72 * U ? 5 : 8) * U;
   const fits = new Map();
+  // Prefer word breaks. Split a long word only if it cannot fit on
+  // its own line. Only the final line may need an ellipsis.
+  /** @param {string} name @param {number} size @param {number} room
+   * @param {number} rows @param {number} weight */
+  function wrap(name, size, room, rows, weight) {
+    const lines = [];
+    let rest = name;
+    while (rows-- > 0 && rest) {
+      if (wide(rest, weight) * size <= room) { lines.push(rest); break; }
+      if (!rows) {
+        const last = cut(rest, size, room, weight);
+        if (last) lines.push(last);
+        else return [];
+        break;
+      }
+      let end = 0, joint = 0;
+      for (const char of rest) {
+        const next = end + char.length;
+        if (wide(rest.slice(0, next).trimEnd(), weight) * size > room) break;
+        end = next;
+        if (/[\s/_.-]/.test(char) || /[a-z][A-Z]/.test(rest.slice(end - 1, end + 1)))
+          joint = end;
+      }
+      if (!end) return [];
+      // Avoid leaving the last letter of a single word on a line alone.
+      if (!joint && end > 2 && rest.length === end + 1) {
+        const half = Math.ceil(rest.length / 2);
+        if (wide(rest.slice(half), weight) * size <= room) end = half;
+      }
+      lines.push(rest.slice(0, joint || end).trimEnd());
+      rest = rest.slice(joint || end).trimStart();
+    }
+    return lines;
+  }
+  const moreText = (/** @type {number} */ n) => space.source.more?.(n) ?? n + ' more';
   /** a name in a box from its top left: whole, on up to `rows` lines broken at its own joints, or cut when six letters or more are left. null: it cannot be named
    * @param {string} name @param {number} step @param {number} w @param {number} h @param {number} rows @param {number} weight @returns {string[] | null} */
   function label(name, step, w, h, rows, weight) {
@@ -86,10 +121,10 @@ function create(o) {
     const k = [name, step, room, most, weight, U].join('|');
     let q = fits.get(k);
     if (q !== undefined) return q;
-    q = null;
-    if (wide(name, weight) * z <= room) q = [name];
-    else if (most > 1) { const l = ['']; for (const x of name.split(/(?<=[\s/_.-])|(?<=[a-z])(?=[A-Z])/)) { if (l[l.length - 1] && wide((l[l.length - 1] + x).trimEnd(), weight) * z > room) l.push(x); else l[l.length - 1] += x; } if (l.length <= most && l.every(t => wide(t.trim(), weight) * z <= room)) q = l.map(t => t.trim()); }
-    if (!q) { const t = cut(name, z, room, weight); if (t.length >= 7) q = [t]; } if (fits.size > 20000) fits.clear(); fits.set(k, q); return q;
+    const lines = wrap(name, z, room, most, weight);
+    q = lines.length && !(lines.at(-1).endsWith('…') && lines.join('').length < 7)
+      ? lines : null;
+    if (fits.size > 20000) fits.clear(); fits.set(k, q); return q;
   }
 
   // ---- NOTHING WITHOUT ITS NAME (docs/ZUI.md, 14). What is too small to be named is gathered in one box at the end that has a name. The strips are laid with the large first, so what
@@ -125,13 +160,13 @@ function create(o) {
       const more = !!(c.more[k] & 1) || own.kids[k].length > 0;
       const weight = more ? 600 : 500, mark = !!(c.more[k] & 4);
       let sign = signOf(c, k), sw = sign ? 1.5 * type.step * U : 0, step = type.step;
-      let lines = label(c.names[k], step, w - sw, h, more ? 1 : 3, weight);
+      let lines = label(c.names[k], step, w - sw, h, more ? 2 : 3, weight);
       if (!lines && step > 11) {
         step = 11;
-        lines = label(c.names[k], step, w - sw, h, more ? 1 : 3, weight);
+        lines = label(c.names[k], step, w - sw, h, more ? 2 : 3, weight);
       }
       if (sign && (!lines || lines[0] !== c.names[k])) {
-        const plain = label(c.names[k], step, w, h, 1, weight);
+        const plain = label(c.names[k], step, w, h, 2, weight);
         if (plain) { lines = plain; sign = ''; sw = 0; }
       }
       if (lines) {
@@ -152,7 +187,7 @@ function create(o) {
         if (!n.lines.length) continue;
         if (!keep) { n.sign = ''; continue; }
         if (n.sign) continue;
-        const l = label(c.names[b.k], 11, b.w - 1.5 * 11 * U, b.h, 1, wt(n));
+        const l = label(c.names[b.k], 11, b.w - 1.5 * 11 * U, b.h, 2, wt(n));
         if (l) { n.lines = l; n.size = 11 * U; n.sign = signOf(c, b.k); }
       }
     }
@@ -165,10 +200,32 @@ function create(o) {
       const l = ks.slice().sort((x, y) => x - y), n = Math.min(l.length, per * cols), fits1 = n === l.length ? n : n - 1, used = Math.ceil((fits1 + (n < l.length ? 1 : 0)) / per), wide1 = room / used;
       const lines = l.slice(0, fits1).map(k => cut(c.names[k], z, wide1 - 10 * U, 500));
       if (lines.some(t => t.length < 2)) return null;
-      if (n < l.length) lines.push(cut(`${l.length - fits1} more`, z, wide1 - 10 * U, 500));
+      if (n < l.length) lines.push(cut(moreText(l.length - fits1), z, wide1 - 10 * U, 500));
       return { lines, size: z, weight: 500, sub: null, per, wide: wide1, lh };
     };
-    const bundle = (/** @type {number[]} */ ks) => { const b = round(own, ks), w = b.w * W - gap, h = b.h * H - gap, step = Math.min(type.step, 14), n = ks.length, few = n > 1 && n < 5 ? ks.map(k => c.names[k]).join(', ') : '', all = few && label(few, 11, w, h, 1, 500), l = all && all[0] === few ? all : n > 1 && label(n + ' more', step, w, h, 1, 500); if (!l || l !== all && l[0] !== n + ' more') return false; const told = listOf(ks, w, h); if (told) { bundles.push({ ...b, name: `${n} more`, label: told }); for (const k of ks) { names.delete(k); f.packed.add(c.ids[k]); } return true; } if (l === all) { bundles.push({ ...b, name: few, label: { lines: l, size: 11 * U, weight: 500, sub: null } }); for (const k of ks) { names.delete(k); f.packed.add(c.ids[k]); } return true; } const by = ks.slice().sort((x, y) => x - y).map(k => c.names[k]), span = `${by[0]} \u2013 ${by[n - 1]}`, two = label(span, 11, w, h - step * 1.35 * U - 8 * U, 1, 400); bundles.push({ ...b, name: `${n} more: ${span}`, label: { lines: l, size: step * U, weight: 500, sub: two && two[0] } }); for (const k of ks) { names.delete(k); f.packed.add(c.ids[k]); } return true; };
+    const bundle = (/** @type {number[]} */ ks) => {
+      const b = round(own, ks), w = b.w * W - gap, h = b.h * H - gap;
+      const step = Math.min(type.step, 14), n = ks.length;
+      if (n < 2) return false;
+      const few = n < 5 ? ks.map(k => c.names[k]).join(', ') : '';
+      const all = few && label(few, 11, w, h, 1, 500), more = moreText(n);
+      const lines = all && all[0] === few ? all : label(more, step, w, h, 1, 500);
+      if (!lines || lines !== all && lines[0] !== more) return false;
+      const told = listOf(ks, w, h);
+      if (told) bundles.push({ ...b, name: more, label: told });
+      else if (lines === all) bundles.push({
+        ...b, name: few, label: { lines, size: 11 * U, weight: 500, sub: null }
+      });
+      else {
+        const by = ks.slice().sort((x, y) => x - y).map(k => c.names[k]);
+        const span = `${by[0]} – ${by[n - 1]}`;
+        const two = label(span, 11, w, h - step * 1.35 * U - 8 * U, 1, 400);
+        bundles.push({ ...b, name: `${more}: ${span}`,
+          label: { lines, size: step * U, weight: 500, sub: two && two[0] } });
+      }
+      for (const k of ks) { names.delete(k); f.packed.add(c.ids[k]); }
+      return true;
+    };
     if (out.size) { const st = strips(own, at, kids); if (st) {
       // (what is large enough to be looked at on its own is never gathered: the box at the end begins after the last of those, and what is small before it is gathered in its own strip)
       const own2 = (/** @type {number} */ k) => names.has(k) && r[4 * k + 2] * W * r[4 * k + 3] * H > (120 * U) ** 2 && Math.min(r[4 * k + 2] * W, r[4 * k + 3] * H) > 72 * U, first = st.findIndex(l => l.some(k => out.has(k))); let last = -1; st.forEach((l, n) => { if (l.some(own2)) last = n; }); let j = Math.max(first, last + 1);
@@ -304,10 +361,11 @@ function create(o) {
         : Math.min(31.5 * U, Math.max(roof, Math.min(26 * U, 0.12 * s.h)));
       const hstep = Math.min(under(has ? roof / 1.5 : bar * 0.8), 21);
       const hz = hstep * U;
-      const br = has && (isNear || closing) && !tiny
+      const face = depth && space.source.face?.(id, d, win, q.chosen);
+      const br = !face && has && (isNear || closing) && !tiny
         ? brood(own, id, at, kids, f.w, f.h, depth ? below(hstep) : 26, fr) : null;
-      const can = isNear && !tiny && (has
-        ? !!br && (!depth || br.share > 0.5 || A.cover(s, win) > 0.6) : text);
+      const can = isNear && !tiny && (!!face || (has
+        ? !!br && (!depth || br.share > 0.5 || A.cover(s, win) > 0.6) : text));
       const was = open.get(id), first = was == null && (!up || !open.has(up));
       const op = tiny ? 0 : q.still || first ? (can ? 1 : 0) : A.opening(was || 0, can, dt);
       next.set(id, op);
@@ -336,12 +394,34 @@ function create(o) {
         const room = Math.min(win.w, d.x + d.w) - Math.max(0, d.x) - 2 * padOf(d.w);
         if (room < 18 * U && op <= 0) return;
         const size = wide(title, lab.weight) * lab.size <= room ? lab.size : 11 * U;
-        lab = { ...lab, sign: '', size, lines: [suffix(title, size, room, lab.weight, name)] };
+        const rows = Math.min(2, Math.floor((d.h - 4 * U) / (size * 1.2)));
+        const lines = rows > 1 && wide(name, lab.weight) * size > room
+          ? wrap(name, size, room, rows, lab.weight) : [];
+        if (!lines.length) lines.push(suffix(title, size, room, lab.weight, name));
+        lab = { ...lab, sign: '', size, lines };
       }
       // a media file shows what it is on its face, under its name, and that same picture grows with it as it opens
       const src = c.more[i] & 8 && depth > 0 && space.source.picture ? space.source.picture(id, c.rev) : '';
       if (src && un < al) { const p = Math.max(2 * U, Math.min(padOf(d.w), 8 * U)), hh = lab ? lab.lines.length * lab.size * 1.2 + (lab.sub ? 15 * U : 0) + p * 2 : p, w = d.w - 2 * p, hp = d.h - hh - p; if (w >= 28 * U && hp >= 14 * U) out.push({ op: 'image', x: d.x + p, y: d.y + hh, w, h: hp, a: al * (1 - A.underOf(op)), src, id: id + ' picture' }); }
-      if (op <= 0) { if (depth > 0 && lab && lab.lines.length) { named(lab, d, head, inkOn(fill), al, id); if (!src && kind !== 'record') rest(lab, d, head, inkOn(fill), al, id, c, i, kids, own, part ? '' : sized(c, i)); } return; }
+      if (face) {
+        const p = padOf(d.w);
+        const top = lab ? top1(lab, d, head) + (lab.lines.length - .7) * lab.size * 1.2 : d.y;
+        const y = Math.max(top, d.y + bar * A.smooth(op)) + 3 * U;
+        out.push(...face({
+          x: d.x + p, y, w: d.w - 2 * p, h: d.y + d.h - p - y,
+          unit: U, ink: inkOn(fill), measure: wide, a: al,
+          wrap: (/** @type {string} */ text, /** @type {number} */ w, /** @type {number} */ h) =>
+            wrap(text, 11 * U, w, Math.min(2, Math.floor(h / (13.2 * U))), 500)
+        }));
+      }
+      if (op <= 0) {
+        if (depth > 0 && lab?.lines.length) {
+          named(lab, d, head, inkOn(fill), al, id);
+          if (!face && !src && kind !== 'record')
+            rest(lab, d, head, inkOn(fill), al, id, c, i, kids, own, part ? '' : sized(c, i));
+        }
+        return;
+      }
       // the heading keeps to the top of the window while any of it is in sight, under those of what it is in, and leaves with it. What the eye is wholly inside is named by the bar over the map
       // A held row must fit in full, including while its ancestor folds.
       const big = Math.max(1, s.w / win.w, s.h / win.h);
@@ -374,13 +454,14 @@ function create(o) {
             false, r1, mine && !!q.found, { label, gap: br.gap }, trail);
         }
       } else if (un > 0.01 && src) out.push({ op: 'image', x: d.x + 8 * U, y: d.y + bar + 4 * U, w: d.w - 16 * U, h: d.h - bar - 12 * U, a: un, src, id: id + ' picture' });
-      else if (un > 0.01 && text) { if (kind === 'record') lines(id, d, head, un, 0); else lines(id, d, hy + hb, un, bar); }
+      else if (un > 0.01 && text && !face) { if (kind === 'record') lines(id, d, head, un, 0); else lines(id, d, hy + hb, un, bar); }
       if (!show || folds > 0.5) return;
       const way = A.smooth(2 * op), z0 = lab ? lab.size : hs;
       const said = stuck && over ? over + title : title;
       const path = chain.length || said !== name;
       const weight = op < 0.5 && lab ? lab.weight : 700;
-      let z = Math.min(z0 + (hs - z0) * way, stuck ? hb / 1.25 : Infinity);
+      const low = Math.min(win.h, d.y + d.h, stuck ? hy + hb : Infinity);
+      let z = Math.min(z0 + (hs - z0) * way, (low - hy) / 1.25);
       if (z < 11 * U) return;
       // Spend space on the final name before a sign or an ancestor.
       const last = wide(name, weight);
@@ -388,11 +469,15 @@ function create(o) {
       const need = path ? Math.max(18 * U, last * z) : 18 * U;
       const sign = end - hx0 >= need + 1.45 * z ? signOf(c, i) : '';
       const hx = hx0 + (sign ? 1.45 * z : 0), room = end - hx;
+      const two = wide(said, weight) * z > room && Math.min(hb, low - hy) >= 26.4 * U;
+      if (two) z = Math.min(z, hb / 2.4, (low - hy) / 2.4);
       const y1 = hy + hb / 2 + z * 0.35, y0 = top1(lab, d, head);
-      const low = Math.min(win.h, d.y + d.h, stuck ? hy + hb : Infinity);
-      if (low - hy < 1.2 * z) return;
+
       const baseline = A.clamp(y0 + (y1 - y0) * way, hy + 0.92 * z, low - 0.28 * z);
-      const t = path ? suffix(said, z, room, weight, name) : cut(said, z, room, weight);
+      const heading = two && (!path || last * z > room) ? wrap(name, z, room, 2, weight) : [];
+      if (!heading.length)
+        heading.push(path ? suffix(said, z, room, weight, name) : cut(said, z, room, weight));
+      const t = heading[0];
       const ink = inkOn(paper);
       if (!t) return;
       if (stuck) { out.push({ op: 'rect', x: d.x, y: hy, w: d.w, h: hb, r: 0, color: paper, a: al, id: id + ' head' }); bars.push({ id, x: d.x, y: hy, w: d.w, h: hb }); if (big > 1) out.push({ op: 'rect', x: d.x, y: hy + hb - 1, w: d.w, h: 1, r: 0, color: mix(paper, base, 0.5), a: al, id: id + ' head line' });
@@ -401,9 +486,10 @@ function create(o) {
         if (rest1 > hb) out.push({ op: 'rect', x: d.x - (mine1 ? t1 : 0), y: hy, w: d.w + (mine1 ? 2 * t1 : 0), h: rest1 + (mine1 ? t1 : 0), r: -t1, color: mine1 ? frameInk : rim, a: al, id: id + ' held line' });
       }
       if (sign) signAt(sign, hx0, baseline, z, ink, al, id);
-      out.push({ op: 'text', x: hx, y: baseline, size: z,
-        weight, color: ink, a: al,
-        text: t, most: room, id, role: 'heading' });
+      heading.forEach((text, i) => out.push({
+        op: 'text', x: hx, y: heading.length === 1 ? baseline : hy + (.92 + 1.2 * i) * z,
+        size: z, weight, color: ink, a: al, text, most: room, id, role: 'heading'
+      }));
       if (un <= 0.01 || t !== said) return;
       const nz = Math.min(z, Math.max(11 * U, Math.min(below(hstep) * U, hs * 0.92)));
       const many = part ? '' : sized(c, i), mw = many ? wide(many, 500) * nz : 0;
@@ -414,7 +500,9 @@ function create(o) {
           color: ink, a: un * 0.7, text: many, most: mw, id, role: 'note' });
         to = end - mw - 12 * U;
       }
-      const note = [br?.lost ? br.lost + ' too small to show' : '',
+      if (text && !face && !src && !has && c.notes[i]
+          && space.text(id, 0).sheet?.about === c.notes[i]) return;
+      const note = [br?.lost ? space.source.more?.(br.lost) ?? br.lost + ' too small to show' : '',
         c.notes[i] === 'KB' ? '' : c.notes[i]].filter(Boolean).join('  ');
       const m = note && to - x1 > 60 * U ? cut(note, nz, to - x1, 400) : '';
       if (m.length > 9 || m && m === note) {
@@ -455,13 +543,46 @@ function create(o) {
     }
     /** A closed box with room to spare says more than its name: how much it is, where the heading will say it, and below what it is or what is in it */
     function rest(/** @type {any} */ l, /** @type {any} */ d, /** @type {number} */ head, /** @type {string} */ color, /** @type {number} */ a, /** @type {string} */ id, /** @type {any} */ c, /** @type {number} */ i, /** @type {number[]} */ kids, /** @type {any} */ own, /** @type {string} */ many) {
-      if (l.per || l.sub || d.y < head || d.x < 0 || d.x + d.w > win.w) return;
+      if (l.per || l.sub) return;
+      const clipped = d.y < head || d.x < 0 || d.x + d.w > win.w;
+      if (clipped && !space.source.inside) return;
       const P = padOf(d.w), z = 11 * U, lh = 1.35 * z, y = top1(l, d, head), sign = l.sign ? 1.45 * l.size : 0;
       const put = (/** @type {string} */ text, /** @type {number} */ x, /** @type {number} */ at, /** @type {number} */ most) => out.push({ op: 'text', x, y: at, size: z, weight: 400, color, a: a * 0.75, text, most, id, role: 'note' });
       const mw = many ? wide(many, 400) * z : 0, first = sign + wide(l.lines[0], l.weight) * l.size;
-      if (many && P + first + 10 * U + mw + P <= d.w) put(many, d.x + d.w - P - mw, y, mw + 1);
-      const y0 = y + (l.lines.length - 1) * l.size * 1.2 + 0.3 * l.size + lh, down = Math.min(3, Math.floor((d.y + d.h - P - y0) / lh) + 1), W = d.w - 2 * P;
-      if (down < 1 || W < 60 * U) return;
+      if (!clipped && many && P + first + 10 * U + mw + P <= d.w) put(many, d.x + d.w - P - mw, y, mw + 1);
+      const y0 = y + (l.lines.length - 1) * l.size * 1.2 + .3 * l.size + lh;
+      const room = Math.floor((d.y + d.h - 5 * U - y0) / lh) + 1;
+      const leftEdge = Math.max(0, d.x) + P;
+      const W = Math.min(d.x + d.w, win.w) - P - leftEdge, down = Math.min(3, room);
+      if (room < 1 || W < 32 * U) return;
+      const names = space.source.inside?.(id);
+      if (names?.length) {
+        const rows = Math.min(6, room);
+        if (rows === 1 && names.length > 1) {
+          const more = moreText(names.length - 1), width = wide(more, 400) * z;
+          if (wide(names[0], 400) * z + width + P <= W) {
+            put(names[0], leftEdge, y0, W - width - P);
+            put(more, leftEdge + W - width, y0, width + 1);
+            return;
+          }
+        }
+        let used = 0, k = 0;
+        while (k < names.length && used < rows) {
+          const spare = rows - used;
+          if (used && spare === 1 && names.length - k > 1) break;
+          const lines = wrap(names[k], z, W, spare > 2 || k === names.length - 1
+            ? Math.min(2, spare) : 1, 400);
+          if (!lines.length) break;
+          for (const line of lines) put(line, leftEdge, y0 + used++ * lh, W);
+          ++k;
+        }
+        if (k < names.length && used < rows) {
+          const line = cut(moreText(names.length - k), z, W, 400);
+          if (line) put(line, leftEdge, y0 + used * lh, W);
+        }
+        return;
+      }
+      if (clipped || W < 60 * U) return;
       const note = c.notes[i] === 'KB' ? '' : c.notes[i], said = note || kids.slice(0, 24).map(k => own.c.names[k]).filter(Boolean).join(', ');
       if (!said || said === l.lines.join(' ')) return;
       let left = said;
@@ -519,7 +640,11 @@ function create(o) {
       if (W < 48 || H < 16) return;
       const kept = t.laid || (t.laid = new Map()), key = W + ' ' + H;
       let l = kept.get(key);
-      if (!l) { if (kept.size > 40) kept.clear(); kept.set(key, l = Sheet.lay(t.sheet, W, H, wide)); }
+      if (!l) {
+        if (kept.size > 40) kept.clear();
+        const page = t.sheet.name === byId.get(id)?.name ? { ...t.sheet, name: '' } : t.sheet;
+        kept.set(key, l = Sheet.lay(page, W, H, wide));
+      }
       const inks = /** @type {Record<string, string>} */ ({ ink: INK, soft: '#55585c', track: '#d3dadd', accent: '#2456b8' }), x0 = s.x + p, y0 = s.y + bar + p * 0.5;
       for (const m of l.marks) {
         const x = x0 + m.x * U, y = y0 + m.y * U, color = inks[m.ink] || m.ink;
