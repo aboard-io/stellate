@@ -3164,6 +3164,14 @@ writing-written-as = Written as
 
 ## Library on the map
 library-this-song = This song
+library-open = Open { $name }
+library-select = Select { $name }
+library-put-in-scene = Add to this scene
+library-put-in-slot = Put in a clip slot
+library-put-on = Put it on { $name }
+library-add-to-song = Add it to the song
+library-change-preview = Change the sound in the preview
+library-layer-shape = Shape of { $name }, layer { $index }
 library-general-midi = General MIDI
 library-films-pictures = Films and pictures
 library-films = Films

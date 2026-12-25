@@ -25,7 +25,7 @@ test('each step, in order, with the runtime, the time and the credentials', () =
   try {
     for (const f of ['Contents/MacOS/Bucket', 'Contents/MacOS/helper', 'Contents/Frameworks/A.framework/A', 'Contents/Resources/a.txt']) { const at = path.join(app, f); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, f.endsWith('.txt') ? 'words' : Buffer.from('cafebabe00000002', 'hex')); } fs.writeFileSync(key, '');
     const env = { APPLE_SIGN_IDENTITY: one, APPLE_INSTALLER_IDENTITY: PKG, APPLE_API_KEY_PATH: key, APPLE_API_KEY_ID: 'KEYID99', APPLE_API_ISSUER_ID: 'issuer-77' }, { s, ran, said } = made(env, has([one, APP], [three, APP], [two, PKG]));
-    assert.deepEqual(s.pkg, ['--sign', PKG, '--timestamp']); ran.length = 0; s.bundle(app, '/e.plist'); const signs = ran.filter(r => r.includes('--sign')), order = signs.map(r => path.relative(app, r[r.length - 1]));
+    ran.length = 0; s.product(['--version', '1'], '/x/a.pkg'); assert.deepEqual(ran, [['productbuild', '--version', '1', '--sign', PKG, '--timestamp', '/x/a.pkg']]); ran.length = 0; s.bundle(app, '/e.plist'); const signs = ran.filter(r => r.includes('--sign')), order = signs.map(r => path.relative(app, r[r.length - 1]));
     assert.equal(order[order.length - 1], ''); assert(order.indexOf('Contents/Frameworks/A.framework/A') < order.indexOf('Contents/Frameworks/A.framework')); assert(order.includes('Contents/MacOS/helper') && !order.includes('Contents/MacOS/Bucket') && order.length === 4);
     for (const r of signs) assert(r.includes('--timestamp') && r.includes('runtime') && r.includes(one)); assert.deepEqual(signs.map(r => r.includes('--entitlements')), [false, false, false, true]); assert.deepEqual(ran[ran.length - 1], ['codesign', '--verify', '--strict', '--deep', app]);
     ran.length = 0; s.notarize('/x/a.zip', ['/x/one', '/x/two']); s.assess('/x/a.pkg'); s.assess('/x/a.dmg'); s.assess('/x/a.vst3');
@@ -37,5 +37,10 @@ test('each step, in order, with the runtime, the time and the credentials', () =
 });
 test('a rehearsal signs ad hoc and sends nothing, whatever is set', () => {
   const { s, ran, said } = made({ APPLE_SIGN_IDENTITY: APP, APPLE_INSTALLER_IDENTITY: PKG, NOTARY_PROFILE: 'mine' }, undefined, undefined, { rehearse: true }); s.sign('/x/a', ['--options', 'runtime']); s.notarize('/x/a.dmg'); s.assess('/x/a.dmg');
-  assert.deepEqual(ran, [['codesign', '--force', '--sign', '-', '--options', 'runtime', '/x/a']]); assert.deepEqual(s.pkg, []); assert.match(said.join('\n'), /would run: xcrun notarytool submit a\.dmg/); assert(!said.join('\n').includes('mine'));
+  s.product([], '/x/a.pkg'); assert.deepEqual(ran, [['codesign', '--force', '--sign', '-', '--options', 'runtime', '/x/a'], ['productbuild', '/x/a.pkg']]); assert.match(said.join('\n'), /would run: xcrun notarytool submit a\.dmg/); assert(!said.join('\n').includes('mine'));
+});
+test('a signing command that fails shows no certificate, whichever it is', () => {
+  const { s } = made({ APPLE_SIGN_IDENTITY: APP, APPLE_INSTALLER_IDENTITY: PKG, NOTARY_PROFILE: 'mine-99' }, has([one, APP], [two, PKG]), (c, a) => { if (c === 'security') return undefined; throw new Error(`${c}: could not use ${APP} ${PKG} mine-99 ${a.join(' ')}`); });
+  for (const f of [() => s.product(['--version', '1'], '/x/a.pkg'), () => s.sign('/x/a'), () => s.notarize('/x/a.pkg'), () => s.assess('/x/a.pkg')]) assert.throws(f, e => /could not use/.test(e.message) && !/Example|mine-99/.test(e.message + e.stack));
+  const code = fs.readFileSync(path.resolve(import.meta.dirname, '../tools/package_mac_vsts.mjs'), 'utf8'); assert(!/run\('(productbuild|codesign|productsign|xcrun|spctl|security)'/.test(code), 'the packager signs only through the signer');
 });

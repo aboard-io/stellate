@@ -2524,6 +2524,14 @@
     "band.sliderCommit": [
       "value"
     ],
+    "band.sliderCompare": [
+      "on",
+      "value"
+    ],
+    "band.sliderCross": [
+      "layer",
+      "value"
+    ],
     "band.sliderHold": [
       "layer",
       "on",

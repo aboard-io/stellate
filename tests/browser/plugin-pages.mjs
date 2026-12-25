@@ -55,6 +55,11 @@ for (const plug of list) {
     if (last[0] === 'change' && ['rack', 'drums', 'drone'].includes(plug.kind)) assert(moved.some(m => m[0] === 'change' && (m[2] || m[3]) && m[4]), 'its sound and its drawing go together'); if (last[0] === 'wdSetState') assert.equal(last[3], '2', 'the one parameter turned, and no other');
     // what was done is told before the window can close: nothing waits
     if (['rack', 'drums'].includes(plug.kind)) { await clear(); const now = await p.evaluate(() => { const S = window.S88, was = S.song; window.S88C.exec('track.mode', {v: was.tracks[0].mode === 1 ? 0 : 1}); return window.told.filter(x => x[0] === 'change').length; }); assert.equal(now, 1, 'an edit waits'); await p.evaluate(() => window.S88C.exec('edit.undo')); }
+    // the host moved a parameter while the window was closed: the page's copy has it when it opens, and an edit of something else keeps it
+    if (plug.kind === 'drone') {
+      const i = 3, to = await p.evaluate(i => { const S = window.shell, v = S.p[i] > 0.5 ? 0.25 : 0.75; S.p[i] = v; ++S.changes; return v * 100; }, i); await p.waitForFunction(() => window.S88Page.changes === window.shell.changes); await p.waitForTimeout(100);
+      await clear(); await pages.drag(p, CONTROL.drone); await p.waitForTimeout(100); const sent = (await told('change')).filter(m => m[4]); assert(sent.length, 'an edit tells it nothing'); const sub = JSON.parse(readFileSync(join(dir, plug.id, 'plugin.json'), 'utf8')).params[i].sets[0].sub; assert.equal(sub.reduce((o, k) => o[k], JSON.parse(sent[sent.length - 1][4])), to, 'what the host moved while it was closed is put back');
+    }
     // a key, or a pad
     if (KEY[plug.kind]) {
       const e = p.locator(KEY[plug.kind]), n = await e.count(); let b = null; for (let i = 0; i < n && !b; ++i) b = await e.nth(i).boundingBox();

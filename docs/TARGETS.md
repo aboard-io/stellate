@@ -79,7 +79,7 @@ It then plays each one live, with the sound on a second thread: blocks of changi
 
 **Installing over what is there.** An older version of ours is replaced. A newer one is left as it is, and so is another maker's plug-in of the same name.
 
-**Taking them off.** `Remove Stellate plug-ins.command`, on the disk image, goes by the installer's own records. It removes a plug-in only if a record names it at that place, and it is still ours, unchanged, not a link, and of the owner that place has. It lists them and asks first. Those in your home folder go to the Trash. Those for everyone are deleted, which needs a password. Folders stay, and it says what it left and why.
+**Taking them off.** `Remove Stellate plug-ins.command`, on the disk image, goes by the installer's own records. It removes a plug-in only if a record names it at that place, and it is still ours, unchanged, not a link, and of the owner that place has. It lists them and asks first. For those that need a password, it asks for the password, then looks at each again and deletes it in the same step, so nothing can be put in its place in between. Those in your home folder go to the Trash. Those for everyone are deleted, which needs a password. Folders stay, and it says what it left and why.
 
 **The source goes with them.** JUCE is under the AGPL, so the plug-ins as a whole are too, and whoever has them must be able to have their source. `Stellate plug-ins source.zip` is this repository at the last commit, and JUCE as it was used. It is on the disk image, beside it, and beside the packages for one plug-in. Each package's licence page names the file and the commit. Commit before you pack: a signed build stops if there are changes.
 
@@ -88,7 +88,7 @@ It then plays each one live, with the sound on a second thread: blocks of changi
     APPLE_SIGN_IDENTITY="Developer ID Application: ..." APPLE_INSTALLER_IDENTITY="Developer ID Installer: ..." \
       NOTARY_PROFILE=NAME node tools/package_mac_vsts.mjs
 
-An App Store Connect key does in place of the profile: `APPLE_API_KEY_PATH`, `APPLE_API_KEY_ID` and `APPLE_API_ISSUER_ID`. None of these is ever printed. It then signs each plug-in from the inside out with the hardened runtime and a timestamp, sends them to Apple, fastens Apple's answer to each, and does the same for the packages and the disk image. An effect's app may use the microphone. Nothing else has an entitlement.
+`NAME` is a keychain profile, made once with `xcrun notarytool store-credentials NAME`: the key stays in the keychain. On a machine with no profile, an App Store Connect key does: `APPLE_API_KEY_PATH`, `APPLE_API_KEY_ID` and `APPLE_API_ISSUER_ID`. Prefer the profile: Apple's tool takes the path and the ids only as arguments, which others on the same machine can see while it runs. None of these is ever printed. It then signs each plug-in from the inside out with the hardened runtime and a timestamp, sends them to Apple, fastens Apple's answer to each, and does the same for the packages and the disk image. An effect's app may use the microphone. Nothing else has an entitlement.
 
 - An installer needs both certificates. Without the "Developer ID Installer" one it says so before it starts, and makes one zip of the signed plug-ins, to be put in their folders by hand.
 - `--rehearse` goes through every step signed ad hoc, and prints what it would send to Apple instead of sending it.

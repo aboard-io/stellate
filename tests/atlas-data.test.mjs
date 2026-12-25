@@ -15,7 +15,7 @@ for (const file of files) {
   try {
     value = JSON.parse(text);
   } catch {
-    if (file.startsWith('tsconfig')) value = JSON.parse(text.replace(/^\s*\/\/.*$/gm, ''));
+    if (/(^|\/)tsconfig[^/]*$/.test(file)) value = JSON.parse(text.replace(/^\s*\/\/.*$/gm, ''));
     else {
       assert.equal(file, 'tests/fuzz/regressions/json/nan-inf-overflow.json');
       value = text;

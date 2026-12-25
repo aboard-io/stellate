@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { refused } from '../tools/out-folder.mjs';
+import { refused, refusedFile, replace } from '../tools/out-folder.mjs';
 import { settle, taken } from '../tools/package_mac_vsts.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -16,6 +16,8 @@ test('a new package takes the place of an old one, and of nothing else', () => {
   try {
     assert.equal(taken(out), ''); settle(made('one'), out); assert.equal(has(), 'one'); fs.writeFileSync(path.join(out, '.DS_Store'), ''); settle(made('two'), out); assert.equal(has(), 'two');
     fs.writeFileSync(path.join(out, 'installer/mine.txt'), 'mine'); assert.throws(() => settle(made('three'), out), /mine\.txt/); assert.equal(has(), 'two'); assert(fs.existsSync(path.join(out, 'installer/mine.txt')));
+    fs.rmSync(path.join(out, 'installer/mine.txt')); assert.equal(taken(out), ''); fs.writeFileSync(path.join(out, 'installer/a.pkg'), 'mine'); assert.match(taken(out), /a\.pkg/, 'one of its files with other words in it'); assert.throws(() => settle(made('three'), out)); assert.equal(has(), 'mine');
+    fs.writeFileSync(path.join(out, 'installer/a.pkg'), 'two'); assert.equal(taken(out), ''); fs.rmSync(path.join(out, 'installer/a.pkg')); fs.symlinkSync('/etc/hosts', path.join(out, 'installer/a.pkg')); assert.match(taken(out), /a\.pkg/); fs.rmSync(path.join(out, 'installer/a.pkg')); fs.writeFileSync(path.join(out, 'installer/a.pkg'), 'two');
     const src = path.join(dir, 'src'); fs.mkdirSync(src); assert.equal(taken(src), ''); fs.writeFileSync(path.join(src, 'a.cpp'), ''); assert.notEqual(taken(src), '');
     const link = path.join(dir, 'link'); fs.symlinkSync(out, link); assert.notEqual(taken(link), ''); // (a link to one of ours is not ours to replace)
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
@@ -24,4 +26,16 @@ test('a new package takes the place of an old one, and of nothing else', () => {
 test('nothing is built over the source, even where a build says a folder is its own', () => {
   for (const out of ['.', '..', '/', 'plugins', 'plugins/ui', 'products', 'src', 'tests', '.git', 'package.json', 'dist/../ui']) { const at = path.resolve(ROOT, out); assert.notEqual(refused(ROOT, at, () => true), '', out); assert.notEqual(taken(at), '', out); }
   assert.equal(refused(ROOT, path.join(ROOT, 'dist/plugin-package-test'), () => false), '');
+});
+
+test('the file a build leaves beside its folder is written over nothing but its own', () => {
+  const ours = (/** @type {string} */ t) => JSON.parse(t).target === 'web', dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stellate-beside-')), at = path.join(dir, 'web.json'), real = path.join(dir, 'real.json');
+  try {
+    for (const f of ['package.json', 'tsconfig.json', 'plugins/catalog.json']) if (fs.existsSync(path.join(ROOT, f))) assert.notEqual(refusedFile(ROOT, path.join(ROOT, f), () => true), '', f);
+    assert.equal(refusedFile(ROOT, at, ours), ''); replace(at, '{"target":"web"}'); assert.equal(refusedFile(ROOT, at, ours), ''); replace(at, '{"target":"web","n":2}'); assert.equal(JSON.parse(fs.readFileSync(at, 'utf8')).n, 2); assert.deepEqual(fs.readdirSync(dir), ['web.json']);
+    for (const t of ['{"name":"mine"}', 'words', '']) { fs.writeFileSync(at, t); assert.notEqual(refusedFile(ROOT, at, ours), '', t); }
+    fs.writeFileSync(real, '{"target":"web"}'); fs.rmSync(at); fs.symlinkSync(real, at); assert.match(refusedFile(ROOT, at, ours), /link/); replace(at, 'new'); assert.equal(fs.readFileSync(real, 'utf8'), '{"target":"web"}', 'a link is not followed'); assert(!fs.lstatSync(at).isSymbolicLink());
+    fs.rmSync(at); fs.mkdirSync(at); assert.notEqual(refusedFile(ROOT, at, ours), '');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  const code = fs.readFileSync(path.join(ROOT, 'tools/build.mjs'), 'utf8'); assert.match(code, /refusedFile\(root, beside/); assert(!/writeFileSync/.test(code), 'the build writes it by replace');
 });

@@ -2,6 +2,19 @@
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
 
+/** two songs are the same; if not, say where */
+const same = (was, is) => {
+  const found = [];
+  const walk = (a, b, at) => {
+    if (a === b) return;
+    if (a && b && typeof a === 'object' && typeof b === 'object') {
+      for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) walk(a[k], b[k], at + '.' + k);
+    } else found.push(`${at}: ${JSON.stringify(a)} is now ${JSON.stringify(b)}`);
+  };
+  walk(JSON.parse(was), JSON.parse(is), 'song');
+  assert.deepEqual(found.slice(0, 8), []);
+};
+
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 try {
   for (const width of [390, 1280]) {
@@ -64,7 +77,7 @@ try {
     assert.equal(await history(), before + 1);
     assert.notEqual(await song(), original);
     await page.evaluate(() => S88C.exec('edit.undo'));
-    assert.equal(await song(), original);
+    same(original, await song());
     await key('sl-pos').press('PageUp');
     assert.equal((await state()).position, 10);
     await drag('sl-cross-feel', 0.6);
@@ -79,12 +92,12 @@ try {
       await key('sl-compare').click();
       assert.equal((await state()).comparing, originalOn);
       await page.waitForFunction(s => S88.heardSteps() >= s + 17, step);
-      assert.equal(await song(), altered);
+      same(altered, await song());
       assert.ok(await page.evaluate(() => S88Surface.page.g.playing()));
     }
     await key('play').click();
     await key('sl-pos').press('Home');
-    assert.equal(await song(), original);
+    same(original, await song());
     await key('sl-blend').click();
     await page.locator('input[data-k=find]').fill('dastgah');
     await key('gDASTGAH').click();

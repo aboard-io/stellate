@@ -15,8 +15,8 @@ summary table written beside the reports (`summary.md`).
 `<instrument>` names a file in `tools/fit/instruments/`. `--from <report.json>` skips the search and judges (and with
 `--apply` ships) the values a previous run found, as after a change to the checks. `--ref` defaults to the description's own folder. Without
 `--apply` nothing in the repository changes. The report and the WAVs go to `--out` (default
-`/Users/ford/dev/stellate-ref/fit-reports/<instrument>/`), outside the repository. The recordings' measurements are
-cached in `/Users/ford/dev/stellate-ref/fit-cache/`.
+`~/dev/stellate-ref/fit-reports/<instrument>/`), outside the repository. The recordings' measurements are
+cached in `~/dev/stellate-ref/fit-cache/`.
 
 ## 1. The parts
 
@@ -153,7 +153,7 @@ left against its rail: those are where the model wants more than the physics all
 ## 5. The saxophones and the brass
 
 Five fits, each `node tools/fit/fit.mjs <instrument> --budget 300 --apply` on the recordings in
-`/Users/ford/dev/stellate-ref/winds-iowa`, on a machine shared with other fits (a load of about 250, so 300 s bought
+`~/dev/stellate-ref/winds-iowa`, on a machine shared with other fits (a load of about 250, so 300 s bought
 6000 to 11000 candidates). Two were accepted and shipped (the trumpet, the horn). Three were rejected by the fitter's
 own rules and kept their shipped values (the trombone, the tuba, the saxophones). The flugelhorn has no recordings and
 was not fitted. The bass trombone's recordings are another instrument, with no model.
@@ -435,7 +435,7 @@ onto this one:
    first seconds) and terms for them.
 4. **Its linear parts measured first**: inharmonicity and decay rates are read straight from the recordings, as
    `piano_measure.mjs` does now, and only the hammer and soundboard searched.
-5. **A description** `tools/fit/instruments/piano.mjs`: the recordings in `/Users/ford/dev/stellate-ref/piano-iowa`,
+5. **A description** `tools/fit/instruments/piano.mjs`: the recordings in `~/dev/stellate-ref/piano-iowa`,
    named by note and dynamic as the winds are.
 
 ## 8. The guitars

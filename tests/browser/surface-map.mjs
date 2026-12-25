@@ -230,7 +230,7 @@ async function check(browser, viewport) {
   await heard(p);
   assert.equal(await p.evaluate(() => window.S88.song.tracks[3].name), before);
   const dialog = map.getByRole('dialog');
-  await dialog.locator('img').first().waitFor();
+  await dialog.locator('.mpic svg.mp').first().waitFor();
   assert.equal((await graph(p, 'go.where')).at, id);
   const opened = p.url();
   assert.match(opened, /#map\/in\//);
@@ -265,7 +265,65 @@ async function check(browser, viewport) {
   assert.equal(await p.evaluate(() => window.S88Surface.atlas.lock.by), 'zoom');
   await dialog.getByRole('button', { name: 'Hear it' }).click();
   await heard(p);
-  await dialog.getByRole('button', { name: /^Use on / }).click();
+  // Turning the model edits the audition phrase. Only the button at its
+  // head can put those settings on the track, in a single undo step.
+  const snapshot = () => p.evaluate(() => ({
+    song: window.S88.song, steps: window.S88Doc.history.length
+  }));
+  const original = await snapshot();
+  async function turn(preview) {
+    await preview.locator('.mpic svg.mp').first().waitFor();
+    const knob = preview.locator('[data-k="preview.tracks.0.patch.cut"]');
+    const value = async () => Number(await knob.getAttribute('aria-valuenow'));
+    const start = await value();
+    await knob.press('PageDown');
+    const cut = await value();
+    assert(cut < start);
+    await p.waitForFunction(cut => window.S88Audition.page.song?.tracks[0].patch.cut === cut, cut);
+    await heard(p);
+    assert.deepEqual(await snapshot(), original);
+    for (const css of ['.map-actions', '.map-content', '.map-settings']) {
+      assert(await preview.locator(css).evaluate(el => el.scrollWidth <= el.clientWidth), css);
+    }
+    return { start, cut };
+  }
+  const changed = await turn(dialog);
+  const put = dialog.getByRole('button', { name: /^Put it on .+/ });
+  await put.press('Enter');
+  await map.waitFor({ state: 'detached' });
+  const applied = await snapshot();
+  assert.equal(applied.song.tracks[3].patch.cut, changed.cut);
+  assert.equal(applied.steps, original.steps + 1);
+  assert(!await p.evaluate(() => window.S88Audition.page.on));
+  await graph(p, 'edit.undo');
+  assert.deepEqual(await snapshot(), original);
+
+  // The library copy is still intact. Add from Columns with the keyboard.
+  await graph(p, 'go.to', { address });
+  await p.waitForFunction(id => window.S88Surface.atlas?.chosen === id, id);
+  await rest(p);
+  await button('Columns').click();
+  const below = map.locator('.browser-preview');
+  await below.locator('.map-settings').waitFor();
+  await below.focus();
+  await p.keyboard.press('Enter');
+  assert(await below.getByRole('button', { name: 'Hear it' }).evaluate(el =>
+    el === document.activeElement));
+  const again = await turn(below);
+  assert.deepEqual(again, changed);
+  await below.getByRole('button', { name: 'Add it to the song' }).press('Space');
+  await map.waitFor({ state: 'detached' });
+  const added = await snapshot();
+  assert.equal(added.song.tracks.length, original.song.tracks.length + 1);
+  assert.equal(added.song.tracks.at(-1).patch.cut, again.cut);
+  assert.equal(added.steps, original.steps + 1);
+  await graph(p, 'edit.undo');
+  assert.deepEqual(await snapshot(), original);
+
+  await p.evaluate(() => { window.S88Surface.page.g.U.t = 3; });
+  await graph(p, 'go.to', { address: new URL(opened).hash });
+  await locked(p);
+  await dialog.getByRole('button', { name: /^Put it on / }).click();
   await p.waitForFunction(() => !window.S88Surface.mapped &&
     /flute/i.test(window.S88.song.tracks[3].name));
   assert(await p.evaluate(() => window.S88C.ran.some(x =>

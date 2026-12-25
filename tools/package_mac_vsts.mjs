@@ -2,7 +2,7 @@
 // Packs the built Mac plug-ins (plugins/plugins.cmake) for other people. It installs nothing.
 //   node tools/package_mac_vsts.mjs [--build build/vst] [--out dist/plugins] [--only ID,ID] [--rehearse]
 // It is all made in a new folder beside --out, which takes --out's place only when it is done, and only if --out is not there, is empty,
-// or is what this script left there before with nothing added (MARK, a list of its files). Anything else is left alone, and it stops.
+// or is what this script left there before with nothing added or changed (MARK, its files and their checksums). Anything else is left alone, and it stops.
 // Into --out:
 //   Stellate plug-ins.dmg    the one to give away: the installer, the remover and the source, in a window of their own
 //   Stellate plug-ins source.zip   what they are built from, which their licence says must come with them
@@ -51,15 +51,17 @@ const picture = f => `data:image/png;base64,${fs.readFileSync(f).toString('base6
 
 /** What a folder holds, as paths, less what the Finder leaves there. */
 const inside = (dir, at = '') => fs.readdirSync(path.join(dir, at), { withFileTypes: true }).flatMap(e => { const rel = path.join(at, e.name); return e.isDirectory() ? inside(dir, rel) : e.name === '.DS_Store' ? [] : [rel]; });
+/** What a file is: its checksum, or where it leads if it is a link. */
+const print = f => (fs.lstatSync(f).isSymbolicLink() ? 'link to ' + fs.readlinkSync(f) : sha(f));
 /** Why OUT may not be replaced; '' when it may. It only looks. */
 export function taken(out) {
-  let more = []; const no = refused(ROOT, out, () => { let list; try { list = JSON.parse(read(path.join(out, MARK))).files; } catch { return false; } more = inside(out).filter(f => f !== MARK && !list.includes(f)); return !more.length; });
+  let more = []; const no = refused(ROOT, out, () => { let list; try { list = JSON.parse(read(path.join(out, MARK))).files; } catch { return false; } more = inside(out).filter(f => f !== MARK && !(list && Object.hasOwn(list, f) && list[f] === print(path.join(out, f)))); return !more.length; });
   return no + (no && more.length ? ': ' + more.slice(0, 3).join(', ') : '');
 }
 /** MADE put in OUT's place. What was there is ours (taken), and goes only once the new one is in. */
 export function settle(made, out) {
   const no = taken(out); if (no) throw new Error(`${out} is left as it is: ${no}`);
-  fs.writeFileSync(path.join(made, MARK), JSON.stringify({ what: 'tools/package_mac_vsts.mjs made this folder, and replaces it', files: inside(made) }, null, 1) + '\n');
+  fs.writeFileSync(path.join(made, MARK), JSON.stringify({ what: 'tools/package_mac_vsts.mjs made this folder, and replaces it', files: Object.fromEntries(inside(made).map(f => [f, print(path.join(made, f))])) }, null, 1) + '\n');
   const old = made + '-before', had = fs.existsSync(out); if (had) fs.renameSync(out, old); fs.renameSync(made, out); if (had) fs.rmSync(old, { recursive: true });
 }
 
@@ -148,7 +150,7 @@ export async function pack({ build = 'build/vst', out = 'dist/plugins', only = '
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'stellate-pkg-')), made = /** @type {Record<string, any>} */ ({}), entries = [];
   out = fs.mkdtempSync(path.join(path.dirname(place), `.${path.basename(place)}-`)); fs.chmodSync(out, 0o755); const singles = path.join(out, 'installer'); fs.mkdirSync(singles);
   const product = (file, plugs, title, res, small) => { const xml = path.join(work, 'distribution.xml'); fs.writeFileSync(xml, distribution(plugs, version, title, made, small));
-    run('xmllint', ['--noout', xml]); run('productbuild', ['--distribution', xml, '--package-path', path.join(work, 'parts'), '--resources', res, '--identifier', plugs.length === 1 ? `${FAMILY}.${plugs[0].id}.installer` : `${FAMILY}.installer`, '--version', version, ...sig.pkg, file]); };
+    run('xmllint', ['--noout', xml]); sig.product(['--distribution', xml, '--package-path', path.join(work, 'parts'), '--resources', res, '--identifier', plugs.length === 1 ? `${FAMILY}.${plugs[0].id}.installer` : `${FAMILY}.installer`, '--version', version], file); };
   try {
     // the source first: every licence page says which commit it is, and it lies beside every package
     const src = path.join(out, SOURCE), from = source(src, juce, work, sig.real); fs.linkSync(src, path.join(singles, SOURCE));

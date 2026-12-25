@@ -4,7 +4,7 @@
     { "id": "package-json", "name": "Package", "names": ["package.json"], "whole": true },
     { "id": "package-lock", "name": "Package lock", "names": ["package-lock.json", "npm-shrinkwrap.json"], "whole": true },
     { "id": "tsconfig", "name": "TypeScript config", "ends": ["json"], "path": "(^|/)[tj]sconfig(\\.[^/]+)?\\.json$", "whole": true },
-    { "id": "manifest", "name": "Web app manifest", "path": "(^|/)manifest\\.json$|\\.webmanifest$", "whole": true },
+    { "id": "manifest", "name": "Web app manifest", "path": "^(?!.*locales/)(.*/)?manifest\\.json$|\\.webmanifest$", "whole": true },
     { "id": "html", "name": "HTML", "ends": ["html", "htm"] },
     { "id": "css", "name": "CSS", "ends": ["css"] },
     { "id": "svg", "name": "SVG", "ends": ["svg"], "whole": true },

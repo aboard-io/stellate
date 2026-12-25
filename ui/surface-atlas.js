@@ -36,7 +36,7 @@ async function load(g) {
     read: path => g.readChapter(paths.get(path)), searchDocs: W.S88Chapter.search };
 }
 
-function catalog(options, wavePic) {
+function catalog(options, pictures) {
   const patches = new Map((W.S88L.loadPresets('patches') || [])
     .map(p => [p.name.toUpperCase(), p.patch || p]));
   const patchOf = e => e.item?.kind === 'patches'
@@ -50,8 +50,18 @@ function catalog(options, wavePic) {
     const p = patchOf(e);
     return p ? wave(e, p) : '';
   }
+  // An SVG inside a canvas image cannot inherit the page's model colours.
+  const sheetOfModels = [...document.styleSheets].find(s => s.href?.endsWith('/model-pictures.css'));
   function wave(e, p) {
-    const svg = wavePic({ patch: W.S88.patch(structuredClone(p)) }, '#3566bf').firstChild;
+    const patch = W.S88.patch(structuredClone(p));
+    const model = patch.ops.filter(o => o.type !== 'OFF' && o.level > 0)
+      .map(o => W.S88LibraryPreview.instrument(o, patch, pictures)).find(Boolean);
+    const svg = (model || pictures.wavePic({ patch }, '#3566bf')).firstChild;
+    if (model && sheetOfModels) {
+      const style = document.createElementNS(svg.namespaceURI, 'style');
+      style.textContent = [...sheetOfModels.cssRules].map(r => r.cssText).join('\n');
+      svg.prepend(style);
+    }
     svg.setAttribute('width', '512');
     svg.setAttribute('height', '256');
     const url = 'data:image/svg+xml,' +
@@ -93,8 +103,9 @@ function catalog(options, wavePic) {
 }
 
 let preferences = { type: 1.2, ground: 'paper' };
-function mount(host, options, wavePic) {
-  const { g } = options, source = catalog(options, wavePic);
+function mount(host, options, pictures) {
+  let currentDraft;
+  const { g } = options, source = catalog(options, pictures);
   const el = h('div', { id: 'library-plane' });
   const name = h('strong'), tools = h('div', { class: 'map-tools' });
   const bar = h('header', { class: 'bar' }, tools);
@@ -103,7 +114,10 @@ function mount(host, options, wavePic) {
   let reads, restoring = true, closed = false, finding = false;
   const map = W.S88Atlas.create(el, {
     source, ground: '#f4f3ee', address: write,
-    commands: [W.S88LibraryPreview.gesture(W.S88AtlasCommands, W.S88AtlasMath)],
+    commands: [
+      W.S88LibraryPreview.gesture(W.S88AtlasCommands, W.S88AtlasMath),
+      W.S88LibraryPreview.adjust(() => currentDraft)
+    ],
     words: { map: msg('library-map-help'), close: msg('app-close'), letGo: msg('app-let-go') },
     traits: n => live(n.id) || n.more & 2
       ? { width: 760, height: 680, scroll: 'y', zoom: 'none' } : null,
@@ -308,39 +322,38 @@ function mount(host, options, wavePic) {
     });
   }
 
-  async function effect(entry, box) {
-    const item = entry.item;
-    if (!['inserts', 'fx'].includes(item?.kind)) return;
-    await W.S88L.presetsReady(item.kind);
-    if (!box.isConnected) return;
-    const preset = W.S88Library.named(W.S88L.loadPresets(item.kind), item.name);
-    const unit = preset?.insert || preset?.fx;
-    if (!unit) return;
-    const curve = W.S88FxPictures.view({
-      id: entry.id, song, get: () => unit, send: !!preset.fx, nice: g.nice
-    });
-    // The song's own effect view has a handle. A preview cannot edit it.
-    curve.inert = true;
-    box.append(curve);
-  }
-
   function preview(n, box, columns) {
     if (!live(n.id) && !(n.more & 2)) return;
+    const P = W.S88LibraryPreview;
     const content = h('div', { class: 'map-content' });
-    const actions = h('div', { class: 'map-actions' });
+    const actions = h('div', { class: 'map-actions', role: 'group', 'aria-label': n.name });
     const status = h('span', { role: 'status' });
-    const body = h('section', { class: 'map-preview' }, actions, content);
+    const body = h('section', { class: 'map-preview', 'aria-label': n.name }, actions, content);
     box.append(body);
     const active = () => body.isConnected && !closed;
-    const error = e => { status.textContent = msg('surface-this-did-not-open', { error: String(e) }); };
-    let reader, busy = false;
+    function error(e) {
+      status.textContent = msg('surface-this-did-not-open', { error: String(e) });
+    }
+    let reader, draft, unwatch, busy = false;
     const entry = live(n.id) ? null : source.entry(n.id);
-    const t = W.S88LibraryPreview.target(entry, song().tracks, g.U.t);
+    const t = P.target(entry, song().tracks, g.U.t);
     const track = song().tracks[t];
     const pair = n.kind === 'picture' ? null : source.commands(n.id, { t });
-    async function act(use) {
-      if (busy || !active()) return;
+    const media = n.kind === 'film' || n.kind === 'image';
+    const hear = pair?.press.cmd === 'library.hear';
+    const editable = P.editable(entry);
+    const auto = !columns && !restoring && (live(n.id) || map.lock.by === 'press');
+
+    async function act(action) {
+      if (!active()) return;
+      if (action === 'press' && hear && g.browse.on === entry.id) {
+        draft?.stop();
+        return exec('library.hush');
+      }
+      if (busy) return;
+      const add = action === 'add', use = action === 'use' || add;
       busy = true;
+      status.textContent = '';
       try {
         if (!pair) {
           await W.S88DawVideo.loop(g, entry, null, (i, thing) => {
@@ -349,34 +362,61 @@ function mount(host, options, wavePic) {
           });
           return;
         }
+        draft?.stop();
+        if (draft && !use) return draft.hear();
         // A saved preview has not selected its stock film or photo yet.
-        if (use && (n.kind === 'film' || n.kind === 'image')) {
+        if (use && media) {
           if (await exec(pair.press.cmd, pair.press.args) === false || !active()) return;
         }
-        const before = song();
-        const ok = await W.S88LibraryPreview.perform(pair, use, {
-          exec, active: () => active() && song() === before,
-          keep: () => W.S88L.saveSongCopy()
-        });
-        if (ok !== false && active() && (pair.keep || use)) exec('go.song');
+        const before = song(), to = add ? before.tracks.length : t;
+        const ok = use && (add || draft?.changed) ? draft.put(to, add)
+          : await P.perform(pair, use, {
+            exec, active: () => active() && song() === before,
+            keep: () => W.S88L.saveSongCopy()
+          });
+        if (ok !== false && active() && (pair.keep || use)) {
+          if (draft) g.U.t = to;
+          exec('go.song');
+        }
       } catch (e) { error(e); }
       finally { busy = false; }
     }
-    if (!manual(n)) {
-      const hear = pair?.press.cmd === 'library.hear';
-      actions.append(button(hear ? msg('app-hear-it') : msg('app-open'), () => act(false)));
-      if (pair && pair.use !== pair.press) {
-        const label = pair.use.cmd === 'library.use' && track
-          ? msg('app-use-on', { name: g.nice(track.name) }) : msg('browse-use');
-        const use = button(label, () => act(true));
-        use.disabled = t < 0;
-        actions.append(use);
+
+    function row() {
+      const primary = !pair ? msg('library-put-in-scene')
+        : media ? msg('library-select', { name: n.name })
+        : n.kind === 'genre' ? msg('browse-write-a-song')
+        : hear ? msg('app-hear-it')
+        : !pair.keep && pair.press.cmd === 'library.use' && track
+          ? msg('library-put-on', { name: g.nice(track.name) })
+          : msg('library-open', { name: n.name });
+      const press = button(primary, () => act('press'));
+      actions.append(press);
+      if (hear) unwatch = g.browse.watchHearing(id => {
+        press.textContent = id === entry.id ? msg('app-stop') : primary;
+      });
+      if (pair && pair.use !== pair.press && (media || track)) {
+        const label = media ? msg('library-put-in-slot')
+          : msg('library-put-on', { name: g.nice(track.name) });
+        actions.append(button(label, () => act('use')));
       }
+      if (draft && entry.shelf === 'sounds' && song().tracks.length < W.S88App.maxTracks())
+        actions.append(button(msg('library-add-to-song'), () => act('add')));
+      actions.append(status);
     }
-    actions.append(status);
+
     async function draw() {
       if (manual(n)) return documentView(n, content, columns);
       if (columns && n.id === 'song') return miniature(n, content);
+      if (editable) {
+        content.append(h('h2', {}, n.name), h('p', {}, n.note || ''));
+        const phrase = await g.browse.sample(entry);
+        if (!active()) return;
+        draft = P.editor(entry, phrase, content, g, pictures,
+          ops => active() && draft === currentDraft && map.run('preview.edit', { ops }));
+        currentDraft = draft;
+        return;
+      }
       const data = live(n.id) ? {} : await source.content(n.id);
       if (!active()) return;
       if (data.sheet) return W.S88AtlasSheetView.mount(content, {
@@ -385,15 +425,28 @@ function mount(host, options, wavePic) {
       const url = data.url || source.picture(n.id);
       content.append(h('h2', {}, n.name), h('p', {}, n.note || ''));
       if (url) content.append(h('img', { src: url, alt: n.name }));
-      if (entry?.shelf === 'effects') await effect(entry, content);
     }
-    draw().then(view => { reader = view; }).catch(error);
-    // A pinch previews. Only the live song takes the window by zoom.
-    if (!columns && !restoring && (live(n.id) || map.lock.by === 'press')) {
-      // A command can replace this page. Finish mounting before releasing it.
-      queueMicrotask(() => act(false));
+    // A pinch, a saved address and a selection in Columns preview silently.
+    // Mount the draft before playing, so the first note and every edit share it.
+    function start() {
+      if (!active() || manual(n)) return;
+      row();
+      if (auto) queueMicrotask(() => act('press'));
     }
+    if (manual(n)) actions.append(status);
+    draw().then(view => {
+      if (!active()) return view?.close();
+      reader = view;
+      if (editable) start();
+    }).catch(e => {
+      if (active() && editable) actions.append(status);
+      error(e);
+    });
+    if (!editable) start();
     return { close() {
+      unwatch?.();
+      draft?.close();
+      if (currentDraft === draft) currentDraft = null;
       reader?.close();
       body.remove();
       if (entry && g.browse.on === entry.id) exec('library.hush');
