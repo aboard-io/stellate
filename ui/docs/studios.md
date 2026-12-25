@@ -20,7 +20,7 @@ Table: The kinds of studio
 | Desk | Panels, pads and pictures that play your open song. | Dub Cartridge |
 | Loop studio | A drum kit and up to two bass lines, sized for a phone. | Acid, Pulse |
 | Study | A script that makes a small piece with tape and grains. | Tape Study |
-| Lab | An instrument with an engine of its own. | [Drone Lab](#drone-lab), [Tape Table](#tape-table), [Stellate 85](#stellate-85) |
+| Lab | An instrument with an engine of its own. | [Drone Lab](#drone-lab), [Tape Table](#tape-table), [A very long goodnight](#a-very-long-goodnight), [Stellate 85](#stellate-85) |
 
 Table: The groups on the shelf Studios
 
@@ -368,6 +368,30 @@ Use the wheel or two fingers to zoom, and drag the floor to move. The button wit
 Choose **Run on** to hear a later lap without the wait. The tape wears as it would have.
 
 Choose **Hold** to keep the tape as it is now, and **Start again** to put back the recording unworn. The tape is saved with your song, as worn as it is when you save.
+
+## A very long goodnight
+
+[A very long goodnight](#lab:tape-mountain/in) is a tape loop over a hill. Nell has a loudspeaker. Bert has a microphone and has to be up at five.
+
+To hear the hill answer:
+
+1. Open **A very long goodnight** in **Tape and grain**.
+2. Tap the brass knocker on Bert’s door.
+   The knock comes back a little fainter each time.
+3. Drag the microphone towards the pram.
+   The echo grows louder. Close up, it can howl.
+4. Turn the bell away from Bert.
+   Now more of what you hear comes off the hill.
+
+Drag a rabbit to move a wheel. Drag a peg to move a repeat by whole beats. Pull the brown tape either way to hear it change speed. Hold a part to read its value.
+
+Choose **Lap** to set the length in bars. **Record** takes a new lap of the song. It starts at the next bar if the song is playing, or at once if the song is stopped.
+
+Choose **Stay** to keep both rabbits still while you move things. Under **Tricks**, turn off any of their eight habits. Choose **Try** beside one to hear it once.
+
+Use **Tab** to find each part. Press **Enter** on the knocker. Use the arrow keys to move a part. Hold **Shift** for bigger steps.
+
+The kitchen clock goes on a minute each lap. At five, Bert brings his lunch out.
 
 ## Stellate 85
 

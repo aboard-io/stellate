@@ -61,7 +61,7 @@ It never edits the song and never makes a step of undo. The page only draws what
       dress,                      // 0..6, what Bert has on: nightshirt, dressing gown, scarf, trousers, waistcoat, jacket, hat
       asleep,                     // Nell, at five
       nell: { do, since, for, amount },   // do: '' or an id above; since and for in sixteenths; amount 0..1
-      bert: { do, since, for, amount },
+      bert: { do, since, for, amount, in },   // in: 1 when he has gone indoors
       stone,                      // where the paving stone is, in cm, or null
       heard, sent,                // the last reply and what was sent, 0..1
       howl,                       // Hz, 0 for none
@@ -84,10 +84,13 @@ read, the controls at the top, the handwritten lines, and the names for those wh
     art.draw(scene, seconds)                                 // seconds goes on evenly; the same scene and time, the same picture
     art.where(id) -> { x, y, r } | null                      // on the canvas, CSS pixels: 'nell' 'bert' 'pram' 'bell' 'stick' 'peg0'… 'tape' 'knocker' 'door0' 'door1' 'clock' 'sky'
     art.at(x, y) -> id | null                                // what is under a finger: nothing is smaller than 44 px
-    art.ground(x, y) -> { cm, z }                            // where along the hill a point is
+    art.ground(x, y) -> { cm, z }                            // where along the hill a point is, and how near
 
     scene = { night, bar, beat,                              // A.tapeNow().night, and the song's place
-      tape: { points, level, wear, speed },                  // level and wear: up to 256 along the loop, 0..1
-      nell, bert, pram, stick: { x, z, turn, moving },       // cm, along the hill
-      pegs: [{ cm, kind, on, level }], out,                  // out: how loud the loudspeaker is, 0..1
+      tape: { points, length, at, level, wear, speed },      // at: where the splice is, 0..1 of the lap, from the engine
+                                                             // level and wear: up to 256 along the loop, 0..1
+      nell, bert, pram, stick: { x, y, z, turn, moving },    // cm. x along the hill, y how near the eye, z how high the ground is
+                                                             // (a microphone carried or a pram turned is where the engine has it: the picture invents no move)
+      pegs: [{ cm, kind, on, level }],                       // cm round the lap
+       out,                  // out: how loud the loudspeaker is, 0..1
       held, chosen }                                         // ids

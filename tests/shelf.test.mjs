@@ -17,7 +17,7 @@ const lib = json('library-index.json'), scripts = json('spl/scripts.json');
 lib.repertoire = json('spl/scores/index.json').map(x => ({ name: x.title, path: 'spl/scores/' + x.id + '.spl', ...x }));
 for (const k of ['studios', 'racks', 'pictures']) lib[k] = lib[k].map(x => ({ ...x, ...scripts[k].find(y => y.id === x.id) }));
 for (const x of lib.micro) { const e = scripts.effects.find(y => y.id === x.id); if (e) Object.assign(x, { path: e.path, icon: e.icon, folder: e.folder, about: e.about }); }
-const labs = [...read('studio-labs.js').split('const APPS = [')[1].split('\n];')[0].matchAll(/id: '(\w+)', title: '([^']+)'/g)].map(m => ({ id: m[1], title: m[2], about: '' }));
+const labs = [...read('studio-labs.js').split('const APPS = [')[1].split('\n];')[0].matchAll(/id: '([\w-]+)', title: '([^']+)'/g)].map(m => ({ id: m[1], title: m[2], about: '' }));
 const catalog = M.buildCatalog({ libIndex: lib, labApps: labs, courses: scripts.courses.map(c => ({ id: c.id, title: c.name })), tutorials: lib.tutorials, docs: json('docs/index.json'), genresCatalog: json('genres.json').genres, customGenres: [{ name: 'MINE', bpm: 90 }], localSampleCds: [{ name: 'CD' }] });
 S.take(catalog); const all = S.items();
 const drawn = new Set(readdirSync(join(import.meta.dirname, '../tools/icons/svg')).filter(f => f.endsWith('.svg')).map(f => f.slice(0, -4).replace(/\./g, ':').replace(/\+/g, ' ')));
@@ -34,3 +34,10 @@ test('every thing has one place in the tree, and no place is empty', () => {
 });
 test('what is left out is only what another kind lists', () => { const have = new Set(all.map(x => x.uid)); assert.deepEqual([...new Set(catalog.all.filter(x => !have.has(x.uid)).map(x => x.uid))].sort(), ['studio:chords', 'studio:ear', 'studio:form', 'studio:fux']); });
 test('names read as words, not capitals', () => assert.equal(all.filter(x => x.kind !== 'custom_genre' && x.kind !== 'doc' && /[A-Z]{5}/.test(x.label)).map(x => x.label).join(), ''));
+
+test('the old mountain address opens A very long goodnight in Tape and grain', () => {
+  const entry = all.find(x => x.uid === 'lab:tape-mountain');
+  assert.equal(entry.label, 'A very long goodnight');
+  assert.equal(entry.at.node, 'studios.tape');
+  assert.equal(S.icon(entry), 'fx:TAPE ECHO');
+});
