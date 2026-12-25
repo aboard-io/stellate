@@ -687,7 +687,7 @@ M.looper = { sel: 0, cc: 80, learn: false, loops: [emptyLoop(), emptyLoop(), emp
 // THE TAPE TABLE (docs/TAPE-TABLE.md): M.tapeTable as the status says it ({state EMPTY ARMED REC PLAY, dub, laps, speed, pos,
 // done, left, later, whole, dry, heads, turns, swings, taking, moves, knocks, melt, flicked, rocked, tape}); M.onTapeTable: the commands', each status. M.tableSnapshot():
 // the tape as worn as it is, kept as a take, to be saved with the song (its song.tapeTable.tape)
-M.tapeTable = { state: 'EMPTY', dub: false, frames: 0, steps: 0, laps: 0, speed: 0, pos: 0, done: 0, input: 0, peak: 0, left: 1, later: 0, whole: 0, dry: false, heads: [0, 0, 0, 0], turns: [], swings: [], taking: [], moves: [], knocks: [], melt: [], works: [], flicked: 0, rocked: 0, when: 0 };
+M.tapeTable = { state: 'EMPTY', dub: false, frames: 0, steps: 0, laps: 0, speed: 0, pos: 0, done: 0, input: 0, peak: 0, left: 1, later: 0, whole: 0, dry: false, heads: [0, 0, 0, 0], headAt: [0, 0, 0, 0], turns: [], swings: [], taking: [], moves: [], knocks: [], melt: [], works: [], flicked: 0, rocked: 0, night: null, when: 0 };
 M.onTapeTable = null;
 M.tableSnapshot = async song => {
   if (!song || !song.tapeTable) return;

@@ -1,6 +1,7 @@
 // The air round a tape loop: TapeAir.h says what it is.
 #include "TapeAir.h"
 #include "Maths.h"
+#include "TapeNight.h"
 #include "TapeWalk.h"
 #include <algorithm>
 #include <cmath>
@@ -19,15 +20,20 @@ float soft(float x) { return x / std::sqrt(1 + x * x); }
 
 void TapeAir::prepare(double rate, int block) {
     sr = rate;
-    for (auto* v : { &L, &R, &hearL, &hearR }) v->assign(size_t(std::max(1, block)), 0.f);
+    for (auto* v : { &L, &R, &hearL, &hearR, &spk0 }) v->assign(size_t(std::max(1, block)), 0.f);
     ring.assign(size_t(size) * airSpeakers, 0.f);
+    hg = float(s88m::tan(PI2 / 2 * 150 / sr)); { const float k = 1.3f; ha = 1 / (1 + hg * (hg + k)); hb = k; }
+    for (int s = 0; s < airSpeakers; ++s) { pg[s] = float(s88m::tan(PI2 / 2 * RES[s] / sr)); pb[s] = 0.55f; pa[s] = 1 / (1 + pg[s] * (pg[s] + pb[s])); }
+    reset();
+}
+
+void TapeAir::reset() {
+    std::fill(ring.begin(), ring.end(), 0.f);
     at = 0; wind = 0; power = 0; std::fill(std::begin(sway), std::end(sway), 0.f);
     for (auto& a : P) for (auto& b : a) for (auto& p : b) p = Path {};
     for (auto& v : V) { v = Voice {}; cone(v); }
     for (auto& e : E) e = Ear {};
     amp = hear = two = 0;
-    hg = float(s88m::tan(PI2 / 2 * 150 / sr)); { const float k = 1.3f; ha = 1 / (1 + hg * (hg + k)); hb = k; }
-    for (int s = 0; s < airSpeakers; ++s) { pg[s] = float(s88m::tan(PI2 / 2 * RES[s] / sr)); pb[s] = 0.55f; pa[s] = 1 / (1 + pg[s] * (pg[s] + pb[s])); }
     std::fill(std::begin(speaker), std::end(speaker), 0.f); std::fill(std::begin(mic), std::end(mic), 0.f);
 }
 
@@ -61,10 +67,10 @@ float TapeAir::read(int s, double d) const { // (four points, as a head reads)
     return b + 0.5f * t * (c - a + t * (2 * a - 5 * b + 4 * c - e + t * (3 * (b - c) + e - a)));
 }
 
-void TapeAir::run(int n, const AirSettings& s, bool on, const float* inL, const float* inR, TapeWalk* walk) {
+void TapeAir::run(int n, const AirSettings& s, bool on, const float* inL, const float* inR, TapeWalk* walk, const TapeNight* night, const WalkSet* walkSet, int walkOff) {
     n = std::min(n, int(L.size()));
     on = on && s.any();
-    if (!on && power <= 0) { for (auto* v : { &L, &R, &hearL, &hearR }) std::fill_n(v->data(), n, 0.f); for (auto& v : speaker) v = 0; for (auto& v : mic) v = 0; return; }
+    if (!on && power <= 0) { for (auto* v : { &L, &R, &hearL, &hearR, &spk0 }) std::fill_n(v->data(), n, 0.f); for (auto& v : speaker) v = 0; for (auto& v : mic) v = 0; return; }
     // ---- where everything stands
     const auto toward = [](const AirSpeaker& q, V3 d, double l) { // (a box on a stand: loudest to its front)
         const double c = l > 1e-6 ? (d.x * s88m::cos(PI2 * q.turn) + d.y * s88m::sin(PI2 * q.turn)) / l : 1, f = 0.5 + 0.5 * c;
@@ -92,7 +98,8 @@ void TapeAir::run(int n, const AirSettings& s, bool on, const float* inL, const 
         }
     }
     };
-    const bool rolls = walk && on && walk->airs();
+    const bool nightAir = night && on && night->out().airActive;
+    const bool rolls = (walk && on && walk->airs()) || nightAir;
     if (!rolls) stand(s.speakers, s.mics, false);
     const bool pair = s.mics[0].on && s.mics[1].on;
     const float lp = 1 - s88m::exp(-1.f / float(0.012 * sr)), up = 1 - s88m::exp(-1.f / float(0.0015 * sr)), down = 1 - s88m::exp(-1.f / float(0.22 * sr)), slow = 1 - s88m::exp(-1.f / float(0.03 * sr));
@@ -109,9 +116,12 @@ void TapeAir::run(int n, const AirSettings& s, bool on, const float* inL, const 
             for (int k = 0; k < 8; ++k) sway[k] = s88m::sin(float(std::fmod(PI2 * wind * (0.071 + 0.013 * k) + k, PI2))) + 0.5f * s88m::sin(float(std::fmod(PI2 * wind * (0.23 + 0.029 * k) + 2 * k, PI2)));
             for (auto& v : V) cone(v);
         }
-        if (rolls && walk->due(i)) { // (carts: where they are, every so many samples)
+        if (rolls && (walk ? walk->due(walkOff + i) : (at % TapeWalk::grid == 0))) { // (carts & Goodnight: where they are, every so many samples)
             AirSpeaker sp[airSpeakers]; AirMic mc[airMics];
-            const bool jumped = walk->stand(i, s, sp, mc);
+            bool jumped = false;
+            if (walk && walk->airs()) jumped = walk->stand(walkOff + i, s, sp, mc);
+            else { for (int k = 0; k < airSpeakers; ++k) sp[k] = s.speakers[k]; for (int k = 0; k < airMics; ++k) mc[k] = s.mics[k]; }
+            if (nightAir) night->standAir(walkSet, s, sp, mc);
             stand(sp, mc, jumped);
             those();
         }
@@ -153,7 +163,7 @@ void TapeAir::run(int n, const AirSettings& s, bool on, const float* inL, const 
             Voice& v = V[a];
             float* out = ring.data() + size_t(a) * size + (at & mask);
             v.level += ((s.speakers[a].on ? gainOf(s.speakers[a].level) : 0) - v.level) * lp;
-            if (v.level < 1e-6f) { *out = 0; v.level = 0; continue; }
+            if (v.level < 1e-6f) { *out = 0; v.level = 0; if (a == 0) spk0[size_t(i)] = 0; continue; }
             // (three state-variable filters, trapezoidal: its low end, its own note, its top)
             const float h = (x * v.level - (hb + hg) * v.hs[0] - v.hs[1]) * ha, b1 = hg * h + v.hs[0], l1 = hg * b1 + v.hs[1];
             v.hs[0] = hg * h + b1; v.hs[1] = hg * b1 + l1;
@@ -168,6 +178,7 @@ void TapeAir::run(int n, const AirSettings& s, bool on, const float* inL, const 
             const float h3 = (y - (v.lb + v.lg) * v.ls[0] - v.ls[1]) * v.la, b3 = v.lg * h3 + v.ls[0], l3 = v.lg * b3 + v.ls[1];
             v.ls[0] = v.lg * h3 + b3; v.ls[1] = v.lg * b3 + l3;
             *out = l3 * power;
+            if (a == 0) spk0[size_t(i)] = *out;
             speaker[a] = std::max(speaker[a], std::fabs(*out));
         }
         ++at;

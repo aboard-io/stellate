@@ -50,6 +50,8 @@ public:
     bool walks(int slot) const { return slot >= 0 && slot < walkSlots && used[slot]; }
     // sample i is one of those everything is worked out at
     bool due(int i) const { return (count + uint32_t(i)) % grid == 0; }
+    uint32_t samples() const { return count; }
+    void resetGrid() { count = 0; }
     bool airs() const { return airy; }
     bool wheels() const { return rolls; }
     // the speakers and microphones where they are now, and whether one has been put somewhere else at once
