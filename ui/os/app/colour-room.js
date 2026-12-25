@@ -54,7 +54,7 @@ function patchOps(p) {
 
 /** an example of the shelf in the lesson's song @param {string} id */
 function use(id) {
-  const x = W.get(id); if (!x) throw new Error('The shelf has no ' + id); const on = going(); if (on) C.exec('transport.stop');
+  const x = W.get(id); if (!x) throw new Error('The shelf has no ' + id); const on = going(); if (on) A.roomExec('transport.stop');
   A.roomSong(JSON.stringify(A.INIT.song()), null, { label: x.name });
   Object.assign(st, {
     id, score: W.score(x), off: {}, quiet: [], sound: {}, oct: {},
@@ -71,7 +71,7 @@ const blank = () => { st.letters = st.order.map((_, i) => i ? '' : 'A'); };
 const going = () => A.playing() || (!!A.chart && A.chart().state === 'PLAYING'); // (asked to play counts: the engine says so a moment later)
 const go = () => { if (going() || !st.order.length) return; if (!C.describe('transport.loop').on) C.exec('transport.loop', {}); C.exec('transport.play'); };
 /** from the top again: the piece is another length now */
-const again = () => { if (!going()) return; C.exec('transport.stop'); if (!U.room.paused) go(); };
+const again = () => { if (!going()) return; A.roomExec('transport.stop'); if (!U.room.paused) go(); };
 const msStep = () => 15000 / (M.song.bpm || 120);
 const place = () => { if (!A.playing() || !M.heardSteps || !st.view || !st.view.total) return null; const n = Math.max(16, st.view.total); return (((M.heardSteps() - st.lag / msStep()) % n) + n) % n; };
 /** what you may have changed, as words to compare */
@@ -184,11 +184,10 @@ function scoreOf(c) {
   return undefined;
 }
 /** everything you have made, to be put back when a step has been shown */
-const KEEP = ['order', 'off', 'quiet', 'sound', 'oct', 'level', 'fine', 'own', 'letters', 'secret', 'n', 'last', 'taps', 'guessed', 'wrong', 'view'];
 A.roomKinds.colour = /** @type {any} */ ({
   replay: true, // (each step can be set up by itself: a lesson left half way is taken up where it was)
   async open(/** @type {any} */ room) {
-    if (A.playing()) C.exec('transport.stop'); await Promise.all([A.worldReady(), L.presetsReady('kits'), L.presetsReady('patches')]); st.was = -1; st.kept = false; st.lag = 0; st.guessed = 0;
+    if (A.playing()) A.roomExec('transport.stop'); await Promise.all([A.worldReady(), L.presetsReady('kits'), L.presetsReady('patches')]); st.was = -1; st.kept = false; st.lag = 0; st.guessed = 0;
     use(room.lesson.find((/** @type {any} */ s) => s.set && s.set.use).set.use);
   },
   step() {
@@ -199,10 +198,7 @@ A.roomKinds.colour = /** @type {any} */ ({
     st.was = k; U.room.track = Math.max(0, st.t[0]); st.first = keys();
   },
   begin() { st.n = 0; st.last = -1; st.taps = []; st.raw = []; st.kept = false; st.guessed = 0; st.wrong = ''; if (asked() && !st.secret) ask(); },
-  keep() {
-    const was = clone(Object.fromEntries(KEEP.map(k => [k, /** @type {any} */ (st)[k]])));
-    return () => { Object.assign(st, was); };
-  },
+  keep: () => A.roomKeep(st),
   loop() { go(); },
   met(/** @type {any} */ q) { const c = q.piece; if (!c) return undefined; if (c.kept) return st.kept; if (c.sound) { const p = st.view && st.view.parts[partOf(c.sound.part)]; return !!p && c.sound.any.includes(p.sound); } const s = scoreOf(c); return s ? s.ok : undefined; },
   score(/** @type {any} */ q) { const c = q.piece; if (!c) return undefined; if (c.kept || c.sound) return null; return scoreOf(c); },

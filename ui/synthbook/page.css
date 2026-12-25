@@ -142,7 +142,7 @@
   .bk-thumb, .bk-thumb svg { height: 96px; }
   .bk-card b { font-size: 17px; }
   .bk-card > span:last-child { font-size: 14px; }
-  .bk-record { padding-top: calc(164px + env(safe-area-inset-top)); }
+  .bk-record { padding-top: var(--bk-bar, 164px); } /* (the bar as tall as it is: page.js) */
   .bk-chain, .bk-chain.has-pins { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .bk-chain li, .bk-chain.has-pins li { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 16px; padding: 14px 0; }
   .bk-chain.has-pins li + li { border-left: 0; border-top: 1px solid var(--edge); }

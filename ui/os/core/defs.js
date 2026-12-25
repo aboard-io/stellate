@@ -89,8 +89,12 @@ D.TUNINGS = (() => {
     { name: 'PELOG', group: GAMELAN, tip: 'Gamelan pelog: seven uneven steps on the white keys', t: { name: 'PELOG', scale: [120, 270, 540, 670, 785, 950, 1200], map: [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6], size: 12, octave: 7, keyed: 1 } },
   ];
 })();
-// which built-in a tuning is (by name), -1: an imported one, 0: none (equal)
-D.tuningIndex = t => !t ? 0 : D.TUNINGS.findIndex((b, i) => i > 0 && b.name === t.name);
+// which built-in a tuning is, -1: an imported one, 0: none (equal). By its name; or by the notes, where the theory shelf
+// writes the name in its own way (its Shur is SHUR, but its Slendro is another measured gamelan)
+const sameNotes = (/** @type {any} */ a, /** @type {any} */ b) =>
+  ['scale', 'map', 'root', 'keyed'].every(k => JSON.stringify(a[k]) === JSON.stringify(b[k]));
+D.tuningIndex = t => !t ? 0 : D.TUNINGS.findIndex((b, i) => i > 0 &&
+  (b.name === t.name || b.name === String(t.name).toUpperCase() && sameNotes(b.t, t)));
 D.trackDac = (s, tr) => (tr && tr.dac && tr.dac !== 'SONG') ? tr.dac : ((s && s.machine) || {}).dac || 'CLEAN'; // the converter a track is heard through
 D.HARMONY = ['UNISON', 'OCTAVES', 'FIFTHS', 'TRIAD', 'SPREAD'];
 D.VOICE_TYPES = ['BASS', 'TENOR', 'ALTO', 'SOPRANO', 'ROBOT', 'WHISPER', 'CHILD', 'OLD MAN', 'OLD WOMAN', 'GIANT', 'CHIPMUNK', 'DIVA', 'MONK', 'GHOST CHOIR', 'BREATHER', 'GOBLINS', 'COCAINE', 'LUTEFISK', 'PRIMA SOW', 'POND TENOR',

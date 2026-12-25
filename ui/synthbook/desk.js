@@ -23,7 +23,7 @@ const D = {
   record: null, heard: null, held: null, on: false, say: '', listeners: new Set(),
   told() { for (const f of [...D.listeners]) f(D); }
 };
-let contents = null, all = [], player = null, songs = null, turn = 0, riff = null;
+let contents = null, all = [], player = null, songs = null, turn = 0, plays = 0;
 
 D.index = () => contents || (contents = read('index.json').then(i => {
   if (!i) contents = null;
@@ -37,11 +37,11 @@ D.open = async id => {
   if (!known) throw new Error(msg('synthbook-no-record', { name: id }));
   if (D.record && D.record.id === id) { D.told(); return D; }
   D.stop();
+  hushLibrary();
   const mine = ++turn, [record, heard] = await Promise.all([read(`records/${id}.json`), read(`heard/${id}.json`)]);
   if (mine !== turn) return D;
   Object.assign(D, { record, heard, held: null, say: '' });
   songs = new Map();
-  riff = null;
   D.told();
   return D;
 };
@@ -63,23 +63,28 @@ const stateOf = held => {
 D.stateOf = stateOf;
 const nameOf = held => (held ? held.kind + held.i : 'whole');
 async function songOf(held) {
-  const name = nameOf(held), kept = songs;
-  if (!riff) riff = await Play().riff(D.record);
-  if (!kept.has(name)) kept.set(name, await Play().song(D.record, { ...stateOf(held), ...riff }));
+  const name = nameOf(held), kept = songs, { record } = D, state = stateOf(held); // (another record may be opened meanwhile)
+  if (!kept.has('riff')) kept.set('riff', await Play().riff(record));
+  if (!kept.has(name)) kept.set(name, await Play().song(record, { ...state, ...kept.get('riff') }));
   return kept.get(name);
 }
+/** one thing is heard at a time: a relative that the library plays stops */
+function hushLibrary() {
+  if (root.S88App?.shelves?.on) root.S88C.exec('library.hush');
+}
 
-/** the engine is brought to what is held now, however often that changed while it was busy */
+/** the engine is brought to what is played and held now, however often that changed while it was busy */
 let busy = null;
 const bring = () => (busy = busy || (async () => {
   try {
-    for (let at = null; D.on && at !== nameOf(D.held);) {
-      at = nameOf(D.held);
-      const mine = turn, song = await songOf(D.held);
-      if (mine !== turn || !D.on) return;
+    const now = () => plays + nameOf(D.held);
+    for (let at = null; D.on && at !== now();) {
+      at = now();
+      const mine = plays, song = await songOf(D.held);
+      if (mine !== plays || !D.on) continue; // (stopped; and perhaps begun again, on another record)
       const id = 'book:' + D.record.id;
       const went = player.on === id ? await player.change(song) : await player.play(id, song);
-      if (!went && mine === turn && D.on) throw new Error('the engine would not take the song');
+      if (!went && mine === plays && D.on) throw new Error('the engine would not take the song');
     }
   } catch (e) {
     silent(e);
@@ -99,6 +104,8 @@ D.play = async () => {
   if (!D.record || D.on) return D.on;
   if (!D.can()) { silent(); return false; }
   player = player || root.S88Audition.player();
+  hushLibrary();
+  ++plays;
   D.on = true;
   D.say = '';
   D.told();
@@ -128,6 +135,7 @@ D.letGo = () => {
 /** the engine is let go of, when the book is shut */
 D.end = () => {
   D.stop();
+  hushLibrary();
   if (player) player.end();
   player = null;
 };

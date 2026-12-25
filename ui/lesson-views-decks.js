@@ -82,7 +82,10 @@ views.dj = c => {
 
   return { el: h('div.ld.ld-dj', null, beats, hint, offset, pair, cross),
     // (asked for while the records load: it starts when they are in)
-    play: () => { if (!dj.ready()) { asked = !asked; return; } const on = [0, 1].filter(k => dj.deck(k).playing); for (const k of on.length ? on : [0]) ex('dj.play', { deck: k }); }, playing: () => asked || dj.deck(0).playing || dj.deck(1).playing,
+    play: () => { if (!dj.ready()) { asked = !asked; return; }
+      const on = U.room.phase === 'show' ? [0] : [0, 1].filter(k => dj.deck(k).playing); // (what is being shown stops as one)
+      for (const k of on.length ? on : [0]) ex('dj.play', { deck: k });
+    }, playing: () => asked || dj.deck(0).playing || dj.deck(1).playing,
     paint() {
       const r = A.roomDj(), fin = !!U.room.finished, busy = U.room.phase === 'show', has = (/** @type {string} */ id) => fin || r.controls.includes(id);
       if (asked && r.ready) { asked = false; if (!dj.deck(0).playing) ex('dj.play', { deck: 0 }); }

@@ -88,16 +88,21 @@ const goBar = bar => { if (M.start) M.start(); if (M.flush) M.flush(); if (M.tra
 const hear = (t, notes, ms, vel) => { if (letGo && notes.length > 1) letGo(); if (!M.noteOn || !M.noteOff) return; if (M.start) M.start(); for (const n of notes) M.noteOn(t, n, vel); let on = true; const off = () => { if (!on) return; on = false; for (const n of notes) M.noteOff(t, n); if (letGo === off) letGo = null; }; if (notes.length > 1) letGo = off; setTimeout(off, ms); };
 C.defs('global', [
   { id: 'go.to', args: { address: 'str' }, label: 'GO TO', icon: 'jump', tip: 'Go to any place an interface has an address for: #map/songs, #room:acid, #manual.first-song', when: (c, a) => /^#./.test(String(a.address)), whyNot: 'An address begins with #', gen: () => ({ address: '#song' }), run: (c, a) => { Host.go(String(a.address)); } },
-  { id: 'transport.toggle', args: {}, label: 'PLAY OR STOP', noIcon: 'the space bar', keys: ['space'], tip: 'Play or stop', gen: () => ({}), run: () => { if (own()) return ownPlay(); A.transport('TOGGLE'); } },
+  { id: 'transport.toggle', args: {}, label: 'PLAY OR STOP', noIcon: 'the space bar', keys: ['space'], tip: 'Play or stop', gen: () => ({}), run: () => { if (own()) return ownPlay(); if (chart().state === 'PLAYING' && A.roomStop?.()) return; A.transport('TOGGLE'); } },
   { id: 'transport.play', args: { on: 'bool?' }, label: 'PLAY', icon: 'play', on: () => chart().state === 'PLAYING', gen: () => ({}),
     tip: () => chart().state === 'PLAYING' ? 'Stop the song' : X.looping(chart()) ? 'Back to the song at the next bar, from this scene' : 'Play the song from here',
-    run: (c, a) => { if (own() && chart().state !== 'PLAYING') return ownPlay(); A.transport(chart().state === 'PLAYING' && !a.on ? 'STOP' : 'PLAY'); } },
+    run: (c, a) => {
+      const stops = chart().state === 'PLAYING' && !a.on;
+      if (own() && chart().state !== 'PLAYING') return ownPlay();
+      if (stops && A.roomStop?.()) return; // (a lesson being shown: your own work back, and quiet)
+      A.transport(stops ? 'STOP' : 'PLAY');
+    } },
   { id: 'transport.loop', args: {}, label: 'LOOP SCENE', icon: 'loop', on: () => X.looping(chart()), gen: () => ({}),
     tip: () => { const st = chart().state, n = sceneName(A.playingScene());
       return st === 'STOPPED' ? 'Loop ' + n + ' from its start' : st === 'PLAYING' ? 'Loop ' + n + ', the scene playing, from the next bar'
         : st === 'RECORDING' ? 'Recording into ' + n + ' as it loops' : 'Looping ' + n + '. Launch another scene to loop it from the next bar'; },
     run: () => { if (own() && chart().state === 'STOPPED') return ownPlay(); A.transport('LOOP'); } },
-  { id: 'transport.stop', args: {}, label: 'STOP', icon: 'stop', tip: 'Stop, and release every note', gen: () => ({}), run: () => { const a = /** @type {any} */ (A); if (a.studioStop) a.studioStop(); A.transport('STOP'); } },
+  { id: 'transport.stop', args: {}, label: 'STOP', icon: 'stop', tip: 'Stop, and release every note', gen: () => ({}), run: () => { const a = /** @type {any} */ (A); if (A.roomStop?.()) return; if (a.studioStop) a.studioStop(); A.transport('STOP'); } },
   { id: 'transport.rec', args: {}, label: 'RECORD', icon: 'rec', on: () => chart().armed || chart().state === 'RECORDING', gen: () => ({}),
     tip: () => chart().state === 'RECORDING' ? 'Stop recording' : 'Record into the looping scene', run: () => {
       if (U.slider.comparing) C.exec('band.sliderCompare', { on: false }); // (it is the open song that is recorded into)

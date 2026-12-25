@@ -67,7 +67,7 @@ A.roomKinds.mix = {
 
 // ---- CHORDS: four slots, a numeral each (or none); a key's chords built from its major scale
 const MAJOR = [0, 2, 4, 5, 7, 9, 11], NUMS = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'], SHARPS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], FLATS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
-const ch = { slots: [-1, -1, -1, -1], at: -1, busy: false, k: -1 };
+const ch = { slots: [-1, -1, -1, -1], at: -1, busy: false, k: -1, turn: 0 };
 const triad = (/** @type {number} */ d) => [0, 2, 4].map(j => MAJOR[(d + j) % 7] + (d + j >= 7 ? 12 : 0) + MAJOR[0]);
 const keyRoot = () => 48 + ((M.song.key | 0) % 12);
 const chordName = (/** @type {number} */ d) => { const key = (M.song.key | 0) % 12, r = (key + MAJOR[d]) % 12; return ([5, 10, 3, 8, 1].includes(key) ? FLATS : SHARPS)[r] + // (a flat key spells in flats)
@@ -75,17 +75,36 @@ const chordName = (/** @type {number} */ d) => { const key = (M.song.key | 0) % 
 /** a chord sounded: its triad on the keys, its root low on the bass @param {number} d @param {number} ms */
 const sound = async (d, ms) => {
   const r = keyRoot(), tones = triad(d).map(x => r + 12 + x), bass = r - 12 + MAJOR[d];
-  for (const n of tones) noteOn(2, n, 96); noteOn(1, bass, 100);
-  await wait(ms);
-  for (const n of tones) noteOff(2, n); noteOff(1, bass);
+  for (const n of tones) noteOn(2, n, 96);
+  noteOn(1, bass, 100);
+  try { await wait(ms); }
+  finally {
+    for (const n of tones) noteOff(2, n);
+    noteOff(1, bass);
+  }
 };
 /** the four places played, a chord a beat, TIMES round (the room's loop: until stopped). The places are read as they
  * come, so a chord tapped in is heard the next time round @param {number} times */
 const playChords = async (times = 2) => {
-  if (ch.busy) return; ch.busy = true;
-  try { for (let r = 0; r < times; ++r) for (let i = 0; i < 4; ++i) { ch.at = i; const d = ch.slots[i]; if (d >= 0) await sound(d, 900); else await wait(900); if (!ch.busy) return; } }
-  finally { ch.busy = false; ch.at = -1; }
+  if (ch.busy) return;
+  const turn = ++ch.turn, mine = () => ch.busy && ch.turn === turn; // (one let go may still be in its last chord as the next begins)
+  ch.busy = true;
+  try {
+    for (let k = 0; k < times * 4; ++k) {
+      ch.at = k % 4;
+      const d = ch.slots[ch.at];
+      if (d >= 0) await sound(d, 900); else await wait(900);
+      if (!mine()) return;
+    }
+  } finally {
+    if (ch.turn === turn) { ch.busy = false; ch.at = -1; }
+  }
 };
+/** your own chords, until you stop them. (Shown something meanwhile, the round
+ * is let go at its next chord, and the lesson starts it again) */
+const loopChords = () => playChords(Infinity).catch(e => {
+  if (typeof e !== 'symbol') throw e;
+});
 const freshChords = () => { if (ch.k !== U.room.step) Object.assign(ch, { slots: [-1, -1, -1, -1], k: U.room.step }); };
 /** the chords on the table: the slots, the numerals to tap and their names in this key */
 A.roomChords = () => { freshChords(); return { slots: ch.slots.slice(), at: ch.at, busy: ch.busy, nums: NUMS, names: NUMS.map((_, d) => chordName(d)) }; };
@@ -93,8 +112,9 @@ const numIndex = (/** @type {string} */ n) => NUMS.indexOf(n);
 A.roomKinds.chords = {
   async open(room) { A.setSong(JSON.stringify(await A.bandMake(String(room.sound || 'SONGWRITER'), 1)), null, { label: 'CHORDS' }); U.room.track = 2; },
   step() { Object.assign(ch, { slots: [-1, -1, -1, -1], k: U.room.step }); },
-  keep() { const mine = ch.slots.slice(), k0 = ch.k; return () => { ch.busy = false; ch.slots = mine; ch.k = k0; }; },
-  loop() { if (!ch.busy) playChords(Infinity); }, // (round and round: the places as they are)
+  keep() { const { slots, k } = A.roomCopy(ch); return () => { ch.busy = false; Object.assign(ch, { slots, k }); }; },
+  stop() { ch.busy = false; },
+  loop() { if (!ch.busy) loopChords(); }, // (round and round: the places as they are)
   close() { ch.busy = false; },
   met(c) {
     if (!c.chords) return undefined;
@@ -270,6 +290,10 @@ A.roomKinds.cube = {
     if (cubeOf(step()) === 'lfo') { U.room.busy++; try { lfoReady(); } finally { U.room.busy--; } cb.lfo = lfoAt(); } // (LFO 1 on the keys' filter, slow enough to hear: the room's doing)
     if (cubeOf(step()) === 'harmony' && ((M.song.progs || [])[0] || { chords: [] }).chords.length !== 1) { U.room.busy++; try { C.exec('prog.path', { p: 0, path: [{ at: [0, 0, 0], beats: 4 }] }); } finally { U.room.busy--; } } }, // (the walk starts at home, one chord: the room's doing, not a move of yours)
   begin() { cubeBegin(); },
+  keep() {
+    const back = [A.roomKeep(cb), A.roomKeep(U.cubeView)], { op, pad } = U, { p, sel } = U.chords;
+    return () => { back.forEach(f => f()); Object.assign(U, { op, pad }); Object.assign(U.chords, { p, sel }); };
+  },
   loop() { if (!A.playing()) A.roomFull(); },
   met(c) {
     if (!c.cube) return undefined;
@@ -367,12 +391,23 @@ C.defs('studios', [
   { id: 'room.chord.clear', args: { i: 'int' }, label: 'TAKE IT OUT', icon: 'eraser', tip: 'Take this chord out', when: (c, a) => a.i >= 0 && a.i < 4 && ch.slots[a.i] >= 0, whyNot: () => 'Nothing there', gen: () => ({ i: 0 }),
     run: (c, a) => { ch.slots[a.i] = -1; U.room.touches++; } },
   { id: 'room.chords.play', args: {}, label: () => ch.busy ? 'STOP' : 'PLAY THE CHORDS', icon: 'play', tip: 'Play your four chords round and round, or stop them', when: () => !!step() && !!step().check && !!step().check.chords, whyNot: () => 'No chords here', gen: () => ({}),
-    run: async () => { if (ch.busy) { ch.busy = false; U.room.paused = 1; return; } U.room.paused = 0; await playChords(Infinity); } },
+    run: async () => {
+      const sounding = ch.busy;
+      if (A.roomStop() && sounding) return;
+      if (sounding) { ch.busy = false; U.room.paused = 1; return; }
+      U.room.paused = 0;
+      await loopChords();
+    } },
   { id: 'room.block', args: { name: 'str' }, label: 'A SECTION', icon: 'pSong', tip: (c, a) => 'Put ' + a.name + ' at the end of the song', when: (c, a) => blocks().includes(a.name) && U.room.phase !== 'show', whyNot: () => 'No such section', gen: () => ({ name: 'VERSE' }),
     run: (c, a) => { putBlock(String(a.name)); } },
   { id: 'room.block.take', args: { i: 'int' }, label: 'TAKE IT OUT', icon: 'eraser', tip: 'Take this section out of the song', when: (c, a) => a.i >= 0 && a.i < order.length, whyNot: () => 'Nothing there', gen: () => ({ i: 0 }),
     run: (c, a) => { takeBlock(a.i | 0); } },
   { id: 'room.form.play', args: {}, label: () => A.playing() ? 'STOP' : 'PLAY', icon: 'play', tip: 'Play the song in your order round and round, or stop it', when: () => order.length > 0, whyNot: () => 'Put a section in first', gen: () => ({}),
-    run: () => { if (A.playing()) { U.room.paused = 1; C.exec('transport.stop'); return; } U.room.paused = 0; playForm(); } },
+    run: () => {
+      const sounding = A.playing();
+      if (A.roomStop() && sounding) return;
+      U.room.paused = sounding ? 1 : 0;
+      if (sounding) C.exec('transport.stop'); else playForm();
+    } },
 ]);
 })();

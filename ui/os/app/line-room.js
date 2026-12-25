@@ -52,7 +52,7 @@ let silent = false;
 const quietly = s => { silent = true; try { for (const f of answer(s.check, s)) f(); } finally { silent = false; } };
 /** the line written, as it now is @param {string} label @param {boolean} [keep] */
 function lay(label, keep = true) {
-  const x = thing(); if (!x || silent) return; const len = size(), ops = /** @type {Op[]} */ ([]), again = len !== now.len, on = again && going(); if (on) C.exec('transport.stop');
+  const x = thing(); if (!x || silent) return; const len = size(), ops = /** @type {Op[]} */ ([]), again = len !== now.len, on = again && going(); if (on) A.roomExec('transport.stop');
   let d = M.song; const add = (/** @type {Op[]} */ l) => { ops.push(...l); d = O.applyAll(d, l); };
   for (const p of parts()) { const t = trackOf(p.name); if (t < 0) continue; add(E.replacePattern(d, t, d.tracks[t].cur || 0, /** @type {any} */ ({ len, notes: st.hear.includes(p.name) ? p.notes.map(({ i, ...n }) => M.note(n)) : [] }))); }
   add([O.set(['tuning'], W.tuning(x)), O.set(['scale'], W.nearest(x, M.SCALES))]); if (again) add(d.sections.map((_, k) => O.set(['sections', k, 'bars'], len / 16)));
@@ -164,7 +164,7 @@ C.defs('studios', [
 A.roomKinds.line = /** @type {any} */ ({
   replay: true, // (each step can be set up by itself: a lesson left half way is taken up where it was)
   async open(/** @type {any} */ room) {
-    if (A.playing()) C.exec('transport.stop'); await Promise.all([A.worldReady(), L.presetsReady('patches')]);
+    if (A.playing()) A.roomExec('transport.stop'); await Promise.all([A.worldReady(), L.presetsReady('patches')]);
     A.setSong(JSON.stringify(A.INIT.song()), null, { label: room.title }); st = fresh(); Object.assign(now, { was: -1, kept: false, len: 0, sung: [] }); build(); set((room.lesson.find((/** @type {any} */ s) => s.set && s.set.scale) || { set: {} }).set); lay('THE LINE', false); U.room.track = now.track;
   },
   step() {
@@ -175,9 +175,8 @@ A.roomKinds.line = /** @type {any} */ ({
   },
   begin() { now.sung = []; now.kept = false; },
   keep() {
-    const was = copy(st), len0 = now.len;
-    was.line.forEach((/** @type {any} */ n) => { if (n.in) n.in = W.get(n.in.id); });
-    return () => { st = was; now.len = len0; };
+    const was = A.roomCopy(st), back = A.roomKeep(now);
+    return () => { st = was; back(); };
   },
   loop() { go(); },
   met(/** @type {any} */ c) { return c.line ? metOf(c.line) : undefined; },

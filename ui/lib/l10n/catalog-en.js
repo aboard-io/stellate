@@ -8997,6 +8997,7 @@ notice-account = { $hits ->
 theory-koto = A Japanese koto stands in for a Korean gayageum.
 theory-model = The sound you hear is an approximation made with the { $sound } preset.
 lesson-demonstrating = You can edit, undo or redo when the demonstration ends.
+lesson-before = This is how the step started. Press AFTER to go back to your work and edit it.
 `,
 `tablething-airbed-title = Airbed
 tablething-airbed-about = An air mattress with reeds and horns in its valves. Every note breathes the air of the others.

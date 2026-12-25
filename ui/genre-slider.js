@@ -313,13 +313,14 @@ function makeTarget(deps, spec, seed = 1) {
 
   const scaleA = band.scaleOfGenre(nameA) || 'MAJOR';
   const scaleB = gB ? (band.scaleOfGenre(nameB) || 'MINOR') : scaleA;
-  const bMicro = !!(gB && (gB.tuning || MODAL_SCALES.has(scaleB)));
-  const aMicro = !!(gA.tuning || MODAL_SCALES.has(scaleA));
+  // (the tuning is the built song's own: a scale's name in the machine is only its nearest twelve keys)
+  const bMicro = !!(refB && (refB.tuning || MODAL_SCALES.has(scaleB)));
+  const aMicro = !!(refA.tuning || MODAL_SCALES.has(scaleA));
 
   // Scale & tuning: modal/microtonal secondary wins once weight >= 25% (e.g. Jazz + Dastgah -> SHUR)
   const useBScale = gB && (aMicro === bMicro ? w >= 0.5 : bMicro ? w >= 0.25 : w > 0.75);
   const scale = useBScale ? scaleB : scaleA;
-  const tuning = clone((useBScale ? gB : gA).tuning || root.S88Scales?.tuning(scale) || null);
+  const tuning = clone((useBScale ? refB : refA).tuning || null);
 
   // Tempo (log-BPM) & swing
   const bpmA = refA.bpm || gA.bpm || 120;
