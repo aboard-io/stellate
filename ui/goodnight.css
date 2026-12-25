@@ -7,6 +7,7 @@
   height: 100vh;
   height: 100dvh;
   background: var(--pl-ground);
+  font-size: max(14px, 1rem);
 }
 .gn [hidden] { display: none !important }
 .gn .rbar, .gn-panel header, .gn-trick {
@@ -14,7 +15,26 @@
   gap: 8px;
   align-items: center;
 }
-.gn .rbar { justify-content: center }
+.gn .rbar, .gn .rbar > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.gn .rbar > div { max-width: 100% }
+.gn .rbar .pl-sl {
+  height: auto;
+  min-height: 44px;
+  min-width: 72px;
+  padding: 1px 4px 23px;
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.gn .pl-sl i { top: auto; bottom: 10px }
+.gn .pl-sl u { top: auto; bottom: 4px }
+.gn .pl-sl span { pointer-events: none }
+.gn .pl-b { white-space: normal; overflow-wrap: anywhere }
 .gn .pl-b, .gn .pl-pop > button {
   min-width: 44px;
   min-height: 44px;
@@ -28,6 +48,7 @@
 }
 .gn [data-k=record][aria-pressed=true] { background: var(--pl-hot); color: white }
 .gn [data-k=record][aria-pressed=true]::before { background: currentColor }
+.gn [data-k=dub][aria-pressed=true],
 .gn [data-k=stay][aria-pressed=true],
 .gn-trick [aria-pressed=true] { background: var(--pl-dark); color: white }
 .gn .gn-stage {
@@ -85,6 +106,7 @@
   transform: translateX(-50%);
   width: max-content;
   max-width: 95%;
+  overflow-wrap: anywhere;
   padding: 6px 12px;
   background: #fffaf0;
   border-radius: var(--pl-r);
@@ -104,13 +126,18 @@
 }
 .gn-panel::backdrop { background: rgb(28 30 33 / 30%) }
 .gn-panel header { justify-content: space-between }
-.gn-panel strong { font-size: 18px }
+.gn-panel strong { font-size: max(18px, 1em) }
 .gn-panel p { margin: 8px 0 12px }
 .gn-trick { padding: 4px 0 }
-.gn-trick span { flex: 1 }
+.gn-trick span { flex: 1; min-width: 0; overflow-wrap: anywhere }
 .gn-trick .pl-b { min-width: 62px }
 @media (max-width: 480px) {
   .gn { padding: 6px; gap: 6px }
-  .gn .rbar { gap: 6px; flex-wrap: wrap }
-  .gn .rbar .pl-b { padding: 0 8px !important; gap: 4px; font-size: 13px }
+  .gn .rbar { font-size: max(13px, 1rem) }
+  .gn .rbar > div { width: 100%; gap: 4px }
+  .gn .rbar .pl-b { padding: 0 6px !important; gap: 3px }
+  .gn .rbar .pl-b, .gn .rbar .pl-sl {
+    flex: 1 0 auto;
+    max-width: 100%;
+  }
 }

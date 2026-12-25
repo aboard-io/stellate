@@ -5,7 +5,7 @@ globalThis.window = globalThis;
 await import('../ui/os/core/tape-path.js');
 await import('../ui/os/core/tape-ground.js');
 await import('../ui/goodnight.js');
-const { scene, pathReader, edit, colour, describe } = window.S88Goodnight;
+const { scene, pathReader, edit, colour, describe, delay } = window.S88Goodnight;
 const table = {
   cm: 640, speed: 76, bars: 4, night: { on: 1, stay: 0 },
   things: [-120, 120].map(x => ({ kind: 'POST', x, y: 10, r: 7 })),
@@ -79,14 +79,14 @@ test('mount, tap, cancel and drag against the labelled picture', async () => {
   await import('../ui/kit/sketch-paper.js');
   await import('../ui/goodnight-lines.js');
   await import('../tests/goodnight-standin.js');
-  const nodes = {}, calls = [];
+  const nodes = {}, calls = [], merges = [];
   let frame;
   const noop = () => {};
   // Just the DOM surface used by Plain.h and a frame. No audio or browser.
   function element(tag) {
     const children = [], attrs = {};
     return {
-      children, isConnected: true, style: { setProperty: noop },
+      children, dataset: {}, offsetHeight: 32, isConnected: true, style: { setProperty: noop },
       clientWidth: 378, clientHeight: 520,
       get childElementCount() { return children.length; },
       append(...els) { children.push(...els); },
@@ -116,7 +116,8 @@ test('mount, tap, cancel and drag against the labelled picture', async () => {
     matchMedia: () => ({ matches: false, addEventListener: noop, removeEventListener: noop }),
     S88: { song, heardSteps: () => 0 },
     S88App: A,
-    S88C: { get: () => true, exec(cmd, args) {
+    S88C: { get: () => true, exec(cmd, args, options) {
+      merges.push(options?.merge);
       calls.push({ cmd, args });
       if (cmd === 'night.use') song.tapeTable = table;
       return true;
@@ -127,6 +128,12 @@ test('mount, tap, cancel and drag against the labelled picture', async () => {
   frame(0);
   assert.equal(calls[0].cmd, 'night.use');
   const { canvas } = nodes;
+  const controls = nodes.rbar.children[1].children;
+  const [echo, feedback] = controls;
+  assert.equal(echo.getAttribute('aria-label'), 'Echo');
+  assert.equal(feedback.getAttribute('aria-label'), 'Feedback');
+  assert.equal(nodes.knock.getAttribute('aria-label'), 'Knock on Bert’s door');
+  assert.match(nodes.peg1.getAttribute('aria-description'), /Shift/);
   const event = (id, dx = 0) => {
     const p = room.page().art.where(id);
     return { pointerId: 1, preventDefault: noop, clientX: p.x + dx, clientY: p.y };
@@ -144,19 +151,77 @@ test('mount, tap, cancel and drag against the labelled picture', async () => {
   assert.equal(sky.children[0], first, 'Nell is only read once');
   canvas.onpointerdown(event('stick'));
   canvas.onpointermove(event('stick', 40));
+  assert.equal(calls.at(-1).cmd, 'tapeAir.micMove');
   canvas.onpointercancel({ pointerId: 1, type: 'pointercancel' });
-  assert.equal(calls.length, 2);
+  const before = calls.length;
   canvas.onpointerdown(event('pram'));
   for (let dx = 1; dx <= 30; dx++) canvas.onpointermove(event('pram', dx));
   frame(6000);
-  assert.equal(calls.length, 2);
+  const live = calls.length;
+  assert.ok(live > before + 1);
+  assert.ok(merges[before] && merges[before] !== merges[before - 1]);
+  assert.equal(new Set(merges.slice(before)).size, 1);
   assert.equal(room.page().scene.held, 'pram');
   lift();
-  assert.equal(calls.length, 3);
-  assert.equal(calls[2].cmd, 'tapeAir.speakerMove');
+  assert.equal(calls.length, live);
+  assert.equal(calls.at(-1).cmd, 'tapeAir.speakerMove');
   assert.equal(nodes.pram.getAttribute('role'), 'slider');
   nodes.bell.onkeydown({ key: 'ArrowRight', preventDefault: noop, stopPropagation: noop });
-  assert.deepEqual(calls[3], { cmd: 'tapeAir.speakerTurn', args: { k: 0, value: 6 } });
+  assert.deepEqual(calls.at(-1), { cmd: 'tapeAir.speakerTurn', args: { k: 0, value: 6 } });
+
+  for (const [id, cmd] of [['bell', 'tapeAir.speakerTurn'], ['peg1', 'tapeTable.headAt']]) {
+    canvas.onpointerdown(event(id));
+    canvas.onpointermove(event(id, 25));
+    assert.equal(calls.at(-1).cmd, cmd);
+    lift();
+  }
+  canvas.onpointerdown(event('tape'));
+  canvas.onpointermove(event('tape', 30));
+  canvas.onpointermove(event('tape', 20));
+  frame(6100);
+  const tape = room.page().scene.tape;
+  const [one, two] = calls.slice(-2);
+  assert.equal(one.cmd, 'tapeTable.pull');
+  assert.ok(one.args.hold && two.args.hold && two.args.cm < 0);
+  assert.ok(Math.abs(one.args.cm + two.args.cm - tape.pull) < 0.001);
+  assert.ok(Math.abs(tape.at - tape.pull / table.cm) < 0.001);
+  canvas.onpointercancel({ pointerId: 1, type: 'pointercancel' });
+  assert.deepEqual(calls.at(-1), { cmd: 'tapeTable.pull', args: { cm: 0 } });
+  nodes.knock.onclick();
+  assert.equal(calls.at(-1).cmd, 'night.knock');
+  nodes.dub.onclick();
+  assert.equal(calls.at(-1).cmd, 'tapeTable.dub');
+  for (const slider of [echo, feedback])
+    slider.onkeydown({ key: 'ArrowRight', preventDefault: noop, stopPropagation: noop });
+  assert.deepEqual(calls.slice(-2), [
+    { cmd: 'tapeAir.echo', args: { value: 51 } },
+    { cmd: 'tapeTable.feed', args: { value: 1 } },
+  ]);
   room.stop();
   assert.equal(room.page(), null);
+});
+
+test('live head positions, a delay across the splice, and independent feet', () => {
+  const t = { ...table, walk: { rabbits: [{ x: -175, y: 55 }, { x: 175, y: 55 }] },
+    heads: ['RECORD', 'PLAY', 'PLAY', 'LOSS'].map((kind, i) =>
+      ({ kind, at: [1, 3, 5, 1.5][i] / 16 })) };
+  const now = { pos: 0.8, night: { ...night, now: 12.5 }, headAt: [15 / 16, 0, 5.25 / 16, 1.5 / 16],
+    walk: [54, -187, 55, 0, 2, 55, 157, 55, 180, 1] };
+  const s = scene(t, now, 0, [], {}, null, '');
+  assert.equal(s.now, 12.5);
+  assert.equal(s.tape.at, 0.8);
+  assert.equal(s.nell.x, -120);
+  assert.equal(s.nell.dx, -12);
+  assert.equal(s.nell.moving, true);
+  assert.equal(s.bert.dx, -18);
+  assert.equal(s.pegs[2].cm, 210);
+  assert.equal(delay(s, 1, 16, 8), '1 beat · 0.5 seconds after record');
+  assert.equal(delay(s, 2, 16, 8), '6.25 beats · 3.125 seconds after record');
+  assert.equal(delay(s, 2, 16, 8, true), '9.75 beats · 4.875 seconds after record');
+  const at = (id, by, fine) => edit(id, s, t, by, fine).args.value * 16;
+  assert.equal(at('peg3', 0), 1.5);
+  assert.equal(at('peg3', 0.4), 2);
+  assert.equal(at('peg3', 0.26, true), 1.75);
+  assert.equal(at('peg2', 3.5), 8.5);
+  assert.equal(at('peg2', 11.5), 0.5);
 });

@@ -6,7 +6,7 @@
 // Of the scene (the rest is in the contract): turn is 0 to the right, 90 towards us, 180 to the left; how near to us a thing is
 // is its y, or its z if it has none. tape.at, 0..1, is how far round its splice is; without it the tape runs by its speed.
 //   with tape.points ([{ x }, ...] round the lap) and tape.length: a peg's cm is round the lap, and level and wear are by place,
-//   as the points are. The stretch most of the pegs are on is the washing line, and the other goes over the hill.
+//   as the points are. The washing line is a ruler for one whole lap.
 //   without: a peg's cm is along the hill, and level and wear go along the tape from its splice.
 // What eases (a hand let go, the door, a walk to a new place) goes on from the picture before, if that was less than half a
 // second ago; after a jump everything is where it is going. So any one moment asked for by itself is always the same.
@@ -38,15 +38,26 @@ function make(canvas, opt = {}) {
   }
 
   // ------------------------------------------------------------------ the scene, as the picture wants it
-  /** how the lap lies in the picture: the places round it, 0..1, of Nell's wheel and Bert's, and whether the line runs from her to him */
-  function lap(t, pegs) {
+  // Where the two wheels lie along the lap, regardless of the pegs.
+  function lap(t) {
     const pts = t.points || [], n = pts.length; if (n < 8 || !(t.length > 0)) return null;
     let a = 0, b = 0; pts.forEach((q, i) => { if (q.x < pts[a].x) a = i; if (q.x > pts[b].x) b = i; }); a /= n; b /= n;
-    const out = pegs.filter(q => fract(q.cm / t.length - a) < fract(b - a)).length; return { a, b, out: out * 2 >= pegs.length };
+    return { a, b };
   }
   function read(scene) {
-    const flat = q => ({ ...q, z: q.y ?? q.z ?? 0 }), t = scene.tape || {}, given = scene.pegs || [], way = lap(t, given), u = L.u;
-    const pegs = given.map(q => way ? { ...q, cm: t.points[Math.floor(fract(q.cm / t.length) * t.points.length)].x } : q), s = { ...scene, tape: t, pegs, way };
+    const flat = q => ({ ...q, z: q.y ?? q.z ?? 0 });
+    const t = scene.tape || {}, way = lap(t), u = L.u;
+    // Use the whole washing line once. Following the path back over
+    // the hill would put two different delays in the same place.
+    const left = L.x(scene.nell.x) + 16 * u;
+    const right = L.x(scene.bert.x) - 16 * u;
+    me.pegSpan = Math.max(1, right - left);
+    const pegs = (scene.pegs || []).map(q => {
+      if (!way) return q;
+      const x = left + me.pegSpan * fract(q.cm / t.length);
+      return { ...q, cm: L.cm(x) };
+    });
+    const s = { ...scene, tape: t, pegs, way };
     for (const k of ['nell', 'bert', 'pram', 'stick']) s[k] = flat(scene[k]);
     // (a wheel is where it is; a pram stood on top of Nell is moved off her, or neither would be seen)
     const l = L.x(s.nell.x) + 47 * u, r = L.x(s.bert.x) - 40 * u; if (r - l > 60 * u) { s.pram.x = L.cm(clamp(L.x(s.pram.x), l, r - 20 * u)); s.stick.x = L.cm(clamp(L.x(s.stick.x), l, r)); }
@@ -82,12 +93,20 @@ function make(canvas, opt = {}) {
     // how near he is to being in bed: out here, in the doorway, or indoors with the door shut
     const heard = n.heard || 0, indoors = n.bert && n.bert.in != null ? !!n.bert.in : heard < GONE && (n.sent || 0) < GONE;
     const faint = heard < HEARD * Math.max(n.sent || 0, GONE);
-    const stage = five || n.stay && !indoors ? 'out' : jobs.bert ? 'job' : indoors ? 'in' : faint ? 'gap' : 'out';
+    const stage = five ? 'out' : jobs.bert ? 'job' : indoors ? 'in'
+      : !n.stay && faint ? 'gap' : 'out';
     const doorX = L.x(W.DOOR), doorY = L.base + 3.5 * u, homes = { nell: [L.x(scene.nell.x), L.y(scene.nell.z)], bert: [L.x(scene.bert.x), L.y(scene.bert.z)] };
     const bedward = stage === 'gap' || stage === 'in', near = walk('bed', bedward ? 1 : 0, 0.9);
     const pick = who => P.NAMES[who][slot === 0 ? 0 : Math.floor(hash(slot, seed + (who === 'nell' ? 1 : 2)) * 8)], out = {};
-    const pegs = scene.pegs || [], play = pegs.filter(q => q.on && q.kind === 'PLAY').sort((a, b) => a.cm - b.cm), lost = pegs.find(q => q.kind === 'LOSS'), aim = L.x(lost ? lost.cm : 20), pramX = L.x(scene.pram.x), bx = Math.abs(aim - pramX) < 38 * u ? pramX + 38 * u : aim, by = L.y(20); // (beside the pram, not in it)
-    const pegAt = { nell: play[0] || pegs[0] || { cm: -20 }, bert: play[play.length - 1] || pegs[0] || { cm: 20 } };
+    const pegs = scene.pegs || [];
+    const play = pegs.filter(q => q.on && q.kind === 'PLAY');
+    const lost = pegs.find(q => q.kind === 'LOSS');
+    const aim = L.x(lost ? lost.cm : 20), pramX = L.x(scene.pram.x);
+    const bx = Math.abs(aim - pramX) < 38 * u ? pramX + 38 * u : aim;
+    const by = L.y(20);
+    const first = play[0] || pegs[0] || { cm: -20 };
+    const second = play[1] || first;
+    const pegAt = { nell: first, bert: jobs.bert?.do === 'POLISH' ? first : second };
     const spots = {
       door: [doorX - 2 * u, doorY], pram: [L.x(scene.pram.x) + 54 * u, L.y(scene.pram.z) + u], stick: [L.x(scene.stick.x) + 36 * u, L.y(scene.stick.z) - 2 * u],
       line: [homes.nell[0] + 14 * u, L.y(6)], basket: [bx + 45 * u, by + 1.5 * u],
@@ -105,14 +124,26 @@ function make(canvas, opt = {}) {
       else { name = who === 'bert' && stage !== 'out' ? 'gap' : pick(who) + slot; p = P.idle(who, who === 'bert' && stage !== 'out' ? 'gap' : pick(who), t, slot, base, false); }
       // the hour, the hand and the word
       if (n.asleep) p = P.blend(p, { ...rest, ...(who === 'nell' ? set.asleep : five % 9 < 5 ? set.five : set.fiveTip) }, ease('asleep' + who, 1, 3)); else mem['asleep' + who] = 0;
-      if (n.stay) p = P.blend(p, { ...rest, ...(stayed < 1.6 && !still ? set.stay : set.stayed) }, ease('stay' + who, 1, stayed < 1.6 ? 16 : 3)); else mem['stay' + who] = 0;
+      if (n.stay && !job && !n.asleep) {
+        const stay = stayed < 1.6 && !still ? set.stay : set.stayed;
+        p = P.blend(p, { ...rest, ...stay }, ease('stay' + who, 1, stayed < 1.6 ? 16 : 3));
+      } else mem['stay' + who] = 0;
       const drag = ease('drag' + who, held ? 1 : 0, 14); if (drag > 0.01) p = P.blend(p, { ...rest, ...set.dragged }, drag);
       // where
       const place = job && (P.PLACE[job.do] || {})[who], go = place ? clamp(p.go) : 0; let [x, y] = homes[who];
+      x += (scene[who].dx || 0) * L.k;
+      y = L.y(scene[who].z + (scene[who].dy || 0));
       if (who === 'bert') { x = mix(x, doorX, smooth(near)); y = mix(y, doorY, smooth(near)); }
       let spot = place !== 'peg' ? spots[place] : mine && mine.do === 'POLISH' ? [polish + (turned ? -26 : 26) * u, L.y(8)] : [both + (who === 'nell' ? -apart : apart), L.y(8)];
       if (turned && place === 'basket') spot = [bx - 45 * u, by + 1.5 * u];
-      if (n.asleep) { spot = [L.x(scene.pram.x) + (who === 'nell' ? -33 : 58) * u, L.y(scene.pram.z) + (who === 'nell' ? -1.5 : 1) * u]; }
+      if (n.asleep) {
+        // Nell sleeps against the handle, on the quiet side of the bell.
+        const side = Math.cos(scene.pram.turn * TAU / 360) < 0 ? 1 : -1;
+        if (who === 'nell' && side > 0) p = P.flip(p);
+        const offset = who === 'nell' ? side * 33 : side > 0 ? 84 : 58;
+        spot = [L.x(scene.pram.x) + offset * u,
+          L.y(scene.pram.z) + (who === 'nell' ? -1.5 : 1) * u];
+      }
       const w = n.asleep ? walk('fivewalk' + who, 1, 0.5) : (mem['fivewalk' + who] = 0, go); if (spot) { x = mix(x, spot[0], w); y = mix(y, spot[1], w); }
       x = clamp(x, 22 * u, L.w - 22 * u);
       // one thing cut short by another: what is left over of the old pose dies away in the new one, and nothing jumps
@@ -123,6 +154,18 @@ function make(canvas, opt = {}) {
       if (drag > 0.01) { const sway = ease('sway' + who, clamp(s.v / 220, -1, 1), 9); p = { ...p, tilt: p.tilt + sway * 0.16, lean: p.lean + sway * 0.22, flx: p.flx - sway * 13, frx: p.frx - sway * 11, ea: p.ea + sway * 0.35, fa: p.fa - sway * 0.35 }; }
       if (!still && !drag) { const b = Math.sin(seconds * (n.asleep && who === 'nell' ? 1.1 : 1.7) + (who === 'nell' ? 0 : 1.3)); p = { ...p, sq: p.sq + b * 0.5, ea: p.ea + b * 0.02, fa: p.fa + b * 0.02 }; }
       out[who] = { p, x, y, job, mine, go, turned: !!turned, held, home: homes[who] };
+    }
+    // The brim comes up on the answer, after a moment to find it.
+    const tHat = scene.hat;
+    if (n.dress === 6 && tHat >= 0 && tHat < 3 && !n.asleep && !n.stay
+        && !out.bert.job && !out.bert.held && !still) {
+      const reach = smooth(tHat * 2) * smooth((3 - tHat) * 2);
+      const tip = smooth((tHat - 0.5) * 2) * smooth((2.5 - tHat) * 2);
+      const p = out.bert.p;
+      out.bert.tip = tip;
+      out.bert.p = P.blend(p, { ...P.REST.bert,
+        hlx: -11 - 8 * tip, hly: -76 - 6 * tip, lid: 0.8 * tip,
+        tilt: -0.12 * tip, mouth: 0.5 }, reach);
     }
     const b = out.bert, wantDoor = five ? 1 : stage === 'in' ? 0 : stage === 'out' || stage === 'job' ? 1 : 0.46 * (1 - b.p.door * 0.8);
     out.door = ease('door', wantDoor, wantDoor > (mem.door || 0) ? 11 : 5); out.stage = stage; out.basket = [bx, by, !!lost]; out.pegOf = pegAt; out.near = near; out.t = t;
@@ -144,10 +187,32 @@ function make(canvas, opt = {}) {
       const s = clamp((x - n[0]) / (b[0] - n[0])), pull = x < n[0] ? mix(low, n[1], smooth((x - xl) / Math.max(1, n[0] - xl))) : x > b[0] ? mix(b[1], low, smooth((x - b[0]) / Math.max(1, xr - b[0]))) : mix(n[1], b[1], s) + 5 * u * 4 * s * (1 - s) * (1 - who.nell.p.p * 0.8);
       return mix(free, pull, wind);
     };
-    const pts = top.slice(), arc = (x, from) => { for (let i = 1; i < 8; ++i) { const a = from + Math.PI * i / 8; pts.push([x + Math.cos(a) * R, wy + Math.sin(a) * R]); } };
-    const middle = pts.length + 3; arc(xr, -Math.PI / 2); for (let i = 0; i <= 40; ++i) { const x = mix(xr, xl, i / 40); pts.push([x, line(x)]); } arc(xl, Math.PI / 2); pts.push(pts[0]);
+    // Show where the hand has taken the ribbon off its resting path.
+    const grip = scene.tape.grip, cm = scene.tape.pull;
+    const bend = (x, y) => {
+      if (!grip || !cm) return y;
+      const d = Math.hypot(x - grip.x, y - grip.y) / (55 * u);
+      return y - Math.min(20 * u, Math.abs(cm) * L.k) * Math.exp(-d * d);
+    };
+    const pts = top.map(([x, y]) => [x, bend(x, y)]);
+    const arc = (x, from) => {
+      for (let i = 1; i < 8; ++i) {
+        const a = from + Math.PI * i / 8;
+        pts.push([x + Math.cos(a) * R, wy + Math.sin(a) * R]);
+      }
+    };
+    const middle = pts.length + 3;
+    arc(xr, -Math.PI / 2);
+    for (let i = 0; i <= 40; ++i) {
+      const x = mix(xr, xl, i / 40);
+      pts.push([x, bend(x, line(x))]);
+    }
+    arc(xl, Math.PI / 2);
+    pts.push(pts[0]);
     const run = [0]; for (let i = 1; i < pts.length; ++i) run.push(run[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-    return { pts, run, half: run[middle] / run[run.length - 1], long: run[run.length - 1], line, xl, xr, wy, wind };
+    const long = run[run.length - 1];
+    return { pts, run, half: run[middle] / long, long,
+      line: x => bend(x, line(x)), xl, xr, wy, wind };
   }
   /** brown ribbon, paler where it is worn, gold as thick as it is loud. Drawn in a few strokes: pieces alike go together */
   function tape(scene, T, at) {
@@ -155,8 +220,14 @@ function make(canvas, opt = {}) {
     const spots = []; for (let i = 0, k = 0; i <= N; ++i) { const d = i * step; while (k < T.run.length - 2 && T.run[k + 1] < d) ++k; const f = (d - T.run[k]) / ((T.run[k + 1] - T.run[k]) || 1); spots.push([mix(T.pts[k][0], T.pts[k + 1][0], f), mix(T.pts[k][1], T.pts[k + 1][1], f)]); }
     const stroke = (test, color, w) => { let any = false; g.beginPath(); for (let i = 0; i < N; ++i) if (test(i)) { any = true; g.moveTo(spots[i][0], spots[i][1]); g.lineTo(spots[i + 1][0], spots[i + 1][1]); } if (any) { g.strokeStyle = color; g.lineWidth = w; g.stroke(); } };
     // a place in the picture, 0..1 from her wheel over the hill, is a place round the lap; and back
-    const w = scene.way, half = T.half, up = w && fract(w.b - w.a), there = d => !w ? d : w.out ? w.a + (d < half ? 1 - d / half * (1 - up) : up * (1 - (d - half) / (1 - half))) : w.a + (d < half ? d / half * up : up + (d - half) / (1 - half) * (1 - up));
-    const back = f => { if (!w) return f; const v = fract(f - w.a); return w.out ? (v < up ? 1 - v / up * (1 - half) : (1 - v) / (1 - up) * half) : (v < up ? v / up * half : half + (v - up) / (1 - up) * (1 - half)); };
+    const w = scene.way, half = T.half, up = w && fract(w.b - w.a);
+    const there = d => !w ? d : w.a + (d < half
+      ? 1 - d / half * (1 - up) : up * (1 - (d - half) / (1 - half)));
+    const back = f => {
+      if (!w) return f;
+      const v = fract(f - w.a);
+      return v < up ? 1 - v / up * (1 - half) : (1 - v) / (1 - up) * half;
+    };
     const of = (l, i) => l.length ? l[Math.floor(fract(there((i + 0.5) / N) - (w ? 0 : at)) * l.length) % l.length] || 0 : 0;
     g.lineCap = 'round'; g.lineJoin = 'round'; stroke(() => true, INK, wide + 2 * Math.max(0.9, 0.9 * u)); g.lineCap = 'butt';
     const lv = [], wr = []; for (let i = 0; i < N; ++i) { lv.push(Math.round(clamp(of(level, i)) * 4)); wr.push(Math.round(clamp(of(wear, i)) * 4)); }
@@ -194,10 +265,25 @@ function make(canvas, opt = {}) {
 
     // what each holds is put into the hand before the figure is drawn
     const reach = (r, i, x, y, k) => { const f = i ? 'hr' : 'hl'; r.p = { ...r.p, [f + 'x']: mix(r.p[f + 'x'], (x - r.x) / u, k), [f + 'y']: mix(r.p[f + 'y'], (y - r.y) / u, k) }; };
-    const pegs = (scene.pegs || []).map(q => { const x = clamp(L.x(q.cm), T.xl + 14 * u, T.xr - 14 * u); return { ...q, x, y: T.line(x) }; });
-    const mine = r => r.mine ? r.mine.do : '', pegAt = q => pegs[Math.max(0, (scene.pegs || []).indexOf(q))];
-    if (mine(bert) === 'POLISH' && pegs.length) { const q = pegAt(who.pegOf.bert), k = smooth(bert.go * 2 - 1) * (bert.p.lift > 0.3 ? 1 : 0); const s = bert.turned ? -1 : 1, hx = s > 0 ? bert.p.hlx : -bert.p.hrx, hy = s > 0 ? bert.p.hly : bert.p.hry; reach(bert, s > 0 ? 0 : 1, q.x + s * (4 + hx + 21) * u, q.y + (hy + 56) * u, k * bert.p.lift); }
-    if (mine(bert) === 'AFTERYOU' && pegs.length) { const q = pegAt(who.pegOf.bert), k = clamp(1 - Math.abs(bert.p.hly + 56) / 8) * bert.go; if (k > 0) reach(bert, 0, q.x + 5 * u, q.y - 4 * u, k); }
+    const pegs = scene.pegs.map(q => {
+      const x = clamp(L.x(q.cm), T.xl + 14 * u, T.xr - 14 * u);
+      return { ...q, x, y: T.line(x) };
+    });
+    const mine = r => r.mine?.do || '';
+    const target = pegs[scene.pegs.indexOf(who.pegOf.bert)];
+    const nudge = mine(bert) === 'AFTERYOU';
+    if (target && mine(bert) === 'POLISH') {
+      const k = smooth(bert.go * 2 - 1) * (bert.p.lift > 0.3 ? 1 : 0);
+      const side = bert.turned ? -1 : 1;
+      const hx = bert.turned ? -bert.p.hrx : bert.p.hlx;
+      const hy = bert.turned ? bert.p.hry : bert.p.hly;
+      reach(bert, bert.turned ? 1 : 0, target.x + side * (25 + hx) * u,
+        target.y + (hy + 56) * u, k * bert.p.lift);
+    }
+    if (target && nudge) {
+      const k = clamp(1 - Math.abs(bert.p.hly + 56) / 8) * bert.go;
+      if (k > 0) reach(bert, 0, target.x + 5 * u, target.y - 4 * u, k);
+    }
 
     // whoever is acting is not hidden by a pram
     const depth = r => { let y = Math.max(r.y, L.base + 5.2 * u); if (r.mine && r.go > 0.3) for (const q of [scene.pram, scene.stick]) if (Math.abs(L.x(q.x) - r.x) < 42 * u) y = Math.max(y, L.y(q.z) + 0.05); return y; };
@@ -207,7 +293,9 @@ function make(canvas, opt = {}) {
       if (inDoor) { // (in front of the line, or it would cross his face; but behind the door he is holding)
         const e = dx + W.edge(who.door) * u; g.beginPath(); g.rect(0, 0, dx - (W.DW - 1) * u, L.h); g.rect(dx - W.DW * u, dy - W.DH * u, Math.max(0, e - dx + W.DW * u), W.DH * u); g.clip();
       }
-      put(r.x, r.y, () => { F[id](pen, r.p, { dress: n.dress || 0, pinch: mine(r) === 'MOTH' }); }); g.restore();
+      const costume = { dress: n.dress || 0, tip: r.tip, pinch: mine(r) === 'MOTH' };
+      put(r.x, r.y, () => F[id](pen, r.p, costume));
+      g.restore();
     };
     const ears = () => { // shut. All of him is in, but for the one ear
       if (!who.gone || n.asleep) return; const tw = still ? 0 : Math.max(0, Math.sin(seconds * 2.3)) ** 12 * 0.5 + (scene.held === 'knocker' ? 0.7 : 0), x = dx - (W.DW - 1) * u;
@@ -216,12 +304,16 @@ function make(canvas, opt = {}) {
 
     items.push([L.base + 3.9 * u, leaf], [L.base + 5.1 * u, ears]);
     // the wheels, the line, the tape and the pegs
-    const turn = at * T.long / (W.RIM * u) * (scene.way && scene.way.out ? -1 : 1), lineY = L.base + 5 * u;
+    const turn = at * T.long / (W.RIM * u) * (scene.way ? -1 : 1), lineY = L.base + 5 * u;
     items.push([lineY, () => {
       for (const x of [T.xl, T.xr]) put(x, lineY, () => W.wheel(pen, turn));
       g.strokeStyle = blend(INK, C.bark, 0.3); g.lineWidth = Math.max(1, 0.9 * u); g.beginPath(); for (let i = 0; i <= 30; ++i) { const x = mix(T.xl, T.xr, i / 30), y = T.line(x) - (8 + 2 * Math.sin(i / 30 * Math.PI)) * u; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
       tape(scene, T, at);
-      for (const q of pegs) put(q.x, q.y, () => W.peg(pen, { ...q, chosen: scene.chosen === 'peg' + pegs.indexOf(q) }));
+      pegs.forEach((q, i) => put(q.x, q.y, () => {
+        // A sixteenth can be only four pixels on a phone.
+        const chosen = scene.chosen === 'peg' + i || (nudge && q === target);
+        W.peg(pen, { ...q, chosen });
+      }));
     }]);
     pegs.forEach((q, i) => hit('peg' + i, q.x, q.y - 2 * u, 8 * u, 16 * u, -0.25));
     if (!who.gone) items.push([depth(bert), figure('bert', bert)]);
@@ -247,10 +339,24 @@ function make(canvas, opt = {}) {
     // his breath on the peg; her moth
     if (job === 'POLISH' && bert.p.p > 0.02 && bert.p.p < 1.2) { const k = bert.p.p; items.push([depth(bert) + 0.2, () => put(bert.x - (bert.turned ? -27 : 27) * u, bert.y - 60 * u, () => { g.globalAlpha = 0.9 * Math.min(1, k * 1.5); for (const [x, y, r] of [[6, 2, 2.4], [1, 0, 3.6], [-5, -1, 4.6]]) pen.oval(x - k * 3, y, r * k, r * 0.8 * k, C.cream, { line: 1, off: 0, n: 7 }); g.globalAlpha = 1; })]); }
     if (mine(nell) === 'MOTH') {
-      const s = P.span('MOTH', nell.mine.since, nell.mine.for), hx = nell.x + (nell.p.hrx + 3) * u, hy = nell.y + (nell.p.hry - 7) * u, c = clamp(s.t / 7.9); let x, y, f = still ? 1 : Math.sin(seconds * 34);
-      if (nell.p.q > 0.02) { const k = smooth(clamp((s.t - (s.n - 5)) / 4)); x = hx + Math.sin(k * 9) * 7 * u + k * 12 * u; y = hy - k * 50 * u; g.globalAlpha = 1; if (k > 0.98) x = -99; }
-      else if (s.t < 7.9) { x = mix(T.xr - 30 * u, hx, c); y = mix(T.line(x) - 9 * u, hy, smooth(c * 4 - 3)); if (!still) y += Math.sin(s.t * 2.6) * 3 * u; } else { x = hx; y = hy; f = s.t > 11 && s.t % 3 < 0.5 ? f : 0.25; }
-      items.push([depth(nell) + 0.3, () => put(x, y, () => { g.scale(1.3, 1.3); W.moth(pen, 0, 0, f); })]);
+      const s = P.span('MOTH', nell.mine.since, nell.mine.for);
+      const hx = nell.x + (nell.p.hrx + 3) * u, hy = nell.y + (nell.p.hry - 7) * u;
+      const c = clamp(s.t / (0.45 * s.n));
+      let x = hx, y = hy, f = still ? 1 : Math.sin(seconds * 34);
+      if (nell.p.q > 0.02) {
+        const k = smooth((s.t - (s.n - 5)) / 4);
+        x += Math.sin(k * 9) * 7 * u + k * 12 * u;
+        y -= k * 50 * u;
+        if (k > 0.98) x = -99;
+      } else if (c < 1) {
+        x = mix(T.xr - 30 * u, hx, c);
+        y = mix(T.line(x) - 9 * u, hy, smooth(c * 4 - 3));
+        if (!still) y += Math.sin(s.t * 2.6) * 3 * u * (1 - c);
+      } else if (s.t <= 11 || s.t % 3 >= 0.5) f = 0.25;
+      items.push([depth(nell) + 0.3, () => put(x, y, () => {
+        g.scale(1.3, 1.3);
+        W.moth(pen, 0, 0, f);
+      })]);
     }
     if (n.asleep) items.push([bert.y + 0.3, () => put(bert.x + bert.p.hrx * u, bert.y + bert.p.hry * u, () => W.lunch(pen, 0, 0))]);
 

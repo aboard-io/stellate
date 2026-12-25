@@ -36,7 +36,16 @@ try {
     // still: with reduced motion nothing goes on moving while nothing happens
     const c = document.createElement('canvas'), a = S88GoodnightArt.make(c, { still: true }), s = scene({ tape: { level: [], wear: [], speed: 0 } }); a.size(390, 560, 1); a.draw(s, 1); const one = c.toDataURL(); a.draw(s, 1.2); if (one !== c.toDataURL()) wrong.push('still moves');
     // as the room gives it: a peg's place is round the lap, and the line runs from her to him
-    { const a = picture(song(), 390, 560).art, x = [0, 1, 2].map(k => a.where('peg' + k).x), at = a.where('pram'), her = a.where('nell'); if (!(x[0] < x[1] && x[1] < 195 && x[2] > 195)) wrong.push('pegs round the lap: ' + x); if (at.x - her.x < 40) wrong.push('the pram is on top of her'); }
+    {
+      const a = picture(song(), 390, 560).art;
+      const x = [0, 1, 2].map(k => a.where('peg' + k).x);
+      if (!(x[0] < x[1] && x[1] < x[2])) wrong.push('pegs round the lap: ' + x);
+      const moved = song();
+      moved.pegs[2].cm = moved.tape.length * 0.6;
+      a.draw(moved, 5);
+      if (a.where('peg2').x <= 195) wrong.push('peg doubled back past half a lap');
+      if (a.where('pram').x - a.where('nell').x < 40) wrong.push('the pram is on top of her');
+    }
     // no scene from an engine that has not started, or a table with no pegs, stops it
     a.draw({ ...scene(), night: null, tape: null, pegs: [] }, 2);
     return wrong;

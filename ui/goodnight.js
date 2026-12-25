@@ -29,11 +29,11 @@ const clock = minutes => (Math.floor(8 + minutes / 60) % 12 || 12)
 function opening(t) {
   const idle = () => ({ do: '', since: 0, for: 0, amount: 0 });
   return { on: 1, stay: t.night.stay, clock: 0, dress: 0, asleep: false,
-    nell: idle(), bert: idle(), stone: null, heard: 0, sent: 0, howl: 0, laps: 0 };
+    nell: idle(), bert: { ...idle(), in: true }, stone: null, heard: 0, sent: 0, howl: 0, laps: 0 };
 }
 
 // TapeWalk.h sends only the places that differ from the song. Slots 0..3
-// are speakers, 4..5 microphones and 6 onwards the things holding the tape.
+// are speakers, 4..5 microphones and 6..53 the supports. The rabbits start at 54.
 function place(t, walk, slot, home) {
   let { x, y, turn = 0 } = home, moving = false;
   for (let i = 0; i + 4 < walk.length; i += 5) {
@@ -79,15 +79,24 @@ function colour(data) {
 function scene(t, now, steps, points, map, hand, chosen, step, at) {
   const walk = now.walk || [];
   const wheel = k => place(t, walk, 6 + k, t.things[k]);
+  // The wheel and its rabbit don't travel together during a trick.
+  function rabbit(k) {
+    const post = wheel(k), home = t.walk?.rabbits?.[k];
+    if (!home) return post;
+    const actor = place(t, walk, 54 + k, home);
+    return { ...post, moving: actor.moving || post.moving,
+      dx: actor.x - home.x, dy: actor.y - home.y };
+  }
   const s = {
-    night: now.night || opening(t), now: step,
+    night: now.night || opening(t), now: step ?? now.night?.now,
     bar: Math.floor(steps / 16), beat: steps % 16 / 4,
-    tape: { points, ...map, speed: now.speed ?? t.speed, length: t.cm, at },
-    nell: wheel(0), bert: wheel(1),
+    tape: { points, ...map, speed: now.speed ?? t.speed, length: t.cm, at: at ?? now.pos },
+    nell: rabbit(0), bert: rabbit(1),
     pram: place(t, walk, 0, t.air.speakers[0]),
     stick: place(t, walk, 4, t.air.mics[0]),
     pegs: t.heads.map((h, k) => ({
-      cm: h.at * t.cm, kind: h.kind, on: h.kind !== 'OFF', level: unit(now.heads?.[k]),
+      cm: (now.headAt?.[k] ?? h.at) * t.cm,
+      kind: h.kind, on: h.kind !== 'OFF', level: unit(now.heads?.[k]),
     })),
     out: unit(now.speakers?.[0]), held: hand?.id || '', chosen,
   };
@@ -95,8 +104,13 @@ function scene(t, now, steps, points, map, hand, chosen, step, at) {
     const { id, edit: { args } } = hand;
     if (id === 'bell') s.pram.turn = args.value;
     else if (peg(id)) s.pegs[args.k].cm = args.value * t.cm;
-    else if (id === 'tape') s.tape.pull = args.cm;
-    else {
+    else if (id === 'tape') {
+      s.tape.pull = args.cm;
+      s.tape.grip = hand.from;
+      // The motor is in the hand now. Never add a pull to a meter
+      // that may already include some of it.
+      s.tape.at = wrap((hand.scene?.tape.at ?? 0) + args.cm / t.cm, 1);
+    } else {
       s[id].x = args.x;
       s[id].z = root.S88TapeGround.ground(t.hill, args.x, args.y);
     }
@@ -113,16 +127,35 @@ function measure(id, s, t) {
     const beats = t.bars * 4, p = s.pegs[+id.slice(3)];
     return { value: p.cm / t.cm * beats, min: 0, max: beats, suffix: ' beats' };
   }
-  return { value: s[id].x, min: -150, max: 150, suffix: ' cm' };
+  const edge = id === 'nell' || id === 'bert' ? 155 : 150;
+  return { value: s[id].x, min: -edge, max: edge, suffix: ' cm' };
 }
 
-function edit(id, s, t, change) {
+function delay(s, k, beats, seconds, back = false) {
+  const record = s.pegs.find(p => p.kind === 'RECORD');
+  if (!record) return '';
+  const gap = (s.pegs[k].cm - record.cm) / s.tape.length;
+  const lap = wrap(back ? -gap : gap, 1);
+  const count = +(lap * beats).toFixed(4);
+  const time = +(lap * seconds).toFixed(3);
+  return count + (count === 1 ? ' beat' : ' beats') + ' · '
+    + time + (time === 1 ? ' second' : ' seconds') + ' after record';
+}
+
+function edit(id, s, t, change, fine = false) {
   const { value, min, max } = measure(id, s, t);
   const to = value + change;
   if (id === 'bell') return { cmd: 'tapeAir.speakerTurn',
     args: { k: 0, value: wrap(Math.round(to), 360) } };
-  if (peg(id)) return { cmd: 'tapeTable.headAt',
-    args: { k: +id.slice(3), value: wrap(Math.round(to), max) / max } };
+  if (peg(id)) {
+    const k = +id.slice(3), grid = fine ? 4 : 2;
+    // Snap the distance so even an off-grid peg can go back home.
+    // A passing trick's offset belongs to the engine, never to the song.
+    const beats = Math.round(change * grid) / grid;
+    const home = t.heads[k].at;
+    const at = beats === 0 ? home : wrap(home + beats / max, 1);
+    return { cmd: 'tapeTable.headAt', args: { k, value: at } };
+  }
   if (id === 'tape') return { cmd: 'tapeTable.pull',
     args: { cm: tenth(clamp(change, min, max)) } };
   const cmd = { stick: 'tapeAir.micMove', pram: 'tapeAir.speakerMove' }[id] || 'tapeTable.move';
@@ -137,17 +170,19 @@ function describe(n, before) {
     const a = n[who], b = before?.[who];
     if (tricks[a.do] && (a.do !== b?.do || a.since !== b.since)) said.add(tricks[a.do][1]);
   }
-  if (said.size) return [...said].join(' ');
-  if (n.stone != null && before?.stone == null) return 'Nell puts a stone in the path.';
+  if (n.stone != null && before?.stone == null) said.add('Nell puts a stone in the path.');
   if (n.dress && before?.dress !== n.dress) {
     const clothes = ['', 'dressing gown', 'scarf', 'trousers', 'waistcoat', 'jacket', 'hat'];
-    return 'Bert comes out in his ' + clothes[n.dress] + '.';
+    said.add('Bert comes out in his ' + clothes[n.dress] + '.');
   }
-  if (before && n.stay !== before.stay) return n.stay ? 'Both rabbits stay put.' : 'Both rabbits are free to move.';
-  return '';
+  if (before && n.stay !== before.stay)
+    said.add(n.stay ? 'Both rabbits stay put.' : 'Both rabbits are free to move.');
+  if (before && n.bert.in && !before.bert.in) said.add('Bert shuts his door.');
+  if (before?.bert.in && n.bert.in === false) said.add('Bert opens his door.');
+  return [...said].join(' ');
 }
 
-let page;
+let page, gesture = 0;
 function stop() {
   page?.off();
   page = null;
@@ -160,7 +195,8 @@ function mount(el) {
   const P = root.S88Plain, { h, icon } = P;
   const table = () => M.song.tapeTable;
   const started = table()?.always;
-  const evening = root.S88GoodnightLines.evening(), path = pathReader();
+  let evening = root.S88GoodnightLines.evening();
+  const path = pathReader();
   const calm = root.matchMedia('(prefers-reduced-motion: reduce)');
   const canvas = h('canvas', { 'aria-hidden': 'true' });
   let art = root.S88GoodnightArt.make(canvas, { still: calm.matches });
@@ -194,9 +230,9 @@ function mount(el) {
       value.hidden = true;
     }, 3000);
   }
-  function run(cmd, args = {}) {
+  function run(cmd, args = {}, merge) {
     M.start?.();
-    const result = C.exec(cmd, args);
+    const result = C.exec(cmd, args, merge ? { merge } : {});
     if (result === false) note(C.whyNot(cmd, args) || 'Try again.');
     result?.catch?.(err => note(err.message));
     return result;
@@ -207,8 +243,42 @@ function mount(el) {
     write(speech, 'A knock on Bert’s door goes round on the tape.');
   }
 
+  const tap = button('knock', 'Knock', knock,
+    { 'aria-label': names.knocker, title: 'Tap the brass knocker on Bert’s door' });
+  const dub = button('dub', 'Overdub', () => run('tapeTable.dub'),
+    { title: 'Record over the loop. Press again to stop.' });
+  const clear = button('clear', 'Clear', () => {
+    P.menu(clear, [
+      { label: 'Clear the tape', bad: true, go() {
+        if (run('tapeTable.clear') !== false) {
+          evening = root.S88GoodnightLines.evening();
+          write(speech, 'Tape cleared.');
+        }
+        clear.focus();
+      } },
+      { label: 'Cancel', go() { clear.focus(); } },
+    ], { label: 'Remove the recording?' });
+  }, { 'aria-haspopup': 'menu', 'aria-label': 'Clear the tape' });
+
+  function amount(id, name, cmd, about) {
+    const label = h('span', { 'aria-hidden': 'true' });
+    const slider = P.slider({ id, label: name, about, min: 0, max: 100,
+      format: v => Math.round(v) + '%',
+      set: (value, drag) => run(cmd, { value }, 'night.' + id + '.' + drag),
+    });
+    aria(slider, 'description', about);
+    slider.append(label);
+    slider.show = v => {
+      slider.sees(v);
+      write(label, name + ' ' + Math.round(v) + '%');
+    };
+    return slider;
+  }
+  const echo = amount('echo', 'Echo', 'tapeAir.echo', 'How much the hill gives back');
+  const feed = amount('feed', 'Feedback', 'tapeTable.feed',
+    'How much playback goes back onto the tape');
   const stay = button('stay', 'Stay', () => run('night.stay'),
-    { title: 'Both rabbits stay put. You can still move them.' });
+    { title: 'Pause automatic tricks. You can still try one.' });
   const record = button('record', 'Record', () => run('tapeTable.record'),
     { title: 'Record a lap of the song' });
   const length = h('span');
@@ -236,7 +306,8 @@ function mount(el) {
   const choose = button('tricks', ['Tricks', icon('down', 14)],
     () => panel.showModal(), { 'aria-haspopup': 'dialog' });
   const bar = h('div', { class: 'rbar', role: 'group', 'aria-label': 'Tape' },
-    stay, record, lap, choose);
+    h('div', null, tap, record, dub, clear, stay),
+    h('div', null, echo, feed, lap, choose));
   const use = button('use', 'Set out the tape', () => run('night.use'), { hidden: true });
   const box = h('section', { class: 'pl gn', 'aria-label': 'A very long goodnight' },
     P.defs(), bar, use, stage, speech, panel);
@@ -255,6 +326,12 @@ function mount(el) {
       + ' · Lap ' + (1 + Math.floor(view.night.laps));
     if (id === 'knocker') return names.knocker;
     const m = measure(id, view, table());
+    if (peg(id)) {
+      const t = table(), beats = t.bars * 4;
+      const seconds = A.tapeSecs?.() || beats * 60 / (M.song.bpm || 120);
+      const after = delay(view, +id.slice(3), beats, seconds, t.back);
+      if (after) return name(id) + ' · ' + after;
+    }
     const text = +m.value.toFixed(4) + (m.value === 1 && peg(id) ? ' beat' : m.suffix);
     if (id === 'tape' && !hand?.edit) return 'Tape · ' + table().cm + ' cm · ' + bars(table().bars);
     return name(id) + ' · ' + text;
@@ -262,19 +339,21 @@ function mount(el) {
   function key(e, id) {
     if (e.ctrlKey || e.metaKey || e.altKey || hand) return;
     const { value, min, max } = measure(id, view, table());
-    const step = e.shiftKey ? 10 : 1;
+    const step = peg(id) ? (e.shiftKey ? 0.25 : 0.5) : e.shiftKey ? 10 : 1;
     const by = { ArrowRight: step, ArrowUp: step, ArrowLeft: -step, ArrowDown: -step,
-      PageUp: 10, PageDown: -10, Home: min - value, End: max - value - (peg(id) ? 1 : 0) }[e.key];
+      PageUp: 10, PageDown: -10, Home: min - value, End: max - value - (peg(id) ? step : 0) }[e.key];
     if (by == null) return;
     e.preventDefault();
     e.stopPropagation();
-    const { cmd, args } = edit(id, view, table(), by);
+    const { cmd, args } = edit(id, view, table(), by, e.shiftKey);
     const ok = run(cmd, args);
     if (id === 'tape' && ok !== false) note('Pulled ' + args.cm + ' cm');
   }
   function handle(id) {
     const props = { 'data-k': id, class: 'gn-handle', tabindex: 0,
       onfocus() { chosen = id; }, onblur() { chosen = ''; } };
+    if (peg(id)) props['aria-description'] =
+      'Arrows move half a beat. Hold Shift for a sixteenth note.';
     const b = id === 'knocker' ? button(id, '', knock, props)
       : id === 'clock' ? h('span', { ...props, role: 'img' })
       : h('div', { ...props, role: 'slider', onkeydown: e => key(e, id) });
@@ -335,7 +414,8 @@ function mount(el) {
     handles.get(id).focus({ preventScroll: true });
     clearTimeout(hintTimer);
     hintTimer = null;
-    hand = { id, from, pointer: e.pointerId, scene: view, table: table() };
+    hand = { id, from, pointer: e.pointerId, scene: view, table: table(),
+      merge: 'goodnight.' + ++gesture, span: art.pegSpan || canvas.clientWidth * 0.8 };
     hand.timer = setTimeout(() => { hand.held = true; }, 420);
   };
   canvas.onpointermove = e => {
@@ -352,9 +432,21 @@ function mount(el) {
     clearTimeout(hand.timer);
     if (id === 'knocker' || id === 'clock') return;
     const by = id === 'bell' ? (dx - dy) * 2
-      : peg(id) ? dx * table.bars * 4 / (canvas.clientWidth * 0.8)
+      : peg(id) ? dx * table.bars * 4 / hand.span
       : art.ground(p.x, p.y).cm - art.ground(from.x, from.y).cm;
-    hand.edit = edit(id, scene, table, by);
+    const move = edit(id, scene, table, by, e.shiftKey);
+    const { cmd, args } = move;
+    const was = hand.edit?.args;
+    if (id === 'tape') {
+      // ROCK takes a distance, not a position.
+      const cm = tenth(args.cm - (was?.cm || 0));
+      if (!cm || run(cmd, { cm, hold: true }) === false) return;
+    } else {
+      const before = was?.value ?? was?.x ?? (peg(id) ? table.heads[args.k].at : null);
+      if (before === (args.value ?? args.x)) return;
+      if (run(cmd, args, hand.merge) === false) return;
+    }
+    hand.edit = move;
   };
   function release(e) {
     if (!hand || (e && hand.pointer !== e.pointerId)) return;
@@ -363,10 +455,12 @@ function mount(el) {
     clearTimeout(last.timer);
     canvas.style.cursor = '';
     value.hidden = true;
-    if (e?.type !== 'pointerup' || !table()?.night?.on) return;
-    if (last.table !== table()) return;
-    if (last.edit) run(last.edit.cmd, last.edit.args);
-    else if (!last.moved && !last.held && last.id === 'knocker') knock();
+    if (last.id === 'tape' && last.edit) {
+      run('tapeTable.pull', { cm: 0 });
+      write(speech, 'Pulled the tape ' + last.edit.args.cm + ' cm and let go.');
+    }
+    if (e?.type === 'pointerup' && !last.moved && !last.held
+        && last.id === 'knocker' && table()?.night?.on) knock();
   }
   canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = release;
 
@@ -402,7 +496,7 @@ function mount(el) {
   }
 
   let previous, width, height, scale, drawn = -Infinity, seconds = 0;
-  let lastTable, lastState;
+  let lastTable, lastState, tipping = false;
   // The engine says a few times a second which sixteenth it is. Between two readings the clock runs on by itself,
   // and is drawn gently to each new one, so that nobody's arm moves in jerks
   let step;
@@ -415,7 +509,7 @@ function mount(el) {
   // Where the splice is, 0..1 of the lap, run on between readings in the same way
   let at;
   function splice(now, t, dt) {
-    if (!(now.frames > 0) || now.pos == null) return (at = undefined);
+    if (now.pos == null) return (at = undefined);
     if (at == null) return (at = now.pos);
     at += dt * (now.speed ?? t.speed) / t.cm;
     const off = now.pos - at, near = off - Math.round(off);
@@ -442,12 +536,16 @@ function mount(el) {
       return;
     }
     readMap(ms, now);
-    view = scene(t, now, M.heardSteps(), path(t), map, hand, chosen, nightStep(now.night, dt), splice(now, t, dt));
+    view = scene(t, now, M.heardSteps(), path(t), map, hand, chosen,
+      nightStep(now.night, dt), splice(now, t, dt));
     const n = view.night;
+    if (lastNight?.laps > 0 && n.laps === 0 && n.clock === 0)
+      evening = root.S88GoodnightLines.evening();
     const action = describe(n, lastNight);
-    if (action) speech.textContent = action;
     lastNight = n;
     writeSky(evening.read(n, seconds));
+    view.hat = evening.hat(seconds);
+    if (action) speech.textContent = action;
     const resized = width !== stage.clientWidth || height !== stage.clientHeight
       || scale !== root.devicePixelRatio;
     if (resized) {
@@ -459,12 +557,10 @@ function mount(el) {
     if (!width || !height) return;
     if (calm.matches && !hand && !resized && ms - drawn < 200) return;
     drawn = ms;
-    art.draw(view, seconds);
+    const actors = art.draw(view, seconds);
+    if (actors?.bert.tip > 0 && !tipping) write(speech, 'Bert raises his hat.');
+    tipping = actors?.bert.tip > 0;
     position();
-    const above = art.where('sky');
-    if (above) {
-      sky.style.top = clamp(above.y, 42, Math.max(42, height - 42)) + 'px';
-    }
     const show = hand ? (hand.edit || hand.held) && hand.id
       : chosen && chosen !== 'knocker' && !hintTimer
         && handles.get(chosen).matches(':focus-visible') && chosen;
@@ -472,9 +568,17 @@ function mount(el) {
       value.hidden = false;
       write(value, exact(show));
     } else if (!hintTimer) value.hidden = true;
-    if (sky.hidden === value.hidden) sky.hidden = !value.hidden;
+    // Leave room for both voices while a peg has keyboard focus.
+    const above = art.where('sky');
+    if (above) {
+      const top = value.hidden ? 42 : 52 + value.offsetHeight;
+      sky.style.top = clamp(above.y, top, Math.max(top, height - 42)) + 'px';
+    }
 
+    pressed(dub, now.dub);
     if (t === lastTable && now.state === lastState) return;
+    echo.show(t.air.echo ?? 50);
+    feed.show(t.feed ?? 0);
     lastTable = t;
     lastState = now.state;
     pressed(stay, t.night.stay);
@@ -512,5 +616,5 @@ function mount(el) {
   frame = requestAnimationFrame(tick);
 }
 
-root.S88Goodnight = { mount, stop, page: () => page, scene, colour, pathReader, describe, edit };
+root.S88Goodnight = { mount, stop, page: () => page, scene, colour, pathReader, describe, edit, delay };
 })(window);
