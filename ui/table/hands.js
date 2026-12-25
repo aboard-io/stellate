@@ -57,6 +57,9 @@ function make(T, s, loop, id) {
   }
   held = all.get(id); if (!held) { world.free(); return null; }
   want = { x: held.x, y: held.y, turn: held.a }; held.body.setEnabledRotations(false, true, false, true);
+  /** it is carried, not dragged: the floor does not hold it back */
+  const slides = (/** @type {boolean} */ on) => { for (let i = 0; i < held.body.numColliders(); ++i) { const c = held.body.collider(i); c.setFriction(on ? 0 : 0.45); c.setFrictionCombineRule(on ? R.CoefficientCombineRule.Min : R.CoefficientCombineRule.Average); } };
+  slides(true);
   /** the belts are in the way of all but what they go round: laid again wherever their ends have got to */
   const belts = () => {
     for (const c of belted) world.removeCollider(c, false); belted = [];
@@ -80,7 +83,7 @@ function make(T, s, loop, id) {
   const near = () => { if (!held) return false; const p = held.body.translation(); let a = want.turn - facing(held.body.rotation()); a -= Math.round(a / (2 * Math.PI)) * 2 * Math.PI; return Math.hypot(want.x - p.x, want.y - p.z) < 0.06 && Math.abs(a) < 0.004; };
   const grip = {
     to(/** @type {number} */ x, /** @type {number} */ y) { want.x = x; want.y = y; rest = 0; }, turn(/** @type {number} */ d) { want.turn = d * Math.PI / 180; rest = 0; },
-    let_go() { if (held) { held.body.setEnabledRotations(true, true, true, true); held.body.setLinvel({ x: 0, y: 0, z: 0 }, true); held.body.setAngvel({ x: 0, y: 0, z: 0 }, true); } held = null; rest = 0; },
+    let_go() { if (held) { slides(false); held.body.setEnabledRotations(true, true, true, true); held.body.setLinvel({ x: 0, y: 0, z: 0 }, true); held.body.setAngvel({ x: 0, y: 0, z: 0 }, true); } held = null; rest = 0; },
     step(/** @type {number} */ dt) {
       if (home >= 0) { home = Math.min(1, home + dt / UP); return home < 1; }
       if (rest > 0.12 && (!held || near() || rest > 0.6)) { if (held) return false; if ([...all.values()].every(o => upright(o.body.rotation()) > 0.99995)) { home = 1; return false; } home = 0; return true; } // (still: no more steps till it is moved again)

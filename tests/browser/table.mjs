@@ -32,6 +32,10 @@ try {
     await part('turn0').waitFor(); const h = await mid('turn0'); await drag(h, by(h, 50, -50)); s = await state(); assert.notEqual(s.things[1].turn, was.turn); await undo(); await settled();
     await p.evaluate(() => S88C.exec('tabletop.untie', { string: S88App.tabletop().strings.findIndex(q => q[0] === 1) })); await settled(); assert.equal((await state()).strings.length, 1);
     await part('out0').waitFor(); await drag(await mid('out0'), await spot(2, 0.5)); s = await state(); assert.equal(s.strings.length, 2, 'a string was drawn'); assert(s.strings.some(q => q[0] === 1 && q[2] === 2));
+    // ---- what is held shoves what is in its way, all of it one undo, and nothing ends in anything else
+    await p.waitForFunction(() => S88TableHands.ready()); const before = (await state()).things.map(t => [t.x, t.y]); await p.evaluate(() => { const c = document.querySelector('.tb canvas'); c.focus(); S88Table.page.choose('g1'); }); for (let i = 0; i < 4; ++i) await p.keyboard.press('Shift+ArrowRight');
+    const shoved = await state(); assert(shoved.things[1].x > 35 && shoved.things[2].x > 48, 'the fan pushed the box before it: ' + JSON.stringify(shoved.things.map(t => [t.kind, t.x, t.y])));
+    assert(await p.evaluate(() => { const l = S88Tabletop.bodies(S88App.tabletop()); return l.every((a, i) => l.slice(i + 1).every(b => S88TableSolid.gap(a, b) > -0.05)); })); await undo(); assert.deepEqual((await state()).things.map(t => [t.x, t.y]), before, 'one undo'); await settled();
     // ---- the keys
     await p.locator('.tb canvas').focus(); await p.keyboard.press('ArrowRight'); s = await state(); assert(s.things[1].x > was.x); await p.keyboard.press('PageUp'); assert(speed(await state()) > v0); await p.keyboard.press('Escape'); await p.keyboard.press('0');
     // ---- the list: all of it, with nothing to look at
@@ -45,7 +49,7 @@ try {
     await p.evaluate(() => { const run = (id, a) => S88C.exec('tabletop.' + id, a); run('use', { preset: 'ball' }); for (const [x, y] of [[-50, 0], [60, -10], [0, -50]]) run('add', { kind: 'fan', x, y }); run('add', { kind: 'ball', x: 40, y: 50 }); S88.start(); S88Table.page.room.all(true); }); await settled();
     await p.evaluate(() => S88.liveNoteOn(S88App.tabletopTrack(), 48, 110)); await p.waitForTimeout(1500);
     const pace = await p.evaluate(() => new Promise(done => { const at = []; const go = t => { at.push(t); if (at.length < 61) requestAnimationFrame(go); else { const d = at.slice(1).map((v, i) => v - at[i]).sort((a, b) => a - b); done({ middle: d[30], worst: d[57] }); } }; requestAnimationFrame(go); })); console.log(width, 'six things, ms a frame', JSON.stringify(pace), 'drawn', await p.evaluate(() => S88Table.page.room.state.calls ?? null));
-    await shot('six'); assert(pace.middle < 34, `a frame takes ${pace.middle} ms`);
+    await shot('six'); assert(pace.middle < 34, `a frame takes ${pace.middle} ms`); assert(await p.evaluate(() => S88Table.page.room.state.calls) <= 60, 'one draw for all the parts of a kind');
     await p.close();
   }
   assert.deepEqual(errors, []);
