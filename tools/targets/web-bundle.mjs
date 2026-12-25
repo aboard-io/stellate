@@ -20,7 +20,7 @@ const typeOf = (/** @type {string} */ f) => TYPES[f.split('.').pop() || ''] || '
 const PACKS = {
   start: /^(genres|cast|samples|tables)\.json$|^kit\/fx-start\.json$|^os\/packages\.json$|^presets\/[\w-]+\.json$|^songs\/(index|river)\.json$|^cards\/(ddsp|player)-[\w-]+\.bin$/,
   studio: /^spl\/libraries\/[\w-]+\.spl$|^spl\/racks\.json$|^docs\/(index|book)\.json$/,
-  surface: /^docs\/(ref\/)?[^/]+\.md$|^docs\/(index|book)\.json$|^library-index\.json$|^spl\/studios\/[\w-]+\.spl$/,
+  surface: /^docs\/(ref\/)?[^/]+\.md$|^docs\/(index|book)\.json$|^library-index\.json$|^spl\/studios\/([\w-]+\/)?[\w-]+\.spl$/,
 };
 /** @type {Record<string, { js?: string, packs: string[] }>} */
 const PAGES = { 'daw.html': { js: 'daw', packs: ['start'] }, 'index.html': { js: 'surface', packs: ['start', 'surface'] }, 'room.html': { js: 'room', packs: ['studio'] }, 'script.html': { packs: ['start'] } };

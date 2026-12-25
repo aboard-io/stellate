@@ -604,7 +604,7 @@ interface RoomKnob { name: string; node: string; param: string; value: number; m
 interface S88AppApi {
   splRooms: string[]; splPaths: Record<string, string>;
   splModules: { lib: string; fn: string; title: string; group?: string; args: number[]; about: string }[];
-  readRoom(src: string, genre?: string, form?: { name: string, lead: boolean, parts?: number[] }[], touch?: (name: string) => void): Promise<any>; genreForRoom(name?: string): any; roomGenre(): any; roomFit(): { ok: boolean, says: string[] } | null; roomPad(): { drum: boolean, steps: number, beat: number, rows: { label: string, n: number, root: boolean, ref: string }[], notes: Note[] } | null; roomTap(n: number, s: number): void; roomKinds: Record<string, { open: (room: any) => Promise<void>, met?: (c: any) => boolean | undefined, act?: (x: any) => Promise<boolean>, step?: () => void, begin?: () => void, close?: () => void, score?: (c: any) => RoomScore | null | undefined, loop?: () => void, playing?: () => boolean }>;
+  readRoom(src: string, genre?: string, form?: { name: string, lead: boolean, parts?: number[] }[], touch?: (name: string) => void): Promise<any>; genreForRoom(name?: string): any; roomGenre(): any; roomFit(): { ok: boolean, says: string[] } | null; roomPad(): { drum: boolean, steps: number, beat: number, rows: { label: string, n: number, root: boolean, ref: string }[], notes: Note[] } | null; roomTap(n: number, s: number): void; roomKinds: Record<string, { open: (room: any) => Promise<void>, met?: (c: any) => boolean | undefined, act?: (x: any) => Promise<boolean>, step?: () => void, begin?: () => void, close?: () => void, score?: (c: any) => RoomScore | null | undefined, replay?: boolean, loop?: () => void, playing?: () => boolean }>;
   /** pages that are studios: a tile on STUDIOS that opens the page */
   pageStudios: { id: string, page: string, title: string, about: string, icon: string }[];
   /** the DJ decks (os/app/dj.js) */
@@ -633,6 +633,8 @@ interface S88AppApi {
   roomCubeId(): string;
   /** the chip's cube registers edited as a path through the keys' cube: a place a tick on all three */
   roomChipEdit(): CubePathEdit;
+  /** the rhythm lessons' surface (os/app/rhythm-room.js): the cycle as it stands, where the music is in it, your taps */
+  rhythmRoom: { now(): { id: string, t: number, thing: WorldThing | null, hits: Note[], rows: string[], heard: string[], turn: number, kept: boolean }; at(): number | null; taps(): { ms: number, ok: boolean, pad: number, id: number }[]; flash(): number[]; lag(): number; targets(on: any): { at: number[], len: number }; late(row: string): number; hands(): { on: any, pad?: number }[]; made(): { id: string, notes: Note[], swing: number } };
   roomBlocks(): { blocks: string[], order: string[], at: number, missing: string }; roomEar(): { right: number, wrong: number, c: number, picked: number, was: number, ok: boolean, busy: boolean, mine: boolean, need: number, choices: { label: string, alts?: number[][], together?: boolean, pad?: number }[] } | null; roomTiles(): RoomTile[]; room(): any; roomStep(): any;
   roomRack(): MicroGraph | null; roomKnob(module: string, knob: string): RoomKnob | null; roomPattern(): Pattern | null;
   /** the first section where the four main parts all play, round and round */

@@ -436,6 +436,7 @@
     "sdk-builder.js",
     "jam.js",
     "room-surfaces.js",
+    "rhythm-room.js",
     "dj.js",
     "dnb.js",
     "tape.js",

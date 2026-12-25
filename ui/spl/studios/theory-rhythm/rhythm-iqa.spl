@@ -1,0 +1,20 @@
+# @title Iqa'
+# @icon drumTom
+# @order 9
+# @about Three Arab rhythms that differ by one or two strokes
+use "room"
+use "beat"
+
+let room = {
+  title: "Iqa'", surface: "rhythm",
+  lesson: [
+    begins(tapping("Dum and tak", "Dum is the middle of the drum, tak is the edge. Tap with the dum.", "DUM", 6, "This is maqsum, an iqa' in eight. An iqa' is a pattern of dum, tak and rest."), "rhythm/arab/maqsum"),
+    tapping("The edge", "Tap with the tak.", "TAK", 9, "Tak, tak, and a tak near the end. They fall around the beat, not on it."),
+    changing("Heavier", "Choose Baladi. Listen to the start.", ["rhythm/arab/maqsum", "rhythm/arab/baladi", "rhythm/arab/saidi"], "rhythm/arab/baladi", "Two dums at the front in place of dum and tak. It is a heavier walk, loved in Egypt."),
+    begins(emptied(placing("Make it baladi yourself", "This is maqsum without its dums. Put them on 1, 2 and 5.", "DUM", [1, 2, 5], "One stroke was all it took."), "DUM"), "rhythm/arab/maqsum"),
+    begins(changing("From the south", "Choose Saidi. Now the two dums are in the middle.", ["rhythm/arab/maqsum", "rhythm/arab/baladi", "rhythm/arab/saidi"], "rhythm/arab/saidi", "Saidi is named for Upper Egypt, the south of the country, and its stick dance."), "rhythm/arab/baladi"),
+    changing("Ten slow beats", "Choose Samai thaqil.", ["rhythm/arab/saidi", "rhythm/arab/samai-thaqil"], "rhythm/arab/samai-thaqil", "Three, two, two, three. An instrumental form called samai is built on it."),
+    begins(making("Dress it up", "Add three light strokes in the gaps.", ["KA", "TAK"], 3, "Players call these fillings, and no two players fill alike. The dums and the main taks stay."), "rhythm/arab/maqsum"),
+    keeping("Add it to your song.", "The bones are a few strokes long. The rest is the player.")
+  ]
+}

@@ -1,0 +1,91 @@
+# BEAT, part of SPL's standard library: the steps of a rhythm lesson (ui/spl/studios/theory-rhythm). A cycle of the theory
+# shelf goes round, and each step asks for one thing done to it. The surface "rhythm" (ui/os/app/rhythm-room.js) measures it.
+#   use "room"
+#   use "beat"
+#   let room = {title: "TINTAL", surface: "rhythm", lesson: [ begins(tapping("Find the beat", "Tap with the beat.", "beats", 8, "..."), "rhythm/north-india/tintal") ]}
+# A drum is named as its row is (BELL, TAK), a pulse is counted from 1.
+
+# ---- what a step asks
+# tap N times in time. ON: "beats", "parts", "claps", "one", a drum's name, or a list of pulses
+def tapping(goal, ask, on, n, recap)
+  return {set: {}, goal: goal, ask: ask, show: [{do: "taps"}], check: {tapped: {n: n, on: on}}, recap: recap}
+end
+# two hands at once: the right on RIGHT, the left on LEFT, N taps of each
+def twohands(goal, ask, right, left, n, recap)
+  return {set: {}, goal: goal, ask: ask, show: [{do: "taps"}], check: {all: [{tapped: {n: n, on: right, pad: 0}}, {tapped: {n: n, on: left, pad: 1}}]}, recap: recap}
+end
+# put a drum's hits on these pulses and no others
+def placing(goal, ask, row, at, recap)
+  return {set: {}, goal: goal, ask: ask, edit: [row], show: [{do: "answer"}], check: {put: {row: row, at: at}}, recap: recap}
+end
+# listen for so many seconds, then press Next
+def hearing(goal, ask, secs, recap)
+  return {set: {}, goal: goal, ask: ask, show: [], check: {listened: secs}, recap: recap}
+end
+# hear these drums and no others
+def leaving(goal, ask, rows, recap)
+  return {set: {}, goal: goal, ask: ask, show: [{do: "answer"}], check: {heard: rows}, recap: recap}
+end
+# change to another rhythm, out of AMONG (their names on the shelf)
+def changing(goal, ask, among, to, recap)
+  return {set: {}, goal: goal, ask: ask, pick: among, show: [{do: "answer"}], check: {cycle: to}, recap: recap}
+end
+# start the pattern K pulses further on
+def turning(goal, ask, k, recap)
+  return {set: {}, goal: goal, ask: ask, turn: true, show: [{do: "answer"}], check: {turned: k}, recap: recap}
+end
+# move a drum behind the beat, to between LO and HI hundredths of a step
+def lagging(goal, ask, row, lo, hi, recap)
+  return {set: {}, goal: goal, ask: ask, late: row, show: [{do: "lates", row: row, value: (lo + hi) / 2}], check: {late: {row: row, lo: lo, hi: hi}}, recap: recap}
+end
+# the song's swing over (or under) a percentage: 50 is straight
+def swinging(goal, ask, way, percent, to, recap)
+  return {set: {}, goal: goal, ask: ask, swing: true, show: [{do: "swing", value: to}, {do: "play", ms: 3000}], check: {swing: [way, percent]}, recap: recap}
+end
+# the tempo over (or under) so many beats a minute
+def speeding(goal, ask, way, bpm, to, recap)
+  return {set: {}, goal: goal, ask: ask, speed: true, show: [{do: "bpm", value: to}, {do: "play", ms: 3000}], check: {bpm: [way, bpm]}, recap: recap}
+end
+# your own: at least N hits changed, in any of these drums
+def making(goal, ask, rows, n, recap)
+  return {set: {}, goal: goal, ask: ask, edit: rows, show: [], check: {made: n}, recap: recap}
+end
+# the last step of every lesson: put what you made in your song
+def keeping(ask, recap)
+  return {set: {}, goal: "Take it with you", ask: ask, keep: true, show: [], check: {kept: true}, recap: recap}
+end
+
+# ---- what a step starts from
+# a rhythm of the shelf, as it stands there
+def begins(s, id)
+  let x = s.set
+  x.use = id
+  s.set = x
+  return s
+end
+# only these drums are heard. An empty list brings them all back
+def with_only(s, rows)
+  let x = s.set
+  x.hear = rows
+  s.set = x
+  return s
+end
+# a drum's hits are taken out first
+def emptied(s, row)
+  let x = s.set
+  x.empty = [row]
+  s.set = x
+  return s
+end
+# the tempo it starts at
+def at_tempo(s, bpm)
+  let x = s.set
+  x.bpm = bpm
+  s.set = x
+  return s
+end
+# the words under the ring name what each pulse is called
+def with_words(s)
+  s.words = true
+  return s
+end

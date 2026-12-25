@@ -5,6 +5,8 @@
 // Each kind of instrument is a view (the lesson's `surface`), in ui/lesson-views.js and ui/lesson-views-*.js:
 //   S88LessonRoom.views.mix = c => ({ el, paint() })      made when the lesson opens, painted every frame;
 //                                                        play: its own PLAY command, playing(): whether it sounds
+//                                                        add(): what of it goes in the open song (host.add), in place
+//                                                        of the whole lesson's song being kept
 //   c: { w, A, C, U, M, spec, h, kit, step(), ex(command, args), live(element, key, draw) }
 // paint() changes only what is different: nothing is rebuilt under a hand or the focus. Defines window.S88LessonRoom.
 (function (root) {
@@ -12,7 +14,7 @@
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const h = (/** @type {string} */ what, /** @type {any} */ attrs, /** @type {any[]} */ ...kids) => root.S88Kit.h(what, attrs, ...kids);
 const kit = () => root.S88LabKit;
-/** @type {Record<string, (c: any) => { el: HTMLElement, paint: () => void, play?: string | (() => void), playing?: () => boolean, ownPlay?: boolean, close?: () => void }>} */ const views = {};
+/** @type {Record<string, (c: any) => { el: HTMLElement, paint: () => void, play?: string | (() => void), playing?: () => boolean, ownPlay?: boolean, close?: () => void, add?: () => any }>} */ const views = {};
 /** @type {any} */ let now = null;
 let wanted = '';
 /** the genre a room before this one asked for, taken once: in a room of its own this file is loaded again */
@@ -31,7 +33,7 @@ const close = () => {
   n.kernel.close(); n.el.remove();
 };
 
-/** @param {Element} stage @param {{ id: string, title?: string, about?: string, genre?: string }} what @param {{ keep?: (song: any, name: string) => void, source?: () => void }} [host] */
+/** @param {Element} stage @param {{ id: string, title?: string, about?: string, genre?: string }} what @param {{ keep?: (song: any, name: string) => void, source?: () => void, add?: (what: any) => void, map?: (id: string) => Promise<{ next: { id: string, title: string } | null, open: () => void } | null>, enter?: (id: string) => void }} [host] */
 function mount(stage, what, host = {}) {
   if (now && now.id === what.id && stage.contains(now.el)) return now.opened;
   close();
@@ -55,24 +57,27 @@ function mount(stage, what, host = {}) {
 function build(n, what, host, say) {
   const w = n.w, A = w.S88App, C = w.S88C, U = w.S88State.U, M = w.S88, spec = A.room(), k = kit(), steps = spec.lesson || [];
   const step = () => A.roomStep(), ex = (/** @type {string} */ id, /** @type {any} */ a) => C.exec(id, a || {});
-  const c = { w, A, C, U, M, spec, h, kit: k, step, ex, live, say: (/** @type {string} */ s) => { say.textContent = s; } };
+  const c = { w, A, C, U, M, spec, h, kit: k, step, ex, live, add: () => { if (host.add && view.add) host.add(view.add()); }, say: (/** @type {string} */ s) => { say.textContent = s; } };
   const make = views[spec.surface]; if (!make) throw new Error('There is no page yet for a ' + spec.surface + ' lesson');
 
+  const back = k.button(msg('lesson-room-back'), () => ex('room.back')), show = k.button(msg('lesson-room-show-me'), () => ex('room.show'), { title: msg('lesson-room-watch-and-listen-while-this-step') });
+  const view = n.view = make(c), sounding = () => !!(view.playing ? view.playing() : A.playing());
   // the top: where you are, and what to do with the whole of it
   const dots = h('ol.lr-dots', { 'aria-label': msg('lesson-room-steps') }, ...steps.map((/** @type {any} */ s, /** @type {number} */ i) => h('li', null, h('button', { type: 'button', title: sentence(s.goal), 'aria-label': msg('lesson-room-step', { index: i + 1, goal: sentence(s.goal) }), onclick: () => ex('room.step', { k: i }) }))));
   const framed = !!n.el.closest('.sys-ws-wrap'); // (its title and its script's button are there already)
   const head = h('header.lr-head', null, ...(framed ? [] : [h('h2.lr-title', null, sentence(spec.title))]), dots, h('div.lr-tools', null,
     ...(host.source && !framed ? [k.button(msg('lesson-room-edit-spl'), host.source, { title: msg('lesson-room-the-lesson-s-script') })] : []),
-    ...(host.keep ? [k.button(msg('lesson-room-keep-as-my-song'), () => host.keep(JSON.parse(JSON.stringify(M.song)), sentence(spec.title)), { title: msg('lesson-room-replace-the-open-song-with-the') })] : [])));
+    ...(host.keep && !view.add ? [k.button(msg('lesson-room-keep-as-my-song'), () => host.keep(JSON.parse(JSON.stringify(M.song)), sentence(spec.title)), { title: msg('lesson-room-replace-the-open-song-with-the') })] : [])));
   // the step
   const count = h('span.lr-count', null), goal = h('h3.lr-goal', null), ask = h('p.lr-ask', null), learned = h('p.lr-learned', null);
   const meter = h('div.lr-meter', { role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('span.lr-span', null), h('span.lr-at', null)), score = h('p.lr-score', null);
   const card = h('div.lr-card', { 'aria-live': 'polite' }, count, goal, ask, h('div.lr-far', null, meter, score), learned);
   // the actions, over what they act on
-  const back = k.button(msg('lesson-room-back'), () => ex('room.back')), show = k.button(msg('lesson-room-show-me'), () => ex('room.show'), { title: msg('lesson-room-watch-and-listen-while-this-step') });
-  const view = n.view = make(c), sounding = () => !!(view.playing ? view.playing() : A.playing());
   const play = k.button(msg('app-play'), () => (typeof view.play === 'function' ? view.play() : ex(view.play || 'room.play')), { icon: 'play' }), next = k.button(msg('lesson-room-skip'), () => ex(U.room.finished ? 'room.step' : 'room.next', U.room.finished ? { k: 0 } : {}), { main: true });
-  const bar = h('div.lr-bar', null, play, show, back, next);
+  const on = k.button('', () => { if (after && after.next && host.enter) host.enter(after.next.id); }, { main: true }), map = k.button(msg('lesson-room-all-lessons'), () => { if (after) after.open(); }); on.hidden = map.hidden = true;
+  /** @type {any} */ let after = null; // (the subject this lesson is one of: the lesson after it, and the map it is on)
+  if (host.map) host.map(what.id).then(x => { if (now !== n || !x) return; after = x; bar._live = ''; }).catch(() => { /* (it is on no map) */ });
+  const bar = h('div.lr-bar', null, play, show, back, next, on, map);
   const body = h('div.lr-body.lr-' + spec.surface, null, view.el);
   say.textContent = M.libraryLoaded ? '' : msg('lesson-room-the-samples-are-still-loading');
   if (!M.libraryLoaded) { const was = M.onLibrary; M.onLibrary = () => { if (was) was(); if (now === n && /still loading/.test(say.textContent || '')) say.textContent = ''; }; }
@@ -82,7 +87,7 @@ function build(n, what, host, say) {
     const R = U.room, s = step(), fin = !!R.finished, watching = R.phase === 'show', sc = fin || watching || !steps.length ? null : A.roomScore();
     live(count, fin + ':' + R.step, () => { count.textContent = fin || !steps.length ? '' : msg('lesson-room-step-of', { step: R.step + 1, steps: steps.length }); goal.textContent = fin ? msg('lesson-room-finished', { name: sentence(spec.title) }) : s ? sentence(s.goal) : ''; card.hidden = !steps.length; });
     live(ask, [fin, watching, R.step, watching ? R.said : ''].join(':'), () => { ask.textContent = fin ? msg('lesson-room-keep-playing-or-start-again-from') : watching ? sentence(R.said) || msg('lesson-room-watch-and-listen') : s ? String(s.ask || '') : ''; card.classList.toggle('is-watching', watching); });
-    live(learned, R.praise || '', () => { learned.textContent = R.praise || ''; learned.hidden = !R.praise; });
+    live(learned, R.praise || '', () => { learned.textContent = R.praise || ''; learned.classList.toggle('is-empty', !R.praise); });
     live(meter, sc ? [Math.round(sc.at * 200), sc.lo, sc.hi, sc.ok, sc.text].join(':') : '', () => {
       meter.parentElement.hidden = !sc; if (!sc) return;
       const span = sc.lo < 1 || sc.hi < 1; meter.classList.toggle('is-ok', !!sc.ok); meter.classList.toggle('is-span', span);
@@ -93,9 +98,10 @@ function build(n, what, host, say) {
     live(dots, R.step + ':' + R.done.join(), () => [...dots.children].forEach((li, i) => { li.className = R.done[i] ? 'is-done' : ''; const b = /** @type {HTMLElement} */ (li.firstElementChild); if (i === R.step && !fin) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }));
     live(bar, [fin, watching, R.won, R.step, s && (s.show || []).length, !!R.busy].join(':'), () => {
       bar.hidden = false; back.disabled = !R.step || fin || watching; play.hidden = !!view.ownPlay; show.hidden = fin || !s || !(s.show || []).length; show.disabled = watching || !!R.busy; next.hidden = !steps.length;
-      next.set(fin ? 'Start again' : R.step >= steps.length - 1 ? 'Finish' : R.won ? 'Next' : 'Skip'); next.classList.toggle('is-won', !!R.won);
+      next.set(fin ? msg('lesson-room-start-again') : R.step >= steps.length - 1 && (R.won || !after) ? msg('lesson-room-finish') : R.won ? msg('lesson-room-next') : msg('lesson-room-skip'));
+      map.hidden = !after || !fin; on.hidden = !after || !fin || !after.next; if (after && after.next) on.set(msg('lesson-room-the-next-lesson', { name: after.next.title })); next.classList.toggle('lab-main', on.hidden); next.classList.toggle('is-won', !!R.won);
     });
-    live(play, String(sounding()), () => play.set(sounding() ? 'Stop' : 'Play', sounding() ? 'stop' : 'play'));
+    live(play, String(sounding()), () => play.set(sounding() ? msg('app-stop') : msg('app-play'), sounding() ? 'stop' : 'play'));
   };
   const frame = () => {
     if (now !== n) return;

@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5687,
+ "count": 5983,
  "strings": [
   {
    "id": "001698d357",
@@ -393,6 +393,13 @@
    "max": 180
   },
   {
+   "id": "029ce6b2ed",
+   "text": "An usul is more than a number of beats: it is which hand falls where.",
+   "at": [
+    "studios/rhythm-usul:19 keeping(recap)"
+   ]
+  },
+  {
    "id": "02ab15f630",
    "text": "EACH NOTE DIVIDED INTO REPEATS: A COUNT OF PIECES OR ONE A STEP, THEIR VELOCITIES SHAPED",
    "at": [
@@ -653,6 +660,13 @@
    ]
   },
   {
+   "id": "040881ead0",
+   "text": "The bell alone",
+   "at": [
+    "studios/rhythm-bell:11 tapping(goal)"
+   ]
+  },
+  {
    "id": "040d856a8a",
    "text": "Tap 1-8 to play in scale, or tap I / V / vi / IV to write chords",
    "at": [
@@ -806,6 +820,13 @@
    ]
   },
   {
+   "id": "05754d95ff",
+   "text": "Tap with every beat. The words under the ring are what the tabla says.",
+   "at": [
+    "studios/rhythm-tintal:11 tapping(ask)"
+   ]
+  },
+  {
    "id": "057a5d791f",
    "text": "High resonance focuses energy at the cutoff frequency, making filtered bass sweeps pop out of a dense break.",
    "at": [
@@ -923,6 +944,13 @@
    ]
   },
   {
+   "id": "06447b3982",
+   "text": "Two, three, two, three: the parts of a tala need not be the same length.",
+   "at": [
+    "studios/rhythm-tintal:16 changing(recap)"
+   ]
+  },
+  {
    "id": "0644c0b15d",
    "text": "A rubber tip pins each string to an anvil; yarn stops it at the release.",
    "at": [
@@ -1015,6 +1043,13 @@
     "loss/machines:15 map:listenFor"
    ],
    "max": 104
+  },
+  {
+   "id": "06c788148b",
+   "text": "Tap with the tak.",
+   "at": [
+    "studios/rhythm-iqa:12 tapping(ask)"
+   ]
   },
   {
    "id": "06cd279df0",
@@ -1239,6 +1274,13 @@
    "text": "Sound flows from sources (the oscillators) through shapers (the filter) to the amplifier. No path, no sound.",
    "at": [
     "studios/east-coast:28 step(recap)"
+   ]
+  },
+  {
+   "id": "083af285dc",
+   "text": "Tap along",
+   "at": [
+    "studios/rhythm-pulse:11 tapping(goal)"
    ]
   },
   {
@@ -1488,6 +1530,14 @@
    ]
   },
   {
+   "id": "09e1fb0785",
+   "text": "Even eights",
+   "at": [
+    "theory/even-eights:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "0a0586041f",
    "text": "Compare fresh melodic phrases, sibling-genre hooks, and developed variations — or reshape notes in the Note Editor.",
    "at": [
@@ -1520,6 +1570,13 @@
    "text": "A recorded French horn with a slow release.",
    "at": [
     "presets/brass:125 map:about"
+   ]
+  },
+  {
+   "id": "0a78b038ad",
+   "text": "Not too much",
+   "at": [
+    "studios/rhythm-swing:14 swinging(goal)"
    ]
   },
   {
@@ -1714,6 +1771,13 @@
    "text": "One syllable, an octave under where you can sing.",
    "at": [
     "presets/drones:21 map:about"
+   ]
+  },
+  {
+   "id": "0bc92d2f94",
+   "text": "A line of three",
+   "at": [
+    "studios/rhythm-polymetre:11 tapping(goal)"
    ]
   },
   {
@@ -1935,6 +1999,13 @@
    ]
   },
   {
+   "id": "0cf9994001",
+   "text": "When everything is late, nothing is. Late needs something to be late against.",
+   "at": [
+    "studios/rhythm-late:16 lagging(recap)"
+   ]
+  },
+  {
    "id": "0cff20479a",
    "text": "Try P (Parallel), R (Relative), L (Leading-tone), or -1 SEMI (S) for cinematic shifts.",
    "at": [
@@ -1953,6 +2024,13 @@
    "text": "A short pulse opens the gate at once, and it dies away slowly. The sound is struck, like a wooden bar.",
    "at": [
     "studios/west-200:47 step(recap)"
+   ]
+  },
+  {
+   "id": "0d0dd15022",
+   "text": "Take one stroke out and the ear still hears both counts.",
+   "at": [
+    "studios/rhythm-three-two:17 making(recap)"
    ]
   },
   {
@@ -2111,6 +2189,15 @@
    "at": [
     "studios/chord-compass:38 panel_col(title)"
    ]
+  },
+  {
+   "id": "0dfa8f5ac2",
+   "text": "West African bell",
+   "at": [
+    "studios/rhythm-bell:1 @title",
+    "studios/rhythm-bell:9 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "0e02de5cbc",
@@ -2389,6 +2476,13 @@
     "wipes/20-dissolve:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "0f63ccf8ec",
+   "text": "The bones are a few strokes long. The rest is the player.",
+   "at": [
+    "studios/rhythm-iqa:18 keeping(recap)"
+   ]
   },
   {
    "id": "0f7cc6871a",
@@ -2849,6 +2943,13 @@
    ]
   },
   {
+   "id": "11b477f8b0",
+   "text": "Dha and dhin have the low drum in them. Ta and tin do not. That is all the difference between full and empty.",
+   "at": [
+    "studios/rhythm-tintal:15 placing(recap)"
+   ]
+  },
+  {
    "id": "11b9752085",
    "text": "Overlapping strings",
    "at": [
@@ -2986,6 +3087,13 @@
     "racks/walnut-needle:6 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "12c26d20cc",
+   "text": "Three fours are twelve, and four threes are twelve. After twelve pulses they meet again.",
+   "at": [
+    "studios/rhythm-polymetre:13 tapping(recap)"
+   ]
   },
   {
    "id": "12c3615aa1",
@@ -3232,6 +3340,13 @@
    ]
   },
   {
+   "id": "1401f23d15",
+   "text": "Clap the parts",
+   "at": [
+    "studios/rhythm-tintal:12 tapping(goal)"
+   ]
+  },
+  {
    "id": "140b895fb4",
    "text": "The 261 complex waveform generator: the 259's sister, its modulation oscillator an instrument of its own (its own",
    "at": [
@@ -3333,6 +3448,13 @@
    ]
   },
   {
+   "id": "14c8e3aa51",
+   "text": "Move the snare behind the beat, to about 20 to 35 thousandths of a second.",
+   "at": [
+    "studios/rhythm-late:12 lagging(ask)"
+   ]
+  },
+  {
    "id": "14ca736b33",
    "text": "EURO PIPE",
    "at": [
@@ -3344,6 +3466,13 @@
    "text": "THE MISSING BEAT",
    "at": [
     "lessons/space:4 lesson(title)"
+   ]
+  },
+  {
+   "id": "14e9cf64f0",
+   "text": "Two wooden sticks play the clave over a steady drum. Tap with the drum.",
+   "at": [
+    "studios/rhythm-clave:11 tapping(ask)"
    ]
   },
   {
@@ -3588,7 +3717,8 @@
    "id": "16e018ece5",
    "text": "Two",
    "at": [
-    "lessons/three:14 step(title)"
+    "lessons/three:14 step(title)",
+    "studios/rhythm-three-two:12 tapping(goal)"
    ]
   },
   {
@@ -3718,6 +3848,13 @@
    "text": "Decrescendo",
    "at": [
     "libraries/transform-lanes:97 map:title"
+   ]
+  },
+  {
+   "id": "17c93407bb",
+   "text": "Choose Swing ride.",
+   "at": [
+    "studios/rhythm-swing:16 changing(ask)"
    ]
   },
   {
@@ -4414,6 +4551,13 @@
    ]
   },
   {
+   "id": "1c75e18964",
+   "text": "Two dums at the front in place of dum and tak. It is a heavier walk, loved in Egypt.",
+   "at": [
+    "studios/rhythm-iqa:13 changing(recap)"
+   ]
+  },
+  {
    "id": "1c877b7bb2",
    "text": "A band of light that climbs through each chord.",
    "at": [
@@ -4433,6 +4577,13 @@
    "text": "POCKET HARP & CHORDS · {state.last}",
    "at": [
     "studios/pocket-canvas:15 panel_col(title)"
+   ]
+  },
+  {
+   "id": "1ca2d57c60",
+   "text": "Tap only the first beat of each round.",
+   "at": [
+    "studios/rhythm-tintal:14 tapping(ask)"
    ]
   },
   {
@@ -4553,6 +4704,20 @@
    "text": "There are four rows of numbers, A to D. ROW and its CV choose the one that sounds.",
    "at": [
     "libraries/euro-sound:57 @module about"
+   ]
+  },
+  {
+   "id": "1d583cdcca",
+   "text": "Dum is the middle of the drum, tak is the edge. Tap with the dum.",
+   "at": [
+    "studios/rhythm-iqa:11 tapping(ask)"
+   ]
+  },
+  {
+   "id": "1d5841ed53",
+   "text": "Five strokes",
+   "at": [
+    "studios/rhythm-bell:15 changing(goal)"
    ]
   },
   {
@@ -4695,6 +4860,13 @@
    ]
   },
   {
+   "id": "1e05eeffaa",
+   "text": "Choose Four against three.",
+   "at": [
+    "studios/rhythm-three-two:15 changing(ask)"
+   ]
+  },
+  {
    "id": "1e068ae347",
    "text": "Every other kick",
    "at": [
@@ -4713,6 +4885,13 @@
    "text": "The amplifier just starting to break up.",
    "at": [
     "presets/inserts:369 map:about"
+   ]
+  },
+  {
+   "id": "1e157b524c",
+   "text": "A small change repeats at once, because the line is short.",
+   "at": [
+    "studios/rhythm-polymetre:16 making(recap)"
    ]
   },
   {
@@ -4879,6 +5058,13 @@
    ]
   },
   {
+   "id": "1f46983828",
+   "text": "Both",
+   "at": [
+    "studios/rhythm-polymetre:13 tapping(goal)"
+   ]
+  },
+  {
    "id": "1f5ba56aac",
    "text": "Edit bar one of Keys and run phrase.fugue tracks=[2, 3, 1] to hear another version.",
    "at": [
@@ -4927,6 +5113,13 @@
    "text": "EURO KICK",
    "at": [
     "libraries/euro-voices:259 @module"
+   ]
+  },
+  {
+   "id": "1fb5762d68",
+   "text": "A grid is a map. Players live a little to one side of it.",
+   "at": [
+    "studios/rhythm-late:18 keeping(recap)"
    ]
   },
   {
@@ -5359,10 +5552,24 @@
    ]
   },
   {
+   "id": "2217154c69",
+   "text": "Put the claps back",
+   "at": [
+    "studios/rhythm-pulse:15 placing(goal)"
+   ]
+  },
+  {
    "id": "221b751850",
    "text": "Tuning",
    "at": [
     "studios/acid-line:23 knobrange(label)"
+   ]
+  },
+  {
+   "id": "221c92a63d",
+   "text": "The beat is still there, even where no drum plays it.",
+   "at": [
+    "studios/rhythm-pulse:16 making(recap)"
    ]
   },
   {
@@ -5414,6 +5621,14 @@
    "at": [
     "presets/synth:243 map:about"
    ]
+  },
+  {
+   "id": "228604ece6",
+   "text": "A cycle that ends on its strongest beat, marked by gongs of every size",
+   "at": [
+    "studios/rhythm-colotomy:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "228e8722e5",
@@ -5599,6 +5814,13 @@
     "effects/diffuser:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "237ee3f26f",
+   "text": "Saidi is named for Upper Egypt, the south of the country, and its stick dance.",
+   "at": [
+    "studios/rhythm-iqa:15 changing(recap)"
+   ]
   },
   {
    "id": "238b7f9c4b",
@@ -6238,6 +6460,13 @@
    ]
   },
   {
+   "id": "26d8d70193",
+   "text": "The faster the beats come, the more you hear them in pairs and feel a slower beat inside them.",
+   "at": [
+    "studios/rhythm-pulse:13 speeding(recap)"
+   ]
+  },
+  {
    "id": "26db91d681",
    "text": "Drag the glowing orb right to push cutoff above 75%",
    "at": [
@@ -6826,6 +7055,13 @@
    ]
   },
   {
+   "id": "2a59c179ef",
+   "text": "Clap where there is a filled mark: beats 1, 5 and 13. Leave out 9.",
+   "at": [
+    "studios/rhythm-tintal:12 tapping(ask)"
+   ]
+  },
+  {
    "id": "2a5ad7df4e",
    "text": "A dry sequenced bass, the same length every time.",
    "at": [
@@ -7023,6 +7259,13 @@
    ]
   },
   {
+   "id": "2b9164c655",
+   "text": "Tap with the sticks: three strokes, then two.",
+   "at": [
+    "studios/rhythm-clave:12 tapping(ask)"
+   ]
+  },
+  {
    "id": "2b93692d75",
    "text": "Sample and hold catches noise at a steady rate. Each step is a new random cutoff: the sound of a lab in 1970.",
    "at": [
@@ -7163,6 +7406,13 @@
    ]
   },
   {
+   "id": "2c8f94d3d7",
+   "text": "Write it",
+   "at": [
+    "studios/rhythm-clave:13 placing(goal)"
+   ]
+  },
+  {
    "id": "2c8fbcbf55",
    "text": "One knob controls the bands at 63 and 125 Hz. Which sounds lose their weight?",
    "at": [
@@ -7192,6 +7442,13 @@
     "loss/film:10 map:tip"
    ],
    "max": 80
+  },
+  {
+   "id": "2cc148529c",
+   "text": "Add your usul to your song.",
+   "at": [
+    "studios/rhythm-usul:19 keeping(ask)"
+   ]
   },
   {
    "id": "2cd478c99e",
@@ -7594,6 +7851,13 @@
    ]
   },
   {
+   "id": "2f19e6e8f8",
+   "text": "Players fill the space between the strokes. The düm stays where it is.",
+   "at": [
+    "studios/rhythm-usul:18 making(recap)"
+   ]
+  },
+  {
    "id": "2f19fe90f2",
    "text": "Move the glowing amber orb right to open the filter above 75%",
    "at": [
@@ -7677,6 +7941,13 @@
    "text": "Jet travel and register",
    "at": [
     "libraries/gm-bank-ext:198 control(tip)"
+   ]
+  },
+  {
+   "id": "2f944f5d5b",
+   "text": "The sticks are gone. Put them on 1, 4, 7, 11 and 13.",
+   "at": [
+    "studios/rhythm-clave:13 placing(ask)"
    ]
   },
   {
@@ -7850,6 +8121,13 @@
    ]
   },
   {
+   "id": "30157447ce",
+   "text": "DUM",
+   "at": [
+    "studios/rhythm-usul:13 twohands(right)"
+   ]
+  },
+  {
    "id": "30188a1b76",
    "text": "Tape Loop",
    "at": [
@@ -7924,6 +8202,13 @@
    ]
   },
   {
+   "id": "30c2af8e09",
+   "text": "Any order of twos and threes will do, as long as it comes round the same.",
+   "at": [
+    "studios/rhythm-aksak:18 making(recap)"
+   ]
+  },
+  {
    "id": "30d5c0299f",
    "text": "Arpeggio",
    "at": [
@@ -7958,6 +8243,14 @@
    "at": [
     "libraries/west:126 @module about"
    ]
+  },
+  {
+   "id": "310485fbee",
+   "text": "Find the beat, find the one, and clap where a rock band claps",
+   "at": [
+    "studios/rhythm-pulse:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "310936de93",
@@ -8117,6 +8410,20 @@
    "text": "NEW RIVER: ",
    "at": [
     "songs/new-river:281 say"
+   ]
+  },
+  {
+   "id": "3211b0ecb2",
+   "text": "Quick, quick, slow",
+   "at": [
+    "studios/rhythm-aksak:11 tapping(goal)"
+   ]
+  },
+  {
+   "id": "32121d2d00",
+   "text": "Now tap only once a round, where the hand on the ring is at the top.",
+   "at": [
+    "studios/rhythm-pulse:12 tapping(ask)"
    ]
   },
   {
@@ -8426,6 +8733,13 @@
    ]
   },
   {
+   "id": "3398b04f17",
+   "text": "Choose Daychovo: 2, 2, 2 and 3.",
+   "at": [
+    "studios/rhythm-aksak:14 changing(ask)"
+   ]
+  },
+  {
    "id": "33a4af0c5d",
    "text": "Every kick",
    "at": [
@@ -8481,6 +8795,13 @@
    "text": "Keys changes chord every bar. Hum the bass through C, Am, F and G. Notice when it moves.",
    "at": [
     "courses/bass:36 card(text)"
+   ]
+  },
+  {
+   "id": "33f40364a4",
+   "text": "The smaller the gong, the more often it plays. This layering is what writers call colotomic structure.",
+   "at": [
+    "studios/rhythm-colotomy:14 tapping(recap)"
    ]
   },
   {
@@ -9045,6 +9366,13 @@
    "max": 40
   },
   {
+   "id": "371528d290",
+   "text": "Long and short are the same here: one to one.",
+   "at": [
+    "studios/rhythm-swing:11 tapping(recap)"
+   ]
+  },
+  {
    "id": "3719c43833",
    "text": "Paidushko: a dance of 5 quick counts, 2 + 3.",
    "at": [
@@ -9476,6 +9804,13 @@
    ]
   },
   {
+   "id": "398d1b7493",
+   "text": "Written out like that, the long step is the gap you hear.",
+   "at": [
+    "studios/rhythm-aksak:17 placing(recap)"
+   ]
+  },
+  {
    "id": "39965d325e",
    "text": "Electro",
    "at": [
@@ -9643,6 +9978,13 @@
    "at": [
     "libraries/classics:110 fail",
     "libraries/parts:473 fail"
+   ]
+  },
+  {
+   "id": "3a64ba3eac",
+   "text": "Tek is the left hand.",
+   "at": [
+    "studios/rhythm-usul:12 tapping(recap)"
    ]
   },
   {
@@ -10074,6 +10416,13 @@
    ]
   },
   {
+   "id": "3d246d3a34",
+   "text": "In the drum editor each row can have a length of its own. That is all it takes.",
+   "at": [
+    "studios/rhythm-polymetre:17 keeping(recap)"
+   ]
+  },
+  {
    "id": "3d36a10214",
    "text": "Slendro, pathet manyura",
    "at": [
@@ -10108,6 +10457,13 @@
    "text": "Accent alternate loops",
    "at": [
     "panels/accent:32 loopbutton(label)"
+   ]
+  },
+  {
+   "id": "3d6809e2a9",
+   "text": "Change three hits of the ride or the hat.",
+   "at": [
+    "studios/rhythm-swing:18 making(ask)"
    ]
   },
   {
@@ -10156,6 +10512,13 @@
    "max": 180
   },
   {
+   "id": "3dc314a96a",
+   "text": "TAK",
+   "at": [
+    "studios/rhythm-usul:13 twohands(left)"
+   ]
+  },
+  {
    "id": "3dcf0c0368",
    "text": "Short orchestral pluck, woody modal thump.",
    "at": [
@@ -10185,6 +10548,13 @@
    ]
   },
   {
+   "id": "3e17806eca",
+   "text": "Add or take out three light strokes.",
+   "at": [
+    "studios/rhythm-usul:18 making(ask)"
+   ]
+  },
+  {
    "id": "3e1b440107",
    "text": "Cross over",
    "at": [
@@ -10196,6 +10566,13 @@
    "text": "A recorded string section with a slow bow.",
    "at": [
     "presets/strings:216 map:about"
+   ]
+  },
+  {
+   "id": "3e5a5abe57",
+   "text": "Swing is a length: how long the first half of the beat is, against the second.",
+   "at": [
+    "studios/rhythm-swing:19 keeping(recap)"
    ]
   },
   {
@@ -10256,6 +10633,13 @@
    ]
   },
   {
+   "id": "3eaa9c2cae",
+   "text": "Hang the kempul",
+   "at": [
+    "studios/rhythm-colotomy:15 placing(goal)"
+   ]
+  },
+  {
    "id": "3eb645c4e1",
    "text": "Patch a cable from 257 PROCESSOR OUT 1 to 292 GATES 1 CV 2. A bass joins under the tune.",
    "at": [
@@ -10302,6 +10686,13 @@
    "text": "Recorded congas, bongos and small percussion.",
    "at": [
     "presets/percussion:17 map:about"
+   ]
+  },
+  {
+   "id": "3f3e147df6",
+   "text": "The kenong",
+   "at": [
+    "studios/rhythm-colotomy:12 tapping(goal)"
    ]
   },
   {
@@ -10740,6 +11131,7 @@
    "id": "41ae68d8bf",
    "text": "Four against three",
    "at": [
+    "studios/rhythm-three-two:15 changing(goal)",
     "theory/four-against-three:1 @title"
    ],
    "max": 40
@@ -11019,6 +11411,13 @@
    ]
   },
   {
+   "id": "4360e49e5f",
+   "text": "Two even strokes in the same time.",
+   "at": [
+    "studios/rhythm-three-two:12 tapping(recap)"
+   ]
+  },
+  {
    "id": "43784f7ae8",
    "text": "DNB RIG: ",
    "at": [
@@ -11273,6 +11672,15 @@
    ]
   },
   {
+   "id": "44db444f69",
+   "text": "Two metres at once",
+   "at": [
+    "studios/rhythm-polymetre:1 @title",
+    "studios/rhythm-polymetre:9 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "44e64c406c",
    "text": "A voice squeezed through a speech coder, buzzing.",
    "at": [
@@ -11493,6 +11901,13 @@
    ]
   },
   {
+   "id": "464b8fdf76",
+   "text": "Three, two, two, three. An instrumental form called samai is built on it.",
+   "at": [
+    "studios/rhythm-iqa:16 changing(recap)"
+   ]
+  },
+  {
    "id": "466b45f9a7",
    "text": "Repeats each note, quieter each time.",
    "at": [
@@ -11626,6 +12041,13 @@
    ]
   },
   {
+   "id": "46daf50476",
+   "text": "Go back to the two lines. Change two hits.",
+   "at": [
+    "studios/rhythm-polymetre:16 making(ask)"
+   ]
+  },
+  {
    "id": "46e800e239",
    "text": "A stab above",
    "at": [
@@ -11644,6 +12066,13 @@
    "text": "QUINTET",
    "at": [
     "libraries/classics:51 classic(title)"
+   ]
+  },
+  {
+   "id": "471c99a018",
+   "text": "Five of the seven strokes are left. Rumba in Cuba has close relatives of this line.",
+   "at": [
+    "studios/rhythm-bell:15 changing(recap)"
    ]
   },
   {
@@ -11680,6 +12109,20 @@
    "text": "Follow the low D. The left hand leaves beat two empty, then answers on beat three.",
    "at": [
     "repertoire/mazurka:8 map:listen"
+   ]
+  },
+  {
+   "id": "477a1d568b",
+   "text": "Move the hat late as well.",
+   "at": [
+    "studios/rhythm-late:16 lagging(ask)"
+   ]
+  },
+  {
+   "id": "477e6709b6",
+   "text": "If you lose it, listen for the low drum in the middle: that is the long step.",
+   "at": [
+    "studios/rhythm-aksak:16 tapping(recap)"
    ]
   },
   {
@@ -11785,6 +12228,13 @@
     "wipes/07-box-in:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "4830018b3e",
+   "text": "Two hands",
+   "at": [
+    "studios/rhythm-usul:13 twohands(goal)"
+   ]
   },
   {
    "id": "483c6cb4e0",
@@ -11928,6 +12378,13 @@
     "racks/sb-ondes:6 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "4907cb2620",
+   "text": "A timeline: a short line that never changes, and that everyone else is measured by.",
+   "at": [
+    "studios/rhythm-bell:17 keeping(recap)"
+   ]
   },
   {
    "id": "490aaf5011",
@@ -12497,6 +12954,13 @@
    ]
   },
   {
+   "id": "4cc576129e",
+   "text": "The second half of each beat now comes a little late. You may feel it before you can say what changed.",
+   "at": [
+    "studios/rhythm-swing:12 swinging(recap)"
+   ]
+  },
+  {
    "id": "4cca6fa7f6",
    "text": "Mellotron M400",
    "at": [
@@ -12732,6 +13196,13 @@
    "max": 180
   },
   {
+   "id": "4e95590af0",
+   "text": "Follow it",
+   "at": [
+    "studios/rhythm-usul:17 tapping(goal)"
+   ]
+  },
+  {
    "id": "4e9f7d3589",
    "text": "Turn BREATH decay up so every sung phrase carries smoothly forward.",
    "at": [
@@ -12791,6 +13262,13 @@
    ]
   },
   {
+   "id": "4edb916f02",
+   "text": "The same pulse in fours. Tap its loud first note.",
+   "at": [
+    "studios/rhythm-polymetre:12 tapping(ask)"
+   ]
+  },
+  {
    "id": "4ee57896be",
    "text": "Turn CUTOFF down under a third. The churn stays and the fizz goes.",
    "at": [
@@ -12817,6 +13295,13 @@
    "text": "A BELL FROM TWO WAVES",
    "at": [
     "lessons/bell:9 lesson(title)"
+   ]
+  },
+  {
+   "id": "4f3306aa60",
+   "text": "This is son clave, three side first. Musicians call it 3-2.",
+   "at": [
+    "studios/rhythm-clave:13 placing(recap)"
    ]
   },
   {
@@ -12969,6 +13454,13 @@
    ]
   },
   {
+   "id": "4fe8a026dd",
+   "text": "Another form",
+   "at": [
+    "studios/rhythm-colotomy:16 changing(goal)"
+   ]
+  },
+  {
    "id": "4fef6e9c87",
    "text": "Knobs: FREQUENCY, WIDTH, DRIFT (cents: how far each oscillator of the bank wanders, each its own way; 0 none,",
    "at": [
@@ -13068,6 +13560,20 @@
    "text": "the drift; CV 1 to 4 move a copy each. COPIES is the four without the wave that went in.",
    "at": [
     "libraries/euro-sound:412 @module about"
+   ]
+  },
+  {
+   "id": "506b5ee2fe",
+   "text": "Six places in the round now have a stroke, where three against two had four.",
+   "at": [
+    "studios/rhythm-three-two:15 changing(recap)"
+   ]
+  },
+  {
+   "id": "506ef726a5",
+   "text": "Tap on 1, 5 and 9: three slow beats in the same round.",
+   "at": [
+    "studios/rhythm-bell:13 tapping(ask)"
    ]
   },
   {
@@ -13328,6 +13834,13 @@
    ]
   },
   {
+   "id": "51d4e46235",
+   "text": "Tap the start of each part.",
+   "at": [
+    "studios/rhythm-usul:17 tapping(ask)"
+   ]
+  },
+  {
    "id": "51d9e413ab",
    "text": "Dark and hollow, with a breath of air on top.",
    "at": [
@@ -13426,6 +13939,13 @@
    "text": "Rolling, half-time, rolling: the switch makes the return hit twice as hard.",
    "at": [
     "studios/drum-and-bass:192 step(recap)"
+   ]
+  },
+  {
+   "id": "5256063849",
+   "text": "Change four hits of the drum.",
+   "at": [
+    "studios/rhythm-bell:16 making(ask)"
    ]
   },
   {
@@ -13547,6 +14067,13 @@
    "max": 40
   },
   {
+   "id": "52fd80c2b5",
+   "text": "Your own ride",
+   "at": [
+    "studios/rhythm-swing:18 making(goal)"
+   ]
+  },
+  {
    "id": "5301648dcf",
    "text": "Edit",
    "at": [
@@ -13600,6 +14127,14 @@
    "max": 40
   },
   {
+   "id": "535bb8d429",
+   "text": "Nine",
+   "at": [
+    "studios/rhythm-aksak:14 changing(goal)",
+    "studios/rhythm-usul:16 changing(goal)"
+   ]
+  },
+  {
    "id": "535da180bd",
    "text": "Light hammers on steel courses.",
    "at": [
@@ -13651,6 +14186,13 @@
    "text": "Give the kick a backbeat",
    "at": [
     "tutorials/bigger:40 map:goal"
+   ]
+  },
+  {
+   "id": "539e3c0fd5",
+   "text": "Choose Baladi. Listen to the start.",
+   "at": [
+    "studios/rhythm-iqa:13 changing(ask)"
    ]
   },
   {
@@ -13759,6 +14301,13 @@
    ]
   },
   {
+   "id": "54135155f8",
+   "text": "Make it yours",
+   "at": [
+    "studios/rhythm-pulse:16 making(goal)"
+   ]
+  },
+  {
    "id": "5415de3c19",
    "text": "WEST CABINET BELL: ",
    "at": [
@@ -13779,6 +14328,13 @@
     "studios/melody:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "544f3147f9",
+   "text": "Scholars borrow a Turkish word for this, aksak, limping. To those who dance it, it does not limp at all.",
+   "at": [
+    "studios/rhythm-aksak:19 keeping(recap)"
+   ]
   },
   {
    "id": "544f84e56b",
@@ -13807,6 +14363,13 @@
    "text": "Where it is plucked, near the bridge or toward the middle",
    "at": [
     "instruments/plucked-string:11 control(tip)"
+   ]
+  },
+  {
+   "id": "547a42236d",
+   "text": "A lazy snare",
+   "at": [
+    "studios/rhythm-late:12 lagging(goal)"
    ]
   },
   {
@@ -13905,6 +14468,13 @@
     "effects/one-cell:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "551b5aa2a6",
+   "text": "Lean",
+   "at": [
+    "studios/rhythm-swing:12 swinging(goal)"
+   ]
   },
   {
    "id": "551f249580",
@@ -14017,6 +14587,13 @@
    "text": "ACID LINE",
    "at": [
     "studios/acid-line:7 map:title"
+   ]
+  },
+  {
+   "id": "55c9e33119",
+   "text": "Keep the great gong at the end, and it still closes.",
+   "at": [
+    "studios/rhythm-colotomy:18 making(recap)"
    ]
   },
   {
@@ -14314,6 +14891,13 @@
    ]
   },
   {
+   "id": "579c2dd1bd",
+   "text": "Add or take out three hits of the kick or the snare.",
+   "at": [
+    "studios/rhythm-pulse:16 making(ask)"
+   ]
+  },
+  {
    "id": "57abd54e8b",
    "text": "WEST 295 COMB",
    "at": [
@@ -14409,6 +14993,13 @@
     "clip-mangles/23-adjust:15 choice(label)"
    ],
    "max": 12
+  },
+  {
+   "id": "583821ba99",
+   "text": "Push it further, to more than 50 thousandths.",
+   "at": [
+    "studios/rhythm-late:13 lagging(ask)"
+   ]
   },
   {
    "id": "5838731177",
@@ -14857,6 +15448,13 @@
    ]
   },
   {
+   "id": "5ae6af3d54",
+   "text": "Three strokes push against the beat. Two strokes agree with it.",
+   "at": [
+    "studios/rhythm-clave:12 tapping(recap)"
+   ]
+  },
+  {
    "id": "5af5690cd7",
    "text": "Set Every to two beats. Raise Chaos and listen in stereo. The bands scatter, then meet in the centre every other beat.",
    "at": [
@@ -15042,6 +15640,13 @@
    ]
   },
   {
+   "id": "5ba50a7fda",
+   "text": "Now the kenong joins. Tap with it, four times a round.",
+   "at": [
+    "studios/rhythm-colotomy:12 tapping(ask)"
+   ]
+  },
+  {
    "id": "5bab887366",
    "text": "Deck A has a record on it. Press PLAY A.",
    "at": [
@@ -15096,6 +15701,21 @@
    "text": "Fall",
    "at": [
     "studios/west-200:20 sliderrange(label)"
+   ]
+  },
+  {
+   "id": "5c1e26c4d1",
+   "text": "Seven strokes on an iron bell that hold a drum ensemble together, among the Ewe and their neighbours",
+   "at": [
+    "studios/rhythm-bell:4 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "5c29ed493f",
+   "text": "One, two, three, round and round.",
+   "at": [
+    "studios/rhythm-polymetre:11 tapping(recap)"
    ]
   },
   {
@@ -15326,6 +15946,13 @@
     "racks/west-coast:8 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "5d6f9b6723",
+   "text": "Tap the beat. The dots show how early or late you are.",
+   "at": [
+    "studios/rhythm-late:11 tapping(ask)"
+   ]
   },
   {
    "id": "5d75428742",
@@ -15731,6 +16358,20 @@
    ]
   },
   {
+   "id": "5f717de86e",
+   "text": "Tap the hat",
+   "at": [
+    "studios/rhythm-swing:17 tapping(goal)"
+   ]
+  },
+  {
+   "id": "5f76764130",
+   "text": "Choose Jhaptal. Watch the four parts.",
+   "at": [
+    "studios/rhythm-tintal:16 changing(ask)"
+   ]
+  },
+  {
    "id": "5f866c82ad",
    "text": "Choose an insert on this track.",
    "at": [
@@ -16016,6 +16657,13 @@
    ]
   },
   {
+   "id": "613b4d43b1",
+   "text": "Nobody lands on the line. Most people tap a little early and do not know it.",
+   "at": [
+    "studios/rhythm-late:11 tapping(recap)"
+   ]
+  },
+  {
    "id": "616595fd13",
    "text": "WEST COAST: ",
    "at": [
@@ -16276,6 +16924,13 @@
    ]
   },
   {
+   "id": "62bc3240b1",
+   "text": "In threes",
+   "at": [
+    "studios/rhythm-swing:15 changing(goal)"
+   ]
+  },
+  {
    "id": "62c2226fab",
    "text": "Tie Repeats",
    "at": [
@@ -16426,6 +17081,13 @@
    "text": "Hear how a single snare on beat three makes the pulse feel slower.",
    "at": [
     "courses/drums:117 card(text)"
+   ]
+  },
+  {
+   "id": "63abb5650f",
+   "text": "Seven",
+   "at": [
+    "studios/rhythm-usul:15 changing(goal)"
    ]
   },
   {
@@ -16739,6 +17401,13 @@
    ]
   },
   {
+   "id": "654f29034d",
+   "text": "Beat it: right hand on düm, left hand on tek.",
+   "at": [
+    "studios/rhythm-usul:13 twohands(ask)"
+   ]
+  },
+  {
    "id": "6556d01f2f",
    "text": "Drums made from a chip's noise and falling pulses, with some samples.",
    "at": [
@@ -16835,8 +17504,11 @@
    "at": [
     "pictures/pendulum:9 slider(label)",
     "studios/acid:20 timebar(label)",
-    "studios/pulse:18 timebar(label)"
-   ]
+    "studios/pulse:18 timebar(label)",
+    "studios/rhythm-swing:1 @title",
+    "studios/rhythm-swing:9 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "65def52096",
@@ -16845,6 +17517,13 @@
     "instruments/sub-organ-brass:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "65eb5a4b23",
+   "text": "Land on sam",
+   "at": [
+    "studios/rhythm-tintal:14 tapping(goal)"
+   ]
   },
   {
    "id": "66015c0c64",
@@ -17043,6 +17722,13 @@
    "max": 180
   },
   {
+   "id": "670db51a0d",
+   "text": "Put it on beats 1 to 9 and 14 to 16. Leave out 10 to 13.",
+   "at": [
+    "studios/rhythm-tintal:15 placing(ask)"
+   ]
+  },
+  {
    "id": "670fa1b709",
    "text": "INVERSIONS",
    "at": [
@@ -17083,6 +17769,13 @@
    "text": "A small amplifier with no break-up.",
    "at": [
     "presets/inserts:363 map:about"
+   ]
+  },
+  {
+   "id": "6741bab48a",
+   "text": "Add your tintal to your song.",
+   "at": [
+    "studios/rhythm-tintal:19 keeping(ask)"
    ]
   },
   {
@@ -17217,6 +17910,14 @@
    "text": "Cold and slow, with a dark crack travelling through it.",
    "at": [
     "racks/orrery-glacier:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "682d6f840a",
+   "text": "Even eights: a cycle of 8 pulses, 2 + 2 + 2 + 2, with nothing late.",
+   "at": [
+    "theory/even-eights:2 @about"
    ],
    "max": 180
   },
@@ -17396,6 +18097,13 @@
     "instruments/gm-drums:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "693668a255",
+   "text": "The clave and the beat meet only sometimes. That pull is the point.",
+   "at": [
+    "studios/rhythm-clave:11 tapping(recap)"
+   ]
   },
   {
    "id": "694179f72f",
@@ -17690,6 +18398,13 @@
     "racks/west-suitcase-bongos:7 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "6aae65fed3",
+   "text": "Change three hits.",
+   "at": [
+    "studios/rhythm-aksak:18 making(ask)"
+   ]
   },
   {
    "id": "6abc3d2483",
@@ -18055,6 +18770,13 @@
    ]
   },
   {
+   "id": "6c5203f5f3",
+   "text": "Bring it back under 60%.",
+   "at": [
+    "studios/rhythm-swing:14 swinging(ask)"
+   ]
+  },
+  {
    "id": "6c56476dea",
    "text": "Shimmering aluminum bars, soft FM chime.",
    "at": [
@@ -18351,6 +19073,13 @@
    "max": 180
   },
   {
+   "id": "6e31ef7dac",
+   "text": "Change three hits of the kick or the snare.",
+   "at": [
+    "studios/rhythm-late:17 making(ask)"
+   ]
+  },
+  {
    "id": "6e3ba229dd",
    "text": "COUNTERPOINT",
    "at": [
@@ -18373,6 +19102,13 @@
    ]
   },
   {
+   "id": "6e5f4fb4ce",
+   "text": "Hear the empty part",
+   "at": [
+    "studios/rhythm-tintal:13 tapping(goal)"
+   ]
+  },
+  {
    "id": "6e7cd458c3",
    "text": "Press COPY 1-4 TO 5-8. Then change bar 4 so that it ends away from home.",
    "at": [
@@ -18384,6 +19120,13 @@
    "text": "The 158 dual sine and sawtooth oscillator. Each is at its FREQ times the plate that is touched. WAVE turns",
    "at": [
     "libraries/hundred:105 @module about"
+   ]
+  },
+  {
+   "id": "6e8077a3bb",
+   "text": "Choose Late beat. The snare is late and the kick is early.",
+   "at": [
+    "studios/rhythm-late:15 changing(ask)"
    ]
   },
   {
@@ -18428,6 +19171,14 @@
    "at": [
     "libraries/euro-units:63 @module about"
    ]
+  },
+  {
+   "id": "6ec0909f44",
+   "text": "The cycles of Turkish music, beaten with two hands on the knees",
+   "at": [
+    "studios/rhythm-usul:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "6ec830eb1d",
@@ -18504,6 +19255,13 @@
    "max": 40
   },
   {
+   "id": "6f435a954f",
+   "text": "The place that feels like the start is called the one. Players all over the world aim at it.",
+   "at": [
+    "studios/rhythm-pulse:12 tapping(recap)"
+   ]
+  },
+  {
    "id": "6f54977938",
    "text": "Wavefolder",
    "at": [
@@ -18518,6 +19276,13 @@
     "libraries/euro-models:34 att(label)",
     "libraries/euro-models:111 pot(label)",
     "libraries/euro-models:184 pot(label)"
+   ]
+  },
+  {
+   "id": "6f5828e307",
+   "text": "Long, long, short: the cymbal of a jazz band. The foot closes the hat on two and four.",
+   "at": [
+    "studios/rhythm-swing:16 changing(recap)"
    ]
   },
   {
@@ -18641,6 +19406,13 @@
    ]
   },
   {
+   "id": "6fd753dab1",
+   "text": "The same bell in threes",
+   "at": [
+    "studios/rhythm-bell:13 tapping(goal)"
+   ]
+  },
+  {
    "id": "6fdb92ef23",
    "text": "Quintet Haze",
    "at": [
@@ -18683,6 +19455,13 @@
     "wipes/141-cloud:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "700fa9a745",
+   "text": "Tap with the bell: seven strokes in a round of twelve.",
+   "at": [
+    "studios/rhythm-bell:11 tapping(ask)"
+   ]
   },
   {
    "id": "7011b1a621",
@@ -18780,6 +19559,13 @@
    "max": 180
   },
   {
+   "id": "70d72f2dd9",
+   "text": "The high stroke is tek. Tap with it.",
+   "at": [
+    "studios/rhythm-usul:12 tapping(ask)"
+   ]
+  },
+  {
    "id": "70e63f809c",
    "text": "octaves, PWM its pulse's width, SYNC starts it over.",
    "at": [
@@ -18808,6 +19594,13 @@
     "pictures/marble:78 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "70f4054179",
+   "text": "Jazz listeners click their fingers here, not on one and three.",
+   "at": [
+    "studios/rhythm-swing:17 tapping(recap)"
+   ]
   },
   {
    "id": "70f8bb9a8a",
@@ -18919,6 +19712,13 @@
    ]
   },
   {
+   "id": "717c7bcc61",
+   "text": "Choose Aksak: 2, 2, 2, 3.",
+   "at": [
+    "studios/rhythm-usul:16 changing(ask)"
+   ]
+  },
+  {
    "id": "718a7e8a58",
    "text": "Body",
    "at": [
@@ -18995,6 +19795,14 @@
    "text": "Subtract the angle from 255 and the clock runs backwards.",
    "at": [
     "wipes/12-anticlock:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "71d4dd1330",
+   "text": "A line of three and a line of four that start together and drift",
+   "at": [
+    "studios/rhythm-polymetre:4 @about"
    ],
    "max": 180
   },
@@ -19209,6 +20017,13 @@
    ]
   },
   {
+   "id": "730559b00e",
+   "text": "Five steps, the third one long.",
+   "at": [
+    "studios/rhythm-aksak:15 changing(recap)"
+   ]
+  },
+  {
    "id": "7305a10835",
    "text": "A double reed on a long cone.",
    "at": [
@@ -19237,12 +20052,33 @@
    ]
   },
   {
+   "id": "7339cdb44f",
+   "text": "Fill it in",
+   "at": [
+    "studios/rhythm-usul:18 making(goal)"
+   ]
+  },
+  {
    "id": "733d7f7171",
    "text": "An electric piano by lamplight: play harder for the bark. The wheel speeds the tremolo.",
    "at": [
     "racks/orrery-parlor:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "737188587f",
+   "text": "Find the one",
+   "at": [
+    "studios/rhythm-pulse:12 tapping(goal)"
+   ]
+  },
+  {
+   "id": "73761d6fa5",
+   "text": "Players call these fillings, and no two players fill alike. The dums and the main taks stay.",
+   "at": [
+    "studios/rhythm-iqa:17 making(recap)"
+   ]
   },
   {
    "id": "737f29e4fc",
@@ -19443,6 +20279,14 @@
    "at": [
     "libraries/hundred:185 @module about"
    ]
+  },
+  {
+   "id": "74c744dc8e",
+   "text": "One hand in threes and one in twos, until they turn into one rhythm",
+   "at": [
+    "studios/rhythm-three-two:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "74c74d23ed",
@@ -19692,6 +20536,13 @@
    "text": "Make room for a radio announcement at the end of a phrase. Stop playback to bring the sound back.",
    "at": [
     "effects/sponsor-duck:6 about"
+   ]
+  },
+  {
+   "id": "760b1ff22a",
+   "text": "Add three light strokes in the gaps.",
+   "at": [
+    "studios/rhythm-iqa:17 making(ask)"
    ]
   },
   {
@@ -19991,6 +20842,13 @@
    "text": "A rim pattern over a soft two-beat bass at 128.",
    "at": [
     "presets/grooves:147 map:about"
+   ]
+  },
+  {
+   "id": "7840830276",
+   "text": "Choose Rumba clave. Listen to the third stroke.",
+   "at": [
+    "studios/rhythm-clave:15 changing(ask)"
    ]
   },
   {
@@ -20496,6 +21354,21 @@
    ]
   },
   {
+   "id": "7b16133961",
+   "text": "Beats of two lengths, as Bulgarian and Macedonian dancers step them",
+   "at": [
+    "studios/rhythm-aksak:4 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "7b51b3af67",
+   "text": "The cymbal cuts each beat in two equal halves. Tap the beat.",
+   "at": [
+    "studios/rhythm-swing:11 tapping(ask)"
+   ]
+  },
+  {
    "id": "7b62290a08",
    "text": "Anchihoye",
    "at": [
@@ -20545,6 +21418,15 @@
    "text": "Universal Trained Instrument (ML GM-128)",
    "at": [
     "instruments/universal-gm:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "7bc1096c35",
+   "text": "Usul",
+   "at": [
+    "studios/rhythm-usul:1 @title",
+    "studios/rhythm-usul:9 map:title"
    ],
    "max": 40
   },
@@ -20632,6 +21514,13 @@
    "text": "Your depth",
    "at": [
     "lessons/tremolo:29 step(title)"
+   ]
+  },
+  {
+   "id": "7c6c6a429e",
+   "text": "Two even counts in one round: a cross-rhythm. Much music of West and Central Africa, and of the Caribbean, is built on this one.",
+   "at": [
+    "studios/rhythm-three-two:18 keeping(recap)"
    ]
   },
   {
@@ -20762,6 +21651,13 @@
    "max": 40
   },
   {
+   "id": "7d508ef152",
+   "text": "The plain strokes are the theka. A tabla player leaves it and always knows where it is.",
+   "at": [
+    "studios/rhythm-tintal:18 making(recap)"
+   ]
+  },
+  {
    "id": "7d61609f0d",
    "text": "Three altos in harmony; type the words.",
    "at": [
@@ -20854,11 +21750,25 @@
    ]
   },
   {
+   "id": "7dbe97ebe7",
+   "text": "Add your dance to your song.",
+   "at": [
+    "studios/rhythm-aksak:19 keeping(ask)"
+   ]
+  },
+  {
    "id": "7dc3bc42a7",
    "text": "CV ",
    "at": [
     "libraries/euro-sound:277 normal(label)",
     "libraries/euro-sound:386 normal(label)"
+   ]
+  },
+  {
+   "id": "7dcdf7e770",
+   "text": "Düm tek, tek, düm, tek. That is düyek, in eight.",
+   "at": [
+    "studios/rhythm-usul:13 twohands(recap)"
    ]
   },
   {
@@ -21146,6 +22056,13 @@
    ]
   },
   {
+   "id": "7feb0d763c",
+   "text": "Time here is a circle within a circle, and each gong keeps one of them.",
+   "at": [
+    "studios/rhythm-colotomy:19 keeping(recap)"
+   ]
+  },
+  {
    "id": "7fecdbe731",
    "text": "Lush vocal choir, Singer's Formant ring.",
    "at": [
@@ -21246,6 +22163,13 @@
    "text": "A recorded FM electric piano, glassy.",
    "at": [
     "presets/keys:136 map:about"
+   ]
+  },
+  {
+   "id": "80a6ac7731",
+   "text": "One more quick step before the slow one.",
+   "at": [
+    "studios/rhythm-aksak:14 changing(recap)"
    ]
   },
   {
@@ -21388,6 +22312,13 @@
    ]
   },
   {
+   "id": "81df4bc876",
+   "text": "Heavier",
+   "at": [
+    "studios/rhythm-iqa:13 changing(goal)"
+   ]
+  },
+  {
    "id": "81ed09616c",
    "text": "How many eighth notes fit in a bar if you tap the three big pulses?",
    "at": [
@@ -21399,6 +22330,13 @@
    "text": "Hear the chords",
    "at": [
     "libraries/genre-ears:75 let goal"
+   ]
+  },
+  {
+   "id": "81f5995a92",
+   "text": "A line of four",
+   "at": [
+    "studios/rhythm-polymetre:12 tapping(goal)"
    ]
   },
   {
@@ -21579,6 +22517,8 @@
    "text": "Three against two",
    "at": [
     "lessons/three:4 @title",
+    "studios/rhythm-three-two:1 @title",
+    "studios/rhythm-three-two:9 map:title",
     "theory/three-against-two:1 @title"
    ],
    "max": 40
@@ -21705,6 +22645,13 @@
    "max": 180
   },
   {
+   "id": "83967d40b7",
+   "text": "Sixteen beats in four parts of four. Each beat is a matra, and each part a vibhag.",
+   "at": [
+    "studios/rhythm-tintal:11 tapping(recap)"
+   ]
+  },
+  {
    "id": "83998604e5",
    "text": "Formant choir tract, shimmering cloud tail.",
    "at": [
@@ -21739,6 +22686,13 @@
    "text": "A brass tangent pressed on a string.",
    "at": [
     "presets/kinds:444 map:about"
+   ]
+  },
+  {
+   "id": "83e4672470",
+   "text": "Tak, tak, and a tak near the end. They fall around the beat, not on it.",
+   "at": [
+    "studios/rhythm-iqa:12 tapping(recap)"
    ]
   },
   {
@@ -21806,6 +22760,20 @@
     "racks/west-200:11 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "8435c3ecc1",
+   "text": "Düm is the right hand, on the right knee. A student learns an usul with the hands before playing a note.",
+   "at": [
+    "studios/rhythm-usul:11 tapping(recap)"
+   ]
+  },
+  {
+   "id": "8441cc0bcd",
+   "text": "Raise the tempo over 180. Try to feel each beat.",
+   "at": [
+    "studios/rhythm-pulse:13 speeding(ask)"
+   ]
   },
   {
    "id": "846b559f0c",
@@ -21916,6 +22884,13 @@
    ]
   },
   {
+   "id": "8514dbbf2d",
+   "text": "Put a drum around it. Change four hits of the beat.",
+   "at": [
+    "studios/rhythm-clave:16 making(ask)"
+   ]
+  },
+  {
    "id": "8528e49f37",
    "text": "Two oscillators made a bell by the frequency shifter.",
    "at": [
@@ -21996,6 +22971,13 @@
    "text": "Four short nylon strings on a small box.",
    "at": [
     "presets/guitar:425 map:about"
+   ]
+  },
+  {
+   "id": "857e215115",
+   "text": "That is lancaran, whole.",
+   "at": [
+    "studios/rhythm-colotomy:15 placing(recap)"
    ]
   },
   {
@@ -22092,6 +23074,13 @@
    "text": "In bar 3 keep the motif's rhythm with new notes, or its notes in a new rhythm.",
    "at": [
     "studios/melody:23 tunestep(ask)"
+   ]
+  },
+  {
+   "id": "861e3e0c47",
+   "text": "Hold the four",
+   "at": [
+    "studios/rhythm-polymetre:14 tapping(goal)"
    ]
   },
   {
@@ -22195,6 +23184,13 @@
    ]
   },
   {
+   "id": "86a2bdd7bf",
+   "text": "Many drummers sit between even and two to one. There is no right number: it moves with the tempo and the player.",
+   "at": [
+    "studios/rhythm-swing:14 swinging(recap)"
+   ]
+  },
+  {
    "id": "86ab0d5b0e",
    "text": "Devr-i Hindî: an usul of 7 beats.",
    "at": [
@@ -22214,6 +23210,13 @@
    "text": "Short pulses of vowel waves.",
    "at": [
     "presets/kinds:148 map:about"
+   ]
+  },
+  {
+   "id": "86ef2679f6",
+   "text": "Now the hat",
+   "at": [
+    "studios/rhythm-late:16 lagging(goal)"
    ]
   },
   {
@@ -22325,6 +23328,13 @@
    "text": "Channel",
    "at": [
     "pictures/tv-ident:11 field(label)"
+   ]
+  },
+  {
+   "id": "87c2819301",
+   "text": "The beat first",
+   "at": [
+    "studios/rhythm-clave:11 tapping(goal)"
    ]
   },
   {
@@ -22452,6 +23462,13 @@
     "theory/minor:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "8875dc5377",
+   "text": "There the round is one length and the pulses differ. Here the pulse was one and the rounds differed. The first is a polyrhythm, the second a polymetre.",
+   "at": [
+    "studios/rhythm-polymetre:15 tapping(recap)"
+   ]
   },
   {
    "id": "887e266564",
@@ -22629,6 +23646,13 @@
    ]
   },
   {
+   "id": "898b0316e7",
+   "text": "A pulse, a one, and hits that lean on both. Every rhythm here starts from that.",
+   "at": [
+    "studios/rhythm-pulse:17 keeping(recap)"
+   ]
+  },
+  {
    "id": "898cb31f4d",
    "text": "MATRIX 1033 DELAYED",
    "at": [
@@ -22640,6 +23664,13 @@
    "text": "Out: UP, DOWN, PRODUCT. Knobs: SHIFT (Hz).",
    "at": [
     "libraries/west200-shapers:104 @module about"
+   ]
+  },
+  {
+   "id": "89a96b151f",
+   "text": "The name means the Indian cycle. The usul is Turkish.",
+   "at": [
+    "studios/rhythm-usul:15 changing(recap)"
    ]
   },
   {
@@ -22970,6 +24001,13 @@
    "max": 40
   },
   {
+   "id": "8b41f7649d",
+   "text": "This is maqsum without its dums. Put them on 1, 2 and 5.",
+   "at": [
+    "studios/rhythm-iqa:14 placing(ask)"
+   ]
+  },
+  {
    "id": "8b451961b0",
    "text": "Orrery Monsoon",
    "at": [
@@ -23026,6 +24064,13 @@
     "studios/synth-drop-lab:11 map:title"
    ],
    "max": 40
+  },
+  {
+   "id": "8b870e7c83",
+   "text": "Seven beats",
+   "at": [
+    "studios/rhythm-tintal:17 changing(goal)"
+   ]
   },
   {
    "id": "8b97eafaa9",
@@ -23216,12 +24261,26 @@
    ]
   },
   {
+   "id": "8c81a5f6bf",
+   "text": "Aim at the gong",
+   "at": [
+    "studios/rhythm-colotomy:17 tapping(goal)"
+   ]
+  },
+  {
    "id": "8c8bf57a0e",
    "text": "A cloud of saws with colours turning slowly inside it.",
    "at": [
     "racks/orrery-nebula:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "8c90717c1a",
+   "text": "Too fast to walk to",
+   "at": [
+    "studios/rhythm-pulse:13 speeding(goal)"
+   ]
   },
   {
    "id": "8c91e46a62",
@@ -23366,6 +24425,13 @@
    ]
   },
   {
+   "id": "8d368804e5",
+   "text": "Three pulses, then again. Tap its loud first note.",
+   "at": [
+    "studios/rhythm-polymetre:11 tapping(ask)"
+   ]
+  },
+  {
    "id": "8d372d634c",
    "text": "Punchy swept saturated club kick.",
    "at": [
@@ -23392,6 +24458,13 @@
    "text": "Four sounds, each with a LEVEL and a PAN from left (-100) to right (100), as loud all the way across, and one MASTER.",
    "at": [
     "libraries/matrix-control:333 @module about"
+   ]
+  },
+  {
+   "id": "8d592d5226",
+   "text": "Change four strokes of any gong but the largest.",
+   "at": [
+    "studios/rhythm-colotomy:18 making(ask)"
    ]
   },
   {
@@ -23563,6 +24636,13 @@
    ]
   },
   {
+   "id": "8e68aa733d",
+   "text": "Four beats and three beats fit the same bell. In Ewe music both can be felt at once.",
+   "at": [
+    "studios/rhythm-bell:13 tapping(recap)"
+   ]
+  },
+  {
    "id": "8e745247f1",
    "text": "The low drawbars with a click at the front.",
    "at": [
@@ -23577,6 +24657,13 @@
    ]
   },
   {
+   "id": "8e8958209d",
+   "text": "The same loop, entered at its other half: 2-3. The band agrees on a side, and the clave does not turn round in the middle of a song.",
+   "at": [
+    "studios/rhythm-clave:14 turning(recap)"
+   ]
+  },
+  {
    "id": "8e9199b45d",
    "text": "A small high hand drum.",
    "at": [
@@ -23588,6 +24675,13 @@
    "text": "SNARE",
    "at": [
     "studios/ear:19 drumhit(label)"
+   ]
+  },
+  {
+   "id": "8e94723e64",
+   "text": "Only the largest gong sounds. Tap when you hear it.",
+   "at": [
+    "studios/rhythm-colotomy:11 tapping(ask)"
    ]
   },
   {
@@ -23731,6 +24825,13 @@
    "max": 180
   },
   {
+   "id": "8f65273a11",
+   "text": "Choose Kopanitsa. The slow step is in the middle: 2, 2, 3, 2, 2.",
+   "at": [
+    "studios/rhythm-aksak:15 changing(ask)"
+   ]
+  },
+  {
    "id": "8f72bee22b",
    "text": "Patch LFO TRI into OSC 1 PITCH for an expressive vibrato on held tones.",
    "at": [
@@ -23758,6 +24859,13 @@
     "effects/noise-gate:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "8f8fa370b7",
+   "text": "The bell stays as it is. In an ensemble the lead drum has all the freedom, and the bell has none.",
+   "at": [
+    "studios/rhythm-bell:16 making(recap)"
+   ]
   },
   {
    "id": "8f93e6a228",
@@ -23810,6 +24918,13 @@
    ]
   },
   {
+   "id": "8fffb116af",
+   "text": "Sam is the first beat, and the last: a phrase is not over until it lands there.",
+   "at": [
+    "studios/rhythm-tintal:14 tapping(recap)"
+   ]
+  },
+  {
    "id": "900c5e8a8f",
    "text": "A brass player's lips, blown open. TUNE sits them on a partial of what they are joined to.",
    "at": [
@@ -23829,6 +24944,14 @@
    "at": [
     "libraries/euro-models:90 @module"
    ]
+  },
+  {
+   "id": "9017d94eb2",
+   "text": "Move a snare by hundredths of a second, and hear a machine relax",
+   "at": [
+    "studios/rhythm-late:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "902aed92d7",
@@ -24156,6 +25279,13 @@
    ]
   },
   {
+   "id": "922edbe46a",
+   "text": "Answer the clave",
+   "at": [
+    "studios/rhythm-clave:16 making(goal)"
+   ]
+  },
+  {
    "id": "9230de27d4",
    "text": "Tap along with the lead. Press ANOTHER for a new song from the same rules, and tap again.",
    "at": [
@@ -24206,10 +25336,24 @@
    ]
   },
   {
+   "id": "927566a9fa",
+   "text": "Tap only on the gong.",
+   "at": [
+    "studios/rhythm-colotomy:17 tapping(ask)"
+   ]
+  },
+  {
    "id": "929b20abf1",
    "text": "SENS",
    "at": [
     "libraries/euro-cube:94 pot(label)"
+   ]
+  },
+  {
+   "id": "929e0def0b",
+   "text": "Too slow to dance to",
+   "at": [
+    "studios/rhythm-pulse:14 speeding(goal)"
    ]
   },
   {
@@ -24249,6 +25393,13 @@
     "studios/breaks-resample:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "92d15b75e3",
+   "text": "Three even steps and a longer one.",
+   "at": [
+    "studios/rhythm-usul:17 tapping(recap)"
+   ]
   },
   {
    "id": "92fde98f6e",
@@ -24572,6 +25723,13 @@
    ]
   },
   {
+   "id": "945c36597b",
+   "text": "That even tap is the beat. Nobody told you where it was: you heard it.",
+   "at": [
+    "studios/rhythm-pulse:11 tapping(recap)"
+   ]
+  },
+  {
    "id": "946189dae0",
    "text": "Now you can fill the gap with a lighter sound.",
    "at": [
@@ -24751,6 +25909,13 @@
    "max": 180
   },
   {
+   "id": "94a6ebd36f",
+   "text": "Each drum has a place of its own against the beat, and keeps it. That is what makes it a feel and not a mess.",
+   "at": [
+    "studios/rhythm-late:15 changing(recap)"
+   ]
+  },
+  {
    "id": "94a75171d7",
    "text": "The same throat, enormous and slow.",
    "at": [
@@ -24787,12 +25952,26 @@
    "max": 180
   },
   {
+   "id": "94f42f4306",
+   "text": "Tap with the hanging gong between them, the kempul.",
+   "at": [
+    "studios/rhythm-colotomy:13 tapping(ask)"
+   ]
+  },
+  {
    "id": "94f654e1d1",
    "text": "Surreal hybrid: through-zero FM metallic carrier coupled with a struck modal bar and wavefolder shimmer.",
    "at": [
     "instruments/bowed-fm-bell:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "95253203f7",
+   "text": "RIGHT",
+   "at": [
+    "studios/rhythm-three-two:14 twohands(right)"
+   ]
   },
   {
    "id": "952d66caa7",
@@ -24813,6 +25992,13 @@
    "text": "One key now plays a full chord.",
    "at": [
     "tutorials/bigger:51 map:recap"
+   ]
+  },
+  {
+   "id": "953104a20c",
+   "text": "Two kenong strokes now, not four, and only one kempul. The pattern of gongs is what names the form.",
+   "at": [
+    "studios/rhythm-colotomy:16 changing(recap)"
    ]
   },
   {
@@ -25043,6 +26229,13 @@
    ]
   },
   {
+   "id": "96626f9218",
+   "text": "Tap the start of each step.",
+   "at": [
+    "studios/rhythm-aksak:13 tapping(ask)"
+   ]
+  },
+  {
    "id": "9676fbe4ab",
    "text": "Turn the DETUNE knob up a little. Listen for a slow wobble between the two oscillators.",
    "at": [
@@ -25076,6 +26269,13 @@
    "text": "THE NOTES' LOUDNESS FILLED IN FROM ONE VALUE TO ANOTHER OVER SOME BARS",
    "at": [
     "mangles/swell:5 about"
+   ]
+  },
+  {
+   "id": "969e2cc476",
+   "text": "LEFT",
+   "at": [
+    "studios/rhythm-three-two:14 twohands(left)"
    ]
   },
   {
@@ -25125,6 +26325,13 @@
    "text": "A recorded guitar through a distorted amplifier.",
    "at": [
     "presets/guitar:201 map:about"
+   ]
+  },
+  {
+   "id": "96f47379d0",
+   "text": "Put it on 1 and 5.",
+   "at": [
+    "studios/rhythm-usul:14 placing(ask)"
    ]
   },
   {
@@ -25183,6 +26390,13 @@
    "max": 40
   },
   {
+   "id": "974b174477",
+   "text": "Long, long, short, long, long, long, short. Some call it the standard pattern, and it is the same shape as a major scale.",
+   "at": [
+    "studios/rhythm-bell:11 tapping(recap)"
+   ]
+  },
+  {
    "id": "975f697ec4",
    "text": "A two-step break and a long bass at 174.",
    "at": [
@@ -25194,6 +26408,13 @@
    "text": "Choose a key from C-1 to G9. Check ",
    "at": [
     "libraries/pitch:27 fail"
+   ]
+  },
+  {
+   "id": "978853789f",
+   "text": "Go back to Tintal, and change four strokes.",
+   "at": [
+    "studios/rhythm-tintal:18 making(ask)"
    ]
   },
   {
@@ -25907,6 +27128,13 @@
    "max": 40
   },
   {
+   "id": "9bc999a64c",
+   "text": "It is one rhythm now, not two: together, right, left, right.",
+   "at": [
+    "studios/rhythm-three-two:14 twohands(recap)"
+   ]
+  },
+  {
    "id": "9bd1c20d6b",
    "text": "Tizita: the scale of remembrance, named after its song.",
    "at": [
@@ -26054,10 +27282,24 @@
    ]
   },
   {
+   "id": "9cdcdb554e",
+   "text": "One stroke moved by one place, and it is another music.",
+   "at": [
+    "studios/rhythm-clave:15 changing(recap)"
+   ]
+  },
+  {
    "id": "9ce878f91e",
    "text": "The slide glides between joined notes, and the bend wheel is the slide.",
    "at": [
     "presets/brass:111 map:about"
+   ]
+  },
+  {
+   "id": "9cf79c1e00",
+   "text": "At 67% the first note is twice as long as the second. That is the shuffle.",
+   "at": [
+    "studios/rhythm-swing:13 swinging(recap)"
    ]
   },
   {
@@ -26238,6 +27480,13 @@
    "at": [
     "studios/horns:13 knobrange(label)",
     "studios/sing-a-line:14 knobrange(label)"
+   ]
+  },
+  {
+   "id": "9dd3818881",
+   "text": "Change three hits of either hand.",
+   "at": [
+    "studios/rhythm-three-two:17 making(ask)"
    ]
   },
   {
@@ -26454,6 +27703,13 @@
    ]
   },
   {
+   "id": "9f6db4cbf0",
+   "text": "Only the low drum plays. Tap with it, and listen to where it goes quiet.",
+   "at": [
+    "studios/rhythm-tintal:13 tapping(ask)"
+   ]
+  },
+  {
    "id": "9f7bf82c86",
    "text": "Under Where it is, drag the circle to the left half, about a quarter of the way in.",
    "at": [
@@ -26542,6 +27798,13 @@
    "max": 180
   },
   {
+   "id": "a018dee6db",
+   "text": "Lower the tempo under 45.",
+   "at": [
+    "studios/rhythm-pulse:14 speeding(ask)"
+   ]
+  },
+  {
    "id": "a01e65cfd6",
    "text": "Pass the echo between two delay lines in time with the song.",
    "at": [
@@ -26609,6 +27872,13 @@
     "effects/autopan:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "a0b85eda51",
+   "text": "How exact are you",
+   "at": [
+    "studios/rhythm-late:11 tapping(goal)"
+   ]
   },
   {
    "id": "a0b8e37c44",
@@ -26731,6 +28001,13 @@
     "racks/quintet-ribbon:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "a13d1883aa",
+   "text": "Hits that land with the clave feel at home. Hits that miss it feel crossed, and players hear that at once.",
+   "at": [
+    "studios/rhythm-clave:16 making(recap)"
+   ]
   },
   {
    "id": "a1526bf01d",
@@ -27050,6 +28327,13 @@
    ]
   },
   {
+   "id": "a33e28b6d0",
+   "text": "Aksak means limping. It is the name of this one usul, and many writers now use it for all rhythms of twos and threes.",
+   "at": [
+    "studios/rhythm-usul:16 changing(recap)"
+   ]
+  },
+  {
    "id": "a3581f88cd",
    "text": "Unison string detuning",
    "at": [
@@ -27161,6 +28445,13 @@
     "b",
     "t",
     "m"
+   ]
+  },
+  {
+   "id": "a3fc75ba4a",
+   "text": "Here is three against two. Tap the two.",
+   "at": [
+    "studios/rhythm-polymetre:15 tapping(ask)"
    ]
   },
   {
@@ -27315,6 +28606,13 @@
    ]
   },
   {
+   "id": "a4ea2a21b0",
+   "text": "The kethuk",
+   "at": [
+    "studios/rhythm-colotomy:14 tapping(goal)"
+   ]
+  },
+  {
    "id": "a4ee9cf694",
    "text": "The short noise loop: a metallic buzz with a pitch.",
    "at": [
@@ -27440,6 +28738,14 @@
    "max": 12
   },
   {
+   "id": "a593dcacb0",
+   "text": "Move every second note a little later, and hear a straight beat start to dance",
+   "at": [
+    "studios/rhythm-swing:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "a598554bf5",
    "text": "Adds harmonics at the very top.",
    "at": [
@@ -27459,6 +28765,13 @@
    "text": "STOPPED",
    "at": [
     "libraries/euro-models:185 pot(label)"
+   ]
+  },
+  {
+   "id": "a59f5d3d87",
+   "text": "A tala is a place you go round in, with a full side and an empty one.",
+   "at": [
+    "studios/rhythm-tintal:19 keeping(recap)"
    ]
   },
   {
@@ -27492,6 +28805,13 @@
    ]
   },
   {
+   "id": "a5bdc789f5",
+   "text": "Choose Saidi. Now the two dums are in the middle.",
+   "at": [
+    "studios/rhythm-iqa:15 changing(ask)"
+   ]
+  },
+  {
    "id": "a5c4c5789f",
    "text": "Fill the hats. Emphasize each beat. Kick on one, snare on two and four.",
    "at": [
@@ -27510,6 +28830,13 @@
    "text": "How hard the tangent is, soft leather to brass",
    "at": [
     "instruments/clavi:12 control(tip)"
+   ]
+  },
+  {
+   "id": "a5cf2cdfdd",
+   "text": "Where dancers step",
+   "at": [
+    "studios/rhythm-bell:12 tapping(goal)"
    ]
   },
   {
@@ -27609,10 +28936,24 @@
    "max": 180
   },
   {
+   "id": "a634877339",
+   "text": "Break it",
+   "at": [
+    "studios/rhythm-three-two:17 making(goal)"
+   ]
+  },
+  {
    "id": "a656e15dc2",
    "text": "Jacks in: IN 1 to IN 4. Out: LEFT, RIGHT. Knobs: LEVEL 1 to LEVEL 4, PAN 1 to PAN 4, MASTER.",
    "at": [
     "libraries/hundred:222 @module about"
+   ]
+  },
+  {
+   "id": "a6642b04ae",
+   "text": "Bring it back",
+   "at": [
+    "studios/rhythm-late:14 lagging(goal)"
    ]
   },
   {
@@ -27997,10 +29338,24 @@
    ]
   },
   {
+   "id": "a8fc9dd5d3",
+   "text": "Hear one hand play three. Tap with it.",
+   "at": [
+    "studios/rhythm-three-two:11 tapping(ask)"
+   ]
+  },
+  {
    "id": "a935bc9b6b",
    "text": "The kick tuned down and driven until it hums under the bar; toms like a second bass.",
    "at": [
     "presets/machines:89 machine(about)"
+   ]
+  },
+  {
+   "id": "a93de805a1",
+   "text": "Seven small pulses in three steps: 2, 2 and 3. Tap the start of each step.",
+   "at": [
+    "studios/rhythm-aksak:11 tapping(ask)"
    ]
   },
   {
@@ -28333,6 +29688,13 @@
    ]
   },
   {
+   "id": "ab8a113ba0",
+   "text": "The same feel, written another way: three small notes to a beat, the second silent.",
+   "at": [
+    "studios/rhythm-swing:15 changing(recap)"
+   ]
+  },
+  {
    "id": "ab95585571",
    "text": "Silverfish Climb",
    "at": [
@@ -28354,6 +29716,13 @@
     "transitions/splicer:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "aba12d3866",
+   "text": "Loud on two and four is the backbeat. Rock, soul and funk stand on it.",
+   "at": [
+    "studios/rhythm-pulse:15 placing(recap)"
+   ]
   },
   {
    "id": "abac6024f5",
@@ -28537,6 +29906,15 @@
    ]
   },
   {
+   "id": "acb4d1a25b",
+   "text": "Twos and threes",
+   "at": [
+    "studios/rhythm-aksak:1 @title",
+    "studios/rhythm-aksak:9 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "acba6671c4",
    "text": "Beads sliding on wires: a new place at each count, never the same sum twice.",
    "at": [
@@ -28676,6 +30054,20 @@
    ]
   },
   {
+   "id": "ad87e12887",
+   "text": "Choose Ketawang. Count the kenong strokes.",
+   "at": [
+    "studios/rhythm-colotomy:16 changing(ask)"
+   ]
+  },
+  {
+   "id": "ad9015b665",
+   "text": "The melody of a piece leads to this stroke. Musicians feel each group of four toward its last note.",
+   "at": [
+    "studios/rhythm-colotomy:17 tapping(recap)"
+   ]
+  },
+  {
    "id": "ad9bb98811",
    "text": "Rupaka: six beats, 2 + 4. It is not the Rupak of the north, which has seven.",
    "at": [
@@ -28690,6 +30082,13 @@
     "pictures/tv-tonight:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "adac381500",
+   "text": "Sixteen beats",
+   "at": [
+    "studios/rhythm-tintal:11 tapping(goal)"
+   ]
   },
   {
    "id": "adc2ee45e2",
@@ -28833,6 +30232,13 @@
    "max": 40
   },
   {
+   "id": "aec3584a8c",
+   "text": "Find the place where it feels good, between 10 and 30 thousandths.",
+   "at": [
+    "studios/rhythm-late:14 lagging(ask)"
+   ]
+  },
+  {
    "id": "aec38f313e",
    "text": "Motif shapes",
    "at": [
@@ -28852,6 +30258,13 @@
    "text": "MATRIX 1050 MIXSEQ",
    "at": [
     "libraries/matrix-control:168 @module"
+   ]
+  },
+  {
+   "id": "aee6ee134c",
+   "text": "Hold two against three",
+   "at": [
+    "studios/rhythm-three-two:13 tapping(goal)"
    ]
   },
   {
@@ -28911,6 +30324,13 @@
    ]
   },
   {
+   "id": "af26d1f59d",
+   "text": "Make it baladi yourself",
+   "at": [
+    "studios/rhythm-iqa:14 placing(goal)"
+   ]
+  },
+  {
    "id": "af29987f90",
    "text": "THIRD SPECIES",
    "at": [
@@ -28922,6 +30342,13 @@
    "text": "Follow a tune as three voices take turns playing it.",
    "at": [
     "lessons/fugue:1 @study"
+   ]
+  },
+  {
+   "id": "af31dcbace",
+   "text": "Light strokes",
+   "at": [
+    "studios/rhythm-usul:12 tapping(goal)"
    ]
   },
   {
@@ -28937,6 +30364,13 @@
    "text": "Two bars that differ a little hold the ear longer than one bar over and over.",
    "at": [
     "studios/drum-and-bass:147 step(recap)"
+   ]
+  },
+  {
+   "id": "af3fe1db87",
+   "text": "All of them play. Tap with the small dry one, the kethuk.",
+   "at": [
+    "studios/rhythm-colotomy:14 tapping(ask)"
    ]
   },
   {
@@ -29091,6 +30525,13 @@
    ]
   },
   {
+   "id": "b00ad6ce21",
+   "text": "From the south",
+   "at": [
+    "studios/rhythm-iqa:15 changing(goal)"
+   ]
+  },
+  {
    "id": "b03384b19c",
    "text": "EAST",
    "at": [
@@ -29212,10 +30653,31 @@
    ]
   },
   {
+   "id": "b0f9cc9ca5",
+   "text": "The great gong",
+   "at": [
+    "studios/rhythm-colotomy:11 tapping(goal)"
+   ]
+  },
+  {
+   "id": "b104613f18",
+   "text": "You did not count to seven. You felt two short steps and a long one. This is rachenitsa, from Bulgaria.",
+   "at": [
+    "studios/rhythm-aksak:11 tapping(recap)"
+   ]
+  },
+  {
    "id": "b1130d4315",
    "text": "Nothing in the slot.",
    "at": [
     "presets/inserts:9 map:about"
+   ]
+  },
+  {
+   "id": "b123bd3eab",
+   "text": "Dancers feel these four. The bell does not count them for you.",
+   "at": [
+    "studios/rhythm-bell:12 tapping(recap)"
    ]
   },
   {
@@ -29310,10 +30772,24 @@
    ]
   },
   {
+   "id": "b1d4c50ea0",
+   "text": "Both play. Keep tapping the two.",
+   "at": [
+    "studios/rhythm-three-two:13 tapping(ask)"
+   ]
+  },
+  {
    "id": "b1d65142d6",
    "text": "An anchor",
    "at": [
     "lessons/space:24 step(title)"
+   ]
+  },
+  {
+   "id": "b1e72d8434",
+   "text": "Keep the four while the three drifts across it.",
+   "at": [
+    "studios/rhythm-polymetre:14 tapping(ask)"
    ]
   },
   {
@@ -29545,6 +31021,8 @@
    "id": "b32909ea15",
    "text": "Tintal",
    "at": [
+    "studios/rhythm-tintal:1 @title",
+    "studios/rhythm-tintal:9 map:title",
     "theory/tintal:1 @title"
    ],
    "max": 40
@@ -29680,7 +31158,9 @@
    "text": "Pulse",
    "at": [
     "racks/east:15 design.control label=",
-    "studios/pulse:1 @title"
+    "studios/pulse:1 @title",
+    "studios/rhythm-pulse:1 @title",
+    "studios/rhythm-pulse:9 map:title"
    ],
    "max": 16
   },
@@ -29758,6 +31238,13 @@
    "text": "Press A/S/D/F/G or kick a bouncing particle",
    "at": [
     "studios/gravity-arp:60 sdk_step(goal)"
+   ]
+  },
+  {
+   "id": "b42ea317ba",
+   "text": "Mark the steps",
+   "at": [
+    "studios/rhythm-aksak:17 placing(goal)"
    ]
   },
   {
@@ -29851,6 +31338,13 @@
    "text": "Long strings on a hollow board.",
    "at": [
     "presets/kinds:710 map:about"
+   ]
+  },
+  {
+   "id": "b4a1b960f5",
+   "text": "Eleven",
+   "at": [
+    "studios/rhythm-aksak:15 changing(goal)"
    ]
   },
   {
@@ -29995,6 +31489,13 @@
     "racks/quintet-pack:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "b5387eb748",
+   "text": "Ten beats",
+   "at": [
+    "studios/rhythm-tintal:16 changing(goal)"
+   ]
   },
   {
    "id": "b540574e93",
@@ -30147,6 +31648,13 @@
    "text": "Detuned saws whose filter opens like brass.",
    "at": [
     "presets/programs:51 map:about"
+   ]
+  },
+  {
+   "id": "b619f8018e",
+   "text": "All of it, pushed and pulled",
+   "at": [
+    "studios/rhythm-late:15 changing(goal)"
    ]
   },
   {
@@ -30317,6 +31825,15 @@
    "max": 40
   },
   {
+   "id": "b6c615f4e5",
+   "text": "Late on purpose",
+   "at": [
+    "studios/rhythm-late:1 @title",
+    "studios/rhythm-late:9 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b6c93ef9fe",
    "text": "Raise Scratch. Switch from 33 to 45 rpm and listen for the clicks to move closer together.",
    "at": [
@@ -30364,6 +31881,13 @@
    "text": "OCTAVES",
    "at": [
     "courses/bass:90 phase(title)"
+   ]
+  },
+  {
+   "id": "b75c32518f",
+   "text": "Give back the low drum",
+   "at": [
+    "studios/rhythm-tintal:15 placing(goal)"
    ]
   },
   {
@@ -30451,6 +31975,13 @@
    "text": "One answer",
    "at": [
     "lessons/echo:17 step(title)"
+   ]
+  },
+  {
+   "id": "b7db407a35",
+   "text": "Right hand on three, left hand on two. Say: together, right, left, right.",
+   "at": [
+    "studios/rhythm-three-two:14 twohands(ask)"
    ]
   },
   {
@@ -30629,6 +32160,13 @@
    ]
   },
   {
+   "id": "b8eab3b612",
+   "text": "Choose Lesnoto.",
+   "at": [
+    "studios/rhythm-aksak:12 changing(ask)"
+   ]
+  },
+  {
    "id": "b8eec815e5",
    "text": "Hand each band's loudness to another band on every turn of the clock",
    "at": [
@@ -30695,6 +32233,15 @@
    ]
   },
   {
+   "id": "b95d03a2fa",
+   "text": "Clave",
+   "at": [
+    "studios/rhythm-clave:1 @title",
+    "studios/rhythm-clave:9 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b960e2f6e5",
    "text": "Name the interval",
    "at": [
@@ -30713,6 +32260,13 @@
    "text": "GRAIN KEYS: ",
    "at": [
     "studios/grain-keys:41 say"
+   ]
+  },
+  {
+   "id": "b9794ff76f",
+   "text": "Choose Devr-i hindi: 3, 2, 2.",
+   "at": [
+    "studios/rhythm-usul:15 changing(ask)"
    ]
   },
   {
@@ -30850,6 +32404,13 @@
    "text": "Every sound starts at an oscillator. This one takes its pitch from the 921A driver beside it.",
    "at": [
     "studios/cabinet:29 step(recap)"
+   ]
+  },
+  {
+   "id": "ba4625de12",
+   "text": "The kempul",
+   "at": [
+    "studios/rhythm-colotomy:13 tapping(goal)"
    ]
   },
   {
@@ -31075,6 +32636,13 @@
    "text": "The violin holds C as the cello climbs from E to F. Hear oblique motion.",
    "at": [
     "lessons/voices:38 say"
+   ]
+  },
+  {
+   "id": "bbb586a72f",
+   "text": "Keep the short note close to the beat after it, and it still swings.",
+   "at": [
+    "studios/rhythm-swing:18 making(recap)"
    ]
   },
   {
@@ -31345,6 +32913,13 @@
    ]
   },
   {
+   "id": "bd43307066",
+   "text": "Tap the three, the ring with fewer dots.",
+   "at": [
+    "studios/rhythm-three-two:16 tapping(ask)"
+   ]
+  },
+  {
    "id": "bd54f1a354",
    "text": "A small section, bows biting harder the harder you play, vibrato coming late.",
    "at": [
@@ -31456,6 +33031,13 @@
    "text": ": a frame, a wave's name (\"saw\") or a function's name, not ",
    "at": [
     "libraries/cube-frames:190 fail"
+   ]
+  },
+  {
+   "id": "be98651e37",
+   "text": "Tap with the hat, on two and four.",
+   "at": [
+    "studios/rhythm-swing:17 tapping(ask)"
    ]
   },
   {
@@ -31660,6 +33242,20 @@
    ]
   },
   {
+   "id": "bf9f1a01db",
+   "text": "The strokes meet once a round, at the top. In between they pull apart and come back.",
+   "at": [
+    "studios/rhythm-three-two:16 tapping(recap)"
+   ]
+  },
+  {
+   "id": "bfbb2533f1",
+   "text": "Your own dance",
+   "at": [
+    "studios/rhythm-aksak:18 making(goal)"
+   ]
+  },
+  {
    "id": "bfbb8f707e",
    "text": "EURO JET",
    "at": [
@@ -31724,6 +33320,13 @@
    "text": "The modelled electric bass through an amplifier and a fifteen-inch speaker.",
    "at": [
     "presets/chains:100 map:about"
+   ]
+  },
+  {
+   "id": "c05d9915aa",
+   "text": "Choose the five-stroke bell. Listen for what was left out.",
+   "at": [
+    "studios/rhythm-bell:15 changing(ask)"
    ]
   },
   {
@@ -31868,6 +33471,13 @@
    "text": "Resonance rings at the cutoff. On a diode filter it squelches: the sound people mean by acid.",
    "at": [
     "studios/acid-line:59 step(recap)"
+   ]
+  },
+  {
+   "id": "c10b0f9125",
+   "text": "Heavy strokes",
+   "at": [
+    "studios/rhythm-usul:11 tapping(goal)"
    ]
   },
   {
@@ -32097,6 +33707,13 @@
    ]
   },
   {
+   "id": "c29bf070a8",
+   "text": "Much slower than this, more than a second and a half apart, beats stop joining up. A beat lives between these two.",
+   "at": [
+    "studios/rhythm-pulse:14 speeding(recap)"
+   ]
+  },
+  {
    "id": "c2a3524875",
    "text": "A windway that aims the breath.",
    "at": [
@@ -32144,6 +33761,13 @@
    "text": "A colour for each stage",
    "at": [
     "studios/west-200:63 step(goal)"
+   ]
+  },
+  {
+   "id": "c2e7b3fe05",
+   "text": "Tap with the low drum and the clap. Use the pad, or the F key.",
+   "at": [
+    "studios/rhythm-pulse:11 tapping(ask)"
    ]
   },
   {
@@ -32387,6 +34011,13 @@
    "max": 40
   },
   {
+   "id": "c438789cb7",
+   "text": "The low voice leaves for beats 10 to 13. When it is back on 14, you know that the first beat is coming.",
+   "at": [
+    "studios/rhythm-tintal:13 tapping(recap)"
+   ]
+  },
+  {
    "id": "c43a881dde",
    "text": "Take away a kick, then bring it back half a beat early.",
    "at": [
@@ -32604,6 +34235,13 @@
    ]
   },
   {
+   "id": "c5aa2160dd",
+   "text": "Turn it a little",
+   "at": [
+    "studios/rhythm-tintal:18 making(goal)"
+   ]
+  },
+  {
    "id": "c5aec7ebc2",
    "text": "Genre & Chords",
    "at": [
@@ -32625,6 +34263,14 @@
    ]
   },
   {
+   "id": "c5caadcb46",
+   "text": "Sixteen beats of North Indian music, with three claps and a wave",
+   "at": [
+    "studios/rhythm-tintal:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "c5cd05acd5",
    "text": "Radiophonic Bench",
    "at": [
@@ -32637,6 +34283,13 @@
    "text": "The verse is thinner and changes its words. The chorus is bigger and keeps them. That is why the chorus lands.",
    "at": [
     "studios/form:17 formstep(recap)"
+   ]
+  },
+  {
+   "id": "c60e2c8675",
+   "text": "Slow, quick, quick",
+   "at": [
+    "studios/rhythm-aksak:13 tapping(goal)"
    ]
   },
   {
@@ -32734,6 +34387,13 @@
    ]
   },
   {
+   "id": "c693a6404b",
+   "text": "The drum marks four beats. Tap them against the bell.",
+   "at": [
+    "studios/rhythm-bell:12 tapping(ask)"
+   ]
+  },
+  {
    "id": "c698681123",
    "text": "GRAVITY ARENA · BEAT {beat} · RMS {rms}",
    "at": [
@@ -32820,6 +34480,13 @@
    "max": 40
   },
   {
+   "id": "c71de1e1d5",
+   "text": "Listeners at a concert do this with their hands. On 9 they turn the palm up: that wave is the khali, the empty beat.",
+   "at": [
+    "studios/rhythm-tintal:12 tapping(recap)"
+   ]
+  },
+  {
    "id": "c728f846d6",
    "text": "Silverfish Whistle",
    "at": [
@@ -32864,6 +34531,20 @@
    ]
   },
   {
+   "id": "c76d9825c7",
+   "text": "It cuts the round in four, and its last stroke falls with the gong.",
+   "at": [
+    "studios/rhythm-colotomy:12 tapping(recap)"
+   ]
+  },
+  {
+   "id": "c7822e8ba0",
+   "text": "Hold the three",
+   "at": [
+    "studios/rhythm-three-two:16 tapping(goal)"
+   ]
+  },
+  {
    "id": "c786d76596",
    "text": "A straight, insistent beat at 132.",
    "at": [
@@ -32890,6 +34571,13 @@
    "text": "A telephone's narrow band.",
    "at": [
     "presets/inserts:872 map:about"
+   ]
+  },
+  {
+   "id": "c7b2a90fe4",
+   "text": "Dum and tak",
+   "at": [
+    "studios/rhythm-iqa:11 tapping(goal)"
    ]
   },
   {
@@ -33063,6 +34751,13 @@
    "text": "One key runs through a minor seventh chord too fast to count.",
    "at": [
     "presets/chip:221 map:about"
+   ]
+  },
+  {
+   "id": "c8b811a8b0",
+   "text": "Dance it",
+   "at": [
+    "studios/rhythm-aksak:16 tapping(goal)"
    ]
   },
   {
@@ -33351,6 +35046,13 @@
    "max": 180
   },
   {
+   "id": "ca3975562f",
+   "text": "Five strokes, two sides, and everyone in the band knows which side they are on.",
+   "at": [
+    "studios/rhythm-clave:17 keeping(recap)"
+   ]
+  },
+  {
    "id": "ca3bdd4e57",
    "text": "Keherwa",
    "at": [
@@ -33458,6 +35160,13 @@
    ]
   },
   {
+   "id": "cb06477fef",
+   "text": "Both hands",
+   "at": [
+    "studios/rhythm-three-two:14 twohands(goal)"
+   ]
+  },
+  {
    "id": "cb06e9fe94",
    "text": "All of it, from A to B. Follow the line under the beats, it says what comes next.",
    "at": [
@@ -33471,6 +35180,13 @@
     "racks/field-case-thud:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "cb0f1425a1",
+   "text": "Now it is a second hit after the beat. The line between feel and mistake is somewhere in the middle, and it moves with the tempo.",
+   "at": [
+    "studios/rhythm-late:13 lagging(recap)"
+   ]
   },
   {
    "id": "cb10e3dc85",
@@ -33495,6 +35211,13 @@
    "text": "BIAS",
    "at": [
     "libraries/euro-shapers:91 pot(label)"
+   ]
+  },
+  {
+   "id": "cb2168949d",
+   "text": "Rupak starts on its wave. The first beat is the quiet one, and that is unusual.",
+   "at": [
+    "studios/rhythm-tintal:17 changing(recap)"
    ]
   },
   {
@@ -33639,6 +35362,13 @@
    "text": "The reed, the cone, the player's breath and tongue.",
    "at": [
     "presets/woodwind:418 map:about"
+   ]
+  },
+  {
+   "id": "cc26156a60",
+   "text": "One stroke was all it took.",
+   "at": [
+    "studios/rhythm-iqa:14 placing(recap)"
    ]
   },
   {
@@ -33866,6 +35596,13 @@
    "max": 40
   },
   {
+   "id": "cd59cf212e",
+   "text": "The strokes have not changed, only where you begin. Different dances enter the same bell at different places.",
+   "at": [
+    "studios/rhythm-bell:14 turning(recap)"
+   ]
+  },
+  {
    "id": "cd6e3d4bd8",
    "text": "Hats between the kicks",
    "at": [
@@ -34027,6 +35764,13 @@
    ]
   },
   {
+   "id": "ce5dee6652",
+   "text": "Even notes",
+   "at": [
+    "studios/rhythm-swing:11 tapping(goal)"
+   ]
+  },
+  {
    "id": "ce66771654",
    "text": "Offset",
    "at": [
@@ -34081,6 +35825,13 @@
    "text": "Turn VOWEL up past the middle to open the vocal fold harmonics.",
    "at": [
     "studios/sing-a-line:19 step(ask)"
+   ]
+  },
+  {
+   "id": "cebd3f2aef",
+   "text": "Put the light drum on the start of the four quick steps: 1, 3, 8 and 10.",
+   "at": [
+    "studios/rhythm-aksak:17 placing(ask)"
    ]
   },
   {
@@ -34217,6 +35968,13 @@
    ]
   },
   {
+   "id": "cf880b024f",
+   "text": "Choose Samai thaqil.",
+   "at": [
+    "studios/rhythm-iqa:16 changing(ask)"
+   ]
+  },
+  {
    "id": "cf90a17ddf",
    "text": "What the pipe is made of, cardboard to glass",
    "at": [
@@ -34247,6 +36005,13 @@
    ]
   },
   {
+   "id": "cfad7baa86",
+   "text": "Now the other hand, alone. Tap two a round.",
+   "at": [
+    "studios/rhythm-three-two:12 tapping(ask)"
+   ]
+  },
+  {
    "id": "cfb20dc62c",
    "text": "Two oscillators whose pitch falls with the blow, one bending the other, noise, the ladder, and eight steps of pitch and",
    "at": [
@@ -34258,6 +36023,13 @@
    "text": "Four in, each a slider, and MASTER. Sounds or voltages.",
    "at": [
     "libraries/euro-shapers:145 @module about"
+   ]
+  },
+  {
+   "id": "cfb8df9631",
+   "text": "Two to one",
+   "at": [
+    "studios/rhythm-swing:13 swinging(goal)"
    ]
   },
   {
@@ -34273,6 +36045,13 @@
    "at": [
     "repertoire/wild-rider:3 map:title",
     "scores/schumann-the-wild-rider:148 map:title"
+   ]
+  },
+  {
+   "id": "cfd55d2e53",
+   "text": "The pulse has not changed speed. Only the length of the line has.",
+   "at": [
+    "studios/rhythm-polymetre:12 tapping(recap)"
    ]
   },
   {
@@ -34319,6 +36098,13 @@
    ]
   },
   {
+   "id": "cfec39059e",
+   "text": "Your ear may want to follow the three. Staying with the two is the skill.",
+   "at": [
+    "studios/rhythm-three-two:13 tapping(recap)"
+   ]
+  },
+  {
    "id": "cfefd0f87d",
    "text": "The 921A oscillator driver: one FREQUENCY and one WIDTH for a bank of 921B oscillators, so the bank moves as one.",
    "at": [
@@ -34344,6 +36130,19 @@
    "text": "Robotic lyric vocoder voice.",
    "at": [
     "presets/recipes:149 map:about"
+   ]
+  },
+  {
+   "id": "d01ca1ca00",
+   "text": "Add it to your song.",
+   "at": [
+    "studios/rhythm-bell:17 keeping(ask)",
+    "studios/rhythm-colotomy:19 keeping(ask)",
+    "studios/rhythm-iqa:18 keeping(ask)",
+    "studios/rhythm-late:18 keeping(ask)",
+    "studios/rhythm-polymetre:17 keeping(ask)",
+    "studios/rhythm-swing:19 keeping(ask)",
+    "studios/rhythm-three-two:18 keeping(ask)"
    ]
   },
   {
@@ -34593,6 +36392,13 @@
    ]
   },
   {
+   "id": "d18c0c6e41",
+   "text": "Add your clave to your song.",
+   "at": [
+    "studios/rhythm-clave:17 keeping(ask)"
+   ]
+  },
+  {
    "id": "d1a69ef398",
    "text": "TIMBRE how far, SYMMETRY which way it leans, ORDER folding the fold again. Jacks in: PITCH (both, octaves), FM CV,",
    "at": [
@@ -34664,6 +36470,13 @@
     "effects/vhs:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "d1f95f5f55",
+   "text": "The snare is gone. Put it on 3 and 7, the second and fourth beats.",
+   "at": [
+    "studios/rhythm-pulse:15 placing(ask)"
+   ]
   },
   {
    "id": "d1fa03ca95",
@@ -34765,6 +36578,13 @@
    "text": "Pressure brightens it, slide folds a third wave in.",
    "at": [
     "presets/touch:43 map:about"
+   ]
+  },
+  {
+   "id": "d2824a9837",
+   "text": "In the drum editor, each hit can be moved off the line by itself.",
+   "at": [
+    "studios/rhythm-late:17 making(recap)"
    ]
   },
   {
@@ -34977,6 +36797,13 @@
    "text": "Stamp an arrangement filter sweep (3+ points)",
    "at": [
     "studios/dub-cartridge:74 sdk_step(goal)"
+   ]
+  },
+  {
+   "id": "d3a4dc32db",
+   "text": "Add your beat to your song.",
+   "at": [
+    "studios/rhythm-pulse:17 keeping(ask)"
    ]
   },
   {
@@ -35438,6 +37265,13 @@
    ]
   },
   {
+   "id": "d645af5ae8",
+   "text": "It falls half way between kenong strokes, and stays silent the first time, just after the great gong.",
+   "at": [
+    "studios/rhythm-colotomy:13 tapping(recap)"
+   ]
+  },
+  {
    "id": "d679011fd4",
    "text": "A bar on two cords, struck: wood when DAMPING is up, metal when it is down.",
    "at": [
@@ -35878,6 +37712,13 @@
    "max": 14
   },
   {
+   "id": "d8c425a323",
+   "text": "Your own form",
+   "at": [
+    "studios/rhythm-colotomy:18 making(goal)"
+   ]
+  },
+  {
    "id": "d8cb4679b5",
    "text": "This is the second bass box. Press ROLL A LINE, or tap in four notes or more where the first box rests.",
    "at": [
@@ -36019,6 +37860,14 @@
    ]
   },
   {
+   "id": "da0c9e6ee9",
+   "text": "Three Arab rhythms that differ by one or two strokes",
+   "at": [
+    "studios/rhythm-iqa:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "da16993935",
    "text": "A slow random voltage keeps each note a little different, the way a real player never strikes twice the same.",
    "at": [
@@ -36147,6 +37996,13 @@
    "text": "Knobs: THRESHOLD, LENGTH.",
    "at": [
     "libraries/cabinet-control:171 @module about"
+   ]
+  },
+  {
+   "id": "dae2e36414",
+   "text": "Start on the two side",
+   "at": [
+    "studios/rhythm-clave:14 turning(goal)"
    ]
   },
   {
@@ -36478,6 +38334,13 @@
    ]
   },
   {
+   "id": "dc6b6f1e08",
+   "text": "The jazz ride",
+   "at": [
+    "studios/rhythm-swing:16 changing(goal)"
+   ]
+  },
+  {
    "id": "dc6dd2e4d0",
    "text": "EURO SWITCH",
    "at": [
@@ -36672,6 +38535,14 @@
    ]
   },
   {
+   "id": "dd5586046d",
+   "text": "Five strokes from Cuba that a whole band leans on",
+   "at": [
+    "studios/rhythm-clave:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "dd5b1ab9c9",
    "text": "Gm",
    "at": [
@@ -36761,6 +38632,13 @@
    "max": 40
   },
   {
+   "id": "dddc66260d",
+   "text": "Raise the swing over 56%. Listen to every second cymbal note.",
+   "at": [
+    "studios/rhythm-swing:12 swinging(ask)"
+   ]
+  },
+  {
    "id": "dde22ae2a0",
    "text": "Hold last frame",
    "at": [
@@ -36817,6 +38695,13 @@
    "text": "Listen to the drums",
    "at": [
     "tutorials/rock:45 map:goal"
+   ]
+  },
+  {
+   "id": "de84156ac7",
+   "text": "One stroke in sixteen beats. It closes the round: the strongest beat is the last one, not the first.",
+   "at": [
+    "studios/rhythm-colotomy:11 tapping(recap)"
    ]
   },
   {
@@ -36906,6 +38791,13 @@
    "text": "Long waits, many returns and very little treble left.",
    "at": [
     "presets/inserts:202 map:about"
+   ]
+  },
+  {
+   "id": "deea2da516",
+   "text": "Three even strokes a round.",
+   "at": [
+    "studios/rhythm-three-two:11 tapping(recap)"
    ]
   },
   {
@@ -37037,6 +38929,13 @@
    "text": "A dense room cut off short.",
    "at": [
     "presets/fx:51 map:about"
+   ]
+  },
+  {
+   "id": "dfc66733ce",
+   "text": "Now the clave",
+   "at": [
+    "studios/rhythm-clave:12 tapping(goal)"
    ]
   },
   {
@@ -37203,6 +39102,13 @@
    "max": 180
   },
   {
+   "id": "e0702a9d8c",
+   "text": "Raise the swing over 65%.",
+   "at": [
+    "studios/rhythm-swing:13 swinging(ask)"
+   ]
+  },
+  {
    "id": "e0744572ee",
    "text": "EURO TRACK IN",
    "at": [
@@ -37277,6 +39183,15 @@
    "at": [
     "presets/drones:13 map:about"
    ]
+  },
+  {
+   "id": "e12d25dea1",
+   "text": "Gongs of Java",
+   "at": [
+    "studios/rhythm-colotomy:1 @title",
+    "studios/rhythm-colotomy:9 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "e133464a06",
@@ -37394,6 +39309,20 @@
    ]
   },
   {
+   "id": "e1ee70780e",
+   "text": "It does not sound late. It sounds relaxed, and a little heavier.",
+   "at": [
+    "studios/rhythm-late:12 lagging(recap)"
+   ]
+  },
+  {
+   "id": "e209e7eb1e",
+   "text": "Press One later until the round starts with the two strokes: eight times.",
+   "at": [
+    "studios/rhythm-clave:14 turning(ask)"
+   ]
+  },
+  {
    "id": "e211bb69b3",
    "text": "TAPE THROW",
    "at": [
@@ -37467,6 +39396,13 @@
     "wipes/71-rectangle:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "e261bfd261",
+   "text": "The long one first",
+   "at": [
+    "studios/rhythm-aksak:12 changing(goal)"
+   ]
   },
   {
    "id": "e269bd228b",
@@ -37749,6 +39685,13 @@
    ]
   },
   {
+   "id": "e41df9fa48",
+   "text": "Take it with you",
+   "at": [
+    "libraries/beat:55 map:goal"
+   ]
+  },
+  {
    "id": "e439d39e18",
    "text": "A recorded flute with a slow, soft start.",
    "at": [
@@ -37988,6 +39931,13 @@
     "backdrops/09-hypno-spiral:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "e59dbaab57",
+   "text": "Choose Shuffle. Each beat is now cut in three, and the middle one is left out.",
+   "at": [
+    "studios/rhythm-swing:15 changing(ask)"
+   ]
   },
   {
    "id": "e5a7057a72",
@@ -38404,6 +40354,13 @@
    ]
   },
   {
+   "id": "e77e1ed541",
+   "text": "Choose Rupak. Look at the first beat.",
+   "at": [
+    "studios/rhythm-tintal:17 changing(ask)"
+   ]
+  },
+  {
    "id": "e787fc366f",
    "text": "Step −1",
    "at": [
@@ -38574,6 +40531,13 @@
    "text": "knocks it with a gate. In: IN 1, IN 2.",
    "at": [
     "libraries/matrix-sound:201 @module about"
+   ]
+  },
+  {
+   "id": "e8f3ba72e5",
+   "text": "Dress it up",
+   "at": [
+    "studios/rhythm-iqa:17 making(goal)"
    ]
   },
   {
@@ -38804,6 +40768,13 @@
    ]
   },
   {
+   "id": "ea3bde1854",
+   "text": "The edge",
+   "at": [
+    "studios/rhythm-iqa:12 tapping(goal)"
+   ]
+  },
+  {
    "id": "ea490aaa62",
    "text": "Hit",
    "at": [
@@ -38890,6 +40861,13 @@
    "text": "EURO SWARM",
    "at": [
     "libraries/euro-sources:133 @module"
+   ]
+  },
+  {
+   "id": "eab4a2746c",
+   "text": "Press One later twice, so the round starts at the bell's second stroke.",
+   "at": [
+    "studios/rhythm-bell:14 turning(ask)"
    ]
   },
   {
@@ -39317,6 +41295,13 @@
    ]
   },
   {
+   "id": "ed5c7b72ce",
+   "text": "Write the düm",
+   "at": [
+    "studios/rhythm-usul:14 placing(goal)"
+   ]
+  },
+  {
    "id": "ed636ecfd9",
    "text": "Close it down",
    "at": [
@@ -39473,6 +41458,13 @@
    ]
   },
   {
+   "id": "ee0b04226a",
+   "text": "Seven again, but 3, 2, 2, and slower. Lesnoto is danced in North Macedonia and Bulgaria.",
+   "at": [
+    "studios/rhythm-aksak:12 changing(recap)"
+   ]
+  },
+  {
    "id": "ee0f711543",
    "text": "WEST 208 GATES",
    "at": [
@@ -39610,6 +41602,13 @@
    ]
   },
   {
+   "id": "eebfc9bea8",
+   "text": "The low stroke is called düm. Tap with it.",
+   "at": [
+    "studios/rhythm-usul:11 tapping(ask)"
+   ]
+  },
+  {
    "id": "eec40d89f6",
    "text": "A compressor with no memory. It squeezes one half of the wave and leaves the other alone.",
    "at": [
@@ -39688,6 +41687,13 @@
     "racks/orrery-antler:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "ef419c09d5",
+   "text": "A drum that talks to it",
+   "at": [
+    "studios/rhythm-bell:16 making(goal)"
+   ]
   },
   {
    "id": "ef4cc3b14b",
@@ -39847,6 +41853,13 @@
    ]
   },
   {
+   "id": "f04cf6d0b5",
+   "text": "Ten slow beats",
+   "at": [
+    "studios/rhythm-iqa:16 changing(goal)"
+   ]
+  },
+  {
    "id": "f05297d599",
    "text": "a filter's CV it opens it further up the keyboard. GATE is the key's S-trigger, held while the key is.",
    "at": [
@@ -39860,6 +41873,13 @@
     "racks/orrery-icicle:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "f05f25fe43",
+   "text": "Not the same as this",
+   "at": [
+    "studios/rhythm-polymetre:15 tapping(goal)"
+   ]
   },
   {
    "id": "f06510738d",
@@ -39912,6 +41932,13 @@
    "text": "Slow wavetable scan, shimmering grain bed.",
    "at": [
     "presets/recipes:161 map:about"
+   ]
+  },
+  {
+   "id": "f09fd4b3d2",
+   "text": "One stroke later",
+   "at": [
+    "studios/rhythm-clave:15 changing(goal)"
    ]
   },
   {
@@ -40060,6 +42087,13 @@
    "max": 180
   },
   {
+   "id": "f1b9645a3b",
+   "text": "Soul and hip-hop drummers sit here. Your place may be another.",
+   "at": [
+    "studios/rhythm-late:14 lagging(recap)"
+   ]
+  },
+  {
    "id": "f1bbb55d72",
    "text": "Peak hold",
    "at": [
@@ -40103,6 +42137,13 @@
    "text": "A recorded drawbar organ with more drawbars over it.",
    "at": [
     "presets/keys:330 map:about"
+   ]
+  },
+  {
+   "id": "f1f4c7148f",
+   "text": "Change one line",
+   "at": [
+    "studios/rhythm-polymetre:16 making(goal)"
    ]
   },
   {
@@ -40304,10 +42345,24 @@
    "max": 40
   },
   {
+   "id": "f31769db6b",
+   "text": "Two heavy strokes tell you where the halves are.",
+   "at": [
+    "studios/rhythm-usul:14 placing(recap)"
+   ]
+  },
+  {
    "id": "f31dab5164",
    "text": "THE SUBJECT",
    "at": [
     "lessons/fugue:30 step(title)"
+   ]
+  },
+  {
+   "id": "f3241e5193",
+   "text": "The same count and another dance. The order of the steps is what matters.",
+   "at": [
+    "studios/rhythm-aksak:13 tapping(recap)"
    ]
   },
   {
@@ -40382,6 +42437,13 @@
    "max": 40
   },
   {
+   "id": "f371e9d3f5",
+   "text": "Tap the five steps.",
+   "at": [
+    "studios/rhythm-aksak:16 tapping(ask)"
+   ]
+  },
+  {
    "id": "f37c772b2d",
    "text": "Follow track",
    "at": [
@@ -40429,7 +42491,15 @@
    "id": "f3cd4632fc",
    "text": "Three",
    "at": [
-    "lessons/three:24 step(title)"
+    "lessons/three:24 step(title)",
+    "studios/rhythm-three-two:11 tapping(goal)"
+   ]
+  },
+  {
+   "id": "f3d9127728",
+   "text": "Too far",
+   "at": [
+    "studios/rhythm-late:13 lagging(goal)"
    ]
   },
   {
@@ -40609,6 +42679,13 @@
    "text": "Harmonize +Oct",
    "at": [
     "libraries/transform-lanes:66 map:title"
+   ]
+  },
+  {
+   "id": "f5290803f0",
+   "text": "Your own pocket",
+   "at": [
+    "studios/rhythm-late:17 making(goal)"
    ]
   },
   {
@@ -40820,6 +42897,13 @@
    ]
   },
   {
+   "id": "f697fa4a80",
+   "text": "This is maqsum, an iqa' in eight. An iqa' is a pattern of dum, tak and rest.",
+   "at": [
+    "studios/rhythm-iqa:11 tapping(recap)"
+   ]
+  },
+  {
    "id": "f69a46b4e3",
    "text": "An FM bell with a metal edge.",
    "at": [
@@ -40905,6 +42989,13 @@
     "pictures/petals:71 design.control label="
    ],
    "max": 16
+  },
+  {
+   "id": "f738d4adb9",
+   "text": "The three starts in a new place each time you come round.",
+   "at": [
+    "studios/rhythm-polymetre:14 tapping(recap)"
+   ]
   },
   {
    "id": "f74007ecc5",
@@ -41135,6 +43226,13 @@
    "max": 40
   },
   {
+   "id": "f8fb60c23e",
+   "text": "Both play. Tap where the two loud notes fall together.",
+   "at": [
+    "studios/rhythm-polymetre:13 tapping(ask)"
+   ]
+  },
+  {
    "id": "f90cdff550",
    "text": "Three oscillators, a ring modulator, a filter and a joystick, joined by pins.",
    "at": [
@@ -41336,6 +43434,13 @@
    "text": "Chance 50%",
    "at": [
     "libraries/transform-lanes:99 map:title"
+   ]
+  },
+  {
+   "id": "fa2c9e765a",
+   "text": "Another way in",
+   "at": [
+    "studios/rhythm-bell:14 turning(goal)"
    ]
   },
   {
@@ -42110,6 +44215,15 @@
    ]
   },
   {
+   "id": "fedbdec53b",
+   "text": "Iqa'",
+   "at": [
+    "studios/rhythm-iqa:1 @title",
+    "studios/rhythm-iqa:9 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "fee8f3fde6",
    "text": "ROW",
    "at": [
@@ -42138,6 +44252,13 @@
     "effects/patch-isolator:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "fefe6a691c",
+   "text": "Put the kempul on 6, 10 and 14.",
+   "at": [
+    "studios/rhythm-colotomy:15 placing(ask)"
+   ]
   },
   {
    "id": "ff2552d226",

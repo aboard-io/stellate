@@ -1,0 +1,19 @@
+# @title Pulse
+# @icon studioPulse
+# @order 1
+# @about Find the beat, find the one, and clap where a rock band claps
+use "room"
+use "beat"
+
+let room = {
+  title: "Pulse", surface: "rhythm",
+  lesson: [
+    with_only(begins(tapping("Tap along", "Tap with the low drum and the clap. Use the pad, or the F key.", "parts", 8, "That even tap is the beat. Nobody told you where it was: you heard it."), "rhythm/united-states/backbeat"), []),
+    tapping("Find the one", "Now tap only once a round, where the hand on the ring is at the top.", "one", 3, "The place that feels like the start is called the one. Players all over the world aim at it."),
+    speeding("Too fast to walk to", "Raise the tempo over 180. Try to feel each beat.", "above", 180, 190, "The faster the beats come, the more you hear them in pairs and feel a slower beat inside them."),
+    at_tempo(speeding("Too slow to dance to", "Lower the tempo under 45.", "below", 45, 42, "Much slower than this, more than a second and a half apart, beats stop joining up. A beat lives between these two."), 112),
+    at_tempo(emptied(placing("Put the claps back", "The snare is gone. Put it on 3 and 7, the second and fourth beats.", "SNARE", [3, 7], "Loud on two and four is the backbeat. Rock, soul and funk stand on it."), "SNARE"), 112),
+    making("Make it yours", "Add or take out three hits of the kick or the snare.", ["KICK", "SNARE"], 3, "The beat is still there, even where no drum plays it."),
+    keeping("Add your beat to your song.", "A pulse, a one, and hits that lean on both. Every rhythm here starts from that.")
+  ]
+}

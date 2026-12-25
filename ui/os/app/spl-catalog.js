@@ -494,6 +494,18 @@ window.S88App.splFiles = {
     "piano-pedals",
     "pocket-canvas",
     "pulse",
+    "rhythm-aksak",
+    "rhythm-bell",
+    "rhythm-clave",
+    "rhythm-colotomy",
+    "rhythm-iqa",
+    "rhythm-late",
+    "rhythm-polymetre",
+    "rhythm-pulse",
+    "rhythm-swing",
+    "rhythm-three-two",
+    "rhythm-tintal",
+    "rhythm-usul",
     "sing-a-line",
     "splice-study",
     "synth-drop-lab",
@@ -991,6 +1003,7 @@ window.S88App.splFiles = {
     "vapour"
   ],
   "libraries": [
+    "beat",
     "birdsong",
     "broadcast",
     "cabinet",
@@ -1180,7 +1193,7 @@ window.S88App.splFiles = {
     "staircase"
   ]
 };
-window.S88App.splRooms = ["acid-line","bandstand-live","breaks-resample","build-instrument","cabinet","chord-compass","chords","cubes","dj","drum-and-bass","dub-cartridge","ear","east-coast","form","fux","genre-ears","genres","gravity-arp","harmony-lab","horns","life-sequencer","melody","mix","pendulum-clock","perform-desk","piano-pedals","pocket-canvas","sing-a-line","synth-drop-lab","tape","tonnetz-lattice","west-200","west-coast"];
+window.S88App.splRooms = ["acid-line","bandstand-live","breaks-resample","build-instrument","cabinet","chord-compass","chords","cubes","dj","drum-and-bass","dub-cartridge","ear","east-coast","form","fux","genre-ears","genres","gravity-arp","harmony-lab","horns","life-sequencer","melody","mix","pendulum-clock","perform-desk","piano-pedals","pocket-canvas","sing-a-line","synth-drop-lab","tape","rhythm-aksak","rhythm-bell","rhythm-clave","rhythm-colotomy","rhythm-iqa","rhythm-late","rhythm-polymetre","rhythm-pulse","rhythm-swing","rhythm-three-two","rhythm-tintal","rhythm-usul","tonnetz-lattice","west-200","west-coast"];
 window.S88App.splModules = [
   {
     "lib": "cabinet-control",
@@ -2861,10 +2874,23 @@ window.S88App.splPaths = {
   "libraries/west200-control": "libraries/modular/west200-control",
   "libraries/west200-generators": "libraries/modular/west200-generators",
   "libraries/west200-shapers": "libraries/modular/west200-shapers",
-  "libraries/west200": "libraries/modular/west200"
+  "libraries/west200": "libraries/modular/west200",
+  "studios/rhythm-aksak": "studios/theory-rhythm/rhythm-aksak",
+  "studios/rhythm-bell": "studios/theory-rhythm/rhythm-bell",
+  "studios/rhythm-clave": "studios/theory-rhythm/rhythm-clave",
+  "studios/rhythm-colotomy": "studios/theory-rhythm/rhythm-colotomy",
+  "studios/rhythm-iqa": "studios/theory-rhythm/rhythm-iqa",
+  "studios/rhythm-late": "studios/theory-rhythm/rhythm-late",
+  "studios/rhythm-polymetre": "studios/theory-rhythm/rhythm-polymetre",
+  "studios/rhythm-pulse": "studios/theory-rhythm/rhythm-pulse",
+  "studios/rhythm-swing": "studios/theory-rhythm/rhythm-swing",
+  "studios/rhythm-three-two": "studios/theory-rhythm/rhythm-three-two",
+  "studios/rhythm-tintal": "studios/theory-rhythm/rhythm-tintal",
+  "studios/rhythm-usul": "studios/theory-rhythm/rhythm-usul"
 };
 if (window.S88L) window.S88L.splPaths = window.S88App.splPaths;
 window.S88App.splLibraries = {
+  "beat": {"funcs":{"tapping":["goal","ask","on","n","recap"],"twohands":["goal","ask","right","left","n","recap"],"placing":["goal","ask","row","at","recap"],"hearing":["goal","ask","secs","recap"],"leaving":["goal","ask","rows","recap"],"changing":["goal","ask","among","to","recap"],"turning":["goal","ask","k","recap"],"lagging":["goal","ask","row","lo","hi","recap"],"swinging":["goal","ask","way","percent","to","recap"],"speeding":["goal","ask","way","bpm","to","recap"],"making":["goal","ask","rows","n","recap"],"keeping":["ask","recap"],"begins":["s","id"],"with_only":["s","rows"],"emptied":["s","row"],"at_tempo":["s","bpm"],"with_words":["s"]},"fields":{"tapping":["set","goal","ask","show","check","recap"],"twohands":["set","goal","ask","show","check","recap"],"placing":["set","goal","ask","edit","show","check","recap"],"hearing":["set","goal","ask","show","check","recap"],"leaving":["set","goal","ask","show","check","recap"],"changing":["set","goal","ask","pick","show","check","recap"],"turning":["set","goal","ask","turn","show","check","recap"],"lagging":["set","goal","ask","late","show","check","recap"],"swinging":["set","goal","ask","swing","show","check","recap"],"speeding":["set","goal","ask","speed","show","check","recap"],"making":["set","goal","ask","edit","show","check","recap"],"keeping":["set","goal","ask","keep","show","check","recap"]},"uses":[]},
   "birdsong": {"funcs":{"syllable":["s","key","l","v","r"],"bird_shape":["mark"],"bird_sweep":["mark"],"birdsong":["tune","line","steps"],"answered":["tune","keys_up","later"]},"fields":{"syllable":["s","n","l","v","r"]},"uses":["pitch"]},
   "broadcast": {"funcs":{"lettering":["words","face","x","y","size","ink"],"headline":["words","x","y","size","ink"],"settle":["x","y","travel","delay","length"],"bands":["x","y","size","speed","first"],"ribbons":["x","y","size","speed"],"strap":["x","y","width","height","colour"],"fittedline":["words","face","x","y","size","width","ink"],"fittedheadline":["words","x","y","size","width","ink"]},"fields":{},"uses":["neon"]},
   "controls": {"funcs":{"setting":["key","initial"],"slider":["key","label","low","high","initial"],"steps":["key","label","initial"],"choice":["key","label","options","initial"],"field":["key","label","limit","initial"]},"fields":{"slider":["kind","key","label","low","high","value"],"steps":["kind","key","label","value"],"choice":["kind","key","label","low","high","value","options","selected"],"field":["kind","key","label","limit","value"]},"uses":[]},
@@ -5362,6 +5388,66 @@ window.S88App.splMetadata = {
     "title": "Tape",
     "icon": "studioReel",
     "about": "A phrase on tape: slow it, turn it round, cut, splice, loop, echo and wear it"
+  },
+  "studios/rhythm-aksak": {
+    "title": "Twos and threes",
+    "icon": "steps",
+    "about": "Beats of two lengths, as Bulgarian and Macedonian dancers step them"
+  },
+  "studios/rhythm-bell": {
+    "title": "West African bell",
+    "icon": "drumBell",
+    "about": "Seven strokes on an iron bell that hold a drum ensemble together, among the Ewe and their neighbours"
+  },
+  "studios/rhythm-clave": {
+    "title": "Clave",
+    "icon": "drumRim",
+    "about": "Five strokes from Cuba that a whole band leans on"
+  },
+  "studios/rhythm-colotomy": {
+    "title": "Gongs of Java",
+    "icon": "bullseye",
+    "about": "A cycle that ends on its strongest beat, marked by gongs of every size"
+  },
+  "studios/rhythm-iqa": {
+    "title": "Iqa'",
+    "icon": "drumTom",
+    "about": "Three Arab rhythms that differ by one or two strokes"
+  },
+  "studios/rhythm-late": {
+    "title": "Late on purpose",
+    "icon": "noteLater",
+    "about": "Move a snare by hundredths of a second, and hear a machine relax"
+  },
+  "studios/rhythm-polymetre": {
+    "title": "Two metres at once",
+    "icon": "laneLoop",
+    "about": "A line of three and a line of four that start together and drift"
+  },
+  "studios/rhythm-pulse": {
+    "title": "Pulse",
+    "icon": "studioPulse",
+    "about": "Find the beat, find the one, and clap where a rock band claps"
+  },
+  "studios/rhythm-swing": {
+    "title": "Swing",
+    "icon": "metro",
+    "about": "Move every second note a little later, and hear a straight beat start to dance"
+  },
+  "studios/rhythm-three-two": {
+    "title": "Three against two",
+    "icon": "fold",
+    "about": "One hand in threes and one in twos, until they turn into one rhythm"
+  },
+  "studios/rhythm-tintal": {
+    "title": "Tintal",
+    "icon": "mDRUMS",
+    "about": "Sixteen beats of North Indian music, with three claps and a wave"
+  },
+  "studios/rhythm-usul": {
+    "title": "Usul",
+    "icon": "hand",
+    "about": "The cycles of Turkish music, beaten with two hands on the knees"
   },
   "studios/tonnetz-lattice": {
     "title": "TONNETZ LATTICE",

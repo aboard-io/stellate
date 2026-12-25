@@ -36,5 +36,38 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
     blank(); await C.exec('theory.use', { id: 'rhythm/spain/solea' }); await C.exec('theory.use', { id: 'scale/arab/rast' }); const n = M.song.tracks[W.trackOf(M.song)].patterns[0].notes.length;
     C.exec('theory.clear', {}); assert(!M.song.meter && !M.song.tuning && !M.song.theory); assert(M.song.tracks.some((/** @type {any} */ t) => t.patterns[0].notes.length === n));
   };
+  // every step of every rhythm lesson, done as a learner does it: the taps at the places asked for, the hits put in, the choice made
+  T['theory: each rhythm lesson can be done from its first step to its last, and taken up again where it was left'] = async () => {
+    const A = window.S88App, C = window.S88C, U = window.S88State.U, W = window.S88World, start = JSON.stringify(H.M.song), names = (A.splRooms || []).filter(n => /^rhythm-/.test(n));
+    assert(names.length >= 12, 'twelve lessons or more: ' + names.length); const heard = window.S88App.playing;
+    try {
+      for (const name of names) {
+        await C.exec('room.open', { name }); H.frames(1); assert.strictEqual(U.room.id, name); const spec = A.room(); assert(spec.lesson.length >= 6 && spec.lesson[spec.lesson.length - 1].keep, name + ' ends in something to keep');
+        for (let k = 0; k < spec.lesson.length; ++k) {
+          const s = spec.lesson[k], where = name + ' step ' + (k + 1) + ' (' + s.goal + ')'; assert.strictEqual(U.room.step, k, where); assert(!A.roomMet(), where + ' is not done as it opens'); assert(s.recap && s.ask, where + ' asks, and says what was learned');
+          for (const c of s.check.all || [s.check]) {
+            if (c.tapped) { const g = A.rhythmRoom.targets(c.tapped.on); assert(g.at.length, where + ' has something to tap'); for (let i = 0; i < c.tapped.n; ++i) await C.exec('beat.tap', { pad: c.tapped.pad || 0, at: g.at[i % g.at.length] + Math.floor(i / g.at.length) * g.len }); }
+            if (c.put) for (const p of c.put.at) await C.exec('beat.put', { row: c.put.row, pulse: p - 1, on: true });
+            if (c.cycle) { assert(s.pick.includes(c.cycle), where + ' offers it'); for (const id of s.pick) assert(W.get(id), id); await C.exec('beat.use', { id: c.cycle }); }
+            if (c.turned) for (let i = 0; i < c.turned; ++i) await C.exec('beat.turn', { by: 1 });
+            if (c.late) await C.exec('beat.late', { row: c.late.row, value: Math.round((c.late.lo + c.late.hi) / 2) });
+            if (c.swing) await C.exec('song.swing', { value: c.swing[1] + (c.swing[0] === 'above' ? 2 : -2) }); if (c.bpm) await C.exec('song.bpm', { value: c.bpm[1] + (c.bpm[0] === 'above' ? 6 : -4) });
+            if (c.made) { const n = A.rhythmRoom.now(), r = n.thing; let left = c.made; for (let p = 0; p < r.pulses && left; ++p) { await C.exec('beat.put', { row: s.edit[0], pulse: p }); --left; } }
+            if (c.kept) await C.exec('beat.keep');
+          }
+          assert(A.roomMet(), where + ' is done by doing it: ' + JSON.stringify(A.roomScore())); A.roomTick();
+          if (U.room.won) await C.exec('room.next');
+        }
+        assert.strictEqual(U.room.finished, 1, name + ' finished'); const made = A.rhythmRoom.made(); assert(made.notes.length && W.get(made.id), name + ' leaves a rhythm'); C.exec('room.leave');
+        // (and in the song it came from: as it was made)
+        await C.exec('theory.use', { ...made }); const t = W.trackOf(H.M.song); assert.strictEqual(H.M.song.tracks[t].patterns[H.M.song.tracks[t].cur || 0].notes.length, made.notes.length, name + ' in the song');
+      }
+      // left at the fourth step, it opens there, with what came before it done
+      await C.exec('room.open', { name: 'rhythm-clave' }); assert(U.room.done.every(Boolean), 'what was done is remembered'); await C.exec('room.step', { k: 3 }); C.exec('room.leave'); await C.exec('room.open', { name: 'rhythm-clave' }); assert.strictEqual(U.room.step, 3);
+      assert.deepStrictEqual(A.rhythmRoom.now().hits.filter(n => n.n === 0).map(n => n.s), [0, 3, 6, 10, 12], 'the clave stands as the steps before it leave it');
+      // taps too early or too late are not in time, and say by how much
+      await C.exec('room.step', { k: 0 }); await C.exec('beat.tap', { at: 0 }); await C.exec('beat.tap', { at: 5.4 }); const l = A.rhythmRoom.taps(); assert(l[0].ok && !l[1].ok && l[1].ms > 100, JSON.stringify(l));
+    } finally { if (U.room.id) C.exec('room.leave'); window.S88App.playing = heard; A.setSong(start); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms'); }
+  };
   return T;
 };

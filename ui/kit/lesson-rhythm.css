@@ -1,0 +1,29 @@
+/* The rhythm lessons (ui/lesson-views-rhythm.js): the ring, its drums, what you may change, and the pads you tap */
+.ry { display: grid; grid-template-columns: minmax(280px, 440px) minmax(0, 1fr); gap: 16px 32px; align-items: center; max-width: 1040px; }
+.ry-ring { width: 100%; max-width: 440px; margin: 0 auto; }
+.ry-side { display: grid; gap: 16px; align-content: center; min-width: 0; }
+.ry-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ry-row > .lv-lbl { min-width: 52px; }
+.ry-drum { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px; border: 0; border-radius: var(--r); background: var(--up); box-shadow: var(--lift); color: var(--ink); font: 600 13px var(--sans); cursor: pointer; }
+.ry-drum i { width: 11px; height: 11px; border-radius: 50%; background: var(--at); box-shadow: 0 0 0 1px rgb(0 0 0 / 15%); }
+.ry-drum[aria-pressed=false] { background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--mut); text-decoration: line-through; } .ry-drum[aria-pressed=false] i { background: none; box-shadow: inset 0 0 0 2px var(--at); }
+.ry-drum.ry-pick[aria-pressed=false] { background: var(--up); box-shadow: var(--lift); color: var(--ink); text-decoration: none; } .ry-pick[aria-pressed=true] { background: var(--pl-ink); color: #fff; }
+.ry-pads { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; }
+.ry-pad { display: grid; place-content: center; gap: 2px; min-height: 116px; padding: 10px; border: 0; border-radius: 16px; background: var(--up); box-shadow: var(--lift), 0 5px 0 #c3cacb; color: var(--ink); font: 600 18px/1.25 var(--sans); text-align: center; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.ry-pad small { font: 500 12px var(--sans); color: var(--mut); }
+.ry-pad.is-down { background: var(--pl-ink); color: #fff; box-shadow: inset 0 2px 6px rgb(0 0 0 / 40%); transform: translateY(4px); } .ry-pad.is-down small { color: #fff; }
+.ry-pad:focus-visible, .ry-drum:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.ry-hands { display: grid; gap: 12px; } .ry-hands:has(> .ry-pads[hidden]) { display: none; }
+.ry-near { display: grid; grid-template-columns: minmax(0, 1fr) 104px; align-items: center; gap: 12px; }
+.ry-line { position: relative; height: 34px; border-radius: 9px; background: var(--pl-well); box-shadow: var(--sunk); overflow: hidden; }
+.ry-line::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); }
+.ry-line i { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: none; border: 2.5px solid #a93a38; box-sizing: border-box; opacity: .4; } .ry-line i.is-ok { background: var(--green); border-color: var(--green); } .ry-line i.is-now { opacity: 1; width: 18px; height: 18px; margin: -9px; }
+.ry-near b { font: 600 15px var(--sans); font-variant-numeric: tabular-nums; }
+.ry-words { grid-column: 1 / -1; }
+.ry-set { max-width: 420px; }
+@media (max-width: 760px) {
+  .ry { grid-template-columns: minmax(0, 1fr); gap: 12px; } .ry-ring { max-width: 300px; } .ry-drum { min-height: 44px; }
+  .ry-side { display: contents; } .ry-hands { position: sticky; bottom: 0; z-index: 4; gap: 8px; margin: 0 -14px; padding: 8px 14px 14px; background: var(--bg); } .ry-pad { min-height: 92px; }
+  .ry-line { height: 24px; } .ry-words { order: 3; } .lr:has(.ry) .lr-learned.is-empty { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ry-pad.is-down { transform: none; } }

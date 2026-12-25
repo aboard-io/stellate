@@ -745,7 +745,7 @@ interface S88AppApi {
   tuningAt(t: Tuning | null | undefined): number;
   // theory.js: the theory shelf in the song
   worldReady(): Promise<WorldThing[]>; worldKit(r: WorldThing): any[]; worldPattern(r: WorldThing): Pattern; worldNow(): ReturnType<S88WorldApi['now']>; worldSound(x: WorldThing): string; worldSong(x: WorldThing): Promise<Song>;
-  worldRhythmOps(s: Song, r: WorldThing, keepTempo?: boolean): { ops: Op[]; t: number } | null; worldScaleOps(s: Song, x: WorldThing, tuningOnly?: boolean): Op[];
+  worldRhythmOps(s: Song, r: WorldThing, keepTempo?: boolean, made?: Note[]): { ops: Op[]; t: number } | null; worldScaleOps(s: Song, x: WorldThing, tuningOnly?: boolean): Op[];
   tuningOpts(t: Tuning | null | undefined, first?: TuningOpt | null): TuningOpt[];
   // (common.js)
   /** the pages' old names (and hash routes) */

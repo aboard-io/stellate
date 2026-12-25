@@ -1547,6 +1547,102 @@
    "icon": "studioReel"
   },
   {
+   "id": "rhythm-aksak",
+   "name": "TWOS AND THREES",
+   "path": "spl/studios/theory-rhythm/rhythm-aksak.spl",
+   "about": "Beats of two lengths, as Bulgarian and Macedonian dancers step them",
+   "folder": "theory-rhythm",
+   "icon": "steps"
+  },
+  {
+   "id": "rhythm-bell",
+   "name": "WEST AFRICAN BELL",
+   "path": "spl/studios/theory-rhythm/rhythm-bell.spl",
+   "about": "Seven strokes on an iron bell that hold a drum ensemble together, among the Ewe and their neighbours",
+   "folder": "theory-rhythm",
+   "icon": "drumBell"
+  },
+  {
+   "id": "rhythm-clave",
+   "name": "CLAVE",
+   "path": "spl/studios/theory-rhythm/rhythm-clave.spl",
+   "about": "Five strokes from Cuba that a whole band leans on",
+   "folder": "theory-rhythm",
+   "icon": "drumRim"
+  },
+  {
+   "id": "rhythm-colotomy",
+   "name": "GONGS OF JAVA",
+   "path": "spl/studios/theory-rhythm/rhythm-colotomy.spl",
+   "about": "A cycle that ends on its strongest beat, marked by gongs of every size",
+   "folder": "theory-rhythm",
+   "icon": "bullseye"
+  },
+  {
+   "id": "rhythm-iqa",
+   "name": "IQA'",
+   "path": "spl/studios/theory-rhythm/rhythm-iqa.spl",
+   "about": "Three Arab rhythms that differ by one or two strokes",
+   "folder": "theory-rhythm",
+   "icon": "drumTom"
+  },
+  {
+   "id": "rhythm-late",
+   "name": "LATE ON PURPOSE",
+   "path": "spl/studios/theory-rhythm/rhythm-late.spl",
+   "about": "Move a snare by hundredths of a second, and hear a machine relax",
+   "folder": "theory-rhythm",
+   "icon": "noteLater"
+  },
+  {
+   "id": "rhythm-polymetre",
+   "name": "TWO METRES AT ONCE",
+   "path": "spl/studios/theory-rhythm/rhythm-polymetre.spl",
+   "about": "A line of three and a line of four that start together and drift",
+   "folder": "theory-rhythm",
+   "icon": "laneLoop"
+  },
+  {
+   "id": "rhythm-pulse",
+   "name": "PULSE",
+   "path": "spl/studios/theory-rhythm/rhythm-pulse.spl",
+   "about": "Find the beat, find the one, and clap where a rock band claps",
+   "folder": "theory-rhythm",
+   "icon": "studioPulse"
+  },
+  {
+   "id": "rhythm-swing",
+   "name": "SWING",
+   "path": "spl/studios/theory-rhythm/rhythm-swing.spl",
+   "about": "Move every second note a little later, and hear a straight beat start to dance",
+   "folder": "theory-rhythm",
+   "icon": "metro"
+  },
+  {
+   "id": "rhythm-three-two",
+   "name": "THREE AGAINST TWO",
+   "path": "spl/studios/theory-rhythm/rhythm-three-two.spl",
+   "about": "One hand in threes and one in twos, until they turn into one rhythm",
+   "folder": "theory-rhythm",
+   "icon": "fold"
+  },
+  {
+   "id": "rhythm-tintal",
+   "name": "TINTAL",
+   "path": "spl/studios/theory-rhythm/rhythm-tintal.spl",
+   "about": "Sixteen beats of North Indian music, with three claps and a wave",
+   "folder": "theory-rhythm",
+   "icon": "mDRUMS"
+  },
+  {
+   "id": "rhythm-usul",
+   "name": "USUL",
+   "path": "spl/studios/theory-rhythm/rhythm-usul.spl",
+   "about": "The cycles of Turkish music, beaten with two hands on the knees",
+   "folder": "theory-rhythm",
+   "icon": "hand"
+  },
+  {
    "id": "tonnetz-lattice",
    "name": "TONNETZ LATTICE",
    "path": "spl/studios/tonnetz-lattice.spl",

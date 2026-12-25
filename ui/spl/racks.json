@@ -3262,6 +3262,7 @@
   }
  ],
  "libs": {
+  "beat": "beat.spl",
   "birdsong": "birdsong.spl",
   "broadcast": "broadcast.spl",
   "controls": "controls.spl",

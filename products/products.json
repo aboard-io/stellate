@@ -82,7 +82,7 @@
       "ui/home.js", "ui/kept-song.js", "tools/serve.mjs", "ui/note-files.*",
       "ui/chapter.js", "ui/finder.js", "ui/audition.js", "ui/room.html",
       "tests/reference.test.mjs", "tests/browser/reference.mjs",
-      "ui/room-*.js", "ui/theory-*", "ui/reference-*.js", "ui/room-*.css", "ui/rooms.*", "tests/browser/room-*.mjs",
+      "ui/room-*.js", "ui/theory-*", "ui/lesson-views-rhythm.js", "ui/reference-*.js", "ui/room-*.css", "ui/rooms.*", "tests/browser/room-*.mjs",
       "tests/browser/plane-*.mjs", "ui/kit/synth-icons.js", "ui/song-automation.js", "tests/host-lanes.test.mjs",
       "docs/DAW.md", "ui/picture-page.js", "ui/sound-kinds.js", "tests/sound-kinds.test.mjs",
       "ui/kit/fx-*", "ui/kit/shelf*", "ui/kit/shelf/**", "ui/kit/video*",

@@ -28,7 +28,7 @@ let spec = null;
  * @type {Record<string, { open: (room: any) => Promise<void>, met?: (c: any) => boolean | undefined, act?: (x: any) => Promise<boolean>, step?: () => void }>} */
 A.roomKinds = A.roomKinds || {};
 // the libraries a room may use: its own words, and the standard library (theory, rhythm, notes, lists, with what they bring)
-const ROOM_LIBS = ['room', 'sdk', 'genre-room', 'genre-ears', 'ear-room', 'theory', 'theory-tables', 'pitch', 'intervals', 'rhythm', 'euclid', 'notes', 'lists'];
+const ROOM_LIBS = ['room', 'sdk', 'genre-room', 'genre-ears', 'ear-room', 'theory', 'theory-tables', 'beat', 'pitch', 'intervals', 'rhythm', 'euclid', 'notes', 'lists'];
 /** @param {string} src @returns {Promise<RoomSpec>} */
 /* touch: told each library function the room calls, for its tests */
 A.readRoom = async (src, genre, form, touch) => {
@@ -630,12 +630,12 @@ function notice() {
 
 // ---- progress, kept between visits
 const KEY = 's88.rooms';
-/** @type {Record<string, { done: boolean[], step: number }>} */
+/** @type {Record<string, { done: boolean[], step: number, finished?: number }>} */
 let kept = {};
 try { kept = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(KEY)) || '{}') || {}; } catch (e) { kept = {}; }
 /** where a room's progress is kept: a band room's, a genre at a time */
 const progressId = () => U.room.genre && spec && spec.surface === 'band' ? U.room.id + ':' + U.room.genre : U.room.id;
-const save = () => { if (!U.room.id) return; kept[progressId()] = { done: U.room.done.slice(), step: U.room.step }; try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch (e) { /* private mode */ } };
+const save = () => { if (!U.room.id) return; const was = kept[progressId()]; kept[progressId()] = { done: U.room.done.slice(), step: U.room.finished ? 0 : U.room.step, finished: U.room.finished || was && was.finished ? 1 : 0 }; try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch (e) { /* private mode */ } };
 
 // ---- takes: what you made in a room is never thrown away. LEAVE keeps it, and the room opens on it next time
 // (START FRESH builds the room anew; the take before stays in the list, the last few kept)
@@ -767,7 +767,7 @@ async function open(id, fresh = false, initialGenre = "") {
   } finally { U.room.busy--; }
   if (room.surface === 'band' && A.chart().state !== 'STOPPED') C.exec('transport.stop'); // (another song stops the engine, not the transport's state: left playing, nothing starts it again)
   spec = room;
-  const k = room.surface !== 'counterpoint' && !take ? null : kept[room.surface === 'band' ? id + ':' + U.room.genre : id]; // (a flowing lesson follows the music: nothing written, it starts at the top)
+  const again = A.roomKinds[room.surface] && A.roomKinds[room.surface].replay, k = room.surface !== 'counterpoint' && !take && !again ? null : kept[room.surface === 'band' ? id + ':' + U.room.genre : id]; // (a flowing lesson follows the music: nothing written, it starts at the top)
   Object.assign(U.room, { id, title: room.title, prev, done: k ? k.done.slice() : [], finished: 0, take: take ? 1 : 0, moves: 0 });
   { const vs = voicesOf(M.song), n = (M.song.micro || []).length; U.room.progs = {}; vs.forEach((/** @type {number} */ t, i) => { U.room.progs[t] = n - vs.length + i; }); } // (a rack a voice, in the order the setup built them)
   Object.assign(U.room, { sel: -1, praise: '', paused: 0 });
@@ -837,7 +837,7 @@ C.defs('studios', [
   { id: 'room.try', args: {}, label: 'MY TURN', icon: 'hand', tip: 'Skip the demonstration and try it yourself', when: () => !!A.roomStep() && !U.room.busy && U.room.phase !== 'do', whyNot: () => 'Already your turn', gen: () => ({}),
     run: () => { beginDo(); } },
   { id: 'room.next', args: {}, label: () => flowing() && !U.room.won ? 'SKIP' : 'NEXT', icon: 'right', tip: () => U.room.won ? 'Heard enough: on to the next exercise' : flowing() ? 'Pass this step and go on to the next' : 'On to the next step', when: () => !!spec && !U.room.busy, whyNot: () => 'No studio open', gen: () => ({}),
-    run: async () => { if (!spec) return null; if (U.room.step >= spec.lesson.length - 1) { bandOut(); U.room.finished = 1; U.room.won = 0; if (!flowing()) U.room.phase = 'recap'; return null; } U.room.praise = ''; await goStep(U.room.step + 1); return null; } },
+    run: async () => { if (!spec) return null; if (U.room.step >= spec.lesson.length - 1) { bandOut(); U.room.finished = 1; U.room.won = 0; save(); if (!flowing()) U.room.phase = 'recap'; return null; } U.room.praise = ''; await goStep(U.room.step + 1); return null; } },
   { id: 'room.part', args: { t: 'int' }, label: (c, a) => { const q = spec && (spec.parts || []).find((/** @type {{ track: number }} */ o) => o.track === a.t); return q ? String(q.label).toUpperCase() : 'A PART'; }, noIcon: 'its name',
     tip: (c, a) => { const tr = M.song.tracks[a.t | 0]; return tr && tr.mode === 3 ? 'The drum machine and its sixteen steps' : 'This bass box, its line and its own knobs'; },
     when: (c, a) => !!spec && (spec.parts || []).some((/** @type {{ track: number }} */ o) => o.track === a.t), whyNot: () => 'This studio has no such part', on: (c, a) => U.room.track === a.t,
@@ -851,7 +851,7 @@ C.defs('studios', [
     run: async () => { await goStep(U.room.step - 1); return null; } },
   { id: 'room.step', args: { k: 'int' }, label: (c, a) => 'STEP ' + ((a.k | 0) + 1), icon: 'right', tip: (c, a) => { const s = spec && spec.lesson[a.k | 0]; return s ? s.goal : 'A step'; },
     when: (c, a) => !!spec && Number.isInteger(a.k) && a.k >= 0 && a.k < spec.lesson.length && !U.room.busy, whyNot: () => 'No such step', gen: () => ({ k: 0 }),
-    run: async (c, a) => { U.room.finished = 0; await goStep(a.k | 0); return null; } },
+    run: async (c, a) => { U.room.finished = 0; U.room.praise = ''; await goStep(a.k | 0); return null; } },
   { id: 'room.play', args: {}, label: () => A.playing() ? 'STOP' : 'PLAY', icon: 'play', tip: 'Play the room\'s pattern round and round, or stop it', when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}),
     run: () => { if (going()) { U.room.paused = 1; C.exec('transport.stop'); return; } U.room.paused = 0; startLoop(); } }, // (writing a part: its section, from the top)
   { id: 'room.genre', args: { name: 'str' }, label: (c, a) => String(a.name || 'A GENRE'), icon: 'pBand', tip: (c, a) => 'Learn ' + String(a.name || 'a genre') + ' here: a new lesson, written from its rules',

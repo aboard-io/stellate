@@ -93,6 +93,7 @@ const folderName = {
   'Building sounds': () => msg('folder-building-sounds'),
   'Tape and grain': () => msg('folder-tape-and-grain'),
   'Melody and harmony': () => msg('folder-melody-and-harmony'),
+  'Music theory lessons': () => msg('folder-music-theory-lessons'),
   'Beats and lines': () => msg('folder-beats-and-lines'),
   'Experiments': () => msg('folder-experiments'),
   'Mixing and parts': () => msg('folder-mixing-and-parts'),

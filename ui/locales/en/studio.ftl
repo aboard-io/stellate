@@ -779,6 +779,7 @@ folder-modelled-instruments = Modelled instruments
 folder-modulation = Modulation
 # Commands for settings that change over time.
 folder-movement = Movement
+folder-music-theory-lessons = Music theory lessons
 folder-neural-cubes = Neural cubes
 # Pieces a neural sound is built from.
 folder-neural-parts = Neural parts

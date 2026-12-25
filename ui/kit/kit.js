@@ -82,7 +82,7 @@ function onSpace(ev) {
   const el = ev.target.closest && ev.target.closest('button,[role=button],[role=radio],[role=tab],[role=option],[role=switch],[role=checkbox],[role=menuitem],[role=menuitemradio],summary');
   if (!el || !el.matches(':focus-visible')) return;
   ev.preventDefault(); ev.stopPropagation();
-  if (!ev.repeat) el.click();
+  if (!ev.repeat) { if (el.click) el.click(); else el.dispatchEvent(new MouseEvent('click', { bubbles: true })); } // (a part of a drawing has no click of its own)
 }
 
 // ---- dialogs: focus goes in when one opens, stays in while it is open, and goes back to what opened it

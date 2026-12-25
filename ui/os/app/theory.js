@@ -23,8 +23,8 @@ A.worldPattern = r => {
   return /** @type {any} */ ({ name: 'A', len, notes, mangles: [], lanes: [], ...(rows ? { padSteps: rows.concat(Array(Math.max(0, 8 - rows.length)).fill(len)) } : {}) });
 };
 /** the song with a rhythm in it, as ops. alone: nothing else is in the song, so its tempo and its length are the rhythm's
- * @param {Song} s @param {WorldThing} r @param {boolean} [keepTempo] */
-A.worldRhythmOps = (s, r, keepTempo) => {
+ * @param {Song} s @param {WorldThing} r @param {boolean} [keepTempo] @param {Note[]} [made] its hits, where they are not the shelf's (a lesson's own) */
+A.worldRhythmOps = (s, r, keepTempo, made) => {
   const /** @type {Op[]} */ ops = [], go = (/** @type {Op[]} */ l) => { ops.push(...l); d = O.applyAll(d, l); }; let d = s;
   let t = W.trackOf(s); const own = t >= 0; if (t < 0) { const sel = A.U.track; t = s.tracks[sel] && s.tracks[sel].mode === 3 && empty(s.tracks[sel]) ? sel : s.tracks.findIndex(x => x.mode === 3 && empty(x)); }
   const alone = s.tracks.every((x, i) => (own && i === t) || empty(x));
@@ -32,7 +32,7 @@ A.worldRhythmOps = (s, r, keepTempo) => {
   const kit = A.worldKit(r); while (kit.length < M.MIN_PADS) kit.push(M.patch({ name: 'PAD ' + (kit.length + 1), note: 36 + kit.length }));
   const P = ['tracks', t], p = d.tracks[t].cur || 0;
   go([O.set(P.concat('name'), W.trackName(r)), O.set(P.concat('kit'), kit), O.set(P.concat('div'), r.triple ? 3 : 1)]);
-  go(E.replacePattern(d, t, p, A.worldPattern(r)));
+  go(E.replacePattern(d, t, p, Object.assign(A.worldPattern(r), made ? { notes: made.filter(n => n.n < kit.length && n.s < W.steps(r)) } : {})));
   go([O.set(['meter'], W.meter(r)), O.set(['theory'], Object.assign({ rhythm: '', scale: '', tuning: '' }, d.theory || {}, { rhythm: r.id }))]);
   if (alone) {
     const len = W.steps(r) * (r.triple ? 4 / 3 : 1), bars = Math.round(len * 16 / gcd(len, 16)) / 16;
@@ -70,12 +70,12 @@ A.worldNow = () => W.now(M.song);
 
 const got = (/** @type {CommandArgs} */ a) => { if (a.thing) { const x = Object.assign({}, a.thing, { id: a.id || (a.thing.pulses ? 'rhythm' : a.thing.kind === 'tuning' ? 'tuning' : 'scale') + '/mine/' + String(a.thing.name || 'mine').toLowerCase() }); W.put([x]); return x; } return W.get(a.id); };
 C.defs('global', [
-  { id: 'theory.use', args: { id: 'str?', thing: 'obj?', play: 'bool?', tempo: 'bool?' }, label: 'USE A RHYTHM, SCALE OR TUNING', icon: 'star', tip: 'Put a rhythm, a scale or a tuning of the theory shelf in the song, by its name there: rhythm/north-india/tintal',
+  { id: 'theory.use', args: { id: 'str?', thing: 'obj?', play: 'bool?', tempo: 'bool?', notes: 'list?', swing: 'num?' }, label: 'USE A RHYTHM, SCALE OR TUNING', icon: 'star', tip: 'Put a rhythm, a scale or a tuning of the theory shelf in the song, by its name there: rhythm/north-india/tintal',
     when: (c, a) => !!(a.id || a.thing), whyNot: 'Say which one, as in id="rhythm/north-india/tintal"', gen: (c, r) => { const l = W.all(); return { id: l.length ? l[Math.floor(r() * l.length)].id : 'rhythm/north-india/tintal' }; },
     run: async (c, a) => {
       await Promise.all([A.worldReady(), L.presetsReady('kits')]); const x = got(a); if (!x) { Host.say('The shelf has no ' + a.id); return []; }
       const s = M.song, kind = W.sort(x); /** @type {Op[]} */ let ops = [];
-      if (kind === 'rhythm') { const r = A.worldRhythmOps(s, x, a.tempo === false); if (!r) { Host.say(A.maxTracks() + ' tracks is the most'); return []; } ops = r.ops; setTimeout(() => A.selectTrack(r.t), 0); }
+      if (kind === 'rhythm') { const r = A.worldRhythmOps(s, x, a.tempo === false, a.notes); if (!r) { Host.say(A.maxTracks() + ' tracks is the most'); return []; } ops = r.ops; if (a.swing) ops = ops.concat(O.set(['swing'], a.swing)); setTimeout(() => A.selectTrack(r.t), 0); }
       else { ops = A.worldScaleOps(s, x, kind === 'tuning'); if (a.play) ops = ops.concat(phraseOps(O.applyAll(s, ops), x)); }
       Host.say('The song is in ' + x.name); if (a.play) setTimeout(() => { if (!A.playing || !A.playing()) C.exec('transport.play'); }, 0);
       return ops;
