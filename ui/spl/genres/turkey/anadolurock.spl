@@ -47,7 +47,7 @@ let genre = {
     sound: "Electric guitar, model", plays: "unison", player: "FUZZ GUITAR", level: -14,
   },
   counter: {
-    sound: "Mandolin, model", plays: "varied", player: "ELEC BAGLAMA", level: -17,
+    sound: "Saz, model", plays: "varied", player: "ELEC BAGLAMA", level: -17,
   },
   style: {sound: "rock", mix: "ROCK", glue: 6},
 }
@@ -82,5 +82,5 @@ let reading = {
   articles: ["Anatolian rock", "Rhythm in Turkish music"],
   sure: "well",
   own: ["The records, 3 Hürel"],
-  cannot: ["Bağlama: a mandolin stands for it"],
+  cannot: ["The bağlama's extra frets, between ours"],
 }

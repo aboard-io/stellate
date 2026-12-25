@@ -507,6 +507,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [FORMAT WANTS A STRING AND A MAP](../spl-errors.md#format-wants-a-string-and-a-map), Error messages
 - [Four pads, four counts](../rhythm.md#four-pads-four-counts), Rhythm from numbers
 - [Four voices](../chips.md#four-voices), Chip sounds and the music driver
+- [Fourth Hand commands](cmd-fourth.md)
 - [free](ref-articulations.md#free), Articulations
 - [Freezing a track](../tracks.md#freezing-a-track), Tracks
 - [FREQ SHIFT](ref-inserts.md#freq-shift), Insert effects

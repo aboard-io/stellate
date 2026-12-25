@@ -36,7 +36,7 @@ const STUDIO = lists({
   'studios.sound': 'lab:synthbook studio:build-instrument studio:cabinet studio:east-coast studio:west-200 studio:west-coast lab:west-distributor lab:model-d lab:buchla-100 studio:cubes studio:tool-oscillator-bank studio:tool-ring-modulator studio:tool-wobbulator studio:tool-octave-filters studio:oscillator-study',
   'studios.tape': 'lab:racks lab:table lab:tape-table lab:tape-mountain lab:videotape lab:radiophonic studio:tape studio:tape-study studio:splice-study studio:grain-study studio:grain-keys studio:tool-tape-loop studio:tool-generation-loss studio:tool-grain-cloud studio:tool-wow-and-flutter',
   'studios.mix': 'studio:mix studio:tool-echo-chamber studio:tool-plate',
-  'studios.experiments': 'lab:stoats lab:handwriting lab:fork lab:ant-farm lab:bad-translator lab:post-office lab:weather lab:aquarium lab:moth lab:third-copy lab:advance-notice',
+  'studios.experiments': 'lab:stoats lab:fourth-hand lab:handwriting lab:fork lab:ant-farm lab:bad-translator lab:post-office lab:weather lab:aquarium lab:moth lab:third-copy lab:advance-notice',
 });
 const PICTURE = lists({
   'pictures.patterns': 'brickwork chart diamonds lava marble munching-squares petals plasma pulse rings solid spiral sundown surf tunnel',
@@ -79,7 +79,7 @@ const ICON = { 'song:acid-jam': 'studioAcid', 'song:acid-line': 'studioAcid', 's
   'lab:weather': 'fx:CLOUD', 'lab:aquarium': 'fx:TANK', 'lab:moth': 'fx:FILTER',
   'lab:bad-translator': 'singer', 'lab:third-copy': 'noteCopy', 'lab:advance-notice': 'fx:REVERSE',
   'lab:controls': 'grid16',
-  'lab:drone': 'studioOsc', 'lab:visuals': 'vidWaves', 'lab:solar': 'vidGlobe', 'lab:life': 'grid16', 'lab:gravity': 'rx:BOUNCE', 'lab:garden': 'vidFlower', 'lab:subway': 'mixRoute', 'lab:bandstand': 'pBand', 'lab:racks': 'studioTape',
+  'lab:drone': 'studioOsc', 'lab:fourth-hand': 'gear', 'lab:visuals': 'vidWaves', 'lab:solar': 'vidGlobe', 'lab:life': 'grid16', 'lab:gravity': 'rx:BOUNCE', 'lab:garden': 'vidFlower', 'lab:subway': 'mixRoute', 'lab:bandstand': 'pBand', 'lab:racks': 'studioTape',
   'learn:chords': 'chord', 'learn:form': 'pSong', 'course:harmony': 'mg:HARMONY', 'course:bass': 'mMONO', 'course:drums': 'mDRUMS', 'course:counterpoint': 'studioFux', 'tut:acid': 'studioAcid', 'tut:rock': 'mDRUMS', 'tut:minuet': 'piano', 'tut:mirror': 'flip', 'tut:return': 'loop',
   'aging:tape': 'studioTape', 'aging:film': 'filmFront', 'aging:disc': 'fx:VINYL', 'aging:digital': 'fx:CRUSHER', 'aging:machines': 'studioLoss', 'aging:motion': 'fx:AUTOPAN', 'aging:room': 'fx:ROOM' };
 const DOC_ICON = { 'Start here': 'play', Pieces: 'pSong', Writing: 'pencil', Sounds: 'pSound', 'Arranging and mixing': 'pMix', Pictures: 'pVid', Scripting: 'studyCode', 'The Studio': 'gear', 'Follow along': 'hand' };

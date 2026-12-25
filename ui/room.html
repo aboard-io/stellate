@@ -124,6 +124,10 @@
     style('kit/plain.css', 'ant-farm.css');
     DRAWN.push('ant-farm-art.js', 'ant-farm.js');
   }
+  if (id === 'lab:fourth-hand' || id.startsWith('track:')) { // (on a track it is the track's own page)
+    style('kit/plain.css', 'fourth-hand.css');
+    DRAWN.push('fourth-hand-art.js', 'fourth-hand.js');
+  }
   if (id === 'lab:table') {
     style('kit/plain.css', 'tape-table.css', 'table/table.css');
     DRAWN.push('table/hands.js', 'table/stand.js', ...window.S88Tabletop.THINGS.map(t => `table/things/${t.id}/look.js`), 'table/page.js');

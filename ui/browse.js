@@ -177,7 +177,7 @@ function stop() {
   if (was) heardNow();
 }
 /** the studio a tile is, where a track can have it as its instrument (ui/os/core/host-studios.js), or null */
-const hostOf = id => { const [k, n] = [id.split(':')[0], id.slice(id.indexOf(':') + 1)], d = k === 'lab' ? root.S88Hosts.get({ drone: 'drone', 'stellate-85': 's85' }[n]) : k === 'studio' ? root.S88Hosts.get(n) : null; return d && d.build ? d : null; };
+const hostOf = id => { const [k, n] = [id.split(':')[0], id.slice(id.indexOf(':') + 1)], d = k === 'lab' ? root.S88Hosts.get({ drone: 'drone', 'stellate-85': 's85', 'fourth-hand': 'fourth' }[n]) : k === 'studio' ? root.S88Hosts.get(n) : null; return d && d.build ? d : null; };
 /** the patch of a drum: a kit's, a recording played whole, or an instrument for one drum */
 async function drumOf(e) {
   if (e.hit) return O.clone(e.hit);

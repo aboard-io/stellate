@@ -387,7 +387,7 @@ const automation = (song, from, to, height) => {
     if (!moved && played) continue; const now = expand(s); if (!played) { song = s; played = now; continue; }
     const edits = M().editsBetween(played, now); played = now; if (edits && !edits.length) continue;
     // (a studio's state is text inside the song: what changed in it, not the whole of it 64 times a bar)
-    if (edits) auto.push(...edits.map((/** @type {any} */ [path, v]) => { const k = path.join('.'), had = texts.get(k), is = path[path.length - 1] === 'drone' && typeof v === 'string' ? JSON.parse(v) : null; if (is) texts.set(k, is);
+    if (edits) auto.push(...edits.map((/** @type {any} */ [path, v]) => { const k = path.join('.'), had = texts.get(k), is = ['drone', 'fourth'].includes(path[path.length - 1]) && typeof v === 'string' ? JSON.parse(v) : null; if (is) texts.set(k, is);
       const d = had && is ? O().diff(had, is) : null; return d && d.every((/** @type {any} */ o) => o.op === 'set' && o.value !== undefined) ? [q / 4, 'setText', path, d.map((/** @type {any} */ o) => [o.path, o.value])] : [q / 4, 'setValues', [[path, v]]]; }));
     else auto.push([q / 4, 'setSong', M().songForEngine(s)]);
   }

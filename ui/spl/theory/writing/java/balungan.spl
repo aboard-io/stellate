@@ -10,7 +10,7 @@ let example = {
   who: "Players of gamelan, since about 1900",
   bpm: 88,
   parts: [
-    {name: "SARON", sound: "Gamelan, FM", text: "d4@4 f4@4 d4@4 c4@4 f4@4 c4@4 d4@4 f4@4 g4@4 f4@4 d4@4 c4@4 f4@4 d4@4 c4@4 a#3@4", system: "degree", signs: "2@4 3@4 2@4 1@4 3@4 1@4 2@4 3@4 5@4 3@4 2@4 1@4 3@4 2@4 1@4 6,@4", script: "kepatihan", gongs: [15]},
+    {name: "SARON", sound: "Saron, model", text: "d4@4 f4@4 d4@4 c4@4 f4@4 c4@4 d4@4 f4@4 g4@4 f4@4 d4@4 c4@4 f4@4 d4@4 c4@4 a#3@4", system: "degree", signs: "2@4 3@4 2@4 1@4 3@4 1@4 2@4 3@4 5@4 3@4 2@4 1@4 3@4 2@4 1@4 6,@4", script: "kepatihan", gongs: [15]},
   ],
   marks: [{at: 12, len: 4, says: "the end of a four carries the weight"}, {at: 60, len: 4, says: "the gong, on the last note"}],
   use: "Four notes make a gatra, and the last of them is the strong one. A circle marks the gong. The melody is ours, after common patterns.",

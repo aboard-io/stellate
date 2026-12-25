@@ -48,7 +48,7 @@ let reading = {
   meter: ["4/4"],
   scale: ["dorian", [0, 2, 3, 5, 7, 9, 10, 11]],
   chords: "many",
-  has: ["soprano", "tenor", "violin", "pipe organ", "cello", "singer"],
+  has: ["soprano", "tenor", "violin", "pipe organ", "bass viol", "singer"],
   lacks: ["drum kit", "harpsichord", "piano"],
   rhythm: "Declaimed like good speech in the verses, quicker and dance-like in the alleluia.",
   melody: "The words shape it: an important word is repeated higher. The violins copy the voices.",

@@ -13,7 +13,7 @@ let rhythm = {
   step: 2,
   tempo: 280,
   lines: {KEMPLI: "xxxxxxxx", KEMPUR: ".....x.x", GONG: "X...o..."},
-  kit: [tuned_drum("KEMPLI", "World kit, model/WOODBLOCK", 56, -7), tuned_drum("KEMPUR", "World kit, sampled/GONG", 92, 9), tuned_drum("GONG", "World kit, sampled/GONG", 116, 0)],
+  kit: [drum("KEMPLI", "Gamelan kit, model/KETHUK", 60), drum("KEMPUR", "Gamelan kit, model/KEMPUL", 96), drum("GONG", "Gamelan kit, model/GONG", 116)],
   use: "The space after the great gong is open, and then the kempur crowds the end. That lopsided push walks a procession along.",
   varies: "Balinese musicians count towards the gong, so for them it falls on eight and not on one. The same pattern is stretched over sixteen or thirty-two beats. Two great gongs may take turns.",
   sure: "own",

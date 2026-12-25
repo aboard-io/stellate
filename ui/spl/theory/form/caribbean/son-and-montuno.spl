@@ -16,14 +16,14 @@ let example = {
   parts: [
     {name: "LEAD", sound: "Trumpet, model", text: "e5@6 d5@2 c5@8 | a4@4 c5@4 b4@8 | d5@6 c5@2 b4@8 | g4@4 b4@4 c5@8 | -@16 | d5@2 g5@2 f5@4 a5@4 f5@4 | -@16 | b4@2 d5@2 g5@4 f5@2 a5@2 c6@4 | -@16 | g5@2 b5@2 d6@4 c6@4 a5@4"},
     {name: "CHORUS", sound: "Aah choir, cube", text: "-@64 | " + coro + coro + coro},
-    {name: "TRES", sound: "Mandolin, model", text: "[e4,g4,c5]@8 [e4,g4,c5]@8 | [f4,a4,c5]@8 [f4,g4,b4]@8 | [f4,g4,b4]@8 [f4,g4,b4]@8 | [f4,g4,b4]@8 [e4,g4,c5]@8 | " + tres + tres + tres},
+    {name: "TRES", sound: "Tres, model", text: "[e4,g4,c5]@8 [e4,g4,c5]@8 | [f4,a4,c5]@8 [f4,g4,b4]@8 | [f4,g4,b4]@8 [f4,g4,b4]@8 | [f4,g4,b4]@8 [e4,g4,c5]@8 | " + tres + tres + tres},
     {name: "BASS", sound: "Upright bass, model", text: "c2@6 g2@6 c2@4 | f2@8 g2@8 | g2@6 d2@6 g2@4 | g2@8 c2@8 | " + bass + bass + bass},
   ],
   marks: [{at: 0, len: 64, says: "Song: a verse with chords that go somewhere"}, {at: 64, len: 16, says: "Chorus: one short line"}, {at: 80, len: 16, says: "Lead: an answer made up on the spot"}, {at: 96, len: 16, says: "Chorus: the same line"}, {at: 112, len: 16, says: "Lead: another answer"}, {at: 128, len: 16, says: "Chorus: the same line"}, {at: 144, len: 16, says: "Lead: higher still"}],
   use: "The song is sung through first. Then the chords become a round of two bars, and the chorus and the lead take turns over it for as long as people dance. The montuno is where the lead makes things up.",
   varies: "In salsa the band often breaks in between with a written part for the horns, the mambo, and the chorus line gets shorter towards the end. A son of the older kind may be all montuno.",
   sure: "varies",
-  source: ["Peter Manuel, Caribbean Currents", "Ned Sublette, Cuba and Its Music", "The tune, the round and the answers: our own. A mandolin stands in for the tres"],
+  source: ["Peter Manuel, Caribbean Currents", "Ned Sublette, Cuba and Its Music", "The tune, the round and the answers: our own"],
 }
 
 # hear it: this puts it in the song

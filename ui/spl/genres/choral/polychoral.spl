@@ -36,6 +36,10 @@ let genre = {
   voice: {
     sound: "Tenor duet, sung", plays: "unison", player: "LOW, LEFT", octave: -1, level: 3,
   },
+  rhythm: {
+    sound: "Cornett, model", plays: "varied", player: "CORNETT", level: 8, pan: -40,
+    reverb: 58,
+  },
   style: {mix: "CHORAL", glue: 0},
 }
 
@@ -51,7 +55,7 @@ let reading = {
   meter: ["4/4"],
   scale: ["mixolydian", "major"],
   chords: "many",
-  has: ["soprano", "alto", "tenor", "bass choir", "trombone", "pipe organ", "singer"],
+  has: ["soprano", "alto", "tenor", "bass choir", "trombone", "cornett", "pipe organ", "singer"],
   lacks: ["drum kit", "piano", "string"],
   rhythm: "Speech-like and together, so that the words carry across the space. The exchange quickens.",
   melody: "Short, clear phrases made to be thrown and caught.",
@@ -72,5 +76,4 @@ let reading = {
   articles: ["Venetian polychoral style", "Giovanni Gabrieli"],
   sure: "well",
   own: ["Why the chords are slow; Tallis as an English cousin"],
-  cannot: ["The high wind instrument of the time, the cornett, has no sound here"],
 }

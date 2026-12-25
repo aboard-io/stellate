@@ -2574,6 +2574,10 @@
         "gamelan_drums",
         "goblet_drum",
         "goblet_strokes",
+        "mridangam",
+        "mridangam_strokes",
+        "pakhawaj",
+        "pakhawaj_strokes",
         "palmas",
         "tabla",
         "tabla_strokes",
@@ -4805,6 +4809,48 @@
     ],
     "form.wander": [
       "seed",
+      "value"
+    ],
+    "fourth.bare": [
+      "wheel",
+      "value"
+    ],
+    "fourth.keep": [
+      "value"
+    ],
+    "fourth.move": [
+      "wheel",
+      "pin",
+      "at",
+      "tongue",
+      "drum",
+      "high",
+      "value"
+    ],
+    "fourth.pin": [
+      "wheel",
+      "at",
+      "tongue",
+      "drum",
+      "high",
+      "value"
+    ],
+    "fourth.play": [
+      "value"
+    ],
+    "fourth.print": [
+      "t",
+      "value"
+    ],
+    "fourth.stop": [
+      "value"
+    ],
+    "fourth.unpin": [
+      "wheel",
+      "pin",
+      "value"
+    ],
+    "fourth.use": [
       "value"
     ],
     "free.clipAdd": [

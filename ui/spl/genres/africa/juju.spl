@@ -52,7 +52,7 @@ let genre = {
     sound: "Muted guitar, sampled", plays: "soukous", player: "GUITAR 2", level: 0, pan: 26,
   },
   texture: {
-    sound: "Steel guitar, model", plays: "varied", player: "PEDAL STEEL", level: 4, echo: 25,
+    sound: "Pedal steel, model", plays: "varied", player: "PEDAL STEEL", level: 1, echo: 25,
     reverb: 30,
   },
   counter: {
@@ -76,7 +76,7 @@ let reading = {
   chords: "few",
   has: [
     "electric guitar",
-    "steel guitar",
+    "pedal steel",
     "melodic tom",
     "shaker",
     "cowbell",

@@ -7,7 +7,7 @@ let genre = {
     chorus: [[1, 4, 6, 5, 1, 4, 5, 5], [4, 1, 5, 2, 6, 4, 5, 5]], split: true,
   },
   form: {
-    sections: [{role: "intro", bars: 8, name: "WATER AND GUITAR", with: ["chords", "texture", "counter"]}, {role: "verse", bars: 8, name: "VERSE", with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "voice"]}, {role: "verse", bars: 8, name: "VERSE", with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "voice"]}, {role: "bridge", bars: 16, name: "GUITAR SOLO", with: ["drums", "bass", "chords", "texture", "counter"]}, {role: "chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "voice"]}, {role: "chorus", bars: 8, name: "LAST CHORUS", with: ["drums", "bass", "chords", "lead", "texture", "voice"]}, {role: "outro", bars: 4, name: "GUITAR ALONE", with: ["chords", "counter"]}],
+    sections: [{role: "intro", bars: 8, name: "WATER AND GUITAR", with: ["chords", "texture", "counter"]}, {role: "verse", bars: 8, name: "VERSE", with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "voice", "rhythm"]}, {role: "verse", bars: 8, name: "VERSE", with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "voice", "rhythm"]}, {role: "bridge", bars: 16, name: "GUITAR SOLO", with: ["drums", "bass", "chords", "texture", "counter"]}, {role: "chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "voice", "rhythm"]}, {role: "chorus", bars: 8, name: "LAST CHORUS", with: ["drums", "bass", "chords", "lead", "texture", "voice", "rhythm"]}, {role: "outro", bars: 4, name: "GUITAR ALONE", with: ["chords", "counter"]}],
   },
   dials: {
     thirds: 15, stops: none, octaves: none, broken: none, ghosts: none, fills: 30, claps: 10,
@@ -38,6 +38,10 @@ let genre = {
   counter: {
     sound: "Gliding lead guitar", plays: "varied", player: "LEAD GTR", level: 5,
   },
+  rhythm: {
+    sound: "Pedal steel, model", plays: "held", player: "LAP STEEL", level: 14, pan: 22,
+    reverb: 40,
+  },
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "CHOIR", level: -10},
   style: {sound: "hard-rock", air: false},
 }
@@ -54,7 +58,7 @@ let reading = {
   scale: ["major"],
   steps: {snare: [4, 12]},
   chords: "many",
-  has: ["singer", "gliding lead guitar", "saw pad", "glass pad", "alto trio", "elec snare"],
+  has: ["singer", "gliding lead guitar", "pedal steel", "saw pad", "glass pad", "alto trio", "elec snare"],
   lacks: ["organ", "brass", "acoustic"],
   rhythm: "A big, plain electronic beat.",
   melody: "Long notes made for ten thousand people, and then for the guitar.",
@@ -71,5 +75,5 @@ let reading = {
   articles: ["A Momentary Lapse of Reason", "Misplaced Childhood", "Neo-prog"],
   sure: "well",
   own: ["Tempo in numbers"],
-  cannot: ["A lap steel", "Oars and water at the start"],
+  cannot: ["The lap steel is one with pedals", "Oars and water at the start"],
 }

@@ -29,6 +29,7 @@ class NetInsert;
 struct TapGrSink;
 namespace drone { class Unit; }
 namespace tabletop { class Unit; }
+namespace fourth { class Unit; }
 
 // Musical time across a block: pos16 at its first sample, inc16 sixteenths per sample
 struct Clock { double pos16 = 0, inc16 = 0, bpm = 120, sr = 48000; bool running = false; };
@@ -168,6 +169,7 @@ public:
     bool resting() const { return uRested.load(std::memory_order_relaxed) > 0; } // (USER: its program asleep, 49.13)
     const drone::Unit* droneUnit() const { return droneU.load(std::memory_order_acquire); }
     const tabletop::Unit* tabletopUnit() const { return tabletopU.load(std::memory_order_acquire); }
+    const fourth::Unit* fourthUnit() const { return fourthU.load(std::memory_order_acquire); }
     bool hosting() const { return hosted.load(std::memory_order_acquire); }
     // (the pack's programs, for the tests: an insert prepared without lazyPack always has them)
     const PackInsert& packInsert() const { return pks->pk; }
@@ -218,6 +220,7 @@ private:
     std::atomic<NetInsert*> net { nullptr }; // (a rack or a patch as the effect: made the first time one is asked for, then kept)
     std::atomic<drone::Unit*> droneU { nullptr }; // (the Drone Lab: likewise)
     std::atomic<tabletop::Unit*> tabletopU { nullptr }; // (the Table: likewise)
+    std::atomic<fourth::Unit*> fourthU { nullptr };     // (the Fourth Hand: likewise)
     std::atomic<mc::Machine*> mcNew { nullptr }, mcOld { nullptr };
     uint64_t mcHash = 0; // (provisionMicro's: the program last made)
     std::unique_ptr<FxSlotProc> host;
