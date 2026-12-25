@@ -112,8 +112,9 @@ C.defs('night', [
     label: (_c, a) => (validTrick(a.id) ? 'DO ' + a.id : 'DO TRICK'), icon: 'play',
     tip: 'Have Nell or Bert do one trick right now, by hand',
     opts: trickOpts,
-    when: (c, a) => onNight(c) && validTrick(a.id),
-    whyNot: (c, a) => (!onNight(c) ? NONIGHT : 'No trick called ' + a.id),
+    when: (c, a) => onNight(c) && validTrick(a.id) && !table(c.s).night.stay,
+    whyNot: (c, a) => (!onNight(c) ? NONIGHT : !validTrick(a.id) ? 'No trick called ' + a.id
+      : 'They were told to stay. Press Stay again to let them go'),
     gen: (_c, r) => ({ id: TRICKS[rnd(r, TRICKS.length)] }),
     run: (_c, a) => act('NIGHT_DO', TRICKS.indexOf(a.id)) },
   { id: 'night.knock', args: {}, label: 'KNOCK', icon: 'noteHit',

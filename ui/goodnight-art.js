@@ -16,7 +16,7 @@
 const I = root.S88GoodnightInk, P = root.S88GoodnightPoses, F = root.S88GoodnightFigures, W = root.S88GoodnightPlace;
 const { C, INK, TAU, clamp, mix, hash, smooth, blend, fract } = I;
 const TICK = 0.14, SLOT = 44;          // idle business: a tick in seconds, and how many of them one piece of it has
-const HEARD = 0.3, GONE = 0.015;       // a reply above the first brings Bert out; under the second he has gone in
+const HEARD = 0.36, GONE = 0.015;      // a reply that is this much of what was sent keeps Bert out; under the second he has gone in
 const FINGER = 22;                     // no smaller than this to touch, from the middle out
 const NOBODY = { do: '', since: 0, for: 0, amount: 0 };
 
@@ -77,13 +77,14 @@ function make(canvas, opt = {}) {
   // ------------------------------------------------------------------ the two of them
   function act(scene, seconds) {
     const n = scene.night || {}, u = L.u, tick = seconds / TICK, slot = Math.floor(tick / SLOT), t = tick - slot * SLOT, seed = n.seed || 7;
-    const part = who => { const d = n[who] || NOBODY; if (!d.do) return null; const whole = Number.isInteger(d.since) && scene.beat != null && !still; return { ...d, since: d.since + (whole ? fract(scene.beat * 4) : 0) }; };
+    const part = who => { const d = n[who] || NOBODY; if (!d.do) return null; if (scene.now != null) return { ...d, since: Math.max(0, scene.now - d.since) }; const whole = Number.isInteger(d.since) && scene.beat != null && !still; return { ...d, since: d.since + (whole ? fract(scene.beat * 4) : 0) }; };
     const jobs = { nell: part('nell'), bert: part('bert') }, five = n.asleep ? since('five', true) : since('five', false), stayed = n.stay ? since('stay', true) : since('stay', false);
     // how near he is to being in bed: out here, in the doorway, or indoors with the door shut
     const heard = n.heard || 0, indoors = n.bert && n.bert.in != null ? !!n.bert.in : heard < GONE && (n.sent || 0) < GONE;
-    const stage = five || n.stay && !indoors ? 'out' : jobs.bert ? 'job' : indoors ? 'in' : heard < HEARD ? 'gap' : 'out';
+    const faint = heard < HEARD * Math.max(n.sent || 0, GONE);
+    const stage = five || n.stay && !indoors ? 'out' : jobs.bert ? 'job' : indoors ? 'in' : faint ? 'gap' : 'out';
     const doorX = L.x(W.DOOR), doorY = L.base + 3.5 * u, homes = { nell: [L.x(scene.nell.x), L.y(scene.nell.z)], bert: [L.x(scene.bert.x), L.y(scene.bert.z)] };
-    const bedward = stage === 'gap' || stage === 'in' || stage === 'job' && heard < HEARD, near = walk('bed', bedward ? 1 : 0, 0.9);
+    const bedward = stage === 'gap' || stage === 'in', near = walk('bed', bedward ? 1 : 0, 0.9);
     const pick = who => P.NAMES[who][slot === 0 ? 0 : Math.floor(hash(slot, seed + (who === 'nell' ? 1 : 2)) * 8)], out = {};
     const pegs = scene.pegs || [], play = pegs.filter(q => q.on && q.kind === 'PLAY').sort((a, b) => a.cm - b.cm), lost = pegs.find(q => q.kind === 'LOSS'), aim = L.x(lost ? lost.cm : 20), pramX = L.x(scene.pram.x), bx = Math.abs(aim - pramX) < 38 * u ? pramX + 38 * u : aim, by = L.y(20); // (beside the pram, not in it)
     const pegAt = { nell: play[0] || pegs[0] || { cm: -20 }, bert: play[play.length - 1] || pegs[0] || { cm: 20 } };

@@ -1616,6 +1616,7 @@ std::string Studio::statusJson(bool withTape) const {
             actor("nell", n.nell);
             actor("bert", n.bert);
             o += ",\"stone\":"; if (n.hasStone) num(n.stone); else o += "null";
+            o += ",\"now\":"; num(n.now);
             o += ",\"heard\":"; num(n.heard);
             o += ",\"sent\":"; num(n.sent);
             o += ",\"howl\":"; num(n.howl);

@@ -83,6 +83,7 @@ void TapeNight::reset(bool keepQueued) {
     for (double& c : cooldownUntil) c = 0;
     pendingManual = savedManual;
     dress = 0;
+    dressLap = 0;
     dyingEcho = false;
     hasStone = false;
     stoneCm = 0;
@@ -192,10 +193,11 @@ void TapeNight::stepSample(const NightSettings& cfg, const SampleIn& in) {
         lastQ = q;
     }
 
-    // Track laps and kitchen clock (1 minute per lap, stops at 5:00 = 540 minutes past eight)
+    // Track laps and the kitchen clock: five minutes a lap, so that a lap of four bars makes a night of a quarter of an hour.
+    // It stops at 5:00, 540 minutes past eight
     if (!cfg.stay) {
         laps += in.travelDelta;
-        const int mins = std::min(540, int(std::floor(laps)));
+        const int mins = std::min(540, int(std::floor(laps * 5.0)));
         if (mins > clockMin) clockMin = mins;
         if (clockMin >= 540) asleep = true;
     }
@@ -310,6 +312,13 @@ void TapeNight::startActor(Actor& a, int id, double step, double dur, bool manua
     if (!manual) lastStartStep = step;
 }
 
+// Bert puts on one thing more, but never two in a hurry: half an hour of the kitchen clock goes by between a gown and a scarf
+void TapeNight::putOn() {
+    if (dress >= 6 || laps < dressLap) return;
+    ++dress;
+    dressLap = laps + 6.0;
+}
+
 void TapeNight::onSixteenth(const NightSettings& cfg, const SampleIn& in) {
     const double step = std::floor(curStep + 1e-9);
     const double n = std::max(1.0, qSamples);
@@ -357,7 +366,7 @@ void TapeNight::onSixteenth(const NightSettings& cfg, const SampleIn& in) {
         dyingEcho = true;
     } else if (dyingEcho && heard > std::max(0.30f * sent, 0.045f)) {
         dyingEcho = false;
-        if (dress < 6) ++dress;
+        putOn();
     }
 
     // Track 3 consecutive louder replies (AWAY)
@@ -478,7 +487,7 @@ void TapeNight::updateTargets(const NightSettings& cfg, const SampleIn& in) {
             }
             if (finished == TN_NEARER && dyingEcho) {
                 dyingEcho = false;
-                if (dress < 6) ++dress;
+                putOn();
             }
             return;
         }
@@ -669,6 +678,7 @@ void TapeNight::status(const NightSettings& cfg, NightStatus& out) const {
     if (!cfg.on) return;
     out.on = true;
     out.stay = cfg.stay;
+    out.now = curStep;
     out.clock = clockMin;
     out.dress = dress;
     out.asleep = asleep;

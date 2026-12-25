@@ -57,10 +57,11 @@ It never edits the song and never makes a step of undo. The page only draws what
 
 `A.tapeNow().night`, or null, is flat and cheap:
 
-    { on, stay, clock,            // minutes past eight, 0..540: it stops at five
+    { on, stay, now,              // now: the sixteenth it is. A trick has gone on for now - since
+      clock,            // minutes past eight, 0..540: it stops at five
       dress,                      // 0..6, what Bert has on: nightshirt, dressing gown, scarf, trousers, waistcoat, jacket, hat
       asleep,                     // Nell, at five
-      nell: { do, since, for, amount },   // do: '' or an id above; since and for in sixteenths; amount 0..1
+      nell: { do, since, for, amount },   // do: '' or an id above; since: the sixteenth it began, for: how many; amount 0..1
       bert: { do, since, for, amount, in },   // in: 1 when he has gone indoors
       stone,                      // where the paving stone is, in cm, or null
       heard, sent,                // the last reply and what was sent, 0..1
@@ -86,7 +87,7 @@ read, the controls at the top, the handwritten lines, and the names for those wh
     art.at(x, y) -> id | null                                // what is under a finger: nothing is smaller than 44 px
     art.ground(x, y) -> { cm, z }                            // where along the hill a point is, and how near
 
-    scene = { night, bar, beat,                              // A.tapeNow().night, and the song's place
+    scene = { night, now, bar, beat,                              // A.tapeNow().night, and the song's place
       tape: { points, length, at, level, wear, speed },      // at: where the splice is, 0..1 of the lap, from the engine
                                                              // level and wear: up to 256 along the loop, 0..1
       nell, bert, pram, stick: { x, y, z, turn, moving },    // cm. x along the hill, y how near the eye, z how high the ground is

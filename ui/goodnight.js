@@ -76,13 +76,13 @@ function colour(data) {
   return { level, wear };
 }
 
-function scene(t, now, steps, points, map, hand, chosen) {
+function scene(t, now, steps, points, map, hand, chosen, step, at) {
   const walk = now.walk || [];
   const wheel = k => place(t, walk, 6 + k, t.things[k]);
   const s = {
-    night: now.night || opening(t),
+    night: now.night || opening(t), now: step,
     bar: Math.floor(steps / 16), beat: steps % 16 / 4,
-    tape: { points, ...map, speed: now.speed ?? t.speed, length: t.cm },
+    tape: { points, ...map, speed: now.speed ?? t.speed, length: t.cm, at },
     nell: wheel(0), bert: wheel(1),
     pram: place(t, walk, 0, t.air.speakers[0]),
     stick: place(t, walk, 4, t.air.mics[0]),
@@ -403,11 +403,31 @@ function mount(el) {
 
   let previous, width, height, scale, drawn = -Infinity, seconds = 0;
   let lastTable, lastState;
+  // The engine says a few times a second which sixteenth it is. Between two readings the clock runs on by itself,
+  // and is drawn gently to each new one, so that nobody's arm moves in jerks
+  let step;
+  function nightStep(n, dt) {
+    if (n?.now == null) return (step = undefined);
+    if (step == null || Math.abs(n.now - step) > 2) return (step = n.now);
+    step += dt * (M.song.bpm || 120) / 15;
+    return (step += (n.now - step) * Math.min(1, dt * 5));
+  }
+  // Where the splice is, 0..1 of the lap, run on between readings in the same way
+  let at;
+  function splice(now, t, dt) {
+    if (!(now.frames > 0) || now.pos == null) return (at = undefined);
+    if (at == null) return (at = now.pos);
+    at += dt * (now.speed ?? t.speed) / t.cm;
+    const off = now.pos - at, near = off - Math.round(off);
+    at += Math.abs(near) > 0.05 ? near : near * Math.min(1, dt * 5);
+    return (at -= Math.floor(at));
+  }
   function tick(ms) {
     if (!box.isConnected) { stop(); return; }
     frame = requestAnimationFrame(tick);
     if (document.hidden) { previous = null; return; }
-    if (previous != null) seconds += (ms - previous) / 1000;
+    const dt = previous == null ? 0 : (ms - previous) / 1000;
+    seconds += dt;
     previous = ms;
     const t = table(), now = A.tapeNow() || {};
     const active = !!t?.night?.on;
@@ -422,7 +442,7 @@ function mount(el) {
       return;
     }
     readMap(ms, now);
-    view = scene(t, now, M.heardSteps(), path(t), map, hand, chosen);
+    view = scene(t, now, M.heardSteps(), path(t), map, hand, chosen, nightStep(now.night, dt), splice(now, t, dt));
     const n = view.night;
     const action = describe(n, lastNight);
     if (action) speech.textContent = action;

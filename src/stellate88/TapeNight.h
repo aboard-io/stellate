@@ -44,6 +44,7 @@ struct NightActorStatus {
 struct NightStatus {
     bool on = false;
     bool stay = false;
+    double now = 0;      // the sixteenth it is, on the clock that since is read from
     int clock = 0;       // 0..540 minutes past eight: stops at five
     int dress = 0;       // 0..6: nightshirt .. hat
     bool asleep = false; // Nell, at five
@@ -157,6 +158,7 @@ private:
     bool stepDue = false;
     uint64_t sampleIdx = 0;
     double laps = 0;
+    double dressLap = 0; // (the lap before which Bert puts nothing more on)
     int clockMin = 0;
     bool asleep = false;
 
@@ -240,6 +242,7 @@ private:
     static uint32_t hash(uint32_t seed, int64_t step, uint32_t salt);
     float measureHowl() const;
     void startActor(Actor& a, int id, double step, double dur, bool manual);
+    void putOn();
     void onSixteenth(const NightSettings& cfg, const SampleIn& in);
     void updateTargets(const NightSettings& cfg, const SampleIn& in);
 };

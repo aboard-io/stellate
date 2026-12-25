@@ -105,6 +105,11 @@ try {
     await part(p, id).press('Space');
     await wait(p, id, true);
   }
+  // told to stay, they say so; let go, they do it
+  await part(p, 'do-POLISH').press('Enter');
+  await p.waitForFunction(() => document.querySelector('.gn [role=status]').textContent.includes('told to stay'));
+  await p.evaluate(() => window.S88C.exec('night.stay', { on: false }));
+  await part(p, 'tricks').press('Space');
   await part(p, 'do-POLISH').press('Enter');
   await p.waitForFunction(() => document.querySelector('.gn [role=status]').textContent.includes('polishes'));
   assert.equal(await runs(p, 'night.do'), 1);
@@ -117,7 +122,7 @@ try {
     && document.querySelector('.gn canvas').clientWidth > 1000);
   await fits(p);
   await p.out();
-  assert.equal(await p.page.evaluate(() => window.S88.song.tapeTable.night.stay), 1);
+  assert.equal(await p.page.evaluate(() => window.S88.song.tapeTable.night.stay), 0);
   assert.deepEqual(errors, []);
   console.log('Goodnight passed on a phone and a wide screen');
 } finally {
