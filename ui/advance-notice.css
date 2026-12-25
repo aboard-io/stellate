@@ -1,0 +1,52 @@
+/* ADVANCE NOTICE (ui/advance-notice.js): the end of an afternoon */
+.an {
+  --plum: #3a2b50;
+  display: grid;
+  gap: 10px 18px;
+  height: 100vh;
+  height: 100dvh;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  grid-template: "top top" auto "yard yard" minmax(0, 1fr) "heard set" auto "end set" auto / minmax(300px, 390px) minmax(0, 1fr);
+  background: linear-gradient(#f3d9bd, #dcb49c);
+  color: #2a2038;
+}
+.an-read { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+.an .pl-b { min-height: 44px; min-width: 44px; background: linear-gradient(#fffaf0, #f6e6d2); box-shadow: 0 1px 0 #fff inset, 0 1px 2px rgba(70,35,50,.35), 0 3px 8px rgba(70,35,50,.16); color: #2a2038 }
+.an :focus-visible { outline: 3px solid var(--plum); outline-offset: 2px }
+.an-top { grid-area: top; display: flex; gap: 8px; align-items: center }
+.sp-from { display: flex; align-items: center; gap: 4px; margin-inline-end: auto; min-width: 0 }
+.sp-from [data-k=track] { min-width: 0 }
+.sp-from [data-k=track] span:first-child { overflow: hidden; text-overflow: ellipsis; max-width: 13em }
+.sp-bar { min-width: 58px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums }
+.an [data-k=play] { min-width: 76px }
+.an-frame { grid-area: yard; position: relative; min-height: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 18px rgba(70,35,50,.35) }
+.an-yard { position: absolute; inset: 0; touch-action: pan-y; cursor: ew-resize; user-select: none; background: #b97486 }
+.an-yard canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+.an .an-yard:focus-visible { outline: 3px solid #fff; outline-offset: -6px; border-radius: 14px }
+.an-line { position: absolute; left: 16px; right: 16px; top: 12px; margin: 0; pointer-events: none; color: #fff; font: 600 clamp(17px, 2vw, 25px)/1.25 "Avenir Next", system-ui, sans-serif; text-wrap: balance; text-shadow: 0 1px 6px rgba(40,25,60,.65) }
+.an-heard { grid-area: heard; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-self: start }
+.an .an-heard .pl-b { padding: 0 6px !important }
+.an .an-heard .pl-b[aria-pressed=true] { background: var(--plum); color: #fff; box-shadow: 0 2px 5px rgba(20,10,30,.6) inset }
+.an-set { grid-area: set; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 22px }
+.an .pl-sl { --c: var(--plum); height: 48px }
+.an .pl-sl i { top: auto; bottom: 10px; background: linear-gradient(90deg, var(--c) var(--v), #c09a8c var(--v)) }
+.an .pl-sl u { top: auto; bottom: 4px }
+.an .pl-sl span { display: block; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.an .pl-sl.moved span::after { content: " ~" }
+.an-end { grid-area: end; display: flex; gap: 8px }
+.an-end > * { flex: 1 1 auto }
+.an .an-print { background: linear-gradient(#e8683c, #cf4a22); color: #fff; font-weight: 700 }
+.an .an-print:disabled { opacity: .55 }
+@media (max-width: 900px) {
+  .an { display: flex; flex-direction: column; gap: 8px; height: auto; min-height: 100vh; min-height: 100dvh; padding: 8px }
+  .an-top { gap: 5px }
+  .sp-from { gap: 0 }
+  .sp-from [data-k=track] span:first-child { max-width: 5.4em }
+  .sp-bar { min-width: 46px; font-size: 13px }
+  .an .pl-b { padding: 0 9px !important; gap: 4px }
+  .an [data-k=play] { min-width: 54px }
+  .an-heard { align-self: stretch }
+  .an-frame { flex: 1 1 330px; min-height: 300px }
+  .an-set { grid-template-columns: 1fr 1fr; gap: 4px 16px }
+}

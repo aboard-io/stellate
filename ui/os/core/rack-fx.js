@@ -112,11 +112,11 @@ const ofProg = (/** @type {Any} */ p, /** @type {string} */ kind) => ({
 });
 const kept = new Map(), read = new WeakMap(); // (by name, and by program)
 /** the machine's effect called NAME, or null: { name, unit, kind, about, settings, modes, mix (null: it has its
- * own), key, cost(mode) } @param {string} name */
+ * own), key, cost(mode) }. ADVANCE NOTICE is late by the tempo, which a rack is not told @param {string} name */
 const of = name => {
   const n = String(name).toUpperCase(); if (kept.has(n)) return kept.get(n);
   const t = M().INSERT_TYPES.find((/** @type {Any} */ q) => q.name === n), own = (MC().OWN || {})[n];
-  const d = t ? (t.idle || n === 'OFF' || n === 'USER' ? null : ofType(t))
+  const d = t ? (t.idle || n === 'OFF' || n === 'USER' || n === 'ADVANCE NOTICE' ? null : ofType(t))
     : own ? ofProg(own, (MC().OWN_KINDS || {})[n] || 'filter') : null;
   if (d) kept.set(n, d); return d;
 };

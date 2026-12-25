@@ -2,6 +2,7 @@
 // to draw, and photographed. The map and the library show them.
 //   node tools/shelf_thumbs.mjs [names matching]      writes ui/kit/shelf/KIND-ID.webp, about 6 KB each
 //   node tools/shelf_thumbs.mjs --missing             those that have none
+//   SECONDS=8 node tools/shelf_thumbs.mjs lab-X       for a room that has a sound to work out first
 // Run it when a room's look changes, or when one is added (tests/shelf.test.mjs says which is missing).
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { chromium, root } from '../tests/browser/site.mjs';
@@ -13,7 +14,7 @@ const list = await first.page.evaluate(() => { const B = window.S88Surface.page.
 const todo = list.filter(([n]) => want.test(n) && !(missing && existsSync(out + n + '.webp'))), n = todo.length; let bytes = 0;
 const one = async () => {
   let p = null; for (let x; (x = todo.shift());) try {
-    if (p) await p.page.close(); p = await room(ctx, x[1]); await p.page.waitForTimeout(2500);
+    if (p) await p.page.close(); p = await room(ctx, x[1]); await p.page.waitForTimeout((+process.env.SECONDS || 2.5) * 1000);
     const png = await p.page.locator('.room').screenshot();
     const url = await first.page.evaluate(async ([src, W, H]) => { const i = new Image(); i.src = 'data:image/png;base64,' + src; await i.decode(); const k = Math.max(W / i.width, H / i.height), c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(i, (W - i.width * k) / 2, 0, i.width * k, i.height * k); return c.toDataURL('image/webp', 0.72); }, [png.toString('base64'), W, H]);
     const d = Buffer.from(url.split(',')[1], 'base64'); bytes += d.length; writeFileSync(out + x[0] + '.webp', d); console.log(x[0]);

@@ -134,7 +134,7 @@
     ["CONVOLVER", 172], ["FIR ECHO", 76], ["BBD", 88], ["HALL 16", 364], ["TANK", 180], ["CLOUD", 184], ["MULTIBAND", 192], ["LIMITER", 236], ["FREQ SHIFT", 188], ["DIODE CLIP", 748], ["GRANULAR", 280], ["AMP", 568], ["POST OFFICE", 160], ["EXT HW", 0],
     ["WEATHER", 224],
     ["AQUARIUM", 336],
-    ["MOTH", 336], ["PITCH FIX", 420]
+    ["MOTH", 336], ["PITCH FIX", 420], ["ADVANCE NOTICE", 300]
   ]/*NEND*/);
   const NNAT = 4;
   /** a native block's price in cycles a sample, or -1 for a name that is none (as the engine's mc::nativeCost) */

@@ -444,6 +444,16 @@ This index lists every function, library function, command and block word of SPL
 - [controls.use](cmd-labs.md#controls-use), Lab commands
 - [controls.where](cmd-labs.md#controls-where), Lab commands
 - [CONV](words-dsp.md#conv), Sound program nodes
+- [copier.bin](cmd-labs.md#copier-bin), Lab commands
+- [copier.copy](cmd-labs.md#copier-copy), Lab commands
+- [copier.glass](cmd-labs.md#copier-glass), Lab commands
+- [copier.hear](cmd-labs.md#copier-hear), Lab commands
+- [copier.keep](cmd-labs.md#copier-keep), Lab commands
+- [copier.lamp](cmd-labs.md#copier-lamp), Lab commands
+- [copier.lay](cmd-labs.md#copier-lay), Lab commands
+- [copier.set](cmd-labs.md#copier-set), Lab commands
+- [copier.stop](cmd-labs.md#copier-stop), Lab commands
+- [copier.use](cmd-labs.md#copier-use), Lab commands
 - [copy](functions.md#copy), Built-in functions
 - [COPY](words-note.md#copy), Note program nodes
 - [cords](lib-euro-systems.md#cords), The euro-systems library
@@ -1771,6 +1781,13 @@ This index lists every function, library function, command and block word of SPL
 - [notes.transpose](cmd-pattern.md#notes-transpose), Pattern and note commands
 - [notes85](lib-s85.md#notes85), The s85 library
 - [notesof](lib-lesson.md#notesof), The lesson library
+- [notice.hear](cmd-insert.md#notice-hear), Insert commands
+- [notice.listen](cmd-insert.md#notice-listen), Insert commands
+- [notice.live](cmd-insert.md#notice-live), Insert commands
+- [notice.print](cmd-insert.md#notice-print), Insert commands
+- [notice.set](cmd-insert.md#notice-set), Insert commands
+- [notice.stop](cmd-insert.md#notice-stop), Insert commands
+- [notice.use](cmd-insert.md#notice-use), Insert commands
 - [num](functions.md#num), Built-in functions
 - [NUMBER](words-dsp.md#number), Sound program nodes
 - [NUMBER](words-note.md#number), Note program nodes

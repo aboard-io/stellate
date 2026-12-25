@@ -1650,6 +1650,32 @@ song.tracks[2].inserts length: was 0, now 1
 
 See also: [`AUTO-TALENT`](ref-inserts.md#auto-talent), [`insert.add`](cmd-insert.md#insert-add).
 
+## ADVANCE NOTICE
+
+Puts a shadow before each hit of the track, as [Advance Notice](#lab:advance-notice) does. It is what a lossy codec gets wrong, let through ahead of the hit and never after it. It has to wait for each hit, and the mixer holds the rest of the song back by as much, up to 1.3 seconds. For a track that is played by hand, print the shadow instead.
+
+Table: Controls of ADVANCE NOTICE
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **Early** | 1 to 64 | 8 | How long before a hit its shadow begins, in sixteenths of a beat: 16 is a beat. It stops at the hit before. Where the mixer cannot wait that long, it is halved. |
+| **Damage** | 0 to 100 | 55 | How coarsely the sound is written down. At zero there is no shadow. |
+| **Water** | 0 to 100 | 35 | The shadow is written down badly a second time, in short pieces. |
+| **Tone** | 0 to 100 | 50 | Dark at 0 and bright at 100. |
+| **Soft hits** | 0 to 100 | 40 | Which hits have a shadow. At 0 only the loudest so far, at 100 all down to 48 dB under it. |
+| **Loud** | 0 to 100 | 50 | How loud the shadow is. |
+
+```spl alone
+track.select t=2
+insert.add t=2 type="ADVANCE NOTICE"
+```
+
+```result
+song.tracks[2].inserts length: was 0, now 1
+```
+
+See also: [`notice.live`](cmd-insert.md#notice-live), [`notice.print`](cmd-insert.md#notice-print), [`insert.param`](cmd-insert.md#insert-param).
+
 ## Related topics
 
 - [The effects rack](../effects-rack.md)

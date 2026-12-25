@@ -121,6 +121,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Adding the bass and the chords in SPL](../first-song.md#adding-the-bass-and-the-chords-in-spl), A first song
 - [Additive](ref-wavetables.md#additive), Wave sets
 - [Addresses](../studio-window.md#addresses), The window
+- [Advance Notice](../studios.md#advance-notice), Studios and rooms
+- [ADVANCE NOTICE](ref-inserts.md#advance-notice), Insert effects
 - [Age and wear](../effects-rack.md#age-and-wear), The effects rack
 - [Ageing a track](../aging.md#ageing-a-track), Ageing and loss
 - [Ageing and loss](../aging.md)
@@ -1428,6 +1430,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The writing library](lib-writing.md)
 - [THEME](ref-mangles.md#theme), Mangles
 - [THIN](ref-mangles.md#thin), Mangles
+- [Third Copy](../studios.md#third-copy), Studios and rooms
 - [Time in a script](../spl-time.md)
 - [Titles](../spl-pictures.md#titles), Picture programs
 - [Tools](../spl-tools.md)

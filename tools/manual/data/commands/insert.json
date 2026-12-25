@@ -486,6 +486,90 @@
     "moth.set"
    ]
   },
+  "notice.listen": {
+   "about": "Listens to some bars of a track for hits, for [Advance Notice](#lab:advance-notice). The song stays as it is.",
+   "args": {
+    "t": "The track, counted from 0. Leave it out for the selected track.",
+    "bar": "The first bar of the song to listen to, counted from 1.",
+    "bars": "How many bars, 1 to 4. Leave it out for one."
+   },
+   "needs": "a track that plays in those bars",
+   "why": "The sound of a track is worked out by the page, with the song open.",
+   "see": [
+    "notice.hear",
+    "notice.print"
+   ]
+  },
+  "notice.hear": {
+   "about": "Plays what was listened to round and round, apart from the song.",
+   "args": {
+    "what": "Choose `both`, `shadow` for the shadow alone, or `dry` for the hits alone."
+   },
+   "needs": "something listened to",
+   "why": "The sound of a track is worked out by the page, with the song open.",
+   "see": [
+    "notice.stop"
+   ]
+  },
+  "notice.stop": {
+   "about": "Stops what `notice.hear` plays.",
+   "example": "notice.stop",
+   "see": [
+    "notice.hear"
+   ]
+  },
+  "notice.print": {
+   "about": "Works out the shadow of a track and puts it on an audio track of its own, beside the hits. They stay as they are. The settings follow their automation from bar to bar.",
+   "args": {
+    "t": "The track, counted from 0. Leave it out for the selected track.",
+    "from": "The first bar, counted from 1. Leave it out for the first of the song.",
+    "to": "The last bar. Leave it out for the last of the song."
+   },
+   "needs": "a track with hits, and room for one more track",
+   "changes": "the tracks of the song",
+   "why": "The sound of a track is worked out by the page, with the song open.",
+   "see": [
+    "notice.set",
+    "notice.live"
+   ]
+  },
+  "notice.live": {
+   "about": "Adds the insert ADVANCE NOTICE to a track with the settings of the room. It waits for each hit, and the mixer holds the rest of the song back by as much.",
+   "args": {
+    "t": "The track, counted from 0. Leave it out for the selected track."
+   },
+   "needs": "a free place on the track",
+   "changes": "the inserts on the track",
+   "example": "notice.live t=0",
+   "see": [
+    "inserts:ADVANCE NOTICE",
+    "notice.print"
+   ]
+  },
+  "notice.set": {
+   "about": "Changes one setting of the shadow.",
+   "args": {
+    "key": "Choose `early`, `damage`, `water`, `tone`, `soft` or `level`.",
+    "value": "`early` is in beats, from 0.0625 to 4. The others are 0 to 100."
+   },
+   "changes": "the shadow's settings in the song",
+   "example": "notice.set key=\"early\" value=1",
+   "see": [
+    "notice.use",
+    "notice.print"
+   ]
+  },
+  "notice.use": {
+   "about": "Changes the settings to those of a shadow for a job.",
+   "args": {
+    "preset": "Choose `best`, `breath`, `draught`, `puddle` or `rumour`."
+   },
+   "changes": "the shadow's settings in the song",
+   "example": "notice.use preset=\"breath\"",
+   "see": [
+    "notice.set"
+   ]
+  },
   "insert.makeRoom": {
    "about": "Dips a track each time that another track hits, so that the other is heard. It adds the effect Pump, set to listen to that track.",
    "args": {

@@ -69,7 +69,8 @@ template <class Read, class Write> bool renderEffect(long n, const EffectSpec& f
     const long pre = long(sr / 2) / B * B;
     std::vector<float> zl(size_t(B), 0.f), zr(size_t(B), 0.f);
     // Flush the detector delay and keep exactly the selected length.
-    const int delay = s.type == INS_PITCHFIX ? intone::Fix::delay(sr) : 0;
+    if (s.type == INS_NOTICE) { Song at; at.bpm = fx.bpm; proc->provisionMicro(s, at); }
+    const int delay = s.type == INS_PITCHFIX ? intone::Fix::delay(sr) : s.type == INS_NOTICE ? s.netLate : 0;
     for (long i = -pre; i < n + delay; i += B) {
         const int m = int(std::min<long>(B, n + delay - i));
         clk.pos16 = fx.pos16 + double(i) * clk.inc16;

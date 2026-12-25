@@ -88,7 +88,7 @@ function goes(s, lane) {
   if (mod === 'master') return { ...out, path: pid === 'master' ? ['master'] : ['mix', pid] };
   if (mod === 'bus') return s.groups && s.groups[k] ? { ...out, path: ['groups', k, pid === 'bus_pan' ? 'pan' : 'level'] } : null;
   if (mod === 'send') return s.fx && s.fx[k] ? { ...out, path: ['fx', k, pid === 'send_feed' ? 'feed' : 'ret'] } : null;
-  if (!tr) return null;
+  if (!tr || root.S88App?.sheets?.knob(g)) return null; // (one of ui/os/app/sheets.js: it is in the print already)
   if (tr.mode === 3 && g.pad != null && g.pad >= 0 && g.pad < 16 && def.padPath) return { ...out, path: ['tracks', t, 'kit', g.pad | 0, ...def.padPath] };
   if (tr.mode !== 3 && def.opPath) return { ...out, path: ['tracks', t, 'patch', ...def.opPath] };
   const index = findEngineParamIdx(t, pid); return index < 0 ? null : { ...out, index };

@@ -471,6 +471,47 @@ To wear thin spots in a sound:
 
 The insert [MOTH](ref/ref-inserts.md) works with the room closed. A script uses [the insert commands](ref/cmd-insert.md).
 
+## Third Copy
+
+[Third Copy](#lab:third-copy) is an office copier with a bar of your track on the glass. The dark marks are the sound:
+time along the bottom, low notes below and high ones above. What is loud is black. What the machine does to the marks is done to the sound.
+
+To make a third copy:
+
+1. Choose a track and a bar. The original lies on the glass.
+2. Press the green button. The copy is laid on the glass and plays. Press it twice more.
+   Each copy is of the one before, so quiet things go white, loud things go solid, and they stay that way.
+3. Press **141 %** and copy again. A4 becomes A3, which is 1.41 times as long and a tritone higher.
+   It is slower and higher at once. A tape has to choose.
+4. Turn the sheet by an edge. Its high notes leave first.
+5. Tap an older sheet to go back to it. **Keep** puts the sheet on the glass into the song as a clip.
+
+**Three sizes at once** copies a small, an equal and a large sheet under one lamp: a canon, each voice in its own time.
+
+The rest is under **The machine**. **Low toner** wears the marks thin. **Dirty drum** draws a line across every sheet, and a line across the sheet is a whistle.
+Copy that copy with a clean drum and the whistle is still there. **Jam** pleats the paper, so a moment goes round again.
+**Demonstration model** changes nothing, which is how you know the rest is the machine.
+
+Copying is worked out before you hear it and costs the song nothing afterwards. A script uses [the lab commands](ref/cmd-labs.md).
+
+## Advance Notice
+
+[Advance Notice](#lab:advance-notice) is a drummer in a yard with the sun low behind him. His shadow goes first.
+
+When music is squeezed into a small file, a sharp hit leaves a faint wash just before itself, a mistake that listeners are not meant to notice. Here it is all you get, as long as you like.
+
+To send a shadow ahead:
+
+1. Choose a drum track and a bar. Without drums there is a rimshot to begin with.
+2. Drag the shadow to the left and let go. A breath is drawn that much sooner, and ends where the stick lands.
+3. Press **Shadow alone**. The hits are gone and you can still tell when they were.
+4. Turn up **Damage** for a rougher breath and **Water** for a wetter one. At no damage there is no shadow.
+   Turn down **Soft hits** when a small hit is in the way of a large one’s shadow.
+5. Press **Put the shadow in the song**. It goes on a track of its own beside the drums, which stay as they are.
+
+**Play it live** adds the insert [ADVANCE NOTICE](ref/ref-inserts.md) instead. Nobody can hear a hit before it is played, so the song waits: the mixer holds every other track back by as much.
+A script uses [the insert commands](ref/cmd-insert.md).
+
 ## Stoats
 
 [Stoats](#lab:stoats) is a drum sequencer. The bar is a hillside, and time goes from left to right. Each drum has a path and a stoat who walks it. What the stoat meets is what you hear.

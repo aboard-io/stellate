@@ -8,6 +8,7 @@ Each lab has its own commands, and each keeps its work in the song. A script can
 
 Every lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.
 
+- `copier`: [Third Copy](../studios.md#third-copy), an office copier for a bar of a track.
 - `drone`: [the Drone Lab](../studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.
 - `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.
 - `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.
@@ -54,6 +55,16 @@ Table: Commands on this page
 | [`controls.turn`](#controls-turn) | Turns a knob by clicks. |
 | [`controls.use`](#controls-use) | Chooses how many knobs, pads and steps the panel Controls has. |
 | [`controls.where`](#controls-where) | Says the track, the pattern, the place and the page. |
+| [`copier.bin`](#copier-bin) | Throws a sheet away. |
+| [`copier.copy`](#copier-copy) | Copies a sheet with the settings of the machine, and lays the copy on the glass. |
+| [`copier.glass`](#copier-glass) | Prints some bars of a track and lays them on the glass of [the copier](#lab:third-copy) as the original. |
+| [`copier.hear`](#copier-hear) | Plays a sheet round and round, apart from the song. |
+| [`copier.keep`](#copier-keep) | Keeps a sheet as a recording, and puts it on an audio track as a clip. |
+| [`copier.lamp`](#copier-lamp) | Copies a sheet in several sizes under one lamp. |
+| [`copier.lay`](#copier-lay) | Lays one of the sheets on the glass. |
+| [`copier.set`](#copier-set) | Changes one setting of the machine. |
+| [`copier.stop`](#copier-stop) | Stops the sheet that is playing. |
+| [`copier.use`](#copier-use) | Changes the settings to those of a machine you may have met. |
 | [`drone.back`](#drone-back) | Goes back to where the move began. |
 | [`drone.carry`](#drone-carry) | Moves an effect to another voice, or to those for all. |
 | [`drone.choose`](#drone-choose) | Gives one control of the drone one of its kinds. |
@@ -808,6 +819,222 @@ controls.where
 The song does not change.
 
 See also: [`controls.open`](cmd-labs.md#controls-open).
+
+## copier.bin
+
+```text
+copier.bin [sheet=WHOLE]
+```
+
+Throws a sheet away. A clip that was kept from it stays in the song.
+
+Table: Arguments of copier.bin
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `sheet` | whole number | No |  |  | The number of the sheet. Leave it out for the one on the glass. |
+
+Needs: a sheet on the glass.
+
+This command has no example here. The sound of a track is worked out by the page, with the song open.
+
+See also: [`copier.lay`](cmd-labs.md#copier-lay).
+
+## copier.copy
+
+```text
+copier.copy [sheet=WHOLE] [size=NUMBER] [times=WHOLE]
+```
+
+Copies a sheet with the settings of the machine, and lays the copy on the glass. The next copy is then a copy of the copy.
+
+Table: Arguments of copier.copy
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `sheet` | whole number | No |  |  | The number of the sheet. Leave it out for the one on the glass. |
+| `size` | number | No |  |  | The size in percent, 50 to 200. At 141 it is 1.41 times as long and a tritone higher. Leave it out for the size that is set. |
+| `times` | whole number | No |  |  | How many copies to make, each of the one before. Leave it out for one. |
+
+Needs: a sheet on the glass.
+
+This command has no example here. The sound of a track is worked out by the page, with the song open.
+
+See also: [`copier.set`](cmd-labs.md#copier-set), [`copier.lamp`](cmd-labs.md#copier-lamp), [`copier.keep`](cmd-labs.md#copier-keep).
+
+## copier.glass
+
+```text
+copier.glass [t=WHOLE] [bar=WHOLE] [bars=WHOLE]
+```
+
+Prints some bars of a track and lays them on the glass of [the copier](#lab:third-copy) as the original. The song stays as it is. The sheets that lie there stay too.
+
+Table: Arguments of copier.glass
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
+| `bar` | whole number | No |  |  | The first bar of the song to take, counted from 1. Leave it out for bar 1. |
+| `bars` | whole number | No |  |  | How many bars, 1 to 4. Leave it out for one. |
+
+Needs: a track that plays in those bars.
+
+This command has no example here. The sound of a track is worked out by the page, with the song open.
+
+See also: [`copier.copy`](cmd-labs.md#copier-copy), [`copier.lay`](cmd-labs.md#copier-lay).
+
+## copier.hear
+
+```text
+copier.hear [sheet=WHOLE]
+```
+
+Plays a sheet round and round, apart from the song.
+
+Table: Arguments of copier.hear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `sheet` | whole number | No |  |  | The number of the sheet. Leave it out for the one on the glass. |
+
+Needs: a sheet on the glass.
+
+This command has no example here. The sound of a track is worked out by the page, with the song open.
+
+See also: [`copier.stop`](cmd-labs.md#copier-stop).
+
+## copier.keep
+
+```text
+copier.keep [sheet=WHOLE] [t=WHOLE] [bar=WHOLE]
+```
+
+Keeps a sheet as a recording, and puts it on an audio track as a clip.
+
+Table: Arguments of copier.keep
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `sheet` | whole number | No |  |  | The number of the sheet. Leave it out for the one on the glass. |
+| `t` | whole number | No |  |  | An audio track for the clip, counted from 0. Leave it out for a new track. |
+| `bar` | whole number | No |  |  | The bar where the clip begins, counted from 1. Leave it out for the bar the original came from. |
+
+Needs: a sheet on the glass. Changes: the tracks of the song.
+
+This command has no example here. The sound of a track is worked out by the page, with the song open.
+
+See also: [`copier.copy`](cmd-labs.md#copier-copy).
+
+## copier.lamp
+
+```text
+copier.lamp [sizes=TEXT] [sheet=WHOLE]
+```
+
+Copies a sheet in several sizes under one lamp. They set off together and play as one sheet, a canon whose voices keep their own time and their own key.
+
+Table: Arguments of copier.lamp
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `sizes` | string | No |  |  | The sizes in percent with a space between them. Leave it out for `"71 100 141"`. |
+| `sheet` | whole number | No |  |  | The number of the sheet. Leave it out for the one on the glass. |
+
+Needs: a sheet on the glass.
+
+This command has no example here. The sound of a track is worked out by the page, with the song open.
+
+See also: [`copier.copy`](cmd-labs.md#copier-copy), [`copier.keep`](cmd-labs.md#copier-keep).
+
+## copier.lay
+
+```text
+copier.lay sheet=WHOLE
+```
+
+Lays one of the sheets on the glass.
+
+Table: Arguments of copier.lay
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `sheet` | whole number | Yes |  |  | The number of the sheet. The original is the first. |
+
+Needs: a sheet with that number.
+
+This command has no example here. The sound of a track is worked out by the page, with the song open.
+
+See also: [`copier.hear`](cmd-labs.md#copier-hear), [`copier.bin`](cmd-labs.md#copier-bin).
+
+## copier.set
+
+```text
+copier.set key=TEXT value=NUMBER
+```
+
+Changes one setting of the machine. The next copy is made with it.
+
+Table: Arguments of copier.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `key` | string | Yes |  |  | Choose `size`, `contrast`, `crooked`, `wear`, `dirt`, `line`, `jam`, `jamAt` or `seed`. |
+| `value` | number | Yes |  |  | A number. `size` is 50 to 200 percent, `crooked` 0 to 12 degrees, `line` the pitch of the whistle in Hz, `seed` which of 999 machines it is, and the others 0 to 100. |
+
+Changes: the copier's settings in the song.
+
+```spl alone
+copier.set key="contrast" value=70
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`copier.use`](cmd-labs.md#copier-use), [`copier.copy`](cmd-labs.md#copier-copy).
+
+## copier.stop
+
+```text
+copier.stop
+```
+
+Stops the sheet that is playing.
+
+```spl alone
+copier.stop
+```
+
+The song does not change.
+
+See also: [`copier.hear`](cmd-labs.md#copier-hear).
+
+## copier.use
+
+```text
+copier.use preset=TEXT
+```
+
+Changes the settings to those of a machine you may have met.
+
+Table: Arguments of copier.use
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `preset` | string | Yes |  |  | Choose `best`, `toner`, `drum`, `hurry`, `jam` or `perfect`. `perfect` changes nothing. |
+
+Changes: the copier's settings in the song.
+
+```spl alone
+copier.use preset="toner"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`copier.set`](cmd-labs.md#copier-set).
 
 ## drone.back
 

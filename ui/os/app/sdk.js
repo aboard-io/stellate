@@ -138,6 +138,7 @@ function initVars(obj) {
 function targetKey(target) {
   if (!target || typeof target !== 'object') return 'track:0:cutoff:0';
   if (target.module && target.knob) return 'rack:' + target.module + ':' + target.knob;
+  if (AA.sheets?.knob(target)) return 'sheet:' + target.module + ':' + target.param;
   const p = String(target.param || 'cutoff').toLowerCase();
   if (p === 'bpm' || p === 'swing' || p === 'master' || p.startsWith('vid.')) return 'song:' + p;
   return 'track:' + (target.track | 0) + ':' + p + ':' + (target.k | 0);
@@ -178,6 +179,8 @@ function resolveText(raw) {
  * @param {any} target @returns {{ value: number, display: string, label: string }} */
 function paramGet(target) {
   if (!target || typeof target !== 'object') return { value: 0.5, display: '50%', label: 'PARAM' };
+  const printed = AA.sheets?.knob(target);
+  if (printed) return printed;
   if (target.module && target.knob && A.roomKnob) {
     const k = A.roomKnob(String(target.module), String(target.knob));
     if (k) {
@@ -236,6 +239,7 @@ function paramGet(target) {
  * @param {any} target @param {number} norm */
 function paramApply(target, norm) {
   if (!target || typeof target !== 'object' || !M.song) return;
+  if (AA.sheets?.knob(target)) return; // (read when a sheet is printed: ui/os/app/sheets.js)
   const u = clamp(Number(norm) || 0, 0, 1);
   const p = String(target.param || 'level').toLowerCase();
   const ti = target.track != null ? clamp(target.track | 0, 0, Math.max(0, (M.song.tracks || []).length - 1)) : (U.track | 0);

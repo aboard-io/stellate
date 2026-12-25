@@ -4,6 +4,8 @@ interface EffectTarget {where: InsWhere & {slot:number}; item: Insert; label:str
 interface S88AppApi {
   /** the games of ui/spl/games as their rooms read them (tools/spl_games.mjs), and Stoats (ui/os/app/stoats.js) */
   games: Record<string, string>; stoats: any;
+  /** a bar of a track as a sheet, Third Copy's desk and Advance Notice's wall (ui/os/app/sheets.js, copier.js, notice.js) */
+  sheets: any; copier: any; notice: any;
   W: WordsApi; // (words.js)
   /** the destination a control bound to this command moves, or null */
   destFor(cmd: string, a?: CommandArgs): ModDest | null; // (mod.js)
