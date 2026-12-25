@@ -8,7 +8,7 @@ let genre = {
     voicing: "ninths",
     verse: [[{chord: 1, as: "m9"}, {chord: 1, as: "m9"}, {chord: 1, as: "m9"}, {chord: 1, as: "m9"}], [{chord: 1, as: "m9"}, {chord: 1, as: "m9"}, {chord: 4, as: "9"}, {chord: 4, as: "9"}]],
     chorus: [[{chord: 4, as: "9"}, {chord: 4, as: "9"}, {chord: 1, as: "m9"}, {chord: 1, as: "m9"}], [{chord: 3, as: "maj7"}, {chord: 2, as: "m7"}, {chord: 1, as: "m9"}, {chord: 1, as: "m9"}]],
-    bridge: [{chord: 6, as: "maj7"}, {chord: 6, as: "maj7"}, {chord: 5, as: "m7"}, {chord: 5, as: "7"}],
+    bridge: [{chord: 3, as: "maj7"}, {chord: 3, as: "maj7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}],
     held: true,
   },
   form: {

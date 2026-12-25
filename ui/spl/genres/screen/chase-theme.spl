@@ -13,7 +13,7 @@ let genre = {
     sections: [{role: "verse", name: "Scanner", bars: 4, with: ["rhythm", "drums"]}, {role: "verse", name: "Night road", bars: 8, with: ["drums", "bass", "rhythm", "lead"]}, {role: "chorus", name: "Theme", bars: 8}, {role: "bridge", name: "Danger", bars: 4, with: ["drums", "bass", "chords", "rhythm"]}, {role: "chorus", name: "Theme", bars: 8}, {role: "break", name: "Gone", bars: 2, with: ["rhythm"]}],
   },
   dials: {
-    varies: none, dropouts: none, stops: 10, octaves: 10, clusters: none, fills: 20,
+    varies: none, layers: 15, dropouts: none, stops: 10, octaves: 10, clusters: none, fills: 20,
     space: none, echo: 25,
   },
   drums: {

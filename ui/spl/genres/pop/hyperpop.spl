@@ -13,7 +13,7 @@ let genre = {
     key_change: 2,
   },
   dials: {
-    rolls: 15, melisma: 15, slides: 25, room: none, layers: none, dropouts: 20, octaves: 10,
+    rolls: 15, melisma: 15, slides: 25, room: none, layers: none, dropouts: 5, octaves: 10,
     hat_rolls: 20, claps: none, dirt: 40, bright: 68,
   },
   drums: {

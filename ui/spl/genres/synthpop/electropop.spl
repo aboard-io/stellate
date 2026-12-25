@@ -13,8 +13,7 @@ let genre = {
     key_change: -1,
   },
   dials: {
-    slides: 12, room: 10, layers: 10, dropouts: 18, octaves: 15, claps: 30, dirt: 10,
-    bright: 60,
+    slides: 12, room: 10, layers: 10, dropouts: 4, octaves: 15, claps: 30, dirt: 10, bright: 60,
   },
   drums: {
     kick: [0, 4, 8, 12],

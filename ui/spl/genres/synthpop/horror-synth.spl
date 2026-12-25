@@ -10,11 +10,11 @@ let genre = {
   },
   form: {
     plan: "arc", energy: [30, 55, 75, 20, 85, 30], even: true,
-    sections: [{role: "verse", name: "Five", bars: 4, with: ["chords", "percussion"]}, {role: "verse", name: "Street", bars: 8, with: ["chords", "bass", "percussion", "drone"]}, {role: "chorus", name: "Closer", bars: 8, with: ["chords", "bass", "percussion", "lead", "texture"]}, {role: "break", name: "Behind you", bars: 4, with: ["texture", "drone", "counter"]}, {role: "chorus", name: "Closer", bars: 8}, {role: "verse", name: "Five", bars: 4, with: ["chords", "drone"], tempo: [96, 86]}],
+    sections: [{role: "verse", name: "Five", bars: 4, with: ["chords", "rhythm", "percussion"]}, {role: "verse", name: "Street", bars: 8, with: ["chords", "rhythm", "bass", "percussion", "drone"]}, {role: "chorus", name: "Closer", bars: 8, with: ["chords", "rhythm", "bass", "percussion", "lead", "texture"]}, {role: "break", name: "Behind you", bars: 4, with: ["texture", "drone", "counter"]}, {role: "chorus", name: "Closer", bars: 8}, {role: "verse", name: "Five", bars: 4, with: ["chords", "rhythm", "drone"], tempo: [96, 86]}],
     key_change: -1,
   },
   dials: {
-    varies: 0, layers: 15, dropouts: 0, clusters: 12, accents: 20, space: 62, echo: 15,
+    varies: 0, layers: 0, dropouts: 0, clusters: 12, accents: 20, space: 62, echo: 15,
   },
   drums: {
     kick: [0, 12],
@@ -24,7 +24,7 @@ let genre = {
   bass: {
     sound: "Ladder bass", player: "LOW SYNTH",
     line: [[0, 1, 18], [20, 1, 18], [40, -2, 18], [60, -3, 18]],
-    level: -5, reverb: 14, effect: {type: "warm", amount: 40, mix: 70},
+    level: -9, reverb: 14, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
     sound: "Upright piano, model", player: "PIANO",
@@ -43,10 +43,17 @@ let genre = {
     steps: {clap: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18]}, player: "TICK", level: -9,
   },
   drone: {
-    sound: "Synth strings, sampled", plays: "drone", player: "COLD STRINGS", level: 13,
+    sound: "Synth strings, sampled", plays: "drone", player: "COLD STRINGS", level: -1,
+  },
+  rhythm: {
+    sound: "Synth pluck", plays: "unison",
+    line: [[0, 5, 2], [2, 1, 2], [4, 1, 2], [6, 5, 2], [8, 1, 2], [10, 1, 2], [12, 5, 2], [14, 1, 2], [16, 6, 2], [18, 1, 2]],
+    player: "DOUBLE", level: 0,
   },
   texture: {sound: "String machine", plays: "held", player: "STRINGS"},
-  counter: {sound: "Synth brass, sampled", plays: "stabs", player: "STING"},
+  counter: {
+    sound: "Synth brass, sampled", plays: "stabs", player: "STING", level: 12,
+  },
   style: {sound: "synthwave", mix: "SCORE", glue: 3},
 }
 
@@ -67,7 +74,7 @@ let reading = {
   rhythm: "Ten even eighths, counted three, three, two and two, with a dry tick on each.",
   melody: "Hardly any. The piano turns on two notes and one a step above; a synthesizer holds long notes.",
   harmony: "One minor chord. The bass goes down beneath it and changes its meaning.",
-  instruments: "Synthesizers, piano, a tick; in Italy a rock band with bells, whispers and lute.",
+  instruments: "Synthesizers, piano with one of them doubling it, a tick; in Italy a rock band with bells, whispers and lute.",
   form: "The figure alone, then the bass, then the strings. It stops when something happens.",
   production: "Dry, cheap and close. A few tracks of tape and no orchestra.",
   who: "John Carpenter with Dan Wyman and Alan Howarth; Goblin in Italy",

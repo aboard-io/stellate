@@ -6,7 +6,7 @@ let genre = {
   key: ["E", "A", "D"], scale: "dorian", tune_scale: "penta minor",
   harmony: {
     voicing: "sevenths", verse: [[1, 1, 7, 7], [1, 4, 1, 4]],
-    chorus: [[6, 7, 1, 1], [4, {chord: 7, as: "major"}, 3, 1]],
+    chorus: [[3, {chord: 7, as: "major"}, 1, 1], [4, {chord: 7, as: "major"}, 3, 1]],
     bridge: [{chord: 4, as: "maj7"}, {chord: 3, as: "m7"}, {chord: 2, as: "m7"}, {chord: 5, as: "m7"}],
     settle: true,
   },

@@ -7,7 +7,7 @@ let genre = {
   harmony: {
     voicing: "ninths", follow: "stay",
     verse: [[{chord: 1, as: "m9"}, {chord: 1, as: "m9"}, {chord: 4, as: "9"}, {chord: 4, as: "9"}], [{chord: 1, as: "m9"}, {chord: 1, as: "m9"}, {chord: 1, as: "m9"}, {chord: 2, as: "m7"}]],
-    chorus: [[{chord: 6, as: "maj7"}, {chord: 5, as: "m7"}, {chord: 1, as: "m9"}, {chord: 1, as: "m9"}], [{chord: 1, as: "m9"}, {chord: 3, as: "maj7"}, {chord: 4, as: "9"}, {chord: 1, as: "m9"}]],
+    chorus: [[{chord: 7, as: "maj7"}, {chord: 4, as: "9"}, {chord: 1, as: "m9"}, {chord: 1, as: "m9"}], [{chord: 1, as: "m9"}, {chord: 3, as: "maj7"}, {chord: 4, as: "9"}, {chord: 1, as: "m9"}]],
     bridge: [{chord: 1, as: "m9"}, {chord: 1, as: "m9"}], settle: false,
   },
   form: {
@@ -15,7 +15,7 @@ let genre = {
     sections: [{role: "verse", name: "Smoke", bars: 8, with: ["chords", "texture", "percussion"]}, {role: "verse", name: "Bass in", bars: 8, with: ["drums", "bass", "chords", "percussion"]}, {role: "chorus", name: "Guitar", bars: 8, with: ["drums", "bass", "chords", "rhythm", "lead", "percussion"]}, {role: "verse", name: "Echo", bars: 8, with: ["drums", "voice", "texture", "bass"]}, {role: "chorus", name: "Flute", bars: 8, with: ["drums", "bass", "chords", "rhythm", "lead", "counter", "percussion"]}, {role: "verse", name: "Late", bars: 8, with: ["drums", "bass", "chords", "voice"]}],
   },
   dials: {
-    room: 15, layers: none, dropouts: 6, stops: none, octaves: none, clusters: 5, ghosts: 25,
+    room: 15, layers: none, dropouts: 0, stops: none, octaves: none, clusters: 5, ghosts: 25,
     claps: none, pocket: 66, swells: none, touch: none, space: 64, echo: 45, wear: 25,
   },
   drums: {
