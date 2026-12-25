@@ -600,6 +600,8 @@ interface NotesParts {
 }
 
 interface S88AppApi {
+  /** what a room tries on a pattern before it is kept, and the notes by departure (os/app/audition.js) */
+  audition: any;
   /** the note editor: how many pixels a step and a row are when nothing is set, and the least a step can be */
   rollFit: { x: number; y: number; least: number };
   /** the command that puts a value at a place in the song, and a change made by it (os/app/shell.js) */

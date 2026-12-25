@@ -160,6 +160,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 - [Backdrops](../spl-pictures.md#backdrops), Picture programs
 - [Backwards](../studios.md#backwards), Studios and rooms
+- [Bad Translator](../studios.md#bad-translator), Studios and rooms
 - [Band and composer commands](cmd-band.md)
 - [Bands](../effects.md#bands), The effect block
 - [Basic](ref-wavetables.md#basic), Wave sets

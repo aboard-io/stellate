@@ -55,6 +55,9 @@ try {
     assert.deepEqual(await notes(false),original);
     await p.keyboard.press('ControlOrMeta+z');
     await p.waitForFunction(() => document.querySelector('.af').dataset.seed === '7');
+    await mode('original');
+    assert.deepEqual(await notes(true),original);
+    await part('original').click();
     assert.deepEqual(await notes(true),first);
     await plan.press('Space');
     assert.equal(await data('seed'),'8');

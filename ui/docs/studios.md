@@ -471,6 +471,38 @@ To make a variation of a pattern:
 
 The ants stay in the scale of the song. They work on pitched notes, and not on drums, recordings, or patterns with a mangle or a sub-pattern. A script uses [the lab commands](ref/cmd-labs.md).
 
+## Bad Translator
+
+[Bad Translator](#lab:bad-translator) passes a pattern down a line of musicians. Each hears only what the one before played, and mishears it in their own way.
+
+Table: The line
+
+| Player | What they do |
+| --- | --- |
+| **Mrs Pell** | Hears every leap as a step. |
+| **Mr Moss** | Comes in a beat late, and leaves something out to catch up. |
+| **Mrs Abbott** | Only remembers the end. |
+| **Miss Fitch** | Accents every third beat like a waltz. |
+| **Colin** | Ends on the first note of the scale. On busy melodies he does it every bar. |
+
+To pass a pattern along:
+
+1. Open **Bad Translator** and choose the track under **On** and the pattern under **Pattern**. On a phone, **Pattern** is in **More**.
+2. Play the song.
+   You hear the players in turn, from left to right. The song keeps its own notes.
+3. Tap a player to hear their version alone. Tap again for everybody.
+4. Drag a player to another place in the line, or to **Home**. Tap a face beside the door to ask them back.
+5. Press **Try again** for another version. Each player keeps the same habit.
+6. With one player selected, press **Keep one** to replace the pattern.
+   With the whole line selected, press **Keep all** to add new patterns and leave the original in place.
+   Find the new versions under **Pattern**. One undo takes back either choice.
+
+A blue note changed in pitch, time, length or loudness. A dotted outline marks a note left out. Tap **As written** to compare with the original.
+
+Choose **As a round** to hear the players overlap. Each plays twice. They start a bar apart, or half a pattern apart for a short tune.
+
+They stay in the scale and the meter of the song. They work on pitched notes, and not on drums, recordings, or patterns with a mangle or a sub-pattern. A script uses [the lab commands](ref/cmd-labs.md).
+
 ## Controls
 
 [Controls](#lab:controls) is a panel of knobs, pads and steps for the track that you choose. It is how STELLATE 88 works on a small box with a few knobs, and you can try it here first.

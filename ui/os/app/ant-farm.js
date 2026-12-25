@@ -3,6 +3,7 @@
 (function () {
 'use strict';
 const { S88: M, S88App: A, S88Ops: O, S88C: C } = window;
+const { nearest,scaleOf,gather,carry,grid,lanesOf,usable,target,tuning,hold } = A.audition;
 const msg = /** @type {any} */ (window).S88L10n.t;
 const policies = ['stores', 'short', 'tea'];
 const valid = n => Number.isInteger(n) && n >= 0 && n <= 65535;
@@ -13,59 +14,6 @@ const settings = (song, args = {}) => {
     preset: args.preset ?? (policies.includes(saved?.preset) ? saved.preset : 'stores'),
   };
 };
-
-function nearest(pool, n) {
-  return pool.reduce((a, b) => Math.abs(b-n) < Math.abs(a-n) ? b : a);
-}
-
-// A load has one departure time. Its strongest voice chooses the tunnel.
-function gather(pat, scale) {
-  const rows = new Map();
-  for (const q of pat.notes) {
-    if (q.s >= pat.len) continue;
-    if (!rows.has(q.s)) rows.set(q.s, []);
-    rows.get(q.s).push({ ...q,n:nearest(scale,q.n) });
-  }
-  return [...rows.values()].map(voices => {
-    const lead = voices.reduce((a,b) => (a.v ?? 100) >= (b.v ?? 100) ? a : b);
-    const l = Math.max(...voices.map(q => q.l ?? 1));
-    return { s:lead.s,n:lead.n,v:lead.v ?? 100,a:lead.a ?? 0,l,voices };
-  }).sort((a,b) => a.s-b.s);
-}
-
-// Move every voice the same number of scale degrees, without folding
-// voices together at the ends of the keyboard.
-function carry(load, scale, n, s = load.s) {
-  const shift = scale.indexOf(n)-scale.indexOf(load.n);
-  const keys = load.voices.map(q => scale[scale.indexOf(q.n)+shift]);
-  const fits = keys.every(k => k != null);
-  const voices = load.voices.map((q,i) => ({ ...q,s,n:fits ? keys[i] : q.n }));
-  return { ...load,s,n:fits ? n : load.n,voices };
-}
-
-function grid(song,div) {
-  const { num = 4,den = 4 } = song.meter || {};
-  const beat = 16/(den || 4)/(M._internal.DIV_STEPS[div] || 1);
-  // On a coarse grid a bar can end between steps. Wait for a whole step.
-  let span = beat*(num || 4);
-  while (!Number.isInteger(span)) span *= 2;
-  return { beat,span };
-}
-
-function lanesOf(pat, origins) {
-  return (pat.lanes || []).map(lane => {
-    // A lane with its own cycle runs independently of the pattern.
-    if (lane.steps && lane.steps !== pat.len) return lane;
-    const vals = lane.vals.map((v,i) => {
-      const s = origins[i];
-      if (s == null || s === i) return v;
-      if (lane.vals[s] !== -1 || origins[i-1] === s-1) return lane.vals[s] ?? v;
-      // A hold at the join needs the value from the old approach.
-      return lane.vals.slice(0,s).findLast(x => x !== -1) ?? -1;
-    });
-    return { ...lane,vals };
-  });
-}
 
 const slides = q => q?.voices.some(v => v.g);
 const ends = q => q.s+q.l;
@@ -131,7 +79,7 @@ function plan(pat, song, options = {}) {
   const { seed,preset } = settings(song, options);
   const tr = song.tracks?.[options.t] ?? song.tracks?.find(t => t.patterns.includes(pat));
   const { beat,span } = grid(song,options.div ?? tr?.div);
-  const scale = Array.from({ length:128 },(_,i) => i).filter(n => M.inScale(n,song));
+  const scale = scaleOf(song);
   const line = gather(pat,scale);
   if (!line.length) return null;
   let state = seed;
@@ -218,17 +166,6 @@ function plan(pat, song, options = {}) {
   return { notes,loads,lanes,len:pat.len,buried,cuts,chord,phrases,span,seed,preset };
 }
 
-function usable(track, p) {
-  const pat = track?.patterns?.[p];
-  return !!pat && [0,1].includes(track.mode) && !pat.subs?.length
-    && !pat.mangles?.some(m => m.on !== 0) && pat.notes.some(q => q.s < pat.len);
-}
-function target(c, a) {
-  const t = a.t === undefined ? c.t : a.t;
-  const tr = c.s.tracks[t];
-  const p = a.p === undefined ? (t === c.t ? c.p : tr?.cur ?? 0) : a.p;
-  return { t, p, tr, pat: tr?.patterns?.[p] };
-}
 function problem(c, a) {
   if (a.seed !== undefined && !valid(a.seed)) return msg('ants-invalid');
   if (a.preset !== undefined && !policies.includes(a.preset)) return msg('ants-invalid');
@@ -246,36 +183,9 @@ function write(t, p, pat, route) {
   return O.set(['tracks', t, 'patterns', p], result);
 }
 
-// Only the open pane can audition. An edit or Undo replaces the source
-// object and retires its plan, even if the new pattern has the same name.
-let preview;
-function tuning(song,t) {
-  const { key,scale,meter } = song;
-  return [key,scale,meter?.num,meter?.den,song.tracks[t]?.div].join('/');
-}
 function listen(t, p, pat, route) {
-  const recording = M.transport?.rec || M.rec || M.audioRec?.state
-    || ['ARMED','REC'].includes(M.tapeTable?.state) || M.tapeTable?.dub
-    || M.looper?.loops.some(l => ['REC','DUB'].includes(l.state) || l.pend === 'REC');
-  preview = route && !recording && !globalThis.document?.hidden
-    ? { t,p,pat,route, tuning:tuning(M.song,t) } : null;
-  M.commit?.();
+  hold('ants',route && { t,p,pat,play:song => O.apply(song,write(t,p,pat,route)) });
 }
-M.previewing = () => !!preview;
-M.stopPreview = () => { if (preview) listen(); };
-M.previewPattern = song => {
-  if (!preview) return song;
-  const { t,p,pat,route } = preview;
-  if (song.tracks[t]?.patterns[p] !== pat || tuning(song,t) !== preview.tuning)
-    return song;
-  return O.apply(song, write(t, p, pat, route));
-};
-window.S88Doc.listeners.push((why,ops) => {
-  if (!preview) return;
-  const { t,p,pat } = preview;
-  if (why === 'load' || ops.some(op => !op.path.length)
-      || M.song.tracks[t]?.patterns[p] !== pat) M.stopPreview();
-});
 Object.assign(A, { ants: { settings, policies, plan, usable, listen, tuning } });
 
 const args = { seed: 'int?', preset: 'str?' };

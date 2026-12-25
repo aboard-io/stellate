@@ -297,6 +297,9 @@ tree-aa = Aa
 # Mix
 tree-ab = Ab
 
+# Choice for labs.mishear.line.#
+tree-abbott = abbott
+
 # Choice for oscillator waveform
 tree-abs-sine = Abs sine
 
@@ -563,6 +566,9 @@ tree-apply-spl = Apply spl
 
 # Track > Clip
 tree-apply-the-effect = Apply the effect
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-aquarium = Aquarium
 
 # Song > Machine
 tree-archive = Archive
@@ -918,6 +924,9 @@ tree-brush = Brush
 # Choice for video.channels.#.font
 tree-bubble = Bubble
 
+# The effect Aquarium
+tree-bubbles = bubbles
+
 # Song > Io
 tree-buffer-size = Buffer size
 
@@ -1241,6 +1250,9 @@ tree-codec = Codec
 
 # Track > Clip
 tree-col = Col
+
+# Choice for labs.mishear.line.#
+tree-colin = colin
 
 # Picture > Film
 tree-colour = Colour
@@ -2289,6 +2301,9 @@ tree-fit = Fit
 # Track > Clip
 tree-fit-tempo = Fit tempo
 
+# Choice for labs.mishear.line.#
+tree-fitch = fitch
+
 # Choice for tracks.#.patterns.#.subs.#.life.keys
 tree-five = Five
 
@@ -2957,6 +2972,9 @@ tree-humanize = Humanize
 
 # Track > Pattern > Chosen notes
 tree-humanize-notes = Humanize notes
+
+# The effect Aquarium
+tree-hunger = hunger
 
 # Song > Io
 tree-hw-insert = Hw insert
@@ -4095,6 +4113,9 @@ tree-minor = Minor
 # Picture > Generator > Variation
 tree-mirror = Mirror
 
+# Labs
+tree-mishear = Mishear
+
 # Choice for tracks.#.extPlugins.#.state
 tree-missing = Missing
 
@@ -4178,6 +4199,9 @@ tree-morph-to-a-point = Morph to a point
 
 # Track > Sound > Layer > Table
 tree-morph-to-here = Morph to here
+
+# Choice for labs.mishear.line.#
+tree-moss = moss
 
 # Track > Pattern > Sub > Life
 tree-most = Most
@@ -5778,6 +5802,9 @@ tree-pedal = Pedal
 # Labs > Drones
 tree-peg = Peg
 
+# Choice for labs.mishear.line.#
+tree-pell = pell
+
 # Choice for Song > Scale
 tree-pelog = Pelog
 
@@ -7130,6 +7157,9 @@ tree-singer-engine = Singer engine
 
 # Track > Sound > Layer
 tree-singers = Singers
+
+# The effect Aquarium
+tree-sink = sink
 
 # Choice for Guitar model
 tree-sitar = Sitar
@@ -8765,6 +8795,9 @@ tree-warp = Warp
 
 # Track > Free clip
 tree-warp-free-clip = Warp free clip
+
+# The effect Aquarium
+tree-water = water
 
 # Track > Sound > LFO
 tree-wave = Wave

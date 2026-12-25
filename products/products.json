@@ -40,6 +40,9 @@
       "tests/ant-farm*.mjs", "tests/commands/ant-farm.js", "tests/browser/ant-farm.mjs",
       "ui/aquarium*", "ui/os/app/aquarium.js", "src/stellate88/Aquarium.*", "docs/AQUARIUM.md",
       "tests/s88aquarium.cpp", "tests/commands/aquarium.js", "tests/browser/aquarium.mjs", "tests/aquarium*.mjs",
+      "ui/os/app/audition.js",
+      "ui/bad-translator*", "ui/os/app/bad-translator.js", "docs/BAD-TRANSLATOR.md", "ui/kit/shelf/lab-bad-translator.webp",
+      "tests/bad-translator*.mjs", "tests/commands/bad-translator*.js", "tests/browser/bad-translator.mjs",
       "ui/weather*", "ui/os/app/weather.js", "src/stellate88/Weather.*", "docs/WEATHER.md",
       "tests/s88weather.cpp", "tests/commands/weather.js", "tests/browser/weather.mjs", "tests/weather*.mjs"]
   },

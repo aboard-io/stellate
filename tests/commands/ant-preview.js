@@ -1,20 +1,41 @@
 'use strict';
-module.exports = (H, assert) => {
+// Exercise both the in-place plan and the five added playback tracks.
+module.exports = (H,assert) => ({
+  ...suite(H,assert,'ants'),
+  ...suite(H,assert,'bad translator'),
+});
+function suite(H,assert,room) {
   const { S88:M, S88Doc:doc, S88App:A, S88Host:host } = window;
-  const { listen,plan } = A.ants;
+  const ants = room === 'ants';
+  const { listen } = ants ? A.ants : A.mishear;
+  const plan = ants ? A.ants.plan : A.mishear.pass;
   const t = 5, p = 0;
   const notes = s => s.tracks[t].patterns[p].notes;
+  // The status said that the engine's song is another. It is read back when that ends, and in this test, not in the next.
+  const settle = async () => {
+    H.replyOverride = H.statusPatch = undefined;
+    listen();
+    H.frames(1);
+    await H.tick(2);
+  };
   const start = () => {
     const pat = M.song.tracks[t].patterns[p];
     const r = plan(pat,M.song);
-    assert.notDeepEqual(r.notes,pat.notes);
+    const first = ants ? r.notes : r.players[0].notes;
+    assert.notDeepEqual(first,pat.notes);
     listen(t,p,pat,r);
     M.resendSong();
     M.flush();
     const json = H.calls.findLast(([k]) => k === 'setSong')[1];
-    assert.deepEqual(notes(JSON.parse(json)),r.notes);
+    const live = JSON.parse(json);
+    assert.equal(live.tracks.length,M.song.tracks.length+(ants ? 0 : 5));
+    assert.deepEqual(ants ? notes(live) : live.tracks.at(-5).patterns[0].notes,first);
     return json;
   };
+  function clean(song,original = M.song) {
+    assert.equal(song.tracks.length,original.tracks.length);
+    assert.deepEqual(notes(song),notes(original));
+  }
   // Run the real job builders in a private window. Stop before encoding.
   function exporter() {
     const root = {
@@ -37,16 +58,16 @@ module.exports = (H, assert) => {
     WAV:{ mix:true }, MIDI:{ mix:false,midi:'played' },
     MusicXML:{ mix:false,musicxml:'written' },
   })) {
-    tests['ants: '+kind+' job has the written song'] = () => {
-      const original = H.clone(notes(M.song));
+    tests[room+': '+kind+' job has the written song'] = () => {
+      const original = H.clone(M.song);
       try {
         start();
         const job = exporter().plan(M.song,opts);
-        assert.deepEqual(notes(job.song),original);
+        clean(job.song,original);
       } finally { listen(); }
     };
   }
-  tests['ants: film gets the written song and the video cannot bake preview notes'] = async () => {
+  tests[room+': film gets the written song and the video cannot bake preview notes'] = async () => {
     const s = H.clone(M.song);
     for (const tr of s.tracks) if (tr.mode === 4) tr.clips = [];
     doc.load(s);
@@ -63,7 +84,7 @@ module.exports = (H, assert) => {
       start();
       await A.render.start();
       assert(film,A.render.last);
-      assert.deepEqual(notes(film),notes(M.song));
+      clean(film);
       H.replyOverride = k => k === 'render' ? notes(M.previewPattern(M.song)) : undefined;
       assert.notDeepEqual(await M.call('render',t,p),notes(M.previewPattern(M.song)));
     } finally {
@@ -74,28 +95,28 @@ module.exports = (H, assert) => {
       listen();
     }
   };
-  tests['ants: Smart Mix by ear sends the written song to its worker'] = async () => {
+  tests[room+': Smart Mix by ear sends the written song to its worker'] = async () => {
     const s = H.clone(M.song);
     for (const tr of s.tracks) if (tr.mode === 4) tr.clips = [];
     doc.load(s);
     try {
       start();
       const heard = await exporter().listen();
-      assert.deepEqual(notes(heard),notes(M.song));
+      clean(heard);
     } finally { listen(); }
   };
-  tests['ants: Smart Mix has an explicit clean score while auditioning'] = async () => {
+  tests[room+': Smart Mix has an explicit clean score while auditioning'] = async () => {
     try {
       start();
       for (const opts of [{},{ listen:true }]) {
         await M.smartMix(opts);
         const sent = H.calls.findLast(([k]) => k === 'smartMix')[1];
-        assert.deepEqual(notes(JSON.parse(sent.song)),notes(M.song));
+        clean(JSON.parse(sent.song));
       }
     } finally { listen(); }
   };
   for (const kind of ['recording','slicing']) {
-    tests['ants: '+kind+' cannot enter history, a saved disk or Jam'] = async () => {
+    tests[room+': '+kind+' cannot enter history, a saved disk or Jam'] = async () => {
       const channel = global.BroadcastChannel, sent = [];
       global.BroadcastChannel = class {
         postMessage(m) { sent.push(m); }
@@ -115,8 +136,8 @@ module.exports = (H, assert) => {
         }
         A.jam.syncSong();
         const file = await H.L.songFromPNG(await H.L.songPNG());
-        assert.deepEqual(notes(file),notes(old));
-        assert.deepEqual(notes(sent.find(m => m.t === 'snapshot').song),notes(old));
+        clean(file,old);
+        clean(sent.find(m => m.t === 'snapshot').song,old);
         assert(!sent.some(m => m.t === 'ops'));
         assert.deepEqual(M.song,old);
         assert.equal(doc.history.length,depth);
@@ -129,7 +150,7 @@ module.exports = (H, assert) => {
       }
     };
   }
-  tests['ants: host recording retires an audition before reading back'] = async () => {
+  tests[room+': host recording retires an audition before reading back'] = async () => {
     try {
       start();
       const count = H.calls.length;
@@ -138,19 +159,19 @@ module.exports = (H, assert) => {
       assert(!M.previewing());
       assert(!H.calls.slice(count).some(([k]) => k === 'getSong'));
       const restore = H.calls.findLast(([k]) => k === 'setSong')[1];
-      assert.deepEqual(notes(JSON.parse(restore)),notes(M.song));
+      clean(JSON.parse(restore));
       await H.tick(2);
     } finally {
-      H.statusPatch = undefined;
       M.transport.rec = false;
-      listen();
+      await settle();
     }
   };
-  tests['ants: capture cannot record a live plan'] = async () => {
+  tests[room+': capture cannot record a live plan'] = async () => {
     try {
       start();
       assert.equal(await M.startResample(),false);
       assert.equal(await M.loop(0,'REC'),false);
+      assert.equal(await M.loopKeep(0,t,0),-1);
       assert.equal(await M.call('loopCapture',1),false);
       assert.equal(await M.call('tableAct','RECORD'),false);
       assert.equal(await M.call('audioCube',t,'Test'),false);
@@ -160,12 +181,12 @@ module.exports = (H, assert) => {
       M.transport.rec = true;
       assert.equal(M.previewPattern(M.song),M.song);
       const current = H.calls.findLast(([k]) => k === 'setSong')[1];
-      assert.deepEqual(notes(JSON.parse(current)),notes(M.song));
+      clean(JSON.parse(current));
       await H.tick(2);
       assert.equal(await M.grabTape(5,5),-1);
     } finally { M.transport.rec = false; listen(); }
   };
-  tests['ants: shared pattern references cannot revive an old key or scale'] = () => {
+  tests[room+': shared pattern references cannot revive an old key or scale'] = () => {
     try {
       start();
       for (const edit of [{ key:7 },{ scale:'MAJOR' }]) {
@@ -176,7 +197,7 @@ module.exports = (H, assert) => {
       assert.equal(M.previewPattern(M.song),M.song);
     } finally { listen(); }
   };
-  tests['ants: an outstanding recording read cannot cross a preview'] = async () => {
+  tests[room+': an outstanding recording read cannot cross a preview'] = async () => {
     const original = H.clone(M.song);
     const other = H.clone(M.song);
     notes(other)[0].n = 80;
@@ -197,9 +218,8 @@ module.exports = (H, assert) => {
       assert(await M.slicesToKit(0,1));
       assert.equal(notes(M.song)[0].n,80);
     } finally {
-      H.replyOverride = H.statusPatch = undefined;
-      listen();
+      await settle();
     }
   };
   return tests;
-};
+}
