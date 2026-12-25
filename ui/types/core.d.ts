@@ -1044,6 +1044,8 @@ declare var S88Library: { named<T extends { name: string }>(list: T[], name: str
 /** a mangle written in SPL (ui/os/core/spl-mangle.js, docs 55): a block of formulas read into MANGLER DESIGN's graph, and a graph written back as its block */
 interface S88MangleApi { READS: Record<string, string>; ENDS: string[]; FNS: Record<string, [string, number, number]>; read(name: string, makes: boolean, lines: { line: number, text: string }[], at: number): { name: string, about: string, makes: boolean, graph: MicroGraph }; calls(r: { name: string, about: string, makes: boolean, graph: MicroGraph }, spl?: string): any[][]; text(graph: MicroGraph, name: string, about?: string, defaults?: number[]): string[] }
 declare var S88Mangle: S88MangleApi;
+/** a small game written in SPL (ui/os/core/spl-game.js): its actors, tiles, rules and levels, and who meets what at a pace */
+declare var S88Game: { read: Function, from: (src: string) => any, row: Function, text: Function, world: Function, meet: Function, WORDS: string[], DOES: string[] };
 interface FaceControl {
   marks?: Record<number,string>;
   start?: number;

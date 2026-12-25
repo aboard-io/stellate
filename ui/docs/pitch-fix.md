@@ -26,6 +26,7 @@ To sing through Pitch fix and hear yourself:
 
 1. Open Pitch fix, click **Preset**, and choose **Live singing, least late**.
 2. Under **Live**, choose where your voice lies.
+   You hear the tuned voice, late by the time in the table.
 
 Table: How late the voice is
 

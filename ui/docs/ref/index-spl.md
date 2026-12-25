@@ -987,6 +987,8 @@ This index lists every function, library function, command and block word of SPL
 
 - [gain](lib-cube-frames.md#gain), The cube-frames library
 - [GAIN](words-dsp.md#gain), Sound program nodes
+- [game_build](lib-games.md#game-build), The games library
+- [game.make](cmd-labs.md#game-make), Lab commands
 - [gate](lib-west.md#gate), The west library
 - [GATE](words-dsp.md#gate), Sound program nodes
 - [gate110](lib-hundred.md#gate110), The hundred library
@@ -2548,6 +2550,11 @@ This index lists every function, library function, command and block word of SPL
 - [steps_path](lib-cube-paths.md#steps-path), The cube-paths library
 - [stereomix](lib-matrix-control.md#stereomix), The matrix-control library
 - [stereomixer](lib-euro-shapers.md#stereomixer), The euro-shapers library
+- [stoats.keep](cmd-labs.md#stoats-keep), Lab commands
+- [stoats.level](cmd-labs.md#stoats-level), Lab commands
+- [stoats.put](cmd-labs.md#stoats-put), Lab commands
+- [stoats.row](cmd-labs.md#stoats-row), Lab commands
+- [stoats.shuffle](cmd-labs.md#stoats-shuffle), Lab commands
 - [storyboard](lib-sdk.md#storyboard), The sdk library
 - [str](functions.md#str), Built-in functions
 - [strap](lib-broadcast.md#strap), The broadcast library

@@ -1,6 +1,6 @@
 {
  "about": "These commands work the labs: instruments of the Studio that have an engine or a picture of their own.",
- "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `drone`: [the Drone Lab](../studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.\n- `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.\n- `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.\n- `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.\n- `newSchool`: New School, cables from the notes of a track to a thing in the film.\n- `synthbook`: the Synthbook, 22 drawn instruments. Each plays a rack. The controls of a page belong to its drawing, except the first row of steps on a drum page. The Model D has no commands of its own yet, and the West Distributor has `west`.\n- `radiophonic`: the Radiophonic Bench, three tape decks cut and laid over each other.\n- `chordHarp`: the Chord Harp, a chord on sixteen strings.\n- `graphical`: the Graphical Sound bench, a picture of 32 steps by 16 rows that is heard.\n- `life`: Life Lab, cells that live by a rule and play as notes.\n\nThe undo of the song takes back each command.",
+ "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `drone`: [the Drone Lab](../studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.\n- `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.\n- `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.\n- `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.\n- `newSchool`: New School, cables from the notes of a track to a thing in the film.\n- `synthbook`: the Synthbook, 22 drawn instruments. Each plays a rack. The controls of a page belong to its drawing, except the first row of steps on a drum page. The Model D has no commands of its own yet, and the West Distributor has `west`.\n- `radiophonic`: the Radiophonic Bench, three tape decks cut and laid over each other.\n- `chordHarp`: the Chord Harp, a chord on sixteen strings.\n- `graphical`: the Graphical Sound bench, a picture of 32 steps by 16 rows that is heard.\n- `life`: Life Lab, cells that live by a rule and play as notes.\n- `stoats`: [Stoats](../studios.md#stoats), a drum pattern as paths across a hill. `game.make` gives it levels.\n\nThe undo of the song takes back each command.",
  "guide": [
   "studios",
   "generative",
@@ -1644,6 +1644,95 @@
    "example": "controls.where",
    "see": [
     "controls.open"
+   ]
+  },
+  "stoats.put": {
+   "about": "Changes hits on the paths of a drum pattern. What a note has that a path cannot show stays on the note.",
+   "args": {
+    "cells": "The changes: a list of `[pad, step, mark]`. The marks are those of [a path](../spl-games.md#paths): `\"x\"`, `\"X\"`, `\"o\"`, `\"x3\"`, `\"x?50\"`, `\".\"` for nothing and `\"|\"` to end the path there.",
+    "t": "The track, counted from 0. Without it, the selected track.",
+    "p": "The pattern of the track, counted from 0. Without it, the open one."
+   },
+   "needs": "a drum track",
+   "changes": "the notes of the pattern and the lengths of its pads",
+   "errors": "Refused past the end of a path",
+   "example": "track.select t=0\nstoats.put cells=[[0, 0, \"X\"], [0, 4, \"x\"], [2, 6, \"o3\"]]",
+   "see": [
+    "stoats.row",
+    "drum.hit"
+   ]
+  },
+  "stoats.row": {
+   "about": "Writes the whole path of one drum. A path shorter than the pattern goes round, or has its own length when it ends in a burrow.",
+   "args": {
+    "pad": "The pad, counted from 0.",
+    "row": "The path, such as `\"x...x...\"`. A `|` at the end makes the path that long.",
+    "t": "The track, counted from 0. Without it, the selected track.",
+    "p": "The pattern of the track, counted from 0. Without it, the open one."
+   },
+   "needs": "a drum track",
+   "changes": "the notes of the pad and its length",
+   "example": "track.select t=0\nstoats.row pad=2 row=\"x.o|\"",
+   "see": [
+    "stoats.put",
+    "drum.length"
+   ]
+  },
+  "stoats.shuffle": {
+   "about": "Sets how late every second sixteenth of the drum track is.",
+   "args": {
+    "value": "The shuffle.",
+    "t": "The track, counted from 0. Without it, the selected track."
+   },
+   "ranges": {
+    "value": "0 to 100"
+   },
+   "needs": "a drum track",
+   "changes": "the track's shuffle",
+   "example": "track.select t=0\nstoats.shuffle value=40",
+   "see": [
+    "track.shuffle"
+   ]
+  },
+  "stoats.level": {
+   "about": "Opens a level of Stoats, or your own beat. The first level adds a drum track called STOATS, which rests in every part of the song.",
+   "args": {
+    "id": "The level, such as `\"four\"` or `\"clave\"`. `\"own\"` leaves the levels.",
+    "again": "Whether to begin the level again. What you did in it is replaced."
+   },
+   "changes": "the level that is open, and the pattern and kit of its track",
+   "errors": "Refused for a name that is not a level, with the list of those that are",
+   "example": "stoats.level id=\"clave\"",
+   "see": [
+    "stoats.keep",
+    "game.make"
+   ]
+  },
+  "stoats.keep": {
+   "about": "Gives the beat of the open level a drum track of its own, and plays it in one part of the song. A beat that is kept already becomes one more pattern of that track.",
+   "args": {
+    "scene": "The scene, counted from 0. Without it, the one that is open or playing."
+   },
+   "needs": "an open level",
+   "changes": "the tracks and the scene",
+   "example": "stoats.level id=\"clave\"\nstoats.keep scene=0",
+   "see": [
+    "stoats.level"
+   ]
+  },
+  "game.make": {
+   "about": "Gives Stoats the levels of a [game block](../spl-games.md). The block calls this command, so a script seldom does.",
+   "args": {
+    "text": "The game, from its first line to its `end`."
+   },
+   "ranges": {
+    "text": "up to 20,000 characters"
+   },
+   "changes": "the levels kept with the song",
+   "errors": "Refused for an actor or a tile that Stoats does not have",
+   "why": "A game block does it. See [The game block](../spl-games.md).",
+   "see": [
+    "stoats.level"
    ]
   }
  }

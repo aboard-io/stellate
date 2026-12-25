@@ -1,0 +1,79 @@
+'use strict';
+// Stoats (docs/STOATS.md): the rules with no screen, a beat and its paths both ways, the levels, and what an edit leaves.
+module.exports = (H, assert) => {
+  const { S88C: C, S88Doc: doc, S88App: A, S88: M, S88Game: G, S88Schema: S } = window, St = A.stoats;
+  const same = (a, b, m) => assert.equal(JSON.stringify(a), JSON.stringify(b), m);
+  const dice = seed => () => (seed = Math.imul(seed ^ seed >>> 15, 0x2C1B3C6D) + 0x6D2B79F5 | 0, (seed >>> 0) / 4294967296);
+  const drums = () => M.song.tracks.findIndex(t => t.mode === 3);
+  const act = (id, a) => { const r = C.act(id, a); assert(r !== false && !r?.error, id + ' ' + JSON.stringify(a) + ' ' + C.whyNot?.(id, a)); };
+  return {
+    'stoats: every level can be played, and starts unfinished'() {
+      const g = St.game(null); assert(g.levels.length >= 12);
+      for (const l of g.levels) {
+        for (const [who, row] of Object.entries({ ...l.goal })) { assert(g.actors.some(a => a.id === who)); const cells = G.row(g, row); assert.equal(G.text(g, cells), row, l.id + ' ' + who); }
+        const lens = Object.values(l.goal).map(r => G.row(g, r)); assert(lens.every(c => c.length === 16 || c.at(-1)?.tile === 'burrow'), l.id);
+        act('stoats.level', { id: l.id }); const { t, p } = St.place();
+        const n = St.near(M.song, l, t, p); assert(!n.done, l.id + ' starts finished');
+        for (const [who, row] of Object.entries(l.goal)) act('stoats.row', { t, p, pad: St.padOf(M.song.tracks[t], who), row });
+        act('stoats.shuffle', { t, value: l.set.shuffle || 0 });
+        const done = St.near(M.song, l, t, p); assert(done.done, l.id + ' cannot be finished ' + JSON.stringify(done));
+        assert.equal(done.right, done.of);
+      }
+    },
+    'stoats: a level and a beat are each other, both ways'() {
+      const g = St.game(null);
+      for (const l of g.levels) {
+        act('stoats.level', { id: l.id, again: true }); const { t, p } = St.place(), tr = M.song.tracks[t], rows = St.startOf(l);
+        const v = St.view(M.song, t, p);
+        for (const [who, row] of Object.entries(rows)) assert.equal(St.text(v.lines.find(q => q.pad === St.padOf(tr, who))), row, l.id + ' ' + who);
+        const back = St.beat(tr, Object.fromEntries(v.lines.filter(q => q.hits).map(q => [q.who, St.text(q)])));
+        same(back.notes, St.beat(tr, rows).notes);
+      }
+    },
+    'stoats: what the world cannot draw stays on the note, and is told'() {
+      const t = drums(), p = M.song.tracks[t].cur || 0, keep = { s: 2, n: 1, l: 1, v: 100, p: 100, c: 2, r: 1, o: 13, g: 0, a: 0, f: 12 };
+      doc.dispatch([window.S88Ops.set(['tracks', t, 'patterns', p, 'notes'], [keep])]);
+      assert.deepEqual([...St.view(M.song, t, p).lines.find(q => q.pad === 1).extra[2]], ['c2', 'f']);
+      act('stoats.put', { t, p, cells: [[1, 2, 'X3?25']] });
+      const n = M.song.tracks[t].patterns[p].notes[0]; assert.equal(n.o, 13); assert.equal(n.c, 2); assert.equal(n.f, 12); assert.equal(n.r, 3); assert.equal(n.p, 25); assert(n.v >= 112);
+      act('stoats.put', { t, p, cells: [[1, 2, 'X']] }); assert.equal(M.song.tracks[t].patterns[p].notes[0].v, n.v); // (a size it has already is left alone)
+    },
+    'stoats: a path cut short hides its end and gives it back'() {
+      const t = drums(), p = M.song.tracks[t].cur || 0; act('stoats.row', { t, p, pad: 0, row: 'x..xx...x..xx...' });
+      act('stoats.put', { t, p, cells: [[0, 3, '|']] }); let q = St.view(M.song, t, p).lines.find(l => l.pad === 0); assert.equal(St.text(q), 'x..|');
+      act('stoats.put', { t, p, cells: [[0, 3, '.']] }); q = St.view(M.song, t, p).lines.find(l => l.pad === 0); assert.equal(St.text(q).slice(0, 16), 'x..xx...x..xx...');
+    },
+    'stoats: anything done to it leaves a good song, and Undo gives the old one back exactly'() {
+      const r = dice(88), ids = ['stoats.put', 'stoats.row', 'stoats.shuffle', 'stoats.level', 'stoats.keep'], was = [JSON.stringify(M.song)], did = [];
+      act('stoats.level', { id: 'four' }); was.push(JSON.stringify(M.song));
+      for (let i = 0; i < 400 && did.length < 180; ++i) {
+        const id = ids[Math.floor(r() * ids.length)], c = C.ctx(), a = C.get(id).gen(c, r); if (!a) continue;
+        if (C.whyNot(id, a)) continue;
+        const before = JSON.stringify(M.song); C.act(id, a); const now = JSON.stringify(M.song);
+        if (now !== before) { was.push(now); did.push([id, a]); }
+        const errs = S.validate(M.song); assert.equal(errs.length, 0, id + ' ' + JSON.stringify(a) + ': ' + errs[0]);
+        for (const tr of M.song.tracks) if (tr.mode === 3) for (const pat of tr.patterns) for (const n of pat.notes) assert(n.n >= 0 && n.n < M.padsOf(tr) && n.v >= 1 && n.v <= 127 && n.p >= 0 && n.p <= 100 && n.r >= 1 && n.r <= 8, id + JSON.stringify([a, n, tr.name]));
+      }
+      assert(did.length > 150, did.length + ' edits');
+      for (let i = was.length - 2; i >= 0; --i) { act('edit.undo'); assert.equal(JSON.stringify(M.song) === was[i], true, 'undo ' + (was.length - i) + ' of ' + was.length + ' ' + JSON.stringify(did[i - 1])); }
+    },
+    'stoats: the same pace always gives the same strikes, each on its own path'() {
+      const g = St.game(null), l = g.levels.find(x => x.id === 'polymeter'), w = G.world(g, Object.entries(l.goal).map(([id, r]) => ({ id, cells: G.row(g, r) })));
+      const play = () => Array.from({ length: 84 }, (_, i) => G.meet(w, i).map(m => m.id + m.at + m.there).join());
+      same(play(), play());
+      for (let i = 0; i < 84; ++i) { const hat = G.meet(w, i).find(m => m.id === 'tick'); assert.equal(!!hat, i % 3 !== 1); assert.equal(!!G.meet(w, i).find(m => m.id === 'nettie'), [0, 3, 5].includes(i % 7)); }
+    },
+    'stoats: Keep puts the beat in one part of the song, and the next level leaves it alone'() {
+      act('stoats.level', { id: 'clave' }); act('stoats.keep', {}); const k = A.playingScene(), t = M.song.tracks.findIndex(x => x.name === 'SON CLAVE'), was = JSON.stringify(M.song.tracks[t]);
+      M.song.scenes.forEach((sc, i) => { assert.equal(sc.pats[t], i === k ? 0 : -1); assert.equal(sc.pats[St.place().t], -1); });
+      act('stoats.level', { id: 'halftime' }); assert.equal(JSON.stringify(M.song.tracks[t]), was);
+    },
+    async 'stoats: a mole comes up exactly when the engine plays the note'() {
+      act('stoats.level', { id: 'maybe', again: true }); const { t, p } = St.place(), l = St.level();
+      for (const [who, row] of Object.entries(l.goal)) act('stoats.row', { t, p, pad: St.padOf(M.song.tracks[t], who), row });
+      const pat = M.song.tracks[t].patterns[p], got = H.eng('render', [t, p, 32]).map(n => n.s + ':' + n.n).sort(), want = [];
+      for (let bar = 0; bar < 32; ++bar) pat.notes.forEach((n, i) => { if (St.sounds(M.song, t, p, i, { bar, j: n.s, lap: bar })) want.push(bar * 16 + n.s + ':' + n.n); });
+      assert(want.length < 32 * pat.notes.length); same(want.sort(), got);
+    },
+  };
+};

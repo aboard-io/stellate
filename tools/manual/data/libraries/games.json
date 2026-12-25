@@ -1,0 +1,11 @@
+{
+ "about": "Hands a [game block](../spl-games.md) to the room that plays it, which is Stoats.",
+ "guide": ["spl-games"],
+ "functions": {
+  "game_build": {
+   "about": "Gives Stoats the levels of a game. A `game` block calls it.",
+   "params": { "text": "(string) The game, from its first line to its `end`" },
+   "why": "A game block does it. See [The game block](../spl-games.md)."
+  }
+ }
+}

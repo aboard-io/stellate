@@ -33,6 +33,7 @@
 
 - Answer the five open plug-in hosting questions ([PLUGIN-HOSTING.md](PLUGIN-HOSTING.md)).
 - Listen by ear: WILD ([WILD.md](WILD.md)), The Post Office, Genre Slider modal and jazz edges, cello timbre, six seed-flagged genres, and failing engine tests.
+- Play [Stoats](STOATS.md) on a real phone: the finger, the drums against the stoats over Bluetooth, and whether the levels teach.
 - Hardware, certificates, and licences: Apple Developer signing/notarization, real DAWs, Mac/iPhone runs, App Store licence choice, MIDI box, and Move.
 - Uncoached first-time player tests and native-speaker translations for the ten non-English locales ([LANGUAGES.md](LANGUAGES.md)).
 

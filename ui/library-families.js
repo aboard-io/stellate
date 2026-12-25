@@ -94,6 +94,7 @@ const folderName = {
   'Tape and grain': () => msg('folder-tape-and-grain'),
   'Melody and harmony': () => msg('folder-melody-and-harmony'),
   'Beats and lines': () => msg('folder-beats-and-lines'),
+  'Experiments': () => msg('folder-experiments'),
   'Mixing and parts': () => msg('folder-mixing-and-parts'),
   'Patterns': () => msg('folder-patterns'),
   'Loops': () => msg('folder-loops'),

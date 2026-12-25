@@ -32,6 +32,7 @@ Table: The groups on the shelf Studios
 | Melody and harmony | Tunes, chords and lines. |
 | Beats and lines | Drums and bass. |
 | Mixing and parts | Whole songs with their levels down. |
+| Experiments | Rooms that work like nothing else here, such as [Stoats](#stoats) and [Ant Farm](#ant-farm). |
 
 ## Opening a studio
 
@@ -469,6 +470,38 @@ To wear thin spots in a sound:
    **Appetite** cuts deeper, **Fray** nibbles the edges and **Mending** closes the holes sooner.
 
 The insert [MOTH](ref/ref-inserts.md) works with the room closed. A script uses [the insert commands](ref/cmd-insert.md).
+
+## Stoats
+
+[Stoats](#lab:stoats) is a drum sequencer. The bar is a hillside, and time goes from left to right. Each drum has a path and a stoat who walks it. What the stoat meets is what you hear.
+
+To finish a level:
+
+1. Open **Stoats** and choose a level from the menu at the left.
+2. Press **The pattern** to hear how it goes.
+3. Press **Yours** to hear what is there now.
+4. Choose what is in your hand, such as **Hit** or **Soft**.
+5. Tap a pace on a path to put it down. Tap the same thing again to take it away.
+   The words above the hill count what is right, missing and extra.
+6. If you are stuck, press **Hint**. The second hint says where.
+7. Press **Keep it** to give the beat a track of its own in the song.
+
+Table: What you see and what it is in the pattern
+
+| On the path | In the pattern |
+| --- | --- |
+| A large thing, a small thing | An accent, a ghost note |
+| Several small things together | A roll in one step |
+| A thing half out of a hole | A hit that comes only some of the time |
+| Pebbles closer to the next beat | Shuffle |
+| A burrow | The end of a path that is shorter than the others |
+| A luggage label | Something of the note that the hill cannot show. It is kept. |
+
+**Your own beat** is the drum track of your song. **Shuffle**, more drums and the **Plain table** are in **More**. The plain table has every drum of the kit, and the same notes.
+
+The arrow keys move over the paths, Space puts down or takes away, 1 to 6 choose what is in the hand, and Delete takes away. A level is heard alone at its own tempo while the room is open. The other tracks are not changed.
+
+To write levels, see [The game block](spl-games.md).
 
 ## Ant Farm
 

@@ -30,7 +30,8 @@ Choose a note to see how far it is from the nearest key, as in *A3, 23 cents low
 
 To put one note in tune on a phone or a computer:
 
-1. Tap the note. Its name and how far it is out of tune appear at the top.
+1. Tap the note.
+   Its name and how far it is out of tune appear at the top.
 2. Press **Tune this note**. You can also double-click the note.
 3. To hear less correction, drag **Tune** back a little from 100%.
 
@@ -60,7 +61,7 @@ The right notes are those of the key, the scale and [the tuning](tunings.md) of 
 - Choose the loudness tool and drag a note up or down to change its level.
 
 On a phone, drag the middle of a short note to move it.
-You can take either end from just outside the note.
+You can take either end from a little outside the note.
 Two fingers move the page and make the notes larger or smaller.
 
 While the song is stopped, a tone gives the pitch as you drag.

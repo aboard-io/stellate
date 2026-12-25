@@ -17,7 +17,8 @@ To make a sound with Walnut:
 3. In the picture of the filter, drag the handle on the thick curve to the left for a darker sound, or to the right for a brighter one.
 4. Drag the handle on the thin curve to the right, so that each note opens the filter further.
 5. In the picture of the note, drag the handle of **Decay** to the left for a pluck, or to the right for a swell.
-6. Click **Open rack** to see the whole panel, where you choose the wave of each oscillator.
+6. Click **Open rack**.
+   The whole panel opens, where you choose the wave of each oscillator.
 
 ## Reading the pictures
 

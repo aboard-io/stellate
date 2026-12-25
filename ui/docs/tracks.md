@@ -73,7 +73,7 @@ original. Editing its notes, sound or effects unfreezes it in the same step.
 ## Bouncing in place
 
 Choose **Bounce in place** in that menu. A new audio track appears beside
-the original, which is now muted. To take just one part, select the part
+the original, which is now muted. To take only one part, select the part
 first and choose **Bounce this part in place**. The recording starts on
 that part and includes the sound that dies away after it, up to 30 seconds.
 **Undo** removes the copy and puts the old track back as it was.

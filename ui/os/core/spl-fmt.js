@@ -1,12 +1,12 @@
 // STELLATE 88: S88SplFmt, the canonical formatter for SPL v1 and v2.
 // Deterministic, comment-preserving, string-safe, and idempotent: format(format(s)) === format(s).
 // Formats indentation, pipe (`|`) spacing, operators, blocks, and continuation lines without touching
-// string literals, f-strings, comments, or raw non-SPL block bodies (mangle, panel, rack, voice, clipmangle).
+// string literals, f-strings, comments, or raw non-SPL block bodies (mangle, panel, rack, voice, clipmangle, game).
 // Defines window.S88SplFmt.
 (function () {
   'use strict';
 
-  const RAW_BLOCKS = new Set(['mangle', 'clipmangle', 'panel', 'rack', 'voice']);
+  const RAW_BLOCKS = new Set(['mangle', 'clipmangle', 'panel', 'rack', 'voice', 'game']);
   const SPL_BLOCKS = new Set(['effect', 'dsp']);
   const OPEN_KW = new Set(['if', 'repeat', 'for', 'while', 'def', 'dsp', 'effect', 'oversample', 'test']);
   // what an effect says of itself, in words and numbers side by side (control TRIM "Trim" linear -12 0): no sums in them,

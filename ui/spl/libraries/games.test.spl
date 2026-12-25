@@ -1,0 +1,13 @@
+use "games"
+
+test "a game block gives Stoats a level of your own"
+  game "MINE"
+    actor maud plays KICK
+    tile hit "x"
+    when anyone meets hit strike
+    level walk "A WALK"
+      set tempo 100
+      maud "x...x...x...x..."
+  end
+  expect len(split(song.labs.stoats.own, "A WALK")) is 2
+end

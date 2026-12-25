@@ -77,6 +77,9 @@
   "an FM patch is the voice in operator A, alone, with the filter open",
   "a four-operator voice: its operators in the chip's order, then the voice, then the extras"
  ],
+ "libraries/games.test": [
+  "a game block gives Stoats a level of your own"
+ ],
  "libraries/genre-room.test": [
   "the pulse, counted",
   "words in a list",

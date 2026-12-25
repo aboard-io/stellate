@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5473,
+ "count": 5476,
  "strings": [
   {
    "id": "001698d357",
@@ -2323,6 +2323,14 @@
    "text": "Every pixel gets its own time. Try HASH for a different scattering.",
    "at": [
     "wipes/20-dissolve:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "0f7cc6871a",
+   "text": "A drum sequencer. Stoats walk through the bar, and what they meet is what you hear.",
+   "at": [
+    "games/stoats:3 @about"
    ],
    "max": 180
   },
@@ -15525,6 +15533,14 @@
    ]
   },
   {
+   "id": "6262ed67cd",
+   "text": "Stoats",
+   "at": [
+    "games/stoats:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "626b26608c",
    "text": "Hold G in the bass under I in second inversion and then V. Hear how the upper notes delay the arrival.",
    "at": [
@@ -21401,6 +21417,13 @@
    "text": "SHIFT ",
    "at": [
     "libraries/euro-sound:424 pot(label)"
+   ]
+  },
+  {
+   "id": "88188f46dd",
+   "text": "# @title Stoats\n# @icon stoat\n# @about A drum sequencer. Stoats walk through the bar, and what they meet is what you hear.\n# The game of docs/STOATS.md: who walks, what they meet, and the levels. ui/os/app/stoats.js turns its paths into notes and\n# back. The words people read about a level are in ui/locales, under stoats-level-NAME. Copy this file, change the levels and\n# run it: Stoats then has yours as well.\ngame \"STOATS\"\n  about \"Stoats walk through the bar, and what they meet is what you hear.\"\n\n  actor maud plays KICK\n  actor orrin plays SNARE\n  actor alder plays CLAP\n  actor tick plays HAT\n  actor fenn plays OPEN\n  actor nettie plays RIM\n  actor bram plays BELL\n  actor otto plays TOM\n\n  tile soft \"o\" strength 48\n  tile hit \"x\" strength 96\n  tile loud \"X\" strength 122\n  tile burrow \"|\"\n\n  when anyone meets soft strike\n  when anyone meets hit strike\n  when anyone meets loud strike\n  when anyone meets burrow go home\n\n  level four \"FOUR ON FLOOR\"\n    set tempo 122\n    set sky \"dawn\"\n    set kit \"Club machine kit\"\n    maud \"x...x...x...x...\"\n    alder \"....x.......x...\"\n    start maud \"x...x.......x...\"\n\n  level backbeat \"BACKBEAT\"\n    set tempo 104\n    set sky \"noon\"\n    set kit \"Standard kit, sampled\"\n    maud \"x.......x.......\"\n    orrin \"....X.......X...\"\n    tick \"x.x.x.x.x.x.x.x.\"\n    start orrin \"X.......X.......\"\n\n  level offbeat \"OFF-BEAT HATS\"\n    set tempo 124\n    set sky \"dusk\"\n    set kit \"Club machine kit\"\n    maud \"x...x...x...x...\"\n    alder \"....x.......x...\"\n    fenn \"..x...x...x...x.\"\n    start fenn \"..x.............\"\n\n  level tresillo \"TRESILLO\"\n    set tempo 100\n    set sky \"noon\"\n    set kit \"Boom machine kit\"\n    maud \"x.......x.......\"\n    nettie \"x..x..x.x..x..x.\"\n    start nettie \"x...x...x..x..x.\"\n\n  level clave \"SON CLAVE\"\n    set tempo 96\n    set sky \"dusk\"\n    set kit \"Boom machine kit\"\n    maud \"x.......x.......\"\n    nettie \"X..X..X...X.X...\"\n    tick \"x.x.x.x.x.x.x.x.\"\n    start nettie \"X..X..X...X.....\"\n\n  level onedrop \"ONE DROP\"\n    set tempo 74\n    set sky \"dusk\"\n    set shuffle 30\n    set kit \"Standard kit, sampled\"\n    maud \"........X.......\"\n    nettie \"........X.......\"\n    tick \"x.x.x.x.x.x.x.x.\"\n    start maud \"X.......X.......\"\n    start nettie \"................\"\n\n  level boombap \"BOOM BAP\"\n    set tempo 90\n    set sky \"rain\"\n    set shuffle 50\n    set found 0                     # the shuffle it has when a person arrives\n    set kit \"Lo-fi kit, sampled\"\n    maud \"X......x.xx.....\"\n    orrin \"....X.......X...\"\n    tick \"x.x.x.x.x.x.x.xo\"\n    start maud \"X.........x.....\"\n\n  level breakbeat \"BREAKBEAT\"\n    set tempo 108\n    set sky \"autumn\"\n    set shuffle 14\n    set kit \"Twelve-bit kit, sampled\"\n    maud \"X.x....x..x.....\"\n    orrin \"....X..o.o..X..o\"\n    tick \"x.x.x.x.x.x.x.x.\"\n    start orrin \"....X.......X...\"\n\n  level halftime \"HALF TIME\"\n    set tempo 140\n    set sky \"storm\"\n    set kit \"Loud room kit, sampled\"\n    maud \"X..x......x.....\"\n    orrin \"........X.......\"\n    tick \"x...x...x...x...\"\n    start orrin \"....X.......X...\"\n\n  level twostep \"TWO-STEP\"\n    set tempo 172\n    set sky \"night\"\n    set kit \"Twelve-bit kit, sampled\"\n    maud \"X.........x.....\"\n    orrin \"....X..o....X...\"\n    tick \"x.x.x.x.x.x.x.x.\"\n    start maud \"X.......x.......\"\n\n  level trap \"TRAP HATS\"\n    set tempo 140\n    set sky \"night\"\n    set kit \"Boom machine kit\"\n    maud \"X.....x....x....\"\n    alder \"........X.......\"\n    tick \"x.x.x.x3.x.x.x2x2x.\"\n    start tick \"x.x.x.x.x.x.xxx.\"\n\n  level dembow \"DEMBOW\"\n    set tempo 95\n    set sky \"noon\"\n    set kit \"Boom machine kit\"\n    maud \"x...x...x...x...\"\n    orrin \"...x..x....x..x.\"\n    start orrin \"...x..x.........\"\n\n  level euclid \"EVEN SPREAD\"\n    set tempo 112\n    set sky \"fog\"\n    set kit \"Boom machine kit\"\n    maud \"x....x....x.....\"\n    bram \"x..x..x..x..x...\"\n    tick \"x..x.x.x..x.x.x.\"\n    start bram \"x..x..x..x......\"\n    start maud \"x...x.....x.....\"\n\n  level maybe \"PERHAPS\"\n    set tempo 126\n    set sky \"fog\"\n    set kit \"Club machine kit\"\n    maud \"x...x...x...x...\"\n    tick \"..xo?..xo?..xo?..xo?\"\n    nettie \"...x?25..x?.....x?..x?25\"\n    start tick \"..x...x...x...x.\"\n    start nettie \"...x..x.....x..x\"\n\n  level polymeter \"POLYMETER\"\n    set tempo 118\n    set sky \"snow\"\n    set kit \"Boom machine kit\"\n    maud \"x...x...x...x...\"\n    nettie \"x..x.x.|\"\n    tick \"x.o|\"\n    start nettie \"x..x.x..x..x.x..\"\n    start tick \"x.ox.ox.ox.ox.ox\"\nend",
+   "at": [
+    "games/stoats:7 game_build(text)"
    ]
   },
   {

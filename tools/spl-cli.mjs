@@ -27,7 +27,7 @@ function loadRuntime() {
     Uint8Array, Uint16Array, Uint32Array, Int32Array, Float32Array, Float64Array, ArrayBuffer, DataView,
     parseInt, parseFloat, isFinite, isNaN,
   });
-  for (const rel of ['ui/os/core/micro.js', 'ui/os/core/spl.js', 'ui/os/core/spl-fmt.js', 'ui/os/core/spl-bands.js', 'ui/os/core/spl-effect.js']) {
+  for (const rel of ['ui/os/core/micro.js', 'ui/os/core/spl.js', 'ui/os/core/spl-fmt.js', 'ui/os/core/spl-bands.js', 'ui/os/core/spl-effect.js', 'ui/os/core/spl-game.js']) {
     vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), ctx, { filename: rel });
   }
   win.S88Effect.setLibResolver(readLib);

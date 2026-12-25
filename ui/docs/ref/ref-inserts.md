@@ -1608,7 +1608,7 @@ Table: Controls of MOTH
 | --- | --- | --- | --- |
 | **Flutter** | 0 to 100 | 46 | Sets how far Kit flies round the lamp and how much the level and pitch flutter in that narrow band. |
 | **Appetite** | 0 to 100 | 62 | Sets how deep and how often Kit bites. At zero only the flutter remains. |
-| **Fray** | 0 to 100 | 38 | Takes out a little more sound just beside each cut, in time with the wings. |
+| **Fray** | 0 to 100 | 38 | Takes out a little more sound beside each cut, in time with the wings. |
 | **Mending** | 0 to 100 | 44 | Sets the time for a hole to close, from about five seconds at 0 to less than half a second at 100. |
 
 ```spl alone

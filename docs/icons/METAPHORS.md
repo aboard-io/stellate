@@ -21,6 +21,8 @@ The rule: every icon is a **thing**, not a squiggle. Before drawing, answer "wha
 | `studioFux` | two lines of notes on a staff, one against the other |
 | `studioMelody` | a tune on a staff that climbs to one amber peak and comes home |
 | `studioLoss` | three fading copies with a folded corner |
+| `studioFlask` | a glass flask with a green liquid in it: something being tried |
+| `stoat` | a stoat standing up, long in the back, with a black end to its tail |
 | `studioDnb` | the hits of a drum break in yellow and green, a long orange bass note under it |
 
 ## Paint
