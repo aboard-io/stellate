@@ -41,7 +41,7 @@ let genre = {
     sound: "Tine piano, model", plays: "sparse", player: "E.PIANO", level: -4,
   },
   texture: {
-    sound: "Wide choir, sung", plays: "held", player: "TAPE CHOIR", level: -20,
+    sound: "Wide choir, sung", plays: "held", player: "TAPE CHOIR", level: -14,
   },
   counter: {
     sound: "Glockenspiel, model", plays: "skeleton", player: "GLOCKENSPIEL", level: 0,

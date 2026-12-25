@@ -20,14 +20,14 @@ let genre = {
     snare: [4, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     then: [{kick: [0, 8, {at: 10, chance: 40}]}],
-    with_bass: true, kit: "Room kit, model", level: 14, reverb: 14,
+    with_bass: true, kit: "Room kit, model", level: 5, reverb: 14,
     effect: {type: "warm", amount: 30, mix: 60},
   },
   beat: {style: "rock"},
   bass: {level: -1, effect: {type: "warm", amount: 35, mix: 70}},
   chords: {player: "PIANO", level: -2, pan: -6, reverb: 18},
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "SOFT ROCK", level: 6,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "SOFT ROCK", level: 4,
     pan: 14, reverb: 22, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "ballad"},
@@ -39,7 +39,7 @@ let genre = {
   rhythm: {
     sound: "Steel guitar, model", plays: "strum", player: "STEEL GUITAR", level: 0,
   },
-  counter: {sound: "Cello, model", plays: "counter", player: "CELLO", level: 12},
+  counter: {sound: "Cello, model", plays: "counter", player: "CELLO", level: 4},
   voice: {sound: "Alto, sung", plays: "thirds", player: "A FRIEND", level: 0},
   style: {sound: "soul", mix: "SOUL"},
 }

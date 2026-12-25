@@ -6,7 +6,7 @@ let genre = {
   about: "Listen for the whole string section playing one line, with no chords under it, and for the single instruments that answer in the gaps",
   year: 1954, tempo: [84, 100], key: ["D", "C", "G"], scale: "hijaz", tune_scale: "hijaz",
   form: {
-    sections: [{role: "verse", name: "Overture", bars: 16, with: ["drums", "bass", "chords", "texture", "counter", "percussion"]}, {role: "verse", name: "First verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "bridge", name: "Interlude", bars: 8, with: ["drums", "bass", "chords", "percussion", "rhythm", "texture", "counter", "voice"]}, {role: "bridge", name: "Second verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Without drums", bars: 8, with: ["bass", "chords", "lead", "drone"], tempo: [92, 86]}, {role: "chorus", name: "Refrain", bars: 16, tempo: [104, 112]}, {role: "outro", name: "Close", bars: 4}],
+    sections: [{role: "verse", name: "Overture", bars: 16, with: ["drums", "bass", "chords", "texture", "counter", "percussion"]}, {role: "verse", name: "First verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "bridge", name: "Interlude", bars: 8, with: ["drums", "bass", "chords", "percussion", "texture", "counter", "voice"]}, {role: "bridge", name: "Second verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Without drums", bars: 8, with: ["bass", "chords", "lead", "drone"], tempo: [92, 86]}, {role: "chorus", name: "Refrain", bars: 16, tempo: [104, 112]}, {role: "outro", name: "Close", bars: 4}],
     key_change: 0,
   },
   turns: none,
@@ -18,11 +18,11 @@ let genre = {
     hat: [{at: 4, chance: 50}, 10, {at: 14, chance: 60}],
     always: {kick: [0, 8], snare: [2, 6, 12]},
     then: [{kick: [{at: 0, hard: true}, 8], snare: [2, 6, 12, 14]}],
-    steady: true, cycle: false, level: 21, reverb: 24,
+    steady: true, cycle: false, level: 9, reverb: 24,
   },
   bass: {player: "CELLOS, BASS", reverb: 24},
   chords: {
-    sound: "String section, sampled", player: "VIOLINS", level: 17, pan: -14, reverb: 34,
+    sound: "String section, sampled", player: "VIOLINS", level: 4, pan: -14, reverb: 34,
   },
   lead: {phrases: "long", level: 0, pan: 0, echo: 8},
   bassline: {notes: [2, 4]},
@@ -33,12 +33,12 @@ let genre = {
   percussion: {
     sound: "World kit, model",
     steps: {hat: [0, {at: 2, hard: true}, 4, 6, {at: 7, chance: 60}, 8, 10, {at: 12, hard: true}, 14]},
-    player: "RIQ", level: 22,
+    player: "RIQ", level: 12,
   },
   drone: {sound: "Viola, model", plays: "drone", player: "LOW STRINGS", level: -8},
   texture: {sound: "Koto, model", plays: "running", player: "QANUN", level: 2},
   counter: {
-    sound: "Accordion, model", plays: "answers", player: "ACCORDION", level: 19,
+    sound: "Accordion, model", plays: "answers", player: "ACCORDION", level: 4,
   },
   voice: {sound: "Alto trio, sung", plays: "unison", player: "CHORUS", octave: -1},
 }

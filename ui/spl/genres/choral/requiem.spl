@@ -35,12 +35,12 @@ let genre = {
   },
   percussion: {
     sound: "Orchestral kit, sampled", steps: {tom: [{at: 0, hard: true}, 4, 6, 8, 10, 12]},
-    bars: 1, player: "TIMPANI", level: 8,
+    bars: 1, player: "TIMPANI", level: 7,
   },
   drone: {
     sound: "Bassoon, model", plays: "held", player: "BASSOON", octave: 1, level: -4,
   },
-  rhythm: {sound: "Trumpet, model", plays: "stabs", player: "TRUMPETS", level: 2},
+  rhythm: {sound: "Trumpet, model", plays: "stabs", player: "TRUMPETS", level: 0},
   texture: {
     sound: "Trombone, model", plays: "unison", player: "TROMBONE", octave: -1, level: -6,
   },

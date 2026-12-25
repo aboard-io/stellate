@@ -45,7 +45,7 @@ let genre = {
   comping: {style: "house stab"},
   melody: {notes: [3, 7], repeats: 45},
   percussion: {
-    sound: "Hand drum kit, model", plays: "shaker", player: "SHAKER", level: -10,
+    sound: "Hand drum kit, model", plays: "shaker", player: "SHAKER", level: -8,
   },
   texture: {sound: "Chorus pad", plays: "held", player: "PAD", level: -12},
   voice: {sound: "Siren, sampled", plays: "held", player: "SIREN", level: -12},

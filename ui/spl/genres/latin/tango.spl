@@ -45,7 +45,7 @@ let genre = {
   },
   counter: {sound: "Bandoneon, model", plays: "sixths", player: "SECOND BANDO", level: 2},
   texture: {sound: "String quartet, model", plays: "tango", player: "STRINGS", level: -4},
-  voice: {sound: "Violin, model", plays: "varied", player: "VIOLINS", level: 6},
+  voice: {sound: "Violin, model", plays: "varied", player: "VIOLINS", level: 4},
   style: {mix: "TANGO", glue: 3},
 }
 

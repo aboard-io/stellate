@@ -45,7 +45,7 @@ let genre = {
   percussion: {
     sound: "Hand drum kit, model", plays: "congas", player: "CONGAS", level: -6,
   },
-  rhythm: {sound: "Vibraphone, model", plays: "stabs", player: "VIBES", level: -26},
+  rhythm: {sound: "Vibraphone, model", plays: "stabs", player: "VIBES", level: -23},
   counter: {
     sound: "String section, sampled", plays: "counter",
     line: [[0, 5, 6], [6, 6, 2], [8, 8, 4], [12, 7, 4], [16, 6, 8], [24, 5, 6], [32, 3, 4], [36, 4, 2], [38, 5, 2], [40, 6, 6], [46, 8, 2], [48, 7, 8], [56, 9, 8]],

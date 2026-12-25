@@ -31,7 +31,7 @@ let genre = {
     sound: "String ensemble, model", player: "STRINGS", level: -6, pan: -6, reverb: 38,
   },
   lead: {
-    sound: "Brass section, model", player: "BRASS", level: 18, dark: 1, pan: 6, reverb: 42,
+    sound: "Brass section, model", player: "BRASS", level: 4, dark: 1, pan: 6, reverb: 42,
   },
   bassline: {style: "romantic"},
   comping: {
@@ -46,7 +46,7 @@ let genre = {
     sound: "French horn, model", plays: "counter", player: "HORNS", level: -6,
   },
   voice: {
-    sound: "Violin section, model", plays: "own", player: "VIOLINS", level: 20,
+    sound: "Violin section, model", plays: "own", player: "VIOLINS", level: 4,
   },
   style: {sound: "orchestral", mix: "SCORE", glue: 2},
 }

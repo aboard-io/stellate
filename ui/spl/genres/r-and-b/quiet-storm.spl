@@ -22,7 +22,7 @@ let genre = {
     open_hat: [],
     rim: [4, 12],
     then: [{kick: [0, 7, 10]}],
-    kit: "Brush kit, sampled", level: 8, reverb: 22,
+    kit: "Brush kit, sampled", level: -4, reverb: 22,
   },
   bass: {level: 0, reverb: 0},
   chords: {
@@ -34,13 +34,13 @@ let genre = {
   melody: {style: "smooth soul", triplets: 14, held: 90, rests: 46},
   percussion: {
     sound: "Hand drum kit, model", steps: {hat: [2, 6, 10, 14], bell: [{at: 30, chance: 60}]},
-    player: "SHAKER", level: 16,
+    player: "SHAKER", level: 2,
   },
   rhythm: {
     sound: "Electric guitar, model", plays: "sparse", player: "GUITAR", level: 0,
   },
   texture: {
-    sound: "String section, sampled", plays: "held", player: "STRINGS", level: -18,
+    sound: "String section, sampled", plays: "held", player: "STRINGS", level: -16,
   },
   counter: {
     sound: "Alto sax, model",

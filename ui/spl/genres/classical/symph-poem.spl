@@ -39,14 +39,14 @@ let genre = {
   percussion: {
     sound: "Orchestral kit, sampled",
     steps: {tom: [{at: 0, hard: true}, 2, 4, 6, 8, 16, {at: 32, hard: true}, 34, 36, 38, 40, 48], open_hat: [0]},
-    bars: 4, player: "TIMPANI", level: 12,
+    bars: 4, player: "TIMPANI", level: 7,
   },
   rhythm: {sound: "Harp, model", plays: "arpeggio", player: "HARP", level: -7},
   texture: {
     sound: "Brass section, model", plays: "held", player: "BRASS", level: -3,
   },
   counter: {
-    sound: "Cello, model", plays: "counter", player: "CELLOS", octave: -1, level: 6,
+    sound: "Cello, model", plays: "counter", player: "CELLOS", octave: -1, level: 4,
   },
   voice: {
     sound: "Clarinet, model", plays: "answers", player: "CLARINET", level: 4,

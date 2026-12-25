@@ -11,7 +11,7 @@ let genre = {
   },
   form: {
     energy: "wave",
-    sections: [{role: "verse", name: "Pad", bars: 4, with: ["chords", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["chords", "texture", "lead"]}, {role: "verse", name: "Verse", bars: 8, with: ["chords", "texture", "lead", "bass", "rhythm"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm", "texture", "percussion", "drone"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Quiet", bars: 8, with: ["chords", "texture", "lead", "voice"]}, {role: "build", name: "Rise", bars: 4}, {role: "chorus", name: "Everyone", bars: 8}, {role: "chorus", name: "Everyone", bars: 8}, {role: "chorus", name: "Voices alone", bars: 8, with: ["lead", "voice", "texture"]}, {role: "outro", name: "Pad", bars: 4, with: ["chords", "texture"]}],
+    sections: [{role: "verse", name: "Pad", bars: 4, with: ["chords", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["chords", "texture", "lead"]}, {role: "verse", name: "Verse", bars: 8, with: ["chords", "texture", "lead", "bass", "rhythm"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm", "texture"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Quiet", bars: 8, with: ["chords", "texture", "lead", "voice"]}, {role: "build", name: "Rise", bars: 4}, {role: "chorus", name: "Everyone", bars: 8}, {role: "chorus", name: "Everyone", bars: 8}, {role: "chorus", name: "Voices alone", bars: 8, with: ["lead", "voice", "texture"]}, {role: "outro", name: "Pad", bars: 4, with: ["chords", "texture"]}],
     key_change: -1,
   },
   dials: {
@@ -20,7 +20,7 @@ let genre = {
   },
   drums: {
     hat: [0, 4, 8, 12],
-    kit: "Loud room kit, sampled", level: -2, reverb: 26,
+    kit: "Loud room kit, sampled", level: 0, reverb: 26,
   },
   beat: {style: "soul"},
   bass: {reverb: 4},

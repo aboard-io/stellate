@@ -25,7 +25,7 @@ let genre = {
   drums: {reverb: 9},
   bass: {sound: "Steel guitar, model", player: "THUMB", level: 3, reverb: 12},
   chords: {
-    sound: "Steel guitar, model", player: "GUITAR", plays: "chords", level: 10, pan: -8,
+    sound: "Steel guitar, model", player: "GUITAR", plays: "chords", level: 4, pan: -8,
     reverb: 14,
   },
   lead: {
@@ -37,10 +37,10 @@ let genre = {
     style: "blues", by: {riff: 2, answer: 2}, held: 70, range: [-5, 6], repeats: 34,
   },
   percussion: {
-    sound: "Hand drum kit, model", steps: {kick: [0, 8]}, bars: 1, player: "FOOT", level: -10,
+    sound: "Hand drum kit, model", steps: {kick: [0, 8]}, bars: 1, player: "FOOT", level: 1,
   },
   counter: {
-    sound: "Steel guitar, model", plays: "answers", player: "SLIDE", level: 24,
+    sound: "Steel guitar, model", plays: "answers", player: "SLIDE", level: 4,
   },
   style: {glue: 3},
 }

@@ -12,7 +12,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "intro", name: "The round", bars: 4, with: ["chords", "drone"]}, {role: "verse", name: "Praise", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "voice"]}, {role: "solo", name: "Runs", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "verse", name: "Praise", bars: 16}, {role: "chorus", name: "Women answer", bars: 16}, {role: "solo", name: "Runs", bars: 8}, {role: "chorus", name: "Women answer", bars: 16}, {role: "outro", name: "The round", bars: 4, with: ["chords", "drone", "rhythm"], tempo: [100, 84]}],
+    sections: [{role: "intro", name: "The round", bars: 4, with: ["chords", "drone"]}, {role: "verse", name: "Praise", bars: 16, with: ["drums", "bass", "chords", "lead", "drone", "rhythm", "voice"]}, {role: "solo", name: "Runs", bars: 8, with: ["drums", "bass", "chords", "lead", "drone", "rhythm", "counter"]}, {role: "verse", name: "Praise", bars: 16}, {role: "chorus", name: "Women answer", bars: 16}, {role: "solo", name: "Runs", bars: 8}, {role: "chorus", name: "Women answer", bars: 16}, {role: "outro", name: "The round", bars: 4, with: ["chords", "drone", "rhythm"], tempo: [100, 84]}],
   },
   turns: [4, 2],
   dials: {
@@ -22,12 +22,12 @@ let genre = {
     kick: [{at: 0, hard: true}, {at: 6, chance: 60}, {at: 8, chance: 70}],
     snare: [{at: 4, chance: 60}, 12],
     hat: [0, 3, 4, 6, 8, 11, 12, 14],
-    kit: "Hand drum kit, model", level: 31, reverb: 14,
+    kit: "Hand drum kit, model", level: 8, reverb: 14,
   },
   beat: {style: "hand drums"},
   bass: {effect: {type: "warm", amount: 40, mix: 70}},
   chords: {
-    sound: "Electric guitar, model", player: "GUITAR", plays: "line", amp: "clean", level: 24,
+    sound: "Electric guitar, model", player: "GUITAR", plays: "line", amp: "clean", level: 4,
     dark: 1, pan: -12, reverb: 14,
   },
   lead: {
@@ -40,11 +40,11 @@ let genre = {
     style: "mande", by: {line: 1, song: 3}, notes: [6, 11], held: 78, range: [-2, 9], leaps: 18,
   },
   drone: {
-    sound: "Double bass, model", plays: "pulse", player: "DUNDUN", level: -20,
+    sound: "Double bass, model", plays: "pulse", player: "DUNDUN", level: -11,
   },
   rhythm: {sound: "Banjo, model", plays: "running", player: "NGONI", level: -5},
   counter: {sound: "Harp, model", plays: "answers", player: "KORA", level: -2},
-  voice: {sound: "Alto trio, sung", plays: "refrain", player: "WOMEN", level: 26},
+  voice: {sound: "Alto trio, sung", plays: "refrain", player: "WOMEN", level: 4},
   style: {sound: "world", mix: "AFRO"},
 }
 

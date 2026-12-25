@@ -40,7 +40,7 @@ let genre = {
     style: "folk song", notes: [4, 7], triplets: 8, pickups: 60, range: [-1, 9], leaps: 28,
     rhythms: [[0, 4, 6, 8, 12], [2, 4, 6, 8, 12], [0, 4, 8, 10, 12]],
   },
-  rhythm: {sound: "Twelve-string, model", plays: "polka", player: "BAJO SEXTO", level: 6},
+  rhythm: {sound: "Twelve-string, model", plays: "polka", player: "BAJO SEXTO", level: 4},
   counter: {sound: "Accordion, model", plays: "varied", player: "RIGHT HAND", octave: 1, level: 2},
   voice: {sound: "Tenor duet, sung", plays: "sixths", player: "SECOND VOICE", level: -2},
   style: {sound: "latin", mix: "MEXICAN"},

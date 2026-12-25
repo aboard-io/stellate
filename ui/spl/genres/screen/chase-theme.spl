@@ -22,11 +22,11 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [{at: 14, chance: 20}],
     then: [{tom: [{at: 12, chance: 50}, {at: 14, chance: 50}]}],
-    kit: "Room kit, model", level: -4, dark: 1, reverb: 16,
+    kit: "Room kit, model", level: 0, dark: 1, reverb: 16,
   },
   beat: {style: "rock"},
   bass: {
-    sound: "Finger bass, model", player: "BASS", level: -15, reverb: 5,
+    sound: "Finger bass, model", player: "BASS", level: -5, reverb: 5,
     effect: {type: "warm", amount: 40, mix: 60},
   },
   chords: {
@@ -34,7 +34,7 @@ let genre = {
     echo: 0,
   },
   lead: {
-    sound: "Poly brass", player: "TUNE", phrases: "vary", level: 17, dark: 0, pan: 12, echo: 22,
+    sound: "Poly brass", player: "TUNE", phrases: "vary", level: 7, dark: 0, pan: 12, echo: 22,
     reverb: 30,
   },
   bassline: {style: "pop bass"},
@@ -48,7 +48,7 @@ let genre = {
     line: [[0, 1, 1], [1, 1, 1], [2, 2, 1], [3, 1, 1], [4, 1, 1], [5, 5, 1], [6, 2, 1], [7, 1, 1], [8, 1, 1], [9, 1, 1], [10, 2, 1], [11, 1, 1], [12, -1, 1], [13, 1, 1], [14, 2, 1], [15, 1, 1]],
     player: "SEQUENCE", octave: -1, level: -12,
   },
-  counter: {sound: "Sync lead", plays: "answers", player: "SECOND SYNTH", level: 13},
+  counter: {sound: "Sync lead", plays: "answers", player: "SECOND SYNTH", level: 5},
   style: {glue: 4},
 }
 

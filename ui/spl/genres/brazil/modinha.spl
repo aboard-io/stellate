@@ -24,7 +24,7 @@ let genre = {
   drums: {plays: false},
   bass: {sound: "Harpsichord, model", player: "LEFT HAND", level: 0, reverb: 14},
   chords: {
-    sound: "Nylon guitar, model", player: "VIOLA", amp: "nylon", level: 14, pan: -10, reverb: 16,
+    sound: "Nylon guitar, model", player: "VIOLA", amp: "nylon", level: 4, pan: -10, reverb: 16,
   },
   lead: {
     sound: "Soprano, sung", player: "FIRST VOICE", phrases: "pairs", sings: "FADO", level: 2,

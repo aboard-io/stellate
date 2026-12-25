@@ -25,12 +25,12 @@ let genre = {
     kick: [0, 6, {at: 8, chance: 50}],
     snare: [3, 9],
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
-    plays: true, kit: "Room kit, model", level: 15, reverb: 22,
+    plays: true, kit: "Room kit, model", level: 13, reverb: 22,
   },
   beat: {style: "drummer"},
   bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 4, reverb: 0},
   chords: {
-    sound: "Electric guitar, model", level: 14, pan: -10, reverb: 24,
+    sound: "Electric guitar, model", level: 4, pan: -10, reverb: 24,
     effect: {type: "warm", amount: 35, mix: 60},
   },
   lead: {phrases: "vary", level: 2, reverb: 30},
@@ -41,7 +41,7 @@ let genre = {
     sound: "Upright piano, model", plays: "twelve eight", player: "PIANO", level: -18,
   },
   counter: {
-    sound: "Electric guitar, model", plays: "answers", player: "LEAD GTR", level: 28,
+    sound: "Electric guitar, model", plays: "answers", player: "LEAD GTR", level: 4,
   },
   style: {glue: 4},
 }

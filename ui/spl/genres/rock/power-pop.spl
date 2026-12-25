@@ -16,6 +16,7 @@ let genre = {
     hat: [0, 2, 4, 6, 7, 8, 10, 12, 13, 14],
     open_hat: [2],
     with_bass: true, kit: "Power kit, sampled", reverb: 18,
+    level: -1,
     effect: {type: "hard", amount: 45, mix: 60},
   },
   bass: {

@@ -29,11 +29,11 @@ let genre = {
     clap: [{at: 0, hard: true}, 1, 2, 3, {at: 4, hard: true}, 5, 7, {at: 8, hard: true}, 9, 10, 11, {at: 12, hard: true}, 13, 15],
     tom: [{at: 6, hard: true}, {at: 14, hard: true}],
     then: [{clap: [{at: 0, hard: true}, 2, 3, {at: 4, hard: true}, 5, 7, {at: 8, hard: true}, 10, 11, {at: 12, hard: true}, 13, 15]}],
-    cycle: true, kit: "Hand drum kit, model", level: -9, reverb: 14,
+    cycle: true, kit: "Hand drum kit, model", level: 0, reverb: 14,
   },
   bass: {sound: "Upright bass, model", player: "UPRIGHT BASS", level: 2},
   chords: {
-    sound: "Twelve-string, model", player: "TRES", plays: "line", level: 14, pan: -14, reverb: 15,
+    sound: "Twelve-string, model", player: "TRES", plays: "line", level: 5, pan: -14, reverb: 15,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", sings: "LATIN", level: 2, pan: 4, echo: 10,

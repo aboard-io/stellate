@@ -11,7 +11,7 @@ let genre = {
   },
   form: {
     energy: "arc",
-    sections: [{role: "verse", name: "Guitar", bars: 4, with: ["chords"]}, {role: "verse", name: "First verse", bars: 8, with: ["chords", "lead"]}, {role: "verse", name: "Second verse", bars: 8, with: ["chords", "bass", "lead", "rhythm"]}, {role: "chorus", name: "Refrain", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm", "percussion", "drone"]}, {role: "verse", name: "Third verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "percussion", "drone"]}, {role: "chorus", name: "Refrain", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice", "rhythm", "percussion", "drone"]}, {role: "bridge", name: "Fiddle", bars: 8, with: ["chords", "bass", "rhythm", "counter", "texture"]}, {role: "verse", name: "Last verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "percussion", "drone"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "outro", name: "Guitar", bars: 4, with: ["chords", "lead"]}],
+    sections: [{role: "verse", name: "Guitar", bars: 4, with: ["chords"]}, {role: "verse", name: "First verse", bars: 8, with: ["chords", "lead"]}, {role: "verse", name: "Second verse", bars: 8, with: ["chords", "bass", "lead", "rhythm"]}, {role: "chorus", name: "Refrain", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm"]}, {role: "verse", name: "Third verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm"]}, {role: "chorus", name: "Refrain", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice", "rhythm"]}, {role: "bridge", name: "Fiddle", bars: 8, with: ["chords", "bass", "rhythm", "counter", "texture"]}, {role: "verse", name: "Last verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "outro", name: "Guitar", bars: 4, with: ["chords", "lead"]}],
     key_change: 1,
   },
   practice: none,
@@ -25,6 +25,7 @@ let genre = {
   bass: {level: 1},
   chords: {
     sound: "Steel guitar, model", player: "GUITAR", plays: "chords", pan: -8, reverb: 12,
+    level: 4,
     grows: {type: "HALL 16", low: 4, high: 12},
   },
   lead: {

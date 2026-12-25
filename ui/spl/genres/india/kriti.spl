@@ -17,7 +17,7 @@ let genre = {
     clap: [0, 8, 12],
     rim: [0, 2, 4, 6, {at: 7, chance: 40}, {at: 8, hard: true}, 10, {at: 12, hard: true}, 14],
     then: [{rim: [0, 2, 3, 4, 6, 8, 10, 11, 12, 14], bell: [0, 6, 8, 12]}, {rim: [0, 2, 4, 6, 7, 8, 10, 12, 14, 15], bell: [0, 8, 12]}, {rim: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15], bell: [0, 4, 8, 10, 12]}],
-    level: 29, reverb: 14,
+    level: 12, reverb: 14,
   },
   bass: {player: "TAMBURA"},
   chords: {

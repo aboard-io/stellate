@@ -17,15 +17,15 @@ let genre = {
     kick: [{at: 0, hard: true}],
     hat: [2, 6],
     rim: [{at: 4, chance: 60}],
-    kit: "World kit, model", level: -6, reverb: 14,
+    kit: "World kit, model", level: 2, reverb: 14,
   },
   beat: {style: "hand drums"},
   bass: {sound: "Double bass, model", level: 2, reverb: 10},
   chords: {
-    sound: "Dulcimer, model", player: "TAMBAL", level: 6, pan: -22, reverb: 20,
+    sound: "Dulcimer, model", player: "TAMBAL", level: 4, pan: -22, reverb: 20,
   },
   lead: {
-    sound: "Pan pipes, model", player: "NAI", phrases: "pairs", level: 9, pan: 8, reverb: 26,
+    sound: "Pan pipes, model", player: "NAI", phrases: "pairs", level: 4, pan: 8, reverb: 26,
   },
   bassline: {style: "oompah"},
   comping: {style: "polka"},

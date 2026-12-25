@@ -40,7 +40,7 @@ let genre = {
   percussion: {
     sound: "Twelve-bit kit, sampled",
     steps: {snare: [2, 7, 9, 15, 18, 23, 25, 30], hat: [0, 3, 6, 8, 11, 14, 16, 19, 22, 24, 27, 30]},
-    bars: 2, player: "BREAK", level: -8,
+    bars: 2, player: "BREAK", level: 1,
   },
   texture: {
     sound: "Tine piano, model", plays: "arpeggio", player: "TINES", level: -7,

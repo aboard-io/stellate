@@ -20,7 +20,7 @@ let genre = {
     open_hat: [2, 6, 10, 14],
     rim: [],
     then: [{kick: [0, 4, 8, 10, 12]}],
-    with_bass: false, kit: "Bright club machine kit", level: 1, dark: 1, reverb: 17,
+    with_bass: false, kit: "Bright club machine kit", level: -1, dark: 1, reverb: 17,
     effect: {type: "warm", amount: 35, mix: 80},
   },
   bass: {octave: 1, level: 4, chorus: 25},

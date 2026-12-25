@@ -21,7 +21,7 @@ let genre = {
   },
   bass: {level: -2, reverb: 30},
   chords: {level: 0, pan: -5, reverb: 36},
-  lead: {level: 9, pan: -13, reverb: 38},
+  lead: {level: 4, pan: -13, reverb: 38},
   melody: {
     by: {riff: 3, sequence: 3}, offbeat: 10, pickups: 60, leaps: 38, chromatic: 6,
   },

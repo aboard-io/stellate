@@ -35,7 +35,7 @@ let genre = {
   comping: {style: "slow pads"},
   melody: {style: "impression"},
   percussion: {
-    sound: "Orchestral kit, sampled", steps: {bell: [0]}, bars: 2, player: "CYMBALS", level: -8,
+    sound: "Orchestral kit, sampled", steps: {bell: [0]}, bars: 2, player: "CYMBALS", level: 1,
   },
   rhythm: {sound: "Harp, model", plays: "arpeggio", player: "HARPS", level: -5},
   texture: {sound: "Clarinet, model", plays: "held", player: "CLARINETS", level: -3},

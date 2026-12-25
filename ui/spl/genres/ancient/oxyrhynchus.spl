@@ -31,7 +31,7 @@ let genre = {
   },
   counter: {sound: "Alto trio, sung", plays: "unison", player: "WOMEN", level: -2},
   voice: {
-    sound: "Bass choir, sung", plays: "refrain", player: "ALL POWERS", level: 4,
+    sound: "Bass choir, sung", plays: "refrain", player: "ALL POWERS", level: -3,
   },
   style: {sound: "early", mix: "ANCIENT", glue: 2},
 }

@@ -11,7 +11,7 @@ let genre = {
     chorus: [[6, 7, 1, 1], [4, 7, 1, 6]], bridge: [4, 4, 1, 1],
   },
   form: {
-    sections: [{role: "intro", name: "Keyboard", bars: 4}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "break", name: "Tarraxinha", bars: 8, with: ["drums", "bass", "percussion", "texture"]}, {role: "bridge", name: "Keyboard", bars: 8, with: ["drums", "bass", "chords", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Chorus", bars: 16}, {role: "outro", name: "Last turn", bars: 4}],
+    sections: [{role: "intro", name: "Keyboard", bars: 4}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "texture"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "texture", "counter"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "break", name: "Tarraxinha", bars: 8, with: ["drums", "bass", "percussion", "texture"]}, {role: "bridge", name: "Keyboard", bars: 8, with: ["drums", "bass", "chords", "percussion", "texture", "counter"]}, {role: "chorus", name: "Chorus", bars: 16}, {role: "outro", name: "Last turn", bars: 4}],
   },
   timeline: {steps: none, follow: none},
   dials: {
@@ -25,7 +25,7 @@ let genre = {
     rim: [3, 6, {at: 11, chance: 80}, 14],
     always: {rim: [3, 6, 14], kick: [0]},
     then: [{kick: [0, 7, 8]}],
-    with_bass: false, kit: "Rhythm box kit", level: 28, dark: 1,
+    with_bass: false, kit: "Rhythm box kit", level: 6, dark: 1,
   },
   bass: {
     sound: "Sub bass", level: -1, effect: {type: "warm", amount: 35, mix: 60},
@@ -48,11 +48,11 @@ let genre = {
   percussion: {
     sound: "Hand drum kit, model",
     steps: {tom: [6, 7, 14, {at: 15, chance: 50}], hat: [0, 2, 4, 6, 8, 10, 12, 14]},
-    player: "CONGA", level: 22,
+    player: "CONGA", level: 9,
   },
   texture: {sound: "Soft saw pad", plays: "held", player: "STRINGS", level: -16},
   counter: {
-    sound: "Nylon guitar, model", plays: "answers", player: "GUITAR", level: 7,
+    sound: "Nylon guitar, model", plays: "answers", player: "GUITAR", level: 4,
   },
   voice: {sound: "Alto, sung", plays: "thirds", player: "SECOND VOICE", level: -6},
   style: {air: true, glue: 3},

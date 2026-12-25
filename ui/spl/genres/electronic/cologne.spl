@@ -15,7 +15,7 @@ let genre = {
   chords: {
     sound: "Swelling partials", player: "MIXTURES",
     line: [[[0, 1, 5], [7, 6, 2], [11, 3, 9], [22, 8, 3], [27, 2, 5]], [[3, 7, 8], [13, 2, 2], [16, 5, 1], [19, -3, 7], [29, 4, 3]], [[0, 4, 2], [2, 8, 1], [6, -2, 10], [18, 6, 4], [25, 1, 7]]],
-    level: 6, pan: -25, echo: 0, reverb: 55,
+    level: 4, pan: -25, echo: 0, reverb: 55,
   },
   lead: {
     sound: "Ring-mod bell", player: "POINTS", phrases: "pairs", level: 4, pan: 22, echo: 10,

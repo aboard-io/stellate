@@ -9,7 +9,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "intro", name: "Guitar loop", bars: 4}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Rhymes", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Rhymes", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "break", name: "Jama", bars: 8, with: ["drums", "percussion", "voice", "bass"]}, {role: "chorus", name: "Refrain", bars: 16}, {role: "outro", name: "Guitar loop", bars: 4}],
+    sections: [{role: "intro", name: "Guitar loop", bars: 4}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Rhymes", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Rhymes", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "break", name: "Jama", bars: 8, with: ["drums", "percussion", "voice", "bass"]}, {role: "chorus", name: "Refrain", bars: 16}, {role: "outro", name: "Guitar loop", bars: 4}],
   },
   turns: none,
   timeline: {follow: 35},
@@ -28,7 +28,7 @@ let genre = {
   beat: {style: "hand drums"},
   bass: {sound: "Boom sub bass", player: "SYNTH BASS", level: 5, effect: none},
   chords: {
-    player: "GUITAR LOOP", level: 28, dark: 0, pan: -18, echo: 0, reverb: 18,
+    player: "GUITAR LOOP", level: 4, dark: 0, pan: -18, echo: 0, reverb: 18,
     effect: {type: "chorus", amount: 35, mix: 50},
   },
   lead: {
@@ -43,7 +43,7 @@ let genre = {
     player: "KPANLOGO", level: 5,
   },
   counter: {
-    sound: "Synth brass, sampled", plays: "stabs", player: "KEYBOARD", level: 10,
+    sound: "Synth brass, sampled", plays: "stabs", player: "KEYBOARD", level: 4,
   },
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "REFRAIN", level: -2},
   style: {sound: "hip-hop", air: true},

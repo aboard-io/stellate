@@ -21,7 +21,7 @@ let genre = {
     hat: [2, {at: 5, chance: 50}, 7, {at: 10, chance: 60}, 13],
     rim: [{at: 5, chance: 20}, {at: 14, chance: 35}],
     then: [{kick: [0, 5, 14]}, {hat: [2, 4, 7, 10, 12, 15]}, {kick: [0, 6, 11], snare: [{at: 8, hard: true}, {at: 15, chance: 60}]}],
-    kit: "Boom kit, sampled", level: 2, dark: 1, reverb: 22,
+    kit: "Boom kit, sampled", level: -2, dark: 1, reverb: 22,
     effect: {type: "hard", amount: 35, mix: 50},
   },
   beat: {style: "sparse", open: 0},

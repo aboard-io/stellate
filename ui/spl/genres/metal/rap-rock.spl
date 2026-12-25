@@ -5,7 +5,7 @@ let genre = {
   feel: {loose: true},
   key: "G", scale: "minor", tune_scale: "blues",
   harmony: {
-    follow: "semitone", verse: [[1, 6, 1, 1], [1, 1, 1, 2]],
+    follow: "stay", verse: [[1, 6, 1, 1], [1, 1, 1, 2]],
     chorus: [[1, 6, 1, 1], [1, 7, 1, 1]], bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
   },
   form: {
@@ -36,7 +36,7 @@ let genre = {
   bassline: {style: "rock riff"},
   comping: {style: "heavy riff"},
   melody: {
-    style: "rap hook", solo: {riff: 2, line: 1}, triplets: 4, repeats: 60,
+    style: "rap hook", solo: {riff: 2, line: 1}, triplets: 4, repeats: 60, chromatic: 0,
     chorus: {simpler: 2, new: 2},
   },
   voice: {

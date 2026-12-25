@@ -20,7 +20,7 @@ let genre = {
     open_hat: [{at: 2, chance: 15}],
     always: {hat: [0, 3, 6, 8, 11, 14]},
     then: [{kick: [{at: 0, hard: true}, 6, {at: 11, chance: 60}], snare: [{at: 8, hard: true}, {at: 14, hard: true}]}],
-    kit: "Tight boom machine kit", level: 1, effect: {type: "warm", amount: 45, mix: 80},
+    kit: "Tight boom machine kit", level: -4, effect: {type: "warm", amount: 45, mix: 80},
   },
   bass: {slides: true, level: 1, effect: {type: "warm", amount: 55, mix: 80}},
   chords: {
@@ -37,7 +37,7 @@ let genre = {
   counter: {
     sound: "Flute, model",
     line: [[0, 5, 3], [3, 6, 3], [6, 5, 2], [8, 3, 6], [32, 5, 3], [35, 6, 3], [38, 8, 2], [40, 7, 8]],
-    player: "FLUTE", level: 12,
+    player: "FLUTE", level: 2,
   },
   voice: {
     sound: "Short yeah", plays: "answers",

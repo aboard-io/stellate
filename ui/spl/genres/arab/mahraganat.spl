@@ -8,7 +8,7 @@ let genre = {
   key: ["C#", "D", "A"], scale: "bayati", tune_scale: "bayati",
   harmony: {verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1]},
   form: {
-    sections: [{role: "intro", name: "Greetings", bars: 4, with: ["chords", "voice", "texture"]}, {role: "drop", name: "Hook", bars: 8}, {role: "verse", name: "First friend", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "voice"]}, {role: "drop", name: "Hook", bars: 8}, {role: "verse", name: "Second friend", bars: 16, with: ["drums", "bass", "lead", "percussion", "drone", "rhythm", "texture", "voice"]}, {role: "break", name: "Tabla", bars: 8, with: ["drums", "percussion", "counter"]}, {role: "drop", name: "Hook", bars: 16}, {role: "outro", name: "Tabla", bars: 4}],
+    sections: [{role: "intro", name: "Greetings", bars: 4, with: ["chords", "voice", "texture"]}, {role: "drop", name: "Hook", bars: 8}, {role: "verse", name: "First friend", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "texture", "voice"]}, {role: "drop", name: "Hook", bars: 8}, {role: "verse", name: "Second friend", bars: 16, with: ["drums", "bass", "lead", "percussion", "texture", "voice"]}, {role: "break", name: "Tabla", bars: 8, with: ["drums", "percussion", "counter"]}, {role: "drop", name: "Hook", bars: 16}, {role: "outro", name: "Tabla", bars: 4}],
   },
   turns: [2, 2],
   dials: {
@@ -23,7 +23,7 @@ let genre = {
     open_hat: [],
     always: {kick: [0, 2, 8], snare: [6, 12]},
     then: [{kick: [0, 2, 8], snare: [6, 10, 12, 14, 15]}],
-    rolls: true, kit: "Boom kit", level: -15, reverb: 6,
+    rolls: true, kit: "Boom kit", level: -8, reverb: 6,
     effect: {type: "hard", amount: 45, mix: 60},
   },
   beat: {style: "electro"},
@@ -51,9 +51,9 @@ let genre = {
   percussion: {
     sound: "World kit, model",
     steps: {kick: [0, 2, 8], snare: [3, 6, 7, 10, 12, 14, 15], hat: [0, 2, 4, 6, 8, 10, 12, 14]},
-    player: "TABLA LOOP", level: -18,
+    player: "TABLA LOOP", level: -8,
   },
-  texture: {sound: "Saw lead", plays: "stabs", player: "SIREN", level: -27},
+  texture: {sound: "Saw lead", plays: "stabs", player: "SIREN", level: -17},
   counter: {sound: "Oboe, model", plays: "own", player: "FAKE MIZMAR", level: -19},
   voice: {
     sound: "Tenor duet, sung", plays: "refrain", player: "FRIENDS", level: -11,

@@ -33,7 +33,7 @@ let genre = {
   },
   drone: {sound: "Slow FM drone", plays: "drone", player: "HUM", level: 0},
   texture: {
-    sound: "Bowed metal, sampled", plays: "unison", player: "GONG", level: -14,
+    sound: "Bowed metal, sampled", plays: "unison", player: "GONG", level: -8,
   },
   counter: {sound: "Viola, model", plays: "held", player: "VIOLA", level: -4},
   style: {sound: "ambient", mix: "AMBIENT", glue: 2},

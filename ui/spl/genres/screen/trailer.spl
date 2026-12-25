@@ -44,18 +44,18 @@ let genre = {
   },
   percussion: {
     sound: "World kit, model", plays: "hand drums", steps: {clap: [0, 4, 8, 12]},
-    player: "CLOCK", level: -22,
+    player: "CLOCK", level: -5,
   },
   drone: {
-    sound: "Swelling string drone", plays: "drone", player: "DRONE", level: -26,
+    sound: "Swelling string drone", plays: "drone", player: "DRONE", level: -10,
   },
   rhythm: {
-    sound: "Violin section, model", plays: "running", player: "RISING STRS", level: 10,
+    sound: "Violin section, model", plays: "running", player: "RISING STRS", level: 4,
   },
   texture: {
     sound: "Brass section, model", plays: "stabs",
     line: [[0, 1, 14], [16, 0, 16]],
-    player: "HORN BLAST", octave: -2, level: 6,
+    player: "HORN BLAST", octave: -2, level: 4,
   },
   counter: {
     sound: "Grand piano, model", plays: "own",

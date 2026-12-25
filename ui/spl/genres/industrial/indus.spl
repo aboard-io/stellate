@@ -18,6 +18,7 @@ let genre = {
     tom: [3, 14],
     then: none,
     kit: "Rhythm box kit", dark: 1, reverb: 9, effect: {type: "hard", amount: 70, mix: 80},
+    level: -2,
   },
   beat: {style: "broken machine"},
   bass: {

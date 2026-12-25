@@ -24,7 +24,7 @@ let genre = {
     kick: [{at: 0, hard: true}, {at: 8, hard: true}, {at: 10, hard: true}],
     snare: [{at: 3, hard: true}, {at: 6, hard: true}, {at: 12, hard: true}],
     then: [{kick: [{at: 0, hard: true}, 4, {at: 8, hard: true}, {at: 10, hard: true}]}, {}, {kick: [{at: 0, hard: true}, {at: 8, hard: true}, {at: 10, hard: true}, 14]}],
-    cycle: true, with_bass: true, kit: "Boom machine kit", level: 2, reverb: 4,
+    cycle: true, with_bass: true, kit: "Boom machine kit", level: -4, reverb: 4,
     effect: {type: "hard", amount: 45, mix: 60},
   },
   bass: {
@@ -32,7 +32,7 @@ let genre = {
     effect: {type: "fuzz", amount: 45, mix: 50},
   },
   lead: {
-    sound: "Lead singer, sung", player: "MC", sings: "RAP", level: 5, pan: 0, echo: 16, reverb: 10,
+    sound: "Lead singer, sung", player: "MC", sings: "RAP", level: 2, pan: 0, echo: 16, reverb: 10,
     effect: {type: "warm", amount: 40, mix: 60},
   },
   bassline: {style: "808", rhythms: [[0, 8, 10], [0, 10]], figures: [[0, 0, 0], [0, 0, -1]]},
@@ -49,7 +49,7 @@ let genre = {
     sound: "Brass section, model", player: "SAMPLED STAB", level: 2,
     line: [[0, 1, 1], [3, 1, 1], [6, 3, 2], [16, 1, 1], [19, 1, 1], [22, -2, 2], [28, -1, 1], [30, -1, 1]],
   },
-  voice: {sound: "Tenor duet, sung", plays: "refrain", player: "THE BAILE", level: 4},
+  voice: {sound: "Tenor duet, sung", plays: "refrain", player: "THE BAILE", level: 2},
   style: {sound: "breakbeat", mix: "HIP HOP", air: true, glue: 6},
 }
 

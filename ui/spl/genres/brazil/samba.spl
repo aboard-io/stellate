@@ -39,7 +39,7 @@ let genre = {
     sound: "Nylon guitar, model", player: "SEVEN-STRING", level: 5, reverb: 8,
   },
   chords: {
-    sound: "Ukulele, model", player: "CAVAQUINHO", level: 7, pan: -16, reverb: 12,
+    sound: "Ukulele, model", player: "CAVAQUINHO", level: 4, pan: -16, reverb: 12,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", sings: "LATIN", level: 4, pan: 0, echo: 8,
@@ -56,7 +56,7 @@ let genre = {
     bars: 2, player: "TAMBORIM", level: 2,
   },
   rhythm: {sound: "Nylon guitar, model", plays: "samba", player: "GUITAR", level: 5},
-  counter: {sound: "Trombone, model", plays: "counter", player: "TROMBONE", octave: -1, level: 5},
+  counter: {sound: "Trombone, model", plays: "counter", player: "TROMBONE", octave: -1, level: 2},
   voice: {sound: "Alto trio, sung", plays: "unison", player: "PASTORAS", level: 2},
   style: {glue: 3},
 }

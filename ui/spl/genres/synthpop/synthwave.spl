@@ -26,7 +26,7 @@ let genre = {
     sound: "Fat saw bass", player: "BASS", octave: 0, level: 0, dark: 0, reverb: 4,
   },
   chords: {
-    sound: "Poly synth", player: "WIDE CHORDS", level: 20, dark: 1, pan: -10, chorus: 35,
+    sound: "Poly synth", player: "WIDE CHORDS", level: 4, dark: 1, pan: -10, chorus: 35,
     reverb: 36,
   },
   lead: {

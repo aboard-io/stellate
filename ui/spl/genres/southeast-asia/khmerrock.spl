@@ -38,7 +38,7 @@ let genre = {
     sound: "Combo organ, synth", player: "ORGAN", level: -3, pan: -12, reverb: 14,
   },
   lead: {
-    sound: "Alto, sung", player: "SINGER", sings: "ENKA", level: 6, pan: 0, echo: 22,
+    sound: "Alto, sung", player: "SINGER", sings: "ENKA", level: 4, pan: 0, echo: 22,
     reverb: 26, effect: {type: "warm", amount: 30, mix: 50},
   },
   bassline: {style: "pop bass", notes: [4, 7]},

@@ -29,7 +29,7 @@ let genre = {
     sound: "Finger bass, model", player: "DUB BASS", level: 4, dark: 1, effect: none,
   },
   chords: {
-    sound: "Nylon guitar, model", player: "GUITAR", level: 6, pan: -16, echo: 0, reverb: 22,
+    sound: "Nylon guitar, model", player: "GUITAR", level: 4, pan: -16, echo: 0, reverb: 22,
     moves: none,
   },
   lead: {sings: "LATIN", level: 0, echo: 35, reverb: 35},
@@ -39,7 +39,7 @@ let genre = {
     sound: "World kit, model", plays: "hand drums", player: "TABLA", level: 0,
   },
   texture: {sound: "Warm pad, sampled", plays: "held", player: "PAD", level: -12},
-  counter: {sound: "Sitar, model", plays: "own", player: "SITAR", level: 0},
+  counter: {sound: "Sitar, model", plays: "own", player: "SITAR", level: -11},
 }
 
 let reading = {

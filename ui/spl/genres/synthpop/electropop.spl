@@ -40,7 +40,7 @@ let genre = {
     range: [-3, 7], leaps: 16, chorus: {higher: 3},
   },
   percussion: {
-    sound: "Electronic kit, sampled", plays: "claps", player: "CLAPS", level: -27,
+    sound: "Electronic kit, sampled", plays: "claps", player: "CLAPS", level: -7,
   },
   rhythm: {sound: "Sync lead", plays: "stabs", player: "BUZZ", level: -7},
   counter: {sound: "Digital lead", plays: "answers", player: "SYNTH"},

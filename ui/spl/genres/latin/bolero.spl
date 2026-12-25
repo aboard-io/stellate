@@ -16,7 +16,7 @@ let genre = {
       {role: "verse", name: "Requinto", bars: 4, with: ["bass", "chords", "counter", "drums"]},
       {role: "verse", name: "First strain", bars: 16},
       {role: "chorus", name: "Second strain", bars: 16},
-      {role: "verse", name: "Requinto", bars: 8, with: ["bass", "chords", "counter", "drums", "percussion"]},
+      {role: "verse", name: "Requinto", bars: 8, with: ["bass", "chords", "counter", "drums"]},
       {role: "chorus", name: "Second strain", bars: 16},
       {role: "tag", name: "Farewell", bars: 4, tempo: [88, 70]},
     ],
@@ -26,11 +26,11 @@ let genre = {
     hat: [{at: 0, hard: true}, 2, {at: 4, hard: true}, 6, {at: 8, hard: true}, 10, {at: 12, hard: true}, 14],
     clap: [{at: 0, hard: true}, 2, 3, 4, 6, {at: 8, hard: true}, 10, 11, 14],
     tom: [{at: 12, hard: true}],
-    cycle: true, kit: "Hand drum kit, model", level: -8, dark: 1, reverb: 16,
+    cycle: true, kit: "Hand drum kit, model", level: 0, dark: 1, reverb: 16,
   },
   bass: {sound: "Upright bass, model", player: "UPRIGHT BASS", level: 1},
   chords: {
-    sound: "Nylon guitar, model", player: "GUITAR", amp: "nylon", level: 8, dark: 1, pan: -12,
+    sound: "Nylon guitar, model", player: "GUITAR", amp: "nylon", level: 5, dark: 1, pan: -12,
     reverb: 14,
   },
   lead: {
@@ -40,7 +40,7 @@ let genre = {
   bassline: {style: "bolero"},
   comping: {style: "guitar bolero"},
   melody: {style: "bolero"},
-  counter: {sound: "Nylon guitar, model", plays: "answers", player: "REQUINTO", octave: 1, level: 24},
+  counter: {sound: "Nylon guitar, model", plays: "answers", player: "REQUINTO", octave: 1, level: 13},
   voice: {sound: "Tenor duet, sung", plays: "thirds", player: "TWO VOICES", level: -4},
   style: {sound: "latin", mix: "LATIN"},
 }

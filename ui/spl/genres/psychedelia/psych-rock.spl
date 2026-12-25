@@ -17,6 +17,7 @@ let genre = {
     hat: [0, 2, 3, 4, 6, 8, 10, 11, 12, 14],
     then: [{snare: [4, 12, 15]}],
     kit: "Power kit, sampled", reverb: 19, effect: {type: "warm", amount: 35, mix: 70},
+    level: -2,
   },
   bass: {
     sound: "Picked bass, model", reverb: 0, effect: {type: "warm", amount: 30, mix: 60},

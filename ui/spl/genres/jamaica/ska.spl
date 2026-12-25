@@ -23,7 +23,7 @@ let genre = {
     tom: [],
     rim: [4, 12],
     then: [{}, {}, {snare: [10, 12, 13, 14, 15]}],
-    kit: "Room kit, sampled", level: 2, dark: 0, echo: 0, reverb: 16,
+    kit: "Room kit, sampled", level: 0, dark: 0, echo: 0, reverb: 16,
     effect: {type: "warm", amount: 35, mix: 70},
   },
   beat: {style: "reggae", kicks: 0, hands: 0},
@@ -34,7 +34,7 @@ let genre = {
     sound: "Upright piano, model", player: "PIANO", level: 6, pan: -14, reverb: 16,
   },
   lead: {
-    sound: "Trumpet, model", player: "TRUMPET", sings: none, level: 4, pan: 8, reverb: 25,
+    sound: "Trumpet, model", player: "TRUMPET", sings: none, level: 0, pan: 8, reverb: 25,
   },
   bassline: {style: "walk"},
   comping: {style: "skank"},
@@ -42,7 +42,7 @@ let genre = {
   rhythm: {
     sound: "Electric guitar, model", plays: "skank", player: "GUITAR", level: 2,
   },
-  counter: {sound: "Trombone, model", plays: "stabs", player: "TROMBONE", level: 4},
+  counter: {sound: "Trombone, model", plays: "stabs", player: "TROMBONE", level: 2},
   voice: {
     sound: "Tenor sax, model", plays: "thirds", player: "TENOR SAX", level: 1,
   },

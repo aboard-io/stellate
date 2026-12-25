@@ -29,7 +29,7 @@ let genre = {
   },
   bass: {sound: "Nylon guitar, model", player: "THUMB", octave: 0, level: 6, reverb: 8},
   chords: {
-    sound: "Nylon guitar, model", player: "VIOLA", amp: "nylon", level: 10, pan: -14, reverb: 12,
+    sound: "Nylon guitar, model", player: "VIOLA", amp: "nylon", level: 4, pan: -14, reverb: 12,
   },
   lead: {
     sound: "Soprano, sung", player: "SINGER", sings: "LATIN", level: 2, pan: 6, reverb: 20,
@@ -40,7 +40,7 @@ let genre = {
     style: "danza", notes: [4, 7], rhythms: [[0, 1, 3, 4, 6], [1, 2, 3, 4, 6], [0, 1, 2, 3, 5, 6]],
     offbeat: 45, range: [-2, 7], repeats: 30, chromatic: none,
   },
-  texture: {sound: "Kalimba, model", plays: "arpeggio", player: "THUMB PIANO", level: 6},
+  texture: {sound: "Kalimba, model", plays: "arpeggio", player: "THUMB PIANO", level: 4},
   voice: {sound: "Tenor duet, sung", plays: "sixths", player: "THE COMPANY", level: 4},
   style: {sound: "latin", mix: "BRAZIL"},
 }

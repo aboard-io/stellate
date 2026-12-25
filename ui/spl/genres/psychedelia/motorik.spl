@@ -35,7 +35,7 @@ let genre = {
   },
   percussion: {sound: "Hand drum kit, model", plays: "shaker", level: 4},
   texture: {
-    sound: "Tonewheel organ, model", plays: "held", player: "ORGAN", level: -18,
+    sound: "Tonewheel organ, model", plays: "held", player: "ORGAN", level: -13,
   },
   voice: {
     sound: "Swelled guitar", plays: "counter", player: "BACKWARD GTR", level: -6,

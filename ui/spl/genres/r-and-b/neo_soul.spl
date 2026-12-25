@@ -51,9 +51,9 @@ let genre = {
   rhythm: {
     sound: "Electric guitar, model", plays: "sparse", player: "JAZZ GUITAR", level: 0,
   },
-  texture: {sound: "Dusty table", line: [[0, 1, 64]], player: "RECORD", level: -26},
+  texture: {sound: "Dusty table", line: [[0, 1, 64]], player: "RECORD", level: -23},
   counter: {
-    sound: "Flugelhorn, model", plays: "answers", player: "FLUGELHORN", level: 10,
+    sound: "Flugelhorn, model", plays: "answers", player: "FLUGELHORN", level: 4,
   },
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "HERSELF", level: 0},
 }

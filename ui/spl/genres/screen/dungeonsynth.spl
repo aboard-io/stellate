@@ -17,7 +17,7 @@ let genre = {
   drums: {
     kick: [0, {at: 10, chance: 40}],
     tom: [{at: 8, chance: 70}, {at: 14, chance: 35}],
-    kit: "Orchestral kit, sampled", level: -15, dark: 2, echo: 30, reverb: 55,
+    kit: "Orchestral kit, sampled", level: -6, dark: 2, echo: 30, reverb: 55,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   beat: {style: "sparse"},
@@ -29,7 +29,7 @@ let genre = {
     reverb: 48,
   },
   lead: {
-    sound: "Pan pipes, model", player: "KEY FLUTE", phrases: "pairs", level: 19, pan: 10,
+    sound: "Pan pipes, model", player: "KEY FLUTE", phrases: "pairs", level: 4, pan: 10,
     echo: 16, reverb: 46,
   },
   bassline: {style: "drone"},
@@ -42,7 +42,7 @@ let genre = {
     sound: "String machine", plays: "drone and fifth", player: "DRONE", level: -3,
   },
   rhythm: {
-    sound: "Double harpsichord", plays: "arpeggio", player: "HARPSICHORD", level: 14,
+    sound: "Double harpsichord", plays: "arpeggio", player: "HARPSICHORD", level: 4,
   },
   texture: {sound: "GM choir pad", plays: "held", player: "CHOIR KEYS", level: 14},
   counter: {

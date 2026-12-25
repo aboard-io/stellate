@@ -22,7 +22,7 @@ let genre = {
     hat: [0, 4, 8, 12, {at: 14, chance: 40}],
     rim: [],
     then: [{kick: [{at: 0, hard: true}, {at: 3, chance: 40}, 11], snare: [{at: 8, hard: true}]}],
-    kit: "Slow boom machine kit", level: 6, reverb: 34,
+    kit: "Slow boom machine kit", level: 1, reverb: 34,
   },
   beat: {style: "trap"},
   bass: {sound: "Sub bass", player: "SUB", slides: false, reverb: 3},
@@ -35,9 +35,9 @@ let genre = {
   melody: {held: 80, rests: 48, repeats: 34},
   percussion: {
     sound: "Rhythm box kit", steps: {clap: [8], rim: [{at: 3, chance: 60}, 14]},
-    player: "FAR CLICKS", level: 12,
+    player: "FAR CLICKS", level: 11,
   },
-  texture: {sound: "Frozen choir", plays: "held", player: "FOG", level: -38},
+  texture: {sound: "Frozen choir", plays: "held", player: "FOG", level: -14},
   counter: {
     sound: "Swelled guitar",
     line: [[0, 5, 12], [16, 4, 12], [32, 3, 10], [42, 2, 4], [48, 1, 14]],

@@ -38,7 +38,7 @@ let genre = {
     sound: "Upright piano, model", player: "PIANO", amp: none, level: 8, dark: 0, pan: -10,
     reverb: 18,
   },
-  lead: {sound: "Flute, model", player: "WOODEN FLUTE", level: 4, pan: 8, reverb: 22},
+  lead: {sound: "Flute, model", player: "WOODEN FLUTE", level: 2, pan: 8, reverb: 22},
   bassline: {style: "two beat", rhythms: [[0, 4], [0, 3, 6], [0, 4, 6]], change: 10},
   comping: {style: "tango", rhythms: [[0, 2, 3, 5, 6], [2, 6], [0, 3, 6]], held: 40, change: 12},
   melody: {
@@ -46,7 +46,7 @@ let genre = {
     phrases: {abac: 2, aabb: 1}, held: 80, pickups: 40, leaps: 34, chromatic: 14, triplets: none, shape: {arch: 2, wave: 2},
   },
   percussion: {
-    sound: "World kit, model", steps: {hat: [0, 2, 3, 4, 6, 7]}, bars: 1, player: "GUIRO", level: -4,
+    sound: "World kit, model", steps: {hat: [0, 2, 3, 4, 6, 7]}, bars: 1, player: "GUIRO", level: 0,
   },
   counter: {sound: "Violin, model", plays: "varied", player: "VIOLIN", level: 4},
   texture: {sound: "String quartet, model", plays: "held", player: "STRINGS", level: -8},

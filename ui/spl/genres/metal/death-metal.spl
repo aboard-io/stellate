@@ -15,6 +15,7 @@ let genre = {
     snare: [{at: 1, chance: 85}, {at: 3, chance: 85}, {at: 5, chance: 85}, {at: 7, chance: 85}, {at: 9, chance: 85}, {at: 11, chance: 85}, {at: 13, chance: 85}, {at: 15, chance: 85}],
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
     grooves: [{chance: 40, kick: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], snare: [8]}],
+    level: -2,
     reverb: 4,
   },
   bass: {reverb: 4},

@@ -38,7 +38,7 @@ let genre = {
   melody: {
     style: "smooth soul", notes: [3, 6], held: 88, rests: 38, range: [-4, 6], chorus: "simpler",
   },
-  percussion: {sound: "Hand drum kit, model", plays: "congas", level: -12},
+  percussion: {sound: "Hand drum kit, model", plays: "congas", level: -7},
   rhythm: {
     sound: "Electric guitar, model", plays: "sparse", player: "GUITAR", level: -6,
   },

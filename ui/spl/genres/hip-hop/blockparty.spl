@@ -38,7 +38,7 @@ let genre = {
   melody: {style: "rap hook", triplets: 0, rests: 34, repeats: 64},
   flow: {style: "old school"},
   percussion: {
-    sound: "Hand drum kit, model", plays: "congas", player: "CONGAS", level: -9,
+    sound: "Hand drum kit, model", plays: "congas", player: "CONGAS", level: -1,
   },
   rhythm: {
     sound: "Brass section, model", plays: "horn stabs", player: "HORNS", level: 4,

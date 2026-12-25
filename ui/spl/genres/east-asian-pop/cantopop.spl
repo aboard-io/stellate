@@ -29,7 +29,7 @@ let genre = {
     snare: [{at: 4, hard: true}, {at: 12, hard: true}],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [{at: 14, chance: 40}],
-    kit: "Twelve-bit kit, sampled", level: -4, reverb: 24,
+    kit: "Twelve-bit kit, sampled", level: 0, reverb: 24,
   },
   beat: {style: "drummer"},
   bass: {
@@ -50,7 +50,7 @@ let genre = {
     rhythms: [[0, 2, 3, 4, 6, 8, 12], [2, 3, 4, 6, 8, 10, 12], [0, 3, 4, 6, 8, 11, 12], [4, 6, 7, 8, 12]],
   },
   texture: {sound: "String section, sampled", plays: "film strings", player: "STRINGS", level: -6},
-  counter: {sound: "Electric guitar, model", plays: "varied", player: "LEAD GUITAR", octave: 0, level: 10},
+  counter: {sound: "Electric guitar, model", plays: "varied", player: "LEAD GUITAR", octave: 0, level: 9},
   voice: {sound: "Alto trio, sung", plays: "sixths", player: "BACKING", level: -6},
   style: {sound: "dance-pop", mix: "EAST ASIAN", air: true, glue: 3},
 }

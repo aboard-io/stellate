@@ -9,7 +9,7 @@ let genre = {
   key: ["E", "D", "F"], scale: "phrygian", tune_scale: "phrygian",
   form: {
     energy: "rise",
-    sections: [{role: "verse", name: "Alapana", bars: 8, with: ["bass", "chords", "lead"], tempo: [62, 68]}, {role: "verse", name: "Pallavi", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "voice"]}, {role: "bridge", name: "Niraval", bars: 12, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "voice"], tempo: 104}, {role: "chorus", name: "Kalpanaswaram", bars: 16, with: ["drums", "bass", "lead", "percussion", "drone", "rhythm", "texture", "counter", "voice"], tempo: [108, 118]}, {role: "break", name: "Tani avartanam", bars: 12, with: ["drums", "percussion", "bass"], tempo: [116, 126]}, {role: "verse", name: "Pallavi", bars: 4, tempo: 118}, {role: "outro", name: "Close", bars: 2, tempo: [112, 80]}],
+    sections: [{role: "verse", name: "Alapana", bars: 8, with: ["bass", "chords", "lead"], tempo: [62, 68]}, {role: "verse", name: "Pallavi", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion"]}, {role: "bridge", name: "Niraval", bars: 12, with: ["drums", "bass", "chords", "lead", "percussion"], tempo: 104}, {role: "chorus", name: "Kalpanaswaram", bars: 16, with: ["drums", "bass", "lead", "percussion", "counter"], tempo: [108, 118]}, {role: "break", name: "Tani avartanam", bars: 12, with: ["drums", "percussion", "bass"], tempo: [116, 126]}, {role: "verse", name: "Pallavi", bars: 4, tempo: 118}, {role: "outro", name: "Close", bars: 2, tempo: [112, 80]}],
   },
   turns: [2, 2],
   dials: {
@@ -20,7 +20,7 @@ let genre = {
     bell: [{at: 0, hard: true}, 6, 8, 12],
     always: {clap: [0, 8, 12]},
     then: [{rim: [0, 1, 2, 4, 5, 6, 8, 10, 12, 13, 14], bell: [0, 4, 8, 12]}, {rim: [0, 3, 6, 8, 9, 11, 12, 14, 15], bell: [0, 3, 6, 8, 11]}, {rim: [0, 2, 3, 5, 6, 8, 9, 11, 12, 14, 15], bell: [0, 5, 8, 11, 14]}],
-    level: 34,
+    level: 11,
   },
   bass: {player: "TANPURA", level: 1, pan: 0, reverb: 0},
   chords: {level: 2, dark: 1, pan: -13, reverb: 17},

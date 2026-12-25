@@ -41,7 +41,7 @@ let genre = {
   percussion: {
     sound: "World kit, model",
     steps: {open_hat: [{at: 3, chance: 60}, 17, {at: 29, chance: 50}], clap: [{at: 6, chance: 50}, 22, 23, 25], rim: [{at: 11, chance: 50}, {at: 30, chance: 60}]},
-    bars: 2, player: "GLASS, PEAS", level: -4,
+    bars: 2, player: "GLASS, PEAS", level: 2,
   },
   drone: {sound: "Tuned noise", plays: "drone", player: "SHORT WAVE", level: -10},
   counter: {sound: "Flute, model", plays: "own", player: "FLUTE", level: -3},

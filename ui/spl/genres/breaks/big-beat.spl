@@ -19,7 +19,7 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [{at: 14, chance: 50}],
     then: [{kick: [0, 2, 8, 9]}, {}, {kick: [0, 8, 11], snare: [{at: 4, hard: true}, {at: 12, hard: true}, 14, 15]}],
-    kit: "Loud room kit, sampled", level: 3, reverb: 12,
+    kit: "Loud room kit, sampled", level: 1, reverb: 12,
     effect: {type: "hard", amount: 65, mix: 75},
   },
   beat: {style: "funk", kicks: 30, ghosts: 20, turns: 25},

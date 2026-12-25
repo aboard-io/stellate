@@ -23,7 +23,7 @@ let genre = {
     kick: [{at: 0, chance: 50}],
     snare: [4, 12],
     bell: [],
-    level: -18, reverb: 12,
+    level: 2, reverb: 12,
   },
   bass: {level: -4, reverb: 6},
   chords: {level: -12, reverb: 16},

@@ -10,7 +10,7 @@ let genre = {
     verse: [[1, 1, 5, 5], [1, 1, 1, 5]], chorus: [[1, 1, 5, 5], [1, 4, 5, 1]],
   },
   form: {
-    sections: [{role: "intro", name: "Guitar", bars: 4}, {role: "verse", name: "Song", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "counter"]}, {role: "verse", name: "Song", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "counter", "voice"]}, {role: "solo", name: "Guitar", bars: 8}, {role: "chorus", name: "Refrain", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "counter", "voice"]}, {role: "break", name: "Bass", bars: 4, with: ["drums", "bass", "percussion"]}, {role: "chorus", name: "The climax", bars: 24, with: ["drums", "bass", "chords", "texture", "rhythm", "percussion"], tempo: [102, 106]}, {role: "outro", name: "Stop", bars: 4}],
+    sections: [{role: "intro", name: "Guitar", bars: 4}, {role: "verse", name: "Song", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "counter"]}, {role: "verse", name: "Song", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "counter", "voice"]}, {role: "solo", name: "Guitar", bars: 8}, {role: "chorus", name: "Refrain", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "counter", "voice"]}, {role: "break", name: "Bass", bars: 4, with: ["drums", "bass", "percussion"]}, {role: "chorus", name: "The climax", bars: 24, with: ["drums", "bass", "chords", "texture", "percussion"], tempo: [102, 106]}, {role: "outro", name: "Stop", bars: 4}],
   },
   practice: none,
   dials: {
@@ -20,14 +20,14 @@ let genre = {
     snare: [{at: 4, chance: 50}, {at: 12, hard: true}],
     hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
     then: [{kick: [0, 4, 8, 12], snare: [4, {at: 12, hard: true}, 14]}],
-    kit: "Jazz kit, model", level: 19, reverb: 12,
+    kit: "Jazz kit, model", level: 8, reverb: 12,
   },
   beat: {style: "hand drums"},
   bass: {
     sound: "Picked bass, model", player: "BASS GUITAR", level: -6,
     effect: {type: "warm", amount: 45, mix: 80},
   },
-  chords: {player: "SECOND GTR", level: 25, pan: -20, reverb: 12},
+  chords: {player: "SECOND GTR", level: 4, pan: -20, reverb: 12},
   lead: {
     sound: "Lead singer, sung", player: "SINGER", sings: "AFRO", level: 0, pan: 0, echo: 8,
     effect: none,
@@ -48,7 +48,7 @@ let genre = {
   },
   texture: {
     sound: "Electric guitar, model", plays: "running", player: "LEAD GUITAR", octave: 1,
-    level: 8,
+    level: -10,
   },
   counter: {
     sound: "Electric guitar, model", plays: "answers", player: "LEAD GUITAR", octave: 1,

@@ -12,7 +12,7 @@ let genre = {
   },
   form: {
     energy: "rise", even: false,
-    sections: [{role: "verse", name: "Rubboard", bars: 4, with: ["percussion", "drums"]}, {role: "verse", name: "Accordion", bars: 8, with: ["drums", "bass", "chords", "counter", "rhythm", "texture", "percussion", "drone"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "texture", "percussion", "drone"]}, {role: "chorus", name: "Hook", bars: 8}, {role: "solo", name: "Accordion", bars: 16, with: ["drums", "bass", "chords", "percussion", "rhythm"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "texture", "percussion", "drone"]}, {role: "break", name: "Rubboard", bars: 4, with: ["drums", "percussion", "bass"]}, {role: "chorus", name: "Hook", bars: 8}, {role: "chorus", name: "Hook", bars: 8}, {role: "tag", name: "Out", bars: 2}],
+    sections: [{role: "verse", name: "Rubboard", bars: 4, with: ["percussion", "drums"]}, {role: "verse", name: "Accordion", bars: 8, with: ["drums", "bass", "chords", "rhythm", "percussion"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm", "percussion"]}, {role: "chorus", name: "Hook", bars: 8}, {role: "solo", name: "Accordion", bars: 16, with: ["drums", "bass", "chords", "percussion", "rhythm"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm", "percussion"]}, {role: "break", name: "Rubboard", bars: 4, with: ["drums", "percussion", "bass"]}, {role: "chorus", name: "Hook", bars: 8}, {role: "chorus", name: "Hook", bars: 8}, {role: "tag", name: "Out", bars: 2}],
     key_change: 0,
   },
   practice: none,
@@ -32,7 +32,7 @@ let genre = {
   },
   beat: {style: "drummer"},
   bass: {sound: "Finger bass, model", player: "BASS", level: 4, reverb: 1},
-  chords: {plays: "chords", level: 11, reverb: 16},
+  chords: {plays: "chords", level: 4, reverb: 16},
   lead: {grows: {type: "TAPE", low: 4, high: 12}},
   bassline: {style: "busy soul"},
   comping: {style: "funk"},
@@ -40,7 +40,7 @@ let genre = {
   percussion: {
     sound: "Hand drum kit, model",
     steps: {hat: [{at: 0, hard: true}, 2, 3, {at: 4, hard: true}, 6, 7, {at: 8, hard: true}, 10, 11, {at: 12, hard: true}, 14, 15]},
-    bars: 1, player: "RUBBOARD", level: 22,
+    bars: 1, player: "RUBBOARD", level: 14,
   },
   rhythm: {
     sound: "Electric guitar, model", plays: "skank", player: "GUITAR", level: 0,

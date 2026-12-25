@@ -22,6 +22,7 @@ let genre = {
     rim: [],
     then: [{kick: [0, 3, 6, 8, 11, 14], snare: [4, 12]}, {kick: [0, 2, 6, 8, 12]}, {kick: [0, 5, 8, 13], snare: [4, 10, 12]}],
     with_bass: true, reverb: 16,
+    level: -2,
   },
   bass: {level: 3, reverb: 0, effect: {type: "warm", amount: 45, mix: 70}},
   chords: {

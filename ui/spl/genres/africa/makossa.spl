@@ -9,7 +9,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "intro", name: "Bass and drums", bars: 4, with: ["drums", "bass", "percussion"]}, {role: "verse", name: "Song", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "voice"]}, {role: "chorus", name: "Choir", bars: 16}, {role: "verse", name: "Song", bars: 16}, {role: "chorus", name: "Choir", bars: 16}, {role: "break", name: "Bass", bars: 8, with: ["drums", "bass", "percussion", "rhythm"]}, {role: "solo", name: "Guitar", bars: 16, with: ["drums", "bass", "chords", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Choir, brass", bars: 16}, {role: "outro", name: "Last turn", bars: 4}],
+    sections: [{role: "intro", name: "Bass and drums", bars: 4, with: ["drums", "bass", "percussion"]}, {role: "verse", name: "Song", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "rhythm", "voice"]}, {role: "chorus", name: "Choir", bars: 16}, {role: "verse", name: "Song", bars: 16}, {role: "chorus", name: "Choir", bars: 16}, {role: "break", name: "Bass", bars: 8, with: ["drums", "bass", "percussion", "rhythm"]}, {role: "solo", name: "Guitar", bars: 16, with: ["drums", "bass", "chords", "percussion", "rhythm", "counter"]}, {role: "chorus", name: "Choir, brass", bars: 16}, {role: "outro", name: "Last turn", bars: 4}],
   },
   turns: [2, 2],
   timeline: {steps: none, follow: none},
@@ -31,7 +31,7 @@ let genre = {
     player: "BASS GUITAR", level: -2, effect: {type: "warm", amount: 55, mix: 85},
   },
   chords: {
-    player: "SOLO GUITAR", level: 25, dark: 0, pan: 18, echo: 0, reverb: 13,
+    player: "SOLO GUITAR", level: 14, dark: 0, pan: 18, echo: 0, reverb: 13,
     effect: {type: "chorus", amount: 35, mix: 50},
   },
   lead: {
@@ -49,13 +49,13 @@ let genre = {
   percussion: {
     sound: "Hand drum kit, model",
     steps: {bell: [0, 2, 4, 6, 8, 10, 12, 14], tom: [6, 7, 14, 15], hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]},
-    player: "BOTTLE", level: -19,
+    player: "BOTTLE", level: -7,
   },
   rhythm: {
     sound: "Muted guitar, sampled", plays: "afrobeat", player: "RHYTHM GTR", level: -19,
   },
   counter: {
-    sound: "Brass section, model", plays: "stabs", player: "BRASS", level: 18,
+    sound: "Brass section, model", plays: "stabs", player: "BRASS", level: 4,
   },
   voice: {sound: "Alto trio, sung", plays: "refrain", player: "CHOIR", level: -2},
   style: {sound: "funk"},

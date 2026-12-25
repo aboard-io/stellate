@@ -19,7 +19,7 @@ let genre = {
     kick: [0, 6, 8, 14],
     hat: [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14],
     then: [{kick: [0, 7, 8, 10]}],
-    kit: "Power kit, sampled", level: 1, reverb: 21,
+    kit: "Power kit, sampled", level: -2, reverb: 21,
     effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {level: 3, reverb: 1, effect: {type: "warm", amount: 30, mix: 60}},
@@ -32,7 +32,7 @@ let genre = {
     chorus: {simpler: 2, higher: 3},
   },
   percussion: {
-    sound: "Hand drum kit, sampled", plays: "claps", player: "CLAPS", level: 0,
+    sound: "Hand drum kit, sampled", plays: "claps", player: "CLAPS", level: -3,
   },
   voice: {
     sound: "Tenor duet, sung", plays: "thirds", player: "THE BAND", level: -6,

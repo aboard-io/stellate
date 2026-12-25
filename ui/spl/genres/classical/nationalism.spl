@@ -23,7 +23,7 @@ let genre = {
   chords: {sound: "String section, sampled", level: -3, pan: -8},
   lead: {
     sound: "String quartet, model", player: "VIOLINS", phrases: "pairs", in_thirds: true,
-    level: 13, pan: -10, reverb: 38, moves: {shape: "vibrato", depth: 2},
+    level: 4, pan: -10, reverb: 38, moves: {shape: "vibrato", depth: 2},
   },
   melody: {
     style: "romantic", by: "song", notes: [3, 7], shape: {arch: 3, rises: 1}, leaps: 24,
@@ -33,7 +33,7 @@ let genre = {
     sound: "Orchestral kit, sampled", steps: {bell: [0, 6, 9], snare: [3], tom: [0]}, bars: 1,
     player: "DRUMS", level: 2,
   },
-  rhythm: {sound: "Flute, model", plays: "running", player: "FLUTES", level: 10},
+  rhythm: {sound: "Flute, model", plays: "running", player: "FLUTES", level: 2},
   texture: {sound: "Harp, model", plays: "arpeggio", player: "HARPS", level: 0},
   counter: {
     sound: "French horn, model", plays: "counter", player: "HORNS", level: -9,

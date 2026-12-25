@@ -127,6 +127,16 @@ test "a chair's colour, and what moves it"
   expect genre_draft() is not before
 end
 
+test "any field of its script"
+  mine()
+  field("lead.chop", "often")
+  field("bass.mute", true)
+  field("chords.opens", 8)
+  expect genre_draft() has {chop: 55, mutes: {"1": 1}, opens: {"2": 8}}
+  field("bass.mute", false)
+  expect genre_draft().mutes == none
+end
+
 test "where it stands among the others"
   mine()
   idiom("HOUSE")

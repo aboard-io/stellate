@@ -28,7 +28,7 @@ let genre = {
     pan: 14, reverb: 40,
   },
   lead: {
-    sound: "Sitar, model", player: "SITAR", phrases: "long", level: 34, pan: 4, reverb: 30,
+    sound: "Sitar, model", player: "SITAR", phrases: "long", level: 4, pan: 4, reverb: 30,
   },
   bassline: {
     style: "drone and pulse", notes: [5, 5], rhythms: [[0, 4, 8, 12, 16]], change: 0,
@@ -40,7 +40,7 @@ let genre = {
     chorus: "busier",
   },
   rhythm: {
-    sound: "Sitar, model", plays: "arpeggio", player: "CHIKARI", octave: 1, level: 0,
+    sound: "Sitar, model", plays: "arpeggio", player: "CHIKARI", octave: 1, level: -11,
   },
   style: {sound: "world", mix: "INDIAN", glue: 3},
 }

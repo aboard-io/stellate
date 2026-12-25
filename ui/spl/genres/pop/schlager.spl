@@ -20,7 +20,7 @@ let genre = {
     snare: [4, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     then: [{snare: [4, 12, {at: 14, chance: 40}]}],
-    kit: "Room kit, model", level: -1, reverb: 18,
+    kit: "Room kit, model", level: 2, reverb: 18,
   },
   beat: {style: "dance"},
   bass: {sound: "Upright bass, model", level: -9, reverb: 6},
@@ -41,9 +41,9 @@ let genre = {
     sound: "Accordion, model", plays: "stabs", player: "ACCORDION", level: 4,
   },
   texture: {
-    sound: "String ensemble, model", plays: "varied", player: "STRINGS", level: 9,
+    sound: "String ensemble, model", plays: "varied", player: "STRINGS", level: 4,
   },
-  counter: {sound: "Trumpet, model", plays: "own", player: "TRUMPET", level: 8},
+  counter: {sound: "Trumpet, model", plays: "own", player: "TRUMPET", level: 0},
   voice: {
     sound: "Soprano quartet, sung", plays: "thirds", player: "CHOIR", level: -7,
   },

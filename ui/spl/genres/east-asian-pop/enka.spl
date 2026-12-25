@@ -27,7 +27,7 @@ let genre = {
     snare: [4, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     then: [{}, {}, {snare: [4, 12, 14]}], cycle: true,
-    kit: "Jazz kit, model", level: -6, dark: 1, reverb: 14,
+    kit: "Jazz kit, model", level: 2, dark: 1, reverb: 14,
   },
   bass: {sound: "Upright bass, model", player: "UPRIGHT BASS", level: 1, reverb: 6},
   chords: {
@@ -40,7 +40,7 @@ let genre = {
   bassline: {style: "two beat", rhythms: [[0, 8], [0, 6, 8], [0, 8, 12, 14]]},
   comping: {style: "film strings"},
   melody: {style: "enka"},
-  rhythm: {sound: "Nylon guitar, model", plays: "guitar bolero", player: "GUITAR", level: 6},
+  rhythm: {sound: "Nylon guitar, model", plays: "guitar bolero", player: "GUITAR", level: 4},
   counter: {sound: "Growl tenor sax, model", plays: "varied", player: "TENOR SAX", level: 2},
   voice: {sound: "Shakuhachi, model", plays: "varied", player: "SHAKUHACHI", level: 0},
   style: {sound: "vintage", mix: "EAST ASIAN", glue: 2},

@@ -18,7 +18,7 @@ let genre = {
   beat: {style: "dance"},
   bass: {sound: "Upright bass, model", player: "UPRIGHT", reverb: 8},
   chords: {
-    sound: "Banjo, model", player: "BANJO", plays: "line", level: 7, pan: -16, reverb: 10,
+    sound: "Banjo, model", player: "BANJO", plays: "line", level: 4, pan: -16, reverb: 10,
   },
   lead: {
     sound: "Violin, model", player: "FIDDLE", phrases: "pairs", sings: "COUNTRY", level: 2,
@@ -28,10 +28,10 @@ let genre = {
   comping: {style: "heterophony"},
   melody: {style: "reel", range: [-2, 8], phrases: {aabb: 2, abac: 3}},
   percussion: {
-    sound: "Hand drum kit, model", steps: {kick: [0, 8]}, bars: 1, player: "FOOT", level: -12,
+    sound: "Hand drum kit, model", steps: {kick: [0, 8]}, bars: 1, player: "FOOT", level: 2,
   },
   drone: {
-    sound: "Violin, model", plays: "drone and fifth", player: "OPEN STRING", level: -18,
+    sound: "Violin, model", plays: "drone and fifth", player: "OPEN STRING", level: -11,
   },
   rhythm: {
     sound: "Steel guitar, model", plays: "boom chick", player: "GUITAR", level: -8,

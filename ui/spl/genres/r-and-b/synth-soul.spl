@@ -31,7 +31,7 @@ let genre = {
     effect: {type: "warm", amount: 40, mix: 90},
   },
   chords: {
-    sound: "Chorus pad", player: "PAD", level: 8, pan: -12, chorus: 30, echo: 23, reverb: 37,
+    sound: "Chorus pad", player: "PAD", level: 4, pan: -12, chorus: 30, echo: 23, reverb: 37,
     effect: {type: "chorus", amount: 60, mix: 100}, moves: none,
     grows: {type: "BBD", low: 8, high: 24},
   },

@@ -11,7 +11,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "intro", name: "Dhol", bars: 4, with: ["drums", "percussion"]}, {role: "verse", name: "Tumbi", bars: 8, with: ["drums", "bass", "chords", "percussion"]}, {role: "verse", name: "Boli", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "voice"]}, {role: "break", name: "Dhol", bars: 4, with: ["drums", "percussion"]}, {role: "chorus", name: "Algoza", bars: 8, with: ["drums", "bass", "chords", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "verse", name: "Boli", bars: 16}, {role: "break", name: "Dhol, claps", bars: 4, with: ["drums", "percussion"]}, {role: "chorus", name: "Dance", bars: 16, tempo: [106, 116]}, {role: "outro", name: "Hoi!", bars: 2}],
+    sections: [{role: "intro", name: "Dhol", bars: 4, with: ["drums", "percussion"]}, {role: "verse", name: "Tumbi", bars: 8, with: ["drums", "bass", "chords", "percussion"]}, {role: "verse", name: "Boli", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "voice"]}, {role: "break", name: "Dhol", bars: 4, with: ["drums", "percussion"]}, {role: "chorus", name: "Algoza", bars: 8, with: ["drums", "bass", "chords", "percussion", "counter"]}, {role: "verse", name: "Boli", bars: 16}, {role: "break", name: "Dhol, claps", bars: 4, with: ["drums", "percussion"]}, {role: "chorus", name: "Dance", bars: 16, tempo: [106, 116]}, {role: "outro", name: "Hoi!", bars: 2}],
   },
   practice: "heterophony", turns: [2, 2],
   dials: {
@@ -22,12 +22,12 @@ let genre = {
     snare: [0, 2, 3, {at: 4, hard: true}, 6, 7, 8, 10, 11, {at: 12, hard: true}, 14, 15],
     always: {kick: [0, 6, 14]},
     then: [{kick: [0, 6, 8, 14], snare: [0, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 14, 15]}],
-    steady: true, kit: "World kit, model", level: 34, reverb: 14,
+    steady: true, kit: "World kit, model", level: 8, reverb: 14,
   },
   beat: {style: "hand drums"},
   bass: {sound: "Harmonium, model", player: "DRONE", level: -8, reverb: 10},
   chords: {
-    sound: "Banjo, model", player: "TUMBI", plays: "line", octave: 1, level: 26, pan: -18,
+    sound: "Banjo, model", player: "TUMBI", plays: "line", octave: 1, level: 4, pan: -18,
     reverb: 12,
   },
   lead: {
@@ -41,9 +41,9 @@ let genre = {
   melody: {style: "bhangra"},
   percussion: {
     sound: "Hand drum kit, model", steps: {open_hat: [0, 4, 8, 12], clap: [4, 12]},
-    player: "CHIMTA", level: 24,
+    player: "CHIMTA", level: 8,
   },
-  counter: {sound: "Recorder, model", plays: "varied", player: "ALGOZA", level: 7},
+  counter: {sound: "Recorder, model", plays: "varied", player: "ALGOZA", level: 4},
   voice: {
     sound: "Tenor duet, sung", plays: "refrain", player: "DANCERS", level: -1,
   },

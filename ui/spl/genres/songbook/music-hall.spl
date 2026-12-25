@@ -21,10 +21,10 @@ let genre = {
     kick: [0, 8],
     snare: [4, 12, {at: 14, chance: 25}],
     open_hat: [{at: 0, chance: 20}],
-    kit: "Room kit, model", level: 19, reverb: 16,
+    kit: "Room kit, model", level: 11, reverb: 16,
   },
   beat: {style: "march"},
-  bass: {sound: "Tuba, model", player: "TUBA", level: -12, reverb: 10},
+  bass: {sound: "Tuba, model", player: "TUBA", level: -9, reverb: 10},
   chords: {sound: "Upright piano, model", player: "PIANO", pan: -12, reverb: 12},
   lead: {
     sound: "Lead singer, sung", player: "COMIC", phrases: "pairs", sings: "BELT", level: -1,
@@ -39,7 +39,7 @@ let genre = {
     sound: "Violin, model", plays: "boom chick", player: "FIDDLE", level: -3,
   },
   texture: {sound: "Bass choir, sung", plays: "held", player: "GALLERY", level: -14},
-  counter: {sound: "Trumpet, model", plays: "answers", player: "CORNET", level: 24},
+  counter: {sound: "Trumpet, model", plays: "answers", player: "CORNET", level: 0},
   voice: {
     sound: "Tenor duet, sung", plays: "unison", player: "THE HOUSE", level: -3,
   },

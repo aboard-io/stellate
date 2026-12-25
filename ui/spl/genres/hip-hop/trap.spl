@@ -20,7 +20,7 @@ let genre = {
     clap: [],
     hat: [0, 2, 4, 6, {at: 7, chance: 25}, 8, {at: 9, chance: 35}, 10, 12, 14, {at: 15, chance: 40}],
     then: [{kick: [0, 7, 10, 13]}],
-    rolls: true, with_bass: false, kit: "Boom kit", level: 0, reverb: 10,
+    rolls: true, with_bass: false, kit: "Boom kit", level: -4, reverb: 10,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   beat: {style: "trap"},
@@ -30,7 +30,7 @@ let genre = {
   },
   chords: {
     sound: {"Tubular bells, model": 3, "Music box, model": 2, "Upright piano, model": 3, "Harp, model": 1},
-    player: "BELLS", plays: "line", level: 6, echo: 40, reverb: 40, effect: none,
+    player: "BELLS", plays: "line", level: 4, echo: 40, reverb: 40, effect: none,
     grows: {type: "VINYL", low: 10, high: 26},
   },
   lead: {
@@ -41,7 +41,7 @@ let genre = {
   comping: {style: "trap keys"},
   melody: {style: "trap hook"},
   flow: {style: "triplets"},
-  voice: {sound: "Short yeah", plays: "answers", player: "AD-LIBS", level: 10},
+  voice: {sound: "Short yeah", plays: "answers", player: "AD-LIBS", level: 4},
   style: {sound: "trap", glue: 6},
 }
 

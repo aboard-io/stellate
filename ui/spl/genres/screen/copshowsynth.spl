@@ -30,11 +30,11 @@ let genre = {
     sound: "Digital bass, 4-op", player: "BASS", level: 1, reverb: 4, effect: none,
   },
   chords: {
-    sound: "Poly synth", player: "KEYS", plays: "chords", level: 10, pan: -16, chorus: 20,
+    sound: "Poly synth", player: "KEYS", plays: "chords", level: 4, pan: -16, chorus: 20,
     echo: 0, reverb: 30,
   },
   lead: {
-    sound: "Gliding lead guitar", player: "SYNTH GUITAR", phrases: "vary", level: 22, dark: 0,
+    sound: "Gliding lead guitar", player: "SYNTH GUITAR", phrases: "vary", level: 8, dark: 0,
     echo: 22, reverb: 34,
   },
   bassline: {style: "synth eighths"},
@@ -46,7 +46,7 @@ let genre = {
   percussion: {
     sound: "Hand drum kit, model", plays: "congas",
     steps: {clap: [0, 3, {at: 5, chance: 60}, 6, 10, {at: 11, chance: 50}, 13], bell: [0, 4, 8, {at: 10, chance: 60}, 12]},
-    player: "TIMBALES", level: -16,
+    player: "TIMBALES", level: -7,
   },
   rhythm: {sound: "Pulse lead", plays: "arpeggio", player: "SEQUENCE", level: 2},
   texture: {

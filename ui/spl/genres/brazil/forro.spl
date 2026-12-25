@@ -43,7 +43,7 @@ let genre = {
   },
   percussion: {
     sound: "World kit, model", steps: {open_hat: [0, 1, {at: 2, hard: true}, 3, 4, 5, {at: 6, hard: true}, 7]},
-    bars: 1, player: "TRIANGLE", level: -12,
+    bars: 1, player: "TRIANGLE", level: 0,
   },
   counter: {sound: "Accordion, model", plays: "varied", player: "RIGHT HAND", octave: 1, level: 4},
   voice: {sound: "Tenor duet, sung", plays: "thirds", player: "TRIO", level: 0},

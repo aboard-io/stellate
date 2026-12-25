@@ -24,7 +24,7 @@ let genre = {
   },
   bass: {sound: "Oud, model", player: "LOW STRINGS", octave: 0, level: -12, reverb: 8},
   lead: {
-    sound: "Oud, model", player: "PIPA", phrases: "vary", octave: 0, level: 18, dark: 0, pan: 0,
+    sound: "Oud, model", player: "PIPA", phrases: "vary", octave: 0, level: 4, dark: 0, pan: 0,
     reverb: 12, tremolo: true, moves: none,
   },
   bassline: {style: "drone and pulse"},
@@ -33,7 +33,7 @@ let genre = {
     sound: "Oud, model", player: "STRUCK", level: 0,
     line: [[0, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 4, 1], [13, 4, 1], [14, 4, 1], [15, 4, 1], [16, 1, 1], [18, 1, 1], [20, 4, 1], [22, 1, 1], [24, 1, 1], [25, 1, 1], [26, 1, 1], [27, 1, 1], [28, 4, 1], [29, 4, 1], [30, 4, 1], [31, 4, 1]],
   },
-  voice: {sound: "Oud, model", plays: "skeleton", player: "ONE STRING", octave: 0, level: 10},
+  voice: {sound: "Oud, model", plays: "skeleton", player: "ONE STRING", octave: 0, level: 4},
 }
 
 let reading = {

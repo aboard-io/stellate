@@ -27,7 +27,7 @@ let genre = {
   drums: {kick: [0], snare: [], hat: [], then: none, plays: false},
   bass: {sound: "Upright bass, model", player: "TOLOLOCHE", level: 3, reverb: 2},
   chords: {
-    sound: "Nylon guitar, model", player: "SIX STRINGS", amp: "nylon", level: 12, pan: -10, reverb: 8,
+    sound: "Nylon guitar, model", player: "SIX STRINGS", amp: "nylon", level: 4, pan: -10, reverb: 8,
   },
   lead: {player: "SINGER", sings: "DEADPAN", phrases: "vary", level: 3, pan: 0, echo: 10, reverb: 12},
   bassline: {style: "waltz", rhythms: [[0, 4, 8], [0, 8], [0, 4, 6, 8, 10]], figures: [[0, 4, 7], [0, 4, 2], [0, -3, 0, 2, 4]]},
@@ -37,8 +37,8 @@ let genre = {
     pickups: 60, leaps: 18, repeats: 42, range: [-4, 5], triplets: none, phrases: {abcd: 2, abab: 1},
   },
   texture: {sound: "French horn, model", plays: "oompah", player: "CHARCHETA", level: -4},
-  rhythm: {sound: "Tuba, model", plays: "sparse", player: "TUBA", octave: -1, level: 8},
-  counter: {sound: "Twelve-string, model", plays: "running", player: "REQUINTO", octave: 1, level: 18},
+  rhythm: {sound: "Tuba, model", plays: "sparse", player: "TUBA", octave: -1, level: 4},
+  counter: {sound: "Twelve-string, model", plays: "running", player: "REQUINTO", octave: 1, level: 8},
   voice: {sound: "Trombone, model", plays: "varied", player: "TROMBONE", octave: 0, level: 3},
   style: {air: true},
 }

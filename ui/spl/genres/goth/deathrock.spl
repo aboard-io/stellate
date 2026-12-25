@@ -19,6 +19,7 @@ let genre = {
     tom: [1, 2, 7, 9, 10, 13, 14],
     then: [{tom: [0, 3, 6, 8, 11, 14]}],
     kit: "Power kit, sampled", dark: 1, reverb: 17, effect: {type: "hard", amount: 55, mix: 70},
+    level: -2,
   },
   bass: {level: 2, chorus: 10, effect: {type: "fuzz", amount: 60, mix: 70}},
   chords: {

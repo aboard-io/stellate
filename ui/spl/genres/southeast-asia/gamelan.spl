@@ -22,7 +22,7 @@ let genre = {
     rim: [4, 10, 12, {at: 14, chance: 50}],
     bell: [{at: 0, hard: true}, 6, 8],
     then: [{bell: [0, 8], rim: [2, 4, 10, 12, 14]}, {bell: [0, 6, 8], rim: [4, 10, 12]}, {bell: [0, 4, 8, 10], rim: [2, 6, 12, 14]}],
-    cycle: true, kit: "World kit, model", level: -5, pan: 6, reverb: 30,
+    cycle: true, kit: "World kit, model", level: 0, pan: 6, reverb: 30,
   },
   beat: {style: "cycle"},
   bass: {

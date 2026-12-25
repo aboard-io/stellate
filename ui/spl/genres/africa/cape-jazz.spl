@@ -12,7 +12,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "intro", name: "Piano", bars: 8, with: ["bass", "chords", "percussion"]}, {role: "head", name: "Theme", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "texture", "counter", "voice"]}, {role: "solo", name: "Piano", bars: 8}, {role: "solo", name: "Alto", bars: 24}, {role: "head", name: "Theme, all", bars: 16}, {role: "break", name: "Goema", bars: 8, with: ["drums", "percussion", "rhythm"]}, {role: "head", name: "Theme, all", bars: 16}, {role: "outro", name: "Home", bars: 4, tempo: [100, 80]}],
+    sections: [{role: "intro", name: "Piano", bars: 8, with: ["bass", "chords", "percussion"]}, {role: "head", name: "Theme", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "voice"]}, {role: "solo", name: "Piano", bars: 8}, {role: "solo", name: "Alto", bars: 24}, {role: "head", name: "Theme, all", bars: 16}, {role: "break", name: "Goema", bars: 8, with: ["drums", "percussion", "rhythm"]}, {role: "head", name: "Theme, all", bars: 16}, {role: "outro", name: "Home", bars: 4, tempo: [100, 80]}],
   },
   dials: {slides: 10, bends: 15, comping: 52, rich: 15, lilt: 15, swells: 15},
   drums: {
@@ -21,7 +21,7 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [{at: 7, chance: 40}],
     then: [{snare: [4, 12, 15]}],
-    kit: "Jazz kit, model", level: 36, reverb: 16,
+    kit: "Jazz kit, model", level: 9, reverb: 16,
   },
   beat: {style: "jazz"},
   bass: {level: 12, effect: {type: "warm", amount: 35, mix: 60}},
@@ -29,7 +29,7 @@ let genre = {
     sound: "Upright piano, model", player: "PIANO", level: 3, pan: -14, reverb: 20,
   },
   lead: {
-    sound: "Alto sax, model", player: "ALTO SAX", sings: "JAZZ", level: 12, pan: 12, echo: 8,
+    sound: "Alto sax, model", player: "ALTO SAX", sings: "JAZZ", level: 4, pan: 12, echo: 8,
     reverb: 28, moves: {shape: "vibrato", depth: 2},
   },
   bassline: {style: "mbaqanga", notes: [5, 8]},
@@ -42,7 +42,7 @@ let genre = {
   percussion: {
     sound: "World kit, model",
     steps: {tom: [{at: 0, hard: true}, 3, 4, {at: 6, hard: true}, 8, 11, {at: 12, hard: true}, 14], hat: [2, 6, 10, 14]},
-    player: "GOEMA DRUM", level: 11,
+    player: "GOEMA DRUM", level: 9,
   },
   rhythm: {sound: "Banjo, model", plays: "stabs", player: "BANJO", level: -14},
   voice: {

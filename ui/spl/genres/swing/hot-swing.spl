@@ -26,7 +26,7 @@ let genre = {
     snare: [{at: 6, chance: 20}, {at: 14, chance: 30}],
     hat: [4, 12],
     tom: [0, 3, 4, 6, 8, 11, 12, 14],
-    level: 12, reverb: 26,
+    level: 10, reverb: 26,
   },
   beat: {style: "drummer"},
   chords: {level: -10, pan: -13, reverb: 23, grows: none},

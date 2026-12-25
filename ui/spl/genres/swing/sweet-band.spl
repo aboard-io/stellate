@@ -28,7 +28,7 @@ let genre = {
     snare: [],
     clap: [4, 12],
     hat: [4, 12],
-    level: -2, reverb: 21,
+    level: 2, reverb: 21,
   },
   beat: {style: "brushes"},
   bass: {level: 2},

@@ -31,11 +31,11 @@ let genre = {
     sound: "FM bass", player: "FM BASS", level: 14, effect: {type: "warm", amount: 45, mix: 80},
   },
   chords: {
-    sound: "Poly brass", player: "SYNTH", amp: none, level: 10, chorus: 20, echo: 20,
+    sound: "Poly brass", player: "SYNTH", amp: none, level: 4, chorus: 20, echo: 20,
     reverb: 25, effect: none, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    phrases: "vary", level: 6, pan: 8, chorus: 15, echo: 20, reverb: 30, effect: none,
+    phrases: "vary", level: 4, pan: 8, chorus: 15, echo: 20, reverb: 30, effect: none,
   },
   bassline: {style: "synth funk"},
   comping: {style: "horn stabs"},
@@ -56,7 +56,7 @@ let genre = {
   counter: {
     sound: "FM bell", plays: "answers",
     line: [[0, 5, 1], [2, 6, 1], [3, 8, 2], [6, 6, 1], [8, 5, 3], [28, 3, 2], [30, 4, 2], [32, 5, 1], [34, 6, 1], [35, 8, 2], [38, 9, 1], [40, 8, 4]],
-    player: "BELL KEYS", level: 6,
+    player: "BELL KEYS", level: 4,
   },
   voice: {
     sound: "Tenor duet, sung", plays: "refrain", player: "THE FELLAS", level: 0,

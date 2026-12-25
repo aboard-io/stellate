@@ -17,6 +17,7 @@ let genre = {
     snare: [4, 12],
     hat: [2, 6, 10, 14],
     kit: "Power kit, sampled", dark: 1, reverb: 4, effect: {type: "hard", amount: 55, mix: 70},
+    level: -2,
   },
   beat: {style: "hard and simple"},
   bass: {
@@ -42,7 +43,7 @@ let genre = {
     sound: "Driven guitar, sampled", plays: "punk chords", player: "LOUD GUITAR", level: -9,
   },
   counter: {sound: "Brass section, model", plays: "own", player: "HORNS", level: -2},
-  voice: {sound: "Trumpet, model", plays: "answers", player: "TRUMPET", level: 4},
+  voice: {sound: "Trumpet, model", plays: "answers", player: "TRUMPET", level: 0},
   style: {sound: "punk", mix: "PUNK", glue: 6},
 }
 

@@ -43,7 +43,7 @@ let genre = {
   percussion: {
     sound: "World kit, model", plays: "hand drums",
     steps: {open_hat: [0, 3, 6, 10, {at: 13, chance: 60}], clap: [{at: 5, chance: 50}, {at: 15, chance: 50}]},
-    player: "METAL", level: -11,
+    player: "METAL", level: -7,
   },
   rhythm: {sound: "FM bell", plays: "running", player: "METAL BELLS", level: -18},
   texture: {

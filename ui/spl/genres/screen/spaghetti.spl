@@ -21,7 +21,7 @@ let genre = {
     open_hat: [],
     tom: [0, {at: 6, chance: 40}],
     then: none,
-    kit: "Room kit, model", level: 0, reverb: 34,
+    kit: "Room kit, model", level: 2, reverb: 34,
   },
   beat: {style: "hard and simple"},
   bass: {sound: "Picked bass, model", player: "BASS", level: -10, reverb: 14},
@@ -29,7 +29,7 @@ let genre = {
     sound: "Nylon guitar, model", player: "GUITAR", level: 0, pan: -20, echo: 10, reverb: 30,
   },
   lead: {
-    sound: "Ocarina, model", player: "WHISTLE", level: 23, pan: 12, echo: 35, reverb: 52,
+    sound: "Ocarina, model", player: "WHISTLE", level: 4, pan: 12, echo: 35, reverb: 52,
     moves: {shape: "vibrato", depth: 2},
   },
   bassline: {style: "gallop"},
@@ -55,7 +55,7 @@ let genre = {
     player: "TWANG", level: -6,
   },
   texture: {sound: "Tenor duet, sung", plays: "stabs", player: "VOICES", level: 0},
-  counter: {sound: "Trumpet, model", plays: "own", player: "TRUMPET", level: 2},
+  counter: {sound: "Trumpet, model", plays: "own", player: "TRUMPET", level: 0},
   voice: {sound: "Soprano, sung", plays: "own", player: "SOPRANO", level: -1},
   style: {air: false},
 }

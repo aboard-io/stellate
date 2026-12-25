@@ -28,7 +28,7 @@ let genre = {
     sound: "French horn, model", player: "HORNS", level: -8, pan: -12, reverb: 22,
   },
   lead: {
-    sound: "Trumpet, model", player: "CORNETS", phrases: "pairs", in_thirds: true, level: 2,
+    sound: "Trumpet, model", player: "CORNETS", phrases: "pairs", in_thirds: true, level: 0,
     pan: 6, reverb: 24,
   },
   bassline: {style: "oompah"},
@@ -36,7 +36,7 @@ let genre = {
   melody: {style: "march"},
   percussion: {
     sound: "Orchestral kit, sampled", steps: {open_hat: [{at: 0, hard: true}], hat: [8]},
-    bars: 1, player: "CYMBALS", level: -4,
+    bars: 1, player: "CYMBALS", level: 2,
   },
   rhythm: {
     sound: "Piccolo, model", plays: "running", player: "PICCOLO", octave: 1, level: 2,

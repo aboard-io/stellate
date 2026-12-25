@@ -36,7 +36,7 @@ let genre = {
   },
   percussion: {
     sound: "Orchestral kit, sampled", steps: {tom: [0, 6, 7, 8, 9, 10, 11]}, bars: 1,
-    player: "TIMPANI", level: -2,
+    player: "TIMPANI", level: 2,
   },
   drone: {
     sound: "Bass clarinet, model", plays: "held", player: "BASS CLAR.", octave: 1, level: -4,

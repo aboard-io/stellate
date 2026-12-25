@@ -24,7 +24,7 @@ let genre = {
     open_hat: [],
     rim: [],
     then: [{}, {}, {kick: [0, 4, 8, 12, 14]}],
-    kit: "Rumble club machine kit", level: 3, dark: 1, reverb: 12,
+    kit: "Rumble club machine kit", level: 2, dark: 1, reverb: 12,
     effect: {type: "hard", amount: 40, mix: 60},
   },
   beat: {style: "hard and simple", open: 0},

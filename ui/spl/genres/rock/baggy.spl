@@ -8,7 +8,7 @@ let genre = {
   },
   form: {
     plan: "song",
-    sections: [{role: "intro", bars: 8, name: "THE BEAT", with: ["drums", "percussion", "bass"]}, {role: "verse", bars: 16}, {role: "chorus", bars: 8}, {role: "verse", bars: 16}, {role: "chorus", bars: 8}, {role: "solo", bars: 16, name: "WAH JAM"}, {role: "bridge", bars: 8, name: "BASS AND DRUMS", with: ["drums", "percussion", "bass"]}, {role: "solo", bars: 16, name: "JAM ON", with: ["drums", "percussion", "bass", "chords", "counter"]}, {role: "outro", bars: 8, name: "THE BEAT", with: ["drums", "percussion", "bass"]}],
+    sections: [{role: "intro", bars: 8, name: "THE BEAT", with: ["drums", "percussion", "bass"]}, {role: "verse", bars: 16}, {role: "chorus", bars: 8}, {role: "verse", bars: 16}, {role: "chorus", bars: 8}, {role: "solo", bars: 16, name: "WAH JAM"}, {role: "bridge", bars: 8, name: "BASS AND DRUMS", with: ["drums", "percussion", "bass"]}, {role: "solo", bars: 16, name: "JAM ON", with: ["drums", "percussion", "bass", "chords"]}, {role: "outro", bars: 8, name: "THE BEAT", with: ["drums", "percussion", "bass"]}],
   },
   dials: {
     slides: none, bends: 10, varies: 20, layers: none, comping: 50, pushes: none, ghosts: 45,
@@ -18,7 +18,7 @@ let genre = {
     kick: [0, 3, 6, 8, 14],
     snare: [4, 12],
     hat: [0, 2, 3, 4, 6, 8, 10, 11, 12, 14],
-    level: 0, reverb: 8,
+    level: -2, reverb: 8,
   },
   bass: {level: 4, reverb: 0},
   chords: {

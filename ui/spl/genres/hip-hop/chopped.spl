@@ -21,20 +21,20 @@ let genre = {
     clap: [],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     then: [{kick: [{at: 0, hard: true}, 3, 10], snare: [{at: 4, hard: true}, {at: 12, hard: true}, {at: 14, chance: 45}, {at: 15, chance: 45}]}],
-    kit: "Slow boom machine kit", level: 2, dark: 1, reverb: 12,
+    kit: "Slow boom machine kit", level: -4, dark: 1, reverb: 12,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   bass: {
-    sound: "Sub bass", player: "SUB BASS", slides: true, level: 2,
+    sound: "Sub bass", player: "SUB BASS", slides: true, level: -4,
     effect: {type: "warm", amount: 45, mix: 80},
   },
   chords: {
-    sound: "Tine piano, model", player: "SLOWED KEYS", level: 10, dark: 1, chorus: 40, echo: 15,
+    sound: "Tine piano, model", player: "SLOWED KEYS", level: 4, dark: 1, chorus: 40, echo: 15,
     reverb: 24, effect: none, moves: {shape: "tremolo", depth: 15, every: "1/8"},
     grows: {type: "VINYL", low: 10, high: 26},
   },
   lead: {
-    player: "SCREWED MC", phrases: "hold", sings: "SCREWED", level: 8, pan: 7, echo: 30,
+    player: "SCREWED MC", phrases: "hold", sings: "SCREWED", level: 2, pan: 7, echo: 30,
     reverb: 18, moves: {shape: "vibrato", depth: 3},
   },
   bassline: {style: "808"},
@@ -51,7 +51,7 @@ let genre = {
     player: "SLOW SAX", octave: -1, level: 0,
   },
   voice: {
-    sound: "Bass choir, sung", plays: "refrain", player: "LOW HOOK", octave: -1, level: 0,
+    sound: "Bass choir, sung", plays: "refrain", player: "LOW HOOK", octave: -1, level: -5,
   },
 }
 

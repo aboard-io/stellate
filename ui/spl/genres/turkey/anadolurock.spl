@@ -12,7 +12,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "intro", name: "Drums, bass", bars: 4, with: ["drums", "bass"]}, {role: "verse", name: "Lute riff", bars: 8, with: ["drums", "bass", "chords", "percussion", "drone", "rhythm", "texture", "counter", "voice"]}, {role: "verse", name: "Folk verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "texture", "counter", "voice"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "solo", name: "Organ", bars: 8}, {role: "verse", name: "Folk verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "texture", "counter", "voice"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "solo", name: "Fuzz guitar", bars: 16, with: ["drums", "bass", "chords", "percussion", "drone", "rhythm", "texture", "counter", "voice"]}, {role: "chorus", name: "Refrain", bars: 16}, {role: "outro", name: "Lute riff", bars: 4}],
+    sections: [{role: "intro", name: "Drums, bass", bars: 4, with: ["drums", "bass"]}, {role: "verse", name: "Lute riff", bars: 8, with: ["drums", "bass", "chords", "rhythm", "counter"]}, {role: "verse", name: "Folk verse", bars: 16, with: ["drums", "bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "solo", name: "Organ", bars: 8}, {role: "verse", name: "Folk verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "solo", name: "Fuzz guitar", bars: 16, with: ["drums", "bass", "chords", "rhythm", "counter"]}, {role: "chorus", name: "Refrain", bars: 16}, {role: "outro", name: "Lute riff", bars: 4}],
   },
   dials: {trills: 12, slides: 12, unison: 0, fills: 20, dirt: 25},
   drums: {
@@ -44,7 +44,7 @@ let genre = {
     repeats: 28, chorus: "higher",
   },
   rhythm: {
-    sound: "Electric guitar, model", plays: "unison", player: "FUZZ GUITAR", level: -38,
+    sound: "Electric guitar, model", plays: "unison", player: "FUZZ GUITAR", level: -14,
   },
   counter: {
     sound: "Mandolin, model", plays: "varied", player: "ELEC BAGLAMA", level: -17,

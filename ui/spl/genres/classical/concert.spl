@@ -23,7 +23,7 @@ let genre = {
     sound: "String section, sampled", player: "STRINGS", level: 0, pan: 8, reverb: 36,
   },
   lead: {
-    sound: "String quartet, model", player: "VIOLINS", phrases: "vary", level: 10, pan: -14,
+    sound: "String quartet, model", player: "VIOLINS", phrases: "vary", level: 4, pan: -14,
     reverb: 34,
   },
   comping: {style: "inner voices"},
@@ -33,17 +33,17 @@ let genre = {
   },
   percussion: {
     sound: "Orchestral kit, sampled", steps: {tom: [{at: 0, hard: true}, 8, 12]}, bars: 1,
-    player: "TIMPANI", level: 12,
+    player: "TIMPANI", level: 7,
   },
   rhythm: {
     sound: "Brass section, model", plays: "stabs", player: "BRASS", level: -4,
   },
-  texture: {sound: "Flute, model", plays: "held", player: "WINDS", level: 4},
+  texture: {sound: "Flute, model", plays: "held", player: "WINDS", level: 2},
   counter: {
     sound: "Cello, model", plays: "counter", player: "CELLOS", octave: -1, level: 2,
   },
   voice: {
-    sound: "Clarinet, model", plays: "skeleton", player: "CLARINET", level: 6,
+    sound: "Clarinet, model", plays: "skeleton", player: "CLARINET", level: 4,
   },
   style: {sound: "orchestral", glue: 2},
 }

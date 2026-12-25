@@ -29,7 +29,7 @@ let genre = {
     sound: "Brass section, model", player: "TENOR HORNS", level: 3, pan: -18, reverb: 18,
   },
   lead: {
-    sound: "Trumpet, model", player: "TRUMPET", phrases: "pairs", level: 8, pan: 10, reverb: 22,
+    sound: "Trumpet, model", player: "TRUMPET", phrases: "pairs", level: 0, pan: 10, reverb: 22,
   },
   comping: {style: "polka"},
   melody: {
@@ -47,7 +47,7 @@ let genre = {
   counter: {
     sound: "Trumpet, model", plays: "thirds", player: "SECOND TRPT", level: -2,
   },
-  voice: {sound: "Clarinet, model", plays: "varied", player: "CLARINET", level: 6},
+  voice: {sound: "Clarinet, model", plays: "varied", player: "CLARINET", level: 4},
   style: {sound: "world", mix: "BALKAN"},
 }
 

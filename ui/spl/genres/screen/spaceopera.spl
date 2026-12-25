@@ -23,11 +23,11 @@ let genre = {
     open_hat: [{at: 0, chance: 30}],
     tom: [0, {at: 14, chance: 35}],
     then: [{snare: [0, 4, 8, 10, 11, 12]}],
-    steady: false, level: -13, reverb: 30,
+    steady: false, level: 2, reverb: 30,
   },
   bass: {player: "LOW STRINGS", reverb: 20},
   chords: {level: -7, pan: -12},
-  lead: {sound: "Trumpet, model", player: "TRUMPETS", level: 2, dark: 0, pan: 14},
+  lead: {sound: "Trumpet, model", player: "TRUMPETS", level: 0, dark: 0, pan: 14},
   bassline: {style: "film low"},
   comping: {
     style: "film pulse", by: {pulse: 3, strokes: 2}, notes: [4, 8], triplets: 18,
@@ -38,16 +38,16 @@ let genre = {
     ends: [5, 8, 1], leaps: 60, phrases: {abac: 3, aaba: 1},
   },
   percussion: {
-    sound: "Orchestral kit, sampled", plays: "second drum", player: "TIMPANI", level: -4,
+    sound: "Orchestral kit, sampled", plays: "second drum", player: "TIMPANI", level: 2,
   },
   texture: {
     sound: "Celesta, model", plays: "arpeggio", player: "CELESTA", level: -12,
   },
   counter: {
-    sound: "Brass section, model", plays: "stabs", player: "TROMBONES", level: 12,
+    sound: "Brass section, model", plays: "stabs", player: "TROMBONES", level: 4,
   },
   voice: {
-    sound: "Violin section, model", plays: "own", player: "VIOLINS", level: 25,
+    sound: "Violin section, model", plays: "own", player: "VIOLINS", level: 4,
   },
   style: {glue: 3},
 }

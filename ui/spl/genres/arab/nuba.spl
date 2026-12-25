@@ -8,7 +8,7 @@ let genre = {
   key: ["C", "D", "G"], scale: "major", tune_scale: "major",
   harmony: {held: true, settle: false},
   form: {
-    sections: [{role: "verse", name: "Bughya", bars: 4, with: ["chords", "counter", "drone"], tempo: [70, 74]}, {role: "verse", name: "Tushiya", bars: 8, with: ["drums", "bass", "chords", "percussion", "drone", "rhythm", "texture", "counter"], tempo: 100}, {role: "verse", name: "Basit", bars: 16, tempo: [88, 108]}, {role: "bridge", name: "Inshad", bars: 4, with: ["lead", "counter", "drone"], tempo: 76}, {role: "chorus", name: "Btayhi", bars: 16, tempo: [104, 132]}, {role: "chorus", name: "Quddam", bars: 24, tempo: [136, 184]}],
+    sections: [{role: "verse", name: "Bughya", bars: 4, with: ["chords", "counter", "drone"], tempo: [70, 74]}, {role: "verse", name: "Tushiya", bars: 8, with: ["drums", "bass", "chords", "percussion", "drone", "texture", "counter"], tempo: 100}, {role: "verse", name: "Basit", bars: 16, tempo: [88, 108]}, {role: "bridge", name: "Inshad", bars: 4, with: ["lead", "counter", "drone"], tempo: 76}, {role: "chorus", name: "Btayhi", bars: 16, tempo: [104, 132]}, {role: "chorus", name: "Quddam", bars: 24, tempo: [136, 184]}],
   },
   turns: [4, 4],
   dials: {graces: 8, melisma: 10, claps: 0, rubato: none, hurries: 0, touch: 58},
@@ -17,10 +17,10 @@ let genre = {
     snare: [6, {at: 10, chance: 60}, {at: 14, chance: 50}],
     hat: [2, 4, 8, 10, 14],
     then: [{kick: [{at: 0, hard: true}, 8], snare: [4, 6, 12]}],
-    level: 27, reverb: 20,
+    level: 8, reverb: 20,
   },
   bass: {sound: "Cello, model", player: "LOW REBAB", level: 9, reverb: 18},
-  chords: {player: "OUD", level: 32, pan: -16, reverb: 22},
+  chords: {player: "OUD", level: 4, pan: -16, reverb: 22},
   lead: {
     sound: "Tenor duet, sung", player: "ALL SING", phrases: "pairs", level: 0, pan: 2,
     reverb: 30,
@@ -32,11 +32,11 @@ let genre = {
   },
   percussion: {
     sound: "World kit, model", steps: {hat: [0, 2, 4, 6, 8, 10, 12, 14], open_hat: [12]},
-    player: "TAR", level: 34,
+    player: "TAR", level: 8,
   },
   drone: {sound: "Viola, model", plays: "held", player: "REBAB", level: -8},
   texture: {sound: "Koto, model", plays: "running", player: "QANUN", level: 3},
-  counter: {sound: "Violin, model", plays: "varied", player: "KAMANJA", level: 17},
+  counter: {sound: "Violin, model", plays: "varied", player: "KAMANJA", level: 4},
   voice: {sound: "Bass choir, sung", plays: "refrain", player: "ALL SING"},
   style: {air: false, glue: 2},
 }

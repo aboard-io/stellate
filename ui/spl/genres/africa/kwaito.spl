@@ -12,7 +12,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "intro", name: "Beat", bars: 8, with: ["drums", "percussion", "bass"]}, {role: "chorus", name: "Chant", bars: 8}, {role: "verse", name: "Talk", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "counter", "voice"]}, {role: "chorus", name: "Chant", bars: 16}, {role: "break", name: "Bass", bars: 8, with: ["bass", "drums", "percussion"]}, {role: "verse", name: "Talk", bars: 16}, {role: "chorus", name: "Chant", bars: 16}, {role: "outro", name: "Beat", bars: 8, with: ["drums", "percussion", "bass"]}],
+    sections: [{role: "intro", name: "Beat", bars: 8, with: ["drums", "percussion", "bass"]}, {role: "chorus", name: "Chant", bars: 8}, {role: "verse", name: "Talk", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "voice"]}, {role: "chorus", name: "Chant", bars: 16}, {role: "break", name: "Bass", bars: 8, with: ["bass", "drums", "percussion"]}, {role: "verse", name: "Talk", bars: 16}, {role: "chorus", name: "Chant", bars: 16}, {role: "outro", name: "Beat", bars: 8, with: ["drums", "percussion", "bass"]}],
   },
   turns: [2, 2],
   dials: {room: 15, layers: 25, dropouts: 15, pocket: 62, space: 56},
@@ -23,7 +23,7 @@ let genre = {
     open_hat: [{at: 6, chance: 40}, 14],
     rim: [3, {at: 6, chance: 50}, 11],
     then: [{clap: [4, 12, 15], rim: [3, 6, 11, 14]}],
-    kit: "Club kit", level: -14, reverb: 7, effect: {type: "warm", amount: 45, mix: 90},
+    kit: "Club kit", level: -8, reverb: 7, effect: {type: "warm", amount: 45, mix: 90},
   },
   beat: {style: "broken machine"},
   bass: {
@@ -48,9 +48,9 @@ let genre = {
   percussion: {
     sound: "Hand drum kit, model",
     steps: {tom: [6, 7, 14, {at: 15, chance: 50}], hat: [0, 2, 4, 6, 8, 10, 12, 14], bell: [{at: 3, chance: 50}, {at: 11, chance: 50}]},
-    player: "CONGA", level: -13,
+    player: "CONGA", level: -8,
   },
-  texture: {sound: "String section, sampled", plays: "held", player: "STRINGS"},
+  texture: {sound: "String section, sampled", plays: "held", player: "STRINGS", level: 5},
   voice: {sound: "Tenor duet, sung", plays: "refrain", player: "THE CREW"},
   style: {sound: "house", mix: "HOUSE", air: true, glue: 5},
 }

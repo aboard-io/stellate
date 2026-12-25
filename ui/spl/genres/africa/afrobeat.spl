@@ -12,7 +12,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "intro", name: "Guitars", bars: 8, with: ["drums", "bass", "chords", "rhythm", "percussion"]}, {role: "verse", name: "Horns", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture"]}, {role: "solo", name: "Guitar solo", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture"]}, {role: "verse", name: "Horns", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture"]}, {role: "verse", name: "Voice", bars: 16, with: ["drums", "bass", "chords", "percussion", "drone", "rhythm", "counter", "voice"]}, {role: "chorus", name: "Call and answer", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "voice"]}, {role: "solo", name: "Horn solo", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture"]}, {role: "chorus", name: "Everybody", bars: 16}, {role: "outro", name: "Guitars", bars: 4, with: ["drums", "bass", "chords", "rhythm", "percussion"]}],
+    sections: [{role: "intro", name: "Guitars", bars: 8, with: ["drums", "bass", "chords", "rhythm", "percussion"]}, {role: "verse", name: "Horns", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "rhythm", "texture"]}, {role: "solo", name: "Guitar solo", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "rhythm", "texture"]}, {role: "verse", name: "Horns", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "rhythm", "texture"]}, {role: "verse", name: "Voice", bars: 16, with: ["drums", "bass", "chords", "percussion", "rhythm", "counter", "voice"]}, {role: "chorus", name: "Call and answer", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "rhythm", "texture", "voice"]}, {role: "solo", name: "Horn solo", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "rhythm", "texture"]}, {role: "chorus", name: "Everybody", bars: 16}, {role: "outro", name: "Guitars", bars: 4, with: ["drums", "bass", "chords", "rhythm", "percussion"]}],
   },
   practice: "interlock",
   timeline: {steps: [0, 3, 6, 10, 12], follow: 30},
@@ -34,7 +34,7 @@ let genre = {
     player: "FINGER BASS", level: -3, effect: {type: "warm", amount: 50, mix: 80},
   },
   chords: {
-    sound: "Electric guitar, model", player: "RHYTHM GTR", amp: "clean", level: 40, dark: 1,
+    sound: "Electric guitar, model", player: "RHYTHM GTR", amp: "clean", level: 8, dark: 1,
     pan: -22, reverb: 14,
   },
   lead: {
@@ -47,7 +47,7 @@ let genre = {
   percussion: {
     sound: "Hand drum kit, model",
     steps: {hat: [0, {at: 2, hard: true}, 3, 4, {at: 6, hard: true}, 7, 8, {at: 10, hard: true}, 11, 12, {at: 14, hard: true}, 15], bell: [0, 3, 6, 10, 12], tom: [6, 7, {at: 14, chance: 70}, 15]},
-    player: "SHEKERE", level: -13,
+    player: "SHEKERE", level: -7,
   },
   rhythm: {
     sound: "Electric guitar, model", plays: "afrobeat", player: "TENOR GUITAR", octave: 1,

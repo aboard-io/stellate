@@ -46,7 +46,7 @@ let genre = {
     style: "horn riff", by: {riff: 3, line: 1}, solo: {line: 3, riff: 2}, notes: [4, 9], leaps: 30,
   },
   percussion: {
-    sound: "Hand drum kit, model", bars: 1, steps: {rim: [0, 3, 6, 10, 12], bell: [0, 4, 6, 7, 8, 10, 12, 14]}, player: "CLAVES, BELL", level: -11,
+    sound: "Hand drum kit, model", bars: 1, steps: {rim: [0, 3, 6, 10, 12], bell: [0, 4, 6, 7, 8, 10, 12, 14]}, player: "CLAVES, BELL", level: 0,
   },
   rhythm: none,
   counter: {sound: "Alto sax, model", player: "ALTO SAX", plays: "sixths", level: -3},

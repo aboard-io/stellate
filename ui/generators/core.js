@@ -26,11 +26,13 @@ const KINDS = {
   percent: v => typeof v === 'number' && v >= 0 && v <= 100 ? '' : 'needs a number from 0 to 100',
   pair: (v, [lo, hi]) => ints(v, lo, hi) && v.length === 2 && v[0] <= v[1] ? '' : 'needs [fewest, most], from ' + lo + ' to ' + hi,
   degrees: (v, _, N, name) => ints(v, -14, 16) && !v.includes(0) && (name !== 'range' || (v.length === 2 && v[1] - v[0] > 1)) ? '' : name === 'range' ? 'needs [lowest, highest] degree, such as [-3, 8]' : 'needs degrees such as [1, 5], with -1 for the note below 1',
-  cells: (v, _, N) => Array.isArray(v) && v.length && v.every(l => ints(l, 0, 2 * N - 1) && l.every((x, i) => !i || x > l[i - 1])) ? '' : 'needs lists of steps going up, from 0 to ' + (2 * N - 1) + ' over two bars',
+  cells: (v, _, N) => Array.isArray(v) && v.length && v.every(l => Array.isArray(l) && l.length && l.every((x, i) => typeof x === 'number' && x >= 0 && x < 2 * N && snapped(x) !== null && (!i || x > l[i - 1]))) ? '' : 'needs lists of steps going up, from 0 to ' + (2 * N - 1) + ' over two bars. Three notes in a beat of four steps are 0, 1.33 and 2.67',
   figures: v => Array.isArray(v) && v.length && v.every(l => ints(l, -9, 9)) ? '' : 'needs lists of numbers from -9 to 9, such as [[1, 1, -2]]',
   phrases: v => { const l = said(v); return !l ? 'needs a word such as "aaba", or several with how often each comes' : l.every(x => /^[a-d-]{1,8}$/.test(x) && /[a-d]/.test(x)) ? '' : 'needs letters a to d, and - for a bar\'s rest'; },
   words: (v, words) => { const l = said(v); if (!l) return 'needs one of ' + all(words).join(', ') + ', or several with how often each comes'; const no = l.find(x => !Object.hasOwn(words, x)); return no ? 'has no ' + no + '. Use ' + all(words).join(', ') : ''; },
 };
+/** a step, or a third of a beat of four steps written to two places: the exact place, or null where it is neither */
+const snapped = x => Number.isInteger(x) ? x : Math.abs(x - Math.round(x * 0.75) / 0.75) < 0.05 ? Math.round(x * 0.75) / 0.75 : null;
 const ints = (l, lo, hi) => Array.isArray(l) && l.length > 0 && l.every(x => Number.isInteger(x) && x >= lo && x <= hi);
 const said = v => typeof v === 'string' ? [v] : isMap(v) && all(v).length && Object.values(v).every(w => typeof w === 'number' && w > 0) ? all(v) : null;
 
@@ -53,7 +55,7 @@ function freshCell(r, T, C, c, fill) {
 }
 /** a rhythm the genre wrote, or that one with one thing changed */
 function changed(r, cell, c, how) {
-  const l = cell.slice(), end = c.N * (Math.max(0, ...l) >= c.N ? 2 : 1); if (r() * 100 >= how || l.length < 2) return l;
+  const l = cell.slice(); if (!l.every(Number.isInteger)) return l; const end = c.N * (Math.max(0, ...l) >= c.N ? 2 : 1); if (r() * 100 >= how || l.length < 2) return l;
   const k = 1 + Math.floor(r() * (l.length - 1)), half = Math.max(1, c.BT >> 1), x = r();
   if (x < 0.3 && l.length > 3) l.splice(k, 1);
   else if (x < 0.65) { const gap = (l[k + 1] ?? end) - l[k]; if (gap >= 2) l.splice(k + 1, 0, l[k] + (gap >= 2 * half ? half : 1)); }
@@ -68,7 +70,7 @@ const thick = (r, cell, c, by) => { const l = new Set(cell), step = Math.max(1, 
 function cells(T, C, c, name) {
   const r = dice(c.seed + ' rhythm ' + name), out = {}, own = T.rhythms?.length ? T.rhythms : null; let was = -1;
   for (const k of ['a', 'b', 'c', 'd']) {
-    let cell; if (own && (r() < 0.8 || !T.notes)) { let i = Math.floor(r() * own.length); if (i === was && own.length > 1) i = (i + 1) % own.length; was = i; cell = changed(r, own[i].filter(s => s < 2 * c.N), c, k === 'a' ? 45 : 60); } else cell = freshCell(r, T, C, c, C.full);
+    let cell; if (own && (r() < 0.8 || !T.notes)) { let i = Math.floor(r() * own.length); if (i === was && own.length > 1) i = (i + 1) % own.length; was = i; cell = changed(r, own[i].map(snapped).filter(s => s < 2 * c.N), c, k === 'a' ? 45 : 60); } else cell = freshCell(r, T, C, c, C.full);
     out[k] = threes(r, cell, c, T.triplets);
   }
   return out;

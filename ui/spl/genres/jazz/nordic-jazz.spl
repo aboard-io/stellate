@@ -29,13 +29,13 @@ let genre = {
   },
   chords: {level: 0, dark: 1, pan: -14, echo: 10, reverb: 48, effect: none},
   lead: {
-    sound: "Soprano sax, model", player: "SOPRANO SAX", level: 8, dark: 1, pan: 6, reverb: 55,
+    sound: "Soprano sax, model", player: "SOPRANO SAX", level: 4, dark: 1, pan: 6, reverb: 55,
     moves: none,
   },
   bassline: {style: "ballad"},
   comping: {style: "sparse"},
   melody: {style: "slow air", notes: [2, 5], rests: 34},
-  texture: {sound: "Bowed metal, sampled", plays: "held", level: -20},
+  texture: {sound: "Bowed metal, sampled", plays: "held", level: -8},
   style: {glue: 2},
 }
 

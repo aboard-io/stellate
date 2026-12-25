@@ -24,6 +24,7 @@ let genre = {
     bell: [0, 3, 6, 8, 11, 14],
     then: [{}, {}, {clap: [4, 12, 14, 15], tom: [13, 14, 15]}],
     kit: "Bright club machine kit", reverb: 18, effect: {type: "warm", amount: 40, mix: 80},
+    level: -2,
   },
   beat: {style: "dance", ghosts: 0, hats: 0},
   bass: {

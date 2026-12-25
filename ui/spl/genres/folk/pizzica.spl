@@ -42,7 +42,7 @@ let genre = {
   percussion: {
     sound: "Hand drum kit, model",
     steps: {open_hat: [{at: 0, hard: true}, 2, 4, {at: 6, hard: true}, 8, 10]},
-    player: "TAMBURELLO", level: 16,
+    player: "TAMBURELLO", level: 14,
   },
   counter: {sound: "Violin, model", plays: "running", player: "VIOLIN", level: 5},
   voice: {

@@ -32,7 +32,7 @@ let genre = {
     player: "TRIANGLE", level: 0,
   },
   rhythm: {
-    sound: "String quartet, model", plays: "running", player: "VIOLINS", level: 8,
+    sound: "String quartet, model", plays: "running", player: "VIOLINS", level: 4,
   },
   texture: {
     sound: "String section, sampled", plays: "held", player: "STRINGS", level: 0,

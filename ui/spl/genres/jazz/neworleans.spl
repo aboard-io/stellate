@@ -30,13 +30,13 @@ let genre = {
     grows: {type: "TAPE", low: 4, high: 12},
   },
   lead: {
-    sound: "Trumpet, model", player: "TRUMPET", sings: "JAZZ", level: 3, pan: 17, grows: none,
+    sound: "Trumpet, model", player: "TRUMPET", sings: "JAZZ", level: 0, pan: 17, grows: none,
   },
   bassline: {style: "two beat"},
   comping: {style: "four to the bar"},
   melody: {style: "hot jazz"},
   counter: {sound: "Clarinet, model", plays: "running", level: -1},
-  voice: {sound: "Trombone, model", plays: "counter", octave: -2, level: 6},
+  voice: {sound: "Trombone, model", plays: "counter", octave: -2, level: 2},
   style: {mix: "JAZZ"},
 }
 

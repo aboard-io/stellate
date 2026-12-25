@@ -570,6 +570,7 @@ This index lists every function, library function, command and block word of SPL
 - [design.genre.drums](cmd-design-genre.md#design-genre-drums), Genre design commands
 - [design.genre.each](cmd-design-genre.md#design-genre-each), Genre design commands
 - [design.genre.feel](cmd-design-genre.md#design-genre-feel), Genre design commands
+- [design.genre.field](cmd-design-genre.md#design-genre-field), Genre design commands
 - [design.genre.flag](cmd-design-genre.md#design-genre-flag), Genre design commands
 - [design.genre.fromSong](cmd-design-genre.md#design-genre-fromsong), Genre design commands
 - [design.genre.hear](cmd-design-genre.md#design-genre-hear), Genre design commands
@@ -900,6 +901,7 @@ This index lists every function, library function, command and block word of SPL
 - [feel_mix](lib-cube-rhythm.md#feel-mix), The cube-rhythm library
 - [FFT](words-dsp.md#fft), Sound program nodes
 - [field](lib-controls.md#field), The controls library
+- [field](lib-genres.md#field), The genres library
 - [fieldcase](lib-classics.md#fieldcase), The classics library
 - [fifths](lib-sdk.md#fifths), The sdk library
 - [fifths_walk](lib-theory.md#fifths-walk), The theory library

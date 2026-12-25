@@ -19,7 +19,7 @@ let genre = {
   dials: {trills: 10, turns: 10, varies: 10, slows: 12, touch: 62},
   drums: {
     kick: [{at: 0, hard: true}, 8, 12],
-    cycle: true, kit: "World kit, model", level: -2, reverb: 24,
+    cycle: true, kit: "World kit, model", level: 2, reverb: 24,
   },
   bass: {sound: "Cello, model", player: "BASS VIOL", pan: 12, reverb: 26},
   chords: {
@@ -34,7 +34,7 @@ let genre = {
   melody: {
     style: "court dance", notes: [2, 5], offbeat: 8, held: 92, leaps: 18, chromatic: 0,
   },
-  rhythm: {sound: "Lute, synth", plays: "running", player: "LUTE", level: 6},
+  rhythm: {sound: "Lute, synth", plays: "running", player: "LUTE", level: 4},
   counter: {
     sound: "Recorder, model", plays: "thirds", player: "ALTO REC.", level: -2,
   },

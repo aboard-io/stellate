@@ -43,7 +43,7 @@ let genre = {
   comping: {style: "dub chords"},
   melody: {style: "dub"},
   percussion: {
-    sound: "Hand drum kit, model", plays: "hand drums", player: "BINGHI DRUMS", level: -10,
+    sound: "Hand drum kit, model", plays: "hand drums", player: "BINGHI DRUMS", level: -7,
   },
   style: {sound: "dub", mix: "DUB"},
 }

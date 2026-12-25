@@ -28,13 +28,13 @@ let genre = {
   },
   beat: {style: "latin"},
   bass: {
-    sound: "Slap bass, sampled", player: "BASS", octave: 0, level: -21, dark: 0, reverb: 2,
+    sound: "Slap bass, sampled", player: "BASS", octave: 0, level: -9, dark: 0, reverb: 2,
   },
   chords: {
     sound: "FM piano, 6-op", player: "FM PIANO", level: -13, pan: -12, chorus: 15, reverb: 14,
   },
   lead: {
-    sound: {"Brass, FM": 3, "Poly brass": 2}, player: "FM BRASS", sings: none, level: 9, pan: 6,
+    sound: {"Brass, FM": 3, "Poly brass": 2}, player: "FM BRASS", sings: none, level: 4, pan: 6,
     echo: 12, reverb: 18,
   },
   bassline: {style: "tumbao"},
@@ -44,12 +44,12 @@ let genre = {
     chorus: {higher: 2},
   },
   percussion: {
-    sound: "Hand drum kit, model", plays: "congas", player: "CONGAS", level: -5,
+    sound: "Hand drum kit, model", plays: "congas", player: "CONGAS", level: 0,
   },
   rhythm: {sound: "Bell piano, FM", plays: "montuno", player: "MONTUNO"},
-  texture: {sound: "FM pad", plays: "held", player: "SEA"},
+  texture: {sound: "FM pad", plays: "held", player: "SEA", level: 7},
   counter: {sound: "Brass, FM", plays: "answers", player: "SECOND BRASS"},
-  voice: {sound: "Steel pan, model", plays: "own", player: "STEEL PAN", level: 8},
+  voice: {sound: "Steel pan, model", plays: "own", player: "STEEL PAN", level: 4},
   style: {sound: "latin", mix: "CITY POP", air: false},
 }
 

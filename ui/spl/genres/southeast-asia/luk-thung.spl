@@ -32,7 +32,7 @@ let genre = {
   },
   bass: {sound: "Finger bass, model", player: "BASS GUITAR", level: 1, reverb: 2},
   chords: {
-    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 8, pan: -13, reverb: 14,
+    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 4, pan: -13, reverb: 14,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", sings: "ENKA", level: 5, pan: 0, echo: 18,
@@ -46,9 +46,9 @@ let genre = {
   },
   percussion: {
     sound: "World kit, model", steps: {open_hat: [{at: 4, hard: true}, {at: 12, hard: true}], hat: [0, 2, 6, 8, 10, 14]}, bars: 1,
-    player: "CHING", level: -12,
+    player: "CHING", level: 0,
   },
-  texture: {sound: "Mandolin, model", plays: "varied", player: "PHIN", octave: 0, level: 6},
+  texture: {sound: "Mandolin, model", plays: "varied", player: "PHIN", octave: 0, level: 4},
   rhythm: {sound: "Combo organ, synth", plays: "held", player: "ORGAN", level: -14},
   counter: {sound: "Trumpet, model", plays: "varied", player: "TRUMPETS", level: 0},
   voice: {sound: "Harmonium, model", plays: "sixths", player: "KHAEN", level: -4},

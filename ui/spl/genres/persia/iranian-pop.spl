@@ -12,7 +12,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "verse", name: "Orchestra", bars: 8, with: ["drums", "bass", "chords", "counter", "percussion", "rhythm"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 16}, {role: "solo", name: "Accordion", bars: 8, with: ["drums", "bass", "chords", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "bridge", name: "Half voice", bars: 8, with: ["bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "Refrain", bars: 16}, {role: "outro", name: "Orchestra", bars: 4}],
+    sections: [{role: "verse", name: "Orchestra", bars: 8, with: ["drums", "bass", "chords", "counter", "percussion", "rhythm"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "rhythm", "counter"]}, {role: "chorus", name: "Refrain", bars: 16}, {role: "solo", name: "Accordion", bars: 8, with: ["drums", "bass", "chords", "percussion", "rhythm", "counter"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "rhythm", "counter"]}, {role: "bridge", name: "Half voice", bars: 8, with: ["bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "Refrain", bars: 16}, {role: "outro", name: "Orchestra", bars: 4}],
   },
   dials: {trills: 10, melisma: 8, slides: 12, lilt: 10, swells: 18, touch: 58},
   drums: {
@@ -21,14 +21,14 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10],
     open_hat: [{at: 10, chance: 50}],
     then: [{kick: [0, 4], snare: [6, {at: 10, chance: 60}]}],
-    kit: "Room kit, model", level: 11, reverb: 16, effect: {type: "warm", amount: 30, mix: 60},
+    kit: "Room kit, model", level: 1, reverb: 16, effect: {type: "warm", amount: 30, mix: 60},
   },
   beat: {style: "hand drums"},
   bass: {
     player: "BASS GUITAR", level: -3, effect: {type: "warm", amount: 35, mix: 60},
   },
   chords: {
-    sound: "Accordion, model", player: "ACCORDION", level: 18, pan: -18, reverb: 18,
+    sound: "Accordion, model", player: "ACCORDION", level: 4, pan: -18, reverb: 18,
   },
   lead: {
     sound: "Alto, sung", player: "SINGER", phrases: "hold", sings: "MAQAM", level: 3, echo: 16,
@@ -46,10 +46,10 @@ let genre = {
     player: "TOMBAK", level: -4,
   },
   rhythm: {
-    sound: "Electric guitar, model", plays: "arpeggio", player: "GUITAR", level: 12,
+    sound: "Electric guitar, model", plays: "arpeggio", player: "GUITAR", level: 10,
   },
   counter: {
-    sound: "String section, sampled", plays: "answers", player: "VIOLINS", level: 18,
+    sound: "String section, sampled", plays: "answers", player: "VIOLINS", level: 6,
   },
   voice: {
     sound: "String section, sampled", plays: "unison", player: "VIOLINS", level: 16,

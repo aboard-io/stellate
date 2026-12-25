@@ -2,7 +2,7 @@
 // STELLATE 88: the scales a genre may name. They are written on the theory shelf (ui/spl/theory/scale and tuning, a record
 // each, with its cents, its sources and where musicians differ), and read here from generators/shelf.js, which
 // tools/spl_world.mjs makes. A genre names one by its id, "scale/arab/rast", or by its short name, "rast". The plain
-// Western modes (major, dorian, minor and the rest) are codes in stellate.js, and three more are below.
+// Western modes (major, dorian, minor and the rest) are codes in stellate.js, and four more are below.
 // A genre's record keeps a scale as '=rast' or '=scale/arab/rast', and one written out in half steps as '=0 1.5 3 5 7 8 10'.
 //   record(id)   its record, or null       steps(id)    its half steps, or null
 //   keys(id)     the keys they are written on, whole half steps: a step of 3.5, a quarter tone under 4, is on 4
@@ -12,7 +12,7 @@
 (function (root) {
 'use strict';
 const Shelf = root.S88Shelf || require('./shelf.js'), W = root.S88World || require('../os/music/world.js');
-const WEST = { 'melodic minor': [0, 2, 3, 5, 7, 9, 11], 'whole tone': [0, 2, 4, 6, 8, 10], octatonic: [0, 1, 3, 4, 6, 7, 9, 10] };
+const WEST = { 'melodic minor': [0, 2, 3, 5, 7, 9, 11], 'whole tone': [0, 2, 4, 6, 8, 10], octatonic: [0, 1, 3, 4, 6, 7, 9, 10], chromatic: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] };
 // short names that are not just the record's own name in small letters
 const IDS = {
   bhairav: 'scale/north-india/bhairav', slendro: 'tuning/java/slendro', 'pelog seven': 'tuning/java/pelog', 'pelog nem': 'scale/java/pelog-nem', 'pelog barang': 'scale/java/pelog-barang',
@@ -48,7 +48,7 @@ const keys = id => { const x = record(id); return x && W.keys(x); };
 const label = id => !own(id) ? '' : on(id) ? Shelf.get(on(id)).name : NAMED[id.slice(1)] ? id.slice(1).replace(/^./, c => c.toUpperCase()) : id.slice(1);
 const tuning = id => { const x = record(id); return x && W.tuning(x); };
 const check = v => { if (typeof v === 'string') return known(v.toLowerCase()) ? '' : 'has no scale called ' + v + '. Use one of ' + Object.keys(NAMED).slice(0, 12).join(', ') + ' and so on, an id of the theory shelf such as scale/arab/rast, or a list of half steps';
-  if (!Array.isArray(v)) return 'needs a name or a list'; if (v.length < 4 || v.length > 9 || v[0] !== 0 || !v.every((x, i) => Number.isFinite(x) && x < 12 && (!i || x > v[i - 1]))) return 'needs four to nine half steps going up from 0, such as [0, 1.5, 3, 5, 7, 8, 10]';
+  if (!Array.isArray(v)) return 'needs a name or a list'; if (v.length < 4 || v.length > 12 || v[0] !== 0 || !v.every((x, i) => Number.isFinite(x) && x < 12 && (!i || x > v[i - 1]))) return 'needs four to twelve half steps going up from 0, such as [0, 1.5, 3, 5, 7, 8, 10]';
   return new Set(v.map(Math.round)).size === v.length && Math.round(v[v.length - 1]) < 12 ? '' : 'has two steps on one key. Keep them more than a half step apart'; };
 const idOf = v => '=' + (Array.isArray(v) ? v.join(' ') : v.toLowerCase());
 const wordOf = id => !own(id) ? undefined : known(id.slice(1)) ? id.slice(1) : steps(id);

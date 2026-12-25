@@ -24,7 +24,7 @@ let genre = {
     reverb: 40,
   },
   lead: {
-    sound: "String quartet, model", player: "VIOLINS", phrases: "pairs", level: 16, pan: -14,
+    sound: "String quartet, model", player: "VIOLINS", phrases: "pairs", level: 6, pan: -14,
     reverb: 40, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "classical"},
@@ -36,12 +36,12 @@ let genre = {
   percussion: {
     sound: "Orchestral kit, sampled",
     steps: {tom: [{at: 0, hard: true}, 8, 12, 16, 24, 32, 40, 44, 48, 52, 56, 58, 60, 62]},
-    bars: 4, player: "TIMPANI", level: 14,
+    bars: 4, player: "TIMPANI", level: 8,
   },
   texture: {
     sound: "String section, sampled",
     line: [[0, 1, 2], [2, 1, 2], [4, 2, 2], [6, 2, 2], [8, 3, 2], [10, 3, 2], [12, 4, 2], [14, 4, 2], [16, 5, 2], [18, 5, 2], [20, 6, 2], [22, 6, 2], [24, 7, 2], [26, 7, 2], [28, 8, 2], [30, 8, 2], [32, 8, 2], [34, 8, 2], [36, 9, 2], [38, 9, 2], [40, 9, 2], [42, 9, 2], [44, 8, 2], [46, 7, 2], [48, 8, 4], [52, 5, 4], [56, 3, 4], [60, 1, 4]],
-    player: "THE CLIMB", level: 18,
+    player: "THE CLIMB", level: 4,
   },
   counter: {sound: "French horn, model", plays: "held", player: "HORNS", level: -14},
   voice: {sound: "Oboe, model", plays: "thirds", player: "OBOES", level: 8},

@@ -15,7 +15,7 @@ let genre = {
     key_change: 0,
   },
   dials: {
-    graces: none, slides: 10, bends: 35, varies: none, drone: none, stops: 18, pocket: 58,
+    graces: none, slides: 6, bends: 24, varies: none, drone: none, stops: 18, pocket: 58,
     pauses: none, hurries: none, swells: 15, accents: 20,
   },
   drums: {
@@ -33,12 +33,12 @@ let genre = {
   lead: {phrases: "vary", level: 2, echo: 10, reverb: 20},
   bassline: {style: "blues shuffle"},
   comping: {style: "boogie"},
-  melody: {style: "blues", by: {riff: 2, answer: 2}},
+  melody: {style: "blues", by: {riff: 2, answer: 2}, chromatic: 0},
   rhythm: {
     sound: "Upright piano, model", plays: "boogie", player: "PIANO", level: -16,
   },
   counter: {
-    sound: "Harmonica, model", plays: "answers", player: "HARMONICA", level: 28,
+    sound: "Harmonica, model", plays: "answers", player: "HARMONICA", level: 4,
   },
   style: {glue: 4},
 }

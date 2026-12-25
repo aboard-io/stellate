@@ -26,7 +26,7 @@ let genre = {
   bass: {level: 5, reverb: 8},
   chords: {sound: "Grand piano, model", level: 1, reverb: 27},
   lead: {
-    sound: "Muted trumpet, model", player: "MUTED", phrases: "long", level: 16, pan: 5,
+    sound: "Muted trumpet, model", player: "MUTED", phrases: "long", level: 0, pan: 5,
     reverb: 40, grows: none,
   },
   bassline: {style: "walk"},

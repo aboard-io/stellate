@@ -27,7 +27,7 @@ let genre = {
   drums: {
     kick: [{at: 0, hard: true}, 4],
     hat: [0, 2, 3, 4, 6, 7],
-    cycle: true, kit: "Hand drum kit, model", level: -8, reverb: 18,
+    cycle: true, kit: "Hand drum kit, model", level: 0, reverb: 18,
   },
   bass: {sound: "Double bass, model", player: "DOUBLE BASS", level: 4, reverb: 10},
   chords: {sound: "Upright piano, model", player: "PIANO", level: 8, pan: -8, reverb: 20},
