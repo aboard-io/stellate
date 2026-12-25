@@ -166,10 +166,10 @@ These take a few seconds. They check that the data matches the scripts, that eve
 
 ## What changes with the seed
 
-The Compose page's Another plays a matching bar of the last build and the new one. The tune, the bass and the way the chords are struck are new with each seed in nearly every genre. The [seed table](GENRE-SEEDS.tsv) compares eight seeds of each. On 22 December 2026:
+The Compose page's Another plays a matching bar of the last build and the new one. The tune, the bass and the way the chords are struck are new with each seed in nearly every genre. The [seed table](GENRE-SEEDS.tsv) compares eight seeds of each. On 25 December 2026:
 
-- 66 genres keep the same chords whatever the seed.
-- 225 have a check of their own, such as four kicks to the bar in House. Eleven missed it with one to three of the eight seeds, six of them kinds of gospel or worship.
+- 143 genres keep the same chords whatever the seed. Most stand on one mode or have a written form.
+- 239 have a check of their own, such as four kicks to the bar in House. 33 miss it, 24 of them at every seed. Those checks are older than the readings, and some ask for what a reading does not: a cadence in Serial, a second chord in Modal Jazz, a passing diminished chord in every gospel song.
 
 Staying the same can be right for the style. Look at what moves round a fixed line before you change it.
 

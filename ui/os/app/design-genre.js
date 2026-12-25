@@ -428,7 +428,7 @@ const fieldsOf = g => { const S = window.S88GenreSpl, plain = S.make(Object.assi
 const fieldLines = g => {
   const S = window.S88GenreSpl, as = factory(String(/** @type {any} */ (g).as || '')); if (!S) return [];
   const own = (g.sections || []).some(q => /** @type {any} */ (q).own), now = fieldsOf(g), was = as ? fieldsOf(as) : S.PLAIN;
-  return FIELD_ONLY.concat(own ? ['form.sections'] : []).filter(p => S.get(now, p) !== undefined && JSON.stringify(S.get(now, p)) !== JSON.stringify(S.get(was, p))).map(p => 'field(' + Q(p) + ', ' + JSON.stringify(S.get(now, p)) + ')');
+  return FIELD_ONLY.concat(own ? ['form.sections'] : []).filter(p => (p !== 'lead.line' || /** @type {any} */ (g).written) && S.get(now, p) !== undefined && JSON.stringify(S.get(now, p)) !== JSON.stringify(S.get(was, p))).map(p => 'field(' + Q(p) + ', ' + JSON.stringify(S.get(now, p)) + ')');
 };
 /** a genre with one field of its script changed, and what is wrong with the value, or '' @param {BandGenre} g @param {string} path @param {any} value @returns {[BandGenre | null, string]} */
 const withField = (g, path, value) => {
