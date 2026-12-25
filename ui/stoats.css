@@ -59,3 +59,7 @@
   .st-line > [role=rowheader] { padding: 0 }
   .st-plain { padding: 8px 8px 24px }
 }
+.st-amount { display: flex; justify-content: space-between }
+/* a list longer than its box has a shade at the edge where there is more */
+body:has(.st) .pl-pop { background: linear-gradient(#fff 40%, #fff0) 0 0 / 100% 40px local, linear-gradient(#fff0, #fff 60%) 0 100% / 100% 40px local,
+  linear-gradient(#18222a40, #18222a00) 0 0 / 100% 16px scroll, linear-gradient(#18222a00, #18222a40) 0 100% / 100% 16px scroll, #fff; background-repeat: no-repeat }

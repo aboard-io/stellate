@@ -4315,7 +4315,7 @@
  {
   "name": "spl-games",
   "title": "The game block",
-  "about": "A game block says who walks, what they meet, and what comes of it. It draws nothing and keeps no time. The room that plays the game does both. Stoats plays games about drum patterns, and a block of your own gives it more levels.",
+  "about": "A game block says who walks, what they meet, and what comes of it. The room that plays the game draws it and keeps the time.",
   "part": "spl",
   "group": "Blocks and Programs",
   "number": "6.31",

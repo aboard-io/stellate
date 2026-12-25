@@ -478,12 +478,13 @@ The insert [MOTH](ref/ref-inserts.md) works with the room closed. A script uses 
 To finish a level:
 
 1. Open **Stoats** and choose a level from the menu at the left.
-2. Press **The pattern** to hear how it goes, then **Yours** to hear what is there now.
-3. Choose what is in your hand, such as **Hit** or **Soft**.
-4. Tap a pace on a path to put it down. Tap the same thing again to take it away.
+2. Press **The pattern** to hear how it goes.
+3. Press **Yours** to hear what is there now.
+4. Choose what is in your hand, such as **Hit** or **Soft**.
+5. Tap a pace on a path to put it down. Tap the same thing again to take it away.
    The words above the hill count what is right, missing and extra.
-5. Press **Hint** if you are stuck. The second hint says where.
-6. Press **Keep it** to give the beat a track of its own in the song, or **Next level** to go on.
+6. If you are stuck, press **Hint**. The second hint says where.
+7. Press **Keep it** to give the beat a track of its own in the song.
 
 Table: What you see and what it is in the pattern
 

@@ -2,7 +2,9 @@
 
 <!-- language -->
 
-A game block says who walks, what they meet, and what comes of it. It draws nothing and keeps no time. The room that plays the game does both. [Stoats](#lab:stoats) plays games about drum patterns, and a block of your own gives it more levels.
+A game block says who walks, what they meet, and what comes of it. The room that plays the game draws it and keeps the time.
+
+[Stoats](#lab:stoats) plays games about drum patterns. A block of your own gives it more levels.
 
 This cell adds a level called A WALK. Run it, open [Stoats](#lab:stoats), and look at the end of the list of levels.
 
