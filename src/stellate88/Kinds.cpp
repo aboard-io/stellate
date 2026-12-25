@@ -286,10 +286,11 @@ const Field STRUCK_FIELDS[] = {
 
 // ---- WILD (docs/WILD.md, Wild.h): people, birds, machines and strange bodies, each a physical description. Every one takes
 // what modulates it as a push. Bits: 0 SHOUT, 1 CROWD, 2 ANSWER, 3 SYRINX, 4 GEARS, 5 PRESS, 6 STEAM, 7 BRAKE, 8 SWARM,
-// 9 SCRAPE, 10 ICE, 11 WHISTLER, 12 BODY, 13 SEA, 14 HELICOPTER, 15 SHOT, 16 CLAPS, 17 TELEPHONE, 18 FRET, 19 BREATH, 20 SWELL
+// 9 SCRAPE, 10 ICE, 11 WHISTLER, 12 BODY, 13 SEA, 14 HELICOPTER, 15 SHOT, 16 CLAPS, 17 TELEPHONE, 18 FRET, 19 BREATH, 20 SWELL,
+// 21 TUTTI
 const Model WILD_MODELS[] = { WILD_SHOUT, WILD_CROWD, WILD_ANSWER, WILD_SYRINX, WILD_GEARS, WILD_PRESS, WILD_STEAM, WILD_BRAKE,
     WILD_SWARM, WILD_SCRAPE, WILD_ICE, WILD_WHISTLER, WILD_BODY, WILD_SEA, WILD_HELICOPTER, WILD_SHOT, WILD_CLAPS, WILD_TELEPHONE,
-    WILD_FRET, WILD_BREATH, WILD_SWELL };
+    WILD_FRET, WILD_BREATH, WILD_SWELL, WILD_TUTTI };
 const Field WILD_FIELDS[] = {
     { "pos", "EFFORT", "From a murmur to a yell: brighter, tighter, the jaw wider", 0x7 },
     { "posY", "SIZE", "The throat: a giant, a man, a woman, a child", 0x7 },
@@ -381,10 +382,11 @@ const Field WILD_FIELDS[] = {
     { "posZ", "FAR", "How far away it is", 0xA000 },
     { "pos", "KEEN", "Polite to delighted: how fast, and how soon they all join in", 0x10000 },
     { "posY", "SOFT", "Bare hands to gloves", 0x10000 },
-    { "dens", "PEOPLE", "One person to nine hundred. Lower keys have more", 0x10000 },
+    { "dens", "PEOPLE", "One person to twelve hundred. Lower keys have more", 0x10000 },
     { "snap", "TOGETHER", "Each at their own pace, or all on the beat", 0x10000 },
     { "damp", "HALL", "The room they are in", 0x10000 },
     { "sub", "WHISTLES", "Someone whistles through their fingers", 0x10000 },
+    { "cons", "WHOOPS", "Someone calls out, now and then", 0x10000 },
     { "pos", "HARD", "How hard the clapper is thrown", 0x20000 },
     { "posY", "APART", "The second bell over the first: nearly the same, to an octave", 0x20000 },
     { "posZ", "LOOSE", "The receiver rattles on its hook", 0x20000 },
@@ -413,6 +415,13 @@ const Field WILD_FIELDS[] = {
     { "dens", "LANDS", "Beats until it arrives: 0 1/2 1 1.5 2 3 4 6 8", 0x100000 },
     { "damp", "AFTER", "It stops dead at 0, then rings on as a struck one", 0x100000 },
     { "breath", "WASH", "The hiss of the bronze against its notes", 0x100000 },
+    { "pos", "FORCE", "Together, or thrown: the brass and drums come forward and it opens", 0x200000 },
+    { "posY", "SEATS", "Strings and winds alone, everybody, brass alone", 0x200000 },
+    { "posZ", "GRIT", "The converter: twelve bits down to five, and slower", 0x200000 },
+    { "cons", "CHORD", "Octaves, a fifth, major, minor, a fourth, diminished, two fourths", 0x200000 },
+    { "dens", "WEIGHT", "Basses, tuba, kettledrums and the big drum under it", 0x200000 },
+    { "damp", "LENGTH", "A stab to the whole hall. High keys are shorter", 0x200000 },
+    { "breath", "AIR", "The cymbal over it", 0x200000 },
 };
 
 template <class T, size_t N> constexpr int count(const T (&)[N]) { return int(N); }
