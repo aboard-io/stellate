@@ -21,14 +21,14 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14, {at: 15, chance: 35}],
     open_hat: [],
     then: [{kick: [{at: 0, hard: true}, 3, 8, 10]}],
-    kit: "Boom kit, sampled", level: 1, reverb: 8, effect: {type: "warm", amount: 40, mix: 60},
+    kit: "Boom kit, sampled", level: -8, reverb: 8, effect: {type: "warm", amount: 40, mix: 60},
   },
   bass: {sound: "Finger bass, model", player: "LIVE BASS", level: 1},
   chords: {
     sound: "Tonewheel organ, model", player: "ORGAN", level: 12, pan: -12, reverb: 22,
     moves: none,
   },
-  lead: {level: 6, reverb: 10},
+  lead: {level: 2, reverb: 10},
   bassline: {style: "busy soul"},
   comping: {style: "gospel"},
   melody: {rests: 28, repeats: 50},
@@ -38,7 +38,7 @@ let genre = {
   },
   counter: {
     sound: "Electric guitar, model", plays: "answers", player: "LEAD GUITAR", octave: 1,
-    level: 18,
+    level: 4,
   },
   voice: {sound: "Tenor duet, sung", plays: "refrain", player: "HOOK", level: 0},
 }

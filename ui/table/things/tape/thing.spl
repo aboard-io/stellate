@@ -5,6 +5,7 @@ thing tape v1
   native tape
   stands 11 15 7
   weighs 1500
+  solid box 0 0 0 10.9 14.1 7.9
   price 3
   only one
   in "Onto the tape"

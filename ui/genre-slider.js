@@ -319,7 +319,7 @@ function makeTarget(deps, spec, seed = 1) {
   // Scale & tuning: modal/microtonal secondary wins once weight >= 25% (e.g. Jazz + Dastgah -> SHUR)
   const useBScale = gB && (aMicro === bMicro ? w >= 0.5 : bMicro ? w >= 0.25 : w > 0.75);
   const scale = useBScale ? scaleB : scaleA;
-  const tuning = clone((useBScale ? gB : gA).tuning || null);
+  const tuning = clone((useBScale ? gB : gA).tuning || root.S88Scales?.tuning(scale) || null);
 
   // Tempo (log-BPM) & swing
   const bpmA = refA.bpm || gA.bpm || 120;

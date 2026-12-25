@@ -19,6 +19,7 @@ let genre = {
     open_hat: [{at: 14, chance: 30}],
     then: [{kick: [0, 7, 10, {at: 13, chance: 40}], snare: [{at: 4, hard: true}, {at: 9, chance: 50}, {at: 12, hard: true}]}],
     kit: "Jazz kit, sampled", reverb: 6, effect: {type: "warm", amount: 50, mix: 90},
+    level: -9,
   },
   bass: {
     sound: "Upright bass, model", player: "UPRIGHT", level: -3,

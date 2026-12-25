@@ -26,7 +26,7 @@ let genre = {
     player: "TANPURA 2", plays: "chords", octave: 0, level: 0, pan: 0, reverb: 0,
   },
   lead: {
-    sound: "Cantor, sung", player: "SINGER", sings: "DHRUPAD", level: 11, pan: 2, reverb: 40,
+    sound: "Cantor, sung", player: "SINGER", sings: "DHRUPAD", level: 4, pan: 2, reverb: 40,
   },
   bassline: {notes: [4, 4], rhythms: [[0, 10, 14, 20]]},
   melody: {

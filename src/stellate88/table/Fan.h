@@ -76,7 +76,7 @@ public:
         const float broad = REACH + 0.14f * ahead, off = (side * side + up * up) / (broad * broad);
         if (off > 4) return {};
         const float u = WIND * b.rev * REACH / broad * s88m::exp(-off);
-        const float eddy = w.drift(11, w.now * double(w.dt) * 0.2 * u / 8 + ahead * 0.02);
+        const float eddy = w.drift(11, double(w.now) * double(w.dt) * 0.2 * u / 8 + ahead * 0.02);
         return { u * (c - 0.3f * eddy * s) * (1 + 0.25f * eddy), u * (s + 0.3f * eddy * c) * (1 + 0.25f * eddy), 0.08f * u * eddy };
     }
     void turned(World&, float rev) override { b.belt = std::fabs(rev); }

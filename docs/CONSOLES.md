@@ -7,7 +7,7 @@ On the [DAW page](DAW.md), open **Mix** and choose one on the **Console** card. 
 console's. **What it does** says what happens to each part and why. **No console** puts back what was there. Anything you
 changed since stays.
 
-There are 28, and every one of the 516 genres has one. A new song starts through its genre's console.
+There are 28, and every one of the 540 genres has one. A new song starts through its genre's console.
 
 | Console | Place and time | What you hear | Basis |
 |---|---|---|---|

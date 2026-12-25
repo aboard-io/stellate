@@ -32,6 +32,9 @@ try {
     await p.page.emulateMedia({ reducedMotion: 'reduce' }); await p.waitForTimeout(700); { const l = await watch(p, m, 1500); assert.equal(kinds(l.map(x => x.phase)), 1, 'nothing goes round'); assert(l.at(-1).loud > 0.05, 'and the reading is right'); } await p.page.emulateMedia({ reducedMotion: 'no-preference' });
     await p.getByText('Stop drone').click(); await p.waitForTimeout(1200); await rests(p, pic, 'the machine, stopped'); assert((await p.evaluate(m)).high.every(v => v === 0));
     await p.getByRole('radio', { name: 'Panel', exact: true }).click(); await p.waitForTimeout(800); await rests(p, () => [...document.querySelectorAll('.dl canvas')].map(c => { try { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i]) | 0; return h; } catch { return 0; } }), 'the panel, stopped');
+    // and nothing is drawn: a stopped drone costs no picture, as a panel and as a machine, until something is changed
+    const drawn = ms => p.evaluate(async ms => { const C = CanvasRenderingContext2D.prototype, keep = C.fillRect, set = C.setTransform; let n = 0; C.fillRect = function (...a) { ++n; return keep.apply(this, a); }; C.setTransform = function (...a) { ++n; return set.apply(this, a); }; await new Promise(r => setTimeout(r, ms)); C.fillRect = keep; C.setTransform = set; return n; }, ms);
+    for (const view of ['Panel', 'Machine']) { await p.getByRole('radio', { name: view, exact: true }).click(); await p.waitForTimeout(2500); assert.equal(await drawn(1000), 0, view + ', stopped, draws nothing'); const n = drawn(1000); await set(p, 'drone', 'space', view === 'Panel' ? 77 : 23); assert(await n > 0, view + ' shows a change'); }
     await p.page.close();
   });
   await part('quintet', async () => {
@@ -61,7 +64,11 @@ try {
     await p.locator('.paper-bar [data-wd-btn=power]').click(); await p.waitForFunction(() => window.S88WestDistributor.runtime.rt.vu === 0, null, { timeout: 20000 }); const off = await rests(p, look, 'the Distributor, switched off'); assert(off.vu < 1e-6 && [...off.volts, ...off.lpg, ...off.out].every(v => v === 0)); await p.page.close();
   });
   await part('book', async () => {
-    const p = await room(await context(), 'lab:synthbook', { errors }); await p.waitForSelector('.paper'); const go = async id => { if (await p.locator('[data-sb-select]').count()) await p.locator('[data-sb-select]').selectOption(id); else await p.locator(`.sb-toc-item[data-sb-goto=${id}]`).click(); await p.waitForSelector('.paper'); await p.waitForTimeout(400); };
+    const p = await room(await context(), 'lab:synthbook', { errors }); await p.waitForSelector('.bk-card');
+    const go = async id => { // (a record of the book, and the synthesizer itself under it)
+      await p.evaluate(id => window.S88C.exec('synthbook.record', { value: 'page:' + id, stay: true }), id);
+      await p.locator('.bk-sketch').click(); await p.waitForSelector('.paper'); await p.waitForTimeout(400);
+    };
     await go('theremin'); const look = () => { const r = window.S88Synthbook.runtime, n = document.querySelector('[data-sb-plot="vu"]'), s = document.querySelector('[data-sb-plot="scope"]'); return { vu: +r.vu.toFixed(2), x: n && (+n.getAttribute('x2')).toFixed(1), d: s && s.getAttribute('d') }; };
     assert.equal((await still(p, look, 'the page, off')).vu, 0); { const k = await p.locator('[data-sb-knob]').first().boundingBox(); await p.mouse.move(k.x + k.width / 2, k.y + k.height / 2); await p.mouse.down(); await p.mouse.move(k.x + k.width / 2, k.y - 10, { steps: 4 }); assert.equal((await p.evaluate(look)).vu, 0, 'a knob turned in silence moves no needle'); await p.mouse.up(); }
     await p.locator('[data-sb-act=power]').click(); await p.waitForFunction(() => window.S88RackPlayer.of('synthbook').step > 1, null, { timeout: 60000 }); const on = await watch(p, look, 3000); assert(kinds(on.map(x => x.vu)) > 3 && kinds(on.map(x => x.d)) > 5, 'needle and scope move: ' + on.map(x => x.vu)); await keep(p, '.paper', 'synthbook');

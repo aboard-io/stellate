@@ -263,6 +263,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Chord](../song-format.md#chord), The song format
 - [CHORD](ref-mangles.md#chord), Mangles
 - [Chord and progression commands](cmd-chord.md)
+- [Chord lesson commands](cmd-changes.md)
 - [Chord qualities](../spl-notation.md#chord-qualities), Notation in strings
 - [Chord qualities](ref-chords.md)
 - [Chord sequence](../song-format.md#chord-sequence), The song format
@@ -499,6 +500,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [FOR X IN XS](../spl-errors.md#for-x-in-xs), Error messages
 - [FOR X IN XS, OR FOR X IN XS AS I](../spl-errors.md#for-x-in-xs-or-for-x-in-xs-as-i), Error messages
 - [Fork](../studios.md#fork), Studios and rooms
+- [Form](../theory.md#form), Music of the world
+- [Form and colour lesson commands](cmd-colour.md)
 - [FORMANT](ref-inserts.md#formant), Insert effects
 - [FORMANT](ref-operators.md#formant), Operators
 - [FORMAT WANTS A STRING AND A MAP](../spl-errors.md#format-wants-a-string-and-a-map), Error messages
@@ -561,6 +564,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [HARMONIZER](ref-inserts.md#harmonizer), Insert effects
 - [Harmony](../spl-cookbook.md#harmony), Recipes
 - [HARMONY](ref-mangles.md#harmony), Mangles
+- [Harmony and voices](../theory.md#harmony-and-voices), Music of the world
 - [Hats that are not all alike](../spl-cookbook.md#hats-that-are-not-all-alike), Recipes
 - [Hear two of the ideas](../lessons.md#hear-two-of-the-ideas), Lessons and listening
 - [Hearing a rhythm or a scale](../theory.md#hearing-a-rhythm-or-a-scale), Music of the world
@@ -736,6 +740,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Master strip](../song-format.md#master-strip), The song format
 - [Measure loudness](../reference.md#measure-loudness), Finish the mix
 - [Measuring which distances fit](../scores.md#measuring-which-distances-fit), Taking scores apart
+- [Melody](../theory.md#melody), Music of the world
 - [Melody lesson commands](cmd-line.md)
 - [Memory and the budget](../memory.md)
 - [Memory for recordings](../memory.md#memory-for-recordings), Memory and the budget
@@ -929,6 +934,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [PING-PONG](ref-inserts.md#ping-pong), Insert effects
 - [PING-PONG II](ref-inserts.md#ping-pong-ii), Insert effects
 - [Pitch and harmony](../effects-rack.md#pitch-and-harmony), The effects rack
+- [Pitch and tuning](../theory.md#pitch-and-tuning), Music of the world
 - [Pitch fix](../pitch-fix.md)
 - [PITCH FIX](ref-inserts.md#pitch-fix), Insert effects
 - [Pitch lesson commands](cmd-tune.md)
@@ -1030,6 +1036,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [ROTARY](ref-effects.md#rotary), Send effects
 - [ROTARY](ref-inserts.md#rotary), Insert effects
 - [Route](../song-format.md#route), The song format
+- [Rules and chance](../theory.md#rules-and-chance), Music of the world
 - [Run twice without doubling](../spl-cookbook.md#run-twice-without-doubling), Recipes
 - [Running a cell](../documents.md#running-a-cell), How these documents work
 - [Running a command](../repl.md#running-a-command), The command line
@@ -1119,7 +1126,9 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [SORT WANTS A LIST](../spl-errors.md#sort-wants-a-list), Error messages
 - [Sound](ref-controls.md#sound), Controls
 - [Sound](ref-repl.md#sound), REPL commands
+- [Sound and hearing](../theory.md#sound-and-hearing), Music of the world
 - [Sound and mix](../spl-cookbook.md#sound-and-mix), Recipes
+- [Sound colour](../theory.md#sound-colour), Music of the world
 - [Sound commands](cmd-sound.md)
 - [Sound lesson commands](cmd-hear.md)
 - [Sound program nodes](words-dsp.md)
@@ -1195,6 +1204,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Table commands](cmd-tabletop.md)
 - [Tables](../spl-tests.md#tables), Tests
 - [Tags](../libraries.md#tags), Writing a library
+- [Taking a lesson of another kind](../theory.md#taking-a-lesson-of-another-kind), Music of the world
 - [Taking a rhythm lesson](../theory.md#taking-a-rhythm-lesson), Music of the world
 - [Taking scores apart](../scores.md)
 - [TANK](ref-inserts.md#tank), Insert effects
@@ -1608,6 +1618,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Words](../video.md#words), Video
 - [Words and notes in a script](../voices.md#words-and-notes-in-a-script), Voices and lyrics
 - [Words and pictures](../spl-cookbook.md#words-and-pictures), Recipes
+- [Words and singing](../theory.md#words-and-singing), Music of the world
 - [Words for people](../libraries.md#words-for-people), Writing a library
 - [Words for people](../spl-style.md#words-for-people), Script style
 - [Words in a mangle block](words-mangle.md)
@@ -1634,6 +1645,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Writing against a clave or a bell](../theory.md#writing-against-a-clave-or-a-bell), Music of the world
 - [Writing chords](../first-song.md#writing-chords), A first song
 - [Writing four voices](../chords.md#writing-four-voices), Chords and voices
+- [Writing music down](../theory.md#writing-music-down), Music of the world
 - [Writing notes](../repl.md#writing-notes), The command line
 - [Writing notes as text](../notes.md#writing-notes-as-text), Notes and the note editor
 - [Writing one part again](../genres.md#writing-one-part-again), Genres and the composer

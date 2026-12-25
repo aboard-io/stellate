@@ -82,5 +82,4 @@ let reading = {
   articles: ["UK garage", "2-step garage"],
   sure: "well",
   own: ["MJ Cole, Wookie, Craig David and the records to hear"],
-  cannot: ["The voice cannot be cut up into syllables and replayed"],
 }

@@ -106,6 +106,11 @@ public:
     // feedback, drive, space, level, pitch. Each is added to what the page has)
     void process(const Spec& s, const float* knobs, float* L, float* R, int n, const Clock& clk, const FxCtx& c);
     void report(Report& r) const;
+    // for a lamp that is watched (Taps.h, TAP_DRONE). look: measure the bands from now on, or do not. watched: where each LFO is in
+    // its cycle for each voice, and the peak through each band since the last time, which begins again. False while it is silent
+    static constexpr int WATCHED = LFOS * VOICES + BANDS;
+    void look(bool on) const;
+    bool watched(float* out) const;
     void reset();
 private:
     struct State;

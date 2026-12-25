@@ -8,7 +8,7 @@ let genre = {
   key: ["C", "F", "G"],
   harmony: {chorus: [[1, 4, 1, 5], [1, 1, 5, 5]], bridge: [4, 1, 5, 1], lean: true},
   form: {
-    sections: [{role: "intro", name: "Banjo", bars: 4, with: ["chords", "bass"]}, {role: "head", name: "Tune", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "head", name: "Tune, two horns", bars: 16}, {role: "solo", name: "Banjo", bars: 8}, {role: "solo", name: "Saxophone", bars: 16}, {role: "head", name: "Tune, two horns", bars: 16}, {role: "tag", name: "Last time", bars: 4}],
+    sections: [{role: "intro", name: "Banjo", bars: 4, with: ["chords", "bass"]}, {role: "head", name: "Tune", bars: 16, with: ["drums", "bass", "chords", "lead"]}, {role: "head", name: "Tune, two horns", bars: 16}, {role: "solo", name: "Banjo", bars: 8}, {role: "solo", name: "Saxophone", bars: 16}, {role: "head", name: "Tune, two horns", bars: 16}, {role: "tag", name: "Last time", bars: 4}],
   },
   dials: {
     graces: none, slides: 15, bends: 12, varies: none, walking: 10, comping: none, lilt: 10,
@@ -20,7 +20,7 @@ let genre = {
     hat: [0, 4, 6, 8, 12, 14],
     open_hat: [],
     rim: [{at: 3, chance: 40}],
-    steady: false, kit: "Jazz kit, model", level: 39, dark: 0, reverb: 16,
+    steady: false, kit: "Jazz kit, model", level: 12, dark: 0, reverb: 16,
   },
   bass: {
     sound: "Upright bass, model", player: "STRING BASS", level: -7, reverb: 0,
@@ -39,7 +39,7 @@ let genre = {
     range: [-2, 8], repeats: 32,
   },
   voice: {
-    sound: "Tenor sax, model", plays: "thirds", player: "TENOR SAX", level: -24,
+    sound: "Tenor sax, model", plays: "thirds", player: "TENOR SAX", level: -12,
   },
   style: {glue: 3},
 }

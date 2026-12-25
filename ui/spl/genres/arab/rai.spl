@@ -12,7 +12,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "verse", name: "Istikhbar", bars: 8, with: ["chords", "lead", "voice"], tempo: [72, 78]}, {role: "intro", name: "Band", bars: 4}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "voice"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "solo", name: "Synth, trumpet", bars: 8}, {role: "verse", name: "Verse", bars: 16}, {role: "chorus", name: "Refrain", bars: 16}, {role: "break", name: "Derbouka", bars: 4, with: ["drums", "percussion"]}, {role: "chorus", name: "Refrain", bars: 16}, {role: "outro", name: "Fade", bars: 4}],
+    sections: [{role: "verse", name: "Istikhbar", bars: 8, with: ["chords", "lead", "voice"], tempo: [72, 78]}, {role: "intro", name: "Band", bars: 4}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "voice"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "solo", name: "Synth, trumpet", bars: 8}, {role: "verse", name: "Verse", bars: 16}, {role: "chorus", name: "Refrain", bars: 16}, {role: "break", name: "Derbouka", bars: 4, with: ["drums", "percussion"]}, {role: "chorus", name: "Refrain", bars: 16}, {role: "outro", name: "Fade", bars: 4}],
   },
   dials: {trills: 10, melisma: 18, slides: 20, claps: 0, cross: 0},
   drums: {

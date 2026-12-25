@@ -20,7 +20,7 @@ let genre = {
     clap: [0, 3, 6, 9],
     rim: [2, {at: 5, chance: 70}, 8, {at: 11, chance: 70}],
     always: {clap: [0, 3, 6, 9]},
-    steady: true, cycle: true, kit: "Hand drum kit, model", level: 29, reverb: 26,
+    steady: true, cycle: true, kit: "Hand drum kit, model", level: 12, reverb: 26,
   },
   beat: {style: "sparse"},
   bass: {
@@ -34,7 +34,7 @@ let genre = {
     plays: "line", level: 7, pan: -22, reverb: 38,
   },
   lead: {
-    sound: "Soprano, sung", player: "YODEL", sings: "SACRED HARP", level: 12, pan: 18,
+    sound: "Soprano, sung", player: "YODEL", sings: "SACRED HARP", level: 4, pan: 18,
     reverb: 36,
   },
   melody: {style: "forest voices"},

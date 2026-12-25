@@ -285,7 +285,7 @@ async function main() {
   assert.deepEqual(writtenNotes(dressed), writtenNotes(routed));
   const mixOnly = isolated({ formMix: 100 });
   assert.deepEqual(writtenNotes(mixOnly), writtenNotes(routed));
-  const voices = band.build(null, { genre: 'DASTGAH', seed: 3 });
+  const voices = band.build(null, { genre: 'JIAHU', seed: 3 });   // (flutes alone: no bass)
   const withoutBass = GS.slide(voices, jazz, { layers: { bass: 100 } });
   assert.deepEqual(writtenNotes(withoutBass.song), writtenNotes(voices));
   for (const [id, role] of [['drums', 0], ['bass', 1], ['harmony', 2], ['ornament', 3]]) {

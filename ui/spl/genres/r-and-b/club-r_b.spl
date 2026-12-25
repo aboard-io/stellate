@@ -42,7 +42,7 @@ let genre = {
   percussion: {
     sound: "Hand drum kit, model",
     steps: {tom: [{at: 3, hard: true}, 6, 11], snare: [{at: 14, hard: true}, {at: 15, chance: 60}], rim: [{at: 7, chance: 60}]},
-    player: "TABLA PART", level: -12,
+    player: "TABLA PART", level: -7,
   },
   counter: {
     sound: "Pizzicato, sampled", plays: "answers",

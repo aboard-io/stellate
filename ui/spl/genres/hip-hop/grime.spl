@@ -21,7 +21,7 @@ let genre = {
   },
   beat: {style: "broken machine"},
   bass: {
-    sound: "Square bass", player: "SQUARE BASS", slides: true, level: 2,
+    sound: "Square bass", player: "SQUARE BASS", slides: true, level: -5,
     effect: {type: "warm", amount: 55, mix: 90},
   },
   chords: {

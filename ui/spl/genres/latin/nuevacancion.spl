@@ -35,7 +35,7 @@ let genre = {
   beat: none,
   bass: {sound: "Upright bass, model", player: "UPRIGHT BASS", level: 1, reverb: 6},
   chords: {
-    sound: "Nylon guitar, model", player: "GUITAR", amp: "nylon", level: 9, pan: -10, reverb: 12,
+    sound: "Nylon guitar, model", player: "GUITAR", amp: "nylon", level: 4, pan: -10, reverb: 12,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "vary", sings: "FOLK", level: 3,

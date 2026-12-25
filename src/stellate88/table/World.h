@@ -84,17 +84,17 @@ public:
 
     // ---- wood: a blow on the table where the thing stands. The rest feel it, later and less the farther off they are,
     //      and each time it is passed on it is halved. Three times is the end of it
-    void knock(float how, int deep = 0) { knockAt(me().x, me().y, how, self, deep); }
-    void knockAt(float x, float y, float how, int from, int deep = 0) {
-        how = std::min(how, 1.f) * (1 - cloth) * (deep ? 0.5f : 1.f);
-        if (deep >= 3 || how < 0.004f) return;
+    void knock(float how, int passed = 0) { knockAt(me().x, me().y, how, self, passed); }
+    void knockAt(float x, float y, float how, int from, int passed = 0) {
+        how = std::min(how, 1.f) * (1 - cloth) * (passed ? 0.5f : 1.f);
+        if (passed >= 3 || how < 0.004f) return;
         thump += how;
         for (int i = 0; i < things; ++i) {
             if (i == from || !thing[i]) continue;
             const float d = std::sqrt((put[i].x - x) * (put[i].x - x) + (put[i].y - y) * (put[i].y - y));
             const float felt = how * s88m::exp(-d / 70);
             if (felt < 0.004f || nKnocks >= MOST_KNOCKS) continue;
-            knocks[nKnocks++] = { 1 + int(d / 60000 / dt), i, felt, deep + 1 }; // (600 m a second)
+            knocks[nKnocks++] = { 1 + int(d / 60000 / dt), i, felt, passed + 1 }; // (600 m a second)
         }
     }
     int deep = 0;                        // how often the knock now being told of was passed on: knock(how, w.deep)

@@ -11,7 +11,7 @@ let genre = {
   },
   form: {
     even: false,
-    sections: [{role: "verse", name: "The question", bars: 4, with: ["bass", "lead"], tempo: 66}, {role: "verse", name: "Awakening", bars: 8, with: ["bass", "chords", "lead", "voice"], tempo: [80, 92]}, {role: "chorus", name: "Love", bars: 8, with: ["bass", "chords", "lead", "counter", "rhythm"], tempo: 84}, {role: "bridge", name: "Storm", bars: 16, tempo: [112, 132], with: ["bass", "chords", "lead", "percussion", "texture", "voice"]}, {role: "verse", name: "Calm", bars: 8, tempo: 76, with: ["chords", "lead", "rhythm", "voice"]}, {role: "chorus", name: "Triumph", bars: 12, tempo: [104, 88]}],
+    sections: [{role: "verse", name: "The question", bars: 4, with: ["bass", "lead"], tempo: 66, line: [[0, -3, 4], [4, 1, 8], [12, 2, 2], [14, 3, 2], [16, 5, 14], [32, -3, 4], [36, 1, 8], [44, 2, 2], [46, 4, 2], [48, 6, 14]]}, {role: "verse", name: "Awakening", bars: 8, with: ["bass", "chords", "lead", "voice"], tempo: [80, 92]}, {role: "chorus", name: "Love", bars: 8, with: ["bass", "chords", "lead", "counter", "rhythm"], tempo: 84}, {role: "bridge", name: "Storm", bars: 16, tempo: [112, 132], with: ["bass", "chords", "lead", "percussion", "texture", "voice"]}, {role: "verse", name: "Calm", bars: 8, tempo: 76, with: ["chords", "lead", "rhythm", "voice"]}, {role: "chorus", name: "Triumph", bars: 12, tempo: [104, 88], line: [[0, -3, 8], [8, 1, 16], [24, 2, 4], [28, 3, 4], [32, 5, 30], [64, -3, 8], [72, 1, 16], [88, 2, 4], [92, 4, 4], [96, 6, 30], [128, 5, 8], [136, 8, 16], [152, 7, 4], [156, 6, 4], [160, 5, 16], [176, 8, 16]]}],
   },
   dials: {
     trills: none, runs: 10, varies: 45, imitation: none, rubato: 30, hurries: 10, slows: none,
@@ -39,14 +39,14 @@ let genre = {
   percussion: {
     sound: "Orchestral kit, sampled",
     steps: {tom: [{at: 0, hard: true}, 2, 4, 6, 8, 16, {at: 32, hard: true}, 34, 36, 38, 40, 48], open_hat: [0]},
-    bars: 4, player: "TIMPANI", level: 12,
+    bars: 4, player: "TIMPANI", level: 7,
   },
   rhythm: {sound: "Harp, model", plays: "arpeggio", player: "HARP", level: -7},
   texture: {
     sound: "Brass section, model", plays: "held", player: "BRASS", level: -3,
   },
   counter: {
-    sound: "Cello, model", plays: "counter", player: "CELLOS", octave: -1, level: 6,
+    sound: "Cello, model", plays: "counter", player: "CELLOS", octave: -1, level: 4,
   },
   voice: {
     sound: "Clarinet, model", plays: "answers", player: "CLARINET", level: 4,
@@ -87,5 +87,4 @@ let reading = {
   articles: ["Symphonic poem", "Thematic transformation"],
   sure: "well",
   own: ["The order of moods in this one is ours"],
-  cannot: ["The motif keeps its notes but cannot be stretched to double length"],
 }

@@ -23,15 +23,15 @@ let genre = {
     hat: [{at: 2, chance: 50}, {at: 6, chance: 50}, {at: 14, chance: 40}],
     rim: [4, {at: 7, chance: 50}, {at: 12, chance: 50}],
     then: [{kick: [0, {at: 6, chance: 50}], rim: [4, {at: 11, chance: 50}, 12]}],
-    kit: "Twelve-bit kit, sampled", level: -10, dark: 1, reverb: 6,
+    kit: "Twelve-bit kit, sampled", level: 0, dark: 1, reverb: 6,
   },
   beat: {style: "funk"},
-  bass: {sound: "Slap bass, sampled", player: "SLAP BASS", level: -13, reverb: 5},
+  bass: {sound: "Slap bass, sampled", player: "SLAP BASS", level: -9, reverb: 5},
   chords: {
     sound: "Synth brass, sampled", player: "BRASS KEYS", level: -1, pan: -14, reverb: 12,
   },
   lead: {
-    sound: "Slap bass, sampled", player: "HIGH BASS", sings: none, octave: 1, level: 25,
+    sound: "Slap bass, sampled", player: "HIGH BASS", sings: none, octave: 1, level: 4,
     pan: 10, reverb: 10,
   },
   bassline: {style: "slap funk", notes: [6, 11]},
@@ -46,7 +46,7 @@ let genre = {
     level: 4,
   },
   rhythm: {sound: "Tine piano, model", plays: "stabs", player: "KEYS"},
-  counter: {sound: "Marimba, model", plays: "own", player: "POPS", level: 11},
+  counter: {sound: "Marimba, model", plays: "own", player: "POPS", level: 4},
   style: {glue: 4},
 }
 

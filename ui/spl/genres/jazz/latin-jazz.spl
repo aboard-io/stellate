@@ -10,7 +10,7 @@ let genre = {
     bridge: [{chord: 2, as: "m7"}, {chord: 5, as: "7"}, {chord: 1, as: "maj7"}, {chord: 6, as: "7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}, 1, 1],
   },
   form: {
-    sections: [{role: "verse", name: "Congas and bass", bars: 4, with: ["percussion", "bass"]}, {role: "verse", name: "Saxes in", bars: 4, with: ["percussion", "drums", "bass", "counter"]}, {role: "head", name: "Theme", bars: 8}, {role: "head", name: "Theme", bars: 8}, {role: "bridge", name: "Bridge", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm", "texture", "percussion", "drone"]}, {role: "head", name: "Theme", bars: 8}, {role: "solo", name: "Piano", bars: 8, with: ["drums", "percussion", "bass", "chords"]}, {role: "solo", name: "Trumpet", bars: 16, with: ["drums", "percussion", "bass", "chords", "lead"]}, {role: "break", name: "Percussion", bars: 4, with: ["drums", "percussion"]}, {role: "chorus", name: "Mambo", bars: 8}, {role: "chorus", name: "Mambo", bars: 8}, {role: "tag", name: "Congas out", bars: 4, with: ["percussion", "bass", "counter"]}],
+    sections: [{role: "verse", name: "Congas and bass", bars: 4, with: ["percussion", "bass"]}, {role: "verse", name: "Saxes in", bars: 4, with: ["percussion", "drums", "bass", "counter"]}, {role: "head", name: "Theme", bars: 8}, {role: "head", name: "Theme", bars: 8}, {role: "bridge", name: "Bridge", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "percussion"], comping: "jazz comping", bassline: "walk", groove: {bell: [0, 4, 6, 8, 12, 14], hat: [4, 12], kick: [{at: 0, chance: 40}], snare: [{at: 10, chance: 30}]}}, {role: "head", name: "Theme", bars: 8}, {role: "solo", name: "Piano", bars: 8, with: ["drums", "percussion", "bass", "chords"]}, {role: "solo", name: "Trumpet", bars: 16, with: ["drums", "percussion", "bass", "chords", "lead"]}, {role: "break", name: "Percussion", bars: 4, with: ["drums", "percussion"]}, {role: "chorus", name: "Mambo", bars: 8}, {role: "chorus", name: "Mambo", bars: 8}, {role: "tag", name: "Congas out", bars: 4, with: ["percussion", "bass", "counter"]}],
   },
   timeline: {steps: [2, 4, 8, 11, 14], follow: 35},
   dials: {
@@ -29,9 +29,7 @@ let genre = {
   chords: {
     sound: "Grand piano, model", player: "PIANO", level: 2, pan: -8, reverb: 24,
   },
-  lead: {
-    sound: "Trumpet, model", player: "TRUMPET", level: 7, pan: 4, reverb: 34,
-  },
+  lead: {sound: "Trumpet, model", player: "TRUMPET", pan: 4, reverb: 34},
   bassline: {style: "tumbao"},
   comping: {style: "montuno"},
   melody: {by: {riff: 2, line: 2, song: 1}, offbeat: 70},
@@ -48,7 +46,7 @@ let genre = {
   voice: {
     sound: "Brass section, model",
     line: [[3, 7, 2], [7, 5, 1], [8, 7, 3], [14, 8, 2]],
-    player: "BRASS", level: 7,
+    player: "BRASS", level: 4,
   },
 }
 
@@ -82,5 +80,4 @@ let reading = {
   articles: ["Latin jazz", "Afro-Cuban jazz", "Manteca (song)", "Clave (rhythm)"],
   sure: "well",
   own: ["The tempo is counted at the half note, two to the bar"],
-  cannot: ["The bridge should change to a swing beat, and one song keeps one feel"],
 }

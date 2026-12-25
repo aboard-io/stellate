@@ -52,7 +52,9 @@ for (const c of allCmds) {
     dmaosStats.withGen++;
     try {
       const a = c.gen(ctx, rand);
-      if (a) {
+      // (a command that does not apply now, such as one of a room that is shut, has nothing to name yet)
+      const applies = !c.when || c.when(ctx, a || {});
+      if (a && applies) {
         const errs = C.checkArgs(c.id, a);
         for (const e of errs) dmaosStats.argSchemaErrors.push(`${c.id}: ${e}`);
       }

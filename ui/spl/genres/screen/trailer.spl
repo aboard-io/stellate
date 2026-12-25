@@ -10,7 +10,7 @@ let genre = {
   },
   form: {
     energy: [10, 25, 45, 70, 100, 100, 5],
-    sections: [{role: "verse", name: "Black", bars: 4, with: ["counter", "percussion"]}, {role: "verse", name: "Act one", bars: 8, with: ["counter", "percussion", "drone"]}, {role: "verse", name: "Act two", bars: 8, with: ["chords", "percussion", "bass", "counter"]}, {role: "chorus", name: "Climb", bars: 8, with: ["drums", "chords", "percussion", "bass", "rhythm"]}, {role: "break", name: "Hole", bars: 1, with: ["counter"]}, {role: "chorus", name: "Act three", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "voice", "rhythm"]}, {role: "chorus", name: "Act three", bars: 8, tempo: [100, 104]}, {role: "verse", name: "Title", bars: 4, with: ["counter", "voice"], tempo: 70}],
+    sections: [{role: "verse", name: "Black", bars: 4, with: ["counter", "percussion"]}, {role: "verse", name: "Act one", bars: 8, with: ["counter", "percussion", "drone"]}, {role: "verse", name: "Act two", bars: 8, with: ["chords", "percussion", "bass", "counter"]}, {role: "chorus", name: "Climb", bars: 8, with: ["drums", "chords", "percussion", "bass", "rhythm"], riser: true}, {role: "break", name: "Hole", bars: 1, with: ["counter"]}, {role: "chorus", name: "Act three", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "voice", "rhythm"]}, {role: "chorus", name: "Act three", bars: 8, tempo: [100, 104]}, {role: "verse", name: "Title", bars: 4, with: ["counter", "voice"], tempo: 70}],
   },
   dials: {
     layers: none, stops: 25, octaves: none, fills: 20, hurries: 10, swells: 20, accents: 50,
@@ -44,18 +44,18 @@ let genre = {
   },
   percussion: {
     sound: "World kit, model", plays: "hand drums", steps: {clap: [0, 4, 8, 12]},
-    player: "CLOCK", level: -22,
+    player: "CLOCK", level: -5,
   },
   drone: {
-    sound: "Swelling string drone", plays: "drone", player: "DRONE", level: -26,
+    sound: "Swelling string drone", plays: "drone", player: "DRONE", level: -10,
   },
   rhythm: {
-    sound: "Violin section, model", plays: "running", player: "RISING STRS", level: 10,
+    sound: "Violin section, model", plays: "running", player: "RISING STRS", level: 4,
   },
   texture: {
     sound: "Brass section, model", plays: "stabs",
     line: [[0, 1, 14], [16, 0, 16]],
-    player: "HORN BLAST", octave: -2, level: 6,
+    player: "HORN BLAST", octave: -2, level: 4,
   },
   counter: {
     sound: "Grand piano, model", plays: "own",
@@ -95,5 +95,4 @@ let reading = {
   articles: ["Trailer music", "BRAAAM", "Hans Zimmer"],
   sure: "well",
   own: ["The three acts and the title of Mind Heist"],
-  cannot: ["No riser that lasts as long as the bars before the hole"],
 }

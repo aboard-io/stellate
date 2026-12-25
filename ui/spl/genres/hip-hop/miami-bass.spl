@@ -34,9 +34,9 @@ let genre = {
   melody: {style: "deejay", rests: 36, repeats: 70},
   percussion: {
     sound: "Boom machine kit", steps: {bell: [0, 3, 6, 10, 12], rim: [2, {at: 9, chance: 60}]},
-    player: "COWBELL", level: -10,
+    player: "COWBELL", level: -8,
   },
-  voice: {sound: "Gang hey", plays: "refrain", player: "THE CLUB", level: 16},
+  voice: {sound: "Gang hey", plays: "refrain", player: "THE CLUB", level: 4},
   style: {mix: "HIP HOP"},
 }
 

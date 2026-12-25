@@ -24,8 +24,8 @@ let genre = {
   },
   bass: {level: -6, reverb: 2, effect: {type: "warm", amount: 30, mix: 60}},
   chords: {
-    sound: "Electric guitar, model", amp: "clean", level: 5, dark: 1, pan: -6, reverb: 32,
-    effect: none, grows: {type: "TAPE", low: 5, high: 16},
+    sound: "Electric guitar, model", amp: "clean", dark: 1, pan: -6, reverb: 32, effect: none,
+    grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
     sings: "FOLK", level: -7, echo: 15, reverb: 31, effect: {type: "warm", amount: 45, mix: 60},

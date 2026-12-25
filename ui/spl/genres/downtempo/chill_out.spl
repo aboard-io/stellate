@@ -21,7 +21,7 @@ let genre = {
     hat: [4, 12],
     rim: [{at: 12, chance: 60}],
     then: [{kick: [0]}, {}, {rim: [7, 12]}],
-    with_bass: true, kit: "Rhythm box kit", level: -4, echo: 0, reverb: 40,
+    with_bass: true, kit: "Rhythm box kit", level: 1, echo: 0, reverb: 40,
     effect: {type: "crush", amount: 70, mix: 50},
   },
   beat: {style: "sparse", ghosts: 0},

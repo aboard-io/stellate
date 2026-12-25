@@ -16,7 +16,7 @@ let genre = {
   drums: {
     kick: [0, 8],
     rim: [2, 6, 10, 14],
-    kit: "Brush kit, sampled", level: 0, reverb: 15,
+    kit: "Brush kit, sampled", level: -3, reverb: 15,
   },
   bass: {sound: "Finger bass, model", level: 1},
   chords: {

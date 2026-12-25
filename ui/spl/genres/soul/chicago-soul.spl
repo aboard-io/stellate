@@ -21,18 +21,18 @@ let genre = {
     snare: [],
     rim: [4, 12],
     then: none,
-    kit: "Jazz kit, model", level: 8, reverb: 18,
+    kit: "Jazz kit, model", level: 1, reverb: 18,
   },
   bass: {sound: "Finger bass, model", player: "BASS"},
   chords: {
-    sound: "Electric guitar, model", player: "SOFT GUITAR", amp: "clean", level: 12, pan: -14,
+    sound: "Electric guitar, model", player: "SOFT GUITAR", amp: "clean", level: 9, pan: -14,
     reverb: 24, effect: none,
   },
   lead: {in_thirds: false, sings: "FALSETTO", level: 0},
   comping: {style: "arpeggiator"},
   melody: {held: 70, rests: 36, repeats: 26},
   percussion: {
-    sound: "Hand drum kit, model", plays: "congas", player: "CONGAS", level: -10,
+    sound: "Hand drum kit, model", plays: "congas", player: "CONGAS", level: -7,
   },
   rhythm: {
     sound: "Brass section, model",

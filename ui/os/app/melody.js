@@ -18,7 +18,7 @@ const NUM_MAJ = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'], NUM_MIN = ['i', 'i
 /** the beds: four chords as scale degrees (0 the home chord) */
 const BEDS = [[0, 3, 4, 0], [0, 5, 1, 4], [5, 3, 0, 4]];
 const LO_DP = -3, HI_DP = 8; // (the grid: G3 to D5 in C, a little over an octave and a half)
-const wait = (/** @type {number} */ ms) => new Promise(res => setTimeout(res, ms));
+const wait = (/** @type {number} */ ms) => A.roomWait(ms);
 const step = () => /** @type {any} */ (A.roomStep());
 /** @typedef {{ s: number, n: number, l: number, dp: number }} TuneNote */
 const mel = { heard: 0, at: 0, was: '', sel: -1, rolls: 0, half: 0, demo: 0 };
@@ -245,7 +245,7 @@ A.roomKinds.melody = {
       const minor = what === 'minor' || bedOf().minor;
       if (what === 'minor' && !bedOf().minor) ops.push(...bedOps(bedOf().bed, true));
       const ns = model(n).map(q => ({ s: q.s, n: minor && !bedOf().minor ? pitch(dpOf(q.n, false), true) : q.n, l: q.l }));
-      ops.push(...notesOps(ns)); window.S88Doc.dispatch(ops, { label: 'SHOWN' });
+      ops.push(...notesOps(ns)); A.roomDispatch(ops, { label: 'SHOWN' });
       if (!A.playing()) C.exec('transport.play');
       mel.half = 0; await wait(n > 4 ? 9000 : 6500);
     } finally { mel.demo = 0; }

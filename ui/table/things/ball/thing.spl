@@ -12,6 +12,11 @@ thing ball v1
   native ball
   stands 20 20 40
   weighs 1900
+  solid cylinder 0 0 0 9.5 12.4
+  solid box -13 0 0 7.2 13.2 1.6
+  solid cylinder -13 0 0 0.9 58.5
+  solid cylinder 0 0 12 7.9 45
+  solid box -9.6 1.4 12 9 5.8 46
   price 0.6
   control BAT "Bat" exp 0.2 40 "cm" "How high the bat is over the ball. A quarter nearer and the ball strikes nearly twice as often."
   control PUSH "Push" linear 0 100 "%" "How hard the drum throws the ball back. With none it runs down and lies still."

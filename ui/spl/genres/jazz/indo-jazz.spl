@@ -28,7 +28,7 @@ let genre = {
   beat: {style: "cycle"},
   bass: {level: 2},
   chords: {
-    sound: "Sitar, model", player: "SITAR", plays: "line", level: 20, pan: -18, reverb: 24,
+    sound: "Sitar, model", player: "SITAR", plays: "line", level: -10, pan: -18, reverb: 24,
     effect: none,
   },
   lead: {

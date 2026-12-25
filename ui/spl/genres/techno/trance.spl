@@ -9,7 +9,7 @@ let genre = {
   },
   form: {
     even: false,
-    sections: [{role: "verse", name: "Kick in", bars: 8, with: ["drums"]}, {role: "verse", name: "Bass", bars: 8, with: ["drums", "bass"]}, {role: "verse", name: "Arpeggio", bars: 16, with: ["drums", "bass", "chords"]}, {role: "verse", name: "Melody", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "verse", name: "Breakdown", bars: 8, with: ["chords", "texture"]}, {role: "verse", name: "Tune alone", bars: 8, with: ["chords", "lead", "texture"]}, {role: "build", name: "Snare roll", bars: 8}, {role: "chorus", name: "Return", bars: 16}, {role: "chorus", name: "Higher", bars: 16}, {role: "verse", name: "Out", bars: 8, with: ["drums", "bass"]}, {role: "verse", name: "Kick out", bars: 8, with: ["drums"]}],
+    sections: [{role: "verse", name: "Kick in", bars: 8, with: ["drums"]}, {role: "verse", name: "Bass", bars: 8, with: ["drums", "bass"]}, {role: "verse", name: "Arpeggio", bars: 16, with: ["drums", "bass", "chords"]}, {role: "verse", name: "Melody", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "verse", name: "Breakdown", bars: 8, with: ["chords", "texture"]}, {role: "verse", name: "Tune alone", bars: 8, with: ["chords", "lead", "texture"]}, {role: "build", name: "Snare roll", bars: 8, riser: true, opens: ["chords"]}, {role: "chorus", name: "Return", bars: 16}, {role: "chorus", name: "Higher", bars: 16}, {role: "verse", name: "Out", bars: 8, with: ["drums", "bass"]}, {role: "verse", name: "Kick out", bars: 8, with: ["drums"]}],
   },
   dials: {
     layers: 25, dropouts: none, broken: 30, hat_rolls: none, cross: none, stomp: none,
@@ -29,7 +29,7 @@ let genre = {
   },
   chords: {
     sound: {"Octave echo pluck": 3, "Synth pluck": 3}, player: "ARPEGGIO", plays: "chords",
-    pan: -10, chorus: 20, echo: 45, reverb: 45, effect: none,
+    opens: none, pan: -10, chorus: 20, echo: 45, reverb: 45, effect: none,
   },
   lead: {
     sound: {Supersaw: 4, "Saw lead": 2}, phrases: "long", sings: none, pan: 4, chorus: 30,

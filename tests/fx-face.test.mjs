@@ -86,7 +86,7 @@ ok('a native effect has a file of words, and code in it is refused');
 // All go through the same choices about meters, movement and versions.
 const pitch = E.sheet(NATIVE_FACES['PITCH FIX']);
 const eq = E.sheet(NATIVE_FACES['SURGICAL EQ']);
-assert.equal(eq.params.length, 80);
+assert.equal(eq.params.length, 100);
 assert.equal(eq.presets[3].values[74], 50);
 assert.equal(eq.input.label, 'Hears');
 const precise = F.typed(eq.params[70], '7.325k');
@@ -232,15 +232,15 @@ ok('no partial Live, no simulated Live, clipping reported and no leaked subscrip
 // while modulated parameters still follow the engine meter.
 {
   const p = eq.params.map(q => q.def);
-  const staleRow = [0, 0, 100, ...p, 0, 0, 0, 0, 0, 0, 0, 0];
+  const staleRow = [0, 0, 100, ...p, ...Array(8).fill(0), ...Array(8).fill(-30)];
   p[1] = 75; // user just dragged Band 1 gain to +9 dB
   globalThis.S88.status = { mix: { insertNow: [staleRow] } };
   globalThis.S88Plain = { h: () => ({ append() {} }) };
-  let isMod = false;
+  let isMod = false, cleared = 0;
   const shape = S.SHAPES.surgical({
     id: 'eq', sheet: eq, small: false, place: { t: 0, slot: 0 },
     p: () => p, mix: () => 100, selected: () => 0, other: () => -1,
-    ghost: () => null, modulated: k => isMod && k === 1,
+    cleared: () => cleared, ghost: () => null, modulated: k => isMod && k === 1,
     solo() {}, put() {}, done() {}, value: () => '0'
   });
   const unmod = shape.look(400, 200, 'live');
@@ -248,5 +248,46 @@ ok('no partial Live, no simulated Live, clipping reported and no leaked subscrip
   isMod = true;
   const mod = shape.look(400, 200, 'live');
   assert.ok(mod.html.includes('fs-limit'), 'modulated band must show baseline against engine meter');
+  p[6] = 25;
+  const moving = shape.look(400, 200, 'live');
+  assert.match(moving.html, /class="eq-level" d="M[^ ]+ 164L[^ ]+ 69.3"/);
+  assert.match(moving.html, /class="eq-threshold"/);
+  p[5] = 25;
+  assert.notEqual(shape.look(400, 200, 'live').html, moving.html);
+  assert.doesNotMatch(shape.look(400, 200, '').html, /eq-level/);
+  p[80] = 100;
+  assert.doesNotMatch(shape.look(400, 200, 'live').html, /eq-threshold/);
+  p[90] = 100;
+  const bins = new Float32Array([-20, -40]);
+  const frame = () => {
+    shape.hear('spectrum', { in: bins, out: bins });
+    return shape.look(400, 200, 'live').html;
+  };
+  const peak = html => html.match(/class="eq-peak" d="([^"]+)"/)?.[1];
+  const first = frame();
+  bins.fill(-50);
+  assert.equal(peak(frame()), peak(first));
+  p[89] = 100;
+  const frozen = frame();
+  bins.fill(-10);
+  assert.equal(frame(), frozen);
+  ++cleared;
+  assert(!peak(frame()));
+  p[89] = 0;
+  assert.notEqual(peak(frame()), peak(first));
+  shape.reset();
+  assert(!peak(shape.look(400, 200, '').html));
+  p[80] = p[89] = p[90] = 0;
+  p[6] = 50;
+  p[1] = 55;
+  const paths = new Set();
+  for (const [v, scale] of [[0, 3], [33, 6], [67, 12], [100, 24]]) {
+    p[91] = v;
+    const html = shape.look(400, 200, '').html;
+    assert(html.includes('>' + scale + '</text>') && html.includes('>-' + scale + '</text>'));
+    paths.add(html.match(/class="fs-out" d="([^"]+)"/)[1]);
+  }
+  assert.equal(paths.size, 4);
+  ok('Surgical EQ freezes copied samples, holds output peaks and clears them while frozen');
   ok('Surgical EQ live curve follows local edits immediately and engine meter only when modulated');
 }

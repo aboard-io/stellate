@@ -27,7 +27,7 @@ let genre = {
   drums: {plays: false},
   bass: {sound: "Upright bass, model", player: "GUITARRON", level: 4, reverb: 8},
   chords: {
-    sound: "Ukulele, model", player: "VIHUELA", level: 8, pan: -16, reverb: 14,
+    sound: "Ukulele, model", player: "VIHUELA", level: 4, pan: -16, reverb: 14,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "LATIN", level: 4,
@@ -39,7 +39,7 @@ let genre = {
     style: "ranch song", notes: [2, 5], rhythms: [[0, 4, 8], [0, 8], [0, 6, 8], [0, 2, 4, 8], [4, 6, 8, 10]],
     held: 88, shape: {arch: 2, late: 2}, triplets: none,
   },
-  rhythm: {sound: "Nylon guitar, model", plays: "waltz", player: "GUITAR", level: 8},
+  rhythm: {sound: "Nylon guitar, model", plays: "waltz", player: "GUITAR", level: 4},
   texture: {sound: "String quartet, model", plays: "held", player: "VIOLINS", octave: 1, level: -3},
   counter: {sound: "Trumpet, model", plays: "varied", player: "TRUMPET 1", level: 0},
   voice: {sound: "Trumpet, model", plays: "thirds", player: "TRUMPET 2", level: -2},

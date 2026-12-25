@@ -12,8 +12,8 @@ supported by consumers and tests).
 | `mp4-muxer.js` | `mp4-muxer` `5.2.2` (`build/mp4-muxer.js`) | MIT ([`licenses/mp4-muxer.LICENSE`](licenses/mp4-muxer.LICENSE)) | `Mp4Muxer` | `ui/os/host/encoder.js` |
 | `marked.js` | `marked` `18.4.4` (`lib/marked.umd.js`) | MIT ([`licenses/marked.LICENSE`](licenses/marked.LICENSE)) | `marked` | `ui/chapter.js` (`S88Chapter`) |
 
-One more, a module and not a global, has a folder of its own: [Excalibur](../lib/excalibur/README.md) `1.0.1`, BSD-2-Clause,
-for `ui/stoats-stage.js`.
+Two more, modules and not globals, have folders of their own: [Excalibur](../lib/excalibur/README.md) `1.0.1`, BSD-2-Clause,
+for `ui/stoats-stage.js`, and [Rapier](../lib/rapier/README.md) `0.21.0`, Apache-2.0, for `ui/table/hands.js`.
 
 ## Packaging notes
 

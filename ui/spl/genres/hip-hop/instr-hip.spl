@@ -33,7 +33,7 @@ let genre = {
   },
   lead: {
     sound: {"Cello, model": 3, "Flute, model": 3, "Electric guitar, model": 2},
-    player: "OLD RECORD", phrases: "long", sings: none, level: 9, pan: 14, echo: 30, reverb: 40,
+    player: "OLD RECORD", phrases: "long", sings: none, level: 4, pan: 14, echo: 30, reverb: 40,
     moves: {shape: "vibrato", depth: 2},
   },
   melody: {style: "sampled loop", rests: 36},
@@ -41,7 +41,7 @@ let genre = {
     sound: "Hand drum kit, model", plays: "shaker", player: "SHAKER", level: 10,
   },
   texture: {
-    sound: "Tonewheel organ, model", plays: "held", player: "ORGAN", level: -9,
+    sound: "Tonewheel organ, model", plays: "held", player: "ORGAN", level: -5,
   },
   voice: {
     sound: "Wide choir, sung", plays: "held", player: "CHOIR RECORD", level: -3,

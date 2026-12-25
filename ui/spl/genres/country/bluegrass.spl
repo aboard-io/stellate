@@ -9,7 +9,7 @@ let genre = {
     bridge: [1, 1, 4, 1, 1, 5, 1, 1], settle: false, lean: false,
   },
   form: {
-    sections: [{role: "verse", name: "Banjo kick-off", bars: 8, with: ["bass", "chords", "rhythm", "counter"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm", "percussion", "drone"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "percussion", "drone"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice", "rhythm", "percussion", "drone"]}, {role: "verse", name: "Fiddle break", bars: 8, with: ["bass", "chords", "rhythm", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "percussion", "drone"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice", "rhythm", "percussion", "drone"]}, {role: "solo", name: "Mandolin break", bars: 8, with: ["bass", "chords", "rhythm"]}, {role: "verse", name: "Banjo break", bars: 8, with: ["bass", "chords", "rhythm", "counter"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice", "rhythm", "percussion", "drone"]}, {role: "tag", name: "Tag", bars: 4}],
+    sections: [{role: "verse", name: "Banjo kick-off", bars: 8, with: ["bass", "chords", "rhythm", "counter"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice", "rhythm"]}, {role: "verse", name: "Fiddle break", bars: 8, with: ["bass", "chords", "rhythm", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice", "rhythm"]}, {role: "solo", name: "Mandolin break", bars: 8, with: ["bass", "chords", "rhythm"]}, {role: "verse", name: "Banjo break", bars: 8, with: ["bass", "chords", "rhythm", "counter"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice", "rhythm"]}, {role: "tag", name: "Tag", bars: 4}],
   },
   practice: none,
   dials: {
@@ -33,7 +33,7 @@ let genre = {
   texture: {
     sound: "Violin, model", plays: "unison", player: "FIDDLE", octave: 1, level: 2,
   },
-  counter: {sound: "Banjo, model", plays: "running", player: "BANJO", level: 6},
+  counter: {sound: "Banjo, model", plays: "running", player: "BANJO", level: 4},
   voice: {
     sound: "Tenor duet, sung", plays: "thirds", player: "TENOR", octave: 1, level: -6,
   },

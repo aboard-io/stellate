@@ -3,7 +3,7 @@
 let genre = {
   name: "GEORGIAN", group: "GEORGIAN VOCAL", tags: ["TABLE SONG", "KAKHETI", "THREE VOICES"],
   year: 1966, place: "Kakheti", tempo: [54, 66], key: ["F", "G", "A"], scale: "mixolydian",
-  tune_scale: "mixolydian",
+  tune_scale: [0, 2, 3.5, 5, 7, 9, 10.5],
   harmony: {
     verse: [[{chord: 1, as: "sus4"}, 1, 7, {chord: 1, as: "5"}], [1, {chord: 1, as: "sus4"}, {chord: 7, as: "sus2"}, {chord: 1, as: "5"}]],
     chorus: [4, 7, {chord: 1, as: "sus4"}, {chord: 1, as: "5"}],
@@ -50,7 +50,7 @@ let reading = {
     "Every ending on a unison or a bare fifth",
     "Nobody plays anything",
   ],
-  tempo: [48, 70], meter: ["4/4"], scale: ["mixolydian"], chords: "few",
+  tempo: [48, 70], meter: ["4/4"], scale: [[0, 2, 3.5, 5, 7, 9, 10.5], "mixolydian"], chords: "few",
   has: ["bass choir", "tenor", "singer"], lacks: ["drum kit", "guitar|piano|accordion"],
   rhythm: "Free in the soloists, who wait for one another; still in the basses.",
   melody: "Falls from the fifth or the seventh in small ornaments. The two soloists take turns to move.",
@@ -63,6 +63,6 @@ let reading = {
   when: "Written of since the Middle Ages, sung today; on UNESCO's list since 2001",
   hear: ["Chakrulo, which went into space on Voyager in 1977", "Tsintskaro, Hamlet Gonashvili", "Khasanbegura, for the west"],
   articles: ["Music of Georgia (country)", "Chakrulo"], sure: "well",
-  own: ["The names of the singers and of the songs but Chakrulo"],
-  cannot: ["The neutral thirds and wide seconds of the old singers", "No Georgian words, and no krimanchuli, the yodel"],
+  own: ["How far the neutral third and seventh lie from the keys: half way, which no singer measures", "The names of the singers and of the songs but Chakrulo"],
+  cannot: ["The wide seconds of the old singers: only the third and the seventh are between the keys", "No Georgian words, and no krimanchuli, the yodel"],
 }

@@ -43,7 +43,7 @@ let genre = {
   comping: {style: "piano ballad"},
   melody: {style: "smooth soul", held: 90, rests: 34, chorus: "higher"},
   texture: {
-    sound: "Synth strings, sampled", plays: "held", player: "STRINGS", level: -26,
+    sound: "Synth strings, sampled", plays: "held", player: "STRINGS", level: -14,
   },
   counter: {sound: "Alto sax, model", plays: "answers", player: "SAX", level: 0},
   voice: {

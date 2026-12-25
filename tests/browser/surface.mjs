@@ -160,6 +160,19 @@ try {
   assert.equal(await w.evaluate(() => document.documentElement.scrollWidth), 1280);
   await w.close();
 
+  // ---- Space presses what the keyboard is on, and plays from anywhere else
+  const keyed = await page(1280, 800, '#mix');
+  const plays = () => keyed.evaluate(() => window.S88Surface.page.g.playing());
+  await keyed.locator('.bar .song').focus();
+  await keyed.keyboard.press('Space');
+  assert(await keyed.locator('.pl-pop').isVisible(), 'the menu opened');
+  assert.equal(await plays(), false, 'and nothing plays');
+  await keyed.keyboard.press('Escape');
+  await keyed.evaluate(() => document.activeElement?.blur());
+  await keyed.keyboard.press('Space');
+  await until(keyed, () => window.S88Surface.page.g.playing());
+  await keyed.close();
+
   // ---- the page comes back in the shell it was left in
   const again = await page(1280, 800);
   await again.goto(home('').split('?')[0]);

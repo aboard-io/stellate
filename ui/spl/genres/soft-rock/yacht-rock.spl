@@ -34,12 +34,12 @@ let genre = {
   bassline: {style: "melodic pop"},
   comping: {style: "smooth keys"},
   melody: {style: "city lights", held: 70, rests: 32, leaps: 26, repeats: 28},
-  percussion: {sound: "Hand drum kit, model", plays: "congas", level: -14},
+  percussion: {sound: "Hand drum kit, model", plays: "congas", level: -7},
   rhythm: {
     sound: "Electric guitar, model", plays: "funk", player: "GUITAR", level: -6,
   },
   texture: {
-    sound: "String section, sampled", plays: "held", player: "STRINGS", level: -20,
+    sound: "String section, sampled", plays: "held", player: "STRINGS", level: -16,
   },
   counter: {sound: "Tenor sax, model", plays: "varied", player: "SAX", level: -2},
   voice: {

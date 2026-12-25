@@ -20,6 +20,7 @@ Table: Functions of genres
 | --- | --- |
 | [`genre`](#genre) | Opens a new genre with nothing in the bar of the drummer. |
 | [`idiom`](#idiom) | Takes the habits of the drummer, the singer, the form and the mix from a genre that comes with STELLATE. |
+| [`field`](#field) | Sets any field that a genre's script can have, by its path. |
 | [`tradition`](#tradition) | Names the group of music under which the catalogue lists the genre. |
 | [`tempo`](#tempo) | Sets the tempo and the swing. |
 | [`feel`](#feel) | Sets the swing that the whole band plays. |
@@ -138,6 +139,31 @@ Returns: `none`.
 use "genres"
 genre("MINE", "")
 idiom("HOUSE")
+```
+
+The song does not change.
+
+See also: [`genre`](lib-genres.md#genre), [`design.genre.idiom`](cmd-design-genre.md#design-genre-idiom).
+
+## field
+
+```text
+field(path, value)
+```
+
+Sets any field that a genre's script can have, by its path. With no value, the field goes back to its usual state.
+
+Table: Parameters of field
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `path` |  | The field: the part of the script, a dot, and the name, such as "lead.chop" or "bass.mute". |
+| `value` |  | What to put there: a number, a text, or true and false. |
+
+```spl alone
+use "genres"
+genre("MINE", "")
+field("lead.chop", "often")
 ```
 
 The song does not change.

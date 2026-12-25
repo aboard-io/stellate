@@ -1,0 +1,79 @@
+# CANDOMBE: three sizes of drum walking down a street in Montevideo. The small one never changes, the big one
+# talks underneath, the middle one argues; and all of them know the pattern struck on the wood.
+let genre = {
+  name: "CANDOMBE", group: "AFRO-URUGUAYAN",
+  about: "Listen for the wood first. When the drums come in the pattern goes quiet, and everybody is still playing to it",
+  year: 1956, place: "Montevideo", dated: "common", tempo: [112, 128],
+  feel: {swing: 54, loose: true},
+  key: ["A", "D", "G"], scale: "minor", tune_scale: "minor",
+  theory: {rhythm: "rhythm/uruguay/candombe", player: "percussion"},
+  harmony: {
+    voicing: "triads", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1],
+    bridge: [1, 1, 1, 1],
+  },
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Madera", bars: 4, with: ["percussion"]}, {role: "verse", name: "Drums enter", bars: 8, with: ["drums", "percussion"]}, {role: "verse", name: "Song", bars: 16, with: ["drums", "percussion", "lead"]}, {role: "chorus", name: "Comparsa", bars: 16, with: ["drums", "percussion", "lead", "voice", "counter"]}, {role: "verse", name: "Repique calls", bars: 8, with: ["drums", "percussion"], tempo: [106, 112]}, {role: "verse", name: "Song", bars: 8, with: ["drums", "percussion", "lead"], tempo: 112}, {role: "chorus", name: "Comparsa", bars: 16, with: ["drums", "percussion", "lead", "voice", "counter"], tempo: [112, 120]}, {role: "verse", name: "Madera", bars: 4, with: ["percussion"]}],
+  },
+  turns: [2, 2],
+  timeline: {follow: 60},
+  dials: {slides: 10, varies: 25, busy: 60, hurries: 12, swells: 10, accents: 35},
+  drums: {
+    kick: [0, 8, 12],
+    snare: [{at: 3, chance: 40}, 10, {at: 14, chance: 50}],
+    clap: [1, {at: 2, hard: true}, 3, 5, {at: 6, hard: true}, 7, 9, {at: 10, hard: true}, 11, 13, {at: 14, hard: true}, 15],
+    tom: [{at: 6, hard: true}, {at: 11, hard: true}],
+    then: [{kick: [0, 8], tom: [{at: 6, hard: true}, {at: 10, hard: true}, 14], snare: [4, 7, {at: 12, chance: 60}]}, {}, {kick: [0, 3, 8], tom: [{at: 6, hard: true}, 11, {at: 14, hard: true}], snare: [{at: 4, hard: true}, 5, {at: 7, hard: true}, 10, {at: 12, hard: true}, 13]}],
+    cycle: true, kit: "Hand drum kit, model", level: 6, reverb: 16,
+  },
+  beat: {style: "cycle"},
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "LATIN", level: 3,
+    reverb: 18,
+  },
+  melody: {
+    style: "clave song", by: {answer: 2, song: 1}, notes: [4, 8], rests: 36, shape: "falls",
+  },
+  percussion: {sound: "World kit, model", player: "MADERA", level: 18, pan: 14},
+  counter: {
+    sound: "Alto trio, sung", plays: "refrain", player: "COMPARSA", level: 0,
+  },
+  voice: {
+    sound: "Tenor duet, sung", plays: "refrain", player: "COMPARSA", level: 4,
+  },
+  style: {sound: "latin", mix: "LATIN", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "Three drums, chico, repique and piano, each with its own part",
+    "The clave struck on the wood of the drum",
+    "Drums in procession, many to a part",
+    "Singing in call and answer above them",
+  ],
+  tempo: [100, 140],
+  meter: ["4/4"],
+  scale: ["minor"],
+  chords: "none",
+  has: ["claves", "bongo", "conga", "cajon", "singer"],
+  lacks: ["snare drum", "guitar", "piano", "electric"],
+  rhythm: "The chico is the clock. The piano has the low tune, the repique improvises between them, and the wood gives the clave in its three and two form.",
+  melody: "A street song, short lines falling, and the whole comparsa answering.",
+  harmony: "None on the street: the drums have no chords under them.",
+  instruments: "Tamboriles, barrel drums hung from the shoulder, played with one stick and one hand; voices.",
+  form: "The wood alone, the drums, the song and its answer, and at the end the wood again. It gathers speed.",
+  production: "Out of doors, fifty drums or more, close together.",
+  who: "The drum lines of Cuareim, Ansina and Cordón; Wáshington Ocampo, Perico Gularte",
+  where: "Barrio Sur and Palermo in Montevideo, Uruguay; also Buenos Aires",
+  when: "Since the time of slavery; on the UNESCO list since 2009",
+  from: ["the music of Bantu peoples brought to the River Plate as slaves"],
+  led_to: ["candombe beat", "candombe jazz", "the milonga"],
+  hear: ["Las Llamadas, the parade of February", "A drum line in Barrio Sur, any Sunday"],
+  articles: ["Candombe", "Candombe drums", "Clave (rhythm)"],
+  sure: "fairly",
+  own: [
+    "The strokes of chico, piano and repique: a common form, and each neighbourhood has its own",
+    "The milonga as an heir",
+  ],
+  cannot: ["Fifty drummers: each part is one here", "The slap of stick and hand on one skin"],
+}

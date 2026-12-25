@@ -821,9 +821,9 @@ A.fuxLoop = () => {
   if (!fuxOn() || running) return;
   const T = M.transport;
   if (demo.on) {
-    if (!A.playing()) { demo.on = false; looped = false; return; }
+    if (!A.playing()) { A.fuxEndDemo(); looped = false; return; }
     if (demo.p0 < 0) { demo.p0 = T ? T.posSteps : 0; return; }
-    if (T && T.posSteps - demo.p0 >= demo.len) { demo.on = false; looped = launch('task'); }
+    if (T && T.posSteps - demo.p0 >= demo.len) A.fuxEndDemo();
     return;
   }
   if (!A.playing()) { looped = false; if (!U.room.paused) looped = launch('task'); return; }
@@ -833,12 +833,20 @@ A.fuxLoop = () => {
 A.fuxDemo = () => {
   const p = ph(); if (!fuxOn() || !p || !p.example) return false;
   const [ct, lt] = pair('example'), len = Math.max(...[ct, lt].map(t => { const tr = M.song.tracks[t], q = tr && tr.patterns[tr.cur || 0]; return q ? q.len : 64; }));
-  U.room.paused = 0;
   if (!launch('example')) return false;
   Object.assign(demo, { on: true, p0: -1, len }); fuxMemo = null;
   return true;
 };
 A.fuxShowing = () => demo.on;
+A.fuxEndDemo = () => {
+  if (!demo.on) return;
+  demo.on = false;
+  fuxMemo = null;
+  if (U.room.paused) {
+    looped = false;
+    M.stop();
+  } else looped = launch('task');
+};
 
 // ============================================================ the console's word: course
 const K = A.consoleParts;

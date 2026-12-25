@@ -9,12 +9,15 @@
 'use strict';
 const M = window.S88, A = window.S88App, C = window.S88C, U = window.S88State.U, O = window.S88Ops, Doc = window.S88Doc, E = window.S88Edits, L = window.S88L, Q = window.S88Chance, W = window.S88World;
 const step = () => /** @type {any} */ (A.roomStep()), mine = () => { const r = A.room(); return !!r && r.surface === 'chance' && !!U.room.id; };
-const wait = (/** @type {number} */ ms) => new Promise(res => setTimeout(res, ms)), copy = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
+const wait = (/** @type {number} */ ms) => A.roomWait(ms);
+const copy = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
 /** the machine, its state, the song's tracks that play it; what you have tried and done in this step; cards that wait for the bar */
 const st = { kind: '', v: /** @type {any} */ (null), laid: '', len: 0, tracks: /** @type {number[]} */ ([]), was: -1, kept: false, at: 0,
   seen: /** @type {Record<string, any[]>} */ ({}), did: /** @type {Record<string, number>} */ ({}), wait: /** @type {{ name: string, at?: number, to?: number }[]} */ ([]), before: /** @type {any} */ (null), seeds: /** @type {number[]} */ ([]), title: '' };
 const machine = () => Q.machines[st.kind], facts = () => (st.v ? machine().facts(st.v) : {});
-const write = (/** @type {Op[]} */ ops, /** @type {string} */ label) => { if (ops.length) Doc.dispatch(ops, { label, history: false }); };
+const write = (/** @type {Op[]} */ ops, /** @type {string} */ label) => {
+  if (ops.length) A.roomDispatch(ops, { label, history: false });
+};
 const going = () => A.playing() || (!!A.chart && A.chart().state === 'PLAYING');
 const go = () => { if (going()) return; if (!C.describe('transport.loop').on) C.exec('transport.loop', {}); C.exec('transport.play'); };
 /** where the music is, in sixteenths from the start of what the machine plays, or null @returns {number | null} */
@@ -28,7 +31,7 @@ function lay() {
   if (same && len === st.len) { write(rec ? [O.set(list(st.tracks[0]), notes(A.worldPattern(rec).notes))] : parts.map((/** @type {any} */ p, /** @type {number} */ i) => O.set(list(st.tracks[i]), notes(p.notes))), 'THE RULE CHANGED'); return; }
   const on = going(); if (on) C.exec('transport.stop');
   if (!same || rec) {
-    A.setSong(JSON.stringify(A.INIT.song()), null, { label: st.title }); U.track = 0;
+    A.roomSong(JSON.stringify(A.INIT.song()), null, { label: st.title }); U.track = 0;
     if (rec) { const got = A.worldRhythmOps(M.song, rec); if (got) { write(got.ops, rec.name); st.tracks = [got.t]; } }
     // (each part is laid with a note in it, or a part that says nothing yet would have no track)
     else { const got = A.worldExampleOps(M.song, /** @type {any} */ ({ id: 'chance/mine/now', name: '', bpm: q.bpm, marks: [], parts: parts.map((/** @type {any} */ p) => ({ name: p.name, sound: p.sound, text: 'c4@16' })) })); if (got) write(got.ops, 'THE MACHINE'); st.tracks = parts.map((/** @type {any} */ p) => M.song.tracks.findIndex(t => t.name === p.name)); }
@@ -88,22 +91,26 @@ A.roomKinds.chance = /** @type {any} */ ({
     if (A.playing()) C.exec('transport.stop'); await Promise.all([A.worldReady(), L.presetsReady('kits'), L.presetsReady('patches')]);
     // (what you did is there to be heard until you press Next: the next step often starts the machine from somewhere else)
     for (const x of room.lesson) if (x.check && !x.keep && x.check.listened == null) x.check = { ...x.check, waits: true };
-    Object.assign(st, { kind: '', v: null, laid: '', was: -1, kept: false, before: null, wait: [], seeds: [], title: room.title }); A.setSong(JSON.stringify(A.INIT.song()), null, { label: room.title });
+    Object.assign(st, { kind: '', v: null, laid: '', was: -1, kept: false, wait: [], seeds: [], title: room.title }); A.setSong(JSON.stringify(A.INIT.song()), null, { label: room.title });
   },
   step() {
-    const k = U.room.step, l = A.room().lesson; U.room.busy++; st.before = null;
+    const k = U.room.step, l = A.room().lesson; U.room.busy++;
     try { if (k !== st.was + 1 && k !== st.was || k === 0) { let from = k; while (from > 0 && !(l[from].set && l[from].set.start)) --from; for (let i = from; i < k; ++i) { begin(l[i].set); (l[i].show || []).forEach(doing); } }
       if (k !== st.was || k === 0) begin(l[k].set);
       // (the last step left with nothing of yours in it, the one before it skipped: then there is what it would have shown)
       if (l[k].keep && k === st.was + 1 && !U.room.done[k - 1]) (l[k - 1].show || []).forEach(doing); if (l[k].keep && st.v.parts) { st.v.one = 0; lay(); } } finally { U.room.busy--; }
     st.was = k;
   },
-  begin() { if (st.before) { st.v = st.before.v; st.seeds = st.before.seeds; st.before = null; st.wait = []; lay(); } st.did = {}; st.seen = {}; st.kept = false; if (st.v) { if (st.v.was !== undefined) st.v.was = null; for (const k of Object.keys(machine().knobs(st.v))) seen(k); } },
+  begin() { st.did = {}; st.seen = {}; st.kept = false; if (st.v) { if (st.v.was !== undefined) st.v.was = null; for (const k of Object.keys(machine().knobs(st.v))) seen(k); } },
+  keep() {
+    const was = copy({ kind: st.kind, v: st.v, laid: st.laid, len: st.len, tracks: st.tracks, seeds: st.seeds });
+    return () => { Object.assign(st, was); st.wait = []; if (st.tracks.length) U.room.track = st.tracks[0]; };
+  },
   loop() { go(); },
   met(/** @type {any} */ x) { const c = x.chance; if (!c) return undefined; if (st.wait.length) bar(); if (c.is) return facts()[c.is.fact] === c.is.value; if (c.kept) return st.kept; const s = scoreOf(c); return s ? s.ok : undefined; },
   score(/** @type {any} */ x) { const c = x.chance; if (!c) return undefined; const s = c.is || c.kept ? null : scoreOf(c); return s && s.need < 2 ? null : s; },
   async act(/** @type {any} */ x) {
-    if (!mine() || (x.do !== 'set' && x.do !== 'rule')) return false; if (!st.before) st.before = copy({ v: st.v, seeds: st.seeds }); go(); await wait(350); doing(x); await wait(x.ms || 500); return true;
+    if (!mine() || (x.do !== 'set' && x.do !== 'rule')) return false; go(); await wait(350); doing(x); await wait(x.ms || 500); return true;
   },
 });
 })();

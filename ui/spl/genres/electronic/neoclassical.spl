@@ -3,7 +3,7 @@
 # is alone again.
 let genre = {
   name: "NEOCLASSICAL", from: "AMBIENT", group: "MODERN CLASSICAL", year: 2011, place: "Berlin",
-  tempo: [72, 92], key: ["A", "E", "C"], scale: "minor", tune_scale: "minor",
+  tempo: [72, 92], meter: "4/4", key: ["A", "E", "C"], scale: "minor", tune_scale: "minor",
   harmony: {
     voicing: "triads", follow: "degree",
     verse: [[1, 1, 6, 6, 3, 3, 7, 7], [1, 6, 3, 7], [1, 1, 4, 4, 6, 6, 3, 3]],
@@ -27,8 +27,8 @@ let genre = {
     sound: "Upright piano, model", player: "FELT PIANO", level: 1, dark: 2, pan: -6, reverb: 45,
   },
   lead: {
-    sound: "Upright piano, model", player: "FELT PIANO", level: 6, dark: 2, pan: 6, echo: 0,
-    reverb: 45,
+    sound: "Upright piano, model", player: "FELT PIANO", level: 6, loop: none, dark: 2, pan: 6,
+    echo: 0, reverb: 45,
   },
   bassline: {style: "film low"},
   comping: {style: "minimal"},

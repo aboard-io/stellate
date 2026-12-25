@@ -40,7 +40,7 @@ let genre = {
     player: "FINGER SNAPS", level: 0,
   },
   counter: {
-    sound: "Nylon guitar, model", plays: "answers", player: "NYLON GUITAR", level: 24,
+    sound: "Nylon guitar, model", plays: "answers", player: "NYLON GUITAR", level: 15,
   },
   voice: {
     sound: "Alto trio, sung", plays: "thirds", player: "STACKED SELF", level: 0,

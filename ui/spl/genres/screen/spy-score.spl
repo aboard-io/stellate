@@ -21,11 +21,11 @@ let genre = {
     snare: [4, 12, {at: 15, chance: 30}],
     hat: [4, 12],
     bell: [0, 4, 6, 8, 12, 14],
-    kit: "Jazz kit, model", level: -7, reverb: 18, effect: {type: "warm", amount: 30, mix: 60},
+    kit: "Jazz kit, model", level: -5, reverb: 18, effect: {type: "warm", amount: 30, mix: 60},
   },
   beat: {style: "jazz"},
   bass: {
-    sound: "Upright bass, model", level: -21, reverb: 8,
+    sound: "Upright bass, model", level: -9, reverb: 8,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {

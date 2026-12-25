@@ -19,12 +19,12 @@ let genre = {
     open_hat: [{at: 14, chance: 30}],
     rim: [8],
     then: [{}, {}, {snare: [11, 13, 14]}],
-    level: 3, echo: 12, reverb: 16, effect: {type: "warm", amount: 40, mix: 80},
+    level: 1, echo: 12, reverb: 16, effect: {type: "warm", amount: 40, mix: 80},
   },
   beat: {style: "reggae", kicks: 0, hands: 0},
   bass: {level: 6, dark: 2, effect: {type: "warm", amount: 45, mix: 80}},
   chords: {
-    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 6, pan: -15,
+    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 4, pan: -15,
     echo: 15, reverb: 22,
   },
   lead: {

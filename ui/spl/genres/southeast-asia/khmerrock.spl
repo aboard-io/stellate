@@ -1,33 +1,28 @@
 # KHMER ROCK: Phnom Penh about 1970. A cheap organ, a guitar with the spring reverb open, a drummer who has heard
 # Santana on the soldiers' radio, and over them a singer with the turns of a much older music.
 let genre = {
-  name: "KHMERROCK", group: "SOUTHEAST ASIAN", year: 1970, place: "Phnom Penh", tempo: [128, 148],
-  feel: {swing: 50, loose: true},
+  name: "KHMERROCK", group: "SOUTHEAST ASIAN", year: 1970, place: "Phnom Penh",
+  tempo: [128, 148],
+  feel: {loose: true},
   key: ["A", "E", "D"], scale: "minor", tune_scale: "penta minor",
   harmony: {
     verse: [[1, 1, 7, 7, 1, 1, 7, 1], [1, 1, 4, 4, 1, 7, 1, 1]],
-    chorus: [[4, 4, 1, 1, 7, 7, 1, 1], [6, 6, 7, 7, 1, 1, 7, 1]], bridge: [4, 1, 7, 1], held: true,
+    chorus: [[4, 4, 1, 1, 7, 7, 1, 1], [6, 6, 7, 7, 1, 1, 7, 1]], bridge: [4, 1, 7, 1],
+    held: true,
   },
   form: {
     even: true,
-    sections: [
-      {role: "verse", name: "Guitar riff", bars: 8, with: ["drums", "bass", "chords", "counter"]},
-      {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead"]},
-      {role: "chorus", name: "Refrain", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "percussion"]},
-      {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm"]},
-      {role: "solo", name: "Organ and fuzz", bars: 16, with: ["drums", "bass", "chords", "percussion", "rhythm", "counter"]},
-      {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm"]},
-      {role: "chorus", name: "Refrain", bars: 16},
-      {role: "outro", name: "Riff, stop", bars: 4, with: ["drums", "bass", "chords", "counter"]},
-    ],
+    sections: [{role: "verse", name: "Guitar riff", bars: 8, with: ["drums", "bass", "chords", "counter"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Refrain", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "percussion"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm"], lead: ["voice", "lead"]}, {role: "solo", name: "Organ and fuzz", bars: 16, with: ["drums", "bass", "chords", "percussion", "rhythm", "counter"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "Refrain", bars: 16}, {role: "outro", name: "Riff, stop", bars: 4, with: ["drums", "bass", "chords", "counter"]}],
   },
-  dials: {graces: 18, melisma: 14, slides: 24, bends: 10, fills: 25, dirt: 15, varies: 12},
+  dials: {
+    graces: 18, melisma: 14, slides: 24, bends: 10, varies: 12, fills: 25, dirt: 15,
+  },
   drums: {
     kick: [{at: 0, hard: true}, 6, 8],
     snare: [{at: 4, hard: true}, {at: 12, hard: true}],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     then: [{kick: [{at: 0, hard: true}, 6, 10], snare: [{at: 4, hard: true}, 7, {at: 12, hard: true}]}],
-    kit: "Room kit, model", level: 0, reverb: 14, effect: {type: "warm", amount: 40, mix: 60},
+    kit: "Room kit, model", reverb: 14, effect: {type: "warm", amount: 40, mix: 60},
   },
   beat: {style: "rock"},
   bass: {
@@ -38,22 +33,30 @@ let genre = {
     sound: "Combo organ, synth", player: "ORGAN", level: -3, pan: -12, reverb: 14,
   },
   lead: {
-    sound: "Alto, sung", player: "SINGER", sings: "ENKA", level: 6, pan: 0, echo: 22,
-    reverb: 26, effect: {type: "warm", amount: 30, mix: 50},
+    sound: "Alto, sung", player: "SINGER", sings: "ENKA", level: 4, echo: 22, reverb: 26,
+    effect: {type: "warm", amount: 30, mix: 50},
   },
   bassline: {style: "pop bass", notes: [4, 7]},
   comping: {style: "surf strum", held: 60},
   melody: {
-    style: "rock song", notes: [4, 8], held: 86, shape: {falls: 3, arch: 1}, leaps: 24, offbeat: 28,
-    range: [-1, 9], rests: 18, figures: [[1, -1, 1], [1, -1, -1]],
+    style: "rock song", notes: [4, 8], offbeat: 28, held: 86, rests: 18, range: [-1, 9],
+    shape: {falls: 3, arch: 1}, leaps: 24, figures: [[1, -1, 1], [1, -1, -1]],
   },
-  percussion: {sound: "Hand drum kit, model", steps: {bell: [0, 4, 8, 12], tom: [6, 7, 14], snare: [10]}, bars: 1, player: "CONGAS", level: -8},
-  rhythm: {sound: "Electric guitar, model", plays: "surf strum", player: "RHYTHM GTR", level: 4},
+  percussion: {
+    sound: "Hand drum kit, model", steps: {bell: [0, 4, 8, 12], tom: [6, 7, 14], snare: [10]},
+    bars: 1, player: "CONGAS", level: -8,
+  },
+  rhythm: {
+    sound: "Electric guitar, model", plays: "surf strum", player: "RHYTHM GTR", level: 4,
+  },
   counter: {
-    sound: "Fuzz guitar, sampled", plays: "own", player: "FUZZ GUITAR", level: -6,
+    sound: "Fuzz guitar, sampled", plays: "own",
     line: [[0, 1, 2], [2, 3, 2], [4, 4, 2], [6, 5, 4], [10, 4, 2], [12, 3, 2], [14, 1, 2], [16, -1, 3], [19, 1, 3], [22, 3, 2], [24, 1, 6]],
+    player: "FUZZ GUITAR", level: -6,
   },
-  voice: {sound: "Tenor duet, sung", plays: "sixths", player: "THE BAND", level: 0},
+  voice: {
+    sound: "Tenor duet, sung", plays: "sixths", player: "THE BAND", level: 0,
+  },
   style: {sound: "rock", mix: "ROCK", glue: 5},
 }
 
@@ -87,5 +90,5 @@ let reading = {
   articles: ["Music of Cambodia", "Cambodian rock (1960s–1970s)", "Sinn Sisamouth"],
   sure: "well",
   own: ["Tempo, chords, the plan, the drum pattern"],
-  cannot: ["No words in Khmer", "The man and the woman do not trade lines"],
+  cannot: ["No words in Khmer", "The man she trades lines with is a pair of men"],
 }

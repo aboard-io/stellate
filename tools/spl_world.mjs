@@ -26,7 +26,7 @@ const FIELDS = {
   tuning: ['id', 'name', 'native', 'said', 'kind', 'place', 'region', 'who', 'steps', 'period', 'names', 'ratios', 'phrases', 'use', 'varies', 'sure', 'source'],
   example: ['id', 'name', 'native', 'said', 'kind', 'place', 'region', 'who', 'bpm', 'parts', 'marks', 'use', 'varies', 'sure', 'source'],
 };
-export const REGIONS = ['Everywhere', 'Africa', 'West Asia', 'South Asia', 'Southeast Asia', 'East Asia', 'Europe', 'The Caribbean', 'North America', 'South America', 'Oceania', 'New'];
+export const REGIONS = ['Everywhere', 'Africa', 'West Asia', 'South Asia', 'Southeast Asia', 'East Asia', 'Central and North Asia', 'Europe', 'The Caribbean', 'North America', 'South America', 'Oceania', 'New'];
 const HANDS = ['sam', 'clap', 'wave', 'laghu', 'drutam', 'anudrutam'];
 export function check(kind, x) {
   const bad = [], no = (t, why) => { if (t) bad.push(why); }, int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;

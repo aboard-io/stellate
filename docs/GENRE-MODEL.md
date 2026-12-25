@@ -135,7 +135,7 @@ The settings each genre comes with are my judgment, for the most part general kn
 
 ## What is still weak
 
-- **Metre.** 479 genres are in 4/4, where many traditions have cycles of their own. Each genre has one metre, and a song cannot change it. Khyal is still in 4/4, though one of its usual cycles has twelve beats.
+- **Metre.** 450 of 540 genres are in 4/4, where many traditions have cycles of their own. A section may change the metre (19 genres do), and nine have no beat at all, but a beat cannot begin inside a song that has none. Khyal is still in 4/4, though one of its usual cycles has twelve beats.
 - **Free time.** Rubato bends the tempo of the whole band. No player is free of the others.
 - **Pitch.** An ornament is made of scale notes and half steps. Meend, gamaka and quarter tones are only hinted at by slides.
 - **Players.** Ten at most, one to a line. Aka polyphony, a gamelan or a choir in many parts is only suggested. The added players hear only the dials for time and loudness.

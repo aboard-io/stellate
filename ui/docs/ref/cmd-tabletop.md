@@ -24,6 +24,7 @@ Table: Commands on this page
 | [`tabletop.mic`](#tabletop-mic) | Moves one of the two microphones. |
 | [`tabletop.move`](#tabletop-move) | Moves a thing. |
 | [`tabletop.off`](#tabletop-off) | Takes the Table off its track, with everything on it. |
+| [`tabletop.place`](#tabletop-place) | Puts many things and microphones where they are to stand, all at once and as one step to undo. |
 | [`tabletop.preset`](#tabletop-preset) | Sets all the dials of a thing at once. |
 | [`tabletop.print`](#tabletop-print) | Writes what a thing strikes in one round as notes, each at its own place and as hard as it was struck, on a new track. |
 | [`tabletop.set`](#tabletop-set) | Sets one dial of a thing. |
@@ -382,6 +383,37 @@ song.tracks[0].host: was a map, now null
 ```
 
 See also: [`tabletop.use`](cmd-tabletop.md#tabletop-use).
+
+## tabletop.place
+
+```text
+tabletop.place [things=LIST] [mics=LIST] [t=WHOLE]
+```
+
+Puts many things and microphones where they are to stand, all at once and as one step to undo. It is what a hand leaves when it shoves things about. Whatever would stand in something else goes to the nearest free place.
+
+Table: Arguments of tabletop.place
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `things` | list | No |  |  | A list of `[slot, x, y, turn]`: the thing's place in the list, centimetres right and towards you from the middle, and degrees. |
+| `mics` | list | No |  |  | A list of `[k, x, y]`: 0 for the left microphone or 1 for the right, and where it stands. |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
+
+```spl alone
+tabletop.use t=0
+tabletop.place things=[[1,20,-10,45]]
+```
+
+```result
+song.tracks[0].host.state.things[1].x: was 0, now 20
+song.tracks[0].host.state.things[1].y: was 0, now -10
+song.tracks[0].host.state.things[1].turn: was 90, now 45
+```
+
+See also: [`tabletop.move`](cmd-tabletop.md#tabletop-move), [`tabletop.turn`](cmd-tabletop.md#tabletop-turn).
 
 ## tabletop.preset
 

@@ -41,7 +41,7 @@ let genre = {
     sound: "Accordion, model", plays: "held", player: "ACCORDION", level: -4,
   },
   counter: {
-    sound: "Accordion, model", plays: "own", player: "ACCORDION R", level: 14,
+    sound: "Accordion, model", plays: "own", player: "ACCORDION R", level: 4,
   },
   voice: {sound: "Violin, model", plays: "answers", player: "VIOLIN"},
   style: {sound: "folk", mix: "CHANSON", glue: 2},

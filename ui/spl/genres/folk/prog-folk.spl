@@ -22,7 +22,7 @@ let genre = {
     rim: [12],
     bell: [0, 4, 7, 8, 12, 16, 19],
     then: [{kick: [0, 6, 12], bell: [0, 4, 8, 11, 12, 16], snare: [{at: 10, chance: 60}], rim: [12]}],
-    kit: "Jazz kit, model", level: -6, reverb: 14,
+    kit: "Jazz kit, model", level: 2, reverb: 14,
   },
   bass: {
     sound: "Upright bass, model", player: "DOUBLE BASS",
@@ -46,7 +46,7 @@ let genre = {
   rhythm: {
     sound: "Nylon guitar, model", plays: "fingerpicked", player: "GUITAR RIGHT", level: 4,
   },
-  counter: {sound: "Flute, model", plays: "answers", player: "FLUTE", level: 2},
+  counter: {sound: "Flute, model", plays: "answers", player: "FLUTE", level: -1},
   voice: {sound: "Flute, model", plays: "own", player: "FLUTE", level: 6},
   style: {sound: "folk", mix: "FOLK", glue: 2},
 }

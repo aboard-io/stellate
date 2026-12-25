@@ -9,7 +9,7 @@ let genre = {
     chorus: [[4, 5, 1, 1], [6, 7, 1, 1], [2, 5, 1, 4]], bridge: [4, 4, 5, 5],
   },
   form: {
-    sections: [{role: "intro", name: "Beat and bass", bars: 8}, {role: "verse", name: "Verse", bars: 16}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "break", name: "Clap and bass", bars: 8, with: ["drums", "bass", "percussion"]}, {role: "bridge", name: "Chords", bars: 8}, {role: "solo", name: "Synth", bars: 8}, {role: "chorus", name: "Chorus", bars: 16}, {role: "outro", name: "Dub out", bars: 8}],
+    sections: [{role: "intro", name: "Beat and bass", bars: 8}, {role: "verse", name: "Verse", bars: 16}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "break", name: "Clap and bass", bars: 8, with: ["drums", "bass"]}, {role: "bridge", name: "Chords", bars: 8}, {role: "solo", name: "Synth", bars: 8}, {role: "chorus", name: "Chorus", bars: 16}, {role: "outro", name: "Dub out", bars: 8}],
   },
   dials: {
     slides: 30, thirds: none, stops: 15, octaves: 15, strum: none, rich: 50, pushes: none,

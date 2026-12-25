@@ -14,6 +14,7 @@ To open the page of an instrument:
 
 1. Open **Synthbook** from the labs.
 2. Click an instrument.
+   Its page opens, silent until you play it.
 
 You can also start from the Library. Choose a sound, and click **In the Synth Book**. The button is there when the sound has a page.
 
@@ -25,7 +26,8 @@ To hear what a thing does:
 
 1. Click **Play**. The instrument's own tune goes round.
 2. Hold a pin, in the drawing or in the row under it. The thing is gone, and the tune goes on.
-3. Let go. The thing is back.
+3. Let go.
+   The thing is back.
 
 A short press keeps the pin held until you press it again. Both states are played at the same loudness, so that you hear the difference and not the level. When the thing is a part of the body, the drawing changes too.
 
@@ -39,7 +41,7 @@ Each page has a few states that no player would choose, such as a clarinet bitte
 
 - **How it wants to be played** has the range, the longest side and the cost of one note.
 - **Relatives** opens other pages, or plays sounds of the Library.
-- **History** says who, where and when. Each line says how sure it is and names its sources. What we worked out for ourselves is kept apart.
+- **History** says who, where and when. Each line says how sure it is and names its sources. What was worked out for this model is kept apart.
 - **Whose it is** stands on the pages of instruments that belong to a living or a sacred practice. Read it before you play.
 
 At the end of the contents is a list of every sound that has no page yet.
@@ -59,3 +61,9 @@ synthbook.whole
 ```
 
 `synthbook.hear` plays the tune, `synthbook.hush` stops it, and `synthbook.strange` puts it into a strange state.
+
+## Related topics
+
+- [Models](models.md): the instruments the engine models, and their settings.
+- [Library](library.md): where every sound is found.
+- [Studios](studios.md): the other labs.

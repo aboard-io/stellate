@@ -10,23 +10,17 @@ let genre = {
     verse: [{chord: 1, as: "m6"}, {chord: 1, as: "m6"}, {chord: 4, as: "m6"}, {chord: 4, as: "m6"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 1, as: "m6"}, {chord: 1, as: "m6"}, {chord: 4, as: "m6"}, {chord: 4, as: "m6"}, {chord: 1, as: "m6"}, {chord: 1, as: "m6"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 1, as: "m6"}, {chord: 5, as: "7"}],
     chorus: [{chord: 4, as: "m6"}, {chord: 4, as: "m6"}, {chord: 1, as: "m6"}, {chord: 1, as: "m6"}, {chord: 2, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 1, as: "m6"}, {chord: 1, as: "m6"}, {chord: 4, as: "m6"}, {chord: 4, as: "m6"}, {chord: 1, as: "m6"}, {chord: 5, as: "7"}, {chord: 1, as: "m6"}, {chord: 1, as: "m6"}],
     bridge: [{chord: 4, as: "m6"}, {chord: 4, as: "m6"}, {chord: 1, as: "m6"}, {chord: 1, as: "m6"}, {chord: 2, as: "m7b5"}, {chord: 5, as: "7"}, {chord: 1, as: "m6"}, {chord: 1, as: "m6"}],
-    settle: false, lean: false, split: false,
+    lean: false,
   },
   form: {
-    plan: "song",
-    bars: 8,
     energy: "wave",
-    even: false,
     sections: [{role: "intro", name: "Introduction", bars: 4}, {role: "verse", name: "Theme", bars: 16}, {role: "solo", name: "Guitar", bars: 16, with: ["bass", "chords", "rhythm"]}, {role: "solo", name: "Violin", bars: 16, with: ["bass", "chords", "rhythm", "lead"]}, {role: "solo", name: "Guitar", bars: 16, with: ["bass", "chords", "rhythm"]}, {role: "chorus", name: "Both", bars: 16}, {role: "verse", name: "Theme", bars: 16}, {role: "tag", name: "Tag", bars: 4}],
-    key_change: 0,
   },
   dials: {
     graces: 12, runs: 15, slides: 20, tremolo: 8, answers: none, stops: none, fours: none,
     walking: 25, strum: 25, comping: none, swells: 15, accents: none,
   },
-  drums: {
-    plays: false, 
-  },
+  drums: {plays: false},
   bass: {level: 2, reverb: 10, effect: none},
   chords: {
     sound: "Steel guitar, model", player: "GUITAR", level: 2, pan: -16, reverb: 16, grows: none,

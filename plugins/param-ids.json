@@ -1031,7 +1031,8 @@
   "lfo-1-one-way": {"is":"tracks.0.patch.lfo.0.uni, 0 to 1, 2 choices, 0 to 1 in the song","since":2},
   "lfo-1-to-pitch": {"is":"tracks.0.patch.mod.0.amt, -100 to 100, -100 to 100 in the song","since":2},
   "mod-wheel-to-lfo-1-amount": {"is":"tracks.0.patch.mod.1.amt, -100 to 100, -100 to 100 in the song","since":2},
-  "pressure-to-breath": {"is":"tracks.0.patch.mod.2.amt, -100 to 100, -100 to 100 in the song","since":2}
+  "pressure-to-breath": {"is":"tracks.0.patch.mod.2.amt, -100 to 100, -100 to 100 in the song","since":2},
+  "players": {"is":"tracks.0.patch.ops.0.sub, 0 to 100, 0 to 100 in the song","since":3}
  },
  "stellate-guitar": {
   "pick": {"is":"tracks.0.patch.ops.0.pos, 0 to 100, 0 to 127 in the song","since":1},
@@ -1157,7 +1158,8 @@
   "starts-again": {"is":"tracks.0.patch.again, 0 to 1, 2 choices, 0 to 1 in the song","since":2},
   "keeps-its-charge": {"is":"tracks.0.patch.keep, 0 to 1, 2 choices, 0 to 1 in the song","since":2},
   "width": {"is":"tracks.0.patch.width, 0 to 100, 0 to 100 in the song","since":2},
-  "spread": {"is":"tracks.0.patch.panMode, 0 to 3, 4 choices, 0 to 3 in the song","since":2}
+  "spread": {"is":"tracks.0.patch.panMode, 0 to 3, 4 choices, 0 to 3 in the song","since":2},
+  "out-of-tune": {"is":"tracks.0.patch.ops.0.cons, 0 to 100, 0 to 100 in the song","since":3}
  },
  "stellate-strings": {
   "bow": {"is":"tracks.0.patch.ops.0.pos, 0 to 100, 0 to 127 in the song","since":1},
@@ -1586,6 +1588,34 @@
   "release-8": {"is":"RELEASE8, 10 to 1000 log, 0 to 100 in the song","since":1},
   "trigger-8": {"is":"TRIGGER8, 0 to 1, 2 choices, 0 to 100 in the song","since":1},
   "mix": {"is":"tracks.0.inserts.0.mix, 0 to 100, 0 to 100 in the song","since":1},
-  "on": {"is":"tracks.0.inserts.0.on, 0 to 1, 2 choices, 0 to 1 in the song","since":1}
+  "on": {"is":"tracks.0.inserts.0.on, 0 to 1, 2 choices, 0 to 1 in the song","since":1},
+  "bypass-1": {"is":"BYPASS1, 0 to 1, 2 choices, 0 to 100 in the song","since":2},
+  "bypass-2": {"is":"BYPASS2, 0 to 1, 2 choices, 0 to 100 in the song","since":2},
+  "bypass-3": {"is":"BYPASS3, 0 to 1, 2 choices, 0 to 100 in the song","since":2},
+  "bypass-4": {"is":"BYPASS4, 0 to 1, 2 choices, 0 to 100 in the song","since":2},
+  "bypass-5": {"is":"BYPASS5, 0 to 1, 2 choices, 0 to 100 in the song","since":2},
+  "bypass-6": {"is":"BYPASS6, 0 to 1, 2 choices, 0 to 100 in the song","since":2},
+  "bypass-7": {"is":"BYPASS7, 0 to 1, 2 choices, 0 to 100 in the song","since":2},
+  "bypass-8": {"is":"BYPASS8, 0 to 1, 2 choices, 0 to 100 in the song","since":2},
+  "output-trim": {"is":"TRIM, -18 to 18, 0 to 100 in the song","since":2},
+  "freeze": {"is":"FREEZE, 0 to 1, 2 choices, 0 to 100 in the song","since":2},
+  "peak-hold": {"is":"HOLD, 0 to 1, 2 choices, 0 to 100 in the song","since":2},
+  "gain-scale": {"is":"ZOOM, 0 to 3, 4 choices, 0 to 100 in the song","since":2},
+  "shape-1-2": {"is":"SHAPE1, 0 to 6, 7 choices, 0 to 100 in the song","since":2},
+  "slope-1-db-oct": {"is":"SLOPE1, 0 to 2, 3 choices, 0 to 100 in the song","since":2},
+  "shape-2-2": {"is":"SHAPE2, 0 to 6, 7 choices, 0 to 100 in the song","since":2},
+  "slope-2-db-oct": {"is":"SLOPE2, 0 to 2, 3 choices, 0 to 100 in the song","since":2},
+  "shape-3-2": {"is":"SHAPE3, 0 to 6, 7 choices, 0 to 100 in the song","since":2},
+  "slope-3-db-oct": {"is":"SLOPE3, 0 to 2, 3 choices, 0 to 100 in the song","since":2},
+  "shape-4-2": {"is":"SHAPE4, 0 to 6, 7 choices, 0 to 100 in the song","since":2},
+  "slope-4-db-oct": {"is":"SLOPE4, 0 to 2, 3 choices, 0 to 100 in the song","since":2},
+  "shape-5-2": {"is":"SHAPE5, 0 to 6, 7 choices, 0 to 100 in the song","since":2},
+  "slope-5-db-oct": {"is":"SLOPE5, 0 to 2, 3 choices, 0 to 100 in the song","since":2},
+  "shape-6-2": {"is":"SHAPE6, 0 to 6, 7 choices, 0 to 100 in the song","since":2},
+  "slope-6-db-oct": {"is":"SLOPE6, 0 to 2, 3 choices, 0 to 100 in the song","since":2},
+  "shape-7-2": {"is":"SHAPE7, 0 to 6, 7 choices, 0 to 100 in the song","since":2},
+  "slope-7-db-oct": {"is":"SLOPE7, 0 to 2, 3 choices, 0 to 100 in the song","since":2},
+  "shape-8-2": {"is":"SHAPE8, 0 to 6, 7 choices, 0 to 100 in the song","since":2},
+  "slope-8-db-oct": {"is":"SLOPE8, 0 to 2, 3 choices, 0 to 100 in the song","since":2}
  }
 }

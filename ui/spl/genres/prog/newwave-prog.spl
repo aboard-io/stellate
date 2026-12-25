@@ -8,7 +8,7 @@ let genre = {
   },
   form: {
     plan: "song",
-    sections: [{role: "intro", bars: 4, name: "SYNTH FIGURE", with: ["texture", "rhythm", "drums"]}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "bridge", bars: 8, name: "TRIO BREAKS OUT", with: ["drums", "bass", "chords", "rhythm"]}, {role: "solo", bars: 16, name: "GUITAR SOLO"}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "outro", bars: 4}],
+    sections: [{role: "intro", bars: 4, name: "SYNTH FIGURE", with: ["texture", "rhythm", "drums"]}, {role: "verse", bars: 8}, {role: "chorus", bars: 7, meter: "4/4", groove: {kick: [0, 6, 8], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14]}, chords: [1, 7, 4, 4, 1, 7, 7]}, {role: "verse", bars: 8}, {role: "chorus", bars: 7, meter: "4/4", groove: {kick: [0, 6, 8], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14]}, chords: [1, 7, 4, 4, 1, 7, 7]}, {role: "bridge", bars: 8, name: "TRIO BREAKS OUT", with: ["drums", "bass", "chords", "rhythm"]}, {role: "solo", bars: 16, name: "GUITAR SOLO"}, {role: "verse", bars: 8}, {role: "chorus", bars: 14, meter: "4/4", groove: {kick: [0, 6, 8], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14]}, chords: [1, 7, 4, 4, 1, 7, 7]}, {role: "outro", bars: 4}],
   },
   dials: {
     runs: none, varies: none, imitation: none, stops: 20, octaves: 15, broken: 20, ghosts: 20,
@@ -66,5 +66,4 @@ let reading = {
   articles: ["Moving Pictures (Rush album)", "Tom Sawyer (song)", "Rush (band)"],
   sure: "fairly",
   own: ["Seven all through is ours: the records go in and out of it", "Tempo in numbers"],
-  cannot: ["Going from seven to four in one song"],
 }

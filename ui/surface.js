@@ -442,10 +442,15 @@ function show(to) {
     A.U.audio.clip = to.clip;
   }
   if (to.song) { if (small()) U.shut = true; } else { U.sel = []; U.tab = to.tab; U.shut = false; }
+  if (to.more) U.open.add(to.card);
   follow();
   g.paint();
   if (to.card) requestAnimationFrame(() => requestAnimationFrame(() =>
-    $(`.draw [data-card="${CSS.escape(to.card)}"]`)?.scrollIntoView({ block: 'nearest', inline: 'start' })));
+  {
+    const card = $(`.draw [data-card="${CSS.escape(to.card)}"]`), control = to.control && card?.querySelector(`[data-k="${CSS.escape(to.control)}"]`);
+    card?.scrollIntoView({ block: 'nearest', inline: 'start' });
+    control?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }));
 }
 
 // ---- what the commands go.* move (ui/os/app/shelves.js)
@@ -644,6 +649,7 @@ function repaint() {
   world?.atlas?.repaint();
   finder?.refresh();
   if (P.dragging || !app) return;
+  if (gliding) { late = true; return; }
   g.tick++;
   g.U.docked = !room;
   plant();
@@ -655,6 +661,31 @@ function repaint() {
   bar();
   if (/map/.test(app.shell.effective)) atlasHost?.changed();
 }
+// ---- a finger that scrolls holds what it is on. To make that again would let go of it, so a repaint waits until it has come to rest
+let gliding = false, late = false, resting = 0, touching = false;
+const settle = () => {
+  clearTimeout(resting);
+  resting = setTimeout(() => { gliding = false; if (late) { late = false; repaint(); } }, 120);
+};
+// (the browser cancels the pointer when it takes the finger for a scroll)
+addEventListener('pointercancel', e => { if (e.pointerType === 'touch') { gliding = true; clearTimeout(resting); resting = 0; } }, true);
+// (a finger put down again: the last one was let go of, whatever became of what it was on)
+addEventListener('pointerdown', e => {
+  if (!e.isPrimary) return;
+  touching = gliding = false;
+  clearTimeout(resting);
+  if (late && e.pointerType !== 'touch') settle();
+}, true);
+addEventListener('touchstart', () => { touching = true; }, { capture: true, passive: true });
+for (const e of ['touchend', 'touchcancel']) addEventListener(e, v => {
+  if (v.touches.length) return;
+  touching = false;
+  if (gliding || late) settle();
+}, true);
+/** a repaint that nobody's hand asked for, such as a recording's picture that has come: it waits for any finger that is down */
+const byItself = () => { if (touching) late = true; else g.paint(); };
+addEventListener('scroll', () => { if (gliding && resting) settle(); }, true);
+
 let kept = false;
 function frame() {
   requestAnimationFrame(frame);
@@ -802,7 +833,7 @@ async function start() {
   frame();
   W.S88L10n.onChange(renew);
   KM()?.onChange(({ preset }) => KM().announce(msg('app-shortcut-announcement', { preset })));
-  W.S88DawClips.picture.watch(() => g.paint()); // (a recording's sound, read in after the song)
+  W.S88DawClips.picture.watch(byItself); // (a recording's sound, read in after the song)
   await B.ready();
   finder.paint();
   if (waiting && arrive(waiting)) waiting = '';

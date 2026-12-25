@@ -297,6 +297,18 @@ This index lists every function, library function, command and block word of SPL
 - [changes](lib-songs.md#changes), The songs library
 - [changes](lib-writing.md#changes), The writing library
 - [changes_named](lib-songs.md#changes-named), The songs library
+- [changes.answer](cmd-changes.md#changes-answer), Chord lesson commands
+- [changes.grow](cmd-changes.md#changes-grow), Chord lesson commands
+- [changes.hit](cmd-changes.md#changes-hit), Chord lesson commands
+- [changes.keep](cmd-changes.md#changes-keep), Chord lesson commands
+- [changes.key](cmd-changes.md#changes-key), Chord lesson commands
+- [changes.move](cmd-changes.md#changes-move), Chord lesson commands
+- [changes.note](cmd-changes.md#changes-note), Chord lesson commands
+- [changes.partial](cmd-changes.md#changes-partial), Chord lesson commands
+- [changes.put](cmd-changes.md#changes-put), Chord lesson commands
+- [changes.select](cmd-changes.md#changes-select), Chord lesson commands
+- [changes.tap](cmd-changes.md#changes-tap), Chord lesson commands
+- [changes.version](cmd-changes.md#changes-version), Chord lesson commands
 - [changing](lib-beat.md#changing), The beat library
 - [changing](lib-verse.md#changing), The verse library
 - [channel](lib-west200-control.md#channel), The west200-control library
@@ -411,6 +423,19 @@ This index lists every function, library function, command and block word of SPL
 - [clockin](lib-euro.md#clockin), The euro library
 - [clocks](lib-euro-sequence.md#clocks), The euro-sequence library
 - [colour](lib-genres.md#colour), The genres library
+- [colour.apart](cmd-colour.md#colour-apart), Form and colour lesson commands
+- [colour.block](cmd-colour.md#colour-block), Form and colour lesson commands
+- [colour.give](cmd-colour.md#colour-give), Form and colour lesson commands
+- [colour.guess](cmd-colour.md#colour-guess), Form and colour lesson commands
+- [colour.keep](cmd-colour.md#colour-keep), Form and colour lesson commands
+- [colour.layer](cmd-colour.md#colour-layer), Form and colour lesson commands
+- [colour.letter](cmd-colour.md#colour-letter), Form and colour lesson commands
+- [colour.level](cmd-colour.md#colour-level), Form and colour lesson commands
+- [colour.octave](cmd-colour.md#colour-octave), Form and colour lesson commands
+- [colour.part](cmd-colour.md#colour-part), Form and colour lesson commands
+- [colour.sound](cmd-colour.md#colour-sound), Form and colour lesson commands
+- [colour.tap](cmd-colour.md#colour-tap), Form and colour lesson commands
+- [colour.unblock](cmd-colour.md#colour-unblock), Form and colour lesson commands
 - [colourways](lib-racks.md#colourways), The racks library
 - [COMB](words-dsp.md#comb), Sound program nodes
 - [comb295](lib-west200-generators.md#comb295), The west200-generators library
@@ -570,6 +595,7 @@ This index lists every function, library function, command and block word of SPL
 - [design.genre.drums](cmd-design-genre.md#design-genre-drums), Genre design commands
 - [design.genre.each](cmd-design-genre.md#design-genre-each), Genre design commands
 - [design.genre.feel](cmd-design-genre.md#design-genre-feel), Genre design commands
+- [design.genre.field](cmd-design-genre.md#design-genre-field), Genre design commands
 - [design.genre.flag](cmd-design-genre.md#design-genre-flag), Genre design commands
 - [design.genre.fromSong](cmd-design-genre.md#design-genre-fromsong), Genre design commands
 - [design.genre.hear](cmd-design-genre.md#design-genre-hear), Genre design commands
@@ -900,6 +926,7 @@ This index lists every function, library function, command and block word of SPL
 - [feel_mix](lib-cube-rhythm.md#feel-mix), The cube-rhythm library
 - [FFT](words-dsp.md#fft), Sound program nodes
 - [field](lib-controls.md#field), The controls library
+- [field](lib-genres.md#field), The genres library
 - [fieldcase](lib-classics.md#fieldcase), The classics library
 - [fifths](lib-sdk.md#fifths), The sdk library
 - [fifths_walk](lib-theory.md#fifths-walk), The theory library
@@ -2925,6 +2952,7 @@ This index lists every function, library function, command and block word of SPL
 - [tabletop.mic](cmd-tabletop.md#tabletop-mic), Table commands
 - [tabletop.move](cmd-tabletop.md#tabletop-move), Table commands
 - [tabletop.off](cmd-tabletop.md#tabletop-off), Table commands
+- [tabletop.place](cmd-tabletop.md#tabletop-place), Table commands
 - [tabletop.preset](cmd-tabletop.md#tabletop-preset), Table commands
 - [tabletop.print](cmd-tabletop.md#tabletop-print), Table commands
 - [tabletop.set](cmd-tabletop.md#tabletop-set), Table commands

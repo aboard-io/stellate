@@ -1,0 +1,35 @@
+// A thing as its look draws it, in node, with no screen: where every corner of every part is. For the checks of its solids.
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const ui = f => readFileSync(new URL('../../ui/' + f, import.meta.url), 'utf8');
+const w = { console, performance, Math, Float32Array, Uint32Array, S88TapePath: {}, S88TapeHeads: {} };
+w.window = w; w.globalThis = w; vm.createContext(w);
+const run = f => vm.runInContext(ui(f), w, { filename: f });
+for (const f of ['tape-studio.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js', 'table/things.js', 'table/solid.js', 'os/core/tabletop.js', 'table/stand.js']) run(f);
+export const T = w.S88Tabletop, Solid = w.S88TableSolid, Stand = w.S88TableStand;
+for (const k of T.THINGS) run(`table/things/${k.id}/look.js`);
+
+const { K } = Stand, meshes = {};
+/** all the parts of a kind of thing: [{ name, material, points: [[x, height, y]] }]. set: its dials; told: what the engine says */
+export function drawn(kind, { set = {}, told = [], loud = 0 } = {}) {
+  const look = Stand.LOOKS[kind], k = T.kind(kind), made = meshes[kind] ||= look.shapes(K), out = [];
+  const at = id => set[id] ?? T.dial(k, id)?.rest ?? 0, move = (M, o) => { M = K.mul(M, K.at(o.x || 0, o.y || 0, o.z || 0)); if (o.turn) M = K.mul(M, K.turn(o.turn)); if (o.tip) M = K.mul(M, K.tip(o.tip)); return o.roll ? K.mul(M, K.roll(o.roll)) : M; };
+  const P = { M: K.at(), light() {}, in(o, fn) { const was = P.M; P.M = move(was, o); fn(); P.M = was; },
+    part(name, material, colour, o = {}) {
+      const m = made[name]; if (!m) return; let M = move(P.M, o); if (o.size != null) M = K.mul(M, Array.isArray(o.size) ? K.size(...o.size) : K.size(o.size));
+      const points = []; for (let i = 0; i < m.v.length; i += 8) points.push([0, 1, 2].map(e => M[e] * m.v[i] + M[4 + e] * m.v[i + 1] + M[8 + e] * m.v[i + 2] + M[12 + e])); out.push({ name, material, points });
+    } };
+  look.draw(P, { v: id => { const d = T.dial(k, id); return d ? T.meant(d, at(id)) : 0; }, at, loud, wind: [0, 0], told, eased: i => told[i] || 0, goes: i => told[i] || 0, secs: 1, still: false, chosen: false });
+  return out;
+}
+/** how far a point is outside a solid, 0 inside */
+export function outside(q, [x, h, y]) {
+  const [what, px, py, low] = q, over = (v, half) => Math.max(0, Math.abs(v) - half);
+  if (what === 'cylinder') return Math.hypot(Math.max(0, Math.hypot(x - px, y - py) - q[4]), Math.max(0, low - h, h - low - q[5]));
+  if (what === 'sphere') return Math.max(0, Math.hypot(x - px, y - py, h - low - q[4]) - q[4]);
+  const a = (q[what === 'box' ? 7 : 6] || 0) * Math.PI / 180, u = (x - px) * Math.cos(a) + (y - py) * Math.sin(a), v = (y - py) * Math.cos(a) - (x - px) * Math.sin(a);
+  if (what === 'capsule') return Math.max(0, Math.hypot(over(u, q[5] / 2), v, h - low - q[4]) - q[4]);
+  const t = (q[8] || 0) * Math.PI / 180, high = Math.abs(q[4] * Math.sin(t)) + Math.abs(q[6] * Math.cos(t)), e = h - low - high / 2;
+  return Math.hypot(over(u * Math.cos(t) + e * Math.sin(t), q[4] / 2), over(v, q[5] / 2), over(e * Math.cos(t) - u * Math.sin(t), q[6] / 2));
+}

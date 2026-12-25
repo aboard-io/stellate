@@ -1,8 +1,11 @@
-// node tests/browser/run.mjs surgical-eq
+// node tests/browser/run.mjs surgical-eq     PICTURES=folder keeps what it looks like
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
 
 const browser = await chromium.launch(), errors = [];
+const keep = async (page, name) => {
+  if (process.env.PICTURES) await page.screenshot({ path: `${process.env.PICTURES}/${name}.png` });
+};
 try {
   const p = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
   p.on('pageerror', e => errors.push(e.message));
@@ -54,7 +57,9 @@ try {
     })));
   }
   await band.nth(3).tap();
-  const point = points.nth(9), was = await settings(), r = await point.boundingBox();
+  const point = points.nth(9), was = await settings();
+  await point.scrollIntoViewIfNeeded();
+  const r = await point.boundingBox();
   const x = r.x + r.width / 2, y = r.y + r.height / 2;
   await p.mouse.move(x, y);
   await p.mouse.down();
@@ -92,6 +97,74 @@ try {
   await last.tap();
   await last.tap();
   assert.equal((await settings())[71], 50);
+  const beforeBypass = await settings();
+  const top = p.locator('.ff .eq-toggle, .ff .eq-display button, .ff .eq-display select');
+  assert(await top.evaluateAll(es => es.length >= 6 && es.every(e => {
+    const box = e.getBoundingClientRect();
+    return box.width >= 44 && box.height >= 44 && (e.getAttribute('aria-label') || e.textContent);
+  })));
+  await key('p.87').press('Space');
+  await last.scrollIntoViewIfNeeded();
+  await p.waitForSelector('.ff .eq-point[data-bypass=true]');
+  assert.equal(await last.getAttribute('data-bypass'), 'true');
+  assert.match(await last.getAttribute('aria-valuetext'), /Bypassed/);
+  await key('p.87').tap();
+  assert.deepEqual(await settings(), beforeBypass);
+  await key('p.88').press('Enter');
+  await input.fill('-6 dB');
+  await input.press('Enter');
+  assert(Math.abs((await settings())[88] - (50 - 6 / .36)) < .001);
+  await key('p.76').press('Enter');
+  await input.fill('-9 dB');
+  await input.press('Enter');
+  await p.evaluate(t => {
+    const M = window.S88;
+    const params = M.song.tracks[t].inserts[0].p;
+    const row = [t, 0, 100, ...params, ...Array(8).fill(-3), ...Array(8).fill(-24)];
+    window.feedMeter = setInterval(() => { M.status.mix.insertNow = [row.slice()]; }, 30);
+  }, t);
+  await last.scrollIntoViewIfNeeded();
+  await p.waitForSelector('.eq-level', { state: 'attached' });
+  assert.match(await p.locator('.ff-say').innerText(), /Hearing -24 dBFS/);
+  assert.match(await p.locator('.ff .fs-art').textContent(), /↓ 9 dB/);
+  await keep(p, 'phone-moving');
+  const tick = p.locator('.eq-threshold'), prior = await tick.getAttribute('d');
+  await key('p.75').press('ArrowDown');
+  await last.scrollIntoViewIfNeeded();
+  await p.waitForFunction(d => document.querySelector('.eq-threshold')?.getAttribute('d') !== d, prior);
+  assert.notEqual(await tick.getAttribute('d'), prior);
+  await p.evaluate(() => clearInterval(window.feedMeter));
+  await key('p.90').press('Space');
+  await last.scrollIntoViewIfNeeded();
+  await p.waitForSelector('.eq-peak', { state: 'attached' });
+  await key('p.89').tap();
+  assert.equal(await key('p.89').getAttribute('aria-pressed'), 'true');
+  await last.scrollIntoViewIfNeeded();
+  await p.waitForFunction(() => document.querySelector('.ff-say')?.innerText.includes('Frozen spectrum'));
+  await keep(p, 'phone-frozen');
+  await key('clear').press('Enter');
+  assert.equal(await p.locator('.eq-peak').count(), 0);
+  await key('p.89').tap();
+  await last.scrollIntoViewIfNeeded();
+  await p.waitForSelector('.eq-peak', { state: 'attached' });
+  const audioSettings = (await settings()).slice(0, 89);
+  for (const [index, scale] of [3, 6, 12, 24].entries()) {
+    await key('p.91').selectOption({ index });
+    assert.deepEqual((await settings()).slice(0, 89), audioSettings);
+    await last.scrollIntoViewIfNeeded();
+    await p.waitForFunction(scale => [...document.querySelectorAll('.ff .fs-art text')]
+      .some(e => e.textContent === String(-scale)), scale);
+  }
+  for (const label of ['Lo cut', 'Hi cut']) {
+    await key('p.73').selectOption({ label });
+    for (const value of [0, 50, 100]) {
+      await key('p.99:' + value).press('Space');
+      assert.equal((await settings())[99], value);
+      assert(await p.locator('.ff-body').evaluate(e => e.scrollWidth <= e.clientWidth + 1));
+    }
+  }
+  await key('p.73').selectOption({ label: 'Bell' });
+  assert(await p.locator('.eq-slope').isHidden());
   await key('more').tap();
   await p.locator('.eq-overlay select').selectOption({ index: 1 });
   await point.scrollIntoViewIfNeeded();
@@ -103,6 +176,10 @@ try {
   await p.emulateMedia({ reducedMotion: 'reduce' });
   await last.press('ArrowDown');
   await p.waitForSelector('.fs-surgical[data-word=settings]');
+  await p.setViewportSize({ width: 1280, height: 800 });
+  await p.waitForTimeout(600);
+  await last.scrollIntoViewIfNeeded();
+  await keep(p, 'desk');
   assert.deepEqual(errors, []);
   console.log('ok   Surgical EQ at 390 px, touch, keyboard, wheel, typing, preset and undo');
 } finally { await browser.close(); }

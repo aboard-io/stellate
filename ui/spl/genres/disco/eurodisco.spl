@@ -23,7 +23,7 @@ let genre = {
     open_hat: [],
     tom: [],
     then: none,
-    cycle: true, with_bass: true, kit: "Rhythm box kit", level: 2, reverb: 14,
+    cycle: true, with_bass: true, kit: "Rhythm box kit", level: -1, reverb: 14,
     effect: {type: "warm", amount: 50, mix: 90},
   },
   beat: {style: "cycle"},
@@ -39,7 +39,7 @@ let genre = {
   comping: {style: "slow pads"},
   melody: {style: "quiet song", notes: [2, 6], held: 80, rests: 35, repeats: 35},
   percussion: {
-    sound: "Hand drum kit, model", plays: "tambourine", player: "TAMBOURINE", level: -9,
+    sound: "Hand drum kit, model", plays: "tambourine", player: "TAMBOURINE", level: -7,
   },
   texture: {
     sound: "String machine", plays: "held", player: "STRING SYNTH", level: -12,

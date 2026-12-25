@@ -25,7 +25,7 @@ let genre = {
     cycle: true, kit: "Hand drum kit, model", level: 6, reverb: 10,
   },
   chords: {
-    sound: "Dulcimer, model", player: "YANGQIN", plays: "line", level: 8, pan: 14, reverb: 14,
+    sound: "Dulcimer, model", player: "YANGQIN", plays: "line", level: 4, pan: 14, reverb: 14,
   },
   lead: {
     sound: "Flute, model", player: "DIZI", phrases: "long", level: 1, pan: -4, reverb: 16,
@@ -35,7 +35,7 @@ let genre = {
     style: "five notes", by: {line: 1, song: 3}, notes: [4, 8], held: 84, rests: 6, leaps: 26,
     figures: [[1, -1, -1], [-1, 1, 1], [2, -1, -1]], offbeat: 18,
   },
-  texture: {sound: "Oud, model", plays: "running", player: "PIPA", octave: 0, level: 8},
+  texture: {sound: "Oud, model", plays: "running", player: "PIPA", octave: 0, level: 4},
   rhythm: {sound: "Harmonium, model", plays: "unison", player: "SHENG", level: -10},
   counter: {sound: "Erhu, synth", plays: "varied", player: "ERHU", level: 2},
   voice: {sound: "Banjo, model", plays: "skeleton", player: "SANXIAN", octave: -1, level: 0},

@@ -13,7 +13,7 @@ let genre = {
   },
   form: {
     energy: "wave",
-    sections: [{role: "verse", name: "Fiddle kick-off", bars: 4, with: ["drums", "bass", "rhythm", "chords", "counter"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm", "texture", "percussion", "drone"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "texture", "percussion", "drone"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm", "texture", "percussion", "drone"]}, {role: "verse", name: "Last line", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "texture", "percussion", "drone"]}, {role: "solo", name: "Piano", bars: 8, with: ["drums", "bass", "rhythm", "chords"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm", "texture", "percussion", "drone"]}, {role: "verse", name: "Last line", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm", "texture", "percussion", "drone"]}, {role: "tag", name: "Tag", bars: 2}],
+    sections: [{role: "verse", name: "Fiddle kick-off", bars: 4, with: ["drums", "bass", "rhythm", "chords", "counter"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm"]}, {role: "verse", name: "Last line", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm"]}, {role: "solo", name: "Piano", bars: 8, with: ["drums", "bass", "rhythm", "chords"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm"]}, {role: "verse", name: "Last line", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm"]}, {role: "tag", name: "Tag", bars: 2}],
   },
   practice: none,
   dials: {
@@ -43,7 +43,7 @@ let genre = {
   rhythm: {
     sound: "Steel guitar, model", plays: "strum", player: "GUITAR", level: -4,
   },
-  counter: {sound: "Violin, model", plays: "answers", player: "FIDDLE", level: 6},
+  counter: {sound: "Violin, model", plays: "answers", player: "FIDDLE", level: 4},
   voice: {
     sound: "Gliding lead guitar", plays: "answers", player: "STEEL", level: -8,
   },

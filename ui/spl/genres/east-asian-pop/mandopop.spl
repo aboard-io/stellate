@@ -32,7 +32,7 @@ let genre = {
     open_hat: [],
     rim: [{at: 15, chance: 40}],
     then: [{kick: [{at: 0, hard: true}, 6, 7, {at: 10, hard: true}, 15]}],
-    kit: "Boom kit", level: -5, reverb: 8,
+    kit: "Boom kit", level: 0, reverb: 8,
   },
   beat: {style: "boom bap"},
   bass: {sound: "Finger bass, model", player: "BASS", line: none, level: 0, reverb: 0},
@@ -46,7 +46,7 @@ let genre = {
   },
   texture: {sound: "String quartet, model", plays: "film strings", player: "STRINGS", level: -2},
   rhythm: {sound: "Tine piano, model", plays: "smooth keys", player: "ELEC. PIANO", level: 0},
-  counter: {sound: "Koto, model", plays: "varied", player: "GUZHENG", octave: 1, level: 8},
+  counter: {sound: "Koto, model", plays: "varied", player: "GUZHENG", octave: 1, level: 4},
   voice: {sound: "Alto trio, sung", plays: "sixths", player: "BACKING", level: -6},
   style: {air: false},
 }

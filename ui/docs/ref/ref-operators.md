@@ -781,7 +781,7 @@ See also: [`design.net`](cmd-design.md#design-net), [`BUILT`](ref-operators.md#b
 
 Computes people who shout, birds, machines, insects, ice and strange bodies, and things that happen: a sea, a helicopter, a shot, applause, a telephone, a hand on a string, a breath and a cymbal backwards.
 
-Models: SHOUT, CROWD, ANSWER, SYRINX, GEARS, PRESS, STEAM, BRAKE, SWARM, SCRAPE, ICE, WHISTLER, BODY, SEA, HELICOPTER, SHOT, CLAPS, TELEPHONE, FRET, BREATH, SWELL.
+Models: SHOUT, CROWD, ANSWER, SYRINX, GEARS, PRESS, STEAM, BRAKE, SWARM, SCRAPE, ICE, WHISTLER, BODY, SEA, HELICOPTER, SHOT, CLAPS, TELEPHONE, FRET, BREATH, SWELL, TUTTI.
 
 Table: Controls of WILD
 
@@ -881,6 +881,7 @@ Table: Controls of WILD
 | **TOGETHER** (CLAPS) | 0 to 127 | Moves the claps from each person's own pace to the beat. |
 | **HALL** (CLAPS) | 0 to 127 | Sets how much of the hall is heard. |
 | **WHISTLES** (CLAPS) | 0 to 127 | Adds people who whistle through their fingers. |
+| **WHOOPS** (CLAPS) | 0 to 127 | Sets how often someone in the crowd calls out. |
 | **HARD** (TELEPHONE) | 0 to 127 | Sets how hard the clapper strikes the bells. |
 | **APART** (TELEPHONE) | 0 to 127 | Sets the interval between the two bells, from nearly the same note to an octave. |
 | **LOOSE** (TELEPHONE) | 0 to 127 | Makes the receiver rattle on its hook. |
@@ -909,6 +910,14 @@ Table: Controls of WILD
 | **LANDS** (SWELL) | 0 to 127 | Sets how many beats pass before the cymbal arrives: none, 1/2, 1, 1 1/2, 2, 3, 4, 6 or 8. With none it is struck at once. |
 | **AFTER** (SWELL) | 0 to 127 | Sets how long the cymbal rings after it arrives. At 0 it stops dead. |
 | **WASH** (SWELL) | 0 to 127 | Sets the hiss of the cymbal against its notes. |
+| **FORCE** (TUTTI) | 0 to 127 | Sets how the chord lands, from played together to thrown. Turned up, the brass and the drums come forward and the sound opens. |
+| **SEATS** (TUTTI) | 0 to 127 | Sets who plays. At the bottom, strings and winds alone. In the middle, everybody. At the top, brass alone. |
+| **GRIT** (TUTTI) | 0 to 127 | Sets how coarse the sampler's steps are, and how slow it runs. |
+| **CHORD** (TUTTI) | 0 to 127 | Chooses the chord: octaves, a fifth, major, minor, a fourth, diminished, two fourths, or the great minor stroke. |
+| **WEIGHT** (TUTTI) | 0 to 127 | Sets how much basses, tuba, kettledrums and big drum stand under the chord. |
+| **LENGTH** (TUTTI) | 0 to 127 | Sets the length, from a stab to the whole hall. Low keys are longer. |
+| **AIR** (TUTTI) | 0 to 127 | Sets how much cymbal is over the chord. |
+| **AGE** (TUTTI) | 0 to 127 | Goes from a clean hall to an old record in an old sampler, which is flat, loud and nearly in one ear. |
 
 ```spl alone
 track.select t=2

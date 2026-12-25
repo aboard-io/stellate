@@ -19,7 +19,7 @@ let genre = {
     kick: [0, 6, 8],
     snare: [{at: 4, hard: true}, {at: 12, hard: true}],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    kit: "Room kit, model", level: -3, reverb: 14,
+    kit: "Room kit, model", level: 0, reverb: 14,
   },
   bass: {sound: "Picked bass, model", level: 2},
   chords: {
@@ -41,7 +41,7 @@ let genre = {
   percussion: {
     sound: "Hand drum kit, model",
     steps: {open_hat: [0, 2, {at: 4, hard: true}, 6, 8, 10, {at: 12, hard: true}, 14]},
-    player: "TAMBOURINE", level: -2,
+    player: "TAMBOURINE", level: 0,
   },
   counter: {
     sound: "Tenor duet, sung", plays: "thirds", player: "THREE VOICES", level: -1,
@@ -49,7 +49,7 @@ let genre = {
   voice: {
     sound: "Twelve-string, model",
     line: [[0, 1, 2], [2, 5, 2], [4, 8, 2], [6, 9, 2], [8, 8, 2], [10, 5, 2], [12, 6, 2], [14, 5, 2], [16, 1, 2], [18, 5, 2], [20, 8, 2], [22, 9, 2], [24, 8, 2], [26, 7, 2], [28, 5, 2], [30, 4, 2]],
-    player: "TWELVE", level: 14,
+    player: "TWELVE", level: 5,
   },
   style: {sound: "rock", mix: "FOLK", air: false},
 }

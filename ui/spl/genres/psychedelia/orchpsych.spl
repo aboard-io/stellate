@@ -17,7 +17,7 @@ let genre = {
     kick: [0, 6, 10],
     hat: [0, 4, 8, 12],
     rim: [],
-    kit: "Loud room kit, sampled", level: 3, reverb: 24,
+    kit: "Loud room kit, sampled", level: 1, reverb: 24,
     effect: {type: "hard", amount: 45, mix: 60},
   },
   bass: {
@@ -46,7 +46,7 @@ let genre = {
     sound: "Grand piano, model", plays: "eighth notes", player: "PIANO", level: -10,
   },
   texture: {
-    sound: "Wide choir, sung", plays: "held", player: "KEYBOARD CHR", level: -18,
+    sound: "Wide choir, sung", plays: "held", player: "KEYBOARD CHR", level: -13,
   },
   counter: {
     sound: "French horn, model", plays: "counter", player: "HORNS", level: -4,

@@ -130,6 +130,7 @@ void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
     delete mcOld.exchange(nullptr, std::memory_order_acq_rel); // (the one the audio thread let go of)
     auto* m = new mc::Machine();
     m->load(p, sr);
+    m->letRest();
     delete mcNew.exchange(m, std::memory_order_acq_rel); // (one made before and not yet taken up: never seen, freed)
 }
 
@@ -311,12 +312,12 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         clean = false;
         lat = 0;
         const float hz = key && s.keyHp > 0 ? float(eq::cutHz(s.keyHp)) : 0;
-        if (hz && hz != keyHz) {
+        if (hz != 0 && hz != keyHz) {
             if (keyHz <= 0) keyHpf.reset();
             keyHpf.highpass(hz, .7071, sr);
         }
         keyHz = hz;
-        if (!hz) surgical->process(s, sr, L, R, n, key, audition);
+        if (hz == 0) surgical->process(s, sr, L, R, n, key, audition);
         else for (int at = 0; at < n; at += 128) {
             float filtered[128];
             const int count = std::min(n - at, 128);
@@ -945,7 +946,9 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
         float* xr = R + i0;
         float* yl = tw[0];
         float* yr = tw[1];
-        if (dryLine) {
+        // (asleep for longer than that line is long, there is only silence in it: it can wait too)
+        const bool dryRuns = dryLine && !(mcm->resting() && uRested.load(std::memory_order_relaxed) >= PDC_CAP && dryLine->delay() == uLat);
+        if (dryRuns) {
             std::copy_n(xl, m, dryL);
             std::copy_n(xr, m, dryR);
             dryLine->run(dryL, dryR, m, uLat);
@@ -958,8 +961,14 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
             for (int q = 0; q < mc::NKNOB; ++q) kp[q] = uLast[q] + (s.p[q] - uLast[q]) * f;
         }
         if (tapSink) mcm->setTapSink(tapSink, i0);
-        mcm->run(xl, xr, yl, yr, m, kp, clk.bpm, clk.pos16 + clk.inc16 * i0, clk.inc16);
+        const bool rested = mcm->process(xl, xr, yl, yr, m, kp, clk.bpm, clk.pos16 + clk.inc16 * i0, clk.inc16);
         if (tapSink) mcm->setTapSink(nullptr, 0);
+        uRested.store(rested ? std::min(uRested.load(std::memory_order_relaxed) + m, PDC_CAP) : 0, std::memory_order_relaxed);
+        if (rested && wet == target && !dryRuns) { // (silence, against what is as good as silence)
+            if (wet >= 1) { std::fill_n(xl, m, 0.f); std::fill_n(xr, m, 0.f); }
+            else for (int j = 0; j < m; ++j) { xl[j] -= xl[j] * wet; xr[j] -= xr[j] * wet; }
+            continue;
+        }
         for (int j = 0; j < m; ++j) {
             const float a = std::isfinite(yl[j]) ? clampf(yl[j], -4, 4) : 0.f, b = std::isfinite(yr[j]) ? clampf(yr[j], -4, 4) : 0.f;
             wet += (target - wet) * wk;
@@ -968,7 +977,7 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
                 auto& db = tapSink->gr[size_t(i0 + j)].db;
                 for (int ch = 0; ch < 3; ++ch) db[ch] = TapGrSink::mixedDb(s88m::exp2(db[ch] * 0.166096405f), wet);
             }
-            const float dl = dryLine ? dryL[j] : xl[j], dr = dryLine ? dryR[j] : xr[j];
+            const float dl = dryRuns ? dryL[j] : xl[j], dr = dryRuns ? dryR[j] : xr[j];
             xl[j] = dl + (a - dl) * wet;
             xr[j] = dr + (b - dr) * wet;
         }
@@ -1044,12 +1053,26 @@ void TrackStrip::width(float* L, float* R, float width, int n, double sr) {
     if (std::fabs(wHp) < 1e-20f) wHp = 0;
 }
 
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wfloat-equal" // exact on purpose: silence, and faders that stand still
 void TrackStrip::process(const float* L, const float* R, float level, float pan, bool muted, const float* sends,
                          float* mainL, float* mainR, float* const* sendL, float* const* sendR, float* outL, float* outR, int n, double sr, int pre, const float* drive, bool source) {
     const float p = clampf(pan / 100, -1, 1), lv = muted ? 0.f : clampf(level, 0, 200) / 100;
     const float tl = lv * std::min(1.f, 1 - p), tr = lv * std::min(1.f, 1 + p);
     const float k = float(1 - s88m::exp(-1 / (0.004 * sr)));
     if (gl < 0) { gl = tl0 = tl; gr = tr0 = tr; gm = muted ? 0.f : 1.f; for (int s = 0; s < numFx; ++s) gs[s] = ts0[s] = sends[s]; }
+    // a silent track whose faders stand still: silence added to everything it goes to, which is nothing (bit for bit)
+    const float gl0 = gl, gr0 = gr, gm0 = gm;
+    float gs0[numFx];
+    std::copy_n(gs, numFx, gs0);
+    const bool held = tl == tl0 && tr == tr0 && std::equal(sends, sends + numFx, ts0);
+    if (settled && held && (muted ? 0.f : 1.f) == mt0) {
+        float most = 0;
+        bool sane = true;
+        for (int i = 0; i < n; ++i) { most = std::max(most, std::max(std::fabs(L[i]), std::fabs(R[i]))); sane = sane && L[i] == L[i] && R[i] == R[i]; }
+        if (sane && most == 0) { peak = 0; if (outL) std::fill_n(outL, n, 0.f); if (outR) std::fill_n(outR, n, 0.f); return; }
+    }
+    mt0 = muted ? 0.f : 1.f;
     if (pre & ((1 << numFx) - 1)) { // (section 35) a pre-fader send: the strip's input, cut only by the mute
         const float tm = muted ? 0.f : 1.f;
         for (int i = 0; i < n; ++i) {
@@ -1084,7 +1107,9 @@ void TrackStrip::process(const float* L, const float* R, float level, float pan,
     peak = pk;
     tl0 = tl; tr0 = tr;
     for (int s = 0; s < numFx; ++s) ts0[s] = sends[s];
+    settled = held && gl == gl0 && gr == gr0 && gm == gm0 && std::equal(gs, gs + numFx, gs0);
 }
+#pragma clang diagnostic pop
 
 // a native block (section 49): one of the machine's inserts inside a program (Micro.h NATIVE), at MIX 100, its memory
 // all made here, off the audio thread (its ring, its pack's programs, a send's program), as a pad strip's never are

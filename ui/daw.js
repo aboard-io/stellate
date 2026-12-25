@@ -468,7 +468,11 @@ const flushSong = () => {
 const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(flushSong, 600); };
 addEventListener('pagehide', flushSong);
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushSong(); });
+/** Space presses the control the keyboard is on, as Enter does. Anywhere else it plays */
+const PRESSED = 'button, summary, a[href], [role=button], [role=radio], [role=tab], [role=option], [role=switch], [role=checkbox]';
+const presses = e => e.key === ' ' && !!e.target.closest?.(PRESSED)?.matches(':focus-visible');
 const keys = e => { if (e.target.closest('input, select, textarea') || e.defaultPrevented) return;
+  if (presses(e)) return;
   if (C.keyOf(e) === 'f8' && !e.target.closest('.pl-pop')) {
     if (!e.repeat) C.exec('song.tapTempo');
     return e.preventDefault();

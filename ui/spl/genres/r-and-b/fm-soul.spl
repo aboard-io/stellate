@@ -24,7 +24,7 @@ let genre = {
     kit: "Electronic kit, sampled", dark: 1, reverb: 24,
   },
   bass: {
-    sound: "FM bass", player: "FM BASS", slides: false, level: 20, reverb: 3,
+    sound: "FM bass", player: "FM BASS", slides: false, level: 15, reverb: 3,
   },
   chords: {
     sound: "FM piano, sampled", player: "FM PIANO", level: 0, pan: -24, echo: 14, reverb: 35,

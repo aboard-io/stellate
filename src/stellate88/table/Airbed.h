@@ -302,11 +302,11 @@ private:
             b.v[to].way *= 1 - 0.92f * shut;
         }
         if (any) {
-            b.beat += double(w.dt) * (7 + 8 * root) * (1 + 0.18 * w.drift(31, w.now * double(w.dt) * 5));
+            b.beat += double(w.dt) * (7 + 8 * root) * (1 + 0.18 * w.drift(31, double(w.now) * double(w.dt) * 5));
             if (std::floor(b.beat) > std::floor(was)) ++b.taps;
         }
         if (b.wet > 0.01f) for (int i = 0; i < VALVES; ++i)
-            b.v[i].way *= 1 - std::min(0.85f, b.wet * 0.04f) * (0.5f + 0.5f * w.drift(200 + 64 * uint32_t(i), w.now * double(w.dt) * (17 + i)));
+            b.v[i].way *= 1 - std::min(0.85f, b.wet * 0.04f) * (0.5f + 0.5f * w.drift(200 + 64 * uint32_t(i), double(w.now) * double(w.dt) * (17 + i)));
     }
 
     // what lies on it must not sleep in the air when the bed goes down

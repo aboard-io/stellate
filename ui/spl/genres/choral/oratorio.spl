@@ -37,11 +37,11 @@ let genre = {
   drone: {
     sound: "Bass choir, sung", plays: "held", player: "BASSES", octave: 1, level: 2,
   },
-  rhythm: {sound: "Trumpet, model", plays: "stabs", player: "TRUMPETS", level: 2},
+  rhythm: {sound: "Trumpet, model", plays: "stabs", player: "TRUMPETS", level: 0},
   texture: {
     sound: "String quartet, model", plays: "running", player: "STRINGS", level: 0,
   },
-  counter: {sound: "Alto trio, sung", plays: "thirds", player: "ALTOS", level: 0},
+  counter: {sound: "Alto trio, sung", plays: "alto", player: "ALTOS", level: 0},
   voice: {
     sound: "Tenor duet, sung", plays: "unison", player: "TENOR", octave: -1, level: 3,
   },

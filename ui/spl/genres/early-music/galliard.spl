@@ -1,0 +1,90 @@
+# GALLIARD: five steps and a leap. Three hops, a jump, a landing: one, two, three, four, and, six. Lute, flute,
+# violin and cittern play each strain twice, the second time with twice the notes.
+let genre = {
+  name: "GALLIARD", group: "RENAISSANCE",
+  about: "Count six, and feel the jump: the fifth beat is missing, because the dancers are in the air",
+  year: 1599, place: "London", tempo: [138, 160], meter: "3/4", key: ["G", "D"],
+  scale: "dorian", tune_scale: "dorian", tuning: "MEANTONE",
+  harmony: {
+    voicing: "triads",
+    verse: [1, 1, 7, 7, 3, 1, {chord: 5, as: "major"}, {chord: 1, as: "major"}],
+    chorus: [3, 3, 7, 7, 1, 4, {chord: 5, as: "major"}, {chord: 1, as: "major"}],
+    bridge: [3, 7, 1, {chord: 5, as: "major"}, 1, 4, {chord: 5, as: "major"}, {chord: 1, as: "major"}],
+    settle: true,
+  },
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "First strain", bars: 8, with: ["drums", "bass", "chords", "lead", "counter"]}, {role: "verse", name: "Divisions", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "voice"]}, {role: "chorus", name: "Second strain", bars: 8, with: ["drums", "bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Divisions", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "voice"]}, {role: "verse", name: "Lute alone", bars: 8, with: ["rhythm", "bass"], lead: "rhythm"}, {role: "bridge", name: "Third strain", bars: 8, with: ["drums", "bass", "chords", "lead", "counter"]}, {role: "bridge", name: "Divisions", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "voice"], tempo: [100, 92]}],
+  },
+  timeline: {steps: [0, 4, 8, 12, 18, 20], follow: 60},
+  dials: {
+    graces: 8, turns: 12, runs: 14, lilt: 8, slows: 10, accents: 35, touch: 40,
+  },
+  drums: {
+    kick: [{at: 0, hard: true}, 4, 8],
+    tom: [{at: 6, chance: 30}],
+    then: [{kick: [{at: 0, hard: true}, 6, {at: 8, hard: true}]}],
+    cycle: true, kit: "World kit, model", level: 2, reverb: 18,
+  },
+  beat: {style: "cycle"},
+  bass: {
+    sound: "Cello, model", player: "BASS VIOL", level: 2, pan: 12, reverb: 20,
+  },
+  chords: {
+    sound: "Twelve-string, model", player: "CITTERN", plays: "chords", level: 1, pan: -20,
+    reverb: 16,
+  },
+  lead: {
+    sound: "Violin, model", player: "TREBLE VIOL", phrases: "pairs", level: 2, pan: -8,
+    reverb: 22,
+  },
+  bassline: {style: "hymn", notes: [2, 3]},
+  comping: {style: "strum", notes: [3, 4], rhythms: [[0, 4, 8], [0, 6, 8]]},
+  melody: {
+    style: "court dance", notes: [3, 5],
+    rhythms: [[0, 4, 8, 12, 18, 20], [0, 4, 8, 12, 16, 20], [0, 6, 8, 12, 18, 20]], held: 70,
+    range: [1, 9], leaps: 26,
+  },
+  rhythm: {
+    sound: "Lute, synth", plays: "arpeggio", player: "LUTE", level: 5, pan: 14,
+  },
+  counter: {
+    sound: "Flute, model", plays: "thirds", player: "FLUTE", level: 8, pan: 8,
+  },
+  voice: {
+    sound: "Recorder, model", plays: "running", player: "DIVISIONS", level: -2,
+  },
+  style: {sound: "early", mix: "EARLY MUSIC", glue: 1},
+}
+
+let reading = {
+  defines: [
+    "Six beats with a leap on the fifth",
+    "Lively, for dancers who jump",
+    "Two or three strains, each played twice",
+    "The repeat broken into quick notes",
+    "Often made of the tune of the pavane before it",
+  ],
+  tempo: [120, 180],
+  meter: ["3/4"],
+  scale: ["dorian", "melodic minor", "harmonic minor"],
+  chords: "many",
+  has: ["violin", "flute", "lute", "cello", "twelve-string", "frame drum"],
+  lacks: ["singer", "piano", "brass", "electric"],
+  rhythm: "Two bars of three make one step: four even beats, a long one that is held in the air, a short one to land on.",
+  melody: "Square phrases of four steps, chords spelled out, with a firm end.",
+  harmony: "Minor home, major at the ends; the second strain goes to the brighter side.",
+  instruments: "A broken consort: lute, bandora, cittern, bass viol, flute and treble viol; or one lute alone.",
+  form: "AA BB CC, with divisions.",
+  production: "A long hall with a wooden floor.",
+  who: "John Dowland, Anthony Holborne, Thomas Morley; Queen Elizabeth danced six or seven of a morning",
+  where: "Italy first, then France, Spain and England",
+  when: "The 16th century and the first years of the 17th",
+  from: ["the saltarello", "dances of northern Italy"],
+  led_to: ["the suite", "the tune of God Save the King"],
+  hear: ["The Earl of Essex's Galliard, John Dowland", "The Fairie Round, Anthony Holborne"],
+  articles: ["Galliard", "Pavane", "Cittern"],
+  sure: "well",
+  own: ["The broken consort and its instruments", "The pieces"],
+  cannot: ["Cittern: a twelve-string guitar", "Viols, which are violin and cello here"],
+}

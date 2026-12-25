@@ -12,7 +12,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "intro", name: "Guitar", bars: 4, with: ["chords", "drums"]}, {role: "verse", name: "Story", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Story", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "solo", name: "Guitar", bars: 8, with: ["drums", "bass", "chords", "percussion"]}, {role: "verse", name: "The moral", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "outro", name: "Last cup", bars: 4, tempo: [100, 82]}],
+    sections: [{role: "intro", name: "Guitar", bars: 4, with: ["chords", "drums"]}, {role: "verse", name: "Story", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Story", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "solo", name: "Guitar", bars: 8, with: ["drums", "bass", "chords"]}, {role: "verse", name: "The moral", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "outro", name: "Last cup", bars: 4, tempo: [100, 82]}],
   },
   dials: {slides: 5, broken: 40, busy: 52, lilt: 20, touch: 60, space: 58},
   drums: {
@@ -20,14 +20,14 @@ let genre = {
     tom: [{at: 0, hard: true}, 6, {at: 8, chance: 60}, 14],
     bell: [0, 3, 6, 8, 11, 14],
     always: {bell: [0, 3, 6, 8, 11, 14]},
-    kit: "Hand drum kit, model", level: 28, reverb: 20,
+    kit: "Hand drum kit, model", level: 8, reverb: 20,
   },
   beat: {style: "latin"},
   bass: {
     sound: "Kalimba, model", player: "RUMBA BOX", octave: -1, level: -2, reverb: 12,
   },
   chords: {
-    sound: "Nylon guitar, model", player: "GUITAR", plays: "line", amp: "nylon", level: 18,
+    sound: "Nylon guitar, model", player: "GUITAR", plays: "line", amp: "nylon", level: 4,
     dark: 1, pan: -10, reverb: 13,
   },
   lead: {

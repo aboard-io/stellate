@@ -533,7 +533,28 @@
   "jubilee-qt",
   "bounce",
   "chicago-soul",
-  "memphis-rap"
+  "memphis-rap",
+  "candombe",
+  "crust",
+  "darkwave",
+  "grindcore",
+  "jungle",
+  "kundiman",
+  "stoner-rock",
+  "ewe-drumming",
+  "gnawa",
+  "gong-kebyar",
+  "juju",
+  "mbira",
+  "son-jarocho",
+  "fuji",
+  "galliard",
+  "ghazal",
+  "lute-song",
+  "madrigal",
+  "mugham",
+  "taarab",
+  "tuareg-guitar"
  ],
  "folders": {
   "house": [
@@ -559,6 +580,7 @@
    "drum_bass",
    "dubstep",
    "garage",
+   "jungle",
    "uk-garage"
   ],
   "disco": [
@@ -688,6 +710,7 @@
    "rockabilly",
    "roots-rock",
    "sthn-rock",
+   "stoner-rock",
    "surf"
   ],
   "psychedelia": [
@@ -729,6 +752,7 @@
   ],
   "punk": [
    "art-punk",
+   "crust",
    "emo",
    "garage-rock",
    "grebo",
@@ -743,6 +767,7 @@
   "goth": [
    "batcave-goth",
    "cold-wave",
+   "darkwave",
    "deathrock",
    "gothic-rock",
    "leeds-goth",
@@ -768,6 +793,7 @@
    "doom-metal",
    "glam-metal",
    "gothic-metal",
+   "grindcore",
    "heavy-metal",
    "indus-metal",
    "metal",
@@ -958,7 +984,10 @@
    "counterpoint",
    "estampie",
    "franco_flemi",
+   "galliard",
    "isorhythm",
+   "lute-song",
+   "madrigal",
    "pavane",
    "troubadour"
   ],
@@ -1033,9 +1062,12 @@
    "congorumba",
    "coupe_decale",
    "ethio_jazz",
+   "ewe-drumming",
+   "fuji",
    "gqom",
    "highlife",
    "hiplife",
+   "juju",
    "kizomba",
    "kwaito",
    "kwela",
@@ -1043,11 +1075,14 @@
    "mande-guitar",
    "marabi",
    "mbaqanga",
+   "mbira",
    "mbube",
    "palm_wine",
    "pygmy",
    "soukous",
+   "taarab",
    "tsaba_tsaba",
+   "tuareg-guitar",
    "worldbeat"
   ],
   "arab": [
@@ -1056,6 +1091,7 @@
    "andalusi",
    "beirut-tarab",
    "firqa",
+   "gnawa",
    "mahraganat",
    "muwashshah",
    "nuba",
@@ -1075,6 +1111,7 @@
    "afghan-pop",
    "dastgah",
    "iranian-pop",
+   "mugham",
    "tasnif"
   ],
   "india": [
@@ -1083,6 +1120,7 @@
    "carnatic",
    "dhrupad",
    "filmi",
+   "ghazal",
    "khyal",
    "kriti",
    "punjabi-pop",
@@ -1095,6 +1133,7 @@
   "latin": [
    "bachata",
    "bolero",
+   "candombe",
    "contradanza",
    "cuban-rumba",
    "cumbia",
@@ -1127,7 +1166,8 @@
    "banda",
    "corridos",
    "mariachi",
-   "norteno"
+   "norteno",
+   "son-jarocho"
   ],
   "east-asia": [
    "gagaku",
@@ -1153,8 +1193,10 @@
   "southeast-asia": [
    "dangdut",
    "gamelan",
+   "gong-kebyar",
    "khmerrock",
    "kroncong",
+   "kundiman",
    "luk-thung",
    "manila-sound",
    "nhac-vang"

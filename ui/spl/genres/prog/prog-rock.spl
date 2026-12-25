@@ -8,7 +8,7 @@ let genre = {
   },
   form: {
     plan: "arc",
-    sections: [{role: "verse", bars: 8, name: "OVERTURE", with: ["drums", "bass", "chords", "counter", "texture"]}, {role: "verse", bars: 8, name: "SONG", with: ["drums", "bass", "chords", "lead", "rhythm", "texture"]}, {role: "chorus", bars: 8, name: "REFRAIN", with: ["drums", "bass", "chords", "lead", "rhythm", "texture"]}, {role: "solo", bars: 16, name: "ORGAN SOLO", with: ["drums", "bass", "chords", "lead", "rhythm", "texture"]}, {role: "bridge", bars: 8, name: "STILL PART", with: ["rhythm", "lead", "texture"]}, {role: "bridge", bars: 8, name: "SYNTH TAKES IT", with: ["drums", "bass", "chords", "counter"]}, {role: "verse", bars: 8, name: "SONG RETURNS", with: ["drums", "bass", "chords", "lead", "rhythm", "texture"]}, {role: "chorus", bars: 8, name: "GRAND ENDING", with: ["drums", "bass", "chords", "lead", "rhythm", "texture", "counter"]}, {role: "outro", bars: 2, with: ["drums", "bass", "chords", "lead", "rhythm", "texture"]}],
+    sections: [{role: "verse", bars: 8, name: "OVERTURE", with: ["drums", "bass", "chords", "counter", "texture"]}, {role: "verse", bars: 8, name: "SONG", with: ["drums", "bass", "chords", "lead", "rhythm", "texture"]}, {role: "chorus", bars: 8, name: "REFRAIN", with: ["drums", "bass", "chords", "lead", "rhythm", "texture"]}, {role: "solo", bars: 16, name: "ORGAN SOLO", with: ["drums", "bass", "chords", "lead", "rhythm", "texture"]}, {role: "bridge", bars: 10, name: "STILL PART", with: ["rhythm", "lead", "texture"], meter: "4/4", chords: [1, 7, 6, 4, 5]}, {role: "bridge", bars: 8, name: "SYNTH TAKES IT", with: ["drums", "bass", "chords", "counter"]}, {role: "verse", bars: 8, name: "SONG RETURNS", with: ["drums", "bass", "chords", "lead", "rhythm", "texture"]}, {role: "chorus", bars: 8, name: "GRAND ENDING", with: ["drums", "bass", "chords", "lead", "rhythm", "texture", "counter"]}, {role: "outro", bars: 2, with: ["drums", "bass", "chords", "lead", "rhythm", "texture"]}],
   },
   dials: {
     trills: none, runs: 8, varies: 25, thirds: none, imitation: 10, fills: 30, contrast: 35,
@@ -87,5 +87,5 @@ let reading = {
   ],
   sure: "well",
   own: ["Tarkus begins in five", "Tempo in numbers"],
-  cannot: ["A change of meter inside one piece: a song here has one", "A tape choir"],
+  cannot: ["A tape choir"],
 }

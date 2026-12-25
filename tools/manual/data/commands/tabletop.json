@@ -91,6 +91,21 @@
     "tabletop.move"
    ]
   },
+  "tabletop.place": {
+   "about": "Puts many things and microphones where they are to stand, all at once and as one step to undo. It is what a hand leaves when it shoves things about. Whatever would stand in something else goes to the nearest free place.",
+   "args": {
+    "things": "A list of `[slot, x, y, turn]`: the thing's place in the list, centimetres right and towards you from the middle, and degrees.",
+    "mics": "A list of `[k, x, y]`: 0 for the left microphone or 1 for the right, and where it stands.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table in the song",
+   "changes": "the Table",
+   "example": "tabletop.use t=0\ntabletop.place things=[[1,20,-10,45]]",
+   "see": [
+    "tabletop.move",
+    "tabletop.turn"
+   ]
+  },
   "tabletop.set": {
    "about": "Sets one dial of a thing. Every dial goes from 0 to 100, whatever its own unit is.",
    "args": {

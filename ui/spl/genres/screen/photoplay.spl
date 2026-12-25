@@ -23,7 +23,7 @@ let genre = {
     sound: "Upright piano, model", player: "PIANO", level: -12, pan: -10, reverb: 16,
   },
   lead: {
-    sound: "Violin, model", player: "VIOLIN", phrases: "pairs", level: 10, pan: 16, reverb: 18,
+    sound: "Violin, model", player: "VIOLIN", phrases: "pairs", level: 4, pan: 16, reverb: 18,
   },
   bassline: {style: "romantic"},
   comping: {

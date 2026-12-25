@@ -8,19 +8,13 @@
 (function () {
 'use strict';
 const M = window.S88, A = window.S88App, C = window.S88C, U = window.S88State.U, O = window.S88Ops, E = window.S88Edits, Doc = window.S88Doc, L = window.S88L, W = window.S88World;
-const wait = (/** @type {number} */ ms) => new Promise(res => setTimeout(res, ms)), copy = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
+const wait = (/** @type {number} */ ms) => A.roomWait(ms);
+const copy = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
 const TAP = 7, BEATS = [0, 1, 2]; // (pads of the kit on track 0: your hand, and what counts for you)
 A.lineRooms = A.lineRooms || {};
 
-// ---- the singers. The measured singers as their presets have them are close and bright. These sing at half voice: the plain
-// style, consonants at half, more breath, little vibrato, and the top rolled off
-const SINGERS = /** @type {Record<string, any>} */ ({
-  'Alto, sung': { cons: 50, vib: 16, cut: 80 }, 'Cantor, sung': { cons: 50, vib: 14, cut: 82 }, 'Soprano, sung': { cons: 45, vib: 30, cut: 76 }, 'Low chant, sung': { cons: 45, vib: 12, cut: 78 } });
-/** a sung preset, softened @param {string} name @param {Record<string, any>} [more] of its voice */
-const soft = (name, more) => {
-  const p = L.presetNamed('patches', name), s = SINGERS[name]; if (!p || !L.patchFrom) return null; const q = L.patchFrom(p); if (!s) return q;
-  const op = q.ops.find((/** @type {any} */ o) => o && o.type === 'VOICE'); if (!op) return q; Object.assign(op, { style: 0, choir: 1, harmony: 0, cons: s.cons, breath: 50 }, more || {}); delete q.lyric;
-  Object.assign(q, { filter: 1, cut: s.cut, res: 0, speech: Object.assign({}, q.speech, { vib: s.vib, glide: 50 }) }); return q; };
+// ---- the singers: softened presets live in os/app/theory.js (A.worldSoft)
+const SINGERS = A.worldSingers, soft = A.worldSoft;
 
 // ---- a line, from a record of the shelf: its parts, each with its syllables. A part has `text`, and beside it a word for each note:
 //   words   "The 'riv- er 'runs"    ' before a strong one; "-" the syllable before goes on
@@ -49,7 +43,9 @@ A.makeLineRoom = (NAME, KEY, own) => {
   const sig = () => M.song.tracks.map((t, i) => i ? t.patterns[0].notes.map(n => [n.s, n.n, n.l, n.w, n.o].join()).join(';') + (t.patch ? t.patch.name : '') : t.name).join('|') + M.song.bpm + JSON.stringify(M.song.tuning || 0);
   /** the line as the song stands */
   const now = () => { if (st.laid !== M.song.tracks && st.v) { st.laid = M.song.tracks; const l = known.get(sig()); if (l) st.v = JSON.parse(l); } return st.v; };
-  const dispatch = (/** @type {Op[]} */ ops, /** @type {string} */ label, keep = true) => { if (ops.length) Doc.dispatch(ops, { label, history: keep }); };
+  const dispatch = (/** @type {Op[]} */ ops, /** @type {string} */ label, keep = true) => {
+    if (ops.length) A.roomDispatch(ops, { label, history: keep });
+  };
   const going = () => A.playing() || (!!A.chart && A.chart().state === 'PLAYING');
   const go = () => { if (going()) return; if (!C.describe('transport.loop').on) C.exec('transport.loop', {}); C.exec('transport.play'); };
   const msStep = () => 15000 / (M.song.bpm || 120);
@@ -125,6 +121,10 @@ A.makeLineRoom = (NAME, KEY, own) => {
       st.was = k; ready();
     },
     begin() { st.run = { n: 0, last: -1 }; st.taps = []; st.raw = []; st.kept = false; ready(); },
+    keep() {
+      const was = copy(st.v);
+      return () => { st.v = was; st.laid = M.song.tracks; if (was) known.set(sig(), JSON.stringify(was)); };
+    },
     loop() { go(); },
     met(/** @type {any} */ c0) { const c = c0[KEY]; if (!c) return undefined; const v = now(); if (!v) return false; if (c.kept) return st.kept; if (c.use) return v.id === c.use; if (c.is) return Object.entries(c.is).every(([k, x]) => (k === 'bpm' ? v.bpm : v.o[k]) === x); const s = score(c0); return !!s && s.ok; },
     score: (/** @type {any} */ c0) => c0[KEY] ? score(c0) : undefined,
@@ -234,14 +234,4 @@ C.defs('studios', [
   { id: 'verse.use', args: { id: 'str' }, label: (c, a) => { const r = W.get(a.id); return r ? r.name.toUpperCase() : 'ANOTHER LINE'; }, noIcon: 'its name', tip: 'Change to this line', on: (c, a) => { const v = R.now(); return !!v && v.id === a.id; }, when: (c, a) => R.live() && !!W.get(a.id), whyNot: () => 'The shelf has no such line', gen: () => ({ id: (R.now() || {}).id }), run: (c, a) => { R.use(a.id); } },
   { id: 'verse.keep', args: {}, label: 'ADD TO MY SONG', icon: 'check', tip: 'Put the line, as you have made it, in the song you came from', when: () => R.mine() && !!R.now(), whyNot: () => 'Open a lesson on words first', gen: () => ({}), run: () => { R.keep(); } },
 ]);
-
-// ---- an example of the shelf whose parts have words is sung with them, by the softer singers (os/app/theory.js lays its notes)
-const plain = A.worldExampleOps, notesOf = (/** @type {any} */ tr) => JSON.stringify(tr.patterns[tr.cur || 0].notes);
-A.worldExampleOps = (s, x) => {
-  const got = plain(s, x), parts = /** @type {any[]} */ (x.parts || []); if (!got || !parts.some(p => p.words)) return got; let d = O.applyAll(s, got.ops); const ops = got.ops.slice();
-  parts.forEach(p => { if (!p.words) return; const t = d.tracks.findIndex((tr, i) => tr.name === p.name && notesOf(tr) !== '[]' && (!s.tracks[i] || notesOf(tr) !== notesOf(s.tracks[i]))); if (t < 0) return; const tr = d.tracks[t], cur = tr.cur || 0, words = list(p.words), v = voiceOf(p), say = new Map(v.cells.map((/** @type {any} */ c) => [c.s, c])), patch = soft(p.sound), strong = new Set(v.cells.filter((/** @type {any} */ c) => c.strong).map((/** @type {any} */ c) => c.s));
-    const more = [O.set(['tracks', t, 'patterns', cur, 'notes'], tr.patterns[cur].notes.map((n, i) => { const c = /** @type {any} */ (say.get(n.s)); return M.note(Object.assign({}, n, { v: strong.has(n.s) ? VEL.strong : VEL.weak, w: c ? c.w : words[i] ? '-' : '' }, c && c.ph ? { ph: c.ph } : {})); })), O.set(['tracks', t, 'mode'], 1), O.set(['tracks', t, 'lang'], p.lang || 'EN'), O.set(['tracks', t, 'sends'], [0, 0, 16]), ...(patch ? [O.set(['tracks', t, 'patch'], patch)] : [])];
-    ops.push(...more); d = O.applyAll(d, more); });
-  return Object.assign({}, got, { ops });
-};
 })();

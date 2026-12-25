@@ -19,7 +19,7 @@ let genre = {
     kick: [0, 8],
     snare: [0, 4, 8, 12, 14],
     rim: [6],
-    kit: "Jazz kit, model", level: -8, reverb: 16,
+    kit: "Jazz kit, model", level: 1, reverb: 16,
   },
   bass: {sound: "Upright bass, model", level: 3, reverb: 10},
   chords: {player: "PIANO", pan: -20, reverb: 16},

@@ -36,7 +36,7 @@ let genre = {
   percussion: {
     sound: "Hand drum kit, model", plays: "congas",
     steps: {tom: [2, 3, 6, {at: 7, hard: true}, 10, 11, 14, {at: 15, hard: true}, 18, {at: 19, hard: true}, 22, 23, {at: 26, hard: true}, 27, 30, 31], snare: [{at: 5, chance: 50}, {at: 13, chance: 50}, {at: 21, chance: 50}, 29], bell: [0, {at: 3, hard: true}, 6, {at: 10, hard: true}, 12, 16, 19, 22, 26, 28]},
-    bars: 2, player: "CONGAS,BELLS", level: -18,
+    bars: 2, player: "CONGAS,BELLS", level: -7,
   },
   rhythm: {sound: "Clav, model", plays: "clav", player: "KEYS", level: -10},
   counter: {

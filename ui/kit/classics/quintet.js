@@ -1,6 +1,6 @@
 // QUINTET's panel (ui/kit/classic-panel.js): bottle-green enamel, ivory buttons that light, envelopes drawn by their faders, and
 // four filter chips on show, of which the one that glows is heard. Five jewels are its five voices, each lit while it
-// sounds, as the engine says. The sound is the five-voice machine's of 1978; the look is its own (docs/CLASSICS.md).
+// sounds, as the engine says; pointed at, it names the key it has. The sound is the five-voice machine's of 1978; the look is its own (docs/CLASSICS.md).
 (function (root) {
 'use strict';
 const W = 1290, H = 634, GREEN = '#14483b', DEEP = '#0c2c25', CREAM = '#efe4c8', AMBER = '#ffb245', INK = 'rgba(244, 235, 212, 0.95)', RED = '#c8452b', R1 = 172, R2 = 366, TENS = [[0, '0'], [0.5, '5'], [1, '10']], KEYS = [[0, '0'], [0.5, '1/2'], [1, '1']];
@@ -29,9 +29,10 @@ root.S88Classics.define('quintet', { face: 'slab', w: W, h: H, ink: INK, control
     + controls.filter(c => c.word).map(c => P.word(c.word, c.x, c.y + c.h / 2 + 11)).join('') + PROGRAMS.slice(0, 8).map((_, i) => P.word(String(i + 1), 1000 + 32 * i, 67, { size: 4.6 })).join('') + P.word('BANK', 972, 67, { size: 4.6 }) + P.word('PITCH', 72, 602) + P.word('WHEEL', 136, 602),
   over: P => Array.from({ length: 5 }, (_, i) => P.jewel(520 + 42 * i, 45, ` data-cl-voice-lamp="${i}"`, ['#ff4a2c', '#ffa21f', '#ffe14a', '#5fe07a', '#59b8ff'][i])).join(''),
   // (UNISON is all five on the one key, which the engine plays as one voice)
-  tick(box, track) { const lamps = [...box.querySelectorAll('[data-cl-voice-lamp]')], T = root.S88True; let was = -1; const see = () => {
+  tick(box, track) { const lamps = [...box.querySelectorAll('[data-cl-voice-lamp]')], T = root.S88True, V = T.voices(() => (T.sounds(track) ? { t: track } : null)); let was = -1, had = ''; const see = () => {
+    const keys = lamps.map((_, i) => { const v = V.slot(i); return v ? root.S88.noteName(v.note) + (v.held ? '' : ', let go') : ''; }), key = keys.join('|'); if (key !== had) { had = key; lamps.forEach((l, i) => { l.title = keys[i]; }); }
     const all = !!box.querySelector('[data-rk-node$="i_unison"].is-on') && T.sounds(track); let now = 0; for (let i = 0; i < 5; ++i) if (all || T.sounds(track, i)) now |= 1 << i;
-    if (now !== was) { was = now; lamps.forEach((l, i) => l.classList.toggle('is-lit', !!(now >> i & 1))); } }; return see; },
+    if (now !== was) { was = now; lamps.forEach((l, i) => l.classList.toggle('is-lit', !!(now >> i & 1))); } }; see.pause = V.stop; return see; },
   programs: { x: 900, first: 1000, by: 32, y: 50, cap: CREAM, list: PROGRAMS },
   wheels: [{ k: 'bend', x: 72, y: 540, back: true, name: 'pitch wheel', cap: CREAM }, { k: 'wheel', x: 136, y: 540, name: 'modulation wheel', cap: AMBER }],
   keys: { x: 223, y: 485, low: 24, high: 101, white: '#f3ead2', black: '#14312a' },

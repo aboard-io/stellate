@@ -35,7 +35,7 @@ let genre = {
   comping: {style: "gospel"},
   melody: {style: "soul", triplets: 16, rests: 32, repeats: 36},
   percussion: {
-    sound: "Hand drum kit, model", plays: "congas", player: "CONGAS", level: -12,
+    sound: "Hand drum kit, model", plays: "congas", player: "CONGAS", level: -7,
   },
   rhythm: {
     sound: "Electric guitar, model", plays: "funk", player: "RHYTHM GTR", level: 6,
@@ -43,7 +43,7 @@ let genre = {
   counter: {
     sound: "Gliding lead guitar",
     line: [[2, 5, 2], [4, 6, 2], [6, 8, 6], [14, 6, 2], [16, 5, 8], [32, 8, 3], [35, 7, 3], [38, 5, 4], [44, 4, 2], [46, 3, 2], [48, 1, 10]],
-    player: "LEAD GUITAR", level: 12,
+    player: "LEAD GUITAR", level: 7,
   },
   voice: {
     sound: "Tenor duet, sung", plays: "thirds", player: "THE BROTHERS", level: 0,

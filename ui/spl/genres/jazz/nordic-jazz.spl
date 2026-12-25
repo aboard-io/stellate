@@ -9,7 +9,7 @@ let genre = {
     bridge: [4, 4, 1, 1, 6, 6, 7, 7], settle: false, lean: false, split: false,
   },
   form: {
-    plan: "song", energy: "wave", 
+    plan: "song", energy: "wave",
     sections: [{role: "intro", name: "Cymbals", bars: 4}, {role: "head", name: "Hymn", bars: 8, with: ["chords", "lead"]}, {role: "head", name: "Hymn", bars: 8}, {role: "solo", name: "Piano", bars: 8, with: ["drums", "bass", "chords"]}, {role: "bridge", name: "Open water", bars: 8}, {role: "chorus", name: "Cry", bars: 8}, {role: "verse", name: "Hymn", bars: 8, with: ["bass", "chords", "lead"]}, {role: "outro", name: "Silence", bars: 4}],
   },
   dials: {
@@ -29,13 +29,13 @@ let genre = {
   },
   chords: {level: 0, dark: 1, pan: -14, echo: 10, reverb: 48, effect: none},
   lead: {
-    sound: "Soprano sax, model", player: "SOPRANO SAX", level: 8, dark: 1, pan: 6, reverb: 55,
+    sound: "Soprano sax, model", player: "SOPRANO SAX", level: 4, dark: 1, pan: 6, reverb: 55,
     moves: none,
   },
   bassline: {style: "ballad"},
   comping: {style: "sparse"},
   melody: {style: "slow air", notes: [2, 5], rests: 34},
-  texture: {sound: "Bowed metal, sampled", plays: "held", level: -20},
+  texture: {sound: "Bowed metal, sampled", plays: "held", level: -8},
   style: {glue: 2},
 }
 

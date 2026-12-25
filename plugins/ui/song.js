@@ -23,10 +23,9 @@ function tell() {
   let map = null; if (now !== joined) { joined = now; map = page.map = V.numbers(H(), O, M.song, page.about.params); }
   const turned = page.turned(next); if (edits) page.edit(edits, M.song, turned, map); else page.replace(next, M.song, turned, map);
 }
+function set(doc, how = {}, ops = []) {
   if (doc === M.song) return; const no = Doc.rules.map(f => f(M.song, doc)).find(r => r && r.no); if (no) { root.S88App.rackError = no.no; return; }
   const t = performance.now(), same = how.merge && how.merge === last.merge && t - last.at < 1500; if (how.history !== false && !same) { Doc.history.push(M.song); if (Doc.history.length > 100) Doc.history.shift(); } last = { merge: how.merge, at: t };
-  M.song = doc; Doc.listeners.forEach(f => f('edit', [], [])); clearTimeout(set.later); set.later = 0; tell();
-function set(doc, how = {}, ops = []) {
   M.song = doc; Doc.listeners.forEach(f => f(how.history === false ? 'undo' : 'user', ops, ops)); clearTimeout(set.later); set.later = 0; tell();
 }
 /** the song as the shell has it, and where its parameters stand put into the panel's copy of it */

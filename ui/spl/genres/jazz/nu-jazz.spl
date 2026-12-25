@@ -23,7 +23,7 @@ let genre = {
     hat: [{at: 0, chance: 40}],
     rim: [{at: 11, chance: 60}],
     bell: [2, 6, {at: 7, chance: 50}, 10, 14, {at: 15, chance: 50}],
-    kit: "Jazz kit, model", level: 6, reverb: 10, effect: {type: "warm", amount: 45, mix: 70},
+    kit: "Jazz kit, model", level: 2, reverb: 10, effect: {type: "warm", amount: 45, mix: 70},
   },
   beat: {style: "machine"},
   bass: {
@@ -36,7 +36,7 @@ let genre = {
     moves: {shape: "tremolo", depth: 25, every: "1/8"},
   },
   lead: {
-    sound: "Muted trumpet, model", player: "MUTED", sings: "JAZZ", level: 11, pan: 9, echo: 45,
+    sound: "Muted trumpet, model", player: "MUTED", sings: "JAZZ", level: 0, pan: 9, echo: 45,
     reverb: 34,
   },
   bassline: {style: "house"},

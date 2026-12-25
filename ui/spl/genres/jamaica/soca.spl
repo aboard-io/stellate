@@ -46,7 +46,7 @@ let genre = {
     player: "IRON", level: 2,
   },
   counter: {
-    sound: "Brass section, model", plays: "stabs", player: "HORNS", level: 6,
+    sound: "Brass section, model", plays: "stabs", player: "HORNS", level: 4,
   },
   voice: {sound: "Gang hey", plays: "stabs", player: "CROWD", level: -8},
   style: {sound: "pop", glue: 5},

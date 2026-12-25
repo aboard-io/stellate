@@ -21,7 +21,7 @@ let genre = {
     snare: [4, 12],
     hat: [4, 12],
     open_hat: [],
-    with_bass: true, kit: "Brush kit, sampled", level: -14, reverb: 8,
+    with_bass: true, kit: "Brush kit, sampled", level: 0, reverb: 8,
   },
   beat: {style: "brushes"},
   bass: {sound: "Picked bass, model", player: "BASS", level: -5, reverb: 4},
@@ -39,7 +39,7 @@ let genre = {
   texture: {
     sound: "Bass clarinet, model", plays: "oompah", player: "BASS CLAR", level: -8,
   },
-  counter: {sound: "Clarinet, model", plays: "own", player: "CLARINETS", level: 7},
+  counter: {sound: "Clarinet, model", plays: "own", player: "CLARINETS", level: 4},
   voice: {sound: "Tenor duet, sung", plays: "thirds", player: "AAH", level: -11},
   style: {sound: "pop", mix: "POP", glue: 3},
 }

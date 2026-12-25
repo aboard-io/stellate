@@ -29,6 +29,12 @@ enum TapKind : uint8_t {
     TAP_SPECTRUM = 2,
     TAP_HITS = 3,
     TAP_PITCH = 4,
+    // What an instrument says of itself, 30 times a second, whole: its last state, never half of one and half of the next.
+    TAP_DRONE = 5,  // a track's Drone Lab: where each LFO is in its cycle for each voice, then what comes through each band
+    TAP_VOICES = 6, // a track's voices: which slot has which note
+    // The sound itself, thinned out to about 12000 points a second: enough for a picture.
+    TAP_WAVE = 7,
+    TAP_KINDS
 };
 
 struct TapPlace {
@@ -61,6 +67,8 @@ struct TapReadout {
     // Gain: bands * count floats (row-major); Level: in[count], out[count], key[count] if hasKey;
     // Spectrum: in[96], out[96] (count = 96).
     // Pitch: heard[count], given[count], as note numbers with cents after the point. 0 where there is no note.
+    // Drone: 12 LFOs of 4 voices, 0..1, then 13 band peaks (count = 61). Voices: 3 for each slot (count = 3 * slots): its note
+    // or -1, 1 while its key is down, its level. Wave: the points since the last reading.
     std::vector<float> values;
     std::vector<TapHit> hits;
 };
@@ -232,6 +240,10 @@ public:
                      const float* alignedKey, const TapGrSink* grSink);
     // Emit a hit on a track (e.g. from noteOn on audio thread).
     void recordTrackHit(int t, double at16, float level);
+    // What an instrument says of itself: whether it is watched, whether another is due after N samples more, and the giving of it.
+    bool placeNeeds(TapPlace place, TapKind kind) const;
+    bool frameDue(TapPlace place, TapKind kind, int n);
+    void pushFrame(TapPlace place, TapKind kind, const float* values, int count);
 
     // Scratch GR sink owned by TapBank (audio thread only, zero allocation).
     TapGrSink& grSink() { return blockPool->scratchSink; }
@@ -268,6 +280,8 @@ private:
         float grAcc[MAX_BANDS] = {};
         int grAccBands = 1;
         int pitchAccN = 0;
+        int thinN = 0;      // (a wave's samples so far in the point being made, or those since the last frame)
+        float thin = 0.f;
 
         // SPSC ring (producer: audio thread, consumer: control thread)
         std::atomic<bool> overflow { false };

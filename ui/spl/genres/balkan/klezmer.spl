@@ -21,7 +21,7 @@ let genre = {
     clap: [0, 3, 6, 8, 11, 14],
     hat: [4, 12],
     then: [{kick: [{at: 0, hard: true}, 8], clap: [0, 3, 6, 8, 10, 12, 14], hat: [4, 12]}],
-    kit: "World kit, model", level: -3, reverb: 14,
+    kit: "World kit, model", level: 2, reverb: 14,
   },
   beat: {style: "hand drums"},
   bass: {sound: "Tuba, model", player: "TUBA", level: 1},
@@ -41,10 +41,10 @@ let genre = {
     leaps: 14, repeats: 26, phrases: {aabb: 1, abab: 1, abac: 2}, chorus: {higher: 3, new: 1},
   },
   rhythm: {sound: "Violin, model", plays: "stabs", player: "SEKUND", level: 0},
-  texture: {sound: "Harmonium, model", plays: "held", player: "FARDEL", level: 4},
+  texture: {sound: "Harmonium, model", plays: "held", player: "FARDEL", level: 0},
   counter: {sound: "Violin, model", plays: "varied", player: "FIDL", level: 0},
   voice: {
-    sound: "Trombone, model", plays: "answers", player: "TROMBONE", level: 10,
+    sound: "Trombone, model", plays: "answers", player: "TROMBONE", level: 2,
   },
   style: {sound: "folk", mix: "KLEZMER", glue: 3},
 }

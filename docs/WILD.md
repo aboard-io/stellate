@@ -1,7 +1,7 @@
 # WILD: shouts, birds, machines and strange bodies
 
 2026-12-22. The operator kind WILD (`src/stellate88/Shout.cpp`, `Syrinx.cpp`, `Machine.cpp`, `Strange.cpp`,
-`Outdoors.cpp`, `Indoors.cpp`, what they share in `Wild.h`) has twenty-one models. Eight more, smaller, are units for NET ("The units" below), which can be joined two-way to strings,
+`Outdoors.cpp`, `Indoors.cpp`, `Tutti.cpp`, what they share in `Wild.h`) has twenty-two models. Eight more, smaller, are units for NET ("The units" below), which can be joined two-way to strings,
 bells and each other. All of it is worked out as it plays. Nothing is a recording or a resynthesis of one, and no model
 was fitted to one person, animal or machine.
 
@@ -40,11 +40,12 @@ and insects have only been compared with published physics.
 | SEA | Waves that break, run up the shore and drag back | SWELL, SHORE, OFTEN, DRAG, GULLS |
 | HELICOPTER | Blade slap, the wash, a tail rotor, an engine | SLAP, FAR, FLY, ENGINE, BLADES |
 | SHOT | A blast wave, then the ground and the place answer | POWER, PLACE, FAR, CRACK, GLANCE |
-| CLAPS | One pair of hands to a full house | PEOPLE, KEEN, TOGETHER, HALL, WHISTLES |
+| CLAPS | One pair of hands to a full house | PEOPLE, KEEN, TOGETHER, HALL, WHISTLES, WHOOPS |
 | TELEPHONE | Two bells and a clapper thrown from one to the other | PATTERN, HARD, SPEED, BOX |
 | FRET | A finger along the windings of a string | SPEED, REACH, WOUND, STRING |
 | BREATH | Air in through a mouth, and out again | EFFORT, MOUTH, KEY, OUT |
 | SWELL | A crash cymbal run backwards, or just struck | LANDS, STEEP, AFTER |
+| TUTTI | An orchestra struck all at once, played back by the key | CHORD, FORCE, WEIGHT, SEATS, LENGTH, GRIT, AGE, AIR |
 | BODY | A string that can be a bar, a drumhead, a plate or a bell, and change while it rings | SHAPE, MELT, STUFF |
 
 ### People
@@ -88,6 +89,32 @@ Eight things that happen rather than play (General MIDI's effects, docs/GM-MODEL
 its own dice at every key, so no two are the same, and each is set out on the keys: a low key is a bigger wave, a heavier
 helicopter, a fuller house, a larger gun; a high one a ripple, a drone, one person clapping. FRET and BREATH answer the key
 coming up as well as going down. SWELL counts in the song's beats, so it lands where you meant.
+
+**A house applauding.** The nearest twenty are people: each has a pocket, a pace that drifts, a place, a time to join in and a time to
+stop. Everybody behind them, up to twelve hundred, is a clap thrown at chance from a shelf of thirty-two, worked out by the same
+two hands as the engine loads. How loud and dull each is follows from its place: people fill a floor, so the i-th nearest is the
+root of i away. Every near clap comes back off three walls before the hall has it. So a house is hands all the way to the back, and never hiss. One
+person begins and it spreads in about half a second. Let go, and most stop within a second, the last few in about two and a half.
+
+### The orchestra hit
+
+The famous one, on an early eight-bit sampler, was the chord that opens the Infernal Dance in Stravinsky's *The Firebird* (1910), taken off a record and
+pitched down a minor sixth (Wikipedia, "Orchestra hit"). TUTTI is that kind of thing, made of our own orchestra. No recording of anybody goes into it.
+`tools/wild/tutti.mjs` has our own models play it in the engine, as hard as they go, and writes `src/stellate88/TuttiRecord.inc`: 254 KB, eight bits.
+
+- **Two records.** The stroke is a scored chord: contrabassoon, basses, tuba, trombones and bassoons at the bottom, horns and trumpets in the middle, violins and
+  high wood on top, kettledrums, a big drum and cymbals. The octaves are one note in five of them, and make CHORD's other chords.
+- **The harmony is our choice.** What we could look up names the chord but not its notes, nor who plays it. Ours is minor, with its third from the horns up.
+- **They play a minor sixth high** and the record is slowed by as much, so the orchestra is larger than life.
+- **The blow.** Everybody is cut in at full voice, within some 3 ms. The brass is steepened as a hard-blown tube does it (the top of the wave catches up its
+  foot). A needle rides the whole, and a limiter that sees 1.5 ms ahead takes what stands out.
+- **AGE** is the record and the sampler: driven into its ceiling, and nearly one ear. At 0 it is a clean, wide hall (`Hall stab, model`).
+- **GRIT** is the converter: coarser steps of a curve, and fewer looks a turn of the record. So its steps, and the images over them, follow the key.
+- The key is the record's speed. Low keys are long and dark, high ones short. Past an octave and a half from middle C two copies an octave apart share it.
+
+    node tools/wild/tutti.mjs [--say] [--hear out.wav [stroke|octaves] [strings|brass|floor|air]]
+
+Run it again when an instrument it uses improves. It takes about a minute.
 
 ### The rest
 
@@ -193,6 +220,30 @@ It was set to these too. The middle four octaves are within 1 dB; the bottom and
 strings and on a bell, a crowd on a plate, a bird on a string, a press, gears and a scrape. The `cello` keeps no account of its losses, so a
 bird on one is only checked to hold no more than was put in. 300 rounds of chance settings on eight joined patches: nothing broke. The
 loudest reached 849 times full scale, so a patch with its settings at extremes needs its level turned down.
+
+**CLAPS against recorded audiences** (seven, old optical film, one ear, so nothing over 8 kHz can be compared), octaves in dB under the one at
+1 to 2 kHz, and how unevenly the claps fall: the spread of the level over 5 ms, and the kurtosis (3 is plain noise), 0.8 to 5 kHz:
+
+| | 125 | 250 | 500 | 2000 | 4000 | spread | kurtosis |
+|---|---|---|---|---|---|---|---|
+| Recorded | -16 to -25 | -7 to -15 | -5 to +1 | -5 to +3 | -7 to -13 | 1.4 to 4.6 dB | 2.6 to 8.7 |
+| Before, key 48 | -18.6 | -11.3 | -3.6 | +0.7 | -3.3 | 1.4 | 3.2 |
+| Now, key 48 | -19.4 | -9.7 | -3.6 | -2.6 | -7.8 | 2.3 | 4.2 |
+| Now, key 76, a club | -19.6 | -10.5 | -2.1 | 0.0 | -5.1 | 4.9 | 11.6 |
+| Now, key 36, a hall | -18.2 | -8.2 | -3.1 | -3.3 | -8.4 | 1.9 | 3.6 |
+
+A small house is more uneven than any audience held.
+
+**TUTTI**, one key at C4, velocity 100, as General MIDI plays it, in dB. The bands are of the first 60 ms:
+
+| | 0 to 60 ms | 0 to 300 | 60 to 250 Hz | 1.5 to 5 kHz | peak over the first 300 ms |
+|---|---|---|---|---|---|
+| The one before | -18.9 | -20.8 | -24.3 | -25.3 | 11.8 |
+| Now | -14.9 | -16.1 | -20.3 | -22.1 | 10.2 |
+| The library's recorded hit | -17.8 | -19.6 | -20.8 | -26.6 | 14.6 |
+
+The master's mono bass turns the lows against the rest, and that alone makes higher peaks of anything squared off: the lows are held apart from
+the rest for that reason. Nobody has listened to this one yet.
 
 **Tuning**, C2 to C7: every model with a pitch is within 8 cents, except ANSWER at C7, 16 cents flat. A shout climbs
 into its note and falls out of it, which is meant.

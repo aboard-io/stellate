@@ -1,0 +1,84 @@
+# MADRIGAL: five friends round a table with a love poem. For every image in it the music finds a gesture: they
+# chase, they stop dead on a sigh, they dance three beats of joy, and never sing the same music twice.
+let genre = {
+  name: "MADRIGAL", group: "RENAISSANCE",
+  about: "Listen for the word the music is painting: a run, a sigh, a sudden dance", year: 1580,
+  place: "Venice", tempo: [88, 108], key: ["G", "F"], scale: "dorian", tune_scale: "dorian",
+  tuning: "MEANTONE",
+  harmony: {
+    voicing: "triads",
+    verse: [1, 4, 7, 3, 6, 2, {chord: 5, as: "major"}, {chord: 1, as: "major"}],
+    chorus: [3, 7, 4, {chord: 5, as: "major"}, 1, 4, {chord: 5, as: "major"}, {chord: 1, as: "major"}],
+    bridge: [{chord: 1, as: "major"}, 4, {chord: 2, as: "major"}, {chord: 5, as: "major"}, {chord: 3, as: "major"}, 7, {chord: 5, as: "major"}, {chord: 5, as: "major"}],
+    settle: true,
+  },
+  form: {
+    energy: "wave", even: true,
+    sections: [{role: "verse", name: "All together", bars: 4, with: ["bass", "chords", "lead", "counter", "voice"], tempo: 84}, {role: "verse", name: "Chase", bars: 8, with: ["lead", "counter"], lead: ["lead", "counter"]}, {role: "verse", name: "Running", bars: 8, with: ["bass", "lead", "counter", "voice", "texture"], tempo: 112}, {role: "bridge", name: "Sigh", bars: 6, with: ["bass", "chords", "counter", "voice", "lead"], tempo: 62, scale: "harmonic minor", chords: [1, {chord: "b2", as: "major"}, {chord: 5, as: "major"}, 1, {chord: "#4", as: "dim"}, {chord: 5, as: "major"}]}, {role: "chorus", name: "Dance", bars: 16, with: ["bass", "chords", "lead", "counter", "voice"], meter: "3/4", tempo: 150}, {role: "bridge", name: "Low voices", bars: 4, with: ["bass", "voice", "chords"], lead: "voice"}, {role: "chorus", name: "Last line", bars: 8, tempo: [104, 76]}],
+  },
+  dials: {
+    runs: 12, imitation: 40, slows: 20, swells: 25, echoes: 10, contrast: 35, touch: 66,
+  },
+  drums: {plays: false},
+  bass: {
+    sound: "Bass choir, sung", player: "BASSO", level: 1, pan: 14, reverb: 26,
+  },
+  chords: {
+    sound: "Tenor duet, sung", player: "QUINTO", plays: "line", octave: -1, level: 20, pan: -6,
+    reverb: 26,
+  },
+  lead: {
+    sound: "Soprano, sung", player: "CANTO", phrases: "vary", sings: "ART SONG", level: 1,
+    pan: -14, reverb: 26,
+  },
+  bassline: {style: "vocal bass"},
+  comping: {style: "counterpoint"},
+  melody: {
+    style: "old polyphony", by: {song: 2, sequence: 2}, notes: [3, 8], range: [1, 9], leaps: 24,
+    chromatic: 6, phrases: {abcd: 3, aabc: 1}, chorus: "new",
+  },
+  texture: {
+    sound: "Soprano quartet, sung", plays: "running", player: "CANTO 2", level: 4,
+  },
+  counter: {sound: "Alto, sung", plays: "alto", player: "ALTO", level: 1, pan: 6},
+  voice: {
+    sound: "Tenor duet, sung", plays: "tenor", player: "TENORE", level: 0, pan: 18,
+  },
+  style: {sound: "early", mix: "CHORAL", glue: 1},
+}
+
+let reading = {
+  defines: [
+    "Three to six voices, one to a part, without instruments",
+    "New music for every line of the poem",
+    "Sounds that paint the words",
+    "Imitation and singing together by turns",
+    "Harmonies that dare more as the century ends",
+  ],
+  tempo: [80, 116],
+  meter: ["4/4", "3/4"],
+  scale: ["dorian", "harmonic minor"],
+  chords: "many",
+  has: ["soprano", "alto", "tenor", "bass choir"],
+  lacks: ["guitar", "drum", "organ", "violin"],
+  rhythm: "The words’ own; quick notes for wings and water, long ones for grief, three beats for joy.",
+  melody: "A short idea for each image, thrown from voice to voice.",
+  harmony: "Triads, major at the closes, and sudden strange ones at a cruel word.",
+  instruments: "Five unaccompanied voices.",
+  form: "Through-composed: no refrain, no second verse to the same tune.",
+  production: "A chamber, not a church.",
+  who: "Arcadelt, Willaert, Cipriano de Rore, Marenzio, Gesualdo, Monteverdi; Morley, Weelkes and Wilbye in England",
+  where: "Florence, Rome, Venice, Ferrara; London",
+  when: "From the 1520s to about 1640",
+  from: ["the frottola", "the French chanson and the motet", "the poems of Petrarch"],
+  led_to: ["recitative and opera", "the glee clubs of England"],
+  hear: [
+    "Il bianco e dolce cigno, Jacques Arcadelt",
+    "Solo e pensoso, Luca Marenzio",
+    "Cruda Amarilli, Claudio Monteverdi",
+  ],
+  articles: ["Madrigal", "Word painting"],
+  sure: "well",
+  own: ["The three pieces", "Gesualdo’s strange chords"],
+  cannot: ["Words, which the music is about", "Two sopranos who cross"],
+}

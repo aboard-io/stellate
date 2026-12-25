@@ -349,6 +349,25 @@ bool TapBank::readLocked(int id, TapReadout& out) {
         return true;
     }
 
+    if (s.kind == TAP_WAVE) {
+        out.values.resize(size_t(avail));
+        for (uint32_t i = 0; i < avail; ++i) out.values[i] = s.d0[(r + i) & RING_MASK];
+        out.at = s.at[(w - 1u) & RING_MASK];
+        s.rd.store(w, std::memory_order_release);
+        return true;
+    }
+
+    if (s.kind == TAP_DRONE || s.kind == TAP_VOICES) { // (the newest of those that wait. Each says on its last value how long it is)
+        const uint32_t last = (w - 1u) & RING_MASK;
+        const uint32_t n = std::min(avail, uint32_t(s.d1[last]));
+        out.count = int(n);
+        out.values.resize(size_t(n));
+        for (uint32_t i = 0; i < n; ++i) out.values[i] = s.d0[(w - n + i) & RING_MASK];
+        out.at = s.at[last];
+        s.rd.store(w, std::memory_order_release);
+        return true;
+    }
+
     if (s.kind == TAP_PITCH) {
         out.values.resize(size_t(2) * size_t(avail));
         for (uint32_t i = 0; i < avail; ++i) {
@@ -486,6 +505,8 @@ void TapBank::beginBlock(double pos16, double inc16) {
             s.grAcc[0] = s.grAcc[1] = s.grAcc[2] = 0.f;
             s.grAccBands = 1;
             s.pitchAccN = 0;
+            s.thinN = 0;
+            s.thin = 0.f;
         }
         blockSlots[nBlockSlots++] = idx;
         markPlace(s.place);
@@ -564,6 +585,42 @@ bool TapBank::placeNeedsHits(TapPlace place) const {
         if (s.kind == TAP_HITS && s.place == place) return true;
     }
     return false;
+}
+
+bool TapBank::placeNeeds(TapPlace place, TapKind kind) const {
+    if (!blockActive) return false;
+    for (int i = 0; i < nBlockSlots; ++i) {
+        const Slot& s = blockPool->slots[blockSlots[i]];
+        if (s.kind == kind && s.place == place) return true;
+    }
+    return false;
+}
+
+bool TapBank::frameDue(TapPlace place, TapKind kind, int n) {
+    if (!blockActive) return false;
+    const int hop = int(srAtomic.load(std::memory_order_relaxed) / 30);
+    bool due = false;
+    for (int i = 0; i < nBlockSlots; ++i) {
+        Slot& s = blockPool->slots[blockSlots[i]];
+        if (s.kind == kind && s.place == place && (s.thinN = std::min(s.thinN + n, hop)) == hop) due = true;
+    }
+    return due;
+}
+
+void TapBank::pushFrame(TapPlace place, TapKind kind, const float* values, int count) {
+    if (!blockActive || count <= 0 || count > RING_MASK) return;
+    for (int i = 0; i < nBlockSlots; ++i) {
+        Slot& s = blockPool->slots[blockSlots[i]];
+        if (s.kind != kind || !(s.place == place)) continue;
+        s.thinN = 0;
+        const uint32_t w = s.wr.load(std::memory_order_relaxed), r = s.rd.load(std::memory_order_acquire);
+        if (int((r - w - 1u) & RING_MASK) < count) continue; // (nobody has read the last ones: this one is let go, whole)
+        for (int k = 0; k < count; ++k) s.d0[(w + uint32_t(k)) & RING_MASK] = values[k];
+        const uint32_t last = (w + uint32_t(count) - 1u) & RING_MASK;
+        s.d1[last] = float(count);
+        s.at[last] = blockPos16;
+        s.wr.store((last + 1u) & RING_MASK, std::memory_order_release);
+    }
 }
 
 bool TapBank::placeNeedsPitch(TapPlace place) const {
@@ -757,6 +814,21 @@ void TapBank::capturePair(TapPlace place, const float* inL, const float* inR,
                     const auto& hit = grSink->hits[size_t(h)];
                     pushHitPoint(s, hit.at, hit.level);
                 }
+            }
+        } else if (s.kind == TAP_WAVE) {
+            const int each = std::max(1, int(std::lround(srAtomic.load(std::memory_order_relaxed) / 12000)));
+            for (int j = 0; j < n; ++j) {
+                s.thin += ((outL ? outL[j] : 0.f) + (outR ? outR[j] : 0.f)) * 0.5f;
+                if (++s.thinN < each) continue;
+                const uint32_t w = s.wr.load(std::memory_order_relaxed), next = (w + 1u) & RING_MASK;
+                if (next == s.rd.load(std::memory_order_acquire)) s.overflow.store(true);
+                else {
+                    s.d0[w] = s.thin / float(each);
+                    s.at[w] = blockPos16 + blockInc16 * double(j + 1);
+                    s.wr.store(next, std::memory_order_release);
+                }
+                s.thinN = 0;
+                s.thin = 0.f;
             }
         } else if (s.kind == TAP_PITCH) {
             // (nothing there listens for a note: no points, and so never fresh)

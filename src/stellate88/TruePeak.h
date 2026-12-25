@@ -12,7 +12,7 @@ struct TruePeak {
         float t[POINTS][LEN];
         float most = 1; // the most a peak can stand over the loudest sample of its window (the taps' sum, all signs one way)
         Taps() {
-            auto i0 = [](double x) { double s = 1, t = 1; for (int k = 1; k < 24; ++k) { t *= x * x / (4.0 * k * k); s += t; } return s; };
+            auto i0 = [](double x) { double s = 1, term = 1; for (int k = 1; k < 24; ++k) { term *= x * x / (4.0 * k * k); s += term; } return s; };
             for (int p = 0; p < POINTS; ++p) {
                 double sum = 0;
                 for (int j = 0; j < LEN; ++j) {

@@ -219,7 +219,7 @@ struct Side {
     std::array<float, COUNT> base {}, val {}, was {};   // glided; with the LFOs; the block before's
     std::array<double, LFOS> turn {};                   // cycles since it began
     float lfoOut[LFOS][VOICES] = {};
-    float peakNode[NODES] = {}, peakIns[INSERTS] = {};
+    float peakNode[NODES] = {}, peakIns[INSERTS] = {}, peakBand[BANDS] = {}; bool looked = false; // (looked: somebody watches its bands)
 
     struct Tap { const float* t; int n, frame, lev; float a, b; };
     struct Voice {
@@ -565,13 +565,15 @@ struct Side {
             peakIns[k] = std::max(peakIns[k] * 0.97f, std::max(pk, 1e-9f));
         }
     }
-    void bands(int n, int at0) {
+    void bands(int n, int at0) { if (looked) through<true>(n, at0); else through<false>(n, at0); }
+    template <bool LOOK> void through(int n, int at0) {
         const float* v = &val[size_t(AT_O)]; const float* w = &was[size_t(AT_O)];
         for (int ch = 0; ch < 2; ++ch) {
             for (int j = 0; j < n; ++j) {
                 const float u = float(at0 + j + 1) * (1.f / BLOCK), y = clampf(sum[ch][j], -8, 8);
-                float z = 0, open_[BANDS]; for (int b = 0; b < BANDS; ++b) open_[b] = loud(w[b] + (v[b] - w[b]) * u);
-                for (int b = 0; b < FILTERS; ++b) { Band& B = band[b]; float* ic = B.ic[ch]; const float v3 = y - ic[1], v1 = B.a1 * ic[0] + B.a2 * v3, v2 = ic[1] + B.a2 * ic[0] + B.a3 * v3; ic[0] = 2 * v1 - ic[0]; ic[1] = 2 * v2 - ic[1]; z += v1 * B.k * open_[bandOf(b)]; }
+                float one[LOOK ? BANDS : 1] = {}; float z = 0, open_[BANDS]; for (int b = 0; b < BANDS; ++b) open_[b] = loud(w[b] + (v[b] - w[b]) * u);
+                for (int b = 0; b < FILTERS; ++b) { Band& B = band[b]; float* ic = B.ic[ch]; const float v3 = y - ic[1], v1 = B.a1 * ic[0] + B.a2 * v3, v2 = ic[1] + B.a2 * ic[0] + B.a3 * v3; ic[0] = 2 * v1 - ic[0]; ic[1] = 2 * v2 - ic[1]; const float q = v1 * B.k * open_[bandOf(b)]; z += q; if (LOOK) one[bandOf(b)] += q; }
+                if (LOOK) for (int b = 0; b < BANDS; ++b) peakBand[b] = std::max(peakBand[b], std::fabs(one[b]));
                 sum[ch][j] = z;
             }
         }
@@ -863,6 +865,17 @@ void Unit::report(Report& r) const {
     for (int k = 0; k < NODES; ++k) r.node[k] = d.peakNode[k];
     for (int k = 0; k < INSERTS; ++k) r.insert[k] = d.peakIns[k];
     r.out = t->peakOut; r.tick = float(std::fmod(t->beat, 65536.0)); for (int k = 0; k < VOICES; ++k) r.open[k] = d.open[k], r.turns[k] = float(d.orbit[k].turns);
+}
+void Unit::look(bool on) const {
+    if (State* t = state.load(std::memory_order_acquire)) for (auto& p : t->made) if (Side* d = p.load(std::memory_order_acquire)) if (d->looked != on) { d->looked = on; std::memset(d->peakBand, 0, sizeof d->peakBand); }
+}
+bool Unit::watched(float* out) const {
+    State* t = state.load(std::memory_order_acquire); if (t == nullptr || t->asleep) return false;
+    Side& d = *t->made[t->two && t->w < 0.5f ? 1 - t->at : t->at].load(std::memory_order_acquire);
+    for (int k = 0; k < LFOS; ++k) for (int q = 0; q < VOICES; ++q) { const double at = d.turn[size_t(k)] + double(d.val[size_t(AT_L + k * L_COUNT + L_PHASE)]) + double(d.base[AT_SPREAD]) * q; *out++ = float(at - std::floor(at)); }
+    for (auto& p : t->made) if (Side* o = p.load(std::memory_order_acquire); o != nullptr && o != &d) std::memset(o->peakBand, 0, sizeof o->peakBand);
+    for (float& q : d.peakBand) { *out++ = q; q = 0; }
+    return true;
 }
 void Unit::reset() { if (State* t = state.load(std::memory_order_acquire)) t->begin(); }
 } // namespace drone

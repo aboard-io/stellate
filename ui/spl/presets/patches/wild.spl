@@ -282,11 +282,11 @@ push(presets, effect("Valley shot, model", "Hits and sweeps", ["hit", "wide", "s
   "One shot far off in the hills, and the hills for a long time after.",
   SHOT, {vel: 95, pos: 112, posY: 124, posZ: 58, dens: 0, snap: 40, cons: 0, damp: 84, sub: 0}, env(0, 200, 100, 4000), ["TABLE Z", 50]))
 push(presets, effect("Applause, model", "Hits and sweeps", ["held", "wide", "noise"],
-  "A pleased audience: each pair of hands its own. They stop one by one. Up the keys the crowd thins to one slow clapper.",
-  CLAPS, {vel: 75, pos: 88, posY: 24, dens: 84, snap: 0, damp: 45, sub: 40}, env(0, 200, 100, 2200), ["SNAP", 100]))
+  "A pleased house, every pair of hands its own. Low keys fill a hall, high ones a club. Let go and they stop one by one.",
+  CLAPS, {vel: 75, pos: 88, posY: 10, dens: 80, snap: 0, damp: 45, sub: 14, cons: 12}, env(0, 200, 100, 4000), ["SNAP", 100]))
 push(presets, effect("Slow handclap, model", "Hits and sweeps", ["held", "wide", "rhythm"],
   "Two dozen people who have decided to clap together, on the beat.",
-  CLAPS, {pos: 70, posY: 30, dens: 34, snap: 82, damp: 35, sub: 0}, env(0, 200, 100, 1500), ["DENSITY", 70]))
+  CLAPS, {pos: 70, posY: 15, dens: 46, snap: 82, damp: 35, sub: 0, cons: 0}, env(0, 200, 100, 1500), ["DENSITY", 70]))
 push(presets, effect("Telephone, model", "Hits and sweeps", ["held", "rhythm"],
   "A clapper between two brass bells, two seconds on and four off. Tap a key for a ting. The bells are tuned to it.",
   TELEPHONE, {vel: 100, pos: 90, posY: 60, posZ: 20, dens: 33, cons: 20, damp: 56, snap: 42}, env(0, 200, 100, 2000), ["DENSITY", 60]))

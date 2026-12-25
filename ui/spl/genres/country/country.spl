@@ -9,7 +9,7 @@ let genre = {
     chorus: [[4, 4, 1, 1, 4, 1, 5, 1], [4, 1, 5, 1, 4, 1, 5, 1]], settle: false,
   },
   form: {
-    sections: [{role: "verse", name: "Guitar", bars: 4, with: ["drums", "bass", "chords", "counter"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "percussion", "drone"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "percussion", "drone"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice", "rhythm", "percussion", "drone"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "percussion", "drone"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice", "rhythm", "percussion", "drone"]}, {role: "verse", name: "Fiddle", bars: 8, with: ["drums", "bass", "chords", "texture"]}, {role: "verse", name: "Last verse", bars: 8, with: ["bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice", "rhythm", "percussion", "drone"]}, {role: "tag", name: "Tag", bars: 2}],
+    sections: [{role: "verse", name: "Guitar", bars: 4, with: ["drums", "bass", "chords", "counter"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice"]}, {role: "verse", name: "Fiddle", bars: 8, with: ["drums", "bass", "chords", "texture"]}, {role: "verse", name: "Last verse", bars: 8, with: ["bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice"]}, {role: "tag", name: "Tag", bars: 2}],
     key_change: 0,
   },
   dials: {
@@ -26,7 +26,7 @@ let genre = {
   beat: {style: "dance"},
   bass: {reverb: 6},
   chords: {
-    sound: "Steel guitar, model", player: "GUITAR", level: 7, dark: 1, pan: -12, reverb: 10,
+    sound: "Steel guitar, model", player: "GUITAR", level: 4, dark: 1, pan: -12, reverb: 10,
   },
   lead: {
     phrases: "vary", sings: "COUNTRY", moves: {shape: "vibrato", depth: 1},

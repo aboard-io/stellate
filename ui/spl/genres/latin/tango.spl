@@ -7,28 +7,19 @@ let genre = {
   key: ["D", "A", "G"], scale: "harmonic minor", tune_scale: "harmonic minor",
   harmony: {
     verse: [[1, 1, 5, 5, 5, 5, 1, 1], [1, 4, 5, 1, 1, 4, 5, 1]],
-    chorus: [[4, 1, 5, 1, 4, 1, 5, 1], [6, 4, 1, 1, 4, 1, 5, 1]], bridge: [4, 1, 5, 1],
-    held: false, settle: true, major_home: false,
+    chorus: [[4, 1, 5, 1, 4, 1, 5, 1], [6, 4, 1, 1, 4, 1, 5, 1]],
   },
   form: {
-    even: true,
-    sections: [
-      {role: "verse", name: "First part", bars: 16, with: ["bass", "chords", "lead", "texture"]},
-      {role: "chorus", name: "Second part", bars: 16, with: ["bass", "chords", "voice", "counter"]},
-      {role: "verse", name: "First part", bars: 8, with: ["bass", "chords", "counter"]},
-      {role: "bridge", name: "Trio", bars: 16, with: ["bass", "chords", "voice", "texture"]},
-      {role: "chorus", name: "Second part", bars: 16, with: ["bass", "chords", "lead", "voice", "texture"]},
-      {role: "verse", name: "Variation", bars: 8, with: ["bass", "chords", "lead", "counter", "voice"]},
-      {role: "outro", name: "Chan-chan", bars: 1, with: ["bass", "chords", "lead"]},
-    ],
+    sections: [{role: "verse", name: "First part", bars: 16, with: ["bass", "chords", "lead", "texture"]}, {role: "chorus", name: "Second part", bars: 16, with: ["bass", "chords", "voice", "counter"]}, {role: "verse", name: "First part", bars: 8, with: ["bass", "chords", "counter"]}, {role: "bridge", name: "Trio", bars: 16, with: ["bass", "chords", "voice", "texture"]}, {role: "chorus", name: "Second part", bars: 16, with: ["bass", "chords", "lead", "voice", "texture"]}, {role: "verse", name: "Variation", bars: 8, with: ["bass", "chords", "lead", "counter", "voice"]}, {role: "outro", name: "Chan-chan", bars: 1, with: ["bass", "chords", "lead"]}],
   },
   practice: "flexible",
   dials: {
-    slides: 16, melisma: none, swells: 20, slows: 15, rubato: 25, pauses: 12, accents: 45,
-    contrast: 40, touch: 36,
+    melisma: none, slides: 16, pauses: 12, slows: 15, accents: 45, contrast: 40, touch: 36,
   },
-  drums: {kick: [0, 4, 8, 12], plays: false},
-  bass: {sound: "Double bass, model", player: "DOUBLE BASS", level: 4, reverb: 6},
+  drums: {
+    kick: [0, 4, 8, 12],
+  },
+  bass: {sound: "Double bass, model", player: "DOUBLE BASS", reverb: 6},
   chords: {
     sound: "Grand piano, model", player: "PIANO", amp: none, level: 0, dark: 0, pan: -10,
     reverb: 20,
@@ -37,15 +28,23 @@ let genre = {
     sound: "Bandoneon, model", player: "BANDONEONS", phrases: "pairs", level: 3, pan: -6,
     reverb: 22,
   },
-  bassline: {style: "tango", rhythms: [[0, 4, 8, 12], [0, 4, 8, 12], [0, 6, 12], [0, 8]]},
-  comping: {style: "tango", rhythms: [[0, 4, 8, 12], [0, 4, 8, 12], [0, 6, 8, 12], [0, 2, 8, 12]], held: 30, change: 10},
-  melody: {
-    style: "tango", notes: [4, 9], rhythms: none, triplets: none, held: 60, chromatic: 24, leaps: 38,
-    shape: {falls: 3, wave: 2},
+  bassline: {
+    style: "tango", rhythms: [[0, 4, 8, 12], [0, 4, 8, 12], [0, 6, 12], [0, 8]],
   },
-  counter: {sound: "Bandoneon, model", plays: "sixths", player: "SECOND BANDO", level: 2},
-  texture: {sound: "String quartet, model", plays: "tango", player: "STRINGS", level: -4},
-  voice: {sound: "Violin, model", plays: "varied", player: "VIOLINS", level: 6},
+  comping: {
+    rhythms: [[0, 4, 8, 12], [0, 4, 8, 12], [0, 6, 8, 12], [0, 2, 8, 12]], change: 10, held: 30,
+  },
+  melody: {
+    style: "tango", notes: [4, 9], held: 60, shape: {falls: 3, wave: 2}, leaps: 38,
+    chromatic: 24,
+  },
+  texture: {
+    sound: "String quartet, model", plays: "tango", player: "STRINGS", level: -4,
+  },
+  counter: {
+    sound: "Bandoneon, model", plays: "sixths", player: "SECOND BANDO", level: 2,
+  },
+  voice: {sound: "Violin, model", plays: "varied", player: "VIOLINS", level: 4},
   style: {mix: "TANGO", glue: 3},
 }
 

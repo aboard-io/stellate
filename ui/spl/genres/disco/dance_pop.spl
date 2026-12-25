@@ -35,7 +35,7 @@ let genre = {
   comping: {style: "synth pop"},
   melody: {style: "dance pop"},
   percussion: {
-    sound: "Hand drum kit, model", plays: "tambourine", player: "TAMBOURINE", level: -11,
+    sound: "Hand drum kit, model", plays: "tambourine", player: "TAMBOURINE", level: -7,
   },
   rhythm: {
     sound: "Electric guitar, model", plays: "funk", player: "GUITAR", level: -2,

@@ -17,10 +17,11 @@ let genre = {
     rim: [{at: 0, hard: true}, 6, {at: 12, hard: true}],
     bell: [{at: 0, hard: true}, 6, 10, 12],
     then: [{rim: [0, 6, 12, {at: 14, chance: 40}], bell: [0, 6, 10, 12]}, {rim: [0, 6, 12], bell: [10]}, {rim: [0, 6, 12, 14], bell: [6, 10, 12]}],
+    level: 13,
     pan: 12, reverb: 14,
   },
-  chords: {level: 22, pan: -20, reverb: 14},
-  lead: {sound: "Soprano, sung", level: 6, pan: 2, reverb: 28},
+  chords: {level: 0, pan: -20, reverb: 14},
+  lead: {sound: "Soprano, sung", level: 4, pan: 2, reverb: 28},
   bassline: {notes: [4, 4], rhythms: [[0, 4, 8, 12]]},
   comping: {style: "plucked drone"},
   melody: {
@@ -28,7 +29,7 @@ let genre = {
     leaps: 12, figures: [[1, 1, -1, -1], [-1, 1, -1], [1, -1, 1, -1]],
     phrases: {abab: 2, abac: 2},
   },
-  counter: {sound: "Viola, model", plays: "answers", player: "SARANGI", level: 34},
+  counter: {sound: "Viola, model", plays: "answers", player: "SARANGI", level: 4},
   style: {glue: 4},
 }
 

@@ -31,7 +31,7 @@ let genre = {
     sound: "String ensemble, model", player: "STRINGS", level: -6, pan: -6, reverb: 38,
   },
   lead: {
-    sound: "Brass section, model", player: "BRASS", level: 18, dark: 1, pan: 6, reverb: 42,
+    sound: "Brass section, model", player: "BRASS", level: 4, dark: 1, pan: 6, reverb: 42,
   },
   bassline: {style: "romantic"},
   comping: {
@@ -41,12 +41,15 @@ let genre = {
     style: "film theme", by: {song: 4, sequence: 1}, notes: [3, 6], triplets: 12, leaps: 52,
     chromatic: 14,
   },
+  drone: {
+    sound: "Kettle drum, built", plays: "kettledrums", player: "KETTLEDRUMS", level: 2,
+  },
   texture: {sound: "Harp, model", plays: "arpeggio", player: "HARP", level: -16},
   counter: {
     sound: "French horn, model", plays: "counter", player: "HORNS", level: -6,
   },
   voice: {
-    sound: "Violin section, model", plays: "own", player: "VIOLINS", level: 20,
+    sound: "Violin section, model", plays: "own", player: "VIOLINS", level: 4,
   },
   style: {sound: "orchestral", mix: "SCORE", glue: 2},
 }
@@ -84,8 +87,5 @@ let reading = {
   articles: ["Max Steiner", "Erich Wolfgang Korngold", "Film score"],
   sure: "well",
   own: ["Tempos, and which chords are borrowed"],
-  cannot: [
-    "There is no picture, so nothing is matched to a footstep or a slammed door",
-    "Kettledrums are recorded, and play without a pitch",
-  ],
+  cannot: ["There is no picture, so nothing is matched to a footstep or a slammed door"],
 }

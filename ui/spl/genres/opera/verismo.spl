@@ -23,7 +23,7 @@ let genre = {
     sound: "Tremolo strings, sampled", player: "TREMOLO", plays: "chords", pan: 8, reverb: 38,
   },
   lead: {
-    sound: "Lead singer, sung", player: "TENOR", sings: "OPERA TENOR", level: 6, reverb: 30,
+    sound: "Lead singer, sung", player: "TENOR", sings: "OPERA TENOR", level: 4, reverb: 30,
   },
   bassline: {style: "low voices"},
   comping: {style: "slow pads"},

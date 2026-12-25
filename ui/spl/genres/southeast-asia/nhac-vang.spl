@@ -30,11 +30,11 @@ let genre = {
     snare: [4],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     then: [{}, {}, {tom: [10, 12, 14, 15]}],
-    cycle: true, kit: "Hand drum kit, model", level: -6, reverb: 14,
+    cycle: true, kit: "Hand drum kit, model", level: 2, reverb: 14,
   },
   bass: {sound: "Upright bass, model", player: "UPRIGHT BASS", level: 1, reverb: 4},
   chords: {
-    sound: "Nylon guitar, model", player: "GUITAR", plays: "chords", level: 14, pan: -10, reverb: 16,
+    sound: "Nylon guitar, model", player: "GUITAR", plays: "chords", level: 4, pan: -10, reverb: 16,
   },
   lead: {
     sound: "Alto, sung", player: "SINGER", phrases: "pairs", sings: "ENKA", level: 5, pan: 0, echo: 20,

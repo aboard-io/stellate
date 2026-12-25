@@ -18,6 +18,7 @@ let genre = {
     kick: [0, 2, 6, 8, 11, 14],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     then: none,
+    level: -1,
   },
   bass: {level: 2},
   chords: {

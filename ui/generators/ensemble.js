@@ -6,6 +6,11 @@
 //   turns      a leader's bars and the group's, in turn (call and response); refrain is what the group sings
 //   seated     who is in a section, where it names its players
 //   pace       a section's own speed, as points of the song's tempo
+//   looped     a part that goes round in a length of its own, whatever the bar has
+//   chopped    a held syllable cut and said over
+//   rebarred   music written in one bar, set in the bars of another
+//   handed     a section's tune given to another player, or shared by several in turn
+//   moved      a section's notes in another key, where the player reaches them
 (function (root) {
 'use strict';
 const { dice } = root.S88Generators || require('./core.js');
@@ -44,27 +49,104 @@ function timeline(bars, t, c) {
 const TURNED = ['VERSE', 'CHORUS', 'HEAD', 'DROP', 'BRIDGE'];
 /** whether bar b is the group's, not the leader's. turns: [the leader's bars, the group's] */
 const replying = (turns, secs, b) => { const s = secAt(secs, b); return !!turns && TURNED.includes(s.role) && (b - s.start) % (turns[0] + turns[1]) >= turns[0]; };
-/** the group's bars: one short answer made once for the song, from the leader's first call, and sung the same each time */
+/** whether the refrain is sung in bar b: in the group's bars where there are turns; with none, all of a chorus or a drop,
+ * and in a song that has neither, two bars in four */
+const sings = (turns, secs, b) => turns ? replying(turns, secs, b) : secs.some(s => HOOKED.includes(s.role)) ? HOOKED.includes(secAt(secs, b).role) : replying([2, 2], secs, b);
+const HOOKED = ['CHORUS', 'DROP'], THIN = ['INTRO', 'BREAK', 'BUILD', 'TAG', 'OUTRO'];
+/** a section that asks for the group by name: one that thins the band, or has nobody else to sing */
+const wanted = (secs, b, seat) => { const s = secAt(secs, b); return !!seat && !!s.with?.includes(seat) && (THIN.includes(s.role) || !s.with.includes('lead')); };
+/** the group's bars: one short answer, the same each time. Written out (hook: bars of {at, len, deg}), or made once for
+ * the song from the leader's first call */
 function refrain(c) {
-  // (the song has made it already: this player's own octave of it)
-  if (c.made) { const [lo, hi] = c.range; return c.made.map((l, b) => replying(c.turns, c.secs, b) ? l.map(x => { let n = x.n; while (n > hi) n -= 12; while (n < lo) n += 12; return { ...x, n }; }) : []); }
-  const turns = c.turns || [2, 2], [lo, hi] = c.range, r = dice(c.seed + ' refrain'), mid = Math.round((lo + hi) / 2), out = c.bars.map(() => []);
+  const [lo, hi] = c.range, own = n => { while (n > hi) n -= 12; while (n < lo) n += 12; return n; };
+  const line = c.hook ? written(c) : called(c), len = c.hook ? c.hook.length : Math.max(1, ...line.map(x => x.b + 1));
+  const theirs = b => sings(c.turns, c.secs, b), at = (b, k) => line.filter(x => x.b === k % len).map(x => ({ s: x.s, n: x.n > hi ? x.n - 12 : x.n, l: x.l, v: 88 }));
+  return c.bars.map((_, b) => {
+    const from = b - secAt(c.secs, b).start;
+    if (!theirs(b)) return wanted(c.secs, b, c.seat) ? at(b, from) : [];
+    // (the song has made it already: this player's own octave of it)
+    if (c.made && !c.hook) return c.made[b].map(x => ({ ...x, n: own(x.n) }));
+    return at(b, c.turns ? from % (c.turns[0] + c.turns[1]) - c.turns[0] : from);
+  });
+}
+/** a hook's degrees as notes, where the singer sings them best */
+function written(c) {
+  const [lo, hi] = c.range, L = c.scale.length, mid = (lo + hi) / 2, home = c.key + 12 * Math.round((mid - 4 - c.key) / 12);
+  const note = d => home + 12 * Math.floor(d / L) + c.scale[mod(d, L)];
+  return c.hook.flatMap((l, b) => l.map(x => { let n = note(x.deg); while (n > hi) n -= 12; while (n < lo) n += 12; return { b, s: x.at, l: x.len, n }; }));
+}
+/** two bars at most: the first call's rhythm, simpler, falling to the home note */
+function called(c) {
+  const [lo, hi] = c.range, r = dice(c.seed + ' refrain'), mid = Math.round((lo + hi) / 2), line = [], turns = c.turns || [2, 2];
   const inKey = n => c.scale.includes(mod(n - c.key, 12)), step = (n, by) => { let k = Math.abs(by); const d = Math.sign(by); while (k) { n += d; if (inKey(n)) --k; } return n; };
   let home = mid - mod(mid - c.key, 12); while (home < lo) home += 12;
   const first = c.bars.findIndex((b, i) => alone(b).length > 1 && !replying(turns, c.secs, i)), call = first < 0 ? [] : alone(c.bars[first]);
-  // two bars at most, then again: the call's rhythm, simpler, falling to the home note
-  const len = Math.min(2, turns[1]), start = [2, 3, 4][Math.floor(r() * 3)], line = [];
-  for (let b = 0; b < len; ++b) { const at = (b ? c.starts : [...new Set(call.map(x => x.s).filter(s => s % (c.BT > 3 ? 2 : 1) === 0))].slice(0, 5)), l = at.length > 1 ? at : c.starts; l.forEach((s, i) => line.push({ b, s, l: (l[i + 1] ?? c.N) - s })); }
+  const len = Math.min(2, turns[1]), start = [2, 3, 4][Math.floor(r() * 3)];
+  for (let b = 0; b < len; ++b) {
+    const at = b ? c.starts : [...new Set(call.map(x => x.s).filter(s => s % (c.BT > 3 ? 2 : 1) === 0))].slice(0, 5), l = at.length > 1 ? at : c.starts;
+    l.forEach((s, i) => line.push({ b, s, l: (l[i + 1] ?? c.N) - s }));
+  }
   const n = line.length; line.forEach((x, i) => { x.n = i === n - 1 ? home : step(home, Math.max(0, Math.round(start * (1 - i / Math.max(1, n - 1)) + (i % 2 ? 1 : 0)))); });
-  for (let b = 0; b < c.total; ++b) { if (!replying(turns, c.secs, b)) continue; const s = secAt(c.secs, b), k = ((b - s.start) % (turns[0] + turns[1]) - turns[0]) % len; for (const x of line) if (x.b === k) out[b].push({ s: x.s, n: x.n > hi ? x.n - 12 : x.n, l: x.l, v: 88 }); }
-  return out;
+  return line;
 }
 /** a player's bars with those of the sections it is not in left empty. name: drums, bass, chords, lead or a seat */
 const seated = (bars, secs, name) => secs.some(s => s.with) ? bars.map((b, i) => { const s = secAt(secs, i); return s.with && !s.with.includes(name) ? [] : b; }) : bars;
 /** the sections' own speeds as [bar, factor] points, straight from one to the next, or null */
 const pace = secs => !secs.some(s => s.tempo) ? null : secs.flatMap(s => { const [a, z] = [].concat(s.tempo || 100).map(x => x / 100); return [[s.start, a], [s.start + s.bars - 0.01, z ?? a]]; });
 
-const API = { varied, timeline, replying, refrain, seated, pace };
+/** the first steps of a part in each section, round and round to its end. A section that begins with a rest longer than
+ * the loop keeps what it has */
+function looped(bars, secs, steps, N) {
+  const out = bars.map(() => []);
+  for (const s of secs) {
+    const all = Array.from({ length: s.bars }, (_, k) => (bars[s.start + k] || []).map(x => ({ ...x, at: k * N + x.s }))).flat(), one = all.filter(x => x.at < steps);
+    const put = (x, at) => { const b = Math.floor(at / N); if (b >= s.bars) return; const { at: _, ...note } = x; out[s.start + b].push({ ...note, s: at - b * N }); };
+    if (!one.length) { all.forEach(x => put(x, x.at)); continue; }
+    for (let from = 0; from < s.bars * N; from += steps) for (const x of one) put({ ...x, l: Math.min(x.l, steps - x.at) }, from + x.at);
+  }
+  return out;
+}
+/** held notes cut into quick ones on the same pitch. often: 0 to 100 */
+function chopped(bars, often, seed, BT, N) {
+  return bars.map((bar, b) => (bar || []).flatMap((x, i) => {
+    if (x.l < BT || dice(seed + ' chop ' + b % 8 + ' ' + i)() * 100 >= often) return [x];
+    const each = x.l >= 2 * BT ? Math.max(1, BT >> 1) : 1, n = Math.min(8, Math.floor(x.l / each));
+    return Array.from({ length: n }, (_, k) => ({ ...x, s: x.s + k * each, l: each, v: Math.max(20, x.v - (k % 2 ? 12 : 4)), ...(k ? { o: 0 } : {}) }));
+  }).filter(x => x.s < N));
+}
+/** bars of one metre as bars of another. of, into: {N: the steps in a bar, T: its sixteenths}; count: the bars wanted.
+ * A bar of twelve triplet steps lasts sixteen sixteenths, so its notes fall between the other's steps */
+function rebarred(bars, of, into, count) {
+  const out = Array.from({ length: count }, () => []), by = (of.T / of.N) / (into.T / into.N);
+  bars.forEach((bar, b) => (bar || []).forEach(x => {
+    const at = (b * of.N + x.s + (by === 1 ? 0 : (x.o || 0) / 100)) * by, step = Math.round(at), o = by === 1 ? x.o || 0 : Math.round((at - step) * 100), k = Math.floor(step / into.N);
+    if (k >= count) return;
+    const note = { ...x, s: step - k * into.N, l: Math.max(1, Math.round(x.l * by)) }; if (o) note.o = o; else delete note.o; out[k].push(note);
+  }));
+  return out;
+}
+const outside = (notes, [lo, hi], by) => notes.reduce((n, x) => n + (x.n + by < lo || x.n + by > hi ? 1 : 0), 0);
+/** how far to move notes so that as many as can be are in reach: by, or by and some octaves */
+const reach = (notes, range, by = 0) => [0, -12, 12, -24, 24].map(o => by + o).reduce((a, b) => outside(notes, range, b) < outside(notes, range, a) ? b : a);
+/** a section's bars in another key @returns {void} the bars themselves are changed */
+function moved(bars, s, by, range) {
+  const all = bars.slice(s.start, s.start + s.bars).flatMap(b => b || []), to = reach(all, range, by);
+  for (const x of all) { x.n += to; while (x.n > range[1]) x.n -= 12; while (x.n < range[0]) x.n += 12; }
+}
+/** who has the tune in bar b, where its section says: a player's name, or '' */
+const leading = (secs, b) => { const s = secAt(secs, b), l = s.own?.lead; if (!l) return ''; const each = s.bars >= 8 ? 4 : s.bars >= 4 ? 2 : 1; return l[Math.floor((b - s.start) / each) % l.length]; };
+/** the tune's bars that a player has, in his own range; null in the others */
+function handed(tune, secs, name, range) {
+  if (!secs.some(s => s.own?.lead?.includes(name))) return null;
+  const mine = tune.map((_, b) => leading(secs, b) === name), out = tune.map(() => null);
+  for (const s of secs) {
+    const own = Array.from({ length: s.bars }, (_, k) => s.start + k).filter(b => mine[b]), to = reach(own.flatMap(b => tune[b] || []), range);
+    for (const b of own) out[b] = (tune[b] || []).map(x => { let n = x.n + to; while (n > range[1]) n -= 12; while (n < range[0]) n += 12; return { ...x, n }; });
+  }
+  return out;
+}
+
+const API = { looped, chopped, rebarred, moved, leading, handed, varied, timeline, replying, refrain, seated, pace };
 root.S88Ensemble = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

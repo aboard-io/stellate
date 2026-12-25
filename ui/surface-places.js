@@ -46,13 +46,19 @@ function tree(g, rooms) {
 }
 
 /** what an address of the page asks for: { tab, t, k, pad, clip, card }, { song, k } or null */
+/** the first control of each stage of the whole song */
+const OF_MASTER = { gain: 'mix.consoleDrive', bus: 'mix.busThr', glue: 'mix.glue', tape: 'mix.tape', limit: 'mix.limiter', out: 'master' };
 function address(id) {
   const own = meaning(id);
   if (own) return own;
   if (!id || id === 'song' || id === 'whole' || /^over\b/.test(id)) return { song: true };
   let m = /^part(\d+)$/.exec(id);
   if (m) return { song: true, k: Number(m[1]) - 1 };
-  if (/^(bus|master)/.test(id)) return { tab: 'mix' };
+  // (what the whole song goes through is on one card, with its Glue, Tape and Limiter under More)
+  m = /^master(?:\.(\w+))?/.exec(id);
+  if (m) return { tab: 'mix', card: 'song', more: true, control: OF_MASTER[m[1]] };
+  m = /^bus(\d+)/.exec(id);
+  if (m) return { tab: 'mix', card: 'ret' + m[1] };
   if (/^(chords|video)/.test(id)) return { tab: id.match(/^[a-z]+/)[0] };
   m = /^t(\d+)(?:\.([a-z]+)(\d*))?$/.exec(id);
   if (!m || !song().tracks[m[1]]) return null;
@@ -61,8 +67,9 @@ function address(id) {
     case 'p': return { tab: 'notes', t, k: n };
     case 'c': return { tab: 'notes', t, clip: n };
     case 'pad': return { tab: 'sound', t, pad: n };
-    case 'fx': case 'add': case 'tone': return { tab: 'effects', t };
-    case 'strip': return { tab: 'mix', t };
+    case 'fx': case 'add': return { tab: 'effects', t };
+    case 'tone': return { tab: 'effects', t, card: 'eq' + t };
+    case 'strip': return { tab: 'mix', t, card: 't' + t };
     case 'move': return { tab: 'lines', t };
     case 'op': return { tab: 'sound', t, card: `model${t}.${n}` };
     default: return { tab: 'sound', t, card: m[2] ? m[2] + t : '' };

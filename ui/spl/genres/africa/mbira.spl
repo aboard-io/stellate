@@ -1,0 +1,82 @@
+# MBIRA: two people with iron keys in a gourd. Each has a pattern of forty-eight quick beats; put together they
+# make tunes that neither is playing. A pair of rattles holds it, and a voice looks for its place in between.
+let genre = {
+  name: "MBIRA", group: "ZIMBABWEAN",
+  about: "Listen for a tune you did not notice before. It was there all the time, between the two players",
+  tags: ["MBIRA DZAVADZIMU"], year: 1932, place: "Mhondoro", dated: "common", tempo: [104, 120],
+  meter: "12/8", key: ["G", "F", "A"], scale: "mixolydian", tune_scale: "mixolydian",
+  theory: {tuning: "tuning/zimbabwe/nyamaropa"},
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
+  },
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Kushaura", bars: 8, with: ["drone", "rhythm"]}, {role: "verse", name: "Kutsinhira", bars: 8, with: ["drone", "rhythm", "counter"]}, {role: "verse", name: "Hosho", bars: 8, with: ["drums", "drone", "rhythm", "counter"]}, {role: "verse", name: "Mahonyera", bars: 16, with: ["drums", "drone", "rhythm", "counter", "lead"]}, {role: "verse", name: "Higher", bars: 8, with: ["drums", "drone", "rhythm", "counter", "texture"]}, {role: "chorus", name: "Huro", bars: 16, with: ["drums", "drone", "rhythm", "counter", "lead", "voice", "texture"]}, {role: "verse", name: "Hosho", bars: 8, with: ["drums", "drone", "rhythm", "counter"]}, {role: "verse", name: "One mbira", bars: 4, with: ["drone", "rhythm"], tempo: [96, 84]}],
+  },
+  dials: {leaps: 10, varies: 18, swells: 10, accents: 15, touch: 72},
+  drums: {
+    hat: [{at: 0, hard: true}, 1, {at: 2, chance: 60}, {at: 3, hard: true}, 4, {at: 5, chance: 60}, {at: 6, hard: true}, 7, {at: 8, chance: 60}, {at: 9, hard: true}, 10, {at: 11, chance: 60}],
+    steady: true, cycle: true, kit: "Hand drum kit, model", level: 10, pan: 16, reverb: 14,
+  },
+  beat: {style: "cycle"},
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "AFRO", level: 2,
+    pan: 0, reverb: 22,
+  },
+  melody: {
+    style: "forest voices", notes: [2, 5], held: 90, rests: 50, range: [-2, 6], shape: "falls",
+    leaps: 12,
+  },
+  drone: {
+    sound: "Kalimba, model", plays: "as written",
+    line: [[0, 1, 3], [3, 1, 3], [6, 3, 3], [9, 5, 3], [12, 1, 3], [15, 1, 3], [18, 3, 3], [21, 6, 3], [24, 1, 3], [27, 1, 3], [30, 4, 3], [33, 6, 3], [36, 2, 3], [39, 2, 3], [42, 4, 3], [45, 6, 3]],
+    player: "LEFT THUMB", octave: 1, level: 8, pan: -10, reverb: 14,
+  },
+  rhythm: {
+    sound: "Kalimba, model", plays: "as written",
+    line: [[0, 1, 2], [2, -3, 2], [4, 3, 2], [6, 1, 2], [8, -1, 2], [10, 5, 2], [12, 1, 2], [14, -3, 2], [16, 3, 2], [18, 1, 2], [20, -2, 2], [22, 6, 2], [24, 1, 2], [26, -2, 2], [28, 4, 2], [30, 1, 2], [32, -2, 2], [34, 6, 2], [36, 2, 2], [38, -2, 2], [40, 4, 2], [42, 2, 2], [44, -2, 2], [46, 6, 2]],
+    player: "KUSHAURA", level: 4, pan: -20, reverb: 16,
+  },
+  texture: {
+    sound: "Music box, model", plays: "skeleton", player: "HIGH KEYS", octave: 1, level: -8,
+  },
+  counter: {
+    sound: "Kalimba, model", plays: "as written",
+    line: [[1, 1, 2], [3, 5, 2], [5, 3, 2], [7, 1, 2], [9, 5, 2], [11, 3, 2], [13, 1, 2], [15, 6, 2], [17, 3, 2], [19, 1, 2], [21, 6, 2], [23, 4, 2], [25, 1, 2], [27, 6, 2], [29, 4, 2], [31, 2, 2], [33, 6, 2], [35, 4, 2], [37, 2, 2], [39, 6, 2], [41, 4, 2], [43, 2, 2], [45, 6, 2], [47, 3, 1]],
+    player: "KUTSINHIRA", level: 3, pan: 20, reverb: 16,
+  },
+  voice: {sound: "Alto, sung", plays: "varied", player: "HURO", level: 0},
+  style: {sound: "world", mix: "AFRO", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "Two mbiras with patterns that fit into one another",
+    "Threes against twos, everywhere",
+    "Tunes that come out of both parts together",
+    "Hosho rattles that never stop",
+    "A long cycle with no beginning",
+  ],
+  tempo: [90, 135],
+  meter: ["12/8"],
+  scale: ["mixolydian"],
+  chords: "none",
+  has: ["kalimba", "shaker", "singer"],
+  lacks: ["drum kit", "guitar", "chords", "electric"],
+  rhythm: "Forty-eight quick pulses in four groups of twelve. The left hand goes in threes where the right goes in twos.",
+  melody: "Many at once: the low keys, the high keys, and what falls between two players. The voice picks one and sings along, low syllables or a high yodel.",
+  harmony: "Pairs of notes an octave or a fifth apart, moving one at a time round the cycle.",
+  instruments: "The mbira dzavadzimu, 22 to 28 iron keys, wedged in a gourd with shells or bottle caps that buzz; hosho.",
+  form: "One player leads, the kushaura; the other follows, the kutsinhira. They vary for as long as the night needs.",
+  production: "A room full of people; the buzz belongs to the sound.",
+  who: "Players of the Shona: Dumisani Maraire, Ephat Mujuru, Stella Chiweshe",
+  where: "Zimbabwe, at the bira, a night to call on the ancestors",
+  when: "For many hundreds of years",
+  from: ["music of Shona ceremonies"],
+  led_to: ["chimurenga music on electric guitars", "the kalimba sold round the world"],
+  hear: ["Nhemamusasa", "Kariga Mombe"],
+  articles: ["Mbira", "Music of Zimbabwe", "Hosho (instrument)", "Chimurenga music"],
+  sure: "fairly",
+  own: ["The notes of the two patterns: ours, on a round of the usual kind", "Two of the names"],
+  cannot: ["The buzz of shells on the gourd", "A player’s own tuning, which no keyboard has"],
+}

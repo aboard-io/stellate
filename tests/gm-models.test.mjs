@@ -4,7 +4,7 @@
 //   2. Every switched GM program (physical models + ordinary SPL synth patches) plays across notes 24..108
 //      at soft (40), medium (80), and loud (115) with:
 //        - no silence, no severe aliasing, no loudness jump between octaves
-//        - median loudness within +-3.0 dB of the median switched program at soft, medium, and loud after table trim
+//        - median loudness within +-3.0 dB of the median switched program at soft, medium, and loud after table trim (see OVER)
 //        - pitch in tune within +-5 cents
 //        - note-off, sustain pedal (CC 64), pitch bend, modulation wheel (CC 1)
 //        - 16 simultaneous voices within real-time CPU budget
@@ -316,16 +316,21 @@ for (const e of switched) {
 }
 
 // Check loudness within +-3.0 dB of the median switched program at soft (40), medium (80), loud (115)
-const target40 = med(rows.map(r => r.med40));
-const target80 = med(rows.map(r => r.med80));
-const target115 = med(rows.map(r => r.med115));
+// An orchestra's stroke is meant to stand over the rest, and is over in a third of a second: the owner asked for it to hit a lot
+// harder than the level of its neighbours lets it. It may be so much louder, and no quieter than anybody else.
+const OVER = { 55: 8 };
+const usual = rows.filter(r => !OVER[r.prog]);
+const target40 = med(usual.map(r => r.med40));
+const target80 = med(usual.map(r => r.med80));
+const target115 = med(usual.map(r => r.med115));
 let worstLoud = 0, worstLoudInfo = '';
 for (const r of rows) {
   for (const [label, val, tgt] of [['soft', r.med40, target40], ['med', r.med80, target80], ['loud', r.med115, target115]]) {
     const d = val - tgt;
-    if (Math.abs(d) > Math.abs(worstLoud)) { worstLoud = d; worstLoudInfo = `${r.prog} ${r.name} @${label} (${d >= 0 ? '+' : ''}${d.toFixed(1)} dB)`; }
-    if (Math.abs(d) > 3.05) {
-      failures.push(`prog ${r.prog} (${r.name}): ${label} loudness ${d >= 0 ? '+' : ''}${d.toFixed(1)} dB vs median (limit +-3.0 dB)`);
+    if (!OVER[r.prog] && Math.abs(d) > Math.abs(worstLoud)) { worstLoud = d; worstLoudInfo = `${r.prog} ${r.name} @${label} (${d >= 0 ? '+' : ''}${d.toFixed(1)} dB)`; }
+    const most = OVER[r.prog] || 3;
+    if (d > most + 0.05 || d < -3.05) {
+      failures.push(`prog ${r.prog} (${r.name}): ${label} loudness ${d >= 0 ? '+' : ''}${d.toFixed(1)} dB vs median (limit -3.0 to +${most.toFixed(1)} dB)`);
     }
   }
 }

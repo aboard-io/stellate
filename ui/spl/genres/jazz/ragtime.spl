@@ -14,7 +14,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "intro", name: "Introduction", bars: 4, with: ["bass", "chords"]}, {role: "verse", name: "First strain", bars: 16}, {role: "verse", name: "First strain", bars: 16}, {role: "chorus", name: "Second strain", bars: 16}, {role: "chorus", name: "Second strain", bars: 16}, {role: "bridge", name: "Trio", bars: 16}, {role: "bridge", name: "Trio", bars: 16}, {role: "verse", name: "First strain", bars: 16}],
+    sections: [{role: "intro", name: "Introduction", bars: 4, with: ["bass", "chords"]}, {role: "verse", name: "First strain", bars: 16}, {role: "verse", name: "First strain", bars: 16}, {role: "chorus", name: "Second strain", bars: 16}, {role: "chorus", name: "Second strain", bars: 16}, {role: "bridge", name: "Trio", bars: 16, key: "fourth up", chords: [1, 1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1, 1, {chord: 6, as: "7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}, 1, {chord: 5, as: "7"}, 1, 1]}, {role: "bridge", name: "Trio", bars: 16, key: "fourth up", chords: [1, 1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1, 1, {chord: 6, as: "7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}, 1, {chord: 5, as: "7"}, 1, 1]}, {role: "bridge", name: "Fourth strain", bars: 16, key: "fourth up", chords: [4, 4, 1, 1, {chord: 2, as: "7"}, {chord: 5, as: "7"}, 1, {chord: 1, as: "7"}, 4, {chord: "#4", as: "dim"}, 1, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}, 1, 1]}],
   },
   dials: {graces: 12, rolls: 10, varies: 20, octaves: 15, slows: 15, accents: 20},
   drums: {plays: false, kit: "Hand drum kit, sampled"},
@@ -63,5 +63,4 @@ let reading = {
   articles: ["Ragtime", "Maple Leaf Rag"],
   sure: "well",
   own: ["The tempo. Joplin only warns against playing fast"],
-  cannot: ["Only three tunes: a genre has three sets of chords, so a fourth strain would have to borrow one", "The trio borrows the chords of its new key and is still written in the old one"],
 }

@@ -12,7 +12,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "intro", name: "Shaker", bars: 8, with: ["drums", "percussion"]}, {role: "verse", name: "Piano", bars: 16, with: ["drums", "chords", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "build", name: "Hold back", bars: 4, with: ["percussion", "chords", "texture"]}, {role: "drop", name: "Log drum", bars: 16, with: ["drums", "bass", "chords", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "verse", name: "Voice", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "voice"]}, {role: "break", name: "Piano", bars: 8, with: ["chords", "percussion", "texture", "lead"]}, {role: "drop", name: "Log drum", bars: 16}, {role: "outro", name: "Shaker", bars: 8, with: ["drums", "percussion", "bass"]}],
+    sections: [{role: "intro", name: "Shaker", bars: 8, with: ["drums", "percussion"]}, {role: "verse", name: "Piano", bars: 16, with: ["drums", "chords", "percussion", "texture", "counter"]}, {role: "build", name: "Hold back", bars: 4, with: ["percussion", "chords", "texture"]}, {role: "drop", name: "Log drum", bars: 16, with: ["drums", "bass", "chords", "percussion", "texture", "counter"]}, {role: "verse", name: "Voice", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "texture", "voice"]}, {role: "break", name: "Piano", bars: 8, with: ["chords", "percussion", "texture", "lead"]}, {role: "drop", name: "Log drum", bars: 16}, {role: "outro", name: "Shaker", bars: 8, with: ["drums", "percussion", "bass"]}],
   },
   dials: {
     slides: 20, room: 20, layers: 30, rich: 45, busy: 58, cross: 10, pocket: 60, space: 56,
@@ -22,7 +22,7 @@ let genre = {
     clap: [{at: 4, chance: 35}, {at: 12, chance: 35}],
     rim: [3, {at: 6, chance: 60}, 11, {at: 14, chance: 60}],
     then: [{rim: [2, 6, 9, 11, 14]}, {rim: [3, 6, 11, 14]}, {kick: [0, 4, 8], rim: [3, 6, 8, 10, 12, 13, 14]}],
-    kit: "Club kit", level: 28, dark: 1, reverb: 18,
+    kit: "Club kit", level: 2, dark: 1, reverb: 18,
     effect: {type: "warm", amount: 30, mix: 60},
   },
   beat: {style: "broken machine"},
@@ -50,7 +50,7 @@ let genre = {
     player: "SHAKER", level: -9,
   },
   texture: {
-    sound: "String section, sampled", plays: "held", player: "STRINGS", level: -60,
+    sound: "String section, sampled", plays: "held", player: "STRINGS", level: -20,
   },
   counter: {sound: "Flute, model", plays: "own", player: "FLUTE", level: -3},
   voice: {

@@ -132,6 +132,10 @@ struct Fold {
 // has it, exactly: a control may go through. No memory longer than nine samples, so a bad number is gone by then
 struct Near {
     void reset() { met = false; }
+    // (MicroRest.h) the most it remembers of the sound; and as it is after a long silence
+    double most() const { double m = 0; for (double x : { x1, x2, x3, x4, px }) m = std::max(m, std::fabs(x)); return m == m && still >= STILL ? m : 1; }
+    void calm() { x1 = x2 = x3 = x4 = px = 0; v0 = v1 = v2 = {}; still = STILL; met = true; }
+    double from(const Near& o) const { double m = 0; for (double v : { x1 - o.x1, x2 - o.x2, x3 - o.x3, x4 - o.x4, px - o.px }) m = !(std::fabs(v) <= m) ? std::fabs(v) : m; return still >= STILL && m == m ? m : 1; } // (how far it moved since)
     template <class C> double run(const C& c, double x) {
         x = std::fabs(x) < 1e6 ? std::fabs(x) < 1e-30 ? 0 : x : x > 0 ? 1e6 : x < 0 ? -1e6 : 0; // (a NaN: 0)
         if (!met) { met = true; still = STILL; x1 = x; }
@@ -168,6 +172,13 @@ private:
 // and stays in tune
 struct Twice {
     void reset() { *this = Twice(); }
+    double most() const { double m = 0; for (double v : { before, x1, x2, x3, x4, px, P, a, b, c, d, e, f }) m = !(std::fabs(v) <= m) ? std::fabs(v) : m; return m == m ? m : 1; }
+    void calm() { *this = Twice(); met = true; }
+    double from(const Twice& o) const {
+        double m = 0;
+        for (double v : { before - o.before, x1 - o.x1, x2 - o.x2, x3 - o.x3, x4 - o.x4, px - o.px, P - o.P, a - o.a, b - o.b, c - o.c, d - o.d, e - o.e, f - o.f }) m = !(std::fabs(v) <= m) ? std::fabs(v) : m;
+        return m == m ? m : 1;
+    }
     void in(double x, double* u) {
         x = std::fabs(x) < 1e6 ? x : x > 0 ? 1e6 : x < 0 ? -1e6 : 0; // (a NaN: 0)
         if (!met) { met = true; x1 = x2 = x3 = x4 = x; }

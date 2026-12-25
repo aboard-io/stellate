@@ -121,6 +121,50 @@ You can press **Skip**, or any mark in the row at the top, and take the steps in
 
 If a step asks for two hands, F is the left pad and J is the right.
 
+## Taking a lesson of another kind
+
+The other subjects work the same way. The music goes round, one thing to do is said, and the last step puts what you made in your song.
+
+### Sound and hearing
+
+Ten lessons ask what you hear and why. You take a tone apart, find a note that is not there, and make two tones beat. Begin with [A tone and what is in it](#studio:sound-partials/in). Headphones help for [Left and right by time](#studio:sound-sides/in).
+
+### Pitch and tuning
+
+The pitch lessons begin with [one string](#studio:pitch-string/in) and end with a scale that has no octave. You slide a note until it stops beating, stack fifths until they nearly come home, and hear what each tuning gives up to close the gap. The last step of each lesson puts your tune and its tuning in the song.
+
+### Melody
+
+Twelve melody lessons let you play, move and bend a line in a scale from the shelf. Begin with [Up and down](#studio:melody-up-and-down/in). You see each slide and ornament as it sounds, and the last step puts your line in your song with its tuning and its bends.
+
+In the note editor, **Phrases to write over** shows the phrases of the raga or maqam of the song as faint shapes behind the notes.
+
+### Harmony and voices
+
+Chords go round, each in its place. You find them by ear, put them in, move a single note and play over them. Begin with [Home and away](#studio:chords-home/in), which has two chords.
+
+Twelve more lessons are about voices. They go from [one note that stays under a tune](#studio:voices-drone/in) to four voices in close harmony. You hear music from Europe, Georgia, Central Africa, Bali, Sardinia, Bulgaria, southern Africa and Oceania, and you take one of the voices yourself. Press the pad to sing, or hold the F key.
+
+### Form
+
+Eight lessons show how a piece is made of parts that come back, or that only go on. You put the parts in order and hear the whole. Begin with [The same or different](#studio:form-again/in).
+
+### Sound colour
+
+Eight lessons change the sound and leave the notes alone. You choose who plays, how high, and with whom. Begin with [One note, many sounds](#studio:colour-voice/in).
+
+### Words and singing
+
+A tune has to carry its words. These lessons show how stress, length and tone shape a line, from English and Persian verse to Yoruba and Cantonese, and what a voice can do beyond words, in yodelling, overtone singing and rap. You move the syllables yourself and hear the line sung again. Begin with [Words on the beat](#studio:words-stress/in).
+
+### Writing music down
+
+Every notation writes some things and leaves the rest to the player. These lessons read a page aloud while you fill in, change and mark its signs: neumes, tablature, numbers, letters, Chinese characters, Javanese numbers, chord charts and drawings. Give the same page to two readers and you hear what it does not say. Begin with [The shape of a tune](#studio:writing-shape/in).
+
+### Rules and chance
+
+Ten lessons let a rule or a throw of dice choose the notes, and let you choose the rule. Begin with [A waltz by dice](#studio:chance-dice/in).
+
 ## In SPL
 
 A record you supply with `thing=` stays with the song when you save it or copy a link. Look under **In this song** at the top of the list on its tab. A new scale replaces the old scale. **Undo** brings it back.

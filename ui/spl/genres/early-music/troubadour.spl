@@ -9,7 +9,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "intro", name: "Fiddle", bars: 4, with: ["voice", "drone", "chords"]}, {role: "verse", name: "First lines", bars: 8, with: ["lead", "drone"]}, {role: "chorus", name: "Tail", bars: 8, with: ["lead", "drone", "counter"]}, {role: "verse", name: "Second stanza", bars: 8, with: ["lead", "drone", "counter", "chords"]}, {role: "chorus", name: "Tail", bars: 8}, {role: "verse", name: "Third stanza", bars: 8}, {role: "chorus", name: "Sending", bars: 4, tempo: [94, 78], with: ["lead", "drone", "counter"]}],
+    sections: [{role: "bridge", name: "Fiddle", bars: 4, with: ["voice", "drone", "chords"]}, {role: "verse", name: "First lines", bars: 8, with: ["lead", "drone"]}, {role: "chorus", name: "Tail", bars: 8, with: ["lead", "drone", "counter"]}, {role: "verse", name: "Second stanza", bars: 8, with: ["lead", "drone", "counter", "chords"]}, {role: "chorus", name: "Tail", bars: 8}, {role: "verse", name: "Third stanza", bars: 8}, {role: "chorus", name: "Sending", bars: 4, tempo: [94, 78], with: ["lead", "drone", "counter"]}],
     key_change: -1,
   },
   practice: "heterophony",
@@ -21,7 +21,7 @@ let genre = {
     level: -12, reverb: 34,
   },
   chords: {
-    sound: "Lute, synth", player: "LUTE", plays: "line", level: 8, pan: -14, reverb: 30,
+    sound: "Lute, synth", player: "LUTE", plays: "line", level: 7, pan: -14, reverb: 30,
   },
   lead: {
     sound: "Lead singer, sung", player: "TROUBADOUR", phrases: "pairs", sings: "ANCIENT",

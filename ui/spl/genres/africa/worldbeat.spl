@@ -11,7 +11,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "intro", name: "Drums", bars: 8, with: ["drums", "percussion"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Chorus", bars: 16}, {role: "break", name: "Drum choir", bars: 8, with: ["drums", "percussion", "voice", "drone"]}, {role: "chorus", name: "Chorus", bars: 16}, {role: "outro", name: "Drums", bars: 8, with: ["drums", "percussion", "voice", "bass"]}],
+    sections: [{role: "intro", name: "Drums", bars: 8, with: ["drums", "percussion"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "counter"]}, {role: "chorus", name: "Chorus", bars: 16}, {role: "break", name: "Drum choir", bars: 8, with: ["drums", "percussion", "voice", "drone"]}, {role: "chorus", name: "Chorus", bars: 16}, {role: "outro", name: "Drums", bars: 8, with: ["drums", "percussion", "voice", "bass"]}],
   },
   turns: none,
   timeline: {follow: none},
@@ -26,7 +26,7 @@ let genre = {
     tom: [2, 3, 6, {at: 7, chance: 50}, 14, 15],
     rim: [],
     then: [{kick: [0, 8], tom: [3, 6, 10, 11, 14]}],
-    with_bass: false, kit: "Room kit, model", level: 13, reverb: 38,
+    with_bass: false, kit: "Room kit, model", level: 1, reverb: 38,
     effect: {type: "hard", amount: 40, mix: 50},
   },
   beat: {style: "hand drums"},
@@ -52,7 +52,7 @@ let genre = {
     player: "HAND DRUMS", level: -8,
   },
   drone: {
-    sound: "Swelling string drone", plays: "drone and fifth", player: "DRONE", level: -18,
+    sound: "Swelling string drone", plays: "drone and fifth", player: "DRONE", level: -11,
   },
   counter: {
     sound: "Electric guitar, model", plays: "running", player: "HIGH GUITAR", level: 0,

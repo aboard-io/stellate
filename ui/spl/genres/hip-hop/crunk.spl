@@ -22,6 +22,7 @@ let genre = {
     open_hat: [],
     then: [{kick: [{at: 0, hard: true}, 7, 8, {at: 14, chance: 50}]}],
     kit: "Boom machine kit", reverb: 8, effect: {type: "hard", amount: 45, mix: 60},
+    level: -4,
   },
   beat: {style: "hard and simple"},
   bass: {sound: "Boom sub bass", player: "BOOM", level: 2},
@@ -40,7 +41,7 @@ let genre = {
   percussion: {
     sound: "Driven boom machine kit",
     steps: {clap: [4, 12, {at: 14, chance: 60}, {at: 15, chance: 60}]}, player: "CLAPS",
-    level: -10,
+    level: -8,
   },
   counter: {
     sound: "Tubular bells, model",

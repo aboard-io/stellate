@@ -23,7 +23,7 @@ set(S88_DSP_CORE_SOURCES
   src/stellate88/Bbd.cpp src/stellate88/Reverb.cpp src/stellate88/Antialias.cpp src/stellate88/Converter.cpp
   src/stellate88/Glottis.cpp src/stellate88/FmVoice.cpp)
 set(S88_MICRO_SOURCES
-  src/stellate88/Micro.cpp src/stellate88/MicroFrame.cpp)
+  src/stellate88/Micro.cpp src/stellate88/MicroFrame.cpp src/stellate88/MicroRest.cpp)
 
 # The STELLATE 88 engine's sources (plain C++17: the plugin, the tests, WebAssembly and the fuzzers build them)
 set(S88_ENGINE_SOURCES
@@ -49,7 +49,7 @@ list(APPEND S88_ENGINE_SOURCES src/stellate88/Particles.cpp src/stellate88/Grain
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Piano.cpp) # PIANO, the modelled grand (docs/PIANO.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/StruckKeys.cpp) # STRUCK, struck keyboards, bars and bells (docs/STRUCK.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Shout.cpp src/stellate88/Syrinx.cpp src/stellate88/Machine.cpp src/stellate88/Strange.cpp
-    src/stellate88/Outdoors.cpp src/stellate88/Indoors.cpp) # WILD (docs/WILD.md; its units are found below)
+    src/stellate88/Outdoors.cpp src/stellate88/Indoors.cpp src/stellate88/Tutti.cpp) # WILD (docs/WILD.md; its units are found below)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Struck.cpp) # drums, cymbals and small percussion, a stroke's modes and its noise
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Joint.cpp src/stellate88/Graph.cpp src/stellate88/NetKind.cpp src/stellate88/NetInsert.cpp) # Neural 9's graph (docs/MODELLER-GUIDE.md)
 # its units: a new model is one file, Unit*.cpp, with S88_UNIT(name) in it. The list is read from the files as they are built
@@ -195,6 +195,9 @@ endif()
 add_executable(s88freeform tests/s88freeform.cpp)
 target_link_libraries(s88freeform PRIVATE s88_engine)
 add_test(NAME s88freeform COMMAND s88freeform)
+add_executable(s88surgical tests/surgical-eq.cpp)
+target_link_libraries(s88surgical PRIVATE s88_engine)
+add_test(NAME s88surgical COMMAND s88surgical)
 add_executable(s88taps tests/s88taps.cpp src/stellate88/WasmApi.cpp)
 target_link_libraries(s88taps PRIVATE s88_engine)
 add_test(NAME s88taps COMMAND s88taps)

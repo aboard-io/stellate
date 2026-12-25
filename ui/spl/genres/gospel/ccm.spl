@@ -12,7 +12,7 @@ let genre = {
   },
   form: {
     energy: "arc", 
-    sections: [{role: "verse", name: "Keys", bars: 4, with: ["chords", "rhythm"]}, {role: "verse", name: "Verse", bars: 8, with: ["chords", "rhythm", "lead", "bass"]}, {role: "verse", name: "Verse", bars: 8, with: ["chords", "rhythm", "lead", "bass", "drums"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "texture", "percussion", "drone"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Bridge", bars: 8, with: ["chords", "lead", "texture", "bass"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "outro", name: "Keys", bars: 4, with: ["chords", "lead", "texture"]}],
+    sections: [{role: "verse", name: "Keys", bars: 4, with: ["chords", "rhythm"]}, {role: "verse", name: "Verse", bars: 8, with: ["chords", "rhythm", "lead", "bass"]}, {role: "verse", name: "Verse", bars: 8, with: ["chords", "rhythm", "lead", "bass", "drums"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm", "texture"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Bridge", bars: 8, with: ["chords", "lead", "texture", "bass"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "outro", name: "Keys", bars: 4, with: ["chords", "lead", "texture"]}],
     key_change: 2,
   },
   dials: {

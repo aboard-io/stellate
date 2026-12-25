@@ -1340,6 +1340,19 @@
     "design.genre.open",
     "design.genre.save"
    ]
+  },
+  "design.genre.field": {
+   "about": "Sets any field that a genre's script can have, by its path. With no value, the field goes back to its usual state.",
+   "args": {
+    "path": "The field: the part of the script, a dot, and the name, such as \"lead.chop\", \"bass.loop\" or \"chords.opens\".",
+    "value": "What to put there, as the script has it: a number, a text, or true and false. Leave it out to take the field away."
+   },
+   "example": "design.genre.open name=\"HOUSE\"\ndesign.genre.field path=\"lead.chop\" value=\"often\"",
+   "see": [
+    "design.genre.open",
+    "design.genre.dial",
+    "design.genre.save"
+   ]
   }
  },
  "about": "The `design.genre` commands write a genre: a sketch from which the band composes whole songs. It holds a tempo, a beat, three themes, chords, players, a form and rules.",

@@ -28,7 +28,7 @@ let genre = {
   bassline: {style: "busy soul"},
   melody: {style: "soul", offbeat: 58, rests: 34, repeats: 36},
   percussion: {
-    sound: "Hand drum kit, model", plays: "congas", player: "CONGAS", level: -10,
+    sound: "Hand drum kit, model", plays: "congas", player: "CONGAS", level: -7,
   },
   rhythm: {
     sound: "Wah guitar, sampled", plays: "funk", player: "WAH GUITAR", level: -6,

@@ -17,7 +17,7 @@ let genre = {
   drums: {
     kick: [],
     hat: [0, 4, 6, 8, 12, 14],
-    level: -4, echo: 30, reverb: 25, effect: none,
+    level: 0, echo: 30, reverb: 25, effect: none,
   },
   beat: {style: "sparse"},
   bass: {player: "SLAP BASS", effect: {type: "warm", amount: 30, mix: 50}},

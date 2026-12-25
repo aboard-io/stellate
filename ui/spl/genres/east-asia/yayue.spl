@@ -20,10 +20,10 @@ let genre = {
   dials: {touch: 70, varies: 0, room: 15, echoes: 10, contrast: 12},
   drums: {
     then: [{kick: [{at: 12, hard: true}]}, {}, {kick: [8, 12, {at: 14, hard: true}]}],
-    cycle: true, kit: "World kit, model", level: 10, reverb: 34,
+    cycle: true, kit: "World kit, model", level: 8, reverb: 34,
   },
   chords: {
-    sound: "Koto, model", player: "SE", plays: "line", octave: -1, level: 8, pan: -16, reverb: 26,
+    sound: "Koto, model", player: "SE", plays: "line", octave: -1, level: 4, pan: -16, reverb: 26,
   },
   lead: {
     sound: "Tubular bells, model", player: "BIANZHONG", phrases: "long", octave: 0, level: 0, pan: 8, reverb: 34,

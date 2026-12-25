@@ -1,6 +1,6 @@
 # Reading a genre
 
-There are 516 genres, in ten families. Each family is the work of one agent, who reads about every genre in it, writes down what the music is, and makes the song agree. Fourteen are done and show what is wanted: House, Jazz, Concerto, Khyal, Gamelan, Gagaku, Highlife, Bulgarian, Dub, Thrash Metal, Trap, Huayno, Gregorian and Tarab.
+There are 540 genres, in ten families. Each has been read about, its script says what the music is, and its song is held to that. House, Jazz, Concerto, Khyal, Gamelan, Gagaku, Highlife, Bulgarian, Dub, Thrash Metal, Trap, Huayno, Gregorian and Tarab were first and show what is wanted.
 
 - [What a script holds](#what-a-script-holds)
 - [The theory shelf](#the-theory-shelf)
@@ -21,7 +21,7 @@ There are 516 genres, in ten families. Each family is the work of one agent, who
 | --- | --- |
 | `defines` | Three to six things without which it is not this music |
 | `tempo` | `[slowest, fastest]`, as the program counts them. Checked |
-| `meter` | Its meters: `["4/4"]`, `["7/8", "2+2+3/8"]`, or `["free"]` for a chant. Checked |
+| `meter` | Its meters: `["4/4"]`, `["7/8", "2+2+3/8"]`, or `["free"]` for a chant and for `meter: "none"`. Checked |
 | `scale` | Its scales. 85% of the tune, by length, must be in one of them. Checked |
 | `steps` | The strokes a drum cannot be without: `{kick: [0, 8]}`. They may run over 2, 4 or 8 bars: 16 is the first step of the second bar of 4/4. Leave it out where there are none, and where the rhythm is from the theory shelf: that is checked by itself. Checked |
 | `chords` | `"none"`, `"one"`, `"few"` (up to five) or `"many"` (four and more). Checked |
@@ -33,7 +33,7 @@ There are 516 genres, in ten families. Each family is the work of one agent, who
 | `articles` | The Wikipedia articles it is from |
 | `sure` | `"well"`, `"fairly"` or `"little"` |
 | `own` | What is your own knowledge and in none of the articles |
-| `cannot` | What this program cannot do of it |
+| `cannot` | What this program cannot do of it. A sound that is missing is gathered in [GENRES-SOUNDS.md](GENRES-SOUNDS.md) |
 
 All of it is shown on the genre's page, so write for a person who wants to know the music.
 
@@ -105,6 +105,8 @@ node tools/genre-check.js --family 9
 
 It builds every genre of the family at three seeds and lists each claim that fails, and each genre without a reading. A family is done when it prints `0 to put right`. For a genre's name it prints every claim and what was made.
 
+One claim every genre makes: it plays all it asks for. A player who is named in a section and silent in it, or a field that comes to nothing, fails.
+
 Then these four, which take a few seconds each:
 
 ```sh
@@ -140,32 +142,31 @@ Its reading says what we cannot do: no seprewa, and no words in Twi, Fante or Ga
 
 - **Two traditions of chords.** Music on one mode needs `harmony: {follow: "stay", verse: [1, 1, 1, 1], ...}` and a middle player who plays a line or `practice: "heterophony"`, not `plays: "chords"`.
 - **`practice: "drone"`** makes the bass one held note, whatever its line says.
-- **The lead is silent** in an intro, a build and a solo. For music without those, use `role: "verse"` and give it a name.
+- **The lead rests** in an intro, a build and a solo, unless the section names it in `with` or `lead`. A line as written needs `role: "verse"`, `"chorus"` or `"bridge"`.
+- **`tuning: "MEANTONE"`** has a good major sixth and a bad minor one over the home note. Leave it out of a minor mode.
 - **Melody notes.** `by: "line"` ignores `rhythms`. More than half the steps in `notes` makes a stream of sixteenths. Keep `graces`, `melisma`, `runs` and `trills` under 20 for a singer.
 - **`touch`** under 50 cuts notes short.
 - **A cycle of drums** that is not on the shelf wants `cycle: true`, or the drummer fills over it. A cycle longer than a bar goes in `then`, or in `percussion.steps` with `bars`.
-- **A seat with a `line`** plays one note at a time in `counter` and `voice`, and chords in `rhythm` and `texture`.
+- **A seat with a `line`** varies it, one note at a time in `counter` and `voice` and in chords in `rhythm` and `texture`. With `plays: "as written"` it is that line and nothing else.
 - **A genre has five to nine dials**, and one alternative is written flat: `bridge: [1, 4]`, not `[[1, 4]]`.
-- **A new genre** is a new file and its place in the index. Nobody adds one in this round. Put it in your report.
+- **A new genre** is a new file and its place in the index. Run `node tools/genre-folders.js`, `node tools/genres.js` and `node tools/genres.js --map`.
 
 ## The ten families
 
 `ui/spl/genres/families.json` has them, and `--family N` counts from 1. Nothing in one is made from another's, and a test keeps it so. What it grew from goes in the reading's `from`.
 
-| | Family | Genres | Folders | Done |
-| --- | --- | --- | --- | --- |
-| 1 | Club and sound system | 53 | `house` `techno` `breaks` `disco` `downtempo` `electronic` `jamaica` | House, Dub |
-| 2 | Hip-hop, soul and funk | 52 | `hip-hop` `r-and-b` `soul` `funk` | Trap |
-| 3 | Rock | 51 | `rock` `psychedelia` `prog` `soft-rock` `shoegaze` | |
-| 4 | Punk, metal and industrial | 53 | `punk` `goth` `indie` `metal` `industrial` | Thrash Metal |
-| 5 | Pop and screen | 51 | `pop` `songbook` `synthpop` `screen` | |
-| 6 | Jazz, blues, gospel and country | 47 | `jazz` `swing` `blues` `country` `gospel` | Jazz |
-| 7 | Classical and sacred | 54 | `classical` `baroque` `opera` `choral` `early-music` `chant` | Concerto, Gregorian |
-| 8 | Folk of Europe, and the ancient world | 42 | `folk` `celtic` `balkan` `iberia` `ancient` | Bulgarian |
-| 9 | Africa, the Middle East and India | 58 | `africa` `arab` `turkey` `persia` `india` | Khyal, Highlife, Tarab |
-| 10 | Latin America and East Asia | 55 | `latin` `brazil` `mexico` `east-asia` `east-asian-pop` `southeast-asia` | Gamelan, Gagaku, Huayno |
-
-Families 8, 9 and 10 have the most to put right: Western chords under modal music, sampled hand drums where there are models, one plan for every form. Give them the strongest readers.
+| | Family | Genres | Folders |
+| --- | --- | --- | --- |
+| 1 | Club and sound system | 54 | `house` `techno` `breaks` `disco` `downtempo` `electronic` `jamaica` |
+| 2 | Hip-hop, soul and funk | 55 | `hip-hop` `r-and-b` `soul` `funk` |
+| 3 | Rock | 52 | `rock` `psychedelia` `prog` `soft-rock` `shoegaze` |
+| 4 | Punk, metal and industrial | 56 | `punk` `goth` `indie` `metal` `industrial` |
+| 5 | Pop and screen | 51 | `pop` `songbook` `synthpop` `screen` |
+| 6 | Jazz, blues, gospel and country | 47 | `jazz` `swing` `blues` `country` `gospel` |
+| 7 | Classical and sacred | 57 | `classical` `baroque` `opera` `choral` `early-music` `chant` |
+| 8 | Folk of Europe, and the ancient world | 42 | `folk` `celtic` `balkan` `iberia` `ancient` |
+| 9 | Africa, the Middle East and India | 67 | `africa` `arab` `turkey` `persia` `india` |
+| 10 | Latin America and East Asia | 59 | `latin` `brazil` `mexico` `east-asia` `east-asian-pop` `southeast-asia` |
 
 ## What nobody touches
 

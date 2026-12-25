@@ -3,7 +3,7 @@
 let genre = {
   name: "SEANNOS", group: "IRISH", tags: ["SEAN-NOS", "UNACCOMPANIED", "CONNEMARA"], year: 1957,
   place: "Carna", tempo: [56, 68], meter: "3/4", key: ["G", "A"], scale: "mixolydian",
-  tune_scale: "mixolydian",
+  tune_scale: [0, 2, 3.5, 5, 7, 9, 10.5],
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
@@ -40,7 +40,7 @@ let reading = {
     "One level of loudness from end to end",
     "The singer tells the story and does not act it",
   ],
-  tempo: [50, 74], meter: ["3/4"], scale: ["mixolydian"], chords: "none",
+  tempo: [50, 74], meter: ["3/4"], scale: [[0, 2, 3.5, 5, 7, 9, 10.5], "mixolydian"], chords: "none",
   has: ["singer"], lacks: ["chords", "bass", "drum kit", "flute"],
   rhythm: "Free, with the ghost of a three under it.",
   melody: "Four long lines, the middle two high and the outer two low, over more than an octave. Connacht's singers decorate most, Ulster's least.",
@@ -54,6 +54,6 @@ let reading = {
   led_to: ["Slow airs", "Irish ballad revival"],
   hear: ["Caoineadh na dTri Muire, Joe Heaney", "Roisin Dubh, Nioclas Toibin", "Donal Og"],
   articles: ["Sean-nós singing"], sure: "well",
-  own: ["Lines in the order low, high, high, low", "The songs, and the held hand"],
-  cannot: ["No Irish words, and the words are most of it", "Notes between the keys, which many singers use for the third and the seventh"],
+  own: ["The third and the seventh half way between the keys: singers differ", "Lines in the order low, high, high, low", "The songs, and the held hand"],
+  cannot: ["No Irish words, and the words are most of it"],
 }

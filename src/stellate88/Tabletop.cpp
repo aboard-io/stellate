@@ -226,7 +226,7 @@ struct Unit::State {
     void jump(const Spec& s, double pos, double inc, const float* hands) {
         const double all = 16. * double(s.bars);
         const long r = long(std::floor(pos / all + 1e-9));
-        const long into = long(std::floor((pos - double(r) * all) / inc + 1e-4)), target = into / STEP;
+        const long sample = long(std::floor((pos - double(r) * all) / inc + 1e-4)), target = sample / STEP;
         w.inc16 = inc;
         const Place* best = nullptr;
         for (const Place& p : kept)
@@ -246,9 +246,10 @@ struct Unit::State {
         w.silent = true;
         while (w.now < target) { w.pos16 = start + double(w.now) * STEP * inc; step(s, hands, true); }
         w.silent = false;
+        w.thump = 0; // (what landed on the way here was not heard)
         w.pos16 = start + double(w.now) * STEP * inc;
         step(s, hands, true);
-        this->into = int(into - target * STEP);
+        this->into = int(sample - target * STEP);
         left = std::min(STEP - this->into, upTo(s, pos, inc));
     }
     // samples until the round ends: the next one begins on its own first sample, and cuts the step short
@@ -422,7 +423,7 @@ struct Unit::State {
         for (int x = 0; x < n; ++x) { // the table itself, struck, and the small hard things that land on it
             const float push = w.thump;
             w.thump = 0;
-            woodV += push * 0.02f; woodV -= (woodAt * woodAt * wood + 2.4f * woodAt * 0.12f * woodV); wood += woodV;
+            woodV += push * 1.6f * woodAt; woodV -= (woodAt * woodAt * wood + 2.4f * woodAt * 0.12f * woodV); wood += woodV;
             float l = wood, r = wood;
             for (Ping& p : ping) if (p.re * p.re + p.im * p.im > 1e-10f) {
                 const float a = (p.re * p.c - p.im * p.s) * p.k; p.im = (p.re * p.s + p.im * p.c) * p.k; p.re = a;
@@ -489,7 +490,7 @@ struct Unit::State {
         ran = clk.running;
         expect = clk.pos16 + clk.inc16 * n;
         w.reel = s.tape >= 0 ? c.reel : nullptr;
-        const bool rests = asleep(s, L, R, n);
+        bool rests = asleep(s, L, R, n);
         for (int i = 0; i < n;) {
             w.reelAt = i;
             if (left <= 0) {
@@ -502,6 +503,7 @@ struct Unit::State {
                     left = upTo(s, pos, clk.inc16);
                 } else w.pos16 += w.inc16 * STEP;
                 if (!rests || clk.running) step(s, hands, true);
+                if (rests && w.thump > 0) { rests = false; idle = 0; } // (a knock wakes it, and is heard)
                 if (!rests) for (int k = 0; k < s.things; ++k) if (w.thing[k] && (w.now & 63) == 0) { w.self = k; blown[k] = w.wind({ w.put[k].x, w.put[k].y, w.put[k].kind->h * 0.6f }, k); }
             }
             int m = std::min(n - i, left);

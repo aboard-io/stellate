@@ -116,6 +116,7 @@ function makeMockWasm() {
         else if (s.kd === 2) recs.push({ id: s.id, kind: 2, bands: 1, fresh: true, count: 96, at: stepAt, values: Array.from({ length: 192 }, (_, i) => i === 48 ? -3 : -80) });
         else if (s.kd === 3) recs.push({ id: s.id, kind: 3, bands: 1, fresh: true, count: 1, at: stepAt, hits: [{ at: stepAt, level: 0.75 }] });
         else if (s.kd === 4) recs.push({ id: s.id, kind: 4, bands: 1, fresh: true, count: 2, at: stepAt, values: [57.25, 0, 57, 0] });
+        else recs.push({ id: s.id, kind: s.kd, bands: 1, fresh: true, count: [61, 96, 400][s.kd - 5], at: stepAt, values: Array.from({ length: [61, 96, 400][s.kd - 5] }, (_, i) => i) });
       }
       const pkt = buildPacket(recs);
       lastTapPtr = 2048;
@@ -233,8 +234,9 @@ async function testWorkletAndWebBackend(useSab) {
   ];
 
   // Test 8-watcher cap & 9th refusal with a sentence
-  for (let i = 0; i < 3; ++i) stops.push(M.watch({ t: i + 1 }, 'level', () => {}));
+  stops.push(M.watch({ t: 1 }, 'level', () => {}));
   let sung = null;
+  /** @type {any} */ const said = {}; stops.push(M.watch({ t: 0 }, 'drone', d => { if (d.live) said.drone ??= [d.lfo.length, d.lfo[47], d.bands.length, d.bands[0]]; }), M.watch({ t: 0 }, 'wave', d => { if (d.live) said.wave ??= [d.wave.length, d.wave[623], d.wave[624], d.wave[1023]]; }));
   stops.push(M.watch({ t: 0, slot: 1 }, 'pitch', d => { sung ??= [d.live, [...d.heard], [...d.given]]; }));
   assert.throws(() => M.watch({ master: true }, 'gain', () => {}), /At most eight taps can be watched at once\./);
   // A second picture of a thing that is watched takes no place of its own, and the first may go before it.
@@ -269,6 +271,7 @@ async function testWorkletAndWebBackend(useSab) {
   assert.equal(seen.spectrum[0].peak, -3);
   assert.ok(seen.hits.length >= 2);
   assert.equal(seen.hits[0].lv, 0.75);
+  assert.deepEqual(said, { drone: [48, 47, 13, 48], wave: [1024, 0, 0, 399] }, 'what an instrument says of itself');
   assert.deepEqual(sung, [true, [57.25, 0], [57, 0]], 'the note heard and the note given');
 
   if (useSab) {

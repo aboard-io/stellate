@@ -11,7 +11,7 @@ let genre = {
   },
   form: {
     even: false,
-    sections: [{role: "verse", name: "Break", bars: 8, with: ["drums", "percussion"]}, {role: "verse", name: "Bass", bars: 8, with: ["drums", "percussion", "bass"]}, {role: "verse", name: "Stabs", bars: 16, with: ["drums", "percussion", "bass", "chords"]}, {role: "verse", name: "Piano", bars: 8, with: ["chords", "lead"]}, {role: "build", name: "Up", bars: 4}, {role: "chorus", name: "Rush", bars: 16}, {role: "verse", name: "Dark", bars: 8, with: ["drums", "percussion", "bass", "texture"]}, {role: "verse", name: "Piano", bars: 8, with: ["chords", "lead"]}, {role: "build", name: "Up", bars: 4}, {role: "chorus", name: "Rush", bars: 16}, {role: "verse", name: "Break out", bars: 8, with: ["drums", "percussion"]}],
+    sections: [{role: "verse", name: "Break", bars: 8, with: ["drums", "percussion"]}, {role: "verse", name: "Bass", bars: 8, with: ["drums", "percussion", "bass"]}, {role: "verse", name: "Stabs", bars: 16, with: ["drums", "percussion", "bass", "chords"]}, {role: "verse", name: "Piano", bars: 8, with: ["chords", "lead"]}, {role: "build", name: "Up", bars: 4, riser: true}, {role: "chorus", name: "Rush", bars: 16}, {role: "verse", name: "Dark", bars: 8, with: ["drums", "percussion", "bass", "texture"]}, {role: "verse", name: "Piano", bars: 8, with: ["chords", "lead"]}, {role: "build", name: "Up", bars: 4, riser: true}, {role: "chorus", name: "Rush", bars: 16}, {role: "verse", name: "Break out", bars: 8, with: ["drums", "percussion"]}],
   },
   dials: {
     layers: 10, dropouts: 15, fills: 35, hat_rolls: none, cross: none, stomp: none, chops: 35,
@@ -32,7 +32,7 @@ let genre = {
   },
   chords: {
     sound: {"Upright piano, model": 3, "Rave chord stab": 3}, player: "PIANO", plays: "chords",
-    level: 1, pan: -12, echo: 20, reverb: 25, effect: none,
+    level: 1, opens: none, pan: -12, echo: 20, reverb: 25, effect: none,
   },
   lead: {
     sound: "Soprano, sung", player: "FAST VOICE", phrases: "pairs", sings: "DIVA", octave: 1,

@@ -17,10 +17,11 @@ let genre = {
     kick: [0, 4, 8, 12],
     hat: [0, 2, 3, 4, 6, 8, 9, 10, 12, 14],
     rim: [3],
+    level: -1,
     reverb: 1,
   },
   chords: {
-    sound: "Crunch guitar, sampled", amp: "crunch", level: 17, pan: -8, reverb: 18,
+    sound: "Crunch guitar, sampled", amp: "crunch", level: 16, pan: -8, reverb: 18,
   },
   lead: {sings: "METAL TENOR", level: 0, pan: 4},
   bassline: {style: "rock eighths"},

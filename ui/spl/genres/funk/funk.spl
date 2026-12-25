@@ -43,7 +43,7 @@ let genre = {
   comping: {style: "funk"},
   melody: {by: {riff: 3, answer: 2}, held: 40, rests: 44, repeats: 50},
   percussion: {
-    sound: "Hand drum kit, model", plays: "congas", player: "CONGAS", level: -18,
+    sound: "Hand drum kit, model", plays: "congas", player: "CONGAS", level: -7,
   },
   rhythm: {
     sound: "Brass section, model",

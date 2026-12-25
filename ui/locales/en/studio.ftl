@@ -5823,6 +5823,7 @@ theory-region-west-asia = West Asia
 theory-region-south-asia = South Asia
 theory-region-southeast-asia = Southeast Asia
 theory-region-east-asia = East Asia
+theory-region-central-and-north-asia = Central and North Asia
 theory-region-europe = Europe
 theory-region-caribbean = The Caribbean
 theory-region-north-america = North America
@@ -5988,8 +5989,10 @@ tabletop-take = Take it off
 tabletop-take-tip = Take a thing off the Table. What was led through it is led on.
 tabletop-move = Move a thing
 tabletop-move-tip = Move a thing to another place on the Table, in centimetres. Nothing stands in anything else, so it goes to the nearest free place.
+tabletop-place = Put things down
+tabletop-place-tip = Put several things and microphones down at once, where a hand has shoved them. What stands in something else goes to the nearest free place.
 tabletop-turn = Turn a thing
-tabletop-turn-tip = Which way a thing looks, in degrees.
+tabletop-turn-tip = Which way a thing looks, in degrees. If it turns into something, it gives way.
 tabletop-set = Set a dial
 tabletop-set-tip = Set a dial of a thing on the Table, from 0 to 100.
 tabletop-preset = Use a preset
@@ -6039,6 +6042,7 @@ tabletop-why-no-preset = It has no such preset
 tabletop-why-two-ends = A string has a thing at each end
 tabletop-why-itself = A string goes to another thing
 tabletop-why-no-fit = Those two ends do not fit
+tabletop-why-belt-way = Something stands where the belt would run. Move it first.
 tabletop-why-no-string = There is no such string
 tabletop-why-two-mics = There are two microphones
 tabletop-why-no-gesture = Nothing was moved
@@ -6278,3 +6282,7 @@ notice-account = { $hits ->
   [one] begins
  *[other] begin
 } up to { $early } before.
+
+theory-koto = A Japanese koto stands in for a Korean gayageum.
+theory-model = The sound you hear is an approximation made with the { $sound } preset.
+lesson-demonstrating = You can edit, undo or redo when the demonstration ends.

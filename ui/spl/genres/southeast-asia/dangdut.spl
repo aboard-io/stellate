@@ -35,7 +35,7 @@ let genre = {
   bass: {sound: "Finger bass, model", player: "BASS GUITAR", level: 2, reverb: 0},
   chords: {
     sound: "Electric guitar, model", player: "RHYTHM GTR", plays: "chords", amp: "clean",
-    level: 6, pan: -14, reverb: 10,
+    level: 4, pan: -14, reverb: 10,
   },
   lead: {phrases: "vary", sings: "ENKA", level: 5, pan: 0, echo: 25, reverb: 18},
   bassline: {style: "bhangra", rhythms: [[0, 6, 10, 14], [0, 10, 14], [0, 4, 6, 10, 14]], tones: {root: 6, fifth: 3, octave: 1}},
@@ -47,7 +47,7 @@ let genre = {
   },
   percussion: {
     sound: "Hand drum kit, model", steps: {open_hat: [{at: 4, hard: true}, {at: 12, hard: true}], hat: [0, 2, 4, 6, 8, 10, 12, 14]}, bars: 1,
-    player: "TAMBOURINE", level: -10,
+    player: "TAMBOURINE", level: 0,
   },
   rhythm: {sound: "String machine", plays: "film strings", player: "STRINGS", level: -8},
   texture: none,

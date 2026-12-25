@@ -32,7 +32,7 @@ let genre = {
     sound: "Pulse lead", player: "PULSE", level: 1, dark: 1, pan: -14, echo: 14, reverb: 18,
   },
   lead: {
-    sound: "Synth brass, sampled", player: "BRASS", level: 16, pan: 8, reverb: 32,
+    sound: "Synth brass, sampled", player: "BRASS", level: 4, pan: 8, reverb: 32,
   },
   bassline: {style: "synth eighths"},
   comping: {style: "arpeggiator", phrases: {aaaa: 1, abab: 2, aabb: 1}},
@@ -45,7 +45,7 @@ let genre = {
     player: "TICKER", level: -8,
   },
   rhythm: {
-    sound: "String ensemble, model", plays: "running", player: "SHORT STRS", level: 16,
+    sound: "String ensemble, model", plays: "running", player: "SHORT STRS", level: 4,
   },
   texture: {
     sound: "Synth strings, sampled", plays: "held", player: "BED", level: -8,

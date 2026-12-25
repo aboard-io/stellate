@@ -9,7 +9,7 @@
 'use strict';
 const M = window.S88, A = window.S88App, C = window.S88C, U = window.S88State.U, O = window.S88Ops, Doc = window.S88Doc, L = window.S88L, W = window.S88World;
 const step = () => /** @type {any} */ (A.roomStep()), mine = () => { const r = A.room(); return !!r && r.surface === 'rhythm' && !!U.room.id; };
-const wait = (/** @type {number} */ ms) => new Promise(res => setTimeout(res, ms));
+const wait = (/** @type {number} */ ms) => A.roomWait(ms);
 const TAPS = [6, 7]; // (the two last pads of the kit are your own hands: no rhythm here has so many drums)
 /** what is going on: the cycle, its track, the hits of the drums not heard now, how the pattern has been turned, your taps */
 const st = { id: '', t: 0, away: /** @type {Record<string, Note[]>} */ ({}), first: /** @type {string[]} */ ([]), turn: 0, was: -1, kept: false, lag: 0,
@@ -18,7 +18,9 @@ const thing = () => W.get(st.id), unit = () => { const r = thing(); return r && 
 const pat = () => { const tr = M.song.tracks[st.t]; return tr ? tr.patterns[tr.cur || 0] : null; };
 const rowOf = (/** @type {any} */ name) => { const r = thing(); return r ? W.rows(r).indexOf(String(name)) : -1; };
 const total = () => { const r = thing(); return r ? W.steps(r) : 16; };
-const write = (/** @type {Op[]} */ ops, /** @type {string} */ label, keep = true) => { if (ops.length) Doc.dispatch(ops, { label, history: keep }); };
+const write = (/** @type {Op[]} */ ops, /** @type {string} */ label, keep = true) => {
+  if (ops.length) A.roomDispatch(ops, { label, history: keep });
+};
 const notes = (/** @type {Note[]} */ l) => { const tr = M.song.tracks[st.t]; return O.set(['tracks', st.t, 'patterns', tr.cur || 0, 'notes'], l.slice().sort((a, b) => a.s - b.s || a.n - b.n)); };
 /** where the music is, in the pattern's own steps, or null @returns {number | null} */
 const place = () => { if (!A.playing() || !M.heardSteps) return null; return (M.heardSteps() - st.lag / msStep() / unit()) / unit(); };
@@ -152,6 +154,10 @@ A.roomKinds.rhythm = /** @type {any} */ ({
     st.was = k; U.room.track = st.t; st.first = keys();
   },
   begin() { st.run = []; st.taps = []; st.raw = []; st.kept = false; },
+  keep() {
+    const was = JSON.parse(JSON.stringify({ id: st.id, t: st.t, away: st.away, first: st.first, turn: st.turn }));
+    return () => { Object.assign(st, was); U.room.track = st.t; };
+  },
   loop() { go(); },
   met(/** @type {any} */ c) { if (c.cycle) return st.id === c.cycle; if (c.turned != null) return st.turn === c.turned; if (c.kept) return st.kept; const s = scoreOf(c); return s ? s.ok : undefined; },
   score(/** @type {any} */ c) { if (c.cycle || c.turned != null || c.kept) return null; return scoreOf(c); },
@@ -163,10 +169,9 @@ A.roomKinds.rhythm = /** @type {any} */ ({
       return true; }
     if (x.do === 'puts') { for (const k of x.at || []) { put(rowOf(x.row), k - 1, true); await wait(320); } return true; }
     if (x.do === 'answer') {
-      const c = step()?.check, before = heardRows();
+      const c = step()?.check;
       if (c) done(c);
       await wait(Math.min(8000, Math.max(3000, total() * msStep() * unit())));
-      if (mine() && (c?.all || [c]).some((/** @type {any} */ q) => Array.isArray(q?.heard))) hear(before, false);
       return true;
     }
     if (x.do === 'lates') { for (let v = lateOf(rowOf(x.row)); v < x.value; v += 5) { late(rowOf(x.row), v); await wait(150); } late(rowOf(x.row), x.value); await wait(2500); return true; }

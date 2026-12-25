@@ -21,6 +21,11 @@ def idiom(name)
   design.genre.idiom value=name
 end
 
+# any field of a genre's own script by its path, such as field("lead.chop", "often") or field("bass.mute", true)
+def field(path, value)
+  design.genre.field path=path value=value
+end
+
 # The musical grouping in the catalogue, independent of the source template.
 def tradition(group)
   design.genre.tradition value=group

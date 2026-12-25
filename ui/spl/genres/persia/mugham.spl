@@ -1,0 +1,83 @@
+# MUGHAM: a singer, a tar and a kamancha, and no beat at all. Each part of the mode stands higher than the one
+# before; between them the strings play something one could dance to for a moment; and from the top he comes home.
+let genre = {
+  name: "MUGHAM", group: "AZERBAIJANI",
+  about: "Listen for the voice breaking upward, over and over, and for the bowed string that catches it",
+  year: 1916, place: "Shusha", dated: "common", tempo: [60, 72], meter: "none",
+  key: ["C", "D", "B"], scale: "scale/iran/segah", tune_scale: "scale/iran/segah",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
+  },
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Bardasht", bars: 8, with: ["chords", "bass", "counter"]}, {role: "verse", name: "Maye", bars: 8, with: ["chords", "bass", "lead"]}, {role: "verse", name: "Reng", bars: 8, with: ["drums", "chords", "bass", "counter"], tempo: 170, lead: ["counter", "chords"]}, {role: "bridge", name: "Shikaste", bars: 8, with: ["drums", "chords", "bass", "lead"], tempo: 104}, {role: "verse", name: "Kamancha", bars: 4, with: ["counter", "bass"], lead: "counter"}, {role: "chorus", name: "Zil", bars: 8, with: ["chords", "bass", "lead", "counter"], tempo: 112, key: "fourth up"}, {role: "verse", name: "Ayag", bars: 8, with: ["chords", "bass", "lead", "counter"], tempo: [92, 66]}],
+  },
+  dials: {
+    trills: 20, graces: 16, melisma: 18, slides: 14, tremolo: 30, rubato: 45, pauses: 30,
+    swells: 20,
+  },
+  drums: {
+    kick: [{at: 0, hard: true}, 8],
+    snare: [{at: 3, chance: 50}, 6],
+    hat: [4, 12, 14, 15],
+    then: [{kick: [{at: 0, hard: true}, 6], hat: [4, 10, 12, 14]}],
+    cycle: true, kit: "World kit, model", level: 22, pan: 6, reverb: 16,
+  },
+  beat: {style: "cycle"},
+  bass: {
+    sound: "Oud, model", player: "OUD", octave: -1, level: 0, pan: -4, reverb: 20,
+  },
+  chords: {
+    sound: "Banjo, model", player: "TAR", plays: "line", level: 16, pan: -18, reverb: 22,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "KHANANDE", phrases: "long", sings: "MAQAM", level: 5,
+    pan: 0, reverb: 34,
+  },
+  bassline: {style: "song", notes: [2, 4]},
+  comping: {style: "plucked drone", notes: [6, 9]},
+  melody: {
+    style: "maqam", by: "unfold", notes: [5, 11], triplets: 25, rests: 40, range: [-1, 10],
+    shape: {rises: 2, falls: 2}, repeats: 25,
+  },
+  counter: {
+    sound: "Violin, model", plays: "answers", player: "KAMANCHA", level: 3, pan: 18, reverb: 30,
+  },
+  style: {sound: "world", mix: "PERSIAN", air: true, glue: 1},
+}
+
+let reading = {
+  defines: [
+    "A singer with tar and kamancha",
+    "Free time, ruled by the poem",
+    "One mode, opened part by part from low to high",
+    "Instrumental interludes with a beat",
+    "Improvised inside strict rules",
+  ],
+  tempo: [50, 85],
+  meter: ["free"],
+  scale: ["segah"],
+  chords: "none",
+  has: ["banjo", "violin", "singer", "frame drum"],
+  lacks: ["chords", "kick", "bass guitar", "harmonium"],
+  rhythm: "None under the voice but the metre of the verse; a beat only in the interludes, on a frame drum the singer holds. In the zarbi kind the drum keeps time while the voice stays free.",
+  melody: "A few notes round a strong one, then the same higher, with trills that break in the throat. At the top it stays long, and then goes down through all it has passed.",
+  harmony: "None: the tar keeps its open strings ringing.",
+  instruments: "Khananda, the singer, with a qaval; tar; kamancha. Balaban, oud, kanun and naghara in bigger bands.",
+  form: "Bardasht, maye, the sections of the mode with reng and tasnif between, and ayag, the return.",
+  production: "Three people in a room.",
+  who: "Jabbar Garyagdioglu, Seyid Shushinski, Khan Shushinski, Alim Qasimov; Uzeyir Hajibeyov wrote its rules down",
+  where: "Azerbaijan; Shusha, Baku and Shamakhi",
+  when: "An old court art; in this trio since the 19th century; on the UNESCO list since 2008",
+  from: ["the modes shared with Iran and its dastgah", "Azerbaijani classical poetry"],
+  led_to: ["mugham opera from 1908", "symphonic mugham", "jazz mugham"],
+  hear: ["Mugham Segah, Alim Qasimov", "Leyli and Majnun, Uzeyir Hajibeyov, 1908"],
+  articles: ["Mugham", "Kamancheh", "Tar (string instrument)"],
+  sure: "fairly",
+  own: ["The names of the sections", "The tuning of segah, taken from its Iranian neighbour"],
+  cannot: [
+    "A beat that begins inside free music: the interlude is only quicker",
+    "The break in the throat",
+    "Tar: a banjo; kamancha: a violin",
+  ],
+}

@@ -35,7 +35,7 @@ let genre = {
     line: [[0, 3, 4], [4, 5, 4], [8, 8, 4], [12, 7, 8], [20, 6, 4], [24, 5, 4], [28, 4, 4], [32, 2, 4], [36, 1, 12]],
     player: "RIGHT HAND",
   },
-  counter: {sound: "Violin, model", plays: "answers", player: "VIOLIN", level: 16},
+  counter: {sound: "Violin, model", plays: "answers", player: "VIOLIN", level: 4},
   voice: {sound: "Alto, sung", plays: "thirds", player: "SISTER", level: 0},
   style: {sound: "vintage", mix: "CLASSICAL", glue: 1},
 }

@@ -40,10 +40,10 @@ let genre = {
   percussion: {
     sound: "World kit, model", plays: "hand drums",
     steps: {open_hat: [0, {at: 3, chance: 60}, 8, {at: 11, chance: 60}], clap: [4, 6, 12, 14]},
-    player: "RAILS", level: -19,
+    player: "RAILS", level: 0,
   },
   rhythm: {sound: "Pulse lead", plays: "arpeggio", player: "SECOND SEQ"},
-  counter: {sound: "Pulse lead", plays: "own", player: "THEME", level: 22},
+  counter: {sound: "Pulse lead", plays: "own", player: "THEME", level: 2},
   style: {sound: "synthpop", mix: "SYNTHPOP", glue: 3},
 }
 

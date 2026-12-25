@@ -47,9 +47,9 @@ let genre = {
   counter: {
     sound: "Brass section, model", plays: "stabs",
     line: [[0, 3, 2], [3, 3, 1], [4, 5, 4], [28, 6, 2], [30, 5, 4], [36, 3, 2], [38, 2, 2], [56, 3, 2], [59, 5, 1], [60, 6, 3]],
-    player: "HORNS", level: 8,
+    player: "HORNS", level: 4,
   },
-  voice: {sound: "Alto trio, sung", plays: "answers", player: "BACKING", level: 8},
+  voice: {sound: "Alto trio, sung", plays: "answers", player: "BACKING", level: 4},
   style: {sound: "soul", mix: "SOUL"},
 }
 

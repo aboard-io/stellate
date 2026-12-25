@@ -32,11 +32,11 @@ let genre = {
     hat: [],
     tom: [{at: 0, chance: 40}],
     open_hat: [{at: 0, hard: true}, 1, 2, {at: 3, hard: true}, 4, 5, {at: 6, hard: true}, 7],
-    level: -2, reverb: 12,
+    level: 0, reverb: 12,
   },
   bass: {sound: "Nylon guitar, model", player: "SEVEN-STRING", level: 8, pan: 10, reverb: 12},
-  chords: {player: "CAVAQUINHO", level: 6, pan: -16, reverb: 10},
-  lead: {sound: "Flute, model", player: "FLUTE", level: 5, pan: 4, reverb: 18},
+  chords: {player: "CAVAQUINHO", level: 4, pan: -16, reverb: 10},
+  lead: {sound: "Flute, model", player: "FLUTE", level: 2, pan: 4, reverb: 18},
   bassline: {
     style: "samba", by: {tune: 2, steps: 2}, rhythms: [[0, 2, 4, 5, 6, 7], [0, 4, 6], [0, 1, 2, 3, 4, 6], [0, 3, 4, 6]],
     held: 70, chorus: "new",
@@ -45,7 +45,7 @@ let genre = {
   melody: {style: "choro", notes: [5, 8], rhythms: none, offbeat: 40, held: 72, chromatic: 24, range: [1, 13]},
   rhythm: {sound: "Nylon guitar, model", plays: "boom chick", player: "SIX STRINGS", level: 3},
   counter: {sound: "Tenor sax, model", plays: "counter", player: "TENOR SAX", octave: -1, level: 0},
-  voice: {sound: "Mandolin, model", plays: "varied", player: "BANDOLIM", octave: 1, level: 14},
+  voice: {sound: "Mandolin, model", plays: "varied", player: "BANDOLIM", octave: 1, level: 6},
 }
 
 let reading = {

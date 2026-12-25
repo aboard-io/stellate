@@ -62,7 +62,7 @@ def _gm_rows()
   ["Choir Aahs","Choir aahs","Voice","Choir","model","Choir aahs, model",-2.2,0],
   ["Voice Oohs","Voice oohs","Voice","Choir","model","Choir oohs, model",-2.4,0],
   ["Synth Choir","Synth choir","Voice","Choir","synth","GM synth choir",-6.1,1],
-  ["Orchestra Hit","Orchestra hit","Texture","Hits and sweeps","model","Orchestra hit, model",-1.3,1],
+  ["Orchestra Hit","Orchestra hit","Texture","Hits and sweeps","model","Orchestra hit, model",11,0],
   ["Trumpet","Trumpet","Brass","Trumpet","model","Trumpet, model",10.7,0],
   ["Trombone","Trombone","Brass","Trombone","model","Trombone, model",18.9,0],
   ["Tuba","Tuba","Brass","Tuba","model","Tuba, model",15.3,0],
@@ -129,11 +129,11 @@ def _gm_rows()
   ["Reverse Cymbal","Reverse cymbal","Texture","Hits and sweeps","model","Reverse cymbal, model",10.2,1],
   ["Guitar Fret Noise","Guitar fret noise","Texture","Hits and sweeps","model","Fret noise, model",3.4,1],
   ["Breath Noise","Breath noise","Texture","Hits and sweeps","model","Breath noise, model",3,1],
-  ["Seashore","Seashore","Texture","Nature","model","Seashore, model",5.3,1],
+  ["Seashore","Seashore","Texture","Nature","model","Seashore, model",5.8,1],
   ["Bird Tweet","Bird tweet","Texture","Nature","model","Bird tweet, model",10.4,1],
   ["Telephone Ring","Telephone ring","Texture","Hits and sweeps","model","Telephone, model",1.2,1],
   ["Helicopter","Helicopter","Texture","Hits and sweeps","model","Helicopter, model",11,1],
-  ["Applause","Applause","Texture","Hits and sweeps","model","Applause, model",10,1],
+  ["Applause","Applause","Texture","Hits and sweeps","model","Applause, model",12.2,1],
   ["Gunshot","Gunshot","Texture","Hits and sweeps","model","Gunshot, model",8.2,1]
   ]
 end

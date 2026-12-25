@@ -1,0 +1,82 @@
+# DARKWAVE: a drum machine, a slow turning figure on a synthesizer, a violin, and a low voice telling something
+# sad with great calm. New wave with the lamps out.
+let genre = {
+  name: "DARKWAVE", group: "POST-PUNK",
+  about: "Listen for the violin that finishes the singer’s lines, and for the figure underneath that never changes",
+  tags: ["DARK WAVE"], year: 1984, place: "Amsterdam", tempo: [104, 120], key: ["D", "E", "C"],
+  scale: "harmonic minor", tune_scale: "minor",
+  harmony: {
+    voicing: "triads", verse: [[1, 1, 6, 6, 4, 4, 5, 5], [1, 1, 6, 6, 1, 1, 5, 5]],
+    chorus: [6, 7, 1, 1, 6, 4, 5, 5], bridge: [4, 4, 1, 1, 6, 6, 5, 5], split: false,
+  },
+  form: {
+    sections: [{role: "verse", name: "Figure", bars: 8, with: ["rhythm", "texture", "drone"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "rhythm", "lead"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Violin", bars: 8, with: ["drums", "bass", "rhythm", "chords", "counter"], lead: "counter"}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "rhythm", "lead", "chords"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "bridge", name: "No drums", bars: 8, with: ["chords", "counter", "texture", "lead"]}, {role: "chorus", name: "Refrain", bars: 16}, {role: "outro", name: "Figure", bars: 8, with: ["rhythm", "texture", "drone"], tempo: [100, 92]}],
+  },
+  dials: {varies: 12, octaves: 10, swells: 20, contrast: 25, touch: 62, space: 70},
+  drums: {
+    kick: [0, 8, 10],
+    snare: [{at: 4, hard: true}, {at: 12, hard: true}],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    tom: [],
+    then: [{}, {}, {kick: [0, 8, 10], tom: [13, 14, 15]}],
+    kit: "Electronic kit, sampled", level: 0, reverb: 34,
+  },
+  beat: {style: "machine", kicks: 0},
+  bass: {
+    sound: "Picked bass, model", player: "BASS", level: 2, chorus: 35, reverb: 10,
+  },
+  chords: {
+    sound: "String machine", player: "STRINGS", level: -5, pan: -10, chorus: 35, reverb: 48,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "GOTH", level: 2,
+    pan: 2, echo: 18, reverb: 45,
+  },
+  bassline: {style: "synth eighths"},
+  comping: {style: "slow pads"},
+  melody: {
+    style: "cold song", by: "song", notes: [3, 6], held: 95, rests: 32, range: [-4, 4],
+    shape: "falls",
+  },
+  drone: {sound: "Cello, model", plays: "held", player: "CELLO", level: -5},
+  rhythm: {
+    sound: "Glass bell, 6-op", plays: "arpeggio", player: "SYNTH FIGURE", level: -5, pan: 16,
+  },
+  texture: {sound: "Choir aahs, model", plays: "held", player: "CHOIR", level: -10},
+  counter: {
+    sound: "Violin, model", plays: "answers", player: "VIOLIN", level: 3, reverb: 50,
+  },
+  style: {sound: "goth", mix: "GOTH", glue: 3},
+}
+
+let reading = {
+  defines: [
+    "Minor keys, low voices and slow tempos beside new wave",
+    "Synthesizer and drum machine with real strings or guitar",
+    "Sad, inward words",
+    "Great depth of reverb",
+  ],
+  tempo: [95, 128],
+  meter: ["4/4"],
+  scale: ["minor", "harmonic minor"],
+  steps: {snare: [4, 12]},
+  chords: "many",
+  has: ["kick", "snare", "violin", "string machine", "singer", "picked bass"],
+  lacks: ["brass", "fuzz"],
+  rhythm: "A machine with a plain backbeat; nothing hurries.",
+  melody: "A low voice, long notes that fall. The violin answers.",
+  harmony: "Minor, with the major chord on five to bring it home.",
+  instruments: "Synthesizer, drum machine, bass guitar with chorus, violin or cello, piano, sometimes a clean guitar.",
+  form: "Verses and a refrain, with a figure that frames them and a verse given to the strings.",
+  production: "Everything stands far back in a large dark room.",
+  who: "Clan of Xymox, Dead Can Dance, Depeche Mode in its darker years, Cocteau Twins, Diary of Dreams",
+  where: "Britain, Germany, the Netherlands, Belgium, France and Italy; from 1993 the Projekt label in the United States",
+  when: "From the first years of the 1980s",
+  from: ["new wave", "post-punk", "gothic rock"],
+  led_to: ["ethereal wave", "neoclassical dark wave", "the revival of the 2010s"],
+  hear: ["A Day, Clan of Xymox, 1985", "Within the Realm of a Dying Sun, Dead Can Dance, 1987"],
+  articles: ["Dark wave", "Clan of Xymox"],
+  sure: "fairly",
+  own: ["The two pieces to hear", "The major chord on five"],
+  cannot: ["Words in German or any other tongue"],
+}

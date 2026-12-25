@@ -16,6 +16,7 @@ let genre = {
     kick: [0, 4, 8, 12],
     snare: [2, 6, 10, 14],
     kit: "Power kit, sampled", reverb: 5,
+    level: -1,
   },
   beat: {style: "metal"},
   bass: {effect: {type: "warm", amount: 40, mix: 70}},

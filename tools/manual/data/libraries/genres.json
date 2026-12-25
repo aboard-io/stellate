@@ -917,6 +917,18 @@
     "slide_to",
     "band.sliderReset"
    ]
+  },
+  "field": {
+   "about": "Sets any field that a genre's script can have, by its path. With no value, the field goes back to its usual state.",
+   "params": {
+    "path": "The field: the part of the script, a dot, and the name, such as \"lead.chop\" or \"bass.mute\".",
+    "value": "What to put there: a number, a text, or true and false."
+   },
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nfield(\"lead.chop\", \"often\")",
+   "see": [
+    "genre",
+    "design.genre.idiom"
+   ]
   }
  }
 }

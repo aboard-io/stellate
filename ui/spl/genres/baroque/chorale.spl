@@ -25,9 +25,9 @@ let genre = {
     style: "hymn", notes: [3, 4], offbeat: 0, pickups: 40, leaps: 12, chromatic: 0,
     phrases: {aabc: 3, abcd: 1},
   },
-  counter: {sound: "Alto trio, sung", plays: "thirds", player: "ALTO", level: -2},
+  counter: {sound: "Alto trio, sung", plays: "alto", player: "ALTO", level: -2},
   voice: {
-    sound: "Tenor duet, sung", plays: "counter", player: "TENOR", octave: -1, level: -2,
+    sound: "Tenor duet, sung", plays: "tenor", player: "TENOR", octave: -1, level: -2,
   },
   style: {mix: "CHORAL"},
 }

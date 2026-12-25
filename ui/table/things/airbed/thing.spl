@@ -18,6 +18,16 @@ thing airbed v1
   native airbed
   stands 62 96 38
   weighs 3800
+  solid box -9 0 0 45.6 96 15.2
+  solid box -9 48.9 4 3.6 2.4 4
+  solid box -7.4 -13 0 37.9 40.8 26.8
+  solid box 23.4 -7.5 2.6 28.8 13.6 18.4
+  solid box 21.7 7 3.4 24.6 11.6 15.8
+  solid box 20.4 19 3.9 21 10 13.6
+  solid cylinder -9 20 0 1.9 16.5
+  solid box 15.1 35.9 2.8 10.2 21.4 7.9
+  solid box 23 -39 0 15 13.4 8.7
+  solid box 18.3 -26.2 0 17 14.6 4.4
   price 4.5
   control TAUT "Blown up to" exp 0.25 2.5 "kPa" "How hard the bed is. Hard, it is loud and quick to speak. Soft, it mumbles, and the horns give up first."
   control LOAD "Suitcase on it" linear 0 30 "kg" "It presses the air out through the notes. While it sinks they hold; when it lies on the floor they are on their own."

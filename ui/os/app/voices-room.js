@@ -13,12 +13,14 @@ const M = window.S88, A = window.S88App, C = window.S88C, U = window.S88State.U,
 /** @typedef {{ name: string, sound: string, notes: Sung[], on: boolean, cents: number, shift: number, moved: number }} Voice */
 /** @typedef {{ id: string, name: string, bpm: number, len: number, voices: Voice[] }} Made */
 const step = () => /** @type {any} */ (A.roomStep()), mine = () => { const r = A.room(); return !!r && r.surface === 'voices' && !!U.room.id; };
-const wait = (/** @type {number} */ ms) => new Promise(res => setTimeout(res, ms));
+const wait = (/** @type {number} */ ms) => A.roomWait(ms);
 const clone = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
 const st = { m: /** @type {Made} */ ({ id: '', name: '', bpm: 90, len: 16, voices: [] }), at: /** @type {number[]} */ ([]), vib: /** @type {number[][]} */ ([]), you: -1, youIs: '', was: -1, taken: false, lag: 0, snap: /** @type {Made | null} */ (null), first: /** @type {string[]} */ ([]),
   taps: /** @type {{ ms: number, ok: boolean, id: number }[]} */ ([]), raw: /** @type {number[]} */ ([]), count: 0, run: 0, last: -1, down: false, note: -1, held: 0, heldAt: 0, flash: 0, got: /** @type {Record<number, number>} */ ({}) };
 const thing = () => W.get(st.m.id), voice = (/** @type {any} */ name) => st.m.voices.find(v => v.name === String(name)), slot = () => (step() && step().slot) || 8, span = () => (step() && step().span) || st.m.len; // (a piece that goes round more than once is written in one round, and all the others follow)
-const write = (/** @type {Op[]} */ ops) => { if (ops.length) Doc.dispatch(ops, { label: 'THE VOICES', history: false }); };
+const write = (/** @type {Op[]} */ ops) => {
+  if (ops.length) A.roomDispatch(ops, { label: 'THE VOICES', history: false });
+};
 const msStep = () => 15000 / (M.song.bpm || 120);
 /** where the music is, in steps of the piece, or null @returns {number | null} */
 const place = () => { if (!A.playing() || !M.heardSteps) return null; const q = M.heardSteps() - st.lag / msStep(), n = st.m.len; return ((q % n) + n) % n; };
@@ -56,7 +58,13 @@ const tempo = (/** @type {number} */ b) => { st.m.bpm = b; if (M.song.bpm !== b)
 function lay() {
   const x = thing(), s0 = /** @type {Song} */ (clone(A.INIT.song())); if (!x) return; const got = A.worldExampleOps(s0, x); if (!got) return; let s = O.applyAll(s0, got.ops);
   st.at = st.m.voices.map(v => s.tracks.findIndex(t => t.name === v.name)); st.vib = st.at.map(t => (s.tracks[t].patch.mod || []).map((/** @type {any} */ q) => q.amt)); s = O.applyAll(s, E.addTrack(s, { name: 'YOU', mode: 0 })); st.you = s.tracks.length - 1; st.youIs = '';
-  const on = going(); if (on) C.exec('transport.stop'); A.setSong(JSON.stringify(s), null, { label: st.m.name, quiet: true }); U.track = U.room.track = st.at[0]; sync(); yours(); if (on) go();
+  const on = going();
+  if (on) C.exec('transport.stop');
+  A.roomSong(JSON.stringify(s), null, { label: st.m.name, quiet: true });
+  U.track = U.room.track = st.at[0];
+  sync();
+  yours();
+  if (on) go();
 }
 /** an example of the shelf, or one written in the lesson, taken as it stands @param {any} x */
 function use(x) {
@@ -156,7 +164,7 @@ const live = () => mine() && U.room.phase !== 'show', has = (/** @type {any} */ 
 C.defs('studios', [
   { id: 'voices.sing', args: { on: 'bool?', at: 'num?' }, label: 'SING', icon: 'singer', tip: 'Sing your voice\'s next note, for as long as you hold it', when: () => live() && !!want(), whyNot: () => 'This step gives you no voice to sing', gen: () => ({ on: true }), run: (c, a) => { sing(a.on !== false, a.at == null ? null : a.at); } },
   { id: 'voices.hear', args: { voice: 'str', alone: 'bool?' }, label: (c, a) => String(a.voice || 'A VOICE'), noIcon: 'its name', tip: 'Hear this voice or leave it out', on: (c, a) => { const v = voice(a.voice); return !!v && v.on; }, when: has, whyNot: () => no, gen: any, run: (c, a) => { const v = voice(a.voice); if (!v) return; if (a.alone) hear([v.name]); else { v.on = !v.on; sync(); } } },
-  { id: 'voices.move', args: { voice: 'str', by: 'int' }, label: (c, a) => a.by < 0 ? 'A NOTE LOWER' : 'A NOTE HIGHER', icon: 'pitch', tip: 'Move the whole voice along the scale', when: has, whyNot: () => no, gen: () => ({ ...any(), by: 1 }), run: (c, a) => { const v = voice(a.voice); if (v) move(v, a.by); } },
+  { id: 'voices.move', args: { voice: 'str', by: 'int' }, label: (c, a) => a.by < 0 ? 'A NOTE LOWER' : 'A NOTE HIGHER', icon: 'noteRaise', tip: 'Move the whole voice along the scale', when: has, whyNot: () => no, gen: () => ({ ...any(), by: 1 }), run: (c, a) => { const v = voice(a.voice); if (v) move(v, a.by); } },
   { id: 'voices.enter', args: { voice: 'str', at: 'num?', by: 'int?' }, label: 'COME IN', icon: 'singer', tip: 'Say where this voice comes in: now, at a step, or so many beats later', when: has, whyNot: () => no, gen: () => ({ ...any(), at: 16 }), run: (c, a) => { const v = voice(a.voice); if (v) enter(v, a.by != null ? v.shift + a.by * 4 : a.at != null ? a.at : place() || 0); } },
   { id: 'voices.write', args: { voice: 'str', place: 'int', note: 'int?' }, label: 'A NOTE OF THIS VOICE', icon: 'pencil', tip: 'Give the voice this note at a place, counted from 0. With no note, a rest', when: (c, a) => has(c, a) && a.place >= 0 && a.place < slots(), whyNot: () => 'No such voice or place here', gen: () => ({ ...any(), place: 0, note: 60 }), run: (c, a) => { const v = voice(a.voice); if (v) put(v, a.place, a.note == null ? null : a.note, slot()); } },
   { id: 'voices.tune', args: { voice: 'str', value: 'int' }, label: 'TUNE THIS VOICE', noIcon: 'a bar', tip: 'Tune the voice up or down, in hundredths of a half step', when: has, whyNot: () => no, gen: () => ({ ...any(), value: 0 }), run: (c, a) => { const v = voice(a.voice); if (v) tune(v, a.value); } },
@@ -183,20 +191,24 @@ A.roomKinds.voices = /** @type {any} */ ({
   replay: true, // (each step can be set up by itself: a lesson left half way is taken up where it was)
   async open(/** @type {any} */ room) {
     if (A.playing()) C.exec('transport.stop'); await Promise.all([A.worldReady(), L.presetsReady('patches')]);
-    Object.assign(st, { was: -1, taken: false, lag: 0, snap: null }); const f = room.lesson.find((/** @type {any} */ s) => s.set && s.set.use); use(f.set.use);
+    Object.assign(st, { was: -1, taken: false, lag: 0 }); const f = room.lesson.find((/** @type {any} */ s) => s.set && s.set.use); use(f.set.use);
   },
   step() {
-    const k = U.room.step, l = A.room().lesson; U.room.busy++; sing(false, null); st.snap = null;
+    const k = U.room.step, l = A.room().lesson; U.room.busy++; sing(false, null);
     try { if (k !== st.was + 1 && k !== st.was || k === 0) { let from = k; while (from > 0 && !(l[from].set && l[from].set.use)) --from; for (let i = from; i < k; ++i) { set(l[i].set); done(l[i].check); } }
       if (k !== st.was || k === 0) set(l[k].set); yours(); } finally { U.room.busy--; }
     st.was = k; U.room.track = st.at[0]; st.first = keys();
   },
-  begin() { sing(false, null); if (st.snap) { const was = st.snap, other = was.id !== st.m.id; st.snap = null; st.m = was; if (other) lay(); else { sync(); tempo(was.bpm); } } Object.assign(st, { taps: [], raw: [], run: 0, last: -1, held: 0, heldAt: 0, got: {}, taken: false }); },
+  begin() { sing(false, null); Object.assign(st, { taps: [], raw: [], run: 0, last: -1, held: 0, heldAt: 0, got: {}, taken: false }); },
+  keep() {
+    const was = clone(st.m), at = st.at.slice();
+    return () => { sing(false, null); st.m = was; st.at = at; U.room.track = st.at[0]; };
+  },
   loop() { go(); },
   met(/** @type {any} */ c) { if (c.piece) return st.m.id === c.piece; if (c.taken) return st.taken; const s = scoreOf(c); return s ? s.ok : undefined; },
   score(/** @type {any} */ c) { if (c.piece || c.taken) return null; return scoreOf(c); },
   async act(/** @type {any} */ x) {
-    if (!mine()) return false; if (!st.snap) { st.m.bpm = M.song.bpm; st.snap = clone(st.m); } go(); const round = st.m.len * msStep(), end = (/** @type {number} */ most) => Date.now() + Math.min(most, Math.max(4000, round * 1.05));
+    if (!mine()) return false; go(); const round = st.m.len * msStep(), end = (/** @type {number} */ most) => Date.now() + Math.min(most, Math.max(4000, round * 1.05));
     if (x.do === 'sings') { // (the pad works by itself, in time, long enough to be followed)
       const w = want(), v = w && voice(w.on); if (!w || !v) return true; const l = heardOf(v), stop = end(11000); let was = /** @type {number | null} */ (null), till = 0; await wait(200);
       while (Date.now() < stop && mine()) { const at = place(); if (at != null) { if (w.kind === 'held') { if (!st.down) sing(true, at); } else { const q = l.find(y => was != null && (was <= at ? y.s > was && y.s <= at : y.s > was || y.s <= at)); if (q) { sing(true, q.s); till = Date.now() + q.l * msStep() * 0.9; } else if (st.down && Date.now() > till) sing(false, null); } was = at; } await wait(8); }

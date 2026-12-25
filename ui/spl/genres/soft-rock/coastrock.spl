@@ -6,7 +6,7 @@ let genre = {
     bridge: [4, 4, 1, 1], lean: false, split: false,
   },
   form: {
-    sections: [{role: "intro", bars: 4}, {role: "verse", bars: 8, name: "VERSE", with: ["drums", "bass", "rhythm", "lead"]}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "bridge", bars: 8, name: "BASS AND DRUM", with: ["drums", "bass", "counter"]}, {role: "solo", bars: 8, name: "KEYS"}, {role: "chorus", bars: 8}, {role: "chorus", bars: 8, name: "LAST CHORUS"}, {role: "outro", bars: 4}],
+    sections: [{role: "intro", bars: 4}, {role: "verse", bars: 8, name: "VERSE", with: ["drums", "bass", "rhythm", "lead"]}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "verse", bars: 8, lead: ["voice", "lead"]}, {role: "chorus", bars: 8}, {role: "bridge", bars: 8, name: "BASS AND DRUM", with: ["drums", "bass", "counter"]}, {role: "solo", bars: 8, name: "KEYS"}, {role: "chorus", bars: 8}, {role: "chorus", bars: 8, name: "LAST CHORUS"}, {role: "outro", bars: 4}],
   },
   dials: {
     slides: 10, room: 10, thirds: 25, rich: none, pushes: none, pocket: 55, swells: none,
@@ -85,5 +85,5 @@ let reading = {
   articles: ["Rumours (album)", "Fleetwood Mac", "Soft rock"],
   sure: "well",
   own: ["Tempo in numbers", "The two chords"],
-  cannot: ["Three lead singers: ours has one and a trio"],
+  cannot: ["Three lead singers: one, and a trio that takes a verse from him"],
 }

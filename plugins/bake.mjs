@@ -149,7 +149,7 @@ const KINDS = {
         return { name, song };
       });
       const params = sheet.params.map(q => ({
-        key: q.id, name: q.label, group: 'Band ' + (1 + Math.floor(q.k / 10)),
+        key: q.id, name: q.label, group: q.group || 'Band 1',
         unit: q.unit, min: q.low, max: q.high,
         ...(q.scale === 'exp' && { curve: 'log' }),
         ...(q.marks && { names: Object.values(q.marks) }),
@@ -159,7 +159,8 @@ const KINDS = {
         sets: [{ path: [...ins, 'mix'], t: [0, 100] }] },
         { name: 'On', unit: '', min: 0, max: 1, names: ['Off', 'On'],
           sets: [{ path: [...ins, 'on'], t: [0, 1] }] });
-      return { params, sheet, presets: bank(params, songs) };
+      const all = [...sheet.params.map(q => q.id), ins.concat('mix').join('.'), ins.concat('on').join('.')];
+      return { params, sheet, all, presets: bank(params, songs) };
     }
     const songs = e.presets.map(q => ({ name: q.name, song: single({ name: e.name.toUpperCase().slice(0, 14), inserts: q.chain.map((x, i) => ({ type: e.effect[i], p: x.p, steps: 65535, mix: x.mix, on: 1, ...(x.mode == null ? {} : { mode: x.mode }) })) }) }));
     for (const s of songs) { s.song.mix.limiter = 0; s.song.mix.consoleOn = 0; s.song.tracks[0].level = 90.5; }

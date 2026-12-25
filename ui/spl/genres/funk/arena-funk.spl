@@ -22,6 +22,7 @@ let genre = {
     clap: [{at: 12, hard: true}],
     open_hat: [{at: 14, chance: 50}],
     then: [{kick: [{at: 0, hard: true}, 8, 10]}],
+    level: -6,
     reverb: 26, effect: {type: "hard", amount: 45, mix: 60},
   },
   bass: {

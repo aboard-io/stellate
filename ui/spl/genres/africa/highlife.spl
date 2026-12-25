@@ -31,7 +31,7 @@ let genre = {
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Electric guitar, model", player: "CLEAN GUITAR", amp: "clean", level: 15, pan: -12,
+    sound: "Electric guitar, model", player: "CLEAN GUITAR", amp: "clean", level: 11, pan: -12,
     echo: 25, reverb: 25, effect: {type: "chorus", amount: 45, mix: 70},
   },
   lead: {
@@ -47,7 +47,7 @@ let genre = {
   },
   counter: {sound: "Electric guitar, model", plays: "thirds", level: 2},
   voice: {
-    sound: "Tenor duet, sung", plays: "refrain", player: "BAND SINGS", level: 6,
+    sound: "Tenor duet, sung", plays: "refrain", player: "BAND SINGS", level: 4,
   },
 }
 

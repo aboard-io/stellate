@@ -39,7 +39,7 @@ function mount(el, host) {
 
   // ------------------------------------------------------------------ what is chosen: '' the table, g3 a thing, m0 a microphone, s2 a string
   const slot = () => (sel[0] === 'g' ? +sel.slice(1) : -1), chosen = () => { const s = table(); return s && sel[0] === 'g' ? T.at(s, slot()) : null; };
-  const name = t => { const s = table(), same = s.things.filter(x => x.kind === t.kind), k = T.kind(t.kind).title; return same.length > 1 ? k + ' ' + (same.indexOf(t) + 1) : k; };
+  const name = t => { const s = table(), same = s.things.filter(x => x.kind === t.kind), k = T.kind(t.kind).title; return same.length > 1 ? k + ' ' + (same.findIndex(x => x.slot === t.slot) + 1) : k; };
   const called = id => { const s = table(); if (!s) return ''; const k = +id.slice(1); if (id[0] === 'g') { const t = T.at(s, k); return t ? name(t) : ''; } if (id[0] === 'm') return msg('tabletop-microphone', { index: k + 1 }); const q = s.strings[k]; return q ? msg(q[5] ? 'tabletop-belt-between' : 'tabletop-string-between', { from: name(T.at(s, q[0])), to: name(T.at(s, q[2])) }) : ''; };
   const all = () => { const s = table(); return s ? ['', ...s.things.map(t => 'g' + t.slot), ...s.strings.map((_, i) => 's' + i), 'm0', 'm1'] : ['']; };
   const choose = (id, quiet) => {
@@ -110,7 +110,7 @@ function mount(el, host) {
     s.gestures && s.gestures.length ? set(msg('tabletop-kept-moves'), h('p', { class: 'tt-note' }, s.gestures.map(g => name(T.at(s, g[0])) + ', ' + T.dial(T.kind(T.at(s, g[0]).kind), g[1]).name).join('. ')), btn(msg('tabletop-forget'), 'bin', () => run('tabletop.forget'), { k: 'forget' })) : null].filter(Boolean);
 
   function paint() {
-    if (P.dragging) return; const s = table(), focus = box.contains(document.activeElement) && document.activeElement.dataset ? document.activeElement.dataset.k : null; shown = '';
+    if (P.dragging) return; last = ''; const s = table(), focus = box.contains(document.activeElement) && document.activeElement.dataset ? document.activeElement.dataset.k : null; shown = '';
     if (s && !all().includes(sel)) { sel = ''; if (room) room.select(''); }
     box.classList.toggle('bare', !s); box.classList.toggle('plain', plain); stage.hidden = plain && !!s;
     top.replaceChildren(...(s ? [btn(msg('tabletop-add-short'), 'plus', addMenu, { menu: true, k: 'add', name: msg('tabletop-add') }), btn(msg('tabletop-start'), 'down', starts, { menu: true, k: 'start' }),       btn(msg('tabletop-keep'), null, () => { keeps = !keeps; paint(); }, { on: keeps, tip: msg('tabletop-gesture-tip'), k: 'keep' }), room ? btn(msg('tabletop-plain'), null, () => { plain = !plain; paint(); }, { on: plain, tip: msg('tabletop-plain-tip'), k: 'plain' }) : null].filter(Boolean) : []));
@@ -125,7 +125,7 @@ function mount(el, host) {
   }
   const PREVIEW = T.state(T.START[0]), bare = s => { const t = s && taped(); return t ? { ...t.tape, light: s.light } : { things: [], heads: [], way: [], light: s ? s.light : 80 }; };
   const key = () => JSON.stringify([track(), M.song.tracks[track()]?.host?.state || 0, M.song.key, M.song.scale, taped() ? { ...M.song.tapeTable, tape: 0 } : 0, A.tapeNow()?.state]);
-  const soon = () => { if (frameAsked) return; frameAsked = root.requestAnimationFrame(() => { frameAsked = 0; if (live) { if (P.dragging) follow(); else paint(); } }); };
+  const soon = () => { if (frameAsked) return; frameAsked = root.requestAnimationFrame(() => { frameAsked = 0; if (live) { if (P.dragging || grip) follow(); else paint(); } }); };
   /** while something is held only the picture follows; the controls are made again after */
   const follow = () => { const s = table(); if (room && s) { stand.table(s); room.table(bare(s)); } };
 
@@ -152,6 +152,25 @@ function mount(el, host) {
     else { hand = { what: 'string', slot: t.slot, end: i, from: at(ev), fits: new Set(T.fits(table(), t.slot, false).map(q => q[0])) }; stand.draft({ from: t.slot, end: i, to: [t.x, 4, t.y] }); box.classList.add('tying'); }
   }
 
+  // ------------------------------------------------------------------ what the hand has hold of, and all it shoves (ui/table/hands.js)
+  let grip = null, held = '', written = 0; const Hands = root.S88TableHands, solids = () => T.loop(M.song); Hands.load();
+  /** where they all are now, written down as one step of the song's undo */
+  const write = () => { const p = grip.places(); if (p.things.length || p.mics.length) run('tabletop.place', p, held); grip.song = M.song; written = performance.now(); };
+  const drop = () => { if (!grip) return; const g = grip; grip = null; stand.grip(null); g.end(); };
+  /** all of it at rest at once: for the next thing done, and for who asked for less movement */
+  const settle = () => { if (!grip) return; if (M.song !== grip.song) { drop(); return; } grip.let_go(); for (let i = 0; i < 300 && grip.step(1 / 120); ++i); write(); drop(); soon(); };
+  const hold = (id, name_) => { settle(); grip = Hands.make(T, table(), solids(), id); held = name_; if (grip) { grip.song = M.song; stand.grip(grip); } return !!grip; };
+  const shove = dt => {
+    if (!grip) return; if (M.song !== grip.song) { drop(); soon(); return; } // (the song was changed by somebody else: undo, a script)
+    const more = grip.step(dt), free = !hand || !hand.gripped; if (!more && free) { write(); drop(); soon(); return; }
+    if (more && performance.now() - written > 60) write();
+  };
+  /** a key's way of moving: the same shove, all at once */
+  const step = (id, x, y, turn, name_) => {
+    settle(); const p = Hands.ready() && Hands.push(T, table(), solids(), id, x, y, turn); if (p) return run('tabletop.place', p, name_);
+    return id[0] === 'm' ? run('tabletop.mic', { k: +id.slice(1), x, y }, name_) : turn != null ? run('tabletop.turn', { slot: +id.slice(1), value: turn }, name_) : run('tabletop.move', { slot: +id.slice(1), x, y }, name_);
+  };
+
   // ------------------------------------------------------------------ the hand
   const fingers = new Map(); let hand = null, tapped = 0;
   /** a value over the finger, never under it */
@@ -177,11 +196,11 @@ function mount(el, host) {
     if (hand.what === 'pinch') { if (fingers.size < 2) return; const [a, b] = [...fingers.values()], [c, d] = hand.was, mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], l0 = Math.max(12, Math.hypot(c[0] - d[0], c[1] - d[1])), l1 = Math.max(12, Math.hypot(a[0] - b[0], a[1] - b[1])), m = mid(a, b); let w = Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.atan2(d[1] - c[1], d[0] - c[0]); w -= Math.round(w / 6.2832) * 6.2832; hand.was = [a, b]; room.pan(mid(c, d), m); room.pinch(m[0], m[1], l1 / l0, l0 > 60 ? w : 0); return; }
     if (hand.what === 'view') { room.turn(hand.yaw - (xy[0] - hand.from[0]) * 0.006, hand.pitch + (xy[1] - hand.from[1]) * 0.005); return; }
     if (!hand.moved && far < 5) return;
-    if (!hand.moved) { hand.moved = true; if (hand.pick) choose(hand.pick, true); if (hand.what !== 'pan') { P.dragging = true; room.held(true); } canvas.style.cursor = hand.what === 'pan' ? 'move' : 'grabbing'; }
+    if (!hand.moved) { hand.moved = true; if (hand.pick) choose(hand.pick, true); if (hand.what !== 'pan') { P.dragging = true; room.held(true); } if (hand.what === 'move' || hand.what === 'turn') hand.gripped = hold(hand.pick || 'g' + hand.slot, hand.id); else settle(); canvas.style.cursor = hand.what === 'pan' ? 'move' : 'grabbing'; }
     if (hand.what === 'pan') { room.pan(hand.last, xy); hand.last = xy; return; }
     const f = room.floor(xy[0], xy[1]);
-    if (hand.what === 'move') { if (!f) return; const x = f[0] + hand.dx, y = f[1] + hand.dy; if (hand.pick[0] === 'g') { run('tabletop.move', { slot: hand.slot, x, y }, hand.id); const t = T.at(table(), hand.slot); says(xy, msg('tabletop-at', { x: Math.round(t.x), y: Math.round(t.y) })); } else { run('tabletop.mic', { k: hand.k, x, y }, hand.id); says(xy, called(hand.pick)); } return; }
-    if (hand.what === 'turn') { const t = T.at(s, hand.slot); if (f && t) { run('tabletop.turn', { slot: t.slot, value: hand.turn + (Math.atan2(f[1] - t.y, f[0] - t.x) - hand.a) * 180 / Math.PI }, hand.id); says(xy, T.at(table(), hand.slot).turn + '°'); } return; }
+    if (hand.what === 'move') { if (!f) return; const x = f[0] + hand.dx, y = f[1] + hand.dy; if (hand.gripped) { if (grip) grip.to(x, y); const p = grip && grip.pose(hand.pick); says(xy, p && hand.pick[0] === 'g' ? msg('tabletop-at', { x: Math.round(p.x), y: Math.round(p.y) }) : called(hand.pick)); return; } if (hand.pick[0] === 'g') { run('tabletop.move', { slot: hand.slot, x, y }, hand.id); const t = T.at(table(), hand.slot); says(xy, msg('tabletop-at', { x: Math.round(t.x), y: Math.round(t.y) })); } else { run('tabletop.mic', { k: hand.k, x, y }, hand.id); says(xy, called(hand.pick)); } return; }
+    if (hand.what === 'turn') { const t = T.at(s, hand.slot); if (f && t && hand.gripped) { const to = hand.turn + (Math.atan2(f[1] - t.y, f[0] - t.x) - hand.a) * 180 / Math.PI; if (grip) grip.turn(to); says(xy, ((Math.round(to) % 360) + 360) % 360 + '°'); } else if (f && t) { run('tabletop.turn', { slot: t.slot, value: hand.turn + (Math.atan2(f[1] - t.y, f[0] - t.x) - hand.a) * 180 / Math.PI }, hand.id); says(xy, T.at(table(), hand.slot).turn + '°'); } return; }
     if (hand.what === 'level') { const value = clamp(hand.value + (hand.from[1] - xy[1]) * 0.6, 0, 100); run('tabletop.string', { string: hand.i, value }, hand.id); says(xy, root.S88Units.percent(value)); return; }
     if (hand.what === 'string') { const got = room.pick(xy[0], xy[1], 30), k = !got ? -1 : got.id[0] === 'g' ? +got.id.slice(1) : got.id[0] === 'm' ? -1 : taped().slot, ok = hand.fits.has(k); hand.to = ok ? k : -1; const e = ok && stand.endAt(k, 'in', 0); stand.draft({ from: hand.slot, end: hand.end, to: e || (f ? [f[0], 3, f[1]] : [0, 3, 0]) }); says(xy, ok ? name(T.at(s, k)) : msg('tabletop-lead')); return; }
     // played: up and down its first dial, across its second, whichever way it was first pulled
@@ -189,7 +208,7 @@ function mount(el, host) {
     if (!hand.dial) { const dx = Math.abs(xy[0] - hand.from[0]), dy = Math.abs(xy[1] - hand.from[1]), way = dx > dy * 1.3 ? 'across' : 'up', q = hand.handles.find(x => x[1] === way) || hand.handles[0], t = T.at(s, hand.slot); hand.dial = T.dial(T.kind(t.kind), q[0]); hand.way = q[1]; hand.value = T.value(t, q[0]); hand.from = xy; }
     const by = (hand.way === 'across' ? xy[0] - hand.from[0] : hand.from[1] - xy[1]) * (ev.shiftKey ? 0.08 : 0.4), value = clamp(hand.value + by, 0, 100); run('tabletop.set', { slot: hand.slot, key: hand.dial.id, value }, hand.id); keep(hand.slot, hand.dial.id, value); says(xy, hand.dial.name + ' ' + T.shown(hand.dial, value));
   };
-  const let_go = () => { P.dragging = false; long.hidden = true; room.held(false); kept_moves(); soon(); };
+  const let_go = () => { if (grip) grip.let_go(); if (calm.matches) settle(); P.dragging = false; long.hidden = true; room.held(false); kept_moves(); soon(); };
   const end = ev => {
     fingers.delete(ev.pointerId); const g = hand; if (g && g.what === 'pinch' && fingers.size) return; hand = null; canvas.style.cursor = ''; if (!g) return;
     if (g.what === 'string') { stand.draft(null); box.classList.remove('tying'); if (g.to >= 0 && ev.type === 'pointerup') { if (run('tabletop.tie', { from: g.slot, fromEnd: g.end, to: g.to, toEnd: 0 }) !== false) say(msg('tabletop-string-between', { from: name(T.at(table(), g.slot)), to: name(T.at(table(), g.to)) })); } let_go(); return; }
@@ -199,6 +218,7 @@ function mount(el, host) {
     choose(g.pick || '');
   };
   canvas.addEventListener('pointerdown', begin); canvas.addEventListener('pointermove', move); for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, end);
+  canvas.addEventListener('webglcontextrestored', () => { last = ''; });
   canvas.addEventListener('pointerleave', () => room && room.hover('')); canvas.addEventListener('contextmenu', ev => ev.preventDefault());
   canvas.addEventListener('wheel', ev => { if (!room || !table()) return; ev.preventDefault(); const xy = at(ev), by = ev.deltaY * (ev.deltaMode === 1 ? 30 : ev.deltaMode === 2 ? 400 : 1); room.zoom(xy[0], xy[1], Math.exp(-clamp(by * (ev.ctrlKey ? 0.012 : 0.0028), -0.9, 0.9))); }, { passive: false });
   canvas.addEventListener('keydown', ev => {
@@ -207,11 +227,11 @@ function mount(el, host) {
     if (ev.key === '0' || ev.key === 'Home') whole(); else if (ev.key === 'Escape' && sel) choose(''); else if (ev.key === 'b') back();
     else if (ev.key === '+' || ev.key === '=' || ev.key === '-') room.zoom(room.state.w / 2, room.state.h / 2, ev.key === '-' ? 1 / 1.4 : 1.4);
     else if (ev.key === ',' || ev.key === '.') choose(l[(l.indexOf(sel) + (ev.key === '.' ? 1 : -1) + l.length) % l.length]);
-    else if (ev.key === 'Enter') goTo(sel); else if (d && t) run('tabletop.move', { slot: t.slot, x: t.x + d[0] * big, y: t.y + d[1] * big }, 'key' + sel);
-    else if (d && sel[0] === 'm') { const k = +sel[1]; run('tabletop.mic', { k, x: s.mics[k][0] + d[0] * big, y: s.mics[k][1] + d[1] * big }, 'key' + sel); }
+    else if (ev.key === 'Enter') goTo(sel); else if (d && t) step(sel, t.x + d[0] * big, t.y + d[1] * big, null, 'key' + sel);
+    else if (d && sel[0] === 'm') { const k = +sel[1]; step(sel, s.mics[k][0] + d[0] * big, s.mics[k][1] + d[1] * big, null, 'key' + sel); }
     else if (d && sel[0] === 's') { const i = +sel.slice(1); run('tabletop.string', { string: i, value: clamp(s.strings[i][4] + (d[0] - d[1]) * big, 0, 100) }, 'key' + sel); }
     else if (d) { if (ev.shiftKey) { const v = room.state.view; room.turn(v.yaw + d[0] * 0.12, v.pitch - d[1] * 0.08); } else room.step(d[0], -d[1]); }
-    else if ((ev.key === '[' || ev.key === ']') && t) run('tabletop.turn', { slot: t.slot, value: t.turn + (ev.key === ']' ? 15 : -15) }, 'key' + sel);
+    else if ((ev.key === '[' || ev.key === ']') && t) step(sel, t.x, t.y, t.turn + (ev.key === ']' ? 15 : -15), 'key' + sel);
     else if ((ev.key === 'PageUp' || ev.key === 'PageDown') && t) nudge(ev.key === 'PageUp' ? big : -big);
     else if (ev.key === 'Delete' || ev.key === 'Backspace') { if (t) { choose('', true); run('tabletop.take', { slot: t.slot }); } else if (sel[0] === 's') { const i = +sel.slice(1); choose('', true); run('tabletop.untie', { string: i }); } else did = false; }
     else did = false;
@@ -229,6 +249,15 @@ function mount(el, host) {
   };
   const holdHandles = s => { const t = chosen(); for (const e of handles.children) { let p; if (!t) { e.hidden = true; continue; } const k = T.kind(t.kind), a = t.turn * Math.PI / 180, r = Math.max(k.size[0], k.size[1]) / 2 * 1.12 + 1; if (e.dataset.what === 'turn') { const o = r + Math.max(8, 52 / (room.state.unit / (room.at([t.x, 0, t.y])[2] || 1)) * 0.8); p = room.at([t.x + Math.cos(a) * o, 0, t.y + Math.sin(a) * o]); } else p = room.at(stand.endAt(t.slot, 'out', +e.dataset.i)); const scale = r * room.state.unit / (p[2] || 1); e.hidden = !(p[2] > 0.5) || scale < 34 || !!(hand && hand.moved && hand.what !== 'string'); const [x, y] = p; e.style.transform = `translate(${(x - 22).toFixed(1)}px, ${(y - 22).toFixed(1)}px)`; } void s; };
   let t0 = 0, turned = '';
+  // nothing is drawn while nothing moves: neither what the engine says, nor the view, the hand, the song nor the size of it.
+  // For two seconds after the last of them it goes on, for what glides to its place
+  let last = '', heard = null, told = null, stirred = 0;
+  const stirs = (n, ms) => {
+    const v = room.state.view, g = room.state.goal, w = canvas.clientWidth + ' ' + canvas.clientHeight + ' ' + root.devicePixelRatio;
+    const is = [v.x, v.y, v.d, v.yaw, v.pitch, g ? 1 : 0, sel, room.state.over, w, stamp, calm.matches].join(); let moves = is !== last || !!grip || !!hand || A.playing() || A.tapeNow()?.state === 'PLAY' || A.tapeNow()?.state === 'REC'; last = is;
+    if (n !== heard) { const now = n && JSON.stringify([Object.values(n.things || {}).map(l => l.map(q => Math.round(q * 200))), n.loose]); if (now !== told) moves = true; told = now; heard = n; }
+    if (moves) stirred = ms; return ms - stirred < 2000;
+  };
   /** what the engine says of the tape, where the tape stands: a marble's own place is moved with it */
   const tapeNow = ms => {
     const q = taped(); if (!q) { room.now(null); return; } if (!barked) { barked = true; tape.barks(); } const n = tape.now(), moves = n.moves && n.moves.slice();
@@ -237,11 +266,12 @@ function mount(el, host) {
   };
   const frame = ms => {
     if (!live) return; if (!box.isConnected) { stop(); return; } wants = root.requestAnimationFrame(frame); if (document.hidden) return;
-    if (M.song !== was) { was = M.song; if (key() !== stamp) { if (P.dragging) follow(); else paint(); } } if (!room || stage.hidden) return;
+    if (M.song !== was) { was = M.song; if (key() !== stamp) { if (P.dragging || grip) follow(); else paint(); } } if (!room || stage.hidden) return;
     const secs = ms / 1000, dt = clamp(secs - t0, 0, 0.1); t0 = secs; const s = table(), n = M.status?.tabletop;
-    tapeNow(ms); room.still(calm.matches); stand.now(s ? n : null, secs, dt, calm.matches); room.draw(secs); mark(s); holdHandles(s);
+    shove(dt); tapeNow(ms); room.still(calm.matches); stand.now(s ? n : null, secs, dt, calm.matches);
+    if (!stirs(n, ms)) return; room.draw(secs); mark(s); holdHandles(s);
   };
-  page = { box, room, stand, choose, get sel() { return sel; }, off() { live = false; root.cancelAnimationFrame(wants); root.cancelAnimationFrame(frameAsked); clearTimeout(said); for (const [n] of down) press(n, false); P.closeMenu(); P.dragging = false; if (room) { tape.end(); room.end(); } } };
+  page = { box, room, stand, choose, get sel() { return sel; }, off() { live = false; root.cancelAnimationFrame(wants); root.cancelAnimationFrame(frameAsked); clearTimeout(said); for (const [n] of down) press(n, false); P.closeMenu(); P.dragging = false; if (room) { settle(); tape.end(); room.end(); } }, get grip() { return grip; } };
   paint(); wants = root.requestAnimationFrame(frame); void shown;
 }
 root.S88Table = { mount, stop, get page() { return page; } };

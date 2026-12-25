@@ -12,7 +12,7 @@ let genre = {
   },
   form: {
     energy: "wave", 
-    sections: [{role: "verse", name: "Hands", bars: 4, with: ["percussion"]}, {role: "verse", name: "Hands and voice", bars: 8, with: ["percussion", "lead", "voice"]}, {role: "verse", name: "Band", bars: 4, with: ["drums", "bass", "chords", "counter", "rhythm", "texture", "percussion", "drone"]}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Guitar", bars: 8, with: ["drums", "bass", "chords", "counter", "rhythm", "texture", "percussion", "drone"]}, {role: "verse", name: "Verse", bars: 8}, {role: "break", name: "Toms", bars: 4, with: ["drums", "percussion"]}, {role: "verse", name: "Verse", bars: 8}, {role: "outro", name: "Out", bars: 4, with: ["drums", "bass", "chords", "counter", "rhythm", "texture", "percussion", "drone"]}],
+    sections: [{role: "verse", name: "Hands", bars: 4, with: ["percussion"]}, {role: "verse", name: "Hands and voice", bars: 8, with: ["percussion", "lead", "voice"]}, {role: "verse", name: "Band", bars: 4, with: ["drums", "bass", "chords", "percussion"]}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Guitar", bars: 8, with: ["drums", "bass", "chords", "percussion"]}, {role: "verse", name: "Verse", bars: 8}, {role: "break", name: "Toms", bars: 4, with: ["drums", "percussion"]}, {role: "verse", name: "Verse", bars: 8}, {role: "outro", name: "Out", bars: 4, with: ["drums", "bass", "chords", "percussion"]}],
   },
   turns: [1, 1],
   timeline: {steps: [0, 3, 6, 10, 12], follow: 30},
@@ -45,7 +45,7 @@ let genre = {
   percussion: {
     sound: "Hand drum kit, model",
     steps: {hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15], snare: [3, 10, 12], kick: [0, 6]},
-    bars: 1, player: "HANDS", level: 14,
+    bars: 1, player: "HANDS", level: 11,
   },
   voice: {
     sound: "Tenor duet, sung", plays: "refrain", player: "THE OTHERS", level: 2,

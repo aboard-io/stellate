@@ -263,13 +263,23 @@ static void testInsertFxMatrix(Suite& t) {
         const double diff = maxAbsDiff(ra, rb);
         t.check(allFinite(ra) && diff < 1e-4, fmtCase("INS", nm, 48000.0, 256, "reset-parity"));
 
-        // mix = 0 dry contract (skip inserts with inherent lookahead latency like INS_LIMITER)
-        if (type != INS_LIMITER) {
+        // mix = 0 dry contract: what went in comes out, as late as the insert says it is (PITCH FIX looks ahead). The
+        // LIMITER is left out: it still holds the peaks of the dry sound. So is ADVANCE NOTICE, which is made for a song's
+        // tempo and is not made here (its own test plays it)
+        if (type != INS_LIMITER && type != INS_NOTICE) {
             slot.mix = 0.f;
             InsertProc dry;
             prepareInsert(dry, type, slot, 48000.0);
-            const Stereo oDry = runInsert(dry, slot, probe, 256, 48000.0);
-            t.check(allFinite(oDry) && maxAbsDiff(oDry, probe) < 1e-3, fmtCase("INS", nm, 48000.0, 256, "mix0-dry"));
+            const Stereo sung = sineTone(8192, 48000.0, 330.0, 0.25f); // (longer than any look-ahead)
+            const Stereo oDry = runInsert(dry, slot, sung, 256, 48000.0);
+            static const Song plain{};
+            const size_t late = size_t(insertLatency(slot, plain, 48000.0));
+            Stereo due = sung;
+            for (size_t i = 0; i < due.L.size(); ++i) {
+                due.L[i] = i < late ? 0.f : sung.L[i - late];
+                due.R[i] = i < late ? 0.f : sung.R[i - late];
+            }
+            t.check(late < due.L.size() && allFinite(oDry) && maxAbsDiff(oDry, due) < 1e-3, fmtCase("INS", nm, 48000.0, 256, "mix0-dry"));
         }
     }
     t.ok("all inserts (excl. USER) x 4 SRs x 5 block sizes + reset + mix0 (" + std::to_string(checked) + " runs)");

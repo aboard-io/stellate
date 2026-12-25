@@ -27,7 +27,7 @@ let genre = {
   },
   beat: {style: "dance"},
   chords: {
-    sound: "Electric guitar, model", player: "CHOP GUITAR", amp: "clean", level: 8, pan: -18,
+    sound: "Electric guitar, model", player: "CHOP GUITAR", amp: "clean", level: 4, pan: -18,
     reverb: 10, effect: none,
   },
   lead: {
@@ -46,7 +46,7 @@ let genre = {
   counter: {
     sound: "String section, sampled",
     line: [[0, 8, 8], [8, 7, 8], [16, 6, 8], [24, 5, 8], [32, 8, 4], [36, 7, 4], [40, 6, 8], [48, 5, 4], [52, 6, 4], [56, 8, 8]],
-    player: "STRINGS", level: -18,
+    player: "STRINGS", level: -16,
   },
   voice: {sound: "Vocoder voice", plays: "refrain", player: "ROBOTS", level: -12},
 }

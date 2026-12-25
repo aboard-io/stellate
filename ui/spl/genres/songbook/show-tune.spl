@@ -24,7 +24,7 @@ let genre = {
     snare: [4, 12, {at: 15, chance: 30}],
     hat: [4, 12],
     open_hat: [{at: 0, chance: 12}],
-    plays: true, kit: "Jazz kit, model", level: 11, reverb: 14,
+    plays: true, kit: "Jazz kit, model", level: 9, reverb: 14,
   },
   beat: {style: "march"},
   bass: {sound: "Double bass, model", player: "BASS", level: -3, reverb: 8},
@@ -48,7 +48,7 @@ let genre = {
     sound: "Brass section, model", plays: "stabs", player: "PIT BRASS", level: 3,
   },
   texture: {sound: "Clarinet, model", plays: "arpeggio", player: "REEDS", level: 4},
-  counter: {sound: "Trumpet, model", plays: "own", player: "TRUMPET", level: 4},
+  counter: {sound: "Trumpet, model", plays: "own", player: "TRUMPET", level: 0},
   voice: {
     sound: "Soprano quartet, sung", plays: "thirds", player: "CHORUS", level: -7,
   },

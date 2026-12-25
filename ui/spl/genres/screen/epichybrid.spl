@@ -22,7 +22,7 @@ let genre = {
     open_hat: [{at: 0, chance: 20}],
     tom: [0, 3, 6, 8, 11, 14],
     then: [{tom: [0, 3, 6, 8, 10, 12, 14, 15]}],
-    plays: true, kit: "Orchestral kit, sampled", level: -11, echo: 0, reverb: 34,
+    plays: true, kit: "Orchestral kit, sampled", level: -5, echo: 0, reverb: 34,
     effect: {type: "hard", amount: 20, mix: 35},
   },
   beat: {style: "hard and simple"},
@@ -49,12 +49,12 @@ let genre = {
     shape: {rises: 3, arch: 1}, leaps: 22,
   },
   percussion: {
-    sound: "World kit, model", plays: "second drum", player: "FRAME DRUMS", level: -7,
+    sound: "World kit, model", plays: "second drum", player: "FRAME DRUMS", level: -5,
   },
   rhythm: {
     sound: "Grand piano, model", plays: "arpeggio", player: "PIANO", level: 0,
   },
-  texture: {sound: "Choir aahs, model", plays: "held", player: "CHOIR", level: -26},
+  texture: {sound: "Choir aahs, model", plays: "held", player: "CHOIR", level: -14},
   counter: {sound: "Cello, model", plays: "own", player: "CELLO", level: 4},
   style: {sound: "orchestral", glue: 6},
 }

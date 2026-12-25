@@ -22,12 +22,12 @@ let genre = {
     open_hat: [{at: 0, chance: 20}],
     tom: [0, 3, 6, 8, {at: 11, chance: 70}, 14],
     then: [{tom: [0, 6, 8, 14]}],
-    steady: false, level: -15, reverb: 28,
+    steady: false, level: 2, reverb: 28,
   },
   bass: {level: 5, reverb: 18},
   chords: {level: -7, pan: -8, reverb: 34},
   lead: {
-    sound: {"French horn, model": 4, "Trumpet, model": 2}, player: "HORNS", level: 4, dark: 0,
+    sound: {"French horn, model": 4, "Trumpet, model": 2}, player: "HORNS", level: 2, dark: 0,
     pan: 16, reverb: 38,
   },
   bassline: {style: "two beat"},
@@ -46,7 +46,7 @@ let genre = {
     sound: "Nylon guitar, model", plays: "arpeggio", player: "GUITAR", level: -3,
   },
   counter: {
-    sound: "Brass section, model", plays: "stabs", player: "BRASS", level: 18,
+    sound: "Brass section, model", plays: "stabs", player: "BRASS", level: 7,
   },
   voice: {sound: "Harmonica, model", plays: "own", player: "HARMONICA", level: -2},
   style: {air: true, glue: 3},

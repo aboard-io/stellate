@@ -13,7 +13,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "chorus", name: "Opening", bars: 8}, {role: "build", name: "Crescendo", bars: 4, with: ["bass", "chords", "texture", "percussion"]}, {role: "verse", name: "Second tune", bars: 8, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "build", name: "Crescendo", bars: 4, with: ["bass", "chords", "texture", "percussion"]}, {role: "bridge", name: "Middle", bars: 8, with: ["bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Opening", bars: 8}, {role: "verse", name: "Second tune", bars: 8, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "chorus", name: "Close", bars: 8, tempo: [100, 94]}],
+    sections: [{role: "chorus", name: "Opening", bars: 8}, {role: "build", name: "Crescendo", bars: 4, with: ["bass", "chords", "texture", "percussion"]}, {role: "verse", name: "Second tune", bars: 8, with: ["bass", "chords", "lead", "voice", "counter"], key: "fifth up"}, {role: "build", name: "Crescendo", bars: 4, with: ["bass", "chords", "texture", "percussion"]}, {role: "bridge", name: "Middle", bars: 8, with: ["bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Opening", bars: 8}, {role: "verse", name: "Second tune", bars: 8, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "chorus", name: "Close", bars: 8, tempo: [100, 94]}],
     key_change: -1,
   },
   dials: {trills: 15, slows: 15, swells: 45, accents: 30, contrast: 55},
@@ -24,7 +24,7 @@ let genre = {
     reverb: 40,
   },
   lead: {
-    sound: "String quartet, model", player: "VIOLINS", phrases: "pairs", level: 16, pan: -14,
+    sound: "String quartet, model", player: "VIOLINS", phrases: "pairs", level: 6, pan: -14,
     reverb: 40, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "classical"},
@@ -36,12 +36,15 @@ let genre = {
   percussion: {
     sound: "Orchestral kit, sampled",
     steps: {tom: [{at: 0, hard: true}, 8, 12, 16, 24, 32, 40, 44, 48, 52, 56, 58, 60, 62]},
-    bars: 4, player: "TIMPANI", level: 14,
+    bars: 4, player: "TIMPANI", level: 8,
+  },
+  drone: {
+    sound: "Kettle drum, built", plays: "kettledrums", player: "KETTLEDRUMS", level: 2,
   },
   texture: {
     sound: "String section, sampled",
     line: [[0, 1, 2], [2, 1, 2], [4, 2, 2], [6, 2, 2], [8, 3, 2], [10, 3, 2], [12, 4, 2], [14, 4, 2], [16, 5, 2], [18, 5, 2], [20, 6, 2], [22, 6, 2], [24, 7, 2], [26, 7, 2], [28, 8, 2], [30, 8, 2], [32, 8, 2], [34, 8, 2], [36, 9, 2], [38, 9, 2], [40, 9, 2], [42, 9, 2], [44, 8, 2], [46, 7, 2], [48, 8, 4], [52, 5, 4], [56, 3, 4], [60, 1, 4]],
-    player: "THE CLIMB", level: 18,
+    player: "THE CLIMB", level: 4,
   },
   counter: {sound: "French horn, model", plays: "held", player: "HORNS", level: -14},
   voice: {sound: "Oboe, model", plays: "thirds", player: "OBOES", level: 8},
@@ -77,8 +80,5 @@ let reading = {
   articles: ["Mannheim school", "Classical period (music)", "Orchestra"],
   sure: "well",
   own: ["The number of chords, the tempo and the two pieces to hear"],
-  cannot: [
-    "The second tune does not move to the key a fifth up",
-    "A section of violins is a small group of modelled strings with a sampled section behind it",
-  ],
+  cannot: ["A section of violins is a small group of modelled strings with a sampled section behind it"],
 }

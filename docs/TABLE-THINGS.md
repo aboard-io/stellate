@@ -37,10 +37,12 @@ One line for each fact, in words. A `#` starts a remark; `@title` and `@about` a
 | `handle SPEED up` | pulling the thing up and down in the picture turns this |
 | `handle SWEEP across` | and pulling it sideways, this |
 | `in "…"`, `out "…"` | an end a string can be tied to, four of each at most |
-| `belt` | it turns, and a belt can join it to another that turns |
+| `belt X Y HIGH R` | it turns: where the wheel is that a belt goes round, and joins it to another that turns |
 | `native fan` | its half of the engine is `Fan.h` |
 | `stands 22 30 42` | how large it is: along the way it looks, across, and high, in centimetres |
-| `weighs 2400` | grams |
+| `solid cylinder X Y LOW R HIGH` | what of it is in the way of the others, in centimetres from its middle, up from the floor. As many as it takes |
+| `solid box …W D HIGH`, `sphere …R`, `capsule …R LONG` | the others there are, each with X Y LOW first; `tests/table/solid.test.mjs` holds it against what is drawn |
+| `weighs 2400` | grams. A heavy thing shoves a light one |
 | `price 1.2` | hundredths of one processor core. The test measures it |
 | `preset "Summer" SPEED 64 NEAR 70` | the first is what people hear first |
 | `prints` | it calls `w.hit()`: what it strikes can be written down as notes on a new track |
@@ -105,8 +107,11 @@ parts are plenty, ten are the most.
 for what hangs on something that turns; `P.light` for a glow. `t.v('SPEED')` is a dial, `t.told[i]` and `t.eased(i)` what `tell`
 said, `t.goes(i, j)` an angle that runs on smoothly, `t.loud` how loud it is. With `t.still` nothing shakes for its own sake.
 
-- Materials: `wood enamel rubber paper metal steel glass felt tin dark marble cord lamp blur`. Colours have names too. Use them, so
+- Materials: `wood enamel rubber paper metal steel tin oxide glass felt skin water string cord dark marble lamp blur`. Colours have names too. Use them, so
   that all of it is one room's furniture.
+- What sounds is seen in the material: `how: [a, b, c]` on a part, always from `t.told`, never from a clock. A metal smears, a
+  `skin` bulges, a `string` is as wide as it swings, `water` rings. The top of `ui/tape-materials.js` says what the numbers are.
+- `lift(t)`, beside `draw`, is how far off the floor it hangs, if it does.
 - **Orange means sound.** Nothing else is orange, and whatever is orange is as bright as it is loud.
 - True sizes. The right parts in the right places, made as they would be made. Nothing with a face, no labels, no brands.
 - It is funny because it is true. One idea, done properly. If you are adding a second joke, take it out.

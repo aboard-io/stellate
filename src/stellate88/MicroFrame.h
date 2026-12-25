@@ -69,6 +69,10 @@ std::unique_ptr<FrameMem, FrameFree> makeFrames(const Prog& p, double sr);
 void resetFrames(FrameMem& f);
 void frameChunk(FrameMem& f);                       // a chunk begins: last chunk's spectra are no longer new
 void frameRun(FrameMem& f, size_t at, const Ins& in, double (*B)[CHUNK], double* K, int m);
+// (MicroRest.h) all the spectra hold is under MOST; made nothing; and N samples gone by asleep, their hops counted
+bool framesQuiet(const FrameMem& f, double most);
+void framesCalm(FrameMem& f);
+void framesSkip(FrameMem& f, const Prog& p, int n);
 // (for the tests) an impulse as the machine holds it, and its convolution's latency
 const std::vector<float>* frameImpulse(const FrameMem& f, int k);
 

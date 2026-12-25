@@ -40,7 +40,7 @@ let genre = {
     style: "twang", notes: [5, 11], held: 60, rests: 12, range: [-3, 8], leaps: 28, repeats: 34,
     figures: [[-1, -1, -1], [1, -1]],
   },
-  texture: {sound: "Combo organ, synth", plays: "held", player: "ORGAN", level: -20},
+  texture: {sound: "Combo organ, synth", plays: "held", player: "ORGAN", level: -17},
   style: {mix: "ROCK", glue: 5},
 }
 

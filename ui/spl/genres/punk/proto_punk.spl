@@ -17,6 +17,7 @@ let genre = {
   drums: {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [],
+    level: -2,
     reverb: 11,
   },
   beat: {style: "hard and simple"},

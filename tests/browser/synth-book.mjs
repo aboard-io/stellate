@@ -35,8 +35,8 @@ async function book({ name, width, height, ...more }) {
   const small = await p.evaluate(() => [...document.querySelectorAll('.bk button')].map(b => [b.textContent.trim().slice(0, 30), b.getBoundingClientRect()]).filter(([, r]) => r.width && (r.width < 44 || r.height < 44)).map(([t]) => t));
   assert.deepEqual(small, [], 'every target is 44 px');
   if (name === 'phone') {
-    const bar = await p.evaluate(() => innerHeight - document.querySelector('.bk-bar').getBoundingClientRect().bottom);
-    assert(Math.abs(bar) < 1, 'the bar is under the thumb');
+    const bar = await p.evaluate(() => document.querySelector('.bk-bar').getBoundingClientRect().top);
+    assert(Math.abs(bar) < 1, 'the bar is at the top, and stays there');
   }
   await keep('violin');
 

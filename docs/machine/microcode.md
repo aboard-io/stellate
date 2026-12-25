@@ -6,7 +6,7 @@ The effects processor, the machine's effects processor, runs programs a song car
 
 A program is a straight line of instructions with no jumps. It reads the sound in, works on it a chunk at a time and leaves the sound out. The price in cycles is known before it runs, so a program that costs too much is refused and never overruns. Nothing is allocated while one plays.
 
-The engine's interpreter is in `src/stellate88/Micro.cpp`, `Micro.h` and `MicroProg.h`, with the spectra in `MicroFrame.cpp`. The same interpreter in JavaScript is `ui/os/core/micro.js` (`S88Micro`), with `micro-frame.js` beside it. The tests hold the two together.
+The engine's interpreter is in `src/stellate88/Micro.cpp`, `Micro.h` and `MicroProg.h`, with the spectra in `MicroFrame.cpp` and the rule for resting in `MicroRest.cpp` ([49.13](#4913-at-rest)). The same interpreter in JavaScript is `ui/os/core/micro.js` (`S88Micro`), with `micro-frame.js` beside it. The tests hold the two together.
 
 ### What a song keeps
 
@@ -783,3 +783,29 @@ An ELLIPTIC asked for too much says `TOO SHARP: LESS ORDER, RIPPLE OR STOP`.
 **Presets of the library's inserts.** Presets for the inserts told in [section 71](mix.md#71-the-effects-library) are in `ui/spl/presets/inserts/inserts.spl`. An insert's `gain`, -24 to 24 dB, trims these inserts so that each preset is as loud as the sound going in. `s88level inserts --write` measures the trims into `tools/levels.json`, and `--check` checks them (`tools/level_presets.cpp`).
 
 Tested by `tests/s88micro.cpp`, `tests/microops.test.mjs`, `tests/micro.test.mjs` and, for the delay, `tests/s88pdc.cpp`.
+
+### 49.13 At rest
+
+An insert's program rests in silence. The rule is worked out from its instructions (`mc::restOf` in `src/stellate88/MicroRest.cpp`), never from its name, and it has two parts: whether the program may ever rest, and whether it can now.
+
+**Whether it may.** Suppose silence goes in, and everything that remembers the sound (filters, delay lines, envelopes, spectra) is zero. Follow every value through the program. A sum is zero when both sides are. A product is zero when either side is. An oscillator, a noise, a clock and a constant never are. Go round until nothing changes. If both outputs are zero whatever the clocks do, the program may rest. So a tremolo may, since its LFO only multiplies the sound, and a generator may not. A KEY that only turns the sound down does not matter. One that could be heard has to be silent too.
+
+Some programs have a constant in them that they take out again, as a fuzz with a bias does. Where only constants reach the output, and no clock, noise or KEY, the program may rest once everything in it stands still. That is checked one sample apart and a fiftieth of a second apart, with silence coming out.
+
+**Whether it can now.** After a tenth of a second of silence going in (under -180 dB), the machine looks at the memory the rule supposed zero, fifty times a second. Everything has to be under -180 dB, each delay line from end to end, and what came out since the last look under -140 dB. An echo still turning or a string still ringing keeps its program awake for as long as it lasts.
+
+**Asleep.** Only what goes on by itself runs: an LFO's phase, a drift, a smoothed knob. Of the 439 instructions of [Magnetic Tape](../../ui/spl/effects/drive/magnetic-tape.spl), 29 do. When those stand still too, nothing runs until something the program is told changes: a knob, the tempo, the note.
+
+**Waking.** The block that brings a sound in is run by the whole program, from its first sample. The registers are the same ones, asleep or awake, so nothing has to be brought up to date. What comes out is what would have come out had it never slept, to within the silence it was allowed to drop: under -130 dB for every factory effect.
+
+These programs never rest:
+
+- One with a noise or an oscillator of its own that is heard: [Tape](../../ui/spl/effects/delay/tape.spl), [VHS](../../ui/spl/effects/modulation/vhs.spl), [Lo-Fi](../../ui/spl/effects/drive/lo-fi.spl), [Vinyl](../../ui/spl/effects/vinyl.spl). The rule holds for any knobs, so a hiss turned down to 0 still counts.
+- [Thick Bass](../../ui/spl/effects/drive/thick-bass.spl), whose hiss follows a level the rule cannot show to be zero.
+- One with a NATIVE block in it.
+- One that is making a sound: a filter that rings by itself, a constant left in the output.
+- One being watched for its gain reduction, for as long as it is watched.
+
+A voice's program is not an insert's, and ends with its note. A rack used as an effect does not rest yet.
+
+The command `microRest` says what the rule found for a program. Tested by `tests/spl-rest.test.mjs`.

@@ -186,9 +186,9 @@ void bowStart(Mem m, const Ctl& c) {
             thrown[i] = s.rng.uni();
             const double x = s88m::cos(TAU * double(thrown[i])), y = s88m::sin(TAU * double(thrown[i])), way = double(s.way[i]);
             for (int t = 0; t < TIMES; ++t) {
-                const double a = x * turnX[i][t] - y * turnY[i][t], b = x * turnY[i][t] + y * turnX[i][t];
-                x1[t] += way * a; y1[t] += way * b;
-                x2[t] += way * (a * a - b * b); y2[t] += way * 2 * a * b;
+                const double a = x * turnX[i][t] - y * turnY[i][t], quad = x * turnY[i][t] + y * turnX[i][t];
+                x1[t] += way * a; y1[t] += way * quad;
+                x2[t] += way * (a * a - quad * quad); y2[t] += way * 2 * a * quad;
             }
         }
         float is = 0;

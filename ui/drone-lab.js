@@ -21,13 +21,16 @@ const seen = () => lab.run || lab.tap || null; // what sounds: the lab's own eng
 const st = () => lab.state, bpm = () => (root.S88.song && root.S88.song.bpm) || 120;
 /** what the engine says of the drone now: { lfo: [[phase, the four voices' values] x 12], cube, hz, node, insert, out }, or null */
 const now = () => { const r = seen(), s = r && r.status; return (s && (lab.run ? s.drone && s.drone[0] : s.drone)) || null; };
+const inner = root.S88True.drone(() => (!lab.run && lab.hosted && now() ? { t: lab.hosted.t == null ? 0 : lab.hosted.t } : null)); // (a plug-in's is its first track)
+/** and inside it: { lfo: where each of the 12 is for each of the 4 voices, bands: the peak through each throttle }, or null while it is not measured */
+const inside = () => (lab.run ? P.inside() : inner.now());
 
 // ============================================================================ the commands
 const progress = () => P.progress();
 /** one command, and the page drawn over with what it made. False: it could not (it says why) */
 const run = (act, args) => (lab.page ? lab.page.run(act, args) : false);
 /** what the page changed in its copy, done by the commands; and the sound told */
-function push() { if (lab.page) lab.page.push(st()); P.push(); }
+function push() { wake(); if (lab.page) lab.page.push(st()); P.push(); }
 /** a command that is not of the drone's state (saved sounds, the song); there is none on a plug-in's page */
 const deed = (act, args) => { const C = root.S88C, r = C && C.exec('drone.' + act, args || {}); if (r && r.catch) r.catch(e => { lab.say = String(e && e.message || e); head(); }); return r; };
 function start() { return root.S88C ? deed('play') : P.start(); }
@@ -211,11 +214,11 @@ const section = (parent, name, cls) => { const s = el(parent, 'section', 'raw-ca
 const copies = l => (l ? l.slice(1) : [0, 0, 0, 0]);
 /** one LFO's picture: a cycle of it and where each voice is on it; a random one, where it has been */
 function lfoArt(g, w, h, i, ink = '#111') {
-  const M = root.S88, l = st().lfos[i], n = now(), mine = n && n.lfo[i], d = l.depth / 100, Y = v => h / 2 - v * h * 0.4, N = Math.max(24, Math.round(w / 2)); g.fillStyle = '#FFF'; g.fillRect(0, 0, w, h); midline(g, w, h); g.beginPath();
+  const M = root.S88, l = st().lfos[i], n = now(), ph = n && inside(), mine = n && n.lfo[i], d = l.depth / 100, Y = v => h / 2 - v * h * 0.4, N = Math.max(24, Math.round(w / 2)); g.fillStyle = '#FFF'; g.fillRect(0, 0, w, h); midline(g, w, h); g.beginPath();
   if (D.RANDOM.includes(l.shape)) { const past = lab.past; if (mine && past.length > 2) { const t1 = past[past.length - 1].t; past.forEach((p, j) => g[j ? 'lineTo' : 'moveTo'](w - 6 - (t1 - p.t) / 12000 * w, Y(p.v[i]))); } else M.lfoPicture(l, 6, N).forEach((v, j) => g[j ? 'lineTo' : 'moveTo'](j / N * w, Y(v * d))); }
   else for (let j = 0; j <= N; ++j) g[j ? 'lineTo' : 'moveTo'](j / N * w, Y((l.shape === 13 ? M.cubeAt(l.table, l.x, l.y, j / N * 0.9999, l.z) : M.lfoShapeAt(l.shape, j / N * 0.9999 || 0.0001, l)) * d));
   g.strokeStyle = ink; g.lineWidth = 1.6; g.stroke(); if (!mine) return;
-  if (D.RANDOM.includes(l.shape)) dot(g, w - 6, Y(mine[1])); else (st().spread ? [3, 2, 1, 0] : [0]).forEach(k => dot(g, ((mine[0] + st().spread / 360 * k) % 1) * w, Y(mine[k + 1]), st().spread ? 2.5 : 3.5, st().spread ? COLORS[k] : '#FFB800'));
+  if (D.RANDOM.includes(l.shape)) dot(g, w - 6, Y(mine[1])); else (st().spread ? [3, 2, 1, 0] : [0]).forEach(k => dot(g, (ph ? ph.lfo[4 * i + k] : (mine[0] + st().spread / 360 * k) % 1) * w, Y(mine[k + 1]), st().spread ? 2.5 : 3.5, st().spread ? COLORS[k] : '#FFB800'));
 }
 const small = (parent, paint) => { const c = el(parent, 'canvas'); lab.paint.push(() => { const f = fit(c); if (f) paint(f.g, f.w, f.h); }); return c; };
 function lfos(parent) {
@@ -509,39 +512,45 @@ function pictures(parent) {
   lab.pics = { spec: pic('Spectrum', 'Spectrum: how loud each frequency is'), wave: pic('Waveform', 'Waveform'), roll: pic('Spectrogram', 'Spectrogram: the frequencies over the last seconds'), xy: pic('Stereo', 'Stereo picture, left against right'), part: pic('Partials', 'The strongest partials and the note each is nearest'), beat: pic('Beating', 'How fast each pair of voices beats') };
 }
 let slow = 0, again = 0, hand = false; const pace = root.S88True.pace(() => lab.box);
-/** how strong each of the filter bank's thirteen bands is in what comes out: { at, now }. As a track's instrument, one measurement of the track */
-const heard = { at: 0, now: null, stop: null, t: -1 };
-function unhear() { if (heard.stop) heard.stop(); heard.stop = heard.now = null; heard.t = -1; }
-function bands() {
-  const t = root.performance.now(), r = lab.run, own = lab.hosted && lab.hosted.t;
-  if (r) { if (heard.t >= 0) unhear(); if (t - heard.at > 60) { heard.at = t; r.whole.getFloatFrequencyData(r.db); const step = r.ac.sampleRate / r.whole.fftSize; heard.now = D.bandLevels(r.db.length, i => r.db[i], i => i * step, 0.21); } return heard.now; }
-  if (own == null || typeof root.S88.watch !== 'function') { heard.now = null; return null; }
-  if (heard.t !== own && t - heard.at > 500) { unhear(); heard.at = t; try { heard.stop = root.S88.watch({ t: own }, 'spectrum', d => { heard.now = d.live ? D.bandLevels(96, i => d.out[i], i => 20 * Math.pow(1000, (i + 0.5) / 96)) : null; }, { hz: 15 }); heard.t = own; } catch { /* (eight are measured already: the throttles are drawn without their lines) */ } }
-  return heard.now;
+/** the project makes a sound: what is under the lab's pictures there is all of it, and the drone may be silent in it */
+const loud = () => { const m = root.S88.status && root.S88.status.meters; return !m || m[m.length - 1] > 1e-5; };
+/** what is drawn while nothing sounds, all of it: the same again needs no picture */
+const settled = { key: '', since: 0, nap: 0 };
+function moved(t) {
+  const p = root.S88DroneMachine && lab.view === 'machine' ? root.S88DroneMachine.state : null, key = JSON.stringify([st(), progress(), bpm(), lab.lfo, lab.view, !!lab.busy, lab.box.clientWidth, lab.box.scrollHeight, root.S88.TABLE_ROM.length]);
+  if (key !== settled.key || lab.fresh || lab.lay || lab.wire || hand || (lab.pics && again > 0) || (p && (p.busy || p.drag))) { settled.key = key; settled.since = t; }
+  return t - settled.since < 700; // (what springs to its place has come there)
 }
+/** the next picture: at once, or, while nothing sounds and nothing moves, a look eight times a second whether something has */
+function next(rest) { if (rest) settled.nap = root.setTimeout(() => { settled.nap = 0; lab.raf = root.requestAnimationFrame(frame); }, 125); else lab.raf = root.requestAnimationFrame(frame); }
+function wake() { if (!settled.nap) return; root.clearTimeout(settled.nap); settled.nap = 0; settled.since = root.performance.now(); next(false); }
 function frame(t) {
-  lab.raf = root.requestAnimationFrame(frame);
-  if (!lab.box || !lab.box.isConnected || !pace.due(t, hand || !seen())) return; if (lab.hosted && !lab.tap) lab.tap = listen();
-  if (lab.pics && heard.stop) unhear();
-  const live = seen(), r = live || still(), p = lab.pics, S = lab.scope || (lab.scope = root.S88Scope.make(16384)), pal = S.getPalette(), due = t - slow >= 50, n = now();
+  if (!lab.box || !lab.box.isConnected) { next(true); return; }
+  if (lab.hosted && !lab.tap) lab.tap = listen();
+  const n = now(), sounds = !!(lab.run || n || (lab.tap && lab.pics && loud())); // (what is heard; a track's drone that is silent is not)
+  if (!sounds && !moved(t)) { inner.stop(); next(true); return; }
+  next(false); if (!pace.due(t, hand || !sounds)) return;
+  if (sounds) settled.since = t;
+  const live = seen(), r = live || still(), p = lab.pics, S = lab.scope || (lab.scope = root.S88Scope.make(16384)), pal = S.getPalette(), due = t - slow >= 50;
   if (live && p) {
     r.left.getFloatTimeDomainData(r.l); r.right.getFloatTimeDomainData(r.r); for (let i = 0; i < r.l.length; ++i) r.mono[i] = (r.l[i] + r.r[i]) / 2;
     if (due) { r.whole.getFloatFrequencyData(r.db); for (let i = 0; i < r.db.length; ++i) r.bins[i] = clamp((r.db[i] + 100) * 2.9, 0, 255); }
   }
   // (nothing sounding: drawn when a setting moves, and a few times after for the scope's own smoothing)
-  if (p) { const size = p.spec.cvs.clientWidth + 'x' + p.xy.cvs.clientWidth; if (live || lab.shown !== r.key + size || lab.fresh) { lab.shown = live ? '' : r.key + size; lab.fresh = false; again = 24; }
-  if (live || again-- > 0) {
+  if (p) { const size = p.spec.cvs.clientWidth + 'x' + p.xy.cvs.clientWidth; if (sounds || lab.shown !== r.key + size || lab.fresh) { lab.shown = sounds ? '' : r.key + size; again = 24; }
+  if (sounds || again-- > 0) {
     const data = { mono: r.mono, l: r.l, r: r.r, bins: r.bins, sampleRate: r.ac.sampleRate }, info = S.analyzeFrame(data, 120, { nowMs: t });
     S.render(p.wave.cvs, data, { mode: 'wave', info }); S.render(p.xy.cvs, data, { mode: 'xy', info });
     if (due) { slow = t; S.render(p.spec.cvs, data, { mode: 'spec', info }); scroll(p.roll, r, t); partials(p.part, r, pal); }
     beating(p.beat, n, pal);
   } }
+  lab.fresh = false;
   if (n && t - (lab.kept || 0) > 90) { lab.kept = t; lab.past.push({ t, v: n.lfo.map(x => x[1]) }); while (lab.past.length && t - lab.past[0].t > 12000) lab.past.shift(); } else if (!n && lab.past.length) lab.past = [];
   if (lab.run && lab.run.bpm !== bpm()) P.push(); // (the song's tempo moved: what keeps time goes with it)
   for (const f of lab.paint) f();
-  if (due || !live) { for (const f of lab.mods) f(); labels(); }
+  if (due || !sounds) { for (const f of lab.mods) f(); labels(); }
   lab.meters.forEach((e, k) => { e.style.width = pct(n ? clamp(Math.sqrt(n.node[k] || 0) * 110, 0, 100) : 0); });
-  cables();
+  cables(); lab.lay = false;
 }
 
 // ============================================================================ the page
@@ -599,13 +608,13 @@ function pulses(parent) {
 const VIEW = 's88.drone-lab.view'; lab.view = (() => { try { return root.localStorage.getItem(VIEW) === 'machine' ? 'machine' : 'panel'; } catch (e) { return 'panel'; } })();
 function machine(wrap) {
   let on = null, key = '', at = 0; const shown = () => { const s = st(), x = progress(); if (!s.travel || x >= 1) return s; const t = root.performance.now(); if (!on || key !== s.travel.n || t - at > 90) { on = D.here(s, x); key = s.travel.n; at = t; } return on; };
-  const M = root.S88DroneMachine, plate = el(wrap, 'div', 'dl-plate'), paint = M.mount(plate, { st, now, bands, push, run, shown, bpm, voice: () => {}, tell, progress, again: () => { push(); draw(); }, add: (tray, x, y, k) => { const a = el(plate, 'span', 'dl-here'); a.style.left = x + 'px'; a.style.top = y + 'px'; palette(a, tray, tray === 1 ? k : 0); } });
+  const M = root.S88DroneMachine, plate = el(wrap, 'div', 'dl-plate'), paint = M.mount(plate, { st, now, bands: () => { const q = inside(); return q && q.bands; }, push, run, shown, bpm, voice: () => {}, tell, progress, again: () => { push(); draw(); }, add: (tray, x, y, k) => { const a = el(plate, 'span', 'dl-here'); a.style.left = x + 'px'; a.style.top = y + 'px'; palette(a, tray, tray === 1 ? k : 0); } });
   lab.paint.push(() => paint(root.performance.now()));
 }
 function draw() {
   const box = lab.box, s = st(); if (!box) return; if (lab.pop) lab.pop.close(); if (lab.held) hold(null);
   const was = document.activeElement, key = was && box.contains(was) && (was.dataset.key || (was.closest('[role=radiogroup]') && 'in ' + was.closest('[role=radiogroup]').getAttribute('aria-label')));
-  lab.paint = []; lab.labels = []; lab.meters = []; lab.mods = []; lab.fresh = true;
+  wake(); lab.paint = []; lab.labels = []; lab.meters = []; lab.mods = []; lab.fresh = true;
   const wrap = el(null, 'div', 'lab dl'), top = lab.top = L.bar(); wrap.append(top); box.replaceChildren(wrap);
   top.play = L.button(msg('drone-lab-play-drone'), () => (lab.run || lab.busy ? stop() : start()), { main: true });
   top.asSong = L.button(msg('drone-lab-open-as-a-new-song'), asSong); top.say = el(null, 'span', 'lab-say'); top.say.setAttribute('role', 'status');
@@ -629,15 +638,15 @@ function draw() {
 /** (host.hosted: it is a track's instrument, ui/track-studio.js, and its state is the song's: { state(), changed(state), status() }) */
 function mount(container, host) {
   if (lab.page) lab.page.stop(); deaf(); const hosted = lab.hosted = (host && host.hosted) || null, kept = !hosted || hosted.t != null; // (a plug-in's page has no song: it is given the state)
-  if (!kept) lab.state = D.state(hosted.state()); P.source = hosted ? st : null; P.other = () => lab.tap; P.changed = () => { if (P.say) { lab.say = P.say; P.say = ''; } head(); };
+  if (!kept) lab.state = D.state(hosted.state()); P.source = hosted ? st : null; P.other = () => lab.tap; P.changed = () => { wake(); if (P.say) { lab.say = P.say; P.say = ''; } head(); };
   lab.page = Store.page('drone', { t: () => (kept && hosted ? hosted.t : null), own: () => (kept ? null : { state: st(), changed: hosted.changed }), moved: s => { lab.state = s; P.push(); draw(); } }); if (kept) lab.state = lab.page.now();
-  lab.box = container; lab.host = host || null; container.classList.add('dl-box'); if (!container._dl) { container._dl = true; catches(container); container.addEventListener('pointerdown', () => { hand = true; }, true); for (const e of ['pointerup', 'pointercancel']) root.addEventListener(e, () => { hand = false; }, true); } draw(); root.S88Icons.ready();
+  lab.box = container; lab.host = host || null; container.classList.add('dl-box'); if (!container._dl) { container._dl = true; catches(container); container.addEventListener('pointerdown', () => { hand = true; wake(); }, true); for (const e of ['pointerup', 'pointercancel']) root.addEventListener(e, () => { hand = false; }, true); } draw(); root.S88Icons.ready();
   const M = root.S88;
   if (!M.TABLE_ROM.some(x => x.name === 'VOWEL CUBE') && !lab.tables) lab.tables = M.loadTables().then(() => { if (lab.box === container && container.isConnected) draw(); }, () => { lab.tables = null; }); // (the waves the cubes show)
-  if (!lab.raf) lab.raf = root.requestAnimationFrame(frame);
+  settled.key = ''; if (!lab.raf) next(false); else wake();
   if (!lab.timer) lab.timer = root.setInterval(() => { if (lab.box && !lab.box.isConnected && ++lab.gone > 2) unmount(); else if (lab.box && lab.box.isConnected) lab.gone = 0; }, 200); // (the page left without a word: silent)
 }
-function unmount() { unhear(); if (lab.page) lab.page.stop(); lab.page = null; if (lab.pop) lab.pop.close(); if (lab.wire) lab.wire.remove(); lab.wire = null; lab.held = null; stop(); deaf(); P.source = P.changed = P.other = null; root.cancelAnimationFrame(lab.raf); root.clearInterval(lab.timer); lab.raf = lab.timer = 0; lab.box = lab.top = null; lab.say = ''; lab.full = false; lab.hosted = null; }
+function unmount() { inner.stop(); root.clearTimeout(settled.nap); settled.nap = 0; if (lab.page) lab.page.stop(); lab.page = null; if (lab.pop) lab.pop.close(); if (lab.wire) lab.wire.remove(); lab.wire = null; lab.held = null; stop(); deaf(); P.source = P.changed = P.other = null; root.cancelAnimationFrame(lab.raf); root.clearInterval(lab.timer); lab.raf = lab.timer = 0; lab.box = lab.top = null; lab.say = ''; lab.full = false; lab.hosted = null; }
 /** the state moved under a page that is given it (a plug-in's); one that is the song's hears of it by itself */
 function refresh() { const h = lab.hosted; if (!h || !lab.box || h.t != null) return; lab.state = D.state(h.state()); P.push(); draw(); }
 root.S88DroneLab = { mount, refresh, stop: unmount, runtime: lab };

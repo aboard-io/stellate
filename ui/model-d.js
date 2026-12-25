@@ -20,9 +20,10 @@ const runtime = {
   host: null,
   raf: 0,
   lastTs: 0,
-  pace: null, // when to draw, the needle, and the one measurement it follows (ui/kit/true-lamps.js)
+  pace: null, // when to draw, the needle, and the two measurements they follow (ui/kit/true-lamps.js)
   needle: null,
   level: null,
+  wave: null,
   dom: null,
   statusMsg: 'Press Power to hear it.',
   keyHandler: null,
@@ -857,11 +858,10 @@ function bindControlEvents(box) {
 }
 
 const onTrack = () => { const at = runtime.splReady && runtime.spl && runtime.spl.info(); return at ? at.track : -1; };
-/** what is heard of it, for its lights: its track's level and voices from the engine, or its own small sound where there is none. The
- * scope can only see the whole project, so it draws while this is all that sounds */
+/** what is heard of it, for its lights: its track's level, voices and wave from the engine, or its own small sound where there is none */
 function listen(secs) {
-  const T = root.S88True, W = root.S88Web, t = onTrack(); let on, wave = null, level;
-  if (t >= 0) { on = !!T.sounds(t); level = T.loud(runtime.level.rms()); wave = on && T.alone(t) && W && W.masterScope ? W.masterScope() : null; }
+  const T = root.S88True, t = onTrack(); let on, wave = null, level;
+  if (t >= 0) { on = !!T.sounds(t); level = T.loud(runtime.level.rms()); wave = on ? runtime.wave.samples() : null; }
   else { wave = runtime.audio ? runtime.audio.readScope() : null; const loud = T.rms(wave); on = loud > 0.0005; level = T.loud(loud); }
   DSP().readings(runtime.state, runtime.rt, on, T.still() ? runtime.needle.at(level) : runtime.needle.to(level, secs), wave);
 }
@@ -928,7 +928,7 @@ function mount(container, host) {
   root.addEventListener('keyup', runtime.keyUpHandler);
 
   runtime.lastTs = 0; const T = root.S88True;
-  runtime.pace = T.pace(container); runtime.needle = T.needle(); runtime.level = T.level(() => { const t = onTrack(); return t >= 0 && T.sounds(t) ? { t } : null; });
+  runtime.pace = T.pace(container); runtime.needle = T.needle(); { const own = () => { const t = onTrack(); return t >= 0 && T.sounds(t) ? { t } : null; }; runtime.level = T.level(own); runtime.wave = T.wave(own); }
   runtime.raf = root.requestAnimationFrame(tick);
   updateDomFromState();
 }
@@ -939,7 +939,7 @@ function stop() {
   if (runtime.keyUpHandler) { root.removeEventListener('keyup', runtime.keyUpHandler); runtime.keyUpHandler = null; }
   if (runtime.pointerUpHandler) { root.removeEventListener('pointerup', runtime.pointerUpHandler); runtime.pointerUpHandler = null; }
   if (runtime.audio) { runtime.audio.stop(); runtime.audio = null; }
-  if (runtime.level) { runtime.level.stop(); runtime.level = null; }
+  if (runtime.level) { runtime.level.stop(); runtime.wave.stop(); runtime.level = runtime.wave = null; }
   if (runtime.spl) { runtime.spl.dispose(); runtime.spl = null; runtime.splReady = false; }
   runtime.box = null;
   runtime.dom = null;

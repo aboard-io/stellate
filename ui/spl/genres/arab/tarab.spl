@@ -23,7 +23,7 @@ let genre = {
   beat: {style: "hand drums"},
   bass: {sound: "Double bass, model", player: "CONTRABASS", reverb: 17},
   chords: {
-    sound: "Oud, model", player: "OUD", plays: "line", level: 18, pan: -25, reverb: 24,
+    sound: "Oud, model", player: "OUD", plays: "line", level: 4, pan: -25, reverb: 24,
   },
   lead: {
     sound: "Alto, sung", player: "SINGER", sings: "MAQAM", level: 3, pan: 1, echo: 6,
@@ -34,8 +34,8 @@ let genre = {
   melody: {
     style: "tarab", by: {song: 3, unfold: 1, answer: 1}, notes: [4, 8], triplets: 12, rests: 38,
   },
-  drone: {sound: "Cello, model", plays: "drone", level: -14},
-  texture: {sound: "Koto, model", plays: "running", player: "QANUN", level: 10},
+  drone: {sound: "Cello, model", plays: "drone", level: -9},
+  texture: {sound: "Koto, model", plays: "running", player: "QANUN", level: 4},
   counter: {sound: "Violin, model", plays: "varied", player: "KAMANJA", level: -4},
   voice: {sound: "Tenor duet, sung", plays: "refrain", player: "CHORUS", level: 0},
   style: {sound: "world", mix: "ARABIC", glue: 2},

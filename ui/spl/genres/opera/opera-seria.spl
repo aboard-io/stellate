@@ -29,7 +29,7 @@ let genre = {
     style: "aria", by: {sequence: 3, song: 3}, notes: [3, 7], leaps: 30, chromatic: 0,
   },
   texture: {
-    sound: "String quartet, model", plays: "unison", player: "VIOLINS", level: 6,
+    sound: "String quartet, model", plays: "unison", player: "VIOLINS", level: 4,
   },
   counter: {sound: "Violin, model", plays: "answers", player: "VIOLIN", level: 2},
   voice: {sound: "Oboe, model", plays: "thirds", player: "OBOES", level: 0},

@@ -1,0 +1,103 @@
+# JUJU: guitars woven like a set of drums, a talking drum that repeats what the singer said, a steel guitar
+# sliding above, and praise for everyone present. It has all night.
+let genre = {
+  name: "JUJU", group: "NIGERIAN",
+  about: "Listen for the drum that talks: it says the singer’s line back in his own melody",
+  year: 1974, place: "Lagos", tempo: [112, 128],
+  feel: {swing: 54, loose: true},
+  key: ["A", "G", "D"], scale: "major", tune_scale: "major",
+  harmony: {
+    voicing: "triads", verse: [[1, 1, 1, 1], [1, 1, 5, 1]], chorus: [1, 4, 5, 1],
+    bridge: [1, 1, 1, 1],
+  },
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Guitars", bars: 8, with: ["drums", "chords", "bass", "rhythm"]}, {role: "verse", name: "Praise", bars: 16, with: ["drums", "bass", "chords", "rhythm", "percussion", "lead", "voice"]}, {role: "chorus", name: "Refrain", bars: 8, with: ["drums", "bass", "chords", "rhythm", "percussion", "lead", "voice"]}, {role: "solo", name: "Steel guitar", bars: 8, with: ["drums", "bass", "chords", "rhythm", "percussion", "texture"], lead: "texture"}, {role: "verse", name: "Praise", bars: 16, with: ["drums", "bass", "chords", "rhythm", "percussion", "lead", "voice", "counter"]}, {role: "verse", name: "Drums talk", bars: 16, with: ["drums", "bass", "percussion", "counter"], lead: "counter"}, {role: "chorus", name: "Refrain", bars: 16, with: ["drums", "bass", "chords", "rhythm", "percussion", "lead", "voice", "texture"]}],
+    length: [88, 120],
+  },
+  turns: [2, 2],
+  timeline: {steps: [0, 3, 6, 10, 12], follow: 45},
+  dials: {
+    slides: 12, varies: 30, room: 12, thirds: 25, broken: 40, busy: 62, cross: 12, touch: 45,
+  },
+  drums: {
+    kick: [0, 8, {at: 11, chance: 40}],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    tom: [{at: 7, chance: 40}, {at: 15, chance: 50}],
+    rim: [4, 12],
+    kit: "Room kit, model", level: 4, reverb: 12,
+  },
+  beat: {style: "hand drums"},
+  bass: {sound: "Finger bass, model", player: "BASS", level: 2, reverb: 4},
+  chords: {
+    sound: "Electric guitar, model", player: "TENOR GUITAR", plays: "line", amp: "clean",
+    level: 8, pan: -26, reverb: 14,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "CAPTAIN", phrases: "hold", sings: "AFRO", level: 4,
+    reverb: 18,
+  },
+  bassline: {style: "highlife", notes: [3, 5]},
+  comping: {style: "highlife", notes: [6, 9], phrases: "abab"},
+  melody: {
+    style: "afropop voice", by: "song", notes: [5, 9], rests: 30, range: [1, 7],
+    ends: [1, 3, 5], repeats: 35,
+  },
+  percussion: {
+    sound: "Hand drum kit, model",
+    steps: {hat: [0, 3, 4, 6, 8, 11, 12, 14], tom: [3, 6, {at: 9, chance: 50}, 14], snare: [{at: 4, chance: 60}, 12], bell: [0, 3, 6, 10, 12]},
+    bars: 1, player: "SEKERE", level: 4, pan: 12,
+  },
+  rhythm: {
+    sound: "Muted guitar, sampled", plays: "soukous", player: "GUITAR 2", level: 0, pan: 26,
+  },
+  texture: {
+    sound: "Steel guitar, model", plays: "varied", player: "PEDAL STEEL", level: 4, echo: 25,
+    reverb: 30,
+  },
+  counter: {
+    sound: "Melodic tom, model", plays: "answers", player: "GANGAN", octave: -1, level: 8,
+  },
+  voice: {sound: "Tenor duet, sung", plays: "refrain", player: "BAND", level: 4},
+  style: {sound: "world", mix: "AFRO", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "Several guitars that interlock like drums",
+    "Talking drums among other percussion",
+    "Praise sung by a leader, with a chorus in thirds",
+    "A steel guitar or a synthesizer over a long groove",
+    "Plain chords: one, four, five",
+  ],
+  tempo: [105, 150],
+  meter: ["4/4"],
+  scale: ["major"],
+  chords: "few",
+  has: [
+    "electric guitar",
+    "steel guitar",
+    "melodic tom",
+    "shaker",
+    "cowbell",
+    "singer",
+    "finger bass",
+  ],
+  lacks: ["brass", "piano", "fuzz"],
+  rhythm: "Yoruba drumming spread over a band: sekere, agogo and hand drums, each with a small part.",
+  melody: "Lines that follow the tones of Yoruba speech, sung high and plain, then again in thirds by the band.",
+  harmony: "Hymn chords, few and long.",
+  instruments: "At first banjo or guitar, tambourine and sekere; now many guitars, pedal steel, keyboards, drums and gangan.",
+  form: "Very long: praise, refrain and drumming in turn, one song running into the next.",
+  production: "Guitars wide to both sides, the drum in the middle, an echo on the steel.",
+  who: "Tunde King, I. K. Dairo, Ebenezer Obey, King Sunny Adé",
+  where: "Lagos and the Yoruba cities of Nigeria",
+  when: "From the 1920s and 30s; electric after the war, and at its largest in the 1970s and 80s",
+  from: ["palm-wine guitar", "church hymns", "Yoruba praise and drumming"],
+  led_to: ["fuji, as its rival", "worldbeat"],
+  hear: ["Ja Funmi, King Sunny Adé, 1982", "Oro Aro, Tunde King"],
+  articles: ["Jùjú music", "Talking drum"],
+  sure: "well",
+  own: ["The two pieces", "The bell’s five strokes"],
+  cannot: ["A talking drum that says real words by its tones", "Words in Yoruba"],
+}

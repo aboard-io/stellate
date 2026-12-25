@@ -159,11 +159,18 @@ function play(c, dials, groups) {
   for (let m = 0; m < 4; ++m) { const [lo, hi] = m ? c.range(m) : [0, 127]; for (const row of c.bars[m]) if (row && row.length) { for (const x of row) { if (m) { while (x.n > hi) x.n -= 12; while (x.n < lo) x.n += 12; } x.l = Math.max(1, x.l); } sorted(row); } }
   return c.bars;
 }
+/** time with no beat in it: it leans on and hangs back by as much as a third, never for the same length twice */
+function unmeasured(c) {
+  const points = [[0, 0.9]];
+  for (let at = 0.4, i = 0; at < c.total; ++i) { const h = hash(c.seed + ' free ' + i); points.push([at, i % 2 ? 1.14 + (h % 20) / 100 : 0.86 - (h % 20) / 100]); at += 0.35 + (h >>> 8) % 90 / 100; }
+  return points;
+}
 /** the tempo's points, {bar, bpm, to} as a song keeps them, or null. steps: a bar's steps as the machine counts them */
 function time(c, dials, bpm, steps) {
-  const l = turned(dials, 'time'), pace = (root.S88Ensemble || require('./generators/ensemble.js')).pace(c.secs); if (!l.length && !pace) return null;   // (pace: what the sections say of their own speed)
+  const l = turned(dials, 'time'), pace = (root.S88Ensemble || require('./generators/ensemble.js')).pace(c.secs); if (!l.length && !pace && !c.free) return null;   // (pace: what the sections say of their own speed)
   const curves = l.map(([n, v]) => { c.dial = n; const p = []; DIALS[n].time(c, v, (at, x) => p.push([Math.max(0, at), x])); p.sort((a, b) => a[0] - b[0]); if (!p.length || p[0][0] > 0) p.unshift([0, 1]); return p; });
   if (pace) curves.push(pace);
+  if (c.free) curves.push(unmeasured(c));
   const read = (p, at) => { let i = 0; while (i + 1 < p.length && p[i + 1][0] <= at) ++i; const a = p[i], b = p[i + 1]; return !b ? a[1] : a[1] + (b[1] - a[1]) * (at - a[0]) / (b[0] - a[0] || 1); };
   const ats = [...new Set(curves.flat().map(p => Math.round(p[0] * steps)))].filter(s => s <= c.total * steps).sort((a, b) => a - b);
   return ats.map(s => ({ bar: s / 16, bpm: Math.round(clamp(bpm * curves.reduce((x, p) => x * read(p, s / steps), 1), 20, 300) * 10) / 10, to: 'LINE' }));

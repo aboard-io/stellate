@@ -18,6 +18,7 @@
 // THE INTERFACE
 //   S88TapeStudio.LIT                 GLSL to use in place of tape-room.js's own LIT: the same names (light, shadowed, tone, ns, h1,
 //                                     gloss) lit by this room, with its reflection in what shines
+//   S88TapeStudio.AROUND              the part of it that says what shines shows of the room, for whoever has a picture of it instead
 //   S88TapeStudio.make(gl) -> studio  (make it again when the context comes back)
 //     studio.level = 0..1             the room's light; 0.8 to begin with
 //     studio.still = true             less movement asked for: the room takes its new size at once
@@ -33,6 +34,7 @@
 //                                     what 'ceiling': the rails' level even from above, to hang a thing with the ceiling drawn up
 //     studio.height(x, y)             how high the rails are there: 240, or 0 outside the room
 //     studio.room()                   [x0, y0, x1, y1], where the walls are going
+//     studio.like()                   what the room is like, in a word: another one when it has another size or another light
 //     studio.clear                    the colour behind everything
 //     rails, in begin's f: the places to draw a rail over when the ceiling is away (hung's own, without it)
 //   S88TapeStudio.hangers             what hangs, as [{ v, i, mat, col, at }] in tape-room.js's vertex layout (position, normal, uv)
@@ -54,6 +56,13 @@ const WALLS = [[3, 0, 1, 0, 2, 0, 1, 0], [0, 1, 0, 2, 0, 2, 0, 1], [0, 1, 0, 2, 
 const eighth = i => ((i % 8) + 8) % 8;
 
 // ---------------------------------------------------------------- the light, for all that is lit in here
+const AROUND = `/** the room as a thing that shines shows it: the way r from at */
+vec3 around(vec3 at, vec3 r, float rough) {
+  vec3 lo = vec3(hall.x, 0., hall.y), hi = vec3(hall.z, TOP, hall.w), t3 = max((mix(lo, hi, step(0., r)) - at) / (r + vec3(1e-5)), 0.); float t = min(t3.x, min(t3.y, t3.z)); vec3 p = at + r * t, c, mean = vec3(.17, .18, .19) * glows.x + vec3(.12, .09, .06) * glows.y;
+  if (t == t3.y) { if (r.y > 0.) { vec2 q = (fract((p.xz + org) / 240.) - .5) * 240.; float R = 15. + rough * 90.; c = vec3(.17, .19, .20) * glows.x * .8 + LAMP * glows.y * smoothstep(R, R * .55, length(q)) * mix(9., .8, sqrt(rough)); } else c = vec3(.15, .11, .08) * (glows.x + glows.y * .5); }
+  else { bool x = t == t3.x; int side = x ? (r.x < 0. ? 2 : 3) : (r.z < 0. ? 0 : 1); float u = x ? p.z + org.y : p.x + org.x; int k = kindAt(side, u); float e = abs(fract(u / BAY + .5) - .5) * BAY; c = TONE[k == 3 ? 2 : k] * (glows.x * .5 + LAMP * glows.y * .7 * exp(-pow((p.y - 150.) / 60., 2.))); if (k == 3) c = mix(c, TONE[3] * glows.z * 1.5, smoothstep(54., 46., e) * smoothstep(90., 98., p.y) * smoothstep(206., 198., p.y)); }
+  return mix(c, mean, clamp(rough * 1.25 - .1, 0., 1.)); }
+`;
 const LIT = `
 uniform vec3 eye, sun, sunCol; uniform vec2 org; uniform float reach, crisp, bias, px1; uniform sampler2DShadow shade; uniform vec3 lampAt[4], lampCol[4];
 uniform vec4 hall, loop; uniform vec3 glows; // hall: the walls, from the view's middle; loop: the tape's middle and half its size; glows: ambient, lamps, window
@@ -80,13 +89,7 @@ vec3 sunny(vec3 at) { return sunCol * mix(.16, 1., smoothstep(150., 0., length(m
 vec3 matt(vec3 at, vec3 n, vec3 base) { return base * (max(dot(n, normalize(sun - at)), 0.) * sunny(at) + lying(at, n)); }
 const int KIND[32] = int[32](${WALLS.flat().join(', ')}); const vec3 TONE[4] = vec3[4](vec3(.155, .20, .235), vec3(.21, .115, .062), vec3(.28, .275, .255), vec3(.9, .62, .36));
 int kindAt(int side, float u) { int i = int(floor(u / BAY + .5)); return KIND[side * 8 + ((i % 8) + 8) % 8]; }
-/** the room as a thing that shines shows it: the way r from at */
-vec3 around(vec3 at, vec3 r, float rough) {
-  vec3 lo = vec3(hall.x, 0., hall.y), hi = vec3(hall.z, TOP, hall.w), t3 = max((mix(lo, hi, step(0., r)) - at) / (r + vec3(1e-5)), 0.); float t = min(t3.x, min(t3.y, t3.z)); vec3 p = at + r * t, c, mean = vec3(.17, .18, .19) * glows.x + vec3(.12, .09, .06) * glows.y;
-  if (t == t3.y) { if (r.y > 0.) { vec2 q = (fract((p.xz + org) / 240.) - .5) * 240.; float R = 15. + rough * 90.; c = vec3(.17, .19, .20) * glows.x * .8 + LAMP * glows.y * smoothstep(R, R * .55, length(q)) * mix(9., .8, sqrt(rough)); } else c = vec3(.15, .11, .08) * (glows.x + glows.y * .5); }
-  else { bool x = t == t3.x; int side = x ? (r.x < 0. ? 2 : 3) : (r.z < 0. ? 0 : 1); float u = x ? p.z + org.y : p.x + org.x; int k = kindAt(side, u); float e = abs(fract(u / BAY + .5) - .5) * BAY; c = TONE[k == 3 ? 2 : k] * (glows.x * .5 + LAMP * glows.y * .7 * exp(-pow((p.y - 150.) / 60., 2.))); if (k == 3) c = mix(c, TONE[3] * glows.z * 1.5, smoothstep(54., 46., e) * smoothstep(90., 98., p.y) * smoothstep(206., 198., p.y)); }
-  return mix(c, mean, clamp(rough * 1.25 - .1, 0., 1.)); }
-vec3 light(vec3 at, vec3 n, vec3 v, vec3 base, float rough, float metal, float sh) {
+${AROUND}vec3 light(vec3 at, vec3 n, vec3 v, vec3 base, float rough, float metal, float sh) {
   if (eye.y < 0.) return base * (1. - metal * .7) * (mix(BOUNCE, SKY, .5 + .5 * n.y) * glows.x + LAMP * glows.y * .5 * max(n.y, 0.) + sunny(at) * max(dot(n, normalize(sun - at)), 0.) * sh) + metal * base * .06; // (upside down, under the floor's shine: seen faintly, so lit plainly)
   vec3 L = normalize(sun - at), H = normalize(L + v); float nl = max(dot(n, L), 0.), nv = max(dot(n, v), 0.), pw = mix(180., 6., rough); vec2 off = max(abs(at.xz - loop.xy) - loop.zw, 0.);
   vec3 spec = mix(vec3(.045), base, metal), key = sunny(at) * sh;
@@ -246,7 +249,7 @@ function make(gl) {
   const studio = {
     level: 0.8, still: false, clear: toned(BACK), state: S,
     bounds(b) { S.loop = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2, (b[2] - b[0]) / 2, (b[3] - b[1]) / 2]; S.goal = [-Math.max(180, out(AIR - b[0])), -Math.max(180, out(AIR - b[1])), Math.max(180, out(b[2] + AIR)), Math.max(180, out(b[3] + AIR))]; if (!S.hall) S.hall = S.goal.slice(); },
-    room: () => S.goal.slice(), height: (x, y) => (x > S.goal[0] && y > S.goal[1] && x < S.goal[2] && y < S.goal[3] ? RAILS : 0),
+    room: () => S.goal.slice(), like: () => [...S.goal, S.goal.every((v, i) => v === S.hall[i]), studio.level, Math.round(Math.max(S.loop[2], S.loop[3]) / 40)].join(), height: (x, y) => (x > S.goal[0] && y > S.goal[1] && x < S.goal[2] && y < S.goal[3] ? RAILS : 0),
     sun(d, yaw = 0) {
       const k = Math.pow(2, Math.max(0, Math.ceil(Math.log2(d / 210) * 2) / 2)), c = Math.cos(yaw), s = Math.sin(yaw), L = [LEAN[0] * c + LEAN[2] * s, LEAN[1], LEAN[2] * c - LEAN[0] * s], away = 300 + 110 * k, half = 64 * k, n = 20, f = away + 110 * k; // (from over the ceiling, so what hangs there throws its shadow too)
       S.sun = L.map(v => v * away); const x = unit(cross([0, 1, 0], L)), y = cross(L, x), o = new Float32Array(16); o[0] = o[5] = 1 / half; o[10] = -2 / (f - n); o[14] = -(f + n) / (f - n); o[15] = 1;
@@ -301,5 +304,5 @@ function make(gl) {
   };
   return studio;
 }
-root.S88TapeStudio = { make, LIT, hangers, stand, RAILS, BAY };
+root.S88TapeStudio = { make, LIT, AROUND, hangers, stand, RAILS, BAY };
 })(window);

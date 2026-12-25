@@ -65,7 +65,7 @@ assert.equal(B.seedDifference(snap, { ...snap, genre: 'DUB' }), null);
 const b = structuredClone(a);
 b.tracks[b.band.members[3]].patterns.forEach(p => p.notes.forEach(x => { x.v = 50; }));
 assert.deepEqual(B.seedDifference(snap, B.seedProfile(b)), same);
-const noDrums = B.build(null, { genre: 'DHRUPAD', seed: 7 });
+const noDrums = B.build(null, { genre: 'NOCTURNE', seed: 7 });
 const quiet = B.seedDifference(B.seedProfile(noDrums), B.seedProfile(noDrums));
 assert.equal(quiet.drums.compared, 0);
 assert(quiet.harmony.compared && !quiet.harmony.changed);

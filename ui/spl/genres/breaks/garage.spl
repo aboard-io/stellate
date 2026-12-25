@@ -12,9 +12,9 @@ let genre = {
   },
   form: {
     plan: "song", bars: 8,
-    sections: [{role: "verse", name: "Drums", bars: 8, with: ["drums", "percussion"]}, {role: "verse", name: "Organ", bars: 16, with: ["drums", "percussion", "chords"]}, {role: "verse", name: "Voice", bars: 8, with: ["chords", "lead"]}, {role: "build", name: "Rise", bars: 4}, {role: "drop", name: "Bass", bars: 16, with: ["drums", "percussion", "bass", "voice"]}, {role: "chorus", name: "Bass and voice", bars: 16}, {role: "verse", name: "Breakdown", bars: 8, with: ["chords", "lead", "texture"]}, {role: "build", name: "Rise", bars: 4}, {role: "drop", name: "Bass", bars: 16, with: ["drums", "percussion", "bass", "chords", "voice"]}, {role: "verse", name: "Drums out", bars: 8, with: ["drums", "percussion"]}],
+    sections: [{role: "verse", name: "Drums", bars: 8, with: ["drums", "percussion"]}, {role: "verse", name: "Organ", bars: 16, with: ["drums", "percussion", "chords"]}, {role: "verse", name: "Voice", bars: 8, with: ["chords", "lead"]}, {role: "build", name: "Rise", bars: 4, riser: true}, {role: "drop", name: "Bass", bars: 16, with: ["drums", "percussion", "bass", "voice"]}, {role: "chorus", name: "Bass and voice", bars: 16}, {role: "verse", name: "Breakdown", bars: 8, with: ["chords", "lead", "texture"]}, {role: "build", name: "Rise", bars: 4, riser: true}, {role: "drop", name: "Bass", bars: 16, with: ["drums", "percussion", "bass", "chords", "voice"]}, {role: "verse", name: "Drums out", bars: 8, with: ["drums", "percussion"]}],
   },
-  timeline: {steps: none, follow: none},
+  timeline: {follow: none},
   dials: {
     melisma: 20, slides: 35, layers: none, dropouts: 10, octaves: none, claps: none,
     stomp: none, chops: 12, lilt: 15, pocket: none, space: 45, dirt: 25,
@@ -38,14 +38,14 @@ let genre = {
     moves: none, grows: none,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", level: 0, pan: 4, echo: 35,
-    effect: none,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", chop: "often", level: 0,
+    pan: 4, echo: 35, effect: none,
   },
   bassline: {style: "garage"},
   comping: {style: "house stab"},
   melody: {notes: [3, 7], repeats: 45},
   percussion: {
-    sound: "Hand drum kit, model", plays: "shaker", player: "SHAKER", level: -10,
+    sound: "Hand drum kit, model", plays: "shaker", player: "SHAKER", level: -8,
   },
   texture: {sound: "Chorus pad", plays: "held", player: "PAD", level: -12},
   voice: {sound: "Siren, sampled", plays: "held", player: "SIREN", level: -12},
@@ -84,5 +84,5 @@ let reading = {
   articles: ["UK garage", "Speed garage"],
   sure: "well",
   own: ["Tuff Jam, 187 Lockdown and Grant Nelson"],
-  cannot: ["A voice cannot be stretched or cut into syllables"],
+  cannot: ["A voice cannot be stretched: only its syllables are cut"],
 }

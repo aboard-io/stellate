@@ -20,7 +20,7 @@ let genre = {
     kick: [{at: 0, hard: true}, {at: 2, chance: 30}, {at: 7, chance: 50}, 10],
     open_hat: [{at: 6, chance: 30}],
     then: [{kick: [{at: 0, hard: true}, 3, 10, {at: 11, chance: 60}], snare: [{at: 4, hard: true}, {at: 12, hard: true}]}],
-    level: 0, effect: {type: "warm", amount: 30, mix: 60},
+    level: -3, effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
     sound: "Finger bass, model", level: 0, effect: {type: "warm", amount: 35, mix: 70},
@@ -40,7 +40,7 @@ let genre = {
   rhythm: {
     sound: "Muted guitar, sampled", plays: "funk", player: "SAMPLED GTR", level: -14,
   },
-  texture: {sound: "Dusty table", line: [[0, 1, 64]], player: "CRACKLE", level: -28},
+  texture: {sound: "Dusty table", line: [[0, 1, 64]], player: "CRACKLE", level: -18},
   voice: {
     sound: "Alto trio, sung", plays: "answers", player: "BACKGROUNDS", level: 0,
   },

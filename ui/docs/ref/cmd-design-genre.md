@@ -30,6 +30,7 @@ Table: Commands on this page
 | [`design.genre.drums`](#design-genre-drums) | Sets the whole bar of drums as text. |
 | [`design.genre.each`](#design-genre-each) | Sets how often the band makes a new choice between a theme and its variations. |
 | [`design.genre.feel`](#design-genre-feel) | Sets the swing that the whole band plays. |
+| [`design.genre.field`](#design-genre-field) | Sets any field that a genre's script can have, by its path. |
 | [`design.genre.flag`](#design-genre-flag) | Switches a habit of the band on or off. |
 | [`design.genre.fromSong`](#design-genre-fromsong) | Makes a genre from the open song: its tempo, its sections, its chords, its melodies and its beats. |
 | [`design.genre.hear`](#design-genre-hear) | Composes a song from the genre and plays it, or plays one section over and over. |
@@ -606,6 +607,30 @@ design.genre.feel swing=62 on=16
 The song does not change.
 
 See also: [`design.genre.num`](cmd-design-genre.md#design-genre-num).
+
+## design.genre.field
+
+```text
+design.genre.field path=TEXT value=ANY
+```
+
+Sets any field that a genre's script can have, by its path. With no value, the field goes back to its usual state.
+
+Table: Arguments of design.genre.field
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `path` | string | Yes |  |  | The field: the part of the script, a dot, and the name, such as "lead.chop", "bass.loop" or "chords.opens". |
+| `value` | any value | Yes |  |  | What to put there, as the script has it: a number, a text, or true and false. Leave it out to take the field away. |
+
+```spl alone
+design.genre.open name="HOUSE"
+design.genre.field path="lead.chop" value="often"
+```
+
+The song does not change.
+
+See also: [`design.genre.open`](cmd-design-genre.md#design-genre-open), [`design.genre.dial`](cmd-design-genre.md#design-genre-dial), [`design.genre.save`](cmd-design-genre.md#design-genre-save).
 
 ## design.genre.flag
 

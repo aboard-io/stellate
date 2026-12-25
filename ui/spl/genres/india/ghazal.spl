@@ -1,0 +1,81 @@
+# GHAZAL: a poem in couplets, sung sitting down. Each couplet is a thought of its own, and each comes back to the
+# same few words; a harmonium breathes between them and the tabla waits politely.
+let genre = {
+  name: "GHAZAL", group: "HINDUSTANI",
+  about: "Wait for the refrain. The second line of every couplet ends in it, and each time it means something else",
+  year: 1935, place: "Lucknow", tempo: [72, 88], meter: "3/4",
+  feel: {loose: true},
+  key: ["C", "C#", "D"], scale: "dorian", tune_scale: "dorian",
+  theory: {rhythm: "rhythm/north-india/dadra", step: 2},
+  harmony: {
+    voicing: "triads", follow: "degree", verse: [1, 1, 7, 1], chorus: [4, 7, 5, 1],
+    bridge: [4, 4, 7, 1],
+  },
+  form: {
+    energy: "wave", even: true,
+    sections: [{role: "verse", name: "Sarangi", bars: 4, with: ["bass", "chords", "counter"], lead: "counter", tempo: 88}, {role: "verse", name: "Matla", bars: 16, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "bridge", name: "Interlude", bars: 4, with: ["drums", "bass", "chords", "counter", "texture"], lead: "counter"}, {role: "bridge", name: "First couplet", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "verse", name: "Refrain", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "bridge", name: "Interlude", bars: 4, with: ["drums", "bass", "chords", "texture", "counter"], lead: "texture"}, {role: "chorus", name: "Second couplet", bars: 8, with: ["drums", "bass", "chords", "lead", "counter"], tempo: 104}, {role: "verse", name: "Refrain", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "Maqta", bars: 8, with: ["drums", "bass", "chords", "lead", "counter"]}, {role: "verse", name: "Refrain", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm"], tempo: [96, 72]}],
+  },
+  dials: {
+    graces: 14, turns: 12, melisma: 16, slides: 26, varies: 30, rubato: 15, swells: 18,
+    touch: 66,
+  },
+  drums: {cycle: true, kit: "World kit, model", level: 10, pan: 10, reverb: 14},
+  beat: {style: "cycle"},
+  bass: {sound: "Upright bass, model", player: "BASS", level: -4, reverb: 12},
+  chords: {
+    sound: "Harmonium, model", player: "HARMONIUM", plays: "chords", level: -6, pan: -16,
+    reverb: 16,
+  },
+  lead: {
+    sound: "Alto, sung", player: "SINGER", phrases: "pairs", sings: "RAGA", level: 5, pan: 0,
+    reverb: 28,
+  },
+  bassline: {style: "waltz"},
+  comping: {style: "slow pads"},
+  melody: {
+    style: "film song", by: "song", notes: [3, 6], rests: 30, range: [-2, 8], repeats: 25,
+    phrases: {aaba: 3, aaca: 1}, chorus: "higher",
+  },
+  rhythm: {
+    sound: "Nylon guitar, model", plays: "fingerpicked", player: "GUITAR", level: 6, pan: 20,
+  },
+  texture: {
+    sound: "Dulcimer, model", plays: "running", player: "SANTOOR", level: 2, pan: 24,
+  },
+  counter: {
+    sound: "Viola, model", plays: "answers", player: "SARANGI", level: 3, pan: -8,
+  },
+  style: {sound: "world", mix: "INDIAN", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "An Urdu poem in couplets that share a rhyme and a refrain",
+    "The refrain line comes back after every couplet",
+    "A light raga, with chords allowed",
+    "Harmonium, tabla, and one instrument that answers",
+    "The words before everything",
+  ],
+  tempo: [60, 100],
+  meter: ["3/4"],
+  scale: ["dorian"],
+  chords: "few",
+  has: ["harmonium", "alto", "viola", "dulcimer", "chords"],
+  lacks: ["kick", "electric", "brass", "synth"],
+  rhythm: "Dadra, six light beats, or keherwa, eight. The tabla opens out between couplets and is quiet under the words.",
+  melody: "The first couplet has the refrain tune twice; after it a new line climbs and the old one answers, AA, BA, CA.",
+  harmony: "Simple chords on the harmonium, under a mode.",
+  instruments: "Voice, harmonium, tabla, sarangi; guitar, santoor and strings on later records.",
+  form: "Matla, the couplets, and the maqta, where the poet puts his own name.",
+  production: "A drawing room, the voice very close.",
+  who: "Begum Akhtar, Mehdi Hassan, Ghulam Ali, Jagjit and Chitra Singh; poems by Mir, Ghalib, Faiz",
+  where: "Lucknow, Delhi, Lahore; everywhere Urdu is loved",
+  when: "The poem is from 7th-century Arabia by way of Persia; in India from the 12th century; on records from the 1930s",
+  from: ["Persian and Urdu poetry", "thumri and dadra"],
+  led_to: ["the ghazals of films", "pop ghazal of the 1980s"],
+  hear: ["Ranjish Hi Sahi, Mehdi Hassan", "Ae Mohabbat Tere Anjaam Pe Rona Aaya, Begum Akhtar"],
+  articles: ["Ghazal", "Begum Akhtar", "Mehdi Hassan"],
+  sure: "well",
+  own: ["The two songs", "Which raga: a plain dorian one"],
+  cannot: ["Words, and so rhyme and refrain: only the tune says them", "Sarangi: a viola"],
+}
