@@ -1,6 +1,6 @@
 {
  "about": "An insert is an effect in the path of one track, pad, group or loop. All of the sound goes through it, one insert after another. These commands add inserts, set them, and move them between tracks.",
- "intro": "A track, a drum pad, a group and a loop each have 3 places for inserts, `slot` 0, 1 and 2. The sound goes through them in that order.\n\nSay whose insert you mean in every command, even for the selected track:\n\n| Give | To act on |\n| --- | --- |\n| `t=2` | a track |\n| `t=0 pad=3` | one pad of a drum track |\n| `g=0` | a group |\n| `loss=0` | one of the 4 loops |\n\nGive the `slot` too, in every command but `insert.add`. There are 61 kinds of insert, and [the list of inserts](ref-inserts.md) shows what each one does and its settings.",
+ "intro": "A track, a drum pad, a group and a loop each have 3 places for inserts, `slot` 0, 1 and 2. The sound goes through them in that order.\n\nSay whose insert you mean in every command, even for the selected track:\n\n| Give | To act on |\n| --- | --- |\n| `t=2` | a track |\n| `t=0 pad=3` | one pad of a drum track |\n| `g=0` | a group |\n| `loss=0` | one of the 4 loops |\n\nFor `insert.` commands other than `insert.add`, give the `slot` too. The aquarium, weather and post office commands find their own insert. [The list of inserts](ref-inserts.md) shows what each one does and its settings.",
  "guide": [
   "effects-rack",
   "mixing",
@@ -399,6 +399,48 @@
    "see": [
     "weather.use",
     "weather.set"
+   ]
+  },
+  "aquarium.use": {
+   "about": "Adds AQUARIUM to a track or switches it on. A preset sets all the controls.",
+   "args": {
+    "t": "The track, counted from 0. Leave it out for the selected track.",
+    "preset": "Choose `shallows`, `cathedral`, `soda` or `feeding`. Leave it out to keep the settings or start a new tank in the shallows."
+   },
+   "needs": "a free place or an AQUARIUM on the track",
+   "changes": "the inserts on the track",
+   "example": "aquarium.use t=0 preset=\"feeding\"",
+   "see": [
+    "aquarium.set",
+    "aquarium.tap",
+    "inserts:AQUARIUM"
+   ]
+  },
+  "aquarium.set": {
+   "about": "Sets one control of the first aquarium that is on. If all are off, sets the first one.",
+   "args": {
+    "t": "The track, counted from 0. Leave it out for the selected track.",
+    "key": "Choose `sink`, `bubbles`, `hunger`, `water` or `mix`.",
+    "value": "A whole number from 0 to 100."
+   },
+   "needs": "an AQUARIUM on the track",
+   "changes": "the insert",
+   "example": "aquarium.use t=0\naquarium.set t=0 key=\"sink\" value=60",
+   "see": [
+    "aquarium.use",
+    "insert.param"
+   ]
+  },
+  "aquarium.tap": {
+   "about": "Rings the glass of the first aquarium that is on. The fish dive and the echoes bend down. A tap leaves the song unchanged.",
+   "args": {
+    "t": "The track, counted from 0. Leave it out for the selected track."
+   },
+   "needs": "a track with AQUARIUM switched on",
+   "example": "aquarium.use t=0\naquarium.tap t=0",
+   "see": [
+    "aquarium.use",
+    "aquarium.set"
    ]
   }
  }

@@ -1730,6 +1730,32 @@ std::string Studio::statusJson(bool withTape) const {
         for (int k = 0; k < 4; ++k) { if (k) o += ','; o += '['; num(s.lfoNow[t][k][0]); o += ','; num(s.lfoNow[t][k][1]); o += ']'; }
         o += ']';
     }
+    o += "],\"aquarium\":[";
+    for (int t = 0; t < nt; ++t) {
+        if (t) o += ',';
+        const auto& a = s.aquarium[t];
+        if (a.slot < 0) { o += "null"; continue; }
+        o += "{\"slot\":"; num(a.slot);
+        o += ",\"taps\":"; num(a.taps);
+        o += ",\"shut\":"; num(a.shut);
+        o += ",\"meals\":"; num(a.meals);
+        o += ",\"fish\":[";
+        for (int i = 0; i < a.count; ++i) {
+            if (i) o += ',';
+            const auto& f = a.fish[i];
+            o += "{\"x\":"; num(f.x);
+            o += ",\"depth\":"; num(f.depth);
+            o += ",\"side\":"; num(f.side);
+            o += ",\"size\":"; num(f.size);
+            o += ",\"belly\":"; num(f.belly);
+            o += ",\"rise\":"; num(f.rise);
+            o += ",\"airX\":"; num(f.airX);
+            o += ",\"airY\":"; num(f.airY);
+            o += ",\"pulse\":"; num(f.pulse);
+            o += '}';
+        }
+        o += "]}";
+    }
     o += "],\"weather\":[";
     for (int t = 0; t < nt; ++t) {
         if (t) o += ',';

@@ -204,6 +204,7 @@ Table: Space effects
 | `CLOUD` | TIME, FEEDBACK, DIFFUSE, MOD, MIX | No |
 | `POST OFFICE` | ROUND, SORTING, AGAIN, STAMP, WEAR, MISTAKES, SAW, RETURN, SNAIL, LAST ROUND, LOST, MIX | No |
 | `WEATHER` | Wind, Rain, Fog, Thunder, Distance, Drops, MIX | Yes |
+| `AQUARIUM` | Sink, Bubbles, Hunger, Water, MIX | Yes |
 | `DIFFUSER` | SIZE, DIFFUSE, RING, MIX | Yes |
 | `MID SIDE` | MID, SIDE, MIDCUT, SIDECUT, MIDTOP, SIDETOP, TURN | No |
 

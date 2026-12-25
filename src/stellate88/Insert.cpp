@@ -28,6 +28,12 @@ void InsertProc::prepare(double rate, bool withRing, bool lazyRing, bool lazyPac
     delete ringStore.exchange(nullptr);
     const bool want = withRing && (!lazyRing || ringAsked.load(std::memory_order_acquire));
     for (auto& r : ring) r.assign(want ? size_t(sr * 3) : 0, 0);
+    delete aqStore.exchange(nullptr);
+    if (withRing && (!lazyRing || aqAsked.load(std::memory_order_acquire))) {
+        if (!aquarium) aquarium.reset(new Aquarium());
+    } else {
+        aquarium.reset();
+    }
     dbl.init(size_t(sr * 0.08));
     // (the pack's programs: at once, or, lazy, at the new rate if a song has asked for them already)
     delete packStore.exchange(nullptr);
@@ -44,7 +50,10 @@ void InsertProc::prepare(double rate, bool withRing, bool lazyRing, bool lazyPac
 }
 
 void InsertProc::provisionRing(int t) {
-    if (!insertRinged(t) || !ringOk || !ringLazy || ringAsked.exchange(true, std::memory_order_acq_rel)) return;
+    if (!insertRinged(t) || !ringOk || !ringLazy) return;
+    if (t == INS_AQUARIUM && !aqAsked.exchange(true, std::memory_order_acq_rel))
+        delete aqStore.exchange(new Aquarium(), std::memory_order_acq_rel);
+    if (ringAsked.exchange(true, std::memory_order_acq_rel)) return;
     auto* r = new RingStore();
     for (auto& c : r->ch) c.assign(size_t(sr * 3), 0);
     delete ringStore.exchange(r, std::memory_order_acq_rel);
@@ -53,7 +62,7 @@ void InsertProc::provisionRing(int t) {
 // the pack's programs, for a lazy insert, the first time a song asks for one (or a doomed one, or AUTO-TALENT, or
 // SHOEBOX's swell): made, prepared and reset here, off the audio thread, and taken up by process()
 void InsertProc::provisionPack(int t) {
-    if (t == INS_WEATHER) return;
+    if (t == INS_WEATHER || t == INS_AQUARIUM) return;
     if (fxl::isLib(t)) { provisionLib(t); return; }
     if (!packLazy || t < INS_HARMONIZER || (insertSendFx(t) != FX_OFF && t != INS_SHOEBOX)) return;
     if (packAsked.exchange(true, std::memory_order_acq_rel)) return;
@@ -118,9 +127,18 @@ void InsertProc::provision(int t) {
 }
 
 void InsertProc::reset() {
+    if (type == INS_AQUARIUM) {
+        // Keep the tank in place across repeated resets. It tracks tape
+        // validity itself. A different program still gets its usual reset.
+        if (aquarium) *aquarium = {};
+        tapped = false;
+        wet = 0;
+        return;
+    }
     if (clean) return; // (its rings are half a megabyte: cleared once, not again in the callback)
     clean = true;
     weather = {};
+    if (aquarium) *aquarium = {};
     if (drone::Unit* k_ = droneU.load(std::memory_order_acquire)) k_->reset();
     type = INS_OFF;
     wet = 0;
@@ -211,6 +229,25 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         ringSpent = r; // (its vectors now the empty ones: freed with the insert. Only ever one: provisionRing asks once)
     }
     if (PackSet* q = packStore.exchange(nullptr, std::memory_order_acq_rel)) pks.reset(q); // (made for it; asked once, so none freed here)
+    if (Aquarium* a = aqStore.exchange(nullptr, std::memory_order_acq_rel)) aquarium.reset(a);
+    if (type == INS_AQUARIUM && s.type == INS_OFF && wet == 0) { type = INS_OFF; return; }
+    if (s.type == INS_AQUARIUM || (type == INS_AQUARIUM && s.type == INS_OFF)) {
+        if (!aquarium) { tapped = false; return; }
+        if (type != INS_AQUARIUM) {
+            *aquarium = {};
+            wet = 0;
+            lat = 0;
+            type = INS_AQUARIUM;
+        }
+        clean = false;
+        aquarium->process(s, clk, ctx, sr, L, R, n, ring[0].data(), ring[1].data(),
+                          int(ring[0].size()), wet, tapped);
+        tapped = false;
+        if (s.type == INS_OFF && wet == 0) { *aquarium = {}; wet = 0; type = INS_OFF; }
+        return;
+    }
+    tapped = false;
+    if (type == INS_AQUARIUM) type = INS_OFF;
     if (s.type != type) { // a new effect fades in from dry
         if (s.type != INS_OFF) { reset(); wet = 0; }
         type = s.type == INS_OFF && wet > 1e-4f ? type : s.type;

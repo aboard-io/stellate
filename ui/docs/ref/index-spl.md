@@ -72,6 +72,9 @@ This index lists every function, library function, command and block word of SPL
 - [anvil](lib-euro-units.md#anvil), The euro-units library
 - [any](functions.md#any), Built-in functions
 - [apply_lanes_pattern](lib-transform-lanes.md#apply-lanes-pattern), The transform-lanes library
+- [aquarium.set](cmd-insert.md#aquarium-set), Insert commands
+- [aquarium.tap](cmd-insert.md#aquarium-tap), Insert commands
+- [aquarium.use](cmd-insert.md#aquarium-use), Insert commands
 - [arp](lib-songs.md#arp), The songs library
 - [arrange](lib-room.md#arrange), The room library
 - [arrange.locate](cmd-arrange.md#arrange-locate), Arrangement commands

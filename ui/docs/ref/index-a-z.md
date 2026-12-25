@@ -138,6 +138,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Ant Farm](../studios.md#ant-farm), Studios and rooms
 - [Any value](../spl-tests.md#any-value), Tests
 - [Anywhere](ref-keys.md#anywhere), Keyboard shortcuts
+- [AQUARIUM](ref-inserts.md#aquarium), Insert effects
 - [arco](ref-articulations.md#arco), Articulations
 - [Arithmetic](../spl-expressions.md#arithmetic), Expressions
 - [ARP](ref-mangles.md#arp), Mangles
@@ -1144,6 +1145,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Tests in a script](../spl-stability.md#tests-in-a-script), Stability and versions
 - [Text](../spl.md#text), SPL, a tour
 - [Text that stands for music](../spl-lexical.md#text-that-stands-for-music), Lexical structure
+- [The aquarium](../studios.md#the-aquarium), Studios and rooms
 - [The bar](../studio-window.md#the-bar), The window
 - [The bar](ref-controls.md#the-bar), Controls
 - [The bench](../effects-rack.md#the-bench), The effects rack
