@@ -11,7 +11,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { refused } from './out-folder.mjs';
+import { refused, refusedFile, replace } from './out-folder.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const list = JSON.parse(fs.readFileSync(path.join(root, 'targets/targets.json'), 'utf8'));
@@ -30,7 +30,9 @@ if (!id) stop('name a target: ' + names);
 const target = Object.hasOwn(list.targets, id) ? list.targets[id] : stop('no target ' + id + '. There is: ' + names);
 const out = path.resolve(root, dir || target.out);
 // (the folder is emptied first. A build leaves OUT.json beside it, which says that it is ours to empty)
-const no = refused(root, out, () => { try { return JSON.parse(fs.readFileSync(out + '.json', 'utf8')).target === id; } catch { return false; } });
+const beside = out + '.json', notOurs = () => refusedFile(root, beside, t => { const was = JSON.parse(t); return was.target === id && !!was.files; });
+const other = notOurs(); if (other) stop(`will not write ${beside}: ${other}`);
+const no = refused(root, out, () => fs.existsSync(beside));
 if (no) stop(`will not build into ${out}: ${no}`);
 if (check && path.resolve(root, target.out) !== out) stop('--check opens the build in ' + target.out + ', so leave out --out');
 const missing = (target.needs || []).filter((/** @type {string} */ f) => !fs.existsSync(path.join(root, f)));
@@ -48,7 +50,8 @@ const walk = (/** @type {string} */ d) => { for (const e of fs.readdirSync(path.
 walk('');
 const own = fs.existsSync(path.join(root, '.git')), bytes = Object.values(files).reduce((n, f) => n + f.bytes, 0); // (a copy of a commit with no .git: the deploy says which)
 const what = { target: id, version: list.version, build: made.version || '', commit: process.env.S88_COMMIT || (own ? git('rev-parse', 'HEAD') : ''), changed: own ? !!git('status', '--porcelain', '--untracked-files=no') : false, bytes, files };
-fs.writeFileSync(out + '.json', JSON.stringify(what, null, 1) + '\n');
+const late = notOurs(); if (late) stop(`will not write ${beside}: ${late}`);
+replace(beside, JSON.stringify(what, null, 1) + '\n');
 console.log(`build: ${id} ${list.version}, ${Object.keys(files).length} files, ${(bytes / 1048576).toFixed(1)} MB, build ${what.build} -> ${path.relative(root, out).startsWith('..') ? out : path.relative(root, out)}`);
 
 if (check) for (const c of target.checks || []) {
