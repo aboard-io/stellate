@@ -35,8 +35,8 @@ const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: '
   .split('\0').filter(Boolean);
 const files = tracked.filter(f => TAKE.some(t => f.startsWith(t)) && !LEAVE.some(t => f.startsWith(t)));
 const made = new Map(files.map(f => [f, fs.readFileSync(path.join(ROOT, f))]));
-for (const f of ['README.md', '.gitignore']) {
-  made.set(f, fs.readFileSync(path.join(ROOT, 'tools/atlas/release', f.replace(/^\./, ''))));
+for (const [f, from] of [['README.md', 'readme.txt'], ['.gitignore', 'gitignore.txt']]) {
+  made.set(f, fs.readFileSync(path.join(ROOT, 'tools/atlas/release', from)));
 }
 const { devDependencies: dev = {}, dependencies: dep = {} } =
   JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
