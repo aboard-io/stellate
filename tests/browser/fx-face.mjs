@@ -51,7 +51,7 @@ try {
   ok('a number is typed, and a double click goes back');
 
   // a preset, and two versions side by side
-  await key(id(0) + '.preset').click(); await p.getByText('Four on the floor').click(); await rest(); assert.equal(await key(id(0) + '.preset').textContent(), 'Four on the floor'); assert.equal((await song(0)).p[3], 0);
+  await key(id(0) + '.preset').click(); await p.getByRole('menuitemradio', { name: 'Four on the floor' }).click(); await rest(); assert.equal(await key(id(0) + '.preset').textContent(), 'Four on the floor'); assert.equal((await song(0)).p[3], 0);
   const original = await song(0);
   await key(id(0) + '.preset').click(); await p.getByText('Compare two versions').click(); await rest();
   await key(id(0) + '.preset').click(); await p.getByText('Slow breath').click(); await rest();
@@ -74,7 +74,7 @@ try {
   ok('A and B keep separate presets, Mix and trigger, then one Undo');
 
   // something moves it
-  await key(id(0) + '.preset').click(); await p.getByText('Four on the floor').click(); await key(id(0) + '.p.0.menu').click(); await d.shot('move-this'); const src = p.locator('[role^=menuitem]').filter({ hasText: /^LFO 1|Wave 1/i }).first();
+  await key(id(0) + '.preset').click(); await p.getByRole('menuitemradio', { name: 'Four on the floor' }).click(); await key(id(0) + '.p.0.menu').click(); await d.shot('move-this'); const src = p.locator('[role^=menuitem]').filter({ hasText: /^LFO 1|Wave 1/i }).first();
   const label = (await src.textContent()).trim(); await src.click(); await rest(300); await d.shot('mover'); await p.keyboard.press('Escape'); await rest();
   assert.equal(await p.locator('.ff .ff-reach').count(), 1, 'its reach round the knob'); assert(await p.locator('.ff-pic .fs-ghost, .ff-pic .fs-reach').count() >= 1, 'and in the picture'); assert.equal(await p.locator('.ff-by button').first().textContent(), label); await tidy(p, 'moved'); await d.shot('moved');
   await p.locator('.ff-by button').first().click(); await p.getByText('Take it off').click(); await rest(); assert.equal(await p.locator('.ff .ff-reach').count(), 0); ok(label + ' moves the depth, is named there, and is taken off there');

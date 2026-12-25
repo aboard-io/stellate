@@ -59,8 +59,8 @@ const undo = async p => {
 async function listenAgain(p) {
   const openMenu = async () => {
     await p.locator('.room [data-k=sungmore]').click();
-    const listen = p.getByRole('menuitem', { name: /Listen again/ });
-    assert.match(await listen.textContent(), /replaces your edits/);
+    const listen = p.getByRole('menuitem', { name: /Find notes again/ });
+    assert.match(await listen.textContent(), /replaces edits/);
     await listen.click();
   };
   const asked = () => p.evaluate(() => window.ear.asked);

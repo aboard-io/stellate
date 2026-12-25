@@ -238,11 +238,11 @@ function view(o) {
   const { h } = root.S88Plain, nice = o.nice || (s => s), art = h('div', { class: 'fxp-art', 'aria-hidden': 'true' }), out = h('output'), dot = h('u', { role: 'slider', tabindex: 0, 'data-k': 'pic.' + o.id }), el = h('div', { class: 'fxp', style: { '--c': o.color || '#4d5358' } }, art, dot, out);
   let w = 0, ht = 0, g = null, drawn = null, t = null, text = '', nowAt = null, held = null;
   const named = q => { const s = nice(q.name); return s + ' ' + (q.list ? nice(String(q.list[Math.round(q.v)] ?? '')) : inUnits(t.u, q.def, q.v)); };
-  let visible = !root.IntersectionObserver;
+  let visible = true; // (until it is told that it is not: a new picture is never blank for a moment)
   const io = root.IntersectionObserver && new root.IntersectionObserver(entries => {
     visible = entries[entries.length - 1].isIntersecting;
     if (visible) show(); else me.key = '';
-  });
+  }, { rootMargin: '200px' }); // (drawn a little before it comes into view)
   const me = { el, key: '', seen: false, show, end() { io?.disconnect(); ro.disconnect(); views.delete(me); } };
   io?.observe(el);
   const ro = new ResizeObserver(() => { const a = el.clientWidth, b = el.clientHeight; if (a !== w || b !== ht) { w = a; ht = b; drawn = null; show(); } });
