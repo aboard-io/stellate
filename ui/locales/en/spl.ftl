@@ -965,6 +965,78 @@ lesson-views-the-key-s-chords = The key's chords
 lesson-views-your-chords = Your chords
 lesson-views-your-song = Your song
 
+## Lessons on words
+
+lesson-words-add = Add to my song
+lesson-words-added = It is in your song.
+lesson-words-beat = beat { $n }
+lesson-words-change = Change it
+lesson-words-chest = chest
+lesson-words-choices = Choices
+lesson-words-early = { $ms } ms early
+lesson-words-fewer = A note fewer
+lesson-words-head = head
+lesson-words-higher = Higher
+lesson-words-key = { $key } key
+lesson-words-late = { $ms } ms late
+lesson-words-later = Later
+lesson-words-line = { $name }, a line of syllables
+lesson-words-line-later = The line later
+lesson-words-line-sooner = The line sooner
+lesson-words-longer = Longer
+lesson-words-lower = Lower
+lesson-words-more = A note more
+# A sound with no word on it.
+lesson-words-note = a note
+lesson-words-note-of = note { $n } of { $all }
+lesson-words-on-time = On time
+lesson-words-shorter = Shorter
+lesson-words-sooner = Sooner
+lesson-words-strong = strong
+lesson-words-tap = Tap
+# How high a syllable is said: high, middle, low.
+lesson-words-tone-h = high
+lesson-words-tone-l = low
+lesson-words-tone-m = mid
+lesson-words-weight-1 = short
+lesson-words-weight-2 = long
+lesson-words-weight-3 = overlong
+lesson-words-word = Word
+
+## Lessons on writing music down
+
+lesson-writing-add-block = A block
+lesson-writing-add-dots = Dots
+lesson-writing-add-line = A line
+lesson-writing-ban = strong beat
+lesson-writing-block = a block
+lesson-writing-dots = dots
+lesson-writing-empty = an empty place
+lesson-writing-fret = fret { $fret }
+lesson-writing-goes-on = goes on
+lesson-writing-gong = gong
+lesson-writing-half = Half as long
+lesson-writing-heard = What is heard
+lesson-writing-heard-notes = What is heard: { $n } notes
+lesson-writing-high = high
+lesson-writing-higher = Higher
+lesson-writing-later = Later
+lesson-writing-line = a line
+lesson-writing-low = low
+lesson-writing-lower = Lower
+lesson-writing-minor = minor
+lesson-writing-octave-down = Octave down
+lesson-writing-octave-up = Octave up
+lesson-writing-page = { $name }, a page of signs
+lesson-writing-rub = Rub out
+lesson-writing-sooner = Sooner
+lesson-writing-string = string { $string }, fret { $fret }
+lesson-writing-string-down = String below
+lesson-writing-string-up = String above
+lesson-writing-tilt-down = End lower
+lesson-writing-tilt-up = End higher
+lesson-writing-twice = Twice as long
+
 ## Lesson decks
 
 # Moves the record a little ahead in time.
