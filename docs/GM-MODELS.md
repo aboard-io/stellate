@@ -292,6 +292,40 @@ Columns: **Net CPU %** and **Model CPU %** are 1-voice % of real time at 48 kHz 
 
 Covered by our own `Struck.cpp` fitted skins (18 of 47 GM notes): Acoustic/Electric Bass Drum (35, 36), Side Stick (37), Acoustic/Electric Snare (38, 40), Floor/Rack Toms (41, 43, 45, 47, 48, 50), Closed/Open Hi-Hat (42, 46), Crash (49, 57), Ride (51, 59), Tambourine (54), Cowbell (56), Hi/Low Bongo (60, 61), Mute/Open/Low Conga (62–64), Cabasa/Maracas/Shaker (69–70 via Shaker), Claves (75), Woodblock (76–77), Triangle (80–81). Missing dedicated fitted skins: Pedal Hi-Hat (44), Chinese/Splash Cymbal (52, 55), Ride Bell (53), Vibraslap (58), Timbales (65–66), Agogo (67–68), Whistle (71–72), Guiro (73–74), Cuica (78–79), Hand Clap (39 — covered by analog `Drums.cpp`).
 
+## Plucked strings: all fourteen on models (25 December 2026)
+
+The harpsichord, clav, dulcimer, sitar, shamisen, koto and the eight guitars and basses still on the network. How each model works is in
+[GUITAR.md](GUITAR.md) section 10 and [STRUCK.md](STRUCK.md). This section supersedes these programs' rows in the tables above and below.
+
+Lower is nearer. **Fit score** is the first round's measure (`tools/fit/audit.mjs`: `s88fit score-wav`) on held-out notes. **Lab** is
+the plucked lab's (`tools/pluck/lab.py` compare, mean dB in ear-wide bands and moments). CPU is one held note over an idle engine, on a busy machine.
+
+| # | Program | Preset | Held-out notes | Fit score, network / model | Lab, network / model | CPU, network / model |
+|---|---|---|---|---|---|---|
+| 6 | Harpsichord | `Harpsichord, model` | 36, five instruments | see below | | 1.8 / 1.1 % |
+| 7 | Clav | `Clav, model` | none | long spectrum 8.5 / 8.0 dB off | | 1.8 / 0.9 % |
+| 15 | Dulcimer | `Dulcimer, model` | 14 / 16 | 21.0 / 20.7 | 14.2 / 5.4 | 1.9 / 1.3 % |
+| 28 | Muted guitar | `Muted guitar, model` | 14 / 20 | 71.9 / 82.3 | 15.9 / 6.3 | 1.8 / 0.4 % |
+| 29 | Overdriven guitar | `Overdriven guitar, model` | none | long spectrum 6.5 / 3.5 dB off | | 1.7 / 2.7 % |
+| 30 | Distortion guitar | `Distortion guitar, model` | none | long spectrum 4.2 / 2.0 dB off | | 1.8 / 2.7 % |
+| 31 | Guitar harmonics | `Guitar harmonics, model` | 3 | 36.8 / 15.7 | 15.3 / 6.8 | 1.8 / 0.6 % |
+| 33 | Finger bass | `Finger bass, model` | 3 / 22 | 33.3 / 17.0 | 10.3 / 4.7 | 1.8 / 0.7 % |
+| 35 | Fretless bass | `Fretless bass, model` | 14 / 15 | 31.9 / 7.1 | 12.7 / 4.4 | 1.8 / 0.6 % |
+| 36 | Slap bass 1 | `Slap bass, model` | 11 | 30.8 / 12.8 | 14.4 / 6.9 | 1.8 / 0.6 % |
+| 37 | Slap bass 2 | `Popped bass, model` | 12 | 30.9 / 11.5 | 13.2 / 6.0 | 1.8 / 0.7 % |
+| 104 | Sitar | `Sitar, model` | 3 / 14 | 18.1 / 17.0 | 8.3 / 6.0 and 10.4 / 5.7 | 1.8 / 1.2 % |
+| 106 | Shamisen | `Shamisen, model` | none | not measured | | 1.8 / 0.7 % |
+| 107 | Koto | `Koto, model` | 8 | 24.7 / 15.1 | 14.3 / 4.9 | 2.0 / 1.5 % |
+
+- **Harpsichord.** The first round used four notes of one French harpsichord, and there the network still leads, 21.3 to 23.2. All five
+  recorded instruments were then measured, only on keys whose own recording the fit never had (four of the five it never had at all).
+  Network / model: the fitted one 21.6 / 15.9, English 36.9 / 33.7, Flemish 26.9 / 23.0, French 22.0 / 21.3, Italian 23.2 / 18.4.
+- **Muted guitar.** The two measures disagree. The first round's holds a note for 1.4 s and follows its pitch, and these notes are over in 0.4 s, so
+  both scores are far off its scale. The network plays a held note that does not die, which is not a muted string.
+- **Overdriven and distortion guitar** cost about 2.5 % for the amplifier once a track, whatever is played.
+- **Clav, overdriven, distortion and shamisen** have no single recorded notes to judge by, and wait for a person to hear them.
+- Two rails moved: the finger bass sounds up to key 108, and a harpsichord's loudness follows the velocity less than it did.
+
 ## The Plan: What Deserves a Model, in Order, by Family
 
 Every program falls into one of three buckets: **(1) Dedicated physical model** (wired directly into GM, sharing core parts across families), **(2) Ordinary synth patch** (VA/FM/wavetable/filter — faster, cleaner, and truer than either a physical model or a DDSP network), or **(3) Stay with the network** (complex one-shot/ambient acoustic textures where physical simulation costs more than it gains).
