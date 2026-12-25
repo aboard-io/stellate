@@ -185,10 +185,18 @@ void FxSlotProc::ensemble(const float* inL, const float* inR, float* outL, float
     }
 }
 
-// A slot asleep: its input and its output both under -140 dBFS (QUIET) for half a second, it is cleared and does no work,
+// A slot asleep: its input and its output both under -140 dBFS (QUIET) for half a second and the
+// time its lines can hold a sound unheard (holds: an echo of a bar is silent for a bar), it is cleared and does no work,
 // its output silence, until its input comes back (ENGINE-REVIEW change 7). Not bit-exact: a tail is cut off at -140 dB
 // (a hall's takes 20 s or more to reach zero), below a 24-bit converter's floor. sleepOn: tests compare it off.
 bool FxSlotProc::sleepOn = true;
+double FxSlotProc::holds() const {
+    switch (type) {
+    case FX_ECHO: case FX_PINGPONG: case FX_TAPE: return echo->holds();
+    case FX_REVERSE: return rvs->holds();
+    default: return 0; // (the rest are heard, or done, well inside the half second)
+    }
+}
 void FxSlotProc::process(const float* inL, const float* inR, float* outL, float* outR, int n) {
     constexpr float QUIET = 1e-7f;
     float in = 0;
@@ -204,7 +212,7 @@ void FxSlotProc::process(const float* inL, const float* inR, float* outL, float*
     float out = 0;
     for (int i = 0; i < n; ++i) out = std::max(out, std::max(std::fabs(outL[i]), std::fabs(outR[i])));
     quietN = in < QUIET && out < QUIET ? quietN + n : 0;
-    if (quietN >= sr * 0.5 && sleepOn && type != FX_OFF) { reset(); asleep = true; quietN = 0; }
+    if (type != FX_OFF && quietN >= sr * 0.5 + holds() && sleepOn) { reset(); asleep = true; quietN = 0; }
 }
 
 void FxSlotProc::run(const float* inL, const float* inR, float* outL, float* outR, int n) {

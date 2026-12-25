@@ -39,7 +39,7 @@ The echoes sync to 1/16, 1/8 T, 1/8, 1/8 DOT, 1/4 T, 1/4, 1/4 DOT, 1/2 or 1 BAR.
 
 The reverbs share one design: a pre-delay, four diffusers a side, then eight modulated delay lines mixed through a matrix. Each line has its own decay for the lows and the highs. WIDTH runs from half width to full; REVERSE's runs from 40%.
 
-A slot goes to sleep when its input and output have stayed under -140 dBFS for half a second. Its memory is cleared, so an old tail never comes back.
+A slot goes to sleep when its input and output have stayed under -140 dBFS for half a second, plus the time an echo or REVERSE can hold a sound before it is heard. An echo of a whole bar is therefore never lost. Its memory is cleared, so an old tail never comes back.
 
 Presets for a slot are in `ui/presets/fx.json`. Whole chains, with a sound, inserts and sends, are in `ui/presets/chains.json`. The commands are `fx.type`, `fx.param`, `fx.ret`, `fx.sync`, `fx.div` and `fx.init`.
 
