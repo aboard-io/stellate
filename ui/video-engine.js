@@ -1593,9 +1593,7 @@ function drawObject(g, obj, p, audio, nowMs, lyricsState) {
       if (samples && samples.length) {
         const si = Math.min(samples.length - 1, Math.floor(u * samples.length));
         y = -clamp(samples[si] || 0, -1, 1) * hh;
-      } else {
-        y = Math.sin(u * Math.PI * 6 + rt.timeSec * 4) * hh * 0.25 * (0.6 + 0.4 * Math.sin(rt.timeSec * 2 + u * 5));
-      }
+      } // (nothing heard, it lies flat)
       if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
     }
     g.stroke();
@@ -1615,7 +1613,7 @@ function drawObject(g, obj, p, audio, nowMs, lyricsState) {
     for (let i = 0; i < count; i++) {
       const v = (bins && bins.length)
         ? (bins[Math.min(bins.length - 1, Math.floor((i / count) * bins.length))] || 0) / 255
-        : (0.2 + 0.28 * Math.abs(Math.sin(rt.timeSec * 3.1 + i * 0.55)));
+        : 0; // (nothing heard, nothing stands)
       const h = Math.max(2, v * th);
       const bx = -tw * 0.5 + i * barW + 1;
       const by = th * 0.5 - h;

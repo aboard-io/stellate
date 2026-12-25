@@ -65,7 +65,7 @@ const params = (/** @type {any} */ s) => /** @type {[string, string, number][]} 
   ...CH.flatMap(c => {
     const d = 'dial' + (c + 1) + '.', rate = s.running && s.rates[c] > 0.005 ? s.rates[c] : 0, low = !rate ? 0.65 : c === 2 ? 0.08 : 0.22, scale = D.SCALES[s.scale] || D.SCALES.PENT, { x, y } = s.compass[c];
     return [
-      ['distributor.level' + (c + 1), 'amt', s.distLevel[c]], [d + 'turn', 'hz', rate], [d + 'on', 'amt', rate ? 1 : 0], [d + 'from', 'v', ((Math.atan2(y, x) / (2 * Math.PI)) + 1) % 1], [d + 'far', 'v', Math.min(1, Math.hypot(x, y))],
+      ['distributor.level' + (c + 1), 'amt', s.distLevel[c]], [d + 'speed', 'hz', rate], [d + 'on', 'amt', rate ? 1 : 0], [d + 'from', 'v', ((Math.atan2(y, x) / (2 * Math.PI)) + 1) % 1], [d + 'far', 'v', Math.min(1, Math.hypot(x, y))],
       [d + 'hit', 'amt', rate ? 1 - low : 0], [d + 'floor', 'v', low], ...range(4, q => [d + 'notes', 'v' + (q + 1), D.CHANNELS[c].baseOct + (s.rootMidi - 48 + scale[(q + c * 2) % scale.length]) / 12]),
       // (the third of the first channel is no sound but how far its pitch is shaken. The middle's voltage does not turn: it is worked out here)
       ...range(3, k => [c === 0 && k === 2 ? 'generators.shake' : 'mixer.m' + (c + 1) + (k + 1), 'amt', s.inputMute[c][k] ? 0 : s.mixer[c][k] * TRIM[c][k]]), ...range(5, k => ['distributor.pin' + (c + 1) + OUT[k].toUpperCase(), 'b', s.matrixBias[c][k]]),

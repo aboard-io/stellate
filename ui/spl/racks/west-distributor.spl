@@ -19,8 +19,11 @@ let dials = []
 for hz in [0.22, 0.16, 0.34, 0.11] as c
   let n = str(c + 1)
   let m = module(r, "DIAL " + n)
-  let turn = node(m, "turn", "RAMP", {}, {}, {hz: "RATE"})
-  set(turn, "hz", hz)
+  # (a ramp's own rate is in cycles of the note: this one is told its turns a second)
+  let speed = node(m, "speed", "HERTZ", {}, {}, {hz: "RATE"})
+  set(speed, "hz", hz)
+  let turn = node(m, "turn", "RAMP", {}, {}, {})
+  wire(speed, turn, 0)
   let on = node(m, "on", "GAIN", {}, {}, {amt: "TURNING"})
   wire(turn, on, 0)
   let start = node(m, "from", "NUMBER", {}, {}, {v: "FROM"})

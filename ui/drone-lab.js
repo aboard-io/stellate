@@ -492,26 +492,39 @@ function partials(p, r, pal) { // the strongest partials: the note each is neare
     g.fillStyle = pal.text; g.textAlign = 'left'; g.fillText(name.name, 8, y + row / 2); g.fillText(signed(name.cents), 38, y + row / 2); g.textAlign = 'right'; g.fillText(q.hz.toFixed(1), w - 4, y + row / 2); g.textAlign = 'left';
   });
 }
-function beating(p, r, pal, t) { // each pair of voices: how fast they beat, as the swell it makes
+// each pair of voices: how fast they beat, from the pitches the engine says they have (or are set to), and four seconds of the swell
+// that makes, from its loudest. It stands still: where in its swell a pair is, nobody says
+function beating(p, n, pal) {
   const f = fit(p.cvs); if (!f) return; const { g, w, h } = f; g.fillStyle = pal.bg; g.fillRect(0, 0, w, h);
   const s = st(), pairs = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]], row = h / 6; g.font = '700 11px ' + FONT; g.textBaseline = 'middle';
   pairs.forEach(([a, b], i) => {
-    const y = i * row + row / 2, on = [a, b].every(k => D.heard(s, s.voices[k]) && s.voices[k].level > 0), z = on && D.beats(D.pitch(s, s.voices[a]).hz, D.pitch(s, s.voices[b]).hz);
+    const y = i * row + row / 2, on = [a, b].every(k => D.heard(s, s.voices[k]) && s.voices[k].level > 0), hz = k => (n && n.hz && n.hz[k]) || D.pitch(s, s.voices[k]).hz, z = on && D.beats(hz(a), hz(b));
     g.fillStyle = COLORS[a]; g.fillRect(4, y - 5, 5, 10); g.fillStyle = COLORS[b]; g.fillRect(10, y - 5, 5, 10); g.fillStyle = z ? pal.text : pal.muted; g.fillText((a + 1) + '·' + (b + 1), 20, y); g.textAlign = 'right'; g.fillText(z ? msg('unit-hz', { value: root.S88Units.number(z.hz, { places: 2 }) }) : '—', w - 4, y); g.textAlign = 'left';
     const x0 = 46, x1 = w - 62; if (!z || x1 - x0 < 20) return;
-    g.fillStyle = COLORS[a]; g.globalAlpha = 0.75; g.beginPath(); g.moveTo(x0, y); for (const d of [1, -1]) for (let j = 0; j <= 60; ++j) { const u = d > 0 ? j / 60 : 1 - j / 60, e = Math.abs(Math.cos(Math.PI * z.hz * ((r ? t : 0) - (1 - u) * 4))); g.lineTo(x0 + u * (x1 - x0), y - d * e * row * 0.36); } g.fill(); g.globalAlpha = 1;
+    g.fillStyle = COLORS[a]; g.globalAlpha = 0.75; g.beginPath(); g.moveTo(x0, y); for (const d of [1, -1]) for (let j = 0; j <= 90; ++j) { const u = d > 0 ? j / 90 : 1 - j / 90, e = Math.abs(Math.cos(Math.PI * z.hz * u * 4)); g.lineTo(x0 + u * (x1 - x0), y - d * e * row * 0.36); } g.fill(); g.globalAlpha = 1;
   });
 }
 function pictures(parent) {
   const row = el(parent, 'div', 'dl-pics'), pic = (name, says) => { const b = el(row, 'figure', 'dl-pic'), cvs = el(b, 'canvas'); el(b, 'figcaption', '', name); cvs.setAttribute('role', 'img'); cvs.setAttribute('aria-label', says); return { cvs }; };
   lab.pics = { spec: pic('Spectrum', 'Spectrum: how loud each frequency is'), wave: pic('Waveform', 'Waveform'), roll: pic('Spectrogram', 'Spectrogram: the frequencies over the last seconds'), xy: pic('Stereo', 'Stereo picture, left against right'), part: pic('Partials', 'The strongest partials and the note each is nearest'), beat: pic('Beating', 'How fast each pair of voices beats') };
 }
-let last = 0, slow = 0, again = 0;
+let slow = 0, again = 0, hand = false; const pace = root.S88True.pace(() => lab.box);
+/** how strong each of the filter bank's thirteen bands is in what comes out: { at, now }. As a track's instrument, one measurement of the track */
+const heard = { at: 0, now: null, stop: null, t: -1 };
+function unhear() { if (heard.stop) heard.stop(); heard.stop = heard.now = null; heard.t = -1; }
+function bands() {
+  const t = root.performance.now(), r = lab.run, own = lab.hosted && lab.hosted.t;
+  if (r) { if (heard.t >= 0) unhear(); if (t - heard.at > 60) { heard.at = t; r.whole.getFloatFrequencyData(r.db); const step = r.ac.sampleRate / r.whole.fftSize; heard.now = D.bandLevels(r.db.length, i => r.db[i], i => i * step, 0.21); } return heard.now; }
+  if (own == null || typeof root.S88.watch !== 'function') { heard.now = null; return null; }
+  if (heard.t !== own && t - heard.at > 500) { unhear(); heard.at = t; try { heard.stop = root.S88.watch({ t: own }, 'spectrum', d => { heard.now = d.live ? D.bandLevels(96, i => d.out[i], i => 20 * Math.pow(1000, (i + 0.5) / 96)) : null; }, { hz: 15 }); heard.t = own; } catch { /* (eight are measured already: the throttles are drawn without their lines) */ } }
+  return heard.now;
+}
 function frame(t) {
   lab.raf = root.requestAnimationFrame(frame);
-  if (!lab.box || !lab.box.isConnected || t - last < 30) return; last = t; if (lab.hosted && !lab.tap) lab.tap = listen();
+  if (!lab.box || !lab.box.isConnected || !pace.due(t, hand || !seen())) return; if (lab.hosted && !lab.tap) lab.tap = listen();
+  if (lab.pics && heard.stop) unhear();
   const live = seen(), r = live || still(), p = lab.pics, S = lab.scope || (lab.scope = root.S88Scope.make(16384)), pal = S.getPalette(), due = t - slow >= 50, n = now();
-  if (live) {
+  if (live && p) {
     r.left.getFloatTimeDomainData(r.l); r.right.getFloatTimeDomainData(r.r); for (let i = 0; i < r.l.length; ++i) r.mono[i] = (r.l[i] + r.r[i]) / 2;
     if (due) { r.whole.getFloatFrequencyData(r.db); for (let i = 0; i < r.db.length; ++i) r.bins[i] = clamp((r.db[i] + 100) * 2.9, 0, 255); }
   }
@@ -521,7 +534,7 @@ function frame(t) {
     const data = { mono: r.mono, l: r.l, r: r.r, bins: r.bins, sampleRate: r.ac.sampleRate }, info = S.analyzeFrame(data, 120, { nowMs: t });
     S.render(p.wave.cvs, data, { mode: 'wave', info }); S.render(p.xy.cvs, data, { mode: 'xy', info });
     if (due) { slow = t; S.render(p.spec.cvs, data, { mode: 'spec', info }); scroll(p.roll, r, t); partials(p.part, r, pal); }
-    beating(p.beat, live, pal, t / 1000);
+    beating(p.beat, n, pal);
   } }
   if (n && t - (lab.kept || 0) > 90) { lab.kept = t; lab.past.push({ t, v: n.lfo.map(x => x[1]) }); while (lab.past.length && t - lab.past[0].t > 12000) lab.past.shift(); } else if (!n && lab.past.length) lab.past = [];
   if (lab.run && lab.run.bpm !== bpm()) P.push(); // (the song's tempo moved: what keeps time goes with it)
@@ -586,7 +599,7 @@ function pulses(parent) {
 const VIEW = 's88.drone-lab.view'; lab.view = (() => { try { return root.localStorage.getItem(VIEW) === 'machine' ? 'machine' : 'panel'; } catch (e) { return 'panel'; } })();
 function machine(wrap) {
   let on = null, key = '', at = 0; const shown = () => { const s = st(), x = progress(); if (!s.travel || x >= 1) return s; const t = root.performance.now(); if (!on || key !== s.travel.n || t - at > 90) { on = D.here(s, x); key = s.travel.n; at = t; } return on; };
-  const M = root.S88DroneMachine, plate = el(wrap, 'div', 'dl-plate'), paint = M.mount(plate, { st, now, push, run, shown, bpm, voice: () => {}, tell, progress, again: () => { push(); draw(); }, add: (tray, x, y, k) => { const a = el(plate, 'span', 'dl-here'); a.style.left = x + 'px'; a.style.top = y + 'px'; palette(a, tray, tray === 1 ? k : 0); } });
+  const M = root.S88DroneMachine, plate = el(wrap, 'div', 'dl-plate'), paint = M.mount(plate, { st, now, bands, push, run, shown, bpm, voice: () => {}, tell, progress, again: () => { push(); draw(); }, add: (tray, x, y, k) => { const a = el(plate, 'span', 'dl-here'); a.style.left = x + 'px'; a.style.top = y + 'px'; palette(a, tray, tray === 1 ? k : 0); } });
   lab.paint.push(() => paint(root.performance.now()));
 }
 function draw() {
@@ -618,13 +631,13 @@ function mount(container, host) {
   if (lab.page) lab.page.stop(); deaf(); const hosted = lab.hosted = (host && host.hosted) || null, kept = !hosted || hosted.t != null; // (a plug-in's page has no song: it is given the state)
   if (!kept) lab.state = D.state(hosted.state()); P.source = hosted ? st : null; P.other = () => lab.tap; P.changed = () => { if (P.say) { lab.say = P.say; P.say = ''; } head(); };
   lab.page = Store.page('drone', { t: () => (kept && hosted ? hosted.t : null), own: () => (kept ? null : { state: st(), changed: hosted.changed }), moved: s => { lab.state = s; P.push(); draw(); } }); if (kept) lab.state = lab.page.now();
-  lab.box = container; lab.host = host || null; container.classList.add('dl-box'); if (!container._dl) { container._dl = true; catches(container); } draw(); root.S88Icons.ready();
+  lab.box = container; lab.host = host || null; container.classList.add('dl-box'); if (!container._dl) { container._dl = true; catches(container); container.addEventListener('pointerdown', () => { hand = true; }, true); for (const e of ['pointerup', 'pointercancel']) root.addEventListener(e, () => { hand = false; }, true); } draw(); root.S88Icons.ready();
   const M = root.S88;
   if (!M.TABLE_ROM.some(x => x.name === 'VOWEL CUBE') && !lab.tables) lab.tables = M.loadTables().then(() => { if (lab.box === container && container.isConnected) draw(); }, () => { lab.tables = null; }); // (the waves the cubes show)
   if (!lab.raf) lab.raf = root.requestAnimationFrame(frame);
   if (!lab.timer) lab.timer = root.setInterval(() => { if (lab.box && !lab.box.isConnected && ++lab.gone > 2) unmount(); else if (lab.box && lab.box.isConnected) lab.gone = 0; }, 200); // (the page left without a word: silent)
 }
-function unmount() { if (lab.page) lab.page.stop(); lab.page = null; if (lab.pop) lab.pop.close(); if (lab.wire) lab.wire.remove(); lab.wire = null; lab.held = null; stop(); deaf(); P.source = P.changed = P.other = null; root.cancelAnimationFrame(lab.raf); root.clearInterval(lab.timer); lab.raf = lab.timer = 0; lab.box = lab.top = null; lab.say = ''; lab.full = false; lab.hosted = null; }
+function unmount() { unhear(); if (lab.page) lab.page.stop(); lab.page = null; if (lab.pop) lab.pop.close(); if (lab.wire) lab.wire.remove(); lab.wire = null; lab.held = null; stop(); deaf(); P.source = P.changed = P.other = null; root.cancelAnimationFrame(lab.raf); root.clearInterval(lab.timer); lab.raf = lab.timer = 0; lab.box = lab.top = null; lab.say = ''; lab.full = false; lab.hosted = null; }
 /** the state moved under a page that is given it (a plug-in's); one that is the song's hears of it by itself */
 function refresh() { const h = lab.hosted; if (!h || !lab.box || h.t != null) return; lab.state = D.state(h.state()); P.push(); draw(); }
 root.S88DroneLab = { mount, refresh, stop: unmount, runtime: lab };

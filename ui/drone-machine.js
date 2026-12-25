@@ -10,21 +10,25 @@
 //   Its wall is SPACE, the board in it the delay. One tube comes out: the thirteen throttles of the filter bank, the effects for all.
 //   What stands beside the wheels, the switchboard, the gauge and lever, the horn and the notebook, is in ui/drone-desk.js.
 // A solid part is where the sound is; dashed, where it is headed. The light is fixed: a wheel turns under its shading.
+// What moves is true (the engine's report, S88True). The sound in a tube is the voice's own wave, as high as the engine says it is and
+// slowed a hundred times (or twice that and twice again, until the quickest goes by slowly enough to be seen), all four alike, so two
+// that beat are seen to. The first wheel goes on by a tooth for each of its cycles so slowed, and turns the others. A throttle's line
+// is as high as its band is in what comes out. Nothing sounding, the lines lie flat; not playing, nothing turns.
 // What the hand can take is found by place (grasp), and each has a slider of its own for the keyboard (keys).
 // Defines window.S88DroneMachine {mount(parent, api), state}.
 'use strict';
 (function (root) {
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
-const D = root.S88DroneVoices, T = root.S88DroneTunings, E = root.S88Engrave, TAU = 2 * Math.PI, N = 96, { INK, WHITE } = E;
+const D = root.S88DroneVoices, T = root.S88DroneTunings, E = root.S88Engrave, TAU = 2 * Math.PI, N = 96, { INK, WHITE } = E, True = root.S88True;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), mix = (a, b, x) => a + (b - a) * x, ease = x => x * x * (3 - 2 * x), LONG = 600; // (the longest the weight here goes to; the panel's goes on to an hour)
-const calm = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
 /** what the plate remembers between two drawings of the page */
-const m = { api: null, box: null, cvs: null, was: 0, soft: new Map(), wheels: [0, 1, 2, 3].map(() => ({ wave: new Float32Array(N), ver: 0, theta: 0, x: 0, y: 0, r: 1 })), beat: 0, run: 0, drag: null, sel: 0, wide: null, still: null, keys: [], paths: new Map(), ghosts: [] };
+const m = { api: null, box: null, cvs: null, was: 0, soft: new Map(), wheels: [0, 1, 2, 3].map(() => ({ wave: new Float32Array(N), ver: 0, theta: 0, x: 0, y: 0, r: 1 })), beat: 0, run: 0, turned: 0, grit: [0, 0, 0, 0], phase: [0, 0, 0, 0], hz: [0, 0, 0, 0], high: [0, 0, 0, 0], loud: 0, bands: null, busy: false, calm: false, drawn: '', laid: false, drag: null, sel: 0, wide: null, still: null, keys: [], paths: new Map(), ghosts: [] };
 
 // ---------------------------------------------------------------- what moves slowly: v goes to where it is told, over `secs`
 function slow(id, to, dt, secs) {
   let q = m.soft.get(id); if (!q) m.soft.set(id, q = { v: to, d: 0 }); if (!(dt > 0)) return q.v;
-  const w = 6 / Math.max(0.12, secs), x = q.v - to, e = Math.exp(-w * dt), b = q.d + w * x; q.v = to + (x + b * dt) * e; q.d = (q.d - w * b * dt) * e; return q.v;
+  if (q.v === to && !q.d) return to; if (Math.abs(q.v - to) < 1e-4 * Math.max(1, Math.abs(to)) && Math.abs(q.d) < 1e-3 * Math.max(1, Math.abs(to))) { q.d = 0; return (q.v = to); }
+  m.busy = true; const w = 6 / Math.max(0.12, secs), x = q.v - to, e = Math.exp(-w * dt), b = q.d + w * x; q.v = to + (x + b * dt) * e; q.d = (q.d - w * b * dt) * e; return q.v;
 }
 let clock = 0, heavy = 0; const slowly = (id, to) => slow(id, to, clock, Math.max(0.2, heavy)), quick = (id, to) => slow(id, to, clock, 0.2);
 
@@ -110,22 +114,26 @@ function stations(L, s, four, wires) {
   const mine = s.inserts.filter(x => D.tray(x.id) === 2), on = []; let at = 'bank'; for (;;) { const n = mine.find(x => !on.includes(x) && wires.some(q => q.from === at && q.to === 'i' + x.id)); if (!n) break; on.push(n); at = 'i' + n.id; }
   lay([...on, ...mine.filter(x => !on.includes(x))], on, -1, L.lane[0] + 26, L.last[0] - 26, L.row, 1, 74); return all;
 }
-/** the sound as it is on a tube: the four waves together, each as long as its wheel is large */
-let t0 = 0; const together = (w, x) => { const at = ((x / (15 * Math.pow(w.R / 100, 1.3)) - t0) % 1 + 1) % 1 * N, i = at | 0; return mix(w.wave[i], w.wave[(i + 1) % N], at - i); };
+/** how high a line is drawn for a peak of P: nothing for nothing */
+const height = p => (p > 0.0005 ? clamp(Math.sqrt(p) * 0.95, 0, 1) : 0);
+/** how many times slower than it sounds the sound is shown, so that the quickest of HZ goes by at no more than 6 cycles a second */
+const slowed = hz => { let s = 100; while (Math.max(...hz) / s > 6) s *= 2; return s; };
+/** a voice's wave as it is on a tube, as long as its wheel is large, gone on by its own cycles */
+const together = (w, x, k) => { const at = ((x / (15 * Math.pow(w.R / 100, 1.3)) - m.phase[k]) % 1 + 1) % 1 * N, i = at | 0; return mix(w.wave[i], w.wave[(i + 1) % N], at - i); };
 /** a coupling where another effect goes in */
 const coupling = (g, [x, y], r) => { E.joint(g, x - r - 2, y, false, r); E.joint(g, x + r + 2, y, false, r); E.disc(g, x, y, r - 0.5, WHITE, 1.4); E.line(g, [[x - r * 0.48, y], [x + r * 0.48, y]], 1.7); E.line(g, [[x, y - r * 0.48], [x, y + r * 0.48]], 1.7); };
 function tubes(g, L, s, live) {
   const wires = D.wires(s), four = m.lanes = lanes(L, s, wires), list = m.stations = stations(L, s, four, wires), [xl, xr] = L.lane, [b0, b1] = L.bank, [rx, ry] = L.room, wide = L === WIDE, R = E.R, two = list.filter(q => q.k < 0 && q.on);
-  const loud = m.wheels.map((w, k) => w.on * Math.sqrt(s.voices[k].level / 100)), sum = Math.max(0.6, loud.reduce((a, q) => a + q, 0)), all = x => { let v = 0; for (let k = 0; k < 4; ++k) if (loud[k] > 0.02) v += loud[k] * together(m.wheels[k], x); return clamp(v / sum * 1.5, -1, 1); }, amp = live ? clamp(0.3 + Math.sqrt(live.out || 0) * 0.9, 0.3, 1) * m.run + 0.25 * (1 - m.run) : 0.25;
+  const loud = m.high, sum = Math.max(0.001, loud.reduce((a, q) => a + q, 0)), all = x => { let v = 0; for (let k = 0; k < 4; ++k) if (loud[k] > 0.001) v += loud[k] * together(m.wheels[k], x, k); return clamp(v / sum * 1.5, -1, 1); }, before = Math.max(...loud), after = m.loud;
   // what keeps to no tube of these goes behind them, in thin tube
   const main = new Set(['bank:' + (two[0] ? 'i' + two[0].x.id : 'out')]); two.forEach((q, i) => main.add('i' + q.x.id + ':' + (two[i + 1] ? 'i' + two[i + 1].x.id : 'out'))); for (const q of four) { let at = 'v' + (q.k + 1); for (const x of q.b.on) { main.add(at + ':i' + x.id); at = 'i' + x.id; } main.add(at + ':p' + (q.k + 1)); main.add('p' + (q.k + 1) + ':bank'); }
   const port = (id, out) => { const q = list.find(z => 'i' + z.x.id === id), k = +id[1] - 1; return q ? [q.cx + (out ? q.half - 5 : 5 - q.half), q.y - R - 2] : id[0] === 'v' ? [m.wheels[k].x, m.wheels[k].y] : id[0] === 'p' ? (out ? [rx + (wide ? 0 : -m.R * 0.6), ry + m.R * 0.8] : four[k].pts[2]) : id === 'bank' ? (out ? [xl + 60, b1] : [xl + 90, b0]) : id === 'out' ? [L.last[0], L.row] : null; };
   for (const w of wires) { if (w.amt < 1 || w.from === 'fb' || main.has(w.from + ':' + w.to)) continue; const a = port(w.from, true), b = port(w.to); if (!a || !b) continue; const mid = b[1] > a[1] ? b[1] - 34 : Math.min(a[1], b[1]) - 26; E.glass(g, E.bend([a, [a[0], mid], [b[0], mid], b], 9, 5), 1.8 + 2.6 * w.amt / 100); }
   // each wheel's own
-  const own = w => x => together(w, x);
+  const own = k => x => together(m.wheels[k], x, k);
   for (let k = 3; k >= 0; --k) { const q = four[k], w = m.wheels[k], to = m.drag && m.drag.h.line === k && m.drag.to; w.line = wide ? q.drop : q.drop.slice(0, 2);
-    if (q.amt > 0.97) { const P = E.bend([...q.drop, ...q.pts.slice(1)], 17); E.glass(g, P, THIN); E.sound(g, P, own(w), THIN * 0.66 * amp * w.on); }
-    else { const P = E.bend(q.pts, 17), r = 3 + 5 * q.amt; if (q.amt > 0.005) E.glass(g, E.bend(q.drop, 10), r); E.glass(g, P, THIN); E.joint(g, q.pts[0][0], q.y, false, THIN); if (q.amt > 0.005) E.sound(g, P, own(w), THIN * 0.66 * amp * w.on * q.amt); }
+    if (q.amt > 0.97) { const P = E.bend([...q.drop, ...q.pts.slice(1)], 17); E.glass(g, P, THIN); E.sound(g, P, own(k), THIN * 0.66 * loud[k]); }
+    else { const P = E.bend(q.pts, 17), r = 3 + 5 * q.amt; if (q.amt > 0.005) E.glass(g, E.bend(q.drop, 10), r); E.glass(g, P, THIN); E.joint(g, q.pts[0][0], q.y, false, THIN); if (q.amt > 0.005) E.sound(g, P, own(k), THIN * 0.66 * loud[k] * q.amt); }
     if (to) dashed(g, () => { g.moveTo(w.x, w.y + w.r); g.lineTo(...to); }); }
   // out of the room to the throttles, and on
   const first_ = E.bend(wide ? [[rx + m.R + 2, ry], [L.out, ry], [L.out, b0], [xl, b0]] : [[rx, ry + m.R + 2], [rx, b0]], 22), top = wide ? first_ : [[xl, b0], [xr, b0]], [, gauge, valve, horn] = L.last, second = E.bend(wide ? [[xr, b1], [xl, b1], [xl, L.row], [horn, L.row]] : [[xr, b1], [xl, b1], [xl, L.row], [xr, L.row], [xr, L.turn], [horn, L.turn]], 22);
@@ -135,17 +143,17 @@ function tubes(g, L, s, live) {
   for (let i = 0; i < n; ++i) { const x = xl + 20 + d * (i + 0.5), full = fat(i), q = slowly('bank' + i, s.bank[i] / 100), r = Math.max(0.5, full * q), my = (b0 + b1) / 2, top = b0 + R, bot = b1 - R, bore = k => `M${x + k * full} ${top - 2}V${top + 7}C${x + k * full} ${my - 13} ${x + k * r} ${my - 17} ${x + k * r} ${my}S${x + k * full} ${my + 13} ${x + k * full} ${bot - 7}V${bot + 2}`;
     E.box(g, x - full - 5, my - 22, 2 * full + 10, 44, WHITE, 1.3); g.save(); g.beginPath(); g.rect(x - full - 5, my - 22, 2 * full + 10, 44); g.clip(); E.rule(g, x - full - 5, my - 22, 2 * full + 10, 44, 2.8, 1); g.restore();
     const fill = new Path2D(`${bore(-1)}L${x + full} ${bot + 2}V${bot - 7}C${x + full} ${my + 13} ${x + r} ${my + 17} ${x + r} ${my}S${x + full} ${my - 13} ${x + full} ${top + 7}V${top - 2}Z`); g.fillStyle = WHITE; g.fill(fill); E.path(g, bore(-1), null, 1.4); E.path(g, bore(1), null, 2.4);
-    if (q > 0.03) { g.beginPath(); for (let y = top - 2; y < bot + 2; y += 1.2) { const v = Math.sin((y / (17 - i * 1.05) - t0 * (1 + i * 0.12)) * TAU) * r * 0.62 * amp; g[y > top - 2 ? 'lineTo' : 'moveTo'](x + v, y); } g.lineWidth = 1; g.strokeStyle = INK; g.stroke(); }
+    if (q > 0.03 && (!live || m.bands)) { const swing = live ? m.bands[i] : 0; g.beginPath(); for (let y = top - 2; y < bot + 2; y += 1.2) { const v = Math.sin(y / (17 - i * 1.05) * TAU) * r * 0.62 * swing; g[y > top - 2 ? 'lineTo' : 'moveTo'](x + v, y); } g.lineWidth = 1; g.strokeStyle = INK; g.stroke(); }
     const want = m.api.st().bank[i] / 100; if (Math.abs(want - q) > 0.015) ghost(() => dashed(g, () => { for (const k of [-1, 1]) { g.moveTo(x + k * full * want, my - 20); g.lineTo(x + k * full * want, my + 20); } })); }
   E.glass(g, second); for (let i = 0; i < n; ++i) { const x = xl + 20 + d * (i + 0.5), r = fat(i); g.fillStyle = WHITE; g.fillRect(x - r + 1, b0 + R - 2.5, 2 * r - 2, 5); g.fillRect(x - r + 1, b1 - R - 2.5, 2 * r - 2, 5); }
-  E.sound(g, first_, all, R * 0.66 * amp); if (!wide) E.sound(g, top, all, R * 0.66 * amp); E.sound(g, second, all, R * 0.66 * amp * clamp(0.35 + s.bank.reduce((a, v) => a + v, 0) / n / 80, 0.2, 1)); words(g, 'low', xl + 6, (b0 + b1) / 2, 14, 'right'); words(g, 'high', xr - 8, (b0 + b1) / 2, 14, 'left');
+  E.sound(g, first_, all, R * 0.66 * before); if (!wide) E.sound(g, top, all, R * 0.66 * before); E.sound(g, second, all, R * 0.66 * after); words(g, 'low', xl + 6, (b0 + b1) / 2, 14, 'right'); words(g, 'high', xr - 8, (b0 + b1) / 2, 14, 'left');
   E.joint(g, wide ? xl + 2 : xr, b0); E.joint(g, xr, b1);
   // the effects, each a length of its tube
-  for (const q of list) { const z = q.z, r = R * z, sound = q.k < 0 ? all : own(m.wheels[q.k]), c = { w: q.half / z, t: calm ? 0 : m.time * m.run, amp: amp * (q.k < 0 ? 1 : m.wheels[q.k].on), on: q.x.on }, held = m.drag && m.drag.h.part === q.x.id && m.drag.away, x = q.cx + (held ? held[0] : 0), y = q.y + (held ? held[1] : 0), fed = q.on || wires.some(w => w.to === 'i' + q.x.id && w.from !== w.to && w.amt > 0);
+  for (const q of list) { const z = q.z, r = R * z, sound = q.k < 0 ? all : own(q.k), c = { w: q.half / z, turn: m.turned, amp: live && live.insert ? height(live.insert[q.x.id - 1] || 0) : 0, on: q.x.on }, held = m.drag && m.drag.h.part === q.x.id && m.drag.away, x = q.cx + (held ? held[0] : 0), y = q.y + (held ? held[1] : 0), fed = q.on || wires.some(w => w.to === 'i' + q.x.id && w.from !== w.to && w.amt > 0);
     if (held) { g.fillStyle = WHITE; dashed(g, () => g.rect(q.cx - q.half, q.y - r - 8, 2 * q.half, 2 * r + 16)); } else { g.fillStyle = WHITE; g.fillRect(q.cx - q.half, q.y - r - 2, 2 * q.half, 2 * r + 4); }
     const make = () => { g.save(); g.translate(x, y); g.scale(z, z); E.draw(g, q.x.type, { ...c, val: v => sound(v + q.cx) }); E.joint(g, -c.w, 0); E.joint(g, c.w, 0); g.restore(); const name = q.x.type.toLowerCase(); words(g, name + (q.x.on ? '' : ', off') + (fed ? '' : ', loose'), x, y + (z < 1 ? 25 : 33), clamp(q.most * 0.42, 9.5, z < 1 ? 12.5 : 15)); }; if (held) ghost(make); else make();
     const cut = q.cut = [x + q.half + 3, y - r - 13 * z]; if (!held) { g.lineCap = 'round'; const a = z < 1 ? 3.2 : 4; E.line(g, [[cut[0] - a, cut[1] - a], [cut[0] + a, cut[1] + a]], 1.5); E.line(g, [[cut[0] + a, cut[1] - a], [cut[0] - a, cut[1] + a]], 1.5); g.lineCap = 'butt'; } if (Math.abs(q.goal - q.half) > 1) ghost(() => dashed(g, () => { for (const k of [-1, 1]) { g.moveTo(q.cx + k * q.goal, q.y - r - 9); g.lineTo(q.cx + k * q.goal, q.y + r + 9); } })); }
-  m.adds = [...four.map(q => q.add), [L.last[0], L.row]]; m.adds.forEach((p, i) => coupling(g, p, i < 4 ? THIN : 10)); m.end = { gauge, valve, horn, y: wide ? L.row : L.turn, way: wide ? 1 : -1, amp };
+  m.adds = [...four.map(q => q.add), [L.last[0], L.row]]; m.adds.forEach((p, i) => coupling(g, p, i < 4 ? THIN : 10)); m.end = { gauge, valve, horn, y: wide ? L.row : L.turn, way: wide ? 1 : -1 };
   const over = m.drag && m.drag.aim; if (over != null) ghost(() => dashed(g, () => (over < 0 ? g.rect(xl + 20, L.row - 24, L.last[0] - xl, 48) : g.rect(four[over].x0 - 8, four[over].y - 18, four[over].add[0] - four[over].x0 + 26, 36))));
 }
 /** whose tube a point is on: 0..3, -1 the one they share, null none */
@@ -167,7 +175,7 @@ function room(g, L, s, live) {
   if (Math.abs(m.far - far) > 1.5 || Math.abs(m.half - half) > 1.5) ghost(() => dashed(g, () => g.rect(x - m.half, y + m.far, 2 * m.half, 10)));
   if (Math.abs(m.wall - R) > 1) ghost(() => dashed(g, () => g.arc(x, y, m.wall, 0, TAU)));
   s.voices.forEach((v, k) => { m.wheels[k].end = null; if (!v.orbit || v.still) return; const p = new Path2D(); for (let i = 0; i <= 72; ++i) { const q = D.orbitAt(v, i / 72 * TAU); p[i ? 'lineTo' : 'moveTo'](x + q[0] * z, y - q[1] * z); } g.strokeStyle = INK; g.lineWidth = 0.9; g.stroke(p); const q = D.orbitAt(v, Math.PI), e = m.wheels[k].end = [x + q[0] * z, y - q[1] * z]; E.box(g, e[0] - 4.5, e[1] - 4.5, 9, 9, WHITE, 1.4); });
-  s.voices.forEach((v, k) => { const w = m.wheels[k], goal = w.goalAt = placed(st, k), real = live && live.place && live.place[k], p = w.at = v.orbit && real && (real[0] || real[1]) ? [x + real[0] * z, y - real[1] * z] : v.orbit ? goal : [slowly('px' + k, goal[0]), slowly('py' + k, goal[1])], r = w.big = 7 + slowly('level' + k, v.level) * 0.115, e = live ? clamp(Math.sqrt(live.node[k] || 0), 0, 1) * w.on : 0;
+  s.voices.forEach((v, k) => { const w = m.wheels[k], goal = w.goalAt = placed(st, k), real = live && live.place && live.place[k], p = w.at = v.orbit && real && (real[0] || real[1]) ? [x + real[0] * z, y - real[1] * z] : v.orbit ? goal : [slowly('px' + k, goal[0]), slowly('py' + k, goal[1])], r = w.big = 7 + slowly('level' + k, v.level) * 0.115, e = m.high[k];
     if (e > 0.03) for (let i = 1; i < 4; ++i) { g.beginPath(); g.arc(p[0], p[1], r + i * 4.5 * (0.6 + e * 0.6), 0, TAU); g.strokeStyle = INK; g.lineWidth = 1.5 * e * (1 - i * 0.24); g.stroke(); }
     if (w.on < 0.5) { E.disc(g, p[0], p[1], r, WHITE, 0); dashed(g, () => g.arc(p[0], p[1], r, 0, TAU)); } else E.ball(g, p[0], p[1], r); E.disc(g, p[0], p[1], Math.max(6, r * 0.52), WHITE, 0.9); words(g, String(k + 1), p[0], p[1] + 0.8, Math.max(10.5, r * 0.8), 'center', '');
     const out = Math.hypot(goal[0] - p[0], goal[1] - p[1]); if (out > 9 && (st.voices[k].still || !v.orbit)) ghost(() => dashed(g, () => { g.moveTo(goal[0] + r, goal[1]); g.arc(goal[0], goal[1], r, 0, TAU); g.moveTo(p[0] + (goal[0] - p[0]) * r / out, p[1] + (goal[1] - p[1]) * r / out); g.lineTo(goal[0] - (goal[0] - p[0]) * r / out, goal[1] - (goal[1] - p[1]) * r / out); })); });
@@ -197,8 +205,8 @@ function seismograph(g, L, s, live) {
   g.save(); g.lineJoin = 'round'; g.beginPath(); line(W.wave); g.strokeStyle = WHITE; g.lineWidth = 6; g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.3; g.stroke(); g.restore();
   const st = m.api.st().voices[k], goal = AXES.map(q => st[q]), key = st.cube + goal.map(q => q.toFixed(1)) + root.S88.TABLE_ROM.length; if (m.goalKey !== key) { m.goalKey = key; m.goalWave = shape(st.cube, goal); } if (m.goalWave.some((q, i) => Math.abs(q - W.wave[i]) > 0.14)) ghost(() => dashed(g, () => line(m.goalWave)));
   if (m.drag && m.drag.want) { const f = m.drag.want; g.save(); g.setLineDash([2, 3]); g.beginPath(); line(f); g.strokeStyle = INK; g.lineWidth = 1; g.stroke(); g.restore(); } // (what the hand asks for, whether or not there is such a wave)
-  // the pen, on its rail, going over the line as it sounds
-  const u = calm ? 0.25 : ((m.time * m.run * 0.16) % 1 + 1) % 1, at = u * N, i = at | 0, px = X(at), py = Y(mix(W.wave[i % N], W.wave[(i + 1) % N], at - i)); E.line(g, [[x0 - 5, y + 9], [x1 + 5, y + 9]], 3.4); E.line(g, [[px + 7, y + 9], [px + 7, py - 15]], 1.8); E.path(g, `M${px} ${py}L${px + 3} ${py - 15}H${px + 11}Z`, INK, 1); E.box(g, px - 3, y + 2, 20, 14); E.rule((g.save(), g.beginPath(), g.rect(px + 7, y + 2, 10, 14), g.clip(), g), px - 3, y + 2, 20, 14, 2.4, 1.1, 0); g.restore();
+  // the pen, on its rail, going over the line once for eight of its cycles in the tubes
+  const u = m.calm ? 0.25 : m.phase[k] / 8 % 1, at = u * N, i = at | 0, px = X(at), py = Y(mix(W.wave[i % N], W.wave[(i + 1) % N], at - i)); E.line(g, [[x0 - 5, y + 9], [x1 + 5, y + 9]], 3.4); E.line(g, [[px + 7, y + 9], [px + 7, py - 15]], 1.8); E.path(g, `M${px} ${py}L${px + 3} ${py - 15}H${px + 11}Z`, INK, 1); E.box(g, px - 3, y + 2, 20, 14); E.rule((g.save(), g.beginPath(), g.rect(px + 7, y + 2, 10, 14), g.clip(), g), px - 3, y + 2, 20, 14, 2.4, 1.1, 0); g.restore();
   // three weights on springs, one for each way the wave bends
   const live_ = live && live.cube && live.cube[k]; m.bend = AXES.map((a, j) => { const bx = x + 14 + j * 31, now = live_ ? live_[j] : quick('bend' + j, v[a] / 127), wy = q => y + 40 + q * 74, by = wy(now), P = []; for (let q = 0; q <= 60; ++q) P.push([bx + 5.5 * Math.sin(q / 60 * TAU * 8), y + 12 + (by - y - 20) * q / 60]); E.line(g, P, 1.4); E.shade(g, bx, by, 11, 4); E.ball(g, bx, by, 11); E.disc(g, bx, by, 6.6, WHITE, 0.9); words(g, a, bx, by - 0.5, 12.5); const to = wy(st[a] / 127); if (Math.abs(to - by) > 1.5) ghost(() => dashed(g, () => g.arc(bx, to, 11, 0, TAU))); return [bx, by, to]; }); E.line(g, [[x, y + 9], [x + 92, y + 9]], 3.4);
   // the papers there are, and the one on the drum
@@ -209,7 +217,7 @@ function seismograph(g, L, s, live) {
 
 // ---------------------------------------------------------------- the clock and the weight
 function pendulum(g, L, s) {
-  const [x, y, lo, hi] = L.pend, c = s.pulse, per = m.rate, len = m.len = mix(hi, lo, quick('len', c.div ? D.rateFor(clamp(per, 5, 300)) : c.rate) / 100), swing = quick('swing', c.swing), a = m.run * 0.2 * Math.min(1, 0.45 + len / hi) * Math.cos(Math.PI * m.beat), p = m.bob = [x + len * Math.sin(a), y + len * Math.cos(a)], nx = Math.cos(a), ny = -Math.sin(a);
+  const [x, y, lo, hi] = L.pend, c = s.pulse, per = m.rate, len = m.len = mix(hi, lo, quick('len', c.div ? D.rateFor(clamp(per, 5, 300)) : c.rate) / 100), swing = quick('swing', c.swing), a = m.calm ? 0 : m.run * 0.2 * Math.min(1, 0.45 + len / hi) * Math.cos(Math.PI * m.beat), p = m.bob = [x + len * Math.sin(a), y + len * Math.cos(a)], nx = Math.cos(a), ny = -Math.sin(a);
   E.line(g, [[x, y], p], 5.4); E.line(g, [[x, y], p], 2.8, WHITE); E.line(g, [[x + nx * 0.8, y + ny * 0.8], [p[0] + nx * 0.8, p[1] + ny * 0.8]], 0.9);
   E.box(g, x - 64, y - 3.5, 128, 7); E.line(g, [[x - 64, y + 1.6], [x + 64, y + 1.6]], 1.7); g.beginPath(); for (let i = 0; i <= 10; ++i) { g.moveTo(x + i * 5.4, y - 5); g.lineTo(x + i * 5.4, y - (i % 5 ? 9 : 13)); } g.strokeStyle = INK; g.lineWidth = 1; g.stroke();
   const q = x + swing * 0.54; m.rider = [q, y]; E.path(g, `M${q - 6} ${y - 7}H${q + 6}V${y + 6}L${q} ${y + 12}L${q - 6} ${y + 6}Z`, WHITE, 1.4); E.path(g, `M${q} ${y - 7}H${q + 6}V${y + 6}L${q} ${y + 12}Z`, INK, 0);
@@ -222,28 +230,34 @@ function weight(g, L, s) {
 
 // ---------------------------------------------------------------- one drawing
 let desk = null;
+/** nothing sounds, nothing is on its way and nothing was changed since the last picture, which stands */
+function unchanged(k, s, st) { const now = JSON.stringify([k, m.sel, root.S88.TABLE_ROM.length, m.api.bpm(), m.api.progress(), s === st ? 0 : s, st]), same = now === m.drawn; m.drawn = now; return same && m.laid && !m.busy && !m.drag && !m.wheels.some(w => w.move); }
 function draw(t) {
   const api = m.api, cvs = m.cvs; if (!cvs || !cvs.isConnected || !cvs.clientWidth) return; const wide = m.box.clientWidth >= 760, L = m.L = wide ? WIDE : TALL; if (m.wide !== wide) { m.wide = wide; cvs.style.aspectRatio = `${L.W} / ${L.H}`; m.soft.clear(); }
   const dpr = Math.min(2, root.devicePixelRatio || 1), k = cvs.clientWidth * dpr / L.W, W = Math.round(L.W * k), H = Math.round(L.H * k); if (cvs.width !== W || cvs.height !== H) { cvs.width = W; cvs.height = H; } m.scale = cvs.clientWidth / L.W;
-  const dt = clamp((t - m.was) / 1000, 0, 0.1), live = api.now(), s = api.shown(), st = api.st(), M = root.S88; m.was = t; clock = dt; heavy = live && !st.travel ? st.weight : 0; m.run += ((live ? 1 : 0) - m.run) * (1 - Math.exp(-dt / 0.6)); m.time = (m.time || 0) + dt; t0 = calm ? 0 : t0 + dt * m.run * 1.1; m.ghosts = []; m.hits = [];
+  m.calm = True.still(); const dt = clamp((t - m.was) / 1000, 0, m.calm ? 1 : 0.1), live = api.now(), s = api.shown(), st = api.st(), M = root.S88; m.was = t; clock = dt; heavy = live && !st.travel ? st.weight : 0; 
+  // (it comes up to speed and runs down again in a quarter of a second, and then it stands)
+  m.run = m.calm ? (live ? 1 : 0) : clamp(m.run + (live ? 1 : -1) * dt / 0.25, 0, 1); if (!live && !m.run && unchanged(k, s, st)) return; m.busy = m.run > 0 || !!m.drag; m.ghosts = []; m.hits = [];
+  if (live && live.hz) m.hz = live.hz; const each = slowed(m.hz), gone = m.calm ? 0 : dt * m.run, cycles = gone * m.hz[0] / each; for (let i = 0; i < 4; ++i) { m.phase[i] = (m.phase[i] + gone * (m.hz[i] || 0) / each) % 1024; m.high[i] = live ? height(live.node[i] || 0) : 0; if (m.high[i]) m.grit[i] += gone * 0.9; }
+  m.turned += gone * 1.6; m.loud = live ? height(live.out || 0) : 0; m.bands = live && api.bands ? api.bands() : null;
   if (live && live.turns) m.turns = live.turns; m.turns = m.turns || [0, 0, 0, 0];
   // the clock: the engine's, and between two of its reports our own
-  const c = s.pulse; m.rate = c.div ? api.bpm() / M._internal.LFO_DIV_BEATS[c.div] : D.ticks(quick('rate', c.rate)); if (live) { m.beat += m.rate / 60 * dt; const off = (live.tick || 0) - m.beat; m.beat += Math.abs(off) > 0.6 ? off : off * 0.12; }
-  const late = c.swing / 200, whole = Math.floor(m.beat), when = i => i + (i % 2 ? late : 0), i0 = m.beat < when(whole) ? whole - 1 : whole, step = i0 + ease(clamp(1 - (when(i0 + 1) - m.beat) / 0.42, 0, 1));
+  const c = s.pulse; m.rate = c.div ? api.bpm() / M._internal.LFO_DIV_BEATS[c.div] : D.ticks(quick('rate', c.rate)); if (live) { m.beat += m.rate / 60 * dt; const off = (live.tick || 0) - m.beat; m.beat += m.calm || Math.abs(off) > 0.6 ? off : off * 0.12; }
+  const late = c.swing / 200, whole = Math.floor(m.beat), when = i => i + (i % 2 ? late : 0), i0 = m.beat < when(whole) ? whole - 1 : whole, step = m.calm ? i0 : i0 + ease(clamp(1 - (when(i0 + 1) - m.beat) / 0.42, 0, 1));
   // the wheels: how large, where, and how far round
   const R = [], turn = [], bite = []; s.voices.forEach((v, i) => { const w = m.wheels[i]; R.push(SIZE(slowly('oct' + i, OCT(D.ratio(s, v)[1]) + v.fine / 1200))); turn.push(slow('turn' + i, s.arrange[i], dt, 0.4)); bite.push(i ? slowly('bite' + i, tieOf(s, i) / 100) : 0); w.on = slow('on' + i, D.heard(s, v) ? 1 : 0, dt, Math.max(0.5, heavy)); w.shut = quick('shut' + i, v.shut / 100); w.goal = SIZE(OCT(D.ratio(st, st.voices[i])[1]) + st.voices[i].fine / 1200);
     const at = (live && live.cube && live.cube[i]) || [v.x / 127, v.y / 127, v.z / 127], key = v.cube + at.map(q => q.toFixed(3)) + M.TABLE_ROM.length; if (w.key !== key) { w.key = key; w.want = shape(v.cube, at.map(q => q * 127)); w.move = true; }
     if (w.move) { let far = 0; const q = w.ver ? 1 - Math.exp(-dt / 0.16) : 1; for (let j = 0; j < N; ++j) { const x = w.want[j] - w.wave[j]; w.wave[j] += x * q; far = Math.max(far, Math.abs(x)); } w.ver++; w.move = far > 0.01; } });
   const P = train(R, turn, bite), [bx, by, bw, bh] = L.train, lo = [0, 1].map(q => Math.min(...P.map((p, i) => p[q] - R[i] - 9))), hi = [0, 1].map(q => Math.max(...P.map((p, i) => p[q] + R[i] + 9))), z = slow('fit', Math.min(1.25, bw / (hi[0] - lo[0]), bh / (hi[1] - lo[1] + 16)), dt, 0.5), ox = bx + bw / 2 - (lo[0] + hi[0]) / 2 * z, oy = by + bh / 2 - (lo[1] + hi[1]) / 2 * z; m.z = z;
-  const speed = calm ? 0 : 13 * m.run * dt; let before = null; m.wheels.forEach((w, i) => { w.x = ox + P[i][0] * z; w.y = oy + P[i][1] * z; w.R = R[i]; w.r = R[i] * z; w.high = 5.6 * z; w.teeth = Math.max(7, Math.round(TAU * R[i] / 17));
-    if (!before) w.theta = (w.theta + speed / R[i]) % TAU; else { const a = Math.atan2(w.y - before.y, w.x - before.x), u = before.teeth * (a - before.theta) / TAU; w.theta = (a + Math.PI - TAU * (0.5 - u) / w.teeth) % TAU; } before = w;
+  let before = null; m.wheels.forEach((w, i) => { w.x = ox + P[i][0] * z; w.y = oy + P[i][1] * z; w.R = R[i]; w.r = R[i] * z; w.high = 5.6 * z; w.teeth = Math.max(7, Math.round(TAU * R[i] / 17));
+    if (!before) w.theta = (w.theta + cycles / w.teeth * TAU) % TAU; else { const a = Math.atan2(w.y - before.y, w.x - before.x), u = before.teeth * (a - before.theta) / TAU; w.theta = (a + Math.PI - TAU * (0.5 - u) / w.teeth) % TAU; } before = w;
     const thin = clamp(w.r * 0.1, 6, 11); w.inner = w.r - w.high - thin; w.hole = clamp(w.r * 0.052, 3, 6.5); w.ring = w.inner - w.hole - 6; w.band = w.ring - w.hole - 4; w.hub = clamp(w.r * 0.17, 10, 18); const v = s.voices[i], n = v.holes, d = -(v.shut > 0.5 || w.shut > 0.02 ? step : 0) / n * TAU; w.disc = d; });
   const size = v => 104 + v * (L.room[2] - 104) / 100; m.R = size(slowly('space', s.space)); m.wall = size(st.space);
   const g = cvs.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(sheet(L, k), 0, 0, W, H); g.setTransform(k, 0, 0, k, 0, 0);
   tubes(g, L, s, live); m.wheels.forEach((_, i) => wheel(g, i, s)); m.wheels.forEach((_, i) => damper(g, i, s, live)); seismograph(g, L, s, live); room(g, L, s, live); pendulum(g, L, s); weight(g, L, st); desk.draw(g, L, s, live, st);
   const want = (st.oct - 1) * 12 + st.root, n = slow('note', want, dt, live ? st.glide : 0), p = spiral(L, clamp(n, 0, 47)); E.ball(g, p[0], p[1], 7); if (Math.abs(want - n) > 0.3) { const q = spiral(L, clamp(want, 0, 47)); ghost(() => dashed(g, () => g.arc(q[0], q[1], 7.5, 0, TAU))); } words(g, D.NOTES[st.root] + st.oct, L.note[0], L.note[1] + 1, 18, 'center', '');
   for (const f of m.ghosts) f();
-  if (t - (m.told || 0) > 200) { m.told = t; for (const q of m.keys) q.lay(); }
+  m.laid = false; if (t - (m.told || 0) > 200) { m.told = t; m.laid = true; for (const q of m.keys) q.lay(); }
 }
 
 // ---------------------------------------------------------------- the hand. grasp: what is under it, as { say, cur, id?, move?, tap?, up? }
@@ -325,7 +339,7 @@ function keys(over) {
 }
 /** api: { st(), shown() (on its way, during a move), now() (what the engine says), push() (its copy was changed), run(act, args) (one command), bpm(), voice(k) (its card), add(tray, x, y, k: whose), tell(text), progress() (0..1 of a move), again() (push, and the page drawn over) } */
 function mount(parent, api) {
-  m.api = api; m.drag = null; desk = desk || root.S88DroneDesk(m, { slowly, quick, ghost, dashed, words, set, read, wait, train, SIZE }); if (!m.box) { const box = m.box = document.createElement('div'); box.className = 'dm'; const cvs = m.cvs = document.createElement('canvas'); cvs.className = 'dm-plate'; cvs.setAttribute('role', 'img'); cvs.setAttribute('aria-label', msg('drone-machine-the-drone-as-a-machine')); const over = document.createElement('div'); over.className = 'dm-keys'; const said = m.said = document.createElement('p'); said.className = 'dm-say'; said.setAttribute('role', 'status'); said.textContent = REST; const frame = document.createElement('div'); frame.className = 'dm-frame'; frame.append(cvs, over); box.append(said, frame); keys(over); hands(cvs); }
+  m.api = api; m.drag = null; m.drawn = ''; desk = desk || root.S88DroneDesk(m, { slowly, quick, ghost, dashed, words, set, read, wait, train, SIZE }); if (!m.box) { const box = m.box = document.createElement('div'); box.className = 'dm'; const cvs = m.cvs = document.createElement('canvas'); cvs.className = 'dm-plate'; cvs.setAttribute('role', 'img'); cvs.setAttribute('aria-label', msg('drone-machine-the-drone-as-a-machine')); const over = document.createElement('div'); over.className = 'dm-keys'; const said = m.said = document.createElement('p'); said.className = 'dm-say'; said.setAttribute('role', 'status'); said.textContent = REST; const frame = document.createElement('div'); frame.className = 'dm-frame'; frame.append(cvs, over); box.append(said, frame); keys(over); hands(cvs); }
   parent.append(m.box); return draw;
 }
 root.S88DroneMachine = { mount, state: m };

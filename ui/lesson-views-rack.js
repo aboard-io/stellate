@@ -143,20 +143,22 @@ root.S88LessonRoom.views.rack = (/** @type {any} */ c) => {
   page.addEventListener('focusin', (/** @type {FocusEvent} */ ev) => { const b = /** @type {any} */ (ev.target).closest('[data-rk-jack]'); if (b && hand) loose(middle(b)); });
 
   // ---- its lamps, by what the patch does in the note that sounds (ui/kit/rack-signals.js); the Studio's own follow its song
-  /** @type {any} */ let lit = { note: 0 };
+  // (on the sound's own clock, and dark when none of its voices sounds: ui/kit/true-lamps.js)
+  /** @type {any} */ let lit = { note: 0 }; const T = root.S88True.of(w), pace = root.S88True.pace(() => view);
   function lamps() {
     const live1 = now ? now.lamps.filter((/** @type {any} */ l) => l.at && !l.blind) : []; if (!live1.length || !view.offsetParent) return;
-    const t = performance.now() / 1000, held = (M.status && M.status.heldNotes && M.status.heldNotes[U.room.track]) || [], note = A.playing() ? held[held.length - 1] || 0 : 0, step = A.playStep(U.room.track) || 0;
+    const t = T.clock(), sounds = T.sounds(U.room.track), held = (M.status && M.status.heldNotes && M.status.heldNotes[U.room.track]) || [], note = A.playing() ? held[held.length - 1] || 0 : 0, step = A.playStep(U.room.track) || 0;
     if (note && (note !== lit.note || lit.off || step < lit.step)) lit = { note, t0: t, off: 0, read: null, graph: null }; else if (!note && lit.note && !lit.off) lit.off = t;
     lit.step = step; if (!lit.note) return;
     if (lit.graph !== graph) Object.assign(lit, { graph, read: root.S88RackSignals.reader(graph, live1.map((/** @type {any} */ l) => l.at), { note: lit.note }) });
-    const dark = lit.off && t - lit.off > 2, v = lit.read.to(t - lit.t0, lit.off ? 0 : 1);
+    const dark = sounds === false; if (!dark && !pace.due(performance.now())) return;
+    const v = lit.read.to(t - lit.t0, lit.off ? 0 : 1);
     live1.forEach((/** @type {any} */ l, /** @type {number} */ i) => {
       const el = box.querySelector(`[data-rkf="${CSS.escape(l.id)}"]`); if (!el) return;
       const x = dark || Number.isNaN(v[i]) ? 0 : l.kind === 'level' || l.kind === 'open' ? Math.min(1, Math.abs(v[i])) : (l.kind === 'pulse' ? lit.read.top[i] : v[i]) > 0.5 ? 1 : 0;
       live(el, String(Math.round(x * 12)), () => { el.style.setProperty('--v', String(x)); el.classList.toggle('is-lit', x > 0.06); const col = el.closest('.rkf-col'); if (col) col.classList.toggle('is-now', x > 0.06); });
     });
-    if (dark) lit = { note: 0 };
+    if (dark && lit.off) lit = { note: 0 };
   }
 
   // ======================================================================= the lesson's own knobs, large

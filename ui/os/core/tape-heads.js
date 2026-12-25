@@ -103,11 +103,11 @@ const nod = a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Arr
 const spin = a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, 0, s, 0, 0, 1, 0, 0, -s, 0, c, 0, 0, 0, 0, 1]); };
 const BRASS = [0.62, 0.44, 0.17], COPPER = [0.72, 0.30, 0.13], RUST = [[0.20, 0.075, 0.026], [0.27, 0.11, 0.04], [0.15, 0.055, 0.02]], INK = [0.004, 0.003, 0.003];
 const LUMPS = (() => { const r = chance(5); return Array.from({ length: 26 }, (_, k) => ({ side: k & 1 ? 1 : -1, y: (k + 0.5) / 26 * 5.4 - 2.7 + (r() - 0.5) * 0.3, x: 0.42 + r() * 0.4, s: 0.45 + r() * 0.75, w: k % 3, t: r() })); })();
-/** how bright an oscillator's valve is: `secs` makes an unsteady one flicker when the engine does not say */
-const valveOf = (s, now) => (now.valve ?? 1 - s.unsteady * clamp(0.5 + 0.5 * Math.sin(now.secs * 2.3) * Math.sin(now.secs * 1.7 + 1) + 0.35 * Math.sin(now.secs * 9.1), 0, 1));
+/** how bright an oscillator's valve is: the engine says how an unsteady one flickers, and where it does not it stands half way */
+const valveOf = (s, now) => (now.valve ?? 1 - s.unsteady * 0.5);
 function solids(head, now, frame) {
   const s = { ...GOOD, ...(head.set || {}) }, on = head.kind !== 'OFF', writes = head.kind === 'RECORD' || head.kind === 'ERASE', q = { light: [1, 0.66, 0.28], lamp: 0, caked: [0, 0], off: 0, secs: 0, floor: 5.3, ...now }, out = [], dim = on ? 1 : 0.55;
-  const deep = 0.72 * s.worn, off = s.loose > 0 ? clamp(q.off, 0, 1) : 0, wag = s.loose * (0.05 + 0.05 * off * Math.sin(q.secs * 41)), lean = clamp(s.tilt, -2, 2) * 8 * Math.PI / 180 + wag * 0.6;
+  const deep = 0.72 * s.worn, off = s.loose > 0 ? clamp(q.off, 0, 1) : 0, wag = s.loose * (0.05 + 0.05 * off), lean = clamp(s.tilt, -2, 2) * 8 * Math.PI / 180 + wag * 0.6;
   // (worn, it comes forward by the depth of its groove, so the tape lies in it)
   const b = mul(frame, mul(put(0, 0, deep - off * 0.35), roll(lean))), at = (n, m, mat, col, glow = 0) => out.push([n, mul(b, m), mat, col, glow]), grey = v => [v * dim, v * dim, v * 1.1 * dim];
   at('can', put(0, 0, 0), 3, grey(0.062)); at('lid', put(0, 3.31, 0), 1, [1, 1, 1]);
@@ -120,7 +120,7 @@ function solids(head, now, frame) {
   }
   // it stands on a plate by two screws; one of them can come out
   out.push(['plate', mul(frame, put(0, -3.55, deep)), 1, [1, 1, 1], 0], ['foot', mul(frame, put(0, -q.floor, -0.9)), 1, [1, 1, 1], 0]);
-  for (const e of [-1, 1]) { const up = e > 0 ? s.loose : 0, m = mul(b, mul(put(e * 1.28, 3.4 + up * 0.85, -1.75), mul(nod(up * (0.28 + 0.08 * off * Math.sin(q.secs * 53))), spin(e * 0.7 + up * 9 + s.tilt * 3)))); out.push(['screw', m, 3, BRASS.map(v => v * dim), 0], ['slot', mul(m, put(0, 0.25, 0)), 8, INK, 1]); }
+  for (const e of [-1, 1]) { const up = e > 0 ? s.loose : 0, m = mul(b, mul(put(e * 1.28, 3.4 + up * 0.85, -1.75), mul(nod(up * (0.28 + 0.08 * off)), spin(e * 0.7 + up * 9 + s.tilt * 3)))); out.push(['screw', m, 3, BRASS.map(v => v * dim), 0], ['slot', mul(m, put(0, 0.25, 0)), 8, INK, 1]); }
   // oxide where the tape comes on and goes off, more on the side it runs to; crumbs on the lid's edge
   const cake = [0, 1].map(c => clamp(s.dirt * (c ? 0.85 : 1) + (q.caked[c] || 0) / 24, 0, 1.4));
   for (const l of LUMPS) { const c = cake[l.y > 0 ? 0 : 1], g = clamp(c * 1.5 - l.t * 0.55, 0, 1.3) * l.s; if (g > 0.03) at('lump' + l.w, put(l.side * l.x, l.y, FACE - deep - 0.13 - l.x * 0.32, 0.20 + 0.22 * g, 0.12 + 0.3 * g, 0.06 + 0.24 * g), 3, RUST[l.w]); }

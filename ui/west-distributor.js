@@ -50,10 +50,10 @@ function pushNativeState() {
 /** a command of its sound: { play, note, strike, stop }; false where there is none to run */
 const commanded = () => !isNative() && !!(root.S88C && root.S88C.get('west.play') && root.S88 && root.S88.song);
 const turning = ch => runtime.state.running && (runtime.state.rates[ch] || 0) > 0.005;
-/** the lab's state as it is now, in the page's copy: a dial that is turning stays where it has come to, and the power as it is */
+/** the lab's state as it is now, in the page's copy: a dial of the page's own sound that is turning stays where it has come to, and the power as it is */
 function take(s) {
   const st = runtime.state, was = st && st.compass; if (!st) { runtime.state = { ...s, power: false }; return; }
-  const pins = st.preset !== s.preset, leads = JSON.stringify(st.leads) !== JSON.stringify(s.leads); Object.assign(st, s, { power: st.power }); st.compass = s.compass.map((c, ch) => (turning(ch) && was ? was[ch] : { ...c }));
+  const pins = st.preset !== s.preset, leads = JSON.stringify(st.leads) !== JSON.stringify(s.leads); Object.assign(st, s, { power: st.power }); st.compass = s.compass.map((c, ch) => (!commanded() && turning(ch) && was ? was[ch] : { ...c }));
   if (leads) redrawLeads(); if (runtime.box && runtime.dom) { const sc = runtime.box.querySelector('[data-wd-scale]'); if (sc) sc.value = st.scale; const pre = runtime.box.querySelector('[data-wd-presets]'); if (pre) pre.value = st.preset; paintFrame(); }
 }
 /** one act by its name (lab-west.js) */
@@ -82,6 +82,13 @@ const runtime = {
   host: null,
   raf: 0,
   lastTs: 0,
+  pace: null, // when to draw, the needle, and the one measurement it follows (ui/kit/true-lamps.js)
+  needle: null,
+  level: null,
+  struck: '', // the note the dials are going round in, and how far it has been followed
+  at: 0,
+  told: null, // what the plug-in's engine last said
+  asked: false,
   selectedSrc: null, // { fromCh, fromOut } while repatching a control lead
   dom: null,
   statusMsg: 'Press Power to hear it.',
@@ -626,18 +633,18 @@ function paintFrame() {
   // Mixer knobs & input dots
   for (let ch = 0; ch < 4; ch++) {
     const col = D.CHANNELS[ch].color;
-    const lv = rt.chLevel[ch];
+    const lv = rt.chLevel[ch], sounding = st.power && rt.lpg[ch] > 0;
     for (let k = 0; k < 3; k++) {
       updateKnobVisual(`mix:${ch}:${k}`, MIX_COLS_X[ch], MIX_ROWS_Y[k], 17, st.mixer[ch][k], col, st.power ? lv * st.mixer[ch][k] : 0);
       const md = d.mjdots[ch][k];
-      if (md) md.style.opacity = st.power ? f1(0.15 + st.mixer[ch][k] * 0.85) : '0';
+      if (md) md.style.opacity = sounding ? f1(0.15 + st.mixer[ch][k] * 0.85) : '0';
     }
     // Distributor channel knob + jumper cable glow
     updateKnobVisual(`dist:${ch}`, DIST_KNOB_X, DIST_ROWS_Y[ch], 13.5, st.distLevel[ch], col, st.power ? lv * 0.95 : 0);
     const jg = d.jumpers[ch];
     const jf = d.jflows[ch];
     if (jg) {
-      jg.style.strokeOpacity = st.power ? f1(0.16 + lv * 0.82) : '0';
+      jg.style.strokeOpacity = sounding ? f1(0.16 + lv * 0.82) : '0';
       jg.style.strokeWidth = f1(1.8 + lv * 3.8);
     }
     if (jf) {
@@ -646,11 +653,11 @@ function paintFrame() {
     // Compass puck, trail & glowing active quadrants
     const cx = VS_BAY_CX[ch];
     const cy = VS_COMPASS_Y;
-    const puck = d.cpucks[ch];
+    const hand = rt.hand[ch] || st.compass[ch], puck = d.cpucks[ch];
     if (puck) {
-      puck.setAttribute('cx', f1(cx + st.compass[ch].x * (VS_COMPASS_R * 0.78)));
-      puck.setAttribute('cy', f1(cy + st.compass[ch].y * (VS_COMPASS_R * 0.78)));
-      puck.setAttribute('fill', st.power ? col : '#e7e1d1');
+      puck.setAttribute('cx', f1(cx + hand.x * (VS_COMPASS_R * 0.78)));
+      puck.setAttribute('cy', f1(cy + hand.y * (VS_COMPASS_R * 0.78)));
+      puck.setAttribute('fill', st.power ? col : '#e7e1d1'); puck.style.opacity = rt.fast[ch] ? '0' : '';
     }
     const trail = d.ctrails[ch];
     if (trail) {
@@ -658,7 +665,7 @@ function paintFrame() {
       trail.setAttribute('points', pts);
       trail.style.opacity = st.power ? '0.68' : '0';
     }
-    const qw = D.computeCompassWeights(st.compass[ch].x, st.compass[ch].y, st.vsKnobs[ch]);
+    const qw = rt.volts[ch];
     for (let q = 0; q < 4; q++) {
       const qe = d.cquads[ch][q];
       if (qe) qe.style.opacity = st.power ? f1(qw[q] * 0.34) : '0';
@@ -667,17 +674,17 @@ function paintFrame() {
       updateKnobVisual(`vs:${ch}:${q}`, cx + VS_QUIN_OFF[q][0], VS_QUIN_Y + VS_QUIN_OFF[q][1], 10.5, st.vsKnobs[ch][q], col, st.power ? qw[q] * 0.9 : 0);
     }
     // Rate knob flashes on quadrant strike
-    updateKnobVisual(`rate:${ch}`, RATE_X[ch], RATE_Y[ch], 12.5, st.rates[ch], col, st.power ? Math.max(0.15, rt.pulseFlash[ch]) : 0);
+    updateKnobVisual(`rate:${ch}`, RATE_X[ch], RATE_Y[ch], 12.5, st.rates[ch], col, st.power ? rt.pulseFlash[ch] : 0);
 
     // Bottom VS matrix dots & top Distributor matrix dots
     for (let o = 0; o < 5; o++) {
       const vd = d.vsdots[ch][o];
-      if (vd) vd.style.opacity = st.power ? f1(0.1 + qw[o] * 0.9) : '0';
+      if (vd) vd.style.opacity = sounding ? f1(0.1 + qw[o] * 0.9) : '0';
       const dg = rt.distGain[ch][o];
       const dd = d.djdots[ch][o];
       if (dd) {
         dd.setAttribute('fill', col);
-        dd.style.opacity = st.power ? f1(0.08 + dg * 0.92) : '0';
+        dd.style.opacity = sounding ? f1(0.08 + dg * 0.92) : '0';
       }
     }
   }
@@ -688,7 +695,7 @@ function paintFrame() {
     const lg = d.lglows[i];
     const lf = d.lflows[i];
     if (lg) {
-      lg.style.strokeOpacity = st.power ? f1(0.1 + v * 0.85) : '0';
+      lg.style.strokeOpacity = v > 0 ? f1(0.1 + v * 0.85) : '0';
       lg.style.strokeWidth = f1(1.3 + v * 3.1);
     }
     if (lf) {
@@ -713,11 +720,9 @@ function paintFrame() {
 
   // Master & Spring knobs + Analog VU meter needle
   updateKnobVisual('master', 1023, 178, 22, st.master, '#d9381e', st.power ? rt.vu * 0.8 : 0);
-  updateKnobVisual('spring', 1023, 232, 12.5, st.spring, '#0b9e68', st.power ? st.spring * 0.55 : 0);
+  updateKnobVisual('spring', 1023, 232, 12.5, st.spring, '#0b9e68', st.power ? st.spring * Math.min(1, rt.vu) : 0);
   if (d.needle) {
-    const rms = (runtime.audio && st.power) ? runtime.audio.readRms() : 0;
-    const level = Math.max(rt.vu, rms);
-    const deg = -38 + Math.min(1, level) * 76;
+    const deg = -38 + Math.min(1.05, Math.max(0, rt.vu)) * 76;
     const rad = (deg - 90) * Math.PI / 180;
     const nx = 1023 + Math.cos(rad) * 64;
     const ny = 136 + Math.sin(rad) * 64;
@@ -741,26 +746,35 @@ function redrawLeads() {
   cacheLeadDom();
 }
 
+/** the rack on its track: what its dials have come to in the note that sounds, on the sound's own clock. A new note starts them again */
+function follow() {
+  const T = root.S88True, D = DSP(), st = runtime.state, rt = runtime.rt, t = root.S88WestLab ? root.S88WestLab.track() : -1, P = Player(), M = root.S88;
+  const keys = (t >= 0 && M.status && M.status.heldNotes && M.status.heldNotes[t]) || [], note = keys[keys.length - 1] || 0, key = note ? note + ':' + (P && P.held && P.held.n === note ? P.held.at : 0) : '', now = T.clock();
+  if (!note || !T.sounds(t)) { runtime.struck = ''; D.rest(st, rt); return; }
+  if (key !== runtime.struck) { runtime.struck = key; runtime.at = now; D.rest(st, rt); }
+  // (a rack's ramp runs at so many cycles of its note, unless a rate in real Hz is cabled to it)
+  const q = root.S88Racks.rackAt(M.song, t), g = q && M.song.micro[q.design].graph, real = !!g && g.wires.some(w => w.to === 'dial1.turn');
+  D.rackTick(st, rt, now - runtime.at, real ? 1 : 440 * 2 ** ((note - 69) / 12)); runtime.at = now;
+}
+
 function tick(ts) {
   if (!runtime.box || !runtime.box.isConnected) { stop(); return; }
   const dt = runtime.lastTs ? Math.min(0.05, (ts - runtime.lastTs) / 1000) : 0.016;
   runtime.lastTs = ts;
-  DSP().stepControlTick(runtime.state, runtime.rt, dt);
+  const D = DSP(), T = root.S88True, st = runtime.state, rt = runtime.rt;
+  // (the page's own small sound, where there is no engine, is made from what its dials say, so they go on whether they are seen or not)
+  if (!isNative() && !commanded() && st.power) { D.stepControlTick(st, rt, dt); if (runtime.audio) runtime.audio.sync(st, rt); }
+  const secs = runtime.pace.due(ts); if (!secs) { runtime.raf = root.requestAnimationFrame(tick); return; }
   if (isNative()) {
-    nativeCall('wdTelemetry').then(raw => {
-      if (!raw || !runtime.state || !runtime.state.power) return;
-      try {
-        const t = typeof raw === 'string' ? JSON.parse(raw) : raw;
-        if (Array.isArray(t.leadVolt)) runtime.rt.leadVolt = t.leadVolt;
-        if (Array.isArray(t.outLevel)) runtime.rt.outLevel = t.outLevel;
-        if (Array.isArray(t.lpg)) runtime.rt.lpg = t.lpg;
-        if (Array.isArray(t.pulseFlash)) runtime.rt.pulseFlash = t.pulseFlash;
-        if (typeof t.vu === 'number') runtime.rt.vu = t.vu;
-      } catch (_) {}
-    });
-  } else if (runtime.audio && runtime.state.power && !commanded()) {
-    runtime.audio.sync(runtime.state, runtime.rt);
-  }
+    if (!runtime.asked) { runtime.asked = true; nativeCall('wdTelemetry').then(raw => {
+      runtime.asked = false; if (!raw || !runtime.state) return;
+      try { const t = typeof raw === 'string' ? JSON.parse(raw) : raw; runtime.told = t; if (t.power) DSP().telemetry(runtime.state, runtime.rt, t); else DSP().rest(runtime.state, runtime.rt); } catch (_) { /* (asked again at the next picture) */ }
+    }, () => { runtime.asked = false; }); }
+  } else if (commanded()) follow();
+  else if (!st.power) D.rest(st, rt);
+  // the needle: how loud it is, measured, with a VU meter's own slowness. Still, it is put where it belongs
+  const at = isNative() ? (runtime.told && runtime.told.power ? Number(runtime.told.vu) || 0 : 0) : commanded() ? T.loud(runtime.level.rms()) : runtime.audio && st.power ? runtime.audio.readRms() : 0;
+  rt.vu = T.still() ? runtime.needle.at(at) : runtime.needle.to(at, secs);
   paintFrame();
   runtime.raf = root.requestAnimationFrame(tick);
 }
@@ -784,7 +798,7 @@ function bindEvents() {
         if (runtime.host && runtime.host.openInIde) runtime.host.openInIde('spl/racks/west-distributor.spl', 'WEST DISTRIBUTOR', 'racks');
         return;
       } else if (act === 'orbit') { // (stopped: the dials stay where they have come to, and are kept there)
-        const s = { ...runtime.page.now(), running: st.running ? 0 : 1, compass: st.compass.map(c => ({ ...c })) }; st.running = s.running; runtime.page.push(isNative() ? st : s);
+        const s = { ...runtime.page.now(), running: st.running ? 0 : 1, compass: st.compass.map((c, ch) => ({ ...(runtime.rt.hand[ch] || c) })) }; st.running = s.running; st.compass = s.compass.map(c => ({ ...c })); runtime.page.push(isNative() ? st : s);
         setStatus(st.running ? 'Quadrature orbits running.' : 'Orbits paused. Drag the compass dials by hand.');
         paintFrame();
       } else if (act === 'strike') {
@@ -975,7 +989,8 @@ function mount(container, host) {
   cacheDom();
   bindEvents();
   paintFrame();
-  runtime.lastTs = 0;
+  runtime.lastTs = 0; const T = root.S88True;
+  runtime.pace = T.pace(container); runtime.needle = T.needle(); runtime.struck = ''; runtime.level = T.level(() => { const t = root.S88WestLab ? root.S88WestLab.track() : -1; return t >= 0 && T.sounds(t) ? { t } : null; });
   runtime.raf = root.requestAnimationFrame(tick);
 }
 
@@ -983,6 +998,7 @@ function stop() {
   if (runtime.raf) { root.cancelAnimationFrame(runtime.raf); runtime.raf = 0; }
   if (runtime.keyHandler) { root.removeEventListener('keydown', runtime.keyHandler); runtime.keyHandler = null; }
   if (runtime.audio) runtime.audio.stop();
+  if (runtime.level) { runtime.level.stop(); runtime.level = null; }
   if (runtime.page) { runtime.page.stop(); runtime.page = null; } const P = Player(); if (P && P.changed) { P.changed = null; if (P.on) P.stop(); }
   if (runtime.state) runtime.state.power = false;
   runtime.dom = null;

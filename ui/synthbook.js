@@ -30,7 +30,10 @@ const runtime = {
   riffIdx: 0,
   power: false,
   vu: 0,
-  time: 0,
+  beep: null, // the plain note's own meter
+  pace: null, // when to draw, the needle, and the one measurement it follows (ui/kit/true-lamps.js)
+  needle: null,
+  level: null,
   audioCtx: null,
   activeMidi: 60,
   activeKeyEl: null,
@@ -87,12 +90,13 @@ function fallbackBeep(midi, durMs) {
   g.gain.linearRampToValueAtTime(0.11, t + 0.015);
   g.gain.exponentialRampToValueAtTime(0.0001, t + (durMs || 340) / 1000);
   o.connect(f); f.connect(g); g.connect(runtime.audioCtx.destination);
+  if (!runtime.beep || runtime.beep.context !== runtime.audioCtx) { runtime.beep = runtime.audioCtx.createAnalyser(); runtime.beepWave = new Float32Array(runtime.beep.fftSize); }
+  g.connect(runtime.beep);
   o.start(t); o.stop(t + (durMs || 340) / 1000 + 0.05);
 }
 
 function playNote(midi, vel) {
   runtime.activeMidi = midi;
-  runtime.vu = Math.min(1, runtime.vu + 0.52);
   if (commanded()) sound('note', { value: midi, vel: vel || 104 });
   else fallbackBeep(midi, 320);
 }
@@ -116,6 +120,7 @@ function power(on) {
 }
 
 function stopEmbedded() {
+  if (runtime.level) { runtime.level.stop(); runtime.level = null; }
   if (runtime.raf) { root.cancelAnimationFrame(runtime.raf); runtime.raf = 0; }
   const P = Player(); if (P) { P.changed = null; if (P.on) P.stop(); }
   if (root.S88ModelD && runtime.pageId === 'model-d') root.S88ModelD.stop();
@@ -273,17 +278,20 @@ function updateLiveVisuals() {
   }
 }
 
+/** what is heard, for the scope and the needle: the page's own player, the track it is on, or the plain note */
+function listen(secs) {
+  const T = root.S88True, P = commanded() ? Player() : null; let level = 0;
+  if (P) { const t = Lab.track(); runtime.wave = P.wave(t >= 0 && T.sounds(t) && T.alone(t)); level = Math.max(T.rms(P.own()), runtime.level.rms()); }
+  else if (runtime.beep) { runtime.beep.getFloatTimeDomainData(runtime.beepWave); runtime.wave = runtime.beepWave; level = T.rms(runtime.wave); }
+  runtime.vu = T.still() ? runtime.needle.at(T.loud(level)) : runtime.needle.to(T.loud(level), secs);
+}
+
 function tick(ts) {
   if (!runtime.box || runtime.pageId === 'toc') return;
   const page = currentPage();
   if (!page || page.customMount) return;
   const dt = runtime.lastTs ? Math.min(0.08, (ts - runtime.lastTs) / 1000) : 0.016;
   runtime.lastTs = ts;
-  runtime.time += dt;
-  runtime.vu *= Math.exp(-dt * (runtime.power ? 3.5 : 8));
-  const wave = runtime.wave = commanded() ? Player().wave() : null;
-  if (wave) { let e = 0; for (let i = 0; i < wave.length; i += 2) e += wave[i] * wave[i]; runtime.vu = Math.max(runtime.vu, Math.min(1, Math.sqrt(e * 2 / wave.length) * 4)); }
-
   if (commanded()) runtime.stepIdx = Player().step < 0 ? -1 : Player().step % 16; // (the lab's player goes round by itself)
   else if (runtime.power && runtime.state.riff) {
     if (page.notes) {
@@ -308,7 +316,7 @@ function tick(ts) {
     }
   }
 
-  updateLiveVisuals();
+  const secs = runtime.pace.due(ts); if (secs) { listen(secs); updateLiveVisuals(); }
   runtime.raf = root.requestAnimationFrame(tick);
 }
 
@@ -336,7 +344,6 @@ function bindDeclarativeEvents(box, page) {
           ln.setAttribute('x2', f1(cx + Math.cos(rad) * r * 0.88));
           ln.setAttribute('y2', f1(cy + Math.sin(rad) * r * 0.88));
         }
-        runtime.vu = Math.max(runtime.vu, 0.35);
       };
       const up = () => { knob.removeEventListener('pointermove', move); knob.removeEventListener('pointerup', up); };
       knob.addEventListener('pointermove', move);
@@ -521,8 +528,8 @@ function render() {
 
   runtime.pageState = initPageState(page);
   runtime.statusMsg = page.about || '';
-  const P = Player(); let held = null;
-  if (P) P.changed = () => { if (P.held && P.held !== held) runtime.vu = Math.min(1, runtime.vu + 0.52); held = P.held; if (P.say) runtime.statusMsg = P.say; if (runtime.power !== P.on || P.say) { runtime.power = P.on; updateBar(); } };
+  const P = Player();
+  if (P) P.changed = () => { if (P.say) runtime.statusMsg = P.say; if (runtime.power !== P.on || P.say) { runtime.power = P.on; updateBar(); } };
 
   const pageSpec = {
     ...page.spec,
@@ -534,6 +541,9 @@ function render() {
   };
   box.innerHTML = `<div class="paper">${renderNavHtml()}${renderControlsHtml(page)}<div class="sb-sheet">${SK().compilePage(pageSpec, runtime.pageState)}</div></div>`;
   bindDeclarativeEvents(box, page);
+  const T = root.S88True;
+  if (runtime.level) runtime.level.stop();
+  runtime.wave = null; runtime.vu = 0; runtime.pace = T.pace(box); runtime.needle = T.needle(); runtime.level = T.level(() => { const t = commanded() ? Lab.track() : -1; return t >= 0 && T.sounds(t) ? { t } : null; });
   updateLiveVisuals();
   runtime.lastTs = 0;
   runtime.raf = root.requestAnimationFrame(tick);
@@ -603,7 +613,7 @@ function mount(container, host) {
 
 function stop() {
   stopEmbedded();
-  if (runtime.audioCtx) { try { runtime.audioCtx.close(); } catch {} runtime.audioCtx = null; }
+  if (runtime.audioCtx) { try { runtime.audioCtx.close(); } catch {} runtime.audioCtx = runtime.beep = null; }
   runtime.power = false;
   if (runtime.hold) { runtime.hold.stop(); runtime.hold = null; }
   runtime.box = null;
