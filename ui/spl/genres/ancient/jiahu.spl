@@ -1,14 +1,66 @@
-# JIAHU: a high clear flute in five notes, close to the steps measured on the instruments, and a second flute
-# from the same grave answering. The tunes are a guess.
+# JIAHU: flutes made of a crane's bones, laid in the graves of a village by the river. One calls high and clear, another
+# answers with the same few notes, and at the end they play together.
 let genre = {
-  name: "JIAHU", from: "HOHLEFELS", year: -6000, place: "Jiahu", tempo: [84, 104],
-  scale: "major", tune_scale: "penta major", practice: "response",
-  dials: {graces: 15, bends: 15, room: 15, rubato: 25, pauses: 25, echo: none},
-  drums: {reverb: 15},
-  chords: {sound: "Recorder, model", pan: -11, reverb: 31},
-  lead: {sound: "Recorder, model", phrases: "pairs", pan: -5, reverb: 34},
-  comping: {style: "heterophony"},
-  melody: {
-    style: "long string", by: {song: 3, tones: 1}, notes: [2, 6], range: [1, 9], leaps: 34,
+  name: "JIAHU", group: "ANCIENT", tags: ["GUDI", "BONE FLUTE", "HENAN"], year: -6000,
+  place: "Jiahu", tempo: [84, 100], key: ["G", "A"], tune_scale: "penta major",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Call", bars: 8, with: ["lead", "voice"]}, {role: "verse", name: "Rattle", bars: 8, with: ["lead", "voice", "percussion"]}, {role: "bridge", name: "High", bars: 8, with: ["lead", "voice", "percussion"]}, {role: "verse", name: "Together", bars: 8, with: ["lead", "counter", "percussion"], tempo: [104, 90]}],
+    key_change: -1,
+  },
+  turns: [2, 2],
+  dials: {graces: 6, bends: 12, rubato: 12, pauses: 15, slows: 30},
+  drums: {plays: false, kit: "World kit, model"},
+  bass: {sound: "Recorder, model", player: "NOBODY"},
+  chords: {sound: "Recorder, model", player: "NOBODY"},
+  lead: {
+    sound: "Shakuhachi, model", player: "FLUTE ONE", phrases: "pairs", octave: 1, level: 1,
+    pan: -16, echo: 12, reverb: 36,
+  },
+  melody: {
+    style: "long string", by: {song: 3, answer: 1}, notes: [3, 7],
+    rhythms: [[0, 4, 6, 8], [0, 3, 4, 8, 10, 12], [0, 2, 4, 8], [0, 8, 10, 12]], rests: 22,
+    range: [1, 9], starts: [5, 8, 6], ends: [1, 5], shape: {falls: 3, wave: 1}, leaps: 28,
+    repeats: 16, phrases: {abab: 2, abac: 1}, chorus: "same",
+  },
+  percussion: {
+    sound: "Hand drum kit, model",
+    steps: {hat: [0, {at: 6, chance: 50}, 8, {at: 14, chance: 35}]}, player: "RATTLE",
+    level: 20,
+  },
+  counter: {
+    sound: "Recorder, model", plays: "varied", player: "FLUTE TWO", octave: 0, level: 0,
+  },
+  voice: {
+    sound: "Recorder, model", plays: "refrain", player: "FLUTE TWO", level: 1,
+  },
+  style: {sound: "early", mix: "ANCIENT", glue: 1},
+}
+
+let reading = {
+  defines: [
+    "Flutes of bird bone, a hand's length, blown across the open end",
+    "One to eight finger holes, spaced to give a scale",
+    "Two registers, one an octave above the other",
+    "Two flutes that answer each other, since many were found together",
+  ],
+  tempo: [80, 104], meter: ["4/4"], scale: ["penta major"], chords: "none",
+  has: ["shakuhachi", "recorder"], lacks: ["chords", "drum kit", "bass", "singer"],
+  rhythm: "Not known. Here an easy walk, with a rattle on the first and the third beat.",
+  melody: "Ours: five notes, high and clear, two bars to a call, falling at the end.",
+  harmony: "None.",
+  instruments: "The gudi, a flute from the leg bone of a red-crowned crane; short bone whistles too.",
+  form: "Call and answer, the rattle, a higher call, then both flutes at once.",
+  production: "Open air, near water.",
+  who: "The people of the Jiahu culture. Tang Junqiao's group made copies in 2016 and played them",
+  where: "Jiahu, in Henan, in the middle of China",
+  when: "About 6000 BC. The graves have been dug since 1984",
+  led_to: ["Chinese end-blown flutes"],
+  hear: ["A copy of a Jiahu gudi, played by Tang Junqiao", "Hohle Fels flute, for an older bone"],
+  articles: ["Gudi (instrument)"], sure: "little",
+  own: ["Tortoise shells with pebbles in them, a rattle, lay in some of the graves", "Five notes: the flutes can play more"],
+  cannot: ["Nobody knows the tunes. Flutes were blown at rites and to call birds, and that is all that is written", "The first flute is a shakuhachi an octave up, the second a recorder, which has a mouthpiece that a gudi has not"],
 }

@@ -1,17 +1,67 @@
-# HURRIAN CULT: a hymn over pairs of strings struck together, each pair a few times before the next. The strings
-# are on the tablet; how it went is argued over.
+# HURRIAN CULT: the hymn to Nikkal, the oldest song whose notes were written down nearly whole. The tablet names pairs of
+# strings and how often each is struck. The lyre here plays its first two lines as they stand: five and two three times,
+# then the next pair. The voice over it is ours.
 let genre = {
-  name: "HURRIAN CULT", from: "URLYRE", year: -1400, place: "Ugarit", tempo: [50, 64],
-  scale: "phrygian", tune_scale: "phrygian",
-  dials: {
-    graces: none, tremolo: none, thirds: 25, drone: 10, broken: 30, rubato: 25, slows: 15,
+  name: "HURRIAN CULT", group: "ANCIENT", tags: ["NIKKAL", "H.6", "UGARIT"], year: -1400,
+  place: "Ugarit", tempo: [60, 72], key: ["F", "G"], scale: "mixolydian",
+  tune_scale: "mixolydian",
+  harmony: {
+    follow: "stay", verse: [{chord: 1, as: "9"}], chorus: [{chord: 1, as: "9"}],
+    bridge: [{chord: 1, as: "9"}], held: true,
   },
-  drums: {reverb: 17},
-  bass: {sound: "Harp, model", reverb: 23},
-  chords: {level: -1, pan: -5, reverb: 30},
-  lead: {phrases: "long", pan: 10, reverb: 34},
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Strings", bars: 4, with: ["chords", "texture"]}, {role: "verse", name: "First line", bars: 8, with: ["chords", "texture", "lead"]}, {role: "chorus", name: "Second line", bars: 8, with: ["chords", "texture", "lead"]}, {role: "verse", name: "Strings", bars: 4, with: ["chords", "texture"]}, {role: "head", name: "Third line", bars: 8, with: ["chords", "texture", "lead"]}, {role: "verse", name: "Last line", bars: 8, with: ["chords", "texture", "lead"]}, {role: "verse", name: "Strings", bars: 4, with: ["chords", "texture"], tempo: [98, 80]}],
+    key_change: -1,
+  },
+  dials: {melisma: 10, slides: 8, varies: 10, slows: 35, touch: 66},
+  drums: {plays: false, kit: "World kit, model"},
+  bass: {sound: "Harp, model", player: "LYRE"},
+  chords: {
+    sound: "Harp, model", player: "HIGH STRINGS",
+    line: [[0, 5, 2], [2, 5, 2], [4, 5, 2], [6, 5, 2], [8, 5, 2], [10, 5, 2], [12, 5, 2], [14, 2, 2], [16, 5, 2], [18, 5, 2], [20, 5, 2], [22, 5, 2], [24, 5, 2], [26, 5, 2], [28, 5, 2], [30, 5, 2], [32, 5, 2], [34, 5, 2], [38, 4, 2], [42, 4, 2], [44, 3, 4], [48, 2, 2], [50, 2, 4], [54, 6, 2], [58, 6, 2], [60, 5, 2], [62, 5, 2]],
+    plays: "line", level: 3, pan: -6, reverb: 32,
+  },
+  lead: {
+    sound: "Soprano, sung", player: "SINGER", phrases: "long", sings: "ANCIENT", level: 1,
+    pan: 8, reverb: 40,
+  },
   melody: {
-    style: "chant", by: {song: 3, arpeggio: 1}, notes: [3, 6], shape: {falls: 3, arch: 2},
-    leaps: 20,
+    style: "chant", by: {song: 3, tones: 1}, notes: [2, 4],
+    rhythms: [[0, 6, 8], [0, 8, 12], [0, 4, 8, 14], [2, 8]], held: 100, rests: 28,
+    range: [-3, 6], starts: [5, 2], ends: [2, 1], shape: {falls: 3, arch: 2}, leaps: 16,
+    repeats: 18, phrases: {abcd: 2, abac: 1}, chorus: "same",
   },
+  texture: {
+    sound: "Harp, model",
+    line: [[0, 2, 2], [2, 2, 2], [4, 2, 2], [6, -1, 2], [8, 2, 2], [10, 2, 2], [12, 2, 2], [14, -1, 2], [16, 1, 2], [18, 1, 2], [20, 1, 2], [22, 1, 2], [24, 1, 2], [26, 1, 2], [28, 1, 2], [30, 1, 2], [32, 1, 2], [34, 1, 2], [38, 2, 2], [42, 2, 2], [44, 1, 4], [48, -1, 2], [50, -1, 4], [54, 1, 2], [58, 1, 2], [60, -1, 2], [62, -1, 2]],
+    player: "LOW STRINGS", level: 3,
+  },
+  style: {sound: "early", mix: "ANCIENT", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "One singer and a lyre of nine strings",
+    "Two strings struck together, thirds, fourths, fifths and sixths",
+    "Each pair a written number of times: three, one, three, one, ten",
+    "Seven plain steps, tuned by a rule that the tablets give",
+    "A hymn to the goddess of orchards, in four lines",
+  ],
+  tempo: [56, 76], meter: ["4/4"], scale: ["mixolydian"], chords: "none",
+  has: ["soprano", "harp"], lacks: ["drum kit", "bass"],
+  rhythm: "Even strokes, as many as the number beside each pair. How long a stroke lasts is not written.",
+  melody: "Ours, slow and on the strings' own notes. Some scholars sing the pairs themselves.",
+  harmony: "Pairs of strings and no chords. The pairs move and the home note stays.",
+  instruments: "Voice, and the sammum: a harp or, more likely, a lyre.",
+  form: "The words stand above, the string names below. The end of a line comes again at the start of the next, on the other side.",
+  production: "Near the strings, a palace room around them.",
+  who: "The composer is not named; one Ammurabi wrote the tablet. Emmanuel Laroche, Anne Kilmer and Marcelle Duchesne-Guillemin read it",
+  where: "Ugarit, now Ras Shamra on the coast of Syria",
+  when: "About 1400 BC. First sung again in 1974",
+  from: ["Babylonian lyre tuning"],
+  hear: ["Hurrian Hymn No. 6, in Duchesne-Guillemin's reading", "The same tablet in Kilmer's reading, which sounds nothing like it"],
+  articles: ["Hurrian songs"], sure: "little",
+  own: ["Which note each string has: worked out from the string numbers, the first string highest", "One stroke to an eighth, and the rests at the ends of the lines"],
+  cannot: ["At least five readings of the tablet disagree, and this is a sixth", "The lyre is a harp. No Hurrian words"],
 }

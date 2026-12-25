@@ -1,27 +1,56 @@
-# HOHLEFELS: one breathy flute, a few uneven notes and a great deal of silence. Nobody knows what was played;
-# everything here but the flute is a guess.
+# HOHLEFELS: one flute made of a vulture's wing bone, in a cave, and nobody else. A few uneven notes, a long wait, the
+# rock answering. Only the flute is known; every note is a guess.
 let genre = {
-  name: "HOHLEFELS", group: "ANCIENT", year: -33000, place: "Hohle Fels", tempo: [48, 62],
-  scale: "minor", tune_scale: "penta minor",
+  name: "HOHLEFELS", group: "ANCIENT", tags: ["BONE FLUTE", "AURIGNACIAN"], year: -33000,
+  place: "Hohle Fels", tempo: [48, 60], key: ["D", "E", "F"], scale: "minor",
+  tune_scale: "penta minor",
   harmony: {
-    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], lean: true,
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
-  form: {plan: "arc", even: true},
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Low notes", bars: 8, with: ["lead"]}, {role: "bridge", name: "High notes", bars: 8, with: ["lead"]}, {role: "verse", name: "Low notes", bars: 8, with: ["lead"], tempo: [98, 80]}],
+    key_change: -1,
+  },
   practice: "flexible",
-  dials: {trills: 15, bends: 25, room: 20, rubato: 40, pauses: 35, echo: 15},
-  drums: {plays: false, kit: "World kit, sampled", reverb: 22},
-  bass: {
-    sound: "Swelling string drone", player: "DRONE STRING", level: -1, reverb: 26,
-  },
-  chords: {
-    sound: "Shakuhachi, model", player: "SHAKU", plays: "line", level: -3, reverb: 37,
-  },
+  dials: {bends: 35, room: 15, rubato: 45, pauses: 45, echo: 45},
+  drums: {plays: false, kit: "World kit, model"},
+  bass: {sound: "Shakuhachi, model", player: "NOBODY"},
+  chords: {sound: "Shakuhachi, model", player: "NOBODY"},
   lead: {
-    sound: "Breath and sine", player: "SHAKU", sings: "ANCIENT", level: -3, pan: 7, reverb: 37,
+    sound: "Shakuhachi, model", player: "BONE FLUTE", phrases: "hold", level: 4, echo: 45,
+    reverb: 70,
   },
   melody: {
-    style: "slow air", notes: [2, 6], rests: 45, range: [1, 8], leaps: 40,
-    phrases: {"ab-c": 2, "a-b-": 1},
+    style: "slow air", by: {song: 2, tones: 2, riff: 1}, notes: [2, 5], offbeat: 40,
+    triplets: 20, held: 80, rests: 36, range: [1, 9], starts: [5, 1], ends: [1, 5],
+    shape: {falls: 3, leap: 1, arch: 1}, leaps: 30, repeats: 30,
+    phrases: {"ab-c": 2, "a-b-": 2}, chorus: "same",
   },
-  style: {sound: "early", mix: "ANCIENT", glue: 2},
+  style: {sound: "early", mix: "ANCIENT", glue: 0},
+}
+
+let reading = {
+  defines: [
+    "One flute of bone, blown across its end, with five finger holes",
+    "One player and nobody else",
+    "Breath as loud as tone",
+    "A cave, and silence in it",
+  ],
+  tempo: [44, 64], meter: ["4/4"], scale: ["penta minor"], chords: "none",
+  has: ["shakuhachi"], lacks: ["chords", "drum kit", "bass", "singer"],
+  rhythm: "None that is known. Here each phrase takes as long as a breath and stops.",
+  melody: "Ours: a few notes that start flat, shake or fall, low at first, then high, then low again.",
+  harmony: "None.",
+  instruments: "A flute from the wing bone of a vulture. Flutes of swan bone and mammoth ivory were found in a cave nearby.",
+  form: "Low, high and low again.",
+  production: "The cave does most of it: a long echo off the rock.",
+  who: "People of the Aurignacian culture, who carved the oldest known figures in the same caves",
+  where: "Hohle Fels, in the Swabian Alb of Germany",
+  when: "About 35,000 years ago. A cave nearby had flutes that may be 43,000 years old",
+  led_to: ["Every flute since"],
+  hear: ["A playing copy of the Hohle Fels flute", "Divje Babe flute, a cave bear's bone with holes that may be only bites"],
+  articles: ["Paleolithic flute"], sure: "little",
+  own: ["That such copies are blown across the end; the echo of a cave"],
+  cannot: ["Nobody knows what was played. The five notes are a guess", "The flute is a shakuhachi, bamboo and four times as long"],
 }
