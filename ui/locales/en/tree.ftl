@@ -924,6 +924,9 @@ tree-bridge = Bridge
 # Track > Sound > Filter
 tree-bright = Bright
 
+# Mix > Whole song
+tree-bring-to-target = Bring to target
+
 # Choice for oscillator waveform
 tree-brown-noise = Brown noise
 
@@ -1112,6 +1115,9 @@ tree-chirp = Chirp
 
 # Track > Clip
 tree-choose-notes = Choose notes
+
+# Mix > Whole song
+tree-choose-reference = Choose reference
 
 # Track > Clip > Takes
 tree-choose-take = Choose take
@@ -2297,6 +2303,9 @@ tree-find-the-notes = Find the notes
 
 # Track > Sound > Layer > Pitch
 tree-fine-tune = Fine tune
+
+# Mix > Whole song
+tree-finish-the-mix = Finish the mix
 
 # Choice for tracks.#.patch.strip.insert.type
 tree-fir-echo = FIR echo
@@ -3867,6 +3876,9 @@ tree-loop-noise = Loop noise
 # Play
 tree-loop-off = Loop off
 
+# Mix > Whole song
+tree-loop-reference = Loop reference
+
 # Play
 tree-loop-scene = Loop scene
 
@@ -3896,6 +3908,9 @@ tree-lost = Lost
 
 # Track > Pattern > Tools
 tree-loudness = Loudness
+
+# Mix > Whole song
+tree-loudness-target = Loudness target
 
 # Track > Sound > Pad strip > Tone
 tree-low = Low
@@ -4059,11 +4074,17 @@ tree-master = Master
 # Track > Clip
 tree-match-a-track = Match a track
 
+# Mix > Whole song
+tree-match-loudness = Match loudness
+
 # Track > Sound > Player and body
 tree-material = Material
 
 # Design
 tree-matrix = Matrix
+
+# Mix > Whole song
+tree-measure-the-whole-song = Measure the whole song
 
 # Track > Freeze
 tree-media = Media
@@ -6579,6 +6600,9 @@ tree-remove-node = Remove node
 # Track > Plug-in
 tree-remove-plugin = Remove plugin
 
+# Mix > Whole song
+tree-remove-reference = Remove reference
+
 # Picture > Film
 tree-remove-scene = Remove scene
 
@@ -7815,6 +7839,9 @@ tree-swing = Swing
 # Song
 tree-swing-on = Swing on
 
+# Mix > Whole song
+tree-switch-reference = Switch reference
+
 # Track > Sound > Layer > Voice
 tree-swoop = Swoop
 
@@ -8990,6 +9017,9 @@ tree-whole = Whole
 
 # Tape > Table
 tree-whole-bars = Whole bars
+
+# Mix
+tree-whole-song = Whole song
 
 # Design > Genre
 tree-whose-idioms-it-keeps = Whose idioms it keeps

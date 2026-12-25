@@ -1835,12 +1835,43 @@
   ]
  },
  {
+  "name": "reference",
+  "title": "Finish the mix",
+  "about": "Choose Mix, then Finish in Whole song. The page measures the sound after the master. Its address is #room:reference/in.",
+  "part": "studio",
+  "group": "Finishing",
+  "number": "2.24",
+  "cells": 0,
+  "heads": [
+   {
+    "id": "purpose",
+    "text": "Purpose"
+   },
+   {
+    "id": "measure-loudness",
+    "text": "Measure loudness"
+   },
+   {
+    "id": "compare-a-recording",
+    "text": "Compare a recording"
+   },
+   {
+    "id": "read-the-tone",
+    "text": "Read the tone"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
+   }
+  ]
+ },
+ {
   "name": "exporting",
   "title": "Exporting",
   "about": "Exporting is saving a song, or a part of it, as files for other programs. The Export room makes a sound file of the song, a file of each sound, the notes as MIDI or MusicXML, and a video.",
   "part": "studio",
   "group": "Finishing",
-  "number": "2.24",
+  "number": "2.25",
   "cells": 1,
   "heads": [
    {

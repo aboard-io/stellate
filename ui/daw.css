@@ -200,6 +200,7 @@ body.pl { background: var(--pl-ground) }
 .grid-lay > * { min-width: 0; scroll-snap-align: start; box-sizing: border-box } .pl .grid-lay > .g-el { width: 100%; height: 100% } .phone > .g-el { height: 190px !important } .phone > .g-el.g-tall { height: 380px !important }
 .card.g-mod { flex-direction: row; padding: 11px 0; overflow: hidden } .phone > .g-mod { overflow: visible; flex-wrap: wrap; row-gap: 14px } .phone > .g-mod > .g-sec { flex: 1 0 100% !important }
 .g-sec { display: flex; flex-direction: column; padding: 0 12px } .g-sec + .g-sec { padding-inline-start: 11px; border-inline-start: 1px solid var(--pl-line) } .phone .g-sec + .g-sec { border-inline-start: 0; padding-inline-start: 12px }
+.pl .draw .card[data-card=song] .g-sec:first-child > header { height: 44px }
 .g-sec > header { flex: none; height: 26px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px } .g-sec h3, .g-sec h4 { margin: 0; min-height: 0; font-size: 15px; font-weight: 700; display: flex; gap: 7px; align-items: center; justify-content: flex-start; min-width: 0 } .g-sec h4 { font-size: 13px; color: var(--pl-soft); white-space: nowrap }
 .g-sec h3 > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .g-acts { display: flex; align-items: center; gap: 4px; flex: none } .pl .g-acts .pl-b { min-height: 26px; min-width: 26px; padding: 0 6px !important; font-size: 13px } .pl .g-more { color: var(--pl-soft); gap: 3px } .pl .g-more:hover { color: var(--pl-ink) }
 .g-in { flex: 1; min-height: 0; display: flex; gap: 12px } .g-in.down { flex-direction: column } .g-in.down > .g-body { width: 100%; flex: none !important } .g-body { min-width: 0; min-height: 0; display: flex; flex-direction: column } .g-body > * { flex: 1; min-height: 0; min-width: 0 }
@@ -234,7 +235,7 @@ body.pl { background: var(--pl-ground) }
 [dir="rtl"] .grid-lay { direction: ltr; unicode-bidi: isolate }
 [dir="rtl"] .pl .nebar { direction: ltr }
 [dir="rtl"] .nemid { direction: ltr }
-/* Free-Form linear editor & mastering metering strip (ui/daw-freeform.js) */
+/* Free-Form linear editor (ui/daw-freeform.js) */
 .ff-wrap { display: flex; flex-direction: column; gap: 6px; min-width: 0; height: 100% }
 .ff-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: none }
 .pl .ff-bar .pl-pick { height: 28px; font-size: 12.5px; width: auto; padding: 0 8px }
@@ -264,20 +265,6 @@ body.pl { background: var(--pl-ground) }
 .ff-roll { position: relative; flex: 1 1 88px; min-height: 88px; border-radius: 9px; background: linear-gradient(rgba(28,30,33,.04) 1px, transparent 1px) 0 0 / 100% 16px, #f7f8f8; box-shadow: var(--pl-sunk); cursor: crosshair; overflow: hidden }
 .pl .ff-note { position: absolute; height: 10px; border-radius: 3px; background: var(--c); padding: 0; border: 0; opacity: .88 }
 .pl .ff-note.on { opacity: 1; outline: 2px solid var(--pl-ink) }
-.ff-meters { display: flex; flex-direction: column; gap: 6px; justify-content: center; font-variant-numeric: tabular-nums; font-size: 12.5px }
-.ff-mrow { display: grid; grid-template-columns: 92px 1fr 48px; align-items: center; gap: 8px }
-.ff-mlbl { color: var(--pl-soft); font-weight: 600; white-space: nowrap }
-.ff-mval { text-align: end; font-weight: 700 }
-.ff-mval.hot { color: #cf3a1c }
-.ff-mbar { position: relative; height: 7px; border-radius: 4px; background: #dde1e1; overflow: hidden }
-.ff-mbar i { position: absolute; inset: 0; background: #27855a; transform: scaleX(0); transform-origin: 0 0 }
-.ff-msep { height: 1px; background: #e3e6e6 }
-.ff-corr { position: relative; height: 7px; border-radius: 4px; background: #dde1e1 }
-.ff-corr em { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #7b8286 }
-.ff-corr u { position: absolute; top: -2px; left: 50%; width: 11px; height: 11px; margin-inline-start: -5.5px; border-radius: 50%; background: #27855a; box-shadow: 0 1px 2px rgba(0,0,0,.35) }
-.ff-corr u.warn { background: #cf3a1c }
-.ff-msrow { display: flex; justify-content: space-between; font-size: 12px; color: var(--pl-soft) }
-.ff-mhint { margin: 2px 0 0; font-size: 11.5px; color: var(--pl-soft) }
 .ff-vca { display: flex; flex-direction: column; gap: 8px }
 .ff-vcalist { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-evenly }
 .ff-prewrap { display: flex; flex-wrap: wrap; gap: 5px }

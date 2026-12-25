@@ -682,6 +682,8 @@ interface S88AppApi {
   mixOps(s: Song, some: Record<string, unknown>): Op[];
   /** how SMART MIX is to mix a song: its genre's */
   smartOpts(song: Song): any;
+  reference?: { target: number | null };
+  measureMix?(source: Song, signal: AbortSignal, progress?: (fraction: number) => void): Promise<any>;
   insMax(a: InsWhere): number; plainBus(name: string, g: number): boolean;
   insOps(s: Song, a: InsWhere, fn: (list: Insert[]) => Insert[]): Op[];
   effectIcon(program?: MicroProg | null): string;

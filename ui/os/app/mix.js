@@ -463,7 +463,9 @@ A.smartProfile = song => {
 /** how the engine is to mix the song: its genre's loudness, places, EQ and dynamics (none: the engine's own) @param {Song} song */
 A.smartOpts = song => {
   const band = L.band(), b = (song && song.band) || {}, g = (b.moreLike && b.moreLike.to) || b.genre, profile = A.smartProfile(song);
-  return g && band.smartMixOpts ? band.smartMixOpts(g) : profile ? { profile } : {};
+  const opts = g && band.smartMixOpts ? band.smartMixOpts(g) : profile ? { profile } : {};
+  const target = A.reference?.target;
+  return target == null ? opts : { ...opts, target };
 };
 /** the changes the engine gives, as the song can take them: a track with no EQ, or a song with no master settings, gets it whole @param {Song} s @param {unknown} ops @returns {Op[]} */
 const goodOps = (s, ops) => {

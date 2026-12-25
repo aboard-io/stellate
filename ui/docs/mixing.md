@@ -186,6 +186,8 @@ The box **Where it goes** of the tab **Mix** shows the link as a dotted line fro
 
 ## Finishing on the master
 
+Choose **Finish** in **Whole song** to [measure loudness and compare a recording](reference.md).
+
 The box **Whole song** holds the last stage. **Master** in it sets the desk, the tape, the compressor and the level in one choice, for a kind of record: a single of 1965, a cassette, a streaming service. **Listen on** plays the song as a phone, a car or a club would. It changes what you hear, and not the song.
 
 **More** opens the equaliser, the compressor, **Glue**, **Desk drive** and **Tape**. The folder **Master** on the page has a card for each stage, with the rest of the controls:

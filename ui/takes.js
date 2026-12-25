@@ -81,11 +81,16 @@ async function fromProgram(r) {
   return await put(r.id, { name: r.title, rate: s.rate }, s.data.length / 2, k => s.data.slice(k * PART * 2, (k + 1) * PART * 2)) === r.id;
 }
 const coming = new Map(); // (asked for twice at once, it is read once)
+// Read a kept take for comparison without importing it into the engine.
+async function localPart(id, k) {
+  const x = await tx('readonly', (_, p) => p.get([id, k]));
+  if (!x) throw new Error('a part of the recording is missing');
+  return x instanceof Int16Array ? Float32Array.from(x, v => v / 32768) : x;
+}
 async function bring(id) {
   const own = shipped(id); if (own) { if (!coming.has(id)) coming.set(id, fromProgram(own).finally(() => coming.delete(id))); return coming.get(id); }
   const r = known && known.get(id); if (!r) return false;
-  const part = k => tx('readonly', (_, p) => p.get([id, k]));
-  return await put(id, { name: r.name, bpm: r.bpm, rate: r.rate, ...(r.pack ? { pack: 1 } : {}) }, r.frames, async k => { const x = await part(k); if (!x) throw new Error('a part of the recording is missing'); return x instanceof Int16Array ? Float32Array.from(x, v => v / 32768) : x; }) === id;
+  return await put(id, { name: r.name, bpm: r.bpm, rate: r.rate, ...(r.pack ? { pack: 1 } : {}) }, r.frames, k => localPart(id, k)) === id;
 }
 /** the song's takes there: those the engine lacks from storage, those storage lacks into it */
 let going = null, again = false;
@@ -151,5 +156,5 @@ if (M) {
   first = Promise.resolve(M.ready).then(async () => { await listKept(); await M.call('audioNext', 1000000 + Math.floor(Math.random() * 0x3F000000)); await M.refreshTakes(); }).catch(() => {}); // (ids of this visit's own: another tab's takes keep theirs)
   if (root.S88Doc) root.S88Doc.listeners.push(() => { for (const id of idsOf(M.song)) if (!info(id) || !kept.has(id) && !shipped(id)) { sync(); return; } });
 }
-root.S88Takes = { ready: () => first, read, whole, heard, inside, put, add, sync, have, lost, file, open, fromFile, idsOf, info, kept: listKept, forget: async id => { await tx('readwrite', (k, p) => { p.delete(IDBKeyRange.bound([id, 0], [id, 1e6])); return k.delete(id); }); kept.delete(id); if (known) known.delete(id); }, trouble: () => trouble };
+root.S88Takes = { ready: () => first, read, localPart, whole, heard, inside, put, add, sync, have, lost, file, open, fromFile, idsOf, info, kept: listKept, forget: async id => { await tx('readwrite', (k, p) => { p.delete(IDBKeyRange.bound([id, 0], [id, 1e6])); return k.delete(id); }); kept.delete(id); if (known) known.delete(id); }, trouble: () => trouble };
 })(window);

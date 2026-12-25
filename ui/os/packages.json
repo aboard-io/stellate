@@ -378,6 +378,8 @@
     "mpe.js",
     "capture.js",
     "freeze.js",
+    "reference-math.js",
+    "reference.js",
     "midi-knobs.js",
     "budget.js",
     "cube.js",

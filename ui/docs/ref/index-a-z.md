@@ -290,6 +290,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Comments that belong to a block](../spl-blocks.md#comments-that-belong-to-a-block), Blocks and other programs
 - [Comments that people read](../libraries.md#comments-that-people-read), Writing a library
 - [Comp](../song-format.md#comp), The song format
+- [Compare a recording](../reference.md#compare-a-recording), Finish the mix
 - [Comparing and removing](../effects-rack.md#comparing-and-removing), The effects rack
 - [Comparison](../spl-expressions.md#comparison), Expressions
 - [Compose](ref-repl.md#compose), REPL commands
@@ -466,6 +467,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Finding a track](../spl-song.md#finding-a-track), The song in a script
 - [Finding the notes](../sung-notes.md#finding-the-notes), Putting a voice in tune
 - [Finding what moves](../scores.md#finding-what-moves), Taking scores apart
+- [Finish the mix](../reference.md)
 - [Finishing on the master](../mixing.md#finishing-on-the-master), Mixing
 - [FIR ECHO](ref-inserts.md#fir-echo), Insert effects
 - [Fitting reports](../engineering.md#fitting-reports), Engineering notes
@@ -719,6 +721,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Maps](../spl.md#maps), SPL, a tour
 - [Marbles](../studios.md#marbles), Studios and rooms
 - [Master strip](../song-format.md#master-strip), The song format
+- [Measure loudness](../reference.md#measure-loudness), Finish the mix
 - [Measuring which distances fit](../scores.md#measuring-which-distances-fit), Taking scores apart
 - [Memory and the budget](../memory.md)
 - [Memory for recordings](../memory.md#memory-for-recordings), Memory and the budget
@@ -951,6 +954,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [RANDINT WANTS NUMBERS](../spl-errors.md#randint-wants-numbers), Error messages
 - [Random numbers](../spl-evaluation.md#random-numbers), How a script runs
 - [RANGE WANTS NUMBERS](../spl-errors.md#range-wants-numbers), Error messages
+- [Read the tone](../reference.md#read-the-tone), Finish the mix
 - [Reading a cube another way](../cubes.md#reading-a-cube-another-way), Cubes
 - [Reading a part](../spl-expressions.md#reading-a-part), Expressions
 - [Reading an entry](../commands.md#reading-an-entry), Commands and the console
