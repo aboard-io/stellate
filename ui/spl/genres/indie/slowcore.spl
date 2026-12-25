@@ -9,7 +9,7 @@ let genre = {
     bridge: [4, 6, 7, 1],
   },
   form: {
-    energy: [10, 20, 25, 35, 30, 15, 45, 8],
+    energy: [45, 50, 55, 62, 55, 45, 70, 40],
     sections: [{role: "intro", name: "Guitar", bars: 4, with: ["chords"]}, {role: "verse", name: "Verse", bars: 8, with: ["chords", "bass", "lead", "drums"]}, {role: "verse", name: "Verse", bars: 8, with: ["chords", "bass", "lead", "voice", "drums"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "bridge", name: "Guitar", bars: 8, with: ["chords", "bass", "drums"]}, {role: "verse", name: "Verse", bars: 8, with: ["chords", "lead", "voice"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "outro", name: "Guitar", bars: 4, with: ["chords"]}],
   },
   dials: {
@@ -24,10 +24,12 @@ let genre = {
     kit: "Brush kit, sampled", level: 4, reverb: 23,
   },
   bass: {level: 3, reverb: 2},
-  chords: {level: 36, dark: 0, pan: -9, chorus: 15, reverb: 38},
+  chords: {
+    level: 37, dark: 0, pan: -9, chorus: 15, reverb: 38,
+    effect: {type: "warm", amount: 60, mix: 90},
+  },
   lead: {sings: "WHISPERED", level: 0, pan: 23, reverb: 36},
   bassline: {style: "ballad"},
-  comping: {style: "slow pads"},
   melody: {style: "quiet song", notes: [2, 4], held: 100, rests: 50, leaps: 20},
   voice: {sound: "Alto, sung", plays: "sixths", player: "SECOND VOICE", level: -8},
   style: {air: true},

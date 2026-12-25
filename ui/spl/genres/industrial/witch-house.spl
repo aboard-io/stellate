@@ -43,7 +43,7 @@ let genre = {
   flow: {style: "half sung"},
   texture: {sound: "Rebuilt choir", plays: "held", player: "CHOIR", level: -14},
   counter: {
-    sound: "Saw lead", plays: "own", player: "HIGH SYNTH", octave: 1, level: -14,
+    sound: "Saw lead", plays: "own", player: "HIGH SYNTH", octave: 1, level: -2,
   },
   style: {sound: "trap", mix: "INDUSTRIAL", air: true, glue: 5},
 }

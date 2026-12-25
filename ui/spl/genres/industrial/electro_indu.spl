@@ -38,7 +38,7 @@ let genre = {
     style: "harsh voice", held: 56, range: [-2, 7], leaps: 24, repeats: 34, chromatic: 22,
   },
   texture: {sound: "Frozen choir", plays: "held", player: "CHOIR", level: -12},
-  counter: {sound: "Chaos lead", plays: "own", player: "SYNTH", level: -12},
+  counter: {sound: "Chaos lead", plays: "own", player: "SYNTH", level: -24},
 }
 
 let reading = {

@@ -16,17 +16,17 @@ let genre = {
   drums: {
     kick: [0, 6, 8],
     snare: [4, 12],
-    kit: "Room kit, sampled", reverb: 12, effect: {type: "warm", amount: 30, mix: 60},
+    kit: "Room kit, sampled", level: 8, reverb: 12, effect: {type: "warm", amount: 30, mix: 60},
   },
   beat: {style: "drummer"},
   bass: {
-    sound: "Picked bass, model", level: 2, effect: {type: "warm", amount: 40, mix: 70},
+    sound: "Picked bass, model", level: -3, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Harpsichord, model", player: "HARPSICHORD", level: 3, pan: -21, reverb: 18,
+    sound: "Harpsichord, model", player: "HARPSICHORD", level: 8, pan: -21, reverb: 18,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "SOFT ROCK", pan: 3, echo: 6,
+    sound: "Lead singer, sung", player: "SINGER", sings: "SOFT ROCK", level: 6, pan: 3, echo: 6,
     reverb: 26, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "walking continuo"},
@@ -36,10 +36,10 @@ let genre = {
     chorus: {higher: 2, new: 2},
   },
   percussion: {
-    sound: "Hand drum kit, model", plays: "tambourine", player: "TAMBOURINE", level: 2,
+    sound: "Hand drum kit, model", plays: "tambourine", player: "TAMBOURINE", level: 16,
   },
   texture: {
-    sound: "String quartet, model", plays: "held", player: "QUARTET", level: -8,
+    sound: "String quartet, model", plays: "held", player: "QUARTET", level: -1,
   },
   counter: {sound: "Oboe, model", plays: "counter", player: "OBOE", level: 2},
   voice: {
