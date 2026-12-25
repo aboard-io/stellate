@@ -1,0 +1,20 @@
+# @title A machine that listens
+# @icon ear
+# @order 10
+# @about Play to it, see what it learns, and hear it answer
+use "room"
+use "rules"
+
+let room = {
+  title: "A machine that listens", surface: "chance", thing: "What it learned",
+  lesson: [
+    starts(by_hand(shown(counting("Play to it", "It plays from eight notes that it has heard. Play it six more.", [], "taught", 6, "played", "It wrote down one thing only: which note came after which. That is what the arrows are."), [move("teach", 5, -1), move("teach", 4, -1), move("teach", 3, -1), move("teach", 4, -1), move("teach", 5, -1), move("teach", 0, -1)], 5)), "listener", {}),
+    starts(by_hand(shown(counting("A strong arrow", "Play C and then G, four times over.", [], "big", 4, "times C to G", "The thicker the arrow, the more often it goes that way. You taught it a habit."), [move("teach", 0, -1), move("teach", 3, -1), move("teach", 0, -1), move("teach", 3, -1), move("teach", 0, -1), move("teach", 3, -1), move("teach", 0, -1), move("teach", 3, -1)], 5)), "listener", {}),
+    given(by_hand(shown(reaching("No choice", "Make it forget. Then play the same three notes, round and round, twice.", ["forget"], "sure", 1, "One arrow out of each note, so nothing is left to chance. It can only repeat you."), [move("forget", -1, -1), move("teach", 0, -1), move("teach", 2, -1), move("teach", 4, -1), move("teach", 0, -1), move("teach", 2, -1), move("teach", 4, -1)], 6)), {}),
+    given(by_hand(shown(counting("A fork", "Now go another way: play a new note after one of the three.", [], "forks", 1, "forks", "At a fork it throws a die. The thicker arrow wins more often, but not always."), [move("teach", 0, -1), move("teach", 3, -1), move("teach", 0, -1)], 7)), {heard: [0, 2, 4, 0, 2, 4, 0], taught: 0}),
+    starts(shown(reaching("A longer memory", "It has heard more now, and looks back one note. Let it look back two.", ["memory"], "memory", 2, "It sounds more like what it heard, and it surprises you less."), [choose("memory", 2)], 8), "listener", {heard: [0, 1, 2, 4, 2, 1, 0, 3, 4, 5, 4, 3, 2, 1, 2, 0, 0, 3, 4, 5, 3, 1, 2, 0]}),
+    given(shown(reaching("Let it stray", "Let it stray often: then it plays any note at all, now and then.", ["wild"], "wild", 3, "Too little chance and it copies. Too much and it forgets you. The music is in between."), [choose("wild", 1), choose("wild", 3)], 6), {memory: 2, wild: 0}),
+    given(by_hand(shown(also(counting("Teach it your own", "Make it forget. Teach it twelve notes of your own, and then try a new number.", ["forget", "seed", "memory", "wild"], "taught", 12, "played", "It plays in your manner now, and it says things you did not."), {did: {name: "throw", n: 1, word: "new number"}}), [move("forget", -1, -1), move("teach", 0, -1), move("teach", 1, -1), move("teach", 2, -1), move("teach", 1, -1), move("teach", 3, -1), move("teach", 2, -1), move("teach", 4, -1), move("teach", 3, -1), move("teach", 5, -1), move("teach", 4, -1), move("teach", 2, -1), move("teach", 0, -1), move("throw", -1, -1)], 6)), {wild: 0, memory: 1, taught: 0}),
+    taking("Add what it played to your song.", "It is a Markov chain. Andrey Markov counted which letter follows which in a poem by Pushkin in 1913, and Lejaren Hiller and Leonard Isaacson wrote music with such tables in 1957.")
+  ]
+}

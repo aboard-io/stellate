@@ -1,0 +1,26 @@
+# @title Aksak semâî
+# @about Aksak semâî: an usul of 10 beats, 3 + 2 + 2 + 3.
+use "world"
+
+let rhythm = {
+  name: "Aksak semâî",
+  kind: "usul",
+  place: "Turkey",
+  region: "West Asia",
+  who: "Learners who strike the knees in lessons, and players of the bendir, kudüm and darbuka",
+  pulses: 10,
+  groups: [3, 2, 2, 3],
+  step: 2,
+  tempo: 200,
+  strokes: "düm - te.ke | düm - | tek - | tek - -",
+  hits: goblet_strokes(),
+  kit: goblet_drum(),
+  use: "The first sections of a saz semâîsi, an instrumental piece, are built on it. The last section goes over to a quicker usul of three or six.",
+  varies: "The slow form, ağır aksak semâî, has more strokes. Some books write the ten as 5 + 5.",
+  sure: "own",
+  source: ["Wikipedia: Saz semai",
+    "The strokes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/turkey/aksak-semai" thing=rhythm play=true

@@ -55,7 +55,8 @@
     "S88World",
     "S88Line",
     "S88Changes",
-    "S88ChordHelp"
+    "S88ChordHelp",
+    "S88Chance"
    ],
    "uses": [
     "engine"
@@ -73,7 +74,8 @@
     "world.js",
     "line.js",
     "changes.js",
-    "chord-help.js"
+    "chord-help.js",
+    "chance.js"
    ]
   },
   {
@@ -463,6 +465,7 @@
     "line-room.js",
     "chords-room.js",
     "colour-room.js",
+    "chance-room.js",
     "dj.js",
     "dnb.js",
     "tape.js",

@@ -97,6 +97,7 @@ What they all share is the core's (`core/commands.js`): `A.tr()` and `A.patch()`
 | `rooms.js`, `room-surfaces.js`, `rhythm-room.js`, `pitch-room.js`, `studios.js`, `play-studios.js`, `dj.js`, `dnb.js`, `sdk.js`, `sdk-builder.js`, `course.js` | Studios, rooms and courses |
 | `rooms.js`, `room-surfaces.js`, `rhythm-room.js`, `line-room.js`, `studios.js`, `play-studios.js`, `dj.js`, `dnb.js`, `sdk.js`, `sdk-builder.js`, `course.js` | Studios, rooms and courses |
 | `rooms.js`, `room-surfaces.js`, `rhythm-room.js`, `chords-room.js`, `studios.js`, `play-studios.js`, `dj.js`, `dnb.js`, `sdk.js`, `sdk-builder.js`, `course.js` | Studios, rooms and courses |
+| `rooms.js`, `room-surfaces.js`, `rhythm-room.js`, `chance-room.js`, `studios.js`, `play-studios.js`, `dj.js`, `dnb.js`, `sdk.js`, `sdk-builder.js`, `course.js` | Studios, rooms and courses |
 | `spl.js`, `spl-editor.js`, `spl-panel.js`, `spl-catalog.js` (made by `npm run spl:index`) | SPL: running it, checking a draft, the catalog |
 | `console.js`, `console-compose.js`, `console-inspect.js`, `console-macros.js`, `console-teach.js` | The console and its lessons |
 | `vid.js`, `film.js`, `video.js`, `blocks.js`, `paint*.js`, `raster.js`, `dve.js`, `motion*.js`, `solid-*.js`, `art.js`, `render.js`, `karaoke.js` | Pictures |

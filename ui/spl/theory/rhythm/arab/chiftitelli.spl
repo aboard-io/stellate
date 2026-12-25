@@ -1,0 +1,28 @@
+# @title Chiftitelli
+# @about Chiftitelli: an iqa' of 8 beats that starts across the beat.
+use "world"
+
+let rhythm = {
+  name: "Chiftitelli",
+  native: "شفتتلي",
+  said: "Turkish çiftetelli, double-stringed; Greek tsifteteli",
+  kind: "iqa'",
+  place: "Turkey, Greece, Egypt and the Levant",
+  region: "West Asia",
+  who: "Players of the darbuka and the riqq",
+  pulses: 8,
+  groups: [4, 4],
+  step: 2,
+  tempo: 150,
+  strokes: "dum -.tak - tak | dum dum tak -",
+  hits: goblet_strokes(),
+  kit: goblet_drum(),
+  use: "Its first half goes long, long, short, across the beat. Its second half lands on the beat. It is slow under an improvised solo.",
+  varies: "It is also played at twice the speed in a bar of four, and some players leave out one of the two dums.",
+  sure: "own",
+  source: ["Maqam World: Ciftetelli",
+    "The strokes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/arab/chiftitelli" thing=rhythm play=true

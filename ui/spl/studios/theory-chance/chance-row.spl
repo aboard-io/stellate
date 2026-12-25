@@ -1,0 +1,21 @@
+# @title Twelve notes in a row
+# @icon noteFlip
+# @order 6
+# @about Every note once, then the same row backwards, upside down, and both
+use "room"
+use "rules"
+
+let room = {
+  title: "Twelve notes in a row", surface: "chance", thing: "A row of twelve",
+  lesson: [
+    starts(by_hand(shown(counting("Every note once", "Press notes in any order until all twelve are used. None may come twice.", ["back"], "placed", 12, "notes", "A row. No note has come more often than another, so none feels like home."), [move("put", 10, -1), move("put", 4, -1), move("put", 6, -1), move("put", 3, -1), move("put", 1, -1), move("put", 8, -1), move("put", 2, -1), move("put", 9, -1), move("put", 7, -1), move("put", 11, -1)], 6)), "row", {row: [0, 5]}),
+    given(shown(reaching("Backwards", "Here is another row. Play it backwards.", ["way"], "way", 1, "The last note comes first. The line on the clock is the same: only the start has moved to its other end."), [choose("way", 1)], 6), {row: [0, 5, 10, 4, 6, 3, 1, 8, 2, 9, 7, 11], way: 0}),
+    given(shown(reaching("Upside down", "Now upside down.", ["way"], "way", 2, "Each step up is now a step down, just as wide. The line on the clock is a mirror picture."), [choose("way", 2)], 6), {way: 0}),
+    given(shown(reaching("Both", "And both at once.", ["way"], "way", 3, "Four ways to say one row, and not one new idea was needed."), [choose("way", 3)], 6), {way: 0}),
+    given(shown(counting("Which one?", "You hear the row, and then one of its other ways. Name two of them right.", ["ask"], "right", 2, "right", "It is hard to hear, and that is no fault of yours. Listen to the first two notes and the last two."), [move("guess", -1, -1), move("guess", -1, -1)], 2), {way: 0, ask: 0, right: 0, told: -1}),
+    given(shown(reaching("Start elsewhere", "Move the whole row five keys up.", ["up"], "up", 5, "It is still the same row. Twelve starts and four ways make 48 forms."), [choose("up", 3), choose("up", 5)], 5), {ask: -1, told: -1, way: 0, up: 0}),
+    given(shown(reaching("Two at once", "Let a second player join, with the row upside down.", ["two"], "two", 1, "Two voices that never copy each other, and all of it is one row."), [choose("two", 1)], 7), {up: 0, two: 0}),
+    given(by_hand(shown(also(counting("Your own row", "Make a row of your own. Then choose how it is played.", ["back", "way", "up"], "placed", 12, "notes", "Order alone gave it a face. Another order is another piece."), {seen: {name: "way", n: 2, word: "tried"}}), [move("put", 0, -1), move("put", 4, -1), move("put", 1, -1), move("put", 7, -1), move("put", 11, -1), move("put", 2, -1), move("put", 8, -1), move("put", 5, -1), move("put", 10, -1), move("put", 3, -1), move("put", 9, -1), move("put", 6, -1), choose("way", 2)], 5)), {row: [], way: 0, up: 0, two: 1}),
+    taking("Add your row to your song.", "Arnold Schoenberg and his pupils Berg and Webern wrote with rows in Vienna in the 1920s. It is called twelve-tone music.")
+  ]
+}

@@ -1,0 +1,42 @@
+# @title Isorhythm
+# @about A rhythm of four notes under a tune of five, until they start together again.
+
+let tune = ["d3", "f3", "e3", "g3", "a3"]
+let above = ["d4", "c4", "e4", "d4", "e4"]
+let higher = ["a4", "f4", "g4", "b4", "c5"]
+let long = [6, 2, 4, 4]
+let tenor = []
+let upper = []
+
+# twenty notes: the rhythm goes round five times and the tune four times
+for i in range(20)
+  let steps = long[i % 4]
+  push(tenor, tune[i % 5] + "@" + str(steps))
+  push(upper, above[i % 5] + "@" + str(steps / 2))
+  push(upper, higher[i % 5] + "@" + str(steps / 2))
+end
+
+let example = {
+name: "Isorhythm",
+  said: "talea is the rhythm, color is the tune",
+  kind: "isorhythm",
+  place: "France",
+  region: "Europe",
+  who: "Singers of motets, from the 1300s on",
+  bpm: 84,
+  parts: [
+    {name: "UPPER", sound: "Recorder, model", text: join(upper, " ")},
+    {name: "TENOR", sound: "Viola, model", text: join(tenor, " ")},
+  ],
+  marks: [
+    {at: 0, len: 16, says: "The rhythm of the low part: long, short, middle, middle"},
+    {at: 16, len: 16, says: "The same rhythm. The tune still has a note to go"},
+  ],
+  use: "The low part has a rhythm and a tune of different lengths, and repeats both. In a motet this holds up the whole piece, and the upper parts sing freely over it.",
+  varies: "The upper part here follows the low one by a rule, note for note. In a motet it has a tune and words of its own. The low part of a real motet is far slower and longer.",
+  sure: "varies",
+  source: ["Wikipedia: Isorhythm", "The tune and the rhythm: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="chance/europe/isorhythm" thing=example play=true

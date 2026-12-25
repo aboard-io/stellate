@@ -108,6 +108,15 @@ Cellular automata as music, for LifeLab and LIFE SUBs; the engine has the same i
 - `RULES`, `FAMILIES`, `shape(name, rows, cols, rule)`, `shapesFor(rule)`: what there is to choose from.
 - `parse(text)`, `typed(text)`, `nameOf(rule)`: a rule's text, what a person types, what it is called.
 
+## Public API: `S88Chance`
+
+The machines of the lessons on rules and chance (`chance.js`): pure functions over plain data.
+
+- `machines`: each has `start(settings)`, `acts`, `score(state)` (its notes) and `facts(state)` (what a lesson checks).
+- `set(kind, state, name, value)`: one setting changed, held to what it may be.
+- `thing(kind, state, name)`: what it has made, as an example of the theory shelf.
+- `dice(seed)`, `next(seed)`: the same seed gives the same throws.
+
 ## Public API: `S88World`
 
 The theory shelf (docs/THEORY-PLAN.md): the records of ui/spl/theory, by id.
@@ -142,5 +151,6 @@ The chords of the harmony lessons, and what a chord does where it stands.
 - `automata.js`
 - `world.js`
 - `line.js` (`S88Line`): a melody in the notes of a scale: reading it, its bends and ornaments, its shape, a scale's phrases
+- `chance.js`
 
 Uses: engine.

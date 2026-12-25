@@ -1,0 +1,33 @@
+# @title A round for three
+# @about One tune, begun three times, one bar apart.
+
+# three bars that sound well together: each is sung while the others are
+let tune = ["c4@4 e4@4 d4@4 c4@4", "e4@4 g4@4 g4@4 e4@4", "g4@4 c5@4 b4@4 g4@4"]
+let rest = "-@16"
+let twice = join(tune, " | ") + " | " + join(tune, " | ")
+
+let example = {
+name: "A round for three",
+  said: "a canon at the unison",
+  kind: "round",
+  place: "Europe",
+  region: "Europe",
+  who: "Three singers, or three groups",
+  bpm: 100,
+  parts: [
+    {name: "FIRST", sound: "Recorder, model", text: twice + " | " + rest + " | " + rest},
+    {name: "SECOND", sound: "Clarinet, model", text: rest + " | " + twice + " | " + rest},
+    {name: "THIRD", sound: "Viola, model", text: rest + " | " + rest + " | " + twice},
+  ],
+  marks: [
+    {at: 0, len: 16, says: "The tune begins alone"},
+    {at: 32, len: 64, says: "All three sing: the three bars of the tune are heard at once"},
+    {at: 96, len: 32, says: "They stop as they came, one after another"},
+  ],
+  use: "Everybody has the same tune and starts at another time. It is written as chords first, one line above another, and then the lines are sung one after another.",
+  sure: "own",
+  source: ["Wikipedia: Round (music)", "Wikipedia: Canon (music)", "The tune: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="chance/europe/canon" thing=example play=true

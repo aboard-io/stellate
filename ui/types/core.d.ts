@@ -777,6 +777,18 @@ interface S88LineApi {
 }
 declare var S88Line: S88LineApi;
 
+// ======================================================================= chance.js: window.S88Chance, music from a rule or a die
+/** a machine: its state is plain data, and everything it decides by chance comes from the state's seed */
+interface ChanceMachine {
+  start(x?: any): any; knobs(v: any): Record<string, { lo?: number; hi?: number; round?: boolean; of?: number[]; flip?: boolean }>; acts: Record<string, (v: any, at?: number, to?: number) => any>; set?(v: any, name: string): void; press?(name: string, at: number): number[] | null;
+  score(v: any): any; facts(v: any): Record<string, any>; [own: string]: any;
+}
+interface S88ChanceApi {
+  machines: Record<string, ChanceMachine>; dice(seed: number): () => number; next(seed: number): number; spread(n: number, k: number): number[]; lcm(a: number, b: number): number; gaps(at: number[], n: number): number[]; keyOf(scale: number[], d: number, base: number): number; FIVE: number[]; MAJOR: number[];
+  text(notes: { s: number; n: number; l: number; v: number }[], len: number): string; set(kind: string, v: any, name: string, value: number): boolean; thing(kind: string, v: any, name: string): any;
+}
+declare var S88Chance: S88ChanceApi;
+
 // ======================================================================= micro.js: window.S88Micro, the DSP-88's microcode (section 49)
 /** a node of DESIGN's graph */
 interface MicroNode { slider?: [string,number,number]; id: string; type: string; x?: number; y?: number; p?: Record<string, number>; /** a FORMULA's (EXPR) formula */ f?: string; /** (49.6) a CONV's impulse: a sample's name */ ir?: string; /** a BLOCK's: the design inside it */ block?: { name: string; graph: MicroGraph } }

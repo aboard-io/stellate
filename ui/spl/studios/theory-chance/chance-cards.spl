@@ -1,0 +1,20 @@
+# @title A game with cards
+# @icon hand
+# @order 9
+# @about Four players, seven cards, and you decide who and when, but not what
+use "room"
+use "rules"
+
+let room = {
+  title: "A game with cards", surface: "chance", thing: "Card game",
+  lesson: [
+    starts(shown(reaching("Bring one in", "The bass plays alone. Bring in one more player: they start at the next bar.", ["in"], "playing", 2, "You said who and when. What they play is up to them."), [move("in", 1, -1)], 6), "cards", {}),
+    given(shown(doing("Swap", "Show the card Swap.", ["swap"], "swap", 1, "Those who played stop, and those who waited start. One card moved all four."), [move("swap", -1, -1)], 5), {on: [1, 1, 0, 0]}),
+    given(shown(doing("Change", "Show Change twice, and leave a few bars between.", ["change"], "change", 2, "The same players with something new. You cannot know what will come, only when."), [move("change", -1, -1), move("change", -1, -1)], 4), {on: [1, 1, 1, 0]}),
+    starts(shown(counting("Remember this", "Show Remember, then Change, then Bring back.", ["keep", "change", "recall"], "came", 1, "brought back", "A place that comes back makes a form. Without it, a game only goes on."), [move("keep", -1, -1), move("change", -1, -1), move("recall", -1, -1)], 4), "cards", {on: [1, 1, 1, 0], bar: [1, 2, 0, 3]}),
+    given(shown(reaching("Step forward", "Choose the clarinet, and show Solo.", ["solo"], "solo", 1, "One is loud and the others make room."), [choose("chosen", 2), move("solo", -1, -1)], 5), {on: [1, 1, 0, 1], chosen: 0, solo: -1}),
+    given(shown(reaching("Follow", "Choose a player, and show Follow: all play what that one plays.", ["follow"], "lead", 1, "All at once it is one line. After so much freedom, that is an event."), [choose("chosen", 1), move("follow", -1, -1)], 5), {solo: -1, lead: -1, on: [1, 1, 1, 1]}),
+    starts(shown(reaching("Lead a game", "Lead a whole game: eight cards or more, five kinds of them, and Stop at the end.", ["in", "swap", "change", "keep", "recall", "solo", "follow", "stop", "start"], "game", 1, "The game is over, and you hear it again as a piece. Press Start for another."), [move("in", 1, -1), move("in", 2, -1), move("keep", -1, -1), move("change", -1, -1), move("in", 3, -1), move("swap", -1, -1), move("solo", -1, -1), move("recall", -1, -1), move("follow", -1, -1), move("stop", -1, -1)], 9), "cards", {}),
+    taking("Add your game to your song.", "John Zorn wrote game pieces for players who improvise. In Cobra, of 1984, cards tell them who plays and when, and never what. The cards here are our own.")
+  ]
+}

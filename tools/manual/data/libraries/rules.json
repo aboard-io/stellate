@@ -1,0 +1,149 @@
+{
+ "about": "The `rules` library makes the steps of a lesson on rules and chance. Each function returns one step, which says what the learner does and how the lesson checks it.",
+ "intro": "A lesson is a room with the surface `\"chance\"` and a list of these steps. A small machine makes music from a rule or a die, and each step asks for one change to it. Everything that uses chance has a number, its seed: the same number gives the same music.",
+ "guide": [
+  "theory",
+  "studios"
+ ],
+ "functions": {
+  "reaching": {
+   "about": "Asks until a fact about the machine comes to a value.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "play": "(list) The settings and moves that the learner may touch.",
+    "fact": "(string) What is measured, for example `\"hits\"`, `\"rubs\"` or `\"rows\"`.",
+    "value": "(number or string) What it must come to.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"rules\"\nsay reaching(\"Where it rubs\", \"Find the start with no cross.\", [\"entry\"], \"smooth\", 1, \"All is smooth.\").goal"
+  },
+  "counting": {
+   "about": "Asks until a fact about the machine comes to a number or more.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "play": "(list) The settings and moves that the learner may touch.",
+    "fact": "(string) What is measured, for example `\"hits\"`, `\"rubs\"` or `\"rows\"`.",
+    "n": "(number) How many.",
+    "word": "(string) What is counted, as it stands in the line under the step.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"rules\"\nsay counting(\"Never the same twice\", \"Ring six rows.\", [\"both\", \"middle\"], \"rows\", 6, \"rows\", \"Six rows.\").goal"
+  },
+  "doing": {
+   "about": "Asks for a move to be made a number of times.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "play": "(list) The settings and moves that the learner may touch.",
+    "move": "(string) The move, for example `\"throw\"`.",
+    "n": "(number) How many.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"rules\"\nsay doing(\"Throw\", \"Throw the dice.\", [\"seed\"], \"throw\", 1, \"Eight dice.\").goal"
+  },
+  "trying": {
+   "about": "Asks for a number of different values of one setting.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "play": "(list) The settings and moves that the learner may touch.",
+    "name": "(string) The name of the setting or the move.",
+    "n": "(number) How many.",
+    "word": "(string) What is counted, as it stands in the line under the step.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"rules\"\nsay trying(\"Follow\", \"Follow each bell.\", [\"bell\"], \"bell\", 4, \"tried\", \"One path.\").goal"
+  },
+  "listening": {
+   "about": "Asks the learner to listen for some seconds.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "secs": "(number) Seconds.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"rules\"\nsay listening(\"Until they meet\", \"Listen for the start.\", 12, \"There.\").goal"
+  },
+  "taking": {
+   "about": "Makes the last step, which puts the music in the song.",
+   "params": {
+    "ask": "(string) The sentence that says what to do.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"rules\"\nsay taking(\"Add it to your song.\", \"It is yours.\").goal"
+  },
+  "starts": {
+   "about": "Starts a step from a new machine.",
+   "params": {
+    "s": "(map) The step.",
+    "machine": "(string) One of `even`, `bells`, `round`, `phase`, `lengths`, `row`, `waltz`, `walk`, `cards` and `listener`.",
+    "give": "(map) The settings to start from. `seed` is the number of the die."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"rules\"\nlet s = starts(taking(\"Add it.\", \"Yours.\"), \"walk\", {seed: 88})\nsay s.set.start"
+  },
+  "given": {
+   "about": "Keeps the machine as it stands and changes some of its settings.",
+   "params": {
+    "s": "(map) The step.",
+    "give": "(map) The settings to start from. `seed` is the number of the die."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"rules\"\nlet s = given(taking(\"Add it.\", \"Yours.\"), {pull: 2})\nsay s.set.give.pull"
+  },
+  "by_hand": {
+   "about": "Lets the learner change notes, bars or hits on the picture.",
+   "params": {
+    "s": "(map) The step."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"rules\"\nsay by_hand(taking(\"Add it.\", \"Yours.\")).edit"
+  },
+  "also": {
+   "about": "Adds a second check to a step.",
+   "params": {
+    "s": "(map) The step.",
+    "check": "(map) Another check, as the other functions make them: `is`, `most`, `seen` or `did`."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"rules\"\nlet s = also(taking(\"Add it.\", \"Yours.\"), {is: {fact: \"home\", value: 1}})\nsay len(s.check.all)"
+  },
+  "shown": {
+   "about": "Says what **Show me** does in a step.",
+   "params": {
+    "s": "(map) The step.",
+    "moves": "(list) What to show, made with `choose` and `move`.",
+    "secs": "(number) Seconds."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"rules\"\nlet s = shown(taking(\"Add it.\", \"Yours.\"), [move(\"throw\", -1, -1)], 4)\nsay len(s.show)"
+  },
+  "choose": {
+   "about": "Changes a setting, for `shown`.",
+   "params": {
+    "name": "(string) The name of the setting or the move.",
+    "value": "(number or string) What it must come to."
+   },
+   "returns": "one thing for the list of `shown`",
+   "example": "use \"rules\"\nsay choose(\"shift\", 1).name"
+  },
+  "move": {
+   "about": "Makes a move, for `shown`.",
+   "params": {
+    "name": "(string) The name of the setting or the move.",
+    "at": "(number) Where, or -1 for nowhere.",
+    "onto": "(number) Which note, bar or place goes there, or -1."
+   },
+   "returns": "one thing for the list of `shown`",
+   "example": "use \"rules\"\nsay move(\"pick\", 7, 0).at"
+  }
+ }
+}

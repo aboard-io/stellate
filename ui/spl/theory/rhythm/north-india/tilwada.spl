@@ -1,0 +1,28 @@
+# @title Tilwada
+# @about Tilwada: sixteen slow beats with the parts of Tintal and other strokes.
+use "world"
+
+let rhythm = {
+  name: "Tilwada",
+  native: "तिलवाड़ा",
+  kind: "tala",
+  place: "North India, Pakistan and Bangladesh",
+  region: "South Asia",
+  who: "Tabla players, under slow khyal",
+  pulses: 16,
+  groups: [4, 4, 4, 4],
+  step: 4,
+  tempo: 60,
+  hands: ["sam", "clap", "wave", "clap"],
+  strokes: "dha ti.ra.ki.ta dhin dhin | dha dha tin tin | ta ti.ra.ki.ta dhin dhin | dha dha dhin dhin",
+  hits: tabla_strokes(),
+  kit: tabla(),
+  use: "The same sixteen beats and hand signs as Tintal. What differs is the strokes and the speed.",
+  varies: "Schools and players change the strokes. This is one usual form of the theka.",
+  sure: "own",
+  source: ["Wikipedia: Tala (music)",
+    "The strokes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/north-india/tilwada" thing=rhythm play=true

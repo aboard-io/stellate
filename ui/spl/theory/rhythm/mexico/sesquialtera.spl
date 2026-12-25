@@ -1,0 +1,26 @@
+# @title Sesquialtera
+# @about Sesquialtera: two threes, then three twos, in the same time.
+use "world"
+
+let rhythm = {
+  name: "Sesquialtera",
+  said: "from the Latin for one and a half",
+  kind: "cross",
+  place: "Mexico, and much of Latin America and Spain",
+  region: "North America",
+  who: "Bands of the son from Jalisco and Veracruz, among many",
+  pulses: 12,
+  groups: [3, 3, 2, 2, 2],
+  step: 2,
+  tempo: 380,
+  lines: {RIGHT: "X..X..X.X.X.", LEFT: "x.....x....."},
+  kit: two_hands(),
+  use: "One, two, three, one, two, three, one, two, one, two, one, two. The pulse never changes, only how it is grouped.",
+  varies: "In a son the two groupings may sound at once, in the bass and in the strumming, as well as in turn.",
+  sure: "sources",
+  source: ["Wikipedia: Hemiola",
+    "Wikipedia: Son mexicano"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/mexico/sesquialtera" thing=rhythm play=true

@@ -1,0 +1,20 @@
+# @title One tune, two lengths
+# @icon layers
+# @order 5
+# @about A tune of five on a rhythm of four: how long until they meet?
+use "room"
+use "rules"
+
+let room = {
+  title: "One tune, two lengths", surface: "chance", thing: "Two lengths",
+  lesson: [
+    starts(shown(reaching("A rhythm, then a tune", "Here is a rhythm of four notes. Give it the tune.", ["tune"], "tune", 1, "Four notes on a rhythm of four: every round is the same. A low string marks where the rhythm starts."), [choose("tune", 1)], 4), "lengths", {tune: 0}),
+    given(shown(reaching("One note more", "Make the tune five notes long. The rhythm stays at four.", ["notes"], "notes", 5, "Now the tune starts one place later in the rhythm each time."), [choose("notes", 5)], 8), {tune: 1}),
+    listening("Until they meet", "Listen for the place where the tune and the low string start together. It comes once in a long round.", 12, "Every note of the tune has now had every length of the rhythm."),
+    given(shown(reaching("How long?", "The tune has three notes now, and the rhythm four. How many notes until both start together?", ["guess"], "right", 1, "3 × 4 = 12. After that it all begins again."), [choose("guess", 12)], 6), {notes: 3, beats: 4, guess: 0}),
+    given(shown(reaching("Six and four", "Make the tune six notes long, and see how soon they meet.", ["notes"], "notes", 6, "After 12 and not 24, because two goes into both. Lengths that share nothing last longest."), [choose("notes", 4), choose("notes", 5), choose("notes", 6)], 6), {}),
+    given(shown(counting("As long as you can", "Choose two lengths that need 30 notes or more to meet.", ["notes", "beats"], "meet", 30, "notes", "Two short things made a long one."), [choose("beats", 5), choose("notes", 7)], 10), {}),
+    given(by_hand(shown(counting("Your own", "Change the tune on the picture and the lengths of the rhythm. Three changes or more.", ["beat"], "changed", 3, "changed", "You wrote a tune and a rhythm. The rule wrote the piece."), [move("put", 1, 5), move("beat", 0, -1), move("put", 3, 1)], 6)), {}),
+    taking("Add it to your song.", "Composers of motets in France in the 1300s worked like this, Guillaume de Machaut among them. They called the rhythm talea and the tune color. Today we say isorhythm.")
+  ]
+}

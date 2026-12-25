@@ -52,6 +52,7 @@ export const COMMAND_PAGES = [
   ['lesson', 'Lesson commands', ['course', 'tutorial', 'beat', 'voices']],
   ['tune', 'Pitch lesson commands', ['tune']],
   ['line', 'Melody lesson commands', ['line']],
+  ['chance', 'Commands for rules and chance', ['chance']],
 ];
 export const pageOfCommand = id => { let best = null; for (const [name, , starts] of COMMAND_PAGES) for (const s of starts) if ((id === s || id.startsWith(s + '.')) && (!best || s.length > best[1])) best = [name, s.length]; return best && best[0]; };
 

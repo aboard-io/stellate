@@ -1,0 +1,20 @@
+# @title A walk by chance
+# @icon steps
+# @order 8
+# @about The difference between throwing notes and taking steps
+use "room"
+use "rules"
+
+let room = {
+  title: "A walk by chance", surface: "chance", thing: "A walk",
+  lesson: [
+    starts(shown(doing("Sixteen throws", "Each note here has its own throw. Make two more lines.", ["seed"], "throw", 2, "Up here, down there. No note knows the one before it."), [move("throw", -1, -1), move("throw", -1, -1)], 5), "walk", {seed: 88}),
+    given(shown(reaching("Take steps", "Choose steps. Now each note is one step from the last.", ["way"], "way", 1, "Still all chance, but it is a line now. You could sing it."), [choose("way", 1)], 6), {way: 0, stride: 1}),
+    given(shown(reaching("Longer legs", "Let it take steps of up to five.", ["stride"], "stride", 5, "The longer the steps, the more it sounds like throws again."), [choose("stride", 3), choose("stride", 5)], 5), {way: 1, stride: 1}),
+    given(shown(reaching("A home", "A walk drifts away. Give it a strong pull to the green line.", ["pull"], "pull", 3, "It still wanders, but it comes back. That is what a home note does in a tune."), [choose("pull", 3)], 6), {way: 1, stride: 2, pull: 0}),
+    given(shown(reaching("Look for an ending", "Try new numbers until the last note is on the green line.", ["seed"], "home", 1, "You heard many and kept one. The number brings it back whenever you want."), [move("throw", -1, -1), move("throw", -1, -1), move("throw", -1, -1)], 4), {pull: 2, stride: 2, seed: 21}),
+    given(shown(reaching("A second walker", "Let a slow, low walker join in.", ["two"], "two", 1, "Two walks that do not know each other. Where they meet is chance too."), [choose("two", 1)], 6), {two: 0}),
+    given(by_hand(shown(counting("Bend it", "Find a walk you like. Then move two notes where you want them.", ["seed", "stride", "pull"], "bent", 2, "moved", "Chance found the path, and you changed it where it counted."), [move("throw", -1, -1), move("put", 7, 12), move("put", 15, 7)], 5)), {bent: {}}),
+    taking("Add your walk to your song.", "Mathematicians call this a random walk. Iannis Xenakis drew lines for solo violin from such walks in the 1970s.")
+  ]
+}

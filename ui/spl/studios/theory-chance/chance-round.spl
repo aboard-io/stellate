@@ -1,0 +1,20 @@
+# @title A round by rule
+# @icon loop
+# @order 3
+# @about One line that keeps itself company: later, higher, upside down, half as fast
+use "room"
+use "rules"
+
+let room = {
+  title: "A round by rule", surface: "chance", thing: "A round",
+  lesson: [
+    starts(shown(reaching("Let a second player follow", "One player goes round and round. Bring in a second, two notes later.", ["entry"], "entry", 2, "The same line, later. That is all a round is."), [choose("entry", 2)], 6), "round", {}),
+    given(shown(reaching("Where it rubs", "A cross marks notes that rub. Try the other starts and find the one with no cross.", ["entry"], "smooth", 1, "Four notes later, all is smooth. The line did not change, only the wait."), [choose("entry", 3), choose("entry", 4)], 6), {entry: 2}),
+    given(by_hand(shown(reaching("Mend the line", "The start stays at three notes. Change notes of the line until no cross is left.", [], "rubs", 0, "A line for a round is written against itself. Each note you change is heard twice."), [move("put", 2, 4), move("put", 3, 0)], 5)), {entry: 3, line: [0, 2, 3, 1, 4, 2, 0, 1]}),
+    given(shown(reaching("Higher", "Let the second player start a fifth higher.", ["up"], "up", 4, "A fifth is five notes, counting both ends: C, D, E, F, G. The shape is the same, and the two are easier to tell apart."), [choose("up", 4)], 6), {line: [0, 2, 3, 1, 4, 2, 0, 1], entry: 4, up: 0}),
+    given(shown(reaching("Upside down", "Turn the second player upside down.", ["over"], "over", 1, "Where the first goes up, the second goes down. Look at the two shapes."), [choose("over", 1)], 6), {up: 0, over: 0}),
+    given(shown(reaching("Half as fast", "Now let the second player take twice as long over each note.", ["slow"], "slow", 1, "The first goes round twice while the second goes round once."), [choose("slow", 1)], 9), {over: 0, slow: 0}),
+    given(by_hand(shown(reaching("Write your own", "Write a line of eight notes and choose the rules. One cross is allowed.", ["entry", "up", "over", "slow"], "good", 1, "It holds together, and you wrote only half of what is heard."), [move("put", 0, 0), move("put", 1, 2), move("put", 2, 4), move("put", 3, 2), move("put", 4, 0), move("put", 5, 2), move("put", 6, 4), move("put", 7, 2), choose("entry", 2)], 5)), {line: [-1, -1, -1, -1, -1, -1, -1, -1], entry: 0, up: 0, over: 0, slow: 0}),
+    taking("Add your round to your song.", "Canon is the Greek word for a rule. People have sung rounds in Europe since the 1200s at least, and Bach wrote canons with every rule you used here.")
+  ]
+}

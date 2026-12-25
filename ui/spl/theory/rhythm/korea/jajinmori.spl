@@ -1,0 +1,28 @@
+# @title Jajinmori
+# @about Jajinmori: four quick beats of three.
+use "world"
+
+let rhythm = {
+  name: "Jajinmori",
+  native: "자진모리",
+  said: "jajin is quick and close together",
+  kind: "jangdan",
+  place: "Korea",
+  region: "East Asia",
+  who: "Drummers in pansori, sanjo and farmers’ bands",
+  pulses: 12,
+  groups: [3, 3, 3, 3],
+  step: 2,
+  tempo: 420,
+  strokes: "deong - - | kung - - | kung - deok | kung - -",
+  hits: {deong: ["LOW", "HIGH"], kung: ["LOW"], deok: ["HIGH"], gi: ["GRACE"], deo: ["HIGH"], reo: ["GRACE"]},
+  kit: [tuned_drum("LOW", "World kit, model/FRAME DRUM", 108, -3), drum("HIGH", "Hand drum kit, model/CONGA SLAP", 92), drum("GRACE", "World kit, model/RIQ", 54)],
+  use: "It drives. In pansori it carries scenes where many things happen at once.",
+  varies: "Farmers’ bands and pansori drummers each have their own version. This is the basic one.",
+  sure: "varies",
+  source: ["Wikipedia: Traditional Korean rhythm",
+    "Where each stroke falls: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/korea/jajinmori" thing=rhythm play=true

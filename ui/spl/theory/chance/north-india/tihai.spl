@@ -1,0 +1,35 @@
+# @title Tihai
+# @about A phrase three times over, so that its last stroke falls on the first beat.
+
+# five beats three times and one beat of rest between: 5 + 1 + 5 + 1 + 5 = 17 beats.
+# Started on beat 1 of a round of sixteen, the seventeenth beat is beat 1 of the next
+let phrase = "e4@1 c4@1 e4@1 c4@1 e4@1 d4@1 e4@1 c4@1"
+let round = "c4@2! e4@2 e4@2 c4@2 c4@2! e4@2 e4@2 c4@2 e4@2 e4@2 e4@2 c4@2 c4@2! e4@2 e4@2 c4@2"
+let land = " c4@2! -@2 "
+
+let example = {
+name: "Tihai",
+  native: "तिहाई",
+  kind: "cadence",
+  place: "North India",
+  region: "South Asia",
+  who: "Players of tabla, sitar and other instruments, and dancers of kathak",
+  bpm: 100,
+  parts: [
+    {name: "DRUM", sound: "Log drum, sampled", text: round + " | " + phrase + land + phrase + land + phrase + " | " + round},
+    {name: "BEAT ONE", sound: "Vibraphone, model", text: "c5@4? -@28 | -@32 | c5@4? -@28"},
+  ],
+  marks: [
+    {at: 0, len: 32, says: "A round of sixteen beats"},
+    {at: 32, len: 10, says: "The phrase, five beats"},
+    {at: 44, len: 10, says: "Again"},
+    {at: 56, len: 10, says: "And again: its last stroke is beat one"},
+  ],
+  use: "A tihai ends a solo or leads back to the theme. The listeners count along, and hear it land. A player works out where to start from the length of the phrase and of the rests.",
+  varies: "The phrase may have any length, with rests or without. Some tihais are said three times themselves, which makes nine. The strokes here are our own, on two notes of a log drum in place of a tabla.",
+  sure: "varies",
+  source: ["Wikipedia: Tihai", "The phrase: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="chance/north-india/tihai" thing=example play=true

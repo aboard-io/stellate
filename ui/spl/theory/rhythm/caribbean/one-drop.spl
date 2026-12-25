@@ -1,0 +1,25 @@
+# @title One drop
+# @about One drop: a reggae beat with nothing on the first beat.
+use "world"
+
+let rhythm = {
+  name: "One drop",
+  kind: "drum pattern",
+  place: "Kingston, Jamaica",
+  region: "The Caribbean",
+  who: "Reggae drummers",
+  pulses: 8,
+  groups: [2, 2, 2, 2],
+  step: 2,
+  tempo: 150,
+  lines: {KICK: "....X...", SNARE: "....x...", HAT: "xxxxxxxx"},
+  kit: drum_kit(),
+  use: "The one is left empty, and the kick and the snare fall together on the third beat. The guitar plays on two and four.",
+  varies: "Counted twice as fast, the drop comes on two and four. In rockers and steppers the kick comes back to the first beat.",
+  sure: "own",
+  source: ["Wikipedia: One drop rhythm",
+    "The hat: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/caribbean/one-drop" thing=rhythm play=true
