@@ -97,21 +97,30 @@ window.S88Rooms.made.export = async (el, g) => {
   const stop = () => { if (!job) return; job.stop = true; job.off.abort(); if (C.when('song.exportStop')) C.exec('song.exportStop'); };
   /** the song's video with its sound: every frame drawn at the bar the sound is at, as fast as it can be */
   async function film(mine, r0, tell) {
-    tell(0, msg('export-stage-loading-the-video')); await window.S88Rooms.need('os/host/encoder.js'); g.X.videoMods(); for (let i = 0; i < 200 && !ready(); ++i) await wait(100); if (!ready()) throw new Error(msg('export-the-video-did-not-load'));
+    tell(0, msg('export-stage-loading-the-video')); await window.S88Rooms.need('os/host/encoder.js'); g.X.videoMods(); for (let i = 0; i < 200 && !ready(); ++i) { if (mine.stop) return null; await wait(100); } if (mine.stop) return null; if (!ready()) throw new Error(msg('export-the-video-did-not-load'));
     const song = JSON.parse(JSON.stringify(S())), proj = JSON.parse(JSON.stringify(window.S88Video.project())), a = r0.range === 'song' ? 0 : o.from - 1, b = r0.range === 'song' ? all() : o.to, t0 = secs(a), at = Float64Array.from({ length: (b - a) * 4 + 1 }, (_, i) => barSecs(song, a + i / 4) - t0); // (as they are now, like the sound: the song can be changed meanwhile)
-    const { blob, error, name: wav } = await X.ask({ ...r0, mix: true, stems: false, midi: '', format: '24', rate: 48000 }, { keep: true, progress: p => tell(p * 0.3, msg('export-stage-making-the-sound')) }); if (error) throw new Error(error); if (!blob || mine.stop) return null;
-    const au = await new OfflineAudioContext(2, 1, 48000).decodeAudioData(await blob.arrayBuffer()), L = au.getChannelData(0), R = au.numberOfChannels > 1 ? au.getChannelData(1) : L, block = 48000 / FPS, n = Math.ceil(au.length / block), enc = await window.S88Host.encoder({ w: W, h: H, fps: FPS, rate: 48000, scale: 1, format: o.videoFormat || 'auto' }); if (enc.why) throw new Error(enc.why);
+    let { blob, error, name: wav } = await X.ask({ ...r0, mix: true, stems: false, midi: '', format: '24', rate: 48000 }, { keep: true, progress: p => tell(p * 0.3, msg('export-stage-making-the-sound')) }); if (error) throw new Error(error); if (!blob || mine.stop) return null;
+    // Release the raw WAV blob and buffer immediately after decoding so they do not coexist with video encoding.
+    let wavBuf = await blob.arrayBuffer(); blob = null;
+    let au = await new OfflineAudioContext(2, 1, 48000).decodeAudioData(wavBuf); wavBuf = null;
+    let L = au.getChannelData(0), R = au.numberOfChannels > 1 ? au.getChannelData(1) : L;
+    const block = 48000 / FPS, n = Math.ceil(au.length / block); if (mine.stop) { au = L = R = null; return null; }
+    const enc = await window.S88Host.encoder({ w: W, h: H, fps: FPS, rate: 48000, scale: 1, format: o.videoFormat || 'auto', asBlob: true }); if (enc.why) throw new Error(enc.why); if (mine.stop) { au = L = R = null; enc.close(); return null; }
     const VE = window.S88VideoEngine, cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true }); cv.width = W; cv.height = H;
     const v = g.X.film, clock = x => barSecs(song, x); let q = 0, missing = false;
     const draw = async (k, bar, l, r) => { let e = 0; for (let i = 0; i < l.length; i += 4) e = Math.max(e, Math.abs(l[i]), Math.abs(r[i])); await VE.exactFrame(proj, { making: true, signal: mine.off.signal, reset: k === 0, secs: clock, selScene: 0, selObjId: '', scrubFrac: 0, syncPlayhead: true, playing: true, songBar: bar, previewTrans: null, lyrics: window.S88Video.lyrics(song, bar), audio: { cv: window.S88NewSchool.clock(song, bar), level: clamp(e, 0, 1), scope: l, bins: bands(l), bpm: song.bpm } }, cv); };
     v.on = true; // (the pictures have one clock. It is the film's until the film is done, so the drawer's stage waits)
     try {
       for (let i = 0; (missing = !proj.scenes.map(x => VE.sceneReady(x)).every(Boolean)) && i < 200; ++i) { if (mine.stop) return null; tell(0.3, msg('export-stage-loading-the-pictures')); await wait(100); }
+      if (mine.stop) return null;
       for (let k = 0; k < n; ++k) { if (mine.stop) return null; const t = k / FPS; while (q < at.length - 2 && at[q + 1] <= t) q++; const bar = Math.min(b - 0.001, a + (q + clamp((t - at[q]) / (at[q + 1] - at[q] || 1), 0, 1)) / 4); const l = new Float32Array(block), r = new Float32Array(block); l.set(L.subarray(k * block, (k + 1) * block)); r.set(R.subarray(k * block, (k + 1) * block));
-        await draw(k, bar, l, r); enc.frame(new Uint8Array(c.getImageData(0, 0, W, H).data.buffer), k); enc.audio(l, r); await enc.ready(); if (k % 10 === 0) tell(0.3 + 0.7 * k / n, msg('export-stage-drawing-the-video')); }
-      const out = await enc.end(n * 1000 / FPS), name = wav.replace(/\.\w+$/, '') + '.' + out.ext; if (mine.stop) return null; const file = new Blob([out.bytes], { type: out.mime }); window.S88Host.download(name, out.bytes, out.mime); return { name, blob: file, frames: n, missing };
+        await draw(k, bar, l, r); if (mine.stop) return null; enc.frame(new Uint8Array(c.getImageData(0, 0, W, H).data.buffer), k); enc.audio(l, r); await enc.ready(); if (k % 10 === 0) tell(0.3 + 0.7 * k / n, msg('export-stage-drawing-the-video')); }
+      // Release decoded stereo PCM before container finalization.
+      au = L = R = null;
+      if (mine.stop) return null;
+      const out = await enc.end(n * 1000 / FPS), name = wav.replace(/\.\w+$/, '') + '.' + out.ext; if (mine.stop) return null; const file = out.blob || new Blob([out.bytes], { type: out.mime }); window.S88Host.download(name, file, out.mime); return { name, blob: file, frames: n, missing };
     } catch (e) { if (mine.stop) return null; throw e; // (stopped in the middle of a picture)
-    } finally { v.on = false; enc.close(); }
+    } finally { au = L = R = null; v.on = false; enc.close(); }
   }
   const ready = () => !!(window.S88Video && window.S88VideoEngine && window.S88NewSchool && (() => { try { return window.S88Video.project().scenes.length; } catch (e) { return 0; } })()), barSecs = (s, bar) => { const m = M.tempoMap(s); return m ? bar >= all() ? m.secs : m.at(bar * 16) : bar * 240 / (s.bpm || 120); };
 

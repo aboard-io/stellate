@@ -176,7 +176,7 @@ interface S88LibApi {
   local: LocalStandIns;
   /** an engine call (the engine's answer, any: its JSON as the caller reads it), else the local version's, else null */
   api(cmd: string, ...args: any[]): Promise<any>;
-  download(name: string, bytes: Uint8Array, mime?: string): boolean;
+  download(name: string, bytes: Uint8Array | Blob, mime?: string): boolean;
   /** the host's downloads capability, asked for inside the click; null with no such host */
   downloadsCapability(): Promise<DownloadsCap | null> | null;
   exportFile(name: string, bytes: Uint8Array, mime: string, cap?: Promise<DownloadsCap | null> | null): Promise<ExportResult>;
