@@ -47,7 +47,7 @@ def _gm_rows()
   ["Slap Bass 2","Slap bass 2","Bass","Electric bass","network","",0,0],
   ["Synth Bass 1","Synth bass 1","Bass","Synth bass","synth","GM synth bass 1",-7,1],
   ["Synth Bass 2","Synth bass 2","Bass","Synth bass","synth","GM synth bass 2",-9.1,1],
-  ["Violin","Violin","Strings","Violin","model","Violin, model",5,0],
+  ["Violin","Violin","Strings","Violin","model","Violin, model",0.2,0],
   ["Viola","Viola","Strings","Viola","model","Viola, model",5.4,0],
   ["Cello","Cello","Strings","Cello","model","Cello, model",3,0],
   ["Contrabass","Contrabass","Strings","Double bass","model","Double bass, model",10.6,0],

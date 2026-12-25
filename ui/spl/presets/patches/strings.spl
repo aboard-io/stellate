@@ -12,7 +12,7 @@ push(presets, patch({
   about: "A bow that sticks and slips on four strings and a body in front; a line slurs.",
   patch: {
     filter: 0, slop: 0, player: 100, handling: 70,
-    ops: [{type: "PHYS", wave: 9, vel: 85, pos: 48, posY: 54, posZ: 88, damp: 18, snap: 0, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+    ops: [{type: "PHYS", wave: 9, vel: 85, pos: 40, posY: 66, posZ: 94, damp: 18, snap: 0, breath: 40, dens: 62, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own tone as the bow draws the string"},
 }))
