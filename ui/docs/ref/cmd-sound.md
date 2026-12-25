@@ -502,7 +502,7 @@ Table: Arguments of rack.module
 | `row` | whole number | No |  |  | The row of the rack, counted from 0. |
 | `before` | string | No |  |  | The module to put it in front of, by its panel name. |
 | `spot` | map | No |  |  | The place in a case: a map with `row` and `x`. |
-| `corner` | whole number | No |  |  |  |
+| `corner` | whole number | No |  |  | The corner of the cube to change, 0 to 7, when the rack is a cube of eight. Without it, the first. |
 
 Needs: a rack on the track. Changes: the rack.
 

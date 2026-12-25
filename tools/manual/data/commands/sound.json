@@ -621,7 +621,7 @@
     "row": "The row of the rack, counted from 0.",
     "before": "The module to put it in front of, by its panel name.",
     "spot": "The place in a case: a map with `row` and `x`.",
-    "corner": "The part of the case to add it to, when the rack has more than one."
+    "corner": "The corner of the cube to change, 0 to 7, when the rack is a cube of eight. Without it, the first."
    },
    "needs": "a rack on the track",
    "changes": "the rack",
