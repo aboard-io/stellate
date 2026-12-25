@@ -242,6 +242,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [CHOIR](ref-destinations.md#choir), Modulation destinations
 - [Choose a sound by a slider](../spl-cookbook.md#choose-a-sound-by-a-slider), Recipes
 - [Choose six steps for the bass](../play-acid.md#choose-six-steps-for-the-bass), Follow along: Acid house
+- [Choose where to begin](../model-recording.md#choose-where-to-begin), Model a recording
 - [Choosing a console](../mixing.md#choosing-a-console), Mixing
 - [Choosing a cube and moving the point](../cubes.md#choosing-a-cube-and-moving-the-point), Cubes
 - [Choosing a genre in the Library](../genres.md#choosing-a-genre-in-the-library), Genres and the composer
@@ -520,6 +521,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Generative music](../generative.md)
 - [Genre design commands](cmd-design-genre.md)
 - [Genres and the composer](../genres.md)
+- [Give it some notes](../model-recording.md#give-it-some-notes), Model a recording
 - [Give the tutorial its steps](../spl-errors.md#give-the-tutorial-its-steps), Error messages
 - [Give the tutorial its X](../spl-errors.md#give-the-tutorial-its-x), Error messages
 - [Giving a part of a rack its own bus](../mixing.md#giving-a-part-of-a-rack-its-own-bus), Mixing
@@ -597,6 +599,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 ## K
 
+- [Keep it](../model-recording.md#keep-it), Model a recording
 - [Keeping a copy](../files.md#keeping-a-copy), Songs and files
 - [Keeping what you made](../studios.md#keeping-what-you-made), Studios and rooms
 - [Keeping what you played](../midi.md#keeping-what-you-played), MIDI
@@ -683,6 +686,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Make the beat](../play-acid.md#make-the-beat), Follow along: Acid house
 - [Make the clocks tick](../clocks.md#make-the-clocks-tick), The clock shop
 - [Make the first voice rest](../play-return.md#make-the-first-voice-rest), Follow along: The return
+- [Make the model](../model-recording.md#make-the-model), Model a recording
 - [Make the section fit](../play-minuet.md#make-the-section-fit), Follow along: Minuet
 - [Make the wheels](../night-train.md#make-the-wheels), Night train
 - [Making a beat in SPL](../first-song.md#making-a-beat-in-spl), A first song
@@ -742,6 +746,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Mixing](../mixing.md)
 - [Mixing the pads](../drum-kits.md#mixing-the-pads), Drum kits
 - [Mixing two songs on the decks](../live.md#mixing-two-songs-on-the-decks), Playing live
+- [Model a recording](../model-recording.md)
 - [Modeler](../products.md#modeler), The seven products
 - [Models of instruments](../models.md)
 - [Modular racks](../racks.md)
@@ -954,6 +959,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [RANDINT WANTS NUMBERS](../spl-errors.md#randint-wants-numbers), Error messages
 - [Random numbers](../spl-evaluation.md#random-numbers), How a script runs
 - [RANGE WANTS NUMBERS](../spl-errors.md#range-wants-numbers), Error messages
+- [Read the result](../model-recording.md#read-the-result), Model a recording
 - [Read the tone](../reference.md#read-the-tone), Finish the mix
 - [Reading a cube another way](../cubes.md#reading-a-cube-another-way), Cubes
 - [Reading a part](../spl-expressions.md#reading-a-part), Expressions

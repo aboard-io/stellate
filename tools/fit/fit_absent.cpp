@@ -1,5 +1,5 @@
 // The browser's fitter carries only the models it can fit (wasm/build_fit.sh). Kinds.cpp's table names every model there
-// is, so the others stand here as names with nothing behind them. ui/os/app/model-fit.js offers none of these.
+// is, so the others stand here as names with nothing behind them. ui/fit-job.js offers none of these.
 #include "FmVoice.h"
 #include "Wild.h"
 

@@ -3,15 +3,17 @@
 // at most eight, and this thread only passes numbers.
 //   const s = S88FitSearch(count?, spawn?)        the workers (spawn: another way to start one, as the tests do)
 //   await s.rank(models, notes, recordings, stop) instruments as they are, nearest first: [{ model, distance }]
-//   await s.nearest(models, notes, recordings, { stop, progress })  the same, the nearest dozen tried for a moment each
-//   await s.fit(model, notes, held, recordings, { evals, stop, seed, better, progress })
+//   await s.nearest(models, notes, recordings, { stop, progress, trying })  the same, the nearest dozen tried for a moment each
+//   await s.fit(model, notes, held, recordings, { evals, stop, seed, better, progress, hold, look })
+//                                                 better: told of each improvement. hold: a promise to wait for between rounds.
+//                                                 look: only play and measure the instrument as it is
 //   s.close()                                     ends them, whatever they were doing
 (function (root) {
 'use strict';
 const J = () => root.S88FitJob;
 /** a worker as a function: ask(what, message) gives a promise */
 function port() {
-  const w = new root.Worker('fit-worker.js?1'), waiting = new Map();
+  const w = new root.Worker('fit-worker.js?2'), waiting = new Map();
   let n = 0, dead = null;
   const fail = e => { dead = e; for (const q of waiting.values()) q.no(e); waiting.clear(); };
   w.onmessage = ({ data }) => { const q = waiting.get(data.id); waiting.delete(data.id); if (data.error) q?.no(new Error(data.error)); else q?.ok(data.value); };
@@ -52,10 +54,10 @@ root.S88FitSearch = function (count = cores(), spawn = port) {
       if (stop?.aborted) return [];
       who.forEach(([k], i) => sum[k].push(J().distance(parts, job.weights, i * P)));
     }
-    return models.map((model, k) => ({ model, distance: sum[k].reduce((a, b) => a + b, 0) / Math.max(1, sum[k].length) + J().unlike(model.op, notes) })).sort((a, b) => a.distance - b.distance);
+    return models.map((model, k) => ({ model, distance: sum[k].reduce((a, b) => a + b, 0) / Math.max(1, sum[k].length) + J().unlike(model, notes) })).sort((a, b) => a.distance - b.distance);
   }
 
-  async function fit(model, notes, held, recordings, { stop, better, progress, ...how } = {}) {
+  async function fit(model, notes, held, recordings, { stop, better, progress, look: only, hold, ...how } = {}) {
     const job = J().job(model, notes, held, how), n = notes.length, index = notes.map((_, i) => i);
     const usable = (await all('open', { job, recordings }))[0].usable;
     if (usable.some(ok => !ok)) throw new Error('note ' + usable.indexOf(false));
@@ -74,10 +76,12 @@ root.S88FitSearch = function (count = cores(), spawn = port) {
     const from = await look(job.dims.map(d => d.x0));
     if (!from) return null;
     const start = { ...from, values: null }; // (the library's own preset, as it is)
+    if (only) return { start, best: start, heard, evals: 0, held };
     await ports[0].ask('begin', { parts: from.parts });
     better?.({ ...start, heard, evals: 0 });
     let best = start, told = 0, done = 0;
     for (let ask; !stop?.aborted && (ask = await ports[0].ask('ask'));) {
+      await hold?.();
       const k = Array.from({ length: ask.n }, (_, i) => i), cheap = await score(ask.values, every(k, ask.cheap), n, true, stop);
       if (stop?.aborted) break;
       const which = await ports[0].ask('tellCheap', { parts: cheap });
@@ -98,17 +102,19 @@ root.S88FitSearch = function (count = cores(), spawn = port) {
     return { start, best, heard, evals: done, held };
   }
   /** Where to begin: every instrument as it is, then the nearest dozen each given a moment to come closer. */
-  async function nearest(models, notes, recordings, { stop, progress } = {}) {
+  async function nearest(models, notes, recordings, { stop, progress, hold, trying } = {}) {
     const all = await rank(models, notes, recordings, stop), tried = all.slice(0, 12);
     for (const [i, r] of tried.entries()) {
+      trying?.(r.model);
       progress?.((i + 1) / (tried.length + 1));
-      const got = await fit(r.model, notes, [], recordings, { stop, evals: 130, stale: 1 });
+      const got = await fit(r.model, notes, [], recordings, { stop, hold, evals: 130, stale: 1 });
       if (stop?.aborted || !got) return [];
-      r.near = got.best.away.fit + J().unlike(r.model.op, notes);
+      r.near = got.best.away.fit + J().unlike(r.model, notes);
     }
     return [...tried.sort((a, b) => a.near - b.near), ...all.slice(12)];
   }
-  return { rank, nearest, fit, workers: count, close() { gone = true; ports.forEach(p => p.close()); } };
+  const find = (samples, rate) => ports[0].ask('find', { samples, rate });
+  return { find, rank, nearest, fit, workers: count, close() { gone = true; ports.forEach(p => p.close()); } };
 };
 if (typeof module !== 'undefined') module.exports = root.S88FitSearch;
 })(typeof window !== 'undefined' ? window : globalThis);

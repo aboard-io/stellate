@@ -380,6 +380,7 @@
     "freeze.js",
     "reference-math.js",
     "reference.js",
+    "model-from.js",
     "midi-knobs.js",
     "budget.js",
     "cube.js",

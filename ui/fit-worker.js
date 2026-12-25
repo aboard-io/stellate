@@ -12,6 +12,8 @@ function answers(fit) {
   const text = p => JSON.parse(fit.UTF8ToString(p));
   const put = (values, at = room(values.length * 8)) => { fit.HEAPF64.set(values, at >> 3); return at; };
   return {
+    /** the notes of a whole recording (ui/fit-notes.js) */
+    find: ({ samples, rate }) => globalThis.S88FitNotes.find(samples, rate),
     open({ job, recordings }) {
       const json = JSON.stringify(job), n = fit.lengthBytesUTF8(json) + 1, at = fit._malloc(n);
       fit.stringToUTF8(json, at, n);
@@ -68,9 +70,9 @@ function answers(fit) {
     }
   };
 }
-if (typeof module !== 'undefined') { module.exports = answers; return; }
+if (typeof module !== 'undefined') { require('./fit-notes.js'); module.exports = answers; return; }
 const w = /** @type {any} */ (self);
-w.importScripts('s88fit.js?1');
+w.importScripts('s88fit.js?1', 'fit-notes.js?2');
 const ready = w.S88Fit({ locateFile: () => 's88fit.wasm?1' }).then(answers);
 w.onmessage = async ({ data: { id, ask, ...rest } }) => {
   try {

@@ -5,6 +5,8 @@
 //   S88FitJob.job(model, notes, held, o)    the fitter's job (tools/fit/fit_core.h) for one instrument
 //   S88FitJob.ranking(models, notes)        jobs that play several instruments as they are, to choose where to begin
 //   S88FitJob.preset(model, values, o)      the preset with the values found
+//   S88FitJob.cut(samples, note)            one note's samples, out of a recording at RATE
+//   S88FitJob.choices(ranked)               four of what S88FitSearch.nearest gives, to choose from
 //   S88FitJob.distance(parts, job)          how far a note is from its recording, dB: 0 is the same
 (function (root) {
 'use strict';
@@ -30,7 +32,7 @@ const inharmonic = op => op.type === 'STRUCK' && BARS.has(op.wave) || op.type ==
 const fits = op => !!FITTED[op?.type]?.(op.wave);
 const catalog = presets => (presets || []).flatMap(p => {
   const ops = sounding(p.patch);
-  return ops.length === 1 && fits(ops[0]) && !p.patch.filter ? [{ name: p.name.replace(/, model$/, ''), full: p.name, group: p.group || p.cat, cat: p.cat, op: ops[0], patch: p.patch }] : [];
+  return ops.length === 1 && fits(ops[0]) && !p.patch.filter && /, model$/.test(p.name) ? [{ name: p.name.replace(/, model$/, ''), full: p.name, group: p.group || p.cat, cat: p.cat, op: ops[0], patch: p.patch }] : [];
 });
 /** what each part of the difference weighs: a bar's harmonics say little, its bands and its ringing much */
 function weights(op) {
@@ -57,6 +59,11 @@ function touch(notes) {
   return notes.map(n => Math.round(Math.max(56, Math.min(122, 96 + 1.6 * (n.level - mid)))));
 }
 const seconds = n => Math.round(Math.max(0.45, Math.min(n.sustained ? 1.6 : 2.4, n.end - n.start)) * 1000) / 1000;
+/** one note's samples out of a recording at RATE, with a breath of what was before it */
+function cut(x, note) {
+  const a = Math.max(0, Math.round((note.start - 0.02) * RATE));
+  return x.slice(a, a + Math.round(Math.max(0.6, seconds(note)) * RATE));
+}
 function lines(notes, held) {
   const vel = touch(notes);
   return notes.map((n, i) => ({ id: String(i), group: held.includes(i) ? 'held' : 'fit', key: n.key, dur: seconds(n), gesture: { vel: vel[i] } }));
@@ -87,10 +94,21 @@ function ranking(models, notes) {
     job: { kind: 'op', type, sr: RATE, threads: 12, dims: [], weights: { H: 0.8, T: 0.2, A: 0.4, N: 0.4, B: 1, C: 0, L: 0, D: 1 },
       set: {}, notes: l.flatMap(([m]) => plain.map(n => ({ ...n, model: m.op.wave, set: fixed(m) }))) } }));
 }
-/** What the ear knows at once: something held is not a plucked thing, nor the other way. dB added when they disagree. */
-function unlike(op, notes) {
+// what is seldom what a person has recorded, though it may sound like it
+const SELDOM = /pipe organ|tonewheel|harpsichord|accordion|melodica|growl|subtone|electric grand|clav|bell plate|pluck-reed|tine|shakuhachi/i;
+/** What the ear and good sense know at once: something held is not a plucked thing, nor the other way, and a guitar is
+ * likelier than a pipe organ. dB added to how far away an instrument is. */
+function unlike({ name, op }, notes) {
   const holds = op.type === 'WIND' || op.type === 'BRASS' || op.type === 'PHYS' && op.wave !== 3, kept = notes.filter(n => n.sustained).length / Math.max(1, notes.length);
-  return 3 * (holds ? 1 - kept : kept);
+  return 4 * (holds ? 1 - kept : kept) + (SELDOM.test(name) ? 1 : 0);
+}
+/** four to choose from, nearest first: the nearest two, and then the nearest of other families, since what is next to an
+ * instrument is often its sister and what is wrong is often the family */
+function choices(ranked) {
+  const out = ranked.slice(0, 2), family = q => q.model.op.type + (q.model.op.type === 'PHYS' && q.model.op.wave === 3 ? 'bar' : '');
+  for (const q of ranked) if (out.length < 4 && !out.some(o => family(o) === family(q))) out.push(q);
+  for (const q of ranked) if (out.length < 4 && !out.includes(q)) out.push(q);
+  return out;
 }
 /** The library's preset with what was found in it: an ordinary patch of one voice. */
 function preset(model, values, { name = model.name, from = '' } = {}) {
@@ -108,7 +126,7 @@ function preset(model, values, { name = model.name, from = '' } = {}) {
   if (from) patch.from = from;
   return patch;
 }
-const api = { RATE, PARTS, PART, catalog, fits, inharmonic, job, ranking, preset, distance, dims, weights, seconds, touch, unlike };
+const api = { RATE, PARTS, PART, catalog, fits, inharmonic, job, ranking, preset, distance, dims, weights, seconds, touch, unlike, cut, choices };
 root.S88FitJob = api;
 if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

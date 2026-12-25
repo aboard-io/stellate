@@ -2228,12 +2228,51 @@
   ]
  },
  {
+  "name": "model-recording",
+  "title": "Model a recording",
+  "about": "Choose a track, open Sound, then choose Model a recording. The page changes a modelled instrument until it sounds like the one you recorded. Its address is #room:model/in.",
+  "part": "modeler",
+  "group": "Modeler",
+  "number": "3.5",
+  "cells": 0,
+  "heads": [
+   {
+    "id": "purpose",
+    "text": "Purpose"
+   },
+   {
+    "id": "give-it-some-notes",
+    "text": "Give it some notes"
+   },
+   {
+    "id": "choose-where-to-begin",
+    "text": "Choose where to begin"
+   },
+   {
+    "id": "make-the-model",
+    "text": "Make the model"
+   },
+   {
+    "id": "read-the-result",
+    "text": "Read the result"
+   },
+   {
+    "id": "keep-it",
+    "text": "Keep it"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
+   }
+  ]
+ },
+ {
   "name": "cubes",
   "title": "Cubes",
   "about": "A cube is a set of waves in three directions, X, Y and Z. A point in the cube gives one tone, which is a blend of the waves near it. When the point moves, the tone changes.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.5",
+  "number": "3.6",
   "cells": 11,
   "heads": [
    {
@@ -2300,7 +2339,7 @@
   "about": "A sample is a recording that an operator plays. The key sets how fast it plays, so a higher key gives a higher pitch. A sampled instrument has several recordings, one for each range of keys, which are called zones.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.6",
+  "number": "3.7",
   "cells": 8,
   "heads": [
    {
@@ -2347,7 +2386,7 @@
   "about": "A drum kit is a set of 8 pads on one drum track. Each pad is a whole sound, with its own operators, filter, level and effect. A row of the drum pattern plays one pad.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.7",
+  "number": "3.8",
   "cells": 12,
   "heads": [
    {
@@ -2406,7 +2445,7 @@
   "about": "A chip sound is a plain wave that a list of numbers changes many times a second. The list is called a macro. The driver does the same work from four tables, and it can control any sound.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.8",
+  "number": "3.9",
   "cells": 10,
   "heads": [
    {

@@ -480,6 +480,53 @@ beside the distance between two real takes. Run it before and after a fit, and r
 Its weights are guesses until enough people's choices move them. `node tools/listen.mjs` collects those choices.
 Both are in [Listening tests](LISTENING-TESTS.md), with every instrument ranked.
 
+## 11. In the browser
+
+A person drops a recording on **Model a recording** (`#room:model/in`) and hears a model come closer. It is this fitter, built
+for the browser, moving other numbers: not the constants in `FitTables.h`, which the shipped engine has fixed, but the
+settings an instrument has on the page. So what it finds is an ordinary preset.
+
+| File | What it does |
+| --- | --- |
+| `wasm/build_fit.sh` | builds `ui/s88fit.js` and `ui/s88fit.wasm` from `fit_core.cpp` and `fit_wasm.cpp`: 709 KB, 303 KB compressed. It is a file of its own, loaded when a search begins |
+| `ui/fit-notes.js` | cuts a recording into notes, finds each pitch, and says why a note cannot be used |
+| `ui/fit-job.js` | the job for one instrument: which settings move and how far, the weights, the preset at the end |
+| `ui/fit-worker.js`, `ui/fit-search.js` | workers that score candidates, and the search shared out among them. No shared memory, so no special headers. One fewer than half the processors, at most eight |
+| `ui/os/app/model-from.js` | what is known and the `model.*` commands |
+| `ui/room-model*.js` | the page and its sound |
+
+**A job of kind `op`** names an operator (`"type": "GUITAR"`) and moves `op.*` (its settings), `env.*`, and `tone.*`: the patch's
+two filters after the voice, a tilt and one broad rise or dip, for the recording's room and microphone. `renderOp` in
+`fit_core.cpp` plays it as the engine does, with a bowed string's body and its player's hand. `pull` is what it costs to move a
+setting from where it began. `stale` is how many restarts may find nothing before it stops.
+
+**The same answer everywhere.** The core uses the engine's own maths (`Maths.h`) instead of the system's, and `threads` is fixed in
+the job. `tests/model-fit.test.mjs` runs six kinds natively and in WebAssembly from one seed: every setting agrees to the six
+figures the native tool prints. It also plays the preset through the shipped engine: 0.3 to 1.1 dB from the fitter, and 1.7
+for a violin, whose hand never makes the same stroke twice.
+
+**The distance** on the page is a weighted mean of the parts of the loss, in dB, without pitch or level. Notes held back are
+scored and never searched on.
+
+**How it does.** A guitar with four settings changed, five notes: 5.3 dB from the library's guitar on the note held back, 0.8
+after. On recordings (`../stellate-ref`), five notes each, one held back, beginning from the right instrument:
+
+| Recording | Library, held back | After | On the notes it heard |
+| --- | --- | --- | --- |
+| Marimba, hard mallets | 15.0 | 6.7 | 15.0 to 7.8 |
+| Nylon guitar, D string | 9.2 | 7.7 | 8.6 to 7.5 |
+| Cello | 5.0 | 4.1 | 6.1 to 5.2 |
+| Flute | 4.8 | 3.8 | 4.9 to 3.9 |
+| Clarinet | 4.2 | 4.4 | 4.3 to 3.5 |
+| Alto saxophone | 3.7 | 4.5 | 4.8 to 4.0 |
+
+The last two are worse: the library's models were fitted to these very recordings (section 5), and four notes can only
+teach them those four notes. The page says so in words. One note is a thin judge, and more notes make a better one.
+
+**What it cannot do.** Drums, voices and chords. A long room in the recording is copied by nothing here. The guess at the
+instrument is a hint: of six recordings it put the right one first for the clarinet, the marimba and the cello, and its
+rules were adjusted while looking at those same six.
+
 ## Sources
 
 - N. Hansen, "The CMA Evolution Strategy: A Tutorial", arXiv:1604.00772, 2016. The search.

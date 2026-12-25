@@ -5407,6 +5407,56 @@
       "lfo",
       "value"
     ],
+    "model.begin": [
+      "name",
+      "value"
+    ],
+    "model.choose": [
+      "value"
+    ],
+    "model.clear": [
+      "value"
+    ],
+    "model.compare": [
+      "model",
+      "value"
+    ],
+    "model.guess": [
+      "value"
+    ],
+    "model.keep": [
+      "name",
+      "value"
+    ],
+    "model.make": [
+      "value"
+    ],
+    "model.note": [
+      "n",
+      "key",
+      "start",
+      "end",
+      "value"
+    ],
+    "model.open": [
+      "value"
+    ],
+    "model.play": [
+      "n",
+      "on",
+      "value"
+    ],
+    "model.record": [
+      "value"
+    ],
+    "model.stop": [
+      "value"
+    ],
+    "model.use": [
+      "n",
+      "on",
+      "value"
+    ],
     "morph.aimPoint": [
       "x",
       "y",
@@ -8919,7 +8969,7 @@
       "value"
     ]
   },
-  "iconsCount": 402,
+  "iconsCount": 403,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",

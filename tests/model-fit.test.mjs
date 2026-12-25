@@ -11,30 +11,13 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { render, writeWav } from '../tools/wind_measure.mjs';
+import { named, port, record } from './model-recording.mjs';
 import { native, buildNative } from '../tools/fit/fit.mjs';
 
 const require = createRequire(import.meta.url), ui = new URL('../ui/', import.meta.url).pathname;
 const N = require('../ui/fit-notes.js'), J = require('../ui/fit-job.js'), Search = require('../ui/fit-search.js');
-const Fit = require('../ui/s88fit.js'), answers = require('../ui/fit-worker.js'), wasm = readFileSync(ui + 's88fit.wasm');
-// a worker without a thread
-const port = () => { const ready = Fit({ wasmBinary: wasm }).then(answers); return { ask: async (what, m = {}) => (await ready)[what](m), close() {} }; };
-const catalog = J.catalog(JSON.parse(readFileSync(ui + 'presets/patches.json', 'utf8')));
-const named = name => catalog.find(m => m.name === name), R = J.RATE;
+const R = J.RATE;
 const ok = words => console.log('ok ' + words);
-
-/** the notes of a model played with some settings changed, and where each was put in one recording */
-async function record(model, keys, set, gap = 0.5) {
-  const p = port(), as = { ...model, op: { ...model.op, ...set } }, notes = keys.map(key => ({ key, level: -20, sustained: false, start: 0, end: 2.2 }));
-  const job = J.job(as, notes, []);
-  await p.ask('open', { job: { ...job, dims: [] }, recordings: keys.map(() => new Float32Array(R)) });
-  const parts = [];
-  for (let i = 0; i < keys.length; ++i) parts.push((await p.ask('hear', { values: [], note: i })).audio);
-  const pad = Math.round(gap * R), at = [], x = new Float32Array(parts.reduce((n, a) => n + a.length + pad, pad));
-  let n = pad;
-  for (const a of parts) { at.push(n / R); x.set(a, n); n += a.length + pad; }
-  return { x, at };
-}
-const cut = (x, note) => { const a = Math.max(0, Math.round((note.start - 0.02) * R)); return x.slice(a, a + Math.round(Math.max(0.6, J.seconds(note)) * R)); };
 
 // 1. the notes
 const KEYS = [45, 50, 55, 59, 64], nylon = named('Nylon guitar'), truth = { pos: 104, posY: 34, damp: 66, snap: 30 };
@@ -54,7 +37,7 @@ assert.deepEqual(N.held(notes.slice(0, 2)), []);
 ok('five notes are found where they begin, at their pitch; hiss and clipping are named, one note is kept back');
 
 // 2. the search
-const recordings = notes.map(n => cut(x, n)), s1 = Search(1, port), heard = [];
+const recordings = notes.map(n => J.cut(x, n)), s1 = Search(1, port), heard = [];
 const got = await s1.fit(nylon, notes, kept, recordings, { evals: 900, better: b => heard.push(b.away.fit) });
 const dim = J.dims(nylon.op).map(d => d.param), found = Object.fromEntries(dim.map((d, i) => [d.replace('op.', ''), got.best.values[i]]));
 console.log('   found', Object.entries(truth).map(([k, v]) => `${k} ${v}: ${found[k].toFixed(0)}`).join(', '), ' held back', got.start.away.held.toFixed(2), 'to', got.best.away.held.toFixed(2), 'dB');
@@ -72,7 +55,7 @@ const tmp = mkdtempSync(join(tmpdir(), 's88model-'));
 try {
   for (const [name, keys, set] of [['Nylon guitar', KEYS, truth], ['Oboe', [62, 67, 72], { pos: 96, damp: 44 }], ['Marimba', [48, 55, 60], { pos: 90, damp: 60 }], ['Cello', [48, 55, 62], { posY: 60 }], ['Grand piano', [48, 60, 67], { pos: 92 }], ['Trumpet', [60, 65, 70], { damp: 74 }]]) {
     const model = named(name), rec = await record(model, keys, set), list = rec.at.map((start, i) => ({ key: keys[i], level: -20, sustained: false, start, end: start + 2 }));
-    const mine = list.map(n => cut(rec.x, n)), web = await s1.fit(model, list, [], mine, { evals: 100, stale: 1 });
+    const mine = list.map(n => J.cut(rec.x, n)), web = await s1.fit(model, list, [], mine, { evals: 100, stale: 1 });
     const job = J.job(model, list, [], { evals: 100, stale: 1 });
     mine.forEach((a, i) => writeFileSync(join(tmp, i + '.wav'), writeWav(R, a)));
     job.notes.forEach((n, i) => { n.ref = { file: join(tmp, i + '.wav'), start: 0, end: 9 }; });

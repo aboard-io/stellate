@@ -131,6 +131,7 @@ The rule: every icon is a **thing**, not a squiggle. Before drawing, answer "wha
 | `dice` | a die showing five: at random |
 | `bake` | a loaf of bread: bake into notes |
 | `fill` | two drumsticks over a drum: a fill |
+| `modelFrom` | a microphone beside a tuning fork |
 | `reference` | three listening times and a record against a target line |
 | `smartmix` | a fader and a spark over it: the mix set by itself |
 | `eqBands` | three frequency bands at different levels for the equalizer |

@@ -11,11 +11,13 @@
 const msg = window.S88L10n.t;
 
 root.S88App.reference.open = () => root.S88Surface.page.enter('room:reference');
+root.S88App.modelFrom.open = () => root.S88Surface.page.enter('room:model');
 const LIST = {
   reference: {
     get name() { return msg('ref-title'); },
     files: ['room-reference.css', 'room-reference-audio.js', 'room-reference.js']
   },
+  model: { get name() { return msg('mfr-title'); }, files: ['room-model.css', 'room-model-audio.js', 'room-model.js'] },
   remix: { get name() { return msg('rooms-remix'); }, files: ['room-remix.js'] },
   decks: { get name() { return msg('rooms-decks'); }, files: ['room-decks.js'] },
   video: { get name() { return msg('rooms-video'); }, files: ['room-video.js'] },
@@ -40,6 +42,7 @@ const of = id => { const m = /^room:(\w+)/.exec(id || ''), key = m ? m[1] : Obje
 async function mount(id, el, g) { const r = of(id); if (!made[r.key]) await need(...r.files); if (!made[r.key]) throw new Error(msg('rooms-is-not-here-yet', { name: r.name })); return (await made[r.key](el, g, id)) || {}; }
 // the ways in from the drawer: a button in the tab a room belongs to
 const doors = {
+  sound: [['model', () => msg('mfr-title')]],
   chords: [['harmony', () => msg('rooms-all-chords')], ['tuning', () => msg('rooms-tuning')]],
   ...(root.S88.hosting ? { mix: [['io', () => msg('rooms-io')]] } : {})
 };

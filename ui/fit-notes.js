@@ -145,9 +145,10 @@ function judge(x, sr, note) {
   said.sure = sure.length / Math.max(1, looks.length);
   if (midis.length && note.key == null) said.key = Math.round(m);
   if (said.key != null && midis.length) said.cents = Math.round(100 * (m - said.key));
-  // Held, or dying away: how far it falls from its loudest to three quarters through.
-  const late = lv.slice(Math.floor(lv.length * 0.65), Math.floor(lv.length * 0.8)), mid = lv.slice(Math.floor(lv.length * 0.25), Math.floor(lv.length * 0.4));
-  said.sustained = len > 0.3 && (median(mid) - median(late)) / Math.max(0.1, len * 0.4) < 6 && top - median(late) < 14;
+  // Held, or dying away: what is struck or plucked is loudest at once and has fallen half a second on; what is blown or
+  // bowed takes its time to begin, or stays.
+  const rise = lv.findIndex(v => v > top - 3) / 100, from = Math.min(0.6, len * 0.4), late = median(lv.slice(Math.floor(from * 100), Math.floor(Math.min(1.1, len * 0.7) * 100))) - top;
+  said.sustained = len > 0.3 && (late > -3 || rise > 0.25);
   let clipped = 0, run = 0;
   for (let i = Math.round(start * sr), e = Math.min(x.length, Math.round(end * sr)); i < e; ++i) {
     run = Math.abs(x[i]) > 0.997 ? run + 1 : 0;
