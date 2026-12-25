@@ -58,6 +58,29 @@ int main() {
         elsewhere([&] { k->setValueNotifyingHost(to); p->setCurrentProgram(0); }); state(*p); if (p->program.load() != 0) wrong("the state saved is not of the preset asked for"); if (k->get() != fresh->params[0]->get()) wrong("a parameter moved before a preset stays after it");
         elsewhere([&] { p->setCurrentProgram(1); }); juce::MemoryBlock s; fresh->getStateInformation(s); p->setStateInformation(s.getData(), int(s.getSize())); pump(100); if (p->program.load() != 0) wrong("a preset asked for before a state was put back comes after it");
     }
+    { // a wrapper passes on a value only when the parameter has another (as JUCE's do). After a preset that is still to come, that is the preset's
+        auto p = made(512); const int n = p->getNumPrograms(); int to = -1; size_t k = 0; for (int i = 1; i < n && to < 0; ++i) { auto q = made(512); q->pick(i); for (size_t j = 0; j < q->params.size() && to < 0; ++j) if (std::fabs(q->params[j]->get() - p->params[j]->get()) > .05f) { to = i; k = j; } }
+        const auto host = [&](float v) { juce::AudioProcessorParameter* q = p->params[k]; if (std::fabs(q->getValue() - v) > 1e-7f) q->setValueNotifyingHost(v); };
+        if (to < 0) wrong("no two presets differ"); else { const float was = p->params[k]->get(); elsewhere([&] { p->setCurrentProgram(to); host(was); }); pump(100); if (p->program.load() != to || std::fabs(p->params[k]->get() - was) > 1e-5f) wrong("automation that says what a parameter was before a preset is lost"); }
+    }
+    { // a host that is slow to hear of a preset, or of a knob on the page, does not hold up its audio thread
+        struct Slow : juce::AudioProcessorListener { std::atomic<bool> in { false }; int left = 1; void wait() { if (juce::MessageManager::existsAndIsCurrentThread() && left-- > 0) { in = true; juce::Thread::sleep(400); } }
+            void audioProcessorParameterChanged(juce::AudioProcessor*, int, float) override { wait(); } void audioProcessorChanged(juce::AudioProcessor*, const ChangeDetails&) override {} void audioProcessorParameterChangeGestureBegin(juce::AudioProcessor*, int) override { wait(); } };
+        for (const bool knob : { false, true }) {
+            auto p = made(512); Slow slow; p->addListener(&slow); std::atomic<double> took { 0 };
+            std::thread t([&] { while (!slow.in) std::this_thread::yield(); const double from = juce::Time::getMillisecondCounterHiRes(); for (auto* q : p->params) q->setValueNotifyingHost(.4f); took = juce::Time::getMillisecondCounterHiRes() - from; });
+            if (knob) p->turn(p->changes.load(), 0, .6f); else p->pick(1);
+            t.join(); p->removeListener(&slow); if (took > 200) wrong(juce::String(knob ? "a knob" : "a preset") + " holds up the audio thread for " + juce::String(took.load(), 0) + " ms");
+        }
+    }
+    if (!effect) { // notes in a block of no samples, and notes let go
+        auto p = made(512); juce::MidiBuffer m; Sound none(2, 0); m.addEvent(on(60, 100), 0); p->processBlock(none, m); const double a = level(play(*p, 24000, { 512 })); if (a < .001) wrong("a note in a block of no samples is lost");
+        m.clear(); m.addEvent(west ? juce::MidiMessage::allNotesOff(1) : off(60), 0); p->processBlock(none, m); play(*p, 48000 * 8, { 512 }); if (const double v = level(play(*p, 9600, { 512 })); v > .0005) wrong("a note let go in a block of no samples still sounds, " + juce::String(v, 5));
+        m.clear(); for (int i = 0; i < 3000; ++i) m.addEvent(on(40 + i % 24, 90), 0); for (int i = 0; i < 24; ++i) m.addEvent(off(40 + i), 0); if (west) m.addEvent(juce::MidiMessage::allNotesOff(1), 0); p->processBlock(none, m); play(*p, 48000 * 8, { 512 }); if (const double v = level(play(*p, 9600, { 512 })); v > .0005) wrong("after 3000 notes in a block of no samples it still sounds, " + juce::String(v, 5));
+    }
+    if (!effect && !west) { // the page plays while the host does not: every key it let go is let go
+        auto p = made(512); for (int k = 48; k < 60; ++k) for (int i = 0; i < 2; ++i) p->note(k, 100); for (int i = 0; i < 600; ++i) { p->note(40, 100); p->note(40, 0); } for (int k = 48; k < 60; ++k) for (int i = 0; i < 2; ++i) p->note(k, 0); const double a = level(play(*p, 24000, { 512 })); pump(100); play(*p, 48000 * 8, { 512 }); const double v = level(play(*p, 9600, { 512 })); if (a < .001 || v > .0005) wrong("a key the page let go while the queue was full still sounds, " + juce::String(v, 5));
+    }
     if (!west) { // the page: what it did to a preset that is gone is left out, sound and drawing together
         auto p = made(512); const int seen = p->changes.load(); const Json e = Json::parse("[[[\"tracks\",0,\"midiCh\"],3]]");
         p->pick(1); const juce::String was = state(*p); if (p->change(seen, e, {}, "{\"mine\":1}") || state(*p) != was) wrong("an edit of the preset before is put into this one");

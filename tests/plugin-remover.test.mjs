@@ -1,5 +1,6 @@
 // The Mac plug-ins' remover (plugins/installer/remove.command) takes what the installer's records say it put there, and nothing else. It
-// runs here on a disk and a home folder made for it, with a stand-in for pkgutil. It touches nothing of this Mac's.
+// runs here on a disk and a home folder made for it. The script as it ships takes neither from outside, so what runs is a copy with those, and
+// stand-ins for pkgutil and sudo, written into it. It touches nothing of this Mac's.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -24,18 +25,35 @@ test('the remover takes only what the installer put there', { skip }, () => {
     fs.appendFileSync(path.join(changed, 'Contents/Info.plist'), '\n<!-- -->'); const away = bundle(path.join(dir, 'elsewhere/Hundred.vst3'), 'com.stellate.vst.hundred'), link = path.join(root, VST3, 'Hundred.vst3'); fs.symlinkSync(away, link); record(root, 'com.stellate.vst.hundred.vst3', VST3 + '/Hundred.vst3');
     const liar = bundle(path.join(root, 'Library/Precious.vst3'), 'com.stellate.vst.spring-tank'); record(root, 'com.stellate.vst.spring-tank.vst3', 'Library/Precious.vst3'); // (a record of some other place)
     const stranger = bundle(path.join(root, VST3, 'Stranger.vst3'), 'org.other.stranger');
-    const run = (/** @type {string} */ say) => spawnSync('/bin/zsh', [SCRIPT], { input: say + '\n', encoding: 'utf8', env: { ...process.env, S88_ROOT: root, S88_HOME: home, S88_PKGUTIL: fake } });
+    // (sudo: what is in "before" happens while the password is typed)
+    const sudo = path.join(dir, 'sudo'), before = path.join(dir, 'before'), asked = path.join(dir, 'asked'), copy = path.join(dir, 'remove.command'); fs.writeFileSync(sudo, `#!/bin/zsh\necho "$1" >> "${asked}"\n[[ -e "${before}" ]] && { source "${before}" || exit 1; }\nexec "$@"\n`, { mode: 0o755 });
+    let text = fs.readFileSync(SCRIPT, 'utf8'); for (const [a, b] of [['\nroot= ', `\nroot="${root}" `], ['/usr/sbin/pkgutil ', `"${fake}" `], ['/usr/bin/sudo ', `"${sudo}" `]]) { assert(text.includes(a), a); text = text.replaceAll(a, b); } assert(!/pkgutil(?!["])|[^/"]sudo /.test(text.replace(/#.*/g, '')), 'each is named by its whole path'); fs.writeFileSync(copy, text);
+    const run = (/** @type {string} */ say) => spawnSync('/bin/zsh', [copy], { input: say + '\n', encoding: 'utf8', env: { ...process.env, HOME: home } });
 
     const no = run('n'); assert.match(no.stdout, /Nothing was removed/); for (const b of [...ours, other, byHand, changed, stranger]) assert(fs.existsSync(b), b);
     const r = run('y'); assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, /Removed\./); assert.equal(r.stderr, '');
     for (const b of ours) assert(!fs.existsSync(b), b + ' is gone'); for (const b of [other, byHand, changed, away, liar, stranger]) assert(fs.existsSync(path.join(b, 'Contents/MacOS/x')), b + ' is there'); assert(fs.lstatSync(link).isSymbolicLink());
-    for (const [b, why] of [[other, "another maker's"], [byHand, 'no record'], [changed, 'has been changed'], [link, 'is a link']]) assert(r.stdout.split('\n').some(l => l.includes(b) && l.includes(why)), `${b}: ${why}\n${r.stdout}`);
+    for (const [b, why] of [[other, "another maker's"], [byHand, 'no record'], [changed, 'has been changed'], [link, 'is a link to somewhere else']]) assert(r.stdout.split('\n').some(l => l.includes(b) && l.includes(why)), `${b}: ${why}\n${r.stdout}`);
     assert(!r.stdout.includes('Stranger') && !r.stdout.includes('Precious'));
     for (const d of [root, home]) for (const f of [VST3, AU, APPS]) assert(fs.existsSync(path.join(d, f)), 'the folder stays: ' + f);
     const bin = fs.readdirSync(path.join(home, '.Trash')); assert.equal(bin.length, 1); assert.deepEqual(fs.readdirSync(path.join(home, '.Trash', bin[0])), ['Grains.vst3'], 'only the home folder’s goes to its Trash');
     assert.match(run('y').stdout, /Nothing the Stellate installer put here was found/);
 
     // a folder on the way that is a link
-    const again = put(root, 'bucket', 'vst3', VST3 + '/Bucket.vst3'), real = path.join(dir, 'moved'); fs.renameSync(path.join(root, VST3), real); fs.symlinkSync(real, path.join(root, VST3)); const l = run('y'); assert.match(l.stdout, /VST3 is a link/); assert(fs.existsSync(path.join(again, 'Contents')));
+    const again = put(root, 'bucket', 'vst3', VST3 + '/Bucket.vst3'), real = path.join(dir, 'moved'); fs.renameSync(path.join(root, VST3), real); fs.symlinkSync(real, path.join(root, VST3)); const l = run('y'); assert.match(l.stdout, /Bucket\.vst3: there is a link on the way/); assert(fs.existsSync(path.join(again, 'Contents')));
+    fs.rmSync(path.join(root, VST3)); fs.renameSync(real, path.join(root, VST3)); assert.equal(fs.readFileSync(asked, 'utf8'), '/bin/zsh\n', 'one step as the administrator, and only when there is something to delete');
+
+    // changed while the password is typed: its folder is a link to one with a plug-in of the same name; the bundle is another maker's; the record is gone
+    const trap = path.join(dir, 'trap'), theirs = bundle(path.join(trap, 'Bucket.vst3'), 'com.stellate.vst.bucket'); fs.writeFileSync(before, `/bin/mv "${root}/${VST3}" "${real}" && /bin/ln -s "${trap}" "${root}/${VST3}"`);
+    const s1 = run('y'); assert.equal(s1.status, 1); assert.match(s1.stdout, /Left: .*Bucket\.vst3: there is a link on the way/); assert(fs.existsSync(path.join(theirs, 'Contents/MacOS/x')) && fs.existsSync(path.join(real, 'Bucket.vst3/Contents/MacOS/x')), 'neither is deleted'); fs.rmSync(path.join(root, VST3)); fs.renameSync(real, path.join(root, VST3));
+    fs.writeFileSync(before, `/bin/rm -rf "${again}" && /bin/cp -R "${stranger}" "${again}"`); const s2 = run('y'); assert.equal(s2.status, 1); assert.match(s2.stdout, /Left: .*Bucket\.vst3: it is another maker's/); assert(fs.existsSync(path.join(again, 'Contents/MacOS/x')));
+    fs.rmSync(again, { recursive: true }); put(root, 'bucket', 'vst3', VST3 + '/Bucket.vst3'); fs.writeFileSync(before, `/bin/rm "${db}/${encodeURIComponent(root)}/com.stellate.vst.bucket.vst3"`); assert.match(run('y').stdout, /no record of it now/); assert(fs.existsSync(path.join(again, 'Contents/MacOS/x')));
+    // no password
+    put(root, 'bucket', 'vst3', VST3 + '/Bucket.vst3'); fs.writeFileSync(before, 'false'); const s3 = run('y'); assert.equal(s3.status, 1); assert.match(s3.stdout, /need an administrator's password/); assert(fs.existsSync(path.join(again, 'Contents/MacOS/x')));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('nothing outside the remover says which tools it runs', () => {
+  const code = fs.readFileSync(SCRIPT, 'utf8').split('\n').filter(l => !l.startsWith('#')).join('\n'); assert(!/S88_/.test(code)); assert.deepEqual([...code.matchAll(/\$\{?([A-Z][A-Z_]+)/g)].map(m => m[1]), ['HOME']);
+  for (const tool of ['sudo', 'pkgutil', 'rm', 'mv', 'mkdir', 'find', 'stat', 'codesign', 'plutil', 'date', 'zsh']) for (const m of code.replaceAll("echo \"These need", '').matchAll(new RegExp(`(.)\\b${tool} `, 'g'))) assert.equal(m[1], '/', `${tool} is not named by its whole path`);
 });
