@@ -1,28 +1,91 @@
-# BERLINSCHOOL
+# BERLINSCHOOL: a machine plays eight or sixteen notes round and round, and three men lean over it. The sequence
+# starts far away under strings from a tape keyboard, comes near, shifts, is answered by a slow lead, and sinks
+# back. Half an hour is a normal length.
 let genre = {
-  name: "BERLINSCHOOL", from: "ZODIAK", group: "ELECTRONIC", year: 1972, tempo: 96, key: "C",
+  name: "BERLINSCHOOL", from: "ZODIAK", group: "ELECTRONIC", year: 1972, tempo: [104, 118],
+  key: ["C", "A", "E"], scale: "minor", tune_scale: "minor",
   harmony: {
-    voicing: "jazz", follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 7, 1]],
-    chorus: [[1, 2, 3, 2], [1, 7, 1, 6]], bridge: [2, 7, 1, 2], held: false, lean: true,
+    follow: "degree", verse: [[1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 7, 7, 1, 1]],
+    chorus: [[6, 6, 6, 6, 1, 1, 1, 1], [1, 1, 1, 1, 4, 4, 1, 1], [1, 1, 3, 3, 7, 7, 1, 1]],
+    bridge: [6, 6, 7, 7],
   },
-  form: {even: true},
+  form: {
+    sections: [{role: "verse", name: "Wind", bars: 8, with: ["texture", "voice"], tempo: 90}, {role: "verse", name: "Strings", bars: 8, with: ["texture", "chords"], tempo: 90}, {role: "verse", name: "Sequence", bars: 16, with: ["bass", "texture"]}, {role: "verse", name: "Second sequence", bars: 16, with: ["bass", "chords", "rhythm"]}, {role: "chorus", name: "Lead", bars: 16, with: ["bass", "chords", "rhythm", "lead"]}, {role: "chorus", name: "Lead and flute", bars: 16}, {role: "verse", name: "Sequence", bars: 8, with: ["bass", "rhythm"]}, {role: "verse", name: "Strings", bars: 8, with: ["texture", "chords", "counter"], tempo: 86}],
+  },
+  practice: none,
   dials: {
-    varies: 20, room: none, drone: 20, layers: 45, broken: 40, clusters: none, swells: 25,
-    wear: none,
+    runs: 10, bends: none, varies: 15, drone: none, layers: 10, rubato: none, swells: 45,
+    space: 75, echo: 55, dirt: none,
   },
-  drums: {kit: "Rhythm box kit", level: 0, echo: 0, reverb: 23},
+  drums: {
+    kick: [],
+    snare: [],
+    hat: [],
+    tom: [],
+    bell: [],
+    then: none,
+    plays: false, kit: "Rhythm box kit", level: 0, echo: 0, reverb: 23,
+  },
   bass: {
-    sound: "Ladder bass", player: "UPRIGHT", level: 2, reverb: 30, effect: none,
+    sound: {"Ladder bass": 4, "Square bass": 2}, player: "SEQUENCER",
+    line: [[[0, 1, 1], [2, 1, 1], [4, 8, 1], [6, 5, 1], [8, 1, 1], [10, 3, 1], [12, 7, 1], [14, 5, 1]], [[0, 1, 1], [1, 1, 1], [2, 5, 1], [3, 1, 1], [4, 8, 1], [5, 1, 1], [6, 7, 1], [7, 5, 1], [8, 1, 1], [9, 1, 1], [10, 5, 1], [11, 1, 1], [12, 3, 1], [13, 4, 1], [14, 5, 1], [15, 7, 1]], [[0, 1, 2], [2, 1, 1], [3, 5, 1], [4, 1, 2], [6, 8, 1], [7, 7, 1], [8, 1, 2], [10, 3, 1], [11, 4, 1], [12, 5, 2], [14, 1, 1], [15, 2, 1]]],
+    level: 3, echo: 35, reverb: 12,
   },
   chords: {
-    sound: "Poly synth", player: "POLY SYNTH", level: 0, pan: -15, chorus: 0, echo: 15,
-    reverb: 37, effect: none, moves: none, grows: {type: "BBD", low: 12, high: 26},
+    sound: "String machine", player: "TAPE STRINGS", level: -2, pan: -14, chorus: 20, echo: 15,
+    reverb: 55, effect: {type: "phaser", amount: 60, mix: 80},
   },
   lead: {
-    sound: "Saw lead", player: "SAW LEAD", phrases: "pairs", sings: "CHORAL", level: -1,
-    dark: 0, pan: 2, echo: 20, reverb: 41, moves: none, grows: none,
+    sound: "Saw lead", player: "LEAD SYNTH", level: 0, pan: 10, echo: 45, effect: none,
   },
-  comping: {style: "arpeggiator"},
-  melody: {style: "sequencer"},
+  comping: {style: "slow pads"},
+  melody: {style: "neon lead", notes: [2, 6], held: 80, rests: 30},
+  rhythm: {
+    sound: "Synth pluck", plays: "arpeggiator", player: "SEQUENCE TWO", level: -7,
+  },
+  texture: {
+    sound: "Ooh choir, cube", plays: "held", player: "TAPE CHOIR", level: -9,
+  },
+  counter: {sound: "Flute, model", plays: "own", player: "TAPE FLUTE", level: -5},
+  voice: {sound: "Ocean drum, sampled", plays: "held", player: "WIND", level: -10},
   style: {mix: "SYNTH"},
+}
+
+let reading = {
+  defines: [
+    "A sequence of eight or sixteen notes as the engine",
+    "Slow change over a great length",
+    "No drummer",
+    "Strings, choir and flute from a tape keyboard",
+    "A long lead line on top",
+  ],
+  tempo: [84, 130],
+  meter: ["4/4"],
+  scale: ["minor", "penta minor"],
+  chords: "few",
+  has: ["sequencer", "tape strings", "tape choir", "tape flute", "lead synth", "wind"],
+  lacks: ["drum kit", "singer", "guitar"],
+  rhythm: "The sequencer makes the beat: even eighths or sixteenths, shifted a little now and then by hand.",
+  melody: "Late to come and slow, with long bends and echoes.",
+  harmony: "One minor chord for minutes. The sequence is moved up or down as a whole.",
+  instruments: "Modular synthesizer and its sequencer, Mellotron, organ, phaser, tape echo; at times electric guitar.",
+  form: "A side of a record: wind and strings with no beat, the sequence fades in, grows, and sinks into strings again.",
+  production: "Improvised to tape in the studio, wide, deep and phased. Tuning drifted as the machines grew warm.",
+  who: "Tangerine Dream (Edgar Froese, Chris Franke, Peter Baumann), Klaus Schulze, Ash Ra Tempel and Manuel Gottsching",
+  where: "West Berlin; Phaedra was made at the Manor in Oxfordshire",
+  when: "About 1972 to 1983",
+  from: ["kosmische Musik", "psychedelic rock", "minimal music", "electronic music from Cologne"],
+  led_to: ["trance", "ambient", "space music", "synth scores for film"],
+  hear: [
+    "Phaedra, Tangerine Dream, 1974",
+    "Timewind, Klaus Schulze, 1975",
+    "Rubycon, Tangerine Dream, 1975",
+  ],
+  articles: ["Berlin School of electronic music", "Phaedra (album)", "Klaus Schulze"],
+  sure: "well",
+  own: ["Timewind and Rubycon"],
+  cannot: [
+    "The sequence is not turned by hand while it plays",
+    "Four minutes, where a piece took a side of a record",
+  ],
 }

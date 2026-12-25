@@ -1,44 +1,84 @@
-# TRIP HOP
+# TRIP HOP: a hip-hop beat slowed until it broods. A dusty break, a bass from dub, a loop off an old record, a
+# muted trumpet across the street, and a singer who keeps her voice down.
 let genre = {
-  name: "TRIP HOP", group: "DOWNTEMPO", year: 1991, place: "Bristol", tempo: 84,
+  name: "TRIP HOP", group: "DOWNTEMPO", year: 1991, place: "Bristol", tempo: [78, 92],
   feel: {swing: 58, loose: true},
-  key: "D", scale: "minor", tune_scale: "minor",
+  key: ["D", "E", "C"], scale: "minor", tune_scale: "minor",
   harmony: {
-    voicing: "sevenths", verse: [[1, 1, 6, 5], [1, 1, 6, 1]],
-    chorus: [[1, 6, 3, 7], [1, 6, 4, 5]], bridge: [4, 4, 5, 5],
+    voicing: "sevenths", verse: [[1, 1, 6, 5], [1, 1, 4, 1], [1, 1, 1, 1]],
+    chorus: [[6, 6, 4, 1], [1, 6, 4, 5]], bridge: [4, 4, 1, 1],
   },
-  form: {even: true},
-  dials: {
-    room: 20, dropouts: 15, chops: 10, pocket: 63, echo: 25, wear: 35, bright: 42,
+  form: {
+    sections: [{role: "verse", name: "Needle down", bars: 4, with: ["drums", "texture"]}, {role: "verse", name: "Loop", bars: 4, with: ["drums", "bass", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "verse", name: "Trumpet", bars: 8, with: ["drums", "bass", "chords", "counter"]}, {role: "verse", name: "Bass alone", bars: 4, with: ["bass", "texture"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "counter"]}, {role: "verse", name: "Runs out", bars: 4, with: ["chords", "texture"]}],
   },
+  dials: {dropouts: 15, ghosts: 35, pocket: 65, echo: 35, wear: 45, bright: 40},
   drums: {
-    kick: [0, 8, 10],
+    kick: [0, {at: 7, chance: 45}, 10],
     snare: [4, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    open_hat: [6],
-    then: [{kick: [0, 7, 10], snare: [4, 12, 15]}],
-    with_bass: true, kit: "Room kit, sampled", reverb: 20,
+    open_hat: [{at: 6, chance: 40}],
+    then: [{kick: [0, 8, 10]}, {}, {kick: [0, 3, 10], snare: [4, 12, 15]}],
+    with_bass: true, kit: "Lo-fi kit, sampled", level: 5, reverb: 14,
     effect: {type: "crush", amount: 70, mix: 50},
   },
   beat: {style: "boom bap"},
   bass: {
-    sound: "Sub bass", level: -1, effect: {type: "warm", amount: 40, mix: 70},
+    sound: "Sub bass", level: 2, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "String section, sampled", player: "STRINGS", level: -2, pan: -12, echo: 20,
-    reverb: 50, grows: {type: "VINYL", low: 6, high: 16},
+    sound: "Tine piano, model", player: "TINES", level: -1, pan: -12, echo: 25, reverb: 30,
+    moves: {shape: "tremolo", depth: 25, every: "1/4"},
   },
   lead: {
-    sound: "Whisper", player: "SINGER", phrases: "long", sings: "SMOKY", pan: 10, chorus: 20,
-    echo: 30, reverb: 55, moves: {shape: "wobble", depth: 10, every: "2 bars"},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "WHISPERED", level: 1,
+    pan: 4, echo: 25, reverb: 40,
   },
   bassline: {style: "dub"},
-  comping: {style: "smooth keys"},
-  melody: {
-    style: "quiet song", by: {song: 3, riff: 1}, rests: 45, shape: {falls: 4, dips: 1},
-    chromatic: 10,
-  },
+  comping: {style: "sampled chord"},
+  melody: {style: "quiet song", notes: [3, 7], rests: 45},
   flow: {style: "boom bap"},
   counter: {sound: "String section, sampled", plays: "counter", level: -4},
   style: {sound: "chill", mix: "TRIP HOP", air: true},
+  texture: {
+    sound: "Smeared strings", plays: "held", player: "OLD RECORD", level: -10,
+  },
+  counter: {
+    sound: "Muted trumpet, model", plays: "own", player: "TRUMPET", level: -5,
+  },
+}
+
+let reading = {
+  defines: [
+    "A hip-hop beat, slow and heavy",
+    "Bass from dub and sound systems",
+    "Loops and crackle from old records",
+    "A quiet, melancholy voice, most often a woman’s",
+  ],
+  tempo: [70, 110],
+  meter: ["4/4"],
+  scale: ["minor", "penta minor"],
+  steps: {snare: [4, 12]},
+  chords: "few",
+  has: ["bass", "singer", "tine", "trumpet", "dusty snare"],
+  lacks: ["guitar"],
+  rhythm: "Kick on one and after three, snare on two and four, all of it a little late and unsteady.",
+  melody: "Short lines that fall, half sung, half breathed.",
+  harmony: "A minor loop of two or four bars.",
+  instruments: "Sampler and turntables, break, deep bass, electric piano, strings from a record, trumpet, voice.",
+  form: "A loop with a song laid on it. Instruments drop away to leave the bass alone.",
+  production: "Dull, close and dusty, with dub echoes at the edge.",
+  who: "Massive Attack, Portishead, Tricky, Smith and Mighty; Nellee Hooper as producer; the Wild Bunch before them",
+  where: "Bristol, England",
+  when: "From about 1990; named in a magazine in 1994",
+  from: ["hip-hop", "dub", "soul", "acid jazz", "sound-system culture"],
+  led_to: ["downtempo", "chill-out", "illbient"],
+  hear: [
+    "Unfinished Sympathy, Massive Attack, 1991",
+    "Teardrop, Massive Attack, 1998",
+    "Ponderosa, Tricky, 1995",
+  ],
+  articles: ["Trip hop", "Wild Bunch (sound system)"],
+  sure: "well",
+  own: ["Smith and Mighty", "That the bass is left alone at the end"],
+  cannot: ["No scratching, and no sample of a known record"],
 }

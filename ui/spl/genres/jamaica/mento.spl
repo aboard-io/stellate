@@ -1,33 +1,80 @@
-# MENTO
+# MENTO: a country band on a hotel lawn. A box with metal tongues, big enough to sit on, plays the bass; a banjo
+# and a guitar strum over one another; one hand drum; and a singer whose words mean two things at once. No
+# amplifier anywhere.
 let genre = {
-  name: "MENTO", group: "JAMAICAN", year: 1952, place: "Kingston", tempo: 108,
-  feel: {swing: 56, loose: true},
-  key: "G",
+  name: "MENTO", group: "JAMAICAN", year: 1952, place: "Kingston", tempo: [96, 116],
+  feel: {swing: 57, loose: true},
+  key: ["G", "C", "D"],
   harmony: {
-    verse: [[1, 1, 5, 1], [1, 4, 5, 1]], chorus: [[1, 1, 5, 1], [4, 1, 5, 1]],
-    bridge: [4, 4, 5, 5], held: true, lean: true,
+    verse: [[1, 1, 5, 1], [1, 4, 5, 1], [1, 5, 5, 1]],
+    chorus: [[1, 1, 5, 5, 5, 5, 1, 1], [4, 1, 5, 1]], bridge: [4, 4, 5, 5],
   },
-  dials: {thirds: 15, answers: 15, strum: 30, skank: 20, busy: 55, lilt: 15},
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Banjo", bars: 4, with: ["chords", "bass", "drums"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Bamboo flute", bars: 8, with: ["drums", "bass", "chords", "rhythm", "counter"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "tag", name: "And done", bars: 2}],
+  },
+  dials: {thirds: 15, answers: 10, strum: 30, busy: 45, lilt: 15},
   drums: {
+    kick: [{at: 0, chance: 60}, 8],
     snare: [12],
-    hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    rim: [0, 4, 8, 12],
-    kit: "Hand drum kit, sampled", dark: 1, echo: 5, reverb: 19,
+    clap: [{at: 3, chance: 35}, {at: 11, chance: 30}],
+    tom: [6, {at: 7, chance: 40}, 14],
+    then: [{}, {tom: [6, 10, 14, 15]}],
+    kit: "Hand drum kit, model", level: 10, dark: 1, echo: 5, reverb: 10,
   },
-  beat: {style: "latin"},
-  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 1},
-  chords: {
-    sound: "Banjo, model", player: "BANJO", level: 2, dark: 1, pan: -13, echo: 15, reverb: 19,
-    grows: {type: "HALL 16", low: 4, high: 12},
+  beat: {style: "latin", ghosts: 0},
+  bass: {
+    sound: "Kalimba, model", player: "RHUMBA BOX", level: 6, dark: 1, reverb: 6,
   },
+  chords: {sound: "Banjo, model", player: "BANJO", level: 1, pan: -18, reverb: 10},
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "LATIN", level: -2,
-    dark: 1, pan: 5, echo: 23, reverb: 30, moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "FOLK", level: 1,
+    pan: 3, reverb: 14,
   },
   bassline: {style: "calypso"},
   comping: {style: "strum"},
-  melody: {style: "calypso", notes: [5, 8], offbeat: 40, rests: 32, leaps: 32},
-  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums", level: 7},
-  rhythm: {sound: "Banjo, model", plays: "strum", level: -14},
-  style: {sound: "reggae", mix: "CARIBBEAN"},
+  melody: {style: "calypso", notes: [5, 8], offbeat: 40, rests: 32},
+  rhythm: {
+    sound: "Nylon guitar, model", plays: "strum", player: "GUITAR", level: 2,
+  },
+  counter: {sound: "Flute, model", plays: "own", player: "BAMBOO FLUTE", level: -4},
+  voice: {
+    sound: "Tenor duet, sung", plays: "thirds", player: "THE BAND", level: -6,
+  },
+  style: {sound: "folk", mix: "CARIBBEAN"},
+}
+
+let reading = {
+  defines: [
+    "Acoustic country dance music",
+    "A rhumba box for the bass",
+    "Banjo and guitar strumming",
+    "Sly, double-meaning songs",
+  ],
+  tempo: [85, 130],
+  meter: ["4/4"],
+  scale: ["major", "penta major"],
+  chords: "few",
+  has: ["rhumba box", "banjo", "nylon guitar", "singer", "conga", "flute"],
+  lacks: ["drum kit", "synth", "piano", "upright bass"],
+  rhythm: "An easy lilt with the weight late in the bar, on the last beat.",
+  melody: "Plain, close to a folk song, sung in pairs of lines with a refrain for all.",
+  harmony: "Home, fourth and fifth in a major key.",
+  instruments: "Rhumba box, banjo, acoustic guitar, hand drum; fiddle, fife, or a saxophone made of bamboo.",
+  form: "Verse and refrain, with a chorus for the flute.",
+  production: "Players on a veranda, near and dry.",
+  who: "Count Lasher, Lord Flea, Lord Composer, Chin’s Calypso Sextet, the Jolly Boys, Louise Bennett as collector",
+  where: "Rural Jamaica, then Kingston and the hotels of the north coast",
+  when: "Older than its records; most popular in the 1940s and 1950s",
+  from: ["West African music brought by the enslaved", "European quadrille and folk song", "work songs"],
+  led_to: ["ska", "reggae"],
+  hear: [
+    "Slide Mongoose, Count Lasher",
+    "Naughty Little Flea, Lord Flea",
+    "Linstead Market, traditional",
+  ],
+  articles: ["Mento"],
+  sure: "fairly",
+  own: ["Chin’s Calypso Sextet and the three pieces to hear", "The weight late in the bar"],
+  cannot: ["No rhumba box: a thumb piano is played an octave or more below its place"],
 }

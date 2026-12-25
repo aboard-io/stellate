@@ -1,45 +1,84 @@
-# DRUM+BASS: a break at twice the speed of its bass. The kick answers the snare on the and of three, and the low
-# end moves in halves.
+# DRUM+BASS: a break at twice the speed of its bass. The kick falls on one and just after three, quiet snares
+# run between, and under it the low end moves in long half-time notes. Pads and a far voice fill the sky.
 let genre = {
-  name: "DRUM+BASS", from: "BREAKBEAT", year: 1994, dated: "stellate", tempo: [168, 176],
-  key: "F", scale: "minor", tune_scale: "minor",
+  name: "DRUM+BASS", from: "BREAKBEAT", year: 1994, dated: "stellate", tempo: [170, 176],
+  feel: {swing: 50},
+  key: ["F", "G", "E"], scale: "minor", tune_scale: "minor",
   harmony: {
-    voicing: "ninths", verse: [[1, 1, 1, 1], [1, 1, 6, 6]], chorus: [1, 1, 6, 5],
-    bridge: [1, 1, 6, 5],
+    voicing: "ninths", follow: "degree", verse: [[1, 1, 1, 1], [1, 1, 6, 6]],
+    chorus: [[1, 1, 6, 6], [1, 1, 4, 6]], bridge: [6, 6, 1, 1],
   },
-  form: {plan: "edm"},
+  form: {
+    sections: [{role: "verse", name: "Pads", bars: 8, with: ["chords", "texture"]}, {role: "verse", name: "Break in", bars: 16, with: ["drums", "percussion", "chords"]}, {role: "build", name: "Rise", bars: 8}, {role: "chorus", name: "Drop", bars: 32, with: ["drums", "percussion", "bass", "chords", "lead"]}, {role: "verse", name: "No drums", bars: 16, with: ["chords", "texture", "lead"]}, {role: "build", name: "Rise", bars: 8}, {role: "chorus", name: "Second drop", bars: 32, with: ["drums", "percussion", "bass", "chords", "lead"]}, {role: "verse", name: "Bass and break", bars: 16, with: ["drums", "percussion", "bass"]}, {role: "verse", name: "Break out", bars: 8, with: ["drums", "percussion"]}],
+  },
   dials: {
-    ghosts: 35, fills: none, kicks: none, half_time: 10, chops: 25, space: 60, echo: 20,
-    dirt: none,
+    dropouts: none, rich: 40, ghosts: 45, fills: none, half_time: 8, chops: 30, space: 68,
+    echo: 30, dirt: none,
   },
   drums: {
-    kick: [0, {at: 2, chance: 20}, 10, {at: 11, chance: 30}],
-    snare: [{at: 4, hard: true}, {at: 7, chance: 45}, {at: 9, chance: 35}, {at: 12, hard: true}, {at: 15, chance: 35}],
-    hat: [0, 2, 4, 6, 8, 10, 12, 14, {at: 15, chance: 30}],
-    grooves: [{chance: 30, kick: [0, 2, 10, 11], snare: [4, 7, 9, 12, 15]}],
-    then: [{kick: [0, 2, 10], snare: [{at: 4, hard: true}, 7, 9, {at: 14, hard: true}]}, {}, {kick: [2, 3, 10], snare: [1, {at: 4, hard: true}, 7, 9, 14]}],
-    level: 1, dark: 1, effect: {type: "warm", amount: 50, mix: 90},
+    snare: [{at: 4, hard: true}, {at: 12, hard: true}],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    open_hat: [],
+    then: [{}, {kick: [0, 10, 11]}, {kick: [0, 2, 10], snare: [{at: 4, hard: true}, {at: 12, hard: true}, 15]}],
+    kit: "Tight club machine kit", level: 1, dark: 1,
+    effect: {type: "warm", amount: 50, mix: 90},
   },
-  bass: {
-    sound: {"Reese bass": 5, "Sub bass": 4}, player: "REESE BASS", level: -1,
-    effect: {type: "warm", amount: 30, mix: 60},
-    moves: {shape: "wobble", depth: 25, every: "1/4"},
-  },
+  beat: {style: "hard and simple", kicks: 20, open: 0},
+  bass: {sound: {"Reese bass": 4, "Sub bass": 2}, level: 2, moves: none},
   chords: {
-    sound: {"Soft saw pad": 4, "Tine piano, model": 2, "String machine": 2}, player: "PAD",
-    pan: -12, chorus: 30, echo: 30, reverb: 80, effect: {type: "flanger", amount: 30, mix: 80},
-    moves: {shape: "wobble", depth: 20, every: "4 bars"},
-    grows: {type: "FIR ECHO", low: 8, high: 22},
+    sound: "Drifting saw pad", player: "PAD", level: -5, pan: -8, chorus: 30, echo: 0,
+    reverb: 60,
   },
   lead: {
-    sound: {"Tubular bells, model": 3, "Lead singer, sung": 3, "Synth pluck": 2},
-    player: "BELLS", sings: "DIVA", dark: 2, pan: 14, echo: 60, reverb: 80, effect: none,
-    moves: none, grows: none,
+    sound: "Soprano, sung", player: "VOICE", phrases: "long", sings: "AIRY", level: -2, dark: 1,
+    pan: 8, echo: 55, reverb: 65,
   },
   bassline: {style: "reese"},
   comping: {style: "slow pads"},
-  melody: {
-    style: "long tones", by: {tones: 2, song: 2}, notes: [2, 6], rests: 34, range: [1, 9],
+  melody: {style: "long tones", notes: [2, 5], rests: 45},
+  percussion: {
+    sound: "Twelve-bit kit, sampled",
+    steps: {kick: [0, 2, 10, 11, 16, 18, 26], snare: [4, 7, 9, 12, 15, 20, 23, 25, 28], hat: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]},
+    bars: 2, player: "BREAK", level: -3,
+  },
+  texture: {
+    sound: "Tine piano, model", plays: "arpeggio", player: "TINES", level: -9,
   },
   style: {mix: "DRUM+BASS"},
+}
+
+let reading = {
+  defines: [
+    "Broken drums at about 174 beats a minute",
+    "A bass at half their speed, deep and loud",
+    "A build and a drop",
+    "Wide pads and empty space above the drums",
+  ],
+  tempo: [160, 185],
+  meter: ["4/4"],
+  scale: ["minor", "penta minor"],
+  steps: {kick: [0, 10], snare: [4, 12]},
+  chords: "few",
+  has: ["bass", "break", "pad", "singer|voice"],
+  lacks: ["guitar"],
+  rhythm: "Kick on one and just after three, snare on two and four, a funk break running quietly inside. A dancer can take it fast, from the drums, or slowly, from the bass.",
+  melody: "A distant voice, or a few notes on electric piano, in long tones over the speed.",
+  harmony: "Minor ninths held for two or four bars.",
+  instruments: "Sampler, cut-up breaks, sub and Reese basses, synthesizer pads, voices.",
+  form: "A long introduction, a rise, the drop; the drums go away for sixteen bars; a second drop with something changed.",
+  production: "Sub-bass and crisp drums, with the middle left open for reverb.",
+  who: "Goldie, LTJ Bukem, Roni Size, 4hero, Photek, Andy C, Fabio and Grooverider",
+  where: "London and Bristol",
+  when: "The name was taken up about 1994, as jungle changed",
+  from: ["jungle", "breakbeat hardcore", "dub", "techno", "jazz-funk"],
+  led_to: ["liquid funk", "neurofunk", "jump-up", "drumstep"],
+  hear: [
+    "Inner City Life, Goldie, 1994",
+    "Horizons, LTJ Bukem, 1995",
+    "Brown Paper Bag, Roni Size and Reprazent, 1997",
+  ],
+  articles: ["Drum and bass"],
+  sure: "well",
+  own: ["LTJ Bukem, Photek and the records to hear"],
+  cannot: ["The break is not cut and moved about bar by bar"],
 }

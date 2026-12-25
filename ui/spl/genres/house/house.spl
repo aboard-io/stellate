@@ -10,11 +10,13 @@ let genre = {
     bridge: [[4, 4, 1, 1], [1, 1, 1, 1]],
   },
   timeline: {follow: 45},
+  form: {plan: "dance", bars: 16, sections: none},
   dials: {
-    layers: 40, dropouts: 15, octaves: 0, strum: none, pushes: none, fills: none, claps: 20,
+    thirds: none, layers: 40, dropouts: 15, octaves: 0, strum: none, pushes: none, fills: none,
     stomp: 0, pocket: 55, swells: none, space: 50,
   },
   drums: {
+    snare: [],
     clap: [{at: 4, hard: true}, {at: 7, chance: 12}, {at: 12, hard: true}, {at: 15, chance: 20}],
     hat: [{at: 1, chance: 55}, 3, {at: 5, chance: 55}, 7, {at: 9, chance: 55}, 11, {at: 13, chance: 55}, 15],
     tom: [],
@@ -22,18 +24,19 @@ let genre = {
     then: [{clap: [{at: 4, hard: true}, {at: 12, hard: true}, 14], rim: [3, 6, 11, 14]}],
     kit: "Club kit", reverb: 10, effect: {type: "warm", amount: 45, mix: 90},
   },
+  beat: {style: "machine"},
   bass: {
     sound: "Sub bass", player: "BASS", level: -1, effect: {type: "warm", amount: 55, mix: 100},
   },
   chords: {
     sound: {"FM organ": 5, "Tine piano, model": 3, "Grand piano, model": 3}, player: "ORGAN",
-    level: 0, chorus: 20, reverb: 30, effect: {type: "phaser", amount: 50, mix: 80},
-    moves: {shape: "tremolo", depth: 25, every: "1/8"},
+    level: 0, pan: -10, chorus: 20, reverb: 30, effect: {type: "phaser", amount: 50, mix: 80},
+    moves: {shape: "tremolo", depth: 25, every: "1/8"}, grows: {type: "BBD", low: 6, high: 20},
   },
   lead: {
     sound: {"Synth pluck": 3, "Lead singer, sung": 3, "Saw lead": 1}, player: "SYNTH",
-    phrases: "vary", in_thirds: false, level: 2, pan: 12, echo: 45, reverb: 35,
-    effect: {type: "chorus", amount: 60, mix: 100}, moves: none,
+    phrases: "vary", level: 2, pan: 12, echo: 45,
+    effect: {type: "chorus", amount: 60, mix: 100},
   },
   bassline: {style: "house"},
   comping: {style: "house piano"},

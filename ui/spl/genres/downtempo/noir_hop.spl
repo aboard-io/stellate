@@ -1,34 +1,77 @@
-# NOIR-HOP
+# NOIR-HOP: a spy film heard through a wall. A crackling break, a hammered dulcimer or a trembling guitar on the
+# same two bars, a wavering tone like a theremin, and a voice near to breaking.
 let genre = {
-  name: "NOIR-HOP", from: "TRIP HOP", year: 1994, tempo: 76,
+  name: "NOIR-HOP", from: "TRIP HOP", year: 1994, tempo: [72, 84],
   feel: {swing: 60},
+  key: ["D", "A", "G"], scale: "harmonic minor", tune_scale: "harmonic minor",
   harmony: {
-    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 6, 1]], chorus: [[6, 7, 1, 3], [1, 4, 6, 5]],
-    bridge: [6, 4, 3, 7],
+    voicing: "triads", verse: [[1, 1, 4, 1], [1, 1, 6, 5], [1, 4, 1, 5]],
+    chorus: [[4, 1, 5, 1], [6, 4, 5, 1]], bridge: [6, 6, 5, 5],
+  },
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Titles", bars: 4, with: ["chords", "texture"]}, {role: "verse", name: "Loop", bars: 4, with: ["drums", "bass", "chords"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "verse", name: "Theremin", bars: 8, with: ["drums", "bass", "chords", "counter"]}, {role: "verse", name: "No drums", bars: 4, with: ["chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "counter"]}, {role: "outro", name: "Credits", bars: 4}],
   },
   dials: {
-    tremolo: 10, room: 25, dropouts: none, walking: 5, clusters: 10, chops: none, pocket: 62,
-    echo: none, bright: none,
+    tremolo: 20, walking: 10, ghosts: none, pocket: 64, echo: 15, wear: 65, bright: 42,
   },
   drums: {
     kick: [0, 10],
     hat: [0, 4, 6, 8, 12, 14],
     open_hat: [],
-    then: [{kick: [0, 3, 10]}],
-    level: 1, dark: 1, reverb: 22,
+    rim: [{at: 7, chance: 20}],
+    then: [{kick: [0, 3, 10]}, {}, {kick: [0, 2, 10], snare: [4, 9, 12]}],
+    kit: "Twelve-bit kit, sampled", level: 4, dark: 1, reverb: 20,
   },
-  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 2, reverb: 4},
+  bass: {
+    sound: "Upright bass, model", player: "UPRIGHT BASS", level: 3, effect: none,
+  },
   chords: {
-    sound: "Tine piano, model", player: "TINES", level: -1, pan: -18, echo: 23, reverb: 45,
-    grows: none,
+    sound: {"Dulcimer, model": 3, "Tremolo guitar, sampled": 3}, player: "SPY LOOP",
+    line: [[[0, 1, 2], [2, 5, 2], [4, 3, 2], [6, 5, 2], [8, 1, 2], [10, 5, 2], [12, 2, 2], [14, 5, 2]], [[0, 5, 3], [4, 3, 2], [6, 2, 2], [8, 1, 4], [14, -7, 2]], [[0, 1, 1], [3, 1, 1], [4, 3, 2], [8, 5, 2], [11, 3, 1], [12, 2, 3]]],
+    plays: "line", level: 0, pan: -16, echo: 20, reverb: 45, moves: none,
   },
-  lead: {
-    sound: "Lead singer, sung", level: -2, pan: 7, reverb: 42,
-    grows: {type: "TANK", low: 10, high: 26},
+  lead: {sings: "FADO", echo: 10, reverb: 35},
+  bassline: {style: "spy vamp"},
+  melody: {style: "lounge", notes: [3, 6], rests: 45, shape: {falls: 4, dips: 1}},
+  texture: {
+    sound: "Tremolo strings, sampled", plays: "held", player: "FILM STRINGS", level: -9,
   },
-  bassline: {style: "sub"},
-  comping: {style: "sampled chord"},
-  melody: {
-    style: "lounge", notes: [2, 6], rests: 50, range: [-5, 7], shape: {falls: 4, dips: 1},
-  },
+  counter: {sound: "Soaring sync lead", plays: "own", player: "THEREMIN", level: -9},
+}
+
+let reading = {
+  defines: [
+    "Film music of the 1960s turned into loops",
+    "A slow break worn thin",
+    "A wavering electronic tone, like a theremin",
+    "A voice in distress, very near",
+  ],
+  tempo: [68, 95],
+  meter: ["4/4"],
+  scale: ["harmonic minor", "minor"],
+  steps: {snare: [4, 12], kick: [0, 10]},
+  chords: "few",
+  has: ["upright", "spy loop", "singer", "theremin", "12-bit snare"],
+  lacks: ["synth bass"],
+  rhythm: "A hip-hop break at a walk, with one kick missing where one expects it.",
+  melody: "Lines that start high and fall. The singer leaves long gaps.",
+  harmony: "Minor, with the raised seventh of spy films.",
+  instruments: "Break, upright bass, dulcimer or trembling guitar, strings, a tone gliding like a theremin, voice.",
+  form: "A loop that hardly changes; the song goes over it, and once everything stops but the loop and the voice.",
+  production: "The band recorded itself, pressed the result on vinyl, wore the discs out by walking on them and sampled them.",
+  who: "Portishead: Beth Gibbons, Geoff Barrow and Adrian Utley",
+  where: "Bristol and the town of Portishead",
+  when: "1994, the album Dummy",
+  from: ["trip hop", "spy-film scores", "hip-hop", "torch songs"],
+  led_to: ["downtempo", "later film scores"],
+  hear: [
+    "Sour Times, Portishead, 1994",
+    "Glory Box, Portishead, 1994",
+    "Numb, Portishead, 1994",
+  ],
+  articles: ["Portishead (band)", "Dummy (album)"],
+  sure: "well",
+  own: ["What it led to"],
+  cannot: ["The theremin is a synthesizer that does not slide between its notes", "No scratching"],
 }
