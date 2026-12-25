@@ -153,6 +153,17 @@ async function openEngine(factory, roms, rate) {
   return {
     rate,
     call: (/** @type {string} */ cmd, /** @type {any[]} */ ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); try { return JSON.parse(m.UTF8ToString(m._s88_call(a, b))); } finally { m._free(a); m._free(b); } },
+    takePart(/** @type {any} */ { id, data, meta }) {
+      const j = str(JSON.stringify(meta)), p = m._malloc(data.byteLength);
+      try {
+        if (!p) throw new Error('no memory for the recording');
+        m.HEAPF32.set(data, p >> 2);
+        if (m._s88_take_put(id, j, p, data.length / 2) !== id) throw new Error('could not load take ' + id);
+      } finally { m._free(p); m._free(j); }
+    },
+    // During a render only the initial latency needs the JSON. Keep the
+    // engine's normal idle cadence without decoding thousands of snapshots.
+    idle: () => { m._s88_status(0); },
     status: () => JSON.parse(m.UTF8ToString(m._s88_status(0))),
     process: (/** @type {number} */ n) => { m._s88_process(n); const l = m._s88_out_left() >> 2, r = m._s88_out_right() >> 2, H = m.HEAPF32; return [H.subarray(l, l + n), H.subarray(r, r + n)]; },
     /** the block's stems: on once, then stem(k) -> [left, right] */
@@ -185,8 +196,9 @@ class Writer {
   }
 }
 
-/** a song's takes and its own samples, put in an engine @param {any} eng @param {{media?:any[], samples?:any[]}} job */
+/** a song's takes and its own samples, put in an engine @param {any} eng @param {{media?:any[], samples?:any[], parts?:any[]}} job */
 function carryIn(eng, job) {
+  for (const part of job.parts || []) eng.takePart(part);
   for (const { id, pcm, ...meta } of job.media || []) for (let k = 0, l = Array.isArray(pcm) ? pcm : [pcm]; k < l.length; ++k) if (eng.call('audioPut', id, { ...meta, ...(k ? { more: 1 } : {}), ...(k + 1 < l.length ? { open: 1 } : {}) }, l[k]) !== id) throw new Error('could not load the take ' + (meta.name || id));
   for (const s of job.samples || []) { const i = eng.call('importPcm', s.pcm, s.rate, s.name); if (i >= 0 && s.zone) eng.call('sampleZone', i, s.zone); }
 }
@@ -283,7 +295,7 @@ async function render(eng, job, io = {}) {
   eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', { bar: Math.floor(job.from / 16) }); eng.call('play');
   const chores = async () => {
     if (done - lastStatus < rate / 30) return true;
-    lastStatus = done; eng.status(); // (the engine's chores, as often as the page has them done)
+    lastStatus = done; if (eng.idle) eng.idle(); else eng.status(); // (the engine's chores, as often as the page has them done)
     if (io.stopped && io.stopped()) return false;
     if (io.rest) await io.rest();
     if (io.progress) io.progress(Math.min(1, done / Math.max(1, stopAt + (tail ? rate : 0))));

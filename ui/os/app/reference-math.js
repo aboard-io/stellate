@@ -159,23 +159,34 @@ function match(mine, ref) {
   const difference = Number.isFinite(mine) && Number.isFinite(ref) ? ref - mine : 0;
   return [difference < 0 ? difference : 0, difference > 0 ? -difference : 0];
 }
-function normalize(bands) {
-  if (!bands || Math.max(...bands) < -90) return null;
-  const level = db(mean(bands.map(x => 10 ** (x / 10))));
-  return bands.map(x => x - level);
+// Gaussian in log frequency, one third of an octave wide at half height.
+// Average powers, then shift the entire curve by the measured loudness.
+const weights = Array.from({ length: 96 }, (_, i) =>
+  Array.from({ length: 96 }, (_, j) => {
+    const thirds = 3 * Math.log2(hz(j) / hz(i));
+    return { j, w: 2 ** (-4 * thirds ** 2) };
+  }).filter(x => x.w > 0.001));
+function balance(bands, loudness) {
+  if (!bands || !Number.isFinite(loudness) || Math.max(...bands) < -90) return null;
+  const power = Array.from(bands, v => 10 ** (v / 10));
+  return weights.map(row => {
+    let sum = 0, total = 0;
+    for (const { j, w } of row) { sum += w * power[j]; total += w; }
+    return db(sum / total) - loudness;
+  });
 }
+const regions = [20, 60, 250, 2000, 8000, 20000];
 function differences(a, b) {
-  const regions = [20, 60, 250, 2000, 8000, 21000];
-  function relative(bands) {
-    const power = bands.map(x => 10 ** (x / 10)), total = mean(power);
+  if (!a || !b) return [];
+  function levels(bands) {
+    const power = bands.map(x => 10 ** (x / 10));
     return regions.slice(1).map((end, k) =>
-      db(mean(power.filter((_, i) => hz(i) >= regions[k] && hz(i) < end)) / total));
+      db(mean(power.filter((_, i) => hz(i) >= regions[k] && hz(i) < end))));
   }
-  if (!a || !b || Math.min(Math.max(...a), Math.max(...b)) < -90) return [];
-  const x = relative(a), y = relative(b);
+  const x = levels(a), y = levels(b);
   return x.map((v, k) => ({ k, delta: v - y[k] }))
     .filter(({ k, delta }) => Math.max(x[k], y[k]) > -40 && Math.abs(delta) >= 3)
     .sort((p, q) => Math.abs(q.delta) - Math.abs(p.delta));
 }
-root.referenceMath = { meter, spectrum, hz, average, match, normalize, differences };
+root.referenceMath = { meter, spectrum, hz, average, match, balance, differences, regions };
 })(/** @type {any} */ (typeof window === "undefined" ? globalThis : window.S88App));

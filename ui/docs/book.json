@@ -9,7 +9,7 @@
    {"title": "Recording and Playing", "chapters": ["recording", "sung-notes", "midi", "live"]},
    {"title": "Mixing", "chapters": ["automation", "mixing", "effects-rack", "pump", "drive", "pitch-fix", "aging"]},
    {"title": "Pictures", "chapters": ["pictures", "video"]},
-   {"title": "Finishing", "chapters": ["exporting"]}
+   {"title": "Finishing", "chapters": ["reference", "exporting"]}
   ]},
   {"id": "modeler", "title": "Modeler", "about": "Build an instrument and play it.", "chapters": ["sound", "filters", "modulation", "models", "cubes", "samples", "drum-kits", "chips"]},
   {"id": "rack", "title": "Rack", "about": "Join modules with cables.", "chapters": ["racks", "walnut"]},

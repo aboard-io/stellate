@@ -6,40 +6,49 @@ Choose **Mix**, then **Finish** in **Whole song**. The page measures the sound a
 
 ## Purpose
 
-Check how loud the song will play and how much room the drums have to stand out. Compare the balance of bass, voices and high sounds with a recording you know.
+Check how loud your song sounds and whether its peaks fit. Compare the balance of bass, voices and high sounds with a recording you know.
 
 ## Measure loudness
 
+The broadcast target of −23 LUFS comes from EBU R 128. The others are common starting points.
+
 To measure a song without playing it through:
 
-1. Choose **Target**. Read the note below it to see where the number comes from.
-2. Choose **Measure the whole song**.
-3. Read **Whole song** against the dashed line. Check **True peak** before raising the level.
-4. Choose **Bring to target** to adjust master gain. **Undo** puts it back in one step.
+1. Choose a **Target**. The tip explains each number.
+2. Choose **Measure**.
+   The percentage shows how far the measurement has got. You can play the song, change the target or press **Stop**.
+3. Find **Whole song** on the loudness scale.
+   The shaded band extends half a decibel either side of the target.
+4. Check **True peak** before raising the level.
+5. Choose **Bring to target** to adjust master gain. **Undo** puts it back in one step.
 
-LUFS measures perceived loudness. **Now** covers 400 milliseconds and **Last 3 s** smooths out short changes. **Since Play** covers what has played. A whole song measurement replaces it until you edit the song. Very quiet passages fall below the loudness gate.
+Loudness is measured in LUFS. **Now** covers the last 400 milliseconds. **Last 3 s** shows the range of those readings. **Since Play** covers what has played. A whole song measurement replaces it until you edit the song. Very quiet passages fall below the loudness gate.
 
-**True peak** includes peaks between samples. During playback it covers the last three seconds. After measurement it covers the whole song. **Dynamics** shows the gap between that peak and the average loudness. A small gap can mean the limiter is flattening the drums.
+**True peak** includes peaks between samples. During playback it covers the last three seconds. After measurement it covers the whole song. Keep peaks below 0 dBTP.
 
-**Bring to target** checks the result before changing the song. If it cannot reach the target safely, try a lower target or adjust the compressor. **Balance it for me** uses your chosen target too and also changes individual tracks.
+**Bring to target** measures each change before applying it. Changing the target during a gain check stops that check. If the mix cannot reach the target safely, try a lower target or adjust the compressor. **Balance it for me** also changes individual tracks.
 
 ## Compare a recording
 
 To hear the difference at matched loudness:
 
-1. Drop a mono or stereo recording on the page, choose a file or choose a take.
-2. Press **Play**. The louder side turns down by the amount shown.
-3. Press **B** or choose **Reference**. Press **B** again to hear **Mine**.
-4. Choose **Loop part**, enter the start and end in seconds and choose **Set loop**. Switch to **Reference** to hear that part.
-5. Choose **Follow song time** to start at the song’s position again.
+1. Drop a mono or stereo recording on the page, choose **Open file** or choose **Use take**.
+2. Press **Play**.
+   The louder side turns down by the amount shown beside the recording. The marks show the original levels.
+3. Press **B** or choose **Reference**.
+4. Press **B** again or choose **Hearing Reference** in the top bar to hear **Mine**.
+5. In **More**, choose **Loop part**.
+6. Enter the start and end in seconds.
+7. Choose **Set loop**.
+8. Choose **More > Follow song time** to start at the song’s position again.
 
-The recording stays in memory in this browser tab. It bypasses the master and never goes into the song or the export. Closing the page or restarting playback returns to **Mine**. **Remove** releases the recording.
+The reference stays in this browser profile until you choose **More**, then **Remove**, or clear site data. It bypasses the master and never goes into the song or the export. Closing the page or restarting playback returns to **Mine**.
 
 ## Read the tone
 
-The solid line shows your song. The dashed line shows the recording or its selected loop. The curves compare relative levels from low to high, with equal space for each octave. During playback the song curve averages a few seconds. Stop after measuring to see the whole song.
+The thick line shows your song. The thin line shows the recording or its selected loop. The curves are matched by loudness even when you turn off **Match loudness** in **More**. The highest point of the pair is 0 dB. The shading shows where the two differ.
 
-Listen to the region named below the picture. A quieter bass may suit your arrangement. The comparison describes a difference and leaves the decision to you.
+Read from low to high, with equal space for each octave. **More bass** means your mix has more bass than the recording. During playback the song curve averages a few seconds. Stop after measuring to see the whole song.
 
 ## Related topics
 

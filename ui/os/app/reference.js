@@ -3,10 +3,13 @@
 (function () {
 'use strict';
 const M = window.S88, C = window.S88C, A = window.S88App;
+/** Playing notes which pattern each track is on. Nobody hears that, so a measurement stands. */
+const playingOnly = ops => ops?.length > 0 && ops.every(q =>
+  q.path.length === 3 && q.path[0] === 'tracks' && q.path[2] === 'cur');
 const presets = { streaming: -14, club: -10, speech: -23, album: -19 };
 const state = {
-  presets, target: null, purpose: 'streaming', job: null, pending: null, error: '',
-  reading: null, measured: null, monitor: null, changed: () => {},
+  presets, target: null, purpose: 'streaming', job: null, pending: null, error: '', reason: '', progress: 0, trial: 0,
+  reading: null, measured: null, base: null, monitor: null, changed: () => {},
   current: () => state.measured === M.song ? state.reading : null,
   goal: () => state.target ?? presets.streaming
 };
@@ -14,8 +17,9 @@ A.reference = state;
 
 function target(_, { purpose = 'custom', value }) {
   const level = purpose === 'custom' ? value : presets[purpose];
-  if (!Number.isFinite(level) || level < -40 || level > -5 || state.job) return false;
+  if (!Number.isFinite(level) || level < -40 || level > -5) return false;
   state.error = '';
+  if (state.trial && level !== state.goal()) state.job?.abort();
   state.target = level;
   state.purpose = purpose;
   state.changed();
@@ -25,27 +29,50 @@ function target(_, { purpose = 'custom', value }) {
 async function measure(c, apply) {
   if (state.job || !A.measureMix) return false;
   const song = c.s, job = new AbortController();
-  const goal = state.goal();
-  const valid = () => M.song === song && !job.signal.aborted;
+  // Stop also releases the UI during setup, before a worker even exists.
+  const stopped = new Promise(resolve => job.signal.addEventListener('abort',
+    () => resolve(null), { once: true }));
+  let timeout;
+  function progress(p) {
+    if (job.signal.aborted || state.job !== job) return;
+    clearTimeout(timeout);
+    timeout = setTimeout(() => {
+      state.error = 'timeout';
+      job.abort();
+    }, 60000);
+    state.progress = Math.min(99, Math.floor(100 * p));
+    state.advanced?.();
+  }
+  function render(source, trial = 0) {
+    state.trial = trial;
+    progress(0);
+    return Promise.race([A.measureMix(source, job.signal, progress), stopped]);
+  }
+  const valid = () => M.song === state.base && !job.signal.aborted;
+  state.base = song;
   state.job = job;
+  state.reason = '';
+  state.progress = 0;
   state.error = '';
   state.changed();
   try {
-    let reading = apply && state.current() || await A.measureMix(song, job.signal);
-    if (!valid() || !reading) return false;
+    let reading = apply && state.current() || await render(song);
+    if (!valid()) return false;
+    if (!reading) { state.error = 'failed'; return false; }
     state.reading = reading;
-    state.measured = song;
+    state.measured = M.song;
     if (!Number.isFinite(reading.lufsI)) { state.error = 'silent'; return false; }
     if (!apply) return reading;
 
     // Gain precedes a nonlinear chain. Check candidate gains on copies before
     // dispatching one edit. Never keep pushing into a saturated limiter.
+    const goal = state.goal();
     let gain = song.mix?.gain || 0, slope = 1;
     for (let i = 0; i < 3 && Math.abs(goal - reading.lufsI) > 0.2; i++) {
       const next = Math.round((gain + (goal - reading.lufsI) / slope) * 100) / 100;
       if (Math.abs(next) > 24) break;
       const copy = { ...song, mix: { ...M.MIX_DEFAULTS(), ...song.mix, gain: next } };
-      const trial = await A.measureMix(copy, job.signal);
+      const trial = await render(copy, i + 1);
       if (!valid()) return false;
       if (!Number.isFinite(trial?.lufsI)) { state.error = 'limited'; return false; }
       slope = (trial.lufsI - reading.lufsI) / (next - gain);
@@ -62,12 +89,17 @@ async function measure(c, apply) {
     // The graph dispatches the returned ops after this promise resolves.
     state.pending = { op: ops[0], reading };
     return ops;
-  } catch {
-    if (valid()) state.error = 'failed';
+  } catch (err) {
+    if (valid()) {
+      state.error = 'failed';
+      state.reason = err?.message || String(err);
+    }
     return false;
   } finally {
+    clearTimeout(timeout);
+    state.trial = 0;
     state.job = null;
-    if (M.song !== song) state.error = 'changed';
+    if (M.song !== state.base) state.error = 'changed';
     state.changed();
   }
 }
@@ -78,7 +110,11 @@ window.S88Doc.listeners.push((_, ops) => {
     state.measured = M.song;
     state.reading = next.reading;
     state.changed();
+  } else if (playingOnly(ops)) {
+    if (state.job) state.base = M.song;
+    if (state.reading) state.measured = M.song;
   } else {
+    state.job?.abort();
     state.measured = state.reading = null;
     state.error = '';
   }

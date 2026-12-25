@@ -85,32 +85,69 @@ async function listen(opts = {}) {
   return listenWorker({ smart: job });
 }
 
-async function listenWorker(request, signal = undefined) {
-  await carry(request.job || request.smart);
+async function listenWorker(request, signal = undefined, progress = undefined) {
+  const job = request.job || request.smart;
+  const [, roms] = await Promise.all([carry(job, signal), root.S88Web.exportRoms()]);
   if (signal?.aborted) return null;
-  const roms = await root.S88Web.exportRoms(), w = new Worker('export-worker.js');
+  const w = new Worker('export-worker.js');
+  let meter;
   try {
     return await new Promise((ok, no) => {
-      w.onmessage = e => { if (e.data.done) ok(e.data.done); else no(new Error(e.data.error)); };
-      w.onerror = e => no(new Error(e.message || 'the listening stopped'));
-      if (signal?.aborted) return ok(null);
+      const receive = ({ data }) => {
+        if (typeof data.progress === 'number') progress?.(data.progress);
+        else if (data.done) ok(data.done);
+        else no(new Error(data.error));
+      };
+      function listenTo(worker) {
+        worker.onmessage = receive;
+        worker.onerror = e => no(new Error(e.message || msg('ref-worker')));
+        worker.onmessageerror = () => no(new Error(msg('ref-worker')));
+      }
+      listenTo(w);
       signal?.addEventListener('abort', () => ok(null), { once: true });
-      w.postMessage({ roms, ...request });
+      const transfer = [...new Set(job.parts?.map(x => x.data.buffer))];
+      if (request.measure) {
+        // Meter one block while WASM renders the next. No PCM crosses the UI.
+        const { port1, port2 } = new MessageChannel();
+        meter = new Worker('reference-meter-worker.js');
+        listenTo(meter);
+        meter.postMessage({ rate: job.rate, port: port1 }, [port1]);
+        request.measure = port2;
+        transfer.push(port2);
+      }
+      w.postMessage({ roms, ...request }, transfer);
     });
-  } finally { w.terminate(); }
+  } finally { w.terminate(); meter?.terminate(); }
 }
 
 const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); };
 /** the takes the song plays and the samples of its own, from the engine and the page */
-async function carry(job) {
+async function carry(job, signal = undefined) {
   if (M.tableSnapshot) await M.tableSnapshot(job.song); // (the Tape Table's tape as worn as it is now)
   const ids = new Set(), tape = job.song.tapeTable && job.song.tapeTable.tape;
   if (tape) for (const id of [tape.media, tape.worn]) if (id > 0) ids.add(id);
   for (const t of job.song.tracks) if (t.mode === 4) for (const c of t.clips || []) if (c.media > 0) ids.add(c.media);
   for (const x of job.song.cubes || []) if (x && x.media > 0) ids.add(x.media);
   for (const x of job.song.loops || []) if (x) for (const id of [x.media, x.firstMedia, x.latestMedia]) if (id > 0) ids.add(id);
-  job.media = ids.size && M.audioOut ? await M.audioOut([...ids]) : [];
-  const got = new Set(job.media.map(x => x.id)), lost = [...ids].filter(id => !got.has(id));
+  // Never ask the playing worklet to encode long takes as JSON for the meter.
+  const binary = new Set();
+  if (signal && root.S88Web.takePart && root.S88Takes) {
+    await root.S88Takes.have(ids);
+    job.parts = [];
+    for (const id of ids) {
+      const t = root.S88Takes.info(id);
+      if (t?.kind !== 'AUDIO') continue;
+      await root.S88Takes.read(id, (data, at) => {
+        signal.throwIfAborted();
+        job.parts.push({ id, data, meta: { name: t.name, rate: t.rate, bpm: t.bpm,
+          pack: t.pack, more: +!!at, open: +(at + data.length / 2 < t.frames) } });
+      });
+      binary.add(id);
+    }
+  }
+  const remaining = [...ids].filter(id => !binary.has(id));
+  job.media = remaining.length && M.audioOut ? await M.audioOut(remaining) : [];
+  const got = new Set(job.media.map(x => x.id)), lost = remaining.filter(id => !got.has(id));
   if (lost.length) throw new Error('A recording this song plays is not here (take ' + lost.join(', ') + ').');
   job.samples = (M.samples || []).filter(s => s && s.user && s.data).map(s => ({ name: s.name, rate: s.rate || 44100, pcm: b64(new Uint8Array(s.data.buffer, s.data.byteOffset, s.data.byteLength)),
     zone: s.group && !/^U[0-9]+$/.test(s.group) ? { group: s.group, root: s.root, lo: s.lo, hi: s.hi, vel: s.vel, rr: s.rr, tune: s.tune, loop: s.loop != null && s.loop >= 0 ? [s.loop, s.loopEnd] : null } : null }));
@@ -156,10 +193,10 @@ async function printTake(source,t,from,to) {
 }
 if (root.S88App) {
   root.S88App.printTake = printTake;
-  root.S88App.measureMix = (source, signal) => {
+  root.S88App.measureMix = (source, signal, progress) => {
     const job = plan(source, { format: '32f' });
     if (job.error) throw new Error(job.error);
-    return listenWorker({ job, measure: true }, signal);
+    return listenWorker({ job, measure: true }, signal, progress);
   };
 }
 

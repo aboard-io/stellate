@@ -1,9 +1,39 @@
-// A private buffer for this tab. The only connection is to the monitor bus.
+// A private recording for this browser profile. Only the monitor bus hears it.
 (function () {
 'use strict';
 const { S88: M, S88Web: web, S88App: A, S88Takes: takes } = window;
 const math = A.referenceMath;
-let record = null, match = true;
+let record = null, match = true, storageIssue = '';
+
+// A separate store, never enumerated by takes, song save, sync or export.
+// Keep the original file when possible, a snapshot for a take that may go away.
+async function local(mode, request) {
+  const db = await new Promise((resolve, reject) => {
+    const q = window.indexedDB.open('stellate88_reference', 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('private');
+    q.onerror = () => reject(q.error);
+    q.onsuccess = () => resolve(q.result);
+  });
+  try {
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction('private', mode), q = request(tx.objectStore('private'));
+      tx.oncomplete = () => resolve(q.result);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally { db.close(); }
+}
+async function restore(ac, item) {
+  const { file, channels, rate, name, loop, from, to } = item;
+  if (file) return { name, file, loop, from, to, buffer: await ac.decodeAudioData(await file.arrayBuffer()) };
+  const buffer = ac.createBuffer(channels.length, channels[0].length, rate);
+  channels.forEach((samples, i) => buffer.copyToChannel(samples, i));
+  return { name, buffer, loop, from, to };
+}
+function save({ file, name, buffer, loop, from, to }) {
+  const item = { file, name, loop, from, to, rate: buffer.sampleRate };
+  if (!file) item.channels = Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i));
+  return local('readwrite', store => store.put(item, 'record'));
+}
 
 async function recording(ac, take) {
   const { id, rate, frames } = take;
@@ -71,7 +101,9 @@ window.S88Rooms.referenceAudio = (g, picker, changed) => {
     fade(bus.reference.gain, on ? 10 ** (offsets[1] / 20) : 0);
   }
   function reset() {
+    const wasOn = on;
     on = false;
+    if (wasOn) state.hearingChanged?.();
     if (src) {
       src.stop(ac.currentTime + 0.02);
       src = null;
@@ -116,12 +148,13 @@ window.S88Rooms.referenceAudio = (g, picker, changed) => {
     player.start(0, loop ? from : Math.max(0, secs) % buffer.duration);
     src = { stop: t => { fade(voice.gain, 0); player.stop(t); } };
     on = true;
+    state.hearingChanged?.();
     update();
     changed();
     return true;
   }
 
-  async function load(get) {
+  async function load(get, keep = true) {
     const ticket = ++generation, valid = () => ticket === generation;
     loading = true;
     issue = '';
@@ -134,7 +167,13 @@ window.S88Rooms.referenceAudio = (g, picker, changed) => {
       const reading = await analyze(buffer, from, to, valid);
       if (!valid()) return false;
       if (reading.lufsI == null) { issue = 'quiet'; return false; }
-      record = { ...item, from, to, reading };
+      const next = { ...item, from, to, reading };
+      if (keep) {
+        try { await save(next); storageIssue = ''; }
+        catch { storageIssue = 'unsaved'; }
+        if (!valid()) return false;
+      }
+      record = next;
       connect();
       return true;
     } catch {
@@ -144,12 +183,19 @@ window.S88Rooms.referenceAudio = (g, picker, changed) => {
       if (valid()) { loading = false; update(); changed(); }
     }
   }
+  if (!record) {
+    local('readonly', store => store.get('record')).then(item => {
+      if (alive && !generation && item) return load(() => restore(ac, item), false);
+    }).catch(() => {
+      if (alive && !generation) { storageIssue = 'unavailable'; changed(); }
+    });
+  }
   connect();
   return {
     catalog, refresh, update, reset, connect, disconnect,
     get record() { return record; }, get offsets() { return offsets; },
     get on() { return on; }, get matched() { return match; },
-    get message() { return loading ? 'loading' : issue; },
+    get message() { return loading ? 'loading' : issue || storageIssue; },
     file(file) {
       if (!file) return;
       pending = file;
@@ -163,13 +209,13 @@ window.S88Rooms.referenceAudio = (g, picker, changed) => {
         return { name: t.name, buffer: await recording(ac, t) };
       });
       if (!file) { picker.click(); return true; }
-      return load(async () => ({ name: file.name,
+      return load(async () => ({ name: file.name, file,
         buffer: await ac.decodeAudioData(await file.arrayBuffer()) }));
     },
     loop({ from, to }) {
       if (!record) return false;
       if (from == null && to == null) {
-        return load(() => ({ buffer: record.buffer, name: record.name }));
+        return load(() => ({ buffer: record.buffer, name: record.name, file: record.file }));
       }
       if (!(from >= 0 && to - from >= 0.4 && to <= record.buffer.duration)) {
         issue = 'range';
@@ -180,12 +226,23 @@ window.S88Rooms.referenceAudio = (g, picker, changed) => {
     },
     match({ on: value = !match }) { match = value; update(); changed(); },
     compare,
-    clear() {
-      ++generation;
-      loading = false;
+    async clear() {
+      const ticket = ++generation;
       issue = '';
-      record = null;
+      loading = true;
       disconnect();
+      try {
+        await local('readwrite', store => store.delete('record'));
+        storageIssue = '';
+      } catch {
+        storageIssue = storageIssue === 'unsaved' ? 'unavailable' : 'not-removed';
+      }
+      if (ticket !== generation) return false;
+      loading = false;
+      if (storageIssue === 'not-removed') connect();
+      else record = null;
+      if (alive) changed();
+      return !record;
     },
     close() {
       alive = false;

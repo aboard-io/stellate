@@ -17,17 +17,26 @@ self.onmessage = async e => {
       return;
     }
     const X = /** @type {any} */ (self).S88Export, eng = await X.openEngine(/** @type {any} */ (self).S88Engine, d.roms, d.job.rate);
+    let last = 0, breath = Date.now();
+    const progress = (/** @type {number} */ p) => {
+      if (p - last >= 0.005 || p === 1 && last < 1) {
+        last = p;
+        self.postMessage({ progress: p });
+      }
+    };
     if (d.measure) {
-      importScripts('os/app/reference-math.js');
-      const meter = /** @type {any} */ (self).referenceMath.meter(eng.rate);
-      await X.render(eng, { ...d.job, mix: false }, { samples: meter.push });
-      self.postMessage({ done: meter.finish() });
+      // The renderer reuses these arrays. postMessage snapshots each pair
+      // before it is filled again. The final null follows all the samples.
+      await X.render(eng, { ...d.job, mix: false }, {
+        samples: (/** @type {Float32Array} */ l, /** @type {Float32Array} */ r) => d.measure.postMessage([l, r]),
+        progress
+      });
+      d.measure.postMessage(null);
       return;
     }
-    let last = 0, breath = Date.now();
     const r = await X.render(eng, d.job, {
       sum: true, stopped: () => stop,
-      progress: (/** @type {number} */ p) => { if (p - last >= 0.005 || p === 1) { last = p; self.postMessage({ progress: p }); } },
+      progress,
       rest: () => Date.now() - breath < 100 ? undefined : new Promise(ok => setTimeout(() => { breath = Date.now(); ok(undefined); }, 0)), // (so a stop is heard)
     });
     if (r && d.job.printTrack != null) {

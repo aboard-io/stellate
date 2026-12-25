@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { A, M, SR, engine, init } from './hosts-kit.mjs';
 
-const { meter, hz, match, average, differences } = A.referenceMath;
+const { meter, hz, match, average, balance, differences } = A.referenceMath;
 const near = (actual, expected, tol = 0.05) =>
   assert.ok(Number.isFinite(actual) && Math.abs(actual - expected) < tol,
     actual + ' expected ' + expected + ' within ' + tol);
@@ -52,7 +52,13 @@ test('rolling mean in power, relative tone, and attenuation only', () => {
   const dull = flat.map((v, i) => hz(i) >= 8000 ? v - 6 : v);
   assert.equal(differences(dull, flat)[0].k, 4);
   assert.ok(differences(dull, flat)[0].delta < -3);
-  assert.deepEqual(differences(flat, flat.map(x => x + 12)), []);
+  const aLevel = balance(flat, -20), bLevel = balance(flat.map(x => x + 12), -8);
+  assert.deepEqual(differences(aLevel, bLevel), []);
+  near(balance(flat, -14)[20], -6);
+  const spike = flat.map((_, i) => i === 50 ? 0 : -100);
+  const smooth = balance(spike, -4);
+  near(smooth[50] - smooth[51], 12.0412 * (3 * Math.log2(hz(51) / hz(50))) ** 2);
+  assert.equal(balance(flat, null), null);
   assert.deepEqual(match(-18, -12), [0, -6]);
   assert.deepEqual(match(-12, -18), [-6, 0]);
   assert.deepEqual(match(null, -18), [0, 0]);
@@ -121,8 +127,25 @@ test('local decode, gain ramps, loop start and monitor reset without a browser',
     decodeAudioData: async () => buffer, createGain: () => gain(1),
     createBufferSource: () => source = { ...gain(1),
       start(_, when) { offset = when; }, stop() { this.onended(); } } };
-  const commands = [];
-  const win = {
+  // Simulate opening a fresh page with only the private store carried over.
+  const store = new Map(), commands = [];
+  const indexedDB = {
+    open(name) {
+      assert.equal(name, 'stellate88_reference');
+      const q = { result: { close() {}, transaction() {
+        const tx = { objectStore: () => ({
+          get: key => ({ result: store.get(key) }),
+          put: (value, key) => ({ result: store.set(key, value) }),
+          delete: key => ({ result: store.delete(key) })
+        }) };
+        queueMicrotask(() => tx.oncomplete());
+        return tx;
+      } } };
+      queueMicrotask(() => q.onsuccess());
+      return q;
+    }
+  };
+  const win = { indexedDB,
     S88: { status: { mix: { lufsI: -18 } }, song: { bpm: 120 },
       heardSteps: () => 2, tempoMap: () => null },
     S88Rooms: {}, S88App: { referenceMath: A.referenceMath, reference: { current: () => null } },
@@ -131,9 +154,10 @@ test('local decode, gain ramps, loop start and monitor reset without a browser',
     S88C: { exec(id, args = {}) { commands.push([id, args]); return monitor.choose(args); } }
   };
   const file = new URL('../ui/room-reference-audio.js', import.meta.url);
-  runInNewContext(readFileSync(file, 'utf8'), {
+  const boot = () => runInNewContext(readFileSync(file, 'utf8'), {
     window: win, document: { hidden: false }, clearTimeout, setTimeout
   });
+  boot();
   const monitor = win.S88Rooms.referenceAudio({ playing: () => true }, null, () => {});
   assert.equal(await monitor.file({ name: 'private', arrayBuffer: async () => null }), true);
   assert.deepEqual(commands, [['reference.choose', {}]]);
@@ -152,4 +176,15 @@ test('local decode, gain ramps, loop start and monitor reset without a browser',
   monitor.close();
   near(bus.mine.gain.value, 1);
   near(bus.reference.gain.value, 0);
+  assert.equal(store.size, 1);
+  boot();
+  const reopened = win.S88Rooms.referenceAudio({ playing: () => true }, null, () => {});
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(reopened.record.name, 'private');
+  assert.equal(reopened.record.from, 0.4);
+  assert.equal(reopened.on, false);
+  assert.equal(await reopened.clear(), true);
+  assert.equal(store.size, 0);
+  assert.equal(reopened.record, null);
+  reopened.close();
 });
