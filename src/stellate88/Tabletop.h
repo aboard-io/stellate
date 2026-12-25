@@ -67,6 +67,8 @@ public:
     void reset();
     struct State;
 private:
+    struct Reader;
+    mutable std::atomic<unsigned> readers { 0 };
     std::atomic<State*> state { nullptr };
     std::vector<std::unique_ptr<State>> kept; // (one that sounds is not taken away under the audio thread)
 };
