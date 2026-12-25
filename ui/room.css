@@ -44,8 +44,6 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 26px; border: 0; bord
 
 input[type=file] { color: var(--mut); font-size: 13px; max-width: 100%; }
 input::file-selector-button { min-height: 32px; margin-right: 8px; padding: 0 12px; border: 0; border-radius: var(--r); background: var(--up); box-shadow: var(--lift); font: 600 13px var(--sans); }
-
-.raw-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .raw-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
 .raw-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px; border-radius: 14px; background: var(--surf); box-shadow: var(--lift); }
 .raw-card-title { font-size: 14px; font-weight: 600; }

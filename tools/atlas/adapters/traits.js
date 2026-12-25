@@ -86,7 +86,6 @@ module.exports = {
 
   // Parts belong to the surrounding editor. A second lock would steal its gestures.
   icon: show('Family outline', 'Item identity and status'),
-  'sub-lines': show('Linked dots', 'Note conditions and groups'),
   'sub-life': show('Rule stencil', 'Rule and seed selection'),
   'sub-life-grid': show('Cell lattice', 'Active cells in the pattern'),
   'video-row': show('Frame ticks', 'Scene spans and cuts'),

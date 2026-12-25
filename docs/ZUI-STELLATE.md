@@ -63,6 +63,6 @@ The standalone zooming map knows nothing of Stellate. Everything specific to thi
 
 - **Products and five roles:** `products/products.json` supplies the top-level products, with five fixed roles per product (`Interface`, `Engine`, `Tools`, `Tests`, `Docs`) laid out with Interface and Engine on top and Tools, Tests and Docs along the bottom.
 - **Commands, globals, and SPL:** `ui/os/packages.json`, `ui/os/app/` command declarations (`C.def`, `C.defs`, `labCommands`), `S88*` global ownership, C++ include roots (`src/stellate88`, `src/vse88`, `src/host`), and `.spl` symbol scanning and syntax highlighting.
-- **Component audit and palette:** [docs/ZUI-COMPONENTS.md](ZUI-COMPONENTS.md) audits Stellate's DAW, rack, library and surface views (`ui/surface.js`, `ui/daw*.js`, `ui/kit/*.js`) against `ui/room.css` and `tools/atlas/adapters/traits.js`, verified by `tests/atlas-on-stellate-traits.test.mjs`.
+- **Component audit and palette:** [docs/ZUI-COMPONENTS.md](ZUI-COMPONENTS.md) audits Stellate's DAW, rack, library and surface views (`ui/surface.js`, `ui/daw*.js`, `ui/kit/*.js`) against `ui/kit/plain.css` and `tools/atlas/adapters/traits.js`, verified by `tests/atlas-on-stellate-traits.test.mjs`.
 - **Three spaces inside Stellate:** the song (tracks, parts, devices along bars), the library (sounds, effects, genres, studios, the manual), and the system (products, folders, files, symbols, code and assets). See [docs/SURFACE.md](SURFACE.md) for the current page.
 

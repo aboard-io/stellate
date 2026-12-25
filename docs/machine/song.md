@@ -629,7 +629,7 @@ The dice come from the song's seed and the step the pass starts on. The same son
 | `sub.line`, `sub.unline` | a line between two notes, each given as [step, key] |
 | `sub.group`, `sub.ungroup` | a group's notes in their order, how it picks and how many |
 
-The engine reads them in `rulesFor` (`Model.cpp`) and decides them in `rulePass` (`Mangles.cpp`). The editor is `ui/kit/sub-lines.js`. The tests are `tests/s88subrules.cpp`, `tests/sub-lines.test.mjs` and `tests/browser/sub-lines.mjs`.
+The engine reads them in `rulesFor` (`Model.cpp`) and decides them in `rulePass` (`Mangles.cpp`). The editor is `ui/daw-writing.js`. The tests are `tests/s88subrules.cpp`, `tests/sub-lines.test.mjs` and `tests/browser/sub-lines.mjs`.
 
 ### 19.2 LIFE
 

@@ -33,15 +33,6 @@
 .k-more-body { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-end; padding: 8px 0; }
 
 /* steps in order */
-.k-steps { display: flex; margin: 0; padding: 0; list-style: none; min-width: 0; }
-.k-step { flex: 1 1 0; min-width: 0; border-bottom: 3px solid var(--line); border-radius: 2px; }
-.k-step-btn { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 36px; padding: 0 8px; border: 0; background: none; color: var(--mut);
-  font: 600 var(--ctrl-fs) var(--sans); cursor: pointer; text-align: left; }
-.k-step-n { display: inline-grid; place-items: center; width: 20px; height: 22px; border-radius: 50%; background: var(--pl-well); flex: none; }
-.k-step.done { border-color: var(--ink); } .k-step.done .k-step-btn { color: var(--ink); }
-.k-step.active { border-color: var(--ink); } .k-step.active .k-step-btn { color: var(--ink); }
-.k-step.active .k-step-n { background: var(--pl-ink); color: #fff; }
-.k-step-btn:hover { background: var(--rec); }
 
 /* an effect: its icon on its family's colour */
 .k-fx { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
@@ -53,11 +44,7 @@
 .k-empty-txt { margin: 0; font: 400 13px/1.45 var(--sans); color: var(--mut); max-width: 44ch; }
 
 @media (pointer: coarse) {
-  .k-seg-btn, .k-more-sum, .k-step-btn { min-height: 44px; }
-}
-@media (max-width: 600px) {
-  .k-step-lbl { display: none; } .k-step.active .k-step-lbl { display: inline; } .k-step.active { flex-grow: 3; }
-  .k-step-btn { justify-content: center; padding: 0 4px; }
+  .k-seg-btn, .k-more-sum { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

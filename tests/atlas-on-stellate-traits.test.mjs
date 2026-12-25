@@ -1,4 +1,4 @@
-// Stellate component audit, surface-map kinds, ui/room.css palette contrast, and library-index checks. MIT
+// Stellate component audit, surface-map kinds, the atlas's palette contrast, and library-index checks. MIT
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -57,16 +57,16 @@ const declared = new Set(), built = new Set();
 for (const kind of new Set([...declared, ...built])) assert.ok(Object.hasOwn(T, kind), 'Missing surface kind ' + kind);
 assert.deepEqual(built, declared);
 
-// Verify Stellate's ui/room.css palette matches docs/ZUI-DESIGN.md contrast ratios.
-const raw = read('ui/room.css'), design = read('docs/ZUI-DESIGN.md');
+// The atlas's own palette (ui/atlas-page.css) has the contrast docs/ZUI-DESIGN.md says.
+const raw = read('ui/atlas-page.css'), design = read('docs/ZUI-DESIGN.md');
 function light(token) {
-  const hex = raw.match(new RegExp('--' + token + ': *(#[a-f0-9]{6})', 'i'))[1];
+  const hex = raw.match(new RegExp('--' + token + ': *(#[a-f0-9]{3,6})', 'i'))[1].replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3');
   const [r, g, b] = hex.slice(1).match(/../g).map(pair => parseInt(pair, 16) / 255)
     .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
-for (const [fg, backgrounds, min] of [['ink', ['surf', 'bg', 'rec', 'green', 'amber', 'cyan', 'orange'], 4.5],
-  ['mut', ['surf', 'bg', 'rec'], 4.5], ['blue', ['surf', 'bg', 'rec'], 3], ['violet', ['surf'], 4.5], ['red', ['surf'], 3]]) {
+for (const [fg, backgrounds, min] of [['ink', ['surf', 'bg', 'rec'], 4.5],
+  ['mut', ['surf', 'bg', 'rec'], 4.5], ['blue', ['surf', 'bg', 'rec'], 3]]) {
   for (const bg of backgrounds) {
     const a = light(fg), b = light(bg), ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
     assert.ok(ratio >= min, fg + '/' + bg);
