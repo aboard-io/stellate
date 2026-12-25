@@ -1,0 +1,26 @@
+# @title Frère Jacques
+# @about Frère Jacques: four voices sing one tune, each two bars after the last.
+
+let example = {
+  name: "Frère Jacques",
+  said: "Brother John, in English",
+  kind: "round",
+  place: "France",
+  region: "Europe",
+  who: "Children and grown people, in many languages",
+  bpm: 112,
+  parts: [
+    {name: "FIRST", sound: "Aah soprano, synth", text: "c4@4 d4@4 e4@4 c4@4 | c4@4 d4@4 e4@4 c4@4 | e4@4 f4@4 g4@8 | e4@4 f4@4 g4@8 | g4@2 a4@2 g4@2 f4@2 e4@4 c4@4 | g4@2 a4@2 g4@2 f4@2 e4@4 c4@4 | c4@4 g3@4 c4@8 | c4@4 g3@4 c4@8"},
+    {name: "SECOND", sound: "Aah soprano, synth", text: "c4@4 g3@4 c4@8 | c4@4 g3@4 c4@8 | c4@4 d4@4 e4@4 c4@4 | c4@4 d4@4 e4@4 c4@4 | e4@4 f4@4 g4@8 | e4@4 f4@4 g4@8 | g4@2 a4@2 g4@2 f4@2 e4@4 c4@4 | g4@2 a4@2 g4@2 f4@2 e4@4 c4@4"},
+    {name: "THIRD", sound: "Aah soprano, synth", text: "g4@2 a4@2 g4@2 f4@2 e4@4 c4@4 | g4@2 a4@2 g4@2 f4@2 e4@4 c4@4 | c4@4 g3@4 c4@8 | c4@4 g3@4 c4@8 | c4@4 d4@4 e4@4 c4@4 | c4@4 d4@4 e4@4 c4@4 | e4@4 f4@4 g4@8 | e4@4 f4@4 g4@8"},
+    {name: "FOURTH", sound: "Aah soprano, synth", text: "e4@4 f4@4 g4@8 | e4@4 f4@4 g4@8 | g4@2 a4@2 g4@2 f4@2 e4@4 c4@4 | g4@2 a4@2 g4@2 f4@2 e4@4 c4@4 | c4@4 g3@4 c4@8 | c4@4 g3@4 c4@8 | c4@4 d4@4 e4@4 c4@4 | c4@4 d4@4 e4@4 c4@4"},
+  ],
+  marks: [{at: 0, len: 32, says: "Frère Jacques"}, {at: 32, len: 32, says: "Dormez-vous?"}, {at: 64, len: 32, says: "Sonnez les matines!"}, {at: 96, len: 32, says: "Din, din, don"}],
+  use: "Each voice starts two bars after the one before it. The four lines of the song fit over each other, because in every bar their long notes belong to one chord.",
+  varies: "Here the round is already going: all four voices sound from the start, as after the fourth has come in. Singers begin one by one and stop one by one.",
+  sure: "sources",
+  source: ["Wikipedia: Frère Jacques", "Wikipedia: Round (music)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/europe/brother-john" thing=example play=true

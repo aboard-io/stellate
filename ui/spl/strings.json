@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 6025,
+ "count": 6342,
  "strings": [
   {
    "id": "001698d357",
@@ -32,6 +32,13 @@
    ]
   },
   {
+   "id": "0047b2771c",
+   "text": "Move it one note lower still.",
+   "at": [
+    "studios/voices-organum:13 shifting(ask)"
+   ]
+  },
+  {
    "id": "0059c875e9",
    "text": "Keep counting",
    "at": [
@@ -43,6 +50,13 @@
    "text": "Write two phrases of four chords each. End the first on V and the second with V to I.",
    "at": [
     "courses/harmony:132 task(text)"
+   ]
+  },
+  {
+   "id": "006392a6a7",
+   "text": "A third",
+   "at": [
+    "studios/voices-organum:14 shifting(goal)"
    ]
   },
   {
@@ -140,6 +154,13 @@
    ]
   },
   {
+   "id": "00e717fdfa",
+   "text": "Three notes",
+   "at": [
+    "studios/voices-kotekan:21 choosing(goal)"
+   ]
+  },
+  {
    "id": "0102daff5b",
    "text": "Say it again",
    "at": [
@@ -152,6 +173,13 @@
    "text": "A diode clipper, lightly driven.",
    "at": [
     "presets/inserts:341 map:about"
+   ]
+  },
+  {
+   "id": "011488c79b",
+   "text": "At full speed",
+   "at": [
+    "studios/voices-kotekan:20 hurrying(goal)"
    ]
   },
   {
@@ -318,6 +346,13 @@
    "text": "The modelled electric bass, fingered.",
    "at": [
     "presets/kinds:546 map:about"
+   ]
+  },
+  {
+   "id": "022c4b2502",
+   "text": "Women and men sing like this without being told to. It counts as one tune.",
+   "at": [
+    "studios/voices-octaves:11 singing(recap)"
    ]
   },
   {
@@ -718,6 +753,22 @@
    ]
   },
   {
+   "id": "0485753aa4",
+   "text": "Add your two voices to your song.",
+   "at": [
+    "studios/voices-against:17 taking(ask)",
+    "studios/voices-bulgaria:17 taking(ask)",
+    "studios/voices-octaves:17 taking(ask)"
+   ]
+  },
+  {
+   "id": "04a55b0eb8",
+   "text": "Watch the numbers. They count the notes from the drone to the tune.",
+   "at": [
+    "studios/voices-drone:13 listening(ask)"
+   ]
+  },
+  {
    "id": "04b2fefccf",
    "text": "New notes in green",
    "at": [
@@ -810,6 +861,13 @@
    "text": "A plucked steel comb.",
    "at": [
     "presets/kinds:655 map:about"
+   ]
+  },
+  {
+   "id": "05593c2be9",
+   "text": "The end of the line",
+   "at": [
+    "studios/voices-octaves:15 writing(goal)"
    ]
   },
   {
@@ -1089,6 +1147,13 @@
    "max": 140
   },
   {
+   "id": "071069bdeb",
+   "text": "Neither player could do this alone. Shared, each plays only half as fast.",
+   "at": [
+    "studios/voices-kotekan:20 hurrying(recap)"
+   ]
+  },
+  {
    "id": "071c0cce70",
    "text": "A pitch moved to the nearest note of the song's key and scale. RANGE is how much of what comes in; TRANSPOSE after it.",
    "at": [
@@ -1179,6 +1244,13 @@
    "max": 40
   },
   {
+   "id": "079dc93b0d",
+   "text": "Where they rub",
+   "at": [
+    "studios/voices-bulgaria:12 listening(goal)"
+   ]
+  },
+  {
    "id": "07b60cdc70",
    "text": "Once makes one copy. Recopy feeds it back. Freeze holds the last full pass.",
    "at": [
@@ -1242,6 +1314,13 @@
    ]
   },
   {
+   "id": "07f68f99dd",
+   "text": "Take it away",
+   "at": [
+    "studios/voices-drone:12 leaving_only(goal)"
+   ]
+  },
+  {
    "id": "07f70e0008",
    "text": "three one-pole filters summed (Paul Kellet's economy pinking). Jacks: WHITE, PINK. Knobs: LEVEL.",
    "at": [
@@ -1296,6 +1375,20 @@
    "text": "cube: ",
    "at": [
     "libraries/cube:107 fail"
+   ]
+  },
+  {
+   "id": "0842ec82a1",
+   "text": "More people",
+   "at": [
+    "studios/voices-central-africa:13 choosing(goal)"
+   ]
+  },
+  {
+   "id": "0850fda0e4",
+   "text": "The baritone sings whatever the chord still needs, above the lead or below it. His part makes little sense alone.",
+   "at": [
+    "studios/voices-close:26 leaving_only(recap)"
    ]
   },
   {
@@ -1439,6 +1532,13 @@
    ]
   },
   {
+   "id": "097f4d0114",
+   "text": "At the table",
+   "at": [
+    "studios/voices-georgia:19 choosing(goal)"
+   ]
+  },
+  {
    "id": "0987582d65",
    "text": "Walnut Celeste",
    "at": [
@@ -1542,6 +1642,14 @@
    "text": "Even eights",
    "at": [
     "theory/even-eights:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "09e33794a6",
+   "text": "Table song",
+   "at": [
+    "theory/long-bass:1 @title"
    ],
    "max": 40
   },
@@ -1760,6 +1868,15 @@
    ]
   },
   {
+   "id": "0ba0cca666",
+   "text": "Against each other",
+   "at": [
+    "studios/voices-against:1 @title",
+    "studios/voices-against:9 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "0bbcdbd161",
    "text": "Wow",
    "at": [
@@ -1794,6 +1911,13 @@
    "text": "A small spring for a little depth.",
    "at": [
     "presets/inserts:28 map:about"
+   ]
+  },
+  {
+   "id": "0be394ab07",
+   "text": "Singers there want this sound, and some liken it to a bell. They stand close and sing straight at each other.",
+   "at": [
+    "studios/voices-bulgaria:13 rubbing(recap)"
    ]
   },
   {
@@ -1882,6 +2006,13 @@
     "racks/hundred-orbit:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "0c490da364",
+   "text": "It is a good tune by itself. In counterpoint, as it is taught in Europe, each voice should be.",
+   "at": [
+    "studios/voices-against:12 leaving_only(recap)"
+   ]
   },
   {
    "id": "0c4fc33588",
@@ -2186,6 +2317,13 @@
    ]
   },
   {
+   "id": "0dd447a79e",
+   "text": "Two versions of one tune at once are called heterophony. Much music of the Middle East and East Asia is made this way.",
+   "at": [
+    "studios/voices-octaves:16 composing(recap)"
+   ]
+  },
+  {
    "id": "0de42488e1",
    "text": "Pins plucking a steel comb on a thin wooden lid.",
    "at": [
@@ -2355,6 +2493,13 @@
    ]
   },
   {
+   "id": "0ec824c001",
+   "text": "Change four places, in either voice.",
+   "at": [
+    "studios/voices-against:16 composing(ask)"
+   ]
+  },
+  {
    "id": "0ed1050e8b",
    "text": "CABINET 960 SEQUENCER",
    "at": [
@@ -2402,6 +2547,13 @@
    "text": "A two-octave acid line of 32 steps, kept in the scale.",
    "at": [
     "presets/mangles:21 map:about"
+   ]
+  },
+  {
+   "id": "0ee76e3e92",
+   "text": "The old tuning cannot be played on these keys. Its third lies between our two, and singers today differ in how much of it they keep.",
+   "at": [
+    "studios/voices-georgia:21 composing(recap)"
    ]
   },
   {
@@ -2479,6 +2631,13 @@
    ]
   },
   {
+   "id": "0f5a4534a8",
+   "text": "BaBenzélé singers do both parts alone: voice, pipe, voice, pipe. The pipe is a papaya stem, and this is hindewhu.",
+   "at": [
+    "studios/voices-central-africa:11 singing(recap)"
+   ]
+  },
+  {
    "id": "0f5f2f6b68",
    "text": "Every pixel gets its own time. Try HASH for a different scattering.",
    "at": [
@@ -2491,6 +2650,13 @@
    "text": "The bones are a few strokes long. The rest is the player.",
    "at": [
     "studios/rhythm-iqa:18 keeping(recap)"
+   ]
+  },
+  {
+   "id": "0f74d34bf7",
+   "text": "Sing bassu",
+   "at": [
+    "studios/voices-sardinia:17 singing(goal)"
    ]
   },
   {
@@ -2528,6 +2694,13 @@
    "text": "[e3,bb3]@12 [e3,bb3]@4 | [e3,bb3]@16 | [e3,bb3]@12 [e3,bb3]@4 | [e3,bb3]@16 | [eb3,a3]@12 [eb3,a3]@4 | [eb3,a3]@16 | [e3,bb3]@12 [e3,bb3]@4 | [e3,bb3]@16 | [f3,b3]@16 | [eb3,a3]@16 | [e3,bb3]@12 [e3,bb3]@4 | [e3,bb3]@16",
    "at": [
     "theory/twelve-bar-blues:13 map:text"
+   ]
+  },
+  {
+   "id": "0fa8dceeef",
+   "text": "You followed the high voice. A book from about 895 already takes such doubling for granted, with men and boys.",
+   "at": [
+    "studios/voices-octaves:15 writing(recap)"
    ]
   },
   {
@@ -2714,6 +2887,13 @@
    ]
   },
   {
+   "id": "1091d47112",
+   "text": "Choose Iso, from southern Albania.",
+   "at": [
+    "studios/voices-drone:15 choosing(ask)"
+   ]
+  },
+  {
    "id": "109259ef37",
    "text": "The second picture starts out the same as the first. One change is enough to make it an answer.",
    "at": [
@@ -2762,6 +2942,13 @@
    "text": "Mute LEAD alone. Listen to the ",
    "at": [
     "libraries/genre-ears:76 let ask"
+   ]
+  },
+  {
+   "id": "10f66afe5a",
+   "text": "Call and answer at its closest. Two people are needed for one tune.",
+   "at": [
+    "studios/voices-answer:16 singing(recap)"
    ]
   },
   {
@@ -2987,6 +3174,13 @@
    ]
   },
   {
+   "id": "11c891d963",
+   "text": "Make it answer",
+   "at": [
+    "studios/voices-against:15 opposing(goal)"
+   ]
+  },
+  {
    "id": "11cc0940f5",
    "text": "ZDF filter",
    "at": [
@@ -3042,6 +3236,14 @@
     "presets/models:136 map:about",
     "presets/kinds:619 map:about"
    ]
+  },
+  {
+   "id": "1219772576",
+   "text": "Table song: two free voices over a bass that hardly moves, from the east of Georgia.",
+   "at": [
+    "theory/long-bass:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "12213215f4",
@@ -3103,6 +3305,13 @@
     "racks/walnut-needle:6 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "12b25f7325",
+   "text": "Blow the pipe between the notes of the voice.",
+   "at": [
+    "studios/voices-central-africa:11 singing(ask)"
+   ]
   },
   {
    "id": "12c26d20cc",
@@ -3457,6 +3666,13 @@
    ]
   },
   {
+   "id": "14adffb588",
+   "text": "Two notes each, and the middle one is in both parts. Telu means three. The line turns where the slow tune turns.",
+   "at": [
+    "studios/voices-kotekan:21 choosing(recap)"
+   ]
+  },
+  {
    "id": "14b2f5f7ff",
    "text": "A bowed violin.",
    "at": [
@@ -3633,6 +3849,13 @@
    ]
   },
   {
+   "id": "15ff558e12",
+   "text": "Change four places in the yodelled line.",
+   "at": [
+    "studios/voices-central-africa:17 composing(ask)"
+   ]
+  },
+  {
    "id": "1602fa6336",
    "text": "Place the kick on one, snare on two and four, and hats on all sixteenths. Set Swing between 56% and 72%.",
    "at": [
@@ -3659,6 +3882,20 @@
    "text": "Write two against one",
    "at": [
     "studios/fux:28 map:goal"
+   ]
+  },
+  {
+   "id": "16391bdd04",
+   "text": "Your own figure",
+   "at": [
+    "studios/voices-kotekan:25 composing(goal)"
+   ]
+  },
+  {
+   "id": "163ff96791",
+   "text": "In a true octave the high voice vibrates exactly twice as fast. A little off, and the two beat against each other.",
+   "at": [
+    "studios/voices-octaves:14 tuning_to(recap)"
    ]
   },
   {
@@ -3808,10 +4045,24 @@
    ]
   },
   {
+   "id": "172358e00a",
+   "text": "One note short",
+   "at": [
+    "studios/voices-octaves:13 shifting(goal)"
+   ]
+  },
+  {
    "id": "172667bee5",
    "text": "reach in octaves; CV moves it too. FEEDBACK makes the notches ring, below nothing the other ones. SPREAD parts the stages.",
    "at": [
     "libraries/euro-shapers:254 @module about"
+   ]
+  },
+  {
+   "id": "172a5e1ac5",
+   "text": "You two made one line. This kind of kotekan, note about, is called nyog cag.",
+   "at": [
+    "studios/voices-kotekan:19 singing(recap)"
    ]
   },
   {
@@ -3923,6 +4174,13 @@
    ]
   },
   {
+   "id": "17ea2da9df",
+   "text": "Add your quartet to your song.",
+   "at": [
+    "studios/voices-close:29 taking(ask)"
+   ]
+  },
+  {
    "id": "17f4e7f8ab",
    "text": "Varies the pattern over a long time.",
    "at": [
@@ -3948,6 +4206,14 @@
    "text": "Twelve equal",
    "at": [
     "theory/equal:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "181098025f",
+   "text": "Cantu a tenore",
+   "at": [
+    "theory/cantu-a-tenore:1 @title"
    ],
    "max": 40
   },
@@ -3986,6 +4252,15 @@
    "at": [
     "studios/chord-compass:44 pad_rect(label)"
    ]
+  },
+  {
+   "id": "184a7520dc",
+   "text": "Kotekan",
+   "at": [
+    "studios/voices-kotekan:1 @title",
+    "studios/voices-kotekan:16 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "186061108b",
@@ -4410,11 +4685,26 @@
    ]
   },
   {
+   "id": "1ae9c2da1c",
+   "text": "Church singers in western Europe did this more than a thousand years ago. They called it organum.",
+   "at": [
+    "studios/voices-organum:11 singing(recap)"
+   ]
+  },
+  {
    "id": "1af0a9f80f",
    "text": "Thumb impact hardness",
    "at": [
     "libraries/gm-bank:456 control(tip)"
    ]
+  },
+  {
+   "id": "1b113fc3f3",
+   "text": "Cantu a tenore: four men in a circle, one with the words and three with a chord.",
+   "at": [
+    "theory/cantu-a-tenore:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "1b1967be66",
@@ -4571,6 +4861,13 @@
    ]
   },
   {
+   "id": "1c50ae78fe",
+   "text": "On another side of the world",
+   "at": [
+    "studios/voices-bulgaria:15 choosing(goal)"
+   ]
+  },
+  {
    "id": "1c5f11e81c",
    "text": "LIVE SONG PATTERN · {track}",
    "at": [
@@ -4639,6 +4936,13 @@
     "wipes/96-pointed-star:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "1cbc47e79e",
+   "text": "Now make the second voice one beat late, and hear what happens.",
+   "at": [
+    "studios/voices-round:17 entering(ask)"
+   ]
   },
   {
    "id": "1cc68132ff",
@@ -4734,6 +5038,13 @@
    "text": "There are four rows of numbers, A to D. ROW and its CV choose the one that sounds.",
    "at": [
     "libraries/euro-sound:57 @module about"
+   ]
+  },
+  {
+   "id": "1d5016c9d5",
+   "text": "Your call",
+   "at": [
+    "studios/voices-answer:17 composing(goal)"
    ]
   },
   {
@@ -5211,11 +5522,25 @@
    ]
   },
   {
+   "id": "1fedae683b",
+   "text": "Half of it",
+   "at": [
+    "studios/voices-central-africa:12 leaving_only(goal)"
+   ]
+  },
+  {
    "id": "1fef9a4c5d",
    "text": "record, place ",
    "at": [
     "libraries/cube-paths:439 fail",
     "libraries/cube-paths:445 fail"
+   ]
+  },
+  {
+   "id": "1ff3e3720c",
+   "text": "Bring in the other two voices.",
+   "at": [
+    "studios/voices-sardinia:19 leaving_only(ask)"
    ]
   },
   {
@@ -5273,6 +5598,13 @@
    "text": "Strings pinned to an anvil.",
    "at": [
     "presets/models:120 map:about"
+   ]
+  },
+  {
+   "id": "204bafee3b",
+   "text": "Go back to the pipe tune, and change four places in it.",
+   "at": [
+    "studios/voices-drone:17 composing(ask)"
    ]
   },
   {
@@ -5430,6 +5762,13 @@
    "text": "A large, bright hall.",
    "at": [
     "presets/fx:11 map:about"
+   ]
+  },
+  {
+   "id": "21073b3502",
+   "text": "Hold the pad down while the lead sings.",
+   "at": [
+    "studios/voices-bulgaria:11 holding(ask)"
    ]
   },
   {
@@ -5597,6 +5936,13 @@
    ]
   },
   {
+   "id": "21fb726f72",
+   "text": "Your second voice",
+   "at": [
+    "studios/voices-organum:17 composing(goal)"
+   ]
+  },
+  {
    "id": "220722676c",
    "text": "A string that buzzes on a curved bridge over ringing strings.",
    "at": [
@@ -5760,6 +6106,13 @@
    "text": "Supersaw unison spread",
    "at": [
     "instruments/supersaw-board:16 control(tip)"
+   ]
+  },
+  {
+   "id": "2304e080c6",
+   "text": "One asks and many reply. It also works with a horn and a choir, or with two synths.",
+   "at": [
+    "studios/voices-answer:18 taking(recap)"
    ]
   },
   {
@@ -5957,6 +6310,13 @@
    ]
   },
   {
+   "id": "23e01cee50",
+   "text": "Listen for the line, and not for the parts. If it runs without a hole, it works.",
+   "at": [
+    "studios/voices-kotekan:25 composing(recap)"
+   ]
+  },
+  {
    "id": "23ea46825c",
    "text": "Turn the square frames together, then spread their turns apart. Which way does the centre seem to spin?",
    "at": [
@@ -6063,6 +6423,13 @@
    "text": "against the lows, mixed in by CHIRP. Jacks: IN; OUT. Knobs: CHIRP.",
    "at": [
     "libraries/cabinet-filters:228 @module about"
+   ]
+  },
+  {
+   "id": "24611d50b4",
+   "text": "In a barbershop quartet the tune is inside the chord. The tenor sings above it.",
+   "at": [
+    "studios/voices-close:24 singing(recap)"
    ]
   },
   {
@@ -6482,6 +6849,13 @@
    ]
   },
   {
+   "id": "26af2b10a1",
+   "text": "Now it stands a fifth above bassu. The two low voices are the floor of the song.",
+   "at": [
+    "studios/voices-sardinia:18 shifting(recap)"
+   ]
+  },
+  {
    "id": "26c531a4c3",
    "text": "Click any cell on the 4x8 matrix to seed notes and hear them",
    "at": [
@@ -6694,6 +7068,14 @@
    ]
   },
   {
+   "id": "27d5d1594b",
+   "text": "Call and answer: one voice calls, and a group answers with the same words of music each time.",
+   "at": [
+    "theory/call-and-answer:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "27da9f2780",
    "text": "The lead is what you hum on the way home. It sits on top, as loud as the beat.",
    "at": [
@@ -6707,6 +7089,13 @@
     "instruments/gm-128:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "2806af0de7",
+   "text": "Now choose parallel organum. How many voices do you hear?",
+   "at": [
+    "studios/voices-against:14 choosing(ask)"
+   ]
   },
   {
    "id": "280e5394cb",
@@ -7078,6 +7467,13 @@
    ]
   },
   {
+   "id": "2a3479e99f",
+   "text": "Press the pad when the second voice should begin: at the start of bar 3.",
+   "at": [
+    "studios/voices-round:16 entering(ask)"
+   ]
+  },
+  {
    "id": "2a37335eeb",
    "text": "Heart",
    "at": [
@@ -7170,6 +7566,13 @@
     "pictures/80-vector:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "2ac09529e1",
+   "text": "One free voice and three that move as one. Each village has its own way, and people there can tell them apart.",
+   "at": [
+    "studios/voices-sardinia:22 taking(recap)"
+   ]
   },
   {
    "id": "2ac4c7996f",
@@ -7428,6 +7831,14 @@
    "at": [
     "mangles/harmony-voice:6 about"
    ]
+  },
+  {
+   "id": "2c53f999aa",
+   "text": "Leader and group: one voice calls, and four parts answer in close chords.",
+   "at": [
+    "theory/leader-and-group:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "2c66d65e02",
@@ -7821,6 +8232,13 @@
    "text": "THE ACID MANGLE",
    "at": [
     "lessons/acid:43 step(title)"
+   ]
+  },
+  {
+   "id": "2e9fb14222",
+   "text": "Tap the notes of the second line, and keep it while the others go on.",
+   "at": [
+    "studios/voices-central-africa:15 singing(ask)"
    ]
   },
   {
@@ -8254,10 +8672,24 @@
    ]
   },
   {
+   "id": "3068036d76",
+   "text": "The second comes in",
+   "at": [
+    "studios/voices-round:16 entering(goal)"
+   ]
+  },
+  {
    "id": "307c0aa0a5",
    "text": "INVERT",
    "at": [
     "studios/chord-compass:50 pad_rect(label)"
+   ]
+  },
+  {
+   "id": "307dd301ff",
+   "text": "The chord",
+   "at": [
+    "studios/voices-georgia:16 writing(goal)"
    ]
   },
   {
@@ -8432,6 +8864,21 @@
    "at": [
     "repertoire/polonaise:3 map:title",
     "scores/anon-polonaise-in-g-minor:112 map:title"
+   ]
+  },
+  {
+   "id": "3190023fc3",
+   "text": "Songs from round Sofia, where two voices stand as close as they can",
+   "at": [
+    "studios/voices-bulgaria:4 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "31a46736d9",
+   "text": "Bani is the bass, mtkmeli leads in the middle, and modzakhili is on top. In many songs a whole group sings bani.",
+   "at": [
+    "studios/voices-georgia:15 singing(recap)"
    ]
   },
   {
@@ -8755,6 +9202,13 @@
    ]
   },
   {
+   "id": "33513753d8",
+   "text": "Polos means plain. It plays on the beat.",
+   "at": [
+    "studios/voices-kotekan:18 singing(recap)"
+   ]
+  },
+  {
    "id": "33567e3187",
    "text": "path_named: no path called ",
    "at": [
@@ -8817,6 +9271,13 @@
    "text": "Choose Daychovo: 2, 2, 2 and 3.",
    "at": [
     "studios/rhythm-aksak:14 changing(ask)"
+   ]
+  },
+  {
+   "id": "33a0bc7c6c",
+   "text": "Sing along, lower",
+   "at": [
+    "studios/voices-octaves:11 singing(goal)"
    ]
   },
   {
@@ -8945,6 +9406,13 @@
     "racks/eurorack-plucks:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "3449f76654",
+   "text": "Rough or smooth is a choice. The choirs that toured the world sing longer arrangements of songs like these.",
+   "at": [
+    "studios/voices-bulgaria:17 taking(recap)"
+   ]
   },
   {
    "id": "34690a37a7",
@@ -9129,6 +9597,13 @@
    "text": "Half-time: the same tempo, the snare on three. Put a KICK on cell 1 and a SNARE on cell 9.",
    "at": [
     "studios/drum-and-bass:185 step(ask)"
+   ]
+  },
+  {
+   "id": "3535309356",
+   "text": "The low voice is flat. Raise it until the shaking stops.",
+   "at": [
+    "studios/voices-octaves:14 tuning_to(ask)"
    ]
   },
   {
@@ -9490,6 +9965,20 @@
    ]
   },
   {
+   "id": "3785528c0c",
+   "text": "Change four strokes, in either part.",
+   "at": [
+    "studios/voices-kotekan:25 composing(ask)"
+   ]
+  },
+  {
+   "id": "378aa12ec4",
+   "text": "All four",
+   "at": [
+    "studios/voices-round:18 entering(goal)"
+   ]
+  },
+  {
    "id": "378beb6a7b",
    "text": "Cabinet 55 Bass",
    "at": [
@@ -9537,6 +10026,13 @@
    ]
   },
   {
+   "id": "37c97a1687",
+   "text": "From 8 to 1 and back to 8. The distance changes at every step, so the ear can follow each voice.",
+   "at": [
+    "studios/voices-against:13 listening(recap)"
+   ]
+  },
+  {
    "id": "37ce763707",
    "text": "second, the same at every key. Jacks in: RATE CV (octaves), RESET (starts the cycle again). Out: SINE, TRIANGLE,",
    "at": [
@@ -9548,6 +10044,13 @@
    "text": "FIFTY HERTZ: ",
    "at": [
     "songs/fifty-hertz:199 say"
+   ]
+  },
+  {
+   "id": "37d40113a6",
+   "text": "Sing the bass",
+   "at": [
+    "studios/voices-georgia:15 singing(goal)"
    ]
   },
   {
@@ -9580,6 +10083,13 @@
     "racks/acid-box:7 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "37ee826ba1",
+   "text": "Both sing the same notes now. Move the low voice down seven notes.",
+   "at": [
+    "studios/voices-octaves:12 shifting(ask)"
+   ]
   },
   {
    "id": "37f80ed650",
@@ -9654,6 +10164,14 @@
    ]
   },
   {
+   "id": "3835d76370",
+   "text": "A pair that beats: two bronze instruments play one line, tuned a little apart.",
+   "at": [
+    "theory/a-pair-that-beats:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "3850c701ae",
    "text": "Blue noise in short lengths of pipe.",
    "at": [
@@ -9694,6 +10212,16 @@
    "text": "Surf",
    "at": [
     "pictures/surf:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "38a529f86f",
+   "text": "A second apart",
+   "at": [
+    "studios/voices-bulgaria:1 @title",
+    "studios/voices-bulgaria:9 map:title",
+    "theory/a-second-apart:1 @title"
    ],
    "max": 40
   },
@@ -9740,6 +10268,13 @@
     "libraries/studios:152 map:labels"
    ],
    "max": 14
+  },
+  {
+   "id": "38ce14f636",
+   "text": "The two went towards each other, met on one note and parted. That is contrary motion.",
+   "at": [
+    "studios/voices-against:11 singing(recap)"
+   ]
   },
   {
    "id": "38d734859d",
@@ -9839,12 +10374,26 @@
    ]
   },
   {
+   "id": "394c00769b",
+   "text": "Both are yours",
+   "at": [
+    "studios/voices-against:16 composing(goal)"
+   ]
+  },
+  {
    "id": "394e3c60f2",
    "text": "Listen for a gap after halfway, then a pickup into the next bar.",
    "at": [
     "transitions/breath:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "3950e7ea46",
+   "text": "Go your own way a little",
+   "at": [
+    "studios/voices-octaves:16 composing(goal)"
+   ]
   },
   {
    "id": "39514a7a66",
@@ -9948,6 +10497,13 @@
    ]
   },
   {
+   "id": "39c32adbd9",
+   "text": "Pairs of panpipes in the Solomon Islands share a tune like this. Here the answer comes after every single note.",
+   "at": [
+    "studios/voices-answer:15 choosing(recap)"
+   ]
+  },
+  {
    "id": "39cf2f8944",
    "text": "Orrery Porcelain",
    "at": [
@@ -10007,6 +10563,13 @@
    "text": "A single reed on a straight tube.",
    "at": [
     "presets/models:30 map:about"
+   ]
+  },
+  {
+   "id": "3a314f634b",
+   "text": "Watch for each 2, and listen to it.",
+   "at": [
+    "studios/voices-bulgaria:12 listening(ask)"
    ]
   },
   {
@@ -10222,6 +10785,13 @@
    "max": 40
   },
   {
+   "id": "3b38f377ce",
+   "text": "Do not wait",
+   "at": [
+    "studios/voices-answer:12 entering(goal)"
+   ]
+  },
+  {
    "id": "3b4dca4af7",
    "text": "Keep accents",
    "at": [
@@ -10361,6 +10931,13 @@
     "theory/heterophony:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "3c21a311f6",
+   "text": "Hold the bass",
+   "at": [
+    "studios/voices-georgia:20 holding(goal)"
+   ]
   },
   {
    "id": "3c3fe47afe",
@@ -10515,6 +11092,13 @@
    "text": "In the drum editor each row can have a length of its own. That is all it takes.",
    "at": [
     "studios/rhythm-polymetre:17 keeping(recap)"
+   ]
+  },
+  {
+   "id": "3d2c324574",
+   "text": "Let the low voice leave the tune in three places.",
+   "at": [
+    "studios/voices-octaves:16 composing(ask)"
    ]
   },
   {
@@ -10837,6 +11421,14 @@
    "max": 12
   },
   {
+   "id": "3f651888c7",
+   "text": "A pair that beats",
+   "at": [
+    "theory/a-pair-that-beats:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "3f66052a10",
    "text": "From",
    "at": [
@@ -10992,6 +11584,13 @@
    ]
   },
   {
+   "id": "407a3dff51",
+   "text": "The lead sings C all the time. Bring it down to B in six places.",
+   "at": [
+    "studios/voices-bulgaria:13 rubbing(ask)"
+   ]
+  },
+  {
    "id": "407c07fc4d",
    "text": "Bells: A bent by B a tritone below, at the speed B sounds.",
    "at": [
@@ -11062,6 +11661,13 @@
    "text": "SILVERFISH",
    "at": [
     "libraries/classics:34 classic(title)"
+   ]
+  },
+  {
+   "id": "40de4fe87e",
+   "text": "Only the lowest line sings. Bring in the other three.",
+   "at": [
+    "studios/voices-central-africa:14 leaving_only(ask)"
    ]
   },
   {
@@ -11154,6 +11760,13 @@
     "loss/machines:46 map:hint"
    ],
    "max": 104
+  },
+  {
+   "id": "414e68de5b",
+   "text": "Tap each note of bani, the bass.",
+   "at": [
+    "studios/voices-georgia:15 singing(ask)"
+   ]
   },
   {
    "id": "4156c15654",
@@ -11878,6 +12491,13 @@
    ]
   },
   {
+   "id": "456b32f91b",
+   "text": "Leave out contra, and hear what it was doing.",
+   "at": [
+    "studios/voices-sardinia:20 leaving_only(ask)"
+   ]
+  },
+  {
    "id": "4572287ef1",
    "text": "Neo-Riemannian harmonic triangle lattice built purely with SDK canvas_view, automation, and live keys.",
    "at": [
@@ -12265,6 +12885,13 @@
    ]
   },
   {
+   "id": "47bdba2e8e",
+   "text": "A note that stays under a tune is a drone. Most bagpipes have one to three of them.",
+   "at": [
+    "studios/voices-drone:11 holding(recap)"
+   ]
+  },
+  {
    "id": "47ca5f7175",
    "text": "Orrery Parlor",
    "at": [
@@ -12339,6 +12966,13 @@
    ]
   },
   {
+   "id": "483db1bbc3",
+   "text": "Four close voices, one tune, and chords that lead into each other. Young Black men sang like this in the street long before there were clubs for it.",
+   "at": [
+    "studios/voices-close:29 taking(recap)"
+   ]
+  },
+  {
    "id": "484c946f2a",
    "text": "A bell on the key, a bar finding its own notes in the scale, a skin beneath.",
    "at": [
@@ -12384,6 +13018,13 @@
    "text": "Two plucked strings an octave apart into an echo.",
    "at": [
     "presets/synth:528 map:about"
+   ]
+  },
+  {
+   "id": "4890304419",
+   "text": "One after another",
+   "at": [
+    "studios/voices-central-africa:14 leaving_only(goal)"
    ]
   },
   {
@@ -12643,6 +13284,13 @@
    ]
   },
   {
+   "id": "4a37cde320",
+   "text": "Wait for the second half. Then tap the low notes of bassu.",
+   "at": [
+    "studios/voices-sardinia:17 singing(ask)"
+   ]
+  },
+  {
    "id": "4a38362144",
    "text": "One short, rough repeat behind the note.",
    "at": [
@@ -12714,6 +13362,13 @@
     "backdrops/04-sunset-drive:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "4add66a118",
+   "text": "Your tenor",
+   "at": [
+    "studios/voices-close:28 composing(goal)"
+   ]
   },
   {
    "id": "4ae768a91d",
@@ -12901,6 +13556,13 @@
    "max": 180
   },
   {
+   "id": "4bf877a552",
+   "text": "Change three places. All four voices will sing your tune.",
+   "at": [
+    "studios/voices-round:20 composing(ask)"
+   ]
+  },
+  {
    "id": "4bfe88c2dc",
    "text": "Use headphones. Turn Mix up and listen for the sound circling in time with the song.",
    "at": [
@@ -13005,6 +13667,13 @@
    ]
   },
   {
+   "id": "4c8390f685",
+   "text": "A tune of yours",
+   "at": [
+    "studios/voices-drone:17 composing(goal)"
+   ]
+  },
+  {
    "id": "4c85c6c040",
    "text": "Alternate root and fifth. Start each bar on the root.",
    "at": [
@@ -13062,6 +13731,14 @@
     "racks/sb-mellotron:6 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "4ccf080b8a",
+   "text": "Voice and whistle: one person sings and blows a pipe of one note, by turns.",
+   "at": [
+    "theory/voice-and-whistle:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "4cd784b145",
@@ -13701,6 +14378,13 @@
    ]
   },
   {
+   "id": "509d4afbf9",
+   "text": "Mesu boche",
+   "at": [
+    "studios/voices-sardinia:19 leaving_only(goal)"
+   ]
+  },
+  {
    "id": "509d791767",
    "text": "The middle will be the break. The start of the third part will be the drop.",
    "at": [
@@ -13820,6 +14504,14 @@
    "max": 40
   },
   {
+   "id": "51295f7519",
+   "text": "Close voices over a drone",
+   "at": [
+    "theory/highland-seconds:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "513e5e3ecd",
    "text": "Chop a break and make it roll, put a reese under it, then switch to half-time",
    "at": [
@@ -13913,6 +14605,13 @@
     "racks/quintet-knock:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "51c8bfce6c",
+   "text": "Another floor",
+   "at": [
+    "studios/voices-drone:14 shifting(goal)"
+   ]
   },
   {
    "id": "51caf8807f",
@@ -14663,6 +15362,14 @@
    ]
   },
   {
+   "id": "559084ca6e",
+   "text": "One tune that fits over itself, when each voice begins a little later",
+   "at": [
+    "studios/voices-round:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "559d846bed",
    "text": "EURO CV ENVELOPE",
    "at": [
@@ -14871,6 +15578,13 @@
    "text": "Land on a consonance on one. Try a turn called a cambiata. Step down to a clash, drop a third, then step back up.",
    "at": [
     "courses/counterpoint:142 card(text)"
+   ]
+  },
+  {
+   "id": "56e0362b07",
+   "text": "One note that stays gives all the others a place. In India the tanpura does this, and in Sardinia, Bulgaria and Georgia it is often voices.",
+   "at": [
+    "studios/voices-drone:18 taking(recap)"
    ]
   },
   {
@@ -15433,6 +16147,13 @@
    ]
   },
   {
+   "id": "5a02cd4903",
+   "text": "Tap the bass notes of each answer.",
+   "at": [
+    "studios/voices-answer:14 singing(ask)"
+   ]
+  },
+  {
    "id": "5a04feba34",
    "text": "A saw through a diode ladder with a short envelope; accents bite and slides glide.",
    "at": [
@@ -15452,6 +16173,13 @@
    "text": "ENVELOPE",
    "at": [
     "libraries/east:158 @module"
+   ]
+  },
+  {
+   "id": "5a140ead29",
+   "text": "Hold the pad down under the tune.",
+   "at": [
+    "studios/voices-drone:11 holding(ask)"
    ]
   },
   {
@@ -15742,6 +16470,13 @@
    ]
   },
   {
+   "id": "5b9006f660",
+   "text": "Where one rests the other strikes. The rests are as exact as the notes.",
+   "at": [
+    "studios/voices-kotekan:22 writing(recap)"
+   ]
+  },
+  {
    "id": "5b908be6f8",
    "text": "Punchy FM clav, plucked wire snap.",
    "at": [
@@ -15791,6 +16526,14 @@
    ]
   },
   {
+   "id": "5bf529accc",
+   "text": "One voice calls and a group answers, after it, over it, or note by note",
+   "at": [
+    "studios/voices-answer:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "5bf74fe617",
    "text": "Eighth-note repeats from side to side.",
    "at": [
@@ -15833,6 +16576,13 @@
     "studios/rhythm-bell:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "5c1ebc286c",
+   "text": "Tap the notes of the lower voice. It climbs while the upper one comes down.",
+   "at": [
+    "studios/voices-against:11 singing(ask)"
+   ]
   },
   {
    "id": "5c29ed493f",
@@ -16261,6 +17011,14 @@
    ]
   },
   {
+   "id": "5e53b59101",
+   "text": "Nyog cag",
+   "at": [
+    "theory/nyog-cag:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "5e5a05755a",
    "text": "Two brass players never match pitch to the exact cent; that gentle beating gives a horn section its weight.",
    "at": [
@@ -16479,6 +17237,13 @@
     "pictures/shutters:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "5f65cb44b2",
+   "text": "Side by side",
+   "at": [
+    "studios/voices-against:14 choosing(goal)"
+   ]
   },
   {
    "id": "5f6ca542bb",
@@ -16757,6 +17522,15 @@
    ]
   },
   {
+   "id": "6111dfd85c",
+   "text": "Voices in a circle",
+   "at": [
+    "studios/voices-central-africa:1 @title",
+    "studios/voices-central-africa:9 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "6117fffa22",
    "text": "SOUND STAGE · {state.cue}",
    "at": [
@@ -16965,6 +17739,13 @@
    ]
   },
   {
+   "id": "623b3eb35e",
+   "text": "They keep one distance, and most ears hear one thick tune. Neither way is better: one parts the voices and one joins them.",
+   "at": [
+    "studios/voices-against:14 choosing(recap)"
+   ]
+  },
+  {
    "id": "623d7bf706",
    "text": "Whisper/Robot patch",
    "at": [
@@ -17006,6 +17787,13 @@
    "text": "Hold G in the bass under I in second inversion and then V. Hear how the upper notes delay the arrival.",
    "at": [
     "courses/harmony:127 card(text)"
+   ]
+  },
+  {
+   "id": "6274256416",
+   "text": "Move the drone down to A, three notes lower.",
+   "at": [
+    "studios/voices-drone:14 shifting(ask)"
    ]
   },
   {
@@ -17072,6 +17860,13 @@
    "text": "Tie Repeats",
    "at": [
     "libraries/transform-lanes:54 map:title"
+   ]
+  },
+  {
+   "id": "62d68ca8fb",
+   "text": "Answer the leader",
+   "at": [
+    "studios/voices-answer:11 entering(goal)"
    ]
   },
   {
@@ -17184,6 +17979,13 @@
    ]
   },
   {
+   "id": "6353740f20",
+   "text": "People in the highlands of New Guinea also sing in close seconds over a drone. They came to it by themselves.",
+   "at": [
+    "studios/voices-bulgaria:15 choosing(recap)"
+   ]
+  },
+  {
    "id": "6355badd82",
    "text": "A held low voice over a recorded church organ.",
    "at": [
@@ -17244,6 +18046,14 @@
    "max": 180
   },
   {
+   "id": "63e80f169f",
+   "text": "Two players in Bali share one line, too fast for either of them alone",
+   "at": [
+    "studios/voices-kotekan:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "63f2c1f5e2",
    "text": "Try switching a gate off. Can you keep the beat through the gap?",
    "at": [
@@ -17264,6 +18074,13 @@
     "wipes/21-blocks:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "640150bed8",
+   "text": "Make it ring",
+   "at": [
+    "studios/voices-close:27 tuning_to(goal)"
+   ]
   },
   {
    "id": "6408783ee1",
@@ -17339,6 +18156,13 @@
    ]
   },
   {
+   "id": "644756c5c8",
+   "text": "Add your three voices to your song.",
+   "at": [
+    "studios/voices-georgia:22 taking(ask)"
+   ]
+  },
+  {
    "id": "645287bb9f",
    "text": "Build a beat, choose where the bass slides from note to note, then play the filter like an instrument.",
    "at": [
@@ -17373,6 +18197,13 @@
    "text": "Four low-pass stages feed back into the first. Blend the second and fourth outputs to change the slope.",
    "at": [
     "effects/zdf-ladder:6 about"
+   ]
+  },
+  {
+   "id": "64a98de237",
+   "text": "Choose the four lines.",
+   "at": [
+    "studios/voices-central-africa:13 choosing(ask)"
    ]
   },
   {
@@ -17531,6 +18362,13 @@
    ]
   },
   {
+   "id": "6543c193d7",
+   "text": "Change four places in the high voice.",
+   "at": [
+    "studios/voices-georgia:21 composing(ask)"
+   ]
+  },
+  {
    "id": "65457bc9a4",
    "text": "is up. CUTOFF is a harmonic of the note. ENV MOD is how far CV opens it, ACCENT how far an accented note opens it",
    "at": [
@@ -17573,6 +18411,13 @@
     "effects/patch-tremolo:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "6588366e8f",
+   "text": "One alone",
+   "at": [
+    "studios/voices-against:12 leaving_only(goal)"
+   ]
   },
   {
    "id": "658eb3abc3",
@@ -17701,6 +18546,13 @@
    "text": "Acoustic kit",
    "at": [
     "libraries/step-compose:377 map:label"
+   ]
+  },
+  {
+   "id": "6643a8fef4",
+   "text": "Change four places in what the leader sings.",
+   "at": [
+    "studios/voices-answer:17 composing(ask)"
    ]
   },
   {
@@ -17967,6 +18819,13 @@
     "effects/mid-side:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "679f446d05",
+   "text": "A fifth is a little wider and sounds as firm. The old books allow the fourth, the fifth and the octave.",
+   "at": [
+    "studios/voices-organum:13 shifting(recap)"
+   ]
   },
   {
    "id": "67a49f6106",
@@ -18367,6 +19226,13 @@
    ]
   },
   {
+   "id": "69fdaa18b9",
+   "text": "Tap each note with the chant. Yours lie below it.",
+   "at": [
+    "studios/voices-organum:11 singing(ask)"
+   ]
+  },
+  {
    "id": "6a0b2efcbf",
    "text": "Pushed into a soft clip, then its highs taken down by TONE. BLEND keeps some of it clean.",
    "at": [
@@ -18690,6 +19556,13 @@
    ]
   },
   {
+   "id": "6b54e34dbc",
+   "text": "Write the second voice: C four times, D once, then C to the end.",
+   "at": [
+    "studios/voices-organum:16 writing(ask)"
+   ]
+  },
+  {
    "id": "6b5b87b9be",
    "text": "Upper",
    "at": [
@@ -18995,6 +19868,13 @@
    "max": 40
   },
   {
+   "id": "6cdb357b55",
+   "text": "Choose the organum that meets, and watch how it begins and ends.",
+   "at": [
+    "studios/voices-organum:15 choosing(ask)"
+   ]
+  },
+  {
    "id": "6cea0a852c",
    "text": "An FM ping on each note, two saws swelling behind it.",
    "at": [
@@ -19013,6 +19893,13 @@
    "text": "Press PLAY IT. Two notes: does the second go up, or down? Tap your answer.",
    "at": [
     "studios/ear:15 earstep(ask)"
+   ]
+  },
+  {
+   "id": "6d230fa9dc",
+   "text": "Mesu boche, the half voice, sits on top of the chord and moves the most of the three.",
+   "at": [
+    "studios/voices-sardinia:19 leaving_only(recap)"
    ]
   },
   {
@@ -19129,6 +20016,14 @@
    "max": 180
   },
   {
+   "id": "6de1f267d2",
+   "text": "Voice and whistle",
+   "at": [
+    "theory/voice-and-whistle:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "6de6cb0b19",
    "text": "Tap the first square of each beat (steps 1, 5 and 9). Use at least two different light rows.",
    "at": [
@@ -19170,6 +20065,13 @@
    "text": "MAKE A BEAT VISIBLE",
    "at": [
     "lessons/bounce:5 lesson(title)"
+   ]
+  },
+  {
+   "id": "6dff4c068c",
+   "text": "The second voice waits until the chant is a fourth away. Then it goes along, and at the end the two meet.",
+   "at": [
+    "studios/voices-organum:15 choosing(recap)"
    ]
   },
   {
@@ -19355,6 +20257,13 @@
    ]
   },
   {
+   "id": "6ee91ccd06",
+   "text": "Four men stand close in a circle. Boche has the words, and the three others sing syllables such as bim and bam.",
+   "at": [
+    "studios/voices-sardinia:16 listening(recap)"
+   ]
+  },
+  {
    "id": "6eeefb4d84",
    "text": "Velocity controls how hard each hit lands. In the lane below the hats, try strong, soft, medium, soft.",
    "at": [
@@ -19483,6 +20392,13 @@
    ]
   },
   {
+   "id": "6f76554d0a",
+   "text": "Change three notes of the tenor.",
+   "at": [
+    "studios/voices-close:28 composing(ask)"
+   ]
+  },
+  {
    "id": "6f815d2132",
    "text": "Pick any genre and learn its pulse, feel, bass, chords and lead",
    "at": [
@@ -19495,6 +20411,13 @@
    "text": "A double bass, plucked.",
    "at": [
     "presets/models:96 map:about"
+   ]
+  },
+  {
+   "id": "6f96923b52",
+   "text": "Three voices, built on fourths, fifths and seconds. A chord does not need a third.",
+   "at": [
+    "studios/voices-georgia:22 taking(recap)"
    ]
   },
   {
@@ -19526,6 +20449,14 @@
     "wipes/13-blinds:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "6fb444e320",
+   "text": "Frère Jacques: four voices sing one tune, each two bars after the last.",
+   "at": [
+    "theory/brother-john:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "6fb7570edc",
@@ -19717,6 +20648,13 @@
    ]
   },
   {
+   "id": "70e2ef5520",
+   "text": "A French song for children, known in many languages. Four lines of two bars, each sung twice.",
+   "at": [
+    "studios/voices-round:15 singing(recap)"
+   ]
+  },
+  {
    "id": "70e63f809c",
    "text": "octaves, PWM its pulse's width, SYNC starts it over.",
    "at": [
@@ -19759,6 +20697,13 @@
    "at": [
     "lessons/home:7 step(title)",
     "studios/chords:13 chordstep(goal)"
+   ]
+  },
+  {
+   "id": "710ea1863b",
+   "text": "Listen to the last two bars.",
+   "at": [
+    "studios/voices-georgia:18 listening(ask)"
    ]
   },
   {
@@ -20083,6 +21028,13 @@
    ]
   },
   {
+   "id": "72551cda9a",
+   "text": "Up against down keeps voices apart. Try it with a bass and a melody.",
+   "at": [
+    "studios/voices-against:17 taking(recap)"
+   ]
+  },
+  {
    "id": "7272f90ce0",
    "text": "With nothing at its CV the gate stays shut. It opens tone and level together, as a lamp lights a cell.",
    "at": [
@@ -20182,6 +21134,13 @@
    ]
   },
   {
+   "id": "73134c83f6",
+   "text": "Thirds sound sweet to many of us. The writers of those books did not count them as blending. Singers elsewhere did, and do.",
+   "at": [
+    "studios/voices-organum:14 shifting(recap)"
+   ]
+  },
+  {
    "id": "731566cde7",
    "text": "Slice ×4",
    "at": [
@@ -20216,6 +21175,13 @@
     "racks/orrery-parlor:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "735f111f70",
+   "text": "In and out",
+   "at": [
+    "studios/voices-against:13 listening(goal)"
+   ]
   },
   {
    "id": "737188587f",
@@ -20264,6 +21230,13 @@
    "text": "A recorded koto with a long release.",
    "at": [
     "presets/guitar:465 map:about"
+   ]
+  },
+  {
+   "id": "739225fa18",
+   "text": "Tap the notes of polos. The slow tune helps you.",
+   "at": [
+    "studios/voices-kotekan:18 singing(ask)"
    ]
   },
   {
@@ -20403,6 +21376,13 @@
    "max": 40
   },
   {
+   "id": "74b4e24de3",
+   "text": "Each line is short and comes round again. Nobody waits for the start: a singer finds a gap and joins.",
+   "at": [
+    "studios/voices-central-africa:14 leaving_only(recap)"
+   ]
+  },
+  {
    "id": "74b5f25c3b",
    "text": "A recorded ocean drum, rolled slowly.",
    "at": [
@@ -20517,6 +21497,13 @@
    ]
   },
   {
+   "id": "75240a0bd9",
+   "text": "In between",
+   "at": [
+    "studios/voices-kotekan:19 singing(goal)"
+   ]
+  },
+  {
    "id": "75247150f9",
    "text": "Next time round, listen for the change coming a beat early.",
    "at": [
@@ -20611,6 +21598,13 @@
     "racks/walnut-molasses:5 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "75af3a70dd",
+   "text": "Alone it is full of holes. The tune you heard was made of both.",
+   "at": [
+    "studios/voices-central-africa:12 leaving_only(recap)"
+   ]
   },
   {
    "id": "75b04b88d4",
@@ -20747,6 +21741,13 @@
    "max": 16
   },
   {
+   "id": "7677d6055b",
+   "text": "Bassu takes the note that boche gave, and sings it with a pressed, rough throat. Our choir sings it plainly.",
+   "at": [
+    "studios/voices-sardinia:17 singing(recap)"
+   ]
+  },
+  {
    "id": "768794759a",
    "text": "The right hand plays the running eighth notes. The left hand plays chords on the two big beats.",
    "at": [
@@ -20760,6 +21761,13 @@
     "pictures/title-card:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "76a08cb875",
+   "text": "From 1 to 8 the names of the notes come round again. That distance is an octave, and the two voices melt.",
+   "at": [
+    "studios/voices-octaves:12 shifting(recap)"
+   ]
   },
   {
    "id": "76a6a1062c",
@@ -20819,6 +21827,13 @@
    "text": "more. Jacks in: IN, CV, ACCENT. Out: OUT. Knobs: CUTOFF, REGEN, ENV MOD, ACCENT.",
    "at": [
     "libraries/east:123 @module about"
+   ]
+  },
+  {
+   "id": "76f381195b",
+   "text": "You kept your own line among three others. That is the hard part, and children there learn it by joining in.",
+   "at": [
+    "studios/voices-central-africa:15 singing(recap)"
    ]
   },
   {
@@ -21156,6 +22171,14 @@
    "max": 80
   },
   {
+   "id": "79317b9e36",
+   "text": "A second voice beside a chant, a fourth or a fifth away, as books from the ninth century describe it",
+   "at": [
+    "studios/voices-organum:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "79366cf3b4",
    "text": "Raise this to fit more waves behind a title.",
    "at": [
@@ -21402,6 +22425,14 @@
    ]
   },
   {
+   "id": "7a384d912e",
+   "text": "Two pipers, one tune: each has every other note, and answers the other at once.",
+   "at": [
+    "theory/two-pipers:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "7a3ffd9a70",
    "text": "Tap three steady beats. Hear how the dotted opening figure leans into the second beat.",
    "at": [
@@ -21420,6 +22451,13 @@
    "text": "A small radio's band and noise.",
    "at": [
     "presets/inserts:878 map:about"
+   ]
+  },
+  {
+   "id": "7a6a1fcdb8",
+   "text": "This is our own small piece in the manner of the Aka, the Baka and the Mbuti, who sing in many parts, men and women and children.",
+   "at": [
+    "studios/voices-central-africa:13 choosing(recap)"
    ]
   },
   {
@@ -21520,6 +22558,14 @@
    ]
   },
   {
+   "id": "7b6098191a",
+   "text": "Organum that meets",
+   "at": [
+    "theory/meeting-organum:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "7b62290a08",
    "text": "Anchihoye",
    "at": [
@@ -21580,6 +22626,13 @@
     "studios/rhythm-usul:9 map:title"
    ],
    "max": 40
+  },
+  {
+   "id": "7bd0d05e4d",
+   "text": "Tap the notes the first piper leaves out.",
+   "at": [
+    "studios/voices-answer:16 singing(ask)"
+   ]
   },
   {
    "id": "7bef0a0b8b",
@@ -21823,6 +22876,13 @@
    ]
   },
   {
+   "id": "7d65fddb44",
+   "text": "Take a line",
+   "at": [
+    "studios/voices-central-africa:15 singing(goal)"
+   ]
+  },
+  {
    "id": "7d6b337841",
    "text": "One moment of a choir held still.",
    "at": [
@@ -22004,10 +23064,24 @@
    ]
   },
   {
+   "id": "7e432dedb7",
+   "text": "Be the second piper",
+   "at": [
+    "studios/voices-answer:16 singing(goal)"
+   ]
+  },
+  {
    "id": "7e47c8c3b4",
    "text": "GRAIN STUDY: ",
    "at": [
     "studios/grain-study:28 say"
+   ]
+  },
+  {
+   "id": "7e4e8e1aef",
+   "text": "In the villages of the Shopi, round Sofia, one or two women lead and the rest hold the note below.",
+   "at": [
+    "studios/voices-bulgaria:11 holding(recap)"
    ]
   },
   {
@@ -22103,6 +23177,13 @@
     "theory/ketawang:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "7f29257ad8",
+   "text": "The other way",
+   "at": [
+    "studios/voices-against:11 singing(goal)"
+   ]
   },
   {
    "id": "7f2e309703",
@@ -22278,6 +23359,13 @@
     "effects/trance-gate:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "8022114e28",
+   "text": "Isicathamiya is the soft singing of Zulu choirs of men. The answer is in four parts, with most singers on the bass.",
+   "at": [
+    "studios/voices-answer:13 choosing(recap)"
+   ]
   },
   {
    "id": "80446347ed",
@@ -22470,6 +23558,14 @@
    ]
   },
   {
+   "id": "81bf8eade7",
+   "text": "High and low voices sing the same tune, and it is still one tune",
+   "at": [
+    "studios/voices-octaves:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "81df4bc876",
    "text": "Heavier",
    "at": [
@@ -22636,6 +23732,14 @@
    "max": 16
   },
   {
+   "id": "82841ece48",
+   "text": "Barbershop singing, from the United States: four voices, close together, tuned until the chord rings",
+   "at": [
+    "studios/voices-close:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "8284b21422",
    "text": "Airy pipe recording, gentle waveguide chiff.",
    "at": [
@@ -22657,10 +23761,24 @@
    ]
   },
   {
+   "id": "82b4126aa5",
+   "text": "Thirds are smoother, and the bite is gone. Which is better depends on what the singers are after.",
+   "at": [
+    "studios/voices-bulgaria:14 shifting(recap)"
+   ]
+  },
+  {
    "id": "82c22165ee",
    "text": "Noise and a sine moving together, like breath across a bottle.",
    "at": [
     "presets/woodwind:11 map:about"
+   ]
+  },
+  {
+   "id": "82d2c6cda9",
+   "text": "The outside",
+   "at": [
+    "studios/voices-close:25 leaving_only(goal)"
    ]
   },
   {
@@ -22686,6 +23804,20 @@
    "text": "Ranks of pipes; STOPS goes from one soft flute to the full organ.",
    "at": [
     "presets/keys:415 map:about"
+   ]
+  },
+  {
+   "id": "830926cfbe",
+   "text": "Boche leads, and may change the tune as he likes. The other three follow him.",
+   "at": [
+    "studios/voices-sardinia:21 composing(recap)"
+   ]
+  },
+  {
+   "id": "830a89356b",
+   "text": "Choose the leader and group from South Africa.",
+   "at": [
+    "studios/voices-answer:13 choosing(ask)"
    ]
   },
   {
@@ -22840,6 +23972,13 @@
    ]
   },
   {
+   "id": "83cac1abd9",
+   "text": "All three come to one note. Many songs end so, or on an open fifth.",
+   "at": [
+    "studios/voices-georgia:18 listening(recap)"
+   ]
+  },
+  {
    "id": "83e27b6147",
    "text": "A brass tangent pressed on a string.",
    "at": [
@@ -22963,6 +24102,14 @@
    ]
   },
   {
+   "id": "8493d757c3",
+   "text": "Tune over a drone: one low note stays while a tune moves above it.",
+   "at": [
+    "theory/drone-and-tune:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "849435545e",
    "text": "A track takes the name of its sound. The kit has eight drums, and each has its own row.",
    "at": [
@@ -22975,6 +24122,14 @@
    "at": [
     "libraries/west200:36 @module about"
    ]
+  },
+  {
+   "id": "84b3a5d470",
+   "text": "Kotekan empat: four notes, shared by two players who strike the outer two together.",
+   "at": [
+    "theory/kotekan-empat:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "84c2241c06",
@@ -23299,6 +24454,13 @@
    ]
   },
   {
+   "id": "865478bf88",
+   "text": "Count the chant's note as 1 and go down to 4: a fourth. The second voice goes wherever the chant goes.",
+   "at": [
+    "studios/voices-organum:12 shifting(recap)"
+   ]
+  },
+  {
    "id": "86578ea174",
    "text": "A plucked string that swells into a held string wave.",
    "at": [
@@ -23353,6 +24515,13 @@
    "text": "Many drummers sit between even and two to one. There is no right number: it moves with the tempo and the player.",
    "at": [
     "studios/rhythm-swing:14 swinging(recap)"
+   ]
+  },
+  {
+   "id": "86a95bfcc8",
+   "text": "Empat means four. No note is shared, and the lowest and the highest are often struck together.",
+   "at": [
+    "studios/voices-kotekan:23 choosing(recap)"
    ]
   },
   {
@@ -23443,6 +24612,13 @@
    ]
   },
   {
+   "id": "87578ce065",
+   "text": "Hear only the lower voice.",
+   "at": [
+    "studios/voices-against:12 leaving_only(ask)"
+   ]
+  },
+  {
    "id": "876d7d89a6",
    "text": "Slendro",
    "at": [
@@ -23482,6 +24658,13 @@
    "max": 40
   },
   {
+   "id": "87955671c0",
+   "text": "On the beat",
+   "at": [
+    "studios/voices-kotekan:18 singing(goal)"
+   ]
+  },
+  {
    "id": "8797f4a669",
    "text": "Closing the lid rolls off upper partials just like a low-pass filter on the soundboard.",
    "at": [
@@ -23493,6 +24676,13 @@
    "text": "Channel",
    "at": [
     "pictures/tv-ident:11 field(label)"
+   ]
+  },
+  {
+   "id": "87ada8ef65",
+   "text": "Your lead",
+   "at": [
+    "studios/voices-bulgaria:16 composing(goal)"
    ]
   },
   {
@@ -23987,6 +25177,13 @@
    ]
   },
   {
+   "id": "8a98d356de",
+   "text": "On the strong beats they sing C, E and G, bar after bar. One chord lasts all the way, so anybody can come in.",
+   "at": [
+    "studios/voices-round:19 leaving_only(recap)"
+   ]
+  },
+  {
    "id": "8a991865a6",
    "text": "SPREAD",
    "at": [
@@ -24433,6 +25630,22 @@
    ]
   },
   {
+   "id": "8c89bf0b08",
+   "text": "Add your kotekan to your song.",
+   "at": [
+    "studios/voices-kotekan:26 taking(ask)"
+   ]
+  },
+  {
+   "id": "8c8b43d4c4",
+   "text": "A round",
+   "at": [
+    "studios/voices-round:1 @title",
+    "studios/voices-round:13 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "8c8bf57a0e",
    "text": "A cloud of saws with colours turning slowly inside it.",
    "at": [
@@ -24692,6 +25905,13 @@
    "max": 14
   },
   {
+   "id": "8dd0e89bf6",
+   "text": "An octave thickens a tune and adds no second one. That is why a bass and a flute can play the same line.",
+   "at": [
+    "studios/voices-octaves:17 taking(recap)"
+   ]
+  },
+  {
    "id": "8dd174bb91",
    "text": "Tonewheels and a rotary speaker, from braked through slow to fast.",
    "at": [
@@ -24813,6 +26033,14 @@
    "at": [
     "presets/keys:303 map:about"
    ]
+  },
+  {
+   "id": "8e7bd2af5f",
+   "text": "Organum that meets: two voices start on one note, open to a fourth and close again.",
+   "at": [
+    "theory/meeting-organum:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "8e7d93f3d3",
@@ -24972,6 +26200,13 @@
    "text": "In the new scene, press the circle in the list. Drag it as far from the right side as the first is from the left.",
    "at": [
     "tutorials/mirror:40 map:ask"
+   ]
+  },
+  {
+   "id": "8f4ccd7710",
+   "text": "Add your tune and its drone to your song.",
+   "at": [
+    "studios/voices-drone:18 taking(ask)"
    ]
   },
   {
@@ -25229,6 +26464,13 @@
    ]
   },
   {
+   "id": "90c62fb862",
+   "text": "Mostly against each other, sometimes side by side: that is how two lines stay two and still belong together.",
+   "at": [
+    "studios/voices-against:16 composing(recap)"
+   ]
+  },
+  {
    "id": "90cc018084",
    "text": "Let the track act as a switch. Does the bank fall quiet between hits?",
    "at": [
@@ -25291,6 +26533,15 @@
    ]
   },
   {
+   "id": "9113c6c0c1",
+   "text": "Georgia",
+   "at": [
+    "studios/voices-georgia:1 @title",
+    "studios/voices-georgia:13 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "911dcb3aff",
    "text": "MATRIX ROOM: ",
    "at": [
@@ -25310,6 +26561,20 @@
    "text": "Drag the XY Pad crosshair right to brighten the bass.",
    "at": [
     "studios/synth-drop-lab:46 sdk_step(hint)"
+   ]
+  },
+  {
+   "id": "91395246d3",
+   "text": "Note by note",
+   "at": [
+    "studios/voices-answer:15 choosing(goal)"
+   ]
+  },
+  {
+   "id": "9144e794cf",
+   "text": "Add your circle of voices to your song.",
+   "at": [
+    "studios/voices-central-africa:18 taking(ask)"
    ]
   },
   {
@@ -25609,6 +26874,14 @@
    ]
   },
   {
+   "id": "931bb11dd8",
+   "text": "Iso: two solo voices from southern Albania over a held note.",
+   "at": [
+    "theory/iso:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "931d7e968c",
    "text": "A round bass whose wobble quickens while you hold it.",
    "at": [
@@ -25785,10 +27058,24 @@
    "max": 180
   },
   {
+   "id": "93e12f4e5c",
+   "text": "One fast line cut in two. Put the halves left and right and you can hear the seam.",
+   "at": [
+    "studios/voices-kotekan:26 taking(recap)"
+   ]
+  },
+  {
    "id": "93e930a806",
    "text": "Every bassline listens to your chords and drums. Pick a groove that locks in, or refine it in the Note Editor.",
    "at": [
     "libraries/step-compose:10 map:hint"
+   ]
+  },
+  {
+   "id": "93f8827c10",
+   "text": "In the bass",
+   "at": [
+    "studios/voices-answer:14 singing(goal)"
    ]
   },
   {
@@ -25878,6 +27165,13 @@
    "text": "MATRIX PING: ",
    "at": [
     "racks/matrix-cabinet-ping:36 say"
+   ]
+  },
+  {
+   "id": "945c1153f0",
+   "text": "The same tune, with nothing under it. Now your memory has to keep the low D.",
+   "at": [
+    "studios/voices-drone:12 leaving_only(recap)"
    ]
   },
   {
@@ -26125,6 +27419,13 @@
    "max": 180
   },
   {
+   "id": "94fd5df17f",
+   "text": "Listen. Boche sings alone, and then the others answer.",
+   "at": [
+    "studios/voices-sardinia:16 listening(ask)"
+   ]
+  },
+  {
    "id": "95253203f7",
    "text": "RIGHT",
    "at": [
@@ -26158,6 +27459,14 @@
    "at": [
     "studios/rhythm-colotomy:16 changing(recap)"
    ]
+  },
+  {
+   "id": "953749ed63",
+   "text": "When one voice goes up and the other goes down, the ear hears two",
+   "at": [
+    "studios/voices-against:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "9542283fc9",
@@ -26205,6 +27514,13 @@
    "max": 40
   },
   {
+   "id": "9560180d7d",
+   "text": "Hear only the voice.",
+   "at": [
+    "studios/voices-central-africa:12 leaving_only(ask)"
+   ]
+  },
+  {
    "id": "9568f1e5c5",
    "text": "Three saws wide open and loud.",
    "at": [
@@ -26227,10 +27543,24 @@
    ]
   },
   {
+   "id": "9584dc4967",
+   "text": "One tune",
+   "at": [
+    "studios/voices-round:15 singing(goal)"
+   ]
+  },
+  {
    "id": "958ad8ca5f",
    "text": "STAIRCASE: ",
    "at": [
     "racks/eurorack-endless:26 say"
+   ]
+  },
+  {
+   "id": "958daa7c23",
+   "text": "c3@16 | d3@8 c3@8 | bb2@8 c3@8 | c3@16 | d3@8 c3@8 | bb2@8 c3@8 | g3@16 | c4@16",
+   "at": [
+    "theory/three-voices:15 map:text"
    ]
   },
   {
@@ -26259,7 +27589,8 @@
    "id": "95b514a834",
    "text": "Vary it",
    "at": [
-    "studios/melody:23 tunestep(goal)"
+    "studios/melody:23 tunestep(goal)",
+    "studios/voices-central-africa:17 composing(goal)"
    ]
   },
   {
@@ -26437,10 +27768,24 @@
    ]
   },
   {
+   "id": "969ebfead0",
+   "text": "Hear both, and watch the numbers shrink and grow.",
+   "at": [
+    "studios/voices-against:13 listening(ask)"
+   ]
+  },
+  {
    "id": "969ee75c5e",
    "text": "An echo. The repeats are the Studio's BBD insert, which goes on the rack's track after OUTPUT when this is added.",
    "at": [
     "libraries/euro-shapers:316 @module about"
+   ]
+  },
+  {
+   "id": "96b04c22af",
+   "text": "Contra",
+   "at": [
+    "studios/voices-sardinia:18 shifting(goal)"
    ]
   },
   {
@@ -26559,6 +27904,13 @@
    "text": "A two-step break and a long bass at 174.",
    "at": [
     "presets/grooves:59 map:about"
+   ]
+  },
+  {
+   "id": "976ccd42c7",
+   "text": "Raise pengisep until the pair beats about seven times a second.",
+   "at": [
+    "studios/voices-kotekan:24 tuning_to(ask)"
    ]
   },
   {
@@ -26692,6 +28044,13 @@
    ]
   },
   {
+   "id": "980a2431e2",
+   "text": "Bring them closer",
+   "at": [
+    "studios/voices-bulgaria:13 rubbing(goal)"
+   ]
+  },
+  {
    "id": "980cfdf4f2",
    "text": "Hear a corner",
    "at": [
@@ -26718,6 +28077,13 @@
    "text": "A kick on every beat with offbeat hats at 124.",
    "at": [
     "presets/grooves:69 map:about"
+   ]
+  },
+  {
+   "id": "9830a35252",
+   "text": "Choose the voices from New Guinea.",
+   "at": [
+    "studios/voices-bulgaria:15 choosing(ask)"
    ]
   },
   {
@@ -27145,6 +28511,13 @@
    "max": 40
   },
   {
+   "id": "9abaa9c9ea",
+   "text": "The lower voice stands still. Give it five moves the other way: up where the upper one goes down.",
+   "at": [
+    "studios/voices-against:15 opposing(ask)"
+   ]
+  },
+  {
    "id": "9ac8222bd8",
    "text": "Sing a Line",
    "at": [
@@ -27191,6 +28564,13 @@
    "max": 180
   },
   {
+   "id": "9ae8efdfdf",
+   "text": "Go back to Bulgaria. Change four places in the lead.",
+   "at": [
+    "studios/voices-bulgaria:16 composing(ask)"
+   ]
+  },
+  {
    "id": "9af03ea167",
    "text": "A sine folded over itself, low.",
    "at": [
@@ -27217,6 +28597,13 @@
    "at": [
     "presets/models:48 map:about",
     "presets/keys:508 map:about"
+   ]
+  },
+  {
+   "id": "9b1d673006",
+   "text": "The rub",
+   "at": [
+    "studios/voices-georgia:17 leaving_only(goal)"
    ]
   },
   {
@@ -27321,6 +28708,20 @@
     "theory/tizita-major:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "9bd1f221c5",
+   "text": "Walk softly",
+   "at": [
+    "studios/voices-answer:13 choosing(goal)"
+   ]
+  },
+  {
+   "id": "9bdae7d529",
+   "text": "Move the lead one note higher, and compare.",
+   "at": [
+    "studios/voices-bulgaria:14 shifting(ask)"
+   ]
   },
   {
    "id": "9bdcf021a2",
@@ -27487,6 +28888,13 @@
    "text": "At 67% the first note is twice as long as the second. That is the shuffle.",
    "at": [
     "studios/rhythm-swing:13 swinging(recap)"
+   ]
+  },
+  {
+   "id": "9cfb2e07dc",
+   "text": "The top voice colours the chord. Many barbershop songs hold the last note while the others move.",
+   "at": [
+    "studios/voices-close:28 composing(recap)"
    ]
   },
   {
@@ -27770,6 +29178,13 @@
    ]
   },
   {
+   "id": "9eb6c71a8b",
+   "text": "In Kartli and Kakheti two singers turn and decorate over a long bass. In Guria, in the west, three free lines may go at once, one of them yodelled.",
+   "at": [
+    "studios/voices-georgia:19 choosing(recap)"
+   ]
+  },
+  {
    "id": "9ec4d86f6b",
    "text": "Wide",
    "at": [
@@ -27814,11 +29229,26 @@
    ]
   },
   {
+   "id": "9f11bf14aa",
+   "text": "One singer takes the song and another turns it. The rest of the group holds one note, the iso.",
+   "at": [
+    "studios/voices-drone:15 choosing(recap)"
+   ]
+  },
+  {
    "id": "9f17f489e2",
    "text": "The bore, narrow and reedy to wide and dark",
    "at": [
     "instruments/reed-pipe:14 control(tip)"
    ]
+  },
+  {
+   "id": "9f192f3316",
+   "text": "Iso",
+   "at": [
+    "theory/iso:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "9f19d10665",
@@ -27832,6 +29262,13 @@
    "text": "The fixed filter of the smaller cabinets: eight bands, a low pass at 250 Hz, six band passes half an octave apart,",
    "at": [
     "libraries/cabinet-filters:134 @module about"
+   ]
+  },
+  {
+   "id": "9f2e6f7c79",
+   "text": "Tune it by ear",
+   "at": [
+    "studios/voices-octaves:14 tuning_to(goal)"
    ]
   },
   {
@@ -27923,6 +29360,13 @@
    "at": [
     "libraries/matrix-control:340 map:left",
     "libraries/matrix-control:340 map:right"
+   ]
+  },
+  {
+   "id": "9fbc332d3d",
+   "text": "Now bring in the baritone.",
+   "at": [
+    "studios/voices-close:26 leaving_only(ask)"
    ]
   },
   {
@@ -28061,6 +29505,13 @@
    "max": 40
   },
   {
+   "id": "a0b2c3a869",
+   "text": "A fourth",
+   "at": [
+    "studios/voices-organum:12 shifting(goal)"
+   ]
+  },
+  {
    "id": "a0b85eda51",
    "text": "How exact are you",
    "at": [
@@ -28121,6 +29572,13 @@
    "text": "play_on: LFO 1 to LFO 4",
    "at": [
     "libraries/cube:186 fail"
+   ]
+  },
+  {
+   "id": "a0f4eed98a",
+   "text": "The low voice has lost its last four notes. Write A, A, G and G.",
+   "at": [
+    "studios/voices-octaves:15 writing(ask)"
    ]
   },
   {
@@ -28253,6 +29711,14 @@
    ]
   },
   {
+   "id": "a1b8a4d3e8",
+   "text": "Short lines with holes in them, from the forests of Central Africa, that make one music together",
+   "at": [
+    "studios/voices-central-africa:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "a1c3aa86a4",
    "text": "Drag the LEAD fader up until it is about as loud as the drums.",
    "at": [
@@ -28275,11 +29741,26 @@
    ]
   },
   {
+   "id": "a1d4e58b7b",
+   "text": "Choose the kotekan that turns.",
+   "at": [
+    "studios/voices-kotekan:21 choosing(ask)"
+   ]
+  },
+  {
    "id": "a1df8fbe64",
    "text": "Hear transform",
    "at": [
     "panels/transforms:120 button(label)"
    ]
+  },
+  {
+   "id": "a1e34fccec",
+   "text": "Tune over a drone",
+   "at": [
+    "theory/drone-and-tune:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "a1e837fb13",
@@ -28771,6 +30252,14 @@
    ]
   },
   {
+   "id": "a4bed6dc37",
+   "text": "One tune in two octaves: high and low voices sing the same tune and sound as one.",
+   "at": [
+    "theory/two-octaves:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "a4c058c8de",
    "text": "One plain voice: the place to start from.",
    "at": [
@@ -28940,6 +30429,13 @@
    "max": 180
   },
   {
+   "id": "a5971822c5",
+   "text": "Two bars later, with the same tune. The first is asking whether you sleep while the second calls your name.",
+   "at": [
+    "studios/voices-round:16 entering(recap)"
+   ]
+  },
+  {
    "id": "a598554bf5",
    "text": "Adds harmonics at the very top.",
    "at": [
@@ -29062,6 +30558,13 @@
    ]
   },
   {
+   "id": "a5ea50b180",
+   "text": "Follow the highest note at each moment, whoever sings it.",
+   "at": [
+    "studios/voices-central-africa:16 listening(ask)"
+   ]
+  },
+  {
    "id": "a5f0635dcf",
    "text": "Push one up to give a plain wave a formant. Jacks: IN; OUT. Knobs: LOW, MID, HIGH, AIR.",
    "at": [
@@ -29134,6 +30637,13 @@
    "text": "Break it",
    "at": [
     "studios/rhythm-three-two:17 making(goal)"
+   ]
+  },
+  {
+   "id": "a64cfab1c4",
+   "text": "Short lines, set apart so that each fills another's holes. It works with drums and with synths too.",
+   "at": [
+    "studios/voices-central-africa:18 taking(recap)"
    ]
   },
   {
@@ -29251,6 +30761,13 @@
     "wipes/351-alternating-rings:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "a774a6fd2d",
+   "text": "Bring in the third at bar 5 and the fourth at bar 7.",
+   "at": [
+    "studios/voices-round:18 entering(ask)"
+   ]
   },
   {
    "id": "a77dc14b50",
@@ -29966,6 +31483,13 @@
    ]
   },
   {
+   "id": "abe99626d0",
+   "text": "Bend the tune",
+   "at": [
+    "studios/voices-round:20 composing(goal)"
+   ]
+  },
+  {
    "id": "abe9faea76",
    "text": "MORPH",
    "at": [
@@ -30041,6 +31565,13 @@
    "text": "Six operators: a falling drip with a long tail.",
    "at": [
     "presets/six-op:59 map:about"
+   ]
+  },
+  {
+   "id": "ac6b355619",
+   "text": "Hold the pad down. Your note changes with the bass.",
+   "at": [
+    "studios/voices-georgia:20 holding(ask)"
    ]
   },
   {
@@ -30263,6 +31794,13 @@
    ]
   },
   {
+   "id": "ad89b3b45a",
+   "text": "Tap each note as the high voice sings it. Yours are an octave lower.",
+   "at": [
+    "studios/voices-octaves:11 singing(ask)"
+   ]
+  },
+  {
    "id": "ad9015b665",
    "text": "The melody of a piece leads to this stroke. Musicians feel each group of four toward its last note.",
    "at": [
@@ -30298,6 +31836,14 @@
    "at": [
     "presets/kinds:510 map:about"
    ]
+  },
+  {
+   "id": "adc3e99394",
+   "text": "Note against note",
+   "at": [
+    "theory/against-each-other:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "add51b354e",
@@ -30496,6 +32042,13 @@
    "max": 40
   },
   {
+   "id": "aefce62822",
+   "text": "Contra sings with bassu. Move it up four notes.",
+   "at": [
+    "studios/voices-sardinia:18 shifting(ask)"
+   ]
+  },
+  {
    "id": "af0c085b19",
    "text": "NOTES OUT OF THE SONG'S SCALE DROPPED: THE MACHINE'S SCALE WITH HOW AT DROP",
    "at": [
@@ -30613,6 +32166,13 @@
    "max": 16
   },
   {
+   "id": "af669aadf2",
+   "text": "Find the octave",
+   "at": [
+    "studios/voices-octaves:12 shifting(goal)"
+   ]
+  },
+  {
    "id": "af67344b07",
    "text": "Two noises through the ringing filter, wandering: weather with a pitch in it.",
    "at": [
@@ -30683,6 +32243,13 @@
    ]
   },
   {
+   "id": "afb7f4c831",
+   "text": "Polos plays now. Tap sangsih, in the gaps.",
+   "at": [
+    "studios/voices-kotekan:19 singing(ask)"
+   ]
+  },
+  {
    "id": "afb9f45201",
    "text": "A modelled flute.",
    "at": [
@@ -30727,10 +32294,24 @@
    ]
   },
   {
+   "id": "b001a510b2",
+   "text": "Four notes",
+   "at": [
+    "studios/voices-kotekan:23 choosing(goal)"
+   ]
+  },
+  {
    "id": "b00ad6ce21",
    "text": "From the south",
    "at": [
     "studios/rhythm-iqa:15 changing(goal)"
+   ]
+  },
+  {
+   "id": "b00b168148",
+   "text": "Choose the two pipers.",
+   "at": [
+    "studios/voices-answer:15 choosing(ask)"
    ]
   },
   {
@@ -30798,6 +32379,15 @@
    ]
   },
   {
+   "id": "b08d1f8057",
+   "text": "A drone",
+   "at": [
+    "studios/voices-drone:1 @title",
+    "studios/voices-drone:9 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b092f5cc84",
    "text": "Start with a kick. Move another kick off the beat. Keep the backbeat.",
    "at": [
@@ -30855,6 +32445,13 @@
    ]
   },
   {
+   "id": "b0f48fb1e7",
+   "text": "A pipe with one note",
+   "at": [
+    "studios/voices-central-africa:11 singing(goal)"
+   ]
+  },
+  {
    "id": "b0f9cc9ca5",
    "text": "The great gong",
    "at": [
@@ -30873,6 +32470,13 @@
    "text": "Nothing in the slot.",
    "at": [
     "presets/inserts:9 map:about"
+   ]
+  },
+  {
+   "id": "b122888f8e",
+   "text": "Now leave out the drone, and listen to the tune alone.",
+   "at": [
+    "studios/voices-drone:12 leaving_only(ask)"
    ]
   },
   {
@@ -31177,6 +32781,13 @@
    "max": 40
   },
   {
+   "id": "b2f13f3168",
+   "text": "Books from elsewhere tell singers to leave a second quickly. Here it may be held, and it is part of the beauty.",
+   "at": [
+    "studios/voices-georgia:17 leaving_only(recap)"
+   ]
+  },
+  {
    "id": "b2f463e421",
    "text": "step that is switched on starts. STEPS is how many it plays.",
    "at": [
@@ -31372,6 +32983,13 @@
     "studios/rhythm-pulse:9 map:title"
    ],
    "max": 16
+  },
+  {
+   "id": "b3d04de3a0",
+   "text": "Both sing the chant now. Move the second voice down three notes.",
+   "at": [
+    "studios/voices-organum:12 shifting(ask)"
+   ]
   },
   {
    "id": "b3d0507bc5",
@@ -31889,6 +33507,14 @@
    ]
   },
   {
+   "id": "b62bf7d276",
+   "text": "One note that stays under a tune, from bagpipes to the iso of southern Albania",
+   "at": [
+    "studios/voices-drone:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "b63d1a4e4e",
    "text": "Kopanitsa",
    "at": [
@@ -31981,6 +33607,13 @@
    "text": "Retrograde",
    "at": [
     "libraries/transform-lanes:78 map:title"
+   ]
+  },
+  {
+   "id": "b68483916c",
+   "text": "One begins",
+   "at": [
+    "studios/voices-sardinia:16 listening(goal)"
    ]
   },
   {
@@ -32077,6 +33710,15 @@
    "at": [
     "libraries/euro-shapers:5 @module about"
    ]
+  },
+  {
+   "id": "b70a9b96c9",
+   "text": "Close harmony",
+   "at": [
+    "studios/voices-close:1 @title",
+    "studios/voices-close:22 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "b7152342a2",
@@ -32311,6 +33953,13 @@
    "max": 180
   },
   {
+   "id": "b87e2d3c37",
+   "text": "Change four places in what boche sings.",
+   "at": [
+    "studios/voices-sardinia:21 composing(ask)"
+   ]
+  },
+  {
    "id": "b88498ae5e",
    "text": "One note",
    "at": [
@@ -32434,6 +34083,13 @@
    ]
   },
   {
+   "id": "b94cade7e4",
+   "text": "Voices that keep one distance thicken a tune. When they leave it, there are two tunes.",
+   "at": [
+    "studios/voices-organum:18 taking(recap)"
+   ]
+  },
+  {
    "id": "b94db32620",
    "text": "Free reeds blown from a keyboard.",
    "at": [
@@ -32463,6 +34119,14 @@
    "at": [
     "panels/interval:5 let title"
    ]
+  },
+  {
+   "id": "b9622a662d",
+   "text": "Leader and group",
+   "at": [
+    "theory/leader-and-group:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "b9622fa603",
@@ -32531,6 +34195,13 @@
    "max": 180
   },
   {
+   "id": "b9af715c8c",
+   "text": "Choose the table song, from the east of the country.",
+   "at": [
+    "studios/voices-georgia:19 choosing(ask)"
+   ]
+  },
+  {
    "id": "b9bafbcd5c",
    "text": "Two perfect intervals come in a row. Change one note to break them.",
    "at": [
@@ -32542,6 +34213,13 @@
    "text": "AN ECHO THROUGH A DARKENING LOOP",
    "at": [
     "effects/patch-tape-delay:7 design.dsp about="
+   ]
+  },
+  {
+   "id": "b9bbbb8a7a",
+   "text": "Singers do this all the time. They know a pattern under the song that nobody needs to sing.",
+   "at": [
+    "studios/voices-central-africa:17 composing(recap)"
    ]
   },
   {
@@ -32612,6 +34290,13 @@
    "text": "A recorded synthesiser crystal: a soft ping with a halo.",
    "at": [
     "presets/mallets:352 map:about"
+   ]
+  },
+  {
+   "id": "ba3eeeafb6",
+   "text": "Hear only the two upper voices, and find the 2.",
+   "at": [
+    "studios/voices-georgia:17 leaving_only(ask)"
    ]
   },
   {
@@ -32802,6 +34487,14 @@
    ]
   },
   {
+   "id": "bb64cebb2d",
+   "text": "Three voices from Georgia: chords of a fourth with a second on top, and an end on one note.",
+   "at": [
+    "theory/three-voices:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "bb651ded27",
    "text": "Springy notes that leap about.",
    "at": [
@@ -32948,6 +34641,13 @@
    ]
   },
   {
+   "id": "bc1eab00a0",
+   "text": "C, F and G at once: a fourth, a fifth, and a second between the two upper voices. It is called the Georgian triad.",
+   "at": [
+    "studios/voices-georgia:16 writing(recap)"
+   ]
+  },
+  {
    "id": "bc2b128094",
    "text": "Bridged-T sub kick with pitch drop & click.",
    "at": [
@@ -33010,6 +34710,13 @@
    "text": "WEST 218 KEYS",
    "at": [
     "libraries/west200:242 @module"
+   ]
+  },
+  {
+   "id": "bc9f08d657",
+   "text": "The tune nobody sings",
+   "at": [
+    "studios/voices-central-africa:16 listening(goal)"
    ]
   },
   {
@@ -33158,6 +34865,13 @@
    ]
   },
   {
+   "id": "bd61a9ec2e",
+   "text": "You wrote note against note. In Latin that is punctus contra punctum, and counterpoint has its name from it.",
+   "at": [
+    "studios/voices-against:15 opposing(recap)"
+   ]
+  },
+  {
    "id": "bd65de95e6",
    "text": "DIODE FILTER",
    "at": [
@@ -33207,6 +34921,13 @@
    ]
   },
   {
+   "id": "be02f9556f",
+   "text": "Now every line of the song sounds at once, and each singer is somewhere else in it.",
+   "at": [
+    "studios/voices-round:18 entering(recap)"
+   ]
+  },
+  {
    "id": "be13ffcaa7",
    "text": "Pentatonic",
    "at": [
@@ -33241,6 +34962,14 @@
    "at": [
     "courses/drums:97 phase(title)"
    ]
+  },
+  {
+   "id": "be5a0ef084",
+   "text": "Kotekan empat",
+   "at": [
+    "theory/kotekan-empat:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "be8091275f",
@@ -33290,6 +35019,16 @@
    "at": [
     "lessons/cube:45 say"
    ]
+  },
+  {
+   "id": "beb9d0ccfb",
+   "text": "One tune in two octaves",
+   "at": [
+    "studios/voices-octaves:1 @title",
+    "studios/voices-octaves:9 map:title",
+    "theory/two-octaves:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "bec5649724",
@@ -33486,6 +35225,14 @@
    ]
   },
   {
+   "id": "bfdc727a84",
+   "text": "Note against note: when one voice goes up, the other goes down.",
+   "at": [
+    "theory/against-each-other:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "bfe4a0987e",
    "text": "Ensemble depth",
    "at": [
@@ -33508,6 +35255,14 @@
    "at": [
     "libraries/hundred:138 @module"
    ]
+  },
+  {
+   "id": "bffb0d9463",
+   "text": "Kotekan that turns",
+   "at": [
+    "theory/kotekan-turning:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "c0052b5f27",
@@ -33537,6 +35292,15 @@
    "at": [
     "libraries/euro-sound:56 @module about"
    ]
+  },
+  {
+   "id": "c02cf59f4d",
+   "text": "Organum",
+   "at": [
+    "studios/voices-organum:1 @title",
+    "studios/voices-organum:9 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "c05802e220",
@@ -33763,6 +35527,13 @@
    "max": 40
   },
   {
+   "id": "c15d8909d7",
+   "text": "A beat too late",
+   "at": [
+    "studios/voices-round:17 entering(goal)"
+   ]
+  },
+  {
    "id": "c1621afe9f",
    "text": "Cupped hands tone",
    "at": [
@@ -33790,6 +35561,13 @@
    "text": "Open Notes for Drums. In the kick row, press steps 1, 9 and 11: beat 1, beat 3 and just after it.",
    "at": [
     "tutorials/rock:25 map:ask"
+   ]
+  },
+  {
+   "id": "c18efbe27c",
+   "text": "Tap the notes of Frère Jacques with the first voice.",
+   "at": [
+    "studios/voices-round:15 singing(ask)"
    ]
   },
   {
@@ -33884,6 +35662,14 @@
    "at": [
     "lessons/one:30 step(title)"
    ]
+  },
+  {
+   "id": "c2679e1914",
+   "text": "Cantu a tenore, from Barbagia: one voice with the words, and three with a chord",
+   "at": [
+    "studios/voices-sardinia:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "c26d74df88",
@@ -34001,6 +35787,13 @@
    ]
   },
   {
+   "id": "c2f20fbf72",
+   "text": "The tune is the same, and yet D is no longer home. The ear takes its bearings from the note that stays.",
+   "at": [
+    "studios/voices-drone:14 shifting(recap)"
+   ]
+  },
+  {
    "id": "c2f90c5028",
    "text": "Wide detuned saw stack.",
    "at": [
@@ -34015,11 +35808,27 @@
    ]
   },
   {
+   "id": "c3031cbcfb",
+   "text": "Nyog cag: two players take every other note of one line.",
+   "at": [
+    "theory/nyog-cag:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "c310ef1cd8",
    "text": "The paddle, soft foam to hard: how long it stays on the pipe",
    "at": [
     "instruments/slap-tube:7 knob(tip)"
    ]
+  },
+  {
+   "id": "c3183c6a9b",
+   "text": "Two pipers, one tune",
+   "at": [
+    "theory/two-pipers:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "c319392299",
@@ -34423,6 +36232,13 @@
    ]
   },
   {
+   "id": "c54859aa22",
+   "text": "How it ends",
+   "at": [
+    "studios/voices-georgia:18 listening(goal)"
+   ]
+  },
+  {
    "id": "c567f74894",
    "text": "The 911 envelope generator: up over T1 when triggered, down over T2 to the sustain level E SUS while the trigger is",
    "at": [
@@ -34476,6 +36292,13 @@
    "text": "Genre & Chords",
    "at": [
     "libraries/pro-compose:10 map:title"
+   ]
+  },
+  {
+   "id": "c5b4348c77",
+   "text": "Wait, then follow",
+   "at": [
+    "studios/voices-organum:16 writing(goal)"
    ]
   },
   {
@@ -34818,6 +36641,13 @@
    ]
   },
   {
+   "id": "c7ccfe99a7",
+   "text": "Now bring it closer: one note higher than the fourth.",
+   "at": [
+    "studios/voices-organum:14 shifting(ask)"
+   ]
+  },
+  {
    "id": "c7d380b7d8",
    "text": "Jacks: IN 1 to IN 4; BUS A, BUS B, MIX. Knobs: LEVEL 1 to 4, BUS 1 to 4, MASTER.",
    "at": [
@@ -34927,6 +36757,14 @@
    ]
   },
   {
+   "id": "c8323e88f4",
+   "text": "Kotekan that turns: the fast line changes its way when the slow tune does.",
+   "at": [
+    "theory/kotekan-turning:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "c84fe8b1ac",
    "text": "An analog cube five voices wide, a deep ensemble into a long shimmer.",
    "at": [
@@ -34974,6 +36812,13 @@
    "text": "An oscillator in its low range, as the 901 and 921 were switched to sweep a filter or wobble a pitch: RATE cycles a",
    "at": [
     "libraries/cabinet:137 @module about"
+   ]
+  },
+  {
+   "id": "c8933ef326",
+   "text": "The lead has the tune",
+   "at": [
+    "studios/voices-close:24 singing(goal)"
    ]
   },
   {
@@ -35211,6 +37056,13 @@
    ]
   },
   {
+   "id": "c9b0b1bb75",
+   "text": "The bass gives the chord its ground. The tenor is high and light, and keeps close to the lead.",
+   "at": [
+    "studios/voices-close:25 leaving_only(recap)"
+   ]
+  },
+  {
    "id": "c9bd3d0f2a",
    "text": "Four even-spaced rhythms over one another, loosened by hand.",
    "at": [
@@ -35347,6 +37199,13 @@
    ]
   },
   {
+   "id": "ca92baf421",
+   "text": "Hold the pad down with the singers.",
+   "at": [
+    "studios/voices-drone:16 holding(ask)"
+   ]
+  },
+  {
    "id": "ca973493b0",
    "text": "How long the strings ring",
    "at": [
@@ -35359,6 +37218,13 @@
    "text": "strength on the song's beat. TRIG plays it by hand in place of the steps.",
    "at": [
     "libraries/euro-voices:186 @module about"
+   ]
+  },
+  {
+   "id": "ca9ef199a1",
+   "text": "The long notes no longer meet. A round fits only at the distances it was made for.",
+   "at": [
+    "studios/voices-round:17 entering(recap)"
    ]
   },
   {
@@ -35559,6 +37425,13 @@
    ]
   },
   {
+   "id": "cbe4fb0a4e",
+   "text": "His note is now lower than any key of a piano, and vibrates seven times for each four of the bass. Singers say that the chord rings.",
+   "at": [
+    "studios/voices-close:27 tuning_to(recap)"
+   ]
+  },
+  {
    "id": "cbe655d940",
    "text": "I V vi IV",
    "at": [
@@ -35577,6 +37450,13 @@
    "text": "The 914 fixed filter bank: a low pass at 125 Hz, ten band passes half an octave apart from 175 Hz to 4 kHz, a high",
    "at": [
     "libraries/cabinet-filters:122 @module about"
+   ]
+  },
+  {
+   "id": "cbfed137e8",
+   "text": "Not so close",
+   "at": [
+    "studios/voices-bulgaria:14 shifting(goal)"
    ]
   },
   {
@@ -35607,6 +37487,16 @@
    "at": [
     "studios/rhythm-iqa:14 placing(recap)"
    ]
+  },
+  {
+   "id": "cc32521571",
+   "text": "Call and answer",
+   "at": [
+    "studios/voices-answer:1 @title",
+    "studios/voices-answer:9 map:title",
+    "theory/call-and-answer:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "cc3c94d996",
@@ -35817,6 +37707,13 @@
    ]
   },
   {
+   "id": "cd3227eae8",
+   "text": "Go to the second, stay, and come home to one note. The rest is sweeter for it.",
+   "at": [
+    "studios/voices-bulgaria:16 composing(recap)"
+   ]
+  },
+  {
    "id": "cd3c2ea980",
    "text": "Recorded electronic drums.",
    "at": [
@@ -35859,6 +37756,13 @@
    "text": "The main ruler counts 16 steps per block. Three blocks fit four bars of 3/4 in Notes.",
    "at": [
     "tutorials/minuet:88 map:recap"
+   ]
+  },
+  {
+   "id": "cd9706c8a8",
+   "text": "Hold the iso",
+   "at": [
+    "studios/voices-drone:16 holding(goal)"
    ]
   },
   {
@@ -35979,6 +37883,13 @@
    "max": 104
   },
   {
+   "id": "ce2b9035eb",
+   "text": "All parts move in one rhythm, so the words stay clear. The older, louder style is mbube, the lion.",
+   "at": [
+    "studios/voices-answer:14 singing(recap)"
+   ]
+  },
+  {
    "id": "ce36853c1b",
    "text": "Walnut Harp",
    "at": [
@@ -36079,6 +37990,13 @@
    ]
   },
   {
+   "id": "cec0ee7780",
+   "text": "c4@4 d4@4 e4@8 | f4@8 e4@8 | d4@8 c4@8 | f4@16 | f4@8 e4@8 | d4@8 c4@8 | bb3@16 | c4@16",
+   "at": [
+    "theory/three-voices:14 map:text"
+   ]
+  },
+  {
    "id": "cece694c74",
    "text": "Long strings, a big body and the finger's wide soft pluck.",
    "at": [
@@ -36105,6 +38023,13 @@
    "text": "Recorded drums with a twelve-bit sampler's grain.",
    "at": [
     "presets/electronic:154 map:about"
+   ]
+  },
+  {
+   "id": "cef2a68391",
+   "text": "Move the low voice one note higher.",
+   "at": [
+    "studios/voices-octaves:13 shifting(ask)"
    ]
   },
   {
@@ -36390,6 +38315,14 @@
    ]
   },
   {
+   "id": "d028d2e5b8",
+   "text": "Close voices over a drone, as in the highlands of New Guinea.",
+   "at": [
+    "theory/highland-seconds:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "d03b28114e",
    "text": "Let an envelope open it",
    "at": [
@@ -36555,10 +38488,24 @@
    ]
   },
   {
+   "id": "d12e803c8a",
+   "text": "Your upper voice",
+   "at": [
+    "studios/voices-georgia:21 composing(goal)"
+   ]
+  },
+  {
    "id": "d13ba9378f",
    "text": "6-op metallic tube, long bell tail.",
    "at": [
     "presets/recipes:141 map:about"
+   ]
+  },
+  {
+   "id": "d145bf0c5d",
+   "text": "Two voices over one note",
+   "at": [
+    "studios/voices-drone:15 choosing(goal)"
    ]
   },
   {
@@ -36632,6 +38579,13 @@
    "text": "TIMBRE how far, SYMMETRY which way it leans, ORDER folding the fold again. Jacks in: PITCH (both, octaves), FM CV,",
    "at": [
     "libraries/west200:129 @module about"
+   ]
+  },
+  {
+   "id": "d1ab67f0c6",
+   "text": "Add your organum to your song.",
+   "at": [
+    "studios/voices-organum:18 taking(ask)"
    ]
   },
   {
@@ -36736,6 +38690,13 @@
     "racks/orrery-oracle:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "d21a4c7a22",
+   "text": "This beating is wanted. It is called ombak, a wave, and each gamelan is tuned to its own.",
+   "at": [
+    "studios/voices-kotekan:24 tuning_to(recap)"
+   ]
   },
   {
    "id": "d21ace1e53",
@@ -36956,6 +38917,13 @@
    ]
   },
   {
+   "id": "d354a9c55e",
+   "text": "Each change is heard four times, over four other lines. Keep to C, E and G and it always fits.",
+   "at": [
+    "studios/voices-round:20 composing(recap)"
+   ]
+  },
+  {
    "id": "d3553cfdc3",
    "text": "A chaotic map run fast: rough wind.",
    "at": [
@@ -37070,6 +39038,14 @@
    "at": [
     "studios/east-coast:21 knobrange(label)"
    ]
+  },
+  {
+   "id": "d42354682b",
+   "text": "Four lines in a circle: each singer repeats a short line, and together they make one that nobody sings.",
+   "at": [
+    "theory/four-lines:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "d4298f72e1",
@@ -37370,6 +39346,13 @@
    ]
   },
   {
+   "id": "d58b1e3f75",
+   "text": "Press the pad when the leader stops, at the start of bar 2.",
+   "at": [
+    "studios/voices-answer:11 entering(ask)"
+   ]
+  },
+  {
    "id": "d58b84077b",
    "text": "Env mod",
    "at": [
@@ -37418,6 +39401,13 @@
     "effects/patch-spectral-morph:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "d5ca9013a6",
+   "text": "Rest and pull",
+   "at": [
+    "studios/voices-drone:13 listening(goal)"
+   ]
   },
   {
    "id": "d5cc34b028",
@@ -37623,6 +39613,13 @@
    ]
   },
   {
+   "id": "d7316df4b9",
+   "text": "Later singers in Paris and elsewhere made the second voice freer still, until it was a tune of its own.",
+   "at": [
+    "studios/voices-organum:17 composing(recap)"
+   ]
+  },
+  {
    "id": "d73bb2d2cf",
    "text": "IV steps away. V pulls hard back to I. Folk, blues and rock and roll are built on these three.",
    "at": [
@@ -37663,6 +39660,13 @@
    "text": "SUSTAIN",
    "at": [
     "libraries/euro-tools:493 pot(label)"
+   ]
+  },
+  {
+   "id": "d7714b87d6",
+   "text": "Now choose Kotekan empat.",
+   "at": [
+    "studios/voices-kotekan:23 choosing(ask)"
    ]
   },
   {
@@ -37758,6 +39762,13 @@
     "clip-mangles/18-reflect:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "d7df93df5b",
+   "text": "Be boche",
+   "at": [
+    "studios/voices-sardinia:21 composing(goal)"
+   ]
   },
   {
    "id": "d7f227e63e",
@@ -37956,6 +39967,13 @@
    "max": 14
   },
   {
+   "id": "d8bac285c0",
+   "text": "One note stays",
+   "at": [
+    "studios/voices-drone:11 holding(goal)"
+   ]
+  },
+  {
    "id": "d8c425a323",
    "text": "Your own form",
    "at": [
@@ -37974,6 +39992,13 @@
    "text": "Backbeat and eighth-note bass at 120.",
    "at": [
     "presets/grooves:165 map:about"
+   ]
+  },
+  {
+   "id": "d8e4068547",
+   "text": "A call, and an answer that is the same for everyone. Work songs, church songs and football songs do this.",
+   "at": [
+    "studios/voices-answer:11 entering(recap)"
    ]
   },
   {
@@ -38017,6 +40042,13 @@
    "max": 40
   },
   {
+   "id": "d919229809",
+   "text": "Add the bass and the tenor to the lead.",
+   "at": [
+    "studios/voices-close:25 leaving_only(ask)"
+   ]
+  },
+  {
    "id": "d91fd6deae",
    "text": "Two more oscillators",
    "at": [
@@ -38028,6 +40060,13 @@
    "text": "OSCILLATOR",
    "at": [
     "libraries/east:11 @module"
+   ]
+  },
+  {
+   "id": "d93d6d2b1c",
+   "text": "Beside the chant",
+   "at": [
+    "studios/voices-organum:11 singing(goal)"
    ]
   },
   {
@@ -38049,6 +40088,13 @@
    "text": "A PULSE INSIDE A NOTE",
    "at": [
     "lessons/tremolo:5 lesson(title)"
+   ]
+  },
+  {
+   "id": "d97998eee3",
+   "text": "Fill the holes",
+   "at": [
+    "studios/voices-kotekan:22 writing(goal)"
    ]
   },
   {
@@ -38444,6 +40490,13 @@
    ]
   },
   {
+   "id": "dbcc7baaca",
+   "text": "Now they are 7 apart, and you hear two people. No other distance melts as an octave does.",
+   "at": [
+    "studios/voices-octaves:13 shifting(recap)"
+   ]
+  },
+  {
    "id": "dbd08a7512",
    "text": "A bass amplifier and its big speaker.",
    "at": [
@@ -38655,6 +40708,13 @@
    ]
   },
   {
+   "id": "dc9b48f91e",
+   "text": "Change it in three places. Listen for where it blends and where it bites.",
+   "at": [
+    "studios/voices-organum:17 composing(ask)"
+   ]
+  },
+  {
    "id": "dc9e4ba168",
    "text": "Soft horns across a valley, breath first and vibrato last.",
    "at": [
@@ -38675,6 +40735,13 @@
    "text": "Press the button below. Drag across four squares for each note. Start on steps 1, 5 and 9, just like the harpsichord.",
    "at": [
     "tutorials/minuet:76 map:ask"
+   ]
+  },
+  {
+   "id": "dca8d8b54b",
+   "text": "Take the tempo over 120.",
+   "at": [
+    "studios/voices-kotekan:20 hurrying(ask)"
    ]
   },
   {
@@ -38749,6 +40816,14 @@
    "at": [
     "presets/guitar:446 plucked(about)"
    ]
+  },
+  {
+   "id": "dd23f24256",
+   "text": "Four lines in a circle",
+   "at": [
+    "theory/four-lines:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "dd29d952d3",
@@ -38875,6 +40950,13 @@
    "max": 12
   },
   {
+   "id": "ddc0191bd2",
+   "text": "Among the Tosks the iso never stops: the group takes breath at different times. Among the Labs it may follow the words.",
+   "at": [
+    "studios/voices-drone:16 holding(recap)"
+   ]
+  },
+  {
    "id": "ddc9d07dd5",
    "text": "THE LOUDEST PARTIALS, BY ROBOT, CLIMBING FOREVER",
    "at": [
@@ -38938,6 +41020,13 @@
    "text": "Harmonics added one by one, each fading in at its own time.",
    "at": [
     "presets/synth:437 map:about"
+   ]
+  },
+  {
+   "id": "de3bcb73ba",
+   "text": "Let the group come in one beat sooner.",
+   "at": [
+    "studios/voices-answer:12 entering(ask)"
    ]
   },
   {
@@ -39053,6 +41142,13 @@
    ]
   },
   {
+   "id": "ded1fbda54",
+   "text": "The chord is thin without its fifth. Each of the four is one man, so each is missed.",
+   "at": [
+    "studios/voices-sardinia:20 leaving_only(recap)"
+   ]
+  },
+  {
    "id": "ded2a95c7e",
    "text": "Long waits, many returns and very little treble left.",
    "at": [
@@ -39126,6 +41222,13 @@
    ]
   },
   {
+   "id": "df1a26fe50",
+   "text": "Tap the notes of the lead, the second voice from the top.",
+   "at": [
+    "studios/voices-close:24 singing(ask)"
+   ]
+  },
+  {
    "id": "df1b19c318",
    "text": "LIVE SCOPE",
    "at": [
@@ -39181,6 +41284,13 @@
    "text": "EURO FOUR FADES",
    "at": [
     "libraries/euro-sound:366 @module"
+   ]
+  },
+  {
+   "id": "df7a3aa7e4",
+   "text": "Add your round to your song.",
+   "at": [
+    "studios/voices-round:21 taking(ask)"
    ]
   },
   {
@@ -39459,6 +41569,14 @@
    ]
   },
   {
+   "id": "e0f3e59134",
+   "text": "Three voices from Georgia",
+   "at": [
+    "theory/three-voices:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "e11a096f6c",
    "text": "A rosined wheel, and the trompette rattling in time.",
    "at": [
@@ -39546,6 +41664,15 @@
    ]
   },
   {
+   "id": "e177e0f7c3",
+   "text": "Four men in Sardinia",
+   "at": [
+    "studios/voices-sardinia:1 @title",
+    "studios/voices-sardinia:14 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "e17af7556d",
    "text": "play_on: an operator, \"A\" to \"D\", or an LFO, \"LFO 1\" to \"LFO 4\"",
    "at": [
@@ -39625,6 +41752,13 @@
     "libraries/cube:132 fail",
     "libraries/cube:135 fail",
     "libraries/cube:138 fail"
+   ]
+  },
+  {
+   "id": "e232692a9c",
+   "text": "Everyone at the table can do this, and does. The two soloists are free because the bass is not.",
+   "at": [
+    "studios/voices-georgia:20 holding(recap)"
    ]
   },
   {
@@ -39873,6 +42007,13 @@
    ]
   },
   {
+   "id": "e3ab71aba0",
+   "text": "Hear only the first voice and the third.",
+   "at": [
+    "studios/voices-round:19 leaving_only(ask)"
+   ]
+  },
+  {
    "id": "e3ae591a18",
    "text": "WEST 208 PULSER",
    "at": [
@@ -39976,7 +42117,8 @@
    "id": "e41df9fa48",
    "text": "Take it with you",
    "at": [
-    "libraries/beat:55 map:goal"
+    "libraries/beat:55 map:goal",
+    "libraries/voicing:64 map:goal"
    ]
   },
   {
@@ -40354,6 +42496,13 @@
    "max": 40
   },
   {
+   "id": "e62a2b9abd",
+   "text": "Make it shimmer",
+   "at": [
+    "studios/voices-kotekan:24 tuning_to(goal)"
+   ]
+  },
+  {
    "id": "e62dbd0bb5",
    "text": "Write I, IV, ii, V, I. Hold a shared pitch when the chords change.",
    "at": [
@@ -40401,6 +42550,13 @@
    "text": "Four sines and a room. Move your head.",
    "at": [
     "presets/drones:71 map:about"
+   ]
+  },
+  {
+   "id": "e65bd0c625",
+   "text": "Add your four voices to your song.",
+   "at": [
+    "studios/voices-sardinia:22 taking(ask)"
    ]
   },
   {
@@ -40578,6 +42734,13 @@
     "effects/amp-tremolo:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "e7281f37d0",
+   "text": "Without contra",
+   "at": [
+    "studios/voices-sardinia:20 leaving_only(goal)"
+   ]
   },
   {
    "id": "e731c5a4eb",
@@ -40902,6 +43065,13 @@
    "max": 180
   },
   {
+   "id": "e951c710d8",
+   "text": "Hold the low note",
+   "at": [
+    "studios/voices-bulgaria:11 holding(goal)"
+   ]
+  },
+  {
    "id": "e96184c038",
    "text": "Diamond iris",
    "at": [
@@ -41016,6 +43186,13 @@
    "text": "People shouting into a bell, and only the bell is heard.",
    "at": [
     "presets/wild:248 sound(about)"
+   ]
+  },
+  {
+   "id": "e9fae58387",
+   "text": "One tune became four parts. The oldest English round we have, Sumer is icumen in, is from the thirteenth century.",
+   "at": [
+    "studios/voices-round:21 taking(recap)"
    ]
   },
   {
@@ -41152,6 +43329,13 @@
    ]
   },
   {
+   "id": "eab2e58d15",
+   "text": "Your ear made a tune out of four people. It jumps from voice to voice, and no one sings it alone.",
+   "at": [
+    "studios/voices-central-africa:16 listening(recap)"
+   ]
+  },
+  {
    "id": "eab4a2746c",
    "text": "Press One later twice, so the round starts at the bell's second stroke.",
    "at": [
@@ -41165,6 +43349,14 @@
     "loss/film:46 map:tip"
    ],
    "max": 80
+  },
+  {
+   "id": "eab59b03b1",
+   "text": "A second apart: one voice moves close above a held note, as in songs of the Shopi.",
+   "at": [
+    "theory/a-second-apart:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "eace288300",
@@ -41320,6 +43512,13 @@
    ]
   },
   {
+   "id": "eb8c8aa4d2",
+   "text": "One chord. Lower the baritone until the beating stops.",
+   "at": [
+    "studios/voices-close:27 tuning_to(ask)"
+   ]
+  },
+  {
    "id": "eb96075402",
    "text": "Fold the negative half upward. Compare the pitch with Half Sine.",
    "at": [
@@ -41435,6 +43634,13 @@
    "text": "CABINET 55 DUET: ",
    "at": [
     "racks/cabinet-55-duet:48 say"
+   ]
+  },
+  {
+   "id": "ec45fe50e5",
+   "text": "8 and 5 lie still on a drone. 7 and 2 want to go on. A tune over a drone goes from one to the other and back.",
+   "at": [
+    "studios/voices-drone:13 listening(recap)"
    ]
   },
   {
@@ -41566,6 +43772,13 @@
    "text": "The 904C sets both cutoffs from one knob: FREQUENCY the middle of the band, WIDTH how far each edge sits from it.",
    "at": [
     "studios/cabinet:74 step(recap)"
+   ]
+  },
+  {
+   "id": "ed3c6e186d",
+   "text": "Start together",
+   "at": [
+    "studios/voices-organum:15 choosing(goal)"
    ]
   },
   {
@@ -42062,6 +44275,13 @@
    ]
   },
   {
+   "id": "efd4b1c218",
+   "text": "Sangsih has lost every E. Put one wherever polos rests.",
+   "at": [
+    "studios/voices-kotekan:22 writing(ask)"
+   ]
+  },
+  {
    "id": "efdce2f2e9",
    "text": "Drag the LEAD reverb up a little, until it sounds like a room and not a cave.",
    "at": [
@@ -42245,6 +44465,13 @@
    "max": 180
   },
   {
+   "id": "f0c6b3e7a7",
+   "text": "At a second the two voices shake against each other about fifty times a second. That is too fast to count, and you hear it as roughness.",
+   "at": [
+    "studios/voices-bulgaria:12 listening(recap)"
+   ]
+  },
+  {
    "id": "f0cb01bba8",
    "text": "The bass starts on A. Hear G7 lead to A minor seventh instead of C major.",
    "at": [
@@ -42264,6 +44491,14 @@
    "at": [
     "studios/dub-cartridge:75 sdk_step(hint)"
    ]
+  },
+  {
+   "id": "f0d1c83664",
+   "text": "Three voices from the Caucasus, and a chord of a fourth and a fifth",
+   "at": [
+    "studios/voices-georgia:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "f0e3a63d57",
@@ -42565,6 +44800,13 @@
     "wipes/24-wave:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "f2b68d0f7c",
+   "text": "Now the answer starts over the end of the call, and there is no gap. Much African singing overlaps like this.",
+   "at": [
+    "studios/voices-answer:12 entering(recap)"
+   ]
   },
   {
    "id": "f2ba51e830",
@@ -42942,6 +45184,13 @@
    ]
   },
   {
+   "id": "f4d43b4669",
+   "text": "Over a drone you cannot get lost. Any note has its place, near home or far from it.",
+   "at": [
+    "studios/voices-drone:17 composing(recap)"
+   ]
+  },
+  {
    "id": "f4d81ce4b7",
    "text": "Four rows of eight switches, a gate from each.",
    "at": [
@@ -43048,6 +45297,14 @@
    ]
   },
   {
+   "id": "f57eae0697",
+   "text": "Frère Jacques",
+   "at": [
+    "theory/brother-john:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "f580bc68b7",
    "text": "Playback changes pitch and timing. Lower Copy ips to 1.88 for faster loss of detail.",
    "at": [
@@ -43111,7 +45368,8 @@
    "id": "f5e69b5b0c",
    "text": "A fifth",
    "at": [
-    "lessons/one:34 step(title)"
+    "lessons/one:34 step(title)",
+    "studios/voices-organum:13 shifting(goal)"
    ]
   },
   {
@@ -43628,6 +45886,13 @@
    ]
   },
   {
+   "id": "f98b7c3c3e",
+   "text": "The note that is left",
+   "at": [
+    "studios/voices-close:26 leaving_only(goal)"
+   ]
+  },
+  {
    "id": "f9ae58aa35",
    "text": "Strike",
    "at": [
@@ -43792,6 +46057,13 @@
    "max": 40
   },
   {
+   "id": "fa7ac9f3f9",
+   "text": "Why it fits",
+   "at": [
+    "studios/voices-round:19 leaving_only(goal)"
+   ]
+  },
+  {
    "id": "fa7ef54915",
    "text": "go. SMOOTH takes the steps out.",
    "at": [
@@ -43935,6 +46207,13 @@
     "theory/son-clave-2-3:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "fb41de48f6",
+   "text": "Add your call and its answer to your song.",
+   "at": [
+    "studios/voices-answer:18 taking(ask)"
+   ]
   },
   {
    "id": "fb49827a93",
@@ -44116,6 +46395,13 @@
    ]
   },
   {
+   "id": "fc5509d065",
+   "text": "In bar 4 the middle voice sings E. Put it on F.",
+   "at": [
+    "studios/voices-georgia:16 writing(ask)"
+   ]
+  },
+  {
    "id": "fc5bd2a08f",
    "text": "Recorded pan pipes, breath first and then the note.",
    "at": [
@@ -44134,6 +46420,13 @@
    "text": "Knobs: SCALE 1A, SCALE 1B, OFFSET 1, RISE 1, FALL 1, and the same for 2.",
    "at": [
     "libraries/west200-control:293 @module about"
+   ]
+  },
+  {
+   "id": "fc97fdfaf1",
+   "text": "One note stands still and the other walks away from it. Two voices no longer do the same thing.",
+   "at": [
+    "studios/voices-organum:16 writing(recap)"
    ]
   },
   {
@@ -44240,6 +46533,13 @@
     "pictures/lava:78 design.control label="
    ],
    "max": 16
+  },
+  {
+   "id": "fd28d071e2",
+   "text": "The leader may change the call each time round. The answer holds the song together.",
+   "at": [
+    "studios/voices-answer:17 composing(recap)"
+   ]
   },
   {
    "id": "fd292fbc1d",

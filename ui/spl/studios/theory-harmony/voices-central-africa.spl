@@ -1,0 +1,20 @@
+# @title Voices in a circle
+# @icon stairs
+# @order 26
+# @about Short lines with holes in them, from the forests of Central Africa, that make one music together
+use "room"
+use "voicing"
+
+let room = {
+  title: "Voices in a circle", surface: "voices",
+  lesson: [
+    in_rounds(with_voices(from_piece(singing("A pipe with one note", "Blow the pipe between the notes of the voice.", "WHISTLE", 10, "BaBenzélé singers do both parts alone: voice, pipe, voice, pipe. The pipe is a papaya stem, and this is hindewhu."), "harmony/central-africa/voice-and-whistle"), ["VOICE"]), 32),
+    in_rounds(from_piece(leaving_only("Half of it", "Hear only the voice.", ["VOICE"], "Alone it is full of holes. The tune you heard was made of both."), "harmony/central-africa/voice-and-whistle"), 32),
+    in_rounds(from_piece(choosing("More people", "Choose the four lines.", ["harmony/central-africa/voice-and-whistle", "harmony/central-africa/four-lines"], "harmony/central-africa/four-lines", "This is our own small piece in the manner of the Aka, the Baka and the Mbuti, who sing in many parts, men and women and children."), "harmony/central-africa/voice-and-whistle"), 24),
+    in_rounds(with_voices(from_piece(leaving_only("One after another", "Only the lowest line sings. Bring in the other three.", ["YODEL", "SECOND", "THIRD", "GROUND"], "Each line is short and comes round again. Nobody waits for the start: a singer finds a gap and joins."), "harmony/central-africa/four-lines"), ["GROUND"]), 24),
+    in_rounds(with_voices(from_piece(singing("Take a line", "Tap the notes of the second line, and keep it while the others go on.", "SECOND", 10, "You kept your own line among three others. That is the hard part, and children there learn it by joining in."), "harmony/central-africa/four-lines"), ["YODEL", "THIRD", "GROUND"]), 24),
+    in_rounds(from_piece(listening("The tune nobody sings", "Follow the highest note at each moment, whoever sings it.", 14, "Your ear made a tune out of four people. It jumps from voice to voice, and no one sings it alone."), "harmony/central-africa/four-lines"), 24),
+    in_rounds(in_places(on_notes(from_piece(composing("Vary it", "Change four places in the yodelled line.", ["YODEL"], 4, "Singers do this all the time. They know a pattern under the song that nobody needs to sing."), "harmony/central-africa/four-lines"), [0, 2, 4, 7, 9]), 2), 24),
+    taking("Add your circle of voices to your song.", "Short lines, set apart so that each fills another's holes. It works with drums and with synths too.")
+  ]
+}

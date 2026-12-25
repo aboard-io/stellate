@@ -1,0 +1,24 @@
+# @title Close voices over a drone
+# @about Close voices over a drone, as in the highlands of New Guinea.
+
+let example = {
+  name: "Close voices over a drone",
+  kind: "drone",
+  place: "The highlands of New Guinea",
+  region: "Oceania",
+  who: "The Moni, the Dani and the Yali are among those who sing in close seconds or over a drone",
+  bpm: 76,
+  parts: [
+    {name: "UPPER", sound: "Aah soprano, synth", text: "b4@8 a4@8 | b4@8 g4@8 | a4@4 b4@4 a4@8 | g4@16"},
+    {name: "CLOSE", sound: "Aah soprano, synth", text: "a4@8 g4@8 | a4@8 g4@8 | g4@4 a4@4 g4@8 | g4@16"},
+    {name: "DRONE", sound: "Aah choir, cube", text: "g3@64"},
+  ],
+  marks: [{at: 0, len: 48, says: "A second apart"}, {at: 48, len: 16, says: "Together on the drone"}],
+  use: "Two voices go side by side, a second apart, over a held note. People far from here came to the same sound by themselves.",
+  varies: "There are hundreds of peoples on this island, and many of them sing otherwise. These notes are our own outline of the sound, and not a song of any of them.",
+  sure: "own",
+  source: ["Wikipedia: Polyphony (Oceania)", "The notes: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/oceania/highland-seconds" thing=example play=true

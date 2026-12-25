@@ -1,0 +1,19 @@
+# @title Against each other
+# @icon flip
+# @order 23
+# @about When one voice goes up and the other goes down, the ear hears two
+use "room"
+use "voicing"
+
+let room = {
+  title: "Against each other", surface: "voices",
+  lesson: [
+    with_voices(from_piece(singing("The other way", "Tap the notes of the lower voice. It climbs while the upper one comes down.", "LOWER", 7, "The two went towards each other, met on one note and parted. That is contrary motion."), "harmony/europe/against-each-other"), ["UPPER"]),
+    from_piece(leaving_only("One alone", "Hear only the lower voice.", ["LOWER"], "It is a good tune by itself. In counterpoint, as it is taught in Europe, each voice should be."), "harmony/europe/against-each-other"),
+    with_distances(from_piece(listening("In and out", "Hear both, and watch the numbers shrink and grow.", 10, "From 8 to 1 and back to 8. The distance changes at every step, so the ear can follow each voice."), "harmony/europe/against-each-other"), "LOWER", "UPPER"),
+    from_piece(choosing("Side by side", "Now choose parallel organum. How many voices do you hear?", ["harmony/europe/against-each-other", "harmony/europe/parallel-organum"], "harmony/europe/parallel-organum", "They keep one distance, and most ears hear one thick tune. Neither way is better: one parts the voices and one joins them."), "harmony/europe/against-each-other"),
+    in_places(with_lines(from_piece(opposing("Make it answer", "The lower voice stands still. Give it five moves the other way: up where the upper one goes down.", "UPPER", "LOWER", 5, "d4@8 e4@8 g4@8 a4@8 g4@8 e4@8 g4@8 d4@8", "You wrote note against note. In Latin that is punctus contra punctum, and counterpoint has its name from it."), "harmony/europe/against-each-other"), {LOWER: "d4@8 d4@8 d4@8 d4@8 d4@8 d4@8 d4@8 d4@8"}), 8),
+    in_places(with_distances(composing("Both are yours", "Change four places, in either voice.", ["UPPER", "LOWER"], 4, "Mostly against each other, sometimes side by side: that is how two lines stay two and still belong together."), "LOWER", "UPPER"), 8),
+    taking("Add your two voices to your song.", "Up against down keeps voices apart. Try it with a bass and a melody.")
+  ]
+}

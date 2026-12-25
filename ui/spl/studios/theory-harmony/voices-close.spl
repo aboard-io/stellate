@@ -1,0 +1,31 @@
+# @title Close harmony
+# @icon chord
+# @order 31
+# @about Barbershop singing, from the United States: four voices, close together, tuned until the chord rings
+use "room"
+use "voicing"
+
+def quartet(id, name, tenor, lead, baritone, bass)
+  return {id: id, name: name, kind: "four voices", place: "United States", region: "North America", who: "Quartets and choruses. Young African-American men were among the first", bpm: 72,
+    parts: [{name: "TENOR", sound: "Aah soprano, synth", text: tenor}, {name: "LEAD", sound: "Aah soprano, synth", text: lead}, {name: "BARITONE", sound: "Aah soprano, synth", text: baritone}, {name: "BASS", sound: "Aah soprano, synth", text: bass}], marks: [],
+    use: "The lead has the tune, the tenor is above it, the bass is lowest and the baritone has the note that is left.", sure: "own", source: ["Wikipedia: Barbershop music", "The chords: our own"]}
+end
+
+def the_tag()
+  return quartet("harmony/mine/close-harmony", "Close harmony", "g4@8 g4@8 | f#4@8 f4@8 | e4@8 f4@8 | d4@8 g4@8", "e4@8 e4@8 | c4@8 d4@8 | c4@8 c4@8 | b3@8 c4@8", "c4@8 c#4@8 | a3@8 b3@8 | bb3@8 a3@8 | f3@8 e3@8", "c3@8 a2@8 | d3@8 g2@8 | g2@8 f2@8 | g2@8 c3@8")
+end
+def one_chord()
+  return quartet("harmony/mine/one-chord", "One chord", "g4@32", "e4@32", "bb3@32", "c3@32")
+end
+
+let room = {
+  title: "Close harmony", surface: "voices",
+  lesson: [
+    with_voices(from_piece(singing("The lead has the tune", "Tap the notes of the lead, the second voice from the top.", "LEAD", 8, "In a barbershop quartet the tune is inside the chord. The tenor sings above it."), the_tag()), ["TENOR", "BARITONE", "BASS"]),
+    with_voices(from_piece(leaving_only("The outside", "Add the bass and the tenor to the lead.", ["TENOR", "LEAD", "BASS"], "The bass gives the chord its ground. The tenor is high and light, and keeps close to the lead."), the_tag()), ["LEAD"]),
+    with_voices(from_piece(leaving_only("The note that is left", "Now bring in the baritone.", ["TENOR", "LEAD", "BARITONE", "BASS"], "The baritone sings whatever the chord still needs, above the lead or below it. His part makes little sense alone."), the_tag()), ["TENOR", "LEAD", "BASS"]),
+    with_cents(from_piece(tuning_to("Make it ring", "One chord. Lower the baritone until the beating stops.", "BARITONE", "BASS", [7, 4], -36, -26, "His note is now lower than any key of a piano, and vibrates seven times for each four of the bass. Singers say that the chord rings."), one_chord()), {TENOR: 2, LEAD: -14}),
+    on_notes(in_places(from_piece(composing("Your tenor", "Change three notes of the tenor.", ["TENOR"], 3, "The top voice colours the chord. Many barbershop songs hold the last note while the others move."), the_tag()), 8), [0, 2, 4, 5, 7, 9, 11]),
+    taking("Add your quartet to your song.", "Four close voices, one tune, and chords that lead into each other. Young Black men sang like this in the street long before there were clubs for it.")
+  ]
+}

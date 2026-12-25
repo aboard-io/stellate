@@ -1,0 +1,141 @@
+# VOICING, part of SPL's standard library: the steps of a lesson about voices (ui/spl/studios/theory-harmony/voices-*). An
+# example of the theory shelf goes round, a voice a line, and each step asks for one thing done to it. The surface "voices"
+# (ui/os/app/voices-room.js) measures it.
+#   use "room"
+#   use "voicing"
+#   let room = {title: "A DRONE", surface: "voices", lesson: [ from_piece(holding("One note stays", "Hold the pad.", "DRONE", 6, "..."), "harmony/europe/drone-and-tune") ]}
+# A voice is named as its part is (CHANT, BASS). Places are steps, sixteen a bar.
+
+# ---- what a step asks
+# listen for so many seconds, then press Next
+def listening(goal, ask, secs, recap)
+  return {set: {}, goal: goal, ask: ask, show: [], check: {listened: secs}, recap: recap}
+end
+# hear these voices and no others
+def leaving_only(goal, ask, voices, recap)
+  return {set: {}, goal: goal, ask: ask, show: [{do: "answers"}], check: {voices: voices}, recap: recap}
+end
+# sing a voice on the pad: N of its notes, begun in time
+def singing(goal, ask, voice, n, recap)
+  return {set: {}, goal: goal, ask: ask, show: [{do: "sings"}], check: {sung: {on: voice, n: n}}, recap: recap}
+end
+# hold the note of a voice for so many seconds
+def holding(goal, ask, voice, secs, recap)
+  return {set: {}, goal: goal, ask: ask, show: [{do: "sings"}], check: {held: {on: voice, secs: secs}}, recap: recap}
+end
+# say where voices come in. WHERE is a map of names and steps: {SECOND: 32}
+def entering(goal, ask, where, recap)
+  return {set: {}, goal: goal, ask: ask, enter: keys(where), show: [{do: "answers"}], check: {enters: where}, recap: recap}
+end
+# move a voice as a whole, so many notes of the scale up, or down with a number under 0
+def shifting(goal, ask, voice, by, recap)
+  return {set: {}, goal: goal, ask: ask, move: voice, show: [{do: "answers"}], check: {apart: {voice: voice, by: by}}, recap: recap}
+end
+# write a voice as TEXT has it, a place at a time
+def writing(goal, ask, voice, text, recap)
+  return {set: {}, goal: goal, ask: ask, edit: [voice], show: [{do: "answers"}], check: {wrote: {voice: voice, text: text}}, recap: recap}
+end
+# write B so that it moves against A, N times. ANSWER is one way to do it, for Show me
+def opposing(goal, ask, a, b, n, answer, recap)
+  return {set: {}, goal: goal, ask: ask, edit: [b], show: [{do: "answers"}], check: {mirrors: {a: a, b: b, n: n, text: answer}}, recap: recap}
+end
+# write B so that it stands a second from A in N places
+def rubbing(goal, ask, a, b, n, answer, recap)
+  return {set: {}, goal: goal, ask: ask, edit: [b], show: [{do: "answers"}], check: {rubs: {a: a, b: b, n: n, text: answer}}, recap: recap}
+end
+# tune VOICE against OTHER until it is between LO and HI cents. RATIO is how fast it vibrates for the other: [2, 1] is an octave above
+def tuning_to(goal, ask, voice, other, ratio, lo, hi, recap)
+  return {set: {}, goal: goal, ask: ask, tune: {voice: voice, with: other, ratio: ratio}, show: [{do: "answers"}], check: {cents: {voice: voice, lo: lo, hi: hi}}, recap: recap}
+end
+# change to another piece, out of AMONG (their names on the shelf)
+def choosing(goal, ask, among, piece, recap)
+  return {set: {}, goal: goal, ask: ask, pick: among, show: [{do: "answers"}], check: {piece: piece}, recap: recap}
+end
+# the tempo over so many beats a minute
+def hurrying(goal, ask, bpm, to, recap)
+  return {set: {}, goal: goal, ask: ask, speed: true, show: [{do: "bpm", value: to}, {do: "play", ms: 3000}], check: {bpm: ["above", bpm]}, recap: recap}
+end
+# your own: at least N places changed, in any of these voices
+def composing(goal, ask, voices, n, recap)
+  return {set: {}, goal: goal, ask: ask, edit: voices, show: [], check: {own: n}, recap: recap}
+end
+# the last step of every lesson: put what you made in your song
+def taking(ask, recap)
+  return {set: {}, goal: "Take it with you", ask: ask, keep: true, show: [], check: {taken: true}, recap: recap}
+end
+
+# ---- what a step starts from
+# an example of the shelf, as it stands there, or a record written in the lesson
+def from_piece(s, piece)
+  let x = s.set
+  x.use = piece
+  s.set = x
+  return s
+end
+# only these voices are heard. An empty list brings them all back
+def with_voices(s, voices)
+  let x = s.set
+  x.hear = voices
+  s.set = x
+  return s
+end
+# voices written otherwise first: a map of names and lines, {BASS: "c3@16"}
+def with_lines(s, lines)
+  let x = s.set
+  x.write = lines
+  s.set = x
+  return s
+end
+# voices moved along the scale first: {BASS: 4}
+def with_moves(s, moves)
+  let x = s.set
+  x.move = moves
+  s.set = x
+  return s
+end
+# voices that come in later: {SECOND: 32}
+def with_entries(s, where)
+  let x = s.set
+  x.enter = where
+  s.set = x
+  return s
+end
+# voices tuned so many cents up or down first: {BASS: 20}
+def with_cents(s, cents)
+  let x = s.set
+  x.cents = cents
+  s.set = x
+  return s
+end
+# the tempo it starts at
+def at_speed(s, bpm)
+  let x = s.set
+  x.bpm = bpm
+  s.set = x
+  return s
+end
+# say how far apart two voices are, at each place: 1 is the same note, 5 a fifth, 8 an octave
+def with_distances(s, a, b)
+  s.ties = [a, b]
+  return s
+end
+# how long one place of the picture is, in steps
+def in_places(s, size)
+  s.slot = size
+  return s
+end
+# the piece goes round every SIZE steps: write one round, and the others follow
+def in_rounds(s, size)
+  s.span = size
+  return s
+end
+# all voices sing one tune: write in one, and the others follow
+def as_round(s)
+  s.canon = true
+  return s
+end
+# the notes a voice may be written on, as numbers from C: [0, 2, 4, 7, 9]
+def on_notes(s, scale)
+  s.scale = scale
+  return s
+end

@@ -1,0 +1,28 @@
+# @title Leader and group
+# @about Leader and group: one voice calls, and four parts answer in close chords.
+
+let example = {
+  name: "Leader and group",
+  native: "isicathamiya",
+  said: "from a Zulu word for walking softly",
+  kind: "call and answer",
+  place: "KwaZulu-Natal and Johannesburg, South Africa",
+  region: "Africa",
+  who: "Choirs of men, first in the hostels of workers far from home, who meet to sing against each other through the night",
+  bpm: 88,
+  parts: [
+    {name: "LEADER", sound: "Lead singer, sung", text: "g4@4 a4@4 g4@4 e4@4 | -@16 | a4@4 c5@4 a4@4 f4@4 | -@16 | g4@4 a4@4 c5@8 | -@16 | b4@4 a4@4 g4@4 d4@4 | -@16"},
+    {name: "HIGH", sound: "Aah soprano, synth", text: "-@16 | c4@4 c4@4 c4@8 | -@16 | c4@4 c4@4 c4@8 | -@16 | e4@4 e4@4 e4@8 | -@16 | d4@4 d4@4 d4@8"},
+    {name: "MIDDLE", sound: "Aah soprano, synth", text: "-@16 | g3@4 g3@4 g3@8 | -@16 | a3@4 a3@4 a3@8 | -@16 | c4@4 c4@4 c4@8 | -@16 | b3@4 b3@4 b3@8"},
+    {name: "LOW", sound: "Aah choir, cube", text: "-@16 | e3@4 e3@4 e3@8 | -@16 | f3@4 f3@4 f3@8 | -@16 | g3@4 g3@4 g3@8 | -@16 | g3@4 g3@4 g3@8"},
+    {name: "BASS", sound: "Aah choir, cube", text: "-@16 | c3@4 c3@4 c3@8 | -@16 | f2@4 f2@4 f2@8 | -@16 | g2@4 g2@4 g2@8 | -@16 | g2@4 g2@4 g2@8"},
+  ],
+  marks: [{at: 0, len: 16, says: "Call"}, {at: 16, len: 16, says: "Answer"}, {at: 32, len: 16, says: "Call"}, {at: 48, len: 16, says: "Answer"}, {at: 64, len: 16, says: "Call"}, {at: 80, len: 16, says: "Answer"}, {at: 96, len: 16, says: "Call"}, {at: 112, len: 16, says: "Answer"}],
+  use: "The leader has the words and may bend them. The group answers in one rhythm and four parts, most of the singers on the bass. The soft blend is the aim.",
+  varies: "The older mbube, from about 1939, is loud. In many songs the group comes in before the leader has done, and the two overlap.",
+  sure: "varies",
+  source: ["Wikipedia: Isicathamiya", "Wikipedia: Mbube (genre)", "Wikipedia: Call and response (music)", "The call and the chords: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/southern-africa/leader-and-group" thing=example play=true

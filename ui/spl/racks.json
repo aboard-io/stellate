@@ -3348,6 +3348,7 @@
   "theory": "theory.spl",
   "transform-lanes": "transform-lanes.spl",
   "universal-gm": "universal-gm.spl",
+  "voicing": "voicing.spl",
   "widgets": "widgets.spl",
   "world": "world.spl",
   "writing": "writing.spl"

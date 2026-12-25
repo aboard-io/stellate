@@ -522,6 +522,18 @@ window.S88App.splFiles = {
     "tool-tape-loop",
     "tool-wobbulator",
     "tool-wow-and-flutter",
+    "voices-against",
+    "voices-answer",
+    "voices-bulgaria",
+    "voices-central-africa",
+    "voices-close",
+    "voices-drone",
+    "voices-georgia",
+    "voices-kotekan",
+    "voices-octaves",
+    "voices-organum",
+    "voices-round",
+    "voices-sardinia",
     "west-200",
     "west-coast"
   ],
@@ -1080,6 +1092,7 @@ window.S88App.splFiles = {
     "theory",
     "theory-tables",
     "transform-lanes",
+    "voicing",
     "west",
     "west200",
     "west200-cabinet",
@@ -1194,7 +1207,7 @@ window.S88App.splFiles = {
     "staircase"
   ]
 };
-window.S88App.splRooms = ["acid-line","bandstand-live","breaks-resample","build-instrument","cabinet","chord-compass","chords","cubes","dj","drum-and-bass","dub-cartridge","ear","east-coast","form","fux","genre-ears","genres","gravity-arp","harmony-lab","horns","life-sequencer","melody","mix","pendulum-clock","perform-desk","piano-pedals","pocket-canvas","sing-a-line","synth-drop-lab","tape","rhythm-aksak","rhythm-bell","rhythm-clave","rhythm-colotomy","rhythm-iqa","rhythm-late","rhythm-polymetre","rhythm-pulse","rhythm-swing","rhythm-three-two","rhythm-tintal","rhythm-usul","tonnetz-lattice","west-200","west-coast"];
+window.S88App.splRooms = ["acid-line","bandstand-live","breaks-resample","build-instrument","cabinet","chord-compass","chords","cubes","dj","drum-and-bass","dub-cartridge","ear","east-coast","form","fux","genre-ears","genres","gravity-arp","harmony-lab","horns","life-sequencer","melody","mix","pendulum-clock","perform-desk","piano-pedals","pocket-canvas","sing-a-line","synth-drop-lab","tape","voices-against","voices-answer","voices-bulgaria","voices-central-africa","voices-close","voices-drone","voices-georgia","voices-kotekan","voices-octaves","voices-organum","voices-round","voices-sardinia","rhythm-aksak","rhythm-bell","rhythm-clave","rhythm-colotomy","rhythm-iqa","rhythm-late","rhythm-polymetre","rhythm-pulse","rhythm-swing","rhythm-three-two","rhythm-tintal","rhythm-usul","tonnetz-lattice","west-200","west-coast"];
 window.S88App.splModules = [
   {
     "lib": "cabinet-control",
@@ -2876,6 +2889,18 @@ window.S88App.splPaths = {
   "libraries/west200-generators": "libraries/modular/west200-generators",
   "libraries/west200-shapers": "libraries/modular/west200-shapers",
   "libraries/west200": "libraries/modular/west200",
+  "studios/voices-against": "studios/theory-harmony/voices-against",
+  "studios/voices-answer": "studios/theory-harmony/voices-answer",
+  "studios/voices-bulgaria": "studios/theory-harmony/voices-bulgaria",
+  "studios/voices-central-africa": "studios/theory-harmony/voices-central-africa",
+  "studios/voices-close": "studios/theory-harmony/voices-close",
+  "studios/voices-drone": "studios/theory-harmony/voices-drone",
+  "studios/voices-georgia": "studios/theory-harmony/voices-georgia",
+  "studios/voices-kotekan": "studios/theory-harmony/voices-kotekan",
+  "studios/voices-octaves": "studios/theory-harmony/voices-octaves",
+  "studios/voices-organum": "studios/theory-harmony/voices-organum",
+  "studios/voices-round": "studios/theory-harmony/voices-round",
+  "studios/voices-sardinia": "studios/theory-harmony/voices-sardinia",
   "studios/rhythm-aksak": "studios/theory-rhythm/rhythm-aksak",
   "studios/rhythm-bell": "studios/theory-rhythm/rhythm-bell",
   "studios/rhythm-clave": "studios/theory-rhythm/rhythm-clave",
@@ -2977,6 +3002,7 @@ window.S88App.splLibraries = {
   "theory": {"funcs":{"note_number":["x"],"pc":["p"],"scale":["name"],"scale_names":[],"degree":["root","name","d"],"scale_run":["root","name","count"],"scale_notes":["root","name","octaves"],"in_scale":["p","root","name"],"snap":["p","root","name"],"chord_tones":["quality"],"chord_quality":["symbol"],"chord":["root","quality"],"pitch_class":["name"],"chord_symbol":["word"],"triad":["root","name","d"],"seventh":["root","name","d"],"numeral":["name","d"],"numeral_root":["text","root","name"],"transpose":["x","semis"],"next_semitone":["x"],"prev_semitone":["x"],"next_fifth":["x"],"prev_fifth":["x"],"fifths_walk":["root","count"],"step_scale":["x","root","name","steps"],"next_scale_step":["x","root","name"],"prev_scale_step":["x","root","name"],"invert":["notes","n"],"voice_lead":["from_notes","to_notes"],"_triad_info":["notes"],"parallel":["notes"],"relative":["notes"],"leading_tone":["notes"],"tritone_sub":["notes"],"chord_name":["notes"],"next_chord":["notes","move"]},"fields":{},"uses":["pitch","theory-tables"]},
   "transform-lanes": {"funcs":{"lane_defs":[],"deck_defs":[],"lane_v2f":["ax","v"],"lane_f2v":["ax","f"],"lane_fmt_val":["ax","v"],"lane_repeat_cycle":["arr","cycle_len","num_cells"],"_apply_subbar_lane":["cur","ax","arr","b","div","bar_steps","ctx"],"_apply_one_lane":["cur","ax","arr","b","div","bar_steps","is_drums","voice","ctx"],"apply_lanes_pattern":["base_notes","base_len","num_bars","bar_steps","key_pc","scale_name","bar_chords","is_drums","state"],"transform_pattern_notes":["pat_notes","pat_len","bar_steps","key_pc","scale_name","ch_root","ch_tones","is_drums","ops","fit_strong"],"lane_render_view":["ax","vals","num_cells"]},"fields":{"deck_defs":["time","pitch","order","shape"]},"uses":["motif-ops"]},
   "universal-gm": {"funcs":{"universal_gm_families":[],"universal_gm_names":[],"universal_gm_entry":["prog"],"_ugm_profile":["prog"],"neural9_cores":[],"physical_model_presets":[],"acoustic_drum_presets":[],"drum_circuit_presets":[],"_n9_circuit":["d"],"neural9_drum_kit_defaults":[],"neural9_core_voices":["core_idx"],"physical_program":["models","prog"],"neural9_recipes":[],"neural9_instrument":["core_a","core_b","prog_a","prog_b"],"universal_gm_chip":["prog_a","prog_b","chip_mode"],"universal_gm_continuum":["prog_a","prog_b"],"universal_gm_instrument":["prog"],"neural9_sound_presets":[]},"fields":{"_n9_circuit":["name","cat","sub","ca","cb","pa","pb","morph","matter","drive","uni","strike","bright","space"]},"uses":["instrument","gm-table"]},
+  "voicing": {"funcs":{"listening":["goal","ask","secs","recap"],"leaving_only":["goal","ask","voices","recap"],"singing":["goal","ask","voice","n","recap"],"holding":["goal","ask","voice","secs","recap"],"entering":["goal","ask","where","recap"],"shifting":["goal","ask","voice","by","recap"],"writing":["goal","ask","voice","text","recap"],"opposing":["goal","ask","a","b","n","answer","recap"],"rubbing":["goal","ask","a","b","n","answer","recap"],"tuning_to":["goal","ask","voice","other","ratio","lo","hi","recap"],"choosing":["goal","ask","among","piece","recap"],"hurrying":["goal","ask","bpm","to","recap"],"composing":["goal","ask","voices","n","recap"],"taking":["ask","recap"],"from_piece":["s","piece"],"with_voices":["s","voices"],"with_lines":["s","lines"],"with_moves":["s","moves"],"with_entries":["s","where"],"with_cents":["s","cents"],"at_speed":["s","bpm"],"with_distances":["s","a","b"],"in_places":["s","size"],"in_rounds":["s","size"],"as_round":["s"],"on_notes":["s","scale"]},"fields":{"listening":["set","goal","ask","show","check","recap"],"leaving_only":["set","goal","ask","show","check","recap"],"singing":["set","goal","ask","show","check","recap"],"holding":["set","goal","ask","show","check","recap"],"entering":["set","goal","ask","enter","show","check","recap"],"shifting":["set","goal","ask","move","show","check","recap"],"writing":["set","goal","ask","edit","show","check","recap"],"opposing":["set","goal","ask","edit","show","check","recap"],"rubbing":["set","goal","ask","edit","show","check","recap"],"tuning_to":["set","goal","ask","tune","show","check","recap"],"choosing":["set","goal","ask","pick","show","check","recap"],"hurrying":["set","goal","ask","speed","show","check","recap"],"composing":["set","goal","ask","edit","show","check","recap"],"taking":["set","goal","ask","keep","show","check","recap"]},"uses":[]},
   "widgets": {"funcs":{"knob":["key","label","low","high","initial"],"toggle":["key","label","initial"],"xypad":["key","xlabel","ylabel","x","y"],"stepgrid":["key","label","rows","initial"],"wavecube":["key","table","x","y","z"]},"fields":{"knob":["kind","key","label","low","high","value"],"toggle":["kind","key","label","value"],"xypad":["kind","key","label","xlabel","ylabel","value","x","y"],"stepgrid":["kind","key","label","rows","value"],"wavecube":["kind","key","label","table","value","x","y","z"]},"uses":["controls"]},
   "world": {"funcs":{"drum":["name","from","level"],"tuned_drum":["name","from","level","by"],"tabla":[],"tabla_strokes":[],"goblet_drum":[],"goblet_strokes":[],"timeline_drums":[],"clave_drums":[],"gamelan_drums":[],"palmas":[],"drum_kit":[],"two_hands":[],"tapan":[],"tapan_strokes":[]},"fields":{"drum":["name","from","level"],"tuned_drum":["name","from","level","by"],"tabla_strokes":["dha","dhin","dhi","na","ta","tin","ti","tu","ge","ga","dhage","ka","ki","ke","kat","ra"],"goblet_strokes":["dum","tak","ka","tek","te","ke"],"tapan_strokes":["dum","tak","ka"]},"uses":[]},
   "writing": {"funcs":{"fresh":["t"],"wordlen":["w","unit"],"wordnotes":["w"],"chorale":["lo","hi","text","unit"],"quality":["rest"],"changes":["t","text"],"bassline":["t","text","unit"],"groove":["t","lines"]},"fields":{},"uses":["course","notes","theory"]}
@@ -5390,6 +5416,66 @@ window.S88App.splMetadata = {
     "title": "Tape",
     "icon": "studioReel",
     "about": "A phrase on tape: slow it, turn it round, cut, splice, loop, echo and wear it"
+  },
+  "studios/voices-against": {
+    "title": "Against each other",
+    "icon": "flip",
+    "about": "When one voice goes up and the other goes down, the ear hears two"
+  },
+  "studios/voices-answer": {
+    "title": "Call and answer",
+    "icon": "follow",
+    "about": "One voice calls and a group answers, after it, over it, or note by note"
+  },
+  "studios/voices-bulgaria": {
+    "title": "A second apart",
+    "icon": "noteDrawSus",
+    "about": "Songs from round Sofia, where two voices stand as close as they can"
+  },
+  "studios/voices-central-africa": {
+    "title": "Voices in a circle",
+    "icon": "stairs",
+    "about": "Short lines with holes in them, from the forests of Central Africa, that make one music together"
+  },
+  "studios/voices-close": {
+    "title": "Close harmony",
+    "icon": "chord",
+    "about": "Barbershop singing, from the United States: four voices, close together, tuned until the chord rings"
+  },
+  "studios/voices-drone": {
+    "title": "A drone",
+    "icon": "laneOnce",
+    "about": "One note that stays under a tune, from bagpipes to the iso of southern Albania"
+  },
+  "studios/voices-georgia": {
+    "title": "Georgia",
+    "icon": "layers",
+    "about": "Three voices from the Caucasus, and a chord of a fourth and a fifth"
+  },
+  "studios/voices-kotekan": {
+    "title": "Kotekan",
+    "icon": "steps",
+    "about": "Two players in Bali share one line, too fast for either of them alone"
+  },
+  "studios/voices-octaves": {
+    "title": "One tune in two octaves",
+    "icon": "noteOctaveUp",
+    "about": "High and low voices sing the same tune, and it is still one tune"
+  },
+  "studios/voices-organum": {
+    "title": "Organum",
+    "icon": "noteDrawPower",
+    "about": "A second voice beside a chant, a fourth or a fifth away, as books from the ninth century describe it"
+  },
+  "studios/voices-round": {
+    "title": "A round",
+    "icon": "laneLoop",
+    "about": "One tune that fits over itself, when each voice begins a little later"
+  },
+  "studios/voices-sardinia": {
+    "title": "Four men in Sardinia",
+    "icon": "singer",
+    "about": "Cantu a tenore, from Barbagia: one voice with the words, and three with a chord"
   },
   "studios/rhythm-aksak": {
     "title": "Twos and threes",

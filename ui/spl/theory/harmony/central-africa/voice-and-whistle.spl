@@ -1,0 +1,25 @@
+# @title Voice and whistle
+# @about Voice and whistle: one person sings and blows a pipe of one note, by turns.
+
+let example = {
+  name: "Voice and whistle",
+  native: "hindewhu",
+  said: "the word sounds like what it names",
+  kind: "interlocking parts",
+  place: "Central African Republic",
+  region: "Africa",
+  who: "BaBenzélé singers, alone, in twos or in groups, on the way home from a hunt",
+  bpm: 92,
+  parts: [
+    {name: "VOICE", sound: "Aah soprano, synth", text: "-@2 d4@2 -@2 e4@2 g4@2 -@2 e4@2 -@2 | -@2 d4@2 -@2 e4@2 g4@2 -@2 e4@2 -@2"},
+    {name: "WHISTLE", sound: "Pan flute, sampled", text: "a4@2 -@2 a4@2 -@4 a4@2 -@2 a4@2 | a4@2 -@2 a4@2 -@4 a4@2 -@2 a4@2"},
+  ],
+  marks: [{at: 0, len: 16, says: "One round"}],
+  use: "The pipe is a papaya stem with one note. The voice puts other notes between its notes, so fast that the two become one tune.",
+  varies: "The order of voice and pipe here is our own. Players change it all the time.",
+  sure: "varies",
+  source: ["Wikipedia: Pygmy music (Hindewhu)", "The pattern: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/central-africa/voice-and-whistle" thing=example play=true

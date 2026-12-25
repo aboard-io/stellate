@@ -1,0 +1,24 @@
+# @title A second apart
+# @about A second apart: one voice moves close above a held note, as in songs of the Shopi.
+
+let example = {
+  name: "A second apart",
+  said: "dvuglas, two-voiced",
+  kind: "two voices",
+  place: "The Shopluk, round Sofia, Bulgaria",
+  region: "Europe",
+  who: "Groups of women: one or two lead, and the rest hold the low note",
+  bpm: 84,
+  parts: [
+    {name: "LEAD", sound: "Lead singer, sung", text: "a4@8 b4@8 | a4@4 b4@4 c5@8 | b4@8 a4@4 b4@4 | a4@16 | c5@8 b4@8 | a4@4 g4@4 a4@8 | b4@16 | a4@16"},
+    {name: "DRONE", sound: "Aah soprano, synth", text: "a4@16 | a4@16 | a4@16 | a4@16 | a4@16 | g4@8 a4@8 | a4@16 | a4@16"},
+  ],
+  marks: [{at: 8, len: 8, says: "A second"}, {at: 96, len: 16, says: "The second, held"}, {at: 112, len: 16, says: "One note"}],
+  use: "The voices stand so close that they shake against each other. That is the sound the singers are after: they compare it to a bell.",
+  varies: "Other parts of Bulgaria sing with one voice, or in thirds. The state choirs sing longer arrangements in more parts, made from these songs.",
+  sure: "varies",
+  source: ["Wikipedia: Music of Bulgaria", "Wikipedia: Bistritsa Babi", "From general knowledge: the likeness to bells", "The tune: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/bulgaria/a-second-apart" thing=example play=true

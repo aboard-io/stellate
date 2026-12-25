@@ -1,0 +1,26 @@
+# @title Cantu a tenore
+# @about Cantu a tenore: four men in a circle, one with the words and three with a chord.
+
+let example = {
+  name: "Cantu a tenore",
+  said: "boche the voice, mesu boche the half voice, contra the counter, bassu the bass",
+  kind: "four voices",
+  place: "Barbagia, Sardinia",
+  region: "Europe",
+  who: "Four men who stand close in a circle",
+  bpm: 88,
+  parts: [
+    {name: "BOCHE", sound: "Lead singer, sung", text: "g3@4 a3@4 c4@8 | d4@8 c4@8 | a3@8 c4@8 | c4@16 | -@16 | c4@4 d4@4 e4@8 | d4@8 c4@8 | c4@16"},
+    {name: "MESU BOCHE", sound: "Aah soprano, synth", text: "-@64 | e4@4 e4@4 e4@4 e4@4 | e4@4 e4@4 e4@8 | f4@4 f4@4 e4@8 | e4@16"},
+    {name: "CONTRA", sound: "Aah choir, cube", text: "-@64 | g3@4 g3@4 g3@4 g3@4 | g3@4 g3@4 g3@8 | g3@4 g3@4 g3@8 | g3@16"},
+    {name: "BASSU", sound: "Aah choir, cube", text: "-@64 | c3@4 c3@4 c3@4 c3@4 | c3@4 c3@4 c3@8 | c3@4 c3@4 c3@8 | c3@16"},
+  ],
+  marks: [{at: 0, len: 64, says: "Boche alone, with the words"}, {at: 64, len: 64, says: "The other three, on syllables such as bim, bam, boo"}],
+  use: "Boche begins alone and gives the note. Bassu takes that note, contra stands a fifth above bassu, and mesu boche fills in at the top. Bassu and contra sing with a pressed throat that gives a rough, deep sound.",
+  varies: "Each village sings it in its own way, and people there can tell which village it is. Our choir has no such throat: it is a plain one. Here bassu is an octave below boche.",
+  sure: "sources",
+  source: ["Wikipedia: Cantu a tenore", "The tune and the rhythm: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/sardinia/cantu-a-tenore" thing=example play=true

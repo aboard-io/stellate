@@ -2321,6 +2321,37 @@
         "universal_gm_names"
       ]
     },
+    "voicing": {
+      "uses": [],
+      "exports": [
+        "as_round",
+        "at_speed",
+        "choosing",
+        "composing",
+        "entering",
+        "from_piece",
+        "holding",
+        "hurrying",
+        "in_places",
+        "in_rounds",
+        "leaving_only",
+        "listening",
+        "on_notes",
+        "opposing",
+        "rubbing",
+        "shifting",
+        "singing",
+        "taking",
+        "tuning_to",
+        "with_cents",
+        "with_distances",
+        "with_entries",
+        "with_lines",
+        "with_moves",
+        "with_voices",
+        "writing"
+      ]
+    },
     "widgets": {
       "uses": [
         "controls"
@@ -8976,6 +9007,44 @@
       "value"
     ],
     "voice.wave": [
+      "value"
+    ],
+    "voices.enter": [
+      "voice",
+      "at",
+      "by",
+      "value"
+    ],
+    "voices.hear": [
+      "voice",
+      "alone",
+      "value"
+    ],
+    "voices.keep": [
+      "value"
+    ],
+    "voices.move": [
+      "voice",
+      "by",
+      "value"
+    ],
+    "voices.sing": [
+      "on",
+      "at",
+      "value"
+    ],
+    "voices.tune": [
+      "voice",
+      "value"
+    ],
+    "voices.use": [
+      "id",
+      "value"
+    ],
+    "voices.write": [
+      "voice",
+      "place",
+      "note",
       "value"
     ],
     "weather.set": [

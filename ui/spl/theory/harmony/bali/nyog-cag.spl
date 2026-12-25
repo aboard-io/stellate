@@ -1,0 +1,24 @@
+# @title Nyog cag
+# @about Nyog cag: two players take every other note of one line.
+
+let example = {
+  name: "Nyog cag",
+  kind: "interlocking parts",
+  place: "Bali, Indonesia",
+  region: "Southeast Asia",
+  who: "Pairs of players on bronze keys, the gangsa, in a gamelan",
+  bpm: 112,
+  parts: [
+    {name: "SANGSIH", sound: "Gamelan, FM", text: "-@1 d5@1 -@1 g5@1 -@1 g5@1 -@1 d5@1 -@1 e5@1 -@1 a5@1 -@1 e5@1 -@1 d5@1 | -@1 d5@1 -@1 g5@1 -@1 g5@1 -@1 d5@1 -@1 e5@1 -@1 a5@1 -@1 e5@1 -@1 d5@1"},
+    {name: "POLOS", sound: "Gamelan, FM", text: "c5@1 -@1 e5@1 -@1 a5@1 -@1 e5@1 -@1 c5@1 -@1 g5@1 -@1 g5@1 -@1 c5@1 -@1 | c5@1 -@1 e5@1 -@1 a5@1 -@1 e5@1 -@1 c5@1 -@1 g5@1 -@1 g5@1 -@1 c5@1 -@1"},
+    {name: "POKOK", sound: "Gamelan, FM", text: "c4@8 g4@8 | c4@8 g4@8"},
+  ],
+  marks: [{at: 0, len: 32, says: "One on, one off"}],
+  use: "Polos plays on the beat and sangsih between. It is the plainest of the kotekan and hard to play, because it is used at the fastest speeds.",
+  varies: "The line is our own. The notes stand in for keys that are tuned otherwise.",
+  sure: "sources",
+  source: ["Wikipedia: Kotekan", "The line: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/bali/nyog-cag" thing=example play=true

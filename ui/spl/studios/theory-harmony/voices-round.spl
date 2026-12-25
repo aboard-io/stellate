@@ -1,0 +1,23 @@
+# @title A round
+# @icon laneLoop
+# @order 24
+# @about One tune that fits over itself, when each voice begins a little later
+use "room"
+use "voicing"
+
+def the_tune()
+  return "c4@4 d4@4 e4@4 c4@4 | c4@4 d4@4 e4@4 c4@4 | e4@4 f4@4 g4@8 | e4@4 f4@4 g4@8 | g4@2 a4@2 g4@2 f4@2 e4@4 c4@4 | g4@2 a4@2 g4@2 f4@2 e4@4 c4@4 | c4@4 g3@4 c4@8 | c4@4 g3@4 c4@8"
+end
+
+let room = {
+  title: "A round", surface: "voices",
+  lesson: [
+    with_voices(with_lines(from_piece(singing("One tune", "Tap the notes of Frère Jacques with the first voice.", "FIRST", 10, "A French song for children, known in many languages. Four lines of two bars, each sung twice."), "harmony/europe/brother-john"), {FIRST: the_tune(), SECOND: the_tune(), THIRD: the_tune(), FOURTH: the_tune()}), ["FIRST"]),
+    with_voices(with_lines(from_piece(entering("The second comes in", "Press the pad when the second voice should begin: at the start of bar 3.", {SECOND: 32}, "Two bars later, with the same tune. The first is asking whether you sleep while the second calls your name."), "harmony/europe/brother-john"), {FIRST: the_tune(), SECOND: the_tune(), THIRD: the_tune(), FOURTH: the_tune()}), ["FIRST"]),
+    with_voices(with_entries(with_lines(from_piece(entering("A beat too late", "Now make the second voice one beat late, and hear what happens.", {SECOND: 36}, "The long notes no longer meet. A round fits only at the distances it was made for."), "harmony/europe/brother-john"), {FIRST: the_tune(), SECOND: the_tune(), THIRD: the_tune(), FOURTH: the_tune()}), {SECOND: 32}), ["FIRST", "SECOND"]),
+    with_voices(with_entries(with_lines(from_piece(entering("All four", "Bring in the third at bar 5 and the fourth at bar 7.", {THIRD: 64, FOURTH: 96}, "Now every line of the song sounds at once, and each singer is somewhere else in it."), "harmony/europe/brother-john"), {FIRST: the_tune(), SECOND: the_tune(), THIRD: the_tune(), FOURTH: the_tune()}), {SECOND: 32}), ["FIRST", "SECOND"]),
+    from_piece(leaving_only("Why it fits", "Hear only the first voice and the third.", ["FIRST", "THIRD"], "On the strong beats they sing C, E and G, bar after bar. One chord lasts all the way, so anybody can come in."), "harmony/europe/brother-john"),
+    as_round(in_places(with_entries(with_lines(from_piece(composing("Bend the tune", "Change three places. All four voices will sing your tune.", ["FIRST"], 3, "Each change is heard four times, over four other lines. Keep to C, E and G and it always fits."), "harmony/europe/brother-john"), {FIRST: the_tune(), SECOND: the_tune(), THIRD: the_tune(), FOURTH: the_tune()}), {SECOND: 32, THIRD: 64, FOURTH: 96}), 8)),
+    taking("Add your round to your song.", "One tune became four parts. The oldest English round we have, Sumer is icumen in, is from the thirteenth century.")
+  ]
+}

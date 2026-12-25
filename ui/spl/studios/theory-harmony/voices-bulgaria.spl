@@ -1,0 +1,19 @@
+# @title A second apart
+# @icon noteDrawSus
+# @order 29
+# @about Songs from round Sofia, where two voices stand as close as they can
+use "room"
+use "voicing"
+
+let room = {
+  title: "A second apart", surface: "voices",
+  lesson: [
+    with_voices(from_piece(holding("Hold the low note", "Hold the pad down while the lead sings.", "DRONE", 8, "In the villages of the Shopi, round Sofia, one or two women lead and the rest hold the note below."), "harmony/bulgaria/a-second-apart"), ["LEAD"]),
+    with_distances(from_piece(listening("Where they rub", "Watch for each 2, and listen to it.", 12, "At a second the two voices shake against each other about fifty times a second. That is too fast to count, and you hear it as roughness."), "harmony/bulgaria/a-second-apart"), "DRONE", "LEAD"),
+    in_places(with_distances(with_lines(from_piece(rubbing("Bring them closer", "The lead sings C all the time. Bring it down to B in six places.", "DRONE", "LEAD", 6, "c5@8 b4@8 b4@8 c5@8 b4@8 b4@8 a4@8 a4@8 c5@8 b4@8 b4@8 a4@8 b4@8 b4@8 a4@8 a4@8", "Singers there want this sound, and some liken it to a bell. They stand close and sing straight at each other."), "harmony/bulgaria/a-second-apart"), {LEAD: "c5@16 | c5@16 | c5@16 | c5@16 | c5@16 | c5@16 | c5@16 | c5@16"}), "DRONE", "LEAD"), 8),
+    with_distances(from_piece(shifting("Not so close", "Move the lead one note higher, and compare.", "LEAD", 1, "Thirds are smoother, and the bite is gone. Which is better depends on what the singers are after."), "harmony/bulgaria/a-second-apart"), "DRONE", "LEAD"),
+    from_piece(choosing("On another side of the world", "Choose the voices from New Guinea.", ["harmony/bulgaria/a-second-apart", "harmony/oceania/highland-seconds"], "harmony/oceania/highland-seconds", "People in the highlands of New Guinea also sing in close seconds over a drone. They came to it by themselves."), "harmony/bulgaria/a-second-apart"),
+    in_places(with_distances(from_piece(composing("Your lead", "Go back to Bulgaria. Change four places in the lead.", ["LEAD"], 4, "Go to the second, stay, and come home to one note. The rest is sweeter for it."), "harmony/bulgaria/a-second-apart"), "DRONE", "LEAD"), 8),
+    taking("Add your two voices to your song.", "Rough or smooth is a choice. The choirs that toured the world sing longer arrangements of songs like these.")
+  ]
+}

@@ -1,0 +1,23 @@
+# @title Call and answer
+# @about Call and answer: one voice calls, and a group answers with the same words of music each time.
+
+let example = {
+  name: "Call and answer",
+  kind: "call and answer",
+  place: "Much of Africa, and the Americas after it",
+  region: "Africa",
+  who: "One leader and everybody else, at work, at play and in church",
+  bpm: 96,
+  parts: [
+    {name: "LEADER", sound: "Lead singer, sung", text: "g4@4 a4@4 c5@8 | -@16 | c5@4 a4@4 g4@8 | -@16"},
+    {name: "GROUP", sound: "Aah choir, cube", text: "-@16 | e4@4 e4@4 g4@8 | -@16 | e4@4 d4@4 c4@8"},
+  ],
+  marks: [{at: 0, len: 16, says: "Call"}, {at: 16, len: 16, says: "Answer"}, {at: 32, len: 16, says: "Call"}, {at: 48, len: 16, says: "Answer"}],
+  use: "The leader may change the call each time. The answer stays, so everyone can sing it at once.",
+  varies: "The answer may wait for the call to end or come in over its last notes. Both are common, and one song may do both.",
+  sure: "sources",
+  source: ["Wikipedia: Call and response (music)", "Wikipedia: Traditional sub-Saharan African harmony", "The tune: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/southern-africa/call-and-answer" thing=example play=true

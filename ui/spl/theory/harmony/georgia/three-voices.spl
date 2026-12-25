@@ -1,0 +1,25 @@
+# @title Three voices from Georgia
+# @about Three voices from Georgia: chords of a fourth with a second on top, and an end on one note.
+
+let example = {
+  name: "Three voices from Georgia",
+  said: "mtkmeli leads, modzakhili is the high voice, bani is the bass",
+  kind: "three voices",
+  place: "Georgia, in the Caucasus",
+  region: "West Asia",
+  who: "Three singers, or two and a group on the bass, at a table, at work and at feasts",
+  bpm: 66,
+  parts: [
+    {name: "MODZAKHILI", sound: "Lead singer, sung", text: "g4@16 | a4@8 g4@8 | f4@8 g4@8 | g4@16 | a4@8 g4@8 | f4@8 e4@8 | d4@16 | c4@16"},
+    {name: "MTKMELI", sound: "Aah soprano, synth", text: "c4@4 d4@4 e4@8 | f4@8 e4@8 | d4@8 c4@8 | f4@16 | f4@8 e4@8 | d4@8 c4@8 | bb3@16 | c4@16"},
+    {name: "BANI", sound: "Aah choir, cube", text: "c3@16 | d3@8 c3@8 | bb2@8 c3@8 | c3@16 | d3@8 c3@8 | bb2@8 c3@8 | g3@16 | c4@16"},
+  ],
+  marks: [{at: 48, len: 16, says: "C, F and G: the Georgian triad"}, {at: 112, len: 16, says: "All three on one note"}],
+  use: "The bass and the high voice are often a fifth apart, with the leader between. When the leader stands on the fourth it rubs against the fifth, and singers here like that sound. The end is one note, or an open fifth.",
+  varies: "Each region has its own ways, with bass drones in the east and three free lines in the west. The old tuning is not ours: its third lies between major and minor. This is written on the twelve keys.",
+  sure: "varies",
+  source: ["Wikipedia: Music of Georgia (country)", "Wikipedia: Polyphony", "From general knowledge: the names of the voices", "The song: our own, in the manner of three-part songs"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/georgia/three-voices" thing=example play=true

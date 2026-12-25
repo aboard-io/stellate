@@ -1,0 +1,25 @@
+# @title Note against note
+# @about Note against note: when one voice goes up, the other goes down.
+
+let example = {
+  name: "Note against note",
+  native: "discantus",
+  said: "punctus contra punctum, point against point, gave counterpoint its name",
+  kind: "two voices",
+  place: "Western Europe, from about 1100",
+  region: "Europe",
+  who: "Church singers first, then nearly everyone who learnt to compose in Europe",
+  bpm: 84,
+  parts: [
+    {name: "UPPER", sound: "Aah soprano, synth", text: "d5@8 c5@8 b4@8 a4@8 b4@8 c5@8 b4@4 c5@4 d5@8"},
+    {name: "LOWER", sound: "Aah choir, cube", text: "d4@8 e4@8 g4@8 a4@8 g4@8 e4@8 g4@4 e4@4 d4@8"},
+  ],
+  marks: [{at: 0, len: 32, says: "Towards each other, to one note"}, {at: 32, len: 32, says: "Apart again, to the octave"}],
+  use: "The two lines mirror each other. They start an octave apart, meet on one A in the middle and part again. Each can be followed by itself.",
+  varies: "Books on counterpoint in Europe ask for much motion like this, because it keeps two lines apart in the ear. Other music wants them to melt, and moves them together.",
+  sure: "sources",
+  source: ["Wikipedia: Counterpoint", "Wikipedia: Contrapuntal motion", "The lines: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/europe/against-each-other" thing=example play=true

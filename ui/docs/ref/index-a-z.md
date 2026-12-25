@@ -1403,6 +1403,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The verifier](../spl-tools.md#the-verifier), Tools
 - [The vocoder](../effects-rack.md#the-vocoder), The effects rack
 - [The voices and the macros](../chips.md#the-voices-and-the-macros), Chip sounds and the music driver
+- [The voicing library](lib-voicing.md)
 - [The ways out](../exporting.md#the-ways-out), Exporting
 - [The west library](lib-west.md)
 - [The west200 library](lib-west200.md)

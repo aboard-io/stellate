@@ -1,0 +1,28 @@
+# @title Kotekan
+# @icon steps
+# @order 27
+# @about Two players in Bali share one line, too fast for either of them alone
+use "room"
+use "voicing"
+
+def whole_round()
+  return "-@1 d5@1 e5@1 -@1 d5@1 e5@1 -@1 d5@1 e5@1 d5@1 -@1 e5@1 d5@1 -@1 e5@1 d5@1 | -@1 d5@1 e5@1 -@1 d5@1 e5@1 -@1 d5@1 e5@1 d5@1 -@1 e5@1 d5@1 -@1 e5@1 d5@1"
+end
+def with_holes()
+  return "-@1 d5@1 -@1 -@1 d5@1 -@1 -@1 d5@1 -@1 d5@1 -@1 -@1 d5@1 -@1 -@1 d5@1 | -@1 d5@1 -@1 -@1 d5@1 -@1 -@1 d5@1 -@1 d5@1 -@1 -@1 d5@1 -@1 -@1 d5@1"
+end
+
+let room = {
+  title: "Kotekan", surface: "voices",
+  lesson: [
+    in_places(in_rounds(at_speed(with_voices(from_piece(singing("On the beat", "Tap the notes of polos. The slow tune helps you.", "POLOS", 8, "Polos means plain. It plays on the beat."), "harmony/bali/nyog-cag"), ["POKOK"]), 52), 16), 1),
+    in_places(in_rounds(at_speed(with_voices(from_piece(singing("In between", "Polos plays now. Tap sangsih, in the gaps.", "SANGSIH", 8, "You two made one line. This kind of kotekan, note about, is called nyog cag."), "harmony/bali/nyog-cag"), ["POLOS", "POKOK"]), 52), 16), 1),
+    in_places(in_rounds(at_speed(from_piece(hurrying("At full speed", "Take the tempo over 120.", 120, 140, "Neither player could do this alone. Shared, each plays only half as fast."), "harmony/bali/nyog-cag"), 70), 16), 1),
+    in_places(in_rounds(from_piece(choosing("Three notes", "Choose the kotekan that turns.", ["harmony/bali/nyog-cag", "harmony/bali/kotekan-turning", "harmony/bali/kotekan-empat"], "harmony/bali/kotekan-turning", "Two notes each, and the middle one is in both parts. Telu means three. The line turns where the slow tune turns."), "harmony/bali/nyog-cag"), 16), 1),
+    in_places(in_rounds(at_speed(with_lines(from_piece(writing("Fill the holes", "Sangsih has lost every E. Put one wherever polos rests.", "SANGSIH", whole_round(), "Where one rests the other strikes. The rests are as exact as the notes."), "harmony/bali/kotekan-turning"), {SANGSIH: with_holes()}), 80), 16), 1),
+    in_places(in_rounds(from_piece(choosing("Four notes", "Now choose Kotekan empat.", ["harmony/bali/nyog-cag", "harmony/bali/kotekan-turning", "harmony/bali/kotekan-empat"], "harmony/bali/kotekan-empat", "Empat means four. No note is shared, and the lowest and the highest are often struck together."), "harmony/bali/kotekan-turning"), 16), 1),
+    from_piece(tuning_to("Make it shimmer", "Raise pengisep until the pair beats about seven times a second.", "PENGISEP", "PENGUMBANG", [1, 1], 17, 29, "This beating is wanted. It is called ombak, a wave, and each gamelan is tuned to its own."), "harmony/bali/a-pair-that-beats"),
+    in_places(in_rounds(from_piece(composing("Your own figure", "Change four strokes, in either part.", ["SANGSIH", "POLOS"], 4, "Listen for the line, and not for the parts. If it runs without a hole, it works."), "harmony/bali/kotekan-turning"), 16), 1),
+    taking("Add your kotekan to your song.", "One fast line cut in two. Put the halves left and right and you can hear the seam.")
+  ]
+}

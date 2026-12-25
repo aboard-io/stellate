@@ -948,6 +948,34 @@ lesson-beat-what-one = the one
 lesson-beat-what-parts = the start of each part
 lesson-beat-what-right = the right hand
 lesson-beat-yours = Press a place on the ring to put a hit there or take it out.
+
+## Lessons about voices
+
+lesson-voices-beating = { $n } beats a second
+lesson-voices-cell = { $voice }, place { $n }, { $note }
+lesson-voices-cents = { $n } cents
+lesson-voices-come-in = Bring in { $voice }
+lesson-voices-heard = Heard
+lesson-voices-higher = One note higher
+lesson-voices-hold = Hold { $voice }
+lesson-voices-how = Press a place to give { $voice } that note. Press it again for a rest.
+lesson-voices-later = A beat later
+lesson-voices-lower = One note lower
+lesson-voices-picture = { $name }: { $voices }
+lesson-voices-pieces = Pieces
+lesson-voices-play = Play { $voice }
+lesson-voices-sing = Sing { $voice }
+# A voice, and what a button does to it.
+lesson-voices-of = { $voice }: { $what }
+lesson-voices-sooner = A beat sooner
+lesson-voices-still = Still: no beating
+lesson-voices-tune = Tune { $voice }
+lesson-voices-write = Which voice you write
+lesson-voices-write-one = Write { $voice }
+lesson-voices-you = you
+
+## Lesson views
+
 lesson-views-add-a-section = Add a section
 # A place with no chord in it.
 lesson-views-empty = Empty

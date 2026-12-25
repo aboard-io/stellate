@@ -38,6 +38,14 @@ Table: Commands on this page
 | [`course.skip`](#course-skip) | Goes to the next phase without the check. |
 | [`course.stop`](#course-stop) | Leaves the course. |
 | [`course.visit`](#course-visit) | Goes to a phase and a cantus of the counterpoint course. |
+| [`voices.enter`](#voices-enter) | Says where a voice comes in. |
+| [`voices.hear`](#voices-hear) | Lets a voice be heard or leaves it out. |
+| [`voices.keep`](#voices-keep) | Puts the voices that you made in the song that you came from. |
+| [`voices.move`](#voices-move) | Moves a whole voice along the scale. |
+| [`voices.sing`](#voices-sing) | Sings the next note of your voice, or stops it. |
+| [`voices.tune`](#voices-tune) | Tunes a voice up or down. |
+| [`voices.use`](#voices-use) | Changes the lesson to another piece. |
+| [`voices.write`](#voices-write) | Gives a voice a note at one place. |
 
 ## beat.keep
 
@@ -647,6 +655,168 @@ and 13 more changes
 ```
 
 See also: [`course.map`](cmd-lesson.md#course-map), [`course.skip`](cmd-lesson.md#course-skip).
+
+## voices.enter
+
+```text
+voices.enter voice=TEXT [at=NUMBER] [by=WHOLE]
+```
+
+Says where a voice comes in.
+
+Table: Arguments of voices.enter
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `voice` | string | Yes |  |  | The name of the voice, as it stands beside the picture. |
+| `at` | number | No |  |  | The step it comes in at, counted from 0. Without it, the place that is heard now. |
+| `by` | whole number | No |  |  | How many beats later than now. A number below 0 brings it in sooner. |
+
+Needs: an open lesson about voices.
+
+This command has no example here. It works only inside a lesson about voices, which needs the screen.
+
+See also: [Music of the world](../theory.md).
+
+## voices.hear
+
+```text
+voices.hear voice=TEXT [alone=TRUE]
+```
+
+Lets a voice be heard or leaves it out.
+
+Table: Arguments of voices.hear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `voice` | string | Yes |  |  | The name of the voice, as it stands beside the picture. |
+| `alone` | true or false | No |  |  | With `true`, only this voice is heard. |
+
+Needs: an open lesson about voices.
+
+This command has no example here. It works only inside a lesson about voices, which needs the screen.
+
+See also: [Music of the world](../theory.md).
+
+## voices.keep
+
+```text
+voices.keep
+```
+
+Puts the voices that you made in the song that you came from.
+
+Needs: an open lesson about voices.
+
+This command has no example here. It works only inside a lesson about voices, which needs the screen.
+
+See also: [Music of the world](../theory.md).
+
+## voices.move
+
+```text
+voices.move voice=TEXT by=WHOLE
+```
+
+Moves a whole voice along the scale.
+
+Table: Arguments of voices.move
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `voice` | string | Yes |  |  | The name of the voice, as it stands beside the picture. |
+| `by` | whole number | Yes |  |  | How many notes of the scale. A number below 0 moves it down. |
+
+Needs: an open lesson about voices.
+
+This command has no example here. It works only inside a lesson about voices, which needs the screen.
+
+See also: [Music of the world](../theory.md).
+
+## voices.sing
+
+```text
+voices.sing [on=TRUE] [at=NUMBER]
+```
+
+Sings the next note of your voice, or stops it. The lesson measures how early or late the note began.
+
+Table: Arguments of voices.sing
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `on` | true or false | No |  |  | `false` ends the note. Without it, the note begins. |
+| `at` | number | No |  |  | The place of the note in steps. Without it, the place that is heard now. |
+
+Needs: an open lesson about voices.
+
+This command has no example here. It works only inside a lesson about voices, which needs the screen.
+
+See also: [Music of the world](../theory.md).
+
+## voices.tune
+
+```text
+voices.tune voice=TEXT value=WHOLE
+```
+
+Tunes a voice up or down.
+
+Table: Arguments of voices.tune
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `voice` | string | Yes |  |  | The name of the voice, as it stands beside the picture. |
+| `value` | whole number | Yes |  |  | The tuning in cents, which are hundredths of a half step. |
+
+Needs: an open lesson about voices.
+
+This command has no example here. It works only inside a lesson about voices, which needs the screen.
+
+See also: [Music of the world](../theory.md).
+
+## voices.use
+
+```text
+voices.use id=TEXT
+```
+
+Changes the lesson to another piece.
+
+Table: Arguments of voices.use
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | The name of the example on the shelf. |
+
+Needs: an open lesson about voices.
+
+This command has no example here. It works only inside a lesson about voices, which needs the screen.
+
+See also: [Music of the world](../theory.md).
+
+## voices.write
+
+```text
+voices.write voice=TEXT place=WHOLE [note=WHOLE]
+```
+
+Gives a voice a note at one place.
+
+Table: Arguments of voices.write
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `voice` | string | Yes |  |  | The name of the voice, as it stands beside the picture. |
+| `place` | whole number | Yes |  |  | The place, counted from 0. |
+| `note` | whole number | No |  |  | The key number, where 60 is middle C. Without it, the voice rests there. |
+
+Needs: an open lesson about voices.
+
+This command has no example here. It works only inside a lesson about voices, which needs the screen.
+
+See also: [Music of the world](../theory.md).
 
 ## Related topics
 

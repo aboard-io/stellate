@@ -1547,6 +1547,102 @@
    "icon": "studioReel"
   },
   {
+   "id": "voices-against",
+   "name": "AGAINST EACH OTHER",
+   "path": "spl/studios/theory-harmony/voices-against.spl",
+   "about": "When one voice goes up and the other goes down, the ear hears two",
+   "folder": "theory-harmony",
+   "icon": "flip"
+  },
+  {
+   "id": "voices-answer",
+   "name": "CALL AND ANSWER",
+   "path": "spl/studios/theory-harmony/voices-answer.spl",
+   "about": "One voice calls and a group answers, after it, over it, or note by note",
+   "folder": "theory-harmony",
+   "icon": "follow"
+  },
+  {
+   "id": "voices-bulgaria",
+   "name": "A SECOND APART",
+   "path": "spl/studios/theory-harmony/voices-bulgaria.spl",
+   "about": "Songs from round Sofia, where two voices stand as close as they can",
+   "folder": "theory-harmony",
+   "icon": "noteDrawSus"
+  },
+  {
+   "id": "voices-central-africa",
+   "name": "VOICES IN A CIRCLE",
+   "path": "spl/studios/theory-harmony/voices-central-africa.spl",
+   "about": "Short lines with holes in them, from the forests of Central Africa, that make one music together",
+   "folder": "theory-harmony",
+   "icon": "stairs"
+  },
+  {
+   "id": "voices-close",
+   "name": "CLOSE HARMONY",
+   "path": "spl/studios/theory-harmony/voices-close.spl",
+   "about": "Barbershop singing, from the United States: four voices, close together, tuned until the chord rings",
+   "folder": "theory-harmony",
+   "icon": "chord"
+  },
+  {
+   "id": "voices-drone",
+   "name": "A DRONE",
+   "path": "spl/studios/theory-harmony/voices-drone.spl",
+   "about": "One note that stays under a tune, from bagpipes to the iso of southern Albania",
+   "folder": "theory-harmony",
+   "icon": "laneOnce"
+  },
+  {
+   "id": "voices-georgia",
+   "name": "GEORGIA",
+   "path": "spl/studios/theory-harmony/voices-georgia.spl",
+   "about": "Three voices from the Caucasus, and a chord of a fourth and a fifth",
+   "folder": "theory-harmony",
+   "icon": "layers"
+  },
+  {
+   "id": "voices-kotekan",
+   "name": "KOTEKAN",
+   "path": "spl/studios/theory-harmony/voices-kotekan.spl",
+   "about": "Two players in Bali share one line, too fast for either of them alone",
+   "folder": "theory-harmony",
+   "icon": "steps"
+  },
+  {
+   "id": "voices-octaves",
+   "name": "ONE TUNE IN TWO OCTAVES",
+   "path": "spl/studios/theory-harmony/voices-octaves.spl",
+   "about": "High and low voices sing the same tune, and it is still one tune",
+   "folder": "theory-harmony",
+   "icon": "noteOctaveUp"
+  },
+  {
+   "id": "voices-organum",
+   "name": "ORGANUM",
+   "path": "spl/studios/theory-harmony/voices-organum.spl",
+   "about": "A second voice beside a chant, a fourth or a fifth away, as books from the ninth century describe it",
+   "folder": "theory-harmony",
+   "icon": "noteDrawPower"
+  },
+  {
+   "id": "voices-round",
+   "name": "A ROUND",
+   "path": "spl/studios/theory-harmony/voices-round.spl",
+   "about": "One tune that fits over itself, when each voice begins a little later",
+   "folder": "theory-harmony",
+   "icon": "laneLoop"
+  },
+  {
+   "id": "voices-sardinia",
+   "name": "FOUR MEN IN SARDINIA",
+   "path": "spl/studios/theory-harmony/voices-sardinia.spl",
+   "about": "Cantu a tenore, from Barbagia: one voice with the words, and three with a chord",
+   "folder": "theory-harmony",
+   "icon": "singer"
+  },
+  {
    "id": "rhythm-aksak",
    "name": "TWOS AND THREES",
    "path": "spl/studios/theory-rhythm/rhythm-aksak.spl",

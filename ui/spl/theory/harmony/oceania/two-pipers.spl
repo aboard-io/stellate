@@ -1,0 +1,23 @@
+# @title Two pipers, one tune
+# @about Two pipers, one tune: each has every other note, and answers the other at once.
+
+let example = {
+  name: "Two pipers, one tune",
+  kind: "call and answer",
+  place: "Solomon Islands",
+  region: "Oceania",
+  who: "Players of panpipes on Malaita and Guadalcanal, in pairs and in larger groups",
+  bpm: 84,
+  parts: [
+    {name: "FIRST PIPER", sound: "Pan pipes, model", text: "g4@2 -@2 c5@2 -@2 e5@2 -@2 c5@2 -@2 | a4@2 -@2 c5@2 -@2 g4@4 -@4 | g4@2 -@2 c5@2 -@2 e5@2 -@2 c5@2 -@2 | a4@2 -@2 c5@2 -@2 g4@4 -@4"},
+    {name: "SECOND PIPER", sound: "Pan pipes, model", text: "-@2 a4@2 -@2 d5@2 -@2 d5@2 -@2 a4@2 | -@2 d5@2 -@2 a4@2 -@4 g4@4 | -@2 a4@2 -@2 d5@2 -@2 d5@2 -@2 a4@2 | -@2 d5@2 -@2 a4@2 -@4 g4@4"},
+  ],
+  marks: [{at: 0, len: 32, says: "Turn about"}, {at: 32, len: 32, says: "Again"}],
+  use: "The tune goes from one piper to the other with every note. Neither has it alone.",
+  varies: "The notes are our own and fit the twelve keys. The pipes there are tuned otherwise, and groups of up to ten play in several parts at once.",
+  sure: "varies",
+  source: ["Wikipedia: Music of the Solomon Islands", "From general knowledge: that pairs share a tune note by note", "The tune: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/oceania/two-pipers" thing=example play=true

@@ -1,0 +1,24 @@
+# @title Tune over a drone
+# @about Tune over a drone: one low note stays while a tune moves above it.
+
+let example = {
+  name: "Tune over a drone",
+  said: "a drone is also called a bourdon or a burden",
+  kind: "drone",
+  place: "Europe, and much of the world",
+  region: "Europe",
+  who: "Pipers, hurdy-gurdy players and singers. Most bagpipes have one to three drones",
+  bpm: 108,
+  parts: [
+    {name: "TUNE", sound: "Oboe, model", text: "a4@8 f#4@4 g4@4 | a4@8 d5@8 | c5@4 b4@4 a4@4 g4@4 | a4@16 | g4@8 e4@4 f#4@4 | g4@4 a4@4 b4@4 g4@4 | f#4@4 e4@4 d4@4 e4@4 | d4@16"},
+    {name: "DRONE", sound: "Accordion, model", text: "d3@128"},
+  ],
+  marks: [{at: 0, len: 64, says: "Out over the D"}, {at: 64, len: 64, says: "Home to the D"}],
+  use: "The low D never moves, so every note of the tune is heard by how far it stands from D. The C and the E pull, and the D and the A rest.",
+  varies: "A drone can sit under the tune, above it or in the middle of it, and it can be struck again and again instead of held. In North India the tanpura gives it, on more than one note.",
+  sure: "sources",
+  source: ["Wikipedia: Drone (sound)", "The tune: our own, in the manner of a pipe tune"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/europe/drone-and-tune" thing=example play=true
