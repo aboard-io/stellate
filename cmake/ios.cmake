@@ -71,13 +71,17 @@ foreach(f ${STELLATE88_UI})
   list(APPEND STELLATE88_FLAT ${CMAKE_BINARY_DIR}/ui_flat/${flat})
 endforeach()
 juce_add_binary_data(STELLATE88Data SOURCES ${STELLATE88_FLAT})
-target_sources(STELLATE88 PRIVATE src/stellate88/Plugin.cpp src/stellate88/IosWebView.mm)
+# (the desktop's list, CMakeLists.txt: keep the two alike)
+target_sources(STELLATE88 PRIVATE src/stellate88/Plugin.cpp src/stellate88/IosWebView.mm
+  src/host/ClapHost.cpp src/host/PluginHostManager.cpp third_party/mts-esp/libMTSClient.cpp)
+set_source_files_properties(third_party/mts-esp/libMTSClient.cpp PROPERTIES COMPILE_OPTIONS "-w")
 target_link_libraries(STELLATE88 PRIVATE "-framework WebKit" "-framework UIKit")
 target_compile_definitions(STELLATE88 PUBLIC JUCE_WEB_BROWSER=1 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0
   $<$<NOT:$<BOOL:${S88_IOS_MIX_WITH_OTHERS}>>:JUCE_DISABLE_AUDIO_MIXING_WITH_OTHER_APPS=1>)
 target_link_libraries(STELLATE88 PRIVATE s88_engine STELLATE88Data juce::juce_audio_utils juce::juce_audio_formats juce::juce_gui_extra
   PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
-target_include_directories(STELLATE88 PRIVATE src/stellate88)
+target_include_directories(STELLATE88 PRIVATE src/stellate88 third_party/mts-esp)
+target_sources(STELLATE88_Standalone PRIVATE src/stellate88/AppInput.cpp)
 
 # the big audio (samples.wav, tables.wav) into the app's bundle, once: the AUv3 inside it (STELLATE 88.app/PlugIns/
 # ...appex) reads it from the app around it (Plugin.cpp resourceDirs)

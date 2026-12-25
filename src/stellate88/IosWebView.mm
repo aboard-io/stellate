@@ -27,8 +27,9 @@ bool s88TuneIosWebView(void* view) {
     w.scrollView.minimumZoomScale = 1;
     w.scrollView.maximumZoomScale = 1;
     w.opaque = NO;
-    w.backgroundColor = UIColor.blackColor;
-    w.scrollView.backgroundColor = UIColor.blackColor;
+    UIColor* face = [UIColor colorWithRed:0.894 green:0.906 blue:0.906 alpha:1]; // (the page's #e4e7e7)
+    w.backgroundColor = face;
+    w.scrollView.backgroundColor = face;
 #if DEBUG || JUCE_DEBUG
     if (@available(iOS 16.4, *)) w.inspectable = YES;
 #endif

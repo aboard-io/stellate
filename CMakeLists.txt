@@ -449,6 +449,9 @@ target_compile_definitions(STELLATE88 PUBLIC JUCE_WEB_BROWSER=1 JUCE_USE_CURL=0 
 target_link_libraries(STELLATE88 PRIVATE s88_engine STELLATE88Data juce::juce_audio_utils juce::juce_audio_formats juce::juce_gui_extra ${CMAKE_DL_LIBS}
   PUBLIC juce::juce_recommended_config_flags ${S88_LTO_FLAGS} juce::juce_recommended_warning_flags)
 target_include_directories(STELLATE88 PRIVATE src/stellate88 third_party/mts-esp)
+if(TARGET STELLATE88_Standalone)
+  target_sources(STELLATE88_Standalone PRIVATE src/stellate88/AppInput.cpp)
+endif()
 set_source_files_properties(third_party/mts-esp/libMTSClient.cpp PROPERTIES COMPILE_OPTIONS "-w") # (ODDSound's code as it comes: its warnings are not ours)
 
 # the standalone app opens the mix and every track's output on the device (34 channels: 1-2 the mix, 3-4 track 1, ...),

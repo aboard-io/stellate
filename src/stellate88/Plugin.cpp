@@ -15,6 +15,7 @@
 #include <mutex>
 #include <set>
 
+void (*s88AppOpened)() = nullptr; // set by AppInput.cpp, which only the app has
 #if JUCE_IOS
 bool s88TuneIosWebView(void* view); // IosWebView.mm
 #endif
@@ -559,8 +560,11 @@ public:
         setResizable(true, true);
         setSize(proc.editorSize.x, proc.editorSize.y);
 #endif
+        if (s88AppOpened != nullptr) s88AppOpened(); // (the app alone: AppInput.cpp)
         startTimerHz(30);
     }
+
+    void paint(juce::Graphics& g) override { g.fillAll(juce::Colour(0xffe4e7e7)); } // (the page's colour, until it is up)
 
     void resized() override {
         web.setBounds(getLocalBounds());
