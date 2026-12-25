@@ -1,40 +1,88 @@
-# BLUE-EYED
+# BLUE-EYED: a white singer with soul records in his head, a clean electric piano, a saxophone, and a tune
+# polished for the radio.
 let genre = {
   name: "BLUE-EYED", from: "SOUL", year: 1976, place: "Philadelphia", dated: "stellate",
-  tempo: 104,
+  tempo: [96, 112],
   feel: {swing: 54},
-  key: "E",
+  key: ["C", "E", "F"],
   harmony: {
-    verse: [[1, 6, 4, 5], [1, 6, 2, 5]], chorus: [[1, 6, 4, 5], [4, 3, 6, 5]], held: false,
-    lean: false,
+    verse: [[1, 6, 2, 5], [{chord: 4, as: "maj7"}, {chord: 3, as: "m7"}, {chord: 2, as: "m7"}, {chord: 1, as: "maj7"}]],
+    chorus: [[4, 5, 3, 6], [1, 5, 6, 4]], bridge: [2, 3, 4, 5], held: false, lean: false,
   },
-  form: {even: true},
+  form: {
+    even: true,
+    sections: [{role: "intro", name: "KEYS AND A SMILE", bars: 4, with: ["chords", "bass", "drums"]}, {role: "verse", name: "SHE KNOWS IT", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion"]}, {role: "verse", name: "CLIMB", bars: 4, with: ["drums", "bass", "chords", "lead", "voice"]}, {role: "chorus", name: "HIGH HARMONY", bars: 8}, {role: "verse", name: "HE KNOWS IT TOO", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion"]}, {role: "verse", name: "CLIMB", bars: 4, with: ["drums", "bass", "chords", "lead", "voice"]}, {role: "chorus", name: "HIGH HARMONY", bars: 8}, {role: "solo", name: "SAX STEPS OUT", bars: 8, with: ["drums", "bass", "chords", "counter", "percussion"]}, {role: "chorus", name: "HIGH HARMONY", bars: 8, times: 2}],
+  },
   dials: {
-    melisma: 15, bends: none, answers: 15, stops: none, octaves: 10, rich: 30, pushes: none,
-    fills: none, claps: 15, pocket: 55,
+    melisma: 15, bends: none, thirds: 20, answers: 10, stops: none, octaves: 10, rich: 25,
+    pushes: none, fills: none, pocket: none,
   },
   drums: {
-    kick: [0, 6, 8],
-    hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
-    then: none,
+    kick: [{at: 0, hard: true}, {at: 3, chance: 25}, 6, 8, {at: 14, chance: 25}],
+    snare: [{at: 4, hard: true}, {at: 12, hard: true}],
+    then: [{kick: [{at: 0, hard: true}, 6, 8, {at: 11, chance: 50}]}],
     kit: "Standard kit, sampled", reverb: 9, effect: {type: "warm", amount: 50, mix: 90},
   },
   bass: {
-    sound: "Slap bass, sampled", player: "UPRIGHT", level: 1, reverb: 1,
-    effect: {type: "warm", amount: 65, mix: 100},
+    sound: "Finger bass, model", player: "BASS", reverb: 1,
+    effect: {type: "warm", amount: 40, mix: 60},
   },
   chords: {
-    sound: "Clav, model", player: "GUITAR", amp: "clean", level: 2, dark: 1, pan: -25,
-    chorus: 0, reverb: 21, effect: {type: "phaser", amount: 45, mix: 90},
+    sound: "Reed piano, model", player: "REED PIANO", level: -6, pan: -15, chorus: 0,
+    reverb: 21, effect: {type: "chorus", amount: 35, mix: 50},
     moves: {shape: "tremolo", depth: 35, every: "1/8"}, grows: none,
   },
   lead: {
-    in_thirds: false, level: -1, dark: 0, pan: 16, echo: 25, reverb: 32,
+    level: -6, dark: 0, pan: 16, echo: 25, reverb: 32,
     effect: {type: "warm", amount: 60, mix: 90}, moves: {shape: "vibrato", depth: 1},
     grows: {type: "HALL 16", low: 5, high: 14},
   },
+  comping: {style: "eighth notes"},
   melody: {
     triplets: 8, rests: 26, leaps: 24, figures: [[-1, -1, 1], [1, -1]],
     chorus: {higher: 3, new: 2},
   },
+  percussion: {
+    sound: "Hand drum kit, model", plays: "shaker", player: "SHAKER", level: 10,
+  },
+  rhythm: {
+    sound: "Electric guitar, model", plays: "soul", player: "GUITAR", level: 0,
+  },
+  counter: {sound: "Tenor sax, model", plays: "answers", player: "SAX", level: -20},
+  voice: {
+    sound: "Tenor duet, sung", plays: "answers", player: "PARTNER", level: -6,
+  },
+}
+
+let reading = {
+  defines: [
+    "Soul singing by white artists: that is all the name says",
+    "Song craft and polish from pop",
+    "Electric piano with major sevenths",
+    "High harmony on the refrain, often by the second partner",
+    "A saxophone where a guitar solo might be",
+  ],
+  tempo: [90, 118],
+  meter: ["4/4"],
+  scale: ["major"],
+  steps: {snare: [4, 12], kick: [0]},
+  chords: "many",
+  has: ["kick", "bass", "reed piano", "guitar", "sax", "singer", "tenor duet"],
+  lacks: ["brass", "string", "organ"],
+  rhythm: "A light soul beat: backbeat, eighth hats, a kick that pushes into three.",
+  melody: "Conversational verses that climb by a short lift into a high refrain.",
+  harmony: "Major sevenths sliding down by step, then a strong IV V iii vi.",
+  instruments: "Electric piano, clean guitar, bass, drums, saxophone, two voices.",
+  form: "Verse, lift, refrain, twice; saxophone; refrain till the fade.",
+  production: "Clear and close, a studio band, a little chorus on the keys.",
+  who: "The Righteous Brothers, Dusty Springfield, the Young Rascals; Hall and Oates, Boz Scaggs, Average White Band; Simply Red",
+  where: "Philadelphia, Los Angeles and Britain",
+  when: "The words are of the middle 1960s; this sound is of the 1970s",
+  from: ["soul", "Philadelphia soul", "pop", "soft rock"],
+  led_to: ["sophisti-pop", "yacht rock"],
+  hear: ["Rich Girl, Hall and Oates, 1976", "Dusty in Memphis, Dusty Springfield, 1969"],
+  articles: ["Blue-eyed soul", "Hall & Oates", "Average White Band"],
+  sure: "fairly",
+  own: ["Yacht rock as a neighbour"],
+  cannot: ["What the name marks is who sings, and no script can say that"],
 }

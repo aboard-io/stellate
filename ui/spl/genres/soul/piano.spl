@@ -1,37 +1,34 @@
-# PIANO
+# PIANO: somebody alone at a piano in a front room, telling one friend the truth. The band comes in late and
+# quietly.
 let genre = {
-  name: "PIANO", group: "SINGER-SONGWRITER", year: 1971, place: "New York", tempo: 82,
-  feel: {swing: 54, loose: true},
-  key: "F",
+  name: "PIANO", group: "SINGER-SONGWRITER", year: 1971, place: "New York", tempo: [74, 92],
+  feel: {swing: 52, loose: true},
+  key: ["C", "F", "G"],
   harmony: {
     verse: [[1, 6, 4, 5, 1, 6, 4, 5], [1, 4, 3, 6, 1, 4, 2, 5]],
     chorus: [[1, 6, 4, 5, 1, 6, 4, 5], [1, {chord: 3, as: "7"}, 6, {chord: 1, as: "7"}, 4, {chord: 4, as: "minor"}, 1, 5]],
-    bridge: [4, 4, 5, 5], held: true, lean: true, split: true,
+    bridge: [4, 4, 5, 5], held: true, lean: true,
+  },
+  form: {
+    sections: [{role: "intro", name: "HANDS FIND IT", bars: 4, with: ["chords"]}, {role: "verse", name: "TELLS IT ALONE", bars: 8, with: ["chords", "lead"]}, {role: "chorus", name: "BASS COMES IN", bars: 8, with: ["chords", "lead", "bass"]}, {role: "verse", name: "WITH THE BAND", bars: 8, with: ["chords", "lead", "bass", "drums", "rhythm"]}, {role: "chorus", name: "A FRIEND SINGS", bars: 8}, {role: "bridge", name: "WHAT IF", bars: 8, with: ["chords", "lead", "bass", "drums", "rhythm", "counter"]}, {role: "chorus", name: "A FRIEND SINGS", bars: 8}, {role: "outro", name: "ALONE AGAIN", bars: 4, with: ["chords", "lead"], tempo: [100, 70]}],
   },
   dials: {
-    walking: 0, broken: 35, rich: 20, rubato: 25, slows: 25, swells: 25, contrast: 25,
+    broken: 25, rich: 15, rubato: 20, slows: 20, swells: 20, contrast: 25, touch: 60,
   },
   drums: {
-    kick: [0, 8],
+    kick: [{at: 0, hard: true}, {at: 7, chance: 30}, 8],
     snare: [4, 12],
-    hat: [0, 6, 8, 14],
-    with_bass: true, kit: "Room kit, sampled", level: 1, reverb: 24,
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    then: [{kick: [0, 8, {at: 10, chance: 40}]}],
+    with_bass: true, kit: "Room kit, model", level: 14, reverb: 14,
     effect: {type: "warm", amount: 30, mix: 60},
   },
-  beat: {style: "soul"},
-  bass: {
-    player: "UPRIGHT", level: 2, effect: {type: "warm", amount: 35, mix: 70},
-  },
-  chords: {
-    player: "CONCERT GRAND", pan: -6, chorus: 40, reverb: 26,
-    effect: {type: "warm", amount: 45, mix: 60},
-    moves: {shape: "tremolo", depth: 22, every: "1/8"},
-    grows: {type: "FIR ECHO", low: 8, high: 26},
-  },
+  beat: {style: "rock"},
+  bass: {level: -1, effect: {type: "warm", amount: 35, mix: 70}},
+  chords: {player: "PIANO", level: -2, pan: -6, reverb: 18},
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", in_thirds: true,
-    sings: "SOUL", level: -2, dark: 1, pan: 14, chorus: 20, reverb: 46,
-    moves: {shape: "wobble", depth: 12, every: "1 bar"},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "SOFT ROCK", level: 6,
+    pan: 14, reverb: 22, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "ballad"},
   comping: {style: "piano ballad"},
@@ -39,5 +36,44 @@ let genre = {
     style: "song", offbeat: 36, held: 76, rests: 26, pickups: 45, leaps: 28,
     phrases: {abac: 2, abab: 1}, chorus: {higher: 3, new: 2},
   },
+  rhythm: {
+    sound: "Steel guitar, model", plays: "strum", player: "STEEL GUITAR", level: 0,
+  },
+  counter: {sound: "Cello, model", plays: "counter", player: "CELLO", level: 12},
+  voice: {sound: "Alto, sung", plays: "thirds", player: "A FRIEND", level: 0},
   style: {sound: "soul", mix: "SOUL"},
+}
+
+let reading = {
+  defines: [
+    "The writer sings and plays: nobody stands between",
+    "A piano that carries the song alone if need be",
+    "Personal words, plainly said",
+    "Gospel turns in the left hand",
+    "A band that keeps out of the way",
+  ],
+  tempo: [66, 98],
+  meter: ["4/4"],
+  scale: ["major"],
+  chords: "many",
+  has: ["kick", "bass", "grand piano", "steel guitar", "cello", "singer", "alto"],
+  lacks: ["synth", "brass", "organ", "boom kick"],
+  rhythm: "The pianist's time: a little free alone, steady when the drums come in with a soft backbeat.",
+  melody: "Close to speech in the verse, wider and higher in the refrain.",
+  harmony: "I vi IV V with inner steps, chords borrowed on the way to vi and IV, and a minor IV before home.",
+  instruments: "Piano, voice, bass, brushed or soft drums, acoustic guitar, a cello or a string quartet.",
+  form: "Verse, refrain, verse, refrain, bridge, refrain; a last line alone at the piano.",
+  production: "Dry and close, as in a living room; mistakes may stay.",
+  who: "Carole King, Laura Nyro, Randy Newman, Elton John, Billy Joel, Joni Mitchell at the piano; later Tori Amos, Fiona Apple",
+  where: "New York's song offices and Los Angeles's Laurel Canyon; London",
+  when: "From about 1968; at its height 1970 to 1975",
+  from: ["Brill Building pop", "gospel", "folk song", "soul"],
+  led_to: ["soft rock", "piano pop", "adult contemporary"],
+  hear: ["Tapestry, Carole King, 1971", "Your Song, Elton John, 1970"],
+  articles: ["Singer-songwriter", "Tapestry (Carole King album)", "Elton John"],
+  sure: "fairly",
+  own: ["Your Song", "The names from Laura Nyro on"],
+  cannot: [
+    "It is a way of working more than a genre, and stands in this folder for its gospel piano",
+  ],
 }

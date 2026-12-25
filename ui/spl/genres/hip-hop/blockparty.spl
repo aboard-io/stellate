@@ -12,7 +12,7 @@ let genre = {
   turns: [2, 2],
   dials: {
     slides: 10, bends: none, answers: 10, locked: none, stops: none, strum: 0, pushes: none,
-    busy: none, ghosts: 25, fills: 15, pocket: 56, accents: none, wear: 25,
+    ghosts: 25, fills: 15, pocket: 56, accents: none, wear: 25,
   },
   drums: {
     kick: [{at: 0, hard: true}, 2, {at: 7, chance: 25}, 10, {at: 13, chance: 45}],
@@ -26,12 +26,14 @@ let genre = {
   beat: {style: "breaks"},
   bass: {player: "BASS", level: 0, effect: {type: "warm", amount: 45, mix: 70}},
   chords: {
-    sound: "Muted guitar, sampled", amp: none, level: -2, pan: -18, reverb: 12,
+    sound: "Muted guitar, sampled", player: "GUITAR", amp: none, level: -2, dark: 1, pan: -18,
+    reverb: 12, effect: {type: "phaser", amount: 45, mix: 90},
+    moves: {shape: "tremolo", depth: 35, every: "1/8"},
     grows: {type: "VINYL", low: 10, high: 26},
   },
   lead: {
-    sound: "Lead singer, sung", player: "MC", sings: "RAP", level: 0, pan: 3, echo: 45,
-    reverb: 18, grows: none,
+    player: "MC", sings: "RAP", level: 0, pan: 3, echo: 45, reverb: 18,
+    effect: {type: "warm", amount: 60, mix: 90},
   },
   melody: {style: "rap hook", triplets: 0, rests: 34, repeats: 64},
   flow: {style: "old school"},
