@@ -1192,6 +1192,13 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 is.mix = tmove(t, dIns + k * 5 + 4, is.mix);
                 is.keyHp = tmove(t, dKeyHp + k, is.keyHp);
                 run(is);
+            } else if (inserts[t][k].fading()) {
+                // Fade out smoothly when bypassed while playing so nothing clicks.
+                InsertSlot off = tr.inserts[size_t(k)];
+                off.type = INS_OFF;
+                if (insWatch) tapBank.capturePre(insPl, aL[t], aR[t], n);
+                inserts[t][k].process(off, aL[t], aR[t], n, clk, 0);
+                if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, nullptr, nullptr);
             } else if (insWatch) {
                 tapBank.capturePair(insPl, aL[t], aR[t], aL[t], aR[t], n, nullptr, nullptr);
             }
@@ -1416,6 +1423,12 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             } else if (G.inserts[size_t(k)].type == INS_PITCHFIX) {
                 if (gInsWatch) tapBank.capturePre(gInsPl, gL, gR, n);
                 groupIns[g][k].process(G.inserts[size_t(k)], gL, gR, n, clk, 0);
+                if (gInsWatch) tapBank.capturePost(gInsPl, gL, gR, n, nullptr, nullptr);
+            } else if (groupIns[g][k].fading()) {
+                InsertSlot off = G.inserts[size_t(k)];
+                off.type = INS_OFF;
+                if (gInsWatch) tapBank.capturePre(gInsPl, gL, gR, n);
+                groupIns[g][k].process(off, gL, gR, n, clk, 0);
                 if (gInsWatch) tapBank.capturePost(gInsPl, gL, gR, n, nullptr, nullptr);
             } else if (gInsWatch) {
                 tapBank.capturePair(gInsPl, gL, gR, gL, gR, n, nullptr, nullptr);

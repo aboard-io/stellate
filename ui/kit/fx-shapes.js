@@ -54,11 +54,22 @@ function dip(sheet, p, bpm, mix = 100) {
 function dipDown(d, x) {
   if (x < -d.fall) return 0;
   if (x < 0) { const u = (x + d.fall) / d.fall; return u * u * (3 - 2 * u); }
-  if (!d.hits && !d.pattern && x > 1 - d.fall) return dipDown(d, x - 1);
+  if (!d.hits && d.pattern !== 1 && x > 1 - d.fall) return dipDown(d, x - 1);
   const part = clamp((x / d.length - d.hold) / (1 - d.hold), 0, 1);
   return 1 - part / (part + (1 - part) * d.curve);
 }
 const dipGain = (d, x) => 1 - dipDown(d, x) * d.depth;
+
+/** static compressor transfer curve in dB: soft 6 dB knee, auto-makeup at -18 dBFS (unless ducked), and parallel mix */
+function compOut(sheet, p, v, mix = 100, duck = false) {
+  const by = id => sheet.params.find(x => x.id === id), T = by('THRESHOLD'), R = by('RATIO');
+  const t = T ? real(T, p[T.k] ?? T.def) : -24, ratio = R ? real(R, p[R.k] ?? R.def) : 4;
+  const s = 1 - 1 / ratio;
+  const cut = x => { const o = x - t; return o <= -3 ? 0 : o >= 3 ? -s * o : -s * (o + 3) * (o + 3) / 12; };
+  const gr = cut(v), mk = duck ? 0 : -cut(-18), w = clamp(mix, 0, 100) / 100;
+  const g = 1 + w * (Math.pow(10, (gr + mk) / 20) - 1);
+  return v + db(Math.max(1e-6, g));
+}
 
 // ================================================================== what the engine says while it plays
 /** the taps a picture asks for. `on` is called with (kind, what came). It says 'live', 'test' (a stand-in) or ''. The
@@ -163,11 +174,12 @@ function dipShape(face) {
     return hits.length ? [hits[hits.length - 1][0], hits.length > 1 ? hits[hits.length - 2][0] : -1e9] : [];
   }
   /** the measured line: this note as far as it has come, and past there the one before */
-  function heard(d) {
+  function heard(d, live) {
     const long = 4 * d.beats, [here, before] = starts(d), cols = new Array(N).fill(null); if (here == null) return cols;
+    const shift = live ? d.fall * long : 0; // (live dip reaches bottom AHEAD after the beat's clock)
     const keep = Math.min(before === -1e9 ? here : before, here) - long * 0.2; while (ring.length > 20000 || (ring.length && ring[0][0] < keep)) ring.shift();
-    const now = (clock - here) / long, put = (x, g) => { const c = Math.round((x - FROM) / WIDE * (N - 1)); if (c >= 0 && c < N) cols[c] = cols[c] == null ? g : Math.min(cols[c], g); };
-    for (const [p, g] of ring) { const x = (p - here) / long, y = (p - before) / long; if (x >= FROM) put(x, g); if (y > now && y <= FROM + WIDE) put(y, g); }
+    const now = (clock - shift - here) / long, put = (x, g) => { const c = Math.round((x - FROM) / WIDE * (N - 1)); if (c >= 0 && c < N) cols[c] = cols[c] == null ? g : Math.min(cols[c], g); };
+    for (const [p, g] of ring) { const x = (p - shift - here) / long, y = (p - shift - before) / long; if (x >= FROM) put(x, g); if (y > now && y <= FROM + WIDE) put(y, g); }
     return cols;
   }
   const secs = s => (s < 0.9995 ? Math.round(s * 1000) + ' ms' : f1(s) + ' s');
@@ -190,7 +202,7 @@ function dipShape(face) {
     }
     const u = face.unit({ view: 'dip', turn: d.beats, hears: d.hits, odd: d.pattern > 1, depth: k('DEPTH') }), test = small || word ? null : track.see(u);
     if (word === 'live' || word === 'test') {
-      const cols = heard(d), far = Math.max(3, N / WIDE * STEP(face.bpm()) / 4 / d.beats * 1.6), runs = []; let run = null;
+      const cols = heard(d, word === 'live'), far = Math.max(3, N / WIDE * STEP(face.bpm()) / 4 / d.beats * 1.6), runs = []; let run = null;
       cols.forEach((g, c) => { if (g == null) return; if (!run || c - run.c > far) runs.push(run = { c, pts: [] }); run.c = c; run.pts.push([X(xs[c]), Y(clamp(g, 0, 1))]); });
       out.push(draw('path', { class: 'fs-in', d: `M${left} ${f1(Y(1))}H${w - right}` }), draw('path', { class: 'fs-rule', d: shape }));
       const long = 4 * d.beats, [here, before] = starts(d);
@@ -228,7 +240,13 @@ function loudShape(face) {
   for (const n of handles) n.drag = (dx, dy, v) => {
     const q = sheet.params[n.k];
     if (n.k === T?.k) return knobAt(q, real(q, v) - dy / H * -LOW);
-    if (n.role === 'up.side') { const t = val(T), y = t + (0 - t) / real(q, v) - dy / box * (-LOW), over = clamp(y - t, 0.01, -t); return knobAt(q, clamp(-t / over, q.low, q.high)); }
+    if (n.role === 'up.side') {
+      const p0 = face.p().slice(); p0[n.k] = v;
+      const mix = face.mix(), duck = !!face.duck?.(), yWant = clamp(compOut(sheet, p0, 0, mix, duck) - dy / box * (-LOW), LOW, 0);
+      let lo = 0, hi = 100;
+      for (let i = 0; i < 16; ++i) { const mid = (lo + hi) / 2; p0[n.k] = mid; if (compOut(sheet, p0, 0, mix, duck) > yWant) lo = mid; else hi = mid; }
+      return (lo + hi) / 2;
+    }
     return v + dx / Math.max(120, main * 0.45) * 100; // (a time is felt by its ratio, so its handle runs along its scale)
   };
   // ---- the ring of what was heard: [place, in, out, reduction]
@@ -278,11 +296,11 @@ function loudShape(face) {
       }
     }
     if ((two || stack) && T && R) {
-      const x0 = two ? w - 16 - box : left, y0 = two ? top + (H - box) / 2 : ht - foot - box, ratio = val(R), wide = two ? box : Math.min(w - left - 16, box * 1.6), px = v => x0 + (1 - v / LOW) * wide, py = v => y0 + clamp(v / LOW, 0, 1) * box;
-      const knee = v => { const o = v - t, s = 1 - 1 / ratio; return o <= -3 ? v : o >= 3 ? v - s * o : v - s * (o + 3) * (o + 3) / 12; }, vs = Array.from({ length: 61 }, (_, i) => LOW + i);
+      const x0 = two ? w - 16 - box : left, y0 = two ? top + (H - box) / 2 : ht - foot - box, wide = two ? box : Math.min(w - left - 16, box * 1.6), px = v => x0 + (1 - v / LOW) * wide, py = v => y0 + clamp(v / LOW, 0, 1) * box;
+      const pNow = face.p(), mix = face.mix(), duck = !!face.duck?.(), knee = v => compOut(sheet, pNow, v, mix, duck), vs = Array.from({ length: 61 }, (_, i) => LOW + i);
       out.push(draw('path', { class: 'fs-floor', d: `M${f1(x0)} ${f1(y0)}V${f1(y0 + box)}H${f1(x0 + wide)}` }), draw('path', { class: 'fs-in', d: `M${f1(px(LOW))} ${f1(py(LOW))}L${f1(px(0))} ${f1(py(0))}` }));
       out.push(draw('path', { class: 'fs-does', d: line(vs.map(v => [px(v), py(knee(v))])) + `L${f1(px(0))} ${f1(py(0))}Z` }), draw('path', { class: 'fs-out', d: line(vs.map(v => [px(v), py(knee(v))])) }), draw('path', { class: 'fs-limit', d: `M${f1(px(t))} ${f1(y0)}V${f1(y0 + box)}` }));
-      const last = live && ring[ring.length - 1]; if (last && last[1] > LOW) out.push(draw('circle', { class: 'fs-ball', cx: f1(px(last[1])), cy: f1(py(knee(last[1]))), r: 5 }));
+      const last = live && ring[ring.length - 1]; if (last && last[1] > LOW) out.push(draw('circle', { class: 'fs-ball', cx: f1(px(last[1])), cy: f1(py(last[2])), r: 5 }));
       out.push(words(x0, y0 + box + 17, msg('fxface-in-db')), words(x0 + 6, y0 + 12, msg('fxface-out-db')));
       at['up.side' + R.k] = [px(0), py(knee(0))];
     }
@@ -293,7 +311,7 @@ function loudShape(face) {
 }
 const SHAPES = { dip: dipShape, loudness: loudShape };
 
-const api = { dip, dipGain, dipDown, real, knobAt, markAt, beatsOf, view, taps, SHAPES };
+const api = { dip, dipGain, dipDown, compOut, real, knobAt, markAt, beatsOf, view, taps, SHAPES };
 root.S88FxShapes = api;
 if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
