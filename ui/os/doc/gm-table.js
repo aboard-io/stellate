@@ -179,37 +179,46 @@ function profileOf(p) {
   return { atk: 0.008, dec: 0.25, sus: 0.92, rel: 0.18, vib: 0.15, breath: 0.16, space: 0.20 };
 }
 
-/** Build the canonical Neural-DDSP BUILT v2 instrument graph for GM program p (0..127). @param {number} p */
+/**
+ * The Neural-DDSP instrument for GM program p (0..127), in the words the engine reads (src/stellate88/Instrument.h): the same
+ * as universal_gm_instrument(p) of ui/spl/libraries/universal-gm.spl. A description in other words is refused and is silent.
+ * @param {number} p
+ */
 function networkInst(p) {
   const k = Math.floor(clamp(p, 0, 127)), e = ENTRIES[k], pr = profileOf(k);
-  const f1 = Math.floor(k / 8);
-  const inst = {
-    v: 2,
-    name: e.name,
-    gain: 1,
+  /** @param {string} name @param {string} tip @param {any[][]} moves */
+  const control = (name, tip, moves) => ({
+    name, tip, value: 0.5,
+    moves: moves.map(([part, param, lo, hi, curve]) => ({ part, param, lo, hi, curve: curve || "linear" })),
+  });
+  return {
+    instrument: "NEURON " + e.name,
     parts: [
-      { id: "d", kind: "ddsp", p: { program: k, programB: k, morph: 0, cardA: "ddsp-fam-" + f1, cardB: "ddsp-fam-" + f1, coreA: 0, coreB: 0, bright: 0.5, noise: pr.breath, attack: pr.atk, decay: pr.dec, sustain: pr.sus, release: pr.rel, vibrato: pr.vib, unison: 0.15, detune: 0.12, drive: 0.15, space: pr.space, chipMode: 0 }, exposed: ["program", "programB", "morph", "coreA", "coreB", "bright", "noise", "attack", "decay", "sustain", "release", "vibrato", "unison", "detune", "drive", "space", "chipMode"] },
-      { id: "f", kind: "filter.svf", p: { mode: 0, cutoff: 14000, res: 0.08, drive: 1.0, envAmt: 0.0, envDecay: 0.18, keyTrack: 0.15 }, exposed: ["cutoff", "res", "drive"] },
-      { id: "ch", kind: "chorus.ens", p: { depth: 0.22, rate: 0.75, mix: 0.14 }, exposed: ["mix", "depth"] },
+      { id: "b", kind: "bus", set: { gain: 1 }, fit: [] },
+      { id: "dd", kind: "ddsp", fit: [], set: {
+        program: k, morphTarget: k === 56 ? 14 : 56, morph: 0, bright: 0.54, breath: pr.breath, warmth: 0.54, vibrato: pr.vib,
+        inharm: 0.35, brassiness: 0.52, unison: 0.5, strike: 0.55, coreA: 0, coreB: 0, couple: 0,
+        pcmA: -1, pcmB: -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0, busIn: 0, busFx: 0, cubeIdx: 0,
+        level: 0.94, velSens: 0.8, attack: pr.atk, decay: pr.dec, sustain: pr.sus, release: pr.rel,
+      } },
+      { id: "f", kind: "filter.svf", set: { cutoff: 14000, res: 0.12, mode: 0, envAmt: 0.25, envDecay: 0.32, keyTrack: 0.45 }, fit: [] },
+      { id: "ch", kind: "chorus.ens", set: { depth: 0.22, rate: 0.72, mix: pr.space }, fit: [] },
     ],
-    joints: [],
-    lines: [
-      { from: "d", to: "f", kind: "radiate", gain: 1 },
-      { from: "f", to: "ch", kind: "radiate", gain: 1 },
-    ],
-    play: { start: ["d"], ring: [], vel_lo: 0.35, vel_hi: 1.0, mute: 0.04 },
-    keys: [21, 108],
+    joins: [{ excite: "dd", on: "b" }],
+    radiate: [{ from: "b", to: "f" }, { from: "f", to: "ch" }],
+    play: { exciters: ["dd"], dampers: [], soft: 0.28, loud: 1, release: 0.04 },
     controls: [
-      { name: "MORPH", label: "Morph A to B", val: 0, moves: [{ part: "d", param: "morph", lo: 0, hi: 1, curve: "linear" }] },
-      { name: "MATTER", label: "Core timbre", val: pr.breath, moves: [{ part: "d", param: "noise", lo: 0, hi: 1, curve: "linear" }] },
-      { name: "DRIVE", label: "Harmonic drive", val: 0.15, moves: [{ part: "d", param: "drive", lo: 0, hi: 1, curve: "linear" }] },
-      { name: "UNISON", label: "Voice unison", val: 0.15, moves: [{ part: "d", param: "unison", lo: 0, hi: 1, curve: "linear" }] },
-      { name: "STRIKE", label: "Attack shape", val: pr.atk, moves: [{ part: "d", param: "attack", lo: 0.001, hi: 0.8, curve: "exp" }] },
-      { name: "BRIGHT", label: "Tone & cutoff", val: 0.72, moves: [{ part: "d", param: "bright", lo: 0.1, hi: 1.0, curve: "linear" }, { part: "f", param: "cutoff", lo: 1200, hi: 18000, curve: "exp" }] },
-      { name: "SPACE", label: "Stereo width", val: pr.space, moves: [{ part: "d", param: "space", lo: 0, hi: 1, curve: "linear" }, { part: "ch", param: "mix", lo: 0, hi: 0.65, curve: "linear" }] },
+      control("MORPH", "From this program to another", [["dd", "morph", 0, 1]]),
+      control("MATTER", "What it is made of", [["dd", "inharm", 0, 1]]),
+      control("DRIVE", "How hard it is driven", [["dd", "brassiness", 0, 1]]),
+      control("UNISON", "One voice to several", [["dd", "unison", 0, 1]]),
+      control("STRIKE", "How a note starts", [["dd", "strike", 0, 1]]),
+      control("BRIGHT", "Dark to bright", [["dd", "bright", 0, 1], ["f", "cutoff", 320, 16000, "exp"]]),
+      control("SPACE", "Dry to wide", [["dd", "breath", 0.04, 0.98], ["ch", "mix", 0, 0.65]]),
     ],
+    lanes: [],
+    gain: 0.9,
   };
-  return inst;
 }
 
 /** Ensure standard GM mod-wheel vibrato route exists without altering CC 1 = 0 sound. @param {any} p */
@@ -292,12 +301,13 @@ const X = /** @type {any} */ ({
     const ops = patch.ops || [], o0 = ops[0] || {};
     if (o0.type === "SAMPLE" && typeof o0.sample === "string") {
       if (o0.sample === "GM DRUMS") return 128;
-      const m = /^GM (d{3}) /.exec(o0.sample);
+      const m = /^GM (\d{3}) /.exec(o0.sample);
       if (m) return +m[1] - 1;
     }
     if (o0.type === "BUILT" && o0.inst && Array.isArray(o0.inst.parts)) {
       const d = o0.inst.parts.find((/** @type {any} */ q) => q && q.kind === "ddsp");
-      if (d && d.p && typeof d.p.program === "number" && d.p.program >= 0 && d.p.program < 128) return Math.floor(d.p.program);
+      const at = d && d.set ? d.set.program : null;
+      if (typeof at === "number" && at >= 0 && at < 128) return Math.floor(at);
     }
     const nm = String(patch.name || "").trim().toLowerCase();
     if (!nm) return -1;
