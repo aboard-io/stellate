@@ -9,14 +9,16 @@
 //   F.size                  a knob's size
 //   F.job / F.hue          the colour of what a brushed panel does; of a control's rendered cap, by what it moves
 //   F.jack / F.signOf       a jack's colour; the sign beside it, as a path 14 by 9
-//   F.lamps(module)         [{of, at: {node, port}, set, col, kind, stage}]: at, the output it follows; set, a switch's state
+//   F.lamps(module, graph)  [{of, kind, col, at: [{node, port}], by, set, stage}]: see THE LAMPS below
 //
 // A face: { cap, caps: [[names, cap]], big: names, sort: [[names, 'knob' | 'slider']], cols: [[[title, names, what is printed
-// under it]]], lamps: [[jacks, colour, kind]], jacks: [[names, colour]], tips: [[names, colour]], signs: [[names, sign]] }
+// under it]]], lamps: [[jacks, kind]], jacks: [[names, colour]], tips: [[names, colour]], signs: [[names, sign]] }
 (function (root) {
 'use strict';
 const C = { blue: '#1f62c4', red: '#d8332a', orange: '#ee6a1f', yellow: '#e3b21c', green: '#1f8a5c', white: '#f1f1ee', black: '#17181b', silver: '#d3d6da', violet: '#8f78d8', sky: '#3f97dc', nickel: '#b9bcc2', grey: '#8b9098' };
-const LAMP = { red: '#ff3b30', amber: '#ffb21a', white: '#fff3c4', yellow: '#ffe14a' };
+// A lamp's colour says what it reports, on every panel alike, and it is the colour of the cord that would carry it: a sound's
+// level red, a voltage amber, a pulse blue. A voltage below nought is green; a mix past full scale burns white
+const LAMP = { audio: '#ff4636', cv: '#ffae1f', pulse: '#4a9dff', minus: '#35d98a', clip: '#fff1e6' };
 // a cap: body, its rim, the top over it (its radius a part of the body's), the pointer; shape 'bar' a selector's
 const CAPS = {
   skirt: { body: '#08090a', rim: '#70747c', top: C.silver, r: 0.56, ptr: '#ffffff' },                 // black skirt, spun silver top
@@ -41,8 +43,8 @@ const FREQ = /^FREQUENCY$|^SHIFT$/, ALL = /./;
 const osc = [[/SAW/, 'saw'], [/SINE/, 'sine'], [/^(PULSE|SQUARE|MOD SQR)$/, 'square'], [/TRI/, 'tri']];
 const FACES = [
   // ---- the east cabinet's
-  [/^960/, { cap: 'skirt', sort: [[/^[ABC]\d/, 'knob']], tips: [[/^RUN/, C.red], [/^PLAY/, C.black]], lamps: [[/^STAGE/, LAMP.white, 'stage'], [/^RUN$/, LAMP.white, 'set']] }],
-  [/^962/, { cap: 'bar', lamps: [[/^STAGE/, LAMP.white, 'gate']], cols: [[['SHIFT', /^(STAGES|SHIFT|RESET)$/], ['TRIGGER OUTPUTS', /^STAGE \d/]], [['SIGNAL', ALL]]] }],
+  [/^960/, { cap: 'skirt', sort: [[/^[ABC]\d/, 'knob']], tips: [[/^RUN/, C.red], [/^PLAY/, C.black]], lamps: [[/^STAGE/, 'stage'], [/^RUN$/, 'set']] }],
+  [/^962/, { cap: 'bar', lamps: [[/^STAGE/, 'stage']], cols: [[['SHIFT', /^(STAGES|SHIFT|RESET)$/], ['TRIGGER OUTPUTS', /^STAGE \d/]], [['SIGNAL', ALL]]] }],
   [/^961/, { sort: [[/LENGTH/, 'knob']], cols: [[['AUDIO IN', /THRESHOLD|^IN$/], ['TRIGGER', ALL]]] }],
   [/^993/, { tips: [[/^FROM/, C.white], [/ TO V/, C.green]] }],
   [/^911A/, { sort: [[/DELAY/, 'knob']], tips: [[ALL, C.red]] }],
@@ -60,43 +62,43 @@ const FACES = [
   [/^912/, { sort: [[ALL, 'knob']], signs: [[/^ENV/, 'env']] }], [/^95[16]/, {}], [/^984/, {}], [/^994/, {}], [/^995/, { sort: [[ALL, 'knob']] }],
   [/^CP3/, { sort: [[ALL, 'knob']] }], [/^1630/, { big: /^SHIFT$/ }],
   // ---- the west cabinet's
-  [/^245/, { cap: 'mini', caps: [[/STAGES/, 'bar']], sort: [[/^[ABC]\d/, 'knob']], lamps: [[/^STAGE \d/, LAMP.red, 'stage']] }],
-  [/^246/, { cap: 'mini', caps: [[/STAGES/, 'bar']], sort: [[/^[AB]\d/, 'knob']], lamps: [[/^STAGE \d/, LAMP.red, 'stage']] }],
-  [/^248/, { cap: 'mini', caps: [[/STAGES/, 'bar']], tips: [[/SLOPE/, C.white], [/STOP|ONCE/, C.red]], lamps: [[/^STAGE \d/, LAMP.red, 'stage']] }],
+  [/^245/, { cap: 'mini', caps: [[/STAGES/, 'bar']], sort: [[/^[ABC]\d/, 'knob']], lamps: [[/^STAGE \d/, 'stage']] }],
+  [/^246/, { cap: 'mini', caps: [[/STAGES/, 'bar']], sort: [[/^[AB]\d/, 'knob']], lamps: [[/^STAGE \d/, 'stage']] }],
+  [/^248/, { cap: 'mini', caps: [[/STAGES/, 'bar']], tips: [[/SLOPE/, C.white], [/STOP|ONCE/, C.red]], lamps: [[/^STAGE \d/, 'stage']] }],
   [/^258/, { cap: 'black', big: /^FREQ/, cols: [[['OSCILLATOR A', /A$/, 'saw']], [['OSCILLATOR B', ALL, 'square']]] }],
   [/^259/, { cap: 'dial', big: /^(MOD )?FREQ$/, caps: [[/SYMM|ORDER|DRIFT/, 'mini']], signs: osc, cols: [[['MODULATION OSC', /^MOD /]], [['MOD INDEX', /INDEX|^[FA]M/]], [['PRINCIPAL OSC', /^(FREQ|PITCH|DRIFT|SINE|FINAL)$/]], [['TIMBRE', /TIMBRE/], ['HARMONICS', ALL]]] }],
   [/^261/, { cap: 'dial', big: /^(MOD )?FREQ$/, caps: [[/ORDER|WAVE/, 'mini']], signs: osc, cols: [[['MODULATION OSC', /^MOD /]], [['PRINCIPAL OSC', /^(FREQ|PITCH|FM|SINE|FINAL)/]], [['HARMONICS', ALL]]] }],
   [/^256/, { cap: 'mini', caps: [[/OFFSET/, 'dial']], sort: [[ALL, 'knob']] }],
-  [/^257/, { cap: 'black', lamps: [[/^OUT/, LAMP.red, 'level']], cols: [[['1: A + B + OFFSET', /1[AB]?$/]], [['2: A + B + OFFSET', ALL]]] }],
+  [/^257/, { cap: 'black', lamps: [[/^OUT/, 'volt']], cols: [[['1: A + B + OFFSET', /1[AB]?$/]], [['2: A + B + OFFSET', ALL]]] }],
   [/^266/, { cap: 'mini', caps: [[/STATES/, 'mini']], sort: [[/LEVEL/, 'knob']], signs: [[/NOISE/, 'noise'], [/STORED/, 'hump'], [/QUANT/, 'comb'], [/FLUCT/, 'wander']],
-    lamps: [[/^FLUCT/, LAMP.red, 'level'], [/^(STORED|QUANTISED)$/, LAMP.red, 'level']], cols: [[['NOISE SOURCE', /LEVEL|NOISE/], ['SAMPLE AND HOLD', /SAMPLE|HELD/]], [['FLUCTUATING', /RATE|FLUCT/]], [['STORED, QUANTISED', ALL]]] }],
+    lamps: [[/^FLUCT/, 'volt'], [/^(STORED|QUANTISED)$/, 'volt']], cols: [[['NOISE SOURCE', /LEVEL|NOISE/], ['SAMPLE AND HOLD', /SAMPLE|HELD/]], [['FLUCTUATING', /RATE|FLUCT/]], [['STORED, QUANTISED', ALL]]] }],
   [/^277/, { cap: 'dial' }], [/^280/, { cap: 'dial', sort: [[ALL, 'knob']], signs: [[/^OUT/, 'env']] }],
-  [/^281/, { cap: 'dial', sort: [[/ATTACK|DECAY/, 'knob']], tips: [[/^MODE/, C.red], [/^QUAD/, C.yellow]], lamps: [[/^PEAK/, LAMP.amber, 'pulse'], [/^OUT/, LAMP.red, 'level']] }],
+  [/^281/, { cap: 'dial', sort: [[/ATTACK|DECAY/, 'knob']], tips: [[/^MODE/, C.red], [/^QUAD/, C.yellow]], lamps: [[/^PEAK/, 'pulse'], [/^OUT/, 'volt']] }],
   [/^285/, { cap: 'navy', big: FREQ }],
   [/^291 FILTER PAIR/, { cap: 'dial', tips: [[ALL, C.blue]], cols: [[['FILTER 1', /1$/, 'band']], [['FILTER 2', ALL, 'band']]] }],
   [/^291/, { cap: 'dial', big: FREQ, signs: [[/LOW/, 'low'], [/HIGH/, 'high'], [/BAND/, 'band']] }],
-  [/^292/, { cap: 'dial', sort: [[/FALL/, 'knob']], tips: [[ALL, C.blue]], lamps: [[/^MODE/, LAMP.red, 'mode']] }],
-  [/^295/, {}], [/^296/, { lamps: [[/^IN$/, LAMP.red, 'level']] }],
-  [/^207/, { lamps: [[/^OUT$/, LAMP.red, 'level']] }], [/^227/, { cap: 'pale', big: /MASTER/, caps: [[/MASTER/, 'navy']], sort: [[ALL, 'knob']] }],
-  [/^230/, { cap: 'dial', sort: [[/DECAY/, 'knob']], lamps: [[/^PULSE/, LAMP.red, 'pulse']] }],
+  [/^292/, { cap: 'dial', sort: [[/FALL/, 'knob']], tips: [[ALL, C.blue]], lamps: [[/^CV/, 'open']] }],
+  [/^295/, {}], [/^296/, {}],
+  [/^207/, {}], [/^227/, { cap: 'pale', big: /MASTER/, caps: [[/MASTER/, 'navy']], sort: [[ALL, 'knob']] }],
+  [/^230/, { cap: 'dial', sort: [[/DECAY/, 'knob']], lamps: [[/^PULSE/, 'pulse']] }],
   [/^212/, { cap: 'mini', sort: [[/ATTACK|DECAY|FALL/, 'knob']] }], [/^218/, { cap: 'mini' }],
   // ---- the hundred's (drawn by ui/kit/hundred-panel.js). CARRIES: what goes by a jack, where its name alone does not say
-  [/^140 /, { cap: 'black', big: /TEMPO/, lamps: [[/^PULSES$/, LAMP.red, 'pulse']], carries: [[/CV/, 'cv'], [ALL, 'pulse']] }],
+  [/^140 /, { cap: 'black', big: /TEMPO/, lamps: [[/^PULSES$/, 'pulse']], carries: [[/CV/, 'cv'], [ALL, 'pulse']] }],
   [/^165 /, { cap: 'yellow', carries: [[/NOISE/, 'audio'], [/PULSE/, 'pulse'], [ALL, 'cv']] }],
   [/^180 /, { cap: 'black', carries: [[/PULSE/, 'pulse'], [ALL, 'cv']] }],
   [/^158 /, { cap: 'black', big: /^FREQ/, carries: [[/^(PITCH|WAVE)/, 'cv'], [ALL, 'audio']] }],
   [/^111 /, { cap: 'red', carries: [[/^BY/, 'cv']] }],
-  [/^110 /, { lamps: [[/^CV/, LAMP.red, 'open']], carries: [[/^(CV|LEVEL)/, 'cv'], [ALL, 'audio']] }],
+  [/^110 /, { lamps: [[/^CV/, 'open']], carries: [[/^(CV|LEVEL)/, 'cv'], [ALL, 'audio']] }],
   [/^106 /, { cap: 'navy', carries: [[ALL, 'audio']] }],
-  [/^123 /, { cap: 'black', sort: [[ALL, 'knob']], lamps: [[/^STAGE \d/, LAMP.red, 'stage']], carries: [[/^ROW/, 'cv'], [ALL, 'pulse']] }],
+  [/^123 /, { cap: 'black', sort: [[ALL, 'knob']], lamps: [[/^STAGE \d/, 'stage']], carries: [[/^ROW/, 'cv'], [ALL, 'pulse']] }],
   [/^112 /, { cap: 'black', carries: [[/PRESSURE/, 'cv'], [ALL, 'pulse']] }],
   // ---- the suitcase's: a colour a job, on its sliders and its switches alike
-  [/^208 SEQ/, { cap: 'bar', tint: C.blue, lamps: [[/^STAGE \d/, LAMP.amber, 'stage']] }],
-  [/^208 PULSER/, { tint: C.yellow, lamps: [[/^PULSE$/, LAMP.amber, 'pulse']], jacks: [[/^RAMP/, C.yellow]] }],
-  [/^208 ENV/, { tint: C.orange, lamps: [[/^OUT/, LAMP.amber, 'level']], jacks: [[/^OUT/, C.orange]], signs: [[/^OUT/, 'env']] }],
-  [/^208 RANDOM/, { cap: 'pale', lamps: [[/^RANDOM$/, LAMP.yellow, 'level']], jacks: [[/^(RANDOM|WANDER)$/, C.white]] }],
+  [/^208 SEQ/, { cap: 'bar', tint: C.blue, lamps: [[/^STAGE \d/, 'stage']] }],
+  [/^208 PULSER/, { tint: C.yellow, lamps: [[/^PULSE$/, 'pulse']], jacks: [[/^RAMP/, C.yellow]] }],
+  [/^208 ENV/, { tint: C.orange, lamps: [[/^OUT/, 'volt']], jacks: [[/^OUT/, C.orange]], signs: [[/^OUT/, 'env']] }],
+  [/^208 RANDOM/, { cap: 'pale', lamps: [[/^RANDOM$/, 'volt']], jacks: [[/^(RANDOM|WANDER)$/, C.white]] }],
   [/^208 OSC/, { cap: 'red', signs: osc, sort: [[/^(MOD FREQ|FM INDEX|AM INDEX|FREQ|TIMBRE)$/, 'slider']], tips: [[/^MOD|INDEX/, C.green], [ALL, C.red]], cols: [[['MODULATION OSC', /^MOD|INDEX|^[FA]M/]], [['COMPLEX OSC', ALL]]] }],
-  [/^208 GATES/, { tint: '#26282d', sort: [[/OFFSET/, 'slider']], lamps: [[/^CV/, LAMP.yellow, 'open']], cols: [[['GATE 1', /1$/]], [['GATE 2', ALL]]] }],
+  [/^208 GATES/, { tint: '#26282d', sort: [[/OFFSET/, 'slider']], lamps: [[/^CV/, 'open']], cols: [[['GATE 1', /1$/]], [['GATE 2', ALL]]] }],
   [/^208 DET/, { cap: 'navy', sort: [[/DECAY/, 'knob']] }],
 ];
 // a brushed panel wears a colour for what it does: along its top, and on its knobs and sliders
@@ -152,20 +154,97 @@ function short(v, unit) {
 }
 
 // ======================================================================= the lamps
-/** M a module of S88Racks.rackOf */
-function lamps(m) {
-  const out = [], f = of(m); if (!f.lamps) return out;
-  for (const [re, col, kind] of f.lamps) {
-    if (kind === 'set' || kind === 'mode') { for (const k of m.knobs) if (re.test(k.name)) {
-      if (kind === 'set') out.push({ of: k.name, set: k.value >= 0.5, col, kind });
-      else { const v = Math.round(k.value); out.push({ of: k.name, set: v !== 2, col, kind, part: 'level' }, { of: k.name, set: v !== 1, col, kind, part: 'tone' }); } }
-      continue; }
-    for (const j of m.jacks) { if (!re.test(j.name) || (j.dir === 'in') !== (kind === 'open' || /^(IN)$/.test(j.name))) continue;
-      const audio = j.dir === 'in' && kind !== 'open';
-      // (a gate's lamp follows what opens it: the sum its CV jack goes into; a lamp of a sound's size cannot be followed)
-      out.push({ of: j.name, at: audio ? null : { node: j.node, port: j.dir === 'in' ? 0 : j.port }, col, kind, stage: kind === 'stage' ? Number(/\d+$/.exec(j.name)[0]) : 0 }); }
-  }
-  return out;
+// What each is of. A kind says how what is read becomes light (ui/kit/rack-lamps.js):
+//   level   how loud a sound is. CLIP: a mix, which burns white past full scale
+//   volt    a voltage: as bright as it is far from nought, amber above it and green below
+//   open    how far a gate or an amplifier is open; cut, the same of a filter, by its cutoff
+//   pulse   a gate or a clock's pulse: on while it is high, and never too short to be seen
+//   stage   the stage a sequencer is on; key, a key is down; set, a switch, lit only while a note sounds
+const FILTERS = /^(LADDER|SVF|DIODE|POLES|LOWPASS|HIGHPASS|BANDPASS|BUTTER|ELLIPTIC|PHASER)$/, STEPPED = /^(AND|OR|GREATER|STAGE|GATE|PICK)$/, SLOW = /^(ROW|STEPS|SH|DRIFT|FUNC|LFO|QUANT|VELOCITY|NUMBER|KNOB|SLEW|SMOOTH|FOLLOW)$/;
+const HELD = /HOLD|^S AND H|^OFFSETS|^RANDOM$|^1050/; // (what they hold, or move, is a voltage)
+const LFOS = /LFO|LOW FREQ|VIBRATO|^GEN [AB]|JOYSTICK|^DIAL|TRAPEZOID$|CRESCENDO|CAPSTAN|^PWM|WAVE POSITION|PINCH/, VOLTS = /^(CONTROL|RANDOM|SEQUENCE)$/;
+const MIXES = /MIX|^CP3|^207|^227|^106|^VECTOR|^REGISTERS|^TRACKS|^OUT(PUT)?( \d)?$|^AUX OUT|^MATRIX/, FX = /ECHO|PHASER|DRIVE|SPRING|DELAY|FOLDER|^FOLD|^277|^285|SHIFT|TANK|BUCKETS|THREE (BANDS|PEAKS)|COMB|^905|PREAMP|DIFFUSEURS|^HEAD|WOOD|BODY/;
+/** what leaves by jack J, whose node is of TYPE: 'audio', 'cv' or 'pulse' */
+function sort(m, j, type) {
+  const said = said_(m, j); if (said) return said;
+  if (HELD.test(m.name) && carries(m, j) !== 'pulse' && !STEPPED.test(type) && type !== 'NOISE') return 'cv';
+  if (LFOS.test(m.name) || m.euro != null && VOLTS.test(m.euro)) return STEPPED.test(type) || PULSE.test(j.name) && !/RANDOM/.test(j.name) ? 'pulse' : 'cv';
+  return STEPPED.test(type) ? 'pulse' : SLOW.test(type) ? 'cv' : type === 'VCO' && !PULSE.test(j.name) ? 'audio' : carries(m, j) === 'pulse' && type === 'VCO' ? 'audio' : carries(m, j);
 }
-root.S88RackFaces = { job, hue, of, dial, size, tint, capOf, jack, carries, says: said_, signOf, SIGNS, short, lamps, styleOf, COLOURS: C };
+const digits = s => (/(\d+)$/.exec(s) || [])[1] || '';
+/**
+ * The lamps of M, a module of S88Racks.rackOf in GRAPH: [{of, kind, col, at, by, ...}].
+ * AT is the outputs it follows, the strongest of them: [{node, port}]. BY is the jack it stands beside, null for the head.
+ */
+function lamps(m, graph) {
+  const nodes = (graph && graph.nodes) || [], wires = (graph && graph.wires) || [], node = id => nodes.find(n => n.id === id) || { type: '', p: {} };
+  const mine = new Set(m.nodes || []), type = j => node(j.node).type, f = of(m), list = [];
+  const add = (kind, name, at, by, more) => list.push({ of: name, kind, col: LAMP[{ level: 'audio', volt: 'cv', open: 'cv', cut: 'cv', stage: 'pulse', key: 'pulse', set: 'pulse' }[kind] || 'pulse'], at, by: by || null, stage: 0, ...more });
+  /** what comes to input I of node ID: the output it is cabled to; [] when nothing is */
+  const from = (id, i) => { const ins = (root.S88Micro && root.S88Micro.NODES[node(id).type] || { ins: [] }).ins, w = wires.find(q => q.to === id && (q.in === i || ins[i] && q.in === ins[i][0])); if (!w) return []; const outs = (root.S88Micro.NODES[node(w.from).type] || { outs: [] }).outs, port = typeof w.out === 'number' ? w.out : Math.max(0, outs.findIndex(o => o[0] === w.out)); return [{ node: w.from, port }]; };
+  const real = m.jacks.filter(j => j.kind !== 'j'), outs = real.filter(j => j.dir === 'out'), ins = real.filter(j => j.dir === 'in'), spot = j => ({ node: j.node, port: j.port });
+  const LIGHT = { audio: 'level', cv: 'volt', pulse: 'pulse' };
+  // ---- the switches, and the stages: a lamp each
+  for (const [re, kind] of f.lamps || []) if (kind === 'set') for (const k of m.knobs) if (re.test(k.name)) add('set', k.name, [], null, { set: k.value >= 0.5 });
+  const stages = outs.filter(j => /^(STAGE|GATE) \d+$/.test(j.name)), run = nodes.find(n => mine.has(n.id) && n.type === 'STEPS'), rows = m.knobs.filter(k => /^A ?\d+$/.test(k.name)).length, rest = outs.filter(j => !stages.includes(j));
+  if (stages.length > 2) for (const j of stages) { // (by where its sequencer is: a stage's own jack is nothing until a cord is in it)
+    const at = type(j) === 'STAGE' ? from(j.node, 0) : [], own = Number((node(j.node).p || {}).stage), stage = Number(digits(j.name));
+    add('stage', 'STAGE ' + stage, at.length ? at : [spot(j)], j, { stage, step: at.length ? own || stage : 0 });
+  }
+  else if (run && rows > 2) for (let k = 1; k <= rows; ++k) add('stage', 'STAGE ' + k, [{ node: run.id, port: 0 }], null, { stage: k, step: k });
+  const staged = list.some(l => l.kind === 'stage');
+  if (staged) { const j = rest.find(q => sort(m, q, type(q)) === 'pulse'); if (j && !/^(245|246|248|208|123)/.test(m.name)) add('pulse', j.name, [spot(j)], j); return list; }
+  // ---- what the panels of the photographs have
+  for (const [re, kind] of f.lamps || []) {
+    if (kind === 'set' || kind === 'stage') continue;
+    for (const j of kind === 'open' ? ins : outs) if (re.test(j.name)) add(kind, j.name, [{ node: j.node, port: kind === 'open' ? 0 : j.port }], j);
+  }
+  if (list.length) return list;
+  // ---- a keyboard: a key is down, whether or not its gate is cabled
+  if (/^KEYS/.test(m.name) && !outs.some(j => /GATE/.test(j.name))) { add('key', 'KEY', [], outs[0]); return list; }
+  const gate = outs.find(j => /^GATE/.test(j.name)); if (/^KEY|KEYBOARD|TOUCH|^218|^112|^95[16]/.test(m.name) && gate) { add('key', 'KEY', [], gate); const p = outs.find(j => /PRESSURE|VELOCITY/.test(j.name)); if (p) add('volt', p.name, [spot(p)], p); return list; }
+  // ---- a mix: its channels, after their levels, and what leaves it
+  if (/^OUT$/.test(m.name) && !outs.length) { add('level', 'OUT', ins.flatMap(j => from(j.node, j.port)), ins[0], { clip: true }); return list; }
+  if (MIXES.test(m.name) && !/^POLE/.test(m.name)) {
+    const ch = ins.filter(j => !/CV|PAN/.test(j.name) && sort(m, j, '') === 'audio'), numbered = ch.filter(j => /^(IN|CH) \d+$/.test(j.name)), after = numbered.length > 2 && numbered.length < 9 && numbered.every(j => type(j) === 'GAIN');
+    if (after) for (const j of numbered) add('level', j.name, [{ node: j.node, port: 0 }], j, { clip: true });
+    if (outs.length && outs.length < 3) { const same = outs.length === 2 && /INV/.test(outs[1].name) ? outs.slice(0, 1) : outs; for (const j of same) { const cv = sort(m, j, type(j)) === 'cv'; add(cv ? 'volt' : 'level', j.name, [spot(j)], j, { clip: !cv }); } }
+    else if (outs.length) { const cv = sort(m, outs[0], type(outs[0])) === 'cv'; add(cv ? 'volt' : 'level', 'OUT', outs.map(spot), null, { clip: !cv }); }
+    else for (const [i, side] of [ch.filter((_, k) => !(k % 2)), ch.filter((_, k) => k % 2)].entries()) if (side.length && ch.length > 2 || side.length) add('level', ch.length === 2 ? side[0].name : ['LEFT', 'RIGHT'][i], side.flatMap(j => from(j.node, j.port)), ch.length === 2 ? side[0] : null, { clip: true });
+    if (list.length) return list;
+  }
+  // ---- a filter's opening, or an amplifier's: what it is told, after its own knob and amounts
+  const doors = [], fixed = /FIXED|BANK|ENV/.test(m.name);
+  for (const n of nodes) if (mine.has(n.id)) {
+    if (n.type === 'LPG') doors.push(['open', from(n.id, 1)]);
+    else if (!fixed && FILTERS.test(n.type) && /FILT|^29[1]|^904|LADDER|DIODE|POLE|LPF|HPF|PASS|TIMBRE|^10(06|47)/.test(m.name)) doors.push(['cut', from(n.id, 1)]);
+  }
+  if (!doors.length && !fixed && /VCA|GATE|AMP|^902|SWELL|TOUCHE|LOUDNESS|VOLUME|^OUTPUT/.test(m.name)) for (const n of nodes) if (mine.has(n.id) && n.type === 'MULT') doors.push(['open', from(n.id, 1)]);
+  const known = doors.filter((d, i) => d[1].length && doors.findIndex(q => q[1].length && q[1][0].node === d[1][0].node && q[1][0].port === d[1][0].port) === i), cvs = ins.filter(j => /CV|ACCENT/.test(j.name) && !/RES|Q |MORPH/.test(j.name));
+  if (known.length) {
+    const few = known.slice(0, 2), sound = outs.filter(j => sort(m, j, type(j)) === 'audio');
+    few.forEach(([kind, at], i) => { const by = few.length > 1 ? cvs.find(j => digits(j.name) === String(i + 1)) || cvs[i] : cvs[0]; add(kind, few.length > 1 ? 'OPEN ' + (i + 1) : 'OPEN', at, by); });
+    if (few.length < 2 && sound.length) add('level', sound.length > 1 ? 'SIGNAL' : sound[0].name, sound.map(spot), sound.length > 1 ? null : sound[0]);
+    else if (few.length > 1) sound.slice(0, 2).forEach(j => add('level', j.name, [spot(j)], j));
+    return list;
+  }
+  // ---- an effect: the sound that comes in, and the sound that goes out
+  const heard = ins.filter(j => /^(IN|PUSH|L|R|IN [LR1]|CARRIER|A)$/.test(j.name) && (m.fx || sort(m, j, '') === 'audio'));
+  if ((m.fx || m.euro === 'EFFECT' || FX.test(m.name)) && heard.length && outs.length) {
+    add('level', heard.length > 1 ? 'IN' : heard[0].name, heard.flatMap(j => from(j.node, j.port)), heard[0], { name: 'IN' });
+    const out = outs.filter(j => sort(m, j, type(j)) === 'audio'), all = out.length ? out : outs; add('level', all.length > 1 ? 'OUT' : all[0].name, all.map(spot), all.length > 1 ? null : all[0]); return list;
+  }
+  // ---- anything else: what leaves it, a lamp for each output of one or two, and one for each kind of many
+  if (!outs.length) { const all = ins.length ? ins : []; if (all.length) add('level', 'IN', all.flatMap(j => from(j.node, j.port)), all.length === 1 ? all[0] : null); if (all.length) return list;
+    // (knobs alone, wired inside: what they send)
+    const sent = wires.filter(w => mine.has(w.from) && !mine.has(w.to)).flatMap(w => from(w.to, w.in)); if (sent.length) add('volt', 'VOLTAGE', sent); return list; }
+  if (outs.length < 3 && !/INV/.test(outs[outs.length - 1].name)) for (const j of outs) add(LIGHT[sort(m, j, type(j))], j.name, [spot(j)], j);
+  else for (const s of ['audio', 'cv', 'pulse']) {
+    const some = outs.filter(j => sort(m, j, type(j)) === s && !/INV/.test(j.name)); if (!some.length || list.length > 1) continue;
+    add(LIGHT[s], some.length === 1 ? some[0].name : { audio: 'SIGNAL', cv: 'VOLTAGE', pulse: 'PULSE' }[s], some.map(spot), some.length === 1 ? some[0] : null);
+  }
+  if (!list.length) add('level', 'SIGNAL', outs.map(spot), null);
+  return list;
+}
+root.S88RackFaces = { job, hue, of, dial, size, tint, capOf, jack, carries, says: said_, signOf, SIGNS, short, lamps, LAMP, sort, styleOf, COLOURS: C };
 })(typeof window !== 'undefined' ? window : globalThis);

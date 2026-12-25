@@ -1,6 +1,7 @@
-// What an instrument says of itself to the lamps that watch it (src/stellate88/Taps.h: DRONE, VOICES, WAVE), from the engine:
+// What an instrument says of itself to the lamps that watch it (src/stellate88/Taps.h: DRONE, VOICES, WAVE, RACK), from the engine:
 //   1. the Drone Lab's LFOs, voice by voice, and what comes through each throttle of its bank
 //   2. which voice has which note     3. a track's own wave     4. nothing is measured, and no sound changes, for being watched
+//   5. a rack's outputs, in the voice that sounds: its control side, its sound and its models (src/stellate88/RackLook.h)
 // S88_ENGINE_DIR=build for a local WebAssembly build.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -51,4 +52,21 @@ const voice = { mode: 0, patch: { ops: [{ type: 'OSC', level: 60 }] } }, song = 
   const s = D.preset('unison'), two = [await engine(D.song(s)), await engine(D.song(s))]; for (const k of [DRONE, VOICES, WAVE]) two[0].watch(k); for (const e of two) e.call('noteOn', 0, D.root(s), 100);
   const [a, b] = two.map(e => e.run(1)); assert(a.some(v => Math.abs(v) > 0.001)); assert.deepEqual(a, b, 'to the bit');
 }
-console.log('lamp taps: the drone, the voices, a wave, and no sound changed');
+{ // ---- 5. a rack: what each lamp of it is told
+  const K = await import('./hosts-kit.mjs'); for (const f of ['rack-signals', 'rack-looks', 'rack-faces']) require(join(root, 'ui/kit/' + f + '.js'));
+  const { S88RackFaces: F, S88RackLooks: L, S88RackCase: C, S88Racks: R } = window, RACK = 8, got = { lo: 0, hi: 0, last: 0 };
+  for (const id of ['eurorack', 'eurorack-bowed-wood', 'hundred']) {
+    await K.init(1); await K.mountRack(id, 0); const s = K.clone(K.M.song), at = R.rackAt(s, 0), e = s.micro[at.design], g = e.graph, rack = g.case ? C.faces(g) : R.rackOf(g);
+    const lamps = rack.modules.flatMap(m => F.lamps(m, g).map(l => ({ ...l, module: m.name }))), plan = L.plan(e, lamps); assert(plan.asks.length > 5 && plan.asks.length <= L.MOST, id);
+    if (id === 'eurorack-bowed-wood') assert(plan.asks.some(a => typeof a[0] === 'string'), 'a model is asked by its own name');
+    const [a, b] = [await K.engine(K.Hosts.expand(s)), await K.engine(K.Hosts.expand(s))], tap = a.call('tapWatch', 0, 0, -1, RACK); assert(tap.id >= 0, tap.error || 'the engine is older than this test');
+    a.call('rackLook', 7, 0, at.op, plan.size, plan.asks);
+    const read = () => { const q = Uint8Array.from(atob(a.call('tapPack', tap.id)), c => c.charCodeAt(0)), v = new DataView(q.buffer); return q[6] & 1 ? Array.from({ length: v.getUint32(8, true) }, (_, i) => v.getFloat32(24 + 4 * i, true)) : null; };
+    const same = secs => { const x = a.play(secs), y = b.play(secs); assert.deepEqual(x, y, id + ': the same sound, watched or not'); return x; };
+    same(0.1); const quiet = read(); assert(!quiet || quiet[1] === 0, id + ': nothing sounds'); for (const x of [a, b]) x.call('noteOn', 0, 48, 100);
+    const loud = K.peak(same(0.4)); let f = read(); assert(loud > 1e-3, id + ' sounds: ' + loud); assert.equal(f.length, L.HEAD + L.EACH * plan.asks.length); assert.deepEqual(f.slice(0, 2), [7, 1]);
+    assert(lamps.filter((l, i) => plan.at[i].length && L.engine(f, plan.at[i], got) && Math.abs(L.light(l, got, { f0: 131 })) > 0.06).length > 3, id + ' is lit');
+    assert(f.every(Number.isFinite)); for (const x of [a, b]) x.call('noteOff', 0, 48); for (let i = 0; i < 40; ++i) same(0.25); read(); same(0.1); f = read(); assert(!f || f[1] === 0, id + ': over when its voice is');
+  }
+}
+console.log('lamp taps: the drone, the voices, a wave, a rack, and no sound changed');

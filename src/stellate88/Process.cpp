@@ -1282,6 +1282,10 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 float said[drone::Unit::WATCHED];
                 if (seen && tapBank.frameDue(chanPl, TAP_DRONE, n) && d->watched(said)) tapBank.pushFrame(chanPl, TAP_DRONE, said, drone::Unit::WATCHED);
             }
+            if (tWatch && t == rackLook.list().track && tapBank.frameDue(chanPl, TAP_RACK, n)) {
+                float said[RackLook::HEAD + RackLook::EACH * RackLook::MOST];
+                tapBank.pushFrame(chanPl, TAP_RACK, said, rackLook.frame(said));
+            }
             if (tWatch && tapBank.frameDue(chanPl, TAP_VOICES, n)) { // (which slot has which note)
                 float said[3 * numVoices];
                 for (int vi = 0; vi < numVoices; ++vi) {
@@ -1852,6 +1856,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     const Song& S = cur->song;
     tapBank.beginBlock(clock16(), 1.0 / s16());
     struct TapScope { TapBank& tb; ~TapScope() { tb.endBlock(); } } tapScope { tapBank };
+    lookBegin();
     blockPos = 0;
     // (before the commands: a key struck by hand comes as one, and is of this block)
     for (int t = 0; t < numTracks; ++t) trk[size_t(t)].struck.settle();

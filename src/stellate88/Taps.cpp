@@ -357,7 +357,7 @@ bool TapBank::readLocked(int id, TapReadout& out) {
         return true;
     }
 
-    if (s.kind == TAP_DRONE || s.kind == TAP_VOICES) { // (the newest of those that wait. Each says on its last value how long it is)
+    if (s.kind == TAP_DRONE || s.kind == TAP_VOICES || s.kind == TAP_RACK) { // (the newest of those that wait. Each says on its last value how long it is)
         const uint32_t last = (w - 1u) & RING_MASK;
         const uint32_t n = std::min(avail, uint32_t(s.d1[last]));
         out.count = int(n);
