@@ -3,6 +3,7 @@
 // Exports window.S88ModelDDsp.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 
 const RANGES = ['LO', "32'", "16'", "8'", "4'", "2'"];
 const RANGE_MULT = [0.03125, 0.25, 0.5, 1.0, 2.0, 4.0];
@@ -52,7 +53,7 @@ const PRESETS = {
   lucky: {
     id: 'lucky',
     label: 'LUCKY LEAD',
-    about: 'Thick detuned 3-osc saw/square glide lead with warm ladder filter bite.',
+    get about() { return msg('model-d-about-lucky'); },
     patch: {
       tune: 0.5, glide: 0.26, glideOn: true, decayOn: true, modMix: 0.18, oscMod: false, filterMod: false, modWheel: 0.14,
       osc: [
@@ -71,7 +72,7 @@ const PRESETS = {
   funk: {
     id: 'funk',
     label: 'FUNK BASS',
-    about: 'Snappy resonant mono bass driven into the phones->ext-in overload loop.',
+    get about() { return msg('model-d-about-funk'); },
     patch: {
       tune: 0.5, glide: 0.08, glideOn: false, decayOn: false, modMix: 0.08, oscMod: false, filterMod: false, modWheel: 0.0,
       osc: [
@@ -90,7 +91,7 @@ const PRESETS = {
   brass: {
     id: 'brass',
     label: 'WARM BRASS',
-    about: 'Slow-blooming 3-sawtooth brass swell with gentle fifths & long decay.',
+    get about() { return msg('model-d-about-brass'); },
     patch: {
       tune: 0.5, glide: 0.12, glideOn: false, decayOn: true, modMix: 0.14, oscMod: true, filterMod: false, modWheel: 0.08,
       osc: [
@@ -109,7 +110,7 @@ const PRESETS = {
   sub: {
     id: 'sub',
     label: 'TUBE SUB',
-    about: 'Deep triangle & narrow pulse sub pushed hard through the red feedback wire.',
+    get about() { return msg('model-d-about-sub'); },
     patch: {
       tune: 0.5, glide: 0.15, glideOn: true, decayOn: true, modMix: 0.05, oscMod: false, filterMod: false, modWheel: 0.0,
       osc: [
@@ -128,7 +129,7 @@ const PRESETS = {
   space: {
     id: 'space',
     label: 'SPACE LFO',
-    about: 'Osc 3 unhooked from keyboard in LO mode sweeping both pitch & ladder cutoff.',
+    get about() { return msg('model-d-about-space'); },
     patch: {
       tune: 0.5, glide: 0.48, glideOn: true, decayOn: true, modMix: 0.32, oscMod: true, filterMod: true, modWheel: 0.56,
       osc: [
@@ -147,7 +148,7 @@ const PRESETS = {
   zap: {
     id: 'zap',
     label: 'ACID ZAP',
-    about: 'High-emphasis squelchy ladder contour with overloaded sharktooth edge.',
+    get about() { return msg('model-d-about-acid'); },
     patch: {
       tune: 0.5, glide: 0.22, glideOn: true, decayOn: false, modMix: 0.42, oscMod: false, filterMod: true, modWheel: 0.28,
       osc: [

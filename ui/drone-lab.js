@@ -11,6 +11,7 @@
 // Defines window.S88DroneLab {mount, refresh, stop, runtime}.
 'use strict';
 (function (root) {
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const D = root.S88DroneVoices, L = root.S88LabKit, T = root.S88DroneTunings, P = root.S88DronePlayer, Store = root.S88LabStore;
 const COLORS = ['#1D5BFF', '#E52521', '#00A859', '#7B2CBF'], ON = ['#FFF', '#FFF', '#111', '#FFF']; // (the voices', and the ink on each)
 const FONT = 'ui-monospace, SFMono-Regular, Menlo, monospace', NS = 'http://www.w3.org/2000/svg';
@@ -136,7 +137,7 @@ function pop(anchor, name, cls, build) {
  * the arrow keys; Delete takes it away; a tap opens it large */
 function amount(parent, o) {
   const x = el(parent, 'button', 'dl-amt' + (o.own ? ' own' : '')); x.type = 'button'; x.style.setProperty('--c', o.color); x.setAttribute('role', 'slider'); x.setAttribute('aria-label', o.name); x.setAttribute('aria-valuemin', o.lo); x.setAttribute('aria-valuemax', o.hi); x.setAttribute('data-drag-lock', ''); x.dataset.key = 'amt ' + o.name;
-  x.title = o.name + '. Drag up or down; tap to see it large or take it away';
+  x.title = msg('drone-lab-knob-tip', { name: o.name });
   el(x, 'b', '', o.short); const n = el(x, 'span'); let v = o.get();
   const show = () => { v = o.get(); n.textContent = (o.lo < 0 && v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v)); x.setAttribute('aria-valuenow', Math.round(v)); x.style.setProperty('--u', String(Math.abs(v) / o.hi)); };
   const put = y => { o.set(clamp(y, o.lo, o.hi)); show(); push(); }; show();
@@ -147,7 +148,7 @@ function amount(parent, o) {
   x.onclick = () => { if (x._far) { x._far = false; return; } open(); };
   x.onkeydown = e => { const by = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[e.key]; if (by) { e.preventDefault(); e.stopPropagation(); put(v + by * (e.shiftKey ? 5 : 1)); } else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); o.away(); } };
   const open = () => pop(x, o.name, 'dl-pop-amt', (p, close) => { el(p, 'div', 'dl-pop-t', o.name);
-    const HW = root.S88HwControls, row = el(p, 'div', 'dl-pop-row'); row.innerHTML = HW.renderSliderHtml({ skin: 'studio', accent: o.color, label: 'AMOUNT', name: o.name + ', amount', min: o.lo, max: o.hi, value: v, def: o.lo < 0 ? 0 : 60, vertical: false, valueText: String(Math.round(v)) }); HW.bindControls(row, (_, q) => { put(q); return String(Math.round(q)); });
+    const HW = root.S88HwControls, row = el(p, 'div', 'dl-pop-row'); row.innerHTML = HW.renderSliderHtml({ skin: 'studio', accent: o.color, label: msg('drone-lab-amount'), name: o.name + ', amount', min: o.lo, max: o.hi, value: v, def: o.lo < 0 ? 0 : 60, vertical: false, valueText: String(Math.round(v)) }); HW.bindControls(row, (_, q) => { put(q); return String(Math.round(q)); });
     btn(p, 'p-btn t-red', 'TAKE AWAY', '', () => { close(); o.away(); }); });
   return x;
 }
@@ -175,7 +176,7 @@ const dot = (g, x, y, r = 3.5, ink = '#FFB800') => { g.fillStyle = ink; g.stroke
 // and Y, with Shift Z; a double click puts it in the middle. pane(g, w, h, at, now) draws a side of its own
 function cube(parent, { label, color, get, set, live, pane, one }) {
   const box = el(parent, 'div', 'dl-cube'), cvs = el(box, 'canvas', 'dl-cube-3d'), side = pane && el(box, 'canvas', 'dl-cube-pane'), Q = root.S88Cube, RAIL = one ? 0 : 18, END = { top: 9, foot: 9 }, O = { y: one ? false : undefined, z: one ? false : undefined };
-  cvs.tabIndex = 0; cvs.setAttribute('role', 'group'); cvs.dataset.key = label; cvs.title = one ? 'Drag across' : 'Drag in the cube: X and Y. Pull past its edge, or drag the rail: Z. Double-click: the middle';
+  cvs.tabIndex = 0; cvs.setAttribute('role', 'group'); cvs.dataset.key = label; cvs.title = one ? msg('drone-lab-drag-across') : msg('drone-lab-drag-in-the-cube-x-and');
   const name = () => { const v = get(); cvs.setAttribute('aria-label', label + ': ' + ['X', 'Y', 'Z'].map((a, i) => a + ' ' + pct(v[i] * 100)).join(', ')); };
   let key = '';
   const paint = () => {
@@ -219,33 +220,33 @@ function lfoArt(g, w, h, i, ink = '#111') {
 const small = (parent, paint) => { const c = el(parent, 'canvas'); lab.paint.push(() => { const f = fit(c); if (f) paint(f.g, f.w, f.h); }); return c; };
 function lfos(parent) {
   const s = st(), sec = section(parent, 'LFOS', 'dl-lfos'), rack = el(parent, 'div', 'dl-rack'); // (the twelve stay in sight as the page goes by: they are dragged to what is under them)
-  parent.insertBefore(rack, sec); sec.head.remove(); rack.setAttribute('role', 'group'); rack.setAttribute('aria-label', 'LFOs'); el(rack, 'h3', 'raw-card-title', 'LFOS');
+  parent.insertBefore(rack, sec); sec.head.remove(); rack.setAttribute('role', 'group'); rack.setAttribute('aria-label', msg('drone-lab-lfos')); el(rack, 'h3', 'raw-card-title', msg('drone-lab-lfos-caps'));
   const tiles = el(rack, 'div', 'dl-tiles'); lab.hint = el(rack, 'div', 'dl-hint'); lab.hint.setAttribute('role', 'status'); lab.hint.hidden = true;
   s.lfos.forEach((l, i) => {
     const n = i + 1, used = s.routes.filter(r => r.lfo === n).length, t = el(tiles, 'div', 'dl-lfo' + (i === lab.lfo ? ' on' : '') + (used ? ' used' : '')), face = btn(t, 'dl-lfo-face', null, 'LFO ' + n + (used ? ', on ' + used + ' controls' : ''));
-    face.dataset.key = 'lfo ' + n; face.setAttribute('aria-pressed', i === lab.lfo); face.title = 'Drag it onto any control. Hold: its shape';
+    face.dataset.key = 'lfo ' + n; face.setAttribute('aria-pressed', i === lab.lfo); face.title = msg('drone-lab-drag-it-onto-any-control-hold');
     small(face, (g, w, h) => lfoArt(g, w, h, i, used || i === lab.lfo ? '#111' : '#8C887C'));
     carry(face, { kind: 'lfo', id: n }, { tap: () => { lab.lfo = i; draw(); }, long: () => { lab.lfo = i; draw(); shape(i); } });
-    const j = btn(t, 'dl-jack', String(n), 'Connect LFO ' + n); j.title = 'Tap, then tap a control'; j.dataset.key = 'jack ' + n; carry(j, { kind: 'lfo', id: n });
+    const j = btn(t, 'dl-jack', String(n), 'Connect LFO ' + n); j.title = msg('drone-lab-tap-then-tap-a-control'); j.dataset.key = 'jack ' + n; carry(j, { kind: 'lfo', id: n });
   });
   const i = lab.lfo, l = s.lfos[i], id = 'lfo' + (i + 1), row = el(sec, 'div', 'dl-lfo-row'), M = root.S88;
-  const pic = btn(row, 'dl-lfo-big', null, 'LFO ' + (i + 1) + ' shape: ' + M.LFO_SHAPES[l.shape], () => shape(i)); pic.dataset.key = 'shape'; small(pic, (g, w, h) => lfoArt(g, w, h, i)); el(pic, 'span', '', 'LFO ' + (i + 1) + ': ' + M.LFO_SHAPES[l.shape]);
-  const ks = el(row, 'div', 'dl-ks'), last = M.LFO_DIVS.length - 1, sync = { name: 'LFO ' + (i + 1) + ' TIME', label: 'TIME', lo: 1, hi: last, step: 1, def: 14, show: v => M.LFO_DIVS[Math.round(v)], get: () => l.div, set: v => { l.div = Math.round(v); }, read: D.reads.list(M.LFO_DIVS) };
+  const pic = btn(row, 'dl-lfo-big', null, 'LFO ' + (i + 1) + ' shape: ' + M.LFO_SHAPES[l.shape], () => shape(i)); pic.dataset.key = 'shape'; small(pic, (g, w, h) => lfoArt(g, w, h, i)); el(pic, 'span', '', msg('drone-lab-lfo-shape', { index: i + 1, shape: M.LFO_SHAPES[l.shape] }));
+  const ks = el(row, 'div', 'dl-ks'), last = M.LFO_DIVS.length - 1, sync = { name: 'LFO ' + (i + 1) + ' TIME', label: msg('drone-lab-time'), lo: 1, hi: last, step: 1, def: 14, show: v => M.LFO_DIVS[Math.round(v)], get: () => l.div, set: v => { l.div = Math.round(v); }, read: D.reads.list(M.LFO_DIVS) };
   if (l.div) { const w = el(ks, 'div', 'dl-ctl'), k = knob(w, id + '.rate', { control: sync }); k.removeAttribute('data-ctl'); } else knob(ks, id + '.rate');
   const time = btn(ks, 'p-btn' + (l.div ? ' active' : ''), 'IN TIME', 'LFO ' + (i + 1) + ' in time with the song', () => run('choose', { control: id + '.div', value: M.LFO_DIVS[l.div ? 0 : 14] })); time.setAttribute('aria-pressed', !!l.div); time.dataset.key = 'intime';
   knob(ks, id + '.depth'); knob(ks, id + '.phase');
-  const all = { name: 'LFO PHASE, VOICE TO VOICE', label: 'VOICE TO VOICE', lo: 0, hi: 180, step: 5, def: 0, show: v => Math.round(v) + '°', get: () => s.spread, set: v => { s.spread = v; } }, sp = el(ks, 'div', 'dl-ctl dl-spread'); knob(sp, 'spread', { control: all }).removeAttribute('data-ctl'); sp.title = 'Each voice hears every LFO this far after the voice before it';
-  const goes = el(row, 'div', 'dl-goes'), mine = s.routes.filter(r => r.lfo === i + 1); el(goes, 'span', 'dl-goes-t', mine.length ? 'MOVES' : 'Drag it onto anything with a knob');
+  const all = { name: 'LFO PHASE, VOICE TO VOICE', label: msg('drone-lab-voice-to-voice'), lo: 0, hi: 180, step: 5, def: 0, show: v => Math.round(v) + '°', get: () => s.spread, set: v => { s.spread = v; } }, sp = el(ks, 'div', 'dl-ctl dl-spread'); knob(sp, 'spread', { control: all }).removeAttribute('data-ctl'); sp.title = msg('drone-lab-each-voice-hears-every-lfo-this');
+  const goes = el(row, 'div', 'dl-goes'), mine = s.routes.filter(r => r.lfo === i + 1); el(goes, 'span', 'dl-goes-t', mine.length ? msg('drone-lab-moves') : msg('drone-lab-drag-it-onto-anything-with-a'));
   for (const r of mine) { const c = D.control(s, r.to); if (!c) continue; const g = el(goes, 'span', 'dl-goes-i'); routeChip(g, r, c.name); el(g, 'span', '', c.name); }
 }
 // an LFO's shape, chosen from a cube: the plain ones along the top, then a set of waves and the place in it
 function shape(i) {
   const M = root.S88, anchor = lab.box.querySelector('[data-key="lfo ' + (i + 1) + '"]'), l = st().lfos[i]; if (!anchor) return;
   pop(anchor, 'LFO ' + (i + 1) + ' shape', 'dl-pop-shape', p => {
-    const build = () => { p.textContent = ''; el(p, 'div', 'dl-pop-t', 'LFO ' + (i + 1));
+    const build = () => { p.textContent = ''; el(p, 'div', 'dl-pop-t', msg('drone-lab-lfo-number', { index: i + 1 }));
       const plain = [0, 1, 2, 3, 4, 5, 9, 10, 6, 7, 12]; const top = L.picker('Shape', plain.map(q => ({ id: String(q), name: M.LFO_SHAPES[q], paint: (g, w, h) => { midline(g, w, h); g.beginPath(); M.lfoPicture({ shape: q, glide: 40 }, D.RANDOM.includes(q) ? 5 : 1, 40).forEach((v, j) => g[j ? 'lineTo' : 'moveTo'](3 + j / 40 * (w - 6), h / 2 - v * h * 0.36)); g.strokeStyle = '#111'; g.lineWidth = 1.5; g.stroke(); } })), String(l.shape), q => { l.shape = +q; push(); build(); }, { cls: 'dl-shapes' }); p.append(top);
       const all = ['LFO SHAPES', ...D.CUBES].filter(n => M.TABLE_ROM.some(t => t.name === n)), at = () => [l.x / 127, l.y / 127, l.z / 127], one = l.table === 'LFO SHAPES', body = el(p, 'div', 'dl-shape-body');
-      cube(body, { label: 'LFO ' + (i + 1) + ' cube', color: '#FFB800', one, get: at, set: v => { [l.x, l.y, l.z] = v.map(q => q * 127); if (l.shape !== 13) { l.shape = 13; choose(); } }, pane: (g, w, h, _, cur) => { midline(g, w, h); waveOf(g, w, h, l.table, cur, '#111', 2, 1); } });
+      cube(body, { label: msg('drone-lab-lfo-cube', { index: i + 1 }), color: '#FFB800', one, get: at, set: v => { [l.x, l.y, l.z] = v.map(q => q * 127); if (l.shape !== 13) { l.shape = 13; choose(); } }, pane: (g, w, h, _, cur) => { midline(g, w, h); waveOf(g, w, h, l.table, cur, '#111', 2, 1); } });
       const choose = () => { top.set('13'); }; sets(body, 'Waves', all, l.shape === 13 ? l.table : '', at, n => { l.table = n; l.shape = 13; push(); build(); }); };
     build();
   });
@@ -257,7 +258,7 @@ const wavePane = v => (g, w, h, at, cur) => { midline(g, w, h); if (cur !== at) 
 const TINTS = ['#7A4A21', '#F08FB0', '#FFFFFF', '#3E7BFF', '#7B2CBF'];
 function tint(parent, id, v) {
   const c = D.control(st(), id); let mod = null, w = place(parent, id, c, 'dl-tint', (a, b, n) => { if (mod) { mod.style.left = a * 100 + '%'; mod.style.width = (b - a) * 100 + '%'; mark.style.left = n * 100 + '%'; } });
-  const top = el(w.face, 'div', 'dl-tint-t'); el(top, 'span', '', 'NOISE COLOUR'); const say = el(top, 'b'), x = el(w.face, 'div', 'dl-tint-x'); if (D.routes(st(), id).length) mod = el(x, 'i', 'dl-tint-mod'); const mark = el(x, 'i', 'dl-tint-m');
+  const top = el(w.face, 'div', 'dl-tint-t'); el(top, 'span', '', msg('drone-lab-noise-colour')); const say = el(top, 'b'), x = el(w.face, 'div', 'dl-tint-x'); if (D.routes(st(), id).length) mod = el(x, 'i', 'dl-tint-mod'); const mark = el(x, 'i', 'dl-tint-m');
   x.style.background = `linear-gradient(90deg, ${TINTS.map((q, i) => q + ' ' + i * 25 + '%').join(', ')})`; x.tabIndex = 0; x.setAttribute('role', 'slider'); x.setAttribute('aria-label', c.name); x.setAttribute('aria-valuemin', 0); x.setAttribute('aria-valuemax', 4); x.setAttribute('data-drag-lock', ''); x.dataset.key = id;
   const show = () => { say.textContent = c.show(v.color); mark.style.left = v.color * 25 + '%'; x.setAttribute('aria-valuenow', v.color); x.setAttribute('aria-valuetext', c.show(v.color)); }, put = q => { q = clamp(q, 0, 4); if (Math.abs(q - Math.round(q)) < 0.12) q = Math.round(q); c.set(+q.toFixed(2)); show(); push(); }; show();
   const at = e => { const r = x.getBoundingClientRect(); put((e.clientX - r.left) / r.width * 4); };
@@ -266,19 +267,19 @@ function tint(parent, id, v) {
 }
 function voiceCard(parent, k) {
   const s = st(), v = s.voices[k], color = COLORS[k], id = 'v' + (k + 1), card = el(parent, 'section', 'raw-card dl-voice');
-  card.setAttribute('aria-label', 'Voice ' + (k + 1)); card.style.setProperty('--dl', color); card.style.setProperty('--dl-ink', ON[k]);
+  card.setAttribute('aria-label', msg('drone-lab-voice-number', { index: k + 1 })); card.style.setProperty('--dl', color); card.style.setProperty('--dl-ink', ON[k]);
   const top = el(card, 'div', 'dl-row dl-head'); el(top, 'span', 'dl-num', k + 1); const pitch = el(top, 'span', 'dl-pitch'), meter = el(el(top, 'span', 'dl-meter'), 'i');
   const label = () => { const n = now(), hz = (n && n.hz[k]) || D.pitch(s, v).hz, t = D.noteName(hz).name + ' ' + hz.toFixed(1) + ' Hz'; if (pitch.textContent !== t) pitch.textContent = t; }; label(); lab.labels.push(label); lab.meters.push(meter);
   for (const [key, name, tone] of [['mute', 'MUTE', ' t-red'], ['solo', 'SOLO', ' t-amber']]) { const b = btn(top, 'p-btn' + tone + (v[key] ? ' active' : ''), name, name + ' voice ' + (k + 1), () => run('set', { control: id + '.' + key, value: v[key] ? 0 : 1 })); b.setAttribute('aria-pressed', !!v[key]); b.dataset.key = key + k; }
   { const at = () => [v.x / 127, v.y / 127, v.z / 127]; sets(card, 'Voice ' + (k + 1) + ' waves', D.CUBES, v.cube, at, n => { v.cube = n; c.again(); push(); });
-  const xyz = []; const c = cube(card, { label: 'Voice ' + (k + 1) + ' wave', color, get: at, set: n => { [v.x, v.y, v.z] = n.map(q => q * 127); xyz.forEach(x => x.sync()); }, live: () => { const n = now(); return n && s.routes.some(r => r.to.startsWith(id + '.') && 'xyz'.includes(r.to.slice(3))) ? n.cube[k].slice() : null; }, pane: wavePane(v) });
+  const xyz = []; const c = cube(card, { label: msg('drone-lab-voice-wave', { index: k + 1 }), color, get: at, set: n => { [v.x, v.y, v.z] = n.map(q => q * 127); xyz.forEach(x => x.sync()); }, live: () => { const n = now(); return n && s.routes.some(r => r.to.startsWith(id + '.') && 'xyz'.includes(r.to.slice(3))) ? n.cube[k].slice() : null; }, pane: wavePane(v) });
   const three = mod(card, 'PLACE IN THE CUBE', 'three'); for (const q of ['x', 'y', 'z']) xyz.push(knob(three, id + '.' + q, { color, label: q.toUpperCase(), done: () => c.again() })); }
   const pit = mod(card, 'PITCH'), lev = mod(card, 'LEVEL', 'three'); for (const q of ['ratio', 'fine', 'level', 'pan', 'noise']) knob(q === 'ratio' || q === 'fine' ? pit : lev, id + '.' + q, { color, cls: q === 'pan' && v.orbit ? 'idle' : '', done: q === 'ratio' || q === 'fine' ? () => { if (lab.ruler) lab.ruler(); } : undefined });
   tint(card, id + '.color', v);
 }
 // the tuning laid out, low to high: every pitch in it a tick, the piano's keys along the foot, and the four voices to drag
 function ruler(parent) {
-  const cvs = el(parent, 'canvas', 'dl-ruler'), s = st(), lo = -2.05, hi = 3.05; let drag = -1; cvs.setAttribute('role', 'img'); cvs.setAttribute('aria-label', 'The pitches of the tuning, two octaves under the root to three over it, and the four voices among them'); cvs.title = 'Drag a voice to another pitch';
+  const cvs = el(parent, 'canvas', 'dl-ruler'), s = st(), lo = -2.05, hi = 3.05; let drag = -1; cvs.setAttribute('role', 'img'); cvs.setAttribute('aria-label', msg('drone-lab-the-pitches-of-the-tuning-two')); cvs.title = msg('drone-lab-drag-a-voice-to-another-pitch');
   const X = (w, r) => (Math.log2(r) - lo) / (hi - lo) * w; let shown = '';
   const paint = () => { const f = fit(cvs), p = D.tuning(s).pitches, n = now(), at = s.voices.map(v => D.ratio(s, v)[1]), live = n && n.hz.map(hz => hz / (440 * Math.pow(2, (D.root(s) - 69) / 12))); if (!f) return; const key = [s.tuning, at, live && live.map(q => q.toFixed(3)), f.w].join(); if (key === shown) return; shown = key; const { g, w, h } = f;
     g.fillStyle = '#FFF'; g.fillRect(0, 0, w, h); for (let k = -24; k <= 36; ++k) { const x = X(w, Math.pow(2, k / 12)); g.fillStyle = k % 12 ? '#D4D1C7' : '#8C887C'; g.fillRect(x, h - (k % 12 ? 6 : 12), 1, 12); }
@@ -294,21 +295,21 @@ function tuning(parent) {
   const s = st(), tn = D.tuning(s), box = el(parent, 'div', 'dl-tuning'), top = el(box, 'div', 'dl-row');
   const b = btn(top, 'p-btn dl-open', 'TUNING: ' + tn.name + ' ▾', 'Tuning: ' + tn.name, () => pop(b, 'Tuning', 'dl-pop-tun', (p, close) => { for (const group of T.GROUPS) { const g = L.group(group, L.picker(group, T.LIST.filter(x => x.group === group).map(x => ({ id: x.id, name: x.name, tip: x.about, paint: octave(x) })), tn.id, id => { close(); run('tuning', { value: id }); }, { cls: 'dl-tuns' })); g.classList.add('full'); p.append(g); } })); b.dataset.key = 'tuning'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false');
   el(top, 'span', 'dl-about', tn.about); ruler(box);
-  const tries = el(box, 'div', 'dl-tries'); el(tries, 'span', 'dl-goes-t', 'HEAR IT AS'); tn.tries.forEach((x, i) => { const is = x.ratios.every((r, k) => T.nearest(tn, r) === Math.round(s.voices[k].ratio)), y = btn(tries, 'dl-try' + (is ? ' on' : ''), null, x.name, () => run('example', { value: i + 1 })); y.dataset.key = 'try' + i; y.setAttribute('aria-pressed', is); el(y, 'b', '', x.name); el(y, 'span', '', x.ratios.map(r => tn.pitches[T.nearest(tn, r)][0]).join('  ')); if (x.about) el(y, 'i', '', x.about); });
+  const tries = el(box, 'div', 'dl-tries'); el(tries, 'span', 'dl-goes-t', msg('drone-lab-hear-it-as')); tn.tries.forEach((x, i) => { const is = x.ratios.every((r, k) => T.nearest(tn, r) === Math.round(s.voices[k].ratio)), y = btn(tries, 'dl-try' + (is ? ' on' : ''), null, x.name, () => run('example', { value: i + 1 })); y.dataset.key = 'try' + i; y.setAttribute('aria-pressed', is); el(y, 'b', '', x.name); el(y, 'span', '', x.ratios.map(r => tn.pitches[T.nearest(tn, r)][0]).join('  ')); if (x.about) el(y, 'i', '', x.about); });
 }
 
 // ============================================================================ the orbits: a stage seen from above, your head in it
 // Each voice on its ellipse, the head at one focus. Drag a voice along its way, the far end to size and turn it, the side to narrow it
 const HEAD = 'M-3 -13 L0 -19 L3 -13 M-13 -4 q-5 4 0 8 M13 -4 q5 4 0 8';
 function orbits(parent) {
-  const s = st(), sec = section(parent, 'ORBITS', 'dl-orb dl-fb'), left = el(sec, 'div', 'dl-ring dl-sky'), g = svg('svg', { viewBox: '0 0 560 460', role: 'group', 'aria-label': 'The voices round your head, from above' }, left), right = el(sec, 'div', 'dl-fb-r');
+  const s = st(), sec = section(parent, 'ORBITS', 'dl-orb dl-fb'), left = el(sec, 'div', 'dl-ring dl-sky'), g = svg('svg', { viewBox: '0 0 560 460', role: 'group', 'aria-label': msg('drone-lab-the-voices-round-your-head-from') }, left), right = el(sec, 'div', 'dl-fb-r');
   const on = s.voices.map((v, k) => k).filter(k => s.voices[k].orbit), far = v => D.metres(v.size) * (1 + v.stretch / 100), scale = () => 205 / Math.max(1.5, ...on.map(k => far(s.voices[k]))); let px = scale();
   const rings = svg('g', {}, g), ways = svg('g', {}, g), head = svg('g', { class: 'dl-me', transform: 'translate(280 230)' }, g); svg('path', { d: HEAD }, head); svg('circle', { r: 13 }, head); const hands = svg('g', {}, g), X = p => 280 + p[0] * px, Y = p => 230 - p[1] * px;
-  const ring = () => { rings.replaceChildren(); for (const m of [0.5, 1, 2, 4, 8]) if (m * px > 24 && m * px < 222) { svg('circle', { cx: 280, cy: 230, r: m * px, class: 'dl-ring-o' }, rings); svg('text', { x: 283, y: 230 - m * px - 3, class: 'dl-node-w' }, rings).textContent = m + ' m'; } }; ring();
+  const ring = () => { rings.replaceChildren(); for (const m of [0.5, 1, 2, 4, 8]) if (m * px > 24 && m * px < 222) { svg('circle', { cx: 280, cy: 230, r: m * px, class: 'dl-ring-o' }, rings); svg('text', { x: 283, y: 230 - m * px - 3, class: 'dl-node-w' }, rings).textContent = msg('unit-m', { value: root.S88Units.number(m) }); } }; ring();
   const behind = [], all = [], knobs = k => right.querySelectorAll(`[data-ctl^="v${k + 1}."]`).forEach(w => w.sync && w.sync());
   for (const k of on) {
     const v = s.voices[k], ink = COLORS[k], id = 'v' + (k + 1), up = svg('path', { stroke: ink, class: 'dl-way-up' }, ways), down = svg('path', { stroke: ink, class: 'dl-way-up low' }, ways);
-    const grip = (cls, name, get, lo, hi, text) => { const h = svg('g', { class: 'dl-grip ' + cls, role: 'slider', tabindex: 0, 'aria-label': 'Voice ' + (k + 1) + ', ' + name, 'aria-valuemin': lo, 'aria-valuemax': hi, 'data-drag-lock': '', 'data-key': cls + k }, hands); svg('circle', { r: 17, class: 'dl-tie-hit' }, h); h.say = () => { h.setAttribute('aria-valuenow', Math.round(get())); h.setAttribute('aria-valuetext', text()); }; return h; };
+    const grip = (cls, name, get, lo, hi, text) => { const h = svg('g', { class: 'dl-grip ' + cls, role: 'slider', tabindex: 0, 'aria-label': msg('drone-lab-voice-grip', { index: k + 1, name }), 'aria-valuemin': lo, 'aria-valuemax': hi, 'data-drag-lock': '', 'data-key': cls + k }, hands); svg('circle', { r: 17, class: 'dl-tie-hit' }, h); h.say = () => { h.setAttribute('aria-valuenow', Math.round(get())); h.setAttribute('aria-valuetext', text()); }; return h; };
     const show = q => D.control(s, id + '.' + q).show(v[q]);
     const side = grip('side', 'how round', () => v.stretch, 0, 95, () => show('stretch')), end = grip('end', 'its far end', () => v.size, 0, 100, () => show('size') + ', ' + show('turn')), dot = grip('dot', 'where it starts', () => v.start, 0, 360, () => show('start'));
     for (const h of [side, end]) svg('rect', { x: -5, y: -5, width: 10, height: 10, fill: '#FFF', stroke: ink }, h); svg('circle', { r: 13, fill: ink, stroke: '#111' }, dot); const n = svg('text', { y: 4.5, fill: ON[k], class: 'dl-node-n' }, dot); n.textContent = k + 1;
@@ -326,15 +327,15 @@ function orbits(parent) {
     all.push(lay); behind.push([k, move]); lay(); move();
   }
   const fitAll = () => { px = scale(); ring(); all.forEach(f => f()); };
-  if (!on.length) svg('text', { x: 280, y: 290, class: 'dl-orb-none' }, g).textContent = 'Tap a number to send that voice round your head';
+  if (!on.length) svg('text', { x: 280, y: 290, class: 'dl-orb-none' }, g).textContent = msg('drone-lab-tap-a-number-to-send-that');
   // the same from behind you: how high each one is
   const cards = el(right, 'div', 'dl-orbs');
-  s.voices.forEach((v, k) => { const id = 'v' + (k + 1), c = el(cards, 'div', 'dl-mod' + (v.orbit ? '' : ' idle')), top = el(c, 'div', 'dl-orb-t'), b = btn(top, 'dl-mod-k', null, 'Voice ' + (k + 1) + ' in orbit', () => { v.orbit = v.orbit && !v.still ? 0 : 1; v.still = 0; push(); draw(); }); b.setAttribute('aria-pressed', !!v.orbit); b.dataset.key = 'orbit' + k; b.title = 'In orbit, or where its pan puts it'; const n = el(b, 'b', '', String(k + 1)); if (v.orbit) { n.style.background = COLORS[k]; n.style.color = ON[k]; } el(b, 'span', '', v.orbit ? (v.still ? 'PLACED' : 'IN ORBIT') : 'STILL');
+  s.voices.forEach((v, k) => { const id = 'v' + (k + 1), c = el(cards, 'div', 'dl-mod' + (v.orbit ? '' : ' idle')), top = el(c, 'div', 'dl-orb-t'), b = btn(top, 'dl-mod-k', null, 'Voice ' + (k + 1) + ' in orbit', () => { v.orbit = v.orbit && !v.still ? 0 : 1; v.still = 0; push(); draw(); }); b.setAttribute('aria-pressed', !!v.orbit); b.dataset.key = 'orbit' + k; b.title = msg('drone-lab-in-orbit-or-where-its-pan'); const n = el(b, 'b', '', String(k + 1)); if (v.orbit) { n.style.background = COLORS[k]; n.style.color = ON[k]; } el(b, 'span', '', v.orbit ? (v.still ? 'PLACED' : 'IN ORBIT') : msg('drone-lab-still'));
     const w = btn(top, 'p-btn', v.back ? '↺' : '↻', 'Voice ' + (k + 1) + ' goes ' + (v.back ? 'left' : 'right') + ' round you', () => run('set', { control: id + '.back', value: v.back ? 0 : 1 })); w.dataset.key = 'back' + k;
     const ks = el(c, 'div', 'dl-ks'); for (const [q, label] of [['period', 'ONE TURN'], ['size', 'SIZE'], ['stretch', 'STRETCH'], ['turn', 'FAR END'], ['tilt', 'TILT']]) knob(ks, id + '.' + q, { color: COLORS[k], label, done: () => fitAll() }); });
   const foot = el(right, 'div', 'dl-ring-f'), every = s.voices.every(v => v.orbit), ab = btn(foot, 'p-btn' + (every ? ' active' : ''), 'ALL IN ORBIT', '', () => { for (const v of s.voices) v.orbit = every ? 0 : 1; push(); draw(); }); ab.setAttribute('aria-pressed', every); ab.dataset.key = 'all in orbit';
-  foot.append(L.group('Heard on', L.seg('Heard on', [['PHONES', 'HEADPHONES'], ['SPEAKERS', 'SPEAKERS']], s.orbit.for, x => { s.orbit.for = x; push(); }))); const ks = el(foot, 'div', 'dl-ks'); knob(ks, 'orbit.speed'); knob(ks, 'orbit.doppler');
-  const view = el(foot, 'div', 'dl-behind'), b = svg('svg', { viewBox: '0 0 180 84', role: 'img', 'aria-label': 'The same from behind you' }, view); svg('path', { d: 'M4 42H176', class: 'dl-ring-o' }, b); svg('circle', { cx: 90, cy: 42, r: 6, class: 'dl-me-b' }, b); const dots = behind.map(([k]) => svg('circle', { r: 4.5, fill: COLORS[k], stroke: '#111' }, b)); el(view, 'span', '', 'FROM BEHIND');
+  foot.append(L.group(msg('drone-lab-heard-on'), L.seg('Heard on', [['PHONES', 'HEADPHONES'], ['SPEAKERS', 'SPEAKERS']], s.orbit.for, x => { s.orbit.for = x; push(); }))); const ks = el(foot, 'div', 'dl-ks'); knob(ks, 'orbit.speed'); knob(ks, 'orbit.doppler');
+  const view = el(foot, 'div', 'dl-behind'), b = svg('svg', { viewBox: '0 0 180 84', role: 'img', 'aria-label': msg('drone-lab-the-same-from-behind-you') }, view); svg('path', { d: 'M4 42H176', class: 'dl-ring-o' }, b); svg('circle', { cx: 90, cy: 42, r: 6, class: 'dl-me-b' }, b); const dots = behind.map(([k]) => svg('circle', { r: 4.5, fill: COLORS[k], stroke: '#111' }, b)); el(view, 'span', '', msg('drone-lab-from-behind'));
   lab.paint.push(() => { behind.forEach(([, move], i) => { const p = move(), q = px * 0.39; dots[i].setAttribute('cx', 90 + p[0] * q); dots[i].setAttribute('cy', clamp(42 - p[2] * q, 5, 79)); }); });
 }
 
@@ -347,13 +348,13 @@ function curve(a, b) { // a line's path and its middle: bowed toward the centre,
   return { d: `M${end(x, y, 24)} Q${cx} ${cy} ${end(u, v, 29)}`, mid: [(x + 2 * cx + u) / 4, (y + 2 * cy + v) / 4] };
 }
 function feedback(parent) {
-  const s = st(), sec = section(parent, 'FEEDBACK', 'dl-fb'), left = el(sec, 'div', 'dl-ring'), g = svg('svg', { viewBox: `0 0 ${WIDE} ${SIDE}`, role: 'group', 'aria-label': 'Feedback circle' }, left);
+  const s = st(), sec = section(parent, 'FEEDBACK', 'dl-fb'), left = el(sec, 'div', 'dl-ring'), g = svg('svg', { viewBox: `0 0 ${WIDE} ${SIDE}`, role: 'group', 'aria-label': msg('drone-lab-feedback-circle') }, left);
   const defs = svg('defs', {}, g); for (const [n, c] of [...COLORS.map((c, i) => ['v' + (i + 1), c]), ['f', '#C25E00']]) { const m = svg('marker', { id: 'dl-arrow-' + n, viewBox: '0 0 8 8', refX: 6, refY: 4, markerWidth: 11, markerHeight: 11, markerUnits: 'userSpaceOnUse', orient: 'auto' }, defs); svg('path', { d: 'M0 0L8 4L0 8Z', fill: c }, m); }
   svg('circle', { cx: MX, cy: MY, r: REACH, class: 'dl-ring-o' }, g); const lines = [];
   for (const t of s.ties) {
     const id = t.from + '>' + t.to, c = curve(t.from, t.to), ink = colorOf(t.from), on = lab.line === id, G = svg('g', { class: 'dl-tie' + (on ? ' on' : ''), 'data-ctl': id }, g);
     const hit = svg('path', { d: c.d, class: 'dl-tie-hit' }, G), p = svg('path', { d: c.d, stroke: ink, 'marker-end': `url(#dl-arrow-${t.from[0] === 'v' ? t.from : 'f'})` }, G), moved = D.routes(s, id).length;
-    const k = svg('g', { class: 'dl-tie-k', role: 'slider', tabindex: 0, 'aria-label': nameOf(t.from) + ' to ' + nameOf(t.to), 'aria-valuemin': 0, 'aria-valuemax': 100, 'data-drag-lock': '', 'data-key': id, transform: `translate(${c.mid})` }, G); svg('circle', { r: 16, class: 'dl-tie-hit' }, k); svg('circle', { r: 10, fill: moved ? '#FFB800' : '#FFF', stroke: ink }, k); const n = svg('text', { y: 3.5 }, k);
+    const k = svg('g', { class: 'dl-tie-k', role: 'slider', tabindex: 0, 'aria-label': msg('drone-lab-from-to', { from: nameOf(t.from), to: nameOf(t.to) }), 'aria-valuemin': 0, 'aria-valuemax': 100, 'data-drag-lock': '', 'data-key': id, transform: `translate(${c.mid})` }, G); svg('circle', { r: 16, class: 'dl-tie-hit' }, k); svg('circle', { r: 10, fill: moved ? '#FFB800' : '#FFF', stroke: ink }, k); const n = svg('text', { y: 3.5 }, k);
     const show = () => { p.setAttribute('stroke-width', String(1 + t.amt / 100 * 5)); n.textContent = Math.round(t.amt); k.setAttribute('aria-valuenow', Math.round(t.amt)); if (lab.line === id && lab.lineK) lab.lineK.sync(); }, put = v => { t.amt = clamp(v, 0, 100); show(); push(); }; show(); lines.push([t, p]);
     const pick = () => { if (lab.line === id) return; lab.line = id; g.querySelectorAll('.dl-tie').forEach(x => x.classList.toggle('on', x === G)); detail(); }, away = () => { if (lab.line === id) lab.line = ''; run('untie', { from: t.from, to: t.to }); };
     let drag = null; const down = e => { if (e.button || lab.held) return; e.preventDefault(); e.stopPropagation(); pick(); k.focus({ preventScroll: true }); (e.currentTarget).setPointerCapture(e.pointerId); drag = { y: e.clientY, x: e.clientX, v: t.amt }; }, move = e => { if (drag) { const by = drag.y - e.clientY + (e.clientX - drag.x) * 0.5; if (Math.abs(by) > 3 || drag.on) { drag.on = true; put(Math.round(drag.v + by * 0.6)); } } }, up = () => { drag = null; };
@@ -361,14 +362,14 @@ function feedback(parent) {
     k.addEventListener('focus', pick); k.addEventListener('keydown', e => { const by = { ArrowUp: 2, ArrowRight: 2, ArrowDown: -2, ArrowLeft: -2, PageUp: 10, PageDown: -10 }[e.key]; if (by) { e.preventDefault(); e.stopPropagation(); put(t.amt + by); } else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); away(); } });
   }
   const glow = [];
-  for (const id of RING) { const [x, y, a] = spot(id), voice = id[0] === 'v', n = +id[1] - 1, G = svg('g', { class: 'dl-node' + (voice ? ' voice' : ''), transform: `translate(${x} ${y})`, role: 'button', tabindex: 0, 'aria-label': nameOf(id) + ', feedback', 'data-node': id, 'data-key': 'node ' + id }, g);
+  for (const id of RING) { const [x, y, a] = spot(id), voice = id[0] === 'v', n = +id[1] - 1, G = svg('g', { class: 'dl-node' + (voice ? ' voice' : ''), transform: `translate(${x} ${y})`, role: 'button', tabindex: 0, 'aria-label': msg('drone-lab-feedback-of', { name: nameOf(id) }), 'data-node': id, 'data-key': 'node ' + id }, g);
     glow.push([id, svg('circle', { r: 26, class: 'dl-glow', fill: voice ? COLORS[n] : '#C25E00' }, G)]); svg('circle', { r: 19, fill: voice ? COLORS[n] : '#FFF', stroke: voice ? '#111' : '#C25E00' }, G); const t = svg('text', { y: 5, fill: voice ? ON[n] : '#111', class: 'dl-node-n' }, G); t.textContent = id[1];
     if (!voice) { const far = s.ties.some(t => t.from === id && t.to === id) ? 62 : 32, w = svg('text', { x: Math.cos(a) * far, y: Math.sin(a) * far + 3, class: 'dl-node-w', 'text-anchor': Math.cos(a) > 0.3 ? 'start' : Math.cos(a) < -0.3 ? 'end' : 'middle' }, G); w.textContent = s.modules[n].kind; }
     carry(G, { kind: 'tie', id }); G.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !lab.held) { e.preventDefault(); e.stopPropagation(); hold({ kind: 'tie', id }); } }); }
   lab.paint.push(() => { const n = now(); glow.forEach(([id, c]) => { const v = n ? n.node[D.NODES.indexOf(id)] : 0; c.setAttribute('opacity', (clamp(Math.sqrt(v || 0), 0, 1) * 0.5).toFixed(2)); }); lines.forEach(([t, p]) => { const v = n ? n.node[D.NODES.indexOf(t.from)] : 0; p.setAttribute('opacity', (n ? 0.35 + 0.65 * clamp(Math.sqrt(v || 0) * 1.4, 0, 1) : 0.85).toFixed(2)); }); });
   const right = el(sec, 'div', 'dl-fb-r'), mods = el(right, 'div', 'dl-mods'), foot = el(right, 'div', 'dl-ring-f'); knob(foot, 'feed', { size: 'lg', color: '#C25E00' }); const line = el(foot, 'div', 'dl-line');
-  const detail = () => { line.textContent = ''; lab.lineK = null; const t = s.ties.find(x => x.from + '>' + x.to === lab.line); if (!t) { el(line, 'span', 'dl-goes-t', 'Drag from one circle to another, or tap one and then the other. Drag a number to set how much.'); return; }
-    el(line, 'span', 'dl-line-t', nameOf(t.from) + ' → ' + (t.from === t.to ? 'ITSELF' : nameOf(t.to))); lab.lineK = knob(line, lab.line, { slider: 'across', label: 'AMOUNT', color: colorOf(t.from), done: () => { const L1 = lines.find(q => q[0] === t); if (L1) { L1[1].setAttribute('stroke-width', String(1 + t.amt / 20)); const x = L1[1].parentNode.querySelector('text'); x.textContent = Math.round(t.amt); } } });
+  const detail = () => { line.textContent = ''; lab.lineK = null; const t = s.ties.find(x => x.from + '>' + x.to === lab.line); if (!t) { el(line, 'span', 'dl-goes-t', msg('drone-lab-drag-from-one-circle-to-another')); return; }
+    el(line, 'span', 'dl-line-t', nameOf(t.from) + ' → ' + (t.from === t.to ? 'ITSELF' : nameOf(t.to))); lab.lineK = knob(line, lab.line, { slider: 'across', label: msg('drone-lab-amount'), color: colorOf(t.from), done: () => { const L1 = lines.find(q => q[0] === t); if (L1) { L1[1].setAttribute('stroke-width', String(1 + t.amt / 20)); const x = L1[1].parentNode.querySelector('text'); x.textContent = Math.round(t.amt); } } });
     btn(line, 'p-btn t-red', 'TAKE AWAY', '', () => { lab.line = ''; run('untie', { from: t.from, to: t.to }); }); }; detail();
   s.modules.forEach((m, i) => { const used = s.ties.some(t => t.to === 'f' + (i + 1)), c = el(mods, 'div', 'dl-mod' + (used ? '' : ' idle')), kind = btn(c, 'dl-mod-k', null, 'Feedback ' + (i + 1) + ': ' + m.kind, () => pop(kind, 'Kind of feedback', 'dl-pop-kind', (p, close) => { for (const [name, about] of D.MODULE_KINDS) { const b = btn(p, 'dl-kind' + (name === m.kind ? ' on' : ''), null, name, () => { close(); run('choose', { control: 'f' + (i + 1) + '.kind', value: name }); }); b.setAttribute('aria-pressed', name === m.kind); el(b, 'b', '', name); el(b, 'span', '', about); } })); kind.dataset.key = 'kind' + i; kind.setAttribute('aria-haspopup', 'dialog');
     el(kind, 'b', '', String(i + 1)); el(kind, 'span', '', m.kind + ' ▾'); const ks = el(c, 'div', 'dl-ks three'); for (const q of ['tune', 'tone', 'level']) knob(ks, 'f' + (i + 1) + '.' + q, { color: '#C25E00' }); });
@@ -381,9 +382,9 @@ function ways(card, id) { // the lines that arrive here, each with its amount
   const s = st(), top = el(card, 'div', 'dl-ways'), list = D.wires(s).filter(w => w.to === id);
   for (const w of list) { const c = el(top, 'span', 'dl-way'); if (!w.own) c.dataset.ctl = w.from + ':' + w.to; c.dataset.from = w.from; amount(c, { name: nameOf(w.from) + ' to ' + nameOf(id), short: /^[vp]/.test(w.from) ? w.from[1] : w.from === 'fb' ? 'FB' : nameOf(w.from), color: colorOf(w.from), lo: 0, hi: 100, own: w.own, get: () => w.amt, set: v => { w.amt = v; if (w.own) D.wire(s, w.from, w.to, v); }, away: () => (w.own ? run('wire', { from: w.from, to: w.to, amt: 0 }) : run('unwire', { from: w.from, to: w.to })) });
     for (const r of D.routes(s, w.from + ':' + w.to)) routeChip(c, r, nameOf(w.from) + ' to ' + nameOf(id)); }
-  if (!list.length) el(top, 'span', 'dl-goes-t', 'nothing comes in');
+  if (!list.length) el(top, 'span', 'dl-goes-t', msg('drone-lab-nothing-comes-in'));
 }
-function jack(parent, id, text) { const j = btn(parent, 'dl-out', text, nameOf(id) + ', out'); j.style.setProperty('--c', colorOf(id)); j.title = 'Drag to where it goes, or tap it and then the place'; j.dataset.key = 'out ' + id; j.dataset.out = id; carry(j, { kind: 'wire', id }); return j; }
+function jack(parent, id, text) { const j = btn(parent, 'dl-out', text, nameOf(id) + ', out'); j.style.setProperty('--c', colorOf(id)); j.title = msg('drone-lab-drag-to-where-it-goes-or'); j.dataset.key = 'out ' + id; j.dataset.out = id; carry(j, { kind: 'wire', id }); return j; }
 function insertCard(tray, x) {
   const s = st(), M = root.S88, t = M.INSERT_TYPES.find(q => q.name === x.type), id = 'i' + x.id, card = el(tray, 'div', 'dl-ins' + (x.on ? '' : ' off')), e = root.S88Icons.effect(x.type); card.dataset.in = id; card.style.setProperty('--u', e.colour || '#111');
   ways(card, id); const top = el(card, 'div', 'dl-row'); const ico = el(top, 'span', 'dl-ico'); root.S88Icons.draw(ico, e.icon, 16); el(top, 'b', 'dl-ins-n', nameOf(id));
@@ -392,18 +393,18 @@ function insertCard(tray, x) {
   const ks = el(card, 'div', 'dl-ks'); t.params.forEach((_, k) => knob(ks, id + '.p' + (k + 1))); knob(ks, id + '.mix'); jack(card, id, 'OUT');
 }
 function palette(anchor, tray, k = 0) { // the effects, a shelf a family, each with its picture
-  pop(anchor, tray === 1 ? 'An effect for voice ' + (k + 1) : 'An effect for all', 'dl-pop-fx', (p, close) => { const F = root.S88Icons.FAMILIES, all = D.EFFECTS(), done = new Set(); for (const f of [...Object.keys(F), '']) { const list = all.filter(n => (f ? root.S88Icons.effect(n).family === f : !done.has(n))); if (!list.length) continue; const row = el(p, 'div', 'dl-shelf'); el(row, 'span', 'dl-goes-t', f ? F[f].word : 'More');
+  pop(anchor, tray === 1 ? 'An effect for voice ' + (k + 1) : 'An effect for all', 'dl-pop-fx', (p, close) => { const F = root.S88Icons.FAMILIES, all = D.EFFECTS(), done = new Set(); for (const f of [...Object.keys(F), '']) { const list = all.filter(n => (f ? root.S88Icons.effect(n).family === f : !done.has(n))); if (!list.length) continue; const row = el(p, 'div', 'dl-shelf'); el(row, 'span', 'dl-goes-t', f ? F[f].word : msg('app-more'));
     for (const n of list) { done.add(n); const e = root.S88Icons.effect(n), b = btn(row, 'dl-fx', null, n, () => { close(); if (!run('insert', tray === 1 ? { type: n, v: k + 1 } : { type: n })) tell('There is room for eight.'); }); b.style.setProperty('--u', e.colour || '#111'); root.S88Icons.draw(el(b, 'span', 'dl-ico'), e.icon, 16); el(b, 'span', '', n); } } });
 }
 function trays(parent) {
   const s = st(), sec = section(parent, 'INSERTS', 'dl-flow'), under = svg('svg', { class: 'dl-cables', 'aria-hidden': 'true' }, sec);
   const adds = (top, n, k) => { const add = btn(top, 'p-btn', '+ INSERT', n === 1 ? 'Add an insert to voice ' + (k + 1) : 'Add an insert for all', () => palette(add, n, k)); add.dataset.key = n === 1 ? 'add v' + (k + 1) : 'add'; add.disabled = s.inserts.filter(x => D.tray(x.id) === n).length >= D.TRAY; add.setAttribute('aria-haspopup', 'dialog'); };
   // each voice with its own, then the place it is put in; then all that is shared
-  for (let k = 0; k < 4; ++k) { const box = el(sec, 'div', 'dl-tray'), top = el(box, 'div', 'dl-row'), b = D.branch(s, k), p = 'p' + (k + 1); jack(top, 'v' + (k + 1), 'VOICE ' + (k + 1)); adds(top, 1, k); const cards = el(box, 'div', 'dl-cards'); [...b.on, ...b.off].forEach(x => insertCard(cards, x)); const place = el(cards, 'div', 'dl-ins'); place.dataset.in = p; place.style.setProperty('--u', COLORS[k]); ways(place, p); el(place, 'b', 'dl-ins-n', 'PLACE ' + (k + 1)); el(place, 'span', 'dl-goes-t', s.voices[k].orbit ? 'In orbit' : 'Panned'); jack(place, p, 'OUT'); }
+  for (let k = 0; k < 4; ++k) { const box = el(sec, 'div', 'dl-tray'), top = el(box, 'div', 'dl-row'), b = D.branch(s, k), p = 'p' + (k + 1); jack(top, 'v' + (k + 1), 'VOICE ' + (k + 1)); adds(top, 1, k); const cards = el(box, 'div', 'dl-cards'); [...b.on, ...b.off].forEach(x => insertCard(cards, x)); const place = el(cards, 'div', 'dl-ins'); place.dataset.in = p; place.style.setProperty('--u', COLORS[k]); ways(place, p); el(place, 'b', 'dl-ins-n', msg('drone-lab-place-number', { index: k + 1 })); el(place, 'span', 'dl-goes-t', s.voices[k].orbit ? msg('drone-lab-in-orbit') : msg('drone-lab-panned')); jack(place, p, 'OUT'); }
   jack(el(sec, 'div', 'dl-src'), 'fb', 'FEEDBACK');
-  const bank = el(sec, 'div', 'dl-bank'); bank.dataset.in = 'bank'; ways(bank, 'bank'); el(bank, 'b', 'dl-ins-n', 'FILTER BANK'); const bands = el(bank, 'div', 'dl-bands'); D.BANDS.forEach((_, i) => knob(bands, 'bank.' + (i + 1), { slider: true, length: 84, label: D.bandName(i) })); jack(bank, 'bank', 'OUT');
-  { const box = el(sec, 'div', 'dl-tray'), top = el(box, 'div', 'dl-row'); el(top, 'span', 'dl-tray-n', 'FOR ALL'); adds(top, 2); const cards = el(box, 'div', 'dl-cards'); s.inserts.filter(x => D.tray(x.id) === 2).forEach(x => insertCard(cards, x)); }
-  const mix = el(sec, 'div', 'dl-mix'); mix.dataset.in = 'out'; el(mix, 'b', 'dl-ins-n', 'FINAL MIX'); const faders = el(mix, 'div', 'dl-faders');
+  const bank = el(sec, 'div', 'dl-bank'); bank.dataset.in = 'bank'; ways(bank, 'bank'); el(bank, 'b', 'dl-ins-n', msg('drone-lab-filter-bank')); const bands = el(bank, 'div', 'dl-bands'); D.BANDS.forEach((_, i) => knob(bands, 'bank.' + (i + 1), { slider: true, length: 84, label: D.bandName(i) })); jack(bank, 'bank', 'OUT');
+  { const box = el(sec, 'div', 'dl-tray'), top = el(box, 'div', 'dl-row'); el(top, 'span', 'dl-tray-n', msg('drone-lab-for-all')); adds(top, 2); const cards = el(box, 'div', 'dl-cards'); s.inserts.filter(x => D.tray(x.id) === 2).forEach(x => insertCard(cards, x)); }
+  const mix = el(sec, 'div', 'dl-mix'); mix.dataset.in = 'out'; el(mix, 'b', 'dl-ins-n', msg('drone-lab-final-mix')); const faders = el(mix, 'div', 'dl-faders');
   for (const id of D.sources(s).filter(q => D.joins(q, 'out'))) { const c = toOut(id), k = knob(faders, id + ':out', { control: c, slider: true, length: 84, color: colorOf(id), label: nameOf(id), done: () => { lab.lay = true; } }); k.dataset.from = id; if (!c.get()) k.classList.add('zero'); }
   lab.cables = { sec, under, key: '' };
 }
@@ -478,7 +479,7 @@ function scroll(p, r, t) { // the spectrogram: 20 columns a second, the newest a
     m.putImageData(col, W - n, 0);
   } else p.at = 0;
   f.g.drawImage(p.mem, 0, 0, f.w, f.h); f.g.font = '700 9px ' + FONT; f.g.fillStyle = '#D8E3EC'; f.g.textBaseline = 'middle';
-  for (const hz of [100, 1000, 10000]) f.g.fillText(hz < 1000 ? hz + '' : hz / 1000 + 'k', 3, f.h * (1 - Math.log(hz / LOW) / SPAN));
+  for (const hz of [100, 1000, 10000]) f.g.fillText(hz < 1000 ? hz + '' : msg('drone-lab-thousands', { value: root.S88Units.number(hz / 1000) }), 3, f.h * (1 - Math.log(hz / LOW) / SPAN));
 }
 function partials(p, r, pal) { // the strongest partials: the note each is nearest, how far off, in the colour of the voice it belongs to
   const f = fit(p.cvs); if (!f) return; const { g, w, h } = f; g.fillStyle = pal.bg; g.fillRect(0, 0, w, h); if (!r) return;
@@ -496,7 +497,7 @@ function beating(p, r, pal, t) { // each pair of voices: how fast they beat, as 
   const s = st(), pairs = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]], row = h / 6; g.font = '700 10px ' + FONT; g.textBaseline = 'middle';
   pairs.forEach(([a, b], i) => {
     const y = i * row + row / 2, on = [a, b].every(k => D.heard(s, s.voices[k]) && s.voices[k].level > 0), z = on && D.beats(D.pitch(s, s.voices[a]).hz, D.pitch(s, s.voices[b]).hz);
-    g.fillStyle = COLORS[a]; g.fillRect(4, y - 5, 5, 10); g.fillStyle = COLORS[b]; g.fillRect(10, y - 5, 5, 10); g.fillStyle = z ? pal.text : pal.muted; g.fillText((a + 1) + '·' + (b + 1), 20, y); g.textAlign = 'right'; g.fillText(z ? z.hz.toFixed(2) + ' Hz' : '—', w - 4, y); g.textAlign = 'left';
+    g.fillStyle = COLORS[a]; g.fillRect(4, y - 5, 5, 10); g.fillStyle = COLORS[b]; g.fillRect(10, y - 5, 5, 10); g.fillStyle = z ? pal.text : pal.muted; g.fillText((a + 1) + '·' + (b + 1), 20, y); g.textAlign = 'right'; g.fillText(z ? msg('unit-hz', { value: root.S88Units.number(z.hz, { places: 2 }) }) : '—', w - 4, y); g.textAlign = 'left';
     const x0 = 46, x1 = w - 62; if (!z || x1 - x0 < 20) return;
     g.fillStyle = COLORS[a]; g.globalAlpha = 0.75; g.beginPath(); g.moveTo(x0, y); for (const d of [1, -1]) for (let j = 0; j <= 60; ++j) { const u = d > 0 ? j / 60 : 1 - j / 60, e = Math.abs(Math.cos(Math.PI * z.hz * ((r ? t : 0) - (1 - u) * 4))); g.lineTo(x0 + u * (x1 - x0), y - d * e * row * 0.36); } g.fill(); g.globalAlpha = 1;
   });
@@ -542,41 +543,41 @@ const read = new Map();
 function yours(p, mine, close) {
   if (!root.S88Hosts) return; // (a plug-in's page: its host keeps its presets)
   const H = root.S88Hosts, box = el(p, 'div', 'dl-yours full'), list = H.saved().filter(x => x.id === 'drone');
-  const show = () => { const have = list.filter(x => read.get(x.src)); if (!have.length) return; const g = L.group('Yours', L.picker('Yours', have.map(x => ({ id: x.name, name: x.name, paint: programArt('', read.get(x.src)) })), mine, n => { close(); deed('load', { value: n }); }, { cls: 'dl-progs' })); g.classList.add('full'); box.prepend(g); };
+  const show = () => { const have = list.filter(x => read.get(x.src)); if (!have.length) return; const g = L.group(msg('drone-lab-yours'), L.picker('Yours', have.map(x => ({ id: x.name, name: x.name, paint: programArt('', read.get(x.src)) })), mine, n => { close(); deed('load', { value: n }); }, { cls: 'dl-progs' })); g.classList.add('full'); box.prepend(g); };
   const need = list.filter(x => !read.has(x.src)); if (need.length) Promise.all(need.map(x => H.read(x.src).then(d => read.set(x.src, d.data ? D.state(d.data.state) : null)))).then(() => { if (p.isConnected) show(); }); else show();
-  const form = el(box, 'form', 'dl-save'), name = el(form, 'input', 'p-field'); name.setAttribute('aria-label', 'Name'); name.maxLength = 24; name.placeholder = 'NAME'; name.value = mine; name.dataset.key = 'save name'; const go = btn(form, 'p-btn', 'SAVE THIS SOUND'); go.type = 'submit';
+  const form = el(box, 'form', 'dl-save'), name = el(form, 'input', 'p-field'); name.setAttribute('aria-label', msg('drone-lab-name')); name.maxLength = 24; name.placeholder = msg('drone-lab-name-caps'); name.value = mine; name.dataset.key = 'save name'; const go = btn(form, 'p-btn', 'SAVE THIS SOUND'); go.type = 'submit';
   form.onsubmit = e => { e.preventDefault(); const n = name.value.trim(); if (!n) { name.focus(); return; } close(); lab.say = lab.hosted ? H.saveState(n, 'drone', { ...st(), preset: 'own:' + n }) || n + ' saved' : deed('save', { value: n }) ? n + ' saved' : 'It was not saved'; draw(); };
   if (mine && list.some(x => x.name === mine)) btn(form, 'p-btn t-red', 'DELETE ' + mine, '', () => { close(); deed('forget', { value: mine }); lab.say = mine + ' deleted'; draw(); });
 }
 function program(parent) { // what it starts from: one button, and every kind with its picture under it
-  const s = st(), mine = /^own:/.test(s.preset) ? s.preset.slice(4) : '', at = D.PRESETS.find(p => p.id === s.preset) || (mine && { id: '', name: mine, about: 'Saved by you' }) || { id: '', name: 'YOUR OWN', about: '' };
+  const s = st(), mine = /^own:/.test(s.preset) ? s.preset.slice(4) : '', at = D.PRESETS.find(p => p.id === s.preset) || (mine && { id: '', name: mine, about: msg('drone-lab-saved-by-you') }) || { id: '', name: 'YOUR OWN', about: '' };
   const b = btn(parent, 'dl-prog', null, 'Program: ' + at.name, () => pop(b, 'Program', 'dl-pop-prog', (p, close) => { yours(p, mine, close); for (const group of D.GROUPS) { const g = L.group(group, L.picker(group, D.PRESETS.filter(x => x.group === group).map(x => ({ id: x.id, name: x.name, tip: x.about, paint: programArt(x.id) })), s.preset, id => { close(); lab.line = ''; run('use', { value: id }); }, { cls: 'dl-progs' })); g.classList.add('full'); p.append(g); } }));
   b.dataset.key = 'program'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); if (at.id) small(b, programArt(at.id)); const w = el(b, 'span', 'dl-prog-w'); el(w, 'b', '', at.name + ' ▾'); el(w, 'span', '', at.about);
 }
 // ============================================================================ from one state to another
 /** a time from LO seconds to HI, as a knob: most of its turn is the short ones. id: the control it is */
 const slowly = (id, lo, hi) => { const c = D.control(st(), id), at = v => lo + (hi - lo) * Math.pow(v / 100, 4), of = t => 100 * Math.pow(clamp((t - lo) / (hi - lo), 0, 1), 1 / 4), whole = t => (t < 10 ? Math.round(t * 10) / 10 : Math.round(t));
-  return { name: id === 'weight' ? 'WEIGHT, how long any change takes' : 'TIME, how long a move takes', label: id === 'weight' ? 'WEIGHT' : 'TIME', lo: 0, hi: 100, step: 1, fine: 0.1, def: of(c.def), show: v => D.span(whole(at(v))), get: () => of(D.control(st(), id).get()), set: v => D.control(st(), id).set(whole(at(v))), read: D.reads.time(lo, hi, of) }; };
+  return { name: id === 'weight' ? 'WEIGHT, how long any change takes' : 'TIME, how long a move takes', label: id === 'weight' ? msg('drone-lab-weight') : msg('drone-lab-time'), lo: 0, hi: 100, step: 1, fine: 0.1, def: of(c.def), show: v => D.span(whole(at(v))), get: () => of(D.control(st(), id).get()), set: v => D.control(st(), id).set(whole(at(v))), read: D.reads.time(lo, hi, of) }; };
 function travel(parent) {
   const s = st(), sec = section(parent, 'TRAVEL', 'dl-travel'), row = el(sec, 'div', 'dl-stops');
   for (const k of D.STOPS) {
     const stop_ = s.stops[k], b = el(row, 'div', 'dl-stop' + (stop_ ? '' : ' empty')), go = btn(b, 'dl-stop-go', null, stop_ ? 'Go to ' + k : k + ', empty', () => { if (run('go', { value: k }) && !seen()) tell('It sets off when the drone plays.'); });
-    go.dataset.key = 'go ' + k; go.disabled = !stop_; el(go, 'b', '', k); if (stop_) small(go, programArt('', stop_)); else el(go, 'span', 'dl-goes-t', 'EMPTY'); if (s.travel && s.travel.to === k) go.setAttribute('aria-current', 'true');
-    const keep_ = btn(b, 'p-btn', 'STORE', 'Store the sound as ' + k, () => run('store', { value: k })); keep_.dataset.key = 'store ' + k; keep_.title = 'Keeps the sound as it is now as ' + k;
+    go.dataset.key = 'go ' + k; go.disabled = !stop_; el(go, 'b', '', k); if (stop_) small(go, programArt('', stop_)); else el(go, 'span', 'dl-goes-t', msg('drone-lab-empty')); if (s.travel && s.travel.to === k) go.setAttribute('aria-current', 'true');
+    const keep_ = btn(b, 'p-btn', 'STORE', 'Store the sound as ' + k, () => run('store', { value: k })); keep_.dataset.key = 'store ' + k; keep_.title = msg('drone-lab-keeps-the-sound', { slot: k });
   }
   const way = el(sec, 'div', 'dl-way-on'); knob(way, 'travel.time', { control: slowly('travel.time', 1, D.LONGEST) }).removeAttribute('data-ctl');
-  const mid = el(way, 'div', 'dl-road'), says = el(mid, 'span', 'dl-road-t'), bar = el(mid, 'div', 'dl-road-bar'), fill = el(bar, 'i'); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', 'The move'); bar.setAttribute('aria-valuemin', 0); bar.setAttribute('aria-valuemax', 100);
+  const mid = el(way, 'div', 'dl-road'), says = el(mid, 'span', 'dl-road-t'), bar = el(mid, 'div', 'dl-road-bar'), fill = el(bar, 'i'); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', msg('drone-lab-the-move')); bar.setAttribute('aria-valuemin', 0); bar.setAttribute('aria-valuemax', 100);
   const keys = el(mid, 'div', 'dl-row'), held = btn(keys, 'p-btn', 'HOLD', 'Hold the move where it is', () => run('hold')), back = btn(keys, 'p-btn', 'GO BACK', 'Go back to where the move began', () => run('back')), stay = btn(keys, 'p-btn', 'STAY HERE', 'End the move and keep the sound as it is now', () => run('stay'));
   held.dataset.key = 'hold'; back.dataset.key = 'back'; stay.dataset.key = 'stay'; let shown = '';
   const paint = () => { const t = st().travel, x = progress(), there = t && x >= 1, left = t ? t.secs * (1 - x) : 0, name = t && t.to, text_ = !t ? 'Store two sounds, then tap one to go there.' : there ? (name ? 'At ' + name : 'Back where it began') : (t.hold ? 'Held on the way ' : 'On the way ') + (name ? 'to ' + name : 'back') + ', ' + D.span(Math.max(1, Math.round(left))) + ' left'; if (says.textContent !== text_) says.textContent = text_;
-    fill.style.width = (t ? x * 100 : 0) + '%'; bar.setAttribute('aria-valuenow', Math.round(t ? x * 100 : 0)); const key = [!!t, there, t && t.hold, x > 0].join(); if (key === shown) return; shown = key; held.disabled = !t || there; held.textContent = t && t.hold ? 'GO ON' : 'HOLD'; held.classList.toggle('active', !!(t && t.hold)); back.disabled = !t || x <= 0; stay.disabled = !t; };
+    fill.style.width = (t ? x * 100 : 0) + '%'; bar.setAttribute('aria-valuenow', Math.round(t ? x * 100 : 0)); const key = [!!t, there, t && t.hold, x > 0].join(); if (key === shown) return; shown = key; held.disabled = !t || there; held.textContent = t && t.hold ? msg('drone-lab-go-on') : msg('drone-lab-hold'); held.classList.toggle('active', !!(t && t.hold)); back.disabled = !t || x <= 0; stay.disabled = !t; };
   lab.paint.push(paint); paint();
 }
 /** the pulse: its clock, and each voice's pegs and damper. (The machine has the same on its wheels) */
 function pulses(parent) {
-  const s = st(), sec = section(parent, 'PULSE', 'dl-pulse'), top = el(sec, 'div', 'dl-ks'), pulse = s.pulse, beats = { name: 'PULSE TEMPO', label: 'TEMPO', lo: 1, hi: D.DELAY_DIVS, step: 1, def: 9, show: v => root.S88.LFO_DIVS[Math.round(v)], get: () => pulse.div, set: v => { pulse.div = Math.round(v); }, read: D.reads.list(root.S88.LFO_DIVS) };
+  const s = st(), sec = section(parent, 'PULSE', 'dl-pulse'), top = el(sec, 'div', 'dl-ks'), pulse = s.pulse, beats = { name: 'PULSE TEMPO', label: msg('drone-lab-tempo'), lo: 1, hi: D.DELAY_DIVS, step: 1, def: 9, show: v => root.S88.LFO_DIVS[Math.round(v)], get: () => pulse.div, set: v => { pulse.div = Math.round(v); }, read: D.reads.list(root.S88.LFO_DIVS) };
   knob(top, 'pulse.rate', pulse.div ? { control: beats } : {}); const time = btn(top, 'p-btn' + (pulse.div ? ' active' : ''), 'IN TIME', 'The pulse in time with the song', () => run('choose', { control: 'pulse.div', value: root.S88.LFO_DIVS[pulse.div ? 0 : 9] })); time.setAttribute('aria-pressed', !!pulse.div); time.dataset.key = 'pulse in time'; knob(top, 'pulse.swing'); knob(top, 'pulse.soft');
-  s.voices.forEach((v, k) => { const row = el(sec, 'div', 'dl-pegs'), id = 'v' + (k + 1); row.style.setProperty('--dl', COLORS[k]); row.style.setProperty('--dl-ink', ON[k]); el(row, 'span', 'dl-num', k + 1); const holes = el(row, 'div', 'dl-holes'), list = []; holes.setAttribute('role', 'group'); holes.setAttribute('aria-label', 'Pegs of voice ' + (k + 1));
+  s.voices.forEach((v, k) => { const row = el(sec, 'div', 'dl-pegs'), id = 'v' + (k + 1); row.style.setProperty('--dl', COLORS[k]); row.style.setProperty('--dl-ink', ON[k]); el(row, 'span', 'dl-num', k + 1); const holes = el(row, 'div', 'dl-holes'), list = []; holes.setAttribute('role', 'group'); holes.setAttribute('aria-label', msg('drone-lab-pegs-of-voice', { index: k + 1 }));
     const lay = () => { holes.replaceChildren(); list.length = 0; for (let i = 0; i < v.holes; ++i) { const b = btn(holes, 'dl-hole', null, 'Voice ' + (k + 1) + ', hole ' + (i + 1), () => { D.peg(v, i); push(); mark(); ks.querySelectorAll('[data-ctl]').forEach(x => x.sync && x.sync()); }); b.dataset.key = 'peg' + k + '.' + i; list.push(b); } mark(); }, mark = () => list.forEach((b, i) => { const on = v.shut > 0 && v.pegs[i] > 0; b.setAttribute('aria-pressed', on); b.classList.toggle('on', on); });
     const ks = el(row, 'div', 'dl-ks'); knob(ks, id + '.holes', { color: COLORS[k], done: lay }); knob(ks, id + '.shut', { color: COLORS[k], done: mark }); knob(ks, id + '.fall', { color: COLORS[k] }); lay();
     lab.paint.push(() => { const n = now(), at = n && v.shut > 0 ? Math.floor(n.tick) % v.holes : -1; list.forEach((b, i) => b.classList.toggle('at', i === at)); }); });
@@ -593,16 +594,16 @@ function draw() {
   const was = document.activeElement, key = was && box.contains(was) && (was.dataset.key || (was.closest('[role=radiogroup]') && 'in ' + was.closest('[role=radiogroup]').getAttribute('aria-label')));
   lab.paint = []; lab.labels = []; lab.meters = []; lab.mods = []; lab.fresh = true;
   const wrap = el(null, 'div', 'lab dl'), top = lab.top = L.bar(); wrap.append(top); box.replaceChildren(wrap);
-  top.play = L.button('PLAY DRONE', () => (lab.run || lab.busy ? stop() : start()), { main: true });
-  top.asSong = L.button('OPEN AS A NEW SONG', asSong); top.say = el(null, 'span', 'lab-say'); top.say.setAttribute('role', 'status');
-  top.append(top.play, ...(lab.hosted ? [] : [L.button('KEEP IN SONG', keep, { icon: 'down', title: 'Adds the drone to the song as a track, with the lab as its instrument' })]), top.asSong, top.say); head();
+  top.play = L.button(msg('drone-lab-play-drone'), () => (lab.run || lab.busy ? stop() : start()), { main: true });
+  top.asSong = L.button(msg('drone-lab-open-as-a-new-song'), asSong); top.say = el(null, 'span', 'lab-say'); top.say.setAttribute('role', 'status');
+  top.append(top.play, ...(lab.hosted ? [] : [L.button(msg('drone-lab-keep-in-song'), keep, { icon: 'down', title: msg('drone-lab-adds-the-drone-to-the-song') })]), top.asSong, top.say); head();
   if (root.S88DroneMachine) top.append(L.seg('View', [['panel', 'PANEL'], ['machine', 'MACHINE']], lab.view, v => { lab.view = v; try { root.localStorage.setItem(VIEW, v); } catch (e) { /* only this time */ } draw(); }));
   const set = el(wrap, 'div', 'dl-set'); program(set); const moved = () => push();
   const plain = lab.view === 'machine' && root.S88DroneMachine; // (the machine has all of this on its plate)
-  if (!plain) set.append(L.group('Note', L.piano('Note', s.root, i => { st().root = i; moved(); })), L.group('Octave', L.seg('Octave', [1, 2, 3, 4].map(o => [o, String(o)]), s.oct, o => { st().oct = o; moved(); })));
-  const secs = g => (g < 1 ? 'AT ONCE' : g < 90 ? Math.round(g) + ' s' : (g / 60).toFixed(1) + ' min'), glide = { name: 'GLIDE, how long the note takes to reach another', label: 'GLIDE', lo: 0, hi: 100, step: 1, def: 47, show: v => secs(240 * Math.pow(v / 100, 2.75)), get: () => 100 * Math.pow(s.glide / 240, 1 / 2.75), set: v => { s.glide = +(240 * Math.pow(v / 100, 2.75)).toFixed(1); }, read: D.reads.time(0, 240, t => 100 * Math.pow(t / 240, 1 / 2.75)) };
+  if (!plain) set.append(L.group(msg('drone-lab-note'), L.piano('Note', s.root, i => { st().root = i; moved(); })), L.group(msg('drone-lab-octave'), L.seg('Octave', [1, 2, 3, 4].map(o => [o, String(o)]), s.oct, o => { st().oct = o; moved(); })));
+  const secs = g => (g < 1 ? 'AT ONCE' : g < 90 ? Math.round(g) + ' s' : (g / 60).toFixed(1) + ' min'), glide = { name: 'GLIDE, how long the note takes to reach another', label: msg('drone-lab-glide'), lo: 0, hi: 100, step: 1, def: 47, show: v => secs(240 * Math.pow(v / 100, 2.75)), get: () => 100 * Math.pow(s.glide / 240, 1 / 2.75), set: v => { s.glide = +(240 * Math.pow(v / 100, 2.75)).toFixed(1); }, read: D.reads.time(0, 240, t => 100 * Math.pow(t / 240, 1 / 2.75)) };
   if (!plain) { const ks = el(set, 'div', 'dl-ks dl-master'); const go = mod(ks, 'CHANGES'); knob(go, 'glide', { control: glide }).removeAttribute('data-ctl'); knob(go, 'weight', { control: slowly('weight', 0, D.HEAVIEST) }).removeAttribute('data-ctl');
-  const d = mod(ks, 'DELAY'), beats = { name: 'DELAY TIME', label: 'TIME', lo: 1, hi: D.DELAY_DIVS, step: 1, def: 9, show: v => root.S88.LFO_DIVS[Math.round(v)], get: () => s.delay.div, set: v => { s.delay.div = Math.round(v); }, read: D.reads.list(root.S88.LFO_DIVS) };
+  const d = mod(ks, 'DELAY'), beats = { name: 'DELAY TIME', label: msg('drone-lab-time'), lo: 1, hi: D.DELAY_DIVS, step: 1, def: 9, show: v => root.S88.LFO_DIVS[Math.round(v)], get: () => s.delay.div, set: v => { s.delay.div = Math.round(v); }, read: D.reads.list(root.S88.LFO_DIVS) };
   knob(d, 'delay.time', s.delay.div ? { control: beats } : {}); const time = btn(d, 'p-btn' + (s.delay.div ? ' active' : ''), 'IN TIME', 'The delay in time with the song', () => run('choose', { control: 'delay.div', value: root.S88.LFO_DIVS[s.delay.div ? 0 : 9] })); time.setAttribute('aria-pressed', !!s.delay.div); time.dataset.key = 'delay in time';
   for (const q of ['feedback', 'tone', 'mix']) knob(d, 'delay.' + q); const out = mod(ks, 'OUT'); for (const q of ['drive', 'space', 'level']) knob(out, q); }
   lab.pics = null; if (lab.view === 'machine' && root.S88DroneMachine) { machine(wrap); wrap.classList.add('is-machine'); } else {

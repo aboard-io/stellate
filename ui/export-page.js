@@ -7,6 +7,7 @@
 //   command(words) -> {o} | {error}  the REPL's words as options
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const M = root.S88, KEEP = 's88.export.v1';
 const DEFAULTS = { mix: true, stems: false, stemsThroughMaster: false, bext: false, midi: '', musicxml: '', split: false, format: '24', rate: 48000, range: 'song', tail: 10 };
 const NONE = 'Choose at least one of mix, stems, MIDI and MusicXML.', WAYS = ['played', 'written'];
@@ -197,7 +198,7 @@ function open() {
   const o = Object.assign({}, DEFAULTS, was, { range: 'song', from: 1, to: all });
   if (!web) Object.assign(o, { mix: false, stems: false, midi: 'written' });
   const d = dlg = document.createElement('dialog');
-  d.className = 'studio-dialog sheet export-sheet'; d.setAttribute('aria-label', 'Export');
+  d.className = 'studio-dialog sheet export-sheet'; d.setAttribute('aria-label', msg('export-page-export'));
   const pick = (name, label, list) => `<label>${label}<select name="${name}">${list.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`;
   d.innerHTML = `<form method="dialog"><header><h2>Export</h2><button type="button" class="btn" data-close>Close</button></header>
     <fieldset><legend>Files</legend>
@@ -221,8 +222,8 @@ function open() {
   const show = () => {
     const x = read(), sound = x.mix || x.stems;
     d.querySelectorAll('[data-bars]').forEach(n => { n.hidden = x.range !== 'bars'; });
-    q('[data-midi]').textContent = x.midi === 'played' ? 'Arpeggios, chords, swing and chance are in the notes.' : x.midi === 'written' ? 'The notes of the patterns, on the grid, before arpeggios and other changes.' : x.stems ? 'Each stem is after its fader. Together they are the mix before the master.' : '';
-    if (!web) { E.mix.disabled = E.stems.disabled = true; E.midi.options[1].disabled = true; q('[data-midi]').textContent = 'In a plugin the host records the sound. The MIDI is as written.'; }
+    q('[data-midi]').textContent = x.midi === 'played' ? msg('export-page-arpeggios-chords-swing-and-chance-are') : x.midi === 'written' ? msg('export-page-the-notes-of-the-patterns-on') : x.stems ? msg('export-page-each-stem-is-after-its-fader') : '';
+    if (!web) { E.mix.disabled = E.stems.disabled = true; E.midi.options[1].disabled = true; q('[data-midi]').textContent = msg('export-page-in-a-plugin-the-host-records'); }
     q('[data-sound]').disabled = !sound; E.tail.disabled = !sound;
     if (!busy) { const r = rangeOf(s, x); out.textContent = r.error || (sound || x.midi ? '' : 'Choose at least one of mix, stems and MIDI.'); go.disabled = !!out.textContent; }
   };
@@ -231,10 +232,10 @@ function open() {
     e.preventDefault();
     if (busy) { root.S88C.exec('song.exportStop'); return; }
     const x = read(); try { localStorage.setItem(KEEP, JSON.stringify({ mix: x.mix, stems: x.stems, midi: x.midi, tail: x.tail, format: x.format, rate: x.rate })); } catch (err) { /* not kept */ }
-    bar.hidden = false; bar.value = 0; go.textContent = 'Stop'; out.textContent = 'Loading';
+    bar.hidden = false; bar.value = 0; go.textContent = msg('app-stop'); out.textContent = msg('export-page-loading');
     d.querySelectorAll('fieldset').forEach(n => { n.disabled = true; });
     const { line } = await ask(x, { progress: p => { bar.value = p; out.textContent = Math.floor(p * 100) + '%'; } });
-    bar.hidden = true; go.textContent = 'Export'; d.querySelectorAll('fieldset').forEach(n => { n.disabled = false; });
+    bar.hidden = true; go.textContent = msg('export-page-export'); d.querySelectorAll('fieldset').forEach(n => { n.disabled = false; });
     show(); out.textContent = line; go.disabled = false;
   };
   q('[data-close]').onclick = close;

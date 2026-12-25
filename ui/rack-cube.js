@@ -4,6 +4,7 @@
 // are, how much of each comes in at SLOTS, and what the rack does to them. The corners are os/core/rack-cube.js.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const C8 = () => root.S88RackCube, M = () => root.S88, O = () => root.S88Ops;
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), clone = x => JSON.parse(JSON.stringify(x));
 const S = { corner: 0, raf: 0 }; let P = null;
@@ -39,8 +40,8 @@ const designs = () => { const s = P.song(), mine = patchNow().now.at.design; ret
 const kindOf = op => (op.type === 'OFF' ? '' : op.type === 'OSC' && WAVES.some(w => w[0] === op.wave) ? 'w' + op.wave : op.type === 'TABLE' && op.live && designs().some(t => t.name === op.table) ? 'r' + op.table : 'own');
 const hung = now => P.song().tracks.flatMap((tr, i) => ((tr.inserts || []).some(x => x && x.type === 'USER' && x.prog === now.at.design) ? [i] : []));
 function hang(i) {
-  const { now } = patchNow(); if (run('rack.effect', { t: i }, 'RACK AS EFFECT') === false) { P.say('That track has three effects already.', true); return; }
-  const tr = P.song().tracks[i]; P.say('On ' + tr.name + ' as effect ' + (tr.inserts.findLastIndex(x => x && x.type === 'USER' && x.prog === now.at.design) + 1));
+  const { now } = patchNow(); if (run('rack.effect', { t: i }, 'RACK AS EFFECT') === false) { P.say(msg('rack-cube-that-track-has-three-effects-already'), true); return; }
+  const tr = P.song().tracks[i]; P.say(msg('rack-cube-on-track',{name:tr.name,index:tr.inserts.findLastIndex(x => x && x.type === 'USER' && x.prog === now.at.design) + 1}));
 }
 function slotsHtml(now) {
   const { t, k, patch } = patchNow(), s = P.song(), row = (patch.n9Input || []).find(r => r[1] === k), has = n => now.whole.nodes.some(q => q.type === n), slots = now.whole.nodes.some(n => /\.back$/.test(n.id) && n.type === 'EXPR');

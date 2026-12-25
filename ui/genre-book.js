@@ -3,6 +3,7 @@
 // (stellate.js) plays what it makes. Defines window.S88GenreBook. No screen.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const G = root.S88GenreSpl, KEEP = 's88.genre-spl';
 const slug = name => String(name).trim().toLowerCase().replace(/[^a-z0-9 ]/g, '_').replace(/ /g, '-'); // (as tools/genres.js names the files)
 const book = { factory: new Map(), written: {}, places: new Map(), at: '' };
@@ -104,7 +105,7 @@ function offerLine(typed) {
   const t = typed.replace(/^\s+/, ''), m = /^([\w.]+)[ :=]+(.*)$/.exec(t), field = m && G.FIELD(m[1].toLowerCase());
   if (field) { const at = m[1] + ' ', path = field.path.split('.'), left = path.length > 1 ? 'let genre = {' + path[0] + ': {' + path[1] + ': ' : 'let genre = {' + path[0] + ': ', got = G.complete(left + m[2], left.length + m[2].length, words()), keep = m[2].slice(0, Math.max(0, got.from - left.length)); return got.list.slice(0, 12).map(w => ({ label: w.text, insert: 'genre ' + at + keep + w.text, desc: field.about })); }
   const q = t.toLowerCase(), hit = x => x.toLowerCase().startsWith(q), out = Object.entries(VERBS).filter(v => hit(v[0])).map(([v, d]) => ({ label: v, insert: 'genre ' + v + (v === 'new' ? ' ' : ''), desc: d }));
-  if (q) out.push(...ids().map(i => record(i).name).filter(hit).map(n => ({ label: n, insert: 'genre ' + n, desc: 'Genre' }))); out.push(...G.FIELDS.filter(f => hit(f.path)).map(f => ({ label: f.path, insert: 'genre ' + f.path + ' ', desc: f.about })));
+  if (q) out.push(...ids().map(i => record(i).name).filter(hit).map(n => ({ label: n, insert: 'genre ' + n, desc: msg('genre-a-genre') }))); out.push(...G.FIELDS.filter(f => hit(f.path)).map(f => ({ label: f.path, insert: 'genre ' + f.path + ' ', desc: f.about })));
   return out.slice(0, 12);
 }
 root.S88GenreBook = { save, told, offer, repl, offerLine, get at() { return book.at; }, set at(v) { book.at = v; }, load, ids, idOf, slug, record, of, source, run, keep, drop, written, own, parentOf, start, fresh, differences, words, place: name => book.places.get(name) || null };

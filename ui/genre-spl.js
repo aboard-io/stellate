@@ -6,6 +6,7 @@
 // No screen and no engine: tools/genres.js, the Studio's genre page and the tests all use it.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const { DIALS } = root.S88GenreDials || require('./genre-dials.js'), Melody = root.S88Melody || require('./generators/melody.js');
 // the generators a genre may call, by the group that tells each what to do, and the written line that plays instead
 const MAKERS = { melody: Melody, bassline: root.S88Bassline || require('./generators/bassline.js'), comping: root.S88Comping || require('./generators/comping.js'), beat: root.S88Beat || require('./generators/beat.js'), flow: root.S88Flow || require('./generators/flow.js') }, WRITTEN = { melody: 'lead', bassline: 'bass', comping: 'chords' };
@@ -257,10 +258,10 @@ const mixNames = (x, y, t) => { const o = {}, add = (v, w) => { const m = isMap(
 /** the record a whole map makes: {genre} or {errors: [{path, say}]}. c: {sound(name), kit(name)} say whether there is one, tuning(name) gives it */
 function make(m, c = {}) {
   const errors = [], known = new Set([...AT.keys()]), top = new Set([...known].map(p => p.split('.')[0]));
-  for (const k of Object.keys(m)) { if (!top.has(k)) errors.push({ path: k, say: 'is not a field of a genre' + near(k, [...top]) }); else if (GROUPS.includes(k)) { if (!isMap(m[k])) errors.push({ path: k, say: 'needs its fields in { }' }); else for (const q of Object.keys(m[k])) if (!known.has(k + '.' + q)) errors.push({ path: k + '.' + q, say: 'is not a field of ' + k + near(q, [...known].filter(p => p.startsWith(k + '.')).map(p => p.slice(k.length + 1))) }); } }
+  for (const k of Object.keys(m)) { if (!top.has(k)) errors.push({ path: k, say: unknown(near(k, [...top])) }); else if (GROUPS.includes(k)) { if (!isMap(m[k])) errors.push({ path: k, say: msg('genre-needs-its-fields') }); else for (const q of Object.keys(m[k])) if (!known.has(k + '.' + q)) errors.push({ path: k + '.' + q, say: unknown(near(q, [...known].filter(p => p.startsWith(k + '.')).map(p => p.slice(k.length + 1))), k) }); } }
   const ctx = Object.assign({}, c, { meter: Object.hasOwn(METERS, m.meter) ? m.meter : '4/4' }); ctx.steps = METERS[ctx.meter];
   for (const f of FIELDS) { const v = get(m, f.path); if (v === undefined || v === null) continue; const bad = f.ok(v, f, ctx); if (bad) errors.push({ path: f.path, say: bad }); }
-  if (!m.name) errors.unshift({ path: 'name', say: 'needs a name' });
+  if (!m.name) errors.unshift({ path: 'name', say: msg('genre-needs-a-name') });
   if (errors.length) return { errors };
   const r = { name: '', family: '', bpm: 120, swing: 0, key: 0, meter: '44', mode: 'ION', subj: 'ION', follow: 'DEG', chord: 'PLAIN', plan: 'SONG', secbars: 8, hold: 0, anchor: 0, keys: 'STAB', walk: 0, sent: 'VARY', kit: 'STD', cycles: [[0], [0], [0]], cycleNames: [], sounds: ['', '', '', ''], who: ['', '', ''], look: ['KEYS', 'SINGER'], amp: 'NONE',
     flags: [], drums: {}, themes: ['', '', ''], glue: 4, trim: [0, 0, 0, 0], tone: [0, 0, 0, 0], colour: MEMBERS.map(() => ['OFF', 0, 0, 0, 0, 0, 'NONE', 0, 'FREE', 0]), feel: { swing: 50, div: 16 }, parent: null };
@@ -277,7 +278,8 @@ const FLAGS = ['ACID', 'HARM', 'HUMAN', 'LOCK', 'SQUARE', 'LEADGTR', 'LEAN', 'SP
 // changes players know by name, by their degrees from 0
 const CHANGES = { '0 4 5 3': 'FOUR', '0 5 3 4': 'DOOWOP', '1 4 0 5': 'HOUSE', '1 4 0 0': 'TWOFIVE', '0 5 2 6': 'MINOR', '0 6 5 4': 'ANDALUSIAN', '0 0 0 0 3 3 0 0 4 3 0 4': 'TWELVE', '0 3 0 0 3 3 0 0 4 3 0 4': 'QUICK CHANGE', '0 5 1 4': 'I-VI-II-V', '2 5 1 4': 'III-VI-II-V' };
 function near(w, all) { const d = (a, b) => { const p = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; ++i) { let q = p[0]; p[0] = i; for (let j = 1; j <= b.length; ++j) { const z = p[j]; p[j] = Math.min(p[j] + 1, p[j - 1] + 1, q + (a[i - 1] === b[j - 1] ? 0 : 1)); q = z; } } return p[b.length]; };
-  const best = all.map(x => [d(w.toLowerCase(), x), x]).sort((a, b) => a[0] - b[0])[0]; return best && best[0] <= Math.max(1, w.length / 3) ? '. Try ' + best[1] : ''; }
+  const best = all.map(x => [d(w.toLowerCase(), x), x]).sort((a, b) => a[0] - b[0])[0]; return best && best[0] <= Math.max(1, w.length / 3) ? best[1] : ''; }
+const unknown = (word, group) => group ? word ? msg('genre-unknown-field-in-try', { group, word }) : msg('genre-unknown-field-in', { group }) : word ? msg('genre-unknown-field-try', { word }) : msg('genre-unknown-field');
 
 // ---- a script from a map
 const plainKey = k => /^[A-Za-z_][A-Za-z0-9_]*$/.test(k) ? k : JSON.stringify(k);
@@ -339,7 +341,7 @@ async function run(src, o) {
   const session = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 }, host = Object.assign({ song: () => ({}), has: () => false, check: () => [], exec: () => false, whyNot: () => '', lib: () => null }, o.host);
   const r = await o.Spl.run(src, host, session); if (!r.ok) return { errors: [{ line: r.line, path: '', say: r.error }] };
   const map = copy(session.vars.get('genre')), at = places(src), where = p => (at.get(p) || at.get(p.split('.')[0]) || at.get('') || { line: 1 }).line;
-  if (!isMap(map)) return { errors: [{ line: 1, path: '', say: 'Write a genre as: let genre = {name: "MINE", from: "HOUSE"}' }] };
+  if (!isMap(map)) return { errors: [{ line: 1, path: '', say: msg('genre-write-as') }] };
   let whole; try { whole = resolve(map, o.of); } catch (e) { return { map, errors: [{ line: where(e.path || ''), path: e.path || '', say: e.message }] }; }
   const made = make(whole, o), errors = (made.errors || []).map(e => ({ line: where(e.path), path: e.path, say: e.path + ' ' + e.say }));
   return errors.length ? { map, whole, errors } : { map, whole, genre: made.genre, errors };

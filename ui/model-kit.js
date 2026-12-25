@@ -45,43 +45,9 @@ const graphs={
   mixture:flue("Fifteenth 2′",.0065,6300,410,.13)
 };
 
-// A family describes the gesture, vibrating structure and output separately.
-// The same recipe is available as a standalone sound and as a NEURON slot.
-const families={
-  classic:['Classic oscillator','Phase','Wave shape','Width'],
-  PIANO:['Keys','Hammer','Strings','Soundboard'],
-  GUITAR:['Plucked strings','Pluck','Strings','Body or pickup'],
-  doubleReed:['Double reeds','Breath','Paired blades','Conical bore'],
-  freeReed:['Free reeds','Air pressure','Reed banks','Air chamber'],
-  loose:['Shakers','Motion','Collisions','Shell and air'],
-  WIND:['Reeds','Breath','Reed','Bore and bell'],
-  BRASS:['Brass','Breath','Lips','Bore and bell'],
-  VOICE:['Voice','Breath','Vocal folds','Vocal tract'],
-  flue:['Flutes and pipes','Air jet','Air column','Pipe mouth'],
-  head:['Drums','Strike','Membrane','Shell and air'],
-  plate:['Cymbals','Strike','Plate','Air'],
-  bell:['Bells','Strike','Bell','Air'],
-  bar:['Mallets','Strike','Bar','Resonator'],
-  bowed:['Bowed strings','Bow','Strings','Body'],
-  electric:['Electric keys','Strike','Tine or string','Pickup'],
-  organ:['Organs','Key','Ranks','Registration']
-};
+// The kinds of oscillator that are a family of models by themselves. describe() names the family of any other.
+const families=new Set(['PIANO','GUITAR','WIND','BRASS','VOICE']);
 // Ordered by specificity so each suggestion appears only once.
-const links=[
-  ['Membrane','head'],['Strings','PIANO','GUITAR','bowed'],
-  ['Air column','doubleReed','WIND','BRASS','flue','organ'],
-  ['Breath','doubleReed','freeReed','VOICE','WIND','BRASS','flue'],
-  ['Pickup','GUITAR','electric'],['Metal vibration','bell','bar','plate','electric'],
-  ['Impact','loose','bell','head','plate','bar','electric','PIANO']
-];
-function related(family,models){
-  const rows=[];
-  for(const model of models){
-    const match=links.find(([, ...group])=>group.includes(family)&&group.includes(model.family));
-    if(match)rows.push([model.id,model.name,match[0]+' · '+families[model.family][0]]);
-  }
-  return rows;
-}
 const fittedFamily=p=>p<=166?'head':p<=170?'plate':p<=173?'electric':p<=176?'organ':p<=179?'bowed':p===180?'flue':'bar';
 const assemblies={timpani:'head',bassDrum:'head'};
 const ranks=['bourdon','principal','octave','mixture'];
@@ -237,7 +203,7 @@ function describe(o){
     return d.program<=131?'PIANO':d.program<=137?'GUITAR':d.program<=142?'BRASS':'WIND';
   if(d?.coreA===0&&d.program>=159&&d.program<=182)return fittedFamily(d.program);
   if(o.type==='STRUCK')return o.wave===4||o.wave>=16?'PIANO':o.wave<=5?'electric':[9,11,12,13].includes(o.wave)?'bell':'bar'; // (StruckKeys.h's order)
-  if(o.type!=='BUILT')return families[o.type]?o.type:null;
+  if(o.type!=='BUILT')return families.has(o.type)?o.type:null;
   const driver=o.inst?.parts?.[0]?.kind;
   return {'jet.flute':'flue',reed:'WIND',mallet:'head'}[driver];
 }
@@ -369,5 +335,5 @@ function replaceCorner(patch,i,op){
     ...(patch.materialMode===5&&patch.materialMix?.[14]?{materialMix:[...patch.materialMix]}:{}),
     materialCorners:rows,materialOrigin:profile(i===0?op:patch.ops[0]).slice(0,16)};
 }
-window.S88ModelKit={role,material,graphs,families,build,native,kits,describe,related,operations,point,physics,stringMix,makeCube,replaceCorner,cornerLevel,blend,setAt};
+window.S88ModelKit={role,material,graphs,build,native,kits,describe,operations,point,physics,stringMix,makeCube,replaceCorner,cornerLevel,blend,setAt};
 })();

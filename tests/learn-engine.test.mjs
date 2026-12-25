@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
+import S88L10n from '../ui/lib/l10n/index.js';
 
 const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 
@@ -10,6 +11,7 @@ function loadLearnEnv() {
   const ctx = {
     window: null,
     globalThis: null,
+    S88L10n,
     console,
     Math,
     Object,

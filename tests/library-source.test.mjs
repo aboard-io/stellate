@@ -170,7 +170,7 @@ assert.equal(entries.filter(e => e.shelf === 'genres').length, json('genres').ge
 const presets = entries.flatMap(e => e.item ? [e.item.id] : []);
 // Two reset values and a stale rack with no script are absent from Browse.
 assert.deepEqual(library.items().filter(p => !presets.includes(p.id)).map(p => p.id),
-  ['patches:init', 'inserts:off', 'racks:sb-808']);
+  ['patches:init', 'inserts:off']);
 
 const ids = id => all.get(id).ids.slice(1);
 assert.deepEqual(first.names.slice(1), ['This song', 'Songs', 'Sounds', 'Effects', 'Genres',

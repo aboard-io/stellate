@@ -5,9 +5,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
+import S88L10n from '../ui/lib/l10n/index.js';
 
 const UI = join(import.meta.dirname, '../ui'), read = f => readFileSync(join(UI, f), 'utf8'), json = f => JSON.parse(read(f));
-const ctx = vm.createContext({ console, setTimeout }); ctx.window = ctx; ctx.globalThis = ctx;
+const ctx = vm.createContext({ console, setTimeout, S88L10n }); ctx.window = ctx; ctx.globalThis = ctx;
 vm.runInContext("document = undefined; S88StudioLabs = undefined;", ctx);
 for (const f of ['kit/icons.js', 'kit/genre-picks.js', 'kit/shelf.js', 'sys-previews.js', 'sys-modules.js']) vm.runInContext(read(f), ctx, { filename: f });
 const { S88Shelf: S, S88SysModules: M } = ctx;
@@ -17,7 +18,9 @@ const lib = json('library-index.json'), scripts = json('spl/scripts.json');
 lib.repertoire = json('spl/scores/index.json').map(x => ({ name: x.title, path: 'spl/scores/' + x.id + '.spl', ...x }));
 for (const k of ['studios', 'racks', 'pictures']) lib[k] = lib[k].map(x => ({ ...x, ...scripts[k].find(y => y.id === x.id) }));
 for (const x of lib.micro) { const e = scripts.effects.find(y => y.id === x.id); if (e) Object.assign(x, { path: e.path, icon: e.icon, folder: e.folder, about: e.about }); }
-const labs = [...read('studio-labs.js').split('const APPS = [')[1].split('\n];')[0].matchAll(/id: '([\w-]+)', title: '([^']+)'/g)].map(m => ({ id: m[1], title: m[2], about: '' }));
+const page = vm.createContext({ console, S88L10n }); page.window = page;
+vm.runInContext(read('studio-labs.js'), page);
+const labs = page.S88StudioLabs.APPS.map(a => ({ id: a.id, title: a.title, about: '' }));
 const catalog = M.buildCatalog({ libIndex: lib, labApps: labs, courses: scripts.courses.map(c => ({ id: c.id, title: c.name })), tutorials: lib.tutorials, docs: json('docs/index.json'), genresCatalog: json('genres.json').genres, customGenres: [{ name: 'MINE', bpm: 90 }], localSampleCds: [{ name: 'CD' }] });
 S.take(catalog); const all = S.items();
 const drawn = new Set(readdirSync(join(import.meta.dirname, '../tools/icons/svg')).filter(f => f.endsWith('.svg')).map(f => f.slice(0, -4).replace(/\./g, ':').replace(/\+/g, ' ')));

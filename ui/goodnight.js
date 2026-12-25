@@ -2,27 +2,45 @@
 // commands and song. Only the picture under a finger runs ahead of the tape.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const tricks = {
-  NEARER: ['Come closer', 'Bert brings the microphone closer.'],
-  AWAY: ['Turn away', 'Nell turns the pram away.'],
-  STEPS: ['Step sideways', 'Bert steps sideways to tune the howl.'],
-  AFTERYOU: ['After you', 'Bert moves his peg one sixteenth later.'],
-  WINDING: ['Wind the tape', 'Nell winds the tape round her elbow.'],
-  POLISH: ['Polish the head', 'Bert polishes the head with his shirt.'],
-  MOTH: ['Catch a moth', 'Nell catches a tap between two fingers.'],
-  BASKET: ['Listen for loss', 'Bert listens to the wastebasket.'],
+  NEARER: { get name() { return msg('goodnight-trick-nearer'); },
+    get does() { return msg('goodnight-does-nearer'); } },
+  AWAY: { get name() { return msg('goodnight-trick-away'); },
+    get does() { return msg('goodnight-does-away'); } },
+  STEPS: { get name() { return msg('goodnight-trick-steps'); },
+    get does() { return msg('goodnight-does-steps'); } },
+  AFTERYOU: { get name() { return msg('goodnight-trick-afteryou'); },
+    get does() { return msg('goodnight-does-afteryou'); } },
+  WINDING: { get name() { return msg('goodnight-trick-winding'); },
+    get does() { return msg('goodnight-does-winding'); } },
+  POLISH: { get name() { return msg('goodnight-trick-polish'); },
+    get does() { return msg('goodnight-does-polish'); } },
+  MOTH: { get name() { return msg('goodnight-trick-moth'); },
+    get does() { return msg('goodnight-does-moth'); } },
+  BASKET: { get name() { return msg('goodnight-trick-basket'); },
+    get does() { return msg('goodnight-does-basket'); } },
 };
 const names = {
-  nell: 'Nell’s wheel', bert: 'Bert’s wheel', pram: 'Loudspeaker',
-  bell: 'Aim the bell', stick: 'Microphone', tape: 'Pull the tape',
-  clock: 'Kitchen clock', knocker: 'Knock on Bert’s door',
+  get nell() { return msg('goodnight-nell'); },
+  get bert() { return msg('goodnight-bert'); },
+  get pram() { return msg('goodnight-pram'); },
+  get bell() { return msg('goodnight-bell'); },
+  get stick() { return msg('goodnight-stick'); },
+  get tape() { return msg('goodnight-tape'); },
+  get clock() { return msg('goodnight-clock'); },
+  get knocker() { return msg('goodnight-knocker'); },
 };
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
 const unit = v => clamp(v || 0, 0, 1);
 const tenth = v => Math.round(v * 10) / 10;
 const wrap = (v, n) => ((v % n) + n) % n;
 const peg = id => id.startsWith('peg');
-const bars = n => n + (n === 1 ? ' bar' : ' bars');
+const bars = n => msg('count-bars', { count: n });
+const figure = v => root.S88L10n.number(+v.toFixed(4) || 0, { maximumFractionDigits: 4, useGrouping: false });
+const degrees = v => msg('unit-degrees', { value: figure(v) });
+const centimetres = v => msg('unit-cm', { value: figure(v) });
+const beats = v => msg('goodnight-beats', { count: v, value: figure(v) });
 const clock = minutes => (Math.floor(8 + minutes / 60) % 12 || 12)
   + ':' + String(Math.floor(minutes % 60)).padStart(2, '0');
 
@@ -121,25 +139,24 @@ function scene(t, now, steps, points, map, hand, chosen, step, at) {
 // Keyboard and finger work in the same units. The starting value is taken
 // once, so a rabbit taking a step mid-drag cannot move the target.
 function measure(id, s, t) {
-  if (id === 'bell') return { value: s.pram.turn, min: 0, max: 359, suffix: '°' };
-  if (id === 'tape') return { value: s.tape.pull || 0, min: -300, max: 300, suffix: ' cm' };
+  if (id === 'bell') return { value: s.pram.turn, min: 0, max: 359, say: degrees };
+  if (id === 'tape') return { value: s.tape.pull || 0, min: -300, max: 300, say: centimetres };
   if (peg(id)) {
-    const beats = t.bars * 4, p = s.pegs[+id.slice(3)];
-    return { value: p.cm / t.cm * beats, min: 0, max: beats, suffix: ' beats' };
+    const all = t.bars * 4, p = s.pegs[+id.slice(3)];
+    return { value: p.cm / t.cm * all, min: 0, max: all, say: beats };
   }
   const edge = id === 'nell' || id === 'bert' ? 155 : 150;
-  return { value: s[id].x, min: -edge, max: edge, suffix: ' cm' };
+  return { value: s[id].x, min: -edge, max: edge, say: centimetres };
 }
 
-function delay(s, k, beats, seconds, back = false) {
+function delay(s, k, lapBeats, seconds, back = false) {
   const record = s.pegs.find(p => p.kind === 'RECORD');
   if (!record) return '';
   const gap = (s.pegs[k].cm - record.cm) / s.tape.length;
   const lap = wrap(back ? -gap : gap, 1);
-  const count = +(lap * beats).toFixed(4);
+  const count = +(lap * lapBeats).toFixed(4);
   const time = +(lap * seconds).toFixed(3);
-  return count + (count === 1 ? ' beat' : ' beats') + ' · '
-    + time + (time === 1 ? ' second' : ' seconds') + ' after record';
+  return msg('goodnight-after-record', { beats: beats(count), count: time, seconds: figure(time) });
 }
 
 function edit(id, s, t, change, fine = false) {
@@ -164,21 +181,20 @@ function edit(id, s, t, change, fine = false) {
 }
 
 function describe(n, before) {
-  if (n.asleep && !before?.asleep) return 'It’s five. Nell sleeps. Bert turns the bell away.';
+  if (n.asleep && !before?.asleep) return msg('goodnight-asleep');
   const said = new Set();
   for (const who of ['nell', 'bert']) {
     const a = n[who], b = before?.[who];
-    if (tricks[a.do] && (a.do !== b?.do || a.since !== b.since)) said.add(tricks[a.do][1]);
+    if (tricks[a.do] && (a.do !== b?.do || a.since !== b.since)) said.add(tricks[a.do].does);
   }
-  if (n.stone != null && before?.stone == null) said.add('Nell puts a stone in the path.');
+  if (n.stone != null && before?.stone == null) said.add(msg('goodnight-stone'));
   if (n.dress && before?.dress !== n.dress) {
-    const clothes = ['', 'dressing gown', 'scarf', 'trousers', 'waistcoat', 'jacket', 'hat'];
-    said.add('Bert comes out in his ' + clothes[n.dress] + '.');
+    said.add(msg('goodnight-comes-out', { garment: ['', 'gown', 'scarf', 'trousers', 'waistcoat', 'jacket', 'hat'][n.dress] }));
   }
   if (before && n.stay !== before.stay)
-    said.add(n.stay ? 'Both rabbits stay put.' : 'Both rabbits are free to move.');
-  if (before && n.bert.in && !before.bert.in) said.add('Bert shuts his door.');
-  if (before?.bert.in && n.bert.in === false) said.add('Bert opens his door.');
+    said.add(n.stay ? msg('goodnight-stay-put') : msg('goodnight-free'));
+  if (before && n.bert.in && !before.bert.in) said.add(msg('goodnight-door-shuts'));
+  if (before?.bert.in && n.bert.in === false) said.add(msg('goodnight-door-opens'));
   return [...said].join(' ');
 }
 
@@ -209,7 +225,7 @@ function mount(el) {
   const sky = h('div', { class: 'gn-sky', 'aria-live': 'polite', 'aria-relevant': 'additions' });
   const value = h('div', { class: 'gn-value', hidden: true, 'aria-hidden': 'true' });
   const stage = h('div', { class: 'gn-stage', role: 'group',
-    'aria-label': 'Nell and Bert. Drag or use the arrows. Hold for a value.' }, canvas, sky, value);
+    'aria-label': msg('goodnight-stage') }, canvas, sky, value);
   const button = (id, label, go, props = {}) => h('button',
     { type: 'button', class: 'pl-b', 'data-k': id, onclick: go, ...props }, label);
   // A meter can arrive every frame. Don't make a reader announce a value
@@ -233,83 +249,84 @@ function mount(el) {
   function run(cmd, args = {}, merge) {
     M.start?.();
     const result = C.exec(cmd, args, merge ? { merge } : {});
-    if (result === false) note(C.whyNot(cmd, args) || 'Try again.');
+    if (result === false) note(C.whyNot(cmd, args) || msg('goodnight-try-again'));
     result?.catch?.(err => note(err.message));
     return result;
   }
   function knock() {
     if (run('night.knock') === false) return;
     evening.knock();
-    write(speech, 'A knock on Bert’s door goes round on the tape.');
+    write(speech, msg('goodnight-knocked'));
   }
 
-  const tap = button('knock', 'Knock', knock,
-    { 'aria-label': names.knocker, title: 'Tap the brass knocker on Bert’s door' });
-  const dub = button('dub', 'Overdub', () => run('tapeTable.dub'),
-    { title: 'Record over the loop. Press again to stop.' });
-  const clear = button('clear', 'Clear', () => {
+  const tap = button('knock', msg('goodnight-knock'), knock,
+    { 'aria-label': names.knocker, title: msg('goodnight-knock-help') });
+  const dub = button('dub', msg('goodnight-overdub'), () => run('tapeTable.dub'),
+    { title: msg('goodnight-overdub-help') });
+  const clear = button('clear', msg('goodnight-clear'), () => {
     P.menu(clear, [
-      { label: 'Clear the tape', bad: true, go() {
+      { label: msg('goodnight-clear-the-tape'), bad: true, go() {
         if (run('tapeTable.clear') !== false) {
           evening = root.S88GoodnightLines.evening();
-          write(speech, 'Tape cleared.');
+          write(speech, msg('goodnight-cleared'));
         }
         clear.focus();
       } },
-      { label: 'Cancel', go() { clear.focus(); } },
-    ], { label: 'Remove the recording?' });
-  }, { 'aria-haspopup': 'menu', 'aria-label': 'Clear the tape' });
+      { label: msg('goodnight-cancel'), go() { clear.focus(); } },
+    ], { label: msg('goodnight-clear-ask') });
+  }, { 'aria-haspopup': 'menu', 'aria-label': msg('goodnight-clear-the-tape') });
 
   function amount(id, name, cmd, about) {
     const label = h('span', { 'aria-hidden': 'true' });
     const slider = P.slider({ id, label: name, about, min: 0, max: 100,
-      format: v => Math.round(v) + '%',
+      format: v => root.S88Units.percent(Math.round(v)),
       set: (value, drag) => run(cmd, { value }, 'night.' + id + '.' + drag),
     });
     aria(slider, 'description', about);
     slider.append(label);
     slider.show = v => {
       slider.sees(v);
-      write(label, name + ' ' + Math.round(v) + '%');
+      write(label, msg('goodnight-amount', { name, value: root.S88Units.percent(Math.round(v)) }));
     };
     return slider;
   }
-  const echo = amount('echo', 'Echo', 'tapeAir.echo', 'How much the hill gives back');
-  const feed = amount('feed', 'Feedback', 'tapeTable.feed',
-    'How much playback goes back onto the tape');
-  const stay = button('stay', 'Stay', () => run('night.stay'),
-    { title: 'Pause automatic tricks. You can still try one.' });
-  const record = button('record', 'Record', () => run('tapeTable.record'),
-    { title: 'Record a lap of the song' });
+  const echo = amount('echo', msg('goodnight-echo'), 'tapeAir.echo', msg('goodnight-echo-help'));
+  const feed = amount('feed', msg('goodnight-feedback'), 'tapeTable.feed',
+    msg('goodnight-feedback-help'));
+  const stay = button('stay', msg('goodnight-stay'), () => run('night.stay'),
+    { title: msg('goodnight-stay-help') });
+  const record = button('record', msg('goodnight-record'), () => run('tapeTable.record'),
+    { title: msg('goodnight-record-help') });
   const length = h('span');
   const lap = button('lap', [length, icon('down', 14)], () => {
     const current = table().bars;
     P.menu(lap, [1, 2, 3, 4, 6, 8, 12, 16].map(n => ({
       label: bars(n), on: current === n,
       go() { run('tapeTable.bars', { value: n }); lap.focus(); },
-    })), { label: 'One lap' });
+    })), { label: msg('goodnight-one-lap') });
   }, { 'aria-haspopup': 'menu' });
 
   const switches = new Map();
-  const done = button('done', 'Done', () => panel.close());
-  const panel = h('dialog', { class: 'gn-panel', 'aria-label': 'Tricks' },
-    h('header', null, h('strong', null, 'Tricks'), done),
-    h('p', null, 'Try one now, or let the rabbits choose.'),
-    Object.entries(tricks).map(([id, [name, action]]) => {
+  const done = button('done', msg('goodnight-done'), () => panel.close());
+  const panel = h('dialog', { class: 'gn-panel', 'aria-label': msg('goodnight-tricks') },
+    h('header', null, h('strong', null, msg('goodnight-tricks')), done),
+    h('p', null, msg('goodnight-tricks-help')),
+    Object.entries(tricks).map(([id, trick]) => {
+      const { name, does: action } = trick;
       const toggle = button(id, '', () => run('night.trick', { id }),
-        { 'aria-label': name + ' on their own' });
+        { 'aria-label': msg('goodnight-on-their-own', { name }) });
       switches.set(id, toggle);
       return h('div', { class: 'gn-trick' }, h('span', null, name),
-        button('do-' + id, 'Try', () => { panel.close(); run('night.do', { id }); },
-          { title: action, 'aria-label': 'Try ' + name }), toggle);
+        button('do-' + id, msg('goodnight-try'), () => { panel.close(); run('night.do', { id }); },
+          { title: action, 'aria-label': msg('goodnight-try-named', { name }) }), toggle);
     }));
-  const choose = button('tricks', ['Tricks', icon('down', 14)],
+  const choose = button('tricks', [msg('goodnight-tricks'), icon('down', 14)],
     () => panel.showModal(), { 'aria-haspopup': 'dialog' });
-  const bar = h('div', { class: 'rbar', role: 'group', 'aria-label': 'Tape' },
+  const bar = h('div', { class: 'rbar', role: 'group', 'aria-label': msg('goodnight-tape-controls') },
     h('div', null, tap, record, dub, clear, stay),
     h('div', null, echo, feed, lap, choose));
-  const use = button('use', 'Set out the tape', () => run('night.use'), { hidden: true });
-  const box = h('section', { class: 'pl gn', 'aria-label': 'A very long goodnight' },
+  const use = button('use', msg('goodnight-set-out'), () => run('night.use'), { hidden: true });
+  const box = h('section', { class: 'pl gn', 'aria-label': msg('goodnight-title') },
     P.defs(), bar, use, stage, speech, panel);
   el.replaceChildren(box);
 
@@ -319,22 +336,22 @@ function mount(el) {
   function name(id) {
     if (!peg(id)) return names[id];
     const k = +id.slice(3), kind = view.pegs[k].kind.toLowerCase();
-    return 'Peg ' + (k + 1) + ', ' + kind;
+    return msg('goodnight-peg', { index: k + 1, kind });
   }
   function exact(id) {
-    if (id === 'clock') return 'Kitchen clock · ' + clock(view.night.clock)
-      + ' · Lap ' + (1 + Math.floor(view.night.laps));
+    if (id === 'clock') return msg('goodnight-clock-at',
+      { time: clock(view.night.clock), lap: 1 + Math.floor(view.night.laps) });
     if (id === 'knocker') return names.knocker;
     const m = measure(id, view, table());
     if (peg(id)) {
-      const t = table(), beats = t.bars * 4;
-      const seconds = A.tapeSecs?.() || beats * 60 / (M.song.bpm || 120);
-      const after = delay(view, +id.slice(3), beats, seconds, t.back);
-      if (after) return name(id) + ' · ' + after;
+      const t = table(), all = t.bars * 4;
+      const seconds = A.tapeSecs?.() || all * 60 / (M.song.bpm || 120);
+      const after = delay(view, +id.slice(3), all, seconds, t.back);
+      if (after) return msg('goodnight-value-of', { name: name(id), value: after });
     }
-    const text = +m.value.toFixed(4) + (m.value === 1 && peg(id) ? ' beat' : m.suffix);
-    if (id === 'tape' && !hand?.edit) return 'Tape · ' + table().cm + ' cm · ' + bars(table().bars);
-    return name(id) + ' · ' + text;
+    if (id === 'tape' && !hand?.edit) return msg('goodnight-tape-length',
+      { length: centimetres(table().cm), count: table().bars });
+    return msg('goodnight-value-of', { name: name(id), value: m.say(m.value) });
   }
   function key(e, id) {
     if (e.ctrlKey || e.metaKey || e.altKey || hand) return;
@@ -347,13 +364,13 @@ function mount(el) {
     e.stopPropagation();
     const { cmd, args } = edit(id, view, table(), by, e.shiftKey);
     const ok = run(cmd, args);
-    if (id === 'tape' && ok !== false) note('Pulled ' + args.cm + ' cm');
+    if (id === 'tape' && ok !== false) note(msg('goodnight-pulled', { distance: centimetres(args.cm) }));
   }
   function handle(id) {
     const props = { 'data-k': id, class: 'gn-handle', tabindex: 0,
       onfocus() { chosen = id; }, onblur() { chosen = ''; } };
     if (peg(id)) props['aria-description'] =
-      'Arrows move half a beat. Hold Shift for a sixteenth note.';
+      msg('goodnight-peg-help');
     const b = id === 'knocker' ? button(id, '', knock, props)
       : id === 'clock' ? h('span', { ...props, role: 'img' })
       : h('div', { ...props, role: 'slider', onkeydown: e => key(e, id) });
@@ -457,7 +474,7 @@ function mount(el) {
     value.hidden = true;
     if (last.id === 'tape' && last.edit) {
       run('tapeTable.pull', { cm: 0 });
-      write(speech, 'Pulled the tape ' + last.edit.args.cm + ' cm and let go.');
+      write(speech, msg('goodnight-let-go', { distance: centimetres(last.edit.args.cm) }));
     }
     if (e?.type === 'pointerup' && !last.moved && !last.held
         && last.id === 'knocker' && table()?.night?.on) knock();
@@ -479,7 +496,7 @@ function mount(el) {
       const svg = '<svg aria-hidden="true" viewBox="0 0 360 34" fill="none"'
         + ' stroke-linecap="round" stroke-linejoin="round">' + ink + '</svg>';
       sky.append(h('div', null, h('span', { class: 'gn-read' },
-        (i ? 'Bert. ' : 'Nell. ') + lines[i]), h('span', { html: svg })));
+        i ? msg('goodnight-bert-says', { line: lines[i] }) : msg('goodnight-nell-says', { line: lines[i] })), h('span', { html: svg })));
     }
   }
 
@@ -558,7 +575,7 @@ function mount(el) {
     if (calm.matches && !hand && !resized && ms - drawn < 200) return;
     drawn = ms;
     const actors = art.draw(view, seconds);
-    if (actors?.bert.tip > 0 && !tipping) write(speech, 'Bert raises his hat.');
+    if (actors?.bert.tip > 0 && !tipping) write(speech, msg('goodnight-hat'));
     tipping = actors?.bert.tip > 0;
     position();
     const show = hand ? (hand.edit || hand.held) && hand.id
@@ -584,12 +601,12 @@ function mount(el) {
     pressed(stay, t.night.stay);
     const rec = now.state === 'ARMED' || now.state === 'REC';
     pressed(record, rec);
-    write(record, now.state === 'ARMED' ? 'Armed' : rec ? 'Recording' : 'Record');
-    write(length, 'Lap ' + bars(t.bars));
+    write(record, now.state === 'ARMED' ? msg('goodnight-armed') : rec ? msg('goodnight-recording') : msg('goodnight-record'));
+    write(length, msg('goodnight-lap-of', { count: t.bars }));
     for (const [id, toggle] of switches) {
       const on = t.night.tricks?.[id] !== 0;
       pressed(toggle, on);
-      write(toggle, on ? 'On' : 'Off');
+      write(toggle, on ? msg('goodnight-on') : msg('goodnight-off'));
     }
   }
 
@@ -608,11 +625,11 @@ function mount(el) {
     if (C.get('night.use')) C.exec('night.use');
     else {
       bar.hidden = stage.hidden = true;
-      use.replaceWith(h('p', { role: 'status' }, 'This engine needs the night commands.'));
+      use.replaceWith(h('p', { role: 'status' }, msg('goodnight-no-engine')));
       return;
     }
   } else if (!started) C.exec('tapeTable.always', { value: 1 }, { history: false });
-  write(speech, 'Nell waves. Bert’s door is shut.');
+  write(speech, msg('goodnight-opening'));
   frame = requestAnimationFrame(tick);
 }
 

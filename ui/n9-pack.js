@@ -4,6 +4,7 @@
 // Exposes window.S88N9Pack (and module.exports in Node).
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 
 const MAGIC = [0x4E, 0x39, 0x50, 0x31]; // 'N9P1'
 const VOICE_BYTES = 44;

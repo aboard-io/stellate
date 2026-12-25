@@ -3,14 +3,15 @@
 // that reshape notes, harmony, swing, timing, dynamics, filter & FX across sections.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 
 const QUALITIES = [
-  { id: 'energy',     short: 'ENG', name: 'Energy',     col: '#E52521', desc: 'Velocity lift, drum drive & filter opening' },
-  { id: 'complexity', short: 'CMP', name: 'Complexity', col: '#1D5BFF', desc: 'Note density, ornaments & ghost hits' },
-  { id: 'tension',    short: 'TEN', name: 'Tension',    col: '#7B2CBF', desc: '7th/9th color tones, leading pull & resonance' },
-  { id: 'groove',     short: 'GRV', name: 'Groove',     col: '#FFB800', desc: 'Swing, syncopation & micro-timing pocket' },
-  { id: 'space',      short: 'SPC', name: 'Space',      col: '#0099CC', desc: 'Legato vs staccato, rests & FX send depth' },
-  { id: 'warmth',     short: 'WRM', name: 'Warmth',     col: '#00A859', desc: 'Analog drive warmth vs crisp top end' },
+  { id: 'energy',     short: 'ENG', name: 'Energy',     col: '#E52521', get desc() { return msg('genre-quality-energy'); } },
+  { id: 'complexity', short: 'CMP', name: 'Complexity', col: '#1D5BFF', get desc() { return msg('genre-quality-complexity'); } },
+  { id: 'tension',    short: 'TEN', name: 'Tension',    col: '#7B2CBF', get desc() { return msg('genre-quality-tension'); } },
+  { id: 'groove',     short: 'GRV', name: 'Groove',     col: '#FFB800', get desc() { return msg('genre-quality-groove'); } },
+  { id: 'space',      short: 'SPC', name: 'Space',      col: '#0099CC', get desc() { return msg('genre-quality-space'); } },
+  { id: 'warmth',     short: 'WRM', name: 'Warmth',     col: '#00A859', get desc() { return msg('genre-quality-warmth'); } },
 ];
 
 const ARC_ORDER = ['wave', 'build', 'drop', 'climax', 'flat'];

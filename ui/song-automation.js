@@ -2,30 +2,31 @@
 // of the engine's settings it is. The Studio, the DAW page and export all read lanes with these. Defines S88Automation.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 const AUTO_PARAMS = [
-  { id: 'cutoff', label: 'Cutoff', lo: 0, hi: 127, paramKey: 'cutoff', cat: 'Filter', icon: '🎛', cc: 'CC 74', padPath: ['filter', 'cutoff'] },
-  { id: 'res', label: 'Resonance', lo: 0, hi: 127, paramKey: 'res', cat: 'Filter', icon: '〜', cc: 'CC 71', padPath: ['filter', 'res'] },
-  { id: 'drive', label: 'Drive', lo: 0, hi: 100, paramKey: 'drive', cat: 'Filter', icon: '🔥', cc: 'CC 18', padPath: ['drive'] },
-  { id: 'grit', label: 'Grit', lo: 0, hi: 100, paramKey: 'grit', cat: 'Filter', icon: '▒', cc: 'CC 19', padPath: ['grit'] },
-  { id: 'level', label: 'Level', lo: 0, hi: 100, paramKey: 'level', cat: 'Mix', icon: '🎚', cc: 'CC 7', padPath: ['gain'] },
-  { id: 'pan', label: 'Pan', lo: -100, hi: 100, paramKey: 'pan', cat: 'Mix', icon: '↔', cc: 'CC 10', padPath: ['pan'] },
-  { id: 'width', label: 'Width', lo: 0, hi: 200, paramKey: 'width', cat: 'Mix', icon: '⇔', cc: 'CC 93', padPath: ['width'] },
-  { id: 'decay', label: 'Decay', lo: 0, hi: 127, paramKey: 'decay', cat: 'Tone', icon: '📉', cc: 'CC 75', padPath: ['env', 'd'] },
-  { id: 'pitch', label: 'Tune / Pitch', lo: -24, hi: 24, paramKey: 'pitch', cat: 'Tone', icon: '♪', cc: 'CC 24', padPath: ['tune'] },
-  { id: 'eqLow', label: 'EQ Low', lo: 0, hi: 127, paramKey: 'eqLow', cat: 'Tone', icon: '▁', cc: 'CC 20' },
-  { id: 'eqMid', label: 'EQ Mid', lo: 0, hi: 127, paramKey: 'eqMid', cat: 'Tone', icon: '▄', cc: 'CC 21' },
-  { id: 'eqHigh', label: 'EQ High', lo: 0, hi: 127, paramKey: 'eqHigh', cat: 'Tone', icon: '█', cc: 'CC 22' },
-  { id: 'sendA', label: 'Send A (Rev)', lo: 0, hi: 100, paramKey: 'send0', cat: 'FX Sends', icon: '⚡', cc: 'CC 91' },
-  { id: 'sendB', label: 'Send B (Dly)', lo: 0, hi: 100, paramKey: 'send1', cat: 'FX Sends', icon: '◎', cc: 'CC 92' },
-  { id: 'sendC', label: 'Send C (Aux)', lo: 0, hi: 100, paramKey: 'send2', cat: 'FX Sends', icon: '✦', cc: 'CC 94' },
+  { id: 'cutoff', lo: 0, hi: 127, paramKey: 'cutoff', padPath: ['filter', 'cutoff'] },
+  { id: 'res', lo: 0, hi: 127, paramKey: 'res', padPath: ['filter', 'res'] },
+  { id: 'drive', lo: 0, hi: 100, paramKey: 'drive', padPath: ['drive'] },
+  { id: 'grit', get label() { return msg('song-lane-grit'); }, lo: 0, hi: 100, paramKey: 'grit', padPath: ['grit'] },
+  { id: 'level', lo: 0, hi: 100, paramKey: 'level', padPath: ['gain'] },
+  { id: 'pan', lo: -100, hi: 100, paramKey: 'pan', padPath: ['pan'] },
+  { id: 'width', get label() { return msg('song-lane-width'); }, lo: 0, hi: 200, paramKey: 'width', padPath: ['width'] },
+  { id: 'decay', lo: 0, hi: 127, paramKey: 'decay', padPath: ['env', 'd'] },
+  { id: 'pitch', get label() { return msg('song-lane-pitch'); }, lo: -24, hi: 24, paramKey: 'pitch', padPath: ['tune'] },
+  { id: 'eqLow', lo: 0, hi: 127, paramKey: 'eqLow' },
+  { id: 'eqMid', lo: 0, hi: 127, paramKey: 'eqMid' },
+  { id: 'eqHigh', lo: 0, hi: 127, paramKey: 'eqHigh' },
+  { id: 'sendA', lo: 0, hi: 100, paramKey: 'send0' },
+  { id: 'sendB', lo: 0, hi: 100, paramKey: 'send1' },
+  { id: 'sendC', lo: 0, hi: 100, paramKey: 'send2' },
   // Physical Modeling & 3D Wavecube Expression Lanes
-  { id: 'n9_matter', label: 'Pos / Stops / Cube X',      lo: 0, hi: 127, paramKey: 'posY', cat: 'Expression', icon: '◆', cc: 'CC 23', opPath: ['ops', 0, 'posY'], padPath: ['ops', 0, 'posY'] },
-  { id: 'n9_drive',  label: 'Bow / Snare / Cube Y',      lo: 0, hi: 127, paramKey: 'posZ', cat: 'Expression', icon: '◈', cc: 'CC 25', opPath: ['ops', 0, 'posZ'], padPath: ['ops', 0, 'posZ'] },
-  { id: 'n9_unison', label: 'Open / Vibrato / Cube Z',   lo: 0, hi: 100, paramKey: 'damp', cat: 'Expression', icon: '◎', cc: 'CC 26', opPath: ['ops', 0, 'damp'], padPath: ['ops', 0, 'damp'] },
-  { id: 'n9_strike', label: 'Stick / Chiff / Attack',    lo: 0, hi: 100, paramKey: 'snap', cat: 'Expression', icon: '⚡', cc: 'CC 27', opPath: ['ops', 0, 'snap'], padPath: ['ops', 0, 'snap'] },
-  { id: 'n9_bright', label: 'Swell / Brightness',        lo: 0, hi: 100, paramKey: 'cons', cat: 'Expression', icon: '☀', cc: 'CC 11', opPath: ['ops', 0, 'cons'], padPath: ['ops', 0, 'cons'] },
-  { id: 'n9_space',  label: 'Room / Hall / Rotary',      lo: 0, hi: 100, paramKey: 'breath', cat: 'Expression', icon: '∿', cc: 'CC 28', opPath: ['ops', 0, 'breath'], padPath: ['ops', 0, 'breath'] },
+  { id: 'n9_matter', get label() { return msg('song-lane-expression-1'); }, lo: 0, hi: 127, paramKey: 'posY', opPath: ['ops', 0, 'posY'], padPath: ['ops', 0, 'posY'] },
+  { id: 'n9_drive',  get label() { return msg('song-lane-expression-2'); }, lo: 0, hi: 127, paramKey: 'posZ', opPath: ['ops', 0, 'posZ'], padPath: ['ops', 0, 'posZ'] },
+  { id: 'n9_unison', get label() { return msg('song-lane-expression-3'); }, lo: 0, hi: 100, paramKey: 'damp', opPath: ['ops', 0, 'damp'], padPath: ['ops', 0, 'damp'] },
+  { id: 'n9_strike', get label() { return msg('song-lane-expression-4'); }, lo: 0, hi: 100, paramKey: 'snap', opPath: ['ops', 0, 'snap'], padPath: ['ops', 0, 'snap'] },
+  { id: 'n9_bright', get label() { return msg('song-lane-expression-5'); }, lo: 0, hi: 100, paramKey: 'cons', opPath: ['ops', 0, 'cons'], padPath: ['ops', 0, 'cons'] },
+  { id: 'n9_space',  get label() { return msg('song-lane-expression-6'); }, lo: 0, hi: 100, paramKey: 'breath', opPath: ['ops', 0, 'breath'], padPath: ['ops', 0, 'breath'] },
 ];
 
 /** a lane's points: in order, on quarters of a bar, one at a place @param {any[]} pts */

@@ -4,6 +4,7 @@
 // mix, cube, genres, and study scripts).
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
@@ -11,7 +12,7 @@ const MINOR_SCALE = [0, 2, 3, 5, 7, 8, 10];
 const DEFAULT_GENRES = [
   {
     id: 'house', name: 'HOUSE', bpm: 124, swing: 52, key: 9, scale: 'MINOR',
-    feel: 'Four on the floor with off-beat hats and warm chords',
+    get feel() { return msg('studio-runner-four-on-the-floor-with-off'); },
     pulse: '4/4 four-on-the-floor',
     rules: {
       drums: 'Kick on 1, 2, 3, 4 · clap on 2 & 4 · open hat on off-beats',
@@ -25,7 +26,7 @@ const DEFAULT_GENRES = [
   },
   {
     id: 'acid-house', name: 'ACID HOUSE', bpm: 128, swing: 54, key: 0, scale: 'MINOR',
-    feel: 'Resonant 303 bassline twisting over punchy drum machines',
+    get feel() { return msg('studio-runner-resonant-303-bassline-twisting-over-punchy'); },
     pulse: '4/4 driving machine pulse',
     rules: {
       drums: 'Heavy kick every beat · crisp clap on 2 & 4 · tight 16th hats',
@@ -39,7 +40,7 @@ const DEFAULT_GENRES = [
   },
   {
     id: 'boom-bap', name: 'BOOM BAP', bpm: 92, swing: 62, key: 2, scale: 'MINOR',
-    feel: 'Swung golden-era break with dusty minor jazz chords',
+    get feel() { return msg('studio-runner-swung-golden-era-break-with-dusty'); },
     pulse: '4/4 heavy swung backbeat',
     rules: {
       drums: 'Kicks on 1 and syncopated 2-and/3-and · heavy snare on 2 & 4',
@@ -53,7 +54,7 @@ const DEFAULT_GENRES = [
   },
   {
     id: 'dub', name: 'DUB REGGAE', bpm: 78, swing: 56, key: 7, scale: 'MINOR',
-    feel: 'One-drop space, skank chords, and long tape echo throws',
+    get feel() { return msg('studio-runner-one-drop-space-skank-chords-and'); },
     pulse: '4/4 spacious one-drop',
     rules: {
       drums: 'Kick and rim drop together on beat 3 · loose hats',
@@ -67,7 +68,7 @@ const DEFAULT_GENRES = [
   },
   {
     id: 'dnb', name: 'DRUM & BASS', bpm: 172, swing: 50, key: 5, scale: 'MINOR',
-    feel: 'Rapid chopped breakbeat riding over a deep rolling sub',
+    get feel() { return msg('studio-runner-rapid-chopped-breakbeat-riding-over-a'); },
     pulse: '172 BPM two-step break',
     rules: {
       drums: 'Kick on 1 and 3-and · sharp snare on 2 & 4 with ghosts',
@@ -81,7 +82,7 @@ const DEFAULT_GENRES = [
   },
   {
     id: 'electro', name: 'ELECTRO', bpm: 126, swing: 50, key: 4, scale: 'MINOR',
-    feel: 'Syncopated 808 rhythms with icy machine arpeggios',
+    get feel() { return msg('studio-runner-syncopated-808-rhythms-with-icy-machine'); },
     pulse: '4/4 broken syncopated grid',
     rules: {
       drums: 'Classic broken kick (1, 2-and, 4-e) · snappy clap on 2 & 4',
@@ -1006,7 +1007,7 @@ function renderDspToolStudio(container, spec, host, roomPath) {
 // 5. SKETCHES: scripts that build a song (grain-study, tape-study ...)
 // ============================================================================
 function renderSketch(container, spec, host, source) {
-  const st = { say: 'Building the song…', song: null };
+  const st = { say: msg('studio-runner-building-the-song'), song: null };
   const paint = () => {
     const s = st.song;
     container.innerHTML = renderChrome(spec, `
@@ -1058,8 +1059,8 @@ function moved(to) {
   if (!was || was.container === to || !was.container.isConnected) return;
   if (was.host && was.host.taken) was.host.taken();
   const h = root.S88Kit.h;
-  was.container.replaceChildren(h('div.sr-wrap.sr-taken', { 'data-key': was.key, role: 'status' }, h('p', null, was.title + ' closed here, because another studio was opened.'),
-    h('button.p-btn', { type: 'button', onclick: () => { was.container.replaceChildren(); if (was.host && was.host.again) was.host.again(); else mountRoom(was.container, was.room, was.host); } }, 'Open it here')));
+  was.container.replaceChildren(h('div.sr-wrap.sr-taken', { 'data-key': was.key, role: 'status' }, h('p', null, msg('studio-runner-closed-here',{name:was.title})),
+    h('button.p-btn', { type: 'button', onclick: () => { was.container.replaceChildren(); if (was.host && was.host.again) was.host.again(); else mountRoom(was.container, was.room, was.host); } }, msg('studio-runner-open-it-here'))));
 }
 
 async function mountRoom(container, roomInfo, host) {
@@ -1106,7 +1107,7 @@ async function mountRoom(container, roomInfo, host) {
     runtime.activeCleanup.push(root.S88LoopStudio.close);
     return root.S88LoopStudio.mount(container, { id, title, source: edited }, { keep: host && host.keepSong, quiet: host && host.stopPlayback, draft: host && host.draft });
   } else { // (a lesson, ui/lesson-room.js: it opens as shipped)
-    if (edited && host && host.toast) host.toast('This studio opens as shipped, without your edits');
+    if (edited && host && host.toast) host.toast(msg('studio-runner-this-studio-opens-as-shipped-without'));
     runtime.activeCleanup.push(root.S88LessonRoom.close);
     return root.S88LessonRoom.mount(container, { id, title: spec.title, about: spec.about }, { keep: host && host.keepSong, source: host && host.openInIde && source });
   }

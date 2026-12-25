@@ -75,6 +75,7 @@ export function scan(file, src) {
     if (errors.length) throw Error(file + ' ' + errors[0].message);
     const raw = n => source.slice(n.start, n.end);
     const aliases = new Map([['msg', 't']]);
+    if (file === 'video-engine.js') aliases.set('words', 't'); // (it draws on a page with no messages too)
     const owners = new Set(['S88L10n']);
     const covered = [];
     const prose = [];
@@ -243,5 +244,7 @@ export function inventory() {
   const files = fs.readdirSync(ui, { recursive: true }).sort()
     .filter(f => /\.(?:m?js|html)$/.test(f) && !excluded.test(f) && !kit.test(f));
   const result = files.map(f => scan(f, fs.readFileSync(new URL(f, ui), 'utf8')));
+  // (the film engine is not in the pass, but it says two messages)
+  result.push({ found: [], uses: scan('video-engine.js', fs.readFileSync(new URL('video-engine.js', ui), 'utf8')).uses });
   return { found: result.flatMap(x => x.found), uses: result.flatMap(x => x.uses) };
 }
