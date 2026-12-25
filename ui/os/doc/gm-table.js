@@ -179,37 +179,45 @@ function profileOf(p) {
   return { atk: 0.008, dec: 0.25, sus: 0.92, rel: 0.18, vib: 0.15, breath: 0.16, space: 0.20 };
 }
 
-/** Build the canonical Neural-DDSP BUILT v2 instrument graph for GM program p (0..127). @param {number} p */
+/**
+ * The network's instrument for GM program p (0..127), in the engine's own form (Instrument.h): the same graph as
+ * neural9_instrument in ui/spl/libraries/universal-gm.spl, with one program on both sides of MORPH.
+ * tests/gm-models.test.mjs plays every one of them.
+ * @param {number} p
+ */
 function networkInst(p) {
-  const k = Math.floor(clamp(p, 0, 127)), e = ENTRIES[k], pr = profileOf(k);
-  const f1 = Math.floor(k / 8);
-  const inst = {
-    v: 2,
-    name: e.name,
-    gain: 1,
-    parts: [
-      { id: "d", kind: "ddsp", p: { program: k, programB: k, morph: 0, cardA: "ddsp-fam-" + f1, cardB: "ddsp-fam-" + f1, coreA: 0, coreB: 0, bright: 0.5, noise: pr.breath, attack: pr.atk, decay: pr.dec, sustain: pr.sus, release: pr.rel, vibrato: pr.vib, unison: 0.15, detune: 0.12, drive: 0.15, space: pr.space, chipMode: 0 }, exposed: ["program", "programB", "morph", "coreA", "coreB", "bright", "noise", "attack", "decay", "sustain", "release", "vibrato", "unison", "detune", "drive", "space", "chipMode"] },
-      { id: "f", kind: "filter.svf", p: { mode: 0, cutoff: 14000, res: 0.08, drive: 1.0, envAmt: 0.0, envDecay: 0.18, keyTrack: 0.15 }, exposed: ["cutoff", "res", "drive"] },
-      { id: "ch", kind: "chorus.ens", p: { depth: 0.22, rate: 0.75, mix: 0.14 }, exposed: ["mix", "depth"] },
-    ],
-    joints: [],
-    lines: [
-      { from: "d", to: "f", kind: "radiate", gain: 1 },
-      { from: "f", to: "ch", kind: "radiate", gain: 1 },
-    ],
-    play: { start: ["d"], ring: [], vel_lo: 0.35, vel_hi: 1.0, mute: 0.04 },
-    keys: [21, 108],
-    controls: [
-      { name: "MORPH", label: "Morph A to B", val: 0, moves: [{ part: "d", param: "morph", lo: 0, hi: 1, curve: "linear" }] },
-      { name: "MATTER", label: "Core timbre", val: pr.breath, moves: [{ part: "d", param: "noise", lo: 0, hi: 1, curve: "linear" }] },
-      { name: "DRIVE", label: "Harmonic drive", val: 0.15, moves: [{ part: "d", param: "drive", lo: 0, hi: 1, curve: "linear" }] },
-      { name: "UNISON", label: "Voice unison", val: 0.15, moves: [{ part: "d", param: "unison", lo: 0, hi: 1, curve: "linear" }] },
-      { name: "STRIKE", label: "Attack shape", val: pr.atk, moves: [{ part: "d", param: "attack", lo: 0.001, hi: 0.8, curve: "exp" }] },
-      { name: "BRIGHT", label: "Tone & cutoff", val: 0.72, moves: [{ part: "d", param: "bright", lo: 0.1, hi: 1.0, curve: "linear" }, { part: "f", param: "cutoff", lo: 1200, hi: 18000, curve: "exp" }] },
-      { name: "SPACE", label: "Stereo width", val: pr.space, moves: [{ part: "d", param: "space", lo: 0, hi: 1, curve: "linear" }, { part: "ch", param: "mix", lo: 0, hi: 0.65, curve: "linear" }] },
-    ],
+  const k = Math.floor(clamp(p, 0, 127)), pr = profileOf(k);
+  const move = (/** @type {string} */ part, /** @type {string} */ param, lo = 0, hi = 1, curve = "linear") => ({ part, param, lo, hi, curve });
+  const control = (/** @type {string} */ name, /** @type {string} */ tip, /** @type {any[]} */ ...moves) => ({ name, tip, value: 0.5, moves });
+  const net = {
+    program: k, morphTarget: k, morph: 0, coreA: 0, coreB: 0, cubeIdx: 0, couple: 0,
+    bright: 0.54, breath: pr.breath, warmth: 0.54, vibrato: pr.vib, inharm: 0.35, brassiness: 0.52, unison: 0.5, strike: 0.55,
+    pcmA: -1, pcmB: -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0, busIn: 0, busFx: 0,
+    level: 0.94, velSens: 0.8, attack: pr.atk, decay: pr.dec, sustain: pr.sus, release: pr.rel,
   };
-  return inst;
+  return {
+    instrument: ENTRIES[k].name,
+    parts: [
+      { id: "b", kind: "bus", set: { gain: 1 }, fit: [] },
+      { id: "dd", kind: "ddsp", set: net, fit: [] },
+      { id: "f", kind: "filter.svf", set: { mode: 0, cutoff: 14000, res: 0.12, envAmt: 0.25, envDecay: 0.32, keyTrack: 0.45 }, fit: [] },
+      { id: "ch", kind: "chorus.ens", set: { depth: 0.22, rate: 0.72, mix: pr.space }, fit: [] },
+    ],
+    joins: [{ excite: "dd", on: "b" }],
+    radiate: [{ from: "b", to: "f" }, { from: "f", to: "ch" }],
+    play: { exciters: ["dd"], dampers: [], soft: 0.28, loud: 1, release: 0.04 },
+    controls: [
+      control("MORPH", "Morph between the two voices", move("dd", "morph")),
+      control("MATTER", "How far the partials stray", move("dd", "inharm")),
+      control("DRIVE", "Harmonic drive", move("dd", "brassiness")),
+      control("UNISON", "Voices in unison", move("dd", "unison")),
+      control("STRIKE", "The attack", move("dd", "strike")),
+      control("BRIGHT", "Tone and cutoff", move("dd", "bright"), move("f", "cutoff", 2200, 18000, "exp")),
+      control("SPACE", "Breath and width", move("dd", "breath", 0.04, 0.98), move("ch", "mix", 0, 0.65)),
+    ],
+    lanes: [],
+    gain: 0.9,
+  };
 }
 
 /** Ensure standard GM mod-wheel vibrato route exists without altering CC 1 = 0 sound. @param {any} p */
@@ -240,7 +248,7 @@ const X = /** @type {any} */ ({
   /**
    * Build the ready-to-play Patch for GM program p (0..127) through the single GM table.
    * For "model" and "synth", clones the preset from opts.patches and applies measured trim, tweaks, slop=0, and mod wheel.
-   * For "network", builds the canonical Neural-DDSP BUILT v2 patch (or falls back to opts.fallback preset if asked).
+   * For "network", builds the network's patch (or falls back to opts.fallback preset if asked).
    * @param {number} p
    * @param {{ patches?: any[], from?: any, name?: string, light?: boolean, forceNetwork?: boolean }} [opts]
    */
@@ -292,12 +300,13 @@ const X = /** @type {any} */ ({
     const ops = patch.ops || [], o0 = ops[0] || {};
     if (o0.type === "SAMPLE" && typeof o0.sample === "string") {
       if (o0.sample === "GM DRUMS") return 128;
-      const m = /^GM (d{3}) /.exec(o0.sample);
+      const m = /^GM (\d{3}) /.exec(o0.sample);
       if (m) return +m[1] - 1;
     }
     if (o0.type === "BUILT" && o0.inst && Array.isArray(o0.inst.parts)) {
       const d = o0.inst.parts.find((/** @type {any} */ q) => q && q.kind === "ddsp");
-      if (d && d.p && typeof d.p.program === "number" && d.p.program >= 0 && d.p.program < 128) return Math.floor(d.p.program);
+      const n = d && d.set ? d.set.program : -1;
+      if (typeof n === "number" && n >= 0 && n < 128) return Math.floor(n);
     }
     const nm = String(patch.name || "").trim().toLowerCase();
     if (!nm) return -1;

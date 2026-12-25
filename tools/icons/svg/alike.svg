@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>alike</title>
+  <path d="M2.500 9c3-5.500 6-5.500 9.500-2s6.500 3.500 9.500-2"/>
+  <path d="M2.500 18c3-5.500 6-5.500 9.500-2s6.500 3.500 9.500-2" style="stroke:var(--accent,#2cc)"/>
+</svg>

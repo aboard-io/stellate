@@ -18,6 +18,7 @@ Table: Commands on this page
 | [`go.to`](#go-to) | Goes to a place by its address. |
 | [`go.where`](#go-where) | Tells what the page is looking at. |
 | [`go.zoom`](#go-zoom) | Goes nearer or further. |
+| [`library.alike`](#library-alike) | Finds the sounds of the library that sound most like one sound. |
 | [`library.find`](#library-find) | Finds what the library has under some words: sounds, kits, effects, parts, songs, genres, racks, studios, lessons, scripts and commands. |
 | [`library.forget`](#library-forget) | Throws away a sound, a kit, a song or a script that you have kept. |
 | [`library.hear`](#library-hear) | Plays something from the library and leaves the song as it is. |
@@ -165,6 +166,37 @@ This command has no example here. It needs the page, which it moves.
 
 See also: [`go.all`](cmd-view.md#go-all).
 
+## library.alike
+
+```text
+library.alike [id=TEXT] [t=WHOLE] [pad=WHOLE] [clip=WHOLE] [toward=TEXT] [kind=TEXT] [max=WHOLE]
+```
+
+Finds the sounds of the library that sound most like one sound. The nearest is first.
+
+Table: Arguments of library.alike
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | No |  |  | The sound to compare with: its id or its name in the library. |
+| `t` | whole number | No |  |  | Compare with the sound of this track, counted from 0. Without it, and without `id`, the selected track. |
+| `pad` | whole number | No |  |  | Compare with this pad of the drum track, counted from 0. |
+| `clip` | whole number | No |  |  | Compare with this clip of the audio track, counted from 0. |
+| `toward` | string | No |  |  | Look further in one direction: `brighter`, `darker`, `shorter`, `longer`, `rougher`, `smoother`, `higher` or `lower`. |
+| `kind` | string | No |  |  | Look only among one kind of thing, for example `patches`, `kits` or `recordings`. |
+| `max` | whole number | No |  |  | How many to give, 20 when it is left out. |
+
+> **Note:** The comparison is by ear: each sound has been played and measured, and its name does not count. A program that runs the command gets the list.
+
+```spl alone
+track.select t=2
+library.alike id="patches:poly-synth" max=5
+```
+
+The song does not change.
+
+See also: [`library.find`](cmd-view.md#library-find), [`library.use`](cmd-view.md#library-use).
+
 ## library.find
 
 ```text
@@ -276,7 +308,7 @@ See also: [`groove.save`](cmd-transport.md#groove-save).
 ## library.use
 
 ```text
-library.use id=TEXT [t=WHOLE]
+library.use id=TEXT [t=WHOLE] [pad=WHOLE] [clip=WHOLE]
 ```
 
 Puts a sound, a kit or an effect from the library on a track. A song becomes the song, and a genre writes a new one.
@@ -287,6 +319,8 @@ Table: Arguments of library.use
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | Yes |  |  | Its id, as `library.find` gives it, or its name when only one thing has that name. |
 | `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `pad` | whole number | No |  |  | Put the sound on this pad of a drum track, counted from 0. |
+| `clip` | whole number | No |  |  | Put a recording in the place of this clip of an audio track, counted from 0. |
 
 > **Note:** Undo takes it off again, or brings the last song back. A script without the page can use the presets: patches, kits, inserts, shared effects, mangles and grooves. The rest are made by the page.
 
@@ -302,7 +336,7 @@ song.tracks[1].patch.res: was 10, now 28
 and 54 more changes
 ```
 
-See also: [`library.find`](cmd-view.md#library-find), [`preset.load`](cmd-sound.md#preset-load).
+See also: [`library.find`](cmd-view.md#library-find), [`library.alike`](cmd-view.md#library-alike), [`preset.load`](cmd-sound.md#preset-load).
 
 ## machine.archive
 

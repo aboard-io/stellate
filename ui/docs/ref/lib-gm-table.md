@@ -52,6 +52,15 @@ Returns the compact tuple rows backing the single General MIDI table.
 
 Returns: (list of lists) 128 compact rows in program order.
 
+```spl alone
+use "gm-table"
+say len(_gm_rows())
+```
+
+```result
+128
+```
+
 See also: [`gm_table`](lib-gm-table.md#gm-table).
 
 ## _gm_unpack
@@ -71,6 +80,15 @@ Table: Parameters of _gm_unpack
 | `fams` | list of strings | The 16 family names from `gm_families_table`. |
 
 Returns: (map) The unpacked entry map.
+
+```spl alone
+use "gm-table"
+say _gm_unpack(0, _gm_rows()[0], gm_families_table()).name
+```
+
+```result
+Acoustic Grand Piano
+```
 
 See also: [`gm_entry`](lib-gm-table.md#gm-entry).
 

@@ -42,6 +42,7 @@ The rule: every icon is a **thing**, not a squiggle. Before drawing, answer "wha
 | `shGradient` | a card shaded in bands, purple through red and yellow to white: a gradient fill |
 | `pickup` | a box of dashes round a red ball: pick that part of the picture up as your brush |
 | `dropper` | an eyedropper, its red rubber bulb up to the right: take the colour under it |
+| `alike` | two waves of the same shape, one under the other |
 | `magnifier` | a magnifying glass: see the picture bigger |
 
 ## Video

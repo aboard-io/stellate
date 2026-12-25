@@ -395,6 +395,7 @@ function hands(root) {
     if (cmd && (e.key === '=' || e.key === '+' || e.key === '-')) { e.preventDefault(); zoomStep(e.key === '-' ? 1 / 1.5 : 1.5, innerWidth / 2, innerHeight / 2); return; }
     if (kmAct && !a) {
       if (kmAct === 'view.find') { e.preventDefault(); finder.open('', ''); return; }
+      if (kmAct === 'library.alike') { e.preventDefault(); finder.likeThis(); return; }
       if (kmAct === 'view.back') { back(); if (KM()) KM().announce(msg('app-fit-view')); return; }
       if (kmAct === 'view.fit') { fly(facing() || !dockOn ? songView() : hold(world())); if (KM()) KM().announce(msg('app-fit-view')); return; }
       if (kmAct === 'view.zoomIn') { e.preventDefault(); zoomStep(1.4, innerWidth / 2, innerHeight / 2); return; }
@@ -669,6 +670,12 @@ async function start() {
     done(whole) { if (whole) fly(songView()); },
     drag: held
   });
+  // (asked for on the map, the way back is to the map)
+  window.S88App.shelves.alike = what => {
+    const from = mapped && what.id ? () => view1(true, what.id) : null;
+    if (mapped) view1(false);
+    return finder.like(what, from);
+  };
   const root = $('#daw'); cv = h('canvas', { class: 'plane', 'aria-hidden': 'true' }); cx = cv.getContext('2d'); layer = h('div', { class: 'world' }); edge = h('div', { class: 'edge' }); crumb = h('nav', { class: 'crumb', 'aria-label': msg('app-where-you-are') }); head = h('div', { class: 'phead' });
   dockGrip = h('div', { class: 'dgrip', title: msg('surface-drag-to-resize-editor-double-click'), 'aria-hidden': 'true' });
   dockGrip.addEventListener('pointerdown', e => { if (phone() || g.U.shut) return; e.stopPropagation(); e.preventDefault(); const y0 = e.clientY, h0 = dockH(); dockGrip.setPointerCapture(e.pointerId); const mv = ev => { userDockH = clamp(h0 + (y0 - ev.clientY), 220, Math.max(260, innerHeight - 210)); dockKey = ''; moved = true; paintDock(); paintEdge(); }; const up = () => { dockGrip.removeEventListener('pointermove', mv); dockGrip.removeEventListener('pointerup', up); dockGrip.removeEventListener('pointercancel', up); g.paint(); }; dockGrip.addEventListener('pointermove', mv); dockGrip.addEventListener('pointerup', up); dockGrip.addEventListener('pointercancel', up); });

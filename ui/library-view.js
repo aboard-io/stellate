@@ -122,6 +122,7 @@ function catalog(options, pictures, own = {}) {
 //   done({ whole, track }) something was put in the song, or (whole) the song is another one
 //   draw(node, box)        a picture of its own, for what it draws better
 //   keep()                 keeps a copy of the song before another one takes its place
+//   like(entry)            the sounds that are like it
 //   corner(node, entry)    small buttons of its own, at the end of the line of the name
 // and for each preview, how: { auto: 'press' | 'hear', focus }.
 function previews(host) {
@@ -267,6 +268,8 @@ function previews(host) {
         media && button('select', msg('library-select', { name: n.name }), 'pl-q'),
         draft && entry.shelf === 'sounds' && song().tracks.length < W.S88App.maxTracks()
           && button('add', msg('library-add-to-song'), 'pl-q'),
+        host.like && entry?.hear && ['sounds', 'racks'].includes(entry.shelf) || entry?.item && ['waves', 'recordings'].includes(entry.item.kind)
+          ? h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'alike', onclick: () => host.like(entry) }, msg('alike-sounds-like-this')) : '',
         n.kind === 'genre' && h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'change',
           onclick: () => g.enter('room:compose?genre=' + entry.src.raw.name) }, msg('app-change-it-first'))
       ].filter(Boolean));

@@ -158,5 +158,5 @@ const page = () => { const V = window.S88Surface; return V && V.ready ? V.page.g
 addEventListener('dragover', e => { const d = e.dataTransfer, g = page(); if (e.defaultPrevented) return unmark(); if (!d || ![...d.types].includes('Files')) return; e.preventDefault(); if (!g || !soundHeld(d)) return unmark(); d.dropEffect = 'copy'; show(g, e); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) unmark(); });
 addEventListener('drop', e => { const g = page(), d = e.dataTransfer, files = d ? [...d.files] : []; unmark(); if (!files.length || e.defaultPrevented || !g) return; e.preventDefault(); take(g, files, files.some(isSound) ? placeAt(g, e.clientX, e.clientY) : null); });
-window.S88DawFiles = { items, save, open, land, placeAt, link };
+window.S88DawFiles = { isSound, items, save, open, land, placeAt, link };
 })();

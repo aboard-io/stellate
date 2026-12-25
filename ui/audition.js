@@ -1,7 +1,12 @@
 // HEARING A THING WITHOUT TOUCHING THE SONG: an engine of its own, beside the song's. The library's sounds, a genre, a song and
 // a document's cell are all heard through it (ui/browse.js, ui/doc-cells-plane.js). Defines S88Audition:
-//   player()                    an engine that plays any song object: play(id, song, its own recordings), stop(), end(), data(), peak()
+//   player()                    an engine that plays any song object: play(id, song, its own recordings, bar, gain), stop(), end(), data(), peak()
 //   sample(ops, phrase, more)   a short song of one track: OPS (song => ops) made on it, playing a phrase of the library's
+//   roles(kit)                  the numbers of a kit's kick, snare, closed hat and open hat
+//   plain(song)                 the same song with nothing on its way out that depends on how loud it is
+//   held(song, how)             a one-track song made into the plain song of one note that its sound is measured by
+//                               (ui/alike-worker.js). how: { note } or { pad }
+//   probe(ops, how)             the same of OPS
 (function (root) {
 'use strict';
 const pause = ms => new Promise(r => setTimeout(r, ms));
@@ -19,10 +24,11 @@ function player() {
   const start = () => (p.engine ? Promise.resolve(p.engine) : coming || (coming = make().finally(() => { coming = null; })));
   const fade = v => { if (p.level) p.level.gain.setTargetAtTime(v, p.engine.context.currentTime, 0.02); };
   /** play a song from its start (or bar `at`), or (the same thing playing) go on with it changed */
-  p.play = async (id, song, media = [], at = 0) => {
+  p.play = async (id, song, media = [], at = 0, gain = 1) => {
     const mine = ++p.turn, e = await start(); if (mine !== p.turn) return false;
     const go = p.on === id; if (!go) { fade(0); p.on = id; }
     if (!p.full && sampled(song)) { p.full = true; await e.samples(); if (mine !== p.turn) return false; }
+    for (const [name, bit] of Object.entries(root.S88.CARD_BITS)) if ((song.machine || {})[bit] && !p.sent.has(name)) { await e.card(name); p.sent.add(name); if (mine !== p.turn) return false; }
     if (!go) {
       await pause(60);
       if (mine !== p.turn) return false;
@@ -44,8 +50,8 @@ function player() {
       await e.call('play');
       if (e.context.state === 'suspended') await e.context.resume();
       if (mine !== p.turn) return false;
-      fade(0.9);
     }
+    fade(0.9 * gain);
     return true;
   };
   p.stop = async () => { ++p.turn; p.on = null; if (!p.engine) return; fade(0); const e = p.engine, t = p.turn; await pause(80); if (t === p.turn && e === p.engine) await e.call('stop'); };
@@ -55,17 +61,36 @@ function player() {
   return p;
 }
 
+/** a phrase of drums names its pads by letter: the first pad of KIT whose name fits, as a function of the letter */
+function padAt(kit) {
+  const pads = kit.map(p => String(p.name || '').toUpperCase());
+  const PAD = { K: /KICK|BASS DR|^BD|BOOM/, S: /SNARE|CLAP|^SD|RIM/, H: /HAT|HH|SHAK/, O: /OPEN|CRASH|RIDE|CYM/ }, at = k => { const i = pads.findIndex(n => PAD[k] && PAD[k].test(n) && !(k === 'H' && /OPEN/.test(n))); return i < 0 ? Math.min({ K: 0, S: 1, H: 2, O: 3 }[k] || 0, Math.max(0, pads.length - 1)) : i; };
+  return at;
+}
 /** a song of one track that plays PHRASE (S88Library.phrase): two bars, and room for what rings after them */
 function sample(ops, phrase, { drums = false, bpm = 110 } = {}) {
   const M = root.S88, O = root.S88Ops; let s = root.S88Schema.migrate(M.initSong(1)); s.bpm = bpm; s.master = 85;
   if (drums) s = O.apply(s, O.set(['tracks', 0, 'mode'], 3));
-  s = O.applyAll(s, ops(s)); const tr = s.tracks[0], pads = (tr.kit || []).map(p => String(p.name || '').toUpperCase());
-  // (a phrase of drums names its pads by letter: the first pad whose name fits)
-  const PAD = { K: /KICK|BASS DR|^BD|BOOM/, S: /SNARE|CLAP|^SD|RIM/, H: /HAT|HH|SHAK/, O: /OPEN|CRASH|RIDE|CYM/ }, at = k => { const i = pads.findIndex(n => PAD[k] && PAD[k].test(n) && !(k === 'H' && /OPEN/.test(n))); return i < 0 ? Math.min({ K: 0, S: 1, H: 2, O: 3 }[k] || 0, Math.max(0, pads.length - 1)) : i; };
+  s = O.applyAll(s, ops(s)); const tr = s.tracks[0], at = padAt(tr.kit || []);
   const notes = tr.mode === 4 ? [] : phrase.notes && tr.mode !== 3 ? phrase.notes : Object.entries(phrase.drums || { K: 'x.....x.x.......', S: '....x.......x...', H: 'x.x.x.x.x.x.x.x.' }).flatMap(([k, line]) => [0, 16].flatMap(o => [...line].flatMap((c, i) => (c === 'x' ? [[i + o, at(k), 1, 104]] : []))));
   const p = tr.patterns[0]; p.len = 32; p.notes = notes.map(([t, n, d, v]) => ({ s: t, n, l: d, v, p: 100, c: 0, r: 1, o: 0 }));
   return s;
 }
+function plain(song) {
+  song.mix = { ...song.mix, monoBass: 0, comp: 0, tape: 0, limiter: 0, dither: 0 };
+  song.machine = { ...song.machine, dac: 'CLEAN' };
+  song.id = 'alike'; // (else a new one each time, and a sound that has not changed would look as if it had)
+  return song;
+}
+const HELD = 10; // (steps at 120: the 1.25 seconds of ui/alike-worker.js)
+function held(song, { note = 60, pad = -1 } = {}) {
+  const p = song.tracks[0].patterns[0];
+  song.bpm = 120;
+  p.len = 32;
+  p.notes = [root.S88.note({ s: 0, n: pad >= 0 ? pad : note, l: HELD, v: 100 })];
+  return plain(song);
+}
+const probe = (ops, how = {}) => held(sample(ops, { notes: [[0, 60, HELD, 100]] }, { drums: how.pad >= 0 }), how);
 let one = null;
-root.S88Audition = { player, sample, /** the page's own, made the first time it is used */ get page() { return one || (one = player()); } };
+root.S88Audition = { player, sample, plain, held, probe, roles: kit => ['K', 'S', 'H', 'O'].map(padAt(kit)), /** the page's own, made the first time it is used */ get page() { return one || (one = player()); } };
 })(window);

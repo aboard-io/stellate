@@ -4,7 +4,7 @@
 // a preset is loaded by preset.load; what needs the page's files to be made says so. (go.to, by an address, is in shell.js)
 (function () {
 'use strict';
-const Host = window.S88Host, C = window.S88C, A = window.S88App, Lib = window.S88Library, M = window.S88;
+const Host = window.S88Host, C = window.S88C, A = window.S88App, Lib = window.S88Library, M = window.S88, O = window.S88Ops, Alike = window.S88Alike;
 const fold = (/** @type {any} */ s) => String(s == null ? '' : s).trim().toLowerCase();
 const LIB = /** @type {Record<string, string>} */ ({ Instruments: 'sounds', Kits: 'sounds', Effects: 'effects', Phrases: 'parts', Parts: 'parts' });
 const FOR = /** @type {Record<string, string>} */ ({ patches: 'patch', kits: 'kit', inserts: 'insert', fx: 'fx', mangles: 'mangles', grooves: 'grooves' });
@@ -18,6 +18,8 @@ const plain = {
   ready: () => Lib.ready(),
   get: (/** @type {string} */ id) => {
     const i = Lib.items().find((/** @type {any} */ x) => x.id === id);
+    const p = /^pad:/.test(id) && Lib.pad(id, window.S88L.loadPresets('kits') || []);
+    if (p) return { id, name: p.name, shelf: 'sounds', family: 'Drum kits', about: '', hear: false, use: true, open: false, hit: p.patch };
     return i ? of(i) : personal().find((/** @type {any} */ x) => x.id === id) || null;
   },
   search: (/** @type {string} */ words, /** @type {string=} */ shelf) => {
@@ -27,7 +29,10 @@ const plain = {
       .filter((/** @type {any} */ e) => !shelf || e.shelf === shelf);
   },
   hear: () => false, stop: () => {}, remove: () => false, on: '',
-  use: async (/** @type {any} */ e, /** @type {number} */ t) => {
+  use: async (/** @type {any} */ e, /** @type {number} */ t, /** @type {{pad?: number, clip?: number}} */ at = {}) => {
+    if (e.hit) return M.song.tracks[t].mode === 4 ? false
+      : C.exec('sound.put', { sound: { patch: O.clone(e.hit) }, name: e.name.toUpperCase() }, { at: { track: t, ...(at.pad != null ? { pad: at.pad } : {}) } }) !== false;
+    if (at.pad != null || at.clip != null) { Host.say(e.name + ' is made by the page'); return false; }
     if (e.saved) {
       const { data, error } = await window.S88Hosts.read(e.saved.src);
       if (error) { Host.say(error); return false; }
@@ -57,6 +62,18 @@ const list = (/** @type {any[]} */ l, /** @type {number} */ max) => {
   Host.say(A.nav?.found?.(l.length, names) ?? (l.length ? l.length + ' found: ' + names : 'Nothing found'));
   return { n: l.length, items };
 };
+/** the ways asked for, as words with spaces or commas between them */
+const ways = (/** @type {any} */ a) => String(a.toward || '').toLowerCase().split(/[\s,]+/).filter(Boolean);
+const unknownWay = (/** @type {any} */ a) => {
+  const w = ways(a).find(x => !Alike.WAYS[x]);
+  return w ? w + ' is not a way to go. There are ' + Object.keys(Alike.WAYS).join(', ')
+    : a.kind && !Alike.KINDS.includes(a.kind) ? a.kind + ' is not a kind. There are ' + Alike.KINDS.join(', ') : '';
+};
+/** what is like NAME: said with how each differs, and given back */
+const alike = (/** @type {string} */ name, /** @type {any[]} */ items) => {
+  Host.say(items.length ? items.length + ' like ' + name + ': ' + items.slice(0, 5).map(x => x.name + (x.words ? ' (' + x.words + ')' : '')).join('; ') : 'Nothing is like ' + name + ' in that way');
+  return { of: name, n: items.length, items };
+};
 const noPage = 'This needs the page', page = 'It moves the page', seen = () => !!A.nav;
 const go = (/** @type {string} */ id, /** @type {string} */ label, /** @type {string} */ icon, /** @type {string} */ tip, /** @type {any} */ run, /** @type {any} */ args = {}, /** @type {any} */ gen = () => ({})) => ({ id, args, label, icon, tip, screen: page, when: seen, whyNot: noPage, writes: [], gen, run });
 
@@ -66,8 +83,25 @@ C.defs('files', [
   { id: 'library.hear', args: { id: 'str' }, label: 'HEAR IT', icon: 'speaker', screen: 'It is played by an engine of the page', writes: [], when: () => !!A.shelves, whyNot: noPage, tip: 'Hear a sound, an effect, a song or a genre, and leave the song as it is. The one that is playing stops', gen: () => ({ id: 'patches:poly-synth' }),
     run: async (c, a) => { const e = await known(a.id); if (!e) return false; if (!e.hear) { Host.say(e.name + ' has nothing to hear'); return false; } await shelves().hear(e); return shelves().on === e.id; } },
   { id: 'library.hush', args: {}, label: 'STOP HEARING', icon: 'stop', screen: 'It is played by an engine of the page', writes: [], when: () => !!A.shelves, whyNot: noPage, tip: 'Stop what is heard from the library', gen: () => ({}), run: () => { shelves().stop(); } },
-  { id: 'library.use', args: { id: 'str', t: 'int?' }, label: 'USE IT', icon: 'star', writes: ['tracks', 'fx', 'micro', 'machine', 'swing'], tip: 'Put a sound, a kit or an effect on a track. A song or a genre is opened as the song', when: (c, a) => a.t == null || !!c.s.tracks[a.t], whyNot: 'There is no such track', gen: () => ({ id: 'patches:poly-synth', t: 1 }),
-    run: async (c, a) => { const t = a.t == null ? c.t : a.t, e = await known(a.id); if (!e) return false; if (!e.use) { Host.say(e.open ? e.name + ' is a place. Go to #' + e.id + '/in' : e.name + ' cannot be put on a track'); return false; } return await shelves().use(e, t) !== false; } },
+  { id: 'library.use', args: { id: 'str', t: 'int?', pad: 'int?', clip: 'int?' }, label: 'USE IT', icon: 'star', writes: ['tracks', 'fx', 'micro', 'machine', 'swing'], tip: 'Put a sound, a kit or an effect on a track, a drum on a pad of it, or a recording in the place of a clip. A song or a genre is opened as the song', when: (c, a) => a.t == null || !!c.s.tracks[a.t], whyNot: 'There is no such track', gen: () => ({ id: 'patches:poly-synth', t: 1 }),
+    run: async (c, a) => { const t = a.t == null ? c.t : a.t, e = await known(a.id); if (!e) return false; if (!e.use) { Host.say(e.open ? e.name + ' is a place. Go to #' + e.id + '/in' : e.name + ' cannot be put on a track'); return false; } return await shelves().use(e, t, { pad: a.pad, clip: a.clip }) !== false; } },
+  { id: 'library.alike', args: { id: 'str?', t: 'int?', pad: 'int?', clip: 'int?', toward: 'str?', kind: 'str?', max: 'int?' }, label: 'SOUNDS LIKE THIS', icon: 'alike', writes: [],
+    tip: 'The sounds of the library that are most like one: like id, or like what a track, a pad or a clip plays. toward: brighter, darker, shorter, longer, rougher, smoother, lower or higher',
+    when: (c, a) => (a.t == null || !!c.s.tracks[a.t]) && !unknownWay(a), whyNot: (c, a) => unknownWay(a) || 'There is no such track', gen: () => ({ id: 'patches:poly-synth', toward: 'brighter' }),
+    run: async (c, a) => {
+      const toward = ways(a), most = Math.max(1, a.max || 20), t = a.t == null ? c.t : a.t;
+      if (A.shelves?.alike) {
+        const r = await A.shelves.alike(a.id ? { id: a.id, toward, kind: a.kind, max: a.max } : { t, pad: a.pad, clip: a.clip, toward, kind: a.kind, max: a.max });
+        return r || false; // (its list is on the page, and says so itself)
+      }
+      if (!a.id) { Host.say('What a track plays is listened to by the page. Give the id of a sound of the library'); return false; }
+      const e = await known(a.id); if (!e) return false;
+      await Alike.ready();
+      const from = Alike.of(e.id); if (!from) { Host.say(e.name + ' is not a sound that has others like it'); return false; }
+      await window.S88L.presetsReady('kits');
+      return alike(e.name, Alike.nearest(from, { toward, kind: a.kind, most, not: e.id })
+        .map((/** @type {any} */ r) => ({ id: r.id, name: plain.get(r.id)?.name || r.id, far: r.far, words: r.words.map((/** @type {any} */ w) => w[0]).join(', ') })));
+    } },
   { id: 'library.forget', args: { id: 'str' }, label: 'THROW IT AWAY', icon: 'trash', danger: true, screen: 'It is the page that keeps them', writes: [], when: (c, a) => !!(A.shelves && A.shelves.get(a.id) && A.shelves.get(a.id).del), whyNot: 'Only what you have kept can be thrown away', tip: 'Throw away a sound, a kit, a song or a script that you have kept',
     confirm: { title: 'THROW IT AWAY', text: (c, a) => 'Throw ' + ((A.shelves && A.shelves.get(a.id)) || { name: a.id }).name + ' away for good?', ok: 'THROW AWAY' }, gen: () => null, run: (c, a) => shelves().remove(shelves().get(a.id)) },
 ]);

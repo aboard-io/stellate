@@ -110,12 +110,15 @@
    "about": "Puts a sound, a kit or an effect from the library on a track. A song becomes the song, and a genre writes a new one.",
    "args": {
     "id": "Its id, as `library.find` gives it, or its name when only one thing has that name.",
-    "t": "The track, counted from 0. Without it, the selected track."
+    "t": "The track, counted from 0. Without it, the selected track.",
+    "pad": "Put the sound on this pad of a drum track, counted from 0.",
+    "clip": "Put a recording in the place of this clip of an audio track, counted from 0."
    },
    "notes": "Undo takes it off again, or brings the last song back. A script without the page can use the presets: patches, kits, inserts, shared effects, mangles and grooves. The rest are made by the page.",
    "example": "library.use id=\"patches:poly-synth\" t=1",
    "see": [
     "library.find",
+    "library.alike",
     "preset.load"
    ]
   },
@@ -231,6 +234,24 @@
     "go.back"
    ],
    "why": "It needs the page, which it moves."
+  },
+  "library.alike": {
+   "about": "Finds the sounds of the library that sound most like one sound. The nearest is first.",
+   "args": {
+    "id": "The sound to compare with: its id or its name in the library.",
+    "t": "Compare with the sound of this track, counted from 0. Without it, and without `id`, the selected track.",
+    "pad": "Compare with this pad of the drum track, counted from 0.",
+    "clip": "Compare with this clip of the audio track, counted from 0.",
+    "toward": "Look further in one direction: `brighter`, `darker`, `shorter`, `longer`, `rougher`, `smoother`, `higher` or `lower`.",
+    "kind": "Look only among one kind of thing, for example `patches`, `kits` or `recordings`.",
+    "max": "How many to give, 20 when it is left out."
+   },
+   "notes": "The comparison is by ear: each sound has been played and measured, and its name does not count. A program that runs the command gets the list.",
+   "example": "track.select t=2\nlibrary.alike id=\"patches:poly-synth\" max=5",
+   "see": [
+    "library.find",
+    "library.use"
+   ]
   }
  }
 }

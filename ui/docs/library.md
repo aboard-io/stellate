@@ -61,6 +61,7 @@ Table: What you can do with the chosen thing
 | **Hear** | Plays the thing. The open song does not change. |
 | **Use on** and the name of a track | Puts a sound or an effect on the chosen track. |
 | **Add it to the song** | Puts a sound on a new track. |
+| **Sounds like this** | Lists [the sounds nearest to it](#finding-sounds-like-one). |
 | **Open** | Opens a song, a studio, a rack, a script or a page. |
 | **Start** | Starts a lesson. |
 | **Write a song** | Writes a new song in a genre. |
@@ -86,8 +87,58 @@ Table: The keys of the finder
 | Return | Goes into a group, or does the first thing that the chosen one is for. |
 | Letters | Go to the next name that begins with them. |
 | / | Goes to the field. |
+| . (full stop) | Lists the sounds like the chosen one, or like the one on the track. |
 | Tab | Goes to the thing under the list. Return goes to its buttons, and Escape goes back. |
 | Escape | Clears the words, then goes back a step at a time, then closes the finder. |
+
+## Finding sounds like one
+
+When you hear a sound that is nearly right, the finder can list the sounds nearest to it. It compares how sounds are to the ear: how bright, how long, how rough, how they start and how they move. How loud they are does not count.
+
+To find sounds like one in the Library:
+
+1. Open the finder, and choose a sound.
+   It plays.
+2. Click **Sounds like this**, or press the key . (full stop).
+   The finder lists the nearest sounds, nearest first. Under each name it says how the sound differs, such as "Brighter, shorter". The first line is the sound you started from.
+3. Press the down arrow.
+   The next sound plays the same notes, about as loud. The song does not change.
+4. Click **Use on**, which has the name of a track after it.
+   The track gets the sound. One **Undo** puts the old one back.
+
+The arrow at the top goes back to the place in the Library that you came from.
+
+To find sounds like something in the song:
+
+1. Click the head of a track.
+2. Press the key . (full stop), or choose **Sounds like this** from the menu of the track.
+   The list is of sounds that can take the place of the track's sound. They play the notes of the track. Its effects are not heard.
+3. Press the down arrow until you hear the one you want.
+4. Click **Use on**.
+
+On a drum track, the list has whole kits. For one drum, choose its pad, and click **Sounds like this** on the card with its name. On a track of recordings, the button is on the card of each recording. **Replace** puts the new one in its place, with the same start and level.
+
+To find sounds like a file:
+
+1. Drop a sound file on the finder. You can also click the two waves beside **Find anything**, and choose **A sound file**.
+   The list opens. The file is not put in the song.
+
+Table: The list of sounds like one
+
+| Control | Function |
+| --- | --- |
+| **Darker**, **Brighter** | Keeps only the sounds that are darker or brighter, nearest first. Click it again to let go. |
+| **Shorter**, **Longer** | The same for how long the sound lasts. |
+| **Smoother**, **Rougher** | The same for how rough or noisy it is. |
+| **Lower**, **Higher** | The same for how low or high it sounds with the same note. |
+| **All kinds** | Keeps one kind: instruments, drums, recordings or racks. |
+| **Hear** | Plays the chosen sound again. |
+| **Use on**, **Replace** | Puts it in the song. |
+| **Sounds like this** | Makes the list again, from the chosen sound. |
+
+The list is a place to begin, and not a judgement. An instrument imitated by a synthesizer can come near something else, and sounds from nature have few real neighbours. Your own sounds can be what you start from, but they are not in the list.
+
+The command [`library.alike`](ref/cmd-view.md) does the same. Its `toward` is one or more of the words above, such as `darker shorter`.
 
 ## Finding a thing on the map
 

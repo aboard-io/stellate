@@ -1291,6 +1291,7 @@ This index lists every function, library function, command and block word of SPL
 - [lfo2](lib-east.md#lfo2), The east library
 - [lfo4](lib-euro-control.md#lfo4), The euro-control library
 - [lfo901](lib-cabinet.md#lfo901), The cabinet library
+- [library.alike](cmd-view.md#library-alike), View and page commands
 - [library.find](cmd-view.md#library-find), View and page commands
 - [library.forget](cmd-view.md#library-forget), View and page commands
 - [library.hear](cmd-view.md#library-hear), View and page commands

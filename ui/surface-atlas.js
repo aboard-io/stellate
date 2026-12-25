@@ -222,6 +222,7 @@ function mount(host, options, pictures) {
     keep: () => W.S88L.saveSongCopy(),
     edit: ops => map.run('preview.edit', { ops }),
     open: (n, entry) => exec('go.to', source.commands(n.id).press.args),
+    like: entry => exec('library.alike', { id: entry.id }),
     draw: (n, box) => n.id === 'song' && reads.mode === 'browser' && miniature(n, box),
     done({ track }) {
       if (track != null) g.U.t = track;

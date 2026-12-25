@@ -2,6 +2,7 @@
 // to look any of them up. The index is ui/presets/library.json, made by node tools/presets.js; the sounds stay in the
 // files they were in. No screen is drawn here: a picker is drawn from what search() and tree() give.
 //
+//   S88Library.pad(id, kits)           a drum of a kit by its id, pad:KIT/NUMBER: { name, kit, patch }
 //   S88Library.named(list, name)       the preset of that name in a loaded list, in any case
 //   await S88Library.ready()           the index, loaded once
 //   S88Library.find(name, kind?)       an item by its name, in any case
@@ -28,6 +29,13 @@ function names(list) {
   seen.set(list, { n: list.length, last: list[list.length - 1], map });
   return map;
 }
+/** a drum of a kit, as pad:KIT/NUMBER. KITS: the loaded list of them */
+function pad(id, kits) {
+  const [, kit, n] = /^pad:([^/]+)\/(\d+)$/.exec(id) || [], of = kit && byId.get('kits:' + kit);
+  const patch = of && named(kits, of.name)?.kit[n];
+  return patch ? { id, name: sentence(patch.name), kit: of.name, patch } : null;
+}
+const sentence = s => { s = String(s || ''); return s === s.toUpperCase() ? s.slice(0, 1) + s.slice(1).toLowerCase() : s; };
 function named(list, name) {
   if (!Array.isArray(list)) return undefined;
   const p = names(list).get(fold(name));
@@ -110,7 +118,7 @@ async function load(it) {
   lists[it.kind] = lists[it.kind] || getJson('presets/' + it.kind + '.json');
   return named(await lists[it.kind], it.name) || null;
 }
-const API = { fold, named, ready, use, find, get: id => byId.get(id) || null, items, search, tree, tags, similar, phrase, load };
+const API = { fold, named, pad, ready, use, find, get: id => byId.get(id) || null, items, search, tree, tags, similar, phrase, load };
 root.S88Library = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

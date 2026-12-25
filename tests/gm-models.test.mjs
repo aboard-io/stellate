@@ -153,6 +153,20 @@ function aliasRatioDb(buf, midiNote) {
   return 20 * Math.log10((worstAlias + 1e-12) / (fund + 1e-12));
 }
 
+// ---- 2b. The programs that are still the network's: the engine builds each, and each is heard -----------------------
+for (const e of GM.entries.filter(x => x.source === 'network')) {
+  const patch = GM.patch(e.prog, { patches }), built = call('builtCheck', patch.ops[0].inst);
+  assert.ok(built.ok, `prog ${e.prog} (${e.name}): ${built.error}`);
+  assert.equal(GM.programOf(patch), e.prog, 'its program is known from the patch at ' + e.prog);
+  call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
+  resetVoice();
+  ev(0x90, 60, 90);
+  const db = rmsDb(render(96));
+  ev(0x80, 60, 0);
+  assert.ok(db > -50, `prog ${e.prog} (${e.name}) is silent (${db.toFixed(1)} dB)`);
+}
+ok('every program of the network is built and heard');
+
 // ---- 3. Measure every switched program ----------------------------------------------------------------------------
 const NOTES = [24, 36, 48, 60, 72, 84, 96, 108];
 const VELS = [40, 80, 115];

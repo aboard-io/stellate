@@ -8094,7 +8094,7 @@
   "group": "Libraries",
   "number": "7.41",
   "path": "ref/lib-gm-table",
-  "cells": 4,
+  "cells": 6,
   "heads": [
    {
     "id": "gm-families-table",
@@ -18866,7 +18866,7 @@
   "group": "Commands",
   "number": "7.120",
   "path": "ref/cmd-view",
-  "cells": 9,
+  "cells": 10,
   "heads": [
    {
     "id": "go-all",
@@ -18899,6 +18899,10 @@
    {
     "id": "go-zoom",
     "text": "go.zoom"
+   },
+   {
+    "id": "library-alike",
+    "text": "library.alike"
    },
    {
     "id": "library-find",
@@ -20329,6 +20333,10 @@
    {
     "id": "finding-a-thing",
     "text": "Finding a thing"
+   },
+   {
+    "id": "finding-sounds-like-one",
+    "text": "Finding sounds like one"
    },
    {
     "id": "finding-a-thing-on-the-map",

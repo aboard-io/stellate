@@ -144,6 +144,19 @@ genre, and fails if one names a preset that is not in the library.
 at the item's home, or a bar of drums. `icon` is the family's own key; `glyph` is the nearest icon there is today. `similar`
 and `cost` come from a survey, not from anyone's ear.
 
+## Sounds like one another
+
+`ui/presets/alike.json` has a fingerprint of every sound that can be heard, and of every drum of every kit: 53 numbers for
+how bright, long, noisy, harmonic, rough, thick and wide it is, how it starts and how it moves
+([`ui/alike-ear.js`](../ui/alike-ear.js)). [`ui/alike.js`](../ui/alike.js) says what is near what and how two sounds differ.
+
+    node tools/make_alike.mjs            after a preset, a rack or a recording changes: measures only those
+    node tools/make_alike.mjs --all      after the engine or the ear changes: about two minutes on 16 cores
+    node tools/judge_alike.mjs           how good the neighbours are, against chance and against the names
+
+Each is played by the built engine, one note at its home. Loudness is kept apart, from four notes, and is only used to play
+the sounds of a list equally loud. `tests/alike.test.mjs` fails when a sound has no fingerprint or an old one.
+
 ## Adding a preset
 
     push(presets, patch({
@@ -154,8 +167,9 @@ and `cost` come from a survey, not from anyone's ear.
 
 1. Put it in the file for its family and run `node tools/presets.js`.
 2. Give `home` if it is not played around C3 (48).
-3. Level it: `build/s88level presets ui --write --only "Warm bass"`, then `node tools/presets.js` again.
-4. Measure it, if you like: `build/s88survey ui --only "Warm bass"`.
+3. Measure it for [the list of sounds like one](#sounds-like-one-another): `node tools/make_alike.mjs`.
+4. Level it: `build/s88level presets ui --write --only "Warm bass"`, then `node tools/presets.js` again.
+5. Survey it, if you like: `build/s88survey ui --only "Warm bass"`.
 
 **Bowed strings.** Strings has groups for Violin, Viola, Cello and Double bass. Name them `Violin, model`,
 `Viola, model` and so on; a different way of playing goes in front (`Pizzicato viola, model`) and in the tags (`arco`,

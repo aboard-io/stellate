@@ -4974,6 +4974,16 @@
       "seed",
       "value"
     ],
+    "library.alike": [
+      "id",
+      "t",
+      "pad",
+      "clip",
+      "toward",
+      "kind",
+      "max",
+      "value"
+    ],
     "library.find": [
       "text",
       "shelf",
@@ -4997,6 +5007,8 @@
     "library.use": [
       "id",
       "t",
+      "pad",
+      "clip",
       "value"
     ],
     "life.cell": [
@@ -8933,7 +8945,7 @@
       "value"
     ]
   },
-  "iconsCount": 402,
+  "iconsCount": 403,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",

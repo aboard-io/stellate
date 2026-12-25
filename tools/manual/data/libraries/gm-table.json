@@ -20,7 +20,8 @@
    "returns": "(list of lists) 128 compact rows in program order",
    "see": [
     "gm-table:gm_table"
-   ]
+   ],
+   "example": "use \"gm-table\"\nsay len(_gm_rows())"
   },
   "_gm_unpack": {
    "about": "Unpacks one compact tuple row into a General MIDI table entry map.",
@@ -32,7 +33,8 @@
    "returns": "(map) The unpacked entry map",
    "see": [
     "gm-table:gm_entry"
-   ]
+   ],
+   "example": "use \"gm-table\"\nsay _gm_unpack(0, _gm_rows()[0], gm_families_table()).name"
   },
   "gm_names_table": {
    "about": "Lists the 128 canonical General MIDI program names in order.",
