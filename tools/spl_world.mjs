@@ -22,7 +22,7 @@ const kits = new Map(JSON.parse(read('presets/kits.json')).map(k => [k.name.toUp
 const patches = new Set((l => Array.isArray(l) ? l : l.presets)(JSON.parse(read('presets/patches.json'))).map(p => p.name));
 const FIELDS = {
   rhythm: ['id', 'name', 'native', 'said', 'kind', 'place', 'region', 'who', 'pulses', 'groups', 'step', 'triple', 'ends', 'tempo', 'hands', 'counts', 'strokes', 'hits', 'lines', 'late', 'kit', 'use', 'varies', 'sure', 'source'],
-  scale: ['id', 'name', 'native', 'said', 'kind', 'place', 'region', 'who', 'steps', 'period', 'names', 'up', 'down', 'king', 'second', 'rests', 'parts', 'phrases', 'time', 'use', 'varies', 'sure', 'source'],
+  scale: ['id', 'name', 'native', 'said', 'kind', 'place', 'region', 'who', 'steps', 'keys', 'period', 'names', 'up', 'down', 'king', 'second', 'rests', 'parts', 'phrases', 'time', 'use', 'varies', 'sure', 'source'],
   tuning: ['id', 'name', 'native', 'said', 'kind', 'place', 'region', 'who', 'steps', 'period', 'names', 'ratios', 'phrases', 'use', 'varies', 'sure', 'source'],
   example: ['id', 'name', 'native', 'said', 'kind', 'place', 'region', 'who', 'bpm', 'parts', 'marks', 'use', 'varies', 'sure', 'source'],
 };
@@ -58,6 +58,7 @@ export function check(kind, x) {
     const hits = bad.length ? [] : W.hits(x); no(!bad.length && !hits.length, 'plays nothing');
   } else {
     const s = x.steps || [], per = x.period || 1200, n = s.length; no(s[0] !== 0, 'does not start at 0'); no(s.some((c, i) => i && !(c > s[i - 1])) || s[n - 1] >= per, 'has steps that do not climb inside its period'); no(!n || n > 64, 'has no steps');
+    if (x.keys) no(!Array.isArray(x.keys) || x.keys.length !== n || x.keys[0] !== 0 || !x.keys.every(k => int(k, 0, 11)), 'needs a key from 0 to 11 for each of its notes');
     if (x.names) no(x.names.length !== n, 'has ' + x.names.length + ' names for ' + n + ' notes'); if (x.ratios) no(x.ratios.length !== n, 'has ratios for some notes only');
     for (const k of ['up', 'down', 'rests']) for (const d of x[k] || []) no(!int(d, 1, n), 'has ' + k + ' with the note ' + d); for (const k of ['king', 'second']) if (x[k] != null) no(!int(x[k], 1, n), 'has no note ' + x[k] + ' for ' + k);
     for (const p of x.phrases || []) for (const d of p) no(!int(d, 1 - n, 2 * n + 1), 'has a phrase with the note ' + d);
@@ -81,7 +82,7 @@ export async function gather() {
   return { list, errors, text: '[\n' + list.map(x => JSON.stringify(x)).join(',\n') + '\n]\n' };
 }
 // ---- the composer's part of it: a script, since a genre is composed at once, in the page and in node, with nothing to wait for
-const NEEDS = { rhythm: ['name', 'kind', 'pulses', 'groups', 'step', 'triple', 'ends', 'tempo', 'hands', 'strokes', 'hits', 'lines', 'late', 'kit'], scale: ['name', 'kind', 'steps', 'period'], tuning: ['name', 'kind', 'steps', 'period'] };
+const NEEDS = { rhythm: ['name', 'kind', 'pulses', 'groups', 'step', 'triple', 'ends', 'tempo', 'hands', 'strokes', 'hits', 'lines', 'late', 'kit'], scale: ['name', 'kind', 'steps', 'keys', 'period'], tuning: ['name', 'kind', 'steps', 'period'] };
 export function shelf(list) {
   const line = x => { const o = { id: x.id }; for (const k of NEEDS[W.sort(x)]) if (x[k] !== undefined) o[k] = x[k];
     if (o.hits) { const used = new Set(W.pulsesOf(o.strokes).flat()); o.hits = Object.fromEntries(Object.entries(o.hits).filter(([w]) => used.has(w))); } return JSON.stringify(o); };

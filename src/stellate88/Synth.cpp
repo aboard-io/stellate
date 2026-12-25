@@ -1378,6 +1378,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
                 const int from = P.n9Input[size_t(k)].track;
                 const float* sd = from >= 0 && i + n <= tapFrames ? &subTapBuf[size_t((numGroups + from) * maxBlock + i)] : nullptr;
                 s.live->setLive(v.rackNow, P.rackCube ? yz : nullptr, bpm, playing ? spanP0 + i / spanSps : 0, 1 / s16(), playing, sd);
+                s.live->setLook(looksAt(v, k));
             }
             s.liveShape = clampf(axis[0] / 127, 0, 1); // (52, LIVE: SHAPE, KNOB 1, from the table's X as the print's frames run)
             mip[k] = ws->levelFor(maxInc);

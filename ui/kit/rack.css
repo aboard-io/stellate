@@ -91,9 +91,15 @@
 .is-small .rk-mod .pt-ink .rkp-far { stroke-width: var(--w); }
 .is-tiny .rk-mod .pt-ink path:not(.rkp-far) { display: none; }
 
-.rkf-lamps { position: absolute; left: calc(50% - 25px); top: 6px; display: grid; gap: 2px; pointer-events: auto; }
-.rk-row > span > .rkf-lamps { left: -4px; top: 50%; transform: translateY(-50%); }
-.rk-cell:not(.is-jack) > .rkf-lamps { left: calc(50% - 24px); top: 5px; }
+/* A lamp: a small dome in a bezel, dark glass until something sounds. What is lit is the same dome over it and its light on the
+ * metal round it, as opaque as its level: nothing is laid out or made again while it plays, and nothing of it takes the hand */
+.rkf-at { position: absolute; z-index: 2; width: 0; height: 0; pointer-events: none; }
+.rkf-at > .rkf-lamps { position: absolute; left: -5px; top: -5px; }
+.rkf-lamps { display: grid; gap: 2px; pointer-events: none; }
+.rkf-lamp::before { width: 14px; height: 14px; margin: -7px; }
+.rkf-lamp::after, .rkf-lamp > b { --glow: radial-gradient(circle, color-mix(in srgb, var(--l) 78%, transparent) 12%, color-mix(in srgb, var(--l) 26%, transparent) 36%, transparent 68%); position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; margin: -19px; background: var(--pt-lit, radial-gradient(circle, var(--l) 4px, transparent 4.3px)) center / 14px 14px no-repeat, var(--glow); }
+.rkf-lamp.is-lit::after, .rkf-lamp > b { opacity: var(--v); }
+.rkf-lamp > b { --v: 0; }
 /* one that cannot be known here has a line across it */
 .rkf-lamp.is-blind::after { opacity: 1; width: 7px; height: 1.2px; margin: -0.6px -3.5px; background: #b4b4b4; }
 .rkf-col { position: absolute; top: -2px; height: 12px; font-weight: 400; line-height: 12px; text-align: center; }

@@ -142,7 +142,7 @@ void jingle(Hands& h, Mem m) {             // the strap turns at each end of its
     auto& o = h.one[0];
     const float rate = 2.4f + 9 * h.speed, turn = h.gone * rate * 2, near = turn - float(int(turn));
     const bool shaken = h.place > .5f;
-    if (!h.held && shaken) { h.next = .05f; return; }
+    if (!h.held && shaken) { h.next = 1e9f; return; } // (put down: what rings, rings out)
     const float thick = shaken ? 26 + 260 * s88m::exp(-near * 5.5f) : 210 * s88m::exp(-h.gone * 26); // bells a second
     if (!shaken && h.gone > .25f) { h.next = 1e9f; return; }
     h.next = 1 / std::max(thick, 1.f) * (.4f + 1.2f * std::fabs(roll(h.dice)));

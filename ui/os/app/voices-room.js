@@ -59,7 +59,7 @@ function lay() {
   const x = thing(), s0 = /** @type {Song} */ (clone(A.INIT.song())); if (!x) return; const got = A.worldExampleOps(s0, x); if (!got) return; let s = O.applyAll(s0, got.ops);
   st.at = st.m.voices.map(v => s.tracks.findIndex(t => t.name === v.name)); st.vib = st.at.map(t => (s.tracks[t].patch.mod || []).map((/** @type {any} */ q) => q.amt)); s = O.applyAll(s, E.addTrack(s, { name: 'YOU', mode: 0 })); st.you = s.tracks.length - 1; st.youIs = '';
   const on = going();
-  if (on) C.exec('transport.stop');
+  if (on) A.roomExec('transport.stop');
   A.roomSong(JSON.stringify(s), null, { label: st.m.name, quiet: true });
   U.track = U.room.track = st.at[0];
   sync();
@@ -190,7 +190,7 @@ function scoreOf(c) {
 A.roomKinds.voices = /** @type {any} */ ({
   replay: true, // (each step can be set up by itself: a lesson left half way is taken up where it was)
   async open(/** @type {any} */ room) {
-    if (A.playing()) C.exec('transport.stop'); await Promise.all([A.worldReady(), L.presetsReady('patches')]);
+    if (A.playing()) A.roomExec('transport.stop'); await Promise.all([A.worldReady(), L.presetsReady('patches')]);
     Object.assign(st, { was: -1, taken: false, lag: 0 }); const f = room.lesson.find((/** @type {any} */ s) => s.set && s.set.use); use(f.set.use);
   },
   step() {
@@ -201,8 +201,10 @@ A.roomKinds.voices = /** @type {any} */ ({
   },
   begin() { sing(false, null); Object.assign(st, { taps: [], raw: [], run: 0, last: -1, held: 0, heldAt: 0, got: {}, taken: false }); },
   keep() {
-    const was = clone(st.m), at = st.at.slice();
-    return () => { sing(false, null); st.m = was; st.at = at; U.room.track = st.at[0]; };
+    heldFor();
+    sing(false, null); // (a note held is counted so far, and let go)
+    const back = A.roomKeep(st);
+    return () => { sing(false, null); back(); U.room.track = st.at[0]; };
   },
   loop() { go(); },
   met(/** @type {any} */ c) { if (c.piece) return st.m.id === c.piece; if (c.taken) return st.taken; const s = scoreOf(c); return s ? s.ok : undefined; },

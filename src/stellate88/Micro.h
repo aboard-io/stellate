@@ -13,6 +13,7 @@
 
 namespace s88 {
 struct TapGrSink;
+struct RackLook;
 namespace mc {
 
 // a delay line of floats, read d samples back as DelayLine reads it (Fx.h), from a point off samples into the chunk
@@ -127,6 +128,8 @@ public:
     // (KNOTE 2, -1 none) and whether the song plays (BCLOCK)
     void setSide(const float* s) { side = s; }
     void setTrack(int note, bool run) { trackNote = note; running = run; }
+    // (a rack's lamps: RackLook.h) what is asked of this voice, or nullptr. A sample a call
+    void setLook(RackLook* l) { look = l; }
     void setTapSink(TapGrSink* s, int sampleOff = 0) { tapSink = s; tapOff = sampleOff; }
     const Prog& prog() const { return pr; }
     // (49.6) the samples it delays the track (its frames'), and its frames and impulses (for the tests)
@@ -186,6 +189,10 @@ private:
     double* cacheOf(Dec& xi) { return &opCache[xi.ci]; }
     const double* cacheOf(const Dec& xi) const { return &opCache[xi.ci]; }
     void decode();
+    void findLook();
+    void runLooked(Dec* from, Dec* to, double bpm, double pos, double inc16, int i0);
+    RackLook* look = nullptr;
+    uint32_t decoded = 0;          // (goes up when the instructions are laid out again)
     void execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, double inc16, int i0);
     template <int M> void execSwitch(Dec* from, Dec* to, int m, double bpm, double pos, double inc16, int i0);
     template <int M> void exec(Dec* from, Dec* to, int m, double bpm, double pos, double inc16, int i0);

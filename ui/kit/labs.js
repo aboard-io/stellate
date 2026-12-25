@@ -62,9 +62,9 @@ function picker(name, items, value, pick, o = {}) {
 /** one octave of keys, one chosen (0..11) */
 function piano(name, value, pick) {
   const box = h('div.lab-piano.k-rove', { role: 'radiogroup', 'aria-label': name });
-  NOTES.forEach((n, i) => {
-    const black = n.length > 1, at = black ? [1, 2, 4, 5, 6][[1, 3, 6, 8, 10].indexOf(i)] / 7 : [0, 1, 2, 3, 4, 5, 6][[0, 2, 4, 5, 7, 9, 11].indexOf(i)] / 7;
-    box.append(h('button.lab-key' + (black ? '.black' : ''), { role: 'radio', 'data-v': i, style: { '--at': String(at) }, onclick: () => { choose(box, i); pick(i); } }, h('span', null, n)));
+  root.S88Keybed.lay(0, 11).keys.forEach(({ n: i, black, x }) => {
+    const n = NOTES[i];
+    box.append(h('button.lab-key' + (black ? '.black' : ''), { role: 'radio', 'data-v': i, style: { '--at': String(x) }, onclick: () => { choose(box, i); pick(i); } }, h('span', null, n)));
   });
   box.set = v => choose(box, v); choose(box, value);
   return box;

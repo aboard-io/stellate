@@ -15,7 +15,7 @@ let rhythm = {
   strokes: "düm tek - tek | düm - tek -",
   hits: goblet_strokes(),
   kit: goblet_drum(),
-  use: "Eight beats. The second stroke comes early and the third falls after the middle, so the line leans forward. The Arab maqsum has the same skeleton.",
+  use: "Eight beats. The second stroke comes early and the third just before the middle, so the line leans forward. The Arab maqsum has the same skeleton.",
   varies: "This is the plain form. Players fill it with smaller strokes, called velvele.",
   sure: "own",
   source: ["Wikipedia: Usul", "The strokes: from general knowledge; not checked against a source here"],

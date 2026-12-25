@@ -752,7 +752,7 @@ interface WorldPart { name: string; sound: string; text: string; tune?: number }
 interface WorldThing {
   id: string; name: string; native?: string; said?: string; kind: string; place: string; region: string; who: string; use: string; varies?: string; sure: string; source: string[];
   pulses?: number; groups?: number[]; step?: number; triple?: boolean; ends?: boolean; tempo?: number; hands?: string[]; counts?: string[]; strokes?: string; hits?: Record<string, string[]>; lines?: Record<string, string>; late?: Record<string, number[]>; kit?: { name: string; from: string; level: number; by?: number }[];
-  steps?: number[]; period?: number; names?: string[]; up?: number[]; down?: number[]; king?: number; second?: number; rests?: number[]; parts?: string[] | WorldPart[]; /** an example: its tempo, and what happens where */ bpm?: number; marks?: { at: number; len: number; says: string }[]; phrases?: (number[] | { d: number | number[]; l: number }[])[]; time?: string; ratios?: string[];
+  steps?: number[]; /** the piano key of each step, from the first, where it is not the nearest */ keys?: number[]; period?: number; names?: string[]; up?: number[]; down?: number[]; king?: number; second?: number; rests?: number[]; parts?: string[] | WorldPart[]; /** an example: its tempo, and what happens where */ bpm?: number; marks?: { at: number; len: number; says: string }[]; phrases?: (number[] | { d: number | number[]; l: number }[])[]; time?: string; ratios?: string[];
 }
 interface WorldHit { s: number; n: number; v: number; o: number; word?: string }
 type WorldWords = (id: string, text: string) => string;

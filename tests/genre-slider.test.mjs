@@ -107,6 +107,11 @@ async function main() {
   const lead = score.tracks[0];
   const jazz = GS.makeTarget({ M, band }, 'JAZZ');
   const mixed = { genre: 'JAZZ', blendGenre: 'DASTGAH', blendAmount: 50 };
+  // every genre as it is built has its own tuning, or none; one that shares a scale's name must not borrow that scale's
+  for (const { name } of band.genres()) {
+    const built = band.build(null, { genre: name, seed: 1 });
+    assert.deepEqual(GS.makeTarget({ M, band }, name).tuning, built.tuning || null, name + ': its own tuning');
+  }
   const exact = JSON.stringify(score);
   for (const overrides of [{ held: { feel: 90 } }, { layers: { drums: 100 } }]) {
     assert.equal(JSON.stringify(GS.slide(score, jazz, { position: 0, ...overrides }).song), exact);

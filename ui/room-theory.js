@@ -35,7 +35,7 @@ window.S88Rooms.made.theory = async (el, g) => {
   let progress = {};
   try { progress = JSON.parse(localStorage.getItem('s88.rooms') || '{}') || {}; } catch (e) { /* private */ }
   const finished = id => !!progress[id.replace(/^studio:/, '')]?.finished;
-  const hush = () => { ++note; busy = ''; cancelAnimationFrame(raf); if (hearing) pl.stop(); hearing = null; pics.forEach(p => p.tick(-1)); };
+  const hush = () => { ++note; busy = ''; cancelAnimationFrame(raf); if (!pl.on || pl.on.startsWith('theory:')) pl.stop(); hearing = null; pics.forEach(p => p.tick(-1)); };
   /** the playhead: where the other engine is, in the rhythm's own steps */
   const run = () => {
     raf = requestAnimationFrame(run);

@@ -69,9 +69,9 @@ function setOut(c, boxes, x, y, w, cells, marks) {
  * sixteen stages stands as two of eight, what is not in the table under it, wherever that is narrower
  * @param {any} m a module of S88Racks.rackOf @param {(k: any) => any} dialOf @param {{ cell?: number, pad?: number, face?: any, width?: number, size?: (p: any) => string }} [o] */
 function layout(m, dialOf, o = {}) {
-  const EDGE = o.pad == null ? 4 : o.pad, face = o.face || {}, staged = !!(face.lamps && face.lamps.some((/** @type {any} */ l) => l[2] === 'stage')), top = staged ? 25 : BANK, marks = /** @type {any[]} */ ([]), posts = /** @type {number[]} */ ([]), cells = /** @type {any[]} */ ([]);
+  const EDGE = o.pad == null ? 4 : o.pad, face = o.face || {}, staged = !!(face.lamps && face.lamps.some((/** @type {any} */ l) => l[1] === 'stage')), top = staged ? 25 : BANK, marks = /** @type {any[]} */ ([]), posts = /** @type {number[]} */ ([]), cells = /** @type {any[]} */ ([]);
   const FULL = o.cell ? BODY - 2 : BODY + 2;
-  const parts = m.knobs.map((/** @type {any} */ k) => { const d = dialOf(k); return { kind: d.kind, name: k.name, knob: k, dial: d, size: d.kind === 'knob' && o.size ? o.size(k) : 'sm' }; }).concat(m.jacks.map((/** @type {any} */ j) => ({ kind: 'jack', name: j.name, jack: j, lit: !!(face.lamps && face.lamps.some((/** @type {any} */ l) => l[0].test(j.name) && l[2] !== 'set' && l[2] !== 'mode')) })));
+  const parts = m.knobs.map((/** @type {any} */ k) => { const d = dialOf(k); return { kind: d.kind, name: k.name, knob: k, dial: d, size: d.kind === 'knob' && o.size ? o.size(k) : 'sm' }; }).concat(m.jacks.map((/** @type {any} */ j) => ({ kind: 'jack', name: j.name, jack: j, lit: !!(face.lamps && face.lamps.some((/** @type {any} */ l) => l[0].test(j.name) && l[1] !== 'set')) })));
   const groups = new Map();
   for (const p of parts) {
     const q = /^(.*?)\s*(\d+)$/.exec(p.name); if (!q) continue;

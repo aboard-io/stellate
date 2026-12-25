@@ -109,7 +109,8 @@ function genre(n, data, msg, nice = root.S88Settings?.nice || String) {
   ]).filter(([, row]) => row.length);
   if (grid.length) parts.push({ name: msg('tabs-chords'), grid });
   const facts = [
-    [msg('library-meter'), String(meter).replace(/(\d)$/, '/$1')],
+    // (four in a bar goes without saying: the room is for the sounds)
+    [msg('library-meter'), String(meter) === '44' ? '' : String(meter).replace(/(\d)$/, '/$1')],
     [msg('app-scale'), scale[mode] || root.S88Scales?.label(mode) || nice(mode)]
   ].filter(([, v]) => v);
   const kits = [], patches = [];
@@ -118,7 +119,9 @@ function genre(n, data, msg, nice = root.S88Settings?.nice || String) {
     list.push(nice(sound.replace(/^(KIT|PATCH):/, '')));
   }
   if (kits.length) facts.push([msg('browse-kit'), kits.join(', ')]);
-  if (patches.length) parts.push({ name: msg('shelves-sounds'), list: patches });
+  // (a few stand beside the kit; more are a list of their own)
+  if (patches.length > 3) parts.push({ name: msg('shelves-sounds'), list: patches });
+  else if (patches.length) facts.push([msg('shelves-sounds'), patches.join(', ')]);
   return { name: n.name, about: n.note, parts, facts };
 }
 

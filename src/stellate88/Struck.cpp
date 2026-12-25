@@ -222,6 +222,7 @@ float tick(float* mem, float push) {
 void again(float* mem, const Skin& s, const Play& p, float force, int from, int count) {
     Hit& h = hitOf(mem); h.skin = &s;
     blow(h, s, p, double(force), from, count); h.quiet = 0;
+    if (h.over) { h.over = false; h.at = CHUNK; } // (it had gone still: struck again, it sounds again)
 }
 int floats() { return int((sizeof(Hit) + 63) / 64 * 16); }
 bool done(const float* mem) { return reinterpret_cast<const Hit*>(mem)->over; }

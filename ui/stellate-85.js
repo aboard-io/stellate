@@ -344,8 +344,8 @@ function keys(box) {
     b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); down('p' + e.pointerId, n); }; b.onpointerup = b.onpointercancel = e => up('p' + e.pointerId);
     b.onclick = e => { if (e.detail === 0) { down('click', n); setTimeout(() => up('click'), 250); } }; return b; }; // (from the keyboard or a screen reader)
   if (drums) { D.PADS.forEach((name, n) => key(n, '', name)); return; }
-  const from = S.oct[S.t], to = Math.min(T().hi, from + (S.box.clientWidth < 520 ? 12 : 24)), white = []; for (let n = from; n <= to; ++n) if (!black(n)) white.push(n); const w = 100 / white.length;
-  for (let n = from; n <= to; ++n) { const b = key(n, black(n) ? 'b' : 'w', n % 12 ? '' : keyName(n)), i = white.filter(x => x < n).length; b.style.left = (black(n) ? i * w - w * 0.32 : i * w) + '%'; b.style.width = (black(n) ? w * 0.64 : w) + '%'; }
+  const from = S.oct[S.t], to = Math.min(T().hi, from + (S.box.clientWidth < 520 ? 12 : 24)), { keys: laid } = root.S88Keybed.lay(from, to);
+  for (const { n, black: dark, x, w } of laid) { const b = key(n, dark ? 'b' : 'w', n % 12 ? '' : keyName(n)); b.style.left = x * 100 + '%'; b.style.width = w * 100 + '%'; }
   const row = el(box, 'div', 's5-row'); button(row, 'OCTAVE −', 'oct-down', () => octave(-12)); button(row, 'OCTAVE +', 'oct-up', () => octave(12));
 }
 function soundView(box) {

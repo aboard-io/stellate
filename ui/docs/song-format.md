@@ -487,7 +487,7 @@ A patch is a sound: up to four operators, an algorithm that joins them, a filter
 | `voices` | whole number, 0 to 32 | 0 | How many notes a POLY track plays at once. 0 is as many as the engine has |
 | `accent` | number, 0 to 100 | 50 | What an accented note adds |
 | `panMode` | whole number, 0 to 3 | 0 | How the voices spread: 0 CENTRE, 1 ALTERNATE, 2 RANDOM, 3 BY KEY |
-| `width` | number, 0 to 100 | 30 | How far the voices spread |
+| `width` | number, 0 to 200 | 30 | How far the voices spread |
 | `bits` | whole number, 8 to 16 | 16 | The word length of the voice |
 | `rate` | whole number, 0 to 3 | 0 | The sample rate of the voice: 0 FULL, 1 32K, 2 22K, 3 11K |
 | `law` | whole number, 0 to 1 | 0 | How the word is coded: 0 LINEAR, 1 COMPAND |
@@ -717,9 +717,9 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `start` | number, 0 to 100 | 0 | Where in the sample a note starts, in percent |
 | `rev` | 0 or 1 | 0 | Plays the sample backwards |
 | `keytrack` | number, 0 to 100 | 1 | Lets the pitch of a sample follow the key |
-| `vel` | number, 0 to 100 | 50 | How much the velocity changes the level |
+| `vel` | number, 0 to 127 | 50 | How much the velocity changes the level |
 | `vowel` | number, -100 to 100 | 0 | Moves every vowel of a singer along the line from EE to OO |
-| `cons` | number, 0 to 100 | 100 | The level of the consonants |
+| `cons` | number, 0 to 127 | 100 | The level of the consonants |
 | `breath` | number, 0 to 100 | 0 | The breath in the tone |
 | `env` | object | none | The amplitude envelope: see [Envelope](#envelope) |
 | `table` | text, up to 32 characters: see [Wavetables](ref/ref-wavetables.md) | `SAW` | The wave set of a TABLE |

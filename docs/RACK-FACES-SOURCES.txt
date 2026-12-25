@@ -22,11 +22,10 @@ NOT SEEN, SO DRAWN IN THE FAMILY'S MANNER
   lamps, unlit in every picture found, is taken from its envelope's.
 
 WHERE OURS DIFFERS
-  A name on an output is printed reversed, so that in and out can be told apart without colour. A 292's lamps say which mode
-  is on, as there. Our 285, 291 and 227 have the knobs of the later series.
+  A name on an output is printed reversed, so that in and out can be told apart without colour. A 292's lamps say how far each
+  gate is open, where the real ones say its mode. Our 285, 291 and 227 have the knobs of the later series.
 
 LAMPS
-  The engine reports the notes that sound and nothing inside a voice, so ui/kit/rack-signals.js runs the patch's control side
-  on the page from the moment the key goes down. tests/rack-lamps.test.mjs holds it to the core's own machine.
-  Drawn off, with a line across, because they follow chance or a sound: 266 (all four), 208 RANDOM, 230 (all three), 207, 296,
-  and any lamp a patch feeds from one of those.
+  Every module has one or two, though most of the real ones have none: docs/RACK-LAMPS.md says which and what each shows. The
+  engine measures them inside the voice. ui/kit/rack-signals.js, which runs a patch's control side on the page, is for lessons
+  and for an engine older than that; tests/rack-lamps.test.mjs holds it to the core's own machine.

@@ -78,6 +78,7 @@ try {
     assert.notEqual(await song(), original);
     await page.evaluate(() => S88C.exec('edit.undo'));
     same(original, await song());
+    await page.waitForFunction(() => document.querySelector('[data-k=sl-pos]').getAttribute('aria-valuenow') === '0');
     await key('sl-pos').press('PageUp');
     assert.equal((await state()).position, 10);
     await drag('sl-cross-feel', 0.6);

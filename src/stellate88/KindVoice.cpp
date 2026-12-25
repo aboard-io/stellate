@@ -210,8 +210,29 @@ ExprValues Engine::expression(const Voice& v) const { return noteValues(v); }
 void Engine::tell(kind::Ctl& c, const Op& o, const Voice& v) const {
     const int i = int(c.now - sampleClock);
     const Patch& p = patchOf(v); c.rack = v.fresh ? p.rack : v.rackNow;
-    int from = -1; for (size_t k = 0; k < size_t(numOps); ++k) if (&p.ops[k] == &o) from = p.n9Input[k].track;
+    int from = -1; for (size_t k = 0; k < size_t(numOps); ++k) if (&p.ops[k] == &o) { from = p.n9Input[k].track; c.look = looksAt(v, int(k)); }
     if (o.type == OP_NET && from >= 0 && i >= 0 && i + 16 <= tapFrames) c.side = &subTapBuf[(size_t(numGroups) + size_t(from)) * size_t(maxBlock) + size_t(i)];
+}
+
+// ---- a rack's lamps (RackLook.h) follow one voice of its track: the newest whose key is down, else the newest there is
+void Engine::lookBegin() {
+    rackLook.take();
+    rackLook.voice = -1;
+    const int t = rackLook.list().track;
+    if (t < 0 || t >= numTracks || !tapBank.trackWatched(t)) return;
+    if (!tapBank.placeNeeds({ TAP_PLACE_TRACK, int8_t(t), -1 }, TAP_RACK)) return;
+    const Voice* best = nullptr;
+    for (int i = t * numVoices; i < (t + 1) * numVoices; ++i) {
+        const Voice& v = voices[size_t(i)];
+        if (!v.on || v.fadeStep > 0) continue;
+        if (best && (best->held != v.held ? best->held : best->age > v.age)) continue;
+        best = &v;
+        rackLook.voice = i;
+    }
+}
+RackLook* Engine::looksAt(const Voice& v, int op) const {
+    if (rackLook.voice < 0 || &v != &voices[size_t(rackLook.voice)]) return nullptr;
+    return op == rackLook.list().op ? &rackLook : nullptr;
 }
 
 void Engine::hears(kind::Ctl& c, const Voice& v) const {

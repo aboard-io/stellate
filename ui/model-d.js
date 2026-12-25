@@ -288,28 +288,10 @@ function getRocker(s, id) {
 // ---------------------------------------------------------------- Full SVG Schematic
 function buildKeyboardSvg() {
   // 32 keys: F2 (41) .. C5 (72), 19 white keys
-  const xStart = 290, yTop = 492, kbW = 782, whiteH = 200, blackH = 122;
-  const whiteMidis = [];
-  const blackDefs = [];
-  const isBlack = (m) => [1, 3, 6, 8, 10].includes(m % 12);
-  let wIdx = 0;
-  for (let m = 41; m <= 72; m++) {
-    if (!isBlack(m)) {
-      whiteMidis.push({ midi: m, idx: wIdx++ });
-    } else {
-      blackDefs.push({ midi: m, afterWhiteIdx: wIdx - 1 });
-    }
-  }
-  const kw = kbW / whiteMidis.length;
-  const whiteEls = whiteMidis.map((w) => {
-    const x = xStart + w.idx * kw;
-    return `<rect class="md-key-white" data-midi="${w.midi}" x="${f1(x)}" y="${yTop}" width="${f1(kw)}" height="${whiteH}"/>`;
-  }).join('');
-  const blackEls = blackDefs.map((b) => {
-    const bw = kw * 0.62;
-    const x = xStart + (b.afterWhiteIdx + 1) * kw - bw * 0.5;
-    return `<rect class="md-key-black" data-midi="${b.midi}" x="${f1(x)}" y="${yTop}" width="${f1(bw)}" height="${blackH}"/>`;
-  }).join('');
+  const xStart = 290, yTop = 492, kbW = 782, whiteH = 200, KB = root.S88Keybed, { keys } = KB.lay(41, 72);
+  const one = (k, cls, h) => `<rect class="${cls}" data-midi="${k.n}" x="${f1(xStart + k.x * kbW)}" y="${yTop}" width="${f1(k.w * kbW)}" height="${f1(h)}"/>`;
+  const whiteEls = keys.filter((k) => !k.black).map((k) => one(k, 'md-key-white', whiteH)).join('');
+  const blackEls = keys.filter((k) => k.black).map((k) => one(k, 'md-key-black', whiteH * KB.LONG)).join('');
   // (the case first, under the keys, or it takes the presses meant for them)
   return `<g class="md-keyboard">`
     + crookedBoxPaths([[xStart, yTop], [xStart + kbW, yTop - 1], [xStart + kbW + 1, yTop + whiteH], [xStart - 1, yTop + whiteH + 1]], 990, 'md-chassis', 'md-chassis-ghost')

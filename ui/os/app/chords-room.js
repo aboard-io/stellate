@@ -37,7 +37,7 @@ const total = () => st.partials.length ? 32 : st.places.reduce((a, p) => a + p.l
 const from = (/** @type {number} */ i) => st.places.slice(0, i).reduce((a, p) => a + p.len, 0);
 /** what is written played, and the music kept going. again: from its first beat @param {boolean} [again] */
 function play(again) {
-  const len = total(), l = parts(), on = going(); if ((again || len !== size) && on) C.exec('transport.stop'); const /** @type {Op[]} */ ops = []; let d = M.song; const put = (/** @type {Op[]} */ q) => { ops.push(...q); d = O.applyAll(d, q); };
+  const len = total(), l = parts(), on = going(); if ((again || len !== size) && on) A.roomExec('transport.stop'); const /** @type {Op[]} */ ops = []; let d = M.song; const put = (/** @type {Op[]} */ q) => { ops.push(...q); d = O.applyAll(d, q); };
   PARTS.forEach((name, i) => { const p = l.find(x => x.name === name), t = t0[i], notes = p ? W.voice(p.text).notes : [], cur = d.tracks[t].cur || 0; if (len !== size) put(E.replacePattern(d, t, cur, /** @type {any} */ ({ len, notes }))); else put([O.set(['tracks', t, 'patterns', cur, 'notes'], notes)]); });
   if (len !== size) put(d.sections.map((_, k) => O.set(['sections', k, 'bars'], len / 16)));
   const key = X.note(st.key).pc, tuning = st.partials.length && st.exact ? X.tuning() : null; if ((d.key || 0) !== key) put([O.set(['key'], key)]); if (d.bpm !== st.bpm) put([O.set(['bpm'], st.bpm)]); if (JSON.stringify(d.tuning || null) !== JSON.stringify(tuning)) put([O.set(['tuning'], tuning)]);
@@ -98,7 +98,6 @@ function slide(i, by, scale) { const p = st.places[i], c = p && X.read(p.word); 
   if (scale) { const l = STAIR.includes(p.word) ? STAIR : SMALL, k = l.indexOf(p.word); if (k >= 0) p.word = l[((k + by) % 7 + 7) % 7]; return; }
   const tail = p.word.replace(/^[b#]?[IViv]+/, ''), num = NUM[((c.root + by) % 12 + 12) % 12]; p.word = (c.small ? num.replace(/[IV]+/, x => x.toLowerCase()) : num) + tail; }
 
-const snap = () => copy({ st, version: did.version, heard: did.heard }), back = (/** @type {any} */ q) => { st = q.st; did.version = q.version; did.heard = q.heard; };
 const marks = () => { let s = 0; return st.places.map((p, i) => { const w = wordsOf()[i], m = { at: s, len: p.len, says: X.name(w, st.key) || X.show(w) || '-' }; s += p.len; return m; }); };
 A.chordsRoom = {
   now: () => ({ key: st.key, manner: st.manner, bpm: st.bpm, hide: st.hide, sel: st.sel, places: st.places.map((p, i) => { const w = wordsOf()[i]; return { word: w === '?' ? '' : w, show: w === '?' ? '' : X.show(w), name: w === '?' ? X.names(p.notes || [], st.key).join(' ') : X.name(w, st.key), notes: p.notes || null, names: p.notes ? X.names(p.notes, st.key) : [], len: p.len }; }), hits: st.hits, partials: partialNotes(), exact: st.exact }),
@@ -144,7 +143,7 @@ function scoreOf(q) {
 A.roomKinds.changes = /** @type {any} */ ({
   replay: true,
   async open(/** @type {any} */ room) {
-    if (going()) C.exec('transport.stop'); await Promise.all([L.presetsReady('kits'), L.presetsReady('patches')]); A.setSong(JSON.stringify(A.INIT.song()), null, { label: room.title }); was = -1; size = 0; lag = 0; raw = [];
+    if (going()) A.roomExec('transport.stop'); await Promise.all([L.presetsReady('kits'), L.presetsReady('patches')]); A.setSong(JSON.stringify(A.INIT.song()), null, { label: room.title }); was = -1; size = 0; lag = 0; raw = [];
     // (three parts and a wood block for your taps, each on a track of its own)
     const s = Object.assign({ chords: 'Upright piano, model', bass: 'Upright bass, model', tune: 'Vibraphone, model' }, room.band), got = A.worldExampleOps(M.song, /** @type {any} */ ({ name: room.title, bpm: room.bpm || 100, parts: [{ name: 'BASS', sound: s.bass, text: 'c2@16' }, { name: 'CHORDS', sound: s.chords, text: 'c4@16' }, { name: 'TUNE', sound: s.tune, text: 'c5@16' }] }));
     if (got) write(got.ops); t0 = PARTS.map(n => M.song.tracks.findIndex(t => t.name === n)); drum = M.song.tracks.findIndex(t => t.mode === 3);
@@ -164,8 +163,8 @@ A.roomKinds.changes = /** @type {any} */ ({
   },
   begin() { Object.assign(did, { found: [], wrong: 0, landed: 0, last: '', pads: [], taps: [], version: did.version, answer: -1, kept: false, said: '', hint: -1 }); },
   keep() {
-    const saved = snap(), len0 = size;
-    return () => { back(saved); size = len0; did.hint = -1; };
+    const was = A.roomCopy({ st, size, count, lag, raw }), back = A.roomKeep(did);
+    return () => { ({ st, size, count, lag, raw } = was); back(); };
   },
   loop() { go(); },
   met(/** @type {any} */ c) { const q = c.changes; if (!q) return undefined; if (q.kept) return did.kept; if (q.answer) return did.answer === q.answer - 1; if (q.key) return st.key === q.key; const r = scoreOf(q); return !!r && r.ok; },

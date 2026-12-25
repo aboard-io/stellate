@@ -231,6 +231,7 @@ A.roomKinds.melody = {
     if (A.playing() && !mel.demo) mel.heard += Math.min(250, now - (mel.at || now)); mel.at = now; // (not U.room.busy: the room holds it while this runs)
     if (!A.playing() && !(A.chart && A.chart().state === 'PLAYING')) C.exec('transport.play');
   },
+  keep: () => A.roomKeep(mel),
   close() { mel.demo = 0; },
   met(c) { return c.melody ? judge(String(c.melody)).ok : undefined; },
   score(c) { if (!c.melody) return undefined; const j = judge(String(c.melody)); return { have: j.have, need: j.need, word: '', text: j.text, at: j.need ? j.have / j.need : 1, lo: 1, hi: 1, ok: j.ok }; },

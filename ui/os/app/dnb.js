@@ -228,6 +228,10 @@ A.roomKinds.dnb = {
     const t = VIEW_TRACK[view()]; U.room.track = t == null ? 0 : t;
   },
   begin() { D.heard = new Set(); if (D.reese >= 0) U.room.prog = D.reese; },
+  keep() {
+    const { heard, sel, reese } = A.roomCopy(D);
+    return () => { Object.assign(D, { heard, sel, reese }); };
+  },
   close() { D.drag = null; },
   loop() { cue(); if (!going()) C.exec('transport.play'); },
   met(c) { if (!c.dnb) return undefined; const sc = scoreOf(c); return !!sc && sc.ok; },

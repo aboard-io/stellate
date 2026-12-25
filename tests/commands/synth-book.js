@@ -36,5 +36,55 @@ module.exports = (H, assert) => {
     assert.strictEqual(Desk.held.kind, 'strange');
     Desk.close();
   };
+  T['synth book: stopped and played again while it loads, it plays what is open now, once'] = async () => {
+    const { S88Audition, S88Web, AudioContext } = W, asked = [], waits = [];
+    const tick = () => H.tick(8);
+    let running = null;
+    const player = () => ({
+      on: null, an: null,
+      // (the engine is slow: each song waits until it is let through, and one that was stopped is refused, as the real one does)
+      async play(id) {
+        const mine = running = {};
+        asked.push(id);
+        await new Promise(go => { waits.push(go); });
+        if (running !== mine) return false;
+        this.on = id;
+        return true;
+      },
+      async change() { return true; },
+      stop() { running = null; this.on = null; },
+      end() { this.stop(); }
+    });
+    const Real = S88Audition || {}, Play = W.S88SynthbookPlay, song = Play.song;
+    Object.assign(W, { S88Audition: { ...Real, player }, S88Web: { engine: () => {} }, AudioContext: function () {} });
+    Play.song = async (/** @type {any} */ record) => ({ title: record.title });
+    try {
+      Desk.close();
+      await Desk.open('model/wind/clarinet');
+      const first = Desk.play();
+      for (let i = 0; i < 50 && !waits.length; ++i) await tick();
+      assert.deepStrictEqual(asked, ['book:model/wind/clarinet']);
+      await Desk.open('model/bowed/violin');
+      const second = Desk.play();
+      for (let i = 0; i < 50 && waits.length; ++i) { waits.shift()(); await tick(); }
+      await first; await second;
+      assert.deepStrictEqual(asked, ['book:model/wind/clarinet', 'book:model/bowed/violin']);
+      assert(Desk.on && !Desk.say, 'the violin is playing');
+      // the same record, stopped and begun again
+      Desk.stop();
+      const third = Desk.play();
+      for (let i = 0; i < 50 && !waits.length; ++i) await tick();
+      Desk.stop();
+      const fourth = Desk.play();
+      for (let i = 0; i < 50 && (waits.length || i < 3); ++i) { (waits.shift() || (() => {}))(); await tick(); }
+      await third; await fourth;
+      assert(Desk.on && !Desk.say && running, 'and playing again');
+    } finally {
+      Desk.end();
+      Desk.close();
+      Play.song = song;
+      Object.assign(W, { S88Audition, S88Web, AudioContext });
+    }
+  };
   return T;
 };

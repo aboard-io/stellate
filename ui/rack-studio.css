@@ -40,6 +40,7 @@
 /* (printed on the panel over its controls: only what can be turned in it takes a hand) */
 .rk-table { top: 0; height: 100%; pointer-events: none; }
 .rk-table :is(button, .hw-ctl, .pt-sw, .rk-sw, [data-rk-jack], [data-rk-stage]) { pointer-events: auto; }
+.rk-cols { position: absolute; left: 0; }
 .rk-row { position: absolute; left: 0; width: 100%; }
 .rk-row > span { position: absolute; top: 0; height: 100%; }
 
@@ -91,7 +92,7 @@
 .rk-kbd { position: relative; display: flex; flex: 1 1 auto; max-width: 760px; height: 58px; touch-action: none; }
 .rk-kbd button { padding: 0; border: 0; cursor: pointer; }
 .rk-w { flex: 1 1 0; margin: 0 1px; border-radius: 0 0 7px 7px; background: linear-gradient(#fff, #f3f4f4); box-shadow: var(--lift); }
-.rk-b { position: absolute; top: 0; height: 60%; width: max(24px, calc(62% / var(--n))); transform: translateX(-50%); left: calc(var(--x) * 100% / var(--n)); border-radius: 0 0 5px 5px; background: #3a3e43; }
+.rk-b { position: absolute; top: 0; height: 64%; width: calc(58% / var(--n)); left: calc(var(--x) * 100% / var(--n)); border-radius: 0 0 5px 5px; background: #3a3e43; }
 .rk-kbd .is-down { background: var(--blue); }
 .rk-page :focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 /* a narrow place, a phone or a window over the song: one octave of keys a finger can play */

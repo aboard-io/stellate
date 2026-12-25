@@ -51,8 +51,8 @@ function build(M) {
   S.op = obj({
     type: oneOf(M.OPTYPES, 'OFF'), wave: int(0, Math.max(38, ...Object.values(M.KINDS).map(k => k.models.length - 1)), 0), pos: num(0, 127, 0), ratio: num(0, 32, 3), fine: num(-2400, 2400, 0), fixed: bit(0), hz: num(0, 30000, 440),
     level: num(0, 127, 100), fb: num(0, 127, 0), unison: int(1, 8, 1), detune: num(0, 100, 12), chorus: num(0, 8, 0), pan: num(-100, 100, 0), pw: num(0, 100, 50), bend: num(-100, 100, 0),
-    sample: either(str(64, ''), int(-1, 99999, 0)), rrMode: int(0, 3, 1), slice: int(-2, 999, -1), start: num(0, 100, 0), rev: bit(0), keytrack: num(0, 100, 1), vel: num(0, 100, 50),
-    vowel: num(-100, 100, 0), cons: num(0, 100, 100), breath: num(0, 100, 0), env, table: str(32, 'SAW'), morph: nul(morph), damp: num(0, 100, 40), snap: num(0, 100, 50),
+    sample: either(str(64, ''), int(-1, 99999, 0)), rrMode: int(0, 3, 1), slice: int(-2, 999, -1), start: num(0, 100, 0), rev: bit(0), keytrack: num(0, 100, 1), vel: num(0, 127, 50),
+    vowel: num(-100, 100, 0), cons: num(0, 127, 100), breath: num(0, 100, 0), env, table: str(32, 'SAW'), morph: nul(morph), damp: num(0, 100, 40), snap: num(0, 100, 50),
     choir: int(1, 4, 1), harmony: int(0, 4, 0), voiceType: int(0, 38, 1), posY: num(0, 127, 0), posZ: num(0, 127, 0), live: bit(0), // (live: 52, a TABLE playing its set's voice design per voice)
     // the singing voice (docs/STELLATE88.md section 21): len 0 is the voice type's length; singRing the singer's RING
     // its voice's own values (Voices you design; Model.cpp voiceFromJson's ranges): missing or null, its voiceType's
@@ -155,7 +155,7 @@ function build(M) {
     name: str(24, 'INIT'), algo: int(0, 11, 11), filter: int(0, M.FILTERS.length - 1, 1), fshape: num(0, 127, 64), rack: arr(num(0, 100, 50), 0, 12), rackCube: bit(0), cut: num(0, 127, 110), res: num(0, 127, 10), drive: num(0, 127, 0), grit: num(0, 127, 0),
     filter2: int(0, M.FILTERS.length - 1, 0), cut2: num(0, 127, 127), res2: num(0, 127, 0), fenv2: num(-127, 127, 0), fshape2: num(0, 127, 64), push: num(-24, 24, 0), // (the second filter, after the drive; push: dB into the drive)
     keytrack: num(0, 100, 30), fenv: num(-127, 127, 0), menv: env, glide: num(0, 5000, 0), glideMode: int(0, 2, 0), keep: int(0, 1, 0), priority: int(0, 2, 0), again: int(0, 1, 0), voices: int(0, 32, 0), accent: num(0, 100, 50), panMode: int(0, 3, 0),
-    width: num(0, 100, 30), bits: int(8, 16, 16), rate: int(0, 3, 0), law: int(0, 1, 0), crush: num(0, 100, 0), age: num(0, 127, 0), level: num(0, 127, 90), note: int(0, 127, 60), choke: int(0, 16, 0), slop: num(0, 100, 15),
+    width: num(0, 200, 30), bits: int(8, 16, 16), rate: int(0, 3, 0), law: int(0, 1, 0), crush: num(0, 100, 0), age: num(0, 127, 0), level: num(0, 127, 90), note: int(0, 127, 60), choke: int(0, 16, 0), slop: num(0, 100, 15),
     micPair: int(0, 1, 0), micLX: int(0, 100, 27), micLY: int(0, 100, 62), micRX: int(0, 100, 73), micRY: int(0, 100, 62), micHeight: int(0, 100, 32), micPattern: int(0, 2, 1),
     player: num(0, 100, 0), handling: num(0, 100, 50), board: num(0, 100, 0), sympathy: num(0, 100, 0), hammerNoise: num(0, 100, 0),
     gain: num(-24, 24, 0), // MXA-88: the preset's loudness trim in dB (the leveller's), applied per track

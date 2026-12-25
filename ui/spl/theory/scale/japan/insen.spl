@@ -13,7 +13,7 @@ let scale = {
   king: 4,
   rests: [1, 4],
   phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
-  use: "It differs from hirajōshi by one note.",
+  use: "It differs from the In scale by one note: the top one, a whole step higher.",
   varies: "The name has been used for more than one row of notes.",
   sure: "sources",
   source: ["Wikipedia: Insen scale", "The jazz pianists: from general knowledge; not checked against a source here"],

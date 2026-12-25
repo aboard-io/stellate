@@ -91,7 +91,7 @@ function render(again) {
   if (c != null) put('fine', [held, c - hi], () => M.song.tracks[T[2]].patch.ops.map((/** @type {any} */ o, /** @type {number} */ i) => o.type === 'OFF' ? null : O.set(['tracks', T[2], 'patch', 'ops', i, 'fine'], Math.max(-2400, Math.min(2400, c - hi)))).filter(Boolean));
   pat(2, c == null ? [] : st.string != null ? (st.touch ? [] : [8, 24, 40, 56].map(s => M.note({ s, n: 60, l: 7, v: 96 }))) : again16().map(s => M.note({ s, n: 60, l: struck() ? 16 : len, v: struck() ? 122 : 90 })));
   put('bars', len, () => M.song.sections.map((_, k) => O.set(['sections', k, 'bars'], len / 16)));
-  flush(ops); if (again && going()) { C.exec('transport.stop'); go(); }
+  flush(ops); if (again && going()) { A.roomExec('transport.stop'); go(); }
 }
 const flush = (/** @type {Op[]} */ ops) => {
   if (ops.length) A.roomDispatch(ops, { label: 'THE LESSON', history: false });
@@ -226,7 +226,7 @@ function scoreOf(c) {
 A.roomKinds.pitch = /** @type {any} */ ({
   replay: true,
   async open(/** @type {any} */ room) {
-    if (A.playing()) C.exec('transport.stop'); await Promise.all([A.worldReady(), L.presetsReady('patches')]);
+    if (A.playing()) A.roomExec('transport.stop'); await Promise.all([A.worldReady(), L.presetsReady('patches')]);
     A.setSong(JSON.stringify(A.INIT.song()), null, { label: room.title }); flush([O.set(['bpm'], BEAT), O.set(['swing'], 50)]);
     T = M.song.tracks.map((/** @type {any} */ t, /** @type {number} */ i) => t.mode < 2 ? i : -1).filter((/** @type {number} */ i) => i >= 0).slice(0, 3); while (T.length < 3) { T.push(M.song.tracks.length); flush(E.addTrack(M.song, { name: 'NOTE', mode: 0 })); }
     flush([88, 74, 74].map((v, k) => O.set(['tracks', T[k], 'level'], v))); st = fresh(); wrote = {}; did.was = -1; U.room.track = T[0];
@@ -240,8 +240,8 @@ A.roomKinds.pitch = /** @type {any} */ ({
   },
   begin() { Object.assign(did, { went: [], rang: [], chords: [], told: 0, wrong: 0, moved: 0, since: 0, taken: false, lit: [] }); },
   keep() {
-    const was = JSON.stringify(st), w = Object.assign({}, wrote), len0 = len, ear = Object.assign({}, did);
-    return () => { st = JSON.parse(was); wrote = w; len = len0; Object.assign(did, ear, { moved: 0, since: 0 }); };
+    const was = A.roomCopy({ st, wrote, len }), back = A.roomKeep(did, ['moved', 'since']);
+    return () => { ({ st, wrote, len } = was); back(); };
   },
   loop() { go(); },
   met(/** @type {any} */ c) {

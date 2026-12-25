@@ -3,7 +3,7 @@
 //
 //   P.spec(m, o)          what a module of S88Racks.rackOf has to be drawn: {name, a, b, c}; o: {g, types, corded, dial}
 //   P.pack(spec)          where everything goes: {W, items, heads, slots}. Pure, and kept: it runs in node too
-//   P.html(spec, o)       that as markup; o: {at (its place in the row), sel, job, reading, jack, lamps, style}
+//   P.html(spec, o)       that as markup; o: {at (its place in the row), sel, job, reading, jack, lamps (its own), style}
 //   P.picture(rows, looks, wires)   the same packing in a few shapes, for the small pictures of a patch
 //   P.HIGH, STRIP, PANEL  a panel's height with its matrices, a matrix's, the panel's between them
 //
@@ -27,7 +27,7 @@ function spec(m, o) {
   const set = (o.g.matrix && o.g.matrix.set) || {}, side = s => m.jacks.filter(j => (o.g.matrix ? X().sidesOf(o.g, j.dir, j.node, j.port) : 'b').includes(s)).map(j => { const key = `${s}|${j.dir}|${j.node}|${j.port}`; return { name: j.name, out: j.dir === 'out', line: set[key] || 0, key }; });
   const c = m.knobs.map(knob => { const dial = o.dial(m, knob); return { name: knob.name, kind: dial.kind === 'choice' ? 'knob' : dial.kind, knob, dial, ends: dial.names ? null : [F().short(dial.min, dial.unit), F().short(dial.max, dial.unit)] }; });
   for (const j of m.jacks) if (o.corded && o.corded.has(j)) c.push({ name: j.name, kind: 'jack', jack: j });
-  return { name: m.name, m, a: side('a'), b: side('b'), c, keys: /^KEYBOARD/.test(m.name), staged: ((F().of(m) || {}).lamps || []).some(l => l[2] === 'stage') };
+  return { name: m.name, m, a: side('a'), b: side('b'), c, keys: /^KEYBOARD/.test(m.name), staged: ((F().of(m) || {}).lamps || []).some(l => l[1] === 'stage') };
 }
 
 // ======================================================================= the packing
@@ -117,15 +117,15 @@ function arrange(m, W, loose) {
 // ======================================================================= the drawing
 /** a switch's middle: level with the knobs of its row, and its name with theirs; beside a main knob it is a size larger */
 const level = p => (p.r ? PT.middle(p.r, p.h) : p.h / 2 - 4), size = p => (p.r > 21 ? Math.min(1.5, p.r / 18) : 1);
-/** o.reading(value, dial): a control's words; o.jack(jack, name): a corded jack; o.lamps(name): its lamps */
+/** o.reading(value, dial): a control's words; o.jack(jack, name): a corded jack */
 function control(m, p, o) {
-  const { c } = p, at = [p.x, p.y], w = p.w, h = p.h; let lamps = o.lamps ? o.lamps(c.name) : ''; if (lamps) lamps = `<span class="mx-lamps" style="left:${f(p.x + 1)}px;top:${f(p.y + 1)}px">${lamps}</span>`;
+  const { c } = p, at = [p.x, p.y], w = p.w, h = p.h;
   if (c.kind === 'keys') return PT.keys({ low: 48, octaves: 3, w, h, at, attr: 'data-mx-key', name: m.name });
-  if (c.kind === 'jack') return `<div class="mx-jack" style="left:${f(p.x)}px;top:${f(p.y)}px;width:${f(w)}px;height:${f(h)}px">${o.jack(c.jack, p.name)}</div>${lamps}`;
+  if (c.kind === 'jack') return `<div class="mx-jack" style="left:${f(p.x)}px;top:${f(p.y)}px;width:${f(w)}px;height:${f(h)}px">${o.jack(c.jack, p.name)}</div>`;
   const k = c.knob, d = c.dial, attrs = { 'data-rk-node': k.node, 'data-rk-param': k.param, 'data-rk-scale': d.scale == null ? 1 : d.scale }, name = m.name + ' ' + k.name, hue = F().hue(m.m, k.name);
-  if (c.kind === 'switch') { const on = k.value >= 0.5; return HW().renderToggleHtml({ part: true, on, label: p.name, name, tip: name + ': ' + (on ? 'on' : 'off'), cap: F().job(m.m), at, w, h, y: level(p), low: p.r ? PT.under(p.r, h) : h / 2 + 18.5, k: size(p), set: p.set, attrs }) + lamps; }
+  if (c.kind === 'switch') { const on = k.value >= 0.5; return HW().renderToggleHtml({ part: true, on, label: p.name, name, tip: name + ': ' + (on ? 'on' : 'off'), cap: F().job(m.m), at, w, h, y: level(p), low: p.r ? PT.under(p.r, h) : h / 2 + 18.5, k: size(p), set: p.set, attrs }); }
   const v = k.value * (d.scale == null ? 1 : d.scale), q = { part: true, cap: hue, label: p.bare ? '' : p.name, name, min: d.min, max: d.max, step: d.step, value: v, def: v, unit: d.unit, curve: d.curve, stepped: !!d.names, valueText: o.reading ? o.reading(v, d) : null, attrs, at, w, h, set: p.set, ends: c.ends };
-  return (p.kind === 'knob' ? HW().renderKnobHtml({ ...q, r: p.r }) : HW().renderSliderHtml({ ...q, bare: p.bare })) + lamps;
+  return (p.kind === 'knob' ? HW().renderKnobHtml({ ...q, r: p.r }) : HW().renderSliderHtml({ ...q, bare: p.bare }));
 }
 const ROOM = STRIP - (TOP + LINE * N + REST + 6.4) - 1.5; // (from the cap when it is off to the panel)
 /** all that is printed on the metal but the controls' own names */
@@ -146,8 +146,12 @@ function ink(m, q, o) {
 const slot = (m, s) => PT.slot({ side: s.side, dir: s.out ? 'out' : 'in', line: s.line, w: s.w, x: s.x - s.w / 2, y: s.side === 'a' ? 0 : HIGH - STRIP, cls: 'mx-slot', name: `${m.name} ${s.name} ${s.out ? 'output' : 'input'}, ${s.side === 'a' ? 'above' : 'below'}`, attrs: { 'data-mx': s.key, 'data-mx-line': s.line, 'data-mx-name': m.name + ' ' + s.name, 'data-x': f(s.x) } });
 function html(m, o) {
   const q = pack(m), at = o.at || 0, y = HIGH - STRIP - FOOT / 2, screws = q.W < 60 ? [[q.W / 2, y]] : [[8, y], [q.W - 8, y]];
-  const lit = m.staged && o.lamps ? q.heads.filter(h => h.middle).map(h => { const l = o.lamps('STAGE ' + h.text); return l && `<span class="mx-lamps" style="left:${f(h.x + 4)}px;top:${f(h.y - 7)}px">${l}</span>`; }).join('') : '';
-  return `<section class="mx-mod pt-plate${o.sel ? ' is-sel' : ''}" data-rk-module="${esc(m.name)}" style="width:${q.W}px;--job:${F().job(m.m)};${PT.plate(o.plate, at)}${o.style || ''}"><b class="mx-bar"></b>${ink(m, q, o)}${q.slots.map(s => slot(m, s)).join('')}<div class="mx-panel">${q.items.map(p => control(m, p, o)).join('')}${lit}</div>`
+  // (a stage's lamp is before its number; the others are in a row along the foot, between the screws, where every module has room)
+  const all = o.lamps || [], over = q.heads.filter(h => h.middle), stages = all.filter(l => l.kind === 'stage'), foot = all.filter(l => l.kind !== 'stage'), step = Math.min(14, (q.W - 28) / Math.max(1, foot.length)), narrow = q.W < 60;
+  const put = stages.flatMap(l => { const h = over.find(x => x.text === String(l.stage)); return h ? [{ lamp: l, x: h.x - 11.5, y: STRIP + h.y - 2 }] : []; });
+  foot.forEach((lamp, i) => put.push({ lamp, x: narrow ? q.W / 2 + (i % 2 ? -14 : 14) : q.W / 2 + step * (i - (foot.length - 1) / 2), y }));
+  const lit = root.S88LampPlaces.html(put);
+  return `<section class="mx-mod pt-plate${o.sel ? ' is-sel' : ''}" data-rk-module="${esc(m.name)}" style="width:${q.W}px;--job:${F().job(m.m)};${PT.plate(o.plate, at)}${o.style || ''}"><b class="mx-bar"></b>${ink(m, q, o)}${q.slots.map(s => slot(m, s)).join('')}<div class="mx-panel">${q.items.map(p => control(m, p, o)).join('')}</div>${lit}`
     + `<button type="button" class="mx-title" data-rk-title="${esc(m.name)}" aria-label="${esc(m.name)}" title="${esc(m.name)}. Click to pick it; drag it to another place."></button>${screws.map(([x, sy], i) => PT.screw(x, sy, at + i)).join('')}</section>`;
 }
 

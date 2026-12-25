@@ -14,7 +14,7 @@
 // A cabinet is three panels' width across; NARROW, for a phone, is one: the nine then stand under one another.
 (function (root) {
 'use strict';
-const PT = () => root.S88Parts, HW = () => root.S88HwControls, T = () => root.S88Type, F = () => root.S88RackFaces, RF = () => root.S88RackDress;
+const PT = () => root.S88Parts, HW = () => root.S88HwControls, T = () => root.S88Type, F = () => root.S88RackFaces, RF = () => root.S88RackDress, LP = () => root.S88RackLamps;
 const f = v => String(Math.round(v * 100) / 100), esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const H = 372, THIRD = 420, FACE = 'lean', NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], note = n => NOTES[n % 12] + (Math.floor(n / 12) - 1);
 if (PT() && root.document) { PT().add('hundred-stage', 'hundred-stage'); PT().add('hundred-touch', 'hundred-touch', 5); }
@@ -29,7 +29,7 @@ const PANELS = {
     jacks: [['TEMPO CV', 46, 264], ['RESET', 110, 264], ['PULSES', 32, 334], ['ODD', 78, 334], ['EVEN', 124, 334]] },
   '165': { title: 'RANDOM', w: 122, boxes: [[8, 30, 106, 196], [8, 232, 106, 60, 'IN'], [8, 298, 106, 66, 'OUT']],
     knobs: [['DRIFT', 61, 76, 19, 'chance', { nums: 1 }], ['RANGE', 61, 172, 19, 'chance', { nums: 1 }]],
-    jacks: [['PULSE IN', 61, 264], ['DRIFT', 26, 334], ['RANDOM', 61, 334], ['NOISE', 96, 334]] },
+    jacks: [['PULSE IN', 61, 264], ['DRIFT', 26, 334], ['RANDOM', 61, 334], ['NOISE', 96, 334]], lamps: [['VOLTAGE', 43.5, 354.5]] },
   '180': { title: 'ENVELOPE', w: 142, boxes: [[8, 30, 126, 196], [8, 232, 126, 60, 'IN'], [8, 298, 126, 66, 'OUT']],
     knobs: [['ATTACK', 42, 82, 19, 'time'], ['DECAY', 100, 82, 19, 'time'], ['MODE', 71, 176, 15, 'time', { nums: 1 }]],
     jacks: [['PULSE IN', 71, 264], ['ENV', 42, 334], ['INVERT', 100, 334]] },
@@ -89,10 +89,11 @@ function knob(m, c, o) {
   return HW().renderKnobHtml({ part: true, model: r > 21 ? 'bell' : 'dome', cap: colour, r, w, h, at: [x - w / 2, y - mid], bare: q.bare, label: q.bare ? '' : q.label || p.name, name: m.name + ' ' + p.name, min: d.min, max: d.max, step: d.step, value: v, def: v, unit: d.unit, curve: d.curve, stepped: !!d.names, bipolar: d.min < 0 && d.max > 0,
     valueText: o.reading(v, d), attrs: { 'data-rk-node': k.node, 'data-rk-param': k.param, 'data-rk-scale': d.scale }, nums: q.nums ? scaleOf(d, q.big) : null, set: [5.6, 0.18, 0.95], line: colour === INK.time ? o.look.ink : '' });
 }
-const lampAt = (html, x, y, cls = '') => (html ? `<div class="hp-lamp${cls}" style="left:${f(x)}px;top:${f(y)}px">${html}</div>` : '');
 const html = (m, L, o) => T().use(FACE, () => panel(m, L, o));
 function panel(m, L, o) {
   const s = L.items, look = o.look, W = L.w, tall = L.h, fine = [], ink = [], out = [], parts = [], RED = '#c7261b', no = number(m); let html = '';
+  // (a lamp stands under the jack it is of; a plunger's is its own cap)
+  const all = o.lamps || [], caps = new Set(), cap = name => { const l = all.find(q => q.of === name); if (l) caps.add(l); return l ? LP().html([l]) : ''; };
   // ---- the thin boxes, their titles let into the line
   for (const [x, y, w, h, t] of s.boxes || []) {
     if (!t) { fine.push(`M${f(x)},${f(y)}h${f(w)}v${f(h)}h${f(-w)}z`); continue; }
@@ -112,11 +113,10 @@ function panel(m, L, o) {
   }
   for (const [t, x, y] of s.heads || []) ink.push(word(t, x, y, 7));
   for (const [x, y] of s.times || []) ink.push(`<path d="M${x - 2.4},${y + 7.6}l4.8,4.8m0,-4.8l-4.8,4.8"/><path d="M${x + 39.6},${y + 10}h5m-2,-2l2,2l-2,2"/>`);
-  for (const [of, x, y] of s.lamps || []) html += lampAt(o.lamps(of), x, y);
   // ---- the clock: START, whose cap lights with the pulse
-  if (s.start) { const [x, y] = s.start; html += plunger(x, y, 'START', RED, `data-rk-act="run" aria-pressed="${o.running ? 'true' : 'false'}" title="Start: holds the first plate down, and the clock runs. Press it again to stop"`, o.lamps('PULSES')); ink.push(word('START', x, y + 26)); }
+  if (s.start) { const [x, y] = s.start; html += plunger(x, y, 'START', RED, `data-rk-act="run" aria-pressed="${o.running ? 'true' : 'false'}" title="Start: holds the first plate down, and the clock runs. Press it again to stop"`, cap('PULSES')); ink.push(word('START', x, y + 26)); }
   // ---- the stages: a plunger each, lit while it plays, and its number
-  (s.stages || []).forEach(([x, y], i) => { html += plunger(x, y, 'Stage ' + (i + 1), RED, `data-rk-stage="${i + 1}" title="Stage ${i + 1}: held down, the sequencer stays on it"`, o.lamps('STAGE ' + (i + 1))); ink.push(word(String(i + 1), x, y + 24, 5)); });
+  (s.stages || []).forEach(([x, y], i) => { html += plunger(x, y, 'Stage ' + (i + 1), RED, `data-rk-stage="${i + 1}" title="Stage ${i + 1}: held down, the sequencer stays on it"`, cap('STAGE ' + (i + 1))); ink.push(word(String(i + 1), x, y + 24, 5)); });
   for (const [t, x, y] of s.rows || []) ink.push(word(t, x, y - 16, 8.4));
   if (s.foot) ink.push(word(s.foot[0], s.foot[1], s.foot[2] - 1, 4.5), word('GATES', s.foot[1], s.foot[2] + 8, 4.5));
   // ---- the plates
@@ -126,6 +126,8 @@ function panel(m, L, o) {
   }
   // ---- the rack's output, in the mixer's corner
   if (s.desk && o.out) s.desk.forEach(([x, y], i) => { const j = o.out.jacks.filter(q => q.dir === 'in')[i]; if (!j) return; html += `<div class="hp-jack" style="left:${x - 15}px;top:${y - 15}px">${o.outJack(o.out, j)}</div>`; ink.push(word('LR'[i], x, y - 15.6, 5.2)); });
+  const own = new Map((s.lamps || []).map(([n, x, y]) => [n, [x, y]])), under = l => own.get(l.of) || (([, x, y]) => [x, y + 20.5])((s.jacks || []).find(q => l.by && q[0] === l.by.name) || ['', W - 28, 0]);
+  html += root.S88LampPlaces.html(all.filter(l => !caps.has(l)).map(lamp => { const [x, y] = under(lamp); return { lamp, x, y }; }));
   const finish = look.metal || 'satin', at = o.at || 0, night = RF().dark(look.plate);
   const screws = [[8.5, 17], [W - 8.5, 17]].map(([x, y], i) => PT().screw(x, y, at * 3 + i * 5, 0.62)).join('');
   return `<section class="rk-mod is-hundred ${PT().metal(finish)}${night ? ' is-dark' : ''}${o.sel ? ' is-sel' : ''}" data-rk-module="${esc(m.name)}" data-face="${FACE}" aria-label="${esc(m.name)}" style="width:${W}px;height:${tall}px;${PT().plate(look.plate, at, finish)}--ink:${look.ink};--pt-pen:${T().pen(FACE)}px;--paper:${look.plate};">${screws}`

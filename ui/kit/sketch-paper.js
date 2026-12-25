@@ -887,16 +887,10 @@ function compilePage(spec, state) {
   if (spec.keys) {
     const kb = spec.keys;
     const low = kb.low || 48, high = kb.high || 72;
-    const isBlack = m => [1, 3, 6, 8, 10].includes(m % 12);
-    const whites = [], blacks = [];
-    let wi = 0;
-    for (let m = low; m <= high; m++) {
-      if (!isBlack(m)) whites.push({ m, i: wi++ });
-      else blacks.push({ m, after: wi - 1 });
-    }
-    const kw = kb.w / whites.length;
-    const wEls = whites.map(w => `<rect class="sb-key-w" data-sb-midi="${w.m}" x="${f1(kb.x + w.i * kw)}" y="${kb.y}" width="${f1(kw)}" height="${kb.h}"/>`).join('');
-    const bEls = blacks.map(b => `<rect class="sb-key-b" data-sb-midi="${b.m}" x="${f1(kb.x + (b.after + 1) * kw - kw * 0.31)}" y="${kb.y}" width="${f1(kw * 0.62)}" height="${f1(kb.h * 0.62)}"/>`).join('');
+    const KB = root.S88Keybed, { keys } = KB.lay(low, high);
+    const one = (k, cls, h) => `<rect class="${cls}" data-sb-midi="${k.n}" x="${f1(kb.x + k.x * kb.w)}" y="${kb.y}" width="${f1(k.w * kb.w)}" height="${f1(h)}"/>`;
+    const wEls = keys.filter(k => !k.black).map(k => one(k, 'sb-key-w', kb.h)).join('');
+    const bEls = keys.filter(k => k.black).map(k => one(k, 'sb-key-b', kb.h * KB.LONG)).join('');
     parts.push(`<g class="sb-keys">${wEls}${bEls}${crookedBoxPaths([[kb.x, kb.y], [kb.x + kb.w, kb.y], [kb.x + kb.w, kb.y + kb.h], [kb.x, kb.y + kb.h]], 1800, 'sb-chassis', 'sb-chassis-ghost', 'sb-chassis-fill')}</g>`);
   }
 

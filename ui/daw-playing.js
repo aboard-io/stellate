@@ -12,14 +12,14 @@
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
 const M = window.S88, A = window.S88App, C = window.S88C, O = window.S88Ops, P = window.S88Plain, { h, icon } = P, knob = window.S88Controls.control, S = () => M.song;
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), LETTERS = 'awsedftgyhujkolp', DRUMS = 'qwertyuiasdfghjk', BLACK = [1, 3, 6, 8, 10], NAMES = ['C', 'C sharp', 'D', 'D sharp', 'E', 'F', 'F sharp', 'G', 'G sharp', 'A', 'A sharp', 'B'];
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), LETTERS = 'awsedftgyhujkolp', DRUMS = 'qwertyuiasdfghjk', NAMES = ['C', 'C sharp', 'D', 'D sharp', 'E', 'F', 'F sharp', 'G', 'G sharp', 'A', 'A sharp', 'B'];
 const K = { type: false, touch: 100, oct: {}, src: 'sound', bars: 1 }, held = new Map(); // (held: what holds it, a letter or a finger: { t, n })
 let G = null; // (the page's helpers, as last given)
 
 document.head.append(h('style', null, `
 .py-keys { position: relative; display: flex; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 8px; overflow: hidden; background: #2a2d31; padding: 3px 3px 0 }
 .pl .py-w { flex: 1; min-width: 0; margin: 0 1px; border-radius: 0 0 7px 7px; background: linear-gradient(#e9ecec, #fff 22%); box-shadow: 0 -5px 0 #dfe3e3 inset; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; padding: 0 0 12px; font-size: 12px; font-weight: 600; color: var(--pl-soft) } .pl .py-w b, .pl .py-b b { font-size: 13px; font-weight: 700; color: var(--pl-ink) }
-.pl .py-b { position: absolute; top: 3px; height: 61%; border-radius: 0 0 6px 6px; background: linear-gradient(#17191c, #43484d 88%, #2a2d31); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 0 8px } .pl .py-b b { color: #fff }
+.pl .py-b { position: absolute; top: 3px; height: calc((100% - 3px) * 0.64); border-radius: 0 0 6px 6px; background: linear-gradient(#17191c, #43484d 88%, #2a2d31); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 0 8px } .pl .py-b b { color: #fff }
 .pl .py-keys .on, .pl .py-pads .on { background: var(--c); color: #fff; box-shadow: var(--pl-sunk) } .pl .py-keys .on b, .pl .py-pads .on b { color: #fff }
 .py-pads { display: grid; grid-auto-rows: 1fr; gap: 7px; touch-action: none; user-select: none; -webkit-user-select: none } .pl .py-pads button { min-width: 0; border-radius: 10px; background: linear-gradient(#fff, #e6e9e9); box-shadow: var(--pl-lift); font-size: 13px; font-weight: 600; padding: 4px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px } .py-pads span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .py-pads small { font-size: 12px; font-weight: 700; color: var(--pl-soft) } .py-pads .on small { color: #fff }
 .py-oct { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; white-space: nowrap; margin-right: 6px } .py-rec { gap: 10px !important } .pl .py-rec .lamp { min-height: 32px } .pl .py-rec .pl-b, .pl .py-side .pl-b { padding: 0 8px !important; width: 100% } .py-rec .dot, .py-dot { flex: none; width: 13px; height: 13px; border-radius: 50%; background: #d3270f } .pl .py-rec .go[aria-pressed=true] { background: #d3270f; color: #fff } .py-rec .go[aria-pressed=true] .dot { background: #fff; border-radius: 3px }
@@ -59,10 +59,12 @@ function playable(box, t) {
 }
 const isOn = n => [...held.values()].some(q => q.n === n) ? ' on' : '';
 function piano(t, W, c) {
-  const from = base(t), whites = clamp(Math.floor(W / 38), 8, 22), box = h('div', { class: 'py-keys', role: 'group', 'aria-label': msg('playing-keys'), style: { '--c': c } }); let w = 0; const black = [];
-  for (let n = from; w < whites && n < 128; ++n) { const k = n % 12, letter = K.type && n - from < LETTERS.length ? LETTERS[n - from].toUpperCase() : '', a = { type: 'button', 'data-pn': n, tabindex: n === from ? 0 : -1, 'aria-label': NAMES[k] + ' ' + (Math.floor(n / 12) - 1) };
-    if (BLACK.includes(k)) black.push(h('button', { ...a, class: 'py-b' + isOn(n), style: { left: `calc(3px + (100% - 6px) * ${(w - 0.31) / whites})`, width: `calc((100% - 6px) * ${0.62 / whites})` } }, letter && h('b', null, letter)));
-    else { box.append(h('button', { ...a, class: 'py-w' + isOn(n) }, letter && h('b', null, letter), k ? '' : h('span', null, window.S88MusicLabels.noteName(n, true)))); ++w; } }
+  const from = base(t), whites = clamp(Math.floor(W / 38), 8, 22), box = h('div', { class: 'py-keys', role: 'group', 'aria-label': msg('playing-keys'), style: { '--c': c } }), black = [];
+  let top = from; for (let k = 0; top < 127 && (k += window.S88Keybed.black(top) ? 0 : 1) < whites; ++top); // (the last white key there is room for)
+  const { keys } = window.S88Keybed.lay(from, top);
+  for (const { n, black: dark, x, w: wide } of keys) { const k = n % 12, letter = K.type && n - from < LETTERS.length ? LETTERS[n - from].toUpperCase() : '', a = { type: 'button', 'data-pn': n, tabindex: n === from ? 0 : -1, 'aria-label': NAMES[k] + ' ' + (Math.floor(n / 12) - 1) };
+    if (dark) black.push(h('button', { ...a, class: 'py-b' + isOn(n), style: { left: `calc(3px + (100% - 6px) * ${x})`, width: `calc((100% - 6px) * ${wide})` } }, letter && h('b', null, letter)));
+    else { box.append(h('button', { ...a, class: 'py-w' + isOn(n) }, letter && h('b', null, letter), k ? '' : h('span', null, window.S88MusicLabels.noteName(n, true)))); } }
   box.append(...black); box.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!d) return; const q = box.querySelector(`[data-pn="${+(e.target.dataset.pn || 0) + d}"]`); if (q) { e.preventDefault(); e.stopPropagation(); q.focus(); } }); return playable(box, t);
 }
 const pads = (t, W, c) => { const names = G.padsOf(S().tracks[t]).slice(0, 16), cols = W > 500 && names.length > 8 ? 8 : 4; return playable(h('div', { class: 'py-pads', role: 'group', 'aria-label': msg('playing-drums'), style: { '--c': c, 'grid-template-columns': `repeat(${cols}, minmax(0, 1fr))` } }, names.map((x, i) => h('button', { type: 'button', 'data-pn': i, class: isOn(i).trim() }, h('span', null, x), K.type && h('small', null, DRUMS[i].toUpperCase())))), t); };

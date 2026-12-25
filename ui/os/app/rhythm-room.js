@@ -29,7 +29,7 @@ const msStep = () => 15000 / (M.song.bpm || 120); // (a sixteenth: the song's ow
 /** a cycle of the shelf put in the lesson's song, heard from its first beat @param {string} id */
 function use(id) {
   const r = W.get(id); if (!r) throw new Error('The shelf has no ' + id);
-  const on = going(); if (on) C.exec('transport.stop');
+  const on = going(); if (on) A.roomExec('transport.stop');
   st.id = id; st.away = {}; st.turn = 0; U.track = st.t;
   const got = A.worldRhythmOps(M.song, r); if (!got) return; write(got.ops, r.name, false); st.t = got.t; U.room.track = got.t;
   const lib = L.presets.kits || [], pad = (/** @type {string} */ kit, /** @type {string} */ name, /** @type {number} */ by) => { const k = window.S88Library.named(lib, kit), p = k && (k.kit || []).find((/** @type {any} */ x) => String(x.name).toUpperCase() === name); return M.patch(Object.assign({ note: 60 }, A.clone(p || {}), { name: 'YOU', note: Math.max(0, Math.min(127, ((p && p.note) || 60) + by)) })); };
@@ -144,7 +144,7 @@ function scoreOf(c) {
 A.roomKinds.rhythm = /** @type {any} */ ({
   replay: true, // (each step can be set up by itself: a lesson left half way is taken up where it was)
   async open(/** @type {any} */ room) {
-    if (A.playing()) C.exec('transport.stop'); await Promise.all([A.worldReady(), L.presetsReady('kits')]);
+    if (A.playing()) A.roomExec('transport.stop'); await Promise.all([A.worldReady(), L.presetsReady('kits')]);
     A.setSong(JSON.stringify(A.INIT.song()), null, { label: room.title }); st.t = 0; st.was = -1; st.id = ''; st.kept = false; st.lag = 0; const first = (room.lesson.find((/** @type {any} */ s) => s.set && s.set.use) || { set: { use: room.cycle } }).set; use(first.use); U.room.track = st.t;
   },
   step() {
@@ -155,8 +155,8 @@ A.roomKinds.rhythm = /** @type {any} */ ({
   },
   begin() { st.run = []; st.taps = []; st.raw = []; st.kept = false; },
   keep() {
-    const was = JSON.parse(JSON.stringify({ id: st.id, t: st.t, away: st.away, first: st.first, turn: st.turn }));
-    return () => { Object.assign(st, was); U.room.track = st.t; };
+    const back = A.roomKeep(st);
+    return () => { back(); U.room.track = st.t; };
   },
   loop() { go(); },
   met(/** @type {any} */ c) { if (c.cycle) return st.id === c.cycle; if (c.turned != null) return st.turn === c.turned; if (c.kept) return st.kept; const s = scoreOf(c); return s ? s.ok : undefined; },

@@ -9,6 +9,7 @@ let scale = {
   region: "West Asia",
   who: "Singers, and players of tar, setar, santur, kamancheh and ney",
   steps: [0, 150, 400, 500, 700, 850, 1100],
+  keys: [0, 1, 4, 5, 7, 8, 11],
   names: ["C", "D koron", "E", "F", "G", "A koron", "B"],
   king: 1,
   rests: [1, 3],

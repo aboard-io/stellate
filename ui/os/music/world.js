@@ -116,8 +116,10 @@ W.line = (r, row) => { const st = r.step || 1; return W.hits(r).filter(h => W.ro
 
 // ======================================================================= scales and tunings
 const TWELVE = Array.from({ length: 12 }, (_, i) => i * 100);
-// the key each step sits on: the nearest above or below, each key once (a half-flat stands on the natural it lowers)
-W.keys = x => { const used = new Set(), n = (x.steps || []).length; return (x.steps || []).map((c, i) => { let k = Math.floor(c / 100 + 0.5); while (used.has(k) && k < 12) ++k; k = Math.min(k, 12 - (n - i)); while (used.has(k)) --k; used.add(k); return k; }); };
+// the key each step sits on: the nearest above or below, each key once (a half-flat stands on the natural it lowers).
+// A record may say its own `keys`: the dastgahs do, whose korons the machine's SHUR, HOMAYUN and CHAHARGAH have on the
+// flat, so that a tune written in either is at home in the other
+W.keys = x => { if (x.keys) return x.keys.slice(); const used = new Set(), n = (x.steps || []).length; return (x.steps || []).map((c, i) => { let k = Math.floor(c / 100 + 0.5); while (used.has(k) && k < 12) ++k; k = Math.min(k, 12 - (n - i)); while (used.has(k)) --k; used.add(k); return k; }); };
 W.fits = x => (x.steps || []).length <= 12 && Math.abs((x.period || 1200) - 1200) < 1;
 // the scale as a tuning of the twelve keys, set on the song's key: its own keys at their exact cents, the rest as they were
 W.tuning = x => {
@@ -129,8 +131,9 @@ W.tuning = x => {
   if (at.every((c, i) => Math.abs(c - i * 100) < 0.5)) return null;
   return { name, scale: at.slice(1).concat(1200), keyed: 1 };
 };
-// the engine's own scale that shares most keys with this one: what its snapping and its chords go by
-W.nearest = (x, scales) => { const mine = new Set(W.keys(x)); let best = 'CHROMATIC', bestD = 99; for (const [name, l] of Object.entries(scales)) { if (l.length > 11) continue; const d = l.filter(k => !mine.has(k)).length + [...mine].filter(k => !l.includes(k)).length; if (d < bestD) { best = name; bestD = d; } } return best; };
+// the engine's own scale that shares most keys with this one: what its snapping and its chords go by. Where two have the same
+// keys (SHUR and PHRYGIAN), the one of its name
+W.nearest = (x, scales) => { const mine = new Set(W.keys(x)), name = String(x.name).toUpperCase(); if (Object.hasOwn(scales, name) && scales[name].join() === [...mine].join()) return name; let best = 'CHROMATIC', bestD = 99; for (const [name, l] of Object.entries(scales)) { if (l.length > 11) continue; const d = l.filter(k => !mine.has(k)).length + [...mine].filter(k => !l.includes(k)).length; if (d < bestD) { best = name; bestD = d; } } return best; };
 // a degree (1 the first note, 8 of a seven-note scale the first an octave up, 0 the last one below) as semitones from the key
 W.degree = (x, d) => { const keys = W.fits(x) ? W.keys(x) : (x.steps || []).map((_, i) => i), n = keys.length, k = d - 1, o = Math.floor(k / n); return keys[((k % n) + n) % n] + o * (W.fits(x) ? 12 : n); };
 W.degreeOf = (x, semis) => { const k = ((semis % 12) + 12) % 12, i = W.keys(x).indexOf(k); return i + 1; };

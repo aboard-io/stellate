@@ -801,3 +801,18 @@ scope-left = L
 scope-middle = M
 # The right side, one letter in a small picture.
 scope-right = R
+
+## Orrery's glass (ui/kit/classics/orrery.js)
+orrery-glass = The movers, and what they move
+orrery-seconds = { $n } s
+orrery-milliseconds = { $n } ms
+orrery-hertz = { $n } Hz
+orrery-depth = depth { $n }%
+orrery-up = up { $n }%
+# What a planet does under the arrow keys. $name is LFO 1, ENV 2 and so on.
+orrery-speed-and-depth = { $name }: up and down for its speed, left and right for its depth
+orrery-length-and-depth = { $name }: up and down for its length, left and right for its depth
+orrery-length = { $name }: its length
+orrery-wheel = { $name }: how far it is up
+# A bead on a thread. $from is LFO 1, $to is cutoff.
+orrery-moves = { $from } moves { $to }
