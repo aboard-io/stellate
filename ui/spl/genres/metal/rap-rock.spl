@@ -55,7 +55,7 @@ let reading = {
   ],
   tempo: [88, 118],
   meter: ["4/4"],
-  scale: ["blues", "penta minor", "minor"],
+  scale: ["blues", "penta minor", "minor", [0, 2, 3, 5, 7, 8, 9, 10]],
   steps: {snare: [4, 12]},
   chords: "few",
   has: ["fuzz guitar", "12-bit", "singer", "bass", "the crew"],
