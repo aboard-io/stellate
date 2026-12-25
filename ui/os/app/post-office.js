@@ -15,10 +15,11 @@ const DOES_TIPS = /** @type {Record<string, string>} */ ({
   LOST: 'The letter behind the wall is found and goes out on the next beat',
 });
 
-/** where the song's post office is: {t, slot}, on track t, or on the first track that has one @param {Song} s @param {number} [t] */
+const off = (/** @type {Insert} */ x) => x.on === 0;
+/** where the song's post office is: {t, slot}, on track t, or on the first track that has one. Of two on a track, the first that is on (the engine's status is that one's) @param {Song} s @param {number} [t] */
 const office = (s, t) => {
   for (let k = t ?? 0; k < (t == null ? s.tracks.length : t + 1); ++k) {
-    const slot = s.tracks[k] ? A.inserts(s.tracks[k]).findIndex((/** @type {Insert} */ x) => x && x.type === NAME) : -1;
+    const slot = s.tracks[k] ? A.inserts(s.tracks[k]).reduce((/** @type {number} */ found, /** @type {Insert} */ x, /** @type {number} */ i, /** @type {Insert[]} */ l) => (x && x.type === NAME && (found < 0 || (off(l[found]) && !off(x))) ? i : found), -1) : -1;
     if (slot >= 0) return { t: k, slot };
   }
   return null;
@@ -87,7 +88,7 @@ C.defs('mix', [
       const at = /** @type {{ t: number, slot: number }} */ (which(c.s, a.t)), to = a.track == null || a.track < 0 ? 0 : a.track + 1;
       return A.insOps(c.s, { t: at.t }, (/** @type {Insert[]} */ l) => {
         const p = (l[at.slot].p || []).slice(), def = M.insert({ type: NAME }).p;
-        while (p.length < 7) p.push(def[p.length]);
+        while (p.length < def.length) p.push(def[p.length]);
         p[6] = to;
         l[at.slot] = { ...l[at.slot], p };
         return l;

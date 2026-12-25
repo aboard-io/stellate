@@ -625,6 +625,7 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
         float* xr = R + i0;
         FxCtx cc = c;
         cc.pos16 = c.pos16 + c.inc16 * i0;
+        cc.struckFrom = c.struckFrom + i0;
         const int left = c.next ? c.next->n : 0;
         libs[i]->process(s.p, xl, xr, tw[0], tw[1], m, cc);
         if (c.next) for (int q = left; q < c.next->n; ++q) c.next->at[q].in += i0; // (a POST OFFICE's note for next door, from the block's start)

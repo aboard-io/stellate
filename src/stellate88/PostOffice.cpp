@@ -9,13 +9,18 @@ namespace s88 {
 using namespace post;
 
 namespace {
-constexpr double TAPE = 24, KEEP = 1.5, EPS = 1e-6; // seconds of tape; of the lost letter; a sixteenth's rounding
+constexpr double TAPE = 26, KEEP = 1.5, EPS = 1e-6; // seconds of tape; of the lost letter; a sixteenth's rounding
 constexpr float FLOOR = 0.0025f;                    // under this nothing is being posted
 constexpr float ROW_PAN[ROWS] = { -0.75f, -0.28f, 0.28f, 0.75f };
 constexpr int MOST_TIMES = 10;
 inline float u01(float p) { return clampf(p, 0, 100) / 100; }
-inline int16_t to16(float v) { return int16_t(std::lround(std::clamp(v, -1.99f, 1.99f) * 16383.f)); }
+// MISTAKES, for one of the six: 0 with its switch off
+inline float may(const float* p, int id) { return p[SWITCHES + id] >= 0.5f ? u01(p[5]) : 0.f; }
+inline int16_t to16(float v) { v = std::clamp(v, -1.99f, 1.99f) * 16383.f; return int16_t(v < 0 ? v - 0.5f : v + 0.5f); }
 inline float from16(int16_t v) { return float(v) / 16383.f; }
+// a stamp's grit, and its thud: a curve that levels off at 1, a sine of a turn (0..1). Both cheap, for 24 letters at once
+inline float level1(float x) { x = std::clamp(x, -3.f, 3.f); return x * (27 + x * x) / (27 + 9 * x * x); }
+inline float wave(float ph) { const float x = 2 * ph - 1, y = -4 * x * (1 - std::fabs(x)); return y * (0.775f + 0.225f * std::fabs(y)); }
 inline double dbOf(double v) { return 20 * s88m::log10(std::max(1e-9, v)); }
 inline float coef(double secs, double sr) { return float(1 - s88m::exp(-1 / (secs * sr))); }
 } // namespace
@@ -31,7 +36,7 @@ int post::mistakeIndex(const char* name) {
 double post::holeSteps(float round) { return double(1 << std::clamp(int(std::lround(round)), 0, 3)); }
 int post::holesFor(double w, float sorting) {
     const int by = w < 0.25 ? 2 : w < 0.45 ? 3 : w < 0.7 ? 4 : 6;
-    return int(std::lround(4 + double(by - 4) * double(u01(sorting))));
+    return int(std::lround(2 + double(by - 2) * double(u01(sorting))));
 }
 
 void PostOffice::prepare(double rate) {
@@ -40,14 +45,15 @@ void PostOffice::prepare(double rate) {
     tape.assign(size_t(size), 0);
     keep.assign(size_t(KEEP * sr), 0);
     kF = coef(0.0015, sr); kR = coef(0.05, sr); kS = coef(0.04, sr); kSr = coef(0.16, sr); kL = coef(0.006, sr);
+    kT = coef(0.012, sr); kH = float(s88m::pow(0.9, 48000 / sr)); gH = float(sr / 48000); // (what is new in the sound, alike at any rate)
     reset();
 }
 
 void PostOffice::reset() {
-    std::fill(tape.begin(), tape.end(), int16_t(0));
+    // (the tape is not wiped: no letter starts before `written`)
     for (Letter& l : letters) l = Letter {};
     for (Delivery& d : out) d = Delivery {};
-    written = 0; number = 0; fresh = true; next = 1e18; expect = 0;
+    written = 0; number = 0; fresh = true; busy = false; next = 1e18; expect = 0;
     fast = slow = hiFast = hiSlow = was = open = 0;
     since = 1 << 28; weighing = weighIn = quietFor = heard = today = 0;
     last = Letter {};
@@ -86,7 +92,7 @@ PostOffice::Letter* PostOffice::newest() {
     return best;
 }
 PostOffice::Delivery* PostOffice::hands() {
-    for (Delivery& d : out) if (!d.on) return &d;
+    for (Delivery& d : out) if (!d.on) { busy = true; return &d; }
     return nullptr;
 }
 void PostOffice::soonest() {
@@ -101,10 +107,11 @@ double PostOffice::holeDue(int col, double t) const {
 void PostOffice::start(int id, double t, double length) {
     const bool his = id == NEXTDOOR || id == CLOSING;
     (his ? len : frith) = { id, t, length };
-    (his ? lenFree : frithFree) = t + length + (id == NEXTDOOR ? 20 : 6); // (a breath between two; and it is not funny every bar)
+    (his ? lenFree : frithFree) = t + length + (id == NEXTDOOR ? 48 : 6); // (a breath between two; and it is not funny every bar)
 }
 // MISTAKES of the causes: at 50 every second one. Whoever it falls to must have finished the last
-bool PostOffice::allow(int id, bool his, float mistakes, double t) {
+bool PostOffice::allow(int id, bool his, const float* p, double t) {
+    const float mistakes = may(p, id);
     if (mistakes <= 0 || t < (his ? lenFree : frithFree)) return false;
     credit[id] += mistakes;
     if (credit[id] < 0.999f) return false;
@@ -124,7 +131,7 @@ void PostOffice::ends(int64_t at) {
     if (last.id != 0 && last.to == 0) last.to = std::max(last.from + 1, at);
 }
 
-void PostOffice::begin(double t, const FxCtx& c) {
+void PostOffice::begin(double t, const FxCtx& c, int i) {
     if (weighing != 0) return;
     const int64_t pre = int64_t(0.005 * sr);
     ends(written - pre); // (the one before)
@@ -135,8 +142,10 @@ void PostOffice::begin(double t, const FxCtx& c) {
     l->posted = std::floor(t - double(pre) / sps + 0.5); // (the postmark: to the nearest sixteenth)
     l->began = l->posted;
     l->due = 1e18;
-    l->note = bellNote ? -1 : c.note;
-    l->byPost = c.byPost && !bellNote;
+    l->bell = bellNote;
+    if (bellNote) l->note = -1;
+    else if (c.struck) { const auto& q = c.struck->newest(c.struckFrom + i); l->note = q.note; l->byPost = q.byPost; }
+    else l->note = c.note;
     weighing = l->id;
     weighIn = int(0.035 * sr);
     open = 0;
@@ -168,12 +177,11 @@ void PostOffice::weigh(const float* p, double t) {
     ++heard; ++today;
     last = *l;
     lastId = l->id; lastAt = t; lastWeight = l->weight;
-    const float wrong = u01(p[5]);
     if (forced >= 0) { l->row = forced / COLS; l->due = holeDue(forced % COLS, t); forced = -1; }
     else l->due = l->posted + hole * holesFor(double(l->weight), p[1]);
     if (l->due < t + 0.1) l->due = std::ceil(t + 0.1);
-    // ---- LOST: a good heavy one, once there have been a few
-    if (pend == LOST || (lostState == 0 && heard > 4 && l->weight >= 0.5f && wrong > 0 && t - foundAt > 32)) {
+    // ---- LOST: a good heavy one, once there have been a few (never the bell: somebody rang it to hear it come back)
+    if (pend == LOST || (lostState == 0 && !l->bell && heard > 4 && l->weight >= 0.5f && may(p, LOST) > 0 && t - foundAt > 32)) {
         if (pend == LOST) pend = NONE;
         lostState = 1; lostAt = l->posted; lostBar = int(std::floor(l->posted / 16)) + 1;
         lostFrom = l->from; kept = 0; keptMost = int64_t(keep.size()); lostGain = 1; lostDue = 1e18;
@@ -184,7 +192,7 @@ void PostOffice::weigh(const float* p, double t) {
     bool taken = false;
     for (const Letter& o : letters) if (o.id != 0 && o.id != l->id && o.row == l->row && !o.back && std::fabs(o.due - l->due) < 0.5) taken = true;
     if (pend == RETURN) { pend = NONE; turn(*l, t); start(RETURN, t, 6); }
-    else if (taken && l->due - t > 1.5 && allow(RETURN, false, wrong, t)) { turn(*l, t); start(RETURN, t, 6); }
+    else if (taken && !l->bell && l->due - t > 1.5 && allow(RETURN, false, p, t)) { turn(*l, t); start(RETURN, t, 6); }
     if (pend == SAW) { pend = NONE; l->sawn = true; start(SAW, t, 10); }
     soonest();
 }
@@ -243,11 +251,10 @@ void PostOffice::postSnail(double t) {
 }
 
 void PostOffice::tick(const float* p, double t, const FxCtx& c, int i) {
-    const float wrong = u01(p[5]);
     const int64_t s16 = int64_t(std::llround(t));
     // ---- SAW: a letter still being written after a beat
     if (weighing == 0) for (Letter& l : letters) if (l.id != 0 && l.to == 0 && !l.sawn && !l.back
-        && t - l.began >= 4 && t - l.began < 5 && allow(SAW, false, wrong, t)) {
+        && t - l.began >= 4 && t - l.began < 5 && allow(SAW, false, p, t)) {
         l.sawn = true; start(SAW, t, 10);
         for (Delivery& d : out) if (d.on && d.from == l.from && !d.back) { d.sawn = true; d.most = std::min(d.most, int(8 * sps)); }
     }
@@ -258,7 +265,7 @@ void PostOffice::tick(const float* p, double t, const FxCtx& c, int i) {
         if (!l.back && !l.byPost && (!light || l.gain * l.peak < light->gain * light->peak)) light = &l;
     }
     if (pend == NEXTDOOR && !light) for (Letter& l : letters) if (l.id != 0 && l.id != weighing && !l.back && !l.byPost && l.due > t + 0.5 && (!light || l.due < light->due)) light = &l;
-    if (light && (pend == NEXTDOOR || (due >= 3 && allow(NEXTDOOR, true, wrong, t)))) {
+    if (light && (pend == NEXTDOOR || (due >= 3 && allow(NEXTDOOR, true, p, t)))) {
         pend = pend == NEXTDOOR ? int(NONE) : pend;
         light->door = true;
         start(NEXTDOOR, t, std::max(4.0, light->due - t + 3));
@@ -272,7 +279,7 @@ void PostOffice::tick(const float* p, double t, const FxCtx& c, int i) {
         }
     }
     // ---- the snail: a hole an eighth towards whichever has longest to wait, and a bite each sixteenth it is there
-    if (wrong > 0 && !shut && t >= snailBack) {
+    if (may(p, SNAIL) > 0 && !shut && t >= snailBack) {
         const auto far = [&](const Letter& l) { return std::abs((int(std::floor(l.due / hole)) & (COLS - 1)) - sCol) + std::abs(l.row - sRow); };
         Letter* best = nullptr;
         for (Letter& l : letters) if (l.id == wants && l.id != 0 && l.due - t > 1) best = &l;
@@ -300,15 +307,15 @@ void PostOffice::tick(const float* p, double t, const FxCtx& c, int i) {
     int waiting = 0;
     for (const Letter& l : letters) if (l.id != 0 && !l.last) ++waiting;
     const double quiet = t - quietSince;
-    if (!shut && quiet >= 16 && quiet < 17 && waiting >= 2 && allow(CLOSING, true, wrong, t)) close(t);
+    if (!shut && quiet >= 16 && quiet < 17 && waiting >= 2 && allow(CLOSING, true, p, t)) close(t);
     if (!shut && today > 0 && quiet > 16 && waiting == 0 && t >= len.since + len.length) {
-        bool busy = lostState == 2;
-        for (const Letter& l : letters) busy = busy || l.id != 0;
-        for (const Delivery& d : out) busy = busy || d.on;
-        if (!busy) { shut = true; today = 0; }
+        bool any = lostState == 2;
+        for (const Letter& l : letters) any = any || l.id != 0;
+        for (const Delivery& d : out) any = any || d.on;
+        if (!any) { shut = true; today = 0; }
     }
     // ---- LOST: found on a bar, a beat's warning, and not into silence
-    if (lostState == 1 && wrong > 0 && s16 % 16 == 12 && t - lostAt >= LOST_BARS * 16 - 5 && quiet < 64 && t >= frithFree) find(t);
+    if (lostState == 1 && may(p, LOST) > 0 && s16 % 16 == 12 && t - lostAt >= LOST_BARS * 16 - 5 && quiet < 64 && t >= frithFree) find(t);
     if (frith.what != NONE && t > frith.since + frith.length) frith = {};
     if (len.what != NONE && t > len.since + len.length) len = {};
 }
@@ -339,18 +346,19 @@ void PostOffice::deliver(Letter& l, const float* p, double t) {
         if (l.times > 0 && p[3] > 0) { // (the stamp, as loud as what it is on; the grit leaves a peak where it was)
             d->thud = u01(p[3]) * 0.9f * std::min(0.6f, l.peak);
             d->grit = 1 + 2.5f * u01(p[3]);
-            d->level = l.peak / float(s88m::tanh(l.peak * d->grit));
+            d->level = l.peak / level1(l.peak * d->grit);
+            d->fall = 110;
         }
         d->dust = uint32_t(l.id) * 2654435761u | 1u;
     }
     // ---- posted again: lighter, so sooner
     const float gain = l.gain * 0.95f * u01(p[2]);
-    if (!l.last && !l.door && l.times + 1 < MOST_TIMES && gain * l.peak > 0.0035f && still(l)) {
-        const double w = std::clamp(double(l.weight) + dbOf(double(gain / l.gain)) / 32, 0.0, 1.0);
-        const double at = l.back ? t + l.span : l.due;
+    const double w = std::clamp(double(l.weight) + dbOf(double(std::max(1e-6f, gain / l.gain))) / 32, 0.0, 1.0);
+    const double at = l.back ? t + l.span : l.due, wait = at - t + hole * holesFor(w, p[1]);
+    if (!l.last && !l.door && l.times + 1 < MOST_TIMES && gain * l.peak > 0.0035f && still(l, wait)) {
         l.id = ++number; l.gain = gain; l.weight = float(w); ++l.times; l.back = false; l.bitten = false;
         l.posted = at;
-        l.due = at + hole * holesFor(w, p[1]);
+        l.due = t + wait;
         l.eaten *= 0.5f; // (it turns the page over)
     } else l.id = 0;
 }
@@ -362,11 +370,11 @@ void PostOffice::say(double t) {
     for (const Letter& l : letters) if (l.id != 0 && l.id != weighing) {
         Report::Item& q = r.items[r.n++];
         q.id = l.id; q.due = l.due; q.row = int8_t(l.row); q.times = int8_t(l.times); q.weight = l.weight; q.eaten = l.eaten;
-        q.flags = int8_t((l.back ? 1 : 0) | (l.sawn ? 2 : 0) | (l.door ? 4 : 0));
+        q.flags = int8_t((l.back ? 1 : 0) | (l.sawn ? 2 : 0) | (l.door ? 4 : 0) | (l.bell ? 8 : 0));
     }
     r.snailRow = sRow; r.snailCol = sCol; r.ate = ate; r.snailSize = float(ate) / FULL_SNAIL; r.snailOut = t >= snailBack;
     r.frith = frith; r.len = len;
-    r.weighed = lastId; r.weighedAt = lastAt; r.weight = lastWeight; r.rungAt = rungAt; r.bar = lostBar;
+    r.weighed = lastId; r.weighedAt = lastAt; r.weight = lastWeight; r.rungAt = rungAt; r.bar = lostBar; r.quiet = t - quietSince;
 }
 
 void PostOffice::process(const float* p, float* xl, float* xr, float* yl, float* yr, int n, const FxCtx& c) {
@@ -375,14 +383,15 @@ void PostOffice::process(const float* p, float* xl, float* xr, float* yl, float*
     // ---- the song's place. A jump (PLAY, a loop) takes the letters with it, put back on the grid
     const double at = c.pos16, before = hole;
     hole = holeSteps(p[0]);
+    while (hole > 1 && hole * COLS * sps > double(size) - 2 * sr) hole /= 2; // (a round no longer than the tape: 4 BARS from 40 bpm)
     if (fresh) { fresh = false; lastTick = int64_t(std::floor(at + EPS)); quietSince = at; }
     else if (std::fabs(at - expect) > 0.05) {
         const double by = at - expect;
-        for (Letter& l : letters) if (l.id != 0) { l.posted += by; l.began += by; if (l.id != weighing) l.due = std::max(std::ceil(at + 0.01), std::round(l.due + by)); }
+        for (Letter& l : letters) if (l.id != 0) { l.posted += by; l.began += by; if (l.id != weighing) l.due = std::max(std::ceil(at - EPS), std::round(l.due + by)); }
         for (Delivery& d : out) d.due += by;
         for (double* q : { &quietSince, &frithFree, &lenFree, &frith.since, &len.since, &snailBack, &lostAt, &foundAt, &lastAt, &rungAt }) *q += by;
-        if (lostState == 2) lostDue = std::max(std::ceil(at + 0.01), std::round(lostDue + by));
-        lastTick = int64_t(std::floor(at + EPS));
+        if (lostState == 2) lostDue = std::max(std::ceil(at - EPS), std::round(lostDue + by));
+        lastTick = int64_t(std::ceil(at - EPS)) - 1; // (one that begins on this sample is still to come)
         soonest();
     }
     if (std::fabs(before - hole) > 0.5) { // (ROUND moved: each letter keeps its hole's count)
@@ -391,7 +400,7 @@ void PostOffice::process(const float* p, float* xl, float* xr, float* yl, float*
     }
     now = at;
     // ---- what a hand asked for
-    if (bellAsk || (askPut >= 0 && last.id == 0)) {
+    if (bellAsk || (askPut >= 0 && (last.id == 0 || !still(last, holeDue(askPut % COLS, at) - at)))) {
         const double root = 440 * s88m::exp2((84 + ((c.keyPc % 12) + 12) % 12 - (c.keyPc > 6 ? 12 : 0) - 69) / 12.0);
         const double part[3] = { 1, 2.76, 5.4 }, amp[3] = { 0.26, 0.13, 0.07 }, secs[3] = { 0.5, 0.2, 0.08 };
         for (int k = 0; k < 3; ++k) { bellPh[k] = 0; bellInc[k] = float(std::min(root * part[k] / sr, 0.45)); bellAmp[k] = float(amp[k]); bellK[k] = float(s88m::exp(-1 / (secs[k] * sr))); }
@@ -399,7 +408,7 @@ void PostOffice::process(const float* p, float* xl, float* xr, float* yl, float*
         if (askPut >= 0) { forced = askPut; askPut = -1; }
         // (the letter is begun by hand: a bell in a loud room is still posted)
         if (weighing != 0) weigh(p, at);
-        bellNote = true; begin(at + 0.005 * sr / sps, c); bellNote = false;
+        bellNote = true; begin(at + 0.005 * sr / sps, c, 0); bellNote = false;
         since = 0;
         for (Letter& l : letters) if (l.id == weighing) l.from = written;
         quietSince = at; quietFor = 0;
@@ -408,7 +417,7 @@ void PostOffice::process(const float* p, float* xl, float* xr, float* yl, float*
     if (askMove[0] >= 0) {
         Letter* from = nullptr;
         for (Letter& l : letters) if (l.id != 0 && l.id != weighing && l.row == askMove[0] / COLS && (int(std::floor(l.due / hole)) & (COLS - 1)) == askMove[0] % COLS && (!from || l.due < from->due)) from = &l;
-        if (from) { from->row = askMove[1] / COLS; from->due = holeDue(askMove[1] % COLS, at); from->back = false; soonest(); }
+        if (from && still(*from, holeDue(askMove[1] % COLS, at) - at)) { from->row = askMove[1] / COLS; from->due = holeDue(askMove[1] % COLS, at); from->back = false; soonest(); }
         askMove[0] = askMove[1] = -1;
     }
     if (askDo != NONE) {
@@ -424,7 +433,10 @@ void PostOffice::process(const float* p, float* xl, float* xr, float* yl, float*
         else pend = id;
     }
     const float edge = float(1 / (0.003 * sr));
-    const int tail = int(0.012 * sr);
+    const int tail = int(0.012 * sr), dusty = int(0.004 * sr);
+    const float second = float(1 / sr);
+    const double eighth = inc / 2;
+    int64_t head = written % size; // (where on the tape `written` is: a letter's place is counted back from it)
     for (int i = 0; i < n; ++i) {
         const double t = at + inc * i;
         now = t;
@@ -435,12 +447,13 @@ void PostOffice::process(const float* p, float* xl, float* xr, float* yl, float*
             bellPh[k] += bellInc[k]; if (bellPh[k] >= 1) bellPh[k] -= 1;
             bellAmp[k] *= bellK[k];
         }
-        const float x = 0.5f * (xl[i] + xr[i]) + bell;
+        float x = 0.5f * (xl[i] + xr[i]) + bell;
+        if (!std::isfinite(x)) x = 0; // (one bad number would deafen the ear until a reset)
         xl[i] += bell; xr[i] += bell;
-        tape[size_t(written % size)] = to16(x);
-        ++written;
+        tape[size_t(head)] = to16(x);
+        ++written; if (++head == size) head = 0;
         // ---- the ear: a quick level against a slow one, of the whole and of what is new in it
-        const float a = std::fabs(x), h = std::fabs(x - 0.9f * was);
+        const float a = std::fabs(x), h = std::fabs(x - kH * was) * gH;
         was = x;
         fast += (a - fast) * (a > fast ? kF : kR);
         slow += (a - slow) * (a > slow ? kS : kSr);
@@ -449,7 +462,7 @@ void PostOffice::process(const float* p, float* xl, float* xr, float* yl, float*
         if (since < (1 << 28)) ++since;
         if (fast > FLOOR) { quietSince = t; quietFor = 0; } else if (quietFor < (1 << 28)) ++quietFor;
         if (weighing != 0) { open = std::max(open, a); if (--weighIn <= 0) weigh(p, t); }
-        else if (since > int(0.06 * sr) && fast > FLOOR * 1.6f && (fast > 2.1f * slow + FLOOR || hiFast > 2.6f * hiSlow + FLOOR)) { since = 0; begin(t, c); }
+        else if (since > int(0.06 * sr) && fast > FLOOR * 1.6f && (fast > 2.1f * slow + FLOOR || hiFast > 2.6f * hiSlow + FLOOR)) { since = 0; begin(t, c, i); }
         else if (open > 0 && since > int(0.08 * sr) && fast < std::max(FLOOR * 0.6f, open * 0.012f)) { // (it has died away: its end)
             ends(written);
             open = 0;
@@ -472,37 +485,39 @@ void PostOffice::process(const float* p, float* xl, float* xr, float* yl, float*
         }
         // ---- the deliveries
         float l = 0, r = 0;
-        for (Delivery& d : out) {
+        if (busy) { busy = false; for (Delivery& d : out) {
             if (!d.on) continue;
+            busy = true;
             if (d.age < 0) { ++d.age; continue; } // (a scrap that has not set off)
             const int64_t last_ = d.end > 0 ? d.end : written;
             if (!d.fade && ((!d.back && d.at + tail >= last_ && d.end > 0) || d.age + tail >= d.most)) d.fade = tail;
             float v = 0;
             if (d.kept) v = d.at < kept ? from16(keep[size_t(d.at)]) : 0.f;
-            else if (d.at >= 0 && d.at < last_ && written - d.at < size) v = from16(tape[size_t(d.at % size)]);
+            else if (d.at >= 0 && d.at < last_ && written - d.at < size) { const int64_t q = head - (written - d.at); v = from16(tape[size_t(q < 0 ? q + size : q)]); }
             d.at += d.back ? -1 : 1;
             float e = d.back ? std::min(1.f, float(d.age) / float(std::max(1, d.most)) * 1.6f) : std::min(1.f, float(d.age + 1) * edge);
             if (d.fade > 0) { e *= float(d.fade) / float(tail); if (--d.fade == 0) d.on = false; }
             if (d.sawn) { // (four pieces, on eighths, with daylight between)
-                const double q = double(d.age) / sps / 2;
-                d.saw += ((q - std::floor(q) < 0.6 ? 1.f : 0.f) - d.saw) * kL * 3;
+                const double q = double(d.age) * eighth;
+                d.saw += ((q - double(int(q)) < 0.6 ? 1.f : 0.f) - d.saw) * kL * 3;
                 e *= d.saw;
             }
             ++d.age;
             if (d.hk > 0) { d.hp += (v - d.hp) * d.hk; v -= d.hp; }
             if (d.k < 1) { d.lp[0] += (v - d.lp[0]) * d.k; d.lp[1] += (d.lp[0] - d.lp[1]) * d.k; v = d.lp[1]; }
-            if (d.grit > 1) v = float(s88m::tanh(v * d.grit)) * d.level;
+            if (d.grit > 1) v = level1(v * d.grit) * d.level;
             v *= e;
             if (d.thud > 1e-4f) { // (the stamp)
-                d.thudPh += float((62 + 110 * s88m::exp(-double(d.age) / (0.012 * sr))) / sr);
+                d.thudPh += (62 + d.fall) * second;
+                d.fall -= d.fall * kT;
                 if (d.thudPh >= 1) d.thudPh -= 1;
-                float s = float(s88m::sin(6.283185307f * d.thudPh));
-                if (d.age < int(0.004 * sr)) { d.dust = d.dust * 1664525u + 1013904223u; s += 0.5f * float(int32_t(d.dust)) / 2147483648.f; }
+                float s = wave(d.thudPh);
+                if (d.age < dusty) { d.dust = d.dust * 1664525u + 1013904223u; s += 0.5f * float(int32_t(d.dust)) / 2147483648.f; }
                 v += s * d.thud;
                 d.thud *= 1 - kR * 1.4f;
             }
             l += v * d.l; r += v * d.r;
-        }
+        } }
         yl[i] = grain::bound(l) + bell; yr[i] = grain::bound(r) + bell;
     }
     expect = at + inc * n;

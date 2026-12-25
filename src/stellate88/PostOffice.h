@@ -25,6 +25,7 @@ enum Mistake { SAW, RETURN, NEXTDOOR, SNAIL, CLOSING, LOST, MISTAKES, NONE = -1 
 enum Act { BELL, PUT, MOVE, PUT_SNAIL, DO, ACTS }; // (what a hand does: holes as row * 8 + col)
 constexpr int COLS = 8, ROWS = 4, LETTERS = 40, OUT = 24, FULL_SNAIL = 48;
 constexpr double LOST_BARS = 64;
+constexpr int SWITCHES = 7, KNOBS = SWITCHES + MISTAKES; // (its settings: the switches from the eighth)
 const char* mistakeName(int id);
 int mistakeIndex(const char* name); // -1: none of that name
 double holeSteps(float round);     // how many sixteenths a hole is: 1, 2, 4 or 8
@@ -43,6 +44,7 @@ struct Report {
     double weighedAt = -1e9, rungAt = -1e9;
     float weight = 0;
     int bar = 0;                // the bar the lost letter was posted in
+    double quiet = 0;           // sixteenths since anything came in: the last collection is at 16
 };
 } // namespace post
 
@@ -50,7 +52,7 @@ class PostOffice final : public fxl::Fx {
 public:
     void prepare(double rate) override;
     void reset() override;
-    // p: ROUND, SORTING, AGAIN, STAMP, WEAR, MISTAKES, NEXT DOOR (0: off, else a track from 1)
+    // p: ROUND, SORTING, AGAIN, STAMP, WEAR, MISTAKES, NEXT DOOR (0: off, else a track from 1), then a switch for each mistake
     void process(const float* p, float* xl, float* xr, float* yl, float* yr, int n, const FxCtx& c) override;
     void act(int what, int a, int b) override; // (the audio thread's, between blocks)
     const post::Report* report() const override { return &said; }
@@ -62,19 +64,19 @@ private:
         double posted = 0, due = 0, began = 0, span = 0; // (began: when it first came in; span: how long it plays when turned round)
         float peak = 0, gain = 1, weight = 0, eaten = 0;
         int note = -1, row = 0, times = 0;
-        bool back = false, sawn = false, door = false, last = false, bitten = false, byPost = false;
+        bool back = false, sawn = false, door = false, last = false, bitten = false, byPost = false, bell = false;
     };
     struct Delivery {
         bool on = false, back = false, sawn = false, kept = false;
         int64_t at = 0, end = 0, from = 0;
         int age = 0, most = 0, fade = 0;
         double due = 0;
-        float l = 0, r = 0, lp[2] = {}, k = 1, hp = 0, hk = 0, grit = 1, level = 1, thud = 0, thudPh = 0, saw = 1;
+        float l = 0, r = 0, lp[2] = {}, k = 1, hp = 0, hk = 0, grit = 1, level = 1, thud = 0, thudPh = 0, fall = 0, saw = 1;
         uint32_t dust = 1;
     };
 
     void tick(const float* p, double t, const FxCtx& c, int i); // a sixteenth begins
-    void begin(double t, const FxCtx& c);                       // a letter arrives
+    void begin(double t, const FxCtx& c, int i);                // a letter arrives
     void weigh(const float* p, double t);                       // and is on the scales 35 ms later
     void deliver(Letter& l, const float* p, double t);
     void scraps(double t);
@@ -82,7 +84,7 @@ private:
     Letter* newest();
     Delivery* hands();
     void copy(double due, int row);
-    bool allow(int id, bool who, float mistakes, double t);     // is this cause acted on
+    bool allow(int id, bool his, const float* p, double t);     // is this cause acted on
     void start(int id, double t, double length);
     void turn(Letter& l, double t);
     void ends(int64_t at);
@@ -91,7 +93,8 @@ private:
     void postSnail(double t);
     void soonest();
     double holeDue(int col, double t) const;
-    bool still(const Letter& l) const { return written - l.from < size - int64_t(sr); } // is it still on the tape
+    // is it still on the tape, and will it be, so many sixteenths from now
+    bool still(const Letter& l, double steps = 0) const { return double(written - l.from) + steps * sps < double(size) - sr; }
     void say(double t);
 
     double sr = 48000, sps = 6000, now = 0, expect = 0, hole = 2, next = 1e18;
@@ -100,11 +103,11 @@ private:
     Letter letters[post::LETTERS], last;
     Delivery out[post::OUT];
     int number = 0;
-    bool fresh = true;
+    bool fresh = true, busy = false; // (busy: a delivery is out)
     int64_t lastTick = 0;
     // the ear
     float fast = 0, slow = 0, hiFast = 0, hiSlow = 0, was = 0;
-    float kF = 0, kR = 0, kS = 0, kSr = 0, kL = 0;
+    float kF = 0, kR = 0, kS = 0, kSr = 0, kL = 0, kT = 0, kH = 0.9f, gH = 1;
     int since = 0, weighing = 0, weighIn = 0, quietFor = 0;
     float open = 0; // (the peak of the letter being written)
     double loud = -20, lowNote = 60, highNote = 60;

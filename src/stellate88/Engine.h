@@ -426,7 +426,7 @@ public:
     void process(float* mainL, float* mainR, float* const* trackOuts, int n, const MidiEvent* midi = nullptr, int numMidi = 0);
 
     // direct calls for the audio thread or a headless test (not thread safe against process())
-    enum NoteFlags { NOTE_SLIDE = 1, NOTE_ACCENT = 2, NOTE_PHRASE = 4 }; // a pattern note's g and a; PHRASE: a sung note after a rest (BREATH SYNC)
+    enum NoteFlags { NOTE_SLIDE = 1, NOTE_ACCENT = 2, NOTE_PHRASE = 4, NOTE_POSTED = 64 /* (a live event's alone) */ }; // a pattern note's g and a; PHRASE: a sung note after a rest (BREATH SYNC)
     // snd: the track's sound (-1: the one it is on); u: the syllable it sings (in track ut's words; -1 the vowel before
     // carried on; -2 the pattern's next, a live note); lead: its consonants' ms before the beat (spec 21.x)
     int noteOn(int t, int note, int vel, int flags = 0, int snd = -1, int u = -2, int ut = -1, int lead = -1);
@@ -473,6 +473,8 @@ public:
     // tests: one NaN written into track t's buffer in the next block, as a voice gone wrong would (or, late, as its
     // inserts or EQ would): the audit's
     void testPoison(int t, bool late = false) { poison = late ? -2 - t : t; }
+    // tests: the queue of live notes filled with key ups an hour off, but for so many places
+    void testFill(int spare);
     int pdcDelay() const { return pdcTotal.load(std::memory_order_relaxed); }
 
     struct Voice;
@@ -496,7 +498,10 @@ private:
     void ownPedals(int t);
     void sharePedals(int t);
     int press(int t, int note, int vel, int flags, int snd, int u, int ut, int lead);
-    void lift(int t, int note, int rvel);
+    void lift(int t, int note, int rvel, bool posted = false); // (posted: only a key pressed by post)
+    void postOn(int t, int note, int vel);   // a key pressed by another track's POST OFFICE (PostOffice.h), and let go
+    void postOff(int t, int note);
+    bool heldByHand(int t, int note) const; // (by a hand or a pattern: anything but the post)
     int pressLayer(int t, int j, int note, int vel, int flags, int snd, int u, int ut, int lead);
     void liftLayer(int t, int j, int note, int rvel);
     // Engine.cpp (the voices)
@@ -910,7 +915,6 @@ private:
     static constexpr int maxLive = 2048;
     LiveEv liveQ[maxLive];
     int numLive = 0;
-    uint64_t postedAt[numTracks] = {}; // (when a POST OFFICE last left a note with each track, or will)
     uint64_t sampleClock = 0;
     uint64_t cardOrigin = 0; // the sample PLAY was pressed on: the voice cards' slow drift runs from it (a song replays the same)
     int blockPos = 0;      // the sample in the block being handled (MIDI, events)

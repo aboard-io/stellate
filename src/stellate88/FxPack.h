@@ -32,6 +32,17 @@ namespace s88 {
 // What a program may know of the song as it plays: its clock, its key and scale, the chord track now, the track's newest
 // note, the key (the modulator a VOCODER hears), the dice
 struct PostedNotes; // (PostOffice.h)
+// the notes struck on a track in this block, each at its sample, and the newest before it. byPost: left there by a POST
+// OFFICE. A note after the last place takes it
+struct StruckNotes {
+    static constexpr int MOST = 24;
+    struct One { int at = 0; int16_t note = -1; bool byPost = false; } was, now[MOST];
+    int n = 0;
+    void add(int at, int note, bool byPost) { now[n < MOST ? n++ : MOST - 1] = { at, int16_t(note), byPost }; }
+    void settle() { if (n > 0) was = now[n - 1]; n = 0; }
+    const One& newest(int at) const { const One* q = &was; for (int k = 0; k < n && now[k].at <= at; ++k) q = &now[k]; return *q; }
+};
+
 struct FxCtx {
     double pos16 = 0, inc16 = 0, bpm = 120; // the block's first sample (sixteenths) and its step a sample
     bool running = false;
@@ -45,7 +56,8 @@ struct FxCtx {
     const float* tune = nullptr;            // the tuning (2b.4): each key's pitch as a fractional note, or nullptr (equal)
     const float* side = nullptr;            // the key, mono (a VOCODER's modulator), or nullptr: the track itself
     uint32_t seed = 0;
-    bool byPost = false;                    // the note now sounding was left here by a POST OFFICE (PostOffice.h)
+    const StruckNotes* struck = nullptr;    // the track's notes at their samples (PostOffice.h), and
+    int struckFrom = 0;                     // where among those samples this call begins
     PostedNotes* next = nullptr;            // where one may leave a note for another track, or nullptr
 };
 

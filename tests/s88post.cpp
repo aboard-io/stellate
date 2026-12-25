@@ -8,6 +8,7 @@
 #include "../src/stellate88/PostOffice.h"
 #include "../src/stellate88/Studio.h"
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <functional>
@@ -27,17 +28,18 @@ double db(double x) { return 20 * std::log10(std::max(1e-9, x)); }
 struct Note { double at; double hz = 440, amp = 0.4; double steps = 0.8; int note = -1; };
 struct Rig {
     PostOffice office;
-    float p[7] = { 1, 100, 0, 0, 0, 0, 0 }; // ROUND 1 BAR, by weight, once, no stamp, no wear, no mistakes
+    float p[KNOBS] = { 1, 100, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1 }; // ROUND 1 BAR, by weight, once, no stamp, no wear, no mistakes
     std::vector<float> L, R;
     std::vector<PostedNote> next;
     std::vector<Note> song;
+    double sr = SR, s16 = S16;
     int block = 128;
     long made = 0;
-    Rig() { office.prepare(SR); }
+    explicit Rig(double rate = SR, double bpm = 120) : sr(rate), s16(rate * 15 / bpm) { office.prepare(sr); }
     float in(long i) const {
         double v = 0;
         for (const Note& n : song) {
-            const double s = (double(i) - n.at * S16) / SR, len = n.steps * S16 / SR;
+            const double s = (double(i) - n.at * s16) / sr, len = n.steps * s16 / sr;
             if (s < 0 || s > len + 0.05) continue;
             const double e = std::min(1.0, s / 0.002) * (n.steps > 3 ? 1 : std::exp(-s * 6)) * (s > len ? std::max(0.0, 1 - (s - len) / 0.05) : 1);
             v += n.amp * e * std::sin(2 * PI * n.hz * s);
@@ -45,14 +47,14 @@ struct Rig {
         return float(v);
     }
     void run(double steps, const std::function<void(const Report&)>& each = nullptr, const std::function<float(long)>& other = nullptr) {
-        const long end = made + long(steps * S16);
+        const long end = made + std::lround(steps * s16);
         std::vector<float> xl(4096), xr(4096), yl(4096), yr(4096);
         while (made < end) {
             const int n = int(std::min<long>(std::min(block, 256), end - made));
             for (int i = 0; i < n; ++i) xl[size_t(i)] = xr[size_t(i)] = other ? other(made + i) : in(made + i);
             FxCtx c; PostedNotes out;
-            c.pos16 = double(made) / S16; c.inc16 = 1 / S16; c.running = true; c.next = &out;
-            for (const Note& q : song) if (q.at * S16 < double(made + n)) c.note = q.note;
+            c.pos16 = double(made) / s16; c.inc16 = 1 / s16; c.running = true; c.next = &out;
+            for (const Note& q : song) if (q.at * s16 < double(made + n)) c.note = q.note;
             office.process(p, xl.data(), xr.data(), yl.data(), yr.data(), n, c);
             for (int k = 0; k < out.n; ++k) { out.at[k].in += double(made); next.push_back(out.at[k]); }
             L.insert(L.end(), yl.begin(), yl.begin() + n); R.insert(R.end(), yr.begin(), yr.begin() + n);
@@ -61,19 +63,19 @@ struct Rig {
         }
     }
     double rms(double a, double b, int side = 0) const { // sixteenths; side 0 both, 1 left, 2 right
-        double q = 0; const long i0 = long(a * S16), i1 = std::min(long(b * S16), long(L.size()));
+        double q = 0; const long i0 = long(a * s16), i1 = std::min(long(b * s16), long(L.size()));
         for (long i = i0; i < i1; ++i) { const double l = L[size_t(i)], r = R[size_t(i)]; q += side == 1 ? l * l : side == 2 ? r * r : 0.5 * (l * l + r * r); }
         return std::sqrt(q / double(std::max(1L, i1 - i0)));
     }
     // where, in sixteenths, sound begins after a silence
     std::vector<double> starts(double floor = 0.02) const {
         std::vector<double> s; long quiet = 1 << 20;
-        for (size_t i = 0; i < L.size(); ++i) { if (std::max(std::fabs(L[i]), std::fabs(R[i])) > floor) { if (quiet > 1500) s.push_back(double(i) / S16); quiet = 0; } else ++quiet; }
+        for (size_t i = 0; i < L.size(); ++i) { if (std::max(std::fabs(L[i]), std::fabs(R[i])) > floor) { if (quiet > 1500) s.push_back(double(i) / s16); quiet = 0; } else ++quiet; }
         return s;
     }
     double tops(double a, double b) const { // how much of it is above 3 kHz or so
         double lo = 0, hi = 0, z = 0;
-        for (long i = long(a * S16); i < long(b * S16) && i < long(L.size()); ++i) { const double v = L[size_t(i)] + R[size_t(i)]; z += (v - z) * 0.33; hi += (v - z) * (v - z); lo += v * v; }
+        for (long i = long(a * s16); i < long(b * s16) && i < long(L.size()); ++i) { const double v = L[size_t(i)] + R[size_t(i)]; z += (v - z) * 0.33; hi += (v - z) * (v - z); lo += v * v; }
         return hi / std::max(1e-12, lo);
     }
 };
@@ -94,7 +96,24 @@ std::vector<Note> riff(double steps, uint32_t seed = 9) { // a busy part: chords
 }
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    if (argc > 1 && std::string(argv[1]) == "bench") { // nanoseconds a stereo sample: nothing in, one part, everything
+        const float one[7] = { 1, 70, 50, 40, 40, 50, 0 }, all[7] = { 0, 100, 100, 100, 100, 100, 0 };
+        for (int k = 0; k < 3; ++k) {
+            PostOffice o; o.prepare(SR); float p[KNOBS]; for (int q = 0; q < KNOBS; ++q) p[q] = q < 7 ? (k == 2 ? all : one)[q] : 1;
+            Rig in; if (k) in.song = riff(600, 3);
+            std::vector<float> x(size_t(600 * S16)); for (size_t i = 0; k && i < x.size(); ++i) x[i] = in.in(long(i)) + (k == 2 ? in.in(long(i) - 3000) : 0);
+            std::vector<float> l(256), r(256), a(256), b(256); double best = 1e9;
+            for (int go = 0; go < 5; ++go) {
+                const auto t0 = std::chrono::steady_clock::now();
+                for (size_t i = 0; i + 256 <= x.size(); i += 256) { FxCtx c; c.pos16 = double(i) / S16; c.inc16 = 1 / S16; std::copy_n(&x[i], 256, l.begin()); r = l; o.process(p, l.data(), r.data(), a.data(), b.data(), 256, c); }
+                best = std::min(best, std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - t0).count() / double(x.size()));
+            }
+            const auto t0 = std::chrono::steady_clock::now(); o.reset();
+            std::printf("%s %.1f ns, reset %.0f us\n", k == 0 ? "silent" : k == 1 ? "one part" : "all of it", best, std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - t0).count());
+        }
+        return 0;
+    }
     std::printf("the ordinary rules\n");
     {
         Rig r; r.song = { { 0.3, 440, 0.4 } }; r.run(24);
@@ -103,7 +122,7 @@ int main() {
         w.song = { { 0, 440, 0.2 }, { 16, 440, 0.2 }, { 32, 440, 0.03 }, { 48, 440, 0.8 } }; w.run(80);
         check(is(w.starts(0.01), { 8, 24, 36, 60 }), "light: two holes; middling: four; heavy: six (" + list(w.starts(0.01)) + ")");
         Rig e; e.p[1] = 0; e.song = w.song; e.run(80);
-        check(is(e.starts(0.01), { 8, 24, 40, 56 }), "SORTING 0: four holes each (" + list(e.starts(0.01)) + ")");
+        check(is(e.starts(0.01), { 4, 20, 36, 52 }), "SORTING 0: two holes each (" + list(e.starts(0.01)) + ")");
         Rig h; h.p[0] = 0; h.song = { { 0 } }; h.run(16);
         check(is(h.starts(), { 4 }), "ROUND 1/2 BAR: a hole is a sixteenth (" + list(h.starts()) + ")");
         Rig a; a.song = { { 0, 440, 0.3, 0.8, 69 }, { 16, 110, 0.3, 0.8, 45 }, { 32, 1760, 0.3, 0.8, 93 } }; a.run(48);
@@ -186,11 +205,19 @@ int main() {
         Rig z; z.song = riff(600); z.p[2] = 60; bool any = false; int ate = 0;
         z.run(600, [&](const Report& q) { any = any || doing(q) != NONE || q.lost; ate += q.ate; });
         check(!any && ate == 0, "MISTAKES 0: none of it");
-        Rig m; m.song = riff(1200); const float busy[7] = { 1, 70, 50, 40, 40, 100, 0 }; std::copy(busy, busy + 7, m.p);
+        Rig m; m.song = riff(1200); const float busy[7] = { 1, 70, 50, 40, 40, 50, 0 }; std::copy(busy, busy + 7, m.p);
         int n[MISTAKES] = {}, was[2] = { NONE, NONE }; double active = 0, all = 0;
         m.run(1200, [&](const Report& q) { const int now[2] = { q.frith.what, q.len.what }; for (int k = 0; k < 2; ++k) { if (now[k] != was[k] && now[k] != NONE) ++n[now[k]]; was[k] = now[k]; } ++all; active += now[0] != NONE; });
-        check(n[SAW] > 3 && n[RETURN] > 3 && n[NEXTDOOR] > 1 && n[SNAIL] > 0 && n[LOST] > 0 && active / all < 0.7,
-              "a busy part of 75 bars: sawn " + std::to_string(n[SAW]) + ", returned " + std::to_string(n[RETURN]) + ", next door " + std::to_string(n[NEXTDOOR]) + ", snails " + std::to_string(n[SNAIL]) + ", found " + std::to_string(n[LOST]) + ", and she rests " + f2(1 - active / all));
+        check(n[SAW] > 3 && n[RETURN] > 3 && n[NEXTDOOR] >= 10 && n[NEXTDOOR] <= 24 && n[SNAIL] > 0 && n[LOST] > 0 && active / all < 0.7,
+              "a busy part of 75 bars, MISTAKES 50: sawn " + std::to_string(n[SAW]) + ", returned " + std::to_string(n[RETURN]) + ", next door " + std::to_string(n[NEXTDOOR]) + ", snails " + std::to_string(n[SNAIL]) + ", found " + std::to_string(n[LOST]) + ", and she rests " + f2(1 - active / all));
+    }
+
+    {
+        for (int off = 0; off < MISTAKES; ++off) {
+            Rig m; m.song = riff(1200); const float busy[7] = { 1, 70, 50, 40, 40, 100, 0 }; std::copy(busy, busy + 7, m.p); m.p[SWITCHES + off] = 0;
+            int n = 0, others = 0; m.run(1200, [&](const Report& q) { for (int id : { q.frith.what, q.len.what }) { n += id == off; others += id != off && id != NONE; } n += off == SNAIL ? q.ate : off == LOST ? q.lost : 0; });
+            check(n == 0 && others > 0, std::string("its switch off: never ") + mistakeName(off) + ", and the others still");
+        }
     }
 
     std::printf("safe\n");
@@ -236,7 +263,86 @@ int main() {
         Rig b; b.song = p.song; b.run(1); b.office.act(DO, RETURN, 0); b.run(15); check(b.rms(7.2, 8) > 3 * b.rms(4, 6.5) && b.rms(8.1, 16) < 1e-4, "returned by hand, it ends when it was due");
     }
 
+    std::printf("a second look\n");
+    {
+        Rig slow(SR, 20); slow.p[0] = 3; slow.p[1] = 0; slow.song = { { 0, 440, 0.4, 0.3 } }; slow.run(70);
+        const auto s = slow.starts();
+        check(s.size() == 1 && near(s[0], std::round(s[0]), 0.02), "20 bpm, ROUND 4 BARS: the note still comes back, on the grid (" + list(s) + ")");
+        Rig w; w.song = { { 8, 440, 0.4 } }; w.run(16); w.made -= long(16 * S16); w.song.clear(); w.run(8);
+        check(is(w.starts(), { 16 }), "due on the very sample a loop goes round: heard then, not a sixteenth late (" + list(w.starts()) + ")");
+        Rig bad; bad.song = { { 4, 440, 0.4 } };
+        bad.run(24, nullptr, [&](long i) { return i == 6000 ? std::nanf("") : i == 6100 ? INFINITY : bad.in(i); });
+        bool fine = true; for (size_t i = 0; i < bad.L.size(); ++i) fine = fine && std::isfinite(bad.L[i]) && std::isfinite(bad.R[i]);
+        check(fine && is(bad.starts(), { 12 }), "one NaN and one infinity come in: the next note is still posted (" + list(bad.starts()) + ")");
+        std::string came; bool all = true;
+        for (double rate : { 44100., 48000., 96000., 192000. }) { // (a click 21 microseconds long, whatever the rate)
+            Rig c(rate); const int wide = int(std::lround(rate / 48000)); int most = 0;
+            c.run(4, [&](const Report& q) { most = std::max(most, q.weighed); }, [&](long i) { return i >= 9000 && i < 9000 + wide ? 0.6f : 0.f; });
+            all = all && most == 1; came += std::to_string(most) + " ";
+        }
+        check(all, "a click is noticed at any sample rate (" + came + ")");
+    }
+
     std::printf("through the engine\n");
+    {
+        // two tracks with an office each. The second's attack is slow: it is noticed long after the note was pressed
+        const auto two = [](double attack, bool second) {
+            std::string s = "{\"v\":4,\"bpm\":120,\"tracks\":[";
+            for (int k = 0; k < 2; ++k) {
+                s += std::string(k ? "," : "") + "{\"name\":\"T\",\"mode\":0,\"level\":80,\"patch\":{\"name\":\"SINE\",\"algo\":11,\"filter\":0,\"ops\":[{\"type\":\"OSC\",\"wave\":0,\"level\":100,\"env\":{\"a\":" + std::to_string(k ? attack : 1) + ",\"d\":100,\"s\":60,\"r\":40}}]},";
+                if (k == 0 || second) s += "\"inserts\":[{\"type\":\"POST OFFICE\",\"on\":1,\"mix\":100,\"p\":[1,70,0,40,40,0," + std::to_string(k == 0 ? 2 : 1) + "]}],";
+                s += "\"patterns\":[]}";
+            }
+            return s + "]}";
+        };
+        struct Desk {
+            Studio st; std::vector<NoteLogEntry> log; std::vector<float> l, r; int block; bool h = false; std::vector<float> heard; std::vector<MidiEvent> midi; long at = 0;
+            Desk(const std::string& song, int b) : l(size_t(b)), r(size_t(b)), block(b) { st.prepare(SR, b); st.setSong(song); log.reserve(256); st.engine().noteLog = &log; go(8.192); }
+            void go(double steps) {
+                for (long n = long(steps * S16); n > 0; n -= block, at += block) {
+                    std::vector<MidiEvent> now;
+                    for (const auto& e : midi) if (e.offset >= at && e.offset < at + block) { now.push_back(e); now.back().offset -= int(at); }
+                    std::fill(l.begin(), l.end(), 0.f); std::fill(r.begin(), r.end(), 0.f);
+                    st.engine().process(l.data(), r.data(), nullptr, block, now.data(), int(now.size()));
+                    heard.insert(heard.end(), l.begin(), l.end());
+                }
+            }
+            void call(const char* c, const char* args) { st.call(c, Json::parse(args), h); }
+            double last(double steps) const { double q = 0; const size_t n = size_t(steps * S16); for (size_t i = heard.size() - n; i < heard.size(); ++i) q += heard[i] * heard[i]; return std::sqrt(q / double(n)); }
+            int on(int t) const { int n = 0; for (const auto& e : log) n += e.t == t; return n; }
+        };
+        {
+            Desk d(two(4000, true), 256);
+            d.call("liveNoteOn", "[0,64,100]"); d.go(1); d.call("postAct", "[0,0,\"DO\",\"NEXTDOOR\"]"); d.go(9); d.call("postAct", "[1,0,\"DO\",\"NEXTDOOR\"]"); d.call("liveNoteOff", "[0,64]"); d.go(60);
+            check(d.on(0) == 1 && d.on(1) == 1, "two offices, each next door to the other, and a slow attack: the letter stays where it was left (" + std::to_string(d.on(0)) + ", " + std::to_string(d.on(1)) + ")");
+        }
+        {
+            Desk d(two(1, false), 256);
+            d.call("liveNoteOn", "[1,64,100]"); d.go(2); const double before = d.last(1);
+            d.call("liveNoteOn", "[0,64,100]"); d.go(1); d.call("postAct", "[0,0,\"DO\",\"NEXTDOOR\"]"); d.call("liveNoteOff", "[0,64]"); d.go(30);
+            check(d.on(1) == 2 && d.last(4) > 0.3 * before, "the same key left next door, and let go: the one a person holds sounds on (" + f2(d.last(4)) + " of " + f2(before) + ")");
+            d.call("liveNoteOff", "[1,64]"); d.go(8); check(d.last(2) < 1e-4, "until it is let go");
+        }
+        {
+            Desk d(two(1, false), 256);
+            d.st.engine().testFill(1);
+            d.call("liveNoteOn", "[0,64,100]"); d.go(1); d.call("postAct", "[0,0,\"DO\",\"NEXTDOOR\"]"); d.call("liveNoteOff", "[0,64]"); d.go(40);
+            check(d.last(4) < 1e-4, "room for a key down and none for its key up: neither (" + f2(d.last(4)) + ")");
+        }
+        {
+            std::string rows[3], times[3]; int q = 0;
+            for (int block : { 64, 512, 4096 }) { // (two notes 80 ms apart, in one long block; a third later)
+                Desk d(two(1, true), block); d.at = 0;
+                d.midi = { { 8200, 0x90, 40, 100 }, { 12000, 0x80, 40, 64 }, { 12050, 0x90, 88, 100 }, { 15000, 0x80, 88, 64 } };
+                d.go(4.1); const auto& r = d.st.engine().status().post[0];
+                for (int k = 0; k < r.n; ++k) rows[q] += std::to_string(r.items[k].row) + "@" + f2(r.items[k].due) + " ";
+                d.call("postAct", "[0,0,\"DO\",\"NEXTDOOR\"]"); d.go(20);
+                size_t from = 0; while (from < d.heard.size() && std::fabs(d.heard[from]) < 1e-3f) ++from;
+                times[q++] = std::to_string(d.on(1));
+            }
+            check(!rows[0].empty() && rows[0] == rows[1] && rows[1] == rows[2], "each attack has its own note, in blocks of 64, 512 and 4096 (" + rows[0] + "/ " + rows[1] + "/ " + rows[2] + ")");
+        }
+    }
     {
         auto song = [](int t, int back) {
             std::string s = "{\"v\":4,\"bpm\":120,\"tracks\":[";

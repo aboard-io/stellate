@@ -61,6 +61,31 @@ module.exports = (H, assert) => {
     valid();
   };
 
+  T['post: of two on a track, the hand and the picture have the first that is on'] = async () => {
+    await H.ready;
+    await run('post.use', { t: 1 });
+    const first = A.postOffice(M.song, 1).slot;
+    await run('insert.add', { t: 1, type: 'POST OFFICE' });
+    assert.strictEqual(A.postOffice(M.song, 1).slot, first);
+    await run('insert.bypass', { t: 1, slot: first });
+    assert.strictEqual(A.postOffice(M.song, 1).slot, first + 1, 'the first is bypassed');
+    const n = H.calls.length;
+    await run('post.bell', { t: 1 });
+    assert.deepStrictEqual(sent(n), [['postAct', 1, first + 1, 'BELL']]);
+  };
+
+  T['post: a mistake has a switch, and a plain one is a preset: one undo step each'] = async () => {
+    await H.ready;
+    await run('post.use', { t: 1 });
+    const slot = A.postOffice(M.song, 1).slot, steps = Doc.history.length;
+    await run('insert.param', { t: 1, slot, k: 7, value: 0 });
+    assert.strictEqual(at(1).p[7], 0);
+    await run('preset.load', { for: 'insert', name: 'Eighths by post', t: 1, slot });
+    assert.deepStrictEqual(at(1).p.slice(0, 8), [0, 0, 60, 0, 20, 0, 0, 1]);
+    assert.strictEqual(Doc.history.length, steps + 2);
+    valid();
+  };
+
   T['post: a script can open one and work in it'] = async () => {
     await H.ready;
     const n = H.calls.length, r = await A.splRun('post.use t=0\npost.bell\npost.do id="CLOSING"');

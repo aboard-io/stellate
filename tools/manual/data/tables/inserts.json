@@ -821,12 +821,18 @@
    "about": "Posts every note and delivers it later, in time with the song. A quiet note comes back sooner than a loud one, a low one from the left and a high one from the right. Some come back more than once. [The post office](#lab:post-office) is the same effect with the people in it.",
    "params": {
     "ROUND": "Sets how long a trip along the eight pigeonholes takes, from half a bar to 4 bars.",
-    "SORTING": "Sets how much the loudness of a note decides its wait. At 0 every note waits half a round.",
+    "SORTING": "Sets how much the loudness of a note decides its wait. At 0 every note waits two holes, a quarter of a round.",
     "AGAIN": "Sets how much of a note is left each time it is delivered, and so how often it comes back.",
     "STAMP": "Adds a thud and some grit to a note from the second time it comes back.",
     "WEAR": "Takes some of the highs away each time a note is handled.",
     "MISTAKES": "Sets how readily things go wrong. At 0 nothing does.",
-    "NEXT DOOR": "Chooses a track whose instrument plays the notes that are left with the wrong neighbour. **OFF** touches no other track."
+    "NEXT DOOR": "Chooses a track whose instrument plays the notes that are left with the wrong neighbour. **OFF** touches no other track.",
+    "SAW": "Lets a note longer than a beat be sawn into four. **OFF** keeps long notes whole.",
+    "RETURN": "Lets a note be sent back when its pigeonhole is taken, so that it plays backwards.",
+    "NEIGHBOUR": "Lets the lightest of three notes due together be left next door.",
+    "SNAIL": "Lets the snail out. It eats the highs of the notes that wait longest.",
+    "LAST ROUND": "Lets everything on the wall go out together after a bar of silence.",
+    "LOST": "Lets one loud note fall behind the wall, to be found 64 bars later."
    },
    "see": [
     "inserts:MAIL ECHO",

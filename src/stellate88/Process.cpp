@@ -1064,7 +1064,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         FxCtx tctx = songCtx; // (the track's: its newest note, its tuning)
         PostedNotes nextDoor; // (what a POST OFFICE here leaves with another track)
         tctx.next = &nextDoor;
-        tctx.byPost = postedAt[t] > 0 && sampleClock + uint64_t(n) > postedAt[t] && sampleClock < postedAt[t] + uint64_t(0.12 * sr);
+        tctx.struck = &rt.struck;
         tctx.tune = tr.retuned ? tr.tune.data() : tr.mode == 3 ? nullptr : songCtx.tune;
         if (tr.nInserts > 0) {
             uint64_t best = 0;
@@ -1125,9 +1125,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 const PostedNote& q = nextDoor.at[k];
                 if (q.to < 0 || q.to >= S.nTracks || q.to == t) continue;
                 const uint64_t on = sampleClock + uint64_t(std::max(double(n), q.in));
-                pushLive(on, ev::ON, q.to, q.note, q.vel, 0);
-                pushLive(on + uint64_t(std::max(1.0, q.len)), ev::OFF, q.to, q.note, 64, 0);
-                postedAt[q.to] = on;
+                if (numLive + 2 > maxLive) continue; // (the key down and its key up, or neither)
+                pushLive(on, ev::ON, q.to, q.note, q.vel, NOTE_POSTED);
+                pushLive(on + uint64_t(std::max(1.0, q.len)), ev::OFF, q.to, q.note, 64, NOTE_POSTED);
             }
             st.post[t].on = false;
             for (int k = tr.nInserts; k-- > 0;) if (tr.inserts[size_t(k)].on) if (const post::Report* q = inserts[t][k].postReport()) if (q->on) st.post[t] = *q;
@@ -1749,6 +1749,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         else std::sort(due, due + nd, [](const Due& a, const Due& b) { return a.pos < b.pos || (a.pos == b.pos && a.seq < b.seq); });
     }
 
+    for (int t = 0; t < numTracks; ++t) trk[size_t(t)].struck.settle();
     int pos = 0, di = 0, mj = 0, fi = 0;
     const uint64_t end = sampleClock + uint64_t(n);
     const int recT = rs.state > 0 && rs.track >= 0 ? rs.track : -1;
@@ -1787,7 +1788,8 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         if (nextLive <= nextDue && nextLive <= nextMidi && li >= 0) {
             const LiveEv e = liveQ[li];
             liveQ[li] = liveQ[--numLive];
-            if (e.layer >= 0) { if (e.type == ev::ON) noteOnLayer(e.t, e.layer, e.note, e.vel, e.flags); else noteOffLayer(e.t, e.layer, e.note, e.vel); }
+            if (e.flags & NOTE_POSTED) { if (e.type == ev::ON) postOn(e.t, e.note, e.vel); else postOff(e.t, e.note); }
+            else if (e.layer >= 0) { if (e.type == ev::ON) noteOnLayer(e.t, e.layer, e.note, e.vel, e.flags); else noteOffLayer(e.t, e.layer, e.note, e.vel); }
             else if (e.type == ev::ON) noteOn(e.t, e.note, e.vel, e.flags);
             else noteOff(e.t, e.note, e.vel);
             continue;

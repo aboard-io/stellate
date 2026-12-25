@@ -217,7 +217,7 @@ const int INS_COST[INS_COUNT] = {
     748, // DIODE CLIP: the circuit solved at twice the rate
     280, // GRANULAR (71.1): up to 28 grains of a stereo ring
     568, // AMP (71.2): two valves, the tone stack and the output pair at four times the rate, one channel
-    96,  // POST OFFICE: the ear, up to 24 letters read from one tape, a low-pass on each
+    160, // POST OFFICE: the ear, up to 24 letters read from one tape, a low-pass on each
     0,   // EXT HW: external hardware insert routed through IoMatrix
 };
 const double ECHO_SYNC_BEATS[numEchoSync] = { 0.25, 1.0 / 3, 0.5, 0.75, 2.0 / 3, 1, 1.5, 2, 4 };

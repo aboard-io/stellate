@@ -1758,7 +1758,7 @@ std::string Studio::statusJson(bool withTape) const {
         o += "],\"snail\":["; num(d.snailRow); more(d.snailCol); more(double(d.snailSize)); more(d.snailOut ? 1 : 0); o += "],\"ate\":"; num(d.ate);
         doing("frith", d.frith); doing("len", d.len);
         o += ",\"shut\":"; num(d.shut ? 1 : 0); o += ",\"weighed\":["; num(d.weighed); more(d.weighedAt); more(double(d.weight)); o += ']';
-        o += ",\"rung\":"; num(d.rungAt); o += ",\"lost\":"; num(d.lost ? 1 : 0); o += ",\"bar\":"; num(d.bar); o += '}';
+        o += ",\"rung\":"; num(d.rungAt); o += ",\"lost\":"; num(d.lost ? 1 : 0); o += ",\"bar\":"; num(d.bar); o += ",\"quiet\":"; num(d.quiet); o += '}';
     }
     o += "],\"filtPos\":[";
     for (int t = 0; t < nt; ++t) { // (the filter cube) [t]: [cut, res, env] where the newest voice's filter is now, or null
