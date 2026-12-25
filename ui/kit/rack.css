@@ -46,7 +46,7 @@
   .rkb-head .pl-b, .rkb-head .pl-pick, .rkb-head .pl-seg button { min-height: 44px; min-width: 44px; }
 }
 
-.rkb-pop { position: absolute; top: calc(100% + 4px); inset-inline-end: 8px; inset-inline-start: auto; z-index: 50; width: min(340px, calc(100% - 16px)); min-width: 240px; max-width: calc(100% - 16px); max-height: min(68vh, 480px); overflow-y: auto; overflow-x: hidden; padding: 8px 10px 10px; }
+.rkb-pop { position: absolute; top: calc(100% + 4px); inset-inline-end: 8px; inset-inline-start: auto; z-index: 50; width: min(340px, calc(100% - 16px)); min-width: 240px; max-width: calc(100% - 16px); max-height: calc(100vh - 72px); overflow-y: auto; overflow-x: hidden; padding: 8px 10px 10px; }
 .rkb-pop:focus { outline: none; }
 .rkb-pop h4 { margin: 2px 2px 6px; }
 .rkb-pop hr { margin: 8px 0; }
