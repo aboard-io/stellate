@@ -1089,7 +1089,8 @@ M.io = {
 
 // ------------------------------------------------------------------ engine taps (M.watch)
 // Contract: M.watch(place, kind, fn, { hz = 30 }) -> stop()
-// One reused payload object per watcher; `live` false after 200 ms without data; at most 8 active.
+// One reused payload object per watcher; `live` false after 200 ms without data; at most 8 active. Pictures of the same
+// thing (an effect's face over its strip) share one.
 {
   const TAP_MAX = 8;
   const TAP_FULL = 'At most eight taps can be watched at once.';
@@ -1241,14 +1242,33 @@ M.io = {
     }
   };
 
+  /** what is watched, by place, kind and pace: who listens, and how to stop @type {Map<string, { fns: Set<any>, stop: () => void }>} */
+  const shared = new Map();
   M.watch = (place, kind, fn, opts) => {
     if (typeof fn !== 'function') throw new Error('Tap watcher requires a callback function.');
-    const [pk, idx, slot] = parsePlace(place);
-    const kd = /** @type {Record<string, number>} */ (TAP_KINDS)[String(kind)];
+    const at = parsePlace(place), kd = /** @type {Record<string, number>} */ (TAP_KINDS)[String(kind)];
     if (kd == null) throw new Error('Unknown tap kind: use gain, level, spectrum, or hits.');
+    const hz = Math.max(1, Math.min(30, Number(opts && opts.hz != null ? opts.hz : 30) || 30));
+    const key = [...at, kd, hz].join('/'), one = { fn };
+    let all = shared.get(key);
+    if (!all) {
+      /** @type {Set<{ fn: any }>} */
+      const fns = new Set();
+      const tell = (/** @type {any} */ d) => fns.forEach(q => { try { q.fn(d); } catch (e) { console.error('STELLATE 88 tap watcher:', e); } });
+      all = { fns, stop: watchOne(at, kd, tell, hz) };
+      shared.set(key, all);
+    }
+    const mine = all;
+    mine.fns.add(one);
+    return () => {
+      if (!mine.fns.delete(one) || mine.fns.size) return;
+      shared.delete(key);
+      mine.stop();
+    };
+  };
+  const watchOne = (/** @type {number[]} */ [pk, idx, slot], /** @type {number} */ kd, /** @type {any} */ fn, /** @type {number} */ hz) => {
     if (watchersByLocal.size >= TAP_MAX) throw new Error(TAP_FULL);
     wireTaps();
-    const hz = Math.max(1, Math.min(30, Number(opts && opts.hz != null ? opts.hz : 30) || 30));
     const localId = nextLocalId++;
     const w = { localId, engineId: -1, kind: kd, fn, hz, intervalMs: 1000 / hz, lastFresh: 0, lastEmit: -1e9, stopped: false, state: makePayload(kd) };
     watchersByLocal.set(localId, w);

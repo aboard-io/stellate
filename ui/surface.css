@@ -233,3 +233,5 @@ body.finding .ehead { left: calc(var(--finder-w) + 30px) } .pl.finding .erow { l
 }
 
 #daw[hidden] { display: none }
+/* the narrowest phones: the song's bar keeps to its two rows */
+@media (max-width: 370px) { #daw > .bar { padding-inline: 8px } #daw > .bar > div { gap: 3px; flex-wrap: nowrap; min-width: 0 } #daw > .bar .pl-seg button { padding: 0 6px } #daw > .bar .pl-b { padding: 0 7px !important } #daw > .bar [data-k=putstudio] { max-width: 100px; overflow: hidden; text-overflow: ellipsis } }

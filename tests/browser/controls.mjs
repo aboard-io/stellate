@@ -57,7 +57,7 @@ try {
     await run('controls.open', { path: 'Track > Sound' }); await wait(120); const was = (await view()).steps[9]; await at('step-9').click(); assert.equal((await view()).steps[9], !was); assert.equal(await at('step-9').getAttribute('aria-pressed'), String(!was)); await at('step-9').focus(); await p.page.keyboard.press('ArrowRight'); assert.equal(await p.evaluate(() => document.activeElement.dataset.k), 'step-10');
     await at('pad-0').focus(); await p.page.keyboard.down('Enter'); assert.equal(await at('pad-0').getAttribute('data-down'), 'true'); await p.page.keyboard.up('Enter'); assert.equal(await at('pad-0').getAttribute('data-down'), null);
     await run('controls.open', { path: 'Track' }); await at('pads-actions').click(); assert.deepEqual(await small(), [0]);
-    assert.deepEqual(await p.locator('.cp-pad:not([hidden])').allTextContents(), ['Add free track', 'Add track', 'Duplicate track']);
+    assert.deepEqual(await p.locator('.cp-pad:not([hidden])').allTextContents(), ['Add free track', 'Keep what I just played', 'Freeze track', 'Unfreeze track', 'Bounce in place', 'Add track', 'Duplicate track']);
     await shot('actions'); await at('pads-play').click();
     await at('track').selectOption('0'); await run('controls.open', { path: 'Track > Sound' }); await at('pad-1').click(); assert.match(await at('step-0').getAttribute('aria-label'), /Snare/); await shot('drums');
 

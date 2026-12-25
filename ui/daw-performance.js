@@ -33,7 +33,7 @@ function controls(g) {
     h('button',{ type:'button', 'data-k':'tempo-menu', 'aria-label':msg('app-tempo'),
       title:msg('app-tempo'), onclick:e => g.tempoMenu(e.currentTarget)
     },icon('down',15)),
-    h('button',{ type:'button', 'data-k':'capture', 'aria-label':msg('keep-playing'),
+    A.capture.fresh() && h('button',{ type:'button', 'data-k':'capture', 'aria-label':msg('keep-playing'),
       title:msg('keep-playing'), onclick:e => keep(e.currentTarget)
     },msg('keep-short'))
   ];

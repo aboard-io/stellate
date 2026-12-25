@@ -234,6 +234,12 @@ async function testWorkletAndWebBackend(useSab) {
   // Test 8-watcher cap & 9th refusal with a sentence
   for (let i = 0; i < 4; ++i) stops.push(M.watch({ t: i + 1 }, 'level', () => {}));
   assert.throws(() => M.watch({ master: true }, 'gain', () => {}), /At most eight taps can be watched at once\./);
+  // A second picture of a thing that is watched takes no place of its own, and the first may go before it.
+  let twice = 0;
+  const again = M.watch({ t: 1 }, 'level', () => { ++twice; });
+  stops.splice(4, 1)[0]();
+  assert.throws(() => M.watch({ master: true }, 'gain', () => {}), /At most eight/, 'it is still watched for the second');
+  stops.push(again);
 
   // Let tapWatch promises settle
   for (let i = 0; i < 20; ++i) await Promise.resolve();

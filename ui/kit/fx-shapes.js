@@ -61,18 +61,19 @@ function dipDown(d, x) {
 const dipGain = (d, x) => 1 - dipDown(d, x) * d.depth;
 
 // ================================================================== what the engine says while it plays
-/** the taps a picture asks for. `on` is called with (kind, what came). It says 'live', 'test' (a stand-in) or '' */
+/** the taps a picture asks for. `on` is called with (kind, what came). It says 'live', 'test' (a stand-in) or ''. The
+ *  engine measures a few things at a time: `refused` is when it had no room for this one, to ask again later */
 function taps(face, kinds, on) {
   const M = root.S88 || {}, stops = [];
-  let seen = 0, refused = '';
-  if (typeof M.watch !== 'function' || !face.place) return { word: () => '', refused: () => '', stop() {} };
+  let seen = 0, refused = 0;
+  if (typeof M.watch !== 'function' || !face.place) return { word: () => '', refused: 0, stop() {} };
   for (const kind of kinds) {
     try {
       const stop = M.watch(face.place, kind, d => { if (d.live) { seen = performance.now(); on(kind, d); } }, { hz: 30 });
       if (typeof stop === 'function') stops.push(stop);
-    } catch (e) { refused = String((e && e.message) || e); }
+    } catch { refused = performance.now(); }
   }
-  return { refused: () => refused, stop() { for (const f of stops.splice(0)) f(); },
+  return { refused, stop() { for (const f of stops.splice(0)) f(); },
     word: () => (performance.now() - seen < 300 ? (/** @type {any} */ (M.watch).fake ? 'test' : 'live') : '') };
 }
 const RATE = () => { const f = root.S88 && root.S88.sampleRate; return (typeof f === 'function' ? f() : 0) || 48000; };
@@ -106,6 +107,7 @@ function view(face) {
   });
   function show() {
     if (w < 24 || ht < 24) return;
+    if (tap?.refused && performance.now() - tap.refused > 1000) { tap.stop(); tap = null; }
     if (!tap) tap = taps(face, face.sheet.live.filter(k => made.kinds.includes(k)), made.hear);
     const word = tap.word(), time = performance.now();
     if (word && still.matches && time - drawnAt < 700) return; // (a person who asked for less motion: a figure now and then)
@@ -119,7 +121,7 @@ function view(face) {
       const v = face.p()[g.k]; if (g.v !== v) { g.v = v; g.e.sees(v, P.dragging); }
     }
     el.dataset.word = now.word;
-    face.say?.(now.word, now.text, tap.refused());
+    face.say?.(now.word, now.text);
   }
   const ro = new ResizeObserver(() => { w = el.clientWidth; ht = el.clientHeight; was = ''; show(); });
   ro.observe(el);

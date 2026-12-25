@@ -336,7 +336,9 @@ function capture(c,a) {
   if (bpm !== c.s.bpm) ops.push(O.set(['bpm'],bpm));
   return ops;
 }
-A.capture = { midi, recent, latest, guess, learn:on => { pad = on ? 'learn' : null; }, pad:() => pad };
+/** whether anything was played that could be kept. Asked at every frame, so it only looks for a note */
+const fresh = () => memory.some(list => list && list.length > 0);
+A.capture = { midi, recent, latest, fresh, guess, learn:on => { pad = on ? 'learn' : null; }, pad:() => pad };
 D.listeners.push((why,ops) => {
   if (why === 'load' || ops.some(x => !x.path.length)) {
     delete M.tappedBpm;

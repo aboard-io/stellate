@@ -15,6 +15,7 @@ try {
     g.U.t = 2;
     g.paint();
   });
+  assert.equal(await p.locator('.bar [data-k=capture]').count(),0,'nothing was played, so there is nothing to keep');
   const button = k => p.locator('.bar [data-k="' + k + '"]');
   const tap = button('tap-tempo');
   const box = await tap.boundingBox();
@@ -33,6 +34,16 @@ try {
     S88.liveNoteOn(2,60,87);
     S88.liveNoteOff(2,60);
   });
+  const whole = async () => p.evaluate(() => {
+    const boxes = [...document.querySelectorAll('.bar button')].map(e => [e.textContent, e.getBoundingClientRect()]).filter(q => q[1].width);
+    return boxes.flatMap(([a, r], i) => boxes.slice(i + 1).filter(([, q]) => r.left < q.right - 1 && q.left < r.right - 1 && r.top < q.bottom - 1 && q.top < r.bottom - 1).map(q => a + ' over ' + q[0]));
+  });
+  await button('capture').waitFor();
+  for (const width of [320,390]) {
+    await p.setViewportSize({ width,height:844 });
+    await p.waitForTimeout(300);
+    assert.deepEqual(await whole(),[],'the bar at ' + width);
+  }
   await button('capture').tap();
   await p.getByRole('menuitem',{ name:/Keep the song tempo/ }).tap();
   assert.equal(await p.evaluate(() => S88.song.tracks[2].patterns.at(-1).notes[0].v),87);

@@ -31,7 +31,8 @@ try {
   const d = await open(1280, 800), { p, id, key, rest, song } = d;
   assert.equal(await p.locator('.fst').count(), 2, 'a strip for each'); await d.shot('strip');
   await d.face(0); await tidy(p, 'Pump'); await d.shot('pump');
-  assert.equal(await p.locator('.ff-word').textContent(), 'Test', 'nothing measures it, so it is a test');
+  assert.equal(await p.locator('.ff-word').textContent(), 'Live', 'the engine itself is what it draws');
+  await p.evaluate(() => { window.S88.watch.fake = true; }); await rest(200); assert.equal(await p.locator('.ff-word').textContent(), 'Test', 'a stand-in is never Live'); await p.evaluate(() => { delete window.S88.watch.fake; }); await rest(200);
   const knobs = await p.locator('.ff-main > .ff-set .ff-c').count(); assert(knobs <= 7, 'six settings and what it hears, at most: ' + knobs);
   ok('Pump opens on its picture, with ' + knobs + ' things to set');
 

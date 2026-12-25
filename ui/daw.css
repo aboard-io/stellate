@@ -19,6 +19,11 @@ body.pl { background: var(--pl-ground) }
 @media (max-width: 480px) {
   .pl .lcd .pos { min-width: 52px; font-size: 15px }
   .pl .lcd > [data-k] { padding-inline: 6px !important }
+  /* something was just played: keeping it takes the place of the time, which the playing head shows too */
+  .pl .lcd:has([data-k=capture]) .pos { display: none }
+}
+@media (max-width: 370px) {
+  .pl .lcd .pos, .pl .lcd:has([data-k=capture]) [data-k=tempo-menu] { display: none } /* (the song's menu has the tempo) */
 }
 .lcd .pos { font-size: 19px; font-weight: 600; min-width: 74px }
 .pl .lcd button { color: #e3e6e6 } .pl .lcd button:hover { background: #3a3f45; color: #fff }

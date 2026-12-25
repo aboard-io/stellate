@@ -667,6 +667,7 @@ interface S88AppApi {
   capture: {
     midi(st:number, a:number, b:number, t:number): boolean;
     latest(): number;
+    fresh(): boolean;
     recent(t:number): { notes:unknown[]; bpm?:number; first?:number; length?:number } | null;
     guess(notes:{ms:number; v:number}[]): { bpm:number; first:number };
     learn(on:boolean): void;
