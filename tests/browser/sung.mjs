@@ -50,7 +50,142 @@ const sideways = p => p.evaluate(() => document.documentElement.scrollWidth <= i
 const near = (a, b, e, why) => assert(Math.abs(a - b) <= e, `${why}: ${a} and ${b}`), wait = (p, ms = 250) => p.waitForTimeout(ms);
 const pitch = async (p, i) => { const n = (await notes(p))[i]; return n.to ?? n.was; };
 /** every control over the notes: none is off the window, and under a finger each is large enough */
-const reach = (p, least) => p.evaluate(least => [...document.querySelectorAll('.room .nebar button, .room .nebar select, .room .sungbar [role=slider]')].filter(e => e.offsetWidth).map(e => [e.dataset.k || e.getAttribute('aria-label'), e.getBoundingClientRect()]).filter(([, r]) => r.height < least - 0.5 || r.width < least - 0.5 || r.left < 0 || r.right > innerWidth + 0.5).map(([k, r]) => [k, Math.round(r.width), Math.round(r.height), Math.round(r.left)]), least);
+const reach = (p, least) => p.evaluate(least => [...document.querySelectorAll('.room .nebar button, .room .nebar select, .room .sungbar [role=slider], .room .sungbar button, .room .sungbar input')].filter(e => e.offsetWidth).map(e => [e.dataset.k || e.getAttribute('aria-label'), e.getBoundingClientRect()]).filter(([, r]) => r.height < least - 0.5 || r.width < least - 0.5 || r.left < 0 || r.right > innerWidth + 0.5).map(([k, r]) => [k, Math.round(r.width), Math.round(r.height), Math.round(r.left)]), least);
+
+const undo = async p => {
+  await p.evaluate(() => window.S88C.exec('edit.undo'));
+  await wait(p);
+};
+async function listenAgain(p) {
+  const openMenu = async () => {
+    await p.locator('.room [data-k=sungmore]').click();
+    const listen = p.getByRole('menuitem', { name: /Listen again/ });
+    assert.match(await listen.textContent(), /replaces your edits/);
+    await listen.click();
+  };
+  const asked = () => p.evaluate(() => window.ear.asked);
+  const n = await asked();
+  await openMenu();
+  await p.waitForFunction(n => window.ear.asked > n, n);
+  await p.locator('.room .sung .neg').waitFor();
+  const original = await notes(p);
+  await p.locator('.room [data-k=sungsnap]').click();
+  await wait(p);
+  const tuned = await notes(p);
+  assert.notDeepEqual(tuned, original);
+  await openMenu();
+  await p.getByRole('menuitem', { name: 'Cancel' }).click();
+  assert.equal(await asked(), n + 1);
+  assert.deepEqual(await notes(p), tuned);
+  await openMenu();
+  await p.getByRole('menuitem', { name: 'Replace edits' }).click();
+  await wait(p);
+  assert.equal(await asked(), n + 2);
+  assert.deepEqual(await notes(p), original);
+  await undo(p);
+  assert.deepEqual(await notes(p), tuned);
+  await p.locator('.room').getByRole('button', { name: 'Restore all notes' }).click();
+  await wait(p);
+  assert.deepEqual(await notes(p), original);
+}
+
+async function keySteps(p, key) {
+  const start = await steps(p), before = await notes(p);
+  await p.keyboard.press(key);
+  const first = await notes(p);
+  await p.keyboard.press(key);
+  assert.equal(await steps(p), start + 2);
+  await undo(p);
+  assert.deepEqual(await notes(p), first);
+  await undo(p);
+  await p.keyboard.down(key);
+  await wait(p, 80);
+  await p.keyboard.down(key);
+  await p.keyboard.down(key);
+  await p.keyboard.up(key);
+  assert.equal(await steps(p), start + 1);
+  assert.notDeepEqual(await notes(p), first);
+  await undo(p);
+  assert.deepEqual(await notes(p), before);
+}
+
+async function typeValues(p) {
+  const room = p.locator('.room'), before = await notes(p);
+  const slider = name => room.getByRole('slider', { name });
+  const value = name => room.getByRole('textbox', { name: name + ' value' });
+  await slider('Vibrato').focus();
+  await keySteps(p, 'ArrowDown');
+  await slider('Vibrato').focus();
+  await p.keyboard.type('125');
+  await p.keyboard.press('Enter');
+  await wait(p);
+  assert.equal((await notes(p))[3].vib, 125);
+  await value('Throat').fill('-4');
+  await p.keyboard.press('Escape');
+  assert.equal((await notes(p))[3].throat, undefined);
+  await value('Throat').fill('-4');
+  await p.keyboard.press('Enter');
+  await wait(p);
+  assert.equal((await notes(p))[3].throat, -4);
+  await value('Drift').fill('300');
+  await p.keyboard.press('Tab');
+  assert.equal(await slider('Drift').getAttribute('aria-valuenow'), '100');
+  await value('Tune').fill('50%');
+  await p.keyboard.press('Enter');
+  await wait(p);
+  assert.equal(await slider('Tune').getAttribute('aria-valuenow'), '50');
+  assert.deepEqual((await notes(p)).filter((_, i) => i !== 3), before.filter((_, i) => i !== 3));
+  await room.getByRole('button', { name: 'Restore this note' }).click();
+  await wait(p);
+  assert.deepEqual(await notes(p), before);
+}
+
+// Feed the worker's stereo parts before release. Only the matching
+// edit can play, once, after release. The arrays are borrowed.
+async function previewOnRelease(p, q) {
+  await p.evaluate(() => {
+    const web = window.S88Web, receive = web.onSungPart;
+    const proto = AudioBufferSourceNode.prototype, start = proto.start;
+    const heard = window.ear.heard = [];
+    web.onSungPart = undefined;
+    proto.start = function (...args) {
+      const b = this.buffer;
+      if (b && b.getChannelData(0)[0] === 0.125) {
+        heard.push([b.length, b.getChannelData(1)[b.length - 1]]);
+      }
+      return start.apply(this, args);
+    };
+    window.ear.finish = () => { web.onSungPart = receive; proto.start = start; };
+    window.ear.send = () => {
+      const clip = window.S88.song.tracks.find(q => q.mode === 4).clips[0];
+      const { media, sung } = clip, n = sung.notes[3];
+      const job = { media, sung: structuredClone(sung) };
+      const rate = window.S88App.sung.T.rate(media);
+      const length = Math.min(n.b - n.a, Math.round(rate * 0.6));
+      const head = new Float32Array(100 * 2).fill(0.125);
+      const tail = new Float32Array((length - 100) * 2).fill(0.25);
+      receive(job, n.a, head);
+      head.fill(0);
+      receive(job, n.a + 100, tail);
+      tail.fill(0);
+      return length;
+    };
+  });
+  await p.mouse.move(q.x, q.y);
+  await p.mouse.down();
+  await p.mouse.move(q.x + 1, q.y - q.h, { steps: 4 });
+  await p.evaluate(() => window.ear.send());
+  await p.mouse.move(q.x + 1, q.y - q.h * 2, { steps: 4 });
+  const length = await p.evaluate(() => window.ear.send());
+  assert.deepEqual(await p.evaluate(() => window.ear.heard), []);
+  await shot(p, 'dragging-1280');
+  await p.mouse.up();
+  await wait(p);
+  assert.deepEqual(await p.evaluate(() => {
+    window.ear.finish();
+    return window.ear.heard;
+  }), [[length, 0.25]]);
+}
 
 async function desktop() {
   const p = await open(1280, 820), { id } = await which(p), word = p.locator('.room .sung-word'), at0 = await steps(p);
@@ -64,11 +199,17 @@ async function desktop() {
 
   // the whole window: the same editor
   await p.evaluate(i => window.S88Surface.page.g.settle(i), id); await p.waitForFunction(() => document.querySelector('.room .sung')); await wait(p, 700); await shot(p, 'room-1280'); assert.deepEqual(await reach(p, 24), []); assert.match(await word.textContent(), /18 notes/);
-  const found = await notes(p), hist = await steps(p);
+  await listenAgain(p);
+  const found = await notes(p);
+  const point = await show(p, 3);
+  await p.mouse.click(point.x, point.y);
+  await wait(p);
+  await typeValues(p);
+  const hist = await steps(p);
   // a press chooses a note, and it says how far out it is
-  let q = await show(p, 3); await p.mouse.click(q.x, q.y); assert.deepEqual(await chosen(p), [3]); await wait(p); assert.match(await word.textContent(), /^D4, 23 cents low$|^D4|^C4/); const said = await word.textContent(); await shot(p, 'chosen-1280');
+  let q = await show(p, 3); await p.mouse.click(q.x, q.y); assert.deepEqual(await chosen(p), [3]); await wait(p); assert.match(await word.textContent(), /^D4, 8 cents high$/); const said = await word.textContent(); await shot(p, 'chosen-1280');
   // up a step of the scale: the note lands on the key, by one step of undo, and comes back
-  q = await show(p, 3); await p.mouse.move(q.x, q.y); await p.mouse.down(); await p.mouse.move(q.x + 1, q.y - q.h, { steps: 4 }); await p.mouse.move(q.x + 1, q.y - q.h * 2, { steps: 4 }); await shot(p, 'dragging-1280'); await p.mouse.up(); await wait(p);
+  await previewOnRelease(p, await show(p, 3));
   const up = await pitch(p, 3); assert(up > found[3].was + 1 && Number.isInteger(up), 'it went up to a key: ' + up); assert.equal(await steps(p), hist + 1, 'a drag is one step'); assert.match(await word.textContent(), /in tune\. Sung as /); await shot(p, 'moved-1280');
   await p.evaluate(() => window.S88C.exec('edit.undo')); await wait(p); assert.deepEqual(await notes(p), found); assert.equal(await word.textContent(), said);
   // with Alt it is free of the keys
@@ -81,6 +222,7 @@ async function desktop() {
 
   // the keys: found, moved, put right and let go, with no hand on it
   await p.locator('.room .sung .neg').focus(); await p.keyboard.press('Escape'); await p.keyboard.press('Home'); assert.deepEqual(await chosen(p), [0]); await p.keyboard.press('PageDown'); assert.deepEqual(await chosen(p), [1]); assert(await p.evaluate(() => document.activeElement.dataset.k === 'roll'), 'the keys stay there');
+  await keySteps(p, 'ArrowUp');
   await p.keyboard.press('Enter'); assert.equal(await pitch(p, 1), Math.round(found[1].was)); await p.keyboard.press('ArrowUp'); const higher = await pitch(p, 1); assert(higher > found[1].was + 0.5, "up a step: " + higher + " from " + found[1].was); await p.keyboard.press('Alt+ArrowUp'); near(await pitch(p, 1), higher + 0.1, 0.001, 'ten cents'); await p.keyboard.press('Shift+ArrowDown'); near(await pitch(p, 1), higher - 11.9, 0.001, 'an octave'); await wait(p); { const s = await place(p, 1), r = await p.locator('.room .sung').boundingBox(); assert(s.y > r.y && s.y < r.y + r.height, 'and it is seen'); } await p.keyboard.press('ArrowRight'); assert((await notes(p))[1].start != null || (await notes(p))[2].a - found[1].b < 2000);
   await p.keyboard.press('Backspace'); assert.equal((await notes(p)).length, 17); assert.deepEqual(await chosen(p), []); while (await steps(p) > hist) await p.evaluate(() => window.S88C.exec('edit.undo')); await wait(p); assert.deepEqual(await notes(p), found);
 
@@ -102,6 +244,69 @@ async function phone() {
   const p = await open(390, 844, { isMobile: true, hasTouch: true, deviceScaleFactor: 2, reducedMotion: 'reduce' }), { id } = await which(p), cdp = await p.context().newCDPSession(p), send = (type, ...pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], i) => ({ x, y, id: i })) });
   await p.evaluate(i => window.S88Surface.page.g.settle(i), id); await p.locator('.room [data-k=sungfind]').waitFor(); await wait(p, 600); await shot(p, 'start-390'); await p.locator('.room [data-k=sungfind]').tap(); await p.waitForFunction(() => document.querySelector('.room .sung')); await wait(p, 700); await shot(p, 'room-390');
   assert(await sideways(p), 'the page does not go sideways'); assert.deepEqual(await reach(p, 44), []);
+  const room = p.locator('.room'), word = room.locator('.sung-word');
+  const original = await notes(p);
+  const first = await show(p, 0);
+  await send('touchStart', [first.x, first.y]);
+  assert.match(await word.textContent(), /^A3, 23 cents low$/);
+  assert.deepEqual(await chosen(p), [0]);
+  await send('touchEnd');
+  await room.getByRole('button', { name: 'Tune this note' }).tap();
+  await wait(p);
+  assert.equal(await pitch(p, 0), 57);
+  assert.match(await word.textContent(), /in tune.*23 cents low/);
+  assert.match(await room.locator('.sung-head').innerText(), /pitch, timing, loudness/);
+  assert.deepEqual(await reach(p, 44), []);
+  await shot(p, 'tuned-390');
+  const second = await show(p, 1);
+  await p.touchscreen.tap(second.x, second.y);
+  await wait(p);
+  assert.match(await word.textContent(), /^B3, 12 cents high$/);
+  assert.equal(await room.getByRole('button', { name: 'Restore this note' }).count(), 0);
+  await room.getByRole('button', { name: 'Tune this note' }).tap();
+  await wait(p);
+  await room.getByRole('button', { name: 'Restore this note' }).tap();
+  await wait(p);
+  assert.deepEqual((await notes(p)).slice(1), original.slice(1));
+  assert.equal(await pitch(p, 0), 57);
+  await undo(p); await undo(p); await undo(p);
+  assert.deepEqual(await notes(p), original);
+
+  // Both ends can be taken outside the note. A short middle still moves.
+  await p.evaluate(() => { window.S88App.U.roll.snap = 0; });
+  for (const [index, end, sign] of [[3, 'end', 1], [4, 'start', -1]]) {
+    const at = await show(p, index);
+    if (index === 4) {
+      await p.touchscreen.tap(at.x, at.y);
+      await wait(p);
+      assert.match(await word.textContent(), /2 cents high/);
+    }
+    const x = (sign > 0 ? at.x1 : at.x0) + sign * 21, y = at.y - sign * 20;
+    await send('touchStart', [x, y]);
+    await send('touchMove', [x - sign * 14, y]);
+    await send('touchEnd'); await wait(p);
+    const n = (await notes(p))[index];
+    assert(n[end] != null);
+    assert.equal(n[end === 'end' ? 'start' : 'end'], undefined);
+    await undo(p);
+  }
+  await p.evaluate(() => {
+    const A = window.S88App, C = window.S88C;
+    const t = window.S88.song.tracks.findIndex(q => q.mode === 4);
+    const x = A.sung.clip(C.ctx(), { t, k: 0 });
+    const g = A.sung.geo(C.ctx(), x), n = x.sung.notes[5];
+    C.exec('sung.time', { t, k: 0, notes: [5], end: g.place(n.a + g.rate * 0.05) });
+  });
+  await wait(p);
+  const short = await show(p, 5);
+  assert(short.x1 - short.x0 < 44);
+  await send('touchStart', [short.x, short.y]);
+  await send('touchMove', [short.x, short.y - short.h * 2]);
+  await send('touchEnd'); await wait(p);
+  assert(await pitch(p, 5) > original[5].was);
+  await undo(p); await undo(p);
+  assert.deepEqual(await notes(p), original);
+
   // one finger takes a note at once
   const found = await notes(p); let q = await show(p, 1); await send('touchStart', [q.x, q.y]); for (let i = 1; i <= 6; ++i) await send('touchMove', [q.x, q.y - q.h * 2 * i / 6]); await shot(p, 'dragging-390'); await send('touchEnd'); await wait(p, 400); assert((await pitch(p, 1)) > found[1].was + 0.6, 'moved by a finger'); await p.evaluate(() => window.S88C.exec('edit.undo')); await wait(p);
   // two move the page and make it larger, and what the first began is taken back

@@ -13,7 +13,14 @@ Object.assign(P.ICONS, { wave: 'M3 12h2l2-6 3 14 3-18 3 14 2-4h3' });
 
 // ---- a plain tone, to hear a pitch on: the exact one, between the keys or not
 let ac = null, ring = null, lastTone = 0;
-const hush = () => { if (!ring) return; const { o, v } = ring; ring = null; v.gain.setTargetAtTime(0, ac.currentTime, 0.02); o.stop(ac.currentTime + 0.15); };
+const hush = () => {
+  if (!ring) return;
+  const { o, v } = ring;
+  ring = null;
+  v.gain.cancelScheduledValues(ac.currentTime);
+  v.gain.setTargetAtTime(0, ac.currentTime, 0.02);
+  o.stop(ac.currentTime + 0.15);
+};
 const tone = p => {
   if (!window.AudioContext) return;
   if (!ac) ac = new AudioContext();
@@ -25,9 +32,60 @@ const tone = p => {
   o.connect(v).connect(ac.destination); o.start(); o.stop(now + 1); ring = { o, v };
 };
 
+// The web worker returns the tuned take in parts. Keep at most the first
+// 600 ms of the dragged note, even when it straddles two parts.
+let preview = null;
+if (window.S88Web) window.S88Web.onSungPart = (job, from, data) => {
+  const p = preview;
+  if (!p || p.media !== job.media) return;
+  const clip = p.current();
+  if (!clip || !window.S88Ops.equal(clip.sung, job.sung)) return;
+  const n = N.notes(clip)[p.i];
+  const a = Math.max(p.geo.from, N.start(n));
+  const b = Math.min(p.geo.from + p.geo.len, N.end(n));
+  const length = Math.min(b - a, Math.round(p.geo.rate * 0.6));
+  const start = clip.rev ? b - length : a;
+  const lo = Math.max(start, from), hi = Math.min(start + length, from + data.length / 2);
+  if (hi <= lo) return;
+  if (p.job !== job) {
+    p.job = job;
+    p.buffer = ac.createBuffer(2, length, p.geo.rate);
+    p.filled = 0;
+  }
+  for (let ch = 0; ch < 2; ++ch) {
+    const out = p.buffer.getChannelData(ch);
+    for (let f = lo; f < hi; ++f) {
+      out[clip.rev ? b - f - 1 : f - start] = data[(f - from) * 2 + ch];
+    }
+  }
+  p.filled += hi - lo;
+  if (p.released) playPreview(p);
+};
+function playPreview(p) {
+  if (!p.buffer || p.filled !== p.buffer.length) return;
+  // An intermediate pitch can finish before the finger comes up.
+  if (!window.S88Ops.equal(p.job.sung, p.released.sung)) return;
+  preview = null;
+  if (p.current() !== p.released) return;
+  if (ac.state !== 'running' || performance.now() > p.until) return;
+  hush();
+  const o = ac.createBufferSource(), v = ac.createGain(), now = ac.currentTime;
+  o.buffer = p.buffer;
+  const fade = Math.min(0.01, o.buffer.duration / 3);
+  v.gain.setValueAtTime(0, now);
+  v.gain.linearRampToValueAtTime(0.65, now + fade);
+  v.gain.setValueAtTime(0.65, now + o.buffer.duration - fade);
+  v.gain.linearRampToValueAtTime(0, now + o.buffer.duration);
+  o.connect(v).connect(ac.destination);
+  o.start(); ring = { o, v };
+  o.onended = () => { if (ring?.o === o) ring = null; };
+}
+
 window.S88DawSung = g => {
 const { U, nice, color, say, paint, playing } = g;
-let can = null, front = null, seek = false;
+let can = null, front = null, seek = false, keyStep = 0;
+// The editor can be drawn again between repeats of a held key.
+const keyId = e => 'sungkey:' + (e.repeat ? keyStep : ++keyStep) + ':' + e.key;
 const ctx = () => C.ctx(), whichOf = t => { const l = S().tracks[t].clips || [], k = A.U.audio ? A.U.audio.clip : 0; return l[k] ? k : 0; };
 const record = () => g.enter && h('button', { type: 'button', class: 'pl-b', 'data-k': 'sungwave', title: msg('sung-waveform-help'), onclick: () => g.enter('room:recording') }, icon('wave', 16), msg('sung-waveform'));
 
@@ -38,7 +96,7 @@ const nameOf = (t, n) => { const s = S(), tune = s.tracks[t].tuning || s.tuning,
 const spoken = (t, p) => {
   const keys = keysOf(t); let n = 60; keys.forEach((q, i) => { if (q != null && Math.abs(q - p) < Math.abs((keys[n] ?? 1e9) - p)) n = i; });
   const cents = Math.round((p - (keys[n] ?? p)) * 100), note = nameOf(t, n);
-  return Math.abs(cents) < 3 ? msg('sung-in-tune', { note }) : msg(cents < 0 ? 'sung-low' : 'sung-high', { note, cents: Math.abs(cents) });
+  return cents === 0 ? msg('sung-in-tune', { note }) : msg(cents < 0 ? 'sung-low' : 'sung-high', { note, cents: Math.abs(cents) });
 };
 const about = (t, n) => (Math.abs(N.pitch(n) - n.was) < 0.005 ? spoken(t, n.was) : msg('sung-moved', { now: spoken(t, N.pitch(n)), was: spoken(t, n.was) }));
 
@@ -79,7 +137,10 @@ const part = (body, t) => {
   const run = (id, a, merge) => C.exec(id, { ...at, ...a }, merge ? { merge } : {}), g0 = A.sung.geo(ctx(), x0);
   const s0 = Math.floor(x0.at / BAR) * BAR, grid = Math.max(BAR, Math.ceil((g0.end - 1e-6) / BAR) * BAR - s0), keys = keysOf(t), col = color(t);
   A.sung.curve(x0).then(fresh => { if (fresh) paint(); });
-  const curve = () => A.sung.of(x0.media).curve, sel = () => A.sung.chosen(ctx(), at), pick = idxs => run('sung.select', { notes: idxs });
+  const curve = () => A.sung.of(x0.media).curve, sel = () => A.sung.chosen(ctx(), at), pick = idxs => {
+    preview = null;
+    return run('sung.select', { notes: idxs });
+  };
   const nearKey = p => { let n = 60; for (let i = 0; i < 128; ++i) if (keys[i] != null && Math.abs(keys[i] - p) < Math.abs((keys[n] ?? 1e9) - p)) n = i; return n; };
   // the notes as the editor's own kind: a key, a step and a length, so that its rows, its box and its scrolling need nothing new
   let of = null, made = null, places = null;
@@ -111,8 +172,9 @@ const part = (body, t) => {
     if (back) out.reverse(); if (!out.length) return [[X0, null, 3, mid], [X1, null, 3, mid]]; out[0][0] = X0; if (out.length > 1) out[out.length - 1][0] = X1; else out.push([X1, null, out[0][2], mid]); return out;
   };
   const blob = (c, pts, dy = 0) => { c.beginPath(); pts.forEach(([X, , r, m], i) => (i ? c.lineTo(X, m + dy - r) : c.moveTo(X, m + dy - r))); for (let i = pts.length; i--;) c.lineTo(pts[i][0], pts[i][3] + dy + pts[i][2]); c.closePath(); };
-  let label = null;
+  let label = null, sync = () => {};
   const draw = (c, v, seen) => {
+    sync();
     const l = list(), on = new Set(sel()), p = spans(); label = null; c.lineJoin = 'round';
     l.forEach((n, i) => p[i].forEach((q, pass) => {
       const X0 = v.x(q[0]), X1 = v.x(q[1]); if (X1 < seen[0] - 20 || X0 > seen[1] + 20) return;
@@ -121,7 +183,7 @@ const part = (body, t) => {
       if (ghost) { const [a, b] = sungAt(n); c.setLineDash([3, 3]); c.strokeStyle = '#6a7073'; c.lineWidth = 1.25; const w = v.x(b - s0) - v.x(a - s0); blob(c, pts.map(z => [v.x(a - s0) + (z[0] - X0) / Math.max(1, X1 - X0) * w, 0, z[2], z[3]]), from - mid); c.stroke(); c.setLineDash([]); }
       blob(c, pts); c.fillStyle = `color-mix(in srgb, ${col} ${mine ? 78 : 52}%, #fff)`; c.fill(); c.strokeStyle = mine ? INK : `color-mix(in srgb, ${col} 82%, #000)`; c.lineWidth = mine ? 2.25 : 1; c.stroke();
       c.beginPath(); let pen = false; for (const [X, y] of pts) { if (y == null) { pen = false; continue; } if (pen) c.lineTo(X, y); else c.moveTo(X, y); pen = true; } c.strokeStyle = '#fff'; c.lineWidth = 3.5; c.stroke(); c.strokeStyle = INK; c.lineWidth = 1.4; c.stroke(); c.restore();
-      if (!pass && (i === hover || (mine && on.size === 1))) label = [n, X0, mid - v.RH * 0.5, mid + v.RH * 0.5];
+      if (!pass && (on.size ? mine && on.size === 1 : i === hover)) label = [n, X0, mid - v.RH * 0.5, mid + v.RH * 0.5];
     }));
     if (label) said(c, v, seen, ...label);
   };
@@ -134,34 +196,76 @@ const part = (body, t) => {
   };
 
   // ---- the hand
-  /** the note under a place, with some room round it for a finger */
+  // Each end has 44 px under a finger. On a short note put more of
+  // that reach outside, leaving at least half the note for moving it.
+  const edge = width => Math.min(touch ? 22 : 8, width / 4);
   const hit = (v, w) => {
-    const l = list(), p = spans(), sx = touch ? 14 : 5, sy = Math.max(v.RH / 2, touch ? 22 : 9); let best = -1, far = 1e9;
-    l.forEach((n, i) => { const q = p[i][0]; if (!q) return; const X0 = v.x(q[0]), X1 = v.x(q[1]), dx = Math.max(0, X0 - w.X, w.X - X1), dy = Math.abs(w.Y - yOf(v, N.pitch(n))); if (dx > sx || dy > sy) return; const d = dx * 2 + dy; if (d < far) { far = d; best = i; } });
+    const p = spans(), sy = Math.max(v.RH / 2, touch ? 22 : 9);
+    let best = -1, far = Infinity;
+    list().forEach((n, i) => {
+      const q = p[i][0]; if (!q) return;
+      const left = v.x(q[0]), right = v.x(q[1]);
+      const dx = Math.max(0, left - w.X, w.X - right);
+      const dy = Math.abs(w.Y - yOf(v, N.pitch(n)));
+      if (dx > (touch ? 44 - edge(right - left) : 5) || dy > sy) return;
+      const d = dx * 2 + dy;
+      if (d < far) { far = d; best = i; }
+    });
     return best;
   };
-  /** which end of a note a place is on: -1, 1, or 0 for its middle */
-  const endAt = (v, i, X) => { const q = spans()[i][0], X0 = v.x(q[0]), X1 = v.x(q[1]), edge = Math.min(touch ? 16 : 8, (X1 - X0) / 4); return X < X0 + edge ? -1 : X > X1 - edge ? 1 : 0; };
+  const endAt = (v, i, X) => {
+    const q = spans()[i][0], left = v.x(q[0]), right = v.x(q[1]);
+    const inside = edge(right - left);
+    return X < left + inside ? -1 : X > right - inside ? 1 : 0;
+  };
   const speak = i => { const n = list()[i], K = window.S88Keymaps; if (n && K) K.announce(about(t, n)); };
   const sound = p => { if (!playing() && Math.abs(p - (ring ? lastTone : -1)) > 0.01) tone(p); };
   /** a press on a note, or beside one. d: the editor's drag, box and where */
   const down = (v, ev, w, i, id, d) => {
+    preview = null;
     const z = d.tool();
     if (z === 4) { const kill = e => { const j = hit(v, d.where(e)); if (j >= 0) run('sung.remove', { notes: [j] }, id); }; kill(ev); return d.drag(ev, kill); }
     if (z === 5) { if (i >= 0) { run('sung.split', { notes: [i], at: s0 + w.s }); paint(); } return; }
     if (z === 6) { if (i >= 0) { run('sung.join', { notes: [i] }); paint(); } return; }
     if (i < 0) return d.lasso(ev);
     if (ev.shiftKey) { pick(sel().includes(i) ? sel().filter(j => j !== i) : [...sel(), i]); return paint(); }
+    hover = -1;
     if (!sel().includes(i)) pick([i]);
-    const idx = sel().slice(), was = list().slice(), n0 = was[i], p0 = N.pitch(n0), q0 = spans()[i][0], end = z === 7 ? 0 : endAt(v, i, w.X); let way = end ? 'time' : ''; sound(p0);
+    const idx = sel(), was = list().slice(), n0 = was[i], p0 = N.pitch(n0);
+    const q0 = spans()[i][0], end = z === 7 ? 0 : endAt(v, i, w.X);
+    let way = end ? 'time' : '', moved = false;
+    sound(p0);
+    const current = () => {
+      if (playing() || U.t !== t || !front?.body.isConnected || front.t !== t || front.k !== k) return null;
+      const x = S().tracks[t]?.clips?.[k];
+      return x?.media === x0.media && sel().includes(i) ? x : null;
+    };
+    if (ac && window.S88Web && !playing()) preview = { current, i, geo: g0, media: x0.media };
     d.drag(ev, e => {
-      const q = d.where(e), dx = q.X - w.X, dy = q.Y - w.Y; if (!way && Math.hypot(dx, dy) < 5) return;
+      const q = d.where(e), dx = q.X - w.X, dy = q.Y - w.Y;
+      if (!moved && Math.hypot(dx, dy) < (end ? 3 : 5)) return;
+      moved = true;
       if (z === 7) return void run('sung.set', { notes: idx, gain: clamp(Math.round(((n0.gain || 0) - dy / 4) * 2) / 2, -60, 24) }, id);
       way = way || (Math.abs(dx) > Math.abs(dy) ? 'time' : 'pitch');
       if (way === 'pitch') { const by = Math.abs(dy) < v.RH * 0.35 ? 0 : pitchAt(v, yOf(v, p0) + dy) - p0; run('sung.move', { notes: idx, by, was, ...(by && !e.altKey ? { snap: 'key' } : {}) }, id); return sound(N.pitch(list()[i])); }
       const c = e.altKey ? 0 : d.snap(), from = s0 + (end > 0 ? q0[1] : q0[0]), to = from + dx / v.sw(), there = Math.abs(dx) < 3 ? from : c ? Math.round(to / c) * c : to;
       run('sung.time', end ? { notes: [i], [end < 0 ? 'start' : 'end']: there, was } : { notes: idx, by: there - from, was }, id);
-    }, () => speak(i));
+    }, e => {
+      if (!moved && idx.length > 1 && e.type === 'pointerup') pick([i]);
+      speak(i);
+      const p = preview;
+      if (!p || p.current !== current) return;
+      const x = current();
+      if (e.type !== 'pointerup' || !x || window.S88Ops.equal(n0, N.notes(x)[i])) {
+        preview = null;
+        return;
+      }
+      p.released = x;
+      p.until = performance.now() + 600;
+      setTimeout(() => { if (preview === p) preview = null; }, 600);
+      M.flush?.();
+      playPreview(p);
+    });
   };
   const nearest = i => { run('sung.snap', { notes: sel().includes(i) ? sel() : [i] }); sound(N.pitch(list()[i])); speak(i); };
   const move = (v, w, el) => { const i = hit(v, w); el.style.cursor = i < 0 ? '' : endAt(v, i, w.X) ? 'ew-resize' : 'grab'; if (i === hover) return false; hover = i; return true; };
@@ -170,12 +274,32 @@ const part = (body, t) => {
   // ---- everything a hand can do to the notes that are chosen, or to all of them
   const others = () => S().tracks.map((q, j) => [q, j]).filter(([q]) => q.mode !== 3 && q.mode !== 4), wait = p => Promise.resolve(p).catch(e => say(String(e.message || e))).then(() => paint());
   const go = (label, id, a, more) => ({ label, off: !C.when(id, { ...at, ...a }), go: () => { wait(run(id, a)); }, ...more });
+  const scope = () => {
+    const chosen = sel();
+    return chosen.length ? chosen : A.sung.played(ctx(), clip());
+  };
+  const restoreWord = () => sel().length === 1 ? msg('sung-restore-one')
+    : sel().length ? msg('sung-restore-chosen') : msg('sung-restore-all');
+  const tuneWord = () => sel().length === 1 ? msg('sung-tune-one')
+    : sel().length ? msg('sung-tune-chosen') : msg('sung-tune-all');
+  const again = el => {
+    const start = () => listen(t, k);
+    if (!A.sung.replacesEdits(clip())) return start();
+    menu(el, [
+      { head: msg('sung-replace-help') },
+      { label: msg('app-cancel'), go: () => el.focus() },
+      { label: msg('sung-replace'), bad: true, go: start },
+    ], { label: msg('sung-listen-again') });
+  };
   const actions = el => menu(el, [
     { head: sel().length ? msg('count-notes', { count: sel().length }) : msg('sung-all-the-notes') },
-    go(msg('sung-nearest'), 'sung.snap', {}), go(msg('sung-to-the-grid'), 'sung.quantise', { grid: d0.snap() || 2 }), go(msg('sung-as-sung'), 'sung.reset', {}), '-',
+    go(tuneWord(), 'sung.snap', { notes: scope() }),
+    go(msg('sung-to-the-grid'), 'sung.quantise', { grid: d0.snap() || 2 }),
+    scope().some(i => N.edited(list()[i])) &&
+      go(restoreWord(), 'sung.reset', { notes: scope() }, { note: msg('sung-restore-help') }), '-',
     go(msg('sung-write-notes'), 'sung.notes', {}), { label: msg('sung-match'), off: !others().length, go: () => menu(el, [{ head: msg('sung-match-head') }, ...others().map(([q, j]) => go(nice(q.name), 'sung.match', { from: j, octave: true }))], { label: msg('sung-match') }) },
     { label: msg('sung-harmony'), off: !C.when('sung.harmony', at), go: () => menu(el, [[2, 'sung-third-above'], [-2, 'sung-third-below'], [4, 'sung-fifth-above'], [-3, 'sung-fourth-below'], [7, 'sung-octave-above'], [-7, 'sung-octave-below']].map(([by, w]) => go(msg(w), 'sung.harmony', { by })), { label: msg('sung-harmony') }) }, '-',
-    { label: msg('sung-listen-again'), go: () => listen(t, k) },
+    { label: msg('sung-listen-again'), note: msg('sung-replace-help'), go: () => again(el) },
   ], { label: msg('sung-more') });
   let d0 = { snap: () => 1 }, asked = 0;
   // (the engine makes the new sound by itself, and the last one plays until it is there: a word says so)
@@ -186,15 +310,114 @@ const part = (body, t) => {
   const rightClick = (v, ev, i) => { if (i >= 0 && !sel().includes(i)) pick([i]); actions({ getBoundingClientRect: () => ({ left: ev.clientX, right: ev.clientX, top: ev.clientY, bottom: ev.clientY }), focus() {} }); };
   /** the sliders at the top: for what is chosen, or for every note the clip plays */
   const knobs = redraw => {
-    const idx = sel().length ? sel() : A.sung.played(ctx(), clip()), was = list().slice(), some = idx.map(i => was[i]).filter(Boolean), right = A.sung.pitches(S(), S().tracks[t]), one = sel().length === 1 ? some[0] : null;
-    const mean = (f, or) => (some.length ? Math.round(some.reduce((s, n) => s + (n[f] ?? or), 0) / some.length) : or);
-    const words = h('b', { class: 'sung-word', role: 'status' }, one ? about(t, one) : sel().length ? msg('sung-chosen', { count: some.length }) : msg('sung-every', { count: some.length }));
-    const row = (id, name, tip, value, o, set) => { const out = h('output', null, o.format(value)); return h('div', { class: 'sung-set', title: tip }, h('span', null, name, ' ', out), slider({ id: 'sung' + id, label: name, about: tip, value, color: col, ...o, set: (x, drag) => { out.textContent = o.format(x); set(x, drag); if (sel().length === 1) words.textContent = about(t, list()[sel()[0]]); redraw(); }, done: paint })); };
-    const per = v => msg('sung-percent', { value: v }), put = f => (x, drag) => run('sung.set', { notes: idx, [f]: x }, drag);
-    return h('div', { class: 'sungbar', role: 'group', 'aria-label': msg('sung-settings') }, h('div', null, words, ' ', wait1),
-      row('tune', msg('sung-tune'), msg('sung-tune-help'), N.tuned(some, right), { max: 100, format: per }, (x, drag) => run('sung.snap', { notes: idx, amount: x, was }, drag)),
-      row('vib', msg('sung-vibrato'), msg('sung-vibrato-help'), mean('vib', 100), { max: 200, def: 100, format: per }, put('vib')), row('drift', msg('sung-drift'), msg('sung-drift-help'), mean('drift', 100), { max: 100, def: 100, format: per }, put('drift')),
-      row('throat', msg('sung-throat'), msg('sung-throat-help'), mean('throat', 0), { min: -12, max: 12, def: 0, format: v => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v) }, put('throat')));
+    const right = A.sung.pitches(S(), S().tracks[t]);
+    const words = h('b', { class: 'sung-word', role: 'status' });
+    let previous, selected;
+    const action = (id, command) => h('button', {
+      type: 'button', class: 'pl-b', 'data-k': id,
+      onclick: () => {
+        // A selection change awaiting paint must never widen a restore.
+        if (!window.S88Ops.equal(sel(), selected)) return redraw();
+        run(command, { notes: selected.length ? selected : 'all' });
+        redraw(); paint();
+      },
+    });
+    const tune = action('sungsnap', 'sung.snap');
+    const restore = action('sungrestore', 'sung.reset');
+    const help = h('span', null, msg('sung-restore-help'));
+    restore.title = help.textContent;
+    const rows = [];
+    const row = (id, name, tip, get, o, set) => {
+      const input = h('input', {
+        class: 'pl-in', type: 'text', inputmode: o.min < 0 ? 'text' : 'decimal',
+        'aria-label': msg('hw-controls-value-of', { name }),
+      });
+      let value, gesture;
+      const bar = slider({
+        id: 'sung' + id, label: name, about: tip, color: col, ...o,
+        set: (x, drag) => {
+          set(x, drag.startsWith('key:') ? gesture : drag);
+          redraw();
+        },
+        done: paint,
+      });
+      const show = () => { input.value = o.format(value); };
+      input.onfocus = () => { input.value = String(value); input.select(); };
+      input.onclick = () => input.select();
+      input.onblur = () => {
+        if (!input.isConnected || !window.S88Ops.equal(sel(), selected)) return;
+        const raw = input.value.trim().replace(/−/g, '-').replace(',', '.').replace(/%$/, '').trim();
+        show();
+        if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)) return;
+        const n = clamp(Math.round(Number(raw)), o.min ?? 0, o.max);
+        if (n === value) return;
+        set(n); redraw(); paint();
+      };
+      input.onkeydown = e => {
+        e.stopPropagation();
+        if (e.key === 'Escape') input.value = String(value);
+        if (e.key === 'Enter' || e.key === 'Escape') {
+          e.preventDefault();
+          bar.focus({ preventScroll: true });
+        }
+      };
+      bar.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        gesture = keyId(e);
+        if (!/^[0-9.,+-]$/.test(e.key) && e.key !== 'Enter') return;
+        e.stopPropagation(); e.preventDefault();
+        input.focus({ preventScroll: true });
+        if (e.key !== 'Enter') {
+          input.value = e.key;
+          input.setSelectionRange(1, 1);
+        }
+      }, true);
+      rows.push(notes => {
+        value = get(notes);
+        bar.sees(value);
+        show();
+      });
+      return h('div', { class: 'sung-set', title: tip },
+        h('span', null, name, input), bar);
+    };
+    const mean = (f, or) => notes => notes.length
+      ? Math.round(notes.reduce((s, n) => s + (n[f] ?? or), 0) / notes.length) : or;
+    const per = v => msg('sung-percent', { value: v });
+    const put = f => (x, drag) => run('sung.set', { notes: scope(), [f]: x }, drag);
+    let start, lastDrag;
+    const snap = (amount, drag) => {
+      if (!drag || drag !== lastDrag) start = list();
+      lastDrag = drag;
+      run('sung.snap', { notes: scope(), amount, was: start }, drag);
+    };
+    const controls = h('div', { class: 'sungbar', role: 'group', 'aria-label': msg('sung-settings') },
+      h('div', { class: 'sung-head' }, h('div', null, words, ' ', wait1),
+        h('div', { class: 'sung-actions' }, tune, restore), help),
+      row('tune', msg('sung-tune'), msg('sung-tune-help'), notes => N.tuned(notes, right),
+        { max: 100, format: per }, snap),
+      row('vib', msg('sung-vibrato'), msg('sung-vibrato-help'), mean('vib', 100),
+        { max: 200, def: 100, format: per }, put('vib')),
+      row('drift', msg('sung-drift'), msg('sung-drift-help'), mean('drift', 100),
+        { max: 100, def: 100, format: per }, put('drift')),
+      row('throat', msg('sung-throat'), msg('sung-throat-help'), mean('throat', 0),
+        { min: -12, max: 12, def: 0, format: v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) },
+        put('throat')));
+    // During a drag the grid redraws in place. Keep its controls in step
+    // without replacing the element that has the pointer or keyboard.
+    sync = () => {
+      const chosen = sel(), all = list();
+      if (previous === all && window.S88Ops.equal(selected, chosen)) return;
+      previous = all; selected = chosen;
+      const notes = scope().map(i => all[i]), count = notes.length;
+      words.textContent = chosen.length === 1 ? about(t, notes[0])
+        : chosen.length ? msg('sung-chosen', { count }) : msg('sung-every', { count });
+      tune.textContent = tuneWord();
+      restore.textContent = restoreWord();
+      restore.hidden = !notes.some(N.edited);
+      rows.forEach(update => update(notes));
+    };
+    sync();
+    return controls;
   };
   const buttons = () => [record(), h('button', { type: 'button', class: 'pl-b', 'data-k': 'sungmore', 'aria-haspopup': 'menu', onclick: e => actions(e.currentTarget) }, msg('sung-more-button'), icon('down', 13))];
 
@@ -206,14 +429,14 @@ const part = (body, t) => {
     const step = { PageDown: 1, PageUp: -1, Home: -9, End: 9 }[k1]; if (step) return next(step);
     if (k1 === 'Escape') return l.length ? (pick([]), true) : false;
     if (!l.length) return /^Arrow/.test(k1) ? next(/Right|Up/.test(k1) ? 1 : -1) : false;
-    const up = { ArrowUp: 1, ArrowDown: -1 }[k1], on = { ArrowRight: 1, ArrowLeft: -1 }[k1], id = 'sungkey';
+    const up = { ArrowUp: 1, ArrowDown: -1 }[k1], on = { ArrowRight: 1, ArrowLeft: -1 }[k1], id = keyId(e);
     if (up) { run('sung.move', e.altKey ? { cents: up * 10 } : big ? { by: up * 12 } : { steps: up }, id); sound(N.pitch(list()[l[0]])); speak(l[0]); return true; }
     if (on) { run('sung.time', { by: on * (big ? 4 : e.altKey ? 0.1 : d0.snap() || 0.25) }, id); return true; }
     if (k1 === 'Enter') { nearest(l[0]); return true; }
     if (/^(Backspace|Delete)$/.test(k1)) { run('sung.remove', {}); return true; }
     return false;
   };
-  front = { t, k, key: e => { const r = key(e); if (r) { seek = true; paint(); } return !!r; } };
+  front = { t, k, body, key: e => { const r = key(e); if (r) { seek = true; paint(); } return !!r; } };
   /** the note the keys chose or moved, brought to where it is seen */
   const reveal = (e, v, left, top) => {
     if (!seek) return; seek = false; const i = sel()[0], q = i != null && spans()[i]?.[0]; if (!q) return;

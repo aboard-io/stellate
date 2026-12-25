@@ -1,6 +1,6 @@
 {
  "about": "These commands find the notes in a recording of one voice, and move them, put them in tune and shape them. The recording itself never changes: a clip keeps the notes and what was done to them.",
- "intro": "Give the notes in `notes`, as a list of numbers counted from 0, or as `all`. Without it, a command takes the notes that `sung.select` chose. `sung.snap`, `sung.set`, `sung.quantise`, `sung.reset`, `sung.notes` and `sung.match` take every note that the clip plays when none is chosen.\n\nA pitch is a key number and can have a fraction, so 57.23 is A3 and 23 cents. A place in time is in sixteenths from the start of the song. Each command is one step of undo.",
+ "intro": "Give the notes in `notes`, as a list of numbers counted from 0, or as `all`. Without it, a command takes the notes that `sung.select` chose. `sung.snap`, `sung.set`, `sung.quantise`, `sung.notes` and `sung.match` take every note that the clip plays when none is chosen.\n\nA pitch is a key number and can have a fraction, so 57.23 is A3 and 23 cents. A place in time is in sixteenths from the start of the song. Each command is one step of undo.",
  "guide": [
   "sung-notes",
   "recording"
@@ -16,7 +16,7 @@
  },
  "commands": {
   "sung.find": {
-   "about": "Listens to the recording of a clip and finds its notes.",
+   "about": "Finds the notes in a recording. A new listen replaces the notes and their edits in the part it hears.",
    "needs": "a clip whose recording is here",
    "changes": "the notes of the clip",
    "errors": "It ends with a sentence when the recording sounds like chords, when it finds no notes, and when this version cannot listen",
@@ -151,9 +151,10 @@
    "why": "It needs a recording of a voice, and a script in the manual has none"
   },
   "sung.reset": {
-   "about": "Puts notes back as they were sung.",
-   "needs": "a clip whose notes were found",
-   "changes": "the pitches, the times and the settings of the notes",
+   "about": "Restores the original pitch, timing, loudness and voice settings.",
+   "needs": "chosen notes, a list of notes or `notes=all`",
+   "changes": "only the chosen notes, or every note the clip plays with `notes=all`",
+   "notes": "A cut, join or removal stays. Use Undo to take it back.",
    "see": [
     "sung.snap"
    ],

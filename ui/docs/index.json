@@ -1170,6 +1170,10 @@
     "text": "Moving notes"
    },
    {
+    "id": "restoring-notes",
+    "text": "Restoring notes"
+   },
+   {
     "id": "keys",
     "text": "Keys"
    },

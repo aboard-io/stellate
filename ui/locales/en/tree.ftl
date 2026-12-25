@@ -606,9 +606,6 @@ tree-as-a-script = As a script
 # Labs > Synth book
 tree-as-drawn = As drawn
 
-# Track > Clip
-tree-as-sung = As sung
-
 # Track > Pattern > Words
 tree-as-the-dictionary-has-it = As the dictionary has it
 
@@ -6704,6 +6701,9 @@ tree-restart-tape = Restart tape
 
 # Studios > Course
 tree-restore-cello = Restore cello
+
+# Track > Clip
+tree-restore-notes = Restore notes
 
 # Choice for tracks.#.patterns.#.notes.#.lines.#.when
 tree-rests = Rests

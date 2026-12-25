@@ -42,7 +42,7 @@
       "docs/PITCH.md", "docs/PLUGIN-STANDARD.md", "src/stellate88/Pitch.*", "src/stellate88/SungTake.*",
       "tests/s88pitch.cpp", "tests/pitch.test.mjs", "tests/s88moth.cpp", "tests/commands/moth.js",
       "tests/browser/moth.mjs", "tests/moth.test.mjs", "tests/sung.test.mjs", "tests/commands/sung.js",
-      "tests/browser/sung.mjs",
+      "tests/browser/sung.mjs", "tests/browser/sung-real.mjs",
       "ui/aquarium*", "ui/os/app/aquarium.js", "src/stellate88/Aquarium.*", "docs/AQUARIUM.md",
       "tests/s88aquarium.cpp", "tests/commands/aquarium.js", "tests/browser/aquarium.mjs", "tests/aquarium*.mjs",
       "ui/os/app/audition.js",

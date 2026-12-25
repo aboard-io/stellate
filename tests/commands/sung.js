@@ -60,7 +60,55 @@ module.exports = (H, assert) => {
     }),
     'sung.set and sung.reset': ready(() => {
       run('sung.set', { notes: [1], drift: 0, vib: 150, bend: 20, gain: -3, throat: 2 }); assert.deepEqual(notes()[1], { ...found[1], drift: 0, vib: 150, bend: 20, gain: -3, throat: 2 }); valid();
-      assert(!C.can('sung.set', {})); run('sung.set', { vib: 0 }); assert(notes().every(n => n.vib === 0), 'none chosen: all of them'); run('sung.reset'); assert.deepEqual(notes(), found);
+      assert(!C.can('sung.set', {}));
+      run('sung.set', { vib: 0 });
+      assert(notes().every(n => n.vib === 0), 'none chosen: all of them');
+      run('sung.snap');
+      run('sung.time', { notes: [1], end: 23 });
+      const changed = notes(), before = steps();
+      assert(!C.can('sung.reset', {}));
+      assert(!C.can('sung.reset', { notes: [] }));
+      assert(!C.can('sung.reset', { notes: 'typo' }));
+      run('sung.select', { notes: [1] });
+      run('sung.reset');
+      assert.deepEqual(notes(), [changed[0], found[1], ...changed.slice(2)]);
+      assert.equal(steps(), before + 1);
+      doc.undo(); assert.deepEqual(notes(), changed);
+      run('sung.select', { notes: [0, 2] });
+      run('sung.reset');
+      assert.deepEqual(notes(), [found[0], changed[1], found[2], changed[3]]);
+      run('sung.reset', { notes: 'all' });
+      assert.deepEqual(notes(), found);
+    }),
+    'sung.reset: all restores only the notes played by a trimmed clip': ready(() => {
+      run('sung.snap');
+      const before = notes();
+      run('clip.split', { k: 0, at: 20 });
+      run('sung.reset', { k: 0, notes: 'all' });
+      assert.deepEqual(notes(), [found[0], ...before.slice(1)]);
+      assert.deepEqual(N.notes(clip(1)), before);
+    }),
+    'sung.find: warn only when another listen replaces edits': ready(async () => {
+      const changed = () => A.sung.replacesEdits(clip());
+      assert(!changed());
+      for (const [id, args] of [
+        ['sung.snap', {}], ['sung.set', { gain: -4 }], ['sung.time', { notes: [1], end: 23 }],
+        ['sung.split', { notes: [0] }], ['sung.join', { notes: [0, 1] }],
+        ['sung.remove', { notes: [2] }],
+      ]) {
+        run(id, args);
+        assert(changed(), id);
+        doc.undo();
+        assert(!changed(), 'undo ' + id);
+      }
+      run('sung.set', { notes: [0], throat: 3 });
+      const edited = notes();
+      await run('sung.find');
+      assert.deepEqual(notes(), found);
+      assert(!changed());
+      doc.undo();
+      assert.deepEqual(notes(), edited);
+      assert(changed());
     }),
     'sung.time and sung.quantise: on the song, in sixteenths': ready(() => {
       const at = i => A.sung.spans(clip(), A.sung.geo(C.ctx(), clip()), notes()[i])[0].map(v => Math.round(v * 100) / 100);

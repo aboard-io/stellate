@@ -4,7 +4,7 @@
 
 These commands find the notes in a recording of one voice, and move them, put them in tune and shape them. The recording itself never changes: a clip keeps the notes and what was done to them.
 
-Give the notes in `notes`, as a list of numbers counted from 0, or as `all`. Without it, a command takes the notes that `sung.select` chose. `sung.snap`, `sung.set`, `sung.quantise`, `sung.reset`, `sung.notes` and `sung.match` take every note that the clip plays when none is chosen.
+Give the notes in `notes`, as a list of numbers counted from 0, or as `all`. Without it, a command takes the notes that `sung.select` chose. `sung.snap`, `sung.set`, `sung.quantise`, `sung.notes` and `sung.match` take every note that the clip plays when none is chosen.
 
 A pitch is a key number and can have a fraction, so 57.23 is A3 and 23 cents. A place in time is in sixteenths from the start of the song. Each command is one step of undo.
 
@@ -12,7 +12,7 @@ Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`sung.find`](#sung-find) | Listens to the recording of a clip and finds its notes. |
+| [`sung.find`](#sung-find) | Finds the notes in a recording. |
 | [`sung.harmony`](#sung-harmony) | Copies the clip to a new track and moves its notes by steps of the scale. |
 | [`sung.join`](#sung-join) | Joins notes that are beside each other into one. |
 | [`sung.match`](#sung-match) | Moves each sung note to the note that another track plays at that time. |
@@ -20,7 +20,7 @@ Table: Commands on this page
 | [`sung.notes`](#sung-notes) | Writes the sung notes as notes of a pattern on another track. |
 | [`sung.quantise`](#sung-quantise) | Moves the starts of notes to the grid. |
 | [`sung.remove`](#sung-remove) | Takes notes out of the list. |
-| [`sung.reset`](#sung-reset) | Puts notes back as they were sung. |
+| [`sung.reset`](#sung-reset) | Restores the original pitch, timing, loudness and voice settings. |
 | [`sung.select`](#sung-select) | Chooses notes for the commands that follow. |
 | [`sung.set`](#sung-set) | Sets how much of a note's own movement stays, its level and the size of the throat. |
 | [`sung.snap`](#sung-snap) | Puts notes on the nearest right pitch, all the way or a part of it. |
@@ -34,7 +34,7 @@ Table: Commands on this page
 sung.find [t=WHOLE] [k=WHOLE]
 ```
 
-Listens to the recording of a clip and finds its notes.
+Finds the notes in a recording. A new listen replaces the notes and their edits in the part it hears.
 
 Table: Arguments of sung.find
 
@@ -227,7 +227,7 @@ See also: [`sung.find`](cmd-sung.md#sung-find), [`sung.reset`](cmd-sung.md#sung-
 sung.reset [t=WHOLE] [k=WHOLE] [notes=LIST|TEXT]
 ```
 
-Puts notes back as they were sung.
+Restores the original pitch, timing, loudness and voice settings.
 
 Table: Arguments of sung.reset
 
@@ -237,7 +237,9 @@ Table: Arguments of sung.reset
 | `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 
-Needs: a clip whose notes were found. Changes: the pitches, the times and the settings of the notes.
+Needs: chosen notes, a list of notes or `notes=all`. Changes: only the chosen notes, or every note the clip plays with `notes=all`.
+
+> **Note:** A cut, join or removal stays. Use Undo to take it back.
 
 This command has no example here. It needs a recording of a voice, and a script in the manual has none.
 

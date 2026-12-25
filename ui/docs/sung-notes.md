@@ -28,15 +28,17 @@ Choose a note to see how far it is from the nearest key, as in *A3, 23 cents low
 
 ## Putting notes in tune
 
-To put every note in tune:
+To put one note in tune on a phone or a computer:
 
-1. Press Escape once, so that no note is chosen.
-2. Drag **Tune** to the right.
-   Each note moves towards the nearest note of the key. At 100% they are exactly in tune.
+1. Tap the note. Its name and how far it is out of tune appear at the top.
+2. Press **Tune this note**. You can also double-click the note.
+3. To hear less correction, drag **Tune** back a little from 100%.
 
-To put one note in tune, double-click it. With notes chosen, the sliders change only those.
+The sliders change only the chosen notes. Tap a value to type a number,
+or focus the slider and start typing. Return keeps it. Escape cancels it.
 
-A little less than 100% often sounds more like a person. The other sliders shape what is inside each note.
+Tap an empty place on the grid or press Escape to clear the choice.
+Check the count at the top, then press **Tune all notes** to tune the clip.
 
 Table: The sliders
 
@@ -57,9 +59,30 @@ The right notes are those of the key, the scale and [the tuning](tunings.md) of 
 - Choose the scissors and press a note to cut it in two. Choose the glue to join it to the next one.
 - Choose the loudness tool and drag a note up or down to change its level.
 
-On a phone, one finger drags a note. Two fingers move the page, and make the notes larger or smaller.
+On a phone, drag the middle of a short note to move it.
+You can take either end from just outside the note.
+Two fingers move the page and make the notes larger or smaller.
 
-The menu **More** puts the starts of notes on the grid, or puts notes back as they were sung. It can also write them as a pattern on a new track, follow the notes of another sound, or add a harmony.
+While the song is stopped, a tone gives the pitch as you drag.
+In the browser, you also hear a little of the edited recording when
+you let go if the new sound is ready soon enough.
+
+The menu **More** can put the starts of notes on the grid, write them as
+a pattern on a new track, follow another sound or add a harmony.
+
+## Restoring notes
+
+Choose a changed note and press **Restore this note** to put its pitch,
+timing, loudness and voice settings back as recorded.
+For several notes, press **Restore selection**. Clear the choice first
+to **Restore all notes** the clip plays.
+
+Use Undo to take back a cut, join or removal. Each drag or key press
+is one step of undo, even when you hold the key down.
+
+**Listen again** in **More** finds the notes afresh. It replaces edits,
+including cuts, joins and removals. If you have made changes, press
+**Replace edits** to go ahead or **Cancel** to keep them.
 
 ## Keys
 

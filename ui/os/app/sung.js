@@ -83,7 +83,12 @@ const ask = async (media, at, len) => {
   if (!r || typeof r !== 'object') return { cannot: true, error: CANNOT }; // (an engine without it answers nothing)
   return r.error || !Array.isArray(r.notes) ? { error: String(r.error || CANNOT) } : r;
 };
-const learn = (/** @type {number} */ media, /** @type {any} */ r) => Object.assign(of(media), { curve: r.curve && Array.isArray(r.curve.semis) ? r.curve : null, sure: r.sure ?? 1, chords: r.chords ?? 0 });
+const learn = (/** @type {number} */ media, /** @type {any} */ r, /** @type {number} */ at, /** @type {number} */ len) =>
+  Object.assign(of(media), {
+    curve: r.curve && Array.isArray(r.curve.semis) ? r.curve : null,
+    sure: r.sure ?? 1, chords: r.chords ?? 0,
+    at, len, found: N.notes(N.found({}, r.notes, at, len)),
+  });
 A.sung = {
   of, clip: clipOf, geo, pitches, pitchOf, chosen, played: playedBy, T,
   words: { cannot: CANNOT, none: NONE, many: MANY },
@@ -92,7 +97,14 @@ A.sung = {
   /** the measured pitch of a recording whose notes are known, asked for once. It is not in the song @returns {Promise<boolean>} whether there is something new to draw */
   curve: async (/** @type {any} */ x) => {
     const h = of(x.media); if (h.curve || h.asked || h.busy) return false; h.asked = true;
-    const [at, len] = part(x), r = await ask(x.media, at, len); if (r.error) return false; learn(x.media, r); return true;
+    const [at, len] = part(x), r = await ask(x.media, at, len); if (r.error) return false; learn(x.media, r, at, len); return true;
+  },
+  /** What a fresh listen would replace, including cuts, joins and missing notes. */
+  replacesEdits: (/** @type {any} */ x) => {
+    const [at, len] = part(x), h = of(x.media);
+    const heard = N.notes(x).filter(n => n.b > at && n.a < at + len);
+    if (h.at === at && h.len === len) return !O.equal(heard, h.found);
+    return heard.some(N.edited);
   },
   /** the listen under way for a recording is let go: what it finds is not used */
   stop: (/** @type {number} */ media) => { const h = of(media); if (!h.busy) return false; h.busy.stopped = true; h.busy.end(null); h.busy = null; return true; },
@@ -109,7 +121,7 @@ const find = async (c, a) => {
   h.busy = null;
   const no = r.error ? r.error : (r.chords ?? 0) > CHORDS ? MANY : !r.notes.length ? NONE : '';
   if (no) { h.why = no; h.kind = r.cannot ? 'cannot' : r.error ? 'error' : r.notes.length ? 'many' : 'none'; throw new Error(no); }
-  learn(x.media, r);
+  learn(x.media, r, at, len);
   const now = C.ctx(), y = clipsOf(now.s.tracks[t])[k];
   if (M.song.id !== song || !y || y.media !== x.media) { Host.say('That clip has gone. Its notes were not kept'); return []; }
   const all = N.found(y, r.notes, at, len), list = N.notes(all), count = playedBy(now, all).length; st().key = ''; st().sel = [];
@@ -213,7 +225,9 @@ C.defs('audio', [
   { ...base, id: 'sung.join', args: many, label: 'JOIN THE NOTES', icon: 'noteJoin', when: (c, a) => picked(c, a) && N.notes(clipOf(c, a)).length > 1, tip: 'Make neighbours one note. One note alone is joined to the next. For when one note was taken for two',
     run: (c, a) => { const x = clipOf(c, a), i = idxOf(c, a), out = N.join(N.notes(x), i, (/** @type {number} */ p, /** @type {number} */ q) => N.middle(of(x.media).curve, p, q)); if (out.length === N.notes(x).length) { Host.say('There is no note beside it to join'); return []; } choose(c, a, [Math.min(...i)]); return keep(c, a, out); } },
   { ...base, id: 'sung.remove', args: many, label: 'NOT A NOTE', icon: 'eraser', when: picked, tip: 'Forget a note that was found. Its sound stays, as it was sung', run: (c, a) => { const i = idxOf(c, a); choose(c, a, []); return keep(c, a, N.remove(N.notes(clipOf(c, a)), i)); } },
-  { ...base, id: 'sung.reset', args: many, label: 'AS SUNG', icon: 'undo', when: some, tip: 'Put notes back as they were sung: pitch, time and everything else', run: (c, a) => keep(c, a, N.reset(N.notes(clipOf(c, a)), idxOf(c, a, 'all'))) },
+  { ...base, id: 'sung.reset', args: many, label: 'RESTORE NOTES', icon: 'undo', when: picked,
+    tip: 'Restore the original pitch, timing, loudness and voice settings of the chosen notes. Give notes=all for all notes',
+    run: (c, a) => keep(c, a, N.reset(N.notes(clipOf(c, a)), idxOf(c, a))) },
   { ...base, id: 'sung.notes', writes: undefined, args: { ...many, to: 'int?', name: 'str?' }, label: 'WRITE THE NOTES', icon: 'pencil', when: (c, a) => some(c, a) && (a.to == null ? c.s.tracks.length < 16 : plays(c.s.tracks[a.to]) && c.s.tracks.length < 16), whyNot: (c, a) => !some(c, a) ? WHY(c, a) : c.s.tracks.length >= 16 ? 'The song has 16 tracks, the most there can be' : 'Choose a track that plays notes',
     tip: 'Write what was sung as ordinary notes, with loudness as velocity, on a new track or on one that is there', run: write },
   { ...base, id: 'sung.match', args: { ...many, from: 'int', octave: 'bool?', ...was }, label: 'MATCH A TRACK', icon: 'link', when: (c, a) => some(c, a) && plays(c.s.tracks[a.from]), whyNot: (c, a) => some(c, a) ? 'Choose a track that plays notes' : WHY(c, a), tip: 'Move each note to the one another track plays with it. With octave, to that note in the octave it was sung in', run: match },

@@ -531,6 +531,10 @@ function sungWork(/** @type {any} */ job, /** @type {AudioWorkletNode | null} */
       for (const part of job.parts) {
         const data = await ask('sungRead', [part]);
         if (!data?.buffer || owner !== node) throw new Error('Missing fixed part');
+        // The editor can hear a short piece before the worklet takes ownership.
+        // A preview failure must never cancel the actual edit.
+        try { window.S88Web?.onSungPart?.(job, part * 65536, data); }
+        catch (e) { console.warn('Sung preview', e); }
         await post({ type: 'takePut', take, meta: { ticket: job.ticket, part }, data }, [data.buffer]);
       }
     } finally {

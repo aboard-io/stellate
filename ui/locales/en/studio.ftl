@@ -2264,7 +2264,6 @@ surface-this-did-not-open = This did not open: { $error }
 ## Sung notes: the notes found in a recording, in the note editor
 
 sung-all-the-notes = All the notes
-sung-as-sung = Back to as sung
 sung-cannot = This version can’t listen for notes yet. The recording plays as it is, and its waveform can be edited.
 sung-chords = This sounds like chords. Only one note at a time can be put in tune: a voice, a flute, a bass.
 sung-chosen = { $count ->
@@ -2308,7 +2307,15 @@ sung-more = What to do with the notes
 sung-more-button = More
 # $now and $was are each a note and how far out it is, as "A3, 23 cents low".
 sung-moved = { $now }. Sung as { $was }
-sung-nearest = To the nearest right note
+sung-replace = Replace edits
+sung-replace-help = Listening again replaces your edits to the notes.
+sung-restore-one = Restore this note
+sung-restore-chosen = Restore selection
+sung-restore-all = Restore all notes
+sung-restore-help = Restores pitch, timing, loudness and voice settings.
+sung-tune-one = Tune this note
+sung-tune-chosen = Tune selection
+sung-tune-all = Tune all notes
 sung-not-here = This recording is not here, so its notes can’t be shown.
 sung-notes = Sung notes
 sung-nothing = No notes were found. The pitch may be too unsteady, or there is only speech or noise.

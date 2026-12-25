@@ -156,6 +156,8 @@ interface VseModule {
 /** a word over the notes (W.labels): i the note it sits on, e the note it edits, its text, the top of its onset */
 interface WordLabel { i: number; e: number; txt: string; top: boolean; g: number[] }
 interface S88WebApi {
+  /** Borrowed interleaved stereo, transferred to the worklet as soon as this returns. */
+  onSungPart?(job: { media: number; sung: object }, from: number, data: Float32Array): void;
   /** a take's part k (65536 frames at most, stereo) or null; a piece of one put in: its id (44.12) */
   takePart?(take: number, k: number): Promise<Float32Array | null>; takePut?(take: number, meta: object, x: Float32Array): Promise<number>;
   previewSong?(json: string, position: (steps: number) => void, ended: () => void): () => void;

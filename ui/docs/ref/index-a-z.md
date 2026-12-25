@@ -976,6 +976,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Reserved words](../spl-lexical.md#reserved-words), Lexical structure
 - [RESONATOR](ref-effects.md#resonator), Send effects
 - [RESONATOR](ref-inserts.md#resonator), Insert effects
+- [Restoring notes](../sung-notes.md#restoring-notes), Putting a voice in tune
 - [Return](../spl-functions.md#return), Functions
 - [Return data and not music](../libraries.md#return-data-and-not-music), Writing a library
 - [RETURN OUTSIDE A FUNCTION](../spl-errors.md#return-outside-a-function), Error messages

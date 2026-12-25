@@ -295,9 +295,22 @@ body.pl { background: var(--pl-ground) }
 .vid-order { display: inline-flex; gap: inherit }
 /* the notes sung in a recording, in the note editor (ui/daw-sung.js): their settings are a row under the tools */
 .sung .neg canvas { cursor: inherit } .sung .nel, .sung .nelh { display: none }
-.sungbar { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(110px, 1fr)); gap: 4px 20px; align-items: center; flex: none; font-size: 13px }
-.sung-word { font-weight: 600; font-size: 15px; line-height: 1.25; text-wrap: balance }
-.sung-making { color: var(--pl-soft) } .sung-set { min-width: 0 } .sung-set > span { display: flex; justify-content: space-between; font-weight: 600 } .sung-set output { color: var(--pl-soft); font-variant-numeric: tabular-nums }
+.sungbar {
+  display: grid; grid-template-columns: minmax(280px, 1.6fr) repeat(4, minmax(0, 1fr));
+  gap: 4px 18px; align-items: center; flex: none; font-size: 13px
+}
+/* Leave the grid still under the finger when a note gains a second line or a restore button. */
+.sung-head { display: grid; gap: 3px }
+.sung-head > div:first-child { min-height: 2.5em; font-size: 15px; line-height: 1.25 }
+.sung-word { font-weight: 600; font-variant-numeric: tabular-nums }
+.sung-actions { display: flex; gap: 8px }
+.sung-actions .pl-b { flex: 1; padding: 0 6px !important; white-space: normal }
+.sung-actions [hidden] { display: none }
+.sung-head > span, .sung-making { color: var(--pl-soft); font-size: 12px }
+.sung-head:has(button[hidden]) > span { visibility: hidden }
+.sung-set { min-width: 0 }
+.sung-set > span { display: flex; align-items: center; justify-content: space-between; font-weight: 600 }
+.sung-set input.pl-in { width: 54px; height: 28px; padding: 0 4px; text-align: center; font-variant-numeric: tabular-nums }
 .sung-none p { margin: 0; color: var(--pl-ink); text-wrap: balance } .sung-none .sung-secs { color: var(--pl-soft); font-variant-numeric: tabular-nums }
 .sung-acts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 4px }
 .sung-wait { height: 6px; width: min(260px, 70vw); margin: 16px auto 8px; border-radius: 3px; overflow: hidden; background: var(--pl-well) }
@@ -307,7 +320,23 @@ body.pl { background: var(--pl-ground) }
 @media (max-width: 720px) {
   .pl .forsung { flex-wrap: wrap; overflow: visible } .forsung .nerows, .forsung .nezoom { display: none } .forsung select { min-height: 44px }
   .forsung > .pl-seg { flex: 1 1 100% } .forsung > .pl-seg button { flex: 1; min-height: 44px; display: grid; place-items: center } .forsung > .pl-b { min-height: 44px; min-width: 44px } .forsung > label { flex: 1 1 auto } .forsung > label select { flex: 1; min-width: 0 }
-  .sungbar { grid-template-columns: 1fr 1fr; gap: 2px 18px } .sungbar > :first-child { grid-column: 1 / -1 }
 }
-@media (pointer: coarse) { .sung-set .pl-sl { height: 44px; margin-block: -8px } .sung-set .pl-sl i { top: 20px } .sung-set .pl-sl u { top: 11px; width: 22px; height: 22px } }
+@media (min-width: 881px) { /* one row, so that the notes keep the height; what Restore gives back is in its tip */
+  .sungbar { grid-template-columns: minmax(400px, 2.4fr) repeat(4, minmax(0, 1fr)) }
+  .sung-head { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center }
+  .sung-head > div:first-child { min-height: 0; text-wrap: balance }
+  .sung-head > span { display: none }
+  .sung-actions .pl-b { white-space: nowrap; padding: 0 12px !important }
+}
+@media (max-width: 880px) {
+  .sungbar { grid-template-columns: 1fr 1fr; gap: 2px 18px }
+  .sung-head { grid-column: 1 / -1 }
+}
+@media (pointer: coarse) {
+  .sung-set { position: relative; padding-inline-end: 64px }
+  .sung-set input.pl-in { position: absolute; inset-inline-end: 0; top: 8px; height: 44px; font-size: 16px }
+  .sung-set .pl-sl { height: 44px }
+  .sung-set .pl-sl i { top: 20px }
+  .sung-set .pl-sl u { top: 11px; width: 22px; height: 22px }
+}
 .g-two { display: flex; flex-direction: column; gap: 8px; height: 100% } .g-two > .g-add { flex: 1; min-height: 52px }
