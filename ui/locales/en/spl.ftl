@@ -948,6 +948,40 @@ lesson-beat-what-one = the one
 lesson-beat-what-parts = the start of each part
 lesson-beat-what-right = the right hand
 lesson-beat-yours = Press a place on the ring to put a hit there or take it out.
+
+## Lessons in form and colour
+
+lesson-colour-after = { $s } s after the start
+lesson-colour-apart = { $part }, beats a second
+lesson-colour-beats = { $n } beats a second
+lesson-colour-before = { $s } s before the start
+lesson-colour-block = Part { $n }
+lesson-colour-blocks = Parts of the piece
+lesson-colour-cell = { $part } in part { $n }
+lesson-colour-empty = Nothing yet. Add a part below.
+lesson-colour-gift = Note { $n } to { $part }
+lesson-colour-hear = Hear { $part }, or leave it out
+lesson-colour-higher = Octave higher
+lesson-colour-hint-give = Press a place on a lane to give that note to that player.
+lesson-colour-hint-layer = Press a place on a lane to let the part play there, or to silence it.
+lesson-colour-hint-letter = Press a part to change its letter.
+lesson-colour-hint-order = Add a part from the list. Press one in the piece to take it out.
+lesson-colour-letter = Part { $n }: { $letter }
+lesson-colour-level = { $part }, how loud
+lesson-colour-lies = From { $lo } to { $hi }
+lesson-colour-lower = Octave lower
+lesson-colour-middle = { $hz } Hz
+lesson-colour-none = no letter
+lesson-colour-not-this = Not this one
+lesson-colour-nothing-starts = Nothing starts there
+lesson-colour-partials = The bars are the first twelve partials of middle C, as measured. The number is the middle of the sound: higher is brighter.
+lesson-colour-place = { $name }, place { $n }. Take it out
+lesson-colour-sounds = Sounds for { $part }
+lesson-colour-take-out = Take this part out
+lesson-colour-tap = Tap when it starts
+lesson-colour-tap-beat = Tap with the beat
+lesson-colour-two-seconds = Two seconds of the note C5, louder and softer.
+lesson-colour-which = Which one?
 lesson-views-add-a-section = Add a section
 # A place with no chord in it.
 lesson-views-empty = Empty
