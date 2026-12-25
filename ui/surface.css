@@ -9,6 +9,7 @@ body { background: #f4f3ee }
 /* (the name of a place stands in line with what is under it) */
 #daw .za-f > .za-h { padding-inline-start: 12px }
 #daw .za-f > .za-h:not(:has(> .za-of)) { align-items: center }
+#daw .rtools { flex: none } .pl #daw .rtools .pl-b { min-height: 44px }
 /* (on a phone the library's map has its own bar, with the ways out of it, and the room is for the map) */
 @media (max-width: 820px) {
   #daw .za-f:has(#library-map) > .za-h { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%) }
@@ -21,9 +22,10 @@ body { background: #f4f3ee }
 .grown #daw .draw > .body.stack { overflow-y: auto }
 .grown #daw .draw .nemid { flex: none; height: 280px }
 /* on a phone the notes keep their room, and what is under them is scrolled to */
-@media (max-width: 820px) {
+@media (max-width: 820px), (max-height: 559px) {
   #daw .draw > .body.stack { overflow-y: auto }
   #daw .draw .nemid { flex: 1 0 auto }
+  #daw .draw .nemid { flex-direction: column }
   #daw .draw .nemid > .roll { flex: 1 0 min(340px, 46vh); height: 0 }
 }
 
@@ -39,8 +41,12 @@ body { background: #f4f3ee }
 #daw .bar.tight .lcd > * { padding: 0 9px !important }
 .pl #daw .bar.tight .pl-b { padding: 0 9px !important }
 #daw .bar.tight [data-k=find] span.hide-s, #daw .bar.tight [data-k=redo], #daw .bar.small .hide-s { display: none !important }
-#daw .bar.small { padding: 6px 8px; grid-template: 44px 44px / minmax(0, 1fr) auto }
-#daw .bar.small > div:nth-child(2) { grid-area: 2 / 1 / 3 / 3; justify-content: flex-start }
+#daw .bar.small { padding: 6px 8px; gap: 8px }
+#daw .bar:not(.rows) > div:nth-child(2) { grid-area: 1 / 2 / 2 / 3 }
+#daw .bar.rows { grid-template: 44px 44px / minmax(0, 1fr) auto }
+#daw .bar.rows > div:nth-child(2) { grid-area: 2 / 1 / 3 / 3; justify-content: flex-start }
+/* (a phone on its side with its camera in the corner: the bar steps aside, and nothing else does) */
+@media (orientation: landscape) { #daw .bar { padding-inline: max(8px, var(--cam-l, 0px)) max(8px, var(--cam-r, 0px)) } }
 #daw .bar.small .lcd { flex: 1; min-width: 0 }
 #daw .bar.small .lcd > [data-k=capture] { width: min-content; line-height: 1.15; white-space: normal }
 .pl #daw .bar.small :is(.pl-b, .song), .pl #daw .bar.small .pl-seg button { min-height: 44px; min-width: 44px }
@@ -48,6 +54,7 @@ body { background: #f4f3ee }
 /* the song: its sounds down, its parts across */
 #daw .surface { height: 100%; box-sizing: border-box; border-radius: 0; box-shadow: none; background: var(--za-color-ground, #f4f3ee) }
 #daw .arr .left, #daw .arr .rowtop, #daw .ruler { background: var(--za-color-ground, #f4f3ee); border-radius: 0 }
+.arr:not(.small) { grid-template-columns: 216px 1fr }
 .arr.small { grid-template-columns: 124px 1fr }
 .arr.small .head { grid-template-columns: 26px 1fr auto; gap: 0 6px; padding: 0 4px }
 .arr.small .head .tile { width: 26px; height: 26px; grid-row: 1 / 4 }

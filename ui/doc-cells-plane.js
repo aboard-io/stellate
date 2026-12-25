@@ -87,7 +87,7 @@ function dress(el, chapter, g) {
 
 // ================================================================ WHERE A LINK LEADS
 const LEARN = { ear: 'learn:ear', form: 'learn:form', chords: 'learn:chords', cof: 'learn:cof', fux: 'course:counterpoint' }, ROOMS = { dj: 'room:decks' };
-const known = id => { const S = root.S88Surface, b = id.replace(/\/in$/, ''); return /^room:/.test(b) ? !!root.S88Rooms.of(b) : !!S.page.g.browse.get(b) || S.known(b); }, first = (...l) => l.find(x => x && known(x)) || null;
+const known = id => { const S = root.S88Surface, b = id.replace(/\/in$/, ''); return /^manual/.test(b) || (/^room:/.test(b) ? !!root.S88Rooms.of(b) : !!S.page.g.browse.get(b) || S.known(b)); }, first = (...l) => l.find(x => x && known(x)) || null;
 /** a sound's or a part's place, or its nearest: a song has fewer sounds than the one the manual was written beside */
 const track = (n, what) => { const c = root.S88.song.tracks.length; return first('t' + (Math.min(c, Math.max(1, +n || 1)) - 1) + '.' + what, 't' + (Math.min(c, Math.max(1, +n || 1)) - 1) + '.play', 'song'); }, notes = (t, k) => track(t, 'p' + (Math.min(root.S88.song.sections.length, Math.max(1, +k || 1)) - 1));
 function address(href) {

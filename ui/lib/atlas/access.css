@@ -6,7 +6,7 @@
   background: var(--paper); color: var(--ink); color-scheme: var(--za-scheme)
 }
 /* Over the map, the places are there for a reader and for Tab, and are seen when they are in use. */
-.atlas-access[data-view="map"]:not(:focus-within) { clip-path: inset(50%); pointer-events: none }
+.atlas-access[data-view="map"]:not(:focus-within) { opacity: 0; pointer-events: none }
 .access-live, .atlas-access:not([data-view="tree"]) > [role="tree"] {
   position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; pointer-events: none
 }
@@ -126,3 +126,12 @@
   .atlas[data-ground] .atlas-lock, .atlas-access * { transition: none !important; animation: none !important }
   .atlas[data-ground].locked .atlas-lock { transform: none !important }
 }
+/* Over the map each place lies on its own tile, so that a screen reader's frame is round what it reads. */
+.atlas-access.on-tiles { inset: 0; max-height: none; height: 100%; padding: 0; border: 0; overflow: hidden }
+.atlas-access.on-tiles > [role="tree"] {
+  position: absolute; inset: 0; width: auto; height: auto; clip-path: none; overflow: hidden
+}
+.atlas-access.on-tiles > [role="tree"] > [role="treeitem"] {
+  position: absolute; min-height: 0; padding: 0; margin: 0; overflow: hidden; content-visibility: visible
+}
+.atlas-access.on-tiles > [role="tree"] > [role="treeitem"] > * { display: none }

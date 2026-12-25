@@ -263,6 +263,7 @@ function mount(el, map, look = {}) {
     }
     if (mode === 'card') { expanded.add(current); refresh(); load(); }
     else if (lastCard) { lastCard = ''; body.replaceChildren(); title.textContent = ''; }
+    lieOnTiles();
     if (take) focus();
     map.wake?.(); poke(); // (a page that follows the map hears of it too)
   }
@@ -294,6 +295,30 @@ function mount(el, map, look = {}) {
     section('Notes', c.notes, n => join([n.by, n.moved_from && 'moved from ' + n.moved_from, n.quote, n.text]));
     const end = j => join([j.name || j.id, count(j.n, 'link'), j.under && j.under + ' inside']);
     section('Uses', c.uses, end); section('Used by', c.usedBy, end);
+  }
+  /** Over the map each row lies on the tile that it names, for a reader that points at what it says. One that is out of
+   * sight, or too small to be drawn, lies on what it is in */
+  function lieOnTiles() {
+    const on = mode === 'map' && !nav.contains(doc.activeElement), home = { x: 0, y: 0, w: el.clientWidth, h: el.clientHeight };
+    nav.classList.toggle('on-tiles', on);
+    for (const r of rows) {
+      const e = cells.get(r.id);
+      if (!e) continue;
+      if (!on) { if (e.style.left) for (const k of ['left', 'top', 'width', 'height']) e.style[k] = ''; continue; }
+      let at = null;
+      for (const id of [r.id, ...r.path.map(p => p.id).reverse()]) {
+        const s = map.scene.of(id);
+        if (!s) continue;
+        const x = Math.max(s.x, 0), y = Math.max(s.y, map.model?.top || 0);
+        const w = Math.min(s.x + s.w, home.w) - x, h = Math.min(s.y + s.h, home.h) - y;
+        if (w > 1 && h > 1) { at = { x, y, w, h }; break; }
+      }
+      at ||= home;
+      for (const [k, v] of [['left', at.x], ['top', at.y], ['width', at.w], ['height', at.h]]) {
+        const px = Math.round(v) + 'px';
+        if (e.style[k] !== px) e.style[k] = px;
+      }
+    }
   }
   // Keep the actual focused element mounted across insertions and revision changes.
   function refresh() {
@@ -351,6 +376,7 @@ function mount(el, map, look = {}) {
         e.setAttribute('aria-selected', String(selected));
       }
     }
+    lieOnTiles();
     if (mode === 'card' && row()) renderCard(row());
     if (had && doc.activeElement !== cells.get(current) || inCard && !active.isConnected) focus();
   }
@@ -439,6 +465,7 @@ function mount(el, map, look = {}) {
   }
   const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
   nav.addEventListener('copy', e => { if (!range || !e.clipboardData) return; e.clipboardData.setData('text/plain', listed()); e.preventDefault(); announce({ message: count(span().length, 'item') + ' copied' }); });
+  nav.addEventListener('focusout', () => { lastFrame = -1; poke(); });
   items.onfocusin = () => { if (mode !== 'tree') show('tree', false); };
   nav.onkeydown = e => {
     e.stopPropagation();

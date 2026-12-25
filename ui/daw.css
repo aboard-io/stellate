@@ -42,7 +42,7 @@ body.pl { background: var(--pl-ground) }
 /* sections of one name in a row are one chip, a line between its parts; the name may run along it, and no further */
 .pl .sec.run { border-radius: 7px 0 0 7px; padding-inline-end: 0; overflow: visible; z-index: 1; box-shadow: 0 1px 1px rgba(24,30,34,.2) } .pl .sec.again { background: #fbfbfa; border-radius: 0 7px 7px 0; box-shadow: 0 1px 1px rgba(24,30,34,.2) } .pl .sec.again.run { border-radius: 0; z-index: 0 }
 .sec.again::before { content: ""; position: absolute; left: 0; bottom: 0; width: 1px; height: 6px; background: #a3abac }
-.pl .sec.tight { padding-inline-start: 5px; font-size: 12px } .pl .sec.tight:not(.run) { padding-inline-end: 3px; text-overflow: clip } .pl .sec.tiny { font-size: 11px; padding-inline-start: 3px }
+.pl .sec.tight { padding-inline-start: 5px; font-size: 12px } .pl .sec.tight:not(.run) { padding-inline-end: 0; text-overflow: clip } .pl .sec.tiny { font-size: 11px; padding-inline-start: 3px }
 .pl .sec[aria-pressed=true].run { z-index: 2; min-width: max-content; padding-inline-end: 6px } .pl .sec[aria-pressed=true] { background: var(--pl-ink) }
 .pl .sec:hover { background: #fff } .pl .sec[aria-pressed=true] { background: var(--pl-ink); color: #fff }
 .pl .addsec { position: absolute; top: 4px; min-height: 30px; min-width: 34px; padding: 0 8px !important }

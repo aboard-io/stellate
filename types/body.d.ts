@@ -19,6 +19,8 @@ export interface Open {
 }
 /** All of it may be left out */
 export interface Body {
+  /** What is done with all of the thing, in the heading beside its name. It stays the same element */
+  tools?: HTMLElement;
   /** The thing has other facts, or the plug-in's own state has changed: read `ctx.state` again. A command that this body ran
    * is told of here too, so there is one place that shows what is so */
   update?(thing: Thing): void;

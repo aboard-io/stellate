@@ -112,16 +112,16 @@ function create(o) {
   /** @param {Target} w @param {number} z */
   const atScale = (w, z) => w.at ? w.at(z) : w;
 
-  // Width scales linearly. Height grows monotonically, gaining the
-  // unused part of each ancestor's band. Fit both at the landing scale.
+  // Width and height grow monotonically, gaining the unused part of
+  // each ancestor's band and edges. Fit both at the landing scale.
   /** @param {Target} w */
   function frameOf(w, share = FILL, lock = false) {
     const height = Math.max(1, size.h - top);
     const maxAspect = lock ? Math.max(1, size.w / 200) : Infinity;
-    const maxHeight = lock ? Math.max(w.w, w.w * size.h / 200) : Infinity;
     const fit = (/** @type {number} */ z) => {
       const r = atScale(w, z);
-      return Math.max(Math.min(r.w, r.h * maxAspect) / size.w, Math.min(r.h, maxHeight) / height) * z;
+      const most = lock ? r.w * Math.max(1, size.h / 200) : Infinity;
+      return Math.max(Math.min(r.w, r.h * maxAspect) / size.w, Math.min(r.h, most) / height) * z;
     };
     let lo = 0, hi = Math.min(1e13, share * size.w / w.w);
     while (hi < 1e13 && fit(hi) < share - 1e-12) hi = Math.min(1e13, hi * 2);
@@ -176,7 +176,14 @@ function create(o) {
   }
   /** the view from a place over a thing: where the middle of the window is in it, in parts of its box, and how many pixels wide it is, so that as much is open in it on any window @param {Rect} w @param {number[]} e @returns {View} */
   const eyeOn = (w, e) => {
-    const z = e[2] / w.w, r = atScale(w, z);
+    let z = e[2] / w.w;
+    // (the edges of what it is in are of one width, so it is not quite in proportion: a few steps are enough)
+    for (let i = 0; i < 40; ++i) {
+      const wide = atScale(w, z).w * z;
+      if (Math.abs(wide / e[2] - 1) < 1e-13) break;
+      z *= e[2] / wide;
+    }
+    const r = atScale(w, z);
     return { z, x: r.x + e[0] * r.w - size.w / 2 / z, y: r.y + e[1] * r.h - size.h / 2 / z };
   };
   /** What the eye is over and from where, so that it can be come back to: by what is there and not by where that is, which changes with the files and with the window. null: it is at home */

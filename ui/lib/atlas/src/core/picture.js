@@ -165,8 +165,10 @@ function signAt(sign, x, y, size, { color, sign: ink, a, id }, { icon }) {
 function restOf(l, { d, top }, { type, win }) {
   const U = type.unit, pad = padOf(d.w, U), lh = 1.35 * (11 * U), line = firstLine(l, d, top, U);
   const y = line + (l.lines.length - 1) * l.size * 1.2 + .3 * l.size + lh, x = Math.max(0, d.x) + pad;
+  // (under the last line there is as much as over the first)
+  const foot = d.y + d.h - pad - 0.28 * 11 * U;
   return { line, first: (l.sign ? 1.45 * l.size : 0) + type.wide(l.lines[0], l.weight) * l.size, pad, x, y,
-    w: Math.min(d.x + d.w, win.w) - pad - x, rows: Math.floor((d.y + d.h - 5 * U - y) / lh) + 1, lh };
+    w: Math.min(d.x + d.w, win.w) - pad - x, rows: Math.floor((foot - y) / lh + 1e-6) + 1, lh };
 }
 /** @typedef {(text: string, x: number, y: number, most: number) => Op} Put */
 /** @param {On} on @param {number} U @returns {Put} */

@@ -178,7 +178,9 @@ function library(box) {
 
 // ---- a room: a file of ui/rooms.js, a chapter of the manual, or a studio, which is a page of its own
 function roomBody(box, thing) {
-  const { id } = thing, e = asked?.id === id ? asked : { id }, own = ownOf(id), mine = { id, name: thing.name, own, at: '', on: null };
+  const { id } = thing, e = asked?.id === id ? asked : { id }, own = ownOf(id), mine = { id, name: thing.name, own, at: '', on: null,
+    // (what is done with all of the room is beside its name)
+    tools: h('span', { class: 'rtools' }) };
   asked = null;
   room = mine;
   W.S88Rooms.opened(e.view || '');
@@ -197,8 +199,10 @@ function roomBody(box, thing) {
     el.replaceChildren(h('p', { class: 'rnone' }, msg('surface-this-did-not-open', { error: String(x?.message || x) })));
   });
   else mine.on = {};
+  barKey = '';
   bar();
   return {
+    tools: mine.tools,
     close() {
       mine.gone = true;
       mine.on?.close?.();
@@ -353,7 +357,7 @@ function bar() {
   const undo = id => () => { if (W.S88C.when(id)) exec(id); };
   const back = button('undo', msg('app-undo'), undo('edit.undo'), icon('undo'), { class: 'pl-b pl-q', disabled: !Doc.canUndo() });
   // by the room the bar has at the size of its type, which the window alone does not tell
-  const wide = barEl.clientWidth, small = wide < 821;
+  const wide = barEl.clientWidth, small = wide < 821, rows = wide < Places.ONE_ROW;
   const left = h('div', null,
     !mapped && button('side', msg('studio-places'), () => exec('go.side'), icon('menu', 18), { 'aria-pressed': String(side) }),
     h('button', { type: 'button', class: 'song', 'data-k': 'song', 'aria-haspopup': 'menu', onclick: e => g.songMenu(e.currentTarget) },
@@ -371,11 +375,9 @@ function bar() {
       h('button', { type: 'button', class: 'hide-s', title: msg('app-key-and-scale'), onclick: e => g.keyMenu(e.currentTarget) },
         Labels.noteName(s.key || 0) + ' ' + g.nice(s.scale).toLowerCase())),
     // the name of the song needs the first row to itself
-    small && back);
+    rows && back);
   const right = h('div', null,
-    host && track && h('button', { type: 'button', class: 'pl-b', 'data-k': 'putstudio', title: msg('surface-it-becomes-the-instrument-of-this'),
-      onclick: useRoom }, msg('app-use-on', { name: g.nice(track.name) })),
-    !small && back,
+    !rows && back,
     button('redo', msg('app-redo'), undo('edit.redo'), icon('redo'), { class: 'pl-b pl-q hide-s', disabled: !Doc.canRedo() }),
     h('button', { type: 'button', class: 'pl-b', 'data-k': 'find', title: msg('app-library-tip'), 'aria-label': msg('app-library'),
       'aria-pressed': String(!finder.shut), onclick: () => (finder.shut ? finder.open() : finder.close()) },
@@ -383,8 +385,11 @@ function bar() {
     P.choice(msg('app-view'), [['classic', msg('app-song')], ['map', msg('app-map')]], mapped ? 'map' : 'classic', name => exec('go.shell', { name })));
   barEl.classList.toggle('tight', wide < 1160);
   barEl.classList.toggle('small', small);
+  barEl.classList.toggle('rows', rows);
   g.keep(() => barEl.replaceChildren(left, middle, right));
   barEl.querySelector('.pos').textContent = position;
+  room?.tools?.replaceChildren(...(host && track ? [h('button', { type: 'button', class: 'pl-b', 'data-k': 'putstudio',
+    title: msg('surface-it-becomes-the-instrument-of-this'), onclick: useRoom }, msg('app-use-on', { name: g.nice(track.name) }))] : []));
 }
 let position = '1.1';
 A.reference.hearingChanged = () => bar();
@@ -540,7 +545,8 @@ function visit(address) {
     show(to);
     return true;
   }
-  if (!B.get(id) && !B.shelves.some(s => s.id === id)) return false;
+  // (a shelf of the library, or a part of one, such as sounds.keys)
+  if (!B.get(id) && !B.shelves.some(s => s.id === id.split('.')[0])) return false;
   finder.open(id, '');
   return true;
 }
@@ -874,7 +880,8 @@ function plugin() {
       world: kind(msg('studio-library-map'), '#dbe6d3', 'M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14', worldBody),
     },
     views: { bar: { name: msg('studio-bar'), mount: barView } },
-    shells: Places.shells({ turned: document.documentElement.dir === 'rtl', type: type(), grown: grown() }),
+    shells: Places.shells({ turned: document.documentElement.dir === 'rtl', type: type(), grown: grown(),
+      wide: innerWidth / type(), high: innerHeight / type() }),
     start(host) { atlasHost = host; },
   };
 }
@@ -988,7 +995,8 @@ function sized() {
 /** the window or the type is another size: the bar's place is made for it */
 let size = '';
 addEventListener('resize', () => {
-  const now = type() + ' ' + grown();
+  // (a phone that is turned has another shell, and a bar with another number of rows)
+  const now = [type(), grown(), Places.fits(innerWidth / type(), innerHeight / type())].join(' ');
   if (!app || now === size) return;
   size = now;
   sized();

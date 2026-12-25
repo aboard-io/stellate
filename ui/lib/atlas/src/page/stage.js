@@ -47,6 +47,7 @@ function createStage(root, o) {
     }
     kept.delete(f.key);
     f.watch.observe(f.box);
+    if (f.body.tools && f.box0) dressed(f, f.box0);
   }
   /** @param {Frame} f @param {string} name @param {...any} a */
   function call(f, name, ...a) { try { return f.body?.[name]?.(...a); } catch (e) { o.fault(e, f); } }
@@ -80,7 +81,9 @@ function createStage(root, o) {
   /** @param {Frame} f @param {Box} b */
   function dressed(f, b) {
     const id = b.place, small = narrow && b.layer, holds = id === null ? [] : o.holds(id), tabs = b.tabs.length > 1 ? b.tabs : [];
-    const key = JSON.stringify([b.head, b.tabs, b.of, b.of !== null && o.title(b.of), small, holds, b.layer, id !== null && o.returns(id), id !== null && o.title(id)]);
+    const tools = f.body?.tools || null;
+    if (tools) tools.dataset.key = 'tools';
+    const key = JSON.stringify([!!tools, b.head, b.tabs, b.of, b.of !== null && o.title(b.of), small, holds, b.layer, id !== null && o.returns(id), id !== null && o.title(id)]);
     if (key === f.was) return;
     f.was = key;
     f.el.classList.toggle('bare', !b.head);
@@ -125,7 +128,7 @@ function createStage(root, o) {
     if (tabs.length) title.className = 'za-out';
     // (the name of a tab says too little when what it is a part of is not said)
     const whole = b.of === null ? null : h('b', { class: 'za-of', 'data-key': 'of', text: o.title(b.of) });
-    renew(f.head, [small && closes ? shut(true) : null, title, whole, list, holds.length ? h('span', { class: 'held', 'data-key': 'held', text: o.words('unsaved') }) : null, h('span', { class: 'za-gap', 'data-key': 'gap' }), !small && closes ? shut(false) : null].filter(q => q !== null));
+    renew(f.head, [small && closes ? shut(true) : null, title, whole, list, holds.length ? h('span', { class: 'held', 'data-key': 'held', text: o.words('unsaved') }) : null, h('span', { class: 'za-gap', 'data-key': 'gap' }), tools, !small && closes ? shut(false) : null].filter(q => q !== null));
     f.el.setAttribute('aria-labelledby', title.id);
     if (had && !f.head.contains(document.activeElement)) { const e = [...f.head.querySelectorAll('[data-key]')].find(q => /** @type {HTMLElement} */ (q).dataset.key === had); if (e instanceof HTMLElement) e.focus(); }
   }

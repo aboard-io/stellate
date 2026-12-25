@@ -38,6 +38,26 @@ function roof(h, i) {
   return cache[i] = clamp((y - r[4 * i + 1]) / r[4 * i + 3], 0, 1);
 }
 
+const ends = new WeakMap();
+/** Where what is in a thing begins and stops, as shares of its box: left, right, bottom.
+ * @param {Tree} h @param {number} i @returns {number[]} */
+function reach(h, i) {
+  let cache = ends.get(h);
+  if (!cache) ends.set(h, cache = []);
+  if (cache[i]) return cache[i];
+  const r = h.c.rects, j = 4 * i;
+  let left = Infinity, right = -Infinity, foot = -Infinity;
+  for (const k of h.kids[i]) {
+    // (a note on a staff stands where it is)
+    if (h.c.more[k] & 4) return cache[i] = [0, 1, 1];
+    left = Math.min(left, r[4 * k]);
+    right = Math.max(right, r[4 * k] + r[4 * k + 2]);
+    foot = Math.max(foot, r[4 * k + 1] + r[4 * k + 3]);
+  }
+  return cache[i] = [clamp((left - r[j]) / r[j + 2], 0, 1), clamp((right - r[j]) / r[j + 2], 0, 1),
+    clamp((foot - r[j + 1]) / r[j + 3], 0, 1)];
+}
+
 /** The outer entry owns the facts even at a chunk boundary.
  * @param {NodeRef} owner @param {Tree} h @param {number} i */
 function single(owner, h, i) {
@@ -48,6 +68,9 @@ function single(owner, h, i) {
 
 /** The cap follows visual depth, independent of opening, loading and
  * font animation. Preserve the bottom and stretch from there to the band.
+ * At the sides and the foot there is room for the frame to be seen whole:
+ * the layout's gutter is a share of the box, which is nothing in a small one.
+ * x1, x2, y1, y2: where what is in it begins and stops.
  * @param {Tree} h @param {number} i @param {Rect} s @param {number} depth
  * @param {number} unit @param {NodeRef} owner */
 function inner(h, i, s, depth, unit, owner) {
@@ -59,11 +82,29 @@ function inner(h, i, s, depth, unit, owner) {
   const cap = [0, 21, 17, 14, 12][Math.min(4, depth)] * 1.5 * unit;
   const band = Math.min(share * s.h, cap);
   const height = share > 0 && share < 1 ? (s.h - band) / (1 - share) : s.h;
-  const w = s.w / r[j + 2], ht = height / r[j + 3];
-  return { x: s.x - r[j] * w, y: s.y + (s.h - height) - r[j + 1] * ht,
-    w, h: ht, band, join };
+  const [left, right, foot] = reach(h, i);
+  // (half the widest gap round the frame, and as much again as will do for its line and the focus)
+  const least = depth > 0 && !join && h.kids[i].length ? Math.min(9 * unit, 0.05 * Math.min(s.w, s.h)) : 0;
+  const x1 = s.x + Math.max(left * s.w, least), x2 = s.x + s.w - Math.max((1 - right) * s.w, least);
+  // (a gutter at the foot is as wide as those at the sides. More than one is room that was left empty on purpose)
+  const under = (1 - foot) * s.h, beside = Math.max(left, 1 - right) * s.w;
+  const y1 = s.y + (share < 1 ? band : s.h);
+  const y2 = s.y + s.h - Math.max(foot > 0.95 && beside > 0 ? Math.min(under, beside) : under, least);
+  const wide = right > left ? (x2 - x1) / (right - left) : s.w;
+  const high = share < 1 && foot > share ? (y2 - y1) / (foot - share) : height;
+  const w = wide / r[j + 2], ht = high / r[j + 3];
+  return { x: x1 - left * wide - r[j] * w, y: (share < 1 ? y1 - share * high : s.y) - r[j + 1] * ht,
+    w, h: ht, band, join, x1, x2, y1, y2 };
 }
 
+/** A point between two of the stops of one box, at the same share between those of another
+ * @param {number} p @param {number[]} a @param {number[]} b */
+function along(p, a, b) {
+  let n = 0;
+  while (n < a.length - 2 && p > a[n + 1]) ++n;
+  const wide = a[n + 1] - a[n];
+  return b[n] + (wide > 0 ? (p - a[n]) / wide : 0) * (b[n + 1] - b[n]);
+}
 /** Carry a point between two scales. At each level invert the old
  * transform and apply the new one. Stop in the band, gutter, leaf or
  * pending chunk. Pan is a translation, so no iteration is needed.
@@ -83,21 +124,22 @@ function remap(space, unit, x, y, from, to) {
     }
     const t = (y - a.y) / a.h;
     if (!h || !h.kids[i].length || t < 0 || t > 1 || x < a.x || x > a.x + a.w)
-      return { x: scaled, y: b.y + t * b.h };
+      return { x: b.x + (x - a.x) * b.w / a.w, y: b.y + t * b.h };
     const f = inner(h, i, a, depth, unit, owner);
     const g = inner(h, i, b, depth, unit, owner);
     if (f.join) {
       i = h.kids[i][0];
       continue;
     }
-    if (y < a.y + f.band)
-      return { x: scaled, y: b.y + (y - a.y) * g.band / f.band };
     const u = (x - f.x) / f.w, v = (y - f.y) / f.h, r = h.c.rects;
     const k = h.kids[i].find((/** @type {number} */ k) => {
       const j = 4 * k;
       return u >= r[j] && v >= r[j + 1] && u < r[j] + r[j + 2] && v < r[j + 1] + r[j + 3];
     });
-    if (k == null) return { x: scaled, y: g.y + v * g.h };
+    if (k == null) return {
+      x: along(x, [a.x, f.x1, f.x2, a.x + a.w], [b.x, g.x1, g.x2, b.x + b.w]),
+      y: along(y, [a.y, f.y1, f.y2, a.y + a.h], [b.y, g.y1, g.y2, b.y + b.h])
+    };
     a = child(f, h, k);
     b = child(g, h, k);
     ++depth;

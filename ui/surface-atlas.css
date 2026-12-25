@@ -58,7 +58,7 @@
   height: auto;
   min-height: var(--bar-h);
   margin: 8px 10px 4px;
-  padding: 0 calc(8px + var(--cam-r, 0px)) 0 calc(10px + var(--cam-l, 0px));
+  padding: 0 8px 0 10px;
   gap: 0 10px;
   border-radius: 15px;
   background: rgba(238,240,240,.96);
