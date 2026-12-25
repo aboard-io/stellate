@@ -1,29 +1,75 @@
-# CLASSICAL: a phrase and its answer, four bars each, over a broken chord, with everything resting on the fifth
-# halfway.
+# CLASSICAL: the finale of a piano concerto in Vienna. A tune with a question and an answer, four bars each,
+# over a rocking left hand. It comes back after everything else that happens, and the strings and a bassoon only
+# fill the gaps it leaves.
 let genre = {
-  name: "CLASSICAL", group: "CLASSICAL", year: 1785, place: "Vienna",
+  name: "CLASSICAL", group: "CLASSICAL", year: 1785, place: "Vienna", tempo: [112, 132],
   feel: {loose: true},
-  key: "E",
+  key: "A#",
   harmony: {
-    verse: [[1, 1, 5, 5, 5, 5, 1, 1], [1, 4, 1, 5, 1, 4, 5, 1]],
-    chorus: [1, 4, 5, 1, 1, 6, 2, 5], bridge: [1, 5, 5, 1], settle: true, lean: true,
+    verse: [[5, 1, 5, 1, 4, 1, 5, 1], [4, 1, 5, 1, 4, 1, 2, 5]],
+    chorus: [[1, 1, 5, 5, 5, 5, 1, 1], [1, 4, 1, 5, 1, 4, 5, 1]],
+    bridge: [6, {chord: 3, as: "major"}, 6, 6, 2, 6, {chord: 3, as: "major"}, 6], settle: true,
+    lean: true,
+  },
+  form: {
+    even: true,
+    sections: [{role: "chorus", name: "Refrain", bars: 8, with: ["bass", "chords", "lead"]}, {role: "chorus", name: "Refrain, all", bars: 8}, {role: "verse", name: "First episode", bars: 8, with: ["bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Refrain", bars: 8, with: ["bass", "chords", "lead", "texture"]}, {role: "bridge", name: "Dark episode", bars: 8, with: ["bass", "chords", "lead", "texture", "voice"]}, {role: "chorus", name: "Refrain, all", bars: 8}, {role: "verse", name: "Coda", bars: 8, tempo: [102, 98]}],
+    key_change: -1,
   },
   dials: {
-    trills: 20, turns: 25, hands: 10, broken: 40, slows: 15, echoes: 25, contrast: 20,
-    touch: 42,
+    trills: 18, turns: 20, broken: 40, slows: 15, echoes: 25, contrast: 30, touch: 42,
   },
-  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 11},
-  bass: {sound: "Double bass, model", level: 1, reverb: 25},
-  chords: {
-    sound: "String section, sampled", player: "STRINGS", plays: "line", pan: -3, reverb: 30,
-    grows: {type: "HALL 16", low: 6, high: 18},
-  },
+  drums: {plays: false, cycle: true},
+  bass: {sound: "Cello, model", player: "CELLOS", pan: 10, reverb: 25},
+  chords: {player: "CONCERT GRAND", plays: "line", level: -3, pan: -4, reverb: 28},
   lead: {
-    sound: "Grand piano, model", player: "CONCERT GRAND", phrases: "pairs",
-    sings: "ART SONG", level: -1, pan: -2, reverb: 37,
+    sound: "Grand piano, model", player: "CONCERT GRAND", phrases: "pairs", octave: 1, level: 1,
+    pan: 2, reverb: 28,
   },
   bassline: {style: "classical"},
   comping: {style: "alberti bass"},
-  melody: {style: "classical"},
-  style: {sound: "classical", mix: "CLASSICAL", glue: 3},
+  melody: {style: "classical", chorus: "same"},
+  texture: {
+    sound: "String section, sampled", plays: "held", player: "STRINGS", level: 2,
+  },
+  counter: {
+    sound: "Bassoon, model", plays: "counter", player: "BASSOON", octave: -1, level: -2,
+  },
+  voice: {sound: "Flute, model", plays: "answers", player: "FLUTE", level: 0},
+  style: {sound: "classical", mix: "CLASSICAL", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "A tune in two halves of four bars, a question and its answer",
+    "A broken chord rocking in the left hand",
+    "The same tune returns after every excursion",
+    "Every section ends in a clear cadence",
+    "A soloist and an accompaniment, not many equal lines",
+  ],
+  tempo: [104, 140],
+  meter: ["4/4"],
+  scale: ["major"],
+  chords: "many",
+  has: ["grand piano", "string section", "bassoon", "flute", "cello"],
+  lacks: ["drum kit", "harpsichord", "singer"],
+  rhythm: "Light and even, with phrases of four bars that balance one another. Different figures follow each other within a single tune.",
+  melody: "Short, singable and symmetrical, with turns and trills at the joins. It rests on the fifth halfway and comes home at the end.",
+  harmony: "Home, fourth and fifth do most of the work, and a cadence closes each phrase. One episode goes to the minor.",
+  instruments: "Piano in front; strings, a bassoon and a flute behind it. The piano replaced the harpsichord in these years.",
+  form: "A rondo: refrain, first episode, refrain, dark episode, refrain, coda. The first movement of such a work would be a sonata form.",
+  production: "A small hall. The piano of the time was lighter and drier than the one here.",
+  who: "Wolfgang Amadeus Mozart and Joseph Haydn; J. C. Bach before them, the young Beethoven after",
+  where: "Vienna, and most courts and cities of Europe",
+  when: "About 1750 to 1820",
+  from: ["galant style", "baroque concerto"],
+  led_to: ["romantic music"],
+  hear: [
+    "Piano Concerto no. 21, W. A. Mozart",
+    "Piano Sonata no. 16 in C, W. A. Mozart",
+    "Trumpet Concerto, Joseph Haydn",
+  ],
+  articles: ["Classical period (music)", "Alberti bass", "Rondo"],
+  sure: "well",
+  own: ["Tempo and the choice of a rondo"],
 }

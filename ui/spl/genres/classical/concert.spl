@@ -1,28 +1,88 @@
-# CONCERT
+# CONCERT: a concert overture, an opera's opening with no opera after it. Four held chords for the winds open a
+# door into the woods, the violins scurry pianissimo, the court marches in with brass, two lovers sing, and the
+# four chords close the door.
 let genre = {
   name: "CONCERT", from: "PIANO SONATA", group: "CLASSICAL", year: 1826, place: "Berlin",
-  tempo: 152, scale: "major", tune_scale: "major",
+  tempo: [138, 156], key: "E", scale: "minor",
   harmony: {
-    verse: [[1, 6, 6, 1, 4, 5, 1, 5], [1, {chord: 6, as: "7"}, 2, 2, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1]],
-    chorus: [[1, 6, 6, 1, 4, 5, 1, 5], [4, 1, 5, 2, 6, 2, 5, 1]],
+    verse: [[1, 1, 1, 1, 5, 5, 1, 1], [1, 1, 4, 4, 1, 1, 5, 1]],
+    chorus: [3, 3, 7, 3, 6, 4, 7, 3], bridge: [3, 3, 4, 4, 7, 7, 3, 5], lean: false,
+  },
+  form: {
+    sections: [{role: "intro", name: "Four chords", bars: 4, tempo: 56, with: ["texture"]}, {role: "verse", name: "In the woods", bars: 16, with: ["lead", "chords"]}, {role: "chorus", name: "The court", bars: 8}, {role: "bridge", name: "Lovers", bars: 16, tempo: 88, with: ["bass", "chords", "voice", "counter"]}, {role: "verse", name: "In the woods", bars: 8, with: ["lead", "chords", "counter"]}, {role: "chorus", name: "The court", bars: 8}, {role: "outro", name: "Four chords", bars: 4, tempo: 56, with: ["texture"]}],
   },
   dials: {
-    trills: 25, turns: none, runs: 30, hands: none, broken: none, slows: 20, swells: 25,
+    trills: 10, turns: none, runs: 25, hands: none, broken: none, rubato: none, pauses: none,
+    swells: 35, accents: 25, contrast: 60, touch: 34,
   },
   drums: {reverb: 18},
-  bass: {sound: "Double bass, model", player: "UPRIGHT", reverb: 24},
+  bass: {
+    sound: "Double bass, model", player: "BASSES", level: 0, pan: 0, reverb: 32,
+  },
   chords: {
-    sound: "Flute, model", player: "FLUTE", level: -4, pan: -25, reverb: 33, grows: none,
+    sound: "String section, sampled", player: "STRINGS", level: 0, pan: 8, reverb: 36,
   },
   lead: {
-    sound: "Cello, model", player: "CELLO", pan: 14, echo: 10, reverb: 36,
-    moves: {shape: "vibrato", depth: 2}, grows: {type: "TANK", low: 6, high: 16},
+    sound: "String quartet, model", player: "VIOLINS", phrases: "vary", level: 10, pan: -14,
+    reverb: 34,
   },
-  bassline: {style: "romantic"},
-  comping: {style: "romantic chords"},
+  comping: {style: "inner voices"},
   melody: {
-    style: "classical", by: {song: 2, line: 2, arpeggio: 2}, notes: [5, 14], range: [-3, 13],
+    style: "classical", by: {line: 3, sequence: 3}, notes: [7, 12], rests: 12, range: [1, 12],
+    leaps: 14, chromatic: 6,
   },
-  counter: {sound: "Clarinet, model", plays: "answers"},
-  voice: {sound: "Cello, model", plays: "counter", level: -6},
+  percussion: {
+    sound: "Orchestral kit, sampled", steps: {tom: [{at: 0, hard: true}, 8, 12]}, bars: 1,
+    player: "TIMPANI", level: 12,
+  },
+  rhythm: {
+    sound: "Brass section, model", plays: "stabs", player: "BRASS", level: -4,
+  },
+  texture: {sound: "Flute, model", plays: "held", player: "WINDS", level: 4},
+  counter: {
+    sound: "Cello, model", plays: "counter", player: "CELLOS", octave: -1, level: 2,
+  },
+  voice: {
+    sound: "Clarinet, model", plays: "skeleton", player: "CLARINET", level: 6,
+  },
+  style: {sound: "orchestral", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "An overture that stands alone, with no opera behind it",
+    "Four held chords for the winds open and close it",
+    "Violins scurry, quick and very soft",
+    "A loud march for the brass and kettledrums",
+    "A love song for the clarinet",
+  ],
+  tempo: [130, 164],
+  meter: ["4/4"],
+  scale: ["minor", "harmonic minor", "major"],
+  chords: "many",
+  has: ["violins", "winds", "clarinet", "brass section", "timpani", "string section"],
+  lacks: ["drum kit", "singer", "piano"],
+  rhythm: "Very quick and light, almost no bass, then square and heavy when the court comes in.",
+  melody: "The fairies have running notes by step. The lovers have the same outline, slowed down.",
+  harmony: "The woods are in the minor, court and lovers in its related major.",
+  instruments: "Strings, woodwind in pairs, horns, trumpets and kettledrums. In the woods the violins are nearly alone.",
+  form: "Chords, woods, court, lovers, woods, court, chords: a sonata form with a frame round it.",
+  production: "A concert hall, with wide distance between whisper and shout.",
+  who: "Felix Mendelssohn, who was seventeen; Berlioz, later Brahms and Tchaikovsky",
+  where: "Berlin and Leipzig, then all concert halls",
+  when: "1826 to about 1880, when the symphonic poem had taken over",
+  from: ["opera overture"],
+  led_to: ["symphonic poem"],
+  hear: [
+    "A Midsummer Night's Dream, overture, Felix Mendelssohn",
+    "The Hebrides, Felix Mendelssohn",
+    "Romeo and Juliet, Pyotr Tchaikovsky",
+  ],
+  articles: ["Overture", "A Midsummer Night's Dream (Mendelssohn)"],
+  sure: "well",
+  own: ["Tempo; the parts named after the play"],
+  cannot: [
+    "The name says CONCERT: it stands for the concert overture",
+    "Four chords in four different scorings: the winds keep one",
+  ],
 }

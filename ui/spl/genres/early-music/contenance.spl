@@ -1,19 +1,64 @@
-# CONTENANCE: three voices moving together in full thirds and sixths, in three, with nothing harsh until the
-# cadence opens out.
+# CONTENANCE: the English way. Three voices move together in sweet thirds and sixths, gliding down side by side,
+# and come to rest on a bare fifth. The French, who heard it in the war, called it the English countenance and
+# began to do the same.
 let genre = {
-  name: "CONTENANCE", from: "ARS NOVA", year: 1420, place: "London", tempo: [84, 104], key: "G",
-  scale: "lydian", tune_scale: "major",
+  name: "CONTENANCE", from: "ARS NOVA", year: 1420, place: "London", tempo: [92, 108], key: "F",
+  scale: "major", tune_scale: "major", tuning: "MEANTONE",
   harmony: {
-    verse: [[1, 2, 3, 2, 6, 5, 1, 1], [1, 4, 3, 2, 1, 5, 1, 1]], chorus: [4, 3, 2, 1],
+    verse: [[1, 1, 4, 1, 6, 2, 5, 1], [1, 3, 4, 2, 1, 4, 5, 1]],
+    chorus: [4, 3, 2, 1, 4, 3, 2, 5], bridge: [6, 5, 4, 5], settle: true,
   },
-  dials: {
-    graces: none, thirds: 40, lilt: 5, rubato: none, slows: 20, swells: 15, accents: none,
-    touch: 62,
+  form: {
+    sections: [{role: "verse", name: "Two voices", bars: 8, with: ["lead", "counter"]}, {role: "verse", name: "Three", bars: 8, with: ["lead", "counter", "voice"]}, {role: "chorus", name: "Sliding down", bars: 8, with: ["lead", "counter", "voice"]}, {role: "bridge", name: "Two low voices", bars: 8, with: ["voice", "bass"]}, {role: "verse", name: "Three", bars: 8, with: ["lead", "counter", "voice", "bass"]}, {role: "chorus", name: "Sliding home", bars: 8, tempo: [96, 78]}],
   },
-  drums: {reverb: 22},
-  bass: {reverb: 39},
-  chords: {player: "CHOIR 4", plays: "chords", level: -1, pan: -8, reverb: 51},
-  lead: {phrases: "long", in_thirds: true, pan: 11, chorus: 10, reverb: 54},
-  melody: {style: "old polyphony", notes: [2, 5], range: [-2, 9], leaps: 30},
-  style: {sound: "early", glue: 2},
+  dials: {graces: 6, melisma: 12, pushes: none, slows: 20, swells: 15, touch: 72},
+  bass: {octave: 0, level: -2, reverb: 46},
+  chords: {
+    sound: "Pipe organ, model", player: "SMALL ORGAN", octave: 0, level: -8, pan: 0, reverb: 44,
+  },
+  lead: {
+    sound: "Soprano quartet, sung", player: "TREBLE", sings: "CHORAL", level: 3, pan: -10,
+    reverb: 46,
+  },
+  bassline: {style: "hymn"},
+  melody: {notes: [2, 5], offbeat: 15, leaps: 14},
+  counter: {sound: "Alto trio, sung", plays: "thirds", player: "MEAN", level: 1},
+  voice: {
+    sound: "Tenor duet, sung", plays: "sixths", player: "LOW VOICE", level: 1,
+  },
+}
+
+let reading = {
+  defines: [
+    "Three voices glide together in thirds and sixths",
+    "Full, sweet chords where the French had bare fifths",
+    "A calm top line",
+    "It still comes to rest on a hollow fifth or an octave",
+    "Passages for two voices alone",
+  ],
+  tempo: [80, 124],
+  meter: ["3/4"],
+  scale: ["major", "lydian"],
+  chords: "many",
+  has: ["soprano", "alto", "tenor", "bass choir", "singer"],
+  lacks: ["drum kit", "string", "piano", "harpsichord"],
+  rhythm: "A flowing three, without the jerks and hiccups of the generation before.",
+  melody: "Smooth, by step or along a chord, with the tune clearly on top.",
+  harmony: "Chords with their third nearly all the time, sliding down in parallel. Dissonance is rare and prepared.",
+  instruments: "Unaccompanied voices; an organ may hold a line.",
+  form: "Two voices, three, sliding down, two low ones, three, sliding home.",
+  production: "A royal chapel: a few boys and men, soft and even.",
+  who: "John Dunstaple and Leonel Power; Du Fay and Binchois took it up",
+  where: "England, and Burgundy and France during the Hundred Years' War",
+  when: "About 1400 to 1450; the phrase is from a poem by Martin le Franc of about 1440",
+  from: ["English singing in thirds and sixths", "ars nova"],
+  led_to: ["Burgundian and Franco-Flemish polyphony"],
+  hear: [
+    "Quam pulchra es, John Dunstaple",
+    "Veni Sancte Spiritus, John Dunstaple",
+    "Ave regina caelorum, Leonel Power",
+  ],
+  articles: ["Contenance angloise", "John Dunstaple"],
+  sure: "well",
+  own: ["Leonel Power; the date of the poem; tempo"],
 }

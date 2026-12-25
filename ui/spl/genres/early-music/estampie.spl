@@ -1,33 +1,74 @@
-# ESTAMPIE
+# ESTAMPIE: a stamping dance on one tune. A fiddle, a pipe and a dulcimer all play it, each in their own way,
+# over a note that does not move and a small drum. Every new strain is heard twice, first left open and then
+# closed, and the two endings are always the same.
 let genre = {
-  name: "ESTAMPIE", from: "TROUBADOUR", year: 1300, place: "Paris", tempo: 120, meter: "3/4",
-  key: "C",
-  harmony: {
-    verse: [[1, 7, 1, 7], [1, 7, 7, 1]], chorus: [[1, 6, 7, 1], [7, 1, 7, 1]],
-    bridge: [6, 7, 1, 1], held: true, settle: false, lean: false,
+  name: "ESTAMPIE", from: "TROUBADOUR", year: 1300, place: "Paris", tempo: [116, 136],
+  meter: "3/4", scale: "mixolydian", tune_scale: "mixolydian",
+  form: {
+    sections: [{role: "verse", name: "First strain", bars: 4, with: ["lead", "drone", "percussion"]}, {role: "head", name: "Open", bars: 4, with: ["lead", "drone", "percussion"]}, {role: "verse", name: "First strain", bars: 4, with: ["lead", "drone", "percussion", "chords"]}, {role: "chorus", name: "Closed", bars: 4}, {role: "bridge", name: "Second strain", bars: 4}, {role: "head", name: "Open", bars: 4}, {role: "bridge", name: "Second strain", bars: 4}, {role: "chorus", name: "Closed", bars: 4}, {role: "drop", name: "Third strain", bars: 4}, {role: "head", name: "Open", bars: 4}, {role: "drop", name: "Third strain", bars: 4}, {role: "chorus", name: "Closed", bars: 4}],
   },
-  form: {plan: "arc", even: false},
   dials: {
-    trills: 15, graces: 25, varies: 30, drone: 30, strum: none, busy: 52, lilt: none,
-    rubato: none, pauses: none, hurries: 10, accents: 20,
-  },
-  drums: {
-    snare: [0, 4, 6, 8],
-    plays: true, reverb: 32,
+    trills: 8, graces: 22, melisma: none, slides: none, varies: 10, lilt: 10, rubato: none,
+    pauses: none, slows: none, accents: 30,
   },
   beat: {style: "dance"},
-  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 2, reverb: 30},
+  bass: {level: -10, reverb: 24},
   chords: {
-    sound: "Lute, synth", level: -3, dark: 1, pan: -13, chorus: 20, echo: 10, reverb: 47,
-    moves: {shape: "tremolo", depth: 12, every: "1/8"},
+    sound: "Dulcimer, model", player: "DULCIMER", level: 4, pan: -16, reverb: 26,
   },
   lead: {
-    sound: "Dulcimer, model", player: "DULCIMER", phrases: "long", in_thirds: false,
-    sings: "CHORAL", level: 1, dark: 2, pan: -1, chorus: 0, echo: 15, reverb: 41, moves: none,
+    sound: "Violin, model", player: "VIELLE", sings: none, level: 3, pan: 8, reverb: 24,
   },
-  bassline: {style: "drone"},
+  comping: {style: "heterophony"},
   melody: {style: "estampie"},
   percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 8},
   drone: {sound: "Harmonium, model", plays: "drone", level: -13},
   style: {air: false},
+  percussion: {
+    sound: "World kit, model",
+    steps: {kick: [{at: 0, hard: true}, 8], snare: [4, {at: 10, chance: 60}]}, bars: 1,
+    player: "TABOR", level: 2,
+  },
+  drone: {
+    sound: "Viola, model", plays: "drone and fifth", player: "DRONE STRING", octave: 1,
+    level: -6,
+  },
+  counter: {
+    sound: "Recorder, model", plays: "varied", player: "PIPE", octave: 1, level: -6,
+  },
+}
+
+let reading = {
+  defines: [
+    "One tune, played by all in their own way",
+    "A note underneath that does not move",
+    "Each strain is played twice, first open, then closed",
+    "The two endings are the same for every strain",
+    "A small drum stamps the beat",
+  ],
+  tempo: [100, 160],
+  meter: ["3/4"],
+  scale: ["mixolydian", "dorian"],
+  chords: "none",
+  has: ["violin", "recorder", "dulcimer", "drone", "frame drum"],
+  lacks: ["singer", "drum kit", "piano", "organ", "cello"],
+  rhythm: "Quick threes with a stamp on the first.",
+  melody: "Short turns within five or six notes, circling the home note and the fifth. New strains start higher.",
+  harmony: "None but the drone, a home note with its fifth.",
+  instruments: "Fiddle, called vielle; pipe or recorder; plucked or struck strings; a small drum. The sources name hardly any, so every group chooses.",
+  form: "First strain, open, again, closed; second strain, open, again, closed; third likewise. Real ones have four to seven strains.",
+  production: "A hall or a courtyard, few players.",
+  who: "Unknown players; Johannes de Grocheio described it, and Raimbaut de Vaqueiras put words to one",
+  where: "France and Italy",
+  when: "13th and 14th centuries",
+  from: ["troubadour song", "sung dances"],
+  led_to: ["basse danse and Renaissance dances in strains"],
+  hear: [
+    "Kalenda maya, Raimbaut de Vaqueiras",
+    "La quinte estampie real, Manuscrit du roi",
+    "Istampitta Ghaetta",
+  ],
+  articles: ["Estampie", "Kalenda maya"],
+  sure: "fairly",
+  own: ["Tempo and instruments: nobody knows either; the pieces to hear"],
 }

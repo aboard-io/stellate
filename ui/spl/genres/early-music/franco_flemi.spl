@@ -1,20 +1,65 @@
-# FRANCO-FLEMI: four equal voices that enter one after another with the same tune, so that no cadence stops them
-# all.
+# FRANCO-FLEMI: four equal voices and nothing else. One begins a phrase, the next takes it up, and the next, so
+# that the same words are always arriving from somewhere; for a line all four speak together, and then they part
+# again.
 let genre = {
   name: "FRANCO-FLEMI", from: "CONTENANCE", group: "RENAISSANCE", tags: ["FRANCO-FLEMISH"],
-  year: 1502, place: "Venice", tempo: [72, 92], meter: "4/4", key: "A#", scale: "dorian",
+  year: 1502, place: "Venice", tempo: [66, 82], meter: "4/4", key: "G", scale: "dorian",
   tune_scale: "dorian",
   harmony: {
-    verse: [[1, 6, 4, 5], [1, 7, 4, 1]], chorus: [[2, 5, 1, 1], [6, 2, 5, 1]],
+    verse: [[1, 4, 1, {chord: 5, as: "major"}, 1, 7, 4, 1], [1, 3, 4, {chord: 5, as: "major"}, 1, 4, {chord: 5, as: "major"}, 1]],
+    chorus: [3, 7, 1, 4, 3, 4, {chord: 5, as: "major"}, 1],
+    bridge: [4, 1, 7, 3, 4, 2, {chord: 5, as: "major"}, {chord: 5, as: "major"}],
   },
-  dials: {thirds: 10, imitation: 45, lilt: none, touch: 65, space: 65},
-  drums: {reverb: 21},
-  bass: {reverb: 26},
+  form: {
+    sections: [{role: "verse", name: "Superius", bars: 4, with: ["lead"]}, {role: "verse", name: "Altus enters", bars: 4, with: ["lead", "counter"]}, {role: "verse", name: "Tenor enters", bars: 4, with: ["voice", "counter", "chords"]}, {role: "chorus", name: "All four", bars: 8}, {role: "bridge", name: "Lower voices", bars: 8, with: ["voice", "bass"]}, {role: "verse", name: "Upper voices", bars: 8, with: ["lead", "counter"]}, {role: "chorus", name: "All four", bars: 8, tempo: [98, 78]}],
+  },
+  dials: {graces: none, imitation: 55, lilt: none, slows: 15, touch: 76},
+  bass: {player: "BASSUS", level: 0, pan: 12, reverb: 48},
   chords: {
-    player: "BARITONE", plays: "line", level: -3, pan: -10, reverb: 42,
-    grows: {type: "HALL 16", low: 6, high: 18},
+    sound: "Tenor duet, sung", player: "TENOR 2", octave: -1, level: 8, pan: 6, reverb: 48,
   },
-  lead: {in_thirds: false, pan: 23, chorus: 0, reverb: 39, grows: none},
-  melody: {style: "old polyphony"},
-  style: {sound: "choral", glue: 3},
+  lead: {player: "SUPERIUS", pan: -12, reverb: 48},
+  melody: {
+    style: "old polyphony", notes: [2, 5], held: 95, leaps: 18, chromatic: 0,
+  },
+  counter: {sound: "Alto trio, sung", plays: "own", player: "ALTUS", level: 0},
+  voice: {
+    sound: "Tenor duet, sung", plays: "varied", player: "TENOR", octave: -1, level: 1,
+  },
+}
+
+let reading = {
+  defines: [
+    "Four equal voices",
+    "A phrase begun by one is taken up by the others",
+    "Between those places all four speak together",
+    "Long lines in which no two voices breathe at once",
+    "Pairs of voices set against each other",
+  ],
+  tempo: [56, 92],
+  meter: ["4/4"],
+  scale: ["dorian", [0, 2, 3, 5, 7, 9, 10, 11]],
+  chords: "many",
+  has: ["soprano", "alto", "tenor", "bass choir", "singer"],
+  lacks: ["drum kit", "organ", "string", "piano"],
+  rhythm: "A slow, even pulse, on which each voice places its long and short notes independently.",
+  melody: "Arches: up by step and small leaps, and slowly down. One voice's ending is another's beginning.",
+  harmony: "Full chords arise where the lines meet. Dissonance comes on weak beats and is resolved at once.",
+  instruments: "A choir of eight to twenty, with no instruments.",
+  form: "One voice, two, three, all; lower pair, upper pair; all.",
+  production: "A chapel with a good echo.",
+  who: "Guillaume Du Fay, Johannes Ockeghem, Josquin des Prez, Jacob Obrecht, later Orlande de Lassus",
+  where: "The Low Countries and northern France; they worked all over Italy, and Petrucci printed them in Venice",
+  when: "About 1430 to 1590",
+  from: ["contenance angloise", "ars nova"],
+  led_to: ["Palestrina", "fugue", "Lutheran chorale", "madrigal"],
+  hear: [
+    "Ave Maria ... virgo serena, Josquin des Prez",
+    "Missa prolationum, Johannes Ockeghem",
+    "Missa Pange lingua, Josquin des Prez",
+  ],
+  articles: ["Franco-Flemish School", "Josquin des Prez"],
+  sure: "well",
+  own: ["The pieces to hear; size of the choir; Palestrina and madrigal"],
+  cannot: ["The imitation is loose: the voices take up the outline, not the exact notes"],
 }

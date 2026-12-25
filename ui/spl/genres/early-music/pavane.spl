@@ -1,36 +1,85 @@
-# PAVANE
+# PAVANE: couples walk down the hall in their best clothes. The drum says long, short, short, and nothing else;
+# recorders and viols play three strains of eight bars, each one twice, the second time with a lute running
+# through it.
 let genre = {
-  name: "PAVANE", group: "RENAISSANCE", year: 1551, place: "Antwerp", tempo: 76,
+  name: "PAVANE", group: "RENAISSANCE", year: 1551, place: "Antwerp", tempo: [60, 74],
   feel: {loose: true},
-  key: "D", scale: "minor", tune_scale: "minor", tuning: "MEANTONE",
+  key: "G", scale: "dorian", tune_scale: "dorian", tuning: "MEANTONE",
   harmony: {
-    voicing: "jazz", verse: [[1, 7, 1, 5, 3, 7, 5, 1], [1, 1, 7, 7, 3, 3, 5, 5]],
-    chorus: [[1, 7, 1, 5, 3, 7, 5, 1], [3, 3, 7, 7, 1, 1, 5, 5]], bridge: [1, 5, 5, 1],
-    settle: true, lean: true,
+    verse: [1, 7, 1, {chord: 5, as: "major"}, 1, 7, {chord: 5, as: "major"}, {chord: 1, as: "major"}],
+    chorus: [3, 3, 7, 7, 1, 7, {chord: 5, as: "major"}, {chord: 5, as: "major"}],
+    bridge: [3, 7, 1, {chord: 5, as: "major"}, 1, 4, {chord: 5, as: "major"}, {chord: 1, as: "major"}],
+    settle: true,
   },
-  form: {plan: "arc"},
-  dials: {
-    trills: 20, graces: 15, turns: 10, varies: 30, slows: 15, echoes: 15, touch: 50,
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "First strain", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice"]}, {role: "verse", name: "Adorned", bars: 8}, {role: "chorus", name: "Second strain", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice"]}, {role: "chorus", name: "Adorned", bars: 8}, {role: "bridge", name: "Third strain", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice"]}, {role: "bridge", name: "Adorned", bars: 8, tempo: [98, 86]}],
+    key_change: -1,
   },
+  dials: {trills: 10, turns: 10, varies: 10, slows: 12, touch: 62},
   drums: {
-    snare: [0, 8, 12],
-    kit: "World kit, sampled", reverb: 30,
+    kick: [{at: 0, hard: true}, 8, 12],
+    cycle: true, kit: "World kit, model", level: -2, reverb: 24,
   },
-  beat: {style: "dance"},
-  bass: {sound: "Cello, model", player: "CELLO", level: 2, reverb: 13},
+  bass: {sound: "Cello, model", player: "BASS VIOL", pan: 12, reverb: 26},
   chords: {
-    sound: "Lute, synth", player: "LUTE", level: 2, dark: 1, pan: -17, reverb: 36,
+    sound: "Viola, model", player: "TENOR VIOL", plays: "line", pan: 8, reverb: 26,
   },
   lead: {
-    sound: "Recorder, model", player: "RECORDER", phrases: "pairs", sings: "CHORAL",
-    level: -2, pan: 4, chorus: 20, reverb: 38, effect: {type: "warm", amount: 30, mix: 50},
-    moves: {shape: "tremolo", depth: 14, every: "1/8"},
-    grows: {type: "HALL 16", low: 4, high: 14},
+    sound: "Recorder, model", player: "RECORDER", phrases: "pairs", level: 2, pan: -10,
+    reverb: 28,
   },
-  bassline: {style: "ground bass"},
-  comping: {style: "continuo"},
+  bassline: {style: "hymn"},
+  comping: {style: "counterpoint"},
   melody: {
-    style: "court dance", notes: [2, 5], leaps: 16, phrases: {aabb: 2, abac: 2},
+    style: "court dance", notes: [2, 5], offbeat: 8, held: 92, leaps: 18, chromatic: 0,
   },
-  style: {sound: "early", mix: "EARLY MUSIC", glue: 3},
+  rhythm: {sound: "Lute, synth", plays: "running", player: "LUTE", level: 6},
+  counter: {
+    sound: "Recorder, model", plays: "thirds", player: "ALTO REC.", level: -2,
+  },
+  voice: {
+    sound: "Viola, model", plays: "counter", player: "ALTO VIOL", octave: -1, level: 0,
+  },
+  style: {sound: "early", mix: "EARLY MUSIC", glue: 1},
+}
+
+let reading = {
+  defines: [
+    "A slow walk for couples in a line",
+    "The drum plays long, short, short",
+    "Three strains of eight bars",
+    "Each strain twice, the second time adorned by a lute",
+    "Recorders and viols, each family in several sizes",
+  ],
+  tempo: [52, 88],
+  meter: ["4/4"],
+  scale: ["dorian", [0, 2, 3, 5, 7, 9, 10, 11]],
+  steps: {kick: [0, 8, 12]},
+  chords: "many",
+  has: ["recorder", "viol", "lute", "frame drum", "cello"],
+  lacks: ["singer", "drum kit", "piano", "harpsichord"],
+  rhythm: "Two slow beats to a bar: a long step, then two short ones.",
+  melody: "Dignified and narrow, moving mostly by step, on top of the consort.",
+  harmony: "Block chords in an old mode, with a major chord to close.",
+  instruments: "Recorders above, viols below, lute, a tabor. Loud bands with shawms and sackbuts played it outdoors.",
+  form: "A, A adorned, B, B adorned, C, C adorned. A quick dance in three, the galliard, usually follows.",
+  production: "A hall with a stone floor.",
+  who: "Tielman Susato, who printed dances in Antwerp; Joan Ambrosio Dalza first; later William Byrd and John Dowland",
+  where: "Italy or Spain first, then all of western Europe",
+  when: "First printed in 1508; danced until about 1600 and composed long after",
+  from: ["basse danse"],
+  led_to: ["baroque suite", "pavanes of Fauré and Ravel"],
+  hear: [
+    "Danserye, Tielman Susato",
+    "Belle qui tiens ma vie, Thoinot Arbeau",
+    "Lachrimae, John Dowland",
+  ],
+  articles: ["Pavane", "Tielman Susato"],
+  sure: "well",
+  own: ["Byrd and Dowland; the recordings"],
+  cannot: [
+    "The galliard after it is in three, and a song has one metre",
+    "The viols are a cello and violas",
+  ],
 }

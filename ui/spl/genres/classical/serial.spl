@@ -1,28 +1,30 @@
-# SERIAL
+# SERIAL: twelve notes in an order, and none again until the other eleven have been heard; then the order
+# backwards, upside down, and both. Four players toss it between them in scraps, with as much silence as sound.
 let genre = {
-  name: "SERIAL", group: "MODERN CLASSICAL",
-  about: "This tonal sketch does not enforce a twelve-tone row", year: 1923, place: "Vienna",
-  tempo: 96, scale: "minor", tune_scale: "minor",
+  name: "SERIAL", group: "MODERN CLASSICAL", year: 1923, place: "Vienna", tempo: [72, 92],
+  scale: "octatonic", tune_scale: "octatonic",
   harmony: {
-    voicing: "jazz", verse: [[1, 6, 4, 5], [1, 4, 2, 3]], chorus: [[1, 5, 6, 4], [1, 7, 3, 6]],
-    bridge: [4, 4, 5, 5], lean: true,
+    follow: "stay",
+    verse: [{chord: 1, as: "dim"}, {chord: 1, as: "dim"}, {chord: 1, as: "dim"}, {chord: 1, as: "dim"}],
+    chorus: [{chord: 1, as: "dim"}, {chord: 1, as: "dim"}, {chord: 1, as: "dim"}, {chord: 1, as: "dim"}],
+    bridge: [{chord: 1, as: "dim"}, {chord: 1, as: "dim"}, {chord: 1, as: "dim"}, {chord: 1, as: "dim"}],
   },
-  form: {plan: "arc", even: true},
-  dials: {leaps: 50, room: 20, clusters: 25, pauses: 10, contrast: 40, touch: 35},
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "The row", bars: 4, with: ["lead"]}, {role: "chorus", name: "Backwards", bars: 8, with: ["lead", "voice", "bass"]}, {role: "bridge", name: "Upside down", bars: 8, with: ["lead", "counter", "chords"]}, {role: "solo", name: "Silence", bars: 2, with: ["chords"]}, {role: "verse", name: "Both", bars: 12, tempo: [106, 70]}],
+    key_change: -1,
+  },
+  dials: {leaps: 60, room: 45, clusters: 20, pauses: 20, contrast: 60, touch: 30},
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 15},
-  bass: {
-    sound: "Grand piano, model", player: "CONCERT GRAND", level: -1, reverb: 19,
-  },
-  chords: {
-    sound: "Grand piano, model", player: "CONCERT GRAND", pan: 5, reverb: 33,
-    grows: {type: "TAPE", low: 4, high: 12},
-  },
+  bass: {sound: "Cello, model", player: "CELLO", level: 2, pan: 16, reverb: 14},
+  chords: {player: "CONCERT GRAND", plays: "line", level: -2, pan: -6, reverb: 14},
   lead: {
-    sound: "Grand piano, model", player: "CONCERT GRAND", phrases: "pairs",
-    sings: "ART SONG", level: -1, pan: -3, reverb: 28,
+    sound: "Clarinet, model", player: "CLARINET", level: 2, pan: 4, reverb: 16,
   },
   bassline: {style: "fragments"},
   comping: {style: "fragments"},
-  melody: {style: "twelve notes"},
-  style: {sound: "minimalism", mix: "CLASSICAL", glue: 2},
+  melody: {style: "twelve notes", notes: [3, 8], rests: 24},
+  counter: {sound: "Violin, model", plays: "own", player: "VIOLIN", level: 0},
+  voice: {sound: "Flute, model", plays: "own", player: "FLUTE", level: 0},
+  style: {sound: "classical", mix: "CLASSICAL", glue: 0},
 }

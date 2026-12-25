@@ -1,35 +1,73 @@
-# NOCTURNE: a singing line, decorated more each time, over a left hand in wide broken chords.
+# NOCTURNE: a voice at night. The right hand sings and decorates its song more each time it comes round, the
+# left hand rocks in wide broken chords under a held pedal, and in the middle the light goes out for a while.
 let genre = {
-  name: "NOCTURNE", group: "PIANO MUSIC", year: 1835, place: "Paris", tempo: [58, 76],
+  name: "NOCTURNE", group: "PIANO MUSIC", year: 1835, place: "Paris", tempo: [50, 64],
   meter: "12/8",
   feel: {loose: true},
-  key: "E",
+  key: "C#",
   harmony: {
     voicing: "sevenths",
-    verse: [[1, 6, 4, 5, 1, 6, 2, 5], [1, {chord: 6, as: "7"}, 2, 2, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1]],
-    chorus: [[1, 6, 4, 5, 1, 6, 2, 5], [6, {chord: 3, as: "7"}, 6, {chord: 1, as: "7"}, 4, 1, {chord: 5, as: "7"}, 1]],
-    bridge: [1, 5, 5, 1], settle: true, lean: true,
+    verse: [[1, 1, 5, 5, 2, {chord: 5, as: "7"}, 1, 1], [1, {chord: 6, as: "7"}, 2, 2, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1]],
+    chorus: [6, 6, 2, 2, 5, 5, 1, 1],
+    bridge: [6, {chord: 3, as: "7"}, 6, 2, 6, {chord: 3, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}],
+    settle: true, lean: true,
   },
-  form: {plan: "arc"},
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Song", bars: 8}, {role: "verse", name: "Song, adorned", bars: 8}, {role: "bridge", name: "Darker", bars: 8, tempo: [106, 114]}, {role: "verse", name: "Song", bars: 8, tempo: 96}, {role: "outro", name: "Last echo", bars: 4, tempo: [92, 74]}],
+    key_change: -1,
+  },
   practice: "flexible",
   dials: {
-    trills: 15, turns: 25, melisma: 25, broken: 50, rubato: 50, slows: 25, swells: 35,
+    trills: 15, turns: 30, melisma: 25, runs: 10, broken: 50, rubato: 50, slows: 25, swells: 35,
     touch: 66,
   },
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 11},
   bass: {
-    sound: "Grand piano, model", player: "CONCERT GRAND", level: 1, reverb: 20,
+    sound: "Grand piano, model", player: "CONCERT GRAND", pan: -12, reverb: 28,
   },
-  chords: {
-    sound: "Grand piano, model", player: "CONCERT GRAND", plays: "line", level: -1,
-    pan: -26, reverb: 34,
-  },
+  chords: {player: "CONCERT GRAND", plays: "line", level: -4, pan: -14, reverb: 34},
   lead: {
-    sound: "Grand piano, model", player: "CONCERT GRAND", phrases: "long",
-    sings: "ART SONG", level: -1, pan: 3, reverb: 42, grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Grand piano, model", player: "CONCERT GRAND", phrases: "long", level: 3, pan: 6,
+    reverb: 40,
   },
   bassline: {style: "romantic"},
   comping: {style: "nocturne hand"},
   melody: {style: "nocturne"},
   style: {sound: "classical", mix: "CLASSICAL", glue: 3},
+}
+
+let reading = {
+  defines: [
+    "A singing tune in the right hand",
+    "Wide broken chords in the left, like a guitar under a window",
+    "The tune is more adorned each time it returns",
+    "A darker middle",
+    "Time that bends, under a held pedal",
+  ],
+  tempo: [44, 76],
+  meter: ["12/8"],
+  scale: ["major"],
+  chords: "many",
+  has: ["grand piano", "bass"],
+  lacks: ["drum kit", "singer", "string section"],
+  rhythm: "A slow rocking twelve. The left hand keeps it while the right hand runs ahead and lingers.",
+  melody: "Long phrases as an opera singer would shape them, with turns, trills and little runs of small notes poured between the beats.",
+  harmony: "Plain at the start, then coloured by chords borrowed from nearby keys. The middle leans to the minor.",
+  instruments: "One piano. The sustaining pedal does as much as the fingers, holding the low note under the chord.",
+  form: "Song, song adorned, darker middle, song, last echo.",
+  production: "A drawing room late in the evening, a warm piano with its lid half down.",
+  who: "John Field, who first used the title for piano pieces; Frédéric Chopin with twenty-one; Fauré and Scriabin",
+  where: "Saint Petersburg, then Paris",
+  when: "From about 1812; this kind is near 1835",
+  from: ["bel canto opera", "serenade"],
+  led_to: ["character piece", "impressionist piano music"],
+  hear: [
+    "Nocturne in E-flat, op. 9 no. 2, Frédéric Chopin",
+    "Nocturne no. 5, John Field",
+    "Nocturne no. 6, Gabriel Fauré",
+  ],
+  articles: ["Nocturne", "Nocturnes (Chopin)", "John Field (composer)"],
+  sure: "well",
+  own: ["Harmony and pedal; the year 1812"],
 }

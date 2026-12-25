@@ -1,35 +1,84 @@
-# ORCHESTRAL
+# ORCHESTRAL: the court orchestra of the 1750s. Violins lead, a pair of oboes takes the second tune, two horns
+# hold the middle, and now and then everybody starts from almost nothing and climbs to the full band with the
+# kettledrums.
 let genre = {
   name: "ORCHESTRAL", group: "SYMPHONIC", year: 1750, place: "Vienna", dated: "common",
-  tempo: 88, key: "D", scale: "minor", tune_scale: "minor",
+  tempo: [116, 132],
+  feel: {loose: true},
+  key: "D",
   harmony: {
-    voicing: "ninths", verse: [[1, 6, 3, 7], [1, 4, 7, 5]],
-    chorus: [[6, 4, 1, 5], [6, 7, 3, 1]], bridge: [4, 4, 5, 5], held: true, lean: true,
+    verse: [[5, 1, 5, 1, 6, 2, 5, 1], [1, 4, 5, 1, 1, 4, 5, 1]],
+    chorus: [[1, 1, 5, 1, 4, 1, 5, 1], [1, 1, 4, 4, 5, 5, 1, 1]],
+    bridge: [6, 6, 2, 2, 5, 5, 1, 5], settle: true,
   },
-  form: {plan: "arc"},
-  dials: {
-    trills: 10, tremolo: 20, slows: 20, swells: 25, accents: 20, echoes: 20, contrast: 40,
+  form: {
+    even: true,
+    sections: [{role: "chorus", name: "Opening", bars: 8}, {role: "build", name: "Crescendo", bars: 4, with: ["bass", "chords", "texture", "percussion"]}, {role: "verse", name: "Second tune", bars: 8, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "build", name: "Crescendo", bars: 4, with: ["bass", "chords", "texture", "percussion"]}, {role: "bridge", name: "Middle", bars: 8, with: ["bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Opening", bars: 8}, {role: "verse", name: "Second tune", bars: 8, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "chorus", name: "Close", bars: 8, tempo: [100, 94]}],
+    key_change: -1,
   },
-  drums: {
-    kick: [0],
-    tom: [0, 8],
-    kit: "Orchestral kit, sampled", reverb: 55,
-  },
-  beat: {style: "march"},
-  bass: {sound: "Double bass, model", player: "TUBA", reverb: 50},
+  dials: {trills: 15, slows: 15, swells: 45, accents: 30, contrast: 55},
+  drums: {plays: false},
+  bass: {sound: "Double bass, model", player: "BASSES", reverb: 34},
   chords: {
-    sound: "String section, sampled", player: "STRINGS", level: -2, pan: -10, chorus: 20,
-    reverb: 60, grows: {type: "HALL 16", low: 6, high: 18},
+    sound: "String section, sampled", player: "STRINGS", plays: "line", level: -1, pan: -8,
+    reverb: 40,
   },
   lead: {
-    sound: "Brass section, model", player: "HORNS", phrases: "long", in_thirds: true,
-    sings: "ART SONG", pan: 10, echo: 10, reverb: 60, moves: {shape: "vibrato", depth: 1},
+    sound: "String quartet, model", player: "VIOLINS", phrases: "pairs", level: 16, pan: -14,
+    reverb: 40, moves: {shape: "vibrato", depth: 1},
   },
-  bassline: {style: "romantic"},
-  comping: {style: "tremolo strings"},
-  melody: {style: "romantic", by: {song: 3, sequence: 2}, leaps: 36, chromatic: 12},
-  drone: {sound: "Double bass, model", plays: "held", level: -19},
-  counter: {sound: "Cello, model", plays: "counter", level: -6},
-  voice: {sound: "Clarinet, model", plays: "answers", level: -4},
+  bassline: {style: "classical"},
+  comping: {style: "eighth notes"},
+  melody: {
+    style: "classical", by: {sequence: 3, song: 2, arpeggio: 2}, notes: [4, 9], leaps: 40,
+    chromatic: 0,
+  },
+  percussion: {
+    sound: "Orchestral kit, sampled",
+    steps: {tom: [{at: 0, hard: true}, 8, 12, 16, 24, 32, 40, 44, 48, 52, 56, 58, 60, 62]},
+    bars: 4, player: "TIMPANI", level: 14,
+  },
+  texture: {
+    sound: "String section, sampled",
+    line: [[0, 1, 2], [2, 1, 2], [4, 2, 2], [6, 2, 2], [8, 3, 2], [10, 3, 2], [12, 4, 2], [14, 4, 2], [16, 5, 2], [18, 5, 2], [20, 6, 2], [22, 6, 2], [24, 7, 2], [26, 7, 2], [28, 8, 2], [30, 8, 2], [32, 8, 2], [34, 8, 2], [36, 9, 2], [38, 9, 2], [40, 9, 2], [42, 9, 2], [44, 8, 2], [46, 7, 2], [48, 8, 4], [52, 5, 4], [56, 3, 4], [60, 1, 4]],
+    player: "THE CLIMB", level: 18,
+  },
+  counter: {sound: "French horn, model", plays: "held", player: "HORNS", level: -14},
+  voice: {sound: "Oboe, model", plays: "thirds", player: "OBOES", level: 8},
   style: {sound: "orchestral", mix: "CLASSICAL", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "Strings carry the music, with a few winds in pairs",
+    "A crescendo from almost nothing to the full band over an unmoving chord",
+    "Two horns that hold the middle notes",
+    "Loud and soft blocks set side by side",
+    "Kettledrums for the loud places only",
+  ],
+  tempo: [108, 140],
+  meter: ["4/4"],
+  scale: ["major"],
+  chords: "few",
+  has: ["string section", "french horn", "oboe", "timpani", "double bass"],
+  lacks: ["drum kit", "harpsichord", "singer"],
+  rhythm: "Quick and even. Repeated eighth notes in the middle strings keep it moving, and phrases come in fours.",
+  melody: "The violins have it: bold broken chords to begin with, then a smaller, more graceful tune shared with the oboes.",
+  harmony: "Few chords, held for a bar or more, and nearly all of them home, fourth and fifth. The slow change is what makes a long crescendo possible.",
+  instruments: "First and second violins, violas, cellos and basses; two oboes or flutes, two horns, sometimes trumpets with kettledrums. The winds have lines of their own and no longer just double the strings.",
+  form: "A loud opening, a crescendo, a quieter second tune, a middle that wanders, and the opening again. A symphony of the time has three or four such movements.",
+  production: "A palace hall with a few dozen players. Nothing is close, and the band is one body of sound.",
+  who: "Johann Stamitz and the players he led at Mannheim, Christian Cannabich and Franz Xaver Richter; Wagenseil and Monn in Vienna",
+  where: "The courts of Mannheim and Vienna",
+  when: "About 1740 to 1780",
+  from: ["opera overture", "concerto grosso"],
+  led_to: ["classical symphony"],
+  hear: ["Symphony in D, op. 3 no. 2, Johann Stamitz", "Symphony no. 13 in D, Joseph Haydn"],
+  articles: ["Mannheim school", "Classical period (music)", "Orchestra"],
+  sure: "well",
+  own: ["The number of chords, the tempo and the two pieces to hear"],
+  cannot: [
+    "The second tune does not move to the key a fifth up",
+    "A section of violins is a small group of modelled strings with a sampled section behind it",
+  ],
 }

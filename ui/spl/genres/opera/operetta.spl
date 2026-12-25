@@ -1,36 +1,85 @@
-# OPERETTA: words first and fast, a syllable a note, a bass and an off-beat chord, and a chorus that repeats the
-# last line.
+# OPERETTA: a patter song. A gentleman of rank explains his qualifications as fast as his tongue will go, one
+# syllable to a note on hardly more than one note; the band goes oom-pah and stays out of his way; and everybody
+# on the stage repeats his last line.
 let genre = {
-  name: "OPERETTA", from: "GRAND OPERA", year: 1878, place: "London", tempo: [128, 152],
-  key: "E",
+  name: "OPERETTA", from: "GRAND OPERA", year: 1878, place: "London", tempo: [104, 118],
+  key: "F", scale: "major", tune_scale: "major",
   harmony: {
-    voicing: "triads",
-    verse: [[1, 5, 1, 5, 1, 4, 5, 1], [1, 1, {chord: 6, as: "7"}, 2, 5, 5, 1, 1]],
-    chorus: [[1, 5, 1, 5, 1, 4, 5, 1], [4, 4, 1, 1, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5]],
+    verse: [[1, 1, 5, 5, 5, 5, 1, 1], [1, 1, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5, 1, 1]],
+    chorus: [1, 1, 5, 5, 4, 1, {chord: 5, as: "7"}, 1],
+    bridge: [6, {chord: 3, as: "major"}, 6, 2, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, {chord: 5, as: "7"}],
   },
-  form: {plan: "strophic"},
+  form: {
+    sections: [{role: "intro", name: "Entrance", bars: 4, with: ["bass", "chords", "rhythm", "percussion"]}, {role: "verse", name: "First verse", bars: 8, with: ["bass", "chords", "lead"]}, {role: "chorus", name: "Everybody", bars: 8}, {role: "verse", name: "Second verse", bars: 8, with: ["bass", "chords", "lead", "voice"]}, {role: "chorus", name: "Everybody", bars: 8}, {role: "bridge", name: "An aside", bars: 8, tempo: 72, with: ["bass", "chords", "lead", "voice"]}, {role: "verse", name: "Faster still", bars: 8, tempo: [108, 116], with: ["bass", "chords", "lead", "voice"]}, {role: "chorus", name: "Everybody", bars: 8, tempo: [116, 122]}],
+  },
   dials: {
-    tremolo: none, leaps: 10, thirds: 15, lilt: 15, rubato: 20, slows: 20, swells: none,
-    contrast: none,
+    trills: none, graces: 6, tremolo: none, rubato: none, pauses: 12, slows: 5, swells: none,
+    accents: 25, contrast: 35, touch: 36,
   },
-  drums: {
-    kick: [],
-    tom: [],
-    rim: [],
-    plays: false, kit: "Hand drum kit, sampled", level: 0, reverb: 11,
+  bass: {reverb: 16},
+  chords: {
+    sound: "String section, sampled", player: "STRINGS", level: -4, pan: -8, reverb: 20,
   },
-  bass: {reverb: 21},
-  chords: {pan: -11, reverb: 33},
   lead: {
-    phrases: "long", level: -2, pan: 16, chorus: 0, echo: 10, reverb: 42, effect: none,
-    moves: {shape: "vibrato", depth: 2}, grows: {type: "TANK", low: 6, high: 16},
+    player: "THE GENERAL", phrases: "vary", sings: "FOLK", pan: 0, reverb: 16, moves: none,
   },
   bassline: {style: "oompah"},
-  comping: {style: "oompah"},
+  comping: {style: "polka"},
   melody: {
-    style: "aria", by: {song: 3, sequence: 1}, notes: [4, 8], triplets: 0, held: 80, leaps: 44,
-    phrases: {abab: 1, abac: 3},
+    style: "show tune", by: {recite: 3, line: 2}, notes: [9, 12], offbeat: 50, triplets: 0,
+    held: 70, rests: 8, leaps: 14, repeats: 45, chromatic: 0,
   },
-  counter: {sound: "Clarinet, model", plays: "answers", level: -3},
-  voice: {sound: "Violin, model", plays: "unison", level: -9},
+  percussion: {
+    sound: "Orchestral kit, sampled",
+    steps: {kick: [0, 8], snare: [4, 12, 14], open_hat: [{at: 0, chance: 40}]}, bars: 1,
+    player: "DRUMS", level: 0,
+  },
+  rhythm: {
+    sound: "Wide choir, sung", plays: "unison", player: "EVERYBODY", octave: 0, level: 4,
+  },
+  texture: {
+    sound: "Brass section, model", plays: "stabs", player: "BRASS", level: -6,
+  },
+  counter: {
+    sound: "Piccolo, model", plays: "skeleton", player: "PICCOLO", octave: 1, level: -2,
+  },
+  voice: {
+    sound: "Clarinet, model", plays: "answers", player: "CLARINET", level: 0,
+  },
+}
+
+let reading = {
+  defines: [
+    "Words first, one syllable to a note, as fast as they will go",
+    "A tune on hardly more than a few notes",
+    "Bass and off-beat chords that stay out of the way",
+    "Everybody repeats the end of the verse",
+    "Each verse a little faster",
+  ],
+  tempo: [96, 132],
+  meter: ["4/4"],
+  scale: ["major"],
+  chords: "many",
+  has: ["singer", "choir", "string section", "piccolo", "brass section", "bass"],
+  lacks: ["drum kit", "harpsichord", "piano"],
+  rhythm: "Sixteenths in the voice, oom-pah in the band. The only rest is where the singer has to breathe, and it gets a laugh.",
+  melody: "Repeated notes and small steps, so that nothing stands between the audience and the words.",
+  harmony: "Home, fourth and fifth, with a passing chord to sharpen a rhyme.",
+  instruments: "A comic baritone, a chorus, and a theatre orchestra of about thirty.",
+  form: "Verse, everybody, verse, everybody, a slow aside, a last verse faster still, everybody.",
+  production: "A dry theatre: every consonant must arrive.",
+  who: "W. S. Gilbert and Arthur Sullivan; Jacques Offenbach in Paris, Johann Strauss II and Franz Lehár in Vienna",
+  where: "London here; Paris and Vienna",
+  when: "From the 1850s to the 1920s; this one is near 1878",
+  from: ["comic opera", "French one-act operetta"],
+  led_to: ["musical comedy", "Broadway musical"],
+  hear: [
+    "The Pirates of Penzance, Gilbert and Sullivan",
+    "Orphée aux enfers, Jacques Offenbach",
+    "Die lustige Witwe, Franz Lehár",
+  ],
+  articles: ["Operetta", "Patter song", "Gilbert and Sullivan"],
+  sure: "well",
+  own: ["Size of the orchestra; tempo"],
+  cannot: ["The singer has syllables but no jokes: there are no words"],
 }

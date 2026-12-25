@@ -1,25 +1,68 @@
-# PIANO SONATA
+# PIANO SONATA: the first movement of a sonata in the minor. An uneasy theme that rises on a broken chord, a
+# warm one in the major beside it, a middle that will not settle, both themes again, and an end that slams the
+# door.
 let genre = {
-  name: "PIANO SONATA", from: "CLASSICAL", group: "PIANO MUSIC",
-  about: "Follow the three registers of the piano. This sketch does not model a complete sonata form",
-  year: 1802, tempo: 114, scale: "minor", tune_scale: "minor",
+  name: "PIANO SONATA", from: "CLASSICAL", group: "PIANO MUSIC", year: 1802, tempo: [104, 126],
+  key: "D", scale: "harmonic minor", tune_scale: "minor",
   harmony: {
-    verse: [[1, 1, 6, 6, 4, 5, 1, 5], [1, 1, 2, 2, 5, 5, 1, 1]],
-    chorus: [[1, 1, 6, 6, 4, 5, 1, 5], [3, 3, 6, 6, 7, 7, 3, 3]],
+    verse: [[1, 1, 5, 5, 1, 1, 5, 5], [1, 1, 4, 4, {chord: 2, as: "m7b5"}, 5, 1, 5]],
+    chorus: [{chord: 3, as: "major"}, {chord: 7, as: "major"}, {chord: 3, as: "major"}, {chord: 3, as: "major"}, 6, 4, {chord: 7, as: "7"}, {chord: 3, as: "major"}],
+    bridge: [4, {chord: 1, as: "7"}, 4, {chord: 7, as: "7"}, {chord: 3, as: "major"}, {chord: 2, as: "m7b5"}, 5, 5],
   },
-  form: {plan: "arc"},
+  form: {
+    sections: [{role: "verse", name: "First theme", bars: 8}, {role: "build", name: "Bridge passage", bars: 4}, {role: "chorus", name: "Second theme", bars: 8, tempo: 96}, {role: "bridge", name: "Development", bars: 16, tempo: [102, 110]}, {role: "verse", name: "First theme", bars: 8}, {role: "chorus", name: "Second theme", bars: 8, tempo: 96}, {role: "verse", name: "Coda", bars: 8, tempo: [108, 112]}],
+  },
   dials: {
-    trills: 15, turns: 15, hands: 15, broken: 35, rubato: 15, slows: none, accents: 20,
-    echoes: none, contrast: 35, touch: none,
+    trills: none, turns: 10, hands: 20, broken: 30, rubato: 15, pauses: 15, slows: none,
+    accents: 45, echoes: none, contrast: 55, touch: none,
   },
-  drums: {reverb: 12},
-  bass: {sound: "Grand piano, model", player: "CONCERT GRAND", reverb: 21},
-  chords: {
-    sound: "Grand piano, model", player: "CONCERT GRAND", level: -1, pan: -11, reverb: 31,
-    grows: {type: "FIR ECHO", low: 8, high: 26},
+  drums: {cycle: false, kit: "Hand drum kit, sampled", reverb: 12},
+  bass: {
+    sound: "Grand piano, model", player: "CONCERT GRAND", level: 1, pan: -8, reverb: 28,
   },
-  lead: {phrases: "long", pan: 8, reverb: 35},
+  chords: {pan: -6},
+  lead: {phrases: "long", octave: 0, pan: 6},
   melody: {
-    by: {song: 2, sequence: 2, arpeggio: 1}, notes: [4, 12], range: [-3, 13], chromatic: 18,
+    style: "classical", by: {arpeggio: 3, sequence: 3, song: 1}, notes: [3, 9],
+    shape: {leap: 3, rises: 2}, leaps: 46, chromatic: 0,
   },
+  style: {glue: 1},
+}
+
+let reading = {
+  defines: [
+    "One piano and nothing else",
+    "A restless theme in the minor and a warm one in its related major",
+    "A development that moves from key to key",
+    "Both themes again after it",
+    "Sudden loud and soft, and silences",
+  ],
+  tempo: [92, 138],
+  meter: ["4/4"],
+  scale: ["harmonic minor", [0, 2, 3, 5, 7, 8, 10, 11]],
+  chords: "many",
+  has: ["grand piano", "bass"],
+  lacks: ["drum kit", "singer", "string section"],
+  rhythm: "A steady motor in one hand under free speech in the other. Accents fall where they are not expected.",
+  melody: "The first theme climbs a broken chord. The second moves by step and sings.",
+  harmony: "Minor, with its fifth chord made major. The second theme sits in the major key a third higher, and the middle touches several keys before a long wait on the fifth.",
+  instruments: "One pianist, from the bottom to the top of the keyboard.",
+  form: "Sonata form: first theme, link, second theme, development, first theme, second theme, coda. A sonata has two to four movements, and this is the first.",
+  production: "A concert grand in a quiet room.",
+  who: "Ludwig van Beethoven, with thirty-two; Domenico Scarlatti, Haydn, Mozart and Clementi before him, Schubert and Liszt after",
+  where: "Vienna above all",
+  when: "From the middle of the 18th century; this one is near 1802",
+  from: ["harpsichord sonata", "galant style"],
+  led_to: ["romantic piano sonata", "the one-movement sonata of Liszt"],
+  hear: [
+    "Sonata no. 14, Moonlight, Ludwig van Beethoven",
+    "Sonata no. 23, Appassionata, Ludwig van Beethoven",
+    "Sonata in B-flat, D. 960, Franz Schubert",
+  ],
+  articles: ["Piano sonata", "Sonata form", "Ludwig van Beethoven"],
+  sure: "well",
+  own: ["Tempo; the description of the two themes"],
+  cannot: [
+    "The second theme returns in the same key as before, where a real one moves nearer home",
+  ],
 }

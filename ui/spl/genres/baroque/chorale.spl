@@ -1,31 +1,69 @@
-# CHORALE
+# CHORALE: a congregation and its organ. A tune with one note to a syllable, sung line by line with a breath at
+# the end of each; the first two lines are sung again to new words, and the last part answers them. Alto, tenor
+# and bass move with it.
 let genre = {
   name: "CHORALE", from: "FRANCO-FLEMI", group: "BAROQUE", year: 1586, place: "Nuremberg",
-  tempo: 66, key: "G", scale: "major", tune_scale: "major",
+  tempo: [60, 76], scale: "major", tune_scale: "major", tuning: none,
   harmony: {
-    voicing: "sevenths",
-    verse: [[1, 4, 5, 1, 1, 2, 5, 1], [1, 5, 1, 6, 4, 1, 5, 5], [{chord: 1, then: 5}, {chord: 6, then: 3}, {chord: 4, then: 1}, 5, {chord: 1, then: 4}, {chord: 1, then: 5}, {chord: 6, then: 2}, {chord: 5, then: 1}]],
-    chorus: [[1, 4, 5, 1, 1, 2, 5, 1], [4, 1, 5, 2, 6, 2, 5, 1]],
+    verse: [[{chord: 1, then: 5}, {chord: 6, then: 4}, {chord: 1, then: 5}, 1], [{chord: 1, then: 4}, {chord: 5, then: 6}, {chord: 2, then: 5}, 1]],
+    chorus: [{chord: 5, then: 1}, {chord: 2, then: 5}, {chord: 6, then: 2}, 5, {chord: 1, then: 4}, {chord: 5, then: 6}, {chord: 4, then: 5}, 1],
+    bridge: [6, 2, 5, 1], split: true,
   },
-  form: {plan: "song"},
+  form: {
+    sections: [{role: "intro", name: "Organ", bars: 2}, {role: "verse", name: "First lines", bars: 4}, {role: "verse", name: "Sung again", bars: 4}, {role: "chorus", name: "The answer", bars: 8}, {role: "verse", name: "First lines", bars: 4, with: ["bass", "lead", "counter", "voice"]}, {role: "verse", name: "Sung again", bars: 4, with: ["bass", "lead", "counter", "voice"]}, {role: "chorus", name: "The answer", bars: 8, tempo: [98, 82]}],
+  },
   dials: {
-    thirds: none, imitation: none, broken: 0, rich: 0, pauses: 40, slows: 25, swells: 20,
-    touch: 62, space: none,
+    melisma: none, imitation: none, pauses: 40, slows: 25, accents: 10, touch: 74,
   },
-  drums: {kit: "Hand drum kit, sampled", reverb: 0},
-  bass: {sound: "Double bass, model", player: "BASSES", reverb: 50},
+  bass: {player: "BASS", pan: 10, reverb: 42},
   chords: {
-    sound: "Pipe organ, model", player: "ORGAN", plays: "chords", level: -1, pan: -12,
-    reverb: 55, grows: none,
+    sound: "Pipe organ, model", player: "ORGAN", plays: "chords", octave: 0, level: -8, pan: 0,
   },
-  lead: {
-    phrases: "pairs", in_thirds: true, pan: 12, chorus: 10, reverb: 65,
-    grows: {type: "TANK", low: 6, high: 16},
-  },
-  bassline: {style: "hymn"},
+  lead: {player: "SOPRANO", phrases: "pairs", pan: -10, reverb: 42},
   comping: {style: "inner voices"},
   melody: {
-    style: "hymn", notes: [4, 6], pickups: 70, leaps: 14, phrases: {aabc: 3, abcd: 1},
+    style: "hymn", notes: [3, 4], offbeat: 0, pickups: 40, leaps: 12, chromatic: 0,
+    phrases: {aabc: 3, abcd: 1},
   },
-  style: {mix: "CHORAL", glue: 2},
+  counter: {sound: "Alto trio, sung", plays: "thirds", player: "ALTO", level: -2},
+  voice: {
+    sound: "Tenor duet, sung", plays: "counter", player: "TENOR", octave: -1, level: -2,
+  },
+  style: {mix: "CHORAL"},
+}
+
+let reading = {
+  defines: [
+    "A plain tune with one note to a syllable",
+    "Four voices that move together",
+    "A breath at the end of every line",
+    "The opening lines are sung twice, then an answer",
+    "The organ under the congregation",
+  ],
+  tempo: [54, 84],
+  meter: ["4/4"],
+  scale: ["major", "mixolydian"],
+  chords: "many",
+  has: ["soprano", "alto", "tenor", "bass choir", "pipe organ", "singer"],
+  lacks: ["drum kit", "string", "piano"],
+  rhythm: "Walking quarters, all voices at once, with a hold at the end of each line for everybody to breathe.",
+  melody: "In the top voice, by step, within what an untrained crowd can sing.",
+  harmony: "A new chord on nearly every beat or two, and a cadence for each line of the verse.",
+  instruments: "Congregation or choir in four parts, with organ. Bach adds the instruments of the cantata to the voices.",
+  form: "Two lines, the same two lines to new words, and a longer answer. A hymn has as many stanzas as its poem.",
+  production: "A stone church full of people. The voices blend; no one stands out.",
+  who: "Martin Luther and Johann Walter; Lucas Osiander, who put the tune on top; J. S. Bach, who harmonized hundreds",
+  where: "Wittenberg, Nuremberg, Leipzig: Lutheran Germany",
+  when: "From 1524. The tune on top for the people to sing: 1586",
+  from: ["plainchant", "German sacred song"],
+  led_to: ["chorale prelude", "church cantata", "Protestant hymn"],
+  hear: [
+    "Ein feste Burg ist unser Gott, Martin Luther",
+    "Wachet auf, ruft uns die Stimme, BWV 140, J. S. Bach",
+    "O Haupt voll Blut und Wunden, J. S. Bach",
+  ],
+  articles: ["Chorale", "Chorale harmonization", "Martin Luther"],
+  sure: "well",
+  own: ["Osiander and the year 1586", "The description of the harmony"],
+  cannot: ["The voices sing syllables of their own and not German words"],
 }

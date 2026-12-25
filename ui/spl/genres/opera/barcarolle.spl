@@ -1,37 +1,79 @@
-# BARCAROLLE
+# BARCAROLLE: night on the lagoon. The oar dips on one and again on four, a harp makes the ripples, and two
+# women sing in thirds, so close that nobody can say who has the tune.
 let genre = {
-  name: "BARCAROLLE", from: "GRAND OPERA",
-  about: "Rock gently between the two main beats in each bar", year: 1881, tempo: 76,
-  meter: "6/8", key: "E",
+  name: "BARCAROLLE", from: "GRAND OPERA", year: 1881, tempo: [44, 54], meter: "6/8",
+  feel: {loose: true},
+  key: "D", scale: "major", tune_scale: "major",
   harmony: {
-    voicing: "triads", verse: [[1, 5, 1, 5, 4, 5, 1, 5], [1, 1, 5, 5, 1, 1, 5, 5]],
-    chorus: [[1, 5, 1, 5, 4, 5, 1, 5], [6, {chord: 3, as: "7"}, 6, 2, 1, 5, 1, 1]],
+    verse: [[1, 1, 5, 5, 5, 5, 1, 1], [1, 6, 4, 1, 2, 5, 1, 1]],
+    chorus: [4, 4, 1, 1, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, {chord: 5, as: "7"}],
+    bridge: [6, 6, {chord: 3, as: "major"}, {chord: 3, as: "major"}, 6, {chord: 2, as: "7"}, 5, {chord: 5, as: "7"}],
   },
-  form: {plan: "song"},
+  form: {
+    sections: [{role: "intro", name: "Water", bars: 4, with: ["bass", "chords", "texture"]}, {role: "verse", name: "Two voices", bars: 16, with: ["bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Farther out", bars: 8, with: ["bass", "chords", "lead", "counter", "texture"]}, {role: "bridge", name: "A cloud", bars: 8, with: ["bass", "chords", "voice", "texture"]}, {role: "verse", name: "Two voices", bars: 16}, {role: "outro", name: "Water", bars: 4, tempo: [92, 70], with: ["bass", "chords", "texture"]}],
+  },
   dials: {
-    trills: none, tremolo: none, thirds: 25, broken: 35, lilt: 15, rubato: 25, pauses: none,
-    slows: 20, swells: 30, contrast: none,
+    trills: none, graces: 6, slides: 12, tremolo: none, lilt: 15, rubato: 20, pauses: none,
+    slows: 20, accents: none, contrast: none,
   },
-  drums: {
-    kick: [],
-    tom: [],
-    rim: [],
-    plays: false, kit: "Hand drum kit, sampled", level: 0, reverb: 15,
-  },
-  bass: {sound: "Cello, model", player: "CELLO", reverb: 25},
+  bass: {line: [[0, 1, 4], [6, 5, 4], [12, 1, 4], [18, 5, 4]]},
   chords: {
-    player: "STRING SECTION", plays: "line", pan: -7, reverb: 32,
-    grows: {type: "HALL 16", low: 6, high: 18},
+    sound: "Harp, model", player: "HARP",
+    line: [[1, 3, 1], [2, 5, 1], [3, 8, 1], [4, 5, 1], [5, 3, 1], [7, 3, 1], [8, 5, 1], [9, 8, 1], [10, 5, 1], [11, 3, 1]],
+    plays: "line", level: -4, pan: -10,
   },
   lead: {
-    phrases: "long", level: -2, pan: 9, chorus: 0, echo: 10, reverb: 39, effect: none,
-    moves: {shape: "vibrato", depth: 2}, grows: none,
+    sound: "Soprano, sung", player: "SOPRANO", phrases: "pairs", sings: "OPERA SOPRANO",
+    level: 4, pan: -8, reverb: 38, moves: {shape: "vibrato", depth: 1},
   },
-  bassline: {style: "jig"},
-  comping: {style: "nocturne hand"},
   melody: {
-    style: "waltz", rhythms: [[0, 4, 6, 10], [0, 6], [0, 4, 6, 8, 10], [0, 3, 4, 6]], held: 95,
-    range: [1, 9], shape: {wave: 3, arch: 1}, leaps: 32,
+    style: "romantic", by: {song: 4, sequence: 1}, notes: [2, 4],
+    rhythms: [[0, 4, 6], [0, 6], [0, 4, 6, 10]], held: 94, leaps: 16, chromatic: 4,
+    phrases: {aaba: 2, abac: 2},
+  },
+  rhythm: {sound: "Wide choir, sung", plays: "held", player: "CHORUS", level: -8},
+  texture: {
+    sound: "Slow strings, sampled", plays: "held", player: "STRINGS", level: -4,
   },
   style: {air: false},
+  counter: {sound: "Alto, sung", plays: "thirds", player: "MEZZO", level: 2},
+  voice: {
+    sound: "Cello, model", plays: "own", player: "CELLOS", octave: -1, level: 4,
+  },
+  style: {glue: 1},
+}
+
+let reading = {
+  defines: [
+    "The stroke of an oar: a rocking six",
+    "Two women in thirds",
+    "A harp for the ripples",
+    "A tune that hardly moves",
+    "It fades into the water it came from",
+  ],
+  tempo: [38, 62],
+  meter: ["6/8"],
+  scale: ["major"],
+  chords: "many",
+  has: ["soprano", "alto", "harp", "slow strings", "singer"],
+  lacks: ["drum kit", "timpani", "piano"],
+  rhythm: "Long and short, long and short. The bass touches the first and fourth of six beats and the harp fills the others.",
+  melody: "Narrow, rocking between neighbouring notes, sung by two voices a third apart.",
+  harmony: "Home and the fifth in slow alternation, a shadow in the middle.",
+  instruments: "Two female voices, harp, strings, a cello for the middle, a chorus so soft that it is part of the water.",
+  form: "Water, the song, farther out, a cloud, the song, water.",
+  production: "Close voices over a distant orchestra.",
+  who: "Jacques Offenbach; Frédéric Chopin, Felix Mendelssohn and Gabriel Fauré for the piano; first of all the gondoliers of Venice",
+  where: "Venice as a picture; composed in Paris and elsewhere",
+  when: "From the 18th century; this one was first heard in 1881",
+  from: ["songs of the gondoliers"],
+  led_to: ["salon piece"],
+  hear: [
+    "Belle nuit, ô nuit d'amour, from Les contes d'Hoffmann, Jacques Offenbach",
+    "Barcarolle in F-sharp, op. 60, Frédéric Chopin",
+    "Venetian Boat Song, Felix Mendelssohn",
+  ],
+  articles: ["Barcarolle", "The Tales of Hoffmann"],
+  sure: "well",
+  own: ["Scoring and tempo"],
 }

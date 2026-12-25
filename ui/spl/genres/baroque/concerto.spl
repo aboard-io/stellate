@@ -1,31 +1,32 @@
 # CONCERTO: a concerto grosso. The full band of strings states its strain, a few soloists run off with figures of their
 # own, and the strain returns. A harpsichord fills in the chords over a bass that never stops walking.
 let genre = {
-  name: "CONCERTO", from: "CONTINUO", year: 1698, place: "Rome", tempo: [96, 124],
-  scale: "harmonic minor",
+  name: "CONCERTO", from: "CONTINUO", year: 1698, place: "Rome", tempo: [96, 124], meter: "4/4",
+  key: "E",
   harmony: {
     verse: [[1, 4, 7, 3, 6, 2, 5, 1], [{chord: 1, then: 4}, {chord: 7, then: 3}, {chord: 6, then: 2}, 5]],
     chorus: [[1, 5, 1, 4, 6, 2, 5, 1], [1, 4, 5, 1, 6, 2, 5, 1]],
-    bridge: [4, 7, 3, 6, 2, 5, 1, 5],
+    bridge: [4, 7, 3, 6, 2, 5, 1, 5], settle: true, lean: true,
   },
   form: {
-    even: true,
+    energy: "auto",
     sections: [{role: "chorus", name: "Tutti", bars: 8}, {role: "verse", name: "Soli", bars: 8, with: ["bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Tutti", bars: 4}, {role: "bridge", name: "Soli", bars: 8, with: ["bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Tutti", bars: 4}, {role: "verse", name: "Soli", bars: 8, with: ["bass", "lead", "counter"]}, {role: "chorus", name: "Tutti", bars: 8, tempo: [100, 92]}],
-    key_change: -1,
   },
   dials: {
-    trills: 20, graces: none, runs: 15, imitation: 25, broken: none, strum: none, rubato: none,
-    pauses: none, slows: 10, echoes: 40, contrast: 40,
+    trills: 20, graces: none, runs: 15, varies: none, imitation: 25, strum: none, rubato: none,
+    slows: 10, echoes: 40, contrast: 40, touch: none,
   },
-  bass: {sound: "Cello, model", player: "CELLO", level: 7, pan: 8, reverb: 22},
-  chords: {player: "HARPSICHORD", level: -5, pan: -8, reverb: 28},
+  drums: {cycle: false, kit: "Hand drum kit, sampled", reverb: 13},
+  bass: {level: 7, pan: 8, reverb: 22},
+  chords: {
+    plays: "line", level: -5, pan: -8, reverb: 28, grows: {type: "HALL 16", low: 6, high: 18},
+  },
   lead: {
-    sound: "Violin, model", player: "VIOLIN 1", level: 1, pan: -24, echo: 0, reverb: 32,
-    moves: none,
+    player: "VIOLIN 1", sings: "OPERA TENOR", level: 1, pan: -24, reverb: 32, moves: none,
   },
+  bassline: {style: "walking continuo"},
   melody: {
-    style: "baroque run", by: {sequence: 4, arpeggio: 1, line: 2}, notes: [8, 13], leaps: 26,
-    chromatic: 0, chorus: "same",
+    by: {sequence: 4, arpeggio: 1, line: 2}, notes: [8, 13], leaps: 26, chorus: "same",
   },
   texture: {
     sound: "String quartet, model", plays: "eighth notes", player: "RIPIENO", level: 3,
@@ -34,7 +35,7 @@ let genre = {
   voice: {
     sound: "String quartet, model", plays: "skeleton", player: "RIPIENO TOP", level: 0,
   },
-  style: {mix: "CLASSICAL"},
+  style: {glue: 3},
 }
 
 let reading = {

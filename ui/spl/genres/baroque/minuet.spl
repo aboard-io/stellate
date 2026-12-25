@@ -1,35 +1,75 @@
-# MINUET
+# MINUET: a couple dances and the court looks on. Two strains of eight bars, each played twice, small steps and
+# a bow at every cadence; a trio for two oboes and a bassoon alone; then the first dance again from the top.
 let genre = {
   name: "MINUET", group: "SOCIAL DANCE", year: 1650, place: "Paris", dated: "common",
-  meter: "3/4", key: "G",
+  tempo: [138, 156], meter: "3/4", key: "G",
   harmony: {
-    verse: [[1, 4, 5, 1, 1, 2, 5, 1], [1, 5, 1, 4, 1, 2, 5, 1]],
-    chorus: [[1, 4, 5, 1, 1, 2, 5, 1], [5, 5, 1, 1, {chord: 2, as: "7"}, 5, {chord: 5, as: "7"}, 1]],
-    bridge: [1, 5, 6, 4], settle: true, lean: true,
+    verse: [[1, 5, 1, 4, 1, 2, 5, 1], [1, 1, 4, 1, 5, 1, 2, 5]],
+    chorus: [[5, 5, 1, 1, {chord: 2, as: "7"}, 5, {chord: 5, as: "7"}, 1], [5, 1, 6, 2, 4, 1, 5, 1]],
+    bridge: [6, 2, 6, {chord: 3, as: "major"}, 6, 4, 5, 1], settle: true,
   },
-  form: {even: true},
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Minuet, first", bars: 8, times: 2, with: ["bass", "chords", "lead", "texture"]}, {role: "chorus", name: "Second strain", bars: 8, times: 2, with: ["bass", "chords", "lead", "texture"]}, {role: "bridge", name: "Trio", bars: 16, with: ["voice", "counter", "rhythm"]}, {role: "verse", name: "Minuet again", bars: 8, with: ["bass", "chords", "lead", "texture"]}, {role: "chorus", name: "Second strain", bars: 8, tempo: [98, 86], with: ["bass", "chords", "lead", "texture"]}],
+    key_change: -1,
+  },
   dials: {
-    trills: 25, turns: 15, hands: 25, lilt: 10, rubato: 15, echoes: 25, touch: 42,
+    trills: 18, graces: 14, hands: 12, lilt: 15, slows: 15, echoes: 25, contrast: 30, touch: 44,
   },
-  drums: {
-    rim: [0],
-    kit: "Hand drum kit, sampled", reverb: 30,
-  },
-  beat: {style: "march"},
-  bass: {sound: "Cello, model", player: "CELLO", level: 1},
+  drums: {plays: false, cycle: true},
+  bass: {sound: "Cello, model", player: "CELLO", level: 2, pan: 10, reverb: 24},
   chords: {
-    sound: "Harpsichord, model", player: "HARPSICH", level: 1, pan: -10, reverb: 40,
+    sound: "Harpsichord, model", player: "HARPSICHORD", level: -6, pan: -12, reverb: 24,
   },
   lead: {
-    sound: "Flute, model", player: "FLUTE", phrases: "pairs", sings: "OPERA TENOR", level: -2,
-    pan: 10, reverb: 45, moves: {shape: "vibrato", depth: 1},
-    grows: {type: "TANK", low: 6, high: 16},
+    sound: "Violin, model", player: "VIOLINS", phrases: "pairs", level: 2, pan: -8, reverb: 28,
+    moves: {shape: "vibrato", depth: 1},
   },
-  bassline: {style: "walking continuo"},
+  bassline: {style: "classical"},
   comping: {style: "continuo"},
-  melody: {
-    style: "court dance", by: {song: 3, sequence: 1}, notes: [3, 6], leaps: 34,
-    figures: [[1, -1, -1], [-1, -1, -1]], chorus: "new",
+  melody: {style: "court dance", notes: [3, 5], leaps: 24, chromatic: 0},
+  rhythm: {
+    sound: "Bassoon, model", plays: "skeleton", player: "BASSOON", octave: -1, level: 2,
   },
-  style: {sound: "classical", mix: "BAROQUE", glue: 2},
+  texture: {
+    sound: "Viola, model", plays: "skeleton", player: "VIOLA", octave: -1, level: -2,
+  },
+  counter: {sound: "Oboe, model", plays: "thirds", player: "OBOE 2", level: 1},
+  voice: {sound: "Oboe, model", plays: "unison", player: "OBOE 1", level: 3},
+  style: {sound: "classical", mix: "CLASSICAL", glue: 1},
+}
+
+let reading = {
+  defines: [
+    "Three even beats at a walking pace, with small steps",
+    "Two strains of eight bars, each repeated",
+    "A trio for two oboes and a bassoon",
+    "The first dance again after it",
+    "Little graces on the strong notes",
+  ],
+  tempo: [104, 168],
+  meter: ["3/4"],
+  scale: ["major", "minor"],
+  chords: "many",
+  has: ["violin", "harpsichord", "cello", "oboe", "bassoon"],
+  lacks: ["drum kit", "singer", "piano"],
+  rhythm: "Three beats, but the steps take two bars, so the tune is grouped in twos. The ending of a strain slows for the bow.",
+  melody: "Short, clear phrases that go up in one bar and come down in the next.",
+  harmony: "The first strain leaves home for the fifth or stays, the second goes out and returns. The trio is in the minor.",
+  instruments: "Violins, viola and cello with harpsichord; two oboes and a bassoon alone in the trio.",
+  form: "Minuet, trio, minuet.",
+  production: "A ballroom: a small band in a gallery.",
+  who: "Jean-Baptiste Lully, who wrote dozens; later Bach, Haydn and Mozart, who put it into their symphonies",
+  where: "The court of Louis XIV of France, then every court in Europe",
+  when: "From about 1650 to 1800",
+  from: ["French country dance"],
+  led_to: ["third movement of the symphony", "scherzo", "waltz"],
+  hear: [
+    "Le bourgeois gentilhomme, minuet, Jean-Baptiste Lully",
+    "Minuet in G, Christian Petzold",
+    "Don Giovanni, minuet, W. A. Mozart",
+  ],
+  articles: ["Minuet", "Jean-Baptiste Lully"],
+  sure: "well",
+  own: ["Tempo; what the trio does; waltz"],
 }

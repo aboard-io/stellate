@@ -1,34 +1,76 @@
-# LIED: a poem, and a piano that paints it with one figure from beginning to end.
+# LIED: a girl at a spinning wheel. The piano's right hand is the wheel and never stops turning; the singer
+# thinks of him, verse by verse higher, until at the thought of a kiss the wheel stands still. Then it starts
+# again, haltingly.
 let genre = {
-  name: "LIED", group: "ART SONG", year: 1814, place: "Vienna", tempo: [84, 112],
+  name: "LIED", group: "ART SONG", year: 1814, place: "Vienna", tempo: [66, 78], meter: "6/8",
   feel: {loose: true},
-  key: "E", scale: "dorian", tune_scale: "dorian",
+  key: "D", scale: "harmonic minor", tune_scale: "minor",
   harmony: {
-    verse: [[1, 1, 5, 5, 1, 4, 5, 1], [1, 6, 4, 5, 1, 4, 5, 1]],
-    chorus: [1, 1, 6, 4, 1, 2, 5, 1], bridge: [1, 5, 5, 1], settle: true, lean: true,
+    verse: [1, 1, {chord: 7, as: "major"}, {chord: 7, as: "major"}, 1, 1, 5, 1],
+    chorus: [[{chord: 3, as: "major"}, {chord: 7, as: "7"}, {chord: 3, as: "major"}, 4, 1, 6, 4, {chord: 5, as: "7"}], [6, 4, {chord: 7, as: "7"}, {chord: 3, as: "major"}, 4, 4, 5, 5]],
+    bridge: [6, 6, {chord: 2, as: "m7b5"}, {chord: 5, as: "7"}], settle: true,
   },
-  form: {plan: "strophic"},
+  form: {
+    even: true,
+    sections: [{role: "intro", name: "The wheel", bars: 2}, {role: "verse", name: "My peace is gone", bars: 8}, {role: "chorus", name: "Second verse", bars: 8}, {role: "verse", name: "My peace is gone", bars: 8}, {role: "chorus", name: "His walk", bars: 8, tempo: [102, 114]}, {role: "bridge", name: "The wheel stops", bars: 4, tempo: 62, with: ["lead", "bass"]}, {role: "verse", name: "My peace is gone", bars: 8, tempo: 98}, {role: "outro", name: "The wheel", bars: 2, tempo: [90, 74]}],
+    key_change: -1,
+  },
   dials: {
-    turns: 10, broken: 45, rubato: 35, pauses: 10, slows: 25, swells: 35, contrast: 20,
+    graces: 6, slides: 10, rubato: 20, pauses: 12, slows: 20, swells: 45, contrast: 30,
   },
-  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 17},
+  drums: {plays: false, cycle: true, kit: "Hand drum kit, sampled", reverb: 17},
   bass: {
-    sound: "Grand piano, model", player: "CONCERT GRAND", level: 1, reverb: 23,
+    sound: "Grand piano, model", player: "CONCERT GRAND", level: 12, pan: -8, reverb: 28,
   },
   chords: {
-    sound: "Grand piano, model", player: "CONCERT GRAND", plays: "line", level: -1,
-    pan: -16, reverb: 36,
+    player: "CONCERT GRAND",
+    line: [[0, 1, 1], [1, 3, 1], [2, 2, 1], [3, 3, 1], [4, 1, 1], [5, 3, 1], [6, 1, 1], [7, 3, 1], [8, 2, 1], [9, 3, 1], [10, 1, 1], [11, 3, 1]],
+    plays: "line", level: -5, pan: -2, reverb: 28,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "ART SONG", level: -2,
-    pan: 15, echo: 10, reverb: 42, moves: {shape: "vibrato", depth: 2},
-    grows: {type: "BBD", low: 8, high: 24},
+    sound: "Soprano, sung", player: "SOPRANO", phrases: "pairs", sings: "ART SONG", octave: 1,
+    level: 4, pan: 6, reverb: 34, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "romantic"},
-  comping: {style: "nocturne hand"},
   melody: {
-    style: "romantic", notes: [3, 8], triplets: 12, leaps: 36, chromatic: 14,
-    phrases: {abac: 2, aabc: 2},
+    style: "romantic", by: {song: 3, sequence: 2}, notes: [2, 6], leaps: 26, chromatic: 0,
+    phrases: {abac: 2, aabc: 2}, chorus: {higher: 3, new: 2},
   },
-  style: {sound: "opera", mix: "CLASSICAL", glue: 3},
+  style: {sound: "opera", mix: "CLASSICAL", glue: 1},
+}
+
+let reading = {
+  defines: [
+    "A poem, one singer and one piano, as equals",
+    "The piano paints one image from start to finish: here a wheel",
+    "The refrain of the poem returns",
+    "One moment where everything stops",
+    "The end is left hanging",
+  ],
+  tempo: [58, 88],
+  meter: ["6/8"],
+  scale: ["harmonic minor", "minor"],
+  chords: "many",
+  has: ["singer", "grand piano", "bass"],
+  lacks: ["drum kit", "string section"],
+  rhythm: "The piano turns in sixteenths without a rest. The voice moves slowly over it, mostly one syllable to a note.",
+  melody: "Close to speech and climbing with the feeling: each verse reaches a little higher than the last.",
+  harmony: "Minor, with sudden turns to the major a third above, and a long wait on the fifth when the wheel stops.",
+  instruments: "A soprano and a piano.",
+  form: "The refrain comes between new verses. Other songs repeat the same music for every verse, or never repeat at all.",
+  production: "A room with friends in it. Voice and piano are equally near.",
+  who: "Franz Schubert, with more than six hundred; Robert and Clara Schumann, Brahms, Hugo Wolf, Mahler",
+  where: "Vienna, and the German-speaking lands",
+  when: "From the late 18th century; this one is near 1814",
+  from: ["strophic song with keyboard", "the poetry of Goethe"],
+  led_to: ["French mélodie", "orchestral song"],
+  hear: [
+    "Gretchen am Spinnrade, Franz Schubert",
+    "Erlkönig, Franz Schubert",
+    "Dichterliebe, Robert Schumann",
+  ],
+  articles: ["Lied", "Gretchen am Spinnrade", "Franz Schubert"],
+  sure: "well",
+  own: ["Clara Schumann; the outline of the melody"],
+  cannot: ["The voice sings syllables of its own and not a German poem"],
 }

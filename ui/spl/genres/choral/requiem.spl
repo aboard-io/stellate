@@ -1,30 +1,98 @@
-# REQUIEM: a slow tread in the bass, voices entering from the lowest, and grief that turns now and then to fury.
+# REQUIEM: a mass for the dead. Low clarinets and bassoons walk in the dark, the choir asks for rest; then the
+# day of wrath, with drums and trumpets; one trombone calls the graves to open; tears; and the first music
+# again, with a little light in it.
 let genre = {
-  name: "REQUIEM", group: "SACRED VOCAL", year: 1791, place: "Vienna", tempo: 66, key: "G",
-  scale: "harmonic minor", tune_scale: "harmonic minor",
+  name: "REQUIEM", group: "SACRED VOCAL", year: 1791, place: "Vienna", tempo: [58, 72],
+  key: "D", scale: "harmonic minor", tune_scale: "harmonic minor",
   harmony: {
-    verse: [[1, 5, 1, 4], [1, 4, 5, 5]], chorus: [1, 6, 4, 5, 1, 6, 5, 1], bridge: [1, 5, 6, 4],
+    verse: [[1, 5, 1, 4, {chord: 2, as: "m7b5"}, 5, 6, 5], [1, 6, 4, 5, 1, {chord: 2, as: "m7b5"}, 5, 1]],
+    chorus: [1, 1, 5, 1, 4, 4, 5, 5],
+    bridge: [{chord: 3, as: "major"}, {chord: 7, as: "major"}, {chord: 3, as: "major"}, 4, 6, {chord: 2, as: "m7b5"}, 5, 5],
     settle: true, lean: true,
   },
-  form: {plan: "arc", energy: [30, 45, 95, 25, 70, 40], even: true},
-  dials: {
-    tremolo: 10, imitation: 15, pauses: 15, slows: 25, swells: 35, contrast: 45, touch: 65,
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Rest eternal", bars: 8, with: ["bass", "drone", "voice", "chords"]}, {role: "verse", name: "The choir asks", bars: 8, with: ["bass", "voice", "lead", "counter", "chords"]}, {role: "chorus", name: "Day of wrath", bars: 16, tempo: 220, with: ["bass", "chords", "lead", "counter", "percussion", "rhythm"]}, {role: "bridge", name: "The trumpet", bars: 8, tempo: 84, with: ["texture", "bass", "drone"]}, {role: "verse", name: "Tears", bars: 8, tempo: 80, with: ["bass", "chords", "lead", "counter", "drone"]}, {role: "verse", name: "Light eternal", bars: 8, tempo: [92, 70]}],
+    key_change: -1,
   },
-  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 24},
-  bass: {sound: "Double bass, model", player: "UPRIGHT", level: 1, reverb: 44},
+  dials: {
+    imitation: 20, pauses: 12, slows: 20, swells: 40, contrast: 60, touch: 62,
+  },
+  drums: {plays: false, cycle: true},
+  bass: {sound: "Double bass, model", player: "BASSES", reverb: 44},
   chords: {
-    sound: "String section, sampled", player: "STRINGS", level: -2, pan: -6, reverb: 51,
+    sound: "String section, sampled", player: "STRINGS", plays: "line", level: -2, pan: -8,
+    reverb: 46,
   },
   lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR", phrases: "pairs", in_thirds: true,
-    sings: "CHORAL", level: -2, pan: 11, chorus: 10, reverb: 57,
-    moves: {shape: "vibrato", depth: 1}, grows: {type: "TANK", low: 6, high: 16},
+    sound: "Soprano quartet, sung", player: "SOPRANOS", phrases: "pairs", sings: "CHORAL",
+    level: 4, pan: -8, reverb: 46,
   },
-  bassline: {style: "low voices"},
+  bassline: {style: "classical"},
   comping: {style: "inner voices"},
   melody: {
-    style: "hymn", rests: 26, shape: {falls: 3, arch: 2}, leaps: 26, chromatic: 12,
-    phrases: {abcd: 2, aabc: 1},
+    style: "hymn", by: {sequence: 3, song: 2}, notes: [2, 5], leaps: 22, chromatic: 4,
   },
-  style: {sound: "choral", mix: "CHORAL", glue: 2},
+  percussion: {
+    sound: "Orchestral kit, sampled", steps: {tom: [{at: 0, hard: true}, 4, 6, 8, 10, 12]},
+    bars: 1, player: "TIMPANI", level: 8,
+  },
+  drone: {
+    sound: "Bassoon, model", plays: "held", player: "BASSOON", octave: 1, level: -4,
+  },
+  rhythm: {sound: "Trumpet, model", plays: "stabs", player: "TRUMPETS", level: 2},
+  texture: {
+    sound: "Trombone, model", plays: "unison", player: "TROMBONE", octave: -1, level: -6,
+  },
+  counter: {
+    sound: "Tenor duet, sung", plays: "counter", player: "TENORS", octave: -1, level: 1,
+  },
+  voice: {sound: "Clarinet, model", plays: "own", player: "BASSET HORN", level: 0},
+  style: {sound: "choral", mix: "CHORAL", glue: 1},
+}
+
+let reading = {
+  defines: [
+    "A prayer for the dead, for choir and orchestra",
+    "Dark low winds at the start",
+    "A day of wrath with trumpets and drums",
+    "A trombone that calls alone",
+    "The first music returns at the end",
+  ],
+  tempo: [50, 84],
+  meter: ["4/4"],
+  scale: ["harmonic minor", [0, 2, 3, 5, 7, 8, 10, 11]],
+  chords: "many",
+  has: [
+    "soprano",
+    "tenor",
+    "clarinet",
+    "bassoon",
+    "trombone",
+    "trumpet",
+    "timpani",
+    "string section",
+    "singer",
+  ],
+  lacks: ["drum kit", "piano", "harpsichord", "flute|oboe"],
+  rhythm: "A slow walk; then more than twice as fast for the wrath; then tears, broken by rests.",
+  melody: "Lines that rise by step and sink back. The choir declaims in the wrath and sings in the rest.",
+  harmony: "Minor, with the hard pull of the raised seventh. A little major light comes with the trombone.",
+  instruments: "Choir in four parts, soloists, two basset horns, two bassoons, trumpets, three trombones, kettledrums, strings, organ. No flutes or oboes: that is what darkens it.",
+  form: "Rest eternal, the choir asks, day of wrath, the trumpet, tears, light eternal. The words are those of the Latin mass.",
+  production: "A church, dark and long in echo.",
+  who: "W. A. Mozart, whose pupil Süssmayr finished it; earlier Ockeghem and Victoria, later Berlioz, Verdi, Brahms and Fauré",
+  where: "Vienna here; the Catholic world",
+  when: "Settings in several voices since the 15th century; this one is from 1791",
+  from: ["the chant mass for the dead"],
+  led_to: ["concert requiem", "War Requiem of Britten"],
+  hear: [
+    "Requiem in D minor, W. A. Mozart",
+    "Messa da Requiem, Giuseppe Verdi",
+    "Requiem, Gabriel Fauré",
+  ],
+  articles: ["Requiem", "Requiem (Mozart)"],
+  sure: "well",
+  own: ["Victoria, Berlioz, Britten; tempo"],
+  cannot: ["A basset horn is a clarinet here", "No Latin words"],
 }

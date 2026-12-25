@@ -2,7 +2,7 @@
 # both meet at the close.
 let genre = {
   name: "WINCHESTER", from: "GREGORIAN", group: "MEDIEVAL", year: 1000, place: "Winchester",
-  tempo: [64, 80], key: "G",
+  tempo: [64, 80], key: "G", tuning: "PYTHAGOREAN",
   dials: {
     graces: 10, melisma: none, rubato: 20, pauses: 25, slows: 15, swells: 10, echoes: none,
     space: none,
@@ -17,4 +17,38 @@ let genre = {
     line: [[[0, 4, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 4, 2], [10, 3, 1], [11, 2, 1], [12, 1, 4]], [[0, 4, 2], [2, 5, 2], [4, 6, 2], [6, 4, 2], [8, 3, 2], [10, 2, 2], [12, 1, 4]]],
     phrases: "pairs", pan: 6,
   },
+}
+
+let reading = {
+  defines: [
+    "The chant on top, a second voice under it",
+    "They go note against note, mostly a fourth apart",
+    "Near the end the lower voice stays on one note",
+    "Both close on the same note",
+    "A soloist begins alone",
+  ],
+  tempo: [56, 88],
+  meter: ["free"],
+  scale: ["dorian"],
+  chords: "none",
+  has: ["organum pair", "schola", "cantor", "singer"],
+  lacks: ["chords", "drum kit", "pipe organ", "string"],
+  rhythm: "Free, as in the chant, but the two voices must move together.",
+  melody: "The chant's own. The added voice has few notes and likes to stay where it is.",
+  harmony: "Fourths, with a step or a unison as the lines draw together, a movement called occursus.",
+  instruments: "Two soloists or two small groups of men.",
+  form: "Opening, chant with its second voice, verses, a doxology, amen.",
+  production: "A stone minster.",
+  who: "Wulfstan the Cantor may have written them",
+  where: "The Old Minster at Winchester, England",
+  when: "About 1000; the music is in two 11th-century books, one now in Cambridge",
+  from: ["Gregorian chant", "parallel organum, described in the 9th century"],
+  led_to: ["Aquitanian organum", "Notre-Dame organum"],
+  hear: ["Alleluia Te martyrum, Winchester Troper", "Winchester Troper, organa for Easter"],
+  articles: ["Winchester Troper", "Organum"],
+  sure: "little",
+  own: [
+    "Wulfstan; the pieces to hear. The signs show no exact pitches, so every performance is a reconstruction",
+  ],
+  cannot: ["The Latin is sung as syllables, not clearly pronounced"],
 }

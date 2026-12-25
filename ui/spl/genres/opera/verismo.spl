@@ -1,24 +1,83 @@
-# VERISMO: the orchestra doubles the singer, the line climbs to one cry and breaks.
+# VERISMO: a jealous man in a village square. He begins almost speaking; the strings take up his line and play
+# it with him, louder each time; it climbs to one high cry and breaks. Then the orchestra says it once more
+# without him.
 let genre = {
-  name: "VERISMO", from: "BEL CANTO", year: 1890, place: "Rome", tempo: [60, 84],
-  scale: "minor", tune_scale: "minor",
+  name: "VERISMO", from: "BEL CANTO", year: 1890, place: "Rome", tempo: [58, 70], meter: "4/4",
+  key: "E", scale: "harmonic minor", tune_scale: "minor",
   harmony: {
-    verse: [[1, 6, 4, 5, 1, 3, 5, 1], [1, 6, 4, 2, 1, 5, 1, 1]],
-    chorus: [[1, 6, 4, 5, 1, 3, 5, 1], [6, 7, 3, 6, 4, 2, 5, 1]],
+    voicing: "sevenths", verse: [[1, 1, 6, 6, 4, 4, 5, 5], [1, 4, 1, 6, 2, 5, 1, 1]],
+    chorus: [[6, {chord: 3, as: "major"}, 4, 1, 2, {chord: 5, as: "7"}, 6, 5], [1, 6, 4, {chord: 3, as: "major"}, 6, 2, {chord: 5, as: "7"}, 1]],
+    bridge: [4, 4, 1, 1, 2, 2, 5, 5],
   },
-  form: {energy: "rise"},
+  form: {
+    energy: [10, 25, 50, 75, 100, 90], even: false,
+    sections: [{role: "verse", name: "Almost speech", bars: 8, with: ["lead", "texture", "bass"]}, {role: "bridge", name: "He remembers", bars: 8, with: ["lead", "bass", "chords", "counter"], tempo: 106}, {role: "verse", name: "It climbs", bars: 8, tempo: [96, 112], with: ["lead", "bass", "chords", "rhythm", "counter"]}, {role: "chorus", name: "The cry", bars: 8, tempo: [92, 80]}, {role: "chorus", name: "Without him", bars: 8, tempo: [90, 66], with: ["bass", "chords", "rhythm", "counter", "percussion", "voice"]}],
+  },
   practice: "flexible",
   dials: {
-    trills: none, turns: none, runs: none, tremolo: 15, unison: 20, broken: none, rubato: 45,
-    swells: 45, contrast: 45,
+    graces: 5, turns: none, melisma: none, slides: 25, rubato: 45, pauses: 12, hurries: 10,
+    slows: 25, swells: 60, contrast: 45,
   },
-  bass: {reverb: 26},
-  chords: {pan: -25, reverb: 34, grows: {type: "HALL 16", low: 6, high: 18}},
-  lead: {sings: "OPERA TENOR", pan: 21, reverb: 41, grows: none},
-  bassline: {style: "romantic"},
-  comping: {style: "romantic chords"},
+  bass: {reverb: 32},
+  chords: {
+    sound: "Tremolo strings, sampled", player: "TREMOLO", plays: "chords", pan: 8, reverb: 38,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "TENOR", sings: "OPERA TENOR", level: 6, reverb: 30,
+  },
+  bassline: {style: "low voices"},
+  comping: {style: "slow pads"},
   melody: {
-    triplets: 4, held: 100, shape: {late: 4, falls: 2}, leaps: 30, repeats: 26,
+    style: "romantic", by: {song: 3, sequence: 3}, notes: [3, 7], shape: {rises: 3, arch: 2},
+    leaps: 30, repeats: 25, chromatic: 6, chorus: {higher: 4, new: 1},
   },
-  counter: {sound: "Violin, model", plays: "unison", level: -9},
+  percussion: {
+    sound: "Orchestral kit, sampled",
+    steps: {tom: [{at: 0, hard: true}, 24, 26, 28, 30], open_hat: [0]}, bars: 2,
+    player: "TIMPANI", level: 4,
+  },
+  rhythm: {
+    sound: "String section, sampled", plays: "unison", player: "VIOLINS", level: 4,
+  },
+  texture: {sound: "Harp, model", plays: "held", player: "HARP", level: -6},
+  counter: {
+    sound: "French horn, model", plays: "counter", player: "HORNS", level: -10,
+  },
+  voice: {sound: "Trumpet, model", plays: "unison", player: "TRUMPETS", level: -4},
+  style: {glue: 2},
+}
+
+let reading = {
+  defines: [
+    "It begins close to speech",
+    "The orchestra plays the singer's own line with him",
+    "It climbs to one high cry",
+    "Almost no ornaments",
+    "The orchestra finishes the story when he cannot",
+  ],
+  tempo: [50, 84],
+  meter: ["4/4"],
+  scale: ["harmonic minor", "minor"],
+  chords: "many",
+  has: ["singer", "string section", "tremolo strings", "french horn", "trumpet", "timpani"],
+  lacks: ["drum kit", "harpsichord", "piano"],
+  rhythm: "It follows the feeling from bar to bar, pushing on and holding back.",
+  melody: "Short, heavy phrases, each starting higher than the one before, up to a note at the edge of the voice.",
+  harmony: "Dark and full, with sevenths that lean before they fall.",
+  instruments: "A strong tenor, trembling strings, horns, harp; brass and kettledrums for the last page.",
+  form: "Speech, a memory, the climb, the cry, the same music without him. It does not stop to be applauded.",
+  production: "A theatre with a large pit, everything warm and near.",
+  who: "Pietro Mascagni, Ruggero Leoncavallo, Umberto Giordano, Francesco Cilea, and Puccini in part",
+  where: "Rome and Milan; the stories are often from the south",
+  when: "From 17 May 1890 to about 1910",
+  from: ["late Verdi", "realist novels and plays"],
+  led_to: ["film melodrama scores"],
+  hear: [
+    "Cavalleria rusticana, Pietro Mascagni",
+    "Pagliacci, Ruggero Leoncavallo",
+    "Tosca, Giacomo Puccini",
+  ],
+  articles: ["Verismo (music)", "Cavalleria rusticana"],
+  sure: "well",
+  own: ["Tempo; led to; the shape of the scene"],
 }

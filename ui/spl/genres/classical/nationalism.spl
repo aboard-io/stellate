@@ -1,29 +1,80 @@
-# NATIONALISM
+# NATIONALISM: a country painted by its own orchestra. Two flutes ripple like a spring, the violins sing a broad
+# tune in the minor over a rocking bass, a village dances, and the harps bring the old castle at the end.
 let genre = {
-  name: "NATIONALISM", from: "SYMPH POEM", year: 1874, place: "Prague", tempo: 120,
+  name: "NATIONALISM", from: "SYMPH POEM", year: 1874, place: "Prague", tempo: [104, 122],
   meter: "12/8",
-  feel: {on: 8},
-  key: "D", scale: "minor", tune_scale: "minor",
+  feel: {on: 8, loose: false},
+  key: "E", scale: "minor", tune_scale: "minor",
   harmony: {
-    verse: [[1, 6, 4, 1, 4, 1, 5, 1], [1, 1, 7, 7, 4, 4, 1, 1]],
-    chorus: [[1, 6, 4, 1, 4, 1, 5, 1], [3, 3, 7, 7, 1, 1, 5, 5]], bridge: [4, 4, 5, 5],
-    settle: false, lean: false,
+    verse: [[1, 1, 4, 1, 7, 3, 5, 1], [1, 4, 1, 1, 6, 7, 5, 1]],
+    chorus: [[3, 7, 3, 3, 4, 1, 5, 1], [3, 3, 7, 7, 6, 4, 5, 5]],
+    bridge: [3, 3, 7, 7, 3, 3, 7, 3], lean: false,
   },
-  form: {even: true},
+  form: {
+    even: true,
+    sections: [{role: "intro", name: "The springs", bars: 4, with: ["chords", "rhythm", "texture"]}, {role: "verse", name: "The river", bars: 16, with: ["bass", "chords", "lead", "counter", "rhythm"]}, {role: "bridge", name: "Village dance", bars: 8, tempo: 108, with: ["bass", "chords", "lead", "percussion", "voice"]}, {role: "verse", name: "The river", bars: 8, with: ["bass", "chords", "lead", "counter", "rhythm", "voice"]}, {role: "chorus", name: "The castle", bars: 12, tempo: [96, 84]}],
+  },
   dials: {
-    graces: 20, runs: none, tremolo: none, rubato: 25, hurries: none, slows: 25, swells: 35,
-    accents: 20, contrast: 30,
+    graces: 12, runs: none, varies: none, rubato: 15, hurries: none, slows: 20, swells: 45,
+    accents: 20, contrast: 40,
   },
   drums: {kit: "Hand drum kit, sampled", reverb: 22},
-  bass: {level: 2, reverb: 25},
-  chords: {
-    plays: "chords", pan: -6, reverb: 33, grows: {type: "HALL 16", low: 6, high: 18},
+  bass: {level: -4, reverb: 32},
+  chords: {sound: "String section, sampled", level: -3, pan: -8},
+  lead: {
+    sound: "String quartet, model", player: "VIOLINS", phrases: "pairs", in_thirds: true,
+    level: 13, pan: -10, reverb: 38, moves: {shape: "vibrato", depth: 2},
   },
-  lead: {phrases: "pairs", in_thirds: true, pan: 0, reverb: 37, grows: none},
   melody: {
-    by: "song", shape: {arch: 2, falls: 2}, leaps: 28, chromatic: 8,
-    phrases: {aaba: 2, abac: 2},
+    style: "romantic", by: "song", notes: [3, 7], shape: {arch: 3, rises: 1}, leaps: 24,
+    chromatic: 0, phrases: {aaba: 2, abac: 2},
   },
-  counter: {sound: "Clarinet, model", plays: "thirds", level: -5},
-  voice: {sound: "Oboe, model", plays: "answers", level: -1},
+  percussion: {
+    sound: "Orchestral kit, sampled", steps: {bell: [0, 6, 9], snare: [3], tom: [0]}, bars: 1,
+    player: "DRUMS", level: 2,
+  },
+  rhythm: {sound: "Flute, model", plays: "running", player: "FLUTES", level: 10},
+  texture: {sound: "Harp, model", plays: "arpeggio", player: "HARPS", level: 0},
+  counter: {
+    sound: "French horn, model", plays: "counter", player: "HORNS", level: -9,
+  },
+  voice: {
+    sound: "Clarinet, model", plays: "thirds", player: "CLARINETS", level: 3,
+  },
+}
+
+let reading = {
+  defines: [
+    "An orchestra describes its own country",
+    "A broad tune with the turn of a folk song",
+    "Rippling flutes for running water",
+    "A village dance in the middle",
+    "Harps and a chorale for the old castle",
+  ],
+  tempo: [96, 126],
+  meter: ["12/8"],
+  scale: ["minor", "harmonic minor", "major"],
+  chords: "many",
+  has: ["flute", "harp", "french horn", "violins", "clarinet"],
+  lacks: ["drum kit", "singer"],
+  rhythm: "A rocking twelve, four groups of three, so that the water never stops. The dance puts an accent on each group.",
+  melody: "Up the scale by steps to its top and down again, as a song a crowd could sing. Violins play it in thirds.",
+  harmony: "Minor for the river, its major cousin for the dance and the castle. Plain chords, as in folk song.",
+  instruments: "A romantic orchestra with flutes, two harps, horns and clarinets to the front, and triangle for the dance.",
+  form: "A journey: springs, river, village dance, river again, castle.",
+  production: "A large hall, warm strings, the harps clear.",
+  who: "Bedřich Smetana and Antonín Dvořák in Bohemia; Grieg in Norway, the Five in Russia, Sibelius in Finland",
+  where: "Prague here; Russia, Scandinavia, Hungary and Spain had their own",
+  when: "From about 1850 to the first world war",
+  from: ["symphonic poem", "folk song and dance"],
+  led_to: ["folk-based modern music of Bartók and Vaughan Williams"],
+  hear: [
+    "Vltava, from Má vlast, Bedřich Smetana",
+    "Slavonic Dances, Antonín Dvořák",
+    "Finlandia, Jean Sibelius",
+  ],
+  articles: ["Musical nationalism", "Má vlast", "Bedřich Smetana"],
+  sure: "well",
+  own: ["The scoring of the dance"],
+  cannot: ["The dance should change to two beats: a song has one metre"],
 }

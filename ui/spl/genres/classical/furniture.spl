@@ -1,25 +1,73 @@
-# FURNITURE: a slow three, a low note, a soft chord on two, and a bare tune that goes nowhere on purpose.
+# FURNITURE: music for a room in which people talk. Four bars for flute, clarinet, trumpet and strings, square
+# and polite, played again and again with nothing added and nothing taken away, until somebody closes the door.
 let genre = {
-  name: "FURNITURE", from: "CHARACTER", year: 1888, place: "Paris", tempo: [66, 80],
-  meter: "3/4", scale: "lydian", tune_scale: "lydian",
-  harmony: {
-    voicing: "sevenths",
-    verse: [[1, 4, 1, 4, 1, 4, 1, 4], [{chord: 1, as: "maj7"}, {chord: 1, as: "maj7"}, {chord: 4, as: "maj7"}, {chord: 4, as: "maj7"}, {chord: 1, as: "maj7"}, {chord: 1, as: "maj7"}, {chord: 5, as: "m7"}, {chord: 5, as: "m7"}]],
-    chorus: [1, 4, 1, 4, 1, 4, 5, 4],
+  name: "FURNITURE", from: "CHARACTER", year: 1917, place: "Paris", tempo: [76, 92],
+  feel: {loose: false},
+  key: "C", scale: "mixolydian", tune_scale: "mixolydian",
+  harmony: {verse: [1, 7, 4, 1], chorus: [1, 7, 4, 1], bridge: [1, 7, 4, 1], settle: false, lean: false},
+  form: {
+    energy: "flat",
+    sections: [{role: "verse", name: "The pattern", bars: 4, times: 2}, {role: "verse", name: "Again", bars: 4, times: 8}],
   },
-  form: {plan: "arc", energy: "flat"},
   dials: {
-    room: 20, hands: none, broken: none, rich: 30, lilt: 0, rubato: 5, slows: 5, swells: none,
-    echoes: 15, contrast: none, touch: 60,
+    graces: none, room: 15, broken: none, rubato: 0, pauses: none, slows: 0, swells: none,
+    contrast: 0, touch: 34,
   },
-  drums: {reverb: 22},
-  bass: {reverb: 30},
-  chords: {plays: "chords", pan: -26, echo: 15, reverb: 43, grows: none},
+  drums: {cycle: true, reverb: 22},
+  bass: {
+    sound: "Cello, model", player: "CELLO",
+    line: [[0, 1, 2], [4, 5, 2], [8, 1, 2], [12, 5, 2]],
+    level: 2, pan: 14, reverb: 16,
+  },
+  chords: {
+    sound: "Viola, model", player: "VIOLA",
+    line: [[2, 3, 2], [6, 5, 2], [10, 3, 2], [14, 5, 2]],
+    level: -2, pan: 8, reverb: 16,
+  },
   lead: {
-    level: 0, pan: 10, echo: 25, reverb: 47, grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Flute, model", player: "FLUTE",
+    line: [[0, 5, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 3, 4], [12, 5, 4], [16, 5, 2], [18, 5, 2], [20, 6, 2], [22, 5, 2], [24, 3, 4], [28, 1, 4], [32, 3, 2], [34, 3, 2], [36, 4, 2], [38, 3, 2], [40, 5, 4], [44, 3, 4], [48, 5, 2], [50, 3, 2], [52, 2, 2], [54, 3, 2], [56, 1, 6]],
+    phrases: "vary", level: 2, pan: -8, reverb: 18,
   },
-  bassline: {style: "waltz"},
-  comping: {style: "waltz"},
-  melody: {style: "plain waltz"},
-  style: {sound: "ambient"},
+  counter: {
+    sound: "Clarinet, model", plays: "sixths", player: "CLARINET", level: -1,
+  },
+  voice: {
+    sound: "Trumpet, model",
+    line: [[12, 1, 1], [14, 1, 1], [28, 1, 1], [30, 1, 1], [44, 1, 1], [46, 1, 1], [56, 3, 6]],
+    player: "TRUMPET", level: -6,
+  },
+  style: {glue: 1},
+}
+
+let reading = {
+  defines: [
+    "Music that asks not to be listened to",
+    "Four bars, repeated without end",
+    "Nothing grows and nothing changes",
+    "A handful of players: flute, clarinet, trumpet, strings",
+    "A square, polite tune with a joke in it",
+  ],
+  tempo: [60, 104],
+  meter: ["4/4"],
+  scale: ["mixolydian", "major"],
+  chords: "few",
+  has: ["flute", "clarinet", "trumpet", "viola", "cello", "bass"],
+  lacks: ["drum kit", "grand piano", "singer"],
+  rhythm: "Even eighths and quarters, as regular as a tiled floor. No slowing down, not even at the end.",
+  melody: "One phrase of a few notes, close to a street song. The clarinet follows the flute.",
+  harmony: "Three plain chords, one of them out of place, going round.",
+  instruments: "Flute and clarinet, a trumpet that puts in a few notes, and a few strings.",
+  form: "The pattern, again, again. The players may go on as long as they like.",
+  production: "A lobby or a gallery during the interval, the players standing in different corners.",
+  who: "Erik Satie; at the first public hearing Darius Milhaud played with him",
+  where: "Paris",
+  when: "1917 to 1923. The pieces were hardly played again before the 1960s",
+  from: ["café music"],
+  led_to: ["minimal music", "ambient music", "background music"],
+  hear: ["Musique d'ameublement: Carrelage phonique, Erik Satie", "Vexations, Erik Satie"],
+  articles: ["Furniture music", "Erik Satie"],
+  sure: "well",
+  own: ["The harmony is described from memory of the pieces", "Players in corners"],
+  cannot: ["It should repeat until someone stops it: a song ends after ten rounds"],
 }

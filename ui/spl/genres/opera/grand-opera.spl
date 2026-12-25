@@ -1,33 +1,93 @@
-# GRAND OPERA
+# GRAND OPERA: history on the largest stage in Paris. Trumpets behind the scenes, a crowd of a hundred, two
+# people in love on the wrong sides of a war, a ballet because there must be a ballet, an oath in unison, and
+# everything falls down at the end.
 let genre = {
-  name: "GRAND OPERA", from: "BEL CANTO", place: "Paris", tempo: 130, key: "D",
+  name: "GRAND OPERA", from: "BEL CANTO", year: 1836, place: "Paris", tempo: [104, 120],
+  meter: "4/4",
+  feel: {loose: false},
+  key: "C", scale: "harmonic minor", tune_scale: "minor",
   harmony: {
-    voicing: "ninths", verse: [[1, 4, 5, 1, 6, 4, 5, 1], [1, 1, 5, 5, 4, 5, 1, 1]],
-    chorus: [[1, 4, 5, 1, 6, 4, 5, 1], [4, 1, {chord: 6, as: "7"}, 2, 5, 5, 1, 1]],
+    verse: [[1, 1, 4, 1, 6, 4, 5, 5], [1, 6, 4, 5, 1, 4, 5, 1]],
+    chorus: [{chord: 3, as: "major"}, {chord: 3, as: "major"}, {chord: 7, as: "major"}, {chord: 3, as: "major"}, 6, 4, {chord: 7, as: "7"}, {chord: 3, as: "major"}],
+    bridge: [{chord: 3, as: "major"}, {chord: 7, as: "7"}, {chord: 3, as: "major"}, {chord: 3, as: "major"}, 6, {chord: 7, as: "7"}, {chord: 3, as: "major"}, 5],
+    lean: false,
+  },
+  form: {
+    sections: [{role: "chorus", name: "Behind scenes", bars: 4, with: ["texture", "percussion"]}, {role: "verse", name: "The crowd", bars: 8, with: ["bass", "chords", "drone", "percussion", "texture"]}, {role: "verse", name: "The lovers", bars: 16, tempo: 66, with: ["lead", "bass", "rhythm", "voice"]}, {role: "bridge", name: "Ballet", bars: 16, tempo: 126, with: ["bass", "rhythm", "counter"]}, {role: "chorus", name: "The oath", bars: 8, tempo: 84, with: ["bass", "chords", "lead", "voice", "drone", "texture", "percussion"]}, {role: "chorus", name: "Catastrophe", bars: 8, tempo: [112, 134]}],
   },
   dials: {
-    trills: 15, turns: none, runs: none, tremolo: 20, broken: none, rubato: 30, pauses: 10,
-    slows: 25, swells: 35, contrast: 40,
-  },
-  drums: {
-    kick: [0],
-    tom: [0, 8, 10],
-    rim: [3],
-    plays: true, kit: "Orchestral kit, sampled", level: -1, reverb: 29,
+    trills: 8, graces: 8, turns: none, melisma: none, slides: none, tremolo: 20, rubato: 15,
+    pauses: 10, swells: 40, accents: 40, contrast: 55,
   },
   beat: {style: "march"},
-  bass: {reverb: 9},
-  chords: {plays: "chords", level: 0, pan: 4, reverb: 37},
-  lead: {
-    phrases: "pairs", level: -1, pan: -1, chorus: 20, echo: 0, reverb: 40,
-    effect: {type: "warm", amount: 30, mix: 50},
-    moves: {shape: "tremolo", depth: 14, every: "1/8"},
-    grows: {type: "HALL 16", low: 4, high: 14},
+  bass: {reverb: 34},
+  chords: {
+    sound: "Wide choir, sung", player: "THE CROWD", plays: "chords", level: 2, pan: 0,
+    reverb: 40,
   },
-  bassline: {style: "romantic"},
-  comping: {style: "tremolo strings"},
-  melody: {notes: [3, 8], leaps: 44, chorus: {simpler: 1, higher: 3}},
-  percussion: {sound: "Orchestral kit, sampled", plays: "second drum", level: -1},
-  counter: {sound: "Violin, model", plays: "unison", level: -19},
-  voice: {sound: "French horn, model", plays: "counter", level: -23},
+  lead: {
+    sound: "Lead singer, sung", player: "TENOR", sings: "OPERA TENOR", pan: -5, reverb: 36,
+  },
+  comping: {style: "inner voices"},
+  melody: {
+    style: "aria", by: {song: 4, sequence: 2}, notes: [3, 6], leaps: 34, chromatic: 4,
+  },
+  percussion: {
+    sound: "Orchestral kit, sampled",
+    steps: {snare: [0, 3, 4, 8, 11, 12, 14], tom: [{at: 0, hard: true}, 8], open_hat: [0]},
+    bars: 1, player: "TIMPANI", level: 2,
+  },
+  drone: {
+    sound: "Bass choir, sung", plays: "held", player: "SOLDIERS", octave: 1, level: 3,
+  },
+  rhythm: {
+    sound: "String section, sampled", plays: "oompah", player: "STRINGS", level: 2,
+  },
+  texture: {
+    sound: "Brass section, model", plays: "unison", player: "BRASS", level: 0,
+  },
+  counter: {
+    sound: "Flute, model", plays: "unison", player: "DANCERS", octave: 1, level: 0,
+  },
+  voice: {
+    sound: "Soprano, sung", plays: "answers", player: "SOPRANO", octave: 1, level: 2,
+  },
+  style: {glue: 2},
+}
+
+let reading = {
+  defines: [
+    "A crowd on the stage that sings",
+    "Trumpets behind the scenes",
+    "Lovers on opposite sides of history",
+    "A ballet in the middle",
+    "An oath sung by everyone",
+    "It ends in a catastrophe",
+  ],
+  tempo: [92, 132],
+  meter: ["4/4"],
+  scale: ["harmonic minor", "minor", "major"],
+  chords: "many",
+  has: ["choir", "brass section", "timpani", "soprano", "string section", "flute", "singer"],
+  lacks: ["drum kit", "harpsichord", "piano"],
+  rhythm: "March rhythms for crowds and soldiers, a slow beat for the lovers, dance time for the ballet.",
+  melody: "Broad and easy to follow from the back of a large theatre. The great moments are sung by all together.",
+  harmony: "Minor for the danger, its related major for the oath and the dance.",
+  instruments: "A large orchestra, extra brass on or behind the stage, a chorus of a hundred, soloists in pairs.",
+  form: "Tableaux: trumpets, crowd, lovers, ballet, oath, catastrophe. The real thing has four or five acts.",
+  production: "The Paris Opéra, with gaslight, sets like paintings, and distance between the bands.",
+  who: "Giacomo Meyerbeer, Fromental Halévy, Daniel Auber, Rossini with Guillaume Tell; Eugène Scribe wrote the words",
+  where: "Paris",
+  when: "Late 1820s to about 1870",
+  from: ["bel canto", "Spontini's operas for the Empire"],
+  led_to: ["Verdi's Don Carlos", "Wagner's Rienzi"],
+  hear: [
+    "Les Huguenots, Giacomo Meyerbeer",
+    "Robert le diable, Giacomo Meyerbeer",
+    "Guillaume Tell, Gioachino Rossini",
+  ],
+  articles: ["Grand opera", "Giacomo Meyerbeer"],
+  sure: "well",
+  own: ["Halévy, Auber and Scribe from memory; the order of scenes"],
+  cannot: ["Trumpets behind the stage are as near as the others"],
 }

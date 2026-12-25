@@ -1,23 +1,63 @@
-# CHARACTER
+# CHARACTER: a character piece, a song without words. One page, one mood: a plain tune a child could sing, a
+# murmur inside the hands, a shadow in the middle, the tune again, and a few bars after it that nobody expected.
 let genre = {
-  name: "CHARACTER", from: "NOCTURNE", year: 1832, place: "London", tempo: 70, meter: "4/4",
+  name: "CHARACTER", from: "NOCTURNE", year: 1832, place: "London", tempo: [66, 84],
+  meter: "4/4", key: "F",
   harmony: {
-    voicing: "triads",
-    verse: [[1, 4, 5, 1, 6, 2, 5, 1], [1, 6, {chord: 2, as: "7"}, 5, 1, 4, 5, 1]],
-    chorus: [[1, 4, 5, 1, 6, 2, 5, 1], [6, {chord: 3, as: "7"}, 6, 6, 2, 5, 1, 1]],
+    voicing: "triads", verse: [[1, 4, 5, 1, 6, 2, 5, 1], [1, 5, 1, 4, 2, 5, 1, 1]],
+    chorus: [1, 4, 5, 1, 6, 2, 5, 1],
+    bridge: [6, {chord: 3, as: "major"}, 6, 2, {chord: 6, as: "7"}, 2, {chord: 5, as: "7"}, {chord: 5, as: "7"}],
   },
-  form: {plan: "song"},
+  form: {
+    sections: [{role: "verse", name: "The song", bars: 8}, {role: "verse", name: "The song", bars: 8}, {role: "bridge", name: "A shadow", bars: 8, tempo: 92}, {role: "verse", name: "The song", bars: 8}, {role: "outro", name: "Afterword", bars: 4, tempo: [92, 70]}],
+  },
   practice: none,
   dials: {
-    trills: none, turns: none, melisma: none, hands: 15, broken: 30, rubato: 40, contrast: 25,
-    touch: 58,
+    trills: none, graces: 10, turns: none, melisma: none, runs: none, broken: 20, rubato: 35,
+    pauses: 10, slows: 20, swells: 25, touch: 60,
   },
   drums: {reverb: 17},
-  bass: {reverb: 19},
-  chords: {pan: -4, reverb: 30, grows: {type: "HALL 16", low: 4, high: 12}},
-  lead: {pan: -2, reverb: 35, grows: none},
+  bass: {pan: -8},
+  chords: {level: -6, pan: -4, reverb: 28},
+  lead: {phrases: "pairs", pan: 5, reverb: 28},
+  comping: {style: "inner voices"},
   melody: {
-    by: {song: 3, sequence: 2}, notes: [3, 7], triplets: 10, leaps: 34,
-    phrases: {aaba: 3, abac: 1},
+    style: "romantic", by: {song: 4, sequence: 1}, notes: [3, 6], held: 88, leaps: 22,
+    chromatic: 4, phrases: {aaba: 3, abac: 1},
   },
+}
+
+let reading = {
+  defines: [
+    "One short piece with one mood",
+    "A plain tune with an accompaniment murmuring inside the hands",
+    "Three parts: the song, a shadow, the song again",
+    "It ends with a few bars that comment on it",
+    "Piano alone, for playing at home",
+  ],
+  tempo: [58, 92],
+  meter: ["4/4"],
+  scale: ["major"],
+  chords: "many",
+  has: ["grand piano", "bass"],
+  lacks: ["drum kit", "singer", "string section"],
+  rhythm: "Walking pace with quiet movement inside it. The end of each phrase is allowed to slow.",
+  melody: "Songlike, narrow and easy to remember, four bars and four bars.",
+  harmony: "Simple chords, with one step aside. The middle is in the related minor.",
+  instruments: "Piano. The right hand often has both the tune and part of the accompaniment.",
+  form: "Song, song, shadow, song, afterword. Many come in sets that make a whole together.",
+  production: "A living room.",
+  who: "Felix Mendelssohn and Fanny Hensel, Robert Schumann, Stephen Heller, Johannes Brahms",
+  where: "Germany above all; Mendelssohn's first book came out in London",
+  when: "From about 1800; this one is near 1832",
+  from: ["nocturne", "art song", "dance movements"],
+  led_to: ["impressionist prelude", "salon music"],
+  hear: [
+    "Songs without Words, Felix Mendelssohn",
+    "Kinderszenen, Robert Schumann",
+    "Intermezzi, op. 117, Johannes Brahms",
+  ],
+  articles: ["Character piece", "Songs Without Words"],
+  sure: "well",
+  own: ["Fanny Hensel; tempo and harmony"],
 }

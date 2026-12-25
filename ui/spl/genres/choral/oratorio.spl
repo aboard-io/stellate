@@ -1,31 +1,85 @@
-# ORATORIO
+# ORATORIO: a sacred story with no stage and no costumes; the choir is the hero. A tenor tells what happened,
+# the choir answers in blocks and then voice after voice, and trumpets and drums are kept for the great shout
+# near the end and the slow amen.
 let genre = {
   name: "ORATORIO", from: "OPERA SERIA", group: "SACRED VOCAL", year: 1742, place: "Dublin",
-  tempo: 96,
+  tempo: [112, 126],
   feel: {on: 16},
-  key: "G",
   harmony: {
-    voicing: "triads", verse: [[1, 5, 6, 2, 4, 1, 5, 1], [1, 5, 1, 4, 6, 2, 5, 1]],
-    chorus: [[1, 5, 6, 2, 4, 1, 5, 1], [1, 4, 1, 5, {chord: 2, as: "7"}, 5, {chord: 5, as: "7"}, 1]],
-    bridge: [1, 5, 6, 4], settle: true,
+    verse: [[1, 1, 4, 1, 6, {chord: 2, as: "7"}, 5, 5], [1, 5, 6, {chord: 3, as: "major"}, 4, 2, 5, 1]],
+    chorus: [[1, 4, 1, 5, 1, 4, 5, 1], [1, 5, 1, 4, 5, 1, 4, 1]],
+    bridge: [6, 2, 6, {chord: 3, as: "major"}, 4, 1, {chord: 2, as: "7"}, 5],
+  },
+  form: {
+    sections: [{role: "chorus", name: "Sinfony", bars: 4, with: ["bass", "chords", "texture"]}, {role: "verse", name: "The tenor tells", bars: 8, tempo: 66, with: ["bass", "chords", "voice"]}, {role: "chorus", name: "The choir", bars: 8, with: ["bass", "chords", "lead", "counter", "texture"]}, {role: "verse", name: "The tenor tells", bars: 8, tempo: 66, with: ["bass", "chords", "voice", "texture"]}, {role: "bridge", name: "Voice by voice", bars: 8, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "chorus", name: "All rejoice", bars: 16}, {role: "outro", name: "Amen", bars: 4, tempo: [58, 46], with: ["drums", "bass", "chords", "counter", "rhythm", "drone"]}],
   },
   dials: {
-    trills: 20, turns: none, varies: none, imitation: 20, rubato: 15, pauses: 10, slows: 30,
-    echoes: none, contrast: 30,
+    trills: 10, graces: none, runs: none, varies: none, imitation: 35, accents: 25, echoes: 25,
+    contrast: 45,
   },
-  bass: {sound: "Double bass, model", player: "UPRIGHT", reverb: 34},
+  drums: {
+    tom: [{at: 0, hard: true}, 4, 6, 8, 12],
+    plays: true, kit: "Orchestral kit, sampled", level: 2, reverb: 40,
+  },
+  bass: {player: "CELLOS", level: 0, pan: 6, reverb: 36},
   chords: {
-    level: -2, pan: -19, reverb: 42, grows: {type: "HALL 16", low: 6, high: 18},
+    sound: "Pipe organ, model", player: "ORGAN", level: -10, pan: 0, reverb: 40,
   },
   lead: {
-    in_thirds: true, sings: "OPERA TENOR", level: -2, pan: 24, chorus: 10, reverb: 52,
-    moves: {shape: "vibrato", depth: 1}, grows: none,
+    sound: "Soprano quartet, sung", player: "SOPRANOS", phrases: "pairs", sings: "CHORAL",
+    pan: -10, reverb: 40, moves: none,
   },
-  bassline: {style: "walking continuo"},
+  bassline: {style: "hymn"},
   comping: {style: "inner voices"},
   melody: {
-    style: "aria", by: {song: 2, sequence: 3}, notes: [4, 11], triplets: 0,
-    shape: {rises: 2, falls: 2}, repeats: 18,
+    style: "hymn", by: {song: 2, sequence: 3}, notes: [3, 6], leaps: 26, chromatic: 0,
   },
-  style: {mix: "CHORAL"},
+  drone: {
+    sound: "Bass choir, sung", plays: "held", player: "BASSES", octave: 1, level: 2,
+  },
+  rhythm: {sound: "Trumpet, model", plays: "stabs", player: "TRUMPETS", level: 2},
+  texture: {
+    sound: "String quartet, model", plays: "running", player: "STRINGS", level: 0,
+  },
+  counter: {sound: "Alto trio, sung", plays: "thirds", player: "ALTOS", level: 0},
+  voice: {
+    sound: "Tenor duet, sung", plays: "unison", player: "TENOR", octave: -1, level: 3,
+  },
+  style: {sound: "choral", mix: "CHORAL"},
+}
+
+let reading = {
+  defines: [
+    "The choir is the main character",
+    "A solo voice tells the story between the choruses",
+    "Voices enter one after another",
+    "Trumpets and kettledrums for the great shout",
+    "A slow amen at the end",
+  ],
+  tempo: [88, 138],
+  meter: ["4/4"],
+  scale: ["major"],
+  chords: "many",
+  has: ["soprano", "alto", "tenor", "bass choir", "trumpet", "orchestral kit", "pipe organ", "cello"],
+  lacks: ["drum kit", "piano"],
+  rhythm: "A firm, walking beat. The choir declaims in block rhythm, then breaks into moving lines.",
+  melody: "Bold leaps and repeated notes that a large choir can throw into a hall.",
+  harmony: "Bright, with cadences that arrive like doors. The section for single voices goes to the minor.",
+  instruments: "Choir in four parts, soloists, strings, trumpets, kettledrums, organ.",
+  form: "Sinfony, the tenor, the choir, the tenor, voice by voice, all, amen. A whole one has three parts and lasts an evening.",
+  production: "A church or a concert hall. No stage, no costumes, no acting.",
+  who: "George Frideric Handel; Giacomo Carissimi before him, Haydn and Mendelssohn after",
+  where: "Rome first; London and Dublin here",
+  when: "From about 1600; the English kind from the 1730s",
+  from: ["opera seria", "sacred plays in Rome"],
+  led_to: ["large amateur choirs", "The Creation", "Elijah"],
+  hear: [
+    "Messiah, George Frideric Handel",
+    "Die Schöpfung, Joseph Haydn",
+    "Elijah, Felix Mendelssohn",
+  ],
+  articles: ["Oratorio", "Messiah (Handel)"],
+  sure: "well",
+  own: ["Carissimi; tempo; the plan of this one"],
+  cannot: ["Voices sing syllables, not the English text"],
 }

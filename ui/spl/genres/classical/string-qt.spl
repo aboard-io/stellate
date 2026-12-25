@@ -1,25 +1,68 @@
-# STRING QT
+# STRING QT: four players and no leader for long. The first violin proposes a tune, the second takes it up, the
+# viola fills the middle, the cello walks below and then has its say.
 let genre = {
-  name: "STRING QT", from: "CLASSICAL", tags: ["STRING QUARTET"], year: 1782, tempo: 118,
+  name: "STRING QT", from: "CLASSICAL", tags: ["STRING QUARTET"], year: 1782, tempo: [104, 126],
+  key: "G",
   harmony: {
-    verse: [[1, 1, 5, 5, 6, 2, 5, 1], [{chord: 1, then: 4}, {chord: 5, then: 1}, {chord: 6, then: 2}, 5]],
-    chorus: [[1, 1, 5, 5, 6, 2, 5, 1], [5, 1, {chord: 2, as: "7"}, 5, 1, 4, {chord: 5, as: "7"}, 1]],
+    verse: [[1, 5, 1, 4, 1, 2, 5, 1], [1, 1, 4, 5, 6, 2, 5, 1]],
+    chorus: [[5, 1, {chord: 2, as: "7"}, 5, 1, 4, 5, 1], [4, 1, 5, 6, 4, 2, 5, 1]],
+    bridge: [6, 2, {chord: 7, as: "dim"}, {chord: 3, as: "major"}, 6, 4, 5, 5],
   },
-  form: {plan: "arc"},
+  form: {
+    sections: [{role: "verse", name: "A proposal", bars: 8, with: ["bass", "chords", "lead"]}, {role: "chorus", name: "All agree", bars: 8}, {role: "verse", name: "Two violins", bars: 8, with: ["lead", "counter"]}, {role: "bridge", name: "Argument", bars: 16}, {role: "verse", name: "A proposal", bars: 8, with: ["bass", "chords", "lead", "counter"]}, {role: "chorus", name: "All agree", bars: 8, tempo: [100, 92]}],
+  },
   dials: {
-    trills: 15, turns: 15, hands: 20, imitation: 25, broken: none, rubato: 10, slows: none,
-    swells: 25, echoes: none, contrast: 30, touch: none,
+    trills: 12, turns: 12, imitation: 40, broken: none, rubato: 10, pauses: 10, slows: none,
+    swells: 30, echoes: none, contrast: 40, touch: none,
   },
-  drums: {reverb: 15},
-  bass: {sound: "Cello, model", reverb: 20},
-  chords: {
-    sound: "Violin, model", player: "VIOLIN", level: -1, pan: -9, reverb: 34, grows: none,
-  },
+  drums: {cycle: false, kit: "Hand drum kit, sampled", reverb: 15},
+  bass: {player: "CELLO", level: 3, pan: 18, reverb: 20},
+  chords: {sound: "Viola, model", player: "VIOLA", level: 2, pan: 8, reverb: 22},
   lead: {
-    sound: "Violin, model", player: "VIOLA", phrases: "long", pan: 12, echo: 10, reverb: 38,
-    moves: {shape: "vibrato", depth: 2}, grows: {type: "TANK", low: 6, high: 16},
+    sound: "Violin, model", player: "VIOLIN 1", octave: 0, level: 2, pan: -20, reverb: 24,
+    moves: {shape: "vibrato", depth: 1},
   },
   comping: {style: "counterpoint"},
-  melody: {by: {song: 3, sequence: 2, answer: 2}, leaps: 32, chromatic: 14},
-  counter: {sound: "Viola, model", plays: "counter", level: -3},
+  melody: {
+    style: "classical", by: {song: 3, sequence: 2, answer: 3}, notes: [3, 8], leaps: 32,
+    chromatic: 6,
+  },
+  counter: {sound: "Violin, model", plays: "counter", player: "VIOLIN 2", level: -1},
+  style: {glue: 1},
+}
+
+let reading = {
+  defines: [
+    "Two violins, a viola and a cello",
+    "Four players of nearly equal weight",
+    "A tune passes from one to another",
+    "Sections for two or three of them alone",
+    "No player keeps the beat: they listen",
+  ],
+  tempo: [92, 138],
+  meter: ["4/4"],
+  scale: ["major"],
+  chords: "many",
+  has: ["violin", "viola", "cello"],
+  lacks: ["drum kit", "piano", "double bass", "singer", "string section"],
+  rhythm: "Even and conversational. A figure begun by one player is finished by another.",
+  melody: "Short ideas that suit being taken apart. The first violin has them first, but not alone.",
+  harmony: "Four parts give a whole chord with one note each. The middle turns to the minor and questions the key.",
+  instruments: "Violin 1, violin 2, viola, cello. No double bass and no keyboard.",
+  form: "A proposal, agreement, a stretch for two violins, an argument, the proposal again. A whole quartet has four movements.",
+  production: "A room in a house, four chairs close together, little echo.",
+  who: "Joseph Haydn, who made it what it is; Mozart, Beethoven, Schubert, later Bartók and Shostakovich",
+  where: "Austria first",
+  when: "From the 1750s until now",
+  from: ["divertimento", "trio sonata"],
+  led_to: ["string quintet", "piano quartet"],
+  hear: [
+    "Quartets, op. 33, Joseph Haydn",
+    "Quartet no. 19, Dissonance, W. A. Mozart",
+    "Quartet no. 14, op. 131, Ludwig van Beethoven",
+  ],
+  articles: ["String quartet", "Joseph Haydn"],
+  sure: "well",
+  own: ["Tempo; bow and seating"],
+  cannot: ["The tune itself stays with violin 1: a seat cannot hand it on from section to section"],
 }

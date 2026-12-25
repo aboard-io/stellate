@@ -1,23 +1,75 @@
-# ISORHYTHM: the lowest voice repeats one long rhythm to a repeated tune, while two quick voices above it share
-# their notes between them.
+# ISORHYTHM: a motet with a clock hidden in it. The lowest voice has a row of notes and a row of lengths, and
+# because one row is longer than the other they never meet in the same place; two quick voices sing over it and
+# hear nothing of this; then the whole clock goes faster.
 let genre = {
-  name: "ISORHYTHM", from: "ARS NOVA", year: 1436, place: "Florence", tempo: [92, 116],
-  meter: "6/8",
+  name: "ISORHYTHM", from: "ARS NOVA", year: 1436, place: "Florence", tempo: [72, 88],
+  meter: "6/8", key: "G", scale: "mixolydian", tune_scale: "mixolydian",
   harmony: {
-    verse: [[1, 1, 5, 5], [1, 7, 1, 1]], chorus: [[4, 4, 1, 1], [2, 1, 7, 1]],
+    verse: [{chord: 1, as: "5"}, {chord: 5, as: "5"}, {chord: 4, as: "5"}, {chord: 2, as: "5"}, {chord: 5, as: "5"}, {chord: 1, as: "5"}],
+    chorus: [{chord: 1, as: "5"}, {chord: 5, as: "5"}, {chord: 4, as: "5"}, {chord: 2, as: "5"}, {chord: 5, as: "5"}, {chord: 1, as: "5"}],
+    bridge: [{chord: 1, as: "5"}, {chord: 5, as: "5"}, {chord: 4, as: "5"}, {chord: 2, as: "5"}, {chord: 5, as: "5"}, {chord: 1, as: "5"}],
   },
-  form: {plan: "strophic"},
+  form: {
+    sections: [{role: "intro", name: "Two voices", bars: 4, with: ["counter", "voice"]}, {role: "verse", name: "First time", bars: 12, with: ["bass", "lead", "chords"]}, {role: "verse", name: "Second time", bars: 12, with: ["bass", "lead", "counter", "chords"]}, {role: "chorus", name: "Two thirds", bars: 12, tempo: 126}, {role: "bridge", name: "Half", bars: 12, tempo: 158}, {role: "verse", name: "Amen", bars: 6, tempo: [90, 70], with: ["bass", "chords", "texture", "lead"]}],
+  },
   dials: {
-    graces: 10, layers: 20, rubato: none, swells: none, accents: 10, touch: 58,
+    graces: none, melisma: 10, imitation: 30, pushes: none, lilt: 8, slows: 10, contrast: 20,
   },
-  drums: {reverb: 24},
-  bass: {reverb: 34},
-  chords: {
-    player: "BARITONE", level: -3, pan: -7, reverb: 43,
-    grows: {type: "HALL 16", low: 6, high: 18},
+  bass: {
+    sound: "Trombone, model",
+    line: [[0, 1, 10], [12, 1, 6], [18, 5, 4], [30, 1, 6], [36, 1, 4], [42, 1, 2]],
+    pan: -6, reverb: 44,
   },
-  lead: {pan: 23, reverb: 41, grows: none},
-  melody: {
-    style: "old polyphony", by: {riff: 2, song: 2}, notes: [2, 6], offbeat: 28, phrases: "abab",
+  chords: {level: 9, pan: 10, reverb: 44},
+  lead: {
+    sound: "Soprano quartet, sung", player: "TRIPLUM", sings: "CHORAL", level: 3, pan: -14,
+    reverb: 44,
   },
+  melody: {offbeat: 30},
+  texture: {
+    sound: "Brass section, model", plays: "held", player: "SLIDE TRPTS", level: -2,
+  },
+  counter: {
+    sound: "Alto trio, sung", plays: "running", player: "MOTETUS", level: -2,
+  },
+  voice: {sound: "Alto, sung", plays: "own", player: "CANTUS 2", level: 0},
+}
+
+let reading = {
+  defines: [
+    "The lowest voice repeats a row of lengths",
+    "It repeats a row of notes too, and the two do not fit",
+    "Quick upper voices with their own words",
+    "The same music again in shorter notes, and shorter still",
+    "A festive close with brass",
+  ],
+  tempo: [60, 104],
+  meter: ["6/8"],
+  scale: ["mixolydian", "major", "lydian"],
+  chords: "many",
+  has: ["trombone", "soprano", "alto", "tenor", "brass section", "singer"],
+  lacks: ["drum kit", "organ", "piano", "string"],
+  rhythm: "The tenor has a pattern of four bars with rests in it, called talea. Each new section is taken faster.",
+  melody: "The two upper voices chase each other. Few listeners notice the plan below, and none have to.",
+  harmony: "Six notes in the tenor, called color, carry the chords: fifths and octaves with moving thirds between.",
+  instruments: "Two or three voices above, tenor and contratenor on slide brass or sung.",
+  form: "Two voices alone, the tenor twice, then at two thirds and half the length, an amen.",
+  production: "A cathedral on a feast day.",
+  who: "Philippe de Vitry and Guillaume de Machaut first, John Dunstaple and Guillaume Du Fay last",
+  where: "France, then England and Italy; this one is set in Florence",
+  when: "From the early 14th century to about 1440",
+  from: ["rhythmic modes of Notre-Dame", "motet"],
+  led_to: ["mass on a tenor", "much later, serial rhythm"],
+  hear: [
+    "Nuper rosarum flores, Guillaume Du Fay",
+    "De souspirant, Guillaume de Machaut",
+    "Veni Sancte Spiritus, John Dunstaple",
+  ],
+  articles: ["Isorhythm", "Nuper rosarum flores", "Talea"],
+  sure: "well",
+  own: ["Dunstaple's piece; what it led to; the six notes are ours"],
+  cannot: [
+    "In the faster sections every voice is faster, where only the tenor should be",
+    "Scholars disagree whether Du Fay's last motets are isorhythmic at all",
+  ],
 }

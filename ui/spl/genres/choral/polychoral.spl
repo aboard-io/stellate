@@ -1,23 +1,76 @@
-# POLYCHORAL: two choirs across a church, one answering the other in blocks of chords and both together at the
-# end.
+# POLYCHORAL: two choirs in two galleries of one great church. The high one sings, the low one with its
+# trombones throws the phrase back from the other side, sooner each time, until both are singing at once and the
+# whole building sounds.
 let genre = {
-  name: "POLYCHORAL", from: "FRANCO-FLEMI", year: 1570, place: "London", tempo: [84, 104],
-  scale: "mixolydian", tune_scale: "mixolydian",
-  harmony: {verse: [[1, 4, 5, 1], [1, 5, 4, 1]], chorus: [2, 5, 1, 1]},
-  form: {energy: "rise"},
+  name: "POLYCHORAL", from: "FRANCO-FLEMI", year: 1587, tempo: [76, 92], scale: "mixolydian",
+  tune_scale: "mixolydian",
+  harmony: {
+    verse: [[1, 4, 7, 5, 1, 4, 5, 1], [1, 5, 7, 4, 1, 4, 5, 1]],
+    chorus: [4, 1, 5, 1, 4, 1, 4, 1],
+    bridge: [{chord: 6, as: "major"}, 2, {chord: 7, as: "major"}, 4],
+  },
+  form: {
+    sections: [{role: "verse", name: "High choir", bars: 4, with: ["lead", "counter", "chords"]}, {role: "verse", name: "Low choir", bars: 4, with: ["voice", "texture", "bass"]}, {role: "chorus", name: "High", bars: 2, with: ["lead", "counter", "chords"]}, {role: "chorus", name: "Low", bars: 2, with: ["voice", "texture", "bass"]}, {role: "chorus", name: "High", bars: 2, with: ["lead", "counter", "chords"]}, {role: "chorus", name: "Low", bars: 2, with: ["voice", "texture", "bass"]}, {role: "chorus", name: "Both choirs", bars: 8}, {role: "verse", name: "High choir", bars: 4, with: ["lead", "counter", "chords"]}, {role: "verse", name: "Low choir", bars: 4, with: ["voice", "texture", "bass"]}, {role: "chorus", name: "All the church", bars: 8, tempo: [94, 78]}],
+  },
   practice: "response",
   dials: {
-    thirds: none, answers: 0, imitation: 15, slows: 15, swells: none, echoes: 35, contrast: 30,
-    touch: none, space: 70,
+    melisma: none, imitation: none, swells: 10, echoes: 45, contrast: 50, touch: 62,
   },
-  drums: {kit: "Hand drum kit, sampled", reverb: 22},
-  bass: {sound: "Pipe organ, model", reverb: 34},
-  chords: {plays: "chords", pan: -17, reverb: 39},
-  lead: {phrases: "hold", pan: 4},
+  bass: {player: "BASS, LEFT", level: 1, pan: -44, reverb: 62},
+  chords: {
+    sound: "Pipe organ, model", player: "ORGAN, RIGHT", plays: "chords", octave: 0, level: -10,
+    pan: 44, reverb: 56,
+  },
+  lead: {player: "HIGH, RIGHT", phrases: "pairs", pan: 40, reverb: 60},
   comping: {style: "inner voices"},
   melody: {
-    style: "hymn", by: {answer: 3, song: 1}, notes: [3, 7], offbeat: 14, rests: 30, leaps: 24,
+    style: "hymn", by: {song: 2, sequence: 2}, notes: [3, 6], offbeat: 10, leaps: 20,
+    chromatic: 0,
   },
-  counter: {sound: "Trombone, model", plays: "answers", level: -13},
-  style: {mix: "CHORAL"},
+  texture: {
+    sound: "Trombone, model", plays: "held", player: "TROMBONES", octave: -1, level: 0,
+  },
+  counter: {
+    sound: "Alto trio, sung", plays: "thirds", player: "ALTO, RIGHT", level: 0,
+  },
+  voice: {
+    sound: "Tenor duet, sung", plays: "unison", player: "LOW, LEFT", octave: -1, level: 3,
+  },
+  style: {mix: "CHORAL", glue: 0},
+}
+
+let reading = {
+  defines: [
+    "Two choirs, far apart in one building",
+    "One is high, the other low and mixed with trombones",
+    "They answer each other, in shorter and shorter phrases",
+    "Then both sing at once",
+    "The echo of the church is part of the music",
+  ],
+  tempo: [66, 104],
+  meter: ["4/4"],
+  scale: ["mixolydian", "major"],
+  chords: "many",
+  has: ["soprano", "alto", "tenor", "bass choir", "trombone", "pipe organ", "singer"],
+  lacks: ["drum kit", "piano", "string"],
+  rhythm: "Speech-like and together, so that the words carry across the space. The exchange quickens.",
+  melody: "Short, clear phrases made to be thrown and caught.",
+  harmony: "Broad, simple chords, since quick changes would blur in the echo. They move by fourths and fifths.",
+  instruments: "Two choirs or more, an organ for each, trombones and cornetts.",
+  form: "High choir, low choir, high, low, high, low, both; once more, and the whole church.",
+  production: "Two galleries, left and right, and seconds of echo.",
+  who: "Adrian Willaert, Andrea Gabrieli and his nephew Giovanni; Heinrich Schütz learnt it from Giovanni",
+  where: "The basilica of San Marco in Venice",
+  when: "From the 1540s; the Gabrielis' Concerti are from 1587",
+  from: ["psalms sung by two half choirs", "Franco-Flemish polyphony"],
+  led_to: ["concertato style", "sacred concerto", "concerto grosso"],
+  hear: [
+    "In ecclesiis, Giovanni Gabrieli",
+    "Sonata pian' e forte, Giovanni Gabrieli",
+    "Spem in alium, Thomas Tallis",
+  ],
+  articles: ["Venetian polychoral style", "Giovanni Gabrieli"],
+  sure: "well",
+  own: ["Why the chords are slow; Tallis as an English cousin"],
+  cannot: ["The high wind instrument of the time, the cornett, has no sound here"],
 }

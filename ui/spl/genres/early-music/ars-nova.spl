@@ -1,31 +1,90 @@
-# ARS NOVA: three voices in a quick triple time, the upper ones broken by syncopation, and a cadence where two
-# of them rise by a half step at once.
+# ARS NOVA: a love song by a canon of Reims. The top voice has the words and skips across the beat; two slower
+# voices hold hollow fifths beneath it, and now and then the tune is chopped in two and thrown from mouth to
+# mouth. Every line ends with both outer notes stepping outward.
 let genre = {
-  name: "ARS NOVA", from: "ORGANUM", year: 1360, place: "Reims", tempo: [108, 132],
-  meter: "3/4", key: "A#", tuning: none,
+  name: "ARS NOVA", from: "ORGANUM", year: 1360, place: "Reims", tempo: [84, 104], meter: "3/4",
+  key: "D",
   harmony: {
-    follow: "degree", verse: [[1, 6, 4, 5], [1, 7, 3, 5]], chorus: [[2, 5, 1, 1], [7, 1, 2, 1]],
-    bridge: [1, 5, 6, 4],
+    follow: "degree",
+    verse: [{chord: 1, as: "5"}, {chord: 5, as: "5"}, {chord: 4, as: "5"}, {chord: 5, as: "5"}, {chord: 3, as: "5"}, {chord: 4, as: "5"}, {chord: 2, as: "5"}, {chord: 1, as: "5"}],
+    chorus: [{chord: 4, as: "5"}, {chord: 3, as: "5"}, {chord: 5, as: "5"}, {chord: 4, as: "5"}, {chord: 3, as: "5"}, {chord: 2, as: "5"}, {chord: 1, as: "5"}, {chord: 1, as: "5"}],
+    bridge: [{chord: 5, as: "5"}, {chord: 4, as: "5"}, {chord: 3, as: "5"}, {chord: 2, as: "5"}],
+    settle: false, lean: false,
+  },
+  form: {
+    plan: "song",
+    sections: [{role: "verse", name: "Line, open", bars: 8, with: ["lead", "bass", "chords"]}, {role: "verse", name: "Line, closed", bars: 8, with: ["lead", "bass", "chords"]}, {role: "chorus", name: "Second part", bars: 8, with: ["lead", "bass", "chords", "voice"]}, {role: "bridge", name: "Hocket", bars: 8, with: ["voice", "counter", "bass"]}, {role: "chorus", name: "Refrain", bars: 8, tempo: [98, 82]}],
+    key_change: -1,
   },
   practice: none,
   dials: {
-    graces: 15, melisma: none, imitation: 10, drone: none, lilt: none, rubato: 10, pauses: none,
-    slows: 15, swells: 10, accents: 15, touch: 48,
+    graces: 8, melisma: 14, drone: none, pushes: 25, lilt: 10, rubato: none, pauses: none,
+    slows: 15, touch: 60,
+  },
+  drums: {cycle: true, kit: "Standard kit, sampled"},
+  bass: {
+    sound: "Bass choir, sung", player: "TENOR",
+    line: [[0, 1, 12], [12, 1, 8], [20, 5, 4], [24, 1, 12], [36, 1, 12]],
+    octave: 1, level: 0, reverb: 34,
   },
   drums: {kit: "World kit, sampled", reverb: 19},
   chant: {kind: none, plan: none},
   bass: {sound: "Bass choir, sung", player: "BASS SINGERS", reverb: 32},
   chords: {
-    sound: "Soprano quartet, sung", player: "RECORDER", level: -4, pan: -24, reverb: 39,
+    sound: "Tenor duet, sung", player: "CONTRATENOR", octave: -1, level: 8, pan: -12,
+    reverb: 34,
   },
   lead: {
-    sound: "Soprano quartet, sung", phrases: "hold", in_thirds: false, sings: "CHORAL", pan: 3,
-    chorus: 0, reverb: 40, grows: {type: "TANK", low: 6, high: 16},
+    sound: "Alto, sung", player: "CANTUS", phrases: "long", in_thirds: false, sings: "ART SONG",
+    level: 4, pan: 6, chorus: 0, reverb: 34, moves: none,
   },
-  bassline: {style: "low voices"},
   comping: {style: "counterpoint"},
-  melody: {
-    style: "old polyphony", notes: [3, 6], offbeat: 34, figures: [[-1, -1, 1], [1, 1, -1]],
+  melody: {style: "old polyphony", notes: [3, 7], offbeat: 45, chromatic: 0},
+  counter: {
+    sound: "Alto, sung",
+    line: [[2, 8, 2], [6, 7, 2], [10, 5, 2], [14, 5, 2], [18, 6, 2], [22, 5, 2], [26, 7, 2], [30, 6, 2], [34, 5, 2], [36, 5, 6]],
+    player: "TRIPLUM", level: 0,
   },
-  style: {sound: "choral", mix: "EARLY MUSIC", glue: 3},
+  voice: {
+    sound: "Violin, model",
+    line: [[0, 5, 2], [4, 6, 2], [8, 5, 2], [12, 3, 2], [16, 4, 2], [20, 3, 2], [24, 5, 2], [28, 4, 2], [32, 3, 2], [36, 1, 6]],
+    player: "VIELLE", level: 0,
+  },
+  style: {sound: "choral", mix: "EARLY MUSIC", glue: 1},
+}
+
+let reading = {
+  defines: [
+    "A song for one voice over two slower ones",
+    "Notes that skip across the beat",
+    "Open fifths and octaves to rest on",
+    "Hocket: one tune cut up between two voices",
+    "Lines with an open and a closed ending",
+  ],
+  tempo: [72, 126],
+  meter: ["3/4"],
+  scale: ["dorian", "lydian"],
+  chords: "many",
+  has: ["alto", "tenor", "violin", "singer"],
+  lacks: ["drum kit", "organ", "piano", "harpsichord"],
+  rhythm: "New notation made new rhythms possible: long and short notes in any order, syncopation over a steady three.",
+  melody: "The top voice winds along on one syllable and stops short. The lower ones have long notes.",
+  harmony: "Fifths and octaves are rest, thirds are movement. Close to a cadence both outer voices step outward.",
+  instruments: "Voices, or voices with a fiddle; which of them was sung and which played is still argued over.",
+  form: "A ballade: the first music twice, a second part, a refrain. A hocket is put in here to show one.",
+  production: "A chamber or a chapel, three people.",
+  who: "Guillaume de Machaut and Philippe de Vitry in France; Francesco Landini in Italy",
+  where: "Reims and Paris",
+  when: "From the 1310s to 1377",
+  from: ["Notre-Dame organum", "the motet of the 13th century", "trouvère song"],
+  led_to: ["ars subtilior", "the Burgundian chanson"],
+  hear: [
+    "Messe de Nostre Dame, Guillaume de Machaut",
+    "Ma fin est mon commencement, Guillaume de Machaut",
+    "Hoquetus David, Guillaume de Machaut",
+  ],
+  articles: ["Ars nova", "Guillaume de Machaut", "Hocket"],
+  sure: "well",
+  own: ["Landini; the cadence; tempo"],
+  cannot: ["The cadence with two raised notes at once is not in the scale"],
 }

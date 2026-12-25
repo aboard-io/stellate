@@ -1,23 +1,91 @@
-# SYMPH POEM
+# SYMPH POEM: a symphonic poem. One idea of a few notes tells a story: it asks a question at the start, becomes
+# a love song in the horn and harp, a storm, and in the end a hymn for the whole brass.
 let genre = {
-  name: "SYMPH POEM", from: "SYMPHONY", year: 1854, place: "Weimar", tempo: 110,
+  name: "SYMPH POEM", from: "SYMPHONY", year: 1854, place: "Weimar", tempo: [92, 112], key: "C",
+  scale: "major", tune_scale: "major",
   harmony: {
-    verse: [[1, 1, 3, 3, 6, 4, 5, 1], [1, 6, 6, 3, 1, 4, 5, 1]],
-    chorus: [[1, 1, 3, 3, 6, 4, 5, 1], [1, {chord: 3, as: "major"}, 6, 4, 1, 5, 1, 1]],
+    verse: [[1, 1, 3, 3, 6, 4, 5, 1], [1, 6, {chord: 3, as: "major"}, 6, 4, 2, 5, 1]],
+    chorus: [[1, 5, 6, 3, 4, 1, 5, 1], [1, {chord: 3, as: "major"}, 6, 4, 1, 5, 1, 1]],
+    bridge: [{chord: 1, as: "dim"}, {chord: 1, as: "dim"}, {chord: 3, as: "dim"}, {chord: 3, as: "dim"}, 6, 2, {chord: 5, as: "7"}, {chord: 5, as: "7"}],
+    settle: false, lean: true,
+  },
+  form: {
+    even: false,
+    sections: [{role: "verse", name: "The question", bars: 4, with: ["bass", "lead"], tempo: 66}, {role: "verse", name: "Awakening", bars: 8, with: ["bass", "chords", "lead", "voice"], tempo: [80, 92]}, {role: "chorus", name: "Love", bars: 8, with: ["bass", "chords", "lead", "counter", "rhythm"], tempo: 84}, {role: "bridge", name: "Storm", bars: 16, tempo: [112, 132], with: ["bass", "chords", "lead", "percussion", "texture", "voice"]}, {role: "verse", name: "Calm", bars: 8, tempo: 76, with: ["chords", "lead", "rhythm", "voice"]}, {role: "chorus", name: "Triumph", bars: 12, tempo: [104, 88]}],
   },
   dials: {
-    trills: 15, runs: 20, tremolo: 25, imitation: none, rubato: 35, hurries: 10, slows: none,
-    swells: 45, accents: none, contrast: 45,
+    trills: none, runs: 10, varies: 45, imitation: none, rubato: 30, hurries: 10, slows: none,
+    swells: 50, accents: none, contrast: 60,
   },
-  drums: {reverb: 18},
-  chords: {pan: -26, reverb: 34, grows: none},
-  lead: {pan: 10, reverb: 45, grows: {type: "TANK", low: 6, high: 16}},
+  drums: {
+    tom: [],
+    plays: false, cycle: false, level: 0, reverb: 18,
+  },
+  beat: {style: "march"},
+  bass: {level: 2, reverb: 34},
+  chords: {
+    sound: "Tremolo strings, sampled", plays: "chords", level: -2, pan: -14, reverb: 40,
+  },
+  lead: {
+    sound: "French horn, model", player: "HORN", phrases: "long", level: -1, pan: 10,
+    reverb: 42, moves: none,
+  },
   bassline: {style: "romantic"},
-  comping: {style: "romantic chords"},
+  comping: {style: "slow pads"},
   melody: {
-    style: "romantic", by: {song: 2, sequence: 2, unfold: 1},
-    shape: {leap: 2, rises: 2, wave: 1}, chromatic: 30, phrases: "abcd",
+    style: "romantic", by: {riff: 3, sequence: 3, unfold: 1}, notes: [3, 7], leaps: 40,
+    chromatic: 10, phrases: {aaba: 2, abac: 2}, chorus: "same",
   },
-  counter: {sound: "French horn, model", plays: "counter", level: -14},
-  voice: {sound: "Flute, model", plays: "answers", level: -13},
+  percussion: {
+    sound: "Orchestral kit, sampled",
+    steps: {tom: [{at: 0, hard: true}, 2, 4, 6, 8, 16, {at: 32, hard: true}, 34, 36, 38, 40, 48], open_hat: [0]},
+    bars: 4, player: "TIMPANI", level: 12,
+  },
+  rhythm: {sound: "Harp, model", plays: "arpeggio", player: "HARP", level: -7},
+  texture: {
+    sound: "Brass section, model", plays: "held", player: "BRASS", level: -3,
+  },
+  counter: {
+    sound: "Cello, model", plays: "counter", player: "CELLOS", octave: -1, level: 6,
+  },
+  voice: {
+    sound: "Clarinet, model", plays: "answers", player: "CLARINET", level: 4,
+  },
+  style: {glue: 3},
+}
+
+let reading = {
+  defines: [
+    "It tells a story or paints a scene without words",
+    "One motif is transformed from mood to mood",
+    "One movement that passes through several tempos",
+    "Harp, horn solos and brass as characters",
+    "It ends as a hymn",
+  ],
+  tempo: [84, 120],
+  meter: ["4/4"],
+  scale: ["major", "minor", "harmonic minor"],
+  chords: "many",
+  has: ["french horn", "harp", "brass section", "timpani", "string"],
+  lacks: ["drum kit", "singer"],
+  rhythm: "It changes with the story: free at the start, driving in the storm, broad and even at the end.",
+  melody: "A motif of a few notes, first as a question. The same notes come back slow and warm, then hard and quick, then large.",
+  harmony: "Third relations and diminished chords colour a plain key. The storm hangs on chords that belong to no key.",
+  instruments: "The full romantic orchestra: harp, four horns, trombones, cymbals and kettledrums, strings that tremble.",
+  form: "No fixed plan. Here a question, an awakening, love, a storm, calm and triumph follow one another without a stop.",
+  production: "A large hall. Solo players step forward from a veil of strings.",
+  who: "Franz Liszt, who gave it its name; Smetana, Saint-Saëns, César Franck and Richard Strauss",
+  where: "Weimar, then Prague, Paris and Russia",
+  when: "From about 1850 into the 1920s",
+  from: ["concert overture", "programme symphony"],
+  led_to: ["tone poems of Strauss and Sibelius", "film scores"],
+  hear: [
+    "Les préludes, Franz Liszt",
+    "Danse macabre, Camille Saint-Saëns",
+    "Don Juan, Richard Strauss",
+  ],
+  articles: ["Symphonic poem", "Thematic transformation"],
+  sure: "well",
+  own: ["The order of moods in this one is ours"],
+  cannot: ["The motif keeps its notes but cannot be stretched to double length"],
 }
