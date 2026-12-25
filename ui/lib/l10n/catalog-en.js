@@ -1479,6 +1479,7 @@ app-hear-it = Hear it
 app-in-this-song = In this song
 app-key = Key
 app-key-and-scale = Key and scale
+app-let-go = Let go to leave
 app-library = Library
 app-library-tip = Sounds, songs, studios, lessons: everything there is (/)
 app-load-error = The page did not load: { $error }

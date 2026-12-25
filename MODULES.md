@@ -1,6 +1,6 @@
 # Stellate 88 Modules & Libraries (`MODULES.md`)
 
-Stellate 88 is licensed **GPL-3.0-or-later** (downstream of JUCE). Every reusable subsystem is organized into three layers:
+Stellate 88 is licensed **MIT** (what it borrows keeps its own licence: docs/TARGETS.md). Every reusable subsystem is organized into three layers:
 
 1. **Standalone zero-build JS libraries** under [`ui/lib/`](ui/lib/index.html) (also exported from `package.json`).
 2. **Internal headless OS packages** under [`ui/os/`](ui/os/README.md) (checked by `tools/os_packages.mjs`).

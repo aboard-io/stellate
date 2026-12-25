@@ -1,4 +1,4 @@
-// Stellate 88 — Plain & Semantic Controls TypeScript Contract (GPL-3.0-or-later)
+// Stellate 88 — Plain & Semantic Controls TypeScript Contract (MIT)
 export interface ValueControlOptions {
   id?: string;
   label: string;

@@ -1,5 +1,5 @@
 // @ts-check
-// Stellate 88 — Surface Hierarchical Strip & Treemap Layout (GPL-3.0-or-later)
+// Stellate 88 — Surface Hierarchical Strip & Treemap Layout (MIT)
 // Pure geometry packer extracted from ui/surface-folders.js:
 //   - packStrips(nodes, x, y, w, h, aspectRatio, weightOf?)
 //   - grid(count, w, h, aspectRatio)

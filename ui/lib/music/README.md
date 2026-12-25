@@ -1,6 +1,6 @@
 # `@stellate88/music` (`ui/lib/music/`)
 
-Standalone music theory, counterpoint, 4-voice harmony, bassline/drum rule checkers, Euclidean/rank rhythms, ABC notation, and cellular automata — zero DOM, zero audio engine required. **License:** GPL-3.0-or-later.
+Standalone music theory, counterpoint, 4-voice harmony, bassline/drum rule checkers, Euclidean/rank rhythms, ABC notation, and cellular automata — zero DOM, zero audio engine required. **License:** MIT.
 
 ## Quick start (Node 24 or Browser)
 

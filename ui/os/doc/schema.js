@@ -406,7 +406,7 @@ function build(M) {
     // hill: the mountain it goes over instead (ui/os/core/tape-ground.js). air: loudspeakers and microphones round it; z, over and
     // faces are what the commands found out from where they stand. walk: rabbits, what they were told, and the walks that comes to
     // (rows of seconds, x, y and the way they face: ui/os/core/tape-walk.js)
-    tapeTable: obj({ hill: obj({ x: num(-40000, 40000, 0), y: num(-40000, 40000, -6000), h: num(200, 25000, 3000), w: num(100, 80000, 5500), seed: int(0, 999, 1) }, { req: ['x', 'y', 'h', 'w'] }),
+    tapeTable: obj({ hill: obj({ x: num(-40000, 40000, 0), y: num(-40000, 40000, -6000), h: num(40, 25000, 3000), w: num(100, 80000, 5500), seed: int(0, 999, 1) }, { req: ['x', 'y', 'h', 'w'] }),
       air: obj({ amp: num(0, 100, 0), hear: num(0, 100, 0), echo: num(0, 100, 50),
         speakers: arr(obj({ x: num(-40000, 40000, 0), y: num(-40000, 40000, 0), z: num(-40000, 40000, 0), turn: num(0, 360, 0), level: num(0, 100, 50), over: arr(num(0, 100000, 0), 0, 2), cart: bit(0) }), 0, 4),
         mics: arr(obj({ x: num(-40000, 40000, 0), y: num(-40000, 40000, 0), z: num(-40000, 40000, 0), turn: num(0, 360, 0), level: num(0, 100, 50), cart: bit(0) }), 0, 2),
@@ -414,6 +414,8 @@ function build(M) {
       walk: obj({ rabbits: arr(obj({ x: num(-40000, 40000, 0), y: num(-40000, 40000, 0), turn: num(0, 360, 90) }), 0, 8),
         orders: arr(obj({ who: str(3, 'r0'), kind: oneOf(['GO', 'ROUND', 'WANDER'], 'GO'), at: num(-1, 159984, -1), beat: num(0.005, 2, 0.125), n: int(0, 0x7FFFFFFF, 0), by: str(3, ''), places: arr(num(-40000, 40000, 0), 0, 16),
           legs: arr(obj({ who: str(3, 'r0'), lead: num(0, 1e6, 0), loop: num(0, 1e6, 0), rows: arr(num(-1e7, 1e7, 0), 4, 1200), heads: arr(num(-1, 1, 0), 0, 1200) }), 0, 2) }), 0, 64) }),
+      night: obj({ on: bit(1), stay: bit(0), seed: int(0, 65535, 7),
+        tricks: obj({ NEARER: bit(1), AWAY: bit(1), STEPS: bit(1), AFTERYOU: bit(1), WINDING: bit(1), POLISH: bit(1), MOTH: bit(1), BASKET: bit(1) }) }),
        name: str(24, ''), on: bit(1), run: bit(1), always: bit(1), hold: bit(0), back: bit(0), lock: oneOf(['BARS', 'FREE'], 'BARS'), bars: num(0.25, 8192, 4), secs: num(0.1, 3600, 16), cm: num(1, 288000, 305), speed: num(2, 80, 19.05), cut: num(0.005, 2, 0.03),
       level: num(0, 100, 85), keep: num(0, 100, 100), feed: num(0, 100, 0), hiss: num(0, 100, 20), from: int(-2, 15, -1), arm: int(-1, 9999, -1), seed: int(0, 65535, 88), sends: arr(num(0, 100, 0), 3, 3),
       // (after, gap: kept so many sixteenths of tape after a head, h0.., or a thing, t0..: ui/os/core/tape-time.js. grid: what lengths snap to)

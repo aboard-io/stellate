@@ -1,7 +1,8 @@
-# The Tape Mountain
+# The Tape Mountain commands
 
-A Studio lab beside the Tape Table (`#/open/lab/tape-mountain`). Rabbits carry a loop of tape over a mountain and back.
-Loudspeakers play what the heads hear, microphones hear them, and it goes on the tape again.
+The room at `lab:tape-mountain` is now [A very long goodnight](GOODNIGHT.md).
+See [the manual](../ui/docs/studios.md#a-very-long-goodnight) to play it.
+The older mountain layouts are still available to scripts through `tapeHill.use`.
 
 It is the Tape Table's tape: `song.tapeTable`, one a song, with every `tapeTable.*` command. Two things are added to it.
 
@@ -21,14 +22,8 @@ The faces of the mountain give echoes. The microphones go to the record heads, a
 loudspeakers: that second path is the one that howls, at a note the distance sets. A limiter and a soft clip hold it, the lows
 and any DC are cut, and a place that jumps is faded over. Nothing is allocated while it plays.
 
-## The picture (`ui/tape-hill.js`)
-
-One camera in true perspective, in WebGL 2. The ground is worked out in the shader from the same formula as the commands.
-Ink is drawn where the distance breaks. The rabbits (`ui/tape-rabbits.js`) are cards printed once from `ui/tape-ink.js`. The
-tape is never thinner than a pen's line, so it can be followed to the top.
-
 ## Tests
 
     node tools/test.mjs "/^tape mountain/"
-    node tests/browser/run.mjs tape-mountain
+    node tests/browser/run.mjs goodnight
     tests/s88tapeair.cpp    # in ctest

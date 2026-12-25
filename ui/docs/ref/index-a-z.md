@@ -85,6 +85,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A tree in four seasons](../tree.md)
 - [A tune in five steps](../tunings.md#a-tune-in-five-steps), Tunings and scales
 - [A value in place of none](../spl-expressions.md#a-value-in-place-of-none), Expressions
+- [A very long goodnight](../studios.md#a-very-long-goodnight), Studios and rooms
 - [A voice with a band](../voices.md#a-voice-with-a-band), Voices and lyrics
 - [A walk in a scale](../generative.md#a-walk-in-a-scale), Generative music
 - [A walk through it](../cubes.md#a-walk-through-it), Cubes

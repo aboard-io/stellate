@@ -1,0 +1,7 @@
+station,region,temp_c,humidity,status,recorded
+north-pier,coast,14.2,78,ok,2026-04-01
+south-pier,coast,15.0,74,ok,2026-04-02
+hill-top,inland,9.8,62,warn,2026-04-02
+valley-west,inland,12.4,68,ok,2026-04-03
+east-buoy,coast,13.6,81,ok,2026-04-04
+ridge-north,inland,8.5,,offline,2026-04-05

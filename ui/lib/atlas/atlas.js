@@ -1,0 +1,192 @@
+// @ts-check
+// THE MAP ON A PAGE: a canvas, a clock and hands. Everything that is decided is in model.js, and everything a hand does is one of commands.js; this turns a page's
+// events into those, draws what the model gives, and puts a locked thing's elements over the canvas, at a scale of 1 and on whole pixels. MIT
+//   const map = S88Atlas.create(el, { source, traits: s => ({ width, height, scroll, zoom }), mount: (node, box) => ({ close() }) })
+(function (root) {
+'use strict';
+const R = /** @type {any} */ (root), A = R.S88AtlasMath, REST = 180, C = R.S88AtlasCommands;
+/** @typedef {import('./index').View} View */
+/** @param {HTMLElement} el @param {{ source: any, traits?: (n: any, text?: boolean) => import('./index').LockTraits | null, mount?: (n: any, box: HTMLElement, map: any) => { close?: () => void, scale?: () => boolean } | void, words?: Record<string, string>, code?: Record<string, string>, top?: number, foot?: () => number, address?: boolean, plain?: boolean, layer?: string,
+ *   moved?: (m: any) => void, ground?: string, icon?: (like: string, ink: string) => string, likes?: any[], commands?: any[], only?: (source: any, found: any) => any, told?: (words: string) => void, over?: (shown: any[], size: { w: number, h: number }, map: any, list: any[]) => any[] }} o
+ * icon: the picture of a kind of thing. told: hears what is said. over: more to draw, over the map (marks.js) */
+function create(el, o) {
+  const words = Object.assign({ close: 'Close', letGo: 'Let go to leave', map: 'Map' }, o.words), top = o.top || 0, still = matchMedia('(prefers-reduced-motion: reduce)');
+  const cv = document.createElement('canvas'), box = document.createElement('div'), say = document.createElement('div'), hint = document.createElement('div');
+  el.classList.add('atlas'); cv.className = 'atlas-cv'; cv.setAttribute('aria-hidden', 'true'); box.className = 'atlas-lock'; box.hidden = true; say.className = 'atlas-say'; say.setAttribute('role', 'status'); hint.className = 'atlas-hint'; hint.hidden = true; el.tabIndex = 0; el.setAttribute('role', 'application'); el.setAttribute('aria-label', words.map); el.append(cv, box, hint, say);
+  const draw = R.S88AtlasGL.create(cv, { woke: () => wake(), plain: o.plain }), stats = { frames: 0, work: /** @type {number[]} */ ([]), holes: 0, ops: 0 };
+  let asked = false, shut = false, begun = false, due = false, start = /** @type {any} */ (null); /** what is mounted in the lock @type {any} */ let mounted = null;
+  const wake = () => { if (!asked && !shut) { asked = true; requestAnimationFrame(frame); } }, size = () => ({ w: Math.max(1, el.clientWidth), h: Math.max(1, el.clientHeight) });
+  const m = R.S88AtlasModel.create({ source: o.source, measure: draw.measure, traits: o.traits, top, foot: o.foot, code: o.code, ground: o.ground, icon: o.icon, likes: o.likes, commands: o.commands, only: o.only, still: () => still.matches, woke: () => wake(), moved: () => { due = true; wake(); if (o.moved) o.moved(api); }, say: (/** @type {string} */ t) => { say.textContent = t; if (o.told) o.told(t); },
+    lock: { begin(/** @type {any} */ L) { unmount(); box.replaceChildren(); el.classList.remove('locked'); el.classList.add('locking'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', L.n.name); put(L.a); }, move: put, arrive, swap(/** @type {any} */ L) { unmount(); box.setAttribute('aria-label', L.n.name); arrive(L); }, leave() { unmount(); box.replaceChildren(); box.style.transition = ''; hint.hidden = true; el.classList.remove('locked'); el.classList.add('locking'); el.focus({ preventScroll: true }); }, land() { unmount(); box.hidden = true; box.replaceChildren(); hint.hidden = true; el.classList.remove('locking', 'locked'); }, pull, edge: () => !(mounted && mounted.scale) || mounted.scale() } });
+  const run = (/** @type {string} */ id, /** @type {any} */ a) => m.run(id, a, performance.now());
+
+  // ---- the box of a locked thing. While it goes in or out only its edge is moved, over the map's own drawing, and what is in it is not seen until it is still
+  /** @param {any} r */ function put(r) { box.hidden = false; box.style.clipPath = ''; box.style.transition = ''; box.style.transform = `translate(${r.x}px, ${r.y}px)`; box.style.width = r.w + 'px'; box.style.height = r.h + 'px'; }
+  function unmount() { const q = mounted; mounted = null; if (q && q.close) q.close(); }
+  function arrive(/** @type {any} */ L) { const b = m.box(); put({ x: 0, y: b.y, w: Math.round(b.w), h: Math.round(b.h) }); const x = document.createElement('button'), inn = document.createElement('div'), body = document.createElement('div'); x.type = 'button'; x.className = 'atlas-x'; x.textContent = words.close; x.onclick = () => run('lock.close'); inn.className = 'atlas-in'; body.className = 'atlas-body'; inn.append(x, body); box.replaceChildren(inn); mounted = (o.mount && o.mount(L.n, body, api)) || {}; el.classList.remove('locking'); el.classList.add('locked'); if (!inn.contains(document.activeElement)) x.focus({ preventScroll: true }); }
+  function pull(/** @type {number} */ k, /** @type {boolean} */ goes) { const b = m.box(); hint.hidden = !goes; hint.textContent = words.letGo; box.style.transition = k === 1 && !still.matches ? 'transform 160ms ease-out' : ''; box.style.transformOrigin = '50% 50%'; box.style.transform = `translate(${b.x}px, ${b.y}px)` + (k === 1 ? '' : ` scale(${k})`); }
+
+  // ---- a frame
+  function frame(/** @type {number} */ now) {
+    asked = false; if (shut) return; const t0 = performance.now(), s = size(), f = m.tick(Math.max(now, m.now), s); if (f.list) { const l = o.over ? f.list.concat(o.over(m.scene.shown, s, api, f.list)) : f.list; draw.draw(l, s.w, s.h, m.set.ground === 'paper' ? o.ground : m.set.ground === 'white' ? '#ffffff' : '#000000'); stats.ops = l.length; }
+    stats.holes += m.holes; m.holes = 0; ++stats.frames; stats.work.push(performance.now() - t0); if (stats.work.length > 4000) stats.work.shift();
+    if (m.ready && !begun) { begun = true; if (o.layer) run('see.layer', { name: o.layer }); if (start) goTo(start, true); el.dispatchEvent(new CustomEvent('atlas-ready')); wake(); }
+    if (f.more) wake(); else if (due) { due = false; address(); } // (written when it rests: before that, what is under the eye has not been drawn)
+  }
+
+  // ---- the hands
+  /** @type {Map<number, { x: number, y: number }>} */ const fingers = new Map(); /** @type {any} */ let two = null, one = null, wheelT = 0, wheelF = 1, edge = /** @type {boolean | null} */ (null); /** @type {Array<[number, number, number]>} */ let trail = [];
+  const at = (/** @type {any} */ e) => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  /** the gesture so far, for the lock to judge. Whether the thing's own zoom is at its edge is asked once, as it begins */
+  const zoomed = (/** @type {number} */ factor, /** @type {boolean} */ ended) => { if (m.isLocked() && edge == null) edge = m.edge; const e = edge == null ? true : edge; if (ended) edge = null; run('lock.gesture', { factor: A.clamp(factor, 1e-6, 1e6), ended, edge: e }); };
+  const down = (/** @type {PointerEvent} */ e) => {
+    stay = false;
+    const inn = m.isLocked();
+    if (inn && e.pointerType !== 'touch' || /** @type {HTMLElement} */ (e.target).closest('.atlas-x')) return;
+    const p = at(e);
+    fingers.set(e.pointerId, p);
+    if (fingers.size === 2) {
+      const [a, b] = [...fingers.values()];
+      if (!inn) m.stop();
+      two = { a, b, prevA: a, prevB: b, z: m.view.z, f: 1 };
+      one = null;
+    } else if (fingers.size === 1 && !inn) {
+      const going = !!m.way || m.sliding;
+      if (!m.going()) m.stop();
+      one = { p, v: m.view, far: false, going };
+      trail = [[performance.now(), p.x, p.y]];
+    }
+  };
+  const move = (/** @type {PointerEvent} */ e) => { if (!fingers.has(e.pointerId)) return; const p = at(e); fingers.set(e.pointerId, p);
+    if (two && fingers.size >= 2) {
+      const [a, b] = [...fingers.values()];
+      const point = (/** @type {any} */ p) => [p.x, p.y];
+      const distance = (/** @type {any} */ a, /** @type {any} */ b) =>
+        Math.max(24, Math.hypot(b.x - a.x, b.y - a.y));
+      two.f = distance(a, b) / distance(two.a, two.b);
+      if (!m.isLocked() && !m.going()) {
+        // A chunk can arrive between samples. Keep the scale relative to
+        // the start, but carry the point from the most recent midpoint.
+        const z = A.clamp(two.z * two.f, m.floor, 1e13);
+        run('eye.look', A.pinch(m.view, point(two.prevA), point(two.prevB),
+          point(a), point(b), z, z));
+      }
+      two.prevA = a;
+      two.prevB = b;
+      zoomed(two.f, false);
+      e.preventDefault();
+      return;
+    }
+    if (one && !m.going()) { const dx = p.x - one.p.x, dy = p.y - one.p.y; if (!one.far && Math.hypot(dx, dy) < 6) return; if (!one.far) { one.far = true; try { el.setPointerCapture(e.pointerId); } catch { /* it has gone */ } el.classList.add('moving'); } run('eye.look', { z: one.v.z, x: one.v.x - dx / one.v.z, y: one.v.y - dy / one.v.z }); trail.push([performance.now(), p.x, p.y]); if (trail.length > 12) trail.shift(); } };
+  const up = (/** @type {PointerEvent} */ e) => { if (!fingers.delete(e.pointerId)) return; if (two) { if (fingers.size < 2) { const f = two.f; two = null; zoomed(f, true); const l = [...fingers.values()][0]; if (l && !m.isLocked()) { one = { p: l, v: m.view, far: true }; trail = []; } else address(); } return; } if (!one) return; const o1 = one; one = null; el.classList.remove('moving');
+    if (o1.far) { const now = performance.now(), t = trail.filter(q => now - q[0] < 90); if (t.length > 1 && now - t[t.length - 1][0] < 50) { const a = t[0], b = t[t.length - 1], s = Math.max(1, b[0] - a[0]) / 1000; run('eye.throw', { vx: A.clamp((b[1] - a[1]) / s, -5e4, 5e4), vy: A.clamp((b[2] - a[2]) / s, -5e4, 5e4) }); } else address(); return; } if (o1.going) address(); /* (the tap that stops it does no more than that) */ else if (stay) stay = false; else run('choose.at', o1.p); };
+  /** this press was for something over the map, and not for the map */ let stay = false;
+  /** the browser has taken the gesture: nothing is done with it, and what was pulled goes back */
+  const cancel = (/** @type {PointerEvent} */ e) => {
+    if (!fingers.has(e.pointerId)) return;
+    const pulled = !!two;
+    fingers.clear(); two = null; one = null; trail = [];
+    el.classList.remove('moving');
+    if (pulled) zoomed(1, true);
+    address();
+  };
+  /** Command and scroll, outwards, leaves what is open. The rest of that same scroll does nothing on the map */ let out = 0, spent = 0;
+  const wheel = (/** @type {WheelEvent} */ e) => { const inn = m.isLocked(); if (e.defaultPrevented || inn && !e.ctrlKey && !e.metaKey) return; /* (what is open may take any scroll for itself: preventDefault) */ e.preventDefault(); if (spent) { clearTimeout(spent); spent = +setTimeout(() => { spent = 0; }, REST); return; } if (m.going()) return;
+    if (inn && e.metaKey && !e.ctrlKey) { if (m.L && !m.edge) return; out = e.deltaY > 0 ? out + e.deltaY * (e.deltaMode === 1 ? 16 : 1) : 0; clearTimeout(wheelT); wheelT = +setTimeout(() => { out = 0; }, REST); if (out > 24) { out = 0; spent = +setTimeout(() => { spent = 0; }, REST); run('lock.close'); } return; }
+     const p = at(e), k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? el.clientHeight : 1, mouse = !e.ctrlKey && classify.isMouseWheel(e);
+    if (!e.ctrlKey && !mouse && !e.metaKey) { run('eye.pan', { dx: e.deltaX * k, dy: e.deltaY * k }); clearTimeout(wheelT); wheelT = +setTimeout(address, REST); return; }
+    const f = mouse && !e.ctrlKey ? A.notch(-Math.sign(e.deltaY)) : A.wheelFactor(e.deltaY * k); wheelF *= f; clearTimeout(wheelT); wheelT = +setTimeout(() => { const g = wheelF; wheelF = 1; zoomed(g, true); address(); }, REST);
+    if (!inn) { if (mouse) run('eye.notch', { n: -Math.sign(e.deltaY), ...p }); else run('eye.zoom', { factor: f, ...p }); } zoomed(wheelF, false); };
+  const classify = R.S88SurfaceCore ? R.S88SurfaceCore.createWheelClassifier() : { isMouseWheel: (/** @type {WheelEvent} */ e) => e.deltaMode === 1 || Math.abs(e.deltaY) >= 100 && e.deltaX === 0 };
+  /** a key does the command that says it is its key. In a locked thing only Escape is the map's */
+  const key = (/** @type {KeyboardEvent} */ e) => { if (e.defaultPrevented || /** @type {HTMLElement} */ (e.target).closest('input, textarea, select') && e.key !== 'Escape') return; if ((m.isLocked() || m.going()) && e.key !== 'Escape') return; if (e.target instanceof HTMLButtonElement && (e.key === 'Enter' || e.key === ' ')) return; const c = C.byKey(m.commands, C.keyOf(e)); if (!c || m.L && e.key !== 'Escape') return; e.preventDefault(); if (run(c.id) === false && m.why) say.textContent = m.why; };
+
+  // ---- the address: where, and whether it is locked. A lock is a step of its own, so that Back undoes it
+  let wrote = '', browser = false;
+  function setBrowser(/** @type {boolean} */ on) {
+    if (browser === on) return;
+    browser = on;
+    due = true;
+    wake();
+  }
+  function restoreView(/** @type {boolean} */ on) {
+    if (browser !== on) el.dispatchEvent(new CustomEvent('atlas-view', { detail: on }));
+  }
+  /** `#at/THING@x,y,wide` is a place over a thing, `#in/THING` is a thing that is open. After it, how the map is shown: `&by=kind&like=…&layer=…&scope=…&calm=…` */
+  const read = () => {
+    const q = /^#(at|in)\/([^@&]*)(?:@(-?[\d.e-]+),(-?[\d.e-]+),([\d.e-]+))?((?:&[a-z]+=[^&]*)*)$/.exec(location.hash);
+    if (!q) return null;
+    try {
+      const eye = q[3] ? [+q[3], +q[4], +q[5]] : null, how = new URLSearchParams(q[6].slice(1));
+      return { id: decodeURIComponent(q[2]), lock: q[1] === 'in', eye: eye && eye.every(Number.isFinite) && eye[2] > 0 ? eye : null, how };
+    } catch { return null; }
+  };
+  const shownAs = () => {
+    const t = m.set, l = [t.turn && 'by=' + t.turn, t.like && 'like=' + encodeURIComponent(t.like), t.layer && 'layer=' + encodeURIComponent(t.layer), t.scope && 'scope=' + encodeURIComponent(JSON.stringify(t.scope)), t.scope && t.calm !== 'lit' && 'calm=' + t.calm].filter(Boolean);
+    if (browser) l.push('view=browser');
+    return l.length ? '&' + l.join('&') : '';
+  };
+  /** goes where an address says, and shows the map as it says @param {any} a @param {boolean} now */
+  function goTo(a, now) {
+    const get = (/** @type {string} */ k) => a.how.get(k) || '';
+    if (get('by') !== m.set.turn && m.canTurn) run('see.turn', { turn: get('by') === 'kind' ? 'kind' : '' });
+    if (get('layer') !== m.set.layer) run('see.layer', { name: get('layer').slice(0, 40) });
+    if (get('like') !== m.set.like) run('see.like', { like: get('like').slice(0, 40) || m.set.like });
+    let scope = null;
+    try { scope = get('scope') ? JSON.parse(get('scope')) : null; } catch { /* it is not one */ }
+    if (scope && JSON.stringify(scope) !== JSON.stringify(m.set.scope)) { run('see.scope', { scope }); if (get('calm')) run('see.calm', { calm: get('calm') }); } else if (!scope && m.set.scope) run('see.all');
+    restoreView(get('view') === 'browser');
+    const id = a.id || m.space.source.root;
+    if (browser && !a.lock) run('eye.go', { id, now: true });
+    else if (a.eye && !a.lock)
+      run('eye.over', { id, x: a.eye[0], y: a.eye[1], wide: a.eye[2], now });
+    else if (id !== m.space.source.root) run('eye.go', { id, open: a.lock, now });
+    else if (!now) run('eye.home');
+  }
+  /** the open thing has a step of its own in the browser's history */ let pushed = false; /** that step is being taken back, by us */ let backing = false;
+  function address() {
+    if (!o.address || shut || !begun || backing || m.way || m.goal || m.going() || m.lock.state === 'pulling') return;
+    // The middle of a frame can belong to a small descendant of the chosen row.
+    const inn = m.lock.state === 'locked', at = inn || browser ? null : m.spot();
+    const how = shownAs();
+    const id = inn ? m.L.n.id : browser ? m.chosen || ''
+      : at && at.id !== m.space.source.root ? at.id : '';
+    const a = inn || at || how ? `#${inn ? 'in' : 'at'}/${encodeURIComponent(id)}${at ? '@' + at.eye.join() : ''}${how}` : ' ';
+    if (a === wrote) return;
+    // (closing takes back the step that opening made, so that Back never goes to the same place twice)
+    if (!inn && pushed) { pushed = false; backing = true; history.back(); return; }
+    const push = inn && !wrote.startsWith('#in');
+    wrote = a;
+    if (push) pushed = true;
+    history[push ? 'pushState' : 'replaceState'](null, '', a === ' ' ? location.pathname + location.search : a);
+  }
+  const popped = () => {
+    const a = read();
+    wrote = location.hash || ' ';
+    // A lock opened from Browser has its own history step. Escape and
+    // the Back button both return to the columns, even after a swap.
+    if (backing || m.lock.state === 'locked' && !a?.lock) {
+      restoreView(a?.how.get('view') === 'browser');
+      if (backing) { backing = false; address(); }
+      else { pushed = false; run('lock.close'); }
+      return;
+    }
+    pushed = !!a?.lock;
+    if (a) goTo(a, false);
+    else { restoreView(false); run('eye.home'); }
+  };
+  const sized = new ResizeObserver(() => { if (m.L && !m.L.going) { const b = m.box(), s = size(); box.style.width = Math.round(s.w) + 'px'; box.style.height = Math.round(s.h - b.y) + 'px'; } wake(); });
+  const noTouch = (/** @type {TouchEvent} */ e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, HANDS = /** @type {any[]} */ ([['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', cancel], ['wheel', wheel, { passive: false }], ['keydown', key], ['touchmove', noTouch, { passive: false }]]); for (const [t, f, q] of HANDS) el.addEventListener(t, f, q); sized.observe(el); if (o.address) { start = read(); addEventListener('popstate', popped); }
+
+  const settle = async () => { for (let i = 0; i < 900 && (asked || m.moving); ++i) await new Promise(r => requestAnimationFrame(r)); };
+  const api = { model: m, setBrowser, wake, run, stats, draw,
+    lock: m.lock, commands: m.commands, el,
+    /** goes to a thing, and is there when this is @param {string} id @param {{ now?: boolean, lock?: boolean, share?: number, ms?: number }} [q] */ async go(id, q = {}) { if (run('eye.go', { id, now: q.now || q.ms === 0, open: q.lock, share: q.share }) === false) return false; for (let i = 0; i < 900 && m.moving; ++i) await new Promise(r => requestAnimationFrame(r)); return !!m.scene.of(id) || m.lock.id === id; },
+    fly: (/** @type {View} */ v) => m.fly(v), home: () => run('eye.home'), out: () => run('back'), act: (/** @type {any} */ e) => { if (e.type === 'close') return run('lock.close'); return m.send(e); }, look: (/** @type {View} */ v) => run('eye.look', v), settle,
+    stay() { stay = true; }, get space() { return m.space; }, get scene() { return m.scene; }, get view() { return m.view; }, get size() { return m.size; }, get ready() { return m.ready && begun; }, get moving() { return m.moving || asked; }, get chosen() { return m.chosen; }, heat: m.heat,
+    find: (/** @type {string[] | null} */ ids, /** @type {Record<string, number> | null} */ under = null) => m.find(ids, under), color: (/** @type {string} */ n) => run('see.layer', { name: n }), facing: () => m.facing(),
+    close() { shut = true; unmount(); sized.disconnect(); m.close(); draw.close(); removeEventListener('popstate', popped); for (const [t, f] of HANDS) el.removeEventListener(t, f); el.replaceChildren(); } };
+  wake(); return api;
+}
+R.S88Atlas = { create };
+})(typeof globalThis !== 'undefined' ? globalThis : this);

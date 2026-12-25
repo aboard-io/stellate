@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+.venv/
+
+# Build outputs
+dist/
+build/
+*.o
+
+# Local secrets
+.env
+.env.local
+!.env.example

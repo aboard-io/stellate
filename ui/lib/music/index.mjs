@@ -1,4 +1,4 @@
-// Stellate 88 — Standalone Music Theory, Counterpoint, Rhythm & Automata Library (GPL-3.0-or-later)
+// Stellate 88 — Standalone Music Theory, Counterpoint, Rhythm & Automata Library (MIT)
 // Pure JavaScript: zero DOM, zero audio-engine dependency. Works in Node 24 and browsers.
 import '../../os/music/theory.js';
 import '../../os/music/phrase.js';

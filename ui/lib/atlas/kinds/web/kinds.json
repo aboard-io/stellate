@@ -1,0 +1,14 @@
+{
+  "about": "Web files: packages, configs, pages, styles, graphics, and site metadata.",
+  "kinds": [
+    { "id": "package-json", "name": "Package", "names": ["package.json"], "whole": true },
+    { "id": "package-lock", "name": "Package lock", "names": ["package-lock.json", "npm-shrinkwrap.json"], "whole": true },
+    { "id": "tsconfig", "name": "TypeScript config", "ends": ["json"], "path": "(^|/)[tj]sconfig(\\.[^/]+)?\\.json$", "whole": true },
+    { "id": "manifest", "name": "Web app manifest", "path": "(^|/)manifest\\.json$|\\.webmanifest$", "whole": true },
+    { "id": "html", "name": "HTML", "ends": ["html", "htm"] },
+    { "id": "css", "name": "CSS", "ends": ["css"] },
+    { "id": "svg", "name": "SVG", "ends": ["svg"], "whole": true },
+    { "id": "robots", "name": "Robots", "names": ["robots.txt"], "whole": true },
+    { "id": "sitemap", "name": "Sitemap", "ends": ["xml"], "has": "sitemaps.org/schemas/sitemap", "whole": true }
+  ]
+}

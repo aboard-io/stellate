@@ -1,4 +1,4 @@
-// Stellate 88 — Ops & Document Store Library Entry (GPL-3.0-or-later)
+// Stellate 88 — Ops & Document Store Library Entry (MIT)
 import '../../os/doc/ops.js';
 export { createDocumentStore } from './store.mjs';
 

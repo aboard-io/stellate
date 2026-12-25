@@ -46,13 +46,9 @@ function trace(c, t, lane, col, x0, U, w, y, ht, bars, thick) {
     if (px < 3) { c.globalAlpha = al * 0.4; c.fillRect(a, l.uni ? mid - amp : mid - amp, b - a, l.uni ? amp : amp * 2); } // (too quick to see from here: how far it goes)
     else { c.beginPath(); const s = Math.min(1.5, Math.max(0.5, px / 24)); for (let x = a; x <= b; x += s) { const v = mid - at((x - x0) / U) * amp; if (x === a) c.moveTo(x, v); else c.lineTo(x, v); } c.stroke(); } }
   c.restore(); }
-/** the strip, from far off (cached on an offscreen canvas per track/tick/size bucket for fast panning and zooming) */
-let farCacheTick = -1; const farCache = new Map();
-function far(c, it, x, y, iw, ih, w, U, quiet = true) { const l = lanes(it.t); c.fillStyle = `color-mix(in srgb, ${it.c} ${l.length ? 13 : 5}%, ${l.length ? '#fff' : '#e6eaea'})`; c.beginPath(); c.roundRect(x, y, iw, ih, Math.min(ih / 2, 8)); c.fill(); if (ih < 5) return;
-  if (l.length) { if (g.tick != null && farCacheTick !== g.tick) { farCacheTick = g.tick; farCache.clear(); } const q = Math.ceil(Math.log2(clamp(iw, 64, 1400))), key = it.t + '|' + q; let pic = farCache.get(key);
-    if (!pic && !quiet) for (const [k, v] of farCache) if (k.startsWith(it.t + '|')) { pic = v; break; }
-    if (!pic) { const W0 = clamp(2 ** q, 128, 1400), H0 = 76, off = document.createElement('canvas'); off.width = W0; off.height = H0; const ox = off.getContext('2d'), each = H0 / l.length; l.forEach((ln, i) => trace(ox, it.t, ln, it.c, 0, W0 / g.bars(), W0, i * each + 1, each - 2, g.bars(), Math.min(2, 0.8 + each / 40))); if (farCache.size > 64) farCache.clear(); farCache.set(key, pic = off); }
-    c.drawImage(pic, x, y, iw, ih); }
+/** the strip, from far off. Its lines are drawn each frame, and only what is in sight of them: a picture of them kept would be stretched */
+function far(c, it, x, y, iw, ih, w, U) { const l = lanes(it.t); c.fillStyle = `color-mix(in srgb, ${it.c} ${l.length ? 13 : 5}%, ${l.length ? '#fff' : '#e6eaea'})`; c.beginPath(); c.roundRect(x, y, iw, ih, Math.min(ih / 2, 8)); c.fill(); if (ih < 5) return;
+  const each = ih / Math.max(1, l.length); l.forEach((ln, i) => trace(c, it.t, ln, it.c, x, U, w, y + i * each + 1, each - 2, g.bars(), Math.min(2, 0.8 + each / 40)));
   if (ih > 20) { c.font = '600 12px "Avenir Next", system-ui, sans-serif'; c.textBaseline = 'middle'; const left = Math.max(x, 0) + 8, words = l.length ? l.map(q => q.name).join(', ') : msg('moves-nothing-moves-yet'), tw = c.measureText(words).width; if (left + tw + 14 < x + iw) { c.fillStyle = 'rgba(255,255,255,.88)'; c.beginPath(); c.roundRect(left, y + ih / 2 - 9, tw + 12, 18, 5); c.fill(); c.fillStyle = '#4d5358'; c.fillText(words, left + 6, y + ih / 2 + 1); } c.textBaseline = 'alphabetic'; } }
 
 // ======================================================================= adding and taking away
@@ -74,7 +70,7 @@ const dropWave = (t, i) => { const merge = 'wave' + performance.now(); (S().trac
 function grown(root) {
   const headW = () => innerWidth < 700 ? 118 : 236, STRIP = 74, el = h('div', { class: 'mv', role: 'group', hidden: true }), back = h('div', { class: 'mvback' }), cv = h('canvas', { 'aria-hidden': 'true' }), top = h('div', { class: 'mvtop', style: { width: headW() + 'px' } }), body = h('div', { class: 'mvbody' }); el.append(back, cv, top, body); root.append(el);
   let made = '', made0 = null, waves = [], lines = [], it = null, H = 100;
-  const sized = (c, w, ht) => { const d = Math.min(2, devicePixelRatio || 1); if (c.width !== Math.round(w * d) || c.height !== Math.round(ht * d)) { c.width = Math.round(w * d); c.height = Math.round(ht * d); c.style.width = w + 'px'; c.style.height = ht + 'px'; } const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, ht); return x; };
+  const sized = (c, w, ht) => { const d = Math.min(3, devicePixelRatio || 1); if (c.width !== Math.round(w * d) || c.height !== Math.round(ht * d)) { c.width = Math.round(w * d); c.height = Math.round(ht * d); c.style.width = w + 'px'; c.style.height = ht + 'px'; } const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, ht); return x; };
   function build(U, full) { const HEAD = headW(), t = it.t, list = lanes(t), c = it.c, W = g.bars() * U, key = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.k : null, keep = body.scrollTop; waves = []; lines = []; made0 = U; el.setAttribute('aria-label', msg('moves-movement', { value: it.of })); el.style.setProperty('--c', c); el.style.setProperty('--head', HEAD + 'px'); top.style.width = HEAD + 'px';
     top.replaceChildren(h('b', null, it.of), h('div', { class: 'mvadd' }, h('button', { type: 'button', class: 'pl-b', 'aria-haspopup': 'menu', onclick: e => g.X.laneMenu(e.currentTarget, t) }, icon('plus', 13), msg('moves-line')), S().tracks[t].mode < 3 && h('button', { type: 'button', class: 'pl-b', 'aria-haspopup': 'menu', onclick: e => addWave(e.currentTarget, t) }, icon('plus', 13), msg('moves-wave'))));
     H = clamp(Math.floor((full - 74) / Math.max(1, list.length)) - 8, 118, 230);
@@ -85,7 +81,7 @@ function grown(root) {
     body.scrollTop = keep; if (key) { const f = el.querySelector(`[data-k="${CSS.escape(key)}"]`); if (f) f.focus({ preventScroll: true }); } }
   function show(item, p, r) { const [w, ht] = [innerWidth, innerHeight], fresh = it !== item; it = item; el.hidden = false; const e = p * p * (3 - 2 * p), mix = (a, b) => a + (b - a) * e, y1 = r.top + STRIP + 8, full = ht - y1, by = mix(r.y, y1), bh = Math.max(1, mix(r.h, full)), ny = mix(r.ny, r.top + 4), nh = mix(r.nh, STRIP), key = item.id + '|' + g.tick + '|' + w + '|' + ht;
     if (fresh || key !== made || (r.quiet && Math.abs(r.U / made0 - 1) > 0.004)) { made = key; build(r.U, full); }
-    back.style.opacity = Math.min(1, e * 1.6); top.style.opacity = clamp((e - 0.5) * 2, 0, 1); top.style.top = r.top + 4 + 'px'; body.style.transform = `translateY(${by}px) scaleY(${bh / full})`; body.style.height = full + 'px'; body.style.opacity = Math.min(1, e * 3); body.classList.toggle('whole', e > 0.97);
+    back.style.opacity = Math.min(1, e * 1.6); top.style.opacity = clamp((e - 0.5) * 2, 0, 1); top.style.top = r.top + 4 + 'px'; body.style.transform = `translateY(${by}px)`; body.style.clipPath = bh < full - 0.5 ? `inset(0 0 ${full - bh}px 0)` : ''; body.style.height = full + 'px'; body.style.opacity = Math.min(1, e * 3); body.classList.toggle('whole', e > 0.97);
     for (const s of lines) s.style.transform = `translateX(${r.x}px) scaleX(${r.U / made0})`;
     for (const [c, q] of waves) trace(sized(c, w, H), it.t, q, it.c, r.x, r.U, w, 8, H - 16, g.bars(), 2.2);
     const c = sized(cv, w, ht); r.regions(c, ny, nh); c.globalAlpha = 0.5 * e; c.fillStyle = '#fff'; S().sections.forEach((q, k) => { const x = r.x + g.secStart(k) * r.U; if (k && x > 0 && x < w) c.fillRect(x - 1, y1, 2, ht); }); c.globalAlpha = 1; }

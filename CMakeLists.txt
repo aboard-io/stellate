@@ -32,7 +32,7 @@ set(S88_ENGINE_SOURCES
   src/stellate88/Tables.cpp src/stellate88/Phonemes.cpp src/stellate88/Words.cpp src/stellate88/CmuDict.cpp src/stellate88/Speech.cpp src/stellate88/Drums.cpp src/stellate88/Synth.cpp src/stellate88/Neural9.cpp
   src/stellate88/Harmony.cpp src/stellate88/Mangles.cpp src/stellate88/Life.cpp src/stellate88/Insert.cpp src/stellate88/Sequencer.cpp
   src/stellate88/Live.cpp src/stellate88/Hands.cpp src/stellate88/MidiOut.cpp src/stellate88/Perform.cpp src/stellate88/Process.cpp src/stellate88/Commands.cpp
-  src/stellate88/Song3.cpp src/stellate88/Audio.cpp src/stellate88/Stretch.cpp src/stellate88/TakeEdit.cpp src/stellate88/StudioTakes.cpp src/stellate88/StudioTape.cpp src/stellate88/TapeTable.cpp src/stellate88/TapeAir.cpp src/stellate88/TapeWalk.cpp src/stellate88/TapeHeads.cpp src/stellate88/TapeMotion.cpp src/stellate88/Warp.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Spatial.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp
+  src/stellate88/Song3.cpp src/stellate88/Audio.cpp src/stellate88/Stretch.cpp src/stellate88/TakeEdit.cpp src/stellate88/StudioTakes.cpp src/stellate88/StudioTape.cpp src/stellate88/TapeTable.cpp src/stellate88/TapeAir.cpp src/stellate88/TapeWalk.cpp src/stellate88/TapeNight.cpp src/stellate88/TapeHeads.cpp src/stellate88/TapeMotion.cpp src/stellate88/Warp.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Spatial.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp
   src/stellate88/Prof.cpp src/stellate88/Mix.cpp src/stellate88/Master.cpp src/stellate88/Remix.cpp src/stellate88/Dests.cpp src/stellate88/SmartMix.cpp src/stellate88/SmartListen.cpp src/stellate88/SmartClear.cpp src/stellate88/SmartEq.cpp
   src/stellate88/Kinds.cpp src/stellate88/KindVoice.cpp src/stellate88/Wind.cpp src/stellate88/Bowed.cpp src/stellate88/Wood.cpp src/stellate88/FreeReed.cpp src/stellate88/HandPercussion.cpp src/stellate88/MaterialVoice.cpp src/stellate88/Modal.cpp src/stellate88/Scanned.cpp src/stellate88/Additive.cpp src/stellate88/Spectral.cpp src/stellate88/Granular.cpp src/stellate88/Vector.cpp src/stellate88/Splice.cpp src/stellate88/Shaper.cpp src/stellate88/Fof.cpp src/stellate88/Vosim.cpp src/stellate88/Lpc.cpp src/stellate88/Chaos.cpp src/stellate88/Fm6.cpp src/stellate88/Fm4.cpp
   src/stellate88/Reed.cpp src/stellate88/Flue.cpp src/stellate88/Tonewheel.cpp src/stellate88/Organ.cpp # (WIND: docs/WIND.md)
@@ -195,6 +195,12 @@ add_executable(s88test tests/s88test.cpp)
 target_link_libraries(s88test PRIVATE s88_engine)
 target_compile_definitions(s88test PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui")
 add_test(NAME s88test COMMAND s88test noscenes WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+# the zoomable map's core, held to the same vectors as ui/lib/atlas/math.js
+add_executable(s88atlas tests/atlas/vectors.cpp)
+target_include_directories(s88atlas PRIVATE ${CMAKE_SOURCE_DIR}/src/atlas)
+target_compile_features(s88atlas PRIVATE cxx_std_17)
+target_link_libraries(s88atlas PRIVATE s88_yyjson)
+add_test(NAME s88atlas COMMAND s88atlas ${CMAKE_SOURCE_DIR}/tests/atlas-vectors.json)
 foreach(k RANGE 11) # (the scenes test's twelve combinations, side by side: they were 190 of its 217 s)
   add_test(NAME s88test_scenes_${k} COMMAND s88test scenes ${k} WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 endforeach()
@@ -263,6 +269,9 @@ add_test(NAME s88tapewalk COMMAND s88tapewalk WORKING_DIRECTORY ${CMAKE_BINARY_D
 add_executable(s88tapeair tests/s88tapeair.cpp)
 target_link_libraries(s88tapeair PRIVATE s88_engine)
 add_test(NAME s88tapeair COMMAND s88tapeair WORKING_DIRECTORY ${CMAKE_BINARY_DIR}) # (loudspeakers and microphones round a tape loop)
+add_executable(s88night tests/s88night.cpp)
+target_link_libraries(s88night PRIVATE s88_engine)
+add_test(NAME s88night COMMAND s88night WORKING_DIRECTORY ${CMAKE_BINARY_DIR}) # (A very long goodnight: eight tricks, determinism, export, safety)
 add_test(NAME s88tape COMMAND s88tape WORKING_DIRECTORY ${CMAKE_BINARY_DIR}) # (the Tape Table)
 add_executable(s88tapeheads tests/s88tapeheads.cpp)
 target_link_libraries(s88tapeheads PRIVATE s88_engine)

@@ -17,8 +17,8 @@ for (const [subpath, entry] of Object.entries(pkg.exports)) {
   assert(existsSync(resolve(ROOT, entry.import)), `${subpath} import target exists: ${entry.import}`);
   assert(existsSync(resolve(ROOT, entry.types)), `${subpath} types target exists: ${entry.types}`);
 }
-assert.equal(pkg.license, 'GPL-3.0-or-later', 'package.json license is GPL-3.0-or-later');
-assert.match(readFileSync(resolve(ROOT, 'LICENSE'), 'utf8'), /GNU GENERAL PUBLIC LICENSE\s+Version 3/, 'LICENSE is GPLv3');
+assert.equal(pkg.license, 'MIT', 'package.json license is MIT');
+assert.match(readFileSync(resolve(ROOT, 'LICENSE'), 'utf8'), /^MIT License/, 'LICENSE is MIT');
 
 // 2. Surface core math & layout (no DOM, no window.S88)
 const Surface = await import('../ui/lib/surface/index.mjs');

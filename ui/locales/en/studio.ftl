@@ -63,6 +63,8 @@ app-in-this-song = In this song
 # The key the music is in, such as D minor.
 app-key = Key
 app-key-and-scale = Key and scale
+# Shown under the fingers while a room is being pinched away.
+app-let-go = Let go to leave
 app-library = Library
 app-library-tip = Sounds, songs, studios, lessons: everything there is (/)
 app-load-error = The page did not load: { $error }

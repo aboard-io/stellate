@@ -1,0 +1,509 @@
+/* The locked JSON reader. MIT */
+.dv {
+  --dv-bg: #f4f3ee;
+  --dv-ink: #111;
+  --dv-muted: #4a4a44;
+  --dv-edge: #555550;
+  --dv-ring: #1d5bff;
+  --dv-rule: #d4d1c7;
+  --dv-head: #e8e6de;
+  --dv-selected: #ffedbc;
+  --dv-num: #203d84;
+  --dv-text: #124e36;
+  color-scheme: light;
+  font: 500 14px/1.4 "Avenir Next", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--dv-ink);
+  background: var(--dv-bg);
+  height: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  text-align: left;
+}
+.dv[data-ground="white"] {
+  --dv-bg: #fff;
+  --dv-head: #f1f1ef;
+}
+.dv[data-ground="black"] {
+  --dv-bg: #000;
+  --dv-ink: #fff;
+  --dv-muted: #ccc;
+  --dv-edge: #aaa;
+  --dv-ring: #80caff;
+  --dv-rule: #494949;
+  --dv-head: #222;
+  --dv-selected: #493500;
+  --dv-text: #a5f5cc;
+  --dv-num: #bbd8ff;
+  color-scheme: dark;
+}
+.dv * {
+  box-sizing: border-box;
+}
+.dv :focus-visible {
+  outline: 3px solid var(--dv-ring);
+  outline-offset: -3px;
+}
+.dv input, .dv button {
+  color: inherit;
+  background: inherit;
+  font: inherit;
+  min-width: 44px;
+  height: var(--dv-row);
+  border: 0;
+  margin: 0;
+  padding: 0 .65em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.dv button {
+  cursor: pointer;
+}
+.dv button:disabled {
+  cursor: default;
+  color: var(--dv-muted);
+}
+.dv-bar {
+  flex: none;
+  max-height: 48%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: .55em .75em 0;
+  border-bottom: 1px solid var(--dv-edge);
+}
+.dv-tools, .dv-filter, .dv-modes, .dv-facts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35em;
+}
+.dv-modes {
+  gap: 0;
+  border-radius: .5em;
+  background: var(--dv-head);
+  margin-right: auto;
+}
+.dv-bar button {
+  border-radius: .5em;
+  font-weight: 600;
+}
+.dv button[aria-pressed="true"] {
+  color: var(--dv-bg);
+  background: var(--dv-ink);
+}
+.dv-filter {
+  margin-top: .45em;
+}
+.dv-filter input {
+  flex: 1 1 9em;
+  max-width: 34em;
+  border: 1px solid var(--dv-edge);
+  border-radius: .5em;
+  font-size: 1.14em;
+}
+.dv-filter input::placeholder {
+  color: var(--dv-muted);
+  opacity: 1;
+}
+.dv-filter [role=status] {
+  margin-left: auto;
+  overflow-wrap: anywhere;
+  color: var(--dv-muted);
+}
+.dv-facts {
+  gap: .3em 1.5em;
+  max-height: 5em;
+  overflow: auto;
+}
+.dv-facts:not(:empty) {
+  padding: .45em 0;
+}
+.dv-facts > span {
+  overflow-wrap: anywhere;
+  color: var(--dv-muted);
+}
+.dv-current {
+  display: flex;
+  align-items: baseline;
+  gap: 1em;
+  overflow: auto;
+  max-height: 5.5em;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  padding: .6em 0;
+  font-family: ui-monospace, monospace;
+}
+.dv-current b {
+  max-width: 60%;
+}
+.dv-current .dv-token {
+  overflow: visible;
+}
+.dv-pane {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  container-type: inline-size;
+  scroll-padding-top: var(--dv-row);
+}
+.dv-item {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  height: var(--dv-row);
+  box-shadow: inset 0 -1px var(--dv-rule);
+  padding-right: .75em;
+  white-space: nowrap;
+}
+.dv-item b {
+  flex: none;
+  max-width: 43%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  margin-right: 1em;
+  font-weight: 600;
+}
+.dv-arrow {
+  flex: 0 0 var(--dv-row);
+  text-align: center;
+  font-size: 1.25em;
+  line-height: var(--dv-row);
+}
+.dv-token {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  color: var(--dv-muted);
+}
+.dv-token[data-type="text"], .dv-token[data-type="color"] {
+  color: var(--dv-text);
+}
+.dv-token[data-type="number"] {
+  color: var(--dv-num);
+  font-variant-numeric: tabular-nums;
+}
+.dv-token[data-type="yes/no"] {
+  font-weight: 700;
+  color: inherit;
+}
+.dv-token[data-type="null"] {
+  font-style: italic;
+}
+.dv-token i {
+  display: inline-block;
+  vertical-align: -.15em;
+  width: 1em;
+  height: 1em;
+  margin-right: .4em;
+  border: 1px solid var(--dv-ink);
+  border-radius: .22em;
+}
+.dv table {
+  position: relative;
+  table-layout: fixed;
+  width: max(100%, var(--dv-width));
+  border-spacing: 0;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  background: var(--dv-bg);
+}
+.dv caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+.dv th, .dv td {
+  padding: 0;
+  border: 0;
+  text-align: left;
+  background: var(--dv-bg);
+}
+.dv th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  font-weight: 700;
+  background: var(--dv-head);
+}
+.dv th button::after {
+  content: ' ↕';
+  color: var(--dv-muted);
+}
+.dv th[aria-sort="ascending"] button::after {
+  content: ' ↑';
+}
+.dv th[aria-sort="descending"] button::after {
+  content: ' ↓';
+}
+.dv table button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border-radius: 0;
+}
+.dv .dv-number {
+  text-align: right;
+}
+.dv .dv-missing {
+  padding-left: .75em;
+  color: var(--dv-muted);
+}
+.dv tbody:not([aria-hidden]) tr:first-child td {
+  box-shadow: inset 0 -1px var(--dv-rule);
+}
+.dv tbody:not([aria-hidden]) tr:first-child td:first-child, .dv th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  font-weight: 600;
+  box-shadow: inset -1px 0 var(--dv-rule), inset 0 -1px var(--dv-rule);
+}
+.dv th:first-child {
+  z-index: 3;
+}
+.dv-inside {
+  width: 100cqw;
+  position: sticky;
+  left: 0;
+  background: var(--dv-head);
+  border-left: 4px solid var(--dv-edge);
+}
+@media (hover: hover) {
+  .dv button:enabled:not([aria-pressed=true]):hover, .dv-item:hover {
+    background: var(--dv-head);
+  }
+}
+.dv .dv-item[aria-selected=true], .dv td button[aria-current=true] {
+  background: var(--dv-selected);
+  box-shadow: inset 4px 0 var(--dv-ink);
+}
+@media (forced-colors: active) {
+  .dv :is([aria-current=true], [aria-selected=true], [aria-pressed=true]) {
+    text-decoration: underline;
+  }
+}
+
+.dv-probe {
+  position: absolute;
+  width: 1em;
+  height: 0;
+  visibility: hidden;
+}
+.dv-sort {
+  display: none;
+}
+.dv-narrow {
+  --row: 1.5em;
+  --dv-sign: var(--wrap-sign, url("data:image/svg+xml,\
+%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 20'%3E\
+%3Cpath d='M12 5v4q0 3-3 3H3m4-4-4 4 4 4' fill='none' stroke='black'\
+ stroke-width='1.5' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E"));
+  overflow-wrap: anywhere;
+}
+.dv-narrow * {
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: clip;
+}
+.dv-narrow :is(.dv-bar, .dv-pane, .dv-current, .dv-facts) {
+  overflow-x: hidden;
+}
+.dv-narrow .dv-pane {
+  scroll-padding-top: 0;
+}
+.dv-narrow :is(button, input, .dv-token, .dv-item b) {
+  text-overflow: clip;
+  white-space: break-spaces;
+  overflow-wrap: anywhere;
+}
+.dv-narrow button {
+  height: auto;
+  min-height: var(--dv-row);
+  overflow: visible;
+}
+.dv-narrow .dv-filter input {
+  max-width: 100%;
+}
+.dv-narrow .dv-current {
+  display: block;
+  font-family: inherit;
+}
+.dv-narrow .dv-current b {
+  max-width: 100%;
+}
+.dv-narrow .dv-token {
+  overflow: visible;
+}
+.dv-narrow .dv-code {
+  --wrap-sign: var(--dv-sign);
+  position: relative;
+  display: block;
+  padding-left: 2ch;
+  text-indent: -2ch;
+  font-family: ui-monospace, monospace;
+  line-height: var(--row);
+}
+.dv-narrow .dv-facts .dv-code {
+  display: inline-block;
+  vertical-align: top;
+}
+.dv-narrow .dv-code::after {
+  content: "";
+  position: absolute;
+  inset: var(--row) auto 0 0;
+  width: 2ch;
+  background: currentColor;
+  opacity: .65;
+  mask: var(--wrap-sign) 0 0 / 2ch var(--row) repeat-y;
+}
+
+/* The native picker handles touch and keyboard. Its visible label can wrap. */
+.dv-narrow .dv-sort {
+  display: block;
+  position: relative;
+  padding: .65em;
+  border-radius: .5em;
+  background: var(--dv-head);
+  min-height: 44px;
+}
+.dv-sort span {
+  font-weight: 700;
+}
+.dv-sort select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+  font: inherit;
+}
+.dv-sort:focus-within {
+  outline: 3px solid var(--dv-ring);
+}
+
+/* Keep the table, row groups and cells in reading order. */
+.dv-narrow :is(table, tbody, tr, td) {
+  display: block;
+  width: 100%;
+}
+
+.dv-narrow thead {
+  display: none;
+}
+.dv-narrow caption {
+  overflow: hidden;
+}
+.dv-narrow tbody[role=rowgroup] {
+  padding: 0 0 8px;
+  background: var(--dv-head);
+}
+.dv-narrow tr[role=row] {
+  border-block: 1px solid var(--dv-rule);
+}
+.dv-narrow tbody[role=rowgroup] tr:first-child td:first-child {
+  position: static;
+  box-shadow: inset 0 -1px var(--dv-rule);
+}
+.dv-narrow td > button {
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: 30% minmax(0, 1fr);
+  gap: .6em;
+  padding: .3em .65em;
+  text-align: left;
+}
+.dv-narrow .dv-label, .dv-narrow .dv-empty {
+  color: var(--dv-muted);
+}
+.dv-narrow .dv-heading > button {
+  grid-template-columns: fit-content(35%) minmax(0, 1fr);
+  font-weight: 700;
+}
+.dv-narrow .dv-heading .dv-token {
+  color: inherit;
+}
+.dv-narrow .dv-empty {
+  padding: .3em .65em;
+}
+.dv-narrow .dv-inside {
+  position: relative;
+  width: 100%;
+}
+
+/* Fold the value only, leaving the full key and disclosure in reach. */
+.dv-narrow .dv-item {
+  display: grid;
+  align-items: start;
+  grid-template-columns: min(10%, 2em) 28% minmax(0, 1fr);
+  padding-right: .5em;
+  white-space: pre-wrap;
+  height: auto;
+  min-height: var(--dv-row);
+  line-height: var(--row);
+}
+.dv-narrow .dv-item b {
+  max-width: 100%;
+  margin: 0;
+  padding-right: .5em;
+}
+.dv-narrow .dv-item :is(b, .dv-value) {
+  padding-block: .5em;
+}
+.dv-narrow .dv-arrow {
+  line-height: var(--dv-row);
+}
+.dv-narrow .dv-value .dv-token {
+  display: block;
+}
+.dv-narrow .dv-value .dv-folded {
+  max-height: calc(6 * var(--row));
+  overflow: hidden;
+}
+.dv-narrow .dv-more {
+  color: var(--dv-ink);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+@container (width < 20em) {
+  .dv-narrow td > button {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .dv-narrow .dv-item {
+    grid-template-columns: min(35%, 1.35em) minmax(0, 1fr);
+  }
+  .dv-narrow .dv-value {
+    grid-column: 1 / -1;
+    padding-top: 0;
+  }
+}
+
+/* On a phone a number stands with the other values, and one line is in the middle of its row. */
+.dv.dv-narrow td > button.dv-number {
+  text-align: left;
+}
+.dv-narrow td > button {
+  align-content: center;
+}
+.dv-narrow .dv-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .3em;
+  width: fit-content;
+}
+/* More below fades, and is never cut through a line; at the end the room below it is what fades. */
+.dv-narrow .dv-facts:not(:empty) {
+  max-height: 7.4em;
+  padding-bottom: 1.4em;
+  mask-image: linear-gradient(#000 calc(100% - 1.4em), #0000);
+}

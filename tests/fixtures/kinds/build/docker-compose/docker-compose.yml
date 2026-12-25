@@ -1,0 +1,27 @@
+name: fieldnotes
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+  api:
+    image: ghcr.io/acme/fieldnotes-api:2.1
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+      - cache
+  db:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+  cache:
+    image: redis:7-alpine
+volumes:
+  pgdata:
+networks:
+  backend:

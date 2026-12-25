@@ -1,4 +1,4 @@
-// Stellate 88 — Audio Visuals & Hand-Drawn Sketch Renderer (GPL-3.0-or-later)
+// Stellate 88 — Audio Visuals & Hand-Drawn Sketch Renderer (MIT)
 // Combines measured DSP effect curve drawing (fx-measure + fx-pictures) and
 // procedural hand-drawn modular panel SVG generation (sketch-paper).
 import '../../kit/fx-measure.js';

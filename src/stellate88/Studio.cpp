@@ -1595,10 +1595,36 @@ std::string Studio::statusJson(bool withTape) const {
         put("steps", t.steps); put("laps", t.laps); put("speed", t.speed); { char b[40]; std::snprintf(b, sizeof b, ",\"pos\":%.10g", t.pos); o += b; } put("later", t.later); put("whole", 0); o.pop_back(); o += std::to_string(t.whole); put("done", t.done); put("input", t.input); put("peak", t.peak); put("left", t.left);
         o += ",\"dry\":"; o += t.dry ? "true" : "false";
         const auto row = [&](const char* k, const float* v, int n) { o += ",\""; o += k; o += "\":["; for (int i = 0; i < n; ++i) { if (i) o += ','; char b[32]; std::snprintf(b, sizeof b, "%.5g", double(v[i])); o += b; } o += ']'; };
-        row("heads", t.heads, tapeHeads); row("works", &t.works[0][0], tapeHeads * 4); row("speakers", t.speakers, airSpeakers); row("mics", t.mics, airMics); if (t.walkers) row("walk", &t.walk[0][0], t.walkers * 5); { int m = tapeThings; while (m > 1 && t.turns[m - 1] == 0 && t.swings[m - 1] == 0 && t.taking[m - 1] == 0) --m; row("turns", t.turns, m); row("swings", t.swings, m); row("taking", t.taking, m);
+        row("heads", t.heads, tapeHeads); row("headAt", t.headAt, tapeHeads); row("works", &t.works[0][0], tapeHeads * 4); row("speakers", t.speakers, airSpeakers); row("mics", t.mics, airMics); if (t.walkers) row("walk", &t.walk[0][0], t.walkers * 5); { int m = tapeThings; while (m > 1 && t.turns[m - 1] == 0 && t.swings[m - 1] == 0 && t.taking[m - 1] == 0) --m; row("turns", t.turns, m); row("swings", t.swings, m); row("taking", t.taking, m);
             m = tapeThings; while (m > 0 && t.moves[m - 1][0] == 0 && t.moves[m - 1][1] == 0 && t.moves[m - 1][2] == 0) --m; row("moves", &t.moves[0][0], m * 4);
             m = tapeKnocks; while (m > 0 && t.knocks[m - 1][0] == 0) --m; row("knocks", &t.knocks[0][0], m * 3); if (t.rubN) { row("rubs", t.rubs, t.rubN); row("rubbing", t.rubbing, t.rubN); } if (t.hungN) row("sways", t.sways, t.hungN);
             m = tapeThings; while (m > 0 && t.melt[m - 1] == 0) --m; row("melt", t.melt, m); put("flicked", t.flicked); put("rocked", t.floor); put("leans", t.leans); }
+        o += ",\"night\":";
+        if (!t.night.on) {
+            o += "null";
+        } else {
+            const NightStatus& n = t.night;
+            const auto actor = [&](const char* name, const NightActorStatus& a, bool hasIn) {
+                o += ",\""; o += name; o += "\":{\"do\":\""; o += nightTrickName(a.trick);
+                o += "\",\"since\":"; num(a.since); o += ",\"for\":"; num(a.duration);
+                o += ",\"amount\":"; num(a.amount);
+                if (hasIn) { o += ",\"in\":"; o += a.in ? "true" : "false"; }
+                o += '}';
+            };
+            o += "{\"on\":true,\"stay\":"; o += n.stay ? "true" : "false";
+            o += ",\"clock\":"; o += std::to_string(n.clock);
+            o += ",\"dress\":"; o += std::to_string(n.dress);
+            o += ",\"asleep\":"; o += n.asleep ? "true" : "false";
+            actor("nell", n.nell, false);
+            actor("bert", n.bert, true);
+            o += ",\"stone\":"; if (n.hasStone) num(n.stone); else o += "null";
+            o += ",\"now\":"; num(n.now);
+            o += ",\"heard\":"; num(n.heard);
+            o += ",\"sent\":"; num(n.sent);
+            o += ",\"howl\":"; num(n.howl);
+            o += ",\"laps\":"; num(n.laps);
+            o += '}';
+        }
         o += ",\"tape\":"; const Json tp = tableTape(); o += tp.isObject() ? tp.dump() : "null";
     }
     o += "},\"looper\":{\"sel\":"; num(s.loopSel); // ---- THE LOOPER (section 60)

@@ -1,0 +1,4 @@
+{"ts":"2026-04-12T08:00:01Z","event":"signup","plan":"starter","latency_ms":42}
+{"ts":"2026-04-12T08:03:18Z","event":"export","plan":"pro","latency_ms":185}
+{"ts":"2026-04-12T08:05:44Z","event":"signup","plan":"starter","latency_ms":39}
+{"ts":"2026-04-12T08:09:10Z","event":"upgrade","plan":"pro","latency_ms":76}

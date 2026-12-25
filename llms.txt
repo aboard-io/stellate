@@ -1,6 +1,6 @@
 # Stellate 88
 
-> GPL-3.0-or-later music workstation, SPL programming environment, JUCE-free C++17 audio/video engines, and standalone zero-build web libraries.
+> MIT music workstation, SPL programming environment, JUCE-free C++17 audio/video engines, and standalone zero-build web libraries.
 
 ## Standalone Reusable Libraries (`ui/lib/`)
 

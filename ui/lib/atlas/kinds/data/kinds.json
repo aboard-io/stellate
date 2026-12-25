@@ -1,0 +1,15 @@
+{
+  "about": "Structured data formats: tables, schemas, spatial data, queries, and config.",
+  "kinds": [
+    { "id": "csv", "name": "Table", "ends": ["csv", "tsv"], "whole": true },
+    { "id": "json-schema", "name": "JSON Schema", "ends": ["json"], "has": "\"$schema\"", "whole": true },
+    { "id": "geojson", "name": "GeoJSON", "ends": ["geojson", "json"], "has": "\"coordinates\"", "whole": true },
+    { "id": "jsonl", "name": "JSON Lines", "ends": ["jsonl", "ndjson"], "whole": true },
+    { "id": "sql", "name": "SQL", "ends": ["sql"] },
+    { "id": "graphql", "name": "GraphQL", "ends": ["graphql", "gql"], "whole": true },
+    { "id": "protobuf", "name": "Protocol Buffers", "ends": ["proto"], "whole": true },
+    { "id": "ini", "name": "INI", "ends": ["ini"], "whole": true },
+    { "id": "toml", "name": "TOML", "ends": ["toml"], "whole": true },
+    { "id": "yaml", "name": "YAML", "ends": ["yaml", "yml"], "whole": true }
+  ]
+}

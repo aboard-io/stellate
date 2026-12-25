@@ -12,6 +12,12 @@ double stepOf(double a, double b, double v) { const double t = std::clamp((v - a
 
 double WalkSet::ground(double px, double py) const {
     if (!hilly) return 0;
+    if (w <= 400 && s88m::hypot(x, y) < 300) {
+        const double q = s88m::hypot(px - x, py - y) / w;
+        if (q >= 1) return 0;
+        const double t = 1 - q * q;
+        return h * t * t;
+    }
     constexpr double NEAR = 500;
     const double s = seed, dx = px - x, dy = py - y, d = s88m::hypot(dx, dy), a = d > 1e-6 ? s88m::atan2(dy, dx) : 0, out0 = s88m::hypot(px, py), near = stepOf(NEAR * 0.6, NEAR * 4, out0);
     double z = 0;

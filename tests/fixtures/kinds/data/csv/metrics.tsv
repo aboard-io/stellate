@@ -1,0 +1,5 @@
+service	requests	error_rate	tier
+gateway	42100	0.02	edge
+search	18900	0.11	core
+billing	6400	0.00	core
+mailer	3150	0.05	worker

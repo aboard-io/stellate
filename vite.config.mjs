@@ -20,9 +20,12 @@ function stellateMockApi() {
   };
 }
 
+/** the map of the system (atlas.html) asks here for its chunks */
+const systemMap = { name: 'stellate-atlas', async configureServer(server) { const { atlas } = await import('./tools/atlas/server.mjs'); server.middlewares.use((q, r, next) => /^\/atlas\//.test(q.url) ? atlas(q, r) : next()); } };
+
 export default defineConfig({
   root: 'ui',
-  plugins: [stellateMockApi()],
+  plugins: [stellateMockApi(), systemMap],
   server: {
     headers: {
       'Cross-Origin-Opener-Policy': 'same-origin',

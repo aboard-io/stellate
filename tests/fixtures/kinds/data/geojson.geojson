@@ -1,0 +1,21 @@
+{
+  "type": "FeatureCollection",
+  "name": "River Bridges",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "name": "Old Stone Arch", "kind": "footbridge", "built": 1894 },
+      "geometry": { "type": "Point", "coordinates": [-73.985, 40.712] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "East Crossing", "kind": "rail", "built": 1938 },
+      "geometry": { "type": "LineString", "coordinates": [[-73.972, 40.719], [-73.961, 40.721]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "North Landing", "kind": "ferry", "built": 2012 },
+      "geometry": { "type": "Point", "coordinates": [-73.954, 40.734] }
+    }
+  ]
+}

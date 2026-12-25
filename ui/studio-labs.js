@@ -19,7 +19,7 @@ const APPS = [
   { id: 'graphical', title: 'GRAPHICAL SOUND', cat: 'PLAY', col: 'violet', about: 'Draw a score, play a bank of partials and set discs turning in different rhythms.' },
   { id: 'videotape', title: 'VIDEOTAPE LAB', cat: 'LABS', col: 'violet', about: 'Play a scene through two heads on the Tape Table. Mix the worn pictures and keep a clip.' },
   { id: 'tape-table', title: 'TAPE TABLE', cat: 'LABS', col: 'red', about: 'A loop of tape strung over bark, past a magnet and four heads. It wears a little every lap.' },
-  { id: 'tape-mountain', title: 'TAPE MOUNTAIN', cat: 'LABS', col: 'green', about: 'Rabbits carry a loop of tape over a mountain. Loudspeakers play it to microphones, and near enough it howls.' },
+  { id: 'tape-mountain', title: 'A very long goodnight', cat: 'LABS', col: 'green', about: 'Knock on Bert’s door. Nell plays it back over the hill. Move the rabbits to change the echo.' },
   { id: 'stellate-85', title: 'STELLATE 85', cat: '8-BIT', col: 'violet', about: 'An 8-bit studio of its own: a chip, FM, a voice that says what you type, and drums.' },
   { id: 'synthbook', title: 'SYNTHBOOK', cat: 'LABS', col: 'amber', about: '22 hand-drawn synthesizers in an engineer\'s notebook — 1920 Prehistory through Sampling, all running natively on SPL.' },
   { id: 'west-distributor', title: 'WEST DISTRIBUTOR', cat: 'LABS', col: 'amber', about: 'Hand-drawn West Coast quadraphonic modular synth: 12-input dual mixer, 4x5 spatial distributor, quad voltage source & live color signal flow.' },
@@ -233,7 +233,7 @@ function stopAll() {
   clearRafAndTimers();
   if (root.S88DroneLab) root.S88DroneLab.stop();
   if (root.S88TapeTable) root.S88TapeTable.stop();
-  if (root.S88TapeMountain) root.S88TapeMountain.stop();
+  if (root.S88Goodnight) root.S88Goodnight.stop();
   if (root.S88LifeLab) root.S88LifeLab.stop();
   if (root.S88Stellate85) root.S88Stellate85.stop();
   if (root.S88WestDistributor) root.S88WestDistributor.stop();
@@ -869,7 +869,7 @@ function mountStudioStage(container, appId, host) {
     clearRafAndTimers();
     if (id !== 'drone' && root.S88DroneLab) root.S88DroneLab.stop();
     if (id !== 'tape-table' && root.S88TapeTable) root.S88TapeTable.stop();
-    if (id !== 'tape-mountain' && root.S88TapeMountain) root.S88TapeMountain.stop();
+    if (id !== 'tape-mountain' && root.S88Goodnight) root.S88Goodnight.stop();
     if (id !== 'life' && root.S88LifeLab) root.S88LifeLab.stop();
     if (id !== 'stellate-85' && root.S88Stellate85) root.S88Stellate85.stop();
     if (id !== 'west-distributor' && root.S88WestDistributor) root.S88WestDistributor.stop();
@@ -886,7 +886,7 @@ function mountStudioStage(container, appId, host) {
   }
   else if (id === 'drone') root.S88DroneLab.mount(container, host); // (ui/drone-lab.js)
   else if (id === 'tape-table' || id === 'videotape') root.S88TapeTable.mount(container, Object.assign({}, host, { video: id === 'videotape', file: song => root.S88Takes.file(song) })); // (ui/tape-table.js)
-  else if (id === 'tape-mountain') root.S88TapeMountain.mount(container, Object.assign({}, host, { file: song => root.S88Takes.file(song) })); // (ui/tape-mountain.js)
+  else if (id === 'tape-mountain') root.S88Goodnight.mount(container, host);
   else if (id === 'stellate-85') root.S88Stellate85.mount(container, host); // (ui/stellate-85.js)
   else if (id === 'west-distributor') root.S88WestDistributor.mount(container, host); // (ui/west-distributor.js)
   else if (id === 'model-d') root.S88ModelD.mount(container, host); // (ui/model-d.js)
