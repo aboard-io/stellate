@@ -1,4 +1,5 @@
 // node tests/surgical-eq.test.mjs
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import create from '../ui/s88engine.js';
@@ -36,6 +37,49 @@ const movementStart = row => row.length === 91 ? 83 : 3 + flat.length;
 function design(kind) {
   const shape = [0, 17, 33, 50, 50, 50, 67, 67, 67, 83, 100][kind];
   return { 3: shape, 92: kind >= 3 && kind <= 8 ? ((kind - 3) % 3) * 50 : 0 };
+}
+
+// The checked-in engine's cuts still use bilinear SVFs. Keep checking those
+// measurements against that design until wasm is rebuilt.
+function bilinearCut(kind, edge, rate, f) {
+  const r = Math.tan(Math.PI * f / rate) / Math.tan(Math.PI * edge / rate);
+  const count = 2 ** ((kind - 3) % 3);
+  let x = .8, y = 0;
+  for (let i = 0; i < count; ++i) {
+    const a = 1 - r * r, b = 2 * r * Math.cos(Math.PI * (2 * i + 1) / (4 * count));
+    const scale = (kind < 6 ? -r * r : 1) / (a * a + b * b);
+    [x, y] = [(x * a + y * b) * scale, (y * a - x * b) * scale];
+  }
+  return amplitude(Math.hypot(.2 + x, y));
+}
+
+for (const rate of [44100, 48000]) for (const kind of [3, 4, 5, 6, 7, 8]) {
+  const fc = kind < 6 ? 18000 : 12000;
+  const p = knobs({ 0: hz(fc), ...design(kind) });
+  const curve = S.surgicalCurve([S.surgicalBand(p, 0, rate)], 0, 100, rate);
+  for (const f of [fc, kind < 6 ? 9000 : 18000]) {
+    const ratio = kind < 6 ? fc / f : f / fc;
+    const loss = 10 * Math.log10(1 + ratio ** (4 << ((kind - 3) % 3)));
+    assert(Math.abs(curve(f) + loss) < .1, JSON.stringify({ rate, kind, f, loss, db: curve(f) }));
+  }
+}
+const limited = S.surgicalBand(knobs({ 0: 100, 3: 50, 92: undefined }), 0, 32000);
+assert.equal(limited.hz, 15680);
+assert(limited.response(Math.PI).every(Number.isFinite));
+
+// S88_SURGICAL_NATIVE points to a freshly built tests/surgical-eq.cpp.
+// At half Mix the picture must agree in phase as well as magnitude.
+if (process.env.S88_SURGICAL_NATIVE) {
+  const rows = execFileSync(process.env.S88_SURGICAL_NATIVE, ['--curves'], { encoding: 'utf8' });
+  let worst = 0;
+  for (const line of rows.trim().split('\n')) {
+    const [rate, kind, knob, f, actual] = line.split(' ').map(Number);
+    const p = knobs({ 0: knob, ...design(kind) });
+    const curve = S.surgicalCurve([S.surgicalBand(p, 0, rate)], 0, 50, rate);
+    worst = Math.max(worst, Math.abs(actual - curve(f)));
+  }
+  console.log('Native cuts vs picture, worst dB', worst);
+  assert(worst < .001);
 }
 
 async function open(rate) {
@@ -152,7 +196,9 @@ for (const rate of [44100, 48000]) {
     const curve = S.surgicalCurve([S.surgicalBand(p, 0, rate)], 0, 80, rate);
     for (const f of [50, 750, 2000, 3200, 5000, 16000, 18000]) {
       const actual = amplitude(magnitude(out, f, rate) / magnitude(dry, f, rate));
-      picture = Math.max(picture, Math.abs(actual - curve(f)));
+      const expected = legacy && kind >= 3 && kind <= 8
+        ? bilinearCut(kind, 3200 * 2 ** ((kind < 6 ? -4 : 4) / 12), rate, f) : curve(f);
+      picture = Math.max(picture, Math.abs(actual - expected));
     }
   }
   const idealShelf = (f, fc, q, db, kind) => {

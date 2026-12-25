@@ -468,7 +468,7 @@ function face(host, o = {}) {
       'data-k': host.id + '.p.' + zoom.k, title: zoom.tip,
       onchange() { ctx.put(zoom.k, +select.value, once()); host.paint(); }
     }, scales.map(([value, name]) => h('option', { value }, name)));
-    select.show = () => { select.selectedIndex = Math.round(ctx.x().p[zoom.k] * .03); };
+    select.show = () => { select.selectedIndex = Math.round((ctx.x().p[zoom.k] ?? zoom.def) * .03); };
     display = h('div', { class: 'eq-display', role: 'group',
       'aria-label': sheet.params[89].group }, toggle(89), toggle(90), add(clear),
       h('label', null, zoom.label, add(select)),
@@ -483,7 +483,7 @@ function face(host, o = {}) {
       const slope = add(control(ctx, 92 + i, 'S'));
       slope.classList.add('eq-slope');
       shown.push({ show() {
-        const shape = Math.round(ctx.x().p[i * 10 + 3] * .06);
+        const shape = Math.round((ctx.x().p[i * 10 + 3] ?? 0) * .06);
         slope.hidden = shape !== 3 && shape !== 4;
       } });
       row.replaceChildren(...[0, 1, 2].map(make), toggle(80 + i),

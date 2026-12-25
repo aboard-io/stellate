@@ -1687,7 +1687,7 @@ Table: Controls of SURGICAL EQ
 | **FREQUENCY 1** | 0 to 100 | 6 | Place the centre or edge from 20 Hz to 18 kHz. |
 | **GAIN 1** | 0 to 100 | 50 | Lift or lower by up to 18 dB. On a cut, 12 dB moves the edge an octave. On a notch, it doubles the Q. |
 | **WIDTH 1** | 0 to 100 | 30 | Raise Q from 0.35 to 20 for a narrower band. Shelves level off at 1.5. On cuts Q sets the detector width. |
-| **SHAPE 1** | 0 to 100 | 0 | In steps of ten, choose bell, low shelf, high shelf, three low cuts, three high cuts, notch or tilt. The slopes are 12, 24 and 48 dB per octave. |
+| **SHAPE 1** | 0 to 100 | 0 | Choose bell, low shelf, high shelf, low cut, high cut, notch or tilt at 0, 17, 33, 50, 67, 83 or 100. |
 | **CHANNEL 1** | 0 to 100 | 0 | Choose stereo, middle, side, left or right at 0, 25, 50, 75 or 100. |
 | **THRESHOLD 1** | 0 to 100 | 60 | Start moving at this level from −60 to 0 dB. The full range applies 6 dB above it. |
 | **RANGE 1** | 0 to 100 | 50 | Set the change from −18 to 18 dB. At 50 the band stays still. |
@@ -1697,7 +1697,7 @@ Table: Controls of SURGICAL EQ
 | **FREQUENCY 2** | 0 to 100 | 18 | Place the centre or edge from 20 Hz to 18 kHz. |
 | **GAIN 2** | 0 to 100 | 50 | Lift or lower by up to 18 dB. On a cut, 12 dB moves the edge an octave. On a notch, it doubles the Q. |
 | **WIDTH 2** | 0 to 100 | 30 | Raise Q from 0.35 to 20 for a narrower band. Shelves level off at 1.5. On cuts Q sets the detector width. |
-| **SHAPE 2** | 0 to 100 | 0 | In steps of ten, choose bell, low shelf, high shelf, three low cuts, three high cuts, notch or tilt. The slopes are 12, 24 and 48 dB per octave. |
+| **SHAPE 2** | 0 to 100 | 0 | Choose bell, low shelf, high shelf, low cut, high cut, notch or tilt at 0, 17, 33, 50, 67, 83 or 100. |
 | **CHANNEL 2** | 0 to 100 | 0 | Choose stereo, middle, side, left or right at 0, 25, 50, 75 or 100. |
 | **THRESHOLD 2** | 0 to 100 | 60 | Start moving at this level from −60 to 0 dB. The full range applies 6 dB above it. |
 | **RANGE 2** | 0 to 100 | 50 | Set the change from −18 to 18 dB. At 50 the band stays still. |
@@ -1707,7 +1707,7 @@ Table: Controls of SURGICAL EQ
 | **FREQUENCY 3** | 0 to 100 | 30 | Place the centre or edge from 20 Hz to 18 kHz. |
 | **GAIN 3** | 0 to 100 | 50 | Lift or lower by up to 18 dB. On a cut, 12 dB moves the edge an octave. On a notch, it doubles the Q. |
 | **WIDTH 3** | 0 to 100 | 30 | Raise Q from 0.35 to 20 for a narrower band. Shelves level off at 1.5. On cuts Q sets the detector width. |
-| **SHAPE 3** | 0 to 100 | 0 | In steps of ten, choose bell, low shelf, high shelf, three low cuts, three high cuts, notch or tilt. The slopes are 12, 24 and 48 dB per octave. |
+| **SHAPE 3** | 0 to 100 | 0 | Choose bell, low shelf, high shelf, low cut, high cut, notch or tilt at 0, 17, 33, 50, 67, 83 or 100. |
 | **CHANNEL 3** | 0 to 100 | 0 | Choose stereo, middle, side, left or right at 0, 25, 50, 75 or 100. |
 | **THRESHOLD 3** | 0 to 100 | 60 | Start moving at this level from −60 to 0 dB. The full range applies 6 dB above it. |
 | **RANGE 3** | 0 to 100 | 50 | Set the change from −18 to 18 dB. At 50 the band stays still. |
@@ -1717,7 +1717,7 @@ Table: Controls of SURGICAL EQ
 | **FREQUENCY 4** | 0 to 100 | 42 | Place the centre or edge from 20 Hz to 18 kHz. |
 | **GAIN 4** | 0 to 100 | 50 | Lift or lower by up to 18 dB. On a cut, 12 dB moves the edge an octave. On a notch, it doubles the Q. |
 | **WIDTH 4** | 0 to 100 | 30 | Raise Q from 0.35 to 20 for a narrower band. Shelves level off at 1.5. On cuts Q sets the detector width. |
-| **SHAPE 4** | 0 to 100 | 0 | In steps of ten, choose bell, low shelf, high shelf, three low cuts, three high cuts, notch or tilt. The slopes are 12, 24 and 48 dB per octave. |
+| **SHAPE 4** | 0 to 100 | 0 | Choose bell, low shelf, high shelf, low cut, high cut, notch or tilt at 0, 17, 33, 50, 67, 83 or 100. |
 | **CHANNEL 4** | 0 to 100 | 0 | Choose stereo, middle, side, left or right at 0, 25, 50, 75 or 100. |
 | **THRESHOLD 4** | 0 to 100 | 60 | Start moving at this level from −60 to 0 dB. The full range applies 6 dB above it. |
 | **RANGE 4** | 0 to 100 | 50 | Set the change from −18 to 18 dB. At 50 the band stays still. |
@@ -1727,7 +1727,7 @@ Table: Controls of SURGICAL EQ
 | **FREQUENCY 5** | 0 to 100 | 54 | Place the centre or edge from 20 Hz to 18 kHz. |
 | **GAIN 5** | 0 to 100 | 50 | Lift or lower by up to 18 dB. On a cut, 12 dB moves the edge an octave. On a notch, it doubles the Q. |
 | **WIDTH 5** | 0 to 100 | 30 | Raise Q from 0.35 to 20 for a narrower band. Shelves level off at 1.5. On cuts Q sets the detector width. |
-| **SHAPE 5** | 0 to 100 | 0 | In steps of ten, choose bell, low shelf, high shelf, three low cuts, three high cuts, notch or tilt. The slopes are 12, 24 and 48 dB per octave. |
+| **SHAPE 5** | 0 to 100 | 0 | Choose bell, low shelf, high shelf, low cut, high cut, notch or tilt at 0, 17, 33, 50, 67, 83 or 100. |
 | **CHANNEL 5** | 0 to 100 | 0 | Choose stereo, middle, side, left or right at 0, 25, 50, 75 or 100. |
 | **THRESHOLD 5** | 0 to 100 | 60 | Start moving at this level from −60 to 0 dB. The full range applies 6 dB above it. |
 | **RANGE 5** | 0 to 100 | 50 | Set the change from −18 to 18 dB. At 50 the band stays still. |
@@ -1737,7 +1737,7 @@ Table: Controls of SURGICAL EQ
 | **FREQUENCY 6** | 0 to 100 | 66 | Place the centre or edge from 20 Hz to 18 kHz. |
 | **GAIN 6** | 0 to 100 | 50 | Lift or lower by up to 18 dB. On a cut, 12 dB moves the edge an octave. On a notch, it doubles the Q. |
 | **WIDTH 6** | 0 to 100 | 30 | Raise Q from 0.35 to 20 for a narrower band. Shelves level off at 1.5. On cuts Q sets the detector width. |
-| **SHAPE 6** | 0 to 100 | 0 | In steps of ten, choose bell, low shelf, high shelf, three low cuts, three high cuts, notch or tilt. The slopes are 12, 24 and 48 dB per octave. |
+| **SHAPE 6** | 0 to 100 | 0 | Choose bell, low shelf, high shelf, low cut, high cut, notch or tilt at 0, 17, 33, 50, 67, 83 or 100. |
 | **CHANNEL 6** | 0 to 100 | 0 | Choose stereo, middle, side, left or right at 0, 25, 50, 75 or 100. |
 | **THRESHOLD 6** | 0 to 100 | 60 | Start moving at this level from −60 to 0 dB. The full range applies 6 dB above it. |
 | **RANGE 6** | 0 to 100 | 50 | Set the change from −18 to 18 dB. At 50 the band stays still. |
@@ -1747,7 +1747,7 @@ Table: Controls of SURGICAL EQ
 | **FREQUENCY 7** | 0 to 100 | 78 | Place the centre or edge from 20 Hz to 18 kHz. |
 | **GAIN 7** | 0 to 100 | 50 | Lift or lower by up to 18 dB. On a cut, 12 dB moves the edge an octave. On a notch, it doubles the Q. |
 | **WIDTH 7** | 0 to 100 | 30 | Raise Q from 0.35 to 20 for a narrower band. Shelves level off at 1.5. On cuts Q sets the detector width. |
-| **SHAPE 7** | 0 to 100 | 0 | In steps of ten, choose bell, low shelf, high shelf, three low cuts, three high cuts, notch or tilt. The slopes are 12, 24 and 48 dB per octave. |
+| **SHAPE 7** | 0 to 100 | 0 | Choose bell, low shelf, high shelf, low cut, high cut, notch or tilt at 0, 17, 33, 50, 67, 83 or 100. |
 | **CHANNEL 7** | 0 to 100 | 0 | Choose stereo, middle, side, left or right at 0, 25, 50, 75 or 100. |
 | **THRESHOLD 7** | 0 to 100 | 60 | Start moving at this level from −60 to 0 dB. The full range applies 6 dB above it. |
 | **RANGE 7** | 0 to 100 | 50 | Set the change from −18 to 18 dB. At 50 the band stays still. |
@@ -1757,13 +1757,33 @@ Table: Controls of SURGICAL EQ
 | **FREQUENCY 8** | 0 to 100 | 90 | Place the centre or edge from 20 Hz to 18 kHz. |
 | **GAIN 8** | 0 to 100 | 50 | Lift or lower by up to 18 dB. On a cut, 12 dB moves the edge an octave. On a notch, it doubles the Q. |
 | **WIDTH 8** | 0 to 100 | 30 | Raise Q from 0.35 to 20 for a narrower band. Shelves level off at 1.5. On cuts Q sets the detector width. |
-| **SHAPE 8** | 0 to 100 | 0 | In steps of ten, choose bell, low shelf, high shelf, three low cuts, three high cuts, notch or tilt. The slopes are 12, 24 and 48 dB per octave. |
+| **SHAPE 8** | 0 to 100 | 0 | Choose bell, low shelf, high shelf, low cut, high cut, notch or tilt at 0, 17, 33, 50, 67, 83 or 100. |
 | **CHANNEL 8** | 0 to 100 | 0 | Choose stereo, middle, side, left or right at 0, 25, 50, 75 or 100. |
 | **THRESHOLD 8** | 0 to 100 | 60 | Start moving at this level from −60 to 0 dB. The full range applies 6 dB above it. |
 | **RANGE 8** | 0 to 100 | 50 | Set the change from −18 to 18 dB. At 50 the band stays still. |
 | **ATTACK 8** | 0 to 100 | 50 | Take 1 to 100 ms to travel 63 percent of the way towards the change. |
 | **RELEASE 8** | 0 to 100 | 50 | Take 10 to 1000 ms to travel 63 percent of the way back. |
 | **TRIGGER 8** | 0 to 100 | 100 | At 0 follow this band. At 100 follow the track or pad chosen under Hears, or this band if none is selected. |
+| **BYPASS 1** | 0 to 100 | 0 | Set to 100 to bypass the band or 0 to hear it again with its settings intact. |
+| **BYPASS 2** | 0 to 100 | 0 | Set to 100 to bypass the band or 0 to hear it again with its settings intact. |
+| **BYPASS 3** | 0 to 100 | 0 | Set to 100 to bypass the band or 0 to hear it again with its settings intact. |
+| **BYPASS 4** | 0 to 100 | 0 | Set to 100 to bypass the band or 0 to hear it again with its settings intact. |
+| **BYPASS 5** | 0 to 100 | 0 | Set to 100 to bypass the band or 0 to hear it again with its settings intact. |
+| **BYPASS 6** | 0 to 100 | 0 | Set to 100 to bypass the band or 0 to hear it again with its settings intact. |
+| **BYPASS 7** | 0 to 100 | 0 | Set to 100 to bypass the band or 0 to hear it again with its settings intact. |
+| **BYPASS 8** | 0 to 100 | 0 | Set to 100 to bypass the band or 0 to hear it again with its settings intact. |
+| **OUTPUT TRIM** | 0 to 100 | 50 | Adjust the filtered signal before Mix from −18 to 18 dB. At 50 the level stays the same. |
+| **FREEZE** | 0 to 100 | 0 | Set to 100 to pause the spectrum or 0 to resume it. The bands keep working. |
+| **PEAK HOLD** | 0 to 100 | 0 | Set to 100 to keep the highest output level at each frequency. Clear peaks starts the trace again. Set to 0 to stop holding peaks. |
+| **GAIN SCALE** | 0 to 100 | 67 | Show ±3, ±6, ±12 or ±24 dB at 0, 33, 67 or 100. This changes only the picture. |
+| **SLOPE 1** | 0 to 100 | 0 | For a low or high cut, choose 12, 24 or 48 dB per octave at 0, 50 or 100. |
+| **SLOPE 2** | 0 to 100 | 0 | For a low or high cut, choose 12, 24 or 48 dB per octave at 0, 50 or 100. |
+| **SLOPE 3** | 0 to 100 | 0 | For a low or high cut, choose 12, 24 or 48 dB per octave at 0, 50 or 100. |
+| **SLOPE 4** | 0 to 100 | 0 | For a low or high cut, choose 12, 24 or 48 dB per octave at 0, 50 or 100. |
+| **SLOPE 5** | 0 to 100 | 0 | For a low or high cut, choose 12, 24 or 48 dB per octave at 0, 50 or 100. |
+| **SLOPE 6** | 0 to 100 | 0 | For a low or high cut, choose 12, 24 or 48 dB per octave at 0, 50 or 100. |
+| **SLOPE 7** | 0 to 100 | 0 | For a low or high cut, choose 12, 24 or 48 dB per octave at 0, 50 or 100. |
+| **SLOPE 8** | 0 to 100 | 0 | For a low or high cut, choose 12, 24 or 48 dB per octave at 0, 50 or 100. |
 
 ```spl alone
 track.select t=2

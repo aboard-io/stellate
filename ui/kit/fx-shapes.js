@@ -725,20 +725,73 @@ const parted = kind => face => {
   }
   return { two: !!b, reset() { a.reset?.(); b?.reset?.(); }, handles: a.handles.concat(sides), hear: (kind, d) => { a.hear(kind, d); b?.hear(kind, d); }, look, kinds: a.kinds.concat(b ? b.kinds : []) };
 };
+const rootPair = (wr, d) => {
+  const wc = Math.min(wr, Math.PI), dc = d + Math.max(0, wr - Math.PI) * .5;
+  const r = wc * Math.sqrt(Math.abs(dc * dc - 1)), e = Math.exp(-wc * dc);
+  const a = -2 * e * (dc <= 1 ? Math.cos(r) : Math.cosh(r)), b2 = e * e;
+  return {
+    a, b2, at: (ct, st) => [(1 + b2) * ct + a, (1 - b2) * st],
+    power: c => ((1 + b2) * c + a) ** 2 + (1 - b2) ** 2 * (1 - c * c)
+  };
+};
+
+function correction(err) {
+  err[10] += .62 * (err[9] - err[10]);
+  const lo = Math.min(...err), hi = Math.max(...err), h = [], c = [];
+  if (hi - lo < .001) h.push(Math.exp((lo + hi) * .5));
+  else {
+    err[0] *= .5;
+    err[10] *= .5;
+    for (let i = 0; i <= 10; i++) {
+      const sum = err.reduce((s, v, j) => s + v * Math.cos(i * j * Math.PI / 10), 0);
+      c.push(sum * (i && i < 10 ? .2 : .1));
+      h.push(i ? h.reduce((s, v, j) => s + (i - j) * c[i - j] * v / i, 0) : Math.exp(c[0]));
+    }
+  }
+  return h;
+}
+
+// The same normalized frequency grid as the engine. Make only the rows
+// needed for this picture and reuse them as the band moves.
+const cutRows = new Map(), cutIntervals = 64;
+function cutRow(kind, index) {
+  const key = kind * (cutIntervals + 1) + index;
+  if (cutRows.has(key)) return cutRows.get(key);
+  const w = Math.max(.0001, Math.PI * index / cutIntervals);
+  const count = 2 ** ((kind - 3) % 3);
+  const poles = Array.from({ length: count }, (_, i) => {
+    const p = rootPair(w, Math.cos(Math.PI * (2 * i + 1) / (4 * count)));
+    const dc = 1 + p.a + p.b2, ny = 1 - p.a + p.b2, g = Math.sqrt(dc / ny);
+    return { r: g / w, k: 2 * (1 - p.b2) / (ny * g), dc, power: p.power };
+  });
+  const h = correction(Array.from({ length: 11 }, (_, j) => {
+    if (!j) return 0;
+    const t = Math.PI * j / 10, c = Math.cos(t);
+    const power = poles.reduce((v, p) => v * p.power(c) / p.dc ** 2, 1);
+    const z = kind < 6 ? (t * t / (2 - 2 * c)) ** (2 * count) : 1;
+    return .5 * Math.log(power * z / (1 + (t / w) ** (4 * count)));
+  }));
+  const row = { poles, h };
+  cutRows.set(key, row);
+  return row;
+}
+
 // The digital transfer of one band, including phase for parallel Mix.
 // The same sampled roots and causal correction as SurgicalEq.cpp.
 function surgicalBand(p, b, sr, move = 0) {
-  const k = 10 * b, shape = Math.round(p[k + 3] * .06);
+  const k = 10 * b, shape = Math.round((p[k + 3] ?? 0) * .06);
   const kind = shape === 3 || shape === 4
-    ? (shape === 3 ? 3 : 6) + Math.round(p[92 + b] / 50)
+    ? (shape === 3 ? 3 : 6) + Math.round((p[92 + b] ?? 0) / 50)
     : shape < 3 ? shape : shape + 4;
   const bypass = p[80 + b] >= 50;
-  const gain = (p[k + 1] - 50) * .36 + (bypass ? 0 : move);
-  let hz = 20 * 900 ** (p[k] / 100), q = .35 * (20 / .35) ** (p[k + 2] / 100);
-  const channel = Math.round(p[k + 4] / 25);
+  const gain = ((p[k + 1] ?? 50) - 50) * .36 + (bypass ? 0 : move);
+  let hz = 20 * 900 ** ((p[k] ?? 6 + 12 * b) / 100);
+  let q = .35 * (20 / .35) ** ((p[k + 2] ?? 30) / 100);
+  const channel = Math.round((p[k + 4] ?? 0) / 25);
   if (kind >= 3 && kind <= 8)
     hz = clamp(hz * 2 ** ((kind < 6 ? -gain : gain) / 12), 20, 18000);
   if (kind === 9) q = clamp(q * 2 ** (gain / 12), .1, 80);
+  hz = Math.min(hz, sr * .49);
   if (bypass) return { hz, channel, active: false, response: () => [1, 0] };
   const w = 2 * Math.PI * hz / sr;
   const div = (x, y, a, c) => {
@@ -747,22 +800,13 @@ function surgicalBand(p, b, sr, move = 0) {
   };
   const mul = ([x, y], [a, c]) => [x * a - y * c, x * c + y * a];
   const sections = [];
-  let matched;
+  let matched, h;
   if ((!kind || kind === 1 || kind === 2 || kind === 10) && gain) {
-    const pair = (wr, d) => {
-      const wc = Math.min(wr, Math.PI), dc = d + Math.max(0, wr - Math.PI) * .5;
-      const r = wc * Math.sqrt(Math.abs(dc * dc - 1)), e = Math.exp(-wc * dc);
-      const a = -2 * e * (dc <= 1 ? Math.cos(r) : Math.cosh(r)), b2 = e * e;
-      return {
-        at: (ct, st) => [(1 + b2) * ct + a, (1 - b2) * st],
-        power: c => ((1 + b2) * c + a) ** 2 + (1 - b2) ** 2 * (1 - c * c)
-      };
-    };
     let pole, zero, ideal;
     if (!kind) {
       const A = 10 ** (gain / 40);
-      pole = pair(w, .5 / (q * A));
-      zero = pair(w, .5 * A / q);
+      pole = rootPair(w, .5 / (q * A));
+      zero = rootPair(w, .5 * A / q);
       ideal = x => {
         const d = (1 - x * x) ** 2;
         return (d + (x * A / q) ** 2) / (d + (x / (A * q)) ** 2);
@@ -770,8 +814,8 @@ function surgicalBand(p, b, sr, move = 0) {
     } else {
       const a = 10 ** (gain / (kind === 10 ? 20 : 40)), dk = 1 / Math.min(q, 1.5);
       const sa = Math.sqrt(a), v = kind === 10 ? 1 / a : 1;
-      pole = pair(kind === 1 ? w / sa : w * sa, dk * .5);
-      zero = pair(kind === 1 ? w * sa : w / sa, dk * .5);
+      pole = rootPair(kind === 1 ? w / sa : w * sa, dk * .5);
+      zero = rootPair(kind === 1 ? w * sa : w / sa, dk * .5);
       ideal = x => {
         const x2 = x * x;
         return kind === 1
@@ -785,41 +829,35 @@ function surgicalBand(p, b, sr, move = 0) {
       const t = Math.PI * i / 10, x = t / w, c = Math.cos(t);
       return .5 * Math.log(ideal(x) * pole.power(c) / zero.power(c));
     });
-    err[10] += .62 * (err[9] - err[10]);
-    const lo = Math.min(...err), hi = Math.max(...err), h = [], c = [];
-    if (hi - lo < .001) h.push(Math.exp((lo + hi) * .5));
-    else {
-      err[0] *= .5;
-      err[10] *= .5;
-      for (let i = 0; i <= 10; i++) {
-        const sum = err.reduce((s, v, j) => s + v * Math.cos(i * j * Math.PI / 10), 0);
-        c.push(sum * (i && i < 10 ? .2 : .1));
-        h.push(i ? h.reduce((s, v, j) => s + (i - j) * c[i - j] * v / i, 0) : Math.exp(c[0]));
-      }
-    }
-    matched = (ct, st) => {
+    h = correction(err);
+    matched = (ct, st) => div(...zero.at(ct, st), ...pole.at(ct, st));
+  } else if (kind >= 3 && kind <= 8) {
+    const index = w * (cutIntervals / Math.PI), j = Math.floor(index);
+    const a = cutRow(kind, j), b = cutRow(kind, j + 1);
+    const lerp = (x, y) => x + (index - j) * (y - x);
+    h = Array.from({ length: Math.max(a.h.length, b.h.length) },
+      (_, i) => lerp(a.h[i] ?? 0, b.h[i] ?? 0));
+    a.poles.forEach((p, i) => {
+      const r = lerp(p.r, b.poles[i].r), g = w * r, k = lerp(p.k, b.poles[i].k);
+      const m = kind < 6 ? 4 * r * r : g * g;
+      sections.push([g, k, m, (kind < 6 ? 0 : 2 * g) - k * m, (kind < 6 ? 0 : 1) - m]);
+    });
+  } else if (kind === 9) sections.push([Math.tan(w / 2), 1 / q, 1, -1 / q, 0]);
+  const response = (t, ct = Math.cos(t), st = Math.sin(t)) => {
+    let z = matched ? matched(ct, st) : [1, 0];
+    if (h) {
       let x = h[h.length - 1], y = 0;
       for (let j = h.length - 2; j >= 0; j--) {
         const nx = x * ct + y * st + h[j];
         y = y * ct - x * st;
         x = nx;
       }
-      return mul(div(...zero.at(ct, st), ...pole.at(ct, st)), [x, y]);
-    };
-  } else if (kind >= 3 && kind <= 8) {
-    const count = 2 ** ((kind - 3) % 3);
-    for (let i = 0; i < count; i++) {
-      const d = 2 * Math.cos(Math.PI * (2 * i + 1) / (4 * count));
-      sections.push(kind < 6 ? [1, d, 1, -d, -1] : [1, d, 0, 0, 1]);
+      z = mul(z, [x, y]);
     }
-  } else if (kind === 9) sections.push([1, 1 / q, 1, -1 / q, 0]);
-  const tanHalfW = Math.tan(w / 2);
-  const response = (t, ct = Math.cos(t), st = Math.sin(t)) => {
-    if (matched) return matched(ct, st);
-    let z = [1, 0];
-    const th = ct > -1 + 1e-12 ? st / (1 + ct) : Math.tan(t / 2);
+    if (ct === -1) return sections.reduce((v, section) => mul(v, [section[2], 0]), z);
+    const th = st / (1 + ct);
     for (const [g, d, m, u, v] of sections) {
-      const r = th / (g * tanHalfW);
+      const r = th / g;
       const [x, y] = div(v, r * u, 1 - r * r, d * r);
       z = mul(z, [x + m, y]);
     }
@@ -879,7 +917,7 @@ function surgicalMeter(x, y, right, level, threshold, range, band) {
   return parts.join('');
 }
 
-const gainScale = p => 3 * 2 ** Math.round(p[91] * .03);
+const gainScale = p => 3 * 2 ** Math.round((p[91] ?? 67) * .03);
 
 function surgicalShape(face) {
   let spectrum, other, release, source = -1, drag, last, held;
@@ -1107,7 +1145,8 @@ function surgicalShape(face) {
       for (const b of filters) if (b.active)
         for (let i = -8; i <= 8; i++) hz.push(clamp(b.hz * (1 + i * .004), 20, 18000));
       hz.sort((a, b) => a - b);
-      const trace = fn => hz.map(f => [X(f), Y(fn(f))]);
+      const audible = hz.filter(f => f <= sr / 2);
+      const trace = fn => audible.map(f => [X(f), Y(fn(f))]);
       const pts = trace(response);
       if (motion.some(Boolean) || p.some((v, j) => v !== settings[j])) {
         const bk = JSON.stringify([settings, sr]);

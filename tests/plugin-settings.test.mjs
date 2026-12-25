@@ -17,7 +17,9 @@ test.after(() => fs.rmSync(dir, { recursive: true, force: true }));
 const plain = (/** @type {string} */ k) => k.replace(/^tracks\.0\.patch\./, '').replace('tracks.0.mode', 'mode');
 
 test('every setting is published, or is left out for a reason that is written down', () => {
-  assert.equal(plugs.length, 20); const used = new Set();
+  const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugins/catalog.json'), 'utf8'));
+  assert.deepEqual(plugs.map(p => p.id).sort(), catalog.plugins.map(p => p.id).sort());
+  const used = new Set();
   for (const { id, has } of plugs) {
     const mine = new Set(Object.values(has.covers).flat().map(plain)), lost = [];
     for (const s of has.all) { if (mine.has(s) || (s === 'track level' && mine.has('tracks.0.level'))) continue; const why = LEFT.find(([who, which]) => (who === id || who === has.kind) && which.test(s)); if (why) used.add(why); else lost.push(s); }

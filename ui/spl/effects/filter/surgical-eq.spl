@@ -292,43 +292,43 @@ effect "SURGICAL EQ"
 
   knob BYPASS1 = 0
   control BYPASS1 "Bypass 1" choice 0 1 "" "Leave the band out without changing its settings."
-  mark BYPASS1 0 "In"
-  mark BYPASS1 100 "Out"
+  mark BYPASS1 0 "Off"
+  mark BYPASS1 100 "On"
 
   knob BYPASS2 = 0
   control BYPASS2 "Bypass 2" choice 0 1 "" "Leave the band out without changing its settings."
-  mark BYPASS2 0 "In"
-  mark BYPASS2 100 "Out"
+  mark BYPASS2 0 "Off"
+  mark BYPASS2 100 "On"
 
   knob BYPASS3 = 0
   control BYPASS3 "Bypass 3" choice 0 1 "" "Leave the band out without changing its settings."
-  mark BYPASS3 0 "In"
-  mark BYPASS3 100 "Out"
+  mark BYPASS3 0 "Off"
+  mark BYPASS3 100 "On"
 
   knob BYPASS4 = 0
   control BYPASS4 "Bypass 4" choice 0 1 "" "Leave the band out without changing its settings."
-  mark BYPASS4 0 "In"
-  mark BYPASS4 100 "Out"
+  mark BYPASS4 0 "Off"
+  mark BYPASS4 100 "On"
 
   knob BYPASS5 = 0
   control BYPASS5 "Bypass 5" choice 0 1 "" "Leave the band out without changing its settings."
-  mark BYPASS5 0 "In"
-  mark BYPASS5 100 "Out"
+  mark BYPASS5 0 "Off"
+  mark BYPASS5 100 "On"
 
   knob BYPASS6 = 0
   control BYPASS6 "Bypass 6" choice 0 1 "" "Leave the band out without changing its settings."
-  mark BYPASS6 0 "In"
-  mark BYPASS6 100 "Out"
+  mark BYPASS6 0 "Off"
+  mark BYPASS6 100 "On"
 
   knob BYPASS7 = 0
   control BYPASS7 "Bypass 7" choice 0 1 "" "Leave the band out without changing its settings."
-  mark BYPASS7 0 "In"
-  mark BYPASS7 100 "Out"
+  mark BYPASS7 0 "Off"
+  mark BYPASS7 100 "On"
 
   knob BYPASS8 = 0
   control BYPASS8 "Bypass 8" choice 0 1 "" "Leave the band out without changing its settings."
-  mark BYPASS8 0 "In"
-  mark BYPASS8 100 "Out"
+  mark BYPASS8 0 "Off"
+  mark BYPASS8 100 "On"
 
   knob TRIM = 50
   control TRIM "Output trim" linear -18 18 "dB" "Adjust the filtered signal before Mix."

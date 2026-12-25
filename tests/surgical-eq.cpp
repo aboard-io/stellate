@@ -4,6 +4,10 @@
 #endif
 #include "SurgicalEq.h"
 #include "Model.h"
+#include <algorithm>
+#include <ctime>
+#include <cstdio>
+#include <cstring>
 #include <cassert>
 #include <cmath>
 
@@ -116,40 +120,182 @@ static void trim() {
     }
 }
 
-// Check both cuts in the bilinear transform's frequency domain.
-// The cutoff stays at -3.01 dB.
-static void slopes(double rate) {
-    const double pi = 3.141592653589793;
-    for (int edge : {3, 6}) for (int slope = 0; slope < 3; ++slope) {
+// Measure in Hz, including the top octave where bilinear cuts used to warp.
+// --curves also supplies the native parallel response to surgical-eq.test.mjs.
+static void slopes(double rate, bool curves = false) {
+    constexpr double pi = 3.141592653589793;
+    for (int edge : {3, 6}) for (int slope = 0; slope < 3; ++slope)
+    for (double fc : {1000., 12000., 18000.}) {
         SurgicalEq eq;
         auto s = flat();
-        s.p[0] = float(100 * std::log(1000. / 20) / std::log(900.));
+        s.p[0] = float(100 * std::log(fc / 20) / std::log(900.));
         s.p[3] = edge == 3 ? 50 : 67;
         s.p[92] = float(slope * 50);
         constexpr int n = 8192;
         float l[n] = {1}, r[n] = {1};
         eq.process(s, rate, l, r, n, nullptr, -1);
-        auto db = [&](double ratio) {
-            const double g = std::tan(pi * 1000 / rate);
-            const double w = 2 * std::atan(g * (edge == 3 ? 1 / ratio : ratio));
+        const double step = slope == 2 ? 2 : 4;
+        for (double f : {fc, fc / step, std::min(18000., fc * step), 16800.}) {
             double x = 0, y = 0;
+            const double w = 2 * pi * f / rate;
             for (int i = 0; i < n; ++i) {
                 assert(l[i] == r[i] && std::isfinite(l[i]));
                 x += l[i] * std::cos(i * w);
                 y += l[i] * std::sin(i * w);
             }
-            return 20 * std::log10(std::hypot(x, y));
-        };
-        assert(std::abs(db(1) + 3.0103) < .01);
-        // Use the exact Butterworth response before float noise dominates.
-        const int order = 2 << slope;
-        const double ratio = slope == 2 ? 2 : 4;
-        const double loss = 10 * std::log10(1 + std::pow(ratio, 2 * order));
-        assert(std::abs(db(ratio) + loss) < .03);
+            const double ratio = edge == 3 ? fc / f : f / fc;
+            const double loss = 10 * std::log10(1 + std::pow(ratio, 4 << slope));
+            const double tolerance = fc == 1000 && f <= 4000 ? (f == fc ? .01 : .03) : .1;
+            if (loss < 80) assert(std::abs(20 * std::log10(std::hypot(x, y)) + loss) < tolerance);
+            if (curves) std::printf("%.0f %d %.9g %.0f %.9g\n", rate, edge + slope, s.p[0], f,
+                                    20 * std::log10(std::hypot(.5 + .5 * x, .5 * y)));
+        }
     }
 }
 
-int main() {
+static void detectorReset() {
+    for (int change = 0; change < 4; ++change) {
+        SurgicalEq eq;
+        auto s = flat();
+        s.p[0] = 50;
+        s.p[1] = 67;
+        s.p[5] = 100; // below threshold, depth already zero
+        s.p[6] = 25;
+        s.p[9] = 0;
+        float key[32] = {}, l[32] = {}, r[32] = {};
+        r[31] = .5f;
+        eq.process(s, 48000, l, r, 32, key, -1);
+        assert(eq.level(0) > -120 && !eq.move(0));
+        if (change == 0) s.p[6] = 50;
+        if (change == 1) s.p[4] = 75;
+        if (change == 2) s.p[9] = 100;
+        if (change == 3) s.p[0] = 90;
+        std::fill_n(r, 32, 0.f);
+        eq.process(s, 48000, l, r, 32, key, -1);
+        assert(eq.level(0) == -120);
+        s.p[4] = s.p[9] = 0;
+        s.p[6] = 25;
+        std::fill_n(r, 32, 0.f);
+        eq.process(s, 48000, l, r, 32, key, -1);
+        assert(eq.level(0) == -120);
+    }
+}
+
+static void removal() {
+    SurgicalEq a, b;
+    auto s = flat();
+    s.p[1] = 75;
+    for (int i = 0; i < 4; ++i) {
+        float l[128] = {.2f}, r[128] = {}, x[128] = {.2f}, y[128] = {};
+        a.process(i ? InsertSlot{} : s, 48000, l, r, 128, nullptr, -1);
+        b.process(s, 48000, x, y, 128, nullptr, -1);
+        for (int j = 0; j < 128; ++j) assert(l[j] == x[j] && r[j] == y[j]);
+        s.mix = 0;
+    }
+}
+
+static void flatDuringFade() {
+    SurgicalEq eq;
+    auto s = flat();
+    s.p[1] = 50.00002f; // the next step to zero reaches flat in one quantum
+    s.p[92] = 100;
+    float last = .2f;
+    for (int block = 0; block < 24; ++block) {
+        if (block == 1) s.p[0] = 70;
+        if (block == 2) s.p[1] = 50;
+        if (block == 3) s.p[3] = 50;
+        float l[32], r[32] = {};
+        std::fill_n(l, 32, .2f);
+        eq.process(s, 48000, l, r, 32, nullptr, -1);
+        for (float v : l) { assert(std::abs(v - last) < .005); last = v; }
+    }
+    assert(std::abs(last) < .001);
+}
+
+static void firHistory() {
+    SurgicalEq eq;
+    auto s = flat();
+    s.p[1] = 50 + 12.f / .36f;
+    for (int block = 0; block < 120; ++block) {
+        s.p[0] = block && block < 90 ? 51 : 56; // cross the correction boundary slowly
+        float l[32] = {}, r[32] = {.1f}; // keep processing when the left has settled
+        if (block < 3) std::fill_n(l, 32, .5f);
+        eq.process(s, 48000, l, r, 32, nullptr, -1);
+        if (block >= 90) for (float v : l) assert(std::abs(v) < 1e-10);
+    }
+}
+
+static void lowRates() {
+    for (double rate : {22050., 32000., 36000.})
+    for (float shape : {50.f, 67.f, 83.f}) for (int solo : {-1, 0}) {
+        SurgicalEq eq;
+        auto s = flat();
+        s.p[0] = s.p[92] = 100;
+        s.p[3] = shape;
+        s.p[6] = 25;
+        float l[2048] = {.5f}, r[2048] = {};
+        eq.process(s, rate, l, r, 2048, nullptr, solo);
+        for (float v : l) assert(std::abs(v) < 2);
+        assert(eq.level(0) < -100);
+    }
+}
+
+// Sweep eight steep stereo cuts continuously, with no jumps between paths.
+// Keep both channels sounding throughout so no quantum can go to sleep.
+static void movingCuts(bool measure) {
+    constexpr int size = 128;
+    const int blocks = measure ? 2048 : 128;
+    float left[size], right[size];
+    for (int i = 0; i < size; ++i) {
+        left[i] = float(.2 * std::sin(2 * 3.141592653589793 * i / size));
+        right[i] = float(.1 * std::cos(2 * 3.141592653589793 * i / size));
+    }
+    for (float start : {45.f, 88.f}) {
+        auto s = flat();
+        for (int b = 0; b < 8; ++b) {
+            s.p[10 * b + 3] = 67;
+            s.p[92 + b] = 100;
+        }
+        double times[11];
+        for (double& time : times) {
+            SurgicalEq eq;
+            float last = 0, prev = 0;
+            const auto begin = std::clock();
+            for (int i = 0; i < blocks; ++i) {
+                float l[size], r[size];
+                std::copy_n(left, size, l);
+                std::copy_n(right, size, r);
+                for (int b = 0; b < 8; ++b)
+                    s.p[10 * b] = start + b + (i % 2 ? 2 : -2);
+                eq.process(s, 48000, l, r, size, nullptr, -1);
+                if (!measure) for (float v : l) {
+                    if (i > 16) assert(std::abs(v - 2 * last + prev) < .005);
+                    prev = last;
+                    last = v;
+                }
+            }
+            if (!measure) break;
+            time = 1e9 * (std::clock() - begin) / (CLOCKS_PER_SEC * double(blocks * size));
+        }
+        if (measure) {
+            std::sort(times, times + 11);
+            std::printf("Eight moving 48 dB/oct stereo high cuts (knob %.0f): %.1f ns/frame\n", start, times[5]);
+        }
+    }
+}
+
+int main(int argc, char** argv) {
+    if (argc == 2 && !std::strcmp(argv[1], "--bench")) { movingCuts(true); return 0; }
+    if (argc == 2 && !std::strcmp(argv[1], "--curves")) {
+        for (double rate : {44100., 48000., 96000., 192000.}) slopes(rate, true);
+        return 0;
+    }
+    movingCuts(false);
+    detectorReset();
+    removal();
+    flatDuringFade();
+    firHistory();
+    lowRates();
     trim();
     detector();
     switchCuts();

@@ -133,7 +133,7 @@ public:
         if (s.type == INS_SURGICAL && !s.on) {
             // A live input can be sounding with the transport stopped.
             if (heldType == s.type && bypass < 1) return true;
-            if (surgical) surgical->reset();
+            if (surgical && (heldType != INS_OFF || bypass < 1)) surgical->reset();
             heldType = INS_OFF;
             bypass = 1;
             return false;
