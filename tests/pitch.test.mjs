@@ -135,3 +135,92 @@ test('the first offline render already plays the new pitch', async () => {
   };
   assert.ok(level(261.626) > 20 * level(220));
 });
+
+test('trimmed, looped, reversed and warped clips play the fixed take', async () => {
+  const worker = await engine(), { call, m } = await engine();
+  const notes = [{ ...note, b: 20000, to: 60 }, { a: 24000, b: 45000, was: 57, to: 55, gain: 6 }];
+  const other = [{ ...note, b: 20000, to: 62 }];
+  // The same corrections as ordinary recordings, media 2 and 3.
+  const plain = list => {
+    worker.call('setSong', song(list));
+    const job = worker.str(JSON.stringify(worker.call('sungJobs')[0]));
+    assert.equal(worker.m._s88_sung_build(1, job), 1);
+    const at = worker.m._s88_take_part(-1, 0) >> 2;
+    const data = worker.m.HEAPF32.slice(at, at + sr * 2);
+    return call('audioImportPcm', Buffer.from(data.buffer).toString('base64'), sr, 2, 'fixed');
+  };
+  worker.call('sungJobs'); // from here on it leaves the making to others
+  const [first, second] = [plain(notes), plain(other)];
+  const render = clips => {
+    const s = { v: 4, bpm: 120, master: 80, scenes: [{ id: 'a', pats: [0] }], sections: [{ scene: 'a', bars: 2 }],
+      tracks: [{ mode: 4, level: 100, patterns: [{ len: 16, notes: [] }], clips }] };
+    assert.equal(call('setSong', s), true);
+    call('stop');
+    call('transport', { mode: 'SONG' });
+    call('play');
+    const out = new Float32Array(sr * 2);
+    for (let i = 0; i + 128 <= out.length; i += 128) {
+      m._s88_process(128);
+      const p = m._s88_out_left() >> 2;
+      out.set(m.HEAPF32.subarray(p, p + 128), i);
+    }
+    return out;
+  };
+  const same = (a, b, name) => {
+    let worst = 0, level = 0;
+    for (let i = 0; i < a.length; ++i) {
+      worst = Math.max(worst, Math.abs(a[i] - b[i]));
+      level = Math.max(level, Math.abs(b[i]));
+    }
+    assert.ok(level > .01, name + ' sounds');
+    assert.ok(worst < 1e-6, name + ' differs by ' + worst);
+  };
+  const base = { lock: 0, at: 0 };
+  const kinds = {
+    whole: {}, trimmed: { from: 7001, len: 25000 }, looped: { from: 3000, len: 9000, loops: 4 },
+    reversed: { rev: 1 }, slower: { lock: 1, bpm: 150 },
+    faded: { fadeIn: 5000, fadeOut: 9000, gain: -3 },
+  };
+  for (const [name, clip] of Object.entries(kinds)) {
+    render([{ ...base, ...clip, media: first }]);
+    const want = render([{ ...base, ...clip, media: first }]);
+    render([{ ...base, ...clip, media: 1, sung: { v: 1, notes } }]);
+    same(render([{ ...base, ...clip, media: 1, sung: { v: 1, notes } }]), want, name);
+  }
+  const at = { ...base, at: 32 };
+  const pair = [{ ...base, media: 1, sung: { v: 1, notes } }, { ...at, media: 1, sung: { v: 1, notes: other } }];
+  render([{ ...base, media: first }, { ...at, media: second }]);
+  const want = render([{ ...base, media: first }, { ...at, media: second }]);
+  render(pair);
+  same(render(pair), want, 'two clips on one take');
+  // Saved and opened, the song still has both.
+  const saved = JSON.parse(call('getSong'));
+  assert.deepEqual(saved.tracks[0].clips.map(c => c.sung.notes.length), [2, 1]);
+  assert.equal(call('budget').takes.used, 5 * sr * 8);
+  render([{ ...base, media: 1 }]);
+  assert.equal(call('budget').takes.used, 3 * sr * 8);
+});
+
+test('fixed notes stay on their sound when the take is cut or turned round', async () => {
+  const require = createRequire(import.meta.url), H = require('./headless.js').boot();
+  await H.ready;
+  const { S88App: A, S88C: C, S88Spl: Spl } = window, clip = () => H.M.song.tracks[0].clips[0];
+  const top = 'use "studios"\ntrack.select t=0\ntrack.mode v=3\naudio.sample group="GONG"\n';
+  const edit = async (op, from, to) => {
+    await C.exec('song.init', {}, { confirmed: true });
+    const r = await Spl.run(top, A.splHost);
+    assert.ok(r.ok, r.error);
+    const size = H.M.takes.find(t => t.id === clip().media).frames;
+    H.M.song.tracks[0].clips[0].sung = { v: 1, notes: [
+      { a: 1000, b: 9000, was: 57, to: 58 }, { a: 20000, b: 30000, was: 57, to: 60, start: 21000, end: 31000 },
+    ] };
+    await C.exec('audio.select', { from, to: to || size });
+    await C.exec('audio.edit', { op });
+    return { size, notes: clip().sung.notes.map(n => [n.a, n.b, n.to, n.start, n.end]) };
+  };
+  const none = undefined;
+  assert.deepEqual((await edit('CUT', 10000, 15000)).notes, [[1000, 9000, 58, none, none], [15000, 25000, 60, 16000, 26000]]);
+  assert.deepEqual((await edit('CROP', 15000, 40000)).notes, [[5000, 15000, 60, 6000, 16000]]);
+  const { size, notes } = await edit('REVERSE', 0);
+  assert.deepEqual(notes, [[size - 30000, size - 20000, 60, size - 31000, size - 21000], [size - 9000, size - 1000, 58, none, none]]);
+});

@@ -164,7 +164,7 @@ S88_API int s88_sung_build(int id,const char* request) {
     if (!request) return 0;
     const auto* m=store.find(id);
     if (!m || !m->take) return 0;
-    auto take=studio->sung.make(*m,s88::Json::parse(request));
+    auto take=s88::SungStore::make(studio->sung.cache,*m,s88::Json::parse(request));
     if (!take) return 0;
     store.items[-1].take=std::move(take);
     return 1;

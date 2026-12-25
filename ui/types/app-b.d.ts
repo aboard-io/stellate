@@ -84,6 +84,7 @@ interface S88AppApi {
   AUDIO_TOOLS: AudioTool[]; // (audio.js)
   /** the takes no song in the history points at, let go */
   audioGc(): void; // (audio.js)
+  sungMoved(notes: any[], op: string, from: number, to: number, grown: number): any[]; // (audio.js)
   audioParts: {
     rateOf(cl: { media: number } | null | undefined): number; TOOLS: AudioTool[]; FX_SRC: string[]; st(): UiState['audio']; takeOf(id: number): Take | undefined;
     fmtStep(v: number): string; fmtSecs(f: number, rate: number): string; CLIPF: Record<string, AudioClipField>;
@@ -206,6 +207,7 @@ interface FilesParts {
 interface AudioClip {
   media: number; at?: number; from?: number; len?: number; loops?: number; fadeIn?: number; fadeOut?: number; gain?: number; lock?: number; bpm?: number;
   mute?: number; rev?: number; pitch?: number; curve?: number; mode?: string; marks?: number[][]; hits?: number[]; passes?: number[]; name?: string; comp?: string;
+  sung?: { v: number; notes: any[] }; // (docs/PITCH.md)
 }
 /** a clip's field as AUDIO shows it: [label, min, max, default, step, tip] */
 type AudioClipField = [string, number, number, number, number, string];

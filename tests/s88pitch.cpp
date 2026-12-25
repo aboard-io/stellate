@@ -10,7 +10,7 @@
 #include <cstdio>
 #include <fstream>
 using namespace s88;
-using namespace s88::pitch;
+using namespace s88::intone;
 namespace {
 constexpr double tau = 6.283185307179586;
 int failures = 0;
@@ -171,8 +171,8 @@ void insertTest() {
         ctx.trackCount = 1;
         ctx.tracks = notes;
         if (type == INS_PITCHFIX) {
-            float params[] = {0, 1, follow >= 0 ? 1.f : 0.f, 0, 100, 0, 50};
-            std::copy_n(params, 7, slot.p);
+            float params[] = {0, 1, follow >= 0 ? 1.f : 0.f, 0, 100, 0, 50, 0};
+            std::copy_n(params, 8, slot.p);
             check(insertLatency(slot, *std::make_unique<Song>(), sr) == delay, "planned latency");
         }
         auto l = x, r = x;
@@ -208,6 +208,7 @@ void insertTest() {
     check(std::equal(noise.begin() + delay, noise.end(), x.begin()), "unvoiced pass");
     EffectSpec fx;
     fx.ins.type = INS_PITCHFIX;
+    fx.ins.p[7] = 0;
     fx.ins.mix = 0;
     auto in = makeTake(x.data(), x.size(), 1, sr);
     TakePtr clipboard;
@@ -258,7 +259,7 @@ void fixedTest() {
     auto playing = resolve(both);
     Json job = store.job();
     check(playing->parts[0] == a->parts[0] && job["parts"].size() == 1, "old until ready");
-    auto fixed = store.make(*media.find(id), job);
+    auto fixed = store.make(store.cache, *media.find(id), job);
     int ticket = job["ticket"].integer(0);
     check(store.accept(ticket, 2, fixed->parts[2].get(), part), "worker publish");
     check(resolve(both)->at(150011, 0) == b->at(150011, 0), "worker matches offline");
@@ -274,10 +275,173 @@ void fixedTest() {
           "packed loop shares untouched parts");
     check(corrected->at(21000, 0) != packed->at(21000, 0), "packed loop plays correction");
 }
+// What real singing showed, made again from plain waves.
+// A sum of harmonics, following a pitch in half steps.
+template <class Pitch> std::vector<float> sung(double secs, std::vector<float> harmonics, Pitch semis) {
+    std::vector<float> x(size_t(secs * 48000));
+    double phase = 0;
+    for (size_t i = 0; i < x.size(); ++i) {
+        double hz = 440 * s88m::pow(2., (semis(double(i) / 48000) - 69) / 12.);
+        phase += tau * hz / 48000;
+        for (size_t k = 0; k < harmonics.size(); ++k) x[i] += .2f * harmonics[k] * s88m::sin(double(k + 1) * phase);
+    }
+    return x;
+}
+const std::vector<float> plain{1, .35f, .2f};
+Curve heard(const std::vector<float>& x) {
+    return listen(*makeTake(x.data(), x.size(), 1, 48000));
+}
+float semisOf(const Curve& c) {
+    std::vector<float> v;
+    for (auto& p : c.points)
+        if (p.period > 0) v.push_back(p.semis);
+    std::sort(v.begin(), v.end());
+    return v.empty() ? 0 : v[v.size() / 2];
+}
+TakePtr corrected(const std::vector<float>& x, const std::string& notes) {
+    MediaStore media;
+    Media m;
+    m.take = makeTake(x.data(), x.size(), 1, 48000);
+    media.add(m);
+    auto song = std::make_unique<Song>();
+    song->nTracks = 1;
+    song->tracks[0].mode = MODE_AUDIO;
+    clipsFromJson(song->tracks[0], Json::parse("[{\"media\":1,\"sung\":{\"v\":1,\"notes\":[" + notes + "]}}]"));
+    SungStore store;
+    resolveAudio(*song, media, nullptr, &store);
+    return song->tracks[0].clips[0].take;
+}
+// The largest second difference near each place, against the usual one.
+float jolt(const std::vector<float>& x, int from, int to) {
+    float most = 0;
+    for (int i = from; i < to; ++i) most = std::max(most, mag(x[i] - 2 * x[i - 1] + x[i - 2]));
+    return most;
+}
+void singingTest() {
+    // A tenor's high note: hardly any first or third harmonic.
+    auto high = heard(sung(1, {.1f, 1, .1f, .3f}, [](double) { return 64; }));
+    check(mag(semisOf(high) - 64) < .1f, "a strong second harmonic is not an octave");
+
+    auto wide = heard(sung(3, plain, [](double t) { return 60 + 1.2 * s88m::sin(tau * 5.5 * t); }));
+    check(wide.notes.size() == 1, "one note with a wide vibrato");
+
+    const int scale[] = {60, 62, 64, 65, 67};
+    auto steps = heard(sung(2, plain, [&](double t) { return scale[std::min(4, int(t / .4))]; }));
+    check(steps.notes.size() == 5, "steps joined without a gap");
+
+    auto low = corrected(sung(1, plain, [](double) { return 60; }), R"({"a":0,"b":48000,"was":60,"to":48})");
+    check(mag(semisOf(listen(*low)) - 48) < .1f, "down an octave");
+
+    // Two quieter notes side by side: nothing of the old level between them.
+    auto x = sung(1, plain, [](double) { return 57; });
+    auto quiet = corrected(x, R"({"a":4800,"b":24000,"was":57,"gain":-20},{"a":24000,"b":43000,"was":57,"gain":-20})");
+    float left = 0;
+    for (int i = 23500; i < 24500; ++i) left = std::max(left, mag(quiet->at(i, 0) - .1f * x[i]));
+    check(left < .002f, "no burst between two notes");
+
+    auto still = corrected(sung(2, plain, [](double t) { return 60 + .8 * s88m::sin(tau * 5 * t); }),
+                           R"({"a":0,"b":96000,"was":60,"vib":0})");
+    auto c = listen(*still);
+    float lo = 200, hi = 0;
+    for (size_t i = 60; i + 60 < c.points.size(); ++i) {
+        lo = std::min(lo, c.points[i].semis);
+        hi = std::max(hi, c.points[i].semis);
+    }
+    check(hi - lo < .35f, "vib 0 leaves no vibrato");
+}
+// The effect by itself, turned on and off, or a setting moved, as it plays.
+std::vector<float> fixedLive(const std::vector<float>& in, InsertSlot slot, int offAt = 0, int onAt = 0) {
+    InsertProc proc;
+    proc.prepare(48000, true, true, true);
+    proc.provisionRing(INS_PITCHFIX);
+    proc.provisionPack(INS_PITCHFIX);
+    FxCtx ctx;
+    auto l = in, r = in;
+    s88test::ScopedNoAlloc guard;
+    for (int i = 0; i + 64 <= int(l.size()); i += 64) {
+        slot.on = !(offAt && i >= offAt && i < onAt);
+        proc.process(slot, l.data() + i, r.data() + i, 64, Clock{}, 1, &ctx);
+    }
+    check(!guard.allocCount() && !guard.freeCount(), "no allocation while it changes");
+    return l;
+}
+void effectTest() {
+    InsertSlot slot;
+    slot.type = INS_PITCHFIX;
+    slot.mix = 100;
+    const float start[] = {0, 1, 0, 20, 85, 30, 50, 0};
+    std::copy_n(start, 8, slot.p);
+    auto x = sung(3, plain, [](double t) { return 60.35 + .1 * s88m::sin(tau * 5 * t); });
+    // As it starts, a note a third of a semitone out comes close to pitch.
+    auto y = fixedLive(x, slot);
+    std::vector<float> late(y.begin() + 48000, y.end());
+    check(mag(semisOf(heard(late)) - 60) < .1f, "it tunes as it starts");
+    slot.p[4] = 100;
+    y = fixedLive(x, slot, 64 * 750, 64 * 1500);
+    float usual = jolt(y, 24000, 40000);
+    check(jolt(y, 46000, 60000) < 3 * usual && jolt(y, 94000, 110000) < 3 * usual, "no click at on and off");
+}
+// Late by about a period of the lowest note, for singing through.
+void liveTest() {
+    const int late[] = {2640, 312, 490, 696};
+    auto x = sung(2, plain, [](double) { return 57.4; });
+    for (int range = 1; range < 4; ++range) {
+        InsertSlot slot;
+        slot.type = INS_PITCHFIX;
+        slot.mix = 100;
+        const float robot[] = {0, 1, 0, 0, 100, 0, 50, float(range)};
+        std::copy_n(robot, 8, slot.p);
+        const int delay = insertLatency(slot, *std::make_unique<Song>(), 48000);
+        printf("live range %d: %d frames, %.1f ms\n", range, delay, delay / 48.);
+        check(delay <= late[range], "live delay");
+        auto y = fixedLive(x, slot);
+        check(mag(semisOf(heard(std::vector<float>(y.begin() + 24000, y.end()))) - 57) < .05f, "live pitch");
+        slot.p[4] = 0;
+        y = fixedLive(x, slot);
+        check(std::equal(y.begin() + delay, y.end() - 64, x.begin()), "live and dry");
+    }
+}
+// A clip that repeats another's notes has its sound too, and a finished
+// sound from another thread is taken whole.
+void storeTest() {
+    auto x = sung(1, plain, [](double) { return 57; });
+    MediaStore media;
+    Media m;
+    m.take = makeTake(x.data(), x.size(), 1, 48000);
+    media.add(m);
+    auto song = std::make_unique<Song>();
+    song->nTracks = 1;
+    song->tracks[0].mode = MODE_AUDIO;
+    const std::string clip = R"({"media":1,"sung":{"v":1,"notes":[{"a":0,"b":40000,"was":57,"to":60}]}})";
+    SungStore store;
+    store.defer = true;
+    auto resolve = [&](const std::string& clips) {
+        clipsFromJson(song->tracks[0], Json::parse("[" + clips + "]"));
+        resolveAudio(*song, media, nullptr, &store);
+    };
+    resolve(clip);
+    check(song->tracks[0].clips[0].take == m.take, "the old sound until it is made");
+    const Json job = store.job();
+    const int ticket = job["ticket"].integer(0);
+    check(store.waits(ticket) && store.accept(ticket, SungStore::make(store.cache, *media.find(1), job)), "made elsewhere");
+    resolve(clip + "," + clip);
+    check(song->tracks[0].clips[0].take != m.take, "the new sound");
+    check(song->tracks[0].clips[0].take == song->tracks[0].clips[1].take, "one sound for two like clips");
+    check(store.bytes() == 48000 * 8, "counted once");
+    // An offline render while an edit waits: made there and then.
+    resolve(R"({"media":1,"sung":{"v":1,"notes":[{"a":0,"b":40000,"was":57,"to":62}]}})");
+    store.defer = false;
+    resolve(R"({"media":1,"sung":{"v":1,"notes":[{"a":0,"b":40000,"was":57,"to":62}]}})");
+    check(mag(semisOf(listen(*song->tracks[0].clips[0].take)) - 62) < .1f, "never the old sound offline");
+}
 } // namespace
 int main() {
     fixedTest();
     insertTest();
+    singingTest();
+    effectTest();
+    liveTest();
+    storeTest();
     shiftTest(48000);
     puts("rate case live offline octave false missed notes chords");
     for (int rate : {44100, 48000, 96000})

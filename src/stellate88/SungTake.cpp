@@ -8,12 +8,17 @@ namespace {
 auto fields(const SungEdit& x) {
     return std::tie(x.a, x.b, x.start, x.end, x.was, x.shift, x.drift, x.vib, x.bend, x.gain, x.throat);
 }
+// A fixed note reaches this far past its ends, to blend with its neighbour.
+long lap(int rate) {
+    return long(rate) / 500;
+}
 long partLength(long n, size_t k) {
     return std::min(Take::partFrames, n - long(k) * Take::partFrames);
 }
 using Parts = std::map<size_t, std::vector<size_t>>;
-Parts touched(const Edits& notes) {
+Parts touched(const Edits& notes, const Take& t) {
     Parts parts;
+    const long reach = lap(t.rate);
     for (size_t i = 0; i < notes.size(); ++i) {
         const auto& e = notes[i];
         auto add = [&](long a, long b) {
@@ -23,7 +28,7 @@ Parts touched(const Edits& notes) {
             }
         };
         add(e.a, e.b);
-        add(e.start, e.end);
+        add(std::max(0L, e.start - reach), std::min(t.n, e.end + reach));
     }
     return parts;
 }
@@ -33,17 +38,24 @@ std::shared_ptr<Take> copy(const Take& t) {
     if (!t.packed.empty()) out->parts.resize(t.count());
     return out;
 }
-float envelope(long f, long a, long b, int rate) {
-    return std::min(1.f, float(std::min(f - a, b - 1 - f)) / std::max(1.f, float(rate) * .003f));
+// From 0 at an edge that meets untouched sound to 1 inside.
+float envelope(long f, long a, long b, int rate, bool left = true, bool right = true) {
+    float ramp = std::max(1.f, float(rate) * .003f), x = 1;
+    if (left) x = std::min(x, float(f - a) / ramp);
+    if (right) x = std::min(x, float(b - 1 - f) / ramp);
+    return std::max(0.f, x);
 }
-float shift(const SungEdit& e, const pitch::Curve& c, size_t i) {
+float shift(const SungEdit& e, const intone::Curve& c, size_t i) {
     const float note = c.points[i].semis;
     float sum = 0, count = 0;
-    for (size_t j = i > 16 ? i - 16 : 0; j < std::min(c.points.size(), i + 17); ++j) {
+    // Averages of a sixth and a fifth of a second, one after the other:
+    // between them they leave nothing of a vibrato from 4 to 7 Hz.
+    for (size_t j = i > 36 ? i - 36 : 0; j < std::min(c.points.size(), i + 37); ++j) {
         long at = long(j) * c.hop;
         if (at < e.a || at >= e.b || c.points[j].period <= 0) continue;
-        sum += c.points[j].semis;
-        ++count;
+        float w = std::min(1.f, float(37 - std::abs(long(j) - long(i))) / 33);
+        sum += w * c.points[j].semis;
+        count += w;
     }
     float slow = count > 0 ? sum / count : note;
     float onset = std::clamp(float(long(i) * c.hop - e.a) / float(24 * c.hop), 0.f, 1.f);
@@ -53,7 +65,7 @@ float shift(const SungEdit& e, const pitch::Curve& c, size_t i) {
 
 // Make only requested parts. Warm the grains from the start of each
 // affected note so crossing a part boundary cannot change their phase.
-bool render(const Take& t, const Edits& edits, const std::set<size_t>& dirty, const pitch::Curve* curve, Take& out) {
+bool render(const Take& t, const Edits& edits, const std::set<size_t>& dirty, const intone::Curve* curve, Take& out) {
     std::map<size_t, Take::Part> writes;
     for (size_t k : dirty) {
         long n = partLength(t.n, k);
@@ -76,37 +88,50 @@ bool render(const Take& t, const Edits& edits, const std::set<size_t>& dirty, co
     };
     // Clear the old positions before placing anything, including moves
     // across another edited note's old position.
-    for (const auto& e : edits)
-        if (e.start != e.a || e.end != e.b)
+    auto moved = [](const SungEdit& e) { return e.start != e.a || e.end != e.b; };
+    for (size_t i = 0; i < edits.size(); ++i) {
+        const auto& e = edits[i];
+        bool left = !i || edits[i - 1].b != e.a || !moved(edits[i - 1]);
+        bool right = i + 1 == edits.size() || edits[i + 1].a != e.b || !moved(edits[i + 1]);
+        if (moved(e))
             each(e.a, e.b, [&](long a, long b, long base, float* p) {
                 for (long f = a; f < b; ++f) {
-                    float g = 1 - envelope(f, e.a, e.b, t.rate);
+                    float g = 1 - envelope(f, e.a, e.b, t.rate, left, right);
                     for (int ch = 0; ch < 2; ++ch) p[2 * (f - base) + ch] *= g;
                 }
             });
+    }
     auto read = [&](double at) {
-        long i = long(std::max(0., at));
-        float u = float(std::max(0., at) - double(i));
-        auto sample = [&](int ch) { return t.at(i, ch) + u * (t.at(i + 1, ch) - t.at(i, ch)); };
-        return pitch::Pair{sample(0), sample(1)};
+        auto frame = [&](int64_t i) { return intone::Pair{t.at(long(i), 0), t.at(long(i), 1)}; };
+        return at < 0 ? intone::Pair{0, 0} : intone::between(at, frame);
     };
-    for (const auto& e : edits) {
+    const long reach = lap(t.rate);
+    for (size_t n = 0; n < edits.size(); ++n) {
+        const auto& e = edits[n];
+        // Notes sung in one breath blend straight into each other. Each has
+        // grains of its own from just before it starts, whoever is beside
+        // it, so a part made alone fits the parts made before.
+        bool left = !n || edits[n - 1].end != e.start || edits[n - 1].b != e.a;
+        bool right = n + 1 == edits.size() || edits[n + 1].start != e.end || edits[n + 1].a != e.b;
         double stretch = double(e.b - e.a) / double(e.end - e.start);
         bool resynth = stretch != 1 || e.shift != 0 || e.throat != 1 || e.drift != 1 || e.vib != 1 || e.bend != 1;
-        pitch::Shifter sh;
-        long cursor = e.start;
+        intone::Shifter sh;
+        long cursor = std::max(0L, e.start - reach);
         size_t last = size_t(-1);
         float ratio = 1;
-        each(e.start, e.end, [&](long a, long b, long base, float* p) {
+        each(cursor, std::min(t.n, e.end + reach), [&](long a, long b, long base, float* p) {
+            const long hop = curve ? curve->hop : 1;
+            const size_t from = size_t((e.a + hop - 1) / hop), to = std::max(from, size_t((e.b - 1) / hop));
             for (long f = cursor; f < b; ++f) {
-                double source = double(e.a) + double(f - e.start) * stretch;
+                double source = std::max(0., double(e.a) + double(f - e.start) * stretch);
                 auto x = read(source);
                 if (resynth && curve && !curve->marks.empty()) {
-                    size_t i = std::min(size_t(source / curve->hop), curve->points.size() - 1);
+                    size_t i = std::min(size_t(source / double(hop)), curve->points.size() - 1);
                     float period = curve->points[i].period;
-                    if (i != last) {
-                        ratio = shift(e, *curve, i);
-                        last = i;
+                    size_t inside = std::min(std::clamp(i, from, to), curve->points.size() - 1);
+                    if (inside != last && curve->points[inside].period > 0) {
+                        ratio = shift(e, *curve, inside);
+                        last = inside;
                     }
                     auto near = [&](double at) {
                         at = source + (at - source) * stretch;
@@ -118,7 +143,9 @@ bool render(const Take& t, const Edits& edits, const std::set<size_t>& dirty, co
                     x = sh.run(double(f), source, period, ratio, e.throat, 1, 250.f / float(t.rate), read, near);
                 }
                 if (f < a) continue;
-                float w = envelope(f, e.start, e.end, t.rate);
+                float w = left ? envelope(f, e.start, e.end, t.rate, true, false)
+                               : std::min(1.f, float(f - e.start + reach) / float(2 * reach));
+                if (right) w = std::min(w, envelope(f, e.start, e.end, t.rate, false, true));
                 float* y = p + 2 * (f - base);
                 y[0] += w * (x.l * e.gain - y[0]);
                 y[1] += w * (x.r * e.gain - y[1]);
@@ -174,17 +201,21 @@ Edits sungEdits(const Json& j, long length) {
     return result;
 }
 
-const pitch::Curve& SungCache::get(const Media& m, pitch::Progress progress) {
-    if (source.lock() != m.take) {
-        auto h = mediaHash(m);
-        if (!curve || hash != h) curve = std::make_shared<pitch::Curve>(pitch::listen(*m.take, progress));
-        hash = h;
-        source = m.take;
-    }
-    return *curve;
+const intone::Curve& SungCache::get(const Media& m, intone::Progress progress) {
+    for (const auto& h : heard)
+        if (h.source.lock() == m.take) return *h.curve;
+    const uint32_t hash = mediaHash(m);
+    for (auto& h : heard)
+        if (h.hash == hash) {
+            h.source = m.take;
+            return *h.curve;
+        }
+    if (heard.size() >= 4) heard.erase(heard.begin());
+    heard.push_back({m.take, hash, std::make_shared<intone::Curve>(intone::listen(*m.take, progress))});
+    return *heard.back().curve;
 }
 
-Json sungFind(SungCache& cache, const Media* m, const Json& opts, pitch::Progress progress) {
+Json sungFind(SungCache& cache, const Media* m, const Json& opts, intone::Progress progress) {
     Json result = Json::object();
     if (!m || !m->take || m->frames() <= 0) {
         result.set("error", "The recording is missing.");
@@ -196,7 +227,7 @@ Json sungFind(SungCache& cache, const Media* m, const Json& opts, pitch::Progres
     const auto& c = cache.get(*m, progress);
     Json curve = Json::object(), semis = Json::array(), loud = Json::array(), notes = Json::array();
     double sure = 0, chords = 0;
-    int count = 0;
+    int count = 0, judged = 0;
     long first = (from + c.hop - 1) / c.hop;
     for (long i = first; i * c.hop < end && size_t(i) < c.points.size(); ++i) {
         const auto& p = c.points[size_t(i)];
@@ -204,8 +235,12 @@ Json sungFind(SungCache& cache, const Media* m, const Json& opts, pitch::Progres
         semis.push(p.period > 0 ? Json(p.semis) : Json());
         if (p.period > 0) {
             sure += p.sure;
-            chords += p.chords;
             ++count;
+        }
+        // A chord often has no pitch at all, so it is asked everywhere.
+        if (p.chords >= 0) {
+            chords += p.chords;
+            ++judged;
         }
     }
     for (auto& n : c.notes) {
@@ -224,7 +259,7 @@ Json sungFind(SungCache& cache, const Media* m, const Json& opts, pitch::Progres
     result.set("notes", std::move(notes));
     result.set("curve", std::move(curve));
     result.set("sure", sure / std::max(1, count));
-    result.set("chords", chords / std::max(1, count));
+    result.set("chords", chords / std::max(1, judged));
     if (progress) progress(100);
     return result;
 }
@@ -244,16 +279,17 @@ void SungStore::finish() {
 }
 long SungStore::bytes() const {
     long total = 0;
+    std::set<const float*> counted;
     for (auto& row : entries) {
         const auto& e = row.second;
         for (size_t k = 0; k < e.original->count(); ++k) {
             auto raw = e.original->packed.empty() ? e.original->parts[k].get() : nullptr;
-            auto old = e.playing.sound ? e.playing.sound->parts[k].get() : raw;
             long charge = partLength(e.original->n, k) * 8;
-            if (old != raw) total += charge;
-            if (e.staging &&
-                ((e.staging->parts[k].get() != old && e.staging->parts[k].get() != raw) || e.todo.count(k)))
-                total += charge;
+            for (const auto& s : {e.playing.sound, Sound(e.staging)}) {
+                auto part = s ? s->parts[k].get() : raw;
+                if (part && part != raw && counted.insert(part).second) total += charge;
+            }
+            if (e.staging && e.todo.count(k)) total += charge;
         }
     }
     return total;
@@ -270,7 +306,7 @@ void SungStore::resolve(Clip& clip, const Media& m, int slot) {
     e.used = true;
     e.media = m.id;
     if (e.playing.sound) clip.take = e.playing.sound;
-    if (e.ticket && e.next.edits == edits) return;
+    if (defer && e.ticket && e.next.edits == edits) return;
     // An edit can supersede a worker job before any part has arrived.
     if (e.staging) {
         for (size_t k = 0; k < m.take->count(); ++k) {
@@ -285,8 +321,16 @@ void SungStore::resolve(Clip& clip, const Media& m, int slot) {
     e.staging.reset();
     e.todo.clear();
     if (edits == e.playing.edits) return;
+    // Another clip may have it: one that was copied, or moved up a place.
+    for (const auto& row : entries) {
+        const auto& other = row.second;
+        if (other.original != m.take || !other.playing.sound || !(other.playing.edits == edits)) continue;
+        e.playing = Version(other.playing);
+        clip.take = e.playing.sound;
+        return;
+    }
 
-    auto old = touched(e.playing.edits), changed = touched(edits);
+    auto old = touched(e.playing.edits, *m.take), changed = touched(edits, *m.take);
     auto out = copy(*m.take);
     long cost = 0;
     for (size_t k = 0; k < m.take->count(); ++k) {
@@ -360,6 +404,27 @@ void SungStore::cancel(int ticket) {
         failed = true;
     }
 }
+bool SungStore::waits(int ticket) const {
+    for (const auto& row : entries)
+        if (ticket && row.second.ticket == ticket) return true;
+    return false;
+}
+bool SungStore::accept(int ticket, const Sound& made) {
+    for (auto& row : entries) {
+        auto& e = row.second;
+        if (!ticket || e.ticket != ticket) continue;
+        if (!made || made->n != e.original->n) {
+            cancel(ticket);
+            return false;
+        }
+        for (size_t k : e.todo) e.staging->parts[k] = made->parts[k];
+        e.todo.clear();
+        e.playing = {std::move(e.staging), std::move(e.next.edits)};
+        e.ticket = 0;
+        return true;
+    }
+    return false;
+}
 bool SungStore::accept(int ticket, int part, const float* data, size_t frames) {
     for (auto& row : entries) {
         auto& e = row.second;
@@ -381,7 +446,7 @@ bool SungStore::accept(int ticket, int part, const float* data, size_t frames) {
     }
     return false;
 }
-SungStore::Sound SungStore::make(const Media& m, const Json& job) {
+SungStore::Sound SungStore::make(SungCache& cache, const Media& m, const Json& job) {
     auto out = copy(*m.take);
     auto edits = sungEdits(job["sung"], m.frames());
     std::set<size_t> dirty;

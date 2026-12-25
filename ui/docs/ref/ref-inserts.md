@@ -1624,7 +1624,7 @@ See also: [`moth.use`](cmd-insert.md#moth-use), [`moth.set`](cmd-insert.md#moth-
 
 ## PITCH FIX
 
-Listens to one voice or instrument at a time. Breath and consonants pass through. The mixer allows for the 55 ms delay.
+Listens to one voice or instrument at a time. Breath and consonants pass through. The mixer allows for the 55 ms delay. To sing through it, set LIVE.
 
 Table: Controls of PITCH FIX
 
@@ -1635,8 +1635,9 @@ Table: Controls of PITCH FIX
 | **FOLLOW** | 33 choices: OFF, TRACK 1, TRACK 2, TRACK 3, TRACK 4 and on to TRACK 32 | OFF | Choose a track to follow its latest played note in place of the scale. A rack uses the scale. |
 | **SPEED** | 0 to 100 | 20 | Sets the time to pull a note into tune. Each step adds 4 ms, from instant to 400 ms. |
 | **AMOUNT** | 0 to 100 | 85 | Sets how far to pull each note, in percent. |
-| **EASE** | 0 to 100 | 30 | Lets a held note and its vibrato move more freely. |
+| **EASE** | 0 to 100 | 30 | Leaves a held note more of its own vibrato. The middle of the note is still tuned. |
 | **FORMANT** | 0 to 100 | 50 | Changes the size of the throat. 50 leaves it alone. The ends lower or raise it by an octave. |
+| **LIVE** | OFF, HIGH VOICE, MIDDLE VOICE, LOW VOICE | OFF | While you sing: how low the voice goes. HIGH VOICE is 6 ms late and reaches down to 160 Hz, MIDDLE VOICE 10 ms and 100 Hz, LOW VOICE 14 ms and 70 Hz. OFF is for a recording. |
 
 ```spl alone
 track.select t=2

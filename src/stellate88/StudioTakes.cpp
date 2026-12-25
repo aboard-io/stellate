@@ -29,6 +29,15 @@ int Studio::importAudioPcm(const float* x, size_t frames, int ch, double rate, c
     return addTake(makeTake(x, frames, ch, rate), dot != std::string::npos && dot > 0 ? name.substr(0, dot) : name);
 }
 
+void Studio::sungMade(int ticket, const SungStore::Sound& made) {
+    if (sung.accept(ticket, made)) publish();
+}
+
+void Studio::sungNow(bool now) {
+    sung.defer = !now;
+    if (now && !sung.state()["making"].items().empty()) publish();
+}
+
 int Studio::takePut(int id, const Json& meta, const float* x, size_t frames) {
     if (id < 0 || (x == nullptr && frames > 0)) return -1;
     if (sung.defer && meta.has("ticket")) {

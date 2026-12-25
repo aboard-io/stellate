@@ -5220,3 +5220,4 @@ pitchfix-speed = SPEED
 pitchfix-amount = AMOUNT
 pitchfix-ease = EASE
 pitchfix-formant = FORMANT
+pitchfix-live = LIVE

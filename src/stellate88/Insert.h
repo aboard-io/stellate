@@ -193,8 +193,8 @@ private:
     bool uHave = false;
     void chopper(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed);
     Weather weather;
-    std::unique_ptr<pitch::Fix> fix;
-    std::atomic<pitch::Fix*> fixStore { nullptr };
+    std::unique_ptr<intone::Fix> fix;
+    std::atomic<intone::Fix*> fixStore { nullptr };
     std::atomic<bool> fixAsked { false };
     std::unique_ptr<Moth> moth;
     std::atomic<Moth*> mothStore { nullptr };

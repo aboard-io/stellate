@@ -897,15 +897,16 @@
    ]
   },
   "PITCH FIX": {
-   "about": "Listens to one voice or instrument at a time. Breath and consonants pass through. The mixer allows for the 55 ms delay.",
+   "about": "Listens to one voice or instrument at a time. Breath and consonants pass through. The mixer allows for the 55 ms delay. To sing through it, set LIVE.",
    "params": {
     "KEY": "Choose the root or keep the song’s key.",
     "SCALE": "Keep the song’s scale, choose another or use ALL for all twelve notes. The tuning follows the song.",
     "FOLLOW": "Choose a track to follow its latest played note in place of the scale. A rack uses the scale.",
     "SPEED": "Sets the time to pull a note into tune. Each step adds 4 ms, from instant to 400 ms.",
     "AMOUNT": "Sets how far to pull each note, in percent.",
-    "EASE": "Lets a held note and its vibrato move more freely.",
-    "FORMANT": "Changes the size of the throat. 50 leaves it alone. The ends lower or raise it by an octave."
+    "EASE": "Leaves a held note more of its own vibrato. The middle of the note is still tuned.",
+    "FORMANT": "Changes the size of the throat. 50 leaves it alone. The ends lower or raise it by an octave.",
+    "LIVE": "While you sing: how low the voice goes. HIGH VOICE is 6 ms late and reaches down to 160 Hz, MIDDLE VOICE 10 ms and 100 Hz, LOW VOICE 14 ms and 70 Hz. OFF is for a recording."
    },
    "see": [
     "inserts:AUTO-TALENT",

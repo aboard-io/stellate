@@ -779,14 +779,16 @@ M.INS_COST.BBD = 88;
     ['SONG', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'],
     ['SONG', 'ALL', 'MAJOR', 'MINOR', 'MAJOR PENTATONIC', 'MINOR PENTATONIC'],
     ['OFF', ...Array.from({ length: M.MAX_TRACKS }, (_, i) => 'TRACK ' + (i + 1))],
+    ,,,,
+    ['OFF', 'HIGH VOICE', 'MIDDLE VOICE', 'LOW VOICE'],
   ];
   M.INSERT_TYPES.push({
     name: 'PITCH FIX', kind: 'pitch', mix: 100,
     get help() { return /** @type {any} */ (window).S88L10n?.t('pitchfix-about') || 'Tune one voice'; },
-    params: ['root', 'scale', 'follow', 'speed', 'amount', 'ease', 'formant'].map((id, i) => ({
-      id, min: 0, max: lists[i] ? lists[i].length - 1 : 100, def: [0, 0, 0, 20, 85, 30, 50][i],
+    params: ['root', 'scale', 'follow', 'speed', 'amount', 'ease', 'formant', 'live'].map((id, i) => ({
+      id, min: 0, max: lists[i] ? lists[i].length - 1 : 100, def: [0, 0, 0, 20, 85, 30, 50, 0][i],
       get label() { return /** @type {any} */ (window).S88L10n?.t('pitchfix-' + id) || (i ? id.toUpperCase() : 'KEY'); },
-      ...(lists[i] ? { list: lists[i] } : {}), ...(i === 2 ? { outside: true } : {}),
+      ...(lists[i] ? { list: lists[i] } : {}), ...(i === 2 || i === 7 ? { outside: true } : {}),
     })),
   });
 }

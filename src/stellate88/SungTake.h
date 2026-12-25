@@ -18,16 +18,23 @@ struct SungEdit {
 using Edits = std::vector<SungEdit>;
 Edits sungEdits(const Json&, long length);
 
+// What was heard in the last few recordings.
 struct SungCache {
-    std::weak_ptr<const Take> source;
-    uint32_t hash = 0;
-    std::shared_ptr<const pitch::Curve> curve;
-    const pitch::Curve& get(const Media&, pitch::Progress = {});
+    struct Heard {
+        std::weak_ptr<const Take> source;
+        uint32_t hash = 0;
+        std::shared_ptr<const intone::Curve> curve;
+    };
+    std::vector<Heard> heard;
+    const intone::Curve& get(const Media&, intone::Progress = {});
 };
 
-Json sungFind(SungCache&, const Media*, const Json&, pitch::Progress = {});
+Json sungFind(SungCache&, const Media*, const Json&, intone::Progress = {});
 class SungStore {
+public:
     using Sound = std::shared_ptr<const Take>;
+
+private:
     struct Version {
         Sound sound;
         Edits edits;
@@ -55,7 +62,9 @@ public:
     Json job();
     Json state() const;
     void cancel(int ticket);
+    bool waits(int ticket) const;
     bool accept(int ticket, int part, const float*, size_t frames);
-    Sound make(const Media&, const Json& job);
+    bool accept(int ticket, const Sound&);
+    static Sound make(SungCache&, const Media&, const Json& job);
 };
 } // namespace s88

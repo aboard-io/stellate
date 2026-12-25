@@ -7126,6 +7126,7 @@ pitchfix-speed = SPEED
 pitchfix-amount = AMOUNT
 pitchfix-ease = EASE
 pitchfix-formant = FORMANT
+pitchfix-live = LIVE
 `,
 `tree-1-16-dot = 1/16 dot
 tree-1-16-t = 1/16 t
