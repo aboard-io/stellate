@@ -1,9 +1,10 @@
 // ORRERY's panel (ui/kit/classic-panel.js): twelve voices in which anything moves anything, so the panel is about what moves what.
-// In the glass the movers are planets, placed by source number, with a thread of light from each to what it
-// moves. Under it is a stone for each mover. Press one and it is in the hand: its own settings are shown, and the bead beside every
+// In the glass the movers are planets: how far out one is, is how long it takes; how far along its arc, how deep it is; and a
+// bead on the thread from it to what it moves is by how much. Each is taken hold of there, and the knobs go with it. Under it is a stone for each mover. Press one and it is in the hand: its own settings are shown, and the bead beside every
 // knob is how far that mover moves that knob. All twenty routes are listed as well, and can be set there. (docs/CLASSICS.md)
 (function (root) {
 'use strict';
+const msg = (/** @type {string} */ id, /** @type {any} */ a) => root.S88L10n.t(id, a);
 const W = 1290, H = 886, NIGHT = '#141c36', BLACK = '#0b0f1e', BRASS = '#c79c4e', IVORY = '#ece3cc', INK = 'rgba(236, 226, 198, 0.95)', C = { x: 645, y: 281, r: 172 }, DOMES = 520, LEAF = 650, TENS = [[0, '0'], [0.5, '5'], [1, '10']];
 const AMBER = '#ffae3d', BLUE = '#4fa9ff', GREEN = '#5fd68a', VIOLET = '#a98bff', ROSE = '#ff7fa0', PALE = '#e9dfc4';
 // the movers, in the engine's own order (src/stellate88/UnitOrrery.cpp)
@@ -49,11 +50,27 @@ const PT = () => root.S88Parts, title = (P, t, x0, x1, y) => P.word(t, (x0 + x1)
 const PROGRAMS = 'orrery aurora carillon clockwork herald silk mantra solstice perihelion tides cathedral eclipse nebula monsoon glacier thunderhead gossamer rosin chorister vespers tundra lantern driftwood oracle temple icicle parlor locket porcelain pebble anvil chapel raindrop spindle fireflies abacus wicker quicksilver copper beacon comet bronze undertow kestrel antler zephyr marsh granite'.split(' ').map(n => (n === 'orrery' ? n : 'orrery-' + n));
 const beadHtml = (k, c) => { const r = c.r || 16, x = c.x + r * 0.78 + 9, y = c.y - r * 0.78 - 9; return `<div class="or-bead" data-or-bead="${BEADS[k]}" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-label="How far it moves ${TO[BEADS[k]].toLowerCase()}" style="left:${(x - 11).toFixed(1)}px;top:${(y - 11).toFixed(1)}px"><svg viewBox="-11 -11 22 22" aria-hidden="true"><circle class="bd-ring" r="8.4"/><path class="bd-arc"/><circle class="bd-ball" r="4.6"/></svg></div>`; };
 const option = (list, blank) => list.map((t, i) => (i || blank ? `<option value="${i}">${i ? t.name || t : blank}</option>` : '')).join('');
-const orbit = i => 27 + 5.1 * (i - 1); // (nineteen of them, the envelopes nearest the sun)
+// the glass's measures: a body from NEAR the sun to FAR takes QUICK to SLOW seconds, and its depth takes it along ARC (radians)
+const NEAR = 28, FAR = 124, QUICK = 0.01, SLOW = 100, ARC = 2, RIM = 163, STILL = 134, REACH = 23;
+const within = (v, a, b) => Math.max(a, Math.min(b, v)), three = v => Number(v.toPrecision(3));
+const outAt = s => NEAR + (FAR - NEAR) * within(Math.log(Math.max(s, 1e-6) / QUICK) / Math.log(SLOW / QUICK), 0, 1);
+const takes = r => QUICK * (SLOW / QUICK) ** ((r - NEAR) / (FAR - NEAR));
+/** the settings a mover's body stands for: RATE (a speed) or TIMES (lengths, all of them together), and what takes it along its arc */
+function stands(i) {
+  const k = FROM[i].k;
+  if (/^env/.test(k)) return { times: ['attack', 'decay', 'release'].map(q => k + '_' + q), along: k + '_depth' };
+  if (/^lfo/.test(k)) return { rate: k + '_rate', along: k + '_depth' };
+  if (k === 'vib') return { rate: 'vib_rate', along: 'vib' };
+  if (/^ramp/.test(k)) return { times: [k] };
+  if (k === 'lag') return { times: ['lag_time'] };
+  return k === 'wheel' ? { along: 'wheel' } : null; // (what the hand and the dice do is set by nothing here)
+}
 function glass() {
   let stars = '', rnd = 7; const next = () => (rnd = rnd * 16807 % 2147483647) / 2147483647;
   for (let i = 0; i < 110; ++i) { const a = next() * 6.283, d = Math.sqrt(next()) * 168; stars += `<circle class="or-star" cx="${(d * Math.cos(a)).toFixed(1)}" cy="${(d * Math.sin(a)).toFixed(1)}" r="${(0.25 + 0.65 * next() ** 3).toFixed(2)}"/>`; }
-  return `<div class="or-glass" style="left:${C.x - C.r}px;top:${C.y - C.r}px;width:${2 * C.r}px;height:${2 * C.r}px" role="img" aria-label="Settings and live note velocity"><svg viewBox="-172 -172 344 344" aria-hidden="true"><defs><radialGradient id="or-sun"><stop offset="0" stop-color="#fffbe8"/><stop offset=".35" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff9a2a" stop-opacity="0"/></radialGradient></defs>${stars}<g data-or="orbits">${Array.from({ length: 19 }, (_, i) => `<circle class="or-orbit" r="${orbit(i + 1).toFixed(1)}"/>`).join('')}</g><text data-or="caption" x="0" y="16" text-anchor="middle" font-size="6" fill="#fff">Settings · Live —</text><circle data-or="sun" r="0" fill="url(#or-sun)"/><g data-or="rays"></g><g data-or="planets"></g><g data-or="words" class="or-word"></g></svg></div>`;
+  const rings = [0.01, 0.1, 1, 10, 100].map(t => `<circle class="or-orbit" r="${outAt(t).toFixed(1)}"/>`).join('');
+  const times = [0.1, 1, 10].map(t => `<text x="0" y="${(2 - outAt(t)).toFixed(1)}" text-anchor="middle">${msg('orrery-seconds', { n: t })}</text>`).join('');
+  return `<div class="or-glass" style="left:${C.x - C.r}px;top:${C.y - C.r}px;width:${2 * C.r}px;height:${2 * C.r}px" role="group" aria-label="${msg('orrery-glass')}"><svg viewBox="-172 -172 344 344"><defs><radialGradient id="or-sun"><stop offset="0" stop-color="#fffbe8"/><stop offset=".35" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff9a2a" stop-opacity="0"/></radialGradient></defs><g aria-hidden="true">${stars}${rings}<g class="or-times">${times}</g><text data-or="caption" x="0" y="16" text-anchor="middle" font-size="6" fill="#fff">Settings · Live —</text><circle data-or="sun" r="0" fill="url(#or-sun)"/><g data-or="orbits"></g><g data-or="rays"></g><g data-or="words" class="or-word"></g></g><g data-or="planets"></g><g data-or="grips"></g></svg></div><output class="or-tag" data-or="tag" aria-hidden="true" hidden></output>`;
 }
 root.S88Classics.define('orrery', { face: 'low', w: W, h: H, ink: INK, controls,
   body: P => P.plate(0, 0, W, H, BLACK, 'satin', 1, 'cl-body') + P.plate(12, 12, W - 24, 62, '#101730', 'satin', 4, 'cl-inset') + P.plate(12, 82, W - 24, 396, NIGHT, 'satin', 5, 'cl-raised') + P.plate(12, 486, W - 24, 72, BRASS, 'brushed', 6, 'cl-raised') + P.plate(12, 566, 492, 178, NIGHT, 'satin', 2, 'cl-raised') + P.plate(512, 566, W - 524, 178, '#080c1a', 'satin', 7, 'cl-inset') + P.plate(12, 752, W - 24, 128, BLACK, 'satin', 9, 'cl-inset'),
@@ -79,13 +96,14 @@ function alive(box, track) {
   const HS = root.S88Hosts, put = (set, label, merge) => { // (several at once are one step back)
     const was = root.S88.song; root.S88C.exec('track.knobs', { t: track, set: Object.fromEntries(Object.keys(set).map(k => [keys[k], set[k] * scale[k]])) }, { label, ...(merge ? { merge } : {}) });
     if (root.S88.song !== was) { const RS = root.S88RackStudio, at = HS.at(root.S88.song, track); if (RS && at) RS.state.seen = root.S88.song.micro[at.design]; look(); } }; // (this panel shows it already: the page is not drawn again under the hand)
-  const keys = {}, val = {}, scale = {}; // (a panel's numbers are what is read on it; these are the engine's)
+  const keys = {}, val = {}, scale = {}, has = {}; // (HAS.start: where it was when the panel was opened, as its knob has it)
+  // (a panel's numbers are what is read on it; these are the engine's)
   let seen = null, routes = [];
   /** the numbers as the song has them, and everything that shows one */
   function look() {
     const tr = root.S88.song.tracks[track]; if (!tr) return;
     const a = HS.at ? HS.at(root.S88.song, track) : null, g = a && root.S88.song.micro[a.design]; if (g === seen && tr.patch.rack === look.rack) return; seen = g; look.rack = tr.patch.rack;
-    for (const p of HS.params(root.S88.song, track)) { const m = /\.i_(\w+)$/.exec(p.node); if (m || /i_/.test(p.node)) { const k = m ? m[1] : p.node.slice(p.node.indexOf('i_') + 2); keys[k] = p.key; scale[k] = p.scale || 1; val[k] = p.value / scale[k]; } }
+    for (const p of HS.params(root.S88.song, track)) { const m = /\.i_(\w+)$/.exec(p.node); if (m || /i_/.test(p.node)) { const k = m ? m[1] : p.node.slice(p.node.indexOf('i_') + 2); keys[k] = p.key; scale[k] = p.scale || 1; val[k] = p.value / scale[k]; has[k] ||= { min: p.min / scale[k], max: p.max / scale[k], start: p.def / scale[k] }; } }
     routes = Array.from({ length: ROUTES }, (_, i) => ({ i: i + 1, from: Math.round(val[`m${i + 1}_from`]), to: Math.round(val[`m${i + 1}_to`]), amount: val[`m${i + 1}_amount`] })); shown();
   }
   const used = q => q.from > 0 && q.to > 0, of = to => routes.find(q => q.from === hand && q.to === to);
@@ -98,7 +116,7 @@ function alive(box, track) {
     box.querySelectorAll('[data-or-set]').forEach(s => { const v = String(Math.round(val[s.dataset.orSet])); if (s.value !== v) s.value = v; });
     box.querySelectorAll('[data-or-route]').forEach(e => { const q = routes[+e.dataset.orRoute - 1], a = e.querySelector('.or-amount'); e.classList.toggle('is-free', !used(q)); e.style.setProperty('--hand', used(q) ? FROM[q.from].cap : '#51607f'); a.setAttribute('aria-valuenow', Math.round(q.amount * 100)); a.style.setProperty('--l', (q.amount < 0 ? 50 + 50 * q.amount : 50) + '%'); a.style.setProperty('--n', 50 * Math.abs(q.amount) + '%'); a.title = Math.round(q.amount * 100); });
     const h = box.querySelector('[data-or="hand"]'), q = FROM[hand], drives = hand === 1 ? 'IT OPENS THE FILTER' : hand === 2 ? 'IT IS THE LOUDNESS' : q.says ? q.says.toUpperCase() : /^track/.test(q.k) ? 'BENDS' : q.k === 'lag' ? 'SLOWS' : '';
-    root.S88Type.at(box, () => { const P = root.S88Classics.kit; h.innerHTML = `<g style="--pt-ink:${q.cap}">${P.word(q.name, 34, 588, { size: 9, track: 0.34, pen: 1.4, anchor: 'start' })}</g>` + (drives ? P.word(drives, q.says ? 34 : /^BENDS|^SLOWS/.test(drives) ? 34 : 488, q.says ? LEAF : /^BENDS|^SLOWS/.test(drives) ? LEAF - 20 : 588, { size: 5.2, anchor: q.says || /^BENDS|^SLOWS/.test(drives) ? 'start' : 'end' }) : ''); });
+    if (h.dataset.hand !== String(hand)) root.S88Type.at(box, () => { const P = root.S88Classics.kit; h.dataset.hand = hand; h.innerHTML = `<g style="--pt-ink:${q.cap}">${P.word(q.name, 34, 588, { size: 9, track: 0.34, pen: 1.4, anchor: 'start' })}</g>` + (drives ? P.word(drives, q.says ? 34 : /^BENDS|^SLOWS/.test(drives) ? 34 : 488, q.says ? LEAF : /^BENDS|^SLOWS/.test(drives) ? LEAF - 20 : 588, { size: 5.2, anchor: q.says || /^BENDS|^SLOWS/.test(drives) ? 'start' : 'end' }) : ''); });
     layout();
   }
   /** the mover in the hand moves TO by V: its route, or the first free one */
@@ -124,7 +142,9 @@ function alive(box, track) {
   box.addEventListener('keydown', ev => { const b = ev.target.closest('[data-or-mover]'), by = b && { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (!by) return; const q = box.querySelector(`[data-or-mover="${+b.dataset.orMover + by}"]`); if (q) q.focus({ preventScroll: true }); ev.preventDefault(); ev.stopPropagation(); });
 
   // ===================================================================== the glass
-  // Fixed route map. Only the sun shows the last measured strike.
+  // A map of what is set, and the place to set it. Every body and bead stands where its setting puts it, playing or not, so it
+  // is drawn from the song alone and moved in place; what has an ivory ring can be moved. Only the sun is a live reading: the
+  // last strike that was measured.
   const part = k => box.querySelector(`[data-or="${k}"]`);
   const sun = part('sun'), caption = part('caption');
   let stopHits = null;
@@ -141,32 +161,153 @@ function alive(box, track) {
     sun.setAttribute('r', '0');
     caption.textContent = 'Settings · Live —';
   }
-  function layout() {
-    const live = routes.filter(q => used(q) && q.amount), goals = [...new Set(live.map(q => q.to))].sort((a, b) => a - b), shownBy = new Set([...live.map(q => q.from), hand]), fixed = [...shownBy].filter(i => i >= KEY);
-    const ends = goals.map((d, i) => { const a = (i + 0.5) / goals.length * 6.2832 - 1.5708; return { d, x: 163 * Math.cos(a), y: 163 * Math.sin(a), a }; });
-    part('orbits').querySelectorAll('circle').forEach((c, i) => c.classList.toggle('is-used', shownBy.has(i + 1)));
-    part('planets').innerHTML = [...shownBy].map(i => `<g data-i="${i}"><circle r="8.5" fill="${FROM[i].cap}" opacity=".2"/>${i === hand ? '<circle r="7.4" fill="none" stroke="#fff" stroke-width=".9"/>' : ''}<circle r="${i >= KEY ? 3 : 4.4}" fill="${FROM[i].cap}"/><circle cx="-1.2" cy="-1.4" r="1.1" fill="#fff" opacity=".75"/></g>`).join('');
-    const bodies = [...part('planets').children].map(g => { const i = +g.dataset.i, n = fixed.indexOf(i), a = n < 0 ? 0 : (n + 0.5) / fixed.length * 6.2832 + 0.4; return { i, g, halo: g.firstChild, x: 0, y: 0, fix: n < 0 ? null : [132 * Math.cos(a), 132 * Math.sin(a)] }; });
-    part('rays').innerHTML = live.map(q => `<path class="or-ray" stroke="${FROM[q.from].cap}"/>`).join('') + ends.map(e => `<circle cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="2.6" fill="#f3dca4"/>`).join('');
-    const rays = part('rays').children;
-    const threads = live.map((q, k) => ({ q, el: rays[k], b: bodies.find(b => b.i === q.from), e: ends.find(e => e.d === q.to) }));
-    root.S88Type.at(box, () => { part('words').innerHTML = ends.map(e => { const c = Math.cos(e.a), s = Math.sin(e.a), side = Math.abs(c) > 0.35, x = side ? e.x - 7 * Math.sign(c) : e.x, y = e.y + (side ? 1.8 : s > 0 ? -7 : 11); return root.S88Classics.kit.word(TO[e.d], x, y, { size: 4.6, track: 0.12, anchor: side ? (c > 0 ? 'end' : 'start') : 'middle' }); }).join(''); });
-    for (const b of bodies) {
-      const a = b.i * 2.399963;
-      b.x = b.fix ? b.fix[0] : orbit(b.i) * Math.cos(a);
-      b.y = b.fix ? b.fix[1] : orbit(b.i) * Math.sin(a);
-      b.g.setAttribute('transform', `translate(${b.x},${b.y})`);
-    }
-    for (const { q, el, b, e } of threads) {
-      el.setAttribute('d', `M${b.x},${b.y}Q${0.6 * (b.x + e.x)},${0.6 * (b.y + e.y)} ${e.x},${e.y}`);
-      el.setAttribute('stroke-width', String(0.6 + 2.6 * Math.abs(q.amount)));
-      if (q.amount < 0) el.setAttribute('stroke-dasharray', '3 2');
-    }
+  const glassBox = box.querySelector('.or-glass'), tag = part('tag'), bodies = new Map(), threads = new Map(), homes = new Map();
+  let goalsAt = new Map(), goalsAre = '', held = null, reach = REACH;
+  const node = (name, a, into) => { const e = root.document.createElementNS('http://www.w3.org/2000/svg', name); for (const k in a) e.setAttribute(k, a[k]); if (into) into.append(e); return e; };
+  const say = (e, a) => { for (const k in a) if (e.getAttribute(k) !== String(a[k])) e.setAttribute(k, a[k]); };
+  const percent = v => Math.round(100 * v), long = s => (s < 0.9995 ? msg('orrery-milliseconds', { n: three(1000 * s) }) : msg('orrery-seconds', { n: three(s) }));
+  // ---- what a body stands for, read and set
+  /** how long a mover takes, in seconds: once round, or an envelope's attack, decay and release together */
+  const seconds = q => (q.rate ? 1 / val[q.rate] : q.times.reduce((n, k) => n + val[k], 0));
+  /** the settings that make it take S seconds: an envelope keeps its shape */
+  function lasting(q, s, was = val) {
+    if (q.rate) return { [q.rate]: three(within(1 / s, has[q.rate].min, has[q.rate].max)) };
+    const all = q.times.reduce((n, k) => n + was[k], 0), one = q.times.length === 1;
+    return Object.fromEntries(q.times.map(k => [k, one && s <= QUICK * 1.03 ? has[k].min : three(within(one ? s : was[k] * s / all, has[k].min, has[k].max))]));
   }
+  const reads = q => [q.rate ? msg('orrery-hertz', { n: three(val[q.rate]) }) : q.times ? long(seconds(q)) : '', q.along ? msg(q.along === 'wheel' ? 'orrery-up' : 'orrery-depth', { n: percent(val[q.along]) }) : ''].filter(Boolean).join(' · ');
+  const named = (i, q) => msg(!q.rate && !q.times ? 'orrery-wheel' : q.rate ? 'orrery-speed-and-depth' : q.along ? 'orrery-length-and-depth' : 'orrery-length', { name: FROM[i].name });
+  const word = k => 'rack ' + track + ' ' + keys[k]; // (one step of undo, by the word its own knob uses)
+
+  // ---- where things are
+  const spot = (r, a) => ({ x: r * Math.cos(a), y: r * Math.sin(a) }), out = q => (q && (q.rate || q.times) ? outAt(seconds(q)) : STILL);
+  const width = q => (q.along === 'wheel' ? 0.5 : ARC), angle = b => homes.get(b.i) + (b.q && b.q.along ? (within(val[b.q.along], 0, 1) - 0.5) * width(b.q) : 0);
+  /** a body new to the glass is given a part of the sky of its own, clear of those that are there and of what it moves */
+  function home(i, q, ends) {
+    if (homes.has(i)) return;
+    let best = 0, room = -1;
+    for (let k = 0; k < 18 && room < 36; ++k) {
+      homes.set(i, i * 2.399963 + k * 0.349); const me = spot(out(q), angle({ i, q }));
+      const near = Math.min(99, ...[...bodies.values()].filter(b => b.i !== i).map(b => Math.hypot(b.x - me.x, b.y - me.y)), ...ends.map(e => 0.55 * Math.hypot(e.x - me.x, e.y - me.y)));
+      if (near > room) { room = near; best = homes.get(i); }
+    }
+    homes.set(i, best);
+  }
+  const arc = (r, a, b) => { const p = spot(r, a), q = spot(r, b); return `M${p.x.toFixed(2)},${p.y.toFixed(2)}A${r.toFixed(2)},${r.toFixed(2)} 0 0 1 ${q.x.toFixed(2)},${q.y.toFixed(2)}`; };
+  /** a thread bows toward the sun; two between the same two things are apart */
+  const bend = t => { const { b, e, nth } = t, side = nth * 26, l = Math.hypot(e.x - b.x, e.y - b.y) || 1; return { x: 0.6 * (b.x + e.x) - side * (e.y - b.y) / l, y: 0.6 * (b.y + e.y) + side * (e.x - b.x) / l }; };
+  const on = (t, u) => { const c = bend(t), v = 1 - u; return { x: v * v * t.b.x + 2 * v * u * c.x + u * u * t.e.x, y: v * v * t.b.y + 2 * v * u * c.y + u * u * t.e.y }; };
+  const MID = 0.54, SPAN = 0.34; // (a bead: nothing in the middle of its thread, all of it by the thing moved, all the other way by the mover)
+
+  function grip(e, name) { say(e, { role: 'slider', tabindex: 0, 'aria-label': name }); e.classList.add('or-grip'); }
+  function newBody(i, ends) {
+    const q = stands(i), cap = FROM[i].cap, b = { i, q, x: 0, y: 0 }; home(i, q, ends);
+    b.way = q && q.along ? node('path', { class: 'or-way', stroke: cap }, part('orbits')) : null; b.gone = b.way && node('path', { class: 'or-gone', stroke: cap }, part('orbits'));
+    b.ring = q && (q.rate || q.times) ? node('circle', { class: 'or-orbit is-used' }, part('orbits')) : null;
+    b.g = node('g', { class: 'or-body', 'data-i': i }, part('planets')); b.near = q && node('circle', { class: 'or-reach', r: reach }, b.g);
+    node('circle', { class: 'or-halo', r: 11, fill: cap, opacity: 0.2 }, b.g); if (q) node('circle', { class: 'or-ring', r: 7.6 }, b.g);
+    node('circle', { r: q ? 5 : 3, fill: cap }, b.g); node('circle', { cx: -1.4, cy: -1.6, r: 1.2, fill: '#fff', opacity: 0.75 }, b.g);
+    if (q) grip(b.g, named(i, q)); bodies.set(i, b); return b;
+  }
+  function newThread(key, q) {
+    const cap = FROM[q.from].cap, t = { key, q, nth: 0 }; t.el = node('path', { class: 'or-ray', stroke: cap }, part('rays'));
+    t.g = node('g', { class: 'or-weight', 'data-or-thread': key }, part('grips')); t.near = node('circle', { class: 'or-reach', r: reach }, t.g); node('circle', { r: 3, fill: cap }, t.g); node('circle', { class: 'or-ring', r: 4.6 }, t.g);
+    grip(t.g, msg('orrery-moves', { from: FROM[q.from].name, to: TO[q.to].toLowerCase() })); threads.set(key, t); return t;
+  }
+  const drop = (map, keep) => { for (const [k, o] of map) if (!keep.has(k)) { for (const e of [o.g, o.el, o.way, o.gone, o.ring]) if (e) e.remove(); map.delete(k); } };
+  /** everything in the glass brought to where the song has it: made only when it was not there, moved in place when it was */
+  function layout() {
+    const live = [{ i: 'env_cut', from: 1, to: 10, amount: val.env_cut }, ...routes.filter(used)], there = new Set([1, 2, hand, ...live.map(q => q.from), ...(val.vib ? [11] : [])]);
+    const goals = [...new Set(live.map(q => q.to))].sort((a, b) => a - b); if (goals.join() !== goalsAre) {
+      goalsAre = goals.join(); goalsAt = new Map(goals.map((d, i) => { const a = (i + 0.5) / goals.length * 6.2832 - 1.5708; return [d, { d, a, ...spot(RIM, a) }]; })); const ends = [...goalsAt.values()];
+      root.S88Type.at(box, () => { part('words').innerHTML = ends.map(e => { const c = Math.cos(e.a), s = Math.sin(e.a), side = Math.abs(c) > 0.35, x = side ? e.x - 7 * Math.sign(c) : e.x, y = e.y + (side ? 1.8 : s > 0 ? -7 : 11); return `<circle cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="2.6" fill="#f3dca4"/>` + root.S88Classics.kit.word(TO[e.d], x, y, { size: 4.6, track: 0.12, anchor: side ? (c > 0 ? 'end' : 'start') : 'middle' }); }).join(''); });
+    }
+    drop(bodies, there); for (const i of [...there].sort((a, b) => a - b)) {
+      const b = bodies.get(i) || newBody(i, live.filter(q => q.from === i).map(q => goalsAt.get(q.to))), r = out(b.q), a = angle(b), h = homes.get(i); Object.assign(b, spot(r, a));
+      say(b.g, { transform: `translate(${b.x.toFixed(2)},${b.y.toFixed(2)})` }); for (const e of [b.g, b.gone]) if (e) e.classList.toggle('is-hand', i === hand);
+      if (b.ring) say(b.ring, { r: r.toFixed(2) });
+      if (b.way) { const w = width(b.q) / 2; say(b.way, { d: arc(r, h - w, h + w) }); say(b.gone, { d: a - h + w > 0.004 ? arc(r, h - w, a) : '' }); }
+      if (b.q) say(b.g, { 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': b.q.rate || b.q.times ? Math.round(100 * (b.q.rate ? FAR - r : r - NEAR) / (FAR - NEAR)) : percent(val[b.q.along]), 'aria-valuetext': reads(b.q) });
+    }
+    const pairs = {}, of = q => [q.i, q.from, q.to].join('-'); drop(threads, new Set(live.map(of)));
+    for (const q of live) {
+      const t = threads.get(of(q)) || newThread(of(q), q), pair = q.from + '-' + q.to; Object.assign(t, { q, b: bodies.get(q.from), e: goalsAt.get(q.to), nth: pairs[pair] = (pairs[pair] ?? -1) + 1 });
+      const c = bend(t), n = percent(q.amount); Object.assign(t, on(t, MID + SPAN * q.amount));
+      say(t.el, { d: `M${t.b.x.toFixed(2)},${t.b.y.toFixed(2)}Q${c.x.toFixed(2)},${c.y.toFixed(2)} ${t.e.x.toFixed(2)},${t.e.y.toFixed(2)}`, 'stroke-width': (0.6 + 2.6 * Math.abs(q.amount)).toFixed(2), 'stroke-dasharray': q.amount < 0 ? '3 2' : 'none' });
+      say(t.g, { transform: `translate(${t.x.toFixed(2)},${t.y.toFixed(2)})`, 'aria-valuemin': -100, 'aria-valuemax': 100, 'aria-valuenow': n, 'aria-valuetext': n + '%' });
+    }
+    if (held) tell(held);
+  }
+  // ---- the value, over the finger
+  const says = o => (o.key ? `${FROM[o.q.from].name} → ${TO[o.q.to].toLowerCase()} · ${percent(o.q.amount)}%` : `${FROM[o.i].name} · ${reads(o.q)}`);
+  let later = 0;
+  function tell(o, ms) {
+    const x = within(C.x + o.x, C.x - 90, C.x + 90), y = C.y + o.y - reach - 4, text = says(o); clearTimeout(later);
+    if (tag.textContent !== text) tag.textContent = text; tag.style.left = x.toFixed(1) + 'px'; tag.style.top = y.toFixed(1) + 'px'; tag.hidden = false;
+    if (ms) later = setTimeout(hush, ms);
+  }
+  const hush = () => { if (!held) tag.hidden = true; };
+  // ---- taken hold of
+  const find = e => { const g = e && e.closest && e.closest('.or-grip'); return g ? threads.get(g.dataset.orThread) || bodies.get(+g.dataset.i) : null; };
+  const move = (t, v, merge) => put({ [t.q.i === 'env_cut' ? 'env_cut' : `m${t.q.i}_amount`]: v }, `${FROM[t.q.from].name} TO ${TO[t.q.to]}`, merge);
+  const grabbed = o => word(o.key ? (o.q.i === 'env_cut' ? 'env_cut' : `m${o.q.i}_amount`) : o.q.rate || (o.q.times || [])[0] || o.q.along);
+  const taken = i => { if (hand !== i) { hand = i; shown(); } };
+  /** back to where the program had it */
+  function reset(o) {
+    if (!o.key) { const all = [...(o.q.times || []), o.q.rate, o.q.along].filter(Boolean); put(Object.fromEntries(all.map(k => [k, has[k].start])), FROM[o.i].name); return; }
+    const n = o.q.i, its = n === 'env_cut' || Math.round(has[`m${n}_from`].start) === o.q.from && Math.round(has[`m${n}_to`].start) === o.q.to; move(o, its ? has[n === 'env_cut' ? n : `m${n}_amount`].start : 0.3);
+  }
+  /** where the glass is on the screen, for the length of a gesture */
+  const where = () => { const r = glassBox.getBoundingClientRect(), k = r.width / (2 * C.r); return e => ({ x: (e.clientX - r.left) / k - C.r, y: (e.clientY - r.top) / k - C.r }); };
+  /** of the grips under one finger, the nearest; the mover in the hand a little before the others */
+  function nearest(p) {
+    const far = o => Math.hypot(o.x - p.x, o.y - p.y) * ((o.key ? o.q.from : o.i) === hand ? 0.8 : 1);
+    return [...threads.values(), ...[...bodies.values()].filter(b => b.q)].filter(q => far(q) <= reach).sort((a, b) => far(a) - far(b))[0];
+  }
+  glassBox.addEventListener('pointerdown', ev => {
+    if (ev.button || held) return;
+    const at = where(), p = at(ev); let o = nearest(p); if (!o) return;
+    ev.preventDefault(); ev.stopPropagation(); taken(o.key ? o.q.from : o.i); o = o.key ? threads.get(o.key) : bodies.get(o.i);
+    held = o; o.g.focus({ preventScroll: true }); o.g.classList.add('is-held'); glassBox.classList.add('is-held'); glassBox.setPointerCapture(ev.pointerId); tell(o); const mark = root.S88Doc?.mark?.(); // (all of it one step of undo)
+    // (the finger's way is added up, a tenth of it with Shift; a body goes in or out, or round, once it has been moved that way)
+    const merge = grabbed(o), to = { x: o.x, y: o.y }, r0 = Math.hypot(o.x, o.y), was = { ...val }; let last = p, turned = 0, a = Math.atan2(o.y, o.x), outward = 0, around = 0;
+    const slack = (d, free) => (Math.abs(d) <= free ? 0 : d - Math.sign(d) * free);
+    const go = e => {
+      const q = at(e), gear = e.shiftKey ? 0.1 : 1; to.x += (q.x - last.x) * gear; to.y += (q.y - last.y) * gear; last = q;
+      if (o.key) { let best = 0, near = 1e9; for (let n = -100; n <= 100; ++n) { const s = on(o, MID + SPAN * n / 100), d = Math.hypot(s.x - to.x, s.y - to.y); if (d < near) { near = d; best = n / 100; } } if (best !== o.q.amount) move(o, best, merge); return; }
+      const d = Math.hypot(to.x, to.y), b = Math.atan2(to.y, to.x), set = {}; if (d > 12) { turned += Math.atan2(Math.sin(b - a), Math.cos(b - a)); a = b; }
+      const inOut = slack(d - r0, 2.5), about = slack(turned * r0, 2.5) / r0;
+      if ((o.q.rate || o.q.times) && (inOut || outward)) { outward = 1; Object.assign(set, lasting(o.q, takes(within(r0 + inOut, NEAR, FAR)), was)); }
+      if (o.q.along && (about || around)) { around = 1; set[o.q.along] = Math.round(1000 * within(was[o.q.along] + about / width(o.q), 0, 1)) / 1000; }
+      if (Object.keys(set).some(n => set[n] !== val[n])) put(set, FROM[o.i].name, merge);
+    };
+    const up = () => { held = null; root.S88Doc?.gather?.(mark); o.g.classList.remove('is-held'); glassBox.classList.remove('is-held'); for (const n of ['pointermove', 'pointerup', 'pointercancel']) glassBox.removeEventListener(n, n === 'pointermove' ? go : up); later = setTimeout(hush, 700); };
+    glassBox.addEventListener('pointermove', go); glassBox.addEventListener('pointerup', up); glassBox.addEventListener('pointercancel', up);
+  });
+  glassBox.addEventListener('dblclick', ev => { const o = find(root.document.activeElement); if (o && glassBox.contains(o.g)) { ev.stopPropagation(); reset(o); tell(o, 1200); } });
+  // (a mouse over the glass is told what it would take hold of)
+  let over = null; const point = o => { if (over === o) return; if (over) over.g.classList.remove('is-near'); over = o; if (o) { o.g.classList.add('is-near'); tell(o); } else hush(); };
+  glassBox.addEventListener('pointermove', ev => { if (!held && ev.pointerType === 'mouse' && !ev.buttons) point(nearest(where()(ev))); });
+  glassBox.addEventListener('pointerleave', () => { if (!held) point(null); });
+  glassBox.addEventListener('focusin', ev => { const o = find(ev.target); if (o && !held && o.g.matches(':focus-visible')) { taken(o.key ? o.q.from : o.i); tell(o, 2500); } });
+  glassBox.addEventListener('keydown', ev => {
+    const o = find(ev.target); if (!o) return; const by = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[ev.key], n = by * (ev.shiftKey ? 0.1 : 1) / 100;
+    if (by) {
+      const merge = grabbed(o), side = /Left|Right/.test(ev.key), q = o.q;
+      if (o.key) move(o, Math.round(1000 * within(q.amount + n, -1, 1)) / 1000, merge);
+      else if (q.along && (side || !q.rate && !q.times)) put({ [q.along]: Math.round(1000 * within(val[q.along] + n, 0, 1)) / 1000 }, FROM[o.i].name, merge);
+      else put(lasting(q, within(seconds(q) * (SLOW / QUICK) ** (q.rate ? -n : n), QUICK, SLOW)), FROM[o.i].name, merge); // (up is faster, or longer: up on its knob)
+    } else if (['Home', 'Delete', 'Backspace'].includes(ev.key)) reset(o); else return;
+    ev.preventDefault(); ev.stopPropagation(); tell(o, 1500);
+  });
+  /** a finger's reach is 46 px on the screen, however large the panel is drawn there */
+  function measure() { const w = glassBox.getBoundingClientRect().width; if (!w) return; const r = Math.round(REACH * 2 * C.r / w); if (r === reach) return; reach = r; for (const o of [...bodies.values(), ...threads.values()]) if (o.near) say(o.near, { r }); }
+  glassBox.addEventListener('pointerenter', measure);
   look();
+  let frames = 0;
   const tick = () => {
     if (!root.S88.song.tracks[track]) return pause();
-    look();
+    look(); if (frames++ % 30 === 0) measure();
     if (!stopHits && root.S88.watch) {
       try { stopHits = root.S88.watch({ t: track }, 'hits', strike); }
       catch { /* No free watcher. Leave the live reading blank. */ }

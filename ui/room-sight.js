@@ -342,13 +342,15 @@ root.S88Sight=function(el,g,voice,route='sight'){
     keys.clear();piano.replaceChildren();
     const pitches=handNotes.map(t=>t.n);
     const low=Math.floor(Math.min(...pitches)/12)*12,high=Math.floor(Math.max(...pitches)/12)*12+11;
-    for(let n=low;n<=high;n++){
-      const black=[1,3,6,8,10].includes(n%12);
+    const {whites,keys:laid}=root.S88Keybed.lay(low,high),bed=h('div',{class:'sr-keybed',style:{'--whites':whites}});
+    piano.append(bed);
+    for(const {n,black,x,w} of laid){
       const k=h('button',{type:'button',class:black?'black':'white','aria-label':name(n),title:name(n)},n%12===0?name(n):'');
+      k.style.left=x*100+'%';k.style.width=w*100+'%';
       k.onpointerdown=e=>{e.preventDefault();k.setPointerCapture(e.pointerId);press(n,88,e.timeStamp);};
       k.onlostpointercapture=e=>{release(n);};
       k.onclick=e=>{if(e.detail===0){press(n,88,e.timeStamp);setTimeout(()=>release(n),400);}};
-      keys.set(n,k);piano.append(k);
+      keys.set(n,k);bed.append(k);
     }
   }
   function message(e){

@@ -21,7 +21,7 @@
    "name": "Rack",
    "does": "Patch cables: the 2500, the System 55, the Buchla, and a Eurorack of your own",
    "uses": ["song", "engine", "presets", "design", "spl", "commands"],
-   "files": ["ui/lesson-views-rack.js", "ui/kit/rack*", "ui/kit/hundred*", "ui/buchla-100.*", "tests/browser/buchla-100.mjs", "tools/blender/hundred*", "ui/rack*", "ui/spl/racks/**", "docs/RACK*", "tests/*rack*", "tests/moog*", "tests/buchla*", "tests/browser/rack*", "tests/commands/racks.js", "ui/os/core/hosts.js", "docs/EURORACK.md", "docs/CLASSICS.md", "ui/kit/classic*", "ui/kit/classics/**", "tools/blender/classics*", "tests/classic*", "tools/circuit/**", "tests/browser/classics*", "docs/MATRIX*", "docs/pictures/*rack*", "tests/browser/eurorack*", "tests/browser/matrix*", "tests/hosts*", "tests/matrix-cabinet*", "tests/euro*", "tests/juice*", "ui/spl/tests/racks.test.spl", "ui/spl/tests/modules.test.spl", "ui/spl/libraries/modular/*.test.spl"]
+   "files": ["ui/lesson-views-rack.js", "ui/kit/rack*", "ui/kit/hundred*", "ui/buchla-100.*", "tests/browser/buchla-100.mjs", "tools/blender/hundred*", "ui/rack*", "ui/spl/racks/**", "docs/RACK*", "tests/*rack*", "tests/moog*", "tests/buchla*", "tests/browser/rack*", "tests/commands/racks.js", "ui/os/core/hosts.js", "docs/EURORACK.md", "docs/CLASSICS.md", "ui/kit/classic*", "ui/kit/classics/**", "tools/blender/classics*", "tests/classic*", "tools/circuit/**", "tests/browser/classics*", "tests/browser/orrery-glass.mjs", "docs/MATRIX*", "docs/pictures/*rack*", "tests/browser/eurorack*", "tests/browser/matrix*", "tests/hosts*", "tests/matrix-cabinet*", "tests/euro*", "tests/juice*", "ui/spl/tests/racks.test.spl", "ui/spl/tests/modules.test.spl", "ui/spl/libraries/modular/*.test.spl"]
   },
   "modeler": {
    "kind": "product",
@@ -125,7 +125,7 @@
    "name": "Design system",
    "does": "The parts every screen is made of: controls, colours, type, icons, windows",
    "uses": [],
-   "files": ["ui/lib/**", "tests/lib-modules*", "ui/kit/**", "ui/hw-controls*", "ui/drag-lock.js", "ui/fonts/**", "ui/icons/**", "docs/icons/**", "docs/ACCESSIBLE.md", "tools/icons/**", "tools/fonts/**", "tests/drag-lock*", "tests/icons*", "tools/*icon*", "tools/check_copy.js", "ui/spl/tests/effects.test.spl", "ui/music-labels.js"]
+   "files": ["ui/lib/**", "tests/lib-modules*", "tests/keybed*", "tests/browser/keybeds.mjs", "ui/kit/**", "ui/hw-controls*", "ui/drag-lock.js", "ui/fonts/**", "ui/icons/**", "docs/icons/**", "docs/ACCESSIBLE.md", "tools/icons/**", "tools/fonts/**", "tests/drag-lock*", "tests/icons*", "tools/*icon*", "tools/check_copy.js", "ui/spl/tests/effects.test.spl", "ui/music-labels.js"]
   },
   "presets": {
    "kind": "shared",

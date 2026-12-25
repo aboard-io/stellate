@@ -55,7 +55,7 @@
 .s5-keys { position: relative; height: 84px; touch-action: none; }
 .s5 .s5-keys button { position: absolute; top: 0; padding: 0 0 4px; display: flex; align-items: flex-end; justify-content: center; font-size: 11px; touch-action: none; }
 .s5 .s5-keys .w { height: 100%; background: var(--k3); color: var(--dark); box-shadow: inset -1px 0 0 var(--k0), inset 1px 0 0 var(--k0); }
-.s5 .s5-keys .b { height: 56%; background: var(--dark); z-index: 1; }
+.s5 .s5-keys .b { height: 64%; background: var(--dark); z-index: 1; }
 .s5 .s5-keys button.down { background: var(--on); color: var(--dark); }
 .s5 .s5-pads { height: auto; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
 .s5 .s5-pads button { position: static; min-height: 56px; align-items: center; padding: 0; color: var(--on); }

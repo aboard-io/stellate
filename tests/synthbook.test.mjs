@@ -14,6 +14,7 @@ function loadAll() {
   const ctx = { S88L10n, Math, Number, String, Array, Object, JSON, Map, console, setTimeout, clearTimeout };
   ctx.window = ctx;
   ctx.globalThis = ctx;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'ui', 'kit', 'keybed.js'), 'utf8'), ctx, { filename: 'keybed.js' });
   vm.runInNewContext(SKETCH_SRC, ctx, { filename: 'sketch-paper.js' });
   vm.runInNewContext(PAGES_SRC, ctx, { filename: 'synthbook-pages.js' });
   return { sk: ctx.S88Sketch, pg: ctx.S88SynthbookPages };

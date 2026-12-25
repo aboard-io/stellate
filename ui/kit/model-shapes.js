@@ -48,7 +48,8 @@ function tube(/** @type {P[]} */ pts, /** @type {(t: number) => number} */ r, /*
 const flare = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ end, sharp = 7) => (/** @type {number} */ t) => mix(a, b, t) + (end - b) * Math.pow(t, sharp * 2);
 /** a loudspeaker: what a pickup is heard through */
 const cab = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ s) => rect(x, y, s, s, 'k', .02) + circ(x + s / 2, y + s / 2, s * .4, 'm') + circ(x + s / 2, y + s / 2, s * .31, 'k') + circ(x + s / 2, y + s / 2, s * .1, 'm');
-const keys = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ n) => rect(x, y, w, h, 's') + each(n - 1, i => line(x + w * (i + 1) / n, y, x + w * (i + 1) / n, y + h, 't')) + each(n - 1, i => ([2, 6].includes(i % 7) ? '' : rect(x + w * (i + 1) / n - w / n * .28, y, w / n * .56, h * .62, 'k')));
+const KB = () => root.S88Keybed;
+const keys = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ n) => rect(x, y, w, h, 's') + each(n - 1, i => line(x + w * (i + 1) / n, y, x + w * (i + 1) / n, y + h, 't')) + each(n - 1, i => ([2, 6].includes(i % 7) ? '' : rect(x + w / n * (i + 1 + KB().lean([1, 3, 0, 6, 8, 10][i % 7]) - KB().WIDE / 2), y, w / n * KB().WIDE, h * KB().LONG, 'k')));
 /** what is in hand, drawn at the place */
 const HANDS = /** @type {Record<string, (x: number, y: number, z: number) => string>} */ ({
   bow: (x, y, z) => line(x, y - z, x, y + z, 'bow') + line(x + z * .05, y - z, x + z * .05, y + z, 't') + rect(x - z * .03, y + z * .72, z * .12, z * .16, 'k'),

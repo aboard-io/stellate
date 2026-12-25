@@ -5,13 +5,19 @@
 (function (root) {
 'use strict';
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
-const SVG = 'http://www.w3.org/2000/svg', WHITE = [0, 2, 4, 5, 7, 9, 11], KEYS = 'asdfghjk';
+const SVG = 'http://www.w3.org/2000/svg', KEYS = 'asdfghjk';
 /** two octaves or more of a piano, the keys that sound filled and named @param {number[]} on @param {string[]} names @param {number} lo @param {number} hi */
 function piano(on, names, lo, hi) {
   const el = (/** @type {string} */ t, /** @type {Record<string, any>} */ a, /** @type {string} */ text = '') => { const e = document.createElementNS(SVG, t); for (const k in a) e.setAttribute(k, a[k]); if (text) e.textContent = text; return e; };
-  const all = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i), whites = all.filter(n => WHITE.includes(n % 12)), W = 40, H = 118, svg = el('svg', { viewBox: `0 0 ${whites.length * W} ${H + 4}`, role: 'img', 'aria-label': msg('lesson-chords-keys', { notes: names.join(', ') }) });
-  for (const n of whites) { const x = whites.indexOf(n) * W, k = on.indexOf(n); svg.append(el('rect', { x: x + 1, y: 1, width: W - 2, height: H, rx: 5, fill: k >= 0 ? '#2a5fc4' : '#fff', stroke: '#b4bbbc' })); if (k >= 0) svg.append(el('text', { x: x + W / 2, y: H - 12, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 700, fill: '#fff' }, names[k])); }
-  for (const n of all.filter(q => !WHITE.includes(q % 12))) { const x = whites.filter(q => q < n).length * W, k = on.indexOf(n); svg.append(el('rect', { x: x - 13, y: 0, width: 26, height: 72, rx: 4, fill: k >= 0 ? '#1b4391' : '#2b2e32', ...(k >= 0 ? { stroke: '#fff', 'stroke-width': 2 } : {}) })); if (k >= 0) svg.append(el('text', { x, y: 60, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: '#fff' }, names[k])); }
+  const KB = root.S88Keybed, { whites, keys } = KB.lay(lo, hi), H = 118, all = whites * 40;
+  const svg = el('svg', { viewBox: `0 0 ${all} ${H + 4}`, role: 'img', 'aria-label': msg('lesson-chords-keys', { notes: names.join(', ') }) });
+  for (const top of [false, true]) for (const k of keys) {
+    if (k.black !== top) continue;
+    const x = k.x * all, w = k.w * all, i = on.indexOf(k.n), lit = i >= 0, mid = { x: x + w / 2, 'text-anchor': 'middle', 'font-weight': 700, fill: '#fff' };
+    if (top) svg.append(el('rect', { class: 'kb-b', x, y: 1, width: w, height: H * KB.LONG, rx: 4, fill: lit ? '#1b4391' : '#2b2e32', ...(lit ? { stroke: '#fff', 'stroke-width': 2 } : {}) }));
+    else svg.append(el('rect', { class: 'kb-w', x: x + 1, y: 1, width: w - 2, height: H, rx: 5, fill: lit ? '#2a5fc4' : '#fff', stroke: '#b4bbbc' }));
+    if (lit) svg.append(el('text', { ...mid, y: top ? 64 : H - 12, 'font-size': top ? 15 : 20 }, names[i]));
+  }
   return svg;
 }
 root.S88LessonRoom.views.changes = (/** @type {any} */ c) => {
