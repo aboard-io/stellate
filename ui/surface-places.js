@@ -77,7 +77,7 @@ const ALONE = ['room', 'world', 'library', 'arrangement'].map(kind => ({ kind, t
 const classic = {
   name: 'classic',
   about: 'The song, with the editor of what is chosen under it, and a list of all its places at the side.',
-  area: ['bar bar', 'side main', 'side work'], columns: [300, '*'], rows: [60, '*', 380],
+  area: ['bar bar', 'side main', 'side work'], columns: [300, '*'], rows: [60, '*', 404],
   regions: { bar: BAR, side: SIDE, main: { shows: 'song', head: false }, work: { opened: true, drag: true, tabs: 'siblings' } },
   layers: {
     room: { over: ['main', 'work'], size: 'all' },

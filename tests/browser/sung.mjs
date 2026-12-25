@@ -190,7 +190,7 @@ async function previewOnRelease(p, q) {
 async function desktop() {
   const p = await open(1280, 820), { id } = await which(p), word = p.locator('.draw .sung-word'), at0 = await steps(p);
   // an engine that has no ear yet: it is said, the page goes on, and the waveform is a press away
-  await p.evaluate(() => { window.ear.say = 'nothing at all'; }); await p.locator('.surface .clip4').first().click(); await p.getByText('can’t listen for notes yet').waitFor(); assert.equal(await p.locator('[data-k=sungfind]').count(), 0); assert.equal(await p.locator('[data-k=sungwave]').count(), 1); await shot(p, 'cannot-1280');
+  await p.evaluate(() => { window.ear.say = 'nothing at all'; }); await p.evaluate(i => window.S88Surface.visit(i), id); await p.getByText('can’t listen for notes yet').waitFor(); assert.equal(await p.locator('[data-k=sungfind]').count(), 0); assert.equal(await p.locator('[data-k=sungwave]').count(), 1); await shot(p, 'cannot-1280');
   // chords, silence, a listen that is stopped, and then one that is not
   const ask = async say => { await p.evaluate(s => { window.ear.say = s; window.S88App.sung.of(window.S88.song.tracks.find(q => q.clips?.length).clips[0].media).why = ''; window.S88Surface.page.g.paint(); }, say); await p.locator('[data-k=sungfind]').click(); };
   await ask('chords'); await p.getByText('This sounds like chords').waitFor(); await shot(p, 'chords-1280'); await ask('none'); await p.getByText('No notes were found').waitFor();

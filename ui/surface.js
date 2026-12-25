@@ -697,7 +697,7 @@ function plugin() {
   const kind = (name, color, sign, mount, open = {}) => ({ name, color, sign, is: 'thing',
     ...(mount ? { open: { width: 1000, height: 640, scroll: 'both', least: [280, 120], ...open, mount } } : {}) });
   const editors = Object.fromEntries(Object.entries({ ...Places.OF_TRACK, ...Places.OF_SONG })
-    .map(([tab, q]) => [tab, kind(q.name(), q.color, q.sign, work, { height: 380 })]));
+    .map(([tab, q]) => [tab, kind(q.name(), q.color, q.sign, work, { height: 404 })]));
   for (const [name, draw] of Object.entries({ notes: PICTURES.notes, mix: PICTURES.mix })) editors[name].draw = { glance: draw };
   return {
     name: 'stellate/studio', version: '1.0.0', api: 1, about: 'The studio: the song, its editors, the rooms and the library',

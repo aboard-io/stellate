@@ -11,7 +11,7 @@ import {join} from 'node:path';
 import {chromium, root} from './site.mjs';
 
 const all = JSON.parse(readFileSync(join(root, 'plugins/catalog.json'), 'utf8')).plugins, only = process.argv.slice(2), list = all.filter(p => !only.length || only.includes(p.id));
-if (!only.length) assert.equal(list.length, 20, 'twenty plug-ins'); assert(list.length, 'no plug-in called ' + only);
+if (!only.length) assert.equal(list.length, 21, 'every plug-in'); assert(list.length, 'no plug-in called ' + only);
 const dir = mkdtempSync(join(tmpdir(), 's88-plugin-pages-')), KINDS = {html: 'text/html', js: 'text/javascript', css: 'text/css', webp: 'image/webp', png: 'image/png', svg: 'image/svg+xml'}, browser = await chromium.launch(), failed = [];
 for (const f of ['bake', 'page']) execFileSync(process.execPath, [join(root, `plugins/${f}.mjs`), dir, ...only], {stdio: ['ignore', 'ignore', 'inherit']});
 // (a folder is in a file's name there, as PluginShell.cpp serves it)
