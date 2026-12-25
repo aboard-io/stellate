@@ -115,7 +115,7 @@ const DSP_DOCS = {
   delay:     { sig: 'delay(line, val, samp)', get desc() { return msg('spl-word-delay'); } },
 };
 
-const DSP_DIRECTIVES = new Set(['effect', 'knob', 'line', 'control', 'handle', 'picture', 'faceplate', 'meter', 'scope', 'signal', 'about', 'switch', 'mark', 'stereo']);
+const DSP_DIRECTIVES = new Set(['effect', 'knob', 'line', 'control', 'handle', 'picture', 'faceplate', 'meter', 'scope', 'signal', 'about', 'switch', 'mark', 'stereo', 'family', 'main', 'group', 'live', 'listen', 'preset', 'input', 'beside']);
 const DSP_BUILTIN_FNS = new Set(['sinTurns', 'cosTurns', 'beatPhase', 'scaled', 'lowpass', 'highpass', 'bandpass', 'allpass', 'read', 'write', 'delay']);
 const SPL_KW_SET = new Set(Object.keys(KW_DOCS));
 

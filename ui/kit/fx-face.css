@@ -50,7 +50,7 @@
 .ff-hold .pl-pick { height: 40px; min-width: 104px; max-width: 160px }
 .pl .ff-name { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 8px; border-radius: 8px; font-size: 13px; font-weight: 600; white-space: nowrap }
 .ff-name > span:last-child { color: #8a9094 } .pl .ff-name:hover { background: rgba(28,30,33,.07) }
-.ff-by { min-height: 18px; display: flex; gap: 4px }
+.ff-by { min-height: 18px; display: flex; gap: 4px; margin-top: 4px }
 .pl .ff-by button { position: relative; padding: 0 7px; border-radius: 6px; font-size: 12px; font-weight: 600; line-height: 18px; color: #fff; background: var(--pl-ink); white-space: nowrap }
 .pl .ff-by button::after { content: ""; position: absolute; inset: -13px 0 }
 .ff-reach { fill: none; stroke: var(--pl-ink); stroke-width: 3; stroke-linecap: round }
@@ -89,7 +89,7 @@
 .fs .fs-hit { stroke: #7d868b; stroke-width: 3 }
 .fs .fs-reach { fill: var(--pl-ink); fill-opacity: .13; stroke: none }
 .fs .fs-ball { fill: var(--f); stroke: #fff; stroke-width: 2 }
-.fs text { font: 500 12px "Avenir Next", system-ui, sans-serif; fill: var(--pl-soft); font-variant-numeric: tabular-nums }
+.fs text { font: 500 12px "Avenir Next", system-ui, sans-serif; fill: var(--pl-soft); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--pl-card, #fcfcfa); stroke-width: 4px; stroke-linejoin: round }
 .fs-grip { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; display: grid; place-items: center; border-radius: 50%; touch-action: none; cursor: grab }
 .fs-grip i { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 5px solid var(--f); box-shadow: 0 2px 7px rgba(24,30,34,.35); transition: transform .12s }
 .fs-grip:hover i, .fs-grip:active i { transform: scale(1.18) } .fs-grip:active { cursor: grabbing }
@@ -113,7 +113,7 @@
   .ff:not(.inline), .ff[data-more]:not(.inline) { left: 0; bottom: 0; transform: none; width: 100vw; max-height: 100dvh; border-radius: 18px 18px 0 0 }
   .ff-head { flex-wrap: wrap; padding: 8px 8px 4px 16px; gap: 0 2px } .ff-gap { flex: 1 1 0 }
   .ff-head h2 { font-size: 18px }
-  .ff-preset { order: 8; flex: 0 1 auto; margin-inline-start: -13px } .ff-ab { order: 9 } .ff-listen { order: 10; margin-inline-start: auto } .ff-wider { order: 11 }
+  .ff-preset { order: 8; flex: 0 1 auto; margin-inline-start: -12px; padding-inline-start: 12px !important } .ff-ab { order: 9 } .ff-listen { order: 10; margin-inline-start: auto } .ff-wider { order: 11 }
   .ff-head::after { content: ""; order: 7; flex: 0 0 100% }
   .ff-body { flex-direction: column }
   .ff-main { flex: none; padding: 0 16px 10px }

@@ -25,7 +25,7 @@ module.exports = (H, assert) => {
   T['pump: its settings have names, words and groups, from its own file'] = () => {
     const { t, key } = pair(); C.exec('insert.makeRoom', { t, key });
     const q = window.S88D.insertParams(M.song.tracks[t].inserts[0], M.song);
-    assert.strictEqual(q[0].name.toUpperCase(), 'DEPTH'); assert(/dips/.test(q[0].help)); assert(q.some(x => x.group === 'Shape'));
+    assert.strictEqual(q[0].label.toUpperCase(), 'DEPTH'); assert(/dips/.test(q[0].help)); assert(q.some(x => x.group === 'Shape'));
     Doc.undo();
   };
   return T;

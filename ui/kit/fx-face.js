@@ -173,7 +173,7 @@ function face(host, o = {}) {
   // ---- the value over the finger, while anything is dragged
   el.addEventListener('pointerdown', e => { const s = e.target.closest('[role=slider]'); if (!s) return; let moved = false;
     const at = q => { if (!moved && Math.hypot(q.clientX - e.clientX, q.clientY - e.clientY) < 3) return; moved = true; const r = el.getBoundingClientRect(), z = r.width / el.offsetWidth || 1; bubble.hidden = false; bubble.replaceChildren(h('small', null, s.getAttribute('aria-label')), s.getAttribute('aria-valuetext') || ''); const w = bubble.offsetWidth / 2; bubble.style.left = clamp((q.clientX - r.left) / z, w + 6, el.offsetWidth - w - 6) + 'px'; bubble.style.top = Math.max(6, (q.clientY - r.top) / z - (q.pointerType === 'touch' ? 92 : 66)) + 'px'; };
-    const end = () => { bubble.hidden = true; for (const n of ['pointerup', 'pointercancel']) root.removeEventListener(n, end, true); root.removeEventListener('pointermove', late, true); }, late = q => root.queueMicrotask(() => at(q));
+    let done = false; const end = () => { done = true; bubble.hidden = true; for (const n of ['pointerup', 'pointercancel']) root.removeEventListener(n, end, true); root.removeEventListener('pointermove', late, true); }, late = q => root.requestAnimationFrame(() => { if (!done) at(q); }); // (after the setting has moved, so it says what the knob says)
     root.addEventListener('pointermove', late, true); root.addEventListener('pointerup', end, true); root.addEventListener('pointercancel', end, true); }, true);
   /** the presets, and two versions side by side */
   function presets(at) {
