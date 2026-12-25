@@ -5,9 +5,9 @@ let genre = {
   place: "Aston Tirrold", tempo: [126, 140], meter: "5/4", key: ["D", "E", "A"],
   scale: "dorian", tune_scale: "dorian",
   harmony: {
-    verse: [[{chord: 1, as: "m7"}, {chord: 1, as: "m7"}, 7, {chord: 1, as: "m7"}]],
+    verse: [{chord: 1, as: "m7"}, {chord: 1, as: "m7"}, 7, {chord: 1, as: "m7"}],
     chorus: [[3, 7, {chord: 1, as: "m9"}, 4], [3, 4, {chord: 2, as: "m7"}, {chord: 1, as: "m9"}]],
-    bridge: [[{chord: 1, as: "m9"}, {chord: 4, as: "9"}]],
+    bridge: [{chord: 1, as: "m9"}, {chord: 4, as: "9"}],
   },
   form: {
     even: true,

@@ -5,8 +5,8 @@ let genre = {
   year: 1796, place: "Dunkeld", tempo: [116, 130], key: ["A", "D"], scale: "mixolydian",
   tune_scale: "mixolydian",
   harmony: {
-    follow: "stay", verse: [[1, 1, 7, 7], [1, 1, 1, 7]],
-    chorus: [[1, 7, 1, {chord: 7, then: 1}]], bridge: [[1, 1, 7, {chord: 7, then: 1}]],
+    follow: "stay", verse: [[1, 1, 7, 7], [1, 1, 1, 7]], chorus: [1, 7, 1, {chord: 7, then: 1}],
+    bridge: [1, 1, 7, {chord: 7, then: 1}],
   },
   form: {
     even: true,

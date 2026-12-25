@@ -6,7 +6,7 @@ let genre = {
   scale: "dorian", tune_scale: "dorian",
   harmony: {
     verse: [[1, 7, 1, 1, 3, 4, 1, 1], [1, 1, 7, 1, 3, 7, 1, 1]],
-    chorus: [[1, 7, 1, 1, 3, 4, 1, 1]], bridge: [[3, 7, 1, 1]],
+    chorus: [1, 7, 1, 1, 3, 4, 1, 1], bridge: [3, 7, 1, 1],
   },
   form: {
     even: true,

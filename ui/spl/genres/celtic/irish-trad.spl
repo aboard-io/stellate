@@ -2,11 +2,11 @@
 # flute come in as they finish their pints, the bodhran last. Eighths as even as rain. Then the next reel.
 let genre = {
   name: "IRISH TRAD", group: "IRISH", tags: ["REEL", "SESSION", "DROWSY MAGGIE"], year: 1963,
-  place: "Dublin", tempo: [100, 112], key: ["E"], scale: "dorian", tune_scale: "dorian",
+  place: "Dublin", tempo: [100, 112], key: "E", scale: "dorian", tune_scale: "dorian",
   harmony: {
-    follow: "stay", verse: [[1, {chord: 1, then: 7}, 1, {chord: 1, then: 7}]],
-    chorus: [[{chord: 7, as: "maj7"}, {chord: 7, as: "maj7"}, {chord: 7, as: "maj7"}, {chord: 1, then: 7}]],
-    bridge: [[1, 7, 1, {chord: 7, then: 1}]],
+    follow: "stay", verse: [1, {chord: 1, then: 7}, 1, {chord: 1, then: 7}],
+    chorus: [{chord: 7, as: "maj7"}, {chord: 7, as: "maj7"}, {chord: 7, as: "maj7"}, {chord: 1, then: 7}],
+    bridge: [1, 7, 1, {chord: 7, then: 1}],
   },
   form: {
     even: true,

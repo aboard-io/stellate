@@ -5,16 +5,16 @@ let genre = {
   place: "New York", tempo: [80, 94], key: ["C", "F", "G"],
   harmony: {
     voicing: "sevenths",
-    verse: [[1, 4, 1, 4, 3, 6, 2, {chord: 5, as: "sus4", then: 5}], [6, 2, 5, 1, 4, 3, 2, {chord: 5, as: "sus4"}]],
-    chorus: [[4, {chord: 3, then: 6}, 2, 5, 1, 4, {chord: 2, then: 5}, 1]],
-    bridge: [[6, 3, 4, 1, 6, {chord: 2, as: "7"}, 4, {chord: 5, as: "sus4"}]],
+    verse: [[1, 4, 1, 4, 3, 6, 2, {chord: 5, as: "sus4"}], [6, 2, 5, 1, 4, 3, 2, {chord: 5, as: "sus4"}]],
+    chorus: [4, {chord: 3, then: 6}, 2, 5, 1, 4, {chord: 2, then: 5}, 1],
+    bridge: [6, 3, 4, 1, 6, {chord: 2, as: "7"}, 4, {chord: 5, as: "sus4"}],
   },
   form: {
     even: true,
     sections: [{role: "bridge", name: "Piano", bars: 4, with: ["chords"]}, {role: "verse", name: "First verse", bars: 16, with: ["chords", "lead", "bass"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Second verse", bars: 8, with: ["chords", "lead", "bass", "drums", "rhythm"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Middle", bars: 8, with: ["chords", "lead", "bass", "counter"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Alone again", bars: 4, with: ["chords", "lead"], tempo: [98, 78]}],
     key_change: -1,
   },
-  dials: {slides: 8, slows: 25, swells: 12, touch: 58},
+  dials: {slides: 8, rubato: 8, slows: 25, swells: 12, contrast: 15, touch: 58},
   drums: {
     kick: [0, {at: 10, chance: 70}],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
@@ -36,7 +36,7 @@ let genre = {
     chorus: {higher: 3, new: 1},
   },
   rhythm: {
-    sound: "Steel guitar, model", plays: "fingerpicked", player: "GUITAR", level: -2,
+    sound: "Steel guitar, model", plays: "fingerpicked", player: "GUITAR", level: 3,
   },
   counter: {sound: "Cello, model", plays: "counter", player: "CELLO", level: 0},
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "FRIENDS", level: -8},

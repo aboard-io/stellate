@@ -13,7 +13,7 @@ let genre = {
     sections: [{role: "verse", name: "First guest", bars: 4, with: ["chords", "bass"]}, {role: "head", name: "Lyre", bars: 4, with: ["texture", "bass"]}, {role: "verse", name: "Second guest", bars: 8, with: ["lead", "bass", "texture"]}, {role: "verse", name: "Pipe", bars: 4, with: ["counter", "texture", "bass"]}, {role: "chorus", name: "All", bars: 4, with: ["chords", "texture", "bass", "counter"], tempo: [100, 80]}],
     key_change: -1,
   },
-  dials: {graces: 6, rubato: 16, slows: 40, touch: 60},
+  dials: {graces: 6, bends: 3, rubato: 16, pauses: 12, slows: 40, touch: 60},
   drums: {plays: false, kit: "World kit, model"},
   bass: {
     sound: "Harp, model", player: "LOW STRINGS",

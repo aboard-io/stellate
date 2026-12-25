@@ -5,10 +5,9 @@ let genre = {
   year: 1961, place: "Liverpool", tempo: [90, 104], key: ["D", "C"], scale: "dorian",
   tune_scale: "dorian",
   harmony: {
-    follow: "stay",
-    verse: [[{chord: 1, as: "m7"}, 7, {chord: 1, as: "m7"}, {chord: 7, then: 1}]],
-    chorus: [[{chord: 1, as: "m7"}, 7, {chord: 1, as: "m7"}, {chord: 7, then: 1}]],
-    bridge: [[1, 7, 1, {chord: 7, then: 1}]],
+    follow: "stay", verse: [{chord: 1, as: "m7"}, 7, {chord: 1, as: "m7"}, {chord: 7, then: 1}],
+    chorus: [{chord: 1, as: "m7"}, 7, {chord: 1, as: "m7"}, {chord: 7, then: 1}],
+    bridge: [1, 7, 1, {chord: 7, then: 1}],
   },
   form: {
     even: true,
@@ -16,7 +15,7 @@ let genre = {
     key_change: -1,
   },
   turns: [2, 2],
-  dials: {slides: 10, varies: 10, accents: 35, touch: 56},
+  dials: {slides: 10, varies: 10, pauses: 8, hurries: 8, accents: 35, touch: 56},
   drums: {
     kick: [{at: 0, hard: true}, {at: 8, hard: true}],
     cycle: true, kit: "World kit, model", level: 8, reverb: 20,

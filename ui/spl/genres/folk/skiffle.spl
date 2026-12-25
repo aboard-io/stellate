@@ -6,9 +6,9 @@ let genre = {
   feel: {swing: 56},
   key: ["G", "A", "E"], tune_scale: "penta major",
   harmony: {
-    verse: [[1, 1, 1, 1, 1, 1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1, 4, 4, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1]],
-    chorus: [[1, 1, 1, 1, 1, 1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1, 4, 4, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1]],
-    bridge: [[1, 1, 4, 4, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1]],
+    verse: [1, 1, 1, 1, 1, 1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1, 4, 4, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1],
+    chorus: [1, 1, 1, 1, 1, 1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1, 4, 4, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1],
+    bridge: [1, 1, 4, 4, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1],
   },
   form: {
     even: true,

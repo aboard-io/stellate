@@ -6,18 +6,18 @@ let genre = {
   scale: "minor", tune_scale: "minor",
   harmony: {
     verse: [[1, 7, 7, 1, {chord: 6, then: 3}, 3, {chord: 6, then: 3}, {chord: 3, then: 1}], [1, 7, 1, 1, 6, 3, 7, 1]],
-    chorus: [[6, 3, {chord: 3, then: 7}, 1]], bridge: [[1, 7, 6, 7]],
+    chorus: [6, 3, {chord: 3, then: 7}, 1], bridge: [1, 7, 6, 7],
   },
   form: {
     even: true,
     sections: [{role: "bridge", name: "Guitar", bars: 4, with: ["chords"]}, {role: "verse", name: "First verse", bars: 16, with: ["chords", "lead", "voice"]}, {role: "verse", name: "Second verse", bars: 16, with: ["chords", "lead", "voice", "bass"]}, {role: "chorus", name: "Refrain", bars: 8, with: ["chords", "lead", "voice", "bass", "rhythm"]}, {role: "verse", name: "Third verse", bars: 16, with: ["chords", "lead", "voice", "bass", "rhythm"]}, {role: "bridge", name: "Guitar", bars: 4, with: ["chords"], tempo: [98, 74]}],
     key_change: -1,
   },
-  dials: {slows: 20, swells: 10, touch: 62},
+  dials: {varies: 8, strum: 12, pauses: 8, slows: 20, swells: 10, touch: 62},
   drums: {plays: false, kit: "Hand drum kit, model"},
   bass: {sound: "Upright bass, model", level: -2, reverb: 12},
   chords: {
-    sound: "Steel guitar, model", player: "GUITAR", level: 4, pan: -14, reverb: 14,
+    sound: "Steel guitar, model", player: "GUITAR", level: 10, pan: -14, reverb: 14,
   },
   lead: {
     sound: "Lead singer, sung", player: "LOW VOICE", phrases: "long", sings: "FOLK", level: 2,

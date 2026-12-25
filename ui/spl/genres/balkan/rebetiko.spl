@@ -6,7 +6,7 @@ let genre = {
   tune_scale: "hijaz",
   harmony: {
     verse: [[1, 1, 7, 1], [1, 1, 1, 1]], chorus: [[4, 1, 2, 1], [2, 7, 2, 1]],
-    bridge: [[4, 4, 7, 1]], settle: true,
+    bridge: [4, 4, 7, 1], settle: true,
   },
   form: {
     even: true,

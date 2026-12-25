@@ -5,7 +5,7 @@ let genre = {
   place: "Bucharest", tempo: [104, 120], meter: "2/4", key: ["G", "D", "C"],
   harmony: {
     verse: [[1, 1, 5, 1], [1, 4, 5, 1]], chorus: [[6, 6, 3, 6], [6, 2, 3, 6]],
-    bridge: [[4, 1, 5, 1]], settle: true,
+    bridge: [4, 1, 5, 1], settle: true,
   },
   form: {
     even: true,

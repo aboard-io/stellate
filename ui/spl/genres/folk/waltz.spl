@@ -5,16 +5,16 @@ let genre = {
   tags: ["DICE GAME", "MOZART", "WÜRFELSPIEL", "WURFELSPIEL", "VIENNESE"], year: 1867,
   place: "Vienna", tempo: [164, 180], meter: "3/4", key: ["D", "G", "C"],
   harmony: {
-    verse: [[1, 1, 1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1]],
+    verse: [1, 1, 1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1],
     chorus: [[4, 4, 1, 1, {chord: 2, as: "7"}, {chord: 5, as: "7"}, 1, 1], [1, {chord: 1, as: "7"}, 4, 4, 1, {chord: 5, as: "7"}, 1, 1]],
-    bridge: [[6, 6, {chord: 3, as: "7"}, {chord: 3, as: "7"}, 6, {chord: 2, as: "7"}, 5, {chord: 5, as: "7"}]],
+    bridge: [6, 6, {chord: 3, as: "7"}, {chord: 3, as: "7"}, 6, {chord: 2, as: "7"}, 5, {chord: 5, as: "7"}],
   },
   form: {
     even: true,
     sections: [{role: "bridge", name: "Introduction", bars: 8, with: ["chords", "voice", "lead"], tempo: 62}, {role: "verse", name: "First waltz", bars: 16, with: ["bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "Second waltz", bars: 16}, {role: "bridge", name: "Minor waltz", bars: 16, with: ["bass", "chords", "lead", "rhythm", "counter"]}, {role: "chorus", name: "Second waltz", bars: 16}, {role: "verse", name: "First waltz", bars: 16, tempo: [98, 112]}],
     key_change: -1,
   },
-  dials: {graces: 10, slides: 8, rubato: 14, swells: 22},
+  dials: {graces: 10, slides: 8, lilt: 35, rubato: 14, swells: 22, contrast: 20},
   drums: {plays: false, kit: "Room kit, model"},
   bass: {
     sound: "Double bass, model", player: "BASSES", level: 2, pan: 14, reverb: 24,
@@ -64,6 +64,5 @@ let reading = {
   from: ["Landler", "German dance"], led_to: ["Valse musette", "Boston", "Jazz waltz"],
   hear: ["The Blue Danube, Johann Strauss II", "The Skaters' Waltz, Emil Waldteufel"],
   articles: ["Waltz", "Viennese waltz", "Musikalisches Würfelspiel"], sure: "well",
-  own: ["The early second beat, which a player here does not do", "That the game's Mozart is doubted"],
-  cannot: ["The second beat is not early, only the tempo moves"],
+  own: ["The early second beat", "That the game's Mozart is doubted"],
 }

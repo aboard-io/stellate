@@ -4,16 +4,16 @@ let genre = {
   name: "NURSERY", group: "FOLK", tags: ["LULLABY", "TWINKLE", "CHILDREN"], year: 1744,
   place: "London", tempo: [84, 98], key: ["C", "D"],
   harmony: {
-    follow: "stay", verse: [[1, {chord: 4, then: 1}, {chord: 4, then: 1}, {chord: 5, then: 1}]],
-    chorus: [[{chord: 1, then: 4}, {chord: 1, then: 5}, {chord: 1, then: 4}, {chord: 1, then: 5}]],
-    bridge: [[1, {chord: 4, then: 1}, {chord: 4, then: 1}, {chord: 5, then: 1}]],
+    follow: "stay", verse: [1, {chord: 4, then: 1}, {chord: 4, then: 1}, {chord: 5, then: 1}],
+    chorus: [{chord: 1, then: 4}, {chord: 1, then: 5}, {chord: 1, then: 4}, {chord: 1, then: 5}],
+    bridge: [1, {chord: 4, then: 1}, {chord: 4, then: 1}, {chord: 5, then: 1}],
   },
   form: {
     even: true,
     sections: [{role: "verse", name: "Twinkle", bars: 4, with: ["chords", "bass"]}, {role: "chorus", name: "Up above", bars: 4, with: ["texture", "bass"]}, {role: "head", name: "Twinkle", bars: 4, with: ["chords", "bass", "rhythm"]}, {role: "bridge", name: "Music box", bars: 8, with: ["lead", "bass", "rhythm"]}, {role: "drop", name: "Up above", bars: 4, with: ["texture", "bass", "rhythm", "percussion"]}, {role: "verse", name: "Asleep", bars: 4, with: ["chords", "bass", "rhythm"], tempo: [96, 74]}],
     key_change: -1,
   },
-  dials: {slows: 30, touch: 62, bright: 40},
+  dials: {rubato: 6, slows: 30, swells: 8, touch: 62, bright: 40},
   drums: {plays: false, kit: "Hand drum kit, model"},
   bass: {sound: "Bassoon, model", player: "BEAR", level: -4, reverb: 16},
   chords: {

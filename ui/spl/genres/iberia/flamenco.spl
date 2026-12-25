@@ -7,7 +7,7 @@ let genre = {
   harmony: {
     verse: [[{chord: 1, as: "major"}, 2, 2, {chord: 1, as: "major"}], [{chord: 1, as: "major"}, 2, {chord: 3, then: 2}, {chord: 1, as: "major"}]],
     chorus: [[4, 3, 2, {chord: 1, as: "major"}], [{chord: 3, as: "7"}, 6, 2, {chord: 1, as: "major"}]],
-    bridge: [[4, 3, 2, {chord: 1, as: "major"}]],
+    bridge: [4, 3, 2, {chord: 1, as: "major"}],
   },
   form: {
     even: true,

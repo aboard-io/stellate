@@ -6,7 +6,7 @@ let genre = {
   tune_scale: "minor",
   harmony: {
     verse: [[1, 1, {chord: 5, as: "7"}, 1], [1, 1, 7, 1]],
-    chorus: [[1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1]], bridge: [[1, 1, 1, 1]],
+    chorus: [1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1], bridge: [1, 1, 1, 1],
   },
   form: {
     even: true,
@@ -42,7 +42,7 @@ let genre = {
   percussion: {
     sound: "Hand drum kit, model",
     steps: {open_hat: [{at: 0, hard: true}, 2, 4, {at: 6, hard: true}, 8, 10]},
-    player: "TAMBURELLO", level: 0,
+    player: "TAMBURELLO", level: 16,
   },
   counter: {sound: "Violin, model", plays: "running", player: "VIOLIN", level: 5},
   voice: {

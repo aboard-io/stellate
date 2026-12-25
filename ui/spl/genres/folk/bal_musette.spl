@@ -6,9 +6,9 @@ let genre = {
   tempo: [178, 200], meter: "3/4", key: ["D", "A", "E"], scale: "harmonic minor",
   tune_scale: "harmonic minor",
   harmony: {
-    verse: [[1, 1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1]],
+    verse: [1, 1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1],
     chorus: [[4, 4, 1, 1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, {chord: 1, as: "7"}], [{chord: 1, as: "7"}, {chord: 1, as: "7"}, 4, 4, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1]],
-    bridge: [[6, 6, {chord: 1, as: "m6"}, {chord: 1, as: "m6"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1]],
+    bridge: [6, 6, {chord: 1, as: "m6"}, {chord: 1, as: "m6"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1],
   },
   form: {
     even: true,

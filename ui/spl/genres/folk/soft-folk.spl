@@ -8,14 +8,14 @@ let genre = {
   harmony: {
     verse: [[1, {chord: 5, as: "m7", then: 4}, 1, {chord: 5, as: "sus4"}], [1, {chord: 5, as: "m7", then: 4}, 1, {chord: 7, as: "maj7"}]],
     chorus: [[4, {chord: 2, as: "m7", then: 1}, 4, {chord: 7, as: "maj7"}], [{chord: 7, as: "maj7"}, 1, {chord: 2, as: "m7"}, {chord: 5, as: "sus4"}]],
-    bridge: [[1, {chord: 5, as: "m7", then: 4}, 1, 1]],
+    bridge: [1, {chord: 5, as: "m7", then: 4}, 1, 1],
   },
   form: {
     even: true,
     sections: [{role: "bridge", name: "Guitar", bars: 4, with: ["chords"]}, {role: "verse", name: "First verse", bars: 8, with: ["chords", "lead"]}, {role: "chorus", name: "Refrain", bars: 8, with: ["chords", "lead", "bass", "counter"]}, {role: "verse", name: "Second verse", bars: 8, with: ["chords", "lead", "bass", "drums"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Third verse", bars: 8, with: ["chords", "lead", "bass", "drums", "counter"]}, {role: "chorus", name: "Refrain", bars: 8, tempo: [100, 92]}],
     key_change: -1,
   },
-  dials: {graces: 8, slides: 10, slows: 20, touch: 60},
+  dials: {graces: 8, slides: 10, strum: 15, lilt: 12, slows: 20, touch: 60},
   drums: {
     kick: [0, 8],
     snare: [{at: 12, chance: 80}],
@@ -24,7 +24,7 @@ let genre = {
   },
   bass: {sound: "Double bass, model", reverb: 14},
   chords: {
-    sound: "Steel guitar, model", player: "GUITAR", level: 6, pan: -8, reverb: 12,
+    sound: "Steel guitar, model", player: "GUITAR", level: 11, pan: -8, reverb: 12,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "FOLK", level: 2,

@@ -5,7 +5,7 @@ let genre = {
   place: "Guča", tempo: [144, 162], key: ["D", "F", "G"], scale: "hijaz", tune_scale: "hijaz",
   harmony: {
     follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 7, 1]], chorus: [[4, 1, 7, 1], [1, 2, 7, 1]],
-    bridge: [[4, 4, 1, 1]], settle: true,
+    bridge: [4, 4, 1, 1], settle: true,
   },
   form: {
     even: true,

@@ -5,14 +5,14 @@ let genre = {
   place: "Johannesburg", tempo: [112, 126], key: ["E", "F", "G"],
   harmony: {
     verse: [[1, 4, 1, 5], [1, 4, {chord: 1, then: 5}, 5]],
-    chorus: [[1, 4, {chord: 1, then: 5}, 1], [4, 1, 5, 1]], bridge: [[1, 4, 5, 4]],
+    chorus: [[1, 4, {chord: 1, then: 5}, 1], [4, 1, 5, 1]], bridge: [1, 4, 5, 4],
   },
   form: {
     even: true,
     sections: [{role: "bridge", name: "Accordion", bars: 4, with: ["rhythm", "drums"]}, {role: "bridge", name: "Township", bars: 4, with: ["rhythm", "drums", "bass", "chords", "percussion"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "rhythm"]}, {role: "bridge", name: "Choir", bars: 8, with: ["texture", "percussion", "bass"]}, {role: "chorus", name: "Chorus", bars: 16, tempo: 102}],
     key_change: -1,
   },
-  dials: {slides: 15, answers: 15, accents: 15, touch: 48},
+  dials: {slides: 15, varies: 8, answers: 15, strum: 12, accents: 15, touch: 48},
   drums: {
     kick: [{at: 0, hard: true}, 4, 8, 12],
     snare: [{at: 4, hard: true}, {at: 12, hard: true}],

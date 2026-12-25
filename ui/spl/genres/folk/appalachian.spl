@@ -6,9 +6,9 @@ let genre = {
   tune_scale: "penta minor",
   harmony: {
     follow: "stay",
-    verse: [[{chord: 1, as: "5"}, {chord: 1, as: "5"}, {chord: 7, as: "major"}, {chord: 1, as: "5"}]],
-    chorus: [[{chord: 1, as: "5"}, {chord: 7, as: "major"}, {chord: 1, as: "5"}, {chord: 1, as: "5"}]],
-    bridge: [[{chord: 1, as: "5"}]],
+    verse: [{chord: 1, as: "5"}, {chord: 1, as: "5"}, {chord: 7, as: "major"}, {chord: 1, as: "5"}],
+    chorus: [{chord: 1, as: "5"}, {chord: 7, as: "major"}, {chord: 1, as: "5"}, {chord: 1, as: "5"}],
+    bridge: [{chord: 1, as: "5"}],
   },
   form: {
     even: true,

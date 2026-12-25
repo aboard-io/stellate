@@ -2,12 +2,12 @@
 # played twice; fiddle, whistle, pipes, a guitar and a drum. Each bar here holds two of the dance's.
 let genre = {
   name: "JIG", group: "CELTIC DANCE", tags: ["DOUBLE JIG", "THE KESH", "SESSION"], year: 1975,
-  place: "Ireland", tempo: [108, 120], meter: "12/8", key: ["C"],
+  place: "Ireland", tempo: [108, 120], meter: "12/8", key: "C",
   harmony: {
     follow: "stay",
-    verse: [[{chord: 1, then: 5}, {chord: 4, then: 1}, {chord: 1, then: 5}, {chord: 4, then: 1}]],
-    chorus: [[1, {chord: 1, then: 5}, 1, 1]],
-    bridge: [[6, {chord: 4, then: 5}, 6, {chord: 5, then: 1}]],
+    verse: [{chord: 1, then: 5}, {chord: 4, then: 1}, {chord: 1, then: 5}, {chord: 4, then: 1}],
+    chorus: [1, {chord: 1, then: 5}, 1, 1],
+    bridge: [6, {chord: 4, then: 5}, 6, {chord: 5, then: 1}],
   },
   form: {
     even: true,

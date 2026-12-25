@@ -2,8 +2,8 @@
 # rock answering. Only the flute is known; every note is a guess.
 let genre = {
   name: "HOHLEFELS", group: "ANCIENT", tags: ["BONE FLUTE", "AURIGNACIAN"], year: -33000,
-  place: "Hohle Fels", tempo: [48, 60], key: ["D", "E", "F"], scale: "minor",
-  tune_scale: "penta minor",
+  place: "Hohle Fels", tempo: [48, 60], key: ["D", "E", "F"], scale: "mixolydian",
+  tune_scale: [0, 2, 5, 7, 9],
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
@@ -37,7 +37,7 @@ let reading = {
     "Breath as loud as tone",
     "A cave, and silence in it",
   ],
-  tempo: [44, 64], meter: ["4/4"], scale: ["penta minor"], chords: "none",
+  tempo: [44, 64], meter: ["4/4"], scale: [[0, 2, 5, 7, 9]], chords: "none",
   has: ["shakuhachi"], lacks: ["chords", "drum kit", "bass", "singer"],
   rhythm: "None that is known. Here each phrase takes as long as a breath and stops.",
   melody: "Ours: a few notes that start flat, shake or fall, low at first, then high, then low again.",

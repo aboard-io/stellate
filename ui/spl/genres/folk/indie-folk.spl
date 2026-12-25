@@ -5,17 +5,19 @@ let genre = {
   place: "London", tempo: [122, 136], key: ["C", "D", "E"],
   harmony: {
     verse: [[1, 1, 4, 1], [1, 6, 4, 1]], chorus: [[6, 4, 1, 1, 6, 4, 1, 5], [6, 4, 1, 5]],
-    bridge: [[6, 6, 4, 4]],
+    bridge: [6, 6, 4, 4],
   },
   form: {
     even: true,
     sections: [{role: "verse", name: "Alone", bars: 8, with: ["lead", "rhythm"], tempo: 88}, {role: "verse", name: "Kick", bars: 8, with: ["lead", "rhythm", "drums", "bass"]}, {role: "chorus", name: "Shout", bars: 16, with: ["lead", "rhythm", "drums", "bass", "chords", "voice", "percussion"]}, {role: "verse", name: "Down", bars: 8, with: ["lead", "rhythm", "bass"]}, {role: "bridge", name: "Climb", bars: 8, with: ["rhythm", "drums", "bass", "chords", "counter"]}, {role: "chorus", name: "Shout", bars: 16, tempo: [102, 106]}, {role: "verse", name: "Alone", bars: 4, with: ["lead", "rhythm"], tempo: [90, 76]}],
     key_change: -1,
   },
-  dials: {hurries: 10, swells: 20, accents: 30, touch: 54},
+  dials: {
+    strum: 20, hurries: 10, swells: 20, accents: 30, contrast: 30, touch: 54,
+  },
   drums: {
     kick: [{at: 0, hard: true}, 4, 8, 12],
-    kit: "Room kit, model", level: 3, reverb: 20,
+    kit: "Room kit, model", level: 11, reverb: 20,
   },
   bass: {
     sound: "Upright bass, model", player: "DOUBLE BASS", level: 3, reverb: 12,

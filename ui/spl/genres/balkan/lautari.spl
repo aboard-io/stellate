@@ -5,8 +5,8 @@ let genre = {
   place: "Clejani", tempo: [148, 168], key: ["A", "D"], scale: "nikriz", tune_scale: "nikriz",
   harmony: {
     verse: [[{chord: 1, as: "minor"}, {chord: 1, as: "minor"}, {chord: 2, as: "major"}, {chord: 1, as: "minor"}], [{chord: 1, as: "minor"}, {chord: 1, as: "minor"}, {chord: 1, as: "minor"}, {chord: 5, as: "minor"}]],
-    chorus: [[{chord: 2, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "minor"}, {chord: 1, as: "minor"}]],
-    bridge: [[{chord: 1, as: "minor"}, {chord: 2, as: "major"}, {chord: 2, as: "major"}, {chord: 1, as: "minor"}]],
+    chorus: [{chord: 2, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "minor"}, {chord: 1, as: "minor"}],
+    bridge: [{chord: 1, as: "minor"}, {chord: 2, as: "major"}, {chord: 2, as: "major"}, {chord: 1, as: "minor"}],
   },
   form: {
     even: true,

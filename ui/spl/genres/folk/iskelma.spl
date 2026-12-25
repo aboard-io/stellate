@@ -5,9 +5,9 @@ let genre = {
   year: 1955, place: "Helsinki", tempo: [106, 118], key: ["D", "C", "A"],
   scale: "harmonic minor", tune_scale: "harmonic minor",
   harmony: {
-    verse: [[1, 1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1]],
+    verse: [1, 1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1],
     chorus: [[{chord: 1, as: "7"}, 4, {chord: 5, as: "7"}, 1, 6, 4, {chord: 5, as: "7"}, 1], [4, 4, 1, 1, {chord: 2, as: "m7b5"}, {chord: 5, as: "7"}, 1, 1]],
-    bridge: [[4, 1, {chord: 5, as: "7"}, 1]],
+    bridge: [4, 1, {chord: 5, as: "7"}, 1],
   },
   form: {
     even: true,
