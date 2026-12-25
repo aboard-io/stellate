@@ -12,7 +12,7 @@ To see and move notes with the mouse, use [the tab Notes](notes.md). To write a 
 
 ## The line and its answers
 
-The [Script room](#room:script/in) has a script above and the command line under it. To open it, click a script on the shelf **Scripts** of the finder. **New script** in its menu **More** gives an empty script.
+The [Script room](#room:script/in) has a script above and the command line under it. To open it, choose a script on the shelf **Scripts** of the finder and click **Open**. **New script** in its menu **More** gives an empty script.
 
 ![The foot of the Script room: 1 the answers, 2 the words that fit, 3 the current place, 4 the line, 5 runs the line](img/repl-line.png)
 

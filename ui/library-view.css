@@ -1,0 +1,103 @@
+/* What a thing of the library looks like (library-view.js), in the Map and in the library beside the song: its name and
+   what can be done with it stay at the top, and the rest moves under them. */
+.map-preview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: auto;
+  container-type: inline-size;
+  background: var(--sheet, #fff);
+  overflow-wrap: anywhere;
+}
+.map-actions {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  flex: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 10px 12px;
+  background: inherit;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+.map-actions .ic { display: grid; place-items: center; width: 30px }
+.map-actions h2 { margin: 0; font-size: 1.15em; line-height: 1.2; font-weight: 700 }
+.map-actions [role=status] { grid-column: 1 / -1; font-size: .93em }
+.map-actions [role=status]:empty { display: none }
+.map-acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px }
+.map-acts:empty, .map-corner:empty { display: none }
+.map-corner { display: flex; gap: 2px; margin-inline-end: -6px }
+/* The wide preview has the name and the buttons on one line. */
+@container (min-width: 620px) {
+  .map-actions { grid-template-columns: auto minmax(8em, 1fr) auto auto }
+  .map-acts { grid-column: 3; grid-row: 1; justify-content: flex-end }
+  .map-corner { grid-column: 4 }
+}
+.map-preview :is(.map-acts, .map-corner) button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  max-width: 100%;
+  min-width: 36px;
+  min-height: 36px;
+  height: auto;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: #e9ecec;
+  color: #1c1e21;
+  font-family: inherit;
+  font-size: .93em;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: normal;
+  text-align: center;
+  cursor: pointer;
+}
+.map-preview .map-acts button[hidden] { display: none }
+.map-preview .map-acts .go { background: #1c1e21; color: #fff }
+.map-preview :is(.map-acts, .map-corner) .pl-q { background: none; color: inherit; padding-inline: 8px; box-shadow: none }
+.map-preview .map-acts [data-k=hear] { min-width: 5.6em }
+.map-preview .map-acts [data-k=hear][aria-pressed=true] { background: #3566bf; color: #fff }
+@media (hover: hover) {
+  .map-preview :is(.map-acts, .map-corner) button:hover { box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 45%, transparent) }
+}
+@media (pointer: coarse) {
+  .map-preview :is(.map-acts, .map-corner) button { min-width: 44px; min-height: 44px }
+}
+.map-preview button:focus-visible { outline: 3px solid #1d5bff; outline-offset: 2px }
+.map-content { position: relative; flex: 1 0 auto }
+.map-content:has(> .dp, > .browser-map) { flex: 1 1 auto; min-height: 0 }
+.map-content > .browser-map { position: absolute; inset: 0 }
+.map-content > p { margin: 10px 12px; max-width: 68ch; line-height: 1.4 }
+.map-content > p:empty { display: none }
+.map-content > img { display: block; width: 100%; height: auto }
+/* (a chapter: the preview is narrow, so its margins are those of the rest) */
+@container (max-width: 760px) {
+  .map-content .dp-page { padding: 12px 12px 3em; font-size: 1em }
+  .map-content .dp-page .hot { box-shadow: none }
+  .map-content .dp-page :is(th, td) { overflow-wrap: break-word }
+}
+/* (a sheet begins with the name, which is already at the top) */
+.map-content .sv { height: auto; padding: 12px }
+.map-content .sv h2 { display: none }
+.map-content .sv dt { overflow-wrap: normal }
+.map-content > .fxp { height: clamp(140px, 44cqi, 420px) }
+.map-settings, .map-instrument {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 10px;
+  padding: 8px;
+}
+.map-settings > *, .map-settings .pc-mod { min-width: 0; flex: 1 1 20rem }
+.map-settings .pc-mod { color: var(--pl-ink); color-scheme: light }
+.map-settings .kn > *, .map-settings .fld > * { max-width: 100% }
+.map-settings .kn > .fld { max-width: min(100%, 170px) }
+.map-instrument > span { flex: 1 1 300px; min-width: 0; height: clamp(140px, 52cqi, 260px) }
+.map-instrument svg { width: 100%; height: 100%; background: none; border: none }
+.map-instrument .mp { --mp-on: #3566bf; background: #f7f8f8; border-radius: 12px }

@@ -8,7 +8,7 @@ A genre is a short script that describes a style of music. It gives the tempo, t
 
 Use the composer to get a song to start from. The result is an ordinary song, with notes on tracks that you can change.
 
-There are two ways to begin. A click on a genre in the Library writes its song at once. The Compose room shows the genre first, and lets you change how it is played.
+There are two ways to begin. **Write a song**, beside a genre in the Library, writes its song at once. The Compose room shows the genre first, and lets you change how it is played.
 
 To write each part by hand, use [the note editor](notes.md) and [chords](chords.md). To make music from rules of your own, use [Generative music](generative.md).
 
@@ -24,8 +24,9 @@ To write a song in a genre:
 2. Click **Genres**, or type a word such as `ragtime` in the field.
    The genres that fit appear, each with its group.
 3. Click a genre.
+4. Click **Write a song**.
    Its song takes the place of the open one.
-4. Press the play button.
+5. Press the play button.
 
 One **Undo** goes back to the song that you had before.
 

@@ -63,6 +63,7 @@ To open a copy:
    The finder opens at the songs.
 2. Click **Yours**.
 3. Click the song.
+4. Click **Open**.
    The song replaces the open one. Undo brings the other one back.
 
 ## Saving a disk and opening it

@@ -35,8 +35,9 @@ To open a course from the finder:
 3. Click **Lessons**.
    The eight subjects stand in a list.
 4. Click a subject.
+5. Click **Start**.
    The course fills the window, at the lesson where you left it.
-5. Press **Close** when you want to go back to the song.
+6. Press **Close** when you want to go back to the song.
 
 ## Work through a lesson
 

@@ -168,8 +168,8 @@ To give a track another sound:
    The finder opens at the sounds, in groups such as **Keys** and **Woodwind**.
 3. Type a word, or click a group.
 4. Click a sound.
-   The sound is now in hand, at the foot of the finder.
-5. Click **Hear** to listen to it.
+   It plays, and its controls appear under the list.
+5. Click **Hear** to listen to it again.
 6. Click **Use on**, which has the name of the track after it.
    The track has the sound, and its notes stay.
 

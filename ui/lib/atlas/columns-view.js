@@ -1,8 +1,27 @@
 // The columns and their shared preview. MIT
+//
+// mount(parent, map, options). The map is only asked for its space and its
+// model's type and ground, so a page may give those without a map. Options:
+//   choose(id, how)   chosen; how: 'press', 'key' or 'path'. again(id): pressed when it was already
+//   open(node)        Enter, or the button in the head
+//   preview(node, box, map, choose)   draws a thing, and gives back { close }
+//   previews(node)    false: this one has none, and the lists have the whole height
+//   row(row, item)    draws a row { name, node, count }, and gives back what is said of it
+//   moved()           told after each change of place
+//   words             the words of the view, by the names in WORDS
+//   one               the widest place, in px, that has a single column
+//   keep              the name the height of the preview is kept by
 (function (root) {
 'use strict';
 const Columns = root.S88AtlasColumns;
 const HEIGHT = 's88.atlas.preview';
+const WORDS = {
+  back: 'Back', path: 'Path', open: 'Open in map', columns: 'Columns', height: 'Preview height',
+  retry: 'Try again', use: 'Press Enter to use the preview. Escape returns to the columns.',
+  inside: name => 'Inside ' + name, preview: name => 'Preview of ' + name,
+  again: name => 'Try loading ' + name + ' again', loading: name => 'Loading ' + name,
+  failed: name => 'Could not load ' + name
+};
 const coarse = () => root.matchMedia?.('(pointer: coarse)').matches ?? true;
 const clamp = n => Math.max(20, Math.min(80, Math.round(n)));
 
@@ -22,7 +41,8 @@ function mixed(n) {
 
 // Keep one scroll surface per parent. Names can wrap at any type size.
 // Reuse the reader's line heights to find a row without measuring its siblings.
-function list(box, select, sign, countOf) {
+function list(box, select, options, say) {
+  const { sign, count: countOf } = options;
   const doc = box.ownerDocument, sheet = doc.createElement('div');
   sheet.className = 'browser-sheet';
   box.append(sheet);
@@ -56,8 +76,15 @@ function list(box, select, sign, countOf) {
         sheet.insertBefore(row, rows.get(next) || null);
         rows.set(i, row);
       }
-      const label = [item.name, n.kind, count].filter(Boolean).join(', ');
-      if (row.getAttribute('aria-label') !== label || row.dataset.ink !== ink) {
+      const plain = [item.name, n.kind, count].filter(Boolean).join(', ');
+      // A page that draws its own rows is asked again only for another thing.
+      const label = !options.row ? plain
+        : row.dataset.id === n.id && row.dataset.ink === ink ? row.getAttribute('aria-label')
+          : options.row(row, { name: item.name, node: n, count });
+      if (options.row) {
+        row.setAttribute('aria-label', label);
+        row.dataset.ink = ink;
+      } else if (row.getAttribute('aria-label') !== label || row.dataset.ink !== ink) {
         const icon = doc.createElement('span'), words = doc.createElement('span');
         const fact = doc.createElement('small');
         icon.setAttribute('aria-hidden', 'true');
@@ -127,7 +154,7 @@ function list(box, select, sign, countOf) {
       col = next;
       cursor = active ? Math.max(0, col.index) : -1;
       box.style.setProperty('--minimum', minimum + 'px');
-      box.setAttribute('aria-label', 'Inside ' + col.parent.name);
+      box.setAttribute('aria-label', say.inside(col.parent.name));
       box.tabIndex = -1;
       paint(reveal);
     },
@@ -190,6 +217,8 @@ function previewKeys(box, focus) {
 
 function mount(parent, map, options) {
   const doc = parent.ownerDocument;
+  const say = { ...WORDS, ...options.words };
+  const kept = options.keep || HEIGHT;
   function add(to, tag, name, text = '') {
     const e = doc.createElement(tag);
     e.className = name;
@@ -199,12 +228,12 @@ function mount(parent, map, options) {
   }
   const panel = add(parent, 'div', 'atlas-browser');
   const head = add(panel, 'div', 'browser-head');
-  const back = add(head, 'button', '', 'Back');
+  const back = add(head, 'button', '', say.back);
   const path = add(head, 'nav', 'browser-path');
-  path.setAttribute('aria-label', 'Path');
-  const retry = add(head, 'button', '', 'Try again');
+  path.setAttribute('aria-label', say.path);
+  const retry = add(head, 'button', '', say.retry);
   retry.hidden = true;
-  const open = add(head, 'button', '', 'Open in map');
+  const open = add(head, 'button', '', say.open);
   back.disabled = open.disabled = true;
   // A page with its own bar says there where one is, and what one may do.
   const plain = options.bar;
@@ -214,25 +243,26 @@ function mount(parent, map, options) {
   // the parent's name and position without implying other branches are open.
   const lists = add(split, 'div', 'browser-lists');
   lists.setAttribute('role', 'group');
-  lists.setAttribute('aria-label', 'Columns');
+  lists.setAttribute('aria-label', say.columns);
   const grip = add(split, 'div', 'browser-grip');
   const preview = add(split, 'div', 'browser-preview');
   preview.setAttribute('role', 'region');
   preview.tabIndex = 0;
   grip.setAttribute('role', 'separator');
-  grip.setAttribute('aria-label', 'Preview height');
+  grip.setAttribute('aria-label', say.height);
   grip.setAttribute('aria-valuemin', '20');
   grip.setAttribute('aria-valuemax', '80');
   grip.tabIndex = 0;
   let height = 50;
-  try { height = clamp(Number(localStorage.getItem(HEIGHT)) || 50); } catch {}
+  try { height = clamp(Number(localStorage.getItem(kept)) || 50); } catch {}
   function resize(value, save = true) {
     height = clamp(value);
     // Fractions share the space left after the handle, even on a short screen.
-    split.style.gridTemplateRows = (100 - height) + 'fr ' + (coarse() ? 44 : 14) + 'px ' + height + 'fr';
+    split.style.gridTemplateRows = grip.hidden ? 'minmax(0, 1fr)'
+      : (100 - height) + 'fr ' + (coarse() ? 44 : 14) + 'px ' + height + 'fr';
     grip.setAttribute('aria-valuenow', height);
     grip.setAttribute('aria-valuetext', height + ' percent');
-    if (save) try { localStorage.setItem(HEIGHT, String(height)); } catch {}
+    if (save) try { localStorage.setItem(kept, String(height)); } catch {}
   }
   resize(height, false);
   grip.onkeydown = e => {
@@ -258,16 +288,17 @@ function mount(parent, map, options) {
     else preview.focus();
   }
   const stop = previewKeys(preview, focus);
-  function choose(id, push = false) {
-    inside = push && Columns.room(lists.clientWidth, map.model.set.type) === 1;
+  function choose(id, push = false, how = 'path') {
+    inside = push && Columns.room(lists.clientWidth, map.model.set.type, options.one) === 1;
     if (space.gone(id)) space.retry();
-    if (id !== selected) options.choose(id);
+    if (id !== selected) options.choose(id, how);
+    else if (how === 'press') options.again?.(id);
     update(id, true);
     focus();
   }
   function move(key, word) {
     const n = Columns.move(state, key, word);
-    if (n) choose(n.id);
+    if (n) choose(n.id, false, 'key');
     else if (state.pending && (key === 'ArrowRight' || key === ']')) {
       space.retry();
       update(selected);
@@ -319,15 +350,15 @@ function mount(parent, map, options) {
     mounted = null;
     preview.replaceChildren();
     preview.scrollTop = 0;
-    preview.setAttribute('aria-label', 'Preview of ' + n.name);
-    preview.setAttribute('aria-description', n.more & 2
-      ? 'Press Enter to use the preview. Escape returns to the columns.' : '');
+    preview.setAttribute('aria-label', say.preview(n.name));
+    preview.setAttribute('aria-description', n.more & 2 ? say.use : '');
+    if (grip.hidden) return;
     mounted = options.preview?.(n, preview, map, choose) || null;
     if (mounted) return;
     add(preview, 'h2', '', n.name);
     if (n.note) add(preview, 'p', '', n.note);
     if (!n.own) {
-      add(preview, 'p', '', (failed ? 'Could not load ' : 'Loading ') + n.name);
+      add(preview, 'p', '', failed ? say.failed(n.name) : say.loading(n.name));
     } else if (n.kids.length) {
       const names = n.kids.slice(0, 32).map(i => n.own.c.names[i] || n.own.c.ids[i]);
       const rest = n.kids.length - names.length;
@@ -351,7 +382,13 @@ function mount(parent, map, options) {
     selected = id;
     const { type, ground } = map.model.set;
     const look = { type, ink: ground === 'black' ? '#fff' : '#111', unit: options.unit?.() };
-    const seen = Columns.visible(state, lists.clientWidth, type);
+    const seen = Columns.visible(state, lists.clientWidth, type, options.one);
+    // A folder may have nothing to show that its list does not.
+    const bare = options.previews?.(state.current) === false;
+    if (bare !== grip.hidden) {
+      grip.hidden = preview.hidden = bare;
+      resize(height, false);
+    }
     open.disabled = false;
     back.disabled = state.current.id === space.source.root;
     showPath();
@@ -368,7 +405,7 @@ function mount(parent, map, options) {
       if (!pane) {
         const box = doc.createElement('div');
         box.setAttribute('role', 'listbox');
-        pane = list(box, id => choose(id, true), options.sign, options.count);
+        pane = list(box, id => choose(id, true, 'press'), options, say);
         panes.set(key, pane);
       }
       if (before !== pane.box) lists.insertBefore(pane.box, before);
@@ -384,18 +421,27 @@ function mount(parent, map, options) {
     const pending = state.pending;
     retry.hidden = !pending || !space.gone(pending.id);
     head.hidden = !!plain && retry.hidden;
-    if (!retry.hidden) retry.textContent = 'Try loading ' + pending.name + ' again';
+    if (!retry.hidden) retry.textContent = say.again(pending.name);
     waiting = !!pending && retry.hidden;
     lists.setAttribute('aria-busy', String(waiting));
     if (waiting) {
       space.soon(pending.id, 0);
       space.end();
     }
+    options.moved?.();
   }
   const observer = new ResizeObserver(() => update(selected, true));
   observer.observe(lists);
   return {
-    update, focus,
+    update, focus, lists, split, preview,
+    /** to a thing, or into a folder */
+    go(id, into = false) {
+      inside = into;
+      update(id, true);
+    },
+    back: () => move('ArrowLeft'),
+    /** the folder whose list has the keys */
+    get at() { return state?.columns[state.active]?.parent.id; },
     get waiting() { return waiting; },
     get path() { return state?.path || []; },
     close() {

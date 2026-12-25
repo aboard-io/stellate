@@ -148,7 +148,8 @@ async function hear(e, phrase) {
   clearTimeout(quiet);
   on = e.id;
   heardNow();
-  if (g.playing()) g.play();
+  // (a sound or an effect is heard over the song, which goes on. Two songs at once are neither of them heard)
+  if (g.playing() && (e.shelf === 'songs' || e.shelf === 'genres')) g.play();
   try {
     const s = phrase || await heardAs(e);
     if (mine !== turn) return;
@@ -199,11 +200,14 @@ async function make() {
   await mine(add);
   // the sounds' library. Racks stand on their own shelf, where all of them are; recipes are the parts of a NEURON voice
   const racks = new Map();
-  for (const i of Lib.items()) { if (i.kind === 'racks') { racks.set(i.ref, i); continue; } if (/:(off|init)$/.test(i.id)) continue; const fam = i.kind === 'kits' ? 'Drum kits' : i.family, sound = SOUND.has(i.kind), fx = i.kind === 'inserts' || i.kind === 'fx';
+  // (an aging machine is on the shelf of effects, as aging:ID. The sounds' library has it again, by a name that is still answered to)
+  const worn = [];
+  for (const i of Lib.items()) { if (i.kind === 'wear') { worn.push(i); continue; } if (i.kind === 'racks') { racks.set(i.ref, i); continue; } if (/:(off|init)$/.test(i.id)) continue; const fam = i.kind === 'kits' ? 'Drum kits' : i.family, sound = SOUND.has(i.kind), fx = i.kind === 'inserts' || i.kind === 'fx';
     add(LIB[i.shelf] || 'parts', fam, { id: i.id, name: i.name, about: i.about, says: i.group === fam || i.group === 'Kit' ? '' : i.group, icon: drawn(i, fam), item: i, hear: sound || fx || !!PARTS[i.kind], use: sound || fx || !!PARTS[i.kind], verb: msg('browse-use') }); }
   const cat = root.S88SysModules.buildCatalog({ libIndex: idx, labApps: root.S88StudioLabs.APPS, customGenres: [], courses: (scripts.courses || []).map(c => ({ id: c.id, title: c.name })), tutorials: idx.tutorials, genresCatalog: genres.genres || genres });
   for (const it of cat.all) { const at = Sh.place(it), top = at.node.split('.')[0], shelf = SHELVES.find(s => s[0] === top) ? top : { rack: 'racks', picture: 'pictures', lab: 'studios', studio: 'studios' }[it.kind] || ''; if (!shelf || it.kind === 'doc' || Sh.twin(it.uid)) continue;
     const r = it.kind === 'rack' && racks.get(it.id), song = shelf === 'songs' || shelf === 'genres'; add(shelf, at.head && shelf === 'songs' ? at.head : (NODE.get(at.node) || { name: 'Others' }).name, { id: it.uid, name: Sh.title(it), about: sentence(String(it.about || '').replace(/^@title .*/, '')), says: Sh.detail(it), icon: Sh.icon(it), src: it, item: r || null, hear: song || !!r, use: song || !!r || !!hostOf(it.uid), host: hostOf(it.uid), verb: shelf === 'genres' ? msg('browse-write-a-song') : song ? msg('app-open') : msg('browse-use'), open: !song && shelf !== 'pictures' }); }
+  for (const i of worn) if (byId.has('aging:' + i.ref)) byId.set(i.id, byId.get('aging:' + i.ref));
   const S = { lessons: 'Lessons', examples: 'Examples', instruments: 'Instruments', voices: 'Voices', panels: 'Panels', effects: 'Effects', mangles: 'Mangles', 'clip-mangles': 'For recordings' };
   for (const k of Object.keys(S)) { const seen = new Set(); for (const x of scripts[k] || []) { const again = seen.has(x.id); seen.add(x.id); add('scripts', S[k], { id: 'spl:' + k + '/' + (again ? x.folder + '/' : '') + x.id, open: true, name: Sh.nice(x.name || x.id) + (again ? ', ' + x.folder : ''), about: sentence(x.about), icon: x.icon || 'studyCode', src: x }); } } // (the same mangle written twice, as formulas and as a patch: two scripts)
   for (const c of C.all()) { const p = c.id.split('.')[0]; let label = ''; try { label = typeof c.label === 'function' ? '' : String(c.label || ''); } catch (e) { /* its name will do */ } add('commands', GROUP[p] || 'Others', { id: 'cmd:' + c.id, name: c.id, about: commandText[c.id]?.doc() || (typeof c.tip === 'string' ? c.tip : ''),

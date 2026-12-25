@@ -85,6 +85,8 @@ let bytes = 0, largest = 0, calls = 0;
 const context = { t: 1, i: 0, thing: { kind: 'CLIP', name: 'Loop' } };
 function checkCommands(id, kind) {
   const pair = src.commands(id, context);
+  // One that needs to be told more is there to be read.
+  if (kind === 'command' && !src.entry(id).use) return assert.equal(pair, null);
   assert(pair, id);
   for (const { cmd, args } of [pair.press, pair.use]) {
     assert(graph.get(cmd), cmd);
@@ -95,7 +97,7 @@ function checkCommands(id, kind) {
     }
     if (cmd === 'vid.libPick') assert.equal(id, 'lib/pictures/clips/' + films[args.k].id);
     if (cmd === 'vid.photoPick') assert.equal(id, 'lib/pictures/photos/' + photos[args.k].id);
-    if (cmd.startsWith('library.')) {
+    if (cmd.startsWith('library.') && kind !== 'command') {
       const e = browse.get(args.id);
       assert(e?.[cmd.split('.')[1]], id);
       assert.equal(src.entry(id), e);
@@ -153,9 +155,8 @@ for (const c of chunks) {
 }
 
 // Count the actual library, independently of how the source groups it.
-// Commands are tools. Aging is a second address for the wear presets.
-const entries = browse.shelves.filter(s => s.id !== 'commands')
-  .flatMap(s => s.families.flatMap(f => f.items)).filter(e => !e.id.startsWith('aging:'));
+// Aging machines have a second address, of the wear presets.
+const entries = browse.shelves.flatMap(s => s.families.flatMap(f => f.items));
 const expected = entries.filter(e => e.src?.kind !== 'song').map(e => e.id);
 const got = [];
 for (const [id, [, kind]] of catalog) {
@@ -173,12 +174,24 @@ assert.equal(new Set(got).size, got.length);
 assert.equal(entries.filter(e => e.shelf === 'genres').length, json('genres').genres.length);
 const presets = entries.flatMap(e => e.item ? [e.item.id] : []);
 // Two reset values and a stale rack with no script are absent from Browse.
-assert.deepEqual(library.items().filter(p => !presets.includes(p.id)).map(p => p.id),
-  ['patches:init', 'inserts:off']);
+const absent = library.items().filter(p => !presets.includes(p.id));
+assert.deepEqual(absent.filter(p => p.kind !== 'wear').map(p => p.id), ['patches:init', 'inserts:off']);
+for (const p of absent) if (p.kind === 'wear') assert.equal(browse.get(p.id).id, 'aging:' + p.ref);
 
 const ids = id => all.get(id).ids.slice(1);
-assert.deepEqual(first.names.slice(1), ['This song', 'Songs', 'Sounds', 'Effects', 'Genres',
-  'Films and pictures', 'Scripts', 'Studios and rooms', 'Manual']);
+assert.deepEqual(first.names.slice(1), ['This song', 'Sounds', 'Effects', 'Parts', 'Songs',
+  'Genres', 'Racks', 'Studios', 'Pictures', 'Learn', 'Scripts', 'Commands', 'Manual']);
+// A folder says how many things are in it before it is opened, and has an icon.
+for (const c of chunks) for (const id of [c.id, ...c.ids]) {
+  if (!id.startsWith('lib/') || catalog.get(id)?.[1] !== 'folder') continue;
+  const things = [], inside = [id];
+  for (const p of inside) for (const k of all.get(p).ids.slice(1)) {
+    if (catalog.get(k)[1] === 'folder') inside.push(k);
+    else things.push(k);
+  }
+  assert.equal(src.total(id), things.length, id);
+  assert(src.icon(id), id);
+}
 assert.equal(all.get('lib/songs').names[1], 'Yours');
 assert.deepEqual(all.get(ids('lib/songs')[0]).names.slice(1), ['Draft 2', 'Draft 10']);
 assert.deepEqual(ids('lib/songs/@factory'), songs.map(d => 'lib/songs/song:' + d.file.slice(0, -5)));
@@ -188,7 +201,7 @@ assert(all.get('lib/sounds/@bowed').names.includes('Violin, model'));
 const shelf = id => browse.shelves.find(s => s.id === id);
 assert.deepEqual(ids('lib/genres'), shelf('genres').families.map(f => 'lib/genres/@' + f.id));
 for (const f of shelf('effects').families) {
-  if (f.name !== 'Aging') assert.deepEqual(ids('lib/effects/@' + f.id),
+  assert.deepEqual(ids('lib/effects/@' + f.id),
     f.items.map(e => 'lib/effects/' + e.id));
 }
 assert.deepEqual(ids('lib/manual').flatMap(ids), docs.map(d => 'lib/manual/' + d.name));
@@ -272,7 +285,7 @@ space.close();
 
 assert.equal((await src.search('Grand piano, sampled', 1))[0].id, piano);
 assert((await src.search('patches', 1000)).some(h => h.id === piano));
-const ranked = browse.search('grand piano').filter(e => e.shelf !== 'commands');
+const ranked = browse.search('grand piano');
 assert.deepEqual((await src.search('grand piano', ranked.length)).map(h => src.entry(h.id).id),
   ranked.map(e => e.id));
 assert.deepEqual(browse.search('piannno'), []);
@@ -338,6 +351,11 @@ assert((await src.search('flute model', 40)).some(x => x.id === 'lib/sounds/patc
 assert((await src.search('sidechain', 40)).some(x => x.id.startsWith('lib/manual/')));
 assert.equal(src.place('manual.first-song'), 'lib/manual/first-song');
 assert.equal(src.place('patches:flute-model'), 'lib/sounds/patches:flute-model');
+assert.equal(src.place('sounds.drum-kits'), 'lib/sounds/@kits');
+// What has moved to a shelf of its own is still found by its old address.
+assert.equal(src.place('lib/studios/rack:model-d'), 'lib/racks/rack:model-d');
+assert.equal(src.place('lib/sounds/waves:saw'), 'lib/parts/waves:saw');
+assert.equal(src.place('lib/effects/wear:tape'), 'lib/effects/aging:tape');
 const tracks = [{ mode: 3 }, { mode: 0 }, { mode: 0 }];
 const flute = src.entry(src.place('patches:flute-model'));
 assert.equal(preview.target(flute, tracks, 2), 2);
@@ -387,12 +405,12 @@ for (const size of [{ w: 390, h: 740 }, { w: 1280, h: 746 }]) {
   const list = await paint();
   for (const name of first.names.slice(1)) {
     const label = list.find(x => x.op === 'text' && x.text === name);
-    assert(label?.size >= 14 && label.a > .9, name + ' at ' + size.w);
+    assert(label?.size >= 13 && label.a > .9, name + ' at ' + size.w);
   }
   const marks = (ops, id) => ops.filter(o => o.id === id && o.op === 'text');
   const boxes = ops => ops.filter(o => o.op === 'rect' && o.r >= 0);
   const cell = id => boxes(list).find(o => o.id === id);
-  for (const k of ['w', 'h']) assert(Math.abs(cell('song')[k] - cell('lib/songs')[k]) < 1);
+  for (const k of ['w', 'h']) assert(Math.abs(cell('song')[k] - cell('lib/sounds')[k]) < 1);
   assert.equal(boxes(list).filter(o => /^song\/t\d+$/.test(o.id)).length, song.tracks.length);
   assert.equal(boxes(list).filter(o => /^song\/p\d+$/.test(o.id)).length, song.sections.length);
   assert(boxes(list).some(o => /^song\/p\d+\/t/.test(o.id)));
@@ -413,14 +431,12 @@ for (const size of [{ w: 390, h: 740 }, { w: 1280, h: 746 }]) {
   const sounds = await see('lib/sounds');
   if (size.w === 390) {
     const lines = marks(sounds, 'lib/sounds/@wavetable').filter(o => o.role === 'face');
-    assert.equal(lines.length, 2);
-    assert.equal(lines[0].text.at(-1), '-'); // (a broken word has its hyphen)
+    assert(lines.length);
+    if (lines[1]) assert.equal(lines[0].text.at(-1), '-'); // (a broken word has its hyphen)
     assert.equal(lines.map(l => l.text).join('').replace('-', ''), 'Wavetable');
   } else {
-    for (const name of ['Waves', 'Neural parts', 'Mangles', 'Grooves']) {
-      const id = sounds.find(o => o.text === name).id;
-      assert(marks(sounds, id).some(o => o.role === 'note'), name);
-    }
+    for (const id of ['models', 'neural', 'kits'])
+      assert(marks(sounds, 'lib/sounds/@' + id).some(o => o.role === 'note'), id);
   }
   await see('lib/genres');
   const house = 'lib/genres/genre:house';

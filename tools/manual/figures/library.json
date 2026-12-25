@@ -6,7 +6,7 @@
    "key:/",
    "type:acid",
    "wait:800",
-   "click:Squelch acid bass",
+   "click:css=.found [aria-label^='Squelch acid bass']",
    "wait:900"
   ],
   "part": [
@@ -22,10 +22,10 @@
     12,
     170
    ],
-   "css=.hand",
+   "css=.map-actions",
    "Stop",
    "Use on Bass",
-   "Show"
+   "Show it on the map"
   ]
  },
  "library-source": {

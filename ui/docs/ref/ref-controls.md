@@ -989,7 +989,7 @@ Table: Movement of a sound. Each movement
 
 ## The finder
 
-The finder holds everything there is. Type to look for a thing, or choose a shelf. What you choose stands at the foot with what you can do with it.
+The finder holds everything there is. Type to look for a thing, or choose a shelf. What you choose is shown under the list, with what you can do with it beside its name.
 
 Open it at `#song`.
 
@@ -1000,16 +1000,20 @@ Table: The finder
 | **Find** | Text | Shows what has these words in its name, its kind or its description. On the plane, everything else fades. |
 | **Close the library** | Button | Puts the finder away. The key is Escape. |
 | **A shelf** | Sounds, Effects, Parts, Songs, Genres, Racks, Studios, Pictures, Learn, Scripts, Commands, Manual | Shows one kind of thing. The number is how many there are. |
+| **Back** | Button | Goes back one step, to the group or the shelves. |
+| **Width of the library** | Width | Drag it, or use the left and right arrows. A wide finder has two lists. |
+| **Height of the preview** | 20 to 80% | Drag it, or use the up and down arrows. It gives more room to the list or to the thing under it. |
 
-Table: The finder. The thing in hand
+Table: The finder. The chosen thing
 
 | Control | Range | Function |
 | --- | --- | --- |
 | **Hear** | ON, OFF | Plays the thing. You can press it while the song plays. |
 | **Use** | Button | Puts the thing on the chosen track. The button names the track. |
+| **Add it to the song** | Button | Puts the sound on a new track. |
 | **Open** | Button | Opens the song, the studio or the page. |
 | **Change it first** | Button | Opens the Compose room with this genre. |
-| **Show** | Button | Goes to the place on the plane where the thing stands. |
+| **Show it on the map** | Button | Goes to the thing on the map. |
 | **Put it away** | Button | Lets go of the thing. |
 
 ## The Export room

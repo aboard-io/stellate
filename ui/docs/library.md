@@ -10,9 +10,9 @@ Use the Library to find a sound for a track, a song to learn from, a studio to p
 
 ## The finder
 
-![The finder: 1 the words that you look for, 2 a shelf with what matches, 3 the thing in hand, 4 hears it, 5 puts it on the chosen track, 6 goes to its place on the map](img/library-window.png)
+![The finder: 1 the words that you look for, 2 a shelf with what matches, 3 the chosen thing, 4 hears it, 5 puts it on the chosen track, 6 goes to its place on the map](img/library-window.png)
 
-The finder opens at the left of the window. The song stays in view and can go on playing.
+The finder opens at the left of the window. The song stays in view and goes on playing. Drag the edge of the finder to make it wider. A wide finder has two lists side by side.
 
 Table: The finder
 
@@ -20,7 +20,8 @@ Table: The finder
 | --- | --- | --- | --- |
 | **Find anything** | Text | Empty | Shows what has these words in its name, its kind or its description. |
 | A shelf | 12 shelves | None | Shows one kind of thing. The number is how many there are. |
-| **Library** and the names after it | Button | None | Go back to the shelves, or to a group. |
+| Arrow, **Library** and the names after it | Button | None | Go back one step, to the shelves or to a group. |
+| The line under the list | Height | Half | Gives more room to the list or to the thing under it. |
 | Cross | Button | None | Closes the finder. |
 
 Table: The shelves
@@ -49,39 +50,50 @@ To find a thing by its name or its subject:
 2. Type a word, such as `acid`.
    The list shows what matches, shelf by shelf.
 3. Click a line that says how many there are, such as "All 23", to see the rest of a shelf.
-4. Press the down arrow until you reach the thing.
-   It is now in hand, with its description at the foot. A sound plays.
+4. Click the thing, or press the down arrow until you reach it.
+   What it is appears under the list, with its buttons beside its name. A sound plays.
 5. Click one of its buttons.
 
-Table: What you can do with the thing in hand
+Table: What you can do with the chosen thing
 
 | Control | Function |
 | --- | --- |
 | **Hear** | Plays the thing. The open song does not change. |
 | **Use on** and the name of a track | Puts a sound or an effect on the chosen track. |
-| **Open** | Opens a song, a studio, a rack, a lesson or a page. |
+| **Add it to the song** | Puts a sound on a new track. |
+| **Open** | Opens a song, a studio, a rack, a script or a page. |
+| **Start** | Starts a lesson. |
 | **Write a song** | Writes a new song in a genre. |
 | **Change it first** | Opens the Compose room with the genre, before it writes. |
-| **Show** | Goes to the place on the map where the thing stands. |
-| **Put it away** | Lets go of the thing. |
+| **Do it** | Runs a command. |
+| The globe | Shows the thing on the map. |
+| The cross | Puts the thing away. |
 
-A click on a line goes further than the arrow keys. A click on a studio, a rack, a lesson, a script or a chapter opens it. A click on a sound plays it.
+A double click, or Return, does the first thing that it is for: it uses a sound, opens a studio or writes a song. You can also drag a sound, an effect or a part from the list onto a track.
 
-> **Warning:** A click on a song opens it, and a click on a genre writes a song in it. Both replace the open song at once. Undo brings it back.
+A sound or an effect has its controls under its name. Turn one, and you hear the change. **Use on** puts the sound on the track as you set it. The one in the Library stays as it was.
+
+A sound plays over the song that is playing. While a song plays, another song or a genre is silent until you click **Hear**, which stops the first one.
+
+> **Warning:** **Open** and **Write a song** replace the open song at once. Undo brings it back.
 
 Table: The keys of the finder
 
 | Key | Function |
 | --- | --- |
-| Down, Up | Go through the list. The thing that you reach is the one in hand. |
-| Return | Does the first thing that you can do with the one in hand. |
-| Escape | Clears the words, then goes back to the shelves, then closes the finder. |
+| Down, Up | Go through the list, and choose what you reach. Up from the first line goes to the field. |
+| Right, Left | Go into a group, and out of it. |
+| Return | Goes into a group, or does the first thing that the chosen one is for. |
+| Letters | Go to the next name that begins with them. |
+| / | Goes to the field. |
+| Tab | Goes to the thing under the list. Return goes to its buttons, and Escape goes back. |
+| Escape | Clears the words, then goes back a step at a time, then closes the finder. |
 
 ## Finding a thing on the map
 
 Click **Map** in the bar. **This song** stands beside the folders of the Library. Click a folder to go nearer. To go straight to a thing, click **Find**, type its name and choose it from the list. Return opens it.
 
-The map keeps the parts of a sound with **Sounds** and the effect circuits with **Effects**. Racks and lessons are in **Studios and rooms**. To look up a command, use the finder in the song.
+The map has the same shelves as the finder. If the finder is open when you click **Map**, the map opens at what you chose there. When you go back to the song, the finder is where the map was.
 
 To try a sound on a track:
 
@@ -93,16 +105,16 @@ To try a sound on a track:
    It plays. A modelled instrument is drawn above its controls. Each layer has its own settings and shape. The filters and colour follow.
 6. Turn a knob.
    You hear the change. The sound in the Library and the song both stay as they were.
-7. Click **Put it on** followed by the name of the track.
+7. Click **Use on** followed by the name of the track.
    The track gets the sound as you set it. One **Undo** puts the old sound back.
 
 To keep both sounds, click **Add it to the song** instead. It makes a new track if there is room. A drum kit goes on a drum track. Each pad has its own level, tuning and brightness. If the chosen track does not fit, the button names the first one that does. If none fits, only the new track can take the sound.
 
-A drone has controls for all four voices together and a set for each voice. You can also change a wave, a recording or a layer. If you change one of these parts, **Put it on** gives the track the whole sound you heard.
+A drone has controls for all four voices together and a set for each voice. You can also change a wave, a recording or a layer. If you change one of these parts, **Use on** gives the track the whole sound you heard.
 
-Try an effect in the same way. An effect for one track goes at the end of its effects. A shared effect has a level of its own. **Put it on** sends the track to it. Other tracks that use that effect hear the change too.
+Try an effect in the same way. An effect for one track goes at the end of its effects. A shared effect has a level of its own. **Use on** sends the track to it. Other tracks that use that effect hear the change too.
 
-The buttons stay at the top as you scroll down. **Stop** ends the phrase. **Hear it** plays it again. To leave without keeping the changes, click **Close**, press Escape or zoom out. The sound stops.
+The buttons stay at the top as you scroll down. **Stop** ends the phrase. **Hear** plays it again. To leave without keeping the changes, click **Close**, press Escape or zoom out. The sound stops.
 
 In **Columns**, choose a sound to see its controls below the lists. Press Tab to reach the preview and Return to go to its buttons. Use Tab to reach a knob and the arrow keys to turn it. Escape goes back to the lists. Choosing another thing stops the sound and discards the changes.
 
@@ -119,6 +131,7 @@ Table: What a click does on the map
 | A song or a score | Keeps a copy of the open song, then opens this one. |
 | A genre | Keeps a copy of the open song, then writes a song in this genre. |
 | A studio, a rack, a lesson or a script | Opens it. |
+| A command | Shows what it does. **Do it** runs it. |
 | A film or a photo | Selects it. **Put in a clip slot** adds it to the [video](video.md). |
 | A moving picture | Draws it and adds it to the scene. |
 | A chapter or a heading | Opens the manual there. |
@@ -182,7 +195,7 @@ To hear a script and then use it:
 
 1. Open the finder, and click **Scripts**.
 2. Click a group.
-3. Click a script in it.
+3. Click a script in it, and then **Open**.
    The Script room opens with the text.
 4. Click **Listen**.
    The script runs on a copy of the song, and you hear it.
