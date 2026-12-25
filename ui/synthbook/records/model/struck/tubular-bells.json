@@ -1,0 +1,101 @@
+{
+  "id": "model/struck/tubular-bells",
+  "title": "Tubular bells",
+  "sentence": "Hanging brass tubes that make you hear a note they do not contain.",
+  "sound": "patches:tubular-bells-model",
+  "chain": {
+    "makes": "A hammer of rawhide strikes the cap at the top of a brass tube.",
+    "shapes": "The tube bends and rings in many ways at once. The fourth, fifth and sixth of them lie as 2 to 3 to 4, and the ear adds the 1.",
+    "stands": "Heard from in front of the frame."
+  },
+  "play": {
+    "keys": ["C4", "G4", "C5"],
+    "riff": "E5 C5 D5 G4- G4 D5 E5 C5-",
+    "bpm": 63,
+    "how": "One tube, one blow, and wait."
+  },
+  "question": "Which note is this, and can you find it anywhere in the sound?",
+  "defines": [
+    {
+      "what": "A hard hammer",
+      "listen": "The strike is bright and hard, and the high voices of the tube start with it. Those are the ones that the ear reads as the note.",
+      "on": "makes",
+      "at": [0.5, 0.12],
+      "remove": { "mallet": 0 },
+      "then": "A soft beater wakes only the lowest voices. They belong to no note, and the bell turns into a gong.",
+      "measure": { "name": "peaks", "goes": "down" }
+    },
+    {
+      "what": "The splash of the blow",
+      "listen": "A crowd of sounds rushes out with the strike and is gone at once.",
+      "on": "makes",
+      "at": [0.42, 0.2],
+      "remove": { "noise": 0 },
+      "then": "The rush is taken away. The voices of the tube stand apart like glass.",
+      "measure": { "name": "peaks", "goes": "up" }
+    },
+    {
+      "what": "A long ring",
+      "listen": "Brass hung from a cord keeps almost all it is given.",
+      "on": "shapes",
+      "at": [0.55, 0.6],
+      "remove": { "decay": 0 },
+      "then": "The dampers are on. It clanks, like a pipe in a cellar.",
+      "measure": { "name": "ring", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Struck low",
+      "say": "The hammer comes down half a metre under the cap.",
+      "set": { "place": 127 }
+    },
+    {
+      "name": "For ever",
+      "say": "The dampers never come.",
+      "set": { "decay": 100 }
+    },
+    {
+      "name": "All splash",
+      "say": "The blow drowns the bell.",
+      "set": { "noise": 100 }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "patches:crotales-model",
+      "why": "small thick discs, with a note that is really there"
+    },
+    { "to": "models:church-bell", "why": "what it was made to stand in for" },
+    { "to": "patches:tubular-bells-sampled", "why": "a recorded one, to hear beside this" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "John Harrington of Coventry patented tubular bells in England in 1884. They were for towers that could not pay for bells, or could not carry them.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "An orchestra uses them wherever a church is meant, since a real bell of the same note would weigh tons.",
+        "sure": "known",
+        "from": [0, 1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "James Blades",
+        "title": "Percussion Instruments and Their History",
+        "year": 1970,
+        "where": "Faber and Faber"
+      },
+      {
+        "by": "Thomas D. Rossing",
+        "title": "Science of Percussion Instruments",
+        "year": 2000,
+        "where": "World Scientific"
+      }
+    ],
+    "inferred": "The ways the tube bends were measured from recordings. That the note is made by the ear is well tested; which way each listener hears it is not certain."
+  }
+}

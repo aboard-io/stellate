@@ -1,0 +1,93 @@
+{
+  "id": "synth/modular/vcs3",
+  "title": "VCS3",
+  "sentence": "Three oscillators in an L of wood, and a board of pins in place of cables.",
+  "sound": "page:vcs3",
+  "chain": {
+    "makes": "Three oscillators, the third far from the other two.",
+    "shapes": "A ring modulator, and a filter that is not quite steady. Pins say what goes where.",
+    "stands": "Straight out, with a joystick for the hand that is free."
+  },
+  "play": {
+    "keys": ["C3", "C4", "G4"],
+    "how": "As a source of sounds more than of notes. Its keyboard was sold apart, and many did without."
+  },
+  "question": "What would a cable have made you do that a pin does not?",
+  "defines": [
+    {
+      "what": "One tone times another",
+      "listen": "Something in the note churns. The ring modulator multiplies one oscillator by another and lays it over the tone.",
+      "on": "shapes",
+      "remove": { "ring": 0 },
+      "then": "The churning stops. What is left stands still, and could be any oscillator.",
+      "measure": { "name": "sway", "goes": "down" }
+    },
+    {
+      "what": "Two oscillators through the filter",
+      "listen": "The body of the tone is hollow and firm. Two pins send it straight to the filter.",
+      "on": "makes",
+      "remove": { "pins.1.1": 0, "pins.2.1": 0 },
+      "then": "Two pins come out. Only what the ring modulator makes is left, and it cannot stand on its feet.",
+      "measure": { "name": "evens", "goes": "up" }
+    },
+    {
+      "what": "Three that stand apart",
+      "listen": "Each oscillator is a little off from any plain step to the next, so the note rocks and never closes. No click tells the hand where in tune is.",
+      "on": "makes",
+      "remove": { "osc2": 0.5, "osc3": 0.6667 },
+      "then": "All three are set to one pitch and its octave. The rocking stops, and it could be an organ.",
+      "measure": { "name": "sway", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "The third runs off",
+      "say": "One oscillator is thrown out of tune with the rest.",
+      "set": { "osc3": 1 }
+    },
+    {
+      "name": "Screaming",
+      "say": "The filter feeds on itself.",
+      "set": { "res": 1, "cutoff": 0.7 }
+    },
+    {
+      "name": "All bell",
+      "say": "The ring modulator drowns the rest.",
+      "set": { "ring": 1, "pins.1.1": 0, "pins.2.1": 0 }
+    }
+  ],
+  "relatives": [
+    { "to": "synth/prehistory/radiophonic", "why": "the bench it took over from" },
+    { "to": "synth/modular/arp2600", "why": "the other one that could be carried" },
+    { "to": "synth/modular/system55", "why": "cables, and a truck to move them" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Peter Zinovieff needed money for his computer studio in Putney, London. In 1969 he sold a small synthesizer to pay for it. David Cockerell drew the circuits and the composer Tristram Cary the case.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "Its oscillators drift. Bands of the 1970s used that, and the noises it makes between two sounds.",
+        "sure": "told",
+        "from": [0, 1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Trevor Pinch and Frank Trocco",
+        "title": "Analog Days: The Invention and Impact of the Moog Synthesizer",
+        "year": 2002,
+        "where": "Harvard University Press"
+      },
+      {
+        "by": "Mark Vail",
+        "title": "The Synthesizer",
+        "year": 2014,
+        "where": "Oxford University Press"
+      }
+    ],
+    "inferred": "The drawing and the chain of units behind it are ours, made from the plan of the machine. No circuit was measured. The drift is left out, so this one stays in tune better than it should."
+  }
+}

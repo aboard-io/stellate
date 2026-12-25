@@ -3,6 +3,11 @@
  * cross-outs, masking tape, and live multiply colored-marker signal flow.
  */
 
+/* (a drawing may be taller than the room) */
+.paper:has(> .sb-sheet) { height: 100vh; overflow: auto; }
+.paper > .sb-sheet { flex: none; }
+.paper-bar > [data-sb-select] { flex: 1 1 0; max-width: 360px; min-width: 140px; }
+
 .sb-sheet {
   position: relative;
   width: 100%;

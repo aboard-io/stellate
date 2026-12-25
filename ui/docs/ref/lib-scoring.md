@@ -829,5 +829,4 @@ say two[0].hz
 
 ## Related topics
 
-- [Music of the world](../theory.md)
 - [Studios and rooms](../studios.md)

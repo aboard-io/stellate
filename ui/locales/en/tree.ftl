@@ -3066,6 +3066,9 @@ tree-hit-velocity = Hit velocity
 # Track > Sound > Filter > Envelope > Shape
 tree-hold = Hold
 
+# Labs > Synth book
+tree-hold-a-pin = Hold a pin
+
 # A layer of the kind Spectra
 tree-hold-at = Hold at
 
@@ -3812,6 +3815,9 @@ tree-lesson = Lesson
 
 # Song > Theory
 tree-let-go-of-the-theory = Let go of the theory
+
+# Labs > Synth book
+tree-let-the-pin-go = Let the pin go
 
 # Choice for video.motion.#.shapes.#.kind
 tree-letter = Letter
@@ -5303,6 +5309,9 @@ tree-open-a-genre = Open a genre
 
 # Track > Post office
 tree-open-a-post-office = Open a post office
+
+# Labs > Synth book
+tree-open-a-record = Open a record
 
 # Labs > Drones
 tree-open-as-a-new-song = Open as a new song
@@ -7890,6 +7899,9 @@ tree-stop-grid = Stop grid
 # Library > Kept
 tree-stop-hearing = Stop hearing
 
+# Labs > Synth book
+tree-stop-hearing-it = Stop hearing it
+
 # Track > Clip
 tree-stop-listening = Stop listening
 
@@ -7928,6 +7940,9 @@ tree-straight-out = Straight out
 
 # Track > Clip
 tree-straighten = Straighten
+
+# Labs > Synth book
+tree-strange-state = Strange state
 
 # Tape > Table > Thing
 tree-strength = Strength

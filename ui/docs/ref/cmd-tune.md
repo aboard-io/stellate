@@ -44,8 +44,6 @@ Needs: an open pitch lesson.
 
 This command has no example here. It works only inside a pitch lesson, which needs the screen.
 
-See also: [Music of the world](../theory.md).
-
 ## tune.down
 
 ```text
@@ -57,8 +55,6 @@ Adds a note a pure major third under the last one of the stack.
 Needs: an open pitch lesson.
 
 This command has no example here. It works only inside a pitch lesson, which needs the screen.
-
-See also: [Music of the world](../theory.md).
 
 ## tune.finger
 
@@ -78,8 +74,6 @@ Needs: an open pitch lesson.
 
 This command has no example here. It works only inside a pitch lesson, which needs the screen.
 
-See also: [Music of the world](../theory.md).
-
 ## tune.hear
 
 ```text
@@ -97,8 +91,6 @@ Table: Arguments of tune.hear
 Needs: an open pitch lesson.
 
 This command has no example here. It works only inside a pitch lesson, which needs the screen.
-
-See also: [Music of the world](../theory.md).
 
 ## tune.home
 
@@ -118,8 +110,6 @@ Needs: an open pitch lesson.
 
 This command has no example here. It works only inside a pitch lesson, which needs the screen.
 
-See also: [Music of the world](../theory.md).
-
 ## tune.keep
 
 ```text
@@ -132,8 +122,6 @@ Needs: an open pitch lesson.
 
 This command has no example here. It works only inside a pitch lesson, which needs the screen.
 
-See also: [Music of the world](../theory.md).
-
 ## tune.less
 
 ```text
@@ -145,8 +133,6 @@ Takes off the last note of the stack, or of the tune that you are making.
 Needs: an open pitch lesson.
 
 This command has no example here. It works only inside a pitch lesson, which needs the screen.
-
-See also: [Music of the world](../theory.md).
 
 ## tune.move
 
@@ -166,8 +152,6 @@ Needs: an open pitch lesson.
 
 This command has no example here. It works only inside a pitch lesson, which needs the screen.
 
-See also: [Music of the world](../theory.md).
-
 ## tune.play
 
 ```text
@@ -185,8 +169,6 @@ Table: Arguments of tune.play
 Needs: an open pitch lesson.
 
 This command has no example here. It works only inside a pitch lesson, which needs the screen.
-
-See also: [Music of the world](../theory.md).
 
 ## tune.shift
 
@@ -206,8 +188,6 @@ Needs: an open pitch lesson.
 
 This command has no example here. It works only inside a pitch lesson, which needs the screen.
 
-See also: [Music of the world](../theory.md).
-
 ## tune.size
 
 ```text
@@ -225,8 +205,6 @@ Table: Arguments of tune.size
 Needs: an open pitch lesson.
 
 This command has no example here. It works only inside a pitch lesson, which needs the screen.
-
-See also: [Music of the world](../theory.md).
 
 ## tune.tell
 
@@ -246,8 +224,6 @@ Needs: an open pitch lesson.
 
 This command has no example here. It works only inside a pitch lesson, which needs the screen.
 
-See also: [Music of the world](../theory.md).
-
 ## tune.touch
 
 ```text
@@ -266,8 +242,6 @@ Needs: an open pitch lesson.
 
 This command has no example here. It works only inside a pitch lesson, which needs the screen.
 
-See also: [Music of the world](../theory.md).
-
 ## tune.up
 
 ```text
@@ -279,8 +253,6 @@ Adds a note a fifth above the last one of the stack.
 Needs: an open pitch lesson.
 
 This command has no example here. It works only inside a pitch lesson, which needs the screen.
-
-See also: [Music of the world](../theory.md).
 
 ## tune.use
 
@@ -299,9 +271,3 @@ Table: Arguments of tune.use
 Needs: an open pitch lesson.
 
 This command has no example here. It works only inside a pitch lesson, which needs the screen.
-
-See also: [Music of the world](../theory.md).
-
-## Related topics
-
-- [Music of the world](../theory.md)

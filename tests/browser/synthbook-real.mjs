@@ -7,7 +7,7 @@ import { chromium } from './site.mjs';
 import { room } from './room.mjs';
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errors = [];
 try {
-  const p = await room(await browser.newContext({ viewport: { width: 1400, height: 1100 } }), 'lab:synthbook', { errors }); await p.waitForSelector('.paper');
+  const p = await room(await browser.newContext({ viewport: { width: 1400, height: 1100 } }), 'lab:synthbook', { errors }); await p.locator('.bk-notebook').click(); await p.waitForSelector('.paper');
   const go = async id => { await p.locator('[data-sb-select], .sb-toc-item').first().waitFor(); if (await p.locator('[data-sb-select]').count()) await p.locator('[data-sb-select]').selectOption(id); else await p.locator(`.sb-toc-item[data-sb-goto=${id}]`).click(); await p.waitForSelector('.sb-svg'); await p.waitForTimeout(200); };
   const on = id => p.evaluate(k => window.S88LabStore.state('synthbook').sheets[k], id), power = () => p.locator('[data-sb-act=power]').click();
   // how bright what the page's own engine gives out is, over its whole tune: the middle of its spectrum by energy, and its level

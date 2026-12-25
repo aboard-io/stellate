@@ -1,0 +1,102 @@
+{
+  "id": "model/plucked/kalimba",
+  "title": "Kalimba",
+  "sentence": "Steel tongues on a box that fits two hands, played with the thumbs.",
+  "sound": "patches:kalimba-model",
+  "chain": {
+    "makes": "A thumb presses the end of a steel tongue and slides off it.",
+    "shapes": "A small box with a hole. A tongue held at one end has few partials, and those lie far from the row that a string has.",
+    "stands": "Heard from above, where the player looks down on it."
+  },
+  "play": {
+    "keys": ["G3", "D4", "B4"],
+    "riff": "G4, D4, B4, G4, E4, D4, G3 G4, E4, C5, B4, G4, D4, G3",
+    "bpm": 104,
+    "how": "Two thumbs taking turns, in circles. Let the pattern run until it plays by itself."
+  },
+  "question": "Can you hear the thumb leave the metal?",
+  "defines": [
+    {
+      "what": "The thumb coming off",
+      "listen": "A small click of nail and metal comes just before the note.",
+      "on": "makes",
+      "at": [0.5, 0.75],
+      "remove": { "noise": 0 },
+      "then": "The tongue starts by itself. The note is all there, and the hand has gone.",
+      "measure": { "name": "partial", "of": 4, "goes": "down" }
+    },
+    {
+      "what": "A tongue held at one end",
+      "listen": "The note is nearly pure, with a little glassy clang high above it.",
+      "on": "makes",
+      "at": [0.5, 0.45],
+      "remove": { "model": "marimba" },
+      "then": "A tuned wooden bar in place of the steel tongue. The clang is gone and the note is warm.",
+      "measure": { "name": "hiss", "goes": "down" }
+    },
+    {
+      "what": "Steel that rings",
+      "listen": "The notes run over into each other and fill the box.",
+      "on": "shapes",
+      "at": [0.5, 0.9],
+      "remove": { "decay": 0 },
+      "then": "Each tongue is stopped at once, and the pattern falls into separate drops.",
+      "measure": { "name": "ring", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Never stopping",
+      "say": "The steel hardly loses a thing.",
+      "set": { "decay": 100 }
+    },
+    {
+      "name": "A hard nail",
+      "say": "The thumb is made of horn.",
+      "set": { "mallet": 127 }
+    },
+    {
+      "name": "More click than note",
+      "say": "The hand is louder than the instrument.",
+      "set": { "noise": 100 }
+    }
+  ],
+  "relatives": [
+    { "to": "patches:music-box-model", "why": "the same steel tongues, plucked by pins" },
+    { "to": "model/struck/marimba", "why": "what the second pin turns it into" },
+    { "to": "patches:kalimba-sampled", "why": "a recorded one, to hear beside this" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Hugh Tracey, a collector of African music, began to make and sell this instrument near Johannesburg in the 1950s. He took the name kalimba from one of the older instruments and tuned it to a Western scale.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "What he built on is the family of the mbira, played across southern and central Africa for many hundreds of years, and the work of named and unnamed makers there.",
+        "sure": "known",
+        "from": [0, 1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Hugh Tracey",
+        "title": "The Mbira Class of African Instruments in Rhodesia",
+        "year": 1969,
+        "where": "African Music 4"
+      },
+      {
+        "by": "Paul F. Berliner",
+        "title": "The Soul of Mbira: Music and Traditions of the Shona People of Zimbabwe",
+        "year": 1978,
+        "where": "University of California Press"
+      }
+    ],
+    "inferred": "The fit is to recordings of a modern kalimba. The buzzers of shell or bottle cap that an mbira carries, and that its players want, are not here."
+  },
+  "care": {
+    "whose": "The kalimba is a modern export. The mbira it comes from belongs to the Shona and their neighbours.",
+    "say": "Among the Shona the mbira dzavadzimu calls the ancestors, at ceremonies that last the night. This model is not that instrument, and nothing here should be sold as its music."
+  }
+}

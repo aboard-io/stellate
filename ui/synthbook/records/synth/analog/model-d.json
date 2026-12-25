@@ -1,0 +1,95 @@
+{
+  "id": "synth/analog/model-d",
+  "title": "Model D",
+  "sentence": "Three oscillators, one filter and a keyboard, screwed together so that nobody needs a cable.",
+  "sound": "page:model-d",
+  "chain": {
+    "makes": "Three oscillators, the third an octave down.",
+    "shapes": "A ladder filter with an envelope. The output goes back into the mixer and pushes it.",
+    "stands": "One voice, dry, in the middle."
+  },
+  "play": {
+    "keys": ["C2", "C3", "C4"],
+    "riff": "C2, _, G2, _; F2; D#2, C2, _, A#1, C2, _, D#2, G2, C2-",
+    "bpm": 112,
+    "how": "One finger at a time. The left hand has two wheels, and most of the feeling."
+  },
+  "question": "Which of the three do you hear as the note, and which as its weight?",
+  "defines": [
+    {
+      "what": "Three oscillators, out of step",
+      "listen": "The bass moves while it stands still. Three waves drift through one another, slowly.",
+      "on": "makes",
+      "remove": { "walnut.i_on2/v": 0, "walnut.i_on3/v": 0 },
+      "then": "Two are switched off. The one that is left is correct, and small.",
+      "measure": { "name": "hiss", "goes": "down" }
+    },
+    {
+      "what": "A filter that speaks",
+      "listen": "Every note says a syllable. The envelope throws the filter open and it falls shut.",
+      "on": "shapes",
+      "remove": { "walnut.i_contour/v": 0 },
+      "then": "The envelope is unhooked. The filter stays low, and the note mumbles.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "down" }
+    },
+    {
+      "what": "An output fed back in",
+      "listen": "It is thick, and a little out of breath. The output goes in again at the top and squeezes what is there.",
+      "on": "shapes",
+      "remove": { "walnut.i_feedback_on/v": 0 },
+      "then": "The loop is cut. The sound is cleaner and brighter, and it has lost some of its weight.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "up" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Whistling",
+      "say": "The filter rings by itself.",
+      "set": { "walnut.i_emphasis/v": 1 }
+    },
+    {
+      "name": "Choked by itself",
+      "say": "The loop is turned all the way up.",
+      "set": { "walnut.i_feedback/v": 1 }
+    },
+    {
+      "name": "Out of the drawer",
+      "say": "The third oscillator is left far from the others.",
+      "set": { "walnut.i_freq3/v": 5 }
+    }
+  ],
+  "relatives": [
+    { "to": "synth/modular/system55", "why": "the wall it was cut out of" },
+    { "to": "synth/analog/prophet5", "why": "five voices, and a memory" },
+    { "to": "synth/analog/tb303", "why": "one oscillator, and a very different life" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Bill Hemsath, an engineer at Moog, put a small one together from spare parts so that he would not have to patch the big ones. It went on sale at about the turn of 1970 to 1971.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "Players had begun to wire the headphone socket back into the input. The loop here is that habit.",
+        "sure": "told",
+        "from": [1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Trevor Pinch and Frank Trocco",
+        "title": "Analog Days: The Invention and Impact of the Moog Synthesizer",
+        "year": 2002,
+        "where": "Harvard University Press"
+      },
+      {
+        "by": "Mark Vail",
+        "title": "The Synthesizer",
+        "year": 2014,
+        "where": "Oxford University Press"
+      }
+    ],
+    "inferred": "The model works by the plan of the ladder and by the settings that players share. No one machine was measured."
+  }
+}

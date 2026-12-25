@@ -1,0 +1,105 @@
+{
+  "id": "model/wind/clarinet",
+  "title": "Clarinet",
+  "sentence": "A single reed on a straight tube that is shut at one end.",
+  "sound": "patches:clarinet-model",
+  "also": ["models:clarinet"],
+  "chain": {
+    "makes": "A cane reed beats against a mouthpiece and lets the breath in as puffs.",
+    "shapes": "A straight tube, shut at the reed. It strengthens the odd partials and starves the even ones.",
+    "stands": "Heard a little way off, where the open holes and the bell have mixed."
+  },
+  "play": {
+    "keys": ["D3", "G4", "C6"],
+    "riff": "D3- F3, G3, A3 D4- C4, A3, G3 F3 D3- _",
+    "bpm": 92,
+    "how": "One note at a time, joined. Low notes first: the hollow sound lives there."
+  },
+  "question": "In the lowest notes, can you hear that every second partial is missing?",
+  "defines": [
+    {
+      "what": "A tube shut at one end",
+      "listen": "The low notes sound hollow and dark, as if something had been scooped out of the middle. The even partials are barely there.",
+      "on": "shapes",
+      "at": [0.55, 0.5],
+      "remove": { "model": "soprano" },
+      "then": "The same reed blows a cone instead. The even partials return, and the hollow goes: it is nearly a saxophone.",
+      "measure": { "name": "evens", "goes": "up" }
+    },
+    {
+      "what": "The tongue",
+      "listen": "Each note that is not slurred begins with a small knock, when the tongue lets the reed go.",
+      "on": "makes",
+      "at": [0.16, 0.5],
+      "remove": { "tongue": 0 },
+      "then": "The notes begin on breath alone. They swell in, and the edge is gone from the front of each.",
+      "measure": { "name": "strike", "of": [1200, 5000], "goes": "down" }
+    },
+    {
+      "what": "Breath enough to shut the reed",
+      "listen": "The tone has a grain and a glow. At each beat the reed shuts the tube with a snap, and the snap is where the high partials come from.",
+      "on": "makes",
+      "at": [0.03, 0.5],
+      "remove": { "breath": 45 },
+      "then": "The reed only sways and never shuts. The note is still there, plain and small.",
+      "measure": { "name": "band", "of": [1500, 3500], "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Bitten shut",
+      "say": "The lip clamps the reed until it squeals far over the note.",
+      "set": { "lip": 127 }
+    },
+    {
+      "name": "Growled into",
+      "say": "The player hums while blowing, and the two pitches fight in the reed.",
+      "set": { "growl": 100 }
+    },
+    {
+      "name": "Only air",
+      "say": "Too little breath to start the reed. What is left is the wind going through.",
+      "set": { "breath": 0 }
+    }
+  ],
+  "relatives": [
+    { "to": "model/wind/oboe", "why": "a reed too, on a cone: every partial is there" },
+    { "to": "patches:bass-clarinet-model", "why": "the same tube twice as long" },
+    { "to": "patches:soprano-sax-model", "why": "what the first pin nearly turns it into" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Johann Christoph Denner of Nuremberg made the first clarinets a little after 1700, out of the small folk reed pipe called the chalumeau. He gave it a key that lets the tube jump up to a second register.",
+        "sure": "likely",
+        "from": [0, 1]
+      },
+      {
+        "say": "Hyacinthe Klosé and the maker Auguste Buffet showed a clarinet with ring keys in Paris in 1839. Most clarinets played today still have that fingering.",
+        "sure": "known",
+        "from": [1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Johann Gabriel Doppelmayr",
+        "title": "Historische Nachricht von den Nürnbergischen Mathematicis und Künstlern",
+        "year": 1730,
+        "where": "Nuremberg: the first to credit Denner"
+      },
+      {
+        "by": "Albert R. Rice",
+        "title": "The Clarinet in the Classical Period",
+        "year": 2003,
+        "where": "Oxford University Press"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "The bore is a real clarinet's. How the lip and the reed move was fitted until notes matched recordings: no one measured this player's mouth."
+  }
+}

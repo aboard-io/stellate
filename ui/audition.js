@@ -1,6 +1,7 @@
 // HEARING A THING WITHOUT TOUCHING THE SONG: an engine of its own, beside the song's. The library's sounds, a genre, a song and
 // a document's cell are all heard through it (ui/browse.js, ui/doc-cells-plane.js). Defines S88Audition:
-//   player()                    an engine that plays any song object: play(id, song, its own recordings, bar, gain), stop(), end(), data(), peak()
+//   player()                    an engine that plays any song object: play(id, song, its own recordings, bar, gain), stop(), end(), data(), peak(),
+//                               change(song): the same thing playing, with only what moved in it sent
 //   sample(ops, phrase, more)   a short song of one track: OPS (song => ops) made on it, playing a phrase of the library's
 //   roles(kit)                  the numbers of a kit's kick, snare, closed hat and open hat
 //   plain(song)                 the same song with nothing on its way out that depends on how loud it is
@@ -53,6 +54,15 @@ function player() {
     }
     fade(0.9 * gain);
     return true;
+  };
+  /** what is playing goes on, changed: only the values that moved are sent, so that no note is struck again */
+  p.change = async song => {
+    if (!p.on || !p.engine || !p.song) return false;
+    const M = root.S88, text = s => M.songForEngine(s), was = JSON.parse(text(p.song)), is = JSON.parse(text(song));
+    const edits = M.editsBetween && M.editsBetween(was, is), e = p.engine;
+    p.song = song;
+    if (edits && !edits.length) return true;
+    return (edits ? await e.call('setValues', edits) : await e.call('setSong', JSON.stringify(is))) !== false;
   };
   p.stop = async () => { ++p.turn; p.on = null; if (!p.engine) return; fade(0); const e = p.engine, t = p.turn; await pause(80); if (t === p.turn && e === p.engine) await e.call('stop'); };
   p.end = () => { ++p.turn; p.on = null; const e = p.engine; p.engine = null; p.sent.clear(); p.full = false; p.status = null; if (!e) return; p.level.gain.setTargetAtTime(0, e.context.currentTime, 0.02); setTimeout(() => e.dispose(), 300); };

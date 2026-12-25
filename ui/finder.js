@@ -434,11 +434,12 @@ el.addEventListener('drop', ev => {
   ev.preventDefault();
   like({ file });
 });
-el.addEventListener('contextmenu', ev => {
+el.addEventListener('contextmenu', async ev => {
   const row = ev.target.closest('.space [role=option]'), e = row && B.get(row.dataset.item);
   if (!canLike(e)) return;
   ev.preventDefault();
-  menu(row, [{ label: msg('app-hear'), go: () => B.hear(e) }, { label: msg('alike-sounds-like-this'), go: () => like({ id: e.id }) }], { label: e.name });
+  menu(row, [{ label: msg('app-hear'), go: () => B.hear(e) }, { label: msg('alike-sounds-like-this'), go: () => like({ id: e.id }) },
+    ...(await W.S88SynthbookDesk.find(e.id) ? [{ label: msg('synthbook-its-record'), go: () => W.S88C.exec('synthbook.record', { value: e.id }) }] : [])], { label: e.name });
 });
 
 // ---- choosing

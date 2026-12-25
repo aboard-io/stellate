@@ -1,0 +1,85 @@
+{
+  "id": "synth/analog/tr808",
+  "title": "TR-808",
+  "sentence": "A drum machine that failed to sound like drums, and so became one.",
+  "sound": "page:tr808",
+  "chain": {
+    "makes": "A ringing circuit for each drum: hit it and it hums, as a glass does. Noise makes the rest.",
+    "shapes": "A decay for each, and for some of them a tone.",
+    "stands": "Sixteen steps go round and strike them."
+  },
+  "play": { "keys": ["C-1", "C#-1", "E-1"], "how": "Leave steps empty. The long kick needs the room." },
+  "question": "When does the kick stop being a drum and become a bass note?",
+  "defines": [
+    {
+      "what": "A kick that hums",
+      "listen": "It is a tone and not a thud. The circuit is hit once and swings on, slower and slower, like a weight on a spring.",
+      "on": "makes",
+      "remove": { "bdDec": 0 },
+      "then": "The swing is stopped at once. There is a tap, and no floor under it.",
+      "measure": { "name": "ring", "goes": "down", "keys": ["C-1"] }
+    },
+    {
+      "what": "A snare made of hiss",
+      "listen": "Two small tones, and over them a burst of noise. The noise is the wires under the drum.",
+      "on": "makes",
+      "remove": { "sdSnap": 0 },
+      "then": "The wires are taken off. A little wooden tom is left.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "down", "keys": ["C#-1"] }
+    },
+    {
+      "what": "Metal that takes its time",
+      "listen": "The open hat is six square waves that do not agree, and it hangs in the air until the next step.",
+      "on": "shapes",
+      "remove": { "ohDec": 0 },
+      "then": "The hat is shut at once. All that metal has become a tick.",
+      "measure": { "name": "ring", "goes": "down", "keys": ["E-1"] }
+    }
+  ],
+  "strange": [
+    {
+      "name": "A kick of a second",
+      "say": "The decay is turned all the way up.",
+      "set": { "bdDec": 1 }
+    },
+    {
+      "name": "All ticks",
+      "say": "Every tail is cut off.",
+      "set": { "bdDec": 0, "ohDec": 0, "cyDec": 0, "chDec": 0, "cpDec": 0 }
+    }
+  ],
+  "relatives": [
+    { "to": "synth/analog/tb303", "why": "made by the same hands, and a partner ever since" },
+    { "to": "model/skin/tabla", "why": "a kick with a note in it, some centuries older" },
+    { "to": "model/skin/djembe", "why": "a skin and a hand" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Roland sold it from 1980. The company's founder, Ikutaro Kakehashi, had wanted a rhythm machine that a player could program. It cost far less than a machine with recorded drums, and it sounded nothing like one.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "It was given up in 1983 and went cheap. Marvin Gaye had used one by then, and Afrika Bambaataa. The young people who bought them second hand made hip hop, electro and techno out of them.",
+        "sure": "known",
+        "from": [0, 1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Mark Vail",
+        "title": "The Synthesizer",
+        "year": 2014,
+        "where": "Oxford University Press"
+      },
+      {
+        "by": "Kurt James Werner, Jonathan S. Abel and Julius O. Smith III",
+        "title": "A Physically-Informed, Circuit-Bendable, Digital Model of the Roland TR-808 Bass Drum Circuit",
+        "year": 2014,
+        "where": "Proceedings of the DAFx conference, Erlangen"
+      }
+    ],
+    "inferred": "Each circuit is drawn from published plans. Some of the cymbal's character came from transistors that were bought because they were faulty, and that is only guessed at here."
+  }
+}

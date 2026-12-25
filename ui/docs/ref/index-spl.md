@@ -2826,14 +2826,20 @@ This index lists every function, library function, command and block word of SPL
 - [syllable](lib-birdsong.md#syllable), The birdsong library
 - [synth_face](lib-sdk.md#synth-face), The sdk library
 - [synthbook.clear](cmd-labs.md#synthbook-clear), Lab commands
+- [synthbook.hear](cmd-labs.md#synthbook-hear), Lab commands
+- [synthbook.hold](cmd-labs.md#synthbook-hold), Lab commands
+- [synthbook.hush](cmd-labs.md#synthbook-hush), Lab commands
 - [synthbook.keep](cmd-labs.md#synthbook-keep), Lab commands
 - [synthbook.note](cmd-labs.md#synthbook-note), Lab commands
 - [synthbook.open](cmd-labs.md#synthbook-open), Lab commands
 - [synthbook.play](cmd-labs.md#synthbook-play), Lab commands
 - [synthbook.put](cmd-labs.md#synthbook-put), Lab commands
+- [synthbook.record](cmd-labs.md#synthbook-record), Lab commands
 - [synthbook.reset](cmd-labs.md#synthbook-reset), Lab commands
 - [synthbook.set](cmd-labs.md#synthbook-set), Lab commands
 - [synthbook.stop](cmd-labs.md#synthbook-stop), Lab commands
+- [synthbook.strange](cmd-labs.md#synthbook-strange), Lab commands
+- [synthbook.whole](cmd-labs.md#synthbook-whole), Lab commands
 
 ## T
 

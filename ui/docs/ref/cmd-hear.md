@@ -135,5 +135,4 @@ See also: [`beat.tap`](cmd-lesson.md#beat-tap).
 
 ## Related topics
 
-- [Music of the world](../theory.md)
 - [Studios and rooms](../studios.md)

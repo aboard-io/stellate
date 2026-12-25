@@ -1,0 +1,104 @@
+{
+  "id": "model/plucked/harpsichord",
+  "title": "Harpsichord",
+  "sentence": "A keyboard that plucks: a quill passes the string and is gone.",
+  "sound": "patches:harpsichord-model",
+  "chain": {
+    "makes": "A small quill on a wooden jack lifts the string until it slips off.",
+    "shapes": "Thin strings of brass and iron on a long, light case.",
+    "stands": "Heard from the open side, with the lid up."
+  },
+  "play": {
+    "keys": ["C3", "G4", "C5"],
+    "riff": "C4; E4; G4; C5; E5; C5; G4; E4; D4; F4; A4; D5; F5; D5; A4; F4; G3; D4; F4; B4; D5; B4; F4; D4; C4- C3-",
+    "bpm": 92,
+    "how": "The fingers cannot make it louder. Make a note longer, or late, and it will sound strong."
+  },
+  "question": "If every note is equally loud, how can a player make one of them matter?",
+  "defines": [
+    {
+      "what": "Plucked, and not struck",
+      "listen": "The note begins with a tear and is bright to the very top.",
+      "on": "makes",
+      "at": [0.5, 0.7],
+      "remove": { "model": "upright" },
+      "then": "Hammers of felt strike the strings instead. The top closes over, and it is a small piano.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "down" }
+    },
+    {
+      "what": "Plucked near the end",
+      "listen": "The tone is thin and reedy: a string plucked close to its end keeps its high partials.",
+      "on": "makes",
+      "at": [0.5, 0.62],
+      "remove": { "place": 127 },
+      "then": "The quill moves in along the string. The partials that have a still point there go missing.",
+      "measure": { "name": "partial", "of": 10, "goes": "down" }
+    },
+    {
+      "what": "Strings that ring on",
+      "listen": "The notes hold for as long as the key is down, and shine as they fade.",
+      "on": "shapes",
+      "at": [0.4, 0.4],
+      "remove": { "decay": 0 },
+      "then": "The strings die at once, as if a strip of felt lay on them. Harpsichords have that as a stop.",
+      "measure": { "name": "ring", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Limp quill",
+      "say": "The soft leather that later makers used in place of feather.",
+      "set": { "plectrum": 0 }
+    },
+    {
+      "name": "Wire like a rod",
+      "say": "Strings so stiff that their partials go sharp, and it turns into a clock.",
+      "set": { "stiff": 127 }
+    },
+    {
+      "name": "With the four foot",
+      "say": "A second set of strings, an octave up, joins every key.",
+      "set": { "4-foot": 100 }
+    }
+  ],
+  "relatives": [
+    { "to": "model/struck/grand-piano", "why": "the invention that took its place" },
+    { "to": "patches:clav-model", "why": "a key that hits the string, and a coil that hears it" },
+    { "to": "model/plucked/koto", "why": "a pick near the end of the string, worn on the hand" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "A letter from Padua in 1397 says that one Hermann Poll claims to have invented an instrument called the clavicembalum. It is the first mention of a harpsichord.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "The Ruckers family of Antwerp built the ones that everyone copied, from 1579 for about a hundred years. In Paris, a century later, theirs were taken apart and made larger, so that they could still be sold as Ruckers.",
+        "sure": "known",
+        "from": [0, 1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Edward L. Kottick",
+        "title": "A History of the Harpsichord",
+        "year": 2003,
+        "where": "Indiana University Press"
+      },
+      {
+        "by": "Frank Hubbard",
+        "title": "Three Centuries of Harpsichord Making",
+        "year": 1965,
+        "where": "Harvard University Press"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "The strings were fitted to recordings of one instrument. The small sound of the jack falling back is only a noise of the right length."
+  }
+}

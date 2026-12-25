@@ -719,6 +719,68 @@ west-speaker-left-rear = left rear
 west-speaker-right-front = right front
 west-speaker-right-rear = right rear
 
+## Synth Book: the records
+
+# The book, on its first page.
+synthbook-title = Synth Book
+synthbook-intro = What each instrument is made of, and the three things that make it sound like itself. Hold one away and listen.
+# Opens the 22 hand-drawn pages.
+synthbook-notebook = The notebook: 22 synthesizers drawn by hand
+# On a drawing: back to the book.
+synthbook-to-book = Synth Book
+# Under a small picture of the drawing.
+synthbook-to-drawing = Open the drawing, with controls that work
+synthbook-contents = Contents
+synthbook-before = Before
+synthbook-after = Next
+synthbook-missing = { $count ->
+    [one] { $count } sound has no record yet
+   *[other] { $count } sounds have no record yet
+}
+synthbook-no-record = The Synth Book has no record { $name }
+# The three stations of a sound: its source, what colours it, where it is heard from.
+synthbook-chain-makes = What makes it
+synthbook-chain-shapes = What shapes it
+synthbook-chain-stands = Where it stands
+# The group of the play button and the three pins.
+synthbook-bar = Play, and hold a pin
+synthbook-hear = Play
+synthbook-stop = Stop
+synthbook-hold-a-pin = Hold a pin to take that thing away while the tune plays. A short press keeps it away.
+synthbook-silent = The engine could not play this, so there is no sound.
+# Before a sentence that says what the sound is without the thing.
+synthbook-taken-away = Taken away:
+synthbook-as-it-is = As it is
+# $what is the thing that is taken away: "the tongue".
+synthbook-without = Without: { $what }
+synthbook-spectra-say = Two spectra of { $note }, one over the other: as it is, and without: { $what }
+synthbook-spectra-fine = The middle of one { $note }, low sounds on the left. Each is drawn against its own strongest part.
+synthbook-part-spectra = What goes missing
+synthbook-part-care = Whose it is
+synthbook-part-strange = Strange states
+synthbook-part-made = How it is made
+synthbook-part-played = How it wants to be played
+synthbook-part-kin = Relatives
+synthbook-part-history = History
+synthbook-kin-open = Open
+synthbook-kin-hear = Hear it
+# How sure a line of history is.
+synthbook-sure-known = on record
+synthbook-sure-likely = most likely
+synthbook-sure-told = as it is told
+synthbook-inferred = What we worked out for ourselves
+synthbook-sources = Sources
+synthbook-number-range = Range
+# $low and $high are notes.
+synthbook-number-range-is = { $low } to { $high }
+synthbook-number-size = Longest side
+synthbook-number-price = Cost of one note
+synthbook-number-price-is = { $percent }% of a processor
+synthbook-number-score = Beside recordings
+synthbook-number-score-is = partials { $decibels } dB apart, on average
+# In a list of what can be done with a sound: opens its page in the Synth Book.
+synthbook-its-record = In the Synth Book
+
 ## Drone machine
 
 drone-machine-the-drone-as-a-machine = The drone as a machine

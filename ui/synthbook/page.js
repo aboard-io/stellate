@@ -1,0 +1,304 @@
+// THE SYNTH BOOK'S PAGE, drawn wholly from a record (ui/synthbook/records) and what the audit heard of it
+// (ui/synthbook/heard). An instrument that is modelled is drawn by the model's own shape, to scale, as it stands: with a
+// thing held away it is drawn without it. A synthesizer is drawn as its chain, and its notebook drawing is one press away.
+// What is open, held and playing is the desk's (ui/synthbook/desk.js), by command (ui/os/app/synth-book.js).
+// Defines S88SynthbookPage: { mount(box, { drawing(id), sketch(id) }), stop() }
+//   drawing(id)   turns to a drawing of the notebook;  sketch(id)  a drawing as SVG text, to look at only
+(function (root) {
+'use strict';
+const msg = (key, args) => root.S88L10n.t(key, args);
+const Desk = () => root.S88SynthbookDesk, Form = () => root.S88SynthbookForm, Play = () => root.S88SynthbookPlay;
+const Pictures = () => root.S88ModelPictures, Shapes = () => root.S88ModelShapes;
+const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const f1 = v => Math.round(v * 10) / 10;
+const run = (id, args = {}) => root.S88C.exec('synthbook.' + id, args);
+const itemOf = name => root.S88Library.get(name);
+let page = null;
+
+// ------------------------------------------------------------------------------------------------- the picture
+/** the patch of a record as it stands, or in the state that is held */
+async function patchOf(record, set) {
+  const s = await Play().song(record, { set, notes: [] });
+  return s.tracks[0].patch;
+}
+/** its layer that has a shape to draw, or null: a voice has none, and a synthesizer is a chain */
+const shaped = patch => (patch.ops || []).find(op => op.type !== 'OFF' && Shapes().of(op)) || null;
+const isPage = r => r.sound.startsWith('page:');
+
+/** the pins as they stand in a picture: heads above their places, and clear of one another */
+function pinsAt(record, op, w, h) {
+  const HEAD = 36, GAP = 48, out = [];
+  record.defines.forEach((d, i) => {
+    const at = d.at && Pictures().spot(op, d.at, w, h);
+    if (at) out.push({ i, x: at[0], y: at[1], hx: at[0], hy: at[1] > HEAD + 24 ? at[1] - HEAD : at[1] + HEAD });
+  });
+  // (from left to right, so that no two stems cross)
+  out.sort((a, b) => a.x - b.x);
+  const near = (a, b) => Math.abs(a.hy - b.hy) < GAP;
+  out.forEach((p, k) => { p.hx = Math.max(24, p.hx, ...out.slice(0, k).filter(q => near(p, q)).map(q => q.hx + GAP)); });
+  out.reverse().forEach((p, k) => { p.hx = Math.min(w - 24, p.hx, ...out.slice(0, k).filter(q => near(p, q)).map(q => q.hx - GAP)); });
+  return out;
+}
+const pinHead = (i, name) => `<button type="button" class="bk-pin" data-bk-pin="${i}" aria-pressed="false" aria-label="${esc(name)}"><span>${i + 1}</span></button>`;
+const stationsOf = record => Form().LINKS.map(k => ({ k, name: msg('synthbook-chain-' + k), text: record.chain[k], pins: record.defines.flatMap((d, i) => (d.on === k ? [i] : [])) }));
+const GLYPH = {
+  makes: '<path d="M4 20c4-16 8-16 12 0s8 16 12 0 8-16 12 0"/>',
+  shapes: '<path d="M4 12h18c7 0 7 17 18 19"/>',
+  stands: '<path d="M10 34V14M34 34V14M5 34h10M29 34h10"/><circle cx="10" cy="9" r="4"/><circle cx="34" cy="9" r="4"/>'
+};
+function chainHtml(record, pinned) {
+  return `<ol class="bk-chain${pinned ? ' has-pins' : ''}">` + stationsOf(record).map(s => `<li>
+    <svg class="bk-glyph" viewBox="0 0 44 40" aria-hidden="true">${GLYPH[s.k]}</svg>
+    <h3>${esc(s.name)}</h3><p>${esc(s.text)}</p>
+    ${pinned && s.pins.length ? `<div class="bk-chain-pins">${s.pins.map(i => `<span>${pinHead(i, record.defines[i].what)}<em>${esc(record.defines[i].what)}</em></span>`).join('')}</div>` : ''}
+  </li>`).join('') + '</ol>';
+}
+/** a long thin instrument is given a low picture, and room above it for the pins */
+function heightOf(op, w) {
+  const { w: across, d: down } = Shapes().of(page.whole || op), most = Math.min(420, w * 0.66);
+  return Math.round(Math.max(200, Math.min(most, down > across ? most : w * down / across + 130)));
+}
+/** the instrument, drawn into its box at the box's own size */
+async function drawFigure() {
+  const p = page, box = p && p.box.querySelector('[data-bk-figure]');
+  if (!box) return;
+  const record = Desk().record, held = Desk().held, mine = ++p.drawn;
+  const patch = await patchOf(record, Desk().stateOf(held).set);
+  if (page !== p || mine !== p.drawn || !box.isConnected) return;
+  const op = shaped(patch), w = box.clientWidth, h = op ? heightOf(op, w) : 0;
+  if (!op || !w) return;
+  const key = Play().keyOf(record.play.keys[1]), pins = pinsAt(record, p.whole || op, w, h) /* (they stay where they are in the whole instrument) */;
+  const stems = pins.map(q => `<path class="bk-stem" data-bk-stem="${q.i}" d="M${f1(q.hx)} ${f1(q.hy)}L${f1(q.x)} ${f1(q.y)}"/><circle class="bk-foot" cx="${f1(q.x)}" cy="${f1(q.y)}" r="3"/>`).join('');
+  const name = Shapes().of(op).name;
+  box.innerHTML = `<svg class="mp" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(name + '. ' + Pictures().how(op, patch, key))}">
+    ${Pictures().draw(op, patch, w, h, { key, still: true })}${stems}</svg>`
+    + pins.map(q => `<div class="bk-pin-at" style="left:${f1(q.hx)}px;top:${f1(q.hy)}px">${pinHead(q.i, record.defines[q.i].what)}</div>`).join('');
+  marks();
+}
+/** a small drawing for the contents, without its words or its microphones */
+async function thumb(box, entry) {
+  const sound = entry.sounds[0], w = 220, h = 120;
+  if (sound.startsWith('page:')) {
+    box.innerHTML = page.host.sketch(sound.slice(5));
+    return;
+  }
+  const op = shaped((await Play().bare(sound)).tracks[0].patch);
+  if (!box.isConnected) return;
+  box.innerHTML = op ? `<svg class="mp" viewBox="0 0 ${w} ${h}">${Pictures().draw(op, {}, w, h, { bare: true, dry: true, still: true })}</svg>`
+    : `<svg class="bk-mark" viewBox="0 0 44 40">${GLYPH.makes}</svg>`;
+}
+
+// ------------------------------------------------------------------------------------------------- the two spectra
+const LOW = 50, HIGH = 14000, FLOOR = -66;
+const AXIS = [100, 1000, 10000];
+function spectraHtml(i) {
+  const { record, heard } = Desk(), W = 560, H = 210, base = H - 24, x = hz => Math.log(hz / LOW) / Math.log(HIGH / LOW) * W;
+  const at = (v, k, l) => `${f1(k / (l.length - 1) * W)} ${f1(8 + Math.min(1, Math.max(0, v / FLOOR)) * (base - 8))}`;
+  const line = l => 'M' + l.map(at).join('L');
+  const whole = heard.spectra.whole, less = heard.spectra.without[i], what = record.defines[i].what;
+  const grid = AXIS.map(hz => `<path class="bk-grid" d="M${f1(x(hz))} 4V${base}"/><text x="${f1(x(hz))}" y="${H - 6}">${hz >= 1000 ? hz / 1000 + ' kHz' : hz + ' Hz'}</text>`).join('');
+  return `<svg class="bk-spectra" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(msg('synthbook-spectra-say', { what, note: record.play.keys[1] }))}">
+    ${grid}<path class="bk-whole" d="${line(whole)}L${W} ${base}L0 ${base}Z"/><path class="bk-less" d="${line(less)}"/><path class="bk-base" d="M0 ${base}H${W}"/></svg>
+    <p class="bk-key"><span class="is-whole">${esc(msg('synthbook-as-it-is'))}</span><span class="is-less">${esc(msg('synthbook-without', { what: lower(what) }))}</span></p>`;
+}
+const lower = s => s.charAt(0).toLowerCase() + s.slice(1);
+
+// ------------------------------------------------------------------------------------------------- a record
+const section = (name, inner, more = '') => `<section class="bk-part ${more}"><h2>${esc(msg('synthbook-part-' + name))}</h2>${inner}</section>`;
+const nameOfKey = k => ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][k % 12] + (Math.floor(k / 12) - 1);
+function relativesHtml(record, index) {
+  return '<ul class="bk-kin">' + record.relatives.map(({ to, why }) => {
+    const there = index.records.find(r => r.id === to || r.sounds.includes(to)), item = !there && itemOf(to);
+    const name = there ? there.title : item ? item.name : to;
+    const press = there ? `data-bk-open="${esc(there.id)}"` : `data-bk-hear="${esc(to)}"`;
+    return `<li><button type="button" ${press}><b>${esc(name)}</b><span>${esc(why)}</span><i>${esc(msg(there ? 'synthbook-kin-open' : 'synthbook-kin-hear'))}</i></button></li>`;
+  }).join('') + '</ul>';
+}
+function historyHtml({ text, sources, inferred }) {
+  const said = text.map(t => `<p>${esc(t.say)} <small class="bk-sure">${esc(msg('synthbook-sure-' + t.sure))} [${t.from.map(i => i + 1).join(', ')}]</small></p>`).join('');
+  const from = sources.map(s => `<li>${esc(s.by)}, <cite>${esc(s.title)}</cite>, ${s.year}${s.where ? '. ' + esc(s.where) : ''}.</li>`).join('');
+  return `${said}<h3>${esc(msg('synthbook-inferred'))}</h3><p>${esc(inferred)}</p><h3>${esc(msg('synthbook-sources'))}</h3><ol class="bk-sources">${from}</ol>`;
+}
+function numbersHtml(record, entry) {
+  const item = isPage(record) ? null : itemOf(record.sound), rows = [];
+  const op = page.whole;
+  if (op) {
+    const { k, w, d } = Shapes().of(op);
+    rows.push([msg('synthbook-number-range'), msg('synthbook-number-range-is', { low: nameOfKey(k[0]), high: nameOfKey(k[1]) })], [msg('synthbook-number-size'), Shapes().cm(Math.max(w, d))]);
+  }
+  if (item && item.cost) rows.push([msg('synthbook-number-price'), msg('synthbook-number-price-is', { percent: item.cost })]);
+  if (entry && entry.score != null) rows.push([msg('synthbook-number-score'), msg('synthbook-number-score-is', { decibels: entry.score })]);
+  return rows.length ? '<dl class="bk-numbers">' + rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('') + '</dl>' : '';
+}
+async function recordHtml() {
+  const { record, heard } = Desk(), index = await Desk().index(), at = index.records.findIndex(r => r.id === record.id), entry = index.records[at];
+  const drawn = isPage(record), patch = drawn ? null : await patchOf(record, {}), op = patch && shaped(patch);
+  page.whole = op || null;
+  const prev = index.records[at - 1], next = index.records[at + 1], family = Form().FAMILIES[Form().familyOf(record.id)];
+  const turn = (r, way) => (r ? `<button type="button" class="bk-turn is-${way}" data-bk-open="${esc(r.id)}"><small>${esc(msg('synthbook-' + way))}</small>${esc(r.title)}</button>` : '<span></span>');
+  const shown = Desk().held && Desk().held.kind === 'defines' ? Desk().held.i : 0;
+  return `<article class="bk-record">
+  <nav class="bk-top"><button type="button" data-bk-contents>${esc(msg('synthbook-contents'))}</button><span>${esc(family)}</span></nav>
+  <div class="bk-spread">
+    <div class="bk-left">
+      <header><h1 tabindex="-1">${esc(record.title)}</h1><p class="bk-sentence">${esc(record.sentence)}</p></header>
+      ${op ? '<div class="bk-figure" data-bk-figure></div>' : chainHtml(record, true)}
+      <div class="bk-bar" role="group" aria-label="${esc(msg('synthbook-bar'))}">
+        <button type="button" class="bk-play" data-bk-play aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is-go" d="M7 4l13 8-13 8z"/><path class="is-stop" d="M6 5h12v14H6z"/></svg><span></span></button>
+        ${record.defines.map((d, i) => `<button type="button" class="bk-hold" data-bk-pin="${i}" aria-pressed="false"><b>${i + 1}</b><span>${esc(d.what)}</span></button>`).join('')}
+        <p class="bk-now" data-bk-now aria-live="polite"></p>
+      </div>
+      ${drawn ? `<button type="button" class="bk-sketch" data-bk-drawing="${esc(record.sound.slice(5))}"><span aria-hidden="true">${page.host.sketch(record.sound.slice(5))}</span><b>${esc(msg('synthbook-to-drawing'))}</b></button>` : ''}
+    </div>
+    <div class="bk-right">
+      <p class="bk-question">${esc(record.question)}</p>
+      <ol class="bk-three">${record.defines.map((d, i) => `<li data-bk-thing="${i}"><h3>${esc(d.what)}</h3><p>${esc(d.listen)}</p><p class="bk-then">${esc(msg('synthbook-taken-away'))} ${esc(d.then)}</p></li>`).join('')}</ol>
+      ${heard ? section('spectra', `<div data-bk-spectra>${spectraHtml(shown)}</div><p class="bk-fine">${esc(msg('synthbook-spectra-fine', { note: record.play.keys[1] }))}</p>`) : ''}
+      ${record.care ? section('care', `<p><b>${esc(record.care.whose)}</b></p><p>${esc(record.care.say)}</p>`, 'is-care') : ''}
+      ${section('strange', '<ul class="bk-strange">' + record.strange.map((s, i) => `<li><button type="button" data-bk-strange="${i}" aria-pressed="false"><b>${esc(s.name)}</b><span>${esc(s.say)}</span></button></li>`).join('') + '</ul>')}
+      ${op ? section('made', chainHtml(record, false)) : ''}
+      ${section('played', `<p>${esc(record.play.how)}</p>${numbersHtml(record, entry)}`)}
+      ${section('kin', relativesHtml(record, index))}
+      ${section('history', historyHtml(record.history), 'is-history')}
+    </div>
+  </div>
+  <nav class="bk-foot">${turn(prev, 'before')}${turn(next, 'after')}</nav>
+</article>`;
+}
+
+// ------------------------------------------------------------------------------------------------- the contents
+async function contentsHtml() {
+  const index = await Desk().index(), { FAMILIES, familyOf } = Form();
+  const cards = l => l.map(r => `<li><button type="button" class="bk-card" data-bk-open="${esc(r.id)}"><span class="bk-thumb" data-bk-thumb="${esc(r.id)}" aria-hidden="true"></span><b>${esc(r.title)}</b><span>${esc(r.sentence)}</span></button></li>`).join('');
+  const parts = Object.entries(FAMILIES).map(([f, name]) => [name, index.records.filter(r => familyOf(r.id) === f)]).filter(([, l]) => l.length);
+  const missing = Object.entries(index.without), many = missing.reduce((n, [, l]) => n + l.length, 0);
+  return `<div class="bk-contents"><header><h1 tabindex="-1">${esc(msg('synthbook-title'))}</h1><p class="bk-sentence">${esc(msg('synthbook-intro'))}</p>
+    <button type="button" class="bk-notebook" data-bk-drawing="">${esc(msg('synthbook-notebook'))}</button></header>
+    ${parts.map(([name, l]) => `<section><h2>${esc(name)}</h2><ul>${cards(l)}</ul></section>`).join('')}
+    ${many ? `<details class="bk-missing"><summary>${esc(msg('synthbook-missing', { count: many }))}</summary>${missing.map(([shelf, l]) => `<h3>${esc(shelf)}</h3><p>${l.map(esc).join(', ')}</p>`).join('')}</details>` : ''}</div>`;
+}
+
+// ------------------------------------------------------------------------------------------------- what is held shows
+function marks() {
+  if (!page) return;
+  const { record, held, on, say } = Desk(), box = page.box, all = sel => box.querySelectorAll(sel);
+  if (!record) return;
+  const is = (kind, i) => !!held && held.kind === kind && held.i === +i;
+  all('[data-bk-pin]').forEach(b => b.setAttribute('aria-pressed', is('defines', b.dataset.bkPin)));
+  all('[data-bk-strange]').forEach(b => b.setAttribute('aria-pressed', is('strange', b.dataset.bkStrange)));
+  all('[data-bk-thing]').forEach(b => b.classList.toggle('is-gone', is('defines', b.dataset.bkThing)));
+  all('[data-bk-stem]').forEach(b => b.classList.toggle('is-gone', is('defines', b.dataset.bkStem)));
+  const play = box.querySelector('[data-bk-play]'), now = box.querySelector('[data-bk-now]');
+  play.setAttribute('aria-pressed', on);
+  play.querySelector('span').textContent = msg(on ? 'synthbook-stop' : 'synthbook-hear');
+  const thing = held && record[held.kind][held.i];
+  now.textContent = say || (!held ? msg('synthbook-hold-a-pin') : held.kind === 'defines' ? thing.then : thing.name + '. ' + thing.say);
+  now.classList.toggle('is-held', !!held || !!say);
+}
+function changed() {
+  if (!page) return;
+  const { record, held } = Desk(), id = record ? record.id : null;
+  if (id !== page.id) return void show();
+  if (!record) return;
+  marks();
+  const spectra = page.box.querySelector('[data-bk-spectra]');
+  if (spectra && held && held.kind === 'defines') spectra.innerHTML = spectraHtml(held.i);
+  if (page.whole) drawFigure();
+}
+async function show() {
+  const p = page, record = Desk().record;
+  p.id = record ? record.id : null;
+  p.whole = null;
+  const html = record ? await recordHtml() : await contentsHtml();
+  if (page !== p || (Desk().record ? Desk().record.id : null) !== p.id) return;
+  p.box.innerHTML = `<div class="bk${record ? ' is-record' : ''}">${html}</div>`;
+  if (p.moved) p.box.querySelector('h1').focus({ preventScroll: true });
+  if (record) {
+    marks();
+    await drawFigure();
+    return;
+  }
+  const { records } = await Desk().index();
+  p.seen = new root.IntersectionObserver(list => {
+    for (const e of list) {
+      if (!e.isIntersecting) continue;
+      p.seen.unobserve(e.target);
+      thumb(e.target, records.find(r => r.id === e.target.dataset.bkThumb)).catch(() => {});
+    }
+  }, { rootMargin: '300px' });
+  p.box.querySelectorAll('[data-bk-thumb]').forEach(b => p.seen.observe(b));
+}
+
+// ------------------------------------------------------------------------------------------------- under the hand
+const LATCH = 350; // (ms: a shorter press leaves the pin held until it is pressed again)
+const isHeld = i => { const h = Desk().held; return !!h && h.kind === 'defines' && h.i === i; };
+async function pull(i) {
+  await run('hold', { value: i + 1 });
+  if (!Desk().on) await run('hear');
+}
+const letGo = () => Desk().held && run('whole');
+function down(e) {
+  const pin = e.target.closest('[data-bk-pin]');
+  if (!pin || e.button) return;
+  const i = +pin.dataset.bkPin, was = isHeld(i), at = Date.now();
+  e.preventDefault();
+  pin.focus({ preventScroll: true });
+  if (!was) pull(i);
+  const up = () => {
+    root.removeEventListener('pointerup', up);
+    root.removeEventListener('pointercancel', up);
+    if (isHeld(i) && (was || Date.now() - at > LATCH)) letGo();
+  };
+  root.addEventListener('pointerup', up);
+  root.addEventListener('pointercancel', up);
+}
+async function press(e) {
+  const b = e.target.closest('button');
+  if (!b || !page) return;
+  const d = b.dataset;
+  if ('bkPin' in d) { if (e.detail === 0) isHeld(+d.bkPin) ? letGo() : pull(+d.bkPin); return; } // (by the keyboard: the hand's is above)
+  if ('bkPlay' in d) return void run(Desk().on ? 'hush' : 'hear');
+  if ('bkStrange' in d) {
+    if (b.getAttribute('aria-pressed') === 'true') letGo();
+    else run('strange', { value: +d.bkStrange + 1 });
+    return;
+  }
+  page.moved = true;
+  if ('bkOpen' in d) return void run('record', { value: d.bkOpen, stay: true });
+  if ('bkContents' in d) { Desk().close(); changed(); return; }
+  if ('bkDrawing' in d) { Desk().stop(); page.host.drawing(d.bkDrawing); return; }
+  if ('bkHear' in d) { Desk().stop(); root.S88C.exec('library.hear', { id: d.bkHear }); }
+}
+
+function mount(box, host) {
+  stop();
+  page = { box, host, id: undefined, whole: null, drawn: 0, seen: null, moved: false };
+  box.addEventListener('pointerdown', down);
+  box.addEventListener('click', press);
+  box.addEventListener('contextmenu', still);
+  Desk().listeners.add(changed);
+  let wide = 0;
+  page.size = new root.ResizeObserver(() => {
+    const f = box.querySelector('[data-bk-figure]'), w = f ? f.clientWidth : 0;
+    if (w && w !== wide && page.drawn) drawFigure();
+    wide = w;
+  });
+  page.size.observe(box);
+  return show();
+}
+const still = e => { if (e.target.closest('[data-bk-pin]')) e.preventDefault(); }; // (a long press is a hold, not a menu)
+function stop() {
+  if (!page) return;
+  const { box, size, seen } = page;
+  box.removeEventListener('pointerdown', down);
+  box.removeEventListener('click', press);
+  box.removeEventListener('contextmenu', still);
+  size.disconnect();
+  if (seen) seen.disconnect();
+  Desk().listeners.delete(changed);
+  Desk().end();
+  Desk().held = null;
+  page = null;
+}
+root.S88SynthbookPage = { mount, stop };
+})(typeof window !== 'undefined' ? window : globalThis);

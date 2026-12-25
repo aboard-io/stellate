@@ -1,0 +1,88 @@
+{
+  "id": "synth/analog/tb303",
+  "title": "TB-303",
+  "sentence": "A bass player in a box, whom nobody hired until he was taught to scream.",
+  "sound": "page:tb303",
+  "chain": {
+    "makes": "One oscillator, a saw or a square.",
+    "shapes": "One filter, one envelope that only falls, and an accent that pushes both.",
+    "stands": "One line of sixteen steps, dry."
+  },
+  "play": {
+    "keys": ["A1", "A2", "A3"],
+    "how": "Set sixteen steps and leave them. The playing is in the knobs."
+  },
+  "question": "The notes never change. So what is it that moves?",
+  "defines": [
+    {
+      "what": "A filter that whistles",
+      "listen": "A second voice rides on the bass and says yow. The filter feeds on itself and sings at its own edge.",
+      "on": "shapes",
+      "remove": { "res": 0 },
+      "then": "The whistle is gone. A bass line remains, polite and round.",
+      "measure": { "name": "band", "of": [600, 1500], "goes": "down" }
+    },
+    {
+      "what": "An envelope that digs",
+      "listen": "Every step has a bite in it. The filter is flung open and falls shut.",
+      "on": "shapes",
+      "remove": { "envMod": 0 },
+      "then": "The filter lies still. The notes come out as thuds, all alike.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "down" }
+    },
+    {
+      "what": "Notes that are cut short",
+      "listen": "The bite is over before the note is. That leaves a gap, and the gap is where the dancing is.",
+      "on": "shapes",
+      "remove": { "decay": 1 },
+      "then": "The filter takes its time to fall. The steps run together into one long smear.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "up" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Everything up",
+      "say": "Every knob to the right.",
+      "set": { "cutoff": 1, "res": 1, "envMod": 1 }
+    },
+    {
+      "name": "A square",
+      "say": "The other wave: hollow, like a clarinet in a pipe.",
+      "set": { "wave": 1 }
+    },
+    {
+      "name": "Very low",
+      "say": "An octave down, where it was meant to live.",
+      "set": { "tune": 0 }
+    }
+  ],
+  "relatives": [
+    { "to": "synth/analog/tr808", "why": "its partner" },
+    { "to": "synth/analog/model-d", "why": "what a bass was supposed to sound like" },
+    { "to": "model/wind/clarinet", "why": "the other thing that goes yow when it is bitten" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Tadao Kikumoto of Roland designed it for guitarists with no bass player. It went on sale about the end of 1981, was hard to program and sounded like no bass, and was dropped after some three years.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "In Chicago, Phuture bought one second hand and turned the knobs while it ran. Acid Tracks came out in 1987, and a kind of music took its name.",
+        "sure": "known",
+        "from": [0, 1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Mark Vail",
+        "title": "The Synthesizer",
+        "year": 2014,
+        "where": "Oxford University Press"
+      },
+      { "by": "Simon Reynolds", "title": "Energy Flash", "year": 1998, "where": "Picador" }
+    ],
+    "inferred": "The drawing and the chain of units behind it are ours, made from the plan of the machine. No circuit was measured."
+  }
+}

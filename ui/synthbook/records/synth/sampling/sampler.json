@@ -1,0 +1,140 @@
+{
+  "id": "synth/sampling/sampler",
+  "title": "Light pen sampler",
+  "sentence": "A wave drawn on a screen with a pen, and then played like a sound that had been recorded.",
+  "sound": "page:sampler",
+  "chain": {
+    "makes": "One cycle of a wave, as a hand drew it.",
+    "shapes": "It is played back by a slow clock and in few bits, so that it has a grain. Then a filter.",
+    "stands": "A table of steps plays it."
+  },
+  "play": { "keys": ["C3", "C4", "C5"], "how": "In short stabs. A page of steps says which, and when." },
+  "question": "Which part of this was drawn, and which part is the machine's mistake?",
+  "defines": [
+    {
+      "what": "A clock that is too slow",
+      "listen": "There is a rasp over the note that belongs to no key. The clock cannot keep up with the wave, and what it misses comes back in the wrong place.",
+      "on": "shapes",
+      "remove": { "clock": 1 },
+      "then": "The clock runs fast enough. The rasp is gone, and the wave is only what was drawn.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "down" }
+    },
+    {
+      "what": "A wave with bumps",
+      "listen": "The tone is vocal and a little rude. Every bump the pen made is a partial.",
+      "on": "makes",
+      "remove": {
+        "wave.1": 0.556,
+        "wave.2": 0.665,
+        "wave.3": 0.762,
+        "wave.4": 0.842,
+        "wave.5": 0.898,
+        "wave.6": 0.927,
+        "wave.7": 0.927,
+        "wave.8": 0.898,
+        "wave.9": 0.842,
+        "wave.10": 0.762,
+        "wave.11": 0.665,
+        "wave.12": 0.556,
+        "wave.13": 0.444,
+        "wave.14": 0.335,
+        "wave.15": 0.238,
+        "wave.16": 0.158,
+        "wave.17": 0.102,
+        "wave.18": 0.073,
+        "wave.19": 0.073,
+        "wave.20": 0.102,
+        "wave.21": 0.158,
+        "wave.22": 0.238,
+        "wave.23": 0.335,
+        "wave.24": 0.444
+      },
+      "then": "Someone with a steadier hand draws one smooth hill and one smooth dale. The voice goes out of it, and it hums.",
+      "measure": { "name": "band", "of": [600, 1500], "goes": "down" }
+    },
+    {
+      "what": "A filter left open",
+      "listen": "The grain comes through. Somebody has left the window open on purpose.",
+      "on": "shapes",
+      "remove": { "cutoff": 0 },
+      "then": "The window is shut. The stab is a thump next door.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Slower still",
+      "say": "The clock crawls, and the pitch is a rumour.",
+      "set": { "clock": 0 }
+    },
+    {
+      "name": "With no window at all",
+      "say": "All the grain there is.",
+      "set": { "cutoff": 1 }
+    },
+    {
+      "name": "Drawn as a square",
+      "say": "Two strokes of the pen.",
+      "set": {
+        "wave.1": 0.96,
+        "wave.2": 0.96,
+        "wave.3": 0.96,
+        "wave.4": 0.96,
+        "wave.5": 0.96,
+        "wave.6": 0.96,
+        "wave.7": 0.96,
+        "wave.8": 0.96,
+        "wave.9": 0.96,
+        "wave.10": 0.96,
+        "wave.11": 0.96,
+        "wave.12": 0.96,
+        "wave.13": 0.04,
+        "wave.14": 0.04,
+        "wave.15": 0.04,
+        "wave.16": 0.04,
+        "wave.17": 0.04,
+        "wave.18": 0.04,
+        "wave.19": 0.04,
+        "wave.20": 0.04,
+        "wave.21": 0.04,
+        "wave.22": 0.04,
+        "wave.23": 0.04,
+        "wave.24": 0.04
+      }
+    }
+  ],
+  "relatives": [
+    { "to": "synth/sampling/mellotron", "why": "a recording under each key, on tape" },
+    { "to": "synth/digital/ppg", "why": "waves in a table" },
+    { "to": "synth/digital/k5", "why": "drawing the partials, and not the wave" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Peter Vogel and Kim Ryrie of Sydney built the Fairlight CMI, sold from 1979. One could draw on its screen with a light pen. Recording a real sound into it was at first a way round, because making sounds from nothing was too slow.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "The Emulator of 1981 did only that part, for a third of the price or less. An orchestra's single stab from the Fairlight's own disks is on a great many records of the 1980s.",
+        "sure": "likely",
+        "from": [0]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Paul Harkins",
+        "title": "Digital Sampling: The Design and Use of Music Technologies",
+        "year": 2019,
+        "where": "Routledge"
+      },
+      {
+        "by": "Mark Vail",
+        "title": "The Synthesizer",
+        "year": 2014,
+        "where": "Oxford University Press"
+      }
+    ],
+    "inferred": "No recording was used. The wave is drawn, and the grain comes from a slow clock and few bits."
+  }
+}

@@ -394,5 +394,4 @@ say move("pick", 7, 0).at
 
 ## Related topics
 
-- [Music of the world](../theory.md)
 - [Studios and rooms](../studios.md)

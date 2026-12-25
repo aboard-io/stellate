@@ -862,6 +862,70 @@
     "synthbook.reset"
    ]
   },
+  "synthbook.record": {
+   "about": "Opens the Synth Book at the record of a sound: what it is made of, and the three things that define it.",
+   "args": {
+    "value": "The record: its title, its id, or a sound of the library that it speaks for.",
+    "stay": "Yes to open it without turning the page."
+   },
+   "changes": "nothing in the song",
+   "example": "synthbook.record value=\"clarinet\" stay=true",
+   "see": [
+    "synthbook.hear",
+    "synthbook.hold"
+   ]
+  },
+  "synthbook.hear": {
+   "about": "Plays the tune of the open record, round and round, beside the song.",
+   "needs": "an open record",
+   "why": "It is heard by a browser's engine, and the machine that makes this page has none.",
+   "see": [
+    "synthbook.hush",
+    "synthbook.hold"
+   ]
+  },
+  "synthbook.hush": {
+   "about": "Stops the tune of the open record.",
+   "needs": "the tune playing",
+   "why": "It is heard by a browser's engine, and the machine that makes this page has none.",
+   "see": [
+    "synthbook.hear"
+   ]
+  },
+  "synthbook.hold": {
+   "about": "Takes away one of the three things that define the open record. The tune goes on without it, at the same loudness.",
+   "args": {
+    "value": "Which of the three, 1 to 3."
+   },
+   "needs": "an open record",
+   "changes": "nothing in the song",
+   "example": "synthbook.record value=\"clarinet\" stay=true\nsynthbook.hold value=1",
+   "see": [
+    "synthbook.whole",
+    "synthbook.strange"
+   ]
+  },
+  "synthbook.strange": {
+   "about": "Puts the open record into one of its strange states, which no player would choose, and plays it.",
+   "args": {
+    "value": "Which state, counted from 1."
+   },
+   "needs": "an open record",
+   "why": "It is heard by a browser's engine, and the machine that makes this page has none.",
+   "see": [
+    "synthbook.whole",
+    "synthbook.hold"
+   ]
+  },
+  "synthbook.whole": {
+   "about": "Lets go of the pin or the strange state. The sound is whole again.",
+   "needs": "a pin or a strange state held",
+   "changes": "nothing in the song",
+   "example": "synthbook.record value=\"clarinet\" stay=true\nsynthbook.hold value=1\nsynthbook.whole",
+   "see": [
+    "synthbook.hold"
+   ]
+  },
   "synthbook.put": {
    "about": "Sets everything about the Synthbook at once.",
    "args": {

@@ -100,19 +100,21 @@ const tuneOf = (/** @type {any} */ p, /** @type {any} */ v) => {
   return { notes, len: Math.max(16, list(p.riff).length * beat) };
 };
 const tune = () => { const p = page(); return tuneOf(p, sheet(st(), p)); };
-const bpm = () => { const p = page(), w = places(p, sheet(st(), p)).get('song/bpm'); return Math.round(w || p.bpm || 120); };
+const bpmOf = (/** @type {any} */ p, /** @type {any} */ v) => Math.round(places(p, v).get('song/bpm') || p.bpm || 120), bpm = () => { const p = page(); return bpmOf(p, sheet(st(), p)); };
 /** what the page goes round while it is on: { notes, len, bpm }, or null; drone: the note it holds with its riff off */
 const round = () => { const p = page(); return st().riff && (p.notes || list(p.riff).length) ? { ...tune(), bpm: bpm() } : null; };
 const drone = () => page().drone || null;
-/** ops that put the page's sound, BUILT (rack-player.js), on track T of SONG set as the drawing is */
-const mount = (/** @type {any} */ song, /** @type {number} */ t, /** @type {any} */ built) => {
-  const O = root.S88Ops, M = root.S88, p = page(), at = places(p, sheet(st(), p)), was = pageAt(song, t), tr = song.tracks[t], kept = list(tr.inserts).filter((/** @type {any} */ x) => x && x.type !== 'OFF' && !(was && list(was.fx).includes(x.type)));
+/** ops that put the page's sound, BUILT (rack-player.js), on track T of SONG set as the drawing is. P and V: another page, with
+ * its controls so (a record of the Synth Book is played beside the song, whatever page is open: ui/synthbook/play.js)
+ * @param {any} song @param {number} t @param {any} built @param {any} [p] @param {any} [v] */
+const mount = (song, t, built, p = page(), v = sheet(st(), p)) => {
+  const O = root.S88Ops, M = root.S88, at = places(p, v), was = pageAt(song, t), tr = song.tracks[t], kept = list(tr.inserts).filter((/** @type {any} */ x) => x && x.type !== 'OFF' && !(was && list(was.fx).includes(x.type)));
   /** @type {any[]} */ let ops;
   if (p.kit) { const kit = root.S88L.loadPresets('kits').find((/** @type {any} */ k) => k.name === p.kit); if (!kit) throw new Error('The drum machine could not be read'); ops = [O.set(['tracks', t, 'mode'], 3), O.set(['tracks', t, 'kit'], Store.clone(kit.kit)), O.set(['tracks', t, 'patch'], M.patch({ name: nameOf(p) })), ...(tr.host ? [O.set(['tracks', t, 'host'], null)] : [])]; }
   else { ops = root.S88Racks.mountOps(song, t, built, { notes: false }); if (!ops.length) return []; ops.push(O.set(['tracks', t, 'mode'], p.mono ? 1 : 0)); } // (one voice where the instrument has one, whatever the track was)
   ops.push(O.set(['tracks', t, 'inserts'], list(p.fx).map((/** @type {string} */ type) => M.insert({ type })).concat(kept).slice(0, 3)));
   const next = O.applyAll(song, ops), more = outside(p, new Map([...at].filter(([k]) => k !== 'song/bpm')), next, t), empty = !song.tracks.some((/** @type {any} */ q) => list(q.patterns).some((/** @type {any} */ x) => list(x.notes).length));
-  return ops.concat(more, empty ? [O.set(['bpm'], bpm())] : []); // (a song with nothing in it takes the page's own tempo)
+  return ops.concat(more, empty ? [O.set(['bpm'], bpmOf(p, v))] : []); // (a song with nothing in it takes the page's own tempo)
 };
 /** a note as a pattern keeps it */
 const full = (/** @type {any} */ n) => ({ p: 100, c: 0, r: 1, o: 0, g: 0, a: 0, ...n });
@@ -135,5 +137,5 @@ const solo = (song = root.S88 && root.S88.song) => {
   Object.assign(s, { bpm: r.bpm, micro: song.micro, tables: song.tables, fx: song.fx, master: song.master }); s.tracks[0] = Object.assign(tr, { mute: 0, solo: 0, cur: 0, group: s.tracks[0].group, patterns: [{ ...s.tracks[0].patterns[0], len: r.len, notes: r.notes.map(full) }] }); return s;
 };
 Store.define({ id: 'synthbook', title: 'SYNTHBOOK', fresh: () => read(null), read, setting, keys: (/** @type {any} */ s) => ['riff', ...controls(s.page).keys()], acts, follow, rest: (/** @type {any} */ was, /** @type {any} */ is) => (was.page === is.page ? [] : [['open', { value: is.page }]]) });
-root.S88SynthbookLab = { PAGES, rack, kit: () => !!page().kit, dial: (/** @type {any} */ g) => { const p = page(); return dial(g, places(p, sheet(st(), p))); }, track, pageAt, round, drone, tune, solo, mount, follow, controls, wiresOf, places };
+root.S88SynthbookLab = { PAGES, rack, kit: () => !!page().kit, dial: (/** @type {any} */ g) => { const p = page(); return dial(g, places(p, sheet(st(), p))); }, track, pageAt, round, drone, tune, tuneOf, bpmOf, sheetOf: (/** @type {any} */ p) => read({ page: p.id }).sheets[p.id], set: dial, solo, mount, follow, controls, wiresOf, places };
 })(typeof window !== 'undefined' ? window : globalThis);

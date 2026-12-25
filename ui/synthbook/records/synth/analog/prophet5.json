@@ -1,0 +1,87 @@
+{
+  "id": "synth/analog/prophet5",
+  "title": "Prophet-5",
+  "sentence": "Five voices, and the first knobs that remembered where they had been.",
+  "sound": "page:prophet5",
+  "chain": {
+    "makes": "Two oscillators to a voice, and five voices.",
+    "shapes": "A filter with an envelope. The second oscillator and the envelope can also push the first, or the filter.",
+    "stands": "Five voices a little apart."
+  },
+  "play": {
+    "keys": ["C3", "G3", "C4"],
+    "how": "In chords of four, with the fifth voice free to catch the note that is dying."
+  },
+  "question": "Five notes from one machine: how alike are they?",
+  "defines": [
+    {
+      "what": "A filter that opens",
+      "listen": "Each chord begins bright and settles into brown. An envelope lifts the filter for every voice by itself.",
+      "on": "shapes",
+      "remove": { "quintet.i_env_amount/v": 0, "fEnv": 0 },
+      "then": "Nobody lifts it. The chord stays under the lid.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "down" }
+    },
+    {
+      "what": "A second push",
+      "listen": "The start has more bite than one envelope would give. A second path, called poly-mod, sends the same envelope and a little of an oscillator into the filter.",
+      "on": "makes",
+      "remove": { "pmFlt": 0 },
+      "then": "That path is closed. The chord still opens, but politely.",
+      "measure": { "name": "strike", "of": [3500, 9000], "goes": "down" }
+    },
+    {
+      "what": "A lid held halfway",
+      "listen": "The top is rounded, but there is still brass in it. The filter rests in the middle, and closes harder than most.",
+      "on": "shapes",
+      "remove": { "cutoff": 0.2, "res": 0 },
+      "then": "The lid comes down. The brass is in the next room.",
+      "measure": { "name": "bright", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "All on one",
+      "say": "Every voice plays the same key.",
+      "set": { "unison": 1 }
+    },
+    {
+      "name": "Twisted",
+      "say": "The second oscillator and the envelope bend the pitch of the first.",
+      "set": { "pmFreq": 1 }
+    },
+    {
+      "name": "A clang",
+      "say": "The two oscillators stand far apart.",
+      "set": { "freqB": 0.9, "oscB": 1 }
+    }
+  ],
+  "relatives": [
+    { "to": "synth/analog/model-d", "why": "one voice of the kind, ten years older" },
+    { "to": "synth/analog/matrix12", "why": "twelve voices, and wires for everything" },
+    { "to": "synth/digital/prophetvs", "why": "the same maker, after the chips had changed" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Dave Smith and John Bowen of Sequential Circuits in California built it round a microprocessor, and showed it in 1978. The chip looked after the keys and kept the settings of the knobs.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "Before it, players photographed their panels, or drew them on paper.",
+        "sure": "told",
+        "from": [0]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Mark Vail",
+        "title": "The Synthesizer",
+        "year": 2014,
+        "where": "Oxford University Press"
+      }
+    ],
+    "inferred": "The drawing and the chain of units behind it are ours, made from the plan of the machine. No circuit was measured."
+  }
+}

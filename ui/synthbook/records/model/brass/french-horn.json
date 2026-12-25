@@ -1,0 +1,105 @@
+{
+  "id": "model/brass/french-horn",
+  "title": "French horn",
+  "sentence": "Twelve feet of narrow tube in a coil, facing away from you, with a hand in the bell.",
+  "sound": "patches:french-horn-model",
+  "also": ["models:french-horn"],
+  "chain": {
+    "makes": "Lips buzz in a deep, funnel shaped mouthpiece.",
+    "shapes": "3.7 m of narrow tube opens into a very wide bell. The player's hand rests inside it.",
+    "stands": "The bell points backward, so what you hear has come round by the wall."
+  },
+  "play": {
+    "keys": ["F2", "C4", "F4"],
+    "riff": "F3- C4- A3, C4, F4- _ E4, D4 C4- A3 F3-",
+    "bpm": 80,
+    "how": "Broad and joined. It is at home in the middle of the orchestra, between the brass and the winds."
+  },
+  "question": "Why does it sound far away even when it is close?",
+  "defines": [
+    {
+      "what": "A very long tube",
+      "listen": "The sound is dark and wide. The same note on a horn is a higher step of a longer tube than on a trumpet.",
+      "on": "shapes",
+      "at": [0.45, 0.4],
+      "remove": { "model": "trumpet" },
+      "then": "The tube shrinks to a trumpet's and turns to face you. The dark bottom drops out from under the note.",
+      "measure": { "name": "ground", "goes": "down" }
+    },
+    {
+      "what": "A wave that steepens",
+      "listen": "Played strongly, an edge of metal comes up through the velvet.",
+      "on": "shapes",
+      "at": [0.62, 0.78],
+      "remove": { "brass": 0 },
+      "then": "The edge never comes. However hard it is blown, it stays round.",
+      "measure": { "name": "partial", "of": 10, "goes": "down" }
+    },
+    {
+      "what": "A hand that leaves room",
+      "listen": "The hand lies in the bell and does not fill it. The sound comes out round its fingers, dark and whole.",
+      "on": "stands",
+      "at": [0.8, 0.72],
+      "remove": { "hand": 100 },
+      "then": "The hand closes the bell right up. What gets out is thin and nasal, as if from a comb. Players do this too, and write a cross over the note.",
+      "measure": { "name": "band", "of": [1500, 3500], "goes": "up" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Lips too slack",
+      "say": "The lips fall under the notes the tube has.",
+      "set": { "lip": 0 }
+    },
+    {
+      "name": "Half a valve",
+      "say": "The air is sent two ways at once.",
+      "set": { "valve": 127 }
+    },
+    {
+      "name": "Lips too tight",
+      "say": "The lips jump over the notes the tube has.",
+      "set": { "lip": 127 }
+    }
+  ],
+  "relatives": [
+    { "to": "model/brass/trumpet", "why": "what the first pin turns it into" },
+    { "to": "patches:trombone-model", "why": "the same wave, on a tube that slides" },
+    { "to": "patches:tuba-model", "why": "the wide cone at the bottom of the brass" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "The coiled horn came indoors from the hunt around 1700. It had one key at a time, and a player carried lengths of tube, called crooks, to change it.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "Anton Hampel, a horn player in Dresden, is said to have found about 1750 that a hand moved in the bell gives the notes that the tube leaves out. Mozart wrote his concertos for that technique.",
+        "sure": "told",
+        "from": [0, 1]
+      },
+      {
+        "say": "With valves the hand was no longer needed for the notes. Players kept it there for the sound.",
+        "sure": "known",
+        "from": [0]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Anthony Baines",
+        "title": "Brass Instruments: Their History and Development",
+        "year": 1976,
+        "where": "Faber and Faber"
+      },
+      { "by": "R. Morley-Pegge", "title": "The French Horn", "year": 1960, "where": "Ernest Benn" },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "Length and bell are a real horn's. Taking the hand quite away changes this model very little, and a real horn a good deal more: the model is too kind there."
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "id": "model/bowed/cello",
+  "title": "Cello",
+  "sentence": "The bow again, on longer strings and a box deep enough to speak in a man's voice.",
+  "sound": "patches:cello-model",
+  "also": ["models:cello", "models:cello-fitted"],
+  "chain": {
+    "makes": "Rosined hair catches a thick string and lets it slip, with more weight than a violin takes.",
+    "shapes": "A deep body on a spike. It rings strongly at about the pitch of its second string.",
+    "stands": "Heard from in front, at the height of the bridge."
+  },
+  "play": {
+    "keys": ["C2", "G2", "D3"],
+    "riff": "G2, D3, B3 A3, B3, D3 G2, D3, C4 B3, C4, D3",
+    "bpm": 66,
+    "how": "Let the low string ring under the others. It likes a slow bow."
+  },
+  "question": "How much of the low note comes from the string, and how much from the box?",
+  "defines": [
+    {
+      "what": "A large, deep box",
+      "listen": "The note stands on its own floor. A cello can really sound its low strings, where a violin only hints at them.",
+      "on": "shapes",
+      "at": [0.75, 0.5],
+      "remove": { "model": "violin" },
+      "then": "The box shrinks to a violin's. The floor is gone from under every note.",
+      "measure": { "name": "band", "of": [60, 200], "goes": "down" }
+    },
+    {
+      "what": "Wood, and a hand to play it",
+      "listen": "The note is rough and alive. The wood answers each one differently, and the bow is held by an arm.",
+      "on": "shapes",
+      "at": [0.62, 0.35],
+      "remove": { "model": "bowed" },
+      "then": "Only the bare idea is left: one string and one perfect bow. It is correct, and as dull as a diagram.",
+      "measure": { "name": "strike", "of": [60, 200], "goes": "down" }
+    },
+    {
+      "what": "Weight, close to the bridge",
+      "listen": "The bow leans in where the string is stiffest. Each note begins with a bite, and has a grain all through.",
+      "on": "makes",
+      "at": [0.35, 0.5],
+      "remove": { "place": 127, "bow": 60 },
+      "then": "The bow goes light and drifts over the fingerboard. The bite is gone, and the note only leans in.",
+      "measure": { "name": "strike", "of": [600, 1500], "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "A choked string",
+      "say": "The other hand lies on the string and damps it.",
+      "set": { "damp": 100 }
+    },
+    {
+      "name": "Every string open",
+      "say": "The left hand is lifted, and the strings nobody plays ring on in a cloud.",
+      "set": { "open": 100 }
+    },
+    {
+      "name": "A crawling bow",
+      "say": "The bow moves too slowly to carry the string.",
+      "set": { "speed": 0 }
+    }
+  ],
+  "relatives": [
+    { "to": "model/bowed/violin", "why": "what the first pin turns it into" },
+    { "to": "patches:cello-sampled", "why": "a recorded one, to hear beside this" },
+    { "to": "patches:bird-on-a-cello", "why": "an odd child: a bird blows the same string" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Large violins were made by the Amati family in the 1500s, bigger than today's. Around 1707 Antonio Stradivari settled on a smaller pattern, and most cellos since have followed it.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "For a long time it played the bass line and little else. Bach's six suites for it alone, from about 1720, lay nearly unknown until Pablo Casals played them in public in the 1900s.",
+        "sure": "known",
+        "from": [1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Robin Stowell, editor",
+        "title": "The Cambridge Companion to the Cello",
+        "year": 1999,
+        "where": "Cambridge University Press"
+      },
+      {
+        "by": "Eric Siblin",
+        "title": "The Cello Suites",
+        "year": 2009,
+        "where": "House of Anansi"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "The body's low notes were fitted to recordings in nine broad bands. A real cello is rougher than that, and brighter when it is played hard."
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "id": "synth/digital/prophetvs",
+  "title": "Prophet VS",
+  "sentence": "Four waves at the corners of a square, and a stick to lean toward any of them.",
+  "sound": "page:prophetvs",
+  "chain": {
+    "makes": "Four digital waves at once. Where the stick stands is how much there is of each.",
+    "shapes": "An analog filter.",
+    "stands": "Dry, in the middle."
+  },
+  "play": {
+    "keys": ["D3", "D4", "D5"],
+    "how": "Hold the chord and move the stick. The hand that does not play is the one that is heard."
+  },
+  "question": "From the middle of the square, can you hear all four corners?",
+  "defines": [
+    {
+      "what": "Two sides in balance",
+      "listen": "The body is in the sound, and so is the light. The stick stands halfway between left and right.",
+      "on": "makes",
+      "remove": { "vec.x": 1 },
+      "then": "The stick goes hard over to the right. The ground of the note is left behind on the other side.",
+      "measure": { "name": "ground", "goes": "down" }
+    },
+    {
+      "what": "Top and bottom in balance",
+      "listen": "The top corner has the brightest wave, and a part of it is in everything.",
+      "on": "makes",
+      "remove": { "vec.y": 0 },
+      "then": "The stick goes to the bottom. The light stays up there.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "down" }
+    },
+    {
+      "what": "A filter that leans in",
+      "listen": "A ridge of sound stands where the filter closes. It ties four strangers together.",
+      "on": "shapes",
+      "remove": { "res": 0 },
+      "then": "The ridge goes. The waves lie side by side again.",
+      "measure": { "name": "bright", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Hard left",
+      "say": "One corner only.",
+      "set": { "vec.x": 0 }
+    },
+    {
+      "name": "Raw",
+      "say": "The filter is lifted off all four.",
+      "set": { "cutoff": 1 }
+    },
+    {
+      "name": "Singing",
+      "say": "The filter whistles by itself.",
+      "set": { "res": 1 }
+    }
+  ],
+  "relatives": [
+    { "to": "synth/digital/ppg", "why": "waves in a row and not a square" },
+    { "to": "synth/analog/prophet5", "why": "its older brother" },
+    { "to": "synth/modular/vcs3", "why": "the other one with a stick" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Sequential Circuits brought it out in 1986. It was almost the last thing the company made. Yamaha bought what was left soon after.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "The idea lived on. Some of the same people built the Wavestation for Korg, which came out in 1990.",
+        "sure": "known",
+        "from": [0]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Mark Vail",
+        "title": "The Synthesizer",
+        "year": 2014,
+        "where": "Oxford University Press"
+      }
+    ],
+    "inferred": "The four waves are our own. None was copied from a machine."
+  }
+}

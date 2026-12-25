@@ -1,0 +1,99 @@
+{
+  "id": "model/free-reed/harmonica",
+  "title": "Harmonica",
+  "sentence": "Brass tongues in a tin box, with a mouth for a bellows.",
+  "sound": "patches:harmonica-model",
+  "also": ["models:harmonica"],
+  "chain": {
+    "makes": "A brass tongue swings in a slot, driven by breath, in or out.",
+    "shapes": "The mouth and the hands. They are the only body it has.",
+    "stands": "Heard close, as a microphone cupped in the hands would."
+  },
+  "play": {
+    "keys": ["C4", "G4", "C6"],
+    "riff": "G4- A#4, G4, F4 G4- _ C4, D#4, F4 G4, F4, D#4 C4-",
+    "bpm": 84,
+    "how": "Long notes, bent into. Leave holes: the player needs the breath."
+  },
+  "question": "Which part of this sound is the reed, and which part is the player?",
+  "defines": [
+    {
+      "what": "Breath, close to the ear",
+      "listen": "Air rushes round the tongue with every note, near enough to feel.",
+      "on": "makes",
+      "at": [0.5, 0.95],
+      "remove": { "model": "accordion" },
+      "then": "A bellows takes over from the mouth and two steel tongues from the one of brass. The air goes quiet.",
+      "measure": { "name": "hiss", "goes": "down" }
+    },
+    {
+      "what": "A tongue set just so",
+      "listen": "The tone is strong all the way up, because the tongue rests at the height over its slot where it swings furthest.",
+      "on": "makes",
+      "at": [0.4, 0.4],
+      "remove": { "gap": 30 },
+      "then": "The tongue rests too low and hardly swings. The partials fall away and mostly wind is left.",
+      "measure": { "name": "partial", "of": 4, "goes": "down" }
+    },
+    {
+      "what": "A mouth that pushes",
+      "listen": "The sound is bright and a little rude, since the breath drives the tongue as far as it will go.",
+      "on": "makes",
+      "at": [0.6, 0.4],
+      "remove": { "pressure": 40 },
+      "then": "A shy breath. The note turns soft and round, like a toy.",
+      "measure": { "name": "bright", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Tongue pushed shut",
+      "say": "The gap is closed, and the reed only whispers.",
+      "set": { "gap": 0 }
+    },
+    {
+      "name": "Mouth shaped wrong",
+      "say": "The mouth chokes the reed, and mostly air comes out.",
+      "set": { "bank": 0 }
+    }
+  ],
+  "relatives": [
+    { "to": "model/free-reed/accordion", "why": "what the first pin turns it into" },
+    { "to": "patches:melodica-model", "why": "free reeds and breath, with keys" },
+    { "to": "patches:harmonium-model", "why": "free reeds with pedals to blow them" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Small mouth organs with free reeds were being made in Vienna and in Germany in the 1820s. Friedrich Buschmann is often named as the inventor, on thin evidence.",
+        "sure": "told",
+        "from": [0]
+      },
+      {
+        "say": "Matthias Hohner began making them in Trossingen in 1857 and shipped them to America by the million. They were cheap, loud and fitted a pocket.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "Black musicians of the American South found that a harmonica played in the wrong key bends into the blues. In Chicago after 1950 Little Walter cupped it to a microphone and made it an electric instrument.",
+        "sure": "known",
+        "from": [0]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Kim Field",
+        "title": "Harmonicas, Harps, and Heavy Breathers",
+        "year": 1993,
+        "where": "Simon and Schuster"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "The mouth was not measured. Its shape was fitted with the reed, and the setting called BANK stands for it here."
+  }
+}

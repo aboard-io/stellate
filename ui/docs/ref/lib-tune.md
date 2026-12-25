@@ -468,5 +468,4 @@ true
 
 ## Related topics
 
-- [Music of the world](../theory.md)
 - [Studios and rooms](../studios.md)

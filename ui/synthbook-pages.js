@@ -12,7 +12,7 @@ const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const CHAPTERS = [
   { id: 'prehistory', num: 'I',   get title() { return msg('synthbook-chapter-prehistory'); }, years: '1920–1963' },
   { id: 'modular',    num: 'II',  get title() { return msg('synthbook-chapter-modular'); },    years: '1964–1971' },
-  { id: 'analog',     num: 'III', get title() { return msg('synthbook-chapter-analog'); },     years: '1970–1982' },
+  { id: 'analog',     num: 'III', get title() { return msg('synthbook-chapter-analog'); },     years: '1970–1985' },
   { id: 'digital',    num: 'IV',  get title() { return msg('synthbook-chapter-digital'); },    years: '1981–1988' },
   { id: 'sampling',   num: 'V',   get title() { return msg('synthbook-chapter-sampling'); },   years: '1963–1990' },
 ];
@@ -478,7 +478,7 @@ const PAGES = [
     },
   },
   {
-    id: 'matrix12', num: 14, chapter: 'analog', title: 'MATRIX-12 ORRERY', year: '1982',
+    id: 'matrix12', num: 14, chapter: 'analog', title: 'MATRIX-12 ORRERY', year: '1985',
     subtitle: '12 voices, 15-mode filter & 20-slot modulation web',
     rackPath: 'spl/racks/orrery.spl', accent: '#7b2cbf',
     get about() { return msg('synthbook-matrix12-about'); },

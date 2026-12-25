@@ -1,0 +1,95 @@
+{
+  "id": "voice/soprano",
+  "title": "Soprano",
+  "sentence": "Two small folds of skin, a throat, and a mouth that never stops moving.",
+  "sound": "patches:soprano-sung",
+  "chain": {
+    "makes": "Two folds in the throat close and open, up to a thousand times a second.",
+    "shapes": "The throat and mouth ring at a few places of their own, and the singer moves those to where the notes are.",
+    "stands": "Heard from in front, in a small room."
+  },
+  "play": {
+    "keys": ["C4", "A4", "E5"],
+    "riff": "A4- B4 C5 D5- C5 B4 A4- G4 E4 A4=",
+    "bpm": 72,
+    "how": "One line, joined, and with time to breathe. Words can be typed into it."
+  },
+  "question": "When the note goes up, does the vowel stay the same?",
+  "defines": [
+    {
+      "what": "A voice that sways",
+      "listen": "The pitch goes gently up and down, five or six times a second. A singer does not decide on it. It comes when the throat is free.",
+      "on": "makes",
+      "remove": { "patch.speech.vib": 0 },
+      "then": "The pitch is held as if in a clamp. It is a voice still, but no one is singing.",
+      "measure": { "name": "sway", "goes": "down" }
+    },
+    {
+      "what": "An open mouth",
+      "listen": "The vowel is wide, and light comes out of the top of the sound.",
+      "on": "shapes",
+      "remove": { "vowel": 100 },
+      "then": "The mouth rounds towards an oo. The top closes and the voice turns inward.",
+      "measure": { "name": "bright", "goes": "down" }
+    },
+    {
+      "what": "A small throat",
+      "listen": "The voice is a woman's because the tube over the folds is short, and rings high.",
+      "on": "shapes",
+      "remove": { "patch.speech.size": 60 },
+      "then": "The same notes are sung through a much longer throat. They darken, and whoever is singing has changed.",
+      "measure": { "name": "bright", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Whistled",
+      "say": "The folds stop meeting, and the breath whistles between them.",
+      "set": { "whistle": 100 }
+    },
+    {
+      "name": "Creaking",
+      "say": "The folds rattle, one slow clap at a time.",
+      "set": { "creak": 100 }
+    },
+    {
+      "name": "Growled",
+      "say": "More of the throat joins in than was asked.",
+      "set": { "growl": 100 }
+    }
+  ],
+  "relatives": [
+    { "to": "voice/low-chant", "why": "the other end of the human voice" },
+    { "to": "patches:aah-soprano-synth", "why": "a vowel made from bursts of sine" },
+    { "to": "model/bowed/violin", "why": "the instrument that was told to sing" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "In 1779 the Academy in St Petersburg offered a prize for a machine that would say the vowels, and Christian Gottlieb Kratzenstein won it with five pipes. He had found that a vowel is a shape.",
+        "sure": "known",
+        "from": [1]
+      },
+      {
+        "say": "Johan Sundberg showed in the 1970s that sopranos open the mouth wider as they climb, to keep the throat ringing at the pitch. It makes them loud without effort, and it is why high words are hard to follow.",
+        "sure": "known",
+        "from": [0]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Johan Sundberg",
+        "title": "The Science of the Singing Voice",
+        "year": 1987,
+        "where": "Northern Illinois University Press"
+      },
+      {
+        "by": "John J. Ohala",
+        "title": "Christian Gottlieb Kratzenstein: Pioneer in Speech Synthesis",
+        "year": 2011,
+        "where": "Proceedings of the 17th International Congress of Phonetic Sciences"
+      }
+    ],
+    "inferred": "The throat is a model that was shaped by ear and by published figures. It is nobody's voice in particular, and it was not copied from any singer."
+  }
+}

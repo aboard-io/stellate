@@ -1,0 +1,84 @@
+{
+  "id": "synth/digital/ppg",
+  "title": "PPG Wave",
+  "sentence": "A stack of small drawn waves, read through from front to back, and an old filter to calm them.",
+  "sound": "page:ppg",
+  "chain": {
+    "makes": "A table of single waves, held in eight bits. A pointer says which one is heard, and the pointer moves.",
+    "shapes": "An analog filter with an envelope.",
+    "stands": "Dry, in the middle."
+  },
+  "play": { "keys": ["G2", "G3", "G4"], "how": "One held note, long enough for the pointer to travel." },
+  "question": "Is this one sound that changes, or many that take turns?",
+  "defines": [
+    {
+      "what": "A pointer that wanders",
+      "listen": "The tone keeps turning into the next one. A slow wave moves the pointer back and forth through the stack.",
+      "on": "makes",
+      "remove": { "scan": 0 },
+      "then": "The pointer stands still. The note sounds for as long as you like, and nothing happens in it.",
+      "measure": { "name": "change", "goes": "up" }
+    },
+    {
+      "what": "A pointer that is thrown",
+      "listen": "Each note starts far back in the stack and slides forward, with a glassy start.",
+      "on": "makes",
+      "remove": { "fold": 0 },
+      "then": "Nobody throws it. The note begins where it will stay, and the glass is gone from the front.",
+      "measure": { "name": "strike", "of": [3500, 9000], "goes": "down" }
+    },
+    {
+      "what": "An old filter on a new wave",
+      "listen": "The hard edges are rounded off. The waves are digital, and the filter is not.",
+      "on": "shapes",
+      "remove": { "cutoff": 1 },
+      "then": "The filter is lifted away. The steps in the waves stick out, sharp and cold.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "up" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Front of the stack",
+      "say": "Only the first wave, nearly a sine.",
+      "set": { "index": 0, "scan": 0, "fold": 0 }
+    },
+    {
+      "name": "Back of the stack",
+      "say": "Only the last ones, all edges.",
+      "set": { "index": 1 }
+    },
+    {
+      "name": "Singing",
+      "say": "The filter whistles over the top.",
+      "set": { "res": 1 }
+    }
+  ],
+  "relatives": [
+    { "to": "synth/digital/prophetvs", "why": "four waves and a stick to mix them" },
+    { "to": "synth/digital/k5", "why": "a wave drawn partial by partial" },
+    { "to": "synth/sampling/sampler", "why": "a wave drawn with a pen" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Wolfgang Palm of Hamburg worked out how to keep waves in a table and step through them in the late 1970s. The Wave 2 of 1981 joined that to analog filters.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "His tables went on in the instruments of Waldorf, and the word wavetable is on half the synthesizers sold today.",
+        "sure": "likely",
+        "from": [0]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Mark Vail",
+        "title": "The Synthesizer",
+        "year": 2014,
+        "where": "Oxford University Press"
+      }
+    ],
+    "inferred": "The waves in this stack are our own. None was copied from a machine."
+  }
+}

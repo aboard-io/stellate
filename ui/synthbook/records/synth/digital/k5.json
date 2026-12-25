@@ -1,0 +1,97 @@
+{
+  "id": "synth/digital/k5",
+  "title": "K5",
+  "sentence": "A sound written as a list: how much of the first partial, how much of the second, and so on.",
+  "sound": "page:k5",
+  "chain": {
+    "makes": "Sixteen sines, each a whole number of times the note. A bar for each says how loud.",
+    "shapes": "A tilt over all sixteen, and one envelope.",
+    "stands": "Dry, in the middle."
+  },
+  "play": {
+    "keys": ["C3", "C4", "C5"],
+    "how": "Slowly, while you draw. Take one bar down and put it back."
+  },
+  "question": "You can hear one note. Can you hear any of the sixteen?",
+  "defines": [
+    {
+      "what": "A slope from low to high",
+      "listen": "The low partials are strong and each one above is a little weaker, as in nearly everything that is struck or blown.",
+      "on": "shapes",
+      "remove": { "tilt": 0 },
+      "then": "The slope is made far steeper. The high ones vanish, and the note is almost a whistle.",
+      "measure": { "name": "band", "of": [600, 1500], "goes": "down" }
+    },
+    {
+      "what": "The first partial",
+      "listen": "There is a bottom to the note. The first bar is the note itself.",
+      "on": "makes",
+      "remove": { "harm.1": 0 },
+      "then": "The first bar is taken away. You still hear the same pitch, though nothing sounds there now.",
+      "measure": { "name": "ground", "goes": "down" }
+    },
+    {
+      "what": "The even ones",
+      "listen": "The tone is round and closed. Every second partial fills the gap between two others.",
+      "on": "makes",
+      "remove": {
+        "harm.2": 0,
+        "harm.4": 0,
+        "harm.6": 0,
+        "harm.8": 0,
+        "harm.10": 0,
+        "harm.12": 0,
+        "harm.14": 0,
+        "harm.16": 0
+      },
+      "then": "Every second bar goes down. The tone is hollow, and there is a clarinet in the room.",
+      "measure": { "name": "evens", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Upside down",
+      "say": "The top is as strong as the bottom.",
+      "set": { "tilt": 1 }
+    },
+    {
+      "name": "Three bars",
+      "say": "The fifth, sixth and seventh, and nothing else to speak of.",
+      "set": { "harm.1": 0, "harm.2": 0, "harm.3": 0, "harm.4": 0 }
+    },
+    {
+      "name": "A slow start",
+      "say": "The sixteen creep in.",
+      "set": { "envelope.a/v": 400 }
+    }
+  ],
+  "relatives": [
+    { "to": "synth/prehistory/tonewheel", "why": "nine bars, and steel wheels" },
+    { "to": "model/wind/clarinet", "why": "a tube that leaves the even ones out" },
+    { "to": "synth/digital/dx7", "why": "many partials from few sines" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Any steady tone is a sum of sines. Joseph Fourier showed that in the 1820s, for heat, and Helmholtz showed it for the ear in the 1860s.",
+        "sure": "known",
+        "from": [1]
+      },
+      {
+        "say": "Kawai's K5 of 1987 let a player set up to 126 of them for a note. Reviewers admired it and warned of the hours. The drawing has sixteen, which is what a hand can manage.",
+        "sure": "known",
+        "from": [0]
+      }
+    ],
+    "sources": [
+      { "by": "Sound On Sound", "title": "Kawai K5", "year": 1987, "where": "December" },
+      {
+        "by": "Hermann von Helmholtz",
+        "title": "Die Lehre von den Tonempfindungen",
+        "year": 1863,
+        "where": "Vieweg"
+      }
+    ],
+    "inferred": "The drawing and the chain of units behind it are ours, made from the plan of the machine. No circuit was measured."
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "id": "model/bowed/violin",
+  "title": "Violin",
+  "sentence": "A bow that catches and lets go of a string, over a small, light wooden box.",
+  "sound": "patches:violin-model",
+  "also": ["models:violin", "models:violin-fitted"],
+  "chain": {
+    "makes": "Rosined hair drags the string aside until it slips back, some hundreds of times a second.",
+    "shapes": "A box of spruce and maple. It has its own loud and quiet notes, and lays them over every note played.",
+    "stands": "Heard from in front, a little above."
+  },
+  "play": {
+    "keys": ["G3", "A4", "E5"],
+    "riff": "A4- C5, B4, A4 E5- D5, C5, B4 G4 A4-",
+    "bpm": 76,
+    "how": "Joined, with the weight of the arm. No two notes need to be alike."
+  },
+  "question": "Can you hear the wood as well as the string?",
+  "defines": [
+    {
+      "what": "A small box",
+      "listen": "There is hardly anything under the low notes. The box is too small to push that much air, and the ear fills in the rest.",
+      "on": "shapes",
+      "at": [0.72, 0.5],
+      "remove": { "model": "cello" },
+      "then": "The same bow on a cello's strings and body. The floor of the sound drops, and it stops being a violin.",
+      "measure": { "name": "band", "of": [60, 200], "goes": "up" }
+    },
+    {
+      "what": "Wood that answers unevenly",
+      "listen": "The tone is lit from inside. The plates of the body ring in dozens of places, and each partial finds a different one.",
+      "on": "shapes",
+      "at": [0.6, 0.35],
+      "remove": { "body": 20 },
+      "then": "Most of the wood is taken away. The string is still bowed, but the light in the top of the sound goes out.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "down" }
+    },
+    {
+      "what": "A hand that is alive",
+      "listen": "The notes breathe. The bow's grip, the finger and the pitch are never quite still.",
+      "on": "makes",
+      "at": [0.55, 0.52],
+      "remove": { "patch.player": 0 },
+      "then": "A machine draws the bow. Each note is perfect, and nobody is there.",
+      "measure": { "name": "hiss", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Pressed to a scratch",
+      "say": "Too much weight on the bow. The string cannot let go in time.",
+      "set": { "bow": 127, "speed": 20 }
+    },
+    {
+      "name": "Over the fingerboard",
+      "say": "The bow wanders far from the bridge, and the note goes hoarse.",
+      "set": { "place": 127 }
+    },
+    {
+      "name": "No body at all",
+      "say": "Only the string, as a solid electric violin has it.",
+      "set": { "body": 0 }
+    }
+  ],
+  "relatives": [
+    { "to": "model/bowed/cello", "why": "what the first pin turns it into" },
+    { "to": "patches:viola-model", "why": "a fifth lower, in a box a little too small for it" },
+    { "to": "patches:violin-sampled", "why": "a recorded one, to hear beside this" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "The violin took its form in northern Italy in the first half of the 1500s. The oldest that survive are by Andrea Amati of Cremona, from the 1560s.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "Hermann von Helmholtz watched a bowed string through a vibrating microscope and saw, in the 1860s, that it moves as a corner that runs round and round. Every model of a bowed string starts there, this one too.",
+        "sure": "known",
+        "from": [1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "David D. Boyden",
+        "title": "The History of Violin Playing from Its Origins to 1761",
+        "year": 1965,
+        "where": "Oxford University Press"
+      },
+      {
+        "by": "Hermann von Helmholtz",
+        "title": "Die Lehre von den Tonempfindungen",
+        "year": 1863,
+        "where": "Vieweg"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "The places where this wood rings were spread by chance, in the proportions that measured violins have. It is a violin, and no particular violin."
+  }
+}

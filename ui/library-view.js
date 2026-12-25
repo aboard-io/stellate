@@ -289,6 +289,13 @@ function previews(host) {
         n.kind === 'genre' && h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'change',
           onclick: () => g.enter('room:compose?genre=' + entry.src.raw.name) }, msg('app-change-it-first'))
       ].filter(Boolean));
+      if (entry?.id) recordOf(entry.id);
+    }
+    // a sound that the Synth Book has a record of: a way to it
+    async function recordOf(id) {
+      const r = await W.S88SynthbookDesk.find(id);
+      if (r && active()) acts.append(h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'record',
+        onclick: () => W.S88C.exec('synthbook.record', { value: id }) }, msg('synthbook-its-record')));
     }
 
     async function draw() {

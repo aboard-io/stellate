@@ -198,15 +198,21 @@
   {
    "name": "library",
    "dir": "..",
-   "about": "The library (library.js): one index of every sound, kit, effect, phrase and part, by the names they have and the ones they had (docs/PRESET-LIBRARY.md); alike.js: the fingerprints of its sounds, and which are near which.",
+   "about": "The library (library.js): one index of every sound, kit, effect, phrase and part, by the names they have and the ones they had (docs/PRESET-LIBRARY.md); alike.js: the fingerprints of its sounds, and which are near which; synthbook/: the Synth Book's records, one for everything that sounds (docs/SYNTH-BOOK.md).",
    "exports": [
     "S88Library",
-    "S88Alike"
+    "S88Alike",
+    "S88SynthbookForm",
+    "S88SynthbookPlay",
+    "S88SynthbookDesk"
    ],
    "uses": [],
    "files": [
     "library.js",
-    "alike.js"
+    "alike.js",
+    "synthbook/record.js",
+    "synthbook/play.js",
+    "synthbook/desk.js"
    ]
   },
   {
@@ -444,6 +450,7 @@
     "lab-optical.js",
     "lab-newschool.js",
     "lab-synthbook.js",
+    "synth-book.js",
     "lab-benches.js",
     "lab-life.js",
     "vintage.js",

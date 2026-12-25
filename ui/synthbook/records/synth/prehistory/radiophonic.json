@@ -1,0 +1,96 @@
+{
+  "id": "synth/prehistory/radiophonic",
+  "title": "Radiophonic bench",
+  "sentence": "Test gear, a loop of tape, and people who were told to make the sound of another planet.",
+  "sound": "page:radiophonic",
+  "chain": {
+    "makes": "Two oscillators of the kind made for testing telephone lines.",
+    "shapes": "A ring modulator multiplies one by the other. What comes out is neither of them.",
+    "stands": "It goes round on a loop of tape, and into a metal spring."
+  },
+  "play": {
+    "keys": ["A2", "A3", "A4"],
+    "how": "A note at a time, each one made, recorded and cut. Here the bench does it at once."
+  },
+  "question": "Can you find the two notes that this one was made from?",
+  "defines": [
+    {
+      "what": "One tone times another",
+      "listen": "It clangs, and it is not quite in tune with itself. The ring modulator gives the sum and the difference of the two tones.",
+      "on": "shapes",
+      "remove": { "ringAmt": 0 },
+      "then": "The first tone comes through alone. The strangeness goes in a moment.",
+      "measure": { "name": "partial", "of": 3, "goes": "down" }
+    },
+    {
+      "what": "A second tone that fits badly",
+      "listen": "The clang has a tall, crooked shape. The second oscillator stands at no simple step from the first.",
+      "on": "makes",
+      "remove": { "oscB": 0 },
+      "then": "The second oscillator drops far below the first. The clang folds up into a growl.",
+      "measure": { "name": "partial", "of": 10, "goes": "down" }
+    },
+    {
+      "what": "A room made of a spring",
+      "listen": "The sound hangs behind itself in something that is not a room. It is a coil of wire.",
+      "on": "stands",
+      "remove": { "spring": 0 },
+      "then": "The spring is unplugged. The sound is on the bench in front of you.",
+      "measure": { "name": "width", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Shifted off its feet",
+      "say": "Every partial is moved up by the same amount, so that none of them agree.",
+      "set": { "shift": 1 }
+    },
+    {
+      "name": "A slow loop",
+      "say": "The tape goes round at a walk.",
+      "set": { "tapeSpd": 0 }
+    },
+    {
+      "name": "Too high to place",
+      "say": "The second tone goes as far up as it will.",
+      "set": { "oscB": 1 }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "synth/modular/vcs3",
+      "why": "the workshop bought these when the bench had grown too slow"
+    },
+    { "to": "synth/modular/west-distributor", "why": "another bench where nothing is a keyboard" },
+    { "to": "model/struck/tubular-bells", "why": "a clang that nature made" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "The BBC opened its Radiophonic Workshop in Maida Vale in 1958. Daphne Oram and Desmond Briscoe had pressed for it. Oram left within a year to work on her own machine.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "In 1963 Delia Derbyshire made a theme for Doctor Who from a score by Ron Grainer, note by note, out of oscillators and cut tape. For years the broadcaster did not name her on the screen.",
+        "sure": "known",
+        "from": [0]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Louis Niebur",
+        "title": "Special Sound: The Creation and Legacy of the BBC Radiophonic Workshop",
+        "year": 2010,
+        "where": "Oxford University Press"
+      },
+      {
+        "by": "Thom Holmes",
+        "title": "Electronic and Experimental Music",
+        "year": 2012,
+        "where": "Routledge, fourth edition"
+      }
+    ],
+    "inferred": "The drawing and the chain of units behind it are ours, made from the plan of the machine. No circuit was measured."
+  }
+}

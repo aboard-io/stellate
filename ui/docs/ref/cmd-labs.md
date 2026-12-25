@@ -174,14 +174,20 @@ Table: Commands on this page
 | [`stoats.row`](#stoats-row) | Writes the whole path of one drum. |
 | [`stoats.shuffle`](#stoats-shuffle) | Sets how late every second sixteenth of the drum track is. |
 | [`synthbook.clear`](#synthbook-clear) | Takes the Synthbook out of the song. |
+| [`synthbook.hear`](#synthbook-hear) | Plays the tune of the open record, round and round, beside the song. |
+| [`synthbook.hold`](#synthbook-hold) | Takes away one of the three things that define the open record. |
+| [`synthbook.hush`](#synthbook-hush) | Stops the tune of the open record. |
 | [`synthbook.keep`](#synthbook-keep) | Puts the rack of the open page on a track, and its riff in a pattern there when you ask for it. |
 | [`synthbook.note`](#synthbook-note) | Holds a key of the page in place of the last one. |
 | [`synthbook.open`](#synthbook-open) | Turns to a page of the Synthbook. |
 | [`synthbook.play`](#synthbook-play) | Switches the open page on. |
 | [`synthbook.put`](#synthbook-put) | Sets everything about the Synthbook at once. |
+| [`synthbook.record`](#synthbook-record) | Opens the Synth Book at the record of a sound: what it is made of, and the three things that define it. |
 | [`synthbook.reset`](#synthbook-reset) | Puts the controls of the open page back as the drawing begins. |
 | [`synthbook.set`](#synthbook-set) | Puts one control of the Synthbook at a value. |
 | [`synthbook.stop`](#synthbook-stop) | Switches the page off. |
+| [`synthbook.strange`](#synthbook-strange) | Puts the open record into one of its strange states, which no player would choose, and plays it. |
+| [`synthbook.whole`](#synthbook-whole) | Lets go of the pin or the strange state. |
 | [`videotape.clear`](#videotape-clear) | Takes the Videotape Lab out of the song. |
 | [`videotape.keep`](#videotape-keep) | Prints one lap of the tape as a clip of 64 frames, and puts the clip in the film. |
 | [`videotape.put`](#videotape-put) | Sets everything about the Videotape Lab at once. |
@@ -3751,6 +3757,59 @@ song.labs.synthbook: removed
 
 See also: [`synthbook.put`](cmd-labs.md#synthbook-put).
 
+## synthbook.hear
+
+```text
+synthbook.hear
+```
+
+Plays the tune of the open record, round and round, beside the song.
+
+Needs: an open record.
+
+This command has no example here. It is heard by a browser's engine, and the machine that makes this page has none.
+
+See also: [`synthbook.hush`](cmd-labs.md#synthbook-hush), [`synthbook.hold`](cmd-labs.md#synthbook-hold).
+
+## synthbook.hold
+
+```text
+synthbook.hold value=WHOLE
+```
+
+Takes away one of the three things that define the open record. The tune goes on without it, at the same loudness.
+
+Table: Arguments of synthbook.hold
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | Yes |  |  | Which of the three, 1 to 3. |
+
+Needs: an open record. Changes: nothing in the song.
+
+```spl alone
+synthbook.record value="clarinet" stay=true
+synthbook.hold value=1
+```
+
+The song does not change.
+
+See also: [`synthbook.whole`](cmd-labs.md#synthbook-whole), [`synthbook.strange`](cmd-labs.md#synthbook-strange).
+
+## synthbook.hush
+
+```text
+synthbook.hush
+```
+
+Stops the tune of the open record.
+
+Needs: the tune playing.
+
+This command has no example here. It is heard by a browser's engine, and the machine that makes this page has none.
+
+See also: [`synthbook.hear`](cmd-labs.md#synthbook-hear).
+
 ## synthbook.keep
 
 ```text
@@ -3870,6 +3929,31 @@ song.labs: added a map
 
 See also: [`synthbook.clear`](cmd-labs.md#synthbook-clear).
 
+## synthbook.record
+
+```text
+synthbook.record value=TEXT [stay=TRUE]
+```
+
+Opens the Synth Book at the record of a sound: what it is made of, and the three things that define it.
+
+Table: Arguments of synthbook.record
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes |  |  | The record: its title, its id, or a sound of the library that it speaks for. |
+| `stay` | true or false | No |  |  | Yes to open it without turning the page. |
+
+Changes: nothing in the song.
+
+```spl alone
+synthbook.record value="clarinet" stay=true
+```
+
+The song does not change.
+
+See also: [`synthbook.hear`](cmd-labs.md#synthbook-hear), [`synthbook.hold`](cmd-labs.md#synthbook-hold).
+
 ## synthbook.reset
 
 ```text
@@ -3933,6 +4017,46 @@ Needs: the page switched on.
 This command has no example here. It needs the sound of the rack, and the machine that makes this page has none.
 
 See also: [`synthbook.play`](cmd-labs.md#synthbook-play).
+
+## synthbook.strange
+
+```text
+synthbook.strange value=WHOLE
+```
+
+Puts the open record into one of its strange states, which no player would choose, and plays it.
+
+Table: Arguments of synthbook.strange
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | Yes |  |  | Which state, counted from 1. |
+
+Needs: an open record.
+
+This command has no example here. It is heard by a browser's engine, and the machine that makes this page has none.
+
+See also: [`synthbook.whole`](cmd-labs.md#synthbook-whole), [`synthbook.hold`](cmd-labs.md#synthbook-hold).
+
+## synthbook.whole
+
+```text
+synthbook.whole
+```
+
+Lets go of the pin or the strange state. The sound is whole again.
+
+Needs: a pin or a strange state held. Changes: nothing in the song.
+
+```spl alone
+synthbook.record value="clarinet" stay=true
+synthbook.hold value=1
+synthbook.whole
+```
+
+The song does not change.
+
+See also: [`synthbook.hold`](cmd-labs.md#synthbook-hold).
 
 ## videotape.clear
 

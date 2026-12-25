@@ -1,0 +1,115 @@
+{
+  "id": "model/brass/trumpet",
+  "title": "Trumpet",
+  "sentence": "Lips that buzz in a cup, on four and a half feet of narrow tube.",
+  "sound": "patches:trumpet-model",
+  "also": ["models:trumpet"],
+  "chain": {
+    "makes": "The lips open and shut like a valve, at the pitch the tube agrees to.",
+    "shapes": "A narrow tube of 1.48 m, mostly straight sided, with a bell that opens at the very end.",
+    "stands": "Heard on the line of the bell, where a trumpet is at its brightest."
+  },
+  "play": {
+    "keys": ["A3", "E4", "C5"],
+    "riff": "C4, E4, G4 C5- G4, E4, G4- _ C4, E4, G4 E4- C4-",
+    "bpm": 112,
+    "how": "Sing it. Loud and soft are different colours here, and not only different levels."
+  },
+  "question": "When it is blown hard, does it get louder, or does it change into something else?",
+  "defines": [
+    {
+      "what": "A wave that steepens",
+      "listen": "There is brass in the sound: a blaze of high partials. In a long narrow tube a strong wave leans forward as it goes, until it arrives almost as a step.",
+      "on": "shapes",
+      "at": [0.55, 0.62],
+      "remove": { "brass": 0 },
+      "then": "The air in the tube is made gentle, and no wave leans. A round, tame horn is left.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "down" }
+    },
+    {
+      "what": "A narrow bore",
+      "listen": "The note is lean. Its strength is in the partials above it more than in the note itself.",
+      "on": "shapes",
+      "at": [0.3, 0.5],
+      "remove": { "model": "flugel" },
+      "then": "The tube is a wide cone instead, a flugelhorn's. The bottom fills out and the sound turns to velvet.",
+      "measure": { "name": "band", "of": [200, 600], "goes": "up" }
+    },
+    {
+      "what": "The tongue",
+      "listen": "Each note is let go, like a cork: a short burst before the tone settles.",
+      "on": "makes",
+      "at": [0.05, 0.42],
+      "remove": { "tongue": 0 },
+      "then": "The notes lean in from nothing.",
+      "measure": { "name": "strike", "of": [1200, 5000], "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Half a valve",
+      "say": "A valve pressed half way, so that the air has two ways to go and likes neither.",
+      "set": { "valve": 127 }
+    },
+    {
+      "name": "Lips too slack",
+      "say": "The lips will not settle on any note that the tube offers.",
+      "set": { "lip": 0 }
+    },
+    {
+      "name": "Flutter",
+      "say": "The tongue rolls while the lips buzz.",
+      "set": { "flutter": 100 }
+    },
+    {
+      "name": "Stopped up",
+      "say": "A mute pushed all the way in.",
+      "set": { "mute": 100 }
+    }
+  ],
+  "relatives": [
+    { "to": "patches:flugelhorn-model", "why": "what the second pin turns it into" },
+    { "to": "model/brass/french-horn", "why": "more than twice the tube, and a hand in the bell" },
+    { "to": "patches:muted-trumpet-model", "why": "the same trumpet with a mute" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Two trumpets, one of silver and one of bronze, were buried with Tutankhamun about 1323 BC. For three thousand years after that a trumpet had only the notes that its one length of tube gave it.",
+        "sure": "known",
+        "from": [1]
+      },
+      {
+        "say": "Heinrich Stölzel and Friedrich Blühmel patented a valve in Berlin in 1818, and each claimed the idea. The piston that most trumpets have today is François Périnet's, from Paris, about 1839.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "That loud brass makes shock waves was measured in the 1990s. Before that the brassy sound had no agreed cause.",
+        "sure": "known",
+        "from": [2]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Anthony Baines",
+        "title": "Brass Instruments: Their History and Development",
+        "year": 1976,
+        "where": "Faber and Faber"
+      },
+      {
+        "by": "Jeremy Montagu",
+        "title": "One of Tutankhamon's Trumpets",
+        "year": 1978,
+        "where": "Journal of Egyptian Archaeology 64"
+      },
+      {
+        "by": "A. Hirschberg and others",
+        "title": "Shock waves in trombones",
+        "year": 1996,
+        "where": "Journal of the Acoustical Society of America 99"
+      }
+    ],
+    "inferred": "The tube and the bell are measured ones. How the lips move cannot be seen while they play: that was fitted until the notes were right."
+  }
+}

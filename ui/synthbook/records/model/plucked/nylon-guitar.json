@@ -1,0 +1,105 @@
+{
+  "id": "model/plucked/nylon-guitar",
+  "title": "Nylon guitar",
+  "sentence": "A fingertip, six soft strings, and a thin box of cedar or spruce.",
+  "sound": "patches:nylon-guitar-model",
+  "also": ["models:nylon-guitar"],
+  "chain": {
+    "makes": "A finger draws the string aside and lets it go. After that nobody drives it.",
+    "shapes": "The bridge passes the string's shaking to a thin top. The box adds a low knock of its own.",
+    "stands": "Heard from in front of the sound hole."
+  },
+  "play": {
+    "keys": ["E2", "G3", "E4"],
+    "riff": "E2, B2, E3, G3, B3, G3, E3, B2, A2, E3, A3, C4, E4, C4, A3, E3,",
+    "bpm": 84,
+    "how": "Let the notes ring over each other, as a hand that stays in one shape does."
+  },
+  "question": "Where on the string is the finger?",
+  "defines": [
+    {
+      "what": "Soft strings",
+      "listen": "The sound is round and has no wire in it. Nylon swallows its own high partials within a moment.",
+      "on": "makes",
+      "at": [0.45, 0.5],
+      "remove": { "model": "steel" },
+      "then": "Steel strings on a steel string's body. The glitter comes back at the top, and stays.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "up" }
+    },
+    {
+      "what": "Plucked off centre",
+      "listen": "The tone is full, with odd and even partials alike. The finger plays about a fifth of the way along the string.",
+      "on": "makes",
+      "at": [0.79, 0.5],
+      "remove": { "pluck": 127 },
+      "then": "The finger moves to the exact middle. Every even partial has a still point there, and so none of them sounds.",
+      "measure": { "name": "evens", "goes": "down" }
+    },
+    {
+      "what": "A string left to ring",
+      "listen": "Nothing holds the note up, and still it lasts. It fades from the top down, and the low part goes last.",
+      "on": "shapes",
+      "at": [0.6, 0.5],
+      "remove": { "decay": 0 },
+      "then": "The string is choked. Only the thump of the pluck is left.",
+      "measure": { "name": "ring", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "High on the neck",
+      "say": "The same notes on the thickest strings, far up the neck.",
+      "set": { "neck": 127 }
+    },
+    {
+      "name": "A string that will not stop",
+      "say": "Almost nothing is lost, and the notes pile up.",
+      "set": { "decay": 100 }
+    },
+    {
+      "name": "Mostly box",
+      "say": "The body's knock is louder than the string.",
+      "set": { "body": 100 }
+    }
+  ],
+  "relatives": [
+    { "to": "patches:steel-guitar-model", "why": "what the first pin turns it into" },
+    { "to": "model/plucked/koto", "why": "a string on a movable bridge of its own" },
+    { "to": "patches:oud-model", "why": "no frets, and strings in pairs" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Antonio de Torres, a carpenter from Almería, gave the guitar its present size and its fan of thin struts under the top, in the 1850s and 60s. He once built one with sides of cardboard, to show that the top does the work.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "The strings were gut until the 1940s. War made gut scarce, and Albert Augustine of New York made the first good ones out of nylon, with Andrés Segovia trying them.",
+        "sure": "known",
+        "from": [1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "José L. Romanillos",
+        "title": "Antonio de Torres, Guitar Maker: His Life and Work",
+        "year": 1987,
+        "where": "Element Books"
+      },
+      {
+        "by": "Graham Wade",
+        "title": "A Concise History of the Classic Guitar",
+        "year": 2001,
+        "where": "Mel Bay"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "The strings and the place of the finger come from recordings of one guitar. The knock of the finger itself is not in the model."
+  }
+}

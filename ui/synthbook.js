@@ -1,9 +1,9 @@
-// SYNTHBOOK — 22-Page Hand-Drawn Synthesizer Notebook Shell (1920–1990)
-// Renders the Table of Contents index, Chapter navigation, embedded Model D &
-// West Distributor pages, and all 20 declarative pages via S88Sketch.compilePage()
-// backed by real native SPL racks running on s88_engine. The page draws and runs commands: the page it is open at and its controls are
-// the song's (song.labs.synthbook: ui/os/core/lab-synthbook.js, which sets the page's rack by them as they move), its commands
-// ui/os/app/lab-synthbook.js, its sound a rack on a track (ui/os/core/rack-player.js). The scope and the VU show that sound. Where there are no commands to put it there, a plain Web Audio note stands in.
+// THE SYNTH BOOK'S ROOM. It has two views of the same things: the book itself, a record for each sound that has one, drawn by
+// ui/synthbook/page.js (docs/SYNTH-BOOK.md), and the notebook here: 22 drawings of synthesizers from 1920 to 1990, whose
+// controls work. The notebook draws and runs commands: the drawing it is open at and its controls are the song's
+// (song.labs.synthbook: ui/os/core/lab-synthbook.js, which sets the drawing's rack by them as they move), its commands
+// ui/os/app/lab-synthbook.js, its sound a rack on a track (ui/os/core/rack-player.js). The scope and the VU show that sound.
+// Where the engine cannot play it, it is silent.
 // Exports window.S88Synthbook = { mount, stop, runtime, goTo }.
 (function (root) {
 'use strict';
@@ -17,24 +17,19 @@ const commanded = () => !!(root.S88C && root.S88C.get('synthbook.play') && root.
 const runtime = {
   box: null,
   host: null,
-  pageId: 'toc', // 'toc' or page.id
+  pageId: 'book', // the book, 'toc' (the notebook's index) or a drawing's id
   pageState: null,
   hold: null, // the page's hold on the lab in the song, and its copy of the state
   state: null,
   statusMsg: 'Turn any page to play its hand-drawn SPL synth.',
   raf: 0,
   lastTs: 0,
-  stepTimer: 0,
   stepIdx: 0,
-  riffTimer: 0,
-  riffIdx: 0,
   power: false,
   vu: 0,
-  beep: null, // the plain note's own meter
   pace: null, // when to draw, the needle, and the one measurement it follows (ui/kit/true-lamps.js)
   needle: null,
   level: null,
-  audioCtx: null,
   activeMidi: 60,
   activeKeyEl: null,
 };
@@ -57,10 +52,10 @@ function turn(set) {
   runtime.hold.push(runtime.state);
 }
 
-/** the lab's state for the open page, as the drawing takes it */
-function initPageState(page) {
+/** the controls of a page, as the drawing takes them: the lab's state of the open page, unless another sheet is given */
+function initPageState(page, at = runtime.state.sheets[page.id]) {
   const sp = page && page.spec || {};
-  const at = runtime.state.sheets[page.id], get = k => at[k];
+  const get = k => at[k];
   const params = {}, rockers = {}, xys = {}, matrices = {}, bars = {}, steps = {};
   if (sp.ribbon) params[sp.ribbon.id] = get(sp.ribbon.id);
   [...(sp.knobs || []), ...(sp.sliders || [])].forEach(k => { params[k.id] = get(k.id); });
@@ -72,33 +67,9 @@ function initPageState(page) {
   return { params, rockers, xys, matrices, bars, steps };
 }
 
-// Gentle Web Audio fallback only when outside S88 runtime
-function fallbackBeep(midi, durMs) {
-  const AC = root.AudioContext || root.webkitAudioContext;
-  if (!AC) return;
-  if (!runtime.audioCtx) runtime.audioCtx = new AC();
-  if (runtime.audioCtx.state === 'suspended') runtime.audioCtx.resume().catch(() => {});
-  const t = runtime.audioCtx.currentTime;
-  const o = runtime.audioCtx.createOscillator();
-  const g = runtime.audioCtx.createGain();
-  o.type = 'sawtooth';
-  o.frequency.setValueAtTime(440 * Math.pow(2, (midi - 69) / 12), t);
-  const f = runtime.audioCtx.createBiquadFilter();
-  f.type = 'lowpass';
-  f.frequency.setValueAtTime(1600, t);
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.linearRampToValueAtTime(0.11, t + 0.015);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + (durMs || 340) / 1000);
-  o.connect(f); f.connect(g); g.connect(runtime.audioCtx.destination);
-  if (!runtime.beep || runtime.beep.context !== runtime.audioCtx) { runtime.beep = runtime.audioCtx.createAnalyser(); runtime.beepWave = new Float32Array(runtime.beep.fftSize); }
-  g.connect(runtime.beep);
-  o.start(t); o.stop(t + (durMs || 340) / 1000 + 0.05);
-}
-
 function playNote(midi, vel) {
   runtime.activeMidi = midi;
   if (commanded()) sound('note', { value: midi, vel: vel || 104 });
-  else fallbackBeep(midi, 320);
 }
 
 function releaseNote() {
@@ -114,7 +85,7 @@ function sound(name, args) {
 }
 
 function power(on) {
-  runtime.power = on; runtime.stepIdx = -1; runtime.riffIdx = 0; runtime.riffTimer = 0; runtime.stepTimer = 0;
+  runtime.power = on; runtime.stepIdx = -1;
   if (commanded()) sound(on ? 'play' : 'stop');
   updateBar();
 }
@@ -137,6 +108,7 @@ function renderNavHtml() {
   const opts = `<option value="toc"${!cur ? ' selected' : ''}>All ${PAGES.length}</option>` + PAGES.map(p =>
     `<option value="${p.id}"${cur && cur.id === p.id ? ' selected' : ''}>${p.num}. ${esc(p.title)} (${p.year})</option>`).join('');
   return `<nav class="paper-bar" aria-label="Synthbook navigation">
+    <button type="button" class="p-btn" data-sb-book>${esc(msg('synthbook-to-book'))}</button>
     <div class="k-seg"><button type="button" class="k-seg-btn${!cur ? ' active' : ''}" data-sb-goto="toc">Index</button>${tabs}</div>
     <button type="button" class="p-btn" data-sb-nav="prev" aria-label="Page before">←</button>
     <select class="p-field" data-sb-select aria-label="Jump to page">${opts}</select>
@@ -278,44 +250,20 @@ function updateLiveVisuals() {
   }
 }
 
-/** what is heard, for the scope and the needle: the page's own player, the track it is on, or the plain note */
+/** what is heard, for the scope and the needle: the page's own player, and the track it is on */
 function listen(secs) {
   const T = root.S88True, P = commanded() ? Player() : null; let level = 0;
   if (P) { const t = Lab.track(); runtime.wave = P.wave(t >= 0 && T.sounds(t) && T.alone(t)); level = Math.max(T.rms(P.own()), runtime.level.rms()); }
-  else if (runtime.beep) { runtime.beep.getFloatTimeDomainData(runtime.beepWave); runtime.wave = runtime.beepWave; level = T.rms(runtime.wave); }
   runtime.vu = T.still() ? runtime.needle.at(T.loud(level)) : runtime.needle.to(T.loud(level), secs);
 }
 
 function tick(ts) {
-  if (!runtime.box || runtime.pageId === 'toc') return;
+  if (!runtime.box || !currentPage()) return;
   const page = currentPage();
   if (!page || page.customMount) return;
   const dt = runtime.lastTs ? Math.min(0.08, (ts - runtime.lastTs) / 1000) : 0.016;
   runtime.lastTs = ts;
-  if (commanded()) runtime.stepIdx = Player().step < 0 ? -1 : Player().step % 16; // (the lab's player goes round by itself)
-  else if (runtime.power && runtime.state.riff) {
-    if (page.notes) {
-      runtime.stepTimer -= dt;
-      if (runtime.stepTimer <= 0) {
-        runtime.stepTimer = 0.135;
-        runtime.stepIdx = (runtime.stepIdx + 1) % 16;
-        const st = runtime.pageState.steps;
-        const firstRow = Object.keys(st)[0];
-        if (firstRow && st[firstRow][runtime.stepIdx]) {
-          playNote(48, 112);
-        }
-      }
-    } else if (page.riff && page.riff.length) {
-      runtime.riffTimer -= dt;
-      if (runtime.riffTimer <= 0) {
-        runtime.riffTimer = 0.42;
-        const midi = [].concat(page.riff[runtime.riffIdx % page.riff.length])[0];
-        runtime.riffIdx++;
-        playNote(midi, 104);
-      }
-    }
-  }
-
+  runtime.stepIdx = commanded() && Player().step >= 0 ? Player().step % 16 : -1; // (the lab's player goes round by itself)
   const secs = runtime.pace.due(ts); if (secs) { listen(secs); updateLiveVisuals(); }
   runtime.raf = root.requestAnimationFrame(tick);
 }
@@ -492,16 +440,39 @@ function bindDeclarativeEvents(box, page) {
   });
 }
 
+// ---- the two views
+/** a drawing as SVG text, as the song has its controls: to look at only. The two pages of their own have none */
+function sketch(id) {
+  const page = PG().PAGES.find(p => p.id === id);
+  if (!page || page.customMount) return '';
+  const { title, year, subtitle, num: chapter, accent } = page;
+  return SK().compilePage({ ...page.spec, title, year, subtitle, chapter, accent }, initPageState(page, root.S88SynthbookLab.sheetOf(page)));
+}
+const Book = () => root.S88SynthbookPage, Desk = () => root.S88SynthbookDesk;
+/** the book, at the record on the desk or at its contents */
+function book() {
+  stopEmbedded();
+  runtime.pageId = 'book';
+  return Book().mount(runtime.box, { drawing: id => goTo(id || 'toc'), sketch });
+}
+/** from a drawing to its record, or to the contents */
+async function toBook() {
+  const page = currentPage(), r = page && await Desk().find('page:' + page.id);
+  if (r) await Desk().open(r.id);
+  else Desk().close();
+  if (runtime.box) book();
+}
+/** a record opened by a command while a drawing is up */
+const opened = () => { if (runtime.box && runtime.pageId !== 'book' && Desk().record) book(); };
+
 function goTo(pageId) {
   stopEmbedded();
+  Book().stop();
   runtime.pageId = pageId || 'toc';
   if (pageId && pageId !== 'toc' && runtime.hold && runtime.state.page !== pageId) runtime.hold.run('open', { value: pageId });
   runtime.power = false;
   runtime.vu = 0;
   runtime.stepIdx = 0;
-  runtime.stepTimer = 0;
-  runtime.riffIdx = 0;
-  runtime.riffTimer = 0;
   render();
 }
 
@@ -554,6 +525,8 @@ function bindRootEvents(box) {
     const g = e.target.closest('[data-sb-goto]');
     if (g) { goTo(g.dataset.sbGoto); return; }
 
+    if (e.target.closest('[data-sb-book]')) { toBook(); return; }
+
     const ch = e.target.closest('[data-sb-chapter]');
     if (ch) {
       const first = PG().PAGES.find(p => p.chapter === ch.dataset.sbChapter);
@@ -598,8 +571,9 @@ function mount(container, host) {
   runtime.host = host || null;
   // (the lab changed by a script or an undo: the page is drawn again where that shows)
   runtime.hold = Store.page('synthbook', { moved: s => {
-    const was = runtime.state; runtime.state = s; if (!was || runtime.pageId === 'toc' || !runtime.box) return;
+    const was = runtime.state; runtime.state = s; if (!was || !runtime.box) return;
     if (s.page !== was.page && s.page !== runtime.pageId) goTo(s.page);
+    else if (!currentPage()) return;
     else if (!Store.same(s.sheets[runtime.pageId], was.sheets[runtime.pageId])) { const on = runtime.power; if (runtime.raf) root.cancelAnimationFrame(runtime.raf); render(); runtime.power = on; updateBar(); }
     else updateBar();
   } });
@@ -608,12 +582,14 @@ function mount(container, host) {
     container._sbBound = true;
     bindRootEvents(container);
   }
-  render();
+  Desk().listeners.add(opened);
+  book();
 }
 
 function stop() {
   stopEmbedded();
-  if (runtime.audioCtx) { try { runtime.audioCtx.close(); } catch {} runtime.audioCtx = runtime.beep = null; }
+  Book()?.stop(); // (another room of the labs loads this file and not the book, and stops it all the same)
+  Desk()?.listeners.delete(opened);
   runtime.power = false;
   if (runtime.hold) { runtime.hold.stop(); runtime.hold = null; }
   runtime.box = null;
