@@ -3,12 +3,12 @@
 let genre = {
   name: "NATIONALISM", from: "SYMPH POEM", year: 1874, place: "Prague", tempo: [104, 122],
   meter: "12/8",
-  feel: {swing: none, on: 8, loose: none},
+  feel: {on: 8, loose: false},
   key: "E", scale: "minor", tune_scale: "minor",
   harmony: {
     verse: [[1, 1, 4, 1, 7, 3, 5, 1], [1, 4, 1, 1, 6, 7, 5, 1]],
     chorus: [[3, 7, 3, 3, 4, 1, 5, 1], [3, 3, 7, 7, 6, 4, 5, 5]],
-    bridge: [3, 3, 7, 7, 3, 3, 7, 3], lean: none,
+    bridge: [3, 3, 7, 7, 3, 3, 7, 3], lean: false,
   },
   form: {
     even: true,

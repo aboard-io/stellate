@@ -8,12 +8,12 @@ let genre = {
   harmony: {
     voicing: "sevenths",
     verse: [[1, 1, 5, 5, 2, {chord: 5, as: "7"}, 1, 1], [1, {chord: 6, as: "7"}, 2, 2, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1]],
-    chorus: none,
+    chorus: [6, 6, 2, 2, 5, 5, 1, 1],
     bridge: [6, {chord: 3, as: "7"}, 6, 2, 6, {chord: 3, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}],
     settle: true, lean: true,
   },
   form: {
-    plan: none, bars: none, energy: none, even: true,
+    even: true,
     sections: [{role: "verse", name: "Song", bars: 8}, {role: "verse", name: "Song, adorned", bars: 8}, {role: "bridge", name: "Darker", bars: 8, tempo: [106, 114]}, {role: "verse", name: "Song", bars: 8, tempo: 96}, {role: "outro", name: "Last echo", bars: 4, tempo: [92, 74]}],
     key_change: -1,
   },
@@ -24,16 +24,11 @@ let genre = {
   },
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 11},
   bass: {
-    sound: "Grand piano, model", player: "CONCERT GRAND", walks: none, slides: none,
-    octave: none, dark: none, pan: -12, chorus: none, echo: none, reverb: 28,
+    sound: "Grand piano, model", player: "CONCERT GRAND", pan: -12, reverb: 28,
   },
-  chords: {
-    player: "CONCERT GRAND", plays: "line", octave: none, level: -4, dark: none, pan: -14,
-    chorus: none, echo: none, reverb: 34,
-  },
+  chords: {player: "CONCERT GRAND", plays: "line", level: -4, pan: -14, reverb: 34},
   lead: {
-    sound: "Grand piano, model", player: "CONCERT GRAND", phrases: "long", in_thirds: none,
-    tremolo: none, octave: none, level: 3, dark: none, pan: 6, chorus: none, echo: none,
+    sound: "Grand piano, model", player: "CONCERT GRAND", phrases: "long", level: 3, pan: 6,
     reverb: 40,
   },
   bassline: {style: "romantic"},

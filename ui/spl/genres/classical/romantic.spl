@@ -10,7 +10,7 @@ let genre = {
     bridge: [4, 7, 3, 6, 2, 2, 5, 5], held: true, lean: true,
   },
   form: {
-    even: none,
+    even: false,
     sections: [{role: "intro", name: "Out of silence", bars: 4}, {role: "verse", name: "The long tune", bars: 8, with: ["bass", "chords", "lead", "drone"]}, {role: "chorus", name: "It opens", bars: 8}, {role: "bridge", name: "Unrest", bars: 8, tempo: [104, 116], with: ["bass", "chords", "lead", "counter", "voice", "percussion"]}, {role: "verse", name: "The long tune", bars: 8, with: ["bass", "chords", "lead", "drone", "counter"]}, {role: "chorus", name: "Full orchestra", bars: 8, tempo: 94}, {role: "outro", name: "Dying away", bars: 4, tempo: [92, 76]}],
   },
   dials: {

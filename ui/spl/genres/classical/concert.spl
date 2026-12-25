@@ -6,7 +6,7 @@ let genre = {
   tempo: [138, 156], key: "E", scale: "minor",
   harmony: {
     verse: [[1, 1, 1, 1, 5, 5, 1, 1], [1, 1, 4, 4, 1, 1, 5, 1]],
-    chorus: [[3, 3, 7, 3, 6, 4, 7, 3]], bridge: [3, 3, 4, 4, 7, 7, 3, 5], lean: none,
+    chorus: [[3, 3, 7, 3, 6, 4, 7, 3]], bridge: [3, 3, 4, 4, 7, 7, 3, 5], lean: false,
   },
   form: {
     sections: [{role: "intro", name: "Four chords", bars: 4, tempo: 56, with: ["texture"]}, {role: "verse", name: "In the woods", bars: 16, with: ["lead", "chords"]}, {role: "chorus", name: "The court", bars: 8}, {role: "bridge", name: "Lovers", bars: 16, tempo: 88, with: ["bass", "chords", "voice", "counter"]}, {role: "verse", name: "In the woods", bars: 8, with: ["lead", "chords", "counter"]}, {role: "chorus", name: "The court", bars: 8}, {role: "outro", name: "Four chords", bars: 4, tempo: 56, with: ["texture"]}],
@@ -17,7 +17,7 @@ let genre = {
   },
   drums: {reverb: 18},
   bass: {
-    sound: "Double bass, model", player: "BASSES", level: 0, pan: none, reverb: 32,
+    sound: "Double bass, model", player: "BASSES", level: 0, pan: 0, reverb: 32,
   },
   chords: {
     sound: "String section, sampled", player: "STRINGS", level: 0, pan: 8, reverb: 36,

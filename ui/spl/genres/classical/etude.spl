@@ -7,7 +7,7 @@ let genre = {
     verse: [[1, 1, 4, 4, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5], [1, 6, 4, 2, 5, {chord: 5, as: "7"}, 1, 1]],
     chorus: [[6, 6, {chord: 3, as: "major"}, {chord: 3, as: "major"}, 6, {chord: 2, as: "7"}, 5, 5]],
     bridge: [4, {chord: 4, as: "minor"}, 1, {chord: 6, as: "7"}, 2, {chord: 7, as: "dim"}, 5, 5],
-    lean: none,
+    lean: false,
   },
   form: {
     sections: [{role: "verse", name: "The figure", bars: 16}, {role: "chorus", name: "Into the minor", bars: 8}, {role: "bridge", name: "The climb", bars: 8, tempo: [102, 108]}, {role: "verse", name: "The figure", bars: 16}, {role: "verse", name: "Coda", bars: 4, tempo: [96, 80]}],

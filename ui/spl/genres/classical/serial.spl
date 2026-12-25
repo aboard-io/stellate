@@ -6,27 +6,20 @@ let genre = {
   harmony: {
     follow: "stay",
     verse: [{chord: 1, as: "dim"}, {chord: 1, as: "dim"}, {chord: 1, as: "dim"}, {chord: 1, as: "dim"}],
-    chorus: none, bridge: none, held: none, settle: none, lean: none, split: none, blues: none,
-    major_home: none,
+    chorus: [{chord: 1, as: "dim"}, {chord: 1, as: "dim"}, {chord: 1, as: "dim"}, {chord: 1, as: "dim"}],
+    bridge: [{chord: 1, as: "dim"}, {chord: 1, as: "dim"}, {chord: 1, as: "dim"}, {chord: 1, as: "dim"}],
   },
   form: {
-    plan: none, bars: none, energy: none, even: true,
+    even: true,
     sections: [{role: "verse", name: "The row", bars: 4, with: ["lead"]}, {role: "chorus", name: "Backwards", bars: 8, with: ["lead", "voice", "bass"]}, {role: "bridge", name: "Upside down", bars: 8, with: ["lead", "counter", "chords"]}, {role: "solo", name: "Silence", bars: 2, with: ["chords"]}, {role: "verse", name: "Both", bars: 12, tempo: [106, 70]}],
     key_change: -1,
   },
   dials: {leaps: 60, room: 45, clusters: 20, pauses: 20, contrast: 60, touch: 30},
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 15},
-  bass: {
-    sound: "Cello, model", player: "CELLO", walks: none, slides: none, octave: none, level: 2,
-    dark: none, pan: 16, chorus: none, echo: none, reverb: 14,
-  },
-  chords: {
-    player: "CONCERT GRAND", plays: "line", octave: none, level: -2, dark: none, pan: -6,
-    chorus: none, echo: none, reverb: 14,
-  },
+  bass: {sound: "Cello, model", player: "CELLO", level: 2, pan: 16, reverb: 14},
+  chords: {player: "CONCERT GRAND", plays: "line", level: -2, pan: -6, reverb: 14},
   lead: {
-    sound: "Clarinet, model", player: "CLARINET", in_thirds: none, tremolo: none, octave: none,
-    level: 2, dark: none, pan: 4, chorus: none, echo: none, reverb: 16,
+    sound: "Clarinet, model", player: "CLARINET", level: 2, pan: 4, reverb: 16,
   },
   bassline: {style: "fragments"},
   comping: {style: "fragments"},

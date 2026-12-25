@@ -4,7 +4,7 @@ let genre = {
   name: "FURNITURE", from: "CHARACTER", year: 1917, place: "Paris", tempo: [76, 92],
   feel: {loose: false},
   key: "C", scale: "mixolydian", tune_scale: "mixolydian",
-  harmony: {verse: [1, 7, 4, 1], bridge: none, settle: none, lean: none},
+  harmony: {verse: [1, 7, 4, 1], bridge: none, settle: false, lean: false},
   form: {
     energy: "flat",
     sections: [{role: "verse", name: "The pattern", bars: 4, times: 2}, {role: "verse", name: "Again", bars: 4, times: 8}],
@@ -27,7 +27,7 @@ let genre = {
   lead: {
     sound: "Flute, model", player: "FLUTE",
     line: [[0, 5, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 3, 4], [12, 5, 4], [16, 5, 2], [18, 5, 2], [20, 6, 2], [22, 5, 2], [24, 3, 4], [28, 1, 4], [32, 3, 2], [34, 3, 2], [36, 4, 2], [38, 3, 2], [40, 5, 4], [44, 3, 4], [48, 5, 2], [50, 3, 2], [52, 2, 2], [54, 3, 2], [56, 1, 6]],
-    phrases: none, level: 2, pan: -8, reverb: 18,
+    phrases: "vary", level: 2, pan: -8, reverb: 18,
   },
   counter: {
     sound: "Clarinet, model", plays: "sixths", player: "CLARINET", level: -1,

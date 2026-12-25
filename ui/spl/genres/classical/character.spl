@@ -2,14 +2,11 @@
 # murmur inside the hands, a shadow in the middle, the tune again, and a few bars after it that nobody expected.
 let genre = {
   name: "CHARACTER", from: "NOCTURNE", year: 1832, place: "London", tempo: [66, 84],
-  meter: "4/4",
-  feel: {swing: none, on: none},
-  key: "F",
+  meter: "4/4", key: "F",
   harmony: {
-    voicing: "triads", follow: none,
-    verse: [[1, 4, 5, 1, 6, 2, 5, 1], [1, 5, 1, 4, 2, 5, 1, 1]],
+    voicing: "triads", verse: [[1, 4, 5, 1, 6, 2, 5, 1], [1, 5, 1, 4, 2, 5, 1, 1]],
+    chorus: none,
     bridge: [6, {chord: 3, as: "major"}, 6, 2, {chord: 6, as: "7"}, 2, {chord: 5, as: "7"}, {chord: 5, as: "7"}],
-    held: none, split: none, blues: none, major_home: none,
   },
   form: {
     sections: [{role: "verse", name: "The song", bars: 8}, {role: "verse", name: "The song", bars: 8}, {role: "bridge", name: "A shadow", bars: 8, tempo: 92}, {role: "verse", name: "The song", bars: 8}, {role: "outro", name: "Afterword", bars: 4, tempo: [92, 70]}],

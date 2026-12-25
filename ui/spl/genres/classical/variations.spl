@@ -2,10 +2,11 @@
 # the chords never change, so the ear can always find it.
 let genre = {
   name: "VARIATIONS", from: "CLASSICAL", year: 1873, tempo: [76, 96],
-  feel: {swing: none, on: none, loose: false},
+  feel: {loose: false},
   harmony: {
     verse: [1, 4, 1, 5, 1, 4, 5, 1], chorus: [1, 4, 1, 5, 1, 4, 5, 1],
-    bridge: [6, 2, 6, {chord: 3, as: "major"}, 6, 2, {chord: 3, as: "major"}, 6], lean: none,
+    bridge: [6, 2, 6, {chord: 3, as: "major"}, 6, 2, {chord: 3, as: "major"}, 6], held: none,
+    lean: false,
   },
   form: {
     energy: [30, 45, 55, 40, 60, 95],
@@ -15,18 +16,7 @@ let genre = {
     trills: none, turns: 10, runs: 10, varies: 20, broken: none, swells: 25, echoes: 15,
     contrast: 45, touch: none,
   },
-  drums: {
-    kick: [],
-    snare: [],
-    clap: [],
-    hat: [],
-    open_hat: [],
-    tom: [],
-    rim: [],
-    bell: [],
-    rolls: false, steady: false, cycle: false, with_bass: false, kit: "Hand drum kit, sampled",
-    level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 12,
-  },
+  drums: {kit: "Hand drum kit, sampled", reverb: 12},
   bass: {sound: "Bassoon, model", player: "BASSOONS", pan: 6, reverb: 30},
   chords: {
     sound: "French horn, model", player: "HORNS", level: -8, pan: -8, reverb: 34,
@@ -34,7 +24,7 @@ let genre = {
   lead: {
     sound: "Oboe, model", player: "OBOES",
     line: [[0, 3, 6], [6, 4, 2], [8, 3, 4], [12, 1, 4], [16, 1, 6], [22, 2, 2], [24, 3, 4], [28, 1, 4], [32, 5, 4], [36, 3, 4], [40, 2, 4], [44, 1, 4], [48, 3, 4], [52, 2, 4], [56, 1, 8]],
-    in_thirds: true, octave: none, level: 3, pan: 0, reverb: 32,
+    in_thirds: true, octave: 0, level: 3, pan: 0, reverb: 32,
   },
   comping: {style: "inner voices"},
   percussion: {

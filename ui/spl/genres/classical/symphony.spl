@@ -3,7 +3,6 @@
 # trumpets and kettledrums.
 let genre = {
   name: "SYMPHONY", from: "ORCHESTRAL", year: 1788, dated: "stellate", tempo: [126, 144],
-  feel: {swing: 50, on: 16},
   key: "G",
   harmony: {
     verse: [[1, 1, 5, 5, 5, 5, 1, 1], [1, 1, 4, 1, 2, 5, 1, 1]],
@@ -16,18 +15,7 @@ let genre = {
   dials: {
     trills: 10, imitation: 25, slows: 10, swells: 30, accents: 35, contrast: 45,
   },
-  drums: {
-    kick: [],
-    snare: [],
-    clap: [],
-    hat: [],
-    open_hat: [],
-    tom: [],
-    rim: [],
-    bell: [],
-    rolls: false, steady: false, cycle: false, with_bass: false, kit: "Orchestral kit, sampled",
-    level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 21,
-  },
+  drums: {kit: "Orchestral kit, sampled", reverb: 21},
   beat: {style: "march"},
   bass: {level: -2, reverb: 30},
   chords: {level: 0, pan: -5, reverb: 36},

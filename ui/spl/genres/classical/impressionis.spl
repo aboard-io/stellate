@@ -2,18 +2,17 @@
 # chords slide side by side without wanting to go anywhere, and every colour is mixed softly into the next.
 let genre = {
   name: "IMPRESSIONIS", from: "CHARACTER", group: "MODERN CLASSICAL", tags: ["IMPRESSIONISM"],
-  year: 1894, place: "Paris", tempo: [50, 62], meter: "9/8",
-  feel: {swing: 50, on: 16},
-  key: "E", scale: "lydian", tune_scale: "lydian",
+  year: 1894, place: "Paris", tempo: [50, 62], meter: "9/8", key: "E", scale: "lydian",
+  tune_scale: "lydian",
   harmony: {
     voicing: "ninths", follow: "semitone",
     verse: [[{chord: 1, as: "maj7"}, {chord: 1, as: "maj7"}, {chord: 2, as: "9"}, {chord: 2, as: "9"}, {chord: 6, as: "m9"}, {chord: 6, as: "m9"}, {chord: 2, as: "9"}, {chord: 1, as: "maj7"}]],
     chorus: [[{chord: 1, as: "9"}, {chord: 2, as: "9"}, {chord: 3, as: "9"}, {chord: 2, as: "9"}, {chord: 5, as: "9"}, {chord: 4, as: "9"}, {chord: 2, as: "9"}, {chord: 1, as: "9"}]],
     bridge: [{chord: 1, as: "aug"}, {chord: 2, as: "aug"}, {chord: 1, as: "aug"}, {chord: 2, as: "aug"}],
-    settle: none, lean: none,
+    settle: false, lean: false,
   },
   form: {
-    energy: [15, 35, 60, 80, 40, 10], even: none,
+    energy: [15, 35, 60, 80, 40, 10], even: false,
     sections: [{role: "verse", name: "Flute alone", bars: 4, with: ["lead"]}, {role: "verse", name: "Haze", bars: 8, with: ["bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "Sliding chords", bars: 8, with: ["bass", "chords", "voice", "texture"], tempo: 108}, {role: "bridge", name: "Whole tones", bars: 8, with: ["bass", "chords", "counter", "rhythm", "texture"]}, {role: "verse", name: "Haze", bars: 8}, {role: "outro", name: "Last light", bars: 4, tempo: [88, 70], with: ["bass", "chords", "rhythm", "percussion"]}],
   },
   dials: {
@@ -22,7 +21,7 @@ let genre = {
   },
   drums: {reverb: 19},
   bass: {
-    sound: "Double bass, model", player: "BASSES", level: -4, pan: none, reverb: 40,
+    sound: "Double bass, model", player: "BASSES", level: -4, pan: 0, reverb: 40,
   },
   chords: {
     sound: "Slow strings, sampled", player: "MUTED STRGS", plays: "chords", level: -3, pan: 10,
