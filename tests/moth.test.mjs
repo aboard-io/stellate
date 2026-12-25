@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import words from '../ui/lib/l10n/index.js';
 globalThis.window = globalThis;
 globalThis.S88L10n = words;
-globalThis.Path2D = class { constructor(d) { this.d = d; } };
+let pathCreates = 0;
+globalThis.Path2D = class { constructor(d) { ++pathCreates; this.d = d; } };
 await import('../ui/moth-art.js');
 await import('../ui/moth.js');
 
@@ -74,11 +75,14 @@ test('a single print of the knitting per size, even on a triple density screen',
     assert.equal(canvas.width, 780);
     paint(quiet, true);
     paint(working, false);
+    const pathsAfter = pathCreates;
     assert.equal(back.calls.length, n);
     const prints = front.calls.filter(([op]) => op === 'drawImage');
     assert.equal(prints.filter(args => args.length === 6).length, 2);
     assert.equal(prints.filter(args => args.length === 10).length, working.wool.length);
     assert(prints.every(args => args[1] === prints[0][1]));
+    paint(working, false);
+    assert.equal(pathCreates, pathsAfter, 'no Path2D allocations on repeated frames');
     back.check();
     front.check();
   } finally {

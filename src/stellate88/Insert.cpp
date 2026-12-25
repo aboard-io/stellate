@@ -236,6 +236,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
             lat = 0;
             type = INS_MOTH;
         }
+        clean = false;
         moth->process(s, L, R, n, hand, wet);
         if (off && wet == 0) type = INS_OFF;
         return;

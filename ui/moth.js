@@ -100,6 +100,7 @@ function mount(el, host) {
   }
 
   let hand = 0, heldSlot = -1, pointer, bounds, redraw = true, released = false;
+  const heldKeys = new Set();
   let lastHz, lastHand, wasStill;
   let read = fitting(), paint, lastSlot, lastTrack, lastReport, lastDraw = -Infinity;
   const hint = h('span', { class: 'mt-hint', id: 'mt-hint' }, msg('moth-hint'));
@@ -119,6 +120,7 @@ function mount(el, host) {
   }
   function release() {
     pointer = null;
+    heldKeys.clear();
     if (!hand) return;
     if (index() === heldSlot && on(slots(t)[heldSlot])) run('moth.lamp', { hz: 0 });
     else M.call?.('mothLamp', t, heldSlot, 0);
@@ -127,7 +129,7 @@ function mount(el, host) {
     redraw = true;
   }
   function drag(e) {
-    if (pointer !== e.pointerId) return;
+    if (pointer !== e.pointerId || !bounds?.width || !bounds.height) return;
     const map = root.S88MothArt.layout(bounds.width, bounds.height);
     lead(map.hz(e.clientX - bounds.left));
   }
@@ -152,10 +154,15 @@ function mount(el, host) {
     if (!Object.hasOwn(steps, e.key)) return;
     e.preventDefault();
     e.stopPropagation();
+    heldKeys.add(e.key);
     const hz = hand || lastReport?.lamp || quiet.lamp;
     lead(Math.max(63, Math.min(16000, Math.round(hz * 2 ** (steps[e.key]/12)))));
   });
-  lamp.addEventListener('keyup', e => { if (Object.hasOwn(steps, e.key)) release(); });
+  lamp.addEventListener('keyup', e => {
+    if (!Object.hasOwn(steps, e.key)) return;
+    heldKeys.delete(e.key);
+    if (!heldKeys.size && pointer == null) release();
+  });
 
   const button = (key, label, onclick) => h('button', {
     class: 'pl-b', 'data-k': key, type: 'button', onclick,

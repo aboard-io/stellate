@@ -28,8 +28,15 @@ function stroke(g, colour, width) {
   g.stroke();
 }
 
+// (the letters of the page)
+const type = () => root.getComputedStyle?.(document.body).fontFamily || 'sans-serif';
+
+const paths = new Map();
+const glows = new WeakMap();
+
 function path(g, d, fill, edge, width = 1) {
-  const p = new Path2D(d);
+  let p = paths.get(d);
+  if (!p) { p = new Path2D(d); paths.set(d, p); }
   if (fill) { g.fillStyle = fill; g.fill(p); }
   if (edge) { g.lineWidth = width; g.strokeStyle = edge; g.stroke(p); }
 }
@@ -114,11 +121,11 @@ function jumper(g, w, h) {
   g.fillStyle = ink;
   g.font = 'bold 12px Georgia';
   g.fillText(msg('moth-label'), 0, -1, 64);
-  g.font = '9px monospace';
+  g.font = '600 9px ' + type();
   g.fillText(msg('moth-care'), 0, 10, 63);
   g.restore();
   g.fillStyle = '#d7d3de';
-  g.font = Math.max(11, 10*u)+'px monospace';
+  g.font = Math.max(11, 10*u)+'px ' + type();
   g.textAlign = 'center';
   for (let i = 0; i <= 8; ++i) {
     const px = hem + span*i/8;
@@ -133,9 +140,13 @@ function button(g, x, y, u, s) {
   g.save();
   g.translate(x, y);
   g.scale(u, u);
-  const glow = g.createRadialGradient(0, 0, 19, 0, 0, 96);
-  glow.addColorStop(0, '#ffdac774');
-  glow.addColorStop(1, '#ffdac700');
+  let glow = glows.get(g);
+  if (!glow) {
+    glow = g.createRadialGradient(0, 0, 19, 0, 0, 96);
+    glow.addColorStop(0, '#ffdac774');
+    glow.addColorStop(1, '#ffdac700');
+    glows.set(g, glow);
+  }
   g.globalAlpha = s.held ? 1 : .25 + .75*s.awake;
   g.fillStyle = glow;
   g.fillRect(-96, -96, 192, 192);
@@ -215,13 +226,20 @@ function kit(g, x, y, scale, s, still) {
   g.restore();
 }
 
+const HOLE = 'M0 -1 L.6 -.68 L.46 -.4 L1 -.3 L.7 .3 L.35 .48 L.4 .8 L0 1 L-.48 .67 L-.35 .4 L-1 .12 L-.6 -.6 Z';
+
 function slit(g, x, y, width, height, depth, fray) {
   g.save();
   g.translate(x, y);
   g.scale(width*(.24+depth), height*Math.sqrt(depth));
   g.globalAlpha = Math.min(1, depth*5);
-  path(g, 'M0 -1 L.6 -.68 L.46 -.4 L1 -.3 L.7 .3 L.35 .48 L.4 .8 L0 1 L-.48 .67 L-.35 .4 L-1 .12 L-.6 -.6 Z',
-    '#100f14');
+  // (a pale edge first: dark on dark wool, a hole would not be seen)
+  const edge = 1.5 / Math.max(1, width*(.24+depth)), rim = 1.5 / Math.max(1, height*Math.sqrt(depth));
+  g.save();
+  g.scale(1+2*edge, 1+2*rim);
+  path(g, HOLE, floss);
+  g.restore();
+  path(g, HOLE, '#0b0a0e');
   g.restore();
   g.save();
   g.translate(x, y);
@@ -239,15 +257,30 @@ function slit(g, x, y, width, height, depth, fray) {
   g.restore();
 }
 
+/** The strips of wool. The lowest are narrower than what the ear of the moth can tell apart, and some of them never get a
+ * reading. A gap there would look like a hole, so it is filled from the strips on both sides of it. */
+function woven(wool) {
+  const out = Array.from(wool);
+  for (let i = 1; i < 30 && i < out.length; ++i) {
+    if (wool[i] > 0) continue;
+    let a = i-1, b = i+1;
+    while (a >= 0 && !(wool[a] > 0)) --a;
+    while (b < wool.length && !(wool[b] > 0)) ++b;
+    if (a < 0 || b >= wool.length || b-a > 9) continue;
+    out[i] = wool[a] * (wool[b]/wool[a]) ** ((i-a)/(b-a));
+  }
+  return out;
+}
+
 function draw(g, w, h, s, still, paper, scale = 1) {
-  const { u, x, hem, span } = layout(w, h);
+  const { u, x, hem, span } = layout(w, h), wool = woven(s.wool);
   const lamp = x(s.lamp);
   g.save();
   g.globalCompositeOperation = 'lighter';
   const width = span/48;
-  for (let i = 0; i < s.wool.length; ++i) {
-    if (s.wool[i] < 1e-11) continue;
-    const a = clamp((Math.log10(s.wool[i])+11)/10);
+  for (let i = 0; i < wool.length; ++i) {
+    if (wool[i] < 1e-11) continue;
+    const a = clamp((Math.log10(wool[i])+11)/10);
     // Expose another impression of the same wool. Even at full light
     // you can still follow one thread down to the hem.
     g.globalAlpha = a*a;
@@ -257,7 +290,7 @@ function draw(g, w, h, s, still, paper, scale = 1) {
   }
   g.restore();
   for (const [hz, depth] of s.holes)
-    slit(g, x(hz), .68*h, Math.max(5*u, span*.009), h*.064, depth, s.fray);
+    slit(g, x(hz), .68*h, Math.max(8*u, span*.012), h*.08, depth, s.fray);
   button(g, lamp, .135*h, u, s);
   const bob = still ? 0 : s.wing*s.awake*.016 + s.chew*.065;
   const at = x(s.flight);

@@ -83,7 +83,9 @@
 .mt-hz {
   right: 3%;
   top: 2%;
-  font: 600 clamp(13px, 1.6vw, 20px) monospace;
+  font-size: clamp(13px, 1.4vw, 18px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: #ffb47f;
 }
 @media (max-height: 640px) {

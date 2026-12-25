@@ -26,6 +26,7 @@ private:
         float a = 0, b = 0, k = 0;
         float p[2] = {}, q[2] = {};
         void tune(float g, float width);
+        void tuneHz(float hzNorm, float width);
         float take(float x, int c);
     };
     struct Hole {
@@ -36,8 +37,9 @@ private:
         int head = 0, filled = 0, hop = 0, peak = 0;
         float level = 0, hold = 0, lock = 0, rest = 0;
         float dwell = 0, signal = 0;
-        float pos = 2000, phase = 0, flutter = 0, appetite = 0;
-        float g = 0, turn = 0, pull = 0;
+        float logPos = 10.965784f, lastLamp = 2000, lampLog = 10.965784f;
+        float phase = 0, flutter = 0, appetite = 0;
+        float g = 0, turn = 0, w = .24f, width = .24f, pull = 0;
         float quarter[2] = {}, touch = 0;
         Band wing;
         Hole holes[MothReport::places];
