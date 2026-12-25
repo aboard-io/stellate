@@ -14,9 +14,11 @@ try {
     // what is under the pointer stays there, through a wheel, a pinch on a trackpad and a turn back
     // Each step is measured against what is loaded at that step: headings keep a size to be read at, so a deeper level that
     // arrives half way changes the coordinate, and never the picture. Then the thing itself, as it was drawn.
-    const at = [500, 380];
+    // A heading and a frame's margin keep their size while what they are on grows, so near them a thing slides a little on the
+    // screen, and never the point that the eye turns on. A thing with nothing of that kind over it does not slide at all.
+    for (const [at, most] of [[[760, 300], 0.5], [[500, 380], 2.5], [[640, 420], 2.5], [[1100, 400], 2.5]]) {
     await p.mouse.move(...at);
-    let off = 0, drawn = 0;
+    let off = 0, drawn = 0, looks = 0;
     for (let i = 0; i < 60; ++i) {
       const r = await p.evaluate(([x, y, d, look]) => new Promise(done => {
         const under = () => map.scene.shown
@@ -33,18 +35,23 @@ try {
           requestAnimationFrame(() => requestAnimationFrame(() => {
             const n = map.scene.shown.find(s => s.id === u.id);
             const moved = n ? Math.hypot(n.x + share[0] * n.w - x, n.y + share[1] * n.h - y) : 0;
-            done({ step, drawn: moved });
+            // (once it goes in to a thing by itself, it is the map that moves and not the hand)
+            const held = /^(free|approach)$/.test(map.lock.state);
+            done({ step, drawn: held ? moved : 0, looked: held && !!n });
           }));
         };
         if (look) requestAnimationFrame(step); else step();
       }), [...at, i < 40 ? -7 : 9, i % 4 === 3]);
       off = Math.max(off, r.step);
       drawn = Math.max(drawn, r.drawn);
+      looks += r.looked ? 1 : 0;
     }
     assert(off < 0.01, why + 'the anchor moves ' + off);
-    assert(drawn < 0.5, why + 'the thing under the finger moves ' + drawn);
+    assert(looks >= 8, why + 'a thing is under the finger only ' + looks + ' times');
+    assert(drawn < most, why + at + ': the thing under the finger moves ' + drawn);
     say.push(why + 'anchor ' + off.toExponential(1) + ' px, the thing drawn ' + drawn.toFixed(2) + ' px');
     await p.waitForTimeout(250); if ((await state(p)).s !== 'free') await p.keyboard.press('Escape'); await rest(p); await p.keyboard.press('0'); await rest(p);
+    }
     // a tour: the work of a frame, no hole, no more held than allowed
     const t = await p.evaluate(async () => { const M = map, st = M.stats; st.work.length = 0; st.holes = 0; let seed = 3; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647, glyphs = [], calls = []; for (let i = 0; i < 24; ++i) { const l = M.scene.shown.filter(s => s.depth && s.w > 40 && s.kind === 'folder'), s = l[Math.floor(R() * l.length)]; if (i % 4 === 3 || !s) M.home(); else M.go(s.id); await new Promise(r => setTimeout(r, 60)); while (M.moving) { glyphs.push(M.draw.stats.glyphs || 0); calls.push(M.draw.stats.calls); await new Promise(r => requestAnimationFrame(r)); } } const w = [...st.work].sort((a, b) => a - b); return { n: w.length, mid: w[w.length >> 1], p95: w[Math.floor(w.length * 0.95)], max: w[w.length - 1], holes: st.holes, held: M.space.size, glyphs: Math.max(...glyphs), calls: Math.max(...calls) }; });
     say.push(why + JSON.stringify(t)); assert(t.p95 < 16.7, why + 'a frame is ' + t.p95 + ' ms of work'); assert.equal(t.holes, 0, why + 'frames with a hole'); assert(t.held.chunks <= 401); if (!q) assert(t.calls < 250, why + t.calls + ' calls'); await rest(p);

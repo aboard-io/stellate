@@ -186,11 +186,11 @@ function create(o) {
     const r = atScale(w, z);
     return { z, x: r.x + e[0] * r.w - size.w / 2 / z, y: r.y + e[1] * r.h - size.h / 2 / z };
   };
-  /** What the eye is over and from where, so that it can be come back to: by what is there and not by where that is, which changes with the files and with the window. null: it is at home */
-  function spot() {
+  /** What the eye is over and from where, so that it can be come back to: by what is there and not by where that is, which changes with the files and with the window. null: it is at home. OK: what may be named @param {((id: string) => boolean) | null} [ok] */
+  function spot(ok = null) {
     const h = home();
     if (Math.abs(v.z / h.z - 1) < 0.01 && Math.abs(v.x - h.x) * v.z < 4 && Math.abs(v.y - h.y) * v.z < 4) return null;
-    const f = scene.facing(size), s = f || { id: rootId(), ...A.place(v, { x: 0, y: 0, w: 1, h: tall() }) };
+    const f = scene.facing(size, ok), s = f || { id: rootId(), ...A.place(v, { x: 0, y: 0, w: 1, h: tall() }) };
     const at = (/** @type {number} */ n, /** @type {number} */ px) =>
       +n.toFixed(A.clamp(Math.ceil(Math.log10(Math.max(1, px))) + 1, 2, 15));
     return { id: s.id, eye: [

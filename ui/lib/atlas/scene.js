@@ -86,7 +86,7 @@ function create(o) {
     at: (x, y) => bar(x, y) || shown.findLast(s => inBox(s, x, y)) || null,
     /** what the eye faces: the deepest thing over the middle that is at least half the window either way
      * @param {{ w: number, h: number }} win */
-    facing: win => shown.findLast(s => s.kind !== 'bundle' && s.x <= win.w / 2 && s.x + s.w >= win.w / 2
+    facing: (win, ok = null) => shown.findLast(s => s.kind !== 'bundle' && (!ok || ok(s.id)) && s.x <= win.w / 2 && s.x + s.w >= win.w / 2
       && s.y <= win.h / 2 && s.y + s.h >= win.h / 2 && A.cover(s, win) >= 0.4) || null,
     /** @param {string} id */
     of: id => byId.get(id) || null,

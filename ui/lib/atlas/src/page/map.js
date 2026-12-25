@@ -74,7 +74,8 @@ function mountMap(box, app) {
   /** where the eye is as the state has it, as text */ let eyed = '';
   const same = (/** @type {any} */ e) => e?.wide ? [e.id, e.x, e.y, e.wide].join() : '';
   function eyeTold() {
-    const at = map.model.spot(), eye = at ? { id: at.id, x: at.eye[0], y: at.eye[1], wide: at.eye[2] } : null;
+    // (a part of a long list is made up here: nobody else knows it by a name)
+    const at = map.model.spot(id => !id.includes('\n')), eye = at ? { id: at.id, x: at.eye[0], y: at.eye[1], wide: at.eye[2] } : null;
     if (same(eye) === eyed) return;
     eyed = same(eye);
     app.eye(eye || { id: '' });
