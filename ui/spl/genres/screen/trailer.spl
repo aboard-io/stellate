@@ -1,28 +1,99 @@
-# TRAILER
+# TRAILER: three acts in two minutes. A few piano notes and a clock, a pulse that climbs, a hole, then one
+# enormous low note after another with silence between.
 let genre = {
-  name: "TRAILER", from: "EPICHYBRID", year: 2012, place: "Los Angeles", tempo: 128,
-  scale: "phrygian", tune_scale: "phrygian",
+  name: "TRAILER", from: "EPICHYBRID", year: 2010, place: "Los Angeles", tempo: [132, 146],
+  key: ["D", "C", "C#"], tune_scale: "harmonic minor",
   harmony: {
-    verse: [[1, 1, 1, 1], [1, 1, 6, 1]], chorus: [[1, 2, 3, 2], [1, 6, 7, 2]],
-    bridge: [4, 2, 1, 7],
+    verse: [[1, 1, 1, 1], [1, 1, 6, 6]],
+    chorus: [[1, 1, 6, 6], [1, 1, {chord: 2, as: "major"}, {chord: 2, as: "major"}]],
+    bridge: [6, 6, 4, 4], settle: false,
+  },
+  form: {
+    energy: [10, 25, 45, 70, 100, 100, 5],
+    sections: [{role: "verse", name: "Black", bars: 4, with: ["counter", "percussion"]}, {role: "verse", name: "Act one", bars: 8, with: ["counter", "percussion", "drone"]}, {role: "verse", name: "Act two", bars: 8, with: ["chords", "percussion", "bass", "counter"]}, {role: "chorus", name: "Climb", bars: 8, with: ["drums", "chords", "percussion", "bass", "rhythm"]}, {role: "break", name: "Hole", bars: 1, with: ["counter"]}, {role: "chorus", name: "Act three", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "voice", "rhythm"]}, {role: "chorus", name: "Act three", bars: 8, tempo: [100, 104]}, {role: "verse", name: "Title", bars: 4, with: ["counter", "voice"], tempo: 70}],
   },
   dials: {
-    tremolo: none, layers: 45, stops: 35, fills: 40, hurries: 10, swells: none, accents: 40,
-    contrast: 60,
+    layers: none, stops: 25, octaves: none, fills: 20, hurries: 10, swells: 20, accents: 50,
+    contrast: 55,
   },
   drums: {
-    kick: [0, 4, 8, 12],
-    tom: [0, 6, 8, 14],
-    reverb: 25,
+    kick: [{at: 0, hard: true}],
+    open_hat: [{at: 0, chance: 35}],
+    tom: [{at: 0, hard: true}, {at: 8, chance: 60}, 12, 14, {at: 15, chance: 50}],
+    then: [{kick: [{at: 0, hard: true}, {at: 6, hard: true}], tom: [{at: 0, hard: true}, {at: 6, hard: true}]}],
+    level: -7, echo: 10, reverb: 42, effect: {type: "hard", amount: 30, mix: 45},
   },
-  bass: {reverb: 12},
-  chords: {pan: 0, reverb: 34},
+  bass: {
+    sound: "Reese bass", player: "LOW END", octave: 0, level: -1, dark: 0, reverb: 10,
+    effect: {type: "hard", amount: 35, mix: 50},
+  },
+  chords: {
+    sound: "Cello section, model", player: "SHORT CELLOS", level: -8, pan: -8, reverb: 22,
+  },
   lead: {
-    sound: "Brass section, model", player: "BRASS SECTION", sings: "MAQAM", level: 2, dark: 2,
-    pan: 10, reverb: 42,
+    sound: "Choir aahs, model", player: "CHOIR", phrases: "hold", level: 0, pan: 0, reverb: 46,
+  },
+  bassline: {style: "sub", rhythms: [[0]], held: 60},
+  comping: {
+    style: "film pulse", by: "pulse", notes: [14, 16], held: 30, moves: 8,
+    phrases: {aaaa: 1, abab: 2, aabb: 1},
   },
   melody: {
-    by: {riff: 2, tones: 2}, notes: [3, 8], rests: 24, shape: "rises", chorus: "higher",
+    style: "anthem", by: {tones: 2, riff: 2}, notes: [2, 4], held: 80, rests: 16, range: [1, 9],
+    shape: "rises", leaps: 20,
   },
-  style: {air: true},
+  percussion: {
+    sound: "World kit, model", plays: "hand drums", steps: {clap: [0, 4, 8, 12]},
+    player: "CLOCK", level: -22,
+  },
+  drone: {
+    sound: "Swelling string drone", plays: "drone", player: "DRONE", level: -26,
+  },
+  rhythm: {
+    sound: "Violin section, model", plays: "running", player: "RISING STRS", level: 10,
+  },
+  texture: {
+    sound: "Brass section, model", plays: "stabs",
+    line: [[0, 1, 14], [16, 0, 16]],
+    player: "HORN BLAST", octave: -2, level: 6,
+  },
+  counter: {
+    sound: "Grand piano, model", plays: "own",
+    line: [[0, 5, 6], [8, 3, 8], [16, 1, 12], [32, 5, 6], [40, 6, 8], [48, 1, 12]],
+    player: "PIANO", level: 2,
+  },
+  voice: {sound: "Trombone, model", plays: "held", player: "TROMBONES", level: 2},
+  style: {air: true, glue: 7},
+}
+
+let reading = {
+  defines: [
+    "Built for two minutes and three acts",
+    "A single, loud, low brass note as an event",
+    "Silence just before the loudest moment",
+    "Designed sounds and an orchestra on equal terms",
+    "A pulse that climbs, and a last note under the title",
+  ],
+  tempo: [128, 150],
+  meter: ["4/4"],
+  scale: ["harmonic minor", "minor"],
+  chords: "few",
+  has: ["brass", "choir", "piano", "cello", "orch kick", "reese"],
+  lacks: ["drum kit", "guitar", "singer"],
+  rhythm: "A clock, then sixteenths, then blows with room around them. The drums hit with the picture's cuts.",
+  melody: "Three or four piano notes at the start. After that the rhythm and the rise do the work.",
+  harmony: "One minor chord, one other, and the flat second for alarm.",
+  instruments: "Low brass, real or synthesized, large drums, choir, short strings, piano, risers and impacts.",
+  form: "Quiet, climb, a hole, blows, title. The film's own score is seldom in it, since that is written later.",
+  production: "As loud as a cinema allows, with a very wide low end. Every sound is a sound effect as well as a note.",
+  who: "John Beal, Zack Hemsey, Hans Zimmer; music houses that write for trailers alone",
+  where: "Los Angeles",
+  when: "As a trade from the 1970s; the low blast from 2010",
+  from: ["film scores", "sound design", "industrial music"],
+  led_to: ["epic library music", "game trailers"],
+  hear: ["Mind Heist, Zack Hemsey, 2010", "Inception, Hans Zimmer, 2010"],
+  articles: ["Trailer music", "BRAAAM", "Hans Zimmer"],
+  sure: "well",
+  own: ["The three acts and the title of Mind Heist"],
+  cannot: ["No riser that lasts as long as the bars before the hole"],
 }

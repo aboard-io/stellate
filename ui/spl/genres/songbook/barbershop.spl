@@ -1,34 +1,77 @@
-# BARBERSHOP
+# BARBERSHOP: four men, no instruments. The second voice has the tune, the tenor floats above it, the bass walks
+# below, the baritone takes what is left, and they wait on each chord until it rings.
 let genre = {
-  name: "BARBERSHOP", group: "VOCAL GROUPS", year: 1910, place: "New York", tempo: 100,
-  feel: {swing: 58},
-  key: "A#",
+  name: "BARBERSHOP", group: "VOCAL GROUPS", year: 1910, place: "New York", tempo: [78, 96],
+  feel: {loose: true},
+  key: ["A#", "C", "A"],
+  theory: {tuning: "tuning/europe/just"},
   harmony: {
-    voicing: "sevenths",
-    verse: [[1, 6, 4, 5], [1, {chord: 3, as: "7"}, {chord: 6, as: "7"}, {chord: 6, as: "7"}]],
-    chorus: [[2, 5, 1, 1], [{chord: 2, as: "7"}, {chord: 5, as: "7"}, 1, 1], [{chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}, 1]],
-    bridge: [1, 5, 6, 4], settle: true, lean: true,
+    voicing: "dominant",
+    verse: [[1, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}, 1, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}], [1, {chord: 1, as: "7"}, 4, {chord: 4, as: "dim"}, 1, {chord: 2, as: "7"}, {chord: 5, as: "7"}, 1]],
+    chorus: [[{chord: 1, as: "7"}, {chord: 3, as: "7"}, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1], [1, {chord: 3, as: "7"}, {chord: 6, as: "7"}, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}, 1, 1]],
+    bridge: [{chord: 3, as: "7"}, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}],
+    held: true, settle: true, lean: true, major_home: true,
   },
-  form: {even: true},
+  form: {
+    energy: [50, 65, 85, 60, 90, 100], even: true,
+    sections: [{role: "verse", name: "Verse", bars: 8, with: ["bass", "chords", "lead", "voice"], tempo: [88, 92]}, {role: "verse", name: "Verse", bars: 8, with: ["bass", "chords", "lead", "voice"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["bass", "chords", "lead", "voice"]}, {role: "bridge", name: "Swing it", bars: 8, with: ["bass", "chords", "lead", "voice"], tempo: 124}, {role: "chorus", name: "Chorus", bars: 8, with: ["bass", "chords", "lead", "voice"], tempo: [96, 84]}, {role: "chorus", name: "Tag", bars: 4, with: ["bass", "chords", "lead", "voice"], tempo: [72, 44]}],
+    key_change: 1,
+  },
   dials: {
-    slides: 25, answers: 15, rich: 45, rubato: 30, pauses: 15, slows: 40, swells: 30,
+    slides: 20, rubato: 40, pauses: 18, slows: 35, swells: 40, contrast: 20, echo: 12,
   },
-  drums: {plays: false, kit: "Hand drum kit, sampled"},
-  bass: {
-    sound: "Bass choir, sung", player: "BASS SINGERS", level: -1, reverb: 30,
-  },
+  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 14},
+  bass: {sound: "Bass choir, sung", level: -1, reverb: 22},
   chords: {
-    sound: "Soprano quartet, sung", player: "BARITONE", level: -3, pan: -12, reverb: 35,
+    sound: "Tenor duet, sung", player: "BARITONE", level: -3, pan: -14, reverb: 24,
   },
   lead: {
-    sound: "Lead singer, sung", phrases: "hold", sings: "BARBERSHOP", level: -1, pan: 10,
-    reverb: 35, moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Lead singer, sung", phrases: "pairs", sings: "BARBERSHOP", level: -5, pan: 6,
+    reverb: 22,
   },
   bassline: {style: "vocal bass"},
   comping: {style: "inner voices"},
   melody: {
-    style: "music hall", notes: [4, 7], held: 92, pickups: 55, chromatic: 20,
+    style: "show tune", by: {song: 4}, notes: [2, 5], held: 100, rests: 0, range: [-3, 6],
+    leaps: 18, chromatic: 14,
   },
-  voice: {sound: "Tenor duet, sung", plays: "thirds", level: 1},
-  style: {sound: "choral", mix: "BARBERSHOP", glue: 3},
+  voice: {
+    sound: "Alto, sung", plays: "sixths", player: "TENOR", octave: 1, level: -11,
+  },
+  style: {sound: "choral", mix: "BARBERSHOP", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "Four voices and nothing else",
+    "The tune in the second voice from the top",
+    "A chord under every note of the tune, all moving together",
+    "Seventh chords a third of the time or more",
+    "Chords tuned pure until they ring",
+  ],
+  tempo: [72, 100],
+  meter: ["4/4"],
+  scale: ["major"],
+  chords: "many",
+  has: ["singer", "bass choir", "tenor duet", "alto"],
+  lacks: ["drum", "piano", "guitar", "synth", "violin"],
+  rhythm: "Follows the words. A chord may be held as long as it sounds good; a middle part may swing.",
+  melody: "Plain, by step and half step, from the songs of 1890 to 1920.",
+  harmony: "Seventh chords that go round the circle of fifths. The article gives their share of the time as 35 to 60 in a hundred.",
+  instruments: "Tenor above, lead with the tune, baritone in the gaps, bass underneath. The names are for the part, not for the kind of person.",
+  form: "Verse, chorus, a change of pace, the chorus and a tag: a last few bars where one holds a note and the rest move.",
+  production: "Four people in a half circle in a room that rings.",
+  who: "African American quartets of the 1890s and after, among them early singers in barbershops; the American Quartet, the Haydn Quartet; Sweet Adelines and Barbershop Harmony Society groups",
+  where: "The United States first; clubs now in many countries",
+  when: "From the 1890s; revived in 1938 and sung ever since",
+  from: ["African American close harmony", "parlour songs", "minstrel and vaudeville quartets"],
+  led_to: ["doo-wop", "contest quartets and choruses"],
+  hear: ["Sweet Adeline, Haydn Quartet, 1904", "Lida Rose, Buffalo Bills, 1957"],
+  articles: ["Barbershop music"],
+  sure: "well",
+  own: ["Lida Rose and the plan of the speeds"],
+  cannot: [
+    "The tenor keeps a third over the tune and does not choose the missing note of the chord",
+    "No swipe, where one chord turns into another on a held word",
+  ],
 }

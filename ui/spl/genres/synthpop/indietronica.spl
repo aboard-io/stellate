@@ -1,29 +1,93 @@
-# INDIETRONICA
+# INDIETRONICA: a song written in two bedrooms and posted between them. Small clicking drums, a warm organ of a
+# synthesizer, a guitar that comes in late, and two soft voices who do not agree.
 let genre = {
-  name: "INDIETRONICA", from: "SYNTHPOP", year: 2003, place: "Seattle", tempo: 114,
+  name: "INDIETRONICA", from: "SYNTHPOP", year: 2003, place: "Seattle", tempo: [100, 122],
+  key: ["D", "G", "A"], scale: "major", tune_scale: "major",
   harmony: {
-    verse: [[1, 3, 1, 3], [1, 6, 3, 6]], chorus: [[1, 3, 1, 3], [1, 4, 7, 5]],
+    verse: [[1, 1, 4, 4], [1, 6, 4, 4]], chorus: [[4, 1, 5, 6], [1, 5, 4, 4]],
+    bridge: [6, 4, 1, 5], settle: false,
+  },
+  form: {
+    energy: [20, 40, 60, 55, 85, 95, 30],
+    sections: [{role: "verse", name: "Clicks", bars: 4, with: ["rhythm", "percussion"]}, {role: "verse", name: "His side", bars: 8, with: ["drums", "lead", "rhythm", "percussion"]}, {role: "chorus", name: "Together", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm"]}, {role: "verse", name: "Her side", bars: 8, with: ["drums", "bass", "rhythm", "voice", "percussion", "texture"]}, {role: "chorus", name: "Together", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm", "counter"]}, {role: "chorus", name: "Guitar", bars: 8, with: ["drums", "bass", "chords", "counter", "rhythm", "texture", "percussion"]}, {role: "verse", name: "Clicks", bars: 4, with: ["rhythm", "lead"]}],
   },
   dials: {
-    room: none, layers: 30, octaves: none, broken: 25, chops: 10, touch: none, echo: 15,
-    wear: 20,
+    rolls: 10, layers: 35, dropouts: 15, stops: none, octaves: none, ghosts: 15, hat_rolls: 25,
+    claps: none, swells: none, touch: none, space: 56, echo: none, wear: 15,
   },
   drums: {
-    kick: [0, 6, 10],
-    hat: [0, 1, 3, 4, 5, 7, 8, 9, 11, 12, 13, 15],
-    then: [{kick: [0, 3, 10]}],
-    kit: "Electronic kit, sampled", level: 1, dark: 1, reverb: 20,
+    kick: [0, {at: 3, chance: 35}, {at: 6, chance: 55}, 10],
+    snare: [4, 12, {at: 15, chance: 25}],
+    clap: [],
+    hat: [0, {at: 1, chance: 35}, 2, 4, 6, {at: 7, chance: 45}, 8, 10, {at: 11, chance: 35}, 12, 14],
+    rim: [{at: 7, chance: 40}, {at: 9, chance: 35}],
+    then: [{kick: [0, {at: 5, chance: 50}, 8, {at: 11, chance: 40}], snare: [4, {at: 11, chance: 30}, 12]}],
+    kit: "Lo-fi kit, sampled", level: -22, dark: 1, reverb: 6,
+    effect: {type: "crush", amount: 15, mix: 30},
   },
-  bass: {sound: "Ladder bass", reverb: 3},
-  chords: {pan: -19, echo: 23, reverb: 34, grows: {type: "BBD", low: 8, high: 24}},
+  beat: {style: "electro"},
+  bass: {
+    sound: "Square bass", player: "BASS", octave: 0, level: -4, dark: 0, reverb: 2,
+  },
+  chords: {
+    sound: "Drifting saw pad", player: "WARM SYNTH", level: -6, pan: -12, chorus: 0, reverb: 22,
+  },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", level: -1, pan: 17, chorus: 8, echo: 33,
-    reverb: 34, grows: none,
+    player: "HIS VOICE", sings: "SOFT", level: -4, pan: -4, echo: 0, reverb: 12,
   },
-  bassline: {style: "electro"},
-  comping: {style: "arpeggiator"},
   melody: {
-    style: "quiet song", by: {song: 2, riff: 2}, offbeat: 46, rests: 28, leaps: 26,
-    chorus: {busier: 1, higher: 2},
+    style: "quiet song", notes: [5, 8], offbeat: 22, range: [-2, 6], leaps: 14,
   },
+  percussion: {
+    sound: "World kit, model", plays: "hand drums",
+    steps: {clap: [{at: 2, chance: 60}, {at: 5, chance: 40}, {at: 9, chance: 50}, {at: 14, chance: 60}], open_hat: [{at: 11, chance: 25}]},
+    player: "GLITCH", level: 7,
+  },
+  rhythm: {
+    sound: "Combo organ, synth", plays: "arpeggio", player: "LITTLE ORGAN", level: 4,
+  },
+  texture: {
+    sound: "Glockenspiel, model", plays: "arpeggio", player: "BELLS", level: 2,
+  },
+  counter: {
+    sound: "Electric guitar, model", plays: "counter", player: "GUITAR", level: 30,
+  },
+  voice: {sound: "Alto, sung", plays: "own", player: "HER VOICE", level: -9},
+  style: {mix: "INDIE POP", glue: 3},
+}
+
+let reading = {
+  defines: [
+    "Indie songwriting on a home computer",
+    "Small, clicking, broken drum sounds",
+    "Soft voices close to the microphone",
+    "A guitar or piano among the machines",
+    "Plain major-key tunes about distance",
+  ],
+  tempo: [94, 128],
+  meter: ["4/4"],
+  scale: ["major"],
+  chords: "few",
+  has: ["singer", "alto", "guitar", "organ", "glockenspiel", "lo-fi"],
+  lacks: ["violin", "trumpet", "accordion"],
+  rhythm: "Straight, but filled with tiny extra hits and holes.",
+  melody: "Even eighths near to speech, small steps, one line after another.",
+  harmony: "Home and the fourth, with the sixth for shade.",
+  instruments: "Laptop, sampler, old synthesizers and organs, electric guitar, piano, glockenspiel, two singers.",
+  form: "Grows from clicks to a full band, and the guitar comes last. Two singers may tell two sides.",
+  production: "Made at home and sent by post as unfinished tapes; clear, dry and small.",
+  who: "The Postal Service (Ben Gibbard and Jimmy Tamborello, with Jenny Lewis), The Notwist, Lali Puna, Styrofoam",
+  where: "Seattle and Los Angeles; Munich and Weilheim",
+  when: "About 1998 to 2010",
+  from: ["indie rock", "glitch and other computer music", "synth-pop"],
+  led_to: ["bedroom pop", "chillwave"],
+  hear: [
+    "Such Great Heights, The Postal Service, 2003",
+    "Nothing Better, The Postal Service, 2003",
+    "Consequence, The Notwist, 2002",
+  ],
+  articles: ["The Postal Service", "Electronic music"],
+  sure: "well",
+  own: ["The German bands, the bells and the chords"],
+  cannot: ["The clicks are a woodblock, not cut pieces of sound"],
 }

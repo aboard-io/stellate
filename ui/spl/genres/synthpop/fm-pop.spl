@@ -1,31 +1,75 @@
-# FM POP
+# FM POP: quick, bright and high. Glassy digital keys, a riff in leaping notes, an acoustic guitar under it, and
+# a chorus that climbs a whole octave and a half to its last note.
 let genre = {
-  name: "FM POP", from: "SYNTHPOP", year: 1985, place: "Oslo", tempo: 169, scale: "major",
-  tune_scale: "major",
+  name: "FM POP", from: "SYNTHPOP", year: 1985, place: "Oslo", tempo: [158, 172],
+  scale: "major", tune_scale: "major",
   harmony: {
-    verse: [[6, 6, 4, 4, 1, 1, 5, 5], [1, 1, 5, 5, 6, 6, 4, 4]],
-    chorus: [[6, 6, 4, 4, 1, 1, 5, 5], [4, 4, 5, 5, 6, 6, 1, 1]],
+    verse: [[6, 4, 1, 5], [6, 3, 4, 5]], chorus: [[1, 3, 4, 5], [1, 5, 6, 4]],
+    bridge: [3, 3, 4, 4],
+  },
+  form: {
+    sections: [{role: "verse", name: "Riff", bars: 8, with: ["drums", "bass", "counter", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "chorus", name: "Climb", bars: 8}, {role: "verse", name: "Riff", bars: 8, with: ["drums", "bass", "counter", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "chorus", name: "Climb", bars: 8}, {role: "bridge", name: "Night", bars: 8, with: ["drums", "chords", "texture", "rhythm"]}, {role: "chorus", name: "Climb", bars: 8}],
   },
   dials: {
-    varies: 10, room: none, layers: none, octaves: 15, broken: 25, fills: 25, touch: none,
-    bright: 57,
+    leaps: 20, layers: 10, stops: none, octaves: 25, strum: 15, fills: 15, claps: none,
+    swells: none, touch: none, echo: 12, bright: 62,
   },
   drums: {
-    kick: [0, 8],
-    clap: [4, 12],
-    hat: [2, 6, 10, 14],
-    then: [{kick: [0, 8, 10]}],
-    reverb: 19,
+    kick: [0, 8, {at: 10, chance: 45}],
+    clap: [],
+    reverb: 20,
   },
-  bass: {sound: "Ladder bass", reverb: 2},
-  chords: {pan: -18, echo: 23, reverb: 34},
-  lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "POP", level: -1, pan: 21, chorus: 8,
-    echo: 33, reverb: 33, grows: {type: "TAPE", low: 6, high: 18},
+  bass: {sound: "FM bass", player: "BASS", octave: 0, level: 0, dark: 0},
+  chords: {
+    sound: "Steel guitar, model", player: "GUITAR", level: -4, pan: -20, chorus: 0, reverb: 16,
   },
-  bassline: {style: "pop bass"},
-  comping: {style: "big chords"},
+  lead: {sings: "POP", level: -3, reverb: 26},
+  bassline: {style: "synth octaves"},
+  comping: {style: "strum"},
   melody: {
-    style: "city lights", by: {riff: 1, song: 2}, held: 66, leaps: 34, repeats: 28,
+    style: "pop hook", notes: [4, 7], offbeat: 24, held: 90, range: [-4, 8],
+    shape: {rises: 3, arch: 1}, leaps: 30, chorus: {higher: 4},
   },
+  rhythm: {
+    sound: "Bell piano, FM", plays: "arpeggio", player: "E PIANO", level: -8,
+  },
+  texture: {sound: "FM pad", plays: "held", player: "GLASS PAD"},
+  counter: {
+    sound: "Digital lead", plays: "unison",
+    line: [[0, 3, 1], [2, 5, 1], [3, 8, 2], [6, 7, 1], [8, 5, 1], [10, 6, 1], [11, 5, 2], [14, 3, 1], [16, 2, 1], [18, 4, 1], [19, 6, 2], [22, 5, 1], [24, 5, 1], [26, 3, 1], [27, 2, 2], [30, 1, 1]],
+    player: "RIFF",
+  },
+  voice: {sound: "FM bell", plays: "thirds", player: "BELLS", level: -14},
+}
+
+let reading = {
+  defines: [
+    "Digital synthesizers with glassy keys, bells and hard basses",
+    "A riff everyone knows before the singer starts",
+    "Quick and in a major key",
+    "A guitar or real drums kept in the band",
+    "A chorus that climbs to a very high note",
+  ],
+  tempo: [154, 176],
+  meter: ["4/4"],
+  scale: ["major"],
+  chords: "few",
+  has: ["singer", "fm bass", "digital lead", "fm pad|fm bell|bell piano", "steel guitar"],
+  lacks: ["violin", "sax", "organ", "accordion"],
+  rhythm: "Fast, light, and in half time to the ear: the backbeat is what you dance to.",
+  melody: "Low and near in the verse. The chorus starts at the bottom and goes up by leaps.",
+  harmony: "Major-key chords that start away from home, a bar each.",
+  instruments: "The Yamaha DX7 and its kin, older analogue machines beside it, acoustic guitar, drums, a singer with a wide range.",
+  form: "Riff, two verses, chorus, riff, verse, chorus, a quiet middle, chorus.",
+  production: "Hard, bright and glossy, with a long white echo on the snare.",
+  who: "a-ha; producers and players across pop with the same keyboard",
+  where: "Oslo and London; the instrument from Hamamatsu",
+  when: "About 1983 to 1989",
+  from: ["synth-pop", "new wave"],
+  led_to: ["the pop ballad sound of the late 1980s", "vaporwave, which slowed it down"],
+  hear: ["Take On Me, a-ha, 1985", "The Sun Always Shines on T.V., a-ha, 1985"],
+  articles: ["Take On Me", "Yamaha DX7"],
+  sure: "well",
+  own: ["The name and the borders of this kind of song are the program's own"],
+  cannot: ["The riff and the chords are new ones"],
 }

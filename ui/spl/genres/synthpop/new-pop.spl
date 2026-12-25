@@ -1,34 +1,82 @@
-# NEW POP
+# NEW POP: old independent bands decide to be rich and shiny. A chopping guitar, a walking disco bass, a real
+# string section, a saxophone, and a singer in a good suit who means about half of it.
 let genre = {
-  name: "NEW POP", from: "TECHNO-POP", year: 1980, place: "Liverpool", scale: "dorian",
-  tune_scale: "dorian",
+  name: "NEW POP", from: "TECHNO-POP", year: 1982, place: "London", tempo: [112, 126],
+  feel: {loose: true},
+  key: ["F", "D", "G"], scale: "major", tune_scale: "major",
   harmony: {
-    voicing: "triads", verse: [[1, 4, 1, 4], [1, 1, 7, 4]],
-    chorus: [[3, 7, 1, 4], [4, 7, 1, 1]],
+    verse: [[1, {chord: 2, as: "m7"}, 1, {chord: 2, as: "m7"}], [{chord: 2, as: "m7"}, {chord: 5, as: "9"}, 1, {chord: 6, as: "m7"}]],
+    chorus: [[4, {chord: 3, as: "m7"}, {chord: 2, as: "m7"}, 5], [1, {chord: 3, as: "m7"}, 4, {chord: 5, as: "sus4"}]],
+    bridge: [{chord: 6, as: "m7"}, {chord: 6, as: "m7"}, 4, 5],
+  },
+  form: {
+    sections: [{role: "verse", name: "Curtain", bars: 4, with: ["drums", "bass", "chords", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "voice", "rhythm", "percussion"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "voice", "rhythm", "percussion"]}, {role: "bridge", name: "Sax", bars: 8, with: ["drums", "bass", "chords", "counter", "texture", "percussion"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "voice", "rhythm", "percussion"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "voice", "rhythm", "percussion"]}],
   },
   dials: {
-    varies: none, layers: none, stops: 10, octaves: 15, broken: none, strum: 20, claps: 20,
-    cross: none, swells: 15, touch: none, bright: 56,
+    trills: none, runs: 10, thirds: none, layers: none, stops: 12, octaves: 30, strum: 20,
+    pushes: 18, fills: none, claps: 12, swells: 25, echo: none,
   },
   drums: {
-    kick: [0, 8],
-    hat: [0, 1, 2, 4, 6, 8, 10, 12, 14],
-    open_hat: [10],
-    then: [{kick: [0, 3, 8]}],
-    kit: "Rhythm box kit", reverb: 19,
+    hat: [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14],
+    open_hat: [{at: 14, chance: 50}],
+    reverb: 12,
   },
-  bass: {
-    sound: "Finger bass, model", player: "UPRIGHT", slides: false, level: 2, reverb: 1,
-  },
+  bass: {sound: "Finger bass, model", player: "BASS", level: -1},
   chords: {
-    sound: "Poly synth", pan: -19, reverb: 36, grows: {type: "BBD", low: 8, high: 24},
+    sound: "Electric guitar, model", player: "GUITAR", level: 0, pan: -20, chorus: 25,
+    reverb: 12,
   },
   lead: {
-    sound: {"Lead singer, sung": 5, "Alto sax, model": 1}, sings: "DEADPAN", level: -1, pan: 15,
-    reverb: 38, grows: none,
+    sound: "Lead singer, sung", player: "SINGER", sings: "POP", level: -8, pan: 0, echo: 10,
   },
   bassline: {style: "disco walk"},
+  comping: {style: "funk"},
   melody: {
-    style: "pop hook", offbeat: 50, held: 84, rests: 24, leaps: 30, chorus: {new: 3, higher: 2},
+    style: "pop hook", notes: [5, 8], offbeat: 34, range: [-3, 8], leaps: 30,
+    chorus: {higher: 3},
   },
+  percussion: {
+    sound: "Hand drum kit, model", plays: "congas", player: "CONGAS", level: -40,
+  },
+  rhythm: {sound: "Grand piano, model", plays: "stabs", player: "PIANO"},
+  texture: {
+    sound: "String ensemble, model", plays: "varied", player: "STRINGS", level: 6,
+  },
+  counter: {sound: "Alto sax, model", plays: "own", player: "SAX"},
+  voice: {
+    sound: "Alto trio, sung", plays: "thirds", player: "BACKING", level: -17,
+  },
+  style: {sound: "pop", mix: "NEW WAVE", air: true},
+}
+
+let reading = {
+  defines: [
+    "Danceable, tuneful and dear to make",
+    "Bands from after punk who wanted the charts",
+    "Funk guitar and a disco bass",
+    "Strings, brass and saxophone, real ones",
+    "Clever words, sung as if on a stage",
+  ],
+  tempo: [108, 130],
+  meter: ["4/4"],
+  scale: ["major"],
+  chords: "many",
+  has: ["singer", "electric guitar", "finger bass", "string ensemble", "sax", "conga", "alto trio"],
+  lacks: ["accordion", "organ", "tuba"],
+  rhythm: "Disco's four beats with a lighter hand, and a guitar that chops the sixteenths.",
+  melody: "Wide and theatrical, with a jump up at the chorus.",
+  harmony: "Major, with minor sevenths and ninths borrowed from soul.",
+  instruments: "Guitar, bass, drums, congas, piano, synthesizers, strings, saxophone, backing singers.",
+  form: "Verse and chorus with a grand opening, a solo, and the chorus until the fade.",
+  production: "Large and glossy. The producer is as famous as the band.",
+  who: "ABC, Orange Juice, Scritti Politti, Dexys Midnight Runners, Haircut One Hundred; Trevor Horn as producer",
+  where: "Britain",
+  when: "About 1981 to 1985",
+  from: ["post-punk", "disco", "soul", "synth-pop"],
+  led_to: ["the British pop of the middle 1980s", "sophisti-pop"],
+  hear: ["The Look of Love, ABC, 1982", "Rip It Up, Orange Juice, 1982", "Poison Arrow, ABC, 1982"],
+  articles: ["New pop", "Synth-pop"],
+  sure: "well",
+  own: ["The chords, the guitar part and some of the names"],
+  cannot: ["No spoken aside in the middle"],
 }

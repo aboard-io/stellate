@@ -1,36 +1,89 @@
-# HORRORSCORE
+# HORRORSCORE: the Hammer manner. A motif of three notes as heavy as a name, struck again a tone higher against
+# itself; kettledrums, snarling brass, and a chase.
 let genre = {
-  name: "HORRORSCORE", from: "GOLDEN AGE", year: 1958, place: "Bray", tempo: 76, key: "D",
-  scale: "phrygian", tune_scale: "phrygian",
+  name: "HORRORSCORE", from: "GOLDEN AGE", year: 1958, place: "Bray", tempo: [84, 104],
+  key: ["D", "C", "E"], scale: "harmonic minor", tune_scale: "phrygian",
   harmony: {
-    voicing: "sevenths", follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 1, 2]],
-    chorus: [[1, 2, 3, 2], [1, 1, {chord: 2, as: "dim"}, 1]], bridge: [2, 4, 3, 2],
+    follow: "stay",
+    verse: [[1, 1, {chord: 2, as: "major"}, 1], [1, 1, {chord: 7, as: "dim"}, 1]],
+    chorus: [[1, {chord: 2, as: "major"}, 1, {chord: 7, as: "dim"}], [1, 1, {chord: 4, as: "dim"}, 1]],
+    bridge: [6, {chord: 3, as: "major"}, 4, {chord: 5, as: "7"}], settle: false, lean: false,
+    split: false,
+  },
+  form: {
+    sections: [{role: "chorus", name: "The name", bars: 8}, {role: "verse", name: "The road", bars: 8, with: ["bass", "lead", "texture", "drone"]}, {role: "verse", name: "The coach", bars: 8, with: ["drums", "bass", "chords", "lead"], tempo: [126, 140]}, {role: "bridge", name: "The bride", bars: 8, with: ["chords", "bass", "voice"], tempo: [70, 76]}, {role: "chorus", name: "The name", bars: 8}, {role: "verse", name: "Pursuit", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm"], tempo: [132, 150]}, {role: "chorus", name: "Dawn", bars: 4, tempo: [72, 50]}],
   },
   dials: {
-    trills: none, runs: none, tremolo: 40, imitation: none, drone: 25, stops: 15, clusters: 45,
-    rubato: none, pauses: 10, slows: none, swells: 45,
+    runs: none, tremolo: 30, imitation: none, stops: 10, strum: none, clusters: 25,
+    rubato: none, slows: none, swells: 40, accents: 40, contrast: 45,
   },
   drums: {
-    kick: [],
-    tom: [0, 3, 8, 15],
-    rim: [13],
-    level: 1, reverb: 26,
+    kick: [0, {at: 8, chance: 60}],
+    snare: [{at: 12, chance: 40}, {at: 14, chance: 60}, {at: 15, chance: 60}],
+    open_hat: [{at: 0, chance: 25}],
+    tom: [0, 3, 4, {at: 11, chance: 50}, 12, {at: 15, chance: 50}],
+    then: none,
+    steady: false, level: -8, reverb: 30,
   },
-  bass: {
-    sound: "Upright bass, model", reverb: 10, effect: {type: "warm", amount: 35, mix: 60},
-  },
-  chords: {
-    sound: "Tubular bells, model", player: "BELLS", pan: -17, chorus: 40, echo: 15,
-    reverb: 40, effect: none, moves: {shape: "tremolo", depth: 18, every: "1/8"},
-  },
+  bass: {player: "LOW STRINGS", reverb: 22},
+  chords: {sound: "Tremolo strings, model", pan: -14, reverb: 34},
   lead: {
-    sound: "String section, sampled", player: "STRINGS", phrases: "hold", dark: 0, pan: 2,
-    chorus: 20, reverb: 37, grows: {type: "TANK", low: 6, high: 16},
+    sound: "Violin section, model", player: "VIOLINS", level: 30, dark: 0, pan: 14, reverb: 34,
   },
   bassline: {style: "film low"},
-  comping: {style: "tremolo strings"},
+  comping: {style: "tremolo strings", phrases: {aaaa: 1, abab: 2, aabb: 1}},
   melody: {
-    style: "suspense", by: {riff: 3, tones: 1}, notes: [3, 9], rests: 20, range: [-2, 10],
-    leaps: 38,
+    style: "suspense", by: {riff: 3, sequence: 2}, notes: [4, 9], rests: 15, leaps: 22,
+    chromatic: 16, chorus: {higher: 2, busier: 2},
   },
+  drone: {
+    sound: "Bass section, model", plays: "drone", player: "LOW STRINGS", level: -9,
+  },
+  rhythm: {
+    sound: "Brass section, model", plays: "unison",
+    line: [[0, 1, 4], [4, 1, 2], [6, -2, 10], [16, 1, 4], [20, 1, 2], [22, 2, 10]],
+    player: "TROMBONES", octave: -1, level: -4,
+  },
+  texture: {
+    sound: "Contrabassoon, model", plays: "skeleton", player: "LOW REEDS", level: -12,
+  },
+  counter: {
+    sound: "Trumpet, model", plays: "unison",
+    line: [[0, 2, 4], [4, 2, 2], [6, -1, 10], [16, 2, 4], [20, 2, 2], [22, 3, 10]],
+    player: "TRUMPETS", level: -4,
+  },
+  voice: {sound: "Violin, model", plays: "own", player: "SOLO VIOLIN", level: 4},
+  style: {glue: 3},
+}
+
+let reading = {
+  defines: [
+    "A short, heavy motif that could be a name",
+    "The same motif at once a tone higher, so that they clash",
+    "Fast, frantic chases with kettledrums and side drum",
+    "Low brass and shaking strings",
+    "One lush, romantic tune for the living",
+  ],
+  tempo: [80, 108],
+  meter: ["4/4"],
+  scale: ["phrygian", "minor", "harmonic minor"],
+  chords: "many",
+  has: ["brass", "trumpet", "tremolo strings", "violin", "orch tom", "orch snare"],
+  lacks: ["singer", "drum kit", "synth", "bells"],
+  rhythm: "Slow and heavy, or a gallop. The motif is long, short, long, and falls hard on the first beat.",
+  melody: "Three notes: two the same and a drop. The strings run up to it in the chase.",
+  harmony: "Two layers a tone apart, a flat second over the home note, diminished chords. The love tune alone has common chords.",
+  instruments: "Strings, trombones, trumpets, low woodwind, kettledrums, side drum, cymbals. The first scores had only strings and percussion.",
+  form: "The motif over the titles, the journey, the chase, the bride, the motif again, dawn.",
+  production: "A modest studio orchestra pushed hard, bright brass and little echo.",
+  who: "James Bernard, for Hammer Film Productions",
+  where: "England; Hammer's studio was at Bray",
+  when: "1955 to the early 1970s",
+  from: ["late Romantic orchestral music", "British film scores"],
+  led_to: ["Gothic horror scores", "symphonic metal"],
+  hear: ["Dracula, James Bernard, 1958", "Taste the Blood of Dracula, James Bernard, 1970"],
+  articles: ["James Bernard (composer)", "Dracula (1958 film)"],
+  sure: "well",
+  own: ["The shape of the motif, the tempo and what it led to"],
+  cannot: ["The motif here is a new one"],
 }

@@ -1,23 +1,80 @@
-# RETRO HORROR
+# RETRO HORROR: a new series that remembers old synthesizers. An arpeggio goes up a wide chord and down again
+# while its filter opens, over a heartbeat and nothing else.
 let genre = {
-  name: "RETRO HORROR", from: "HORROR SYNTH", year: 2016, place: "Austin", tempo: 110,
-  harmony: {verse: [[1, 1, 1, 1], [1, 1, 6, 1]], bridge: [6, 4, 3, 7]},
+  name: "RETRO HORROR", from: "HORROR SYNTH", year: 2016, place: "Austin", tempo: [80, 90],
+  meter: "4/4", key: ["E", "C", "D"], scale: "major", tune_scale: "major",
+  harmony: {
+    voicing: "sevenths",
+    verse: [[{chord: 1, as: "maj7"}, {chord: 1, as: "maj7"}, {chord: 1, as: "maj7"}, {chord: 1, as: "maj7"}], [{chord: 1, as: "maj7"}, {chord: 1, as: "maj7"}, 3, 3]],
+    chorus: [[{chord: 1, as: "maj7"}, {chord: 1, as: "maj7"}, 3, 3], [6, 6, {chord: 1, as: "maj7"}, {chord: 1, as: "maj7"}]],
+    bridge: [{chord: 4, as: "m6"}, {chord: 4, as: "m6"}, 1, 1],
+  },
+  form: {
+    energy: [25, 45, 75, 30, 85, 20],
+    sections: [{role: "verse", name: "Letters", bars: 4, with: ["chords", "drone"]}, {role: "verse", name: "Pulse", bars: 8, with: ["drums", "chords", "bass", "drone"]}, {role: "chorus", name: "Open", bars: 8, with: ["drums", "chords", "bass", "texture", "rhythm", "lead"]}, {role: "verse", name: "Woods", bars: 8, with: ["texture", "drone", "lead"]}, {role: "chorus", name: "Open", bars: 8}, {role: "verse", name: "Letters", bars: 4, with: ["chords", "drone"], tempo: [100, 90]}],
+  },
   dials: {
-    tremolo: 10, drone: 10, stops: none, octaves: 30, broken: 30, clusters: 15, space: 60,
-    dirt: none,
+    locked: 10, layers: 20, dropouts: none, clusters: none, swells: 35, accents: none,
+    echo: none, wear: 12,
   },
   drums: {
-    kick: [0, 8],
-    hat: [6, 14],
-    reverb: 18,
+    kick: [0, 2],
+    level: 0, reverb: 16,
   },
-  bass: {reverb: 4},
-  chords: {level: 0, pan: -3, reverb: 33, grows: {type: "VHS", low: 6, high: 17}},
-  lead: {sings: "OPERA SOPRANO", level: 1, reverb: 39, grows: none},
-  bassline: {style: "synth eighths"},
-  comping: {style: "film strings"},
+  bass: {
+    player: "BASS", level: -1, reverb: 10, effect: {type: "warm", amount: 45, mix: 70},
+  },
+  chords: {
+    sound: "Saw lead", player: "ARPEGGIO",
+    line: [[0, 1, 2], [2, 3, 2], [4, 5, 2], [6, 7, 2], [8, 8, 2], [10, 7, 2], [12, 5, 2], [14, 3, 2]],
+    octave: -1, dark: 2, chorus: 16, echo: 20, reverb: 30,
+    moves: {shape: "wobble", depth: 35, every: "4 bars"},
+  },
+  lead: {
+    sound: "Pulse lead", player: "LONG SYNTH", level: 23, pan: 12, chorus: 20, echo: 26,
+    reverb: 48,
+  },
+  bassline: {style: "drone"},
   melody: {
-    style: "suspense", by: {riff: 3, arpeggio: 1}, notes: [5, 10], rests: 10, leaps: 42,
+    style: "cold song", by: {tones: 3, song: 1}, notes: [1, 3], held: 100, rests: 30,
+    range: [1, 8], leaps: 18,
   },
-  style: {mix: "SCORE"},
+  drone: {
+    sound: "Synth strings, sampled", plays: "drone", player: "DRONE", level: 16,
+  },
+  rhythm: {sound: "Pulse lead", plays: "arpeggio", player: "SECOND ARP"},
+  texture: {sound: "String machine", plays: "held", player: "PAD", level: 3},
+  style: {mix: "SYNTHWAVE"},
+}
+
+let reading = {
+  defines: [
+    "An arpeggio, up and down, that never stops",
+    "A filter that opens and shuts over many bars",
+    "A low drum in pairs, like a heart",
+    "Real old synthesizers, not copies on a computer",
+    "Warm sound for a cold story",
+  ],
+  tempo: [76, 94],
+  meter: ["4/4"],
+  scale: ["major", "minor"],
+  chords: "few",
+  has: ["saw lead", "pulse lead", "ladder bass", "string machine", "kick"],
+  lacks: ["singer", "drum kit", "piano", "violin", "guitar"],
+  rhythm: "Even eighths. The heartbeat is the only drum.",
+  melody: "The arpeggio is the tune. Longer notes hang over it later.",
+  harmony: "One major chord with its seventh, so that it is neither glad nor sad; then the minor chord a third above.",
+  instruments: "Mono and poly synthesizers of the 1970s and 1980s, with sequencers.",
+  form: "One idea that opens and closes in about a minute. Cues are fragments of the same kind.",
+  production: "Direct from the machines, a little tape and a long dark echo.",
+  who: "Kyle Dixon and Michael Stein of the band Survive",
+  where: "Austin, Texas",
+  when: "From 2016",
+  from: ["synthesizer horror scores of 1978 to 1986", "Berlin school electronic music"],
+  led_to: ["a wave of synthesizer scores for series"],
+  hear: ["Stranger Things, Kyle Dixon and Michael Stein, 2016", "Mnq026, Survive, 2012"],
+  articles: ["Music of Stranger Things", "Survive (band)"],
+  sure: "well",
+  own: ["The seventh chord, the heartbeat and the form"],
+  cannot: ["The figure is a new one of the same kind"],
 }

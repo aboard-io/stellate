@@ -1,31 +1,73 @@
-# PARLOUR
+# PARLOUR: a song bought as a sheet and sung at home. One of the family at the piano, one standing beside it, a
+# second voice in the refrain, a sad story in three-four time and a chorus sweeter than the story.
 let genre = {
-  name: "PARLOUR", group: "POPULAR SONG", year: 1892, place: "New York", tempo: 96,
-  feel: {swing: 62, on: 8},
+  name: "PARLOUR", group: "POPULAR SONG", year: 1892, place: "New York", tempo: [92, 112],
+  meter: "3/4",
+  feel: {on: 8, loose: true},
+  key: ["G", "D#", "F"],
   harmony: {
-    voicing: "jazz", verse: [[1, 6, 4, 5], [1, 1, 4, 4, 1, 1, 5, 5]],
-    chorus: [[1, 6, 4, 5], [4, 1, {chord: 2, as: "7"}, 5]], bridge: [4, 4, 5, 5], lean: true,
+    verse: [[1, 1, 4, 1, 1, 1, 5, 5], [1, 1, {chord: 2, as: "7"}, 5, 1, 4, 5, 1]],
+    chorus: [[1, 1, {chord: 2, as: "9"}, {chord: 2, as: "9"}, 5, {chord: 5, as: "13"}, 1, 1], [1, {chord: 3, as: "7"}, 6, 4, 1, {chord: 2, as: "7"}, 5, 1]],
+    bridge: [4, 1, {chord: 2, as: "7"}, 5], settle: true,
   },
-  form: {even: true},
-  dials: {
-    trills: 10, turns: 15, thirds: 15, broken: 35, rubato: 30, slows: 25, swells: 20,
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Prelude", bars: 4, with: ["bass", "chords", "rhythm"]}, {role: "verse", name: "First verse", bars: 16, with: ["bass", "chords", "lead"]}, {role: "chorus", name: "Refrain", bars: 16, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "verse", name: "Second verse", bars: 16, with: ["bass", "chords", "lead"], tempo: [96, 92]}, {role: "chorus", name: "Refrain", bars: 16, with: ["bass", "chords", "lead", "voice", "counter"], tempo: [96, 78]}],
+    key_change: -1,
   },
+  dials: {graces: 10, turns: 15, thirds: 15, rubato: 35, slows: 30, swells: 20},
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 8},
-  bass: {
-    sound: "Upright piano, model", player: "UPRIGHT PIANO", level: -1, reverb: 11,
-  },
+  bass: {sound: "Upright piano, model", player: "PIANO", level: -8, reverb: 10},
   chords: {
-    sound: "Upright piano, model", player: "UPRIGHT PIANO", pan: -12, reverb: 28,
+    sound: "Upright piano, model", player: "PIANO", level: -3, pan: -10, reverb: 14,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "ART SONG",
-    level: -2, pan: 9, reverb: 28, grows: {type: "HALL 16", low: 4, high: 14},
+    level: -2, pan: 6, reverb: 18,
   },
-  bassline: {style: "ballad"},
-  comping: {style: "piano ballad"},
+  bassline: {style: "waltz"},
+  comping: {style: "waltz"},
   melody: {
-    style: "ballad", by: "song", offbeat: 6, triplets: 0, leaps: 38,
-    phrases: {aaba: 2, abab: 2}, chorus: {same: 1, new: 2},
+    style: "plain waltz", notes: [2, 4], range: [-3, 8], leaps: 30, phrases: {aaba: 1, abac: 3},
   },
-  style: {sound: "vintage", mix: "CLASSICAL", air: true, glue: 2},
+  rhythm: {
+    sound: "Upright piano, model", plays: "unison",
+    line: [[0, 3, 4], [4, 5, 4], [8, 8, 4], [12, 7, 8], [20, 6, 4], [24, 5, 4], [28, 4, 4], [32, 2, 4], [36, 1, 12]],
+    player: "RIGHT HAND",
+  },
+  counter: {sound: "Violin, model", plays: "answers", player: "VIOLIN", level: 16},
+  voice: {sound: "Alto, sung", plays: "thirds", player: "SISTER", level: 0},
+  style: {sound: "vintage", mix: "CLASSICAL", glue: 1},
+}
+
+let reading = {
+  defines: [
+    "Printed for amateurs to sing and play at home",
+    "One voice and a piano; others join in the refrain",
+    "A long verse that tells a story, and a short sweet refrain",
+    "Waltz time or a slow walk",
+    "Added sixths and ninths as a tender touch",
+  ],
+  tempo: [88, 116],
+  meter: ["3/4"],
+  scale: ["major"],
+  chords: "few",
+  has: ["singer", "piano", "alto", "violin"],
+  lacks: ["drum", "guitar", "sax", "synth"],
+  rhythm: "A soft waltz: one low note, two chords. The singer waits where the words need it.",
+  melody: "Easy for an untrained voice. It hangs on the third or the sixth of the chord and falls by step.",
+  harmony: "Home, fourth and fifth, with a brighter chord on the second step before the fifth, and a sixth or ninth on top.",
+  instruments: "Piano, voice, a second voice, perhaps a violin or a flute that somebody in the house can play.",
+  form: "A few bars of piano, verse, refrain, and again with new words for as many verses as there are.",
+  production: "A front room with curtains and one lamp. It was never meant to be recorded.",
+  who: "Charles K. Harris, Stephen Foster before him, Carrie Jacobs-Bond after him",
+  where: "The United States and Britain",
+  when: "About 1830 to 1910",
+  from: ["Italian and German song", "ballads and hymns", "comic opera"],
+  led_to: ["Tin Pan Alley", "barbershop singing", "country songs of the old kind"],
+  hear: ["After the Ball, Charles K. Harris, 1892", "Beautiful Dreamer, Stephen Foster, 1864"],
+  articles: ["Parlour music", "Tin Pan Alley"],
+  sure: "well",
+  own: ["Carrie Jacobs-Bond, the violin and the plan of the prelude"],
+  cannot: ["No story: the singer has only syllables"],
 }

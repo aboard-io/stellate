@@ -1,31 +1,90 @@
-# NEWS THEME
+# NEWS THEME: a package of news music from a studio. A pulse that never rests, a drum loop, five brass notes
+# that are the station's own, and a bed low enough to talk over.
 let genre = {
-  name: "NEWS THEME", from: "NEWS FANFARE", year: 2006, place: "New York", tempo: 128,
-  scale: "minor",
+  name: "NEWS THEME", from: "NEWS FANFARE", year: 2006, tempo: [118, 130], key: ["D", "C", "E"],
+  scale: "minor", tune_scale: "minor",
   harmony: {
-    verse: [[1, 6, 3, 7], [1, 1, 7, 5]], chorus: [[1, 6, 3, 7], [6, 7, 3, 1]],
+    verse: [[1, 1, 6, 7], [1, 1, 1, 1]],
+    chorus: [[1, 6, 4, {chord: 5, as: "sus4"}], [1, 6, 7, 1]], bridge: [1, 1, 1, 1], held: true,
   },
-  form: {plan: "dance"},
+  form: {
+    plan: "dance", energy: [70, 95, 30, 30, 95, 60],
+    sections: [{role: "verse", name: "Headlines", bars: 4, with: ["drums", "chords", "percussion", "rhythm"]}, {role: "chorus", name: "Opening", bars: 8}, {role: "verse", name: "Bed", bars: 8, with: ["chords", "bass", "percussion"]}, {role: "verse", name: "Bed", bars: 8, with: ["chords", "bass", "percussion", "texture"]}, {role: "chorus", name: "Opening", bars: 8}, {role: "break", name: "Close", bars: 2, with: ["counter", "drums"]}],
+  },
   dials: {
-    trills: none, tremolo: none, layers: 20, stops: none, broken: 20, pushes: 20, fills: 25,
-    slows: none, swells: none, accents: 30, bright: 57,
+    trills: none, imitation: none, layers: 0, dropouts: 6, stops: 15, swells: none, accents: 30,
+    contrast: none, echo: 12,
   },
   drums: {
-    kick: [0, 4, 8, 12],
-    snare: [],
-    clap: [4, 12],
-    hat: [2, 6, 10, 14],
-    tom: [0, 10],
-    level: 0, reverb: 16,
+    kick: [0, {at: 6, chance: 55}, 8, {at: 11, chance: 40}],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    open_hat: [],
+    tom: [0, {at: 3, chance: 60}, {at: 14, chance: 60}],
+    kit: "Electronic kit, sampled", level: 0, reverb: 18,
+    effect: {type: "hard", amount: 20, mix: 40},
   },
-  bass: {reverb: 10},
-  chords: {sound: "Soft saw pad", player: "PAD", pan: -19, reverb: 22},
-  lead: {pan: 20, reverb: 29},
-  bassline: {style: "ostinato"},
-  comping: {style: "film pulse"},
+  beat: {style: "machine"},
+  bass: {
+    sound: "Saw lead", player: "BASS", octave: -2, level: 15, dark: 2, reverb: 4,
+  },
+  chords: {
+    sound: "Pulse lead", player: "PULSE", level: 1, dark: 1, pan: -14, echo: 14, reverb: 18,
+  },
+  lead: {
+    sound: "Synth brass, sampled", player: "BRASS", level: 16, pan: 8, reverb: 32,
+  },
+  bassline: {style: "synth eighths"},
+  comping: {style: "arpeggiator", phrases: {aaaa: 1, abab: 2, aabb: 1}},
   melody: {
-    style: "action pulse", by: {riff: 2, sequence: 1, song: 1}, range: [1, 9], leaps: 42,
-    repeats: 30,
+    by: {riff: 5}, notes: [4, 6], offbeat: 30, triplets: 0, held: 80, ends: [1, 5], leaps: 40,
+    phrases: {aaab: 2, abab: 2},
   },
-  style: {air: true},
+  percussion: {
+    sound: "World kit, model", plays: "hand drums", steps: {clap: [0, 2, 4, 6, 8, 10, 12, 14]},
+    player: "TICKER", level: -8,
+  },
+  rhythm: {
+    sound: "String ensemble, model", plays: "running", player: "SHORT STRS", level: 16,
+  },
+  texture: {
+    sound: "Synth strings, sampled", plays: "held", player: "BED", level: -8,
+  },
+  counter: {sound: "French horn, model", plays: "counter", player: "HORNS"},
+  style: {sound: "synthpop", glue: 5},
+}
+
+let reading = {
+  defines: [
+    "One short signature of four to six notes in every piece of the package",
+    "An even pulse like a clock or a wire machine",
+    "Drum loops under synthetic brass and strings",
+    "A quiet bed made to be spoken over",
+    "Everything cut to fit: opening, headlines, sport, close",
+  ],
+  tempo: [114, 134],
+  meter: ["4/4"],
+  scale: ["minor"],
+  chords: "few",
+  has: ["pulse lead", "brass", "string ensemble", "woodblock", "electro|kick"],
+  lacks: ["singer", "guitar", "piano"],
+  rhythm: "Sixteenths and a ticking eighth from start to end, with a loop's backbeat.",
+  melody: "The signature: a leap up and a step, struck off the beat, then again.",
+  harmony: "Minor, two or three chords, and one held note under speech.",
+  instruments: "Synthetic brass and strings, a pulse, drum loops; dearer packages add players.",
+  form: "Headlines, opening, bed, opening, close. Each can be used alone at any length.",
+  production: "Loud, narrow and bright, made for television loudspeakers.",
+  who: "Frank Gari, 615 Music, Stephen Arnold Music",
+  where: "Studios in the United States that sell to many stations",
+  when: "From the 1970s; this harder sound from the 1990s",
+  from: ["orchestral news themes", "action film scores"],
+  led_to: ["corporate and sports music"],
+  hear: [
+    "The CBS Enforcer Music Collection, Gari Communications",
+    "Move Closer to Your World, Al Ham",
+  ],
+  articles: ["Television news music", "The Mission (theme music)", "Theme music"],
+  sure: "fairly",
+  own: ["The bed, the pulse, the chords and the examples"],
+  cannot: ["No announcer"],
 }

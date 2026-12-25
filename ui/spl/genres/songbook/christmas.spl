@@ -1,26 +1,82 @@
-# CHRISTMAS
+# CHRISTMAS: a crooner by a fire, with a choir on the stairs. Warm chords that slip down by half steps, a
+# celesta for the snow, a tambourine where the sleigh should be.
 let genre = {
-  name: "CHRISTMAS", from: "CROONER", year: 1942, place: "New York", tempo: 84,
-  feel: {swing: 62, on: 8},
+  name: "CHRISTMAS", from: "CROONER", year: 1942, place: "New York", tempo: [84, 100],
+  feel: {swing: 58},
+  key: ["C", "A", "D"],
   harmony: {
-    voicing: "jazz", verse: [[1, 4, 1, 5, 1, 6, 2, 5], [1, 1, 2, 5, 2, 5, 1, 1]],
-    chorus: [[1, 4, 1, 5, 1, 6, 2, 5], [4, {chord: 4, as: "minor"}, 1, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5]],
+    verse: [[1, {chord: 2, as: "m7"}, {chord: 3, as: "m7"}, {chord: 1, as: "dim"}, 4, {chord: 4, as: "m6"}, 1, {chord: 5, as: "7"}], [1, {chord: 1, as: "maj7"}, {chord: 1, as: "7"}, 4, 1, {chord: 6, as: "m7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}]],
+    chorus: [1, {chord: 1, as: "7"}, 4, {chord: 4, as: "m6"}, 1, {chord: 2, as: "7"}, {chord: 5, as: "7"}, 1],
+    bridge: [{chord: 4, as: "maj7"}, {chord: 3, as: "m7"}, {chord: 2, as: "m7"}, 1, {chord: 6, as: "m7"}, {chord: 2, as: "7"}, {chord: 5, as: "sus4"}, {chord: 5, as: "7"}],
+    split: false,
+  },
+  form: {
+    energy: [30, 45, 60, 65, 75, 60, 70],
+    sections: [{role: "verse", name: "Snow", bars: 4, with: ["rhythm", "percussion", "texture"]}, {role: "verse", name: "A", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "verse", name: "A", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm", "percussion", "voice"]}, {role: "bridge", name: "B", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "percussion"]}, {role: "verse", name: "A", bars: 8}, {role: "verse", name: "Choir: A", bars: 8, with: ["drums", "bass", "chords", "counter", "texture", "percussion", "rhythm"]}, {role: "chorus", name: "Last A", bars: 8, tempo: [100, 74]}],
+    key_change: 1,
   },
   dials: {
-    trills: 5, slides: none, thirds: 20, walking: none, broken: 15, rich: 25, pocket: none,
-    rubato: none,
+    trills: 8, slides: none, bends: none, thirds: 20, answers: none, rubato: 12, slows: 20,
+    touch: none,
   },
   drums: {
-    rim: [2, 6, 10, 14],
-    kit: "Room kit, sampled", reverb: 11,
+    kick: [{at: 0, chance: 50}],
+    snare: [4, 12],
+    bell: [],
+    level: -18, reverb: 12,
   },
-  bass: {reverb: 9},
-  chords: {pan: -15, reverb: 20},
-  lead: {pan: 9, reverb: 21},
+  bass: {level: -4, reverb: 6},
+  chords: {level: -12, reverb: 16},
+  lead: {reverb: 18},
+  bassline: {style: "two beat"},
+  comping: {style: "inner voices"},
   melody: {
-    offbeat: 20, leaps: 38, repeats: 24, chromatic: 10, phrases: {aaba: 3, abab: 1},
+    by: {song: 4, sequence: 1}, notes: [4, 7], offbeat: 12, range: [-3, 8], leaps: 20,
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 6},
-  texture: {sound: "String section, sampled", plays: "held", level: -24},
-  voice: {sound: "Alto trio, sung", plays: "thirds", level: -10},
+  percussion: {
+    sound: "Hand drum kit, model", plays: "tambourine",
+    steps: {open_hat: [0, 2, 4, 6, 8, 10, 12, 14]}, player: "SLEIGH",
+  },
+  rhythm: {
+    sound: "Celesta, model", plays: "arpeggio", player: "CELESTA", level: -4,
+  },
+  texture: {sound: "String ensemble, model", plays: "held", player: "STRINGS"},
+  counter: {
+    sound: "Soprano quartet, sung", plays: "own", player: "CHOIR", level: -1,
+  },
+  voice: {
+    sound: "Alto trio, sung", plays: "thirds", player: "CHOIR BELOW", level: -11,
+  },
+}
+
+let reading = {
+  defines: [
+    "Songs of the season for radio, not for church",
+    "A warm solo voice and a choir that answers or takes a turn",
+    "Bells and small high sounds",
+    "Chords that slide down by half steps",
+    "Home, snow and longing more than the birth itself",
+  ],
+  tempo: [78, 106],
+  meter: ["4/4"],
+  scale: ["major"],
+  chords: "many",
+  has: ["singer", "celesta", "tambourine", "soprano quartet", "string ensemble", "piano"],
+  lacks: ["synth", "electric guitar", "accordion"],
+  rhythm: "A slow swing with something that shakes on every eighth.",
+  melody: "Close steps, up and down by halves, in the easy part of the voice.",
+  harmony: "Major with sevenths, and the fourth turning minor for a moment.",
+  instruments: "Voice, choir, strings, celesta, bells, piano, brushes.",
+  form: "Thirty-two bars. The choir has a turn, and the last A comes with everybody, often a step higher.",
+  production: "Close and warm, with the choir in a large room.",
+  who: "Irving Berlin, Bing Crosby, Mel Tormé and Robert Wells, Nat King Cole, Johnny Marks",
+  where: "New York and Los Angeles",
+  when: "From the 1930s; most of the standards date from 1934 to 1965",
+  from: ["carols", "Tin Pan Alley", "crooners"],
+  led_to: ["a new Christmas single every year"],
+  hear: ["White Christmas, Bing Crosby, 1942", "The Christmas Song, Nat King Cole, 1946"],
+  articles: ["Christmas music", "Crooner"],
+  sure: "well",
+  own: ["The sliding chords and the form"],
+  cannot: ["No sleigh bells in the kits: a tambourine shakes instead", "The tune is new"],
 }

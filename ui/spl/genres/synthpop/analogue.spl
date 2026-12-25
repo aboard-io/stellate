@@ -1,27 +1,83 @@
-# ANALOGUE
+# ANALOGUE: two boys, three synthesizers and a drum box. No chords are ever held: four thin lines in a major key
+# lock together like the wheels of a clock, and one light voice sings over them.
 let genre = {
-  name: "ANALOGUE", from: "DUSSELDORF", year: 1980, place: "Basildon", tempo: 124,
-  scale: "major", tune_scale: "major",
+  name: "ANALOGUE", from: "DUSSELDORF", year: 1981, place: "Basildon", tempo: [126, 142],
+  key: ["G", "C", "D"], scale: "major", tune_scale: "major",
   harmony: {
-    verse: [[1, 6, 4, 5], [1, 4, 1, 5]], chorus: [[1, 6, 4, 5], [6, 4, 5, 1]],
+    follow: "degree", verse: [[1, 1, 4, 4], [1, 5, 4, 1]], chorus: [[1, 6, 4, 5], [4, 5, 1, 6]],
+    bridge: [2, 2, 5, 5], settle: true,
+  },
+  form: {
+    energy: [40, 55, 65, 90, 60, 90, 100],
+    sections: [{role: "verse", name: "One line", bars: 4, with: ["rhythm"]}, {role: "verse", name: "Two lines", bars: 4, with: ["drums", "rhythm", "counter"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "rhythm", "lead"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "rhythm", "lead", "counter", "chords"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "rhythm", "lead", "chords"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "rhythm", "lead", "counter", "chords"]}, {role: "chorus", name: "All lines", bars: 8, with: ["drums", "bass", "rhythm", "counter", "chords", "voice"]}],
   },
   dials: {
-    varies: none, layers: 30, dropouts: 10, octaves: 20, broken: 30, touch: 42, echo: none,
-    dirt: 10,
+    varies: 8, answers: 25, locked: none, dropouts: 8, octaves: 20, accents: none, touch: 38,
+    echo: none,
   },
   drums: {
-    kick: [0, 8],
+    kick: [0, 4, 8, 12],
     hat: [2, 6, 10, 14],
-    rim: [],
-    kit: "Rhythm box kit", reverb: 17,
+    dark: 1, reverb: 12,
   },
-  bass: {level: 0, reverb: 3},
-  chords: {sound: "Chorus pad", player: "PAD", pan: -24, reverb: 33, grows: none},
+  bass: {sound: "Square bass", player: "BASS LINE", reverb: 2},
+  chords: {
+    sound: "Synth pluck", player: "PLUCKS", level: -1, pan: -22, chorus: 0, echo: 10,
+    reverb: 14,
+  },
   lead: {
-    player: "SINGER", level: -2, pan: 3, reverb: 37, grows: {type: "TAPE", low: 6, high: 18},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "vary", sings: "POP", echo: 8,
+    reverb: 20,
+  },
+  bassline: {style: "synth octaves"},
+  comping: {
+    style: "arpeggiator", notes: [6, 8], phrases: {aaaa: 1, abab: 2, aabb: 1},
   },
   melody: {
-    style: "synth hook", by: {riff: 2, sequence: 1, tones: 1}, notes: [3, 7], rests: 24,
-    leaps: 40,
+    style: "synth hook", by: {song: 3, riff: 1}, notes: [4, 8], offbeat: 18, range: [-2, 6],
+    leaps: 20,
   },
+  rhythm: {
+    sound: "Pulse lead", plays: "unison",
+    line: [[0, 5, 1], [2, 5, 1], [4, 6, 1], [6, 5, 1], [8, 3, 1], [10, 5, 1], [12, 2, 1], [14, 3, 1], [16, 5, 1], [18, 5, 1], [20, 8, 1], [22, 6, 1], [24, 5, 1], [26, 3, 1], [28, 2, 1], [30, 1, 1]],
+    player: "FIRST LINE", level: -11,
+  },
+  counter: {
+    sound: "Square lead", plays: "counter", player: "SECOND LINE", level: 11,
+  },
+  voice: {sound: "Saw lead", plays: "own", player: "THIRD LINE"},
+}
+
+let reading = {
+  defines: [
+    "Lines, not chords: each synthesizer plays one note at a time",
+    "Four or five little tunes that fit together",
+    "A bright major key",
+    "A drum machine, plain and quick",
+    "Songs that a teenager could make at home",
+  ],
+  tempo: [120, 146],
+  meter: ["4/4"],
+  scale: ["major"],
+  chords: "few",
+  has: ["singer", "square lead", "pulse lead", "synth pluck", "square bass", "box kick"],
+  lacks: ["guitar", "string", "piano", "pad", "sax"],
+  rhythm: "Every line in even eighths, so the pattern comes from which note falls where.",
+  melody: "A tune at the front, and three more behind it that would each do for a tune.",
+  harmony: "Major, heard only as the sum of the lines.",
+  instruments: "Cheap monophonic synthesizers and a drum box.",
+  form: "Lines are added one by one, then verse and chorus, then all of them without the singer.",
+  production: "Dry, thin and clear, recorded in days on a few tracks.",
+  who: "Vince Clarke with Depeche Mode; then Yazoo and Erasure",
+  where: "Basildon, Essex",
+  when: "1980 to 1982 for this sound",
+  from: ["Kraftwerk", "early electronic singles of the independent labels"],
+  led_to: ["synth-pop duos", "the return to old synthesizers from the 1990s"],
+  hear: ["Just Can't Get Enough, Depeche Mode, 1981", "New Life, Depeche Mode, 1981"],
+  articles: ["Speak & Spell (album)", "Vince Clarke"],
+  sure: "well",
+  own: ["How the lines are built, the tempo and the chords"],
+  cannot: [
+    "Each part on tape was a different setting of the same two machines; here every line keeps one sound",
+  ],
 }

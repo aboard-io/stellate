@@ -1,39 +1,94 @@
-# HORROR SYNTH
+# HORROR SYNTH: a film with no money for an orchestra. Five beats to the bar, high and quick, on a piano and a
+# synthesizer; a low note under it that moves only down.
 let genre = {
-  name: "HORROR SYNTH", group: "SYNTHWAVE", year: 1978, place: "Los Angeles", tempo: 136,
-  feel: {loose: true},
-  key: "E", scale: "minor", tune_scale: "minor",
+  name: "HORROR SYNTH", group: "SYNTHWAVE", year: 1978, place: "Los Angeles", tempo: [138, 152],
+  meter: "5/4", key: ["F#", "E", "G"], scale: "harmonic minor", tune_scale: "harmonic minor",
   harmony: {
-    voicing: "sevenths", follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 4, 1]],
-    chorus: [[1, 6, 3, 7], [1, 6, 4, 5]], bridge: [4, 6, 7, 1], lean: true, split: true,
+    follow: "stay", verse: [[1, 1, 6, 6], [1, 1, 1, 1]],
+    chorus: [[1, 1, {chord: 7, as: "minor"}, {chord: 7, as: "minor"}], [1, 1, 6, 6]],
+    bridge: [4, 4, 6, 6], held: true,
   },
-  form: {plan: "arc"},
-  dials: {tremolo: 15, stops: 15, octaves: 35, broken: 25, clusters: 20, dirt: 25},
+  form: {
+    plan: "arc", energy: [30, 55, 75, 20, 85, 30], even: true,
+    sections: [{role: "verse", name: "Five", bars: 4, with: ["chords", "rhythm", "percussion"]}, {role: "verse", name: "Street", bars: 8, with: ["chords", "rhythm", "bass", "percussion", "drone"]}, {role: "chorus", name: "Closer", bars: 8, with: ["chords", "rhythm", "bass", "percussion", "lead", "texture"]}, {role: "break", name: "Behind you", bars: 4, with: ["texture", "drone", "counter"]}, {role: "chorus", name: "Closer", bars: 8}, {role: "verse", name: "Five", bars: 4, with: ["chords", "rhythm", "drone"], tempo: [96, 86]}],
+    key_change: -1,
+  },
+  dials: {
+    varies: 0, layers: 0, dropouts: 0, clusters: 12, accents: 20, space: 62, echo: 15,
+  },
   drums: {
-    kick: [0, 4, 8, 12],
-    hat: [2, 6, 10, 13, 14],
-    kit: "Twelve-bit kit, sampled", level: 1, reverb: 14,
-    effect: {type: "warm", amount: 30, mix: 60},
+    kick: [0, 12],
+    kit: "Rhythm box kit", level: -33, dark: 2, reverb: 12,
   },
   beat: {style: "machine"},
   bass: {
-    sound: "Ladder bass", player: "UPRIGHT", level: 2,
-    effect: {type: "warm", amount: 40, mix: 70},
+    sound: "Ladder bass", player: "LOW SYNTH",
+    line: [[0, 1, 18], [20, 1, 18], [40, -2, 18], [60, -3, 18]],
+    level: -9, reverb: 14, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Chorus pad", player: "PAD", level: 1, pan: -9, chorus: 30, echo: 13, reverb: 37,
-    effect: {type: "chorus", amount: 60, mix: 90},
-    moves: {shape: "tremolo", depth: 20, every: "1/8"},
+    sound: "Upright piano, model", player: "PIANO",
+    line: [[0, 5, 2], [2, 1, 2], [4, 1, 2], [6, 5, 2], [8, 1, 2], [10, 1, 2], [12, 5, 2], [14, 1, 2], [16, 6, 2], [18, 1, 2]],
+    plays: "line", level: 30, pan: -6, echo: 12, reverb: 28,
   },
   lead: {
-    sound: "Gliding lead guitar", player: "LEAD GTR", sings: "DEADPAN", level: 2, dark: 2,
-    pan: 9, chorus: 23, echo: 20, reverb: 36, moves: {shape: "vibrato", depth: 1},
-    grows: {type: "TAPE", low: 6, high: 18},
+    player: "SYNTH", phrases: "long", level: -2, dark: 2, pan: 10, echo: 24, reverb: 38,
   },
-  bassline: {style: "sequencer"},
-  comping: {style: "tremolo strings"},
   melody: {
-    style: "sequencer", by: {riff: 3, arpeggio: 1}, notes: [5, 11], chromatic: 18,
+    style: "suspense", by: {tones: 4}, notes: [1, 3], rhythms: [[0, 12], [0], [0, 6, 12]],
+    held: 100, range: [-3, 5], leaps: 12,
   },
-  style: {sound: "synthpop", mix: "SYNTHWAVE", air: true},
+  percussion: {
+    sound: "World kit, model", plays: "hand drums",
+    steps: {clap: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18]}, player: "TICK", level: -9,
+  },
+  drone: {
+    sound: "Synth strings, sampled", plays: "drone", player: "COLD STRINGS", level: -1,
+  },
+  rhythm: {
+    sound: "Synth pluck", plays: "unison",
+    line: [[0, 5, 2], [2, 1, 2], [4, 1, 2], [6, 5, 2], [8, 1, 2], [10, 1, 2], [12, 5, 2], [14, 1, 2], [16, 6, 2], [18, 1, 2]],
+    player: "DOUBLE", level: 0,
+  },
+  texture: {sound: "String machine", plays: "held", player: "STRINGS"},
+  counter: {
+    sound: "Synth brass, sampled", plays: "stabs", player: "STING", level: 12,
+  },
+  style: {sound: "synthwave", mix: "SCORE", glue: 3},
+}
+
+let reading = {
+  defines: [
+    "A small figure, high and quick, that never changes",
+    "Five beats, so that the ground is never even",
+    "Low synthesizer notes that sink by step",
+    "A loud sting where the knife is",
+    "Played by the director or a small band, in a few days",
+  ],
+  tempo: [132, 158],
+  meter: ["5/4"],
+  scale: ["harmonic minor", "minor"],
+  chords: "few",
+  has: ["piano", "ladder bass", "saw lead", "string machine|synth strings", "woodblock"],
+  lacks: ["singer", "violin", "drum kit", "guitar"],
+  rhythm: "Ten even eighths, counted three, three, two and two, with a dry tick on each.",
+  melody: "Hardly any. The piano turns on two notes and one a step above; a synthesizer holds long notes.",
+  harmony: "One minor chord. The bass goes down beneath it and changes its meaning.",
+  instruments: "Synthesizers, piano with one of them doubling it, a tick; in Italy a rock band with bells, whispers and lute.",
+  form: "The figure alone, then the bass, then the strings. It stops when something happens.",
+  production: "Dry, cheap and close. A few tracks of tape and no orchestra.",
+  who: "John Carpenter with Dan Wyman and Alan Howarth; Goblin in Italy",
+  where: "Los Angeles; Rome",
+  when: "About 1975 to 1986",
+  from: ["progressive rock", "minimal music", "film scores for strings"],
+  led_to: ["synthwave", "synthesizer scores for new horror series"],
+  hear: [
+    "Halloween, John Carpenter, 1978",
+    "Suspiria, Goblin, 1977",
+    "The Fog, John Carpenter, 1980",
+  ],
+  articles: ["Halloween (1978 film)", "John Carpenter", "Goblin (band)"],
+  sure: "well",
+  own: ["The count of the five, the tick, the tempo and the sinking bass"],
+  cannot: ["The figure is a new one in the same count"],
 }

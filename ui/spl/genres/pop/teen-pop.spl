@@ -1,44 +1,85 @@
-# TEEN POP
+# TEEN POP: built in a studio so that no second is wasted. Hard piano stabs and a wah guitar on a slow swing
+# beat, a tight verse, a climb, a chorus that answers itself.
 let genre = {
-  name: "TEEN POP", group: "TEEN POP", year: 1998, place: "Stockholm", tempo: 100,
-  feel: {swing: 51},
-  key: "D", scale: "minor", tune_scale: "minor",
+  name: "TEEN POP", group: "TEEN POP", year: 1998, place: "Stockholm", tempo: [92, 102],
+  feel: {swing: 56},
+  key: ["C", "A", "D"], scale: "harmonic minor", tune_scale: "minor",
   harmony: {
-    verse: [[1, 6, 3, 7], [1, 4, 6, 3]], chorus: [[1, 6, 3, 7], [6, 3, 7, 5]],
-    bridge: [4, 4, 5, 5], held: true,
+    verse: [[1, {chord: 5, as: "7"}, 3, 4], [1, 6, 4, {chord: 5, as: "major"}]],
+    chorus: [[1, {chord: 5, as: "major"}, 3, 4], [1, 6, 3, {chord: 5, as: "major"}]],
+    bridge: [6, 3, 4, {chord: 5, as: "major"}], settle: true,
+  },
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Three notes", bars: 2, with: ["chords", "drums"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "lead", "rhythm"]}, {role: "build", name: "Climb", bars: 4, with: ["drums", "bass", "chords", "texture", "rhythm"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "lead", "rhythm", "chords"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Quiet", bars: 4, with: ["lead", "texture", "chords"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}],
+    key_change: -1,
   },
   dials: {
-    thirds: 20, dropouts: 10, broken: 15, fills: 25, claps: 20, contrast: 30,
+    melisma: 12, hands: 25, answers: 35, stops: 25, fills: 12, claps: 15, accents: 30,
   },
   drums: {
-    kick: [0, 4, 6, 8, 11, 12, 14],
+    kick: [0, {at: 3, chance: 50}, {at: 7, chance: 60}, 8, 10],
     snare: [4, 12],
     clap: [4, 12],
-    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
-    rim: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
-    then: [{kick: [0, 3, 6, 8, 11, 14]}],
-    kit: "Twelve-bit kit, sampled", level: 1, reverb: 14,
-    effect: {type: "warm", amount: 40, mix: 80},
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    then: [{kick: [0, 7, 10, {at: 11, chance: 60}]}],
+    kit: "Twelve-bit kit, sampled", reverb: 12, effect: {type: "hard", amount: 14, mix: 35},
   },
   beat: {style: "machine"},
-  bass: {
-    sound: "Ladder bass", player: "UPRIGHT", level: 2,
-    effect: {type: "warm", amount: 40, mix: 90},
-  },
-  chords: {
-    sound: "Saw lead", player: "SYNTH", level: -1, pan: -24, chorus: 30, echo: 23, reverb: 32,
-    effect: {type: "chorus", amount: 60, mix: 100}, grows: {type: "BBD", low: 8, high: 24},
-  },
+  bass: {sound: "Slap bass, sampled", level: -10, reverb: 3},
+  chords: {player: "PIANO", level: 1, pan: -10, reverb: 14},
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "IDOL", level: -1, pan: 20, echo: 33,
-    reverb: 33, effect: {type: "warm", amount: 40, mix: 70},
-    moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "SINGER", sings: "POP", level: -3, echo: 12, reverb: 20,
   },
   bassline: {style: "pop bass"},
-  comping: {style: "pop piano"},
-  melody: {
-    style: "pop hook", offbeat: 54, shape: {falls: 2, level: 1, wave: 1}, leaps: 24,
-    repeats: 38, chorus: {new: 3, higher: 2},
+  comping: {
+    style: "horn stabs", notes: [2, 4], rhythms: [[0, 3, 6], [0, 3, 6, 14], [0, 6]], held: 45,
   },
-  style: {sound: "dance-pop", mix: "POP", air: true, glue: 5},
+  melody: {
+    style: "pop hook", notes: [5, 9], offbeat: 36, range: [-3, 7], leaps: 26,
+  },
+  rhythm: {
+    sound: "Wah guitar, sampled", plays: "stabs", player: "WAH GUITAR", level: 0,
+  },
+  texture: {
+    sound: "Synth strings, sampled", plays: "held", player: "STRINGS", level: 2,
+  },
+  counter: {sound: "Alto trio, sung", plays: "answers", player: "BACKING"},
+  voice: {sound: "Alto, sung", plays: "thirds", player: "DOUBLE", level: -7},
+  style: {sound: "dance-pop", mix: "POP", glue: 5},
+}
+
+let reading = {
+  defines: [
+    "Songs written and produced by a team for a young star",
+    "A hook in the first seconds",
+    "Verse, climb, chorus, each stronger than the last",
+    "Backing voices that answer every line",
+    "Minor keys at a hip-hop pace",
+  ],
+  tempo: [88, 106],
+  meter: ["4/4"],
+  scale: ["harmonic minor", "minor"],
+  chords: "few",
+  has: ["singer", "piano", "wah guitar", "slap bass", "alto trio", "synth strings", "clap"],
+  lacks: ["violin", "sax", "accordion"],
+  rhythm: "A slow, hard beat with a slight swing in the sixteenths, and stops that let the voice through.",
+  melody: "Short phrases that start off the beat, each repeated at once. The chorus sits higher and is answered.",
+  harmony: "Minor with a major chord on the fifth, four chords round.",
+  instruments: "Drum samples, slapped bass, wah guitar, piano stabs, strings, and a stack of voices.",
+  form: "Hook, verse, climb, chorus, verse, chorus, a quiet middle and the chorus twice.",
+  production: "Tight, dry and very loud. Voices doubled many times.",
+  who: "Max Martin, Denniz Pop, Rami Yacoub; Britney Spears",
+  where: "Cheiron Studios, Stockholm, for American singers",
+  when: "About 1996 to 2002",
+  from: ["new jack swing", "Swedish dance pop", "rhythm and blues"],
+  led_to: ["the pop of the 2000s and 2010s by the same writers"],
+  hear: [
+    "...Baby One More Time, Britney Spears, 1998",
+    "Genie in a Bottle, Christina Aguilera, 1999",
+  ],
+  articles: ["Teen pop", "Cheiron Studios", "...Baby One More Time (song)"],
+  sure: "well",
+  own: ["The drum pattern and the backing answers"],
+  cannot: ["The singer sings syllables", "No real hand claps recorded by a group"],
 }
