@@ -21,14 +21,14 @@ say picture(16, 5, 0)
 X...X..X..X..X..
 ```
 
-The name is a string of small letters, digits and hyphens, up to 32 characters. It is not a file name: there is no folder and no ending.
+The name is a string of small letters, digits and hyphens, up to 64 characters. A slash goes into a folder, as in `modular/east`. It is not a file name: there is no ending.
 
 ```text wrong
 use "euclid.spl"
 ```
 
 ```result
-Line 1: USE "A-LIBRARY"
+Line 1: USE "A-LIBRARY" (NO .. OR LEADING /)
 ```
 
 ```text wrong

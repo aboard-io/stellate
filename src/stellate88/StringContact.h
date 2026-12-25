@@ -79,7 +79,7 @@ struct Modal {
                contact.compression>0 || contact.pick>0;
     }
     static float lossRate(float mute,float w,int j) {
-        return Contact::loss(mute,w)+.75f*j*mute*mute;
+        return Contact::loss(mute,w)+.75f*float(j)*mute*mute;
     }
     template<class Note> void drive(Note& n,int modes,int chunk) {
         if (!active || modes<=0) return;
@@ -101,7 +101,7 @@ struct Modal {
             }
             scale=kind::clip(scale,.04f,.8f);
         }
-        const float step=p.dt*chunk;
+        const float step=p.dt*float(chunk);
         float port=0;
         for(int j=0;j<size;++j) port+=weights[j]*n.zr[j];
         port/=scale;

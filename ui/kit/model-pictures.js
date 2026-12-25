@@ -10,6 +10,7 @@
 // keys move what has the focus. Moving a microphone turns the pair on.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('../lib/l10n/index.js')).t;
 const doc = root.document, X = root.S88ModelShapes, K = root.S88Kit;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), f1 = n => String(+n.toFixed(1)), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const MIC = { micPair: 0, micLX: 27, micLY: 62, micRX: 73, micRY: 62, micHeight: 32, micPattern: 1 }, POLAR = ['Omni', 'Cardioid', 'Figure 8'];
@@ -38,7 +39,7 @@ function scene(op, patch, w, h, more) {
 const words = (z, patch) => ({ how: z.t.say(z.now), mics: z.on ? 'Microphones ' + X.cm(far(patch)) + ' away' : 'No microphones' });
 /** the picture, SVG text */
 function draw(op, patch, w, h, more) {
-  patch = ready(op, patch);   const z = scene(op, patch, w, h, more); if (!z) return ''; const { s, c, v, t } = z, hit = t.at(z.now), size = Math.max(t.size, 26 / v.k), say = words(z, patch), rule = RULES.filter(r => r * v.k < w * .3 && r * v.k >= 14).slice(-1)[0] || RULES[0], label = rule >= 1 ? rule + ' m' : Math.round(rule * 100) + ' cm';
+  patch = ready(op, patch);   const z = scene(op, patch, w, h, more); if (!z) return ''; const { s, c, v, t } = z, hit = t.at(z.now), size = Math.max(t.size, 26 / v.k), say = words(z, patch), rule = RULES.filter(r => r * v.k < w * .3 && r * v.k >= 14).slice(-1)[0] || RULES[0], label = rule >= 1 ? root.S88Units.metres(rule,{upTo:2}) : msg('unit-centimetres-short',{value:root.S88Units.number(Math.round(rule * 100))});
   const grab = (id, name, at, inner, extra = '') => `<g class="mp-grab${extra}" data-g="${id}" tabindex="0" role="slider" aria-label="${esc(name)}" aria-valuenow="0" aria-valuetext="${esc(at)}">${inner}</g>`;
   const [px, py] = v.to(hit), hand = `<g transform="${v.at}">${X.hand[t.kind](hit[0], hit[1], size)}</g>`;
   const ears = ['L', 'R'].map(e => { const m = place(s, patch, e), [x, y] = v.to(m); return grab(e, (e === 'L' ? 'Left' : 'Right') + ' microphone', X.cm(m[0]) + ' across, ' + X.cm(m[1]) + ' down', `<circle class="mp-ring" cx="${f1(x)}" cy="${f1(y)}" r="15"/><circle class="mp-mic" cx="${f1(x)}" cy="${f1(y)}" r="9"/><text class="mp-ltr" x="${f1(x)}" y="${f1(y + 4)}">${e}</text>`, z.on ? '' : ' mp-off'); }).join('');
@@ -77,7 +78,7 @@ function to(svg, t, id, x, y, quiet) {
 function paint(svg, t) {
   const op = opOf(t), p = patchOf(t), w = svg.clientWidth, h = svg.clientHeight; if (!op || !w || !h) return; const key = stamp(t, op, p) + '|' + w + 'x' + h; if (said.get(svg) === key) return; said.set(svg, key);
   const had = svg.contains(doc.activeElement) && doc.activeElement.getAttribute('data-g'), side = svg.hasAttribute('data-mp-side'), s = X.of(op), y = s && scene(op, p, w, h, { key: keyOf(t) });
-  svg.innerHTML = side ? beside(op, p, w, h) : draw(op, p, w, h, { key: keyOf(t) }); if (y) { const q = words(y, p); svg.setAttribute('aria-label', side ? 'From the side. ' + q.mics : s.name + '. ' + q.how + '. ' + q.mics); }
+  svg.innerHTML = side ? beside(op, p, w, h) : draw(op, p, w, h, { key: keyOf(t) }); if (y) { const q = words(y, p); svg.setAttribute('aria-label', side ? msg('model-picture-side',{microphones:q.mics}) : s.name + '. ' + q.how + '. ' + q.mics); }
   if (had) { const g = svg.querySelector('[data-g="' + had + '"]'); if (g) g.focus({ preventScroll: true }); }
 }
 function tick(at) {
@@ -116,11 +117,11 @@ function settings() {
 }
 function build() {
   const { t, box } = win, h = K.h, op = opOf(t), s = X.of(op), svg = (extra, cls) => { const e = doc.createElementNS('http://www.w3.org/2000/svg', 'svg'); e.setAttribute('class', 'mp ' + cls); e.setAttribute('data-mp', String(t)); e.setAttribute('role', 'group'); if (extra) e.setAttribute(extra, ''); return e; };
-  const row = f => { const r = h('input.kp-amt', { type: 'range', min: 0, max: TOP[f[0]] || 100, step: 1, 'data-f': f[0], 'aria-label': nice(f[1]) }), out = h('output', {}, ''); r.value = String(op[f[0]] ?? 0); out.textContent = r.value; r.addEventListener('input', () => { out.textContent = r.value; put(t, { [f[0]]: Number(r.value) }, f[1], true); }); r.addEventListener('change', () => host.render()); return h('div.mpw-in', { title: f[2] }, h('span', {}, nice(f[1])), r, out, SWAY[f[0]] ? h('button.p-btn', { 'data-sway': f[0], title: 'An LFO moves it', 'aria-label': nice(f[1]) + ' moved by an LFO', onclick: ev => { ev.preventDefault(); K.act({ do: 'snd_n9_cube_axis_mod', track: t, pad: 0, op: 0, axis: SWAY[f[0]][0] }); looked = 0; host.render(); } }, 'LFO') : null); };
+  const row = f => { const r = h('input.kp-amt', { type: 'range', min: 0, max: TOP[f[0]] || 100, step: 1, 'data-f': f[0], 'aria-label': nice(f[1]) }), out = h('output', {}, ''); r.value = String(op[f[0]] ?? 0); out.textContent = r.value; r.addEventListener('input', () => { out.textContent = r.value; put(t, { [f[0]]: Number(r.value) }, f[1], true); }); r.addEventListener('change', () => host.render()); return h('div.mpw-in', { title: f[2] }, h('span', {}, nice(f[1])), r, out, SWAY[f[0]] ? h('button.p-btn', { 'data-sway': f[0], title: msg('model-pictures-an-lfo-moves-it'), 'aria-label': msg('model-picture-moved-by',{setting:nice(f[1])}), onclick: ev => { ev.preventDefault(); K.act({ do: 'snd_n9_cube_axis_mod', track: t, pad: 0, op: 0, axis: SWAY[f[0]][0] }); looked = 0; host.render(); } }, msg('model-pictures-lfo')) : null); };
   const seg = (label, list, attr, go) => h('div.k-seg.k-rove', { role: 'radiogroup', 'aria-label': label }, list.map((n, i) => h('button.k-seg-btn', { role: 'radio', [attr]: i, onclick: () => { go(i); host.render(); looked = 0; } }, n)));
   const swap = () => { const p = patchOf(t); put(t, { micPair: 1, micLX: mic(p, 'micRX'), micLY: mic(p, 'micRY'), micRX: mic(p, 'micLX'), micRY: mic(p, 'micLY') }, 'MICROPHONES SWAPPED'); host.render(); };
   box.replaceChildren(h('div.mpw-pics', {}, svg('', 'mpw-main'), svg('data-mp-side', 'mpw-side')), h('div.mpw-hand', {}, h('h3', {}, s.name), h('p.mpw-facts', {}),
-    h('h3', {}, 'Microphones'), seg('Microphones', ['Off', 'On'], 'data-pair', i => put(t, { micPair: i }, 'MICROPHONES')), seg('Pickup', POLAR, 'data-polar', i => put(t, { micPair: 1, micPattern: i }, 'MICROPHONES')), h('div.mpw-do', {}, h('button.p-btn', { onclick: swap }, 'SWAP L AND R'), h('button.p-btn', { onclick: () => { put(t, Object.assign({}, MIC, start(X.of(opOf(t))), { micPair: 1 }), 'MICROPHONES RESET'); host.render(); } }, 'RESET')), s.heard ? h('p.mpw-note', {}, 'This one is heard through a speaker, so that is what they stand in front of.') : null, h('h3', {}, 'Playing'), ...(root.S88.kindFields(op) || []).map(row)));
+    h('h3', {}, msg('model-pictures-microphones')), seg('Microphones', ['Off', 'On'], 'data-pair', i => put(t, { micPair: i }, 'MICROPHONES')), seg('Pickup', POLAR, 'data-polar', i => put(t, { micPair: 1, micPattern: i }, 'MICROPHONES')), h('div.mpw-do', {}, h('button.p-btn', { onclick: swap }, msg('model-pictures-swap-l-and-r')), h('button.p-btn', { onclick: () => { put(t, Object.assign({}, MIC, start(X.of(opOf(t))), { micPair: 1 }), 'MICROPHONES RESET'); host.render(); } }, msg('model-pictures-reset'))), s.heard ? h('p.mpw-note', {}, msg('model-pictures-this-one-is-heard-through-a')) : null, h('h3', {}, msg('model-pictures-playing')), ...(root.S88.kindFields(op) || []).map(row)));
   for (const g of box.querySelectorAll('.k-rove')) K.rove(g); looked = 0; settings();
 }
 function open(t) {

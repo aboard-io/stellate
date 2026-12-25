@@ -322,9 +322,9 @@ void Engine::keyDown(int src, int key, int vel, int fallback) {
     key &= 127;
     keySeen.store((((keySeen.load(std::memory_order_relaxed) >> 12) + 1) & 0x7FFFF) << 12 | (src & 31) << 7 | key, std::memory_order_relaxed);
     KeyRoute r;
-    const int rs = mpe.master(src); // (an MPE member's note goes where its zone's master's do)
-    zoneRoute(rs, key, vel, r);
-    if (r.n == 0) plainRoute(rs, key, fallback, r); // no zone takes it: where it went before zones
+    const int rs_ = mpe.master(src); // (an MPE member's note goes where its zone's master's do)
+    zoneRoute(rs_, key, vel, r);
+    if (r.n == 0) plainRoute(rs_, key, fallback, r); // no zone takes it: where it went before zones
     KeyRoute& was = keyRoutes[src][key];
     for (int k = 0; k < was.n; ++k) { // struck again before it came up, the zones changed between: what it no longer plays comes up
         bool kept = false;
@@ -337,10 +337,10 @@ void Engine::keyDown(int src, int key, int vel, int fallback) {
         TrackRt& rt = trk[size_t(r.t[i])];
         const int n = r.note[i];
         rt.sustained[n] = false;
-        rt.kx[n].on = rs != src;
+        rt.kx[n].on = rs_ != src;
         std::copy(mpe.ch[src], mpe.ch[src] + XD_COUNT, rt.kx[n].v); // (what its channel said before it: the note starts there)
         liveNoteOn(r.t[i], n, vel); // (recording: into each track it plays, section 59)
-        if (rs != src) for (int d = 0; d < XD_COUNT; ++d) recordExpr(r.t[i], n, d, rt.kx[n].v[d], true);
+        if (rs_ != src) for (int d = 0; d < XD_COUNT; ++d) recordExpr(r.t[i], n, d, rt.kx[n].v[d], true);
     }
 }
 
@@ -413,7 +413,7 @@ void Engine::handleMidi(const MidiEvent& e) {
         const int t = targets[i];
         TrackRt& rt = trk[size_t(t)];
         // the keys let go and waiting for this pedal, on every track that plays the instrument
-        auto waiting = [&](int n) { bool any = false; for (int h = 0; h < numTracks; ++h) any = any || (playsOn[h] == t && trk[size_t(h)].sustained[n]); return any; };
+        auto waiting_ = [&](int n) { bool any = false; for (int h = 0; h < numTracks; ++h) any = any || (playsOn[h] == t && trk[size_t(h)].sustained[n]); return any; };
         auto comeUp = [&](int n) {
             for (int h = 0; h < numTracks; ++h) {
                 TrackRt& hr = trk[size_t(h)];
@@ -452,7 +452,7 @@ void Engine::handleMidi(const MidiEvent& e) {
             case 66:
                 if (!rt.sostenuto && e.d2 >= 64) { // down: it catches the dampers that are up now
                     rt.sostenuto = true;
-                    for (int n = 0; n < 128; ++n) rt.sostCaught[n] = rt.sustain || waiting(n);
+                    for (int n = 0; n < 128; ++n) rt.sostCaught[n] = rt.sustain || waiting_(n);
                     for (int j = 0; j < numVoices; ++j) {
                         const Voice& v = voices[size_t(t * numVoices + j)];
                         if (v.on && v.held && v.note >= 0 && v.note < 128) rt.sostCaught[v.note] = true;

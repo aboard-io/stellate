@@ -15,6 +15,7 @@
 // form); the wake oscillator, Facchinetti, de Langre and Biolley 2004 (J. Fluids Struct. 19); the discrete-gradient
 // contact, Chatziioannou and van Walstijn 2015; the feedback delay network, Jot and Chaigne 1991.
 #pragma once
+#include "Maths.h"
 #include "PortNet.h"
 
 namespace s88 {
@@ -93,7 +94,7 @@ struct FreePlate : ModalBank {
             if (f > 0.42 * sr) break;
             const int i = md[k].i, j = md[k].j;
             const double fin = sq(beam(i, 0.5) * beam(j, 0.5)) + 0.5 * sq(beam(i, 0.5) * beam(j, 0.015)) + 0.5 * sq(beam(i, 0.985) * beam(j, 0.5));
-            const double sg_ = 6.91 / (tk * std::pow(md[k].r, -slope)) + hold * fin;
+            const double sg_ = 6.91 / (tk * s88m::pow(md[k].r, -slope)) + hold * fin;
             setMode(n, f, sg_, mass, beam(i, place) * beam(j, 0.985), (beam(i, 0.23) * beam(j, 0.31) + 0.5 * beam(i, 0.81) * beam(j, 0.6)) * 2 * PI * f);
             ++n;
         }
@@ -127,21 +128,21 @@ struct Pipe : Resonator {
     // what a round trip keeps at f: the walls' and the ends' (ends: how many of them are open)
     double keeps(double f, double L, int ends) const {
         const double al = walls * 3e-5 * std::sqrt(f) / a, ka = 2 * PI * f * a / C_AIR;
-        return std::exp(-2 * L * al) * std::pow(1 / (1 + sq(ka) / 2), ends);
+        return s88m::exp(-2 * L * al) * s88m::pow(1 / (1 + sq(ka) / 2), ends);
     }
     void tune(double hz, End end) override {
-        a = radius * std::pow(131.0 / hz, scale); // (its width at C3, narrower as it gets shorter: a set cut to one shape would be 1)
+        a = radius * s88m::pow(131.0 / hz, scale); // (its width at C3, narrower as it gets shorter: a set cut to one shape would be 1)
         Z = RHO * C_AIR / (PI * a * a);
         line.w = 1 / (Z * sr);
         const int ends = end == End::Closed ? 1 : 2;
         const double trip = sr / hz / (end == End::Closed ? 2 : 1), L = 0.5 * trip / sr * C_AIR;
         const double f2 = std::min(0.4 * sr, std::max(6 * hz, 3000.0)), w1 = 2 * PI * hz / sr, w2 = 2 * PI * f2 / sr;
         const double m1 = keeps(hz, L, ends), m2 = keeps(f2, L, ends), want = std::min(0.9999, m2 / m1);
-        auto mag = [](double p, double w) { return (1 - p) / std::sqrt(1 - 2 * p * std::cos(w) + p * p); };
+        auto mag = [](double p, double w) { return (1 - p) / std::sqrt(1 - 2 * p * s88m::cos(w) + p * p); };
         double lo = 0, hi = 0.995;
         for (int i = 0; i < 40; ++i) { const double p = 0.5 * (lo + hi); if (mag(p, w2) / mag(p, w1) > want) lo = p; else hi = p; }
         const double p = std::max(1e-6, 0.5 * (lo + hi));
-        fcEnd = -std::log(p) * sr / (2 * PI);
+        fcEnd = -s88m::log(p) * sr / (2 * PI);
         g1 = std::min(0.9999, m1 / mag(p, w1));
         line.setLen(fitEnd(endF, g1, fcEnd, trip, w1, sr));
         pin = xEnd = yEnd = uFar = uNear = o = 0;
@@ -161,7 +162,7 @@ struct Pipe : Resonator {
     double out() const override { return o; }
     double energy() const override { return line.E; }
     double Ynom() const override { return 1 / Z; }
-    void damp(bool on) override { endF.dampT = on ? 0.75 : 1; endF.dampK = 1 - std::exp(-1 / (0.006 * sr)); }
+    void damp(bool on) override { endF.dampT = on ? 0.75 : 1; endF.dampK = 1 - s88m::exp(-1 / (0.006 * sr)); }
     int params(Param* p) override {
         p[0] = { "radius", "m", 0.004, 0.08, &radius }; p[1] = { "walls", "x smooth", 0.5, 30, &walls };
         p[2] = { "scale", "", 0, 1, &scale };
@@ -172,7 +173,7 @@ struct Pipe : Resonator {
 // what a string of this machine weighs at a note (WString2's length and tension by register), kg: preparations are
 // weighed against it, so one description prepares every key alike
 inline double stringMass(double hz, double T = 700) {
-    const double L = std::min(2.0, std::max(0.05, 0.62 * std::pow(262.0 / hz, 0.85)));
+    const double L = std::min(2.0, std::max(0.05, 0.62 * s88m::pow(262.0 / hz, 0.85)));
     return T / sq(2 * L * hz) * L;
 }
 
@@ -199,14 +200,14 @@ struct WString3 : Part {
         dS = dT = lastF = 0; e[0] = e[1] = e[2] = 0;
     }
     double apDelay(double w) const { // the all-passes' phase delay at w, samples
-        const std::complex<double> z1 = std::polar(1.0, -w);
+        const std::complex<double> z1 = s88m::polar(1.0, -w);
         double ph = std::arg((apc + z1) / (1.0 + apc * z1));
         if (ph > 0) ph -= 2 * PI;
         return -ph / w * NAP;
     }
     void tune(double hz0, End) override {
-        const double hz = hz0 * std::pow(2.0, detune / 1200);
-        const double L = std::min(2.0, std::max(0.05, 0.62 * std::pow(262.0 / hz0, 0.85)));
+        const double hz = hz0 * s88m::pow(2.0, detune / 1200);
+        const double L = std::min(2.0, std::max(0.05, 0.62 * s88m::pow(262.0 / hz0, 0.85)));
         mu = T / sq(2 * L * hz0);
         Z = std::sqrt(T * mu);
         for (Ring* r : { &nut, &a1, &a2, &b1, &b2 }) r->w = Z / sr;
@@ -214,7 +215,7 @@ struct WString3 : Part {
         // (a short string has few samples to spend: its stiffness less, so the nut's ring keeps at least two)
         apc = -0.75 * std::min(1.0, stiff) * std::min(1.0, trip * x0 / 24);
         // (the two places in whole samples, from the nearest key: a cent of tuning must not move what is wedged there)
-        const double place = sr / (440 * std::pow(2.0, std::round(12 * std::log2(hz0 / 440)) / 12));
+        const double place = sr / (440 * s88m::pow(2.0, std::round(12 * s88m::log2(hz0 / 440)) / 12));
         const int A = std::max(1, int(std::lround(place * (std::max(xT, x0 + 0.03) - x0) / 2)));
         const int B = std::max(1, int(std::lround(place * (1 - std::max(xT, x0 + 0.03)) / 2)));
         a1.setLen(A); a2.setLen(A); b1.setLen(B); b2.setLen(B);
@@ -245,7 +246,7 @@ struct WString3 : Part {
     double out() const override { return lastF; }
     double energy() const override { return nut.E + a1.E + a2.E + b1.E + b2.E; }
     double Ynom(int p) const override { return p == 1 ? 1 / Z : 1 / (2 * Z); }
-    void damp(bool on) override { nutF.dampT = on ? 0.95 : 1; nutF.dampK = 1 - std::exp(-1 / (0.006 * sr)); }
+    void damp(bool on) override { nutF.dampT = on ? 0.95 : 1; nutF.dampK = 1 - s88m::exp(-1 / (0.006 * sr)); }
     double portDisp(int p) override { return p == 0 ? dS : p == 2 ? dT : 0; }
     int params(Param* p) override {
         p[0] = { "tension", "N", 100, 1200, &T }; p[1] = { "strike", "of L", 0.02, 0.5, &x0 }; p[2] = { "touch", "of L", 0.05, 0.95, &xT };
@@ -296,8 +297,8 @@ struct Slap : Exciter {
     // the pad's stiffness from how long it touches (ms at C3, at 2 m/s): less on a shorter pipe, which a player slaps with
     // a firmer pad (follow). For F = K y^p the touch lasts close to 2.9 times the deepest give over the speed
     void tune(double hz) override {
-        const double T = touch * 1e-3 * std::pow(131.0 / hz, follow), v = 2, ym = v * T / 2.9;
-        Ky = (p + 1) * 0.5 * M * v * v / std::pow(ym, p + 1);
+        const double T = touch * 1e-3 * s88m::pow(131.0 / hz, follow), v = 2, ym = v * T / 2.9;
+        Ky = (p + 1) * 0.5 * M * v * v / s88m::pow(ym, p + 1);
         ys = 0.6 * ym; // (the pad seals over its give and unseals as it rises: no step in the air)
     }
     void on(double drive) override { y = 0; vy = 0.4 + (vmax - 0.4) * drive; gone = false; }
@@ -306,13 +307,13 @@ struct Slap : Exciter {
     double sourceWork() const override { return src; }
     bool detached() const override { return gone; }
     double solve(const Drive& d) override {
-        const double F = Ky * std::pow(std::max(0.0, y), p) * std::max(0.0, 1 + mu * vy);
+        const double F = Ky * s88m::pow(std::max(0.0, y), p) * std::max(0.0, 1 + mu * vy);
         vy -= dt * F / M;
         y += dt * vy;
         if (y <= 0) { gone = true; y = 0; return 0; }
         // how far the pad has sealed the rim: open, the end's pressure is the room's; sealed, the air moves as the pad does;
         // between, the leak takes its share (e u is the pad's work, what the pipe does not get is lost in the leak)
-        const double seal = 1 - std::exp(-(y / ys) * (y / ys));
+        const double seal = 1 - s88m::exp(-(y / ys) * (y / ys));
         const double u = area * vy * (1 + hiss * std::fabs(vy) * rng.low(0.3));
         const double e = seal * (u - d.f0) / d.Y;
         src += e * u * dt;
@@ -356,7 +357,7 @@ struct Wind : Exciter {
         for (int i = 0; i < NC; ++i) {
             const double fi = f * (i + 1);
             if (fi > 0.2 * sr) break;
-            om[i] = 2 * PI * fi; cs[i] = std::cos(om[i] * dt); sn[i] = std::sin(om[i] * dt);
+            om[i] = 2 * PI * fi; cs[i] = s88m::cos(om[i] * dt); sn[i] = s88m::sin(om[i] * dt);
             ++nc;
         }
     }
@@ -372,7 +373,7 @@ struct Wind : Exciter {
             for (int i = 0; i < nc; ++i) {
                 g[i] = std::max(0.05, 1 + gust * slow[i].low(kG) / std::sqrt(kG / 6));
                 // the cells: the first always there, those above by the wind (each a step further down, less so in a strong one)
-                wt[i] = std::pow(std::max(0.02, 0.15 + 0.85 * spread) * (0.05 + 0.95 * U), 0.55 * i / low);
+                wt[i] = s88m::pow(std::max(0.02, 0.15 + 0.85 * spread) * (0.05 + 0.95 * U), 0.55 * i / low);
             }
         const double acc = (vNow - vPrev) / dt;
         double F = 0;
@@ -412,17 +413,17 @@ struct Rattle : Exciter {
     void on(double) override {}
     void off() override {}
     double over(double x) const { return std::fabs(x) - 0.5 * play_; }
-    double V(double x) const { const double c = over(x); return c > 0 ? ct.K * std::pow(c, p + 1) / (p + 1) : 0; }
+    double V(double x) const { const double c = over(x); return c > 0 ? ct.K * s88m::pow(c, p + 1) / (p + 1) : 0; }
     double energy() const override { return 0.5 * M * vm * vm + V(s); }
     double sourceWork() const override { return src; }
     double solve(const Drive& d) override {
         vm *= 1 - drag * dt;
         const double a = dt * (d.f0 - vm), bb = dt * (d.Y + dt / (2 * M));
         if (over(s) <= 0 && over(s + a) <= 0) { s += a; return 0; }
-        const double V0 = V(s), c0 = std::max(0.0, over(s)), Rd = ct.K * mu * std::pow(c0, p); // (the blow's loss: a hard ring, not a perfect one)
+        const double V0 = V(s), c0 = std::max(0.0, over(s)), Rd = ct.K * mu * s88m::pow(c0, p); // (the blow's loss: a hard ring, not a perfect one)
         auto Fv = [&](double r) {
             const double c = over(s + 0.5 * r);
-            return (std::fabs(r) > 1e-14 ? (V(s + r) - V0) / r : (c > 0 ? ct.K * std::pow(c, p) * (s > 0 ? 1.0 : -1.0) : 0)) + Rd * r / dt;
+            return (std::fabs(r) > 1e-14 ? (V(s + r) - V0) / r : (c > 0 ? ct.K * s88m::pow(c, p) * (s > 0 ? 1.0 : -1.0) : 0)) + Rd * r / dt;
         };
         auto gf = [&](double r) { return r + bb * Fv(r) - a; };
         // (monotone in r: the root lies between the free step and the step that undoes the contact)
@@ -464,10 +465,10 @@ struct Room : Radiator {
         static const double ms[N] = { 17.3, 20.9, 24.7, 28.1, 31.9, 36.7, 41.3, 46.1 }, ems[6] = { 3.1, 5.3, 7.9, 11.3, 14.9, 19.7 };
         for (int i = 0; i < N; ++i) {
             len[i] = std::max(8, std::min(ML - 2, int(ms[i] * 1e-3 * sr * size) | 1));
-            gn[i] = float(std::pow(10.0, -3.0 * len[i] / (std::max(0.05, decay) * sr)));
+            gn[i] = float(s88m::pow(10.0, -3.0 * len[i] / (std::max(0.05, decay) * sr)));
         }
         for (int i = 0; i < 6; ++i) tap[i] = std::max(1, std::min(ML - 2, int(ems[i] * 1e-3 * sr * size)));
-        kLp = float(1 - std::exp(-2 * PI * std::min(tone, 0.45 * sr) / sr));
+        kLp = float(1 - s88m::exp(-2 * PI * std::min(tone, 0.45 * sr) / sr));
     }
     void prepare(double s) override {
         if (s != sr) seen[0] = -1;

@@ -376,6 +376,14 @@ const API = {
   universalGmContinuum: (progA, progB) => call('universal_gm_continuum', progA, progB),
   universalGmChip: (progA, progB, chipMode = 0) => call('universal_gm_chip', progA, progB, chipMode),
   neural9Instrument: (coreA, coreB, progA, progB) => call('neural9_instrument', coreA, coreB, progA, progB),
+  /** the same, from its two sounds, each { core, prog, cube, pcm }: a wave cube says which, and a recording which (there is one cube between the two) */
+  neural9Of: async (a, b) => {
+    const inst = clone(await API.neural9Instrument(a.core, b.core, a.prog, b.prog)), d = inst.parts.find(p => p.kind === 'ddsp').set;
+    d.cubeIdx = (a.core === 11 ? a.cube : b.core === 11 ? b.cube : 0) || 0;
+    d.pcmA = a.core === 9 ? Math.max(0, a.pcm || 0) : -1;
+    d.pcmB = b.core === 9 ? Math.max(0, b.pcm || 0) : -1;
+    return inst;
+  },
   getLibSource: name => libCache.get(name) || null,
   getStats: () => Object.assign({}, stats),
   formatLaneScript,

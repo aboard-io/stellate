@@ -4,13 +4,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
+import S88L10n from '../ui/lib/l10n/index.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SKETCH_SRC = fs.readFileSync(path.join(ROOT, 'ui', 'kit', 'sketch-paper.js'), 'utf8');
 const PAGES_SRC = fs.readFileSync(path.join(ROOT, 'ui', 'synthbook-pages.js'), 'utf8');
 
 function loadAll() {
-  const ctx = { Math, Number, String, Array, Object, JSON, Map, console, setTimeout, clearTimeout };
+  const ctx = { S88L10n, Math, Number, String, Array, Object, JSON, Map, console, setTimeout, clearTimeout };
   ctx.window = ctx;
   ctx.globalThis = ctx;
   vm.runInNewContext(SKETCH_SRC, ctx, { filename: 'sketch-paper.js' });

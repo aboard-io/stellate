@@ -635,14 +635,14 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
                 // Prefer the dialled hand position. If the grip is impossible
                 // keep the normal voice policy and preserve the written pitch.
                 if (grip.fret[pl.string]>=0 || !grip.reaches(pl.string,pl.fret)) {
-                    const double hand=profile.frets*go.posZ/127.;
+                    const double hand=float(profile.frets)*go.posZ/127.;
                     double best=1e6;
                     for (int s=0;s<profile.strings;++s) {
                         const int fret=note-int(profile.open[s]);
                         const double distance=std::abs(hand-fret);
                         if (grip.fret[s]>=0 || fret<0 || fret>profile.frets || distance>=best || !grip.reaches(s,fret)) continue;
                         best=distance;
-                        neck=float(fret)/profile.frets;
+                        neck=float(fret)/float(profile.frets);
                         pl={s,fret};
                     }
                 }
@@ -1438,7 +1438,7 @@ void Engine::voiceStatus(int t, float decay) {
             display.contacts[display.count++]={int8_t(g.hand),int8_t(player.down[i].finger),int8_t(course),int8_t(fret),uint8_t(v.note)};
             if(v.age>=newest){
                 newest=v.age;
-                display.bow=g.bowPosition(sampleClock>g.start?float((sampleClock-g.start)/sr):0.f);
+                display.bow=g.bowPosition(sampleClock>g.start?float((double(sampleClock-g.start))/sr):0.f);
                 display.phrase=g.phrase;
             }
         }

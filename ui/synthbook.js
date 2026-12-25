@@ -7,6 +7,7 @@
 // Exports window.S88Synthbook = { mount, stop, runtime, goTo }.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 
 const PG = () => root.S88SynthbookPages;
 const SK = () => root.S88Sketch;
@@ -188,7 +189,7 @@ function renderControlsHtml(page) {
 function updateBar() {
   if (!runtime.box) return;
   const pwr = runtime.box.querySelector('[data-sb-act="power"]');
-  if (pwr) { pwr.classList.toggle('is-active', runtime.power); pwr.textContent = runtime.power ? '● POWER ON' : '○ POWER'; }
+  if (pwr) { pwr.classList.toggle('is-active', runtime.power); pwr.textContent = runtime.power ? msg('instrument-power-on') : msg('instrument-power-off'); }
   const rf = runtime.box.querySelector('[data-sb-act="riff"]'), page = currentPage();
   if (rf && page) { rf.classList.toggle('is-active', !!runtime.state.riff); rf.textContent = riffName(page); }
   const b = runtime.box.querySelector('[data-sb-spl-badge]');

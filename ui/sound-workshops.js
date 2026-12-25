@@ -2,6 +2,7 @@
 // out in ui/os/core/lab-benches.js; the pages here draw them and run their commands (ui/os/app/lab-benches.js).
 (function(root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const {builders,h,canvas,row,button,range,pick,panel}=root.S88Workshop;
 const Store=root.S88LabStore, B=root.S88LabBenches, Takes=root.S88LabTakes, rate=48000, tau=2*Math.PI, clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const command=id=>{const C=root.S88C;return C&&C.get(id)?C:null;};
@@ -22,7 +23,7 @@ function wav(name,data) {
 }
 const note=(s,n,v=95,l=2)=>({s,n,l,v,p:100,c:0,r:1,o:0,g:0,a:0});
 function pattern(host,name,notes,len) {
-  if (!notes.length) {host.toast('Play some notes first');return;}
+  if (!notes.length) {host.toast(msg('sound-workshops-play-some-notes-first'));return;}
   host.commitNotes(name,notes,len,{track:host.melodicTrack()});
 }
 function scope(c,data,lo=0,hi=1) {
@@ -40,13 +41,13 @@ function scope(c,data,lo=0,hi=1) {
 // Three synchronized decks. In/out marks refer to the original recording,
 // so reversing a splice never changes the boundaries of the cut.
 builders.radiophonic=(el,host)=>{
-  const mixScope=canvas(900,86), info=h('output',{}), cueName=h('input',{'aria-label':'Mix name',placeholder:'Mix name',maxLength:36});let closed=false;
+  const mixScope=canvas(900,86), info=h('output',{}), cueName=h('input',{'aria-label':msg('sound-workshops-mix-name'),placeholder:msg('sound-workshops-mix-name'),maxLength:36});let closed=false;
   const lab=hold('radiophonic',()=>build()), title=n=>n[0]+n.slice(1).toLowerCase();
   function render(k) {
     const {data,no}=B.mix(lab.st,k);
     if(no){info.textContent=no+'.';return;}
     if(k==null)scope(mixScope,data);
-    info.textContent=(data.length/rate).toFixed(2)+' s';return data;
+    info.textContent=root.S88Units.seconds(data.length/rate,{places:2});return data;
   }
   const play=k=>{ if(!render(k))return; const C=command('radiophonic.play'); if(C)C.exec('radiophonic.play',k==null?{}:{deck:k+1}); else{B.player.stop();B.player.play(B.mix(lab.st,k).data);} };
   const deck=k=>{
@@ -55,7 +56,7 @@ builders.radiophonic=(el,host)=>{
     const set=(key,again)=>v=>{lab.put(s=>{s.decks[k][key]=v;});if(again)refresh();render();};
     refresh();
     // (a file is a take of its own: any deck can have it)
-    const file=h('input',{type:'file',accept:'audio/*','aria-label':'Load deck '+(k+1),onchange:async e=>{
+    const file=h('input',{type:'file',accept:'audio/*','aria-label':msg('sound-workshops-load-deck',{index:k+1}),onchange:async e=>{
       const f=e.target.files[0]; if(!f)return;
       try {
         const buf=await B.player.context().decodeAudioData(await f.arrayBuffer());
@@ -66,26 +67,26 @@ builders.radiophonic=(el,host)=>{
         const take=Takes.keep(f.name+(buf.duration>30?' · first 30 s':''),(await offline.startRendering()).getChannelData(0).slice(),false);
         if(closed)return;
         lab.put(s=>{s.decks[k].source=take.name;});build();
-      }catch{info.textContent='Could not decode this recording.';}
+      }catch{info.textContent=msg('sound-workshops-could-not-decode-this-recording');}
     }});
     const names=Store.get('radiophonic').setting(lab.st,(k+1)+'.source').names, source=pick('Deck '+(k+1)+' source',names.map(n=>[n,title(n)]),d.source,v=>{set('source',true)(v);name.textContent=title(v);});
-    const rev=button('Reverse',()=>{const on=lab.st.decks[k].reverse?0:1;set('reverse')(on);rev.setAttribute('aria-pressed',String(!!on));});
+    const rev=button(msg('sound-workshops-reverse'),()=>{const on=lab.st.decks[k].reverse?0:1;set('reverse')(on);rev.setAttribute('aria-pressed',String(!!on));});
     rev.setAttribute('aria-pressed',String(!!d.reverse));
     return panel('Deck '+(k+1),source,name,view,file,
       range('In · %',0,99,d.begin,set('begin',true)),range('Out · %',1,100,d.end,set('end',true)),
       range('Speed',.25,3,d.speed,set('speed'),.05),range('Start · s',0,8,d.start,set('start'),.025),
       range('Copies',1,32,d.count,set('count')),range('Level',0,100,d.level,set('level')),
-      row(rev,button('Solo',()=>play(k))));
+      row(rev,button(msg('sound-workshops-solo'),()=>play(k))));
   };
   const three=h('div',{class:'ws-three'}), build=()=>{three.replaceChildren(...[0,1,2].map(deck));render();};
-  el.append(row(button('Play mix',()=>play(),'hot'),button('Stop',()=>B.player.stop()),button('Print WAV',()=>{const data=render();if(data)wav('Radiophonic cue',data);}),info),
-    row(cueName,button('Keep mix',()=>{
+  el.append(row(button(msg('sound-workshops-play-mix'),()=>play(),'hot'),button(msg('app-stop'),()=>B.player.stop()),button(msg('sound-workshops-print-wav'),()=>{const data=render();if(data)wav('Radiophonic cue',data);}),info),
+    row(cueName,button(msg('sound-workshops-keep-mix'),()=>{
       const data=render(); if(!data)return;
       const C=command('radiophonic.keep'); if(C)C.exec('radiophonic.keep',{name:cueName.value.trim()}); else Takes.keep((cueName.value.trim()||'Workshop')+' · '+(data.length/rate).toFixed(2)+' s',data);
-      build();info.textContent=Takes.list.at(-1).name+' · ready in this tab';
-    }),button('Film Lab',()=>location.hash='#/open/lab/film'),button('Glitch Lab',()=>location.hash='#/open/lab/glitch'),
-      h('span',{},'Choose kept loops on any deck. Print WAV before closing this tab.')),
-    h('span',{},'BBC Radiophonic Workshop study · A lift arriving on the moon. Cut a sound, change its speed and layer the returns.'),
+      build();info.textContent=msg('sound-workshops-ready',{name:Takes.list.at(-1).name});
+    }),button(msg('sound-workshops-film-lab'),()=>location.hash='#/open/lab/film'),button(msg('sound-workshops-glitch-lab'),()=>location.hash='#/open/lab/glitch'),
+      h('span',{},msg('sound-workshops-choose-kept-loops-on-any-deck'))),
+    h('span',{},msg('sound-workshops-bbc-radiophonic-workshop-study-a-lift')),
     mixScope,three);
   build();return ()=>{closed=true;B.player.stop();lab.stop();};
 };
@@ -95,7 +96,7 @@ builders['chord-harp']=(el,host)=>{
   let last=-1,held=false;
   const hear=(list,ms,v)=>list.forEach(n=>host.playNote(host.melodicTrack(),n,ms,v));
   const say=()=>{
-    const {chord,take,grid}=lab.st; status.textContent=chord+' · '+take.length+' notes';
+    const {chord,take,grid}=lab.st; status.textContent=msg('sound-workshops-chord-notes',{chord,count:take.length});
     Array.from(keys.children).forEach((b,k)=>b.setAttribute('aria-pressed',String(chords[k]===chord))); if(gridPick)gridPick.querySelector('select').value=String(grid);
   };
   const play=i=>{
@@ -117,8 +118,8 @@ builders['chord-harp']=(el,host)=>{
   strings.onpointermove=e=>{if(held)sweep(e);};strings.onlostpointercapture=()=>held=false;
   const gridPick=pick('Grid',[['1','Sixteenths'],['2','Eighths']],String(lab.st.grid),v=>{lab.act('choose',{control:'grid',value:v==='2'?'EIGHTHS':'SIXTEENTHS'});say();});
   say();
-  el.append(row(keys,status),strings,row(button('Keep notes',()=>{const {take,grid}=lab.st;pattern(host,'CHORD HARP',take.map((n,i)=>note(i*grid,n,95,grid)),take.length*grid);},'hot'),
-    button('Clear take',()=>{if(lab.st.take.length)lab.act('erase');say();}),gridPick),h('span',{},'Choose a chord, then sweep the strings. The take holds four bars.'));
+  el.append(row(keys,status),strings,row(button(msg('sound-workshops-keep-notes'),()=>{const {take,grid}=lab.st;pattern(host,'CHORD HARP',take.map((n,i)=>note(i*grid,n,95,grid)),take.length*grid);},'hot'),
+    button(msg('sound-workshops-clear-take'),()=>{if(lab.st.take.length)lab.act('erase');say();}),gridPick),h('span',{},msg('sound-workshops-choose-a-chord-then-sweep-the')));
   return ()=>lab.stop();
 };
 function discs(ctx,st,step) {
@@ -160,22 +161,22 @@ builders.graphical=(el,host)=>{
       }
     });
     g.save();g.translate(864,180);discs(g,lab.st,column);g.restore();
-    toggle.textContent=B.beat.on?'Stop':'Play'; tune.querySelector('select').value=tuning;
+    toggle.textContent=B.beat.on?msg('app-stop'):msg('app-play'); tune.querySelector('select').value=tuning;
   }
   const cell=e=>{const r=c.getBoundingClientRect();return [Math.floor((e.clientX-r.left)/r.width*40),15-Math.floor((e.clientY-r.top)/r.height*16)];};
   function mark(e){const [x,y]=cell(e);if(x<0||x>31||y<0||y>15)return;lab.put(s=>{s.columns[x]=erase?s.columns[x]&~(1<<y):s.columns[x]|1<<y;});draw();}
   c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);const [x,y]=cell(e);erase=!!(lab.st.columns[x]>>y&1);paint=true;mark(e);};
   c.onpointermove=e=>{if(paint)mark(e);};c.onlostpointercapture=()=>paint=false;
-  const toggle=button('Play',()=>{ const what=B.beat.on?'stop':'start', C=command('graphical.play'); if(C)C.exec(B.beat.on?'graphical.stop':'graphical.play',{}); else B.beat[what](); },'hot');
+  const toggle=button(msg('app-play'),()=>{ const what=B.beat.on?'stop':'start', C=command('graphical.play'); if(C)C.exec(B.beat.on?'graphical.stop':'graphical.play',{}); else B.beat[what](); },'hot');
   const tune=pick('Tuning',[['draw','Drawn scale'],['partials','Harmonic series']],lab.st.tuning,x=>lab.put(s=>{s.tuning=x;}));
   const keepDiscs=()=>{
     const C=command('graphical.discs'), t=host.melodicTrack();
     if(C){if(C.exec('graphical.discs',{t})===false)return;} else root.S88Video.keepClip(0,printDiscs(lab.st,t));
-    host.toast('Discs added to video scene 1 · Keep notes to play the glow');
+    host.toast(msg('sound-workshops-discs-added-to-video-scene-1'));
   };
-  el.append(row(toggle,tune,button('Rhythmicon',()=>lab.act('rhythmicon')),
-    button('Clear',()=>{if(lab.st.columns.some(Boolean))lab.act('wipe');}),button('Keep discs in video',keepDiscs),button('Keep notes',()=>pattern(host,'GRAPHICAL',B.notes(lab.st).map(n=>note(n.s,n.n,n.v,n.l)),32))),c,
-    h('span',{},'Draw from left to right. Height selects pitch. Draw over a mark to erase it. Harmonics play at exact ratios here and round to the nearest semitone in the song.'));
+  el.append(row(toggle,tune,button(msg('sound-workshops-rhythmicon'),()=>lab.act('rhythmicon')),
+    button(msg('sound-workshops-clear'),()=>{if(lab.st.columns.some(Boolean))lab.act('wipe');}),button(msg('sound-workshops-keep-discs-in-video'),keepDiscs),button(msg('sound-workshops-keep-notes'),()=>pattern(host,'GRAPHICAL',B.notes(lab.st).map(n=>note(n.s,n.n,n.v,n.l)),32))),c,
+    h('span',{},msg('sound-workshops-draw-from-left-to-right-height')));
   B.beat.changed=draw;
   draw();return ()=>{B.beat.changed=null;B.beat.stop();lab.stop();};
 };

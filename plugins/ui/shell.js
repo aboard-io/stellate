@@ -9,6 +9,7 @@
 // A face may have: opened() (another song), moved(i) (a parameter moved by the host), tick(now).
 (function (root) {
 'use strict';
+const msg = root.S88L10n.t;
 // A page behind another window is given no frames, and a program may open a plug-in there: it is drawn by a clock until its first frame
 // comes, so that it is never seen empty. (Fifty times at most.)
 const asked = root.requestAnimationFrame.bind(root); let shown = false, early = 50;
@@ -42,21 +43,21 @@ const held = new Map(), page = { about, p: about.params.map(() => 0), song: null
 const hands = new Map(), controls = new Set(), face = root.S88Face = root.S88Face || {}; root.S88Page = page;
 
 // ---- the head
-const which = h('button', { type: 'button', class: 'pl-b which', 'aria-haspopup': 'menu', title: 'Presets' }), loud = h('i'), step = d => pick((page.program + d + about.presets.length) % about.presets.length);
+const which = h('button', { type: 'button', class: 'pl-b which', 'aria-haspopup': 'menu', title: msg('plugin-presets') }), loud = h('i'), step = d => pick((page.program + d + about.presets.length) % about.presets.length);
 const pick = page.pick = async i => { page.off(); await ask('preset', i); await open(); };
-which.onclick = () => { const box = P.menu(which, about.presets.map((n, i) => ({ label: n, on: i === page.program, go: () => pick(i) })), { label: 'Presets' }); const cols = Math.ceil(about.presets.length / 14); if (cols > 1) { box.classList.add('presets'); box.style.setProperty('--cols', cols); } const r = which.getBoundingClientRect(), W = about.size[0]; box.style.left = Math.max(8, Math.min(r.left / z, W - box.offsetWidth - 8)) + 'px'; box.style.top = '60px'; };
+which.onclick = () => { const box = P.menu(which, about.presets.map((n, i) => ({ label: n, on: i === page.program, go: () => pick(i) })), { label: msg('plugin-presets') }); const cols = Math.ceil(about.presets.length / 14); if (cols > 1) { box.classList.add('presets'); box.style.setProperty('--cols', cols); } const r = which.getBoundingClientRect(), W = about.size[0]; box.style.left = Math.max(8, Math.min(r.left / z, W - box.offsetWidth - 8)) + 'px'; box.style.top = '60px'; };
 const arrow = (d, name, icon) => h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': name, title: name, onclick: () => step(d) }, P.icon(icon, 18));
-function head() { at('head').replaceChildren(h('h1', null, about.name), h('span', { class: 'gap' }), h('div', { class: 'set' }, arrow(-1, 'The preset before', 'back1'), which, arrow(1, 'The next preset', 'fwd')), h('div', { class: 'loud', title: 'How loud it is' }, loud)); }
+function head() { at('head').replaceChildren(h('h1', null, about.name), h('span', { class: 'gap' }), h('div', { class: 'set' }, arrow(-1, msg('plugin-preset-before'), 'back1'), which, arrow(1, msg('plugin-preset-next'), 'fwd')), h('div', { class: 'loud', title: msg('plugin-loud') }, loud)); }
 
 // ---- the keys: a mouse, a finger, or the letters of the computer's own keyboard
 const BLACK = [1, 3, 6, 8, 10], ROW = 'awsedftgyhujkolp;'; let low = about.low || 36, board = null; const WHITE = 29;
 function keys() {
   let n = low, x = 0; const list = []; while (x < WHITE) { if (!BLACK.includes(n % 12)) list.push([n, x++, 0]); else list.push([n, x, 1]); ++n; }
-  board = h('div', { class: 'board', role: 'group', 'aria-label': 'Keys' }, list.map(([k, a, b]) => h('i', { class: b ? 'b' : 'w', 'data-n': k, style: b ? { left: (a - 0.31) / WHITE * 100 + '%', width: 0.62 / WHITE * 100 + '%' } : { left: a / WHITE * 100 + '%', width: 100 / WHITE + '%' } }, !b && k % 12 === 0 && h('em', null, 'C' + (k / 12 - 1)))));
+  board = h('div', { class: 'board', role: 'group', 'aria-label': msg('plugin-keys') }, list.map(([k, a, b]) => h('i', { class: b ? 'b' : 'w', 'data-n': k, style: b ? { left: (a - 0.31) / WHITE * 100 + '%', width: 0.62 / WHITE * 100 + '%' } : { left: a / WHITE * 100 + '%', width: 100 / WHITE + '%' } }, !b && k % 12 === 0 && h('em', null, 'C' + (k / 12 - 1)))));
   let now = 0; const over = ev => { const q = doc.elementFromPoint(ev.clientX, ev.clientY); return q && q.closest('.board') === board ? +q.closest('[data-n]')?.dataset.n || 0 : 0; }, to = (n, ev) => { if (n === now) return; if (now) press(now, 0); now = n; if (n) { const r = board.querySelector(`[data-n="${n}"]`).getBoundingClientRect(); press(n, Math.round(48 + 76 * Math.min(1, (ev.clientY - r.top) / r.height))); } };
   board.addEventListener('pointerdown', ev => { ev.preventDefault(); board.setPointerCapture(ev.pointerId); to(over(ev), ev); }); board.addEventListener('pointermove', ev => { if (board.hasPointerCapture(ev.pointerId)) to(over(ev), ev); }); for (const t of ['pointerup', 'pointercancel']) board.addEventListener(t, ev => to(0, ev));
   const by = d => () => { low = Math.max(12, Math.min(72, low + d)); page.off(); keys(); }, b = (d, n, i) => h('button', { type: 'button', 'aria-label': n, title: n, onclick: by(d) }, P.icon(i, 18));
-  at('foot').replaceChildren(h('div', { class: 'keys' }, h('div', { class: 'oct' }, b(12, 'An octave up', 'up'), b(-12, 'An octave down', 'down')), board));
+  at('foot').replaceChildren(h('div', { class: 'keys' }, h('div', { class: 'oct' }, b(12, msg('plugin-octave-up'), 'up'), b(-12, msg('plugin-octave-down'), 'down')), board));
 }
 const press = (n, v) => { page.note(n, v); const e = board && board.querySelector(`[data-n="${n}"]`); if (e) e.classList.toggle('on', !!v); };
 if (!['effect', 'drums'].includes(about.kind)) { const down = new Map(); doc.addEventListener('keydown', ev => { if (ev.repeat || ev.metaKey || ev.ctrlKey || ev.altKey || ev.target.closest('input, select, textarea')) return; const i = ROW.indexOf(ev.key.toLowerCase()); if (i < 0 || down.has(ev.code)) return; const n = low + 12 + i; down.set(ev.code, n); press(n, 96); });

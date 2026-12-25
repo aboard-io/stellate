@@ -2,6 +2,7 @@
 // the plug-in's, so its player here only holds the note and brings what is heard for the pictures.
 (function (root) {
 'use strict';
+const msg = root.S88L10n.t;
 const page = root.S88Page, face = root.S88Face, D = root.S88DroneVoices, P = root.S88DronePlayer; let box = null, sent = '';
 const bytes = (text, to) => { const b = atob(text); for (let i = 0; i < to.length; ++i) { const j = i * 2, v = b.charCodeAt(j) | b.charCodeAt(j + 1) << 8; to[i] = (v > 32767 ? v - 65536 : v) / 32768; } };
 P.able = () => true;
@@ -21,7 +22,7 @@ const send = s => { const edits = D.told(s), text = JSON.stringify(edits); page.
 let last = 0, wide = 0;
 // ---- in the head: the drone held or let go, and its two faces
 const K = root.S88Plain, bar = K.h('div', { class: 'set' }); let view = 'machine';
-const head = () => { const on = !!P.run; bar.replaceChildren(K.h('button', { type: 'button', class: 'pl-b play', 'aria-pressed': String(on), onclick: () => (on ? P.stop() : P.start()) }, K.icon(on ? 'stop' : 'play', 18), on ? 'Stop' : 'Play'), K.choice('View', [['machine', 'Machine'], ['panel', 'Panel']], view, v => { view = v; look(); head(); })); };
+const head = () => { const on = !!P.run; bar.replaceChildren(K.h('button', { type: 'button', class: 'pl-b play', 'aria-pressed': String(on), onclick: () => (on ? P.stop() : P.start()) }, K.icon(on ? 'stop' : 'play', 18), on ? msg('plugin-stop') : msg('plugin-play')), K.choice(msg('plugin-view'), [['machine', msg('plugin-view-machine')], ['panel', msg('plugin-view-panel')]], view, v => { view = v; look(); head(); })); };
 const look = () => { box.dataset.face = view; const b = [...box.querySelectorAll('.lab-bar .k-seg-btn')].find(q => q.textContent.trim() === view.toUpperCase()); if (b) b.click(); };
 Object.assign(face, {
   mount(el) { box = root.S88Plain.h('div', { class: 'lab' }); el.append(box); root.S88DroneLab.mount(box, { scheduleRender() {}, hosted: { state: () => page.doc, changed: send, status: () => P.run && P.run.status } }); const was = P.changed; P.changed = () => { if (was) was(); head(); }; document.querySelector('#head .gap').after(bar); look(); head(); },

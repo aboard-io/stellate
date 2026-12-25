@@ -2,6 +2,7 @@
 // Uses pure JS rule checkers: window.S88Counterpoint, S88Harmony, S88Bass, S88Drums + S88Abc.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 
 const LETTERS_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const ABC_NAMES = ['C', '^C', 'D', '^D', 'E', 'F', '^F', 'G', '^G', 'A', '^A', 'B'];
@@ -35,7 +36,7 @@ const FUX_TAG = {
   key: 'KEY',
   suspension: 'RESOLVE',
   count: 'NOTES',
-  rhythm: 'NOTES',
+  get rhythm() { return msg('lesson-text-tag-notes'); },
 };
 const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
 const MINOR_SCALE = [0, 2, 3, 5, 7, 8, 10];
@@ -44,105 +45,105 @@ const STORAGE_KEY = 's88.learn.fux';
 
 // Paired 1:1 with ui/spl/studios/fux.spl and ui/spl/courses/counterpoint.spl
 const FUX_LESSON = [
-  { phase: 1, show: true, goal: 'Hear the intervals', ask: 'Tap one note above each grey note. Aim for a third, fifth, sixth or octave.', recap: 'Thirds, sixths and octaves are at rest. Seconds, fourths and sevenths pull.' },
-  { phase: 2, show: true, goal: 'Write note against note', ask: 'One note in each bar. Start and end on an 8, and move mostly by step.', recap: 'First species: one note against each cantus note, every pair a consonance.' },
-  { phase: 3, show: true, goal: 'Move against the cantus', ask: 'One bar is marked. Move its note so the voices go opposite ways.', recap: 'Contrary motion keeps two voices apart and easy to follow.' },
-  { phase: 4, show: true, goal: 'Avoid parallel perfects', ask: 'Two perfect intervals come in a row. Change one note to break them.', recap: 'Two fifths or octaves in a row fuse the voices into one.' },
-  { phase: 5, show: true, goal: 'Write two against one', ask: 'Two notes in each bar. The first of each pair is a 3, 5, 6 or 8.', recap: 'Second species: the beat agrees, and the note between may pass by step.' },
-  { phase: 6, show: true, goal: 'Write four against one', ask: 'Four notes in each bar. Land on a 3, 5, 6 or 8 at the start of each.', recap: 'Third species: steps carry the clashes, and leaps land on agreement.' },
-  { phase: 7, show: true, goal: 'Hold and resolve', ask: 'Tap halfway through each bar. The note holds over the bar line.', recap: 'Fourth species: a held clash falls a step. Tension, then release.' },
-  { phase: 8, show: true, goal: 'Mix the rhythms', ask: 'Tap where each note starts. Mix quarters, halves and whole notes.', recap: 'Fifth species: variety in the line, agreement on the strong beats.' },
-  { phase: 9, show: false, goal: 'Write your own piece', ask: 'Write your own line in any rhythm. Come home by step to the octave.', recap: 'You wrote a two-voice piece by the rules students have kept for 300 years.' },
+  { phase: 1, show: true, get goal() { return msg('lesson-text-hear-the-intervals'); }, get ask() { return msg('lesson-text-tap-one-note-above-each-grey'); }, get recap() { return msg('lesson-text-thirds-sixths-and-octaves-are-at'); } },
+  { phase: 2, show: true, get goal() { return msg('lesson-text-write-note-against-note'); }, get ask() { return msg('lesson-text-one-note-in-each-bar-start'); }, get recap() { return msg('lesson-text-first-species-one-note-against-each'); } },
+  { phase: 3, show: true, get goal() { return msg('lesson-text-move-against-the-cantus'); }, get ask() { return msg('lesson-text-one-bar-is-marked-move-its'); }, get recap() { return msg('lesson-text-contrary-motion-keeps-two-voices-apart'); } },
+  { phase: 4, show: true, get goal() { return msg('lesson-text-avoid-parallel-perfects'); }, get ask() { return msg('lesson-text-two-perfect-intervals-come-in-a'); }, get recap() { return msg('lesson-text-two-fifths-or-octaves-in-a'); } },
+  { phase: 5, show: true, get goal() { return msg('lesson-text-write-two-against-one'); }, get ask() { return msg('lesson-text-two-notes-in-each-bar-the'); }, get recap() { return msg('lesson-text-second-species-the-beat-agrees-and'); } },
+  { phase: 6, show: true, get goal() { return msg('lesson-text-write-four-against-one'); }, get ask() { return msg('lesson-text-four-notes-in-each-bar-land'); }, get recap() { return msg('lesson-text-third-species-steps-carry-the-clashes'); } },
+  { phase: 7, show: true, get goal() { return msg('lesson-text-hold-and-resolve'); }, get ask() { return msg('lesson-text-tap-halfway-through-each-bar-the'); }, get recap() { return msg('lesson-text-fourth-species-a-held-clash-falls'); } },
+  { phase: 8, show: true, get goal() { return msg('lesson-text-mix-the-rhythms'); }, get ask() { return msg('lesson-text-tap-where-each-note-starts-mix'); }, get recap() { return msg('lesson-text-fifth-species-variety-in-the-line'); } },
+  { phase: 9, show: false, get goal() { return msg('lesson-text-write-your-own-piece'); }, get ask() { return msg('lesson-text-write-your-own-line-in-any'); }, get recap() { return msg('lesson-text-you-wrote-a-two-voice-piece'); } },
 ];
 
 // Guided CHORDS studio (from ui/spl/studios/chords.spl)
 const CHORDS_STUDIO_STEPS = [
-  { goal: 'Home', ask: 'Every key has a home chord, numeral one. Tap I.', want: ['I'], ends: [], recap: 'I is home. A song can wander anywhere, and it sounds finished when it comes back here.' },
-  { goal: 'Away and home', ask: 'Tap I, IV, V, then I again: the oldest progression.', want: ['I', 'IV', 'V', 'I'], ends: [], recap: 'IV steps away. V pulls hard back to I. Folk, blues and rock and roll are built on these three.' },
-  { goal: 'Four chords of pop', ask: 'Tap I, V, vi, IV: the four chords of a hundred hits.', want: ['I', 'V', 'vi', 'IV'], ends: [], recap: 'vi is the minor one, the bittersweet chord in the middle. These four, round and round, are half the radio.' },
-  { goal: 'Start sad', ask: 'Tap vi, IV, I, V: the same four, starting on the minor one.', want: ['vi', 'IV', 'I', 'V'], ends: [], recap: 'The same chords in another order make another song. Start on vi and it sounds sadder.' },
-  { goal: 'The fifties', ask: 'Tap I, vi, IV, V: the doo-wop changes.', want: ['I', 'vi', 'IV', 'V'], ends: [], recap: 'A whole decade of slow dances. V at the end wants to go round again.' },
-  { goal: 'Your own', ask: 'Tap four chords of your own. End on I to finish, or on V to want more.', want: ['', '', '', ''], ends: ['I', 'V'], recap: 'Ending on V asks a question. Ending on I answers it. That pull is what makes chords move.' },
+  { get goal() { return msg('lesson-text-home'); }, get ask() { return msg('lesson-text-every-key-has-a-home-chord'); }, want: ['I'], ends: [], get recap() { return msg('lesson-text-i-is-home-a-song-can'); } },
+  { get goal() { return msg('lesson-text-away-and-home'); }, get ask() { return msg('lesson-text-tap-i-iv-v-then-i'); }, want: ['I', 'IV', 'V', 'I'], ends: [], get recap() { return msg('lesson-text-iv-steps-away-v-pulls-hard'); } },
+  { get goal() { return msg('lesson-text-four-chords-of-pop'); }, get ask() { return msg('lesson-text-tap-i-v-vi-iv-the'); }, want: ['I', 'V', 'vi', 'IV'], ends: [], get recap() { return msg('lesson-text-vi-is-the-minor-one-the'); } },
+  { get goal() { return msg('lesson-text-start-sad'); }, get ask() { return msg('lesson-text-tap-vi-iv-i-v-the'); }, want: ['vi', 'IV', 'I', 'V'], ends: [], get recap() { return msg('lesson-text-the-same-chords-in-another-order'); } },
+  { get goal() { return msg('lesson-text-the-fifties'); }, get ask() { return msg('lesson-text-tap-i-vi-iv-v-the'); }, want: ['I', 'vi', 'IV', 'V'], ends: [], get recap() { return msg('lesson-text-a-whole-decade-of-slow-dances'); } },
+  { get goal() { return msg('lesson-text-your-own'); }, get ask() { return msg('lesson-text-tap-four-chords-of-your-own'); }, want: ['', '', '', ''], ends: ['I', 'V'], get recap() { return msg('lesson-text-ending-on-v-asks-a-question'); } },
 ];
 
 // Guided FORM studio (from ui/spl/studios/form.spl)
 const FORM_STUDIO_STEPS = [
-  { goal: 'Start', ask: 'A song starts by setting the scene. Tap INTRO.', example: ['INTRO'], rules: [{ first: 'INTRO' }], recap: 'The intro tells you where you are: the tempo, the sound, the key. Then the song can begin.' },
-  { goal: 'A verse, then the chorus', ask: 'Tap VERSE, then CHORUS. The verse tells the story, the chorus says the big thing.', example: ['INTRO', 'VERSE', 'CHORUS'], rules: [{ prefix: ['INTRO', 'VERSE', 'CHORUS'] }], recap: 'The verse is thinner and changes its words. The chorus is bigger and keeps them. That is why the chorus lands.' },
-  { goal: 'Say it again', ask: 'Tap VERSE, then CHORUS again. The chorus coming back is what people remember.', example: ['INTRO', 'VERSE', 'CHORUS', 'VERSE', 'CHORUS'], rules: [{ prefix: ['INTRO', 'VERSE', 'CHORUS'] }, { twice: 'VERSE' }, { twice: 'CHORUS' }], recap: 'Repetition is the hook. By the second chorus the listener sings along.' },
-  { goal: 'Somewhere new', ask: 'Tap BRIDGE, then CHORUS: somewhere the song has not been, then home.', example: ['INTRO', 'VERSE', 'CHORUS', 'VERSE', 'CHORUS', 'BRIDGE', 'CHORUS'], rules: [{ twice: 'CHORUS' }, { before: ['BRIDGE', 'CHORUS'] }], recap: 'The bridge is new chords and a new feeling. After it, the last chorus sounds like coming home.' },
-  { goal: 'The end', ask: 'Tap OUTRO to finish, and hear the whole song from the top.', example: ['INTRO', 'VERSE', 'CHORUS', 'VERSE', 'CHORUS', 'BRIDGE', 'CHORUS', 'OUTRO'], rules: [{ first: 'INTRO' }, { last: 'OUTRO' }, { min: 8 }], recap: 'Intro, verse, chorus, verse, chorus, bridge, chorus, outro: the shape of most songs you know.' },
+  { get goal() { return msg('lesson-text-start'); }, get ask() { return msg('lesson-text-a-song-starts-by-setting-the'); }, example: ['INTRO'], rules: [{ first: 'INTRO' }], get recap() { return msg('lesson-text-the-intro-tells-you-where-you'); } },
+  { get goal() { return msg('lesson-text-a-verse-then-the-chorus'); }, get ask() { return msg('lesson-text-tap-verse-then-chorus-the-verse'); }, example: ['INTRO', 'VERSE', 'CHORUS'], rules: [{ prefix: ['INTRO', 'VERSE', 'CHORUS'] }], get recap() { return msg('lesson-text-the-verse-is-thinner-and-changes'); } },
+  { get goal() { return msg('lesson-text-say-it-again'); }, get ask() { return msg('lesson-text-tap-verse-then-chorus-again-the'); }, example: ['INTRO', 'VERSE', 'CHORUS', 'VERSE', 'CHORUS'], rules: [{ prefix: ['INTRO', 'VERSE', 'CHORUS'] }, { twice: 'VERSE' }, { twice: 'CHORUS' }], get recap() { return msg('lesson-text-repetition-is-the-hook-by-the'); } },
+  { get goal() { return msg('lesson-text-somewhere-new'); }, get ask() { return msg('lesson-text-tap-bridge-then-chorus-somewhere-the'); }, example: ['INTRO', 'VERSE', 'CHORUS', 'VERSE', 'CHORUS', 'BRIDGE', 'CHORUS'], rules: [{ twice: 'CHORUS' }, { before: ['BRIDGE', 'CHORUS'] }], get recap() { return msg('lesson-text-the-bridge-is-new-chords-and'); } },
+  { get goal() { return msg('lesson-text-the-end'); }, get ask() { return msg('lesson-text-tap-outro-to-finish-and-hear'); }, example: ['INTRO', 'VERSE', 'CHORUS', 'VERSE', 'CHORUS', 'BRIDGE', 'CHORUS', 'OUTRO'], rules: [{ first: 'INTRO' }, { last: 'OUTRO' }, { min: 8 }], get recap() { return msg('lesson-text-intro-verse-chorus-verse-chorus-bridge'); } },
 ];
 
 // Guided Ear Studio stages (from ui/spl/studios/ear.spl)
 const EAR_STAGES = [
   {
-    title: 'Up or down',
-    goal: 'Up or down',
-    ask: 'Press PLAY QUESTION. Two notes: does the second go up, or down? Tap your answer.',
+    get title() { return msg('lesson-text-up-or-down'); },
+    get goal() { return msg('lesson-text-up-or-down'); },
+    get ask() { return msg('lesson-text-two-notes-up-or-down'); },
     need: 4,
-    recap: 'A melody is notes going up and down. You can hear which way before you can name how far.',
+    get recap() { return msg('lesson-text-a-melody-is-notes-going-up'); },
     choices: [
-      { label: 'UP', alts: [[0, 2], [0, 4], [0, 7], [0, 12]] },
-      { label: 'DOWN', alts: [[2, 0], [4, 0], [7, 0], [12, 0]] },
+      { get label() { return msg('lesson-text-answer-up'); }, alts: [[0, 2], [0, 4], [0, 7], [0, 12]] },
+      { get label() { return msg('lesson-text-answer-down'); }, alts: [[2, 0], [4, 0], [7, 0], [12, 0]] },
     ],
   },
   {
-    title: 'Kick, snare or hat',
-    goal: 'Kick, snare or hat',
-    ask: 'One drum each time. Tap KICK, SNARE or HAT.',
+    get title() { return msg('lesson-text-kick-snare-or-hat'); },
+    get goal() { return msg('lesson-text-kick-snare-or-hat'); },
+    get ask() { return msg('lesson-text-one-drum-each-time-tap-kick'); },
     need: 4,
-    recap: 'The kick is low and round, the snare a crack in the middle, the hat a tick up high.',
+    get recap() { return msg('lesson-text-the-kick-is-low-and-round'); },
     choices: [
-      { label: 'KICK', pad: 0 },
-      { label: 'SNARE', pad: 1 },
-      { label: 'HAT', pad: 3 },
+      { get label() { return msg('lesson-text-answer-kick'); }, pad: 0 },
+      { get label() { return msg('lesson-text-answer-snare'); }, pad: 1 },
+      { get label() { return msg('lesson-text-answer-hat'); }, pad: 3 },
     ],
   },
   {
-    title: 'Major or minor',
-    goal: 'Major or minor',
-    ask: 'One chord each time. Bright is MAJOR, dark is MINOR. Tap which.',
+    get title() { return msg('lesson-text-major-or-minor'); },
+    get goal() { return msg('lesson-text-major-or-minor'); },
+    get ask() { return msg('lesson-text-one-chord-each-time-bright-is'); },
     need: 5,
-    recap: 'Major sounds bright, minor darker. The third is a half step lower in minor.',
+    get recap() { return msg('lesson-text-major-sounds-bright-minor-darker-the'); },
     choices: [
-      { label: 'MAJOR', together: true, alts: [[0, 4, 7]] },
-      { label: 'MINOR', together: true, alts: [[0, 3, 7]] },
+      { get label() { return msg('lesson-text-answer-major'); }, together: true, alts: [[0, 4, 7]] },
+      { get label() { return msg('lesson-text-answer-minor'); }, together: true, alts: [[0, 3, 7]] },
     ],
   },
   {
-    title: 'How far apart',
-    goal: 'How far apart',
-    ask: 'Two notes each time. Tap OCTAVE, FIFTH or THIRD.',
+    get title() { return msg('lesson-text-how-far-apart'); },
+    get goal() { return msg('lesson-text-how-far-apart'); },
+    get ask() { return msg('lesson-text-two-notes-each-time-tap-octave'); },
     need: 5,
-    recap: 'An octave is the same note higher. A fifth is open and strong. A third is sweet.',
+    get recap() { return msg('lesson-text-an-octave-is-the-same-note'); },
     choices: [
-      { label: 'OCTAVE', alts: [[0, 12]] },
-      { label: 'FIFTH', alts: [[0, 7]] },
-      { label: 'THIRD', alts: [[0, 4]] },
+      { get label() { return msg('lesson-text-answer-octave'); }, alts: [[0, 12]] },
+      { get label() { return msg('lesson-text-answer-fifth'); }, alts: [[0, 7]] },
+      { get label() { return msg('lesson-text-answer-third'); }, alts: [[0, 4]] },
     ],
   },
   {
-    title: 'Three chords',
-    goal: 'Three chords',
-    ask: 'One chord each time. Tap MAJOR, MINOR or SEVENTH.',
+    get title() { return msg('lesson-text-three-chords'); },
+    get goal() { return msg('lesson-text-three-chords'); },
+    get ask() { return msg('lesson-text-one-chord-each-time-tap-major'); },
     need: 5,
-    recap: 'A seventh is a major chord with an extra note on top that pulls toward home.',
+    get recap() { return msg('lesson-text-a-seventh-is-a-major-chord'); },
     choices: [
-      { label: 'MAJOR', together: true, alts: [[0, 4, 7]] },
-      { label: 'MINOR', together: true, alts: [[0, 3, 7]] },
-      { label: 'SEVENTH', together: true, alts: [[0, 4, 7, 10]] },
+      { get label() { return msg('lesson-text-answer-major'); }, together: true, alts: [[0, 4, 7]] },
+      { get label() { return msg('lesson-text-answer-minor'); }, together: true, alts: [[0, 3, 7]] },
+      { get label() { return msg('lesson-text-answer-seventh'); }, together: true, alts: [[0, 4, 7, 10]] },
     ],
   },
   {
-    title: 'Major or minor scale',
-    goal: 'Major or minor scale',
-    ask: 'A scale going up. Tap MAJOR or MINOR.',
+    get title() { return msg('lesson-text-major-or-minor-scale'); },
+    get goal() { return msg('lesson-text-major-or-minor-scale'); },
+    get ask() { return msg('lesson-text-a-scale-going-up-tap-major'); },
     need: 4,
-    recap: 'The same idea as chords, stretched across all seven notes of the key.',
+    get recap() { return msg('lesson-text-the-same-idea-as-chords-stretched'); },
     choices: [
-      { label: 'MAJOR', alts: [[0, 2, 4, 5, 7, 9, 11, 12]] },
-      { label: 'MINOR', alts: [[0, 2, 3, 5, 7, 8, 10, 12]] },
+      { get label() { return msg('lesson-text-answer-major'); }, alts: [[0, 2, 4, 5, 7, 9, 11, 12]] },
+      { get label() { return msg('lesson-text-answer-minor'); }, alts: [[0, 2, 3, 5, 7, 8, 10, 12]] },
     ],
   },
 ];

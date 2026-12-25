@@ -81,7 +81,7 @@ design.instrument inst=i
 
 ## 3. Template: Interactive Studio Room (`use "room"`)
 
-Valid surfaces: `rack`, `counterpoint`, `band`, `ear`, `mix`, `chords`, `melody`, `form`, `tape`, `dj`, `dnb`, `cube`. Valid studio icons: .
+Valid surfaces: `rack`, `counterpoint`, `band`, `ear`, `mix`, `chords`, `melody`, `form`, `tape`, `dj`, `dnb`, `cube`. Valid studio icons: `studioAcid`, `studioCabinet`, `studioDnb`, `studioEast`, `studioFux`, `studioGrains`, `studioLoss`, `studioMelody`, `studioOsc`, `studioPulse`, `studioReel`, `studioTape`, `studioWest`, `studioWest200`.
 
 ```spl
 # @title Filter Lab

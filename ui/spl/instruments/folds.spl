@@ -8,4 +8,5 @@ tuned(i, "tract", "tract", {}, 0)
 between(i, "folds", "trachea", "tract")
 play(i, ["folds"], [], 0.6, 1, 0)
 lane(i, "VOWEL", "tract", [[0, "AA", 0], [0.15, "IY", 0], [0.3, "UW", 0]])
+i.gain = 200
 design.instrument inst=i

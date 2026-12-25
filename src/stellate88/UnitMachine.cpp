@@ -77,7 +77,7 @@ struct Gears : Unit {
     }
     double law(int, Line d) override {
         inc += dInc; at += inc; bear += inc / teeth * 3.58;
-        const long k = long(at); const float ph = float(at - k); const double turn = at / teeth; const float lean = s88m::sin(float((turn - std::floor(turn)) * 2 * PI));
+        const long k = long(at); const float ph = float(at - double(k)); const double turn = at / teeth; const float lean = s88m::sin(float((turn - std::floor(turn)) * 2 * PI));
         err += (tooth[(k % long(teeth)) & 63] - err) * .1f;
         const float r = std::min(.12f + .55f * load, float(s88m::exp(-13.8 * inc))), c = s88m::cos(float(ph * 2 * PI));
         if (bear >= next) { bear = 0; next = 1 + .03 * bi(); tapped = 1; }

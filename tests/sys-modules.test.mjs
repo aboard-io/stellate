@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import S88L10n from '../ui/lib/l10n/index.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
 function loadSysModules() {
-  const ctx = { console, Math, Date, Array, Object, String, Number, Boolean, Map, Set, JSON, RegExp };
+  const ctx = { S88L10n, console, Math, Date, Array, Object, String, Number, Boolean, Map, Set, JSON, RegExp };
   ctx.window = ctx;
   ctx.globalThis = ctx;
   vm.createContext(ctx);

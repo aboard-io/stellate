@@ -32,7 +32,7 @@ effect "STIFF STRING"
   let pitch = 28 + 60 * PITCH
   let hz = 440 * pow(2, (pitch - 69) * (1 / 12))
   let sustain = 1 - 0.05 * pow(2, log2(0.01) * DECAY)
-  let gain = 6 * sqrt(1 - sustain)
+  let gain = 2 * sqrt(1 - sustain)
   let older = 0.5 - 0.45 * TONE
 
   # Shorten the string by the delay added by the three stages and tone control.
@@ -62,6 +62,7 @@ effect "STIFF STRING"
 
   let ring = left + body * sustain
   write(string, ring)
-  left = ring * gain
+  # A note in tune with the string rings up far past the hit that set it off: rounded, it stays in reach.
+  left = saturate(ring * gain)
   right = left
 end

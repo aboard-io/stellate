@@ -69,7 +69,7 @@ struct Singer {
     bool pitchOn = false;
     // the vibrato (its phase, the random walks on its rate and depth) and the slow drift
     float vibPh = 0, vibRw = 0, vibDw = 0, drift = 0;
-    float wA[2] = {}, wF[2] = { 0.5f, 0.7f }, wP[2] = {}, slope = 0; // the wander's two swings (semitones, Hz, phase), the drift's slope (semitones a second)
+    float wA[2] = {}, wF[2] = { 0.5f, 0.7f }, wP[2] = {}, slope = 0, slopeFrom = 0; // the wander's two swings (semitones, Hz, phase), the drift's slope (semitones a second), where the last legato note's had got to
     float apartK = 0; // a GHOST CHOIR singer's way apart (-1..1 of the type's cents a second)
     float flPh = 0; // FLUTTER's place in its three sines (s): each singer its own
     // the glottis, chosen at each closure: phase in the period, the period, the tables, the amplitude
@@ -253,6 +253,7 @@ public:
 
 private:
     ChoirFrame eval(const Singer& s, int idx, double t, float shift) const;
+    float slopeAt(const Singer& s, float sec) const; // a held note's sag or climb this far into it, semitones
     void advance(Singer& s, double ms);
     void shapeFrame(Singer& s, ChoirFrame& F, float k);
     void coeffs(Singer& s, const ChoirFrame& F);

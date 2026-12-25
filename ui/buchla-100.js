@@ -4,6 +4,7 @@
 // scope, one turn of the sequencer printed as a file, kept as notes, or kept as a loop for the RADIOPHONIC WORKSHOP's decks.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const W = root.S88Workshop, { h, button, builders, keepTake } = W, RS = () => root.S88RackStudio, R = () => root.S88Racks, M = () => root.S88;
 const RATE = 48000, ID = 'hundred';
 /** the patch on the page's track: what its panels say */
@@ -43,15 +44,15 @@ function scope(c) {
 }
 builders['buchla-100'] = (el, host) => {
   el.className = 'b1'; // (the workshop's own buttons and paper stay out of the rack)
-  const says = h('output', { 'aria-live': 'polite' }), name = h('input', { class: 'p-field', 'aria-label': 'Loop name', placeholder: 'Loop name', maxLength: 36 }), view = Object.assign(document.createElement('canvas'), { width: 320, height: 60 }), rack = h('div', { class: 'b1-rack' });
+  const says = h('output', { 'aria-live': 'polite' }), name = h('input', { class: 'p-field', 'aria-label': msg('hundred-loop-name'), placeholder: msg('hundred-loop-name'), maxLength: 36 }), view = Object.assign(document.createElement('canvas'), { width: 320, height: 60 }), rack = h('div', { class: 'b1-rack' });
   let busy = false;
-  const job = (label, work) => { const b = button(label, async () => { const p = patch(); if (busy || !p) return; busy = b.disabled = true; try { await work(p); } catch (e) { says.textContent = 'That could not be made: ' + (e && e.message || e); console.error(e); } finally { busy = b.disabled = false; } }, 'p-btn'); return b; };
-  view.setAttribute('role', 'img'); view.setAttribute('aria-label', 'Scope');
+  const job = (label, work) => { const b = button(label, async () => { const p = patch(); if (busy || !p) return; busy = b.disabled = true; try { await work(p); } catch (e) { says.textContent = msg('hundred-could-not-make',{reason:e && e.message || String(e)}); console.error(e); } finally { busy = b.disabled = false; } }, 'p-btn'); return b; };
+  view.setAttribute('role', 'img'); view.setAttribute('aria-label', msg('hundred-scope'));
   el.append(h('div', { class: 'b1-bar' }, view,
-    job('Print WAV', async p => { wav(p.title, await render(p, 1, 2)); says.textContent = 'Printed one turn, ' + p.stages + ' stages'; }),
-    job('Keep notes', p => { const notes = p.a.slice(0, p.stages).map((o, i) => ({ s: i * 2, n: p.base + Math.round(o * 12), l: 2, v: Math.round((0.15 + 0.85 * p.b[i]) * 110), p: 100, c: 0, r: 1, o: 0, g: 0, a: 0 })).filter((_, i) => p.b[i] > 0); if (!notes.length) { host.toast('Every stage is at rest in row B'); return; } host.commitNotes('HUNDRED', notes, 16, { track: p.track }); }),
-    h('span', { class: 'b1-loop' }, name, job('Keep loop', async p => { const x = await render(p, 2, 0), one = x.l.slice(x.turn, 2 * x.turn).map((v, i) => (v + x.r[x.turn + i]) / 2), t = keepTake((name.value.trim() || p.title) + ' · ' + Math.round(p.tempo) + ' BPM · ' + p.stages + ' stages', one); says.textContent = 'Loop ' + t.name + ' is ready on all three decks'; })),
-    button('Open Workshop', () => { root.location.hash = '#/open/lab/radiophonic'; }, 'p-btn'), says), rack);
+    job('Print WAV', async p => { wav(p.title, await render(p, 1, 2)); says.textContent = msg('hundred-printed',{count:p.stages}); }),
+    job('Keep notes', p => { const notes = p.a.slice(0, p.stages).map((o, i) => ({ s: i * 2, n: p.base + Math.round(o * 12), l: 2, v: Math.round((0.15 + 0.85 * p.b[i]) * 110), p: 100, c: 0, r: 1, o: 0, g: 0, a: 0 })).filter((_, i) => p.b[i] > 0); if (!notes.length) { host.toast(msg('hundred-all-at-rest')); return; } host.commitNotes('HUNDRED', notes, 16, { track: p.track }); }),
+    h('span', { class: 'b1-loop' }, name, job('Keep loop', async p => { const x = await render(p, 2, 0), one = x.l.slice(x.turn, 2 * x.turn).map((v, i) => (v + x.r[x.turn + i]) / 2), t = keepTake((name.value.trim() || p.title) + ' · ' + Math.round(p.tempo) + ' BPM · ' + p.stages + ' stages', one); says.textContent = msg('hundred-loop-ready',{name:t.name}); })),
+    button(msg('hundred-open-workshop'), () => { root.location.hash = '#/open/lab/radiophonic'; }, 'p-btn'), says), rack);
   RS().mountCabinet(rack, ID, host); const dark = scope(view);
   return () => { dark(); RS().stopAll(); if (RS().state.el === rack) RS().state.el = null; };
 };

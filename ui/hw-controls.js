@@ -3,6 +3,7 @@
 // knobs and sliders", says when to use which. Exports window.S88HwControls; the builders are strings and run in Node.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const esc = s => String(s == null ? '' : s)
@@ -405,7 +406,7 @@ function bindControl(el, onChange, read) {
     input.className = 'hw-entry';
     input.type = 'text';
     input.inputMode = read || s.min < 0 ? 'text' : 'decimal'; // (a phone's number pad has no minus)
-    input.setAttribute('aria-label', (el.getAttribute('aria-label') || '') + ' value');
+    input.setAttribute('aria-label', msg('hw-controls-value-of',{name:el.getAttribute('aria-label') || ''}));
     input.value = first || text;
     el.appendChild(input);
     input.style.top = valEl.offsetTop - 3 + 'px';
@@ -510,7 +511,7 @@ function stepSpinnerElement(el, onChange) {
 
   el.dataset.hwSpinIdx = String(nextIdx);
   el.setAttribute('aria-label', lbl ? `${lbl}: ${nextTxt}` : nextTxt);
-  el.setAttribute('title', `${lbl ? lbl + ': ' + nextTxt : nextTxt} (click to cycle)`);
+  el.setAttribute('title', msg('hw-controls-click-to-cycle',{choice:lbl ? lbl + ': ' + nextTxt : nextTxt}));
 
   if (mode === 'leds') {
     el.querySelectorAll('.hw-spin-opt').forEach(optEl => {

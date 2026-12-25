@@ -1096,6 +1096,10 @@ bool pure(int op) {
 }
 } // namespace
 
+// (a filter is designed at 48 kHz's numbers when its rate is a voice's: LIVE, or a print at 256 a cycle. A Hz there is a
+// harmonic, and the design's floor of 10 Hz would be the tenth)
+static double perNote(bool live, double sr) { return live || sr < 8000 ? 48000 / sr : 1; }
+
 size_t Machine::decSize() { return sizeof(Dec); }
 
 void Machine::decode() {
@@ -1182,18 +1186,18 @@ void Machine::decode() {
         if (wr[0] < NK) coldK[wr[0]] = true;
     }
     // (version 4) the instructions inside a SAMPLE region: their block operands are the region's S, a sample each
-    bool inReg[MAXCODE] = {};
+    bool inReg_[MAXCODE] = {};
     for (int i = 0, r = 0; i < n; ++i) {
         const int op = pr.code[size_t(i)].op;
         if (op == SAMPLE) { r = 1; continue; }
         if (op == END) { r = 0; continue; }
-        inReg[i] = r != 0;
+        inReg_[i] = r != 0;
     }
     auto make = [&](const Ins& in, uint16_t m) {
         Dec x;
         const OpInfo& o = OPS[in.op];
         const uint16_t idx = uint16_t(&in - pr.code.data());
-        const bool rg = inReg[idx];
+        const bool rg = inReg_[idx];
         struct Reg { Machine* me; bool rg; double* operator[](int r) const { return rg ? &me->S[r] : me->B[r]; } } R { this, rg };
         x.op = in.op; x.f = in.f; x.mask = m; x.insIdx = idx; x.imm = in.imm;
         if (needsCache(in.op) && opCache.size() + CACHE_STRIDE <= opCache.capacity()) {
@@ -1203,7 +1207,7 @@ void Machine::decode() {
         }
         x.ka = o.a == K_K || o.a == K_KW ? &K[in.a] : &zero;
         x.kb = o.b == K_K || o.b == K_KW ? &K[in.b] : &zero;
-        if (o.scalar) x.kd = &K[in.d < NK ? in.d : 0];
+        if (o.scalar) x.kd = &K[int(in.d) < NK ? in.d : 0];
         else if (o.d == K_B) x.d = R[in.d];
         else x.d = nullptr;
         x.a = o.a == K_B ? R[in.a] : nullptr;
@@ -1351,7 +1355,7 @@ void Machine::decode() {
                     bHoisted[ins.d] = true;
                 } else if (pureScalarOp(d.op) && d.os <= 3) {
                     // Only hoist scalar ops when os <= 3 (guaranteed m >= 1; downsampled /2 or /4 may have mlo == 0).
-                    if (ins.d >= NK || kWrCount[ins.d] != 1 || kFirstRd[ins.d] <= int(idx)) continue;
+                    if (int(ins.d) >= NK || kWrCount[ins.d] != 1 || kFirstRd[ins.d] <= int(idx)) continue;
                     access(ins, rd, nrd, wr, nwr);
                     bool okK = true;
                     for (int q = 0; q < nrd; ++q) {
@@ -1368,7 +1372,7 @@ void Machine::decode() {
                 Dec x = dec[j + 1 + idx];
                 const Ins& ins = pr.code[x.insIdx];
                 const OpInfo& o = OPS[ins.op];
-                inReg[x.insIdx] = false;
+                inReg_[x.insIdx] = false;
                 if (!o.scalar && o.d == K_B) x.d = B[ins.d];
                 if (o.a == K_B) x.a = B[ins.a];
                 if (o.b == K_B) x.b = B[ins.b];
@@ -1539,15 +1543,15 @@ void Machine::decode() {
     if (!one) {
         for (size_t j = size_t(ncold); j + 1 < dec.size(); ++j) {
             Dec& d0 = dec[j];
-            if (d0.f || inReg[d0.insIdx]) continue;
+            if (d0.f || inReg_[d0.insIdx]) continue;
             const Dec& d1 = dec[j + 1];
-            if (d1.f || d1.os != d0.os || inReg[d1.insIdx]) continue;
+            if (d1.f || d1.os != d0.os || inReg_[d1.insIdx]) continue;
             // BLERP: BSUB t1, b, a; (BMULK t2, t1, k | BMUL t2, t1, kb | BMUL t2, kb, t1); BADD d, a, t2
             if (d0.op == BSUB && j + 2 < dec.size()) {
                 const Dec& d2 = dec[j + 2];
                 const bool okMid = (d1.op == BMULK && d1.a == d0.d) ||
                                    (d1.op == BMUL && (d1.a == d0.d || d1.b == d0.d));
-                if (okMid && !d2.f && d2.os == d0.os && !inReg[d2.insIdx] && d2.op == BADD) {
+                if (okMid && !d2.f && d2.os == d0.os && !inReg_[d2.insIdx] && d2.op == BADD) {
                     const double* t1 = d0.d;
                     const double* t2 = d1.d;
                     const double* va = d0.b;
@@ -1628,7 +1632,7 @@ void Machine::decode() {
     // and independently triggered cold instructions separate.
     for (size_t j = size_t(ncold); j + 1 < dec.size(); ++j) {
         Dec& first = dec[j];
-        if (first.f || !inReg[first.insIdx]) continue;
+        if (first.f || !inReg_[first.insIdx]) continue;
         // SPL delay reads and writes cross from block to scalar or back.
         // Inside SAMPLE each block is one value. Dispatch the transfer
         // with its line operation, keeping the buffer visible to later uses.
@@ -1724,7 +1728,7 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
         }
         case BVCO: {
             const int q = int(im), wave = q & 3;
-            const double* fm = xi.x[0];
+            const double* fm_ = xi.x[0];
             const double* sy = xi.x[1];
             const double* pw = xi.x[2];
             double* k = &K[in.b];
@@ -1736,7 +1740,7 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
                 const double pit = a[i], s = sy[i];
                 double* vc = cacheOf(xi);
                 if (!(pit == vc[0])) { vc[0] = pit; vc[1] = pow2(pit); } // (2^pitch: kept while the pitch holds)
-                double inc = (pit == 0 ? base : base * vc[1]) * (1 + fm[i] * amt), w = pw[i];
+                double inc = (pit == 0 ? base : base * vc[1]) * (1 + fm_[i] * amt), w = pw[i];
                 if (!(inc <= 0.5)) inc = 0.5;
                 if (inc < -0.5) inc = -0.5;
                 w = !(w >= 0.02) ? 0.02 : w > 0.98 ? 0.98 : w;
@@ -1791,7 +1795,7 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
             const double* hz = xi.x[0];
             const double* rs = xi.x[1];
             double* k = &K[in.b];
-            Twice& ends = *static_cast<Twice*>(xi.p);
+            Twice& ends_ = *static_cast<Twice*>(xi.p);
             double s1 = k[0], s2 = k[1], s3 = k[2], s4 = k[3], y = k[4];
             const double hard = live ? 1 + 0.5 * push : 1, soft = live && push > 0 ? 1 / (1 + 0.46 * push) : 1; // (JUICE: driven harder, and as loud)
             const double drive = k[5] * hard, w = RPI / (2 * sr), top = 0.45 * sr, low = 0.0001 * sr; // (4.8 Hz at 48 kHz; a voice's rate is a cycle, its Hz a harmonic)
@@ -1811,10 +1815,10 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
                     G = c[3] = g / (1 + g); kf = c[4] = 1.15 * r * r2 * r2 / (1 + x2 * (0.48 - 0.81 * x2));
                 }
                 double u[2], z[2];
-                ends.in(a[i] * drive, u);
+                ends_.in(a[i] * drive, u);
                 for (int o = 0; o < 2; ++o) {
-                    const double x0 = ends.bend(u[o] - kf * (y + 0.5 * (y - ends.before)));
-                    ends.before = y;
+                    const double x0 = ends_.bend(u[o] - kf * (y + 0.5 * (y - ends_.before)));
+                    ends_.before = y;
                     double v = (x0 - s1) * G;
                     const double y1 = v + s1; s1 = y1 + v;
                     v = (y1 - s2) * G;
@@ -1824,7 +1828,7 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
                     v = (y3 - s4) * G;
                     z[o] = y = v + s4; s4 = y + v;
                 }
-                d[i] = ends.out(z[0], z[1]) * soft;
+                d[i] = ends_.out(z[0], z[1]) * soft;
             }
             if (std::fabs(s1) < 1e-30) s1 = 0; // (silence in: its memory to nothing, not down among the denormals)
             if (std::fabs(s2) < 1e-30) s2 = 0;
@@ -1839,7 +1843,7 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
             const int q = int(im);
             const double *A = POLES[(q >> 12) & 7], *Z = POLES[8 + ((q >> 15) & 7)];
             double* k = &K[in.b];
-            Twice& ends = *static_cast<Twice*>(xi.p);
+            Twice& ends_ = *static_cast<Twice*>(xi.p);
             double s1 = k[0], s2 = k[1], s3 = k[2], s4 = k[3], y = k[4];
             const double hard = live ? 1 + 0.5 * push : 1, soft = live && push > 0 ? 1 / (1 + 0.46 * push) : 1;
             const double drive = k[5] * hard, w = RPI / (2 * sr), top = 0.45 * sr, low = 0.0001 * sr;
@@ -1860,10 +1864,10 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
                 t2 = !(t2 >= 0) ? 0 : t2 > 1 ? 1 : t2;
                 const double e0 = A[0] + (Z[0] - A[0]) * t2, e1 = A[1] + (Z[1] - A[1]) * t2, e2 = A[2] + (Z[2] - A[2]) * t2, e3 = A[3] + (Z[3] - A[3]) * t2, e4 = A[4] + (Z[4] - A[4]) * t2;
                 double u[2], z[2];
-                ends.in(a[i] * drive, u);
+                ends_.in(a[i] * drive, u);
                 for (int o = 0; o < 2; ++o) {
-                    const double x0 = ends.bend(u[o] - kf * (y + 0.5 * (y - ends.before)));
-                    ends.before = y;
+                    const double x0 = ends_.bend(u[o] - kf * (y + 0.5 * (y - ends_.before)));
+                    ends_.before = y;
                     double v = (x0 - s1) * G;
                     const double y1 = v + s1; s1 = y1 + v;
                     v = (y1 - s2) * G;
@@ -1874,7 +1878,7 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
                     y = v + s4; s4 = y + v;
                     z[o] = e0 * x0 + e1 * y1 + e2 * y2 + e3 * y3 + e4 * y;
                 }
-                d[i] = ends.out(z[0], z[1]) * soft;
+                d[i] = ends_.out(z[0], z[1]) * soft;
             }
             if (std::fabs(s1) < 1e-30) s1 = 0;
             if (std::fabs(s2) < 1e-30) s2 = 0;
@@ -1944,7 +1948,7 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
                 hy = (1 - dc) * (hy + lp - hx); hx = lp;
                 double r = fb[i];
                 r = !(r >= -1.1) ? -1.1 : r > 1.1 ? 1.1 : r;
-                if (taps) { sum = 0; for (int j = 0; j < 6; ++j) if (k[6 + j] != 0) { const double b = back * TAP[j]; sum += k[6 + j] * read(b < 2 ? 2 : b); } }
+                if (taps) { sum = 0; for (int j = 0; j < 6; ++j) if (k[6 + j] != 0) { const double b_ = back * TAP[j]; sum += k[6 + j] * read(b_ < 2 ? 2 : b_); } }
                 float v = float(a[i] + tanhD(r * hy));
                 if (!(std::fabs(v) <= 1e30f) || std::fabs(v) < 1e-25f) v = 0;
                 buf[at & mask] = v;
@@ -2177,12 +2181,12 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
             const double sd = k[0];
             uint32_t s = sd >= 0 && sd < 4294967296.0 ? uint32_t(sd) : 0u;
             const double c1 = k[1];
-            const bool old = c1 < -1.5;
-            double cnt = old ? (c1 < -2.5 ? -3 - c1 : -1) : c1, tg = k[2], y = k[3];
-            const double per = old ? 96000.0 : k[4], co = old ? 0.3 / 96000.0 : k[5];
+            const bool old_ = c1 < -1.5;
+            double cnt = old_ ? (c1 < -2.5 ? -3 - c1 : -1) : c1, tg = k[2], y = k[3];
+            const double per = old_ ? 96000.0 : k[4], co = old_ ? 0.3 / 96000.0 : k[5];
             if (cnt < 0) { // (its first sample: each note its own wander)
                 s ^= salt * 2654435761u; cnt = 0;
-                if (old) { s = s * 1664525u + 1013904223u; tg = double(s >> 8) / double(1 << 23) - 1; y = tg; cnt = per; }
+                if (old_) { s = s * 1664525u + 1013904223u; tg = double(s >> 8) / double(1 << 23) - 1; y = tg; cnt = per; }
             }
             for (int i = 0; i < m; ++i) {
                 if (!(cnt > 0)) { s = s * 1664525u + 1013904223u; tg = double(s >> 8) / double(1 << 23) - 1; cnt = per; }
@@ -2190,7 +2194,7 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
                 y += (tg - y) * co;
                 d[i] = y;
             }
-            k[0] = double(s); k[1] = old ? -3 - cnt : cnt; k[2] = tg; k[3] = y;
+            k[0] = double(s); k[1] = old_ ? -3 - cnt : cnt; k[2] = tg; k[3] = y;
             break;
         }
         case KNOTE: kd = im == 2 ? double(trackNote) : im != 0 ? vel : gate; break;
@@ -2244,7 +2248,7 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
             const double* hz = xi.x[0];
             const double* rs = xi.x[1];
             const int mode = (int(im) >> 8) & 7;
-            const bool clean = (int(im) >> 11) & 1;
+            const bool clean_ = (int(im) >> 11) & 1;
             double* k = xi.k;
             double s0 = k[0], s1 = k[1];
             const double sh = unit(k[2]), mg = 1 / (sh > 0.5 ? sh : 1 - sh), w = RPI / sr, top = 0.45 * sr, low = 0.0001 * sr;
@@ -2258,7 +2262,7 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
                     c[3] = a1; c[4] = g * a1; c[5] = g * c[4]; c[6] = kk;
                 }
                 const double x = a[i], v3 = x - s1, v1 = c[3] * s0 + c[4] * v3, v2 = s1 + c[4] * s0 + c[5] * v3;
-                s0 = clean ? 2 * v1 - s0 : 2.5 * csatD((2 * v1 - s0) * 0.4); // (the band integrator's soft clip; clean: none)
+                s0 = clean_ ? 2 * v1 - s0 : 2.5 * csatD((2 * v1 - s0) * 0.4); // (the band integrator's soft clip; clean: none)
                 s1 = 2 * v2 - s1;
                 const double lp = v2, bp = v1, hp = x - c[6] * bp - lp;
                 d[i] = mode == 0 ? lp : mode == 1 ? bp : mode == 2 ? hp : mode == 3 ? lp + hp : ((1 - sh) * lp + sh * hp) * mg;
@@ -2376,13 +2380,13 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
             const bool four = code == 4;
             const uint32_t msk = four ? 3 : 1;
             double* const qv = s + 39;
-            const int nl = mlo;
-            for (int i = 0; i < nl; ++i) x[i] = a[i];
+            const int nl_ = mlo;
+            for (int i = 0; i < nl_; ++i) x[i] = a[i];
             int k = 0;
             for (int i = 0; i < m; ++i) {
                 const uint32_t c = tick + uint32_t(i);
                 if ((c & msk) == 0) {
-                    const double v = k < nl ? x[k++] : 0;
+                    const double v = k < nl_ ? x[k++] : 0;
                     if (!four) { qv[0] = hbPath(v, s, 0); qv[1] = hbPath(v, s + 6, 1); }
                     else {
                         const double m0 = hbPath(v, s + 13, 0), m1 = hbPath(v, s + 19, 1);
@@ -2524,11 +2528,11 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
             for (int i = 0; i < m; ++i) tl[i] = tr[i] = 0;
             for (int l = 0; l < n; ++l) {
                 const double pk = K[in.b + l], pn = std::clamp(std::isfinite(pk) ? pk : 0.0, -1.0, 1.0), th = (pn + 1) * RPI / 4;
-                const double gl = s88m::cos(th) * 1.4142135623730951, gr = s88m::sin(th) * 1.4142135623730951;
-                const double gl0 = g[2 * l], gr0 = g[2 * l + 1], dl = (gl - gl0) / m, dg = (gr - gr0) / m;
+                const double gl_ = s88m::cos(th) * 1.4142135623730951, gr = s88m::sin(th) * 1.4142135623730951;
+                const double gl0 = g[2 * l], gr0 = g[2 * l + 1], dl = (gl_ - gl0) / m, dg = (gr - gr0) / m;
                 const double* x = vreg(in.a, l);
                 for (int i = 0; i < m; ++i) { tl[i] += x[i] * (gl0 + dl * (i + 1)); tr[i] += x[i] * (gr0 + dg * (i + 1)); }
-                g[2 * l] = gl; g[2 * l + 1] = gr;
+                g[2 * l] = gl_; g[2 * l + 1] = gr;
             }
             for (int i = 0; i < m; ++i) { d[i] = tl[i]; dr[i] = tr[i]; }
             break;
@@ -2567,12 +2571,12 @@ void Machine::execSwitch(Dec* it, Dec* const end, int mm, double bpm, double pos
         case KIFNEG: if (*xi.kd < 0) *xi.kd = *xi.ka; break;
         case KLEN: *xi.kd = double(L[pr.code[xi.insIdx].a].buf.size()); break;
         case KLAST: if constexpr (M == 1) { *xi.kd = xi.a[0]; } else if (m > 0) { *xi.kd = xi.a[m - 1]; } break;
-        case QLP: { const double sr = srate * SR_SCALE[xi.os]; const double s = live ? 48000 / sr : 1; Q[pr.code[xi.insIdx].d].lowpass(*xi.ka * s, xi.imm, sr * s); break; }
-        case QHP: { const double sr = srate * SR_SCALE[xi.os]; const double s = live ? 48000 / sr : 1; Q[pr.code[xi.insIdx].d].highpass(*xi.ka * s, xi.imm, sr * s); break; }
-        case QAP: { const double sr = srate * SR_SCALE[xi.os]; const double s = live ? 48000 / sr : 1; Q[pr.code[xi.insIdx].d].allpass(*xi.ka * s, xi.imm, sr * s); break; }
-        case QBP: { const double sr = srate * SR_SCALE[xi.os]; const double s = live ? 48000 / sr : 1; bandpass(Q[pr.code[xi.insIdx].d], *xi.ka * s, xi.imm, sr * s); break; }
+        case QLP: { const double sr = srate * SR_SCALE[xi.os]; const double s = perNote(live, sr); Q[pr.code[xi.insIdx].d].lowpass(*xi.ka * s, xi.imm, sr * s); break; }
+        case QHP: { const double sr = srate * SR_SCALE[xi.os]; const double s = perNote(live, sr); Q[pr.code[xi.insIdx].d].highpass(*xi.ka * s, xi.imm, sr * s); break; }
+        case QAP: { const double sr = srate * SR_SCALE[xi.os]; const double s = perNote(live, sr); Q[pr.code[xi.insIdx].d].allpass(*xi.ka * s, xi.imm, sr * s); break; }
+        case QBP: { const double sr = srate * SR_SCALE[xi.os]; const double s = perNote(live, sr); bandpass(Q[pr.code[xi.insIdx].d], *xi.ka * s, xi.imm, sr * s); break; }
         case QVAR: {
-            const double sr = srate * SR_SCALE[xi.os], q = std::clamp(*xi.kb, .1, 128.), s = live ? 48000 / sr : 1, ka = *xi.ka;
+            const double sr = srate * SR_SCALE[xi.os], q = std::clamp(*xi.kb, .1, 128.), s = perNote(live, sr), ka = *xi.ka;
             const int dIdx = pr.code[xi.insIdx].d, im = int(xi.imm);
             if (im == 0) Q[dIdx].lowpass(ka * s, q, sr * s);
             else if (im == 1) Q[dIdx].highpass(ka * s, q, sr * s);
@@ -2907,12 +2911,12 @@ void Machine::exec<1>(Dec* it, Dec* const end, int mm, double bpm, double pos16,
     lbl_KIFNEG: if (*it->kd < 0) *it->kd = *it->ka; MC_DISPATCH_NEXT;
     lbl_KLEN: *it->kd = double(L[pr.code[it->insIdx].a].buf.size()); MC_DISPATCH_NEXT;
     lbl_KLAST: *it->kd = it->a[0]; MC_DISPATCH_NEXT;
-    lbl_QLP: { const double sr = srate * SR_SCALE[it->os], s = live ? 48000 / sr : 1; Q[pr.code[it->insIdx].d].lowpass(*it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
-    lbl_QHP: { const double sr = srate * SR_SCALE[it->os], s = live ? 48000 / sr : 1; Q[pr.code[it->insIdx].d].highpass(*it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
-    lbl_QAP: { const double sr = srate * SR_SCALE[it->os], s = live ? 48000 / sr : 1; Q[pr.code[it->insIdx].d].allpass(*it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
-    lbl_QBP: { const double sr = srate * SR_SCALE[it->os], s = live ? 48000 / sr : 1; bandpass(Q[pr.code[it->insIdx].d], *it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
+    lbl_QLP: { const double sr = srate * SR_SCALE[it->os], s = perNote(live, sr); Q[pr.code[it->insIdx].d].lowpass(*it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
+    lbl_QHP: { const double sr = srate * SR_SCALE[it->os], s = perNote(live, sr); Q[pr.code[it->insIdx].d].highpass(*it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
+    lbl_QAP: { const double sr = srate * SR_SCALE[it->os], s = perNote(live, sr); Q[pr.code[it->insIdx].d].allpass(*it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
+    lbl_QBP: { const double sr = srate * SR_SCALE[it->os], s = perNote(live, sr); bandpass(Q[pr.code[it->insIdx].d], *it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
     lbl_QVAR: {
-        const double sr = srate * SR_SCALE[it->os], q = std::clamp(*it->kb, .1, 128.), s = live ? 48000 / sr : 1, ka = *it->ka;
+        const double sr = srate * SR_SCALE[it->os], q = std::clamp(*it->kb, .1, 128.), s = perNote(live, sr), ka = *it->ka;
         const int dIdx = pr.code[it->insIdx].d, im = int(it->imm);
         if (im == 0) Q[dIdx].lowpass(ka * s, q, sr * s);
         else if (im == 1) Q[dIdx].highpass(ka * s, q, sr * s);

@@ -231,7 +231,7 @@ void start(Mem m, const Ctl& c, int model) {
         const double as = tau * s88m::pow(3., double(hard)); // as measured
         double e0 = 1e-12, e1 = 1e-12;
         for (int i = 0; i < v.n; ++i) {
-            const double g = std::hypot(double(v.out[i]), v.shape == STRING ? double(v.swing[i]) : 0.) * v.push[i] * (v.shape == BAR ? v.w[i] / v.sr : 1), x0 = v.w[i] * as / 5, x1 = v.w[i] * tau / 5; // (a half sine's spectrum, near enough)
+            const double g = s88m::hypot(double(v.out[i]), v.shape == STRING ? double(v.swing[i]) : 0.) * v.push[i] * (v.shape == BAR ? v.w[i] / v.sr : 1), x0 = v.w[i] * as / 5, x1 = v.w[i] * tau / 5; // (a half sine's spectrum, near enough)
             e0 += g * g / ((1 + x0 * x0) * (1 + x0 * x0));
             e1 += g * g / ((1 + x1 * x1) * (1 + x1 * x1));
         }

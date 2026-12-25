@@ -203,8 +203,8 @@ int main() {
             }
             else std::printf("     %s: %zu notes as written, %zu following\n", f.filename().string().c_str(), pa.size(), pb.size());
         }
-        // and the demo songs as ui/songs has them now (version 3, made by tools/make_songs.js through the engine's
-        // migration and adoptFollow) against the version 2 files they were: the same notes
+        // and the demo songs as ui/songs has them now (made from their scripts by tools/make_songs.js)
+        // against the version 2 files they were: the same notes
         int demoSame = 0, demoN = 0;
         // (RIVER is re-authored on eight tracks, section 22: new music, its version 2 file another song)
         for (const char* f : { "acid-jam.json", "trance-gate.json", "choir.json", "euclid.json" }) {

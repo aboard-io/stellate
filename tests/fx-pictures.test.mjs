@@ -14,6 +14,7 @@ test('every insert and send has a family, a picture and a small one', () => {
     if (t === 'OFF' || t === 'USER') continue;
     assert(known.includes(t), t + ' has a family');
     if (t === 'AUTO-TALENT') continue;
+    if (M.INSERT_TYPES.some(x => x.name === t && x.idle)) { assert(!M.offeredInserts().some(x => x.name === t), t + ' does nothing yet, so no menu offers it'); continue; }
     assert(start[t], t + ' is measured'); const d = P.draw(start[t], 220, 84);
     assert(/fx-(line|fill|stem)/.test(d.html), t + ' is drawn'); assert(!/NaN|undefined/.test(d.html), t);
   }

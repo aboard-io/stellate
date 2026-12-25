@@ -124,9 +124,9 @@ check(MC.voiceFrames({ mc: 1, name: 'X', lines: [], init: [], code: [[999, 0, 0,
   const design = (g, lines) => { const c = MC.compile(g, 'LV'), w = { mc: 1, name: 'LV', lines: lines || c.prog.lines, init: c.prog.init, code: c.prog.code }, sh = MC.readsShape(g);
     return { entry: { mc: 1, name: 'LV', tool: 'VOICE', lines: [], init: [], code: [], wave: w, defaults: [0, 50, 50, 50], gain: MC.voiceGain(w, sh, [50, 50, 50]) }, frames: MC.voiceFrames(w, sh, [50, 50, 50]).map(b64) }; };
   const P = 256, hz = 48000 / P;
-  const song = (d, live) => JSON.stringify({ v: 3, name: 'T', bpm: 120, key: 0, scale: 'MINOR', master: 80, micro: [d.entry], tables: [{ name: 'LV', frames: d.frames, design: 0 }],
+  const song = (d, live, pos = 0) => JSON.stringify({ v: 3, name: 'T', bpm: 120, key: 0, scale: 'MINOR', master: 80, micro: [d.entry], tables: [{ name: 'LV', frames: d.frames, design: 0 }],
     tracks: [{ name: 'A', mode: 0, level: 100, pan: 0, follow: 'OFF', patch: { name: 'P', algo: 11, filter: 0, level: 90, slop: 0, width: 0,
-      ops: [{ type: 'TABLE', table: 'LV', level: 100, fixed: 1, hz, pos: 0, unison: 1, vel: 0, live: live ? 1 : 0, env: { a: 1, d: 100, s: 100, r: 30 } }], mod: [] },
+      ops: [{ type: 'TABLE', table: 'LV', level: 100, fixed: 1, hz, pos, unison: 1, vel: 0, live: live ? 1 : 0, env: { a: 1, d: 100, s: 100, r: 30 } }], mod: [] },
       patterns: [{ name: 'A', len: 16, notes: [] }] }], scenes: [{ id: 's1', pats: [0] }], sections: [{ scene: 's1', bars: 8 }],
     fx: [{ type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }], mix: { gain: 0, monoBass: 0, comp: 0, glue: 0, tape: 0, limiter: 0, bits: 24, dither: 0 }, machine: { dac: 'CLEAN' } });
   const play = s => { call('setSong', s); for (let b = 0; b < 8; ++b) m._s88_process(128); call('noteOn', 0, 60, 100); const out = [];
@@ -138,8 +138,11 @@ check(MC.voiceFrames({ mc: 1, name: 'X', lines: [], init: [], code: [[999, 0, 0,
   const lp = G([{ id: 'l', type: 'LFO', p: { hz: 3, depth: 1 } }, { id: 'k', type: 'KNOB', p: { knob: 0, lo: 2, hi: 20 } }, { id: 'f', type: 'LOWPASS', p: { q: 3 } }, { id: 'a', type: 'ADD' }],
     [{ from: 'l', out: 0, to: 'a', in: 'a' }, { from: 'in', out: 'L', to: 'a', in: 'b' }, { from: 'a', out: 0, to: 'f', in: 'in' }, { from: 'k', out: 0, to: 'f', in: 'hz' }, { from: 'f', out: 0, to: 'out', in: 'L' }]);
   const d1 = design(lp), at = 40000, win = (a, o) => a.slice(at + o, at + o + 4 * P);
-  const pr = play(song(d1, false)), lv = play(song(d1, true)), r1 = corr(win(pr, 0), win(lv, 0)), g1 = rms(win(lv, 0)) / rms(win(pr, 0));
-  check(rms(win(pr, 0)) > 0.01 && r1 > 0.98 && g1 > 0.8 && g1 < 1.25, 'LIVE at rest plays as its print (correlation ' + r1.toFixed(4) + ', level ' + g1.toFixed(3) + ' of the print\'s)');
+  const pr = play(song(d1, false)), lv = play(song(d1, true)), r1 = corr(win(pr, 0), win(lv, 0));
+  // (a table plays each of its frames with its peak full, so the two are as loud at the frame the design is loudest at)
+  const tops = MC.voiceFrames(d1.entry.wave, true, [50, 50, 50]).map(f => Math.max(...f.map(Math.abs))), top = tops.indexOf(Math.max(...tops)) / (tops.length - 1) * 127;
+  const prTop = play(song(d1, false, top)), lvTop = play(song(d1, true, top)), r2 = corr(win(prTop, 0), win(lvTop, 0)), g1 = rms(win(lvTop, 0)) / rms(win(prTop, 0));
+  check(rms(win(pr, 0)) > 0.01 && r1 > 0.98 && r2 > 0.98 && g1 > 0.8 && g1 < 1.25, 'LIVE at rest plays as its print, a filter on the second harmonic and higher up (correlation ' + r1.toFixed(4) + ', ' + r2.toFixed(4) + ', level ' + g1.toFixed(3) + ' of the print\'s)');
   const nz = G([{ id: 'n', type: 'NOISE' }, { id: 'g', type: 'GAIN', p: { amt: 0.5 } }, { id: 'a', type: 'ADD' }],
     [{ from: 'n', out: 0, to: 'g', in: 'in' }, { from: 'g', out: 0, to: 'a', in: 'a' }, { from: 'in', out: 'L', to: 'a', in: 'b' }, { from: 'a', out: 0, to: 'out', in: 'L' }]);
   const d2 = design(nz), p2 = play(song(d2, false)), l2 = play(song(d2, true)), rp = corr(win(p2, 0).slice(0, P), win(p2, P).slice(0, P)), rl = corr(win(l2, 0).slice(0, P), win(l2, P).slice(0, P));

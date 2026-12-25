@@ -13,10 +13,9 @@
 //                                           s88levels: a preset too quiet for the 24 dB trim, as CLAV and BOWED
 //                                           STRING were, or one changed without levelling)
 //   build/s88level sounds FILE             any sounds, as [{ name, patch | kit, home, micro?, tables? }]: the trim each wants (tools/rack_levels.mjs)
-//   build/s88level songs [ui] [--write]     every demo song (its sections, up to 240 s): each track's loudness against its
-//                                           role's place in the mix, then the whole to -14 LUFS. --write puts the trims
-//                                           in tools/levels.json, which tools/make_songs.js applies (tools/mix_levels.js);
-//                                           then run make_songs.js. Run it again after: the trims add up.
+//   build/s88level songs [ui]               every demo song (its sections, up to 240 s): each track's loudness against its
+//                                           role's place in the mix, and what song.mix.gain would bring the whole to -14
+//                                           LUFS. It only says so: a song's levels are in its script (ui/spl/songs)
 #include "../src/stellate88/MixConst.h"
 #include "../src/stellate88/Studio.h"
 #include "../src/stellate88/SmartMix.h"
@@ -309,7 +308,6 @@ int main(int argc, char** argv) {
         for (dirent* en; d && (en = readdir(d));) { std::string n = en->d_name; if (n.size() > 5 && n.substr(n.size() - 5) == ".json" && n != "index.json" && n != "init.json") files.push_back(n); }
         if (d) closedir(d);
         std::sort(files.begin(), files.end());
-        Json& rec = section("songs");
         for (const auto& f : files) {
             Json song = Json::parse(readFile(ui + "/songs/" + f), &ok);
             const auto a = m.song(song, SONG_SECS);
@@ -327,10 +325,6 @@ int main(int argc, char** argv) {
                 if (up > 0.5) shortfall = std::max(shortfall, up - room);
             }
             A -= std::min(6.0, shortfall);
-            Json* r = rec.find(f);
-            if (r == nullptr || !r->isObject()) r = &rec.set(f, Json::object());
-            Json* trims = r->find("tracks");
-            if (trims == nullptr || !trims->isObject()) trims = &r->set("tracks", Json::object());
             std::printf("%-22s %6.1f LUFS; tracks against their roles (LU):", f.c_str(), a.whole);
             double worst = 0;
             std::map<std::string, int> seen;
@@ -342,26 +336,16 @@ int main(int argc, char** argv) {
                 const double off = a.tracks[t] > -60 ? a.tracks[t] - (A + roleOffset(a.roles[t])) : 0;
                 std::printf(" %s %s %+.1f", name.c_str(), ROLE_NAMES[a.roles[t]], off);
             if (std::getenv("S88_LEVELS")) std::printf(" (%.1f LUFS, the anchor %.1f)", a.tracks[t], A);
-                // inside 1.5 LU: left as the composer had it; outside: brought to the edge (6 dB at most at a time; level <= 100)
-                if (std::fabs(off) <= 1.5) continue;
-                worst = std::max(worst, std::fabs(off));
-                double delta = -smart::deadBandMove(off);
-                delta = std::clamp(delta, -6.0, 6.0);
-                const double lv = tj["level"].num(80);
-                delta = std::min(delta, 20 * std::log10(100 / std::max(1.0, lv)));
-                const double total = std::round(((*trims)[name].num(0) + delta) * 100) / 100;
-                trims->set(name, Json(total));
+                if (std::fabs(off) > 1.5) worst = std::max(worst, std::fabs(off));
             }
-            // the whole to the target, by song.mix.gain (after the tracks moved: approximately; run it again to settle)
+            // the whole to the target, by song.mix.gain
             // ... but no louder than the true-peak limiter can make it without working hard: its reduction at most
             // LIMIT_DB for 99% of the song. (Without that the trim went on up into the master's limiter and, before it
             // came after the limiter, the tape: RIVER +16 dB, its peaks 13 dB into a clip; Paul: "Choir voices now
             // distort -- even lower volumes".) Such a song plays under -14 LUFS; it says so.
-            const double want = r->operator[]("gain").num(0) + (SONG_TARGET - a.whole);
-            const double cap = r->operator[]("gain").num(0) - std::max(0.0, a.limP99 - LIMIT_DB);
+            const double set = song["mix"]["gain"].num(0), want = set + (SONG_TARGET - a.whole), cap = set - std::max(0.0, a.limP99 - LIMIT_DB);
             const double gain = std::round(std::min(want, cap) * 100) / 100;
             if (cap < want) std::printf(" [the limiter: %.1f dB at the 99th percentile, the trim held to %+.1f]", a.limP99, cap);
-            r->set("gain", Json(std::clamp(gain, -24.0, 24.0)));
             std::printf("; worst %.1f LU; gain %+.1f dB\n", worst, gain);
         }
     } else {

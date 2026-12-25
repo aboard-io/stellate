@@ -17,6 +17,7 @@
 // A song with none has everything free.
 #pragma once
 #include "Json.h"
+#include <cstdint>
 #include <string>
 
 namespace s88 {

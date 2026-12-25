@@ -9,6 +9,7 @@
 // Exports window.S88WestDistributor = { mount, stop, runtime }.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 
 const DSP = () => root.S88WestDistributorDsp, Store = root.S88LabStore, Player = () => root.S88RackPlayer && root.S88RackPlayer.of('west');
 const NS = 'http://www.w3.org/2000/svg';
@@ -265,7 +266,7 @@ function renderSvgMarkup(state) {
   const mixKnobs = [];
   for (let ch = 0; ch < 4; ch++) {
     for (let k = 0; k < 3; k++) {
-      const label = `Ch ${ch + 1} ${chs[ch].name} · ${chs[ch].inputs[k]}`;
+      const label = msg('west-mixer-knob',{index:ch + 1,name:chs[ch].name,input:chs[ch].inputs[k]});
       const rng = seededRng(500 + ch * 11 + k * 3);
       const kx = MIX_COLS_X[ch] + rng() * 2.2;
       const ky = MIX_ROWS_Y[k] + rng() * 2.0;
@@ -629,11 +630,11 @@ function paintFrame() {
   d.sheet.classList.toggle('is-powered', !!st.power);
   if (d.pwrBtn) {
     d.pwrBtn.classList.toggle('is-active', !!st.power);
-    d.pwrBtn.textContent = st.power ? '● POWER ON' : '○ POWER';
+    d.pwrBtn.textContent = st.power ? msg('instrument-power-on') : msg('instrument-power-off');
   }
   if (d.orbitBtn) {
     d.orbitBtn.classList.toggle('is-active', !!st.running);
-    d.orbitBtn.textContent = st.running ? 'ORBIT ON' : 'PAUSED';
+    d.orbitBtn.textContent = st.running ? msg('west-orbit-on') : msg('west-orbit-paused');
   }
   if (d.ledPower) d.ledPower.style.fill = st.power ? '#d9381e' : '#5a544a';
   if (d.ledOrbit) d.ledOrbit.style.fill = (st.power && st.running) ? '#0b9e68' : '#5a544a';

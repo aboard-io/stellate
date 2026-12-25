@@ -4,6 +4,7 @@
 // or passed on as SPL. What a case is, and what may stand in it, is ui/os/core/rack-case.js. Defines window.S88CasePage.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const K = () => root.S88RackCase, R = () => root.S88Racks, H = () => root.S88Hosts, MC = () => root.S88Micro;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -168,7 +169,7 @@ function dragModule(ev, b) {
   drag(ev, { move: e => { card.style.transform = `translate(${(e.clientX - ev.clientX) / s}px,${(e.clientY - ev.clientY) / s}px)`; card.classList.add('is-held'); spot = spotAt(e, m.hp, off); mark(spot && spot.row < g.case.rows ? spot : null, m.hp); },
     drop: () => { if (!spot || spot.row >= g.case.rows) { P.draw(); return; } put(name, spot.row, spot.x); }, tap: () => { P.state.sel = P.state.sel === name ? '' : name; P.draw(); } });
 }
-const put = (name, row, x) => { if (!P.edit('MOVE ' + name, 'rack.move', { name, row, x }, `${name} at row ${row + 1}, HP ${x + 1}`)) { P.say(`Row ${row + 1} has no room for ${name}`, true); P.draw(); } };
+const put = (name, row, x) => { if (!P.edit('MOVE ' + name, 'rack.move', { name, row, x }, `${name} at row ${row + 1}, HP ${x + 1}`)) { P.say(msg('rack-case-row-full',{row:row+1,name}), true); P.draw(); } };
 /** a module from the drawer: tapped, it goes where there is room; dragged, where it is let go */
 function dragCard(ev, b) {
   const d = defs(P.rackNow().graph)[Number(b.dataset.rcDef)]; let ghost = null, spot = null, hp = 8; shown(d).then(x => { if (x.hp) hp = x.hp; }); const touch = ev.pointerType === 'touch';
@@ -187,12 +188,12 @@ const toggle = k => { C.open = C.open === k ? '' : k; if (C.open === 'spl') C.sp
 const ACTS = {
   modules: () => { C.open = C.open === 'write' ? 'modules' : C.open === 'modules' ? '' : 'modules'; P.draw(); }, case: () => toggle('case'), spl: () => toggle('spl'), write: () => { C.open = 'write'; P.draw(); },
   put: async () => { if (C.wrote) { C.open = 'modules'; for (const d of C.wrote) await P.addModule(d); } },
-  save: () => { const i = P.state.el.querySelector('[data-rc-name]'), name = i.value.trim().slice(0, 24); if (!name) { i.focus(); return; } C.name = name; const no = H().save(P.song(), P.state.track, name); P.say(no || name + ' saved', !!no); P.draw(); },
-  copy: async () => { try { await navigator.clipboard.writeText(P.state.el.querySelector('[data-rc-spl]').value); P.say('Copied'); } catch (_) { P.say('This browser does not let a page copy. Select the text instead.', true); } },
+  save: () => { const i = P.state.el.querySelector('[data-rc-name]'), name = i.value.trim().slice(0, 24); if (!name) { i.focus(); return; } C.name = name; const no = H().save(P.song(), P.state.track, name); P.say(no || msg('rack-case-saved',{name}), !!no); P.draw(); },
+  copy: async () => { try { await navigator.clipboard.writeText(P.state.el.querySelector('[data-rc-spl]').value); P.say(msg('rack-case-copied')); } catch (_) { P.say(msg('rack-case-this-browser-does-not-let-a'), true); } },
   use: async () => { const src = P.state.el.querySelector('[data-rc-spl]').value; use(src); },
 };
 async function use(src) {
-  const d = await root.S88Hosts.read(src); if (d.error) { P.say(d.error, true); return; } if (d.data.id !== 'rack') { P.say('That is a studio, not a rack', true); return; }
+  const d = await root.S88Hosts.read(src); if (d.error) { P.say(d.error, true); return; } if (d.data.id !== 'rack') { P.say(msg('rack-case-that-is-a-studio-not-a'), true); return; }
   const no = root.S88Hosts.presetOps(P.song(), P.state.track, d.data).error; if (no) { P.say(no, true); return; }
   root.S88C.exec('instrument.put', { t: P.state.track, data: d.data }, { label: 'RACK ' + (d.data.name || '') }); C.name = d.data.name || ''; P.state.sel = ''; P.say(''); if (C.open === 'spl') C.spl = root.S88Hosts.write(P.song(), P.state.track); P.draw();
 }

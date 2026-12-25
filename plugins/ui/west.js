@@ -2,9 +2,10 @@
 // and opened again when the shell has another state (a preset, a session). It plays on by itself from a first note, so it has Play and Stop.
 (function (root) {
 'use strict';
+const msg = root.S88L10n.t;
 const face = root.S88Face, page = root.S88Page, K = root.S88Plain, W = root.S88WestDistributor; let box = null, bar = null, on = null, last = 0;
 const turnOn = () => { page.ask('wdPower', on ? 0 : 1); show(!on); };
-const show = x => { x = !!x; if (W.runtime.state) W.runtime.state.power = x; if (x === on) return; on = x; bar.replaceChildren(K.h('button', { type: 'button', class: 'pl-b play', 'aria-pressed': String(on), onclick: turnOn }, K.icon(on ? 'stop' : 'play', 18), on ? 'Stop' : 'Play')); };
+const show = x => { x = !!x; if (W.runtime.state) W.runtime.state.power = x; if (x === on) return; on = x; bar.replaceChildren(K.h('button', { type: 'button', class: 'pl-b play', 'aria-pressed': String(on), onclick: turnOn }, K.icon(on ? 'stop' : 'play', 18), on ? msg('plugin-stop') : msg('plugin-play'))); };
 const draw = () => { W.stop(); W.mount(box, { runSplCode() {} }); show(on); };
 // a parameter the host moved, in the page's own copy of the state, which it sends back whole (the order is plugins/bake.mjs's)
 const AT = [['master'], ['spring'], ...[0, 1, 2, 3].map(c => ['distLevel', c]), ...[0, 1, 2, 3].map(c => ['rates', c]), ['mixer', 0, 1], ['mixer', 0, 2]], seen = [];

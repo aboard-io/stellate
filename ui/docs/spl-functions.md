@@ -27,18 +27,20 @@ say round(midi_to_hz(60))
 262
 ```
 
-A `def` stands at the top level of a script. It cannot stand inside another `def`, an `if` or a loop.
+A `def` can also stand inside a loop, an `if` or another `def`. It is made when the run reaches its line, and it sees the names around it.
 
-```text wrong
-if true
-  def f()
-    return 1
+```spl alone
+repeat 2 as i
+  def tens()
+    return (i + 1) * 10
   end
+  say tens()
 end
 ```
 
 ```result
-Line 2: A FUNCTION IS MADE AT THE TOP, NOT INSIDE ANOTHER BLOCK
+10
+20
 ```
 
 All the functions of a script are made before its first statement runs. A function can be called on a line above its `def`, and two functions can call each other.
@@ -81,7 +83,22 @@ say octave(60)
 Line 4: OCTAVE TAKES 2, GOT 1. Try octave(n, up)
 ```
 
-There are no default values and no named arguments. For a function with many settings, give it a map and fill in what is missing with [`fill`](ref/functions.md#fill).
+A parameter can have a default value, which the function uses when the call leaves that value out. A call can also name a parameter.
+
+```spl alone
+def octave(n, up = 1)
+  return n + up * 12
+end
+say octave(60)
+say octave(60, up = 3)
+```
+
+```result
+72
+96
+```
+
+A function with many settings can take one map. Fill in what is missing with [`fill`](ref/functions.md#fill).
 
 ```spl alone
 def hit(options)
@@ -384,7 +401,6 @@ Table: Messages about functions
 
 | Message | Cause |
 | --- | --- |
-| `A FUNCTION IS MADE AT THE TOP, NOT INSIDE ANOTHER BLOCK` | A `def` inside a block |
 | `DEF WANTS A NAME` | No plain name after `def` |
 | `DEF F(A, B)` | The brackets are missing, or a comma between two parameters is |
 | `A FUNCTION'S INPUTS ARE NAMES` | A parameter is not a name |

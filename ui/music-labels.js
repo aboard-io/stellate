@@ -195,7 +195,7 @@ function microtonalLabel(midiNote, tuning, baseKey) {
   const degNum = deg + 1;
   const label = n === 12 && !hasMap
     ? pcName + accidental + (centTxt ? ' ' + centTxt : '')
-    : 'd' + degNum + (accidental ? accidental : '') + (centTxt ? ' ' + centTxt : '');
+    : msg('tuning-degree-name', { degree: String(degNum) + accidental, cents: centTxt ? ' ' + centTxt : '' });
   const name = tuning.name || msg('tuning-custom');
   const cents = Math.round(centsFromRoot * 10) / 10;
   const title = centTxt

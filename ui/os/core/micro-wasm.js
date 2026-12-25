@@ -406,7 +406,8 @@
     const fnDesign = encodeFunc([[5, T_F64], [1, T_I32]], c => {
       // locals: 5=w, 6=al, 7=cs, 8=a0, 9=tmp, 10=qOff
       c.i32c(Q_OFF); c.lget(0); c.i32c(72); c.u8(OP.I32_MUL); c.u8(OP.I32_ADD); c.lset(10);
-      c.emitF64Clamp(() => c.lget(2), () => c.f64c(10), () => { c.lget(4); c.f64c(0.45); c.u8(OP.F64_MUL); }, 5, 6, 7);
+      // (its floor is 10 Hz at 48 kHz's numbers for a voice's rate, micro.js design)
+      c.emitF64Clamp(() => c.lget(2), () => { c.lget(4); c.f64c(10 / 48000); c.u8(OP.F64_MUL); c.f64c(10); c.lget(4); c.f64c(8000); c.u8(OP.F64_LT); c.u8(OP.SELECT); }, () => { c.lget(4); c.f64c(0.45); c.u8(OP.F64_MUL); }, 5, 6, 7);
       c.lset(2);
       // w = 2 * PI * hz / sr
       c.f64c(2 * RPI); c.lget(2); c.u8(OP.F64_MUL); c.lget(4); c.u8(OP.F64_DIV); c.lset(5);

@@ -387,7 +387,7 @@ say len(split("a b c", " "))
 3
 ```
 
-A space before the round bracket is allowed. A call needs a plain name before the bracket. The result of an expression cannot be called, and a dotted name cannot.
+A space before the round bracket is allowed. A value that is a function can be called too, such as an entry of a map. What is called must be a function.
 
 ```text wrong
 let m = {}
@@ -395,7 +395,7 @@ say m.play(1)
 ```
 
 ```result
-Line 2: NO FUNCTION M.PLAY
+Line 2: CALL WANTS A FUNCTION'S NAME, NOT NONE
 ```
 
 A built-in function reads a missing value as `none` and ignores a value too many. A function made with `def` needs the exact number. [Functions](spl-functions.md) describes both.

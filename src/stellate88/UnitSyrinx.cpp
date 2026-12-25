@@ -34,7 +34,7 @@ struct Syrinx : Unit {
         const double shape = c.in[Shape] + turn, loop = one ? -cosT(shape - .25) * (1 - 2 * gest) : cosT(gest + shape) - cosT(.5 + shape);
         const double oct = c.in[Sweep] / 12 * wide * loop * .5 + lift * std::min(1.f, c.in[Sweep] / 6) + c.in[Pull] / 12;
         const float pTo = std::max(0.f, p), lTo = float(loop * .5);
-        dPress = (pTo - press) / c.n; dPull = (lTo - pull) / c.n; if (rest_) { pull = lTo; dPull = 0; }
+        dPress = (pTo - press) / float(c.n); dPull = (lTo - pull) / float(c.n); if (rest_) { pull = lTo; dPull = 0; }
         const double base = c.hz * s88m::exp2(c.in[Tune] / 12.0), two = c.in[Second];
         for (int i = 0; i < 2; ++i) {
             Side& v = s[i];
@@ -42,7 +42,7 @@ struct Syrinx : Unit {
             if (rest_) v.hz = hz;
             v.dHz = (hz - v.hz) / c.n;
             const float to = p > 0 && (i == 0 || two > .01) ? std::sqrt(std::min(p, 1.4f)) : 0.f;
-            v.dWant = (to - v.want) / c.n;
+            v.dWant = (to - v.want) / float(c.n);
             v.r = std::min(.97f * std::sqrt(c.in[Tone]) * (1 - .18f * std::min(1.f, pTo)), float(s88m::exp(-6.9 * hz / (.5 * sr)))); // (its harmonics end where hearing does)
         }
         rest_ = false; sung = sung || p > 0;

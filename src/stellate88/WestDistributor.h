@@ -7,6 +7,7 @@
 // (process, noteNow, stopNow) takes no lock: it picks up the newest Live, and what it works with is its own. The twelve
 // parameters and the power are single atomics, set from either side.
 #pragma once
+#include "Maths.h"
 #include "Json.h"
 #include <algorithm>
 #include <array>
@@ -316,9 +317,9 @@ public:
                     float cy = now.compY[ch];
                     if (run && rate > 0.005f) {
                         angle_[ch] = std::fmod(angle_[ch] + dt * rate * twoPi, twoPi);
-                        const float rMod = 0.72f + 0.18f * std::sin(driftPhase_ * (0.7f + ch * 0.37f) + float(ch));
-                        cx = std::cos(angle_[ch]) * rMod;
-                        cy = std::sin(angle_[ch]) * rMod;
+                        const float rMod = 0.72f + 0.18f * s88m::sin(driftPhase_ * (0.7f + ch * 0.37f) + float(ch));
+                        cx = s88m::cos(angle_[ch]) * rMod;
+                        cy = s88m::sin(angle_[ch]) * rMod;
                         const int quad = int(std::fmod(angle_[ch] + twoPi, twoPi) / (twoPi * 0.25f)) & 3;
                         if (quad != quad_[ch]) {
                             quad_[ch] = quad;
@@ -333,8 +334,8 @@ public:
 
                     const float dec = ch == 2 ? 4.4f : (ch == 3 ? 1.8f : 2.5f);
                     const float floor = (run && rate > 0.005f) ? (ch == 2 ? 0.08f : 0.22f) : 0.65f;
-                    lpg_[ch] = floor + (lpg_[ch] - floor) * std::exp(-dt * dec);
-                    flash_[ch] *= std::exp(-dt * 5.2f);
+                    lpg_[ch] = floor + (lpg_[ch] - floor) * s88m::exp(-dt * dec);
+                    flash_[ch] *= s88m::exp(-dt * 5.2f);
                     telLpg_[ch].store(lpg_[ch], std::memory_order_relaxed);
                     telFlash_[ch].store(flash_[ch], std::memory_order_relaxed);
 
@@ -357,7 +358,7 @@ public:
                         distGain_[ld.toCh][ld.toIdx] = std::clamp(distGain_[ld.toCh][ld.toIdx] + v * 0.95f, 0.0f, 1.0f);
                 }
                 for (int ch = 0; ch < 4; ++ch) {
-                    hz_[ch] = 440.0f * std::pow(2.0f, (pitch_[ch] - 69.0f) / 12.0f);
+                    hz_[ch] = 440.0f * s88m::pow(2.0f, (pitch_[ch] - 69.0f) / 12.0f);
                 }
             }
             --ctrlCounter_;
@@ -367,12 +368,12 @@ public:
             // Ch 0: 259 Complex Oscillator (sine + FM + sine wavefolder)
             const float f0 = hz_[0];
             const float fmIdx = mix[0][2] * (0.6f + 1.8f * lpg_[0]);
-            const float m0 = std::sin(ph_[0][1] * twoPi);
+            const float m0 = s88m::sin(ph_[0][1] * twoPi);
             ph_[0][1] = wrap01(ph_[0][1] + f0 * (1.5f + 0.5f * telCompX_[0].load(std::memory_order_relaxed)) * float(invSr_));
-            const float s0 = std::sin(ph_[0][0] * twoPi + m0 * fmIdx * 2.2f);
+            const float s0 = s88m::sin(ph_[0][0] * twoPi + m0 * fmIdx * 2.2f);
             ph_[0][0] = wrap01(ph_[0][0] + f0 * float(invSr_));
             const float foldAmt = 1.0f + mix[0][1] * 4.2f;
-            const float f0w = std::sin(s0 * foldAmt * 1.9f) * 0.85f;
+            const float f0w = s88m::sin(s0 * foldAmt * 1.9f) * 0.85f;
             const float raw0 = s0 * mix[0][0] * 0.35f +
                                f0w * mix[0][1] * 0.35f +
                                m0 * mix[0][2] * 0.22f;
@@ -392,7 +393,7 @@ public:
             // Ch 2: 292 Mallet / Resonant Bandpass
             const float f2 = hz_[2];
             const float t2 = 1.0f - 4.0f * std::fabs(ph_[2][0] - 0.5f);
-            const float p2 = std::sin(ph_[2][1] * twoPi);
+            const float p2 = s88m::sin(ph_[2][1] * twoPi);
             ph_[2][0] = wrap01(ph_[2][0] + f2 * float(invSr_));
             ph_[2][1] = wrap01(ph_[2][1] + f2 * 2.828f * float(invSr_));
             const float bpCut = std::clamp(float((260.0f + lpg_[2] * 2400.0f) * twoPi * invSr_), 0.01f, 0.7f);
@@ -409,9 +410,9 @@ public:
             const float nCut = std::clamp(0.05f + (0.5f + 0.5f * telCompX_[3].load(std::memory_order_relaxed)) * 0.38f, 0.02f, 0.65f);
             c3Nlp_ += nCut * (nz - c3Nlp_);
             const float f3 = hz_[3];
-            const float fl3 = std::sin(ph_[3][0] * twoPi);
-            const float st3 = std::sin(ph_[3][1] * twoPi);
-            ph_[3][0] = wrap01(ph_[3][0] + f3 * (1.0f + 0.03f * std::sin(driftPhase_)) * float(invSr_));
+            const float fl3 = s88m::sin(ph_[3][0] * twoPi);
+            const float st3 = s88m::sin(ph_[3][1] * twoPi);
+            ph_[3][0] = wrap01(ph_[3][0] + f3 * (1.0f + 0.03f * s88m::sin(driftPhase_)) * float(invSr_));
             ph_[3][1] = wrap01(ph_[3][1] + f3 * 4.0f * float(invSr_));
             const float raw3 = c3Nlp_ * mix[3][0] * 0.36f +
                                fl3 * mix[3][1] * 0.32f +
@@ -426,8 +427,8 @@ public:
                 float sum = 0.0f;
                 for (int ch = 0; ch < 4; ++ch) sum += chOut[ch] * distGain_[ch][o];
                 outLv[o] = std::fabs(sum);
-                const float gL = std::cos((outPan[o] + 1.0f) * 0.78539816f);
-                const float gR = std::sin((outPan[o] + 1.0f) * 0.78539816f);
+                const float gL = s88m::cos((outPan[o] + 1.0f) * 0.78539816f);
+                const float gR = s88m::sin((outPan[o] + 1.0f) * 0.78539816f);
                 if (outRear[o]) {
                     rearL += sum * gL;
                     rearR += sum * gR;
@@ -446,8 +447,8 @@ public:
 
             // Metallic Spring Reverb tank (4 parallel combs -> 2 series allpasses)
             const float rev = processSpring(wetIn * 0.24f) * springAmt * 0.75f;
-            const float l = std::tanh((busL + rev) * 0.75f) * master * 0.8f;
-            const float r = std::tanh((busR - rev * 0.92f) * 0.75f) * master * 0.8f;
+            const float l = s88m::tanh((busL + rev) * 0.75f) * master * 0.8f;
+            const float r = s88m::tanh((busR - rev * 0.92f) * 0.75f) * master * 0.8f;
             outL[i] = l;
             outR[i] = r;
             rmsAcc += 0.5f * (l * l + r * r);
@@ -471,7 +472,7 @@ private:
     }
 
     float applyLpg(int ch, float x, float lpg) noexcept {
-        const float cutHz = 110.0f + std::pow(std::clamp(lpg, 0.0f, 1.0f), 1.7f) * (ch == 3 ? 4200.0f : 5400.0f);
+        const float cutHz = 110.0f + s88m::pow(std::clamp(lpg, 0.0f, 1.0f), 1.7f) * (ch == 3 ? 4200.0f : 5400.0f);
         const float coef = std::clamp(float(cutHz * 6.2831853 * invSr_), 0.008f, 0.85f);
         lpgLpState_[ch] += coef * (x - lpgLpState_[ch]);
         return lpgLpState_[ch] * lpg;
@@ -558,7 +559,7 @@ private:
         for (int ch = 0; ch < 4; ++ch) if (s.on[ch]) {
             lpg_[ch] = 0.96f;
             flash_[ch] = 1.0f;
-            if (s.note[ch] > 0) { pitch_[ch] = float(s.note[ch]); hz_[ch] = 440.0f * std::pow(2.0f, (pitch_[ch] - 69.0f) / 12.0f); }
+            if (s.note[ch] > 0) { pitch_[ch] = float(s.note[ch]); hz_[ch] = 440.0f * s88m::pow(2.0f, (pitch_[ch] - 69.0f) / 12.0f); }
         }
     }
     void settle() noexcept { if (reset_.exchange(false, std::memory_order_acquire)) begin(); }

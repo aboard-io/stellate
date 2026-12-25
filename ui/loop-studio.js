@@ -9,6 +9,7 @@
 // Every control is made once and told its value: nothing is rebuilt under a hand or the focus. Defines window.S88LoopStudio.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const doc = root.document;
 /** @type {(what: string, attrs?: any, ...kids: any[]) => any} */ const h = (what, attrs, ...kids) => root.S88Kit.h(what, attrs, ...kids);
 const K = () => root.S88LabKit;
@@ -101,11 +102,11 @@ const hash = (/** @type {string} */ s) => { let x = 5381; for (let i = 0; i < s.
  * @param {any} d @param {{ play: () => void, playing: () => boolean, more?: any[], stopName?: string }} o */
 function footer(d, o) {
   const k = K(), { M, Doc } = d;
-  const play = k.button('Play', o.play, { main: true, icon: 'play' });
-  const tempo = h('input.lp-tempo', { type: 'number', inputmode: 'numeric', min: 40, max: 240, 'aria-label': 'Tempo, beats a minute', onchange: () => { const v = clamp(Math.round(+tempo.value) || M.song.bpm, 40, 240); d.ex('song.bpm', { value: v }); tempo.value = v; }, onfocus: () => tempo.select() });
+  const play = k.button(msg('app-play'), o.play, { main: true, icon: 'play' });
+  const tempo = h('input.lp-tempo', { type: 'number', inputmode: 'numeric', min: 40, max: 240, 'aria-label': msg('loop-studio-tempo-beats-a-minute'), onchange: () => { const v = clamp(Math.round(+tempo.value) || M.song.bpm, 40, 240); d.ex('song.bpm', { value: v }); tempo.value = v; }, onfocus: () => tempo.select() });
   tempo.addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => { if (e.key === 'Enter') tempo.blur(); });
-  const undo = k.button('', () => d.back(false), { icon: 'undo', name: 'Undo', title: 'Undo' }), redo = k.button('', () => d.back(true), { icon: 'redo', name: 'Redo', title: 'Redo' });
-  const el = h('footer.lp-foot', null, play, ...(o.more || []), h('label.lp-bpm', null, tempo, h('span', { 'aria-hidden': 'true' }, 'BPM')), h('span.lab-gap'), undo, redo);
+  const undo = k.button('', () => d.back(false), { icon: 'undo', name: 'Undo', title: msg('app-undo') }), redo = k.button('', () => d.back(true), { icon: 'redo', name: 'Redo', title: msg('app-redo') });
+  const el = h('footer.lp-foot', null, play, ...(o.more || []), h('label.lp-bpm', null, tempo, h('span', { 'aria-hidden': 'true' }, msg('loop-studio-bpm'))), h('span.lab-gap'), undo, redo);
   return { el, paint() {
     const on = o.playing(); live(play, String(on), () => play.set(on ? 'Stop' : 'Play', on ? 'stop' : 'play', on));
     if (doc.activeElement !== tempo && +tempo.value !== M.song.bpm) tempo.value = M.song.bpm;
@@ -193,7 +194,7 @@ async function buildLoop(n, what, host, w) {
   // ---- sections: undo goes back to the one that was edited
   const edits = new WeakMap();
   function editSections(/** @type {string} */ id, /** @type {any} */ a, /** @type {number} */ after, /** @type {string | undefined} */ label = undefined) {
-    const before = index(); const was = Doc.history.at(-1); ex(id, a, label ? { label } : {}); if (Doc.history.at(-1) === was) { say('That could not be done'); return false; }
+    const before = index(); const was = Doc.history.at(-1); ex(id, a, label ? { label } : {}); if (Doc.history.at(-1) === was) { say(msg('loop-studio-that-could-not-be-done')); return false; }
     edits.set(Doc.history.at(-1), { before, after }); slot = after; sel = M.song.sections[after].scene; endTake(); focus(); return true;
   }
   d.back = (/** @type {boolean} */ redo) => {
@@ -204,7 +205,7 @@ async function buildLoop(n, what, host, w) {
   const room = () => M.song.sections.length < 512 && E.sceneRoom(M.song) && tracks.every((/** @type {number} */ q) => M.song.tracks[q].patterns.length < E.PATTERNS_MAX);
   /** a section of its own after this one: empty, or a copy; or this one's patterns made its own (unlink) */
   function addSection(/** @type {boolean} */ copy, unlink = false) {
-    if (!room()) return say('There is no room for another section');
+    if (!room()) return say(msg('loop-studio-there-is-no-room-for-another'));
     const song = M.song, i = index(); let no = song.scenes.length + 1; while (song.scenes.some((/** @type {any} */ x) => x.name === spec.title + ' ' + no)) no++; const name = spec.title + ' ' + no;
     editSections('section.own', { k: i, tracks, name, ...(unlink ? { here: true } : copy ? {} : { patterns: tracks.map((/** @type {number} */ q) => blank(name, q)), bars: Math.max(bars0(), song.sections[i].bars) }) }, unlink ? i : i + 1, unlink ? 'UNLINK SECTION' : copy ? 'COPY SECTION' : 'ADD SECTION');
   }
@@ -216,20 +217,20 @@ async function buildLoop(n, what, host, w) {
   }
   const go = (/** @type {number} */ i) => { const same = i === index(); endTake(); slot = i; sel = M.song.sections[i].scene; focus(); if (A.playing() && !same) { ex('section.launch', { k: i }); pin(); } soon(); };
 
-  const chips = h('div.lp-chips', { role: 'group', 'aria-label': 'Sections' });
-  const add = k.button('Add', () => addSection(false), { icon: 'plus', title: 'An empty section after this one' }), copy = k.button('Copy section', () => addSection(true), { icon: 'dup', title: 'A copy of this section, to change on its own' });
+  const chips = h('div.lp-chips', { role: 'group', 'aria-label': msg('loop-studio-sections') });
+  const add = k.button(msg('app-add'), () => addSection(false), { icon: 'plus', title: msg('loop-studio-an-empty-section-after-this-one') }), copy = k.button(msg('loop-studio-copy-section'), () => addSection(true), { icon: 'dup', title: msg('loop-studio-a-copy-of-this-section-to') });
   const bars = select('Bars in this section', v => ex('section.bars', { k: index(), bars: +v }));
-  const repeat = k.button('Repeat section', repeatSection, { icon: 'link', title: 'The same section again: a change to one is a change to both' });
-  const unlink = k.button('Unlink', () => addSection(true, true), { icon: 'dup', title: 'Give this section patterns of its own' });
-  const earlier = k.button('Earlier', () => { const i = index(); editSections('section.move', { k: i, to: i - 1 }, i - 1); }, { icon: 'left' }), later = k.button('Later', () => { const i = index(); editSections('section.move', { k: i, to: i + 1 }, i + 1); }, { icon: 'right' });
-  const remove = k.button('Remove', removeSection, { icon: 'trash', title: 'Take this section out. Undo brings it back' });
+  const repeat = k.button(msg('loop-studio-repeat-section'), repeatSection, { icon: 'link', title: msg('loop-studio-the-same-section-again-a-change') });
+  const unlink = k.button(msg('loop-studio-unlink'), () => addSection(true, true), { icon: 'dup', title: msg('loop-studio-give-this-section-patterns-of-its') });
+  const earlier = k.button(msg('loop-studio-earlier'), () => { const i = index(); editSections('section.move', { k: i, to: i - 1 }, i - 1); }, { icon: 'left' }), later = k.button(msg('loop-studio-later'), () => { const i = index(); editSections('section.move', { k: i, to: i + 1 }, i + 1); }, { icon: 'right' });
+  const remove = k.button(msg('app-remove'), removeSection, { icon: 'trash', title: msg('loop-studio-take-this-section-out-undo-brings') });
   const change = select('Transition at the end', v => ex('section.transition', { k: index(), mode: v }));
   const tx = (/** @type {number} */ i, /** @type {string} */ name) => d.slider(name, () => { const c = A.transitionControls(index())[i]; return c && c.max > c.min ? c : null; });
-  const listen = k.button('Hear the ending', () => { M.start(); const { hear: go1 } = A.transitionWindow(index()); ex(go1.cmd, go1.args); pin(); }, { icon: 'play' });
-  const secSet = k.button('Section', () => openSection(secBox.hidden), { icon: 'gear', title: 'Length, copies, order and ending' });
+  const listen = k.button(msg('loop-studio-hear-the-ending'), () => { M.start(); const { hear: go1 } = A.transitionWindow(index()); ex(go1.cmd, go1.args); pin(); }, { icon: 'play' });
+  const secSet = k.button(msg('loop-studio-section'), () => openSection(secBox.hidden), { icon: 'gear', title: msg('loop-studio-length-copies-order-and-ending') });
   const secName = h('h3.lab-h', null), secBox = h('div.lp-card', { hidden: true }, h('div.lp-row', null, secName, h('span.lab-gap'), field('Bars', bars)), h('div.lp-row', null, copy, repeat, unlink, earlier, later, remove), h('div.lp-wide', null, field('Transition at the end', change), tx(0, 'Start beat'), tx(1, 'Length'), listen));
   const openSection = (/** @type {boolean} */ on) => { secBox.hidden = !on; secSet.setAttribute('aria-expanded', String(on)); secSet.classList.toggle('active', on); d.rev++; };
-  const sectionBox = h('section.lp-sections', { 'aria-label': 'Song' }, h('div.lp-row', null, chips, add, h('span.lab-gap'), secSet), secBox);
+  const sectionBox = h('section.lp-sections', { 'aria-label': msg('loop-studio-song') }, h('div.lp-row', null, chips, add, h('span.lab-gap'), secSet), secBox);
   const paintSections = () => {
     const at = sounding(), i = index(), list = M.song.sections;
     live(chips, [d.rev, at, i].join(':'), () => {
@@ -237,10 +238,10 @@ async function buildLoop(n, what, host, w) {
         const first = list.findIndex((/** @type {any} */ x) => x.scene === list[j].scene), nBars = list[j].bars, tr = list[j].transition;
         b.classList.toggle('active', j === i); b.classList.toggle('now', j === at); b.setAttribute('aria-pressed', String(j === i));
         b.children[0].textContent = String(j + 1) + (first < j ? ' = ' + (first + 1) : ''); b.children[1].textContent = nBars + (nBars === 1 ? ' bar' : ' bars');
-        b.setAttribute('aria-label', 'Section ' + (j + 1) + ', ' + b.children[1].textContent + (first < j ? ', repeats section ' + (first + 1) : '') + (tr ? ', ' + sentence(tr.title || tr.mode) : '') + (j === at ? ', playing' : ''));
+        b.setAttribute('aria-label', msg('loop-studio-section-is', { index: j + 1, bars: nBars, repeats: first < j ? first + 1 : 0, transition: tr ? 'yes' : 'no', change: tr ? sentence(tr.title || tr.mode) : '', playing: j === at ? 'yes' : 'no' }));
       });
       const linked = E.sceneSections(M.song, i).length > 1, tr = list[i].transition;
-      secName.textContent = 'Section ' + (i + 1);
+      secName.textContent = msg('loop-studio-section-number', { index: i + 1 });
       bars.set([...new Set([...spec.sectionBars, list[i].bars])].sort((a, b) => a - b).map(v => [v, String(v)]), list[i].bars);
       unlink.hidden = !linked; earlier.hidden = later.hidden = remove.hidden = list.length < 2; earlier.disabled = !i; later.disabled = i === list.length - 1;
       change.set([['', 'None'], ...M.TRANSITIONS.map((/** @type {any} */ x) => [x.name, sentence(x.name)])], tr ? tr.mode : ''); listen.hidden = !tr;
@@ -248,7 +249,7 @@ async function buildLoop(n, what, host, w) {
   };
 
   // ---- parts
-  const tabs = h('div.lp-parts', { role: 'group', 'aria-label': 'Parts' }), mute = k.button('Mute', () => ex('track.mute', { t }), { pressed: false, title: 'Silence this part' }), solo = k.button('Solo', () => ex('track.solo', { t }), { pressed: false, title: 'Hear this part alone' });
+  const tabs = h('div.lp-parts', { role: 'group', 'aria-label': msg('loop-studio-parts') }), mute = k.button(msg('loop-studio-mute'), () => ex('track.mute', { t }), { pressed: false, title: msg('loop-studio-silence-this-part') }), solo = k.button(msg('loop-studio-solo'), () => ex('track.solo', { t }), { pressed: false, title: msg('loop-studio-hear-this-part-alone') });
   const pickPart = (/** @type {number} */ q) => { endTake(); t = q; page = 0; s = Math.min(s, len() - 1); pin(); d.rev++; soon(); };
   const partBox = tabs;
   const tone = (/** @type {number} */ q) => TONES[Math.max(0, parts.findIndex((/** @type {any} */ p) => p.track === q)) % TONES.length];
@@ -256,7 +257,7 @@ async function buildLoop(n, what, host, w) {
     pool(tabs, parts.length, j => h('button.lp-part', { type: 'button', style: { '--c': 'var(--' + TONES[j % 4] + ')' }, onclick: () => pickPart(parts[j].track) }, h('b', null), h('span.lp-mini', { 'aria-hidden': 'true' })), (b, j) => {
       const { track: q, label } = parts[j], p = patAt(index(), q), tr = M.song.tracks[q];
       b.classList.toggle('active', q === t); b.classList.toggle('off', !!tr.mute); b.setAttribute('aria-pressed', String(q === t)); b.children[0].textContent = label;
-      b.setAttribute('aria-label', label + ', ' + p.len + ' steps' + (tr.mute ? ', muted' : ''));
+      b.setAttribute('aria-label', msg('loop-studio-part-is', { name: label, steps: p.len, muted: tr.mute ? 'yes' : 'no' }));
       mini(b.children[1], p, q ? null : -1, Math.min(32, p.len));
     });
     const tr = M.song.tracks[t]; mute.set('Mute', 'mixMute', !!tr.mute); solo.set('Solo', 'mixSolo', !!tr.solo);
@@ -337,23 +338,23 @@ async function buildLoop(n, what, host, w) {
         const mine = i === s && (bass || p === pad); b.classList.toggle('sel', mine && (bass || tool !== 'hit')); b.tabIndex = (total > off + (s % PAGE) ? s % PAGE : 0) === j ? 0 : -1;
         b.style.setProperty('--y', String(x ? (bass ? yOf(x.n) : 1 - x.v / 127) : 0)); b.children[0].textContent = bass && x ? noteName(x.n) : ''; b.children[1].textContent = i % 4 ? '' : String(i + 1);
         b.setAttribute('aria-pressed', String(!!x));
-        b.setAttribute('aria-label', 'Step ' + (i + 1) + ', ' + (!x ? 'rest' : bass ? noteName(x.n) : 'strength ' + x.v) + (x?.g && bass ? ', slide' : '') + (x?.a ? ', accent' : '') + (bass && x?.l > 1 ? ', tie' : ''));
+        b.setAttribute('aria-label', msg('loop-studio-step-is', { index: i + 1, kind: !x ? 'rest' : bass ? 'note' : 'hit', note: x && bass ? noteName(x.n) : '', strength: x ? x.v : 0, slide: x?.g && bass ? 'yes' : 'no', accent: x?.a ? 'yes' : 'no', tie: bass && x?.l > 1 ? 'yes' : 'no' }));
         if (bass && x?.g) { let q = null; for (const y of pat.notes) if (y.s < i && (!q || y.s > q.s)) q = y; if (q && q.s >= off) { // the slide, drawn from the note it leaves
           const rowsN = PAGE / c, xy = (/** @type {number} */ a, /** @type {number} */ v, /** @type {number} */ dx) => [((a - off) % c + dx) / c * 100, (Math.floor((a - off) / c) + 0.16 + 0.58 * yOf(v)) / rowsN * 100]; const a = xy(q.s, q.n, 0.5), z = xy(i, x.n, 0.5); if (Math.floor((q.s - off) / c) === Math.floor(j / c)) path1 += `<line x1="${a[0]}%" y1="${a[1]}%" x2="${z[0]}%" y2="${z[1]}%"/>`; else path1 += `<line x1="${z[0] - 60 / c}%" y1="${z[1]}%" x2="${z[0]}%" y2="${z[1]}%"/>`; } }
       });
       if (changed && lines) lines.innerHTML = path1;
-      if (changed) box.setAttribute('aria-label', bass ? partName() + ' steps' : padName(/** @type {number} */ (p)) + ' steps');
+      if (changed) box.setAttribute('aria-label', bass ? msg('loop-studio-steps-of', { name: partName() }) : msg('loop-studio-steps-of', { name: padName(/** @type {number} */ (p)) }));
     }
     return { el: box, paint };
   }
 
-  const pages = h('div.lp-pages', { role: 'group', 'aria-label': 'Which steps' });
+  const pages = h('div.lp-pages', { role: 'group', 'aria-label': msg('loop-studio-which-steps') });
   const lengthOf = select('Steps', v => resize(+v)), lengthField = field('Steps', lengthOf), meet = k.button('', () => { const c = A.sectionCycle(M.song, index(), tracks); if (c) ex('section.bars', { k: index(), bars: c.bars }); });
   /** a longer loop makes this section long enough to hear it all: one undo step */
   function resize(/** @type {number} */ v) {
     const q = scene().pats[t], i = index(), need = barsFor(t, v || pattern().len), more = need > M.song.sections[i].bars && (v || 0) > len(), drop = d.hold();
     if (t) ex('pattern.len', { value: v }, { at: { track: t, pattern: q } }); else ex('drum.length', { pad, value: v }, { at: { track: 0, pattern: q } });
-    if (more) { ex('section.bars', { k: i, bars: need }); say('Section ' + (i + 1) + ' now lasts ' + need + ' bars'); }
+    if (more) { ex('section.bars', { k: i, bars: need }); say(msg('loop-studio-section-now-lasts', { index: i + 1, bars: need })); }
     drop(); s = Math.min(s, len() - 1); page = Math.min(page, Math.ceil(len() / PAGE) - 1); d.rev++;
   }
   const kitLength = select('Steps of the whole kit', v => { const q = scene().pats[0], need = barsFor(0, +v), i = index(), drop = d.hold(); ex('pattern.len', { value: +v }, { at: { track: 0, pattern: q } }); if (need > M.song.sections[i].bars) ex('section.bars', { k: i, bars: need }); drop(); page = 0; s = 0; d.rev++; }), kitField = field('Kit steps', kitLength);
@@ -364,24 +365,24 @@ async function buildLoop(n, what, host, w) {
     live(pages, [d.rev, page, at, nPages].join(), () => {
       pages.hidden = nPages < 2;
       pool(pages, nPages < 2 ? 0 : nPages, j => h('button.lp-page', { type: 'button', onclick: () => { page = j; s = j * PAGE; d.rev++; } }), (b, j) => { b.textContent = (j * PAGE + 1) + '–' + Math.min(total, (j + 1) * PAGE); b.setAttribute('aria-pressed', String(j === page)); b.classList.toggle('active', j === page); b.classList.toggle('now', j === at); });
-      const own = !t && pattern().padSteps?.[pad]; kitField.hidden = !!t; lengthField.firstChild.textContent = t ? 'Steps' : padName(pad) + ' steps';
+      const own = !t && pattern().padSteps?.[pad]; kitField.hidden = !!t; lengthField.firstChild.textContent = t ? msg('loop-studio-steps') : msg('loop-studio-steps-of', { name: padName(pad) });
       if (!t) kitLength.set(lengths(pattern().len).map(v => [v, String(v)]), pattern().len);
       lengthOf.set([...(t ? [] : [[0, 'As the kit']]), ...lengths(total).map(v => [v, String(v)])], t ? total : own || 0);
-      const c = A.sectionCycle(M.song, index(), tracks), odd = c && !c.aligned && c.bars <= 256; meet.hidden = !odd; if (odd) { meet.set('Fit ' + c.bars + ' bars', 'steps'); meet.title = 'The loops all start together again after ' + c.period + ' bars. Make this section that long'; }
+      const c = A.sectionCycle(M.song, index(), tracks), odd = c && !c.aligned && c.bars <= 256; meet.hidden = !odd; if (odd) { meet.set('Fit ' + c.bars + ' bars', 'steps'); meet.title = msg('loop-studio-loops-meet', { bars: c.period }); }
     });
   };
 
   // ---- a bass part
   const line = strip(null), about = h('p.lp-about', { 'aria-live': 'off' });
   const flags = (spec.switches || []).map((/** @type {any} */ o) => { const b = k.button(o.label, () => { if (noteAt(s)) ex('step.' + o.action, { s }); }, { pressed: false, title: C.tipOf('step.' + o.action, { s: 0 }) }); b._how = o.action; return b; });
-  const restBtn = k.button('Rest', () => { if (noteAt(s)) rest(s); else place1(s); d.rev++; }, { title: 'Silence this step, or bring its note back' });
+  const restBtn = k.button(msg('loop-studio-rest'), () => { if (noteAt(s)) rest(s); else place1(s); d.rev++; }, { title: msg('loop-studio-silence-this-step-or-bring-its') });
   let octave = 3;
   const keys = k.piano('Note', 0, (/** @type {number} */ pc) => { const v = octave * 12 + pc; setNote(s, v); hear(v); d.rev++; }), oct = k.stepper('Octave', octave - 1, 1, 6, (/** @type {number} */ v) => { const x = noteAt(s); octave = v + 1; if (x) { const to = clamp(octave * 12 + x.n % 12, 24, 84); setNote(s, to); hear(to); } d.rev++; });
-  const bassCard = h('div.lp-card', null, line.el, h('div.lp-row', null, about, h('span.lp-lbl', { 'aria-hidden': 'true' }, 'Octave'), oct), h('div.lp-row.lp-flags', null, ...flags, restBtn), keys);
+  const bassCard = h('div.lp-card', null, line.el, h('div.lp-row', null, about, h('span.lp-lbl', { 'aria-hidden': 'true' }, msg('loop-studio-octave')), oct), h('div.lp-row.lp-flags', null, ...flags, restBtn), keys);
   const paintBass = () => {
     line.paint();
     live(bassCard, [d.rev, s, t].join(), () => {
-      const x = noteAt(s); about.textContent = 'Step ' + (s + 1) + ', ' + (x ? noteName(x.n) : 'rest');
+      const x = noteAt(s); about.textContent = (x ? msg('loop-studio-step-note', { index: s + 1, note: noteName(x.n) }) : msg('loop-studio-step-rest', { index: s + 1 }));
       if (x) octave = Math.floor(x.n / 12); oct.set(octave - 1);
       keys.set(x ? x.n % 12 : -1); [...keys.children].forEach((b, i) => { b.classList.toggle('in', M.inScale(i, M.song)); if (!x) b.tabIndex = i ? -1 : 0; });
       for (const b of flags) { b.disabled = !x; const on = !!(x && { slide: x.g, accent: x.a, tie: x.l > 1 }[/** @type {'slide'} */ (b._how)]); b.setAttribute('aria-pressed', String(on)); b.classList.toggle('active', on); }
@@ -404,8 +405,8 @@ async function buildLoop(n, what, host, w) {
   });
   const tools = (spec.tools || []).filter((/** @type {any} */ o) => ['hit', 'accent', 'velocity'].includes(o.action)), has = (/** @type {string} */ a) => (spec.tools || []).find((/** @type {any} */ o) => o.action === a);
   const toolSeg = k.seg('What a tap does', tools.map((/** @type {any} */ o) => [o.action, o.label, null, { hit: 'Tap to add or take away a hit', accent: 'Tap a hit to give it weight', velocity: 'Tap a hit, then set its strength' }[/** @type {'hit'} */ (o.action)]]), 'hit', (/** @type {string} */ v) => { tool = v; d.rev++; });
-  const padMute = k.button('Mute', () => ex('pad.mute', { t: 0, pad }), { pressed: false }), padSolo = k.button('Solo', () => ex('pad.solo', { t: 0, pad }), { pressed: false });
-  const taps = k.button('Record taps', () => { tapIn = !tapIn; taps.set('Record taps', 'rec', tapIn); if (tapIn && !A.playing()) loop(); }, { icon: 'rec', pressed: false, title: 'Play the pads while it loops: each tap becomes a hit' });
+  const padMute = k.button(msg('loop-studio-mute'), () => ex('pad.mute', { t: 0, pad }), { pressed: false }), padSolo = k.button(msg('loop-studio-solo'), () => ex('pad.solo', { t: 0, pad }), { pressed: false });
+  const taps = k.button(msg('loop-studio-record-taps'), () => { tapIn = !tapIn; taps.set('Record taps', 'rec', tapIn); if (tapIn && !A.playing()) loop(); }, { icon: 'rec', pressed: false, title: msg('loop-studio-play-the-pads-while-it-loops') });
   const strength = d.slider('Velocity', () => { const j = drums && !t ? pattern().notes.findIndex((/** @type {any} */ x) => x.s === s && x.n === pad) : -1; return tool !== 'velocity' || j < 0 ? null : { min: 1, max: 127, def: 100, get: () => pattern().notes[j]?.v ?? 100, set: (/** @type {number} */ v) => ex('drum.velocity', { i: j, v }) }; }, { label: () => 'Step ' + (s + 1) });
   const drumCard = h('div.lp-card', null, h('div.lp-kit', { style: { '--pads': String(pads.length) } }, ...pads.flatMap((/** @type {any} */ p) => p.el)),
     h('div.lp-row', null, tools.length > 1 ? toolSeg : null, taps, h('span.lab-gap'), has('mute') ? padMute : null, has('solo') ? padSolo : null), strength);
@@ -417,7 +418,7 @@ async function buildLoop(n, what, host, w) {
       row.el.hidden = !wide && p !== pad; if (!row.el.hidden) row.paint();
       live(b, [d.rev, pad].join(), () => {
         const mix = A.padMix(tr, p); b.classList.toggle('active', p === pad); b.classList.toggle('off', mix.off); b.setAttribute('aria-pressed', String(p === pad)); b.children[2].textContent = mix.status || (pat.padSteps?.[p] ? total + ' steps' : '');
-        b.setAttribute('aria-label', 'Play ' + o.label + (mix.status ? ', ' + mix.status : '')); mini(b.children[1], pat, p, Math.min(16, total));
+        b.setAttribute('aria-label', (mix.status ? msg('loop-studio-play-pad-status', { name: o.label, status: mix.status }) : msg('loop-studio-play-pad', { name: o.label }))); mini(b.children[1], pat, p, Math.min(16, total));
       });
     }
     live(drumCard, [d.rev, pad].join(), () => { const mix = A.padMix(tr, pad); padMute.set('Mute ' + padName(pad), 'mixMute', mix.mute); padSolo.set('Solo ' + padName(pad), 'mixSolo', mix.solo); });
@@ -448,8 +449,8 @@ async function buildLoop(n, what, host, w) {
   }
   const letGo = () => moves.clear();
   function endTake() { if (!record) return; record = false; moves.clear(); Doc.seal(); d.rev++; }
-  const rec = k.button(spec.recordLabel || 'Record moves', () => { if (record) return endTake(); Doc.seal(); record = true; d.rev++; if (!looping() || sounding() !== index()) { if (looping()) go(index()); else loop(); } }, { icon: 'rec', title: 'Loop this section and keep every move of these controls' });
-  const clear = k.button('Clear moves', () => { endTake(); const ids = new Set([...dests.values()].map(g => g.id)); const drop = d.hold(); for (let j = pattern().lanes.length - 1; j >= 0; j--) if (ids.has(pattern().lanes[j].dst)) ex('lane.remove', { j }, { at: here(), label: 'CLEAR MOVES' }); drop(); }, { icon: 'eraser', title: 'Take the curves off this part in this section' });
+  const rec = k.button(spec.recordLabel || msg('loop-studio-record-moves'), () => { if (record) return endTake(); Doc.seal(); record = true; d.rev++; if (!looping() || sounding() !== index()) { if (looping()) go(index()); else loop(); } }, { icon: 'rec', title: msg('loop-studio-loop-this-section-and-keep-every') });
+  const clear = k.button(msg('loop-studio-clear-moves'), () => { endTake(); const ids = new Set([...dests.values()].map(g => g.id)); const drop = d.hold(); for (let j = pattern().lanes.length - 1; j >= 0; j--) if (ids.has(pattern().lanes[j].dst)) ex('lane.remove', { j }, { at: here(), label: 'CLEAR MOVES' }); drop(); }, { icon: 'eraser', title: msg('loop-studio-take-the-curves-off-this-part') });
   const [ax, ay] = (spec.sliders || []).slice(0, 2); /** @type {any} */ let padDrop = null; const trail = /** @type {number[][]} */ ([]);
   const norm = (/** @type {string} */ x) => { const b = bound(x); return (valueOf(x) - b.min) / (b.max - b.min); }, denorm = (/** @type {string} */ x, /** @type {number} */ v) => { const b = bound(x); return Math.round(b.min + v * (b.max - b.min)); };
   const sweep = (/** @type {number} */ x, /** @type {number} */ y) => { if (!padDrop) { padDrop = d.hold(); M.start(); } move(ax.key, denorm(ax.key, x)); move(ay.key, denorm(ay.key, 1 - y)); };
@@ -483,7 +484,7 @@ async function buildLoop(n, what, host, w) {
   }
   const curveEnd = () => { if (curveDrop) curveDrop(); curveDrop = null; };
   const curve = k.stage({ name: 'Curve over the steps. Arrows move, Enter sets a point', cls: 'lp-curve', grid: [16, 16], press: draw, drag: draw, up: curveEnd, key: (/** @type {number} */ x, /** @type {number} */ y) => { draw(x, y); curveEnd(); } });
-  const curveOff = k.button('Clear this curve', () => { const j = laneNo(curveKey); if (j >= 0) ex('lane.remove', { j }); }, { icon: 'trash' }), curveLen = select('Steps in this curve', v => { const j = laneNo(curveKey); if (j >= 0) ex('lane.length', { j, value: +v }); }), curveField = field('Curve steps', curveLen);
+  const curveOff = k.button(msg('loop-studio-clear-this-curve'), () => { const j = laneNo(curveKey); if (j >= 0) ex('lane.remove', { j }); }, { icon: 'trash' }), curveLen = select('Steps in this curve', v => { const j = laneNo(curveKey); if (j >= 0) ex('lane.length', { j, value: +v }); }), curveField = field('Curve steps', curveLen);
   const curveMore = k.more('Draw a curve', [curveSeg, curve, h('div.lp-row', null, curveField, curveOff)]);
   const paintCurve = () => {
     if (!curveMore.open) return; const l = laneOf(curveKey), at = l && cursor() != null ? laneStep(l) : -1, c2 = curve.at;
@@ -491,31 +492,31 @@ async function buildLoop(n, what, host, w) {
       const f = k.fit(curve); if (!f) return; const { g, w: W, h: Hh } = f, c = k.ink(), total = l ? l.vals.length : pattern().len, colour = getComputedStyle(doc.documentElement).getPropertyValue('--' + tone(t)).trim(), x = (/** @type {number} */ i) => (i + 0.5) / total * W, y = (/** @type {number} */ v) => (1 - v / 127) * (Hh - 16) + 8;
       g.fillStyle = c.bg; g.fillRect(0, 0, W, Hh); g.fillStyle = c.rec; for (let i = 0; i < total; i += 8) g.fillRect((i + 4) / total * W, 0, 4 / total * W, Hh); if (at >= 0) { g.fillStyle = '#FFB800'; g.fillRect(at / total * W, 0, W / total, Hh); }
       if (l) { const held = A.notesParts.heldVals(l.vals); g.strokeStyle = colour; g.lineWidth = 3; g.beginPath(); held.forEach((/** @type {number} */ v, /** @type {number} */ i) => { if (i) g.lineTo(x(i), y(v)); else g.moveTo(x(i), y(v)); }); g.stroke(); g.fillStyle = c.ink; for (const i of E.laneHandles(l)) { g.beginPath(); g.arc(x(i), y(l.vals[i]), total > 32 ? 2.5 : 5, 0, 7); g.fill(); } }
-      else { g.fillStyle = c.mut; g.font = '14px ' + getComputedStyle(curve).fontFamily; g.textAlign = 'center'; g.fillText('Draw here. It repeats with the pattern', W / 2, Hh / 2); }
+      else { g.fillStyle = c.mut; g.font = '14px ' + getComputedStyle(curve).fontFamily; g.textAlign = 'center'; g.fillText(msg('loop-studio-draw-here-it-repeats-with-the'), W / 2, Hh / 2); }
       if (c2) k.cross(g, c2.x * W, c2.y * Hh);
     });
     live(curveOff, [d.rev, curveKey].join(), () => { curveOff.hidden = curveField.hidden = !l; if (l) curveLen.set([[0, 'As the pattern'], ...lengths(l.vals.length).map(v => [v, String(v)])], l.steps || 0); });
   };
-  const filterCard = h('section.lp-card', { 'aria-label': spec.group || 'Sound' }, h('div.lp-row', null, h('h3.lab-h', null, spec.group || 'Sound'), h('span.lab-gap'), ...(dests.size ? [rec, clear] : [])), xy, ...(xy ? [xySay] : []), ...tones, ...(dests.size ? [curveMore] : []));
+  const filterCard = h('section.lp-card', { 'aria-label': spec.group || msg('loop-studio-sound') }, h('div.lp-row', null, h('h3.lab-h', null, spec.group || msg('loop-studio-sound')), h('span.lab-gap'), ...(dests.size ? [rec, clear] : [])), xy, ...(xy ? [xySay] : []), ...tones, ...(dests.size ? [curveMore] : []));
   const paintFilter = () => { live(rec, [record, d.rev, t].join(), () => { rec.set(record ? 'Stop recording' : spec.recordLabel || 'Record moves', record ? 'stop' : 'rec', record); rec.classList.toggle('t-red', record); clear.disabled = ![...dests.keys()].some(x => laneNo(x) >= 0); }); paintXY(); paintCurve(); };
 
   // ---- time, envelopes, the mix
   const cmd = (/** @type {string} */ label, /** @type {string} */ id, /** @type {() => any} */ args, o = {}) => d.slider(label, () => { const a = args(); return a && C.get(id) ? C.bind(id, a) : null; }, o);
-  const timeCard = h('section.lp-card', { 'aria-label': 'Time' }, h('h3.lab-h', null, 'Time'), cmd('Tempo', 'song.bpm', () => ({})), ...(spec.timing || []).map((/** @type {any} */ o) => cmd(o.label, 'song.' + o.key, () => ({}))));
+  const timeCard = h('section.lp-card', { 'aria-label': msg('loop-studio-time') }, h('h3.lab-h', null, msg('loop-studio-time')), cmd('Tempo', 'song.bpm', () => ({})), ...(spec.timing || []).map((/** @type {any} */ o) => cmd(o.label, 'song.' + o.key, () => ({}))));
   const envs = spec.envelopes || [], envArgs = (/** @type {string} */ x) => { if (!t || !envs[env]) return null; const filter = envs[env].target === 'filter', p = M.song.tracks[t].patch, e = filter ? p.menv : p.ops[0]?.env; return e && !e.pts?.length ? { where: filter ? 'menv' : 'op', k: 0, key: x } : null; };
   const envMore = envs.length ? k.more('Envelopes', [k.seg('Envelope', envs.map((/** @type {any} */ e, /** @type {number} */ i) => [i, e.label]), 0, (/** @type {number} */ v) => { env = v; d.rev++; }), h('div.lp-wide', null, ...[['a', 'Attack'], ['d', 'Decay'], ['s', 'Sustain'], ['r', 'Release']].map(([x, name]) => d.slider(name, () => { const a = envArgs(x); return a && { ...C.bind('env.value', a), fmt: (/** @type {number} */ v) => x === 's' ? v + '%' : v < 1000 ? v + ' ms' : (v / 1000).toFixed(1) + ' s' }; }, x === 's' ? {} : { curve: 'time' })))]) : null;
-  const mixCard = h('section.lp-card', { 'aria-label': 'Mix' }, h('h3.lab-h', null, 'Mix'), cmd('Level', 'track.level', () => ({ t })), ...(spec.sends || []).map((/** @type {any} */ o) => cmd(o.label, 'track.send', () => ({ t, k: o.slot }))));
+  const mixCard = h('section.lp-card', { 'aria-label': msg('loop-studio-mix') }, h('h3.lab-h', null, msg('loop-studio-mix')), cmd('Level', 'track.level', () => ({ t })), ...(spec.sends || []).map((/** @type {any} */ o) => cmd(o.label, 'track.send', () => ({ t, k: o.slot }))));
 
   // ---- what changes the pattern as it plays, and effects on the part
   const mangleBox = h('div.lp-wide'), mangleBtns = h('div.lab-bar'), mangleAdd = select('Another change', v => { if (v) ex('mangle.add', { type: v }); });
-  const mangleMore = k.more('Changes', [h('p.lab-say', null, 'These change how the pattern plays. The steps stay as you wrote them.'), mangleBtns, mangleAdd, mangleBox]);
+  const mangleMore = k.more('Changes', [h('p.lab-say', null, msg('loop-studio-these-change-how-the-pattern-plays')), mangleBtns, mangleAdd, mangleBox]);
   const byType = () => spec[t ? 'bassMangles' : 'drumMangles'] || [];
   const paintMangles = () => {
     const list = pattern().mangles, names = byType(), kinds = D.manglesFor(M.song.tracks[t].mode).map((/** @type {any} */ x) => x.type), nameOf = (/** @type {string} */ x) => names.find((/** @type {any} */ o) => o.type === x)?.label || sentence(x);
     live(mangleBtns, [d.rev, t].join(), () => {
       pool(mangleBtns, names.length, j => { const b = k.button('', () => { const { type } = byType()[j], i = pattern().mangles.findIndex((/** @type {any} */ m) => m.type === type); if (i >= 0) ex('mangle.remove', { i }); else ex('mangle.add', { type }); }, { pressed: false }); return b; }, (b, j) => { b.set(names[j].label, null, list.some((/** @type {any} */ m) => m.type === names[j].type)); b.title = C.tipOf('mangle.add', { type: names[j].type }); });
       mangleAdd.set([['', 'More changes'], ...kinds.filter((/** @type {string} */ x) => !names.some((/** @type {any} */ o) => o.type === x)).map((/** @type {string} */ x) => [x, nameOf(x)])], '');
-      mangleMore.querySelector('summary').textContent = 'Changes' + (list.length ? ', ' + list.length + ' on' : '');
+      mangleMore.querySelector('summary').textContent = msg('loop-studio-changes-on', { count: list.length });
     });
     live(mangleBox, t + '|' + scene().pats[t] + '|' + list.map((/** @type {any} */ m) => m.type).join(), () => {
       d.forget(mangleBox);
@@ -523,29 +524,29 @@ async function buildLoop(n, what, host, w) {
         const get = () => pattern().mangles[i]?.p?.[id] ?? def, set = (/** @type {any} */ value) => ex('mangle.param', { i, k: id, value });
         if (kind === 'n') return d.slider(sentence(label), () => pattern().mangles[i]?.type === m.type ? { min: a, max: b, def, get, set } : null);
         const opts = D.optsOf(a); return Array.isArray(opts) ? d.choice(sentence(label), () => ({ get, set }), opts.map(sentence), { few: 4 }) : null;
-      })), k.button('Take off', () => ex('mangle.remove', { i }), { icon: 'trash', name: 'Take off ' + nameOf(m.type) }))));
+      })), k.button(msg('loop-studio-take-off'), () => ex('mangle.remove', { i }), { icon: 'trash', name: 'Take off ' + nameOf(m.type) }))));
     });
   };
   const fxAdd = select('Add an effect', v => { if (v) { M.start(); ex('studio.put', { t, name: v }); pin(); } }), fxBox = h('div.lp-wide'), fxMore = k.more('Effects', [fxAdd, fxBox]);
   const paintEffects = () => {
     const list = A.inserts(M.song.tracks[t]);
-    live(fxMore, [d.rev, t].join(), () => { fxAdd.set([['', list.length < 3 ? 'Add an effect' : 'Three effects is the most'], ...(list.length < 3 ? A.editorStudios.filter((/** @type {any} */ c) => c.tools).flatMap((/** @type {any} */ c) => c.tools.filter((/** @type {any} */ f) => !A.studioOn({ name: f.name, t })).map((/** @type {any} */ f) => [f.name, sentence(f.name), c.title])) : [])], ''); fxMore.querySelector('summary').textContent = 'Effects' + (list.length ? ', ' + list.length + ' on' : ''); });
+    live(fxMore, [d.rev, t].join(), () => { fxAdd.set([['', list.length < 3 ? 'Add an effect' : 'Three effects is the most'], ...(list.length < 3 ? A.editorStudios.filter((/** @type {any} */ c) => c.tools).flatMap((/** @type {any} */ c) => c.tools.filter((/** @type {any} */ f) => !A.studioOn({ name: f.name, t })).map((/** @type {any} */ f) => [f.name, sentence(f.name), c.title])) : [])], ''); fxMore.querySelector('summary').textContent = msg('loop-studio-effects-on', { count: list.length }); });
     live(fxBox, t + '|' + list.map((/** @type {any} */ x) => x.type + x.prog + (x.on !== 0)).join(), () => {
       d.forget(fxBox); fxBox.replaceChildren(...list.map((/** @type {any} */ x, /** @type {number} */ i) => {
         const name = sentence(x.type === 'USER' ? M.song.micro?.[x.prog]?.name : x.type), on = x.on !== 0, face = A.studioGuide({ t, slot: i })?.face;
         return k.group(name, h('div.lp-wide', null, ...D.insertParams(x, M.song).slice(0, 6).map((/** @type {any} */ q, /** @type {number} */ j) => d.slider(sentence(q.label), () => { if (!A.inserts(M.song.tracks[t])[i]) return null; const b = C.bind('insert.param', { t, slot: i, k: j }, { min: q.min ?? 0, max: q.max ?? 100, def: q.def }), c = face?.controls[j]; if (c?.unit) b.fmt = (/** @type {number} */ v) => A.faceValue(c, v, q.max ?? 100); return b; }))),
-          k.button(on ? 'On' : 'Off', () => ex('insert.bypass', { t, slot: i }), { icon: 'power', pressed: on, name: name + ' on' }), k.button('Take off', () => ex('insert.remove', { t, slot: i }), { icon: 'trash', name: 'Take off ' + name }));
+          k.button(on ? msg('loop-studio-on') : msg('loop-studio-off'), () => ex('insert.bypass', { t, slot: i }), { icon: 'power', pressed: on, name: name + ' on' }), k.button(msg('loop-studio-take-off'), () => ex('insert.remove', { t, slot: i }), { icon: 'trash', name: 'Take off ' + name }));
       }));
     });
   };
 
   // ---- the key and the chords
   const prog = () => A.progOfScene(M.song, scene()), progNo = () => M.song.progs.indexOf(prog());
-  const keyOf = select('Key', v => ex('song.key', { value: +v })), scaleOf = select('Scale', v => ex('song.scale', { value: v })), chordRow = h('div.lp-chords', { role: 'group', 'aria-label': 'Chords' }), chordAdd = select('Add a chord', v => { if (v === '') return; M.start(); const p = progNo(), i = prog().chords.length - 1; chord = i + 1; ex('chord.add', { p, i, chord: A.chordPalette(M.song)[+v].chord }); d.rev++; });
+  const keyOf = select('Key', v => ex('song.key', { value: +v })), scaleOf = select('Scale', v => ex('song.scale', { value: v })), chordRow = h('div.lp-chords', { role: 'group', 'aria-label': msg('loop-studio-chords') }), chordAdd = select('Add a chord', v => { if (v === '') return; M.start(); const p = progNo(), i = prog().chords.length - 1; chord = i + 1; ex('chord.add', { p, i, chord: A.chordPalette(M.song)[+v].chord }); d.rev++; });
   const follows = basses.map((/** @type {number} */ q) => { const el = select(partName(q) + ' follows the chords', v => ex('track.follow', { t: q, value: A.FOLLOWS.indexOf(v) })); return { q, el }; });
-  const chordKeys = k.piano('Root', 0, (/** @type {number} */ pc) => { M.start(); A.pressChordKey(progNo(), chord, pc); }), quality = select('Quality', v => { M.start(); ex('chord.q', { p: progNo(), i: chord, value: +v }); }), beats = k.stepper('Beats', 4, 1, 64, (/** @type {number} */ v) => ex('chord.beats', { p: progNo(), i: chord, value: v })), chordOff = k.button('Remove chord', () => ex('chord.remove', { p: progNo(), i: chord }), { icon: 'trash' });
-  const own = k.button('Give this section its own chords', () => { ex('scene.newProg', { k: E.sceneIndex(M.song, sel), open: false }, { label: 'SEPARATE CHORDS' }); }, { icon: 'dup' }), chordEdit = h('div.lp-wide', null, chordKeys, h('div.lp-row', null, field('Quality', quality), k.group('Beats', beats), chordOff));
-  const chordMore = basses.length ? k.more('Key and chords', [h('div.lp-row', null, field('Key', keyOf), field('Scale', scaleOf)), chordRow, h('div.lp-row', null, chordAdd, own), chordEdit, k.group('Parts that follow the chords', ...follows.map((/** @type {any} */ f) => field(partName(f.q), f.el)))]) : null;
+  const chordKeys = k.piano('Root', 0, (/** @type {number} */ pc) => { M.start(); A.pressChordKey(progNo(), chord, pc); }), quality = select('Quality', v => { M.start(); ex('chord.q', { p: progNo(), i: chord, value: +v }); }), beats = k.stepper('Beats', 4, 1, 64, (/** @type {number} */ v) => ex('chord.beats', { p: progNo(), i: chord, value: v })), chordOff = k.button(msg('loop-studio-remove-chord'), () => ex('chord.remove', { p: progNo(), i: chord }), { icon: 'trash' });
+  const own = k.button(msg('loop-studio-give-this-section-its-own-chords'), () => { ex('scene.newProg', { k: E.sceneIndex(M.song, sel), open: false }, { label: 'SEPARATE CHORDS' }); }, { icon: 'dup' }), chordEdit = h('div.lp-wide', null, chordKeys, h('div.lp-row', null, field('Quality', quality), k.group(msg('loop-studio-beats'), beats), chordOff));
+  const chordMore = basses.length ? k.more('Key and chords', [h('div.lp-row', null, field('Key', keyOf), field('Scale', scaleOf)), chordRow, h('div.lp-row', null, chordAdd, own), chordEdit, k.group(msg('loop-studio-parts-that-follow-the-chords'), ...follows.map((/** @type {any} */ f) => field(partName(f.q), f.el)))]) : null;
   const paintChords = () => {
     if (!chordMore || !chordMore.open) return; const p = progNo(), list = prog().chords, at = A.playingChord(p); chord = clamp(chord, 0, Math.max(0, list.length - 1));
     live(chordMore, [d.rev, at, chord].join(), () => {
@@ -563,16 +564,16 @@ async function buildLoop(n, what, host, w) {
   const copyBox = h('div.lab-bar'), copyMore = k.more('Copy a pattern here', [copyBox]);
   const paintCopies = () => {
     const from = M.song.sections.flatMap((/** @type {any} */ x, /** @type {number} */ i) => M.song.sections.findIndex((/** @type {any} */ y) => y.scene === x.scene) < i ? [] : (t ? basses : [0]).filter((/** @type {number} */ q) => patAt(i, q) !== pattern() && patAt(i, q).notes.length).map((/** @type {number} */ q) => [i, q])); copyMore.hidden = !from.length;
-    if (!copyMore.hidden) live(copyBox, [d.rev, t].join(), () => { const label = (/** @type {number[]} */ [i, q]) => 'Section ' + (i + 1) + ', ' + partName(q); pool(copyBox, from.length, () => { const b = k.button('', () => { const [i, q] = b._from, p = patAt(i, q); ex('pattern.put', { pattern: p }, { at: here(), label: 'COPY PATTERN' }); say(label([i, q]) + ' is copied here. Undo brings the old pattern back'); s = page = 0; d.rev++; }, { icon: 'dup' }); return b; }, (b, j) => { b._from = from[j]; b.set(label(from[j]), 'dup'); }); });
+    if (!copyMore.hidden) live(copyBox, [d.rev, t].join(), () => { const label = (/** @type {number[]} */ [i, q]) => 'Section ' + (i + 1) + ', ' + partName(q); pool(copyBox, from.length, () => { const b = k.button('', () => { const [i, q] = b._from, p = patAt(i, q); ex('pattern.put', { pattern: p }, { at: here(), label: 'COPY PATTERN' }); say(msg('loop-studio-is-copied-here', { name: label([i, q]) })); s = page = 0; d.rev++; }, { icon: 'dup' }); return b; }, (b, j) => { b._from = from[j]; b.set(label(from[j]), 'dup'); }); });
   };
 
   // ---- the guide: one song, four small goals, the player's own work (SPL: variation())
   /** @type {any} */ let guide = null; const gs = spec.guide?.steps || [];
-  const gName = h('h3.lab-h', null, spec.guide?.title || ''), gCount = h('span.lab-say', null), gAsk = h('p.lp-ask', { 'aria-live': 'polite' }), gHear = h('div.lab-bar'), gNext = k.button('Next', () => { if (guide.step + 1 >= gs.length) endGuide(); else { guide.step++; guide.touched = false; openSection(gs[guide.step].goal === 'copy'); d.rev++; } });
-  const guideCard = h('section.lp-card.lp-guide', { 'aria-label': spec.guide?.title, hidden: true }, h('div.lp-row', null, gName, gCount, h('span.lab-gap'), k.button('Close', () => endGuide())), gAsk, gHear, gNext);
-  const startGuide = () => { const free = spec.pads.find((/** @type {any} */ p) => !A.padOff(M.song.tracks[0], p.pad)); if (!free || M.song.tracks[0].mute) return say('Unmute the drums first'); if (A.padOff(M.song.tracks[0], pad)) pad = free.pad; tool = 'hit'; toolSeg.set('hit'); pickPart(0); guide = { step: 0, original: index(), copy: null, heard: new Set(), touched: false }; guideCard.hidden = false; guideBtn.hidden = true; d.rev++; guideCard.scrollIntoView({ block: 'nearest' }); };
+  const gName = h('h3.lab-h', null, spec.guide?.title || ''), gCount = h('span.lab-say', null), gAsk = h('p.lp-ask', { 'aria-live': 'polite' }), gHear = h('div.lab-bar'), gNext = k.button(msg('loop-studio-next'), () => { if (guide.step + 1 >= gs.length) endGuide(); else { guide.step++; guide.touched = false; openSection(gs[guide.step].goal === 'copy'); d.rev++; } });
+  const guideCard = h('section.lp-card.lp-guide', { 'aria-label': spec.guide?.title, hidden: true }, h('div.lp-row', null, gName, gCount, h('span.lab-gap'), k.button(msg('app-close'), () => endGuide())), gAsk, gHear, gNext);
+  const startGuide = () => { const free = spec.pads.find((/** @type {any} */ p) => !A.padOff(M.song.tracks[0], p.pad)); if (!free || M.song.tracks[0].mute) return say(msg('loop-studio-unmute-the-drums-first')); if (A.padOff(M.song.tracks[0], pad)) pad = free.pad; tool = 'hit'; toolSeg.set('hit'); pickPart(0); guide = { step: 0, original: index(), copy: null, heard: new Set(), touched: false }; guideCard.hidden = false; guideBtn.hidden = true; d.rev++; guideCard.scrollIntoView({ block: 'nearest' }); };
   const endGuide = () => { guide = null; guideCard.hidden = true; guideBtn.hidden = false; };
-  const guideBtn = k.button(spec.guide?.title || '', startGuide, { icon: 'studyMap', title: 'Four short steps on your own song' });
+  const guideBtn = k.button(spec.guide?.title || '', startGuide, { icon: 'studyMap', title: msg('loop-studio-four-short-steps-on-your-own') });
   const hearSection = (/** @type {number} */ i) => { M.start(); slot = i; sel = M.song.sections[i].scene; focus(); A.transport({ type: 'SECTION', k: i, i: E.sceneIndex(M.song, sel), audition: true }); pin(); };
   const paintGuide = () => {
     if (!guide) return; const g = guide, st = gs[g.step], tr = M.song.tracks[0], a = g.original, ends = (/** @type {number} */ i) => A.loopSpan(M.song.sections[i], tr.div, patAt(i, 0).len).steps; let hint = g.touched && st.miss ? st.miss : st.ask, ok = false;
@@ -585,22 +586,22 @@ async function buildLoop(n, what, host, w) {
     if (st.goal === 'compare') { const at = sounding(); if ((at === a || at === g.copy) && (M.playSteps?.[0] ?? -1) >= g.change.s) g.heard.add(at); ok = g.heard.has(a) && g.heard.has(g.copy); }
     const done = st.goal === 'vary' ? (g.added ? st.added : st.removed) || st.done : st.done, fill = (/** @type {string} */ x) => x.replaceAll('{original}', String(a + 1)).replaceAll('{copy}', String((g.copy ?? a + 1) + 1)).replaceAll('{end}', String(ends(a))).replaceAll('{step}', String((g.change?.s ?? 0) + 1)).replaceAll('{drum}', () => g.change ? padName(g.change.n) : 'the drum');
     live(guideCard, [g.step, ok, hint, g.heard.size, sounding(), g.copy].join('|'), () => {
-      gCount.textContent = (g.step + 1) + ' of ' + gs.length; gAsk.textContent = fill(ok ? done : hint); guideCard.classList.toggle('is-ok', ok); gNext.disabled = !ok; gNext.set(g.step + 1 < gs.length ? 'Next' : 'Finish'); gHear.hidden = st.goal !== 'compare';
+      gCount.textContent = msg('loop-studio-guide-step', { step: g.step + 1, steps: gs.length }); gAsk.textContent = fill(ok ? done : hint); guideCard.classList.toggle('is-ok', ok); gNext.disabled = !ok; gNext.set(g.step + 1 < gs.length ? 'Next' : 'Finish'); gHear.hidden = st.goal !== 'compare';
       if (st.goal === 'compare') pool(gHear, 2, j => k.button('', () => hearSection(j ? g.copy : a), { icon: 'play' }), (b, j) => { const i = j ? g.copy : a; b.set((j ? 'Copy ' : 'Original ') + (i + 1) + (g.heard.has(i) ? ', played' : sounding() === i ? ', playing' : ''), 'play'); });
     });
   };
 
   // ---- the whole
-  const over = sure('Start over', 'Tap again to start over', async () => { busy = true; ex('transport.stop'); endTake(); endGuide(); try { await install(null); slot = 0; sel = M.song.sections[0].scene; t = tracks[0]; s = page = chord = 0; rests.clear(); focus(); } finally { busy = false; } persist(); say('A new ' + title + ' song'); }, { icon: 'init', title: 'Throw this draft away and begin again' });
-  const keep = host.keep ? k.button('Keep as my song', () => { persist(); const song = JSON.parse(JSON.stringify(M.song)); for (const p of parts) song.tracks[p.track].name = p.label; host.keep(song, title); }, { icon: 'save', title: 'Replace the open song with this one. Undo brings yours back' }) : null;
-  const loss = !drafted ? null : k.button('Wear it out in Loss', () => { persist(); visit('loss', what.id); }, { icon: 'studioLoss', title: 'Record these parts into loops and copy the copies' });
-  const around = k.button('', loop, { icon: 'loop', name: 'Repeat this section', title: 'Repeat this section', pressed: false });
+  const over = sure('Start over', 'Tap again to start over', async () => { busy = true; ex('transport.stop'); endTake(); endGuide(); try { await install(null); slot = 0; sel = M.song.sections[0].scene; t = tracks[0]; s = page = chord = 0; rests.clear(); focus(); } finally { busy = false; } persist(); say(msg('loop-studio-a-new-song', { name: title })); }, { icon: 'init', title: msg('loop-studio-throw-this-draft-away-and-begin') });
+  const keep = host.keep ? k.button(msg('loop-studio-keep-as-my-song'), () => { persist(); const song = JSON.parse(JSON.stringify(M.song)); for (const p of parts) song.tracks[p.track].name = p.label; host.keep(song, title); }, { icon: 'save', title: msg('loop-studio-replace-the-open-song-with-this') }) : null;
+  const loss = !drafted ? null : k.button(msg('loop-studio-wear-it-out-in-loss'), () => { persist(); visit('loss', what.id); }, { icon: 'studioLoss', title: msg('loop-studio-record-these-parts-into-loops-and') });
+  const around = k.button('', loop, { icon: 'loop', name: 'Repeat this section', title: msg('loop-studio-repeat-this-section'), pressed: false });
   const foot = footer(d, { play, playing: () => A.playing(), more: [around] });
   const songRow = h('div.lp-row.lp-song', null, keep, loss, gs.length ? guideBtn : null, drafted ? over : null);
   const body = h('div.lp-cols', null, h('div.lp-stack', null, ...(parts.length > 1 ? [partBox] : []), guideCard, lengthRow, bassCard, drumCard, copyMore), h('div.lp-stack.lp-side', null, ...[filterCard, envMore, mangleMore, fxMore, chordMore].filter(Boolean)), h('div.lp-stack.lp-pair', null, mixCard, timeCard));
   n.el.replaceChildren(sectionBox, body, songRow, n.say, foot.el);
   focus();
-  if (!M.libraryLoaded) say('The samples are still loading');
+  if (!M.libraryLoaded) say(msg('loop-studio-the-samples-are-still-loading'));
   let lastStep = '';
   n.paint = () => {
     if (!M.song.sections.some((/** @type {any} */ x) => x.scene === sel)) focus(); // (the host loaded another song)
@@ -610,7 +611,7 @@ async function buildLoop(n, what, host, w) {
     paintSections(); live(partBox, d.rev, paintParts); paintLength(); if (t) { paintBass(); paintFilter(); } else paintDrums(); paintGuide();
     live(n.el, beat, () => { d.sync(); paintMangles(); paintEffects(); paintCopies(); }); paintChords(); foot.paint();
     live(around, String(looping()), () => { around.set('', 'loop', looping()); }); lastStep = (A.playing() ? 'p' : 's');
-    if (!keeps && !n.told) { n.told = true; say('This device has no room for a draft. Keep as my song saves it'); }
+    if (!keeps && !n.told) { n.told = true; say(msg('loop-studio-this-device-has-no-room-for')); }
   };
   n.at = () => ({ t, s, pad, page, section: index(), record });
 }
@@ -635,28 +636,28 @@ async function buildLoss(n, what, host, w) {
   let timer = 0;
   async function keepNow() {
     clearTimeout(timer); timer = 0; if (busy || !from || recording() || now !== n) return;
-    try { const { song, media } = await L.songWithMedia(JSON.stringify(M.song)); if (now === n) await shelf(s => s.put({ song, media, from }, 'loss')); } catch (e) { say('The recording could not be kept on this device'); }
+    try { const { song, media } = await L.songWithMedia(JSON.stringify(M.song)); if (now === n) await shelf(s => s.put({ song, media, from }, 'loss')); } catch (e) { say(msg('loop-studio-the-recording-could-not-be-kept')); }
   }
   const soon = () => { clearTimeout(timer); timer = root.setTimeout(keepNow, 1200); };
   n.persist = () => { if (timer) keepNow(); };
   const install = async (/** @type {any} */ song, /** @type {string} */ label) => { ex('transport.stop'); A.setSong(song, 'LOSS'); Doc.clearHistory(); waves.length = 0; from = label; dk = 0; sources = false; d.rev++; };
   async function openDraft(/** @type {string} */ id) {
-    const x = drafts().find(y => y.id === id); if (!x) return say('There is no ' + cap(id) + ' song on this device yet');
+    const x = drafts().find(y => y.id === id); if (!x) return say(msg('loop-studio-no-song-yet', { name: cap(id) }));
     busy = true;
     try {
       const spec = await A.readStudio(await L.fetchText('spl/studios/' + id + '.spl'), () => [12, 24]), song = w.S88Schema.migrate(x.song); for (const p of spec.parts) song.tracks[p.track].name = p.label;
       if (loops().some(l => l.state !== 'EMPTY')) for (const i of decks) if (C.can('loop.clear', { k: i })) ex('loop.clear', { k: i });
-      await install(song, x.name); ex('loss.send', { k: 0, t: spec.parts[0].track, value: 100 }); Doc.clearHistory(); say('A copy of your ' + x.name + ' song. The original stays as it is');
+      await install(song, x.name); ex('loss.send', { k: 0, t: spec.parts[0].track, value: 100 }); Doc.clearHistory(); say(msg('loop-studio-a-copy-of-your-song', { name: x.name }));
     } finally { busy = false; } soon();
   }
   async function openKept(/** @type {any} */ kept) { const map = await M.audioIn(kept.media || []); L.remapMedia(kept.song, map); await install(kept.song, kept.from || 'your song'); }
 
   // ---- the loops
   const stateWord = (/** @type {any} */ l) => l.pend === 'PLAY' ? 'Starting' : { EMPTY: 'Empty', ARMED: 'Waiting', REC: 'Recording', PLAY: 'Playing', DUB: 'Adding', STOP: 'Stopped' }[/** @type {'REC'} */ (l.state)] || l.state;
-  const deckRow = h('div.lp-decks', { role: 'group', 'aria-label': 'Loops' }, ...decks.map(i => h('button.lp-deck', { type: 'button', onclick: () => { dk = i; d.rev++; } }, h('b', null, 'Loop ' + (i + 1)), h('small', null), h('i', { 'aria-hidden': 'true' }))));
-  const wave = h('canvas.lp-wave', { role: 'img', 'aria-label': 'The recording' }), hint = h('p.lp-ask', { 'aria-live': 'polite' });
-  const act = k.button('Capture', () => main(), { icon: 'rec', main: true }), both = k.button('Capture together', () => capture(true), { icon: 'rec' });
-  const solo = k.button('Loop alone', () => { M.start(); if (!set().solo && set().monitor) ex('loss.listen', { k: dk, key: 'monitor' }); ex('loss.listen', { k: dk, key: 'solo' }); }, { icon: 'mixSolo', pressed: false, title: 'Hear this recording without the song' });
+  const deckRow = h('div.lp-decks', { role: 'group', 'aria-label': msg('loop-studio-loops') }, ...decks.map(i => h('button.lp-deck', { type: 'button', onclick: () => { dk = i; d.rev++; } }, h('b', null, msg('loop-studio-loop-number', { index: i + 1 })), h('small', null), h('i', { 'aria-hidden': 'true' }))));
+  const wave = h('canvas.lp-wave', { role: 'img', 'aria-label': msg('loop-studio-the-recording') }), hint = h('p.lp-ask', { 'aria-live': 'polite' });
+  const act = k.button(msg('loop-studio-capture'), () => main(), { icon: 'rec', main: true }), both = k.button(msg('loop-studio-capture-together'), () => capture(true), { icon: 'rec' });
+  const solo = k.button(msg('loop-studio-loop-alone'), () => { M.start(); if (!set().solo && set().monitor) ex('loss.listen', { k: dk, key: 'monitor' }); ex('loss.listen', { k: dk, key: 'solo' }); }, { icon: 'mixSolo', pressed: false, title: msg('loop-studio-hear-this-recording-without-the-song') });
   const erase = sure('Erase', 'Tap again to erase', () => { if (set().solo) ex('loss.listen', { k: dk, key: 'solo' }); ex('loop.clear', { k: dk }); soon(); }, { icon: 'trash' });
   function capture(/** @type {boolean} */ together) { M.start(); if (host.quiet) host.quiet(); if (!A.playing()) { M.transport.mode = 'SONG'; M.flush(); M.call('locate', 0); } if (together) ex('loss.capture'); else ex('loop.rec', { k: dk }); }
   function main() { const l = one(); if (l.state === 'EMPTY') { if (C.can('loop.rec', { k: dk })) capture(false); return; } M.start(); if (l.state === 'STOP') return ex('loop.play', { k: dk }); if (set().solo) ex('loss.listen', { k: dk, key: 'solo' }); ex('loop.stop', { k: dk }); }
@@ -667,20 +668,20 @@ async function buildLoss(n, what, host, w) {
   };
   const feeds = h('div.lp-wide'), length = select('How long', v => ex('loss.length', { k: dk, value: +v, tracks: 1 })), grid = k.seg('Recording starts on', [[0, 'The bar'], [4, 'The beat']], 0, (/** @type {number} */ v) => { if ((set().grid === 4) !== (v === 4)) ex('loss.grid', { k: dk, tracks: 1 }); });
   const slider = (/** @type {string} */ name, /** @type {string} */ id, /** @type {() => any} */ args, o = {}) => d.slider(name, () => { const a = args(); return a ? C.bind(id, a) : null; }, o), pct = (/** @type {any} */ b) => Object.assign(b, { fmt: (/** @type {number} */ v) => v + '%' });
-  const loopCard = h('section.lp-card', { 'aria-label': 'The loop' }, wave, hint, h('div.lp-row', null, act, both, solo, h('span.lab-gap'), erase),
+  const loopCard = h('section.lp-card', { 'aria-label': msg('loop-studio-the-loop') }, wave, hint, h('div.lp-row', null, act, both, solo, h('span.lab-gap'), erase),
     d.slider('Loop volume', () => set().on ? pct(C.bind('loop.level', { k: dk })) : null), d.slider('Song volume', () => M.song.loss?.some((/** @type {any} */ x) => x?.on) ? pct(C.bind('loss.dry', {})) : null));
-  const feedCard = h('section.lp-card', { 'aria-label': 'What to record' }, h('h3.lab-h', null, 'What to record'), feeds, h('div.lp-row', null, field('How long', length), k.group('Starts on', grid)));
+  const feedCard = h('section.lp-card', { 'aria-label': msg('loop-studio-what-to-record') }, h('h3.lab-h', null, msg('loop-studio-what-to-record')), feeds, h('div.lp-row', null, field('How long', length), k.group(msg('loop-studio-starts-on'), grid)));
   // ---- the machine it is copied through
   const options = (/** @type {any[]} */ items) => items.map(item => {
     const bind = () => A.lossOption(dk, item, true), names = item.options.map(sentence);
     if (item.widget === 'bar') return d.slider(item.label, () => ({ ...bind(), fmt: (/** @type {number} */ i) => names[i] ?? 'Custom' }));
     return d.choice(item.label, bind, names, { few: 5 });
   });
-  const machine = h('div.lp-wide'), about = h('p.lab-say', null), age = k.button('Age the tape', () => { M.start(); ex('loss.age', { k: dk }); }, { icon: 'studioTape', title: C.tipOf('loss.age', { k: 0 }) }), freeze = k.button('Freeze this pass', () => ex('loss.set', { k: dk, key: 'copy', value: 0 }), { icon: 'stop' });
-  const compare = k.button('Hear the original', () => ex('loss.set', { k: dk, key: 'listen', value: set().listen === 1 ? 0 : 1 }), { pressed: false }), drop = sure('Discard the copies', 'Tap again to discard', () => { ex('loss.reset', { k: dk }); soon(); }, { icon: 'undo' });
-  const insAdd = select('Add an effect to each copy', v => { if (v) ex('insert.add', { loss: dk, type: v }); }), insBox = h('div.lp-wide'), insMore = k.more('Effects in the loop', [h('p.lab-say', null, 'Each copy runs through these, so their sound builds up pass by pass.'), insAdd, insBox]);
-  const machineCard = h('section.lp-card', { 'aria-label': 'The machine' }, h('h3.lab-h', null, 'The machine'), ...options(A.lossPanels.machines), about, h('div.lp-row', null, age, freeze, compare, h('span.lab-gap'), drop), machine);
-  const motion = k.more('Slow movement', [h('div.lp-wide', null, ...options(A.lossPanels.motion)), k.button('Restart it', () => ex('loss.phase', { k: dk }), { icon: 'undo' })]);
+  const machine = h('div.lp-wide'), about = h('p.lab-say', null), age = k.button(msg('loop-studio-age-the-tape'), () => { M.start(); ex('loss.age', { k: dk }); }, { icon: 'studioTape', title: C.tipOf('loss.age', { k: 0 }) }), freeze = k.button(msg('loop-studio-freeze-this-pass'), () => ex('loss.set', { k: dk, key: 'copy', value: 0 }), { icon: 'stop' });
+  const compare = k.button(msg('loop-studio-hear-the-original'), () => ex('loss.set', { k: dk, key: 'listen', value: set().listen === 1 ? 0 : 1 }), { pressed: false }), drop = sure('Discard the copies', 'Tap again to discard', () => { ex('loss.reset', { k: dk }); soon(); }, { icon: 'undo' });
+  const insAdd = select('Add an effect to each copy', v => { if (v) ex('insert.add', { loss: dk, type: v }); }), insBox = h('div.lp-wide'), insMore = k.more('Effects in the loop', [h('p.lab-say', null, msg('loop-studio-each-copy-runs-through-these-so')), insAdd, insBox]);
+  const machineCard = h('section.lp-card', { 'aria-label': msg('loop-studio-the-machine') }, h('h3.lab-h', null, msg('loop-studio-the-machine')), ...options(A.lossPanels.machines), about, h('div.lp-row', null, age, freeze, compare, h('span.lab-gap'), drop), machine);
+  const motion = k.more('Slow movement', [h('div.lp-wide', null, ...options(A.lossPanels.motion)), k.button(msg('loop-studio-restart-it'), () => ex('loss.phase', { k: dk }), { icon: 'undo' })]);
   // ---- where the song came from
   const srcRow = h('div.lab-bar'), srcSay = h('p.lab-say', null), srcMore = k.more('Song', [srcSay, srcRow]);
 
@@ -717,9 +718,9 @@ async function buildLoss(n, what, host, w) {
     live(feeds, parts.map((/** @type {any[]} */ [x, i]) => i + x.name).join(), () => { d.forget(feeds); feeds.replaceChildren(...parts.map((/** @type {any[]} */ [x, i]) => d.slider(x.name, () => pct(C.bind('loss.send', { k: dk, t: i }))))); });
     const list = A.insList(M.song, { loss: dk });
     live(insMore, [d.rev, dk].join(), () => insAdd.set([['', list.length < 3 ? 'Add an effect' : 'Three effects is the most'], ...(list.length < 3 ? D.INSERTS.slice(1, 9).map((/** @type {string} */ x) => [x, sentence(x)]) : [])], ''));
-    live(insBox, dk + list.map((/** @type {any} */ x) => x.type).join(), () => { d.forget(insBox); insBox.replaceChildren(...list.map((/** @type {any} */ x, /** @type {number} */ i) => k.group(sentence(x.type), h('div.lp-wide', null, ...D.insertParams(x, M.song).slice(0, 4).map((/** @type {any} */ q, /** @type {number} */ j) => d.slider(sentence(q.label), () => A.insList(M.song, { loss: dk })[i] ? C.bind('insert.param', { loss: dk, slot: i, k: j }, { min: q.min ?? 0, max: q.max ?? 100, def: q.def }) : null))), k.button('Take off', () => ex('insert.remove', { loss: dk, slot: i }), { icon: 'trash', name: 'Take off ' + sentence(x.type) })))); });
+    live(insBox, dk + list.map((/** @type {any} */ x) => x.type).join(), () => { d.forget(insBox); insBox.replaceChildren(...list.map((/** @type {any} */ x, /** @type {number} */ i) => k.group(sentence(x.type), h('div.lp-wide', null, ...D.insertParams(x, M.song).slice(0, 4).map((/** @type {any} */ q, /** @type {number} */ j) => d.slider(sentence(q.label), () => A.insList(M.song, { loss: dk })[i] ? C.bind('insert.param', { loss: dk, slot: i, k: j }, { min: q.min ?? 0, max: q.max ?? 100, def: q.def }) : null))), k.button(msg('loop-studio-take-off'), () => ex('insert.remove', { loss: dk, slot: i }), { icon: 'trash', name: 'Take off ' + sentence(x.type) })))); });
     live(srcMore, [from, sources, running(), d.rev].join(), () => {
-      const all = drafts(); srcSay.textContent = from ? 'This is a copy of your ' + from + ' song.' : all.length ? 'Loss records loops from a song. Choose one to begin.' : 'Make something in Acid or Pulse first. Loss records it into loops.';
+      const all = drafts(); srcSay.textContent = from ? msg('loop-studio-this-is-a-copy', { name: from }) : all.length ? msg('loop-studio-loss-records-loops-from-a-song') : msg('loop-studio-make-something-in-acid-or-pulse');
       pool(srcRow, 2, j => { const id = ['acid', 'pulse'][j], b = sure('', 'Tap again to replace', () => { if (drafts().some(x => x.id === id)) openDraft(id); else visit(id); }, { rest: () => d.rev++, when: () => loops().some(l => l.state !== 'EMPTY') && drafts().some(x => x.id === id) }); return b; }, (b, j) => { const id = ['acid', 'pulse'][j], there = all.some(x => x.id === id); b.set(there ? 'Start from ' + cap(id) : 'Open ' + cap(id), 'studio' + cap(id)); });
       if (!from) srcMore.open = true;
     });
@@ -729,17 +730,17 @@ async function buildLoss(n, what, host, w) {
   d.back = (/** @type {boolean} */ redo) => { if (redo) A.redo(); else A.undo(); d.rev++; }; n.back = d.back;
   const play = () => { M.start(); if (host.quiet) host.quiet(); if (running()) { ex('loss.stopAll'); ex('transport.stop'); } else if (from) ex('section.launch', { k: 0 }); }; n.play = play;
   const foot = footer(d, { play, playing: running });
-  const back = k.button('Back to ' + cap(what.from || 'acid'), async () => { await keepNow(); visit(what.from); }, { icon: 'left' });
-  const keep = host.keep ? k.button('Keep as my song', async () => {
-    if (recording()) return say('Wait for the recording to finish');
-    try { say('Bringing the recordings over'); const { song, media } = await L.songWithMedia(JSON.stringify(M.song)), map = await root.S88.audioIn(media); L.remapMedia(song, map); host.keep(song, 'Loss'); } catch (e) { say('The recordings could not be brought over. Stop the loops and try again'); }
-  }, { icon: 'save', title: 'Replace the open song with this one, recordings and all. Undo brings yours back' }) : null;
+  const back = k.button(msg('loop-studio-back-to', { name: cap(what.from || 'acid') }), async () => { await keepNow(); visit(what.from); }, { icon: 'left' });
+  const keep = host.keep ? k.button(msg('loop-studio-keep-as-my-song'), async () => {
+    if (recording()) return say(msg('loop-studio-wait-for-the-recording-to-finish'));
+    try { say(msg('loop-studio-bringing-the-recordings-over')); const { song, media } = await L.songWithMedia(JSON.stringify(M.song)), map = await root.S88.audioIn(media); L.remapMedia(song, map); host.keep(song, 'Loss'); } catch (e) { say(msg('loop-studio-the-recordings-could-not-be-brought')); }
+  }, { icon: 'save', title: msg('loop-studio-replace-the-open-song-with-this-2') }) : null;
   n.el.replaceChildren(deckRow, h('div.lp-cols', null, h('div.lp-stack', null, loopCard, feedCard), h('div.lp-stack', null, machineCard, insMore, motion)), srcMore, h('div.lp-row.lp-song', null, keep, what.from ? back : null), n.say, foot.el);
   Doc.listeners.push((/** @type {string} */ why) => { if (why === 'engine' || busy) return; d.rev++; soon(); });
   /** @type {any} */ const kept = await shelf(s => s.get('loss')).catch(() => null);
   if (now !== n) return;
   const worth = kept?.song && kept.media?.length;
-  if (kept?.song && (worth || !what.from)) { try { await openKept(kept); if (what.from) { srcMore.open = true; say('Your last loops are here. Start from ' + cap(what.from) + ' to record new ones'); } } catch (e) { from = ''; } }
+  if (kept?.song && (worth || !what.from)) { try { await openKept(kept); if (what.from) { srcMore.open = true; say(msg('loop-studio-your-last-loops', { name: cap(what.from) })); } } catch (e) { from = ''; } }
   if (!from && what.from) await openDraft(what.from);
   if (!from && drafts().length === 1) await openDraft(drafts()[0].id);
   n.paint = paint; n.at = () => ({ dk, from, state: one().state, generation: one().generation });
@@ -758,7 +759,7 @@ function mount(stage, what, host = {}) {
   if (what.id === 'loss') { try { sent = root.sessionStorage.getItem('stellate.loss.from') || sent; root.sessionStorage.removeItem('stellate.loss.from'); } catch (e) { /* (as it was) */ } what = { ...what, from: sent }; } else sent = '';
   if (now && now.id === what.id && stage.contains(now.el)) return now.opened;
   close();
-  const say = h('p.lab-say.lp-say', { role: 'status' }, 'Getting the instruments ready'), el = h('section.lp.lab', { 'aria-label': what.title || what.id }, say);
+  const say = h('p.lab-say.lp-say', { role: 'status' }, msg('loop-studio-getting-the-instruments-ready')), el = h('section.lp.lab', { 'aria-label': what.title || what.id }, say);
   stage.replaceChildren(el);
   /** @type {any} */ const n = now = { id: what.id, stage, el, say, kernel: root.S88Kernel.open({ sound: true }), raf: 0, w: null, opened: null };
   // (Space and undo are this song's while it is open, not the one underneath)
@@ -776,7 +777,7 @@ function mount(stage, what, host = {}) {
     if (/^Getting/.test(say.textContent)) say.textContent = '';
     const frame = () => { if (now !== n) return; n.raf = requestAnimationFrame(frame); if (!n.el.isConnected) return close(); w.S88Host.nextFrame(); w.S88App.beat(w.S88Host.now()); n.paint(); };
     frame();
-  }).catch((/** @type {Error} */ e) => { if (now === n) { say.textContent = 'It did not open: ' + String(e && e.message || e); say.classList.add('is-bad'); console.error(e); } });
+  }).catch((/** @type {Error} */ e) => { if (now === n) { say.textContent = msg('loop-studio-did-not-open', { error: String(e && e.message || e) }); say.classList.add('is-bad'); console.error(e); } });
   return n.opened;
 }
 

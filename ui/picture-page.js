@@ -3,6 +3,7 @@
 // those are given one, and you choose which. Defines window.S88PicturePage: mount(element, {id, title}), close().
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const h = (/** @type {string} */ what, /** @type {any} */ attrs, /** @type {any[]} */ ...kids) => root.S88Kit.h(what, attrs, ...kids);
 const UNDER = [['CUBE', 'Cube'], ['WORDS', 'Words'], ['BARS', 'Bars'], ['GLOBE', 'Globe'], ['TUNNEL', 'Tunnel'], ['PLASMA', 'Plasma']];
 const STEPS = 64, BPM = 120; // (four bars round)
@@ -32,10 +33,10 @@ const dress = (made, under) => {
 function mount(stage, what) {
   if (now && now.id === what.id && stage.contains(now.el)) return;
   close();
-  const k = root.S88LabKit, cv = h('canvas.pic-screen', { width: 320, height: 200, role: 'img', 'aria-label': 'The picture ' + (what.title || what.id) + ' makes' }), say = h('p.lr-say', { role: 'status' }, 'Drawing it');
-  const at = h('input.pic-at', { type: 'range', min: 0, max: STEPS - 1, step: 1, value: 0, 'aria-label': 'Where in the picture', oninput: () => { n.step = +at.value; n.going = false; bar(); } });
-  const play = k.button('Pause', () => { n.going = !n.going; bar(); }, { icon: 'stop', main: true });
-  const pick = k.seg('Shown on', UNDER, 'CUBE', (/** @type {string} */ v) => { if (n.made) Object.assign(n, dress(n.made, v)); }), under = k.group('Shown on', pick); under.hidden = true;
+  const k = root.S88LabKit, cv = h('canvas.pic-screen', { width: 320, height: 200, role: 'img', 'aria-label': msg('picture-page-made-by',{name:what.title || what.id}) }), say = h('p.lr-say', { role: 'status' }, msg('picture-page-drawing-it'));
+  const at = h('input.pic-at', { type: 'range', min: 0, max: STEPS - 1, step: 1, value: 0, 'aria-label': msg('picture-page-where-in-the-picture'), oninput: () => { n.step = +at.value; n.going = false; bar(); } });
+  const play = k.button(msg('picture-page-pause'), () => { n.going = !n.going; bar(); }, { icon: 'stop', main: true });
+  const pick = k.seg('Shown on', UNDER, 'CUBE', (/** @type {string} */ v) => { if (n.made) Object.assign(n, dress(n.made, v)); }), under = k.group(msg('picture-page-shown-on'), pick); under.hidden = true;
   const el = h('section.pic', { 'aria-label': what.title || what.id }, cv, h('div.pic-bar', null, play, at, under), say);
   const n = now = { id: what.id, el, raf: 0, step: 0, going: !root.S88Kit.reduced(), song: /** @type {any} */ (null), made: /** @type {any} */ (null), on: false };
   const bar = () => play.set(n.going ? 'Pause' : 'Play', n.going ? 'stop' : 'play');

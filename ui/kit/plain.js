@@ -3,6 +3,7 @@
 // one whole gesture, so the page can make it one step of undo. Defines window.S88Plain. Its look is plain.css.
 (function (root) {
 'use strict';
+const msg = root.S88L10n ? root.S88L10n.t : id => id[8].toUpperCase() + id.slice(9); // (a page with no catalog of words has the English ones, which are in the ids)
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 let drags = 0;
 
@@ -94,7 +95,7 @@ const closeMenu = () => { if (shut) shut(); };
 /** a menu under an element. items: {label, note, go, on, bad} | {head} | '-' | an element */
 function menu(at, items, o = {}) {
   closeMenu();
-  const box = h('div', { class: 'pl-pop', role: 'menu', 'aria-label': o.label || 'Menu' }, items.filter(Boolean).map(i => i === '-' ? h('hr') : i instanceof Node ? i : i.head ? h('h4', null, i.head)
+  const box = h('div', { class: 'pl-pop', role: 'menu', 'aria-label': o.label || msg('control-menu') }, items.filter(Boolean).map(i => i === '-' ? h('hr') : i instanceof Node ? i : i.head ? h('h4', null, i.head)
     : h('button', { type: 'button', role: i.on == null ? 'menuitem' : 'menuitemradio', 'aria-checked': i.on == null ? null : String(!!i.on), class: i.bad ? 'bad' : '', disabled: i.off, onclick: () => { closeMenu(); i.go(); } }, h('span', null, i.label), i.note != null && h('small', null, i.note))));
   (document.querySelector('.pl') || document.body).append(box);
   const r = at.getBoundingClientRect(), b = box.getBoundingClientRect();

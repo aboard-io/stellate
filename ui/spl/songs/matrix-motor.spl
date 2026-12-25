@@ -26,7 +26,8 @@ pattern.new
 pattern("DRIVING", 16, kit(0, {K: "x...x...x...x...", S: "....x.......x...", H: "x.x.x.xxx.x.x.xx"}))
 
 # ---- the line: rows A and B of the 1027, its clock on both envelopes
-let r = cabinet(1, 1, "MATRIX LINE", 64, [14, 0, 6])
+let r = cabinet(1, 1, "MATRIX LINE", 84, [14, 0, 6])
+patch.value key="gain" value=4.4
 let c = maincabinet(r)
 sequencewing(r, c)
 plainvoice(c, [c.osc1.saw, c.osc2.pulse])
@@ -54,8 +55,8 @@ end
 pattern("LINE", 64, held)
 
 # ---- the chords, a source at a time
-r = cabinet(2, 0, "MATRIX STEPPER", 36, [22, 0, 20])
-patch.value key="gain" value=-0.9
+r = cabinet(2, 0, "MATRIX STEPPER", 48, [22, 0, 20])
+patch.value key="gain" value=5.7
 c = maincabinet(r)
 sequencewing(r, c)
 for l in [1, 2, 3, 9]
@@ -84,8 +85,8 @@ end
 pattern("CUT", 64, cut)
 
 # ---- the tune
-r = cabinet(3, 1, "MATRIX BRASS", 40, [26, 0, 26])
-patch.value key="gain" value=-2.9
+r = cabinet(3, 1, "MATRIX BRASS", 75, [26, 0, 26])
+patch.value key="gain" value=6.6
 c = maincabinet(r)
 plainvoice(c, [c.osc1.saw, c.osc2.saw])
 turn("1004 OSC 2", "fine", "v", 0.006)

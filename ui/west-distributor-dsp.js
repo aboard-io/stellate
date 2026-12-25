@@ -5,6 +5,7 @@
 // Pure state, routing, compass, wavefolder & SPL functions are Node-testable.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 
 const CHANNELS = [
   { id: 0, code: '1', name: '259 COMPLEX', short: '259', color: '#1D6BFF', rgb: [29, 107, 255], inputs: ['SINE', 'FOLD', 'FM MOD'], baseOct: 0 },
@@ -14,11 +15,11 @@ const CHANNELS = [
 ];
 
 const OUTPUTS = [
-  { id: 0, code: 'A', label: 'left front',        pan: -0.88, rear: false, wet: 0.14 },
-  { id: 1, code: 'B', label: 'right front',       pan:  0.88, rear: false, wet: 0.14 },
-  { id: 2, code: 'C', label: 'right rear',        pan:  0.62, rear: true,  wet: 0.62 },
-  { id: 3, code: 'D', label: 'left rear',         pan: -0.62, rear: true,  wet: 0.62 },
-  { id: 4, code: 'E', label: 'center (if used)',  pan:  0.00, rear: false, wet: 0.28 },
+  { id: 0, code: 'A', get label() { return msg('west-speaker-left-front'); },        pan: -0.88, rear: false, wet: 0.14 },
+  { id: 1, code: 'B', get label() { return msg('west-speaker-right-front'); },       pan:  0.88, rear: false, wet: 0.14 },
+  { id: 2, code: 'C', get label() { return msg('west-speaker-right-rear'); },        pan:  0.62, rear: true,  wet: 0.62 },
+  { id: 3, code: 'D', get label() { return msg('west-speaker-left-rear'); },         pan: -0.62, rear: true,  wet: 0.62 },
+  { id: 4, code: 'E', get label() { return msg('west-speaker-center'); },  pan:  0.00, rear: false, wet: 0.28 },
 ];
 
 // Quincunx knob positions inside each circular compass dial:

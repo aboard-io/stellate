@@ -62,6 +62,7 @@ for (const plug of list) {
       else { await clear(); await p.locator('#head .play').click(); await p.waitForTimeout(100); assert.deepEqual((await told('hold'))[0], ['hold', 1], 'Play holds the drone'); }
       // (the computer's own keys play too)
       if (plug.kind !== 'drums') { await clear(); await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.keyboard.press('a'); await p.waitForTimeout(100); const n = await told('note', 'wdNote'); assert(n.length, 'a typed key tells it nothing'); } }
+    assert.deepEqual(await p.evaluate(() => [...window.S88L10n.missing.keys()]), [], 'words it has not got');
     assert.deepEqual(errors, []); assert.deepEqual(await p.evaluate(() => window.S88Errors || []), []); console.log('ok   ' + plug.name);
   } catch (e) { failed.push(plug.name); console.log(`FAIL ${plug.name}: ${e.message.split('\n').slice(0, 6).join(' | ')} ${errors.slice(0, 2).join(' | ')}`); }
   await p.close();

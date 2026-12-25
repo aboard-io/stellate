@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 globalThis.window = globalThis;
 await import('../ui/os/core/tape-path.js');
 await import('../ui/os/core/tape-ground.js');
+await import('../ui/music-labels.js');
 await import('../ui/goodnight.js');
 const { scene, pathReader, edit, colour, describe, delay } = window.S88Goodnight;
 const table = {

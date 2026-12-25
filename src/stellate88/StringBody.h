@@ -51,8 +51,8 @@ struct Body {
     static float notch(int family,int key) {
         if(family<1 || family>6)return 0.f;
         static constexpr int low[]={0,55,48,36,28,40,21};
-        if(family<=4)return std::clamp((key-low[family])/(family==4?5:7),0,3)*(2.f/3)-1;
-        return std::clamp(2.f*(key-low[family])/(family==5?25:87)-1,-1.f,1.f);
+        if(family<=4)return float(std::clamp((key-low[family])/(family==4?5:7),0,3))*(2.f/3)-1;
+        return std::clamp(2.f*(float(key-low[family]))/(family==5?25:87)-1,-1.f,1.f);
     }
     Frame& frame(int sample) {return frames[(at+sample-start)&(span-1)];}
     void couple(int sample, float force, float position, float weight = 1.f) {

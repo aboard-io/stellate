@@ -211,6 +211,7 @@ const REPL_SAMPLES = {
   'for': () => 'for n in [60, 64, 67] say n end',
   'def': () => 'def f(a) return a + 1 end',
   'kind': () => 'kind',
+  'test': () => pick(['test', 'test "a fifth" expect 60 + 7 is 67 end', 'test "wrong" expect 1 is 2 end', 'test nosuch'], curRng),
   'say': () => 'say 1 + 2',
 };
 

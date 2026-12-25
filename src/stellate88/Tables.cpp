@@ -148,7 +148,7 @@ void buildMips(const WaveSet& w, const std::vector<std::vector<float>>& frames) 
                 const double spreadK = std::clamp((h - 3) / 12.0, 0.0, 1.0) * SUNG_PHASE_SPREAD;
                 const double ph = -SPI * h + SPI * spreadK * u;
                 const double m = std::abs(spec[size_t(h)]);
-                spec[size_t(h)] = std::polar(m, ph);
+                spec[size_t(h)] = s88m::polar(m, ph);
                 spec[size_t(P - h)] = std::conj(spec[size_t(h)]);
             }
         }

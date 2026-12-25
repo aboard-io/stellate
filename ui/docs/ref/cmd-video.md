@@ -222,7 +222,7 @@ Table: Arguments of film.change
 | --- | --- | --- | --- | --- | --- |
 | `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
-| `set` | map | Yes |  |  | The change: `mode` such as `"CUT"` or `"CROSSFADE"`, `beats`, `soft`, `border`, `bcol`, `angle`, `rev` and `amount`. |
+| `set` | map | Yes |  |  | The change: `mode` such as `"CUT"` or `"CROSSFADE"`, `beats`, `soft`, `border`, `bcol`, `angle`, `rev`, `amount` and `set`, a glitch wipe's own settings, such as `{floor:8}`. |
 
 Changes: the film; for a film that follows the music, the entrance of the section.
 

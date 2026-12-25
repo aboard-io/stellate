@@ -147,7 +147,7 @@ float TapeNight::knockSample() {
     const double dur = 0.045;
     if (++knockAt >= knockLen || t >= dur) { knockAt = -1; return 0.f; }
     const double atk = t < 0.0015 ? t / 0.0015 : 1.0;
-    const double endFade = 1.0 - std::pow(t / dur, 4.0);
+    const double endFade = 1.0 - s88m::pow(t / dur, 4.0);
     const double m1 = 0.56 * s88m::exp(-t / 0.0115) * s88m::sin(PI2 * 330.0 * t);
     const double m2 = 0.34 * s88m::exp(-t / 0.0065) * s88m::sin(PI2 * 760.0 * t);
     const double m3 = 0.16 * s88m::exp(-t / 0.0022) * s88m::sin(PI2 * 2150.0 * t);

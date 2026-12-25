@@ -31,8 +31,9 @@ class PianoField {
     // down and coming up
     static constexpr double NOISE_HZ = 500, THUMP_HZ = 60, THUMP_Q = 1.5, DOWN_S = 0.15, UP_S = 0.12;
     // (THE MERGE, 9.14: all five x 0.43, -7.3 dB. THE STRING made a mf C4's first second 7 dB quieter, and the levels are
-    // SECOND GRAND's against that note)
-    static constexpr float LEVEL = 0.43f;
+    // SECOND GRAND's against that note. x 0.70 since GRAND 3 is the grand played: its mf C4 is the louder, and the noises had
+    // fallen to -35 and -46 dB)
+    static constexpr float LEVEL = 0.70f;
     static constexpr float DOWN_NOISE = 0.0009f * LEVEL, UP_NOISE = 0.002f * LEVEL, DOWN_RUMBLE = 0.022f * LEVEL, UP_RUMBLE = 0.006f * LEVEL, DOWN_STRINGS = 0.02f * LEVEL;
     // (THE PEDALS: the undamped top strings and the duplex segments driven at this share. THIRD GRAND's releases fall 40 dB in 0.25 s at D5
     // to E5, whose fourth partials sit on D7 to E7 and on their own duplex: at the bank's coupling these held them 0.2 s
@@ -97,13 +98,13 @@ public:
         D = std::clamp(int(sr / 16000 + 0.5), 1, MAXD);
         { // (THE MERGE, 9.14: the interpolator's taps. Output phase p, p / D of a bank sample after its newest, takes the
           // bank's samples j = 0.. back, j + p / D bank samples away, less the filter's centre. Kaiser, beta 5)
-            const double beta = 5, half = FIR_N / 2.0, PI = field::TAU / 2;
+            const double beta = 5, half = FIR_N / 2.0, PI_ = field::TAU / 2;
             auto i0 = [](double x) { double s = 1, t = 1; for (int k = 1; k < 30; ++k) { t *= (x / (2 * k)) * (x / (2 * k)); s += t; } return s; };
             for (int p = 0; p < D; ++p) {
                 double sum = 0;
                 for (int j = 0; j < FIR_N; ++j) {
                     const double t = j + double(p) / D - (half - 0.5), u = t / half; // (bank samples from the centre)
-                    const double sinc = std::fabs(t) < 1e-9 ? 1 : s88m::sin(PI * t) / (PI * t), w = std::fabs(u) < 1 ? i0(beta * std::sqrt(1 - u * u)) / i0(beta) : 0;
+                    const double sinc = std::fabs(t) < 1e-9 ? 1 : s88m::sin(PI_ * t) / (PI_ * t), w = std::fabs(u) < 1 ? i0(beta * std::sqrt(1 - u * u)) / i0(beta) : 0;
                     fir[p * FIR_N + j] = float(sinc * w);
                     sum += sinc * w;
                 }

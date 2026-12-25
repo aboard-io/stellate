@@ -4,6 +4,7 @@
 // Exports window.S88ModelD = { mount, stop, runtime }.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 
 const DSP = () => root.S88ModelDDsp;
 const SK = () => root.S88Sketch;
@@ -365,11 +366,11 @@ function buildSchematicSvg(s) {
 
   // Mixer 5 rows (compact radius + crisp vertical pitch)
   const mixDefs = [
-    { key: 'osc1', sw: 'osc1On', label: 'OSC 1', col: C.osc1, y: 158 },
-    { key: 'osc2', sw: 'osc2On', label: 'OSC 2', col: C.osc2, y: 214 },
-    { key: 'ext',  sw: 'extOn',  label: 'EXT IN', col: C.ext, y: 270 },
-    { key: 'osc3', sw: 'osc3On', label: 'OSC 3', col: C.osc3, y: 326 },
-    { key: 'noise', sw: 'noiseOn', label: 'NOISE', col: C.noise, y: 382 },
+    { key: 'osc1', sw: 'osc1On', label: msg('model-d-osc-1'), col: C.osc1, y: 158 },
+    { key: 'osc2', sw: 'osc2On', label: msg('model-d-osc-2'), col: C.osc2, y: 214 },
+    { key: 'ext',  sw: 'extOn',  label: msg('model-d-ext-in'), col: C.ext, y: 270 },
+    { key: 'osc3', sw: 'osc3On', label: msg('model-d-osc-3'), col: C.osc3, y: 326 },
+    { key: 'noise', sw: 'noiseOn', label: msg('model-d-noise'), col: C.noise, y: 382 },
   ];
   const mixEls = mixDefs.map((m, idx) =>
     `${knobSvg(`mix.${m.key}`, 580, m.y, 14.5, s.mix[m.key], m.label, m.col, 610 + idx * 10, { labelSize: 7.9, labelOffset: 11.5 })}
@@ -689,9 +690,9 @@ function updateControlButtons() {
   if (!runtime.box || !runtime.state) return;
   const s = runtime.state;
   const pwr = runtime.box.querySelector('[data-md-action="power"]');
-  if (pwr) { pwr.classList.toggle('is-active', s.power); pwr.textContent = s.power ? '● POWER ON' : '○ POWER'; }
+  if (pwr) { pwr.classList.toggle('is-active', s.power); pwr.textContent = s.power ? msg('instrument-power-on') : msg('instrument-power-off'); }
   const riff = runtime.box.querySelector('[data-md-action="riff"]');
-  if (riff) { riff.classList.toggle('is-active', s.riff); riff.textContent = s.riff ? 'RIFF ON' : 'RIFF'; }
+  if (riff) { riff.classList.toggle('is-active', s.riff); riff.textContent = s.riff ? msg('instrument-riff-on') : msg('instrument-riff'); }
   const hold = runtime.box.querySelector('[data-md-action="hold"]');
   if (hold) hold.classList.toggle('is-active', s.hold);
   runtime.box.querySelectorAll('[data-md-preset]').forEach((b) => {

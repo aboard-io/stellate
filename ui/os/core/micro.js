@@ -1714,8 +1714,8 @@
   const flush = (s, o, n) => { for (let q = o; q < o + n; ++q) if (Math.abs(s[q]) < 1e-30) s[q] = 0; };
   const lineWrite = (l, v) => { let x = f32(v); if (!(Math.abs(x) <= 1e30)) x = 0; l.buf[l.w] = x; if (++l.w === l.buf.length) l.w = 0; };
   const biquad = () => ({ b0: 1, b1: 0, b2: 0, a1: 0, a2: 0, z1: [0, 0], z2: [0, 0] });
-  const design = (q, kind, hz, Q, sr) => {
-    hz = Math.min(sr * 0.45, Math.max(10, hz));
+  const design = (q, kind, hz, Q, sr, floor) => {
+    hz = Math.min(sr * 0.45, Math.max(floor || (sr < 8000 ? sr * 10 / 48000 : 10), hz)); // (a voice design's rate is 256, a Hz there a harmonic: a floor of 10 would be its tenth)
     const w = 2 * Math.PI * hz / sr, al = Math.sin(w) / (2 * Q), c = Math.cos(w), a0 = 1 + al;
     if (kind === 0) { q.b0 = (1 - c) / 2 / a0; q.b1 = (1 - c) / a0; q.b2 = q.b0; }
     else if (kind === 1) { q.b0 = (1 + c) / 2 / a0; q.b1 = -(1 + c) / a0; q.b2 = q.b0; }
@@ -1731,6 +1731,7 @@
    */
   function machine(prog, srate, opt) {
     const scaleMask = opt && (opt.scale & 0xFFF) ? opt.scale & 0xFFF : 0xFFF, scaleKey = opt && opt.key ? ((opt.key % 12) + 12) % 12 : 0, salt = opt && opt.voice ? opt.voice >>> 0 : 0;
+    const floor = (opt && opt.floor) || 0; // (a filter's lowest Hz; 0: by the rate)
     let gate = opt && opt.gate != null ? +opt.gate : 1, vel = opt && opt.vel != null ? +opt.vel : 1; // (KNOTE: the voice's key; 1 and 1 until told)
     let side = opt && opt.side ? opt.side : null, tNote = opt && opt.note != null ? +opt.note : -1, running = !(opt && opt.running === false); // (49.4: BSIDE, KNOTE 2, BCLOCK)
     const ok = verify(prog).ok, code = ok ? (prog.code || []).map(c => [typeof c[0] === 'string' ? IDX[c[0]] : c[0], c[1] || 0, c[2] || 0, c[3] || 0, c[4] || 0, c[5] ? 1 : 0]) : [];
@@ -1806,7 +1807,7 @@
           case 'BCMP': for (let i=0;i<m;i++) d[i]=compareValues(a[i],b[i],im); break;
           case 'KSEL': if (kb>0.5) K[kd]=ka; break;
           case 'KIFNEG': if (K[kd] < 0) K[kd] = ka; break; case 'KLEN': K[kd] = L[ai] ? L[ai].buf.length : 0; break; case 'KLAST': if (m > 0) K[kd] = B[ai][m - 1]; break;
-          case 'QLP': design(Q[di], 0, ka, im, sr); break; case 'QHP': design(Q[di], 1, ka, im, sr); break; case 'QAP': design(Q[di], 2, ka, im, sr); break;
+          case 'QLP': design(Q[di], 0, ka, im, sr, floor); break; case 'QHP': design(Q[di], 1, ka, im, sr, floor); break; case 'QAP': design(Q[di], 2, ka, im, sr, floor); break;
           case 'BSET': for (let i = 0; i < m; ++i) d[i] = im; break;
           case 'BK': for (let i = 0; i < m; ++i) d[i] = ka; break;
           case 'BMOV': for (let i = 0; i < m; ++i) d[i] = a[i]; break;
@@ -1857,8 +1858,8 @@
             else for (let i = 0; i < m; ++i) { e += (a[i] - e) * (a[i] > e ? up : dn); d[i] = e; }
             K[bi] = Math.abs(e) < 1e-30 ? 0 : e; break;
           }
-          case 'QVAR': design(Q[di], im, ka, Math.max(.1,Math.min(128,kb)), sr); break;
-          case 'QBP': design(Q[di], 3, ka, im, sr); break;
+          case 'QVAR': design(Q[di], im, ka, Math.max(.1,Math.min(128,kb)), sr, floor); break;
+          case 'QBP': design(Q[di], 3, ka, im, sr, floor); break;
           case 'NATIVE': { const a1 = B[ai + 1], d1 = B[di + 1]; for (let i = 0; i < m; ++i) { const x = f32(a[i]), y = f32(a1[i]); d[i] = x; d1[i] = y; } break; }
           case 'BVCO': {
             const q = im | 0, wave = q & 3, fm = B[(q >> 4) & 15], sy = B[(q >> 8) & 15], pw = B[(q >> 12) & 15];
@@ -2552,16 +2553,17 @@
    * print are all read from the same runs, one after another, so the last voice's are kept (by its code, which is made new
    * by each compile and never written to) */
   let ranFor = /** @type {any} */ (null);
-  function voiceRuns(prog, shape, knobs) {
-    const nf = shape ? VOICE_FRAMES : 1, N = VOICE_PTS, k = knobs || [50, 50, 50], as = [nf, prog.mc, k[0], k[1], k[2], JSON.stringify(prog.lines), JSON.stringify(prog.init)].join('|');
+  const SETTLED = 8; // (cycles before the print of a design with a filter in it: one tuned low rings for a few)
+  function voiceRuns(prog, shape, knobs, rack) {
+    const nf = shape ? VOICE_FRAMES : 1, N = VOICE_PTS, k = knobs || [50, 50, 50], as = [nf, prog.mc, k[0], k[1], k[2], JSON.stringify(prog.lines), JSON.stringify(prog.init), !!rack].join('|');
     if (ranFor && ranFor.code === prog.code && ranFor.tables === prog.tables && ranFor.as === as) return ranFor.runs;
-    const ph = new Float32Array(2 * N), loop = looped(prog); for (let i = 0; i < 2 * N; ++i) ph[i] = (i % N) / N;
-    const runs = Array.from({ length: nf }, (_, f) => { const m = machine(prog, N); return (loop ? one(m) : m.run)(ph, ph, [nf > 1 ? f / (nf - 1) * 100 : 0, k[0], k[1], k[2]]); });
+    const loop = looped(prog), len = (!rack && prog.code.some(c => /^Q/.test(c[0])) ? SETTLED : 2) * N, ph = new Float32Array(len); for (let i = 0; i < len; ++i) ph[i] = (i % N) / N;
+    const runs = Array.from({ length: nf }, (_, f) => { const m = machine(prog, N, rack ? { floor: 10 } : undefined), r = (loop ? one(m) : m.run)(ph, ph, [nf > 1 ? f / (nf - 1) * 100 : 0, k[0], k[1], k[2]]); return { L: r.L.slice(-2 * N), R: r.R.slice(-2 * N) }; });
     ranFor = { code: prog.code, tables: prog.tables, as, runs }; return runs;
   }
   /** a voice design's frames: an array of Float32Array(256), each -1..1 */
-  function voiceFrames(prog, shape, knobs, raw, side) {
-    const N = VOICE_PTS, runs = voiceRuns(prog, shape, knobs), nf = runs.length, out = [];
+  function voiceFrames(prog, shape, knobs, raw, side, rack) {
+    const N = VOICE_PTS, runs = voiceRuns(prog, shape, knobs, rack), nf = runs.length, out = [];
     for (let f = 0; f < nf; ++f) {
       const r = runs[f], w = r[side === 'R' ? 'R' : 'L'].slice(N); if (prog.wide && !side) for (let i = 0; i < N; ++i) w[i] = (w[i] + r.R[N + i]) / 2; // (the print is one side: the middle)
       let mean = 0; for (let i = 0; i < N; ++i) mean += Number.isFinite(w[i]) ? w[i] : 0; mean /= N;
@@ -2576,7 +2578,8 @@
   /** @param {Float32Array[]} fs */
   const peakOf = fs => { let peak = 0; for (const w of fs) for (let i = 0; i < w.length; ++i) peak = Math.max(peak, Math.abs(w[i])); return peak; };
   /** (52, LIVE) the gain the print scales a design by (its loudest point full), for the engine to play it LIVE as loud */
-  const voiceGain = (prog, shape, knobs) => { const p = Math.max(...(prog.wide ? ['L', 'R'] : ['L']).map(s => peakOf(voiceFrames(prog, shape, knobs, true, s)))); return p > 1e-9 ? 1 / p : 1; };
+  // (RACK: a rack of modules is levelled by its first two cycles with no filter under the tenth harmonic, which every rack's LEVEL was set against)
+  const voiceGain = (prog, shape, knobs, rack) => { const p = Math.max(...(prog.wide ? ['L', 'R'] : ['L']).map(s => peakOf(voiceFrames(prog, shape, knobs, true, s, rack)))); return p > 1e-9 ? 1 / p : 1; };
   // ---- THE BLOCKS (roadmap 4): a sound to hear each block by. A test sound (four plucked saw notes, a click on each)
   // through a small patch round the block, rendered here by the interpreter (machine): no engine, no track touched.
   // [id, type, params] and [from, out, to, in]; the block is 'b'. NATIVE has none (its C++ is the engine's)

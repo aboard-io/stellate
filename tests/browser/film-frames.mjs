@@ -148,7 +148,18 @@ try {
     await VE.exactFrame(trailProj, { ...opts(1.9), making: true, reset: true }, canvas);
     const afterCancelOk = sum() === exp1[0];
 
+    // a film that is not to be had says so, in the language of the page
+    const says = [], F = window.S88Footage, of = F.film, write = CanvasRenderingContext2D.prototype.fillText;
+    F.film = () => ({ state: 'lost', secs: 1, at: () => null, has: () => true });
+    CanvasRenderingContext2D.prototype.fillText = function (t, ...at) { says.push(t); return write.call(this, t, ...at); };
+    try {
+      VE.renderFrame(VE.normalizeProject({ master, scenes: [{ name: '-', bars: 1, objects: [clip('gone', { name: 'Gull' })] }] }), opts(0.5), canvas, null);
+    } catch (e) { says.push(String(e)); }
+    F.film = of;
+    CanvasRenderingContext2D.prototype.fillText = write;
+
     return {
+      says,
       untried,
       bad,
       same,
@@ -163,6 +174,7 @@ try {
   });
   if (process.env.MS) console.log(r.ms);
   if (r.untried.length) console.log('No WebGL2 here, so these were not tried: ' + r.untried.join(', '));
+  assert.deepEqual(r.says, ['Missing film: Gull', 'Drop the file in again']);
   assert.deepEqual(r.bad, [], 'these are not the same twice');
   assert.deepEqual(r.same, [], 'no two are alike');
   assert.ok(r.workerSent > 0, 'library glitches must run via worker during playback');

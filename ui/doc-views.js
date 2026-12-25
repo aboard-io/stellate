@@ -3,6 +3,7 @@
 // controls libraries), each a picture to drag, with arrow keys. Every one is a plain element. Defines S88DocViews.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const COLORS = ['#E52521', '#F07C00', '#D4A000', '#00A859', '#0099CC', '#1D5BFF', '#7B2CBF', '#D91E85'];
 const PADS = ['KICK', 'SNARE', 'CLAP', 'HAT', 'OPEN', 'TOM', 'RIM', 'BELL'], NOTE = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), num = v => +v.toFixed(2);
@@ -36,7 +37,7 @@ function strip(song) {
   for (const t of u.tracks) {
     const row = el('div', 'doc-strip-row'), name = el('div', 'doc-strip-name'), at = t.notes.map(x => x[1]), lo = t.drums ? 0 : Math.min(...at) - 1, hi = t.drums ? 7 : Math.max(...at) + 1, rows = hi - lo + 1, lane = el('div', 'doc-lane');
     name.append(el('b', '', t.name)); if (t.sound && t.sound !== 'INIT' && t.sound !== t.name) name.append(el('span', '', t.sound)); name.style.borderLeftColor = t.color;
-    const g = svg('svg', { viewBox: `0 0 ${u.steps} ${rows}`, preserveAspectRatio: 'none', role: 'img', 'aria-label': t.name + ': ' + t.notes.length + ' notes' });
+    const g = svg('svg', { viewBox: `0 0 ${u.steps} ${rows}`, preserveAspectRatio: 'none', role: 'img', 'aria-label': msg('doc-views-notes-of',{name:t.name,count:t.notes.length}) });
     const every4 = u.steps <= 64 ? 4 : 16 * every; for (let x = 0; x < u.steps; x += every4) g.append(svg('line', { x1: x, x2: x, y1: 0, y2: rows, class: x % 16 ? 'thin' : '' }));
     for (const s of u.sections) if (s.at) g.append(svg('line', { x1: s.at, x2: s.at, y1: 0, y2: rows, class: 'cut' }));
     const wide = u.steps / 320; // (a hit is never thinner than can be seen)
@@ -51,13 +52,13 @@ function staffOf(pat, o, width) {
   const box = el('div', 'doc-staff'), A = root.S88Abc; let out = '';
   try { const abc = A.patternToAbc(Object.assign({}, pat, { name: o.title || ' ' }), { title: o.title || ' ', key: o.key || 0, minor: /MINOR|DORIAN|PHRYGIAN/i.test(o.scale || ''), scale: o.scale || 'MAJOR', bpm: o.bpm || 120, isDrums: !!o.drums, dynamics: false });
     const r = A.renderAbc2Svg(abc, { width: Math.max(320, width) }); out = r && r.svg || ''; if (!out) out = (A.engrave(pat, { width: Math.max(320, width), key: o.key || 0 }) || {}).svg || ''; } catch (e) { out = ''; }
-  if (out) box.innerHTML = out; else box.textContent = 'These notes cannot be written on a staff'; return box;
+  if (out) box.innerHTML = out; else box.textContent = msg('doc-views-these-notes-cannot-be-written-on'); return box;
 }
 /** a song on staves: the first section's patterns of its pitched tracks */
 function staff(song, width) {
   const box = el('div'), sc = (song.scenes || []).find(x => x.id === ((song.sections || [])[0] || {}).scene) || { pats: [] }; let n = 0;
   song.tracks.forEach((t, i) => { const p = t.patterns[(sc.pats || [])[i] == null ? 0 : sc.pats[i]]; if (!p || !p.notes.length || t.mode === 3 || n > 5) return; ++n; box.append(staffOf(p, { title: [t.name, t.patch && t.patch.name].filter(Boolean).join(': '), key: song.key, scale: song.scale, bpm: song.bpm }, width)); });
-  if (!n) box.append(el('p', 'doc-none', 'There are no pitched notes to write down.')); return box;
+  if (!n) box.append(el('p', 'doc-none', msg('doc-views-there-are-no-pitched-notes-to'))); return box;
 }
 const bare = notes => ({ name: '', len: Math.max(16, Math.ceil(Math.max(...notes.map(x => x.s + (x.l || 1))) / 16) * 16), notes: notes.map(x => ({ s: x.s, n: x.n, l: x.l || 1, v: x.v || 100 })) });
 function hits(notes) {
@@ -68,7 +69,7 @@ function hits(notes) {
 function stepRow(on, name) { const r = el('div', 'doc-step-row'); if (name) r.append(el('b', '', name)); const g = el('div', 'doc-step-cells'); g.style.gridTemplateColumns = 'repeat(' + on.length + ', minmax(0, 1fr))'; on.forEach((v, i) => { const c = el('i', v ? 'on' : i % 8 < 4 ? '' : 'alt'); if (v && v !== true) c.style.opacity = num(0.4 + 0.6 * v); g.append(c); }); r.append(g); return r; }
 function wave(v) {
   const lo = Math.min(0, ...v), hi = Math.max(...v, lo + 1e-9), W = 600, H = 90, y = q => num(H - 4 - (q - lo) / (hi - lo) * (H - 8)), box = el('div', 'doc-wave');
-  box.append(svg('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', role: 'img', 'aria-label': v.length + ' numbers from ' + num(Math.min(...v)) + ' to ' + num(Math.max(...v)) }, svg('line', { x1: 0, x2: W, y1: y(0), y2: y(0) }), svg('polyline', { points: v.map((q, i) => num(i / (v.length - 1) * W) + ',' + y(q)).join(' ') })));
+  box.append(svg('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', role: 'img', 'aria-label': msg('doc-views-numbers',{count:v.length,low:num(Math.min(...v)),high:num(Math.max(...v))}) }, svg('line', { x1: 0, x2: W, y1: y(0), y2: y(0) }), svg('polyline', { points: v.map((q, i) => num(i / (v.length - 1) * W) + ',' + y(q)).join(' ') })));
   return box;
 }
 
@@ -101,7 +102,7 @@ function graph(text) {
   used.forEach(n => depth(n.id)); const last = Math.max(1, ...used.filter(n => n.kind !== 'out').map(n => col.get(n.id))) + 1; used.forEach(n => { if (n.kind === 'out') col.set(n.id, last); });
   for (const n of used) if (n.kind === 'knob') col.set(n.id, Math.max(0, Math.min(...g.wires.filter(w => w[0] === n.id).map(w => col.get(w[1]))) - 1)); // (a knob stands by what it turns)
   const rows = {}, at = new Map(); for (const n of used.sort((a, b) => (a.kind === 'knob' ? 1 : 0) - (b.kind === 'knob' ? 1 : 0))) { const c = col.get(n.id), r = rows[c] = (rows[c] || 0) + 1; at.set(n.id, [6 + c * X, 6 + (r - 1) * Y]); }
-  const high = Math.max(1, ...Object.values(rows)) * Y + 4, s = svg('svg', { width: 12 + last * X + W, height: high, viewBox: `0 0 ${12 + last * X + W} ${high}`, role: 'img', 'aria-label': 'What feeds what in ' + g.name + ': ' + g.wires.map(w => w.join(' to ')).join(', ') });
+  const high = Math.max(1, ...Object.values(rows)) * Y + 4, s = svg('svg', { width: 12 + last * X + W, height: high, viewBox: `0 0 ${12 + last * X + W} ${high}`, role: 'img', 'aria-label': msg('doc-views-feeds',{name:g.name,wires:root.S88L10n.list(g.wires.map(([from, to]) => msg('doc-views-wire', { from, to })), { type: 'unit' })}) });
   for (const [a, b] of g.wires) { const p = at.get(a), q = at.get(b); if (!p || !q) continue; const x1 = p[0] + W, y1 = p[1] + H / 2, x2 = q[0], y2 = q[1] + H / 2, back = x2 <= x1 - W / 2;
     s.append(svg('path', { d: back ? `M${p[0] + W / 2} ${p[1] + H} C${p[0] + W / 2} ${p[1] + H + 24} ${q[0] + W / 2} ${q[1] + H + 24} ${q[0] + W / 2} ${q[1] + H}` : `M${x1} ${y1} C${x1 + 18} ${y1} ${x2 - 18} ${y2} ${x2} ${y2}`, class: back ? 'back' : g.nodes.find(n => n.id === a).kind === 'knob' ? 'turn' : '' })); }
   for (const n of used) { const [x, y] = at.get(n.id); const t = svg('text', { x: x + W / 2, y: y + 17 }); t.textContent = n.label.length > 13 ? n.label.slice(0, 12) + '…' : n.label; const tip = svg('title', {}); tip.textContent = n.label + ' (' + { in: 'the sound coming in', out: 'the sound going out', knob: 'a knob', delay: 'a delay line', memory: 'kept from one sample to the next', step: 'worked out each sample' }[n.kind] + ')'; s.append(svg('g', { class: 'n-' + n.kind }, tip, svg('rect', { x, y, width: W, height: H }), t)); }
@@ -121,7 +122,7 @@ function dial(c, first, set) {
   s.append(svg('path', { d: path(1) }), arc, svg('circle', { cx: 24, cy: 24, r: 12 }), hand); box.append(s, el('span', '', c.label), val);
   const paint = () => { const t = (v - c.low) / Math.max(1, c.high - c.low), a = pt(t, 12), b = pt(t, 4); arc.setAttribute('d', path(Math.max(0.001, t))); hand.setAttribute('x1', b[0]); hand.setAttribute('y1', b[1]); hand.setAttribute('x2', a[0]); hand.setAttribute('y2', a[1]); val.textContent = v; box.setAttribute('aria-valuenow', v); };
   const put = q => { q = Math.round(clamp(q, c.low, c.high)); if (q !== v) { v = q; paint(); set(v); } }; let y0 = 0, v0 = 0;
-  drag(box, (e, down) => { if (down) { y0 = e.clientY - e.clientX; v0 = v; } else put(v0 + (y0 - (e.clientY - e.clientX)) / 140 * (c.high - c.low)); }); arrows(box, (dx, dy, big) => put(v + (dx || dy) * (big ? 10 : 1))); box.ondblclick = () => put(first.value); box.title = 'Drag up or down. Double-click: ' + first.value; paint(); return box;
+  drag(box, (e, down) => { if (down) { y0 = e.clientY - e.clientX; v0 = v; } else put(v0 + (y0 - (e.clientY - e.clientX)) / 140 * (c.high - c.low)); }); arrows(box, (dx, dy, big) => put(v + (dx || dy) * (big ? 10 : 1))); box.ondblclick = () => put(first.value); box.title = msg('doc-views-drag-a-number',{number:String(first.value)}); paint(); return box;
 }
 function fader(c, first, set) {
   const box = el('div', 'doc-fader'), fill = el('i'), val = el('b'); slid(box, c); let v = c.value; box.append(fill, el('span', '', c.label), val);
@@ -137,7 +138,7 @@ function xy(c, first, set) {
 function grid(c, rows, set) { // rows: [[name, [on]]]
   const box = el('div', 'doc-grid'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', c.label); if (c.label) box.append(el('span', 'doc-grid-title', c.label)); let paintTo = null;
   rows.forEach(([name, on], r) => { const row = el('div', 'doc-step-row'); if (name) row.append(el('b', '', name)); const cells = el('div', 'doc-step-cells'); cells.style.gridTemplateColumns = 'repeat(' + on.length + ', minmax(0, 1fr))';
-    on.forEach((v, i) => { const b = el('button', v ? 'on' : i % 8 < 4 ? '' : 'alt'); b.type = 'button'; b.dataset.at = r + ',' + i; b.setAttribute('aria-pressed', String(!!v)); b.setAttribute('aria-label', (name || c.label) + ', step ' + (i + 1)); b.tabIndex = r || i ? -1 : 0; cells.append(b); }); row.append(cells); box.append(row); });
+    on.forEach((v, i) => { const b = el('button', v ? 'on' : i % 8 < 4 ? '' : 'alt'); b.type = 'button'; b.dataset.at = r + ',' + i; b.setAttribute('aria-pressed', String(!!v)); b.setAttribute('aria-label', msg('doc-views-step-of',{name:name || c.label,step:i + 1})); b.tabIndex = r || i ? -1 : 0; cells.append(b); }); row.append(cells); box.append(row); });
   const stop = b => { for (const q of box.querySelectorAll('button')) q.tabIndex = q === b ? 0 : -1; }; // (one Tab stop; the arrows go from step to step)
   box.addEventListener('focusin', e => { if (e.target.dataset.at) stop(e.target); });
   box.addEventListener('keydown', e => {
@@ -149,10 +150,10 @@ function grid(c, rows, set) { // rows: [[name, [on]]]
   box.addEventListener('click', e => { const b = e.target.closest('button'); if (b && e.detail === 0) flip(b, b.getAttribute('aria-pressed') !== 'true'); }); return box;
 }
 function cube(c, first, set) {
-  const M = root.S88, box = el('div', 'doc-cube'), cv = el('canvas'), side = el('canvas'), cap = el('span'); let v = c.value.slice(), to = ''; cv.tabIndex = 0; cv.setAttribute('role', 'group'); cv.title = 'Drag in the cube for X and Y. Pull past its edge, or drag the rail, for Z'; box.append(cv, side, cap); const RAIL = 18;
+  const M = root.S88, box = el('div', 'doc-cube'), cv = el('canvas'), side = el('canvas'), cap = el('span'); let v = c.value.slice(), to = ''; cv.tabIndex = 0; cv.setAttribute('role', 'group'); cv.title = msg('doc-views-drag-in-the-cube-for-x'); box.append(cv, side, cap); const RAIL = 18;
   const Q = root.S88Cube, shape = (w, h) => Object.assign(Q.shape(w - RAIL, h), { cw: w - RAIL }), END = { top: 9, foot: 9 };
   const paint = () => {
-    cap.textContent = c.label + '  X ' + v[0] + '  Y ' + v[1] + '  Z ' + v[2]; cv.setAttribute('aria-label', cap.textContent);
+    cap.textContent = msg('doc-views-cube-at',{name:c.label,x:v[0],y:v[1],z:v[2]}); cv.setAttribute('aria-label', cap.textContent);
     const f = fit(cv), q = fit(side); if (!f || !q) return; const { g, w, h } = f, S = shape(w, h), [x, y, z] = v.map(a => a / 127), ink = getComputedStyle(box).color;
     Q.draw(g, S, { point: [x, y, z], ink, cross: true, size: 9 }); const ry = h - 9 - z * (h - 18); g.beginPath(); g.moveTo(S.cw + RAIL / 2, 9); g.lineTo(S.cw + RAIL / 2, h - 9); g.stroke(); g.fillStyle = '#FFB800'; g.fillRect(S.cw + 3, ry - 4, 12, 8); g.strokeRect(S.cw + 3, ry - 4, 12, 8);
     q.g.strokeStyle = '#8C887C'; q.g.beginPath(); q.g.moveTo(0, q.h / 2); q.g.lineTo(q.w, q.h / 2); q.g.stroke(); q.g.strokeStyle = '#1D5BFF'; q.g.lineWidth = 2; q.g.beginPath(); for (let i = 0; i <= q.w; ++i) { const s = M.cubeAt(c.table, v[0], v[1], i / q.w * 2 % 1, v[2]); q.g[i ? 'lineTo' : 'moveTo'](i, q.h / 2 - s * q.h * 0.42); } q.g.stroke();

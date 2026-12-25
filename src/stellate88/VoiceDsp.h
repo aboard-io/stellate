@@ -405,10 +405,10 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
     case n9::Kernel::Analog:
         switch (wv) {
         case W_SINE: case W_TRIANGLE: case W_SAW: case W_PULSE: w = plainWave(wv, raw, dtp, pwv[k], bb); break;
-        case W_TRISAW: { const int a = int((p < 0.5 ? p * 2 : 2 - p * 2) * 4095), bb = int(p * 4095); w = float(a & bb) / 2047.5f - 1; break; }
-        case W_PULSESAW: { const int a = p < pwv[k] ? 4095 : 0, bb = int(p * 4095); w = float(a & bb) / 2047.5f - 1; break; }
-        case W_PULSETRI: { const int a = p < pwv[k] ? 4095 : 0, bb = int((p < 0.5 ? p * 2 : 2 - p * 2) * 4095); w = float(a & bb) / 2047.5f - 1; break; }
-        case W_PTS: { const int a = p < pwv[k] ? 4095 : 0, bb = int((p < 0.5 ? p * 2 : 2 - p * 2) * 4095), c = int(p * 4095); w = float(a & bb & c) / 2047.5f - 1; break; }
+        case W_TRISAW: { const int a = int((p < 0.5 ? p * 2 : 2 - p * 2) * 4095), bb_ = int(p * 4095); w = float(a & bb_) / 2047.5f - 1; break; }
+        case W_PULSESAW: { const int a = p < pwv[k] ? 4095 : 0, bb_ = int(p * 4095); w = float(a & bb_) / 2047.5f - 1; break; }
+        case W_PULSETRI: { const int a = p < pwv[k] ? 4095 : 0, bb_ = int((p < 0.5 ? p * 2 : 2 - p * 2) * 4095); w = float(a & bb_) / 2047.5f - 1; break; }
+        case W_PTS: { const int a = p < pwv[k] ? 4095 : 0, bb_ = int((p < 0.5 ? p * 2 : 2 - p * 2) * 4095), c = int(p * 4095); w = float(a & bb_ & c) / 2047.5f - 1; break; }
         default: w = libWave(s, u, wv, p, dtp, inc[k][u], b, k); break; // (section 31)
         }
         if (b.sub[k] > 0) w += b.sub[k] * subWave(s, u, inc[k][u]);

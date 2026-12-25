@@ -287,6 +287,8 @@ daw-effects-space = Space
 daw-every-console = Every console
 daw-everything = Everything
 daw-export = Export
+# Several WAV files, one for each sound.
+daw-export-wavs = WAVs
 daw-filter = Filter
 daw-find-a-sound = Find a sound
 daw-fine-tune = Fine tune
@@ -577,6 +579,12 @@ export-mp4 = MP4
 export-musicxml = MusicXML
 export-one = One
 export-one-each = One for each sound too
+export-page-arpeggios-chords-swing-and-chance-are = Arpeggios, chords, swing and chance are in the notes.
+export-page-each-stem-is-after-its-fader = Each stem is after its fader. Together they are the mix before the master.
+export-page-export = Export
+export-page-in-a-plugin-the-host-records = In a plugin the host records the sound. The MIDI is as written.
+export-page-loading = Loading
+export-page-the-notes-of-the-patterns-on = The notes of the patterns, on the grid, before arpeggios and other changes.
 # What is being made now, and how much of it is done.
 export-progress = { $doing }, { $done }
 export-quality = Quality
@@ -2183,11 +2191,6 @@ start-theory-about = Start with two notes. Try thirds, triads, inversions and se
 surface-a-recording-open-it = { $name }, a recording. Open it
 # The label of a plus button. $what says what is added.
 surface-add-to = { $what } to { $place }
-surface-all-of = All of { $name }
-surface-bars = { $count ->
-        [one] { $name }, one bar
-       *[other] { $name }, { $count } bars
-    }
 surface-chapter = Chapter
 surface-drag-to-make-longer-or-shorter = Drag to make { $name } longer or shorter
 surface-drag-to-resize-editor-double-click = Drag to resize editor (double-click to reset)
@@ -2304,7 +2307,25 @@ surface-near-width = Width
 surface-not-here = Not here
 surface-opening = Opening…
 # One part of a kit or of the song, and its number.
-surface-part = { $name }, part { $index }
+# Said by a screen reader: a part of the song, where it starts and how long it is.
+surface-part-said = { $count ->
+        [one] { $name }, part { $index }, bar { $bar }, one bar
+       *[other] { $name }, part { $index }, bar { $bar }, { $count } bars
+    }
+# Said by a screen reader: a chord and where it is played.
+surface-chord-said = { $chord }, bar { $bar }
+# Said by a screen reader: a track, and the parts of the song it plays in. PLACES is a list of names.
+surface-track-said = { $name }, track { $index }. Plays in { $places }
+surface-track-said-all = { $name }, track { $index }. Plays in every part
+surface-track-said-clips = { $count ->
+        [one] { $name }, track { $index }. One clip
+       *[other] { $name }, track { $index }. { $count } clips
+    }
+# The end of a list of names that was cut short.
+surface-more-parts = { $count } more
+surface-track-said-empty = { $name }, track { $index }. Plays nothing yet
+# The heading of the page, said by a screen reader: the song that is open.
+surface-page-title = { $song }, a song in { -brand }
 # This sound is being heard now.
 surface-playing-now = Playing
 surface-that-has-no-place-on-the = That has no place on the map
@@ -2335,6 +2356,8 @@ tabs-whole-song = Whole song
 tuning-a-scala-file = A Scala file
 tuning-cents = { $cents } cents
 tuning-custom = Custom
+# The name of a note in a tuning with no letters: d, then its place in the scale. $cents is how far it is from the nearest key, or nothing.
+tuning-degree-name = d{ $degree }{ $cents }
 tuning-each-step = Each step
 tuning-gamelan = Gamelan
 tuning-hear = { $last ->
@@ -3211,3 +3234,1521 @@ writing-which-notes = { $count ->
 writing-which-setting-to-move = Which setting moves
 writing-writes = Writes
 writing-written-as = Written as
+
+## Library on the map
+library-this-song = This song
+library-general-midi = General MIDI
+library-films-pictures = Films and pictures
+library-films = Films
+library-photos = Photos
+library-studios-rooms = Studios and rooms
+
+## Studio labs
+
+studio-labs-22-hand-drawn-synthesizers-in-an = 22 hand-drawn synthesizers in an engineer's notebook — 1920 Prehistory through Sampling, all running natively on SPL.
+studio-labs-a-folded-wave-through-a-low = A folded wave through a low-pass gate.
+studio-labs-a-ladder-filter-and-quick-envelopes = A ladder filter and quick envelopes: basses and leads.
+studio-labs-a-loop-of-tape-strung-over = A loop of tape strung over bark, past a magnet and four heads. It wears a little every lap.
+studio-labs-a-stack-of-detuned-saws-under = A stack of detuned saws under a break.
+studio-labs-acid-box = ACID BOX
+studio-labs-across-pan-front-louder = Across: pan. Front: louder
+studio-labs-add-ball = ADD BALL
+studio-labs-add-to-track = ADD TO TRACK
+studio-labs-add-to-video = ADD TO VIDEO
+studio-labs-adds-the-bass-keys-and-lead = Adds the bass, keys and lead to the song as a pattern
+studio-labs-adds-the-route-to-the-song = Adds the route to the song as a pattern of chords
+studio-labs-adds-these-effects-to-the-chosen = Adds these effects to the chosen track
+studio-labs-all-studios = ALL STUDIOS
+studio-labs-an-8-bit-studio-of-its = An 8-bit studio of its own: a chip, FM, a voice that says what you type, and drums.
+studio-labs-back-one = BACK ONE
+# How many balls there are, of the most there can be.
+studio-labs-balls-of = { $count } of { $most }
+# $notes is a list of note names. Space is the space bar.
+studio-labs-balls-playing =
+    { $count ->
+        [0] No balls. The arrow keys move, Space drops one
+        [one] { $count } ball, playing { $notes }. The arrow keys move, Space drops one
+       *[other] { $count } balls, playing { $notes }. The arrow keys move, Space drops one
+    }
+studio-labs-balls-that-play-a-note-when = Balls that play a note when they bounce, and pendulums that swing in different counts.
+studio-labs-beats-and-note = { $count ->
+    [one] { $count } BEAT, { $note }
+   *[other] { $count } BEATS, { $note }
+    }
+# How long a pendulum takes to swing there and back.
+studio-labs-beats-there-and-back = { $count ->
+    [one] { $count } beat there and back
+   *[other] { $count } beats there and back
+    }
+studio-labs-blue-jazz = BLUE JAZZ
+studio-labs-brush = Brush
+studio-labs-buchla-100 = BUCHLA 100
+studio-labs-cabinet-55-drone = CABINET 55 DRONE
+studio-labs-cells-that-live-by-a-rule = Cells that live by a rule, played as notes: Life, and fifty more.
+studio-labs-chord = Chord
+studio-labs-chord-harp = CHORD HARP
+studio-labs-chords = Chords
+studio-labs-chords-as-stations-ride-a-line = Chords as stations: ride a line, or make a route of your own.
+# Takes everything out of the picture, the garden or the route.
+studio-labs-clear = CLEAR
+studio-labs-colour = Colour
+studio-labs-colours = Colours
+studio-labs-coral-film = CORAL FILM
+studio-labs-crackle-and-a-hard-edge = Crackle and a hard edge.
+studio-labs-cut-and-splice-sounds-on-three = Cut and splice sounds on three variable-speed decks. Mix a cue.
+studio-labs-digital = DIGITAL
+# What makes a track sound old: a gramophone record.
+studio-labs-disc = DISC
+studio-labs-dnb-rig = DNB RIG
+studio-labs-drag-across-the-strings-to-strum = Drag across the strings to strum.
+studio-labs-draw-a-score-play-a-bank = Draw a score, play a bank of partials and set discs turning in different rhythms.
+studio-labs-drone-lab = DRONE LAB
+studio-labs-each-track-stands-here-once-the = Each track stands here once the song has one.
+studio-labs-east-coast = EAST COAST
+studio-labs-every-lab-play-studio-and-rack = Every lab, play studio and rack.
+studio-labs-every-ring-another-count = Every ring another count
+studio-labs-few-bits-the-wave-in-steps = Few bits: the wave in steps.
+# Paints the whole picture in one colour.
+studio-labs-fill = FILL
+studio-labs-film = FILM
+studio-labs-film-lab = FILM LAB
+studio-labs-find-a-picture = Find a picture
+studio-labs-four-held-voices-twelve-lfos-a = Four held voices, twelve LFOs, a circle of feedback and two trays of inserts, joined by dragging.
+studio-labs-four-rings-of-different-lengths-turning = Four rings of different lengths turning round one chord.
+studio-labs-full-screen = FULL SCREEN
+# $weather is the time of day: dawn. $plants is a list of studio-labs-garden-plant.
+studio-labs-garden = Garden, { $weather }. { $plants }. The arrow keys move, Space plants
+studio-labs-garden-empty = Garden, { $weather }. Nothing planted. The arrow keys move, Space plants
+# What is planted, a stone or a reed, and the note it plays.
+studio-labs-garden-plant = { $kind } { $note }
+studio-labs-garden-pocket = GARDEN & POCKET
+studio-labs-gives-the-chosen-track-this-cutoff = Gives the chosen track this cutoff and resonance
+studio-labs-glitch-lab = GLITCH LAB
+studio-labs-gold-pop = GOLD POP
+studio-labs-grain-then-the-top-taken-off = Grain, then the top taken off.
+studio-labs-graphical-sound = GRAPHICAL SOUND
+studio-labs-gravity-pendulum = GRAVITY & PENDULUM
+studio-labs-green-lift = GREEN LIFT
+studio-labs-hand-drawn-1970-moog-model-d = Hand-drawn 1970 Moog Model D mono synth: 3 oscillators, 24dB ladder filter, overload feedback loop, wheels & playable sketched keys.
+studio-labs-hand-drawn-west-coast-quadraphonic-modular = Hand-drawn West Coast quadraphonic modular synth: 12-input dual mixer, 4x5 spatial distributor, quad voltage source & live color signal flow.
+studio-labs-harmonic-subway = HARMONIC SUBWAY
+studio-labs-harp-strings = Harp strings
+studio-labs-hold-a-chord-and-sweep-across = Hold a chord and sweep across the strings to record a pattern.
+studio-labs-in-steps = In steps
+studio-labs-keep-in-song = KEEP IN SONG
+# A heading: rooms to try things in.
+studio-labs-labs = LABS
+studio-labs-lifelab = LIFELAB
+# A line of an underground railway.
+studio-labs-line = Line
+studio-labs-loss-is-on = { $name } is on the chosen track. Undo takes it off
+studio-labs-make-a-track-sound-old = Make a track sound old
+studio-labs-make-a-track-sound-old-or = Make a track sound old, or open a modular rack.
+studio-labs-model-d-sketch = MODEL D SKETCH
+studio-labs-next-ball = Next ball
+studio-labs-no-picture-has-that-in-its = No picture has that in its name.
+# How many notes sound in one turn of a ring.
+studio-labs-notes = Notes
+studio-labs-one-saw-a-filter-near-singing = One saw, a filter near singing, and accents.
+studio-labs-open-its-script = Open its script
+studio-labs-open-rack = OPEN RACK
+studio-labs-open-the-script-of = Open the script of { $name }
+studio-labs-opens-the-rack-as-a-script = Opens the rack as a script
+# How long a pendulum takes, and the note it plays.
+studio-labs-pendulum = { $count ->
+    [one] { $count } beat plays { $note }
+   *[other] { $count } beats plays { $note }
+    }
+studio-labs-pendulum-off = { $count ->
+    [one] { $count } beat plays { $note }, off
+   *[other] { $count } beats plays { $note }, off
+    }
+# $list is a list of studio-labs-pendulum and studio-labs-pendulum-off.
+studio-labs-pendulums = Pendulums: { $list }
+studio-labs-picture = Picture
+# What a screen reader says of the moving picture. $name is its name, $palette its colours: heat, mono.
+studio-labs-picture-now = { $name }, { $palette } colours. The arrow keys move its centre
+studio-labs-plant-notes-for-fireflies-to-find = Plant notes for fireflies to find, or play a harp and four chords.
+studio-labs-play-a-scene-through-two-heads = Play a scene through two heads on the Tape Table. Mix the worn pictures and keep a clip.
+studio-labs-play-studios = PLAY STUDIOS
+studio-labs-play-twelve-touch-plates-or-patch = Play twelve touch plates or patch a sequencer into a pair of oscillators.
+# A player on a stage. $pan is C, L20 or R20: the middle, the left or the right.
+studio-labs-player = { $name }, pan { $pan }, level { $level } percent
+studio-labs-press-a-station-to-begin-a = Press a station to begin a route.
+studio-labs-pressed-level-as-from-across-a = Pressed level, as from across a room.
+studio-labs-puts-the-painting-on-the-video = Puts the painting on the video track
+studio-labs-puts-the-picture-as-it-is = Puts the picture as it is now on the video track
+studio-labs-knock-on-berts-door = Knock on Bert’s door. Nell plays it back over the hill. Move the rabbits to change the echo.
+studio-labs-racks = Racks
+studio-labs-radiophonic-workshop = RADIOPHONIC WORKSHOP
+studio-labs-reading-the-list-of-pictures = Reading the list of pictures.
+# A ring of $steps steps, $hits of which sound.
+studio-labs-ring = { $name } { $hits ->
+    [one] { $hits } note
+   *[other] { $hits } notes
+    } in { $steps }
+studio-labs-ring-off = { $name } off
+# $rings is a list of studio-labs-ring and studio-labs-ring-off. $chord is the name of a chord.
+studio-labs-rings = Rings round the chord { $chord }: { $rings }. Space changes the chord
+# The sound of a room.
+studio-labs-room = ROOM
+studio-labs-rounded-and-duller = Rounded and duller.
+studio-labs-route = Route
+studio-labs-save-png = SAVE PNG
+studio-labs-scratch-two-strips-of-film-slip = Scratch two strips of film, slip their registration and make a contact print.
+# Opens the text the rack is made of.
+studio-labs-script = SCRIPT
+# A heading over the knobs that bend a picture.
+studio-labs-shape = Shape
+studio-labs-shuffle = SHUFFLE
+studio-labs-silences-it-or-lets-it-play = Silences it, or lets it play
+studio-labs-solar-system = SOLAR SYSTEM
+studio-labs-stage-the-arrow-keys-move-a = Stage. The arrow keys move a player: across for pan, up for quieter
+studio-labs-start-over = START OVER
+studio-labs-stations = Stations
+studio-labs-stellate-85 = STELLATE 85
+studio-labs-straighten = STRAIGHTEN
+# A string of a harp, by its note.
+studio-labs-string = String { $note }
+studio-labs-synthbook = SYNTHBOOK
+studio-labs-tape = TAPE
+studio-labs-tape-and-racks = TAPE AND RACKS
+studio-labs-a-very-long-goodnight = A very long goodnight
+studio-labs-tape-racks = TAPE & RACKS
+studio-labs-tape-table = TAPE TABLE
+studio-labs-tear-rows-freeze-blocks-and-smear = Tear rows, freeze blocks and smear a picture into the next scene.
+studio-labs-ten-moving-pictures-to-shape-a = Ten moving pictures to shape, a pixel painter, and the scripted pictures, for the video track.
+studio-labs-the-bandstand = THE BANDSTAND
+studio-labs-three-oscillators-and-pink-noise-through = Three oscillators and pink noise through a bank of fixed filters.
+# What is planted with a press.
+studio-labs-tool = Tool
+studio-labs-two-banks-of-filters-a-drone = Two banks of filters: a drone that talks.
+studio-labs-undo = UNDO
+studio-labs-use-its-filter = USE ITS FILTER
+studio-labs-videotape-lab = VIDEOTAPE LAB
+studio-labs-visual-lab = VISUAL LAB
+# Plays the picture called $name.
+studio-labs-watch = Watch { $name }
+studio-labs-weather = Weather
+studio-labs-west-200 = WEST 200
+studio-labs-west-distributor = WEST DISTRIBUTOR
+studio-labs-west-vocoder = WEST VOCODER
+studio-labs-which-swing = Which swing
+studio-labs-whole-picture = Whole picture
+studio-labs-your-tracks-on-a-stage-left = Your tracks on a stage: left and right is pan, front and back is level.
+
+## Loop studio
+
+loop-studio-a-copy-of-this-section-to = A copy of this section, to change on its own
+loop-studio-a-copy-of-your-song = A copy of your { $name } song. The original stays as it is
+# $name is the studio: Acid, Pulse.
+loop-studio-a-new-song = A new { $name } song
+loop-studio-age-the-tape = Age the tape
+loop-studio-an-empty-section-after-this-one = An empty section after this one
+# Goes back to the studio called $name.
+loop-studio-back-to = Back to { $name }
+loop-studio-beats = Beats
+loop-studio-bpm = BPM
+loop-studio-bringing-the-recordings-over = Bringing the recordings over
+# Records the song into this loop.
+loop-studio-capture = Capture
+loop-studio-capture-together = Capture together
+# Changes to how a pattern plays, and how many are in use.
+loop-studio-changes-on = { $count ->
+    [0] Changes
+   *[other] Changes, { $count } on
+    }
+loop-studio-chords = Chords
+loop-studio-clear-moves = Clear moves
+loop-studio-clear-this-curve = Clear this curve
+loop-studio-copy-section = Copy section
+loop-studio-did-not-open = It did not open: { $error }
+loop-studio-draw-here-it-repeats-with-the = Draw here. It repeats with the pattern
+loop-studio-each-copy-runs-through-these-so = Each copy runs through these, so their sound builds up pass by pass.
+# Moves the section before the one in front of it.
+loop-studio-earlier = Earlier
+loop-studio-effects-on = { $count ->
+    [0] Effects
+   *[other] Effects, { $count } on
+    }
+loop-studio-four-short-steps-on-your-own = Four short steps on your own song
+loop-studio-freeze-this-pass = Freeze this pass
+loop-studio-getting-the-instruments-ready = Getting the instruments ready
+loop-studio-give-this-section-its-own-chords = Give this section its own chords
+loop-studio-give-this-section-patterns-of-its = Give this section patterns of its own
+# Which step of a short guide this is.
+loop-studio-guide-step = { $step } of { $steps }
+# Plays the end of a section into the next one.
+loop-studio-hear-the-ending = Hear the ending
+loop-studio-hear-the-original = Hear the original
+loop-studio-hear-this-part-alone = Hear this part alone
+loop-studio-hear-this-recording-without-the-song = Hear this recording without the song
+loop-studio-is-copied-here = { $name } is copied here. Undo brings the old pattern back
+loop-studio-keep-as-my-song = Keep as my song
+# Moves the section after the next one.
+loop-studio-later = Later
+loop-studio-length-copies-order-and-ending = Length, copies, order and ending
+loop-studio-loop-alone = Loop alone
+loop-studio-loop-number = Loop { $index }
+loop-studio-loop-this-section-and-keep-every = Loop this section and keep every move of these controls
+loop-studio-loops = Loops
+loop-studio-loops-meet = The loops all start together again after { $bars ->
+    [one] { $bars } bar
+   *[other] { $bars } bars
+    }. Make this section that long
+loop-studio-loss-records-loops-from-a-song = Loss records loops from a song. Choose one to begin.
+loop-studio-make-something-in-acid-or-pulse = Make something in Acid or Pulse first. Loss records it into loops.
+# A heading over the levels.
+loop-studio-mix = Mix
+loop-studio-mute = Mute
+loop-studio-next = Next
+loop-studio-no-song-yet = There is no { $name } song on this device yet
+loop-studio-octave = Octave
+loop-studio-off = Off
+loop-studio-on = On
+# A part of the band, how long its pattern is, and whether it is silenced.
+loop-studio-part-is = { $name }, { $steps ->
+    [one] { $steps } step
+   *[other] { $steps } steps
+    }{ $muted ->
+    [yes] , muted
+   *[no] { "" }
+    }
+# The instruments of the band.
+loop-studio-parts = Parts
+loop-studio-parts-that-follow-the-chords = Parts that follow the chords
+# Sounds the drum called $name.
+loop-studio-play-pad = Play { $name }
+# $status says that the drum is silenced, or how long its loop is.
+loop-studio-play-pad-status = Play { $name }, { $status }
+loop-studio-play-the-pads-while-it-loops = Play the pads while it loops: each tap becomes a hit
+loop-studio-record-moves = Record moves
+loop-studio-record-taps = Record taps
+loop-studio-record-these-parts-into-loops-and = Record these parts into loops and copy the copies
+loop-studio-remove-chord = Remove chord
+loop-studio-repeat-section = Repeat section
+loop-studio-repeat-this-section = Repeat this section
+loop-studio-replace-the-open-song-with-this = Replace the open song with this one. Undo brings yours back
+loop-studio-replace-the-open-song-with-this-2 = Replace the open song with this one, recordings and all. Undo brings yours back
+# Makes a step silent.
+loop-studio-rest = Rest
+loop-studio-restart-it = Restart it
+loop-studio-section = Section
+# What a screen reader says of a section. $repeats is the number of the section it repeats, or 0. $change is the transition at its end.
+loop-studio-section-is = Section { $index }, { $bars ->
+    [one] { $bars } bar
+   *[other] { $bars } bars
+    }{ $repeats ->
+    [0] { "" }
+   *[other] , repeats section { $repeats }
+    }{ $transition ->
+    [yes] , { $change }
+   *[no] { "" }
+    }{ $playing ->
+    [yes] , playing
+   *[no] { "" }
+    }
+loop-studio-section-now-lasts = Section { $index } now lasts { $bars ->
+    [one] { $bars } bar
+   *[other] { $bars } bars
+    }
+loop-studio-section-number = Section { $index }
+loop-studio-sections = Sections
+loop-studio-silence-this-part = Silence this part
+loop-studio-silence-this-step-or-bring-its = Silence this step, or bring its note back
+loop-studio-solo = Solo
+loop-studio-song = Song
+loop-studio-sound = Sound
+loop-studio-starts-on = Starts on
+# What a screen reader says of one step of a pattern: a silence (rest), a note, or a drum hit with its strength from 1 to 127.
+# A slide glides from the note before. An accent is louder. A tie is held into the next step.
+loop-studio-step-is = Step { $index }, { $kind ->
+    [rest] rest
+    [note] { $note }
+   *[hit] strength { $strength }
+    }{ $slide ->
+    [yes] , slide
+   *[no] { "" }
+    }{ $accent ->
+    [yes] , accent
+   *[no] { "" }
+    }{ $tie ->
+    [yes] , tie
+   *[no] { "" }
+    }
+loop-studio-step-note = Step { $index }, { $note }
+# A step with no note in it.
+loop-studio-step-rest = Step { $index }, rest
+loop-studio-steps = Steps
+# The steps of the part or the drum called $name.
+loop-studio-steps-of = { $name } steps
+# Takes an effect or a change away.
+loop-studio-take-off = Take off
+loop-studio-take-the-curves-off-this-part = Take the curves off this part in this section
+loop-studio-take-this-section-out-undo-brings = Take this section out. Undo brings it back
+loop-studio-tempo-beats-a-minute = Tempo, beats a minute
+loop-studio-that-could-not-be-done = That could not be done
+loop-studio-the-loop = The loop
+# The tape machine a loop is copied on.
+loop-studio-the-machine = The machine
+loop-studio-the-recording = The recording
+loop-studio-the-recording-could-not-be-kept = The recording could not be kept on this device
+loop-studio-the-recordings-could-not-be-brought = The recordings could not be brought over. Stop the loops and try again
+loop-studio-the-same-section-again-a-change = The same section again: a change to one is a change to both
+loop-studio-the-samples-are-still-loading = The samples are still loading
+loop-studio-there-is-no-room-for-another = There is no room for another section
+loop-studio-these-change-how-the-pattern-plays = These change how the pattern plays. The steps stay as you wrote them.
+loop-studio-this-device-has-no-room-for = This device has no room for a draft. Keep as my song saves it
+loop-studio-this-is-a-copy = This is a copy of your { $name } song.
+loop-studio-throw-this-draft-away-and-begin = Throw this draft away and begin again
+loop-studio-time = Time
+# A section that repeats another becomes one of its own.
+loop-studio-unlink = Unlink
+loop-studio-unmute-the-drums-first = Unmute the drums first
+loop-studio-wait-for-the-recording-to-finish = Wait for the recording to finish
+loop-studio-wear-it-out-in-loss = Wear it out in Loss
+loop-studio-what-to-record = What to record
+loop-studio-which-steps = Which steps
+loop-studio-your-last-loops = Your last loops are here. Start from { $name } to record new ones
+
+## Tape table
+
+tape-table-a-beat-less = A beat less
+tape-table-a-beat-more = A beat more
+tape-table-a-drone = A drone
+tape-table-a-drone-from-the-drone-lab = A drone from the Drone Lab…
+tape-table-a-held-chord = A held chord
+tape-table-a-loop-of-tape-runs-over = A loop of tape runs over bark, stone and rust, is knocked by marbles, and wears a little every lap.
+tape-table-a-sound-for-the-tape = A sound for the tape
+tape-table-add-a-sound = Add a sound
+tape-table-add-to-the-table = Add to the table
+# After which other head or post this one stands.
+tape-table-after = After
+tape-table-after-what = After what
+# The tape runs backwards.
+tape-table-backwards = Backwards
+# By how much time it stands after the other: an amount.
+tape-table-by = By
+tape-table-by-hand = By hand
+# Takes the dirt off a head.
+tape-table-clean = Clean
+tape-table-clock = Clock
+tape-table-condition = Condition
+tape-table-did-not-open = It did not open: { $error }
+# $length is a length of time.
+tape-table-does-not-fit = It does not fit there: { $length }
+tape-table-drag-up-and-down = Drag up and down
+tape-table-drone-lab = Drone Lab
+tape-table-erase = Erase
+tape-table-fault = Fault
+# Sends a marble rolling.
+tape-table-flick = Flick
+tape-table-folds-back-and-forth = Folds, back and forth
+# A stretch of tape, from one thing on the table to the next: Head 1 to Post 2.
+tape-table-from-to = { $from } to { $to }
+tape-table-getting-the-table-ready = Getting the table ready
+# How high a post stands or a weight hangs, then the length of the whole tape.
+tape-table-hangs = { $height } cm up { $length }
+# A tape head: the magnet that records or plays the tape.
+tape-table-head = Head
+# A tape head: the magnet that records or plays the tape.
+tape-table-head-number = Head { $index }
+# Keeps the loop as it is.
+tape-table-hold = Hold
+tape-table-how-long = How long
+tape-table-how-long-the-loop-is = How long the loop is
+tape-table-how-often = How often
+# Followed by what state the head is in: by hand, worn.
+tape-table-it-is = It is
+tape-table-keep-it-in-beats-go-by = Keep it in beats: go by the song’s clock
+tape-table-kept-whatever-moves = Kept, whatever moves
+tape-table-laps = { $count ->
+    [one] { $count } lap
+   *[other] { $count } laps
+    }
+# $length is in metres, $time in minutes and seconds.
+tape-table-length-free = { $length } of tape, { $time } a lap. The path sets the length.
+# $speed is in centimetres a second.
+tape-table-length-song = { $length } of tape, { $time } a lap. The motor follows the song: { $speed } cm a second.
+# A length that was kept is kept no more.
+tape-table-let-it-go = Let it go
+tape-table-let-laps-go-by-unheard = Let laps go by unheard
+# How long the loop of tape is.
+tape-table-loop = Loop
+tape-table-made-of = Made of
+# Metres of tape to add.
+tape-table-metres-more = { $metres } m more
+# Metres of tape to add in one long run, out to a post and back.
+tape-table-metres-out-and-back = { $metres } m out and back
+tape-table-minutes = { $minutes } min
+tape-table-minutes-seconds = { $minutes } min { $seconds } s
+tape-table-more-tape = More tape
+tape-table-not-kept = Not kept
+tape-table-nothing = Nothing
+tape-table-nothing-on-the-tape-yet = Nothing on the tape yet
+tape-table-on-the-table = On the table
+tape-table-one-long-run = One long run
+tape-table-overdub = Overdub
+tape-table-own-time = Own time
+tape-table-play-the-song = Play the song
+# The posts the tape goes round.
+tape-table-posts = Posts
+# The posts the tape goes round.
+tape-table-posts-count = { $count ->
+    [one] { $count } post
+   *[other] { $count } posts
+    }
+tape-table-put-the-table-away = Put the table away
+tape-table-record = Record
+tape-table-record-a-chord = Record a chord
+tape-table-record-a-chord-or-a-drone = Record a chord or a drone on the tape
+tape-table-record-a-slow-walk-of-chords = Record a slow walk of chords
+tape-table-record-the-song = Record the song
+# What this head records.
+tape-table-records = Records
+tape-table-rocks-every = Rocks every
+tape-table-run-on = Run on
+tape-table-running-on = Running on
+tape-table-set-up = Set up
+tape-table-shift-while-you-drag-free = Shift while you drag: free
+tape-table-snap = Snap
+tape-table-snap-to = Snap to
+tape-table-something-wrong-with-it = Something wrong with it
+tape-table-start-again = Start again
+tape-table-starting-tables = Starting tables
+tape-table-stop-the-song = Stop the song
+tape-table-stopped = Stopped
+# A stretch of tape and how long it lasts.
+tape-table-stretch = { $from } to { $to }: { $length }
+# Kept means that the length stays when things on the table move.
+tape-table-stretch-kept = { $from } to { $to }: { $length }, kept
+tape-table-stretch-kept-say = { $from } to { $to }, { $length }, kept
+tape-table-stretch-off = { $from } to { $to }: { $length }. It should be { $kept }, and something stands in the way
+tape-table-stretch-say = { $from } to { $to }, { $length }
+tape-table-table = Table
+tape-table-take-away = Take away
+tape-table-take-the-tape-off = Take the tape off
+# The loop of tape itself, chosen on the table.
+tape-table-tape = Tape
+tape-table-tape-table = Tape Table
+tape-table-the-picture-needs-webgl-2-everything = The picture needs WebGL 2. Everything below still works.
+tape-table-the-song = The song
+tape-table-the-song-has-no-effects-on = The song has no effects on
+tape-table-the-starting-tables = The starting tables
+tape-table-the-table-comma-and-period-choose = The table. Comma and period choose what is on it, the arrows move it, Page Up and Page Down raise and lower a post or what hangs, brackets turn a log or pull the tape, plus and minus zoom, 0 shows it all, Enter goes to what is chosen
+tape-table-the-tape-could-not-be-brought = The tape could not be brought over
+tape-table-the-tape-table-is-in-your = The Tape Table is in your song
+tape-table-the-tape-table-is-out-of = The Tape Table is out of your song
+tape-table-the-whole-loop = The whole loop
+tape-table-time = Time
+# A track of the song with no name, by its number.
+tape-table-track = Track { $index }
+tape-table-turn-when-the-song-is-stopped = Turn when the song is stopped
+tape-table-turning = Turning
+tape-table-up-and-down = Up and down
+tape-table-videotape = Videotape
+tape-table-view = View
+tape-table-what-it-is-counted-from = What it is counted from
+tape-table-what-it-records = What it records
+# Rounds the loop to a whole number of bars.
+tape-table-whole-bars = Whole bars
+
+## A very long goodnight
+## A room where two rabbits, Nell and Bert, live on two sides of a hill and a loop of tape runs between their houses.
+
+# How long after the recording head a playing head hears the tape. $beats is as 1.5 beats. $seconds is $count as it is written.
+goodnight-after-record = { $beats } · { $count ->
+    [one] { $seconds } second
+   *[other] { $seconds } seconds
+    } after record
+# A slider and where it is, as Echo 50%.
+goodnight-amount = { $name } { $value }
+# The recording waits for the start of a lap.
+goodnight-armed = Armed
+# It is five in the morning.
+goodnight-asleep = It’s five. Nell sleeps. Bert turns the bell away.
+# $value is $count as it is written, which may be 1.25.
+goodnight-beats = { $count ->
+    [one] { $value } beat
+   *[other] { $value } beats
+    }
+# The bell of the loudspeaker’s horn, which turns.
+goodnight-bell = Aim the bell
+# Bert is a rabbit. A wheel the tape runs round.
+goodnight-bert = Bert’s wheel
+# Read aloud: who speaks, and what he says.
+goodnight-bert-says = Bert. { $line }
+goodnight-cancel = Cancel
+# A button: wipes the tape.
+goodnight-clear = Clear
+goodnight-clear-ask = Remove the recording?
+goodnight-clear-the-tape = Clear the tape
+goodnight-cleared = Tape cleared.
+goodnight-clock = Kitchen clock
+# A lap is once round the loop of tape.
+goodnight-clock-at = Kitchen clock · { $time } · Lap { $lap }
+# He puts on one thing more each time.
+goodnight-comes-out = { $garment ->
+    [gown] Bert comes out in his dressing gown.
+    [scarf] Bert comes out in his scarf.
+    [trousers] Bert comes out in his trousers.
+    [waistcoat] Bert comes out in his waistcoat.
+    [jacket] Bert comes out in his jacket.
+   *[hat] Bert comes out in his hat.
+    }
+goodnight-does-afteryou = Bert moves his peg one sixteenth later.
+goodnight-does-away = Nell turns the pram away.
+goodnight-does-basket = Bert listens to the wastebasket.
+goodnight-does-moth = Nell catches a tap between two fingers.
+goodnight-does-nearer = Bert brings the microphone closer.
+goodnight-does-polish = Bert polishes the head with his shirt.
+goodnight-does-steps = Bert steps sideways to tune the howl.
+goodnight-does-winding = Nell winds the tape round her elbow.
+goodnight-done = Done
+goodnight-door-opens = Bert opens his door.
+goodnight-door-shuts = Bert shuts his door.
+goodnight-echo = Echo
+goodnight-echo-help = How much the hill gives back
+goodnight-feedback = Feedback
+goodnight-feedback-help = How much playback goes back onto the tape
+goodnight-free = Both rabbits are free to move.
+goodnight-hat = Bert raises his hat.
+# A button: knock on Bert’s door.
+goodnight-knock = Knock
+goodnight-knock-help = Tap the brass knocker on Bert’s door
+goodnight-knocked = A knock on Bert’s door goes round on the tape.
+goodnight-knocker = Knock on Bert’s door
+# How long one lap of the tape is.
+goodnight-lap-of = { $count ->
+    [one] Lap { $count } bar
+   *[other] Lap { $count } bars
+    }
+goodnight-let-go = Pulled the tape { $distance } and let go.
+# Nell is a rabbit. A wheel the tape runs round.
+goodnight-nell = Nell’s wheel
+# Read aloud: who speaks, and what she says.
+goodnight-nell-says = Nell. { $line }
+goodnight-no-engine = This engine needs the night commands.
+# The rabbits do this trick only when asked.
+goodnight-off = Off
+# The rabbits do this trick on their own.
+goodnight-on = On
+# A switch: whether the rabbits do this trick without being asked. $name is the trick.
+goodnight-on-their-own = { $name } on their own
+# How long one lap of the tape is.
+goodnight-one-lap = One lap
+goodnight-opening = Nell waves. Bert’s door is shut.
+goodnight-overdub = Overdub
+goodnight-overdub-help = Record over the loop. Press again to stop.
+# A clothes peg on the tape, and what it does there. Loss spoils the sound a little.
+goodnight-peg = { $kind ->
+    [play] Peg { $index }, play
+    [record] Peg { $index }, record
+    [erase] Peg { $index }, erase
+    [loss] Peg { $index }, loss
+   *[off] Peg { $index }, off
+    }
+# The arrow keys, on a peg of the tape.
+goodnight-peg-help = Arrows move half a beat. Hold Shift for a sixteenth note.
+# It stands in a pram.
+goodnight-pram = Loudspeaker
+# The tape was pulled by hand.
+goodnight-pulled = Pulled { $distance }
+# A button: records the song on the tape.
+goodnight-record = Record
+# A lap is once round the loop of tape.
+goodnight-record-help = Record a lap of the song
+goodnight-recording = Recording
+goodnight-set-out = Set out the tape
+# Read aloud for the whole picture.
+goodnight-stage = Nell and Bert. Drag or use the arrows. Hold for a value.
+# A button that keeps both rabbits where they are.
+goodnight-stay = Stay
+goodnight-stay-help = Pause automatic tricks. You can still try one.
+goodnight-stay-put = Both rabbits stay put.
+# A microphone on a stick.
+goodnight-stick = Microphone
+goodnight-stone = Nell puts a stone in the path.
+# Pulling it with a finger.
+goodnight-tape = Pull the tape
+# The buttons and sliders over the picture.
+goodnight-tape-controls = Tape
+# $length is as 960 cm.
+goodnight-tape-length = { $count ->
+    [one] Tape · { $length } · { $count } bar
+   *[other] Tape · { $length } · { $count } bars
+    }
+# The name of the room.
+goodnight-title = A very long goodnight
+# The name of a trick the rabbits do.
+goodnight-trick-afteryou = After you
+# The name of a trick the rabbits do.
+goodnight-trick-away = Turn away
+# The name of a trick the rabbits do.
+goodnight-trick-basket = Listen for loss
+# The name of a trick the rabbits do.
+goodnight-trick-moth = Catch a moth
+# The name of a trick the rabbits do.
+goodnight-trick-nearer = Come closer
+# The name of a trick the rabbits do.
+goodnight-trick-polish = Polish the head
+# The name of a trick the rabbits do.
+goodnight-trick-steps = Step sideways
+# The name of a trick the rabbits do.
+goodnight-trick-winding = Wind the tape
+goodnight-tricks = Tricks
+goodnight-tricks-help = Try one now, or let the rabbits choose.
+# A button: the rabbits do this trick now.
+goodnight-try = Try
+goodnight-try-again = Try again.
+# $name is a trick.
+goodnight-try-named = Try { $name }
+# A thing in the picture and where it stands.
+goodnight-value-of = { $name } · { $value }
+
+## A very long goodnight, what the rabbits say
+## Two old neighbours, both rabbits, who cannot stop saying goodnight. Nell speaks and Bert answers.
+## The lines are drawn by hand in the sky, so each has at most 26 letters. They are dry and kind, with no exclamation marks.
+## The number in an id is the minute of the night from which the line may be said.
+
+# After a knock on the door.
+goodnight-knock-0-nell = Goodnight, Bert.
+# After a knock on the door. Bert’s answer.
+goodnight-knock-0-bert = I saw you, Nell.
+
+# After a knock on the door.
+goodnight-knock-1-nell = You needn't come out.
+# After a knock on the door. Bert’s answer.
+goodnight-knock-1-bert = I was at the door.
+
+# After a knock on the door.
+goodnight-knock-4-nell = That was the first knock.
+# After a knock on the door. Bert’s answer.
+goodnight-knock-4-bert = I owe it an answer.
+
+# After a knock on the door.
+goodnight-knock-15-nell = I only knocked once.
+# After a knock on the door. Bert’s answer.
+goodnight-knock-15-bert = So did you last time.
+
+# Bert brings the microphone closer.
+goodnight-nearer-0-nell = You're coming out again.
+# Bert brings the microphone closer. Bert’s answer.
+goodnight-nearer-0-bert = Only my arm.
+
+# Bert brings the microphone closer.
+goodnight-nearer-1-nell = I could hardly hear it.
+# Bert brings the microphone closer. Bert’s answer.
+goodnight-nearer-1-bert = I could. Thank you.
+
+# Bert brings the microphone closer.
+goodnight-nearer-4-nell = Keep one foot indoors.
+# Bert brings the microphone closer. Bert’s answer.
+goodnight-nearer-4-bert = I've left a slipper.
+
+# Bert brings the microphone closer.
+goodnight-nearer-8-nell = You'll catch cold.
+# Bert brings the microphone closer. Bert’s answer.
+goodnight-nearer-8-bert = I'll change hands.
+
+# Bert brings the microphone closer.
+goodnight-nearer-20-nell = It's getting faint.
+# Bert brings the microphone closer. Bert’s answer.
+goodnight-nearer-20-bert = I'll meet it halfway.
+
+# Nell turns the loudspeaker away.
+goodnight-away-0-nell = I've turned it away.
+# Nell turns the loudspeaker away. Bert’s answer.
+goodnight-away-0-bert = I'll wave to the back.
+
+# Nell turns the loudspeaker away.
+goodnight-away-2-nell = That's loud enough.
+# Nell turns the loudspeaker away. Bert’s answer.
+goodnight-away-2-bert = I heard the quiet one.
+
+# Nell turns the loudspeaker away.
+goodnight-away-5-nell = It's facing the cows.
+# Nell turns the loudspeaker away. Bert’s answer.
+goodnight-away-5-bert = Goodnight to them too.
+
+# Nell turns the loudspeaker away.
+goodnight-away-15-nell = It'll wake the farm.
+# Nell turns the loudspeaker away. Bert’s answer.
+goodnight-away-15-bert = I'll go across.
+
+# Nell turns the loudspeaker away.
+goodnight-away-40-nell = I've tried every way.
+# Nell turns the loudspeaker away. Bert’s answer.
+goodnight-away-40-bert = I felt quite included.
+
+# Bert steps sideways to tune the howl.
+goodnight-steps-0-nell = There it is again.
+# Bert steps sideways to tune the howl. Bert’s answer.
+goodnight-steps-0-bert = I'll try the next bit.
+
+# Bert steps sideways to tune the howl.
+goodnight-steps-1-nell = Mind the wet grass.
+# Bert steps sideways to tune the howl. Bert’s answer.
+goodnight-steps-1-bert = I'm on the same blade.
+
+# Bert steps sideways to tune the howl.
+goodnight-steps-4-nell = It was lower over here.
+# Bert steps sideways to tune the howl. Bert’s answer.
+goodnight-steps-4-bert = Excuse me a moment.
+
+# Bert steps sideways to tune the howl.
+goodnight-steps-8-nell = I can hear your feet.
+# Bert steps sideways to tune the howl. Bert’s answer.
+goodnight-steps-8-bert = I'll do one at a time.
+
+# Nell has put a stone in the path.
+goodnight-stone-0-nell = I've put a stone there.
+# Nell has put a stone in the path. Bert’s answer.
+goodnight-stone-0-bert = That was my spot.
+
+# Nell has put a stone in the path.
+goodnight-stone-20-nell = It still sings there.
+# Nell has put a stone in the path. Bert’s answer.
+goodnight-stone-20-bert = It's much drier.
+
+# Both sounds come at once, and one waits.
+goodnight-afteryou-0-nell = One of us ought to go.
+# Both sounds come at once, and one waits. Bert’s answer.
+goodnight-afteryou-0-bert = I did. That's me back.
+
+# Both sounds come at once, and one waits.
+goodnight-afteryou-1-nell = We've both gone first.
+# Both sounds come at once, and one waits. Bert’s answer.
+goodnight-afteryou-1-bert = I'll put mine back.
+
+# Both sounds come at once, and one waits.
+goodnight-afteryou-4-nell = I spoke over you.
+# Both sounds come at once, and one waits. Bert’s answer.
+goodnight-afteryou-4-bert = I left a little gap.
+
+# Both sounds come at once, and one waits.
+goodnight-afteryou-10-nell = You go on ahead.
+# Both sounds come at once, and one waits. Bert’s answer.
+goodnight-afteryou-10-bert = I'll wait till you do.
+
+# Both sounds come at once, and one waits.
+goodnight-afteryou-30-nell = There were two of you.
+# Both sounds come at once, and one waits. Bert’s answer.
+goodnight-afteryou-30-bert = I'll thank you twice.
+
+# Nell winds the tape round her elbow.
+goodnight-winding-0-nell = Let go on three.
+# Nell winds the tape round her elbow. Bert’s answer.
+goodnight-winding-0-bert = It keeps saying two.
+
+# Nell winds the tape round her elbow.
+goodnight-winding-1-nell = It's still going.
+# Nell winds the tape round her elbow. Bert’s answer.
+goodnight-winding-1-bert = Do rest your arm.
+
+# Nell winds the tape round her elbow.
+goodnight-winding-5-nell = It sounds urgent now.
+# Nell winds the tape round her elbow. Bert’s answer.
+goodnight-winding-5-bert = I didn't mean to rush you.
+
+# Nell winds the tape round her elbow.
+goodnight-winding-15-nell = I meant a short one.
+# Nell winds the tape round her elbow. Bert’s answer.
+goodnight-winding-15-bert = I liked the rest too.
+
+# Nell winds the tape round her elbow.
+goodnight-winding-40-nell = I can't let go yet.
+# Nell winds the tape round her elbow. Bert’s answer.
+goodnight-winding-40-bert = I'll come round.
+
+# Bert polishes the head with his shirt.
+goodnight-polish-0-nell = Use the cloth, Bert.
+# Bert polishes the head with his shirt. Bert’s answer.
+goodnight-polish-0-bert = I've started now.
+
+# Bert polishes the head with his shirt.
+goodnight-polish-2-nell = Your shirt, Bert.
+# Bert polishes the head with his shirt. Bert’s answer.
+goodnight-polish-2-bert = I'm round the back.
+
+# Bert polishes the head with his shirt.
+goodnight-polish-5-nell = That's clear enough.
+# Bert polishes the head with his shirt. Bert’s answer.
+goodnight-polish-5-bert = Just the little bit.
+
+# Bert polishes the head with his shirt.
+goodnight-polish-10-nell = I can hear you breathe.
+# Bert polishes the head with his shirt. Bert’s answer.
+goodnight-polish-10-bert = I'll do that indoors.
+
+# Bert polishes the head with his shirt.
+goodnight-polish-30-nell = You'll wear a hole.
+# Bert polishes the head with his shirt. Bert’s answer.
+goodnight-polish-30-bert = I've changed corners.
+
+# Nell catches a tap, which is a moth.
+goodnight-moth-0-nell = That same little tap.
+# Nell catches a tap, which is a moth. Bert’s answer.
+goodnight-moth-0-bert = I was expecting it.
+
+# Nell catches a tap, which is a moth.
+goodnight-moth-2-nell = I've got it.
+# Nell catches a tap, which is a moth. Bert’s answer.
+goodnight-moth-2-bert = Mind its wings.
+
+# Nell catches a tap, which is a moth.
+goodnight-moth-8-nell = I can still hear it.
+# Nell catches a tap, which is a moth. Bert’s answer.
+goodnight-moth-8-bert = You left a little.
+
+# Nell catches a tap, which is a moth.
+goodnight-moth-25-nell = There's a click now.
+# Nell catches a tap, which is a moth. Bert’s answer.
+goodnight-moth-25-bert = I know where we are.
+
+# Bert listens to the wastebasket for what was lost.
+goodnight-basket-0-nell = There's nothing left.
+# Bert listens to the wastebasket for what was lost. Bert’s answer.
+goodnight-basket-0-bert = There is down here.
+
+# Bert listens to the wastebasket for what was lost.
+goodnight-basket-3-nell = Don't tip it out.
+# Bert listens to the wastebasket for what was lost. Bert’s answer.
+goodnight-basket-3-bert = I'm listening.
+
+# Bert listens to the wastebasket for what was lost.
+goodnight-basket-8-nell = That's the bit we lost.
+# Bert listens to the wastebasket for what was lost. Bert’s answer.
+goodnight-basket-8-bert = It was quite distinct.
+
+# Bert listens to the wastebasket for what was lost.
+goodnight-basket-15-nell = It's mostly dust.
+# Bert listens to the wastebasket for what was lost. Bert’s answer.
+goodnight-basket-15-bert = I heard my name.
+
+# Bert listens to the wastebasket for what was lost.
+goodnight-basket-45-nell = I'll empty it tomorrow.
+# Bert listens to the wastebasket for what was lost. Bert’s answer.
+goodnight-basket-45-bert = After the last one.
+
+# Bert has put on one thing more, and comes to the door.
+goodnight-dress1-0-nell = Expecting company?
+# Bert has put on one thing more, and comes to the door. Bert’s answer.
+goodnight-dress1-0-bert = I heard several of you.
+
+# Bert has put on one thing more, and comes to the door.
+goodnight-dress2-0-nell = That scarf's still wet.
+# Bert has put on one thing more, and comes to the door. Bert’s answer.
+goodnight-dress2-0-bert = Only at your end.
+
+# Bert has put on one thing more, and comes to the door.
+goodnight-dress3-0-nell = Where are you going?
+# Bert has put on one thing more, and comes to the door. Bert’s answer.
+goodnight-dress3-0-bert = Back to bed. Properly.
+
+# Bert has put on one thing more, and comes to the door.
+goodnight-dress4-0-nell = That's your best one.
+# Bert has put on one thing more, and comes to the door. Bert’s answer.
+goodnight-dress4-0-bert = You came to the door.
+
+# Bert has put on one thing more, and comes to the door.
+goodnight-dress5-0-nell = It's only me, Bert.
+# Bert has put on one thing more, and comes to the door. Bert’s answer.
+goodnight-dress5-0-bert = Yes, but once an hour.
+
+# Bert has put on one thing more, and comes to the door.
+goodnight-dress6-480-nell = You won't need a hat.
+# Bert has put on one thing more, and comes to the door. Bert’s answer.
+goodnight-dress6-480-bert = I'd like to raise it.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-5-nell = That was goodnight.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-5-bert = Yes. Goodnight.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-30-nell = You have to be up at five.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-30-bert = Which five?
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-60-nell = You needn't wait for me.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-60-bert = I was waiting for the end.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-90-nell = That was the end.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-90-bert = There's another one.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-120-nell = That's my first goodnight.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-120-bert = You sounded wide awake.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-140-nell = That one's from eight.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-140-bert = I was going to bed then.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-160-nell = I was in bed for that one.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-160-bert = I waved at the window.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-180-nell = That's you saying Nell.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-180-bert = I wondered how he knew.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-200-nell = You've answered yourself.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-200-bert = I was the only one up.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-220-nell = Did you get an answer?
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-220-bert = I'm afraid I did.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-240-nell = That's yesterday's.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-240-bert = It came this morning.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-260-nell = Leave it till tomorrow.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-260-bert = I did.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-280-nell = He thinks it's bedtime.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-280-bert = Nobody's told him.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-300-nell = Let one go by.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-300-bert = Which one?
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-320-nell = Did you let that one go?
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-320-bert = I said sorry instead.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-340-nell = No more apologies.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-340-bert = Sorry.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-360-nell = Try a nod.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-360-bert = Did you get it?
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-380-nell = I heard you nod.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-380-bert = It was the collar.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-400-nell = Just blink, then.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-400-bert = Come a little nearer.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-420-nell = What did you say?
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-420-bert = Nothing. Very distinctly.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-440-nell = I heard you stop.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-440-bert = I did it very slowly.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-460-nell = Keep your hands still.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-460-bert = One of them's gone numb.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-480-nell = Your lunch is wrapped.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-480-bert = I'll take it in.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-505-nell = Shall I wake you at five?
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-505-bert = If you find me asleep.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-525-nell = I won't say goodnight.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-525-bert = I'll listen out for it.
+
+# The sound has died away.
+goodnight-quiet-120-nell = That was the last one.
+# The sound has died away. Bert’s answer.
+goodnight-quiet-120-bert = I'll give it a minute.
+
+# The sound has died away.
+goodnight-quiet-180-nell = How long is a minute?
+# The sound has died away. Bert’s answer.
+goodnight-quiet-180-bert = I keep starting again.
+
+# The sound has died away.
+goodnight-quiet-240-nell = Who are you waiting for?
+# The sound has died away. Bert’s answer.
+goodnight-quiet-240-bert = Me. I said I'd be back.
+
+# The sound has died away.
+goodnight-quiet-300-nell = What if nobody answers?
+# The sound has died away. Bert’s answer.
+goodnight-quiet-300-bert = Then it'll be my turn.
+
+# The sound has died away.
+goodnight-quiet-360-nell = You can stop listening.
+# The sound has died away. Bert’s answer.
+goodnight-quiet-360-bert = How will I know when?
+
+# The sound has died away.
+goodnight-quiet-420-nell = Did I wake you?
+# The sound has died away. Bert’s answer.
+goodnight-quiet-420-bert = I was lying down awake.
+
+# The sound has died away.
+goodnight-quiet-505-nell = Shall I set the alarm?
+# The sound has died away. Bert’s answer.
+goodnight-quiet-505-bert = It'll expect an answer.
+
+## Drone lab
+
+drone-lab-adds-the-drone-to-the-song = Adds the drone to the song as a track, with the lab as its instrument
+drone-lab-amount = AMOUNT
+drone-lab-drag-a-voice-to-another-pitch = Drag a voice to another pitch
+drone-lab-drag-across = Drag across
+drone-lab-drag-from-one-circle-to-another = Drag from one circle to another, or tap one and then the other. Drag a number to set how much.
+drone-lab-drag-in-the-cube-x-and = Drag in the cube: X and Y. Pull past its edge, or drag the rail: Z. Double-click: the middle
+drone-lab-drag-it-onto-any-control-hold = Drag it onto any control. Hold: its shape
+drone-lab-drag-it-onto-anything-with-a = Drag it onto anything with a knob
+drone-lab-drag-to-where-it-goes-or = Drag to where it goes, or tap it and then the place
+drone-lab-each-voice-hears-every-lfo-this = Each voice hears every LFO this far after the voice before it
+# Nothing is kept here.
+drone-lab-empty = EMPTY
+drone-lab-feedback-circle = Feedback circle
+drone-lab-feedback-of = { $name }, feedback
+drone-lab-filter-bank = FILTER BANK
+drone-lab-final-mix = FINAL MIX
+# Effects that every voice goes through.
+drone-lab-for-all = FOR ALL
+drone-lab-from-behind = FROM BEHIND
+# A line that carries sound from one thing to another.
+drone-lab-from-to = { $from } to { $to }
+# How long a note takes to reach another.
+drone-lab-glide = GLIDE
+# The move that was stopped goes on.
+drone-lab-go-on = GO ON
+# Other names for the same chord in another tuning.
+drone-lab-hear-it-as = HEAR IT AS
+drone-lab-heard-on = Heard on
+# Stops a move from one sound to another where it is.
+drone-lab-hold = HOLD
+drone-lab-in-orbit = In orbit
+drone-lab-in-orbit-or-where-its-pan = In orbit, or where its pan puts it
+drone-lab-keep-in-song = KEEP IN SONG
+# $slot is A, B, C or D.
+drone-lab-keeps-the-sound = Keeps the sound as it is now as { $slot }
+drone-lab-knob-tip = { $name }. Drag up or down; tap to see it large or take it away
+# The cube that sets the shape of a slow wave.
+drone-lab-lfo-cube = LFO { $index } cube
+drone-lab-lfo-number = LFO { $index }
+# LFO is a slow wave that moves a control. $shape is the name of the wave: SINE, SAW.
+drone-lab-lfo-shape = LFO { $index }: { $shape }
+drone-lab-lfos = LFOs
+drone-lab-lfos-caps = LFOS
+# Followed by the controls that a slow wave moves.
+drone-lab-moves = MOVES
+drone-lab-name = Name
+drone-lab-name-caps = NAME
+drone-lab-noise-colour = NOISE COLOUR
+# The note the drone stands on.
+drone-lab-note = Note
+drone-lab-nothing-comes-in = nothing comes in
+drone-lab-octave = Octave
+drone-lab-open-as-a-new-song = OPEN AS A NEW SONG
+drone-lab-panned = Panned
+# The holes of a wheel that say when a voice sounds.
+drone-lab-pegs-of-voice = Pegs of voice { $index }
+# Where a voice stands round your head.
+drone-lab-place-number = PLACE { $index }
+drone-lab-play-drone = PLAY DRONE
+drone-lab-saved-by-you = Saved by you
+# The voice does not go round your head.
+drone-lab-still = STILL
+drone-lab-tap-a-number-to-send-that = Tap a number to send that voice round your head
+drone-lab-tap-then-tap-a-control = Tap, then tap a control
+drone-lab-tempo = TEMPO
+# The move from one kept sound to another.
+drone-lab-the-move = The move
+drone-lab-the-pitches-of-the-tuning-two = The pitches of the tuning, two octaves under the root to three over it, and the four voices among them
+drone-lab-the-same-from-behind-you = The same from behind you
+drone-lab-the-voices-round-your-head-from = The voices round your head, from above
+# Thousands of hertz on the edge of a small picture: 1k, 10k. Keep it as short as this.
+drone-lab-thousands = { $value }k
+# How long a move, a wave or an echo takes.
+drone-lab-time = TIME
+# A handle to drag on the picture. $name says what it changes.
+drone-lab-voice-grip = Voice { $index }, { $name }
+# One of the four held sounds of the drone.
+drone-lab-voice-number = Voice { $index }
+drone-lab-voice-to-voice = VOICE TO VOICE
+# The wave of one of the four held sounds.
+drone-lab-voice-wave = Voice { $index } wave
+# How long any change of the sound takes.
+drone-lab-weight = WEIGHT
+# The sounds a person kept.
+drone-lab-yours = Yours
+
+## Stellate 85
+
+stellate-85-a-new-piece-undo-brings-the = A NEW PIECE. UNDO BRINGS THE LAST ONE BACK.
+stellate-85-a-sound-is-eight-digits-each = A sound is eight digits, each 0 to 9 or A to F.
+stellate-85-a-syllable-goes-to-each-note = A syllable goes to each note
+stellate-85-add-a-place-after-this-one = Add a place after this one, with the same pattern
+# A bar of music, by its number, over the notes.
+stellate-85-bar-number = BAR { $index }
+stellate-85-bpm = BPM
+stellate-85-cursor-empty = Bar { $bar }, step { $step }, { $note }. Empty
+# What a screen reader says of the place the cursor is at. $note is the row: a note or a drum. $word is the syllable that is sung.
+stellate-85-cursor-on = Bar { $bar }, step { $step }, { $note }. { $kind ->
+    [hit] Hit
+   *[note] Note, { $steps } steps
+    }{ $loud ->
+    [yes] , loud
+   *[no] { "" }
+    }{ $sung ->
+    [yes] , { $word }
+   *[no] { "" }
+    }
+stellate-85-delete-the-picked-notes = Delete the picked notes
+stellate-85-edit = Edit { $name }, { $sound }
+stellate-85-edit-in-place = Edit { $name } in place { $index }, pattern { $pattern }{ $empty ->
+    [yes] , empty
+   *[no] { "" }
+    }
+# How many notes the instrument called $name can play at once: two or four.
+stellate-85-has-voices = { $voices ->
+    [2] { $name } has two voices.
+    [4] { $name } has four voices.
+   *[other] { $name } has { $voices } voices.
+    }
+stellate-85-is-your-song = { $name } is your song now. UNDO brings the last one back.
+stellate-85-kept-as-tracks = Kept as tracks { $first } to { $last }, playing pattern { $pattern } at your song's tempo.
+# A piano keyboard.
+stellate-85-keyboard = Keyboard
+# $name is the name of a piece.
+stellate-85-loaded = { $name } LOADED. PRESS PLAY.
+stellate-85-make-the-picked-notes-loud-or = Make the picked notes loud, or plain
+stellate-85-move-this-place-earlier = Move this place earlier
+stellate-85-move-this-place-later = Move this place later
+# Silences the instrument called $name.
+stellate-85-mute = Mute { $name }
+stellate-85-name = NAME
+# $error says why the piece cannot be put into the song. OPEN AS A NEW SONG is a button.
+stellate-85-new-song-needs-none = { $error } OPEN AS A NEW SONG needs none.
+stellate-85-next-sound = Next sound
+# A key can sound one note at a time.
+stellate-85-no-room = { $voices ->
+    [4] { $name } has four voices, and one note to a key. No room there.
+   *[other] { $name } has two voices, and one note to a key. No room there.
+    }
+stellate-85-no-words-the-voice-sings-ah = No words. The voice sings AH.
+stellate-85-notes-copied = { $count ->
+    [one] { $count } note copied. Paste puts them at the cursor.
+   *[other] { $count } notes copied. Paste puts them at the cursor.
+    }
+# The keys that play the drums.
+stellate-85-pads = Pads
+stellate-85-pattern-and-notes = Pattern and notes
+stellate-85-pick-some-notes-first = Pick some notes first.
+# A place in the order of the song, and the pattern it plays.
+stellate-85-place = Place { $index }, pattern { $pattern }
+# Followed by the pattern to choose for that place of the song.
+stellate-85-place-plays = PLACE { $index } PLAYS
+stellate-85-play = PLAY
+stellate-85-play-a-key-keys-held-together = PLAY A KEY. KEYS HELD TOGETHER MAKE A CHORD.
+stellate-85-put-in-some-notes-first-each = Put in some notes first: each one takes a syllable.
+# [ and ] are keys on the keyboard.
+stellate-85-roll = { $name } notes, pattern { $pattern }. Arrows move the cursor, Enter adds or removes a note, Shift and arrows move it, { "[" } and ] change its length
+stellate-85-show-higher-notes = Show higher notes
+stellate-85-show-lower-notes = Show lower notes
+stellate-85-sixteen-patterns-is-the-most = Sixteen patterns is the most.
+stellate-85-sound-before = Sound before
+stellate-85-sound-of = { $name } sound
+stellate-85-stellate-85 = STELLATE 85
+stellate-85-stop = STOP
+stellate-85-take-this-place-out-of-the = Take this place out of the song
+stellate-85-tempo-beats-a-minute = Tempo, beats a minute
+stellate-85-that-demo-did-not-open = That demo did not open.
+stellate-85-the-place-picked = The place picked
+stellate-85-the-song-a-column-a-place = The song, a column a place
+stellate-85-the-song-did-not-open = The song did not open.
+stellate-85-the-song-did-not-take-them = The song did not take them.
+stellate-85-the-sound-as-eight-digits = The sound as eight digits
+stellate-85-the-sound-did-not-start = The sound did not start.
+stellate-85-the-sound-stopped-press-play-to = The sound stopped. Press PLAY to start it again.
+# Followed by the four instruments to choose from.
+stellate-85-track = Track
+# The track of the instrument called $name.
+stellate-85-track-of = { $name } track
+# The words the voice sings.
+stellate-85-words = WORDS
+stellate-85-words-too-long = The words have { $syllables ->
+    [one] { $syllables } syllable
+   *[other] { $syllables } syllables
+    } and there are { $notes ->
+    [one] { $notes } note
+   *[other] { $notes } notes
+    }. Add { $more } more.
+
+## Sound workshops
+
+sound-workshops-bbc-radiophonic-workshop-study-a-lift = BBC Radiophonic Workshop study · A lift arriving on the moon. Cut a sound, change its speed and layer the returns.
+sound-workshops-choose-a-chord-then-sweep-the = Choose a chord, then sweep the strings. The take holds four bars.
+sound-workshops-choose-kept-loops-on-any-deck = Choose kept loops on any deck. Print WAV before closing this tab.
+# The chord, and how many notes have been strummed.
+sound-workshops-chord-notes = { $chord } · { $count ->
+    [one] { $count } note
+   *[other] { $count } notes
+    }
+sound-workshops-clear = Clear
+# Throws away the notes just played.
+sound-workshops-clear-take = Clear take
+sound-workshops-could-not-decode-this-recording = Could not decode this recording.
+sound-workshops-discs-added-to-video-scene-1 = Discs added to video scene 1 · Keep notes to play the glow
+sound-workshops-draw-from-left-to-right-height = Draw from left to right. Height selects pitch. Draw over a mark to erase it. Harmonics play at exact ratios here and round to the nearest semitone in the song.
+sound-workshops-film-lab = Film Lab
+sound-workshops-glitch-lab = Glitch Lab
+sound-workshops-keep-discs-in-video = Keep discs in video
+sound-workshops-keep-mix = Keep mix
+# Puts the notes into the song.
+sound-workshops-keep-notes = Keep notes
+# Chooses a recording from a file for one of three tape decks.
+sound-workshops-load-deck = Load deck { $index }
+sound-workshops-mix-name = Mix name
+sound-workshops-play-mix = Play mix
+sound-workshops-play-some-notes-first = Play some notes first
+sound-workshops-print-wav = Print WAV
+# $name is a recording just made. A tab is a page of the browser.
+sound-workshops-ready = { $name } · ready in this tab
+# The tape runs backwards.
+sound-workshops-reverse = Reverse
+sound-workshops-rhythmicon = Rhythmicon
+sound-workshops-solo = Solo
+
+## Optical labs
+
+optical-labs-choose-wipe-mode-and-two-consecutive = Choose wipe mode and two consecutive scenes.
+optical-labs-draw-on-the-picture-a-scratch = Draw on the picture. A scratch returns with its frame.
+optical-labs-frame-of = Frame { $index } / { $count }
+optical-labs-frames-over = { $count } frames over { $time }
+optical-labs-keep-clip = Keep clip
+# $name is a scene of the video.
+optical-labs-kept-in = Kept in { $name }
+optical-labs-one-print-per-loop-print-movie = One print per loop · Print movie includes the soundtrack
+optical-labs-open-video = Open video
+optical-labs-pause = Pause
+optical-labs-print-frame = Print frame
+optical-labs-print-movie = Print movie
+optical-labs-print-png-sheet = Print PNG sheet
+optical-labs-printing = Printing { $count } frames
+optical-labs-run = Run
+optical-labs-set-incoming-wipe = Set incoming wipe
+optical-labs-undo-stroke = Undo stroke
+# A wipe is a change from one picture to the next. $name is a scene of the video.
+optical-labs-wipe-into = Wipe into { $name }
+
+## Changes over the song
+
+# One setting has a different use in each kind of modelled instrument; the uses are listed. Pos is the place struck, Stops are those of an organ, Cube X is a direction in a cube of sounds.
+song-lane-expression-1 = Pos / Stops / Cube X
+song-lane-expression-2 = Bow / Snare / Cube Y
+song-lane-expression-3 = Open / Vibrato / Cube Z
+song-lane-expression-4 = Stick / Chiff / Attack
+song-lane-expression-5 = Swell / Brightness
+song-lane-expression-6 = Room / Hall / Rotary
+# A setting of a sound that changes over the song: roughness.
+song-lane-grit = Grit
+# A setting of a sound that changes over the song: how high it is.
+song-lane-pitch = Tune / Pitch
+song-lane-width = Width
+
+## Controls
+
+control-cube-hint = Drag the point. Past the sheet’s edge, the sheet comes too
+# Read aloud for a list of choices that has no other name.
+control-menu = Menu
+# One letter on a rail beside a cube: the third direction.
+control-z = Z
+# $choice is what is chosen now.
+hw-controls-click-to-cycle = { $choice } (click to cycle)
+# Read aloud for the field where the number of a knob is typed.
+hw-controls-value-of = { $name } value
+
+## The shelf
+
+# How a recording was made to sound old. $name is what aged it, as TAPE.
+sys-aging = { $name } AGING
+sys-modules-analog-desk-coloration-soft-transformer-drive = Analog desk coloration & soft transformer drive.
+sys-modules-arrange-verses-choruses-bridges-and-energy = Arrange verses, choruses, bridges, and energy arcs.
+sys-modules-broken-syncopated-808-beats-and-robotic = Broken syncopated 808 beats and robotic FM arpeggios.
+sys-modules-build-a-chord = BUILD A CHORD
+sys-modules-build-intervals-triads-inversions-and-sevenths = Build intervals, triads, inversions and sevenths by hand and ear.
+sys-modules-choose-a-case-put-modules-in = Choose a case, put modules in it, patch them with cords, and play it from a track. Fifty modules, and your own in SPL.
+sys-modules-choose-a-genre-and-write-a = Choose a genre and write a melody, chords, bass and contrasting sections.
+sys-modules-chords-studio = CHORDS STUDIO
+sys-modules-circle-of-fifths-tonnetz = CIRCLE OF FIFTHS & TONNETZ
+sys-modules-click-to-filter-and-audition-wav = Click to filter and audition WAV samples from this CD.
+sys-modules-digital = DIGITAL
+# A way to make a recording sound old: a gramophone record.
+sys-modules-disc = DISC
+sys-modules-drifting-chorus-modulation-tape-wobble = Drifting chorus modulation & tape wobble.
+sys-modules-ear-lab = EAR LAB
+sys-modules-early-12-bit-sampler-grit-aliasing = Early 12-bit sampler grit, aliasing & punchy crunch.
+sys-modules-eurorack = EURORACK
+sys-modules-fast-chopped-breaks-over-rolling-sub = Fast chopped breaks over rolling sub and reese bass.
+# A way to make a recording sound old: the sound track of a film.
+sys-modules-film = FILM
+sys-modules-four-on-the-floor-kick-off = Four-on-the-floor kick, off-beat hats, warm minor 7th stabs.
+sys-modules-gated-snare-arpeggiated-analog-bass-bright = Gated snare, arpeggiated analog bass, bright nostalgic leads.
+sys-modules-hands-on-diatonic-chord-room-with = Hands-on diatonic chord room with progression playback.
+sys-modules-hypnotic-warehouse-pulse-industrial-textures-driving = Hypnotic warehouse pulse, industrial textures, driving rumble.
+sys-modules-interactive-lessons-with-live-keyboard-grid = Interactive lessons with live keyboard/grid checks and model answers.
+# The name of a machine of four loops that wear out.
+sys-modules-loss = LOSS
+sys-modules-machines = MACHINES
+# A way to make a recording sound old: its pitch wavers.
+sys-modules-motion = MOTION
+sys-modules-natural-studio-ambience-acoustic-air = Natural studio ambience & acoustic air.
+sys-modules-one-drop-space-skank-chords-long = One-drop space, skank chords, long tape echo throws.
+sys-modules-open-the-full-circle-of-fifths = Open the full Circle of Fifths, Tonnetz lattice, and voice-leading editor.
+sys-modules-optical-soundtrack-compression-flutter-nostalgic-grain = Optical soundtrack compression, flutter & nostalgic grain.
+sys-modules-piano-sight-reading = PIANO SIGHT-READING
+sys-modules-practise-piano-with-midi-at-1 = Practise piano with MIDI at 1 bpm up to performance tempo.
+sys-modules-read-music = READ MUSIC
+sys-modules-read-treble-and-bass-clefs-rhythm = Read treble and bass clefs, rhythm, rests, accidentals and chords.
+sys-modules-record-a-song-into-four-loops = Record a song into four loops and listen as each copy changes.
+# The sound of a room, added to a recording.
+sys-modules-room = ROOM
+sys-modules-slow-evolving-pads-long-reverb-tails = Slow evolving pads, long reverb tails, sparse harmonic drift.
+sys-modules-song-form-studio = SONG FORM STUDIO
+sys-modules-squelchy-resonant-303-bassline-twisting-over = Squelchy resonant 303 bassline twisting over punchy drums.
+sys-modules-swing-ride-cymbal-walking-bass-extended = Swing ride cymbal, walking bass, extended 9th/13th voicings.
+sys-modules-swung-breakbeat-deep-sub-bass-dusty = Swung breakbeat, deep sub bass, dusty jazz tine EP chords.
+# A way to make a recording sound old.
+sys-modules-tape = TAPE
+sys-modules-tight-syncopated-snare-slap-bass-pocket = Tight syncopated snare, slap bass pocket, brass stabs.
+sys-modules-train-intervals-triads-and-chord-progressions = Train intervals, triads, and chord progressions by ear.
+sys-modules-vinyl-crackle-warm-bass-contour-subtle = Vinyl crackle, warm bass contour & subtle surface noise.
+sys-modules-warm-saturation-wow-flutter-gentle-high = Warm saturation, wow/flutter, gentle high roll-off & hiss.
+sys-modules-warm-tape-wow-soft-dusty-drums = Warm tape wow, soft dusty drums, relaxed seventh chords.
+sys-modules-write-my-first-song = WRITE MY FIRST SONG
+# $what says which pieces the book has.
+sys-practise-own-speed = { $what } · Practise at your own speed with a MIDI keyboard.
+# $family is the kind of music, as HOUSE.
+sys-saved-genre = Saved custom genre profile ({ $family }).
+
+## Files of notes
+
+note-files-add-instead = Add to { $song } instead
+note-files-added-to = Added to { $song }
+# What was in a file of notes. A sound here is one instrument of it. The space at the end is wanted.
+note-files-counts = { $sounds ->
+    [one] { $sounds } sound
+   *[other] { $sounds } sounds
+    }, { $notes ->
+    [one] { $notes } note
+   *[other] { $notes } notes
+    }, { $bars ->
+    [one] { $bars } bar
+   *[other] { $bars } bars
+    }.{ " " }
+note-files-full = { $song } has { $count } sounds, the most there can be
+note-files-its-own-song-stays-with-these = Its own song stays, with these sounds beside it
+note-files-not-added = Not added. { $reason }
+note-files-not-quite-the-same = Not quite the same
+note-files-reading = Reading { $file }
+note-files-sounds = Sounds
+note-files-undo-brings-back = Undo brings { $song } back
+note-files-undo-takes-them-out-again = Undo takes them out again
+note-files-what-came-in = What came in
+note-files-cannot-read = Stellate can’t read { $file }
+note-files-too-big = { $file } is too big to be notes
+
+## Studio scripts
+
+studio-runner-building-the-song = Building the song…
+studio-runner-closed-here = { $name } closed here, because another studio was opened.
+studio-runner-four-on-the-floor-with-off = Four on the floor with off-beat hats and warm chords
+studio-runner-one-drop-space-skank-chords-and = One-drop space, skank chords, and long tape echo throws
+studio-runner-open-it-here = Open it here
+studio-runner-rapid-chopped-breakbeat-riding-over-a = Rapid chopped breakbeat riding over a deep rolling sub
+studio-runner-resonant-303-bassline-twisting-over-punchy = Resonant 303 bassline twisting over punchy drum machines
+studio-runner-swung-golden-era-break-with-dusty = Swung golden-era break with dusty minor jazz chords
+studio-runner-syncopated-808-rhythms-with-icy-machine = Syncopated 808 rhythms with icy machine arpeggios
+studio-runner-this-studio-opens-as-shipped-without = This studio opens as shipped, without your edits
+
+## Life lab
+
+life-lab-a-new-picture-each-time-the = A new picture each time the grid comes round
+life-lab-a-pattern-with-a-life-sub = A pattern with a LIFE Sub in it: it goes on growing in the song
+# A new picture each time the grid has been played through.
+life-lab-every-time-round = EVERY TIME ROUND
+# Shows the next picture of cells that live and die.
+life-lab-grow = GROW
+# A Sub is a part of a pattern that changes each time it plays.
+life-lab-keep-as-sub = KEEP AS SUB
+# Puts the picture into the song as a pattern of notes.
+life-lab-keep-notes = KEEP NOTES
+life-lab-picture = Picture { $index }
+life-lab-the-next-picture = The next picture
+life-lab-this-picture-as-a-pattern-of = This picture as a pattern of ordinary notes
+
+## Knobs of a keyboard
+
+midi-knobs-follow-a-controller = Follow a controller
+midi-knobs-follow-another-controller = Follow another controller
+# A controller is one knob of a keyboard, known by its number, $index.
+midi-knobs-follows = { $knob } follows controller { $index }
+midi-knobs-follows-nothing = { $knob } follows nothing now
+midi-knobs-midi = MIDI
+midi-knobs-no-longer-teaching-knobs = No longer teaching knobs
+# A controller is one knob of a keyboard, known by its number, $index.
+midi-knobs-stop-following = Stop following controller { $index }
+midi-knobs-will-follow = Move a knob on your controller: { $knob } will follow it
+
+## Kinds of sound
+
+sound-kinds-models-fm-grains-and-four-voices = Models, FM, grains, and four voices mixed
+# $kind is a way to make a sound, as CUBE.
+sound-kinds-no-drum-kits = { $kind } has no drum kits
+sound-kinds-racks-and-studios-each-with-a = Racks and studios, each with a page of its own
+sound-kinds-recordings-and-sound-files-on-the = Recordings and sound files on the timeline. The notes stay, and wait
+sound-kinds-recordings-played-by-the-notes = Recordings played by the notes
+sound-kinds-singers-and-speakers-for-the-words = Singers and speakers, for the words of the track
+sound-kinds-waves-and-cubes-of-waves-to = Waves, and cubes of waves to move through
+
+## Pictures
+
+picture-page-drawing-it = Drawing it
+# $name is the script that draws it.
+picture-page-made-by = The picture { $name } makes
+picture-page-pause = Pause
+# Which pictures of the video this one is laid over.
+picture-page-shown-on = Shown on
+picture-page-where-in-the-picture = Where in the picture
+
+## Recordings kept
+
+takes-could-not-keep = A recording could not be kept in this browser: { $reason }. Save the song as a file.
+takes-could-not-read = A recording could not be read back: { $reason }
