@@ -15,7 +15,7 @@ const M = window.S88, A = window.S88App, C = window.S88C, U = window.S88State.U,
 const step = () => /** @type {any} */ (A.roomStep()), mine = () => { const r = A.room(); return !!r && r.surface === 'voices' && !!U.room.id; };
 const wait = (/** @type {number} */ ms) => new Promise(res => setTimeout(res, ms));
 const clone = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
-const st = { m: /** @type {Made} */ ({ id: '', name: '', bpm: 90, len: 16, voices: [] }), at: /** @type {number[]} */ ([]), you: -1, youIs: '', was: -1, taken: false, lag: 0, snap: /** @type {Made | null} */ (null), first: /** @type {string[]} */ ([]),
+const st = { m: /** @type {Made} */ ({ id: '', name: '', bpm: 90, len: 16, voices: [] }), at: /** @type {number[]} */ ([]), vib: /** @type {number[][]} */ ([]), you: -1, youIs: '', was: -1, taken: false, lag: 0, snap: /** @type {Made | null} */ (null), first: /** @type {string[]} */ ([]),
   taps: /** @type {{ ms: number, ok: boolean, id: number }[]} */ ([]), raw: /** @type {number[]} */ ([]), count: 0, run: 0, last: -1, down: false, note: -1, held: 0, heldAt: 0, flash: 0, got: /** @type {Record<number, number>} */ ({}) };
 const thing = () => W.get(st.m.id), voice = (/** @type {any} */ name) => st.m.voices.find(v => v.name === String(name)), slot = () => (step() && step().slot) || 8, span = () => (step() && step().span) || st.m.len; // (a piece that goes round more than once is written in one round, and all the others follow)
 const write = (/** @type {Op[]} */ ops) => { if (ops.length) Doc.dispatch(ops, { label: 'THE VOICES', history: false }); };
@@ -47,14 +47,15 @@ function sync() {
     const t = st.at[i], tr = s.tracks[t]; if (!tr) return; const p = tr.cur || 0, notes = heardOf(v).map(q => M.note({ s: q.s, n: q.n, l: q.l, v: q.v || 96 }));
     if (JSON.stringify(tr.patterns[p].notes.map(q => [q.s, q.n, q.l])) !== JSON.stringify(notes.map((/** @type {Note} */ q) => [q.s, q.n, q.l]))) ops.push(O.set(['tracks', t, 'patterns', p, 'notes'], notes));
     if (!!tr.mute !== !v.on) ops.push(O.set(['tracks', t, 'mute'], v.on ? 0 : 1));
-    (tr.patch.ops || []).forEach((q, k) => { if (q.type !== 'OFF' && (q.fine || 0) !== v.cents) ops.push(O.set(['tracks', t, 'patch', 'ops', k, 'fine'], v.cents)); }); });
+    (tr.patch.ops || []).forEach((q, k) => { if (q.type !== 'OFF' && (q.fine || 0) !== v.cents) ops.push(O.set(['tracks', t, 'patch', 'ops', k, 'fine'], v.cents)); });
+    (st.vib[i] || []).forEach((amt, k) => { const q = (tr.patch.mod || [])[k], to = step() && step().tune ? 0 : amt; if (q && q.dst === 'PITCH' && q.amt !== to) ops.push(O.set(['tracks', t, 'patch', 'mod', k, 'amt'], to)); }); }); // (tuned with a still voice: a vibrato hides the beating)
   write(ops);
 }
 const tempo = (/** @type {number} */ b) => { st.m.bpm = b; if (M.song.bpm !== b) write([O.set(['bpm'], b)]); };
 /** a song of m's voices, each on a track, with one more for you */
 function lay() {
   const x = thing(), s0 = /** @type {Song} */ (clone(A.INIT.song())); if (!x) return; const got = A.worldExampleOps(s0, x); if (!got) return; let s = O.applyAll(s0, got.ops);
-  st.at = st.m.voices.map(v => s.tracks.findIndex(t => t.name === v.name)); s = O.applyAll(s, E.addTrack(s, { name: 'YOU', mode: 0 })); st.you = s.tracks.length - 1; st.youIs = '';
+  st.at = st.m.voices.map(v => s.tracks.findIndex(t => t.name === v.name)); st.vib = st.at.map(t => (s.tracks[t].patch.mod || []).map((/** @type {any} */ q) => q.amt)); s = O.applyAll(s, E.addTrack(s, { name: 'YOU', mode: 0 })); st.you = s.tracks.length - 1; st.youIs = '';
   const on = going(); if (on) C.exec('transport.stop'); A.setSong(JSON.stringify(s), null, { label: st.m.name, quiet: true }); U.track = U.room.track = st.at[0]; sync(); yours(); if (on) go();
 }
 /** an example of the shelf, or one written in the lesson, taken as it stands @param {any} x */
@@ -107,10 +108,10 @@ const heldFor = () => { if (st.heldAt && going()) { const now = Date.now(); st.h
 // ---- what a step starts from, and its answer for a step that comes after it
 /** @param {any} x */
 function set(x) { if (!x) return; if (x.use) use(x.use); if (x.bpm) tempo(x.bpm);
+  for (const [n, t] of Object.entries(x.write || {})) { const v = voice(n); if (v) v.notes = /** @type {any} */ (W.voice(String(t)).notes).map((/** @type {any} */ q) => ({ s: q.s, n: q.n, l: q.l, v: q.v || 96 })); }
   for (const [n, k] of Object.entries(x.move || {})) { const v = voice(n); if (v) { move(v, /** @type {number} */ (k)); v.moved = 0; } }
   for (const [n, k] of Object.entries(x.enter || {})) { const v = voice(n); if (v) enter(v, /** @type {number} */ (k)); }
   for (const [n, k] of Object.entries(x.cents || {})) { const v = voice(n); if (v) tune(v, /** @type {number} */ (k)); }
-  for (const [n, t] of Object.entries(x.write || {})) { const v = voice(n); if (v) v.notes = /** @type {any} */ (W.voice(String(t)).notes).map((/** @type {any} */ q) => ({ s: q.s, n: q.n, l: q.l, v: q.v || 96 })); }
   if (x.hear) hear(x.hear.length ? x.hear : null); sync(); }
 /** @param {any} c */
 function done(c) { for (const q of (c && c.all) || (c ? [c] : [])) {
@@ -152,10 +153,10 @@ function scoreOf(c) {
   if (c.held) return n(Math.floor(heldFor()), c.held.secs, 'SECONDS HELD');
   if (c.voices) { const l = st.m.voices; return n(l.filter(v => v.on === c.voices.includes(v.name)).length, l.length, 'VOICES AS ASKED'); }
   if (c.enters) { const l = Object.entries(c.enters), miss = l.find(([k, s]) => { const v = voice(k); return !v || !v.on || v.shift !== s; }), beats = (/** @type {number} */ s) => s / 4 + ' BEATS';
-    if (!miss) return n(l.length, l.length, 'VOICES IN PLACE'); const v = voice(miss[0]), to = /** @type {number} */ (miss[1]) / st.m.len; if (!v || !v.on) return n(l.filter(([k, s]) => { const x = voice(k); return !!x && x.on && x.shift === s; }).length, l.length, 'VOICES IN PLACE'); return A.roomMeter(miss[0] + ' COMES IN AFTER ' + beats(v.shift), v.shift / st.m.len, to - 0.012, to + 0.012, false); }
+    if (!miss) return n(l.length, l.length, 'IN PLACE'); const v = voice(miss[0]), to = /** @type {number} */ (miss[1]) / st.m.len; if (!v || !v.on) return n(l.filter(([k, s]) => { const x = voice(k); return !!x && x.on && x.shift === s; }).length, l.length, 'IN PLACE'); return A.roomMeter(miss[0] + ' COMES IN AFTER ' + beats(v.shift), v.shift / st.m.len, to - 0.012, to + 0.012, false); }
   if (c.apart) { const v = voice(c.apart.voice), k = v ? v.moved : 0, to = c.apart.by, at = (/** @type {number} */ q) => (q + 9) / 18; return A.roomMeter(k ? Math.abs(k) + (Math.abs(k) === 1 ? ' NOTE ' : ' NOTES ') + (k < 0 ? 'LOWER' : 'HIGHER') : 'NOT MOVED YET', at(k), at(to) - 0.02, at(to) + 0.02, k === to); }
   if (c.wrote) { const q = written(c.wrote); return n(q.have, q.need, 'IN PLACE'); }
-  if (c.mirrors) return n(mirrored(c.mirrors), c.mirrors.n, 'MOVES OPPOSITE'); if (c.rubs) return n(rubbing(c.rubs), c.rubs.n, 'SECONDS');
+  if (c.mirrors) return n(mirrored(c.mirrors), c.mirrors.n, 'MOVES OPPOSITE'); if (c.rubs) return n(rubbing(c.rubs), c.rubs.n, 'A SECOND APART');
   if (c.cents) { const v = voice(c.cents.voice), k = v ? v.cents : 0, at = (/** @type {number} */ q) => (q + 60) / 120; return A.roomMeter((k > 0 ? '+' : '') + k + ' CENTS', at(k), at(c.cents.lo), at(c.cents.hi), k >= c.cents.lo && k <= c.cents.hi); }
   if (c.own != null) return n(changes(), c.own, c.own === 1 ? 'CHANGE' : 'CHANGES');
   return undefined;

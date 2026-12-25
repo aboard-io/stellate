@@ -5,13 +5,18 @@
 use "room"
 use "voicing"
 
+# the three who answer, singing all the way through
+def all_through()
+  return {"MESU BOCHE": "e4@4 e4@4 e4@4 e4@4 | e4@4 e4@4 e4@8 | f4@4 f4@4 e4@8 | e4@16 | e4@4 e4@4 e4@4 e4@4 | e4@4 e4@4 e4@8 | f4@4 f4@4 e4@8 | e4@16", CONTRA: "g3@4 g3@4 g3@4 g3@4 | g3@4 g3@4 g3@8 | g3@4 g3@4 g3@8 | g3@16 | g3@4 g3@4 g3@4 g3@4 | g3@4 g3@4 g3@8 | g3@4 g3@4 g3@8 | g3@16", BASSU: "c3@4 c3@4 c3@4 c3@4 | c3@4 c3@4 c3@8 | c3@4 c3@4 c3@8 | c3@16 | c3@4 c3@4 c3@4 c3@4 | c3@4 c3@4 c3@8 | c3@4 c3@4 c3@8 | c3@16"}
+end
+
 let room = {
   title: "Four men in Sardinia", surface: "voices",
   lesson: [
     from_piece(listening("One begins", "Listen. Boche sings alone, and then the others answer.", 14, "Four men stand close in a circle. Boche has the words, and the three others sing syllables such as bim and bam."), "harmony/sardinia/cantu-a-tenore"),
     with_voices(from_piece(singing("Sing bassu", "Wait for the second half. Then tap the low notes of bassu.", "BASSU", 8, "Bassu takes the note that boche gave, and sings it with a pressed, rough throat. Our choir sings it plainly."), "harmony/sardinia/cantu-a-tenore"), ["BOCHE"]),
-    with_voices(with_distances(with_moves(from_piece(shifting("Contra", "Contra sings with bassu. Move it up four notes.", "CONTRA", 4, "Now it stands a fifth above bassu. The two low voices are the floor of the song."), "harmony/sardinia/cantu-a-tenore"), {CONTRA: -4}), "BASSU", "CONTRA"), ["BASSU", "CONTRA"]),
-    with_voices(from_piece(leaving_only("Mesu boche", "Bring in the other two voices.", ["BOCHE", "MESU BOCHE", "CONTRA", "BASSU"], "Mesu boche, the half voice, sits on top of the chord and moves the most of the three."), "harmony/sardinia/cantu-a-tenore"), ["CONTRA", "BASSU"]),
+    with_voices(with_distances(with_moves(with_lines(from_piece(shifting("Contra", "Contra sings with bassu. Move it up four notes.", "CONTRA", 4, "Now it stands a fifth above bassu. The two low voices are the floor of the song."), "harmony/sardinia/cantu-a-tenore"), all_through()), {CONTRA: -4}), "BASSU", "CONTRA"), ["BASSU", "CONTRA"]),
+    with_voices(with_lines(from_piece(leaving_only("Mesu boche", "Bring in the other two voices.", ["BOCHE", "MESU BOCHE", "CONTRA", "BASSU"], "Mesu boche, the half voice, sits on top of the chord and moves the most of the three."), "harmony/sardinia/cantu-a-tenore"), all_through()), ["CONTRA", "BASSU"]),
     from_piece(leaving_only("Without contra", "Leave out contra, and hear what it was doing.", ["BOCHE", "MESU BOCHE", "BASSU"], "The chord is thin without its fifth. Each of the four is one man, so each is missed."), "harmony/sardinia/cantu-a-tenore"),
     from_piece(composing("Be boche", "Change four places in what boche sings.", ["BOCHE"], 4, "Boche leads, and may change the tune as he likes. The other three follow him."), "harmony/sardinia/cantu-a-tenore"),
     taking("Add your four voices to your song.", "One free voice and three that move as one. Each village has its own way, and people there can tell them apart.")

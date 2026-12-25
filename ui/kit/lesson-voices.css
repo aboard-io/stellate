@@ -31,6 +31,7 @@
 .vx [hidden] { display: none; }
 @media (max-width: 760px) {
   .vx { gap: 10px; } .vx-pic { margin: 0 -6px; padding: 4px 4px 0; } .vx-pick { min-height: 44px; } .vx-voice { padding: 2px 10px 2px 4px; gap: 4px; } .vx-who { width: 32px; height: 32px; }
+  .vx-row.is-many { flex-wrap: nowrap; gap: 6px; } .is-many .vx-voice { position: relative; flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 0; padding: 4px 2px; font-size: 12px; line-height: 1.2; text-align: center; } .is-many .vx-voice small { position: absolute; top: 3px; right: 3px; }
   .vx-side { display: contents; } .vx-hands { position: sticky; bottom: 0; z-index: 4; gap: 8px; margin: 0 -14px; padding: 8px 14px 14px; background: var(--bg); } .vx-pad { min-height: 84px; }
   .lr:has(.vx) .lr-learned.is-empty { display: none; }
 }
