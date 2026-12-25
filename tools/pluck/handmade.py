@@ -1,4 +1,4 @@
-"""PLUCK LAB: the hand drums, shoes and gongs there is no recording of here, worked out as taiko.py does its drum: how a head of
+"""PLUCK LAB: the hand drums and gongs there is no recording of here, worked out as taiko.py does its drum: how a head of
 that size, weight and tension moves, what the hand leaves on it, and what its shell adds. The strokes of each are in
 HandStrokes.inc's order of PLACE. The numbers are from what has been measured and published:
   a plain head      Bessel's shapes, the low ones brought down by the air they carry (Rossing, Science of Percussion Instruments)
@@ -77,18 +77,6 @@ def keep(name, at, key, rows, band, seed=1, fast=(300, .3), slow=(40, .4), slowD
 
 def make():
     R = lambda s: np.random.default_rng(s)
-    # a finger snapped on the palm's pad: air shut in the hollow of the hand, about 1.5 kHz and its next at 3
-    keep('snap', 36, 60, [[1480, 260, 1.], [1720, 340, .7], [2650, 420, .5], [3350, 520, .35], [900, 300, .2], [5200, 800, .2]],
-         [noise(-6, 2100, .9)], fast=(380, .25), slow=(70, .2), slowDb=-24., fc=[1500., 2600., 5000.], lev=[-12., 0., 4.])
-    # tap shoes: an aluminium plate screwed under the toe, a smaller one under the heel, on a sprung wooden floor. Rows are
-    # the toe plate, the ball of the foot, a brush
-    floor = [(96, .5), (143, .7), (212, .55), (318, .45), (470, .35)]
-    toe = [(1240, .4), (2150, .6), (2980, .8), (3920, .7), (5230, .6), (6900, .4), (8600, .25)]
-    keep('toe', 37, 60, shell(floor, [.16, .5, .05], 60, .06) + shell(toe, [1., .6, .4], 190, .035),
-         [noise(-7, 4000, 1.3), noise(-10, 2000, 1.6), noise(-6, 5000, 1.2)], fast=(380, .2), slow=(65, .3), slowDb=-20., fc=[1800., 4200., 9000.], lev=[-13., 0., 4.])
-    heel = [(820, .5), (1530, .7), (2280, .7), (3100, .5), (4350, .35), (6100, .2)]
-    keep('heel', 38, 60, shell(floor, [.7, 1.5, .2], 55, .06) + shell(heel, [.9, .6, .5], 170, .035),
-         [noise(-10, 2400, 1.5), noise(-10, 1200, 1.8), noise(-7, 3800, 1.4)], fast=(330, .2), slow=(60, .3), slowDb=-20., fc=[1200., 2800., 7000.], lev=[-13., 0., 4.])
     # surdo: two heads on a deep metal shell, 50 to 60 cm, a soft beater: the hoop, the open note, the middle
     keep('surdo', 39, 36, plain(65.4, (.93, .45, .06), .07, 3.4, 5.5, 700, 1.32, rng=R(39))
          + shell([(486, .5), (742, .8), (1090, .9), (1530, .6), (2280, .4)], [1., .02, .01], 40, .03),

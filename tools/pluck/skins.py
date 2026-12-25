@@ -35,18 +35,14 @@ SKIN = dict(
     agogo=dict(low=300, leastslow=2, at=27, glide=0, key=77, strokes=[(V + 'agogo-bells/Legacy/agogoBell3_*.wav', r'_(ff|f)_')], modes=40),
     taiko=dict(at=28, key=36, strokes=[('', None)] * 3),  # (worked out: taiko.py)
     tom=dict(at=29, key=45, strokes=[(V + 'tom-1/Stick/TomH_HitS_*.wav', r'_v(\d)_')], secs=2),
-    # Hands, sticks and shaken things (HandKind.cpp; docs/HANDS.md). The tabla's other strokes, one pair clapping, a stick
+    # Hands, sticks and shaken things (HandKind.cpp; docs/HANDS.md). The tabla's other strokes, a stick
     # on a gourd, sleigh bells struck once, bossed gongs
     tablaopen=dict(hum=1, at=30, key=61, strokes=[('tabla-zenodo/Tu_Test*.wav', None), ('tabla-zenodo/N_Test*.wav', None)], secs=.9),
     tablashut=dict(hum=1, at=31, key=61, strokes=[('tabla-zenodo/Ti_Test*.wav', None), ('tabla-zenodo/Ta_Test*.wav', None), ('tabla-zenodo/T_Test*.wav', None)], secs=.5, glide=0),
-    clap=dict(at=32, glide=0, low=150, key=60, strokes=[(V + 'claps/SoloClap_vl*.wav', r'_vl(\d)')], secs=.6, modes=24, quiet=.2),
     guiro=dict(at=33, glide=0, low=250, key=60, strokes=[(V + 'guiro/Guiro_Hit_*.wav|' + V + 'guiro/Legacy/guiro_short*.wav', None)], secs=.5, modes=24, quiet=.2),
     sleighbell=dict(at=34, glide=0, low=600, leastslow=2, key=60, strokes=[(V + 'sleigh-bells/sleighbell2_hit_*.wav|' + V + 'sleigh-bells/Sleighbells_Hit_*.wav', None)], secs=2, modes=60),
     kettle=dict(at=35, glide=0, low=100, leastslow=.4, key=60, strokes=[('gongs-iowa/thaigong.C4.*.aif', r'\.(pp|mf|ff)\.')], secs=2.6, modes=48),
-    # worked out: handmade.py. Their strokes in the order of PLACE
-    snap=dict(at=36, key=60, strokes=[('', None)] * 1),
-    toe=dict(at=37, key=60, strokes=[('', None)] * 3),
-    heel=dict(at=38, key=60, strokes=[('', None)] * 3),
+    # (32 and 36 to 38 were claps, a snap and shoes: they are HandBlows.cpp's now.) Worked out: handmade.py. Their strokes in the order of PLACE
     surdo=dict(at=39, key=36, strokes=[('', None)] * 3),
     timbale=dict(at=40, key=57, strokes=[('', None)] * 3),
     dagga=dict(at=41, key=41, strokes=[('', None)] * 3),
