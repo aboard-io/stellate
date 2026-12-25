@@ -1,0 +1,20 @@
+# @title Equal sevens
+# @icon steps
+# @order 11
+# @about Seven steps of one size, in Thailand and Mozambique, and a tune that keeps its shape wherever it starts
+use "room"
+use "tune"
+
+let room = {
+  title: "Equal sevens", surface: "pitch",
+  lesson: [
+    starts(ringing_bars("Seven even steps", "Play all the bars from low to high.", [0, 1, 2, 3, 4, 5, 6, 7], "The ranat of Thailand is tuned near to this: seven steps of about 171 cents, with no half step anywhere."), {use: "tuning/thailand/seven-equal", sound: "Marimba, model", hold: [], walk: "round"}),
+    starts(shifting("Start somewhere else", "Here is a tune. Start it two bars higher.", 2, "It has moved, and its shape is the same. Thai players do shift a tune like this, to suit a singer or another instrument."), {line: [0, 1, 2, 4, 2, 1, 0, 0], shift: 0}),
+    starts(shifting("The same, in major", "Now the tune is in a major scale. Start it two notes higher.", 2, "This time it turns minor. Where steps are of two sizes, each start makes another tune."), {use: "scale/europe/major", line: [0, 1, 2, 4, 2, 1, 0, 0], sound: "Marimba, model"}),
+    shows(starts(sliding("Place the first step", "Slide the orange note to the first of seven even places.", 167, 175, "1200 cents in seven are 171 each. It is narrower than a whole tone and wider than a half, and no beating leads you to it."), {use: "tuning/thailand/seven-equal", hold: [0], move: 100, range: [80, 220], line: [], walk: ""}), {marks: [171.4, 342.9, 514.3, 685.7, 857.1, 1028.6]}),
+    shows(starts(choosing("In Mozambique", "Choose Timbila.", ["tuning/thailand/seven-equal", "tuning/mozambique/timbila", "tuning/zimbabwe/dambatsoko"], "tuning/mozambique/timbila", "Chopi orchestras tune their xylophones near to even sevens as well, half a world from Thailand."), {sliding: false, hold: [], line: [], walk: "round"}), {gaps: true}),
+    shows(choosing("And next door", "Choose Dambatsoko, a tuning of the mbira.", ["tuning/thailand/seven-equal", "tuning/mozambique/timbila", "tuning/zimbabwe/dambatsoko"], "tuning/zimbabwe/dambatsoko", "In Zimbabwe, mbira makers choose among many sevens. Some are near a major scale, as this one is, and some come close to even."), {gaps: true}),
+    starts(making("Your own in sevens", "Play at least seven notes. No bar is more at home than another.", 7, "With no half step to lean on, home is where you come back to most often."), {use: "tuning/thailand/seven-equal", walk: ""}),
+    taking("Add your tune and its tuning to your song.", "Seven notes need not be five whole steps and two halves. They can be seven alike.")
+  ]
+}

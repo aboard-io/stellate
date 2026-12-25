@@ -1,0 +1,21 @@
+# @title A pure third
+# @icon chord
+# @order 6
+# @about Three sizes of third, a seventh that barbershop singers love, and one third with no still place
+use "room"
+use "tune"
+
+let room = {
+  title: "A pure third", surface: "pitch",
+  lesson: [
+    starts(sliding("From rough to still", "Four fifths up gave this third. Slide it down until it is still.", 384.8, 387.8, "Five against four: 386 cents, a pure major third. The one you began with was a comma wider."), {hold: [0], move: 408, range: [370, 420], walk: ""}),
+    shows(sliding("The piano's third", "Slide it up to the mark at 400.", 399, 401, "Ten beats a second, in every major chord on a piano. We are so used to it that it sounds bright and not wrong."), {marks: [400]}),
+    starts(telling("Which chord is still?", "Hear both. Press This one under the chord that does not beat.", {cents: [0, 386.314, 701.955], says: "This one is still."}, {cents: [0, 400, 700], says: "This is the piano's."}, "Choirs and string quartets drift to the still one when they hold a long chord."), {sliding: false}),
+    starts(sliding("The minor third", "Find the still place near 315.", 314.2, 317.2, "Six against five, 316 cents. A pure major third and a pure minor third make a pure fifth."), {hold: [0], move: 294, range: [280, 340]}),
+    starts(sliding("The seventh harmonic", "Find the still place near 970.", 967.3, 970.3, "Seven against four, 969 cents. It is 31 lower than a piano's seventh, and barbershop quartets aim for it."), {move: 1000, range: [930, 1010]}),
+    shows(starts(sliding("A third with no still place", "Slide it to the mark at 350, between minor and major.", 346, 354, "No simple ratio waits here, and nothing goes still. Arab, Turkish and Persian players choose such thirds on purpose, a little higher or lower from city to city."), {move: 320, range: [300, 400]}), {marks: [350]}),
+    starts(chording("Three still chords", "You hear C. Play F, and then G.", [1, 2], "All three chords of this scale are pure. European singers of the 16th century were taught to sing them so."), {use: "tuning/europe/just-seven", sliding: false, hold: [], chords: [{name: "C", notes: [0, 2, 4]}, {name: "F", notes: [3, 5, 7]}, {name: "G", notes: [4, 6, 8]}], chord: 0}),
+    starts(making("Your own chords", "Put at least four chords in a row.", 4, "With every third pure, the chords hardly move inside. Some find that calm, and some miss the shimmer."), {chord: -1}),
+    taking("Add your chords and their tuning to your song.", "A third can be 386, 400, 408 or 350 cents. Each is right somewhere.")
+  ]
+}

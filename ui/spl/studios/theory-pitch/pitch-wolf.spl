@@ -1,0 +1,21 @@
+# @title The wolf
+# @icon noteDrawTriad
+# @order 8
+# @about Meantone has sweet chords, and one that howls. Tame it, and hear where it goes
+use "room"
+use "tune"
+
+let room = {
+  title: "The wolf", surface: "pitch",
+  lesson: [
+    starts(chording("Three sweet chords", "You hear C. Play F, and then G.", [1, 2], "Meantone, with its pure thirds. Most music written for it stays near these chords."), {use: "tuning/europe/meantone", held: "reed", hold: [], walk: "", chords: [{name: "C", notes: [0, 4, 7]}, {name: "F", notes: [5, 9, 12]}, {name: "G", notes: [7, 11, 14]}, {name: "A flat", notes: [8, 12, 15]}, {name: "B", notes: [11, 15, 18]}, {name: "E flat", notes: [3, 7, 10]}], chord: 0}),
+    chording("And this one", "Play A flat.", [3], "Players called this the wolf, for its howl. There is no A flat on this keyboard: the key is G sharp, and its fifth is 36 cents too wide."),
+    chording("Another rough one", "Play B, and then C again.", [4, 0], "The key for its third is E flat, tuned for other chords. Four of the twelve major chords are like this."),
+    starts(sliding("Tame it", "G sharp is held, for A flat. Slide E flat down until the fifth is still.", 1473, 1476, "Now A flat has a true fifth. Harpsichord players did retune a string or two between pieces."), {chord: -1, hold: [772.627], move: 1510.3, range: [1460, 1520]}),
+    starts(chording("Where did it go?", "With E flat retuned, play A flat, then E flat.", [3, 5], "A flat is calmer, and E flat now howls. The wolf has moved one chord along: it cannot be got rid of, only placed."), {sliding: false, hold: [], bend: [[3, 274.6]], chord: 0}),
+    starts(choosing("Spread it thin", "Choose Werckmeister III. It is the same chord, A flat.", ["tuning/europe/meantone", "tuning/europe/werckmeister-3"], "tuning/europe/werckmeister-3", "Andreas Werckmeister, 1691: some fifths narrow, most pure, and no wolf. Every key can be played, and each has a colour of its own."), {use: "tuning/europe/meantone", chord: 3}),
+    chording("Near and far", "Play C, then B, then A flat.", [0, 4, 3], "C is the calmest and A flat the most tense. Bach's Well-Tempered Clavier was written for some tuning of this kind; nobody knows which."),
+    starts(making("Out and home", "Put at least four chords in a row, and go far from C and back.", 4, "In a tuning like this, going to a far key changes the light as well as the height."), {chord: -1}),
+    taking("Add your chords and their tuning to your song.", "On twelve keys, sweetness in one place is paid for in another.")
+  ]
+}

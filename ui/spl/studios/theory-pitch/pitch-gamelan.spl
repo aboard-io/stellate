@@ -1,0 +1,20 @@
+# @title A gamelan's own tuning
+# @icon drumBell
+# @order 10
+# @about Slendro and pelog, two instruments that shimmer together, and notes with weight
+use "room"
+use "tune"
+
+let room = {
+  title: "A gamelan's own tuning", surface: "pitch",
+  lesson: [
+    starts(ringing_bars("Five bars", "Play the five bars of slendro from low to high, and the first again above them.", [0, 1, 2, 3, 4, 5], "Slendro is one of two tunings in Java and Bali. Its five steps are near to one size, about 240 cents."), {use: "tuning/java/slendro", sound: "Gamelan, FM", held: "Gamelan, FM", hold: [], walk: "round"}),
+    shows(starts(choosing("Another village, another slendro", "Choose the uneven one. Look at the steps.", ["tuning/java/slendro", "tuning/java/slendro-one-set"], "tuning/java/slendro-one-set", "Each gamelan is made and tuned as one. Its instruments stay together, and no other set matches it exactly."), {walk: "round"}), {gaps: true}),
+    starts(sliding("Make them shimmer", "Two bars have one pitch. Move one up until they beat 5 to 8 times a second.", 33, 51, "In Bali, instruments are made in pairs, one a little high and one low. The beating is called ombak, a wave, and without it the sound is thought lifeless."), {hold: [0], move: 6, range: [0, 80], walk: ""}),
+    shows(starts(choosing("The other tuning", "Choose Pelog.", ["tuning/java/slendro", "tuning/java/pelog"], "tuning/java/pelog", "Seven notes, with small steps and large ones. A full Javanese gamelan is two orchestras, one in each tuning."), {use: "tuning/java/slendro", hold: [], sliding: false, walk: "round"}), {gaps: true}),
+    ringing_bars("Five of the seven", "Play 1, 2, 3, 5 and 6. Leave out 4 and 7.", [0, 1, 2, 4, 5], "A piece in pelog keeps mostly to five of its notes. These are the five of two of its modes, called pathet."),
+    starts(ringing_bars("Where a line comes down", "In slendro again, play 3, 2, 1 and the low 6.", [2, 1, 0, -1], "Lines in pathet manyura often close like this, and the great gong comes on the last note. A pathet says which notes carry weight, and not only which are used."), {use: "scale/java/slendro-manyura", low: -2, high: 5}),
+    making("Your own line", "Play at least eight notes. End on the low 6.", 8, "The core tune of a Javanese piece moves in fours, and its weight falls on the last of each four."),
+    taking("Add your line and its tuning to your song.", "These tunings are made by ear and by hand, one set at a time. No table can hold them.")
+  ]
+}

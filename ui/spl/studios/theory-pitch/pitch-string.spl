@@ -1,0 +1,21 @@
+# @title One string
+# @icon slide
+# @order 1
+# @about Stop a string and touch it, and find the notes that every string has in it
+use "room"
+use "tune"
+
+let room = {
+  title: "One string", surface: "pitch",
+  lesson: [
+    starts(stopping("Half the string", "Slide the finger until half the string sounds.", 1, 2, "Half the length, and the same note again, higher. That is an octave."), {string: 0.92}),
+    starts(stopping("Two thirds", "Now let two thirds of the string sound.", 2, 3, "This is a fifth, the note that strings are tuned by in much of the world. The Greeks showed it on one string, the monochord."), {string: 0.6}),
+    stopping("Three quarters", "Let three quarters sound.", 3, 4, "A fourth. Together, a fourth and a fifth make an octave."),
+    stopping("Four fifths", "Let four fifths sound.", 4, 5, "A pure major third. The simpler the fraction, the closer the two notes blend."),
+    ringing("Touch, do not press", "Touch the string lightly at its middle, and then a third of the way along.", [2, 3], "The string shakes in two halves, then in three thirds. These notes are its harmonics."),
+    ringing("Three more", "Find the places where it shakes in four, in five and in six parts.", [4, 5, 6], "The guqin of China has 13 marks along its strings, at just such places, to show the player where to touch."),
+    starts(ringing_bars("Harmonics in a row", "Play 8, 9, 10, 12 and the last note, from the low end.", [0, 1, 2, 4, 8], "Horns without valves and people who sing overtones play these notes. The 11th and 14th fall between a piano's keys."), {string: 0, use: "tuning/everywhere/harmonics", hold: [0]}),
+    making("A tune of harmonics", "Play at least five notes. They go round as you add them.", 5, "Every note here is in the low string already. You chose which ones to bring out."),
+    taking("Add your tune and its tuning to your song.", "A string, a pipe and a voice each hold a whole row of notes. Many scales begin with the nearest of them.")
+  ]
+}

@@ -1,0 +1,20 @@
+# @title Five notes
+# @icon layers
+# @order 3
+# @about Stack four fifths and have a scale, then hear other fives from China, Japan and Java
+use "room"
+use "tune"
+
+let room = {
+  title: "Five notes", surface: "pitch",
+  lesson: [
+    starts(stacking("Four fifths", "Press Up a fifth four times.", 4, 0, "Each new note is brought back into one octave. Four fifths give five notes."), {path: "", from: "C", sound: "Harp, model"}),
+    shows(ringing_bars("Up and home", "Play all five from the low C to the high one.", [0, 1, 2, 3, 4, 5], "No two of them are a half step apart, so nothing pulls hard. Songs in China, West Africa and Scotland use rows like this one."), {gaps: true}),
+    starts(homing("Another home", "Make A the home.", [0, 1, 2, 3, 4], 4, "The same five notes, and another mood. With home on the first, China calls the mode gong; with home here, yu."), {hold: [0]}),
+    homing("One more home", "Make D the home.", [0, 1, 2, 3, 4], 1, "This mode is shang. Five notes give five modes: which note is home matters as much as which notes there are."),
+    starts(choosing("Five with half steps", "Choose In, from Japan.", ["scale/china/gong", "scale/japan/in", "scale/java/slendro-manyura"], "scale/japan/in", "Two of its steps are half steps, and two are wide. Much music for koto uses it, and no row of four fifths gives it."), {use: "scale/china/gong", walk: "round", hold: [0]}),
+    choosing("Five nearly even", "Choose Slendro, from Java.", ["scale/china/gong", "scale/japan/in", "scale/java/slendro-manyura"], "scale/java/slendro-manyura", "Its five steps are near to one size. Nobody stacked fifths to get them, and each gamelan has its own."),
+    starts(making("Your own five", "Play at least six notes, and come home at the end.", 6, "With five notes and no half steps, almost any order sings. That is one reason why children start here."), {path: "uuuu", hold: [0]}),
+    taking("Add your tune to your song.", "Five notes a scale make, in many ways: from a chain of fifths, with half steps, or nearly even.")
+  ]
+}
