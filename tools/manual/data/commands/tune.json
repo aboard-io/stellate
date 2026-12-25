@@ -1,0 +1,162 @@
+{
+ "about": "The pitch lessons. A step has notes to play, a note to slide, a string to touch or two sounds to tell apart.",
+ "intro": "These commands work inside a pitch lesson, such as `room.open name=\"pitch-fifth\"`. The lessons are in **Music of the world**, under Pitch and tuning.",
+ "guide": [
+  "theory"
+ ],
+ "commands": {
+  "tune.play": {
+   "about": "Plays a note of the row in a pitch lesson. Where the step is to make a tune, the note is added to it.",
+   "args": {
+    "k": "The note, counted from 0. A number below 0 is under the first note."
+   },
+   "needs": "an open pitch lesson",
+   "why": "It works only inside a pitch lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "tune.move": {
+   "about": "Slides the free note of a step, while it sounds.",
+   "args": {
+    "cents": "How far it is above the lowest note, in cents. 100 is a half step of a piano, 1200 an octave."
+   },
+   "needs": "an open pitch lesson",
+   "why": "It works only inside a pitch lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "tune.finger": {
+   "about": "Presses the string of a step, so that a part of it sounds.",
+   "args": {
+    "at": "How much of the string sounds: 0.5 is a half."
+   },
+   "needs": "an open pitch lesson",
+   "why": "It works only inside a pitch lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "tune.touch": {
+   "about": "Touches the string of a step lightly and plucks it. At a half, a third or another simple part, a harmonic sounds.",
+   "args": {
+    "at": "The place on the string, from 0 to 1."
+   },
+   "needs": "an open pitch lesson",
+   "why": "It works only inside a pitch lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "tune.up": {
+   "about": "Adds a note a fifth above the last one of the stack.",
+   "needs": "an open pitch lesson",
+   "why": "It works only inside a pitch lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "tune.down": {
+   "about": "Adds a note a pure major third under the last one of the stack.",
+   "needs": "an open pitch lesson",
+   "why": "It works only inside a pitch lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "tune.less": {
+   "about": "Takes off the last note of the stack, or of the tune that you are making.",
+   "needs": "an open pitch lesson",
+   "why": "It works only inside a pitch lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "tune.size": {
+   "about": "Makes every fifth of the stack wider or narrower.",
+   "args": {
+    "cents": "The size of each fifth in cents. A pure one is 702, and a piano's is 700."
+   },
+   "needs": "an open pitch lesson",
+   "why": "It works only inside a pitch lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "tune.home": {
+   "about": "Starts the row from another of its notes, and holds that note underneath.",
+   "args": {
+    "k": "The note, counted from 0."
+   },
+   "needs": "an open pitch lesson",
+   "why": "It works only inside a pitch lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "tune.use": {
+   "about": "Changes the lesson to another scale or tuning.",
+   "args": {
+    "id": "The name of the scale or tuning on the shelf."
+   },
+   "needs": "an open pitch lesson",
+   "why": "It works only inside a pitch lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "tune.chord": {
+   "about": "Holds one of the chords that the step offers.",
+   "args": {
+    "k": "The chord, counted from 0."
+   },
+   "needs": "an open pitch lesson",
+   "why": "It works only inside a pitch lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "tune.shift": {
+   "about": "Starts the tune of a step from another note of the row.",
+   "args": {
+    "by": "How many notes higher. A number below 0 is lower."
+   },
+   "needs": "an open pitch lesson",
+   "why": "It works only inside a pitch lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "tune.hear": {
+   "about": "Plays one of the two sounds that a step asks you to tell apart.",
+   "args": {
+    "k": "0 for the first, 1 for the second."
+   },
+   "needs": "an open pitch lesson",
+   "why": "It works only inside a pitch lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "tune.tell": {
+   "about": "Answers which of the two sounds is the one that the step asks for.",
+   "args": {
+    "k": "0 for the first, 1 for the second."
+   },
+   "needs": "an open pitch lesson",
+   "why": "It works only inside a pitch lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "tune.keep": {
+   "about": "Puts the tuning and the tune that you made in the song that you came from.",
+   "needs": "an open pitch lesson",
+   "why": "It works only inside a pitch lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  }
+ }
+}

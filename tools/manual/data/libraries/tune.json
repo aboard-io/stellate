@@ -1,0 +1,176 @@
+{
+ "about": "The `tune` library makes the steps of a pitch lesson. Each function returns one step, which says what the learner does and how the lesson checks it.",
+ "intro": "A lesson is a room with the surface `\"pitch\"` and a list of these steps. It has a row of notes to play, a chord held under them and one free note to slide. Sizes are in cents: 100 is a half step of a piano. Notes, bars and chords are counted from 0.",
+ "guide": [
+  "theory",
+  "studios"
+ ],
+ "functions": {
+  "sliding": {
+   "about": "Asks the learner to slide the free note to a place.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "lo": "(number) The low end of the place, in cents.",
+    "hi": "(number) The high end, in cents.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"tune\"\nlet one = sliding(\"The fifth\", \"Find the still place.\", 700.7, 703.3, \"Three against two.\")\nsay one.goal"
+  },
+  "stopping": {
+   "about": "Asks for a finger on the string, so that a part of it sounds.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "a": "(number) How many parts sound.",
+    "b": "(number) Out of how many.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"tune\"\nlet one = stopping(\"Half\", \"Let half of the string sound.\", 1, 2, \"An octave.\")\nsay one.goal"
+  },
+  "ringing": {
+   "about": "Asks for light touches on the string where harmonics are.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "parts": "(list) The harmonics to find: 2 is where the string shakes in halves.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"tune\"\nlet one = ringing(\"Touch it\", \"Touch the middle, then a third.\", [2, 3], \"Two harmonics.\")\nsay one.goal"
+  },
+  "stacking": {
+   "about": "Asks the learner to go up in fifths, and down in pure thirds.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "up": "(number) How many fifths up.",
+    "down": "(number) How many thirds down. With 0 there is no button for it.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"tune\"\nlet one = stacking(\"Four fifths\", \"Go up four times.\", 4, 0, \"Five notes.\")\nsay one.goal"
+  },
+  "sizing": {
+   "about": "Asks for another size for every fifth of the stack.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "lo": "(number) The smallest size that will do, in cents.",
+    "hi": "(number) The largest.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"tune\"\nlet one = sizing(\"Close it\", \"Make the ends meet.\", 699.9, 700.1, \"Equal steps.\")\nsay one.goal"
+  },
+  "ringing_bars": {
+   "about": "Asks for bars played in an order.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "order": "(list) The bars, counted from 0.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"tune\"\nlet one = ringing_bars(\"Up\", \"Play the first three.\", [0, 1, 2], \"Three notes.\")\nsay one.goal"
+  },
+  "choosing": {
+   "about": "Asks for another scale or tuning, out of a few.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "among": "(list) Their names on the shelf.",
+    "to": "(string) The one to choose.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"tune\"\nlet one = choosing(\"Slendro\", \"Choose Slendro.\", [\"tuning/europe/equal\", \"tuning/java/slendro\"], \"tuning/java/slendro\", \"Five steps.\")\nsay one.goal"
+  },
+  "homing": {
+   "about": "Asks the learner to start the same notes from another one.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "among": "(list) The notes that can be home, counted from 0.",
+    "k": "(number) The one to choose.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"tune\"\nlet one = homing(\"Another home\", \"Make the second note the home.\", [0, 1, 2], 1, \"A new mode.\")\nsay one.goal"
+  },
+  "chording": {
+   "about": "Asks the learner to hear some of the chords of the step.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "which": "(list) The chords, counted from 0.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"tune\"\nlet one = chording(\"Two chords\", \"Play both.\", [0, 1], \"Two chords.\")\nsay one.goal"
+  },
+  "telling": {
+   "about": "Asks the learner to tell two sounds apart, twice, in an order that changes.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "right": "(map) The sound asked for: `cents`, a list, and `says`, what Show me says of it.",
+    "wrong": "(map) The other sound.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"tune\"\nlet one = telling(\"Which is still?\", \"Hear both.\", {cents: [0, 702], says: \"Still.\"}, {cents: [0, 690], says: \"It beats.\"}, \"You heard it.\")\nsay one.goal"
+  },
+  "shifting": {
+   "about": "Asks the learner to start the tune on another note of the row.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "k": "(number) How many notes higher.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"tune\"\nlet one = shifting(\"Higher\", \"Start it two higher.\", 2, \"The same shape.\")\nsay one.goal"
+  },
+  "making": {
+   "about": "Asks for a tune, or a row of chords, of the learner's own. It waits for **Next**.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "n": "(number) The least number of notes or chords.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"tune\"\nlet one = making(\"Your own\", \"Play five notes.\", 5, \"It is yours.\")\nsay one.goal"
+  },
+  "taking": {
+   "about": "The last step of a lesson: what was made goes in the song.",
+   "params": {
+    "ask": "(string) The sentence that says what to do.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"tune\"\nlet one = taking(\"Add it to your song.\", \"One idea to keep.\")\nsay one.goal"
+  },
+  "starts": {
+   "about": "Says what a step starts from. What is not named stays as the step before left it.",
+   "params": {
+    "s": "(map) The step.",
+    "what": "(map) Any of `use`, a thing of the shelf; `path`, a stack such as `\"uuuu\"`; `hold`, cents held; `move` and `range`, the free note and its two ends; `string`; `line`, a tune; `chords`; `walk`, `\"round\"` to hear the row; `sound` and `held`, instruments."
+   },
+   "returns": "the step",
+   "example": "use \"tune\"\nlet one = starts(sliding(\"One\", \"Slide it.\", -2, 2, \"One pitch.\"), {hold: [0], move: 40, range: [-60, 60]})\nsay one.set.move"
+  },
+  "shows": {
+   "about": "Says what else the picture of a step shows.",
+   "params": {
+    "s": "(map) The step.",
+    "what": "(map) Any of `marks`, a list of cents; `gaps`, the size of each step; `far`, how far the stack is from its first note."
+   },
+   "returns": "the step",
+   "example": "use \"tune\"\nlet one = shows(making(\"Your own\", \"Play five notes.\", 5, \"Yours.\"), {gaps: true})\nsay one.gaps"
+  }
+ }
+}
