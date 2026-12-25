@@ -23,7 +23,7 @@ const tutorialsDir = process.env.S88_TUTORIALS ? resolve(process.env.S88_TUTORIA
 const root = process.env.S88_SPL ? resolve(process.env.S88_SPL) : join(ui, 'spl'), out = process.env.S88_SPL_CATALOG ? resolve(process.env.S88_SPL_CATALOG) : join(ui, 'os/app/spl-catalog.js');
 const read = file => readFileSync(file, 'utf8');
 const ctx = createContext({ window: {} });
-for (const mod of ['micro','micro-frame','micro-pix','micro-note','spl','spl-mangle','spl-bands','spl-effect']) {
+for (const mod of ['micro','micro-frame','micro-pix','micro-note','spl','spl-mangle','spl-game','spl-bands','spl-effect']) {
   const filename = join(ui, 'os/core', mod + '.js');
   runInContext(read(filename), ctx, { filename });
 }

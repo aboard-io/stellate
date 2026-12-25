@@ -17,7 +17,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const RAW_BLOCKS = new Set(['mangle', 'clipmangle', 'panel', 'rack', 'voice']);
+const RAW_BLOCKS = new Set(['mangle', 'clipmangle', 'panel', 'rack', 'voice', 'game']);
 const SKIP_PIPE_FNS = new Set(['call', 'range', 'list', 'not', 'map', 'filter', 'find', 'any', 'all', 'knobvalue', 'copy', 'state_', 'line_']);
 const LOW_PREC_OPS = new Set(['|', '??', 'or', 'and', '==', '!=', '<', '<=', '>', '>=', '..', '..=', '?']);
 

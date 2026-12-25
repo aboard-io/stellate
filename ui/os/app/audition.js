@@ -99,7 +99,9 @@ function hold(owner, tried) {
     ? { ...tried,owner,tuning:tuning(M.song,tried.t) } : null;
   M.commit?.();
 }
-function current({ t,p,pat,tuning:was }) {
+// A room that STAYS on a pattern goes on through its edits and Undo: play() reads the song as it is then.
+function current({ t,p,pat,tuning:was,stays }) {
+  if (stays) return !!M.song.tracks[t];
   return M.song.tracks[t]?.patterns[p] === pat && tuning(M.song,t) === was;
 }
 M.previewing = owner => !!preview && (!owner || preview.owner === owner);
@@ -115,7 +117,7 @@ M.previewPattern = song => {
 };
 window.S88Doc.listeners.push((why,ops) => {
   if (!preview) return;
-  if (['load','undo','redo'].includes(why) || ops.some(op => !op.path.length)
+  if (why === 'load' || (!preview.stays && ['undo','redo'].includes(why)) || ops.some(op => !op.path.length)
       || !current(preview) || recording()) abandon();
 });
 
@@ -128,5 +130,6 @@ function abandon() {
 for (const event of ['pagehide','error','unhandledrejection'])
   window.addEventListener?.(event,abandon);
 
-A.audition = { nearest,scaleOf,gather,carry,grid,lanesOf,usable,target,tuning,hold };
+A.audition = { nearest,scaleOf,gather,carry,grid,lanesOf,usable,target,tuning,hold,
+  holds: owner => preview?.owner === owner };
 })();

@@ -66,6 +66,8 @@ headless (`tests/core.test.mjs`).
 - **`S88SplFmt`**: the canonical SPL v1/v2 formatter (`format(src, opts)`), comment-preserving, string-safe, and idempotent.
 - **`S88Mangle`**: a mangle written in SPL (spec 55): `read`, a `mangle NAME ... end` block of formulas into MANGLER
   DESIGN's graph (the FORMULA node's parser, the note's words); `text`, a design's graph back as its block.
+- **`S88Game`**: a small game written in SPL, `game NAME ... end` (ui/docs/spl-games.md): `read` its actors, tiles, rules
+  and levels, `row` and `text` for a path, `world` and `meet` for who meets what at a pace. No clock and no drawing.
 - **`S88SplBands`** allocates vector registers for SPL filter banks, level followers, rotations and stereo mixes.
 - **`S88Effect`** compiles an `effect NAME ... end` block to DSP-88 microcode (spec 74). Programs can use
   block operations, SAMPLE regions (one at each rate its `oversample` blocks ask for) and up to 16 knobs. Tests compare scalar programs with plain SPL

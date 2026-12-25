@@ -1,0 +1,8 @@
+# GAMES: a game said as a `game NAME ... end` block, handed to the room that plays it (ui/docs/spl-games.md). Stoats plays
+# games about drum patterns, so far the only kind: a block with its actors and tiles gives it more levels.
+# A library: functions only (use "games").
+
+# a game's text, from its first line to its end: its levels join the ones Stoats has
+def game_build(text)
+  game.make text=text
+end
