@@ -24,6 +24,7 @@ let node = ROOT, chosen = null;       // the place, by its id in the space; and 
 let auto = '';                        // what the next preview does by itself: 'hear' or nothing
 let twice = '';                       // what was pressed when it was already chosen
 let view, source, space, previews, current, loading, reaching = 0;
+let seen = '';                        // the place that the preview is of
 // (what the columns ask of a map: its space, and how its words look)
 const place = { space: null, model: { set: { get type() { return type(); }, ground: 'white' } } };
 
@@ -168,9 +169,37 @@ function found() {
 const isChosen = x => chosen ? chosen.id === x.id : /^manual\./.test(x.id) && node === 'lib/manual/' + x.id.slice(7);
 const options = () => [...list.querySelectorAll('[role=option]')];
 
+// A row that is taken out under a finger is never clicked. So while one is pressed, in this list or in the columns, what
+// would make the rows again waits for the click. (a finger's click comes a little after it is lifted, and a press that
+// was dragged away has none)
+let pressing = false, lift = 0;
+const later = new Set();
+function lifted() {
+  clearTimeout(lift);
+  if (!pressing) return;
+  pressing = false;
+  const all = [...later];
+  later.clear();
+  for (const f of all) f();
+}
+/** true while a row is pressed. Then F is done after the click */
+function held(f) {
+  if (pressing) later.add(f);
+  return pressing;
+}
+body.addEventListener('pointerdown', ev => {
+  if (!ev.target.closest('[role=option]')) return;
+  clearTimeout(lift);
+  pressing = true;
+});
+body.addEventListener('click', lifted);
+addEventListener('pointerup', () => { if (pressing) lift = setTimeout(lifted, 80); }, true);
+for (const kind of ['pointercancel', 'dragend']) addEventListener(kind, lifted, true);
+
 /** the list of this file: the shelves until the columns are here, and what is found while there are words */
 function draw(first) {
   if (shut) return;
+  if (held(redraw)) return;
   const on = !!words || !view;
   const had = list.contains(document.activeElement) && document.activeElement.dataset.id;
   const at = first ? 0 : list.scrollTop;
@@ -185,6 +214,8 @@ function draw(first) {
   if (had) rows.find(r => r.dataset.id === had)?.focus({ preventScroll: true });
   heading();
 }
+
+const redraw = () => draw();
 
 /** the way back and the path of folders (a thing has its name on its preview). The first list has neither */
 function heading() {
@@ -214,7 +245,7 @@ async function load() {
   await W.S88Rooms.need('library-view.js');
   const found = await W.S88LibraryView.load(g, FILES);
   previews = W.S88LibraryView.previews({
-    g, pictures: page.pictures, get source() { return source; },
+    g, pictures: page.pictures, shown: () => !shut, get source() { return source; },
     look: () => ({ type: type(), ground: 'white' }),
     // (a change to the sound of a preview is the preview's own. No command of the song is made of it)
     edit: ops => previews.current()?.change(ops),
@@ -237,10 +268,6 @@ async function load() {
   draw();
   if (had && !words) view.focus();
 }
-/** when no press is under way in the first list: a row that is taken out under a finger is never clicked */
-let pressing = false;
-list.addEventListener('pointerdown', () => { pressing = true; });
-for (const kind of ['pointerup', 'pointercancel', 'dragend']) addEventListener(kind, () => { pressing = false; }, true);
 async function released() {
   while (pressing) await new Promise(r => setTimeout(r, 30));
 }
@@ -256,6 +283,8 @@ function renew(next = lists) {
     if (view && !shut) view.update(node);
   } });
   place.space = space;
+  // (what waits for a chunk of the space before this one asks this one for it)
+  for (const tell of waiting.splice(0)) tell();
   if (view) reach(node, false).catch(() => {});
 }
 const columns = () => ({
@@ -283,6 +312,7 @@ const columns = () => ({
   },
   preview(n, box) {
     current = previews.mount(n, box, { auto });
+    seen = n.id;
     auto = '';
     return current;
   },
@@ -346,9 +376,11 @@ function press(x) {
   page.dirty();
   reach(x.id).then(() => options().find(r => r.dataset.id === x.id)?.scrollIntoView({ block: 'nearest' })).catch(() => {});
 }
-const hearNow = () => current?.act('hear');
+/** the preview is of the thing that is chosen, and not still of the one before it */
+const here = () => !chosen || source?.place(chosen.id) === seen;
+const hearNow = () => { if (here()) current?.act('hear'); };
 /** what the first button of the preview does, or, before it is here, what it will do */
-const act = () => current?.act(current.first);
+const act = () => { if (here()) current?.act(current.first); else auto = 'press'; };
 
 /** the small buttons that only the library beside the song has */
 function corner(n, entry) {
@@ -396,7 +428,8 @@ function open(id, q) {
     chosen = B.get(id);
     twice = auto = '';
     if (view) reach(id, true).catch(() => {});
-    else node = id || ROOT;
+    // (the way to the first list may be under way: it must not end after this press, and take its place)
+    else { node = id || ROOT; reaching++; }
   }
   draw(true);
   field.focus({ preventScroll: true });
@@ -411,12 +444,14 @@ function open(id, q) {
   // (a press on the first list may come before that. Then it is the press that counts)
   const before = reaching;
   if (!view) requestAnimationFrame(() => setTimeout(() => {
-    if (reaching === before) reach(node, true).catch(() => {});
+    (reaching === before ? reach(node, true) : ready()).catch(() => {});
   }));
 }
 function close() {
   shut = true;
+  auto = '';
   g.found = null;
+  previews?.current()?.stop();
   B.stop();
   document.body.classList.remove('finding');
   page.dirty();
@@ -428,7 +463,9 @@ function up() {
   stay();
   if (words) { field.value = words = ''; draw(true); return field.focus(); }
   if (node === ROOT) return close();
+  if (!view) { node = ROOT; chosen = null; return draw(true); }
   view.back();
+  if (node !== view.at) moveTo(view.at);
   if (view.at === ROOT || !view.lists.contains(document.activeElement)) view.focus();
 }
 
@@ -497,6 +534,13 @@ el.addEventListener('dragstart', ev => {
 });
 el.addEventListener('dragend', () => page.drag(null));
 
+function anew() {
+  if (held(anew)) return;
+  name();
+  renew();
+  draw();
+}
+
 name();
 measure();
 return {
@@ -504,7 +548,7 @@ return {
   /** drawn again: something is heard, or more of the lists is here */
   paint() { if (!shut) { if (!list.hidden) draw(); mark(); } },
   /** the things of the lists are others, or their language is */
-  renew() { name(); renew(); draw(); },
+  renew: anew,
   /** another track may be the chosen one */
   refresh() { if (!shut) current?.refresh(); },
   /** it comes back from the Map to where that was */
