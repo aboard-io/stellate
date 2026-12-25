@@ -121,6 +121,26 @@ for (const rate of [44100, 48000]) {
       picture = Math.max(picture, Math.abs(actual - curve(f)));
     }
   }
+  const idealShelf = (f, fc, q, db, kind) => {
+    const A = 10 ** (db / (kind === 10 ? 20 : 40)), k = 1 / Math.min(q, 1.5);
+    const sA = Math.sqrt(A), x = f / fc, x2 = x * x;
+    if (kind === 1) return 10 * Math.log10(((A * A - A * x2) ** 2 + (k * A * sA * x) ** 2)
+      / ((1 - A * x2) ** 2 + (k * sA * x) ** 2));
+    const v = kind === 10 ? 1 / A : 1;
+    return 10 * Math.log10(v * v * ((1 - A * x2) ** 2 + (k * sA * x) ** 2)
+      / ((1 - x2 / A) ** 2 + (k * x / sA) ** 2));
+  };
+  for (const [kind, fc, db] of [[1, 14000, 12], [2, 12000, -18], [2, 14000, 12], [10, 10000, 12]]) {
+    const p = knobs([hz(fc), gain(db), width(.7071), kind * 10]);
+    const [out] = render(input, p);
+    const curve = S.surgicalCurve([S.surgicalBand(p, 0, rate)], 0, 100, rate);
+    for (const f of [100, 1000, 5000, 10000, 14000, 18000]) {
+      const actual = amplitude(magnitude(out, f, rate) / magnitude(dry, f, rate));
+      const err = Math.abs(actual - idealShelf(f, fc, .7071, db, kind));
+      assert(err < .1, JSON.stringify({ rate, kind, fc, db, f, actual, err }));
+      picture = Math.max(picture, Math.abs(actual - curve(f)));
+    }
+  }
   assert(picture < .1, String(picture));
   console.log(rate, 'Hz worst dB', { analogue: worst, picture });
 }
@@ -169,6 +189,64 @@ for (const depth of [-9, 9]) {
   assert(Math.abs(level(4000)) < .01 && Math.abs(attack - 10) <= 2 && Math.abs(release - 100) <= 12);
   const [own] = render(voice, Object.assign(p.slice(), { 9: 0 }), { key });
   assert(Math.abs(amplitude(rms(own.subarray(40000)) / rms(ref.subarray(40000))) - depth) < .05);
+}
+
+// Low-frequency dynamics must not pump at 2*f between half-cycle peaks.
+for (const f of [40, 75]) {
+  const low = audio(wave(rate, j => .1 * Math.sin(2 * Math.PI * f * j / rate)));
+  const p = knobs([hz(f), 50, width(1.2), 0, 0, (-26 + 60) / .6, gain(-12),
+    100 * Math.log10(3) / 2, 50, 0]);
+  const [out] = render(low, p);
+  const seg = out.subarray(rate / 2);
+  const f1 = magnitude(seg, f, rate), f3 = magnitude(seg, 3 * f, rate), f5 = magnitude(seg, 5 * f, rate);
+  const thd = amplitude(Math.hypot(f3, f5) / f1);
+  assert(thd < -80, f + ' Hz dynamic THD ' + thd);
+}
+
+// Bypassing clears dynamic state and reported movement; Mix 0 reports no movement.
+{
+  const slowKey = audio(mid.map((v, i) => i < 12000 ? v : 0));
+  const p = knobs([hz(1000), 50, width(1), 0, 0, 50, gain(-12), 10, 90, 100]);
+  let whileOff, afterOn;
+  const [wet] = render(voice, p, { key: slowKey, each(i) {
+    if (!i) m._s88_tap_watch(0, 0, 0, 2);
+    if (i === 8192) call('setValues', [[['tracks', 0, 'inserts', 0, 'on'], 0]]);
+    if (i === 20480) {
+      whileOff = JSON.parse(m.UTF8ToString(m._s88_status(0))).mix.insertNow[0];
+      call('setValues', [[['tracks', 0, 'inserts', 0, 'on'], 1]]);
+    }
+    if (i === 20608) afterOn = JSON.parse(m.UTF8ToString(m._s88_status(0))).mix.insertNow[0]?.[83];
+  } });
+  m._s88_tap_stop_all();
+  assert.equal(whileOff, undefined, 'bypassed slot must not report frozen movement');
+  assert(Math.abs(afterOn) < .1, 'unbypassed slot carried stale depth ' + afterOn);
+  const levelAfter = amplitude(rms(wet.subarray(20736, 21248)) / rms(ref.subarray(20736, 21248)));
+  assert(Math.abs(levelAfter) < .5, 'phantom cut on unbypass ' + levelAfter);
+  let atZero;
+  render(voice, p, { key: slowKey, slot: { mix: 0 }, each(i) {
+    if (!i) m._s88_tap_watch(0, 0, 0, 2);
+    if (i === 8192) atZero = JSON.parse(m.UTF8ToString(m._s88_status(0))).mix.insertNow[0]?.[83];
+  } });
+  m._s88_tap_stop_all();
+  assert.equal(atZero, 0, 'Mix 0 must report zero movement');
+}
+
+// Clearing the slot to OFF while playing finishes the full fade-out without a click.
+{
+  const low200 = audio(tone(200, rate / 2));
+  const [out] = render(low200, knobs([hz(200), gain(-18), width(1)]), { each(i) {
+    if (i === 8192) call('setSong', JSON.stringify({
+      v: 4, bpm: 120,
+      tracks: [{ mode: 4, level: 100, pan: 0, patterns: [{ len: 16, notes: [] }],
+        inserts: [{ type: 'OFF', p: [50, 50, 50, 50], on: 1, mix: 100 }],
+        clips: [{ media: low200.media, at: 0, lock: 0 }] }],
+      mix: { limiter: 0, consoleOn: 0, gain: 0 },
+      scenes: [{ id: 'a', pats: [0] }], sections: [{ scene: 'a', bars: 32 }]
+    }));
+  } });
+  let offClick = 0;
+  for (let i = 8000; i < 9000; ++i) offClick = Math.max(offClick, Math.abs(out[i] - 2 * out[i - 1] + out[i - 2]));
+  assert(offClick < .015, 'OFF fade click ' + offClick);
 }
 
 // A lane on a high-numbered control must reach the engine, not just the menu.

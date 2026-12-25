@@ -205,6 +205,7 @@ void InsertProc::reset() {
     if (PdcLine* l = testLine.get()) l->reset();
     if (PdcLine* l = userDry.get()) l->reset();
     if (fix) fix->reset();
+    if (surgical) surgical->reset();
     phOff = 0;
     lastBeats = -1;
     if (pks) pks->reset();
@@ -309,7 +310,8 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
             }
             surgical->process(s, sr, L + at, R + at, count, filtered, audition);
         }
-        wet = s.type == INS_OFF ? 0.f : 1.f;
+        wet = surgical->wet() ? 1.f : 0.f;
+        if (s.type == INS_OFF && wet == 0) type = INS_OFF;
         return;
     }
     if (s.type == INS_PITCHFIX) {

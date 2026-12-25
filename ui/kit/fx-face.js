@@ -191,16 +191,23 @@ function context(host) {
 function picture(ctx, small, say) {
   const { host, sheet } = ctx, x = ctx.x;
   if (!sheet.picture || !X().SHAPES[sheet.picture.kind]) return host.picture ? host.picture() : null;
+  const modulated = k => {
+    if (host.single || host.at.t == null) return false;
+    if (ctx.moves.routes(k).length) return true;
+    const tr = host.song().tracks?.[host.at.t];
+    const id = 'INSERT ' + ((host.at.slot | 0) + 1) + (k === 'mix' ? ' MIX' : ' P' + (k + 1));
+    return !!tr?.patterns?.some(pt => pt.lanes?.some(l => l.on !== 0 && l.dst === id));
+  };
   return X().view({ id: host.id, sheet, small, measuring: () => !ctx.drafts && !!host.get() && x().on !== 0 && !overBudget(host), trigger: () => [x().key, x().keyPad], needsKey: () => {
       if (sheet.picture.kind === 'surgical') {
-        const slot = x();
-        return slot.key >= 0 && slot.p.some((v, i) =>
-          i % 10 === 6 && v !== 50 && slot.p[i + 3] >= 50);
+        const slot = x(), p = ctx.full();
+        return slot.key >= 0 && p.some((v, i) =>
+          i % 10 === 6 && v !== 50 && p[i + 3] >= 50);
       }
       const on = sheet.params.find(q => q.id === 'ON');
       return !!sheet.input && x().key >= 0 && (!on || X().real(on, x().p[on.k] ?? on.def) > 0);
     }, place: host.at.g != null ? { group: host.at.g, slot: host.at.slot } : host.at.pad != null ? null : { t: host.at.t, slot: host.at.slot },
-    p: ctx.full, bpm: () => Number(host.song().bpm) || 120, mix: () => x().mix ?? 100, duck: () => (x().key ?? -1) >= 0, ghost: k => ctx.moves.reach(k, x().p[k] ?? sheet.params[k].def),
+    p: ctx.full, bpm: () => Number(host.song().bpm) || 120, mix: () => x().mix ?? 100, duck: () => (x().key ?? -1) >= 0, ghost: k => ctx.moves.reach(k, x().p[k] ?? sheet.params[k].def), modulated,
     unit: more => { const p = ctx.full(); if (sheet.listen != null) p[sheet.listen] = 0; return { type: x().type, p, mode: x().mode | 0, mix: x().mix ?? 100, bpm: Number(host.song().bpm) || 120, key: host.song().key || 0, scale: host.song().scale || 'MAJOR', ...(x().type === 'USER' && { micro: host.song().micro[x().prog] }), ...more }; },
     probe: (kind, p) => { const prog = x().type === 'USER' ? host.song().micro[x().prog] : (root.S88Micro.PORTED || {})[x().type]; return prog && root.S88Effect.probe ? root.S88Effect.probe(prog, p, kind, { bpm: Number(host.song().bpm) || 120, mix: x().mix ?? 100 }) : null; },
     key: () => { const s = host.song(), tones = M().SCALES[s.scale] || M().SCALES.MAJOR; return { root: s.key || 0, tones: tones.reduce((a, k) => a | 1 << (k % 12), 0) }; },
@@ -411,15 +418,29 @@ function face(host, o = {}) {
       h('div', { class: 'ff-set' }, g.knobs.map(k => add(control(ctx, k, 'S')))))));
   let tabs;
   if (bank) {
-    const keep = shown.length, numbers = Array.from({ length: 8 }, (_, i) =>
+    const numbers = Array.from({ length: 8 }, (_, i) =>
       h('button', { type: 'button', 'aria-label': msg('surgical-band', { n: i + 1 }),
         onclick: () => ctx.choose(i) }, i + 1));
     tabs = h('div', { class: 'eq-tabs' }, numbers);
     const overlap = h('select', { class: 'pl-pick', 'aria-label': msg('surgical-overlap'),
-      onchange() { ctx.other = +overlap.value; ctx.refresh(); } },
-      h('option', { value: -1 }, msg('surgical-none')),
-      host.song().tracks.map((t, i) => i === host.at.t ? null :
-        h('option', { value: i }, host.nice(t.name))));
+      onchange() { ctx.other = +overlap.value; ctx.refresh(); } });
+    let overlapKey = '';
+    const refreshOverlap = () => {
+      const tracks = host.song().tracks || [];
+      const list = tracks.map((t, i) => (i === host.at.t ? null : [i, host.nice(t.name)])).filter(Boolean);
+      const next = list.map(q => q.join(':')).join('|');
+      if (next !== overlapKey) {
+        overlapKey = next;
+        overlap.replaceChildren(h('option', { value: -1 }, msg('surgical-none')),
+          ...list.map(([i, name]) => h('option', { value: i }, name)));
+      }
+      if (!list.some(([i]) => i === ctx.other)) ctx.other = -1;
+      overlap.value = String(ctx.other ?? -1);
+    };
+    refreshOverlap();
+    const keepOverlap = { show: refreshOverlap };
+    shown.push(keepOverlap);
+    const keep = shown.length;
     ctx.choose = i => {
       if (i === ctx.selected) return;
       ctx.selected = i;

@@ -1194,7 +1194,17 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     level = {slot.prog, std::max(input, level.input * hold), std::max(peak(), level.output * hold)};
                     metered |= 1u << k;
                 };
-                if (!tr.genT && !(insWatch && own.type == INS_SURGICAL)) { run(own); continue; }
+                if (!tr.genT) {
+                    run(own);
+                    if (insWatch && own.type == INS_SURGICAL && st.insertNowCount < 8) {
+                        auto& now = st.insertNow[st.insertNowCount++];
+                        now.track = t; now.slot = k; now.mix = own.mix;
+                        now.count = insertCapacity;
+                        std::copy_n(own.p, now.count, now.p);
+                        for (int b = 0; b < 8; ++b) now.p[now.count++] = inserts[t][k].bandMove(b);
+                    }
+                    continue;
+                }
                 InsertSlot is = own; // moved: its four parameters (INSERT n P1..P4), its mix, its key's high-pass
                 for (int q = 0; q < 4; ++q) is.p[q] = tmove(t, dIns + k * 5 + q, is.p[q]);
                 for (int q = 4; q < insertKnobs(own.type); ++q) {

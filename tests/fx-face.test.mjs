@@ -227,3 +227,26 @@ ok('no partial Live, no simulated Live, clipping reported and no leaked subscrip
   assert.equal(poll, null); assert.ok(!scheduled.has(220)); assert.deepEqual(source, before);
   ok('A and B start on one clock, crossfade without restarting, and release on stop or close');
 }
+
+// Surgical EQ live curve: unmodulated edits must not snap back to a stale meter row,
+// while modulated parameters still follow the engine meter.
+{
+  const p = eq.params.map(q => q.def);
+  const staleRow = [0, 0, 100, ...p, 0, 0, 0, 0, 0, 0, 0, 0];
+  p[1] = 75; // user just dragged Band 1 gain to +9 dB
+  globalThis.S88.status = { mix: { insertNow: [staleRow] } };
+  globalThis.S88Plain = { h: () => ({ append() {} }) };
+  let isMod = false;
+  const shape = S.SHAPES.surgical({
+    id: 'eq', sheet: eq, small: false, place: { t: 0, slot: 0 },
+    p: () => p, mix: () => 100, selected: () => 0, other: () => -1,
+    ghost: () => null, modulated: k => isMod && k === 1,
+    solo() {}, put() {}, done() {}, value: () => '0'
+  });
+  const unmod = shape.look(400, 200, 'live');
+  assert.ok(!unmod.html.includes('fs-limit'), 'stale meter row must not paint phantom modulation');
+  isMod = true;
+  const mod = shape.look(400, 200, 'live');
+  assert.ok(mod.html.includes('fs-limit'), 'modulated band must show baseline against engine meter');
+  ok('Surgical EQ live curve follows local edits immediately and engine meter only when modulated');
+}

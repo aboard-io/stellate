@@ -15,11 +15,18 @@ double norm(float p) { return std::clamp(double(p) * .01, 0., 1.); }
 double freq(double p) { return 20 * s88m::pow(900., p); }
 double width(double p) { return .35 * s88m::pow(20 / .35, p); }
 
+constexpr double cosine[] = { 1, .951056516295154, .809016994374947,
+    .587785252292473, .309016994374947, 0, -.309016994374947,
+    -.587785252292473, -.809016994374947, -.951056516295154, -1 };
+double svfInv(const Band& b) { return 1 / (1 + b.g * (b.g + b.k)); }
+double flushZero(double x) { return std::abs(x) < 1e-25 ? 0 : x; }
+
 struct Pair {
     double a, b;
     Pair(double w, double d) {
-        const double r = w * std::sqrt(std::abs(d * d - 1)), e = s88m::exp(-w * d);
-        a = -2 * e * (d <= 1 ? s88m::cos(r) : s88m::cosh(r));
+        const double wc = std::min(w, pi), dc = d + std::max(0., w - pi) * .5;
+        const double r = wc * std::sqrt(std::abs(dc * dc - 1)), e = s88m::exp(-wc * dc);
+        a = -2 * e * (dc <= 1 ? s88m::cos(r) : s88m::cosh(r));
         b = e * e;
     }
     double power(double c) const {
@@ -36,32 +43,27 @@ struct Design {
     // Sample both analogue root pairs. The residual log magnitude is smooth even
     // for a very narrow peak. Interpolate it as a cosine series and exponentiate
     // its causal half to get a short minimum-phase correction with no lookahead.
-    void bell(double w, double q, double db) {
-        const double A = ratio(db / 2);
-        const Pair p(w, .5 / (q * A)), z(w, .5 * A / q);
+    void match(const Pair& p, const Pair& z, double* error) {
         const double dc = 1 + p.a + p.b, ny = 1 - p.a + p.b;
         const double g = std::sqrt(dc / ny), k = 2 * (1 - p.b) / (ny * g);
         const double top = (1 - z.a + z.b) / ny;
         section[0] = { g, k, top, k * ((1 - z.b) / (1 - p.b) - top),
                        (1 + z.a + z.b) / dc - top };
-        constexpr double cosine[] = { 1, .951056516295154, .809016994374947,
-            .587785252292473, .309016994374947, 0, -.309016994374947,
-            -.587785252292473, -.809016994374947, -.951056516295154, -1 };
-        double error[order + 1], c[order + 1];
-        for (int j = 0; j <= order; ++j) {
-            const double x = j * pi / (order * w), d = sq(1 - x * x);
-            const double ideal = (d + sq(x * A / q)) / (d + sq(x / (A * q)));
-            error[j] = .5 * s88m::log(ideal * p.power(cosine[j]) / z.power(cosine[j]));
-        }
         // Round the extension above the last audible node to avoid a cusp at Nyquist.
         error[order] += .62 * (error[order - 1] - error[order]);
-        if (std::abs(error[0] - error[order]) < .0003) {
-            fir[0] = s88m::exp(error[0]);
+        double lo = error[0], hi = error[0];
+        for (int j = 1; j <= order; ++j) {
+            lo = std::min(lo, error[j]);
+            hi = std::max(hi, error[j]);
+        }
+        if (hi - lo < .001) {
+            fir[0] = s88m::exp(.5 * (lo + hi));
             return;
         }
         correct = true;
         error[0] *= .5;
         error[order] *= .5;
+        double c[order + 1];
         for (int i = 0; i <= order; ++i) {
             double sum = 0;
             for (int j = 0; j <= order; ++j) {
@@ -74,9 +76,38 @@ struct Design {
         }
     }
 
+    void bell(double w, double q, double db) {
+        const double A = ratio(db / 2);
+        const Pair p(w, .5 / (q * A)), z(w, .5 * A / q);
+        double error[order + 1];
+        for (int j = 0; j <= order; ++j) {
+            const double x = j * pi / (order * w), d = sq(1 - x * x);
+            const double ideal = (d + sq(x * A / q)) / (d + sq(x / (A * q)));
+            error[j] = .5 * s88m::log(ideal * p.power(cosine[j]) / z.power(cosine[j]));
+        }
+        match(p, z, error);
+    }
+
+    void shelf(int kind, double w, double q, double db) {
+        const double a = ratio(kind == 10 ? db : db / 2), k = 1 / std::min(q, 1.5);
+        const double sa = std::sqrt(a), v = kind == 10 ? 1 / a : 1;
+        const Pair p(kind == 1 ? w / sa : w * sa, k * .5);
+        const Pair z(kind == 1 ? w * sa : w / sa, k * .5);
+        double error[order + 1];
+        for (int j = 0; j <= order; ++j) {
+            const double x = j * pi / (order * w), x2 = x * x;
+            const double ideal = kind == 1
+                ? (sq(a * a - a * x2) + sq(k * a * sa * x)) / (sq(1 - a * x2) + sq(k * sa * x))
+                : v * v * (sq(1 - a * x2) + sq(k * sa * x)) / (sq(1 - x2 / a) + sq(k * x / sa));
+            error[j] = .5 * s88m::log(ideal * p.power(cosine[j]) / z.power(cosine[j]));
+        }
+        match(p, z, error);
+    }
+
     void make(int kind, double hz, double q, double db, double sr) {
         const double w = 2 * pi * hz / sr;
         if (!kind) return bell(w, q, db);
+        if (kind == 1 || kind == 2 || kind == 10) return shelf(kind, w, q, db);
         const double g = s88m::tan(w / 2);
         if (kind >= 3 && kind <= 8) {
             count = 1 << ((kind - 3) % 3);
@@ -85,25 +116,21 @@ struct Design {
                 section[i] = kind < 6 ? Band{g, k, 1, -k, -1} : Band{g, k, 0, 0, 1};
             }
         } else if (kind == 9) section[0] = {g, 1 / q, 1, -1 / q, 0};
-        else {
-            const double a = ratio(kind == 10 ? db : db / 2), k = 1 / std::min(q, 1.5);
-            if (kind == 1) section[0] = {g / std::sqrt(a), k, 1, k * (a - 1), a * a - 1};
-            else {
-                const double v = kind == 10 ? 1 / a : 1;
-                section[0] = {g * std::sqrt(a), k, a * a * v, k * (1 - a) * a * v, (1 - a * a) * v};
-            }
-        }
     }
 };
 
 struct Integrator {
     double x = 0, y = 0;
-    double tick(double in, const Band& b) {
-        const double v = (x + b.g * (in - y)) / (1 + b.g * (b.g + b.k));
+    double tick(double in, const Band& b, double inv) {
+        const double v = (x + b.g * (in - y)) * inv;
         const double u = y + b.g * v;
         x = 2 * v - x;
         y = 2 * u - y;
         return b.m0 * in + b.m1 * v + b.m2 * u;
+    }
+    void flush() {
+        x = flushZero(x);
+        y = flushZero(y);
     }
 };
 
@@ -129,10 +156,14 @@ struct Path {
     int shape = -1, channel = 0;
     double hz = 0, q = 0, gain = 0;
     Design now, target;
+    double inv[4] = { 1, 1, 1, 1 };
     Integrator memory[2][4];
     double past[2][order] = {};
     bool flat = true, moving = false;
 
+    void prepareInv() {
+        for (int i = 0; i < now.count; ++i) inv[i] = svfInv(now.section[i]);
+    }
     void set(int kind, int ch, double f, double w, double db, double sr) {
         const bool first = shape < 0;
         shape = kind;
@@ -143,10 +174,11 @@ struct Path {
         if (idle && flat) return;
         target = Design{};
         target.make(kind, f, w, db, sr);
-        if (first) now = target;
+        if (first) { now = target; prepareInv(); }
         else if (flat) {
             now.section[0].g = target.section[0].g;
             now.section[0].k = target.section[0].k;
+            inv[0] = svfInv(now.section[0]);
         }
         moving = !first;
         flat = idle;
@@ -158,12 +190,13 @@ struct Path {
             const auto& b = target.section[j];
             glide(a.g, b.g); glide(a.k, b.k); glide(a.m0, b.m0);
             glide(a.m1, b.m1); glide(a.m2, b.m2);
+            inv[j] = svfInv(a);
         }
         now.correct |= target.correct;
         for (int j = 0; j <= (now.correct ? order : 0); ++j) glide(now.fir[j], target.fir[j]);
     }
     double filter(double v, int c) {
-        for (int i = 0; i < now.count; ++i) v = memory[c][i].tick(v, now.section[i]);
+        for (int i = 0; i < now.count; ++i) v = memory[c][i].tick(v, now.section[i], inv[i]);
         double y = now.fir[0] * v;
         if (now.correct) {
             for (int j = order - 1; j >= 0; --j) {
@@ -179,9 +212,18 @@ struct Path {
         const auto d = restore({filter(x.l, 0) - x.l, channel ? 0 : filter(x.r, 1) - x.r}, channel);
         return {in.l + d.l, in.r + d.r};
     }
+    void flush() {
+        const int channels = channel ? 1 : 2;
+        for (int c = 0; c < channels; ++c) {
+            for (int i = 0; i < now.count; ++i) memory[c][i].flush();
+            if (now.correct) for (int j = 0; j < order; ++j) past[c][j] = flushZero(past[c][j]);
+        }
+    }
     void finish() {
+        flush();
         if (!moving) return;
         now = target;
+        prepareInv();
         moving = false;
         if (flat) *this = Path{};
     }
@@ -192,18 +234,23 @@ double approach(double v, double end, double k) {
 }
 struct Node {
     Path path, old;
-    double fade = 1, frequency = 0, gain = 0, wide = 0, depth = 0, peak = 0;
+    double fade = 1, frequency = 0, gain = 0, wide = 0, depth = 0, peak = 0, nextPeak = 0;
+    int hold = 0;
     Integrator sense[2];
     bool active = false;
     void apply(Stereo* audio, int n, double sr) {
-        if (!path.flat || path.moving || fade < 1) for (int i = 0; i < n; ++i) {
-            if (path.moving) path.step(1. / (n - i));
-            auto y = path.run(audio[i]);
-            if (fade < 1) {
-                fade = std::min(1., fade + 200 / sr);
-                y = blend(old.run(audio[i]), y, fade);
+        if (!path.flat || path.moving || fade < 1) {
+            const bool hadFade = fade < 1;
+            for (int i = 0; i < n; ++i) {
+                if (path.moving) path.step(1. / (n - i));
+                auto y = path.run(audio[i]);
+                if (fade < 1) {
+                    fade = std::min(1., fade + 200 / sr);
+                    y = blend(old.run(audio[i]), y, fade);
+                }
+                audio[i] = y;
             }
-            audio[i] = y;
+            if (hadFade) old.flush();
         }
         path.finish();
     }
@@ -228,20 +275,34 @@ struct Node {
         double f = freq(frequency), q = width(wide);
         if (range || depth) {
             const Band pass{s88m::tan(pi * f / sr), 1 / q, 0, 1 / q, 0};
+            const double inv = svfInv(pass);
             const bool external = key && p[9] >= 50;
-            peak *= s88m::exp(-n / (.006 * sr));
+            const int span = std::max(1, int(std::ceil(std::max(.006, .55 / f) * sr)));
+            if (hold > span) hold = span;
             for (int j = 0; j < n; ++j) {
                 const Stereo x = external ? Stereo{key[j], 0} : select(input[j], ch);
-                peak = std::max(peak, std::abs(sense[0].tick(x.l, pass)));
-                if (!external && !ch) peak = std::max(peak, std::abs(sense[1].tick(x.r, pass)));
+                double level = std::abs(sense[0].tick(x.l, pass, inv));
+                if (!external && !ch)
+                    level = std::max(level, std::abs(sense[1].tick(x.r, pass, inv)));
+                nextPeak = std::max(nextPeak, level);
+                peak = std::max(peak, level);
+                if (--hold <= 0) {
+                    peak = nextPeak;
+                    nextPeak = 0;
+                    hold = span;
+                }
             }
+            sense[0].flush();
+            if (!external && !ch) sense[1].flush();
+            peak = flushZero(peak);
+            nextPeak = flushZero(nextPeak);
             const double threshold = norm(p[5]) * 60 - 60;
             const double over = 20 * s88m::log10(std::max(peak, 1e-12)) - threshold;
             const double goal = range * std::clamp(over / 6, 0., 1.);
             const double ms = std::abs(goal) > std::abs(depth)
                 ? s88m::pow(100., norm(p[7])) : 10 * s88m::pow(100., norm(p[8]));
             depth = approach(depth, goal, 1 - s88m::exp(-1000 * n / (sr * ms)));
-            if (!range && !depth) { peak = 0; sense[0] = sense[1] = {}; }
+            if (!range && !depth) { peak = nextPeak = 0; hold = 0; sense[0] = sense[1] = {}; }
         }
         // Cuts move the edge by an octave per 12 dB, a notch changes width.
         const double db = gain + depth;
@@ -271,12 +332,17 @@ SurgicalEq::SurgicalEq() : state(new State) {}
 SurgicalEq::~SurgicalEq() = default;
 void SurgicalEq::reset() { *state = State{}; }
 float SurgicalEq::move(int b) const { return float(state->bands[b].depth); }
+bool SurgicalEq::wet() const { return state->wet > 1e-6; }
 
 void SurgicalEq::process(const InsertSlot& slot, double rate, float* left, float* right,
                          int frames, const float* key, int solo) {
     auto& s = *state;
     const double mix = slot.on && slot.type == INS_SURGICAL ? norm(slot.mix) : 0;
     if (s.wet < 0) s.wet = mix;
+    if (mix == 0 && s.wet == 0 && solo < 0 && !s.solo) {
+        if (!s.quiet) { reset(); s.wet = 0; }
+        return;
+    }
     bool flat = solo < 0 && !s.solo;
     for (int b = 0; flat && b < 8; ++b) {
         const float* p = slot.p + 10 * b;
@@ -292,18 +358,28 @@ void SurgicalEq::process(const InsertSlot& slot, double rate, float* left, float
             silent &= !input[j].l && !input[j].r && !(key && key[at + j]);
         }
         if (silent && s.quiet && solo < 0 && !s.solo) { s.wet = mix; continue; }
+        const bool cold = s.quiet;
+        s.quiet = false;
         for (int b = 0; b < 8; ++b)
-            s.bands[b].run(slot.p + 10 * b, rate, audio, input, key ? key + at : nullptr, n, s.quiet);
+            s.bands[b].run(slot.p + 10 * b, rate, audio, input, key ? key + at : nullptr, n, cold);
         if (!s.solo && solo != s.heard) {
             s.heard = solo;
             s.monitor[0] = s.monitor[1] = {};
         }
         Band pass;
+        double passInv = 1;
         int channel = 0;
         if (s.heard >= 0) {
             const float* p = slot.p + 10 * s.heard;
+            const int kind = int(norm(p[3]) * 10 + .5);
+            double f = freq(norm(p[0]));
+            if (kind >= 3 && kind <= 8) {
+                const double db = (norm(p[1]) - .5) * 36 + s.bands[s.heard].depth;
+                f = std::clamp(f * s88m::exp2((kind < 6 ? -db : db) / 12), 20., 18000.);
+            }
             const double k = 1 / width(norm(p[2]));
-            pass = {s88m::tan(pi * freq(norm(p[0])) / rate), k, 0, k, 0};
+            pass = {s88m::tan(pi * f / rate), k, 0, k, 0};
+            passInv = svfInv(pass);
             channel = int(norm(p[4]) * 4 + .5);
         }
         const double step = 200 / rate;
@@ -314,18 +390,19 @@ void SurgicalEq::process(const InsertSlot& slot, double rate, float* left, float
             if (s.heard >= 0) {
                 const auto x = select(input[i], channel);
                 s.solo = std::clamp(s.solo + (solo == s.heard ? step : -step), 0., 1.);
-                const Stereo v{s.monitor[0].tick(x.l, pass), s.monitor[1].tick(x.r, pass)};
+                const Stereo v{s.monitor[0].tick(x.l, pass, passInv),
+                               channel ? 0 : s.monitor[1].tick(x.r, pass, passInv)};
                 y = blend(y, restore(v, channel), s.solo);
             }
             quiet &= std::abs(audio[i].l) + std::abs(audio[i].r) < 1e-10;
             left[at + i] = float(y.l);
             right[at + i] = float(y.r);
         }
+        if (s.heard >= 0) { s.monitor[0].flush(); if (!channel) s.monitor[1].flush(); }
         if (quiet && !s.solo && solo < 0) {
-            for (auto& b : s.bands) quiet &= !b.depth && b.peak < 1e-6;
+            for (auto& b : s.bands) quiet &= !b.depth && b.peak < 1e-6 && b.nextPeak < 1e-6;
             if (quiet) { reset(); s.wet = mix; }
         }
-        if (!quiet) s.quiet = false;
     }
 }
 }

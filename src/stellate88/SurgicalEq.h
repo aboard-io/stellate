@@ -12,6 +12,7 @@ public:
     ~SurgicalEq();
     void reset();
     float move(int band) const;
+    bool wet() const;
     void process(const InsertSlot&, double rate, float* left, float* right, int n,
                  const float* key, int solo);
 };

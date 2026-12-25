@@ -37,6 +37,7 @@ Object.assign(root.S88Face, {
   measured(o) {
     rate = o.rate;
     root.S88.status = { mix: { insertNow: o.row ? [o.row] : [] } };
+    pane?.show();
   }
 });
 })(window);

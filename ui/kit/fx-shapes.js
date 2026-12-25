@@ -742,23 +742,47 @@ function surgicalBand(p, b, sr, move = 0) {
   };
   const mul = ([x, y], [a, c]) => [x * a - y * c, x * c + y * a];
   const sections = [];
-  let bell;
-  if (!kind && gain) {
-    const A = 10 ** (gain / 40);
-    const pair = d => {
-      const r = w * Math.sqrt(Math.abs(d * d - 1)), e = Math.exp(-w * d);
-      const a = -2 * e * (d <= 1 ? Math.cos(r) : Math.cosh(r));
-      return t => [(1 + e * e) * Math.cos(t) + a, (1 - e * e) * Math.sin(t)];
+  let matched;
+  if ((!kind || kind === 1 || kind === 2 || kind === 10) && gain) {
+    const pair = (wr, d) => {
+      const wc = Math.min(wr, Math.PI), dc = d + Math.max(0, wr - Math.PI) * .5;
+      const r = wc * Math.sqrt(Math.abs(dc * dc - 1)), e = Math.exp(-wc * dc);
+      const a = -2 * e * (dc <= 1 ? Math.cos(r) : Math.cosh(r)), b2 = e * e;
+      return {
+        at: (ct, st) => [(1 + b2) * ct + a, (1 - b2) * st],
+        power: c => ((1 + b2) * c + a) ** 2 + (1 - b2) ** 2 * (1 - c * c)
+      };
     };
-    const pole = pair(.5 / (q * A)), zero = pair(.5 * A / q);
+    let pole, zero, ideal;
+    if (!kind) {
+      const A = 10 ** (gain / 40);
+      pole = pair(w, .5 / (q * A));
+      zero = pair(w, .5 * A / q);
+      ideal = x => {
+        const d = (1 - x * x) ** 2;
+        return (d + (x * A / q) ** 2) / (d + (x / (A * q)) ** 2);
+      };
+    } else {
+      const a = 10 ** (gain / (kind === 10 ? 20 : 40)), dk = 1 / Math.min(q, 1.5);
+      const sa = Math.sqrt(a), v = kind === 10 ? 1 / a : 1;
+      pole = pair(kind === 1 ? w / sa : w * sa, dk * .5);
+      zero = pair(kind === 1 ? w * sa : w / sa, dk * .5);
+      ideal = x => {
+        const x2 = x * x;
+        return kind === 1
+          ? ((a * a - a * x2) ** 2 + (dk * a * sa * x) ** 2)
+            / ((1 - a * x2) ** 2 + (dk * sa * x) ** 2)
+          : v * v * ((1 - a * x2) ** 2 + (dk * sa * x) ** 2)
+            / ((1 - x2 / a) ** 2 + (dk * x / sa) ** 2);
+      };
+    }
     const err = Array.from({ length: 11 }, (_, i) => {
-      const t = Math.PI * i / 10, x = t / w, d = (1 - x * x) ** 2;
-      return .5 * Math.log((d + (x * A / q) ** 2) / (d + (x / (A * q)) ** 2))
-        + Math.log(Math.hypot(...pole(t)) / Math.hypot(...zero(t)));
+      const t = Math.PI * i / 10, x = t / w, c = Math.cos(t);
+      return .5 * Math.log(ideal(x) * pole.power(c) / zero.power(c));
     });
     err[10] += .62 * (err[9] - err[10]);
-    const h = [], c = [];
-    if (Math.abs(err[0] - err[10]) < .0003) h.push(Math.exp(err[0]));
+    const lo = Math.min(...err), hi = Math.max(...err), h = [], c = [];
+    if (hi - lo < .001) h.push(Math.exp((lo + hi) * .5));
     else {
       err[0] *= .5;
       err[10] *= .5;
@@ -768,13 +792,14 @@ function surgicalBand(p, b, sr, move = 0) {
         h.push(i ? h.reduce((s, v, j) => s + (i - j) * c[i - j] * v / i, 0) : Math.exp(c[0]));
       }
     }
-    bell = t => {
-      let x = 0, y = 0;
-      for (let j = 0; j < h.length; j++) {
-        x += h[j] * Math.cos(t * j);
-        y -= h[j] * Math.sin(t * j);
+    matched = (ct, st) => {
+      let x = h[h.length - 1], y = 0;
+      for (let j = h.length - 2; j >= 0; j--) {
+        const nx = x * ct + y * st + h[j];
+        y = y * ct - x * st;
+        x = nx;
       }
-      return mul(div(...zero(t), ...pole(t)), [x, y]);
+      return mul(div(...zero.at(ct, st), ...pole.at(ct, st)), [x, y]);
     };
   } else if (kind >= 3 && kind <= 8) {
     const count = 2 ** ((kind - 3) % 3);
@@ -783,30 +808,26 @@ function surgicalBand(p, b, sr, move = 0) {
       sections.push(kind < 6 ? [1, d, 1, -d, -1] : [1, d, 0, 0, 1]);
     }
   } else if (kind === 9) sections.push([1, 1 / q, 1, -1 / q, 0]);
-  else if (gain) {
-    const a = 10 ** (gain / (kind === 10 ? 20 : 40)), d = 1 / Math.min(q, 1.5);
-    const v = kind === 10 ? 1 / a : 1;
-    sections.push(kind === 1 ? [1 / Math.sqrt(a), d, 1, d * (a - 1), a * a - 1]
-      : [Math.sqrt(a), d, a * a * v, d * (1 - a) * a * v, (1 - a * a) * v]);
-  }
-  const response = t => {
-    if (bell) return bell(t);
+  const tanHalfW = Math.tan(w / 2);
+  const response = (t, ct = Math.cos(t), st = Math.sin(t)) => {
+    if (matched) return matched(ct, st);
     let z = [1, 0];
+    const th = ct > -1 + 1e-12 ? st / (1 + ct) : Math.tan(t / 2);
     for (const [g, d, m, u, v] of sections) {
-      const r = Math.tan(t / 2) / (g * Math.tan(w / 2));
+      const r = th / (g * tanHalfW);
       const [x, y] = div(v, r * u, 1 - r * r, d * r);
       z = mul(z, [x + m, y]);
     }
     return z;
   };
-  return { hz, channel, response, active: !!(bell || sections.length) };
+  return { hz, channel, response, active: !!(matched || sections.length) };
 }
 
 // Display the selected component. A change of basis between successive
 // filters rotates both complex channels, preserving phase through the chain.
 function surgicalCurve(filters, channel, mix, sr) {
   const active = filters.filter(b => b.active);
-  const read = (hz, side) => {
+  const read = (t, ct, st, side) => {
     let l = side ? 0 : 1, r = side ? 1 : 0, a = 0, b = 0;
     let ms = channel === 1 || channel === 2;
     const rotate = () => {
@@ -817,7 +838,7 @@ function surgicalCurve(filters, channel, mix, sr) {
     for (const band of active) {
       const ch = band.channel;
       if (ch && (ch < 3) !== ms) rotate();
-      const [x, y] = band.response(2 * Math.PI * hz / sr);
+      const [x, y] = band.response(t, ct, st);
       if (!ch || ch % 2) [l, a] = [x * l - y * a, x * a + y * l];
       if (!(ch % 2)) [r, b] = [x * r - y * b, x * b + y * r];
     }
@@ -826,12 +847,16 @@ function surgicalCurve(filters, channel, mix, sr) {
     return (l * wet + (side ? 0 : 1 - wet)) ** 2 + (a * wet) ** 2
       + (r * wet + (side ? 1 - wet : 0)) ** 2 + (b * wet) ** 2;
   };
-  return hz => db(Math.sqrt(channel ? read(hz, !(channel % 2)) : (read(hz, false) + read(hz, true)) / 2));
+  return hz => {
+    const t = 2 * Math.PI * hz / sr, ct = Math.cos(t), st = Math.sin(t);
+    return db(Math.sqrt(channel ? read(t, ct, st, !(channel % 2))
+      : (read(t, ct, st, false) + read(t, ct, st, true)) / 2));
+  };
 }
 
 function surgicalShape(face) {
   let spectrum, other, release, source = -1, drag, last, held;
-  let fresh = -Infinity, retry = 0;
+  let fresh = -Infinity, retry = 0, specDirty = true, specKey = '', specHtml = '';
   const grips = [], { h } = root.S88Plain;
   const stop = () => {
     clearTimeout(held);
@@ -842,6 +867,7 @@ function surgicalShape(face) {
     release?.();
     source = -1;
     release = spectrum = other = null;
+    specDirty = true;
     stop();
   };
   const overlay = t => {
@@ -851,12 +877,14 @@ function surgicalShape(face) {
     retry = performance.now() + 1000;
     source = t;
     release = other = null;
+    specDirty = true;
     if (t < 0) return;
     try {
       release = root.S88.watch({ t }, 'spectrum', d => {
         if (source !== t) return;
         other = d.live && d.out?.length ? d.out : null;
         fresh = performance.now();
+        specDirty = true;
       }, { hz: 30 });
     } catch { other = null; }
   };
@@ -874,7 +902,8 @@ function surgicalShape(face) {
       const change = (j, v, id) => face.put(j, clamp(v, 0, 100), id);
       const flatten = () => {
         const id = 'flat' + performance.now();
-        for (const j of [1, 3, 6]) change(10 * b + j, j === 3 ? 0 : 50, id);
+        if (axis === 2) change(k, q.def, id);
+        else for (const j of [1, 3, 6]) change(10 * b + j, j === 3 ? 0 : 50, id);
         face.done();
       };
       e.onfocus = () => face.choose(b);
@@ -907,22 +936,24 @@ function surgicalShape(face) {
         e.setPointerCapture(ev.pointerId);
         e.focus({ preventScroll: true });
         const start = performance.now(), id = 'eq.' + start, p = face.p();
-        const r = el.getBoundingClientRect();
+        const r = el.getBoundingClientRect(), z = r.width / el.offsetWidth || 1;
+        const spanW = Math.max(1, el.offsetWidth - 64);
+        const spanH = Math.max(1, el.offsetHeight - 58);
         drag = { start, e, pointer: ev.pointerId };
         held = setTimeout(() => {
           if (drag && axis !== 2) { drag.solo = true; face.solo(b); }
         }, 400);
         e.onpointermove = m => {
           if (drag?.pointer !== m.pointerId) return;
-          const dx = m.clientX - ev.clientX, dy = m.clientY - ev.clientY;
+          const dx = (m.clientX - ev.clientX) / z, dy = (m.clientY - ev.clientY) / z;
           if (!drag.moved && Math.hypot(dx, dy) < 3) return;
           clearTimeout(held);
           drag.moved = true;
           const scale = m.shiftKey ? .2 : 1;
           if (axis === 2) change(k, p[k] - dy * scale, id);
           else {
-            change(k, p[k] + dx * 100 * scale / (r.width - 64), id);
-            change(k + 1, p[k + 1] - dy * 100 * scale / (r.height - 58), id);
+            change(k, p[k] + dx * 100 * scale / spanW, id);
+            change(k + 1, p[k + 1] - dy * 100 * scale / spanH, id);
           }
           e.dataset.read = axis === 2 ? face.value(k) : face.value(k) + ' · ' + face.value(k + 1);
         };
@@ -939,35 +970,42 @@ function surgicalShape(face) {
       };
     }
   }
-  let signature = '', curve = '', positions;
+  let signature = '', curve = '', positions, baseKey = '', baseFilters = null;
   function look(w, ht, word) {
     const small = face.small, selected = face.selected(), k = selected * 10;
-    const row = word === 'live' && root.S88.status?.mix?.insertNow?.find(
-      r => r[0] === (face.place?.t ?? -1 - face.place?.group) &&
+    const row = word === 'live' && face.place && root.S88.status?.mix?.insertNow?.find(
+      r => r[0] === (face.place.t ?? -1 - face.place.group) &&
         r[1] === face.place.slot && r.length >= 91);
-    const settings = face.p(), sr = RATE(), mix = row ? row[2] : face.mix();
-    // The meter rounds to tenths. Preserve typed precision where no
-    // automation has moved the setting beyond the meter's resolution.
-    const p = row ? row.slice(3, 83).map((v, i) =>
-      Math.abs(v - settings[i]) <= .05001 ? settings[i] : v) : settings;
+    const settings = face.p(), sr = RATE();
+    const mix = row && face.modulated?.('mix') ? row[2] : face.mix();
+    // Only pull parameter values from the engine meter where a route or lane
+    // is moving them, so live edits never snap back to a stale meter row.
+    const p = row ? settings.map((v, i) =>
+      face.modulated?.(i) && Math.abs(row[i + 3] - v) > .05001 ? row[i + 3] : v) : settings;
     const motion = row ? row.slice(83) : [];
     const left = small ? 2 : 32, right = w - left;
     const top = small ? 2 : 22, bottom = ht - (small ? 2 : 36);
     const X = f => left + (right - left) * Math.log(f / 20) / Math.log(900);
     const Y = v => bottom - (bottom - top) * clamp((v + 18) / 36, 0, 1);
     const spec = d => bands(d, X, v => top + (bottom - top) * clamp(-v / 90, 0, 1));
-    const out = [];
     if (!small) {
       overlay(word ? face.other() : -1);
-      if (performance.now() - fresh >= 200) other = null;
-      if (word && spectrum) {
-        out.push(draw('path', { class: 'fs-came', d: under(spec(spectrum.in), bottom) }),
-          draw('path', { class: 'fs-does strong', d: under(spec(spectrum.out), bottom) }));
-        if (other) out.push(draw('path', { class: 'eq-overlap', d: under(spec(other), bottom) }));
-        for (const v of [0, -45, -90])
-          out.push(words(right + 3, top + (bottom - top) * v / -90 + 4, v));
+      if (other && performance.now() - fresh >= 200) { other = null; specDirty = true; }
+      const sk = `${w}|${ht}|${word}|${!!spectrum}|${!!other}`;
+      if (specDirty || sk !== specKey) {
+        specDirty = false;
+        specKey = sk;
+        const out = [];
+        if (word && spectrum) {
+          out.push(draw('path', { class: 'fs-came', d: under(spec(spectrum.in), bottom) }),
+            draw('path', { class: 'fs-does strong', d: under(spec(spectrum.out), bottom) }));
+          if (other) out.push(draw('path', { class: 'eq-overlap', d: under(spec(other), bottom) }));
+          for (const v of [0, -45, -90])
+            out.push(words(right + 3, top + (bottom - top) * v / -90 + 4, v));
+        }
+        specHtml = out.join('');
       }
-    }
+    } else specHtml = '';
     const reach = small ? null : face.ghost(k + 1);
     const key = JSON.stringify([p, settings, sr, selected, mix, motion, w, ht, reach]);
     const changed = key !== signature;
@@ -990,14 +1028,20 @@ function surgicalShape(face) {
             draw('path', { class: 'fs-grid', d: line([[X(f), top], [X(f), bottom]]) }));
         }
       }
-      const hz = Array.from({ length: Math.ceil(w) + 1 }, (_, i) => 20 * 900 ** (i / Math.ceil(w)));
+      const steps = Math.min(Math.ceil(w), 280);
+      const hz = Array.from({ length: steps + 1 }, (_, i) => 20 * 900 ** (i / steps));
       for (const b of filters) if (b.active)
-        for (let i = -16; i <= 16; i++) hz.push(clamp(b.hz * (1 + i * .002), 20, 18000));
+        for (let i = -8; i <= 8; i++) hz.push(clamp(b.hz * (1 + i * .004), 20, 18000));
       hz.sort((a, b) => a - b);
       const trace = fn => hz.map(f => [X(f), Y(fn(f))]);
       const pts = trace(response);
       if (motion.some(Boolean) || p.some((v, j) => v !== settings[j])) {
-        const base = surgicalCurve(indices.map(i => surgicalBand(settings, i, sr)), component, face.mix(), sr);
+        const bk = JSON.stringify([settings, sr]);
+        if (bk !== baseKey) {
+          baseKey = bk;
+          baseFilters = indices.map(i => surgicalBand(settings, i, sr));
+        }
+        const base = surgicalCurve(baseFilters, component, face.mix(), sr);
         const before = trace(base);
         shape.push(draw('path', { class: 'fs-does', d: line(pts.concat(before.reverse())) + 'Z' }),
           draw('path', { class: 'fs-limit', d: line(before) }));
@@ -1033,14 +1077,14 @@ function surgicalShape(face) {
       e.setAttribute('aria-valuetext', face.value(idx) + ' · ' + face.value(i * 10 + 4));
     });
     const info = word ? msg('surgical-spectrum') : msg('surgical-hold');
-    const amount = row && settings[k + 6] !== 50 ?
+    const amount = row && mix > 0 && settings[k + 6] !== 50 ?
       msg('surgical-movement', { n: selected + 1, db: f1(motion[selected]) }) : '';
     const wait = word && source >= 0 && !other ? msg('surgical-wait') : '';
-    return { html: out.join('') + curve, at: {}, word: word || 'settings',
+    return { html: specHtml + curve, at: {}, word: word || 'settings',
       text: [face.value(k + 4), info, amount, wait].filter(Boolean).join(' · ') };
   }
   return { mount, reset, stop, handles: [], look, kinds: ['spectrum'],
-    hear(kind, data) { if (kind === 'spectrum') spectrum = data; } };
+    hear(kind, data) { if (kind === 'spectrum') { spectrum = data; specDirty = true; } } };
 }
 
 

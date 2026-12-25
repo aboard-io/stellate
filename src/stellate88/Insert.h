@@ -129,7 +129,9 @@ public:
     bool inPath(const InsertSlot& s, bool running) {
         if (s.type == INS_SURGICAL && !s.on) {
             // A live input can be sounding with the transport stopped.
-            if (heldType == s.type) return true;
+            if (heldType == s.type && bypass < 1) return true;
+            if (surgical) surgical->reset();
+            heldType = INS_OFF;
             bypass = 1;
             return false;
         }
