@@ -9,7 +9,7 @@ SRC=src/stellate88
 EMCC=${EMCC:-em++}
 OBJ=build-fit
 OUT=${S88_FIT_DIR:-ui}/s88fit
-SRCS="Bowed Section Brass Reed Flue FreeReed Guitar StruckKeys Piano Organ Tonewheel Modal Wood Kinds Model Json FilterLib"
+SRCS="Bowed Section Brass Reed Flue Drones FreeReed Guitar StruckKeys Piano Organ Tonewheel Modal Wood Kinds Model Json FilterLib"
 FLAGS="-I$OBJ -I$SRC -Itools/fit -Ithird_party/pocketfft -DS88_FIT -std=c++17 -O3 -msimd128 -fno-exceptions -fno-rtti -DNDEBUG -ffp-contract=off -w"
 MUSL=third_party/musl-math
 MFLAGS="-std=gnu99 -O2 -ffp-contract=off -fno-builtin -U__FP_FAST_FMA -U__FP_FAST_FMAF -I$MUSL -include $MUSL/s88m_prefix.h -w"
