@@ -927,7 +927,7 @@ const IN = [
   ["stroke","",0,1,0,0,0,"At 0 the twelve keys of an octave are the strokes. From 1, one stroke, and the key tunes it"],
   ["people","",0,1,0,0,0,"One pair of hands, up to six"],
   ["apart","",0,1,0,0,0,"How far apart they land"],
-  ["room","",0,1,0.503937,0,0,"The room they stand in: none, a small bright one, a hall"],
+  ["room","",0,1,0.503937,0,0,"The room they stand in: none, a small one, a large live one"],
   ["damp","",0,1,0.5,0,0,"How soon it dies. 50 as it is"],
   ["speed","",0,1,0.503937,0,0,"How fast the stick or the arm goes"],
   ["place","",0,1,0.503937,0,0,"Each stroke as it is played in the middle, nearer the rim below, nearer the centre above"],
