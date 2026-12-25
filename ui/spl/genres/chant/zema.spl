@@ -17,7 +17,7 @@ let genre = {
     kick: [{at: 0, hard: true}, {at: 6, chance: 60}, {at: 10, chance: 50}],
     hat: [4, 12],
     tom: [{at: 3, chance: 30}, {at: 14, chance: 40}],
-    kit: "World kit, model", level: -1,
+    kit: "World kit, model", level: 12,
   },
   bass: {sound: "Low chant, sung", player: "BASSES", level: -1, reverb: 50},
   chords: {

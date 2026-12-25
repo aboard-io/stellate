@@ -40,7 +40,7 @@ let genre = {
   drone: {
     sound: "Bassoon, model", plays: "held", player: "BASSOON", octave: 1, level: -4,
   },
-  rhythm: {sound: "Trumpet, model", plays: "stabs", player: "TRUMPETS", level: -8},
+  rhythm: {sound: "Trumpet, model", plays: "stabs", player: "TRUMPETS", level: 2},
   texture: {
     sound: "Trombone, model", plays: "unison", player: "TROMBONE", octave: -1, level: -6,
   },

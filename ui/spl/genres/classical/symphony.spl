@@ -25,7 +25,7 @@ let genre = {
   melody: {
     by: {riff: 3, sequence: 3}, offbeat: 10, pickups: 60, leaps: 38, chromatic: 6,
   },
-  texture: {sound: "Trumpet, model", plays: "stabs", player: "TRUMPETS", level: -6},
+  texture: {sound: "Trumpet, model", plays: "stabs", player: "TRUMPETS", level: 0},
   counter: {
     sound: "French horn, model", plays: "counter", player: "HORNS", level: -15,
   },

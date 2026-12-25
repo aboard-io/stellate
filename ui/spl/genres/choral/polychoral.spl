@@ -28,7 +28,7 @@ let genre = {
     chromatic: 0,
   },
   texture: {
-    sound: "Trombone, model", plays: "held", player: "TROMBONES", octave: -1, level: -8,
+    sound: "Trombone, model", plays: "held", player: "TROMBONES", octave: -1, level: 0,
   },
   counter: {
     sound: "Alto trio, sung", plays: "thirds", player: "ALTO, RIGHT", level: 0,
