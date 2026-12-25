@@ -23580,7 +23580,7 @@
   "group": "Reference Tables",
   "number": "9.20",
   "path": "ref/ref-operators",
-  "cells": 26,
+  "cells": 27,
   "heads": [
    {
     "id": "osc",
@@ -23685,6 +23685,10 @@
    {
     "id": "wild",
     "text": "WILD"
+   },
+   {
+    "id": "hand",
+    "text": "HAND"
    },
    {
     "id": "related-topics",

@@ -815,6 +815,7 @@
 "3f701b976f3a":"song.tracks[2].patch.lfo[0].rate: was 50, now 70",
 "3f790f83d406":"song.video: added a map",
 "3f83ea3346fc":"Find it",
+"3f9b39718466":"song.tracks[2].patch.ops[0].type: was \"TABLE\", now \"HAND\"\nsong.tracks[2].patch.ops[0].pos: was 85, now 64\nsong.tracks[2].patch.ops[0].cons: was 100, now 0\nsong.tracks[2].patch.ops[0].damp: was 40, now 50\nand 2 more changes",
 "3fa8b090815e":"song.micro: added a list of 1",
 "3fc7f011f605":"BOX 120 x 60",
 "3fcfb657c019":"{id: \"high\", kind: \"tube\", set: {}, fit: [], tune: 1.5}",

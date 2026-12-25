@@ -609,6 +609,33 @@
     "operators:STRUCK",
     "ref-sources"
    ]
+  },
+  "HAND": {
+   "about": "Computes what is struck, scraped, shaken and rubbed by hand: claps, snaps, tap shoes, a guiro, a washboard, sleigh bells, drums of Brazil, Cuba, India and Java, gongs, a cuica and a jaw harp. On most of them each of the twelve keys of an octave is one stroke, the same in all octaves.",
+   "params": {
+    "STRIKE": "Sets what lands, from soft and round to hard and bright.",
+    "RUB": "Sets how hard the wet cloth holds the stick of the cuica.",
+    "PLUCK": "Sets how hard the finger leaves the tongue of the jaw harp, which gives the clang at the start.",
+    "STROKE": "At 0, each key of an octave is a stroke. From 1, it holds one stroke, and the key tunes the instrument. Middle C is its own pitch.",
+    "TONGUE": "At 0, the tongue of the jaw harp stands on the key of the song, and the key you play chooses one of its overtones. Over 50, each key is a harp of its own.",
+    "PEOPLE": "Sets how many people clap or snap, from one to six.",
+    "APART": "Sets how far apart in time their hands land.",
+    "SPEED": "Sets how fast the stick moves along the ridges, or how fast the arm shakes the bells.",
+    "PLACE (SURDO, TIMBALES, DHOL ...)": "Moves each stroke from where it is usually played: nearer the rim below 64, nearer the middle above.",
+    "PLACE (GONG)": "Sets where the club lands: on the boss at 64, off it to either side.",
+    "WET": "Sets how wet the cloth of the cuica is, from damp, which squeals, to wet, which slides.",
+    "MOUTH": "Sets the shape of the mouth, which decides the overtone that you hear.",
+    "PRESS": "Sets how hard a hand leans on the skin, which makes it higher and shorter.",
+    "BREATH": "Sets the breath drawn through the jaw harp, which makes it louder and longer and puts air in it.",
+    "DAMP": "Sets how soon the sound dies. A value of 50 is the instrument as it is.",
+    "ROLL": "Repeats the stroke while you hold the key, from slow to fast. At 0 it is off.",
+    "TO AND FRO": "At 0, the hand rubs once. Above it, the hand rubs back and forth, faster and faster.",
+    "SONG KEY": "Over 50, the drum is tuned to the key of the song."
+   },
+   "see": [
+    "lane.add",
+    "ref-articulations"
+   ]
   }
  },
  "about": "Lists the operators, the sound sources that a sound is built from, with the models and the controls of each one.",

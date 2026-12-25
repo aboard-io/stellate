@@ -1,0 +1,20 @@
+{
+"claps": {"preset": "Handclaps, model", "bpm": 96, "note": "C4", "play": "_/4 C4/4/110 _/4 C4/2/110 C4/2/80 _/4 C4/4/114 _/2 C4/2/90 D#4/4/110"},
+"snaps": {"preset": "Finger snaps, model", "bpm": 118, "note": "C4", "play": "_/4 C4/4/110 _/4 C4/4/100 _/4 C4/4/112 _/4 C4/2/100 C#4/2/90"},
+"tap-shoes": {"preset": "Tap shoes, model", "bpm": 150, "note": "C4", "play": "E4/4/90 F#4/4/100 E4/4/90 F#4/4/104 E4/4/96 E4/4/100 E4/4/96 F#4/4/110 F4/2/80 F4/2/90 G4/4/100 D4/6/118"},
+"guiro": {"preset": "Guiro, model", "bpm": 112, "note": "C4", "play": "C4/4/104 D4/2/84 D#4/2/92 C4/4/108 D4/2/84 D#4/2/92 C4/4/104 D4/2/84 D#4/2/92 C4/6/112"},
+"washboard": {"preset": "Washboard, model", "bpm": 116, "note": "D4", "play": "D4/2/100 D#4/1/76 D#4/1/84 D4/2/108 D#4/2/80 D4/2/100 D#4/1/76 E4/1/90 D4/2/108 D#4/2/80 C4/4/110 E4/2/100 E4/4/110"},
+"sleigh-bells": {"preset": "Sleigh bells, model", "bpm": 104, "note": "C4", "play": "C4/4/100 C4/2/74 C4/2/84 C4/4/104 C4/2/74 C4/2/84 C#4/16/100"},
+"surdo": {"preset": "Surdo, model", "bpm": 102, "note": "C4", "play": "C#4/4/96 F4/4/40 C4/6/114 C4/2/80 C#4/4/96 D#4/2/70 E4/2/70 C4/4/116 C4/4/90 C4/4/118"},
+"timbales": {"preset": "Timbales, model", "bpm": 100, "note": "D#4", "play": "F4/2/90 F4/2/96 F4/1/80 F4/2/96 F4/1/84 F4/2/96 F4/1/80 F4/2/100 F4/1/80 F4/2/96 E4/1/110 E4/1/90 E4/1/104 D#4/1/90 C#4/2/114 F#4/2/100 F#4/2/84 G4/1/80 F#4/2/104"},
+"dhol": {"preset": "Dhol, model", "bpm": 90, "note": "C4", "play": "E4/2/112 F4/1/80 D4/1/92 D4/1/80 C4/1/100 D4/2/92 E4/2/112 F4/1/80 D4/1/92 D4/1/80 C4/1/100 D4/2/92 E4/2/114 D4/1/80 C4/1/104 E4/2/116 D4/2/90 E4/4/120"},
+"tabla": {"preset": "Tabla, model", "bpm": 92, "key": 1, "note": "D4", "play": "G4/2/104 A4/2/96 A4/2/92 G4/2/100 G4/2/104 A4/2/96 A4/2/92 G4/2/100 G4/2/98 E4/2/90 E4/2/88 D4/2/92 D4/2/92 A4/2/96 A4/2/94 G4/2/104 G#4/4/96 G4/4/112"},
+"pakhawaj": {"preset": "Pakhawaj, model", "bpm": 72, "key": 2, "note": "D4", "play": "G4/2/108 D#4/1/84 F#4/1/80 A4/2/100 D4/2/96 G#4/2/90 A#4/2/100 C4/2/104 D#4/1/84 F#4/1/84 D4/2/96 E4/2/92 G4/4/114"},
+"mridangam": {"preset": "Mridangam, model", "bpm": 84, "key": 4, "note": "D4", "play": "G4/2/104 D#4/1/84 F#4/1/80 D4/2/96 C#4/1/84 D#4/1/84 A4/2/100 F4/2/100 G#4/2/90 D4/2/96 C4/1/100 D4/1/90 D#4/1/84 F#4/1/84 G4/4/110"},
+"kendang": {"preset": "Kendang, model", "bpm": 88, "note": "C4", "play": "C4/3/96 D#4/1/76 E4/2/90 D4/2/100 G4/2/104 D#4/2/84 A4/4/100 F#4/1/70 F#4/1/80 D4/1/92 C4/1/96 G4/2/106 D4/2/96 C4/4/110"},
+"saron": {"preset": "Saron, model", "bpm": 66, "note": "D5", "play": "D5/4/96 D#5/4/92 D5/4/92 C5/4/96 G5/4/96 G#5/4/92 G5/4/90 D5/8/100"},
+"kenong": {"preset": "Kenong, model", "bpm": 72, "note": "G4", "play": "G4/4/90 C5/2/80 D5/2/84 C5/2/80 D#5/2/86 D5/4/88 G3/8/100", "tail": 3},
+"gong-ageng": {"preset": "Gong ageng, model", "bpm": 60, "note": "G1", "play": "G2/8/84 D2/8/84 G1/16/110", "tail": 7},
+"cuica": {"preset": "Cuica, model", "bpm": 104, "note": "E4", "play": "E4/2/96 G4/1/84 E4/1/80 _/1 A4/2/104 G4/1/84 E4/2/92 D4/2/90 _/2 E4/1/90 E4/1/80 B4/3/112 A4/2/90 E4/3/92"},
+"jaw-harp": {"preset": "Jaw harp, model", "bpm": 116, "key": 2, "note": "A4", "play": "A4/2/104 A4/1/76 B4/1/80 D5/2/104 A4/2/84 F#4/2/100 A4/1/76 B4/1/80 A4/4/100 D5/2/104 E5/1/80 D5/1/80 B4/2/100 A4/2/84 F#4/2/96 E4/2/84 D4/6/104"}
+}

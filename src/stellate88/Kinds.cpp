@@ -4,6 +4,7 @@
 #include "Model.h"
 #include "S88Fft.h"
 #include "Samples.h"
+#include "Hand.h"
 #include "Wild.h"
 #include <cstring>
 #include <string>
@@ -425,6 +426,32 @@ const Field WILD_FIELDS[] = {
     { "snap", "AGE", "A clean hall, to an old record in an old sampler: one ear, flat and loud", 0x200000 },
 };
 
+// ---- HAND (docs/HANDS.md, Hand.h): what is struck, scraped, shaken and rubbed by hand. The model is the instrument; a key is one
+// of its strokes. Bits: 0 CLAPS, 1 SNAPS, 2 TAP SHOES, 3 GUIRO, 4 WASHBOARD, 5 SLEIGH BELLS, 6 SURDO, 7 TIMBALES, 8 DHOL, 9 TABLA,
+// 10 PAKHAWAJ, 11 MRIDANGAM, 12 KENDANG, 13 SARON, 14 KENONG, 15 GONG, 16 CUICA, 17 JAW HARP
+const Model HAND_MODELS[] = { HANDS_CLAPS, HANDS_SNAPS, HANDS_TAPS, HANDS_GUIRO, HANDS_WASHBOARD, HANDS_SLEIGH, HANDS_SURDO, HANDS_TIMBALES,
+    HANDS_DHOL, HANDS_TABLA, HANDS_PAKHAWAJ, HANDS_MRIDANGAM, HANDS_KENDANG, HANDS_SARON, HANDS_KENONG, HANDS_GONG, HANDS_CUICA, HANDS_JAW };
+const Field HAND_FIELDS[] = {
+    { "pos", "STRIKE", "What lands: soft and round to hard and bright", 0xFFFF },
+    { "pos", "RUB", "How hard the wet cloth holds the stick", 0x10000 },
+    { "pos", "PLUCK", "How hard the finger leaves the tongue: the clang as it goes", 0x20000 },
+    { "cons", "STROKE", "At 0 the twelve keys of an octave are the strokes. From 1, one stroke, and the key tunes it", 0x1FFF },
+    { "cons", "TONGUE", "At 0 the tongue stands on the key of the song and a key is an overtone of it. Over 50 each key is a harp of its own", 0x20000 },
+    { "dens", "PEOPLE", "One pair of hands, up to six", 0x3 },
+    { "posZ", "APART", "How far apart they land", 0x3 },
+    { "posY", "SPEED", "How fast the stick or the arm goes", 0x38 },
+    { "posY", "PLACE", "Each stroke as it is played in the middle, nearer the rim below, nearer the centre above", 0x1FC0 },
+    { "posY", "PLACE", "On the boss in the middle, off it to either side", 0x8000 },
+    { "posY", "WET", "A damp cloth, held and squealing, to a wet one that slides", 0x10000 },
+    { "posY", "MOUTH", "How far forward the tongue of the player is: the overtone that is heard", 0x20000 },
+    { "posZ", "PRESS", "A hand leaning on the skin: higher and shorter", 0x1FC0 },
+    { "posZ", "BREATH", "Breath drawn through the harp: louder, longer, with air in it", 0x20000 },
+    { "damp", "DAMP", "How soon it dies. 50 as it is", 0x2FFFF },
+    { "snap", "ROLL", "Blow after blow while the key is held", 0xFFC0 },
+    { "snap", "TO AND FRO", "One rub at 0, then back and forth, faster", 0x10000 },
+    { "sub", "SONG KEY", "Over 50 the drum is tuned to the key of the song, as its player would", 0xE00 },
+};
+
 template <class T, size_t N> constexpr int count(const T (&)[N]) { return int(N); }
 #define S88_KIND(name, tip, cost, M, F) { name, tip, cost, count(M), M, count(F), F }
 // (in the order of Model.h's OpType, from OP_PHYS)
@@ -447,6 +474,7 @@ const Def DEFS[] = {
     S88_KIND("STRUCK", "Electric pianos, harpsichord, mallets and bells, modelled", 4, STRUCK_MODELS, STRUCK_FIELDS), // (StruckKeys.cpp)
     S88_KIND("NET", "Units joined two-way: anything playing anything", 8, NET_MODELS, NET_FIELDS), // (NetKind.cpp)
     S88_KIND("WILD", "Shouts, birds, machines and strange bodies, all synthesis", 6, WILD_MODELS, WILD_FIELDS), // (Wild.h)
+    S88_KIND("HAND", "Drums, claps, gongs, scraped and shaken things, stroke by stroke", 6, HAND_MODELS, HAND_FIELDS), // (Hand.h)
 };
 #undef S88_KIND
 

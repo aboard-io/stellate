@@ -111,3 +111,61 @@ push(presets, kit({
   kit: [struck("FRAME DRUM", 21, 50, 127, 0), struck("DARBUKA", 26, 60, 0, 0), struck("WOODBLOCK", 29, 60, 64, 0), struck("RIQ", 23, 64, 64, 0),
     struck("TRIANGLE", 31, 60, 64, 0), struck("DJEMBE", 20, 55, 127, 0), struck("DAYAN", 18, 61, 64, 0), struck("BAYAN", 19, 40, 127, 0)],
 }))
+
+# ---- hands, stroke by stroke (docs/HANDS.md): each pad holds one stroke of one instrument, by its place in the list
+def stroke(name, wave, which, knobs)
+  return {name: name, cut: 127, res: 0, keytrack: 0, note: 60, slop: 0,
+    ops: [fill({type: "HAND", wave: wave, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, cons: which, dens: 0, snap: 0, sub: 100,
+      env: {a: 0, d: 8000, s: 0, r: 3000}}, knobs)]}
+end
+def at(note, pad)
+  return fill(pad, {note: note})
+end
+def hands(name, about, pads)
+  let names = []
+  for p in pads
+    push(names, p.name)
+  end
+  return kit({name: name, cat: "Drums", group: "Percussion kit", about: about, pads: names, kit: pads})
+end
+let CLAPS = 0
+let SNAPS = 1
+let TAPS = 2
+let GUIRO = 3
+let WASHBOARD = 4
+let SLEIGH = 5
+let SURDO = 6
+let TIMBALES = 7
+let DHOL = 8
+let TABLA = 9
+let PAKHAWAJ = 10
+let MRIDANGAM = 11
+let KENDANG = 12
+
+push(presets, hands("Tabla kit, model", "The tabla's strokes, a pad each, tuned to the song's key.",
+  [stroke("GE", TABLA, 1, {}), stroke("NA", TABLA, 3, {}), stroke("KE", TABLA, 2, {}), stroke("TE", TABLA, 4, {}),
+    stroke("TIN", TABLA, 5, {}), stroke("TUN", TABLA, 6, {}), stroke("RE", TABLA, 7, {}), stroke("DHA", TABLA, 8, {})]))
+push(presets, hands("Pakhawaj kit, model", "The pakhawaj's strokes, a pad each, tuned to the song's key.",
+  [stroke("GA", PAKHAWAJ, 1, {}), stroke("TA", PAKHAWAJ, 3, {}), stroke("KA", PAKHAWAJ, 2, {}), stroke("TI", PAKHAWAJ, 4, {}),
+    stroke("NA", PAKHAWAJ, 6, {}), stroke("DIN", PAKHAWAJ, 5, {}), stroke("TE", PAKHAWAJ, 7, {}), stroke("DHA", PAKHAWAJ, 8, {})]))
+push(presets, hands("Mridangam kit, model", "The mridangam's strokes, a pad each, tuned to the song's key.",
+  [stroke("THOM", MRIDANGAM, 1, {}), stroke("NAM", MRIDANGAM, 3, {}), stroke("THA", MRIDANGAM, 2, {}), stroke("THI", MRIDANGAM, 4, {}),
+    stroke("CHAPU", MRIDANGAM, 6, {}), stroke("DHIN", MRIDANGAM, 5, {}), stroke("KI", MRIDANGAM, 7, {}), stroke("THAM", MRIDANGAM, 8, {})]))
+push(presets, hands("Dhol kit, model", "A dhol with hands clapping round it.",
+  [stroke("DAGGA", DHOL, 1, {}), stroke("TILLI", DHOL, 3, {}), stroke("CLAPS", CLAPS, 1, {dens: 60, posZ: 34}), stroke("TILLI RIM", DHOL, 4, {}),
+    stroke("TILLI TWICE", DHOL, 6, {}), stroke("DAGGA SHUT", DHOL, 2, {}), stroke("SLEIGH BELLS", SLEIGH, 1, {}), stroke("BOTH", DHOL, 5, {})]))
+push(presets, hands("Kendang kit, model", "The strokes that lead a gamelan, and its great gong.",
+  [stroke("DAH", KENDANG, 1, {}), stroke("TAK", KENDANG, 3, {}), stroke("NDANG", KENDANG, 8, {}), stroke("KET", KENDANG, 2, {}),
+    stroke("TUNG", KENDANG, 4, {}), stroke("DHUNG", KENDANG, 5, {}), stroke("TOK", KENDANG, 7, {}), at(31, stroke("GONG", 15, 0, {}))]))
+push(presets, hands("Samba kit, model", "Surdos open and muted, a cuica, a tambourine, an agogo and hands.",
+  [stroke("SURDO", SURDO, 1, {}), stroke("SURDO MUTED", SURDO, 2, {}), stroke("CLAPS", CLAPS, 1, {dens: 60, posZ: 34}), struck("SHAKER", 22, 60, 64, 0),
+    at(67, stroke("CUICA", 16, 0, {pos: 72, posY: 50})), at(65, stroke("SURDO HIGH", SURDO, 1, {})), struck("TAMBOURINE", 23, 60, 64, 0), struck("AGOGO", 43, 77, 110, 0)]))
+push(presets, hands("Salsa kit, model", "Congas, bongo, timbales with their shell and bell, and a guiro.",
+  [struck("CONGA", 16, 50, 127, 0), stroke("TIMBALE", TIMBALES, 4, {}), stroke("GUIRO LONG", GUIRO, 1, {}), stroke("GUIRO SHORT", GUIRO, 3, {}),
+    stroke("SHELL", TIMBALES, 6, {}), struck("BONGO", 17, 68, 127, 0), struck("CONGA SLAP", 16, 55, 10, 40), stroke("BELL", TIMBALES, 7, {})]))
+push(presets, hands("Clap and tap kit, model", "Claps, snaps, tap shoes and a stamp on a wooden floor.",
+  [stroke("STAMP", TAPS, 3, {}), stroke("CLAP", CLAPS, 1, {}), stroke("CLAPS", CLAPS, 1, {dens: 80, posZ: 40}), stroke("TOE", TAPS, 1, {}),
+    stroke("SHUFFLE", TAPS, 5, {}), stroke("HEEL", TAPS, 2, {}), stroke("SNAP", SNAPS, 1, {}), stroke("SNAPS", SNAPS, 1, {dens: 60, posZ: 30})]))
+push(presets, hands("Washboard kit, model", "A washboard, its cowbell and block, and a foot on the floor.",
+  [stroke("STAMP", TAPS, 3, {}), stroke("DOWN", WASHBOARD, 3, {}), stroke("CLAPS", CLAPS, 1, {dens: 40, posZ: 34}), stroke("UP", WASHBOARD, 4, {}),
+    stroke("LONG", WASHBOARD, 1, {}), stroke("TAP", WASHBOARD, 5, {}), struck("WOODBLOCK", 29, 60, 64, 0), struck("COWBELL", 30, 60, 127, 0)]))

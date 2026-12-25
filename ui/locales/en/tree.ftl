@@ -1554,6 +1554,9 @@ tree-cue = Cue
 # Song > Inputs and outputs > Track
 tree-cue-send = Cue send
 
+# Choice for Hand model
+tree-cuica = Cuica
+
 # Picture > Motion
 tree-cursor = Cursor
 
@@ -1754,6 +1757,9 @@ tree-detune = Detune
 
 # Keyboards > MIDI
 tree-device = Device
+
+# Choice for Hand model
+tree-dhol = Dhol
 
 # Design
 tree-dial = Dial
@@ -2850,6 +2856,9 @@ tree-goes-round = Goes round
 # Track > Sound > Layer > Joined to
 tree-goes-to = Goes to
 
+# Choice for Hand model
+tree-gong = Gong
+
 # Choice for Net model
 tree-gong-lion = Gong lion
 
@@ -2900,6 +2909,9 @@ tree-growing-drum = Growing drum
 
 # Track > Sound > Layer > Throat
 tree-growl = Growl
+
+# Choice for Hand model
+tree-guiro = Guiro
 
 # Choice for tracks.#.patch.ops.#.type
 tree-guitar = Guitar
@@ -4056,6 +4068,9 @@ tree-jam = Jam
 # Labs > Copier
 tree-jam-at = Jam at
 
+# Choice for Hand model
+tree-jaw-harp = Jaw harp
+
 # A layer of the kind Wind
 tree-jet = Jet
 
@@ -4175,6 +4190,12 @@ tree-keep-what-i-just-played = Keep what I just played
 
 # Arrange
 tree-keep-what-was-played = Keep what was played
+
+# Choice for Hand model
+tree-kendang = Kendang
+
+# Choice for Hand model
+tree-kenong = Kenong
 
 # Library
 tree-kept = Kept
@@ -5168,6 +5189,9 @@ tree-moves = Moves
 
 # Song > Io > MIDI port
 tree-mpe = Mpe
+
+# Choice for Hand model
+tree-mridangam = Mridangam
 
 # Track > Sound > Layer > Envelope
 tree-mseg = Mseg
@@ -6525,6 +6549,9 @@ tree-paint = Paint
 # Choice for Joined as
 tree-pair-and-two = Pair and two
 
+# Choice for Hand model
+tree-pakhawaj = Pakhawaj
+
 # Design
 tree-palette = Palette
 
@@ -7689,6 +7716,9 @@ tree-rows = Rows
 # Loss
 tree-rpm = Rpm
 
+# A layer of the kind Hand
+tree-rub = Rub
+
 # Labs > Life
 tree-rule = Rule
 
@@ -7736,6 +7766,9 @@ tree-sandpaper = Sandpaper
 
 # Choice for video.channels.#.font
 tree-sans = Sans
+
+# Choice for Hand model
+tree-saron = Saron
 
 # Library > Path
 tree-save-a-path = Save a path
@@ -8118,6 +8151,9 @@ tree-slap = Slap
 # Choice for Built model
 tree-slap-tube = Slap tube
 
+# Choice for Hand model
+tree-sleigh-bells = Sleigh bells
+
 # Track > Sound > Layer > Which recording
 tree-slice = Slice
 
@@ -8199,6 +8235,9 @@ tree-snail = Snail
 # Track
 tree-snap = Snap
 
+# Choice for Hand model
+tree-snaps = Snaps
+
 # Tape > Table
 tree-so-long = So long
 
@@ -8222,6 +8261,9 @@ tree-solo-a-pad = Solo a pad
 
 # The top of the tree
 tree-song = Song
+
+# A layer of the kind Hand
+tree-song-key = Song key
 
 # Loss
 tree-song-volume = Song volume
@@ -8577,6 +8619,9 @@ tree-stripes = Stripes
 # Picture > Master
 tree-strobe = Strobe
 
+# A layer of the kind Hand
+tree-stroke = Stroke
+
 # Track > Handwriting
 tree-stroke-to-lane = Stroke to lane
 
@@ -8648,6 +8693,9 @@ tree-sung = Sung
 
 # Choice for oscillator waveform
 tree-supersaw = Supersaw
+
+# Choice for Hand model
+tree-surdo = Surdo
 
 # Choice for tracks.#.patch.strip.insert.type
 tree-surgical-eq = Surgical EQ
@@ -8736,6 +8784,9 @@ tree-syrinx = Syrinx
 # Track > Sound > Driver > Arp > Row
 tree-t = T
 
+# Choice for Hand model
+tree-tabla = Tabla
+
 # Library
 tree-table = Table
 
@@ -8807,6 +8858,9 @@ tree-tanks = Tanks
 
 # Track > Aquarium
 tree-tap = Tap
+
+# Choice for Hand model
+tree-tap-shoes = Tap shoes
 
 # Song
 tree-tap-tempo = Tap tempo
@@ -9030,6 +9084,9 @@ tree-tie = Tie
 # Tape > Table
 tree-tilt = Tilt
 
+# Choice for Hand model
+tree-timbales = Timbales
+
 # A layer of the kind Shaper
 tree-timbre = Timbre
 
@@ -9065,6 +9122,9 @@ tree-titles = Titles
 
 # Track > Sound > Layer > Morph > Stage
 tree-to = To
+
+# A layer of the kind Hand
+tree-to-and-fro = To and fro
 
 # Chords
 tree-to-arrange = To arrange
@@ -9846,6 +9906,9 @@ tree-was = Was
 # A layer of the kind Wild
 tree-wash = Wash
 
+# Choice for Hand model
+tree-washboard = Washboard
+
 # Labs > Notice
 tree-water = Water
 
@@ -9878,6 +9941,9 @@ tree-weight = Weight
 
 # Labs
 tree-west = West
+
+# A layer of the kind Hand
+tree-wet = Wet
 
 # Chords > Chord
 tree-what-comes-next = What comes next

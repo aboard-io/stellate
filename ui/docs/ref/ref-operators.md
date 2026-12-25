@@ -934,6 +934,50 @@ and 6 more changes
 
 See also: [The birdsong library](lib-birdsong.md), [`STRUCK`](ref-operators.md#struck), [Modulation sources](ref-sources.md).
 
+## HAND
+
+Computes what is struck, scraped, shaken and rubbed by hand: claps, snaps, tap shoes, a guiro, a washboard, sleigh bells, drums of Brazil, Cuba, India and Java, gongs, a cuica and a jaw harp. On most of them each of the twelve keys of an octave is one stroke, the same in all octaves.
+
+Models: CLAPS, SNAPS, TAP SHOES, GUIRO, WASHBOARD, SLEIGH BELLS, SURDO, TIMBALES, DHOL, TABLA, PAKHAWAJ, MRIDANGAM, KENDANG, SARON, KENONG, GONG, CUICA, JAW HARP.
+
+Table: Controls of HAND
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **STRIKE** (16 models) | 0 to 127 | Sets what lands, from soft and round to hard and bright. |
+| **RUB** (CUICA) | 0 to 127 | Sets how hard the wet cloth holds the stick of the cuica. |
+| **PLUCK** (JAW HARP) | 0 to 127 | Sets how hard the finger leaves the tongue of the jaw harp, which gives the clang at the start. |
+| **STROKE** (13 models) | 0 to 127 | At 0, each key of an octave is a stroke. From 1, it holds one stroke, and the key tunes the instrument. Middle C is its own pitch. |
+| **TONGUE** (JAW HARP) | 0 to 127 | At 0, the tongue of the jaw harp stands on the key of the song, and the key you play chooses one of its overtones. Over 50, each key is a harp of its own. |
+| **PEOPLE** (CLAPS, SNAPS) | 0 to 127 | Sets how many people clap or snap, from one to six. |
+| **APART** (CLAPS, SNAPS) | 0 to 127 | Sets how far apart in time their hands land. |
+| **SPEED** (GUIRO, WASHBOARD, SLEIGH BELLS) | 0 to 127 | Sets how fast the stick moves along the ridges, or how fast the arm shakes the bells. |
+| **PLACE** (7 models) | 0 to 127 | Moves each stroke from where it is usually played: nearer the rim below 64, nearer the middle above. |
+| **PLACE** (GONG) | 0 to 127 | Sets where the club lands: on the boss at 64, off it to either side. |
+| **WET** (CUICA) | 0 to 127 | Sets how wet the cloth of the cuica is, from damp, which squeals, to wet, which slides. |
+| **MOUTH** (JAW HARP) | 0 to 127 | Sets the shape of the mouth, which decides the overtone that you hear. |
+| **PRESS** (7 models) | 0 to 127 | Sets how hard a hand leans on the skin, which makes it higher and shorter. |
+| **BREATH** (JAW HARP) | 0 to 127 | Sets the breath drawn through the jaw harp, which makes it louder and longer and puts air in it. |
+| **DAMP** (17 models) | 0 to 127 | Sets how soon the sound dies. A value of 50 is the instrument as it is. |
+| **ROLL** (10 models) | 0 to 127 | Repeats the stroke while you hold the key, from slow to fast. At 0 it is off. |
+| **TO AND FRO** (CUICA) | 0 to 127 | At 0, the hand rubs once. Above it, the hand rubs back and forth, faster and faster. |
+| **SONG KEY** (TABLA, PAKHAWAJ, MRIDANGAM) | 0 to 127 | Over 50, the drum is tuned to the key of the song. |
+
+```spl alone
+track.select t=2
+op.kind k=0 type="HAND"
+```
+
+```result
+song.tracks[2].patch.ops[0].type: was "TABLE", now "HAND"
+song.tracks[2].patch.ops[0].pos: was 85, now 64
+song.tracks[2].patch.ops[0].cons: was 100, now 0
+song.tracks[2].patch.ops[0].damp: was 40, now 50
+and 2 more changes
+```
+
+See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md).
+
 ## Related topics
 
 - [The sound of a track](../sound.md)
