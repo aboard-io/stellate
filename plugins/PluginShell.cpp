@@ -425,6 +425,7 @@ private:
         juce::ScopedNoDenormals noDenormals;
         const int n = buffer.getNumSamples();
         if (n == 0 || buffer.getNumChannels() < 2) return;
+        const bool drone = is.kind == "drone";
         if (room == 0) { buffer.clear(); return; } // (never prepared)
         if (isNonRealtime()) {
             settle();
@@ -455,6 +456,7 @@ private:
                     if (!read(*next, ev)) continue;
                     ev.offset = std::max(0, ev.offset - at);
                     if (ev.offset >= len && at + len < n) break;
+                    if (drone && ev.offset >= 16 && (ev.status & 0xE0) == 0x80 && at + ev.offset < n) { len = std::min(len, ev.offset); break; } // (the drone is an insert, which takes its note at the head of a block)
                     if (nm < int(events.size())) { events[size_t(nm++)] = ev; continue; }
                     if (const int cut = std::max(1, ev.offset); at + cut < n) { len = std::min(len, cut); break; } // (no room for more: the rest are in the next piece, which begins here)
                     late.add(ev);
