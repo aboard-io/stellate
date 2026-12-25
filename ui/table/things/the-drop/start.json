@@ -1,0 +1,9 @@
+{ "id": "the-drop", "name": "Under a piano", "from": "TRACK",
+  "things": [
+    { "slot": 0, "kind": "in", "x": -118, "y": 26 },
+    { "slot": 1, "kind": "the-drop", "x": 0, "y": 0, "set": { "HEIGHT": 60, "FELT": 25 } },
+    { "slot": 2, "kind": "out", "x": 112, "y": 34 },
+    { "slot": 3, "kind": "fan", "x": 78, "y": 86, "turn": 225, "set": { "SPEED": 0, "AIR": 0 } }
+  ],
+  "mics": [[-34, 104, 45], [22, 112, 45]],
+  "strings": [[0, 0, 1, 0], [1, 0, 2, 0]] }

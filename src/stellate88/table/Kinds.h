@@ -6,10 +6,11 @@
 #include "Fan.h"
 #include "Harp.h"
 #include "Tape.h"
+#include "TheDrop.h"
 
 namespace s88 {
 namespace tabletop {
-constexpr int KINDS = 7;
+constexpr int KINDS = 8;
 inline const Kind KIND[KINDS] = {
     { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1, []() -> Thing* { return new Airbed(); } },
     { "ball", dials::ball::LIST, 7, 20.f, 20.f, 40.f, 1900.f, 0, 1, []() -> Thing* { return new Ball(); } },
@@ -18,6 +19,7 @@ inline const Kind KIND[KINDS] = {
     { "in", nullptr, 0, 14.f, 12.f, 20.f, 1800.f, 0, 1, nullptr },
     { "out", nullptr, 0, 9.f, 6.f, 5.f, 600.f, 1, 0, nullptr },
     { "tape", nullptr, 0, 11.f, 15.f, 7.f, 1500.f, 1, 1, []() -> Thing* { return new Tape(); } },
+    { "the-drop", dials::the_drop::LIST, 9, 150.f, 148.f, 240.f, 290000.f, 1, 1, []() -> Thing* { return new TheDrop(); } },
 };
 } // namespace tabletop
 } // namespace s88

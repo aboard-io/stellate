@@ -1,0 +1,35 @@
+{
+  "id": "table/the-drop",
+  "sentence": "The open strings of a grand piano, hung over a sound. Or dropped on it.",
+  "chain": {
+    "makes": "What is played beneath it, and once, its own weight",
+    "shapes": "Some two hundred strings that answer their own notes, those without felt",
+    "stands": "On a rope, and after that on the table"
+  },
+  "play": {
+    "how": "Play short chords under it and listen to the gaps. Bring it lower. Then give it a bar to land on and leave the bar before nearly empty.",
+    "range": [36, 84],
+    "riff": [[0, 48, 1], [0, 60, 1], [0, 64, 1], [0, 67, 1], [6, 57, 1], [6, 65, 1], [12, 55, 1], [12, 62, 1], [12, 71, 1]]
+  },
+  "question": "When the chord has stopped, which of its notes are still there?",
+  "defines": [
+    { "what": "The strings sing along", "listen": "A chord stops and a piano that nobody played goes on with it.",
+      "remove": { "set": "STRINGS", "to": 0 }, "then": "The chord stops when it stops.",
+      "measure": { "of": "loudness half a second after the last note", "goes": "down" } },
+    { "what": "The felt", "listen": "Whatever is played, it is the chord that rings, and the crash is in it.",
+      "remove": { "set": "FELT", "to": 0 }, "then": "Every string answers.",
+      "measure": { "of": "the ring at notes outside the chord", "goes": "up" } },
+    { "what": "It has far to fall", "listen": "It is let go before the bar line and lands on it, and the strings grow louder as they come down.",
+      "remove": { "set": "HEIGHT", "to": 0 }, "then": "It is hardly let go, and lands softly.",
+      "measure": { "of": "seconds between the rope and the wood, and the peak of the landing", "goes": "down" } }
+  ],
+  "strange": [
+    { "name": "Only the strings", "why": "The sound beneath it is not heard. What it leaves in the strings is." },
+    { "name": "Lands on bar nine", "why": "Eight bars of a piano over your head." }
+  ],
+  "relatives": [
+    { "id": "table/fan", "why": "It feels the landing, and the air from under the piano turns its blades." }
+  ],
+  "history": "Pianos have been hoisted through windows for as long as stairs have been too narrow for them.",
+  "care": "Stand somewhere else."
+}

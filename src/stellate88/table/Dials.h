@@ -70,6 +70,20 @@ struct harp {
         { "HEARS", LINEAR, 0.f, 100.f, 50.f },
     };
 };
+struct the_drop {
+    enum { HEIGHT, DROP, LANDS, FELT, ROOT, STRINGS, RING, DRY, CRASH };
+    static constexpr Dial LIST[] = {
+        { "HEIGHT", LINEAR, 15.f, 180.f, 30.f },
+        { "DROP", SWITCH, 0.f, 1.f, 0.f },
+        { "LANDS", CHOICE, 0.f, 100.f, 0.f },
+        { "FELT", CHOICE, 0.f, 4.f, 25.f },
+        { "ROOT", CHOICE, 0.f, 11.f, 0.f },
+        { "STRINGS", LINEAR, 0.f, 100.f, 40.f },
+        { "RING", EXP, 0.5f, 20.f, 72.f },
+        { "DRY", LINEAR, 0.f, 100.f, 100.f },
+        { "CRASH", LINEAR, 0.f, 100.f, 70.f },
+    };
+};
 } // namespace dials
 } // namespace tabletop
 } // namespace s88
