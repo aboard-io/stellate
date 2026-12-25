@@ -12,8 +12,7 @@
 .lp-card .k-more-body { margin: 0; padding: 10px 0 0; background: none; box-shadow: none; }
 .lp .k-seg.k-rove { max-width: 100%; } .lp .k-group-lbl, .lp-lbl { font: 400 13px var(--sans); color: var(--mut); }
 .lp-field { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
-.lp-select { appearance: none; -webkit-appearance: none; max-width: 100%; min-width: 74px; min-height: var(--btn-h); padding: 0 28px 0 12px; border: 0; border-radius: var(--r); font-weight: 600; box-shadow: var(--lift);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%231c1e21' stroke-width='2'/%3E%3C/svg%3E") right 9px center no-repeat, var(--up); }
+.lp-select { min-width: 74px; }
 .lp :is(button, select, input, canvas, summary, .lp-slider):focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; z-index: 3; }
 
 /* sections, parts, chords: what there is, in a row the finger pushes along */
@@ -84,7 +83,7 @@
   .lp-flags .p-btn { flex: none; }
 }
 @media (pointer: coarse) {
-  .lp-page { min-height: 44px; } .lp-select { font-size: 16px; }
+  .lp-page { min-height: 44px; }
 }
 @media (max-width: 600px) {
   .lp-bar { margin: -10px -14px 0; padding: 10px 14px 8px; }

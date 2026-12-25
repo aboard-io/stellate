@@ -33,6 +33,15 @@ html.s88-drag-lock, body.s88-drag-lock { overscroll-behavior: none !important; t
 
 .p-field { width: 100%; min-height: 34px; padding: 5px 11px; border: 0; border-radius: var(--r); background: #fff; box-shadow: var(--sunk), 0 0 0 1px var(--line); font: 500 14px var(--sans); user-select: text; -webkit-user-select: text; }
 
+select.p-field { appearance: none; -webkit-appearance: none; width: auto; max-width: 100%; min-height: var(--btn-h); padding: 0 30px 0 12px; box-shadow: var(--lift); font-weight: 600; cursor: pointer;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%231c1e21' stroke-width='2'/%3E%3C/svg%3E") right 10px center no-repeat, var(--up); }
+/* the browser's own slider: a sunk slot and a white cap */
+input[type=range] { appearance: none; -webkit-appearance: none; height: 28px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
+input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--pl-well); box-shadow: var(--sunk); }
+input[type=range]::-moz-range-track { height: 8px; border-radius: 4px; background: var(--pl-well); box-shadow: var(--sunk); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 26px; margin-top: -9px; border-radius: 7px; background: var(--up); box-shadow: var(--lift); }
+input[type=range]::-moz-range-thumb { width: 18px; height: 26px; border: 0; border-radius: 7px; background: var(--up); box-shadow: var(--lift); }
+
 .raw-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .raw-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
 .raw-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px; border-radius: 14px; background: var(--surf); box-shadow: var(--lift); }

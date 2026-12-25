@@ -28,9 +28,9 @@ function pattern(host,name,notes,len) {
 }
 function scope(c,data,lo=0,hi=1) {
   const g=c.getContext('2d'), w=c.width, height=c.height;
-  g.fillStyle='#101d1d';g.fillRect(0,0,w,height);
-  g.fillStyle='#203937';g.fillRect(lo*w,0,(hi-lo)*w,height);
-  g.fillStyle='#9be9b9';
+  g.fillStyle='#fff';g.fillRect(0,0,w,height);
+  g.fillStyle='#dfe9f7';g.fillRect(lo*w,0,(hi-lo)*w,height);
+  g.fillStyle='#3a63cc';
   for(let x=0;x<w;x++) {
     let peak=0;
     for(let i=Math.floor(x*data.length/w);i<(x+1)*data.length/w;i++) peak=Math.max(peak,Math.abs(data[i]));
@@ -102,7 +102,7 @@ builders['chord-harp']=(el,host)=>{
   const play=i=>{
     if(!command('chordHarp.pluck'))hear([B.pitch(lab.st,i)],600,95);
     lab.act('pluck',{value:i+1});
-    strings.children[i].animate([{background:'#ffba44'},{background:'#292a39'}],420);
+    strings.children[i].animate([{backgroundColor:'#f3d9a8'},{backgroundColor:'#ffffff00'}],420);
   };
   chords.forEach(name=>keys.append(button(name,()=>{
     lab.put(s=>{s.chord=name;}); const C=command('chordHarp.strum'); if(C)C.exec('chordHarp.strum',{}); else hear([0,1,2,3].map(i=>B.pitch(lab.st,i)),700,70); say();
@@ -127,7 +127,7 @@ function discs(ctx,st,step) {
     const r=8+5*k, a=tau*k*Math.max(0,step)/32, hit=step>=0 && st.columns[Math.floor(step)]>>(k-1)&1;
     ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.strokeStyle=hit?'#b77235':'#396a63';ctx.stroke();
     ctx.beginPath();ctx.arc(r*Math.cos(a),r*Math.sin(a),hit?5:2.5,0,tau);
-    ctx.fillStyle=hit?'#ffc555':'#94cfbb';ctx.fill();
+    ctx.fillStyle=hit?'#ffc555':'#5fa893';ctx.fill();
   }
 }
 /** the discs turning once round the picture, as a clip that track t's notes light */
@@ -152,11 +152,11 @@ builders.graphical=(el,host)=>{
   c.className='ws-view draw';
   function draw(){
     const {columns,tuning}=lab.st, column=B.beat.step;
-    g.fillStyle='#071819';g.fillRect(0,0,960,360);
+    g.fillStyle='#fff';g.fillRect(0,0,960,360);
     columns.forEach((marks,x)=>{
-      if(column===x){g.fillStyle='#325e5c';g.fillRect(x*24,0,24,360);}
+      if(column===x){g.fillStyle='#bcd0f2';g.fillRect(x*24,0,24,360);}
       for(let y=0;y<16;y++){
-        g.fillStyle=marks>>y&1?'#ffcc68':x%4===0?'#284747':'#183333';
+        g.fillStyle=marks>>y&1?'#3a63cc':x%4===0?'#dbe0e0':'#edf0f0';
         g.fillRect(x*24+1,(15-y)*22.5+1,22,20);
       }
     });
