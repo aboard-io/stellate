@@ -1,25 +1,65 @@
 # SKATE PUNK
 let genre = {
-  name: "SKATE PUNK", from: "HARDCORE", year: 1988, place: "Los Angeles", tempo: 170,
+  name: "SKATE PUNK", from: "HARDCORE", year: 1988, place: "Los Angeles", tempo: [166, 192],
   feel: {on: 8},
   scale: "major", tune_scale: "major",
   harmony: {
     follow: "degree", verse: [[1, 5, 6, 4], [1, 4, 6, 5]], chorus: [[1, 6, 4, 5], [1, 5, 4, 6]],
     bridge: [2, 5, 1, 6],
   },
-  dials: {
-    runs: 15, thirds: 20, chugs: none, fills: 25, half_time: none, double_time: 30,
-    hurries: none, dirt: 20,
+  form: {
+    sections: [{role: "bridge", name: "Lead guitar", bars: 4, with: ["drums", "bass", "chords", "counter"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "voice"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "voice"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "voice"]}, {role: "bridge", name: "Lead guitar", bars: 8, with: ["drums", "bass", "chords", "counter"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "voice"]}, {role: "tag", name: "End", bars: 2}],
   },
-  drums: {reverb: 2},
+  dials: {
+    runs: 15, thirds: 20, chugs: none, fills: 25, double_time: 30, hurries: none, dirt: 20,
+  },
+  drums: {kit: "Standard kit, sampled", reverb: 2},
   beat: {style: "hard and simple"},
-  bass: {player: "BASS", effect: {type: "fuzz", amount: 60, mix: 70}},
-  chords: {sound: "Driven guitar, sampled", amp: "drive", pan: -20, reverb: 13},
+  bass: {effect: {type: "fuzz", amount: 60, mix: 70}},
+  chords: {sound: "Crunch guitar, sampled", amp: "crunch", pan: -20, reverb: 13},
   lead: {sings: "PUNK", pan: 17, reverb: 21},
   bassline: {style: "melodic pop"},
   melody: {
     style: "pop punk", notes: [7, 10], held: 90, shape: {wave: 3, rises: 1}, leaps: 20,
     repeats: 22,
   },
+  counter: {
+    sound: "Driven guitar, sampled", plays: "own", player: "LEAD GUITAR", level: -8,
+  },
+  voice: {
+    sound: "Tenor duet, sung", plays: "thirds", player: "HARMONY", level: -9,
+  },
   style: {sound: "punk", air: false},
+}
+
+let reading = {
+  defines: [
+    "Very fast double-time beat",
+    "Tunes in a major key, sung over it",
+    "Voices in harmony on the last lines",
+    "A lead guitar, quick and clean of touch",
+    "A driving bass that has a line of its own",
+  ],
+  tempo: [160, 200],
+  meter: ["4/4"],
+  scale: ["major"],
+  steps: {snare: [2, 6, 10, 14]},
+  chords: "few",
+  has: ["crunch guitar", "bass", "singer", "harmony", "lead guitar"],
+  lacks: ["organ", "synth"],
+  rhythm: "The snare falls between the beats: hardcore speed, with fills that surf drummers would know.",
+  melody: "A whole tune, in long lines over the noise, with thirds above it.",
+  harmony: "Pop chords: one, four, five and six, a new one each bar.",
+  instruments: "Two guitars, bass, drums, a singer and the others singing with them.",
+  form: "Guitar tune, verses and choruses, a short solo.",
+  production: "Tighter and brighter than hardcore; every stroke heard.",
+  who: "Bad Religion, NOFX, Pennywise, Lagwagon, Descendents; Big Boys and JFA before them",
+  where: "Southern California: Los Angeles, Oxnard, Hermosa Beach",
+  when: "Early 1980s; the tuneful kind from 1988",
+  from: ["hardcore punk", "surf rock"],
+  led_to: ["pop-punk", "melodic hardcore"],
+  hear: ["Suffer, Bad Religion, 1988", "Linoleum, NOFX"],
+  articles: ["Skate punk"],
+  sure: "well",
+  own: ["Tempo in numbers", "Linoleum"],
 }

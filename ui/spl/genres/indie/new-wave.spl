@@ -1,11 +1,15 @@
-# NEW WAVE
+# NEW WAVE: punk that washed its face. Choppy clean guitar, a cheap synthesizer with the hook, stops in odd
+# places, a nervous voice.
 let genre = {
-  name: "NEW WAVE", from: "POST-PUNK", place: "London", tempo: 140,
+  name: "NEW WAVE", from: "POST-PUNK", place: "London", tempo: [142, 170],
   feel: {loose: false},
-  key: "E", scale: "minor", tune_scale: "minor",
+  key: "E", scale: "major", tune_scale: "major",
   harmony: {
-    verse: [[6, 4, 1, 5], [1, 6, 7, 4]], chorus: [[1, 6, 3, 7], [6, 7, 3, 5]],
-    bridge: [4, 4, 5, 5], held: true,
+    verse: [[1, 4, 1, 5], [1, 1, 2, 4]], chorus: [[4, 5, 1, 6], [1, 3, 4, 5]],
+    bridge: [4, 4, 5, 5],
+  },
+  form: {
+    sections: [{role: "bridge", name: "Hook", bars: 4, with: ["drums", "bass", "chords", "counter"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "break", name: "Stop", bars: 2, with: ["chords"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "break", name: "Stop", bars: 2, with: ["chords"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "bridge", name: "Synth", bars: 8, with: ["drums", "bass", "counter", "texture", "chords"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "tag", name: "Stop", bars: 1, with: ["drums", "bass", "chords"]}],
   },
   dials: {
     room: none, stops: 15, octaves: 20, broken: 20, clusters: none, claps: 15, touch: 38,
@@ -13,31 +17,58 @@ let genre = {
   },
   drums: {
     kick: [0, 8],
-    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15],
     rim: [3],
     then: none,
-    with_bass: true, kit: "Twelve-bit kit, sampled", dark: 0, reverb: 30,
-    effect: {type: "warm", amount: 40, mix: 70},
+    with_bass: true, dark: 0, reverb: 10, effect: {type: "warm", amount: 40, mix: 70},
   },
   beat: {style: "rock"},
-  bass: {
-    sound: "Square bass", player: "BASS", level: 0, chorus: 0,
-    effect: {type: "warm", amount: 45, mix: 80},
-  },
+  bass: {level: 2, chorus: 0, effect: {type: "warm", amount: 30, mix: 60}},
   chords: {
-    level: 1, pan: -14, chorus: 40, echo: 20, reverb: 35,
-    effect: {type: "chorus", amount: 70, mix: 100}, grows: {type: "BBD", low: 8, high: 24},
+    level: 2, pan: -18, echo: 0, reverb: 10, effect: {type: "warm", amount: 20, mix: 40},
+    grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: "Saw lead", player: "SYNTH", sings: "DEADPAN", dark: 0, pan: 12, chorus: 0, echo: 35,
-    reverb: 40, effect: {type: "chorus", amount: 40, mix: 60},
+    level: 0, dark: 0, pan: 12, chorus: 0, echo: 10, reverb: 16, effect: none,
     moves: {shape: "vibrato", depth: 1},
   },
-  bassline: {style: "synth octaves"},
-  comping: {style: "synth pop"},
+  bassline: {style: "rock eighths"},
   melody: {
     style: "pop hook", offbeat: 34, held: 56, range: [-2, 9], leaps: 34, repeats: 36,
     chorus: {new: 3, higher: 1},
   },
-  style: {sound: "synthpop", mix: "NEW WAVE", air: true, glue: 5},
+  texture: {sound: "Combo organ, synth", plays: "stabs", player: "ORGAN", level: 6},
+  counter: {sound: "Square lead", plays: "own", player: "SYNTH", level: -6},
+  style: {sound: "rock", mix: "NEW WAVE", air: true, glue: 5},
+}
+
+let reading = {
+  defines: [
+    "Choppy, clean rhythm guitar",
+    "A jerky, stop-and-start beat, fast",
+    "A cheap synthesizer or organ with a hook",
+    "A high, nervous voice",
+    "Punk's energy, pop's manners",
+  ],
+  tempo: [135, 178],
+  meter: ["4/4"],
+  scale: ["major", "mixolydian"],
+  steps: {snare: [4, 12]},
+  chords: "few",
+  has: ["electric guitar", "square lead", "combo organ", "bass", "singer"],
+  lacks: ["strings", "brass"],
+  rhythm: "Tight and twitching eighths; the band stops dead and starts again.",
+  melody: "Short and catchy, much repeated, the synthesizer replying.",
+  harmony: "Bright major chords.",
+  instruments: "Clean guitar, picked bass, drums, small organ or synthesizer, voice.",
+  form: "Verse, a stop, chorus; the synthesizer has the middle.",
+  production: "Dry, clean and thin.",
+  who: "Talking Heads, Devo, Elvis Costello, the Cars, XTC, the B-52's, Blondie",
+  where: "New York, London, Akron, Boston",
+  when: "About 1977 to 1984; the word was used for much else too",
+  from: ["punk rock", "power pop", "garage rock", "art rock"],
+  led_to: ["synth-pop", "dance-rock", "new wave revival"],
+  hear: ["Whip It, Devo", "Pump It Up, Elvis Costello", "Psycho Killer, Talking Heads"],
+  articles: ["New wave music"],
+  sure: "fairly",
+  own: ["Tempo in numbers", "The records to hear"],
 }

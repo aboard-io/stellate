@@ -1,31 +1,72 @@
-# CHAMBER POP
+# CHAMBER POP: a quiet song at the piano with a small string section, a cello and a horn, made by people who had
+# tired of loud guitars.
 let genre = {
-  name: "CHAMBER POP", from: "BAROQUE POP", year: 1994, place: "Boston",
+  name: "CHAMBER POP", from: "BAROQUE POP", year: 1994, place: "Boston", tempo: [74, 104],
   harmony: {
     verse: [[1, 1, 4, 4, 6, 6, 3, 3], [1, {chord: 3, as: "7"}, 6, 4, 1, 5, 1, 1]],
     chorus: [[1, 1, 4, 4, 6, 6, 3, 3], [4, {chord: 4, as: "minor"}, 1, {chord: 6, as: "7"}, 2, 5, 1, 1]],
+  },
+  form: {
+    energy: [15, 25, 40, 75, 45, 80, 60, 20, 95, 15],
+    sections: [{role: "intro", name: "Piano", bars: 4, with: ["chords"]}, {role: "verse", name: "Verse", bars: 8, with: ["chords", "bass", "lead"]}, {role: "verse", name: "Verse", bars: 8, with: ["chords", "bass", "lead", "drums", "counter"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["chords", "bass", "lead", "drums", "counter"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Strings", bars: 8, with: ["texture", "counter", "voice", "bass"]}, {role: "break", name: "Voice, piano", bars: 4, with: ["chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "outro", name: "Strings", bars: 4, with: ["texture", "counter"]}],
   },
   dials: {
     trills: 5, turns: none, imitation: 10, layers: 20, slows: 10, swells: 25, touch: none,
   },
   drums: {
     kick: [0, 8],
-    reverb: 15,
+    rim: [2, 6, 10, 14],
+    kit: "Brush kit, sampled", level: 0, reverb: 15,
   },
-  bass: {player: "BASS", level: 1},
+  bass: {sound: "Finger bass, model", level: 1},
   chords: {
-    sound: "String section, sampled", player: "STRINGS", level: 0, pan: -24, reverb: 27,
-    grows: {type: "BBD", low: 8, high: 24},
+    sound: "Grand piano, model", player: "PIANO", level: 1, pan: -10, chorus: 30, echo: 10,
+    reverb: 22, effect: {type: "chorus", amount: 60, mix: 90},
+    moves: {shape: "tremolo", depth: 20, every: "1/8"},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", pan: 21, reverb: 35, grows: none,
+    sings: "AIRY", level: -2, dark: 1, pan: 21, chorus: 30, echo: 18, reverb: 35,
   },
   bassline: {style: "ballad"},
-  comping: {style: "film strings"},
+  comping: {style: "sparse"},
   melody: {
     style: "ballad", notes: [4, 7], pickups: 40, leaps: 38, chromatic: 6,
     phrases: {aaba: 2, abac: 2},
   },
+  texture: {
+    sound: "String section, sampled", plays: "held", player: "STRINGS", level: -10,
+  },
   counter: {sound: "Cello, model", plays: "counter", level: 5},
   voice: {sound: "French horn, model", plays: "answers", level: -3},
+}
+
+let reading = {
+  defines: [
+    "Strings and horns written into quiet songs",
+    "Piano in the middle",
+    "A soft voice",
+    "Rich, slow-moving harmony",
+    "No loud guitars",
+  ],
+  tempo: [68, 110],
+  meter: ["4/4"],
+  scale: ["major"],
+  chords: "many",
+  has: ["piano", "string section", "cello", "french horn", "singer", "brush"],
+  lacks: ["synth", "driven guitar", "organ"],
+  rhythm: "Slow and soft, brushes, long notes.",
+  melody: "Slow lines with leaps, close to a ballad of the fifties.",
+  harmony: "Two bars to a chord, with a borrowed minor and a dominant of a dominant for colour.",
+  instruments: "Piano, strings, cello, horn, bass, brushed drums, voice.",
+  form: "Piano and voice, filling one part at a time to the last chorus.",
+  production: "Lush but careful; every player heard in a room.",
+  who: "The High Llamas, the Divine Comedy, Lambchop, Cardinal, Eric Matthews, Belle and Sebastian, Sufjan Stevens",
+  where: "The United States, London, Glasgow",
+  when: "From the middle 1990s, with Pet Sounds and Smile for models",
+  from: ["baroque pop", "lounge", "indie rock"],
+  led_to: ["indie folk"],
+  hear: ["Cardinal, Cardinal, 1994", "If You're Feeling Sinister, Belle and Sebastian"],
+  articles: ["Chamber pop"],
+  sure: "fairly",
+  own: ["Tempo in numbers", "What the harmony does", "Some of the names"],
 }

@@ -1,10 +1,13 @@
-# DOOM METAL
+# DOOM METAL: a very slow riff, guitar and bass as one instrument, and a voice like a bell over it.
 let genre = {
   name: "DOOM METAL", from: "HEAVY METAL", group: "EXTREME-METAL", year: 1986,
-  place: "Stockholm", tempo: 76, tune_scale: "penta minor",
+  place: "Stockholm", tempo: [52, 72], tune_scale: "penta minor",
   harmony: {
     voicing: "triads", verse: [[1, 1, 1, 1], [1, 1, 6, 1]],
     chorus: [[1, 7, 6, 5], [1, 7, 2, 1]], bridge: [4, 6, 7, 1],
+  },
+  form: {
+    sections: [{role: "intro", name: "Riff", bars: 4, with: ["chords", "bass"]}, {role: "verse", name: "Verse", bars: 8}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Slower", bars: 4, with: ["drums", "bass", "chords"], tempo: 86}, {role: "solo", name: "Guitar", bars: 8, with: ["drums", "bass", "chords"], tempo: 92}, {role: "chorus", name: "Chorus", bars: 8}, {role: "outro", name: "Riff", bars: 4, with: ["chords", "bass"], tempo: [90, 74]}],
   },
   dials: {
     trills: none, bends: none, room: 15, drone: 20, stops: none, chugs: none, gallop: none,
@@ -19,11 +22,10 @@ let genre = {
   },
   bass: {reverb: 4, effect: {type: "warm", amount: 40, mix: 70}},
   chords: {
-    sound: "Driven guitar, sampled", player: "PAD", amp: none, level: -1, pan: -7, reverb: 27,
-    grows: none,
+    sound: "Driven guitar, sampled", amp: "drive", level: 3, pan: -7, reverb: 27, grows: none,
   },
   lead: {
-    sings: "DOOM", level: 0, pan: 12, reverb: 32, grows: {type: "HALL 16", low: 4, high: 12},
+    sings: "DOOM", pan: 12, reverb: 32, grows: {type: "HALL 16", low: 4, high: 12},
   },
   bassline: {style: "slow heavy"},
   comping: {style: "slow doom"},
@@ -32,4 +34,35 @@ let genre = {
     shape: {falls: 4, level: 1},
   },
   style: {sound: "extreme-metal"},
+}
+
+let reading = {
+  defines: [
+    "Very slow",
+    "Guitar and bass playing the same low riff",
+    "The flat fifth and the flat second",
+    "A solemn, singing voice",
+    "Dread",
+  ],
+  tempo: [45, 80],
+  meter: ["4/4"],
+  scale: ["penta minor", "minor", "phrygian"],
+  chords: "few",
+  has: ["driven guitar", "picked bass", "singer"],
+  lacks: ["organ", "synth", "piano"],
+  rhythm: "Each blow left to ring, the drummer behind the beat.",
+  melody: "Two to four long notes to a line, falling.",
+  harmony: "Home for whole phrases, then six and seven, or the half step above.",
+  instruments: "Down-tuned guitar, bass, drums, voice.",
+  form: "Riff, two verses, chorus, slower still, a guitar, the chorus, the riff dying away.",
+  production: "Thick and dark, a big room.",
+  who: "Candlemass, Saint Vitus, Pentagram, Trouble, Witchfinder General; Black Sabbath before all of them",
+  where: "Stockholm, Los Angeles, Chicago, Washington",
+  when: "From the early 1980s, on the model of 1970",
+  from: ["heavy metal"],
+  led_to: ["sludge metal", "stoner rock", "gothic metal", "drone metal"],
+  hear: ["Solitude, Candlemass, 1986", "Born Too Late, Saint Vitus, 1986"],
+  articles: ["Doom metal"],
+  sure: "well",
+  own: ["Tempo in numbers", "The records to hear"],
 }

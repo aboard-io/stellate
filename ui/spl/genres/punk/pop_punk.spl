@@ -1,20 +1,22 @@
 # POP-PUNK: punk's guitars at punk's speed under a tune made for a chorus, with stops before it.
 let genre = {
-  name: "POP-PUNK", from: "PUNK", year: 1994, place: "Berkeley", tempo: [152, 184],
+  name: "POP-PUNK", from: "PUNK", year: 1994, place: "Berkeley", tempo: [152, 184], key: "D",
   harmony: {
     verse: [[1, 5, 6, 4], [1, 1, 4, 4]], chorus: [[1, 5, 6, 4], [4, 1, 5, 6]],
   },
-  form: {plan: "song"},
+  form: {
+    plan: "song",
+    sections: [{role: "intro", name: "Riff", bars: 4}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Bridge", bars: 8, with: ["bass", "chords", "lead", "drums"]}, {role: "break", name: "Quiet", bars: 4, with: ["chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}],
+  },
   dials: {
-    leaps: 10, stops: 25, chugs: 20, fills: 25, half_time: 15, hurries: none, touch: none,
+    leaps: 10, stops: 15, chugs: 20, fills: 25, half_time: none, hurries: none, touch: none,
     dirt: 25,
   },
   drums: {
     kick: [0, 6, 8, 14],
     rim: [15],
-    reverb: 1,
+    kit: "Power kit, sampled", reverb: 1,
   },
-  bass: {player: "UPRIGHT"},
   chords: {
     sound: "Driven guitar, sampled", amp: "drive", level: 1, pan: -20, reverb: 11,
   },
@@ -22,4 +24,39 @@ let genre = {
   bassline: {style: "rock eighths"},
   comping: {style: "rock chords"},
   melody: {style: "pop punk"},
+  voice: {
+    sound: "Lead singer, sung", plays: "thirds", player: "HARMONY", level: -10,
+  },
+}
+
+let reading = {
+  defines: [
+    "Punk guitars and speed",
+    "A sweet tune with a chorus to sing along to",
+    "Voices in thirds",
+    "Stops before the chorus",
+    "Bright major chords",
+  ],
+  tempo: [145, 190],
+  meter: ["4/4"],
+  scale: ["major"],
+  steps: {snare: [4, 12]},
+  chords: "few",
+  has: ["driven guitar", "bass", "singer", "harmony"],
+  lacks: ["organ", "strings"],
+  rhythm: "Straight eighths, a hard backbeat, the band stopping together and falling in again.",
+  melody: "Short lines, repeated, higher in the chorus, with another voice a third away.",
+  harmony: "The four chords of pop: one, five, six and four.",
+  instruments: "Driven guitar, bass with a pick, drums, lead voice and harmony.",
+  form: "Verse, chorus, verse, chorus, a bridge that drops to guitar and voice, two choruses.",
+  production: "Loud and clean, the voice in front.",
+  who: "Buzzcocks, the Undertones, Descendents, Screeching Weasel, Green Day, the Offspring, Blink-182",
+  where: "Manchester and Derry; later Berkeley and Southern California",
+  when: "From the late 1970s; the sound here is of 1994",
+  from: ["punk rock", "power pop", "bubblegum"],
+  led_to: ["emo pop", "easycore"],
+  hear: ["Basket Case, Green Day", "Teenage Kicks, the Undertones"],
+  articles: ["Pop-punk"],
+  sure: "well",
+  own: ["Tempo in numbers"],
 }

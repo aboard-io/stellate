@@ -1,11 +1,14 @@
-# GARAGE ROCK
+# GARAGE ROCK: three chords, a fuzzbox, a thin organ and a tambourine, played by teenagers as hard as they can.
 let genre = {
-  name: "GARAGE ROCK", group: "HARD-ROCK", year: 1963, place: "Portland", tempo: 126,
+  name: "GARAGE ROCK", group: "HARD-ROCK", year: 1963, place: "Portland", tempo: [120, 148],
   feel: {loose: true},
   key: "G", scale: "mixolydian", tune_scale: "blues",
   harmony: {
     follow: "semitone", verse: [[1, 4, 5, 4], [1, 4, 7, 4]],
     chorus: [[1, 4, 5, 4], [1, 7, 4, 5]], bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+  },
+  form: {
+    sections: [{role: "intro", name: "Riff", bars: 4, with: ["chords", "bass", "drums", "percussion"]}, {role: "verse", name: "Verse", bars: 8}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "solo", name: "Guitar", bars: 8}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "tag", name: "Riff", bars: 4}],
   },
   dials: {bends: 15, stops: 15, claps: 15, hurries: 5, dirt: 40, wear: 20},
   drums: {
@@ -17,16 +20,15 @@ let genre = {
   },
   beat: {style: "rock"},
   bass: {
-    sound: "Picked bass, model", player: "UPRIGHT", level: 3,
-    effect: {type: "warm", amount: 30, mix: 60},
+    sound: "Picked bass, model", level: 3, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "Crunch guitar, sampled", player: "GUITAR", amp: "crunch", level: 2, pan: -9,
-    chorus: 15, reverb: 25,
+    sound: {"Fuzz guitar, sampled": 3, "Crunch guitar, sampled": 2}, player: "GUITAR",
+    amp: "fuzz", pan: -9, chorus: 15, reverb: 25,
   },
   lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR", sings: "PUNK", level: -1, pan: 1, echo: 15,
-    reverb: 31, effect: {type: "warm", amount: 45, mix: 60},
+    sound: "Lead singer, sung", player: "SINGER", sings: "PUNK", level: 1, pan: 1, echo: 10,
+    reverb: 28, effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "vibrato", depth: 2}, grows: {type: "HALL 16", low: 4, high: 12},
   },
   bassline: {style: "punk eighths"},
@@ -34,5 +36,44 @@ let genre = {
   melody: {
     style: "rock song", by: {song: 2, riff: 2}, notes: [5, 9], rests: 36, repeats: 44,
   },
+  percussion: {
+    sound: "Hand drum kit, model", plays: "tambourine", player: "TAMBOURINE", level: 4,
+  },
+  texture: {
+    sound: "Combo organ, synth", plays: "eighth notes", player: "ORGAN", level: 12,
+  },
   style: {sound: "hard-rock", mix: "PUNK"},
+}
+
+let reading = {
+  defines: [
+    "Few and simple chords, hit hard",
+    "A guitar through a fuzzbox",
+    "A rough, sneering voice",
+    "An unschooled band: loose, loud, all together",
+    "A cheap portable organ and a tambourine",
+  ],
+  tempo: [115, 155],
+  meter: ["4/4"],
+  scale: ["mixolydian", "blues", "penta minor"],
+  steps: {snare: [4, 12]},
+  chords: "few",
+  has: ["singer", "guitar", "bass", "organ", "tambourine", "snare"],
+  lacks: ["strings"],
+  rhythm: "A plain backbeat with a hard bass drum, pushed forward by the tambourine.",
+  melody: "Short lines near the speaking voice, bent at the third and seventh; a shout where the chorus comes.",
+  harmony: "Three major chords going round, often one, four and five, or with the flat seventh in place of one of them.",
+  instruments: "Guitar, bass and drums; often a portable organ; tambourine or harmonica.",
+  form: "A riff to start, verses and choruses with hardly a difference, a short solo, out in under three minutes.",
+  production: "Made fast in small local studios, all at once, with the tape driven too hard.",
+  who: "The Kingsmen, the Sonics, the Wailers, the Seeds, the Standells, ? and the Mysterians; Link Wray before them",
+  where: "The Pacific Northwest first, then garages all over the United States and Canada",
+  when: "From about 1963 to 1968; the name came later",
+  from: ["rock and roll", "rhythm and blues", "surf rock", "beat music"],
+  led_to: ["psychedelic rock", "proto-punk", "punk rock"],
+  hear: ["Louie Louie, the Kingsmen", "Psycho, the Sonics", "96 Tears, ? and the Mysterians"],
+  articles: ["Garage rock", "Proto-punk"],
+  sure: "well",
+  own: ["Tempo in numbers", "The records to hear"],
+  cannot: ["The fuzz guitar is a recording: there is no model of one yet"],
 }

@@ -1,31 +1,68 @@
-# GOTHIC ROCK
+# GOTHIC ROCK: a bass line up high, tom-toms where the hat would be, a thin guitar that slashes through a
+# flanger, and a deep voice in a large dark room.
 let genre = {
-  name: "GOTHIC ROCK", from: "POST-PUNK", group: "GOTH", place: "Northampton", tempo: 96,
-  scale: "phrygian", tune_scale: "phrygian",
+  name: "GOTHIC ROCK", from: "POST-PUNK", group: "GOTH", place: "Northampton", tempo: [92, 132],
+  scale: "minor", tune_scale: "minor",
   harmony: {
-    voicing: "dominant", follow: "stay", verse: [[1, 1, 6, 6], [1, 7, 6, 7]],
-    chorus: [[6, 7, 1, 1], [1, 3, 7, 4]], bridge: [2, 7, 1, 2],
+    follow: "stay", verse: [[1, 1, 6, 6], [1, 7, 6, 7]], chorus: [[6, 7, 1, 1], [1, 3, 7, 4]],
+    bridge: [2, 7, 1, 2],
+  },
+  form: {
+    sections: [{role: "intro", name: "Drums", bars: 4, with: ["drums"]}, {role: "verse", name: "Bass", bars: 8, with: ["drums", "bass"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Guitar", bars: 8, with: ["drums", "bass", "chords", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "break", name: "Bass", bars: 4, with: ["bass", "texture"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "outro", name: "Drums", bars: 4, with: ["drums", "texture"]}],
   },
   dials: {
-    room: 10, drone: 10, stops: none, octaves: none, broken: 30, clusters: none, swells: 15,
-    touch: none, space: 65, echo: 25,
+    room: 10, stops: none, octaves: none, broken: 30, clusters: none, swells: 15, touch: none,
+    space: 65, echo: 25,
   },
   drums: {
-    kick: [0, 10],
+    kick: [0, 8],
     hat: [],
-    rim: [2, 5, 10, 13],
-    then: [{rim: [2, 5, 8, 10, 13]}],
+    tom: [2, 3, 6, 10, 11, 14],
+    then: [{tom: [2, 6, 10, 13, 14]}],
     dark: 0, reverb: 26, effect: {type: "warm", amount: 35, mix: 70},
   },
-  bass: {level: 2, reverb: 1, effect: {type: "warm", amount: 30, mix: 60}},
+  bass: {chorus: 25, reverb: 1, effect: {type: "warm", amount: 30, mix: 60}},
   chords: {
-    sound: "Soft saw pad", player: "PAD", amp: none, level: -1, dark: 0, pan: 1, chorus: 23,
-    reverb: 41, effect: none,
+    sound: "Crunch guitar, sampled", amp: "crunch", level: 2, dark: 0, pan: -14, echo: 20,
+    reverb: 40, effect: {type: "flanger", amount: 55, mix: 60},
   },
   lead: {
-    dark: 0, pan: -1, reverb: 45, effect: {type: "warm", amount: 45, mix: 60},
+    sings: "GOTH", dark: 0, pan: -1, reverb: 45, effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "vibrato", depth: 2},
   },
   melody: {style: "cold song"},
+  texture: {sound: "String machine", plays: "held", player: "SYNTH", level: -14},
   style: {glue: 4},
+}
+
+let reading = {
+  defines: [
+    "A high, tuneful bass line",
+    "A guitar that slashes and shimmers instead of strumming",
+    "Beats built on tom-toms",
+    "A deep, droning, theatrical voice",
+    "Minor chords and much reverberation",
+  ],
+  tempo: [85, 140],
+  meter: ["4/4"],
+  scale: ["minor"],
+  steps: {tom: [2, 6, 10]},
+  chords: "few",
+  has: ["guitar", "picked bass", "singer", "tom"],
+  lacks: ["organ", "brass"],
+  rhythm: "Slow and processional, or quicker and rolling on the toms; little cymbal.",
+  melody: "Low and narrow, long notes that fall.",
+  harmony: "Minor, with the sixth and seventh chords under it.",
+  instruments: "Bass, guitar through a flanger or chorus, tom-heavy drums, a low voice, string synthesizer.",
+  form: "It gathers slowly: drums, then bass, then the rest; a long verse, a short refrain.",
+  production: "A great dark room around everything, the bass near.",
+  who: "Bauhaus, Siouxsie and the Banshees, the Cure, Joy Division, the Sisters of Mercy, the Mission, Fields of the Nephilim",
+  where: "Northampton, London, Manchester, Leeds",
+  when: "From 1979",
+  from: ["post-punk", "glam rock", "dub"],
+  led_to: ["deathrock", "gothic metal", "ethereal wave", "darkwave"],
+  hear: ["Bela Lugosi's Dead, Bauhaus, 1979", "Spellbound, Siouxsie and the Banshees"],
+  articles: ["Gothic rock", "Post-punk"],
+  sure: "well",
+  own: ["Tempo in numbers", "Spellbound"],
 }

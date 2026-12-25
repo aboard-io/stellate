@@ -1,9 +1,13 @@
-# COLD WAVE
+# COLD WAVE: cheap synthesizers and a rhythm box, stiff as a parade, and a voice that will not say what it
+# feels.
 let genre = {
-  name: "COLD WAVE", from: "POST-PUNK", place: "Rennes", tempo: 142, scale: "minor",
-  tune_scale: "minor",
+  name: "COLD WAVE", from: "POST-PUNK", year: 1981, place: "Rennes", tempo: [128, 152],
+  scale: "minor", tune_scale: "minor",
   harmony: {
     verse: [[1, 6, 1, 4], [1, 1, 4, 1]], chorus: [[1, 6, 1, 4], [1, 6, 7, 5]],
+  },
+  form: {
+    sections: [{role: "intro", name: "Box", bars: 4, with: ["drums"]}, {role: "verse", name: "Line", bars: 8, with: ["drums", "bass"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "bridge", name: "Machines", bars: 16, with: ["drums", "bass", "chords", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "outro", name: "Box", bars: 4, with: ["drums", "bass"]}],
   },
   dials: {
     varies: 0, room: 15, stops: none, octaves: 20, broken: 25, clusters: none, space: 60,
@@ -16,12 +20,49 @@ let genre = {
     then: [{snare: [4, 12, 15]}],
     kit: "Rhythm box kit", reverb: 15,
   },
-  bass: {reverb: 4},
-  chords: {pan: -3, reverb: 26},
+  bass: {sound: "Ladder bass", player: "SYNTH BASS", level: 1, reverb: 4},
+  chords: {
+    sound: "String machine", player: "STRINGS", amp: none, level: 0, pan: -3, chorus: 30,
+    reverb: 30,
+  },
   lead: {pan: 12, reverb: 29},
+  bassline: {style: "synth eighths"},
   comping: {style: "cold synth"},
   melody: {
     style: "cold song", by: {riff: 2, song: 2}, notes: [3, 6], held: 66, rests: 44,
   },
+  texture: {sound: "Pulse lead", plays: "arpeggio", player: "SYNTH", level: -16},
   style: {air: true},
+}
+
+let reading = {
+  defines: [
+    "Cheap synthesizers and a rhythm box",
+    "A stiff, marching pulse",
+    "A detached voice",
+    "Bare arrangements, home made",
+    "Minor and unadorned",
+  ],
+  tempo: [120, 158],
+  meter: ["4/4"],
+  scale: ["minor"],
+  steps: {kick: [0, 4, 8, 12]},
+  chords: "few",
+  has: ["bass", "string machine", "pulse lead", "singer"],
+  lacks: ["guitar", "organ", "brass"],
+  rhythm: "Kick on every beat, sixteenths or eighths in the bass, no swing at all.",
+  melody: "Three to six notes, half spoken, then a gap.",
+  harmony: "Two or three minor-key chords, held.",
+  instruments: "Small synthesizers, a rhythm box, a voice; a guitar or a real bass in some bands.",
+  form: "The machines enter one by one; short verses; a long stretch without words.",
+  production: "Thin, near and cold; four tracks at home.",
+  who: "Martin Dupont, Asylum Party, KaS Product, Marquis de Sade, Trisomie 21",
+  where: "France first (Rennes, Marseille, Nancy), Belgium and Poland",
+  when: "From the late 1970s to the middle 1980s",
+  from: ["post-punk", "Kraftwerk", "punk rock"],
+  led_to: ["minimal wave", "darkwave"],
+  hear: ["So Young but So Cold, KaS Product", "The Last Song, Trisomie 21"],
+  articles: ["Cold wave (music)"],
+  sure: "fairly",
+  own: ["Tempo in numbers", "The records to hear", "Some of the bands"],
 }

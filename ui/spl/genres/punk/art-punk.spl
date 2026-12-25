@@ -1,10 +1,13 @@
 # ART PUNK
 let genre = {
-  name: "ART PUNK", from: "PUNK", year: 1977, place: "Bowery", tempo: 146, scale: "dorian",
-  tune_scale: "dorian",
+  name: "ART PUNK", from: "PUNK", year: 1977, place: "Bowery", tempo: 146, key: "G",
+  scale: "dorian", tune_scale: "dorian",
   harmony: {
     verse: [[1, 7, 1, 7, 1, 7, 4, 4], [1, 1, 1, 1, 7, 7, 4, 4]],
     chorus: [[1, 7, 1, 7, 1, 7, 4, 4], [1, 4, 7, 4, 1, 4, 7, 4]],
+  },
+  form: {
+    sections: [{role: "intro", name: "Bass", bars: 4, with: ["bass", "drums"]}, {role: "verse", name: "Verse", bars: 8}, {role: "break", name: "Stop", bars: 2, with: ["rhythm"]}, {role: "verse", name: "Verse", bars: 6}, {role: "chorus", name: "Chorus", bars: 4}, {role: "bridge", name: "Turn", bars: 7, with: ["drums", "bass", "chords", "rhythm"]}, {role: "verse", name: "Verse", bars: 8}, {role: "break", name: "Stop", bars: 2, with: ["rhythm"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "tag", name: "End", bars: 1}],
   },
   dials: {
     room: 10, stops: 25, chugs: none, clusters: 15, half_time: none, hurries: none,
@@ -25,5 +28,40 @@ let genre = {
   melody: {
     style: "rock riff", by: {riff: 2, recite: 2}, held: 50, rests: 38, leaps: 44, chromatic: 14,
   },
+  rhythm: {
+    sound: "Crunch guitar, sampled", plays: "stabs", player: "GUITAR 2", level: 4,
+  },
   style: {air: false},
+}
+
+let reading = {
+  defines: [
+    "Guitars that jab instead of roar",
+    "A nervous, half-spoken voice",
+    "Sections of odd length, and stops",
+    "A bass with a line of its own",
+    "Punk's plainness with ideas from art school",
+  ],
+  tempo: [135, 160],
+  meter: ["4/4"],
+  scale: ["dorian", "minor", "mixolydian"],
+  steps: {snare: [4, 12]},
+  chords: "few",
+  has: ["electric guitar", "guitar 2", "bass", "singer"],
+  lacks: ["strings", "organ"],
+  rhythm: "A straight beat, with the two guitars cutting across it in short strokes.",
+  melody: "Narrow and jumpy, much on one note, then a leap.",
+  harmony: "Two or three chords rocking a step apart; no pull to a cadence.",
+  instruments: "Two thin guitars, bass, drums and a voice.",
+  form: "Parts of six, seven or two bars; it breaks off when it is done.",
+  production: "Dry and bare, every instrument apart.",
+  who: "Wire, Gang of Four, Pere Ubu, Talking Heads, Television, the Fall, Patti Smith",
+  where: "London, Leeds, New York, Cleveland",
+  when: "From about 1975",
+  from: ["punk rock", "art rock"],
+  led_to: ["post-punk", "math rock", "indie rock"],
+  hear: ["Pink Flag, Wire", "The Modern Dance, Pere Ubu"],
+  articles: ["Art punk"],
+  sure: "fairly",
+  own: ["Tempo in numbers", "What the harmony does"],
 }

@@ -1,15 +1,18 @@
 # SCREAMO: loud and frantic, then nearly nothing, and back without warning.
 let genre = {
-  name: "SCREAMO", from: "HARDCORE", year: 1994, place: "San Diego", tempo: 152,
+  name: "SCREAMO", from: "HARDCORE", year: 1994, place: "San Diego", tempo: [144, 164],
   tune_scale: "phrygian",
   harmony: {
     follow: "degree", verse: [[1, 1, 6, 6], [1, 3, 6, 7]], chorus: [1, 1, 2, 2],
     bridge: [1, 5, 6, 4],
   },
-  form: {plan: "song", energy: [90, 95, 20, 15, 90, 30, 100]},
+  form: {
+    plan: "song", energy: [95, 20, 95, 10, 50, 100, 100],
+    sections: [{role: "verse", name: "Frantic", bars: 8, with: ["drums", "bass", "chords", "lead"], tempo: 104}, {role: "bridge", name: "Quiet", bars: 8, with: ["texture", "bass", "lead"], tempo: 78}, {role: "verse", name: "Frantic", bars: 4, with: ["drums", "bass", "chords", "lead"], tempo: 108}, {role: "break", name: "Nearly nothing", bars: 8, with: ["texture", "voice"], tempo: 72}, {role: "build", name: "Climb", bars: 4, with: ["drums", "bass", "texture", "chords"], tempo: [76, 100]}, {role: "chorus", name: "All at once", bars: 8, tempo: 100}, {role: "chorus", name: "All at once", bars: 8, tempo: 94}],
+  },
   dials: {
-    tremolo: 20, stops: 25, chugs: none, clusters: 15, half_time: none, double_time: 15,
-    hurries: none, contrast: 60, dirt: 30,
+    tremolo: 20, stops: 25, chugs: none, clusters: 15, double_time: 15, hurries: none,
+    contrast: 60, dirt: 30,
   },
   drums: {
     kick: [0, 2, 6, 8, 10, 14],
@@ -18,15 +21,52 @@ let genre = {
     reverb: 9,
   },
   chords: {
-    sound: {"Electric guitar, model": 2, "Driven guitar, sampled": 3}, player: "PAD",
-    plays: "line", amp: none, level: -1, pan: -17, reverb: 19,
+    sound: "Driven guitar, sampled", plays: "line", amp: none, level: -1, pan: -17, reverb: 19,
   },
-  lead: {level: -2, pan: -1, reverb: 19},
+  lead: {sings: "SCREAM", level: -2, pan: -1, reverb: 19},
   bassline: {style: "hard riff"},
   comping: {style: "tremolo"},
   melody: {
     style: "harsh voice", by: {recite: 2, song: 2}, held: 82, range: [-2, 7],
     shape: {falls: 3, rises: 1},
   },
+  texture: {
+    sound: "Electric guitar, model", plays: "arpeggio", player: "GUITAR 2", level: -8,
+  },
+  voice: {
+    sound: "Lead singer, sung", plays: "held", player: "SECOND VOICE", level: -6,
+  },
   style: {air: false},
+}
+
+let reading = {
+  defines: [
+    "Screams at the breaking point, with a sung line somewhere behind",
+    "Loud and frantic, then almost silent",
+    "Sudden changes of speed",
+    "Dissonant driven guitars against clean picked ones",
+    "Brief and close to falling apart",
+  ],
+  tempo: [135, 175],
+  meter: ["4/4"],
+  scale: ["phrygian", "minor", "penta minor"],
+  chords: "many",
+  has: ["driven guitar", "electric guitar", "singer", "bass"],
+  lacks: ["organ", "synth"],
+  rhythm: "Quick and unsteady: a frantic beat, a halt, a slow climb, all in one minute.",
+  melody: "Few notes held as screams; the sung voice keeps to long ones.",
+  harmony: "Minor, with the flat second rubbing against home.",
+  instruments: "Two guitars, one driven and one clean; bass, drums, a screaming voice and a singing one.",
+  form: "No fixed chorus. It gathers, lets go and gathers again, and the longest climb is the last.",
+  production: "Rough and near; the quiet parts really quiet.",
+  who: "Heroin, Antioch Arrow, Swing Kids, Saetia, Orchid, Pg. 99, City of Caterpillar",
+  where: "San Diego first, then New York, New Jersey and Virginia",
+  when: "From about 1991",
+  from: ["hardcore punk", "emo", "post-hardcore"],
+  led_to: ["post-hardcore", "emoviolence"],
+  hear: ["Saetia, Saetia", "Chaos Is Me, Orchid"],
+  articles: ["Screamo", "Emo"],
+  sure: "fairly",
+  own: ["Tempo in numbers", "The records to hear"],
+  cannot: ["Metre that changes from bar to bar"],
 }

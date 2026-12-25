@@ -1,12 +1,16 @@
-# DANCE-ROCK
+# DANCE-ROCK: a guitar band with a drum machine and a sequencer in it. The bass plays the tune, up high; the
+# kick never stops.
 let genre = {
   name: "DANCE-ROCK", from: "NEW WAVE", group: "SYNTHPOP", year: 1983, place: "Manchester",
-  tempo: 130, key: "D",
+  tempo: [118, 134], key: "D", scale: "minor", tune_scale: "minor",
   harmony: {
     verse: [[1, 6, 4, 5], [1, 1, 7, 5]], chorus: [[1, 6, 4, 5], [6, 7, 3, 5]],
-    bridge: [2, 5, 1, 1],
+    bridge: [2, 5, 1, 1], held: true,
   },
-  form: {plan: "dance", bars: 16},
+  form: {
+    bars: 16,
+    sections: [{role: "intro", name: "Machine", bars: 8, with: ["drums"]}, {role: "build", name: "Sequencer", bars: 8, with: ["drums", "rhythm", "bass"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "rhythm", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Bass tune", bars: 8, with: ["drums", "bass", "rhythm", "chords"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "rhythm", "lead"]}, {role: "chorus", name: "Chorus", bars: 16}, {role: "break", name: "Strings", bars: 8, with: ["chords", "rhythm"]}, {role: "drop", name: "All", bars: 16, with: ["drums", "bass", "chords", "rhythm", "texture"]}, {role: "outro", name: "Machine", bars: 8, with: ["drums", "rhythm"]}],
+  },
   dials: {
     octaves: 25, broken: none, strum: 20, ghosts: 15, touch: none, dirt: 15, bright: none,
   },
@@ -16,26 +20,58 @@ let genre = {
     open_hat: [2, 6, 10, 14],
     rim: [],
     then: [{kick: [0, 4, 8, 10, 12]}],
-    with_bass: false, level: 1, dark: 1, reverb: 17,
+    with_bass: false, kit: "Bright club machine kit", level: 1, dark: 1, reverb: 17,
     effect: {type: "warm", amount: 35, mix: 80},
   },
-  bass: {
-    sound: "Finger bass, model", player: "ACID", slides: true,
-    effect: {type: "warm", amount: 45, mix: 90},
-  },
+  bass: {octave: 1, level: 4, chorus: 25},
   chords: {
-    sound: "String machine", player: "PAD", amp: none, level: 0, dark: 0, pan: -6, chorus: 30,
-    echo: 8, effect: {type: "chorus", amount: 60, mix: 100}, grows: none,
+    sound: "String machine", player: "STRINGS", amp: none, level: 0, dark: 0, pan: -6,
+    chorus: 30, echo: 8, reverb: 35, effect: {type: "chorus", amount: 60, mix: 100},
+    grows: none,
   },
   lead: {
-    sound: "Lead singer, sung", player: "VOX", phrases: "hold", in_thirds: true, sings: "ROCK",
-    level: 0, pan: -1, chorus: 8, echo: 23, reverb: 29,
-    effect: {type: "warm", amount: 50, mix: 80}, grows: {type: "DIODE CLIP", low: 4, high: 16},
+    pan: -1, chorus: 8, reverb: 29, effect: {type: "warm", amount: 50, mix: 80},
   },
-  bassline: {style: "disco walk"},
-  comping: {style: "post-punk guitar"},
+  bassline: {style: "post-punk"},
+  comping: {style: "slow pads"},
   melody: {
     style: "rock riff", by: {riff: 2, song: 2}, offbeat: 52, held: 52, rests: 28,
     range: [-1, 7],
   },
+  rhythm: {sound: "Pulse lead", plays: "arpeggio", player: "SEQUENCER", level: 0},
+  texture: {
+    sound: "Electric guitar, model", plays: "post-punk guitar", player: "GUITAR", level: -8,
+  },
+}
+
+let reading = {
+  defines: [
+    "A rock band on a disco beat",
+    "Drum machine and sequencer beside the guitars",
+    "A bass that carries the tune, up high",
+    "A plain, cool voice",
+    "Long parts without words",
+  ],
+  tempo: [112, 140],
+  meter: ["4/4"],
+  scale: ["minor"],
+  steps: {kick: [0, 4, 8, 12]},
+  chords: "many",
+  has: ["picked bass", "pulse lead", "string machine", "singer", "guitar"],
+  lacks: ["organ", "brass"],
+  rhythm: "Kick on every beat, open hat between, sixteenths from the sequencer.",
+  melody: "The bass tune first; the voice sings short plain lines.",
+  harmony: "Minor, four chords going round under it all.",
+  instruments: "Drum machine, sequencer, string synthesizer, electric bass, guitar, voice.",
+  form: "Built like a twelve-inch record: machine, sequencer, song, long stretches between.",
+  production: "Clean and electronic, with one real room for the bass and guitar.",
+  who: "New Order, Blancmange, the Clash and Talking Heads in some records; later the Rapture and LCD Soundsystem",
+  where: "Manchester and New York",
+  when: "From about 1980",
+  from: ["post-punk", "disco", "new wave"],
+  led_to: ["alternative dance", "Madchester", "dance-punk"],
+  hear: ["Blue Monday, New Order, 1983", "Temptation, New Order"],
+  articles: ["Dance-rock", "Alternative dance", "Dance-punk"],
+  sure: "fairly",
+  own: ["Tempo in numbers", "What the harmony does"],
 }

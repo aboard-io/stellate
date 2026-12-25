@@ -1,25 +1,66 @@
-# POWER METAL
+# POWER METAL: bass drums in unbroken sixteenths, chords that change slowly under them, and a chorus for a choir
+# to sing with a fist in the air.
 let genre = {
-  name: "POWER METAL", from: "NWOBHM", year: 1985, place: "Hamburg", tempo: 140,
+  name: "POWER METAL", from: "NWOBHM", year: 1985, place: "Hamburg", tempo: [152, 176],
+  key: "D",
   harmony: {
     follow: "degree", verse: [[1, 6, 3, 7, 1, 3, 7, 1], [1, 1, 6, 6, 7, 7, 1, 1]],
     chorus: [[1, 6, 3, 7, 1, 3, 7, 1], [6, 3, 7, 5, 1, 1, 4, 5]], bridge: [1, 5, 6, 4],
   },
-  dials: {runs: 20, stops: none, gallop: 35, fills: 30, double_time: 30, dirt: 15},
+  form: {
+    sections: [{role: "intro", name: "Overture", bars: 4, with: ["texture", "voice"]}, {role: "intro", name: "Riff", bars: 4, with: ["chords", "bass", "drums", "counter"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "build", name: "Before chorus", bars: 4, with: ["drums", "bass", "chords", "texture"]}, {role: "chorus", name: "Chorus", bars: 16}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 16}, {role: "solo", name: "Guitars", bars: 16, with: ["drums", "bass", "chords", "texture"]}, {role: "break", name: "Voices", bars: 4, with: ["voice", "lead", "texture"]}, {role: "chorus", name: "Chorus", bars: 16}, {role: "tag", name: "End", bars: 2}],
+    key_change: 2,
+  },
+  dials: {runs: 20, stops: none, gallop: 35, fills: 15, dirt: 15},
   drums: {
-    kick: [0, 2, 3, 6, 8, 10, 11, 14],
+    kick: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    kit: "Power kit, sampled",
   },
   bass: {reverb: 0},
-  chords: {
-    sound: "Fuzz guitar, sampled", player: "GUITAR", amp: "fuzz", level: 1, pan: -4, reverb: 16,
-    grows: none,
-  },
+  chords: {pan: -4, reverb: 16, grows: none},
   lead: {in_thirds: false, pan: 4, grows: {type: "HALL 16", low: 4, high: 12}},
-  comping: {style: "fast riff"},
+  bassline: {style: "rock eighths"},
+  comping: {style: "rock chords"},
   melody: {
     style: "metal song", by: {song: 3, sequence: 1}, notes: [4, 9], range: [1, 12], leaps: 40,
     figures: [[1, 1, 1], [-1, -1, -1]],
   },
-  texture: {sound: "Wide choir, sung", plays: "held", level: -19},
-  counter: {sound: "Driven guitar, sampled", plays: "thirds", level: -19},
+  texture: {sound: "String machine", plays: "held", player: "KEYBOARDS", level: -10},
+  counter: {
+    sound: "Driven guitar, sampled", plays: "thirds", player: "GUITAR 3", level: -10,
+  },
+  voice: {sound: "Wide choir, sung", plays: "unison", player: "CHOIR", level: -8},
+}
+
+let reading = {
+  defines: [
+    "Bass drums in unbroken sixteenths under a plain backbeat",
+    "Chords that change once a bar or slower",
+    "A high, operatic voice",
+    "A chorus for many voices",
+    "Keyboards and two guitars in harmony",
+    "Heroic, not menacing",
+  ],
+  tempo: [142, 186],
+  meter: ["4/4"],
+  scale: ["minor", "major"],
+  steps: {kick: [0, 4, 8, 12], snare: [4, 12]},
+  chords: "many",
+  has: ["driven guitar", "string machine", "choir", "singer", "bass"],
+  lacks: ["organ"],
+  rhythm: "The feet run, the rest is broad.",
+  melody: "Wide, rising, full of leaps, and higher still in the chorus.",
+  harmony: "A round of fifths through the minor key and its major neighbour; the last chorus a tone up.",
+  instruments: "Two guitars, keyboards, bass on the roots, double bass drums, a high voice, a choir.",
+  form: "Overture, riff, verse, a step up, a long chorus; guitars; the voices alone; the chorus again.",
+  production: "Bright, wide and clean.",
+  who: "Helloween, Gamma Ray, Blind Guardian, Stratovarius, Manowar, Jag Panzer",
+  where: "Hamburg and the rest of Germany, Finland, the United States",
+  when: "From the middle 1980s",
+  from: ["NWOBHM", "speed metal", "classical music"],
+  led_to: ["symphonic metal"],
+  hear: ["Keeper of the Seven Keys: Part II, Helloween, 1988", "Mirror Mirror, Blind Guardian"],
+  articles: ["Power metal"],
+  sure: "well",
+  own: ["Tempo in numbers", "The records to hear"],
 }

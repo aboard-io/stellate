@@ -1,13 +1,17 @@
-# WITCH HOUSE
+# WITCH HOUSE: a slowed-down drum machine from Houston, a high cold synthesizer, a voice pulled down until it is
+# nobody's, and fog over all of it.
 let genre = {
-  name: "WITCH HOUSE", group: "TRAP", year: 2010, place: "Traverse City", tempo: 72,
+  name: "WITCH HOUSE", group: "TRAP", year: 2010, place: "Traverse City", tempo: [60, 78],
   feel: {swing: 52},
   key: "G", scale: "phrygian", tune_scale: "phrygian",
   harmony: {
     verse: [[1, 1, 6, 6], [1, 1, 6, 1]], chorus: [[1, 1, 6, 6], [1, 6, 7, 2]],
     bridge: [2, 5, 1, 1],
   },
-  form: {plan: "dance", even: true},
+  form: {
+    even: true,
+    sections: [{role: "intro", name: "Fog", bars: 4, with: ["chords"]}, {role: "bridge", name: "High synth", bars: 8, with: ["chords", "counter", "drums"]}, {role: "verse", name: "Voice", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Heavy", bars: 8}, {role: "break", name: "Fog", bars: 4, with: ["chords", "texture"]}, {role: "verse", name: "Voice", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Heavy", bars: 8}, {role: "outro", name: "Fog", bars: 4, with: ["chords", "texture"]}],
+  },
   dials: {
     dropouts: 15, hat_rolls: 10, half_time: 10, space: 70, dirt: 20, wear: 40, bright: 38,
   },
@@ -15,21 +19,20 @@ let genre = {
     kick: [0, 10],
     snare: [8],
     hat: [0, 2, 3, 4, 6, 8, 9, 10, 12, 14, 15],
-    with_bass: true, kit: "Boom kit", level: 1, dark: 1, reverb: 10,
+    with_bass: true, kit: "Slow boom machine kit", level: 1, dark: 1, reverb: 10,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   beat: {style: "trap"},
   bass: {
-    sound: "Sub bass", player: "UPRIGHT", level: 1, reverb: 3,
-    effect: {type: "warm", amount: 45, mix: 80},
+    sound: "Sub bass", level: 1, reverb: 3, effect: {type: "warm", amount: 45, mix: 80},
   },
   chords: {
     sound: "Soft saw pad", player: "PAD", level: -2, pan: -19, chorus: 30, echo: 13, reverb: 24,
     moves: {shape: "tremolo", depth: 15, every: "1/8"},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "WHISPERED",
-    level: -2, pan: 18, echo: 25, reverb: 32, moves: {shape: "vibrato", depth: 3},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "SCREWED", level: 1,
+    pan: 18, echo: 25, reverb: 32, moves: {shape: "vibrato", depth: 3},
     grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
   bassline: {style: "808"},
@@ -38,5 +41,41 @@ let genre = {
     style: "trap hook", notes: [2, 6], triplets: 20, held: 100, rests: 34, chromatic: 20,
   },
   flow: {style: "half sung"},
+  texture: {sound: "Rebuilt choir", plays: "held", player: "CHOIR", level: -14},
+  counter: {
+    sound: "Saw lead", plays: "own", player: "HIGH SYNTH", octave: 1, level: -2,
+  },
   style: {sound: "trap", mix: "INDUSTRIAL", air: true, glue: 5},
+}
+
+let reading = {
+  defines: [
+    "Trap drums at a crawl",
+    "A high, thin synthesizer line",
+    "A voice pitched down past recognition",
+    "Dense reverberation",
+    "Occult signs and unpronounceable names",
+  ],
+  tempo: [55, 85],
+  meter: ["4/4"],
+  scale: ["phrygian", "minor"],
+  chords: "many",
+  has: ["saw lead", "sub bass", "singer", "kick"],
+  lacks: ["guitar", "organ", "piano", "brass"],
+  rhythm: "Snare on the third beat, rattling hats, a long low kick.",
+  melody: "Two or three long notes in the voice; the tune is in the synthesizer above.",
+  harmony: "Dark and slow, half steps near home.",
+  instruments: "Drum machine, bass, synthesizers, choir samples, slowed voices.",
+  form: "Fog, the synthesizer, the voice, the heavy part; and back into the fog.",
+  production: "Everything smeared together and turned down in pitch, after the slowed tapes of DJ Screw.",
+  who: "Salem, oOoOO, White Ring, Balam Acab, Ritualz",
+  where: "Michigan, Chicago, New York; soon on the internet more than anywhere",
+  when: "From about 2009",
+  from: ["chopped and screwed", "industrial music", "shoegaze", "ethereal wave"],
+  led_to: ["wave", "some of cloud rap"],
+  hear: ["King Night, Salem, 2010", "Trapdoor, Salem"],
+  articles: ["Witch house (genre)", "Salem (American band)"],
+  sure: "fairly",
+  own: ["Tempo in numbers", "The records to hear"],
+  cannot: ["Chopping: a phrase stopped and said again as a disc jockey does it"],
 }

@@ -1,7 +1,7 @@
 # THRASH METAL: the snare on every off-beat, a muted low string between stabs, and a slower middle.
 let genre = {
   name: "THRASH METAL", from: "NWOBHM", group: "EXTREME-METAL", year: 1983,
-  place: "San Francisco", tempo: [164, 200],
+  place: "San Francisco", tempo: [164, 200], key: "G",
   theory: {scale: "scale/europe/phrygian"},
   harmony: {
     verse: [[1, 1, 1, 1], [1, 1, 2, 1], [1, 5, 1, 2]], chorus: [[1, 2, 1, 5], [1, 6, 5, 2]],
@@ -17,13 +17,10 @@ let genre = {
   drums: {
     kick: [0, 2, 4, 6, 8, 10, 12, 14],
     snare: [2, 6, 10, 14],
-    reverb: 2,
+    kit: "Power kit, sampled", reverb: 2,
   },
-  bass: {player: "BASS", reverb: 0, effect: {type: "warm", amount: 40, mix: 70}},
-  chords: {
-    sound: "Electric guitar, model", player: "GUITAR", plays: "line", amp: "crunch", level: 0,
-    pan: -6, reverb: 15,
-  },
+  bass: {reverb: 0, effect: {type: "warm", amount: 40, mix: 70}},
+  chords: {level: 0, pan: -6, reverb: 15},
   lead: {in_thirds: false, sings: "THRASH", level: -2, pan: 15, reverb: 19},
   bassline: {style: "hard riff"},
   comping: {style: "fast riff"},

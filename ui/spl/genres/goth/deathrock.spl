@@ -1,31 +1,67 @@
-# DEATHROCK
+# DEATHROCK: Los Angeles punk in a horror film. Quick drums heavy on the toms, a chorused guitar, an organ out
+# of an old picture.
 let genre = {
-  name: "DEATHROCK", from: "GOTHIC ROCK", year: 1982, place: "Pomona", tempo: 148,
+  name: "DEATHROCK", from: "GOTHIC ROCK", year: 1982, place: "Pomona", tempo: [142, 168],
+  scale: "phrygian", tune_scale: "phrygian",
   harmony: {
-    voicing: "triads", verse: [[1, 1, 1, 1], [1, 1, 2, 1]],
-    chorus: [[1, 2, 3, 2], [1, 6, 7, 2]], bridge: [2, 4, 3, 2],
+    verse: [[1, 1, 1, 1], [1, 1, 2, 1]], chorus: [[1, 2, 3, 2], [1, 6, 7, 2]],
+    bridge: [2, 4, 3, 2],
+  },
+  form: {
+    sections: [{role: "intro", name: "Bell and toms", bars: 4, with: ["drums", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Guitar", bars: 8, with: ["drums", "bass", "chords", "texture"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "tag", name: "End", bars: 2}],
   },
   dials: {
-    room: none, drone: none, stops: 10, broken: none, clusters: 10, kicks: 15, hurries: 5,
-    swells: none, space: none, echo: 20, dirt: 25,
+    room: none, stops: 10, broken: none, clusters: 10, kicks: 15, hurries: 5, swells: none,
+    space: none, echo: 20, dirt: 25,
   },
   drums: {
     kick: [0, 6, 8],
     tom: [1, 2, 7, 9, 10, 13, 14],
-    rim: [],
     then: [{tom: [0, 3, 6, 8, 11, 14]}],
     kit: "Power kit, sampled", dark: 1, reverb: 17, effect: {type: "hard", amount: 55, mix: 70},
   },
-  bass: {level: 1, effect: {type: "fuzz", amount: 60, mix: 70}},
+  bass: {level: 2, chorus: 10, effect: {type: "fuzz", amount: 60, mix: 70}},
   chords: {
-    sound: "Driven guitar, sampled", player: "GUITAR", amp: "drive", level: 1, pan: -11,
-    chorus: 15, reverb: 30, effect: {type: "hard", amount: 75, mix: 100},
+    sound: "Driven guitar, sampled", amp: "drive", level: -8, pan: -11, chorus: 35, echo: 10,
+    reverb: 30, effect: {type: "chorus", amount: 60, mix: 60},
   },
   lead: {
-    level: -2, dark: 1, pan: 11, reverb: 36, effect: {type: "warm", amount: 50, mix: 60},
+    level: 0, dark: 1, pan: 11, reverb: 36, effect: {type: "warm", amount: 50, mix: 60},
     moves: {shape: "wobble", depth: 15, every: "1 bar"},
   },
-  comping: {style: "cold synth"},
+  comping: {style: "punk chords"},
   melody: {range: [-3, 7], shape: {falls: 3, wave: 1}, repeats: 34, chromatic: 14},
+  texture: {sound: "Combo organ, synth", plays: "held", player: "ORGAN", level: 4},
   style: {glue: 6},
+}
+
+let reading = {
+  defines: [
+    "Punk speed with a horror film over it",
+    "A driving, repeated beat, heavy on the toms",
+    "Guitar through a chorus pedal",
+    "Simple chords",
+    "A camp, spooky voice",
+  ],
+  tempo: [135, 175],
+  meter: ["4/4"],
+  scale: ["phrygian", "minor"],
+  chords: "few",
+  has: ["driven guitar", "picked bass", "singer", "organ", "tom"],
+  lacks: ["brass", "strings"],
+  rhythm: "A straight four pushed on by bass and drums, the toms rolling through it.",
+  melody: "Falling lines, moaned or cried.",
+  harmony: "Two or three chords with the flat second next to home.",
+  instruments: "Driven and chorused guitar, bass, drums, voice, now and then an organ or synthesizer.",
+  form: "Short: verse, refrain, a guitar, refrain, out.",
+  production: "Punk recording with the reverb turned up.",
+  who: "Christian Death, 45 Grave, Kommunity FK, Super Heroines, T.S.O.L.",
+  where: "Los Angeles",
+  when: "From about 1980",
+  from: ["punk rock", "gothic rock", "glam rock"],
+  led_to: ["gothic rock revival"],
+  hear: ["Romeo's Distress, Christian Death", "Partytime, 45 Grave"],
+  articles: ["Deathrock"],
+  sure: "fairly",
+  own: ["Tempo in numbers", "The records to hear"],
 }

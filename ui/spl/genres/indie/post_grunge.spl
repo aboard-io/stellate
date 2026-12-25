@@ -1,9 +1,14 @@
-# POST-GRUNGE
+# POST-GRUNGE: grunge with the corners rubbed off. An acoustic guitar in the verse, a wide wall in the chorus, a
+# hoarse voice that means it.
 let genre = {
-  name: "POST-GRUNGE", from: "GRUNGE", year: 1995, tempo: 108, scale: "major",
+  name: "POST-GRUNGE", from: "GRUNGE", year: 1995, tempo: [80, 108], scale: "major",
   tune_scale: "major",
   harmony: {
     verse: [[1, 5, 6, 4], [1, 6, 4, 5]], chorus: [[1, 5, 6, 4], [6, 4, 1, 5]],
+  },
+  form: {
+    energy: [20, 40, 50, 90, 50, 90, 75, 20, 95, 100, 15],
+    sections: [{role: "intro", name: "Acoustic", bars: 4, with: ["texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["texture", "bass", "drums", "lead"]}, {role: "verse", name: "Verse", bars: 8, with: ["texture", "bass", "drums", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["texture", "bass", "drums", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Bridge", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "break", name: "Quiet", bars: 4, with: ["texture", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "outro", name: "Acoustic", bars: 2, with: ["texture"]}],
   },
   dials: {
     bends: none, stops: none, broken: 20, strum: 20, pocket: none, swells: 15, contrast: 50,
@@ -14,9 +19,9 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     then: none,
   },
-  bass: {player: "UPRIGHT", level: 2},
+  bass: {level: 2},
   chords: {
-    sound: "Driven guitar, sampled", player: "PAD", amp: none, level: -2, pan: 13, reverb: 5,
+    sound: "Driven guitar, sampled", amp: none, pan: 13, reverb: 5,
     grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {pan: 17, reverb: 28, grows: none},
@@ -25,4 +30,42 @@ let genre = {
     style: "rock song", held: 90, range: [-4, 7], leaps: 18, phrases: {abab: 3, abac: 1},
     chorus: "higher",
   },
+  texture: {
+    sound: "Steel guitar, model", plays: "strum", player: "ACOUSTIC", level: -6,
+  },
+  voice: {
+    sound: "Lead singer, sung", plays: "thirds", player: "HARMONY", level: -10,
+  },
+}
+
+let reading = {
+  defines: [
+    "Grunge guitars, polished",
+    "Middling, steady speed",
+    "Acoustic guitar in the verse",
+    "A big sung chorus with a voice above",
+    "Pop form",
+  ],
+  tempo: [74, 116],
+  meter: ["4/4"],
+  scale: ["major"],
+  steps: {snare: [4, 12]},
+  chords: "few",
+  has: ["driven guitar", "steel guitar", "bass", "singer", "harmony"],
+  lacks: ["organ", "synth"],
+  rhythm: "An even backbeat at a walk.",
+  melody: "Low in the verse, a fifth higher in the chorus, long notes.",
+  harmony: "The four chords of pop, played as fifths.",
+  instruments: "Driven guitars in layers, an acoustic, bass, drums, a hoarse voice.",
+  form: "Verse, chorus, verse, chorus, bridge, a hush, two choruses.",
+  production: "Smooth, wide and loud.",
+  who: "Bush, Live, Candlebox, Foo Fighters; then Creed, Nickelback, 3 Doors Down",
+  where: "The United States, and London for Bush",
+  when: "From about 1994 to the 2000s",
+  from: ["grunge", "hard rock"],
+  led_to: ["radio rock"],
+  hear: ["Glycerine, Bush", "How You Remind Me, Nickelback"],
+  articles: ["Post-grunge"],
+  sure: "well",
+  own: ["Tempo in numbers", "The records to hear"],
 }

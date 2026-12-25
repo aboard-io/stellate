@@ -1,44 +1,79 @@
-# SKA PUNK
+# SKA PUNK: a clean guitar on every off-beat and a walking bass in the verse; loud guitars in the chorus; horns
+# answering the singer all through.
 let genre = {
-  name: "SKA PUNK", group: "PUNK", year: 1996, place: "Long Beach", tempo: 94,
+  name: "SKA PUNK", group: "PUNK", year: 1996, place: "Long Beach", tempo: [148, 176],
   feel: {on: 8, loose: true},
   key: "G",
   harmony: {
     verse: [[4, 5, 1, 6], [1, 4, 1, 5]], chorus: [[4, 5, 1, 6], [1, 6, 4, 5]],
     bridge: [1, 5, 6, 4],
   },
-  form: {plan: "punk"},
-  dials: {
-    answers: 25, stops: 15, walking: 15, skank: 40, double_time: 15, dirt: 20,
+  form: {
+    sections: [{role: "bridge", name: "Horns", bars: 4, with: ["drums", "bass", "chords", "counter"]}, {role: "verse", name: "Ska", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "verse", name: "Ska", bars: 8, with: ["drums", "bass", "chords", "lead", "voice"]}, {role: "chorus", name: "Punk", bars: 8, with: ["drums", "bass", "chords", "rhythm", "lead", "voice"]}, {role: "verse", name: "Ska", bars: 8, with: ["drums", "bass", "chords", "lead", "voice"]}, {role: "chorus", name: "Punk", bars: 8, with: ["drums", "bass", "chords", "rhythm", "lead", "voice"]}, {role: "bridge", name: "Horns", bars: 8, with: ["drums", "bass", "chords", "counter"]}, {role: "chorus", name: "Punk", bars: 8, with: ["drums", "bass", "chords", "rhythm", "lead", "voice"]}, {role: "chorus", name: "Punk", bars: 8, with: ["drums", "bass", "chords", "rhythm", "lead", "voice"]}, {role: "bridge", name: "Horns", bars: 4, with: ["drums", "bass", "chords", "counter"]}],
   },
+  dials: {answers: 25, stops: 15, walking: 15, skank: 40, dirt: 20},
   drums: {
     kick: [0, 8],
     snare: [4, 12],
-    hat: [0, 2, 4, 6, 7, 8, 10, 12, 13, 14],
-    open_hat: [2],
-    rim: [2, 6, 10, 14],
+    hat: [2, 6, 10, 14],
     kit: "Power kit, sampled", dark: 1, reverb: 4, effect: {type: "hard", amount: 55, mix: 70},
   },
   beat: {style: "hard and simple"},
   bass: {
-    sound: "Picked bass, model", player: "UPRIGHT", level: 1,
-    effect: {type: "fuzz", amount: 60, mix: 70},
+    sound: "Picked bass, model", level: 1, effect: {type: "warm", amount: 35, mix: 60},
   },
   chords: {
-    sound: "Driven guitar, sampled", player: "PAD", level: -1, pan: -7, reverb: 10,
-    effect: {type: "hard", amount: 75, mix: 100}, grows: {type: "FIR ECHO", low: 8, high: 26},
+    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 2, pan: -20,
+    reverb: 10, effect: {type: "hard", amount: 75, mix: 100},
+    grows: {type: "FIR ECHO", low: 8, high: 26},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "PUNK", level: -1, dark: 1, pan: 15,
+    sound: "Lead singer, sung", player: "SINGER", sings: "PUNK", level: 1, dark: 1, pan: 15,
     echo: 15, reverb: 22, effect: {type: "warm", amount: 50, mix: 60},
     moves: {shape: "wobble", depth: 15, every: "1 bar"},
   },
   bassline: {style: "walk"},
   comping: {style: "skank"},
   melody: {
-    style: "ska horns", by: {song: 2, riff: 2}, notes: [6, 9], rests: 14, repeats: 34,
+    style: "pop punk", by: {song: 2, riff: 2}, notes: [6, 9], rests: 14, repeats: 34,
     chorus: {simpler: 2, higher: 2},
   },
-  counter: {sound: "Brass section, model", plays: "stabs", level: -13},
+  rhythm: {
+    sound: "Driven guitar, sampled", plays: "punk chords", player: "LOUD GUITAR", level: -9,
+  },
+  counter: {sound: "Brass section, model", plays: "own", player: "HORNS", level: -2},
+  voice: {sound: "Trumpet, model", plays: "answers", player: "TRUMPET", level: 4},
   style: {sound: "punk", mix: "PUNK", glue: 6},
+}
+
+let reading = {
+  defines: [
+    "A clean guitar on every off-beat",
+    "Punk guitars in the chorus",
+    "A horn section that answers the voice",
+    "A walking bass",
+    "Faster and heavier than Jamaican ska",
+  ],
+  tempo: [140, 185],
+  meter: ["4/4"],
+  scale: ["major"],
+  steps: {snare: [4, 12]},
+  chords: "few",
+  has: ["electric guitar", "driven guitar", "brass", "trumpet", "bass", "singer"],
+  lacks: ["organ", "synth"],
+  rhythm: "Verse: the guitar and hat between the beats, the bass walking on them. Chorus: straight punk.",
+  melody: "Quick, cheerful and repeated; the horns finish the line.",
+  harmony: "Major, with the round of one, six, four and five.",
+  instruments: "Guitar, bass, drums, voice; trumpet, trombone and saxophone.",
+  form: "Horns, ska verses, punk choruses, horns alone in the middle.",
+  production: "Bright and dry, horns nearly as loud as the voice.",
+  who: "Fishbone, Operation Ivy, the Mighty Mighty Bosstones, Sublime, Less Than Jake, Reel Big Fish, No Doubt",
+  where: "California, Boston and Gainesville",
+  when: "From the middle 1980s, at its height from 1995 to 1998",
+  from: ["ska", "2 tone", "punk rock"],
+  led_to: ["third wave ska"],
+  hear: ["The Impression That I Get, the Mighty Mighty Bosstones", "Sound System, Operation Ivy"],
+  articles: ["Ska punk", "Tragic Kingdom"],
+  sure: "well",
+  own: ["Tempo in numbers", "The records to hear"],
 }

@@ -1,28 +1,70 @@
-# METAL
+# METAL: the classic sort. Two guitars locked to a driving bass, double bass drum in eighths, a high hard voice,
+# leather.
 let genre = {
-  name: "METAL", from: "HEAVY METAL", year: 1968, place: "Birmingham", dated: "common",
-  tempo: 176, key: "E", scale: "phrygian",
+  name: "METAL", from: "HEAVY METAL", year: 1978, place: "Birmingham", dated: "common",
+  tempo: [118, 148], key: "A", tune_scale: "minor",
   harmony: {
-    voicing: "triads", follow: "degree", verse: [[1, 1, 2, 1], [1, 1, 7, 2]],
-    chorus: [[1, 1, 2, 1], [1, 6, 7, 2]], bridge: [4, 4, 5, 5],
+    voicing: "triads", follow: "degree", verse: [[1, 1, 6, 7], [1, 1, 4, 1]],
+    chorus: [[6, 7, 1, 1], [4, 4, 6, 7]], bridge: [4, 4, 5, 5],
   },
-  dials: {
-    trills: none, bends: 15, tremolo: 20, stops: 20, chugs: 35, gallop: 30, double_time: 15,
+  form: {
+    sections: [{role: "intro", name: "Riff", bars: 8, with: ["chords", "bass", "drums"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Bridge", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "solo", name: "Guitars", bars: 16, with: ["drums", "bass", "chords"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "tag", name: "End", bars: 2}],
   },
+  dials: {trills: none, bends: 15, tremolo: 20, stops: 20, chugs: 35, gallop: 30},
   drums: {
     kick: [0, 2, 4, 6, 8, 10, 12, 14],
-    hat: [0, 4, 8, 12],
     then: none,
-    level: 0, reverb: 15, effect: {type: "hard", amount: 50, mix: 70},
+    kit: "Loud room kit, sampled", level: 0, reverb: 15,
+    effect: {type: "hard", amount: 50, mix: 70},
   },
-  bass: {player: "BASS", level: 1, effect: {type: "fuzz", amount: 60, mix: 80}},
-  chords: {level: 1, pan: 0, chorus: 0, reverb: 0},
-  lead: {
-    sound: "Gliding lead guitar", player: "LEAD GTR", level: 1, pan: 14, echo: 30, reverb: 30,
-    effect: {type: "fuzz", amount: 95, mix: 100},
+  bass: {level: 1, effect: {type: "fuzz", amount: 60, mix: 80}},
+  chords: {
+    sound: "Driven guitar, sampled", amp: "drive", level: 1, pan: -14, chorus: 0, reverb: 8,
   },
+  lead: {pan: 14, reverb: 24},
+  bassline: {style: "rock eighths"},
+  comping: {style: "rock chords"},
   melody: {
-    style: "metal riff", by: {riff: 2, song: 2}, notes: [5, 10], range: [-2, 7],
+    style: "metal song", by: {song: 3, riff: 1}, notes: [5, 10], range: [-2, 7],
+  },
+  counter: {
+    sound: "Driven guitar, sampled", plays: "running", player: "LEAD GUITAR", level: -10,
   },
   style: {glue: 6},
+}
+
+let reading = {
+  defines: [
+    "Two distorted guitars in tight, muted rhythm",
+    "A bass that holds the root in eighths",
+    "Double bass drum",
+    "A high, hard voice",
+    "A long guitar solo",
+  ],
+  tempo: [108, 160],
+  meter: ["4/4"],
+  scale: ["minor", "phrygian"],
+  steps: {snare: [4, 12], kick: [0, 8]},
+  chords: "few",
+  has: ["driven guitar", "picked bass", "singer", "drums"],
+  lacks: ["organ", "synth", "piano"],
+  rhythm: "Straight and driving; two or three muted notes and a stab, over and over.",
+  melody: "Song lines in the top of the voice, held at the end.",
+  harmony: "Fifths: home, the sixth, the seventh and the fourth. A pedal on the low string.",
+  instruments: "Two guitars, bass, drums with two bass drums, voice.",
+  form: "Riff, verse, chorus, bridge, a long solo, verse and two choruses.",
+  production: "Louder and clearer than the first decade: guitars left and right, drums big.",
+  who: "Judas Priest, Motörhead, Scorpions, Accept, Dio, Ozzy Osbourne",
+  where: "Birmingham, London, Germany, Los Angeles",
+  when: "From the middle 1970s to the middle 1980s",
+  from: ["heavy metal of the first wave", "hard rock"],
+  led_to: ["NWOBHM", "thrash metal", "power metal", "glam metal"],
+  hear: ["Breaking the Law, Judas Priest, 1980", "Ace of Spades, Motörhead, 1980"],
+  articles: ["Heavy metal music", "Judas Priest"],
+  sure: "fairly",
+  own: [
+    "Tempo in numbers",
+    "That this name stands for the second wave, since the first has its own script",
+  ],
+  cannot: ["A shredded solo: we have no sweep picking"],
 }

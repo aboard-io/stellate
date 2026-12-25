@@ -1,11 +1,15 @@
-# COLLEGE ROCK
+# COLLEGE ROCK: what the student stations played. Picked guitar, a driving bass, words nobody can make out, a
+# second voice going its own way.
 let genre = {
-  name: "COLLEGE ROCK", from: "JANGLE POP", year: 1983, place: "Athens", tempo: 108,
+  name: "COLLEGE ROCK", from: "JANGLE POP", year: 1983, place: "Athens", tempo: [122, 146],
   feel: {on: 8},
   key: "G",
   harmony: {
     follow: "semitone", verse: [[5, 6, 5, 3], [1, 6, 4, 5]],
     chorus: [[5, 6, 5, 3], [4, 1, 2, 5]], bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+  },
+  form: {
+    sections: [{role: "intro", name: "Guitar", bars: 4, with: ["chords", "drums"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Refrain", bars: 4}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "bridge", name: "Middle", bars: 8, with: ["bass", "chords", "rhythm", "lead"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "chorus", name: "Refrain", bars: 8}],
   },
   dials: {
     room: 10, thirds: none, broken: 25, strum: 25, contrast: 20, space: none, dirt: 15,
@@ -20,14 +24,55 @@ let genre = {
   },
   bass: {effect: {type: "warm", amount: 30, mix: 60}},
   chords: {
-    sound: "Electric guitar, model", plays: "chords", pan: -17, chorus: 15, reverb: 29,
-    effect: none, moves: none,
+    sound: "Electric guitar, model", plays: "chords", level: 3, pan: -17, chorus: 10,
+    reverb: 29, effect: none,
   },
   lead: {
-    sings: "GRUNGE", level: -1, pan: 22, echo: 15, reverb: 32,
+    sings: "DEADPAN", level: -1, pan: 22, echo: 15, reverb: 32,
     effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
   },
   bassline: {style: "rock eighths"},
   melody: {by: {song: 3, arpeggio: 1}, notes: [4, 8], range: [-2, 7], repeats: 26},
+  rhythm: {
+    sound: "Crunch guitar, sampled", plays: "rock chords", player: "GUITAR 2", level: 2,
+  },
+  voice: {
+    sound: "Lead singer, sung", plays: "counter", player: "SECOND VOICE", level: -10,
+  },
   style: {glue: 4},
+}
+
+let reading = {
+  defines: [
+    "Picked guitar over a driving bass",
+    "Hooks, but nothing glossy",
+    "Mumbled or private words",
+    "A second voice with a line of its own",
+    "Somewhere between punk and country",
+  ],
+  tempo: [112, 152],
+  meter: ["4/4"],
+  scale: ["major", "mixolydian"],
+  steps: {snare: [4, 12]},
+  chords: "many",
+  has: ["electric guitar", "guitar 2", "bass", "singer", "second voice"],
+  lacks: ["synth", "organ", "brass"],
+  rhythm: "A quick backbeat with sixteenths in the hat.",
+  melody: "Short climbing phrases; the refrain is hardly louder than the verse.",
+  harmony: "Major, starting away from home, on the fifth.",
+  instruments: "Two guitars, one clean and one with an edge, bass, drums, voices.",
+  form: "Verse and short refrain, a middle that thins out.",
+  production: "Modest: independent studios, little gloss.",
+  who: "R.E.M., the Replacements, Hüsker Dü, 10,000 Maniacs, Throwing Muses, Camper Van Beethoven",
+  where: "Athens, Georgia; Minneapolis; Boston; the student radio stations",
+  when: "The 1980s",
+  from: ["post-punk", "jangle pop", "punk rock"],
+  led_to: ["alternative rock", "indie rock", "slowcore"],
+  hear: ["Murmur, R.E.M., 1983", "Tim, the Replacements, 1985"],
+  articles: ["College rock"],
+  sure: "fairly",
+  own: [
+    "Tempo in numbers",
+    "What the music itself does: the name is of who played it, not how it goes",
+  ],
 }

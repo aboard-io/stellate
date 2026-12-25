@@ -1,11 +1,14 @@
-# BLACK METAL
+# BLACK METAL: one thin tremolo guitar line over blast beats for minutes on end, a shriek somewhere in the
+# storm, recorded as if through snow.
 let genre = {
-  name: "BLACK METAL", from: "THRASH METAL", year: 1993, place: "Oslo", tempo: 148,
+  name: "BLACK METAL", from: "THRASH METAL", year: 1993, place: "Oslo", tempo: [150, 186],
   harmony: {
     follow: "degree", verse: [[1, 6, 1, 2], [1, 1, 6, 7]], chorus: [[1, 6, 1, 2], [1, 3, 2, 6]],
     bridge: [1, 5, 6, 4],
   },
-  form: {plan: "arc", sections: none},
+  form: {
+    sections: [{role: "intro", name: "Riff one", bars: 8, with: ["chords"]}, {role: "verse", name: "Riff one", bars: 16, with: ["drums", "bass", "chords"]}, {role: "verse", name: "Voice", bars: 16, with: ["drums", "bass", "chords", "lead"]}, {role: "bridge", name: "Riff two", bars: 16, with: ["drums", "bass", "chords", "texture"]}, {role: "break", name: "Slow part", bars: 8, with: ["drums", "bass", "chords", "lead"], tempo: 56}, {role: "chorus", name: "Voice", bars: 16, with: ["drums", "bass", "chords", "lead", "texture"], tempo: 100}, {role: "verse", name: "Riff one", bars: 16, with: ["drums", "bass", "chords"]}, {role: "outro", name: "Wind", bars: 4, with: ["chords", "texture"]}],
+  },
   dials: {
     tremolo: 60, drone: 15, stops: none, chugs: none, gallop: none, half_time: none,
     double_time: 40, space: 65, dirt: 30, wear: 25,
@@ -13,19 +16,52 @@ let genre = {
   drums: {
     kick: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
     snare: [0, 2, 4, 6, 8, 10, 12, 14],
-    reverb: 3,
+    kit: "Room kit, sampled", reverb: 14,
   },
-  bass: {player: "UPRIGHT", reverb: 3},
+  bass: {level: -4, reverb: 3},
   chords: {
-    sound: "Fuzz guitar, sampled", plays: "chords", amp: "fuzz", level: 1, pan: -24, reverb: 17,
-    grows: none,
+    sound: "Fuzz guitar, sampled", amp: "fuzz", level: 6, pan: -24, reverb: 17, grows: none,
   },
   lead: {
-    sings: "RASP", level: -1, pan: 20, reverb: 21, grows: {type: "HALL 16", low: 4, high: 12},
+    sings: "SCREAM", level: -6, pan: 20, reverb: 45, grows: {type: "HALL 16", low: 4, high: 12},
   },
+  bassline: {style: "rock eighths"},
   comping: {style: "tremolo"},
   melody: {
-    style: "guitar haze", by: {tones: 2, sequence: 2}, notes: [2, 6], range: [-1, 9],
+    style: "harsh voice", by: {tones: 2, sequence: 2}, notes: [2, 6], range: [-1, 9],
     chromatic: 12,
   },
+  texture: {sound: "String machine", plays: "held", player: "KEYBOARD", level: -14},
+}
+
+let reading = {
+  defines: [
+    "Tremolo-picked guitar, unmuted, line after line",
+    "Blast beats and running bass drums",
+    "A high shriek",
+    "Thin, cold, poor recording by choice",
+    "Long stretches without words, and no chorus",
+  ],
+  tempo: [138, 200],
+  meter: ["4/4"],
+  scale: ["phrygian", "minor", "harmonic minor"],
+  chords: "many",
+  has: ["fuzz guitar", "bass", "singer"],
+  lacks: ["organ", "piano", "power snare"],
+  rhythm: "Snare in unbroken eighths, bass drum twice that; now and then a slow march.",
+  melody: "It is in the guitar: long chains of repeated notes moving by step. The voice has rhythm more than pitch.",
+  harmony: "Minor and Phrygian chords far from each other, with the flat fifth between.",
+  instruments: "Trebly guitars, a bass that only follows, drums, a shriek; a keyboard in some bands.",
+  form: "No verse and chorus. A few riffs, each for a long time, and one slow place.",
+  production: "Lo-fi, all treble and room, the voice buried.",
+  who: "Venom, Bathory, Hellhammer; then Mayhem, Darkthrone, Burzum, Emperor, Immortal, Satyricon",
+  where: "Norway: Oslo and Bergen; Sweden; England at the start",
+  when: "The word from 1982; this sound from about 1991. The Oslo scene was also one of arson and two murders",
+  from: ["thrash metal", "speed metal"],
+  led_to: ["atmospheric black metal", "symphonic black metal", "blackgaze"],
+  hear: ["Transilvanian Hunger, Darkthrone, 1994", "In the Nightside Eclipse, Emperor, 1994"],
+  articles: ["Black metal", "Early Norwegian black metal scene"],
+  sure: "well",
+  own: ["Tempo in numbers", "The records to hear"],
+  cannot: ["The shriek is a sung scream; ours is rounder than the real one"],
 }

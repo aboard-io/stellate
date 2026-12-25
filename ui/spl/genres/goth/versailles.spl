@@ -1,11 +1,16 @@
-# VERSAILLES
+# VERSAILLES: two men, a wall of old keyboards and a warm bass; slow, clean, a little sad, half of it sung
+# through a machine.
 let genre = {
-  name: "VERSAILLES", group: "FRENCH ELECTRONIC", year: 1998, place: "Versailles", tempo: 84,
+  name: "VERSAILLES", group: "FRENCH ELECTRONIC", year: 1998, place: "Versailles",
+  tempo: [76, 104],
   feel: {loose: true},
   key: "E",
   harmony: {
-    verse: [[1, 6, 4, 5], [1, 4, 6, 5]], chorus: [[1, 6, 4, 5], [4, 5, 3, 6]],
-    bridge: [4, 4, 5, 5], lean: true, split: true,
+    voicing: "sevenths", verse: [[1, 6, 4, 5], [1, 4, 6, 5]],
+    chorus: [[1, 6, 4, 5], [4, 5, 3, 6]], bridge: [4, 4, 5, 5], lean: true, split: true,
+  },
+  form: {
+    sections: [{role: "intro", name: "Tines", bars: 4, with: ["chords", "bass"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "bridge", name: "Solo synth", bars: 8, with: ["drums", "bass", "chords", "counter", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "chorus", name: "Refrain", bars: 8}, {role: "outro", name: "Strings", bars: 4, with: ["chords", "texture"]}],
   },
   dials: {
     slides: 10, layers: 20, rich: 35, touch: 58, space: 65, echo: 25, wear: 10,
@@ -15,27 +20,63 @@ let genre = {
     snare: [4, 12],
     hat: [2, 6, 10, 14],
     rim: [5, 13],
-    kit: "Twelve-bit kit, sampled", level: 1, dark: 1, reverb: 27,
-    effect: {type: "warm", amount: 30, mix: 60},
+    level: 1, dark: 1, reverb: 12, effect: {type: "warm", amount: 30, mix: 60},
   },
   beat: {style: "hard and simple"},
-  bass: {
-    player: "UPRIGHT", level: 2, chorus: 10, effect: {type: "warm", amount: 40, mix: 70},
-  },
+  bass: {level: 3, chorus: 10, effect: {type: "warm", amount: 30, mix: 60}},
   chords: {
-    sound: "Chorus pad", player: "PAD", pan: -15, chorus: 30, echo: 15, reverb: 38,
-    effect: {type: "chorus", amount: 60, mix: 90},
+    sound: "Reed piano, model", player: "REED PIANO", level: 12, pan: -15, chorus: 30, echo: 10,
+    reverb: 28, effect: {type: "phaser", amount: 35, mix: 50},
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
   },
   lead: {
-    sound: "Lead singer, sung", player: "VOX", sings: "GOTH", dark: 1, pan: 1, chorus: 20,
-    echo: 20, reverb: 46, moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "SINGER", sings: "AIRY", level: 8, dark: 1, pan: 1,
+    chorus: 20, echo: 15, reverb: 30, moves: {shape: "vibrato", depth: 1},
     grows: {type: "TAPE", low: 6, high: 18},
   },
-  bassline: {style: "post-punk"},
-  comping: {style: "counterpoint"},
+  bassline: {style: "melodic pop"},
+  comping: {style: "sparse"},
   melody: {
     style: "lounge", by: {song: 2, riff: 2}, held: 95, rests: 32, chromatic: 12,
   },
-  style: {sound: "goth", mix: "GOTH", air: true},
+  texture: {sound: "String machine", plays: "held", player: "STRINGS", level: -2},
+  counter: {
+    sound: "Soaring sync lead", plays: "own", player: "LEAD SYNTH", level: 4,
+  },
+  voice: {
+    sound: "Robot choir, sung", plays: "unison", player: "VOCODER", level: -10,
+  },
+  style: {sound: "chill", mix: "LO-FI", air: true},
+}
+
+let reading = {
+  defines: [
+    "Old electric keyboards: reed piano, string machine, a gliding synthesizer",
+    "A warm, round bass that sings",
+    "A voice through a vocoder, or a whisper",
+    "Slow and unhurried",
+    "Film music and French song behind it",
+  ],
+  tempo: [70, 110],
+  meter: ["4/4"],
+  scale: ["major", "lydian"],
+  chords: "many",
+  has: ["reed piano", "string machine", "finger bass", "singer", "robot choir|vocoder"],
+  lacks: ["organ", "fuzz guitar"],
+  rhythm: "A soft slow backbeat with the bass moving against it.",
+  melody: "Long notes with a passing half step, close to a hum.",
+  harmony: "Seventh chords, major and wistful, a new one every bar.",
+  instruments: "Reed piano, string machine, analogue synthesizers, vocoder, electric bass, drums played softly.",
+  form: "Song form with room for a synthesizer to take a verse.",
+  production: "Clean and velvety; everything through old boxes and a little tape.",
+  who: "Air (Nicolas Godin and Jean-Benoît Dunckel), with Beth Hirsch as a guest",
+  where: "Versailles",
+  when: "From 1995; Moon Safari came out in January 1998",
+  from: ["Serge Gainsbourg", "Kraftwerk", "Pink Floyd", "Ennio Morricone"],
+  led_to: ["downtempo", "French electronic pop"],
+  hear: ["La femme d'argent, Air, 1998", "Sexy Boy, Air, 1998", "Playground Love, Air"],
+  articles: ["Air (French band)", "Moon Safari"],
+  sure: "well",
+  own: ["Tempo in numbers", "What the harmony does"],
+  cannot: ["A vocoder that shapes a chord with the singer's words: we use a robot choir"],
 }

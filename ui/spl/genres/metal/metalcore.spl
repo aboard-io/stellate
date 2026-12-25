@@ -1,11 +1,14 @@
-# METALCORE
+# METALCORE: screamed verses over hard stops, a chorus with a real tune sung clean, and the breakdown: half
+# speed, one low string.
 let genre = {
-  name: "METALCORE", from: "THRASH METAL", year: 2002, place: "Westfield", tempo: 157,
+  name: "METALCORE", from: "THRASH METAL", year: 2002, place: "Westfield", tempo: [144, 172],
   scale: "minor", tune_scale: "minor",
   harmony: {
     verse: [[1, 1, 1, 1], [1, 1, 6, 7]], chorus: [1, 6, 3, 7], bridge: [4, 6, 7, 1],
   },
-  form: {sections: none},
+  form: {
+    sections: [{role: "intro", name: "Riff", bars: 4, with: ["chords", "bass", "drums"]}, {role: "verse", name: "Screamed", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "verse", name: "Screamed", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Sung", bars: 8, with: ["drums", "bass", "chords", "voice"]}, {role: "verse", name: "Screamed", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Sung", bars: 8, with: ["drums", "bass", "chords", "voice"]}, {role: "break", name: "Breakdown", bars: 8, with: ["drums", "bass", "chords", "lead"], tempo: 58}, {role: "bridge", name: "Guitars", bars: 8, with: ["drums", "bass", "chords", "counter"]}, {role: "chorus", name: "Sung", bars: 8, with: ["drums", "bass", "chords", "voice"]}, {role: "break", name: "Breakdown", bars: 4, with: ["drums", "bass", "chords"], tempo: 54}],
+  },
   dials: {
     locked: 40, stops: 25, chugs: 40, gallop: none, half_time: 35, double_time: none,
     contrast: 35, dirt: 30,
@@ -15,14 +18,49 @@ let genre = {
     grooves: [{chance: 40, kick: [0, 3, 6, 10, 11, 14], snare: [8]}],
     reverb: 8,
   },
-  bass: {player: "UPRIGHT", reverb: 2},
-  chords: {
-    sound: "Fuzz guitar, sampled", plays: "chords", amp: "fuzz", level: 1, pan: -24, reverb: 16,
-  },
-  lead: {sings: "SCREAM", level: -1, pan: 13, reverb: 17},
+  bass: {reverb: 2},
+  chords: {level: 1, pan: -24, reverb: 16},
+  lead: {player: "SCREAM", sings: "SCREAM", level: -1, pan: 13, reverb: 17},
   comping: {style: "heavy riff"},
   melody: {
     style: "harsh voice", by: {recite: 2, song: 2}, range: [-2, 8], repeats: 50,
     chorus: {higher: 3, new: 2},
   },
+  counter: {
+    sound: "Driven guitar, sampled", plays: "running", player: "LEAD GUITAR", level: -9,
+  },
+  voice: {
+    sound: "Lead singer, sung", plays: "own", player: "CLEAN VOICE", level: 0,
+  },
+}
+
+let reading = {
+  defines: [
+    "The breakdown: half speed, one low chord in a stopping rhythm",
+    "Screamed verse, sung chorus",
+    "Muted, stop-and-start riffs",
+    "Melodic lead guitar in the Swedish manner",
+    "Hardcore's aggression with metal's skill",
+  ],
+  tempo: [132, 182],
+  meter: ["4/4"],
+  scale: ["minor", "penta minor", "phrygian"],
+  chords: "few",
+  has: ["driven guitar", "lead guitar", "bass", "singer", "clean voice"],
+  lacks: ["organ", "synth"],
+  rhythm: "Bass drum locked to the muted guitar, note for note; the breakdown halves everything.",
+  melody: "Harsh and level in the verse; wide and plain in the chorus.",
+  harmony: "One low chord in the verse; six, three and seven in the chorus.",
+  instruments: "Two low guitars, bass, double bass drum, a screamer and a singer.",
+  form: "Riff, scream, scream, sung chorus, and a breakdown last of all.",
+  production: "Very tight and loud, drums corrected and clicking.",
+  who: "Integrity, Earth Crisis, Converge; then Killswitch Engage, As I Lay Dying, Unearth, All That Remains",
+  where: "New York, Cleveland, Massachusetts, San Diego",
+  when: "From about 1990; the tuneful kind from 2002",
+  from: ["hardcore punk", "thrash metal", "melodic death metal"],
+  led_to: ["deathcore", "djent"],
+  hear: ["My Last Serenade, Killswitch Engage, 2002", "Jane Doe, Converge, 2001"],
+  articles: ["Metalcore", "Breakdown (music)"],
+  sure: "well",
+  own: ["Tempo in numbers", "The records to hear"],
 }

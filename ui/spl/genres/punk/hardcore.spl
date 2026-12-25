@@ -1,23 +1,61 @@
 # HARDCORE: twice the speed of punk and half the length: a bass, a chord, a shout, and a slow part to end on.
 let genre = {
   name: "HARDCORE", from: "PUNK", group: "HARDCORE PUNK", year: 1980, place: "Washington",
-  tempo: [176, 208], scale: "minor", tune_scale: "penta minor",
+  tempo: [180, 208], key: "G", scale: "minor", tune_scale: "penta minor",
   harmony: {
     follow: "stay", verse: [[1, 3, 4, 4], [1, 7, 1, 3]], chorus: [[4, 3, 1, 1], [1, 1, 6, 7]],
     bridge: [2, 4, 3, 2],
   },
+  form: {
+    sections: [{role: "intro", name: "Feedback", bars: 2}, {role: "verse", name: "Fast", bars: 8}, {role: "chorus", name: "Shout", bars: 4}, {role: "verse", name: "Fast", bars: 8}, {role: "chorus", name: "Shout", bars: 4}, {role: "break", name: "Slow part", bars: 8, with: ["drums", "bass", "chords", "lead"], tempo: 52}, {role: "verse", name: "Fast", bars: 8, with: ["drums", "bass", "chords", "lead"], tempo: 104}, {role: "chorus", name: "Shout", bars: 4, tempo: 106}],
+  },
   dials: {
-    stops: 20, chugs: 20, half_time: 25, double_time: 20, touch: none, dirt: 35,
+    stops: 20, chugs: 20, half_time: none, double_time: 20, touch: none, dirt: 35,
   },
   drums: {
     kick: [0, 4, 8, 12],
     snare: [2, 6, 10, 14],
-    reverb: 5,
+    kit: "Power kit, sampled", reverb: 5,
   },
   beat: {style: "metal"},
-  bass: {player: "UPRIGHT", effect: {type: "warm", amount: 40, mix: 70}},
-  chords: {level: 1, pan: -4, grows: {type: "HALL 16", low: 8, high: 22}},
-  lead: {sings: "SCREAM", pan: 22, reverb: 23, grows: none},
+  bass: {effect: {type: "warm", amount: 40, mix: 70}},
+  chords: {level: 6, pan: -4, grows: {type: "HALL 16", low: 8, high: 22}},
+  lead: {sings: "RASP", pan: 22, reverb: 23, grows: none},
   melody: {notes: [7, 11], range: [1, 4], leaps: 6, repeats: 70},
+  voice: {
+    sound: "Tenor duet, sung", plays: "unison", player: "THE BAND", level: -6,
+  },
   style: {sound: "extreme-metal"},
+}
+
+let reading = {
+  defines: [
+    "Twice as fast as punk, and over sooner",
+    "The snare between every beat",
+    "Rhythm comes before tune",
+    "A shout, with the whole band behind it",
+    "A sudden slow part to break it up",
+  ],
+  tempo: [170, 215],
+  meter: ["4/4"],
+  scale: ["penta minor", "minor"],
+  steps: {snare: [2, 6, 10, 14]},
+  chords: "few",
+  has: ["guitar", "bass", "singer", "snare"],
+  lacks: ["organ", "synth", "piano"],
+  rhythm: "Bass drum on the beat, snare after it, as fast as they go; then half the speed or less without warning.",
+  melody: "None to speak of: words barked on a note or two, the last of them by everybody.",
+  harmony: "Bare fifths, moving by steps and thirds within minor.",
+  instruments: "Guitar, bass, drums, a shouting singer, and the band shouting the refrain.",
+  form: "Not verse and chorus so much as fast parts thrown against a slow one. A minute or two.",
+  production: "Bare and quick; recorded in days, in cheap studios, for small labels.",
+  who: "Bad Brains, Minor Threat, Black Flag, Middle Class, Circle Jerks, Negative Approach",
+  where: "Southern California, Washington, Boston and New York",
+  when: "From 1978 to the middle 1980s, and never stopped since",
+  from: ["punk rock"],
+  led_to: ["thrash metal", "emo", "skate punk", "post-hardcore", "grindcore", "metalcore"],
+  hear: ["Pay to Cum, Bad Brains", "Straight Edge, Minor Threat"],
+  articles: ["Hardcore punk", "Punk rock"],
+  sure: "well",
+  own: ["Tempo in numbers", "The records to hear"],
 }

@@ -1,11 +1,15 @@
-# RAP ROCK
+# RAP ROCK: a big beat, one guitar riff, two or three voices trading the ends of the lines, and a guitar solo
+# where the chorus would be.
 let genre = {
-  name: "RAP ROCK", group: "HARD-ROCK", year: 1986, place: "New York", tempo: 105,
+  name: "RAP ROCK", group: "HARD-ROCK", year: 1986, place: "New York", tempo: [94, 110],
   feel: {loose: true},
   key: "G", scale: "minor", tune_scale: "blues",
   harmony: {
     follow: "semitone", verse: [[1, 6, 1, 1], [1, 1, 1, 2]],
     chorus: [[1, 6, 1, 1], [1, 7, 1, 1]], bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+  },
+  form: {
+    sections: [{role: "intro", name: "Beat", bars: 4, with: ["drums"]}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Riff", bars: 4, with: ["drums", "bass", "chords", "voice"]}, {role: "verse", name: "Verse", bars: 8}, {role: "solo", name: "Guitar", bars: 8, with: ["drums", "bass", "chords"]}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Riff", bars: 4, with: ["drums", "bass", "chords", "voice"]}, {role: "break", name: "Beat", bars: 4, with: ["drums", "lead"]}, {role: "verse", name: "Verse", bars: 8}, {role: "solo", name: "Guitar", bars: 8, with: ["drums", "bass", "chords"]}, {role: "tag", name: "End", bars: 2}],
   },
   dials: {locked: 35, stops: 30, chugs: 15, ghosts: 15, contrast: 40, dirt: 30},
   drums: {
@@ -13,13 +17,12 @@ let genre = {
     snare: [4, 12],
     hat: [0, 4, 8, 12],
     then: [{kick: [0, 3, 8, 10]}],
-    kit: "Power kit, sampled", level: 1, reverb: 23,
+    kit: "Twelve-bit kit, sampled", level: 1, reverb: 23,
     effect: {type: "warm", amount: 35, mix: 70},
   },
   beat: {style: "funk"},
   bass: {
-    sound: "Picked bass, model", player: "UPRIGHT", level: 2,
-    effect: {type: "warm", amount: 30, mix: 60},
+    sound: "Picked bass, model", level: 2, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
     sound: "Fuzz guitar, sampled", player: "GUITAR", amp: "fuzz", level: 2, chorus: 15,
@@ -36,5 +39,44 @@ let genre = {
     style: "rap hook", solo: {riff: 2, line: 1}, triplets: 4, repeats: 60,
     chorus: {simpler: 2, new: 2},
   },
+  voice: {
+    sound: "Tenor duet, sung", plays: "refrain", player: "THE CREW", level: -4,
+  },
   style: {sound: "hard-rock", mix: "METAL", air: true},
+}
+
+let reading = {
+  defines: [
+    "Rapped verses over a rock guitar",
+    "One riff, all the way",
+    "A heavy, simple beat",
+    "Voices joining on the ends of lines",
+    "A guitar solo in place of a chorus",
+  ],
+  tempo: [88, 118],
+  meter: ["4/4"],
+  scale: ["blues", "penta minor", "minor"],
+  steps: {snare: [4, 12]},
+  chords: "few",
+  has: ["fuzz guitar", "12-bit", "singer", "bass", "the crew"],
+  lacks: ["organ", "strings"],
+  rhythm: "The drum machine's big backbeat, with the riff on the same strokes.",
+  melody: "Rap: rhythm on a level pitch; the hook shouted.",
+  harmony: "Next to none: a riff on home and one or two neighbours.",
+  instruments: "Drum machine, a hard rock guitar, bass, rappers, a disc jockey.",
+  form: "Beat, verse, riff, verse, guitar, and so on until the beat is left alone.",
+  production: "Dry, loud and bare.",
+  who: "Run-DMC (with Eddie Martinez on guitar), Beastie Boys, Aerosmith with Run-DMC; Rage Against the Machine later",
+  where: "New York",
+  when: "From 1984",
+  from: ["hip hop", "hard rock", "funk"],
+  led_to: ["rap metal", "nu metal"],
+  hear: ["Rock Box, Run-DMC, 1984", "Walk This Way, Run-DMC and Aerosmith, 1986"],
+  articles: ["Rap rock", "Rap metal"],
+  sure: "well",
+  own: ["Tempo in numbers", "Walk This Way"],
+  cannot: [
+    "Record scratching: there is no player for it",
+    "Rapped words cannot be handed from voice to voice within a line",
+  ],
 }
