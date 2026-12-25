@@ -9,7 +9,7 @@ const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-re
 try {
   const errors=[], p=await room(await browser.newContext({viewport:{width:1280,height:1000}}),'rack:matrix-cabinet',{errors}); p.setDefaultTimeout(20000);
   const set=()=>p.evaluate(()=>{ const s=S88.song, at=S88Racks.rackAt(s,S88RackStudio.state.track); return s.micro[at.design].graph.matrix.set; }), steps=()=>p.evaluate(()=>S88Doc.history.length);
-  const slot=key=>p.locator(`[data-mx="${key}"]`), saw='a|out|1004osc1.osc|0', cutoff='b|in|1006filtamp.fc1|0', undo=()=>p.click('[data-rk-act="undo"]'), snap=async name=>{ if (process.env.PICTURES) await p.screenshot({path:join(process.env.PICTURES,name+'.png')}); };
+  const slot=key=>p.locator(`[data-mx="${key}"]`), saw='a|out|1004osc1.osc|0', cutoff='b|in|1006filtamp.fc1|0', undo=()=>p.page.getByRole('button',{name:'Undo',exact:true}).click(), snap=async name=>{ if (process.env.PICTURES) await p.screenshot({path:join(process.env.PICTURES,name+'.png')}); };
   /** a slider's place for LINE on the page: above, line 1 is at the top */
   const at=async(key,line)=>{ const b=await slot(key).boundingBox(), y=await p.evaluate(([side,line])=>S88Parts.lineY(side,line)/S88Parts.STRIP,[key[0],line]); return {x:b.x+b.width/2, y:b.y+b.height*y}; };
   const open=async()=>{ await p.waitForFunction(()=>document.querySelector('.mx-slot')&&!S88RackStudio.state.busy); };

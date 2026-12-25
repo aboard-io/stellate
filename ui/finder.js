@@ -353,7 +353,8 @@ const act = () => current?.act(current.first);
 /** the small buttons that only the library beside the song has */
 function corner(n, entry) {
   const quiet = (k, name, image, onclick) => h('button', { type: 'button', class: 'pl-b pl-q',
-    'data-k': k, title: name, 'aria-label': name, onclick }, image === 'vidGlobe' ? sign(image, 16) : icon(image, 16));
+    'data-k': k, title: name, 'aria-label': name, onclick },
+    icon(image, 16));
   const away = ev => menu(ev.currentTarget, [
     { head: msg('finder-throw-away-for-good', { name: entry.name }) },
     { label: msg('app-throw-away'), bad: true, go: async () => {
@@ -363,7 +364,8 @@ function corner(n, entry) {
     } }
   ], { label: msg('app-throw-away') });
   return [
-    quiet('show', msg('finder-show-on-map'), 'vidGlobe', () => page.show(n.id)),
+    h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'show',
+      title: msg('finder-show-on-map'), onclick: () => page.show(n.id) }, msg('app-map')),
     entry?.del && quiet('del', msg('finder-throw-away', { name: entry.name }), 'bin', away),
     quiet('away', msg('app-put-away'), 'close', () => { put(null); view.focus(); })
   ];

@@ -1481,6 +1481,44 @@ rack-studio-start = Start
 rack-studio-stop = Stop
 rack-studio-that-output-carries-many-bands-at = That output carries many bands at once. It goes only into an input made for them.
 rack-studio-zoom-level = Zoom { $level }. Back to 100%
+rack-studio-more = More
+rack-studio-group-patch = Patch
+rack-studio-group-rack = Rack
+rack-studio-group-look = Look
+rack-studio-group-view = View
+rack-studio-track = Track
+rack-studio-new-track = New track
+rack-studio-juice = Juice
+rack-studio-juice-tip = What a real rack does to a sound: drive, fuller bass, an open top, oscillators that drift. Play harder for more of it. 0 is none.
+rack-studio-colour = Colour
+rack-studio-cables = Cables
+rack-studio-zoom = Zoom
+rack-studio-zoom-out = Zoom out
+rack-studio-zoom-in = Zoom in
+rack-studio-fit = Fit
+rack-studio-fit-tip = The whole rack (0)
+rack-studio-full-tip = Back to 100%
+rack-studio-start-again = Start again
+rack-studio-start-again-tip = Put this patch back as it ships
+rack-studio-move-left = Move left
+rack-studio-move-right = Move right
+rack-studio-move-up = Move up a row
+rack-studio-move-down = Move down a row
+rack-studio-take-out = Take out
+rack-studio-done = Done
+rack-studio-aux-outputs = Aux outputs
+rack-studio-aux-outputs-tip = Where each AUX OUT goes: into the rack's main output, or to a mixer group of its own
+rack-studio-main = Main
+rack-studio-new-group = New group
+rack-studio-counts = { $modules } modules, { $links }, { $cycles } cycles
+rack-studio-cables-count = { $count ->
+    [one] { $count } cable
+   *[other] { $count } cables
+    }
+rack-studio-lines-count = { $count ->
+    [one] { $count } line
+   *[other] { $count } lines
+    }
 rack-case-copied = Copied
 rack-case-row-full = Row { $row } has no room for { $name }
 rack-case-saved = { $name } saved
@@ -6723,6 +6761,46 @@ weather-read-wind-left = Wind bends the pitch and pans left.
 weather-read-wind-right = Wind bends the pitch and pans right.
 weather-read-bolt = Lightning. Thunder in { $count } s.
 weather-read-hat = The hit returns an octave down. There goes Ida’s hat.
+ants-title = Ant farm
+ants-about = Ants carry the notes of a pattern through the song’s scale. A good tunnel gets used again.
+ants-plan = New plan
+ants-plan-help = Ask Mr Pike for another route through the same notes.
+ants-keep = Keep
+ants-keep-help = Replace this pattern with the notes you hear. Undo brings the old pattern back.
+ants-invalid = Choose a plan number from 0 to 65535 and a listed policy.
+ants-empty = Choose a pitched track with notes and no active mangles or sub-patterns.
+ants-track = Ant farm on { $track }
+ants-on = On: { $track }
+ants-on-help = Choose the track whose notes the ants carry
+ants-original = Original
+ants-compare = Switch between the written pattern and the ants’ plan
+ants-listen = Hear plan
+ants-more = More
+ants-policy = Policy: { $name }
+ants-stores = Fill the stores
+ants-short = Shorter journeys
+ants-tea = Longer tea breaks
+ants-pattern = Pattern: { $name }
+ants-pattern-help = Choose a pattern on this track
+ants-seed = Plan { $seed }
+ants-idle = The foreman is available for work.
+ants-vote = We asked everyone in this tunnel.
+ants-agree = We got home by mistake. Put it in the plan.
+ants-cut = We’ve moved upstairs downstairs.
+ants-buried = That vacancy has been filled in.
+ants-teatime = Tea now runs from tea to tea.
+ants-local = All journeys are now local.
+ants-chord = One plank. Everyone’s on board.
+ants-redraw = Destroy all copies of the previous original.
+ants-kept = Temporary arrangements made permanent.
+ants-before = As things were before I took charge.
+ants-wait = Waiting for { $name } in the song.
+ants-account = Mr Pike’s plan { $seed } for { $track }, pattern { $name }. { $notes }, { $returns }.
+ants-returns = { $count ->
+    [one] { $count } return
+   *[other] { $count } returns
+    }
+ants-policy-help = Choose which journeys to favour
 weather-read-auto = Ida chooses the boot.
 weather-read-step = Rain drops on { $step }.
 weather-read-preset = Preset: { $preset }.

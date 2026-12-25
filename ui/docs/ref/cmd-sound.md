@@ -477,10 +477,10 @@ rack.instrument name="Silver bass" family="Bass"
 
 ```result
 song.tracks[1].patch.name: changed
-song.tracks[1].patch.ops[0].wave: changed
-song.tracks[1].patch.ops[0].pos: changed
 song.tracks[1].patch.ops[0].table: changed
-and 18 more changes
+song.tables[0].name: changed
+song.micro[0].name: changed
+and 3 more changes
 ```
 
 See also: [`rack.module`](cmd-sound.md#rack-module).

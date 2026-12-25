@@ -135,6 +135,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [An expression with a control](../spl-expressions.md#an-expression-with-a-control), Expressions
 - [An instrument made of parts](../grand-tour.md#an-instrument-made-of-parts), The grand tour
 - [Analysis](../song-format.md#analysis), The song format
+- [Ant Farm](../studios.md#ant-farm), Studios and rooms
 - [Any value](../spl-tests.md#any-value), Tests
 - [Anywhere](ref-keys.md#anywhere), Keyboard shortcuts
 - [arco](ref-articulations.md#arco), Articulations
@@ -1106,7 +1107,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Step N checks nothing](../spl-errors.md#step-n-checks-nothing), Error messages
 - [Step N needs a check](../spl-errors.md#step-n-needs-a-check), Error messages
 - [Step N needs its X](../spl-errors.md#step-n-needs-its-x), Error messages
-- [Step N needs the address it happens at](../spl-errors.md#step-n-needs-the-address-it-happens-at), Error messages
+- [Step N needs where it happens](../spl-errors.md#step-n-needs-where-it-happens), Error messages
 - [Storage that is full](../troubleshooting.md#storage-that-is-full), Troubleshooting
 - [Strike the hour](../clocks.md#strike-the-hour), The clock shop
 - [String literals](../spl-lexical.md#string-literals), Lexical structure
@@ -1469,6 +1470,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Wavetable commands](cmd-table.md)
 - [Wavetables and cubes](../limits.md#wavetables-and-cubes), Limits
 - [Wear that grows](../aging.md#wear-that-grows), Ageing and loss
+- [Weather](../studios.md#weather), Studios and rooms
 - [WEATHER](ref-inserts.md#weather), Insert effects
 - [What a box runs after](../documents.md#what-a-box-runs-after), How these documents work
 - [What a cell shows](../documents.md#what-a-cell-shows), How these documents work

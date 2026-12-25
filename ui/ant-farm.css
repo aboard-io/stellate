@@ -1,0 +1,68 @@
+.af {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  gap: 8px;
+  padding: 8px;
+  background: var(--pl-ground);
+}
+.af-bar, .af-extra {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.af .pl-b, .af .pl-pop > button { min-height: 44px; min-width: 44px }
+.af .pl-b span { overflow: hidden; text-overflow: ellipsis }
+.af .pl-b svg { flex: none }
+.af [data-k=on], .af [data-k=pattern] { max-width: 20vw }
+.af [data-k=more] { display: none }
+.af-number { font-variant-numeric: tabular-nums; white-space: nowrap }
+.af-stage {
+  flex: 1 1 0;
+  min-height: 0;
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #542347;
+}
+.af-print { position: absolute; inset: 0; pointer-events: none }
+.af-stage.original .af-print { opacity: .52 }
+.af-plan, .af-speech {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.af .af-plan {
+  padding: 0;
+  background: #e4ff68;
+  color: #241332;
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: clamp(13px, 1.6vw, 21px);
+  box-shadow: 0 3px 0 #21132f, 0 0 0 2px #21132f;
+}
+.af .af-plan:hover { background: #f4ffba }
+.af .af-plan:active { transform: translate(-50%, -46%) }
+.af .af-plan:focus-visible { outline: 3px solid white; outline-offset: 5px }
+.af .af-plan:disabled { visibility: hidden }
+.af-speech {
+  text-wrap: balance;
+  font: italic 600 clamp(15px,min(2.35vw,4.6vh),32px)/1.16 Georgia,serif;
+  color: #fff4fa;
+  text-shadow: 0 2px 3px #241332;
+}
+.af-stage.tall .af-speech { font-size: clamp(15px,4.7vw,26px) }
+.af-read { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+@media (max-width: 1040px) {
+  .af { padding: 6px; gap: 6px }
+  .af-bar, .af-extra { flex-wrap: wrap; gap: 6px }
+  .af .pl-b { padding: 0 8px !important; gap: 3px; font-size: 13px }
+  .af [data-k=on] { max-width: min(36vw, calc(100% - 218px)) }
+  .af [data-k=pattern] { max-width: 34vw }
+  .af [data-k=more] { display: inline-flex }
+  .af-extra { display: none; width: 100% }
+  .af-extra.open { display: flex }
+}

@@ -20,7 +20,7 @@ try {
   await p.click('[data-cu-corner="1"]'); assert.deepEqual((await now()).at,[127,0,0]); const knob=p.locator('.rk-mod .hw-knob, .rk-mod .hw-ctl').filter({visible:true}); assert(await knob.count()>3);
   const name=await p.evaluate(()=>[...document.querySelectorAll('.rk-mod [data-rk-param]')].map(k=>k.getAttribute('aria-label')).find(n=>/CUTOFF/.test(n||''))), cut=p.locator(`.rk-mod [aria-label="${name}"]`).first(); await cut.focus(); for (let i=0;i<6;++i) await p.keyboard.press('ArrowUp'); await p.waitForFunction(()=>{ const s=S88.song,g=s.micro[S88Racks.rackAt(s,S88RackStudio.state.track).design].graph; return S88RackCube.differs(g).knobs===1; });
   const own=await cut.getAttribute('aria-valuetext'); await p.click('[data-cu-corner="0"]'); assert.notEqual(await cut.getAttribute('aria-valuetext'),own,'corner 1 has its own'); await p.click('[data-cu-corner="1"]'); assert.equal(await cut.getAttribute('aria-valuetext'),own);
-  await p.click('[data-cu-act="vary"]'); const v=await now(); assert(v.differs.knobs>1); await snap(p,'rack-cube-1280'); await p.click('[data-rk-act="undo"]'); assert.equal((await now()).differs.knobs,1);
+  await p.click('[data-cu-act="vary"]'); const v=await now(); assert(v.differs.knobs>1); await snap(p,'rack-cube-1280'); await p.page.getByRole('button',{name:'Undo',exact:true}).click(); assert.equal((await now()).differs.knobs,1);
 
   // the point: dragged, by the sliders, and by a path
   const pad=await p.locator('.cu-pad').boundingBox(); await p.mouse.move(pad.x+130,pad.y+110); await p.mouse.down(); await p.mouse.move(pad.x+110,pad.y+125,{steps:4}); await p.mouse.up(); let a=(await now()).at; assert(a[0]>20&&a[0]<110&&a[1]>20&&a[1]<110&&a[2]===0,'dragged to '+a);
@@ -51,6 +51,6 @@ try {
 
   // a finger on a phone
   const phone=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}), q=await room(phone,'rack:cabinet-15',{errors}); q.setDefaultTimeout(20000); await q.waitForSelector('.rk-mod'); await busy(q);
-  await q.locator('[data-cu-side="cube"]').tap(); await q.locator('[data-cu-act="make"]').tap(); await q.locator('[data-cu-corner="3"]').tap(); assert.deepEqual((await now(q)).at,[127,127,0]); await snap(q,'rack-cube-390'); await q.locator('[data-cu-side="slots"]').tap(); await snap(q,'rack-slots-390'); assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await q.locator('[data-rk-act="more"]').tap(); await q.locator('[data-cu-side="cube"]').tap(); await q.locator('[data-cu-act="make"]').tap(); await q.locator('[data-cu-corner="3"]').tap(); assert.deepEqual((await now(q)).at,[127,127,0]); await snap(q,'rack-cube-390'); await q.locator('[data-rk-act="more"]').tap(); await q.locator('[data-cu-side="slots"]').tap(); await snap(q,'rack-slots-390'); assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   assert.deepEqual(errors,[]); console.log('a rack as a cube, in the browser: OK');
 } finally { await browser.close(); }

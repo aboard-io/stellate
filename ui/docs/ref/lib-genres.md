@@ -1987,10 +1987,10 @@ slide_layer("drums", 80)
 ```
 
 ```result
-song.name: was "UNTITLED", now "MINUET 1"
+song.name: was "UNTITLED", now "MINUET 3"
 song.key: was 0, now 7
 song.scale: was "MINOR", now "MAJOR"
-song.sections length: was 1, now 15
+song.sections length: was 1, now 13
 and 34 more changes
 ```
 
@@ -2021,11 +2021,11 @@ slide_to("JAZZ", 75)
 ```
 
 ```result
-song.name: was "UNTITLED", now "MINUET 1"
+song.name: was "UNTITLED", now "MINUET 3"
 song.bpm: was 120, now 209
 song.swing: was 50, now 63
 song.swingDiv: was 16, now 8
-and 39 more changes
+and 38 more changes
 ```
 
 See also: [`slide_layer`](lib-genres.md#slide-layer), [`band.sliderHold`](cmd-band.md#band-sliderhold).
@@ -2048,10 +2048,10 @@ slide_reset()
 ```
 
 ```result
-song.name: was "UNTITLED", now "MINUET 1"
+song.name: was "UNTITLED", now "MINUET 3"
 song.key: was 0, now 7
 song.scale: was "MINOR", now "MAJOR"
-song.sections length: was 1, now 15
+song.sections length: was 1, now 13
 and 34 more changes
 ```
 
