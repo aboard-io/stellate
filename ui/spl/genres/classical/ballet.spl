@@ -1,42 +1,76 @@
-# BALLET
+# BALLET: a waltz for the whole company between two dances for one. The oboe sings over a harp for the
+# ballerina, the strings turn in three for everybody, and the bells and tambourine give the feet their beat.
 let genre = {
   name: "BALLET", from: "ORCHESTRAL", group: "BALLET", year: 1877, place: "Moscow",
-  dated: "stellate", tempo: 120,
-  feel: {loose: true},
-  scale: "major", tune_scale: "major",
+  dated: "stellate", tempo: [138, 156], meter: "3/4", key: "A",
   harmony: {
-    voicing: "triads",
-    verse: [[1, 1, 5, 5, 6, 4, 5, 1], [1, {chord: 6, as: "7"}, 2, 5, 1, 4, 5, 1]],
-    chorus: [[1, 1, 5, 5, 6, 4, 5, 1], [1, 1, {chord: 2, as: "7"}, 5, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1]],
-    bridge: [1, 1, 5, 5], held: false, lean: false,
+    verse: [[1, 1, 5, 5, 5, 5, 1, 1], [1, 1, 4, 4, 5, 5, 1, 1]],
+    chorus: [[1, 6, 4, 4, 2, 5, 1, 1], [4, 4, 1, 1, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5]],
+    bridge: [6, 6, 3, 3, 4, 1, 2, 5],
   },
-  form: {plan: "song", even: true},
+  form: {
+    sections: [{role: "intro", name: "Harp", bars: 4, with: ["rhythm", "chords"]}, {role: "bridge", name: "The ballerina", bars: 16, tempo: 72, with: ["voice", "rhythm", "chords", "counter", "bass"]}, {role: "verse", name: "Waltz", bars: 16, with: ["bass", "chords", "lead", "drone"]}, {role: "chorus", name: "Everybody", bars: 16}, {role: "verse", name: "Waltz", bars: 8, with: ["bass", "chords", "lead", "drone", "texture"]}, {role: "chorus", name: "Finale", bars: 16, tempo: [104, 116]}],
+  },
   dials: {
-    trills: 20, runs: 15, tremolo: none, broken: 20, lilt: 10, rubato: 25, pauses: 10,
-    slows: 25, swells: 35, accents: none, echoes: none, contrast: none,
+    trills: 12, runs: 10, lilt: 25, rubato: 15, pauses: 10, swells: 40, accents: none,
+    contrast: 35,
   },
-  drums: {
-    kick: [],
-    tom: [],
-    rim: [0],
-    level: -1, reverb: 21,
-  },
-  bass: {player: "UPRIGHT", level: 2, reverb: 13},
-  chords: {
-    level: -1, pan: -13, chorus: 0, reverb: 27, effect: {type: "chorus", amount: 40, mix: 60},
-    moves: {shape: "tremolo", depth: 16, every: "1/8"}, grows: none,
-  },
-  lead: {
-    sound: "Flute, model", player: "FLUTE", phrases: "pairs", in_thirds: false, level: -2,
-    pan: 8, reverb: 38, moves: {shape: "vibrato", depth: 2},
-    grows: {type: "TAPE", low: 4, high: 12},
-  },
+  bass: {level: 2, reverb: 28},
+  chords: {plays: "chords", pan: -10, reverb: 36},
+  lead: {level: 11, pan: -10, reverb: 36, moves: {shape: "vibrato", depth: 2}},
+  bassline: {style: "waltz"},
   comping: {style: "waltz"},
   melody: {
-    style: "romantic", by: {song: 3, sequence: 2, arpeggio: 1}, notes: [4, 10], held: 84,
-    leaps: 38, phrases: {abac: 3, aaba: 1},
+    style: "waltz", by: {song: 3, sequence: 2}, notes: [2, 5], held: 84, leaps: 36,
+    chromatic: 6, phrases: {abac: 3, aaba: 1},
   },
-  counter: {sound: "Cello, model", plays: "counter", level: -2},
-  voice: {sound: "Flute, model", plays: "answers", level: -10},
+  percussion: {
+    sound: "Orchestral kit, sampled", steps: {tom: [0], bell: [0], rim: [4, 8]}, bars: 1,
+    player: "DRUMS", level: 6,
+  },
+  drone: {
+    sound: "French horn, model", plays: "held", player: "HORNS", octave: 1, level: -16,
+  },
+  rhythm: {sound: "Harp, model", plays: "arpeggio", player: "HARP", level: -6},
+  texture: {
+    sound: "Glockenspiel, model", plays: "skeleton", player: "GLOCKENSPIEL", octave: 1,
+    level: -6,
+  },
+  counter: {
+    sound: "Cello, model", plays: "counter", player: "CELLOS", octave: -1, level: 4,
+  },
+  voice: {sound: "Oboe, model", plays: "own", player: "OBOE", level: 6},
   style: {glue: 3},
+}
+
+let reading = {
+  defines: [
+    "Music to dance to, number after number",
+    "A waltz for the whole company",
+    "A harp and an oboe for the ballerina",
+    "Four- and eight-bar phrases a dancer can count",
+    "Bells, triangle and tambourine light the rhythm",
+  ],
+  tempo: [130, 170],
+  meter: ["3/4"],
+  scale: ["major", "minor"],
+  chords: "many",
+  has: ["oboe", "harp", "violins", "glockenspiel", "french horn", "cello"],
+  lacks: ["drum kit", "singer"],
+  rhythm: "Three to a bar, felt in one: a bass note, then two light chords. The solo dance is slower and waits for the dancer.",
+  melody: "A sweeping tune in long notes and a few leaps for the waltz; a sad, narrow one for the oboe.",
+  harmony: "Clear chords that change every bar or two, warmed by a side step to the sixth and the second.",
+  instruments: "Full orchestra. Solo woodwind and harp for single dancers, strings for the corps, brass and percussion for the finale.",
+  form: "Harp flourish, a slow solo, a waltz in two strains, and a quicker finale. A whole ballet is a chain of such dances in acts.",
+  production: "An orchestra pit in a theatre: warm, not too distant, with a steady beat for the stage.",
+  who: "Pyotr Tchaikovsky, Léo Delibes and Adolphe Adam; Marius Petipa and Lev Ivanov made the dances",
+  where: "Paris, Moscow and Saint Petersburg",
+  when: "This kind, about 1840 to 1900",
+  from: ["court ballet", "waltz", "opera ballet"],
+  led_to: ["Stravinsky and the Ballets Russes", "musical theatre dance"],
+  hear: ["Swan Lake, Pyotr Tchaikovsky", "Coppélia, Léo Delibes", "Giselle, Adolphe Adam"],
+  articles: ["Ballet", "Swan Lake", "Ballet (music)"],
+  sure: "well",
+  own: ["Tempos and the order of these dances"],
+  cannot: ["The solo should be in two or four beats: a song has one metre"],
 }

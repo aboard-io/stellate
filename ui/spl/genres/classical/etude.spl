@@ -1,20 +1,61 @@
-# ETUDE
+# ETUDE: one difficulty, and music made of it. The right hand runs in sixteenths from the first bar to the last;
+# the left hand has the weight and, for a while, the tune.
 let genre = {
-  name: "ETUDE", from: "PIANO SONATA", year: 1833, place: "Paris", tempo: 105, scale: "major",
-  tune_scale: "major",
+  name: "ETUDE", from: "PIANO SONATA", year: 1833, place: "Paris", tempo: [96, 118], key: "C",
+  scale: "major", tune_scale: "major",
   harmony: {
-    verse: [[1, 1, 6, 6, 4, 4, 5, 5], [1, {chord: 1, as: "7"}, 4, 4, 2, {chord: 5, as: "7"}, 1, 5]],
-    chorus: [[1, 1, 6, 6, 4, 4, 5, 5], [6, 6, 3, 3, 2, 2, 5, 5]],
+    verse: [[1, 1, 4, 4, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5], [1, 6, 4, 2, 5, {chord: 5, as: "7"}, 1, 1]],
+    chorus: [[6, 6, {chord: 3, as: "major"}, {chord: 3, as: "major"}, 6, {chord: 2, as: "7"}, 5, 5]],
+    bridge: [4, {chord: 4, as: "minor"}, 1, {chord: 6, as: "7"}, 2, {chord: 7, as: "dim"}, 5, 5],
+    lean: none,
+  },
+  form: {
+    sections: [{role: "verse", name: "The figure", bars: 16}, {role: "chorus", name: "Into the minor", bars: 8}, {role: "bridge", name: "The climb", bars: 8, tempo: [102, 108]}, {role: "verse", name: "The figure", bars: 16}, {role: "verse", name: "Coda", bars: 4, tempo: [96, 80]}],
   },
   dials: {
-    trills: none, turns: none, runs: 40, hands: 20, broken: none, rubato: 20, hurries: 10,
-    swells: 30, contrast: 25,
+    turns: none, runs: 35, hands: 25, broken: none, rubato: 12, pauses: none, hurries: 8,
+    swells: 45, accents: none, contrast: 35,
   },
   drums: {reverb: 11},
-  bass: {reverb: 20},
-  chords: {pan: -2, reverb: 29, grows: {type: "HALL 16", low: 4, high: 12}},
-  lead: {pan: 17, reverb: 38},
+  bass: {level: 3, pan: -10},
+  chords: {level: -6, pan: -8},
+  lead: {phrases: "vary", level: 0, pan: 8},
   bassline: {style: "romantic"},
-  comping: {style: "arpeggiator"},
-  melody: {style: "etude"},
+  comping: {style: "sparse"},
+  melody: {style: "etude", notes: [13, 16], rests: 2},
+}
+
+let reading = {
+  defines: [
+    "One technical problem, kept up from start to finish",
+    "The right hand runs without a rest",
+    "The left hand carries the weight",
+    "It is a piece for the concert and not only an exercise",
+    "One pianist alone",
+  ],
+  tempo: [88, 176],
+  meter: ["4/4"],
+  scale: ["major"],
+  chords: "many",
+  has: ["grand piano", "bass"],
+  lacks: ["drum kit", "singer", "string section"],
+  rhythm: "Sixteenths from the first bar to the last. The pulse gives a little at the top of a climb.",
+  melody: "There is no separate tune at first: it is the top edge of the running figure.",
+  harmony: "Slow and rich: a chord lasts a bar or two, and the figure makes it audible note by note.",
+  instruments: "Piano. There are studies for every instrument.",
+  form: "Three parts: the figure, a darker middle with a climb, the figure again and a short coda.",
+  production: "A concert grand, near enough to hear the fingers.",
+  who: "Frédéric Chopin and Franz Liszt; Cramer, Clementi, Czerny and Maria Szymanowska before them, Debussy and Ligeti after",
+  where: "Paris, Vienna, London and Warsaw",
+  when: "Exercises since the 18th century; concert studies from about 1830",
+  from: ["teaching exercise", "toccata"],
+  led_to: ["concert study of Liszt, Scriabin and Debussy"],
+  hear: [
+    "Études, op. 10, Frédéric Chopin",
+    "Transcendental Études, Franz Liszt",
+    "Études, György Ligeti",
+  ],
+  articles: ["Étude", "Études (Chopin)"],
+  sure: "well",
+  own: ["Rhythm, melody and harmony as described; Ligeti"],
 }

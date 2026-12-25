@@ -1,22 +1,91 @@
-# VARIATIONS
+# VARIATIONS: a plain old tune for wind band, then the same tune seven times over in other clothes. The bass and
+# the chords never change, so the ear can always find it.
 let genre = {
-  name: "VARIATIONS", from: "CLASSICAL", year: 1873, tempo: 100,
+  name: "VARIATIONS", from: "CLASSICAL", year: 1873, tempo: [76, 96],
+  feel: {swing: none, on: none, loose: false},
   harmony: {
-    verse: [[1, 5, 1, 5, 6, 2, 5, 1], [1, 1, 5, 5, 2, 5, 5, 1]],
-    chorus: [[1, 5, 1, 5, 6, 2, 5, 1], [1, 5, 1, 4, 6, 2, 5, 1]],
+    verse: [1, 4, 1, 5, 1, 4, 5, 1], chorus: [1, 4, 1, 5, 1, 4, 5, 1],
+    bridge: [6, 2, 6, {chord: 3, as: "major"}, 6, 2, {chord: 3, as: "major"}, 6], lean: none,
   },
-  form: {plan: "arc"},
+  form: {
+    energy: [30, 45, 55, 40, 60, 95],
+    sections: [{role: "verse", name: "Theme", bars: 8, with: ["bass", "chords", "lead"]}, {role: "verse", name: "1 Running", bars: 8, with: ["bass", "chords", "rhythm"], tempo: 112}, {role: "verse", name: "2 In echo", bars: 8, with: ["bass", "lead", "voice", "texture"]}, {role: "bridge", name: "3 In the minor", bars: 8, with: ["bass", "texture", "lead", "counter"], tempo: 78}, {role: "verse", name: "4 Quick", bars: 8, with: ["bass", "rhythm", "voice", "percussion", "chords"], tempo: 138}, {role: "chorus", name: "Finale", bars: 16, tempo: [100, 88]}],
+  },
   dials: {
-    turns: 20, runs: 20, varies: 55, hands: 15, broken: none, rubato: 10, slows: none,
-    echoes: 15, contrast: none, touch: none,
+    trills: none, turns: 10, runs: 10, varies: 20, broken: none, swells: 25, echoes: 15,
+    contrast: 45, touch: none,
   },
-  drums: {reverb: 12},
-  bass: {player: "UPRIGHT", reverb: 20},
-  chords: {level: -1, pan: -10, reverb: 29, grows: none},
+  drums: {
+    kick: [],
+    snare: [],
+    clap: [],
+    hat: [],
+    open_hat: [],
+    tom: [],
+    rim: [],
+    bell: [],
+    rolls: false, steady: false, cycle: false, with_bass: false, kit: "Hand drum kit, sampled",
+    level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 12,
+  },
+  bass: {sound: "Bassoon, model", player: "BASSOONS", pan: 6, reverb: 30},
+  chords: {
+    sound: "French horn, model", player: "HORNS", level: -8, pan: -8, reverb: 34,
+  },
   lead: {
-    sound: "Flute, model", player: "FLUTE", phrases: "long", level: -3, pan: 16, echo: 10,
-    moves: {shape: "vibrato", depth: 2}, grows: {type: "TANK", low: 6, high: 16},
+    sound: "Oboe, model", player: "OBOES",
+    line: [[0, 3, 6], [6, 4, 2], [8, 3, 4], [12, 1, 4], [16, 1, 6], [22, 2, 2], [24, 3, 4], [28, 1, 4], [32, 5, 4], [36, 3, 4], [40, 2, 4], [44, 1, 4], [48, 3, 4], [52, 2, 4], [56, 1, 8]],
+    in_thirds: true, octave: none, level: 3, pan: 0, reverb: 32,
   },
-  comping: {style: "arpeggiator"},
-  melody: {leaps: 32, phrases: {aaba: 3, abac: 2}, chorus: {busier: 3, new: 1}},
+  comping: {style: "inner voices"},
+  percussion: {
+    sound: "Orchestral kit, sampled", steps: {bell: [0, 4, 8, 12], tom: [0, 8]}, bars: 1,
+    player: "TRIANGLE", level: 0,
+  },
+  rhythm: {
+    sound: "String quartet, model", plays: "running", player: "VIOLINS", level: 8,
+  },
+  texture: {
+    sound: "String section, sampled", plays: "held", player: "STRINGS", level: 0,
+  },
+  counter: {sound: "Viola, model", plays: "counter", player: "VIOLAS", level: 0},
+  voice: {
+    sound: "Clarinet, model", plays: "varied", player: "CLARINETS", level: 2,
+  },
+  style: {sound: "orchestral"},
+}
+
+let reading = {
+  defines: [
+    "One plain tune, then the same tune changed again and again",
+    "The bass and the chords stay",
+    "Each variation has its own pace, players and figure",
+    "One of them is in the minor",
+    "The theme returns whole and loud at the end",
+  ],
+  tempo: [70, 104],
+  meter: ["4/4"],
+  scale: ["major"],
+  chords: "many",
+  has: ["oboe", "bassoon", "french horn", "clarinet", "viola", "triangle|orch ride"],
+  lacks: ["drum kit", "singer", "piano"],
+  rhythm: "The theme walks. After it the beat stays and the notes inside it change: running eighths, echoes, a slow variation, a fast one.",
+  melody: "Eight bars, a question and an answer, plain enough to be recognised when it is hidden in a run or left out altogether.",
+  harmony: "The same row of chords under each variation, which is how the ear knows where it is. The minor one is the exception.",
+  instruments: "Oboes, bassoons and horns for the theme, as in an outdoor wind band; strings and clarinets join for the variations.",
+  form: "Theme, running, echo, minor, quick, finale. Sets of thirty or more exist.",
+  production: "A concert hall, each variation with its own few players.",
+  who: "Johannes Brahms; before him Handel, Bach, Mozart and Beethoven",
+  where: "Vienna here; the form is found all over Europe",
+  when: "As a form since the 16th century; this kind in 1873",
+  from: ["divisions on a ground", "chaconne and passacaglia"],
+  led_to: ["symphonic variations"],
+  hear: [
+    "Variations on a Theme by Haydn, Johannes Brahms",
+    "Twelve Variations on Ah vous dirai-je, Maman, W. A. Mozart",
+    "Diabelli Variations, Ludwig van Beethoven",
+  ],
+  articles: ["Variation (music)", "Variations on a Theme by Haydn"],
+  sure: "well",
+  own: ["The names of the variations are ours"],
+  cannot: ["The metre cannot change from one variation to the next"],
 }

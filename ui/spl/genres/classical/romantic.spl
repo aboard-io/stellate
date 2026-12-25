@@ -1,24 +1,86 @@
-# ROMANTIC
+# ROMANTIC: the big orchestra of the 1870s. The cellos have the long tune, a horn answers from behind, the
+# harmony slides by half steps, and the whole thing breathes: it holds back, swells, and dies away.
 let genre = {
-  name: "ROMANTIC", from: "SYMPHONY", year: 1876, tempo: 76, scale: "harmonic minor",
-  tune_scale: "minor",
+  name: "ROMANTIC", from: "SYMPHONY", year: 1876, tempo: [66, 82], key: "C",
+  scale: "harmonic minor", tune_scale: "minor",
   harmony: {
-    voicing: "sevenths", verse: [[1, 6, 4, 5, 3, 6, 2, 5], [1, 4, 7, 1, 6, 2, 5, 5]],
-    chorus: [[1, 6, 4, 5, 3, 6, 2, 5], [1, {chord: 1, as: "7"}, 4, 2, 1, 6, {chord: 5, as: "7"}, 1]],
+    voicing: "sevenths",
+    verse: [[1, 6, 4, 5, 3, 6, 2, 5], [1, 1, 4, 4, 2, {chord: 5, as: "7"}, 1, 5]],
+    chorus: [[6, 3, 4, 1, 2, {chord: 5, as: "7"}, 1, {chord: 1, as: "7"}], [{chord: 1, as: "major"}, 6, 4, 4, {chord: 2, as: "m7b5"}, {chord: 5, as: "7"}, 1, 1]],
+    bridge: [4, 7, 3, 6, 2, 2, 5, 5], held: true, lean: true,
+  },
+  form: {
+    even: none,
+    sections: [{role: "intro", name: "Out of silence", bars: 4}, {role: "verse", name: "The long tune", bars: 8, with: ["bass", "chords", "lead", "drone"]}, {role: "chorus", name: "It opens", bars: 8}, {role: "bridge", name: "Unrest", bars: 8, tempo: [104, 116], with: ["bass", "chords", "lead", "counter", "voice", "percussion"]}, {role: "verse", name: "The long tune", bars: 8, with: ["bass", "chords", "lead", "drone", "counter"]}, {role: "chorus", name: "Full orchestra", bars: 8, tempo: 94}, {role: "outro", name: "Dying away", bars: 4, tempo: [92, 76]}],
   },
   dials: {
-    trills: none, slides: 15, tremolo: none, imitation: none, broken: 25, rubato: 45, slows: 30,
-    swells: 50, accents: none, touch: 68,
+    trills: none, slides: 15, imitation: none, rich: 30, rubato: 45, slows: 30, swells: 60,
+    accents: none, contrast: 50, touch: 68,
   },
   drums: {kit: "Hand drum kit, sampled", reverb: 13},
-  bass: {reverb: 22},
-  chords: {pan: -14, reverb: 32},
-  lead: {sound: "Cello, model", player: "CELLO", pan: 22, reverb: 41},
+  bass: {level: -4, reverb: 34},
+  chords: {plays: "chords", level: -2, pan: -10, reverb: 44},
+  lead: {
+    sound: "Cello, model", player: "CELLOS", phrases: "long", level: 13, pan: 14, reverb: 40,
+    moves: {shape: "vibrato", depth: 2},
+  },
   bassline: {style: "romantic"},
   comping: {style: "romantic chords"},
-  melody: {style: "romantic"},
-  drone: {sound: "French horn, model", plays: "held", level: -26},
-  counter: {sound: "Cello, model", plays: "counter", level: -12},
-  voice: {sound: "Clarinet, model", plays: "answers", level: -12},
-  style: {sound: "classical"},
+  melody: {
+    style: "romantic", by: {song: 3, sequence: 3}, notes: [2, 6], held: 88, leaps: 38,
+    chromatic: 14,
+  },
+  percussion: {
+    sound: "Orchestral kit, sampled",
+    steps: {tom: [{at: 0, hard: true}, 32, 48, 50, 52, 54, 56, 58, 60, 62]}, bars: 4,
+    player: "TIMPANI", level: 10,
+  },
+  drone: {
+    sound: "Contrabassoon, model", plays: "held", player: "BASSOONS", level: -14,
+  },
+  texture: {
+    sound: "Brass section, model", plays: "held", player: "BRASS", level: -10,
+  },
+  counter: {
+    sound: "French horn, model", plays: "counter", player: "HORN", level: -11,
+  },
+  voice: {
+    sound: "Clarinet, model", plays: "answers", player: "CLARINET", level: 3,
+  },
+  style: {glue: 3},
+}
+
+let reading = {
+  defines: [
+    "One long singing tune, low in the cellos",
+    "Harmony coloured by half steps and late to resolve",
+    "A beat that stretches and hurries",
+    "Swells from a whisper to the full orchestra",
+    "A large orchestra, with brass and low winds",
+  ],
+  tempo: [60, 90],
+  meter: ["4/4", "3/4"],
+  scale: ["harmonic minor", "minor", "major"],
+  chords: "many",
+  has: ["cello", "french horn", "clarinet", "brass section", "string section", "timpani"],
+  lacks: ["drum kit", "harpsichord"],
+  rhythm: "Slow and flexible. The players push towards the top of a phrase and give the time back after it.",
+  melody: "Long lines with leaps upward and sighs downward, held over the bar line. Notes from outside the key lean on their neighbours.",
+  harmony: "Sevenths nearly everywhere. A tension is followed by another one before it goes home, and minor turns to major for a moment and back.",
+  instruments: "A string section of fifty or more, four horns, trombones and tuba, woodwind with solos, kettledrums.",
+  form: "Freer than before: a quiet beginning, the tune, an opening out, unrest, the tune with everyone, and a dying close.",
+  production: "A large hall with a long echo. The loudest place is many times the softest.",
+  who: "Johannes Brahms, Pyotr Tchaikovsky, Antonín Dvořák, Anton Bruckner",
+  where: "The German-speaking lands first, then all Europe",
+  when: "About 1820 to 1910; this one is near 1876",
+  from: ["classical symphony", "art song"],
+  led_to: ["late romantic and early modern orchestral music", "film music"],
+  hear: [
+    "Symphony no. 1 in C minor, Johannes Brahms",
+    "Symphony no. 6, Pathétique, Pyotr Tchaikovsky",
+    "Symphony no. 7, Anton Bruckner",
+  ],
+  articles: ["Romantic music", "Johannes Brahms"],
+  sure: "well",
+  own: ["The description of the melody and the size of the orchestra"],
 }
