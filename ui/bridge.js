@@ -88,6 +88,8 @@
 //                                                  export worker's), never the one being listened to
 //   tableAct(act, x?) -> bool or 'FULL'              the Tape Table: RECORD, DUB, ERASE, RESTART, CLEAR, LATER, CLEAN,
 //                                                  ROCK or LETGO; 'FULL': no memory for the tape
+//   postAct(t, slot, act, a?, b?) -> bool            a hand in the POST OFFICE in that slot: BELL, PUT hole, MOVE hole hole,
+//                                                  SNAIL hole, DO mistake; a hole is row * 8 + col
 //   tablePut(media, before, steps) -> bool           a take put on the table from frame `before` (what came before it is
 //                                                  spliced to its end), `steps` long in the song (0: free)
 //   tableSnapshot(1?) -> tape, 'MORE' or 'FULL'      the worn tape written, for song.tapeTable.tape; 1: a little at a
@@ -174,6 +176,8 @@
 //       LFO's, a closed-form shape's in LFO SHAPES; null for a generator: docs/CUBE.md, the LFO cube),
 //     filtPos: [n] (where the newest voice's filter is: [cut, res, env] in the patch's units, CUT and RES with their routes
 //       and lanes; null with no voice or no filter),
+//     post: [n] (the first POST OFFICE on each track, or null: {now, hole, letters, snail, ate, frith, len, shut, weighed, rung,
+//       lost, bar}, times in sixteenths: docs/POST-OFFICE.md),
 //     eq: [n] (each strip EQ as heard, a lane applied: [low, mid, midF, high] 0..127; null when flat or off),
 //     playPos: [n] (where the sounding voices read, for a cursor over a waveform or a cube: up to four voices, the most
 //       recent first, each SAMPLE or TABLE operator: {op, voice, kind: 'SAMPLE', sample (its name), pos 0..1 through the
@@ -648,6 +652,7 @@ function onStatus(raw) {
     // A queued status from the previous song must never erase incoming takes.
     if (M.onLoops && !commitTimer && sentRevision === receivedRevision) M.onLoops();
   }
+  M.postNow = st.post || null; // (docs/POST-OFFICE.md)
   if (st.tapeTable) { M.tapeTable = st.tapeTable; M.tapeTable.when = performance.now(); if (M.onTapeTable && !commitTimer && sentRevision === receivedRevision) M.onTapeTable(); }
   if (st.audioRec) { Object.assign(M.audioRec, st.audioRec); if (st.audioRec.media !== mediaVersion) { mediaVersion = st.audioRec.media; refreshTakes(); } }
   if (samplesVersion >= 0 && st.samplesVersion !== samplesVersion) refreshSamples();

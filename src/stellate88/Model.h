@@ -140,6 +140,8 @@ enum InsertType { INS_OFF, INS_GATE, INS_CHOPPER, INS_FILTER, INS_DRIVE, INS_CRU
                   INS_GRANULAR,
                   // AMP (71.2, AmpFx.cpp): a guitar amplifier and its cabinet; six settings
                   INS_AMP,
+                  // POST OFFICE (docs/POST-OFFICE.md, PostOffice.cpp): every note a letter, delivered late; seven settings
+                  INS_POST,
                   // EXT HW: external hardware insert routed through IoMatrix send/return pair with ping latency
                   INS_EXT_HW,
                   INS_COUNT };
@@ -464,11 +466,15 @@ struct InsertSlot { int type = INS_OFF; float p[16] = { 50, 50, 50, 50, 50, 50, 
                     // Optional hosted external plugin descriptor (CLAP/AU/VST3 + Auto-Freeze stem fallback)
                     std::shared_ptr<PluginSlotSpec> ext; };
 // a setting an insert slot does not give (P1 the first): the middle, but a GRANULAR's last three (SPREAD, FEEDBACK, FREEZE)
-inline float insertUnset(int type, int q) { return type == INS_GRANULAR ? (q == 4 ? 30.f : q >= 5 ? 0.f : 50.f) : type == INS_AMP && q == 5 ? 1.f : 50.f; }
+inline float insertUnset(int type, int q) {
+    constexpr float POST[7] = { 1, 70, 50, 40, 40, 50, 0 }; // (a POST OFFICE's all)
+    if (type == INS_POST) return q >= 0 && q < 7 ? POST[q] : 50.f;
+    return type == INS_GRANULAR ? (q == 4 ? 30.f : q >= 5 ? 0.f : 50.f) : type == INS_AMP && q == 5 ? 1.f : 50.f;
+}
 // the last of its modes (MULTIMODE: a filter type, LOW 12 first; CONVOLVER: an impulse; FIR ECHO: a preset, or OWN; BBD: CHORUS I .. FLANGE)
 int insertModes(int type);
 // how many of its settings an insert reads and routes move
-inline int insertKnobs(int type) { return type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : type == INS_AMP ? 6 : 4; }
+inline int insertKnobs(int type) { return type == INS_USER ? 16 : type == INS_GRANULAR || type == INS_POST ? 7 : type == INS_AMP ? 6 : 4; }
 constexpr int maxInserts = 3; // a track's inserts, in series before its level and sends
 // ---- the MXA-88 desk (section 35): a DRUMS track's pad strip. Each pad of a kit has its own strip, kept in the kit
 // (kit[k].strip, so a kit preset carries it): one insert, the strip EQ, a level (100 is unity, 0..127), a pan (a

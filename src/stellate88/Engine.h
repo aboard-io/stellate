@@ -19,6 +19,7 @@
 #include "Fx.h"
 #include "Insert.h"
 #include "Drone.h"
+#include "PostOffice.h"
 #include "LossInserts.h"
 #include "Master.h"
 #include "Spatial.h"
@@ -104,6 +105,7 @@ struct Command {
         AudioRecStop, // the recording ends here (the transport plays on)
         KeyIn,        // a key of the screen's keyboard (section 59): b the key, c its velocity (0: up), d the release velocity; a the track it plays without a zone
         Table,        // THE TAPE TABLE: a its TapeAct; reel, seq: the tape handed over, and its number (tableSeen)
+        Post,         // a POST OFFICE: a the track, b its slot, c a post::Act, d and x its two places
         Loop,         // THE LOOPER (section 60): a the loop, b a LoopAct, or LOOP_* below: c, x its value; pcm, cap its buffers
         Mpe,          // a, b: the lower and upper zones' member channels; c, d: their bend range and the masters', semitones (Mpe.h)
         SetMix,       // Zero-alloc real-time mixer/scalar edit: a = MixField, b/c/d = indices, x = value
@@ -248,6 +250,7 @@ struct Status {
     float lfoNow[numTracks][4][2] = {}; // each LFO on the newest voice: where it is in its cycle (0..1), its value (-1..1); lfoRun: a voice is playing
     bool lfoRun[numTracks] = {};
     drone::Report drone[numTracks]; // (the Drone Lab on a track, while it sounds: Drone.h)
+    post::Report post[numTracks];   // (the first POST OFFICE on a track, while it is open: PostOffice.h)
     // (docs/CUBE.md part two) each of a track's paths on its newest voice: x, y, z (0..127), the place it left, the place
     // it heads for, how far along (0..1); pathOn: the sound has that path and a voice has played it
     float pathPos[numTracks][numPaths][6] = {};
@@ -907,6 +910,7 @@ private:
     static constexpr int maxLive = 2048;
     LiveEv liveQ[maxLive];
     int numLive = 0;
+    uint64_t postedAt[numTracks] = {}; // (when a POST OFFICE last left a note with each track, or will)
     uint64_t sampleClock = 0;
     uint64_t cardOrigin = 0; // the sample PLAY was pressed on: the voice cards' slow drift runs from it (a song replays the same)
     int blockPos = 0;      // the sample in the block being handled (MIDI, events)

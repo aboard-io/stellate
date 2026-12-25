@@ -600,6 +600,7 @@ std::unique_ptr<Fx> make(int t) {
     case INS_DIODE: return std::unique_ptr<Fx>(new DiodeClip());
     case INS_GRANULAR: return makeGranular();
     case INS_AMP: return makeAmp();
+    case INS_POST: return makePost();
     default: return nullptr;
     }
 }

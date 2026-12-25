@@ -297,6 +297,7 @@ void Engine::runCommand(const Command& c) {
     case Command::SetMix:
         if (cur != nullptr) applyMixField(cur->song, c.a, c.b, c.c, c.d, c.x);
         break;
+    case Command::Post: if (c.a >= 0 && c.a < numTracks && c.b >= 0 && c.b < maxInserts) inserts[c.a][c.b].postAct(c.c, c.d, int(c.x)); break;
     case Command::Table: table.act(c.a, c.reel, c.x); if (c.u) tableSeen.store(c.u, std::memory_order_release); break;
     case Command::Loop: // ---- THE LOOPER (section 60)
         switch (c.b) {
@@ -1061,6 +1062,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (poison == -2 - t) { aL[t][0] = std::numeric_limits<float>::quiet_NaN(); poison = -1; } // (tests: testPoison)
         if (tr.phase) for (int i = 0; i < n; ++i) { aL[t][i] = -aL[t][i]; aR[t][i] = -aR[t][i]; } // (the polarity, at the input)
         FxCtx tctx = songCtx; // (the track's: its newest note, its tuning)
+        PostedNotes nextDoor; // (what a POST OFFICE here leaves with another track)
+        tctx.next = &nextDoor;
+        tctx.byPost = postedAt[t] > 0 && sampleClock + uint64_t(n) > postedAt[t] && sampleClock < postedAt[t] + uint64_t(0.12 * sr);
         tctx.tune = tr.retuned ? tr.tune.data() : tr.mode == 3 ? nullptr : songCtx.tune;
         if (tr.nInserts > 0) {
             uint64_t best = 0;
@@ -1116,6 +1120,17 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         {
             float gr = 0;
             st.drone[t].on = false;
+            // (pressed as a key would be, on its sample. Not recorded, and never on the track it came from)
+            for (int k = 0; k < nextDoor.n; ++k) {
+                const PostedNote& q = nextDoor.at[k];
+                if (q.to < 0 || q.to >= S.nTracks || q.to == t) continue;
+                const uint64_t on = sampleClock + uint64_t(std::max(double(n), q.in));
+                pushLive(on, ev::ON, q.to, q.note, q.vel, 0);
+                pushLive(on + uint64_t(std::max(1.0, q.len)), ev::OFF, q.to, q.note, 64, 0);
+                postedAt[q.to] = on;
+            }
+            st.post[t].on = false;
+            for (int k = tr.nInserts; k-- > 0;) if (tr.inserts[size_t(k)].on) if (const post::Report* q = inserts[t][k].postReport()) if (q->on) st.post[t] = *q;
             for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].drone) if (const drone::Unit* d = inserts[t][k].droneUnit()) d->report(st.drone[t]);
             for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].on) gr = std::max(gr, inserts[t][k].reduction());
             st.mix.dynGr[t] = gr;

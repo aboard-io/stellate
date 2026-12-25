@@ -1491,6 +1491,33 @@ song.tracks[2].inserts length: was 0, now 1
 
 See also: [`DIODE CLIP`](ref-inserts.md#diode-clip), [`FUZZ`](ref-inserts.md#fuzz), [`CONVOLVER`](ref-inserts.md#convolver).
 
+## POST OFFICE
+
+Posts every note and delivers it later, in time with the song. A quiet note comes back sooner than a loud one, a low one from the left and a high one from the right. Some come back more than once. [The post office](#lab:post-office) is the same effect with the people in it.
+
+Table: Controls of POST OFFICE
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **ROUND** | 1/2 BAR, 1 BAR, 2 BARS, 4 BARS | 1 BAR | Sets how long a trip along the eight pigeonholes takes, from half a bar to 4 bars. |
+| **SORTING** | 0 to 100 | 70 | Sets how much the loudness of a note decides its wait. At 0 every note waits half a round. |
+| **AGAIN** | 0 to 100 | 50 | Sets how much of a note is left each time it is delivered, and so how often it comes back. |
+| **STAMP** | 0 to 100 | 40 | Adds a thud and some grit to a note from the second time it comes back. |
+| **WEAR** | 0 to 100 | 40 | Takes some of the highs away each time a note is handled. |
+| **MISTAKES** | 0 to 100 | 50 | Sets how readily things go wrong. At 0 nothing does. |
+| **NEXT DOOR** | 33 choices: OFF, TRACK 1, TRACK 2, TRACK 3, TRACK 4 and on to TRACK 32 | OFF | Chooses a track whose instrument plays the notes that are left with the wrong neighbour. **OFF** touches no other track. |
+
+```spl alone
+track.select t=2
+insert.add t=2 type="POST OFFICE"
+```
+
+```result
+song.tracks[2].inserts length: was 0, now 1
+```
+
+See also: [`MAIL ECHO`](ref-inserts.md#mail-echo), [`TAPE ECHO`](ref-inserts.md#tape-echo), [`CLOUD`](ref-inserts.md#cloud).
+
 ## EXT HW
 
 Holds the place of an effect outside the computer. Nothing is sent out to it yet, so the sound passes unchanged.

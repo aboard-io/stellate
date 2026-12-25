@@ -109,6 +109,11 @@ const FX = {
   CLOUD: h => { const w = h.w - 4, d = `M${-w} ${R + 5}Q${-w - 7} -12 ${-w * 0.55} ${-R - 8}Q${-w * 0.25} ${-R - 34} ${w * 0.2} ${-R - 18}Q${w * 0.8} ${-R - 24} ${w * 0.85} ${-R}Q${w + 7} -4 ${w} ${R + 5}Z`; h.straight(); const p = E.path(h.g, d, WHITE, 1.8); h.g.save(); h.g.clip(p); grains(h, -w - 5, -R - 34, 2 * w + 10, 62, 130, 0.05); h.g.restore(); },
   SPACE: h => { split(h, [-22, 22]); E.path(h.g, `M-7 0H7M-7 0l3 -3M-7 0l3 3M7 0l-3 -3M7 0l-3 3`, null, 1.3); }, WIDER: h => { const d = 14 + 8 * swing(h, 0.1); split(h, [-d, d]); E.path(h.g, `M0 -5V5M0 -5l-3 3M0 -5l3 3M0 5l-3 -3M0 5l3 -3`, null, 1.3); },
   // echoes
+  'POST OFFICE': h => {
+    const w = Math.max(16, Math.min(h.w - 5, 34)), d = (2 * w - 4) / 4; h.straight(); h.run(); E.box(h.g, -w, -R - 32, 2 * w, 28);
+    for (let c = 0; c < 4; ++c) for (let r = 0; r < 2; ++r) E.box(h.g, -w + 3 + c * d, -R - 29 + r * 12.5, d - 2, 10, (Math.floor(h.t * 2) + r * 3) % 4 === c ? INK : undefined);
+    E.line(h.g, [[0, -R - 4], [0, -R]], 2);
+  },
   ECHO: h => { const b = Math.min(h.w - 2, 24), P = h.tube([[-b, 0], [b, 0], [b, -30], [-b, -30], [-b, -2]], 5, 12); E.sound(h.g, P, h.val, h.A * 0.4); h.straight(); h.run(-h.w, h.w, (v, u, x) => v * 0.75 + 0.35 * h.val(x - 38)); },
   'PING-PONG': h => { const w = h.w - 5; chamber(h, `M${-w} ${-30}H${w}V${R + 10}H${-w}Z`, -w, -30, 2 * w, 40 + R, () => { const n = Math.max(2, Math.round(w / 11)) * 2, P = [[-w, 0]]; for (let i = 1; i < n; ++i) P.push([-w + 2 * w * i / n, i & 1 ? -24 : R + 4]); P.push([w, 0]); rays(h.g, P); const u = (h.t * 0.9 % 1) * n, i = Math.min(n - 1, Math.floor(u)), f = u - i; E.ball(h.g, mix(P[i][0], P[i + 1][0], f), mix(P[i][1], P[i + 1][1], f), 4.5); }); h.g.fillStyle = INK; h.g.fillRect(-w, -30, 2 * w, 4); h.g.fillRect(-w, R + 6, 2 * w, 4); },
   'PING-PONG II': h => { const b = h.w - 6; for (const [s, o] of [[-1, 0], [1, 40]]) { const P = h.tube(s < 0 ? [[-b, 0], [-b, -26], [2, -26], [2, 0]] : [[-2, 0], [-2, 26], [b, 26], [b, 0]], 5, 11); E.sound(h.g, P, x => h.val(x + o), h.A * 0.4); } h.straight(); h.run(); },

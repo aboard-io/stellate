@@ -562,7 +562,7 @@ M.INS_COST = { OFF: 0, 'TRANCE GATE': 20, CHOPPER: 56, FILTER: 24, DRIVE: 244, C
 M.SEND_INSERTS = ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE', 'ECHO', 'PING-PONG', 'TAPE ECHO', 'ENSEMBLE', 'FLANGER', 'PHASER'];
 for (const t of M.SEND_INSERTS) M.INS_COST[t] = M.FX_COST[t];
 Object.assign(M.INS_COST, { 'PING-PONG II': 120, 'MAIL ECHO': 136, WIDER: 32, 'SPONSOR DUCK': 32, 'LAUGH TRACK': 160, VHS: 132, 'AUTO-TALENT': 100, SHOEBOX: 280 });
-Object.assign(M.INS_COST, { 'HALL 16': 364, TANK: 180, CLOUD: 184, MULTIBAND: 192, LIMITER: 236, 'FREQ SHIFT': 188, 'DIODE CLIP': 748, GRANULAR: 280, AMP: 568, 'EXT HW': 0 }); // (section 71)
+Object.assign(M.INS_COST, { 'HALL 16': 364, TANK: 180, CLOUD: 184, MULTIBAND: 192, LIMITER: 236, 'FREQ SHIFT': 188, 'DIODE CLIP': 748, GRANULAR: 280, AMP: 568, 'POST OFFICE': 96, 'EXT HW': 0 }); // (section 71)
 M.INS_COST.USER = 0; // (its program's: M.insertCost)
 M.INS_COST.MULTIMODE = 24; // (24 a slot of its filter type's: M.insertCost)
 M.INS_COST.CONVOLVER = 172; // (49.6: an impulse of 21 ms or less; longer, more: M.convolverCost)
@@ -731,6 +731,10 @@ M.INS_COST.BBD = 88;
       q_('position', 'POSITION', 30), q_('size', 'SIZE', 55), q_('density', 'DENSITY', 65), q_('pitch', 'PITCH', 50), q_('spread', 'SPREAD', 30), q_('feedback', 'FEEDBACK', 0), q_('freeze', 'FREEZE', 0, { list: ['OFF', 'ON'] })] },
     AMP: { help: 'A GUITAR AMPLIFIER AND ITS SPEAKER: VALVES, A TONE STACK AND A SAGGING SUPPLY', params: [ // (71.2: six settings)
       q_('gain', 'GAIN', 40), q_('bass', 'BASS', 50), q_('middle', 'MIDDLE', 50), q_('treble', 'TREBLE', 50), q_('master', 'MASTER', 50), q_('cabinet', 'CABINET', 1, { list: ['OFF', '1X12', '4X12', '1X15'] })] },
+    'POST OFFICE': { mix: 50, help: 'EVERY NOTE IS POSTED AND DELIVERED LATER. SOME COME BACK STAMPED. MISTAKES ARE MADE', params: [ // (docs/POST-OFFICE.md)
+      q_('round', 'ROUND', 1, { list: ['1/2 BAR', '1 BAR', '2 BARS', '4 BARS'] }), q_('sorting', 'SORTING', 70), q_('again', 'AGAIN', 50),
+      q_('stamp', 'STAMP', 40), q_('wear', 'WEAR', 40), q_('mistakes', 'MISTAKES', 50),
+      q_('nextdoor', 'NEXT DOOR', 0, { list: ['OFF'].concat(Array.from({ length: M.MAX_TRACKS }, (_, t) => 'TRACK ' + (t + 1))) })] },
     'EXT HW': { idle: true, help: 'AN EFFECT OUTSIDE THE COMPUTER. NOTHING IS SENT OUT YET: THE SOUND PASSES AS IT IS', params: [
       q_('send', 'SEND', 50), q_('return', 'RETURN', 50), q_('phase', 'PHASE', 0, { list: ['NORM', 'INV'] }), q_('trim', 'TRIM', 50)] },
   };
@@ -777,6 +781,7 @@ M.FX_CUBE = {
   CLOUD: ['time step', 'feedback lin', 'diffuse lin'], MULTIBAND: ['threshold lin', 'ratio lin', 'split lin'],
   LIMITER: ['input lin', 'ceiling lin', 'release lin'], 'FREQ SHIFT': ['shift lin', 'feedback lin', 'spread lin'],
   'DIODE CLIP': ['drive lin', 'tone lin', 'asym lin'], GRANULAR: ['position lin', 'size time exp 10 600 ms', 'density oct exp 1 200 Hz'], AMP: ['gain lin', 'middle lin', 'treble lin'],
+  'POST OFFICE': ['round step', 'again lin', 'mistakes lin'],
 };
 // Each built-in insert's PICTURE (docs/PICTURES.md), where it can be measured: its kind, then each handle a setting's id and
 // its role. The probe runs the insert's own port to the DSP-88's microcode (S88Micro.PORTED, written from its SPL twin,

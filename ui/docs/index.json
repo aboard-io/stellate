@@ -13213,7 +13213,7 @@
   "group": "Commands",
   "number": "7.95",
   "path": "ref/cmd-insert",
-  "cells": 19,
+  "cells": 26,
   "heads": [
    {
     "id": "insert-add",
@@ -13290,6 +13290,34 @@
    {
     "id": "insert-wander",
     "text": "insert.wander"
+   },
+   {
+    "id": "post-bell",
+    "text": "post.bell"
+   },
+   {
+    "id": "post-do",
+    "text": "post.do"
+   },
+   {
+    "id": "post-move",
+    "text": "post.move"
+   },
+   {
+    "id": "post-nextdoor",
+    "text": "post.nextDoor"
+   },
+   {
+    "id": "post-put",
+    "text": "post.put"
+   },
+   {
+    "id": "post-snail",
+    "text": "post.snail"
+   },
+   {
+    "id": "post-use",
+    "text": "post.use"
    },
    {
     "id": "related-topics",
@@ -20444,7 +20472,7 @@
   "group": "Reference Tables",
   "number": "9.15",
   "path": "ref/ref-inserts",
-  "cells": 61,
+  "cells": 62,
   "heads": [
    {
     "id": "trance-gate",
@@ -20685,6 +20713,10 @@
    {
     "id": "amp",
     "text": "AMP"
+   },
+   {
+    "id": "post-office",
+    "text": "POST OFFICE"
    },
    {
     "id": "ext-hw",

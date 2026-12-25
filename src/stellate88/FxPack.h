@@ -31,6 +31,7 @@ namespace s88 {
 
 // What a program may know of the song as it plays: its clock, its key and scale, the chord track now, the track's newest
 // note, the key (the modulator a VOCODER hears), the dice
+struct PostedNotes; // (PostOffice.h)
 struct FxCtx {
     double pos16 = 0, inc16 = 0, bpm = 120; // the block's first sample (sixteenths) and its step a sample
     bool running = false;
@@ -44,6 +45,8 @@ struct FxCtx {
     const float* tune = nullptr;            // the tuning (2b.4): each key's pitch as a fractional note, or nullptr (equal)
     const float* side = nullptr;            // the key, mono (a VOCODER's modulator), or nullptr: the track itself
     uint32_t seed = 0;
+    bool byPost = false;                    // the note now sounding was left here by a POST OFFICE (PostOffice.h)
+    PostedNotes* next = nullptr;            // where one may leave a note for another track, or nullptr
 };
 
 namespace pack {

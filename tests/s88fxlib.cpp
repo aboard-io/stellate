@@ -106,7 +106,7 @@ int main(int argc, char** argv) {
         Stereo nz = silence(2);
         for (size_t i = 0; i < nz.L.size(); ++i) { nz.L[i] = 0.3f * noise(); nz.R[i] = 0.3f * noise(); }
         std::printf("cost, ns a stereo sample, and the price, cycles a sample (HALL, ROOM, FUZZ, COMPRESSOR, DOUBLER to compare):\n");
-        for (int t : { INS_HALL, INS_ROOM, INS_FUZZ, INS_COMPRESSOR, INS_DOUBLER, INS_HALL16, INS_TANK, INS_CLOUD, INS_MULTIBAND, INS_LIMITER, INS_FREQSHIFT, INS_DIODE, INS_GRANULAR, INS_AMP }) {
+        for (int t : { INS_HALL, INS_ROOM, INS_FUZZ, INS_COMPRESSOR, INS_DOUBLER, INS_HALL16, INS_TANK, INS_CLOUD, INS_MULTIBAND, INS_LIMITER, INS_FREQSHIFT, INS_DIODE, INS_GRANULAR, INS_AMP, INS_POST }) {
             Run r;
             r.ip.provision(t);
             const InsertSlot s = slot(t, { 60, 50, 50, 70 }, 100);

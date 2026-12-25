@@ -103,6 +103,9 @@ public:
     // insert passes the track dry. Once made it stays.
     void provisionLib(int insType);
     bool hasLib(int insType) const { return fxl::isLib(insType) && (libs[insType - INS_HALL16] || libNew[insType - INS_HALL16].load(std::memory_order_acquire)); }
+    // (a POST OFFICE: the audio thread's; its page's picture, or nullptr when it is not playing)
+    void postAct(int what, int a, int b) { if (type == INS_POST && libs[INS_POST - INS_HALL16]) libs[INS_POST - INS_HALL16]->act(what, a, b); }
+    const post::Report* postReport() const { return type == INS_POST && libs[INS_POST - INS_HALL16] ? libs[INS_POST - INS_HALL16]->report() : nullptr; }
     const mc::Machine* machine() const { return mcm.get(); }
     const drone::Unit* droneUnit() const { return droneU.load(std::memory_order_acquire); }
     bool hosting() const { return hosted.load(std::memory_order_acquire); }
