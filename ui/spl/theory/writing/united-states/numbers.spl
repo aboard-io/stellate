@@ -1,0 +1,23 @@
+# @title Nashville numbers
+# @about A song as a list of chord numbers, one to a bar
+
+let example = {
+  name: "Nashville numbers",
+  kind: "notation",
+  place: "Nashville, Tennessee",
+  region: "North America",
+  who: "Session players, since the late 1950s",
+  bpm: 112,
+  parts: [
+    {name: "PIANO", sound: "Grand piano, model", text: "[c4,e4,g4]@16 [a3,c4,e4]@16 [a3,c4,f4]@16 [b3,d4,g4]@16", system: "chart", signs: "1@16 6-@16 4@16 5@16"},
+    {name: "BASS", sound: "Double bass, model", text: "c2@16 a2@16 f2@16 g2@16"},
+  ],
+  marks: [{at: 0, len: 16, says: "1: the home chord"}, {at: 16, len: 16, says: "6 with a dash: minor"}],
+  use: "A number is a chord of the key, and each takes a bar. Change the key and the page stays as it is.",
+  varies: "Roman numerals do the same in classical teaching. Players add signs of their own for pushes, stops and held chords.",
+  sure: "sources",
+  source: ["Wikipedia: Nashville Number System", "Wikipedia: The Jordanaires"],
+}
+
+# hear it: this puts it in the song
+theory.use id="writing/united-states/numbers" thing=example play=true

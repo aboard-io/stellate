@@ -1,0 +1,22 @@
+# @title Neumes
+# @about Signs over the words that show which way the voice goes
+
+let example = {
+  name: "Neumes",
+  kind: "notation",
+  place: "Western Europe",
+  region: "Europe",
+  who: "Singers of chant, from the ninth century",
+  bpm: 108,
+  parts: [
+    {name: "VOICE", sound: "Alto, sung", text: "e4@3 e4@3 f4@3 g4@3 g4@3 f4@3 e4@3 f4@3 e4@3 f4@3 e4@3 f4@3 e4@3 d4@3 c4@6", system: "neume", signs: "punctum:2 pes:2-3 punctum:4 clivis:4-3 pes:2-3 torculus:2-3-2 punctum:3 clivis:2-1 punctum:0", bar: 6},
+  ],
+  marks: [{at: 3, len: 6, says: "pes: up"}, {at: 12, len: 6, says: "clivis: down"}, {at: 24, len: 9, says: "torculus: up and down"}],
+  use: "Each sign is one movement of the voice on one syllable. It reminded singers of a tune they knew already. This line is ours, and is no chant.",
+  varies: "The earliest signs give the direction only. Later ones are set higher and lower on the page, and then on lines. There were many regional hands, and the Byzantine and Slavic churches had signs of their own.",
+  sure: "sources",
+  source: ["Wikipedia: Neume", "Wikipedia: Guido of Arezzo"],
+}
+
+# hear it: this puts it in the song
+theory.use id="writing/europe/neumes" thing=example play=true

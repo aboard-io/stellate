@@ -1,0 +1,19 @@
+# @title Two notes from one throat
+# @icon oVOICE
+# @order 6
+# @about Overtone singing in Tuva: a tune made of one note's harmonics
+use "room"
+use "verse"
+
+let room = {
+  title: "Two notes from one throat", surface: "words",
+  lesson: [
+    starting(beating("Follow the whistle", "Tap each time the high note changes.", "syllables", 8, "One singer does both. In Tuva the art is khoomei, and this whistling kind of it is sygyt."), "words/tuva/sygyt"),
+    comparing("Take it apart", "Hear the low note, the whistle, and both.", [choice("only", "1", "Low note"), choice("only", "0", "Whistle"), choice("only", "", "Both")], "The whistle is already in the low note. The singer shapes the mouth until one harmonic stands out and the rest fall back."),
+    sungwith(after(changing("Climb the ladder", "The whistle stays on one step. Move it about until it has used five.", ["pitch"], {rows: 5}, [{do: "pitch", k: 0, by: -1}, {do: "pitch", k: 1, by: 1}, {do: "pitch", k: 2, by: 2}, {do: "pitch", k: 3, by: 3}], "The numbers count harmonics: 8 is eight times as fast as the low note. There is nothing to sing between two steps, and 7 and 11 are mostly left out."), [{do: "level", row: 1}]), {only: ""}),
+    starting(sliding("Move the low note", "Raise the low note by three keys or more.", slider("key", "Low note", -5, 5, "keys"), 3, 5, "The whole tune went up with it. The harmonics belong to the low note, and to no other."), "words/tuva/sygyt"),
+    comparing("An octave under", "Hear it without, and with.", [choice("under", 0, "Sygyt"), choice("under", 1, "With an undertone")], "In kargyraa the folds above the vocal cords join in at half the speed, and a note sounds an octave below the one being sung."),
+    starting(writing("Your own whistle", "Change four notes.", ["pitch", "long"], 4, "Five or six notes are enough. Tuvan singers imitate wind, water and birds with them."), "words/tuva/sygyt"),
+    taking("Add your tune to your song.", "Every voice holds these harmonics. You hear vowels by them all day.")
+  ]
+}

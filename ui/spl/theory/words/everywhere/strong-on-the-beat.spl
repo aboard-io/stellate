@@ -1,0 +1,22 @@
+# @title Strong on the beat
+# @about A line of words with its strong syllables on the beats
+
+let example = {
+  name: "Strong on the beat",
+  kind: "word stress",
+  place: "English and other languages with strong and weak syllables",
+  region: "Everywhere",
+  who: "Most singers of songs in English",
+  bpm: 88,
+  parts: [
+    {name: "VOICE", sound: "Alto, sung", text: "-@2 g4@2 | c5@2 b4@2 a4@2 g4@2 | e4@2 d4@2 c4@6 -@10", words: "The 'riv- er 'runs to 'meet the 'sea"},
+  ],
+  marks: [{at: 2, len: 2, says: "\"The\" comes before the beat: an upbeat"}, {at: 4, len: 2, says: "The first strong syllable, on a beat"}, {at: 16, len: 6, says: "The last strong word, held"}],
+  use: "Say the line, then sing it. The syllables you say louder are the ones that fall on the beats: riv, runs, meet, sea.",
+  varies: "French has no strong syllable in each word: the last one of a phrase is the long one. Many songs push a strong word a little before its beat.",
+  sure: "own",
+  source: ["Wikipedia: Prosody (linguistics)", "Wikipedia: Lyric setting", "The words and the tune: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="words/everywhere/strong-on-the-beat" thing=example play=true

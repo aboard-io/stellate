@@ -1,0 +1,20 @@
+# @title The break in the voice
+# @icon oVOICE
+# @order 5
+# @about Yodelling: the jump from the low voice to the high one
+use "room"
+use "verse"
+
+let room = {
+  title: "The break in the voice", surface: "words",
+  lesson: [
+    starting(beating("Catch the jump", "Tap each time the voice jumps up.", "flips", 6, "The low sound is the chest voice, the high one the head voice. The jump between them is a yodel."), "words/alps/yodel"),
+    onlythese(after(changing("Make it jump", "All of it is in the low voice. Press every second syllable to turn it over.", ["flip"], {flips: "c h c h c h c"}, [{do: "flip", k: 1}, {do: "flip", k: 3}, {do: "flip", k: 5}], "Most singers learn to hide the place where the voice changes. A yodeller goes over it on purpose, fast."), [{do: "low"}]), [1, 3, 5]),
+    comparing("How far", "Hear all three.", [choice("leap", 1, "A small leap"), choice("leap", 2, "A wide leap"), choice("leap", 3, "Wider still")], "The wider the leap, the plainer the change of voice."),
+    sungwith(choosing("The right vowels", "Choose the vowels that let the high notes ring.", [choice("vowel", "OW IY", "Oh below, ee above"), choice("vowel", "IY OW", "Ee below, oh above")], 0, "Ho, jo and lo below, di and ri above: the syllables of a yodel are chosen for this."), {vowel: "IY OW", leap: 2}),
+    onlythese(after(starting(changing("After the words", "The line has been sung. Turn lay and ee over.", ["flip"], {flips: "c c c c c c c h h c c c"}, [{do: "flip", k: 7}, {do: "flip", k: 8}], "Jimmie Rodgers of Mississippi put a yodel after a line of the blues in 1928, and country singers followed him."), "words/united-states/blue-yodel"), [{do: "low"}]), [7, 8]),
+    starting(beating("A quicker break", "Tap with each flick of the voice.", [6, 10, 14, 18, 22, 26, 30], 7, "This is tahrir, from Iran. Forest peoples of Central Africa yodel in many parts at once, and singers in Hawaii make much of the break too."), "words/iran/tahrir"),
+    starting(writing("Your own yodel", "Change three things.", ["flip", "long"], 3, "A held low note before the leap makes it sound higher."), "words/alps/yodel"),
+    taking("Add your yodel to your song.", "One singer has more than one voice, and the change can be the music.")
+  ]
+}

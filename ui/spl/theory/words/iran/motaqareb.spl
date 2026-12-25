@@ -1,0 +1,24 @@
+# @title Motaqareb
+# @about The metre of the Shahnameh: short, long, long
+
+let example = {
+  name: "Motaqareb",
+  native: "متقارب",
+  said: "mo-ta-ghah-reb",
+  kind: "metre of verse ('aruz)",
+  place: "Iran, Afghanistan and Tajikistan, and poets in Turkish and Urdu",
+  region: "West Asia",
+  who: "Ferdowsi in the Shahnameh, about the year 1000, and all who recite it",
+  bpm: 116,
+  parts: [
+    {name: "RECITER", sound: "Cantor, sung", text: "d4@2 f4@4 f4@4 e4@2 f4@4 e4@4 d4@2 f4@4 e4@4 d4@2 d4@4 -@12", words: "ta- 'vā- 'nā bo- 'vad 'har ke 'dā- 'nā bo- 'vad", weights: "1 2 2 1 2 2 1 2 2 1 2", say: {ta: "T AE", "vā": "V AA1", "nā": "N AA1", bo: "B OW", vad: "V AE1 D", har: "HH AE1 R", ke: "K EH", "dā": "D AA1"}, rows: ["c4", "d4", "e4", "f4", "g4"], lang: "IPA"},
+  ],
+  marks: [{at: 0, len: 10, says: "fa-u-lon: short, long, long"}, {at: 10, len: 10, says: "fa-u-lon"}, {at: 20, len: 10, says: "fa-u-lon"}, {at: 30, len: 6, says: "fa-al: short, long. The last foot lacks a syllable"}],
+  use: "Able is the one who knows: a line every child in Iran learns. A long syllable lasts about two short ones. There is no louder syllable you must find: it is all in the lengths.",
+  varies: "Reciters are freer than this. Measured, a long syllable is about one and a half times a short one, not twice.",
+  sure: "sources",
+  source: ["Wikipedia: Persian metres", "Wikipedia: Shahnameh", "Wikipedia: Arabic prosody"],
+}
+
+# hear it: this puts it in the song
+theory.use id="words/iran/motaqareb" thing=example play=true

@@ -2315,6 +2315,134 @@
    "icon": "clipTrade"
   },
   {
+   "id": "words-aruz",
+   "name": "LONG AND SHORT",
+   "path": "spl/studios/theory-words/words-aruz.spl",
+   "about": "The metres of Persian verse, where length is the rhythm",
+   "folder": "theory-words",
+   "icon": "oVOICE"
+  },
+  {
+   "id": "words-break",
+   "name": "THE BREAK IN THE VOICE",
+   "path": "spl/studios/theory-words/words-break.spl",
+   "about": "Yodelling: the jump from the low voice to the high one",
+   "folder": "theory-words",
+   "icon": "oVOICE"
+  },
+  {
+   "id": "words-flow",
+   "name": "WHERE THE RHYMES LAND",
+   "path": "spl/studios/theory-words/words-flow.spl",
+   "about": "Rap: words on a grid of four beats",
+   "folder": "theory-words",
+   "icon": "oVOICE"
+  },
+  {
+   "id": "words-lining",
+   "name": "THE LEADER AND THE REST",
+   "path": "spl/studios/theory-words/words-lining.spl",
+   "about": "Lining out: one gives the words, all sing them back, each in their own way",
+   "folder": "theory-words",
+   "icon": "oVOICE"
+  },
+  {
+   "id": "words-melisma",
+   "name": "ONE NOTE OR MANY",
+   "path": "spl/studios/theory-words/words-melisma.spl",
+   "about": "A note for each syllable, or a syllable for many notes",
+   "folder": "theory-words",
+   "icon": "oVOICE"
+  },
+  {
+   "id": "words-overtone",
+   "name": "TWO NOTES FROM ONE THROAT",
+   "path": "spl/studios/theory-words/words-overtone.spl",
+   "about": "Overtone singing in Tuva: a tune made of one note's harmonics",
+   "folder": "theory-words",
+   "icon": "oVOICE"
+  },
+  {
+   "id": "words-stress",
+   "name": "WORDS ON THE BEAT",
+   "path": "spl/studios/theory-words/words-stress.spl",
+   "about": "Strong syllables, and what a tune does with them",
+   "folder": "theory-words",
+   "icon": "oVOICE"
+  },
+  {
+   "id": "words-tone",
+   "name": "WHEN A WORD IS A TUNE",
+   "path": "spl/studios/theory-words/words-tone.spl",
+   "about": "Languages where height is part of the word: Yoruba and Cantonese",
+   "folder": "theory-words",
+   "icon": "oVOICE"
+  },
+  {
+   "id": "writing-beats",
+   "name": "DOWN THE PAGE",
+   "path": "spl/studios/theory-writing/writing-beats.spl",
+   "about": "Gongche: characters for the notes, and marks for the beats",
+   "folder": "theory-writing",
+   "icon": "pencil"
+  },
+  {
+   "id": "writing-chart",
+   "name": "A SONG IN FOUR NUMBERS",
+   "path": "spl/studios/theory-writing/writing-chart.spl",
+   "about": "Nashville numbers: a chord to a bar, in any key",
+   "folder": "theory-writing",
+   "icon": "pencil"
+  },
+  {
+   "id": "writing-fingers",
+   "name": "WHERE THE FINGERS GO",
+   "path": "spl/studios/theory-writing/writing-fingers.spl",
+   "about": "Tablature: six lines for the strings, and a number for the fret",
+   "folder": "theory-writing",
+   "icon": "pencil"
+  },
+  {
+   "id": "writing-names",
+   "name": "NAMES FOR NOTES",
+   "path": "spl/studios/theory-writing/writing-names.spl",
+   "about": "Sol-fa and sargam: one name for each place in the scale",
+   "folder": "theory-writing",
+   "icon": "pencil"
+  },
+  {
+   "id": "writing-numbers",
+   "name": "TUNES IN NUMBERS",
+   "path": "spl/studios/theory-writing/writing-numbers.spl",
+   "about": "Jianpu: numbers for the notes, with dots and lines",
+   "folder": "theory-writing",
+   "icon": "pencil"
+  },
+  {
+   "id": "writing-picture",
+   "name": "A DRAWING TO PLAY",
+   "path": "spl/studios/theory-writing/writing-picture.spl",
+   "about": "A page of shapes, and players who must decide what they mean",
+   "folder": "theory-writing",
+   "icon": "pencil"
+  },
+  {
+   "id": "writing-shape",
+   "name": "THE SHAPE OF A TUNE",
+   "path": "spl/studios/theory-writing/writing-shape.spl",
+   "about": "Signs that show which way the voice goes, and the lines that came after them",
+   "folder": "theory-writing",
+   "icon": "pencil"
+  },
+  {
+   "id": "writing-skeleton",
+   "name": "THE BONES OF A PIECE",
+   "path": "spl/studios/theory-writing/writing-skeleton.spl",
+   "about": "Numbers for a gamelan: one line on the page, and a whole orchestra from it",
+   "folder": "theory-writing",
+   "icon": "pencil"
+  },
+  {
    "id": "tonnetz-lattice",
    "name": "TONNETZ LATTICE",
    "path": "spl/studios/tonnetz-lattice.spl",

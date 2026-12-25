@@ -1,0 +1,22 @@
+# @title A drawn score
+# @about Lines, dots and blocks, and no rule for reading them
+
+let example = {
+  name: "A drawn score",
+  kind: "notation",
+  place: "Europe and North America",
+  region: "New",
+  who: "Composers since about 1950, and their players",
+  bpm: 96,
+  parts: [
+    {name: "FLUTE", sound: "Flute, model", text: "e4@2 g4@2 a4@2 c5@2 d5@2 -@2 a4@1 d5@1 a4@1 d5@1 a4@1 d5@1 -@2 c4@6 -@6", system: "drawn", signs: "line:0:2:10:8 dots:12:8:6 block:20:3:6"},
+  ],
+  marks: [{at: 0, len: 10, says: "a line that climbs"}, {at: 12, len: 6, says: "dots"}, {at: 20, len: 6, says: "a block, low on the page"}],
+  use: "The page has shapes and no key to them. The players agree on a way to read it, or do not.",
+  varies: "Cornelius Cardew drew 193 pages like this in Treatise. Pages by Earle Brown can be read either way up. Some composers do write rules for their signs.",
+  sure: "sources",
+  source: ["Wikipedia: Graphic notation (music)", "Wikipedia: Cornelius Cardew", "Wikipedia: Earle Brown"],
+}
+
+# hear it: this puts it in the song
+theory.use id="writing/new/drawn-score" thing=example play=true

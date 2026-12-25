@@ -1,0 +1,23 @@
+# @title Au clair de la lune
+# @about A French line, whose weight falls at the end of each phrase
+
+let example = {
+  name: "Au clair de la lune",
+  said: "oh klair duh la loon",
+  kind: "phrase stress",
+  place: "France",
+  region: "Europe",
+  who: "Children and everybody else",
+  bpm: 116,
+  parts: [
+    {name: "VOICE", sound: "Alto, sung", text: "c4@4 c4@4 c4@4 d4@4 | e4@8 d4@8 | c4@4 e4@4 d4@4 d4@4 | c4@12 -@4", lang: "FR", words: "Au clair de la 'lu- ne mon a- mi Pier- 'rot", say: {Au: "OW", clair: "K L EH R", de: "D AH", la: "L AA", lu: "L UW1", ne: "N AH", mon: "M OW N", a: "AA", mi: "M IY", Pier: "P Y EH", rot: "R OW1"}},
+  ],
+  marks: [{at: 0, len: 16, says: "Four quick syllables, none stronger than the others"}, {at: 16, len: 16, says: "Lune: the end of the phrase, and the long notes"}, {at: 48, len: 12, says: "Pierrot: the end again"}],
+  use: "In spoken French the syllables of a phrase are nearly even, and the last full one is the long one. The tune does the same.",
+  varies: "The e at the end of lune is silent in most speech, and has a note of its own when it is sung.",
+  sure: "varies",
+  source: ["Wikipedia: Au clair de la lune", "Wikipedia: Isochrony", "The tune and the words: traditional"],
+}
+
+# hear it: this puts it in the song
+theory.use id="words/france/au-clair-de-la-lune" thing=example play=true

@@ -1,0 +1,24 @@
+# @title Tahrir
+# @about A held vowel broken by quick high notes
+
+let example = {
+  name: "Tahrir",
+  native: "تحریر",
+  said: "tah-reer",
+  kind: "ornament of the voice",
+  place: "Iran and Azerbaijan",
+  region: "West Asia",
+  who: "Singers of classical avaz",
+  bpm: 72,
+  parts: [
+    {name: "VOICE", sound: "Cantor, sung", text: "a3@6 d4@1 a3@3 d4@1 a3@3 c4@1 g3@3 c4@1 g3@3 b3@1 f3@3 b3@1 f3@3 a3@1 e3@9 -@8", words: "ā - - - - - - - - - - - - - -", say: {"ā": "AA1"}, lang: "IPA"},
+  ],
+  marks: [{at: 6, len: 1, says: "A break: the voice flicks into the high register and back"}, {at: 10, len: 24, says: "Each one lower than the last"}],
+  use: "The words are finished, and the voice goes on without them. The quick notes are not a trill: each is a flick of the throat.",
+  varies: "Singers name many kinds, and compare the best to a nightingale. The notes here are the nearest keys, and the voice is a stand-in.",
+  sure: "varies",
+  source: ["Wikipedia: Persian traditional music", "General knowledge: to be looked at by a singer"],
+}
+
+# hear it: this puts it in the song
+theory.use id="words/iran/tahrir" thing=example play=true

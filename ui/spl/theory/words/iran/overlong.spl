@@ -1,0 +1,24 @@
+# @title An overlong syllable
+# @about A syllable that counts as a long one and a short one
+
+let example = {
+  name: "An overlong syllable",
+  native: "میازار موری",
+  said: "mi-yah-zahr moo-ree",
+  kind: "metre of verse ('aruz)",
+  place: "Iran",
+  region: "West Asia",
+  who: "Ferdowsi, and Saadi who quotes him",
+  bpm: 116,
+  parts: [
+    {name: "RECITER", sound: "Cantor, sung", text: "d4@2 f4@4 f4@6 f4@4 e4@4 d4@2 f4@4 e4@4 d4@2 d4@4 -@12", words: "mi- 'yā- 'zār 'mū- 'rī ke 'dā- 'ne ka- 'šast", weights: "1 2 3 2 2 1 2 2 1 2", say: {mi: "M IY", "yā": "Y AA1", "zār": "Z AA1 R", "mū": "M UW1", "rī": "R IY1", ke: "K EH", "dā": "D AA1", ne: "N EH1", ka: "K AE", "šast": "SH AE1 S T"}, rows: ["c4", "d4", "e4", "f4", "g4"], lang: "IPA"},
+  ],
+  marks: [{at: 6, len: 6, says: "zār: a long and a short in one syllable"}],
+  use: "Do not hurt the ant that pulls a grain. The metre is the one of the Shahnameh, with one syllable fewer. The syllable zār, a long vowel and a consonant, fills the place of two.",
+  varies: "A long vowel and an n is not overlong. Reciters hold the syllable, and do not say a small vowel after it as Turkish and Urdu readers may.",
+  sure: "sources",
+  source: ["Wikipedia: Persian metres", "Wikipedia: Shahnameh"],
+}
+
+# hear it: this puts it in the song
+theory.use id="words/iran/overlong" thing=example play=true

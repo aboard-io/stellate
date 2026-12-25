@@ -1,0 +1,21 @@
+# @title A song in four numbers
+# @about Nashville numbers: a chord to a bar, in any key
+# @icon pencil
+# @order 8
+use "room"
+use "verse"
+use "signs"
+
+let room = {
+  title: "A song in four numbers", surface: "writing",
+  lesson: [
+    starting(tapped("One bar, one number", "Tap the first beat of each bar.", "bars", 8, "1 is the chord on the first note of the key, 4 the chord on the fourth. This is the Nashville number system."), "writing/united-states/numbers"),
+    filling("Fill in the chart", "Two chords are missing. Listen, and write them in.", pens(["1", "2-", "4", "5"]), [2, 3], ["4", "5"], "Four, then five, then home to one. A great many songs go this way."),
+    withpens(onlythese(after(changed("Make it minor", "The second chord should be minor. Give it its dash.", ["write"], {whole: true}, [{do: "write", k: 1, sign: "6-"}], "A dash after the number is minor. A plain number is major, whatever the chord would be in the scale."), [{do: "write", k: 1, sign: "6"}]), [1]), pens(["6", "6-"])),
+    sungwith(starting(moved("The singer wants it higher", "Raise the key by 2 to 5.", slider("key", "Key", 0, 7, "keys"), 2, 5, "Every chord has another name now, and the page has not changed. In a studio that saves writing it all out again."), "writing/united-states/numbers"), {names: 1}),
+    sungwith(starting(changed("Two in a bar", "Split a bar between two chords. Press the bar.", ["split"], {split: 1}, [{do: "split", k: 2, sign: "2-"}], "Two numbers with a line under them share one bar."), "writing/united-states/numbers"), {names: 0}),
+    seen(starting(compared("Three players", "Hear one chart on three instruments.", [choice("reader", "piano", "Piano"), choice("reader", "guitar", "Guitar"), choice("reader", "organ", "Organ")], "The chart names the chord, and each player finds the notes. The Jordanaires, a vocal group, worked this out in the late 1950s, and Charlie McCoy took it further."), "writing/united-states/numbers")),
+    sungwith(starting(ownpage("Your own chart", "Change three chords.", ["write", "split"], pens(["1", "2-", "3-", "4", "5", "6-", "57"]), 3, "Four numbers are enough for a verse. Try it in another key."), "writing/united-states/numbers"), {names: 1}),
+    carrying("Add your chords to your song.", "Write what must be the same, and leave out what each player will do better.")
+  ]
+}

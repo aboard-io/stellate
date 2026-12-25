@@ -1,0 +1,24 @@
+# @title Yodel
+# @about A voice that jumps between its low and its high kind of sound
+
+let example = {
+  name: "Yodel",
+  native: "Jodel",
+  said: "yo-dl",
+  kind: "two registers",
+  place: "Switzerland, Austria and southern Germany",
+  region: "Europe",
+  who: "Singers alone, in choirs, and once herders across a valley",
+  bpm: 126,
+  parts: [
+    {name: "VOICE", sound: "Alto, sung", text: "g4@4 e5@4 e4@4 c5@4 | g4@4 e5@4 c4@8", words: "'ho- di- 'o- di- 'ho- di- 'lo", voices: "c h c h c h c", say: {ho: "HH OW1", di: "D IY1", o: "OW1", lo: "L OW1"}, lang: "IPA"},
+  ],
+  marks: [{at: 0, len: 4, says: "Chest voice, on a round vowel"}, {at: 4, len: 4, says: "Head voice, on a narrow one"}, {at: 24, len: 8, says: "Home, in the chest voice"}],
+  use: "The jump is not smoothed over. Most singers learn to hide the break between the two voices, and a yodeller makes the music of it.",
+  varies: "Forest peoples of Central Africa yodel in many parts at once. In Hawaii men break into a high voice called leo kiekie. Persian singers break a held note in quick turns, tahrir.",
+  sure: "sources",
+  source: ["Wikipedia: Yodeling", "Wikipedia: Vocal register", "The tune: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="words/alps/yodel" thing=example play=true

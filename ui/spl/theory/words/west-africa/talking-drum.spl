@@ -1,0 +1,24 @@
+# @title The drum says it
+# @about The same three sentences, on a drum
+
+let example = {
+  name: "The drum says it",
+  native: "dùndún",
+  said: "doon-doon",
+  kind: "speech on a drum",
+  place: "South-western Nigeria",
+  region: "Africa",
+  who: "Drummers with a drum shaped like an hourglass, whose cords are squeezed under the arm",
+  bpm: 100,
+  parts: [
+    {name: "DRUM", sound: "Log drum, sampled", text: "e3@4 e3@6 -@6 | e3@4 d3@6 -@6 | e3@4 c3@6 -@6", tones: "H H H M H L", rows: ["c3", "d3", "e3"], labels: ["low", "mid", "high"]},
+  ],
+  marks: [{at: 0, len: 10, says: "He jumped"}, {at: 16, len: 10, says: "He is forward"}, {at: 32, len: 10, says: "He asks for pardon"}],
+  use: "A drum has no vowels and no consonants. It keeps the tones and the rhythm, and that is enough for those who know the phrase.",
+  varies: "Drummers use whole known phrases more than single words, for many words have the same tones. The sound here is a wooden drum and not the dundun, which also glides between tones.",
+  sure: "sources",
+  source: ["Wikipedia: Talking drum", "Wikipedia: Yoruba language"],
+}
+
+# hear it: this puts it in the song
+theory.use id="words/west-africa/talking-drum" thing=example play=true

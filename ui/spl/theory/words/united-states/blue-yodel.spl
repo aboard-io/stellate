@@ -1,0 +1,22 @@
+# @title Blue yodel
+# @about A sung line, then a yodel for its answer
+
+let example = {
+  name: "Blue yodel",
+  kind: "two registers",
+  place: "Mississippi and Texas, then country music everywhere",
+  region: "North America",
+  who: "Jimmie Rodgers, whose Blue Yodel of 1928 made it famous, and country singers after him",
+  bpm: 92,
+  parts: [
+    {name: "VOICE", sound: "Alto, sung", text: "c4@2 e4@4 e4@2 g4@4 e4@2 c4@6 -@2 g4@2 | e5@4 c5@4 g4@2 e4@2 c4@8 -@4", words: "The 'train is 'late a- 'gain o- 'lay- ee o- lay- 'ee", voices: "c c c c c c c h h c c c", say: {lay: "L EY1", ee: "IY1"}},
+  ],
+  marks: [{at: 0, len: 20, says: "A line of the blues"}, {at: 22, len: 22, says: "The yodel, where a guitar might answer"}],
+  use: "The words say what is wrong, and the yodel answers without any.",
+  varies: "Rodgers put it at the end of a verse. Others yodel through a whole chorus.",
+  sure: "varies",
+  source: ["Wikipedia: Yodeling", "Wikipedia: Jimmie Rodgers", "The words and the tune: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="words/united-states/blue-yodel" thing=example play=true

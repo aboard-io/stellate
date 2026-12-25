@@ -1,0 +1,24 @@
+# @title Gongche
+# @about Characters for the notes, read down the page
+
+let example = {
+  name: "Gongche",
+  native: "工尺",
+  said: "gong-cheh",
+  kind: "notation",
+  place: "China",
+  region: "East Asia",
+  who: "Players and singers of older styles, among them Kunqu opera",
+  bpm: 84,
+  parts: [
+    {name: "FLUTE", sound: "Flute, model", text: "e4@4 e4@2 g4@2 a4@2 c5@2 c5@2 a4@2 g4@4 g4@2 a4@2 g4@8", system: "degree", signs: "3@4 3@2 5@2 6@2 1'@2 1'@2 6@2 5@4 5@2 6@2 5@8", script: "gongche", pent: 1, marks: [0, 7]},
+  ],
+  marks: [{at: 0, len: 16, says: "the first column"}, {at: 16, len: 16, says: "the second, to its left"}],
+  use: "A character for each height, read down the column and then to the left. The marks at the side are the beats, ban and yan.",
+  varies: "The marks show which signs share a beat, and leave the exact lengths to the player. How an octave is shown differs between styles.",
+  sure: "sources",
+  source: ["Wikipedia: Gongche notation", "Wikipedia: Kunqu"],
+}
+
+# hear it: this puts it in the song
+theory.use id="writing/china/gongche" thing=example play=true

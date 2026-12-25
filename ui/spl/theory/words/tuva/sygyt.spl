@@ -1,0 +1,25 @@
+# @title Sygyt
+# @about One singer, two notes: a held low one, and a whistle of its harmonics
+
+let example = {
+  name: "Sygyt",
+  native: "сыгыт",
+  said: "sih-git",
+  kind: "overtone singing",
+  place: "Tuva, in southern Siberia, and Mongolia",
+  region: "East Asia",
+  who: "Singers in Tuva, where the whole art is called khoomei",
+  bpm: 80,
+  parts: [
+    {name: "WHISTLE", sound: "Breath and sine", level: 54, text: "c6@4 d6@4 e6@8 | d6@4 c6@4 g5@8 | c6@4 e6@4 g6@4 a6@4 | g6@4 e6@4 c6@8", rows: ["g5", "c6", "d6", "e6", "g6", "a6"], labels: ["6", "8", "9", "10", "12", "13"]},
+    {name: "DRONE", sound: "Low chant, sung", level: 64, text: "c3@64", words: "oo", say: {oo: "UW1"}, lang: "IPA"},
+  ],
+  marks: [{at: 0, len: 16, says: "Harmonics 8, 9 and 10 of the low note"}, {at: 24, len: 8, says: "Harmonic 6"}, {at: 40, len: 8, says: "12, then 13"}],
+  use: "The low note never moves. The singer shapes the mouth so that one harmonic at a time stands out, and those are the only notes there are.",
+  varies: "Khoomei is softer, kargyraa an octave lower with a growl from the folds above the vocal cords. Harmonics 7 and 11 are usually left out. Here two sounds stand for what one throat does.",
+  sure: "sources",
+  source: ["Wikipedia: Tuvan throat singing", "Wikipedia: Overtone singing", "The tune: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="words/tuva/sygyt" thing=example play=true

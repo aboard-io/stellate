@@ -483,6 +483,8 @@
     "colour-room.js",
     "chance-room.js",
     "sound-room.js",
+    "words-room.js",
+    "writing-room.js",
     "dj.js",
     "dnb.js",
     "tape.js",

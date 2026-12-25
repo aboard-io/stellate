@@ -1,0 +1,83 @@
+# SIGNS, part of SPL's standard library: the steps of a lesson on writing music down (ui/spl/studios/theory-writing). A line
+# of signs from the theory shelf is read aloud, round and round, and each step asks for one thing done on the page. The
+# surface "writing" (ui/os/app/writing-room.js) measures it. What the steps are made of, and what they start from, is in VERSE
+# (choice, slider, starting, after, sungwith, onlythese, offering, heardout).
+#   use "room"
+#   use "verse"
+#   use "signs"
+#   let room = {title: "NUMBERS", surface: "writing", lesson: [ starting(tapped("Find it", "Tap each number.", "signs", 11, "..."), "writing/china/jianpu") ]}
+# A sign is counted from 0.
+
+# ---- what a step asks
+# tap N times in time. ON: "beats", "signs", "bars", or "fours" (the last of each four)
+def tapped(goal, ask, on, n, recap)
+  return {set: {}, goal: goal, ask: ask, show: [{do: "taps"}], check: {written: {tap: {n: n, on: on}}}, recap: recap}
+end
+# the places AT are empty: listen, and write what belongs there. PENS a list of pen(...), ANSWERS the signs, in order
+def filling(goal, ask, pens, at, answers, recap)
+  let moves = []
+  let i = 0
+  for k in at
+    push(moves, {do: "write", k: k, sign: answers[i], wait: 900})
+    i = i + 1
+  end
+  return {set: {moves: [{do: "blank", at: at}]}, goal: goal, ask: ask, can: ["write"], only: at, pens: pens, moves: moves, show: [{do: "moves"}], check: {written: {filled: true}, waits: true}, recap: recap}
+end
+# change the page until CHECK is so. CAN: "write" "long" "octave" "across" "lift" "mark" "split" "draw" "shift" "tilt" "rub". MOVES is one way to do it
+def changed(goal, ask, can, check, moves, recap)
+  return {set: {}, goal: goal, ask: ask, can: can, moves: moves, show: [{do: "moves"}], check: {written: check, waits: true}, recap: recap}
+end
+# choose the one asked for: AMONG a list of choice(...), WANT its number from 0
+def chosen(goal, ask, among, want, recap)
+  let w = among[want]
+  let is = {}
+  is[w.what] = w.value
+  return {set: {}, goal: goal, ask: ask, choose: among, moves: [{do: "set", what: w.what, value: w.value}], show: [{do: "moves"}], check: {written: {is: is}, waits: true}, recap: recap}
+end
+# hear every one of several
+def compared(goal, ask, among, recap)
+  let values = []
+  let moves = []
+  for x in among
+    push(values, x.value)
+    push(moves, {do: "set", what: x.what, value: x.value, wait: 4500})
+  end
+  return {set: {}, goal: goal, ask: ask, choose: among, moves: moves, show: [{do: "moves"}], check: {written: {both: {what: among[0].what, values: values}}, waits: true}, recap: recap}
+end
+# a slider moved to between LO and HI. D is slider(...)
+def moved(goal, ask, d, lo, hi, recap)
+  let mid = round((lo + hi) / 2)
+  return {set: {}, goal: goal, ask: ask, dials: [d], moves: [{do: "set", what: d.what, value: mid}], show: [{do: "moves"}], check: {written: {between: {what: d.what, lo: lo, hi: hi, from: d.lo, to: d.hi, unit: d.unit}}, waits: true}, recap: recap}
+end
+# your own page: at least N things changed
+def ownpage(goal, ask, can, pens, n, recap)
+  return {set: {}, goal: goal, ask: ask, can: can, pens: pens, show: [], check: {written: {made: n}, waits: true}, recap: recap}
+end
+# the last step of every lesson: put what you made in your song
+def carrying(ask, recap)
+  return {set: {}, goal: "Take it with you", ask: ask, keep: true, show: [], check: {written: {kept: true}}, recap: recap}
+end
+
+# ---- what they are made of
+# a button that writes INK, with a LABEL when the sign needs one
+def pen(ink, label = "")
+  return {sign: ink, label: label}
+end
+# buttons for these signs
+def pens(signs)
+  let l = []
+  for s in signs
+    push(l, pen(s))
+  end
+  return l
+end
+# with buttons that write
+def withpens(s, l)
+  s.pens = l
+  return s
+end
+# what the reader made of the page is drawn under it
+def seen(s)
+  s.heard = true
+  return s
+end

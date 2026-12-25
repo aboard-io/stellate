@@ -1,0 +1,20 @@
+# @title Words on the beat
+# @icon oVOICE
+# @order 1
+# @about Strong syllables, and what a tune does with them
+use "room"
+use "verse"
+
+let room = {
+  title: "Words on the beat", surface: "words",
+  lesson: [
+    sungwith(starting(beating("Strong and weak", "Tap with the dark syllables: riv, runs, meet, sea.", "strong", 8, "Speakers of English make some syllables louder, longer and higher than others. That is stress, and here strong and weak take turns."), "words/everywhere/strong-on-the-beat"), {beat: "pulse"}),
+    after(changing("Back on the beat", "The line has slipped. Slide it until every dark syllable stands on a line.", ["slide"], {onbeat: true}, [{do: "slide", by: -1}, {do: "slide", by: -1}], "Now the strong words and the beats fall together. \"The\" comes before the beat: that is an upbeat."), [{do: "slide", by: 2}]),
+    heardout(onlythese(changing("Hold a strong word", "Make runs or meet last two beats or more. The rest will move along.", ["long"], {longest: 8, not: 7}, [{do: "long", k: 5, by: 4}, {do: "long", k: 5, by: 4}], "A long note tells the listener which word matters."), [3, 5])),
+    heardout(after(starting(changing("Lift one word", "Every syllable is on one note. Raise a dark one above all the others.", ["pitch"], {top: true}, [{do: "pitch", k: 3, by: 1}, {do: "pitch", k: 3, by: 1}], "The highest note does the same work as the longest. Try it on \"to\", and the line sounds odd to people who speak English."), "words/everywhere/strong-on-the-beat"), [{do: "level", row: 2}])),
+    sungwith(heardout(onlythese(starting(changing("Sing it early", "Start meet or sea a step before its beat.", ["move"], {push: 1}, [{do: "move", k: 7, by: -1}], "The word comes early and the drum does not. That is syncopation, and pop, soul and samba live on it."), "words/everywhere/strong-on-the-beat"), [5, 7])), {beat: "backbeat"}),
+    starting(beating("In French", "Tap where the phrase ends: lu, and rot.", "strong", 3, "French has no strong syllable in every word. The weight falls on the end of the phrase, and Au clair de la lune holds its long notes there."), "words/france/au-clair-de-la-lune"),
+    sungwith(starting(writing("Your own line", "Change four things: a word, a length, a height, a moment.", ["say", "move", "pitch", "long"], 4, "Say it aloud first. The tune is half made by the way you say it."), "words/everywhere/strong-on-the-beat"), {beat: "backbeat"}),
+    taking("Add your line to your song.", "Beat, length and height: three ways to bring a word forward.")
+  ]
+}

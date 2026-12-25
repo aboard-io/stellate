@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 8559,
+ "count": 9034,
  "strings": [
   {
    "id": "001698d357",
@@ -163,6 +163,14 @@
    ]
   },
   {
+   "id": "00ad0a9773",
+   "text": "Gongche",
+   "at": [
+    "theory/gongche:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "00b639b5f6",
    "text": "Films and games use it for a danger that keeps growing.",
    "at": [
@@ -243,6 +251,13 @@
    ]
   },
   {
+   "id": "0105ac6678",
+   "text": "Catch the jump",
+   "at": [
+    "studios/words-break:11 beating(goal)"
+   ]
+  },
+  {
    "id": "0108de1516",
    "text": "A diode clipper, lightly driven.",
    "at": [
@@ -306,6 +321,13 @@
    "text": "Piano, 554.4 Hz",
    "at": [
     "studios/sound-difference:20 one_way(label)"
+   ]
+  },
+  {
+   "id": "016bae28ea",
+   "text": "Short and scattered, or a chord, or a rustle: nobody has said.",
+   "at": [
+    "studios/writing-picture:14 changed(recap)"
    ]
   },
   {
@@ -408,6 +430,13 @@
    "text": "A chaotic map tuned to the note: a steady tone with a rough edge.",
    "at": [
     "presets/synth:128 map:about"
+   ]
+  },
+  {
+   "id": "01f580fc70",
+   "text": "Make the tune fit",
+   "at": [
+    "studios/words-tone:16 changing(goal)"
    ]
   },
   {
@@ -605,6 +634,13 @@
    ]
   },
   {
+   "id": "028c7d763a",
+   "text": "Tap each syllable. Your mouth would make the same sounds all three times.",
+   "at": [
+    "studios/words-tone:11 beating(ask)"
+   ]
+  },
+  {
    "id": "0292b3dd86",
    "text": " CLIP",
    "at": [
@@ -785,6 +821,14 @@
    ]
   },
   {
+   "id": "035b8e7257",
+   "text": "An overlong syllable",
+   "at": [
+    "theory/overlong:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "03605bd7aa",
    "text": "Tuck the bass under the break",
    "at": [
@@ -820,6 +864,13 @@
     "clip-mangles/19-fixed:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "039ede07f2",
+   "text": "This tune uses five of the seven numbers. Tunes on five notes are common in China, and in much of the world.",
+   "at": [
+    "studios/writing-numbers:13 filling(recap)"
+   ]
   },
   {
    "id": "03a00a1f4f",
@@ -896,6 +947,15 @@
    ]
   },
   {
+   "id": "03ddbe225c",
+   "text": "Long and short",
+   "at": [
+    "studios/words-aruz:1 @title",
+    "studios/words-aruz:9 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "03e14ca324",
    "text": "A dark tape echo that feeds itself for a long time.",
    "at": [
@@ -914,6 +974,13 @@
    "text": "The notes are neighbors. Hear the tension of a second.",
    "at": [
     "courses/counterpoint:42 cue(text)"
+   ]
+  },
+  {
+   "id": "03f55b2e0e",
+   "text": "Every letter is still right. Here a name is a place in the key. In France and Italy do is always C, wherever home is.",
+   "at": [
+    "studios/writing-names:14 moved(recap)"
    ]
   },
   {
@@ -1259,6 +1326,13 @@
    ]
   },
   {
+   "id": "05bd9560d2",
+   "text": "A long note tells the listener which word matters.",
+   "at": [
+    "studios/words-stress:13 changing(recap)"
+   ]
+  },
+  {
    "id": "05bed9aa66",
    "text": "One note at the start",
    "at": [
@@ -1555,6 +1629,13 @@
    ]
   },
   {
+   "id": "06f843648a",
+   "text": "The line has slipped. Slide it until every dark syllable stands on a line.",
+   "at": [
+    "studios/words-stress:12 changing(ask)"
+   ]
+  },
+  {
    "id": "06fd41bedf",
    "text": "Patch a cable from 266 UNCERTAINTY FLUCT 1 to 259 COMPLEX 1 FM CV.",
    "at": [
@@ -1800,6 +1881,13 @@
    ]
   },
   {
+   "id": "080480d87a",
+   "text": "Four, then five, then home to one. A great many songs go this way.",
+   "at": [
+    "studios/writing-chart:13 filling(recap)"
+   ]
+  },
+  {
    "id": "08054a566c",
    "text": "Set Cycle to four beats. Raise Sweep to hear the sound brighten and soften. Resonance brings out the moving edge.",
    "at": [
@@ -1819,6 +1907,13 @@
    "text": "Listen past the attack. Does the string lose its brightness before it falls silent?",
    "at": [
     "lessons/string:15 say"
+   ]
+  },
+  {
+   "id": "08163cab65",
+   "text": "Stress makes one kind of rhythm out of words, and length makes another.",
+   "at": [
+    "studios/words-aruz:18 taking(recap)"
    ]
   },
   {
@@ -2385,6 +2480,13 @@
    "max": 40
   },
   {
+   "id": "0a898ea178",
+   "text": "The scale is slendro, five notes to the octave, written 1 2 3 5 6. The system is called kepatihan, and is from about 1900.",
+   "at": [
+    "studios/writing-skeleton:13 filling(recap)"
+   ]
+  },
+  {
    "id": "0a9b52a378",
    "text": "Move the second and fourth chords up one step, and the third up two.",
    "at": [
@@ -2435,6 +2537,13 @@
    ]
   },
   {
+   "id": "0ae8291524",
+   "text": "Height can be feeling, as in English, or part of the word itself.",
+   "at": [
+    "studios/words-tone:18 taking(recap)"
+   ]
+  },
+  {
    "id": "0af497508f",
    "text": "EURO DRIVE",
    "at": [
@@ -2478,6 +2587,13 @@
    ]
   },
   {
+   "id": "0b26423a33",
+   "text": "Hear the same page on two sets.",
+   "at": [
+    "studios/writing-skeleton:17 compared(ask)"
+   ]
+  },
+  {
    "id": "0b2b9ff3c5",
    "text": "BASS FILTER",
    "at": [
@@ -2499,6 +2615,13 @@
     "theory/matya:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "0b419a2956",
+   "text": "The last one is shang with a stroke beside it, an octave higher: 上, 仩.",
+   "at": [
+    "studios/writing-beats:13 filling(recap)"
+   ]
   },
   {
    "id": "0b429e8254",
@@ -2649,6 +2772,13 @@
    "text": "One syllable, an octave under where you can sing.",
    "at": [
     "presets/drones:21 map:about"
+   ]
+  },
+  {
+   "id": "0bc8a7f704",
+   "text": "This way up",
+   "at": [
+    "studios/writing-picture:16 choice(label)"
    ]
   },
   {
@@ -2945,12 +3075,27 @@
    "max": 180
   },
   {
+   "id": "0cc0563ed4",
+   "text": "Neumes",
+   "at": [
+    "theory/neumes:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "0cc54557b1",
    "text": "Slendro, uneven: a slendro as one set might have it.",
    "at": [
     "theory/slendro-one-set:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "0cc61ad9df",
+   "text": "With an undertone",
+   "at": [
+    "studios/words-overtone:15 choice(label)"
+   ]
   },
   {
    "id": "0ce0cb683d",
@@ -3149,6 +3294,13 @@
    "max": 180
   },
   {
+   "id": "0d83f0521e",
+   "text": "The same foot in India",
+   "at": [
+    "studios/words-aruz:16 comparing(goal)"
+   ]
+  },
+  {
    "id": "0d88f3c619",
    "text": "Turn 921B OSC 2 FREQUENCY up a little and OSC 3 FREQUENCY down a little.",
    "at": [
@@ -3240,6 +3392,14 @@
    "at": [
     "presets/mallets:466 map:about"
    ]
+  },
+  {
+   "id": "0de59af524",
+   "text": "Sol-fa and sargam: one name for each place in the scale",
+   "at": [
+    "studios/writing-names:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "0dfa290b14",
@@ -3461,6 +3621,14 @@
    ]
   },
   {
+   "id": "0ec0a4e8b2",
+   "text": "Jianpu",
+   "at": [
+    "theory/jianpu:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "0ec824c001",
    "text": "Change four places, in either voice.",
    "at": [
@@ -3655,6 +3823,13 @@
    ]
   },
   {
+   "id": "0f492fb9fd",
+   "text": "Me, ray, doh",
+   "at": [
+    "studios/writing-names:12 tapped(goal)"
+   ]
+  },
+  {
    "id": "0f52bfc1d7",
    "text": "Now leave 2, 4, 6 and 8.",
    "at": [
@@ -3774,6 +3949,13 @@
    "text": "ARP",
    "at": [
     "studios/gravity-arp:36 euclid_poly(label)"
+   ]
+  },
+  {
+   "id": "0fbd70abf0",
+   "text": "This singer has a higher voice. Raise the key by 2 to 5.",
+   "at": [
+    "studios/writing-numbers:16 moved(ask)"
    ]
   },
   {
@@ -3905,6 +4087,13 @@
    ]
   },
   {
+   "id": "1030ea3a96",
+   "text": "Tap the strong words.",
+   "at": [
+    "studios/words-flow:16 beating(ask)"
+   ]
+  },
+  {
    "id": "10369f7d09",
    "text": "Tap a KICK slice, then cells 1 and 11 of the grid. Two kicks, the second one late.",
    "at": [
@@ -4025,6 +4214,13 @@
    ]
   },
   {
+   "id": "10d2104cdc",
+   "text": "Short, long, long: this foot is said fa-u-lon. Three of them and a shorter one make motaqareb, the metre of the whole Shahnameh.",
+   "at": [
+    "studios/words-aruz:13 changing(recap)"
+   ]
+  },
+  {
    "id": "10d2c3b430",
    "text": "Octatonic: whole and half steps in turn.",
    "at": [
@@ -4075,6 +4271,16 @@
    "at": [
     "presets/keys:77 map:about"
    ]
+  },
+  {
+   "id": "110306e4ef",
+   "text": "One note or many",
+   "at": [
+    "studios/words-melisma:1 @title",
+    "studios/words-melisma:9 map:title",
+    "theory/one-note-or-many:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "1105d23af6",
@@ -4526,6 +4732,14 @@
    ]
   },
   {
+   "id": "12c717ff88",
+   "text": "Short, long, long, long, four times over",
+   "at": [
+    "theory/hazaj:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "12d42ef23d",
    "text": "Seven notes from six fifths, and a new scale from each home you give them.",
    "at": [
@@ -4625,10 +4839,24 @@
    ]
   },
   {
+   "id": "135cd42b4d",
+   "text": "Tap as each new sign begins.",
+   "at": [
+    "studios/writing-shape:12 tapped(ask)"
+   ]
+  },
+  {
    "id": "135f7d18b2",
    "text": "Other chords",
    "at": [
     "studios/melody:35 tunehear(goal)"
+   ]
+  },
+  {
+   "id": "13608e173e",
+   "text": "Your own whistle",
+   "at": [
+    "studios/words-overtone:16 writing(goal)"
    ]
   },
   {
@@ -4838,6 +5066,13 @@
    "text": "Only the even ones",
    "at": [
     "studios/sound-missing:15 choosing(goal)"
+   ]
+  },
+  {
+   "id": "14226fe791",
+   "text": "Your own numbers",
+   "at": [
+    "studios/writing-numbers:18 ownpage(goal)"
    ]
   },
   {
@@ -5119,6 +5354,14 @@
    ]
   },
   {
+   "id": "156f3df277",
+   "text": "Fine weather today",
+   "at": [
+    "theory/fine-weather:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "15727c1379",
    "text": "Resonance",
    "at": [
@@ -5148,6 +5391,14 @@
    "at": [
     "tutorials/minuet:18 map:ask"
    ]
+  },
+  {
+   "id": "159c30d169",
+   "text": "Numbers for the notes of the scale, with dots and lines",
+   "at": [
+    "theory/jianpu:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "15b3b950ab",
@@ -5213,6 +5464,13 @@
    ]
   },
   {
+   "id": "15e87e47f7",
+   "text": "The flags above the lines give the lengths, as in the old lute books. Many pages on the web leave them out, so you need to know the song.",
+   "at": [
+    "studios/writing-fingers:17 compared(recap)"
+   ]
+  },
+  {
    "id": "15e8ebe957",
    "text": "The tune comes down from the top. Lower its B to about 1000 cents.",
    "at": [
@@ -5263,6 +5521,13 @@
    ]
   },
   {
+   "id": "1628ef9f4a",
+   "text": "Hear both.",
+   "at": [
+    "studios/words-aruz:16 comparing(ask)"
+   ]
+  },
+  {
    "id": "1638aa2166",
    "text": "Write two against one",
    "at": [
@@ -5303,6 +5568,13 @@
    "text": "The 212 dodecamodule: a dozen small modules on one panel, what a player needs beside a pair of oscillators. A",
    "at": [
     "libraries/west200-generators:385 @module about"
+   ]
+  },
+  {
+   "id": "165f4adbcb",
+   "text": "Give it a shape",
+   "at": [
+    "studios/words-melisma:13 writing(goal)"
    ]
   },
   {
@@ -5548,6 +5820,13 @@
    "text": "Keep the first F. Find another way back to it.",
    "at": [
     "lessons/ground:35 say"
+   ]
+  },
+  {
+   "id": "179d341061",
+   "text": "A capo shortens every string at once. The song is higher, and not one number has changed.",
+   "at": [
+    "studios/writing-fingers:16 moved(recap)"
    ]
   },
   {
@@ -6122,6 +6401,15 @@
    ]
   },
   {
+   "id": "1a114ee81a",
+   "text": "Tahrir",
+   "at": [
+    "studios/words-melisma:16 choice(label)",
+    "theory/tahrir:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "1a143b9fe8",
    "text": "The beat stops and one player goes on. You need no notes to know it.",
    "at": [
@@ -6283,6 +6571,20 @@
     "theory/isorhythm:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "1ab65965d8",
+   "text": "Persian",
+   "at": [
+    "studios/words-aruz:16 choice(label)"
+   ]
+  },
+  {
+   "id": "1ab836b86b",
+   "text": "Nobody beats time. Each singer moves when ready, and the tune becomes a wide, slow wave.",
+   "at": [
+    "studios/words-lining:13 sliding(recap)"
+   ]
   },
   {
    "id": "1abfcc6c74",
@@ -6493,6 +6795,13 @@
    "text": "Audition genre-idiomatic grooves, sibling-genre takes, and rhythmic variations — or edit hits directly in the Note Editor.",
    "at": [
     "libraries/step-compose:9 map:hint"
+   ]
+  },
+  {
+   "id": "1bb687cade",
+   "text": "Say it over the drums until your mouth finds it easy.",
+   "at": [
+    "studios/words-flow:17 writing(recap)"
    ]
   },
   {
@@ -6908,6 +7217,13 @@
    "max": 40
   },
   {
+   "id": "1d61bd7dc8",
+   "text": "Knows the tune",
+   "at": [
+    "studios/writing-shape:14 choice(label)"
+   ]
+  },
+  {
    "id": "1d699ceb1d",
    "text": "Ten sawtooths on one key, spread right across the room.",
    "at": [
@@ -6929,6 +7245,13 @@
     "theory/spectrum-chord:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "1d852df754",
+   "text": "Lowered",
+   "at": [
+    "studios/writing-names:17 choice(label)"
+   ]
   },
   {
    "id": "1d88403f0f",
@@ -6971,6 +7294,14 @@
    "at": [
     "presets/guitar:307 map:about"
    ]
+  },
+  {
+   "id": "1d97115fd0",
+   "text": "Tonic sol-fa",
+   "at": [
+    "theory/tonic-sol-fa:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "1d9bb78a36",
@@ -7229,6 +7560,13 @@
    ]
   },
   {
+   "id": "1eb2419e1c",
+   "text": "Last note held",
+   "at": [
+    "studios/writing-shape:16 choice(label)"
+   ]
+  },
+  {
    "id": "1eba140fdd",
    "text": "Jump",
    "at": [
@@ -7270,6 +7608,13 @@
    "text": "That is what an organist does when pulling stops.",
    "at": [
     "studios/colour-doubling:17 making_own(recap)"
+   ]
+  },
+  {
+   "id": "1ef89e0779",
+   "text": "The metre lacks a short place after zar. Press zar to make it fill both.",
+   "at": [
+    "studios/words-aruz:15 changing(ask)"
    ]
   },
   {
@@ -7370,7 +7715,8 @@
    "text": "Both",
    "at": [
     "studios/chance-row:14 reaching(goal)",
-    "studios/rhythm-polymetre:13 tapping(goal)"
+    "studios/rhythm-polymetre:13 tapping(goal)",
+    "studios/words-overtone:12 choice(label)"
    ]
   },
   {
@@ -7443,6 +7789,13 @@
    "text": "EURO KICK",
    "at": [
     "libraries/euro-voices:259 @module"
+   ]
+  },
+  {
+   "id": "1f8c8bd9d6",
+   "text": "Two or three notes to a syllable is neumatic, between the two. In Iran a singer lets a line end in tahrir: one vowel, and the voice breaking on it.",
+   "at": [
+    "studios/words-melisma:16 comparing(recap)"
    ]
   },
   {
@@ -7558,6 +7911,13 @@
    ]
   },
   {
+   "id": "1ff9b2c24a",
+   "text": "The right vowels",
+   "at": [
+    "studios/words-break:14 choosing(goal)"
+   ]
+  },
+  {
    "id": "20026b4da3",
    "text": "Beats one and three, and one more half a beat later. The extra kick pushes into the snare.",
    "at": [
@@ -7600,6 +7960,13 @@
    ]
   },
   {
+   "id": "20323e39be",
+   "text": "Every syllable is long. Make the first one short, and every third one after it.",
+   "at": [
+    "studios/words-aruz:13 changing(ask)"
+   ]
+  },
+  {
    "id": "20357b5240",
    "text": "Push breath into the bell",
    "at": [
@@ -7619,6 +7986,13 @@
    "text": "A home",
    "at": [
     "studios/chance-walk:14 reaching(goal)"
+   ]
+  },
+  {
+   "id": "20432375b9",
+   "text": "Three to a beat",
+   "at": [
+    "studios/words-flow:16 beating(goal)"
    ]
   },
   {
@@ -7777,6 +8151,14 @@
    "at": [
     "studios/drum-and-bass:165 step(ask)"
    ]
+  },
+  {
+   "id": "20e31b6522",
+   "text": "A line with one note for each syllable",
+   "at": [
+    "theory/over-the-water:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "20e6cdc389",
@@ -8018,6 +8400,13 @@
    ]
   },
   {
+   "id": "21d1cbc8ea",
+   "text": "With flowers",
+   "at": [
+    "studios/writing-beats:17 choice(label)"
+   ]
+  },
+  {
    "id": "21d30aa620",
    "text": "Three shakes against two make a pure fifth, 702 cents. Violins are tuned in fifths, by listening for this.",
    "at": [
@@ -8104,6 +8493,14 @@
    ]
   },
   {
+   "id": "221147eb5b",
+   "text": "One singer, two notes: a held low one, and a whistle of its harmonics",
+   "at": [
+    "theory/sygyt:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "2217154c69",
    "text": "Put the claps back",
    "at": [
@@ -8146,6 +8543,13 @@
    ]
   },
   {
+   "id": "22292f9591",
+   "text": "Tap when the others come in after the leader.",
+   "at": [
+    "studios/words-lining:11 beating(ask)"
+   ]
+  },
+  {
    "id": "222ed39594",
    "text": "It has a name",
    "at": [
@@ -8172,6 +8576,13 @@
    "text": "A recorded piano played back in grains that hold as long as the key.",
    "at": [
     "presets/keys:610 map:about"
+   ]
+  },
+  {
+   "id": "224dfbfa38",
+   "text": "Change five notes. Keep a strong one at the end of each four.",
+   "at": [
+    "studios/writing-skeleton:18 ownpage(ask)"
    ]
   },
   {
@@ -8248,12 +8659,27 @@
    ]
   },
   {
+   "id": "22aff752cf",
+   "text": "A held vowel broken by quick high notes",
+   "at": [
+    "theory/tahrir:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "22b0eb7b84",
    "text": "Adi: eight beats, kept with a clap, three finger counts, and twice a clap and a turn of the hand.",
    "at": [
     "theory/adi:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "22b41e614f",
+   "text": "A stranger reads it",
+   "at": [
+    "studios/writing-shape:14 compared(goal)"
+   ]
   },
   {
    "id": "22ba862175",
@@ -8467,6 +8893,13 @@
     "racks/orrery-mantra:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "2397c08909",
+   "text": "Follow the shapes",
+   "at": [
+    "studios/writing-shape:12 tapped(goal)"
+   ]
   },
   {
    "id": "239a238cec",
@@ -8876,6 +9309,14 @@
    ]
   },
   {
+   "id": "24d0f03e5d",
+   "text": "Tablature",
+   "at": [
+    "theory/tablature:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "24d3e4fdd9",
    "text": "Strength",
    "at": [
@@ -8939,6 +9380,13 @@
    "text": "Accent Punch",
    "at": [
     "libraries/transform-lanes:95 map:title"
+   ]
+  },
+  {
+   "id": "2519c37037",
+   "text": "What a flute adds",
+   "at": [
+    "studios/writing-numbers:17 compared(goal)"
    ]
   },
   {
@@ -9044,6 +9492,21 @@
     "theory/tresillo:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "256f73c211",
+   "text": "Characters for the notes, read down the page",
+   "at": [
+    "theory/gongche:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "2570b8227d",
+   "text": "Mark the strong beat",
+   "at": [
+    "studios/writing-beats:14 changed(goal)"
+   ]
   },
   {
    "id": "25720469d6",
@@ -9176,6 +9639,13 @@
    ]
   },
   {
+   "id": "26198f03cb",
+   "text": "Go up where the words go up, and down where they go down.",
+   "at": [
+    "studios/words-tone:16 changing(ask)"
+   ]
+  },
+  {
    "id": "2623239319",
    "text": "them: PARALLEL at 1 fires the second from the first's trigger, SERIES at 1 as the first comes out, so its delay",
    "at": [
@@ -9195,6 +9665,20 @@
    "text": "This is Deshkar. Make both notes on Dha wait.",
    "at": [
     "studios/melody-bhupali:15 waiting(ask)"
+   ]
+  },
+  {
+   "id": "264ecbefb7",
+   "text": "Come in",
+   "at": [
+    "studios/words-lining:11 beating(goal)"
+   ]
+  },
+  {
+   "id": "265c35bf93",
+   "text": "Sing the names as you change them. That is what they are for.",
+   "at": [
+    "studios/writing-names:18 ownpage(recap)"
    ]
   },
   {
@@ -9262,6 +9746,15 @@
    ]
   },
   {
+   "id": "26b4b872f4",
+   "text": "Words on the beat",
+   "at": [
+    "studios/words-stress:1 @title",
+    "studios/words-stress:9 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "26c531a4c3",
    "text": "Click any cell on the 4x8 matrix to seed notes and hear them",
    "at": [
@@ -9303,6 +9796,13 @@
    "text": "The faster the beats come, the more you hear them in pairs and feel a slower beat inside them.",
    "at": [
     "studios/rhythm-pulse:13 speeding(recap)"
+   ]
+  },
+  {
+   "id": "26dadd2e06",
+   "text": "The highest note does the same work as the longest. Try it on \"to\", and the line sounds odd to people who speak English.",
+   "at": [
+    "studios/words-stress:14 changing(recap)"
    ]
   },
   {
@@ -9378,6 +9878,15 @@
     "racks/walnut-harp:6 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "2725bbe39d",
+   "text": "Ramal",
+   "at": [
+    "studios/words-aruz:14 choice(label)",
+    "theory/ramal:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "272fea5f6e",
@@ -9487,6 +9996,15 @@
    "at": [
     "studios/fux:27 map:recap"
    ]
+  },
+  {
+   "id": "27a0a48cd0",
+   "text": "Tunes in numbers",
+   "at": [
+    "studios/writing-numbers:1 @title",
+    "studios/writing-numbers:10 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "27a13bb981",
@@ -9889,6 +10407,13 @@
     "theory/saba:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "297587664a",
+   "text": "One singer has more than one voice, and the change can be the music.",
+   "at": [
+    "studios/words-break:18 taking(recap)"
+   ]
   },
   {
    "id": "298bee8c77",
@@ -10349,6 +10874,13 @@
    "max": 80
   },
   {
+   "id": "2b27bea424",
+   "text": "You can write by hand shape, without knowing one name of a note.",
+   "at": [
+    "studios/writing-fingers:18 ownpage(recap)"
+   ]
+  },
+  {
    "id": "2b29abbd97",
    "text": "Now the bass enters an octave lower. Together these first entries form the exposition.",
    "at": [
@@ -10369,6 +10901,15 @@
    "at": [
     "lessons/one:23 say"
    ]
+  },
+  {
+   "id": "2b3acfb44a",
+   "text": "Two notes from one throat",
+   "at": [
+    "studios/words-overtone:1 @title",
+    "studios/words-overtone:9 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "2b41267930",
@@ -10507,6 +11048,14 @@
    ]
   },
   {
+   "id": "2be487d532",
+   "text": "Three Yoruba sentences that differ only in how high the last syllable is",
+   "at": [
+    "theory/yoruba-three-tones:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "2bf409ce59",
    "text": "A volume-swelled guitar, doubled, a tape echo into a long hall.",
    "at": [
@@ -10614,6 +11163,13 @@
    ]
   },
   {
+   "id": "2c8383d57d",
+   "text": "Capo at fret",
+   "at": [
+    "studios/writing-fingers:16 slider(label)"
+   ]
+  },
+  {
    "id": "2c8a64abec",
    "text": "FILTER AUTOMATION",
    "at": [
@@ -10633,6 +11189,14 @@
    "at": [
     "libraries/gm-bank:161 control(tip)"
    ]
+  },
+  {
+   "id": "2c8d3af579",
+   "text": "The same words with a note for each syllable, then with many",
+   "at": [
+    "theory/one-note-or-many:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "2c8f94d3d7",
@@ -10670,6 +11234,14 @@
    "at": [
     "presets/programs:105 map:about"
    ]
+  },
+  {
+   "id": "2cb9912d73",
+   "text": "A sung line, then a yodel for its answer",
+   "at": [
+    "theory/blue-yodel:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "2cbfdeebc9",
@@ -10878,6 +11450,13 @@
    ]
   },
   {
+   "id": "2d9dcc8ba2",
+   "text": "The leader's line is for the words. The answer is for the sound, and takes three times as long.",
+   "at": [
+    "studios/words-lining:12 comparing(recap)"
+   ]
+  },
+  {
    "id": "2dac8d6a96",
    "text": "A SONG",
    "at": [
@@ -10942,6 +11521,13 @@
     "racks/orrery:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "2dc8c1cbd2",
+   "text": "Two in a beat",
+   "at": [
+    "studios/writing-beats:15 compared(goal)"
+   ]
   },
   {
    "id": "2dd4b29660",
@@ -11062,6 +11648,13 @@
    "text": "A longer ring",
    "at": [
     "studios/chance-even:14 reaching(goal)"
+   ]
+  },
+  {
+   "id": "2e43afc474",
+   "text": "Tap with the dark syllables: riv, runs, meet, sea.",
+   "at": [
+    "studios/words-stress:11 beating(ask)"
    ]
   },
   {
@@ -11559,6 +12152,13 @@
    ]
   },
   {
+   "id": "2ff8461819",
+   "text": "On an open sound",
+   "at": [
+    "studios/words-melisma:15 changing(goal)"
+   ]
+  },
+  {
    "id": "2fffa2a6ea",
    "text": "WEST 207 MIXER",
    "at": [
@@ -11765,6 +12365,15 @@
    ]
   },
   {
+   "id": "3074dd4866",
+   "text": "Down the page",
+   "at": [
+    "studios/writing-beats:1 @title",
+    "studios/writing-beats:10 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "307c0aa0a5",
    "text": "INVERT",
    "at": [
@@ -11776,6 +12385,13 @@
    "text": "The chord",
    "at": [
     "studios/voices-georgia:16 writing(goal)"
+   ]
+  },
+  {
+   "id": "3091c8446f",
+   "text": "Voice",
+   "at": [
+    "studios/words-tone:14 choice(label)"
    ]
   },
   {
@@ -11797,6 +12413,13 @@
    "text": "A tremolo locked to the beat.",
    "at": [
     "presets/inserts:240 map:about"
+   ]
+  },
+  {
+   "id": "30a56dbd70",
+   "text": "Now the stranger sings the tune. Guido of Arezzo spread the use of lines in the eleventh century, so a singer could learn a song from the page alone.",
+   "at": [
+    "studios/writing-shape:15 chosen(recap)"
    ]
   },
   {
@@ -11876,6 +12499,13 @@
    "text": "EVERY PHASE ZERO, OR EVERY PHASE AT RANDOM",
    "at": [
     "effects/patch-whisper-robot:7 design.dsp about="
+   ]
+  },
+  {
+   "id": "3126100f10",
+   "text": "Oh below, ee above",
+   "at": [
+    "studios/words-break:14 choice(label)"
    ]
   },
   {
@@ -12016,6 +12646,13 @@
    "text": "Bani is the bass, mtkmeli leads in the middle, and modzakhili is on top. In many songs a whole group sings bani.",
    "at": [
     "studios/voices-georgia:15 singing(recap)"
+   ]
+  },
+  {
+   "id": "31c01961fc",
+   "text": "Hear the low note, the whistle, and both.",
+   "at": [
+    "studios/words-overtone:12 comparing(ask)"
    ]
   },
   {
@@ -12250,6 +12887,13 @@
    "text": "Hear both. Choose the one that stands still, with no beating in it.",
    "at": [
     "studios/chords-spectrum:13 choosing(ask)"
+   ]
+  },
+  {
+   "id": "32bad1d2ca",
+   "text": "Drum",
+   "at": [
+    "studios/words-tone:14 choice(label)"
    ]
   },
   {
@@ -12525,6 +13169,13 @@
    ]
   },
   {
+   "id": "33a457233a",
+   "text": "Strong and weak",
+   "at": [
+    "studios/words-stress:11 beating(goal)"
+   ]
+  },
+  {
    "id": "33a4af0c5d",
    "text": "Every kick",
    "at": [
@@ -12652,7 +13303,9 @@
    "id": "34118050b2",
    "text": "Plain",
    "at": [
-    "studios/sound-rough:20 one_way(label)"
+    "studios/sound-rough:20 one_way(label)",
+    "studios/words-lining:14 choice(label)",
+    "studios/writing-names:17 choice(label)"
    ]
   },
   {
@@ -12739,6 +13392,13 @@
    ]
   },
   {
+   "id": "3488d4611c",
+   "text": "Spread the last syllable over five notes.",
+   "at": [
+    "studios/words-melisma:15 changing(ask)"
+   ]
+  },
+  {
    "id": "3489dab8de",
    "text": "A ball over broken ground.",
    "at": [
@@ -12808,6 +13468,13 @@
    ]
   },
   {
+   "id": "34c3aa2538",
+   "text": "Change four signs.",
+   "at": [
+    "studios/writing-beats:18 ownpage(ask)"
+   ]
+  },
+  {
    "id": "34c45956b6",
    "text": "Now drag SPEED up to double. An octave higher, and over in half the time.",
    "at": [
@@ -12820,6 +13487,15 @@
    "at": [
     "libraries/euro-voices:323 @module"
    ]
+  },
+  {
+   "id": "34da76ee9d",
+   "text": "Where the fingers go",
+   "at": [
+    "studios/writing-fingers:1 @title",
+    "studios/writing-fingers:10 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "34de019006",
@@ -13105,6 +13781,13 @@
    ]
   },
   {
+   "id": "35d7f0688b",
+   "text": "Two signs share a beat. Hear two ways to share it.",
+   "at": [
+    "studios/writing-beats:15 compared(ask)"
+   ]
+  },
+  {
    "id": "35e07ac5c0",
    "text": "Cuts a break into eighths and shuffles them.",
    "at": [
@@ -13166,6 +13849,13 @@
    "text": "Take out the even ones",
    "at": [
     "studios/chords-spectrum:14 stacking(goal)"
+   ]
+  },
+  {
+   "id": "362b3611df",
+   "text": "Your own yodel",
+   "at": [
+    "studios/words-break:17 writing(goal)"
    ]
   },
   {
@@ -13286,6 +13976,15 @@
     "racks/west-cabinet:10 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "36a883e762",
+   "text": "low",
+   "at": [
+    "theory/fine-weather:14 map:labels",
+    "theory/talking-drum:14 map:labels",
+    "theory/yoruba-three-tones:14 map:labels"
+   ]
   },
   {
    "id": "36ad0c8c0e",
@@ -13434,6 +14133,21 @@
    ]
   },
   {
+   "id": "376cae57a9",
+   "text": "Inner rhymes",
+   "at": [
+    "theory/inner-rhymes:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "3771e57cd5",
+   "text": "Two of these open with a short syllable. Choose the one that opens with a long.",
+   "at": [
+    "studios/words-aruz:14 choosing(ask)"
+   ]
+  },
+  {
    "id": "37792e0dc3",
    "text": "Play C, G and the high C. Then come back through G to C.",
    "at": [
@@ -13520,6 +14234,13 @@
     "instruments/prepared-string:13 knob(tip)",
     "instruments/slap-tube:10 knob(tip)",
     "instruments/wind-harp:10 knob(tip)"
+   ]
+  },
+  {
+   "id": "37c832ba31",
+   "text": "Read the numbers",
+   "at": [
+    "studios/writing-numbers:12 tapped(goal)"
    ]
   },
   {
@@ -13710,6 +14431,13 @@
    "text": "How stiff the string is: its partials pulled sharp",
    "at": [
     "instruments/pickup-string:13 control(tip)"
+   ]
+  },
+  {
+   "id": "382bb0c0bc",
+   "text": "A melisma is heard best beside plain words.",
+   "at": [
+    "studios/words-melisma:17 writing(recap)"
    ]
   },
   {
@@ -14074,6 +14802,13 @@
    ]
   },
   {
+   "id": "398c990dee",
+   "text": "Make eight steps of silence in a row. Move shapes, or rub one out.",
+   "at": [
+    "studios/writing-picture:15 changed(ask)"
+   ]
+  },
+  {
    "id": "398d18ebb2",
    "text": "Two squares an octave apart, hollow and clear.",
    "at": [
@@ -14192,6 +14927,13 @@
    "max": 180
   },
   {
+   "id": "39f9a366a4",
+   "text": "One each",
+   "at": [
+    "studios/words-melisma:11 beating(goal)"
+   ]
+  },
+  {
    "id": "3a02edd980",
    "text": "The longest day: every chord opens from dusk to full light.",
    "at": [
@@ -14308,6 +15050,13 @@
    "max": 40
   },
   {
+   "id": "3a4d74b022",
+   "text": "Make it jump",
+   "at": [
+    "studios/words-break:12 changing(goal)"
+   ]
+  },
+  {
    "id": "3a5885cec2",
    "text": "You told them apart by colour alone. Your ear does this in a fraction of a second.",
    "at": [
@@ -14330,6 +15079,13 @@
    ]
   },
   {
+   "id": "3a6762f6ce",
+   "text": "Another gamelan",
+   "at": [
+    "studios/writing-skeleton:17 compared(goal)"
+   ]
+  },
+  {
    "id": "3a690e5380",
    "text": "Move mostly by step. After a leap larger than a fourth, step back. Approach the end by step in opposite directions.",
    "at": [
@@ -14341,6 +15097,13 @@
    "text": "You have a backbeat, a power chord and an entrance. The song keeps itself; the menu under its name gives you a file, or the sound of it.",
    "at": [
     "tutorials/rock:7 map:finish"
+   ]
+  },
+  {
+   "id": "3a7ce53f35",
+   "text": "You can type a tune like this in a message.",
+   "at": [
+    "studios/writing-numbers:18 ownpage(recap)"
    ]
   },
   {
@@ -14430,6 +15193,13 @@
    "text": "The same, in major",
    "at": [
     "studios/pitch-sevens:13 shifting(goal)"
+   ]
+  },
+  {
+   "id": "3ab6faa368",
+   "text": "High, mid and low are tones. In Nigeria teachers call them mi, re and do.",
+   "at": [
+    "studios/words-tone:12 changing(recap)"
    ]
   },
   {
@@ -14580,6 +15350,21 @@
    ]
   },
   {
+   "id": "3b42f457f9",
+   "text": "Lines are strings, and a number is a fret",
+   "at": [
+    "theory/tablature:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "3b47868bf8",
+   "text": "Numbers write a tune by its place in the key.",
+   "at": [
+    "studios/writing-numbers:19 carrying(recap)"
+   ]
+  },
+  {
    "id": "3b4dca4af7",
    "text": "Keep accents",
    "at": [
@@ -14622,6 +15407,13 @@
    "text": "STAMP SWEEP",
    "at": [
     "studios/dub-cartridge:44 pad_rect(label)"
+   ]
+  },
+  {
+   "id": "3b8a230b7d",
+   "text": "Every chord has another name now, and the page has not changed. In a studio that saves writing it all out again.",
+   "at": [
+    "studios/writing-chart:15 moved(recap)"
    ]
   },
   {
@@ -14764,6 +15556,20 @@
    ]
   },
   {
+   "id": "3c072c93df",
+   "text": "Most singers learn to hide the place where the voice changes. A yodeller goes over it on purpose, fast.",
+   "at": [
+    "studios/words-break:12 changing(recap)"
+   ]
+  },
+  {
+   "id": "3c0d7712c9",
+   "text": "Wider still",
+   "at": [
+    "studios/words-break:13 choice(label)"
+   ]
+  },
+  {
    "id": "3c1c8b6b32",
    "text": "Measure each peak before it reaches the output so the gain can fall in time.",
    "at": [
@@ -14881,6 +15687,13 @@
    "max": 40
   },
   {
+   "id": "3c83dc751e",
+   "text": "Hall and wall are a step late. Move each onto beat 4.",
+   "at": [
+    "studios/words-flow:13 changing(ask)"
+   ]
+  },
+  {
    "id": "3c87f31421",
    "text": "The last row becomes the first. Connect sweep straight to out to reverse it.",
    "at": [
@@ -14917,6 +15730,13 @@
    ]
   },
   {
+   "id": "3c9908f52d",
+   "text": "Tap the dark syllables, and leave out the short.",
+   "at": [
+    "studios/words-aruz:12 beating(ask)"
+   ]
+  },
+  {
    "id": "3c9f868e02",
    "text": "Noise through a filter that nearly sings: weather, in tune.",
    "at": [
@@ -14929,6 +15749,13 @@
    "text": "A tanpura in India holds such a drone under a whole performance. So do the drones of many bagpipes.",
    "at": [
     "studios/pitch-fifth:17 ringing_bars(recap)"
+   ]
+  },
+  {
+   "id": "3cc47ec31f",
+   "text": "Set the tones",
+   "at": [
+    "studios/words-tone:12 changing(goal)"
    ]
   },
   {
@@ -14958,6 +15785,13 @@
    "text": ", not a frame",
    "at": [
     "libraries/cube:138 fail"
+   ]
+  },
+  {
+   "id": "3cd3dbea84",
+   "text": "The ring is ban, the stroke of the clapper. The small marks are yan, eyes: the weak beats.",
+   "at": [
+    "studios/writing-beats:14 changed(recap)"
    ]
   },
   {
@@ -15019,6 +15853,13 @@
     "wipes/27-pinwheel:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "3d03f58947",
+   "text": "Four lines",
+   "at": [
+    "studios/writing-shape:15 choice(label)"
+   ]
   },
   {
    "id": "3d13995ba7",
@@ -15233,6 +16074,13 @@
    ]
   },
   {
+   "id": "3e526349f6",
+   "text": "The word waits while the voice goes on. One syllable over many notes is a melisma.",
+   "at": [
+    "studios/words-melisma:12 changing(recap)"
+   ]
+  },
+  {
    "id": "3e5a5abe57",
    "text": "Swing is a length: how long the first half of the beat is, against the second.",
    "at": [
@@ -15246,7 +16094,9 @@
     "studios/chance-phase:16 counting(goal)",
     "studios/colour-klang:16 making_own(goal)",
     "studios/pitch-gamelan:17 making(goal)",
-    "studios/sound-streams:18 shaping(goal)"
+    "studios/sound-streams:18 shaping(goal)",
+    "studios/words-lining:16 writing(goal)",
+    "studios/words-stress:17 writing(goal)"
    ]
   },
   {
@@ -15335,6 +16185,13 @@
    "text": "Hang the kempul",
    "at": [
     "studios/rhythm-colotomy:15 placing(goal)"
+   ]
+  },
+  {
+   "id": "3eab2ac0b2",
+   "text": "Only the long ones",
+   "at": [
+    "studios/words-aruz:12 beating(goal)"
    ]
   },
   {
@@ -15603,6 +16460,13 @@
    "text": "Four chords round, and no creeping: the comma is hidden in the fifths.",
    "at": [
     "studios/pitch-comma:18 making(recap)"
+   ]
+  },
+  {
+   "id": "3ff336153b",
+   "text": "Change three chords.",
+   "at": [
+    "studios/writing-chart:18 ownpage(ask)"
    ]
   },
   {
@@ -15962,6 +16826,15 @@
    ]
   },
   {
+   "id": "4193fea4bf",
+   "text": "Where the rhymes land",
+   "at": [
+    "studios/words-flow:1 @title",
+    "studios/words-flow:9 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "41957687a4",
    "text": "One that lasts",
    "at": [
@@ -16170,7 +17043,13 @@
    "id": "4283a62aac",
    "text": "Add your line to your song.",
    "at": [
-    "studios/colour-klang:17 keeping_piece(ask)"
+    "studios/colour-klang:17 keeping_piece(ask)",
+    "studios/words-lining:17 taking(ask)",
+    "studios/words-melisma:18 taking(ask)",
+    "studios/words-stress:18 taking(ask)",
+    "studios/words-tone:18 taking(ask)",
+    "studios/writing-fingers:19 carrying(ask)",
+    "studios/writing-skeleton:19 carrying(ask)"
    ]
   },
   {
@@ -16280,6 +17159,13 @@
    "text": "In Iran, put the quick flips on note 2.",
    "at": [
     "studios/melody-ornaments:14 gracing(ask)"
+   ]
+  },
+  {
+   "id": "42da95e60f",
+   "text": "One step up, and it is another word. A tune that forgets this says things nobody meant.",
+   "at": [
+    "studios/words-tone:13 changing(recap)"
    ]
   },
   {
@@ -16395,6 +17281,13 @@
    "text": "DNB RIG: ",
    "at": [
     "racks/dnb-rig:55 say"
+   ]
+  },
+  {
+   "id": "4378fed8cb",
+   "text": "Fill the gaps",
+   "at": [
+    "studios/writing-numbers:13 filling(goal)"
    ]
   },
   {
@@ -16608,6 +17501,13 @@
    ]
   },
   {
+   "id": "444dd622aa",
+   "text": "Long, short",
+   "at": [
+    "studios/writing-beats:15 choice(label)"
+   ]
+  },
+  {
    "id": "444e8de9ea",
    "text": "Play C, then B, then A flat.",
    "at": [
@@ -16641,6 +17541,13 @@
    "text": "The tune on top",
    "at": [
     "studios/chance-phase:14 reaching(goal)"
+   ]
+  },
+  {
+   "id": "445ed94545",
+   "text": "One note each",
+   "at": [
+    "studios/words-melisma:16 choice(label)"
    ]
   },
   {
@@ -16725,6 +17632,13 @@
    ]
   },
   {
+   "id": "44bb2ecaca",
+   "text": "Put two groups of dots on the page.",
+   "at": [
+    "studios/writing-picture:14 changed(ask)"
+   ]
+  },
+  {
    "id": "44c3ef041e",
    "text": "Bending to a note",
    "at": [
@@ -16741,6 +17655,13 @@
     "studios/rhythm-polymetre:9 map:title"
    ],
    "max": 40
+  },
+  {
+   "id": "44e5b280e1",
+   "text": "Up the page is up in sound. Even that is a habit, and a player may refuse it.",
+   "at": [
+    "studios/writing-picture:13 changed(recap)"
+   ]
   },
   {
    "id": "44e64c406c",
@@ -16843,6 +17764,13 @@
    ]
   },
   {
+   "id": "4517bc8ebd",
+   "text": "Hear the written line, then a player who works from it.",
+   "at": [
+    "studios/writing-skeleton:15 compared(ask)"
+   ]
+  },
+  {
    "id": "451acfd25e",
    "text": "Jhoomra: fourteen slow beats, 3 + 4 + 3 + 4, with a skip in the first and third parts.",
    "at": [
@@ -16878,6 +17806,15 @@
    "at": [
     "studios/west-200:60 step(ask)"
    ]
+  },
+  {
+   "id": "452dfb99e1",
+   "text": "When a word is a tune",
+   "at": [
+    "studios/words-tone:1 @title",
+    "studios/words-tone:9 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "455673bbb8",
@@ -17070,6 +18007,13 @@
    ]
   },
   {
+   "id": "4645f211c3",
+   "text": "Doh can be anywhere",
+   "at": [
+    "studios/writing-names:14 moved(goal)"
+   ]
+  },
+  {
    "id": "464b8fdf76",
    "text": "Three, two, two, three. An instrumental form called samai is built on it.",
    "at": [
@@ -17130,6 +18074,13 @@
     "libraries/euro-sound:9 pace(label)",
     "libraries/euro-sound:192 pace(label)",
     "libraries/euro-tools:549 pace(label)"
+   ]
+  },
+  {
+   "id": "467e2fa147",
+   "text": "Bring the others in two steps early or more.",
+   "at": [
+    "studios/words-lining:15 sliding(ask)"
    ]
   },
   {
@@ -17248,6 +18199,13 @@
    "max": 40
   },
   {
+   "id": "46d76af135",
+   "text": "This is tahrir, from Iran. Forest peoples of Central Africa yodel in many parts at once, and singers in Hawaii make much of the break too.",
+   "at": [
+    "studios/words-break:16 beating(recap)"
+   ]
+  },
+  {
    "id": "46daf50476",
    "text": "Go back to the two lines. Change two hits.",
    "at": [
@@ -17279,7 +18237,8 @@
    "id": "46f627a6cb",
    "text": "Take it apart",
    "at": [
-    "studios/sound-partials:15 choosing(goal)"
+    "studios/sound-partials:15 choosing(goal)",
+    "studios/words-overtone:12 comparing(goal)"
    ]
   },
   {
@@ -17287,6 +18246,13 @@
    "text": "Five of the seven strokes are left. Rumba in Cuba has close relatives of this line.",
    "at": [
     "studios/rhythm-bell:15 changing(recap)"
+   ]
+  },
+  {
+   "id": "471ea033d4",
+   "text": "Split a bar between two chords. Press the bar.",
+   "at": [
+    "studios/writing-chart:16 changed(ask)"
    ]
   },
   {
@@ -17580,6 +18546,20 @@
    ]
   },
   {
+   "id": "4869ba5549",
+   "text": "Choose the player who adds notes.",
+   "at": [
+    "studios/writing-beats:17 chosen(ask)"
+   ]
+  },
+  {
+   "id": "4869dca175",
+   "text": "Tap the beat, and hear where the words sit on it.",
+   "at": [
+    "studios/words-flow:11 beating(ask)"
+   ]
+  },
+  {
    "id": "486dd64141",
    "text": "Felt hardness: mellow to bright",
    "at": [
@@ -17773,6 +18753,13 @@
    "max": 180
   },
   {
+   "id": "491e3baa5e",
+   "text": "Old Regular Baptists in Kentucky and many African American churches line out too, each in a way you would know at once.",
+   "at": [
+    "studios/words-lining:16 writing(recap)"
+   ]
+  },
+  {
    "id": "492d1a5297",
    "text": "The light goes out of each chord and comes slowly back.",
    "at": [
@@ -17952,6 +18939,20 @@
    "text": "Listen for where the kick is not: the floor drops out at the third beat, and the toms and voices fall through the hole",
    "at": [
     "genres/gqom:5 map:about"
+   ]
+  },
+  {
+   "id": "4a24cc16c2",
+   "text": "The numbers show how long each note is. The characters left that to people who had learned the piece.",
+   "at": [
+    "studios/writing-beats:16 compared(recap)"
+   ]
+  },
+  {
+   "id": "4a252d6a8b",
+   "text": "Tap the last note of each four.",
+   "at": [
+    "studios/writing-skeleton:12 tapped(ask)"
    ]
   },
   {
@@ -18167,6 +19168,13 @@
    "max": 40
   },
   {
+   "id": "4b4475f26b",
+   "text": "Dots",
+   "at": [
+    "studios/writing-numbers:14 changed(goal)"
+   ]
+  },
+  {
    "id": "4b4557a2cb",
    "text": "Your own montuno",
    "at": [
@@ -18345,6 +19353,14 @@
    "text": "Use headphones. Turn Mix up and listen for the sound circling in time with the song.",
    "at": [
     "effects/patch-orbit:4 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "4c010955d8",
+   "text": "The metres of Persian verse, where length is the rhythm",
+   "at": [
+    "studios/words-aruz:4 @about"
    ],
    "max": 180
   },
@@ -18533,6 +19549,14 @@
    ]
   },
   {
+   "id": "4c942890c1",
+   "text": "A note for each syllable, or a syllable for many notes",
+   "at": [
+    "studios/words-melisma:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "4c99c4a8b9",
    "text": "Choose a repeatable deck and pattern of tape damage",
    "at": [
@@ -18552,6 +19576,13 @@
    "text": "A video cassette's wobble, with a tick now and then.",
    "at": [
     "presets/inserts:859 map:about"
+   ]
+  },
+  {
+   "id": "4cb0902ec9",
+   "text": "Hear the one who knows the tune, then one who has never heard it.",
+   "at": [
+    "studios/writing-shape:14 compared(ask)"
    ]
   },
   {
@@ -18868,6 +19899,13 @@
    ]
   },
   {
+   "id": "4e5f558783",
+   "text": "Another tuning",
+   "at": [
+    "studios/writing-fingers:15 compared(goal)"
+   ]
+  },
+  {
    "id": "4e66fd71cf",
    "text": "Slow it down",
    "at": [
@@ -18990,6 +20028,13 @@
    "text": "You have a beat, a bass line with slides and accents, and two parts. The song keeps itself; the menu under its name gives you a file.",
    "at": [
     "tutorials/acid:7 map:finish"
+   ]
+  },
+  {
+   "id": "4eb50a3be2",
+   "text": "The same note elsewhere",
+   "at": [
+    "studios/writing-fingers:14 changed(goal)"
    ]
   },
   {
@@ -19178,6 +20223,13 @@
    "max": 180
   },
   {
+   "id": "4f97e19bc2",
+   "text": "He jumped. He is forward. He asks for pardon. In Yoruba only the height of the last syllable tells them apart.",
+   "at": [
+    "studios/words-tone:11 beating(recap)"
+   ]
+  },
+  {
    "id": "4f9ad1789e",
    "text": "Fold the wave further. Listen for the bright, hollow ring.",
    "at": [
@@ -19332,6 +20384,13 @@
    "text": "EURO THREE PEAKS",
    "at": [
     "libraries/euro-sound:254 @module"
+   ]
+  },
+  {
+   "id": "501202411f",
+   "text": "Every notation leaves something out. This one leaves out nearly everything, and says so.",
+   "at": [
+    "studios/writing-picture:18 carrying(recap)"
    ]
   },
   {
@@ -19523,6 +20582,13 @@
    ]
   },
   {
+   "id": "50aafbf009",
+   "text": "In Central Java the weight falls at the end of a group, and not at its start. Four notes are a gatra.",
+   "at": [
+    "studios/writing-skeleton:12 tapped(recap)"
+   ]
+  },
+  {
    "id": "50b13db4c6",
    "text": "After a leap a tune often turns and fills in what it jumped over. It is a habit, and not a law.",
    "at": [
@@ -19572,6 +20638,13 @@
    "at": [
     "studios/harmony-lab:35 tab(label)",
     "studios/life-sequencer:21 pad_toggle(label)"
+   ]
+  },
+  {
+   "id": "50c4374a21",
+   "text": "With the bonang",
+   "at": [
+    "studios/writing-skeleton:15 choice(label)"
    ]
   },
   {
@@ -19630,6 +20703,13 @@
    ]
   },
   {
+   "id": "50f700d6e2",
+   "text": "In a tone language the words are already half a melody.",
+   "at": [
+    "studios/words-tone:17 writing(recap)"
+   ]
+  },
+  {
    "id": "50f77d04fe",
    "text": "The same, two octaves lower. Raise the second tone until it is smooth.",
    "at": [
@@ -19665,6 +20745,13 @@
     "theory/highland-seconds:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "513629a3f4",
+   "text": "Leave some out",
+   "at": [
+    "studios/writing-skeleton:16 changed(goal)"
+   ]
   },
   {
    "id": "5137b3c276",
@@ -19865,6 +20952,21 @@
    "max": 40
   },
   {
+   "id": "520d9b5059",
+   "text": "One bar, one number",
+   "at": [
+    "studios/writing-chart:12 tapped(goal)"
+   ]
+  },
+  {
+   "id": "520f3fed97",
+   "text": "Rhyme on four",
+   "at": [
+    "theory/rhyme-on-four:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "52100cb36f",
    "text": "A sharp comb filter that rings like a pipe.",
    "at": [
@@ -19922,6 +21024,13 @@
     "pictures/sundown:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "523b8131d6",
+   "text": "Draw a line that goes up.",
+   "at": [
+    "studios/writing-picture:13 changed(ask)"
+   ]
   },
   {
    "id": "52462f01e5",
@@ -20175,6 +21284,13 @@
    "max": 40
   },
   {
+   "id": "5336083303",
+   "text": "A dash after the number is minor. A plain number is major, whatever the chord would be in the scale.",
+   "at": [
+    "studios/writing-chart:14 changed(recap)"
+   ]
+  },
+  {
    "id": "533ab89777",
    "text": "Adi",
    "at": [
@@ -20303,6 +21419,13 @@
    ]
   },
   {
+   "id": "53b32c59f2",
+   "text": "The others come in",
+   "at": [
+    "studios/words-lining:15 slider(label)"
+   ]
+  },
+  {
    "id": "53b5882287",
    "text": "Orrery Bronze",
    "at": [
@@ -20420,6 +21543,13 @@
    "text": "Give a whole key number from 0 to 127.",
    "at": [
     "libraries/pitch:63 fail"
+   ]
+  },
+  {
+   "id": "5409076cb3",
+   "text": "Change four numbers.",
+   "at": [
+    "studios/writing-fingers:18 ownpage(ask)"
    ]
   },
   {
@@ -20581,6 +21711,14 @@
    "max": 40
   },
   {
+   "id": "547ef89821",
+   "text": "Jianpu: numbers for the notes, with dots and lines",
+   "at": [
+    "studios/writing-numbers:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "5485c8d057",
    "text": "Do not go home yet",
    "at": [
@@ -20672,6 +21810,13 @@
    "text": "Change three things: notes, or the note held under them.",
    "at": [
     "studios/melody-rest:17 making(ask)"
+   ]
+  },
+  {
+   "id": "550b3e1ec2",
+   "text": "The whistle stays on one step. Move it about until it has used five.",
+   "at": [
+    "studios/words-overtone:13 changing(ask)"
    ]
   },
   {
@@ -21044,6 +22189,15 @@
    ]
   },
   {
+   "id": "569f206186",
+   "text": "Hear all three.",
+   "at": [
+    "studios/words-break:13 comparing(ask)",
+    "studios/words-melisma:16 comparing(ask)",
+    "studios/writing-picture:12 compared(ask)"
+   ]
+  },
+  {
    "id": "569fb07bc1",
    "text": "Move the filter by hand or let the loudness of each hit move it for you.",
    "at": [
@@ -21226,6 +22380,13 @@
    ]
   },
   {
+   "id": "574dcf3762",
+   "text": "Before the leader has finished",
+   "at": [
+    "studios/words-lining:15 sliding(goal)"
+   ]
+  },
+  {
    "id": "575f13bd64",
    "text": "The 208's random voltage source: a new level at each pulse (the key until the pulser is cabled), held until the next,",
    "at": [
@@ -21395,6 +22556,13 @@
    "max": 180
   },
   {
+   "id": "5825d717e7",
+   "text": "Move the capo to a fret from 3 to 5.",
+   "at": [
+    "studios/writing-fingers:16 moved(ask)"
+   ]
+  },
+  {
    "id": "5836b271ac",
    "text": "Flip",
    "at": [
@@ -21414,6 +22582,13 @@
    "text": "many it goes round; ONCE at 1 stops it at the last, an envelope of any shape. START (the key until a pulse is cabled)",
    "at": [
     "libraries/west200-generators:15 @module about"
+   ]
+  },
+  {
+   "id": "583d023f1e",
+   "text": "Add your pattern to your song.",
+   "at": [
+    "studios/writing-names:19 carrying(ask)"
    ]
   },
   {
@@ -21685,6 +22860,13 @@
    "max": 180
   },
   {
+   "id": "595eb63e72",
+   "text": "Show it to a friend before you play it. What do they hear?",
+   "at": [
+    "studios/writing-picture:17 ownpage(recap)"
+   ]
+  },
+  {
    "id": "5965634bc4",
    "text": "The missing kick now lands halfway between two and three. Keep your foot steady.",
    "at": [
@@ -21742,6 +22924,13 @@
    ]
   },
   {
+   "id": "59b0eff5e5",
+   "text": "The same numbers, on a guitar tuned another way.",
+   "at": [
+    "studios/writing-fingers:15 compared(ask)"
+   ]
+  },
+  {
    "id": "59b5484c1a",
    "text": "Sixteen wings near one note.",
    "at": [
@@ -21768,6 +22957,14 @@
    "at": [
     "tutorials/bigger:21 map:recap"
    ]
+  },
+  {
+   "id": "59c439c818",
+   "text": "The metre of the Shahnameh: short, long, long",
+   "at": [
+    "theory/motaqareb:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "59c5f2e88c",
@@ -22080,6 +23277,22 @@
    ]
   },
   {
+   "id": "5b29bfa0a5",
+   "text": "Nashville numbers: a chord to a bar, in any key",
+   "at": [
+    "studios/writing-chart:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "5b2eeebf66",
+   "text": "A syllable that counts as a long one and a short one",
+   "at": [
+    "theory/overlong:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "5b2f259f84",
    "text": "A modelled reed electric piano.",
    "at": [
@@ -22161,6 +23374,14 @@
    ]
   },
   {
+   "id": "5b72460e5e",
+   "text": "A page of shapes, and players who must decide what they mean",
+   "at": [
+    "studios/writing-picture:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "5b772b7bfd",
    "text": "Shuffle",
    "at": [
@@ -22219,6 +23440,13 @@
    "text": "Punchy FM clav, plucked wire snap.",
    "at": [
     "presets/recipes:63 map:about"
+   ]
+  },
+  {
+   "id": "5b9170753d",
+   "text": "Tap once for each syllable.",
+   "at": [
+    "studios/words-melisma:11 beating(ask)"
    ]
   },
   {
@@ -22536,6 +23764,13 @@
    ]
   },
   {
+   "id": "5cc8ba476c",
+   "text": "The metres in use repeat a foot, or two feet in turn. Say yours aloud: is there something that comes back?",
+   "at": [
+    "studios/words-aruz:17 writing(recap)"
+   ]
+  },
+  {
    "id": "5cca3041ec",
    "text": "BAND CUES",
    "at": [
@@ -22554,6 +23789,13 @@
    "text": "Put in ♭VII9, then ♭VI9, then ♭VII9.",
    "at": [
     "studios/chords-sliding:14 filling(ask)"
+   ]
+  },
+  {
+   "id": "5ce215e4c1",
+   "text": "Your own bones",
+   "at": [
+    "studios/writing-skeleton:18 ownpage(goal)"
    ]
   },
   {
@@ -22701,6 +23943,13 @@
     "studios/pitch-sevens:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "5d5f396b38",
+   "text": "Choose the scale where some letters have a line under them.",
+   "at": [
+    "studios/writing-names:17 chosen(ask)"
+   ]
   },
   {
    "id": "5d65fb8bbb",
@@ -22959,6 +24208,14 @@
    "max": 40
   },
   {
+   "id": "5e580cd91c",
+   "text": "A leader gives out a line, and everybody sings it back slowly, each in their own way",
+   "at": [
+    "theory/lining-out:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "5e5a05755a",
    "text": "Two brass players never match pitch to the exact cent; that gentle beating gives a horn section its weight.",
    "at": [
@@ -22977,6 +24234,13 @@
    "text": "Warmth",
    "at": [
     "studios/sing-a-line:15 knobrange(label)"
+   ]
+  },
+  {
+   "id": "5e7e37bbca",
+   "text": "Quick and slow",
+   "at": [
+    "studios/words-lining:12 comparing(goal)"
    ]
   },
   {
@@ -23062,7 +24326,8 @@
    "id": "5ece027f2c",
    "text": "All of them",
    "at": [
-    "studios/chance-bells:16 reaching(goal)"
+    "studios/chance-bells:16 reaching(goal)",
+    "studios/words-lining:12 choice(label)"
    ]
   },
   {
@@ -23141,6 +24406,14 @@
    ]
   },
   {
+   "id": "5f06165c11",
+   "text": "Signs over the words that show which way the voice goes",
+   "at": [
+    "theory/neumes:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "5f076dd516",
    "text": "A guitar's attack, then a saw.",
    "at": [
@@ -23205,6 +24478,13 @@
     "effects/doubler:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "5f27ffa87d",
+   "text": "The wider the leap, the plainer the change of voice.",
+   "at": [
+    "studios/words-break:13 comparing(recap)"
+   ]
   },
   {
    "id": "5f38f4577f",
@@ -23302,6 +24582,13 @@
    ]
   },
   {
+   "id": "5f994d3686",
+   "text": "One sign is one movement of the voice, on one syllable. These are neumes. Singers in Europe wrote them over the words from the ninth century.",
+   "at": [
+    "studios/writing-shape:12 tapped(recap)"
+   ]
+  },
+  {
    "id": "5f9d59def8",
    "text": "Equal sevens",
    "at": [
@@ -23375,6 +24662,22 @@
    "text": "Choirs and string quartets drift to the still one when they hold a long chord.",
    "at": [
     "studios/pitch-third:13 telling(recap)"
+   ]
+  },
+  {
+   "id": "60151b3cad",
+   "text": "The leader and the rest",
+   "at": [
+    "studios/words-lining:1 @title",
+    "studios/words-lining:9 map:title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "602b86df34",
+   "text": "Every voice holds these harmonics. You hear vowels by them all day.",
+   "at": [
+    "studios/words-overtone:17 taking(recap)"
    ]
   },
   {
@@ -23558,6 +24861,13 @@
    "max": 180
   },
   {
+   "id": "60d55462f9",
+   "text": "You can run on a vowel, and not on a t or a p. Singers look for a syllable that ends open.",
+   "at": [
+    "studios/words-melisma:15 changing(recap)"
+   ]
+  },
+  {
    "id": "60d7407cf5",
    "text": "Silence the bass in part 3 only.",
    "at": [
@@ -23711,6 +25021,13 @@
    "text": ". Where does it pause?",
    "at": [
     "libraries/genre-ears:69 step(ask)"
+   ]
+  },
+  {
+   "id": "613a127759",
+   "text": "Ho, jo and lo below, di and ri above: the syllables of a yodel are chosen for this.",
+   "at": [
+    "studios/words-break:14 choosing(recap)"
    ]
   },
   {
@@ -23912,6 +25229,13 @@
    ]
   },
   {
+   "id": "621c16b445",
+   "text": "Singers of soul and gospel call it a run. It can fall, climb, or turn round one note.",
+   "at": [
+    "studios/words-melisma:13 writing(recap)"
+   ]
+  },
+  {
    "id": "621f8b64c0",
    "text": "Twelve bars",
    "at": [
@@ -24048,6 +25372,14 @@
    ]
   },
   {
+   "id": "62904308be",
+   "text": "A line of words with its strong syllables on the beats",
+   "at": [
+    "theory/strong-on-the-beat:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "62965a640f",
    "text": "The bass keeps time. A treble note starts early and continues across a strong beat. That is syncopation.",
    "at": [
@@ -24090,6 +25422,13 @@
    "text": "The recorded cello played low as a bowed bass, without vibrato.",
    "at": [
     "presets/strings:90 map:about"
+   ]
+  },
+  {
+   "id": "62a28efdba",
+   "text": "The line has been sung. Turn lay and ee over.",
+   "at": [
+    "studios/words-break:15 changing(ask)"
    ]
   },
   {
@@ -24217,6 +25556,13 @@
    "max": 40
   },
   {
+   "id": "632965e275",
+   "text": "\"Able is the one who knows\": Ferdowsi, in the Shahnameh, about the year 1000.",
+   "at": [
+    "studios/words-aruz:11 beating(recap)"
+   ]
+  },
+  {
    "id": "6334fa6a33",
    "text": "Press Back to the start, then Play. Count the silent beat and listen for the chord when the bass returns. How does it compare with the first version?",
    "at": [
@@ -24285,6 +25631,13 @@
    "text": "A held low voice over a recorded church organ.",
    "at": [
     "presets/voice:364 map:about"
+   ]
+  },
+  {
+   "id": "635d89ccb3",
+   "text": "Earle Brown wrote pages that can be read either way up. Cornelius Cardew drew the 193 pages of Treatise with no key to the signs.",
+   "at": [
+    "studios/writing-picture:16 compared(recap)"
    ]
   },
   {
@@ -24401,6 +25754,13 @@
    ]
   },
   {
+   "id": "63f90bc4fa",
+   "text": "A name you can sing is a notation you can carry in your head.",
+   "at": [
+    "studios/writing-names:19 carrying(recap)"
+   ]
+  },
+  {
    "id": "63fa03cdbc",
    "text": "Each square shares one time. Double both divisors for larger blocks.",
    "at": [
@@ -24464,6 +25824,13 @@
    "text": "Ride the cutoff",
    "at": [
     "studios/acid-line:75 step(goal)"
+   ]
+  },
+  {
+   "id": "6439c7ad64",
+   "text": "Spread one out",
+   "at": [
+    "studios/words-melisma:12 changing(goal)"
    ]
   },
   {
@@ -24880,6 +26247,14 @@
    "max": 80
   },
   {
+   "id": "65af2082fe",
+   "text": "The same two bars with a second rhyme inside each",
+   "at": [
+    "theory/inner-rhymes:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "65b0cbe9cd",
    "text": "The 246 sequential voltage source: sixteen stages, two rows (A1 to B16), moved on by a pulse as the 245 is.",
    "at": [
@@ -24924,6 +26299,13 @@
    "text": "Split the gallop",
    "at": [
     "studios/sound-streams:11 setting(goal)"
+   ]
+  },
+  {
+   "id": "65cb06ab4f",
+   "text": "Sanskrit",
+   "at": [
+    "studios/words-aruz:16 choice(label)"
    ]
   },
   {
@@ -25113,6 +26495,13 @@
    "max": 40
   },
   {
+   "id": "66ac533a8d",
+   "text": "Lift one word",
+   "at": [
+    "studios/words-stress:14 changing(goal)"
+   ]
+  },
+  {
    "id": "66b475f3db",
    "text": "Write I, vi, IV, V and I in root position. Let the upper voices hold or move by step where possible.",
    "at": [
@@ -25166,6 +26555,13 @@
    "text": "Ensemble chorus",
    "at": [
     "libraries/gm-bank-ext:283 control(tip)"
+   ]
+  },
+  {
+   "id": "66f7ff7f96",
+   "text": "Sa Re Ga Ma Pa Dha Ni, written by their first letters. The names together are called sargam.",
+   "at": [
+    "studios/writing-names:15 tapped(recap)"
    ]
   },
   {
@@ -25405,6 +26801,13 @@
    ]
   },
   {
+   "id": "67da5eafa5",
+   "text": "Songs that tell a story stay close to this. So does rap.",
+   "at": [
+    "studios/words-melisma:14 changing(recap)"
+   ]
+  },
+  {
    "id": "67ddb8b95a",
    "text": "They are in time, but not at the same instant. Now you can tell that there are two.",
    "at": [
@@ -25455,6 +26858,13 @@
     "songs/band-afrobeat:2294 map:added",
     "songs/band-afrobeat:2295 map:added",
     "songs/band-afrobeat:2296 map:added"
+   ]
+  },
+  {
+   "id": "681ac416c4",
+   "text": "A line under a number halves it, and a dash after it adds a beat. So the page shows time as well.",
+   "at": [
+    "studios/writing-numbers:15 changed(recap)"
    ]
   },
   {
@@ -25737,6 +27147,14 @@
     "theory/whole-tone:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "6943e1f28f",
+   "text": "Signs that show which way the voice goes, and the lines that came after them",
+   "at": [
+    "studios/writing-shape:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "6943f82418",
@@ -26038,6 +27456,13 @@
     "effects/patch-ring-mod:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "6a5bb44d6b",
+   "text": "One set",
+   "at": [
+    "studios/writing-skeleton:17 choice(label)"
+   ]
   },
   {
    "id": "6a658d6a00",
@@ -26403,6 +27828,13 @@
    ]
   },
   {
+   "id": "6b8fe08b91",
+   "text": "A metre of your own",
+   "at": [
+    "studios/words-aruz:17 writing(goal)"
+   ]
+  },
+  {
    "id": "6b9d596cd3",
    "text": "Slow it down until it gallops again.",
    "at": [
@@ -26631,6 +28063,13 @@
    ]
   },
   {
+   "id": "6c71ca7c5a",
+   "text": "The numbers count harmonics: 8 is eight times as fast as the low note. There is nothing to sing between two steps, and 7 and 11 are mostly left out.",
+   "at": [
+    "studios/words-overtone:13 changing(recap)"
+   ]
+  },
+  {
    "id": "6c8d7ffdd3",
    "text": "WEST CABINET: ",
    "at": [
@@ -26755,6 +28194,13 @@
    "text": "Mesu boche, the half voice, sits on top of the chord and moves the most of the three.",
    "at": [
     "studios/voices-sardinia:19 leaving_only(recap)"
+   ]
+  },
+  {
+   "id": "6d2ce16438",
+   "text": "Speakers of English make some syllables louder, longer and higher than others. That is stress, and here strong and weak take turns.",
+   "at": [
+    "studios/words-stress:11 beating(recap)"
    ]
   },
   {
@@ -26884,10 +28330,24 @@
    ]
   },
   {
+   "id": "6dbc49bb4d",
+   "text": "Every up and down is right, and the tune is another. The signs do not say how far. They were for singers who knew it already.",
+   "at": [
+    "studios/writing-shape:14 compared(recap)"
+   ]
+  },
+  {
    "id": "6dbd82a0a4",
    "text": "Tunes that only climb are rare. Voices start with a full breath, and sink as it runs out.",
    "at": [
     "studios/melody-contour:16 shaping(recap)"
+   ]
+  },
+  {
+   "id": "6dc3dfd1e3",
+   "text": "Change three words, lengths or heights of the leader's.",
+   "at": [
+    "studios/words-lining:16 writing(ask)"
    ]
   },
   {
@@ -27059,6 +28519,13 @@
    ]
   },
   {
+   "id": "6e55448668",
+   "text": "In kargyraa the folds above the vocal cords join in at half the speed, and a note sounds an octave below the one being sung.",
+   "at": [
+    "studios/words-overtone:15 comparing(recap)"
+   ]
+  },
+  {
    "id": "6e5f4fb4ce",
    "text": "Hear the empty part",
    "at": [
@@ -27071,6 +28538,14 @@
    "at": [
     "studios/sound-streams:17 one_way(label)"
    ]
+  },
+  {
+   "id": "6e731cf6d3",
+   "text": "Languages where height is part of the word: Yoruba and Cantonese",
+   "at": [
+    "studios/words-tone:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "6e7cd458c3",
@@ -27127,6 +28602,13 @@
    "text": "MIX blends the waves round the point. STEP plays the nearest one alone, like an old chip changing waves.",
    "at": [
     "studios/cubes:29 cubestep(recap)"
+   ]
+  },
+  {
+   "id": "6eb4e48a8d",
+   "text": "Hear where the big gong falls. Circle that number.",
+   "at": [
+    "studios/writing-skeleton:14 changed(ask)"
    ]
   },
   {
@@ -27200,6 +28682,13 @@
    "text": "Four men stand close in a circle. Boche has the words, and the three others sing syllables such as bim and bam.",
    "at": [
     "studios/voices-sardinia:16 listening(recap)"
+   ]
+  },
+  {
+   "id": "6eee19f199",
+   "text": "Set the metre",
+   "at": [
+    "studios/words-aruz:13 changing(goal)"
    ]
   },
   {
@@ -27419,6 +28908,13 @@
    ]
   },
   {
+   "id": "6fa4e33f64",
+   "text": "Version two",
+   "at": [
+    "studios/words-flow:14 choice(label)"
+   ]
+  },
+  {
    "id": "6fa9b261f1",
    "text": "Wide ensemble, bowed string shimmer.",
    "at": [
@@ -27504,6 +29000,13 @@
    "text": "+ STAMP CHORD",
    "at": [
     "studios/chord-compass:57 action_btn_args(label)"
+   ]
+  },
+  {
+   "id": "6fec548b63",
+   "text": "All of it is in the low voice. Press every second syllable to turn it over.",
+   "at": [
+    "studios/words-break:12 changing(ask)"
    ]
   },
   {
@@ -27769,6 +29272,13 @@
    ]
   },
   {
+   "id": "710f2595a3",
+   "text": "Your own pattern",
+   "at": [
+    "studios/writing-names:18 ownpage(goal)"
+   ]
+  },
+  {
    "id": "710fc49b05",
    "text": "Choose Quarter tones.",
    "at": [
@@ -27801,7 +29311,8 @@
    "id": "7123b673f4",
    "text": "Leave a space",
    "at": [
-    "lessons/one:25 step(title)"
+    "lessons/one:25 step(title)",
+    "studios/writing-picture:15 changed(goal)"
    ]
   },
   {
@@ -27973,6 +29484,13 @@
    "max": 180
   },
   {
+   "id": "71c0648895",
+   "text": "Two chords are missing. Listen, and write them in.",
+   "at": [
+    "studios/writing-chart:13 filling(ask)"
+   ]
+  },
+  {
    "id": "71c0a7b9ec",
    "text": "Mute every part but LEAD. Follow the ",
    "at": [
@@ -28033,6 +29551,15 @@
    "max": 180
   },
   {
+   "id": "71e5b1f872",
+   "text": "Piano",
+   "at": [
+    "studios/writing-chart:17 choice(label)",
+    "studios/writing-picture:12 choice(label)",
+    "studios/writing-picture:17 choice(label)"
+   ]
+  },
+  {
    "id": "71e717c8c5",
    "text": "Bhairavi: the raga that ends a concert.",
    "at": [
@@ -28074,6 +29601,20 @@
    "text": "Let peaks through and turn down the sound between them. Hold the gate open for 15 ms after a peak.",
    "at": [
     "effects/noise-gate:6 about"
+   ]
+  },
+  {
+   "id": "71fc360fc2",
+   "text": "The next step",
+   "at": [
+    "studios/writing-names:16 filling(goal)"
+   ]
+  },
+  {
+   "id": "71fd712fc0",
+   "text": "The page tells your hand what to do. It never says which note comes out.",
+   "at": [
+    "studios/writing-fingers:13 filling(recap)"
    ]
   },
   {
@@ -28134,6 +29675,15 @@
    "at": [
     "studios/chance-even:11 counting(goal)"
    ]
+  },
+  {
+   "id": "7248421f55",
+   "text": "A drawing to play",
+   "at": [
+    "studios/writing-picture:1 @title",
+    "studios/writing-picture:10 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "7251a53a49",
@@ -28456,6 +30006,20 @@
    ]
   },
   {
+   "id": "73d4318ae0",
+   "text": "Cantonese has six tones. For a tune they work as three heights, by where each one ends.",
+   "at": [
+    "studios/words-tone:15 beating(recap)"
+   ]
+  },
+  {
+   "id": "73e3a81c65",
+   "text": "Make it minor",
+   "at": [
+    "studios/writing-chart:14 changed(goal)"
+   ]
+  },
+  {
    "id": "73e47d4a5a",
    "text": "The end",
    "at": [
@@ -28537,6 +30101,13 @@
    "text": "EURO BELL",
    "at": [
     "libraries/euro-models:84 @module"
+   ]
+  },
+  {
+   "id": "7427a18d6e",
+   "text": "Five or six notes are enough. Tuvan singers imitate wind, water and birds with them.",
+   "at": [
+    "studios/words-overtone:16 writing(recap)"
    ]
   },
   {
@@ -28676,6 +30247,13 @@
    "text": "WAVEFOLDER",
    "at": [
     "libraries/west:104 @module"
+   ]
+  },
+  {
+   "id": "74d249b135",
+   "text": "Tap the first beat of each bar.",
+   "at": [
+    "studios/writing-chart:12 tapped(ask)"
    ]
   },
   {
@@ -28967,6 +30545,14 @@
    ]
   },
   {
+   "id": "75cb89e382",
+   "text": "Lining out",
+   "at": [
+    "theory/lining-out:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "75cc7df967",
    "text": "Play a sound and listen for its fragments.",
    "at": [
@@ -29032,6 +30618,14 @@
    ]
   },
   {
+   "id": "760f964be2",
+   "text": "A French line, whose weight falls at the end of each phrase",
+   "at": [
+    "theory/au-clair-de-la-lune:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "7624272081",
    "text": "Four places with names: hum, buzz, grit and glass. The sound stands nearest ",
    "at": [
@@ -29067,6 +30661,13 @@
    ]
   },
   {
+   "id": "765ba08f8e",
+   "text": "Write what must be the same, and leave out what each player will do better.",
+   "at": [
+    "studios/writing-chart:19 carrying(recap)"
+   ]
+  },
+  {
    "id": "765c269bf7",
    "text": "A vowel from trains of short pulses, near an old speech chip.",
    "at": [
@@ -29095,12 +30696,27 @@
    ]
   },
   {
+   "id": "766375533c",
+   "text": "Each line is a string, and the number says which fret to press. 0 is the open string. This is tablature, and the tune is Greensleeves, from about 1580.",
+   "at": [
+    "studios/writing-fingers:12 tapped(recap)"
+   ]
+  },
+  {
    "id": "766a669d64",
    "text": "Mortar",
    "at": [
     "pictures/brickwork:72 design.control label="
    ],
    "max": 16
+  },
+  {
+   "id": "76738f338c",
+   "text": "A song as a list of chord numbers, one to a bar",
+   "at": [
+    "theory/numbers:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "7677d6055b",
@@ -29135,6 +30751,15 @@
    "text": "Title",
    "at": [
     "pictures/title-card:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "768f31adca",
+   "text": "The bones of a piece",
+   "at": [
+    "studios/writing-skeleton:1 @title",
+    "studios/writing-skeleton:10 map:title"
    ],
    "max": 40
   },
@@ -29175,6 +30800,13 @@
     "theory/katsanzaira:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "76b8f035f1",
+   "text": "Another singer",
+   "at": [
+    "studios/writing-numbers:16 moved(goal)"
+   ]
   },
   {
    "id": "76bec7b008",
@@ -29248,6 +30880,14 @@
     "studios/pitch-twelve:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "77346d0447",
+   "text": "down",
+   "at": [
+    "studios/writing-shape:13 pen(label)",
+    "studios/writing-shape:17 pen(label)"
+   ]
   },
   {
    "id": "77361fca96",
@@ -29535,6 +31175,13 @@
    ]
   },
   {
+   "id": "78543a11df",
+   "text": "The page says 1 = C or 1 = E at the top, and the rest stays. Rousseau, in 1742, offered France a system of numbers for just this.",
+   "at": [
+    "studios/writing-numbers:16 moved(recap)"
+   ]
+  },
+  {
    "id": "7863b3573a",
    "text": "down at DOWN, so a harmonic sound turns clangorous: two chains of all-passes a quarter cycle apart (90 degrees within",
    "at": [
@@ -29564,6 +31211,13 @@
    "text": "Build F major three times. Put F, A, then C lowest. Use both tracks.",
    "at": [
     "courses/harmony:41 guide(prompt)"
+   ]
+  },
+  {
+   "id": "7895fd8cfa",
+   "text": "Two lengths",
+   "at": [
+    "studios/words-aruz:11 beating(goal)"
    ]
   },
   {
@@ -29646,6 +31300,13 @@
     "wipes/86-diagonal-cross:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "78ea05dae9",
+   "text": "After the words",
+   "at": [
+    "studios/words-break:15 changing(goal)"
+   ]
   },
   {
    "id": "78eacc6d0a",
@@ -29746,6 +31407,15 @@
     "pictures/surf:52 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "7940268420",
+   "text": "The drum says it",
+   "at": [
+    "studios/words-tone:14 comparing(goal)",
+    "theory/talking-drum:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "79442f28e0",
@@ -30073,6 +31743,13 @@
    ]
   },
   {
+   "id": "7a6c49aed1",
+   "text": "Three ways",
+   "at": [
+    "studios/words-melisma:16 comparing(goal)"
+   ]
+  },
+  {
    "id": "7a7612d879",
    "text": "Find the places where it shakes in four, in five and in six parts.",
    "at": [
@@ -30162,6 +31839,13 @@
     "theory/habanera:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "7af5709966",
+   "text": "Choose the vowels that let the high notes ring.",
+   "at": [
+    "studios/words-break:14 choosing(ask)"
+   ]
   },
   {
    "id": "7b0b7a6058",
@@ -30386,7 +32070,9 @@
     "studios/chance-round:14 reaching(play)",
     "studios/chance-round:17 reaching(play)",
     "studios/chance-row:16 reaching(play)",
-    "studios/chance-row:18 counting(play)"
+    "studios/chance-row:18 counting(play)",
+    "studios/writing-shape:13 pen(label)",
+    "studios/writing-shape:17 pen(label)"
    ]
   },
   {
@@ -30475,6 +32161,13 @@
    ]
   },
   {
+   "id": "7c64f13175",
+   "text": "In French",
+   "at": [
+    "studios/words-stress:16 beating(goal)"
+   ]
+  },
+  {
    "id": "7c6969c760",
    "text": "Count ONE two three, TWO two three, THREE two three. The dotted figure starts each descent.",
    "at": [
@@ -30523,6 +32216,20 @@
     "loss/machines:28 map:hint"
    ],
    "max": 104
+  },
+  {
+   "id": "7c8e6defe0",
+   "text": "Lowered notes",
+   "at": [
+    "studios/writing-names:17 chosen(goal)"
+   ]
+  },
+  {
+   "id": "7c9fa4b305",
+   "text": "Same page, same fingers, wrong tune. Tablature is only right for the tuning it was written in.",
+   "at": [
+    "studios/writing-fingers:15 compared(recap)"
+   ]
   },
   {
    "id": "7ca5b6d23d",
@@ -30574,6 +32281,13 @@
     "theory/yu:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "7cc03fd9da",
+   "text": "Your own chart",
+   "at": [
+    "studios/writing-chart:18 ownpage(goal)"
+   ]
   },
   {
    "id": "7ccb442409",
@@ -30708,6 +32422,13 @@
     "racks/walnut-bear:5 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "7d196b86e7",
+   "text": "Now give the stranger a page with lines.",
+   "at": [
+    "studios/writing-shape:15 chosen(ask)"
+   ]
   },
   {
    "id": "7d23c91883",
@@ -30961,6 +32682,14 @@
    "max": 180
   },
   {
+   "id": "7df80651cc",
+   "text": "The skeleton of a piece for gamelan, in numbers",
+   "at": [
+    "theory/balungan:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "7dfa1ff68c",
    "text": "All at once",
    "at": [
@@ -31040,10 +32769,32 @@
    ]
   },
   {
+   "id": "7e49909d54",
+   "text": "Lines, dots and blocks, and no rule for reading them",
+   "at": [
+    "theory/drawn-score:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "7e4e8e1aef",
    "text": "In the villages of the Shopi, round Sofia, one or two women lead and the rest hold the note below.",
    "at": [
     "studios/voices-bulgaria:11 holding(recap)"
+   ]
+  },
+  {
+   "id": "7e53821f70",
+   "text": "Numbers",
+   "at": [
+    "studios/writing-beats:16 choice(label)"
+   ]
+  },
+  {
+   "id": "7e58ac29ce",
+   "text": "Three players",
+   "at": [
+    "studios/writing-chart:17 compared(goal)"
    ]
   },
   {
@@ -31125,6 +32876,13 @@
    ]
   },
   {
+   "id": "7eb6c4403c",
+   "text": "Write the bones, and trust the players with the rest.",
+   "at": [
+    "studios/writing-skeleton:19 carrying(recap)"
+   ]
+  },
+  {
    "id": "7ee664155f",
    "text": "One long note, cut from above and tapped from below. Pipers cannot stop their sound, so this is how they part it.",
    "at": [
@@ -31180,7 +32938,8 @@
    "id": "7f29257ad8",
    "text": "The other way",
    "at": [
-    "studios/voices-against:11 singing(goal)"
+    "studios/voices-against:11 singing(goal)",
+    "studios/writing-picture:16 choice(label)"
    ]
   },
   {
@@ -31195,6 +32954,20 @@
    "text": "BOWED WOOD: ",
    "at": [
     "racks/eurorack-bowed-wood:35 say"
+   ]
+  },
+  {
+   "id": "7f3bb0d610",
+   "text": "The leader",
+   "at": [
+    "studios/words-lining:12 choice(label)"
+   ]
+  },
+  {
+   "id": "7f4169b2d5",
+   "text": "Tap with each flick of the voice.",
+   "at": [
+    "studios/words-break:16 beating(ask)"
    ]
   },
   {
@@ -31231,6 +33004,13 @@
    "text": "One note stands far from the others. Bring the third note down next to them.",
    "at": [
     "studios/melody-up-and-down:13 moving(ask)"
+   ]
+  },
+  {
+   "id": "7f5d74081c",
+   "text": "Your own tune",
+   "at": [
+    "studios/words-tone:17 writing(goal)"
    ]
   },
   {
@@ -31293,6 +33073,14 @@
    "max": 40
   },
   {
+   "id": "7fbe54975e",
+   "text": "Numbers for a gamelan: one line on the page, and a whole orchestra from it",
+   "at": [
+    "studios/writing-skeleton:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "7fc079b1ac",
    "text": "Build a rondo",
    "at": [
@@ -31319,6 +33107,13 @@
    "text": "Change four notes or more of the line.",
    "at": [
     "studios/chance-phase:16 counting(ask)"
+   ]
+  },
+  {
+   "id": "7fca9c5b18",
+   "text": "The whole tune went up with it. The harmonics belong to the low note, and to no other.",
+   "at": [
+    "studios/words-overtone:14 sliding(recap)"
    ]
   },
   {
@@ -31404,6 +33199,13 @@
    "text": "MATRIX SEQUENCE: ",
    "at": [
     "racks/matrix-cabinet-sequence:36 say"
+   ]
+  },
+  {
+   "id": "80015d5357",
+   "text": "1 is the chord on the first note of the key, 4 the chord on the fourth. This is the Nashville number system.",
+   "at": [
+    "studios/writing-chart:12 tapped(recap)"
    ]
   },
   {
@@ -31747,6 +33549,13 @@
    "max": 40
   },
   {
+   "id": "819f1349c1",
+   "text": "Hear the page, then a player who knows the style.",
+   "at": [
+    "studios/writing-numbers:17 compared(ask)"
+   ]
+  },
+  {
    "id": "81a909af41",
    "text": "The bowed cello whole. BRIDGE OUT goes to WOOD, CONTACT takes a REED in place of its bow.",
    "at": [
@@ -31758,6 +33567,15 @@
    "text": "Use all four players, and change on every note.",
    "at": [
     "studios/colour-klang:12 handing(ask)"
+   ]
+  },
+  {
+   "id": "81ad4417d3",
+   "text": "Three numbers are missing. Listen, and write them in.",
+   "at": [
+    "studios/writing-fingers:13 filling(ask)",
+    "studios/writing-numbers:13 filling(ask)",
+    "studios/writing-skeleton:13 filling(ask)"
    ]
   },
   {
@@ -31802,6 +33620,13 @@
    "at": [
     "studios/chance-listener:15 reaching(play)",
     "studios/chance-listener:17 counting(play)"
+   ]
+  },
+  {
+   "id": "81cfade39a",
+   "text": "Change three things.",
+   "at": [
+    "studios/words-break:17 writing(ask)"
    ]
   },
   {
@@ -32092,6 +33917,13 @@
    "text": "Leaves some of the notes out.",
    "at": [
     "presets/mangles:186 map:about"
+   ]
+  },
+  {
+   "id": "832c23f5e0",
+   "text": "Raise the key by 2 to 5.",
+   "at": [
+    "studios/writing-chart:15 moved(ask)"
    ]
   },
   {
@@ -32439,6 +34271,13 @@
    ]
   },
   {
+   "id": "8475b1dcbe",
+   "text": "The flags",
+   "at": [
+    "studios/writing-fingers:17 compared(goal)"
+   ]
+  },
+  {
    "id": "847bb973c4",
    "text": "Only notes above it move.",
    "at": [
@@ -32472,6 +34311,13 @@
    "text": "SHAPE A, SHAPE B (added to the knobs). Out: OUT A, OUT B. Knobs: FREQ A, FREQ B, SHAPE A, SHAPE B.",
    "at": [
     "libraries/west200:36 @module about"
+   ]
+  },
+  {
+   "id": "84a10e5ea4",
+   "text": "Tap each time the high note changes.",
+   "at": [
+    "studios/words-overtone:11 beating(ask)"
    ]
   },
   {
@@ -32992,6 +34838,13 @@
    ]
   },
   {
+   "id": "86a37d34bc",
+   "text": "Hear the leader, the others, and all of them.",
+   "at": [
+    "studios/words-lining:12 comparing(ask)"
+   ]
+  },
+  {
    "id": "86a95bfcc8",
    "text": "Empat means four. No note is shared, and the lowest and the highest are often struck together.",
    "at": [
@@ -33046,6 +34899,20 @@
    "text": "Now the hat",
    "at": [
     "studios/rhythm-late:16 lagging(goal)"
+   ]
+  },
+  {
+   "id": "86f58c34c8",
+   "text": "The bonang takes the notes in pairs and doubles them. Nobody wrote that down. Each instrument has its own way to make a part.",
+   "at": [
+    "studios/writing-skeleton:15 compared(recap)"
+   ]
+  },
+  {
+   "id": "86fde1e128",
+   "text": "Call and hall, ball and wall: inner rhymes. The bars are no longer than before, and sound faster.",
+   "at": [
+    "studios/words-flow:14 choosing(recap)"
    ]
   },
   {
@@ -33332,6 +35199,22 @@
    ]
   },
   {
+   "id": "8823c64f5c",
+   "text": "The second sentence says he is forward. Make it say he jumped.",
+   "at": [
+    "studios/words-tone:13 changing(ask)"
+   ]
+  },
+  {
+   "id": "8824ef9c9e",
+   "text": "Hazaj",
+   "at": [
+    "studios/words-aruz:14 choice(label)",
+    "theory/hazaj:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "883cb7247a",
    "text": "A kick on every beat under a heavy bass at 140.",
    "at": [
@@ -33350,6 +35233,13 @@
    "text": "Open Bass in the middle part. Press Make this one different. Select the bass note and press Remove until the middle is empty.",
    "at": [
     "tutorials/drop:43 map:ask"
+   ]
+  },
+  {
+   "id": "88442b32f7",
+   "text": "Hear one chart on three instruments.",
+   "at": [
+    "studios/writing-chart:17 compared(ask)"
    ]
   },
   {
@@ -33382,6 +35272,13 @@
    "text": "EURO SUB OCTAVES",
    "at": [
     "libraries/euro-sound:123 @module"
+   ]
+  },
+  {
+   "id": "88726eeae7",
+   "text": "Three letters are missing. Listen, and write them in.",
+   "at": [
+    "studios/writing-names:13 filling(ask)"
    ]
   },
   {
@@ -33420,6 +35317,13 @@
    "text": "Take out the bass",
    "at": [
     "tutorials/drop:42 map:goal"
+   ]
+  },
+  {
+   "id": "88b4950d09",
+   "text": "Hold a strong word",
+   "at": [
+    "studios/words-stress:13 changing(goal)"
    ]
   },
   {
@@ -33625,7 +35529,8 @@
     "studios/chords-borrowed:18 keeping(ask)",
     "studios/chords-home:18 keeping(ask)",
     "studios/chords-leading:18 keeping(ask)",
-    "studios/pitch-equal:18 taking(ask)"
+    "studios/pitch-equal:18 taking(ask)",
+    "studios/writing-chart:19 carrying(ask)"
    ]
   },
   {
@@ -33654,6 +35559,13 @@
    "text": "Out: UP, DOWN, PRODUCT. Knobs: SHIFT (Hz).",
    "at": [
     "libraries/west200-shapers:104 @module about"
+   ]
+  },
+  {
+   "id": "89a1712d84",
+   "text": "Three syllables in the time of a beat: triplets. Changing between threes and fours is a rapper's way to speed up without going faster.",
+   "at": [
+    "studios/words-flow:16 beating(recap)"
    ]
   },
   {
@@ -33745,6 +35657,13 @@
    ]
   },
   {
+   "id": "89fffd4733",
+   "text": "One singer does both. In Tuva the art is khoomei, and this whistling kind of it is sygyt.",
+   "at": [
+    "studios/words-overtone:11 beating(recap)"
+   ]
+  },
+  {
    "id": "8a02b78614",
    "text": "Hear both voices",
    "at": [
@@ -33756,6 +35675,13 @@
    "text": "Add your verse to your song.",
    "at": [
     "studios/melody-phrase:18 keeping(ask)"
+   ]
+  },
+  {
+   "id": "8a1389def4",
+   "text": "Evenly",
+   "at": [
+    "studios/writing-beats:15 choice(label)"
    ]
   },
   {
@@ -33861,6 +35787,13 @@
    "text": "Repeats a beat apart.",
    "at": [
     "presets/fx:105 map:about"
+   ]
+  },
+  {
+   "id": "8a686b6bb7",
+   "text": "Beat, length and height: three ways to bring a word forward.",
+   "at": [
+    "studios/words-stress:18 taking(recap)"
    ]
   },
   {
@@ -33994,6 +35927,15 @@
     "backdrops/11-flower:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "8aff1d6b2b",
+   "text": "Names for notes",
+   "at": [
+    "studios/writing-names:1 @title",
+    "studios/writing-names:10 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "8b00db4598",
@@ -34225,6 +36167,15 @@
    "max": 40
   },
   {
+   "id": "8bccc68a8c",
+   "text": "The shape of a tune",
+   "at": [
+    "studios/writing-shape:1 @title",
+    "studios/writing-shape:10 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "8bcff9fa55",
    "text": "Five notes",
    "at": [
@@ -34379,6 +36330,13 @@
    "max": 40
   },
   {
+   "id": "8c5504516a",
+   "text": "Behind the beat",
+   "at": [
+    "studios/words-flow:15 slider(label)"
+   ]
+  },
+  {
    "id": "8c5ab75927",
    "text": "Only A has its bass. Drag LOW A all the way down, then bring LOW B up.",
    "at": [
@@ -34461,6 +36419,14 @@
    "at": [
     "studios/rhythm-colotomy:17 tapping(goal)"
    ]
+  },
+  {
+   "id": "8c821a8399",
+   "text": "Letters for the names of the notes: d r m f s l t",
+   "at": [
+    "theory/tonic-sol-fa:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "8c89bf0b08",
@@ -34804,6 +36770,20 @@
    "max": 14
   },
   {
+   "id": "8daa6de3d8",
+   "text": "Doh",
+   "at": [
+    "studios/writing-names:14 slider(label)"
+   ]
+  },
+  {
+   "id": "8db501f662",
+   "text": "Every syllable is in the middle. Move each one to the height written on it.",
+   "at": [
+    "studios/words-tone:12 changing(ask)"
+   ]
+  },
+  {
    "id": "8dcaa2a4c6",
    "text": "Insen: one half step at the foot, and open above.",
    "at": [
@@ -35116,6 +37096,13 @@
    ]
   },
   {
+   "id": "8ed84ec0c2",
+   "text": "The singer wants it higher",
+   "at": [
+    "studios/writing-chart:15 moved(goal)"
+   ]
+  },
+  {
    "id": "8ee3a7d5e7",
    "text": "Plucked quilled string, metallic modal ring.",
    "at": [
@@ -35317,6 +37304,13 @@
    "max": 180
   },
   {
+   "id": "8f8ba24969",
+   "text": "Song writers in Hong Kong fit words to a tune this way. The steps may be any size, as long as they go the right way.",
+   "at": [
+    "studios/words-tone:16 changing(recap)"
+   ]
+  },
+  {
    "id": "8f8fa370b7",
    "text": "The bell stays as it is. In an ensemble the lead drum has all the freedom, and the bell has none.",
    "at": [
@@ -35335,6 +37329,13 @@
    "text": "Second species: the beat agrees, and the note between may pass by step.",
    "at": [
     "studios/fux:30 map:recap"
+   ]
+  },
+  {
+   "id": "8f93ededf7",
+   "text": "Tap the rhymes",
+   "at": [
+    "studios/words-flow:12 beating(goal)"
    ]
   },
   {
@@ -35618,6 +37619,13 @@
    "text": "A point drawn over ridges.",
    "at": [
     "presets/kinds:735 wild_op(about)"
+   ]
+  },
+  {
+   "id": "90a677f2db",
+   "text": "No lines",
+   "at": [
+    "studios/writing-shape:15 choice(label)"
    ]
   },
   {
@@ -35987,6 +37995,15 @@
    ]
   },
   {
+   "id": "9235afd3e9",
+   "text": "high",
+   "at": [
+    "theory/fine-weather:14 map:labels",
+    "theory/talking-drum:14 map:labels",
+    "theory/yoruba-three-tones:14 map:labels"
+   ]
+  },
+  {
    "id": "923c006ee9",
    "text": "FILTER SWEEP",
    "at": [
@@ -36020,6 +38037,13 @@
    "text": "Longer to wait",
    "at": [
     "studios/form-drop:14 ordering(goal)"
+   ]
+  },
+  {
+   "id": "9253ff1208",
+   "text": "The note stays, and the hand moves. A page of notes leaves that choice to you. Tablature has made it.",
+   "at": [
+    "studios/writing-fingers:14 changed(recap)"
    ]
   },
   {
@@ -36079,6 +38103,14 @@
    "at": [
     "studios/mix:30 mixstep(ask)"
    ]
+  },
+  {
+   "id": "92a59f0fcc",
+   "text": "A voice that jumps between its low and its high kind of sound",
+   "at": [
+    "theory/yodel:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "92afdf9fa5",
@@ -36249,6 +38281,13 @@
    ]
   },
   {
+   "id": "9335eebca0",
+   "text": "Now Cantonese: the weather is very good today. Tap each syllable.",
+   "at": [
+    "studios/words-tone:15 beating(ask)"
+   ]
+  },
+  {
    "id": "9339f7303e",
    "text": "The echo now waits three sixteenths. Tap four even beats against it.",
    "at": [
@@ -36305,6 +38344,20 @@
    "text": "Hear a pure third and the third of a piano, both overloaded.",
    "at": [
     "studios/sound-difference:20 comparing(ask)"
+   ]
+  },
+  {
+   "id": "937448906f",
+   "text": "Four beats",
+   "at": [
+    "studios/words-flow:11 beating(goal)"
+   ]
+  },
+  {
+   "id": "937ae9b65d",
+   "text": "Now India. Tap as each note is played.",
+   "at": [
+    "studios/writing-names:15 tapped(ask)"
    ]
   },
   {
@@ -36436,6 +38489,13 @@
     "effects/patch-fdn-4:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "94085f3282",
+   "text": "The first bar drags. Make three of its notes half as long.",
+   "at": [
+    "studios/writing-numbers:15 changed(ask)"
+   ]
   },
   {
    "id": "9408b53510",
@@ -36754,6 +38814,13 @@
    ]
   },
   {
+   "id": "94af6c4088",
+   "text": "Guitar",
+   "at": [
+    "studios/writing-chart:17 choice(label)"
+   ]
+  },
+  {
    "id": "94c32bbf78",
    "text": "EURO TOUCH",
    "at": [
@@ -36795,6 +38862,13 @@
    "text": "You left the low line behind. Try it on the low one, and the high notes go to the back.",
    "at": [
     "studios/sound-streams:13 pulsing(recap)"
+   ]
+  },
+  {
+   "id": "94f054ca81",
+   "text": "Change four things.",
+   "at": [
+    "studios/writing-numbers:18 ownpage(ask)"
    ]
   },
   {
@@ -36882,6 +38956,13 @@
    "text": "Two kenong strokes now, not four, and only one kempul. The pattern of gongs is what names the form.",
    "at": [
     "studios/rhythm-colotomy:16 changing(recap)"
+   ]
+  },
+  {
+   "id": "9536803ff4",
+   "text": "Get the words back",
+   "at": [
+    "studios/words-melisma:14 changing(goal)"
    ]
   },
   {
@@ -36974,10 +39055,24 @@
    ]
   },
   {
+   "id": "9574bef5ad",
+   "text": "One page, three players",
+   "at": [
+    "studios/writing-picture:12 compared(goal)"
+   ]
+  },
+  {
    "id": "9578be37a3",
    "text": "by F CV), BANDWIDTH from narrow and ringing at 0 to wide at 1, MODE 0 a low pass, 1 a band pass, 2 a high pass.",
    "at": [
     "libraries/west200-generators:229 @module about"
+   ]
+  },
+  {
+   "id": "957d58573d",
+   "text": "Hear it with the lengths, then without.",
+   "at": [
+    "studios/writing-fingers:17 compared(ask)"
    ]
   },
   {
@@ -37260,6 +39355,13 @@
    "text": "Soft",
    "at": [
     "studios/sound-near:13 one_way(label)"
+   ]
+  },
+  {
+   "id": "96949d6237",
+   "text": "Now the strong words and the beats fall together. \"The\" comes before the beat: that is an upbeat.",
+   "at": [
+    "studios/words-stress:12 changing(recap)"
    ]
   },
   {
@@ -37670,6 +39772,14 @@
    ]
   },
   {
+   "id": "98357cd0f3",
+   "text": "Au clair de la lune",
+   "at": [
+    "theory/au-clair-de-la-lune:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "9839f923fa",
    "text": "Lips, mouthpiece, bore & brass bell.",
    "at": [
@@ -37867,6 +39977,14 @@
    ]
   },
   {
+   "id": "99032ff6b6",
+   "text": "With turns",
+   "at": [
+    "studios/words-lining:14 choice(label)",
+    "studios/writing-numbers:17 choice(label)"
+   ]
+  },
+  {
    "id": "990ffd5e75",
    "text": "An octave under the bassoon; the reed's beats can be heard.",
    "at": [
@@ -37878,6 +39996,13 @@
    "text": "Simplify this rhythm before combining more subdivisions.",
    "at": [
     "libraries/rhythm:63 fail"
+   ]
+  },
+  {
+   "id": "991579a790",
+   "text": "Change five things. Leave one word plain, and let one go.",
+   "at": [
+    "studios/words-melisma:17 writing(ask)"
    ]
   },
   {
@@ -38120,6 +40245,13 @@
    ]
   },
   {
+   "id": "9a1da5a43f",
+   "text": "No vowels, no consonants, and people know the phrase. The dundun, squeezed under the arm, is called a talking drum.",
+   "at": [
+    "studios/words-tone:14 comparing(recap)"
+   ]
+  },
+  {
    "id": "9a2f7fd4b7",
    "text": "Add the two distances from the centre lines. Their average draws a diamond.",
    "at": [
@@ -38193,6 +40325,13 @@
    ]
   },
   {
+   "id": "9a6540b43b",
+   "text": "The whistle is already in the low note. The singer shapes the mouth until one harmonic stands out and the rest fall back.",
+   "at": [
+    "studios/words-overtone:12 comparing(recap)"
+   ]
+  },
+  {
    "id": "9a69d75773",
    "text": "Supersaw Soundboard",
    "at": [
@@ -38206,6 +40345,14 @@
    "at": [
     "presets/programs:135 map:about"
    ]
+  },
+  {
+   "id": "9a70722f50",
+   "text": "Nashville numbers",
+   "at": [
+    "theory/numbers:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "9a71d29614",
@@ -38551,6 +40698,13 @@
    ]
   },
   {
+   "id": "9c091a52d9",
+   "text": "Add your yodel to your song.",
+   "at": [
+    "studios/words-break:18 taking(ask)"
+   ]
+  },
+  {
    "id": "9c12dacf1e",
    "text": "Evens out a voice.",
    "at": [
@@ -38599,6 +40753,13 @@
    "text": "Write your own line in any rhythm. Come home by step to the octave.",
    "at": [
     "studios/fux:41 map:ask"
+   ]
+  },
+  {
+   "id": "9c350d130f",
+   "text": "Let them drift",
+   "at": [
+    "studios/words-lining:13 sliding(goal)"
    ]
   },
   {
@@ -38706,7 +40867,8 @@
    "id": "9ce8191989",
    "text": "How long?",
    "at": [
-    "studios/chance-lengths:14 reaching(goal)"
+    "studios/chance-lengths:14 reaching(goal)",
+    "studios/writing-shape:16 compared(goal)"
    ]
   },
   {
@@ -40049,6 +42211,14 @@
    ]
   },
   {
+   "id": "a22b3a52c4",
+   "text": "Three tones of Yoruba",
+   "at": [
+    "theory/yoruba-three-tones:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "a2339ebbdb",
    "text": "Reshape a phrase in time, pitch, order and shape.",
    "at": [
@@ -40168,6 +42338,14 @@
    ]
   },
   {
+   "id": "a28b201786",
+   "text": "A drawn score",
+   "at": [
+    "theory/drawn-score:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "a29213b716",
    "text": "Cab Sim patch",
    "at": [
@@ -40244,6 +42422,13 @@
    "text": "A stronger pull",
    "at": [
     "lessons/home:21 step(title)"
+   ]
+  },
+  {
+   "id": "a2d2426a4a",
+   "text": "Your own column",
+   "at": [
+    "studios/writing-beats:18 ownpage(goal)"
    ]
   },
   {
@@ -40380,6 +42565,14 @@
    ]
   },
   {
+   "id": "a392c93139",
+   "text": "Low note",
+   "at": [
+    "studios/words-overtone:12 choice(label)",
+    "studios/words-overtone:14 slider(label)"
+   ]
+  },
+  {
    "id": "a39334bc60",
    "text": "Start square, then narrow the pulse.",
    "at": [
@@ -40510,6 +42703,14 @@
    "max": 40
   },
   {
+   "id": "a40760b631",
+   "text": "Overtone singing in Tuva: a tune made of one note's harmonics",
+   "at": [
+    "studios/words-overtone:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "a40e7ed322",
    "text": "Whole tone: six even steps, with nowhere to lean.",
    "at": [
@@ -40550,6 +42751,13 @@
    "text": "A second voice, lower",
    "at": [
     "tutorials/return:17 map:goal"
+   ]
+  },
+  {
+   "id": "a43f688232",
+   "text": "Move the low note",
+   "at": [
+    "studios/words-overtone:14 sliding(goal)"
    ]
   },
   {
@@ -40766,10 +42974,24 @@
    ]
   },
   {
+   "id": "a5415941a5",
+   "text": "A held low note before the leap makes it sound higher.",
+   "at": [
+    "studios/words-break:17 writing(recap)"
+   ]
+  },
+  {
    "id": "a5439b035f",
    "text": "d2@4 f2@4 a2@4 ab1@4 | g1@4 b1@4 d2@4 b1@4 | c2@4 e2@4 g2@4 a2@4 | c2@4 e2@4 g2@4 c#2@4 | d2@4 f2@4 a2@4 ab1@4 | g1@4 b1@4 d2@4 b1@4 | c2@4 e2@4 g2@4 a2@4 | c2@4 e2@4 g2@4 c#2@4",
    "at": [
     "theory/two-five-one:12 map:text"
+   ]
+  },
+  {
+   "id": "a546440f3f",
+   "text": "Climb the ladder",
+   "at": [
+    "studios/words-overtone:13 changing(goal)"
    ]
   },
   {
@@ -40799,6 +43021,13 @@
    "text": "All three chords of this scale are pure. European singers of the 16th century were taught to sing them so.",
    "at": [
     "studios/pitch-third:17 chording(recap)"
+   ]
+  },
+  {
+   "id": "a551f8fbc0",
+   "text": "Two notes have lost the dot above. Put them back up an octave.",
+   "at": [
+    "studios/writing-numbers:14 changed(ask)"
    ]
   },
   {
@@ -40933,6 +43162,13 @@
     "pictures/solid:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "a59b703bad",
+   "text": "Few notes for the words, many for the voice.",
+   "at": [
+    "studios/words-melisma:18 taking(recap)"
+   ]
   },
   {
    "id": "a59e35f7e3",
@@ -41327,6 +43563,13 @@
    ]
   },
   {
+   "id": "a75308903a",
+   "text": "A stranger",
+   "at": [
+    "studios/writing-shape:14 choice(label)"
+   ]
+  },
+  {
    "id": "a753f564f3",
    "text": "Every second ring closes as the previous ring opens. Change 190 in all three places to space them differently.",
    "at": [
@@ -41504,6 +43747,14 @@
    ]
   },
   {
+   "id": "a8046e38b9",
+   "text": "Gongche: characters for the notes, and marks for the beats",
+   "at": [
+    "studios/writing-beats:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "a81bd35a08",
    "text": "Patch an oscillator",
    "at": [
@@ -41574,6 +43825,13 @@
    "text": "Metal in front: hats and ride tuned up, a snare that is mostly noise.",
    "at": [
     "presets/machines:87 machine(about)"
+   ]
+  },
+  {
+   "id": "a85ea8eab4",
+   "text": "Start meet or sea a step before its beat.",
+   "at": [
+    "studios/words-stress:15 changing(ask)"
    ]
   },
   {
@@ -41662,6 +43920,13 @@
    "text": "All nine",
    "at": [
     "studios/sound-glide:12 one_way(label)"
+   ]
+  },
+  {
+   "id": "a8a75eb0d4",
+   "text": "Many choirs in Africa still sing from pages like this. American shape-note books gave each name a note head of its own.",
+   "at": [
+    "studios/writing-names:13 filling(recap)"
    ]
   },
   {
@@ -42007,10 +44272,24 @@
    ]
   },
   {
+   "id": "a9fa75be94",
+   "text": "Ee below, oh above",
+   "at": [
+    "studios/words-break:14 choice(label)"
+   ]
+  },
+  {
    "id": "a9ff3cdb77",
    "text": "A whole NEURON patch as one module. PATCH picks it; X, Y and Z are its three knobs, IN what goes into it.",
    "at": [
     "libraries/euro-units:173 @module about"
+   ]
+  },
+  {
+   "id": "aa03f729f0",
+   "text": "Every syllable is on one note. Raise a dark one above all the others.",
+   "at": [
+    "studios/words-stress:14 changing(ask)"
    ]
   },
   {
@@ -42159,6 +44438,13 @@
    "text": " has no control called ",
    "at": [
     "libraries/effects:27 fail"
+   ]
+  },
+  {
+   "id": "aadca0f8a8",
+   "text": "The line",
+   "at": [
+    "studios/writing-skeleton:15 choice(label)"
    ]
   },
   {
@@ -42475,6 +44761,13 @@
    ]
   },
   {
+   "id": "ac4ab2621c",
+   "text": "Now the lines overlap, and the sound never stops.",
+   "at": [
+    "studios/words-lining:15 sliding(recap)"
+   ]
+  },
+  {
    "id": "ac58771e73",
    "text": "Mavembe",
    "at": [
@@ -42753,6 +45046,13 @@
    ]
   },
   {
+   "id": "ad351232ee",
+   "text": "Move the slider until the voices no longer change together.",
+   "at": [
+    "studios/words-lining:13 sliding(ask)"
+   ]
+  },
+  {
    "id": "ad3e13f8ec",
    "text": "Nine ahead is the same as three behind. The two have changed places.",
    "at": [
@@ -42999,6 +45299,21 @@
    ]
   },
   {
+   "id": "ae3a7a45c4",
+   "text": "Which way?",
+   "at": [
+    "studios/writing-shape:13 filling(goal)"
+   ]
+  },
+  {
+   "id": "ae3aa4919f",
+   "text": "Sargam",
+   "at": [
+    "theory/sargam:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "ae48c34ae7",
    "text": "Ribbon",
    "at": [
@@ -43205,6 +45520,13 @@
    ]
   },
   {
+   "id": "af1467f3eb",
+   "text": "The second chord should be minor. Give it its dash.",
+   "at": [
+    "studios/writing-chart:14 changed(ask)"
+   ]
+  },
+  {
    "id": "af174415bb",
    "text": "Listen to the two attacks. Tap an answer in the three empty beats.",
    "at": [
@@ -43246,6 +45568,14 @@
    "text": "Follow a tune as three voices take turns playing it.",
    "at": [
     "lessons/fugue:1 @study"
+   ]
+  },
+  {
+   "id": "af30884af2",
+   "text": "Log drum",
+   "at": [
+    "studios/writing-picture:12 choice(label)",
+    "studios/writing-picture:17 choice(label)"
    ]
   },
   {
@@ -43374,6 +45704,14 @@
    "at": [
     "studios/pitch-five:17 making(recap)"
    ]
+  },
+  {
+   "id": "af8da57934",
+   "text": "The same foot as the Shahnameh, in Sanskrit: short, long, long",
+   "at": [
+    "theory/bhujangaprayata:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "af8e1d24ad",
@@ -43523,6 +45861,21 @@
    ]
   },
   {
+   "id": "b01e085cdb",
+   "text": "With a dot in every second place the line is called nibani. It is thin on purpose: the slower it goes, the more the others play.",
+   "at": [
+    "studios/writing-skeleton:16 changed(recap)"
+   ]
+  },
+  {
+   "id": "b01ed97db6",
+   "text": "Bhujangaprayata",
+   "at": [
+    "theory/bhujangaprayata:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b024b7b5c3",
    "text": "Move the octave up once more, into the green field.",
    "at": [
@@ -43534,6 +45887,13 @@
    "text": "EAST",
    "at": [
     "studios/east-coast:15 voicepart(label)"
+   ]
+  },
+  {
+   "id": "b0358cf36f",
+   "text": "A long vowel with a consonant after it counts for a long and a short. The reciter just holds it.",
+   "at": [
+    "studios/words-aruz:15 changing(recap)"
    ]
   },
   {
@@ -43700,7 +46060,11 @@
     "studios/melody-up-and-down:18 keeping(ask)",
     "studios/pitch-five:18 taking(ask)",
     "studios/pitch-seven:18 taking(ask)",
-    "studios/pitch-twelve:19 taking(ask)"
+    "studios/pitch-twelve:19 taking(ask)",
+    "studios/words-overtone:17 taking(ask)",
+    "studios/writing-beats:19 carrying(ask)",
+    "studios/writing-numbers:19 carrying(ask)",
+    "studios/writing-shape:18 carrying(ask)"
    ]
   },
   {
@@ -44197,6 +46561,13 @@
    ]
   },
   {
+   "id": "b319cd7fb5",
+   "text": "A page can trust the player with a great deal.",
+   "at": [
+    "studios/writing-beats:19 carrying(recap)"
+   ]
+  },
+  {
    "id": "b31fd4fc88",
    "text": "The low three drawbars and percussion.",
    "at": [
@@ -44260,6 +46631,13 @@
    "text": "A stopped tube for each note.",
    "at": [
     "presets/models:40 map:about"
+   ]
+  },
+  {
+   "id": "b363515753",
+   "text": "Follow the whistle",
+   "at": [
+    "studios/words-overtone:11 beating(goal)"
    ]
   },
   {
@@ -44392,6 +46770,13 @@
    "text": "Walk clockwise around the Circle of Fifths (FIFTH > or D)",
    "at": [
     "studios/chord-compass:75 sdk_step(goal)"
+   ]
+  },
+  {
+   "id": "b3ea121092",
+   "text": "Each character is a note. This is gongche, named after two of them, and it is centuries older than the numbers.",
+   "at": [
+    "studios/writing-beats:12 tapped(recap)"
    ]
   },
   {
@@ -44561,6 +46946,13 @@
    "text": "Tenor lyric lead singer.",
    "at": [
     "presets/recipes:145 map:about"
+   ]
+  },
+  {
+   "id": "b46a68fdaf",
+   "text": "Draw a climb",
+   "at": [
+    "studios/writing-picture:13 changed(goal)"
    ]
   },
   {
@@ -44762,6 +47154,13 @@
     "racks/quintet-pack:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "b52bde2685",
+   "text": "Say it aloud first. The tune is half made by the way you say it.",
+   "at": [
+    "studios/words-stress:17 writing(recap)"
+   ]
   },
   {
    "id": "b5358c60c3",
@@ -45151,6 +47550,13 @@
    ]
   },
   {
+   "id": "b686277b89",
+   "text": "Tap on hall and on wall.",
+   "at": [
+    "studios/words-flow:12 beating(ask)"
+   ]
+  },
+  {
    "id": "b6873a215b",
    "text": "Crescendo",
    "at": [
@@ -45183,6 +47589,13 @@
    "text": "Slide into the last Ga from Pa.",
    "at": [
     "studios/melody-bhupali:13 sliding(ask)"
+   ]
+  },
+  {
+   "id": "b6b5dd9c11",
+   "text": "A small leap",
+   "at": [
+    "studios/words-break:13 choice(label)"
    ]
   },
   {
@@ -45234,12 +47647,26 @@
    "max": 104
   },
   {
+   "id": "b6ce3db623",
+   "text": "Move the words behind the beat, and leave the drums where they are.",
+   "at": [
+    "studios/words-flow:15 sliding(ask)"
+   ]
+  },
+  {
    "id": "b6cff2f805",
    "text": "Add your pair to your song.",
    "at": [
     "studios/colour-blend:18 keeping_piece(ask)",
     "studios/colour-ombak:17 keeping_piece(ask)",
     "studios/sound-rough:22 carrying(ask)"
+   ]
+  },
+  {
+   "id": "b6d0dff51c",
+   "text": "Add what you hear to your song.",
+   "at": [
+    "studios/writing-picture:18 carrying(ask)"
    ]
   },
   {
@@ -45254,6 +47681,13 @@
    "text": "a bar of drums, by pad",
    "at": [
     "presets/tree:17 map:about"
+   ]
+  },
+  {
+   "id": "b6f59f08fd",
+   "text": "Characters",
+   "at": [
+    "studios/writing-beats:16 choice(label)"
    ]
   },
   {
@@ -45366,6 +47800,13 @@
    ]
   },
   {
+   "id": "b7a68c87b8",
+   "text": "One tune, and each voice adds to it. That is heterophony. In Lewis, in Scotland, the Gaelic psalms are sung so.",
+   "at": [
+    "studios/words-lining:14 choosing(recap)"
+   ]
+  },
+  {
    "id": "b7acb7629e",
    "text": "d3,a3 a2,a3 f3,c4 g3,bb3",
    "at": [
@@ -45399,6 +47840,13 @@
    "text": "General MIDI program ",
    "at": [
     "presets/gm:10 map:about"
+   ]
+  },
+  {
+   "id": "b7d37a6c76",
+   "text": "Three sentences",
+   "at": [
+    "studios/words-tone:11 beating(goal)"
    ]
   },
   {
@@ -45512,6 +47960,20 @@
    ]
   },
   {
+   "id": "b8326939e4",
+   "text": "Give it lines",
+   "at": [
+    "studios/writing-shape:15 chosen(goal)"
+   ]
+  },
+  {
+   "id": "b836d55a46",
+   "text": "Lean back",
+   "at": [
+    "studios/words-flow:15 sliding(goal)"
+   ]
+  },
+  {
    "id": "b8377bb52c",
    "text": "Change the spelling of a note and watch what happens to the interval.",
    "at": [
@@ -45622,6 +48084,13 @@
    "max": 180
   },
   {
+   "id": "b8bc6366fb",
+   "text": "White paper is part of the drawing. John Cage thought silence was full of sounds.",
+   "at": [
+    "studios/writing-picture:15 changed(recap)"
+   ]
+  },
+  {
    "id": "b8be620674",
    "text": "White noise, and a coloured noise darkened by a low-pass at COLOR (a harmonic). Jacks: WHITE, COLOR.",
    "at": [
@@ -45633,6 +48102,13 @@
    "text": "A low saw through a ladder filter.",
    "at": [
     "presets/programs:45 map:about"
+   ]
+  },
+  {
+   "id": "b8c3817da0",
+   "text": "Not on the page",
+   "at": [
+    "studios/writing-skeleton:15 compared(goal)"
    ]
   },
   {
@@ -45699,6 +48175,13 @@
     "racks/eurorack-empty:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "b926a1a050",
+   "text": "Put a dot in place of four notes. The note before rings on.",
+   "at": [
+    "studios/writing-skeleton:16 changed(ask)"
+   ]
   },
   {
    "id": "b93365b661",
@@ -45808,6 +48291,13 @@
    "text": "GRAIN KEYS: ",
    "at": [
     "studios/grain-keys:41 say"
+   ]
+  },
+  {
+   "id": "b964ad5471",
+   "text": "Read down, then the next column to the left. Tap the beat.",
+   "at": [
+    "studios/writing-beats:12 tapped(ask)"
    ]
   },
   {
@@ -45985,6 +48475,13 @@
    ]
   },
   {
+   "id": "ba1dc235b9",
+   "text": "Tap each time the voice jumps up.",
+   "at": [
+    "studios/words-break:11 beating(ask)"
+   ]
+  },
+  {
    "id": "ba25f7a530",
    "text": "Attack, decay, sustain, release. The key holds it until something is patched to GATE. INV is the same upside down, 1",
    "at": [
@@ -46103,6 +48600,27 @@
    "max": 180
   },
   {
+   "id": "ba54c90613",
+   "text": "The word comes early and the drum does not. That is syncopation, and pop, soul and samba live on it.",
+   "at": [
+    "studios/words-stress:15 changing(recap)"
+   ]
+  },
+  {
+   "id": "ba56fe22e7",
+   "text": "Your own frets",
+   "at": [
+    "studios/writing-fingers:18 ownpage(goal)"
+   ]
+  },
+  {
+   "id": "ba656168f9",
+   "text": "The same in numbers",
+   "at": [
+    "studios/writing-beats:16 compared(goal)"
+   ]
+  },
+  {
    "id": "ba686acafe",
    "text": "A large live room for a loud kit.",
    "at": [
@@ -46136,6 +48654,13 @@
    "text": "Row B goes through the 256 to the fold, so each stage has a colour as well as a pitch.",
    "at": [
     "studios/west-200:67 step(recap)"
+   ]
+  },
+  {
+   "id": "ba8f816922",
+   "text": "First the direction, then the height: this is where the staff comes from.",
+   "at": [
+    "studios/writing-shape:18 carrying(recap)"
    ]
   },
   {
@@ -46232,6 +48757,13 @@
    ]
   },
   {
+   "id": "bb405d7fa6",
+   "text": "Change four things: a word, a length, a height, a moment.",
+   "at": [
+    "studios/words-stress:17 writing(ask)"
+   ]
+  },
+  {
    "id": "bb45f39cf6",
    "text": "TONNETZ LATTICE",
    "at": [
@@ -46280,6 +48812,14 @@
    ]
   },
   {
+   "id": "bb64c01a0f",
+   "text": "The same three sentences, on a drum",
+   "at": [
+    "theory/talking-drum:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "bb64cebb2d",
    "text": "Three voices from Georgia: chords of a fourth with a second on top, and an end on one note.",
    "at": [
@@ -46296,10 +48836,25 @@
    "max": 180
   },
   {
+   "id": "bb6e1f2949",
+   "text": "Two bars of rap with the rhymes on the fourth beat",
+   "at": [
+    "theory/rhyme-on-four:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "bb75e972d8",
    "text": "Hear a string machine chorus. Four moving copies on each side combine a slow sweep with a quick vibrato.",
    "at": [
     "effects/ensemble:6 about"
+   ]
+  },
+  {
+   "id": "bb76b9ecab",
+   "text": "Sa, Re, Ga",
+   "at": [
+    "studios/writing-names:15 tapped(goal)"
    ]
   },
   {
@@ -46316,6 +48871,13 @@
     "racks/field-case-bells:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "bb874d19fe",
+   "text": "Fill in the frets",
+   "at": [
+    "studios/writing-fingers:13 filling(goal)"
+   ]
   },
   {
    "id": "bb8a5da4cb",
@@ -46438,6 +49000,13 @@
    "text": "The last note comes first. The line on the clock is the same: only the start has moved to its other end.",
    "at": [
     "studios/chance-row:12 reaching(recap)"
+   ]
+  },
+  {
+   "id": "bbf17ea0d1",
+   "text": "Add dots",
+   "at": [
+    "studios/writing-picture:14 changed(goal)"
    ]
   },
   {
@@ -46680,12 +49249,27 @@
    ]
   },
   {
+   "id": "bcb428d540",
+   "text": "Yodel",
+   "at": [
+    "theory/yodel:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "bcc3e85a21",
    "text": "Loop a few frames. Shift the start each pass and watch the picture turn.",
    "at": [
     "clip-mangles/22-shuttle:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "bcc47bebe1",
+   "text": "Add the flowers",
+   "at": [
+    "studios/writing-beats:17 chosen(goal)"
+   ]
   },
   {
    "id": "bcca28f832",
@@ -46804,6 +49388,13 @@
    ]
   },
   {
+   "id": "bd504656ba",
+   "text": "Fine weather",
+   "at": [
+    "studios/words-tone:15 beating(goal)"
+   ]
+  },
+  {
    "id": "bd54f1a354",
    "text": "A small section, bows biting harder the harder you play, vibrato coming late.",
    "at": [
@@ -46851,6 +49442,13 @@
    "text": "Count it: how many times a second does yours beat?",
    "at": [
     "studios/colour-ombak:16 making_own(recap)"
+   ]
+  },
+  {
+   "id": "bd8346131e",
+   "text": "Turn the page over",
+   "at": [
+    "studios/writing-picture:16 compared(goal)"
    ]
   },
   {
@@ -47093,6 +49691,13 @@
    "max": 40
   },
   {
+   "id": "bebdbd4d6d",
+   "text": "Your own bars",
+   "at": [
+    "studios/words-flow:17 writing(goal)"
+   ]
+  },
+  {
    "id": "bec5649724",
    "text": "One tune by chance, three voices a step apart, a chorus made of buckets.",
    "at": [
@@ -47163,6 +49768,20 @@
    "at": [
     "libraries/cube-paths:140 fail",
     "libraries/cube-paths:153 fail"
+   ]
+  },
+  {
+   "id": "bf1b3df6ae",
+   "text": "Make runs or meet last two beats or more. The rest will move along.",
+   "at": [
+    "studios/words-stress:13 changing(ask)"
+   ]
+  },
+  {
+   "id": "bf1e29593a",
+   "text": "The low sound is the chest voice, the high one the head voice. The jump between them is a yodel.",
+   "at": [
+    "studios/words-break:11 beating(recap)"
    ]
   },
   {
@@ -47286,6 +49905,13 @@
    "text": "A 921B oscillator of a bank. Its pitch and width come from the driver it is cabled to (FREQ IN, WIDTH IN); RANGE",
    "at": [
     "libraries/cabinet:99 @module about"
+   ]
+  },
+  {
+   "id": "bf79a98a2f",
+   "text": "Players call it adding flowers. The page holds the bones of the tune, and the rest is learned from a teacher.",
+   "at": [
+    "studios/writing-beats:17 chosen(recap)"
    ]
   },
   {
@@ -47498,11 +50124,26 @@
    ]
   },
   {
+   "id": "c04aab832f",
+   "text": "Your own signs",
+   "at": [
+    "studios/writing-shape:17 ownpage(goal)"
+   ]
+  },
+  {
    "id": "c04b31f26b",
    "text": "Put a second build before the drop: groove, break, build, build, drop.",
    "at": [
     "studios/form-drop:14 ordering(ask)"
    ]
+  },
+  {
+   "id": "c056e59aac",
+   "text": "Tablature: six lines for the strings, and a number for the fret",
+   "at": [
+    "studios/writing-fingers:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "c05802e220",
@@ -47516,6 +50157,13 @@
    "text": "Choose the five-stroke bell. Listen for what was left out.",
    "at": [
     "studios/rhythm-bell:15 changing(ask)"
+   ]
+  },
+  {
+   "id": "c06a15c40d",
+   "text": "Add your metre to your song.",
+   "at": [
+    "studios/words-aruz:18 taking(ask)"
    ]
   },
   {
@@ -47653,6 +50301,13 @@
    "text": "A repeating bass like this is called a ground. Keep singing it as the next part enters.",
    "at": [
     "lessons/ground:18 say"
+   ]
+  },
+  {
+   "id": "c0e16c5fa8",
+   "text": "Raise the low note by three keys or more.",
+   "at": [
+    "studios/words-overtone:14 sliding(ask)"
    ]
   },
   {
@@ -47803,6 +50458,13 @@
    ]
   },
   {
+   "id": "c15766b35f",
+   "text": "One, then many",
+   "at": [
+    "studios/words-melisma:16 choice(label)"
+   ]
+  },
+  {
    "id": "c158695a64",
    "text": "Rectangle",
    "at": [
@@ -47841,6 +50503,14 @@
    "max": 40
   },
   {
+   "id": "c17ef03e42",
+   "text": "As written",
+   "at": [
+    "studios/writing-beats:17 choice(label)",
+    "studios/writing-numbers:17 choice(label)"
+   ]
+  },
+  {
    "id": "c181e9ce5d",
    "text": "Open Notes for Drums. In the kick row, press steps 1, 9 and 11: beat 1, beat 3 and just after it.",
    "at": [
@@ -47860,6 +50530,21 @@
    "at": [
     "courses/drums:51 card(text)"
    ]
+  },
+  {
+   "id": "c1a4ef6cef",
+   "text": "Both are right by the page. It shows what belongs to a beat, and leaves the shares to the player.",
+   "at": [
+    "studios/writing-beats:15 compared(recap)"
+   ]
+  },
+  {
+   "id": "c1b2411663",
+   "text": "Sa Re Ga Ma Pa Dha Ni, written by their first letters",
+   "at": [
+    "theory/sargam:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "c1c1e2669a",
@@ -47948,6 +50633,13 @@
    ]
   },
   {
+   "id": "c235b7d8eb",
+   "text": "A bar of four beats is the page a rapper writes on. The way the words lie on it is the flow.",
+   "at": [
+    "studios/words-flow:11 beating(recap)"
+   ]
+  },
+  {
    "id": "c247898a18",
    "text": " with your hand as it rises and falls.",
    "at": [
@@ -47990,6 +50682,13 @@
    "text": "WAIT",
    "at": [
     "libraries/euro-tools:552 pot(label)"
+   ]
+  },
+  {
+   "id": "c26dc786e1",
+   "text": "With flags",
+   "at": [
+    "studios/writing-fingers:17 choice(label)"
    ]
   },
   {
@@ -48051,6 +50750,15 @@
    ]
   },
   {
+   "id": "c2c28529ea",
+   "text": "The break in the voice",
+   "at": [
+    "studios/words-break:1 @title",
+    "studios/words-break:9 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "c2c5940954",
    "text": "Loop or freeze at the end. Zero uses the whole scene.",
    "at": [
@@ -48084,6 +50792,13 @@
    "text": "Take away the fade at the ends, down to 15% or less.",
    "at": [
     "studios/sound-glide:13 setting(ask)"
+   ]
+  },
+  {
+   "id": "c2d2dde8c5",
+   "text": "The leader gives out the line, quickly. The others need no book: this is lining out.",
+   "at": [
+    "studios/words-lining:11 beating(recap)"
    ]
   },
   {
@@ -48715,6 +51430,13 @@
    ]
   },
   {
+   "id": "c5544596bb",
+   "text": "Five equal steps",
+   "at": [
+    "studios/writing-skeleton:17 choice(label)"
+   ]
+  },
+  {
    "id": "c5565be816",
    "text": "Try new numbers until the last note is on the green line.",
    "at": [
@@ -49006,6 +51728,14 @@
    ]
   },
   {
+   "id": "c67dd20ee8",
+   "text": "Key",
+   "at": [
+    "studios/writing-chart:15 slider(label)",
+    "studios/writing-numbers:16 slider(label)"
+   ]
+  },
+  {
    "id": "c68123b747",
    "text": "play_on: choose a POLY or MONO track, one with a sound of its own",
    "at": [
@@ -49115,6 +51845,13 @@
    "text": "Try tapping along with just one part, then switch to the other.",
    "at": [
     "libraries/genre-ears:58 step(recap)"
+   ]
+  },
+  {
+   "id": "c6fd3870c8",
+   "text": "Lines",
+   "at": [
+    "studios/writing-numbers:15 changed(goal)"
    ]
   },
   {
@@ -49296,6 +52033,13 @@
     "theory/jue:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "c7a59804fa",
+   "text": "The clapper falls at the top of each column. Mark those two signs.",
+   "at": [
+    "studios/writing-beats:14 changed(ask)"
+   ]
   },
   {
    "id": "c7a6aba5dc",
@@ -49625,6 +52369,13 @@
    ]
   },
   {
+   "id": "c8fd4096fe",
+   "text": "French has no strong syllable in every word. The weight falls on the end of the phrase, and Au clair de la lune holds its long notes there.",
+   "at": [
+    "studios/words-stress:16 beating(recap)"
+   ]
+  },
+  {
    "id": "c907fba774",
    "text": "A slow pad through the older filter, no two voices quite in tune.",
    "at": [
@@ -49809,6 +52560,13 @@
    ]
   },
   {
+   "id": "c9a8d7486c",
+   "text": "Bhujangaprayata has the same foot, four times whole. Poets in Turkish and Urdu took the Persian metres for their own languages.",
+   "at": [
+    "studios/words-aruz:16 comparing(recap)"
+   ]
+  },
+  {
    "id": "c9ab77798f",
    "text": "The tune got bigger, and not brighter. Orchestras do this with bassoons and cellos.",
    "at": [
@@ -49915,6 +52673,13 @@
    ]
   },
   {
+   "id": "ca01dc547f",
+   "text": "An octave under",
+   "at": [
+    "studios/words-overtone:15 comparing(goal)"
+   ]
+  },
+  {
    "id": "ca109705f4",
    "text": "One ladder, sixteen filters. FROM and TO are what it is at either end of MORPH: lows, bands, highs, a notch, or the phase",
    "at": [
@@ -49973,10 +52738,26 @@
    ]
   },
   {
+   "id": "ca3f55ad1d",
+   "text": "Sygyt",
+   "at": [
+    "studios/words-overtone:15 choice(label)",
+    "theory/sygyt:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "ca40222a9e",
    "text": "What stays?",
    "at": [
     "studios/chance-dice:12 doing(goal)"
+   ]
+  },
+  {
+   "id": "ca523bfd35",
+   "text": "Hear it without, and with.",
+   "at": [
+    "studios/words-overtone:15 comparing(ask)"
    ]
   },
   {
@@ -50227,10 +53008,24 @@
    ]
   },
   {
+   "id": "cb6d38eaf6",
+   "text": "Choose the singers who turn round the note.",
+   "at": [
+    "studios/words-lining:14 choosing(ask)"
+   ]
+  },
+  {
    "id": "cb70e60354",
    "text": "The first one wins",
    "at": [
     "studios/sound-sides:14 setting(goal)"
+   ]
+  },
+  {
+   "id": "cb7353567e",
+   "text": "Without",
+   "at": [
+    "studios/writing-fingers:17 choice(label)"
    ]
   },
   {
@@ -50490,6 +53285,13 @@
     "wipes/25-spiral:1 @title"
    ],
    "max": 16
+  },
+  {
+   "id": "ccacdd2c4f",
+   "text": "Sing it from the page. Could someone else?",
+   "at": [
+    "studios/writing-shape:17 ownpage(recap)"
+   ]
   },
   {
    "id": "ccb0143c4c",
@@ -50791,10 +53593,24 @@
    "max": 12
   },
   {
+   "id": "cdbe269279",
+   "text": "Tap the first note of each bar.",
+   "at": [
+    "studios/writing-names:12 tapped(ask)"
+   ]
+  },
+  {
    "id": "cdcb4e1783",
    "text": "FLUCT 1 wanders slowly, so no two times round the tune sound quite alike.",
    "at": [
     "studios/west-200:72 step(recap)"
+   ]
+  },
+  {
+   "id": "cdd2c7f9ce",
+   "text": "More rhymes",
+   "at": [
+    "studios/words-flow:14 choosing(goal)"
    ]
   },
   {
@@ -51012,6 +53828,13 @@
    "text": "These are the names North Indian singers use. There is no Ma and no Ni in Bhupali.",
    "at": [
     "studios/melody-bhupali:11 singing(recap)"
+   ]
+  },
+  {
+   "id": "cecb772b5f",
+   "text": "Three signs are missing. Listen for how high they are, and write them in.",
+   "at": [
+    "studios/writing-beats:13 filling(ask)"
    ]
   },
   {
@@ -51261,6 +54084,13 @@
    "text": "The stick laid across the rim.",
    "at": [
     "presets/models:154 map:about"
+   ]
+  },
+  {
+   "id": "cfa17d9afd",
+   "text": "The gong closes the circle, and the piece begins again on the way out of it.",
+   "at": [
+    "studios/writing-skeleton:14 changed(recap)"
    ]
   },
   {
@@ -51685,6 +54515,13 @@
    ]
   },
   {
+   "id": "d122c848bb",
+   "text": "How far",
+   "at": [
+    "studios/words-break:13 comparing(goal)"
+   ]
+  },
+  {
    "id": "d12e803c8a",
    "text": "Your upper voice",
    "at": [
@@ -51696,6 +54533,13 @@
    "text": "6-op metallic tube, long bell tail.",
    "at": [
     "presets/recipes:141 map:about"
+   ]
+  },
+  {
+   "id": "d13c20b571",
+   "text": "The extra notes are not on the page. A player of the bamboo flute knows where they go.",
+   "at": [
+    "studios/writing-numbers:17 compared(recap)"
    ]
   },
   {
@@ -51995,6 +54839,13 @@
    "text": "Each pulse moves the 245 on a stage. Row A's five knobs are a tune, in place of chance.",
    "at": [
     "studios/west-200:62 step(recap)"
+   ]
+  },
+  {
+   "id": "d23a2f5c70",
+   "text": "A sixteenth of a bar is enough to hear. The ear waits for the rhyme on its beat.",
+   "at": [
+    "studios/words-flow:13 changing(recap)"
    ]
   },
   {
@@ -52435,6 +55286,14 @@
    ]
   },
   {
+   "id": "d41b9c4c0e",
+   "text": "Apart",
+   "at": [
+    "studios/words-lining:13 slider(label)",
+    "studios/words-lining:16 slider(label)"
+   ]
+  },
+  {
    "id": "d41f56cea1",
    "text": "Release",
    "at": [
@@ -52560,6 +55419,13 @@
    ]
   },
   {
+   "id": "d471894ae0",
+   "text": "Count to four",
+   "at": [
+    "studios/writing-skeleton:12 tapped(goal)"
+   ]
+  },
+  {
    "id": "d4789e104a",
    "text": "One long low note, and a whistle of overtones moving over it.",
    "at": [
@@ -52625,6 +55491,13 @@
    ]
   },
   {
+   "id": "d4aebc5420",
+   "text": "Two in a bar",
+   "at": [
+    "studios/writing-chart:16 changed(goal)"
+   ]
+  },
+  {
    "id": "d4afb41b31",
    "text": "Two fifths more, and the seven notes of major, Dorian and minor, and a third between",
    "at": [
@@ -52682,6 +55555,13 @@
    "text": "The first time it is news. The second time you know it, and wait for what comes next.",
    "at": [
     "studios/melody-phrase:13 laying(recap)"
+   ]
+  },
+  {
+   "id": "d4dcd4d9ee",
+   "text": "Two signs are missing. Listen for the way the voice goes, and put them in.",
+   "at": [
+    "studios/writing-shape:13 filling(ask)"
    ]
   },
   {
@@ -52794,6 +55674,13 @@
    "max": 180
   },
   {
+   "id": "d5576ca518",
+   "text": "A dot above is an octave up, and a dot below an octave down.",
+   "at": [
+    "studios/writing-numbers:14 changed(recap)"
+   ]
+  },
+  {
    "id": "d561c18528",
    "text": "Cabinet 55 Drone",
    "at": [
@@ -52813,6 +55700,13 @@
    "text": "Change two places or more. End at home.",
    "at": [
     "studios/chords-home:17 making(ask)"
+   ]
+  },
+  {
+   "id": "d5794cd39f",
+   "text": "Four numbers are enough for a verse. Try it in another key.",
+   "at": [
+    "studios/writing-chart:18 ownpage(recap)"
    ]
   },
   {
@@ -52972,7 +55866,8 @@
     "studios/chords-three:17 making(goal)",
     "studios/chords-two-five:18 making(goal)",
     "studios/pitch-no-octave:18 making(goal)",
-    "studios/sound-missing:17 shaping(goal)"
+    "studios/sound-missing:17 shaping(goal)",
+    "studios/words-melisma:17 writing(goal)"
    ]
   },
   {
@@ -53109,6 +56004,13 @@
    ]
   },
   {
+   "id": "d6963eda6a",
+   "text": "Each group starts one note higher. Students practise patterns like this for years.",
+   "at": [
+    "studios/writing-names:16 filling(recap)"
+   ]
+  },
+  {
    "id": "d6ac4f4a7f",
    "text": "Orrery Nebula",
    "at": [
@@ -53123,6 +56025,13 @@
     "theory/bhimpalasi:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "d6b45a1411",
+   "text": "Put them back",
+   "at": [
+    "studios/words-flow:13 changing(goal)"
+   ]
   },
   {
    "id": "d6bcef7b7a",
@@ -53256,6 +56165,13 @@
    ]
   },
   {
+   "id": "d76a91ef08",
+   "text": "Tablature writes the movement, and the sound follows.",
+   "at": [
+    "studios/writing-fingers:19 carrying(recap)"
+   ]
+  },
+  {
    "id": "d76b0d1915",
    "text": "SUSTAIN",
    "at": [
@@ -53326,6 +56242,13 @@
    "text": "A tall drum struck by hand.",
    "at": [
     "presets/models:66 map:about"
+   ]
+  },
+  {
+   "id": "d79e56bce3",
+   "text": "Back on the beat",
+   "at": [
+    "studios/words-stress:12 changing(goal)"
    ]
   },
   {
@@ -53683,6 +56606,13 @@
    "max": 14
   },
   {
+   "id": "d8b5067c7c",
+   "text": "Up the neck",
+   "at": [
+    "studios/writing-fingers:16 moved(goal)"
+   ]
+  },
+  {
    "id": "d8bac285c0",
    "text": "One note stays",
    "at": [
@@ -53704,6 +56634,13 @@
    ]
   },
   {
+   "id": "d8caf8a10f",
+   "text": "Jimmie Rodgers of Mississippi put a yodel after a line of the blues in 1928, and country singers followed him.",
+   "at": [
+    "studios/words-break:15 changing(recap)"
+   ]
+  },
+  {
    "id": "d8cb4679b5",
    "text": "This is the second bass box. Press ROLL A LINE, or tap in four notes or more where the first box rests.",
    "at": [
@@ -53715,6 +56652,20 @@
    "text": "Backbeat and eighth-note bass at 120.",
    "at": [
     "presets/grooves:165 map:about"
+   ]
+  },
+  {
+   "id": "d8d0983243",
+   "text": "Five syllables and five notes. A song like this is syllabic, and you catch every word.",
+   "at": [
+    "studios/words-melisma:11 beating(recap)"
+   ]
+  },
+  {
+   "id": "d8d8c3735a",
+   "text": "d is doh, r is ray, m is me. This is tonic sol-fa. Sarah Glover made it in Norwich for children who sang, and John Curwen spread it.",
+   "at": [
+    "studios/writing-names:12 tapped(recap)"
    ]
   },
   {
@@ -53843,6 +56794,13 @@
    ]
   },
   {
+   "id": "d94c3523f9",
+   "text": "Hear the voice, then the drum.",
+   "at": [
+    "studios/words-tone:14 comparing(ask)"
+   ]
+  },
+  {
    "id": "d9548af317",
    "text": "Handwriting",
    "at": [
@@ -53872,6 +56830,13 @@
    ]
   },
   {
+   "id": "d96fdd05b1",
+   "text": "Your own page",
+   "at": [
+    "studios/writing-picture:17 ownpage(goal)"
+   ]
+  },
+  {
    "id": "d97998eee3",
    "text": "Fill the holes",
    "at": [
@@ -53892,6 +56857,13 @@
    "at": [
     "studios/acid:36 map:hints",
     "studios/pulse:26 map:hints"
+   ]
+  },
+  {
+   "id": "d99402c0a8",
+   "text": "Add your bars to your song.",
+   "at": [
+    "studios/words-flow:18 taking(ask)"
    ]
   },
   {
@@ -54173,6 +57145,14 @@
    ]
   },
   {
+   "id": "dad64cc6f9",
+   "text": "under",
+   "at": [
+    "studios/writing-shape:13 pen(label)",
+    "studios/writing-shape:17 pen(label)"
+   ]
+  },
+  {
    "id": "dad9e957e0",
    "text": "Knobs: THRESHOLD, LENGTH.",
    "at": [
@@ -54407,6 +57387,13 @@
    "text": "Walk the chords",
    "at": [
     "studios/cubes:34 cubestep(goal)"
+   ]
+  },
+  {
+   "id": "dbc6f18641",
+   "text": "Too many notes. Take them away until every syllable has one.",
+   "at": [
+    "studios/words-melisma:14 changing(ask)"
    ]
   },
   {
@@ -54794,6 +57781,13 @@
    "max": 180
   },
   {
+   "id": "dcf5134cf0",
+   "text": "Change three things. See which words you have broken.",
+   "at": [
+    "studios/words-tone:17 writing(ask)"
+   ]
+  },
+  {
    "id": "dcf95b1d9a",
    "text": "At 330 Hz the partials of one fall on partials of the other. This is a fifth, 3 to 2.",
    "at": [
@@ -54942,6 +57936,13 @@
    ]
   },
   {
+   "id": "dd5b8c7cd3",
+   "text": "Circle the gong",
+   "at": [
+    "studios/writing-skeleton:14 changed(goal)"
+   ]
+  },
+  {
    "id": "dd68caa3e9",
    "text": "The order is the performer's, within what the teacher handed on.",
    "at": [
@@ -55029,12 +58030,26 @@
    ]
   },
   {
+   "id": "ddcd52197f",
+   "text": "Hear it, then turn it upside down.",
+   "at": [
+    "studios/writing-picture:16 compared(ask)"
+   ]
+  },
+  {
    "id": "ddd58793e0",
    "text": "Ping-Pong",
    "at": [
     "effects/ping-pong:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "ddd611502f",
+   "text": "Down, and then up and down again. A clivis falls, a pes rises, and a torculus goes over the top.",
+   "at": [
+    "studios/writing-shape:13 filling(recap)"
+   ]
   },
   {
    "id": "ddda37c24a",
@@ -55106,6 +58121,13 @@
    "text": "Let the group come in one beat sooner.",
    "at": [
     "studios/voices-answer:12 entering(ask)"
+   ]
+  },
+  {
+   "id": "de5200ae03",
+   "text": "Version one",
+   "at": [
+    "studios/words-flow:14 choice(label)"
    ]
   },
   {
@@ -55718,6 +58740,13 @@
    ]
   },
   {
+   "id": "e08e64d214",
+   "text": "Make three syllables short or long.",
+   "at": [
+    "studios/words-aruz:17 writing(ask)"
+   ]
+  },
+  {
    "id": "e0966efd51",
    "text": "In the blues even home has a flat seventh, and it is at rest there. That is the next lesson.",
    "at": [
@@ -55946,6 +58975,13 @@
    ]
   },
   {
+   "id": "e16af28c98",
+   "text": "A good skeleton leaves room.",
+   "at": [
+    "studios/writing-skeleton:18 ownpage(recap)"
+   ]
+  },
+  {
    "id": "e16d341309",
    "text": "MATRIX 1023 TWO OSC",
    "at": [
@@ -56054,6 +59090,15 @@
    "at": [
     "studios/rhythm-clave:14 turning(ask)"
    ]
+  },
+  {
+   "id": "e20bfb5fc1",
+   "text": "Motaqareb",
+   "at": [
+    "studios/words-aruz:14 choice(label)",
+    "theory/motaqareb:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "e211bb69b3",
@@ -56255,6 +59300,13 @@
    ]
   },
   {
+   "id": "e2d81c7775",
+   "text": "All alike",
+   "at": [
+    "studios/writing-shape:16 choice(label)"
+   ]
+  },
+  {
    "id": "e2e6c04de8",
    "text": "Eight gives the original dot size. At 32 the lights meet.",
    "at": [
@@ -56331,12 +59383,26 @@
    "max": 180
   },
   {
+   "id": "e346901947",
+   "text": "The same lines, dots and block. Each player made a rule and kept to it.",
+   "at": [
+    "studios/writing-picture:12 compared(recap)"
+   ]
+  },
+  {
    "id": "e34c47def6",
    "text": "The gallop",
    "at": [
     "theory/gallop:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "e351cc9360",
+   "text": "Give wa four notes. It stays as long as it was.",
+   "at": [
+    "studios/words-melisma:12 changing(ask)"
+   ]
   },
   {
    "id": "e354bd92ba",
@@ -56386,6 +59452,13 @@
     "wipes/339-rain-strips:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "e37a14f514",
+   "text": "Hear every note alike, then the last of each sign held.",
+   "at": [
+    "studios/writing-shape:16 compared(ask)"
+   ]
   },
   {
    "id": "e3825e28df",
@@ -56554,7 +59627,9 @@
     "libraries/line:88 map:goal",
     "libraries/rules:32 map:goal",
     "libraries/scoring:64 map:goal",
+    "libraries/signs:58 map:goal",
     "libraries/tune:64 map:goal",
+    "libraries/verse:62 map:goal",
     "libraries/voicing:64 map:goal"
    ]
   },
@@ -56641,6 +59716,13 @@
     "pictures/spiral:76 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "e474b3f7ea",
+   "text": "The same words can land on the beat, inside the line, or behind it.",
+   "at": [
+    "studios/words-flow:18 taking(recap)"
+   ]
   },
   {
    "id": "e47f0fb449",
@@ -56767,6 +59849,14 @@
    "max": 40
   },
   {
+   "id": "e536e0913b",
+   "text": "Strong on the beat",
+   "at": [
+    "theory/strong-on-the-beat:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "e537160554",
    "text": "Glottal Rd: pressed to breathy",
    "at": [
@@ -56796,6 +59886,13 @@
    ]
   },
   {
+   "id": "e55053209d",
+   "text": "Fill in the numbers",
+   "at": [
+    "studios/writing-skeleton:13 filling(goal)"
+   ]
+  },
+  {
    "id": "e552ecc1e9",
    "text": "Teeth",
    "at": [
@@ -56810,6 +59907,13 @@
     "theory/pelog-ninths:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "e56b81fe46",
+   "text": "Tap where the phrase ends: lu, and rot.",
+   "at": [
+    "studios/words-stress:16 beating(ask)"
+   ]
   },
   {
    "id": "e5730c4de7",
@@ -57028,6 +60132,14 @@
    "text": "GM-128 Universal Synth",
    "at": [
     "instruments/gm-128:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "e61fecd7e8",
+   "text": "Balungan",
+   "at": [
+    "theory/balungan:1 @title"
    ],
    "max": 40
   },
@@ -57259,6 +60371,13 @@
    ]
   },
   {
+   "id": "e6d0e971df",
+   "text": "Fill in the letters",
+   "at": [
+    "studios/writing-names:13 filling(goal)"
+   ]
+  },
+  {
    "id": "e6d8710508",
    "text": "FADE",
    "at": [
@@ -57278,6 +60397,13 @@
    "text": "Where is the drum?",
    "at": [
     "studios/form-wasla:13 layering(goal)"
+   ]
+  },
+  {
+   "id": "e6ecf2d780",
+   "text": "Two numbers with a line under them share one bar.",
+   "at": [
+    "studios/writing-chart:16 changed(recap)"
    ]
   },
   {
@@ -57432,6 +60558,13 @@
    ]
   },
   {
+   "id": "e76c5bf178",
+   "text": "Whistle",
+   "at": [
+    "studios/words-overtone:12 choice(label)"
+   ]
+  },
+  {
    "id": "e77098a4e6",
    "text": "A room for the lead",
    "at": [
@@ -57458,6 +60591,14 @@
    "at": [
     "libraries/transform-lanes:58 map:title"
    ]
+  },
+  {
+   "id": "e796318e48",
+   "text": "The metre of Rumi's Masnavi: long, short, long, long",
+   "at": [
+    "theory/ramal:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e799bbcc61",
@@ -57643,6 +60784,14 @@
    ]
   },
   {
+   "id": "e845021c75",
+   "text": "Tap as each number is played.",
+   "at": [
+    "studios/writing-fingers:12 tapped(ask)",
+    "studios/writing-numbers:12 tapped(ask)"
+   ]
+  },
+  {
    "id": "e847c4cb98",
    "text": "CABINET 914 FILTER BANK",
    "at": [
@@ -57675,6 +60824,20 @@
    "text": "Five against four: 386 cents, a pure major third. The one you began with was a comma wider.",
    "at": [
     "studios/pitch-third:11 sliding(recap)"
+   ]
+  },
+  {
+   "id": "e8713250f2",
+   "text": "The chart names the chord, and each player finds the notes. The Jordanaires, a vocal group, worked this out in the late 1950s, and Charlie McCoy took it further.",
+   "at": [
+    "studios/writing-chart:17 compared(recap)"
+   ]
+  },
+  {
+   "id": "e87884aeed",
+   "text": "Numbers on strings",
+   "at": [
+    "studios/writing-fingers:12 tapped(goal)"
    ]
   },
   {
@@ -57910,10 +61073,24 @@
    ]
   },
   {
+   "id": "e963eb6885",
+   "text": "Both rhymes land on the fourth beat, so each bar sounds closed. Much early rap is built like this.",
+   "at": [
+    "studios/words-flow:12 beating(recap)"
+   ]
+  },
+  {
    "id": "e96e9571b8",
    "text": "The filter opens over one bar. When does the line sound brightest?",
    "at": [
     "lessons/acid:75 say"
+   ]
+  },
+  {
+   "id": "e96f1221b7",
+   "text": "Move two notes to the string below, so that they sound the same.",
+   "at": [
+    "studios/writing-fingers:14 changed(ask)"
    ]
   },
   {
@@ -58098,6 +61275,13 @@
    "max": 40
   },
   {
+   "id": "ea14d53ab7",
+   "text": "Tap each syllable. The long ones last as long as two short ones.",
+   "at": [
+    "studios/words-aruz:11 beating(ask)"
+   ]
+  },
+  {
    "id": "ea1f2b3586",
    "text": "Try BACK and compare the tail of the same E.",
    "at": [
@@ -58238,11 +61422,34 @@
    ]
   },
   {
+   "id": "ea816a716c",
+   "text": "Change six words. Keep a rhyme on beat 4.",
+   "at": [
+    "studios/words-flow:17 writing(ask)"
+   ]
+  },
+  {
    "id": "ea8b25b870",
    "text": "The example includes both kinds of parallel motion. Choose Show to locate them.",
    "at": [
     "courses/harmony:84 card(text)"
    ]
+  },
+  {
+   "id": "ea9a79753c",
+   "text": "Over the water",
+   "at": [
+    "theory/over-the-water:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "ea9d19da50",
+   "text": "Blue yodel",
+   "at": [
+    "theory/blue-yodel:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "eaa4f6a53f",
@@ -58330,6 +61537,13 @@
    "text": "Pulse the volume, rock between lows and highs or bend the pitch.",
    "at": [
     "effects/amp-tremolo:6 about"
+   ]
+  },
+  {
+   "id": "eaf9ffc24b",
+   "text": "The others",
+   "at": [
+    "studios/words-lining:12 choice(label)"
    ]
   },
   {
@@ -58741,6 +61955,20 @@
    ]
   },
   {
+   "id": "ec651e35ff",
+   "text": "Read down",
+   "at": [
+    "studios/writing-beats:12 tapped(goal)"
+   ]
+  },
+  {
+   "id": "ec697284b6",
+   "text": "Say something else",
+   "at": [
+    "studios/words-tone:13 changing(goal)"
+   ]
+  },
+  {
    "id": "ec6ac69764",
    "text": ". It takes ",
    "at": [
@@ -58797,6 +62025,13 @@
    "text": "Soft was only soft. With the sound of a room round it, it went away from you.",
    "at": [
     "studios/sound-near:13 comparing(recap)"
+   ]
+  },
+  {
+   "id": "ecb0c63e63",
+   "text": "A quicker break",
+   "at": [
+    "studios/words-break:16 beating(goal)"
    ]
   },
   {
@@ -58994,6 +62229,13 @@
    "text": "A sound's upper half and lower half taken apart. Each is clipped where its CLIP says and turned up, or upside down, by its",
    "at": [
     "libraries/euro-sound:458 @module about"
+   ]
+  },
+  {
+   "id": "ed83a5d3e6",
+   "text": "Change four signs: their shape, or how high they stand.",
+   "at": [
+    "studios/writing-shape:17 ownpage(ask)"
    ]
   },
   {
@@ -59450,6 +62692,13 @@
    "max": 40
   },
   {
+   "id": "ef380ca877",
+   "text": "Move one or more of its notes higher or lower.",
+   "at": [
+    "studios/words-melisma:13 writing(ask)"
+   ]
+  },
+  {
    "id": "ef419c09d5",
    "text": "A drum that talks to it",
    "at": [
@@ -59469,6 +62718,14 @@
    "at": [
     "presets/mangles:209 map:text"
    ]
+  },
+  {
+   "id": "ef70547e50",
+   "text": "Rap: words on a grid of four beats",
+   "at": [
+    "studios/words-flow:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "ef8769acb6",
@@ -59869,7 +63126,9 @@
    "text": "over",
    "at": [
     "studios/chance-round:15 reaching(play)",
-    "studios/chance-round:17 reaching(play)"
+    "studios/chance-round:17 reaching(play)",
+    "studios/writing-shape:13 pen(label)",
+    "studios/writing-shape:17 pen(label)"
    ]
   },
   {
@@ -59908,6 +63167,13 @@
     "racks/silverfish-whistle:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "f11f6379be",
+   "text": "Turns on the way",
+   "at": [
+    "studios/words-lining:14 choosing(goal)"
+   ]
   },
   {
    "id": "f12299c7a2",
@@ -59956,6 +63222,14 @@
    "text": "HOLD PAST HALF: THE SOUND HELD STILL, STILL MOVING",
    "at": [
     "effects/patch-spectral-freeze:7 design.dsp about="
+   ]
+  },
+  {
+   "id": "f17671911b",
+   "text": "Change four notes.",
+   "at": [
+    "studios/words-overtone:16 writing(ask)",
+    "studios/writing-names:18 ownpage(ask)"
    ]
   },
   {
@@ -60092,6 +63366,13 @@
    ]
   },
   {
+   "id": "f20510de48",
+   "text": "Raise doh by 3 keys or more.",
+   "at": [
+    "studios/writing-names:14 moved(ask)"
+   ]
+  },
+  {
    "id": "f21a2f62f2",
    "text": "A chaotic spiral: a growl with a pitch.",
    "at": [
@@ -60110,6 +63391,22 @@
    "text": "A fork",
    "at": [
     "studios/chance-listener:14 counting(goal)"
+   ]
+  },
+  {
+   "id": "f235f22d8e",
+   "text": "mid",
+   "at": [
+    "theory/fine-weather:14 map:labels",
+    "theory/talking-drum:14 map:labels",
+    "theory/yoruba-three-tones:14 map:labels"
+   ]
+  },
+  {
+   "id": "f2379c6130",
+   "text": "Another metre",
+   "at": [
+    "studios/words-aruz:14 choosing(goal)"
    ]
   },
   {
@@ -60435,6 +63732,13 @@
    ]
   },
   {
+   "id": "f3332c14ec",
+   "text": "Sing it early",
+   "at": [
+    "studios/words-stress:15 changing(goal)"
+   ]
+  },
+  {
    "id": "f33407aaf0",
    "text": "D MIN",
    "at": [
@@ -60489,6 +63793,13 @@
    "text": "Tap the five steps.",
    "at": [
     "studios/rhythm-aksak:16 tapping(ask)"
+   ]
+  },
+  {
+   "id": "f37a66fc5c",
+   "text": "1 is do, 2 is re, 3 is mi. This is jianpu, and most people in China who read music read this. The tune is Mo li hua, Jasmine flower.",
+   "at": [
+    "studios/writing-numbers:12 tapped(recap)"
    ]
   },
   {
@@ -60717,6 +64028,14 @@
    ]
   },
   {
+   "id": "f4c88ca00f",
+   "text": "Yodelling: the jump from the low voice to the high one",
+   "at": [
+    "studios/words-break:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f4ce47aef6",
    "text": "Four operators in a stack, struck and slowly clearing.",
    "at": [
@@ -60773,6 +64092,14 @@
    ]
   },
   {
+   "id": "f4f9550bb7",
+   "text": "Strong syllables, and what a tune does with them",
+   "at": [
+    "studios/words-stress:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f4fe544a9a",
    "text": "Sixteen waves, worked out by one function, sit at the corners of a square. Operator A reads the one at 0, 0: a sine.",
    "at": [
@@ -60791,6 +64118,13 @@
    "text": "Harmonize +Oct",
    "at": [
     "libraries/transform-lanes:66 map:title"
+   ]
+  },
+  {
+   "id": "f5143a2323",
+   "text": "Organ",
+   "at": [
+    "studios/writing-chart:17 choice(label)"
    ]
   },
   {
@@ -60938,6 +64272,14 @@
    ]
   },
   {
+   "id": "f5854d682c",
+   "text": "Flute",
+   "at": [
+    "studios/writing-picture:12 choice(label)",
+    "studios/writing-picture:17 choice(label)"
+   ]
+  },
+  {
    "id": "f596e6062c",
    "text": "Dust",
    "at": [
@@ -61060,6 +64402,13 @@
    "max": 180
   },
   {
+   "id": "f6137874ea",
+   "text": "Nothing here is louder. Persian verse, 'aruz, is measured by length alone. A short syllable is kutah, a long one boland.",
+   "at": [
+    "studios/words-aruz:12 beating(recap)"
+   ]
+  },
+  {
    "id": "f61e23b098",
    "text": "SOME NOTES AN OCTAVE OR TWO AWAY: WHERE THE DICE FALL UNDER CHANCE",
    "at": [
@@ -61107,6 +64456,13 @@
    ]
   },
   {
+   "id": "f667317db8",
+   "text": "A group can be together without being at the same moment.",
+   "at": [
+    "studios/words-lining:17 taking(recap)"
+   ]
+  },
+  {
    "id": "f6793d08b3",
    "text": "A reed on a narrow cone.",
    "at": [
@@ -61119,6 +64475,14 @@
    "at": [
     "presets/mallets:87 map:about"
    ]
+  },
+  {
+   "id": "f68c4fefba",
+   "text": "Lining out: one gives the words, all sing them back, each in their own way",
+   "at": [
+    "studios/words-lining:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "f68ddf565a",
@@ -61394,6 +64758,13 @@
    "text": "Episode 2 is in a minor key. You heard it get darker.",
    "at": [
     "studios/form-rondo:16 tapping_starts(recap)"
+   ]
+  },
+  {
+   "id": "f7fc08d9b0",
+   "text": "Read it aloud, down and then to the left.",
+   "at": [
+    "studios/writing-beats:18 ownpage(recap)"
    ]
   },
   {
@@ -61749,10 +65120,24 @@
    "max": 180
   },
   {
+   "id": "f99ac0eeb5",
+   "text": "Longer than long",
+   "at": [
+    "studios/words-aruz:15 changing(goal)"
+   ]
+  },
+  {
    "id": "f99ba48786",
    "text": "Choose Werckmeister III. It is the same chord, A flat.",
    "at": [
     "studios/pitch-wolf:16 choosing(ask)"
+   ]
+  },
+  {
+   "id": "f9a0aed3d8",
+   "text": "Ramal: long, short, long, long. Rumi wrote the Masnavi in it, and this is its first line.",
+   "at": [
+    "studios/words-aruz:14 choosing(recap)"
    ]
   },
   {
@@ -61862,6 +65247,13 @@
    ]
   },
   {
+   "id": "fa00369d62",
+   "text": "A wide leap",
+   "at": [
+    "studios/words-break:13 choice(label)"
+   ]
+  },
+  {
    "id": "fa02548fb5",
    "text": "Choose Thirty-one equal.",
    "at": [
@@ -61913,6 +65305,13 @@
    ]
   },
   {
+   "id": "fa2236c439",
+   "text": "Fill in the chart",
+   "at": [
+    "studios/writing-chart:13 filling(goal)"
+   ]
+  },
+  {
    "id": "fa2c9e765a",
    "text": "Another way in",
    "at": [
@@ -61957,6 +65356,13 @@
    ]
   },
   {
+   "id": "fa5522c345",
+   "text": "See the same tune in both.",
+   "at": [
+    "studios/writing-beats:16 compared(ask)"
+   ]
+  },
+  {
    "id": "fa59a21d57",
    "text": "Let it ring",
    "at": [
@@ -61984,6 +65390,13 @@
    "text": "Press Show me. In the third part, tap the clap row directly under kicks 2, 4, 6 and 8. Leave the kicks in place.",
    "at": [
     "tutorials/bigger:41 map:ask"
+   ]
+  },
+  {
+   "id": "fa707efdd5",
+   "text": "A line under Ga, Dha or Ni lowers it: komal. Sa and Pa are never lowered or raised.",
+   "at": [
+    "studios/writing-names:17 chosen(recap)"
    ]
   },
   {
@@ -62188,6 +65601,14 @@
    ]
   },
   {
+   "id": "fb25e4100a",
+   "text": "A Cantonese sentence on a tune that goes the way its tones go",
+   "at": [
+    "theory/fine-weather:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "fb25f9c916",
    "text": "Son clave, 2-3: five hits over two bars, two and then three.",
    "at": [
@@ -62223,6 +65644,13 @@
    "text": "In the hat row, press every other step of the first bar, from step 1: eight hits.",
    "at": [
     "tutorials/rock:39 map:ask"
+   ]
+  },
+  {
+   "id": "fb609038c3",
+   "text": "Choose the version with a rhyme on beat 3 as well.",
+   "at": [
+    "studios/words-flow:14 choosing(ask)"
    ]
   },
   {
@@ -62522,6 +65950,13 @@
    ]
   },
   {
+   "id": "fc722ef6eb",
+   "text": "Nothing changed but the timing, and the voice sounds at ease.",
+   "at": [
+    "studios/words-flow:15 sliding(recap)"
+   ]
+  },
+  {
    "id": "fc7ba6f84b",
    "text": "Knobs: SCALE 1A, SCALE 1B, OFFSET 1, RISE 1, FALL 1, and the same for 2.",
    "at": [
@@ -62725,6 +66160,13 @@
    ]
   },
   {
+   "id": "fd612064f9",
+   "text": "No two gamelans are tuned quite alike. The numbers name the keys of the set in the room.",
+   "at": [
+    "studios/writing-skeleton:17 compared(recap)"
+   ]
+  },
+  {
    "id": "fd6389f4d0",
    "text": "Two resonant bands moving against each other with the drive between them, like a mouth.",
    "at": [
@@ -62867,6 +66309,13 @@
    "max": 40
   },
   {
+   "id": "fdc473f966",
+   "text": "One group of the pattern is missing. Write it in.",
+   "at": [
+    "studios/writing-names:16 filling(ask)"
+   ]
+  },
+  {
    "id": "fdd3fcfb95",
    "text": "Splice",
    "at": [
@@ -62916,6 +66365,14 @@
    ]
   },
   {
+   "id": "fe05bcdcdc",
+   "text": "one",
+   "at": [
+    "studios/writing-shape:13 pen(label)",
+    "studios/writing-shape:17 pen(label)"
+   ]
+  },
+  {
    "id": "fe16d43ea6",
    "text": "Selisir",
    "at": [
@@ -62935,6 +66392,13 @@
    "text": "DUB ORB",
    "at": [
     "studios/dub-cartridge:50 drag_dot(label)"
+   ]
+  },
+  {
+   "id": "fe4b4bfa3d",
+   "text": "Draw four things, and choose who plays them.",
+   "at": [
+    "studios/writing-picture:17 ownpage(ask)"
    ]
   },
   {
@@ -63031,6 +66495,13 @@
    ]
   },
   {
+   "id": "fec4df5923",
+   "text": "The lines settled the height, and the lengths stayed open. How long the notes of chant should be is still argued about.",
+   "at": [
+    "studios/writing-shape:16 compared(recap)"
+   ]
+  },
+  {
    "id": "fedbdec53b",
    "text": "Iqa'",
    "at": [
@@ -63098,6 +66569,13 @@
    ]
   },
   {
+   "id": "ff32ef3147",
+   "text": "Fill the column",
+   "at": [
+    "studios/writing-beats:13 filling(goal)"
+   ]
+  },
+  {
    "id": "ff39d84739",
    "text": "A modelled vibraphone.",
    "at": [
@@ -63154,6 +66632,15 @@
     "wipes/226-chequerboard:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "ff692fb6dd",
+   "text": "A song in four numbers",
+   "at": [
+    "studios/writing-chart:1 @title",
+    "studios/writing-chart:10 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "ff6993bfb4",

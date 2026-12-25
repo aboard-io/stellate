@@ -1,0 +1,24 @@
+# @title Bhujangaprayata
+# @about The same foot as the Shahnameh, in Sanskrit: short, long, long
+
+let example = {
+  name: "Bhujangaprayata",
+  native: "भुजङ्गप्रयात",
+  said: "bhu-jan-ga-pra-ya-ta",
+  kind: "metre of verse (chandas)",
+  place: "India and Nepal",
+  region: "South Asia",
+  who: "Poets in Sanskrit, and in other languages of India",
+  bpm: 116,
+  parts: [
+    {name: "RECITER", sound: "Cantor, sung", text: "d4@2 f4@4 f4@4 | e4@2 f4@4 e4@4 | d4@2 f4@4 e4@4 | d4@2 e4@4 d4@4 -@8", words: "ya- 'mā- 'tā ya- 'mā- 'tā ya- 'mā- 'tā ya- 'mā- 'tā", weights: "1 2 2 1 2 2 1 2 2 1 2 2", say: {ya: "Y AH", "mā": "M AA1", "tā": "T AA1"}, rows: ["c4", "d4", "e4", "f4", "g4"], lang: "IPA"},
+  ],
+  marks: [{at: 0, len: 10, says: "ya-gana: light, heavy, heavy"}, {at: 10, len: 30, says: "Three times more"}],
+  use: "Yamata is what the old teachers call this foot, and the word is itself light, heavy, heavy. The metre has four of them, twelve syllables.",
+  varies: "A light syllable counts one and a heavy one two. Persian metre counts much the same way.",
+  sure: "sources",
+  source: ["Wikipedia: Sanskrit prosody", "Wikipedia: Persian metres"],
+}
+
+# hear it: this puts it in the song
+theory.use id="words/north-india/bhujangaprayata" thing=example play=true

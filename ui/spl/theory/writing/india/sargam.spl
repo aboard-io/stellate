@@ -1,0 +1,24 @@
+# @title Sargam
+# @about Sa Re Ga Ma Pa Dha Ni, written by their first letters
+
+let example = {
+  name: "Sargam",
+  native: "सरगम",
+  said: "sar-gum",
+  kind: "notation",
+  place: "India",
+  region: "South Asia",
+  who: "Students and teachers of the classical traditions",
+  bpm: 92,
+  parts: [
+    {name: "SITAR", sound: "Sitar, model", text: "c4@2 d4@2 e4@4 d4@2 e4@2 f4@4 e4@2 f4@2 g4@4 f4@2 g4@2 a4@4", system: "degree", signs: "1@2 2@2 3@4 2@2 3@2 4@4 3@2 4@2 5@4 4@2 5@2 6@4", script: "sargam"},
+  ],
+  marks: [{at: 0, len: 8, says: "Sa Re Ga"}, {at: 8, len: 8, says: "the same shape, a step up"}],
+  use: "A pattern climbs through the scale a step at a time. Students practise hundreds of these, called alankar or palta.",
+  varies: "Sa is wherever the singer puts it. A line under a letter lowers it, and Sa and Pa are never altered. In the south the names are written another way.",
+  sure: "sources",
+  source: ["Wikipedia: Svara", "Wikipedia: Swaralipi"],
+}
+
+# hear it: this puts it in the song
+theory.use id="writing/india/sargam" thing=example play=true

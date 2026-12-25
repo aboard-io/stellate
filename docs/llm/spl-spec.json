@@ -2276,6 +2276,23 @@
         "xy_pad"
       ]
     },
+    "signs": {
+      "uses": [],
+      "exports": [
+        "carrying",
+        "changed",
+        "chosen",
+        "compared",
+        "filling",
+        "moved",
+        "ownpage",
+        "pen",
+        "pens",
+        "seen",
+        "tapped",
+        "withpens"
+      ]
+    },
     "songs": {
       "uses": [
         "notes"
@@ -2478,6 +2495,30 @@
         "universal_gm_families",
         "universal_gm_instrument",
         "universal_gm_names"
+      ]
+    },
+    "verse": {
+      "uses": [],
+      "exports": [
+        "after",
+        "attempo",
+        "beating",
+        "changing",
+        "choice",
+        "choosing",
+        "comparing",
+        "heardout",
+        "listening",
+        "offering",
+        "onlythese",
+        "padsays",
+        "slider",
+        "sliding",
+        "starting",
+        "sungwith",
+        "taking",
+        "turning",
+        "writing"
       ]
     },
     "voicing": {
@@ -7941,6 +7982,17 @@
       "v",
       "value"
     ],
+    "signs.keep": [
+      "value"
+    ],
+    "signs.tap": [
+      "at",
+      "value"
+    ],
+    "signs.use": [
+      "id",
+      "value"
+    ],
     "solid.add": [],
     "solid.amb": [
       "value"
@@ -9203,6 +9255,67 @@
       "value"
     ],
     "vector.orbit": [
+      "value"
+    ],
+    "verse.flip": [
+      "k",
+      "t",
+      "value"
+    ],
+    "verse.keep": [
+      "value"
+    ],
+    "verse.long": [
+      "k",
+      "by",
+      "t",
+      "value"
+    ],
+    "verse.move": [
+      "k",
+      "by",
+      "t",
+      "value"
+    ],
+    "verse.notes": [
+      "k",
+      "by",
+      "t",
+      "value"
+    ],
+    "verse.pitch": [
+      "k",
+      "by",
+      "j",
+      "t",
+      "value"
+    ],
+    "verse.say": [
+      "k",
+      "word",
+      "t",
+      "value"
+    ],
+    "verse.set": [
+      "what",
+      "value"
+    ],
+    "verse.slide": [
+      "by",
+      "value"
+    ],
+    "verse.tap": [
+      "at",
+      "value"
+    ],
+    "verse.use": [
+      "id",
+      "value"
+    ],
+    "verse.weigh": [
+      "k",
+      "to",
+      "t",
       "value"
     ],
     "vid.aa": [

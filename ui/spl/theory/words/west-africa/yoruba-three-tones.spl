@@ -1,0 +1,24 @@
+# @title Three tones of Yoruba
+# @about Three Yoruba sentences that differ only in how high the last syllable is
+
+let example = {
+  name: "Three tones of Yoruba",
+  native: "ó bẹ́, ó bẹ, ó bẹ̀",
+  said: "oh beh",
+  kind: "tone language",
+  place: "South-western Nigeria, Benin and Togo",
+  region: "Africa",
+  who: "Speakers of Yoruba, at home and far from it",
+  bpm: 100,
+  parts: [
+    {name: "VOICE", sound: "Alto, sung", text: "e4@4 e4@6 -@6 | e4@4 d4@6 -@6 | e4@4 c4@6 -@6", words: "ó bẹ́ ó bẹ ó bẹ̀", tones: "H H H M H L", say: {"ó": "OW1", "bẹ́": "B EH1", "bẹ": "B EH1", "bẹ̀": "B EH1"}, rows: ["c4", "d4", "e4"], labels: ["low", "mid", "high"], lang: "IPA"},
+  ],
+  marks: [{at: 0, len: 10, says: "High, high: he jumped"}, {at: 16, len: 10, says: "High, mid: he is forward"}, {at: 32, len: 10, says: "High, low: he asks for pardon"}],
+  use: "The sounds of the mouth are the same three times. Only the height of the last syllable tells you what was said.",
+  varies: "Teachers call the three do, re and mi, low to high. In speech the steps have no fixed size, and high sinks towards the end of a sentence.",
+  sure: "sources",
+  source: ["Wikipedia: Yoruba language", "Wikipedia: Tone (linguistics)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="words/west-africa/yoruba-three-tones" thing=example play=true

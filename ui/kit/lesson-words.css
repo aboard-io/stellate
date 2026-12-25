@@ -1,0 +1,40 @@
+/* The lessons on words (ui/lesson-views-words.js): a line as blocks, and what stands under it. The pad and the choices are the rhythm lessons' (lesson-rhythm.css) */
+.wl { display: grid; gap: 20px; max-width: 1080px; }
+.wl-top { display: grid; gap: 14px; min-width: 0; }
+.wl-box { display: grid; gap: 18px; touch-action: pan-y; }
+.wl-sys { position: relative; padding: 0 14px 12px; border-radius: 14px; background: var(--pl-well); box-shadow: var(--sunk); }
+.wl-sys.has-names { padding-left: 56px; }
+.wl-beats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: 28px; align-items: center; }
+.wl-beats span { font: 600 12px var(--sans); color: var(--mut); } .wl-beats .is-one { color: var(--ink); font-weight: 700; }
+.wl-voice + .wl-voice { margin-top: 12px; } .wl-name { margin: 0 0 4px; font: 600 12px var(--sans); color: var(--mut); }
+.wl-lane { position: relative; background: repeating-linear-gradient(90deg, rgb(24 30 34 / 22%) 0 1px, transparent 1px calc(100% / var(--n) * var(--g))); }
+.wl-row { position: absolute; left: 0; right: 0; height: 1px; background: rgb(24 30 34 / 10%); } .wl-row b { position: absolute; right: calc(100% + 8px); top: 0; transform: translateY(-50%); font: 600 12px var(--sans); color: var(--mut); white-space: nowrap; }
+.wl-b { position: absolute; display: grid; place-content: center; justify-items: center; box-sizing: border-box; min-width: 0; padding: 0 2px; border: 0; border-radius: 9px; background: #fff; background-clip: padding-box; box-shadow: 0 1px 3px rgb(24 30 34 / 28%), inset 0 0 0 1px rgb(24 30 34 / 12%); color: #1d2529; font: 500 14px/1.15 var(--sans); overflow: hidden; cursor: default; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.wl-b span { white-space: nowrap; } .wl-b small { font: 600 11px/1.1 var(--sans); }
+.wl-b.is-strong { background: #2d5a75; color: #fff; font-weight: 700; } .wl-b.is-play { background: #8a5a2b; }
+.wl-b.is-short { background: #fff; color: #1d2529; font-weight: 500; } .wl-b.is-long { background: #2d5a75; color: #fff; font-weight: 700; }
+.wl-b.is-chest { background: #2d5a75; color: #fff; } .wl-b.is-head { background: #ffd9a0; color: #3b2605; border-radius: 22px; }
+.wl-b.is-rhyme { background: #7b2f63; color: #fff; font-weight: 700; } .wl-b.is-rhyme span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.wl-b.is-more, .wl-b.is-tail { border-radius: 5px; }
+.wl-b.is-free { cursor: grab; touch-action: none; } .wl-b.is-fixed { opacity: .5; }
+.wl-b.is-chosen { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--blue); z-index: 2; }
+.wl-b.is-now { box-shadow: 0 0 0 3px var(--green), 0 1px 3px rgb(24 30 34 / 28%); z-index: 3; } .wl-b.is-now.is-chosen { box-shadow: 0 0 0 3px var(--green), 0 0 0 6px var(--blue); }
+.wl-b:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; z-index: 4; }
+.wl-run { position: absolute; inset: 24px 14px 8px; pointer-events: none; } .has-names .wl-run { left: 56px; }
+.wl-now { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--green); z-index: 5; }
+.wl-side { display: grid; gap: 14px; position: sticky; bottom: 0; z-index: 6; max-width: 1080px; padding: 6px 0 14px; background: var(--bg); } .wl-side > * { max-width: 760px; } .wl-side:not(:has(> :not([hidden]))) { display: none; }
+.wl-side .ry-drum, .wl-picks .ry-drum { min-height: 44px; padding: 0 14px; font-size: 14px; }
+.wl-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .wl-who { min-width: 44px; margin-right: 4px; font: 700 17px var(--sans); }
+.wl-say { display: flex; align-items: center; gap: 8px; font: 600 14px var(--sans); } .wl-word { width: 130px; height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: var(--r); background: #fff; box-shadow: var(--sunk); font: 600 17px var(--sans); color: var(--ink); }
+.wl-sets { display: grid; gap: 10px; }
+.wl .ry-pad { min-height: 92px; }
+@media (max-width: 760px) {
+  .wl { gap: 12px; } .wl-box { gap: 10px; } .wl-sys { padding: 0 8px 8px; border-radius: 10px; } .wl-sys.has-names { padding-left: 42px; } .wl-run { inset: 24px 8px 4px; } .has-names .wl-run { left: 42px; } .wl-beats { height: 24px; }
+  .wl-side { gap: 8px; margin: 0 -14px; padding: 8px 14px 14px; background: var(--bg); }
+  .wl .ry-hands { position: static; margin: 0; padding: 0; } .wl .ry-pad { min-height: 76px; } .wl-strip { display: grid; grid-template-columns: 1fr 1fr; } .wl-who, .wl-say { grid-column: 1 / -1; } .wl-b { font-size: 13px; }
+  .lr:has(.wl) .lr-learned.is-empty { display: none; }
+}
+.wl .ry-row > .p-btn { min-height: 44px; }
+.wl-b .is-sign { height: 13px; font: 700 20px/16px var(--sans); }
+.wl-dial { display: flex; gap: 12px; margin: 0 0 4px; font: 600 14px var(--sans); } .wl-dial b { font-weight: 600; color: var(--mut); font-variant-numeric: tabular-nums; }
+.wl-strip .ry-drum { justify-content: center; text-align: center; }

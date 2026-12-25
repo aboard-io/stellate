@@ -1,0 +1,24 @@
+# @title Ramal
+# @about The metre of Rumi's Masnavi: long, short, long, long
+
+let example = {
+  name: "Ramal",
+  native: "رمل",
+  said: "ra-mal",
+  kind: "metre of verse ('aruz)",
+  place: "Iran, and poets in Turkish and Urdu",
+  region: "West Asia",
+  who: "Rumi in the Masnavi, in the thirteenth century, and those who sing it",
+  bpm: 116,
+  parts: [
+    {name: "RECITER", sound: "Cantor, sung", text: "f4@4 e4@2 f4@4 g4@4 f4@4 e4@2 f4@4 e4@4 e4@4 d4@2 d4@4 -@10", words: "'beš- no 'waz 'ney 'čon he- 'kā- 'yat 'mī- ko- 'nad", weights: "2 1 2 2 2 1 2 2 2 1 2", say: {"beš": "B EH1 SH", no: "N OW", waz: "W AE1 Z", ney: "N EY1", "čon": "CH OW1 N", he: "HH EH", "kā": "K AA1", yat: "Y AE1 T", "mī": "M IY1", ko: "K OW", nad: "N AE1 D"}, rows: ["c4", "d4", "e4", "f4", "g4"], lang: "IPA"},
+  ],
+  marks: [{at: 0, len: 14, says: "fa-e-la-ton: long, short, long, long"}, {at: 14, len: 14, says: "fa-e-la-ton"}, {at: 28, len: 10, says: "fa-e-lon"}],
+  use: "Listen to the reed, how it tells its story. The line opens on a long syllable, where the metre of the Shahnameh opens on a short one.",
+  varies: "Some copies of the poem have other words in this line, in the same metre.",
+  sure: "sources",
+  source: ["Wikipedia: Persian metres", "Wikipedia: Masnavi"],
+}
+
+# hear it: this puts it in the song
+theory.use id="words/iran/ramal" thing=example play=true

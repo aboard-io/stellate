@@ -1,0 +1,20 @@
+# @title Where the rhymes land
+# @icon oVOICE
+# @order 8
+# @about Rap: words on a grid of four beats
+use "room"
+use "verse"
+
+let room = {
+  title: "Where the rhymes land", surface: "words",
+  lesson: [
+    sungwith(starting(beating("Four beats", "Tap the beat, and hear where the words sit on it.", "beats", 8, "A bar of four beats is the page a rapper writes on. The way the words lie on it is the flow."), "words/united-states/rhyme-on-four"), {beat: "backbeat"}),
+    beating("Tap the rhymes", "Tap on hall and on wall.", "rhymes", 4, "Both rhymes land on the fourth beat, so each bar sounds closed. Much early rap is built like this."),
+    onlythese(after(changing("Put them back", "Hall and wall are a step late. Move each onto beat 4.", ["move"], {at: [[9, 12], [21, 28]]}, [{do: "move", k: 9, by: -1}, {do: "move", k: 21, by: -1}], "A sixteenth of a bar is enough to hear. The ear waits for the rhyme on its beat."), [{do: "move", k: 9, by: 1}, {do: "move", k: 21, by: 1}]), [9, 21]),
+    choosing("More rhymes", "Choose the version with a rhyme on beat 3 as well.", [choice("use", "words/united-states/rhyme-on-four", "Version one"), choice("use", "words/united-states/inner-rhymes", "Version two")], 1, "Call and hall, ball and wall: inner rhymes. The bars are no longer than before, and sound faster."),
+    sliding("Lean back", "Move the words behind the beat, and leave the drums where they are.", slider("lag", "Behind the beat", 0, 60, "% of a step"), 25, 45, "Nothing changed but the timing, and the voice sounds at ease."),
+    sungwith(starting(beating("Three to a beat", "Tap the strong words.", "strong", 8, "Three syllables in the time of a beat: triplets. Changing between threes and fours is a rapper's way to speed up without going faster."), {name: "Three to a beat", bpm: 84, parts: [{name: "VOICE", sound: "Cantor, sung", grid: 3, flat: true, text: "a3@1 g3@1 g3@1 a3@1 g3@1 g3@1 a3@1 g3@1 g3@1 f3@2 -@1 | a3@1 g3@1 g3@1 a3@1 g3@1 g3@1 a3@1 g3@1 g3@1 f3@2 -@1", words: "'run- ning up 'hill with the 'wind at my 'back 'sun go- ing 'down on the 'side of the 'track", rhymes: "0 0 0 0 0 0 0 0 0 a 0 0 0 0 0 0 0 0 0 a"}]}), {beat: "backbeat"}),
+    sungwith(starting(writing("Your own bars", "Change six words. Keep a rhyme on beat 4.", ["say", "move", "pitch"], 6, "Say it over the drums until your mouth finds it easy."), "words/united-states/rhyme-on-four"), {beat: "backbeat"}),
+    taking("Add your bars to your song.", "The same words can land on the beat, inside the line, or behind it.")
+  ]
+}

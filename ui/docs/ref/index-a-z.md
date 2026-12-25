@@ -1390,6 +1390,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The seven products](../products.md)
 - [The shape of a song](../spl-song.md#the-shape-of-a-song), The song in a script
 - [The sideband library](lib-sideband.md)
+- [The signs library](lib-signs.md)
 - [The six types](../spl-types.md#the-six-types), Types and values
 - [The song as data](../spl-cookbook.md#the-song-as-data), Recipes
 - [THE SONG CHANGES BY ITS COMMANDS, NOT BY =](../spl-errors.md#the-song-changes-by-its-commands-not-by), Error messages
@@ -1423,6 +1424,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The units](../models.md#the-units), Models of instruments
 - [The universal-gm library](lib-universal-gm.md)
 - [The verifier](../spl-tools.md#the-verifier), Tools
+- [The verse library](lib-verse.md)
 - [The vocoder](../effects-rack.md#the-vocoder), The effects rack
 - [The voices and the macros](../chips.md#the-voices-and-the-macros), Chip sounds and the music driver
 - [The voicing library](lib-voicing.md)
@@ -1599,6 +1601,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [WIND](ref-operators.md#wind), Operators
 - [Winds](ref-wavetables.md#winds), Wave sets
 - [Winds, reeds and pipes](../models.md#winds-reeds-and-pipes), Models of instruments
+- [Word and sign commands](cmd-lesson-words.md)
 - [Words](../limits.md#words), Limits
 - [Words](../spl-grammar.md#words), Grammar
 - [Words](../video.md#words), Video

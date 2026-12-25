@@ -1,0 +1,21 @@
+# @title Names for notes
+# @about Sol-fa and sargam: one name for each place in the scale
+# @icon pencil
+# @order 4
+use "room"
+use "verse"
+use "signs"
+
+let room = {
+  title: "Names for notes", surface: "writing",
+  lesson: [
+    starting(tapped("Me, ray, doh", "Tap the first note of each bar.", "bars", 4, "d is doh, r is ray, m is me. This is tonic sol-fa. Sarah Glover made it in Norwich for children who sang, and John Curwen spread it."), "writing/britain/tonic-sol-fa"),
+    filling("Fill in the letters", "Three letters are missing. Listen, and write them in.", pens(["1", "2", "3", "4", "5"]), [1, 2, 14], ["2", "1", "3"], "Many choirs in Africa still sing from pages like this. American shape-note books gave each name a note head of its own."),
+    moved("Doh can be anywhere", "Raise doh by 3 keys or more.", slider("key", "Doh", -5, 7, "keys"), 3, 7, "Every letter is still right. Here a name is a place in the key. In France and Italy do is always C, wherever home is."),
+    starting(tapped("Sa, Re, Ga", "Now India. Tap as each note is played.", "signs", 12, "Sa Re Ga Ma Pa Dha Ni, written by their first letters. The names together are called sargam."), "writing/india/sargam"),
+    filling("The next step", "One group of the pattern is missing. Write it in.", pens(["2", "3", "4", "5", "6"]), [6, 7, 8], ["3", "4", "5"], "Each group starts one note higher. Students practise patterns like this for years."),
+    chosen("Lowered notes", "Choose the scale where some letters have a line under them.", [choice("mode", "", "Plain"), choice("mode", "komal", "Lowered")], 1, "A line under Ga, Dha or Ni lowers it: komal. Sa and Pa are never lowered or raised."),
+    starting(ownpage("Your own pattern", "Change four notes.", ["write", "octave"], pens(["1", "2", "3", "4", "5", "6", "7"]), 4, "Sing the names as you change them. That is what they are for."), "writing/india/sargam"),
+    carrying("Add your pattern to your song.", "A name you can sing is a notation you can carry in your head.")
+  ]
+}

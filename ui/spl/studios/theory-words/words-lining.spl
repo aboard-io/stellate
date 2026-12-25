@@ -1,0 +1,19 @@
+# @title The leader and the rest
+# @icon oVOICE
+# @order 7
+# @about Lining out: one gives the words, all sing them back, each in their own way
+use "room"
+use "verse"
+
+let room = {
+  title: "The leader and the rest", surface: "words",
+  lesson: [
+    starting(beating("Come in", "Tap when the others come in after the leader.", "enter", 3, "The leader gives out the line, quickly. The others need no book: this is lining out."), "words/scotland/lining-out"),
+    comparing("Quick and slow", "Hear the leader, the others, and all of them.", [choice("only", "0", "The leader"), choice("only", "1", "The others"), choice("only", "", "All of them")], "The leader's line is for the words. The answer is for the sound, and takes three times as long."),
+    sungwith(sliding("Let them drift", "Move the slider until the voices no longer change together.", slider("apart", "Apart", 0, 100, ""), 45, 90, "Nobody beats time. Each singer moves when ready, and the tune becomes a wide, slow wave."), {only: ""}),
+    choosing("Turns on the way", "Choose the singers who turn round the note.", [choice("turns", 0, "Plain"), choice("turns", 1, "With turns")], 1, "One tune, and each voice adds to it. That is heterophony. In Lewis, in Scotland, the Gaelic psalms are sung so."),
+    sliding("Before the leader has finished", "Bring the others in two steps early or more.", slider("after", "The others come in", -4, 2, "steps"), -4, -2, "Now the lines overlap, and the sound never stops."),
+    turning(starting(writing("Your own line", "Change three words, lengths or heights of the leader's.", ["say", "pitch", "long"], 3, "Old Regular Baptists in Kentucky and many African American churches line out too, each in a way you would know at once."), "words/scotland/lining-out"), [slider("apart", "Apart", 0, 100, "")]),
+    taking("Add your line to your song.", "A group can be together without being at the same moment.")
+  ]
+}
