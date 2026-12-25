@@ -1,0 +1,107 @@
+{
+ "about": "The folders of ui/spl/genres. A genre's folder says where it is kept, not what it is: its id is its file's name, and stays when it moves (tools/genre-folders.js --move). families are ten shares of about equal size, each a set of whole folders.",
+ "families": [
+  {
+   "name": "Club and sound system",
+   "folders": {
+    "house": "House",
+    "techno": "Techno",
+    "breaks": "Breaks and garage",
+    "disco": "Disco",
+    "downtempo": "Downtempo and lo-fi",
+    "electronic": "Electronic",
+    "jamaica": "Jamaica and the Caribbean"
+   }
+  },
+  {
+   "name": "Hip-hop, soul and funk",
+   "folders": {
+    "hip-hop": "Hip-hop",
+    "r-and-b": "R&B",
+    "soul": "Soul and vocal groups",
+    "funk": "Funk"
+   }
+  },
+  {
+   "name": "Rock",
+   "folders": {
+    "rock": "Rock",
+    "psychedelia": "Psychedelia and krautrock",
+    "prog": "Progressive rock",
+    "soft-rock": "Soft rock",
+    "shoegaze": "Shoegaze and post-rock"
+   }
+  },
+  {
+   "name": "Punk, metal and industrial",
+   "folders": {
+    "punk": "Punk",
+    "goth": "Goth",
+    "indie": "Indie, grunge and new wave",
+    "metal": "Metal",
+    "industrial": "Industrial"
+   }
+  },
+  {
+   "name": "Pop and screen",
+   "folders": {
+    "pop": "Pop",
+    "songbook": "Popular song",
+    "synthpop": "Synth-pop and synthwave",
+    "screen": "Film and television"
+   }
+  },
+  {
+   "name": "Jazz, blues, gospel and country",
+   "folders": {
+    "jazz": "Jazz",
+    "swing": "Swing",
+    "blues": "Blues",
+    "country": "Country, bluegrass and Cajun",
+    "gospel": "Gospel"
+   }
+  },
+  {
+   "name": "Classical and sacred",
+   "folders": {
+    "classical": "Classical",
+    "baroque": "Baroque",
+    "opera": "Opera",
+    "choral": "Choral",
+    "early-music": "Early music",
+    "chant": "Chant"
+   }
+  },
+  {
+   "name": "Folk of Europe, and the ancient world",
+   "folders": {
+    "folk": "Folk and dance",
+    "celtic": "Celtic",
+    "balkan": "The Balkans and klezmer",
+    "iberia": "Spain and Portugal",
+    "ancient": "Ancient"
+   }
+  },
+  {
+   "name": "Africa, the Middle East and India",
+   "folders": {
+    "africa": "Africa",
+    "arab": "Arab world",
+    "turkey": "Turkey",
+    "persia": "Iran and Afghanistan",
+    "india": "India"
+   }
+  },
+  {
+   "name": "Latin America and East Asia",
+   "folders": {
+    "latin": "Latin America",
+    "brazil": "Brazil",
+    "mexico": "Mexico",
+    "east-asia": "China and Japan",
+    "east-asian-pop": "East Asian pop",
+    "southeast-asia": "Southeast Asia"
+   }
+  }
+ ]
+}

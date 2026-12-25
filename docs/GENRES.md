@@ -84,7 +84,7 @@ node tools/genre-review.js > docs/GENRES.tsv
 node tools/genre-effects.js 7 > docs/GENRE-EFFECTS.tsv
 ```
 
-The first writes `ui/genres.json`, which the composer reads. The others are tables you can open in a spreadsheet: [every genre](GENRES.tsv) with its meter, tuning, band and a note where something needs a second look, and [their effects](GENRE-EFFECTS.tsv). For a new genre, add its name to [index.json](../ui/spl/genres/index.json) too.
+The first writes `ui/genres.json`, which the composer reads. The others are tables you can open in a spreadsheet: [every genre](GENRES.tsv) with its meter, tuning, band and a note where something needs a second look, and [their effects](GENRE-EFFECTS.tsv). A new genre goes in the folder of its family, and `node tools/genre-folders.js` puts it in the [index](../ui/spl/genres/index.json). `node tools/genre-folders.js --move ID FOLDER` files one elsewhere. Its id stays.
 
 ### Dials
 

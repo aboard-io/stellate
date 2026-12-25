@@ -17,10 +17,10 @@ function calm(s) {
   return title(s.toLowerCase()).replace(/\b(uk|us|edm|idm|ebm|dj|mc|r&b|usa|nyc)\b/gi, t => t.toUpperCase());
 }
 
-/** @param {string} s */
-function file(s) {
+/** where the genre it is from is, if it is in the same folder @param {string} s @param {string} [path] */
+function file(s, path = '') {
   const stem = s.toLowerCase().replace(/[-&]/g, '_').replace(/[^a-z0-9_]+/g, '-').replace(/^-|-$/g, '');
-  return 'ui/spl/genres/' + stem + '.spl';
+  return path.replace(/[^/]*$/, stem + '.spl');
 }
 
 /** @param {any} value @returns {string} */
@@ -119,7 +119,7 @@ function melody(g) {
 }
 
 /** @param {import('./common.mjs').File} file */
-export function read({text}) {
+export function read({text, path}) {
   const g = script(text).lets.genre;
   if (!word(g?.name)) return null;
   const from = word(g.from);
@@ -129,7 +129,7 @@ export function read({text}) {
   const dials = Object.entries(g.dials || {}).map(([k, v]) =>
     [title(k), typeof v === 'number' ? v / 100 : -1, v]);
   return sheet(calm(word(g.name)), g.about, [
-    ['From', calm(from), file(from)], ['Year', g.year], ['Place', g.place],
+    ['From', calm(from), file(from, path)], ['Year', g.year], ['Place', g.place],
     ['Tempo', tempo && tempo + ' bpm'], ['Meter', g.meter], ['Key', g.key && said(g.key)],
     ['Scale', g.scale], ['Form', title(word(g.form?.plan))]
   ], [

@@ -45,7 +45,7 @@ interface BandGenre {
   melody?: { style?: string; seed?: number; [parameter: string]: unknown };
   /** the other generators' parameters: the bass line, how chords are struck, the drummer, a rapper's flow */
   bassline?: { style?: string; seed?: number; [parameter: string]: unknown }; comping?: { style?: string; seed?: number; [parameter: string]: unknown }; beat?: { style?: string; seed?: number; [parameter: string]: unknown }; flow?: { style?: string; seed?: number; [parameter: string]: unknown };
-  name: string; family: string; bpm: number; swing: number; key: number; meter: BandMeter; mode: string; subj: string;
+  name: string; folder?: string; family: string; bpm: number; swing: number; key: number; meter: BandMeter; mode: string; subj: string;
   follow: string; chord: string; plan: string; secbars: number; hold: number; anchor: number; keys: string; walk: number;
   sent: string; kit: string;
   /** the changes (verse, chorus, bridge): degrees of the mode */
@@ -456,6 +456,7 @@ interface BandApi {
   genres(): { name: string; family: string; tradition?: string; tags?: string[]; meter?: string; practice?: string; tuning?: Tuning; mode: string; subj: string; tag: string; bpm: number; x: number; y: number; year: number; place?: string }[];
   genre(name: string | null | undefined): BandGenre | null;
   stellateGenre(name: string): BandGenre | null;
+  genreFile(id: string): string;
   usePresets(p: Partial<BandPresets> | null | undefined): void;
   presets(): BandPresets;
   // themes

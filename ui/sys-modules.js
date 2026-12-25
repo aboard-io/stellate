@@ -200,7 +200,7 @@ function buildCatalog(sources) {
         about: Array.isArray(rawG.who) && rawG.who.length
           ? ('Ensemble: ' + rawG.who.join(', ') + (rawG.tradition && rawG.tradition !== fam ? ' · Tradition: ' + rawG.tradition : ''))
           : (rawG.about || (fam + ' genre profile.')),
-        path: 'spl/genres/' + String(rawG.name).trim().toLowerCase().replace(/[^a-z0-9 ]/g, '_').replace(/ /g, '-') + '.spl', // (tools/genres.js names them)
+        path: 'spl/genres/' + rawG.folder + '/' + String(rawG.name).trim().toLowerCase().replace(/[^a-z0-9 ]/g, '_').replace(/ /g, '-') + '.spl', // (tools/genres.js names them)
         splCat: 'genres',
         tone: 'amber',
         raw: rawG,

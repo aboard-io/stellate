@@ -1,6 +1,6 @@
-// The factory's genres from their scripts: each genre is an SPL program, ui/spl/genres/NAME.spl, that says what it takes
+// The factory's genres from their scripts: each genre is an SPL program, ui/spl/genres/FOLDER/NAME.spl, that says what it takes
 // from another genre and what differs (ui/genre-spl.js has every field). Here each is run and written as data:
-// ui/genres.json, which the band reads.
+// ui/genres.json, which the band reads. A script is in a folder by family (tools/genre-folders.js); its id is its name.
 //   node tools/genres.js                  run every script in ui/spl/genres/index.json's order, write ui/genres.json
 //   node tools/genres.js --check          the same, written nowhere: fails unless it equals ui/genres.json to the byte
 //   node tools/genres.js --map            place the genres again by how alike they are (ui/spl/genres/map.json), then write
@@ -13,7 +13,7 @@ const ROOT = path.join(__dirname, '..'), UI = path.join(ROOT, 'ui'), DIR = path.
 // ---------------------------------------------------------------- the file, as it has always been written
 // (a genre a line; x and y as decimals even when whole; letters past ASCII escaped; `place` before `yearSource` when
 // the date is Stellate's own, after it otherwise, and left out when nobody agrees where)
-const KEYS = ['name', 'family', 'tradition', 'score', 'motion', 'tuning', 'practice', 'dials', 'melody', 'bassline', 'comping', 'beat', 'flow', 'bpm', 'swing', 'key', 'meter', 'mode', 'subj', 'follow', 'chord', 'plan', 'secbars', 'hold', 'anchor', 'keys', 'walk', 'sent', 'kit', 'cycles', 'cycleNames',
+const KEYS = ['name', 'folder', 'family', 'tradition', 'score', 'motion', 'tuning', 'practice', 'dials', 'melody', 'bassline', 'comping', 'beat', 'flow', 'bpm', 'swing', 'key', 'meter', 'mode', 'subj', 'follow', 'chord', 'plan', 'secbars', 'hold', 'anchor', 'keys', 'walk', 'sent', 'kit', 'cycles', 'cycleNames',
   'sounds', 'who', 'look', 'amp', 'flags', 'drums', 'themes', 'glue', 'console', 'trim', 'tone', 'colour', 'extras', 'chance', 'always', 'never', 'contour', 'choose', 'changes', 'then', 'blend', 'feel', 'form', 'scale', 'blues', 'majorTonic', 'style', 'tag', 'voice', 'as', 'notes', 'tags', 'bpmLo', 'bpmHi', 'progs', 'tunes', 'beats', 'sections', 'vars', 'vary', 'each', 'barsLo', 'barsHi', 'must', 'norep', 'curve', 'lift', 'code', 'x', 'y', 'placed', 'order', 'parent', 'kin', 'year'];
 const dec = n => Number.isInteger(n) ? n + '.0' : String(n);
 const ascii = s => s.replace(/[\u0080-￿]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
@@ -25,6 +25,12 @@ const line = g => {
 const file = (head, genres) => ascii('{\n"about": ' + JSON.stringify(head.about) + ',\n"fields": ' + JSON.stringify(head.fields) + ',\n"genres": [\n' + genres.map(line).join(',\n') + '\n],\n"studies": [\n' + head.studies.map(s => JSON.stringify(s)).join(',\n') + '\n]}\n');
 // a genre's file: its name in small letters, a space a hyphen, anything else an underscore (MUSIC HALL music-hall, MUSIC-HALL music_hall)
 const slug = name => String(name).trim().toLowerCase().replace(/[^a-z0-9 ]/g, '_').replace(/ /g, '-');
+
+/** every script on disk: its id to its folder */
+const folders = () => { const at = new Map(); for (const d of fs.readdirSync(DIR, { withFileTypes: true })) if (d.isDirectory()) for (const f of fs.readdirSync(path.join(DIR, d.name))) if (f.endsWith('.spl')) {
+  const id = f.slice(0, -4); if (at.has(id)) throw Error(id + '.spl is in two folders: ' + at.get(id) + ' and ' + d.name); at.set(id, d.name); } return at; };
+/** a genre's script, by its name or its id */
+const fileOf = (name, at = folders()) => { const id = at.has(name) ? name : slug(name), dir = at.get(id); if (!dir) throw Error('no script for ' + name + ' in ui/spl/genres'); return path.join(DIR, dir, id + '.spl'); };
 
 // ---------------------------------------------------------------- scripts to data
 // The score's bars use local sixteenths, including fractional onsets.
@@ -80,17 +86,17 @@ async function run(names, need) {
   const list = d => (Array.isArray(d) ? d : d.presets || d.patches || d.kits || Object.values(d)).map(p => String(p.name).toUpperCase());
   const have = f => { const s = new Set(list(read(f)).map(n => n.toLowerCase())); return n => s.has(n.toLowerCase()); };
   const o = { Spl, host: HOST, sound: have('patches.json'), kit: have('kits.json'), tuning: n => (D.TUNINGS.find(t => t.name === n.toUpperCase()) || {}).t };
-  const maps = new Map(), wholes = new Map(), genres = new Map(), src = new Map();
+  const maps = new Map(), wholes = new Map(), genres = new Map(), src = new Map(), at = folders();
   for (const id of names) {
-    const text = fs.readFileSync(path.join(DIR, id + '.spl'), 'utf8'), session = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 }, r = await Spl.run(text, HOST, session);
-    if (!r.ok) throw Error('ui/spl/genres/' + id + '.spl:' + r.line + ': ' + r.error);
-    const m = session.vars.get('genre'); if (!m || !m.name) throw Error('ui/spl/genres/' + id + '.spl makes no genre. Write let genre = {name: ...}');
-    if (slug(m.name) !== id) throw Error('ui/spl/genres/' + id + '.spl makes ' + m.name + ': its file would be ' + slug(m.name) + '.spl');
-    maps.set(m.name, JSON.parse(JSON.stringify(m))); src.set(m.name, [id, text]);
+    const file = fileOf(id, at), where = path.relative(ROOT, file), text = fs.readFileSync(file, 'utf8'), session = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 }, r = await Spl.run(text, HOST, session);
+    if (!r.ok) throw Error(where + ':' + r.line + ': ' + r.error);
+    const m = session.vars.get('genre'); if (!m || !m.name) throw Error(where + ' makes no genre. Write let genre = {name: ...}');
+    if (slug(m.name) !== id) throw Error(where + ' makes ' + m.name + ': its file would be ' + slug(m.name) + '.spl');
+    maps.set(m.name, JSON.parse(JSON.stringify(m))); src.set(m.name, [where, text]);
   }
   const open = new Set(), whole = name => {
     if (wholes.has(name)) return wholes.get(name); const m = maps.get(name); if (!m) return null;
-    const [id, text] = src.get(name), at = G.places(text), fail = (p, say) => { throw Error('ui/spl/genres/' + id + '.spl:' + (at.get(p) || at.get(p.split('.')[0]) || { line: 1 }).line + ': ' + say); };
+    const [where, text] = src.get(name), at = G.places(text), fail = (p, say) => { throw Error(where + ':' + (at.get(p) || at.get(p.split('.')[0]) || { line: 1 }).line + ': ' + say); };
     if (open.has(name)) fail('from', 'from goes round in a circle: ' + [...open, name].join(', ')); open.add(name);
     let w; try { w = G.resolve(m, whole); } catch (e) { fail(e.path || '', e.message); }
     open.delete(name); wholes.set(name, w);
@@ -102,12 +108,12 @@ async function run(names, need) {
 }
 
 async function build(only) {
-  const index = JSON.parse(fs.readFileSync(path.join(DIR, 'index.json'), 'utf8')), at = JSON.parse(fs.readFileSync(MAP, 'utf8')), out = [];
+  const index = JSON.parse(fs.readFileSync(path.join(DIR, 'index.json'), 'utf8')), at = JSON.parse(fs.readFileSync(MAP, 'utf8')), dirs = folders(), out = [];
   const { maps, genres } = await run(index.genres), list = [...maps.keys()].map(n => genres.get(n));
   if (!only || index.genres.includes(only)) list.forEach((g, i) => {
     const p = at[g.name] || { x: 0.5, y: 0.5, near: [] };
     if (only && slug(g.name) !== only) return;
-    out.push(Object.assign(g, { family: g.tag, look: looks(g.who), x: p.x, y: p.y, placed: 'map', order: i, kin: p.near }));
+    out.push(Object.assign(g, { folder: dirs.get(slug(g.name)), family: g.tag, look: looks(g.who), x: p.x, y: p.y, placed: 'map', order: i, kin: p.near }));
   });
   // Each repertoire entry owns its score, edition and listening cues.
   const dir = path.join(UI, 'spl', 'repertoire'), Spl = loadSpl().S88Spl, band = require('../ui/stellate.js');
@@ -144,11 +150,11 @@ async function draw() {
   process.stderr.write('placed ' + n + ' genres in ui/spl/genres/map.json\n');
 }
 
-module.exports = { run, slug, DIR };
+module.exports = { run, slug, folders, fileOf, DIR };
 if (require.main === module) (async () => {
   const argv = process.argv.slice(2), rest = argv.filter(a => !a.startsWith('--'));
   if (argv.includes('--map')) await draw();
-  const t0 = Date.now(), one = rest[0] ? (fs.existsSync(path.join(DIR, rest[0] + '.spl')) ? rest[0] : slug(rest[0])) : '';
+  const t0 = Date.now(), one = rest[0] ? (folders().has(rest[0]) ? rest[0] : slug(rest[0])) : '';
   const { index, genres } = await build(one);
   if (one) { if (index.studies.length) genres.push(index.studies[0]); if (!genres.length) throw new Error('no genre ' + rest[0]); process.stdout.write(JSON.stringify(genres[0], null, 1) + '\n'); process.exit(0); }
   const text = file(index, genres), had = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';

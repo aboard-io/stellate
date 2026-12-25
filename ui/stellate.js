@@ -103,6 +103,8 @@ const idiom = g => /** @type {{ as?: string }} */ (g).as || g.name || '';
 B.setOwnGenres = list => { OWN = (list || []).map(g => Object.assign({}, g, { own: 1 })); mergeGenres(); return OWN.length; };
 B.setWrittenGenres = list => { WRITTEN = list || []; mergeGenres(); return WRITTEN.length; };
 B.isFactoryGenre = name => FACTORY.some(g => g.name === name);
+/** where a genre's script is, by its file's name: house, genres/house/house */
+B.genreFile = id => { const g = FACTORY.find(x => x.name.trim().toLowerCase().replace(/[^a-z0-9 ]/g, '_').replace(/ /g, '-') === id); return g && g.folder ? 'genres/' + g.folder + '/' + id : ''; };
 B.genres = () => listedGenres || (listedGenres = genreRows());
 B.genre = name => BY.has(/** @type {string} */ (name)) ? deepen(clone(/** @type {BandGenre} */ (BY.get(/** @type {string} */ (name))))) : null;   // (with what the arranger derives for it: section 28)
 B.stellateGenre = name => BY.has(name) ? clone(/** @type {BandGenre} */ (BY.get(name))) : null;   // (as Stellate made it)

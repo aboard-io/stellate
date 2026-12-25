@@ -6,10 +6,10 @@ import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { band, read } from '../tools/genre_songs.mjs';
 
-const require = createRequire(import.meta.url), G = require('../ui/genre-spl.js'), { run: runAll, slug, DIR } = require('../tools/genres.js');
+const require = createRequire(import.meta.url), G = require('../ui/genre-spl.js'), { run: runAll, fileOf } = require('../tools/genres.js');
 const box = vm.createContext({ window: {}, console });
 vm.runInContext(readFileSync(new URL('../ui/os/core/spl.js', import.meta.url), 'utf8'), box);
-const Spl = box.window.S88Spl, ok = s => console.log('ok   ' + s), src = name => readFileSync(DIR + '/' + slug(name) + '.spl', 'utf8');
+const Spl = box.window.S88Spl, ok = s => console.log('ok   ' + s), src = name => readFileSync(fileOf(name), 'utf8');
 const { maps, wholes, genres } = await runAll(read('ui/spl/genres/index.json').genres), of = n => wholes.get(n) || null;
 const B = band(), P = B.presets(), sounds = new Set(P.patches.map(p => p.name)), kits = new Set(P.kits.map(p => p.name)), o = { Spl, of, sound: n => sounds.has(n), kit: n => kits.has(n) };
 
