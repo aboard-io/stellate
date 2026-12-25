@@ -1,0 +1,142 @@
+{
+  "id": "model/bowed/bass-viol",
+  "title": "Bass viol",
+  "sentence": "Six gut strings and tied frets, held between the knees and bowed from underneath.",
+  "sound": "patches:bass-viol-model",
+  "chain": {
+    "makes": "A light bow, the palm turned up, draws gut strings.",
+    "shapes": "A thin flat-backed box, arched only a little, and seven gut frets tied round the neck.",
+    "stands": "Heard from a few steps in front."
+  },
+  "play": {
+    "keys": [
+      "D2",
+      "A2",
+      "D4"
+    ],
+    "riff": "D3- F3; E3; D3- A2; D3; C#3- E3 A3; G3; F3; E3; D3; C#3; D3- D2+A2+F3=",
+    "bpm": 66,
+    "how": "Lean on the string and then let it ring. A stopped note has a fret behind it, so it rings like an open one."
+  },
+  "question": "Why does this fade where a cello would sing on?",
+  "defines": [
+    {
+      "what": "No bite",
+      "listen": "The stroke begins with air and a little rosin. Nothing takes hold of the ear.",
+      "on": "shapes",
+      "at": [
+        0.8,
+        0.62
+      ],
+      "remove": {
+        "model": "cello"
+      },
+      "then": "The cello's heavy strings and arched top: the start of each stroke steps forward.",
+      "measure": {
+        "name": "strike",
+        "of": [
+          1500,
+          3500
+        ],
+        "goes": "up"
+      }
+    },
+    {
+      "what": "A light box",
+      "listen": "A thin, dry wood adds a reedy top to the string.",
+      "on": "shapes",
+      "at": [
+        0.8,
+        0.62
+      ],
+      "remove": {
+        "body": 0
+      },
+      "then": "The string without the wood: narrower, and paler.",
+      "measure": {
+        "name": "bright",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A bow well away from the bridge",
+      "listen": "The tone is clean, with a small breath of hair in it.",
+      "on": "makes",
+      "at": [
+        0.6,
+        0.5
+      ],
+      "remove": {
+        "place": 0
+      },
+      "then": "The bow at the bridge. The string breaks into whisper and glass.",
+      "measure": {
+        "name": "hiss",
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Pushed too hard",
+      "say": "More weight than gut will take.",
+      "set": {
+        "bow": 127
+      }
+    },
+    {
+      "name": "Out over the frets",
+      "say": "Hollow, nearly a flute.",
+      "set": {
+        "place": 127
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/bowed/cello",
+      "why": "the louder one that replaced it"
+    },
+    {
+      "to": "model/plucked/theorbo",
+      "why": "its partner in a continuo"
+    },
+    {
+      "to": "model/plucked/nylon-guitar",
+      "why": "frets, and fourths"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Viols appear in Spain and Italy in the later fifteenth century. They seem to have been a plucked vihuela taken up with a bow.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "Their frets are tied, not fixed, so a player can move them to sweeten one chord or another.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Viol",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. Strings, box and frets were worked out from published sizes, on the machinery of our bowed violin and cello."
+  }
+}

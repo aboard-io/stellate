@@ -1,0 +1,150 @@
+{
+  "id": "model/struck/washboard",
+  "title": "Washboard",
+  "sentence": "Eight thimbles and a sheet of ribbed steel that used to do the laundry.",
+  "sound": "patches:washboard-model",
+  "chain": {
+    "makes": "Metal thimbles run down the ribs, or tap them.",
+    "shapes": "A thin ribbed sheet in a wooden frame, or bent over the shoulders.",
+    "stands": "Heard from in front."
+  },
+  "play": {
+    "keys": [
+      "C4",
+      "D4",
+      "E4"
+    ],
+    "riff": "D4; D#4, D#4, D4; D#4; D4; D#4, E4, D4; D#4; C4; E4; E4;",
+    "bpm": 120,
+    "how": "Straight up and down in even strokes, and tap the wood for the answer."
+  },
+  "question": "What is the difference between laundry and a drummer?",
+  "defines": [
+    {
+      "what": "Steel ribs",
+      "listen": "It rattles down low as well as up high: a tin roof in the rain.",
+      "on": "makes",
+      "at": [
+        0.4,
+        0.45
+      ],
+      "remove": {
+        "model": "guiro"
+      },
+      "then": "A gourd and a stick. The roof goes.",
+      "measure": {
+        "name": "strike",
+        "of": [
+          200,
+          600
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A sheet that shakes",
+      "listen": "The ribs hold on to each click a little.",
+      "on": "shapes",
+      "at": [
+        0.6,
+        0.5
+      ],
+      "remove": {
+        "damp": 100
+      },
+      "then": "Held flat to the chest: only a wide dry hiss.",
+      "measure": {
+        "name": "width",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "Strokes, not blows",
+      "listen": "Each one has a length and a slope.",
+      "on": "makes",
+      "at": [
+        0.4,
+        0.45
+      ],
+      "remove": {
+        "model": "snaps"
+      },
+      "then": "One finger, once.",
+      "measure": {
+        "name": "band",
+        "of": [
+          200,
+          600
+        ],
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Very slowly",
+      "say": "Rib by rib.",
+      "set": {
+        "speed": 0
+      }
+    },
+    {
+      "name": "Soft hands",
+      "say": "Fingers and no thimbles.",
+      "set": {
+        "strike": 0
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/struck/guiro",
+      "why": "the same arm on a gourd"
+    },
+    {
+      "to": "model/free-reed/accordion",
+      "why": "who it stands beside in Louisiana"
+    },
+    {
+      "to": "model/struck/tap-shoes",
+      "why": "metal on wood"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "It was the drum of jug bands, skiffle and early jazz, for people with no drums.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "In zydeco the frame is left out and the steel is worn as a vest, called the frottoir. It is rubbed with spoons and bottle openers.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Washboard (musical instrument)",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. It has the crossing times of our guiro, over a sheet of thin steel worked out as a plate."
+  },
+  "care": {
+    "whose": "Black musicians of the American South, and the Creole players of Louisiana.",
+    "say": "They made it an instrument because the shop ones cost too much. That is worth remembering when it is used for a joke."
+  }
+}

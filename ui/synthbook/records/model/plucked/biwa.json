@@ -1,0 +1,150 @@
+{
+  "id": "model/plucked/biwa",
+  "title": "Biwa",
+  "sentence": "Four silk strings, tall frets as wide as a finger, and a plectrum like an axe.",
+  "sound": "patches:biwa-model",
+  "chain": {
+    "makes": "A broad wooden plectrum sweeps down the silk string and strikes the belly of the lute with it.",
+    "shapes": "A flat, heavy body. The string is pressed beside a tall frame and lies along its top.",
+    "stands": "Heard from in front, at the height of the lap."
+  },
+  "play": {
+    "keys": [
+      "E3",
+      "B3",
+      "E4"
+    ],
+    "riff": "E3! _ B3 E4 E4? _ _ B3; A3; B3- _ E3! E3, F3, E3- _ E4; E4; E4; E4? B3 E3=",
+    "bpm": 58,
+    "how": "One stroke, and then wait. The silence belongs to the note, and the voice comes after it."
+  },
+  "question": "What is buzzing, and who wants it to?",
+  "defines": [
+    {
+      "what": "A string that buzzes on its frame",
+      "listen": "After the blow the note does not only fade. It hums and rattles along the top of the fret, and that hum has a name: sawari.",
+      "on": "makes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "model": "oud"
+      },
+      "then": "A lute with no frets at all. The note is clean, and dull beside it.",
+      "measure": {
+        "name": "band",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Struck near the bridge",
+      "listen": "The corner of the plectrum catches the string close to its end.",
+      "on": "makes",
+      "at": [
+        0.66,
+        0.5
+      ],
+      "remove": {
+        "pluck": 127
+      },
+      "then": "The stroke comes down in the middle of the string, and the rattle has less to live on.",
+      "measure": {
+        "name": "band",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A string left to ring",
+      "listen": "The low strings go on for a second or two, and the story is told over them.",
+      "on": "makes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "decay": 0
+      },
+      "then": "A hand on the silk. Only the blow on the belly is left.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "An open cage",
+      "say": "All four strings hum with each stroke.",
+      "set": {
+        "sympathy": 100
+      }
+    },
+    {
+      "name": "High on the neck",
+      "say": "The hand goes to the top frame and the buzz comes nearer.",
+      "set": {
+        "neck": 127
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/plucked/pipa",
+      "why": "the lute it came from"
+    },
+    {
+      "to": "model/plucked/sitar",
+      "why": "another string that is meant to buzz"
+    },
+    {
+      "to": "patches:shamisen-model",
+      "why": "the three strings that took over much of its work"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "The biwa came to Japan from China in the Nara period, in the eighth century, and joined the music of the court.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "From the thirteenth century blind monks went about the country with it and recited the tale of the fall of the Heike.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Biwa",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. How long the string leans on the fret, and how hard the plectrum hits the wood, are our guesses."
+  },
+  "care": {
+    "whose": "The court musicians of Japan, and the reciters of the Heike and of the Satsuma and Chikuzen schools.",
+    "say": "Much of its music accompanies sacred or historic texts. The phrase here comes from none of them."
+  }
+}

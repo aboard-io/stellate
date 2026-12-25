@@ -1,0 +1,135 @@
+{
+  "id": "model/wind/quena",
+  "title": "Quena",
+  "sentence": "A piece of cane with a notch in the rim, and the thin air of the high Andes.",
+  "sound": "patches:quena-model",
+  "chain": {
+    "makes": "The lip closes most of the end, and a ribbon of breath falls on the notch.",
+    "shapes": "A wide cane tube with six holes and one for the thumb.",
+    "stands": "Heard from in front."
+  },
+  "play": {
+    "keys": [
+      "G4",
+      "B4",
+      "E5"
+    ],
+    "riff": "B4; D5; E5- _ G5; E5; D5 B4; D5; E5; D5; B4; A4; G4 E5- _ D5; B4; A4; G4; A4; B4-",
+    "bpm": 80,
+    "how": "Push the end of the long notes until they tremble."
+  },
+  "question": "What would a flute be with nothing to rest the lip on?",
+  "defines": [
+    {
+      "what": "A notch and a free lip",
+      "listen": "Each player's mouth is part of the instrument, and you hear air going to waste.",
+      "on": "makes",
+      "at": [
+        0.17,
+        0.5
+      ],
+      "remove": {
+        "model": "flute"
+      },
+      "then": "The metal flute, where the plate aims the breath for you.",
+      "measure": {
+        "name": "hiss",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "The rush of the breath",
+      "listen": "High and dry, over the whole of the note.",
+      "on": "makes",
+      "at": [
+        0.17,
+        0.5
+      ],
+      "remove": {
+        "noise": 0
+      },
+      "then": "The rush goes. It is sweet, and has no weather in it.",
+      "measure": {
+        "name": "hiss",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A strong tremble",
+      "listen": "The breath shakes the pitch as much as the loudness.",
+      "on": "makes",
+      "at": [
+        0.17,
+        0.5
+      ],
+      "remove": {
+        "pulse": 0
+      },
+      "then": "The tremble is stilled.",
+      "measure": {
+        "name": "sway",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Hard tongue",
+      "say": "Each note spat out, as for a dance.",
+      "set": {
+        "tongue": 100
+      }
+    },
+    {
+      "name": "Rolled in",
+      "say": "The lip too near the edge: thin and reedy.",
+      "set": {
+        "lip": 0
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/plucked/charango",
+      "why": "the strings beside it"
+    },
+    {
+      "to": "model/wind/kaval",
+      "why": "a plain rim in place of the notch"
+    },
+    {
+      "to": "model/wind/shakuhachi",
+      "why": "a notch on the other side of the Pacific"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "It is the old flute of the Andes, of cane or wood, and keeps its Quechua name.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Quena",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The width of the notch and the player's lip are our guess."
+  },
+  "care": {
+    "whose": "Quechua and Aymara communities, and the city bands that took it around the world.",
+    "say": "In many villages it belongs to one season of the year. The tune here is a plain one of ours."
+  }
+}

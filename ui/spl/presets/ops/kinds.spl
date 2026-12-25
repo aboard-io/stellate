@@ -395,7 +395,7 @@ push(presets, op({
 push(presets, op({
   name: "Harmon-muted trumpet", cat: "Operators", group: "Brass",
   about: "A trumpet with a harmon mute, its stem out.",
-  op: {type: "BRASS", wave: 0, pos: 80, posY: 64, damp: 44, snap: 90, cons: 55, env: env(35, 400, 100, 120)},
+  op: {type: "BRASS", wave: 0, pos: 80, posY: 64, damp: 44, snap: 85, cons: 55, env: env(35, 400, 100, 120)},
 }))
 
 # ---- SHAPER COMPLEX: the west coast's complex oscillator (a modulation oscillator bending the wave, a folder after)
@@ -715,6 +715,168 @@ push(presets, op({
   name: "Dulcimer", cat: "Operators", group: "Guitar",
   about: "Light hammers on steel courses.",
   op: {type: "GUITAR", wave: 13, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 60},
+}))
+
+push(presets, op({
+  name: "Pipa", cat: "Operators", group: "Guitar",
+  about: "Bright lute under false nails.",
+  op: {type: "GUITAR", wave: 20, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 40},
+}))
+
+push(presets, op({
+  name: "Biwa", cat: "Operators", group: "Guitar",
+  about: "Slack silk that buzzes on wide frets.",
+  op: {type: "GUITAR", wave: 21, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 40},
+}))
+
+push(presets, op({
+  name: "Guqin", cat: "Operators", group: "Guitar",
+  about: "Quiet long strings, slid by the thumb.",
+  op: {type: "GUITAR", wave: 22, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30},
+}))
+
+push(presets, op({
+  name: "Guzheng", cat: "Operators", group: "Guitar",
+  about: "Long steel strings on a hollow board.",
+  op: {type: "GUITAR", wave: 23, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 60},
+}))
+
+push(presets, op({
+  name: "Qanun", cat: "Operators", group: "Guitar",
+  about: "Three nylon strings a note, a skin under the bridge.",
+  op: {type: "GUITAR", wave: 24, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50},
+}))
+
+push(presets, op({
+  name: "Bouzouki", cat: "Operators", group: "Guitar",
+  about: "Steel pairs, the low ones in octaves.",
+  op: {type: "GUITAR", wave: 25, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 40},
+}))
+
+push(presets, op({
+  name: "Tres", cat: "Operators", group: "Guitar",
+  about: "Three steel pairs, two in octaves.",
+  op: {type: "GUITAR", wave: 26, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50},
+}))
+
+push(presets, op({
+  name: "Cavaquinho", cat: "Operators", group: "Guitar",
+  about: "Four short steel strings on a tiny box.",
+  op: {type: "GUITAR", wave: 27, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30},
+}))
+
+push(presets, op({
+  name: "Charango", cat: "Operators", group: "Guitar",
+  about: "Five nylon pairs on a tiny box.",
+  op: {type: "GUITAR", wave: 28, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 40},
+}))
+
+push(presets, op({
+  name: "Saz", cat: "Operators", group: "Guitar",
+  about: "Thin steel on a long neck.",
+  op: {type: "GUITAR", wave: 29, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 60},
+}))
+
+push(presets, op({
+  name: "Theorbo", cat: "Operators", group: "Guitar",
+  about: "A bass lute in gut.",
+  op: {type: "GUITAR", wave: 30, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50},
+}))
+
+push(presets, op({
+  name: "Plucked cello", cat: "Operators", group: "Guitar",
+  about: "A cello string under the finger.",
+  op: {type: "GUITAR", wave: 31, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 40},
+}))
+
+push(presets, op({
+  name: "Dobro", cat: "Operators", group: "Guitar",
+  about: "A steel bar and an aluminium cone.",
+  op: {type: "GUITAR", wave: 32, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 60},
+}))
+
+push(presets, op({
+  name: "Pedal steel", cat: "Operators", group: "Guitar",
+  about: "A steel bar and a pickup.",
+  op: {type: "GUITAR", wave: 33, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50},
+}))
+
+push(presets, op({
+  name: "Tumbi", cat: "Operators", group: "Guitar",
+  about: "One wire over a skin.",
+  op: {type: "GUITAR", wave: 34, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 0},
+}))
+
+push(presets, op({
+  name: "Bass viol", cat: "Operators", group: "Physical",
+  about: "Six gut strings with frets.",
+  op: {type: "PHYS", wave: 46, vel: 85, pos: 60, posY: 54, posZ: 84, damp: 10, snap: 0, breath: 45, dens: 56},
+}))
+
+push(presets, op({
+  name: "Sarangi", cat: "Operators", group: "Physical",
+  about: "Gut over a skin, and strings that ring beneath.",
+  op: {type: "PHYS", wave: 47, vel: 85, pos: 66, posY: 54, posZ: 88, damp: 10, snap: 0, breath: 80, dens: 56},
+}))
+
+push(presets, op({
+  name: "Jinghu", cat: "Operators", group: "Physical",
+  about: "A small bright bamboo fiddle.",
+  op: {type: "PHYS", wave: 48, vel: 85, pos: 72, posY: 50, posZ: 96, damp: 10, snap: 0, breath: 30, dens: 56},
+}))
+
+push(presets, op({
+  name: "Erhu", cat: "Operators", group: "Physical",
+  about: "Two strings over snakeskin.",
+  op: {type: "PHYS", wave: 49, vel: 85, pos: 64, posY: 54, posZ: 90, damp: 10, snap: 0, breath: 35, dens: 56},
+}))
+
+push(presets, op({
+  name: "Sho", cat: "Operators", group: "Physical",
+  about: "Bamboo pipes with free reeds, still and bright.",
+  op: {type: "PHYS", wave: 50, vel: 50, pos: 100, posY: 64, posZ: 90, damp: 0},
+}))
+
+push(presets, op({
+  name: "Khaen", cat: "Operators", group: "Physical",
+  about: "Rows of bamboo pipes, buzzing.",
+  op: {type: "PHYS", wave: 51, vel: 50, pos: 108, posY: 64, posZ: 70, damp: 0},
+}))
+
+push(presets, op({
+  name: "Ney", cat: "Operators", group: "Winds",
+  about: "A reed blown across its rim.",
+  op: {type: "WIND", wave: 21, vel: 50, pos: 100, posY: 64, posZ: 35, damp: 50, breath: 42, snap: 0, cons: 15},
+}))
+
+push(presets, op({
+  name: "Kaval", cat: "Operators", group: "Winds",
+  about: "A long wooden flute blown on its edge.",
+  op: {type: "WIND", wave: 22, vel: 50, pos: 102, posY: 64, posZ: 25, damp: 50, breath: 34, snap: 0, cons: 30},
+}))
+
+push(presets, op({
+  name: "Quena", cat: "Operators", group: "Winds",
+  about: "A cane tube with a notch.",
+  op: {type: "WIND", wave: 23, vel: 50, pos: 102, posY: 64, posZ: 45, damp: 50, breath: 30, snap: 0, cons: 45},
+}))
+
+push(presets, op({
+  name: "Tin whistle", cat: "Operators", group: "Winds",
+  about: "A thin metal tube and a duct.",
+  op: {type: "WIND", wave: 24, vel: 50, pos: 96, posY: 64, posZ: 8, damp: 50, breath: 30, snap: 0, cons: 45},
+}))
+
+push(presets, op({
+  name: "Uilleann chanter", cat: "Operators", group: "Winds",
+  about: "A sweet narrow pipe on a bellows.",
+  op: {type: "WIND", wave: 25, vel: 0, pos: 102, posY: 50, posZ: 0, damp: 46, breath: 4, snap: 0, cons: 20},
+}))
+
+push(presets, op({
+  name: "Cornett", cat: "Operators", group: "Brass",
+  about: "Wood with finger holes and a cup mouthpiece.",
+  op: {type: "BRASS", wave: 5, pos: 90, posY: 64, damp: 44, snap: 0, cons: 45},
 }))
 
 # ---- WILD: shouts, birds, machines and strange bodies (docs/WILD.md), each model as it starts out

@@ -1,0 +1,146 @@
+{
+  "id": "model/plucked/dobro",
+  "title": "Dobro",
+  "sentence": "A guitar with a spun metal cone in place of a top, and a steel bar in place of fingers.",
+  "sound": "patches:dobro-model",
+  "chain": {
+    "makes": "Finger picks on heavy strings. The left hand never presses: a polished bar slides along them.",
+    "shapes": "A thin cone of aluminium under the bridge, in a well cut into the box.",
+    "stands": "Heard from above, where the cone is."
+  },
+  "play": {
+    "keys": [
+      "G2",
+      "D3",
+      "G4"
+    ],
+    "riff": "G3; B3; D4 D4; E4; D4; B3; G3 A3; B3 D4; B3; A3; G3; E3; G3; D3 F3; G3-",
+    "bpm": 88,
+    "how": "Come up to each note from below, and shake the bar once you are there."
+  },
+  "question": "What is the sound made of when a hand moves and no finger is ever put down?",
+  "defines": [
+    {
+      "what": "A cone of metal",
+      "listen": "It speaks at the front of the nose, tight and forward, where a wooden top would open out below.",
+      "on": "shapes",
+      "at": [
+        0.8,
+        0.62
+      ],
+      "remove": {
+        "model": "steel"
+      },
+      "then": "A wooden top. The nose goes and the chest comes in.",
+      "measure": {
+        "name": "strike",
+        "of": [
+          200,
+          600
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Picks of metal and plastic",
+      "listen": "A small hard edge begins each note.",
+      "on": "makes",
+      "at": [
+        0.66,
+        0.5
+      ],
+      "remove": {
+        "pick": 0
+      },
+      "then": "Bare fingers, and the edge goes.",
+      "measure": {
+        "name": "band",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A bar that takes nothing away",
+      "listen": "A steel bar takes almost nothing from the string, so a note lasts the length of a sigh.",
+      "on": "makes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "decay": 0
+      },
+      "then": "A palm lies on the strings. Each note is a knock with a pitch in it.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "With loose strings awake",
+      "say": "The open chord hums behind every note.",
+      "set": {
+        "sympathy": 100
+      }
+    },
+    {
+      "name": "No cone",
+      "say": "The bridge on nothing.",
+      "set": {
+        "body": 0
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/plucked/pedal-steel",
+      "why": "the same bar, with a pickup and pedals"
+    },
+    {
+      "to": "patches:banjo-model",
+      "why": "another way to be loud before amplifiers"
+    },
+    {
+      "to": "patches:steel-guitar-model",
+      "why": "the guitar it was made to beat"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "John Dopyera built the first guitars with metal cones in the 1920s, because dance bands had drowned the plain ones.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "In 1928 he and his brothers began their own firm. Dobro is short for Dopyera Brothers, and means good in Slovak.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Resonator guitar",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The cone is a fitted banjo head's quick answer under the losses of steel strings: a stand-in for a cone, not one worked out."
+  }
+}

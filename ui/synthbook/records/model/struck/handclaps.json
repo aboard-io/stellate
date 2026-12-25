@@ -1,0 +1,147 @@
+{
+  "id": "model/struck/handclaps",
+  "title": "Handclaps",
+  "sentence": "Four people clapping together, or as near to together as four people come.",
+  "sound": "patches:handclaps-model",
+  "chain": {
+    "makes": "Two palms trap a pocket of air and let it out all at once.",
+    "shapes": "The hollow between the hands: cupped it is dull, flat it is bright.",
+    "stands": "Heard from across a room, each pair of hands a little apart."
+  },
+  "play": {
+    "keys": [
+      "C4",
+      "D4",
+      "D#4"
+    ],
+    "riff": "_; C4; _; C4; _; C4, C4, _; C4; _; C4; _; C4; _, C4, _, C4, C4-",
+    "bpm": 100,
+    "how": "Clap on two and four. Four keys are four ways to clap: bright, dull, with the fingers, and twice."
+  },
+  "question": "How many people does it take before it stops being one clap?",
+  "defines": [
+    {
+      "what": "Air between two palms",
+      "listen": "There is a body under the crack, down where a cupped hand is hollow.",
+      "on": "shapes",
+      "at": [
+        0.5,
+        0.55
+      ],
+      "remove": {
+        "model": "snaps"
+      },
+      "then": "A finger on a palm: the same skin, with no hollow behind it.",
+      "measure": {
+        "name": "band",
+        "of": [
+          200,
+          600
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Over at once",
+      "listen": "Nothing rings. It is a crack, and then the room.",
+      "on": "shapes",
+      "at": [
+        0.5,
+        0.55
+      ],
+      "remove": {
+        "damp": 100
+      },
+      "then": "Shut off even sooner. All that is left is a wide dry tick.",
+      "measure": {
+        "name": "width",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "Flat, hard hands",
+      "listen": "A sharp front that carries.",
+      "on": "makes",
+      "at": [
+        0.36,
+        0.6
+      ],
+      "remove": {
+        "strike": 0
+      },
+      "then": "Softer hands. The low thud comes up as the crack goes.",
+      "measure": {
+        "name": "strike",
+        "of": [
+          60,
+          200
+        ],
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "One person",
+      "say": "Alone. Every clap is the same length.",
+      "set": {
+        "people": 0
+      }
+    },
+    {
+      "name": "Badly together",
+      "say": "Six people who cannot see each other.",
+      "set": {
+        "people": 100,
+        "apart": 100
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/struck/finger-snaps",
+      "why": "a smaller crack"
+    },
+    {
+      "to": "synth/analog/tr808",
+      "why": "its clap is three bursts of noise"
+    },
+    {
+      "to": "model/skin/cuica",
+      "why": "another voice of the street"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Clapping carries the beat in gospel, in funk and in the first pop records. In flamenco the claps are called palmas, and lead.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "When people clap together they are never quite together: that spread is what we hear as many.",
+        "sure": "known",
+        "from": [
+          1
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Clapping",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "The clap itself was fitted to four claps by one person in a dry room. How four people spread is a guess, and it is close: a few hundredths of a second."
+  }
+}

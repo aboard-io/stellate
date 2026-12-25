@@ -1,0 +1,150 @@
+{
+  "id": "model/skin/mridangam",
+  "title": "Mridangam",
+  "sentence": "One log of jackfruit wood, two skins, and a whole language between them.",
+  "sound": "patches:mridangam-model",
+  "chain": {
+    "makes": "Fingers and palm on the right; the open left hand on a skin wet with paste.",
+    "shapes": "A single hollowed log, straps that pull both skins together, and a spot of iron and rice.",
+    "stands": "Heard from beside the singer."
+  },
+  "play": {
+    "keys": [
+      "C4",
+      "D4",
+      "F4"
+    ],
+    "riff": "G4; D#4, F#4, D4; C#4, D#4, A4; F4; G#4; D4; C4, D4, D#4, F#4, G4-",
+    "bpm": 88,
+    "how": "The syllables are the music: tha, thi, thom, nam. Learn to say them faster than you can play them."
+  },
+  "question": "Which of its strokes is a note, and which a consonant?",
+  "defines": [
+    {
+      "what": "Two voices in one body",
+      "listen": "Both skins hang on the same straps in the same wood, and each stirs the other.",
+      "on": "shapes",
+      "at": [
+        0.55,
+        0.55
+      ],
+      "remove": {
+        "model": "tabla"
+      },
+      "then": "Two separate drums, and one of them of metal.",
+      "measure": {
+        "name": "band",
+        "of": [
+          1500,
+          3500
+        ],
+        "goes": "up"
+      }
+    },
+    {
+      "what": "A ring you can tune by",
+      "listen": "The spot of paste draws the overtones into line.",
+      "on": "shapes",
+      "at": [
+        0.55,
+        0.55
+      ],
+      "remove": {
+        "damp": 100
+      },
+      "then": "Closed strokes only: all consonants.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Skins left free",
+      "listen": "The bright buzz of the ringing stroke needs air above it.",
+      "on": "makes",
+      "at": [
+        0.2,
+        0.6
+      ],
+      "remove": {
+        "press": 127
+      },
+      "then": "A resting hand, and the buzz is gone.",
+      "measure": {
+        "name": "band",
+        "of": [
+          1500,
+          3500
+        ],
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "At the edge",
+      "say": "The finger on the outer ring of hide.",
+      "set": {
+        "place": 0
+      }
+    },
+    {
+      "name": "Hard as a stick",
+      "say": "No fingertip ever hit like this.",
+      "set": {
+        "strike": 127
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/skin/pakhawaj",
+      "why": "the northern barrel"
+    },
+    {
+      "to": "model/skin/tabla",
+      "why": "the northern pair"
+    },
+    {
+      "to": "model/skin/djembe",
+      "why": "one skin, and bare hands too"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Its name is Sanskrit for a body of clay, as the first ones may have been. Now it is jackfruit wood.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "In the stories Nandi plays it while Shiva dances.",
+        "sure": "told",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Mridangam",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The right-hand spot is our tabla's, fitted to a recorded pair; the rest is worked out."
+  },
+  "care": {
+    "whose": "The Karnatak musicians of south India, and the makers of the drum, many of them Dalits, whose work with hides kept them outside the halls.",
+    "say": "Players and makers do not always get the same thanks. Say both when you say whose drum this is."
+  }
+}

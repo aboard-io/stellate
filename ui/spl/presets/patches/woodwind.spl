@@ -535,3 +535,55 @@ push(presets, patch({
   },
   flat: {vel: "the model takes velocity itself: the attack\'s breath and the tongue\'s accent", env: "the model brightens itself as the breath grows and the reed beats"},
 }))
+
+# ---- more flutes and a pipe (docs/MORE-INSTRUMENTS.md): worked out from the fitted ones
+
+push(presets, patch({
+  name: "Ney, model", cat: "Woodwind", group: "Flute", home: 69, tags: ["legato", "breath"],
+  about: "A cut reed blown across its rim: as much air as note, bending as the head turns.",
+  patch: {
+    filter: 0, slop: 0, player: 70, glide: 45, glideMode: 1,
+    ops: [{type: "WIND", wave: 21, vel: 50, pos: 100, posY: 64, posZ: 35, damp: 50, breath: 42, snap: 0, cons: 15, env: {a: 90, d: 300, s: 100, r: 200}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+push(presets, patch({
+  name: "Kaval, model", cat: "Woodwind", group: "Flute", home: 72, tags: ["legato", "breath"],
+  about: "The long wooden shepherd's flute of the Balkans, blown on its edge: dark, breathy and strong.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 22, vel: 50, pos: 102, posY: 64, posZ: 25, damp: 50, breath: 34, snap: 0, cons: 30, env: {a: 60, d: 300, s: 100, r: 140}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+push(presets, patch({
+  name: "Quena, model", cat: "Woodwind", group: "Flute", home: 79, tags: ["legato", "breath"],
+  about: "A cane tube with a notch: the Andean flute, full below, piercing above, quick to shake.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 23, vel: 50, pos: 102, posY: 64, posZ: 45, damp: 50, breath: 30, snap: 0, cons: 45, env: {a: 40, d: 300, s: 100, r: 130}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+push(presets, patch({
+  name: "Tin whistle, model", cat: "Woodwind", group: "Flute", home: 81, tags: ["legato"],
+  about: "A thin metal tube and a duct: clear, chiffy and quick, for jigs and slow airs.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 24, vel: 50, pos: 96, posY: 64, posZ: 8, damp: 50, breath: 30, snap: 0, cons: 45, env: {a: 24, d: 300, s: 100, r: 70}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+push(presets, patch({
+  name: "Uilleann pipes, model", cat: "Woodwind", group: "Oboe and bassoon", home: 74, tags: ["legato", "held"],
+  about: "The Irish chanter, blown by a bellows and sweeter than other pipes, over drones on the song's key.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 25, vel: 0, level: 78, pos: 102, posY: 50, posZ: 0, damp: 46, breath: 4, snap: 0, cons: 20, env: {a: 16, d: 300, s: 100, r: 50}}, {type: "WIND", wave: 18, vel: 0, level: 50, pos: 92, posY: 64, posZ: 0, damp: 60, breath: 12, snap: 0, cons: 0, env: {a: 180, d: 300, s: 100, r: 500}}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))

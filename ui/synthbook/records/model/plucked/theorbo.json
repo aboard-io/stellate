@@ -1,0 +1,138 @@
+{
+  "id": "model/plucked/theorbo",
+  "title": "Theorbo",
+  "sentence": "A lute that grew a second neck, so that one player could hold up a whole opera.",
+  "sound": "patches:theorbo-model",
+  "chain": {
+    "makes": "Fingertips pluck gut. The short strings are stopped; eight long ones beside them are only ever open.",
+    "shapes": "A thin rounded shell behind a flat spruce top.",
+    "stands": "Heard from a few steps in front."
+  },
+  "play": {
+    "keys": [
+      "G2",
+      "D3",
+      "A3"
+    ],
+    "riff": "G2+D3+B3 _ F#2+D3+A3 _ E2+B2+G3 _ C2 E3; G3; C4 D2+A2+F#3 _ D2, C3, B2, A2, G2=",
+    "bpm": 60,
+    "how": "Put the bass down first and spread the chord after it. The singer is waiting for the last note."
+  },
+  "question": "How long is the longest string?",
+  "defines": [
+    {
+      "what": "Gut, and flesh",
+      "listen": "A soft grey tone with no metal in it anywhere.",
+      "on": "makes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "model": "koto"
+      },
+      "then": "Harder strings and a pick. It becomes bright, and a singer would have to fight it.",
+      "measure": {
+        "name": "bright",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "Plucked over the rose",
+      "listen": "The hand is well up from the bridge, where the string gives most and shines least.",
+      "on": "makes",
+      "at": [
+        0.66,
+        0.5
+      ],
+      "remove": {
+        "pluck": 0
+      },
+      "then": "Plucked right at the bridge: nasal, like a reed.",
+      "measure": {
+        "name": "bright",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "Basses that ring for seconds",
+      "listen": "The long basses go on for seconds and carry the harmony by themselves.",
+      "on": "makes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "decay": 0
+      },
+      "then": "Stopped at once. There is no floor to sing on.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "With nails",
+      "say": "Some did, and others wrote against it.",
+      "set": {
+        "pick": 127
+      }
+    },
+    {
+      "name": "All the basses awake",
+      "say": "Every open string hums with the chord.",
+      "set": {
+        "sympathy": 100
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/plucked/nylon-guitar",
+      "why": "the guitar that followed"
+    },
+    {
+      "to": "model/bowed/bass-viol",
+      "why": "the other half of a continuo"
+    },
+    {
+      "to": "model/brass/cornett",
+      "why": "the voice it might be holding up"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "It was made in Italy late in the sixteenth century, when the first operas needed a bass that did not cover the words.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "Its first two strings are tuned down an octave, because at that length they would break. So the highest note is not on the highest string.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Theorbo",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The shell starts from a nylon guitar's box. On our keys the low strings are simply lower keys, and the octave of the first strings is left out."
+  }
+}

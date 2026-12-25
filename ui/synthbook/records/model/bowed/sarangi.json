@@ -1,0 +1,142 @@
+{
+  "id": "model/bowed/sarangi",
+  "title": "Sarangi",
+  "sentence": "A box of red cedar with a skin belly, stopped with the roots of the fingernails.",
+  "sound": "patches:sarangi-model",
+  "chain": {
+    "makes": "A heavy bow on three thick gut strings. The left hand slides, with the nail against the side of the string.",
+    "shapes": "Goatskin over a deep carved box, and some three dozen thin strings under the others that nobody bows.",
+    "stands": "Heard from in front, near the floor where it is played."
+  },
+  "play": {
+    "keys": [
+      "C3",
+      "C4",
+      "G4"
+    ],
+    "riff": "C4- Db4 E4- _ F4; E4; Db4; C4- E4; F4; G4- _ Ab4 G4; F4; E4- Db4 C4=",
+    "bpm": 56,
+    "how": "Hardly ever leave the string. Go from one note to the next by way of everything between."
+  },
+  "question": "Who is humming along?",
+  "defines": [
+    {
+      "what": "Skin and thick gut",
+      "listen": "Dark, warm, and in the throat.",
+      "on": "shapes",
+      "at": [
+        0.8,
+        0.62
+      ],
+      "remove": {
+        "model": "violin"
+      },
+      "then": "A wooden top and a thin string. The voice turns into a violin.",
+      "measure": {
+        "name": "bright",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "Strings that answer",
+      "listen": "When the bow stops the room goes on humming the same notes.",
+      "on": "shapes",
+      "at": [
+        0.45,
+        0.5
+      ],
+      "remove": {
+        "open": 0
+      },
+      "then": "The thin strings are taken off. The note ends when the bow does.",
+      "measure": {
+        "name": "after",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A bow that stays near the skin",
+      "listen": "It is steady and full, with a grain in it.",
+      "on": "makes",
+      "at": [
+        0.72,
+        0.5
+      ],
+      "remove": {
+        "place": 127
+      },
+      "then": "The bow climbs toward the fingers. The grain is left and the voice is gone.",
+      "measure": {
+        "name": "hiss",
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "No box",
+      "say": "The bow, the string, and nothing for them to stand in.",
+      "set": {
+        "body": 0
+      }
+    },
+    {
+      "name": "Pressed to a rasp",
+      "say": "Much more weight than a singer would forgive.",
+      "set": {
+        "bow": 127
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/bowed/erhu",
+      "why": "another skin and another bow"
+    },
+    {
+      "to": "model/plucked/sitar",
+      "why": "the plucked way to have strings that hum along"
+    },
+    {
+      "to": "model/bowed/violin",
+      "why": "which often sits in its place now"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "It grew up beside singers. Its players learn the words of the songs, and a solo follows the shape of a sung raga.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "It is cut from one block of tun wood, a kind of cedar, with three hollows named belly, chest and brain.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Sarangi",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The hum is one bank of tuned strings, not all of the thirty-odd, and each speaks a little too evenly."
+  },
+  "care": {
+    "whose": "Hereditary players of north India, Pakistan and Nepal, long tied to singers and dancers whom the respectable looked down on.",
+    "say": "The phrase is a scale of ours with a low second and a low sixth. It is no raga, and does not pretend to be."
+  }
+}

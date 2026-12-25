@@ -113,7 +113,8 @@
     "VIBRATO": "Sets how far the players rock their fingers. Each has a speed of their own.",
     "TREMOLO": "Up to 50 the players draw one long bow. Above 50 the bows turn many times a second, each player alone.",
     "FINGER": "Sets which part of the finger plucks, from its soft side to its tip. The tip is brighter.",
-    "PLACE (PIZZ VIOLINS, PIZZ VIOLAS, PIZZ CELLOS ...)": "Sets where the string is plucked, from its end to its middle."
+    "PLACE (PIZZ VIOLINS, PIZZ VIOLAS, PIZZ CELLOS ...)": "Sets where the string is plucked, from its end to its middle.",
+    "PIPE": "Sets how near each bamboo pipe is tuned to its reed. At 0 the tone is thin, and at the top it is round and loud."
    },
    "see": [
     "lane.add",
@@ -337,7 +338,7 @@
     "VALVE": "Presses the valves part way, for a choked, nasal tone.",
     "SLIDE": "Sets how the slide moves between notes, from quick to a long smear.",
     "BRASS": "Sets how much the tone blares when it is loud. At 0 it never does.",
-    "MUTE": "Moves from no mute through straight and cup to harmon mutes.",
+    "MUTE": "Moves from no mute through straight, cup and harmon mutes to a plunger, which opens as each note speaks.",
     "HAND": "Moves the hand in the bell from out to in and then to fully stopped.",
     "TONGUE": "Sets how each note starts, from breath alone to a hard tongue.",
     "FLUTTER": "Adds a roll of the tongue.",

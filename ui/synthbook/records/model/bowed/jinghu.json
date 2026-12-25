@@ -1,0 +1,154 @@
+{
+  "id": "model/bowed/jinghu",
+  "title": "Jinghu",
+  "sentence": "A bamboo tube no bigger than a cup, and the loudest thing on the stage after the gongs.",
+  "sound": "patches:jinghu-model",
+  "chain": {
+    "makes": "A bow whose hair runs between two high, tight strings.",
+    "shapes": "Snakeskin over a short tube of bamboo, open at the back.",
+    "stands": "Heard from the wings of a theatre."
+  },
+  "play": {
+    "keys": [
+      "E5",
+      "A5",
+      "C#6"
+    ],
+    "riff": "A5; B5; C#6 E6; C#6; B5; A5; F#5; E5 A5; F#5; A5; B5; C#6- B5; C#6; B5; A5; F#5; E5; F#5; A5-",
+    "bpm": 104,
+    "how": "Follow the singer, a hair ahead, and fill every breath he takes."
+  },
+  "question": "How does something so small reach the back row?",
+  "defines": [
+    {
+      "what": "No chest at all",
+      "listen": "All of it is in the top and the middle, where the ear is keenest. There is nothing under that.",
+      "on": "shapes",
+      "at": [
+        0.8,
+        0.62
+      ],
+      "remove": {
+        "model": "erhu"
+      },
+      "then": "The erhu's wider tube, and warmth comes in below.",
+      "measure": {
+        "name": "band",
+        "of": [
+          200,
+          600
+        ],
+        "goes": "up"
+      }
+    },
+    {
+      "what": "A small drum for a body",
+      "listen": "The skin squeezes the tone into its own few peaks.",
+      "on": "shapes",
+      "at": [
+        0.8,
+        0.62
+      ],
+      "remove": {
+        "body": 0
+      },
+      "then": "The string without the drum: more fizz and less voice.",
+      "measure": {
+        "name": "band",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "up"
+      }
+    },
+    {
+      "what": "Bowed on the tube",
+      "listen": "The bow lies on the bamboo, close to the bridge, and the string answers firmly.",
+      "on": "makes",
+      "at": [
+        0.7,
+        0.5
+      ],
+      "remove": {
+        "place": 127
+      },
+      "then": "The bow is lifted up the string, and each stroke starts with a scratch.",
+      "measure": {
+        "name": "strike",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Scraped",
+      "say": "The whole arm on two thin strings.",
+      "set": {
+        "bow": 127
+      }
+    },
+    {
+      "name": "Feather light",
+      "say": "A bow with hardly any weight.",
+      "set": {
+        "bow": 0
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/bowed/erhu",
+      "why": "the same thing, lower and gentler"
+    },
+    {
+      "to": "model/bowed/violin",
+      "why": "the same height, with wood"
+    },
+    {
+      "to": "model/plucked/pipa",
+      "why": "who else plays for the opera"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "It is the smallest and highest of the huqin, made of bamboo, and it leads the little band of Beijing opera.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "It doubles the singer and adds the ornaments, and folds the tune into one octave when it would go out of reach.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Jinghu (instrument)",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. It is our erhu with a smaller tube and tighter strings. Its raspy edge may still be too polite."
+  },
+  "care": {
+    "whose": "The players and singers of Beijing opera.",
+    "say": "Each role has tunes of its own. The phrase here has only the manner, and five notes."
+  }
+}

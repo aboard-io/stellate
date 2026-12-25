@@ -27,8 +27,8 @@ def notes(text):
     return out, at
 
 
-def song(patch, ns, steps, bpm, key=0):
-    p = json.loads(json.dumps(patch)); bars = int(steps // 16) + 1
+def song(patch, ns, secs, bpm, key=0): # (long enough not to come round again)
+    p = json.loads(json.dumps(patch)); bars = int(secs * bpm / 240) + 1
     return dict(v=4, name='PHRASE', bpm=bpm, key=key, scale='MINOR', master=80, machine=dict(dac='CLEAN'),
                 tracks=[dict(name='A', mode=0, level=80, pan=0, sends=[0, 0, 0], follow='OFF', patch=p, patterns=[dict(name='A', len=16 * bars, notes=ns)])],
                 scenes=[dict(id='s1', pats=[0])], sections=[dict(scene='s1', bars=bars)], fx=[dict(type='HALL', ret=0), dict(type='ECHO', ret=0), dict(type='ENSEMBLE', ret=0)])
@@ -61,9 +61,9 @@ if __name__ == '__main__':
         patch = dict(patches[P['preset']])
         if 'slide' in P: patch.update(glide=P['slide'])
         ns, steps = notes(P['play']); bpm = P['bpm']; key = P.get('key', 0); tail = P.get('tail', 1.5)
-        s = song(patch, ns, steps, bpm, key)
+        secs = steps * 15 / bpm + tail; s = song(patch, ns, secs, bpm, key)
         if 'slide' in P: s['tracks'][0]['mode'] = 1
-        write(name, render(s, steps * 15 / bpm + tail))
+        write(name, render(s, secs))
         for how, v in (('soft', 36), ('loud', 120)):
-            one, n = notes('%s/8/%d' % (P['note'], v)); write(name + '-' + how, render(song(patch, one, n, 90, key), 1.4 + tail))
+            one, n = notes('%s/8/%d' % (P['note'], v)); write(name + '-' + how, render(song(patch, one, 1.4 + tail, 90, key), 1.4 + tail))
         print(name, flush=True)

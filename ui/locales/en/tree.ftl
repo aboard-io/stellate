@@ -843,6 +843,9 @@ tree-bits = Bits
 # Choice for oscillator waveform
 tree-bitwise = Bitwise
 
+# Choice for Guitar model
+tree-biwa = Biwa
+
 # A layer of the kind Wild
 tree-blades = Blades
 
@@ -920,6 +923,9 @@ tree-bounce = Bounce
 
 # Track
 tree-bounce-in-place = Bounce in place
+
+# Choice for Guitar model
+tree-bouzouki = Bouzouki
 
 # A layer of the kind Phys
 tree-bow = Bow
@@ -1074,6 +1080,9 @@ tree-case = Case
 # Picture > Photos
 tree-category = Category
 
+# Choice for Guitar model
+tree-cavaquinho = Cavaquinho
+
 # Track > Free clip
 tree-cc = Cc
 
@@ -1133,6 +1142,9 @@ tree-chanteuse = Chanteuse
 
 # A layer of the kind Chaos
 tree-chaos = Chaos
+
+# Choice for Guitar model
+tree-charango = Charango
 
 # Track > Sound > Glide
 tree-charge-kept = Charge kept
@@ -1466,6 +1478,9 @@ tree-cord = Cord
 
 # Design
 tree-corners = Corners
+
+# Choice for Brass model
+tree-cornett = Cornett
 
 # Track > Sound > From a recording
 tree-correct-a-note = Correct a note
@@ -1826,6 +1841,9 @@ tree-djembe = Djembe
 
 # Picture > Cue
 tree-do = Do
+
+# Choice for Guitar model
+tree-dobro = Dobro
 
 # Picture > Cue
 tree-does = Does
@@ -2195,6 +2213,9 @@ tree-erase-notes = Erase notes
 
 # Track > Pattern > Tools
 tree-eraser = Eraser
+
+# Choice for Phys model
+tree-erhu = Erhu
 
 # Choice for tracks.#.lang
 tree-es = Es
@@ -2922,8 +2943,14 @@ tree-gulls = Gulls
 # Picture > Paint
 tree-gun = Gun
 
+# Choice for Guitar model
+tree-guqin = Guqin
+
 # A layer of the kind Built
 tree-gust = Gust
+
+# Choice for Guitar model
+tree-guzheng = Guzheng
 
 # Picture > Motion > Shape
 tree-h = H
@@ -4074,6 +4101,9 @@ tree-jaw-harp = Jaw harp
 # A layer of the kind Wind
 tree-jet = Jet
 
+# Choice for Phys model
+tree-jinghu = Jinghu
+
 # Track > Sound > Layer > Voice
 tree-jitter = Jitter
 
@@ -4118,6 +4148,9 @@ tree-kara = Kara
 
 # Picture > Sing along
 tree-karaoke = Karaoke
+
+# Choice for Wind model
+tree-kaval = Kaval
 
 # A layer of the kind Wild
 tree-keen = Keen
@@ -4229,6 +4262,9 @@ tree-keys = Keys
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-keytrack = Keytrack
+
+# Choice for Phys model
+tree-khaen = Khaen
 
 # Choice for sections.#.transition.edit
 tree-kick-push = Kick push
@@ -5348,6 +5384,9 @@ tree-next-door = Next door
 
 # Track > Sound > Layer > Sample
 tree-next-loop = Next loop
+
+# Choice for Wind model
+tree-ney = Ney
 
 # Tape > Table
 tree-night = Night
@@ -6681,6 +6720,9 @@ tree-peak = Peak
 # Chords > Chord
 tree-pedal = Pedal
 
+# Choice for Guitar model
+tree-pedal-steel = Pedal steel
+
 # Labs > Drones
 tree-peg = Peg
 
@@ -6815,6 +6857,12 @@ tree-pingpong = Pingpong
 
 # Choice for oscillator waveform
 tree-pink-noise = Pink noise
+
+# Choice for Guitar model
+tree-pipa = Pipa
+
+# A layer of the kind Phys
+tree-pipe = Pipe
 
 # Choice for Phys model
 tree-pipe-organ = Pipe organ
@@ -7194,11 +7242,17 @@ tree-pw = Pw
 # Track > Clip > Takes > Part
 tree-q = Q
 
+# Choice for Guitar model
+tree-qanun = Qanun
+
 # Arrange > Remix
 tree-quant = Quant
 
 # Track > Pattern > Chosen notes
 tree-quantise-notes = Quantise notes
+
+# Choice for Wind model
+tree-quena = Quena
 
 # A layer of the kind Built
 tree-quill = Quill
@@ -7767,6 +7821,9 @@ tree-sandpaper = Sandpaper
 # Choice for video.channels.#.font
 tree-sans = Sans
 
+# Choice for Phys model
+tree-sarangi = Sarangi
+
 # Choice for Hand model
 tree-saron = Saron
 
@@ -7817,6 +7874,9 @@ tree-saxoflute = Saxoflute
 
 # Track > Sound > Layer > Voice
 tree-say-it = Say it
+
+# Choice for Guitar model
+tree-saz = Saz
 
 # Song
 tree-scale = Scale
@@ -8057,6 +8117,9 @@ tree-shimmer = Shimmer
 
 # A layer of the kind Wild
 tree-shiver = Shiver
+
+# Choice for Phys model
+tree-sho = Sho
 
 # Choice for tracks.#.patch.strip.insert.type
 tree-shoebox = Shoebox
@@ -9012,6 +9075,9 @@ tree-theme = Theme
 # Track > Pattern > Note > Line
 tree-then = Then
 
+# Choice for Guitar model
+tree-theorbo = Theorbo
+
 # Song
 tree-theory = Theory
 
@@ -9113,6 +9179,9 @@ tree-timpani = Timpani
 
 # Choice for tapeTable.things.#.kind
 tree-tin = Tin
+
+# Choice for Wind model
+tree-tin-whistle = Tin whistle
 
 # Choice for Struck model
 tree-tine = Tine
@@ -9327,6 +9396,9 @@ tree-treble = Treble
 # A layer of the kind Phys
 tree-tremolo = Tremolo
 
+# Choice for Guitar model
+tree-tres = Tres
+
 # Choice for oscillator waveform
 tree-tri-to-saw = Tri to saw
 
@@ -9380,6 +9452,9 @@ tree-tuba = Tuba
 
 # A layer of the kind Struck
 tree-tube = Tube
+
+# Choice for Guitar model
+tree-tumbi = Tumbi
 
 # Design > Genre
 tree-tune = Tune
@@ -9449,6 +9524,9 @@ tree-type-cartridge = Type cartridge
 
 # Track > Pattern > Words
 tree-type-the-words = Type the words
+
+# Choice for Wind model
+tree-uilleann = Uilleann
 
 # Choice for Guitar model
 tree-ukulele = Ukulele
@@ -9776,6 +9854,9 @@ tree-vintage = Vintage
 
 # Choice for tracks.#.patch.strip.insert.type
 tree-vinyl = Vinyl
+
+# Choice for Phys model
+tree-viol = Viol
 
 # Choice for Phys model
 tree-viola = Viola

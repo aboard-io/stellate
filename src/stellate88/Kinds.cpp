@@ -21,9 +21,12 @@ const Model PHYS_MODELS[] = { REED, JET, BOWED, BELL, BAR, MALLET, DISC, TUBE, S
     MELODICA, TONEWHEEL, PIPE_ORGAN, // (32..34: Kinds.h PHYS_MELODICA)
     SECTION_MODELS[0], SECTION_MODELS[1], SECTION_MODELS[2], SECTION_MODELS[3], // (35..42: Kinds.h PHYS_SECTIONS)
     SECTION_MODELS[4], SECTION_MODELS[5], SECTION_MODELS[6], SECTION_MODELS[7],
-    AGOGO, TAIKO, TOM }; // (43..45: Kinds.h PHYS_AGOGO)
-constexpr unsigned WIND = 0x3, BOW = 0x1e04, MODAL = 0xF8, SCAN = 0x100;
-constexpr uint64_t FREE_REEDS = 0xe000 | 1ull << PHYS_MELODICA, WHEELS = 1ull << PHYS_TONEWHEEL, PIPES = 1ull << PHYS_PIPES;
+    AGOGO, TAIKO, TOM, // (43..45: Kinds.h PHYS_AGOGO)
+    VIOL, SARANGI, JINGHU, ERHU, // (46..49: Kinds.h PHYS_FIDDLES)
+    SHO, KHAEN }; // (50, 51: Kinds.h PHYS_MOUTH_ORGANS)
+constexpr uint64_t SOLO = 0x1e00 | 0xfull << PHYS_FIDDLES, BOW = SOLO | 0x4;
+constexpr unsigned WIND = 0x3, MODAL = 0xF8, SCAN = 0x100;
+constexpr uint64_t FREE_REEDS = 0xe000 | 1ull << PHYS_MELODICA | 3ull << PHYS_MOUTH_ORGANS, WHEELS = 1ull << PHYS_TONEWHEEL, PIPES = 1ull << PHYS_PIPES;
 constexpr uint64_t ARCO = 0xfull << PHYS_SECTIONS, PIZZ = 0xfull << PHYS_PIZZ;
 constexpr uint64_t SKIN = 0xfe3f0000 | 7ull << PHYS_AGOGO, LOOSE = 0xc00000;
 const Field PHYS_FIELDS[] = {
@@ -43,15 +46,16 @@ const Field PHYS_FIELDS[] = {
     { "snap", "TEMPER", "Each pipe a hair out of tune", PIPES },
     { "pos", "PRESSURE", "Air pressure on the tongues", FREE_REEDS },
     { "posY", "GAP", "Tongue clearance and bend", FREE_REEDS },
-    { "posZ", "BANK", "Air direction between the two banks", FREE_REEDS },
+    { "posZ", "BANK", "Air direction between the two banks", FREE_REEDS & ~(3ull << PHYS_MOUTH_ORGANS) },
+    { "posZ", "PIPE", "How near the bamboo is tuned to its reed: thin at 0, round and loud in full", 3ull << PHYS_MOUTH_ORGANS },
     { "pos", "STRIKE", "Contact hardness and force", SKIN | LOOSE },
     { "posY", "PLACE", "From the rim to the center", 0x4C3F0000 | 2ull << PHYS_AGOGO },
     { "posZ", "PRESS", "Hand tension on the skin", SKIN },
     { "snap", "ROLL", "Repeated strokes on a held note", SKIN },
     { "snap", "SHAKE", "Keep collisions going on a held note", LOOSE },
-    { "posZ", "SPEED", "Bow direction and speed, still in the middle", 0x1e00 },
-    { "dens", "BODY", "The wood: none, the instrument itself in the middle, then more than it has", 0x1e00 | ARCO | PIZZ },
-    { "breath", "OPEN", "The open strings ringing with what is played", 0x1e00 | ARCO | PIZZ },
+    { "posZ", "SPEED", "Bow direction and speed, still in the middle", SOLO },
+    { "dens", "BODY", "The wood: none, the instrument itself in the middle, then more than it has", SOLO | ARCO | PIZZ },
+    { "breath", "OPEN", "The open strings ringing with what is played", SOLO | ARCO | PIZZ },
     { "posZ", "PLAYERS", "How many play the note: one to eight. PIZZ: to four", ARCO | PIZZ },
     { "detune", "APART", "How far the players are from one another in time and tuning", ARCO | PIZZ },
     { "cons", "SCORE", "Over 50: every key. Under 50: only the keys this section takes when the four share the keyboard", ARCO | PIZZ },
@@ -203,8 +207,9 @@ const Field PIANO_FIELDS[] = {
 // Bore.h). The model is the size: one simulation, four horns
 const Model WIND_MODELS[] = { SAX_SOPRANO, SAX_ALTO, SAX_TENOR, SAX_BARITONE, OBOE, ENGLISH_HORN, BASSOON, CONTRABASSOON,
     CLARINET, BASS_CLARINET, FLUE_FLUTE, FLUE_PICCOLO, FLUE_RECORDER, FLUE_PAN, FLUE_SHAKUHACHI, FLUE_OCARINA,
-    REED_CHANTER, REED_SHEHNAI, DRONES, FLUE_BOTTLE, FLUE_WHISTLE };
-constexpr unsigned DRONE = 1u << 18, REEDS = 0x303ff, FLUES = 0x18fc00, BLOWN = REEDS | FLUES;
+    REED_CHANTER, REED_SHEHNAI, DRONES, FLUE_BOTTLE, FLUE_WHISTLE,
+    FLUE_NEY, FLUE_KAVAL, FLUE_QUENA, FLUE_TIN, REED_UILLEANN };
+constexpr unsigned DRONE = 1u << 18, REEDS = 0x20303ff, FLUES = 0x1f8fc00, BLOWN = REEDS | FLUES;
 const Field WIND_FIELDS[] = {
     { "pos", "BREATH", "How hard it is blown. Too little and only air comes", 0 },
     { "posY", "LIP", "The embouchure: loose and dark to tight and thin, then bitten shut", REEDS },
@@ -221,15 +226,15 @@ const Field WIND_FIELDS[] = {
 
 // ---- BRASS (docs/WIND.md 9): brass simulated, not sampled. Lips that the breath pushes open, a mouthpiece, a bore with
 // valves or a slide, a bell, the wave steepening as it travels; the player's breath, lip, tongue; mutes (Brass.cpp). The
-// model is the instrument. Bits: 0 TRUMPET, 1 FLUGEL, 2 TROMBONE, 3 HORN, 4 TUBA
-const Model BRASS_MODELS[] = { BRASS_TRUMPET, BRASS_FLUGEL, BRASS_TROMBONE, BRASS_HORN, BRASS_TUBA };
+// model is the instrument. Bits: 0 TRUMPET, 1 FLUGEL, 2 TROMBONE, 3 HORN, 4 TUBA, 5 CORNETT
+const Model BRASS_MODELS[] = { BRASS_TRUMPET, BRASS_FLUGEL, BRASS_TROMBONE, BRASS_HORN, BRASS_TUBA, BRASS_CORNETT };
 const Field BRASS_FIELDS[] = {
     { "pos", "BREATH", "How hard it is blown. Too little and the lips only buzz", 0 },
     { "posY", "LIP", "Lip tension: on the note at the middle, a slot down or up at the ends", 0 },
-    { "posZ", "VALVE", "Valves part way down: a choked, nasal tone", 0x1B },
+    { "posZ", "VALVE", "Valves part way down: a choked, nasal tone", 0x3B },
     { "posZ", "SLIDE", "How the slide moves between notes: quick, or a smear", 0x4 },
     { "damp", "BRASS", "How readily it blares when loud: none at 0, as built at the middle", 0 },
-    { "snap", "MUTE", "Open, then straight, cup and harmon mutes", 0x17 },
+    { "snap", "MUTE", "Open, then straight, cup and harmon mutes, then a plunger that opens with each note", 0x17 },
     { "snap", "HAND", "The hand in the bell: out, in, then stopped", 0x8 },
     { "cons", "TONGUE", "How each note starts, breath alone to a hard tongue", 0 },
     { "breath", "FLUTTER", "The tongue rolls: a flutter in the tone", 0 },
@@ -252,17 +257,19 @@ const Field NET_FIELDS[] = {
 // real one. The model is the instrument. Bits: 0 NYLON, 1 STEEL, 2 ELECTRIC, 3 BASS (fingered), 4 PICKED BASS (another
 // electric bass, picked), 5 UPRIGHT (a double bass, plucked), 6 HARP, 7 UKULELE, 8 BANJO, 9 SITAR, 10 MANDOLIN, 11 OUD,
 // 12 KOTO, 13 DULCIMER (hammered), 14 MUTED (the electric under the palm), 15 HARMONICS, 16 FRETLESS, 17 SLAP (the thumb), 18 POP
-// (the finger under the string), 19 SHAMISEN. HARP, KOTO and DULCIMER have a string a key, and no neck
+// (the finger under the string), 19 SHAMISEN, 20 PIPA, 21 BIWA, 22 GUQIN, 23 GUZHENG,
+// 24 QANUN, 25 BOUZOUKI, 26 TRES, 27 CAVAQUINHO, 28 CHARANGO, 29 SAZ, 30 THEORBO, 31 CELLO, 32 DOBRO, 33 PEDAL STEEL, 34 TUMBI. HARP, KOTO and DULCIMER have a string a key, and no neck
 const Model GUITAR_MODELS[] = { GUITAR_NYLON, GUITAR_STEEL, GUITAR_ELECTRIC, GUITAR_BASS, GUITAR_PICKED, GUITAR_UPRIGHT,
     GUITAR_HARP, GUITAR_UKULELE, GUITAR_BANJO, GUITAR_SITAR, GUITAR_MANDOLIN, GUITAR_OUD, GUITAR_KOTO, GUITAR_DULCIMER,
-    GUITAR_MUTED, GUITAR_HARMONICS, GUITAR_FRETLESS, GUITAR_SLAP, GUITAR_POP, GUITAR_SHAMISEN };
+    GUITAR_MUTED, GUITAR_HARMONICS, GUITAR_FRETLESS, GUITAR_SLAP, GUITAR_POP, GUITAR_SHAMISEN,
+    GUITAR_PIPA, GUITAR_BIWA, GUITAR_GUQIN, GUITAR_GUZHENG, GUITAR_QANUN, GUITAR_BOUZOUKI, GUITAR_TRES, GUITAR_CAVAQUINHO, GUITAR_CHARANGO, GUITAR_SAZ, GUITAR_THEORBO, GUITAR_CELLO, GUITAR_DOBRO, GUITAR_PEDAL_STEEL, GUITAR_TUMBI };
 const Field GUITAR_FIELDS[] = {
     { "pos", "PICK", "What plucks: flesh, a nail, then a hard pick", 0 },
     { "posY", "PLUCK", "Where it is plucked: near the bridge, or over the neck", 0 },
-    { "posZ", "NECK", "Where the hand plays: first position, or up the neck", 0xFCFBF },
+    { "posZ", "NECK", "Where the hand plays: first position, or up the neck", 0x3BE7FCFBFULL },
     { "damp", "DECAY", "How long the strings ring. Low is muted", 0 },
-    { "snap", "BODY", "How much the body rings, knocks and takes from the strings", 0x8BFE3 },
-    { "snap", "PICKUP", "Where the pickup sits: by the bridge, thin, to the neck, full", 0x7401C },
+    { "snap", "BODY", "How much the body rings, knocks and takes from the strings", 0x5FFF8BFE3ULL },
+    { "snap", "PICKUP", "Where the pickup sits: by the bridge, thin, to the neck, full", 0x20007401CULL },
     { "cons", "SYMPATHY", "The other open strings ringing along", 0 },
 };
 

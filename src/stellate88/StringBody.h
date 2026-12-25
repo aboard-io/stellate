@@ -1,4 +1,5 @@
 #pragma once
+#include "BowedModels.h"
 #include "Model.h"
 #include "Maths.h"
 #include <algorithm>
@@ -20,7 +21,7 @@ struct Body {
     double rate=0;
 
     static int profile(const Op& o) {
-        if(o.type==OP_PHYS && o.wave>=9 && o.wave<=12)return o.wave-8;
+        if(o.type==OP_PHYS && kind::bowedOf(o.wave)>=0)return kind::bowedLike(kind::bowedOf(o.wave))+1;
         return o.type==OP_GUITAR ? 5 : o.type==OP_PIANO ? 6 : 0;
     }
     static int profile(const Patch& p,const Op& o) {

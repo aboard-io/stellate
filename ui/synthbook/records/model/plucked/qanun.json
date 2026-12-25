@@ -1,0 +1,146 @@
+{
+  "id": "model/plucked/qanun",
+  "title": "Qanun",
+  "sentence": "A harp laid on the lap: three strings to every note, over a bridge that stands on fish skin.",
+  "sound": "patches:qanun-model",
+  "chain": {
+    "makes": "Two short picks, held to the forefingers by rings, pluck three nylon strings at once.",
+    "shapes": "A flat box, and a long bridge whose feet stand on small windows of skin.",
+    "stands": "Heard from just in front of the player's knees."
+  },
+  "play": {
+    "keys": [
+      "A3",
+      "D4",
+      "A4"
+    ],
+    "riff": "D4; E4; F4; G4; A4 A4; Bb4; A4; G4; F4; E4; F4 D4 A4; A4; D5; C5; Bb4; A4; G4; F4; E4; D4; C4; D4-",
+    "bpm": 116,
+    "how": "The two hands play the same tune an octave apart, one a hair behind the other."
+  },
+  "question": "How many strings sound when one note is played?",
+  "defines": [
+    {
+      "what": "Stiff picks and a dry skin",
+      "listen": "The note leaps out, thin and clear, before there is any body in it.",
+      "on": "shapes",
+      "at": [
+        0.8,
+        0.62
+      ],
+      "remove": {
+        "model": "harp"
+      },
+      "then": "A harp: fingertips and a wooden soundboard. It blooms where the qanun snaps.",
+      "measure": {
+        "name": "bright",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A note that is soon gone",
+      "listen": "The skin takes the string's strength quickly. So the player fills the time with tremolo.",
+      "on": "shapes",
+      "at": [
+        0.5,
+        0.7
+      ],
+      "remove": {
+        "decay": 100
+      },
+      "then": "The strings ring on over one another, and fast runs would turn to fog.",
+      "measure": {
+        "name": "ring",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "Plucked at the edge",
+      "listen": "The picks work close to the bridge, on the hard end of the string.",
+      "on": "makes",
+      "at": [
+        0.66,
+        0.5
+      ],
+      "remove": {
+        "pluck": 127
+      },
+      "then": "Plucked in the open middle. The tone is rounder and says less.",
+      "measure": {
+        "name": "band",
+        "of": [
+          1500,
+          3500
+        ],
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "With felt on it",
+      "say": "A strip of cloth across the strings: a wooden xylophone.",
+      "set": {
+        "decay": 0
+      }
+    },
+    {
+      "name": "Bare fingers",
+      "say": "No picks, as a harpist would do it.",
+      "set": {
+        "pick": 0
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/plucked/koto",
+      "why": "a pick on each finger, and bridges that move"
+    },
+    {
+      "to": "patches:dulcimer-model",
+      "why": "the same box struck with hammers"
+    },
+    {
+      "to": "patches:harp-model",
+      "why": "the upright way"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "The name is the Greek word for a rule, kanon: the same that gave canon.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "Arab makers set five windows of skin under the bridge and Turkish makers four. Small levers along the edge change a string by parts of a tone, and are flipped as the mode changes.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Qanun (instrument)",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The skin under the bridge is only a faster fade and a brighter box, not a part of its own."
+  },
+  "care": {
+    "whose": "Players from Egypt and the Levant to Turkey, Armenia and Greece.",
+    "say": "Its modes have steps between our keys. For the real ones, give the song a tuning first."
+  }
+}

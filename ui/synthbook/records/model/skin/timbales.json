@@ -1,0 +1,152 @@
+{
+  "id": "model/skin/timbales",
+  "title": "Timbales",
+  "sentence": "Two shallow drums of metal, played on the skin, the rim and the sides.",
+  "sound": "patches:timbales-model",
+  "chain": {
+    "makes": "Thin plain sticks on the head, on the rim, or on the shell.",
+    "shapes": "A tight single skin on a shallow metal shell with no bottom.",
+    "stands": "Heard from the dance floor."
+  },
+  "play": {
+    "keys": [
+      "C4",
+      "D#4",
+      "F#4"
+    ],
+    "riff": "F4, F4, F4, F4, F4, F4, F4, F4, E4; D#4, D#4, C#4; F#4; G4, F#4, F#4, G4, F#4; F#4,",
+    "bpm": 104,
+    "how": "Keep the pattern on the shell in the verse. Go to the bell when the horns come in."
+  },
+  "question": "Which part of the drum is the drum?",
+  "defines": [
+    {
+      "what": "A tight head and a metal shell",
+      "listen": "It is all crack and ring, high and hard.",
+      "on": "shapes",
+      "at": [
+        0.55,
+        0.55
+      ],
+      "remove": {
+        "model": "surdo"
+      },
+      "then": "A deep drum with two slack heads.",
+      "measure": {
+        "name": "band",
+        "of": [
+          600,
+          1500
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "An open bottom",
+      "listen": "The note rings on, because there is no air shut in to choke it.",
+      "on": "shapes",
+      "at": [
+        0.55,
+        0.55
+      ],
+      "remove": {
+        "damp": 100
+      },
+      "then": "Taped. It is a practice pad.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Struck between rim and middle",
+      "listen": "Where all the notes of the skin are strong.",
+      "on": "makes",
+      "at": [
+        0.2,
+        0.6
+      ],
+      "remove": {
+        "place": 0
+      },
+      "then": "Out at the edge, where only the thin high ones are.",
+      "measure": {
+        "name": "bright",
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Soft beaters",
+      "say": "Two small kettledrums, as they once were.",
+      "set": {
+        "strike": 0
+      }
+    },
+    {
+      "name": "Leaned on",
+      "say": "A hand in the middle of the skin.",
+      "set": {
+        "press": 100
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/skin/djembe",
+      "why": "a head played by hand"
+    },
+    {
+      "to": "model/plucked/tres",
+      "why": "the strings of the older band"
+    },
+    {
+      "to": "model/struck/guiro",
+      "why": "the scraper beside it"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "They were made in Cuba around 1900, as a drum one could carry in place of the orchestra's kettledrums. The name just means that: timpani.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "Tito Puente moved them from the back of the band to the front.",
+        "sure": "known",
+        "from": [
+          1
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Timbales",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Wikipedia contributors",
+        "title": "Tito Puente",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. Heads and shells are worked out. The bell is our cowbell's, set beside them."
+  },
+  "care": {
+    "whose": "The players of danzón, mambo and salsa: Cuban, Puerto Rican and New York.",
+    "say": "The shell pattern is called cáscara. It locks with the clave, so check which way round your clave goes."
+  }
+}

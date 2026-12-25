@@ -1,0 +1,153 @@
+{
+  "id": "model/struck/sleigh-bells",
+  "title": "Sleigh bells",
+  "sentence": "Two dozen small shut bells on a handle, each with a loose ball inside.",
+  "sound": "patches:sleigh-bells-model",
+  "chain": {
+    "makes": "Steel balls knock about inside round bells of brass.",
+    "shapes": "Each bell has a slot, and no two are alike. Together they make a cloud.",
+    "stands": "Heard from a few steps away."
+  },
+  "play": {
+    "keys": [
+      "C4",
+      "C#4",
+      "D4"
+    ],
+    "riff": "C4; C4, C4, C4; C4, C4, C4; C4, C4, C4; C4, C4, C#4=",
+    "bpm": 104,
+    "how": "Hit the handle with your fist for the beat. Shake it for the long ones."
+  },
+  "question": "How many bells do you need before you stop hearing bells?",
+  "defines": [
+    {
+      "what": "Very high and very many",
+      "listen": "A frost of little notes, none of which can be picked out.",
+      "on": "shapes",
+      "at": [
+        0.55,
+        0.55
+      ],
+      "remove": {
+        "model": "saron"
+      },
+      "then": "One big bar of bronze. It is a note now, and there is no frost.",
+      "measure": {
+        "name": "band",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Balls that go on rolling",
+      "listen": "After the stroke they settle, one by one.",
+      "on": "makes",
+      "at": [
+        0.4,
+        0.45
+      ],
+      "remove": {
+        "damp": 100
+      },
+      "then": "Held in the hand. They cannot settle, and you hear the strap.",
+      "measure": {
+        "name": "band",
+        "of": [
+          600,
+          1500
+        ],
+        "goes": "up"
+      }
+    },
+    {
+      "what": "A good knock",
+      "listen": "All the balls jump at once.",
+      "on": "makes",
+      "at": [
+        0.4,
+        0.45
+      ],
+      "remove": {
+        "strike": 0
+      },
+      "then": "A nudge, and the cloud spreads out thin.",
+      "measure": {
+        "name": "width",
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Barely moved",
+      "say": "A horse that shifts its feet.",
+      "set": {
+        "strike": 0,
+        "speed": 0
+      }
+    },
+    {
+      "name": "Galloping",
+      "say": "Speed, and more speed.",
+      "set": {
+        "speed": 127
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/struck/saron",
+      "why": "one bar in place of many bells"
+    },
+    {
+      "to": "patches:tubular-bells-model",
+      "why": "bells you can name"
+    },
+    {
+      "to": "model/struck/washboard",
+      "why": "another heap of small blows"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "They were put on harness so that people could hear a horse coming over snow. The law of Massachusetts still asks for them on a sleigh.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "Mahler put them at the opening of his Fourth Symphony, and Prokofiev in the ride of Lieutenant Kijé.",
+        "sure": "known",
+        "from": [
+          1
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Sleigh bell",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Wikipedia contributors",
+        "title": "Jingle bell",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "Fitted to four strokes of one strap. Of all our fitted things this is the furthest from its recordings: the real cloud is finer."
+  }
+}

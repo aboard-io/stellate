@@ -1,6 +1,7 @@
 // STELLATE 88 song model and constant tables, as in the prototype's engine.js.
 // Plain C++17, no JUCE: the same code runs headless, in the plugin and (later) in WebAssembly.
 #pragma once
+#include "BowedModels.h"
 #include "Tracks.h"
 #include "SongLimits.h"
 #include "ExternalNode.h"
@@ -903,7 +904,7 @@ inline bool bowedOnly(const Patch& P) {
     bool any = false;
     for (const Op& o : P.ops) {
         if (o.type == OP_OFF) continue;
-        if (o.type != OP_PHYS || o.wave < 9 || o.wave > 12) return false;
+        if (o.type != OP_PHYS || kind::bowedOf(o.wave) < 0) return false; // (Kinds.h bowedOf)
         any = true;
     }
     return any;

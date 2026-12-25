@@ -1,0 +1,150 @@
+{
+  "id": "model/wind/uilleann-pipes",
+  "title": "Uilleann pipes",
+  "sentence": "Bagpipes blown by the elbow, with a chanter that can go up an octave and stop dead.",
+  "sound": "patches:uilleann-pipes-model",
+  "chain": {
+    "makes": "A dry double reed that no lip ever touches, fed by a bellows under one arm.",
+    "shapes": "A narrow cone of wood with holes: it has every partial, the even ones as well.",
+    "stands": "Heard from in front of a seated player."
+  },
+  "play": {
+    "keys": [
+      "D4",
+      "A4",
+      "D5"
+    ],
+    "riff": "D4- F#4; G4; A4- _ B4; A4 G4; F#4; E4; F#4 D4- A4; D5- C#5; B4; A4; F#4; G4; E4 D4=",
+    "bpm": 72,
+    "how": "Rest the end of the chanter on the knee to close it, and the note is cut off as with scissors."
+  },
+  "question": "How can one reed be both a bagpipe and a singer?",
+  "defines": [
+    {
+      "what": "A cone behind the reed",
+      "listen": "All the partials are there, odd and even, so it is full where a straight pipe is hollow.",
+      "on": "shapes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "model": "clarinet"
+      },
+      "then": "A cylinder with a single reed. Every second partial is lost.",
+      "measure": {
+        "name": "evens",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A light dry reed",
+      "listen": "It speaks at once and brightly: only dry air ever touches it.",
+      "on": "makes",
+      "at": [
+        0.17,
+        0.5
+      ],
+      "remove": {
+        "reed": 100
+      },
+      "then": "A stiffer reed. The front of the note loses its shine.",
+      "measure": {
+        "name": "strike",
+        "of": [
+          1500,
+          3500
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A clean start",
+      "listen": "The finger opens the hole, and the full pressure is there already.",
+      "on": "makes",
+      "at": [
+        0.17,
+        0.5
+      ],
+      "remove": {
+        "tongue": 0
+      },
+      "then": "The pressure has to rise, as in a mouth. It is no longer a bag.",
+      "measure": {
+        "name": "strike",
+        "of": [
+          1500,
+          3500
+        ],
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "A tired reed",
+      "say": "Loose and dark, a wet day.",
+      "set": {
+        "reed": 0
+      }
+    },
+    {
+      "name": "Squeezed",
+      "say": "More elbow than it needs.",
+      "set": {
+        "breath": 127
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/wind/oboe",
+      "why": "the same reed with lips around it"
+    },
+    {
+      "to": "model/wind/tin-whistle",
+      "why": "the same tunes, and lighter to carry"
+    },
+    {
+      "to": "patches:bagpipe-model",
+      "why": "the loud one for outside"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "The name is part Irish: pipes of the elbow. The bellows spare the breath and keep the reeds dry.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "UNESCO put the piping on its list of living heritage in 2017.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Uilleann pipes",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. This is the chanter alone. The drones can be played as held notes; the chords of the regulators are not here."
+  },
+  "care": {
+    "whose": "Irish pipers, who nearly lost it and brought it back.",
+    "say": "Slow airs are songs without the words, and the words matter. The line here is no known air."
+  }
+}

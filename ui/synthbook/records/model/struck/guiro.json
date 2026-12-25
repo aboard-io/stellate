@@ -1,0 +1,139 @@
+{
+  "id": "model/struck/guiro",
+  "title": "Guiro",
+  "sentence": "A dry gourd with grooves cut in it, and a stick to run along them.",
+  "sound": "patches:guiro-model",
+  "chain": {
+    "makes": "A thin stick drops from ridge to ridge, a click for each.",
+    "shapes": "The hollow gourd, open by two holes.",
+    "stands": "Heard from close by."
+  },
+  "play": {
+    "keys": [
+      "C4",
+      "D4",
+      "E4"
+    ],
+    "riff": "C4- D4; D#4; C4- D4; D#4; C4- D4; D#4; C4- D4, D#4, D4; C4-",
+    "bpm": 116,
+    "how": "One long, two short. Slow down at the start of the long one and speed up at its end."
+  },
+  "question": "When does a row of clicks turn into one sound?",
+  "defines": [
+    {
+      "what": "A row of ridges",
+      "listen": "One stroke is dozens of tiny blows, so it lasts as long as the arm moves.",
+      "on": "makes",
+      "at": [
+        0.35,
+        0.38
+      ],
+      "remove": {
+        "model": "claps"
+      },
+      "then": "One blow and no ridges.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A hollow gourd",
+      "listen": "Under the rasp there is a small round note.",
+      "on": "shapes",
+      "at": [
+        0.6,
+        0.5
+      ],
+      "remove": {
+        "damp": 100
+      },
+      "then": "Packed with cloth. The note under the rasp sinks.",
+      "measure": {
+        "name": "ground",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Wood on wood, and light",
+      "listen": "The clicks are high and small, and nothing booms.",
+      "on": "shapes",
+      "at": [
+        0.6,
+        0.5
+      ],
+      "remove": {
+        "model": "washboard"
+      },
+      "then": "A sheet of ribbed steel, with the player's chest behind it.",
+      "measure": {
+        "name": "band",
+        "of": [
+          60,
+          200
+        ],
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "As slow as a clock",
+      "say": "You can count the ridges.",
+      "set": {
+        "speed": 0
+      }
+    },
+    {
+      "name": "A blur",
+      "say": "Too quick to be a row.",
+      "set": {
+        "speed": 127
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/struck/washboard",
+      "why": "the same arm on steel"
+    },
+    {
+      "to": "model/skin/timbales",
+      "why": "who it keeps time with"
+    },
+    {
+      "to": "model/plucked/tres",
+      "why": "the strings of that band"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "The Taíno of the Caribbean are credited with it, and the name is theirs or a neighbour's. The Aztecs scraped a notched bone.",
+        "sure": "likely",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Güiro",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "The stick's crossing of the ridges was timed on twelve recorded scrapes, and the gourd was fitted to two taps. The rest is worked out."
+  },
+  "care": {
+    "whose": "The bands of Cuba and Puerto Rico, and the Taíno before them.",
+    "say": "In the Dominican Republic it is of metal and is called a güira; in Colombia, a guacharaca of cane. This is neither."
+  }
+}

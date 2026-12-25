@@ -38,13 +38,14 @@ namespace {
 
 double gridHz(int i) { return GRID_HZ0 * s88m::pow(2.0, i / 6.0); }
 
+[[maybe_unused]] constexpr int MODELS = int(sizeof FITTED / sizeof FITTED[0]);
 #ifdef GUITAR_FIT
 namespace fit {
-const Prof* over[32] = {};
+const Prof* over[MODELS] = {};
 const Prof& literature(int m) { return LITERATURE_PROF[std::clamp(m, 0, 5)]; }
 // a model's instrument from a file: a line a field, its name, how many numbers, the numbers (tools/pluck/table.py)
 void read(int model, const char* path) {
-    static Prof kept[32];
+    static Prof kept[MODELS];
     Prof& p = kept[model]; p = Prof {}; p.name = "FILE";
     FILE* f = std::fopen(path, "r"); if (!f) { std::fprintf(stderr, "no %s\n", path); std::exit(1); }
     char name[64]; int n;
@@ -55,7 +56,7 @@ void read(int model, const char* path) {
         { "pickupM", &p.pickupM, 1 }, { "pickHz", &p.pickHz, 1 }, { "pickQ", &p.pickQ, 1 }, { "symp", &p.symp, 1 }, { "relLoss", &p.relLoss, 1 }, { "relMs", &p.relMs, 1 },
         { "burstDb", p.burstDb, NBURST }, { "burstMs", &p.burstMs, 1 }, { "burstDyn", p.burstDyn, 3 }, { "riseK", &p.riseK, 1 },
         { "mHz", p.mHz, NBODY }, { "mLoss", p.mLoss, NBODY }, { "mG", p.mG, NBODY }, { "courseCents", &p.courseCents, 1 }, { "steep", &p.steep, 1 }, { "struck", &p.struck, 1 }, { "feed", p.feed, 5 }, { "fretLoss", p.fretLoss, 2 }, { "follow", &p.follow, 1 }, { "wide", &p.wide, 1 }, { "blur", &p.blur, 1 }, { "under", &p.under, 1 }, { "glide", &p.glide, 1 },
-        { "len", p.len, NANCH }, { "gainUp", p.gainUp, NSTR }, { "buzz", p.buzz, NBUZZ } };
+        { "len", p.len, NANCH }, { "gainUp", p.gainUp, NSTR }, { "buzz", p.buzz, NBUZZ }, { "octave", p.octave, NSTR } };
     while (std::fscanf(f, "%63s %d", name, &n) == 2) {
         std::vector<double> v(size_t(n), 0.0);
         for (double& x : v) if (std::fscanf(f, "%lf", &x) != 1) std::exit(1);
@@ -284,9 +285,10 @@ void pad(Note& n) { while (n.nM % 8) { const int j = n.nM++; n.zr[j] = n.zi[j] =
 //   board: the same with no frets, and close to the stop, where the string leaves it: (a fretless: the string rolls along
 //     the wood as it swings, its length never quite settled)
 //   bridge: a flat bridge, curved away from the string as a parabola (a sitar's jawari)
+//   fret top: the broad flat top of the fret it is stopped at (a biwa's), or of the nut when it is open
 //   nut: one edge by the nut, just under the lowest string (a shamisen's sawari)
 void obstacles(Note& n, const Prof& P, const Place& pl, double L, double f1) {
-    enum { NONE, FRETS, BOARD, BRIDGE, NUT };
+    enum { NONE, FRETS, BOARD, BRIDGE, NUT, FRETTOP };
     const int kind = int(P.buzz[1] + 0.5);
     const double gap = P.buzz[2], reach = P.buzz[3], loss = P.buzz[4], soft = P.buzz[5] * 1e-3;
     double x[NHIT], g[NHIT]; int count = 0;
@@ -301,6 +303,8 @@ void obstacles(Note& n, const Prof& P, const Place& pl, double L, double f1) {
     else if (kind == BRIDGE)
         for (int i = 1; i <= NHIT; ++i) put(reach * i / NHIT, gap * i * i / double(NHIT * NHIT));
     else if (kind == NUT && pl.string == 0 && pl.fret <= 0) put(L - reach, gap); // (stopped, it no longer passes the nut)
+    else if (kind == FRETTOP)
+        for (int i = 1; i <= NHIT; ++i) put(L - reach * i / NHIT, gap * i * i / double(NHIT * NHIT));
     n.nHit = 0;
     for (int p = 0; p < count; ++p) {
         // (a mode's mass is taken as 1: the string's impedance is then 4 f1)
@@ -313,6 +317,13 @@ void obstacles(Note& n, const Prof& P, const Place& pl, double L, double f1) {
         n.took[p] = took; ++n.nHit;
     }
     if (n.nHit == 0) { n.nHit = 1; n.hit[0] = { 1e9f, 0, 0, 0 }; n.took[0] = 1; } // (nowhere to touch: turned to sound at the first look)
+}
+
+// nothing under the strings to stop a slide at a semitone: no frets, or a bar on the strings
+bool smooth(int model) {
+    enum { UPRIGHT = 5, OUD = 11, FRETLESS = 16, SHAMISEN = 19, GUQIN = 22, CELLO = 31, DOBRO = 32, PEDAL_STEEL = 33, TUMBI = 34 };
+    for (int m : { UPRIGHT, OUD, FRETLESS, SHAMISEN, GUQIN, CELLO, DOBRO, PEDAL_STEEL, TUMBI }) if (m == model) return true;
+    return false;
 }
 
 void startNote(kind::Mem m, const kind::Ctl& c, int model) {
@@ -353,7 +364,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     // the place: string and fret, the string's length there
     const Place pl = placeOf(P, c.note, neck);
     n.string = pl.string; n.fret = pl.fret;
-    n.key0 = n.key = c.note; n.fretted = model != 5 && model != 11 && model != 16 && model != 19 && !P.every; n.sliding = false; // (5, 11, 16, 19: UPRIGHT, OUD, FRETLESS and SHAMISEN, no frets)
+    n.key0 = n.key = c.note; n.fretted = !smooth(model) && !P.every; n.sliding = false;
     // past the last fret there is no instrument to have measured: the note is the last fret's on an instrument so much
     // smaller, its string, pluck, pickup and losses with it. (Else the hand's place and the pickup fall off the string's end)
     const int past = P.every ? 0 : std::max(0, pl.fret - P.frets);
@@ -460,6 +471,16 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
         }
         // the fast polarisation in cosine phase (the string let go from rest), the slow one tuned polC away
         for (int q = 0; q < nC; ++q) {
+            const double off = q == 1 && !P.every ? P.octave[pl.string] : 0;
+            if (off != 0) { // the pair's other string is an octave away: the same pluck, its own place in the body's answer
+                const double r2 = s88m::pow(2.0, off / 12), f2 = f * r2, s2 = fs * r2;
+                if (f2 > fMax) continue;
+                double a2 = amp / nC * comb / double(k) / std::sqrt(1 + (s2 / fc) * (s2 / fc)), h2 = 1, i2 = 0;
+                if (nB) respond(a2, sv, f2, h2, i2, true); else a2 *= s88m::pow(10.0, grid(P.H, s2) / 20);
+                const double sig2 = (sigmaStr(cs, s2) + grid(P.G, s2) * cs.w * (0.5 + body)) * lossScale * quicker + palmLoss(f2);
+                addMode(n, a2 * sf * h2, a2 * sf * i2, sig2, f2 * s88m::pow(2.0, cents[q] / 1200), finger(f2)); n.part[n.nM - 1] = uint8_t(k);
+                continue;
+            }
             const double fq = f * s88m::pow(2.0, cents[q] / 1200), aq = a / nC;
             addMode(n, aq * sf * hr, aq * sf * hi, sv, fq, finger(f)); n.part[n.nM - 1] = uint8_t(k);
             addMode(n, aq * sl * hr, aq * sl * hi, sh, fq * s88m::pow(2.0, polC / 1200), finger(f)); n.part[n.nM - 1] = uint8_t(k);
@@ -807,6 +828,21 @@ void startFretless(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 16); }
 void startSlap(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 17); }
 void startPop(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 18); }
 void startShamisen(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 19); }
+void startPipa(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 20); }
+void startBiwa(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 21); }
+void startGuqin(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 22); }
+void startGuzheng(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 23); }
+void startQanun(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 24); }
+void startBouzouki(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 25); }
+void startTres(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 26); }
+void startCavaquinho(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 27); }
+void startCharango(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 28); }
+void startSaz(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 29); }
+void startTheorbo(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 30); }
+void startCello(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 31); }
+void startDobro(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 32); }
+void startPedalSteel(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 33); }
+void startTumbi(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 34); }
 // a control block: the key, and the pitch bend (every mode turned faster or slower, its loss kept)
 void block(kind::Mem m, const kind::Ctl& c) {
     Note& n = noteOf(m);
@@ -971,5 +1007,20 @@ const Model GUITAR_FRETLESS { "FRETLESS", guitar::startFretless, guitar::block, 
 const Model GUITAR_SLAP { "SLAP", guitar::startSlap, guitar::block, guitar::tick, false, guitar::done };
 const Model GUITAR_POP { "POP", guitar::startPop, guitar::block, guitar::tick, false, guitar::done };
 const Model GUITAR_SHAMISEN { "SHAMISEN", guitar::startShamisen, guitar::block, guitar::tick, false, guitar::done };
+const Model GUITAR_PIPA { "PIPA", guitar::startPipa, guitar::block, guitar::tick, false, guitar::done };
+const Model GUITAR_BIWA { "BIWA", guitar::startBiwa, guitar::block, guitar::tick, false, guitar::done };
+const Model GUITAR_GUQIN { "GUQIN", guitar::startGuqin, guitar::block, guitar::tick, false, guitar::done };
+const Model GUITAR_GUZHENG { "GUZHENG", guitar::startGuzheng, guitar::block, guitar::tick, false, guitar::done };
+const Model GUITAR_QANUN { "QANUN", guitar::startQanun, guitar::block, guitar::tick, false, guitar::done };
+const Model GUITAR_BOUZOUKI { "BOUZOUKI", guitar::startBouzouki, guitar::block, guitar::tick, false, guitar::done };
+const Model GUITAR_TRES { "TRES", guitar::startTres, guitar::block, guitar::tick, false, guitar::done };
+const Model GUITAR_CAVAQUINHO { "CAVAQUINHO", guitar::startCavaquinho, guitar::block, guitar::tick, false, guitar::done };
+const Model GUITAR_CHARANGO { "CHARANGO", guitar::startCharango, guitar::block, guitar::tick, false, guitar::done };
+const Model GUITAR_SAZ { "SAZ", guitar::startSaz, guitar::block, guitar::tick, false, guitar::done };
+const Model GUITAR_THEORBO { "THEORBO", guitar::startTheorbo, guitar::block, guitar::tick, false, guitar::done };
+const Model GUITAR_CELLO { "CELLO", guitar::startCello, guitar::block, guitar::tick, false, guitar::done };
+const Model GUITAR_DOBRO { "DOBRO", guitar::startDobro, guitar::block, guitar::tick, false, guitar::done };
+const Model GUITAR_PEDAL_STEEL { "PEDAL STEEL", guitar::startPedalSteel, guitar::block, guitar::tick, false, guitar::done };
+const Model GUITAR_TUMBI { "TUMBI", guitar::startTumbi, guitar::block, guitar::tick, false, guitar::done };
 } // namespace kind
 } // namespace s88

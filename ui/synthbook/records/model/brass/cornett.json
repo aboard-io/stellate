@@ -1,0 +1,146 @@
+{
+  "id": "model/brass/cornett",
+  "title": "Cornett",
+  "sentence": "Finger holes and a trumpet's lips: a curved horn of wood in black leather.",
+  "sound": "patches:cornett-model",
+  "chain": {
+    "makes": "The lips buzz at the corner of the mouth in a cup the size of an acorn.",
+    "shapes": "A narrow cone of wood with six holes and a thumb hole. It never opens to a bell.",
+    "stands": "Heard across a church."
+  },
+  "play": {
+    "keys": [
+      "A3",
+      "D4",
+      "A4"
+    ],
+    "riff": "D4 F4; G4; A4- _ A4, Bb4, A4, G4, A4; D5; C5 A4; G4; F4; G4, F4, E4, F4, G4; E4; F4; E4; D4=",
+    "bpm": 84,
+    "how": "Think of a singer. Begin the note softly, swell it, and break into small quick notes at the end."
+  },
+  "question": "Is it brass, is it a woodwind, or is it a boy in the choir?",
+  "defines": [
+    {
+      "what": "Wood, and no bell",
+      "listen": "Round and near, with very little shine.",
+      "on": "shapes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "model": "trumpet"
+      },
+      "then": "A metre and a half of brass and a flare. The shine comes on like a light.",
+      "measure": {
+        "name": "band",
+        "of": [
+          1500,
+          3500
+        ],
+        "goes": "up"
+      }
+    },
+    {
+      "what": "A gentle tongue",
+      "listen": "Each note has a clear consonant, more d than t.",
+      "on": "makes",
+      "at": [
+        0.17,
+        0.5
+      ],
+      "remove": {
+        "tongue": 0
+      },
+      "then": "No tongue. The notes run into each other.",
+      "measure": {
+        "name": "strike",
+        "of": [
+          1500,
+          3500
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Enough breath for small lips",
+      "listen": "The buzz is clean when the air is steady.",
+      "on": "makes",
+      "at": [
+        0.17,
+        0.5
+      ],
+      "remove": {
+        "breath": 45
+      },
+      "then": "Too little breath, and the note is half wind.",
+      "measure": {
+        "name": "hiss",
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Shouted",
+      "say": "Blown like the trumpet it is not.",
+      "set": {
+        "breath": 127
+      }
+    },
+    {
+      "name": "Spat",
+      "say": "Every note with the tongue of a fanfare.",
+      "set": {
+        "tongue": 100
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/brass/trumpet",
+      "why": "the same lips"
+    },
+    {
+      "to": "model/plucked/theorbo",
+      "why": "who holds it up"
+    },
+    {
+      "to": "model/bowed/bass-viol",
+      "why": "who doubles it from below"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "In the sixteenth and seventeenth centuries it was praised above other winds, for coming nearest to the human voice. It played with choirs and stood in for boys.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "It was carved in two halves, glued, planed to eight sides and bound in black leather. By 1700 it was going out of use.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Cornett",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The finger holes are taken as one bore cut to length for each key, so forked fingerings do not sound darker as they should."
+  }
+}

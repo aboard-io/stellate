@@ -154,7 +154,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                 n9Exc = clampf(n9Exc + reaction, -4.f, 4.f);
             // Wind and bowed models already interpret their modulation
             // input as pressure or force. Keep it separate from ring gain.
-            const bool acoustic = (o.type == OP_PHYS && o.wave >= 9 && o.wave <= material::ModelIndex)
+            const bool acoustic = (o.type == OP_PHYS && ((o.wave >= 9 && o.wave <= material::ModelIndex) || kind::bowedOf(o.wave) >= 0))
                 || (o.type == OP_WIND && o.wave >= 4) || o.type == OP_WILD || o.type == OP_HAND;
             const float pressure = acoustic ? clampf(reaction + n9Exc, -4.f, 4.f)
                 : (o.type == OP_WIND || o.type == OP_BRASS || (o.type == OP_PHYS && o.wave <= 2)) ? reaction : 0.f;

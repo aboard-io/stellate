@@ -1,0 +1,143 @@
+{
+  "id": "model/wind/tin-whistle",
+  "title": "Tin whistle",
+  "sentence": "Six holes, a plastic beak and a brass tube: the cheapest good instrument there is.",
+  "sound": "patches:tin-whistle-model",
+  "chain": {
+    "makes": "A slot in the beak aims the breath at the edge. The lips have nothing to do.",
+    "shapes": "A narrow brass tube with no keys.",
+    "stands": "Heard from in front, over the noise of the room."
+  },
+  "play": {
+    "keys": [
+      "D5",
+      "A5",
+      "D6"
+    ],
+    "riff": "D6; B5; A5; F#5; A5; F#5; E5; D5 F#5; A5; B5 A5; B5; D6; B5; A5; F#5; E5; F#5; E5; D5-",
+    "bpm": 176,
+    "how": "Do not tongue every note. Flick a finger instead, to cut one note from the next."
+  },
+  "question": "Where do the ornaments come from, if the breath never stops?",
+  "defines": [
+    {
+      "what": "A pure high voice",
+      "listen": "One strong tone, and very little above it.",
+      "on": "shapes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "model": "flute"
+      },
+      "then": "The concert flute, wider and richer. There is more in the note.",
+      "measure": {
+        "name": "partial",
+        "of": 3,
+        "goes": "up"
+      }
+    },
+    {
+      "what": "An edge that is always aimed",
+      "listen": "The jet falls just to one side of the edge, and so the even partials speak too.",
+      "on": "makes",
+      "at": [
+        0.17,
+        0.5
+      ],
+      "remove": {
+        "lip": 0
+      },
+      "then": "Aimed dead on, as no whistle is. It goes hollow.",
+      "measure": {
+        "name": "evens",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A little chiff and air",
+      "listen": "It breathes. That is how you know it from a test tone.",
+      "on": "makes",
+      "at": [
+        0.17,
+        0.5
+      ],
+      "remove": {
+        "noise": 0
+      },
+      "then": "All the air taken out, and it is a test tone.",
+      "measure": {
+        "name": "hiss",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Tongued like a trumpet",
+      "say": "Every note with a hard front.",
+      "set": {
+        "tongue": 100
+      }
+    },
+    {
+      "name": "Leaky",
+      "say": "More wind than whistle.",
+      "set": {
+        "noise": 100
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/wind/uilleann-pipes",
+      "why": "the same tunes with a reed"
+    },
+    {
+      "to": "model/wind/flute",
+      "why": "the same tunes in wood"
+    },
+    {
+      "to": "model/wind/quena",
+      "why": "a notch, and no beak"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Robert Clarke made them by machine in England from 1840. Whistles with a block in the mouth are very much older.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "It is the first instrument of a great many Irish musicians, and the only one of some of the best.",
+        "sure": "likely",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Tin whistle",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The second octave is a little too easy: on a real one it has to be pushed."
+  },
+  "care": {
+    "whose": "The players of Irish and Scottish dance music, who mostly learn by ear and from one another.",
+    "say": "The tune is ours, in the shape of a reel. The real ones have names, and are worth asking for."
+  }
+}

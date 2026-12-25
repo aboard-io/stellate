@@ -1,0 +1,147 @@
+{
+  "id": "model/struck/saron",
+  "title": "Saron",
+  "sentence": "Seven thick bars of bronze over a trough, and the tune of the whole gamelan.",
+  "sound": "patches:saron-model",
+  "chain": {
+    "makes": "A wooden mallet, held at a slant, and the other hand that pinches the last bar as the next is struck.",
+    "shapes": "Thick bars, curved on top, over a hollow box of wood.",
+    "stands": "Heard from the floor in front of it."
+  },
+  "play": {
+    "keys": [
+      "C4",
+      "E4",
+      "G4"
+    ],
+    "riff": "D5; Eb5; D5; C5; G5; Ab5; G5; D5; C5; D5; Eb5; D5; C5; G4; Ab4; G4-",
+    "bpm": 72,
+    "how": "Strike and stop at once: each bar is silenced by the left hand as the right hand strikes the next."
+  },
+  "question": "Which hand is the musical one?",
+  "defines": [
+    {
+      "what": "Bars that are not in tune with themselves",
+      "listen": "The second note of the bar is no octave and no fifth, but far above and off to one side.",
+      "on": "shapes",
+      "at": [
+        0.55,
+        0.55
+      ],
+      "remove": {
+        "model": "kenong"
+      },
+      "then": "A pot with a boss, which is made to have its octave.",
+      "measure": {
+        "name": "partial",
+        "of": 2,
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Bronze left to ring",
+      "listen": "It would go on for many seconds, if it were not stopped.",
+      "on": "shapes",
+      "at": [
+        0.55,
+        0.55
+      ],
+      "remove": {
+        "damp": 100
+      },
+      "then": "Stopped at once, as the player does between the notes.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A wooden mallet",
+      "listen": "A clean clack in front of a bright tone.",
+      "on": "makes",
+      "at": [
+        0.2,
+        0.6
+      ],
+      "remove": {
+        "strike": 0
+      },
+      "then": "A padded one, as for the slenthem. It glows and does not speak.",
+      "measure": {
+        "name": "band",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "A hammer of horn",
+      "say": "The small one, the peking, is struck so.",
+      "set": {
+        "strike": 127
+      }
+    },
+    {
+      "name": "Never stopped",
+      "say": "Every bar over every other. A teacher would wince.",
+      "set": {
+        "damp": 0
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/struck/kenong",
+      "why": "the pots that mark its phrases"
+    },
+    {
+      "to": "patches:vibraphone-model",
+      "why": "bars with their overtones cut into tune"
+    },
+    {
+      "to": "model/skin/kendang",
+      "why": "who sets its speed"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "A saron of one octave can be seen on Borobudur, from the ninth century.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "There are three sizes an octave apart, from the low demung to the peking. The slenthem does the same work an octave lower still.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Saron (instrument)",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The bar's partials are worked out from its shape. The tone at the boundary with the box is a guess."
+  },
+  "care": {
+    "whose": "The gamelan players of Java.",
+    "say": "No two gamelans are tuned alike, and none is tuned to a piano. Give the song a slendro or pelog tuning before you trust it."
+  }
+}
