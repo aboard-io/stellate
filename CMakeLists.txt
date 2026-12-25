@@ -156,6 +156,8 @@ else()
   target_compile_options(s88_dsp_core PUBLIC -ffp-contract=off)
   target_compile_options(s88_micro PUBLIC -ffp-contract=off)
   target_compile_options(s88_engine PRIVATE -Wall -Wextra -Wshadow -Wconversion -Wno-sign-conversion -O2)
+  # (what the engine tells clang about one stretch of code is no fault in GCC, which has never heard of it)
+  target_compile_options(s88_engine PRIVATE $<$<CXX_COMPILER_ID:GNU>:-Wno-unknown-pragmas>)
   # (x86-64 without AVX: the four-voice lanes' double and mask vectors are 256 bits wide and pass in memory, between the
   # engine's own functions only; the compiler's note on that ABI is not a fault)
   # S88_SSE41 (x86-64 only; on by default): the engine built for SSE4.1, which has floor and round as instructions. Without
