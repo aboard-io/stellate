@@ -15,8 +15,8 @@ const KINDS = [['Oboe', () => msg('mfr-winds')], ['Trumpet', () => msg('mfr-bras
 function instrument(model, patch, w, ht, key) {
   const op = patch.ops.find(o => o.type === model.op.type);
   // (the drawing leaves a line under itself for words: here they are outside it)
-  const inner = window.S88ModelPictures.draw(op, patch, w, ht + 20, { dry: true, bare: true, key });
-  return inner ? `<svg class="mp" viewBox="0 0 ${w} ${ht}" aria-hidden="true">${inner.replace(/ tabindex="0" role="slider"[^>]*/g, '')}</svg>` : '';
+  const inner = window.S88ModelPictures.draw(op, patch, w, ht + 20, { dry: true, bare: true, still: true, key });
+  return inner ? `<svg class="mp" viewBox="0 0 ${w} ${ht}" aria-hidden="true">${inner}</svg>` : '';
 }
 
 // ================================================================== the pictures: the recording behind, the model in front

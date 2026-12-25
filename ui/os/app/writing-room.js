@@ -1,7 +1,7 @@
 // STELLATE 88 app: THE LESSONS ON WRITING MUSIC DOWN (docs/THEORY-PLAN.md): a line of signs that is read aloud, round and round.
 // The signs are the thing kept, and what is heard is worked out from them by a reader; so another reader, another key or
 // another tuning reads the same signs to another sound, and that is what these lessons are about. The song, the taps and the
-// checks they share with the lessons on words are A.lineRoom's (os/app/words-room.js).
+// checks they share with the lessons on words are A.makeLineRoom's (os/app/words-room.js).
 //   a part of the shelf has `system` and `signs`, one sign a place, with its length in steps:
 //   degree   3@4  1'@2 (high)  6,@4 (low)  0@4 (rest)  .@4 (goes on)  b3@4      script: numbers solfa sargam gongche kepatihan
 //   tab      2.1@8   the second string, first fret
@@ -100,7 +100,7 @@ for (const k of Object.keys(ops)) { const f = ops[k]; ops[k] = (v, a) => { if (k
 const signOf = (/** @type {any} */ v, /** @type {any} */ c) => { const s = v.voices[0].system; return s === 'tab' ? String(c.fret) : s === 'neume' ? c.shape : c.sign; };
 const bare = (/** @type {any} */ c) => { const { ink, blank, notes, s, rest, on, ...x } = c; void ink; void blank; void notes; void s; void rest; void on; return JSON.stringify(x); };
 
-const R = A.lineRoom('writing', 'written', {
+const R = A.makeLineRoom('writing', 'written', {
   ops, plan, read,
   start(/** @type {any} */ v, /** @type {any} */ r) {
     const p = (r.parts || [])[0], q = v.voices[0]; q.system = p.system; q.script = p.script || ''; q.pent = p.pent ? 1 : 0; q.cells = list(p.signs).map(w => cellOf(p.system, w)); v.voices.length = 1; if (p.gongs) for (const k of p.gongs) q.cells[k].gong = 1; if (p.marks) for (const k of p.marks) q.cells[k].mark = 1; delete q.rows; delete q.labels;

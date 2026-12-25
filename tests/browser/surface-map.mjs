@@ -74,7 +74,7 @@ async function pictures(p, viewport) {
   await drawing(p, 'lib/genres');
   const house = 'lib/genres/genre:house';
   const words = (await drawing(p, house)).filter(o => o.id === house && o.op === 'text');
-  for (const word of ['House', '122 bpm', 'Chicago', 'Dorian', 'Kick', 'Clap', 'Rim']) {
+  for (const word of ['House', '123 bpm', 'Chicago', 'Dorian', 'Club kit']) {
     assert.equal(words.filter(o => o.text.includes(word)).length, 1, word);
   }
   await drawing(p, 'lib');

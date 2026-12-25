@@ -113,7 +113,7 @@ function build() {
   return w;
 }
 /** a modelled instrument as it stands in the room (ui/kit/model-pictures.js) */
-const modelPic = (op, p) => { const d = window.S88ModelPictures.draw(op, p, 360, 210, { bare: true, dry: !p.micPair }); return d ? h('span', { class: 'mpic', html: `<svg class="mp" viewBox="0 0 360 210" width="100%" height="100%">${d.replace(/tabindex="0" role="slider"/g, '')}</svg>` }) : null; };
+const modelPic = (op, p) => { const d = window.S88ModelPictures.draw(op, p, 360, 210, { bare: true, still: true }); return d ? h('span', { class: 'mpic', html: `<svg class="mp" viewBox="0 0 360 210" width="100%" height="100%">${d}</svg>` }) : null; };
 const onoff = (T, tr) => [[msg('map-mute'), 'mute'], [msg('map-solo'), 'solo']].map(([n, k]) => h('button', { type: 'button', class: 'lamp big', style: { '--l': k === 'mute' ? '#ff6a55' : '#ffd023' }, 'aria-pressed': String(!!tr[k]), onclick: () => edit([O.set(T.concat(k), tr[k] ? 0 : 1)], n.toUpperCase()) }, n));
 function effect(o, path, q, c, remove, at) { const def = M.INSERT_TYPES.find(y => y.name === q.type) || { params: [] }, knobs = n => def.params.slice(0, n).map((d, j) => M.insertUses(q, d.id) && g.paramKnob(path.concat('p', j), d, { color: c })).filter(Boolean), mix = () => K(msg('surface-map-amount'), path.concat('mix'), { def: def.mix ?? 100, color: c }), on = q.on !== 0;
   if (g.onFace(q)) { // (as every built-in effect is: its picture, its main setting, and close to, the whole face)

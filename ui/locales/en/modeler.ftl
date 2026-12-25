@@ -305,19 +305,17 @@ settings-y = Y
 
 ## Pictures of instruments
 
-# An LFO is a slow wave that moves a setting.
-model-picture-moved-by = { $setting } moved by an LFO
 # Read aloud for a drawing of an instrument. $microphones says where they are.
 model-picture-side = From the side. { $microphones }
-model-pictures-an-lfo-moves-it = An LFO moves it
-# A slow wave that moves a setting.
-model-pictures-lfo = LFO
-model-pictures-microphones = Microphones
-# Heading over the settings of how an instrument is played.
-model-pictures-playing = Playing
-model-pictures-reset = Reset
-model-pictures-swap-l-and-r = Swap L and R
-model-pictures-this-one-is-heard-through-a = This one is heard through a speaker, so that is what they stand in front of.
+model-pictures-distance = Distance
+model-pictures-left-mic = Left microphone
+model-pictures-mic-at = { $across } across, { $down } down
+model-pictures-mics-away = Microphones { $far } away
+model-pictures-no-mics = No microphones
+model-pictures-off-it = { $far } away
+model-pictures-right-mic = Right microphone
+# $parts: what can be moved, by name: Bow, Lid
+model-pictures-this-stays = This stays where it is. These move: { $parts }
 # On the ruler of a drawing. $value is a number of centimetres.
 unit-centimetres-short = { $value } cm
 

@@ -100,4 +100,4 @@
 .map-settings .kn > .fld { max-width: min(100%, 170px) }
 .map-instrument > span { flex: 1 1 300px; min-width: 0; height: clamp(140px, 52cqi, 260px) }
 .map-instrument svg { width: 100%; height: 100%; background: none; border: none }
-.map-instrument .mp { --mp-on: #3566bf; background: #f7f8f8; border-radius: 12px }
+.map-instrument .mp { background: #f7f8f8; border-radius: 12px }

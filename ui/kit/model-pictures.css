@@ -1,20 +1,61 @@
 /* the modelled instruments and their microphones (ui/kit/model-pictures.js). A drawing is in metres: its lines keep their width */
-.mp { --mp-wood: #E9B872; --mp-dark: #A4632B; --mp-metal: #C3CBD3; --mp-brass: #F2C230; --mp-skin: #F7F0DF; --mp-black: #26262B; --mp-line: #111; --mp-red: #E5533D; --mp-hot: var(--mp-on, var(--blue)); display: block; background: var(--screen-bg); border: var(--b1); box-sizing: border-box; touch-action: none; user-select: none; }
+.mp { --mp-wood: #E9B872; --mp-dark: #A4632B; --mp-metal: #C3CBD3; --mp-brass: #F2C230; --mp-skin: #F7F0DF; --mp-black: #26262B; --mp-line: #111; --mp-red: #E5533D;
+  --mp-lit: #E0400A; --mp-move: #0F56D9; display: block; background: var(--screen-bg); border: var(--b1); box-sizing: border-box; user-select: none; }
 .mp * { vector-effect: non-scaling-stroke; }
 .mp [class^="mp-"] { stroke: var(--mp-line); stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; fill: none; }
 .mp .mp-w { fill: var(--mp-wood); } .mp .mp-W { fill: var(--mp-dark); } .mp .mp-m { fill: var(--mp-metal); } .mp .mp-b { fill: var(--mp-brass); } .mp .mp-k { fill: var(--mp-black); } .mp .mp-s { fill: var(--mp-skin); } .mp .mp-d { fill: #17120E; stroke: none; } .mp .mp-red { fill: var(--mp-red); } .mp .mp-cy { fill: #3FB6D9; } .mp .mp-bg { fill: var(--screen-bg); }
 .mp .mp-t { stroke-width: .6; opacity: .6; } .mp .mp-g { stroke-width: .6; opacity: .75; } .mp .mp-gr { stroke: var(--red); stroke-width: .8; } .mp .mp-fret { stroke: #E4E0D4; stroke-width: 1; } .mp .mp-stay { stroke: var(--mp-brass); stroke-width: 3; } .mp .mp-sand { stroke: #FFF6DA; stroke-width: 2.5; }
-.mp .mp-play { stroke: var(--mp-hot); stroke-width: 2.5; } .mp .mp-hot { fill: var(--mp-hot); } .mp .mp-stop { fill: var(--mp-hot); }
-.mp .mp-bridge { stroke: var(--mp-dark); stroke-width: 3; } .mp .mp-fh { stroke-width: 2.5; } .mp .mp-cord { stroke-width: 2.5; stroke: var(--ink); } .mp .mp-lid { stroke: var(--ink); stroke-dasharray: 6 4; stroke-width: 1.5; fill: color-mix(in srgb, var(--mp-black) 10%, transparent); } .mp .mp-press { fill: var(--mp-red); opacity: .7; } .mp .mp-rod { stroke-width: 6; stroke: #8C97A3; }
-.mp .mp-bow { stroke: var(--mp-hot); stroke-width: 4; } .mp .mp-stick { stroke: var(--ink); stroke-width: 2.5; } .mp .mp-hit { fill: var(--amber); stroke-width: 1.5; } .mp .mp-air { stroke: var(--mp-hot); stroke-width: 2; }
-.mp-grab { cursor: grab; } .mp-grab:active { cursor: grabbing; } .mp-grab:focus { outline: none; }
-.mp .mp-ring { fill: transparent; stroke: none; } .mp .mp-grab:is(:hover, :focus-visible) .mp-ring { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 3 3; }
-.mp .mp-mic { fill: var(--ink); stroke: var(--screen-bg); stroke-width: 2; } .mp .mp-polar { fill: color-mix(in srgb, var(--blue) 14%, transparent); stroke: var(--blue); stroke-width: 1.5; } .mp .mp-off .mp-mic { fill: var(--screen-bg); stroke: var(--ink); stroke-dasharray: 3 2; stroke-width: 1.5; } .mp .mp-off .mp-polar { display: none; }
-.mp text { font: 700 11px var(--sans); fill: var(--ink); } .mp .mp-ltr { fill: var(--screen-bg); text-anchor: middle; } .mp .mp-off .mp-ltr { fill: var(--ink); } .mp .mp-say { font-weight: 400; fill: var(--ink); paint-order: stroke; stroke: var(--screen-bg); stroke-width: 3px; } .mp .mp-rule { stroke: var(--ink); stroke-width: 1; } .mp .mp-floor { stroke: var(--line); stroke-dasharray: 2 3; }
+/* the string, bar or pipe that sounds: lit, and never the blue of what can be moved */
+.mp .mp-play { stroke: var(--mp-lit); stroke-width: 2.5; filter: drop-shadow(0 0 .7px #fff); }
+.mp :is(.mp-hot, .mp-stop) { fill: var(--mp-lit); }
+.mp .mp-bridge { stroke: var(--mp-dark); stroke-width: 3; }
+.mp .mp-fh { stroke-width: 2.5; }
+.mp .mp-cord { stroke-width: 2.5; stroke: var(--ink); }
+.mp .mp-lid { stroke: var(--ink); stroke-dasharray: 6 4; stroke-width: 1.5; fill: color-mix(in srgb, var(--mp-black) 10%, transparent); }
+.mp .mp-press { fill: var(--mp-red); opacity: .7; }
+.mp .mp-rod { stroke-width: 6; stroke: #8C97A3; }
+.mp .mp-pickup { fill: var(--mp-black); }
+.mp .mp-air { stroke: #5C6B78; stroke-width: 2; }
+/* what plays it */
+.mp .mp-bow { stroke: var(--ink); stroke-width: 4; }
+.mp .mp-stick { stroke: var(--ink); stroke-width: 2.5; }
+.mp .mp-hit { fill: #fff; stroke-width: 1.5; }
 
-/* on a track's row */
-/* the window: the picture and its side view, the settings beside them */
-.mpw { display: grid; grid-template-columns: minmax(0, 1fr) 320px; height: 100%; background: var(--surf); color: var(--ink); } .mpw-pics { display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, 26%); gap: 8px; padding: 8px; min-height: 0; box-sizing: border-box; } .mpw-pics .mp { width: 100%; height: 100%; min-height: 0; }
-.mpw-hand { overflow: auto; padding: 10px 12px; border-left: var(--b1); display: flex; flex-direction: column; gap: 6px; } .mpw-hand h3 { margin: 0; font: 700 15px var(--sans); } .mpw-hand h3:not(:first-child) { margin-top: 10px; } .mpw-facts, .mpw-note { margin: 0; font: 400 13px/1.4 var(--sans); }
-.mpw-in { display: grid; grid-template-columns: 84px minmax(0, 1fr) 30px 38px; align-items: center; gap: 8px; min-height: 26px; font: 600 12px var(--sans); } .mpw-in output { text-align: right; font: 700 11px var(--sans); } .mpw-in .p-btn { min-height: 24px; padding: 1px 5px; font-size: 10px; } .mpw-do { display: flex; gap: 6px; }
-@media (max-width: 800px) { .mpw { grid-template-columns: minmax(0, 1fr); height: auto; } .mpw-pics { grid-template-columns: minmax(0, 1fr); grid-template-rows: 46vw 160px; } .mpw-hand { border-left: 0; border-top: var(--b1); } .mpw-in { min-height: 44px; } }
+/* WHAT MOVES: one blue, and a grip. The part itself, its rail with a stop at each end, and its capsule */
+.mp .mp-tool:not(.mp-stays) :is(.mp-bow, .mp-stick) { stroke: var(--mp-move); }
+.mp .mp-tool:not(.mp-stays) .mp-hit { fill: var(--mp-move); stroke: #fff; }
+.mp .mp-has-lid .mp-lid { stroke: var(--mp-move); stroke-width: 2.5; }
+.mp .mp-has-pickup .mp-pickup { fill: var(--mp-move); stroke: #fff; }
+.mp .mp-rail-edge { stroke: #fff; stroke-width: 6; opacity: .85; }
+.mp .mp-rail { stroke: var(--mp-move); stroke-width: 2.5; }
+.mp .mp-stem { stroke: var(--mp-move); stroke-width: 1.5; }
+.mp .mp-dot { fill: var(--mp-move); stroke: #fff; stroke-width: 1.5; }
+.mp-grab { cursor: grab; touch-action: none; }
+.mp-grab:focus { outline: none; }
+.mp .mp-ring { fill: transparent; stroke: none; }
+.mp .mp-cap { fill: var(--mp-move); stroke: #fff; stroke-width: 2; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .35)); }
+.mp .mp-arrow { stroke: #fff; stroke-width: 1.75; }
+.mp .mp-grab:hover .mp-cap { fill: #0A44B3; }
+.mp .mp-grab:focus-visible .mp-cap { stroke: var(--ink); stroke-width: 3; }
+.mp.mp-moving, .mp.mp-moving .mp-grab { cursor: grabbing; }
+.mp .mp-held .mp-cap { fill: #0A3A99; filter: drop-shadow(0 4px 6px rgb(0 0 0 / .4)); }
+.mp.mp-moving .mp-grab:not(.mp-held) { opacity: .45; }
+.mp.mp-moving .mp-say { font-weight: 700; }
+/* what stays was pressed: what moves shows itself */
+.mp.mp-look :is(.mp-body, .mp-tool) { opacity: .45; }
+.mp.mp-look .mp-cap { animation: mp-look .5s ease-in-out 3 alternate; }
+@keyframes mp-look { to { stroke-width: 7; stroke: color-mix(in srgb, var(--mp-move) 45%, #fff); } }
+@media (prefers-reduced-motion: reduce) { .mp.mp-look .mp-cap { animation: none; stroke-width: 6; } }
+
+/* the microphones: L and R are capsules; from the side they are drawn as they stand */
+.mp .mp-mic { fill: var(--ink); stroke: #fff; stroke-width: 2; }
+.mp .mp-shaft { fill: var(--mp-metal); stroke: var(--ink); }
+.mp .mp-polar { fill: color-mix(in srgb, var(--ink) 9%, transparent); stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
+.mp .mp-floor { stroke: var(--line); stroke-dasharray: 2 3; }
+
+/* words */
+.mp text { font: 700 13px var(--sans); fill: var(--ink); stroke: none; }
+.mp .mp-name { fill: #fff; stroke: none; font-size: 13px; pointer-events: none; }
+.mp .mp-ltr { fill: #fff; stroke: none; font-size: 11px; text-anchor: middle; }
+.mp .mp-say { fill: var(--ink); font-weight: 500; paint-order: stroke; stroke: var(--screen-bg); stroke-width: 3px; }
+.mp .mp-rule { stroke: var(--ink); stroke-width: 1; }

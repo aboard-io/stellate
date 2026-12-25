@@ -47,7 +47,7 @@
 .bk-left { position: sticky; top: 0; align-self: start; padding: 14px var(--side) 32px; }
 .bk-right { padding: 22px var(--side) 48px; border-left: 1px solid var(--edge); background: linear-gradient(90deg, rgb(120 96 60 / 9%), transparent 34px); }
 .bk-figure { position: relative; margin-top: 22px; min-height: 230px; }
-.bk .mp { display: block; --screen-bg: var(--paper); --ink: var(--bk-ink); --b1: 0; --red: #b3341a; --amber: #d99a1c; --blue: #3f6a8c; --mp-on: #3f6a8c; --mp-line: #221e19; height: auto; background: none; }
+.bk .mp { display: block; --screen-bg: var(--paper); --ink: var(--bk-ink); --b1: 0; --red: #b3341a; --amber: #d99a1c; --blue: #3f6a8c; --mp-line: #221e19; height: auto; background: none; }
 .bk .mp text { font: 400 12px var(--sans); }
 .bk-stem { stroke: var(--gone); stroke-width: 1.5; fill: none; }
 .bk-stem.is-gone { stroke-dasharray: 3 5; }

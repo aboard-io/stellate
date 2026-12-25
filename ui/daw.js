@@ -432,7 +432,7 @@ function mix() {
       title: msg('ref-title'), 'aria-label': msg('ref-title'),
       style: { 'min-height': '44px', 'min-width': '44px' },
       onclick: () => C.exec('reference.open') },
-      h('span', { html: window.S88Icons.svg('reference', 18) }), msg('ref-door'))],
+      msg('ref-door'))],
     sections: [{ w: [3, 3, 4], body: () => h('div', { class: 'songout' }, h('div', { class: 'fd', 'data-m': 'master' }, fader({ id: 'master', label: msg('daw-song-level'), value: s.master, def: 85, color: '#1c1e21', set: set(['master'], 'SONG LEVEL'), done: paint })), h('div', { class: 'g-list' }, h('button', { type: 'button', class: 'pl-b', title: msg('daw-sets-every-level-and-tone-from'), onclick: balance }, msg('daw-balance-it-for-me')), h('div', { class: 'lamps' }, Z.songLamp()), pickOne(msg('daw-master'), 'era', window.S88App.eras(), (window.S88App.eraNow() || {}).name, 'mix.era', window.S88App.consoleNow() ? msg('daw-the-console-s') : msg('daw-as-it-is')), pickOne(msg('daw-listen-on'), 'listen', window.S88App.speakers(), window.S88App.listening, 'mix.listen', msg('daw-these-speakers')))) }] }];
 }
 const balance = async () => { const was = S(); say(msg('daw-listening')); await C.exec('mix.smart'); if (S() === was) return say(msg('daw-it-s-already-balanced')); say(msg('daw-balanced-undo-brings-your-levels-back')); };

@@ -12,10 +12,10 @@ try {
 
   // the drawer: its keys, and the way in
   await use('patches:grand-piano-model'); let was = await song(); await p.locator('[data-k=zoneadd]').click(); const end = p.locator('[data-k=zone0hi]'); await end.focus(); await p.keyboard.press('ArrowLeft'); assert.deepEqual(await ev(() => window.S88.song.zones), [{ t: 2, lo: 0, hi: 126 }]); await undo(); await undo(); assert.ok(await song() === was, 'undone');
-  await p.locator('[data-k=face]').click(); await room.waitFor(); await p.waitForFunction(() => document.querySelectorAll('.r-face svg.mp .mp-mic').length > 0);
+  await p.locator('[data-k=face]').click(); await room.waitFor(); await p.waitForFunction(() => document.querySelectorAll('.r-face svg.mp .mp-grab').length > 0);
 
   // a modelled instrument: the pair of microphones
-  await p.waitForTimeout(700); await room.getByRole('button', { name: 'Microphones' }).click(); assert.equal(await ev(() => window.S88.song.tracks[2].patch.micPair), 1); await undo(); assert.ok(await song() === was, 'undone');
+  await p.waitForTimeout(700); await room.getByRole('button', { name: 'Put up two microphones' }).click(); assert.equal(await ev(() => window.S88.song.tracks[2].patch.micPair), 1); await undo(); assert.ok(await song() === was, 'undone');
 
   // a rack: its real panel, and a knob by its module
   await use('rack:cabinet-15'); await p.waitForFunction(() => document.querySelectorAll('.r-face .rk-mod').length > 5, null, { timeout: 30000 }); was = await song(); await room.locator('[data-k=knobs]').click(); const knob = room.locator('.fc-strip [role=slider]').first(); await knob.focus(); await p.keyboard.press('ArrowUp'); await p.waitForTimeout(200); assert.ok(await song() !== was, 'the knob turned'); await undo(); assert.ok(await song() === was, 'undone');

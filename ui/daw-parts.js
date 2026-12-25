@@ -25,10 +25,18 @@ const modelled = tr => (tr.patch.ops || []).map((op, k) => ({ op, k })).filter((
 /** an instrument as it stands, and its microphones, as modules (ui/daw-grid.js). Its settings are its layer's, in ui/daw.js */
 function instrument(t) {
   const tr = S().tracks[t], s = shapeOf(tr); if (!s) return []; const p = tr.patch, on = !!p.micPair, Q = ['tracks', t, 'patch'];
-  return [{ id: 'instrument', name: s.name, cls: 'inst', sections: [{ body: w => h('div', { class: 'pics' }, svg(t), w > 420 && svg(t, true)), w: [4, 5, 9] }] },
-    { id: 'mics', name: msg('parts-microphones'), actsW: 44, acts: [lamp(on ? msg('parts-on') : msg('parts-off'), on, LIGHT.in, { 'aria-label': msg('parts-microphones'), onclick: () => MP.mics(t) })], off: !on, sections: [{ w: [3, 3, 3], body: () => h('div', { class: 'micset' }, choice(msg('parts-pickup'), [[0, msg('parts-omni')], [1, msg('parts-cardioid')], [2, msg('parts-figure-8')]], p.micPattern ?? 1, v => edit([O.set(Q.concat('micPattern'), v)], 'MICROPHONES')),
-      h('b', null, msg('parts-distance')), slider({ id: 'mic' + t, label: msg('parts-distance-of-the-microphones'), value: p.micHeight ?? 32, max: 100, color: color(t), format: v => Units.metres((12 + v * 0.9) / 100), set: set(Q.concat('micHeight'), 'MICROPHONES'), done: paint }),
-      h('p', null, s.heard ? msg('parts-this-one-is-heard-through-a') : msg('parts-drag-l-and-r-in-the'))) }] }];
+  // (off, there are no microphones: not in the picture, and with no settings: the instrument has the room)
+  const face = w => h('div', { class: 'pics' }, svg(t), on && w > 420 && svg(t, true));
+  const pickups = [msg('parts-omni'), msg('parts-cardioid'), msg('parts-figure-8')].map((name, k) => [k, name]);
+  const distance = { id: 'mic' + t, label: msg('parts-distance-of-the-microphones'), value: p.micHeight ?? 32, max: 100, color: color(t),
+    format: v => Units.metres((12 + v * 0.9) / 100), set: set(Q.concat('micHeight'), 'MICROPHONES'), done: paint };
+  const pair = () => h('div', { class: 'micset' },
+    choice(msg('parts-pickup'), pickups, p.micPattern ?? 1, v => edit([O.set(Q.concat('micPattern'), v)], 'MICROPHONES')),
+    h('b', null, msg('parts-distance')), slider(distance), s.heard ? h('p', null, msg('parts-this-one-is-heard-through-a')) : null);
+  const down = lamp(msg('parts-on'), true, LIGHT.in, { 'aria-label': msg('parts-microphones'), onclick: () => MP.mics(t) });
+  const up = h('button', { type: 'button', class: 'pl-b', 'data-k': 'micsup', onclick: () => MP.mics(t) }, msg('parts-put-up-two-microphones'));
+  return [{ id: 'instrument', name: s.name, cls: 'inst', acts: on ? [] : [up], actsW: on ? 0 : 190, sections: [{ body: face, w: [4, 5, 9] }] },
+    ...(on ? [{ id: 'mics', name: msg('parts-microphones'), actsW: 44, acts: [down], sections: [{ w: [3, 3, 3], body: pair }] }] : [])];
 }
 
 // ======================================================================= a channel of the mix

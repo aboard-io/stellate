@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 const H = createRequire(import.meta.url)('./headless.js').boot(); await H.ready; const M = H.M;
-await import('../ui/kit/model-shapes.js'); await import('../ui/kit/model-pictures.js');
+await import('../ui/music-labels.js'); await import('../ui/kit/model-shapes.js'); await import('../ui/kit/model-pictures.js');
 const X = globalThis.S88ModelShapes, P = globalThis.S88ModelPictures;
 
 test('every model of the kinds the microphones know is drawn, at any setting and key, inside its own area', () => {
@@ -18,6 +18,21 @@ test('every model of the kinds the microphones know is drawn, at any setting and
       const c = X.look(op, Math.min(s.k[1], Math.max(s.k[0], key))), t = s.touch(c), [x, y] = t.at(v); assert(x > -.05 && y > -.05 && x < s.w + .05 && y < s.d + .05, name + ' is played at ' + x + ', ' + y);
     } });
   assert.equal(X.of({type: 'TABLE'}), null); assert.equal(X.of({type: 'BUILT', wave: 0, inst: {parts: []}}), null);
+});
+test('what moves has a grip and what stays has none', () => {
+  for (const type of X.TYPES) M.KINDS[type].models.forEach((name, wave) => {
+    const op = {type, wave, posY: 64}, s = X.of(op), list = X.moves(s, X.look(op, X.middle(s))), ids = art => [...art.matchAll(/data-g="(\w+)"/g)].map(m => m[1]);
+    assert.deepEqual(ids(P.draw(op, {}, 600, 300)), list.map(m => m.id), name + ': no microphones until they are up');
+    assert.deepEqual(ids(P.draw(op, {micPair: 1}, 600, 300)), [...list.map(m => m.id), 'L', 'R'], name);
+    assert.deepEqual(ids(P.draw(op, {micPair: 1}, 600, 300, {still: true})), [], name + ' in a picture that is only looked at');
+    for (const m of list) {
+      const a = m.at(0), b = m.at(1);
+      assert(m.name && m.say(0) && Math.hypot(a[0] - b[0], a[1] - b[1]) > 0, name + ' ' + m.id + ' goes somewhere');
+      assert(M.kindFields(op).some(f => f[0] === m.field), name + ' has the setting ' + m.field + ' that ' + m.id + ' moves');
+    }
+  });
+  const names = (type, wave) => X.moves(X.of({type, wave}), X.look({type, wave}, 60)).map(m => m.name);
+  assert.deepEqual(names('GUITAR', 2), ['Pick', 'Hand', 'Pickup']); assert.deepEqual(names('PIANO', 0), ['Hammer', 'Lid']); assert.deepEqual(names('WIND', 10), []);
 });
 test('the numbers are the engine\'s: strings, plucks and the table of its microphones', () => {
   const src = f => readFileSync(new URL('../src/stellate88/' + f, import.meta.url), 'utf8'); execFileSync(process.execPath, [new URL('../tools/model_shapes.mjs', import.meta.url).pathname]);

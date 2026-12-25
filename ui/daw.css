@@ -116,7 +116,7 @@ body.pl { background: var(--pl-ground) }
 .eqpic { display: block; flex: none; border-radius: 9px; background: #f7f8f8; box-shadow: var(--pl-sunk); overflow: hidden } .eqpic text { font: 600 10px "Avenir Next", system-ui, sans-serif; fill: var(--pl-soft) }
 /* a modelled instrument, drawn */
 .inst h3 small { font-weight: 500; font-size: 13px; color: var(--pl-soft); max-width: 480px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .pics { flex: 1; min-height: 0; display: flex; gap: 10px }
-.pl .mp { --screen-bg: #f4f6f6; --b1: 0; --ink: #1c1e21; --sans: "Avenir Next", system-ui, sans-serif; --red: #d23b1e; --amber: #eaa21c; --blue: #3566bf; --mp-on: var(--c); height: 100%; border: 0; border-radius: 10px } 
+.pl .mp { --screen-bg: #f4f6f6; --b1: 0; --ink: #1c1e21; --sans: "Avenir Next", system-ui, sans-serif; --red: #d23b1e; --amber: #eaa21c; --blue: #3566bf; height: 100%; border: 0; border-radius: 10px } 
 .micset { display: grid; gap: 12px; align-content: center; height: 100%; font-size: 13px } .micset b { font-weight: 600 } .micset p { margin: 0; color: var(--pl-soft) } .micset .pl-seg { justify-self: start } .pl .micset .pl-seg button { padding: 0 10px }
 .strip.on { background: var(--tint) }
 .moves { display: grid; grid-template-columns: repeat(6, minmax(110px, 1fr)); gap: 10px; flex: 1; grid-auto-rows: 1fr }

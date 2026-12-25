@@ -41,7 +41,7 @@ const rowsOf = (/** @type {any} */ v) => { if (v.rows) return v.rows; const l = 
 
 /** a room of lines: one for the words, one for the signs
  * @param {string} NAME @param {string} KEY @param {any} own what is its own: { start(v, x), ops, plan(v), checks, score(c, api) } */
-A.lineRoom = (NAME, KEY, own) => {
+A.makeLineRoom = (NAME, KEY, own) => {
   const mine = () => { const r = A.room(); return !!r && r.surface === NAME && !!U.room.id; }, step = () => /** @type {any} */ (A.roomStep());
   const st = { v: /** @type {any} */ (null), laid: /** @type {any} */ (null), was: -1, kept: false, lag: 0, run: { n: 0, last: -1 }, taps: /** @type {any[]} */ ([]), raw: /** @type {number[]} */ ([]), flash: 0, count: 0, first: '', seen: /** @type {Set<string>} */ (new Set()) };
   /** the lines a song has been made from, by its notes: undo and redo find theirs */
@@ -195,7 +195,7 @@ function planOf(v) {
   return { parts, tuning: v.pure ? { name: 'HARMONICS', scale: [100, 204, 300, 386, 500, 551, 702, 841, 906, 969, 1100, 1200], root: v.voices[v.voices.length - 1].cells[0].notes[0].n + key, keyed: 0 } : null };
 }
 const wayOf = (/** @type {number} */ a, /** @type {number} */ b) => Math.sign(b - a), TONE = /** @type {Record<string, number>} */ ({ L: 0, M: 1, H: 2 });
-const R = A.lineRoom('words', 'sung', {
+const R = A.makeLineRoom('words', 'sung', {
   ops: wordOps, plan: planOf, places: placesOf,
   start(/** @type {any} */ v, /** @type {any} */ r) { const x = r.room || {}; if (v.voices[0].cells.some((/** @type {any} */ c) => c.weight)) { const c = v.voices[0].cells[0]; v.each = lenOf(c) / c.weight; v.most = Math.max(...v.voices[0].cells.map((/** @type {any} */ q) => q.weight)); } if (v.voices.some((/** @type {any} */ q) => q.cells.some((/** @type {any} */ c) => c.reg))) v.o.leap = 2; if (/tuva/.test(v.id)) v.pure = 1; if (v.voices[1] && /THE REST/.test(v.voices[1].name)) { v.group = 1; Object.assign(v.o, { after: 0, apart: 0 }); } Object.assign(v, x); },
   /** in how many places two lines differ */

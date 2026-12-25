@@ -39,7 +39,8 @@ window.S88Rooms.made.face = async (el, g) => {
   }
   function model() {
     const T = t(), [pic, mics] = g.Z.instrument(T), c = g.color(T), PP = ['tracks', T, 'patch'], E = (name, o) => g.G.every(PP, g.G.PF, c, name, o), side = pic.sections[0].body;
-    top.className = 'fc-top'; g.D.lay(top, [{ id: 'fpic', name: pic.name, sections: [{ w: [4, 11, 99], body: w => { const e = side(w), l = [...e.children].filter(Boolean); return h('div', { class: 'fc-pics' + (l.length < 2 ? ' one' : '') }, l); } }] }, mics]);
+    top.className = 'fc-top'; const drawn = w => { const l = [...side(w).children]; return h('div', { class: 'fc-pics' + (l.length < 2 ? ' one' : '') }, l); };
+    g.D.lay(top, [{ ...pic, id: 'fpic', sections: [{ w: [4, 11, 99], body: drawn }] }, mics].filter(Boolean));
     low.hidden = false; g.D.lay(low, modules([...g.D.parts(g.G.layer(PP.concat('ops', 0), c, 0), []), ...g.D.parts([...E(msg('face-filter'), { only: g.G.FILT, skip: ['menv'] }), ...E(msg('face-colour'), { only: g.G.COL, lists: { rate: M.DAC_RATES } })], [])].filter(s => s.name !== 'Kind'), 'fm'));
   }
   async function panel(kind) {

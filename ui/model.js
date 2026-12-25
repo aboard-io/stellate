@@ -821,7 +821,7 @@ M.INS_COST.BBD = 88;
   const defaults = [0, 50, 30, 0, 0, 60, 50, 50, 50, 100];
   M.INSERT_TYPES.push({
     name: 'SURGICAL EQ', kind: 'filter', mix: 100, keyed: true,
-    get help() { return window.S88L10n?.t('surgical-about') || 'Shape eight bands independently.'; },
+    get help() { return /** @type {any} */ (window).S88L10n?.t('surgical-about') || 'Shape eight bands independently.'; },
     params: Array.from({ length: 80 }, (_, k) => {
       const b = Math.floor(k / 10), j = k % 10;
       return { id: names[j].toLowerCase() + (b + 1), label: names[j].toUpperCase() + ' ' + (b + 1),
