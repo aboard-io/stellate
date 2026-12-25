@@ -53,6 +53,7 @@ public:
     void set(const float p[4]);
     void process(const float* inL, const float* inR, float* outL, float* outR, int n);
     void reset();
+    double holds() const { return double(std::max(tap[0][TAPS - 1], tap[1][TAPS - 1])); } // samples until the last of a sound comes out
     static constexpr int TAPS = 48; // a side
 
 private:
@@ -72,6 +73,7 @@ public:
     void process(const float* inL, const float* inR, float* outL, float* outR, int n);
     void reset();
     void restart(); // the tape's wow, flutter and wander where a new one's start (at PLAY); the echoes ring on
+    double holds() const { return std::max(now, target); } // samples a sound is in the line before it is heard (a time still gliding: the longer)
 
 private:
     float tape(float x, int c); // the feedback's tape: band, head bump, saturation

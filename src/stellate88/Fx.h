@@ -72,6 +72,7 @@ private:
     double lfoInc(double freeHz, int k); // per sample; synced: locked to the clock (and phase set from it)
     void ensemble(const float* inL, const float* inR, float* outL, float* outR, int n);
     void run(const float* inL, const float* inR, float* outL, float* outR, int n); // the program, awake
+    double holds() const; // samples a sound can be inside with nothing heard (the echoes, REVERSE)
     bool asleep = false;
     double quietN = 0;
     int sleptType = -1;

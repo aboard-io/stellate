@@ -601,6 +601,52 @@ int main() {
         check(same == n, "asleep, the same as awake to -120 dB until it slept: " + std::to_string(same) + " of " + std::to_string(n));
         check(loud == n, "woken, the next burst as loud (1.5 dB: its oscillators start again from where a reset puts them): " + std::to_string(loud) + " of " + std::to_string(n));
     }
+    { // a slot does not sleep on what its lines still hold: a click, then nothing at all, and every echo still comes (as
+      // awake, sample for sample), however slow: a send free and in time, an insert, and a quiet click into a long REVERSE
+        const auto differs = [&](const char* what, double secs, const std::function<void(Stereo&)>& play, double from) {
+            const size_t N = size_t(secs * SR);
+            Stereo o[2];
+            for (int on = 0; on < 2; ++on) {
+                FxSlotProc::sleepOn = on == 1;
+                o[on] = { std::vector<float>(N), std::vector<float>(N) };
+                play(o[on]);
+            }
+            FxSlotProc::sleepOn = true;
+            double most = 0, d = 0; // (the late sound: after `from`, past the half second a slot used to wait)
+            for (size_t i = size_t(from * SR); i < N; ++i) {
+                most = std::max(most, double(std::max(std::fabs(o[0].L[i]), std::fabs(o[0].R[i]))));
+                d = std::max(d, double(std::max(std::fabs(o[0].L[i] - o[1].L[i]), std::fabs(o[0].R[i] - o[1].R[i]))));
+            }
+            check(most > 2e-7 && d <= 1e-7, std::string(what) + " after a click and silence: its late sound " + f2(20 * std::log10(most + 1e-30)) + " dB, lost " + f2(20 * std::log10(d + 1e-30)) + " dB");
+        };
+        const auto send = [&](FxSlot sl, float click, double bpm) {
+            return [=](Stereo& o) {
+                FxSlotProc fx;
+                fx.prepare(SR);
+                const size_t N = o.L.size();
+                std::vector<float> l(N), r(N);
+                l[0] = r[0] = click;
+                for (size_t i = 0; i < N; i += BLOCK) {
+                    const int m = int(std::min<size_t>(BLOCK, N - i));
+                    fx.set(sl, bpm);
+                    fx.setClock(double(i) / SR * bpm / 15, bpm / 15 / SR);
+                    fx.process(&l[i], &r[i], &o.L[i], &o.R[i], m);
+                }
+            };
+        };
+        for (int t : { FX_ECHO, FX_PINGPONG, FX_TAPE }) {
+            FxSlot sl; sl.type = t; sl.p[0] = 100; sl.p[1] = 60; sl.p[2] = 60; sl.p[3] = 50;
+            differs((std::string(FX_NAMES[t]) + " at its longest free time").c_str(), 6, send(sl, 0.5f, 120), 0.6);
+            sl.sync = 1; sl.div = numEchoSync - 1;
+            differs((std::string(FX_NAMES[t]) + " in time, at its longest").c_str(), 14, send(sl, 0.5f, 100), 0.6);
+        }
+        { FxSlot sl; sl.type = FX_REVERSE; sl.p[0] = 100; sl.p[1] = 50; sl.p[2] = 0; sl.p[3] = 100; differs("REVERSE at its longest, a quiet click", 3, send(sl, 1e-5f, 120), 0.6); }
+        differs("ECHO as an insert, at its longest", 14, [&](Stereo& o) {
+            o.L[0] = o.R[0] = 0.5f;
+            Run r(100);
+            o = r.go(slot(INS_ECHO, { float(numEchoSync - 1), 60, 60, 0 }), o);
+        }, 0.6);
+    }
     std::printf("%s\n", failures ? "FX PACK TEST FAILED" : "FX PACK TEST PASSED");
     return failures ? 1 : 0;
 }
