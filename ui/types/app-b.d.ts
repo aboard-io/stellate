@@ -635,6 +635,8 @@ interface S88AppApi {
   roomChipEdit(): CubePathEdit;
   /** the rhythm lessons' surface (os/app/rhythm-room.js): the cycle as it stands, where the music is in it, your taps */
   rhythmRoom: { now(): { id: string, t: number, thing: WorldThing | null, hits: Note[], rows: string[], heard: string[], turn: number, kept: boolean }; at(): number | null; taps(): { ms: number, ok: boolean, pad: number, id: number }[]; flash(): number[]; lag(): number; targets(on: any): { at: number[], len: number }; late(row: string): number; hands(): { on: any, pad?: number }[]; made(): { id: string, notes: Note[], swing: number } };
+  /** the surface of the lessons on rules and chance (os/app/chance-room.js): the machine (os/music/chance.js), its state and what is so of it, where the music is */
+  chanceRoom: { now(): { kind: string, v: any, facts: Record<string, any>, knobs: Record<string, any>, waiting: string[], kept: boolean, len: number, seeds: number[] }; at(): number | null; made(): { id?: string, thing: any } };
   roomBlocks(): { blocks: string[], order: string[], at: number, missing: string }; roomEar(): { right: number, wrong: number, c: number, picked: number, was: number, ok: boolean, busy: boolean, mine: boolean, need: number, choices: { label: string, alts?: number[][], together?: boolean, pad?: number }[] } | null; roomTiles(): RoomTile[]; room(): any; roomStep(): any;
   roomRack(): MicroGraph | null; roomKnob(module: string, knob: string): RoomKnob | null; roomPattern(): Pattern | null;
   /** the first section where the four main parts all play, round and round */

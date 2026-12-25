@@ -965,6 +965,153 @@ lesson-views-the-key-s-chords = The key's chords
 lesson-views-your-chords = Your chords
 lesson-views-your-song = Your song
 
+## Rules and chance (ui/lesson-views-chance.js)
+
+lesson-chance-arrows-label = What the machine has heard, as arrows from note to note
+lesson-chance-ask = You heard the row
+lesson-chance-back-to = Back to { $n }
+lesson-chance-band-label = The four players
+lesson-chance-bar-choice = Bar { $bar }, choice { $n }
+lesson-chance-beat = Rhythm: how long each note is
+lesson-chance-beats = Notes in the rhythm
+lesson-chance-bell = Follow
+lesson-chance-bell-0 = Bell 1
+lesson-chance-bell-1 = Bell 2
+lesson-chance-bell-2 = Bell 3
+lesson-chance-bell-3 = Bell 4
+lesson-chance-bell-none = None
+lesson-chance-bells-label = The rows rung: { $rows }
+lesson-chance-by-shift = { $n } ahead
+lesson-chance-by-up = { $n } up
+lesson-chance-card-change = Change
+lesson-chance-card-follow = Follow
+lesson-chance-card-in = In or out
+lesson-chance-card-keep = Remember
+lesson-chance-card-recall = Bring back
+lesson-chance-card-solo = Solo
+lesson-chance-card-start = Start
+lesson-chance-card-stop = Stop
+lesson-chance-card-swap = Swap
+lesson-chance-clock-label = Twelve notes in a circle. The row: { $row }
+lesson-chance-count = { $n }
+lesson-chance-do-add = Add to the piece
+lesson-chance-do-back = Take back
+lesson-chance-do-both = Both pairs
+lesson-chance-do-clear = Clear
+lesson-chance-do-drop = Take the last away
+lesson-chance-do-first = First pair
+lesson-chance-do-forget = Forget
+lesson-chance-do-last = Last pair
+lesson-chance-do-middle = Middle pair
+lesson-chance-do-rule = Go on by the rule
+lesson-chance-each-rhythm = the rhythm starts
+lesson-chance-each-tune = the tune, round after round
+lesson-chance-entry = The second player starts
+lesson-chance-entry-0 = Not at all
+lesson-chance-entry-1 = 1 later
+lesson-chance-entry-2 = 2 later
+lesson-chance-entry-3 = 3 later
+lesson-chance-entry-4 = 4 later
+lesson-chance-first-player = First player
+lesson-chance-goes = to { $note }, { $n } times
+lesson-chance-guess = Your guess
+lesson-chance-held = Held
+lesson-chance-hint-arrows = Press the notes, or the keys 1 to 6.
+lesson-chance-hint-clock = Press a note to put it next in the row.
+lesson-chance-hint-ring = Press a place on the ring to put a hit there or take it out.
+lesson-chance-hint-roll = Press or draw on the picture to move the notes.
+lesson-chance-hint-table = Press a box to choose that bar.
+lesson-chance-hits = Hits
+lesson-chance-hold = Hold
+lesson-chance-hold-bar = Hold bar { $bar }
+lesson-chance-in = In
+lesson-chance-in-name = Bring in { $name }
+lesson-chance-less = Less
+lesson-chance-long = Note { $n }, length { $long }
+lesson-chance-memory = It looks back
+lesson-chance-memory-1 = One note
+lesson-chance-memory-2 = Two notes
+lesson-chance-more = More
+lesson-chance-new-number = New number
+lesson-chance-note-at = { $note }, number { $n } in the row
+lesson-chance-notes = Notes in the tune
+lesson-chance-nothing = nothing
+lesson-chance-on-top = the higher one
+lesson-chance-out = Out
+lesson-chance-out-name = Take out { $name }
+lesson-chance-over = Upside down
+lesson-chance-place = Place { $n }
+lesson-chance-player-follows = follows
+lesson-chance-player-forward = loud
+lesson-chance-player-leads = leads
+lesson-chance-player-plays = plays
+lesson-chance-player-silent = waits
+lesson-chance-player-softly = soft
+lesson-chance-pull = Pull to the green line
+lesson-chance-pull-0 = None
+lesson-chance-pull-1 = Light
+lesson-chance-pull-2 = Middle
+lesson-chance-pull-3 = Strong
+lesson-chance-ring = { $hits } hits in { $steps } steps
+lesson-chance-roll-label = The notes against time
+lesson-chance-say-again = A row came twice. Take it back.
+lesson-chance-say-all-together = All notes together
+lesson-chance-say-ends-home = It ends on the green line.
+lesson-chance-say-gaps = Gaps: { $gaps }
+lesson-chance-say-home = { $n } rows, and home
+lesson-chance-say-listen = The row, then one of its other ways
+lesson-chance-say-meet = They meet after { $n } notes.
+lesson-chance-say-next-bar = { $card }, at the next bar
+lesson-chance-say-no-rubs = Nothing rubs.
+lesson-chance-say-parts = The piece: { $list }
+lesson-chance-say-piece = Your game, from the first card to the last
+lesson-chance-say-right = Yes: { $way }. Here is the next.
+lesson-chance-say-rows = { $n } rows, none twice
+lesson-chance-say-rubs = 
+    { $n ->
+    [one] { $n } place rubs.
+   *[other] { $n } places rub.
+}
+lesson-chance-say-together = 
+    { $n ->
+    [0] Never the same note together
+    [one] The same note together once
+   *[other] The same note together { $n } times
+}
+lesson-chance-say-wrong = It was: { $way }. Here is the next.
+lesson-chance-second-player = Second player
+lesson-chance-seed = Number
+lesson-chance-shift = The second player
+lesson-chance-slow = Half as fast
+lesson-chance-spent = { $name }, would repeat a row
+lesson-chance-steps = Steps
+lesson-chance-stride = Longest step
+lesson-chance-table-label = Six choices for each of eight bars
+lesson-chance-tops = Bring out the top
+lesson-chance-tune = The tune
+lesson-chance-turn = Turned by
+lesson-chance-two = A second player
+lesson-chance-two-walk = A second walker
+lesson-chance-up = Higher by
+lesson-chance-up-0 = Nothing
+lesson-chance-up-2 = A third
+lesson-chance-up-4 = A fifth
+lesson-chance-up-7 = An octave
+lesson-chance-walk-label = The walk, note after note
+lesson-chance-way = How it goes
+lesson-chance-way-0 = As it is
+lesson-chance-way-1 = Backwards
+lesson-chance-way-2 = Upside down
+lesson-chance-way-3 = Both
+lesson-chance-way-walk = Each note comes from
+lesson-chance-way-walk-0 = A throw
+lesson-chance-way-walk-1 = A step
+lesson-chance-wild = It strays
+lesson-chance-wild-0 = Never
+lesson-chance-wild-1 = Seldom
+lesson-chance-wild-2 = Sometimes
+lesson-chance-wild-3 = Often
+
 ## Lesson decks
 
 # Moves the record a little ahead in time.
