@@ -25,7 +25,7 @@ let genre = {
   practice: "flexible",
   dials: {
     slides: 16, melisma: none, swells: 20, slows: 15, rubato: 25, pauses: 12, accents: 45,
-    contrast: 40, touch: 36, runs: 12,
+    contrast: 40, touch: 36,
   },
   drums: {kick: [0, 4, 8, 12], plays: false},
   bass: {sound: "Double bass, model", player: "DOUBLE BASS", level: 4, reverb: 6},

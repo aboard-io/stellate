@@ -37,8 +37,8 @@ let genre = {
     pickups: 60, leaps: 18, repeats: 42, range: [-4, 5], triplets: none, phrases: {abcd: 2, abab: 1},
   },
   texture: {sound: "French horn, model", plays: "oompah", player: "CHARCHETA", level: -4},
-  rhythm: {sound: "Tuba, model", plays: "sparse", player: "TUBA", octave: -1, level: -4},
-  counter: {sound: "Twelve-string, model", plays: "running", player: "REQUINTO", octave: 1, level: 14},
+  rhythm: {sound: "Tuba, model", plays: "sparse", player: "TUBA", octave: -1, level: 8},
+  counter: {sound: "Twelve-string, model", plays: "running", player: "REQUINTO", octave: 1, level: 18},
   voice: {sound: "Trombone, model", plays: "varied", player: "TROMBONE", octave: 0, level: 3},
 }
 

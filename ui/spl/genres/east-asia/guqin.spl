@@ -20,15 +20,15 @@ let genre = {
   },
   dials: {slides: 45, graces: 8, varies: 20, rubato: 45, pauses: 25, touch: 68, room: 15, contrast: 20},
   drums: {plays: false},
-  bass: {sound: "Koto, model", player: "OPEN STRINGS", octave: -1, level: 8, reverb: 18},
+  bass: {sound: "Koto, model", player: "OPEN STRINGS", octave: -1, level: -6, reverb: 18},
   lead: {
-    sound: "Koto, model", player: "STOPPED", phrases: "pairs", octave: -1, level: 6, dark: 1,
+    sound: "Koto, model", player: "STOPPED", phrases: "pairs", octave: -1, level: 14, dark: 0,
     pan: 0, reverb: 18, moves: {shape: "vibrato", depth: 2},
   },
   bassline: {style: "gong", rhythms: [[0], [0, 12], [8]]},
   melody: {style: "long string", notes: [2, 5], rests: 38, leaps: 40},
-  voice: {sound: "Koto, model", plays: "varied", player: "HARMONICS", octave: 1, level: 4},
-  style: {sound: "world", mix: "EAST ASIAN", glue: 1},
+  voice: {sound: "Koto, model", plays: "varied", player: "HARMONICS", octave: 1, level: 20},
+  style: {sound: "world", mix: "EAST ASIAN", glue: 2},
 }
 
 let reading = {

@@ -38,7 +38,7 @@ let genre = {
     level: 3, reverb: 12,
   },
   bass: {
-    sound: "Finger bass, model", player: "ELECTRIC BASS", level: 0, reverb: 3,
+    sound: "Finger bass, model", player: "BASS GUITAR", level: 0, reverb: 3,
   },
   chords: {sound: "Accordion, model", player: "ACCORDION", level: 2, pan: -10, reverb: 14},
   lead: {level: 3, phrases: "vary"},

@@ -10,8 +10,8 @@ let genre = {
       [{chord: 1, as: "maj7"}, {chord: 2, as: "9"}, {chord: 2, as: "m7"}, {chord: 1, as: "maj7"}],
       [{chord: 1, as: "maj7"}, {chord: 6, as: "7"}, {chord: 2, as: "m7"}, {chord: 5, as: "9"}],
     ],
-    chorus: [[{chord: 4, as: "maj7"}, {chord: 4, as: "m6"}, {chord: 3, as: "m7"}, {chord: 6, as: "7"}, {chord: 2, as: "m7"}, {chord: 2, as: "9"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}]],
-    bridge: [[{chord: 3, as: "m7"}, {chord: 6, as: "7"}, {chord: 2, as: "9"}, {chord: 5, as: "9"}]],
+    chorus: [{chord: 4, as: "maj7"}, {chord: 4, as: "m6"}, {chord: 3, as: "m7"}, {chord: 6, as: "7"}, {chord: 2, as: "m7"}, {chord: 2, as: "9"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}],
+    bridge: [{chord: 3, as: "m7"}, {chord: 6, as: "7"}, {chord: 2, as: "9"}, {chord: 5, as: "9"}],
     settle: true, split: false,
   },
   form: {
@@ -29,11 +29,11 @@ let genre = {
     ],
   },
   dials: {
-    slides: none, varies: 15, stops: none, busy: none, cross: none, accents: none, lilt: none,
+    slides: 8, varies: 15, stops: none, busy: none, cross: none, accents: none, lilt: none,
     pocket: 60, touch: 47, room: 15,
   },
   drums: {
-    kick: [{at: 0}, {at: 3, chance: 50}, 4, {at: 7, chance: 50}, 8, {at: 11, chance: 50}, 12, {at: 15, chance: 50}],
+    kick: [0, {at: 3, chance: 50}, 4, {at: 7, chance: 50}, 8, {at: 11, chance: 50}, 12, {at: 15, chance: 50}],
     tom: [],
     open_hat: [],
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],

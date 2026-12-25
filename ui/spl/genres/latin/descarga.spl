@@ -38,7 +38,7 @@ let genre = {
     ],
     level: 9, reverb: 16,
   },
-  bass: {player: "CACHAO'S BASS", level: 1, reverb: 6},
+  bass: {player: "UPRIGHT BASS", level: 1, reverb: 6},
   chords: {sound: "Upright piano, model", player: "PIANO", level: 12, pan: -10, reverb: 18},
   lead: {sound: "Trumpet, model", player: "TRUMPET", level: 0, pan: 12, reverb: 22},
   bassline: {rhythms: [[0, 3, 6, 10, 12, 14], [0, 3, 6, 8, 11, 14]], figures: [[0, 4, 7, 7, 4, 2], [0, 2, 4, 7, 4, 2]], held: 70},

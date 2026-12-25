@@ -22,7 +22,7 @@ let genre = {
     rim: [{at: 0, hard: true}],
     clap: [4, 8, 12],
     then: [{clap: [4, 8, 12]}, {clap: [4, 8, 12]}, {clap: [4, 8, 10, 12]}],
-    cycle: true, kit: "Hand drum kit, model", level: -12, reverb: 18,
+    cycle: true, kit: "Hand drum kit, model", level: 6, reverb: 18,
   },
   lead: {
     sound: "Soprano, sung", player: "SINGER", phrases: "long", sings: "ENKA", level: 3, pan: 0,
@@ -32,7 +32,7 @@ let genre = {
     style: "opera china", notes: [4, 9], rests: 14, shape: {arch: 2, wave: 2, falls: 1},
     leaps: 18, held: 92,
   },
-  texture: {sound: "Banjo, model", plays: "skeleton", player: "SANXIAN", level: -6},
+  texture: {sound: "Banjo, model", plays: "skeleton", player: "SANXIAN", level: 3},
   counter: {sound: "Flute, model", plays: "unison", player: "DIZI", level: 4},
   voice: {sound: "Harmonium, model", plays: "skeleton", player: "SHENG", octave: 0, level: -12},
   style: {sound: "world", mix: "EAST ASIAN", glue: 1},

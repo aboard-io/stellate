@@ -1,18 +1,18 @@
 # HUI OPERA: the mother of the capital's opera, slower and darker. Flute and fiddle take turns with the singer, one
 # tune for the flute's kind of song and one for the fiddle's.
 let genre = {
-  name: "HUI OPERA", from: "KUNQU", year: 1790, place: "Anqing", tempo: [62, 76],
+  name: "HUI OPERA", from: "KUNQU", year: 1790, place: "Anqing", tempo: [56, 68], meter: "2/4",
   key: ["C", "D", "A#"], scale: "major", tune_scale: "ritsu",
   form: {
     even: true,
     sections: [
-      {role: "break", name: "Drum and gong", bars: 2, with: ["drums", "percussion"]},
-      {role: "verse", name: "Flute tune", bars: 12, with: ["drums", "counter", "lead", "texture"]},
-      {role: "bridge", name: "Fiddle", bars: 4, with: ["drums", "chords", "texture"]},
-      {role: "chorus", name: "Erhuang", bars: 16, with: ["drums", "chords", "lead", "texture"], tempo: [104, 112]},
-      {role: "bridge", name: "Reed pipe", bars: 4, with: ["drums", "voice", "percussion", "texture"], tempo: 126},
-      {role: "verse", name: "Everyone", bars: 12, with: ["drums", "chords", "counter", "lead", "texture"], tempo: [128, 138]},
-      {role: "tag", name: "Close", bars: 2, with: ["chords", "lead", "percussion"], tempo: [90, 70]},
+      {role: "break", name: "Drum and gong", bars: 4, with: ["drums", "percussion"]},
+      {role: "verse", name: "Flute tune", bars: 24, with: ["drums", "counter", "lead", "texture"]},
+      {role: "bridge", name: "Fiddle", bars: 8, with: ["drums", "chords", "texture"]},
+      {role: "chorus", name: "Erhuang", bars: 32, with: ["drums", "chords", "lead", "texture"], tempo: [104, 112]},
+      {role: "bridge", name: "Reed pipe", bars: 8, with: ["drums", "voice", "percussion", "texture"], tempo: 126},
+      {role: "verse", name: "Everyone", bars: 24, with: ["drums", "voice", "counter", "lead", "texture"], tempo: [128, 138]},
+      {role: "tag", name: "Close", bars: 4, with: ["chords", "lead", "percussion"], tempo: [90, 70]},
     ],
   },
   dials: {
@@ -20,10 +20,12 @@ let genre = {
     accents: 25, varies: 20,
   },
   drums: {
-    rim: [{at: 0, hard: true}, 8],
-    clap: [4, 12, {at: 14, chance: 40}],
-    then: [{clap: [4, 12]}, {clap: [4, 6, 12]}, {clap: [4, 10, 12, 14, 15]}],
-    level: -4, reverb: 14,
+    clap: [{at: 0, hard: true}],
+    kick: [4, 6],
+    hat: [{at: 2, chance: 60}, 3],
+    then: [{kick: [4]}, {kick: [3, 4, 6]}, {kick: [2, 4, 6, 7]}],
+    kit: "World kit, model",
+    level: 12, reverb: 14,
   },
   chords: {
     sound: "Erhu, synth", player: "HUIHU", plays: "line", level: 4, pan: -8, reverb: 18,
@@ -31,15 +33,15 @@ let genre = {
   lead: {sound: "Lead singer, sung", player: "LAOSHENG", level: 4, reverb: 20},
   comping: {style: "heterophony"},
   melody: {
-    by: {song: 2, answer: 2}, notes: [4, 8], repeats: 22, rests: 24, range: [-3, 9],
-    rhythms: [[0, 4, 6, 8, 12], [2, 4, 8, 10, 12], [0, 2, 4, 6, 8, 12, 14]], shape: {falls: 3, arch: 1},
+    by: {song: 2, answer: 2}, notes: [2, 5], repeats: 22, rests: 24, range: [-3, 9],
+    rhythms: [[0, 4, 6], [2, 4], [0, 2, 4, 6], [0, 2, 3, 4]], shape: {falls: 3, arch: 1},
   },
   percussion: {
-    sound: "World kit, sampled", steps: {bell: [{at: 0, hard: true}, 10, 12, {at: 16, hard: true}]}, bars: 2,
+    sound: "World kit, sampled", steps: {bell: [{at: 0, hard: true}, 6, {at: 8, hard: true}]}, bars: 2,
     player: "GONGS", level: -6,
   },
   texture: {sound: "Mandolin, model", plays: "skeleton", player: "YUEQIN", octave: 0, level: 0},
-  counter: {sound: "Flute, model", plays: "varied", player: "DIZI", octave: 0, level: 3},
+  counter: {sound: "Flute, model", plays: "running", player: "DIZI", octave: 0, level: 3},
   voice: {sound: "Reed pipe, built", plays: "varied", player: "SUONA", level: 0},
 }
 
@@ -51,11 +53,11 @@ let reading = {
     "The singer's line answered by the strings",
   ],
   tempo: [54, 84],
-  meter: ["4/4"],
+  meter: ["2/4"],
   scale: ["ritsu"],
-  steps: {rim: [0, 8]},
+  steps: {clap: [0]},
   chords: "none",
-  has: ["flute", "erhu", "mandolin", "reed pipe", "singer", "claves", "bongo"],
+  has: ["flute", "erhu", "mandolin", "reed pipe", "singer", "woodblock", "frame drum"],
   lacks: ["piano", "bass guitar", "banjo"],
   rhythm: "One ban and one yan, unhurried, quickening toward the end of the scene.",
   melody: "Couplets: the first line stays open, the second comes home. Broader and lower than in Beijing.",

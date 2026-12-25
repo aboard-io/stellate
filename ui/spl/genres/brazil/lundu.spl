@@ -5,7 +5,7 @@ let genre = {
   feel: {swing: 56, loose: true},
   key: ["G", "D", "C"],
   harmony: {
-    verse: [[1, 5, 1, 5], [1, 1, 5, 5, 5, 5, 1, 1]], chorus: [[5, 1, 5, 1]], bridge: [5, 5, 1, 1],
+    verse: [[1, 5, 1, 5], [1, 1, 5, 5, 5, 5, 1, 1]], chorus: [5, 1, 5, 1], bridge: [5, 5, 1, 1],
     held: true,
   },
   form: {

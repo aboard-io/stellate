@@ -22,7 +22,7 @@ let genre = {
     rim: [{at: 0, hard: true}, 8],
     clap: [4, 12],
     then: [{clap: [4, 12, 14]}],
-    cycle: true, kit: "Hand drum kit, model", level: -10, reverb: 10,
+    cycle: true, kit: "Hand drum kit, model", level: 6, reverb: 10,
   },
   chords: {
     sound: "Dulcimer, model", player: "YANGQIN", plays: "line", level: 8, pan: 14, reverb: 14,

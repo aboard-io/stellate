@@ -33,7 +33,7 @@ let genre = {
   },
   beat: {style: "latin"},
   bass: {
-    sound: "Finger bass, model", player: "ELECTRIC BASS", level: 1,
+    sound: "Finger bass, model", player: "BASS GUITAR", level: 1,
     effect: {type: "warm", amount: 30, mix: 50},
   },
   chords: {

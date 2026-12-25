@@ -11,7 +11,7 @@ let genre = {
       [{chord: 4, as: "maj7"}, {chord: 3, as: "7"}, {chord: 6, as: "m7"}, {chord: 1, as: "9"}],
       [{chord: 4, as: "maj7"}, {chord: 5, as: "9"}, {chord: 3, as: "m7"}, {chord: 6, as: "m7"}, {chord: 2, as: "m7"}, {chord: 5, as: "9"}, {chord: 1, as: "maj7"}, {chord: 6, as: "7"}],
     ],
-    bridge: [[{chord: 6, as: "m7"}, {chord: 2, as: "9"}, {chord: 2, as: "m7"}, {chord: 5, as: "9"}]],
+    bridge: [{chord: 6, as: "m7"}, {chord: 2, as: "9"}, {chord: 2, as: "m7"}, {chord: 5, as: "9"}],
   },
   form: {
     even: true,

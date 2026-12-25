@@ -7,7 +7,7 @@ let genre = {
   harmony: {
     voicing: "sevenths",
     verse: [[1, 1, 6, 6, 2, 5, 1, 1], [1, 6, 2, 5, 1, 6, 5, 1]],
-    chorus: [[4, 4, 1, 1, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5]], bridge: [2, 5, 1, 1], settle: true,
+    chorus: [4, 4, 1, 1, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5], bridge: [2, 5, 1, 1], settle: true,
   },
   form: {
     even: true,

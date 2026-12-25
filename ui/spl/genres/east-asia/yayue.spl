@@ -17,7 +17,7 @@ let genre = {
       {role: "break", name: "Three strokes", bars: 1, with: ["percussion"]},
     ],
   },
-  dials: {touch: 70, varies: 0},
+  dials: {touch: 70, varies: 0, room: 15, echoes: 10, contrast: 12},
   drums: {
     then: [{kick: [{at: 12, hard: true}]}, {}, {kick: [8, 12, {at: 14, hard: true}]}],
     cycle: true, kit: "World kit, model", level: 10, reverb: 34,

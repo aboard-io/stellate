@@ -24,7 +24,7 @@ let genre = {
     key_change: 0,
   },
   dials: {
-    varies: none, graces: none, slides: none, stomp: none, accents: none, swells: 25, rubato: 12,
+    varies: 10, graces: none, slides: 8, stomp: none, accents: none, swells: 25, rubato: 12,
     contrast: 25,
   },
   drums: {
