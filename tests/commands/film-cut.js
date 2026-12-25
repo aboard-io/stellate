@@ -182,6 +182,108 @@ module.exports = (H, assert) => {
     );
     one('film.ripple', { i: 0, id: c, gap: true }, l => near(l[1].at, 3, 'the gap is closed'));
   });
+  test('ripple does not push clips onto overlapping ones', async () => {
+    // Removing a clip that overlaps an earlier one stops before pushing the next clip onto it.
+    const [, b1] = await fresh(
+      { ...clip, at: 0, len: 6 },
+      { ...clip, at: 2, len: 4 },
+      { ...clip, at: 6, len: 4 }
+    );
+    one('film.ripple', { i: 0, id: b1 }, l =>
+      assert.deepStrictEqual(
+        l.map(o => o.at || 0),
+        [0, 6]
+      )
+    );
+    // Partial overlap: later clip closes only the free space left after the earlier clip.
+    const [, b2] = await fresh(
+      { ...clip, at: 0, len: 4 },
+      { ...clip, at: 2, len: 6 },
+      { ...clip, at: 8, len: 4 }
+    );
+    one('film.ripple', { i: 0, id: b2 }, l =>
+      assert.deepStrictEqual(
+        l.map(o => o.at || 0),
+        [0, 4]
+      )
+    );
+    // gap: true stops before pushing a trailing clip onto a stationary overlapping clip.
+    const [, b3] = await fresh(
+      { ...clip, at: 0, len: 2 },
+      { ...clip, at: 6, len: 4 },
+      { ...clip, at: 8, len: 4 },
+      { ...clip, at: 14, len: 2 }
+    );
+    one('film.ripple', { i: 0, id: b3, gap: true }, l =>
+      assert.deepStrictEqual(
+        l.map(o => o.at || 0),
+        [0, 4, 8, 12]
+      )
+    );
+    // gap: true when an earlier clip already spans across the target moves nothing.
+    const [, b4] = await fresh(
+      { ...clip, at: 0, len: 10 },
+      { ...clip, at: 4, len: 2 },
+      { ...clip, at: 10, len: 4 }
+    );
+    assert.notStrictEqual(C.exec('film.ripple', { i: 0, id: b4, gap: true }), false);
+    assert.deepStrictEqual(
+      things().map(o => o.at || 0),
+      [0, 4, 10]
+    );
+  });
+  test('trim and ripple in a shorter shared section keep the longer section intact', async () => {
+    const A = window.S88App,
+      O = window.S88Ops,
+      S = () => song();
+    const setupShared = async objects => {
+      await C.exec('song.init', {}, { confirmed: true });
+      if (!S().sections.length) C.exec('section.append', { i: 0 });
+      C.exec('section.ghost', { k: 0 });
+      Doc.dispatch([
+        O.set(['sections', 0, 'bars'], 4),
+        O.set(['sections', 0, 'repeat'], 1),
+        O.set(['sections', 1, 'bars'], 8),
+        O.set(['sections', 1, 'repeat'], 1),
+      ]);
+      C.exec('film.link', { film: { scenes: [{ name: 'A', objects }] } });
+      return () => A.film.shotAt(S(), 1).objects;
+    };
+    // Trim IN from the shorter section (16 beats) keeps the clip's end at beat 20 in the longer section (32 beats).
+    let objs = await setupShared([{ ...clip, at: 12, len: 8 }]);
+    assert.notStrictEqual(C.exec('film.trim', { i: 0, id: 0, edge: 'IN', to: 10 }), false);
+    assert.deepStrictEqual([objs()[0].at, objs()[0].len], [10, 10]);
+
+    // Trim OUT to the shorter section's end does not turn len into 0 (stretching across the longer section).
+    objs = await setupShared([{ ...clip, at: 0, len: 8 }]);
+    assert.notStrictEqual(C.exec('film.trim', { i: 0, id: 0, edge: 'OUT', to: 16 }), false);
+    assert.strictEqual(objs()[0].len, 16);
+
+    // Trim OUT with ripple shifts a clip past beat 16 by the exact delta instead of clamping it into section 0.
+    objs = await setupShared([
+      { ...clip, at: 0, len: 4 },
+      { ...clip, at: 20, len: 4 },
+    ]);
+    assert.notStrictEqual(C.exec('film.trim', { i: 0, id: 0, edge: 'OUT', to: 2, ripple: true }), false);
+    assert.deepStrictEqual([objs()[0].len, objs()[1].at], [2, 18]);
+    assert.notStrictEqual(C.exec('film.trim', { i: 0, id: 0, edge: 'OUT', to: 6, ripple: true }), false);
+    assert.deepStrictEqual([objs()[0].len, objs()[1].at], [6, 22]);
+
+    // film.ripple shifts a clip past beat 16 cleanly and preserves a whole clip's length in the longer section.
+    objs = await setupShared([
+      { ...clip, at: 0, len: 4 },
+      { ...clip, at: 20, len: 4 },
+    ]);
+    assert.notStrictEqual(C.exec('film.ripple', { i: 0, id: 0 }), false);
+    assert.deepStrictEqual([objs()[0].at, objs()[0].len], [16, 4]);
+
+    objs = await setupShared([
+      { ...clip, at: 0, len: 4 },
+      { ...clip, at: 4, len: 0 },
+    ]);
+    assert.notStrictEqual(C.exec('film.ripple', { i: 0, id: 0 }), false);
+    assert.deepStrictEqual([objs()[0].at, objs()[0].len], [0, 28]);
+  });
   test('placed on a beat and a layer', async () => {
     const [id] = await fresh({ ...clip, len: 4 });
     one('film.place', { i: 0, id, at: 5.2, layer: 3, snap: 0.5 }, ([o]) =>
@@ -200,6 +302,43 @@ module.exports = (H, assert) => {
     );
     one('film.source', { i: 0, id, slip: 0.5 }, ([o]) => near(o.skip, 0.5, 'slipped'));
     assert.strictEqual(C.when('film.source', { i: 0, id, from: 3, to: 1 }), false);
+    // Changing a single boundary past the other is refused instead of silently resetting `to` to 0.
+    assert.strictEqual(C.when('film.source', { i: 0, id, from: 4 }), false);
+    assert.strictEqual(C.when('film.source', { i: 0, id, to: 0.5 }), false);
+    assert.deepStrictEqual([things()[0].from, things()[0].to], [1, 3]);
+    one('film.source', { i: 0, id, to: 0 }, ([o]) => assert.deepStrictEqual([o.from, o.to], [1, 0]));
+    // A clip fitted to beats honours `slip` during playback and stays continuous across a split.
+    const fs = require('fs'),
+      path = require('path'),
+      vm = require('vm');
+    const veBox = /** @type {any} */ ({
+      Math,
+      Number,
+      String,
+      Object,
+      Array,
+      JSON,
+      Date,
+      Error,
+      Map,
+      Set,
+      Promise,
+      Uint8ClampedArray,
+      Float32Array,
+      isFinite,
+    });
+    veBox.window = veBox;
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../ui/video-engine.js'), 'utf8'), veBox);
+    const clipTime = veBox.S88VideoEngine.clipTime;
+    const [fid] = await fresh({ ...clip, fit: 8 });
+    one('film.source', { i: 0, id: fid, slip: 0.5 }, ([o]) => {
+      near(clipTime(o, 4, 0, 0).at, 0.5, 'fitted clip honours slip at start');
+      near(clipTime(o, 4, 1, 2).at, 1.5, 'fitted clip honours slip mid-clip');
+    });
+    one('film.split', { i: 0, id: fid, at: 4 }, ([a, b]) => {
+      near(clipTime(a, 4, 2, 4).at, 2.5, 'first half reaches 2.5s at cut');
+      near(clipTime(b, 4, 0, 0).at, 2.5, 'second half continues from 2.5s without double-skipping');
+    });
     const [words] = await fresh({
       kind: 'TEXT',
       name: 'Words',
@@ -220,6 +359,29 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual([o.keys[1].x, o.keys[1].rot, o.keys[1].ease], [90, 45, 'BOUNCE'])
     );
     one('film.key', { i: 0, id, at: 8, off: true }, ([o]) => assert.strictEqual(o.keys.length, 2));
+    // When two keys lie within 1/32 of `at`, edit and remove pick the closest key rather than the first.
+    const [cid] = await fresh({
+      ...clip,
+      keys: [
+        { at: 1, ...pose(10), ease: 'LINEAR' },
+        { at: 1.04, ...pose(90), ease: 'LINEAR' },
+      ],
+    });
+    one('film.key', { i: 0, id: cid, at: 1.03, pose: { x: 77 } }, ([o]) => {
+      assert.deepStrictEqual(
+        o.keys.map(k => [k.at, k.x]),
+        [
+          [1, 10],
+          [1.04, 77],
+        ]
+      );
+    });
+    one('film.key', { i: 0, id: cid, at: 1.03, off: true }, ([o]) => {
+      assert.deepStrictEqual(
+        o.keys.map(k => [k.at, k.x]),
+        [[1, 10]]
+      );
+    });
   });
   test('colour and effects, each put on, changed and taken off', async () => {
     const [id] = await fresh(clip);
