@@ -1,0 +1,23 @@
+# @title Homayun
+# @about Homayun: a wide step above a small one.
+
+let scale = {
+  name: "Homayun",
+  native: "همایون",
+  kind: "dastgah",
+  place: "Iran",
+  region: "West Asia",
+  who: "Singers, and players of tar, setar, santur, kamancheh and ney",
+  steps: [0, 150, 400, 500, 700, 800, 1000],
+  names: ["G", "A koron", "B", "C", "D", "E flat", "F"],
+  king: 2,
+  rests: [1, 2],
+  phrases: [[2, 3, 2, 1], [0, 1, 2], [4, 3, 2, 1]],
+  use: "The second note, the koron, takes the weight, and the tune comes home from it. The step above it is wide, like the one in Hijaz, but not so wide.",
+  varies: "The two small steps are not the same size in every player's hands, and the wide one between them is smaller than three keys. The values here are the nearest quarter tones.",
+  sure: "varies",
+  source: ["Wikipedia: Dastgah"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/iran/homayun" thing=scale play=true

@@ -1,0 +1,23 @@
+# @title Hüseyni
+# @about Hüseyni: the notes of Uşşak with the weight one higher.
+
+let scale = {
+  name: "Hüseyni",
+  kind: "makam",
+  place: "Turkey",
+  region: "West Asia",
+  who: "Singers, and players of tanbur, ney, kemençe, kanun and oud",
+  steps: [0, 181, 294, 498, 702, 792, 996],
+  names: ["Dügâh", "Segâh", "Çargâh", "Neva", "Hüseyni", "Acem", "Gerdaniye"],
+  king: 5,
+  rests: [1, 5],
+  parts: ["Hüseyni on 1", "Uşşak on 5"],
+  phrases: [[5, 6, 5, 4, 5], [5, 4, 3, 2, 1]],
+  use: "Written with the notes of Uşşak. It opens round the fifth and rests there, where Uşşak rests on the fourth. That is enough to tell them apart.",
+  varies: "The values are those of the written theory, which cuts the octave in 53. Players are often measured somewhere else, most of all on the second and third notes.",
+  sure: "sources",
+  source: ["Wikipedia: Uşşak (Turkish makam)", "Wikipedia: Turkish makam"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/turkey/huseyni" thing=scale play=true

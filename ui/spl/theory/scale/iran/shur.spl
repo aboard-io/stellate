@@ -10,13 +10,14 @@ let scale = {
   who: "Singers, and players of tar, setar, santur, kamancheh and ney",
   steps: [0, 150, 300, 500, 700, 800, 1000],
   names: ["D", "E koron", "F", "G", "A", "B flat", "C"],
-  king: 4,
+  king: 1,
+  second: 4,
   rests: [1, 4],
-  phrases: [[4, 3, 2, 1], [1, 2, 3, 4, 3, 2, 1]],
-  use: "A dastgah is a family of melodies, the gushehs, learned by heart and grown from. This is only the row of notes its opening uses.",
+  phrases: [[0, 1, 2, 3], [4, 3, 2, 1], [1, 2, 3, 4, 3, 2, 1]],
+  use: "Phrases often begin on the note below home, and come home by step. Home takes the most weight, and the fourth note next. The fifth note is often lowered on the way down. A dastgah is a family of melodies, the gushehs, and this is only the row its opening uses.",
   varies: "The koron, the lowered note, is not half of anything. Measured players put it anywhere from about 125 to 165 cents above the note below.",
   sure: "varies",
-  source: ["Wikipedia: Dastgah"],
+  source: ["Wikipedia: Dastgāh-e Šur", "Wikipedia: Dastgah"],
 }
 
 # hear it: this puts it in the song

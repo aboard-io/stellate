@@ -1,0 +1,20 @@
+# @title A call and its answer
+# @about The same beginning twice, with an open end and a closed one.
+
+let example = {
+  name: "A call and its answer",
+  kind: "phrase",
+  place: "Everywhere",
+  region: "Everywhere",
+  who: "Anyone who makes up a tune",
+  bpm: 100,
+  parts: [{name: "TUNE", sound: "Clarinet, model", text: "e4@4 g4@4 a4@4 g4@4 | e4@4 c4@4 d4@8 | e4@4 g4@4 a4@4 g4@4 | e4@4 d4@4 c4@8"}, {name: "LOW NOTE", sound: "Low cello, sampled", text: "c3@16 g2@16 c3@16 g2@8 c3@8"}],
+  marks: [{at: 0, len: 32, says: "The call stops on the second note, and is not over"}, {at: 32, len: 32, says: "The answer starts the same, and gets home"}],
+  use: "Change only the end of a phrase, and you have two that belong together.",
+  varies: "In much African and African American music the answer is another voice, and may come in before the call is over.",
+  sure: "own",
+  source: ["Wikipedia: Antecedent (music)", "Wikipedia: Call and response (music)", "The tune: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="melody/everywhere/call-and-answer" thing=example play=true

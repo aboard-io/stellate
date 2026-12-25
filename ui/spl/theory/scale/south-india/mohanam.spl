@@ -1,0 +1,24 @@
+# @title Mohanam
+# @about Mohanam: the major five notes, in the south.
+
+let scale = {
+  name: "Mohanam",
+  said: "Near Bhupali in the north",
+  kind: "raga",
+  place: "South India",
+  region: "South Asia",
+  who: "Singers, and players of veena, violin, flute and nadaswaram",
+  steps: [0, 200, 400, 700, 900],
+  names: ["Sa", "Ri", "Ga", "Pa", "Da"],
+  up: [1, 2, 3, 4, 5],
+  down: [1, 2, 3, 4, 5],
+  rests: [1, 3, 4],
+  phrases: [[3, 4, 5, 6], [5, 4, 3, 2, 1]],
+  use: "Five notes up and the same five down. It is sung with other shakes and other phrases than Bhupali, though the row is one.",
+  varies: "The twelve keys only stand near the notes. Many of them are not held still: a gamaka, a shake or a slide, is part of the note, and which one belongs to the raga.",
+  sure: "sources",
+  source: ["Wikipedia: Mohanam"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/south-india/mohanam" thing=scale play=true

@@ -1,5 +1,5 @@
 # @title Chahargah
-# @about Chahargah: two halves alike, each with a wide step.
+# @about Chahargah: two halves of the same shape.
 
 let scale = {
   name: "Chahargah",
@@ -11,8 +11,8 @@ let scale = {
   steps: [0, 150, 400, 500, 700, 850, 1100],
   names: ["C", "D koron", "E", "F", "G", "A koron", "B"],
   king: 1,
-  rests: [1, 1],
-  phrases: [[1, 2, 3, 4], [5, 6, 7, 8]],
+  rests: [1, 3],
+  phrases: [[1, 2, 3, 4], [4, 3, 2, 1], [5, 6, 7, 8]],
   use: "Strong and festive. The lower four notes and the upper four are the same shape.",
   varies: "The koron, the lowered note, is not half of anything. Measured players put it anywhere from about 125 to 165 cents above the note below.",
   sure: "varies",

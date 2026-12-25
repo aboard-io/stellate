@@ -1,0 +1,23 @@
+# @title Rast
+# @about Rast: a third a little under the major one.
+
+let scale = {
+  name: "Rast",
+  kind: "makam",
+  place: "Turkey",
+  region: "West Asia",
+  who: "Singers, and players of tanbur, ney, kemençe, kanun and oud",
+  steps: [0, 204, 385, 498, 702, 906, 1087],
+  names: ["Rast", "Dügâh", "Segâh", "Çargâh", "Neva", "Hüseyni", "Eviç"],
+  king: 5,
+  rests: [1, 5],
+  parts: ["Rast on 1", "Rast on 5"],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1], [0, 1]],
+  use: "The tune climbs from the first note. Coming down, the seventh is lower, at 996 cents. The Arab Rast has a lower third.",
+  varies: "The values are those of the written theory, which cuts the octave in 53. Players are often measured somewhere else, most of all on the second and third notes.",
+  sure: "sources",
+  source: ["Wikipedia: Rast (Turkish makam)", "Wikipedia: Turkish makam"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/turkey/rast" thing=scale play=true

@@ -1,0 +1,23 @@
+# @title Bayat-e Esfahan
+# @about Bayat-e Esfahan: near a minor scale with a raised seventh.
+
+let scale = {
+  name: "Bayat-e Esfahan",
+  native: "بیات اصفهان",
+  kind: "avaz",
+  place: "Iran",
+  region: "West Asia",
+  who: "Singers, and players of tar, setar, santur, kamancheh and ney",
+  steps: [0, 200, 300, 500, 700, 850, 1100],
+  names: ["G", "A", "B flat", "C", "D", "E koron", "F sharp"],
+  king: 1,
+  rests: [1, 5],
+  phrases: [[1, 2, 3, 2, 1], [5, 4, 3, 2, 1], [0, 1]],
+  use: "An avaz, a smaller family. Some count it a branch of Homayun, some of Shur, and some let it stand alone. Its sixth is a koron.",
+  varies: "The koron, the lowered note, is not half of anything. Measured players put it anywhere from about 125 to 165 cents above the note below.",
+  sure: "varies",
+  source: ["Wikipedia: Bayat-e Esfahan", "Wikipedia: Dastgah"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/iran/bayat-e-esfahan" thing=scale play=true

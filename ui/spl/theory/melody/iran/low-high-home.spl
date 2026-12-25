@@ -1,0 +1,20 @@
+# @title Low, high, and home
+# @about The path of a dastgah made very small.
+
+let example = {
+  name: "Low, high, and home",
+  kind: "path",
+  place: "Iran",
+  region: "West Asia",
+  who: "Singers, and players of tar, setar, santur, kamancheh and ney",
+  bpm: 80,
+  parts: [{name: "TUNE", sound: "Violin, model", text: "c4@4 d4@8 e4@2 d4@2 | c4@4 d4@12 | f4@4 g4@8 a4@4 | g4@4 f4@4 g4@8 | b4@4 c5@8 d5@4 | c5@4 b4@4 c5@8 | g4@4 f4@4 e4@4 d4@4 | b3@4 c4@12"}],
+  marks: [{at: 0, len: 32, says: "The way in: low, round the second note"}, {at: 32, len: 32, says: "Higher, round the fifth"}, {at: 64, len: 32, says: "Highest, at the octave"}, {at: 96, len: 32, says: "The way home"}],
+  use: "Each part stays round one note, higher than the last, and then the tune comes down to where it began.",
+  varies: "This tune is ours. The melodies of the radif are learned from a teacher, and are much longer and freer in time.",
+  sure: "own",
+  source: ["Wikipedia: Dastgah", "Wikipedia: Radif (music)", "The tune: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="melody/iran/low-high-home" thing=example play=true
