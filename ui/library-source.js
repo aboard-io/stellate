@@ -1,0 +1,503 @@
+// Studio's library as an Atlas Source. Pass the ready S88Browse, S88SurfaceFolders,
+// patchOf(entry), l10n, song() and the indexes for songs, films, photos, docs
+// and the manual's book. Recreate on a change of lists or language. The live
+// song has its own watch/touch. No page, file system or command registry here.
+//
+// read(path) supplies Markdown when a chapter has no md. searchDocs(q, docs)
+// is the optional Chapter.search for full text. picture(entry, rev) gives a URL.
+// commands(id, { t, i, thing }) returns { press, use, keep?, anchor? }.
+// t defaults to the selected track. Only a rendered picture needs i and thing.
+(function (root) {
+'use strict';
+const Atlas = root.S88AtlasMath || require('./lib/atlas/math.js');
+const Song = root.S88AtlasSong || require('./lib/atlas/source-song.js');
+const natural = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+const byName = (a, b) => natural.compare(a.name, b.name);
+const named = e => e.name?.trim();
+const brief = (s = '') => s.length <= 96 ? s : s.slice(0, 95).trimEnd() + '…';
+const isSong = id => id === 'song' || id.startsWith('song/');
+const chapter = d => 'lib/manual/' + d.name;
+const heading = (d, h) => chapter(d) + (h ? '#' + h : '');
+
+function revision(text) {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; ++i) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return (h >>> 0).toString(36);
+}
+
+function group(list, key) {
+  const groups = new Map();
+  for (const x of list) {
+    const k = key(x);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(x);
+  }
+  return groups;
+}
+
+// Folder keys belong to the catalog, never to the translated labels.
+// Only the immediate children are made on opening a folder.
+function folder(id, name, children) {
+  return { id, name, children, kind: 'folder' };
+}
+
+function family(base, key, name, entries) {
+  return folder(base + '/@' + key, name, () => entries.map(e => item(base, e)));
+}
+
+const scriptKinds = {
+  lessons: 'lesson', effects: 'effect', instruments: 'instrument', voices: 'voice',
+  panels: 'panel', mangles: 'mangle', 'clip-mangles': 'clip-mangle'
+};
+
+function kindOf(e) {
+  switch (e.shelf) {
+    case 'songs': return e.src?.kind === 'repertoire' ? 'score' : 'song';
+    case 'sounds': return 'instrument';
+    case 'effects': return 'effect';
+    case 'parts':
+      if (['wear', 'effects'].includes(e.item.kind)) return 'effect';
+      return e.item.kind === 'mangles' ? 'mangle' : 'preset';
+    case 'genres': return 'genre';
+    case 'scripts': return scriptKinds[e.id.split('/')[0].slice(4)] || 'spl';
+    case 'pictures': return 'picture';
+    case 'racks': return 'rack';
+    case 'learn': return e.src.kind === 'tutorial' ? 'tutorial' : 'lesson';
+    case 'studios': return 'studio';
+  }
+}
+
+function item(base, e) {
+  // Two scripts may have the same stem. Browse's short alias goes to
+  // whichever it saw first. Only the file path identifies both for good.
+  const key = e.shelf === 'scripts' && e.src?.path ? e.src.path : e.id;
+  return {
+    id: base + '/' + key, name: e.name, kind: kindOf(e), entry: e,
+    note: brief(e.about || e.says || '')
+  };
+}
+
+function sounds(groups, options, msg) {
+  const base = 'lib/sounds', { folders, patchOf } = options;
+  const made = [
+    msg('folder-modelled-instruments'), msg('folder-voices'), msg('folder-analogue'),
+    msg('folder-fm'), msg('folder-wavetable'), msg('folder-bent-and-shaped-waves'),
+    msg('folder-spectra-and-grains'), msg('folder-creatures-and-chaos'),
+    msg('folder-neural-cubes'), msg('folder-drones'), msg('folder-drum-kits'),
+    msg('folder-sampled'), msg('library-general-midi')
+  ];
+  const models = [
+    msg('folder-pianos-and-keys'), msg('folder-plucked-strings'),
+    msg('folder-bowed-strings'), msg('folder-woodwind'), msg('folder-brass'),
+    msg('folder-organs-and-reeds'), msg('folder-struck-bars-and-skins'),
+    msg('folder-built-from-parts')
+  ];
+  const bins = made.map(() => []), instruments = models.map(() => []);
+  const rank = ['Keys', 'Guitar', 'Bass', 'Strings', 'Woodwind', 'Brass',
+    'Mallets', 'Voice', 'Drums', 'Synth', 'Texture'];
+  const order = f => (rank.indexOf(f.name) + 1) || Infinity;
+  const out = [];
+  for (const f of groups.slice().sort((a, b) => order(a) - order(b))) {
+    if (f.name === 'Yours') {
+      out.push(family(base, f.id, msg('shelves-yours'), f.items.slice().sort(byName)));
+      continue;
+    }
+    for (const e of f.items) {
+      if (!named(e)) continue;
+      const [i, j] = folders.howMade(e, patchOf);
+      (j == null ? bins[i] : instruments[j]).push(e);
+    }
+  }
+  const add = (lists, names, keys) => lists.flatMap((list, i) =>
+    list.length ? [family(base, keys[i], names[i], list)] : []);
+  const model = add(instruments, models, [
+    'keys', 'plucked', 'bowed', 'wind', 'brass', 'organs', 'struck', 'built'
+  ]);
+  if (model.length) out.push(folder(base + '/@models', made[0], () => model));
+  return out.concat(add(bins, made, [
+    'models', 'voices', 'analogue', 'fm', 'wavetable', 'shaper', 'spectra',
+    'wild', 'neural', 'drones', 'kits', 'sampled', 'gm'
+  ]));
+}
+
+function songs(groups, index, msg) {
+  const base = 'lib/songs';
+  const saved = groups.find(f => f.name === 'Yours');
+  const out = [];
+  if (saved) out.push(family(base, saved.id, msg('shelves-yours'),
+    saved.items.slice().sort(byName)));
+  // The disk index can be ahead of library-index.json. Keep its file order
+  // and use the graph's disk command even for a disk Browse hasn't seen.
+  const known = new Map(groups.flatMap(f => f.items).map(e => [e.src?.file, e]));
+  if (index.some(named)) out.push(folder(base + '/@factory', msg('folder-demo-songs'), () =>
+    index.map(d => {
+      const e = known.get(d.file);
+      const id = 'song:' + d.file.replace(/\.json$/, '');
+      const node = item(base, e || { id, name: d.name, about: d.about, shelf: 'songs' });
+      node.disk = d;
+      return node;
+    })));
+  return out;
+}
+
+function genre(e, msg) {
+  const { bpm, year, place } = e.src.raw;
+  const date = year < 0 ? msg('unit-year-bc', { year: String(-year) }) : year;
+  const details = [msg('app-bpm', { n: bpm }), place, date].filter(Boolean);
+  return { ...item('lib/genres', e), note: brief(details.join(', ')) };
+}
+
+function genres(f, title, msg) {
+  const id = 'lib/genres/@' + f.id;
+  return folder(id, title(f.name), () => {
+    const traditions = group(f.items.filter(named), e => e.src.raw.tradition);
+    return Array.from(traditions, ([key, entries]) => {
+      entries.sort((a, b) => a.src.raw.year - b.src.raw.year || byName(a, b));
+      return folder(id + '/' + key, key || title(f.name), () => entries.map(e => genre(e, msg)));
+    });
+  });
+}
+
+function documentNode(doc) {
+  const heads = doc.heads.filter(h => h.text?.trim());
+  return {
+    id: chapter(doc), name: doc.title, note: brief(doc.about), kind: 'manual', doc,
+    children: heads.length ? () => heads.map(h => ({
+      id: heading(doc, h.id), name: h.text, note: brief(doc.title),
+      kind: 'heading', doc, anchor: h.id
+    })) : null
+  };
+}
+
+function manual(docs, book) {
+  const parts = group(docs.filter(d => d.title?.trim()), d => d.part);
+  return book.parts.filter(p => parts.has(p.id)).map(p =>
+    folder('lib/manual/@' + p.id, p.title, () => parts.get(p.id).map(documentNode)));
+}
+
+function media(list, type, name) {
+  const base = 'lib/pictures/' + type;
+  return folder(base, name, () => list.map((file, k) => ({
+    id: base + '/' + file.id, name: file.name, kind: file.poster ? 'film' : 'image',
+    note: brief(file.note || file.title || name), file, k
+  })));
+}
+
+function shelves(options, msg) {
+  const { browse, songs: disks = [], films = [], photos = [], docs = [], folders } = options;
+  const groups = id => (browse.shelves.find(s => s.id === id)?.families || [])
+    .filter(f => named(f) && f.items.some(named));
+  const parts = groups('parts');
+  const effect = f => ['effects', 'wear'].includes(f.items[0].item.kind);
+  const sound = groups('sounds'), song = groups('songs');
+  // Aging and wear refer to the same machines. Keep the preset's id.
+  const fx = groups('effects').filter(f => !f.items[0].id.startsWith('aging:'));
+  const extra = parts.filter(f => !effect(f));
+  const scores = song.filter(f => f.items[0].src?.kind === 'repertoire');
+  const rooms = [...groups('studios'), ...groups('racks'), ...groups('learn')];
+  const list = [];
+  function shelf(key, name, families, first) {
+    if (!families.length && !first) return;
+    const base = 'lib/' + key;
+    list.push(folder(base, name, () => {
+      const before = first ? first() : [];
+      return before.concat(families.map(f => family(base, f.id, folders.title(f.name), f.items)));
+    }));
+  }
+  if (options.song) list.push({
+    id: 'song', name: msg('library-this-song'), kind: 'song',
+    children: !!options.song().sections?.length
+  });
+  const hasSongs = disks.some(named) || song.some(f => f.name === 'Yours');
+  shelf('songs', msg('shelves-songs'), scores, hasSongs ? () => songs(song, disks, msg) : null);
+  shelf('sounds', msg('shelves-sounds'), extra,
+    sound.length ? () => sounds(sound, options, msg) : null);
+  shelf('effects', msg('shelves-effects'), fx.concat(parts.filter(effect)));
+  const styles = groups('genres');
+  if (styles.length) shelf('genres', msg('shelves-genres'), [],
+    () => styles.map(f => genres(f, folders.title, msg)));
+  const video = [];
+  if (films.some(named)) video.push(media(films, 'clips', msg('library-films')));
+  if (photos.some(named)) video.push(media(photos, 'photos', msg('library-photos')));
+  shelf('pictures', msg('library-films-pictures'), groups('pictures'),
+    video.length ? () => video : null);
+  shelf('scripts', msg('shelves-scripts'), groups('scripts'));
+  shelf('studios', msg('library-studios-rooms'), rooms);
+  if (docs.some(d => d.title?.trim())) {
+    shelf('manual', msg('app-manual'), [], () => manual(docs, options.book));
+  }
+  return list;
+}
+
+const colors = {
+  song: '#8a5a12', songs: '#8a5a12', sounds: '#3566bf', effects: '#7a3fa0',
+  genres: '#b8452f', pictures: '#1d7a5f', studios: '#1d7a5f'
+};
+const color = id => colors[id.split('/')[1] || id] || '#4d5358';
+const pick = (list, value) => {
+  const i = list.indexOf(value);
+  return i < 0 ? list.push(value) - 1 : i;
+};
+
+function columns(parent, kids, pictures) {
+  const { id, aspect } = parent;
+  const c = { v: 1, id, aspect, ids: [], up: [], rects: [], names: [],
+    kind: [], kinds: [], color: [], colors: [], more: [], size: [], notes: [] };
+  const box = Atlas.ground({ x: 0, y: 0, w: aspect, h: 1 });
+  const boxes = Atlas.rows(kids.map(() => 1), box);
+  function add(n, r, up) {
+    c.ids.push(n.id);
+    c.up.push(up);
+    c.rects.push(...r.map(x => Math.round(x * 1e7) / 1e7));
+    c.names.push(n.name);
+    c.kind.push(pick(c.kinds, n.kind));
+    c.color.push(pick(c.colors, color(n.id)));
+    c.size.push(n.doc && !n.anchor ? n.doc.heads.length : 1);
+    c.notes.push(n.note || '');
+    const picture = n.file || (pictures && n.entry);
+    c.more.push((n.children ? 1 : 0) | (n.doc || n.file || n.entry ? 2 : 0)
+      | (picture ? 8 : 0));
+  }
+  add(parent, [0, 0, 1, 1], -1);
+  kids.forEach((n, i) => {
+    const r = Atlas.inset(boxes[i], 0.002);
+    if (n.id === 'song') {
+      // Leave the timeline its own aspect, even in a narrow first column.
+      r.w = Math.min(r.w, r.h * 1.8);
+      r.h = r.w / 1.8;
+    }
+    n.aspect = r.w / r.h;
+    add(n, [r.x / aspect, r.y, r.w / aspect, r.h], 0);
+  });
+  return { ...c, rev: revision(JSON.stringify(c)) };
+}
+
+const command = (cmd, args = {}) => ({ cmd, args });
+const open = address => command('go.to', { address: '#' + address });
+const both = press => ({ press, use: press });
+
+// Commands are values. The page keeps the current song before replacing it.
+// For an SPL picture it supplies the scene and the clip it drew (daw-video.js).
+function actions(node, { t, i, thing } = {}) {
+  const { entry: e, doc, anchor, disk, file, k } = node;
+  if (doc) return { ...both(open('manual.' + doc.name)), anchor };
+  if (disk) {
+    const { name, file } = disk;
+    return { ...both(command('disk.open', { kind: 'demo', name, file })), keep: true };
+  }
+  if (file) {
+    const photo = node.kind === 'image';
+    return {
+      press: command(photo ? 'vid.photoPick' : 'vid.libPick', { k }),
+      use: command(photo ? 'vid.photoPut' : 'vid.libPut')
+    };
+  }
+  if (!e) return null;
+  const { id, shelf } = e;
+  if (shelf === 'pictures') {
+    if (!thing || !Number.isInteger(i)) throw Error('film.put: i, thing');
+    return both(command('film.put', { i, thing }));
+  }
+  const use = command('library.use', t == null ? { id } : { id, t });
+  if (shelf === 'songs' || shelf === 'genres') return { ...both(use), keep: true };
+  if (e.open) {
+    const press = open(encodeURI(id).replace(/#/g, '%23') + '/in');
+    return { press, use: e.use ? use : press };
+  }
+  return { press: e.hear ? command('library.hear', { id }) : use, use };
+}
+
+function textPage(id, lines, from, extra = {}) {
+  return { id, rev: revision(lines.join('\n')), type: 'text', total: lines.length,
+    lines: lines.slice(from, from + 2000), from, ...extra };
+}
+
+// Match doc-cells.js's anchors, including repeated headings. A heading's
+// position in the supplied list need not be its position in the Markdown.
+function sections(lines) {
+  const ranges = new Map(), stack = [];
+  let fence = false;
+  for (let i = 0; i < lines.length; i++) {
+    if (/^```/.test(lines[i])) fence = !fence;
+    const m = !fence && /^(#{2,4})\s+(.*?)\s*$/.exec(lines[i]);
+    if (!m) continue;
+    const depth = m[1].length;
+    while (stack.length && stack.at(-1).depth >= depth) stack.pop().to = i;
+    const slug = m[2].toLowerCase().replace(/`/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'part';
+    let id = slug, suffix = 2;
+    while (ranges.has(id)) id = slug + '-' + suffix++;
+    const range = { depth, at: i, to: lines.length };
+    stack.push(range);
+    ranges.set(id, range);
+  }
+  return ranges;
+}
+
+const poster = f => f.poster ? 'clips/' + f.poster : 'photos/' + f.file;
+async function readNode(n, from, options) {
+  const { id, doc, anchor, file, entry } = n;
+  if (file) return { id, rev: revision(JSON.stringify(file)), type: 'image',
+    url: poster(file), file: (file.poster ? 'clips/' : 'photos/') + file.file, note: n.note };
+  if (doc) {
+    const page = anchor ? n.parent : n;
+    const path = 'docs/' + (doc.path || doc.name) + '.md';
+    page.lines ??= Promise.resolve(doc.md ?? options.read(path)).then(md => md.split(/\r?\n/));
+    // Let Atlas retry a failed read.
+    const lines = await page.lines.catch(error => {
+      delete page.lines;
+      throw error;
+    });
+    if (!anchor) return textPage(id, lines, from);
+    page.sections ??= sections(lines);
+    const { at, to } = page.sections.get(anchor);
+    return textPage(id, lines.slice(at, to), from, { of: chapter(doc), at, to });
+  }
+  const data = n.disk || entry?.item || entry?.src?.raw || entry?.src;
+  return textPage(id, [n.name, n.note], from, { data });
+}
+
+function create(options) {
+  const { l10n, browse, picture, searchDocs } = options;
+  const msg = l10n.t;
+  const song = options.song && Song.create(options.song, { wide: 1.8 });
+  const top = folder('lib', msg('app-title'), () => shelves(options, msg));
+  top.aspect = 1.8;
+  const nodes = new Map([[top.id, top]]);
+  const byEntry = new Map();
+  let searchable;
+
+  function children(p) {
+    if (!p.children || p.id === 'song') return [];
+    if (!p.kids) {
+      p.kids = p.children().filter(named);
+      for (const n of p.kids) {
+        nodes.set(n.id, n);
+        if (n.entry) byEntry.set(n.entry.id, n);
+        n.parent = p;
+        if (!n.note && n.entry) n.note = p.name;
+      }
+    }
+    return p.kids;
+  }
+
+  // A bookmark need not have been visited. Only look inside its shelf.
+  function find(id) {
+    if (nodes.has(id)) return nodes.get(id);
+    children(top);
+    if (nodes.has(id)) return nodes.get(id);
+    const shelf = nodes.get(id.split('/').slice(0, 2).join('/'));
+    function visit(p) {
+      const kids = children(p);
+      if (nodes.has(id)) return true;
+      return kids.some(n => n.children && (!n.doc || id.startsWith(n.id + '#')) && visit(n));
+    }
+    if (shelf && visit(shelf)) return nodes.get(id);
+    throw Error(id);
+  }
+
+  function chunkOf(n) {
+    if (n.aspect == null) chunkOf(n.parent);
+    return columns(n, children(n), picture);
+  }
+
+  async function chunk(id) {
+    if (!isSong(id)) return chunkOf(find(id));
+    const c = await song.chunk(id);
+    // The original source has English captions and permits unnamed drum marks.
+    for (let i = 0; i < c.ids.length; i++) {
+      const kind = c.kinds[c.kind[i]];
+      if (kind === 'song') {
+        c.names[i] = msg('library-this-song');
+        c.notes[i] = msg('app-bpm', { n: options.song().bpm || 120 });
+      } else if (kind === 'section') {
+        const value = c.notes[i].split(' ').pop();
+        c.notes[i] = msg('writing-bar', { value });
+        if (c.names[i] === 'Part') c.names[i] = msg('daw-unnamed-part');
+      } else if (kind === 'region' && c.notes[i] === 'recording') {
+        c.notes[i] = msg('clips-recording');
+      }
+      if (!c.names[i]?.trim()) c.names[i] = kind === 'note' ? msg('learn-note') : msg('io-track');
+    }
+    c.rev = revision(JSON.stringify(c));
+    return c;
+  }
+
+  function ancestors(n) {
+    const list = [];
+    while (n.parent) { n = n.parent; list.unshift(n); }
+    return list;
+  }
+
+  async function path(id) {
+    if (id === 'song' || id === 'lib') return ['lib'];
+    if (isSong(id)) return ['lib', ...await song.path(id)];
+    return ancestors(find(id)).map(n => n.id);
+  }
+
+  async function content(id, from = 0) {
+    if (isSong(id)) return song.content(id, from);
+    return readNode(find(id.replace(/~written$/, '')), from, options);
+  }
+
+  // Build the extra fields only for search, in shelf order regardless of
+  // which folders were already open. Browse still owns ranking and ties.
+  function index(p, out = []) {
+    for (const n of children(p)) {
+      if (n.entry || n.file || n.doc) {
+        const fields = [n.name, n.kind, n.entry?.item?.kind, n.entry?.shelf, p.name, n.note];
+        out.push([n, fields.join(' ').toLowerCase()]);
+      }
+      if (n.children) index(n, out);
+    }
+    return out;
+  }
+
+  async function search(q, limit = 20) {
+    const words = q.trim().toLowerCase().split(/\s+/);
+    if (!words[0] || limit <= 0) return [];
+    searchable ??= index(top);
+    const hits = new Map();
+    function add(n) {
+      if (!n || hits.has(n.id)) return;
+      const path = ancestors(n).map(a => a.name);
+      hits.set(n.id, { id: n.id, name: n.name, kind: n.kind, path });
+    }
+    for (const e of browse.search(q)) add(byEntry.get(e.id));
+    if (song) {
+      if (options.song().name?.toLowerCase().includes(q.toLowerCase())) add(find('song'));
+      for (const h of await song.search(q, limit)) {
+        hits.set(h.id, { ...h, path: [top.name, ...h.path] });
+      }
+    }
+    for (const [n, text] of searchable) {
+      if (n.doc && searchDocs) continue;
+      if (words.every(w => text.includes(w))) add(n);
+    }
+    // Chapter.search also searches body text and corrects a one-letter error.
+    if (searchDocs && hits.size < limit) {
+      for (const h of await searchDocs(q, options.docs)) {
+        const id = chapter(h);
+        add(nodes.get(id + '#' + h.at) || nodes.get(id));
+      }
+    }
+    return [...hits.values()].slice(0, limit).map((h, i) => ({ ...h, score: hits.size - i }));
+  }
+
+  return {
+    root: top.id, chunk, path, search, content, watch: song?.watch, touch: song?.touch,
+    commands(id, context) {
+      return isSong(id) ? both(command('go.song')) : actions(find(id), context);
+    },
+    entry(id) { return find(id).entry; },
+    picture(id, rev) {
+      const n = find(id);
+      return n.file ? poster(n.file) : picture?.(n.entry, rev) || '';
+    }
+  };
+}
+
+const api = { create };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+root.S88LibrarySource = api;
+})(globalThis);

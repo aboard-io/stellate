@@ -4223,6 +4223,12 @@ writing-which-notes = { $count ->
 writing-which-setting-to-move = Which setting moves
 writing-writes = Writes
 writing-written-as = Written as
+library-this-song = This song
+library-general-midi = General MIDI
+library-films-pictures = Films and pictures
+library-films = Films
+library-photos = Photos
+library-studios-rooms = Studios and rooms
 `,
 `voice-all-tunings = All tunings
 voice-any-channel = Any
