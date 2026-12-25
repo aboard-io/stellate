@@ -120,7 +120,14 @@ A.remapInserts = (s, change) => {
   (s.loss || []).forEach((r, k) => { if (r?.inserts) chain(['loss', k, 'inserts'], r.inserts); });
   return ops;
 };
-A.remapKeys = window.S88Edits.keyRemap = (s, map) => A.remapInserts(s, x => {
+/** a POST OFFICE's NEXT DOOR is a track: it goes where the track goes, and is OFF when the track is gone (docs/POST-OFFICE.md)
+ * @param {any} x @param {(t: number) => number} map @returns {any} */
+const nextDoor = (x, map) => {
+  const to = x.type === 'POST OFFICE' && x.p ? (x.p[6] || 0) - 1 : -1, k = to < 0 ? to : map(to);
+  return k === to ? x : { ...x, p: x.p.map((/** @type {number} */ v, /** @type {number} */ i) => (i === 6 ? k + 1 : v)) };
+};
+A.remapKeys = window.S88Edits.keyRemap = (s, map) => A.remapInserts(s, y => {
+  const x = nextDoor(y, map);
   if (!(x.key >= 0)) return x;
   const k = map(x.key);
   return k === x.key ? x : { ...x, key: k, ...(k < 0 ? { keyPad: -1 } : {}) };
@@ -208,6 +215,7 @@ Doc.listeners.push((why, applied, recorded) => {
         if (op.op === 'move') order.splice(op.to, 0, ...order.splice(op.at, op.n));
         else order.splice(op.at, op.n, ...op.items.map(() => -1));
         visitMixInserts(other, x => {
+          Object.assign(x, nextDoor(x, t => order.indexOf(t)));
           if (x.key == null || x.key < 0) return;
           x.key = order.indexOf(x.key);
           if (x.key < 0) x.keyPad = -1;

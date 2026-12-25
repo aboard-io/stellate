@@ -24,6 +24,7 @@ const APPS = [
     get title() { return msg('weather-title'); },
     get about() { return msg('weather-about'); } },
   { id: 'tape-mountain', get title() { return msg('studio-labs-a-very-long-goodnight'); }, cat: 'LABS', col: 'green', get about() { return msg('studio-labs-knock-on-berts-door'); } },
+  { id: 'post-office', get title() { return msg('post-office-title'); }, cat: 'LABS', col: 'red', get about() { return msg('post-office-about'); } },
   { id: 'stellate-85', get title() { return msg('studio-labs-stellate-85'); }, cat: '8-BIT', col: 'violet', get about() { return msg('studio-labs-an-8-bit-studio-of-its'); } },
   { id: 'synthbook', get title() { return msg('studio-labs-synthbook'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-22-hand-drawn-synthesizers-in-an'); } },
   { id: 'west-distributor', get title() { return msg('studio-labs-west-distributor'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-hand-drawn-west-coast-quadraphonic-modular'); } },
@@ -239,6 +240,7 @@ function stopAll() {
   if (root.S88TapeTable) root.S88TapeTable.stop();
   root.S88Weather?.stop();
   if (root.S88Goodnight) root.S88Goodnight.stop();
+  if (root.S88PostOffice) root.S88PostOffice.stop();
   if (root.S88LifeLab) root.S88LifeLab.stop();
   if (root.S88Stellate85) root.S88Stellate85.stop();
   if (root.S88WestDistributor) root.S88WestDistributor.stop();
@@ -265,7 +267,7 @@ function categorizeSplStudio(sd) {
 
 function mountGallery(container, host) {
   const groups = [
-    { label: msg('studio-labs-labs'), ids: ['drone', 'tape-table', 'videotape', 'film', 'glitch', 'radiophonic', 'tape-mountain', 'weather', 'stellate-85', 'synthbook', 'west-distributor', 'model-d', 'visuals'] },
+    { label: msg('studio-labs-labs'), ids: ['drone', 'tape-table', 'videotape', 'film', 'glitch', 'radiophonic', 'tape-mountain', 'post-office', 'weather', 'stellate-85', 'synthbook', 'west-distributor', 'model-d', 'visuals'] },
     { label: msg('studio-labs-play-studios'), ids: ['buchla-100', 'chord-harp', 'graphical', 'solar', 'life', 'gravity', 'garden', 'subway', 'bandstand'] },
     { label: msg('studio-labs-tape-and-racks'), ids: ['racks'] },
   ];
@@ -876,6 +878,7 @@ function mountStudioStage(container, appId, host) {
     if (id !== 'tape-table' && root.S88TapeTable) root.S88TapeTable.stop();
     if (id !== 'weather') root.S88Weather?.stop();
     if (id !== 'tape-mountain' && root.S88Goodnight) root.S88Goodnight.stop();
+    if (id !== 'post-office' && root.S88PostOffice) root.S88PostOffice.stop();
     if (id !== 'life' && root.S88LifeLab) root.S88LifeLab.stop();
     if (id !== 'stellate-85' && root.S88Stellate85) root.S88Stellate85.stop();
     if (id !== 'west-distributor' && root.S88WestDistributor) root.S88WestDistributor.stop();
@@ -894,6 +897,7 @@ function mountStudioStage(container, appId, host) {
   else if (id === 'tape-table' || id === 'videotape') root.S88TapeTable.mount(container, Object.assign({}, host, { video: id === 'videotape', file: song => root.S88Takes.file(song) })); // (ui/tape-table.js)
   else if (id === 'weather') root.S88Weather.mount(container, host);
   else if (id === 'tape-mountain') root.S88Goodnight.mount(container, host);
+  else if (id === 'post-office') root.S88PostOffice.mount(container, host);
   else if (id === 'stellate-85') root.S88Stellate85.mount(container, host); // (ui/stellate-85.js)
   else if (id === 'west-distributor') root.S88WestDistributor.mount(container, host); // (ui/west-distributor.js)
   else if (id === 'model-d') root.S88ModelD.mount(container, host); // (ui/model-d.js)

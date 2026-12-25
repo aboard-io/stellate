@@ -19,6 +19,7 @@
 #include "Fx.h"
 #include "Insert.h"
 #include "Drone.h"
+#include "PostOffice.h"
 #include "LossInserts.h"
 #include "Master.h"
 #include "Spatial.h"
@@ -104,6 +105,7 @@ struct Command {
         AudioRecStop, // the recording ends here (the transport plays on)
         KeyIn,        // a key of the screen's keyboard (section 59): b the key, c its velocity (0: up), d the release velocity; a the track it plays without a zone
         Table,        // THE TAPE TABLE: a its TapeAct; reel, seq: the tape handed over, and its number (tableSeen)
+        Post,         // a POST OFFICE: a the track, b its slot, c a post::Act, d and x its two places
         Loop,         // THE LOOPER (section 60): a the loop, b a LoopAct, or LOOP_* below: c, x its value; pcm, cap its buffers
         Mpe,          // a, b: the lower and upper zones' member channels; c, d: their bend range and the masters', semitones (Mpe.h)
         SetMix,       // Zero-alloc real-time mixer/scalar edit: a = MixField, b/c/d = indices, x = value
@@ -249,6 +251,7 @@ struct Status {
     bool lfoRun[numTracks] = {};
     WeatherReport weather[numTracks];
     drone::Report drone[numTracks]; // (the Drone Lab on a track, while it sounds: Drone.h)
+    post::Report post[numTracks];   // (the first POST OFFICE on a track, while it is open: PostOffice.h)
     // (docs/CUBE.md part two) each of a track's paths on its newest voice: x, y, z (0..127), the place it left, the place
     // it heads for, how far along (0..1); pathOn: the sound has that path and a voice has played it
     float pathPos[numTracks][numPaths][6] = {};
@@ -424,7 +427,7 @@ public:
     void process(float* mainL, float* mainR, float* const* trackOuts, int n, const MidiEvent* midi = nullptr, int numMidi = 0);
 
     // direct calls for the audio thread or a headless test (not thread safe against process())
-    enum NoteFlags { NOTE_SLIDE = 1, NOTE_ACCENT = 2, NOTE_PHRASE = 4 }; // a pattern note's g and a; PHRASE: a sung note after a rest (BREATH SYNC)
+    enum NoteFlags { NOTE_SLIDE = 1, NOTE_ACCENT = 2, NOTE_PHRASE = 4, NOTE_POSTED = 64 /* (a live event's alone) */ }; // a pattern note's g and a; PHRASE: a sung note after a rest (BREATH SYNC)
     // snd: the track's sound (-1: the one it is on); u: the syllable it sings (in track ut's words; -1 the vowel before
     // carried on; -2 the pattern's next, a live note); lead: its consonants' ms before the beat (spec 21.x)
     int noteOn(int t, int note, int vel, int flags = 0, int snd = -1, int u = -2, int ut = -1, int lead = -1);
@@ -471,6 +474,8 @@ public:
     // tests: one NaN written into track t's buffer in the next block, as a voice gone wrong would (or, late, as its
     // inserts or EQ would): the audit's
     void testPoison(int t, bool late = false) { poison = late ? -2 - t : t; }
+    // tests: the queue of live notes filled with key ups an hour off, but for so many places
+    void testFill(int spare);
     int pdcDelay() const { return pdcTotal.load(std::memory_order_relaxed); }
 
     struct Voice;
@@ -494,7 +499,10 @@ private:
     void ownPedals(int t);
     void sharePedals(int t);
     int press(int t, int note, int vel, int flags, int snd, int u, int ut, int lead);
-    void lift(int t, int note, int rvel);
+    void lift(int t, int note, int rvel, bool posted = false); // (posted: only a key pressed by post)
+    void postOn(int t, int note, int vel);   // a key pressed by another track's POST OFFICE (PostOffice.h), and let go
+    void postOff(int t, int note);
+    bool heldByHand(int t, int note) const; // (by a hand or a pattern: anything but the post)
     int pressLayer(int t, int j, int note, int vel, int flags, int snd, int u, int ut, int lead);
     void liftLayer(int t, int j, int note, int rvel);
     // Engine.cpp (the voices)

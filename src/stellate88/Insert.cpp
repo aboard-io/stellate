@@ -1,4 +1,5 @@
 #include "Insert.h"
+#include "PostOffice.h"
 #include "NetInsert.h"
 #include "Drone.h"
 #include "ConsoleColor.h"
@@ -564,7 +565,7 @@ void InsertProc::pack(const InsertSlot& s, float* L, float* R, int n, const Cloc
     case INS_CONVOLVER: convolver(s, L, R, n, target, wk); return;
     case INS_FIRECHO: if (pks) pks->echo.process(s, L, R, n, target, wet); return; // (section 62)
     case INS_BBD: if (pks) pks->bbd.process(s.mode, p, L, R, n, target, wet, wk); return; // (section 66)
-    case INS_HALL16: case INS_TANK: case INS_CLOUD: case INS_MULTIBAND: case INS_LIMITER: case INS_FREQSHIFT: case INS_DIODE: case INS_GRANULAR: case INS_AMP: lib(s, L, R, n, c, target, wk); return;
+    case INS_HALL16: case INS_TANK: case INS_CLOUD: case INS_MULTIBAND: case INS_LIMITER: case INS_FREQSHIFT: case INS_DIODE: case INS_GRANULAR: case INS_AMP: case INS_POST: lib(s, L, R, n, c, target, wk); return;
     case INS_WAH: case INS_TREMOLO: case INS_EXCITER: case INS_FORMANT: case INS_DEESSER: case INS_RINGMOD: case INS_TAPE: case INS_LOFI: case INS_VINYL:
         if (pks) pks->pk.process(type, p, L, R, n, c, target, wet);
         return;
@@ -632,7 +633,10 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
         float* xr = R + i0;
         FxCtx cc = c;
         cc.pos16 = c.pos16 + c.inc16 * i0;
+        cc.struckFrom = c.struckFrom + i0;
+        const int left = c.next ? c.next->n : 0;
         libs[i]->process(s.p, xl, xr, tw[0], tw[1], m, cc);
+        if (c.next) for (int q = left; q < c.next->n; ++q) c.next->at[q].in += i0; // (a POST OFFICE's note for next door, from the block's start)
         const float *dl = libs[i]->lateDry(0), *dr = libs[i]->lateDry(1);
         if (std::fabs(s.gain) > 1e-6f) { const float g = float(s88m::pow(10.0, double(s.gain) / 20)); for (int j = 0; j < m; ++j) { tw[0][j] *= g; tw[1][j] *= g; } } // (spec 74: the preset's trim)
         for (int j = 0; j < m; ++j) {

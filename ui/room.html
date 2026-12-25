@@ -96,16 +96,25 @@
     'kit/classics/orrery.js', 'kit/rack-lamps.js', 'kit/rack.js', 'kit/zoom.js', 'kit/course.js', 'kit/rack-panel.js', 'rack-matrix.js', 'rack-case.js',
     'rack-cube.js', 'rack-studio.js', 'track-studio.js', 'scope-engine.js', 
   ];
-  if (id === 'lab:tape-mountain' || id === 'lab:weather') {
-    const weather = id === 'lab:weather';
-    for (const href of ['kit/plain.css', weather ? 'weather.css' : 'goodnight.css']) {
+  const style = (...files) => {
+    for (const href of files) {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
       link.href = href;
       document.head.append(link);
     }
-    if (weather) DRAWN.push('goodnight-ink.js', 'weather-art.js', 'weather.js');
-    else DRAWN.push('goodnight-lines.js', 'goodnight-ink.js', 'goodnight-poses.js', 'goodnight-figures.js',
+  };
+  if (id === 'lab:post-office') {
+    style('kit/plain.css', 'post-office.css');
+    DRAWN.push('goodnight-ink.js', 'post-office-art.js', 'post-office.js');
+  }
+  if (id === 'lab:weather') {
+    style('kit/plain.css', 'weather.css');
+    DRAWN.push('goodnight-ink.js', 'weather-art.js', 'weather.js');
+  }
+  if (id === 'lab:tape-mountain') {
+    style('kit/plain.css', 'goodnight.css');
+    DRAWN.push('goodnight-lines.js', 'goodnight-ink.js', 'goodnight-poses.js', 'goodnight-figures.js',
       'goodnight-place.js', 'goodnight-art.js', 'goodnight.js');
   }
   await Promise.all(DRAWN.concat('room-host.js').map(load));

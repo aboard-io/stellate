@@ -825,14 +825,14 @@ void Engine::makeRoom(int t, int need, int keep) {
     }
 }
 
-void Engine::lift(int t, int note, int rvel) {
+void Engine::lift(int t, int note, int rvel, bool posted) {
     if (cur == nullptr || t < 0 || t >= numTracks) return;
     outNoteOff(t, note, rvel);
     const Track& tr = cur->song.tracks[size_t(t)];
     if (tr.mode == MODE_DRUMS) return;
     for (int i = 0; i < numVoices; ++i) {
         Voice& v = voices[size_t(t * numVoices + i)];
-        if (!v.on || !v.held || v.pedalWaiting) continue;
+        if (!v.on || !v.held || v.pedalWaiting || (posted && !v.posted)) continue;
         if ((tr.mode != MODE_POLY || soloBlown(patchOf(v))) && v.nstack > 1) { // back to the note still held, as a mono synth does
             int w = 0;
             bool gone = false; // one key at a time: the same note struck twice in a row is two entries

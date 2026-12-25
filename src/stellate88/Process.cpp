@@ -297,6 +297,7 @@ void Engine::runCommand(const Command& c) {
     case Command::SetMix:
         if (cur != nullptr) applyMixField(cur->song, c.a, c.b, c.c, c.d, c.x);
         break;
+    case Command::Post: if (c.a >= 0 && c.a < numTracks && c.b >= 0 && c.b < maxInserts) inserts[c.a][c.b].postAct(c.c, c.d, int(c.x)); break;
     case Command::Table: table.act(c.a, c.reel, c.x); if (c.u) tableSeen.store(c.u, std::memory_order_release); break;
     case Command::Loop: // ---- THE LOOPER (section 60)
         switch (c.b) {
@@ -1061,6 +1062,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (poison == -2 - t) { aL[t][0] = std::numeric_limits<float>::quiet_NaN(); poison = -1; } // (tests: testPoison)
         if (tr.phase) for (int i = 0; i < n; ++i) { aL[t][i] = -aL[t][i]; aR[t][i] = -aR[t][i]; } // (the polarity, at the input)
         FxCtx tctx = songCtx; // (the track's: its newest note, its tuning)
+        PostedNotes nextDoor; // (what a POST OFFICE here leaves with another track)
+        tctx.next = &nextDoor;
+        tctx.struck = &rt.struck;
         tctx.tune = tr.retuned ? tr.tune.data() : tr.mode == 3 ? nullptr : songCtx.tune;
         if (tr.nInserts > 0) {
             uint64_t best = 0;
@@ -1121,6 +1125,17 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         {
             float gr = 0;
             st.drone[t].on = false;
+            // (pressed as a key would be, on its sample. Not recorded, and never on the track it came from)
+            for (int k = 0; k < nextDoor.n; ++k) {
+                const PostedNote& q = nextDoor.at[k];
+                if (q.to < 0 || q.to >= S.nTracks || q.to == t) continue;
+                const uint64_t on = sampleClock + uint64_t(std::max(double(n), q.in));
+                if (numLive + 2 > maxLive) continue; // (the key down and its key up, or neither)
+                pushLive(on, ev::ON, q.to, q.note, q.vel, NOTE_POSTED);
+                pushLive(on + uint64_t(std::max(1.0, q.len)), ev::OFF, q.to, q.note, 64, NOTE_POSTED);
+            }
+            st.post[t].on = false;
+            for (int k = tr.nInserts; k-- > 0;) if (tr.inserts[size_t(k)].on) if (const post::Report* q = inserts[t][k].postReport()) if (q->on) st.post[t] = *q;
             for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].drone) if (const drone::Unit* d = inserts[t][k].droneUnit()) d->report(st.drone[t]);
             for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].on) gr = std::max(gr, inserts[t][k].reduction());
             st.mix.dynGr[t] = gr;
@@ -1739,6 +1754,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         else std::sort(due, due + nd, [](const Due& a, const Due& b) { return a.pos < b.pos || (a.pos == b.pos && a.seq < b.seq); });
     }
 
+    for (int t = 0; t < numTracks; ++t) trk[size_t(t)].struck.settle();
     int pos = 0, di = 0, mj = 0, fi = 0;
     const uint64_t end = sampleClock + uint64_t(n);
     const int recT = rs.state > 0 && rs.track >= 0 ? rs.track : -1;
@@ -1777,7 +1793,8 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         if (nextLive <= nextDue && nextLive <= nextMidi && li >= 0) {
             const LiveEv e = liveQ[li];
             liveQ[li] = liveQ[--numLive];
-            if (e.layer >= 0) { if (e.type == ev::ON) noteOnLayer(e.t, e.layer, e.note, e.vel, e.flags); else noteOffLayer(e.t, e.layer, e.note, e.vel); }
+            if (e.flags & NOTE_POSTED) { if (e.type == ev::ON) postOn(e.t, e.note, e.vel); else postOff(e.t, e.note); }
+            else if (e.layer >= 0) { if (e.type == ev::ON) noteOnLayer(e.t, e.layer, e.note, e.vel, e.flags); else noteOffLayer(e.t, e.layer, e.note, e.vel); }
             else if (e.type == ev::ON) noteOn(e.t, e.note, e.vel, e.flags);
             else noteOff(e.t, e.note, e.vel);
             continue;

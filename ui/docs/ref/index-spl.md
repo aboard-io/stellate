@@ -1992,6 +1992,13 @@ This index lists every function, library function, command and block word of SPL
 - [polysub](lib-euro-voices.md#polysub), The euro-voices library
 - [pop](functions.md#pop), Built-in functions
 - [pose](lib-neon.md#pose), The neon library
+- [post.bell](cmd-insert.md#post-bell), Insert commands
+- [post.do](cmd-insert.md#post-do), Insert commands
+- [post.move](cmd-insert.md#post-move), Insert commands
+- [post.nextDoor](cmd-insert.md#post-nextdoor), Insert commands
+- [post.put](cmd-insert.md#post-put), Insert commands
+- [post.snail](cmd-insert.md#post-snail), Insert commands
+- [post.use](cmd-insert.md#post-use), Insert commands
 - [pot](lib-euro.md#pot), The euro library
 - [pow](functions.md#pow), Built-in functions
 - [practice](lib-genres.md#practice), The genres library
