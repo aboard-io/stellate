@@ -1,0 +1,23 @@
+# @title Heterophony
+# @about Heterophony: one tune by several players at once, each in their own way.
+
+let example = {
+  name: "Heterophony",
+  kind: "one tune, many ways",
+  place: "Among others the Arab world, Turkey, China, Japan, Java and Ireland",
+  region: "Everywhere",
+  who: "Groups in which everyone knows the tune",
+  bpm: 84,
+  parts: [
+    {name: "WITH ORNAMENTS", sound: "Flute, model", text: "d5@3 e5@1 d5@2 f5@2 g5@3 a5@1 g5@4 | f5@2 g5@1 f5@1 e5@4 d5@1 e5@1 d5@6"},
+    {name: "PLAIN", sound: "Koto, model", text: "d4@6 f4@2 g4@8 | f4@4 e4@4 d4@8"},
+  ],
+  marks: [{at: 0, len: 32, says: "One tune, heard twice at once"}],
+  use: "Both play one tune. The plain part keeps its long notes, and the other turns round them. Nobody plays a chord, and nobody plays a second tune.",
+  varies: "How far a player may leave the tune, and who may, is different in each music. This is a teaching example, and belongs to none of them.",
+  sure: "own",
+  source: ["Wikipedia: Heterophony", "The tune: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="melody/everywhere/heterophony" thing=example play=true

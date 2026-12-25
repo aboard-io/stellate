@@ -114,6 +114,8 @@ function meterInfo(meter, spb) {
     };
   }
   const total = raw.reduce((a, b) => a + b, 0);
+  // a cycle of the theory shelf says what the hands do at each part (S88World.marks)
+  const signs = Array.isArray(m.signs) && m.signs.length === raw.length ? m.signs : null;
   const isTeental = raw.length === 4 && raw.every(x => x === 4)
     && (/teental/i.test(m.cycleName || '') || (num === 16 && den === 4));
   const isJhaptal = raw.length === 4 && raw[0] === 2 && raw[1] === 3 && raw[2] === 2 && raw[3] === 3;
@@ -124,7 +126,10 @@ function meterInfo(meter, spb) {
   for (let i = 0; i < raw.length; i++) {
     const step = acc * steps / total;
     let kind = i === 0 ? 'sam' : 'accent';
-    if (isTeental || isJhaptal) kind = i === 0 ? 'sam' : i === 2 ? 'khali' : 'tali';
+    if (signs) {
+      kind = signs[i] === 'wave' ? 'khali' : signs[i] === 'sam' || signs[i] === 'start' ? 'sam' : signs[i] === 'part' ? 'accent' : 'tali';
+      if (m.ends) { accents.push({ step: (acc + raw[i] - 1) * steps / total, group: i, len: raw[i], kind }); acc += raw[i]; continue; }
+    } else if (isTeental || isJhaptal) kind = i === 0 ? 'sam' : i === 2 ? 'khali' : 'tali';
     else if (isRupak) kind = i === 0 ? 'khali' : 'tali';
     accents.push({ step, group: i, len: raw[i], kind });
     acc += raw[i];

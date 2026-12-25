@@ -1,0 +1,25 @@
+# @title Kotekan telu
+# @about Kotekan telu: two players share one fast line of three notes.
+
+let example = {
+  name: "Kotekan telu",
+  said: "telu means three",
+  kind: "interlocking parts",
+  place: "Bali, Indonesia",
+  region: "Southeast Asia",
+  who: "Pairs of players on bronze keys, the gangsa, in a gamelan",
+  bpm: 120,
+  parts: [
+    {name: "SANGSIH", sound: "Gamelan, FM", text: "-@1 d5@1 e5@1 -@1 d5@1 e5@1 -@1 d5@1 -@1 d5@1 e5@1 -@1 d5@1 e5@1 -@1 d5@1 | -@1 d5@1 e5@1 -@1 d5@1 e5@1 -@1 d5@1 -@1 d5@1 e5@1 -@1 d5@1 e5@1 -@1 d5@1"},
+    {name: "POLOS", sound: "Gamelan, FM", text: "c5@1 d5@1 -@1 c5@1 d5@1 -@1 c5@1 d5@1 c5@1 d5@1 -@1 c5@1 d5@1 -@1 c5@1 d5@1 | c5@1 d5@1 -@1 c5@1 d5@1 -@1 c5@1 d5@1 c5@1 d5@1 -@1 c5@1 d5@1 -@1 c5@1 d5@1"},
+    {name: "POKOK", sound: "Gamelan, FM", text: "c4@8 d4@8 | e4@8 c4@8"},
+  ],
+  marks: [{at: 0, len: 32, says: "Three, three and two, over a slow tune"}],
+  use: "Polos has the two lower notes and sangsih the two upper ones. They meet on the middle note. Leave one of them out and the line has holes. The slow tune below is the pokok.",
+  varies: "The three notes here are C, D and E, and stand for the first three keys of a Balinese instrument, which are tuned otherwise. A real kotekan follows its pokok and changes with it.",
+  sure: "varies",
+  source: ["Wikipedia: Kotekan", "This pokok: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/bali/kotekan-telu" thing=example play=true

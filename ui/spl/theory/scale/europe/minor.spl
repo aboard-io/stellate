@@ -1,0 +1,21 @@
+# @title Minor
+# @about Minor: the major scale's notes begun from its sixth.
+
+let scale = {
+  name: "Minor",
+  kind: "mode",
+  place: "Europe",
+  region: "Europe",
+  who: "Singers and players of church, court and folk music",
+  steps: [0, 200, 300, 500, 700, 800, 1000],
+  names: ["la", "ti", "do", "re", "mi", "fa", "sol"],
+  king: 5,
+  rests: [1, 5],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  use: "Composers raise the seventh when they want it to pull home, and then the sixth with it.",
+  sure: "sources",
+  source: ["Wikipedia: Minor scale"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/europe/minor" thing=scale play=true

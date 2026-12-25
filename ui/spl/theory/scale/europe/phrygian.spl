@@ -1,0 +1,21 @@
+# @title Phrygian
+# @about Phrygian: a minor scale with a low second.
+
+let scale = {
+  name: "Phrygian",
+  kind: "mode",
+  place: "Europe",
+  region: "Europe",
+  who: "Singers and players of church, court and folk music",
+  steps: [0, 100, 300, 500, 700, 800, 1000],
+  names: ["mi", "fa", "sol", "la", "ti", "do", "re"],
+  king: 6,
+  rests: [1, 6],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  use: "The second falls to the first and closes the phrase, as the leading note does in major.",
+  sure: "sources",
+  source: ["Wikipedia: Phrygian mode"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/europe/phrygian" thing=scale play=true

@@ -1,0 +1,24 @@
+# @title Twelve-bar blues
+# @about Twelve-bar blues: three lines of four bars on three chords.
+
+let example = {
+  name: "Twelve-bar blues",
+  said: "one plain form of it, in C",
+  kind: "chord cycle",
+  place: "African American communities of the southern United States",
+  region: "North America",
+  who: "Blues singers, guitarists and pianists, then jazz, rock and roll and more",
+  bpm: 104,
+  parts: [
+    {name: "CHORDS", sound: "Upright piano, model", text: "[e3,bb3]@12 [e3,bb3]@4 | [e3,bb3]@16 | [e3,bb3]@12 [e3,bb3]@4 | [e3,bb3]@16 | [eb3,a3]@12 [eb3,a3]@4 | [eb3,a3]@16 | [e3,bb3]@12 [e3,bb3]@4 | [e3,bb3]@16 | [f3,b3]@16 | [eb3,a3]@16 | [e3,bb3]@12 [e3,bb3]@4 | [e3,bb3]@16"},
+    {name: "BASS", sound: "Upright bass, model", text: "c2@4 e2@4 g2@4 a2@4 | bb2@4 a2@4 g2@4 e2@4 | c2@4 e2@4 g2@4 a2@4 | bb2@4 a2@4 g2@4 e2@4 | f2@4 a2@4 c3@4 d3@4 | eb3@4 d3@4 c3@4 a2@4 | c2@4 e2@4 g2@4 a2@4 | bb2@4 a2@4 g2@4 e2@4 | g2@4 b2@4 d3@4 b2@4 | f2@4 a2@4 c3@4 a2@4 | c2@4 e2@4 g2@4 a2@4 | bb2@4 a2@4 g2@4 e2@4"},
+  ],
+  marks: [{at: 0, len: 64, says: "C7"}, {at: 64, len: 32, says: "F7"}, {at: 96, len: 32, says: "C7"}, {at: 128, len: 16, says: "G7"}, {at: 144, len: 16, says: "F7"}, {at: 160, len: 32, says: "C7"}],
+  use: "Each of the three lines starts further from home. Words often go with them as a line, the same line again, and an answer. All three chords have a flat seventh, and none of them asks to move on, which a European rule would expect.",
+  varies: "Many players go to F7 in bar 2 as well, and many end on G7 to turn round. The older blues have 11 bars, or 13, or as many as the words need.",
+  sure: "sources",
+  source: ["Wikipedia: Twelve-bar blues", "The bass line and the chord shapes: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/united-states/twelve-bar-blues" thing=example play=true

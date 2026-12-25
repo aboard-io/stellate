@@ -108,6 +108,17 @@ Cellular automata as music, for LifeLab and LIFE SUBs; the engine has the same i
 - `RULES`, `FAMILIES`, `shape(name, rows, cols, rule)`, `shapesFor(rule)`: what there is to choose from.
 - `parse(text)`, `typed(text)`, `nameOf(rule)`: a rule's text, what a person types, what it is called.
 
+## Public API: `S88World`
+
+The theory shelf (docs/THEORY-PLAN.md): the records of ui/spl/theory, by id.
+
+- `put(list)`, `get(id)`, `all(kind)`, `find(kind, text)`, `sort(x)`: the shelf. `A.worldReady()` fills it.
+- A rhythm: `steps`, `rows`, `hits`, `lengths` (rows with a length of their own), `marks` (the parts of the cycle and what the
+  hands do), `meter`, `bpm`.
+- A scale or tuning: `keys` (the key each note sits on), `tuning` (the twelve keys at its cents), `nearest` (the engine's scale
+  most like it), `degree`, `say` (what it says of one key: in it, on the way up, down, a rest), `phrase`.
+- A song: `now(song)` (what of the shelf it still keeps to), `why(song)` (what is in it, named, with only what can be counted).
+
 ## Files
 
 - `theory.js`
@@ -119,5 +130,6 @@ Cellular automata as music, for LifeLab and LIFE SUBs; the engine has the same i
 - `rhythm.js`
 - `abc.js`
 - `automata.js`
+- `world.js`
 
 Uses: engine.

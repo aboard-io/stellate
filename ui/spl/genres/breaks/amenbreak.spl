@@ -1,0 +1,40 @@
+# AMENBREAK
+let genre = {
+  name: "AMENBREAK", group: "BREAKS", year: 1969, place: "Washington", tempo: 136,
+  feel: {swing: 58, loose: true},
+  key: "E", scale: "mixolydian", tune_scale: "blues",
+  harmony: {
+    voicing: "sevenths", verse: [[1, 1, 4, 5, 1, 1, 4, 5], [1, 1, 4, 4, 1, 1, 7, 4]],
+    chorus: [[1, 1, 4, 5, 1, 1, 4, 5], [1, 4, 7, 4]], bridge: [4, 4, 5, 5],
+  },
+  form: {even: true},
+  dials: {dropouts: 20, ghosts: 30, half_time: 0, chops: 45, echo: 20, dirt: 10},
+  drums: {
+    kick: [0, 2, 6, 10, 13],
+    snare: [4, 7, 9, 12, 15],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    then: [{}, {kick: [0, 2, 10], snare: [4, 7, 9, 14]}, {kick: [2, 3, 10], snare: [1, 4, 7, 9, 14], open_hat: [10]}],
+    with_bass: true, kit: "Room kit, sampled", reverb: 10,
+    effect: {type: "warm", amount: 50, mix: 90},
+  },
+  beat: {style: "breaks"},
+  bass: {
+    sound: "Sub bass", player: "UPRIGHT", level: 1, reverb: 4,
+    effect: {type: "warm", amount: 65, mix: 100},
+  },
+  chords: {
+    sound: "Brass section, model", player: "HORNS", level: 1, dark: 1, pan: -7, reverb: 24,
+    effect: {type: "phaser", amount: 45, mix: 90},
+    moves: {shape: "tremolo", depth: 35, every: "1/8"},
+    grows: {type: "FIR ECHO", low: 8, high: 22},
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "RAP", level: -1,
+    pan: 11, echo: 25, reverb: 25, effect: {type: "warm", amount: 60, mix: 90},
+    moves: {shape: "vibrato", depth: 1},
+  },
+  bassline: {style: "reese"},
+  comping: {style: "horn stabs"},
+  melody: {style: "horn riff", held: 50, rests: 55},
+  style: {sound: "breakbeat", mix: "BREAKBEAT"},
+}

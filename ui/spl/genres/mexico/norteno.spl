@@ -1,0 +1,43 @@
+# NORTENO
+let genre = {
+  name: "NORTENO", group: "MEXICAN", year: 1955, place: "Monterrey", tempo: 132,
+  feel: {swing: 52, loose: true},
+  key: "A#",
+  harmony: {
+    verse: [[1, 5, 5, 1], [1, 1, 5, 5]], chorus: [[1, 5, 5, 1], [4, 1, 5, 1]],
+    bridge: [4, 4, 5, 5],
+  },
+  form: {even: true},
+  dials: {trills: 20, runs: 20, thirds: 25, answers: 25, stops: 10, accents: 20},
+  drums: {
+    kick: [0, 8],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [2, 6, 10, 14],
+    kit: "Room kit, sampled", level: -1, reverb: 19,
+  },
+  beat: {style: "latin"},
+  bass: {
+    sound: "Upright bass, model", player: "UPRIGHT", level: 2, reverb: 1,
+    effect: {type: "warm", amount: 30, mix: 50},
+  },
+  chords: {
+    sound: "Accordion, model", player: "ACCORDION", level: 2, pan: -9, reverb: 25,
+    effect: {type: "chorus", amount: 40, mix: 60},
+    moves: {shape: "tremolo", depth: 16, every: "1/8"},
+    grows: {type: "HALL 16", low: 5, high: 14},
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", in_thirds: true,
+    sings: "LATIN", level: -2, dark: 2, pan: 12, echo: 10, reverb: 26,
+    moves: {shape: "vibrato", depth: 1},
+  },
+  bassline: {style: "oompah"},
+  comping: {style: "polka"},
+  melody: {
+    style: "polka", notes: [5, 9], triplets: 16, pickups: 50, range: [-1, 9], leaps: 32,
+  },
+  rhythm: {sound: "Twelve-string, model", plays: "strum", level: -15},
+  counter: {sound: "Accordion, model", plays: "answers", level: -2},
+  style: {sound: "latin", mix: "MEXICAN"},
+}

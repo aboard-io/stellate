@@ -1,0 +1,21 @@
+# @title Mixolydian
+# @about Mixolydian: a major scale with a low seventh.
+
+let scale = {
+  name: "Mixolydian",
+  kind: "mode",
+  place: "Europe",
+  region: "Europe",
+  who: "Singers and players of church, court and folk music",
+  steps: [0, 200, 400, 500, 700, 900, 1000],
+  names: ["sol", "la", "ti", "do", "re", "mi", "fa"],
+  king: 5,
+  rests: [1, 5],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  use: "Folk fiddling, blues-rock and much Brazilian music from the northeast use it.",
+  sure: "sources",
+  source: ["Wikipedia: Mixolydian mode"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/europe/mixolydian" thing=scale play=true

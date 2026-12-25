@@ -20,6 +20,9 @@ const runtime = {
   host: null,
   raf: 0,
   lastTs: 0,
+  pace: null, // when to draw, the needle, and the one measurement it follows (ui/kit/true-lamps.js)
+  needle: null,
+  level: null,
   dom: null,
   statusMsg: 'Press Power to hear it.',
   keyHandler: null,
@@ -574,16 +577,16 @@ function renderLiveFrame() {
     else if (id.startsWith('osc.2')) lvl = rt.oscLevels[2];
     else if (id === 'mix.ext') lvl = rt.extLevel;
     else if (id === 'volume') lvl = rt.vu;
-    else if (id === 'cutoff' || id === 'emphasis' || id === 'contourAmt') lvl = rt.filterEnv;
-    else if (id.startsWith('a')) lvl = rt.ampEnv;
+    else if (id === 'cutoff' || id === 'emphasis' || id === 'contourAmt') lvl = rt.on ? 0.6 : 0;
+    else if (id.startsWith('a')) lvl = rt.on ? 0.6 : 0;
     else if (id === 'modMix') lvl = rt.modLevel;
     el.style.opacity = (pwr * Math.min(0.85, lvl * 0.9)).toFixed(2);
   });
 
-  // Filter 24 dB/oct live response curve
+  // Filter 24 dB/oct response curve, as its knobs are set
   const fCurveEl = svg.querySelector('[data-curve="filter"]');
   if (fCurveEl) {
-    const pts = dsp.filterResponseCurve(s.cutoff, s.emphasis, rt.filterEnv, s.contourAmt, 36);
+    const pts = dsp.filterResponseCurve(s.cutoff, s.emphasis, 0, s.contourAmt, 36);
     const d = pts.map((v, i) => `${i === 0 ? 'M' : 'L'} ${f1(716 + (i / (pts.length - 1)) * 210)} ${f1(163 - v * 36)}`).join(' ');
     fCurveEl.setAttribute('d', d);
     fCurveEl.style.opacity = (0.38 + pwr * 0.62).toFixed(2);
@@ -643,7 +646,6 @@ function notePress(midi) {
   if (!rt.manualKeys.includes(midi)) rt.manualKeys.push(midi);
   rt.activeMidi = midi;
   rt.gate = true;
-  rt.envTime = 0;
   if (runtime.splReady && runtime.spl) runtime.spl.noteOn(midi, 108);
   else if (runtime.audio) runtime.audio.noteOn(midi, s);
 }
@@ -854,6 +856,16 @@ function bindControlEvents(box) {
   });
 }
 
+const onTrack = () => { const at = runtime.splReady && runtime.spl && runtime.spl.info(); return at ? at.track : -1; };
+/** what is heard of it, for its lights: its track's level and voices from the engine, or its own small sound where there is none. The
+ * scope can only see the whole project, so it draws while this is all that sounds */
+function listen(secs) {
+  const T = root.S88True, W = root.S88Web, t = onTrack(); let on, wave = null, level;
+  if (t >= 0) { on = !!T.sounds(t); level = T.loud(runtime.level.rms()); wave = on && T.alone(t) && W && W.masterScope ? W.masterScope() : null; }
+  else { wave = runtime.audio ? runtime.audio.readScope() : null; const loud = T.rms(wave); on = loud > 0.0005; level = T.loud(loud); }
+  DSP().readings(runtime.state, runtime.rt, on, T.still() ? runtime.needle.at(level) : runtime.needle.to(level, secs), wave);
+}
+
 function tick(ts) {
   if (!runtime.box || !runtime.state) return;
   const dt = runtime.lastTs ? Math.min(0.08, (ts - runtime.lastTs) / 1000) : 0.016;
@@ -866,10 +878,10 @@ function tick(ts) {
     } else if (runtime.audio) {
       if (runtime.rt.pendingNoteOn != null) runtime.audio.noteOn(runtime.rt.pendingNoteOn, runtime.state);
       if (runtime.rt.pendingNoteOff != null) runtime.audio.noteOff(runtime.rt.pendingNoteOff, runtime.state);
-      runtime.audio.readScope(runtime.rt.scope);
     }
   }
-  renderLiveFrame();
+  const secs = runtime.pace.due(ts);
+  if (secs) { listen(secs); renderLiveFrame(); }
   runtime.raf = root.requestAnimationFrame(tick);
 }
 
@@ -915,7 +927,8 @@ function mount(container, host) {
   root.addEventListener('keydown', runtime.keyHandler);
   root.addEventListener('keyup', runtime.keyUpHandler);
 
-  runtime.lastTs = 0;
+  runtime.lastTs = 0; const T = root.S88True;
+  runtime.pace = T.pace(container); runtime.needle = T.needle(); runtime.level = T.level(() => { const t = onTrack(); return t >= 0 && T.sounds(t) ? { t } : null; });
   runtime.raf = root.requestAnimationFrame(tick);
   updateDomFromState();
 }
@@ -926,6 +939,7 @@ function stop() {
   if (runtime.keyUpHandler) { root.removeEventListener('keyup', runtime.keyUpHandler); runtime.keyUpHandler = null; }
   if (runtime.pointerUpHandler) { root.removeEventListener('pointerup', runtime.pointerUpHandler); runtime.pointerUpHandler = null; }
   if (runtime.audio) { runtime.audio.stop(); runtime.audio = null; }
+  if (runtime.level) { runtime.level.stop(); runtime.level = null; }
   if (runtime.spl) { runtime.spl.dispose(); runtime.spl = null; runtime.splReady = false; }
   runtime.box = null;
   runtime.dom = null;

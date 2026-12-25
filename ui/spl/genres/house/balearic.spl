@@ -1,0 +1,47 @@
+# BALEARIC
+let genre = {
+  name: "BALEARIC", from: "HOUSE", group: "DOWNTEMPO", year: 2011, place: "Montreal",
+  tempo: 104,
+  feel: {swing: 56, loose: true},
+  key: "E", scale: "major", tune_scale: "major",
+  harmony: {
+    voicing: "ninths", verse: [[1, 4, 2, 4], [1, 4, 1, 5]],
+    chorus: [[1, 4, 2, 4], [1, 6, 2, 4]], bridge: [4, 4, 5, 5],
+  },
+  form: {plan: "song", bars: 8},
+  timeline: {steps: none, follow: none},
+  dials: {
+    layers: 30, dropouts: none, octaves: none, broken: 25, strum: 15, claps: 10, stomp: none,
+    pocket: none, space: 65, echo: 25,
+  },
+  drums: {
+    kick: [0, 6, 8],
+    snare: [4, 12],
+    clap: [],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14, 15],
+    open_hat: [],
+    rim: [],
+    then: none,
+    level: 1, echo: 10, reverb: 40, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  beat: {style: "boom bap"},
+  bass: {
+    player: "SUB BASS", level: 2, reverb: 1, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  chords: {
+    sound: "Soft saw pad", player: "PAD", level: -2, pan: 7, chorus: 0, echo: 13, reverb: 19,
+    effect: none, moves: none, grows: {type: "CLOUD", low: 10, high: 28},
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "AIRY", level: -2,
+    dark: 1, pan: 13, chorus: 40, echo: 30, reverb: 60, effect: none,
+    moves: {shape: "wobble", depth: 10, every: "2 bars"},
+  },
+  bassline: {style: "deep house"},
+  comping: {style: "pads"},
+  melody: {
+    style: "long tones", by: {song: 2, riff: 2}, notes: [2, 6], offbeat: 40, leaps: 34,
+  },
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -14},
+  style: {sound: "chill", glue: 4},
+}

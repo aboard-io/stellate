@@ -1,0 +1,89 @@
+# TARAB: the singer takes one line again and again, each time another way, and the small ensemble follows a
+# moment behind, every player with the same tune in their own way. Maqam rast, whose third lies between major
+# and minor.
+let genre = {
+  name: "TARAB", group: "ARAB MAQAM", year: 1934, place: "Cairo", tempo: [66, 84],
+  feel: {swing: 52},
+  key: ["C", "D"], scale: "rast", tune_scale: "rast",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
+  },
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Muqaddima", bars: 8, with: ["drums", "bass", "chords", "counter", "texture"]}, {role: "verse", name: "Layali", bars: 8, with: ["lead", "chords", "drone"], tempo: [66, 70]}, {role: "verse", name: "Madhhab", bars: 16}, {role: "bridge", name: "Ghusn", bars: 16, tempo: 96}, {role: "verse", name: "Madhhab", bars: 8}, {role: "chorus", name: "Ghusn", bars: 16, tempo: [98, 106]}, {role: "verse", name: "Madhhab", bars: 8}],
+    key_change: -1,
+  },
+  practice: "heterophony", turns: [6, 2],
+  dials: {trills: 10, melisma: 15, slides: 15, varies: 40, rubato: 15},
+  drums: {
+    kick: [{at: 0, hard: true}, 8],
+    snare: [2, 6, 12, {at: 15, chance: 25}],
+    hat: [{at: 4, chance: 40}, {at: 10, chance: 50}, {at: 14, chance: 60}],
+    cycle: true, kit: "World kit, model", level: 6, reverb: 18,
+  },
+  beat: {style: "hand drums"},
+  bass: {sound: "Double bass, model", player: "CONTRABASS", reverb: 17},
+  chords: {
+    sound: "Oud, model", player: "OUD", plays: "line", level: 18, pan: -25, reverb: 24,
+  },
+  lead: {
+    sound: "Alto, sung", player: "SINGER", sings: "MAQAM", level: 3, pan: 1, echo: 6,
+    reverb: 36,
+  },
+  bassline: {style: "drone and pulse"},
+  comping: {style: "heterophony"},
+  melody: {
+    style: "tarab", by: {song: 3, unfold: 1, answer: 1}, notes: [4, 8], triplets: 12, rests: 38,
+  },
+  drone: {sound: "Cello, model", plays: "drone", level: -14},
+  texture: {sound: "Koto, model", plays: "running", player: "QANUN", level: 10},
+  counter: {sound: "Violin, model", plays: "varied", player: "KAMANJA", level: -4},
+  voice: {sound: "Tenor duet, sung", plays: "refrain", player: "CHORUS", level: 0},
+  style: {sound: "world", mix: "ARABIC", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "One singer who says a line again and again, never twice the same",
+    "A maqam with steps between the keys: here rast",
+    "A small ensemble playing one tune together, each in their own way",
+    "A stressed low stroke and dry high ones on the hand drum, round and round",
+    "An opening without a beat",
+    "A chorus that brings back the refrain",
+  ],
+  tempo: [60, 88],
+  meter: ["4/4"],
+  scale: ["rast"],
+  steps: {kick: [0, 8], snare: [2, 6, 12]},
+  chords: "none",
+  has: ["alto", "oud", "koto", "violin", "tenor", "darbuka", "riq"],
+  lacks: ["chords", "drum kit"],
+  rhythm: "Maqsum, a cycle of four beats: low, high, rest, high, low, rest, high. The singer comes late against it.",
+  melody: "By step, in short groups that open the mode from the bottom, with turns and slides and a fall to the home note.",
+  harmony: "None. The home note is held; the players move with the voice a moment behind it.",
+  instruments: "Voice; oud, qanun, violin, double bass; riq and darbuka; a few voices for the refrain.",
+  form: "The ensemble opens, the singer improvises without drums, then refrain and verses by turns, each longer and higher.",
+  production: "A theatre, the voice near, the hall answering.",
+  who: "Umm Kulthum, Mohammed Abdel Wahab, Sabah Fakhri; the composers Riad al-Sunbati and Zakaria Ahmed",
+  where: "Cairo and Aleppo",
+  when: "The word is medieval; the concert style here is of the 1930s to the 1960s",
+  from: ["Ottoman and Arab art music", "Qur'an recitation", "muwashshah"],
+  led_to: ["film song", "arab pop"],
+  hear: ["Al-Atlal, Umm Kulthum, 1966", "Enta Omri, Umm Kulthum, 1964"],
+  articles: [
+    "Tarab",
+    "Umm Kulthum",
+    "Takht (music)",
+    "Arabic maqam",
+    "Rast (maqam)",
+    "Rhythm in Arabic music",
+    "Al-Atlal",
+  ],
+  sure: "fairly",
+  own: ["The strokes of maqsum, the tempo, and the year of Enta Omri"],
+  cannot: [
+    "The qanun is a koto: we have no qanun, and no ney",
+    "The half-flat steps stand still: singers move them, higher going up",
+    "Tarab is what passes between singer and listeners, and nobody calls back here",
+  ],
+}

@@ -1,0 +1,21 @@
+# @title Minor pentatonic
+# @about Minor pentatonic: five notes with no half steps, dark side up.
+
+let scale = {
+  name: "Minor pentatonic",
+  kind: "scale",
+  place: "United States",
+  region: "North America",
+  who: "Blues singers and guitarists, and all who learned from them",
+  steps: [0, 300, 500, 700, 1000],
+  names: ["1", "flat 3", "4", "5", "flat 7"],
+  king: 4,
+  rests: [1, 4],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  use: "Rows of five notes without half steps are found on every continent. This is the one guitarists learn first.",
+  sure: "sources",
+  source: ["Wikipedia: Pentatonic scale"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/united-states/minor-pentatonic" thing=scale play=true

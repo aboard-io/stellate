@@ -1,0 +1,22 @@
+# @title Yu mode
+# @about Yu mode: the five notes heard from the fifth, yu.
+
+let scale = {
+  name: "Yu mode",
+  native: "羽调式",
+  kind: "mode",
+  place: "China",
+  region: "East Asia",
+  who: "Players of guqin, pipa, erhu and dizi, and singers",
+  steps: [0, 300, 500, 700, 1000],
+  names: ["yu", "gong", "shang", "jue", "zhi"],
+  king: 4,
+  rests: [1, 4],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  use: "The five modes share one set of notes. The note a tune ends on gives the mode its name. Two more notes, bian, may pass between.",
+  sure: "sources",
+  source: ["Wikipedia: Chinese musicology"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/china/yu" thing=scale play=true

@@ -1,0 +1,26 @@
+# @title Lesnoto
+# @about Lesnoto: a dance of 7 quick counts, 3 + 2 + 2.
+use "world"
+
+let rhythm = {
+  name: "Lesnoto",
+  native: "лесното",
+  kind: "dance",
+  place: "North Macedonia and Bulgaria",
+  region: "Europe",
+  who: "Dancers, and the tapan (a two-headed drum) that leads them",
+  pulses: 7,
+  groups: [3, 2, 2],
+  step: 2,
+  tempo: 280,
+  strokes: "dum - ka | tak - | tak -",
+  hits: tapan_strokes(),
+  kit: tapan(),
+  use: "Slow, quick, quick: the seven of the rachenitsa with the long beat first, and gentler.",
+  varies: "The drummer's strokes are free. These mark where each step of the dance begins.",
+  sure: "sources",
+  source: ["Wikipedia: Aksak"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/balkans/lesnoto" thing=rhythm play=true

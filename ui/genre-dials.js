@@ -161,8 +161,9 @@ function play(c, dials, groups) {
 }
 /** the tempo's points, {bar, bpm, to} as a song keeps them, or null. steps: a bar's steps as the machine counts them */
 function time(c, dials, bpm, steps) {
-  const l = turned(dials, 'time'); if (!l.length) return null;
+  const l = turned(dials, 'time'), pace = (root.S88Ensemble || require('./generators/ensemble.js')).pace(c.secs); if (!l.length && !pace) return null;   // (pace: what the sections say of their own speed)
   const curves = l.map(([n, v]) => { c.dial = n; const p = []; DIALS[n].time(c, v, (at, x) => p.push([Math.max(0, at), x])); p.sort((a, b) => a[0] - b[0]); if (!p.length || p[0][0] > 0) p.unshift([0, 1]); return p; });
+  if (pace) curves.push(pace);
   const read = (p, at) => { let i = 0; while (i + 1 < p.length && p[i + 1][0] <= at) ++i; const a = p[i], b = p[i + 1]; return !b ? a[1] : a[1] + (b[1] - a[1]) * (at - a[0]) / (b[0] - a[0] || 1); };
   const ats = [...new Set(curves.flat().map(p => Math.round(p[0] * steps)))].filter(s => s <= c.total * steps).sort((a, b) => a - b);
   return ats.map(s => ({ bar: s / 16, bpm: Math.round(clamp(bpm * curves.reduce((x, p) => x * read(p, s / steps), 1), 20, 300) * 10) / 10, to: 'LINE' }));

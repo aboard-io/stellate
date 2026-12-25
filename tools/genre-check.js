@@ -1,0 +1,95 @@
+// What the band makes of a genre, held against what the reading in its script says the music is. A script has two parts:
+// `let genre = {...}`, what is played, and `let reading = {...}`, what the music is (docs/GENRE-READING.md).
+//   node tools/genre-check.js NAME [NAME...]    these genres, each claim and what was made
+//   node tools/genre-check.js --family N        every genre of a family (ui/spl/genres/families.json, from 1)
+//   node tools/genre-check.js                   every genre that has a reading; --all: and fail for those without one
+// It builds the genre's song at three seeds and fails when one is outside its reading: tempo, metre, onsets, scale,
+// chords, sounds that must be there and sounds that must not.
+'use strict';
+const fs = require('fs'), path = require('path');
+const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v), text = v => typeof v === 'string' && !!v.trim(), texts = (v, a, b) => Array.isArray(v) && v.length >= a && v.length <= b && v.every(text);
+const SEEDS = [1, 7, 88], LANES = { kick: 0, snare: 1, clap: 2, hat: 3, open_hat: 4, tom: 5, rim: 6, bell: 7 };
+const CHORDS = ['none', 'one', 'few', 'many'], SURE = ['well', 'fairly', 'little'];
+
+// ---- the parts of a reading: [what is wrong with a value, or ''], whether it must be there
+const prose = most => v => !text(v) ? 'needs words' : v.length > most ? 'has ' + v.length + ' letters and room for ' + most : '';
+const some = (a, b) => v => texts(v, a, b) ? '' : 'needs ' + a + ' to ' + b + ' entries, in words';
+const PARTS = {
+  defines: [some(3, 6), 1], tempo: [v => Array.isArray(v) && v.length === 2 && v.every(x => x >= 20 && x <= 300) && v[0] <= v[1] ? '' : 'needs [slowest, fastest], in beats a minute as the program counts them', 1],
+  meter: [some(1, 6), 1], scale: [v => Array.isArray(v) && v.length && v.every(x => text(x) || Array.isArray(x)) ? '' : 'needs the names of its scales, or half steps', 1],
+  steps: [v => isMap(v) && Object.entries(v).every(([k, l]) => k in LANES && Array.isArray(l) && l.length && l.every(s => Number.isInteger(s) && s >= 0)) ? '' : 'needs drums and the steps they cannot be without, such as {kick: [0, 8]}'],
+  chords: [v => CHORDS.includes(v) ? '' : 'needs ' + CHORDS.join(', '), 1], has: [some(1, 12), 1], lacks: [some(1, 12)],
+  rhythm: [prose(420), 1], melody: [prose(420), 1], harmony: [prose(420), 1], instruments: [prose(420), 1], form: [prose(420), 1], production: [prose(420), 1],
+  who: [prose(260), 1], where: [prose(160), 1], when: [prose(160), 1], from: [some(1, 8)], led_to: [some(1, 8)], hear: [some(2, 3), 1], articles: [some(1, 12), 1],
+  sure: [v => SURE.includes(v) ? '' : 'needs ' + SURE.join(', '), 1], own: [some(1, 8)], cannot: [some(1, 6)],
+};
+/** what is wrong with a reading's shape: ['tempo needs ...'] */
+function shape(r) {
+  if (!isMap(r)) return ['reading needs its parts, such as {defines: [...]}'];
+  const lost = Object.keys(r).filter(k => !PARTS[k]).map(k => k + ' is no part of a reading. It has ' + Object.keys(PARTS).join(', '));
+  return lost.concat(Object.entries(PARTS).map(([k, [bad, must]]) => r[k] === undefined ? must ? k + ' is missing' : '' : (s => s && k + ' ' + s)(bad(r[k]))).filter(Boolean));
+}
+
+// ---- what a song is made of
+const barsOf = (B, song, t) => { const l = B.flatten(song, t); return Array.from({ length: song.band.bars }, (_, b) => l[b] || []); };
+const padOf = (tr, n) => String(tr.kit?.[n]?.name || '').toLowerCase();
+/** the tracks: {name, sound, seat, bars, sung, kit, most: the notes it strikes at once, words: what `has` and `lacks` may name} */
+function players(B, song) {
+  const kits = B.presets().kits, M = song.band.members;
+  return song.tracks.map((tr, t) => {
+    const bars = barsOf(B, song, t), notes = bars.flat(), kit = !!tr.kit && tr.mode === 3 || kits.some(k => k.name === tr.sound), used = [...new Set(notes.map(n => n.n))];
+    const pads = kit ? used.map(n => padOf(tr, n) || String(kits.find(k => k.name === tr.sound)?.pads[n] || '').toLowerCase()) : [];
+    const sung = !!tr.patch?.ops?.some(o => o.type === 'VOICE' && o.level > 0), at = new Map(); if (!kit) for (const [b, l] of bars.entries()) for (const n of l) { const k = b + ':' + n.s; at.set(k, (at.get(k) || new Set()).add(n.n)); }
+    const chords = [...at.values()].filter(s => s.size > 2).length / Math.max(1, at.size), words = [tr.sound, tr.name, ...pads].filter(Boolean).map(s => String(s).toLowerCase());
+    if (sung) words.push('singer'); if (chords > 0.1) words.push('chords'); if (M[1] === t) words.push('bass'); if (kit && pads.includes('kick') && pads.some(p => /snare/.test(p))) words.push('drum kit');
+    return { t, name: tr.name, sound: tr.sound, seat: M.indexOf(t), bars, notes, kit, sung, chords, words, tr };
+  }).filter(p => p.notes.length);
+}
+const named = (p, want) => p.words.some(w => ['bass', 'chords', 'singer', 'drum kit'].includes(want) ? w === want : w.includes(want));
+/** a scale's pitches in half steps, by its name in a genre file */
+function pitches(G, B, w) { const r = G.make(Object.assign(JSON.parse(JSON.stringify(G.PLAIN)), { name: 'X', tune_scale: w }), {}).genre; return r && (G.Scales.steps(r.subj) || B.MODES[r.subj]); }
+
+/** each claim against each song: [{claim, made, ok}] */
+function check(B, G, name, reading, seeds = SEEDS) {
+  const out = [], say = (claim, made, ok, seed) => out.push({ claim, made, ok: !!ok, seed });
+  for (const seed of seeds) {
+    const song = B.build(null, { genre: name, seed }), P = players(B, song), N = B.pulse(song.band.meter).steps, tuned = k => song.tuning?.scale ? (k ? song.tuning.scale[k - 1] / 100 : 0) : k;
+    say('tempo ' + reading.tempo.join(' to '), Math.round(song.bpm), song.bpm >= reading.tempo[0] - 0.5 && song.bpm <= reading.tempo[1] + 0.5, seed);
+    const meter = G.meterOf({ meter: song.band.meter }); const free = song.band.text !== undefined && !P.some(p => p.kit);   // (a chant's words give its time)
+    say('meter ' + reading.meter.join(' or '), free ? 'free' : meter, reading.meter.includes(free ? 'free' : meter), seed);
+    // the tune: what the lead and the voices beside it sing and play, over the home note
+    const lines = P.filter(p => !p.kit && p.seat !== 1 && p.chords <= 0.1), tune = (lines.length ? lines : P.filter(p => !p.kit)).flatMap(p => p.bars.flatMap((l, b) => l.map(n => [((n.n - song.key - (song.band.lift && b >= song.band.lift.bar ? song.band.lift.by : 0)) % 12 + 12) % 12, n.l]))), all = tune.reduce((a, x) => a + x[1], 0);
+    const parts = reading.scale.map(w => { const l = pitches(G, B, w); return l ? tune.reduce((a, [k, n]) => a + (l.some(x => Math.abs(x - tuned(k)) < 0.26) ? n : 0), 0) / (all || 1) : 0; }), best = parts.indexOf(Math.max(...parts));
+    if (all) say('scale ' + reading.scale.map(s => [].concat(s).join(' ')).join(' or '), Math.round(parts[best] * 100) + '% of the tune in ' + [].concat(reading.scale[best]).join(' '), parts[best] >= 0.85, seed);
+    for (const [lane, steps] of Object.entries(reading.steps || {})) {
+      const round = 2 ** Math.ceil(Math.log2(Math.floor(Math.max(...steps) / N) + 1)),   // (a cycle of 1, 2, 4 or 8 bars)
+         from = song.band.form, hits = P.filter(p => p.kit).map(p => p.bars.map(l => l.filter(n => n.n === LANES[lane]).map(n => n.s)));
+      const share = Math.max(0, ...hits.map(h => { let n = 0, ok = 0; for (const f of from) for (let b = f.start; b + round <= f.start + f.bars; b += round) { const l = h.slice(b, b + round).flatMap((x, i) => x.map(s => s + i * N)); if (!l.length) continue; ++n; if (steps.every(s => l.includes(s))) ++ok; } return n ? ok / n : 0; }));
+      say(lane + ' on ' + steps.join(' '), 'in ' + Math.round(share * 100) + '% of its bars', share >= 0.6, seed);
+    }
+    const prog = new Set(song.scenes.flatMap(s => (song.progs.find(p => p.id === s.prog)?.chords || []).map(c => c.deg.toLowerCase()))).size, struck = P.some(p => p.chords > 0.1), many = !struck && prog < 2 ? 'none' : prog < 2 ? 'one' : prog < 6 ? 'few' : 'many';
+    say('chords: ' + reading.chords, many + ' (' + prog + ')', reading.chords === many || (reading.chords === 'none' && !struck && prog < 2) || (reading.chords === 'many' && prog > 3), seed);
+    for (const w of reading.has) say('has ' + w, P.some(p => w.split('|').some(x => named(p, x.trim().toLowerCase()))) ? 'there' : 'not in ' + P.map(p => p.name + ': ' + p.sound).join(', '), P.some(p => w.split('|').some(x => named(p, x.trim().toLowerCase()))), seed);
+    for (const w of reading.lacks || []) { const p = P.find(p => named(p, w.toLowerCase())); say('lacks ' + w, p ? p.name + ' plays ' + p.sound : 'right', !p, seed); }
+  }
+  return out;
+}
+
+module.exports = { shape, check, players, PARTS, SEEDS };
+if (require.main === module) (async () => {
+  const argv = process.argv.slice(2), R = require('./genres.js'), G = require('../ui/genre-spl.js'), { band } = await import('./genre_songs.mjs'), B = band();
+  const { families } = JSON.parse(fs.readFileSync(path.join(R.DIR, 'families.json'), 'utf8')), at = R.folders(), n = argv.indexOf('--family'), all = JSON.parse(fs.readFileSync(path.join(R.DIR, 'index.json'), 'utf8')).genres;
+  let ids = argv.filter((a, i) => !a.startsWith('--') && (n < 0 || i !== n + 1)).map(a => at.has(a) ? a : R.slug(a)); const asked = ids.length > 0;
+  if (n >= 0) { const f = families[argv[n + 1] - 1]; if (!f) throw Error('There are families 1 to ' + families.length); ids = all.filter(i => at.get(i) in f.folders); } else if (!asked) ids = all;
+  const { maps, readings, genres } = await R.run(all, ids.map(i => { const m = fs.readFileSync(R.fileOf(i, at), 'utf8').match(/\bname:\s*"((?:[^"\\]|\\.)*)"/); return JSON.parse('"' + m[1] + '"'); }));
+  B.setWrittenGenres([...genres.values()].map(g => Object.assign(g, B.genre(g.name) ? { family: B.genre(g.name).family, kin: B.genre(g.name).kin, x: 0, y: 0 } : { family: g.tag, kin: [], x: 0, y: 0 })));
+  let bad = 0, read = 0, none = 0;
+  for (const id of ids) {
+    const name = [...maps.keys()].find(k => R.slug(k) === id), r = readings.get(name);
+    if (!r) { ++none; if (asked || n >= 0 || argv.includes('--all')) { console.log('NO READING  ' + name); ++bad; } continue; }
+    ++read; const wrong = check(B, G, name, r), by = new Map(); for (const c of wrong) by.set(c.claim, (by.get(c.claim) || []).concat(c));
+    const fails = [...by].filter(([, l]) => l.some(c => !c.ok)); if (fails.length) ++bad;
+    console.log((fails.length ? 'WRONG  ' : 'ok     ') + name + '  ' + by.size + ' claims'); for (const [claim, l] of asked ? by : fails) console.log('   ' + (l.every(c => c.ok) ? '  ' : 'X ') + claim + ': ' + [...new Set(l.map(c => c.made))].join(', '));
+  }
+  console.log(read + ' read and checked, ' + bad + ' to put right' + (none ? ', ' + none + ' of ' + ids.length + ' without a reading' : '')); process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(String(e && e.stack || e)); process.exit(2); });

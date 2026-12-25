@@ -1,0 +1,27 @@
+# @title Khanda chapu
+# @about Khanda chapu: five quick counts, 2 + 3.
+use "world"
+
+let rhythm = {
+  name: "Khanda chapu",
+  native: "ఖండ చాపు",
+  kind: "tala",
+  place: "South India",
+  region: "South Asia",
+  who: "Singers, who keep it with the hand, and mridangam players",
+  pulses: 5,
+  groups: [2, 3],
+  step: 2,
+  tempo: 240,
+  hands: ["clap", "clap"],
+  strokes: "dha - | tin - na",
+  hits: tabla_strokes(),
+  kit: tabla(),
+  use: "The short part comes first.",
+  varies: "The drummer has no fixed pattern for a tala. The strokes here only mark the hand signs.",
+  sure: "sources",
+  source: ["Wikipedia: Tala (music)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/south-india/khanda-chapu" thing=rhythm play=true

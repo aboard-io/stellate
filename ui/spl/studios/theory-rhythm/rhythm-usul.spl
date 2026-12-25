@@ -1,0 +1,21 @@
+# @title Usul
+# @icon hand
+# @order 8
+# @about The cycles of Turkish music, beaten with two hands on the knees
+use "room"
+use "beat"
+
+let room = {
+  title: "Usul", surface: "rhythm",
+  lesson: [
+    begins(tapping("Heavy strokes", "The low stroke is called düm. Tap with it.", "DUM", 8, "Düm is the right hand, on the right knee. A student learns an usul with the hands before playing a note."), "rhythm/turkey/duyek"),
+    tapping("Light strokes", "The high stroke is tek. Tap with it.", "TAK", 9, "Tek is the left hand."),
+    at_tempo(twohands("Two hands", "Beat it: right hand on düm, left hand on tek.", "DUM", "TAK", 6, "Düm tek, tek, düm, tek. That is düyek, in eight."), 72),
+    emptied(placing("Write the düm", "Put it on 1 and 5.", "DUM", [1, 5], "Two heavy strokes tell you where the halves are."), "DUM"),
+    changing("Seven", "Choose Devr-i hindi: 3, 2, 2.", ["rhythm/turkey/duyek", "rhythm/turkey/devr-i-hindi", "rhythm/turkey/aksak"], "rhythm/turkey/devr-i-hindi", "The name means the Indian cycle. The usul is Turkish."),
+    changing("Nine", "Choose Aksak: 2, 2, 2, 3.", ["rhythm/turkey/duyek", "rhythm/turkey/devr-i-hindi", "rhythm/turkey/aksak"], "rhythm/turkey/aksak", "Aksak means limping. It is the name of this one usul, and many writers now use it for all rhythms of twos and threes."),
+    tapping("Follow it", "Tap the start of each part.", "parts", 8, "Three even steps and a longer one."),
+    making("Fill it in", "Add or take out three light strokes.", ["TAK", "KA"], 3, "Players fill the space between the strokes. The düm stays where it is."),
+    keeping("Add your usul to your song.", "An usul is more than a number of beats: it is which hand falls where.")
+  ]
+}

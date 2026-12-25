@@ -1,0 +1,71 @@
+// What the genre language says beyond a tune over chords (generators/scales.js, ensemble.js): scales by name with their
+// quarter tones, uneven bars, a timeline all keep to, turns, heterophony, cycles, and sections with their own players
+// and speed. Each reaches the song the band builds. A genre with none of them is as it was: tests/genres.test.mjs.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { band } from '../tools/genre_songs.mjs';
+
+const require = createRequire(import.meta.url), B = band(), G = require('../ui/genre-spl.js'), S = require('../ui/generators/scales.js');
+const box = vm.createContext({ window: {}, console }); vm.runInContext(readFileSync(new URL('../ui/os/core/spl.js', import.meta.url), 'utf8'), box);
+const Spl = box.window.S88Spl, ok = s => console.log('ok   ' + s), PLAIN = 'tempo: 100, drums: {kick: [0, 8], snare: [4, 12]}, melody: {style: "song"}, form: {even: true}';
+const run = src => G.run('let genre = {name: "TRY", ' + src + '}', { Spl, of: () => null });
+/** a song of it: {song, bars(m): a member's bars, seat(name)} */
+async function make(src, seed = 3) {
+  const r = await run(src); assert.deepEqual(r.errors, [], src);
+  assert.deepEqual(G.differ(G.read(r.genre), r.whole), {}, 'the record reads back');
+  B.setWrittenGenres([Object.assign(r.genre, { family: 'FOLK', x: 0, y: 0, kin: [] })]);
+  const song = B.build(null, { genre: 'TRY', seed }), flat = t => Array.from({ length: song.band.bars }, (_, b) => B.flatten(song, t)[b] || []);
+  return { song, r, bars: m => song.band.members[m] < 0 ? [] : flat(song.band.members[m]), seat: n => { const t = song.tracks.findIndex(x => x.name === n); return t < 0 ? null : flat(t); } };
+}
+const bad = async (src, re) => { const r = await run(src); assert.match(r.errors[0]?.say || 'nothing wrong', re, src); };
+
+{ // ---- scales
+  for (const id of Object.keys(S.NAMED)) { const l = S.steps('=' + id), k = S.keys('=' + id), t = S.tuning('=' + id); assert.equal(new Set(k).size, l.length, id + ' has a key for each step'); assert(k.every(x => x < 12), id);
+    if (t) { assert.equal(t.scale.length, 12); assert(t.scale.every((x, i) => !i || x >= t.scale[i - 1]), id + ' goes up'); l.forEach((x, i) => assert(Math.abs((k[i] ? t.scale[k[i] - 1] : 0) - x * 100) < 0.01, id + ' sounds as written')); } }
+  const a = await make(PLAIN + ', scale: "rast", tune_scale: "rast", harmony: {follow: "stay", verse: [1], chorus: [1], bridge: [1]}');
+  assert.equal(a.song.tuning.name, 'RAST'); assert.equal(a.song.tuning.scale[3], 350);
+  const pcs = new Set(a.bars(3).flat().map(n => n.n % 12)); assert([...pcs].every(p => [0, 2, 4, 5, 7, 9, 11].includes(p)), [...pcs].join()); assert(pcs.size > 3);
+  const b = await make(PLAIN + ', tune_scale: [0, 1.5, 3, 5, 7, 8, 10]'); assert.equal(b.song.tuning.scale[1], 150);
+  const c = await make(PLAIN + ', scale: "slendro", tune_scale: "slendro", harmony: {follow: "stay", verse: [1], chorus: [1], bridge: [1]}'); assert([...new Set(c.bars(3).flat().map(n => n.n % 12))].every(p => [0, 2, 5, 7, 10].includes(p)));
+  await bad('scale: [0, 1, 1.4, 5]', /two steps on one key/); await bad('scale: "rust"', /needs/);
+  ok('scales by name or by their half steps, and the tuning they need'); }
+{ // ---- uneven bars
+  const a = await make('meter: "2+3+2+3/8", tempo: 160, melody: {style: "song"}, bassline: {style: "rock eighths"}, drums: {kick: [0, 14], rim: [4, 8, 18]}');
+  assert.equal(a.song.band.meter, '2+3+2+3'); assert.equal(B.pulse('2+3+2+3').steps, 20); assert.deepEqual(B.pulse('2+3+2+3').starts, [0, 4, 10, 14]);
+  assert(a.song.tracks[a.song.band.members[0]].patterns.every(p => p.notes.every(n => n.s < p.len))); assert(a.bars(3).flat().every(n => n.s < 20));
+  await bad('meter: "2+x/8"', /or its groups of eighths/); ok('a bar of any groups of eighths'); }
+{ // ---- a timeline
+  const src = PLAIN.replace('[0, 8]', '[0]') + ', comping: {style: "strum"}, bassline: {style: "rock eighths"}, percussion: {sound: "Standard kit, sampled", plays: "timeline"}', line = [0, 3, 6, 10, 12];
+  const on = bars => { const l = bars.flat(); return l.filter(n => line.includes(n.s % 16)).length / l.length; };
+  const without = await make(src), all = await make(src + ', timeline: {steps: [0, 3, 6, 10, 12], follow: 100}');
+  assert(on(all.bars(3)) > on(without.bars(3)) + 0.1, 'the tune is drawn onto it: ' + on(without.bars(3)) + ' ' + on(all.bars(3))); assert(on(all.bars(2)) > on(without.bars(2)));
+  const bell = all.seat('PERCUSSION'); assert(bell.filter(b => b.length).every(b => b.map(n => n.s).join() === line.join() && b.every(n => n.n === 7)));
+  ok('a timeline that the bell plays and the others are drawn to'); }
+{ // ---- turns
+  const a = await make(PLAIN + ', turns: [2, 2], voice: {sound: "Alto, sung", plays: "refrain", player: "GROUP"}, form: {even: true, sections: [{role: "verse", bars: 16}]}'), lead = a.bars(3), group = a.seat('GROUP');
+  assert(group, 'the group has a track of its own name'); for (let b = 0; b < 16; ++b) { const its = b % 4 > 1; assert(!(its ? lead : group)[b].length, 'one at a time in bar ' + b); assert(!its || group[b].length, 'the group sings in bar ' + b); }
+  assert.deepEqual(group[2].map(n => [n.s, n.n]), group[6].map(n => [n.s, n.n]), 'the same answer each time'); assert.equal(group[3].at(-1).n % 12, 0, 'and home');
+  ok('a leader and a group in turn'); }
+{ // ---- heterophony
+  const src = PLAIN + ', chords: {sound: "Oud, model"}, practice: "heterophony", harmony: {follow: "stay", verse: [1], chorus: [1], bridge: [1]}, counter: {sound: "Cello, model", plays: "varied"}', a = await make(src), lead = a.bars(3), two = a.bars(2), three = a.seat('COUNTER');
+  let same = 0, all = 0; for (const [b, l] of lead.entries()) if (two[b].length) for (const x of l.filter(n => n.s % 4 === 0)) { ++all; if (two[b]?.some(n => n.s === x.s && (n.n - x.n) % 12 === 0)) ++same; }
+  assert(same / all > 0.8, 'the strong notes are together: ' + same + ' of ' + all); assert.notDeepEqual(two.map(b => b.map(n => n.s)), lead.map(b => b.map(n => n.s)), 'and the rest is its own'); assert(three.flat().length);
+  ok('one tune, each player in their own way'); }
+{ // ---- a cycle, a percussion's own steps, sections with their own players and speed
+  const a = await make('tempo: 60, melody: {style: "song"}, drums: {kick: [0], rim: [4, 8, 12], cycle: true}, percussion: {sound: "World kit, sampled", steps: {bell: [0, 48], tom: [32]}, bars: 4, player: "GONG"}, drone: {sound: "Harmonium, model"}, form: {even: true, sections: [{role: "verse", name: "Alap", bars: 8, with: ["lead", "drone"], tempo: 50}, {role: "verse", name: "Gat", bars: 8, tempo: [80, 120]}]}');
+  const drum = a.bars(0), gong = a.seat('GONG'); assert(drum.slice(0, 8).every(b => !b?.length), 'nobody drums in the first'); assert(drum.slice(8, 16).every(b => b.map(n => n.s + '.' + n.n).join() === '0.0,4.6,8.6,12.6'), 'the cycle as written');
+  assert.deepEqual(gong.slice(8, 16).map(b => b.map(n => n.n).join()), ['7', '', '5', '7', '7', '', '5', '7']); assert(gong.slice(0, 8).every(b => !b.length));
+  assert(a.seat('DRONE').slice(0, 8).every(b => b.length)); assert(a.song.scenes[0].name.startsWith('ALAP')); const at = bar => a.song.tempo.filter(p => p.bar <= bar).at(-1).bpm; assert.equal(at(0), 30); assert.equal(at(8), 48); assert(at(16) > 70);
+  await bad('form: {sections: [{role: "verse", with: ["flute"]}]}', /players from/); await bad('drums: {kick: [0]}, percussion: {sound: "World kit, sampled", steps: {gong: [0]}}', /no drum called gong/);
+  ok('cycles as written, and sections with their own players and speed'); }
+{ // ---- an octave up or down, and who plays along with a tune its leader sits out
+  const src = o => PLAIN + ', chords: {sound: "Vibraphone, model", octave: ' + o + '}, comping: {style: "strum"}, counter: {sound: "Vibraphone, model", plays: "skeleton", octave: ' + o + '}, form: {even: true, sections: [{role: "verse", bars: 8, with: ["counter", "chords"]}, {role: "verse", bars: 8}]}';
+  const mid = bars => { const l = bars.flat(); return l.reduce((a, n) => a + n.n, 0) / l.length; }, a = await make(src(0)), b = await make(src(-2));
+  assert(mid(a.bars(2)) - mid(b.bars(2)) > 18, 'the chords are two octaves down'); assert(mid(a.seat('COUNTER')) - mid(b.seat('COUNTER')) > 18, 'and so is the seat');
+  assert(a.bars(3).slice(0, 8).every(l => !l.length)); assert(a.seat('COUNTER').slice(0, 8).some(l => l.length), 'the tune is there without its leader');
+  await bad(PLAIN + ', lead: {octave: 9}', /octave/); ok('octaves, and the tune played while its leader is out'); }
+{ // ---- a beat's own turns leave a cycle alone
+  for (const seed of [1, 7, 88]) { const a = await make('drums: {kick: [0, 6], bell: [0, 10, 12], cycle: true}, beat: {style: "cycle"}, form: {even: true, sections: [{role: "verse", bars: 16}]}', seed); assert.equal(new Set(a.bars(0).map(b => b.map(n => n.s + '.' + n.n).join())).size, 1, 'seed ' + seed); assert.deepEqual([...new Set(a.bars(0).flat().filter(n => n.n === 7).map(n => n.s))], [0, 10, 12]); }
+  ok('a cycle is the same at every seed'); }

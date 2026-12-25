@@ -1,0 +1,21 @@
+# @title Major
+# @about Major: the seven notes most tonal music starts from.
+
+let scale = {
+  name: "Major",
+  kind: "mode",
+  place: "Europe",
+  region: "Europe",
+  who: "Singers and players of church, court and folk music",
+  steps: [0, 200, 400, 500, 700, 900, 1100],
+  names: ["do", "re", "mi", "fa", "sol", "la", "ti"],
+  king: 5,
+  rests: [1, 5],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  use: "The seventh pulls up to the first, and the fifth chord pulls to the first chord.",
+  sure: "sources",
+  source: ["Wikipedia: Major scale"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/europe/major" thing=scale play=true

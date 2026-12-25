@@ -71,6 +71,10 @@ function arrangement(s, g, box) {
   return ops;
 }
 
+// where a genre's script is: its folder, and its name as tools/genres.js writes it
+const script = data => 'spl/genres/' + data.folder + '/' + data.name.trim().toLowerCase()
+  .replace(/[^a-z0-9 ]/g, '_').replace(/ /g, '-') + '.spl';
+
 function genre(n, data, msg, nice = root.S88Settings?.nice || String) {
   const drum = {
     K: msg('compose-drum-kick'), S: msg('compose-drum-snare'),
@@ -106,7 +110,7 @@ function genre(n, data, msg, nice = root.S88Settings?.nice || String) {
   if (grid.length) parts.push({ name: msg('tabs-chords'), grid });
   const facts = [
     [msg('library-meter'), String(meter).replace(/(\d)$/, '/$1')],
-    [msg('app-scale'), scale[mode] || nice(mode)]
+    [msg('app-scale'), scale[mode] || root.S88Scales?.label(mode) || nice(mode)]
   ].filter(([, v]) => v);
   const kits = [], patches = [];
   for (const sound of sounds || []) {
@@ -371,7 +375,7 @@ function gesture(commands, math) {
 }
 
 const api = {
-  arrangement, genre, target, perform, gesture, editable, adjust, editor, put, instrument
+  arrangement, genre, script, target, perform, gesture, editable, adjust, editor, put, instrument
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 root.S88LibraryPreview = api;

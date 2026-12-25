@@ -1,0 +1,24 @@
+# @title Siguiriya
+# @about Siguiriya: a compás of twelve beats.
+use "world"
+
+let rhythm = {
+  name: "Siguiriya",
+  kind: "compas",
+  place: "Andalusia, Spain",
+  region: "Europe",
+  who: "Singers, dancers, guitarists and those who clap for them, many of them Roma families",
+  pulses: 12,
+  groups: [2, 2, 3, 3, 2],
+  step: 2,
+  tempo: 150,
+  lines: {"LOUD CLAP": "x.x.x..x..x.", "SOFT CLAP": ".x.x.xx.xx.x", FOOT: "x...x..x..x."},
+  counts: ["8", "9", "10", "11", "12", "1", "2", "3", "4", "5", "6", "7"],
+  kit: palmas(),
+  use: "The accents of the soleá begun from 8: two short, two long, one short.",
+  sure: "sources",
+  source: ["Wikipedia: Flamenco", "Wikipedia: Hemiola"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/spain/siguiriya" thing=rhythm play=true

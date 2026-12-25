@@ -1,0 +1,23 @@
+# @title Ambassel
+# @about Ambassel: the same notes as the Japanese in scale, used in another way.
+
+let scale = {
+  name: "Ambassel",
+  native: "አምባሰል",
+  kind: "qenet",
+  place: "Ethiopia and Eritrea",
+  region: "Africa",
+  who: "Azmari singers with the masenqo and krar, and Ethio-jazz bands",
+  steps: [0, 100, 500, 700, 800],
+  names: ["C", "D flat", "F", "G", "A flat"],
+  king: 4,
+  rests: [1, 4],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  use: "Songs in it often tell of history and love.",
+  varies: "Players of masenqo and krar tune by ear; the keys are only near.",
+  sure: "own",
+  source: ["Wikipedia: Qenet", "The notes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/ethiopia/ambassel" thing=scale play=true

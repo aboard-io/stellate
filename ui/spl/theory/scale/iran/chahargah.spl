@@ -1,0 +1,23 @@
+# @title Chahargah
+# @about Chahargah: two halves alike, each with a wide step.
+
+let scale = {
+  name: "Chahargah",
+  native: "چهارگاه",
+  kind: "dastgah",
+  place: "Iran",
+  region: "West Asia",
+  who: "Singers, and players of tar, setar, santur, kamancheh and ney",
+  steps: [0, 150, 400, 500, 700, 850, 1100],
+  names: ["C", "D koron", "E", "F", "G", "A koron", "B"],
+  king: 1,
+  rests: [1, 1],
+  phrases: [[1, 2, 3, 4], [5, 6, 7, 8]],
+  use: "Strong and festive. The lower four notes and the upper four are the same shape.",
+  varies: "The koron, the lowered note, is not half of anything. Measured players put it anywhere from about 125 to 165 cents above the note below.",
+  sure: "varies",
+  source: ["Wikipedia: Dastgah"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/iran/chahargah" thing=scale play=true

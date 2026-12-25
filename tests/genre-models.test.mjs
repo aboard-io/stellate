@@ -18,5 +18,5 @@ for (const g of genres) for (const seed of [1, 2]) {
   });
   s.band.members.forEach((t, m) => { if (t >= 0) assert.ok(!(PIANO.test(T[t].sound || '') && (T[t].playsInto ?? -1) < 0) && (m === 0) === (T[t].mode === 3), what + ': its chairs'); });
 }
-{ const s = B.build(null, { genre: 'CONCERTO', seed: 1 }); assert.deepEqual(s.tracks.filter(t => PIANO.test(t.sound)).map(t => t.name), ['LEFT HAND', 'RIGHT HAND', 'PIANO']); }
+{ const s = B.build(null, { genre: 'ETUDE', seed: 1 }); assert.deepEqual(s.tracks.filter(t => PIANO.test(t.sound)).map(t => t.name), ['LEFT HAND', 'RIGHT HAND', 'PIANO']); }
 assert.ok(pianos > 60, 'pianos: ' + pianos); console.log('ok   ' + genres.length + ' genres, ' + pianos + ' pianos');

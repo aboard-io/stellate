@@ -45,7 +45,7 @@ interface BandGenre {
   melody?: { style?: string; seed?: number; [parameter: string]: unknown };
   /** the other generators' parameters: the bass line, how chords are struck, the drummer, a rapper's flow */
   bassline?: { style?: string; seed?: number; [parameter: string]: unknown }; comping?: { style?: string; seed?: number; [parameter: string]: unknown }; beat?: { style?: string; seed?: number; [parameter: string]: unknown }; flow?: { style?: string; seed?: number; [parameter: string]: unknown };
-  name: string; family: string; bpm: number; swing: number; key: number; meter: BandMeter; mode: string; subj: string;
+  name: string; folder?: string; family: string; bpm: number; swing: number; key: number; meter: BandMeter; mode: string; subj: string;
   follow: string; chord: string; plan: string; secbars: number; hold: number; anchor: number; keys: string; walk: number;
   sent: string; kit: string;
   /** the changes (verse, chorus, bridge): degrees of the mode */
@@ -68,7 +68,8 @@ interface BandGenre {
   as?: string;
   /** more players (a texture, another voice); how often a hit plays, by lane and step; the steps a lane always and never plays;
    * how full the song is from start to end, 0..1; what a song may use instead, and how often (B.rollGenre); genres mixed in */
-  extras?: (BandPlayer & { trim?: number, plays?: string })[]; chance?: Record<string, Record<number, number>>; always?: Record<string, number[]>; never?: Record<string, number[]>;
+  extras?: (BandPlayer & { trim?: number, plays?: string, who?: string, octave?: number, round?: number, lanes?: Record<string, { at: number, hard?: boolean, chance?: number }[]> })[];
+  octaves?: Record<number, number>; turns?: [number, number]; timeline?: { steps: number[], follow: number }; chance?: Record<string, Record<number, number>>; always?: Record<string, number[]>; never?: Record<string, number[]>;
   /** how it is played, 0 to 100 each (genre-dials.js) */
   dials?: Record<string, number>;
   /** its cycles where a bar has more than a degree, and the drummer's bars after the first (the lanes that differ) */
@@ -111,7 +112,9 @@ interface BandVar { kind: string; n?: number; w?: number; text?: string; name?: 
 /** a section of a genre's own form: role, bars (0 the genre's), reps, keep (percent), use per theme (-1 any, 0 the theme, k variation k) */
 interface BandGenreSection { role: string; bars: number; reps: number; keep: number; use: number[];
   /** the named parts it plays: an index, -1 or none the default (progression by role, theme A, bar A), -2 ANY */
-  prog?: number; tunes?: number[]; beat?: number }
+  prog?: number; tunes?: number[]; beat?: number;
+  /** what it is called, who plays in it, its speed in hundredths of the song's: one, or from its start to its end */
+  name?: string; with?: string[]; tempo?: number | number[] }
 /** a genre or only its name (what the style rules read) */
 type BandGenreRef = { name: string } & Partial<BandGenre>;
 /** a drum hit: its step, or its step with an accent and how often it plays */
@@ -192,7 +195,7 @@ interface BandNote {
 /** a member's bar: its notes and its word (THEME AGAIN GROWS ...) */
 interface BandPart { notes: BandNote[]; w: string }
 /** the band's bars: per member, per bar, the notes; and each bar's words */
-interface BandPlayed { bars: BandNote[][][]; words: string[][] }
+interface BandPlayed { bars: BandNote[][][]; words: string[][]; whole?: BandNote[][][] | null }
 /** the genre ready to play (genreCtx) */
 interface BandGx {
   g: BandGenre; name: string; flags: Set<string>; chant: boolean; modeName: string; mode: number[]; subj: number[];
@@ -217,6 +220,7 @@ interface BandSongCtx { meter: BandMeter; BN: number; BT: number; E8: number; ke
 /** a section of the form (sectionsOf, shapeForm) */
 interface BandSection {
   roots?: number[]; parts?: BandPatternNames;
+  with?: string[]; tempo?: number | number[];
   role: BandSectionRole; bars: number; gx: BandGx; start: number; cyc: number; nth: number; level: number;
   solo?: number; fade?: boolean; bend?: BandBend | null; stop?: BandStop | null; fill?: boolean; label?: string;
   /** a unit's section (unitsOf) */
@@ -456,6 +460,7 @@ interface BandApi {
   genres(): { name: string; family: string; tradition?: string; tags?: string[]; meter?: string; practice?: string; tuning?: Tuning; mode: string; subj: string; tag: string; bpm: number; x: number; y: number; year: number; place?: string }[];
   genre(name: string | null | undefined): BandGenre | null;
   stellateGenre(name: string): BandGenre | null;
+  genreFile(id: string): string; scaleLabel(id: string): string;
   usePresets(p: Partial<BandPresets> | null | undefined): void;
   presets(): BandPresets;
   // themes

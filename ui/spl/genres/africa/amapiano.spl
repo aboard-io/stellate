@@ -1,0 +1,46 @@
+# AMAPIANO: the shaker never stops, the kick is soft, and the log drum is both the drum and the bass, mostly off
+# the beat.
+let genre = {
+  name: "AMAPIANO", group: "SA CLUB", year: 2020, place: "Johannesburg", tempo: [110, 115],
+  feel: {swing: 55},
+  key: "F", scale: "dorian", tune_scale: "dorian",
+  harmony: {
+    voicing: "ninths", verse: [[1, 1, 4, 4], [6, 5, 1, 1]], chorus: [1, 6, 4, 5],
+    bridge: [4, 4, 5, 5], held: true, split: true,
+  },
+  form: {plan: "dance", bars: 16, energy: "rise"},
+  dials: {
+    slides: 20, room: 20, layers: 50, rich: 40, busy: 60, cross: 15, pocket: 60,
+  },
+  drums: {
+    kick: [0, 4, 8, 12],
+    clap: [{at: 4, chance: 50}, {at: 12, chance: 50}],
+    hat: [0, {at: 1, hard: true}, 2, 3, 4, {at: 5, hard: true}, 6, 7, 8, {at: 9, hard: true}, 10, 11, 12, {at: 13, hard: true}, 14, 15],
+    rim: [3, {at: 6, chance: 60}, 11, {at: 14, chance: 60}],
+    then: [{clap: [4, 12], rim: [2, 6, 9, 11, 14]}, {rim: [3, 6, 11, 14]}, {kick: [0, 4, 8], rim: [3, 6, 8, 10, 12, 13, 14]}],
+    with_bass: true, kit: "Club kit", reverb: 20, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  beat: {style: "broken machine"},
+  bass: {
+    sound: "Log drum, sampled", player: "LOG DRUM", level: -1, reverb: 10,
+    effect: {type: "warm", amount: 50, mix: 80},
+    moves: {shape: "wobble", depth: 15, every: "1/4"},
+  },
+  chords: {
+    sound: {"Grand piano, model": 3, "Tine piano, model": 3}, player: "PIANO", level: -1,
+    pan: -12, chorus: 20, echo: 20, reverb: 40, grows: {type: "BBD", low: 6, high: 20},
+  },
+  lead: {
+    sound: {"Lead singer, sung": 5, "Flute, model": 2, "Tin whistle, sampled": 1},
+    player: "SINGER", phrases: "hold", sings: "AFRO", pan: 10, chorus: 20, echo: 25, reverb: 45,
+    moves: {shape: "vibrato", depth: 1},
+  },
+  bassline: {style: "log drum"},
+  comping: {style: "deep chords"},
+  melody: {
+    style: "club voice", by: {riff: 2, song: 2}, notes: [4, 8], offbeat: 70, held: 60,
+    rests: 36, leaps: 28,
+  },
+  percussion: {sound: "Hand drum kit, sampled", plays: "shaker", level: 1},
+  style: {sound: "house", mix: "HOUSE", glue: 5},
+}

@@ -1,0 +1,25 @@
+# @title Ketawang
+# @about Ketawang: a gamelan cycle of 16 beats, closed by the great gong.
+use "world"
+
+let rhythm = {
+  name: "Ketawang",
+  kind: "colotomy",
+  place: "Central Java, Indonesia",
+  region: "Southeast Asia",
+  who: "A gamelan: the gongs mark the cycle and every other part fits inside it",
+  pulses: 16,
+  groups: [4, 4, 4, 4],
+  step: 2,
+  tempo: 110,
+  ends: true,
+  lines: {KEMPYANG: "x.x.x.x.x.x.x.x.", KETHUK: ".x...x...x...x..", KENONG: ".......x.......x", KEMPUL: "...........x....", GONG: "...............x"},
+  kit: gamelan_drums(),
+  use: "Two halves of eight, each closed by the kenong.",
+  varies: "The speed and how full each beat is change together. Those levels are called irama.",
+  sure: "sources",
+  source: ["Wikipedia: Colotomy"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/java/ketawang" thing=rhythm play=true

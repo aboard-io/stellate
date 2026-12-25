@@ -1,0 +1,23 @@
+# @title Four against three
+# @about Four even hits in the time of three.
+use "world"
+
+let rhythm = {
+  name: "Four against three",
+  kind: "cross",
+  place: "Many places",
+  region: "Everywhere",
+  who: "Drummers and pianists",
+  pulses: 12,
+  groups: [4, 4, 4],
+  step: 1,
+  tempo: 360,
+  lines: {RIGHT: "x..x..x..x..", LEFT: "x...x...x..."},
+  kit: two_hands(),
+  use: "Take the first three of the four and leave the last: played over sixteen steps, that is 3 + 3 + 2, the tresillo.",
+  sure: "sources",
+  source: ["Wikipedia: Polyrhythm", "Wikipedia: Tresillo (rhythm)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/everywhere/four-against-three" thing=rhythm play=true

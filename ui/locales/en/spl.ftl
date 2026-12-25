@@ -893,21 +893,26 @@ lesson-text-your-own = Your own
 ## Lesson room
 
 # To the step before.
+lesson-room-all-lessons = All lessons
 lesson-room-back = Back
 lesson-room-edit-spl = Edit SPL
 # The lesson called $name is done.
+lesson-room-finish = Finish
 lesson-room-finished = That is { $name }
 lesson-room-getting-the-instruments-ready = Getting the instruments ready
 lesson-room-keep-as-my-song = Keep as my song
 lesson-room-keep-playing-or-start-again-from = Keep playing, or start again from the first step.
+lesson-room-next = Next
 lesson-room-replace-the-open-song-with-the = Replace the open song with the music made here. Undo brings yours back
 lesson-room-show-me = Show me
 # To the next step, without doing this one.
 lesson-room-skip = Skip
+lesson-room-start-again = Start again
 lesson-room-step = Step { $index }: { $goal }
 # Which step of the lesson this is.
 lesson-room-step-of = { $step } of { $steps }
 lesson-room-steps = Steps
+lesson-room-the-next-lesson = Next: { $name }
 lesson-room-the-lesson-s-script = The lesson's script
 lesson-room-the-samples-are-still-loading = The samples are still loading
 lesson-room-watch-and-listen = Watch and listen.
@@ -915,6 +920,34 @@ lesson-room-watch-and-listen-while-this-step = Watch and listen while this step 
 
 ## Lesson views
 
+lesson-beat-add = Add to my song
+lesson-beat-added = It is in your song.
+lesson-beat-behind = { $drum } behind the beat
+lesson-beat-early = { $ms } ms early
+lesson-beat-hear = Heard
+lesson-beat-key = { $key } key
+lesson-beat-late = { $ms } ms late
+lesson-beat-left = Left hand: { $what }
+lesson-beat-ms = { $ms } ms
+lesson-beat-on-time = On time
+lesson-beat-one-later = One later
+lesson-beat-one-sooner = One sooner
+lesson-beat-right = Right hand: { $what }
+lesson-beat-ring = { $name }, { $n } pulses
+lesson-beat-rhythms = Rhythms
+lesson-beat-spot = { $drum }, pulse { $n }
+lesson-beat-straight = even
+lesson-beat-swing = Swing
+lesson-beat-tap-again = Tap { $what }
+lesson-beat-tempo = Tempo
+lesson-beat-what-beats = the beat
+lesson-beat-what-claps = the claps
+lesson-beat-what-left = the left hand
+lesson-beat-what-list = pulses { $list }
+lesson-beat-what-one = the one
+lesson-beat-what-parts = the start of each part
+lesson-beat-what-right = the right hand
+lesson-beat-yours = Press a place on the ring to put a hit there or take it out.
 lesson-views-add-a-section = Add a section
 # A place with no chord in it.
 lesson-views-empty = Empty

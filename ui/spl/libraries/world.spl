@@ -1,0 +1,79 @@
+# WORLD, part of SPL's standard library: the words a file of the theory shelf is written with (ui/spl/theory). A rhythm
+# names its strokes; here are the drums that play them. Each drum is a pad of a kit the program has, named "KIT/PAD".
+#   use "world"
+#   let rhythm = {name: "Tintal", ..., kit: tabla(), hits: tabla_strokes()}
+
+# one drum: what its row is called, the pad it comes from, and how loud it stands (0 to 127)
+def drum(name, from, level)
+  return {name: name, from: from, level: level}
+end
+
+# the same at another pitch, in semitones from the pad's own
+def tuned_drum(name, from, level, by)
+  return {name: name, from: from, level: level, by: by}
+end
+
+# ---- a pair of tabla: the right drum rings (NA at the rim, TIN nearer the middle), the left one bends (GE), and KAT is
+# the left hand flat on the skin. The last is a stand-in: we have no closed left-hand stroke of our own yet.
+def tabla()
+  return [drum("NA", "World kit, model/DAYAN", 104), tuned_drum("TIN", "World kit, model/DAYAN", 88, -2),
+    drum("GE", "World kit, model/BAYAN", 100), drum("KAT", "Hand drum kit, model/CONGA SLAP", 70)]
+end
+
+# what each syllable is on the two drums. dha is na and ge together, dhin is tin and ge
+def tabla_strokes()
+  return {dha: ["NA", "GE"], dhin: ["TIN", "GE"], dhi: ["TIN", "GE"], na: ["NA"], ta: ["NA"], tin: ["TIN"], ti: ["TIN"], tu: ["TIN"],
+    ge: ["GE"], ga: ["GE"], dhage: ["NA", "GE"], ka: ["KAT"], ki: ["KAT"], ke: ["KAT"], kat: ["KAT"], ra: ["TIN"]}
+end
+
+# ---- one hand drum struck in the middle and at the edge: dum and tak, or the Turkish düm and tek
+def goblet_drum()
+  return [drum("DUM", "World kit, model/DARBUKA", 112), tuned_drum("TAK", "World kit, sampled/DARBUKA TEK", 96, 0),
+    drum("KA", "World kit, model/RIQ", 62)]
+end
+def goblet_strokes()
+  return {dum: ["DUM"], tak: ["TAK"], ka: ["KA"], "düm": ["DUM"], tek: ["TAK"], te: ["TAK"], ke: ["KA"]}
+end
+
+# ---- a bell or a pair of sticks that keeps the time, a rattle, and a drum that marks the beat the dancers step on
+def timeline_drums()
+  return [drum("BELL", "Hand drum kit, model/COWBELL", 104), drum("RATTLE", "Hand drum kit, model/SHAKER", 66),
+    drum("BEAT", "World kit, model/DJEMBE", 92)]
+end
+def clave_drums()
+  return [drum("CLAVE", "Hand drum kit, model/CLAVES", 112), drum("SHAKER", "Hand drum kit, model/SHAKER", 60),
+    drum("BEAT", "Hand drum kit, model/CONGA", 84)]
+end
+
+# ---- the instruments that punctuate a Javanese cycle, from the smallest to the great gong. All but the first are one
+# recorded gong at several pitches: we have no gamelan of our own yet.
+def gamelan_drums()
+  return [tuned_drum("KEMPYANG", "World kit, model/TRIANGLE", 54, 0), tuned_drum("KETHUK", "World kit, model/WOODBLOCK", 84, -7),
+    tuned_drum("KENONG", "World kit, sampled/GONG", 82, 19), tuned_drum("KEMPUL", "World kit, sampled/GONG", 90, 9),
+    tuned_drum("GONG", "World kit, sampled/GONG", 118, 0)]
+end
+
+# ---- hands: a clap that is loud and one that is not
+def palmas()
+  return [drum("LOUD CLAP", "Boom machine kit/CLAP", 112), drum("SOFT CLAP", "Hand drum kit, model/CONGA SLAP", 60),
+    drum("FOOT", "Hand drum kit, model/CAJON", 96)]
+end
+
+# ---- a drum kit
+def drum_kit()
+  return [drum("KICK", "Room kit, model/ROOM KICK", 112), drum("SNARE", "Room kit, model/ROOM SNARE", 100),
+    drum("HAT", "Room kit, model/CLOSED HAT", 78), drum("RIDE", "Jazz kit, model/JAZZ RIDE", 88)]
+end
+
+# ---- two hands on one table: for one count against another
+def two_hands()
+  return [drum("RIGHT", "World kit, model/WOODBLOCK", 104), drum("LEFT", "World kit, model/FRAME DRUM", 104)]
+end
+
+# ---- a Balkan dance band's drum, struck with a heavy stick and a light one
+def tapan()
+  return [drum("HEAVY", "World kit, model/DJEMBE", 112), drum("LIGHT", "Hand drum kit, model/CONGA SLAP", 74)]
+end
+def tapan_strokes()
+  return {dum: ["HEAVY"], tak: ["LIGHT"], ka: ["LIGHT"]}
+end

@@ -1,0 +1,20 @@
+# @title Nyamaropa
+# @about Nyamaropa: the mbira tuning held to be the oldest.
+
+let tuning = {
+  name: "Nyamaropa",
+  kind: "tuning",
+  place: "Zimbabwe",
+  region: "Africa",
+  who: "Shona players of the mbira dzavadzimu",
+  steps: [0, 200, 400, 500, 700, 900, 1000],
+  names: ["1", "2", "3", "4", "5", "6", "7"],
+  use: "Near the Mixolydian mode. Each maker tunes the set by ear, and two mbiras that play together must match each other.",
+  varies: "These are the nearest keys. Real sets differ from them and from each other, by up to a quarter tone.",
+  phrases: [[1, 3, 5, 8, 5, 3]],
+  sure: "varies",
+  source: ["Wikipedia: Mbira"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/zimbabwe/nyamaropa" thing=tuning play=true

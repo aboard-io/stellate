@@ -1,0 +1,23 @@
+# @title Rumba clave in triple time
+# @about Rumba clave in triple time: five hits over two bars, over twelve pulses.
+use "world"
+
+let rhythm = {
+  name: "Rumba clave in triple time",
+  kind: "timeline",
+  place: "Cuba",
+  region: "The Caribbean",
+  who: "Columbia and abakuá groups, where an iron bell plays it",
+  pulses: 12,
+  groups: [3, 3, 3, 3],
+  step: 2,
+  tempo: 330,
+  lines: {CLAVE: "x.x..x.x.x..", SHAKER: "xxxxxxxxxxxx", BEAT: "x..x..x..x.."},
+  kit: clave_drums(),
+  use: "Its use in Cuba goes back to the bell of abakuá music. Players slide between this and the version over sixteen.",
+  sure: "sources",
+  source: ["Wikipedia: Clave (rhythm)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/caribbean/rumba-clave-6-8" thing=rhythm play=true

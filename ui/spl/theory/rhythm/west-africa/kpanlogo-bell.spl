@@ -1,0 +1,23 @@
+# @title Kpanlogo bell
+# @about The bell of kpanlogo, a young people's dance of Accra. It is the son clave.
+use "world"
+
+let rhythm = {
+  name: "Kpanlogo bell",
+  kind: "timeline",
+  place: "Accra, Ghana",
+  region: "Africa",
+  who: "Ga drummers",
+  pulses: 16,
+  groups: [4, 4, 4, 4],
+  step: 1,
+  tempo: 416,
+  lines: {BELL: "x..x..x...x.x...", RATTLE: "..x...x...x...x.", BEAT: "x...x...x...x..."},
+  kit: timeline_drums(),
+  use: "The same line has its own names and its own dances on two sides of an ocean.",
+  sure: "sources",
+  source: ["Wikipedia: Clave (rhythm)", "Wikipedia: Bell pattern"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/west-africa/kpanlogo-bell" thing=rhythm play=true

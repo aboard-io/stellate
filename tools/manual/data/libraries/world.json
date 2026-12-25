@@ -1,0 +1,91 @@
+{
+ "about": "The `world` library has the drums and the spoken strokes that the rhythms of the shelf are written with.",
+ "intro": "A file of the shelf is one rhythm, scale or tuning. A rhythm names a kit and says which drums each spoken stroke plays. Some kits use the nearest sound that the program has: the closed left-hand stroke of the tabla and the gongs of Java are such stand-ins.",
+ "guide": [
+  "theory",
+  "drum-kits"
+ ],
+ "functions": {
+  "drum": {
+   "about": "Returns one drum of a kit.",
+   "params": {
+    "name": "(string) What its row is called.",
+    "from": "(string) The pad it comes from, as the kit and the pad with a slash between them.",
+    "level": "(number) Its level, from 0 to 127."
+   },
+   "returns": "a map",
+   "example": "use \"world\"\nsay tabla()[0]"
+  },
+  "tuned_drum": {
+   "about": "Returns one drum of a kit at another pitch.",
+   "params": {
+    "name": "(string) What its row is called.",
+    "from": "(string) The pad it comes from.",
+    "level": "(number) Its level, from 0 to 127.",
+    "by": "(number) Semitones above the pitch of the pad."
+   },
+   "returns": "a map",
+   "example": "use \"world\"\nsay gamelan_drums()[1]"
+  },
+  "tabla": {
+   "about": "Returns the two drums of the tabla.",
+   "returns": "a list of drums for the field `kit` of a rhythm",
+   "example": "use \"world\"\nsay len(tabla())"
+  },
+  "tabla_strokes": {
+   "about": "Returns the strokes of the tabla, such as `dha` and `tin`.",
+   "returns": "a map from each spoken stroke to the drums that play it",
+   "example": "use \"world\"\nsay keys(tabla_strokes())"
+  },
+  "goblet_drum": {
+   "about": "Returns a hand drum with a low stroke in the middle and a high one at the edge.",
+   "returns": "a list of drums for the field `kit` of a rhythm",
+   "example": "use \"world\"\nsay len(goblet_drum())"
+  },
+  "goblet_strokes": {
+   "about": "Returns the strokes `dum`, `tak` and `ka`, and their Turkish names.",
+   "returns": "a map from each spoken stroke to the drums that play it",
+   "example": "use \"world\"\nsay keys(goblet_strokes())"
+  },
+  "timeline_drums": {
+   "about": "Returns a bell, a rattle and a drum for the beat.",
+   "returns": "a list of drums for the field `kit` of a rhythm",
+   "example": "use \"world\"\nsay len(timeline_drums())"
+  },
+  "clave_drums": {
+   "about": "Returns a pair of claves, a shaker and a drum for the beat.",
+   "returns": "a list of drums for the field `kit` of a rhythm",
+   "example": "use \"world\"\nsay len(clave_drums())"
+  },
+  "gamelan_drums": {
+   "about": "Returns the instruments that mark a Javanese cycle.",
+   "returns": "a list of drums for the field `kit` of a rhythm",
+   "example": "use \"world\"\nsay len(gamelan_drums())"
+  },
+  "palmas": {
+   "about": "Returns a loud clap, a soft clap and a foot.",
+   "returns": "a list of drums for the field `kit` of a rhythm",
+   "example": "use \"world\"\nsay len(palmas())"
+  },
+  "drum_kit": {
+   "about": "Returns the parts of a drum kit.",
+   "returns": "a list of drums for the field `kit` of a rhythm",
+   "example": "use \"world\"\nsay len(drum_kit())"
+  },
+  "two_hands": {
+   "about": "Returns two drums, one for each hand.",
+   "returns": "a list of drums for the field `kit` of a rhythm",
+   "example": "use \"world\"\nsay len(two_hands())"
+  },
+  "tapan": {
+   "about": "Returns the two sides of the tapan, a Balkan drum.",
+   "returns": "a list of drums for the field `kit` of a rhythm",
+   "example": "use \"world\"\nsay len(tapan())"
+  },
+  "tapan_strokes": {
+   "about": "Returns the strokes of the tapan.",
+   "returns": "a map from each spoken stroke to the drums that play it",
+   "example": "use \"world\"\nsay keys(tapan_strokes())"
+  }
+ }
+}

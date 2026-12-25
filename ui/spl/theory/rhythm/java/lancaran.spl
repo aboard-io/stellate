@@ -1,0 +1,25 @@
+# @title Lancaran
+# @about Lancaran: a gamelan cycle of 16 beats, closed by the great gong.
+use "world"
+
+let rhythm = {
+  name: "Lancaran",
+  kind: "colotomy",
+  place: "Central Java, Indonesia",
+  region: "Southeast Asia",
+  who: "A gamelan: the gongs mark the cycle and every other part fits inside it",
+  pulses: 16,
+  groups: [4, 4, 4, 4],
+  step: 2,
+  tempo: 150,
+  ends: true,
+  lines: {KETHUK: "x.x.x.x.x.x.x.x.", KENONG: "...x...x...x...x", KEMPUL: ".....x...x...x..", GONG: "...............x"},
+  kit: gamelan_drums(),
+  use: "The weight falls on the last beat of each four, not the first, and the great gong ends the cycle as it begins the next. The first place for the kempul is left empty.",
+  varies: "The speed and how full each beat is change together. Those levels are called irama.",
+  sure: "sources",
+  source: ["Wikipedia: Colotomy"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/java/lancaran" thing=rhythm play=true

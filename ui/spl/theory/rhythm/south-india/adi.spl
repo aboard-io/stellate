@@ -1,0 +1,28 @@
+# @title Adi
+# @about Adi: eight beats, kept with a clap, three finger counts, and twice a clap and a turn of the hand.
+use "world"
+
+let rhythm = {
+  name: "Adi",
+  native: "ఆది · ஆதி",
+  said: "chatusra-jati triputa tala by its full name",
+  kind: "tala",
+  place: "South India",
+  region: "South Asia",
+  who: "Singers, who keep it with the hand, and mridangam players",
+  pulses: 8,
+  groups: [4, 2, 2],
+  step: 4,
+  tempo: 150,
+  hands: ["laghu", "drutam", "drutam"],
+  strokes: "dha - na - | tin - | tin -",
+  hits: tabla_strokes(),
+  kit: tabla(),
+  use: "A clap and three fingers, then clap and turn, clap and turn. Each beat may be split in three, four, five, seven or nine: that choice is the nadai.",
+  varies: "The drummer has no fixed pattern for a tala. The strokes here only mark the hand signs.",
+  sure: "sources",
+  source: ["Wikipedia: Tala (music)", "Wikipedia: Adi tala"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/south-india/adi" thing=rhythm play=true

@@ -1,0 +1,24 @@
+# @title Saba
+# @about Saba: a fourth note that comes too soon.
+
+let scale = {
+  name: "Saba",
+  native: "صبا",
+  kind: "maqam",
+  place: "The Arab world",
+  region: "West Asia",
+  who: "Singers, and players of oud, qanun, nay and violin",
+  steps: [0, 150, 300, 400, 700, 800, 1000],
+  names: ["D", "E half-flat", "F", "G flat", "A", "B flat", "C"],
+  king: 3,
+  rests: [1, 3],
+  phrases: [[1, 2, 3, 4, 3, 2, 1]],
+  parts: ["Saba on 1", "Hijaz on 3"],
+  use: "The low fourth pulls every phrase back down. It is known for sorrow.",
+  varies: "Written to the nearest quarter tone. Players place the half-flats by ear, and Cairo, Aleppo and Tunis do not agree. No one value is right.",
+  sure: "sources",
+  source: ["Wikipedia: Saba (music)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/arab/saba" thing=scale play=true

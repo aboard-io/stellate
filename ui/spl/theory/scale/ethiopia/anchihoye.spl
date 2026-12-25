@@ -1,0 +1,23 @@
+# @title Anchihoye
+# @about Anchihoye: five notes with no perfect fifth above the first.
+
+let scale = {
+  name: "Anchihoye",
+  native: "አንቺሆዬ",
+  kind: "qenet",
+  place: "Ethiopia and Eritrea",
+  region: "Africa",
+  who: "Azmari singers with the masenqo and krar, and Ethio-jazz bands",
+  steps: [0, 100, 500, 600, 900],
+  names: ["C", "D flat", "F", "G flat", "A"],
+  king: 4,
+  rests: [1, 4],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  use: "It is heard at weddings.",
+  varies: "Players of masenqo and krar tune by ear; the keys are only near.",
+  sure: "own",
+  source: ["Wikipedia: Qenet", "The notes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/ethiopia/anchihoye" thing=scale play=true

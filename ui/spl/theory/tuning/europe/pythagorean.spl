@@ -1,0 +1,21 @@
+# @title Pythagorean
+# @about Pythagorean: every note reached by pure fifths.
+
+let tuning = {
+  name: "Pythagorean",
+  kind: "tuning",
+  place: "The Mediterranean and beyond",
+  region: "Europe",
+  who: "Singers of medieval polyphony, among others",
+  steps: [0, 113.685, 203.91, 294.135, 407.82, 498.045, 611.73, 701.955, 815.64, 905.865, 996.09, 1109.775],
+  names: ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"],
+  ratios: ["1/1", "2187/2048", "9/8", "32/27", "81/64", "4/3", "729/512", "3/2", "6561/4096", "27/16", "16/9",
+    "243/128"],
+  use: "Fifths and fourths ring, and thirds are wide and restless: right for music that rests on open fifths.",
+  phrases: [[1, 8, 13], [1, 5, 8]],
+  sure: "sources",
+  source: ["Wikipedia: Pythagorean tuning"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/europe/pythagorean" thing=tuning play=true

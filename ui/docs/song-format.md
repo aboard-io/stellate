@@ -75,6 +75,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `key` | whole number, 0 to 11 | 0 | The key note, where 0 is C and 11 is B |
 | `scale` | one of 16 names: see [Scales](ref/ref-scales.md) | `MINOR` | The scale |
 | `meter` | object, or `null` | none | The meter that rules the grid and the staff: see [Meter](#meter). A bar still has 16 sixteenths |
+| `theory` | object, or `null` | none | What the song took from [Music of the world](#/docs/theory): the ids of its rhythm, scale, tuning and guide |
 | `tuning` | object, or `null` | none | The tuning of the whole song: see [Tuning](#tuning) |
 | `master` | number, 0 to 100 | 85 | The main level |
 | `tracks` | list, 1 to 32 objects | required | The tracks: see [Track](#track) |
@@ -126,6 +127,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `groups` | list, 0 to 16 of 1 to 16 | empty | How the beats are grouped, such as 3, 2 and 2 for seven beats |
 | `unmetered` | 0 or 1 | 0 | No meter: the beats are not counted |
 | `cycleName` | text, up to 24 characters | empty | What the cycle is called, such as Rupak |
+| `step` | whole number, 0 to 8 | 0 | The steps of the grid in one beat of the cycle. 0 when a bar is the usual sixteen |
 
 ### Tempo point
 

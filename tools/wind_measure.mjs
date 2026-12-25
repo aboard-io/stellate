@@ -20,34 +20,15 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import presetLibrary from '../ui/library.js';
+import fitNotes from '../ui/fit-notes.js';
 const { named } = presetLibrary;
+// (the notes and their pitch are found by the page's own code, which has no node in it)
+export const { fft, segmentNotes, yin } = fitNotes;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 // ---- signal basics
 
-/** In-place radix-2 FFT of re, im (length a power of two). */
-export function fft(re, im) {
-  const n = re.length;
-  for (let i = 1, j = 0; i < n; ++i) {
-    let bit = n >> 1;
-    for (; j & bit; bit >>= 1) j ^= bit;
-    j ^= bit;
-    if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; }
-  }
-  for (let len = 2; len <= n; len <<= 1) {
-    const a = -2 * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a);
-    for (let i = 0; i < n; i += len) {
-      let cr = 1, ci = 0;
-      for (let k = 0; k < len / 2; ++k) {
-        const p = i + k, q = p + len / 2;
-        const tr = re[q] * cr - im[q] * ci, ti = re[q] * ci + im[q] * cr;
-        re[q] = re[p] - tr; im[q] = im[p] - ti; re[p] += tr; im[p] += ti;
-        const nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr;
-      }
-    }
-  }
-}
 const pow2 = n => { let p = 1; while (p < n) p <<= 1; return p; };
 const db = x => 20 * Math.log10(Math.max(x, 1e-12));
 const median = a => { if (!a.length) return NaN; const s = [...a].sort((x, y) => x - y), h = s.length >> 1; return s.length & 1 ? s[h] : (s[h - 1] + s[h]) / 2; };
@@ -130,38 +111,6 @@ export function readAiff(buf) {
 }
 /** A WAV or an AIFF by its first bytes. */
 export function readAudio(buf) { return buf.toString('ascii', 0, 4) === 'FORM' ? readAiff(buf) : readWav(buf); }
-
-/**
- * The notes of a recording (one note, or a run of them with silence between): [{ start, end }] in seconds, where the
- * 10 ms RMS stands within `range` dB of the loudest stretch's (a note's own level, its median over its loudest half,
- * less 40 dB ends it), at least minS long, gaps shorter than 60 ms joined. The room's floor (the quietest 10 %) sets
- * a lower bound: nothing within 12 dB of it is a note.
- */
-export function segmentNotes(x, sr, { range = 45, minS = 0.25 } = {}) {
-  const hop = Math.round(sr * 0.01), lv = [];
-  for (let i = 0; i + hop <= x.length; i += hop) { let s = 0; for (let j = 0; j < hop; ++j) s += x[i + j] * x[i + j]; lv.push(10 * Math.log10(s / hop + 1e-20)); }
-  const sorted = [...lv].sort((a, b) => a - b), floor = sorted[Math.floor(sorted.length * 0.1)], top = sorted[sorted.length - 1];
-  const thr = Math.max(top - range, floor + 12);
-  const runs = [];
-  for (let i = 0; i < lv.length;) {
-    if (lv[i] < thr) { ++i; continue; }
-    let j = i;
-    while (j < lv.length && (lv[j] >= thr || lv.slice(j, j + 6).some(l => l >= thr))) ++j;
-    runs.push([i, j]);
-    i = j;
-  }
-  const notes = [];
-  for (const [i, j] of runs) {
-    const own = lv.slice(i, j).sort((a, b) => b - a), m = own[Math.floor(own.length / 4)];
-    let a = i, b = j; // (the note's own ends: 40 dB under its level, within the run)
-    while (a > 0 && lv[a - 1] > Math.max(m - 40, floor + 6)) --a;
-    while (b < lv.length && lv[b] > Math.max(m - 40, floor + 6)) ++b;
-    const last = notes[notes.length - 1];
-    if (last && a * 0.01 < last.end) { last.end = Math.max(last.end, b * 0.01); last.level = Math.max(last.level, +m.toFixed(1)); continue; } // (one note's ends reached into the next run: one note)
-    if ((b - a) * 0.01 >= minS) notes.push({ start: a * 0.01, end: b * 0.01, level: +m.toFixed(1) });
-  }
-  return notes;
-}
 
 /**
  * The release, and whether it clicks (docs/WIND.md 10.0). The release is found in the sound itself, so a recording and
@@ -261,35 +210,6 @@ export function tails(x, sr, f0, steadyEnd) {
 }
 
 // ---- pitch: YIN (de Cheveigne and Kawahara 2002), its difference function by FFT
-
-/** f0 of x[at .. at + 2W) by YIN: { f0, ap } (ap the aperiodicity, 0 a pure tone, near 1 noise), f0 0 when none. */
-export function yin(x, at, W, sr, fmin = 40, fmax = 2000, thresh = 0.15) {
-  const N = 2 * W, M = pow2(2 * N);
-  const ar = new Float64Array(M), ai = new Float64Array(M), br = new Float64Array(M), bi = new Float64Array(M);
-  for (let j = 0; j < N; ++j) { const s = x[at + j] || 0; br[j] = s; if (j < W) ar[j] = s; }
-  fft(ar, ai); fft(br, bi);
-  for (let k = 0; k < M; ++k) { const r = ar[k] * br[k] + ai[k] * bi[k], i = ar[k] * bi[k] - ai[k] * br[k]; ar[k] = r; ai[k] = -i; }
-  fft(ar, ai); // (the inverse, by conjugation: r(tau) = ar[tau] / M)
-  const cum = new Float64Array(N + 1);
-  for (let j = 0; j < N; ++j) cum[j + 1] = cum[j] + (x[at + j] || 0) ** 2;
-  const e0 = cum[W];
-  if (e0 < 1e-10) return { f0: 0, ap: 1 };
-  const lo = Math.max(2, Math.floor(sr / fmax)), hi = Math.min(W - 1, Math.ceil(sr / fmin));
-  const d = new Float64Array(hi + 2), c = new Float64Array(hi + 2);
-  let run = 0;
-  c[0] = 1;
-  for (let t = 1; t <= hi + 1; ++t) {
-    d[t] = Math.max(0, e0 + (cum[t + W] - cum[t]) - 2 * ar[t] / M);
-    run += d[t];
-    c[t] = run > 0 ? d[t] * t / run : 1;
-  }
-  let best = -1;
-  for (let t = lo; t <= hi; ++t) if (c[t] < thresh) { while (t + 1 <= hi && c[t + 1] < c[t]) ++t; best = t; break; }
-  if (best < 0) { best = lo; for (let t = lo; t <= hi; ++t) if (c[t] < c[best]) best = t; }
-  const a = c[best - 1], b = c[best], g = c[best + 1], den = a - 2 * b + g;
-  const off = den > 0 ? Math.max(-1, Math.min(1, 0.5 * (a - g) / den)) : 0;
-  return { f0: sr / (best + off), ap: Math.max(0, b) };
-}
 
 // ---- one frame's spectrum: harmonics, centroid, noise
 
@@ -558,7 +478,7 @@ export function curve(spec) {
  * A note through the shipped wasm: the preset's patch on one track (MIDI channel 1), the key held dur seconds at vel,
  * the breath curve sent as channel pressure every block, extra routes "SRC>DST:amt" added. Left channel, 48 kHz.
  */
-export async function render({ preset, key, vel = 100, dur = 2, tail = 0.5, breath = null, routes = [], ops = [], sr = 48000 }) {
+export async function render({ preset, key, vel = 100, dur = 2, tail = 0.5, breath = null, routes = [], ops = [], sr = 48000, patch: given = null }) {
   const require = createRequire(import.meta.url);
   const S88Engine = require(join(root, 'ui/s88engine.js'));
   const m = await S88Engine({ wasmBinary: readFileSync(join(root, 'ui/s88engine.wasm')), print() {}, printErr() {} });
@@ -571,7 +491,7 @@ export async function render({ preset, key, vel = 100, dur = 2, tail = 0.5, brea
   { const pj = str(tjs), pb = m._malloc(tw.length); m.HEAPU8.set(tw, pb); m._s88_load_tables(pj, pb, tw.length); m._free(pj); m._free(pb); }
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); const r = m.UTF8ToString(m._s88_call(a, b)); m._free(a); m._free(b); return r; };
   const patches = JSON.parse(readFileSync(join(root, 'ui/presets/patches.json'), 'utf8'));
-  const found = named(patches, preset);
+  const found = given ? { patch: given } : named(patches, preset); // (patch: a sound of one's own)
   if (!found) throw new Error('no preset named ' + preset);
   const patch = JSON.parse(JSON.stringify(found.patch));
   for (const o of ops) { const [k, v] = o.split('='); patch.ops[0][k] = Number.isFinite(+v) ? +v : v; } // (operator A's fields: --op pos=10)

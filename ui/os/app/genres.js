@@ -36,7 +36,7 @@ function genres() {
         rec.mode = resolved.mode;
         rec.subj = resolved.subj;
         rec.scale = band.scaleOfGenre?.(rec.name) || '';
-        rec.melody = band.SCALE_NAME?.[resolved.subj] || '';
+        rec.melody = band.SCALE_NAME?.[resolved.subj] || band.scaleLabel?.(resolved.subj) || '';
         rec.sounds = band.castOf(resolved)?.sounds?.slice() || rec.sounds;
         if (rec.sounds && !Object.keys(resolved.drums || {}).length) rec.sounds[0] = '';
         if (rec.sounds && band.chantKind?.(rec.name) === 'plain') rec.sounds[1] = '';

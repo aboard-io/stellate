@@ -1,0 +1,28 @@
+# @title Tintal
+# @about Tintal: a cycle of 16 beats, 4 + 4 + 4 + 4.
+use "world"
+
+let rhythm = {
+  name: "Tintal",
+  native: "तीनताल",
+  said: "also Teental, Trital",
+  kind: "tala",
+  place: "North India, Pakistan and Bangladesh",
+  region: "South Asia",
+  who: "Tabla players",
+  pulses: 16,
+  groups: [4, 4, 4, 4],
+  step: 4,
+  tempo: 150,
+  hands: ["sam", "clap", "wave", "clap"],
+  strokes: "dha dhin dhin dha | dha dhin dhin dha | dha tin tin ta | ta dhin dhin dha",
+  hits: tabla_strokes(),
+  kit: tabla(),
+  use: "Clap on 1, 5 and 13, wave on 9. At the wave the left drum's low voice drops out, and its return near the end says that the first beat is coming. Phrases aim at that first beat, the sam.",
+  varies: "Schools and players change the strokes. This is one usual form of the theka.",
+  sure: "sources",
+  source: ["Wikipedia: Teental"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/north-india/tintal" thing=rhythm play=true

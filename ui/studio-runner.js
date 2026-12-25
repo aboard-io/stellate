@@ -1089,7 +1089,7 @@ async function mountRoom(container, roomInfo, host) {
   } else { // (a lesson, ui/lesson-room.js: it opens as shipped)
     if (edited && host && host.toast) host.toast(msg('studio-runner-this-studio-opens-as-shipped-without'));
     runtime.activeCleanup.push(root.S88LessonRoom.close);
-    return root.S88LessonRoom.mount(container, { id, title: spec.title, about: spec.about }, { keep: host && host.keepSong, source: host && host.openInIde && source });
+    return root.S88LessonRoom.mount(container, { id, title: spec.title, about: spec.about }, { keep: host && host.keepSong, source: host && host.openInIde && source, add: host && host.addRhythm, map: host && host.lessonMap, enter: host && host.enter });
   }
 }
 

@@ -1,0 +1,23 @@
+# @title Bossa nova
+# @about The five-hit line of a bossa nova: a son clave whose last hit comes one step later.
+use "world"
+
+let rhythm = {
+  name: "Bossa nova",
+  kind: "timeline",
+  place: "Rio de Janeiro, Brazil",
+  region: "South America",
+  who: "Guitarists' thumbs and fingers, and the drummer's stick on the rim",
+  pulses: 16,
+  groups: [4, 4, 4, 4],
+  step: 1,
+  tempo: 280,
+  lines: {CLAVE: "x..x..x...x..x..", SHAKER: "xxxxxxxxxxxxxxxx", BEAT: "x...x...x...x..."},
+  kit: clave_drums(),
+  use: "A pattern to vary, not a rule to keep. Brazilian players do not hold a whole band to it as a Cuban band keeps its clave.",
+  sure: "sources",
+  source: ["Wikipedia: Clave (rhythm)", "Wikipedia: Bossa nova"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/brazil/bossa-nova" thing=rhythm play=true

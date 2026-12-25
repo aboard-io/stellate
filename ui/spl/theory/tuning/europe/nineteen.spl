@@ -1,0 +1,19 @@
+# @title Nineteen equal
+# @about Nineteen equal: the octave in nineteen equal steps.
+
+let tuning = {
+  name: "Nineteen equal",
+  kind: "tuning",
+  place: "Europe",
+  region: "Europe",
+  who: "A few composers and guitar makers since the 16th century",
+  steps: [0, 63.158, 126.316, 189.474, 252.632, 315.789, 378.947, 442.105, 505.263, 568.421, 631.579, 694.737,
+    757.895, 821.053, 884.211, 947.368, 1010.526, 1073.684, 1136.842],
+  use: "Minor thirds are almost pure. C sharp and D flat are different notes.",
+  phrases: [[1, 7, 12, 20]],
+  sure: "sources",
+  source: ["Wikipedia: Equal temperament"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/europe/nineteen" thing=tuning play=true

@@ -1,0 +1,21 @@
+# @title Harmonic minor
+# @about Harmonic minor: a minor scale with a raised seventh.
+
+let scale = {
+  name: "Harmonic minor",
+  kind: "mode",
+  place: "Europe",
+  region: "Europe",
+  who: "Singers and players of church, court and folk music",
+  steps: [0, 200, 300, 500, 700, 800, 1100],
+  names: ["la", "ti", "do", "re", "mi", "fa", "si"],
+  king: 5,
+  rests: [1, 5],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  use: "The raised note makes the fifth chord major, so that it pulls home.",
+  sure: "sources",
+  source: ["Wikipedia: Minor scale"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/europe/harmonic-minor" thing=scale play=true

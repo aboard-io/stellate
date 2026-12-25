@@ -1,0 +1,27 @@
+# @title Desh
+# @about Desh: one seventh going up and another coming down.
+
+let scale = {
+  name: "Desh",
+  native: "देश",
+  kind: "raga",
+  place: "North India, Pakistan and Bangladesh",
+  region: "South Asia",
+  who: "Singers, and players of sitar, sarod, sarangi and bansuri",
+  steps: [0, 200, 400, 500, 700, 900, 1000, 1100],
+  names: ["Sa", "Re", "Ga", "Ma", "Pa", "Dha", "ni", "Ni"],
+  up: [1, 2, 4, 5, 8],
+  down: [1, 2, 3, 4, 5, 6, 7],
+  king: 2,
+  second: 5,
+  rests: [1, 2],
+  phrases: [[2, 4, 5, 8, 9], [10, 7, 6, 5], [4, 3, 2]],
+  time: "Night",
+  use: "The high Ni climbs, the low ni falls. Slide from Ma to Re by way of Ga, and rest on Re.",
+  varies: "The twelve keys only stand near the notes. Singers place several of them higher or lower, and move into them from the side.",
+  sure: "sources",
+  source: ["Wikipedia: Desh (raga)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/north-india/desh" thing=scale play=true

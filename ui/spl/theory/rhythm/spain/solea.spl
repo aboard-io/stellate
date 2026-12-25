@@ -1,0 +1,26 @@
+# @title Soleá
+# @about Soleá: a compás of twelve beats.
+use "world"
+
+let rhythm = {
+  name: "Soleá",
+  kind: "compas",
+  place: "Andalusia, Spain",
+  region: "Europe",
+  who: "Singers, dancers, guitarists and those who clap for them, many of them Roma families",
+  pulses: 12,
+  groups: [3, 3, 2, 2, 2],
+  step: 4,
+  tempo: 110,
+  ends: true,
+  lines: {"LOUD CLAP": "..x..x.x.x.x", "SOFT CLAP": "xx.xx.x.x.x.", FOOT: "x.....x....."},
+  counts: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+  kit: palmas(),
+  use: "Count to twelve and clap loud on 3, 6, 8, 10 and 12. The accents come at the end of each group.",
+  varies: "The guitar and the voice move freely round the count.",
+  sure: "sources",
+  source: ["Wikipedia: Flamenco", "Wikipedia: Hemiola"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/spain/solea" thing=rhythm play=true

@@ -1,0 +1,42 @@
+# SURF
+let genre = {
+  name: "SURF", from: "ROCK & ROLL", year: 1961, place: "Southern California", dated: "common",
+  tempo: 168,
+  feel: {swing: 50},
+  key: "E", scale: "harmonic minor", tune_scale: "harmonic minor",
+  harmony: {
+    voicing: "triads", follow: "degree", verse: [[1, 1, 6, 5], [1, 7, 6, 5], [1, 4, 5, 5]],
+    chorus: [[1, 7, 6, 5], [4, 1, 6, 5]], bridge: [4, 4, 5, 5],
+  },
+  dials: {
+    graces: none, runs: 10, slides: 20, bends: none, leaps: 5, stops: none, walking: none,
+    gallop: 20, fills: 35, claps: none, space: 68,
+  },
+  drums: {
+    kick: [0, 4, 8, 12],
+    hat: [0, 2, 3, 4, 6, 8, 10, 12, 14],
+    rim: [7],
+    dark: 1, reverb: 30, effect: {type: "warm", amount: 40, mix: 70},
+  },
+  bass: {
+    sound: "Finger bass, model", player: "BASS", level: 0,
+    effect: {type: "warm", amount: 40, mix: 70},
+  },
+  chords: {
+    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 0, pan: 0,
+    chorus: 0, reverb: 0, grows: none,
+  },
+  lead: {
+    sound: "Tremolo guitar, sampled", player: "LEAD GTR", tremolo: true, sings: "ROCK",
+    level: 0, dark: 2, pan: 10, echo: 30, reverb: 110,
+    effect: {type: "warm", amount: 35, mix: 60}, moves: {shape: "vibrato", depth: 1},
+    grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  bassline: {style: "rock eighths"},
+  comping: {style: "surf strum"},
+  melody: {
+    style: "twang", notes: [5, 11], held: 60, rests: 12, range: [-3, 8], leaps: 28, repeats: 34,
+    figures: [[-1, -1, -1], [1, -1]],
+  },
+  style: {mix: "ROCK", glue: 5},
+}

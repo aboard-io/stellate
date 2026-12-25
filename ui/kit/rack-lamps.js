@@ -1,5 +1,6 @@
 // The lamps of SYS > RACK, lit by what the patch is doing in the note that sounds on its track (ui/kit/rack-signals.js works
-// it out; ui/kit/rack-faces.js says which lamps a panel has). One loop, only while a note sounds and the rack is on screen.
+// it out; ui/kit/rack-faces.js says which lamps a panel has). One loop, only while a note sounds and the rack is on screen, at most
+// 30 pictures a second, on the sound's own clock: no voice sounding, no lamp (ui/kit/true-lamps.js).
 //
 //   L.html(list)                    the lamps of one place on a panel
 //   L.watch(host, {graph, modules, track})   after each draw of the rack in HOST
@@ -11,7 +12,7 @@
 (function (root) {
 'use strict';
 const doc = root.document; if (!doc) return;
-const F = () => root.S88RackFaces, X = () => root.S88RackSignals, K = () => root.S88Kit, M = () => root.S88;
+const F = () => root.S88RackFaces, X = () => root.S88RackSignals, T = () => root.S88True, M = () => root.S88;
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const FLASH = 0.09; // (a pulse of a few milliseconds is seen for this long)
 
@@ -29,8 +30,9 @@ function list(modules, graph) {
   return out;
 }
 
-const now = () => root.performance.now() / 1000;
-let on = null, held = [], note = 0, t0 = 0, off = 0, frame = 0, mine = 0, quiet = 0;
+const now = () => T().clock();
+const pace = root.S88True.pace(() => on && on.host);
+let on = null, held = [], note = 0, t0 = 0, off = 0, frame = 0, mine = 0;
 function watch(host, { graph, modules, track, lamps, tell }) {
   if (on && on.track !== track) { note = 0; held = []; }
   const els = new Map([...host.querySelectorAll('[data-rkf]')].map(e => [e.dataset.rkf, e])), live = lamps.filter(l => l.at && !l.blind && els.has(l.id));
@@ -41,7 +43,7 @@ let chained = false;
 function hear() { if (chained || !M()) return; chained = true; const E = M(), was = E.onStatus;
   E.onStatus = st => { if (was) was(st); if (!on || !st || !st.heldNotes) return; const list = st.heldNotes[on.track] || [], fresh = list.filter(n => !held.includes(n)); if (on.tell && (fresh.length || list.length !== held.length)) on.tell(list); held = list.slice();
     if (mine) return; if (fresh.length) begin(fresh[fresh.length - 1]); else if (!list.length && note && !off) off = now(); }; }
-function begin(n) { note = n; t0 = now(); off = 0; quiet = 0; if (on) { on.read = null; on.state.forEach(s => { s.lit = false; s.v = -1; s.until = 0; }); run(); } }
+function begin(n) { note = n; t0 = now(); off = 0; if (on) { on.read = null; on.state.forEach(s => { s.lit = false; s.v = -1; s.until = 0; }); run(); } }
 function key(n) { if (n) { mine = n; begin(n); } else if (mine) { mine = 0; if (note && !off) off = now(); } }
 function run() { if (!frame) frame = root.requestAnimationFrame(step); }
 function dark() { if (!on) return; on.live.forEach((l, i) => show(l, on.els[i], on.state[i], 0)); }
@@ -50,16 +52,21 @@ function show(l, el, s, v) {
   if (q !== s.v) { s.v = q; el.style.setProperty('--v', String(q)); }
   if (lit !== s.lit) { s.lit = lit; el.classList.toggle('is-lit', lit); el.setAttribute('aria-label', say(l, lit)); const col = el.closest('.rkf-col'); if (col) col.classList.toggle('is-now', lit); }
 }
-function step() {
+function step(ms) {
   frame = 0; if (!on || !note) return;
   if (!on.host.isConnected) { stop(); return; }
-  const t = now(), E = M(), sounds = E && E.activity && E.activity[on.track] ? [...E.activity[on.track]].some(a => a > 0.0005) : false;
-  if (off) { if (!sounds) quiet = quiet || t; else quiet = 0; if ((quiet && t - quiet > 0.4 && t - off > 0.4) || t - off > 30) { note = 0; dark(); return; } }
+  const t = now(), sounds = T().sounds(on.track);
+  if (!T().runs()) { dark(); run(); return; }
+  // over when no voice of the track sounds any more; where the engine does not say, soon after the key
+  if (off && t - off > (sounds ? 30 : sounds === false ? 0.05 : 0.4)) { note = 0; dark(); return; }
+  // (held, and nothing heard of it a moment after: the sound was stopped, or never came)
+  if (!off && sounds === false && t - t0 > 0.3) { dark(); run(); return; }
+  if (!pace.due(ms)) { run(); return; }
   if (on.live.length && on.host.offsetParent) {
     if (!on.read) on.read = X().reader(on.graph, on.live.map(l => l.at), { note });
     // (the key let go between two frames: up to it with the key down, then on)
     if (off && !on.read.gone) { on.read.to(off - t0, 1); on.read.gone = true; }
-    const last = on.read.to(t - t0, off ? 0 : 1), top = on.read.top, still = K() && K().reduced();
+    const last = on.read.to(t - t0, off ? 0 : 1), top = on.read.top, still = T().still();
     on.live.forEach((l, i) => { const s = on.state[i], hi = top[i], level = l.kind === 'level' || l.kind === 'open'; if (Number.isNaN(last[i])) { show(l, on.els[i], s, 0); return; }
       let v = level ? Math.min(1, Math.abs(last[i])) : (l.kind === 'pulse' ? hi : last[i]) > 0.5 ? 1 : 0;
       if (l.kind === 'pulse' && v) s.until = t + FLASH; if (l.kind === 'pulse' && s.until > t) v = 1;

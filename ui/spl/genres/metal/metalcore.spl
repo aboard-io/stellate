@@ -1,0 +1,28 @@
+# METALCORE
+let genre = {
+  name: "METALCORE", from: "THRASH METAL", year: 2002, place: "Westfield", tempo: 157,
+  scale: "minor", tune_scale: "minor",
+  harmony: {
+    verse: [[1, 1, 1, 1], [1, 1, 6, 7]], chorus: [1, 6, 3, 7], bridge: [4, 6, 7, 1],
+  },
+  form: {sections: none},
+  dials: {
+    locked: 40, stops: 25, chugs: 40, gallop: none, half_time: 35, double_time: none,
+    contrast: 35, dirt: 30,
+  },
+  drums: {
+    snare: [4, 12],
+    grooves: [{chance: 40, kick: [0, 3, 6, 10, 11, 14], snare: [8]}],
+    reverb: 8,
+  },
+  bass: {player: "UPRIGHT", reverb: 2},
+  chords: {
+    sound: "Fuzz guitar, sampled", plays: "chords", amp: "fuzz", level: 1, pan: -24, reverb: 16,
+  },
+  lead: {sings: "SCREAM", level: -1, pan: 13, reverb: 17},
+  comping: {style: "heavy riff"},
+  melody: {
+    style: "harsh voice", by: {recite: 2, song: 2}, range: [-2, 8], repeats: 50,
+    chorus: {higher: 3, new: 2},
+  },
+}

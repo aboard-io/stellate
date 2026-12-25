@@ -1,0 +1,20 @@
+# @title Five-limit just
+# @about Five-limit just: thirds and fifths with no beating.
+
+let tuning = {
+  name: "Five-limit just",
+  kind: "tuning",
+  place: "Europe",
+  region: "Europe",
+  who: "Choirs and string players, when they hold a chord and listen",
+  steps: [0, 111.731, 203.91, 315.641, 386.314, 498.045, 590.224, 701.955, 813.686, 884.359, 1017.596, 1088.269],
+  names: ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"],
+  ratios: ["1/1", "16/15", "9/8", "6/5", "5/4", "4/3", "45/32", "3/2", "8/5", "5/3", "9/5", "15/8"],
+  use: "A major chord is 4:5:6. It is still in one key, and rough in keys far from it.",
+  phrases: [[1, 5, 8, 13]],
+  sure: "sources",
+  source: ["Wikipedia: Just intonation"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/europe/just" thing=tuning play=true

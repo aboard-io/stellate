@@ -41,7 +41,7 @@
   {
    "name": "music",
    "dir": "music",
-   "about": "Music theory the song needs everywhere: chord names, qualities and spellings, degrees in a key, what comes next, the chord library; a phrase as a line of text, read and written; two lines checked by the rules of counterpoint; four voices by the rules of harmony; a bass line against its chords; a drum groove; the rhythm cube (a bar read by rank, feels); cellular automata.",
+   "about": "Music theory the song needs everywhere: chord names, qualities and spellings, degrees in a key, what comes next, the chord library; a phrase as a line of text, read and written; two lines checked by the rules of counterpoint; four voices by the rules of harmony; a bass line against its chords; a drum groove; the rhythm cube (a bar read by rank, feels); cellular automata; the rhythms, scales and tunings of the theory shelf.",
    "exports": [
     "S88Chords",
     "S88Phrase",
@@ -51,7 +51,8 @@
     "S88Drums",
     "S88Rhythm",
     "S88Abc",
-    "S88Automata"
+    "S88Automata",
+    "S88World"
    ],
    "uses": [
     "engine"
@@ -65,7 +66,8 @@
     "drums.js",
     "rhythm.js",
     "abc.js",
-    "automata.js"
+    "automata.js",
+    "world.js"
    ]
   },
   {
@@ -140,11 +142,15 @@
     "S88BasslineStyles",
     "S88Beat",
     "S88Company",
+    "S88Ensemble",
+    "S88Scales",
     "S88Comping",
     "S88CompingStyles",
     "S88Flow",
     "S88Melody",
-    "S88MelodyStyles"
+    "S88MelodyStyles",
+    "S88TableStarts",
+    "S88TableThings"
    ],
    "uses": [
     "engine",
@@ -162,6 +168,8 @@
     "generators/comping.js",
     "generators/beat.js",
     "generators/flow.js",
+    "generators/scales.js",
+    "generators/ensemble.js",
     "generators/company.js",
     "genre-spl.js",
     "stellate.js",
@@ -242,7 +250,8 @@
     "S88OpticalLab",
     "S88LabBenches",
     "S88LifePlay",
-    "S88PhonemesI18n"
+    "S88PhonemesI18n",
+    "S88Tabletop"
    ],
    "uses": [
     "engine",
@@ -334,6 +343,7 @@
     "common.js",
     "song.js",
     "chords.js",
+    "theory.js",
     "mod.js",
     "desk.js",
     "mix.js",
@@ -386,6 +396,7 @@
     "freeze.js",
     "reference-math.js",
     "reference.js",
+    "model-from.js",
     "midi-knobs.js",
     "budget.js",
     "cube.js",
@@ -440,6 +451,7 @@
     "sdk-builder.js",
     "jam.js",
     "room-surfaces.js",
+    "rhythm-room.js",
     "dj.js",
     "dnb.js",
     "tape.js",

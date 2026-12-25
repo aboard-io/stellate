@@ -1,0 +1,27 @@
+# @title Darbari Kanada
+# @about Darbari Kanada: slow, low and hard to master.
+
+let scale = {
+  name: "Darbari Kanada",
+  native: "दरबारी कान्हड़ा",
+  kind: "raga",
+  place: "North India, Pakistan and Bangladesh",
+  region: "South Asia",
+  who: "Singers, and players of sitar, sarod, sarangi and bansuri",
+  steps: [0, 200, 300, 500, 700, 800, 1000],
+  names: ["Sa", "Re", "ga", "Ma", "Pa", "dha", "ni"],
+  up: [1, 2, 3, 4, 5, 6, 7],
+  down: [1, 2, 3, 4, 5, 6, 7],
+  king: 2,
+  second: 5,
+  rests: [1, 2],
+  phrases: [[1, 2, 3, 4, 2, 1], [4, 5, 7, 5, 4, 3, 4, 2, 1]],
+  time: "Deep night",
+  use: "ga and dha swing slowly and sit lower than any key. Coming down, the line turns back before it goes on: ga Ma Re Sa.",
+  varies: "The twelve keys only stand near the notes. Singers place several of them higher or lower, and move into them from the side.",
+  sure: "sources",
+  source: ["Wikipedia: Darbari Kanada"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/north-india/darbari" thing=scale play=true

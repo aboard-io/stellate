@@ -771,6 +771,9 @@ tree-beat = Beat
 # Arrange > Section > Transition
 tree-beats = Beats
 
+# Track > Sound > From a recording
+tree-begin-from-an-instrument = Begin from an instrument
+
 # Choice for Phys model
 tree-bell = Bell
 
@@ -1116,6 +1119,9 @@ tree-chirp = Chirp
 # Labs > The Table
 tree-choose = Choose
 
+# Track > Sound > From a recording
+tree-choose-a-recording = Choose a recording
+
 # Track > Clip
 tree-choose-notes = Choose notes
 
@@ -1406,6 +1412,9 @@ tree-cord = Cord
 
 # Design
 tree-corners = Corners
+
+# Track > Sound > From a recording
+tree-correct-a-note = Correct a note
 
 # A layer of the kind Wild
 tree-count = Count
@@ -2304,6 +2313,9 @@ tree-find-clip = Find clip
 # Track > Sound > Layer > Sample
 tree-find-loop = Find loop
 
+# Track > Sound > From a recording
+tree-find-the-nearest-instrument = Find the nearest instrument
+
 # Track > Clip
 tree-find-the-notes = Find the notes
 
@@ -2481,6 +2493,9 @@ tree-forget-my-changes = Forget my changes
 # Studios > Course
 tree-forget-progress = Forget progress
 
+# Track > Sound > From a recording
+tree-forget-the-recording = Forget the recording
+
 # Studios > Room
 tree-form = Form
 
@@ -2543,6 +2558,9 @@ tree-fresh = Fresh
 
 # Track > Sound > Layer > Morph
 tree-from = From
+
+# Track > Sound
+tree-from-a-recording = From a recording
 
 # Picture > Paint
 tree-from-the-colours = From the colours
@@ -2918,6 +2936,9 @@ tree-hear-the-band = Hear the band
 
 # Labs > Chord harp
 tree-hear-the-chord = Hear the chord
+
+# Track > Sound > From a recording
+tree-hear-the-notes = Hear the notes
 
 # Loss
 tree-height = Height
@@ -3455,6 +3476,9 @@ tree-keep-slider-result = Keep slider result
 
 # Library > Path
 tree-keep-the-automorph = Keep the automorph
+
+# Track > Sound > From a recording
+tree-keep-the-model = Keep the model
 
 # Library > Path
 tree-keep-the-path = Keep the path
@@ -4044,6 +4068,9 @@ tree-make-safe = Make safe
 # Arrange > Section
 tree-make-section-own = Make section own
 
+# Track > Sound > From a recording
+tree-make-the-model = Make the model
+
 # Design > Genre
 tree-make-the-song = Make the song
 
@@ -4253,6 +4280,9 @@ tree-mode = Mode
 
 # Track > Sound > Layer
 tree-model = Model
+
+# Track > Sound > From a recording
+tree-model-a-recording = Model a recording
 
 # Track > Sound > Layer
 tree-modular = Modular
@@ -6531,6 +6561,9 @@ tree-record-audio = Record audio
 # Loop
 tree-record-loop = Record loop
 
+# Track > Sound > From a recording
+tree-record-notes = Record notes
+
 # Track > Sound > Filter
 tree-record-the-filter = Record the filter
 
@@ -6539,6 +6572,9 @@ tree-record-the-lfo-s-shape = Record the lfo's shape
 
 # Choice for Wind model
 tree-recorder = Recorder
+
+# Track > Sound > From a recording
+tree-recording-or-model = Recording or model
 
 # Song
 tree-redo = Redo
@@ -7671,6 +7707,9 @@ tree-stop = Stop
 # Loss
 tree-stop-all = Stop all
 
+# Track > Sound > From a recording
+tree-stop-and-use-the-best = Stop and use the best
+
 # Labs > Drones
 tree-stop-drone = Stop drone
 
@@ -8114,6 +8153,9 @@ tree-theme = Theme
 
 # Track > Pattern > Note > Line
 tree-then = Then
+
+# Song
+tree-theory = Theory
 
 # Tape > Walk
 tree-there-and-back = There and back
@@ -8597,6 +8639,9 @@ tree-upright = Upright
 
 # Design
 tree-use = Use
+
+# Track > Sound > From a recording
+tree-use-a-note = Use a note
 
 # Library > Kept
 tree-use-it = Use it

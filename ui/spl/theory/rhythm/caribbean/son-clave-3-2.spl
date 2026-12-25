@@ -1,0 +1,23 @@
+# @title Son clave, 3-2
+# @about Son clave, 3-2: five hits over two bars, three and then two.
+use "world"
+
+let rhythm = {
+  name: "Son clave, 3-2",
+  kind: "timeline",
+  place: "Cuba",
+  region: "The Caribbean",
+  who: "Son, salsa and mambo bands",
+  pulses: 16,
+  groups: [4, 4, 4, 4],
+  step: 1,
+  tempo: 384,
+  lines: {CLAVE: "x..x..x...x.x...", SHAKER: "x.x.x.x.x.x.x.x.", BEAT: "x...x...x...x..."},
+  kit: clave_drums(),
+  use: "The two halves answer each other. Everyone in the band knows which half they are in, and the clave does not turn round in the middle of a song.",
+  sure: "sources",
+  source: ["Wikipedia: Clave (rhythm)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/caribbean/son-clave-3-2" thing=rhythm play=true

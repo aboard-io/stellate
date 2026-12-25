@@ -1,0 +1,24 @@
+# @title Bell over sixteen
+# @about Seven hits over sixteen steps, the standard bell's relative in duple time.
+use "world"
+
+let rhythm = {
+  name: "Bell over sixteen",
+  kind: "timeline",
+  place: "West and Central Africa",
+  region: "Africa",
+  who: "Many ensembles",
+  pulses: 16,
+  groups: [4, 4, 4, 4],
+  step: 1,
+  tempo: 416,
+  lines: {BELL: "x..x..xx..x.x..x", BEAT: "x...x...x...x..."},
+  kit: timeline_drums(),
+  use: "Hear it after the standard bell: the same order of strokes, laid on fours in place of threes.",
+  sure: "own",
+  source: ["Wikipedia: Bell pattern",
+    "The sixteen-step form: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/west-africa/sixteen-bell" thing=rhythm play=true

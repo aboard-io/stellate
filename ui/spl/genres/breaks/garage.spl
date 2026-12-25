@@ -1,0 +1,45 @@
+# GARAGE: the four-to-the-floor side of UK garage, at its tempo, with an organ bass and sung hooks.
+let genre = {
+  name: "GARAGE", from: "HOUSE", group: "UK GARAGE", year: 1999, place: "London",
+  tempo: [128, 134],
+  feel: {swing: 60, loose: true},
+  key: "E", scale: "minor", tune_scale: "penta minor",
+  harmony: {
+    verse: [[1, 1, 4, 4], [1, 4, 1, 5]], chorus: [[1, 6, 3, 7], [1, 6, 4, 5]],
+    bridge: [1, 4, 5, 5], held: false,
+  },
+  form: {bars: 8},
+  timeline: {steps: none, follow: none},
+  dials: {
+    melisma: 20, layers: 25, dropouts: none, octaves: 10, rich: 40, stomp: none, chops: 5,
+    lilt: 15, pocket: none, space: none,
+  },
+  drums: {
+    snare: [{at: 4, hard: true}, {at: 12, hard: true}, {at: 15, chance: 25}],
+    clap: [],
+    hat: [2, 3, 6, 7, 10, 11, 14, {at: 15, chance: 60}],
+    rim: [{at: 3, chance: 40}, {at: 9, chance: 30}],
+    then: [{snare: [{at: 4, hard: true}, 7, {at: 12, hard: true}], rim: [1, 6, 9, 14]}],
+    with_bass: true, reverb: 20, effect: {type: "hard", amount: 50, mix: 70},
+  },
+  beat: {style: "broken machine"},
+  bass: {
+    sound: {"Tonewheel organ, model": 3, "Sub bass": 3}, player: "SYNTH BASS", level: 0,
+    effect: {type: "fuzz", amount: 50, mix: 60},
+  },
+  chords: {
+    sound: "Tine piano, model", player: "TINE EP", level: 1, pan: 0, chorus: 0, reverb: 0,
+    effect: none, moves: none, grows: none,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER", level: -1, dark: 1, pan: 10, echo: 25,
+    reverb: 30, effect: {type: "hard", amount: 60, mix: 60},
+    grows: {type: "DIODE CLIP", low: 4, high: 16},
+  },
+  bassline: {style: "garage"},
+  comping: {style: "house stab"},
+  melody: {
+    by: {song: 3, answer: 1}, triplets: 10, rests: 32, chorus: {higher: 2, busier: 1},
+  },
+  style: {mix: "UK GARAGE", glue: 6},
+}

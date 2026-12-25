@@ -33,6 +33,7 @@ export const COMMAND_PAGES = [
   ['sample', 'Sample commands', ['sample']],
   ['audio', 'Audio track commands', ['audio', 'aud', 'clip', 'comp', 'free']],
   ['sung', 'Sung note commands', ['sung']],
+  ['theory', 'Music of the world commands', ['theory']],
   ['chord', 'Chord and progression commands', ['chord', 'chords', 'prog', 'pop']],
   ['arrange', 'Arrangement commands', ['arrange', 'scene', 'section', 'form', 'place', 'remix', 'marker']],
   ['automation', 'Automation commands', ['auto', 'lane']],
@@ -48,7 +49,7 @@ export const COMMAND_PAGES = [
   ['motion', 'Motion commands', ['motion']],
   ['paint', 'Paint commands', ['paint']],
   ['room', 'Room and studio commands', ['room', 'studio', 'setup']],
-  ['lesson', 'Lesson commands', ['course', 'tutorial']],
+  ['lesson', 'Lesson commands', ['course', 'tutorial', 'beat']],
 ];
 export const pageOfCommand = id => { let best = null; for (const [name, , starts] of COMMAND_PAGES) for (const s of starts) if ((id === s || id.startsWith(s + '.')) && (!best || s.length > best[1])) best = [name, s.length]; return best && best[0]; };
 

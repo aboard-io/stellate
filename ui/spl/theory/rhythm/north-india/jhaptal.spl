@@ -1,0 +1,27 @@
+# @title Jhaptal
+# @about Jhaptal: a cycle of 10 beats, 2 + 3 + 2 + 3.
+use "world"
+
+let rhythm = {
+  name: "Jhaptal",
+  native: "झपताल",
+  kind: "tala",
+  place: "North India, Pakistan and Bangladesh",
+  region: "South Asia",
+  who: "Tabla players",
+  pulses: 10,
+  groups: [2, 3, 2, 3],
+  step: 4,
+  tempo: 120,
+  hands: ["sam", "clap", "wave", "clap"],
+  strokes: "dhi na | dhi dhi na | tin na | dhi dhi na",
+  hits: tabla_strokes(),
+  kit: tabla(),
+  use: "Two halves of five. The second half answers the first with the left drum silent at its start.",
+  varies: "Schools and players change the strokes. This is one usual form of the theka.",
+  sure: "sources",
+  source: ["Wikipedia: Jhaptal"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/north-india/jhaptal" thing=rhythm play=true

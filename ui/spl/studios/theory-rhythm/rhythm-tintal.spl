@@ -1,0 +1,21 @@
+# @title Tintal
+# @icon mDRUMS
+# @order 6
+# @about Sixteen beats of North Indian music, with three claps and a wave
+use "room"
+use "beat"
+
+let room = {
+  title: "Tintal", surface: "rhythm",
+  lesson: [
+    begins(tapping("Sixteen beats", "Tap with every beat. The words under the ring are what the tabla says.", "beats", 16, "Sixteen beats in four parts of four. Each beat is a matra, and each part a vibhag."), "rhythm/north-india/tintal"),
+    tapping("Clap the parts", "Clap where there is a filled mark: beats 1, 5 and 13. Leave out 9.", "claps", 6, "Listeners at a concert do this with their hands. On 9 they turn the palm up: that wave is the khali, the empty beat."),
+    with_only(tapping("Hear the empty part", "Only the low drum plays. Tap with it, and listen to where it goes quiet.", "GE", 12, "The low voice leaves for beats 10 to 13. When it is back on 14, you know that the first beat is coming."), ["GE"]),
+    with_only(tapping("Land on sam", "Tap only the first beat of each round.", "one", 3, "Sam is the first beat, and the last: a phrase is not over until it lands there."), []),
+    emptied(placing("Give back the low drum", "Put it on beats 1 to 9 and 14 to 16. Leave out 10 to 13.", "GE", [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16], "Dha and dhin have the low drum in them. Ta and tin do not. That is all the difference between full and empty."), "GE"),
+    changing("Ten beats", "Choose Jhaptal. Watch the four parts.", ["rhythm/north-india/tintal", "rhythm/north-india/jhaptal", "rhythm/north-india/rupak"], "rhythm/north-india/jhaptal", "Two, three, two, three: the parts of a tala need not be the same length."),
+    changing("Seven beats", "Choose Rupak. Look at the first beat.", ["rhythm/north-india/tintal", "rhythm/north-india/jhaptal", "rhythm/north-india/rupak"], "rhythm/north-india/rupak", "Rupak starts on its wave. The first beat is the quiet one, and that is unusual."),
+    begins(making("Turn it a little", "Go back to Tintal, and change four strokes.", ["NA", "TIN", "GE"], 4, "The plain strokes are the theka. A tabla player leaves it and always knows where it is."), "rhythm/north-india/tintal"),
+    keeping("Add your tintal to your song.", "A tala is a place you go round in, with a full side and an empty one.")
+  ]
+}

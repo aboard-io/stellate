@@ -1,0 +1,24 @@
+# @title Nahawand
+# @about Nahawand: close to the harmonic minor.
+
+let scale = {
+  name: "Nahawand",
+  native: "نهاوند",
+  kind: "maqam",
+  place: "The Arab world",
+  region: "West Asia",
+  who: "Singers, and players of oud, qanun, nay and violin",
+  steps: [0, 200, 300, 500, 700, 800, 1100],
+  names: ["C", "D", "E flat", "F", "G", "A flat", "B"],
+  king: 5,
+  rests: [1, 5],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  parts: ["Nahawand on 1", "Hijaz on 5"],
+  use: "With no quarter tones, it goes well with a piano or an accordion.",
+  varies: "Written to the nearest quarter tone. Players place the half-flats by ear, and Cairo, Aleppo and Tunis do not agree. No one value is right.",
+  sure: "sources",
+  source: ["Wikipedia: Arabic maqam"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/arab/nahawand" thing=scale play=true

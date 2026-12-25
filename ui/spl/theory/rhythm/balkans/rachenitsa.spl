@@ -1,0 +1,26 @@
+# @title Rachenitsa
+# @about Rachenitsa: a dance of 7 quick counts, 2 + 2 + 3.
+use "world"
+
+let rhythm = {
+  name: "Rachenitsa",
+  native: "ръченица",
+  kind: "dance",
+  place: "Bulgaria",
+  region: "Europe",
+  who: "Dancers, and the tapan (a two-headed drum) that leads them",
+  pulses: 7,
+  groups: [2, 2, 3],
+  step: 2,
+  tempo: 400,
+  strokes: "dum - | tak - | dum - ka",
+  hits: tapan_strokes(),
+  kit: tapan(),
+  use: "Quick, quick, slow. The long beat comes last.",
+  varies: "The drummer's strokes are free. These mark where each step of the dance begins.",
+  sure: "sources",
+  source: ["Wikipedia: Aksak", "Wikipedia: Rachenitsa"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/balkans/rachenitsa" thing=rhythm play=true

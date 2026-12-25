@@ -1,0 +1,31 @@
+# FADO
+let genre = {
+  name: "FADO", group: "IBERIAN", year: 1955, place: "Lisbon", tempo: 80,
+  feel: {swing: 52, on: 8, loose: true},
+  key: "E", scale: "minor", tune_scale: "minor",
+  harmony: {
+    verse: [[1, 5, 5, 1], [1, 1, 5, 5]], chorus: [[6, 4, 1, 5], [4, 1, 5, 5]],
+    bridge: [1, 5, 5, 1], settle: true, lean: true,
+  },
+  form: {plan: "strophic"},
+  dials: {
+    trills: 20, melisma: 25, answers: 15, broken: 30, rubato: 45, pauses: 20, slows: 35,
+    swells: 20,
+  },
+  drums: {plays: false, kit: "Hand drum kit, sampled"},
+  bass: {level: 1, reverb: 25},
+  chords: {
+    sound: "Nylon guitar, model", player: "NYLON GUITAR", plays: "line", amp: "nylon", level: 2,
+    pan: -12, reverb: 30,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "FADO", level: -3,
+    pan: 10, echo: 10, reverb: 40, moves: {shape: "vibrato", depth: 2},
+    grows: {type: "TAPE", low: 4, high: 12},
+  },
+  bassline: {style: "classical"},
+  comping: {style: "romantic chords"},
+  melody: {style: "fado"},
+  counter: {sound: "Mandolin, model", plays: "answers", level: -9},
+  style: {sound: "folk", mix: "FADO", glue: 3},
+}

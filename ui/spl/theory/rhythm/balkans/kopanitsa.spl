@@ -1,0 +1,27 @@
+# @title Kopanitsa
+# @about Kopanitsa: a dance of 11 quick counts, 2 + 2 + 3 + 2 + 2.
+use "world"
+
+let rhythm = {
+  name: "Kopanitsa",
+  native: "копаница",
+  said: "also Gankino horo",
+  kind: "dance",
+  place: "Western Bulgaria",
+  region: "Europe",
+  who: "Dancers, and the tapan (a two-headed drum) that leads them",
+  pulses: 11,
+  groups: [2, 2, 3, 2, 2],
+  step: 2,
+  tempo: 400,
+  strokes: "dum - | tak - | dum - ka | tak - | tak -",
+  hits: tapan_strokes(),
+  kit: tapan(),
+  use: "Eleven, with the long beat in the middle: quick, quick, slow, quick, quick.",
+  varies: "The drummer's strokes are free. These mark where each step of the dance begins.",
+  sure: "sources",
+  source: ["Wikipedia: Aksak", "Wikipedia: Kopanitsa"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/balkans/kopanitsa" thing=rhythm play=true

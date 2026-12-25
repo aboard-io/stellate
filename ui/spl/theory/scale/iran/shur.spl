@@ -1,0 +1,23 @@
+# @title Shur
+# @about Shur: called a mother of the dastgahs.
+
+let scale = {
+  name: "Shur",
+  native: "شور",
+  kind: "dastgah",
+  place: "Iran",
+  region: "West Asia",
+  who: "Singers, and players of tar, setar, santur, kamancheh and ney",
+  steps: [0, 150, 300, 500, 700, 800, 1000],
+  names: ["D", "E koron", "F", "G", "A", "B flat", "C"],
+  king: 4,
+  rests: [1, 4],
+  phrases: [[4, 3, 2, 1], [1, 2, 3, 4, 3, 2, 1]],
+  use: "A dastgah is a family of melodies, the gushehs, learned by heart and grown from. This is only the row of notes its opening uses.",
+  varies: "The koron, the lowered note, is not half of anything. Measured players put it anywhere from about 125 to 165 cents above the note below.",
+  sure: "varies",
+  source: ["Wikipedia: Dastgah"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/iran/shur" thing=scale play=true

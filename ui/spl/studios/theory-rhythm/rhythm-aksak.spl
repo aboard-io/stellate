@@ -1,0 +1,21 @@
+# @title Twos and threes
+# @icon steps
+# @order 7
+# @about Beats of two lengths, as Bulgarian and Macedonian dancers step them
+use "room"
+use "beat"
+
+let room = {
+  title: "Twos and threes", surface: "rhythm",
+  lesson: [
+    begins(tapping("Quick, quick, slow", "Seven small pulses in three steps: 2, 2 and 3. Tap the start of each step.", "parts", 9, "You did not count to seven. You felt two short steps and a long one. This is rachenitsa, from Bulgaria."), "rhythm/balkans/rachenitsa"),
+    changing("The long one first", "Choose Lesnoto.", ["rhythm/balkans/rachenitsa", "rhythm/balkans/lesnoto"], "rhythm/balkans/lesnoto", "Seven again, but 3, 2, 2, and slower. Lesnoto is danced in North Macedonia and Bulgaria."),
+    tapping("Slow, quick, quick", "Tap the start of each step.", "parts", 9, "The same count and another dance. The order of the steps is what matters."),
+    changing("Nine", "Choose Daychovo: 2, 2, 2 and 3.", ["rhythm/balkans/rachenitsa", "rhythm/balkans/daychovo", "rhythm/balkans/kopanitsa"], "rhythm/balkans/daychovo", "One more quick step before the slow one."),
+    changing("Eleven", "Choose Kopanitsa. The slow step is in the middle: 2, 2, 3, 2, 2.", ["rhythm/balkans/rachenitsa", "rhythm/balkans/daychovo", "rhythm/balkans/kopanitsa"], "rhythm/balkans/kopanitsa", "Five steps, the third one long."),
+    tapping("Dance it", "Tap the five steps.", "parts", 10, "If you lose it, listen for the low drum in the middle: that is the long step."),
+    emptied(placing("Mark the steps", "Put the light drum on the start of the four quick steps: 1, 3, 8 and 10.", "LIGHT", [1, 3, 8, 10], "Written out like that, the long step is the gap you hear."), "LIGHT"),
+    making("Your own dance", "Change three hits.", ["HEAVY", "LIGHT"], 3, "Any order of twos and threes will do, as long as it comes round the same."),
+    keeping("Add your dance to your song.", "Scholars borrow a Turkish word for this, aksak, limping. To those who dance it, it does not limp at all.")
+  ]
+}

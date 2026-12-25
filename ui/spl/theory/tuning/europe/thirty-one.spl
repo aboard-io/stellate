@@ -1,0 +1,20 @@
+# @title Thirty-one equal
+# @about Thirty-one equal: the octave in thirty-one equal steps.
+
+let tuning = {
+  name: "Thirty-one equal",
+  kind: "tuning",
+  place: "The Netherlands and Italy",
+  region: "Europe",
+  who: "Christiaan Huygens described it; Adriaan Fokker had an organ built",
+  steps: [0, 38.71, 77.419, 116.129, 154.839, 193.548, 232.258, 270.968, 309.677, 348.387, 387.097, 425.806,
+    464.516, 503.226, 541.935, 580.645, 619.355, 658.065, 696.774, 735.484, 774.194, 812.903, 851.613, 890.323,
+    929.032, 967.742, 1006.452, 1045.161, 1083.871, 1122.581, 1161.29],
+  use: "Close to quarter-comma meantone, but with no wolf.",
+  phrases: [[1, 11, 19, 32]],
+  sure: "sources",
+  source: ["Wikipedia: Meantone temperament"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/europe/thirty-one" thing=tuning play=true

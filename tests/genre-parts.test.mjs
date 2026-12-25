@@ -134,7 +134,7 @@ const ok = what => { ++n; console.log('ok   ' + what); };
   const r = await Spl.run(text, A.splHost);
   assert.ok(r.ok, 'the script runs: ' + r.error + ' at line ' + r.line);
   const g2 = clone(U.design.g);
-  for (const k of ['own', 'parent']) { delete g1[k]; delete g2[k]; }
+  for (const k of ['own', 'parent', 'folder']) { delete g1[k]; delete g2[k]; }
   assert.deepEqual(g2, g1, 'the script makes the same draft');
   ok('GENRE DESIGN\'s parts commands, undo a drag at a time, and the script round trip');
   // a genre whose progressions are fewer than three

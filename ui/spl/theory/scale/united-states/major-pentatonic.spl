@@ -1,0 +1,21 @@
+# @title Major pentatonic
+# @about Major pentatonic: five notes with no half steps, bright side up.
+
+let scale = {
+  name: "Major pentatonic",
+  kind: "scale",
+  place: "United States",
+  region: "North America",
+  who: "Blues singers and guitarists, and all who learned from them",
+  steps: [0, 200, 400, 700, 900],
+  names: ["1", "2", "3", "5", "6"],
+  king: 4,
+  rests: [1, 4],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  use: "Spirituals, country and soul melodies lie on it.",
+  sure: "sources",
+  source: ["Wikipedia: Pentatonic scale"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/united-states/major-pentatonic" thing=scale play=true

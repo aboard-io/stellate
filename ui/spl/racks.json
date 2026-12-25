@@ -3262,6 +3262,7 @@
   }
  ],
  "libs": {
+  "beat": "beat.spl",
   "birdsong": "birdsong.spl",
   "broadcast": "broadcast.spl",
   "controls": "controls.spl",
@@ -3348,6 +3349,7 @@
   "transform-lanes": "transform-lanes.spl",
   "universal-gm": "universal-gm.spl",
   "widgets": "widgets.spl",
+  "world": "world.spl",
   "writing": "writing.spl"
  }
 }

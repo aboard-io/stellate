@@ -1157,6 +1157,111 @@ model-pictures-reset = Reset
 model-pictures-swap-l-and-r = Swap L and R
 model-pictures-this-one-is-heard-through-a = This one is heard through a speaker, so that is what they stand in front of.
 unit-centimetres-short = { $value } cm
+mfr-title = Model a recording
+mfr-choose = Choose a file
+mfr-record = Record
+mfr-record-stop = Stop · { $s } s
+mfr-recording-now = Recording. Play one note at a time.
+mfr-how = Drop a recording of single notes here, or record some.
+mfr-how-more = Three to ten notes from low to high work best. Let each one ring for a second or more, and leave a short gap before the next.
+mfr-cannot = Drums, voices and chords can’t be modelled from a recording yet. Put those on a track as a recording.
+mfr-winds = Winds
+mfr-brass = Brass
+mfr-bowed = Bowed strings
+mfr-plucked = Plucked strings
+mfr-struck = Bars and bells
+mfr-pianos = Pianos
+mfr-make = Make the model
+mfr-again = Make it again
+mfr-stop = Stop
+mfr-progress = How far the search has got
+mfr-keep = Keep
+mfr-name = Name
+mfr-kept-say = { $name } is on the track and in the library.
+mfr-listen = Listen to
+mfr-recording = Recording
+mfr-model = Model
+mfr-switch-tip = Press B to switch. Both play at the same loudness.
+mfr-play = Play notes
+mfr-play-stop = Stop playing
+mfr-instrument = Instrument
+mfr-which = Which is nearest to yours?
+mfr-others = All instruments
+mfr-pictures = The recording and the model
+mfr-harmonics = Harmonics
+mfr-bands = Tone, low to high
+mfr-loudness = Loudness over time
+mfr-seconds = { $s } s
+mfr-tone-says = The strength of each harmonic of { $note } in the recording and the model. They are { $db } dB apart.
+mfr-fall-says = How loud { $note } is as it goes on, in the recording and the model.
+mfr-listening = Listening…
+mfr-no-curves = Choose a note that is used to see it here.
+mfr-notes = Notes
+mfr-count = { $used } used · { $held } held back · { $out } left out
+mfr-note-used = Used
+mfr-note-held = Held back
+mfr-note-out = Left out
+mfr-note-bad = Not usable
+mfr-why-short = Too short. A note needs at least 0.4 seconds.
+mfr-why-quiet = Too quiet to hear its tone. Record it closer or louder.
+mfr-why-clipped = Clipped. Record it again at a lower level.
+mfr-why-unpitched = No clear pitch. If you can hear one, set it here.
+mfr-why-moves = More than one pitch. Trim it to one note.
+mfr-pitch = Pitch
+mfr-lower = A semitone lower
+mfr-higher = A semitone higher
+mfr-octave-down = Octave down
+mfr-octave-up = Octave up
+mfr-from = From (s)
+mfr-to = To (s)
+mfr-use = Use this note
+mfr-leave = Leave it out
+mfr-private = The recording stays on this page. It is never saved in the song or sent anywhere.
+mfr-finding = Finding the notes…
+mfr-guessing = Trying the instruments nearest to it…
+mfr-trying = Trying { $name }
+mfr-ask = Choose the instrument nearest to yours.
+mfr-fitting = { $near ->
+    [very] Very close:
+    [close] Close:
+    [like] Alike:
+   *[far] Still far:
+  } { $now } dB from the recording. It began at { $was }.
+mfr-begins = { $near ->
+    [very] The library’s { $name } is already very close: { $now } dB from the recording.
+    [close] The library’s { $name } is close: { $now } dB from the recording.
+    [like] The library’s { $name } is something like it: { $now } dB from the recording.
+   *[far] The library’s { $name } is { $now } dB from the recording.
+  }
+mfr-result = { $better ->
+    [yes] { $near ->
+        [very] Very close. The model is { $now } dB from the recording. The library’s { $name } was { $was }.
+        [close] Close. The model is { $now } dB from the recording. The library’s { $name } was { $was }.
+        [like] Closer, and you can still tell them apart. The model is { $now } dB from the recording. The library’s { $name } was { $was }.
+       *[far] Closer, but still a different sound: { $now } dB from the recording. The library’s { $name } was { $was }. Try another instrument.
+      }
+    [same] No closer than the library’s { $name }: { $now } dB from the recording.
+   *[no] Worse than the library’s { $name }: { $now } dB from the recording, and it was { $was }. Use the library’s, or try another instrument.
+  }
+mfr-judged = { $count ->
+    [one] Judged on the one note held back, which the search never hears.
+   *[other] Judged on the { $count } notes held back, which the search never hears.
+  }
+mfr-unjudged = Judged on the notes it was made from. With three or more notes, one is held back for a fairer test.
+mfr-tuning = { $way ->
+    [sharp] Your instrument is about { $cents } cents sharp. The model plays in tune.
+   *[flat] Your instrument is about { $cents } cents flat. The model plays in tune.
+  }
+mfr-cut = Only the first 3 minutes are used.
+mfr-kept = Kept as { $name }, on this track and in the library. Undo takes it off the track.
+mfr-failed = The model couldn’t be made. Try again, or use fewer notes.
+mfr-note-failed = One note has no tone at the pitch it was given. Correct its pitch or leave it out.
+mfr-silent = There are no notes in this recording. Record a few single notes with gaps between.
+mfr-unusable = None of these notes can be used. Choose one to see why.
+mfr-unreadable = Can’t read this file. Try a WAV file.
+mfr-microphone = The microphone isn’t available. Allow it in your browser, or choose a file.
+mfr-full = This track plays drums or recordings, and the song has no room for another. Remove a track first.
+mfr-unsaved = It is on the track, but this browser wouldn’t save it in the library.
 `,
 `decks-a-new-song-by-genre = A new song by genre
 decks-a-song-for-deck = A song for deck { $value }
@@ -2639,22 +2744,55 @@ lesson-text-write-your-own-line-in-any = Write your own line in any rhythm. Come
 lesson-text-write-your-own-piece = Write your own piece
 lesson-text-you-wrote-a-two-voice-piece = You wrote a two-voice piece by the rules students have kept for 300 years.
 lesson-text-your-own = Your own
+lesson-room-all-lessons = All lessons
 lesson-room-back = Back
 lesson-room-edit-spl = Edit SPL
+lesson-room-finish = Finish
 lesson-room-finished = That is { $name }
 lesson-room-getting-the-instruments-ready = Getting the instruments ready
 lesson-room-keep-as-my-song = Keep as my song
 lesson-room-keep-playing-or-start-again-from = Keep playing, or start again from the first step.
+lesson-room-next = Next
 lesson-room-replace-the-open-song-with-the = Replace the open song with the music made here. Undo brings yours back
 lesson-room-show-me = Show me
 lesson-room-skip = Skip
+lesson-room-start-again = Start again
 lesson-room-step = Step { $index }: { $goal }
 lesson-room-step-of = { $step } of { $steps }
 lesson-room-steps = Steps
+lesson-room-the-next-lesson = Next: { $name }
 lesson-room-the-lesson-s-script = The lesson's script
 lesson-room-the-samples-are-still-loading = The samples are still loading
 lesson-room-watch-and-listen = Watch and listen.
 lesson-room-watch-and-listen-while-this-step = Watch and listen while this step is done once
+lesson-beat-add = Add to my song
+lesson-beat-added = It is in your song.
+lesson-beat-behind = { $drum } behind the beat
+lesson-beat-early = { $ms } ms early
+lesson-beat-hear = Heard
+lesson-beat-key = { $key } key
+lesson-beat-late = { $ms } ms late
+lesson-beat-left = Left hand: { $what }
+lesson-beat-ms = { $ms } ms
+lesson-beat-on-time = On time
+lesson-beat-one-later = One later
+lesson-beat-one-sooner = One sooner
+lesson-beat-right = Right hand: { $what }
+lesson-beat-ring = { $name }, { $n } pulses
+lesson-beat-rhythms = Rhythms
+lesson-beat-spot = { $drum }, pulse { $n }
+lesson-beat-straight = even
+lesson-beat-swing = Swing
+lesson-beat-tap-again = Tap { $what }
+lesson-beat-tempo = Tempo
+lesson-beat-what-beats = the beat
+lesson-beat-what-claps = the claps
+lesson-beat-what-left = the left hand
+lesson-beat-what-list = pulses { $list }
+lesson-beat-what-one = the one
+lesson-beat-what-parts = the start of each part
+lesson-beat-what-right = the right hand
+lesson-beat-yours = Press a place on the ring to put a hit there or take it out.
 lesson-views-add-a-section = Add a section
 lesson-views-empty = Empty
 lesson-views-nothing-yet-add-a-section-below = Nothing yet. Add a section below.
@@ -3706,6 +3844,7 @@ folder-experiments = Experiments
 folder-modelled-instruments = Modelled instruments
 folder-modulation = Modulation
 folder-movement = Movement
+folder-music-theory-lessons = Music theory lessons
 folder-neural-cubes = Neural cubes
 folder-neural-parts = Neural parts
 folder-notes = Notes
@@ -7634,6 +7773,138 @@ ref-to = To (s)
 ref-apply = Set loop
 ref-record = { $name } · { $time } s
 ref-looped = { $name } · { $time } s · Loop on
+theory-title = Music of the world
+theory-map = Lessons
+theory-rhythms = Rhythms
+theory-scales = Scales
+theory-tunings = Tunings
+theory-examples = Examples
+theory-example-said = { $name }, drawn as notes. Its parts: { $parts }
+theory-this-song = This song
+theory-more-rhythms = More rhythms…
+theory-more-scales = More scales…
+theory-all-rhythms = All rhythms
+theory-all-scales = All scales
+theory-all-tunings = All tunings
+theory-lessons-of = Lessons on { $name }
+theory-done-of = { $done } of { $count } done
+theory-find = Find by name or place
+theory-none = Nothing has that name.
+theory-hear = Hear
+theory-stop = Stop
+theory-use = Use in the song
+theory-again = Put in again
+theory-in-the-song = { $name } is in the song
+theory-it-varies = Musicians differ
+theory-where-from = Where this comes from
+theory-ring-said = { $name }: a cycle of { $count } beats, { $groups }
+theory-beats-round = { $count ->
+    [one] { $count } beat
+   *[other] { $count } beats
+  }
+theory-sign-start = The first beat
+theory-sign-end = Where the cycle closes
+theory-sign-clap = Clap
+theory-sign-wave = Wave
+theory-sign-part = A part starts
+theory-sign-part-end = A part ends
+theory-others = Others
+theory-note-said = { $rest ->
+    [yes] { $name }, { $cents } cents, a note to rest on
+   *[other] { $name }, { $cents } cents
+  }
+theory-notes-of = The notes of { $name }
+theory-going-up = Going up
+theory-coming-down = Coming down
+theory-cents = Cents
+theory-ratio = Ratio
+theory-each-step = { $count } steps of { $cents } cents each.
+theory-time = Time of day:
+theory-parts = Built from:
+theory-rests-said = The dark note is the strongest. The next darkest are places to rest.
+theory-step-a-key = On the keyboard, each key is one step.
+theory-show = Show { $name }
+theory-why-title = What this song is made of
+theory-why-none = Nothing here yet. Write some notes or a beat, then look again.
+theory-why-counted = This lists only what can be counted in the notes. Whether it works is for your ears.
+theory-why-cycle = It goes round in { $name }: { $n } beats, felt as { $groups }.
+theory-why-line = { $part } plays the line of { $name }.
+theory-why-backbeat = { $part } hits two and four. Those are the beats people clap on.
+theory-why-cross = { $part } has { $a } against { $b }: two even counts that meet only at the start.
+theory-why-late = { $part } has { $n ->
+    [one] one hit
+   *[other] { $n } hits
+  } moved off the grid. That is where some of the feel comes from.
+theory-why-inside = Every note is in { $name }: { $part }.
+theory-why-outside = { $part } spends { $share }% of its time on notes outside { $name }. They will stand out.
+theory-why-rests = Long notes stand where this scale rests: { $part }.
+theory-why-five = { $part } uses five notes with no half steps, so no two of them clash.
+theory-why-tuning = It is tuned to { $name }, so some notes fall between the piano’s keys.
+theory-why-swing = Every second step comes late. The long step is { $ratio } times the short one.
+notes-scale-key = { $name }, on { $note }{ $way ->
+    [up] , going up only
+    [down] , coming down only
+   *[no] { "" }
+  }{ $rest ->
+    [yes] . A note to rest on
+   *[no] { "" }
+  }
+notes-guide = Guide
+notes-guide-about = Show where a clave or a bell falls, to write against. It makes no sound
+notes-guide-none = None
+notes-pattern-rounds = { $count ->
+    [one] One round
+   *[other] { $count } rounds
+  }
+theory-l-ear = Ear training
+theory-l-fifths = The circle of fifths
+theory-l-chords = Chords
+theory-l-form = Song form
+theory-l-drums = Drums
+theory-l-bass = Bass lines
+theory-l-harmony = Four voices
+theory-l-counterpoint = Two voices
+theory-l-score = The score
+theory-s-sound = Sound and hearing
+theory-s-sound-about = What a note is, and what the ear does with it
+theory-s-rhythm = Rhythm
+theory-s-rhythm-about = Beats, cycles, and what falls between
+theory-s-pitch = Pitch and tuning
+theory-s-pitch-about = Which notes there are, and where they stand
+theory-s-melody = Melody
+theory-s-melody-about = How a line moves, turns and rests
+theory-s-harmony = Harmony and voices
+theory-s-harmony-about = More than one note at a time
+theory-s-form = Form
+theory-s-form-about = What comes back, and what does not
+theory-s-colour = Sound colour
+theory-s-colour-about = Which instruments, and how they blend
+theory-s-words = Words and singing
+theory-s-words-about = Speech, verse and the voice
+theory-s-writing = Writing music down
+theory-s-writing-about = Staffs, letters, numbers and drawings
+theory-s-chance = Rules and chance
+theory-s-chance-about = Music that makes some choices itself
+genre-reading-defines = What makes it this
+genre-reading-how = How it goes
+genre-reading-rhythm = Rhythm
+genre-reading-melody = Melody
+genre-reading-harmony = Harmony
+genre-reading-instruments = Instruments
+genre-reading-form = Form
+genre-reading-production = Production
+genre-reading-story = Where it comes from
+genre-reading-who = Who
+genre-reading-where = Where
+genre-reading-when = When
+genre-reading-from = Came from
+genre-reading-led = Led to
+genre-reading-hear = Pieces to hear
+genre-reading-cannot = What this cannot do
+genre-reading-articles = Read in Wikipedia
+genre-reading-sources = Where this is from
+genre-reading-sure = How sure
+genre-reading-own = Not from Wikipedia
 tabletop-title = The Table
 tabletop-about = Things that stand on one table and act on each other, by wind, by knocks, by falling and by strings.
 tabletop-on = On
@@ -8008,6 +8279,7 @@ tree-bcol = Bcol
 tree-bearing = Bearing
 tree-beat = Beat
 tree-beats = Beats
+tree-begin-from-an-instrument = Begin from an instrument
 tree-bell = Bell
 tree-belt = Belt
 tree-belter = Belter
@@ -8123,6 +8395,7 @@ tree-chip-12 = Chip 12
 tree-chipmunk = Chipmunk
 tree-chirp = Chirp
 tree-choose = Choose
+tree-choose-a-recording = Choose a recording
 tree-choose-notes = Choose notes
 tree-choose-reference = Choose reference
 tree-choose-take = Choose take
@@ -8220,6 +8493,7 @@ tree-copy-thing = Copy thing
 tree-copy-to-the-next = Copy to the next
 tree-cord = Cord
 tree-corners = Corners
+tree-correct-a-note = Correct a note
 tree-count = Count
 tree-count-in = Count in
 tree-country = Country
@@ -8519,6 +8793,7 @@ tree-find = Find
 tree-find-a-genre = Find a genre
 tree-find-clip = Find clip
 tree-find-loop = Find loop
+tree-find-the-nearest-instrument = Find the nearest instrument
 tree-find-the-notes = Find the notes
 tree-fine-tune = Fine tune
 tree-finish-the-mix = Finish the mix
@@ -8578,6 +8853,7 @@ tree-footswitch = Footswitch
 tree-forget = Forget
 tree-forget-my-changes = Forget my changes
 tree-forget-progress = Forget progress
+tree-forget-the-recording = Forget the recording
 tree-form = Form
 tree-formant = Formant
 tree-format = Format
@@ -8599,6 +8875,7 @@ tree-freq = Freq
 tree-freq-shift = Freq shift
 tree-fresh = Fresh
 tree-from = From
+tree-from-a-recording = From a recording
 tree-from-the-colours = From the colours
 tree-from-the-form = From the form
 tree-from-the-library = From the library
@@ -8724,6 +9001,7 @@ tree-hear-notes = Hear notes
 tree-hear-original = Hear original
 tree-hear-the-band = Hear the band
 tree-hear-the-chord = Hear the chord
+tree-hear-the-notes = Hear the notes
 tree-height = Height
 tree-held-point = Held point
 tree-hi = Hi
@@ -8903,6 +9181,7 @@ tree-keep-notes = Keep notes
 tree-keep-part = Keep part
 tree-keep-slider-result = Keep slider result
 tree-keep-the-automorph = Keep the automorph
+tree-keep-the-model = Keep the model
 tree-keep-the-path = Keep the path
 tree-keep-the-photo = Keep the photo
 tree-keep-what-i-just-played = Keep what I just played
@@ -9099,6 +9378,7 @@ tree-make-independent = Make independent
 tree-make-room-for-a-sound = Make room for a sound
 tree-make-safe = Make safe
 tree-make-section-own = Make section own
+tree-make-the-model = Make the model
 tree-make-the-song = Make the song
 tree-make-up = Make up
 tree-make-your-own = Make your own
@@ -9169,6 +9449,7 @@ tree-mod-env-s = Mod env s
 tree-mod-wheel = Mod wheel
 tree-mode = Mode
 tree-model = Model
+tree-model-a-recording = Model a recording
 tree-modular = Modular
 tree-modulate = Modulate
 tree-module = Module
@@ -9841,6 +10122,7 @@ tree-pressure = Pressure
 tree-preview = Preview
 tree-preview-picture = Preview picture
 tree-prima-sow = Prima sow
+tree-print = Print
 tree-print-movie = Print movie
 tree-print-png-sheet = Print png sheet
 tree-print-wav = Print wav
@@ -9927,9 +10209,11 @@ tree-record-a-drone = Record a drone
 tree-record-a-path = Record a path
 tree-record-audio = Record audio
 tree-record-loop = Record loop
+tree-record-notes = Record notes
 tree-record-the-filter = Record the filter
 tree-record-the-lfo-s-shape = Record the lfo's shape
 tree-recorder = Recorder
+tree-recording-or-model = Recording or model
 tree-redo = Redo
 tree-redo-layer = Redo layer
 tree-reed = Reed
@@ -10307,6 +10591,7 @@ tree-stock = Stock
 tree-stone = Stone
 tree-stop = Stop
 tree-stop-all = Stop all
+tree-stop-and-use-the-best = Stop and use the best
 tree-stop-drone = Stop drone
 tree-stop-grid = Stop grid
 tree-stop-hearing = Stop hearing
@@ -10455,6 +10740,7 @@ tree-the-wavetable-set = The wavetable set
 tree-the-whole-eq = The whole EQ
 tree-theme = Theme
 tree-then = Then
+tree-theory = Theory
 tree-there-and-back = There and back
 tree-they-sing = They sing
 tree-thing = Thing
@@ -10616,6 +10902,7 @@ tree-upper = Upper
 tree-upper-at = Upper at
 tree-upright = Upright
 tree-use = Use
+tree-use-a-note = Use a note
 tree-use-it = Use it
 tree-use-moth = Use moth
 tree-use-on-song = Use on song

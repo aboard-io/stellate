@@ -1,0 +1,24 @@
+# @title Hijaz
+# @about Hijaz: a wide step between its second and third notes.
+
+let scale = {
+  name: "Hijaz",
+  native: "حجاز",
+  kind: "maqam",
+  place: "The Arab world",
+  region: "West Asia",
+  who: "Singers, and players of oud, qanun, nay and violin",
+  steps: [0, 100, 400, 500, 700, 800, 1000],
+  names: ["D", "E flat", "F sharp", "G", "A", "B flat", "C"],
+  king: 4,
+  rests: [1, 4],
+  phrases: [[1, 2, 3, 4], [4, 3, 2, 1]],
+  parts: ["Hijaz on 1", "Nahawand on 4"],
+  use: "Singers bring the second and third notes a little nearer than the keys have them.",
+  varies: "Written to the nearest quarter tone. Players place the half-flats by ear, and Cairo, Aleppo and Tunis do not agree. No one value is right.",
+  sure: "sources",
+  source: ["Wikipedia: Phrygian dominant scale", "Wikipedia: Arabic maqam"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/arab/hijaz" thing=scale play=true

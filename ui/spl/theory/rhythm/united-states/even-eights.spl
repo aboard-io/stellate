@@ -1,0 +1,22 @@
+# @title Even eights
+# @about Even eights: a cycle of 8 pulses, 2 + 2 + 2 + 2, with nothing late.
+use "world"
+
+let rhythm = {
+  name: "Even eights",
+  kind: "feel",
+  place: "United States",
+  region: "North America",
+  who: "Rock and pop drummers",
+  pulses: 8,
+  groups: [2, 2, 2, 2],
+  step: 1,
+  tempo: 240,
+  lines: {RIDE: "xoxoxoxo", HAT: "..x...x.", KICK: "x...x..."},
+  kit: drum_kit(),
+  use: "Each beat is cut in two equal halves. Move the second half later with the song's swing and it becomes a shuffle.",
+  sure: "sources",
+  source: ["Wikipedia: Swing (jazz performance style)"],
+}
+
+theory.use id="rhythm/united-states/even-eights" thing=rhythm play=true

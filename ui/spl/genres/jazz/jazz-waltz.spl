@@ -1,0 +1,25 @@
+# JAZZ WALTZ
+let genre = {
+  name: "JAZZ WALTZ", from: "JAZZ", year: 1957, dated: "common", tempo: 150, meter: "3/4",
+  harmony: {
+    verse: [[1, 6, 2, 5, 3, 6, 2, 5], [1, {chord: 6, as: "7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}, {chord: 3, as: "m7"}, {chord: 6, as: "7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}]],
+    chorus: [[1, 6, 2, 5, 3, 6, 2, 5], [{chord: 2, as: "m7"}, {chord: 5, as: "7"}, 1, 1, {chord: 3, as: "m7"}, {chord: 6, as: "7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}]],
+    bridge: [2, 5, 1, 1], split: false,
+  },
+  form: {sections: none},
+  dials: {
+    graces: none, bends: none, varies: 20, room: none, fours: 0, walking: 25, rich: 45,
+    lilt: 20, swells: 15,
+  },
+  drums: {
+    kick: [0],
+    snare: [6],
+    hat: [0, 4, 6, 7],
+    kit: "Brush kit, sampled", level: 0,
+  },
+  chords: {sound: "Grand piano, model"},
+  lead: {sound: "Tenor sax, model", level: 1},
+  bassline: {style: "jazz waltz"},
+  comping: {style: "jazz waltz"},
+  melody: {by: {song: 2, line: 2}, notes: [3, 6], rests: 28, chromatic: 26},
+}

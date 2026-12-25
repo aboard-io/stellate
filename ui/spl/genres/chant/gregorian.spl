@@ -1,0 +1,61 @@
+# GREGORIAN: one line and no harmony. The cantor begins, the choir finishes, and each phrase rises and comes
+# home.
+let genre = {
+  name: "GREGORIAN", group: "CHANT", year: 750, place: "Metz", tempo: [60, 80],
+  key: ["D", "E", "F", "G"], scale: "dorian", tune_scale: "dorian",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
+    settle: true, lean: true,
+  },
+  form: {plan: "arc", even: true},
+  practice: "response",
+  dials: {
+    melisma: 0, drone: 0, rubato: 30, pauses: 30, swells: 20, echoes: 0, space: 60,
+  },
+  drums: {plays: false, kit: "Hand drum kit, sampled"},
+  bass: {sound: "Low chant, sung", player: "BASSES", level: -1, reverb: 50},
+  chords: {
+    sound: "Schola, sung", player: "ORGAN",
+    line: [[[8, 5, 2], [10, 6, 1], [11, 5, 1], [12, 4, 2], [14, 2, 1], [15, 1, 1]], [[8, 4, 2], [10, 3, 2], [12, 2, 2], [14, 1, 2]]],
+    plays: "line", level: -1, pan: -11, reverb: 55,
+  },
+  lead: {
+    sound: "Cantor, sung", player: "CHOIR",
+    line: [[[0, 1, 2], [2, 2, 1], [3, 4, 1], [4, 5, 4]], [[0, 1, 2], [2, 5, 2], [4, 5, 1], [5, 6, 1], [6, 5, 2]], [[0, 1, 1], [1, 2, 1], [2, 3, 2], [4, 2, 1], [5, 4, 3]]],
+    phrases: "long", in_thirds: true, sings: "CHANT", level: -2, pan: 21, chorus: 10,
+    reverb: 65, moves: {shape: "vibrato", depth: 1},
+  },
+  style: {sound: "chant", mix: "CHANT", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "One line in unison, with no chords and no instruments",
+    "No beat: the words and the shape of the line give the time",
+    "One of eight modes, with a reciting note and a last note",
+    "Phrases that rise, stay and come home",
+    "A soloist or half the choir begins and the rest answer",
+  ],
+  tempo: [56, 84],
+  meter: ["free"],
+  scale: ["dorian"],
+  chords: "none",
+  has: ["singer", "schola", "cantor"],
+  lacks: ["chords", "drum kit", "bass", "organ"],
+  rhythm: "Free. Most notes are about equal, the last ones longer, with a breath at each line.",
+  melody: "Mostly by step, within an octave: much on one reciting note, with formulas to begin and to end. From one note to a syllable to dozens.",
+  harmony: "None. Singing in fourths and fifths over it came later and is ORGANUM.",
+  instruments: "Voices only.",
+  form: "Antiphon, psalm verses by turns, antiphon again, the doxology.",
+  production: "A stone church, with a long tail after each phrase.",
+  who: "Clergy, monks and nuns. Tradition says Pope Gregory I; scholars do not",
+  where: "The Frankish lands, from Roman and Gallican chant",
+  when: "About 750 to the 10th century",
+  from: ["Old Roman chant", "Gallican chant", "psalm singing"],
+  led_to: ["sequence", "organum", "medieval and Renaissance polyphony"],
+  hear: ["Dies irae", "Veni Creator Spiritus", "Salve Regina"],
+  articles: ["Gregorian chant"],
+  sure: "well",
+  own: ["Veni Creator, Salve Regina, and the tempo: only how fast this program counts its notes"],
+  cannot: ["No Latin words", "One mode only, the first"],
+}

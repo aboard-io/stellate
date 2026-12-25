@@ -217,6 +217,85 @@
     "course.check",
     "counterpoint"
    ]
+  },
+  "beat.tap": {
+   "about": "Taps in time with the music in a rhythm lesson. The lesson measures how early or late the tap was.",
+   "args": {
+    "pad": "0 for the first hand, 1 for the second.",
+    "at": "The place of the tap in steps. Without it, the place that is heard now."
+   },
+   "needs": "an open rhythm lesson",
+   "why": "It works only inside a rhythm lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "beat.put": {
+   "about": "Puts a hit of a drum on a pulse, or takes it out.",
+   "args": {
+    "row": "The name of the drum, as it stands beside its ring.",
+    "pulse": "The pulse, counted from 0.",
+    "on": "`true` puts the hit there and `false` takes it out. Without it, the hit changes."
+   },
+   "needs": "an open rhythm lesson",
+   "why": "It works only inside a rhythm lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "beat.row": {
+   "about": "Lets a drum be heard or leaves it out.",
+   "args": {
+    "row": "The name of the drum, as it stands beside its ring.",
+    "alone": "With `true`, only this drum is heard."
+   },
+   "needs": "an open rhythm lesson",
+   "why": "It works only inside a rhythm lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "beat.late": {
+   "about": "Moves every hit of a drum behind the beat.",
+   "args": {
+    "row": "The name of the drum, as it stands beside its ring.",
+    "value": "How late, in hundredths of a step."
+   },
+   "needs": "an open rhythm lesson",
+   "why": "It works only inside a rhythm lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "beat.turn": {
+   "about": "Starts the same pattern from another place in it.",
+   "args": {
+    "by": "How many pulses to turn it. A number below 0 turns it back."
+   },
+   "needs": "an open rhythm lesson",
+   "why": "It works only inside a rhythm lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "beat.use": {
+   "about": "Changes the lesson to another rhythm.",
+   "args": {
+    "id": "The name of the rhythm on the shelf."
+   },
+   "needs": "an open rhythm lesson",
+   "why": "It works only inside a rhythm lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "beat.keep": {
+   "about": "Puts the rhythm that you made in the song that you came from.",
+   "needs": "an open rhythm lesson",
+   "why": "It works only inside a rhythm lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
   }
  }
 }

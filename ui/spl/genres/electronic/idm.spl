@@ -1,0 +1,39 @@
+# IDM
+let genre = {
+  name: "IDM", group: "ELECTRONIC", year: 1992, place: "Sheffield", tempo: 104, key: "D",
+  scale: "lydian", tune_scale: "lydian",
+  harmony: {
+    voicing: "sevenths", verse: [[1, 1, 4, 4, 6, 6, 5, 5], [1, 1, 2, 2, 5, 5, 1, 1]],
+    chorus: [[1, 6, 3, 7], [1, 5, 2, 4]], bridge: [1, 5, 6, 4],
+  },
+  form: {plan: "arc"},
+  dials: {
+    room: 20, clusters: 15, hat_rolls: 35, kicks: 20, chops: 35, echo: 20, wear: 20,
+  },
+  drums: {
+    kick: [0, 3, 9, 12],
+    snare: [0, 5, 8, 13],
+    hat: [0, 2, 3, 5, 8, 10, 11, 13, 15],
+    then: [{kick: [0, 5, 10, 11], snare: [4, 7, 12]}, {kick: [0, 3, 9, 12]}, {kick: [1, 6, 14], snare: [3, 8, 9, 13]}],
+    rolls: true, kit: "Electronic kit, sampled", echo: 25, reverb: 20,
+    effect: {type: "crush", amount: 60, mix: 50},
+  },
+  beat: {style: "electro"},
+  bass: {sound: "FM bass", effect: {type: "warm", amount: 40, mix: 70}},
+  chords: {
+    sound: "Tubular bells, model", player: "BELLS", plays: "line", pan: -14, chorus: 20,
+    echo: 40, reverb: 40, grows: {type: "FIR ECHO", low: 4, high: 17},
+  },
+  lead: {
+    sound: "Ring-mod bell", player: "SYNTH", phrases: "long", sings: "AIRY", level: 1, dark: 2,
+    pan: 14, echo: 45, reverb: 40, effect: {type: "flanger", amount: 40, mix: 60},
+    moves: {shape: "vibrato", depth: 1},
+  },
+  bassline: {style: "sequencer"},
+  comping: {style: "arpeggiator"},
+  melody: {
+    style: "process", by: {additive: 2, riff: 2, arpeggio: 1}, notes: [5, 12], offbeat: 66,
+    rests: 16, leaps: 46,
+  },
+  style: {sound: "breakbeat", mix: "IDM"},
+}

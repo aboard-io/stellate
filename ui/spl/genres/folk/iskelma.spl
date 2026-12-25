@@ -1,0 +1,39 @@
+# ISKELMA
+let genre = {
+  name: "ISKELMA", group: "POPULAR SONG", year: 1955, place: "Helsinki", tempo: 104,
+  feel: {swing: 52, on: 8, loose: true},
+  key: "D", scale: "minor", tune_scale: "minor",
+  harmony: {
+    voicing: "jazz", verse: [[5, 1, 4, 1, 1, 4, 7, 3], [1, 1, 4, 4, 5, 5, 1, 1]],
+    chorus: [[5, 1, 4, 1, 1, 4, 7, 3], [4, 4, 1, 1, 7, 7, 5, 5]], bridge: [1, 5, 5, 1],
+    settle: true, lean: true,
+  },
+  form: {plan: "strophic"},
+  dials: {
+    trills: 10, slides: 10, answers: 10, rubato: 5, slows: 15, swells: 20, accents: 10,
+  },
+  drums: {
+    kick: [0, 4, 8, 12],
+    snare: [12],
+    rim: [2, 6, 10, 14],
+    reverb: 20,
+  },
+  beat: {style: "drummer"},
+  bass: {sound: "Fat saw bass", level: 1},
+  chords: {
+    sound: "Accordion, model", player: "SQUEEZE", pan: -13, reverb: 21,
+    grows: {type: "TAPE", low: 4, high: 12},
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "CROONER", level: -1,
+    pan: 22, chorus: 20, reverb: 27, effect: {type: "warm", amount: 30, mix: 50},
+    moves: {shape: "tremolo", depth: 14, every: "1/8"},
+  },
+  bassline: {style: "two beat"},
+  comping: {style: "film strings"},
+  melody: {
+    style: "enka", notes: [5, 8], shape: {falls: 3, arch: 2}, leaps: 34, chromatic: 14,
+    figures: [[1, -1, -1], [-1, -1, -1]],
+  },
+  style: {sound: "folk", mix: "SCHLAGER", glue: 3},
+}

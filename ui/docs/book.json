@@ -5,13 +5,13 @@
   {"id": "composer", "title": "Composer", "about": "Pick a genre, turn its dials, and get a song.", "chapters": ["genres", "chords", "counterpoint", "generative"]},
   {"id": "studio", "title": "Studio", "about": "Arrange, edit notes, record, mix, add pictures and export.", "groups": [
    {"title": "The Window", "chapters": ["studio-window", "making-changes", "timeline", "tracks"]},
-   {"title": "Notes", "chapters": ["notes", "rhythm", "score", "scores", "mangles", "tunings"]},
+   {"title": "Notes", "chapters": ["notes", "rhythm", "score", "scores", "mangles", "tunings", "theory"]},
    {"title": "Recording and Playing", "chapters": ["recording", "sung-notes", "midi", "live"]},
    {"title": "Mixing", "chapters": ["automation", "mixing", "effects-rack", "pump", "drive", "pitch-fix", "aging"]},
    {"title": "Pictures", "chapters": ["pictures", "video"]},
    {"title": "Finishing", "chapters": ["reference", "exporting"]}
   ]},
-  {"id": "modeler", "title": "Modeler", "about": "Build an instrument and play it.", "chapters": ["sound", "filters", "modulation", "models", "cubes", "samples", "drum-kits", "chips"]},
+  {"id": "modeler", "title": "Modeler", "about": "Build an instrument and play it.", "chapters": ["sound", "filters", "modulation", "models", "model-recording", "cubes", "samples", "drum-kits", "chips"]},
   {"id": "rack", "title": "Rack", "about": "Join modules with cables.", "chapters": ["racks", "walnut"]},
   {"id": "voice", "title": "Voice", "about": "Type words, and get a singer or a speaker.", "chapters": ["voices"]},
   {"id": "spl", "title": "SPL", "about": "Music as code: the language, the command line, documents, tutorials and lessons.", "groups": [

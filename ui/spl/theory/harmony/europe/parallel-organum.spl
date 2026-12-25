@@ -1,0 +1,24 @@
+# @title Parallel organum
+# @about Parallel organum: a chant with a second voice that moves with it, a fourth below.
+
+let example = {
+  name: "Parallel organum",
+  native: "organum",
+  kind: "two voices",
+  place: "Western Europe, from the ninth century",
+  region: "Europe",
+  who: "Church singers. It was first described in the books Musica enchiriadis and Scolica enchiriadis",
+  bpm: 76,
+  parts: [
+    {name: "CHANT", sound: "Aah choir, cube", text: "d4@8 e4@8 f4@8 g4@8 f4@8 e4@8 d4@16 | f4@8 g4@8 a4@8 g4@8 f4@8 e4@8 d4@16"},
+    {name: "SECOND VOICE", sound: "Aah choir, cube", text: "a3@8 b3@8 c4@8 d4@8 c4@8 b3@8 a3@16 | c4@8 d4@8 e4@8 d4@8 c4@8 b3@8 a3@16"},
+  ],
+  marks: [{at: 0, len: 64, says: "A fourth apart"}, {at: 64, len: 64, says: "Still a fourth apart"}],
+  use: "The chant is above, and the second voice below never leaves its side. The two sound as one thick tune, and not as chords.",
+  varies: "The books also let the second voice stand still at the start and at the end, so that both meet on one note. The rhythm here is a guess: these signs do not give lengths.",
+  sure: "sources",
+  source: ["Wikipedia: Organum", "The tune: our own, in the manner of a chant on D"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/europe/parallel-organum" thing=example play=true

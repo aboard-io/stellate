@@ -1,0 +1,24 @@
+# @title Standard bell
+# @about Seven hits over twelve pulses, the most widespread bell line of West and Central Africa.
+use "world"
+
+let rhythm = {
+  name: "Standard bell",
+  said: "Its Ewe bell is the gankogui",
+  kind: "timeline",
+  place: "Ghana, Togo, Benin, Nigeria and beyond",
+  region: "Africa",
+  who: "Ewe, Yoruba and many other ensembles",
+  pulses: 12,
+  groups: [3, 3, 3, 3],
+  step: 2,
+  tempo: 360,
+  lines: {BELL: "x.x.xx.x.x.x", BEAT: "x..x..x..x.."},
+  kit: timeline_drums(),
+  use: "The dancers' feet keep four even beats. The bell crosses them: it is heard against the four, not as a bar of uneven pieces. Rests are part of it, and it never stops.",
+  sure: "sources",
+  source: ["Wikipedia: Bell pattern", "Wikipedia: Ewe music"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/west-africa/standard-bell" thing=rhythm play=true

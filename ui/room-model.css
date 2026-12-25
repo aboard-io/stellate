@@ -1,0 +1,92 @@
+/* Model a recording (ui/room-model.js). The model is drawn in the color of the track it will go on; the recording is grey behind it */
+.r-model { font-variant-numeric: tabular-nums }
+.r-model .mf-page { width: min(100%, 1160px); margin-inline: auto; display: grid; gap: 10px }
+.r-model .mf-page > * { min-width: 0 }
+.r-model .mf-page [hidden] { display: none !important }
+.r-model .mf-page :is(p, h3, figure) { margin: 0 }
+.r-model .mf-page p { overflow-wrap: anywhere }
+.r-model .mf-page p:empty { display: none }
+.r-model .mf-page :is(.pl-b, .pl-seg button, .pl-in) { min-height: 44px; min-width: 44px; white-space: normal }
+.r-model .mf-page h3 { font-size: 16px }
+.r-model .mf-controls, .r-model .mf-job, .r-model .mf-head, .r-model .mf-edit, .r-model .mf-edit > div, .r-model .mf-edit label, .r-model .mf-keys, .r-model .mf-key { display: flex; align-items: center; flex-wrap: wrap; gap: 10px }
+.r-model .mf-controls .sp { flex: 1 }
+.r-model .mf-main { background: var(--pl-ink) !important; color: #fff; box-shadow: none; padding-inline: 20px !important }
+.r-model .mf-main:disabled { opacity: .45 }
+.r-model .mf-job progress { width: 180px; accent-color: var(--pl-ink) }
+.r-model .mf-controls .pl-seg button { min-width: 108px }
+.r-model .mf-controls .pl-seg button[aria-pressed=true] { background: var(--pl-ink); color: var(--pl-up) }
+.r-model .mf-says { font-size: 20px; font-weight: 600 }
+.r-model .mf-detail, .r-model .mf-played { font-size: 14px; color: var(--pl-soft) }
+.r-model .rbar .pl-b[data-mf=record] { position: relative; overflow: hidden }
+.r-model .rbar .pl-b[data-mf=record]::before { content: ''; width: 11px; height: 11px; border-radius: 50%; background: var(--pl-hot) }
+.r-model .rbar .pl-b[data-mf=record][aria-pressed=true]::after { content: ''; position: absolute; left: 0; bottom: 0; height: 4px; width: calc(100% * var(--level, 0)); background: var(--pl-hot) }
+
+.r-model .mf-empty { display: grid; gap: 12px; padding: 22px }
+.r-model .mf-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 14px; padding-block: 6px }
+.r-model .mf-kinds figure { display: grid; gap: 6px; justify-items: center; text-align: center; font-weight: 600; align-content: end }
+.r-model .mf-kinds figure span { width: 100% }
+.r-model .mp { background: none; border: 0; width: 100%; height: auto; pointer-events: none }
+
+.r-model .mf-work { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 10px }
+.r-model .mf-list { grid-column: 1 / -1 }
+.r-model .mf-work > section { display: flex; flex-direction: column; gap: 8px }
+.r-model .mf-head { justify-content: space-between; min-height: 28px }
+.r-model .mf-thing .mf-head { min-height: 44px }
+.r-model .mf-thing h3 { font-size: 20px }
+.r-model .mf-stands { flex: 1; min-height: 140px; max-height: 200px }
+.r-model .mf-stands .mp { height: 100% }
+.r-model .mf-played { text-align: center }
+.r-model .mf-ask { font-weight: 600 }
+.r-model .mf-guesses { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px }
+.r-model .mf-tile, .r-model .mf-note { border: 0; border-radius: var(--pl-r); background: #f3f5f5; padding: 6px; display: grid; gap: 2px; justify-items: center; align-content: end; min-width: 0; cursor: pointer; text-align: center; color: var(--pl-ink) }
+.r-model .mf-tile span { width: 100% }
+.r-model .mf-tile b { font-size: 13px; line-height: 1.2; min-height: 2.4em; display: grid; align-content: center }
+.r-model :is(.mf-tile, .mf-note)[aria-pressed=true] { background: var(--pl-up); box-shadow: 0 0 0 2px var(--pl-ink) }
+
+.r-model .mf-plot { height: 176px; position: relative }
+.r-model .mf-plot.low { height: 100px }
+.r-model .mf-plot svg { display: block; width: 100%; height: 100% }
+.r-model .mf-plot > p { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: var(--pl-soft) }
+.r-model .mf-plot text { font-size: 12px; font-weight: 500; fill: var(--pl-soft) }
+.r-model .mf-grid { stroke: var(--pl-line); fill: none }
+.r-model :is(.mf-bar, .mf-area) { fill: #b9c0c1 }
+.r-model .mf-line { stroke: var(--mine); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; fill: none }
+.r-model .mf-dot { fill: var(--mine); stroke: var(--pl-up); stroke-width: 1.5 }
+.r-model .mf-now { stroke: var(--pl-ink); stroke-width: 1.5 }
+.r-model .mf-keys { gap: 16px }
+.r-model .mf-key { gap: 6px; font-size: 14px; font-weight: 600 }
+.r-model .mf-key i { width: 16px; height: 12px; border-radius: 2px; background: #b9c0c1 }
+.r-model .mf-key.mod i { height: 4px; background: var(--mine) }
+
+.r-model .mf-notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px }
+.r-model .mf-note { min-height: 78px }
+.r-model .mf-note svg { width: 90px; max-width: 100%; height: 26px; display: block }
+.r-model .mf-note path { stroke: var(--pl-soft); stroke-width: 1.8; fill: none }
+.r-model .mf-note b { font-size: 16px } .r-model .mf-note small { font-size: 12px; color: var(--pl-soft) }
+.r-model .mf-note.on { background: #dfe5e5 }
+.r-model .mf-note.off svg { opacity: .35 } .r-model .mf-note.off b { color: var(--pl-soft); font-weight: 500 }
+.r-model .mf-note.held small { color: var(--pl-ink); font-weight: 700 }
+.r-model .mf-edit { gap: 10px 26px; min-height: 44px }
+.r-model .mf-edit .mf-why { flex-basis: 100%; font-weight: 600 }
+.r-model .mf-edit b { min-width: 2.6em; text-align: center; font-size: 18px }
+.r-model .mf-edit input { width: 5.6em }
+
+@media (max-width: 820px) {
+  .r-model .mf-work { grid-template-columns: minmax(0, 1fr) }
+  .r-model .rbar { row-gap: 0 }
+  .r-model .rbar .sp { flex-basis: 100%; height: 6px }
+  .r-model .rbar .pl-b { flex: 1 }
+  .r-model .mf-controls .sp { display: none }
+  .r-model .mf-controls > * { flex: 1 1 40% }
+  .r-model .mf-controls > .mf-job { flex-basis: 100% }
+  .r-model .mf-controls > [data-mf=play] { flex: 1 1 100px }
+  .r-model .mf-controls > .pl-seg { flex: 2 1 200px }
+  .r-model .mf-controls .pl-seg button, .r-model .mf-job progress { flex: 1; min-width: 0 }
+  .r-model .mf-says { font-size: 18px }
+  .r-model .mf-kinds { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .r-model .mf-guesses { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .r-model .mf-stands { flex: none; height: 150px }
+  .r-model .mf-plot { height: 176px } .r-model .mf-plot.low { height: 116px }
+  .r-model .mf-edit > div { width: 100% }
+  .r-model .mf-edit :is([data-mf^=octave], [data-mf=use]) { flex: 1 1 40% }
+}

@@ -1,0 +1,21 @@
+# @title Lydian
+# @about Lydian: a major scale with a high fourth.
+
+let scale = {
+  name: "Lydian",
+  kind: "mode",
+  place: "Europe",
+  region: "Europe",
+  who: "Singers and players of church, court and folk music",
+  steps: [0, 200, 400, 600, 700, 900, 1100],
+  names: ["fa", "sol", "la", "ti", "do", "re", "mi"],
+  king: 5,
+  rests: [1, 5],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  use: "It floats: no note pulls hard to another.",
+  sure: "sources",
+  source: ["Wikipedia: Lydian mode"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/europe/lydian" thing=scale play=true

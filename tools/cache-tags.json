@@ -3,6 +3,34 @@
     "tag": "1",
     "hash": "5abab128fca41b53"
   },
+  "fit-job.js": {
+    "tag": "2",
+    "hash": "98de5e494dfa8188"
+  },
+  "fit-notes.js": {
+    "tag": "2",
+    "hash": "5f3b00908df7d413"
+  },
+  "fit-recorder.js": {
+    "tag": "1",
+    "hash": "6abe2e1216b09d79"
+  },
+  "fit-search.js": {
+    "tag": "3",
+    "hash": "e8a6c73a88d4a06d"
+  },
+  "fit-worker.js": {
+    "tag": "2",
+    "hash": "9686ccbb663086ad"
+  },
+  "s88fit.js": {
+    "tag": "1",
+    "hash": "7ac8a851174cb588"
+  },
+  "s88fit.wasm": {
+    "tag": "2",
+    "hash": "d251d6892daa930a"
+  },
   "worklet.js": {
     "tag": "12",
     "hash": "c2c9b1aca387555c"

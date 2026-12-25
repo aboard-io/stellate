@@ -1,0 +1,34 @@
+# OLD-TIME: fiddle and banjo on the tune together, all the way through. Long, short-short in the bow, a drone
+# string ringing, and nobody takes a solo.
+let genre = {
+  name: "OLD-TIME", group: "STRING BAND", year: 1935, place: "Galax", tempo: [112, 128],
+  feel: {swing: 54, loose: true},
+  key: "E",
+  harmony: {
+    verse: [[1, 1, 1, 5], [1, 7, 1, 1]], chorus: [1, 1, 5, 5, 1, 1, 5, 1], bridge: [1, 5, 5, 1],
+    settle: true, lean: true,
+  },
+  form: {plan: "strophic"},
+  dials: {
+    graces: 15, slides: 20, varies: 10, unison: 45, drone: 25, stomp: 0, lilt: 15,
+  },
+  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 5},
+  beat: {style: "dance"},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 1, reverb: 14},
+  chords: {
+    sound: "Banjo, model", player: "BANJO", plays: "line", pan: -19, reverb: 21,
+    grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  lead: {
+    sound: "Violin, model", player: "FIDDLE", phrases: "pairs", sings: "COUNTRY", level: -1,
+    pan: 18, echo: 10, reverb: 32, moves: {shape: "vibrato", depth: 2},
+  },
+  bassline: {style: "two beat"},
+  comping: {style: "strum"},
+  melody: {
+    style: "reel", range: [-2, 8], leaps: 26, repeats: 18, phrases: {aabb: 2, abac: 3},
+  },
+  counter: {sound: "Banjo, model", plays: "running", level: -1},
+  voice: {sound: "Violin, model", line: [[0, 8, 8], [8, 5, 8]], level: 0},
+  style: {sound: "folk", mix: "BLUEGRASS", glue: 3},
+}

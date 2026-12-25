@@ -916,7 +916,7 @@ See also: [`track.level`](cmd-track.md#track-level), [Mixing](../mixing.md).
 ## song.meter
 
 ```text
-song.meter [den=WHOLE] [num=WHOLE] [groups=LIST] [unmetered=WHOLE] [cycleName=TEXT]
+song.meter [den=WHOLE] [num=WHOLE] [groups=LIST] [unmetered=WHOLE] [cycleName=TEXT] [step=WHOLE]
 ```
 
 Sets the time signature: how many beats a bar has, and which note is one beat.
@@ -930,6 +930,7 @@ Table: Arguments of song.meter
 | `groups` | list | No |  |  | How the beats are grouped, as in `[3, 2, 2]`. They must add up to `num`, or give `num` when it is left out. `[]` takes the groups away. Another number of beats takes them away too. |
 | `unmetered` | whole number | No |  |  | 1 is no meter: the notes have no strong and weak beats. 0 counts them. |
 | `cycleName` | string | No |  |  | A name for the cycle, such as `"Rupak"`, up to 24 characters. |
+| `step` | whole number | No |  |  | How many steps of the grid one beat of a cycle has. With 0, a bar is the sixteen steps of the grid. |
 
 Changes: the field `meter` of the song.
 
