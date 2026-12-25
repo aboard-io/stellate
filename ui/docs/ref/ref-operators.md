@@ -149,7 +149,7 @@ See also: [`drum.sound`](cmd-drum.md#drum-sound), [Drum models](ref-drums.md), [
 
 Computes an instrument that is blown, bowed or struck: strings, reeds, bars, skins, organs and more. A held note keeps sounding as long as the player feeds it.
 
-Models: REED, JET, BOWED, BELL, BAR, MALLET, DISC, TUBE, SCANNED, VIOLIN, VIOLA, CELLO, ARCO BASS, ACCORDION, HARMONICA, REED ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME DRUM, SHAKER, TAMBOURINE, MATERIAL, TIMPANI, DARBUKA, CAJON, CLAVES, WOODBLOCK, COWBELL, TRIANGLE, MELODICA, TONEWHEEL, PIPE ORGAN.
+Models: REED, JET, BOWED, BELL, BAR, MALLET, DISC, TUBE, SCANNED, VIOLIN, VIOLA, CELLO, ARCO BASS, ACCORDION, HARMONICA, REED ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME DRUM, SHAKER, TAMBOURINE, MATERIAL, TIMPANI, DARBUKA, CAJON, CLAVES, WOODBLOCK, COWBELL, TRIANGLE, MELODICA, TONEWHEEL, PIPE ORGAN, AGOGO, TAIKO, TOM.
 
 Table: Controls of PHYS
 
@@ -172,10 +172,10 @@ Table: Controls of PHYS
 | **PRESSURE** (ACCORDION, HARMONICA, REED ORGAN, MELODICA) | 0 to 127 | Sets the air pressure on the reeds. More air is louder and brighter. |
 | **GAP** (ACCORDION, HARMONICA, REED ORGAN, MELODICA) | 0 to 127 | Sets the space between each reed and its frame, which changes how the pitch bends with pressure. |
 | **BANK** (ACCORDION, HARMONICA, REED ORGAN, MELODICA) | 0 to 127 | Sets the direction of the air, which moves between the two banks of reeds. |
-| **STRIKE** (15 models) | 0 to 127 | Sets how hard the hand hits and how firm it is. |
-| **PLACE** (9 models) | 0 to 127 | Sets where the hand lands, from the rim to the center. |
-| **PRESS** (13 models) | 0 to 127 | Sets how hard the other hand presses the skin. |
-| **ROLL** (13 models) | 0 to 127 | Repeats the stroke while the note is held. |
+| **STRIKE** (18 models) | 0 to 127 | Sets how hard the hand hits and how firm it is. |
+| **PLACE** (10 models) | 0 to 127 | Sets where the hand lands, from the rim to the center. |
+| **PRESS** (16 models) | 0 to 127 | Sets how hard the other hand presses the skin. |
+| **ROLL** (16 models) | 0 to 127 | Repeats the stroke while the note is held. |
 | **SHAKE** (SHAKER, TAMBOURINE) | 0 to 127 | Keeps the instrument shaking while the note is held. |
 | **SPEED** (VIOLIN, VIOLA, CELLO, ARCO BASS) | 0 to 127 | Sets the direction and the speed of the bow. The middle stops it. |
 | **BODY** (VIOLIN, VIOLA, CELLO, ARCO BASS) | 0 to 127 | Sets how much of the wooden body is heard: none at 0, the instrument itself in the middle, and more than it has above that. |
@@ -187,7 +187,7 @@ Table: Controls of PHYS
 | **PLACE** (5 models) | 0 to 127 | Sets the place of the bow, from the bridge up the string. |
 | **PLACE** (6 models) | 0 to 127 | Sets where the object is struck, from the edge to the middle. |
 | **SPEED** (SCANNED) | 0 to 127 | Sets how fast the string moves while it is read as a wave. |
-| **DAMP** (25 models) | 0 to 127 | Sets how fast the sound dies away. |
+| **DAMP** (28 models) | 0 to 127 | Sets how fast the sound dies away. |
 | **NOISE** (REED, JET) | 0 to 127 | Sets how much breath is in the tone. |
 
 ```spl alone
@@ -762,9 +762,9 @@ See also: [`design.net`](cmd-design.md#design-net), [`BUILT`](ref-operators.md#b
 
 ## WILD
 
-Computes people who shout, birds, machines, insects, ice and strange bodies.
+Computes people who shout, birds, machines, insects, ice and strange bodies, and things that happen: a sea, a helicopter, a shot, applause, a telephone, a hand on a string, a breath and a cymbal backwards.
 
-Models: SHOUT, CROWD, ANSWER, SYRINX, GEARS, PRESS, STEAM, BRAKE, SWARM, SCRAPE, ICE, WHISTLER, BODY.
+Models: SHOUT, CROWD, ANSWER, SYRINX, GEARS, PRESS, STEAM, BRAKE, SWARM, SCRAPE, ICE, WHISTLER, BODY, SEA, HELICOPTER, SHOT, CLAPS, TELEPHONE, FRET, BREATH, SWELL.
 
 Table: Controls of WILD
 
@@ -836,6 +836,62 @@ Table: Controls of WILD
 | **STUFF** (BODY) | 0 to 127 | Sets what the body is made of, from rubber to glass. |
 | **RING** (BODY) | 0 to 127 | Sets how long the body rings. |
 | **MELT** (BODY) | 0 to 127 | Sets how fast the body changes its shape while it rings. |
+| **SWELL** (SEA) | 0 to 127 | Sets the size of the waves, from ripples to breakers. |
+| **SHORE** (SEA) | 0 to 127 | Sets the shore, from flat sand to steep stones that knock together. |
+| **OFTEN** (SEA) | 0 to 127 | Sets how often a wave comes, from one in eleven seconds to one in two or three. |
+| **DRAG** (SEA) | 0 to 127 | Sets how much of the water is heard running back, with the stones. |
+| **WIND** (SEA) | 0 to 127 | Adds the wind over the water. |
+| **GULLS** (SEA) | 0 to 127 | Adds a gull, now and then. |
+| **SLAP** (HELICOPTER) | 0 to 127 | Sets how hard each blade cuts the air that the last one stirred. |
+| **FLY** (HELICOPTER) | 0 to 127 | Moves the helicopter round you in a circle. At 0 it stays where it is. |
+| **ENGINE** (HELICOPTER) | 0 to 127 | Changes the engine from pistons to a turbine that whines. |
+| **BLADES** (HELICOPTER) | 0 to 127 | Sets the number of blades, from two to five. |
+| **TAIL** (HELICOPTER) | 0 to 127 | Adds the small rotor at the back, at the pitch of the key. |
+| **WASH** (HELICOPTER) | 0 to 127 | Adds the air that the blades throw down. |
+| **SPIN UP** (HELICOPTER) | 0 to 127 | Sets how long the blades take to reach their speed, and to stop. |
+| **POWER** (SHOT) | 0 to 127 | Sets how large the charge is. |
+| **PLACE** (SHOT) | 0 to 127 | Sets where the shot is fired: an open range, a room, a street or a valley. |
+| **AGAIN** (SHOT) | 0 to 127 | Fires again while a note is held, up to several times a beat. At 0 a note is one shot. |
+| **CRACK** (SHOT) | 0 to 127 | Adds the sharp crack of the bullet, which arrives before the blast. |
+| **GLANCE** (SHOT) | 0 to 127 | Sets how often the bullet strikes a stone and whines away. |
+| **ECHO** (SHOT) | 0 to 127 | Sets how much the place answers. |
+| **CASE** (SHOT) | 0 to 127 | Adds the empty case as it lands. |
+| **FAR** (HELICOPTER) | 0 to 127 | Sets how far away the helicopter is. |
+| **FAR** (SEA, SHOT) | 0 to 127 | Sets how far away it is. |
+| **KEEN** (CLAPS) | 0 to 127 | Sets how fast the people clap, and how soon they all join in. |
+| **SOFT** (CLAPS) | 0 to 127 | Changes bare hands to gloves. |
+| **PEOPLE** (CLAPS) | 0 to 127 | Sets how many people clap, from one to nine hundred. Lower keys have more people. |
+| **TOGETHER** (CLAPS) | 0 to 127 | Moves the claps from each person's own pace to the beat. |
+| **HALL** (CLAPS) | 0 to 127 | Sets how much of the hall is heard. |
+| **WHISTLES** (CLAPS) | 0 to 127 | Adds people who whistle through their fingers. |
+| **HARD** (TELEPHONE) | 0 to 127 | Sets how hard the clapper strikes the bells. |
+| **APART** (TELEPHONE) | 0 to 127 | Sets the interval between the two bells, from nearly the same note to an octave. |
+| **LOOSE** (TELEPHONE) | 0 to 127 | Makes the receiver rattle on its hook. |
+| **SPEED** (TELEPHONE) | 0 to 127 | Sets how many times a second the clapper goes to and fro, from 14 to 32. |
+| **PATTERN** (TELEPHONE) | 0 to 127 | Sets the pattern of the rings: without a stop, American, British, French, Japanese, every half beat or every other beat. |
+| **RING** (TELEPHONE) | 0 to 127 | Sets how long the bells ring. |
+| **BOX** (TELEPHONE) | 0 to 127 | Sets how much of the case is heard. |
+| **SPEED** (FRET) | 0 to 127 | Sets how fast the hand slides. |
+| **REACH** (FRET) | 0 to 127 | Sets how far along the neck the hand goes. |
+| **WOUND** (FRET) | 0 to 127 | Changes old, dull strings to new, bright ones. |
+| **AGAIN** (FRET) | 0 to 127 | Slides again and again while a note is held. At 0 a note is one slide. |
+| **LAND** (FRET) | 0 to 127 | Sets how much of the finger is heard as it comes down. |
+| **STRING** (FRET) | 0 to 127 | Sets the level of the note that the finger lands on. |
+| **RING** (FRET) | 0 to 127 | Sets how long that note rings. |
+| **SKIN** (FRET) | 0 to 127 | Makes the fingers drier, with more rub and less squeak. |
+| **EFFORT** (BREATH) | 0 to 127 | Sets how hard the person breathes, from asleep to out of breath. |
+| **MOUTH** (BREATH) | 0 to 127 | Sets the shape of the mouth: A, E, I, O or U. |
+| **KEY** (BREATH) | 0 to 127 | Draws the lips round until the air sings the pitch of the key. |
+| **AGAIN** (BREATH) | 0 to 127 | Breathes in and out in time with the song while a note is held. At 0 the note breathes in as it starts and out as it stops. |
+| **SHIVER** (BREATH) | 0 to 127 | Makes the breath shake, as from cold. |
+| **LUNGS** (BREATH) | 0 to 127 | Sets how long a breath is. |
+| **LIPS** (BREATH) | 0 to 127 | Adds the small sound of the lips as they part. |
+| **OUT** (BREATH) | 0 to 127 | Sets how much breath is let go when the note stops. |
+| **STEEP** (SWELL) | 0 to 127 | Sets how late the sound arrives, from an even rise to a sudden one. |
+| **BRIGHT** (SWELL) | 0 to 127 | Sets the metal of the cymbal, from dark to bright. |
+| **LANDS** (SWELL) | 0 to 127 | Sets how many beats pass before the cymbal arrives: none, 1/2, 1, 1 1/2, 2, 3, 4, 6 or 8. With none it is struck at once. |
+| **AFTER** (SWELL) | 0 to 127 | Sets how long the cymbal rings after it arrives. At 0 it stops dead. |
+| **WASH** (SWELL) | 0 to 127 | Sets the hiss of the cymbal against its notes. |
 
 ```spl alone
 track.select t=2

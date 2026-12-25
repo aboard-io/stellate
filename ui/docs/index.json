@@ -8094,7 +8094,7 @@
   "group": "Libraries",
   "number": "7.41",
   "path": "ref/lib-gm-table",
-  "cells": 4,
+  "cells": 6,
   "heads": [
    {
     "id": "gm-families-table",
