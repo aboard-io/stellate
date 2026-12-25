@@ -3,14 +3,15 @@
 // for each, and ui/os/core/micro-ported.js (S88Micro.PORTED, which DESIGN opens) from the same SPL sources.
 //   node tools/make_micro_ports.mjs
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { splNames, splRead } from './spl_files.mjs'; // (a kind's scripts, in its subfolders too)
+import { splFile, splNames, splRead } from './spl_files.mjs'; // (a kind's scripts, in its subfolders too)
 import { createContext, runInContext } from 'node:vm';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const UI = join(dirname(fileURLToPath(import.meta.url)), '..', 'ui');
 const PORTS = [];
 const OWN = [];
+const SHELF = { delay: 'echo' }; // (a folder that the inserts call something else: ui/model.js, INSERT_TYPES kind)
 
 // ---------------------------------------------------------------- written out
 const fileOf = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -21,7 +22,7 @@ for (const name of ['micro','spl','spl-bands','spl-effect']) {
   const filename=join(UI,'os/core',name+'.js');
   runInContext(readFileSync(filename,'utf8'),chip,{filename});
 }
-const slots=new Map();
+const slots=new Map(), kinds={};
 const taken=new Set(chip.window.S88Micro.NATIVES.map(([name])=>fileOf(name)));
 for (const file of splNames('effects').map(n=>n+'.spl')) {
   const src=splRead('effects',file.slice(0,-4));
@@ -44,6 +45,8 @@ for (const file of splNames('effects').map(n=>n+'.spl')) {
   if (!/^[A-Z][A-Z0-9 ]*$/.test(p.name) || taken.has(id)) fail('Choose a unique effect name using letters, numbers and spaces');
   taken.add(id);
   slots.set(slot,p);
+  const folder=basename(dirname(splFile('effects',file.slice(0,-4))));
+  kinds[p.name]=SHELF[folder] || folder; // (what sort of effect it is)
 }
 for (const [slot,p] of [...slots].sort(([a],[b])=>a-b)) {
   if (slot!==OWN.length+1) throw Error(p.name+': next available @factory number is '+(OWN.length+1));
@@ -76,6 +79,8 @@ ${all.map(p => '    ' + JSON.stringify(p.name) + ': ' + JSON.stringify(p) + ',')
   MC.OWN = {
 ${own.map(p => '    ' + JSON.stringify(p.name) + ': ' + JSON.stringify(p) + ',').join('\n')}
   };
+  // what sort of effect each of those is: the shelf of its script
+  MC.OWN_KINDS = ${JSON.stringify(Object.fromEntries(own.map(p => [p.name, kinds[p.name]])))};
 })();
 `;
 output(join(UI, 'os', 'core', 'micro-ported.js'), js);

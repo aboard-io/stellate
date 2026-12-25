@@ -65,7 +65,7 @@ C.defs('modular', [
 // What the rack page does to a patch, by name, on the track in front: its knobs, cords, modules, case, matrix lines and corners. Each
 // is compiled as it is written; what will not compile is refused, and A.rackError says why. A rack that is a cube has eight
 // patches: CORNER (0 to 7, the first when not said) is the one changed. QUICK is a try while a hand is on it: nothing printed.
-const RK = () => window.S88Racks, KS = () => window.S88RackCase, C8 = () => window.S88RackCube, MX = () => window.S88RackMatrix, NT = () => window.S88Micro.NODES, HS = () => window.S88Hosts;
+const RK = () => window.S88Racks, KS = () => window.S88RackCase, C8 = () => window.S88RackCube, MX = () => window.S88RackMatrix, NT = () => window.S88Micro.NODES, HS = () => window.S88Hosts, FX = () => window.S88RackFx;
 /** @typedef {{ at: { design: number, table: number, op: number }, e: MicroProg, g: any }} RackHere */
 /** @param {CommandCtx} c @returns {RackHere | null} */
 const rackHere = c => { const at = c.tr && RK() ? RK().rackAt(c.s, c.t) : null, e = at && (c.s.micro || [])[at.design]; return e ? { at, e, g: e.graph } : null; };
@@ -109,11 +109,14 @@ C.defs('modular', [
   { id: 'rack.unwire', ...RACK, args: { cords: 'list', ...CORNER }, label: 'PULL A CORD OUT', noIcon: 'drawn', tip: 'Take cords out of the rack: each { to, in, from, out }', gen: (c, r) => { const x = rackHere(c) && pick(r, RK().rackOf(/** @type {RackHere} */ (rackHere(c)).g).cables); return x ? { cords: [{ to: x.to.node, in: x.to.port, from: x.from.node, out: x.from.port }] } : null; },
     run: (c, a) => rackEdit(c, a, g => { for (const x of a.cords) RK().unwire(g, NT(), x); }) },
   // a module of the library (racks.json says which there are), or one written here (its SRC). SPOT: { row, x } in a case; else ROW, before BEFORE
-  { id: 'rack.module', ...RACK, args: { def: 'obj', row: 'int?', before: 'str?', spot: 'obj?', ...CORNER }, label: (c, a) => 'ADD ' + String((a.def || {}).title || 'A MODULE').toUpperCase(), icon: 'plus', tip: 'Add a module to the rack. It waits to be patched',
-    when: (c, a) => !!rackHere(c) && !!a.def && !!a.def.lib && !!a.def.fn, gen: c => rackHere(c) ? { def: { lib: 'east', fn: 'oscillator', title: 'OSCILLATOR', args: ((A.splModules || []).find((/** @type {ModuleDef} */ m) => m.lib === 'east' && m.fn === 'oscillator') || { args: [] }).args } } : null,
+  // EFFECT instead: an effect by its name, "HALL", as a module (os/core/rack-fx.js)
+  { id: 'rack.module', ...RACK, args: { def: 'obj?', effect: 'str?', row: 'int?', before: 'str?', spot: 'obj?', ...CORNER }, label: (c, a) => 'ADD ' + String(a.effect || (a.def || {}).title || 'A MODULE').toUpperCase(), icon: 'plus', tip: 'Add a module to the rack. It waits to be patched',
+    when: (c, a) => !!rackHere(c) && (!!a.effect || !!a.def && !!a.def.lib && !!a.def.fn), gen: c => rackHere(c) ? { def: { lib: 'east', fn: 'oscillator', title: 'OSCILLATOR', args: ((A.splModules || []).find((/** @type {ModuleDef} */ m) => m.lib === 'east' && m.fn === 'oscillator') || { args: [] }).args } } : null,
     run: async (c, a) => {
       const h = /** @type {RackHere} */ (rackHere(c)), t = c.t; A.rackError = '';
-      const r = await RK().addModule(cornerOf(h.g, a), { title: 'MODULE', args: [], ...a.def }, a.row || 0, (/** @type {string} */ n) => A.splHost.lib(n)); if (!r.ok) return refuse(r.error);
+      const title = 'EURO ' + String(a.effect).toUpperCase(), fx = a.effect && FX().defs(M.song).find((/** @type {any} */ d) => d.title === title);
+      if (a.effect && !fx) return refuse('There is no effect called ' + a.effect);
+      const r = await RK().addModule(cornerOf(h.g, a), { title: 'MODULE', args: [], ...(fx || a.def) }, a.row || 0, (/** @type {string} */ n) => A.splHost.lib(n)); if (!r.ok) return refuse(r.error);
       if ((M.song.micro || [])[h.at.design] !== h.e || !M.song.tracks[t]) return refuse('The rack has changed. Try it again');
       if (r.graph.case) { const m = (!a.spot || KS().move(r.graph, r.name, a.spot.row, a.spot.x)) && KS().places(r.graph).list.find((/** @type {any} */ q) => q.name === r.name); if (!m || m.row >= r.graph.case.rows) return refuse('No room for ' + r.name + ' there. Take a module out, or choose a larger case.'); KS().fix(r.graph); }
       else if (a.row != null) RK().moveModule(r.graph, r.name, a.row, a.before);

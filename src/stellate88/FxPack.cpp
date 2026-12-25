@@ -502,7 +502,22 @@ void Resonator::process(const float* p, const float* inL, const float* inR, floa
 }
 
 // ============================================================================ the insert-only programs
+// the vowels' formants, looked up by name once, before anything sounds: looking one up allocates
+struct Vowels { float f[5][6]; };
+static const Vowels& vowels() {
+    static const Vowels v = [] {
+        Vowels q;
+        for (int k = 0; k < 5; ++k) {
+            Seg s; phoneme(VOWEL_ARC[k], s);
+            const float x[6] = { s.f1, s.f2, s.f3, s.b1, s.b2, s.b3 };
+            for (int i = 0; i < 6; ++i) q.f[k][i] = x[i];
+        }
+        return q;
+    }();
+    return v;
+}
 void PackInsert::prepare(double rate, std::vector<int16_t>* r) {
+    vowels();
     sr = rate;
     exBend.prepare(sr);
     ring = r;
@@ -643,12 +658,7 @@ void PackInsert::exciter(const float* p, float* L, float* R, int n, float wt, fl
 // EH, AH, AW, OO), VOWEL moving through them (their frequencies between in octaves), RESONANCE narrowing them, SIZE the
 // tract a half-octave shorter or longer, MOVE a sweep through the vowels in time with the bar.
 void PackInsert::formant(const float* /*p*/, float* L, float* R, int n, const FxCtx& c, float wt, float& wet) {
-    static float F[5][6];
-    static bool have = false;
-    if (!have) {
-        for (int v = 0; v < 5; ++v) { Seg s; phoneme(VOWEL_ARC[v], s); F[v][0] = s.f1; F[v][1] = s.f2; F[v][2] = s.f3; F[v][3] = s.b1; F[v][4] = s.b2; F[v][5] = s.b3; }
-        have = true;
-    }
+    const auto& F = vowels().f;
     static const float AMP[3] = { 1.f, 0.7f, 0.45f };
     for (int i = 0; i < n; i += 16) {
         const int m = std::min(16, n - i);

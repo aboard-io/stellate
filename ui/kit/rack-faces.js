@@ -34,7 +34,7 @@ const CAPS = {
 };
 // a Eurorack module's knobs say their own size and cap (design.dial size, cap: docs/EURORACK.md); one that does not wears
 // the cap of the drawer's group it is in
-const GROUP = { VOICE: 'skirt', SOURCE: 'skirt', FILTER: 'navy', SHAPE: 'pale', CONTROL: 'green', SEQUENCE: 'orange', RANDOM: 'violet', MODEL: 'red', UTILITY: 'black', YOURS: 'yellow' };
+const GROUP = { VOICE: 'skirt', SOURCE: 'skirt', FILTER: 'navy', SHAPE: 'pale', EFFECT: 'pale', CONTROL: 'green', SEQUENCE: 'orange', RANDOM: 'violet', MODEL: 'red', UTILITY: 'black', YOURS: 'yellow' };
 for (const k of Object.keys(CAPS)) CAPS[k].key = k;
 
 const FREQ = /^FREQUENCY$|^SHIFT$/, ALL = /./;
@@ -126,7 +126,7 @@ const PULSE = /TRIG|GATE|PULSE|^STAGE|CLOCK|SHIFT$|RESET|START|ADVANCE|STOP|PEAK
 const CVS = /ENV|281|280|248|911|SEQ|ATTENUATOR|256|257|FUNC|CV MIX/;
 /** what a panel says of its own jack, or null */
 const said_ = (m, j) => pick(of(m).carries, j.name);
-const carries = (m, j) => said_(m, j) || (/^(NOISE|WHITE|PINK|COLOR)$/.test(j.name) ? 'audio' : PULSE.test(j.name) && !/^(1630|285)/.test(m.name) ? 'pulse' : VOLT.test(j.name) || CVS.test(m.name) ? 'cv' : 'audio');
+const carries = (m, j) => said_(m, j) || (m.fx ? (/\.i_/.test(j.node) ? 'cv' : 'audio') : '') || (/^(NOISE|WHITE|PINK|COLOR)$/.test(j.name) ? 'audio' : PULSE.test(j.name) && !/^(1630|285)/.test(m.name) ? 'pulse' : VOLT.test(j.name) || CVS.test(m.name) ? 'cv' : 'audio');
 function jack(m, j) {
   const mine = pick(of(m).jacks, j.name); if (mine) return mine;
   if (styleOf(m) === 'hundred') return { audio: C.nickel, pulse: C.red, cv: '#26282c' }[carries(m, j)];

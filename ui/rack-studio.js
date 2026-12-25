@@ -64,6 +64,7 @@ const jackHtml = (m, j, label) => {
 /** a control's reading, V in the units shown */
 const reading = (v, d) => {
   if (d.names) return d.names[clamp(Math.round(v), 0, d.names.length - 1)];
+  if (d.tell) return d.tell(v);
   if (d.note) return noteName(Math.round(v));
   const a = Math.abs(v), whole = d.step >= 1 && d.curve !== 'log', n = x => x.toFixed(whole && x === v || Math.abs(x) >= 99.95 ? 0 : Math.abs(x) >= 9.995 ? 1 : 2); // (three figures of any size, so a number keeps its width)
   if (a >= 1e6) return n(v / (a >= 1e9 ? 1e9 : 1e6)) + (a >= 1e9 ? 'G' : 'M');
@@ -136,7 +137,7 @@ function rackNow() {
   return e ? { at, entry: e, whole: e.graph, graph: CU().seen(e.graph) } : null; // (graph: a cube's corner; whole: all of it)
 }
 /** what tells a control of the page from the others, so that it keeps the keyboard when the page is drawn again */
-const HOLDS = ['data-rk-juice', 'data-cu-side', 'data-cu-act', 'data-cu-corner', 'data-cu-axis', 'data-cu-level', 'data-cu-into', 'data-cu-amt', 'data-cu-mode', 'data-cu-kind', 'data-cu-track', 'data-cu-path', 'data-cu-step', 'data-rc-act', 'data-rc-group', 'data-rc-case', 'data-rc-size', 'data-rc-q', 'data-rk-title', 'data-rk-act', 'data-rk-tab', 'data-rk-sel', 'data-rk-jack', 'data-rk-key', 'data-mx-key', 'data-mx', 'data-mx-link', 'data-mx-num'];
+const HOLDS = ['data-rk-juice', 'data-cu-side', 'data-cu-act', 'data-cu-corner', 'data-cu-axis', 'data-cu-level', 'data-cu-into', 'data-cu-amt', 'data-cu-mode', 'data-cu-kind', 'data-cu-track', 'data-cu-path', 'data-cu-step', 'data-rc-act', 'data-rc-group', 'data-rc-kind', 'data-rc-case', 'data-rc-size', 'data-rc-q', 'data-rk-title', 'data-rk-act', 'data-rk-tab', 'data-rk-sel', 'data-rk-jack', 'data-rk-key', 'data-mx-key', 'data-mx', 'data-mx-link', 'data-mx-num'];
 function draw() {
   const at = document.activeElement, el = state.el; if (!el || !el.isConnected) return;
   let keep = ''; if (at && el.contains(at)) { const a = HOLDS.find(x => at.hasAttribute(x)); keep = a ? `[${a}="${CSS.escape(at.getAttribute(a))}"]` : at.dataset.rkNode ? `[data-rk-node="${CSS.escape(at.dataset.rkNode)}"][data-rk-param="${CSS.escape(at.dataset.rkParam)}"]` : ''; }

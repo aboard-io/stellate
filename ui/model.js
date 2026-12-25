@@ -509,32 +509,32 @@ const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 
 /** @type {(id: string, label: string, def: number, o?: { list?: string[] }) => ParamDef} */
 const q_ = (id, label, def, o) => Object.assign({ id, label, min: 0, max: o && o.list ? o.list.length - 1 : 100, def }, o || {});
 M.PACK = {
-  HARMONIZER: { help: 'A PITCH SHIFTER: AN INTERVAL, A HARMONY IN THE KEY, OR A DETUNED PAIR', params: [q_('interval', 'INTERVAL', 19, { list: INTERVALS }),
+  HARMONIZER: { kind: 'pitch', help: 'A PITCH SHIFTER: AN INTERVAL, A HARMONY IN THE KEY, OR A DETUNED PAIR', params: [q_('interval', 'INTERVAL', 19, { list: INTERVALS }),
     q_('mode', 'MODE', 0, { list: ['SHIFT', 'HARMONY', 'DETUNE'] }), q_('detune', 'DETUNE', 0), q_('spread', 'SPREAD', 30)] },
-  VOCODER: { key: true, help: 'SIXTEEN BANDS: THE TRACK SPEAKS WITH ITS KEY TRACK\'S VOICE', params: [q_('release', 'RELEASE', 30), q_('sibilance', 'SIBILANCE', 40),
+  VOCODER: { kind: 'pitch', key: true, help: 'SIXTEEN BANDS: THE TRACK SPEAKS WITH ITS KEY TRACK\'S VOICE', params: [q_('release', 'RELEASE', 30), q_('sibilance', 'SIBILANCE', 40),
     q_('unvoiced', 'UNVOICED', 40), q_('formant', 'FORMANT', 50)] },
-  SPRING: { mix: 35, help: 'A SPRING TANK: THE DRIP AND THE BOING OF DUB AND SURF', params: [q_('tanks', 'TANKS', 1, { list: ['1', '2', '3'] }), q_('length', 'LENGTH', 50),
+  SPRING: { kind: 'space', mix: 35, help: 'A SPRING TANK: THE DRIP AND THE BOING OF DUB AND SURF', params: [q_('tanks', 'TANKS', 1, { list: ['1', '2', '3'] }), q_('length', 'LENGTH', 50),
     q_('drip', 'DRIP', 60), q_('boing', 'BOING', 30)] },
-  ROTARY: { help: 'A ROTARY SPEAKER: HORN AND DRUM, SLOW OR FAST', params: [q_('speed', 'SPEED', 1, { list: ['BRAKE', 'SLOW', 'FAST'] }), q_('drive', 'DRIVE', 20),
+  ROTARY: { kind: 'modulation', help: 'A ROTARY SPEAKER: HORN AND DRUM, SLOW OR FAST', params: [q_('speed', 'SPEED', 1, { list: ['BRAKE', 'SLOW', 'FAST'] }), q_('drive', 'DRIVE', 20),
     q_('spread', 'SPREAD', 60), q_('balance', 'BALANCE', 50)] },
-  WAH: { help: 'A WAH PEDAL, OR AN ENVELOPE FILTER THAT FOLLOWS THE PLAYING', params: [q_('mode', 'MODE', 1, { list: ['PEDAL', 'ENV UP', 'ENV DOWN'] }), q_('position', 'POSITION', 20),
+  WAH: { kind: 'filter', help: 'A WAH PEDAL, OR AN ENVELOPE FILTER THAT FOLLOWS THE PLAYING', params: [q_('mode', 'MODE', 1, { list: ['PEDAL', 'ENV UP', 'ENV DOWN'] }), q_('position', 'POSITION', 20),
     q_('range', 'RANGE', 70), q_('q', 'Q', 50)] },
-  TREMOLO: { help: 'TREMOLO, HARMONIC TREMOLO OR VIBRATO, FREE OR IN TIME', params: [q_('mode', 'MODE', 0, { list: ['TREMOLO', 'HARMONIC', 'VIBRATO'] }), q_('rate', 'RATE', 45),
+  TREMOLO: { kind: 'modulation', help: 'TREMOLO, HARMONIC TREMOLO OR VIBRATO, FREE OR IN TIME', params: [q_('mode', 'MODE', 0, { list: ['TREMOLO', 'HARMONIC', 'VIBRATO'] }), q_('rate', 'RATE', 45),
     q_('depth', 'DEPTH', 50), q_('sync', 'SYNC', 0, { list: ['FREE', '4 BARS', '2 BARS', '1 BAR', '1/2', '1/4', '1/8', '1/16', '1/32'] })] },
-  EXCITER: { help: 'HARMONICS MADE FROM THE HIGHS AND ADDED BACK: BRIGHTER', params: [q_('freq', 'FREQ', 40), q_('drive', 'DRIVE', 40), q_('amount', 'AMOUNT', 40), q_('colour', 'COLOUR', 30)] },
-  FORMANT: { help: 'A VOWEL FILTER: THE SINGING VOICE\'S VOWELS ON ANY SOUND', params: [q_('vowel', 'VOWEL', 50), q_('res', 'RESONANCE', 50), q_('size', 'SIZE', 50), q_('move', 'MOVE', 0)] },
-  'DE-ESSER': { help: 'TURNS THE ESSES DOWN AND LEAVES THE REST', params: [q_('freq', 'FREQ', 40), q_('threshold', 'THRESHOLD', 45), q_('range', 'RANGE', 50),
+  EXCITER: { kind: 'filter', help: 'HARMONICS MADE FROM THE HIGHS AND ADDED BACK: BRIGHTER', params: [q_('freq', 'FREQ', 40), q_('drive', 'DRIVE', 40), q_('amount', 'AMOUNT', 40), q_('colour', 'COLOUR', 30)] },
+  FORMANT: { kind: 'filter', help: 'A VOWEL FILTER: THE SINGING VOICE\'S VOWELS ON ANY SOUND', params: [q_('vowel', 'VOWEL', 50), q_('res', 'RESONANCE', 50), q_('size', 'SIZE', 50), q_('move', 'MOVE', 0)] },
+  'DE-ESSER': { kind: 'dynamics', help: 'TURNS THE ESSES DOWN AND LEAVES THE REST', params: [q_('freq', 'FREQ', 40), q_('threshold', 'THRESHOLD', 45), q_('range', 'RANGE', 50),
     q_('listen', 'LISTEN', 0, { list: ['OFF', 'ON'] })] },
-  'RING MOD': { help: 'THE TRACK TIMES A TONE: FIXED, ON THE NOTE, OR ON THE KEY', params: [q_('mode', 'MODE', 0, { list: ['FIXED', 'NOTE', 'KEY'] }), q_('freq', 'FREQ', 40),
+  'RING MOD': { kind: 'pitch', help: 'THE TRACK TIMES A TONE: FIXED, ON THE NOTE, OR ON THE KEY', params: [q_('mode', 'MODE', 0, { list: ['FIXED', 'NOTE', 'KEY'] }), q_('freq', 'FREQ', 40),
     q_('drift', 'DRIFT', 0), q_('shape', 'SHAPE', 0)] },
-  SPACE: { help: 'A CHORUS THAT WIDENS AND STAYS IN MONO: FOUR BUTTONS', params: [q_('mode', 'MODE', 1, { list: ['1', '2', '3', '4'] }), q_('width', 'WIDTH', 100), q_('tone', 'TONE', 60)] },
-  TAPE: { help: 'A TAPE MACHINE: SATURATION, WOW, HISS, AND A TAPE STOP', params: [q_('drive', 'DRIVE', 40), q_('wow', 'WOW', 20), q_('hiss', 'HISS', 0),
+  SPACE: { kind: 'modulation', help: 'A CHORUS THAT WIDENS AND STAYS IN MONO: FOUR BUTTONS', params: [q_('mode', 'MODE', 1, { list: ['1', '2', '3', '4'] }), q_('width', 'WIDTH', 100), q_('tone', 'TONE', 60)] },
+  TAPE: { kind: 'wear', help: 'A TAPE MACHINE: SATURATION, WOW, HISS, AND A TAPE STOP', params: [q_('drive', 'DRIVE', 40), q_('wow', 'WOW', 20), q_('hiss', 'HISS', 0),
     q_('stop', 'STOP', 0, { list: ['PLAY', 'STOP'] })] },
-  RESONATOR: { mix: 40, help: 'TUNED COMBS: THE SONG\'S KEY, A NOTE OR THE CHORD PLAYING', params: [q_('mode', 'MODE', 0, { list: ['KEY', 'NOTE', 'CHORD'] }),
+  RESONATOR: { kind: 'filter', mix: 40, help: 'TUNED COMBS: THE SONG\'S KEY, A NOTE OR THE CHORD PLAYING', params: [q_('mode', 'MODE', 0, { list: ['KEY', 'NOTE', 'CHORD'] }),
     q_('note', 'NOTE', 0, { list: NOTE_NAMES }), q_('feedback', 'FEEDBACK', 70), q_('damping', 'DAMPING', 40)] },
-  'LO-FI': { help: 'A TELEPHONE, A RADIO OR A MEGAPHONE', params: [q_('mode', 'MODE', 0, { list: ['PHONE', 'RADIO', 'MEGAPHONE'] }), q_('drive', 'DRIVE', 30),
+  'LO-FI': { kind: 'wear', help: 'A TELEPHONE, A RADIO OR A MEGAPHONE', params: [q_('mode', 'MODE', 0, { list: ['PHONE', 'RADIO', 'MEGAPHONE'] }), q_('drive', 'DRIVE', 30),
     q_('noise', 'NOISE', 10), q_('tone', 'TONE', 50)] },
-  VINYL: { help: 'A RECORD ON A TURNTABLE: CRACKLE, WARP, AND THE POWER OFF', params: [q_('speed', 'SPEED', 0, { list: ['33', '45', '78'] }), q_('wear', 'WEAR', 30),
+  VINYL: { kind: 'wear', help: 'A RECORD ON A TURNTABLE: CRACKLE, WARP, AND THE POWER OFF', params: [q_('speed', 'SPEED', 0, { list: ['33', '45', '78'] }), q_('wear', 'WEAR', 30),
     q_('warp', 'WARP', 20), q_('stop', 'STOP', 0, { list: ['PLAY', 'STOP'] })] },
 };
 // the pack's send sounds: their parameters as the inserts' (a send slot's sliders, a list's pick)
@@ -598,43 +598,44 @@ M.RATE_SYNC = ['4 BARS', '2 BARS', '1 BAR', '1/2', '1/4', '1/8', '1/16', '1/32']
 // DSP-88 inserts: up to M.MAX_INSERTS per track (track.inserts), in series before its level and sends. p: 4 numbers; a
 // param with a list stores the index; on: 0 bypasses one.
 const RATES = M.RATE_SYNC;
+// KIND: the shelf it stands on, in the rack's drawer of modules as in the presets (os/core/rack-fx.js)
 M.INSERT_TYPES = [
   { name: 'OFF', params: [] },
-  { name: 'TRANCE GATE', steps: true, help: 'A 16-STEP GATE, SYNCED', params: [
+  { name: 'TRANCE GATE', kind: 'rhythm', steps: true, help: 'A 16-STEP GATE, SYNCED', params: [
     { id: 'rate', label: 'RATE', min: 0, max: 2, def: 0, list: ['1/16', '1/8', '1/32'] }, { id: 'depth', label: 'DEPTH', min: 0, max: 100, def: 100 },
     { id: 'smooth', label: 'SMOOTH', min: 0, max: 100, def: 20 }, { id: 'swing', label: 'SWING', min: 0, max: 100, def: 0 }] },
-  { name: 'CHOPPER', help: 'REPEATS, REVERSES AND DROPS SYNCED SLICES OF THE TRACK AT RANDOM', params: [
+  { name: 'CHOPPER', kind: 'rhythm', help: 'REPEATS, REVERSES AND DROPS SYNCED SLICES OF THE TRACK AT RANDOM', params: [
     { id: 'slice', label: 'SLICE', min: 0, max: 3, def: 1, list: ['1/32', '1/16', '1/8', '1/4'] }, { id: 'chance', label: 'CHANCE', min: 0, max: 100, def: 40 },
     { id: 'reverse', label: 'REVERSE', min: 0, max: 100, def: 25 }, { id: 'down', label: 'PITCH DOWN', min: 0, max: 100, def: 15 }] },
-  { name: 'FILTER', modes: ['LOW', 'BAND', 'HIGH'], help: 'A RESONANT FILTER SWEPT BY A SYNCED LFO', params: [
+  { name: 'FILTER', kind: 'filter', modes: ['LOW', 'BAND', 'HIGH'], help: 'A RESONANT FILTER SWEPT BY A SYNCED LFO', params: [
     { id: 'cutoff', label: 'CUTOFF', min: 0, max: 100, def: 55 }, { id: 'res', label: 'RESONANCE', min: 0, max: 100, def: 50 },
     { id: 'depth', label: 'SWEEP', min: 0, max: 100, def: 40 }, { id: 'rate', label: 'RATE', min: 0, max: 7, def: 2, list: RATES }] },
-  { name: 'DRIVE', params: [{ id: 'drive', label: 'DRIVE', min: 0, max: 100, def: 40 }, { id: 'tone', label: 'TONE', min: 0, max: 100, def: 60 },
+  { name: 'DRIVE', kind: 'drive', help: 'ROUNDS THE TOPS OF THE WAVE AND ADDS HARMONICS: WARM WHEN LOW, FIERCE WHEN HIGH', params: [{ id: 'drive', label: 'DRIVE', min: 0, max: 100, def: 40 }, { id: 'tone', label: 'TONE', min: 0, max: 100, def: 60 },
     { id: 'bite', label: 'BITE', min: 0, max: 100, def: 20 }, { id: 'level', label: 'LEVEL', min: 0, max: 100, def: 60 }] },
-  { name: 'CRUSHER', params: [{ id: 'bits', label: 'BITS', min: 0, max: 100, def: 50 }, { id: 'rate', label: 'RATE', min: 0, max: 100, def: 30 },
+  { name: 'CRUSHER', kind: 'wear', help: 'FEWER BITS AND A SLOWER SAMPLE RATE: THE GRIT OF AN EARLY SAMPLER', params: [{ id: 'bits', label: 'BITS', min: 0, max: 100, def: 50 }, { id: 'rate', label: 'RATE', min: 0, max: 100, def: 30 },
     { id: 'drive', label: 'DRIVE', min: 0, max: 100, def: 20 }, { id: 'tone', label: 'TONE', min: 0, max: 100, def: 70 }] },
-  { name: 'AUTOPAN', params: [{ id: 'rate', label: 'RATE', min: 0, max: 7, def: 4, list: RATES }, { id: 'depth', label: 'DEPTH', min: 0, max: 100, def: 70 },
+  { name: 'AUTOPAN', kind: 'modulation', help: 'MOVES THE SOUND FROM SIDE TO SIDE IN TIME WITH THE SONG', params: [{ id: 'rate', label: 'RATE', min: 0, max: 7, def: 4, list: RATES }, { id: 'depth', label: 'DEPTH', min: 0, max: 100, def: 70 },
     { id: 'shape', label: 'SHAPE', min: 0, max: 100, def: 0 }, { id: 'phase', label: 'PHASE', min: 0, max: 100, def: 0 }] },
   // (src/stellate88/Insert.h dyn::: THRESHOLD -60..0 dB, RATIO 1:1..20:1, ATTACK 0.1..100 ms, RELEASE 10..1000 ms; MIX is parallel)
-  { name: 'COMPRESSOR', help: 'SQUEEZES THE LOUD PARTS: THRESHOLD, RATIO, ATTACK, RELEASE; MIX FOR PARALLEL', params: [
+  { name: 'COMPRESSOR', kind: 'dynamics', help: 'SQUEEZES THE LOUD PARTS: THRESHOLD, RATIO, ATTACK, RELEASE; MIX FOR PARALLEL', params: [
     { id: 'threshold', label: 'THRESHOLD', min: 0, max: 100, def: 60 }, { id: 'ratio', label: 'RATIO', min: 0, max: 100, def: 46 },
     { id: 'attack', label: 'ATTACK', min: 0, max: 100, def: 50 }, { id: 'release', label: 'RELEASE', min: 0, max: 100, def: 50 }] },
   // (ATTACK and SUSTAIN: 50 none, 0 softer, 100 harder; SPEED x0.5..2; OUTPUT -12..+12 dB)
-  { name: 'TRANSIENT', help: 'SHAPES THE HITS: MORE OR LESS ATTACK, MORE OR LESS SUSTAIN', params: [
+  { name: 'TRANSIENT', kind: 'dynamics', help: 'SHAPES THE HITS: MORE OR LESS ATTACK, MORE OR LESS SUSTAIN', params: [
     { id: 'attack', label: 'ATTACK', min: 0, max: 100, def: 70 }, { id: 'sustain', label: 'SUSTAIN', min: 0, max: 100, def: 50 },
     { id: 'speed', label: 'SPEED', min: 0, max: 100, def: 50 }, { id: 'output', label: 'OUTPUT', min: 0, max: 100, def: 50 }] },
   // (src/stellate88/Insert.cpp: a two-stage fuzz pedal's clipping stages and its tone stack; SUSTAIN each stage x2..60, TONE from
   // its low path to its high, the scoop between, MIDS fills the scoop)
-  { name: 'FUZZ', help: 'A WALL OF FUZZ: TWO CLIPPING STAGES AND A TONE STACK', params: [
+  { name: 'FUZZ', kind: 'drive', help: 'A WALL OF FUZZ: TWO CLIPPING STAGES AND A TONE STACK', params: [
     { id: 'sustain', label: 'SUSTAIN', min: 0, max: 100, def: 70 }, { id: 'tone', label: 'TONE', min: 0, max: 100, def: 50 },
     { id: 'mids', label: 'MIDS', min: 0, max: 100, def: 30 }, { id: 'level', label: 'LEVEL', min: 0, max: 100, def: 60 }] },
   // (TIME 10..45 ms; DEPTH the second take's wander, up to about 15 cents; SPREAD the original one way, the double the other)
-  { name: 'DOUBLER', help: 'DOUBLE-TRACKS THE PART: A SECOND TAKE, A LITTLE LATE AND OUT OF TUNE, ON THE OTHER SIDE', params: [
+  { name: 'DOUBLER', kind: 'modulation', help: 'DOUBLE-TRACKS THE PART: A SECOND TAKE, A LITTLE LATE AND OUT OF TUNE, ON THE OTHER SIDE', params: [
     { id: 'time', label: 'TIME', min: 0, max: 100, def: 40 }, { id: 'depth', label: 'DEPTH', min: 0, max: 100, def: 50 },
     { id: 'spread', label: 'SPREAD', min: 0, max: 100, def: 80 }, { id: 'tone', label: 'TONE', min: 0, max: 100, def: 60 }] },
   // (section 35; src/stellate88/Insert.h dyn::gate*: THRESHOLD -80..0 dB, RANGE 0..80 dB (all the way: a gate; a little:
   // an expander), ATTACK 0.05..50 ms, RELEASE 5..2000 ms). Keyable, as the COMPRESSOR: the gated snare, the kick's gate
-  { name: 'NOISE GATE', keyed: true, help: 'CLOSES BELOW THE THRESHOLD, AS FAR AS ITS RANGE (A LITTLE IS AN EXPANDER). A KEY CAN OPEN IT', params: [
+  { name: 'NOISE GATE', kind: 'dynamics', keyed: true, help: 'CLOSES BELOW THE THRESHOLD, AS FAR AS ITS RANGE (A LITTLE IS AN EXPANDER). A KEY CAN OPEN IT', params: [
     { id: 'threshold', label: 'THRESHOLD', min: 0, max: 100, def: 68 }, { id: 'range', label: 'RANGE', min: 0, max: 100, def: 100 },
     { id: 'attack', label: 'ATTACK', min: 0, max: 100, def: 30 }, { id: 'release', label: 'RELEASE', min: 0, max: 100, def: 45 }] },
 ];
@@ -645,12 +646,14 @@ for (const [name, d] of Object.entries(M.PACK)) M.INSERT_TYPES.push(Object.assig
   const SEND_DEF = { HALL: [60, 20, 50, 80], PLATE: [50, 40, 20, 80], ROOM: [40, 50, 40, 70], GATED: [40, 60, 40, 80], SHIMMER: [70, 50, 40, 90], REVERSE: [40, 60, 40, 80],
     ECHO: [5, 35, 60, 10], 'PING-PONG': [5, 35, 60, 80], 'TAPE ECHO': [5, 40, 40, 40], ENSEMBLE: [30, 50, 80, 60], FLANGER: [30, 50, 40, 50], PHASER: [30, 50, 40, 50] };
   /** @type {Record<string, string>} */
-  const SEND_HELP = { HALL: 'THE HALL ON THIS TRACK ALONE', PLATE: 'THE PLATE ON THIS TRACK ALONE', ROOM: 'THE ROOM ON THIS TRACK ALONE', GATED: 'A GATED ROOM ON THIS TRACK ALONE',
-    SHIMMER: 'THE SHIMMER ON THIS TRACK ALONE', REVERSE: 'THE REVERSE REVERB ON THIS TRACK ALONE', ECHO: 'AN ECHO IN TIME ON THIS TRACK ALONE',
-    'PING-PONG': 'A PING-PONG ECHO IN TIME ON THIS TRACK ALONE', 'TAPE ECHO': 'A TAPE ECHO IN TIME ON THIS TRACK ALONE', ENSEMBLE: 'THE ENSEMBLE ON THIS TRACK ALONE',
-    FLANGER: 'THE FLANGER ON THIS TRACK ALONE', PHASER: 'THE PHASER ON THIS TRACK ALONE' };
+  const SEND_HELP = { HALL: 'A LARGE HALL: LONG AND SMOOTH', PLATE: 'A STEEL PLATE: DENSE AND BRIGHT FROM THE START',
+    ROOM: 'A ROOM: SHORT, WITH WALLS NEAR ENOUGH TO HEAR', GATED: 'A BIG ROOM CUT OFF SHORT, AS ON A LOUD SNARE',
+    SHIMMER: 'A REVERB WHOSE TAIL CLIMBS BY OCTAVES', REVERSE: 'A REVERB THAT SWELLS UP INSTEAD OF DYING AWAY',
+    ECHO: 'AN ECHO IN TIME WITH THE SONG', 'PING-PONG': 'AN ECHO IN TIME THAT GOES FROM SIDE TO SIDE',
+    'TAPE ECHO': 'AN ECHO IN TIME, DULLER EACH TIME ROUND', ENSEMBLE: 'DETUNED COPIES: ONE LINE BECOMES A SECTION',
+    FLANGER: 'A COPY SLID AGAINST THE SOUND: A SWEEPING COMB', PHASER: 'NOTCHES THAT MOVE UP AND DOWN THROUGH THE SOUND' };
   const ECHOES = ['ECHO', 'PING-PONG', 'TAPE ECHO'], REVERBS = ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE'];
-  for (const name of M.SEND_INSERTS) M.INSERT_TYPES.push({ name, send: true, mix: REVERBS.includes(name) || ECHOES.includes(name) ? 30 : 50, help: SEND_HELP[name],
+  for (const name of M.SEND_INSERTS) M.INSERT_TYPES.push({ name, kind: REVERBS.includes(name) ? 'space' : ECHOES.includes(name) ? 'echo' : 'modulation', send: true, mix: REVERBS.includes(name) || ECHOES.includes(name) ? 30 : 50, help: SEND_HELP[name],
     params: M.FX_PARAMS[name].map((label, k) => k === 0 && ECHOES.includes(name) ? q_('time', 'TIME', SEND_DEF[name][0], { list: ['1/16', '1/8 T', '1/8', '1/8 DOT', '1/4 T', '1/4', '1/4 DOT', '1/2', '1 BAR'] })
       : q_(label.toLowerCase().replace(/[^a-z]/g, ''), label, SEND_DEF[name][k])) });
 }
@@ -658,21 +661,21 @@ for (const [name, d] of Object.entries(M.PACK)) M.INSERT_TYPES.push(Object.assig
 {
   const DIVS = ['1/16', '1/8 T', '1/8', '1/8 DOT', '1/4 T', '1/4', '1/4 DOT', '1/2', '1 BAR'];
   M.DOOMED = {
-    'PING-PONG II': { mix: 50, help: 'THE PING-PONG, IMPROVED: THE BALL BOUNCES TO A STOP, CLICKS, OR MISSES THE TABLE', params: [
+    'PING-PONG II': { kind: 'echo', mix: 50, help: 'THE PING-PONG, IMPROVED: THE BALL BOUNCES TO A STOP, CLICKS, OR MISSES THE TABLE', params: [
       q_('ball', 'BALL', 0, { list: ['BOUNCE', 'CLICK', 'TABLE TENNIS'] }), q_('time', 'TIME', 3, { list: DIVS }), q_('decay', 'DECAY', 60), q_('spread', 'SPREAD', 80)] },
-    'MAIL ECHO': { mix: 50, help: 'AN ECHO LOST IN THE MAIL: THE REPEATS COME BACK IN THE WRONG ORDER', params: [
+    'MAIL ECHO': { kind: 'echo', mix: 50, help: 'AN ECHO LOST IN THE MAIL: THE REPEATS COME BACK IN THE WRONG ORDER', params: [
       q_('time', 'TIME', 2, { list: DIVS }), q_('feedback', 'FEEDBACK', 60), q_('lost', 'LOST', 80), q_('tone', 'TONE', 60)] },
-    WIDER: { help: 'WIDER THAN THE ROOM. ON A MONO CABLE FEED IT VANISHES: PRESS MONO TO HEAR', params: [
+    WIDER: { kind: 'modulation', help: 'WIDER THAN THE ROOM. ON A MONO CABLE FEED IT VANISHES: PRESS MONO TO HEAR', params: [
       q_('width', 'WIDTH', 70), q_('time', 'TIME', 40), q_('mono', 'MONO', 0, { list: ['OFF', 'ON'] }), q_('tone', 'TONE', 30)] },
-    'SPONSOR DUCK': { help: 'THE MUSIC DUCKS EVERY FEW BARS FOR AN ANNOUNCEMENT THAT NEVER COMES', params: [
+    'SPONSOR DUCK': { kind: 'dynamics', help: 'THE MUSIC DUCKS EVERY FEW BARS FOR AN ANNOUNCEMENT THAT NEVER COMES', params: [
       q_('every', 'EVERY', 2, { list: ['1 BAR', '2 BARS', '4 BARS', '8 BARS'] }), q_('depth', 'DEPTH', 60), q_('length', 'LENGTH', 1, { list: ['1/4', '1/2', '1 BAR'] }), q_('fade', 'FADE', 30)] },
-    'LAUGH TRACK': { help: 'A STUDIO AUDIENCE: ON THE DOWNBEATS, OR ON THE DROPS', params: [
+    'LAUGH TRACK': { kind: 'rhythm', help: 'A STUDIO AUDIENCE: ON THE DOWNBEATS, OR ON THE DROPS', params: [
       q_('on', 'ON', 1, { list: ['EVERY BAR', '4 BARS', 'DROPS'] }), q_('crowd', 'CROWD', 50), q_('chance', 'CHANCE', 60), q_('level', 'LEVEL', 50)] },
-    VHS: { help: 'A VIDEO CASSETTE\'S SOUND: TRACKING WOBBLE, HEAD-SWITCH TICKS AND DROPOUTS', params: [
+    VHS: { kind: 'wear', help: 'A VIDEO CASSETTE\'S SOUND: TRACKING WOBBLE, HEAD-SWITCH TICKS AND DROPOUTS', params: [
       q_('tracking', 'TRACKING', 40), q_('ticks', 'TICKS', 30), q_('dropouts', 'DROPOUTS', 20), q_('tone', 'TONE', 40)] },
-    'AUTO-TALENT': { help: 'PITCH CORRECTION TO THE STATION\'S KEY, NOT THE SONG\'S', params: [
+    'AUTO-TALENT': { kind: 'pitch', help: 'PITCH CORRECTION TO THE STATION\'S KEY, NOT THE SONG\'S', params: [
       q_('key', 'KEY', 0, { list: NOTE_NAMES }), q_('scale', 'SCALE', 0, { list: ['MAJOR', 'MINOR', 'PENTATONIC'] }), q_('retune', 'RETUNE', 5), q_('amount', 'AMOUNT', 100)] },
-    SHOEBOX: { mix: 60, help: 'A CATHEDRAL IN A SHOEBOX: A HALL WHOSE TAIL SWELLS LOUDER THAN THE NOTE', params: [
+    SHOEBOX: { kind: 'space', mix: 60, help: 'A CATHEDRAL IN A SHOEBOX: A HALL WHOSE TAIL SWELLS LOUDER THAN THE NOTE', params: [
       q_('size', 'SIZE', 60), q_('swell', 'SWELL', 30), q_('rise', 'RISE', 60), q_('damping', 'DAMPING', 40)] },
   };
   for (const [name, d] of Object.entries(M.DOOMED)) M.INSERT_TYPES.push(Object.assign({ name }, d));
@@ -688,11 +691,11 @@ M.shapeStart = (/** @type {number} */ mode) => (/** @type {Record<string, number
 /** whether an insert's setting does something in the mode it is in */
 M.insertUses = (/** @type {any} */ x, /** @type {string} */ id) => x.type !== 'MULTIMODE' || M.filterUses((x.mode || 0) + 1, id);
 // MULTIMODE (section 50): any type of the filter library on a track; its mode the type (LOW 12 first), its price the type's
-M.INSERT_TYPES.push({ name: 'MULTIMODE', modes: M.FILTERS.slice(1), help: 'ANY FILTER OF THE LIBRARY, ON THE WHOLE TRACK', params: [
+M.INSERT_TYPES.push({ name: 'MULTIMODE', kind: 'filter', modes: M.FILTERS.slice(1), help: 'ANY FILTER OF THE LIBRARY, ON THE WHOLE TRACK', params: [
   { id: 'cutoff', label: 'CUTOFF', min: 0, max: 100, def: 60 }, { id: 'res', label: 'RESONANCE', min: 0, max: 100, def: 30 },
   { id: 'shape', label: 'SHAPE', min: 0, max: 100, def: 50 }, { id: 'drive', label: 'DRIVE', min: 0, max: 100, def: 0 }] });
 // CONVOLVER (49.6): the track through an impulse (MODE: the factory's, or a sample's: x.ir), none of it late
-M.INSERT_TYPES.push({ name: 'CONVOLVER', modes: M.CONV_IMPULSES.slice(), mix: 30, help: 'THE TRACK THROUGH AN IMPULSE: A ROOM, A PLATE, A SPRING, A SPEAKER, OR A SAMPLE', params: [
+M.INSERT_TYPES.push({ name: 'CONVOLVER', kind: 'space', modes: M.CONV_IMPULSES.slice(), mix: 30, help: 'THE TRACK THROUGH AN IMPULSE: A ROOM, A PLATE, A SPRING, A SPEAKER, OR A SAMPLE', params: [
   { id: 'pre', label: 'PRE-DELAY', min: 0, max: 100, def: 0 }, { id: 'decay', label: 'DECAY', min: 0, max: 100, def: 100 },
   { id: 'low', label: 'LOW CUT', min: 0, max: 100, def: 0 }, { id: 'high', label: 'HIGH CUT', min: 0, max: 100, def: 100 }] });
 // FIR ECHO (section 62, src/stellate88/FirEcho.h): the early-90s console chip's echo, an 8-tap FIR in its feedback. DELAY
@@ -701,11 +704,11 @@ M.INSERT_TYPES.push({ name: 'CONVOLVER', modes: M.CONV_IMPULSES.slice(), mix: 30
 M.FIR_PRESETS = [[127, 0, 0, 0, 0, 0, 0, 0], [12, 33, 43, 43, 19, -2, -13, -7], [64, 32, 16, 8, 4, 2, 1, 1], [88, -65, -37, -16, -2, 7, 12, 12], [52, 51, 0, -39, -27, 1, -4, -21]];
 M.FIR_MODES = ['CLEAR', 'DARK', 'WARM', 'THIN', 'HOLLOW', 'OWN'];
 M.firTaps = x => { const m = Math.max(0, Math.min(5, ((x && x.mode) || 0) | 0)); return m < 5 ? M.FIR_PRESETS[m].slice() : Array.from({ length: 8 }, (_, k) => { const f = (x && x.fir) || []; return f[k] != null ? f[k] : k ? 0 : 127; }); };
-M.INSERT_TYPES.push({ name: 'FIR ECHO', modes: M.FIR_MODES, mix: 100, help: 'A CONSOLE CHIP\'S ECHO: EIGHT TAPS OF FILTER IN ITS FEEDBACK', params: [
+M.INSERT_TYPES.push({ name: 'FIR ECHO', kind: 'echo', modes: M.FIR_MODES, mix: 100, help: 'A CONSOLE CHIP\'S ECHO: EIGHT TAPS OF FILTER IN ITS FEEDBACK', params: [
   q_('delay', 'DELAY', 5, { list: Array.from({ length: 15 }, (_, k) => (k + 1) * 16 + ' MS') }), q_('feedback', 'FEEDBACK', 50), q_('level', 'LEVEL', 60), q_('invert', 'INVERT', 0, { list: ['OFF', 'RIGHT'] })] });
 M.INS_COST['FIR ECHO'] = 76;
 // BBD (section 66): a bucket-brigade line: its stages and clock set the delay and the band, its compander breathes
-M.INSERT_TYPES.push({ name: 'BBD', modes: ['CHORUS I', 'CHORUS II', 'I+II', 'ECHO', 'FLANGE'], mix: 50, help: 'A BUCKET-BRIGADE CHIP: DARK, NOISY, ALIVE', params: [
+M.INSERT_TYPES.push({ name: 'BBD', kind: 'echo', modes: ['CHORUS I', 'CHORUS II', 'I+II', 'ECHO', 'FLANGE'], mix: 50, help: 'A BUCKET-BRIGADE CHIP: DARK, NOISY, ALIVE', params: [
   { id: 'time', label: 'TIME', min: 0, max: 100, def: 50 }, { id: 'depth', label: 'DEPTH', min: 0, max: 100, def: 50 },
   { id: 'rate', label: 'RATE', min: 0, max: 100, def: 50 }, { id: 'regen', label: 'REGEN', min: 0, max: 100, def: 30 }] });
 M.INS_COST.BBD = 88;
@@ -713,23 +716,23 @@ M.INS_COST.BBD = 88;
 {
   const DIVS = ['1/16', '1/8 T', '1/8', '1/8 DOT', '1/4 T', '1/4', '1/4 DOT', '1/2', '1 BAR'];
   M.LIB_INSERTS = {
-    'HALL 16': { mix: 30, help: 'A BIG, SMOOTH HALL: SIXTEEN LINES, THE LOWS AND HIGHS DYING AT THEIR OWN RATE', params: [
+    'HALL 16': { kind: 'space', mix: 30, help: 'A BIG, SMOOTH HALL: SIXTEEN LINES, THE LOWS AND HIGHS DYING AT THEIR OWN RATE', params: [
       q_('size', 'SIZE', 70), q_('time', 'TIME', 50), q_('low', 'LOW', 45), q_('high', 'HIGH', 55)] },
-    TANK: { mix: 30, help: 'A PLATE: TWO HALVES OF A TANK FEEDING EACH OTHER IN A FIGURE EIGHT', params: [
+    TANK: { kind: 'space', mix: 30, help: 'A PLATE: TWO HALVES OF A TANK FEEDING EACH OTHER IN A FIGURE EIGHT', params: [
       q_('decay', 'DECAY', 55), q_('damping', 'DAMPING', 40), q_('size', 'SIZE', 50), q_('pre', 'PRE-DELAY', 10)] },
-    CLOUD: { mix: 35, help: 'AN ECHO IN TIME THAT BLURS EACH REPEAT INTO A CLOUD', params: [
+    CLOUD: { kind: 'space', mix: 35, help: 'AN ECHO IN TIME THAT BLURS EACH REPEAT INTO A CLOUD', params: [
       q_('time', 'TIME', 5, { list: DIVS }), q_('feedback', 'FEEDBACK', 50), q_('diffuse', 'DIFFUSE', 60), q_('mod', 'MOD', 30)] },
-    MULTIBAND: { help: 'THREE COMPRESSORS, ONE A BAND: LOWS, MIDS AND HIGHS SQUEEZED APART', params: [
+    MULTIBAND: { kind: 'dynamics', help: 'THREE COMPRESSORS, ONE A BAND: LOWS, MIDS AND HIGHS SQUEEZED APART', params: [
       q_('threshold', 'THRESHOLD', 60), q_('ratio', 'RATIO', 40), q_('speed', 'SPEED', 50), q_('split', 'SPLIT', 50)] },
-    LIMITER: { help: 'A BRICK WALL: LOOKS AHEAD AND NEVER LETS A PEAK PAST THE CEILING', params: [
+    LIMITER: { kind: 'dynamics', help: 'A BRICK WALL: LOOKS AHEAD AND NEVER LETS A PEAK PAST THE CEILING', params: [
       q_('input', 'INPUT', 25), q_('ceiling', 'CEILING', 96), q_('release', 'RELEASE', 40), q_('look', 'LOOK', 50)] },
-    'FREQ SHIFT': { help: 'SHIFTS EVERY PARTIAL BY THE SAME HERTZ: BELLS, DRIFT AND BARBERPOLES', params: [
+    'FREQ SHIFT': { kind: 'pitch', help: 'SHIFTS EVERY PARTIAL BY THE SAME HERTZ: BELLS, DRIFT AND BARBERPOLES', params: [
       q_('shift', 'SHIFT', 60), q_('feedback', 'FEEDBACK', 0), q_('spread', 'SPREAD', 0), q_('carrier', 'CARRIER', 0, { list: ['HZ', 'NOTE'] })] },
-    'DIODE CLIP': { help: 'A PAIR OF DIODES SOLVED AS A CIRCUIT: SOFT, WARM CLIPPING', params: [
+    'DIODE CLIP': { kind: 'drive', help: 'A PAIR OF DIODES SOLVED AS A CIRCUIT: SOFT, WARM CLIPPING', params: [
       q_('drive', 'DRIVE', 50), q_('tone', 'TONE', 60), q_('asym', 'ASYM', 0), q_('level', 'LEVEL', 67)] },
-    GRANULAR: { mix: 50, help: 'THE LAST SECONDS OF THE TRACK SCATTERED AS GRAINS. FREEZE KEEPS THEM', params: [ // (71.1: seven settings)
+    GRANULAR: { kind: 'rhythm', mix: 50, help: 'THE LAST SECONDS OF THE TRACK SCATTERED AS GRAINS. FREEZE KEEPS THEM', params: [ // (71.1: seven settings)
       q_('position', 'POSITION', 30), q_('size', 'SIZE', 55), q_('density', 'DENSITY', 65), q_('pitch', 'PITCH', 50), q_('spread', 'SPREAD', 30), q_('feedback', 'FEEDBACK', 0), q_('freeze', 'FREEZE', 0, { list: ['OFF', 'ON'] })] },
-    AMP: { help: 'A GUITAR AMPLIFIER AND ITS SPEAKER: VALVES, A TONE STACK AND A SAGGING SUPPLY', params: [ // (71.2: six settings)
+    AMP: { kind: 'drive', help: 'A GUITAR AMPLIFIER AND ITS SPEAKER: VALVES, A TONE STACK AND A SAGGING SUPPLY', params: [ // (71.2: six settings)
       q_('gain', 'GAIN', 40), q_('bass', 'BASS', 50), q_('middle', 'MIDDLE', 50), q_('treble', 'TREBLE', 50), q_('master', 'MASTER', 50), q_('cabinet', 'CABINET', 1, { list: ['OFF', '1X12', '4X12', '1X15'] })] },
     'EXT HW': { idle: true, help: 'AN EFFECT OUTSIDE THE COMPUTER. NOTHING IS SENT OUT YET: THE SOUND PASSES AS IT IS', params: [
       q_('send', 'SEND', 50), q_('return', 'RETURN', 50), q_('phase', 'PHASE', 0, { list: ['NORM', 'INV'] }), q_('trim', 'TRIM', 50)] },

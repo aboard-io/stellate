@@ -651,10 +651,10 @@ Table: Arguments of design.model
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `unit` | string | Yes |  |  | The model, by its name, such as "bow", "string" or "body". |
+| `unit` | string | Yes |  |  | The model, by its name, such as "bow", "string" or "body". An effect is `fx:` and its name, as in "fx:HALL". |
 | `mod` | string | Yes |  |  | The name on the faceplate. |
 | `id` | string | Yes |  |  | What the names of its nodes start with. Up to 16 letters, digits and underscores. |
-| `patch` | whole number | No |  |  | For the unit "nest": which NEURON sound of the library it is, counted from 0. |
+| `patch` | whole number | No |  |  | For the unit "nest": which NEURON sound of the library it is, counted from 0. For an effect with modes: which mode. |
 | `config` | map | No |  |  | The settings of the model that no knob holds, as a map. |
 | `x` | whole number | No |  |  | The place from the left edge of the board, from 0 to 2000. |
 | `y` | whole number | No |  |  | The place from the top edge of the board, from 0 to 2000. |

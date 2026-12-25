@@ -711,10 +711,10 @@
   "design.model": {
    "about": "Adds a module that is one of the models of the engine, such as a bow, a string or a whole NEURON sound. It gets a knob and a jack for each input of the model.",
    "args": {
-    "unit": "The model, by its name, such as \"bow\", \"string\" or \"body\".",
+    "unit": "The model, by its name, such as \"bow\", \"string\" or \"body\". An effect is `fx:` and its name, as in \"fx:HALL\".",
     "mod": "The name on the faceplate.",
     "id": "What the names of its nodes start with. Up to 16 letters, digits and underscores.",
-    "patch": "For the unit \"nest\": which NEURON sound of the library it is, counted from 0.",
+    "patch": "For the unit \"nest\": which NEURON sound of the library it is, counted from 0. For an effect with modes: which mode.",
     "config": "The settings of the model that no knob holds, as a map.",
     "face": "The style in which the rack draws the module.",
     "row": "The row of the rack that the module stands in, counted from 0."

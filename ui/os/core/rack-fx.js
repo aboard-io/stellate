@@ -1,0 +1,241 @@
+// STELLATE 88 core: AN EFFECT AS A MODULE OF A RACK (docs/RACKS.md, "Effects as modules"). Every effect there
+// is, by one adapter. What an effect is called, its settings, their ends, their words and where they start are
+// read from the effect's own description, and nothing of it is written again here:
+//   the machine's inserts     S88.INSERT_TYPES (ui/model.js); in the engine "fx:HALL" (src/stellate88/UnitFx.cpp)
+//   the factory's microcode   S88Micro.OWN, from ui/spl/effects; in the engine "fx:program" with its program
+//   one of the song's own     a design made with MUSIC EFFECT; its program is copied into the module
+// The module is a MODEL of the rack's (os/core/rack-net.js), so it is patched, turned and undone as they are:
+//   MODEL         unit "fx:HALL"; PATCH: which of its modes. An own effect keeps { program } in its config
+//   in_l, in_r    the sound in (the left alone is both); in_key: what a COMPRESSOR or a VOCODER listens to
+//   i_NAME        a setting: its knob, and a jack where a voltage makes sense. i_mix: from dry to the effect
+//   out_l, out_r  the sound out
+// This file draws nothing: it says how the panel is divided, and ui/kit/rack-*.js draws it as any other.
+(function () {
+'use strict';
+/** @typedef {any} Any */
+const root = /** @type {Any} */ (typeof window !== 'undefined' ? window : globalThis);
+const M = () => root.S88, MC = () => root.S88Micro, S = () => root.S88Racks, U = () => root.S88NetUnits;
+/** a slot is ten nanoseconds a sample: an effect of eight is heavy, and a rack runs four (as in UnitFx.h) */
+const HEAVY = 8, MOST = 4, JACKS = 8;
+const FULL = 'This rack has four heavy effects, the most it can run. Take one out, or choose a lighter one';
+/** the shelves of the drawer, in their order, and the colour of the plates on each */
+const KINDS = /** @type {[string, string][]} */ ([
+  ['space', '#27406b'], ['echo', '#3a5f73'], ['modulation', '#4d3f7a'], ['drive', '#a8472c'],
+  ['dynamics', '#2f5a45'], ['filter', '#1f5f78'], ['pitch', '#7a3f63'], ['rhythm', '#7a5a1e'],
+  ['wear', '#5c4a3a'], ['spectral', '#3b3f8a'], ['string', '#6a5a2c'],
+]);
+const plateOf = (/** @type {string} */ kind) => (KINDS.find(k => k[0] === kind) || ['', '#1f5c4a'])[1];
+const slug = (/** @type {string} */ s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+const isFx = (/** @type {Any} */ unit) => /^fx:/.test(String(unit || ''));
+const slotsOf = (/** @type {number} */ cycles) => Math.ceil(cycles / 30);
+const copy = (/** @type {Any} */ x) => JSON.parse(JSON.stringify(x));
+
+// ================================================================ an effect's own words, as a module needs them
+/** a number and its unit, as a person reads them @param {number} x @param {string} unit */
+const tell = (x, unit) => {
+  const big = unit === 'Hz' && Math.abs(x) >= 1000, y = big ? x / 1000 : x, a = Math.abs(y);
+  const digits = a >= 100 ? 0 : a >= 10 ? 1 : 2, name = big ? 'kHz' : unit;
+  return +y.toFixed(digits) + (/^(%|x|:1|)$/.test(name) ? name : ' ' + name);
+};
+/** what 0 to 100 stands for, along a line or by equal ratios @param {number} lo @param {number} hi @param {boolean} exp */
+const along = (lo, hi, exp) => (/** @type {number} */ v) => (exp ? lo * Math.pow(hi / lo, v / 100) : lo + (hi - lo) * v / 100);
+/** a setting's real number, where S88.FX_CUBE says one: "cutoff cut exp 20 18000 Hz" @param {string} rule */
+const scaleOf = rule => {
+  const w = rule.split(' '); if (w.length < 6) return null;
+  const at = along(+w[3], +w[4], w[2] === 'exp');
+  return (/** @type {number} */ v) => tell(at(v), w[5]);
+};
+/** the settings of an insert: { port, name, def, max, list, first (its main one), tell } @param {Any} t */
+const ofInsert = t => {
+  const rules = /** @type {string[]} */ (M().FX_CUBE[t.name] || []), id = (/** @type {string} */ r) => r.split(' ')[0];
+  return t.params.map((/** @type {Any} */ q, /** @type {number} */ k) => ({
+    port: 'p' + (k + 1), name: q.label, def: q.def, max: q.max, list: q.list || null,
+    first: !!rules[0] && id(rules[0]) === q.id, tell: scaleOf(rules.find(r => id(r) === q.id) || ''),
+  }));
+};
+/** what a program's script says of its knobs: control TIME "Time" exp 20 2000 "ms", and the marks of a choice
+ * @param {string} text */
+const said = text => {
+  const out = /** @type {Record<string, Any>} */ ({});
+  for (const m of text.matchAll(/^\s*control (\w+) "[^"]*" (\w+) (-?[\d.]+) (-?[\d.]+) "([^"]*)"/gm))
+    out[m[1]] = { scale: m[2], lo: +m[3], hi: +m[4], unit: m[5], marks: [] };
+  for (const m of text.matchAll(/^\s*control (\w+) "[^"]*" switch\b/gm))
+    out[m[1]] = { scale: 'switch', lo: 0, hi: 1, unit: '', marks: [] };
+  for (const m of text.matchAll(/^\s*mark (\w+) (-?[\d.]+) "([^"]*)"/gm)) if (out[m[1]]) out[m[1]].marks.push([+m[2], m[3]]);
+  return out;
+};
+/** how a program's knob reads, from what its script says of it @param {Any} c */
+const reads = c => {
+  const steps = /^(choice|steps|switch)$/.test(c.scale) ? c.hi - c.lo : 0, at = along(c.lo, c.hi, /^(exp|powers)$/.test(c.scale));
+  return (/** @type {number} */ v) => {
+    if (c.scale === 'switch') return v >= 50 ? 'ON' : 'OFF';
+    const u = steps ? Math.round(v / 100 * steps) * 100 / steps : v;
+    const mark = steps && c.marks.find((/** @type {Any} */ q) => Math.abs(q[0] - u) < 0.5);
+    return mark ? mark[1] : tell(at(u), c.unit);
+  };
+};
+/** the settings of a program @param {Any} p */
+const ofProgram = p => {
+  const says = said(String(p.spl || ''));
+  return (p.knobs || []).slice(0, 16).map((/** @type {string} */ name, /** @type {number} */ k) => ({
+    port: 'p' + (k + 1), name, def: (p.defaults || [])[k] ?? 50, max: 100, list: null,
+    first: k === 0, tell: says[name] ? reads(says[name]) : null,
+  }));
+};
+/** a program as the engine reads it: without its drawing, its script and its words @param {Any} p */
+const bare = p => {
+  const { graph: _g, spl: _s, about: _a, tool: _t, face: _f, ...rest } = p; return copy(rest);
+};
+
+// ================================================================ the effects
+const ofType = (/** @type {Any} */ t) => ({
+  name: t.name, unit: 'fx:' + t.name, kind: t.kind || 'space', about: t.help || '', settings: ofInsert(t),
+  modes: t.modes ? t.modes.filter((/** @type {string} */ m) => m !== 'OWN') : null, // (a recording: an insert's only)
+  mix: t.mix != null ? t.mix : 100, key: !!t.keyed || !!t.key,
+  cost: (/** @type {number} */ mode) => M().insertCost({ micro: [] }, { type: t.name, mode, p: [] }),
+});
+const ofProg = (/** @type {Any} */ p, /** @type {string} */ kind) => ({
+  name: p.name, unit: 'fx:program', kind, about: p.about || '', settings: ofProgram(p),
+  modes: null, mix: null, program: bare(p),
+  key: (p.code || []).some((/** @type {Any[]} */ c) => c[0] === 'BSIDE'), cost: () => MC().verify(p).cost,
+});
+const kept = new Map(), read = new WeakMap(); // (by name, and by program)
+/** the machine's effect called NAME, or null: { name, unit, kind, about, settings, modes, mix (null: it has its
+ * own), key, cost(mode) } @param {string} name */
+const of = name => {
+  const n = String(name).toUpperCase(); if (kept.has(n)) return kept.get(n);
+  const t = M().INSERT_TYPES.find((/** @type {Any} */ q) => q.name === n), own = (MC().OWN || {})[n];
+  const d = t ? (t.idle || n === 'OFF' || n === 'USER' ? null : ofType(t))
+    : own ? ofProg(own, (MC().OWN_KINDS || {})[n] || 'filter') : null;
+  if (d) kept.set(n, d); return d;
+};
+/** why one of the song's own cannot be a module, or '' @param {Any} p */
+const bad = p => {
+  if (!p || p.error || !(p.code || []).length) return 'It does not run yet';
+  if ((p.irs || []).some((/** @type {Any[]} */ q) => !String(q[0]).startsWith('@'))) return 'It uses a recording, which a rack cannot reach';
+  const v = MC().verify(p); return v.ok ? '' : v.error;
+};
+/** the song's own effects @param {Any} song */
+const mine = song => ((song || {}).micro || []).filter((/** @type {Any} */ p) => p && p.tool === 'MUSIC EFFECT' && !of(p.name));
+/** every effect a rack may have; SONG's own after the machine's @param {Any} [song] */
+const all = song => [
+  ...M().INSERT_TYPES.map((/** @type {Any} */ t) => of(t.name)), ...Object.keys(MC().OWN || {}).map(of),
+  ...mine(song).filter((/** @type {Any} */ p) => !bad(p)).map((/** @type {Any} */ p) => ofProg(p, 'yours')),
+].filter(Boolean);
+/** the effect a MODEL node is, from its unit's name or the program in it @param {Any} n */
+const ofNode = n => {
+  if (!n || !isFx(n.unit)) return null; if (n.unit !== 'fx:program') return of(n.unit.slice(3));
+  const p = n.config && n.config.program; if (!p) return null;
+  if (!read.has(p)) read.set(p, ofProg(p, 'yours')); return read.get(p);
+};
+
+// ================================================================ the module
+/** whether a voltage can turn a setting: anything along a line, and a switch of two; not a list of lengths */
+const turns = (/** @type {Any} */ q) => !q.list || q.list.length === 2;
+/** its settings with their nodes' names; MIX the last, where the effect has none itself @param {Any} d */
+const settings = d => {
+  let left = JACKS;
+  const list = d.settings.map((/** @type {Any} */ q) => ({ ...q, id: 'i_' + slug(q.name), jack: turns(q) && left-- > 0 }));
+  if (d.mix != null) list.push({ port: 'mix', name: 'MIX', def: d.mix, max: 100, list: null, id: 'i_mix', jack: true, tell: null });
+  return list;
+};
+const INS = [['in_l', 'left', 'IN L'], ['in_r', 'right', 'IN R'], ['in_key', 'key', 'KEY']];
+const OUTS = [['out_l', 'sound', 'OUT L'], ['out_r', 'other', 'OUT R']];
+const modeOf = (/** @type {Any} */ n) => Math.max(0, Math.round((n.p && +n.p.patch) || 0));
+const isHeavy = (/** @type {Any} */ n) => { const d = ofNode(n); return !!d && slotsOf(d.cost(modeOf(n))) >= HEAVY; };
+/** how many heavy effects graph G has @param {Any} g */
+const heavy = g => g.nodes.filter((/** @type {Any} */ n) => n.type === 'MODEL' && isHeavy(n)).length;
+/** the module put on graph G: { unit: "fx:HALL", mod, id, x, y, face, row, patch (its mode), config }. '' or why not
+ * @param {Any} g @param {Any} a */
+const add = (g, a) => {
+  const name = String(a.unit).slice(3).toUpperCase(), given = a.config && a.config.program;
+  const own = given || !of(name) && mine((M() || {}).song).find((/** @type {Any} */ q) => String(q.name).toUpperCase() === name);
+  if (!own && !of(name)) return 'There is no effect called ' + name;
+  if (own && bad(own)) return bad(own);
+  const d = own ? ofProg(own, 'yours') : of(name), mode = d.modes ? Math.max(0, Math.min(d.modes.length - 1, a.patch | 0)) : 0;
+  const mod = String(a.mod).toUpperCase().slice(0, 16), p = String(a.id); let y = a.y | 0;
+  if (!/^[A-Za-z0-9_-]{1,16}$/.test(p) || g.nodes.some((/** @type {Any} */ n) => n.id.startsWith(p + '.')))
+    return p + ' is no name for a module, or is one already';
+  if (slotsOf(d.cost(mode)) >= HEAVY && heavy(g) >= MOST) return FULL;
+  const node = (/** @type {string} */ part, /** @type {string} */ type, /** @type {Any} */ o) => {
+    const n = S().add(g, MC().NODES, { type, id: p + '.' + part, mod, x: a.x, y, face: a.face, row: a.row, ...o });
+    y += 30; return n;
+  };
+  const m = node('model', 'MODEL', d.modes ? { knobs: { patch: 'MODE' } } : {});
+  m.unit = own ? 'fx:program' : 'fx:' + d.name;
+  if (own) m.config = { program: bare(own) };
+  if (d.modes) m.p = { patch: mode };
+  for (const [id, port, label] of INS) if (port !== 'key' || d.key) node(id, 'MODEL IN', { ins: { in: label } }).port = port;
+  for (const q of settings(d)) {
+    const n = node(q.id, 'MODEL IN', { knobs: { v: q.name }, ...(q.jack ? { ins: { in: q.name } } : {}) });
+    n.port = q.port; n.p = { v: q.def };
+  }
+  for (const [id, port, label] of OUTS) node(id, 'MODEL OUT', { outs: { out: label } }).port = port;
+  if (g.case) root.S88RackCase.place(g, { mod, group: 'EFFECT', plate: plateOf(d.kind), plus: 40 + 5 * slotsOf(d.cost(mode)) });
+  return '';
+};
+/** the unit a MODEL node is, as os/core/rack-net.js asks: the engine's inputs, and of a list how far a volt moves
+ * it and how far its knob goes @param {Any} n */
+const unit = n => {
+  const d = ofNode(n), u = d && U().get(d.unit); if (!u) return null;
+  const by = new Map(settings(d).map((/** @type {Any} */ q) => [q.port, q]));
+  return { ...u, in: u.in.map((/** @type {Any} */ i) => {
+    const q = /** @type {Any} */ (by.get(i.name)); if (!q || !q.list) return i;
+    const last = q.list.length - 1; return { ...i, volt: last / 100, reach: [0, last] };
+  }) };
+};
+/** the slot of the patch it is: { unit, config } @param {Any} n @param {Any} [o] { scale, key } */
+const slot = (n, o = {}) => {
+  const d = ofNode(n); if (!d) return { unit: n.unit }; const c = /** @type {Any} */ ({});
+  if (d.modes) c.mode = modeOf(n); if (d.program) c.program = d.program;
+  if (o.scale) { c.scale = o.scale; c.key = o.key || 0; }
+  return { unit: d.unit, ...(Object.keys(c).length ? { config: c } : {}) };
+};
+
+// ================================================================ its panel
+/** the colour of a knob's cap, by what it turns, as the other modules have it */
+const CAPS = /** @type {[RegExp, string][]} */ ([
+  [/^RES|FEEDBACK|^REGEN|^RING$|^Q$/, 'red'], [/DRIVE|FUZZ|^GAIN|SUSTAIN|SATUR|FOLD$|^BOOST/, 'orange'],
+  [/DECAY|TIME|SIZE|LENGTH|RELEASE|^SWELL/, 'green'], [/RATE|DEPTH|SPEED|WOW|SWAY|SWEEP|MOVE|DRIFT|^MOD$/, 'violet'],
+  [/CUTOFF|FREQ|TONE|DAMP|^LOW|^HIGH|COLOU?R|DULL|CORNER/, 'navy'], [/^MIX|LEVEL|OUTPUT|MASTER/, 'black'],
+]);
+/** what the knobs of node N show, by their params; null for a node of no effect @param {Any} g @param {Any} n */
+const dials = (g, n) => {
+  if (n.type !== 'MODEL' && n.type !== 'MODEL IN') return null;
+  const m = n.type === 'MODEL' ? n : g.nodes.find((/** @type {Any} */ x) => x.type === 'MODEL' && x.mod === n.mod);
+  const d = ofNode(m); if (!d) return null;
+  const choice = (/** @type {string[]} */ names, /** @type {number} */ def) => ({ def, unit: '', low: 0, high: names.length - 1, names });
+  if (n.type === 'MODEL') return d.modes ? { patch: choice(d.modes, 0) } : null;
+  const list = settings(d), q = list.find((/** @type {Any} */ x) => x.port === n.port); if (!q) return null;
+  if (q.list) return { v: choice(q.list, q.def) };
+  const main = list.find((/** @type {Any} */ x) => x.first && !x.list) || list.find((/** @type {Any} */ x) => !x.list);
+  const cap = CAPS.find(c => c[0].test(q.name));
+  return { v: { def: q.def, unit: '', low: 0, high: 100, curve: 'lin', size: q === main ? 'md' : 'sm',
+    cap: cap ? cap[1] : 'pale', ...(q.tell ? { tell: q.tell } : {}) } };
+};
+/** the sections of its panel, as S88RackCase.layout reads a face's: its settings, in two columns when they are
+ * many, then the voltages that turn them, the sound in and the sound out @param {Any} n its MODEL node */
+const face = n => {
+  const d = ofNode(n); if (!d) return null; const list = settings(d);
+  const is = (/** @type {(p: Any) => boolean} */ f) => ({ test: (/** @type {string} */ _, /** @type {Any} */ p) => !!p && f(p) });
+  const jack = (/** @type {RegExp} */ part) => is(p => !!p.jack && part.test(p.jack.node));
+  const late = new Set(list.length > 6 ? list.slice(Math.ceil(list.length / 2)).map((/** @type {Any} */ q) => q.name) : []);
+  const knobs = [[['', is(p => !p.jack && !late.has(p.name))]], ...(late.size ? [[['', is(p => !p.jack)]]] : [])];
+  const cv = ['CV IN', jack(/\.i_/)], sound = [['SOUND IN', jack(/\.in_/)], ['SOUND OUT', jack(/\.out_/)]];
+  const wide = list.filter((/** @type {Any} */ q) => q.jack).length > 4;
+  return { cols: [...knobs, ...(wide ? [[cv], sound] : [[cv, ...sound]])] };
+};
+
+// ================================================================ in the drawer
+/** a line of capitals as a sentence @param {string} s */
+const sentence = s => {
+  const t = s.trim(), u = t === t.toUpperCase() ? t.toLowerCase() : t;
+  return (u.charAt(0).toUpperCase() + u.slice(1)).replace(/([^.!?])$/, '$1.');
+};
+/** every effect as an entry of the drawer: what S88Racks.addModule makes a module of @param {Any} [song] */
+const defs = song => all(song).map((/** @type {Any} */ d) => ({
+  lib: 'euro-effects', fn: 'effect', title: 'EURO ' + d.name, args: [JSON.stringify(d.name)], group: 'EFFECT',
+  kind: d.kind, about: sentence(d.about || d.name), heavy: slotsOf(d.cost(0)) >= HEAVY,
+}));
+root.S88RackFx = { KINDS, HEAVY, MOST, FULL, isFx, of, ofNode, all, add, unit, slot, heavy, isHeavy, modeOf, dials, face, defs, slotsOf };
+})();

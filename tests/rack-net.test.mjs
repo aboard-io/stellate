@@ -19,7 +19,8 @@ test('a rack in a slot sounds as the rack does by itself', async () => {
 });
 test('every model makes a module whose knobs start where the unit does', async () => {
   const x = await make('let o = oscillator(r, "OSCILLATOR", 1)\ncords([[o.saw, v.in1]])');
-  for (const u of Units.all()) { if (u.name === 'rack') continue; const g = clone(x.graph); assert.equal(Net.add(g, { unit: u.name, mod: 'M', id: 'm', x: 0, y: 0 }), '', u.name);
+  for (const u of Units.all()) { if (u.name === 'rack' || u.name.startsWith('fx:')) continue; // (effects: rack-fx.test.mjs)
+    const g = clone(x.graph); assert.equal(Net.add(g, { unit: u.name, mod: 'M', id: 'm', x: 0, y: 0 }), '', u.name);
     const e = R.entry(g, 'T'); assert(!e.error, u.name + ' ' + e.error); const n = Net.netOf(e); assert(n, u.name); assert.equal(n.slots.length, 2);
     for (const i of u.in) assert.equal(n.slots[1].set[i.name], +i.def.toPrecision(7), u.name + ' ' + i.name); }
 });

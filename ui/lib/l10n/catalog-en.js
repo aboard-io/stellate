@@ -1495,6 +1495,21 @@ hundred-printed = Printed one turn, { $count ->
    *[other] { $count } stages
     }
 hundred-scope = Scope
+rack-fx-effects = Effects
+rack-fx-every-kind = Every kind
+rack-fx-heavy = heavy
+rack-fx-kind-space = Space
+rack-fx-kind-echo = Echo
+rack-fx-kind-modulation = Modulation
+rack-fx-kind-drive = Drive
+rack-fx-kind-dynamics = Dynamics
+rack-fx-kind-filter = Filter
+rack-fx-kind-pitch = Pitch
+rack-fx-kind-rhythm = Rhythm
+rack-fx-kind-wear = Wear
+rack-fx-kind-spectral = Spectral
+rack-fx-kind-string = String
+rack-fx-kind-yours = Yours
 `,
 `command-transport-toggle-doc = Play or stop the song.
 command-transport-toggle-label = Play or stop

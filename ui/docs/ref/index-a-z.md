@@ -380,6 +380,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Effects](ref-controls.md#effects), Controls
 - [EFFECTS](ref-destinations.md#effects), Modulation destinations
 - [Effects as functions](../spl-modules.md#effects-as-functions), Modules
+- [Effects in a rack](../racks.md#effects-in-a-rack), Modular racks
 - [ELIF WITHOUT IF](../spl-errors.md#elif-without-if), Error messages
 - [ELSE WITHOUT IF](../spl-errors.md#else-without-if), Error messages
 - [END WITH NOTHING TO END](../spl-errors.md#end-with-nothing-to-end), Error messages
@@ -1191,6 +1192,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The euro library](lib-euro.md)
 - [The euro-control library](lib-euro-control.md)
 - [The euro-cube library](lib-euro-cube.md)
+- [The euro-effects library](lib-euro-effects.md)
 - [The euro-models library](lib-euro-models.md)
 - [The euro-sequence library](lib-euro-sequence.md)
 - [The euro-shapers library](lib-euro-shapers.md)

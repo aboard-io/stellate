@@ -39,6 +39,8 @@ headless (`tests/core.test.mjs`).
 - **`S88DrumMachines`**: the drum machines' voices as kits: which modelled drum each pad plays, and its name.
 - **`S88RackPasses`**: what a rack's knobs, matrix and corners become before it is compiled (`prepare`).
 - **`S88NetUnits`**: the engine's units as the page draws them, made by tools/net_units.mjs: each one's inputs, outputs and joints, and the shipped patches.
+- **`S88RackFx`**: an effect as a module of a rack (docs/RACKS.md, Effects as modules): every insert and microcode effect
+  read from its own description, its knobs, jacks, panel and price, and the limit on heavy ones.
 - **`S88RackNet`**: a rack among the engine's models (docs/RACK-CUBE.md): a model's module, and the rack with its models as one
   NEURON patch (`netOf`). The one place that writes the patch format for a rack.
 - **`S88RackMatrix`**: a rack's matrix switches (docs/MATRIX-CABINET.md): sliders, sides, links, and what each line joins.
