@@ -38,6 +38,20 @@ class S88Processor extends AudioWorkletProcessor {
     this.clockOn = false;
     /** @type {number[][]} */
     this.clockQ = [];
+    // Engine taps (src/stellate88/Taps.h): zero work when tapActive === 0.
+    this.tapActive = 0;
+    this.tapFrames = 0;
+
+    /** @type {Int32Array | null} */
+    this.tapSabHdr = null;
+    /** @type {Uint8Array | null} */
+    this.tapSabData = null;
+    this.tapSabSlotBytes = 0;
+    this.tapSabSeq = 0;
+    /** @type {{type:string, buf:ArrayBuffer, bytes:Uint8Array, len:number}[]} */
+    this.tapPool = [];
+    /** @type {ArrayBuffer[]} */
+    this.tapTransfer = [];
     this.port.onmessage = e => {
       if(e.data.type==='dispose'){this.disposed=true;this.waiting=[];this.m=null;this.port.close();return;}
       if(this.m)this.handle(e.data);
@@ -115,6 +129,40 @@ class S88Processor extends AudioWorkletProcessor {
     } else if (d.type === 'clock') {
       if (d.on !== undefined) { this.clockOn = !!d.on && !!this.clock; if (this.clock) this.clock.reset(); this.clockQ = []; if (!this.clockOn && m._s88_host_clock) m._s88_host_clock(0, 0, 0, 0); }
       if (this.clockOn && Array.isArray(d.msgs)) for (const x of d.msgs) this.clockQ.push(x);
+    } else if (d.type === 'tapSab') {
+      if (d.sab) {
+        this.tapSabHdr = new Int32Array(d.sab, 0, 16);
+        this.tapSabSlotBytes = (d.sab.byteLength - 64) >> 1;
+        this.tapSabData = new Uint8Array(d.sab, 64);
+        this.tapSabSeq = 0;
+      } else { this.tapSabHdr = null; this.tapSabData = null; this.tapSabSlotBytes = 0; }
+    } else if (d.type === 'tapPool') {
+      if (Array.isArray(d.bufs)) for (const b of d.bufs) if (b && b.byteLength) this.tapPool.push({
+        type: 'tap', buf: b, bytes: new Uint8Array(b), len: 0,
+      });
+    } else if (d.type === 'tapReturn') {
+      if (d.buf && d.buf.byteLength) this.tapPool.push(d);
+    } else if (d.type === 'tapWatch') {
+      let ans;
+      if (m._s88_tap_watch) {
+        const id = m._s88_tap_watch(d.placeKind | 0, d.index | 0, d.slot | 0, d.kind | 0);
+        const err = id < 0 && m._s88_tap_error ? m.UTF8ToString(m._s88_tap_error()) : '';
+        this.tapActive = m._s88_tap_active ? m._s88_tap_active() : (id >= 0 ? this.tapActive + 1 : this.tapActive);
+        if (this.tapSabHdr) Atomics.store(this.tapSabHdr, 3, this.tapActive);
+        ans = err ? { id, error: err } : { id };
+      } else {
+        ans = { id: -1, error: 'Engine taps require a rebuilt WebAssembly module.' };
+      }
+      this.port.postMessage({ type: 'result', id: d.id, json: JSON.stringify(ans) });
+    } else if (d.type === 'tapStop') {
+      let ok = false;
+      if (m._s88_tap_stop) {
+        ok = !!m._s88_tap_stop(d.tapId | 0);
+        this.tapActive = m._s88_tap_active ? m._s88_tap_active() : Math.max(0, this.tapActive - (ok ? 1 : 0));
+        if (this.tapActive === 0) { this.tapFrames = 0; }
+        if (this.tapSabHdr) Atomics.store(this.tapSabHdr, 3, this.tapActive);
+      }
+      if (d.id != null) this.port.postMessage({ type: 'result', id: d.id, json: ok ? 'true' : 'false' });
     }
   }
 
@@ -146,8 +194,39 @@ class S88Processor extends AudioWorkletProcessor {
       if (k > 0) { const p = m._s88_midi_out_data() >> 2; this.port.postMessage({ type: 'midiout', frame: currentFrame, ev: m.HEAP32.slice(p, p + 3 * k) }); }
     }
     const l = m._s88_out_left() >> 2, r = m._s88_out_right() >> 2;
-    out[0].set(m.HEAPF32.subarray(l, l + n));
-    if (out[1]) out[1].set(m.HEAPF32.subarray(r, r + n));
+    const samples = m.HEAPF32;
+    for (let i = 0; i < n; ++i) out[0][i] = samples[l + i];
+    if (out[1]) for (let i = 0; i < n; ++i) out[1][i] = samples[r + i];
+    if (this.tapActive > 0 && m._s88_tap_pack && m._s88_tap_data) {
+      this.tapFrames += 30 * n;
+      if (this.tapFrames >= sampleRate) {
+        this.tapFrames %= sampleRate;
+        // Leave unread hits in the engine until the consumer owns a free buffer.
+        const hdr = this.tapSabHdr;
+        const ready = hdr ? Atomics.load(hdr, 4) === this.tapSabSeq : this.tapPool.length > 0;
+        const len = ready ? m._s88_tap_pack(-1) : 0;
+        if (len > 0) {
+          const ptr = m._s88_tap_data(), heap = m.HEAPU8;
+          if (hdr && this.tapSabData && len <= this.tapSabSlotBytes) {
+            const seq = (this.tapSabSeq + 1) | 0;
+            const slot = seq & 1, start = slot * this.tapSabSlotBytes;
+            for (let i = 0; i < len; ++i) this.tapSabData[start + i] = heap[ptr + i];
+            Atomics.store(hdr, 1 + slot, len);
+            Atomics.store(hdr, 0, seq);
+            this.tapSabSeq = seq;
+          } else {
+            const packet = this.tapPool.pop();
+            if (packet) {
+              for (let i = 0; i < len; ++i) packet.bytes[i] = heap[ptr + i];
+              packet.len = len;
+              packet.type = 'tap';
+              this.tapTransfer[0] = packet.buf;
+              this.port.postMessage(packet, this.tapTransfer);
+            }
+          }
+        }
+      }
+    }
     this.frames += n;
     if (this.frames >= sampleRate / 30) { // the status, as the plugin's editor sends it; the tape's picture every so often
       this.frames = 0;

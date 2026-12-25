@@ -24,6 +24,7 @@
 
 namespace s88 {
 class NetInsert;
+struct TapGrSink;
 namespace drone { class Unit; }
 
 // Musical time across a block: pos16 at its first sample, inc16 sixteenths per sample
@@ -102,7 +103,7 @@ public:
     // ctx: the song as it plays, for the effects pack (its key and chord, the track's note, the VOCODER's key), or nullptr.
     // key (section 35): the mono signal a COMPRESSOR or NOISE GATE listens to (another track, a pad, or the track's own
     // when the slot high-passes its key), or nullptr: the track itself as ever. The key's high-pass (s.keyHp) is run here.
-    void process(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed, const FxCtx* ctx = nullptr, const float* key = nullptr);
+    void process(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed, const FxCtx* ctx = nullptr, const float* key = nullptr, TapGrSink* tapSink = nullptr);
     void reset();
     // A send slot's program as an insert (HALL .. PHASER) runs on a FxSlotProc of its own, with the send's delay memory:
     // made when a song first asks for one, off the audio thread (Engine::setSnapshot calls this), and taken up by
@@ -149,7 +150,7 @@ public:
     float reduction() const { return type == INS_COMPRESSOR ? -cGr * wet : type == INS_NGATE ? -20 * s88m::log10(std::max(1e-5f, gGain)) * wet : 0.f; } // dB, >= 0
 
 private:
-    void pack(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk);
+    void pack(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk, TapGrSink* tapSink);
     // the effects pack (section 37), and the doomed (section 37.1): made in prepare(), or, lazily, when first asked for
     struct PackSet {
         PackInsert pk; Harmonizer harm; Vocoder voc; Spring spring; Rotary rot; Space dim; Resonator reso; Doomed doom; Bbd bbd;
@@ -161,8 +162,8 @@ private:
     std::atomic<PackSet*> packStore { nullptr }; // (made off the audio thread, taken up by process())
     bool packLazy = false;
     std::atomic<bool> packAsked { false };
-    void user(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, float target, float wk, const FxCtx& c);
-    void lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx& c, float target, float wk);
+    void user(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, float target, float wk, const FxCtx& c, TapGrSink* tapSink);
+    void lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx& c, float target, float wk, TapGrSink* tapSink);
     std::unique_ptr<fxl::Fx> libs[fxl::COUNT];
     std::atomic<fxl::Fx*> libNew[fxl::COUNT] {};
     std::atomic<bool> libAsked[fxl::COUNT] {};
@@ -220,10 +221,13 @@ private:
     int holdN = 0;
     // COMPRESSOR: the detector (a peak and a mean square, stereo-linked), the gain reduction (dB) and its coefficients
     float cPk = 0, cMs = 0, cGr = 0;
+    bool cHitArmed = true;
     // NOISE GATE: the detector (a peak follower), its gain (0..1), the hold left, open or closed
     float gPk = 0, gGain = 1;
     int gHold = 0;
     bool gOpen = true;
+    bool gHitPrev = true;
+    bool stepGatePrev = false;
     // the key's high-pass (section 35), mono, and the frequency it is set to
     Biquad keyHpf;
     float keyHz = -1;

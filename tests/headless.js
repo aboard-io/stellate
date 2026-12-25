@@ -96,6 +96,7 @@ function boot(opts = {}) {
       }
       case 'scala': return engCall(cmd,args);
       case 'words': case 'lyricSplit': case 'pron': return engWords(cmd, args);
+      case 'tapWatch': case 'tapStop': case 'tapStopAll': case 'tapPack': return eng ? engCall(cmd, args) : (cmd === 'tapWatch' ? { id: -1, error: 'Engine is not ready.' } : '');
       default: if (/^audio|^sungState$|^budget$|^loop|^table/.test(cmd)) return engWords(cmd, args); return true; // (the AUDIO track's takes: the engine's own store, section 44; THE LOOPER's loops, 60)
     }
   };
@@ -140,6 +141,10 @@ function boot(opts = {}) {
       }
     }
     const st = JSON.parse(m.UTF8ToString(m._s88_status(0)));
+    if (m._s88_tap_active && m._s88_tap_active() > 0) {
+      const b64 = engCall('tapPack', []);
+      if (b64) (listeners.s88tap || []).forEach(f => f(b64));
+    }
     H.statusPatch = Object.assign(H.statusPatch || {}, { looper: st.looper, tapeTable: st.tapeTable, audioRec: Object.assign({}, st.audioRec, { media: H.M.audioRec.media }) });
     H.frames(1); // (the screen reads it)
     return st;

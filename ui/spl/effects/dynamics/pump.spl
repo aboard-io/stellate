@@ -59,7 +59,7 @@ effect PUMP
   handle DEPTH up
   handle LENGTH across
   handle BEND shade
-  live gain hits
+  live gain dip hits fire
   listen SOLO
   preset "Four on the floor" { DEPTH: 70, LENGTH: "75%", EVERY: "1/4", ON: "The beat", LOWS: 0, BEND: 50, HOLD: 0, AHEAD: "6ms", PATTERN: "All" }
   preset "Make room for the kick" { DEPTH: 60, LENGTH: "60%", EVERY: "1/8", ON: "Hits", LOWS: 0, BEND: 40, HOLD: 10, AHEAD: "4ms", PATTERN: "All", KEYTOP: 13 }
@@ -131,6 +131,7 @@ effect PUMP
       dips = 0
     end
   end
+  let fire = at < was and dips > 0
   if at < was
     from = cut
   end
@@ -148,6 +149,7 @@ effect PUMP
   cut = cut + clamp(shape * dips - cut, -most, most)
 
   let depth = lag(DEPTH, 0.01)
+  let dip = toDb(max(0.001, 1 - cut * depth))
   let lows = lag(LOWS, 0.005)
   let low = LOWS > 0
   let hz = scaled(BELOW)

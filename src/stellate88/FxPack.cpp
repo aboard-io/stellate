@@ -1,5 +1,6 @@
 // DSP-88: the effects pack (docs/STELLATE88.md section 37). FxPack.h has the list; Insert.cpp and Fx.cpp run them.
 #include "FxPack.h"
+#include "Taps.h"
 #include "Mangles.h"
 #include "Ring.h"
 #include <algorithm>
@@ -533,7 +534,7 @@ void PackInsert::reset() {
     exHp1.reset(); exHp2.reset(); exHz = -1; exBend.reset(); exThru = 0;
     for (auto& b : fmt) b.reset();
     fmtPos = fmtQ = fmtSz = -1;
-    dsHp.reset(); dsDet.reset(); dsHz = -1; dsEnv = 0; dsGr = 0;
+    dsHp.reset(); dsDet.reset(); dsHz = -1; dsEnv = 0; dsGr = 0; dsHitArmed = true;
     rmPh = 0; rmHz = -1; rmLfo = 0;
     tW = 0; tRead = 0; tWow = 0; tFl = 0; tDrift = 0; tDriftT = 0; tSpeed = 1; tLp[0] = tLp[1] = 0; tHiss[0] = tHiss[1] = 0;
     tBump.reset(); tHf.reset(); tRs = 0x9E3779B9u; tStopping = false;
@@ -546,14 +547,14 @@ void PackInsert::reset() {
     vRs = 0x6A09E667u; vStopping = false;
 }
 
-void PackInsert::process(int type, const float* p, float* L, float* R, int n, const FxCtx& c, float wt, float& wet) {
+void PackInsert::process(int type, const float* p, float* L, float* R, int n, const FxCtx& c, float wt, float& wet, TapGrSink* tapSink) {
     gl.begin(p, n);
     switch (type) {
     case INS_WAH: wah(p, L, R, n, wt, wet); break;
     case INS_TREMOLO: tremolo(p, L, R, n, c, wt, wet); break;
     case INS_EXCITER: exciter(p, L, R, n, wt, wet); break;
     case INS_FORMANT: formant(p, L, R, n, c, wt, wet); break;
-    case INS_DEESSER: deesser(p, L, R, n, wt, wet); break;
+    case INS_DEESSER: deesser(p, L, R, n, wt, wet, tapSink); break;
     case INS_RINGMOD: ringmod(p, L, R, n, c, wt, wet); break;
     case INS_TAPE: tape(p, L, R, n, c, wt, wet); break;
     case INS_LOFI: lofi(p, L, R, n, wt, wet); break;
@@ -703,7 +704,7 @@ static void bqHighShelf(Biquad& b, double hz, double db, double sr) {
     b.b0 = A * ((A + 1) + (A - 1) * c + sa) / a0; b.b1 = -2 * A * ((A - 1) + (A + 1) * c) / a0; b.b2 = A * ((A + 1) + (A - 1) * c - sa) / a0;
     b.a1 = 2 * ((A - 1) - (A + 1) * c) / a0; b.a2 = ((A + 1) - (A - 1) * c - sa) / a0;
 }
-void PackInsert::deesser(const float* p, float* L, float* R, int n, float wt, float& wet) {
+void PackInsert::deesser(const float* p, float* L, float* R, int n, float wt, float& wet, TapGrSink* tapSink) {
     const float hz = 4000 * s88m::pow(2.5f, u01(p[0]));
     if (hz != dsHz) { dsHp.highpass(hz, 0.707, sr); dsHz = hz; dsShelfDb = 1; }
     const bool listen = pick(p[3], 2) == 1;
@@ -724,6 +725,19 @@ void PackInsert::deesser(const float* p, float* L, float* R, int n, float wt, fl
         if (dsShelfDb == 0) dsDet.reset();
         L[i] += (yl - L[i]) * wet;
         R[i] += (yr - R[i]) * wet;
+        if (tapSink != nullptr) {
+            const float cut = listen ? 1.f : s88m::pow(10.f, dsShelfDb / 20);
+            const float grDb = TapGrSink::mixedDb(cut, wet);
+            tapSink->pushSample1(grDb);
+            if (tapSink->wantHits) {
+                if (dsHitArmed && grDb <= -0.5f) {
+                    tapSink->pushHit(i, x);
+                    dsHitArmed = false;
+                } else if (grDb > -0.2f) {
+                    dsHitArmed = true;
+                }
+            }
+        }
     }
     if (dsEnv < 1e-20f) dsEnv = 0;
 }

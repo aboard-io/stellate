@@ -216,6 +216,11 @@ struct Prog {
     bool vec = false;           // it uses the vector registers (made when it loads)
     bool region = false;        // (version 4) it has a SAMPLE region
     bool rate = false;          // (version 4, spec 74) a BUP at a rate other than x2 (its filters' memory the machine's)
+    // live tap bindings declared by SPL `live` or `meter` (register/buffer indices, -1 if none)
+    int tapGainK = -1;
+    int tapGainB = -1;
+    int tapHitK = -1;
+    int tapHitB = -1;
     uint64_t hash = 0;
     std::string error;
 };

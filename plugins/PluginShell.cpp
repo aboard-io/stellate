@@ -616,6 +616,9 @@ public:
         setResizeLimits(least, juce::roundToInt(double(least) * h / w), w * 2, h * 2);
         setSize(now, juce::roundToInt(double(now) * h / w));
     }
+    ~ShellEditor() override {
+        if (proc.studio) proc.studio->engine().taps().stopAll();
+    }
     void paint(juce::Graphics& g) override { g.fillAll(juce::Colour(0xfff4f1ea)); }
     void resized() override { web.setBounds(getLocalBounds()); proc.width = getWidth(); }
 
@@ -667,6 +670,30 @@ private:
         if (cmd == "note") { proc.note(int(num(1, 60)), int(num(2, 0))); return true; }
         if (cmd == "hold") { proc.hold(num(1, 0) != 0); return true; }
         if (cmd == "status") return utf8(proc.status());
+        if (cmd == "tapWatch") {
+            auto* o = new juce::DynamicObject();
+            if (!proc.studio) {
+                o->setProperty("id", -1);
+                o->setProperty("error", "This plug-in has no audio engine taps.");
+                return juce::var(o);
+            }
+            const s88::TapPlace pl { uint8_t(std::clamp(int(num(1, 3)), 0, 3)), int8_t(num(2, 0)), int8_t(num(3, -1)) };
+            const s88::TapKind kd = s88::TapKind(std::clamp(int(num(4, 0)), 0, 3));
+            std::string err;
+            const int id = proc.studio->engine().taps().watch(pl, kd, &err);
+            o->setProperty("id", id);
+            if (!err.empty()) o->setProperty("error", utf8(err));
+            return juce::var(o);
+        }
+        if (cmd == "tapStop") {
+            if (!proc.studio) return false;
+            return proc.studio->engine().taps().stop(int(num(1, -1)));
+        }
+        if (cmd == "tapPoll") {
+            if (!proc.studio) return juce::String();
+            proc.studio->engine().taps().packAll(tapPackBuf);
+            return tapPackBuf.empty() ? juce::String() : juce::Base64::toBase64(tapPackBuf.data(), tapPackBuf.size());
+        }
         if (cmd == "heard") { // (the last N samples of each side, as bytes)
             const int n = std::clamp(int(num(1, 1024)), 64, ShellProcessor::SCOPE / 2), side = std::clamp(int(num(2, 0)), 0, 2); // (2: the two together)
             const uint32_t end = proc.heardAt.load(std::memory_order_acquire);
@@ -686,6 +713,7 @@ private:
     }
 
     ShellProcessor& proc;
+    std::vector<uint8_t> tapPackBuf;
     juce::WebBrowserComponent web;
 };
 

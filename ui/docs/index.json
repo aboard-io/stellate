@@ -13391,7 +13391,7 @@
   "group": "Commands",
   "number": "7.96",
   "path": "ref/cmd-insert",
-  "cells": 35,
+  "cells": 36,
   "heads": [
    {
     "id": "aquarium-set",

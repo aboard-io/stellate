@@ -764,6 +764,8 @@
     /** @type {{name:string,line:number}|undefined} */ let partials;
     /** @type {EffectFace} */
     const face = { title: '', meter: false, controls: [] };
+    /** @type {{ gain?: { name: string, line: number }, hits?: { name: string, line: number } }} */
+    const liveDecl = {};
     const assigned = new Set();
     let group = '';
     /** @type {PictureHandle[]} */ const pictured = []; // (handles written before the picture line)
@@ -834,9 +836,16 @@
         const signal = /^signal\s+(hit|buzz)(?:\s+(\d+)\s+beats?(?:\s+from\s+beat\s+(\d+))?)?$/i.exec(t);
         const section = /^group\s+"([^"]{0,16})"$/i.exec(t);
         const spec = /^(control|switch)\s+(\w+)\s+"([^"]{1,16})"(?:\s+(linear|exp|steps|choice|powers)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+"([^"]{0,5})")?(?:\s+"([^"]{1,140})")?$/i.exec(t);
+        const meterVar = /^meter\s+(?:gain\s+)?(\w+)$/i.exec(t);
         if (title && !face.title) face.title = title[1];
-        else if (faceLine(t, l.line, face, named)) { /* (what the standard asks of a face) */ }
+        else if (faceLine(t, l.line, face, named, liveDecl)) { /* (what the standard asks of a face) */ }
         else if (/^meter level$/i.test(t) && !face.meter) face.meter = true;
+        else if (meterVar && meterVar[1].toLowerCase() !== 'level') {
+          if (liveDecl.gain) throw bad(l.line, 'Name one gain reduction variable.');
+          face.meter = true;
+          liveDecl.gain = { name: meterVar[1], line: l.line };
+          face.live = [...new Set([...face.live || [], 'gain'])];
+        }
         else if (/^signal\b/i.test(t)) {
           if (face.signal) throw bad(l.line,'Choose one preview signal.');
           if (!signal || (signal[2]!=null && !(+signal[2]>=1 && +signal[2]<=16)))
@@ -1033,7 +1042,8 @@
         else for (const [k, d] of Object.entries(loaded.defs)) if (!script || !(Object.hasOwn(allDefs, k) || Object.hasOwn(FNS, k) || chipOps.includes(k))) allDefs[k] = d;
       }
     }
-    const {prog,sourceLines,registers,knobUses,parts,ssaStats} = compile(String(name).toUpperCase().slice(0, 24), about, knobs, defaults, lns, states, r.prog || [], allDefs, namespaces, lineOf, at, look, face.controls, automation, fast);
+    const hasLiveDecl = !!(liveDecl.gain || liveDecl.hits);
+    const {prog,sourceLines,registers,knobUses,parts,ssaStats} = compile(String(name).toUpperCase().slice(0, 24), about, knobs, defaults, lns, states, r.prog || [], allDefs, namespaces, lineOf, at, look, face.controls, automation, fast, hasLiveDecl ? liveDecl : null);
     if (face.bands && !prog.code?.some(c=>c[0]==='VMIX'))
       throw bad(lines.find(l=>/^\s*scope\s+bands\b/i.test(l.text))?.line??at,'Use scope bands with mixBands.');
     if (text) prog.spl = text.slice(0, 20000);
@@ -1053,8 +1063,9 @@
   /** What a face says of itself beside its controls (docs/PLUGIN-STANDARD.md, 2): its family, the main setting, the named
    * groups behind More, what is measured while it plays, what Listen turns on, what it hears, and its presets. True when
    * the line was one of these @param {string} t @param {number} line @param {EffectFace} face
-   * @param {{line:number, names:string[], put:(k:number[])=>void}[]} named */
-  function faceLine(t, line, face, named) {
+   * @param {{line:number, names:string[], put:(k:number[])=>void}[]} named
+   * @param {Record<string, {name:string, line:number}>} reads the variables the engine reads for it: gain, hits */
+  function faceLine(t, line, face, named, reads) {
     const [word, ...rest] = t.split(/\s+/), w = word.toLowerCase();
     const one = (/** @type {'main'|'listen'} */ key, /** @type {string} */ say) => {
       if (rest.length !== 1) throw bad(line, say);
@@ -1072,11 +1083,19 @@
     }
     if (w === 'main') return one('main', 'Name the one setting that matters most, like main DEPTH.');
     if (w === 'listen') return one('listen', 'Name the switch that plays only what the effect does, like listen SOLO.');
-    if (w === 'live') {
-      const kinds = rest.map(x => x.toLowerCase());
-      if (!kinds.length || kinds.some((x, i) => !LIVE.includes(x) || kinds.indexOf(x) !== i) || face.live)
-        throw bad(line, 'Use live once, with gain, level, spectrum or hits.');
-      face.live = kinds;
+    if (w === 'live') { // what is read while it plays; gain and hits may name what the engine reads: live gain dip hits fire
+      const kinds = face.live || (face.live = []);
+      for (let i = 0; i < rest.length; ++i) {
+        const kind = rest[i].toLowerCase(), next = rest[i + 1];
+        const again = kinds.includes(kind) && !(kind === 'gain' && face.meter && !reads.gain);
+        if (!LIVE.includes(kind) || again) throw bad(line, 'Use live with gain, level, spectrum or hits, each once.');
+        if (!kinds.includes(kind)) kinds.push(kind);
+        if (!next || LIVE.includes(next.toLowerCase())) continue;
+        if (kind !== 'gain' && kind !== 'hits') throw bad(line, 'Use live ' + kind + ' without a variable name.');
+        reads[kind] = { name: next, line };
+        ++i;
+      }
+      if (!rest.length) throw bad(line, 'Use live with gain, level, spectrum or hits, each once.');
       return true;
     }
     if (w === 'input') {
@@ -1173,9 +1192,10 @@
    * @param {FaceControl[]} controls
    * @param {number|'step'} automation
    * @param {Map<number,number>} fast each oversample's row and its rate (74.1)
+   * @param {{ gain?: { name: string, line: number }, hits?: { name: string, line: number } } | null} [liveDecl]
    * @returns {{prog:MicroProg, parts:FastPart[], sourceLines:number[], knobUses:number[][], registers:{used:number,capacity:number}, ssaStats:any}}
    */
-  function compile(name, about, knobs, defaults, lns, states, prog, defs, namespaces, lineOf, at, look, controls, automation, fast) {
+  function compile(name, about, knobs, defaults, lns, states, prog, defs, namespaces, lineOf, at, look, controls, automation, fast, liveDecl = null) {
     /** @type {Val[]} */ const pipeVals = [];
     // A rate change runs shorter chunks, so its samples fit a block register
     const shift=fastest(prog,fast);
@@ -2213,6 +2233,24 @@
       const {v,assigned} = /** @type {Ent} */ (env.get(n));
       return !isC(v) && v.r===r ? [] : [{r,value:v,assigned}];
     }).concat(owned);
+    /** @type {{ gainK?: number, hitK?: number } | null} */
+    let liveMeta = null;
+    if (liveDecl) {
+      liveMeta = {};
+      const bindLive = (/** @type {{ name: string, line: number }} */ decl) => {
+        const ent = env.get(decl.name);
+        if (!ent) throw bad(decl.line, 'NO VARIABLE ' + decl.name.toUpperCase() + ' FOR LIVE TAP');
+        if (sreg.has(decl.name)) return /** @type {number} */ (sreg.get(decl.name));
+        const r = free.pop();
+        if (r == null) throw bad(decl.line, 'OUT OF REGISTERS FOR LIVE TAP ' + decl.name.toUpperCase());
+        init[r] = 0;
+        olds.add(r);
+        moved.push({ r, value: ent.v, assigned: ent.assigned });
+        return r;
+      };
+      if (liveDecl.gain) liveMeta.gainK = bindLive(liveDecl.gain);
+      if (liveDecl.hits) liveMeta.hitK = bindLive(liveDecl.hits);
+    }
     /** @type {any} */ let ssaStats = null;
     if (parts.length) return finishParts();
     shiftHistory(moved);
@@ -2244,7 +2282,7 @@
     ssaStats = ssaOptimize(pre, preLines, body, bodyLines, post, olds, moved);
     // A stereo input chain followed by independent gain controls needs
     // no sample loop. The block arithmetic already has the original input.
-    const direct=(inputStages>0 || vectors.mixed) && !mono && !states.length && !owned.length && body.length===4 &&
+    const direct=(inputStages>0 || vectors.mixed) && !mono && !states.length && !owned.length && !liveMeta && body.length===4 &&
       body[0][0]==='KLAST' && body[1][0]==='KLAST' &&
       [inL,inR].every((r,ch)=>body[2+ch][0]==='BK' && body[2+ch][1]===2+ch && body[2+ch][2]===r);
     if (direct) {
@@ -2258,7 +2296,7 @@
         written.add(ins[1]);
       }
     }
-    const blocks=direct ? {code:[],source:[]} : !states.length && !owned.length && (!lineSecs.length || blockRead || (delays.size && !sampleRead)) ? feedForwardBlocks(pre,body,bodyLines) : undefined;
+    const blocks=direct ? {code:[],source:[]} : !states.length && !owned.length && !liveMeta && (!lineSecs.length || blockRead || (delays.size && !sampleRead)) ? feedForwardBlocks(pre,body,bodyLines) : undefined;
     if (blockRead && !blocks) throw bad(blockRead,'This effect needs a sample loop. Use tapSamples instead of blockTap.');
     if (blocks && post.length===2 && [0,1].every(ch=>{
       const move=blocks.code[blocks.code.length-2+ch];
@@ -2312,6 +2350,7 @@
     if (samples) p.late=Object.assign({},p.late,{samples});
     if (automation) p.automation = automation;
     if (about) p.about = about;
+    if (liveMeta) p.live = liveMeta;
     const v = MC.verify(p);
     if (!v.ok) throw bad(at, 'IT DOES NOT FIT THE DSP-88: ' + v.error);
     p.cost = v.cost;

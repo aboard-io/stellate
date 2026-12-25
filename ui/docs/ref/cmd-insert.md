@@ -33,7 +33,7 @@ Table: Commands on this page
 | [`insert.key`](#insert-key) | Chooses the sound that controls an insert, such as the kick drum that makes a compressor turn the bass down. |
 | [`insert.keyHp`](#insert-keyhp) | Takes the low sounds out of the control sound of an insert, so that bass does not set it off. |
 | [`insert.lay`](#insert-lay) | Moves the first three settings of an insert along a path that the song keeps. |
-| [`insert.makeRoom`](#insert-makeroom) | Dip this track (t) whenever another track (key) hits: a Pump, set to listen to it. A drum track is heard by its lowest sounds, or by one drum (keyPad). |
+| [`insert.makeRoom`](#insert-makeroom) | Dips a track each time that another track hits, so that the other is heard. |
 | [`insert.mix`](#insert-mix) | Sets how much of the effect you hear against the sound that came in. |
 | [`insert.mode`](#insert-mode) | Chooses the mode of an insert that has several, such as low pass or high pass for a FILTER. |
 | [`insert.move`](#insert-move) | Moves an insert to another place or another track. |
@@ -434,17 +434,28 @@ See also: [`insert.path`](cmd-insert.md#insert-path), [`prog.keep`](cmd-chord.md
 insert.makeRoom [t=WHOLE] key=WHOLE [keyPad=WHOLE]
 ```
 
-Dip this track (t) whenever another track (key) hits: a Pump, set to listen to it. A drum track is heard by its lowest sounds, or by one drum (keyPad).
+Dips a track each time that another track hits, so that the other is heard. It adds the effect Pump, set to listen to that track.
 
 Table: Arguments of insert.makeRoom
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `t` | whole number | No |  |  | The track, counted from 0. |
-| `key` | whole number | Yes |  |  |  |
-| `keyPad` | whole number | No |  |  |  |
+| `key` | whole number | Yes |  |  | The track that needs the room, by its number. |
+| `keyPad` | whole number | No |  |  | One drum of that track, by its number, when it is a drum track. Without it, the lowest sounds of the whole kit set the dip. |
 
-See also: [`insert.keyHp`](cmd-insert.md#insert-keyhp), [`insert.lay`](cmd-insert.md#insert-lay), [`insert.mix`](cmd-insert.md#insert-mix), [`insert.mode`](cmd-insert.md#insert-mode).
+Errors: The two tracks are the same. The message is Choose another track to make room for. All 3 places are full.
+
+```spl alone
+insert.makeRoom t=2 key=0
+```
+
+```result
+song.tracks[2].inserts length: was 0, now 1
+song.micro: added a list of 1
+```
+
+See also: [`insert.add`](cmd-insert.md#insert-add), [`insert.param`](cmd-insert.md#insert-param), [Pump](../pump.md).
 
 ## insert.mix
 

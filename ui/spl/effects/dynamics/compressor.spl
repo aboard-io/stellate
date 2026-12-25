@@ -25,7 +25,7 @@ effect COMPRESSOR
   handle RELEASE across
   beside transfer
   handle RATIO up
-  live level gain
+  live level gain change
   preset "Even out a voice" { THRESHOLD: "-24dB", RATIO: "3:1", ATTACK: "5ms", RELEASE: "120ms" }
   preset "Steady the bass" { THRESHOLD: "-26dB", RATIO: "4:1", ATTACK: "20ms", RELEASE: "200ms" }
   preset "Snap on the drums" { THRESHOLD: "-20dB", RATIO: "4:1", ATTACK: "30ms", RELEASE: "80ms" }

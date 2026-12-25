@@ -99,6 +99,6 @@ $EMCC $CFLAGS -fexceptions -fwasm-exceptions $OBJS \
   -sMODULARIZE=1 -sEXPORT_NAME=S88Engine -sENVIRONMENT=web,worker,node $THREAD_FLAGS \
   -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=64MB -sMAXIMUM_MEMORY=2GB -sSTACK_SIZE=2MB \
   -sFILESYSTEM=0 -sINCOMING_MODULE_JS_API=wasmBinary,locateFile,print,printErr \
-  -sEXPORTED_FUNCTIONS=_s88_init,_s88_load_library,_s88_load_tables,_s88_load_card,_s88_call,_s88_midi,_s88_process,_s88_out_left,_s88_out_right,_s88_in_left,_s88_in_right,_s88_input,_s88_status,_s88_midi_out,_s88_midi_out_data,_s88_host_clock,_s88_stems,_s88_stem_layout,_s88_take_put,_s88_take_part,_s88_take_part_frames,_malloc,_free \
+  -sEXPORTED_FUNCTIONS=_s88_init,_s88_load_library,_s88_load_tables,_s88_load_card,_s88_call,_s88_midi,_s88_process,_s88_out_left,_s88_out_right,_s88_in_left,_s88_in_right,_s88_input,_s88_status,_s88_midi_out,_s88_midi_out_data,_s88_host_clock,_s88_stems,_s88_stem_layout,_s88_take_put,_s88_take_part,_s88_take_part_frames,_s88_tap_watch,_s88_tap_stop,_s88_tap_stop_all,_s88_tap_active,_s88_tap_pack,_s88_tap_data,_s88_tap_error,_malloc,_free \
   -sEXPORTED_RUNTIME_METHODS=UTF8ToString,stringToUTF8,lengthBytesUTF8,HEAPU8,HEAP32,HEAPF32
 ls -l "${OUT_BASE}.js" "${OUT_BASE}.wasm"

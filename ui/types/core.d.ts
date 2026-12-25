@@ -755,7 +755,9 @@ interface MicroProg { mc: number; automation?: number | 'step'; name: string; ab
   /** (49) a mangle design's program: its steps (its kind REW or GEN) */
   nm?: number[][];
   /** (49, VOICE DESIGN) a voice design's DSP-88 program, run over a cycle to print its wave (code stays empty) */
-  wave?: { mc: number; name: string; lines: number[]; init: number[]; code: (string | number)[][] } }
+  wave?: { mc: number; name: string; lines: number[]; init: number[]; code: (string | number)[][] };
+  /** live tap registers (src/stellate88/MicroProg.h): gain reduction and trigger hit variables */
+  live?: { gainK?: number; gainB?: number; hitK?: number; hitB?: number } }
 /** a node type: its sockets, its params [name, default, min, max], its group, a line about it */
 interface MicroNodeType { group: string; ins: [string, 'a' | 'c' | 's' | 'v'][]; outs: [string, 'a' | 'c' | 's' | 'v'][]; params: [string, number, number, number][]; about: string }
 /** (spec 74) a filter's sections: each a pole pair at w0, Q and a zero at wz (0: none), and a real pole when odd */

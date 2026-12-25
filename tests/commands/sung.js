@@ -85,13 +85,13 @@ module.exports = (H, assert) => {
     'sung.harmony: the same recording on a new track, a third above in the scale': ready(() => {
       const n = M.song.tracks.length, n0 = steps(); run('sung.harmony', { by: 2 }); assert.equal(M.song.tracks.length, n + 1); assert.equal(steps(), n0 + 1); const x = M.song.tracks[n].clips[0]; assert.equal(x.media, MEDIA); assert.deepEqual(x.sung.notes.map(N.pitch), [64, 65, 67, 71]); assert.deepEqual(notes(), found); valid();
     }),
-    'sung: the song’s file and its text keep the notes, and an edit of the sound itself lets them go only when it must': ready(async () => {
+    'sung: the song’s file and its text keep the notes, and an edit of the sound itself takes them along': ready(async () => {
       run('sung.snap'); run('sung.set', { notes: [0], vib: 30 }); const want = notes();
       assert.deepEqual(Schema.migrate(JSON.parse(JSON.stringify(M.song))).tracks[t].clips[0].sung.notes, want);
       const text = window.S88SongSpl.write(M.song), was = JSON.stringify(notes()); run('sung.remove', { notes: 'all' });
       const ran = await window.S88Spl.run(text, A.splHost); assert(ran.ok, ran.error); assert.equal(JSON.stringify(notes()), was, 'its text says them all');
       const edit = M.audioEdit, more = M.refreshTakes; M.audioEdit = async () => 78; M.refreshTakes = async () => { M.takes = M.takes.concat([{ ...M.takes[0], id: 78 }]); };
-      try { await run('audio.edit', { op: 'GAIN' }); assert.equal(clip().media, 78); assert.deepEqual(notes(), want); await run('audio.edit', { op: 'REVERSE' }); assert(!clip().sung); } finally { M.audioEdit = edit; M.refreshTakes = more; }
+      try { await run('audio.edit', { op: 'GAIN' }); assert.equal(clip().media, 78); assert.deepEqual(notes(), want); await run('audio.edit', { op: 'REVERSE' }); assert.deepEqual(notes().map(n => n.b - n.a), [...want].reverse().map(n => n.b - n.a), 'turned round with the sound'); valid(); } finally { M.audioEdit = edit; M.refreshTakes = more; }
     }),
     'sung: a clip cut, copied and turned round by its own commands keeps notes that fit': ready(() => {
       run('sung.snap'); const want = notes(); run('clip.split', { k: 0, at: 20 }); assert.equal(M.song.tracks[t].clips.length, 2); for (const x of M.song.tracks[t].clips) assert.deepEqual(x.sung.notes, want);

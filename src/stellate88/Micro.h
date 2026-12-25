@@ -12,6 +12,7 @@
 #include <vector>
 
 namespace s88 {
+struct TapGrSink;
 namespace mc {
 
 // a delay line of floats, read d samples back as DelayLine reads it (Fx.h), from a point off samples into the chunk
@@ -116,6 +117,7 @@ public:
     // (KNOTE 2, -1 none) and whether the song plays (BCLOCK)
     void setSide(const float* s) { side = s; }
     void setTrack(int note, bool run) { trackNote = note; running = run; }
+    void setTapSink(TapGrSink* s, int sampleOff = 0) { tapSink = s; tapOff = sampleOff; }
     const Prog& prog() const { return pr; }
     // (49.6) the samples it delays the track (its frames'), and its frames and impulses (for the tests)
     int latency() const { return pr.ok ? pr.latency : 0; }
@@ -236,6 +238,11 @@ private:
     const float* side = nullptr;
     int trackNote = -1;
     bool running = true;
+    TapGrSink* tapSink = nullptr;
+    int tapOff = 0;
+    void tapScalar(int sample);
+    void tapTrigger(int sample, float v);
+    float tapHitPrev = 0.f;
     // (49.4) the vector registers and the vector instructions' memory, made when a program that uses them loads
     std::vector<double> V, vst;
     std::vector<uint32_t> vat; // each instruction's place in vst

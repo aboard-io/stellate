@@ -26,6 +26,8 @@ std::vector<float> outL, outR, inL, inR; // (in: the microphone's, for the AUDIO
 bool inOn = false;
 std::vector<s88::MidiEvent> midi;
 std::string result;
+std::string tapErr;
+std::vector<uint8_t> tapBuf;
 int maxBlock = 128;
 std::vector<int32_t> moutData; // (MIDI out, section 60: s88_midi_out)
 std::vector<float> stems;      // (an export's: s88_stems)
@@ -40,6 +42,8 @@ S88_API void s88_init(double sampleRate, int block) {
     outR.assign(size_t(maxBlock), 0.f);
     inL.assign(size_t(maxBlock), 0.f);
     inR.assign(size_t(maxBlock), 0.f);
+    tapBuf.reserve(s88::TapBank::PACK_BYTES);
+    tapErr.reserve(96);
     midi.reserve(256);
     moutData.reserve(size_t(s88::Engine::maxMidiOut) * 3 + 3); // (the audio thread never allocates)
 }
@@ -196,3 +200,30 @@ S88_API const char* s88_status(int withTape) {
     result = studio->statusJson(withTape != 0);
     return result.c_str();
 }
+
+// Engine taps (Taps.h): zero-JSON binary readout for watched places only.
+S88_API int s88_tap_watch(int placeKind, int index, int slot, int kind) {
+    if (!studio) { tapErr = "Engine is not ready."; return -1; }
+    tapErr.clear();
+    const s88::TapPlace pl { uint8_t(placeKind < 0 ? 3 : placeKind > 3 ? 3 : placeKind), int8_t(index), int8_t(slot) };
+    const s88::TapKind kd = s88::TapKind(kind < 0 ? 0 : kind > 3 ? 3 : kind);
+    return studio->engine().taps().watch(pl, kd, &tapErr);
+}
+S88_API int s88_tap_stop(int id) {
+    return studio && studio->engine().taps().stop(id) ? 1 : 0;
+}
+S88_API void s88_tap_stop_all() {
+    if (studio) studio->engine().taps().stopAll();
+}
+S88_API int s88_tap_active() {
+    return studio ? studio->engine().taps().activeCount() : 0;
+}
+S88_API int s88_tap_pack(int id) {
+    if (!studio) return 0;
+    tapBuf.clear();
+    if (id >= 0) studio->engine().taps().packOne(id, tapBuf);
+    else studio->engine().taps().packAll(tapBuf);
+    return int(tapBuf.size());
+}
+S88_API const uint8_t* s88_tap_data() { return tapBuf.data(); }
+S88_API const char* s88_tap_error() { return tapErr.c_str(); }

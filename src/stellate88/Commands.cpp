@@ -781,6 +781,30 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         r.push(l); r.push(rr);
         return r;
     }
+    if (cmd == "tapWatch") { // (placeKind, index, slot, kind) -> { id, error }
+        const TapPlace pl { uint8_t(std::clamp(I(0, 3), 0, 3)), int8_t(I(1, 0)), int8_t(I(2, -1)) };
+        const TapKind kd = TapKind(std::clamp(I(3, 0), 0, 3));
+        std::string err;
+        const int id = eng->taps().watch(pl, kd, &err);
+        Json r = Json::object();
+        r.set("id", Json(double(id)));
+        if (!err.empty()) r.set("error", Json(err));
+        return r;
+    }
+    if (cmd == "tapStop") { // (id) -> bool
+        return eng->taps().stop(I(0, -1));
+    }
+    if (cmd == "tapStopAll") {
+        eng->taps().stopAll();
+        return true;
+    }
+    if (cmd == "tapPack") { // (id?) -> base64 binary tap packet
+        std::vector<uint8_t> buf;
+        const int id = a.size() > 0 && a[0].isNumber() ? I(0, -1) : -1;
+        if (id >= 0) eng->taps().packOne(id, buf);
+        else eng->taps().packAll(buf);
+        return buf.empty() ? Json("") : Json(base64Encode(buf.data(), buf.size()));
+    }
     if (cmd == "mangles") { bool ok = false; return Json::parse(manglesTableJson(), &ok); }
     if (cmd == "voices") { bool ok = false; return Json::parse(voiceTypesJson(), &ok); } // the factory voices, their values
     if (cmd == "params") return paramsJson();

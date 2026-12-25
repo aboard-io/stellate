@@ -1,4 +1,5 @@
 #include "Master.h"
+#include "Taps.h"
 #include <algorithm>
 #include <cmath>
 #include "Maths.h"
@@ -61,6 +62,7 @@ void Master::reset() {
     dw = qw = bw = 0;
     relG = 1;
     limGr = 0;
+    tapHitArmed = true;
     tpHold = 0; tpHoldN = 0; tpBin = 0;
     for (float& x : tpBins) x = 0;
     kShelf.reset(); kHp.reset();
@@ -70,7 +72,7 @@ void Master::reset() {
     for (auto& h : histCount) h = 0;
 }
 
-void Master::process(float* L, float* R, int n, const MixSettings& m, bool playing, MixStatus& st) {
+void Master::process(float* L, float* R, int n, const MixSettings& m, bool playing, MixStatus& st, TapGrSink* tapSink) {
     if (n <= 0) return;
     if (playing && !wasPlaying) { for (auto& h : histCount) h = 0; st.lufsI = -100; } // the integrated loudness: since play
     wasPlaying = playing;
@@ -134,6 +136,7 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
         const double slowUp = 1 - s88m::exp(-1 / (0.4 * sr)), slowDown = 1 - s88m::exp(-1 / (1.5 * sr)), under = s88m::pow(10.0, (bs.thr - knee / 2) / 20);
         const float wetStep = (wetTo - busWet) / float(n), makeStep = (makeTo - busMake) / float(n);
         double most = 0;
+        if (tapSink) tapSink->beginStage();
         for (int i = 0; i < n; ++i) {
             const float l = bs.hp > 0 ? busEar.run(L[i], 0) : L[i], r = bs.hp > 0 ? busEar.run(R[i], 1) : R[i];
             const double x = std::max(std::fabs(l), std::fabs(r));
@@ -148,7 +151,9 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
             const double gr = busFast + busSlow;
             most = std::max(most, gr);
             busWet += wetStep; busMake += makeStep;
-            const float g = 1 + busWet * ((gr > 1e-4 ? float(s88m::pow(10.0, -gr / 20)) : 1.f) * busMake - 1);
+            const float cut = gr > 1e-4 ? float(s88m::pow(10.0, -gr / 20)) : 1.f;
+            if (tapSink) tapSink->addSample1(TapGrSink::mixedDb(cut, busWet));
+            const float g = 1 + busWet * (cut * busMake - 1);
             L[i] *= g; R[i] *= g;
         }
         busWet = wetTo; busMake = makeTo;
@@ -161,6 +166,7 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
         const double ratio = 1 + 1.5 * glue, knee = 6;
         float gNow[3], gStep[3];
         for (int b = 0; b < 3; ++b) { gNow[b] = float(s88m::pow(10.0, -glueGr[b] / 20)); gStep[b] = 0; }
+        if (tapSink) tapSink->beginStage();
         for (int i0 = 0; i0 < n; i0 += 16) {
             const int cnt = std::min(16, n - i0);
             float band[3][2][16];
@@ -197,6 +203,9 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
                     o[0] += band[b][0][i] * gNow[b];
                     o[1] += band[b][1][i] * gNow[b];
                 }
+                if (tapSink) tapSink->pushSample3(20 * s88m::log10(gNow[0]),
+                                                  20 * s88m::log10(gNow[1]),
+                                                  20 * s88m::log10(gNow[2]));
                 L[i0 + i] = o[0];
                 R[i0 + i] = o[1];
             }
@@ -224,6 +233,7 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
     limWas = m.limiter != 0;
     const bool easy = seen * tpTaps->most < ceil; // no peak between samples as low as these can reach it, whatever they do
     float gMin = 1;
+    if (tapSink && m.limiter) tapSink->beginStage();
     for (int i = 0; i < n; ++i) {
         float pk = 0;
         const float in[2] = { L[i], R[i] };
@@ -246,6 +256,18 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
         box[bw] = release;
         if (++bw >= lookahead) bw = 0;
         const float g = std::min(1.f, float(boxSum / lookahead));
+        if (tapSink && m.limiter) {
+            const float grDb = g < 0.99999f ? 20.f * s88m::log10(std::max(1e-5f, g)) : 0.f;
+            tapSink->addSample1(grDb);
+            if (tapSink->wantHits) {
+                if (tapHitArmed && grDb < -0.5f) {
+                    tapSink->pushHit(i, clampf(-grDb / 18.f, 0.f, 1.f));
+                    tapHitArmed = false;
+                } else if (!tapHitArmed && grDb > -0.15f) {
+                    tapHitArmed = true;
+                }
+            }
+        }
         const int rd = (dw - delay + DL) % DL;
         if (++dw >= DL) dw = 0;
         L[i] = dly[0][rd] * g;

@@ -949,6 +949,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     clk.bpm = bpm;
     clk.sr = sr;
     clk.running = playing;
+    if (tapBank.active()) tapBank.setClock(clk.pos16, clk.inc16);
     const float* color = consoleRamp.render(consoleControl.data(), n, S.mix.consoleOn ? S.mix.consoleDrive : 0.f, sr);
     std::fill_n(mainL, n, 0.f);
     std::fill_n(mainR, n, 0.f);
@@ -1109,18 +1110,30 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         st.aquarium[t] = {};
         st.weather[t] = {};
         st.moth[t] = {};
+        const bool tWatch = tapBank.trackWatched(t);
+        const TapPlace chanPl { TAP_PLACE_TRACK, int8_t(t), -1 };
+        const bool chanWatch = tWatch && tapBank.placeWatched(chanPl);
+        const bool chanNeedSink = chanWatch && tapBank.placeNeedsGr(chanPl);
+        if (chanWatch) tapBank.captureChanPre(chanPl, aL[t], aR[t], n);
+        if (chanNeedSink) tapBank.chanSink().reset(clk.pos16, clk.inc16, false, false);
         unsigned metered = 0;
         int late = pdc.padLat[t] + tr.netLate; // (PDC: how late the insert's input is, for its KEY)
-        for (int k = 0; k < tr.nInserts; ++k) // up to three inserts in series; each its own dice (the first's as when there was one)
+        for (int k = 0; k < tr.nInserts; ++k) { // up to three inserts in series; each its own dice (the first's as when there was one)
+            const TapPlace insPl { TAP_PLACE_TRACK, int8_t(t), int8_t(k) };
+            const bool insWatch = tWatch && tapBank.placeWatched(insPl);
             if (!tr.inserts[size_t(k)].on && tr.inserts[size_t(k)].type == INS_MOTH) {
                 // The last few milliseconds of the cut close in place.
+                if (insWatch) tapBank.capturePre(insPl, aL[t], aR[t], n);
                 inserts[t][k].process(tr.inserts[size_t(k)], aL[t], aR[t], n, clk, 0);
+                if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, nullptr, nullptr);
             } else if (tr.inserts[size_t(k)].type == INS_PITCHFIX
                        && !(tr.inserts[size_t(k)].on && dspFits[t][k] && !st.lowLatencyBypassed[t][k])) {
                 // Off, it goes on hearing, and leaves without a click.
                 InsertSlot off = tr.inserts[size_t(k)];
                 off.on = false;
+                if (insWatch) tapBank.capturePre(insPl, aL[t], aR[t], n);
                 inserts[t][k].process(off, aL[t], aR[t], n, clk, 0);
+                if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, nullptr, nullptr);
             } else if (tr.inserts[size_t(k)].on && dspFits[t][k] && !st.lowLatencyBypassed[t][k]
                        && !(insHush[t] && tr.inserts[size_t(k)].type == INS_USER)) {
                 const uint32_t dice = k == 0 ? hash32(S.seed, uint32_t(t), 0x1A5u) : hash32(S.seed, uint32_t(t), 0x1A5u + uint32_t(k));
@@ -1129,7 +1142,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 const int kd = pdc.comp ? late : 0;
                 late += insertLatency(own, S, sr);
                 if (auto es = externalInsertSlot(t, k)) {
+                    if (insWatch) tapBank.capturePre(insPl, aL[t], aR[t], n);
                     es->processBlock(aL[t], aR[t], n, extPlayFrame - n);
+                    if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, nullptr, nullptr);
                     late += es->effectiveLatencySamples();
                     continue;
                 }
@@ -1143,7 +1158,15 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 const auto run = [&](const InsertSlot& slot) {
                     const bool meter = slot.type == INS_USER && slot.prog >= 0;
                     const float input = meter ? peak() : 0.f;
-                    inserts[t][k].process(slot, aL[t], aR[t], n, clk, dice, &tctx, keyOf(slot, aL[t], aR[t], kl, kd));
+                    const bool insNeedSink = (insWatch && (tapBank.placeNeedsGr(insPl) || tapBank.placeNeedsKey(insPl) || tapBank.placeNeedsHits(insPl))) || chanNeedSink;
+                    TapGrSink* sink = insNeedSink && slot.type != INS_OFF ? &tapBank.grSink() : nullptr;
+                    if (insWatch) tapBank.capturePre(insPl, aL[t], aR[t], n);
+                    if (sink) sink->reset(clk.pos16, clk.inc16, insWatch && tapBank.placeNeedsKey(insPl),
+                                          insWatch && tapBank.placeNeedsHits(insPl));
+                    const float* keyPtr = keyOf(slot, aL[t], aR[t], kl, kd);
+                    inserts[t][k].process(slot, aL[t], aR[t], n, clk, dice, &tctx, keyPtr, sink);
+                    if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, keyPtr != nullptr ? keyPtr : tctx.side, sink);
+                    if (chanNeedSink && sink) tapBank.chanSink().mergeFrom(*sink);
                     if (slot.type == INS_AQUARIUM && st.aquarium[t].slot < 0) {
                         st.aquarium[t] = inserts[t][k].aquariumNow();
                         st.aquarium[t].slot = k;
@@ -1169,7 +1192,16 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 is.mix = tmove(t, dIns + k * 5 + 4, is.mix);
                 is.keyHp = tmove(t, dKeyHp + k, is.keyHp);
                 run(is);
+            } else if (insWatch) {
+                tapBank.capturePair(insPl, aL[t], aR[t], aL[t], aR[t], n, nullptr, nullptr);
             }
+        }
+        if (tWatch) {
+            for (int k = tr.nInserts; k < maxInserts; ++k) {
+                const TapPlace insPl { TAP_PLACE_TRACK, int8_t(t), int8_t(k) };
+                if (tapBank.placeWatched(insPl)) tapBank.capturePair(insPl, aL[t], aR[t], aL[t], aR[t], n, nullptr, nullptr);
+            }
+        }
         {
             float gr = 0;
             st.drone[t].on = false;
@@ -1202,6 +1234,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             st.eqOn[t] = !e.flat();
             st.eqNow[t][0] = e.low; st.eqNow[t][1] = e.mid; st.eqNow[t][2] = e.midF; st.eqNow[t][3] = e.high;
         }
+        if (chanWatch) tapBank.captureChanPost(chanPl, aL[t], aR[t], n, chanNeedSink ? &tapBank.chanSink() : nullptr);
         if (caught(aL[t], aR[t], n)) {
             for (auto& f : inserts[t]) f.reset();
             for (int p = 0; p < padsMade(t); ++p) { padIn(t, p).reset(); padEq(t, p).reset(); padStrip(t, p).reset(); }
@@ -1358,16 +1391,45 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         consoleColor::receive(gL, gR, color, n);
         float gr = 0;
         int late = pdc.comp ? pdc.groupIn[g] : 0;
-        for (int k = 0; k < G.nInserts; ++k)
+        const bool gWatch = tapBank.groupWatched(g);
+        const TapPlace gChanPl { TAP_PLACE_GROUP, int8_t(g), -1 };
+        const bool gChanWatch = gWatch && tapBank.placeWatched(gChanPl);
+        const bool gChanNeedSink = gChanWatch && (tapBank.placeNeedsGr(gChanPl) || tapBank.placeNeedsHits(gChanPl));
+        if (gChanWatch) tapBank.captureChanPre(gChanPl, gL, gR, n);
+        if (gChanNeedSink) tapBank.chanSink().reset(clk.pos16, clk.inc16, false, tapBank.placeNeedsHits(gChanPl));
+        for (int k = 0; k < G.nInserts; ++k) {
+            const TapPlace gInsPl { TAP_PLACE_GROUP, int8_t(g), int8_t(k) };
+            const bool gInsWatch = gWatch && tapBank.placeWatched(gInsPl);
             if (G.inserts[size_t(k)].on && !(groupHush && G.inserts[size_t(k)].type == INS_USER)) {
                 const int kd = late;
                 late += pdc.comp ? insertLatency(G.inserts[size_t(k)], S, sr) : 0;
-                groupIns[g][k].process(G.inserts[size_t(k)], gL, gR, n, clk, hash32(S.seed, uint32_t(100 + g), 0x1A5u + uint32_t(k)), &songCtx, keyOf(G.inserts[size_t(k)], gL, gR, &pdcKey[numTracks + g][k], kd));
+                const bool gNeedSink = (gInsWatch && (tapBank.placeNeedsGr(gInsPl) || tapBank.placeNeedsKey(gInsPl) || tapBank.placeNeedsHits(gInsPl))) || gChanNeedSink;
+                TapGrSink* sink = gNeedSink && G.inserts[size_t(k)].type != INS_OFF ? &tapBank.grSink() : nullptr;
+                if (gInsWatch) tapBank.capturePre(gInsPl, gL, gR, n);
+                if (sink) sink->reset(clk.pos16, clk.inc16, gInsWatch && tapBank.placeNeedsKey(gInsPl),
+                                      (gInsWatch && tapBank.placeNeedsHits(gInsPl)) || (gChanNeedSink && tapBank.chanSink().wantHits));
+                const float* keyPtr = keyOf(G.inserts[size_t(k)], gL, gR, &pdcKey[numTracks + g][k], kd);
+                groupIns[g][k].process(G.inserts[size_t(k)], gL, gR, n, clk, hash32(S.seed, uint32_t(100 + g), 0x1A5u + uint32_t(k)), &songCtx, keyPtr, sink);
+                if (gInsWatch) tapBank.capturePost(gInsPl, gL, gR, n, keyPtr, sink);
+                if (gChanNeedSink && sink) tapBank.chanSink().mergeFrom(*sink);
                 gr = std::max(gr, groupIns[g][k].reduction());
-            } else if (G.inserts[size_t(k)].type == INS_PITCHFIX)
+            } else if (G.inserts[size_t(k)].type == INS_PITCHFIX) {
+                if (gInsWatch) tapBank.capturePre(gInsPl, gL, gR, n);
                 groupIns[g][k].process(G.inserts[size_t(k)], gL, gR, n, clk, 0);
+                if (gInsWatch) tapBank.capturePost(gInsPl, gL, gR, n, nullptr, nullptr);
+            } else if (gInsWatch) {
+                tapBank.capturePair(gInsPl, gL, gR, gL, gR, n, nullptr, nullptr);
+            }
+        }
+        if (gWatch) {
+            for (int k = G.nInserts; k < maxInserts; ++k) {
+                const TapPlace gInsPl { TAP_PLACE_GROUP, int8_t(g), int8_t(k) };
+                if (tapBank.placeWatched(gInsPl)) tapBank.capturePair(gInsPl, gL, gR, gL, gR, n, nullptr, nullptr);
+            }
+        }
         st.mix.groupGr[g] = gr;
         groupEqs[g].process(G.eq, gL, gR, n);
+        if (gChanWatch) tapBank.captureChanPost(gChanPl, gL, gR, n, gChanNeedSink ? &tapBank.chanSink() : nullptr);
         if (caught(gL, gR, n)) { for (auto& f : groupIns[g]) f.reset(); groupEqs[g].reset(); ++st.healed; }
         // Tap post-EQ / pre-mute mono audio for Neural9 BUS IN coupling on next block (1-block latency, zero deadlock!)
         // When fbLoop > 0, apply 1-pole DC blocker + soft tanh limiter for bounded cybernetic feedback loops!
@@ -1445,11 +1507,17 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         fx[k].set(slot, bpm);
         fx[k].setClock(clk.pos16, clk.inc16);
         fx[k].setCtx(&songCtx);
-        if (slot.type == FX_OFF || ran[k]) continue;
+        if (slot.type == FX_OFF || ran[k]) {
+            if (slot.type == FX_OFF && tapBank.fxWatched(k))
+                tapBank.capturePair({ TAP_PLACE_FX, int8_t(k), -1 }, sl[k], sr2[k], nullptr, nullptr, n, nullptr, nullptr);
+            continue;
+        }
         float* fl = &fxOut[size_t(k * 2 * maxBlock)];
         float* fr = fl + maxBlock;
         fx[k].process(sl[k], sr2[k], fl, fr, n);
         if (caught(fl, fr, n)) { fx[k].reset(); ++st.healed; }
+        if (tapBank.fxWatched(k))
+            tapBank.capturePair({ TAP_PLACE_FX, int8_t(k), -1 }, sl[k], sr2[k], fl, fr, n, nullptr, nullptr);
         ran[k] = true;
         int next = -1; // the next slot of the chain that is on
         for (int j = i + 1; j < numFx && next < 0; ++j) { const int q = std::clamp(S.fxOrder[j], 0, numFx - 1); if (S.fx[size_t(q)].type != FX_OFF && !ran[q]) next = q; }
@@ -1591,7 +1659,18 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             st.vidModOn = st.vidModOn || v != 0;
         }
     }
-    master.process(mainL, mainR, n, S.mix, playing, st.mix); // ---- MXA-88 hook: the master section (Master.cpp)
+    const bool mWatch = tapBank.masterWatched();
+    const TapPlace mPl { TAP_PLACE_MASTER, 0, -1 };
+    TapGrSink* mSink = nullptr;
+    if (mWatch) {
+        tapBank.capturePre(mPl, mainL, mainR, n);
+        if (tapBank.placeNeedsGr(mPl) || tapBank.placeNeedsHits(mPl)) {
+            mSink = &tapBank.grSink();
+            mSink->reset(clk.pos16, clk.inc16, false, tapBank.placeNeedsHits(mPl));
+        }
+    }
+    master.process(mainL, mainR, n, S.mix, playing, st.mix, mSink); // ---- MXA-88 hook: the master section (Master.cpp)
+    if (mWatch) tapBank.capturePost(mPl, mainL, mainR, n, nullptr, mSink);
     if (caught(mainL, mainR, n)) { master.reset(); ++st.healed; } // (the master's own)
     if (S.machine.led) led.process(mainL, mainR, n); // (section 68: the LED low-pass)
     if (S.limits.rate > 0 || S.limits.bits > 0) outLimit.process(mainL, mainR, n, S.limits.rate, S.limits.bits, S.mix.dither != 0, S.machine.dac == DAC_CLEAN);
@@ -1673,6 +1752,8 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         return;
     }
     const Song& S = cur->song;
+    tapBank.beginBlock(clock16(), 1.0 / s16());
+    struct TapScope { TapBank& tb; ~TapScope() { tb.endBlock(); } } tapScope { tapBank };
     blockPos = 0;
     Command c;
     if (hushWanted.exchange(false, std::memory_order_acquire)) runCommand({ Command::AllOff });

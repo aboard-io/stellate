@@ -16,10 +16,12 @@
 
 namespace s88 {
 
+struct TapGrSink;
+
 class Master {
 public:
     void prepare(double sr);
-    void process(float* L, float* R, int n, const MixSettings& m, bool playing, MixStatus& st);
+    void process(float* L, float* R, int n, const MixSettings& m, bool playing, MixStatus& st, TapGrSink* tapSink = nullptr);
     int latency() const { return lookahead - 1 + TP_HALF; }
     void reset();
 
@@ -58,6 +60,7 @@ private:
     double relG = 1, relK = 0; // keep small release increments until the limiter reaches unity
     float limGr = 0;
     bool limWas = true;        // the limiter was on in the last block
+    bool tapHitArmed = true;
     // the output's true peak
     TruePeak::Line oHist[2];
     float tpHold = 0;

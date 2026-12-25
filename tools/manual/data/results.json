@@ -1010,6 +1010,7 @@
 "56af1aa770c7":"song.video.motion[0].bars: was 2, now 8",
 "56b3ced606ec":"song.zones[0].pedal: added 0",
 "56d114f3692d":"song.tracks[2].patch.lfo[0].shape: was 0, now 11\nsong.tracks[2].patch.lfo[0].steps length: was 0, now 32",
+"57023b92dbc4":"song.tracks[2].inserts length: was 0, now 1\nsong.micro: added a list of 1",
 "571c4bc8deda":"song.tracks[2].patterns[0].notes length: was 0, now 6",
 "57215d799a1b":"song.tracks[2].patch.filter: was 1, now 0\nsong.tracks[2].patch.ops[0].pos: was 85, now 0\nsong.tracks[2].patch.ops[0].env.a: was 2, now 1\nsong.tracks[2].patch.ops[0].env.s: was 80, now 100\nand 4 more changes",
 "57327bfd0703":"2",

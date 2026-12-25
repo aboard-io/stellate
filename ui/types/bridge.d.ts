@@ -234,4 +234,11 @@ interface S88Model {
   files: EngineFiles;
   pluginSettings?: any;
   ready: Promise<S88Model>;
+  /** Engine taps (docs/PLUGIN-STANDARD.md): watch a track/slot, group/slot, fx send, or master. */
+  watch(
+    place: { t: number; slot?: number } | { group: number; slot?: number } | { fx: number } | { master: true },
+    kind: 'gain' | 'level' | 'spectrum' | 'hits',
+    fn: (data: any) => void,
+    opts?: { hz?: number },
+  ): () => void;
 }

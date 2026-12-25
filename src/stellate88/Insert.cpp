@@ -1,4 +1,5 @@
 #include "Insert.h"
+#include "Taps.h"
 #include "PostOffice.h"
 #include "NetInsert.h"
 #include "Drone.h"
@@ -171,8 +172,11 @@ void InsertProc::reset() {
     mmf.reset(); mmFresh = true;
     ic1[0] = ic1[1] = ic2[0] = ic2[1] = 0;
     cPk = cMs = cGr = 0;
+    cHitArmed = true;
     tA1 = tA2 = tR1 = tR2 = 0;
     gPk = 0; gGain = 1; gHold = 0; gOpen = true;
+    gHitPrev = true;
+    stepGatePrev = false;
     keyHpf.reset(); keyHz = -1;
     for (Biquad* b : { &fzHp1, &fzLp1, &fzHp2, &fzLp2, &fzMid, &dblLp }) b->reset();
     for (auto& b : bend) b.reset();
@@ -228,7 +232,7 @@ bool insertCanLate(const InsertSlot& s, const Song& song, double sr) {
     return p.ok && (p.late.k >= 0 || p.late.lo > 0 || p.late.samples > 0); // (a knob turned from none later: the lines there already)
 }
 
-void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed, const FxCtx* ctx, const float* key) {
+void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed, const FxCtx* ctx, const float* key, TapGrSink* tapSink) {
     if (s.type == INS_PITCHFIX) {
         if (!fix) fix.reset(fixStore.exchange(nullptr));
         if (!fix) { lat = 0; type = INS_OFF; return; }
@@ -320,7 +324,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         if (ctx) c = *ctx;
         else { c.pos16 = clk.pos16; c.inc16 = clk.inc16; c.bpm = clk.bpm; c.running = clk.running; }
         c.seed = seed;
-        pack(s, L, R, n, clk, c, target, wk);
+        pack(s, L, R, n, clk, c, target, wk, tapSink);
         if (s.type == INS_OFF && wet < 1e-4f) type = INS_OFF;
         return;
     }
@@ -367,10 +371,13 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
             bool open = (s.steps >> idx) & 1;
             if (si & 1) { if (fr < swing) open = false; fr = (fr - swing) / (1 - swing); }
             if (fr > 0.72) open = false;
+            if (tapSink && tapSink->wantHits && open && !stepGatePrev) tapSink->pushHit(i, 1.f);
+            stepGatePrev = open;
             const float tg = open ? 1.f : 1 - depth;
             gateEnv += (tg - gateEnv) * (tg > gateEnv ? att : rel);
             wet += (target - wet) * wk;
             const float g = 1 - wet + wet * gateEnv;
+            if (tapSink) tapSink->pushSample1(g < 0.99999f ? 20.f * s88m::log10(std::max(1e-5f, g)) : 0.f);
             L[i] *= g;
             R[i] *= g;
         }
@@ -490,6 +497,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
             }
             // the detector hears the track, or its key (section 35: another track, a pad, the track high-passed)
             const float kx = key != nullptr ? keyAt(i) : 0.f;
+            if (tapSink && key != nullptr) tapSink->pushKeySample(kx);
             const float x = key != nullptr ? std::fabs(kx) : std::max(std::fabs(L[i]), std::fabs(R[i]));
             cPk = x > cPk ? x : float(cPk * rel + x * (1 - rel));
             cMs += float(((key != nullptr ? kx * kx : (L[i] * L[i] + R[i] * R[i]) * 0.5f) - cMs) * msK);
@@ -500,6 +508,19 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
             cGr = want < cGr ? float(want + (cGr - want) * atk) : float(want + (cGr - want) * rel);
             const float g = s88m::exp2((cGr + mk) * 0.166096405f); // (10^(dB/20), as a power of two: the cheaper call)
             wet += (target - wet) * wk;
+            if (tapSink) {
+                const float cut = duck ? g : s88m::exp2(cGr * 0.166096405f);
+                const float grDb = TapGrSink::mixedDb(cut, wet);
+                tapSink->pushSample1(grDb);
+                if (tapSink->wantHits) {
+                    if (cHitArmed && grDb < -1.f) {
+                        tapSink->pushHit(i, clampf(-grDb / 24.f, 0.f, 1.f));
+                        cHitArmed = false;
+                    } else if (!cHitArmed && grDb > -0.3f) {
+                        cHitArmed = true;
+                    }
+                }
+            }
             L[i] += (L[i] * g - L[i]) * wet;
             R[i] += (R[i] * g - R[i]) * wet;
         }
@@ -521,15 +542,22 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
                 thr = dyn::gateThresholdDb(at(0, i)); floorG = s88m::pow(10.f, -dyn::gateRangeDb(at(1, i)) / 20);
                 atk = float(1 - s88m::exp(-1 / (dyn::gateAttackMs(at(2, i)) * 0.001 * sr))); rel = float(1 - s88m::exp(-1 / (dyn::gateReleaseMs(at(3, i)) * 0.001 * sr)));
             }
-            const float x = key != nullptr ? std::fabs(keyAt(i)) : std::max(std::fabs(L[i]), std::fabs(R[i]));
+            const float kx = key != nullptr ? keyAt(i) : 0.f;
+            if (tapSink && key != nullptr) tapSink->pushKeySample(kx);
+            const float x = key != nullptr ? std::fabs(kx) : std::max(std::fabs(L[i]), std::fabs(R[i]));
             gPk = x > gPk ? x : gPk * pkRel;
             const float lv = 20 * s88m::log10(gPk + 1e-9f);
             if (lv > thr) { gOpen = true; gHold = holdLen; }
             else if (lv < thr - dyn::GATE_HYST_DB) { if (gHold > 0) --gHold; else gOpen = false; }
+            if (tapSink && tapSink->wantHits && gOpen && !gHitPrev) {
+                tapSink->pushHit(i, clampf(gPk, 0.f, 1.f));
+            }
+            gHitPrev = gOpen;
             const float tg = gOpen ? 1.f : floorG;
             gGain += (tg - gGain) * (tg > gGain ? atk : rel);
             wet += (target - wet) * wk;
             const float g = 1 - wet + wet * gGain;
+            if (tapSink) tapSink->pushSample1(g < 0.99999f ? 20.f * s88m::log10(std::max(1e-5f, g)) : 0.f);
             L[i] *= g;
             R[i] *= g;
         }
@@ -653,17 +681,17 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
 // send's program as an insert: an ECHO's TIME is its synced division (as the send's SYNC, always on); its wet at the
 // send's RETURN 100 (x 1.4); a FLANGER's and a PHASER's (which carry the dry already) and an ENSEMBLE's (its lines add
 // up) brought to about the track's level.
-void InsertProc::pack(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk) {
+void InsertProc::pack(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk, TapGrSink* tapSink) {
     const float* p = s.p;
     switch (type) {
-    case INS_USER: user(s, L, R, n, clk, target, wk, c); return;
+    case INS_USER: user(s, L, R, n, clk, target, wk, c, tapSink); return;
     case INS_MULTIMODE: multimode(s, L, R, n, target, wk); return;
     case INS_CONVOLVER: convolver(s, L, R, n, target, wk); return;
     case INS_FIRECHO: if (pks) pks->echo.process(s, L, R, n, target, wet); return; // (section 62)
     case INS_BBD: if (pks) pks->bbd.process(s.mode, p, L, R, n, target, wet, wk); return; // (section 66)
-    case INS_HALL16: case INS_TANK: case INS_CLOUD: case INS_MULTIBAND: case INS_LIMITER: case INS_FREQSHIFT: case INS_DIODE: case INS_GRANULAR: case INS_AMP: case INS_POST: lib(s, L, R, n, c, target, wk); return;
+    case INS_HALL16: case INS_TANK: case INS_CLOUD: case INS_MULTIBAND: case INS_LIMITER: case INS_FREQSHIFT: case INS_DIODE: case INS_GRANULAR: case INS_AMP: case INS_POST: lib(s, L, R, n, c, target, wk, tapSink); return;
     case INS_WAH: case INS_TREMOLO: case INS_EXCITER: case INS_FORMANT: case INS_DEESSER: case INS_RINGMOD: case INS_TAPE: case INS_LOFI: case INS_VINYL:
-        if (pks) pks->pk.process(type, p, L, R, n, c, target, wet);
+        if (pks) pks->pk.process(type, p, L, R, n, c, target, wet, tapSink);
         return;
     case INS_PINGPONG2: case INS_MAILECHO: case INS_WIDER: case INS_SPONSOR: case INS_LAUGH: case INS_VHS:
         if (pks) pks->doom.process(type, p, L, R, n, c, target, wet);
@@ -719,7 +747,7 @@ void InsertProc::pack(const InsertSlot& s, float* L, float* R, int n, const Cloc
 
 // The library inserts (section 71): in pieces of 256, the program's output against the track by MIX (a LIMITER has
 // delayed the track in place by its look-ahead, so the two line up); MIX 100 all wet once faded in
-void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx& c, float target, float wk) {
+void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx& c, float target, float wk, TapGrSink* tapSink) {
     const int i = type - INS_HALL16;
     if (fxl::Fx* f = libNew[i].exchange(nullptr, std::memory_order_acq_rel)) libs[i].reset(f); // (asked once: none freed here)
     if (!libs[i]) return; // (not made yet: dry)
@@ -731,7 +759,9 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
         cc.pos16 = c.pos16 + c.inc16 * i0;
         cc.struckFrom = c.struckFrom + i0;
         const int left = c.next ? c.next->n : 0;
+        if (tapSink) libs[i]->setTapSink(tapSink, i0);
         libs[i]->process(s.p, xl, xr, tw[0], tw[1], m, cc);
+        if (tapSink) libs[i]->setTapSink(nullptr, 0);
         if (c.next) for (int q = left; q < c.next->n; ++q) c.next->at[q].in += i0; // (a POST OFFICE's note for next door, from the block's start)
         const float *dl = libs[i]->lateDry(0), *dr = libs[i]->lateDry(1);
         if (std::fabs(s.gain) > 1e-6f) { const float g = float(s88m::pow(10.0, double(s.gain) / 20)); for (int j = 0; j < m; ++j) { tw[0][j] *= g; tw[1][j] *= g; } } // (spec 74: the preset's trim)
@@ -748,7 +778,7 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
 
 // USER (section 49): the song's program on the track, in pieces of 256, against the track by MIX. The engine owns the
 // output: a NaN or an infinity is silence, and the level is held to +-4 (+12 dBFS), whatever the program does.
-void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, float target, float wk, const FxCtx& c) {
+void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, float target, float wk, const FxCtx& c, TapGrSink* tapSink) {
     if (s.drone) { if (drone::Unit* k_ = droneU.load(std::memory_order_acquire)) k_->process(*s.drone, s.p, L, R, n, clk, c); return; }
     if (s.net) {
         NetInsert* k_ = net.load(std::memory_order_acquire); if (k_ == nullptr) return;
@@ -797,7 +827,9 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
             const float f = interval ? float(i0 + 1) * (1.f / float(n)) : float(i0 + m) / float(n);
             for (int q = 0; q < mc::NKNOB; ++q) kp[q] = uLast[q] + (s.p[q] - uLast[q]) * f;
         }
+        if (tapSink) mcm->setTapSink(tapSink, i0);
         mcm->run(xl, xr, yl, yr, m, kp, clk.bpm, clk.pos16 + clk.inc16 * i0, clk.inc16);
+        if (tapSink) mcm->setTapSink(nullptr, 0);
         for (int j = 0; j < m; ++j) {
             const float a = std::isfinite(yl[j]) ? clampf(yl[j], -4, 4) : 0.f, b = std::isfinite(yr[j]) ? clampf(yr[j], -4, 4) : 0.f;
             wet += (target - wet) * wk;

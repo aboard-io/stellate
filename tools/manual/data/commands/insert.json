@@ -485,6 +485,20 @@
     "moth.use",
     "moth.set"
    ]
+  },
+  "insert.makeRoom": {
+   "about": "Dips a track each time that another track hits, so that the other is heard. It adds the effect Pump, set to listen to that track.",
+   "args": {
+    "key": "The track that needs the room, by its number.",
+    "keyPad": "One drum of that track, by its number, when it is a drum track. Without it, the lowest sounds of the whole kit set the dip."
+   },
+   "errors": "The two tracks are the same. The message is Choose another track to make room for. All 3 places are full.",
+   "example": "insert.makeRoom t=2 key=0",
+   "see": [
+    "insert.add",
+    "insert.param",
+    "pump"
+   ]
   }
  }
 }

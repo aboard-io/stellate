@@ -37,6 +37,13 @@ interface S88EngineModule {
   _s88_status(full: number): number;
   _s88_midi_out?: () => number; _s88_midi_out_data(): number; // MIDI out (section 60): the last block's
   _s88_host_clock?: (valid: number, playing: number, bpm: number, pos16: number) => void; // an outside clock, for the next block
+  _s88_tap_watch?: (placeKind: number, index: number, slot: number, kind: number) => number;
+  _s88_tap_stop?: (id: number) => number;
+  _s88_tap_stop_all?: () => void;
+  _s88_tap_active?: () => number;
+  _s88_tap_pack?: (id: number) => number;
+  _s88_tap_data?: () => number;
+  _s88_tap_error?: () => number;
 }
 declare var S88Engine: (o: { wasmBinary: ArrayBuffer; print(): void; printErr(): void }) => Promise<S88EngineModule>;
 
