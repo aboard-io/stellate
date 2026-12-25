@@ -90,7 +90,8 @@ Doc.listeners.push((why, ops) => {
   }
   const tracksChanged = ops.some(o => !o.path.length || (o.path[0] === 'tracks' && o.path.length <= 2));
   if (tracksChanged || U.track >= M.song.tracks.length) {
-    if (q.held.length || q.down.length) letGo(); else sealTurn();
+    // (only this knob's own turn is over: to close the step of undo here would cut a drag of the whole song into pieces)
+    if (q.held.length || q.down.length) letGo(); else turn.path = '';
     if (U.track >= M.song.tracks.length) C.front({ track: U.track });
     q.bar = 0;
   } else if (q.down.length && M.song.tracks[C.ctx().t]?.mode === 4) {

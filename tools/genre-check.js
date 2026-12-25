@@ -48,7 +48,7 @@ function players(B, song) {
 }
 const named = (p, want) => p.words.some(w => ['bass', 'chords', 'singer', 'drum kit'].includes(want) ? w === want : w.includes(want));
 /** a scale's pitches in half steps, by its name in a genre file */
-function pitches(G, B, w) { const r = G.make(Object.assign(JSON.parse(JSON.stringify(G.PLAIN)), { name: 'X', tune_scale: w }), {}).genre; return r && (G.Scales.steps(r.subj) || B.MODES[r.subj]); }
+function pitches(G, B, w) { const r = G.make(Object.assign(JSON.parse(JSON.stringify(G.PLAIN)), { name: 'X', tune_scale: w }), {}).genre; return r && (G.Scales.exact(r.subj) || B.MODES[r.subj]); }
 
 /** each claim against each song: [{claim, made, ok}] */
 function check(B, G, name, reading, seeds = SEEDS) {

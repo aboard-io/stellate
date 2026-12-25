@@ -342,7 +342,7 @@ ORATORIO	SACRED VOCAL	choral	Dublin	1742	stellate	CUSTOM	4/4			119	MAJOR	MAJOR	O
 ORCHESTRAL	SYMPHONIC	orchestral	Vienna	1750	common	CUSTOM	4/4			124	MAJOR	MAJOR		Double bass, model	String section, sampled	String quartet, model	CLASSICAL	—
 ORCHPSYCH	PSYCHEDELIA	rock	Oklahoma City	1999	stellate	CUSTOM	4/4			103	MAJOR	MAJOR	Loud room kit, sampled	Picked bass, model	Synth strings, sampled	Lead singer, sung	PSYCH ROCK	—
 ORGANUM	MEDIEVAL	chant	Paris	1200	stellate	ARC	6/8	DRONE	PYTHAGOREAN	108	DORIAN	DORIAN		Organum pair, sung	Cantor, sung	Cantor, sung	CHANT	preset tuning approximation, free timing, historical reconstruction
-OTTOMAN	TURKISH	world	Istanbul	1910	stellate	CUSTOM	3+2+2+3/8	HETEROPHONY		85	HOMAYUN	HOMAYUN	World kit, model	Cello, model	Oud, model	Shakuhachi, model	ARABIC	12-TET approximation
+OTTOMAN	TURKISH	world	Istanbul	1910	stellate	CUSTOM	3+2+2+3/8	HETEROPHONY		85	HIJAZ	HIJAZ	World kit, model	Cello, model	Oud, model	Shakuhachi, model	ARABIC	12-TET approximation
 OUTLAW CTRY	COUNTRY	folk	Austin	1973	stellate	CUSTOM	4/4			108	MAJOR	PENTA MAJOR	Room kit, model	Finger bass, model	Electric guitar, model	Lead singer, sung	COUNTRY	—
 OUTRUN	SYNTHWAVE	latin	Tokyo	1986	stellate	CUSTOM	4/4			144	MAJOR	MAJOR	Twelve-bit kit, sampled	Slap bass, sampled	FM piano, 6-op	Brass, FM	CITY POP	—
 OXYRHYNCHUS	ANCIENT	early	Oxyrhynchus	300	stellate	CUSTOM	4/4			92	MIXOLYDIAN	MIXOLYDIAN		Bass choir, sung	Soprano quartet, sung	Lead singer, sung	ANCIENT	historical reconstruction

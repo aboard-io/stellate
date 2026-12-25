@@ -4,7 +4,7 @@ let genre = {
   name: "OTTOMAN", group: "TURKISH",
   about: "Listen for the teslim, the tune that comes back four times, and for how each player gets to the same notes by another road",
   year: 1910, place: "Istanbul", tempo: [76, 94], meter: "3+2+2+3/8", key: ["G", "A", "D"],
-  scale: "homayun", tune_scale: "homayun",
+  scale: "hijaz", tune_scale: "hijaz",
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
@@ -51,7 +51,7 @@ let reading = {
   ],
   tempo: [72, 98],
   meter: ["3+2+2+3/8"],
-  scale: ["homayun", "hijaz"],
+  scale: ["hijaz"],
   steps: {kick: [0, 10, 12], snare: [6, 14]},
   chords: "none",
   has: ["ney", "tanbur", "kanun", "kemence", "frame drum"],
