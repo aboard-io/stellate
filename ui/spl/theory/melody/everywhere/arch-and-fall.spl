@@ -1,0 +1,20 @@
+# @title An arch and a fall
+# @about Two shapes for a phrase: up and back, and all the way down.
+
+let example = {
+  name: "An arch and a fall",
+  kind: "contour",
+  place: "Everywhere",
+  region: "Everywhere",
+  who: "Singers most of all",
+  bpm: 92,
+  parts: [{name: "TUNE", sound: "Flute, model", text: "c5@4 d5@4 e5@4 g5@4 | f5@4 d5@4 c5@8 | a5@4 g5@4 e5@4 d5@4 | c5@4 a4@4 g4@8"}],
+  marks: [{at: 0, len: 32, says: "An arch: up, and back"}, {at: 32, len: 32, says: "A fall: from the top to the bottom"}],
+  use: "Look at the shape before the notes. The arch comes home where it set out. The fall starts high, with a full breath, and ends low.",
+  varies: "Shapes like these are a listener's summary. Peoples who sing them have their own words for them, or none.",
+  sure: "own",
+  source: ["Wikipedia: Melodic motion", "The tune: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="melody/everywhere/arch-and-fall" thing=example play=true

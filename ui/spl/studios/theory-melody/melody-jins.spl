@@ -1,0 +1,20 @@
+# @title Moving to another jins
+# @icon modelFrom
+# @order 8
+# @about A maqam is made of smaller pieces, and one can be changed for another
+use "room"
+use "line"
+
+let room = {
+  title: "Moving to another jins", surface: "line",
+  lesson: [
+    over(on(begins(starting(singing("The lower piece", "Play C, D, E half-flat, F and G.", [1, 2, 3, 4, 5], "This is the jins Rast. A jins is a few notes that belong together, and has its own turns of phrase."), "bpm", 88), "scale/arab/rast", "1@4 2@4 3@4 4@4 5@8 4@4 3@4 2@4 1@12 -@16"), "Oud, sampled"), 1, "Low cello, sampled"),
+    singing("The upper piece", "Play from G to the high C.", [5, 6, 7, 8], "The same shape again, five notes higher. G belongs to both pieces."),
+    with_line(waiting("The hinge", "Make both notes on G wait.", 5, 2, "This note is the ghammaz. From here a player can go on in the same jins, or into another one."), "1@4 3@4 5@4 6@4 7@4 6@4 5@4 4@4 3@4"),
+    laying("Turn into Hijaz", "Lay Rast, then Hijaz above.", [{name: "Rast", text: "1@4 2@4 3@4 4@4 5@12 -@4"}, {name: "Rast above", text: "5@4 6@4 7@4 8@8 7@4 6@4 5@4"}, {name: "Hijaz above", text: "5@4 6@4 7@4 8@8 7@4 6@4 5@4", scale: "scale/arab/suznak"}, {name: "Home", text: "5@4 4@4 3@4 2@4 1@12 -@4"}], ["Rast", "Hijaz above"], "Two notes moved, and the colour changed. Hijaz has a wide step in its middle."),
+    laying("Go and come back", "Lay Rast, Hijaz above, and Home.", [{name: "Rast", text: "1@4 2@4 3@4 4@4 5@12 -@4"}, {name: "Rast above", text: "5@4 6@4 7@4 8@8 7@4 6@4 5@4"}, {name: "Hijaz above", text: "5@4 6@4 7@4 8@8 7@4 6@4 5@4", scale: "scale/arab/suznak"}, {name: "Home", text: "5@4 4@4 3@4 2@4 1@12 -@4"}], ["Rast", "Hijaz above", "Home"], "Out and home. A singer may visit many ajnas like this in one song."),
+    begins(rescaling("It has a name", "Choose the maqam with Rast below and Hijaz above: Suznak.", ["scale/arab/rast", "scale/arab/nikriz", "scale/arab/suznak"], "scale/arab/suznak", "When the visit becomes the rule, it is a maqam of its own, still in the family of Rast."), "scale/arab/rast", "1@4 3@4 5@8 6@4 7@4 8@8 7@4 6@4 5@8 3@4 1@12"),
+    begins(also(also(making("Make it yours", "Lay three pieces or more, and end at home.", 3, "You went through the maqam by your own road."), "move", false), "pieces", [{name: "Rast", text: "1@4 2@4 3@4 4@4 5@12 -@4"}, {name: "Rast above", text: "5@4 6@4 7@4 8@8 7@4 6@4 5@4"}, {name: "Hijaz above", text: "5@4 6@4 7@4 8@8 7@4 6@4 5@4", scale: "scale/arab/suznak"}, {name: "Home", text: "5@4 4@4 3@4 2@4 1@12 -@4"}]), "scale/arab/rast", ""),
+    keeping("Add your road to your song.", "Not a scale of eight notes, but small pieces and the doors between them.")
+  ]
+}

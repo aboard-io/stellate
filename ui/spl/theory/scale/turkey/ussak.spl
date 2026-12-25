@@ -1,0 +1,23 @@
+# @title Uşşak
+# @about Uşşak: a second that sinks when the tune comes home.
+
+let scale = {
+  name: "Uşşak",
+  kind: "makam",
+  place: "Turkey",
+  region: "West Asia",
+  who: "Singers, and players of tanbur, ney, kemençe, kanun and oud",
+  steps: [0, 181, 294, 498, 702, 792, 996],
+  names: ["Dügâh", "Segâh", "Çargâh", "Neva", "Hüseyni", "Acem", "Gerdaniye"],
+  king: 4,
+  rests: [1, 4],
+  parts: ["Uşşak on 1", "Buselik on 4"],
+  phrases: [[1, 2, 3, 4], [4, 3, 2, 1], [0, 1]],
+  use: "It leans on the fourth note. Players sing the second lower than it is written, most of all on the way home.",
+  varies: "The values are those of the written theory, which cuts the octave in 53. Players are often measured somewhere else, most of all on the second and third notes.",
+  sure: "sources",
+  source: ["Wikipedia: Uşşak (Turkish makam)", "Wikipedia: Turkish makam"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/turkey/ussak" thing=scale play=true

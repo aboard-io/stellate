@@ -1,0 +1,27 @@
+# @title Deshkar
+# @about Deshkar: the notes of Bhupali with the weight in another place.
+
+let scale = {
+  name: "Deshkar",
+  native: "देशकार",
+  kind: "raga",
+  place: "North India, Pakistan and Bangladesh",
+  region: "South Asia",
+  who: "Singers, and players of sitar, sarod, sarangi and bansuri",
+  steps: [0, 200, 400, 700, 900],
+  names: ["Sa", "Re", "Ga", "Pa", "Dha"],
+  up: [1, 2, 3, 4, 5],
+  down: [1, 2, 3, 4, 5],
+  king: 5,
+  second: 3,
+  rests: [1, 5],
+  phrases: [[6, 5, 4], [3, 4, 5, 4], [3, 2, 1]],
+  time: "Morning",
+  use: "Its five notes are those of Bhupali. Deshkar stays in the upper half and leans on Dha. Bhupali stays lower and leans on Ga. Players take care not to let one turn into the other.",
+  varies: "The twelve keys only stand near the notes. Singers place several of them higher or lower, and move into them from the side. Teachers and houses of singers differ on the weights and the phrases.",
+  sure: "varies",
+  source: ["Wikipedia: Bhupali", "The weights: as commonly taught"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/north-india/deshkar" thing=scale play=true

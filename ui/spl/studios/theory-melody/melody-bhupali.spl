@@ -1,0 +1,19 @@
+# @title Raga Bhupali
+# @icon singer
+# @order 5
+# @about The same five notes, and what makes them one raga and not another
+use "room"
+use "line"
+
+let room = {
+  title: "Raga Bhupali", surface: "line",
+  lesson: [
+    over(on(begins(starting(singing("Five names", "Play Sa, Re, Ga, Pa, Dha, and the high Sa.", [1, 2, 3, 4, 5, 6], "These are the names North Indian singers use. There is no Ma and no Ni in Bhupali."), "bpm", 76), "scale/north-india/bhupali", "3@4 2@4 1@4 0@4 1@4 2@4 3@8"), "Sitar, model"), 1, "Tanpura, synth"),
+    with_line(waiting("Lean on Ga", "Make both notes on Ga wait.", 3, 2, "Ga is the vadi, the note that speaks loudest. Dha is the samvadi, the one that answers it."), "3@4 2@4 1@4 2@4 3@4 4@4 2@4 1@4"),
+    with_line(sliding("Come down through a slide", "Slide into the last Ga from Pa.", 6, 4, "This glide is a meend. In Bhupali, Pa to Ga is often made with one."), "3@4 4@4 5@4 4@8 2@4 3@12"),
+    laying("Say its phrases", "Lay the opening, the climb and the way home.", [{name: "Opening", text: "3@4 2@4 1@4 0@4 1@4 2@4 3@8"}, {name: "Climb", text: "3@4 4@4 5@4 6@12 5@4 4@4"}, {name: "Home", text: "3<4@8 2@4 3@4 2@4 1@12"}], ["Opening", "Climb", "Home"], "A raga is known by phrases like these. The row of notes alone is not enough."),
+    begins(waiting("The same notes, another raga", "This is Deshkar. Make both notes on Dha wait.", 5, 2, "Not one note is new. Deshkar sits high, leans on Dha, and belongs to the morning. Bhupali is for the evening."), "scale/north-india/deshkar", "6@4 5@4 4@4 5@4 3@4 4@4 5@4 4@4"),
+    begins(also(making("Make it yours", "Back to Bhupali. Change three notes, and rest on Ga or Sa.", 3, "A player does this for an hour, and never runs out."), "rows", [0, 6]), "scale/north-india/bhupali", "3@4 2@4 3@4 4@4 3<4@4 2@4 0@4 1@12"),
+    keeping("Add your Bhupali to your song.", "Five notes, where they rest, and how they move: together that is a raga.")
+  ]
+}

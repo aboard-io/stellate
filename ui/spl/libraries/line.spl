@@ -1,0 +1,141 @@
+# LINE, part of SPL's standard library: the steps of a melody lesson (ui/spl/studios/theory-melody). A line in a scale of the
+# theory shelf goes round, and each step asks for one thing done to it. The surface "line" (ui/os/app/line-room.js) measures it.
+#   use "room"
+#   use "line"
+#   let room = {title: "Bhupali", surface: "line", lesson: [ begins(singing("Up the scale", "Play the notes in order, from the bottom.", [1, 2, 3, 4, 5, 6], "..."), "scale/north-india/bhupali", "3@4 2@4 1@8") ]}
+# A line is notes of the scale, counted from 1, each with its length in sixteenths: 3@4. What else a note can say is in
+# ui/os/music/line.js: 3<2@4 slides from the second note, 3w@8 waves slowly, -@4 is a rest.
+
+# ---- what a step asks
+# play these notes of the scale, one after another
+def singing(goal, ask, notes, recap)
+  return {set: {}, goal: goal, ask: ask, keys: true, show: [{do: "line"}], check: {line: {sung: notes}}, recap: recap}
+end
+# listen for so many seconds, then press Next
+def hearing(goal, ask, secs, recap)
+  return {set: {}, goal: goal, ask: ask, show: [], check: {listened: secs}, recap: recap}
+end
+# move notes of the line. AT is a list of [which note, to what]; only these can be moved
+def moving(goal, ask, at, recap)
+  return {set: {}, goal: goal, ask: ask, move: map(at, x => x[0]), show: [{do: "line"}], check: {line: {at: at}}, recap: recap}
+end
+# move any note until the line has a shape: arch, bowl, rise, fall, wave, level. WAY is one answer, for Show me
+def shaping(goal, ask, shape, way, recap)
+  return {set: {}, goal: goal, ask: ask, move: true, way: way, show: [{do: "line"}], check: {line: {shape: {is: shape}}}, recap: recap}
+end
+# move notes until the line has N moves of more than one note, no more and no fewer
+def leaping(goal, ask, n, way, recap)
+  return {set: {}, goal: goal, ask: ask, move: true, way: way, show: [{do: "line"}], check: {line: {leaps: n}}, recap: recap}
+end
+# leave these notes out, counted along the line
+def leaving(goal, ask, which, recap)
+  return {set: {}, goal: goal, ask: ask, press: "leave", show: [{do: "line"}], check: {line: {quiet: which}}, recap: recap}
+end
+# make N of the line's places on this note longer, and no other
+def waiting(goal, ask, note, n, recap)
+  return {set: {}, goal: goal, ask: ask, press: "long", show: [{do: "line"}], check: {line: {long: {note: note, n: n}}}, recap: recap}
+end
+# hold another note under the line, out of AMONG
+def holding(goal, ask, among, note, recap)
+  return {set: {}, goal: goal, ask: ask, lows: among, show: [{do: "line"}], check: {line: {low: note}}, recap: recap}
+end
+# the same line in another scale, out of AMONG (their names on the shelf)
+def rescaling(goal, ask, among, to, recap)
+  return {set: {}, goal: goal, ask: ask, scales: among, show: [{do: "line"}], check: {line: {scale: to}}, recap: recap}
+end
+# tune one note of the scale to between LO and HI cents over the first
+def pitching(goal, ask, note, lo, hi, recap)
+  return {set: {}, goal: goal, ask: ask, pitch: note, show: [{do: "line"}], check: {line: {pitch: {note: note, lo: lo, hi: hi}}}, recap: recap}
+end
+# lay phrases one after another. PIECES is a list of {name, text}, or {name, text, scale} for one in another scale
+def laying(goal, ask, pieces, order, recap)
+  return {set: {}, goal: goal, ask: ask, pieces: pieces, show: [{do: "line"}], check: {line: {laid: order}}, recap: recap}
+end
+# slide into the I-th note of the line from another note of the scale
+def sliding(goal, ask, i, from, recap)
+  return {set: {}, goal: goal, ask: ask, press: "slide", from: from, show: [{do: "line"}], check: {line: {slid: {i: i, from: from}}}, recap: recap}
+end
+# the slide into the I-th note, from FROM, between LO and HI milliseconds long
+def slowing(goal, ask, i, from, lo, hi, recap)
+  return {set: {}, goal: goal, ask: ask, slideBar: true, show: [{do: "line"}], check: {line: {slid: {i: i, from: from, lo: lo, hi: hi}}}, recap: recap}
+end
+# put an ornament on the I-th note, out of AMONG: wave, shake, touch, turn, flips, roll
+def gracing(goal, ask, i, among, is, recap)
+  return {set: {}, goal: goal, ask: ask, press: "grace", graces: among, show: [{do: "line"}], check: {line: {graced: {i: i, is: is}}}, recap: recap}
+end
+# the waves, shakes or flips go between LO and HI times a second
+def speeding(goal, ask, lo, hi, recap)
+  return {set: {}, goal: goal, ask: ask, rateBar: true, show: [{do: "line"}], check: {line: {rate: {lo: lo, hi: hi}}}, recap: recap}
+end
+# hear these players and no others: TUNE, SECOND, LOW NOTE
+def players(goal, ask, which, recap)
+  return {set: {}, goal: goal, ask: ask, players: true, show: [{do: "line"}], check: {line: {parts: which}}, recap: recap}
+end
+# the second player so many milliseconds behind the first
+def trailing(goal, ask, lo, hi, recap)
+  return {set: {}, goal: goal, ask: ask, players: true, behindBar: true, show: [{do: "line"}], check: {line: {behind: {lo: lo, hi: hi}}}, recap: recap}
+end
+# say which shape is heard, with nothing drawn: arch, bowl, rise, fall, wave, level
+def picking(goal, ask, among, shape, recap)
+  return {set: {}, goal: goal, ask: ask, blind: true, shapes: among, show: [{do: "line"}], check: {line: {picked: shape}}, recap: recap}
+end
+# your own: at least N things changed. Add what may be changed with can_move, can_leave and the rest
+def making(goal, ask, n, recap)
+  return {set: {}, goal: goal, ask: ask, move: true, show: [], check: {line: {made: n}}, recap: recap}
+end
+# the last step of every lesson: put what you made in your song
+def keeping(ask, recap)
+  return {set: {}, goal: "Take it with you", ask: ask, keep: true, show: [], check: {line: {kept: true}}, recap: recap}
+end
+
+# ---- what a step starts from
+# a scale of the shelf, and a line in it
+def begins(s, id, line)
+  let x = s.set
+  x.scale = id
+  x.line = line
+  s.set = x
+  return s
+end
+# another line
+def with_line(s, line)
+  let x = s.set
+  x.line = line
+  s.set = x
+  return s
+end
+# a second player's line, and its sound
+def with_second(s, line, sound)
+  let x = s.set
+  x.other = line
+  x.sound2 = sound
+  s.set = x
+  return s
+end
+# the sound of the line
+def on(s, sound)
+  let x = s.set
+  x.sound = sound
+  s.set = x
+  return s
+end
+# the note held under it, and what holds it
+def over(s, note, sound)
+  let x = s.set
+  x.low = note
+  x.lowSound = sound
+  s.set = x
+  return s
+end
+# anything else a step starts from: bpm, slide, rate, behind, hear, exact
+def starting(s, name, value)
+  let x = s.set
+  x[name] = value
+  s.set = x
+  return s
+end
+# what else may be changed in a step, by its name: press, graces, lows, scales, pieces, rows
+def also(s, name, value)
+  s[name] = value
+  return s
+end

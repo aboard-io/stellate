@@ -1,0 +1,28 @@
+# @title Malkauns
+# @about Malkauns: five notes, none of them Re or Pa.
+
+let scale = {
+  name: "Malkauns",
+  native: "मालकौंस",
+  said: "Hindolam in the south",
+  kind: "raga",
+  place: "North India, Pakistan and Bangladesh",
+  region: "South Asia",
+  who: "Singers, and players of sitar, sarod, sarangi and bansuri",
+  steps: [0, 300, 500, 800, 1000],
+  names: ["Sa", "ga", "Ma", "dha", "ni"],
+  up: [1, 2, 3, 4, 5],
+  down: [1, 2, 3, 4, 5],
+  king: 3,
+  second: 1,
+  rests: [1, 3],
+  phrases: [[0, 1, 2, 3], [6, 5, 4, 3, 2, 3, 2, 1]],
+  time: "Late night",
+  use: "Slow, low and grave. It leans on Ma, and the tanpura is tuned to Sa and Ma, for there is no Pa.",
+  varies: "The twelve keys only stand near the notes. Singers place several of them higher or lower, and move into them from the side. Teachers and houses of singers differ on the weights and the phrases.",
+  sure: "sources",
+  source: ["Wikipedia: Malkauns"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/north-india/malkauns" thing=scale play=true

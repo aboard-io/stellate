@@ -1,0 +1,313 @@
+{
+ "about": "The `line` library makes the steps of a melody lesson. Each function returns one step, which says what the learner does and how the lesson checks it.",
+ "intro": "A lesson is a room with the surface `\"line\"` and a list of these steps. A line in a scale from the shelf of [the music of the world](../theory.md) goes round while the learner works.\n\nA line is a string of notes of the scale. Each has its length in sixteenths. The third note for one beat is `3@4`. The last note below the first is `0`, and a rest is `-@4`. A slide from the second note is `3<2@8`. A letter after the note is an ornament: `w` a slow wave, `s` a shake, `k` a touch, `t` a turn, `f` quick flips up, `r` a roll.",
+ "guide": [
+  "theory",
+  "studios"
+ ],
+ "functions": {
+  "singing": {
+   "about": "Asks for notes of the scale, played one after another.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "notes": "(list) The notes to play, counted from 1.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"line\"\nlet one = singing(\"Up\", \"Play three notes.\", [1, 2, 3], \"That is up.\")\nsay one.goal"
+  },
+  "hearing": {
+   "about": "Asks the learner to listen for a time.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "secs": "(number) How many seconds.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"line\"\nlet one = hearing(\"A step\", \"Do this.\", 8, \"That was it.\")\nsay one.goal"
+  },
+  "moving": {
+   "about": "Asks for notes of the line to be moved. Only those notes can move.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "at": "(list) Pairs of a place in the line and the note it goes to, both counted from 1.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"line\"\nlet one = moving(\"A step\", \"Do this.\", [[8, 1]], \"That was it.\")\nsay one.goal"
+  },
+  "shaping": {
+   "about": "Asks for a line with a shape. Any notes with that shape are right.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "shape": "(string) `\"arch\"`, `\"bowl\"`, `\"rise\"`, `\"fall\"`, `\"wave\"` or `\"level\"`.",
+    "way": "(list) One right answer, for **Show me**.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"line\"\nlet one = shaping(\"A step\", \"Do this.\", \"arch\", [1, 3, 5, 4, 2], \"That was it.\")\nsay one.goal"
+  },
+  "leaping": {
+   "about": "Asks for a line with a number of leaps. A leap is a move of more than one note of the scale.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "n": "(number) How many.",
+    "way": "(list) One right answer, for **Show me**.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"line\"\nlet one = leaping(\"A step\", \"Do this.\", 1, [1, 2, 5, 4], \"That was it.\")\nsay one.goal"
+  },
+  "leaving": {
+   "about": "Asks for notes to be left out.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "which": "(list) The places in the line counted from 1, or for `players` the names of the parts.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"line\"\nlet one = leaving(\"A step\", \"Do this.\", [2, 4], \"That was it.\")\nsay one.goal"
+  },
+  "waiting": {
+   "about": "Asks for the line to wait on one note of the scale.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "note": "(number) A note of the scale, counted from 1.",
+    "n": "(number) How many.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"line\"\nlet one = waiting(\"A step\", \"Do this.\", 3, 2, \"That was it.\")\nsay one.goal"
+  },
+  "holding": {
+   "about": "Asks for another note to be held under the line.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "among": "(list) What there is to choose from.",
+    "note": "(number) A note of the scale, counted from 1.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"line\"\nlet one = holding(\"A step\", \"Do this.\", [1, 5], 5, \"That was it.\")\nsay one.goal"
+  },
+  "rescaling": {
+   "about": "Asks for the same line in another scale.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "among": "(list) What there is to choose from.",
+    "to": "(string) The name of the scale on the shelf.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"line\"\nlet one = rescaling(\"A step\", \"Do this.\", [\"scale/europe/major\", \"scale/europe/dorian\"], \"scale/europe/dorian\", \"That was it.\")\nsay one.goal"
+  },
+  "pitching": {
+   "about": "Asks for the exact pitch of one note, in cents above the first.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "note": "(number) A note of the scale, counted from 1.",
+    "lo": "(number) The lowest value that counts.",
+    "hi": "(number) The highest value that counts.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"line\"\nlet one = pitching(\"A step\", \"Do this.\", 3, 340, 360, \"That was it.\")\nsay one.goal"
+  },
+  "laying": {
+   "about": "Asks for phrases to be laid one after another.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "pieces": "(list) The phrases: maps with `name`, `text` and, for one in another scale, `scale`.",
+    "order": "(list) The names of the phrases in the order asked for.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"line\"\nlet one = laying(\"A step\", \"Do this.\", [{name: \"Call\", text: \"1@4 2@4 3@8\"}], [\"Call\", \"Call\"], \"That was it.\")\nsay one.goal"
+  },
+  "sliding": {
+   "about": "Asks for a slide into a note.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "i": "(number) The place in the line, counted from 1.",
+    "from": "(number) The note of the scale that the slide comes from.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"line\"\nlet one = sliding(\"A step\", \"Do this.\", 3, 4, \"That was it.\")\nsay one.goal"
+  },
+  "slowing": {
+   "about": "Asks for a slide of a length in milliseconds.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "i": "(number) The place in the line, counted from 1.",
+    "from": "(number) The note of the scale that the slide comes from.",
+    "lo": "(number) The lowest value that counts.",
+    "hi": "(number) The highest value that counts.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"line\"\nlet one = slowing(\"A step\", \"Do this.\", 3, 4, 500, 700, \"That was it.\")\nsay one.goal"
+  },
+  "gracing": {
+   "about": "Asks for an ornament on a note.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "i": "(number) The place in the line, counted from 1.",
+    "among": "(list) What there is to choose from.",
+    "is": "(string) The ornament: `\"wave\"`, `\"shake\"`, `\"touch\"`, `\"turn\"`, `\"flips\"` or `\"roll\"`.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"line\"\nlet one = gracing(\"A step\", \"Do this.\", 3, [\"touch\", \"turn\"], \"turn\", \"That was it.\")\nsay one.goal"
+  },
+  "speeding": {
+   "about": "Asks for the speed of an ornament, in times a second.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "lo": "(number) The lowest value that counts.",
+    "hi": "(number) The highest value that counts.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"line\"\nlet one = speeding(\"A step\", \"Do this.\", 4, 6, \"That was it.\")\nsay one.goal"
+  },
+  "players": {
+   "about": "Asks for some players to be heard and the others not.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "which": "(list) The places in the line counted from 1, or for `players` the names of the parts.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"line\"\nlet one = players(\"A step\", \"Do this.\", [\"TUNE\"], \"That was it.\")\nsay one.goal"
+  },
+  "trailing": {
+   "about": "Asks for the second player to be late, by a number of milliseconds.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "lo": "(number) The lowest value that counts.",
+    "hi": "(number) The highest value that counts.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"line\"\nlet one = trailing(\"A step\", \"Do this.\", 60, 140, \"That was it.\")\nsay one.goal"
+  },
+  "picking": {
+   "about": "Asks which shape a line has, with nothing drawn.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "among": "(list) What there is to choose from.",
+    "shape": "(string) `\"arch\"`, `\"bowl\"`, `\"rise\"`, `\"fall\"`, `\"wave\"` or `\"level\"`.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"line\"\nlet one = picking(\"A step\", \"Do this.\", [\"arch\", \"fall\"], \"fall\", \"That was it.\")\nsay one.goal"
+  },
+  "making": {
+   "about": "Asks for changes of the learner's own.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "n": "(number) How many.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"line\"\nlet one = making(\"A step\", \"Do this.\", 2, \"That was it.\")\nsay one.goal"
+  },
+  "keeping": {
+   "about": "Offers the line for the open song. It is the last step of a lesson.",
+   "params": {
+    "ask": "(string) The sentence that says what to do.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"line\"\nlet one = keeping(\"Do this.\", \"That was it.\")\nsay one.goal"
+  },
+  "begins": {
+   "about": "Sets the scale and the line that a step starts from.",
+   "params": {
+    "s": "(map) A step.",
+    "id": "(string) The name of a scale on the shelf.",
+    "line": "(string) The line, such as `\"1@4 3<2@8\"`."
+   },
+   "returns": "the step, changed",
+   "example": "use \"line\"\nlet one = making(\"A step\", \"Change two notes.\", 2, \"That was it.\")\nlet two = begins(one, \"scale/europe/major\", \"1@4 2@4 3@8\")\nsay two.goal"
+  },
+  "with_line": {
+   "about": "Sets the line that a step starts from.",
+   "params": {
+    "s": "(map) A step.",
+    "line": "(string) The line, such as `\"1@4 3<2@8\"`."
+   },
+   "returns": "the step, changed",
+   "example": "use \"line\"\nlet one = making(\"A step\", \"Change two notes.\", 2, \"That was it.\")\nlet two = with_line(one, \"1@4 2@4 3@8\")\nsay two.goal"
+  },
+  "with_second": {
+   "about": "Gives the second player a line and a sound.",
+   "params": {
+    "s": "(map) A step.",
+    "line": "(string) The line, such as `\"1@4 3<2@8\"`.",
+    "sound": "(string) The name of a preset."
+   },
+   "returns": "the step, changed",
+   "example": "use \"line\"\nlet one = making(\"A step\", \"Change two notes.\", 2, \"That was it.\")\nlet two = with_second(one, \"1@8 3@8\", \"Koto, model\")\nsay two.goal"
+  },
+  "on": {
+   "about": "Sets the sound of the line.",
+   "params": {
+    "s": "(map) A step.",
+    "sound": "(string) The name of a preset."
+   },
+   "returns": "the step, changed",
+   "example": "use \"line\"\nlet one = making(\"A step\", \"Change two notes.\", 2, \"That was it.\")\nlet two = on(one, \"Flute, model\")\nsay two.goal"
+  },
+  "over": {
+   "about": "Sets the note held under the line, and its sound. The note 0 is none.",
+   "params": {
+    "s": "(map) A step.",
+    "note": "(number) A note of the scale, counted from 1.",
+    "sound": "(string) The name of a preset."
+   },
+   "returns": "the step, changed",
+   "example": "use \"line\"\nlet one = making(\"A step\", \"Change two notes.\", 2, \"That was it.\")\nlet two = over(one, 1, \"Harmonium, model\")\nsay two.goal"
+  },
+  "starting": {
+   "about": "Sets one other thing that a step starts from: `\"bpm\"`, `\"slide\"`, `\"rate\"`, `\"behind\"`, `\"hear\"` or `\"exact\"`.",
+   "params": {
+    "s": "(map) A step.",
+    "name": "(string) The name of the setting.",
+    "value": "(any) Its value."
+   },
+   "returns": "the step, changed",
+   "example": "use \"line\"\nlet one = making(\"A step\", \"Change two notes.\", 2, \"That was it.\")\nlet two = starting(one, \"bpm\", 88)\nsay two.goal"
+  },
+  "also": {
+   "about": "Adds one more thing that the learner can change in a step: `\"press\"`, `\"graces\"`, `\"lows\"`, `\"scales\"`, `\"pieces\"`, `\"flip\"`, `\"pitch\"` or `\"rows\"`.",
+   "params": {
+    "s": "(map) A step.",
+    "name": "(string) The name of the setting.",
+    "value": "(any) Its value."
+   },
+   "returns": "the step, changed",
+   "example": "use \"line\"\nlet one = making(\"A step\", \"Change two notes.\", 2, \"That was it.\")\nlet two = also(one, \"flip\", true)\nsay two.goal"
+  }
+ }
+}

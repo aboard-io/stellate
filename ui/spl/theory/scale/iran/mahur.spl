@@ -10,13 +10,14 @@ let scale = {
   who: "Singers, and players of tar, setar, santur, kamancheh and ney",
   steps: [0, 200, 400, 500, 700, 900, 1100],
   names: ["C", "D", "E", "F", "G", "A", "B"],
-  king: 5,
-  rests: [1, 5],
-  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
-  use: "Bright and wide. Its later gushehs climb high and change notes on the way.",
-  varies: "The koron, the lowered note, is not half of anything. Measured players put it anywhere from about 125 to 165 cents above the note below.",
+  king: 2,
+  second: 5,
+  rests: [1, 2],
+  phrases: [[1, 2, 3, 2, 1], [2, 3, 4, 5, 4, 3, 2], [3, 2, 1, 0, 1]],
+  use: "Bright and wide. The opening keeps coming back to the second note, which is its witness, and closes on the first. The gushehs after it climb, and some of them change notes on the way.",
+  varies: "The notes stand near the major scale. In the upper octave the seventh is often taken lower. Which gushehs are played, and how many, is the player's choice.",
   sure: "varies",
-  source: ["Wikipedia: Dastgah"],
+  source: ["Wikipedia: Dastgāh-e Māhur", "Wikipedia: Dastgah"],
 }
 
 # hear it: this puts it in the song

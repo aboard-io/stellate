@@ -633,6 +633,8 @@ interface S88AppApi {
   roomCubeId(): string;
   /** the chip's cube registers edited as a path through the keys' cube: a place a tick on all three */
   roomChipEdit(): CubePathEdit;
+  /** the melody lessons' surface (os/app/line-room.js): the line as it stands, where the music is in it, how its notes bend, and what of it goes in a song */
+  lineRoom: { now(): any; at(): number | null; flash(): Record<string, number>; how(): LineHow; msStep(): number; changes(): number; made(): { id: string, thing: any } };
   /** the rhythm lessons' surface (os/app/rhythm-room.js): the cycle as it stands, where the music is in it, your taps */
   rhythmRoom: { now(): { id: string, t: number, thing: WorldThing | null, hits: Note[], rows: string[], heard: string[], turn: number, kept: boolean }; at(): number | null; taps(): { ms: number, ok: boolean, pad: number, id: number }[]; flash(): number[]; lag(): number; targets(on: any): { at: number[], len: number }; late(row: string): number; hands(): { on: any, pad?: number }[]; made(): { id: string, notes: Note[], swing: number } };
   /** the voice lessons' surface (os/app/voices-room.js): the piece as it stands, where the music is in it, what you sing */

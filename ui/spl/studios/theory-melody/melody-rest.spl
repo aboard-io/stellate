@@ -1,0 +1,20 @@
+# @title Where to rest
+# @icon pin
+# @order 2
+# @about The same five notes with another home
+use "room"
+use "line"
+
+let room = {
+  title: "Where to rest", surface: "line",
+  lesson: [
+    over(on(begins(starting(singing("Find home", "Listen to where the tune ends. Play that note twice.", [1, 1], "Gong is home here. The tune goes away from it and comes back."), "bpm", 92), "scale/china/gong", "3@4 5@4 4@8 3@4 2@4 1@8 2@4 3@4 5@4 4@4 3@4 2@4 1@8"), "Flute, model"), 1, "Low cello, sampled"),
+    moving("Leave it open", "Move the last note up to shang.", [[13, 2]], "Now it asks, and wants an answer. The tune is the same but for one note."),
+    with_line(holding("Another home", "Keep the notes, and hold yu under them.", [1, 5], 5, "Nothing in the tune has changed. With yu below, the same five notes lean on another place."), "3@4 5@4 4@8 3@4 2@4 1@8 2@4 3@4 5@4 4@4 3@4 2@4 1@8"),
+    also(moving("Land on it", "Bring the last note down to the low yu.", [[13, 0]], "Now yu is home. Chinese theory names a mode for the note it comes home to: this was gong, and is now yu."), "rows", [0, 6]),
+    with_line(waiting("Give it time", "Make both notes on yu wait.", 5, 2, "Where a tune waits is as strong a sign of home as where it ends."), "5@4 4@4 3@4 5@4 4@4 3@4 2@4 0@8"),
+    over(begins(rescaling("Keep the place, change the steps", "Choose the scale named Yu.", ["scale/china/gong", "scale/china/zhi", "scale/china/yu"], "scale/china/yu", "Before, home moved and the notes stayed. Now home stays and the notes move round it. Both ways give the yu mode."), "scale/china/gong", "1@4 2@4 3@8 4@4 3@4 2@8 3@4 2@4 1@16"), 1, "Low cello, sampled"),
+    also(making("Make it yours", "Change three things: notes, or the note held under them.", 3, "You chose where it rests, and that is half of a mode."), "lows", [1, 4, 5]),
+    keeping("Add your tune to your song.", "Five notes, and as many homes as you care to give them.")
+  ]
+}

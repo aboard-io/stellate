@@ -1,0 +1,24 @@
+# @title Huzam
+# @about Huzam: it starts and ends on a half-flat.
+
+let scale = {
+  name: "Huzam",
+  native: "هزام",
+  kind: "maqam",
+  place: "The Arab world",
+  region: "West Asia",
+  who: "Singers, and players of oud, qanun, nay and violin",
+  steps: [0, 150, 350, 450, 750, 850, 1050],
+  names: ["E half-flat", "F", "G", "A flat", "B", "C", "D"],
+  king: 3,
+  rests: [1, 3],
+  parts: ["Sikah on 1", "Hijaz on 3"],
+  phrases: [[1, 2, 3], [3, 4, 5, 6], [3, 2, 1]],
+  use: "One of the Sikah family, which have a home note between the keys. It leans on its third note, and Hijaz starts there.",
+  varies: "Written to the nearest quarter tone. Players place the notes by ear, and Cairo, Aleppo and Tunis do not agree. No one value is right.",
+  sure: "varies",
+  source: ["Wikipedia: Arabic maqam", "Wikipedia: Segah", "Its upper jins: as commonly taught"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/arab/huzam" thing=scale play=true

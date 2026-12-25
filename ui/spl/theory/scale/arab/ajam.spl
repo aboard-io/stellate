@@ -1,0 +1,24 @@
+# @title Ajam
+# @about Ajam: near the major scale.
+
+let scale = {
+  name: "Ajam",
+  native: "عجم",
+  kind: "maqam",
+  place: "The Arab world",
+  region: "West Asia",
+  who: "Singers, and players of oud, qanun, nay and violin",
+  steps: [0, 200, 400, 500, 700, 900, 1100],
+  names: ["B flat", "C", "D", "E flat", "F", "G", "A"],
+  king: 5,
+  rests: [1, 5],
+  parts: ["Ajam on 1", "Ajam on 5"],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  use: "The name means Persian. Its row is nearly the major scale, with a third that many players take a little lower.",
+  varies: "Written to the nearest quarter tone. Players place the notes by ear, and Cairo, Aleppo and Tunis do not agree. No one value is right.",
+  sure: "sources",
+  source: ["Wikipedia: Ajam (maqam)", "Wikipedia: Arabic maqam"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/arab/ajam" thing=scale play=true

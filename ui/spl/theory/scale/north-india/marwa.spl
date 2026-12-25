@@ -1,0 +1,27 @@
+# @title Marwa
+# @about Marwa: a sunset raga that keeps you from the home note.
+
+let scale = {
+  name: "Marwa",
+  native: "मारवा",
+  kind: "raga",
+  place: "North India, Pakistan and Bangladesh",
+  region: "South Asia",
+  who: "Singers, and players of sitar, sarod, sarangi and bansuri",
+  steps: [0, 100, 400, 600, 900, 1100],
+  names: ["Sa", "re", "Ga", "Ma sharp", "Dha", "Ni"],
+  up: [2, 3, 4, 5, 6],
+  down: [1, 2, 3, 4, 5, 6],
+  king: 2,
+  second: 5,
+  rests: [2, 5],
+  phrases: [[0, 2, 3, 4, 5], [5, 4, 3, 2], [3, 4, 3, 2, 1]],
+  time: "Sunset",
+  use: "There is no Pa, and Sa is held back for a long time. re and Dha take the weight, so when Sa comes it is a relief.",
+  varies: "The twelve keys only stand near the notes. Singers place several of them higher or lower, and move into them from the side. Teachers and houses of singers differ on the weights and the phrases.",
+  sure: "sources",
+  source: ["Wikipedia: Marva (raga)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/north-india/marwa" thing=scale play=true

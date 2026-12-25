@@ -1,0 +1,23 @@
+# @title Nikriz
+# @about Nikriz: a wide step below the fifth.
+
+let scale = {
+  name: "Nikriz",
+  kind: "makam",
+  place: "Turkey",
+  region: "West Asia",
+  who: "Singers, and players of tanbur, ney, kemençe, kanun and oud",
+  steps: [0, 204, 317, 589, 702, 906, 1087],
+  names: ["Rast", "Dügâh", "Dik Kürdî", "Nim Hicaz", "Neva", "Hüseyni", "Eviç"],
+  king: 5,
+  rests: [1, 5],
+  parts: ["Nikriz on 1", "Rast on 5"],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  use: "The tune climbs. Coming down, the seventh may be lower, at 996 cents.",
+  varies: "The values are those of the written theory, which cuts the octave in 53. Players are often measured somewhere else, most of all on the second and third notes.",
+  sure: "sources",
+  source: ["Wikipedia: Nikriz", "Wikipedia: Turkish makam"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/turkey/nikriz" thing=scale play=true

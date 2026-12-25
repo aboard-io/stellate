@@ -1,0 +1,20 @@
+# @title Rast
+# @icon studioOsc
+# @order 7
+# @about A third between major and minor, and who puts it where
+use "room"
+use "line"
+
+let room = {
+  title: "Rast", surface: "line",
+  lesson: [
+    over(on(begins(starting(singing("From the bottom", "Play the first five notes of Rast.", [1, 2, 3, 4, 5], "The third note is not on a piano. It lies between E flat and E, and is written E half-flat."), "bpm", 88), "scale/arab/rast", "1@4 2@4 3@8 4@4 3@4 2@4 1@4 2@4 3@4 4@4 5@12 -@4"), "Oud, sampled"), 1, "Low cello, sampled"),
+    begins(starting(pitching("Tune the third", "It is set too high. Bring it to about 350 cents.", 3, 340, 360, "A piano has 300 and 400. This is halfway, as Arabic music is written since the last century."), "exact", {"3": 400}), "scale/arab/rast", "1@4 2@4 3@12 4@4 3@4 2@4 1@16"),
+    pitching("The same name in Istanbul", "Now raise it to between 375 and 395 cents.", 3, 375, 395, "The Turkish Rast has its third here, near 385. The name and the rows are cousins, and neither is out of tune."),
+    begins(waiting("Rest on the fifth", "Make both notes on G wait.", 5, 2, "Rast sets out from its first note and settles on its fifth."), "scale/arab/rast", "1@4 2@4 3@4 5@4 4@4 3@4 4@4 5@4"),
+    with_line(pitching("Coming down", "The tune comes down from the top. Lower its B to about 1000 cents.", 7, 990, 1010, "Going up it is B half-flat. Coming down, players often take B flat."), "8@8 7@8 6@4 5@12 4@4 3@4 2@4 1@20"),
+    begins(moving("Close it", "It stops on D, in the air. Bring the last note home, to C.", [[9, 1]], "The closing formula is the qafla. Listeners wait for it, and call out when it is good."), "scale/arab/rast", "5@4 4@4 3@4 4@4 3@4 2@4 3@4 2@4 2@16"),
+    also(with_line(making("Make it yours", "Change three things: notes, or the pitch of the third.", 3, "Where you put that third is yours to hear."), "1@4 2@4 3@8 4@4 5@8 4@4 3@4 2@4 1@12"), "pitch", 3),
+    keeping("Add your Rast to your song.", "Singers in Cairo, Aleppo and Tunis put the third in different places, and all of them are right.")
+  ]
+}

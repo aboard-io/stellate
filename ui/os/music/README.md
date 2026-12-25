@@ -131,5 +131,6 @@ The theory shelf (docs/THEORY-PLAN.md): the records of ui/spl/theory, by id.
 - `abc.js`
 - `automata.js`
 - `world.js`
+- `line.js` (`S88Line`): a melody in the notes of a scale: reading it, its bends and ornaments, its shape, a scale's phrases
 
 Uses: engine.

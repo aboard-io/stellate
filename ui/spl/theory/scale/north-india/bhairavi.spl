@@ -1,0 +1,27 @@
+# @title Bhairavi
+# @about Bhairavi: the raga that ends a concert.
+
+let scale = {
+  name: "Bhairavi",
+  native: "भैरवी",
+  kind: "raga",
+  place: "North India, Pakistan and Bangladesh",
+  region: "South Asia",
+  who: "Singers, and players of sitar, sarod, sarangi and bansuri",
+  steps: [0, 100, 300, 500, 700, 800, 1000],
+  names: ["Sa", "re", "ga", "Ma", "Pa", "dha", "ni"],
+  up: [1, 2, 3, 4, 5, 6, 7],
+  down: [1, 2, 3, 4, 5, 6, 7],
+  king: 4,
+  second: 1,
+  rests: [1, 4, 5],
+  phrases: [[0, 1, 3, 4], [6, 5, 3, 4], [3, 2, 1]],
+  time: "Morning, and the end of a concert",
+  use: "All four notes that can be low are low. In lighter pieces singers let in the high ones as well, up to all twelve.",
+  varies: "Some name Ma as its strongest note and some Pa. The Bhairavi of the south has other notes.",
+  sure: "varies",
+  source: ["Wikipedia: Bhairavi (Hindustani)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/north-india/bhairavi" thing=scale play=true

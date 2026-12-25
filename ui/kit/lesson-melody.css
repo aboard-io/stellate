@@ -1,0 +1,38 @@
+/* The melody lessons (ui/lesson-views-melody.js): a scale's notes up the side, the line drawn as it is heard, its notes as beads, and what the step lets you choose */
+.ml { display: grid; grid-template-columns: minmax(0, 640px) minmax(240px, 1fr); gap: 10px 32px; align-items: start; max-width: 1080px; }
+.ml [hidden] { display: none; }
+.ml-name { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; margin: 0; font: 600 15px var(--sans); } .ml-name b { font-weight: 600; } .ml-name span { font-weight: 500; font-size: 13px; color: var(--mut); }
+.ml-board { grid-column: 1; display: grid; grid-template-columns: 64px minmax(0, 1fr); height: var(--h); }
+.ml-keys, .ml-stage { position: relative; height: var(--h); }
+.ml-key { position: absolute; left: 0; right: 6px; display: flex; align-items: center; justify-content: center; gap: 3px; padding: 0 4px; border: 0; border-radius: 8px; background: var(--up); box-shadow: var(--lift); color: var(--ink); font: 600 14px/1 var(--sans); white-space: nowrap; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.ml-key .is-long { font-size: 12px; letter-spacing: -.01em; }
+.ml-key small { font: 600 12px var(--sans); color: var(--mut); }
+.ml-key.is-rest { box-shadow: var(--lift), inset 5px 0 0 var(--green); } .ml-key.is-home { box-shadow: var(--lift), inset 5px 0 0 var(--ink); }
+.ml-key.is-low::after { content: ""; position: absolute; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+.ml-key.is-down { background: var(--pl-ink); color: #fff; } .ml-key.is-down small { color: #fff; }
+.ml-stage { border-radius: var(--r); background: var(--pl-well); box-shadow: var(--sunk); overflow: hidden; }
+.ml-draw, .ml-draw svg { position: absolute; inset: 0; display: block; }
+.ml-line { stroke: var(--rec); stroke-width: 1; } .ml-line.is-rest { stroke: var(--green); stroke-width: 2; } .ml-line.is-home { stroke: var(--ink); stroke-width: 2; opacity: .55; }
+.ml-beat, .ml-bar { stroke: var(--ink); stroke-width: 1; opacity: .07; } .ml-bar { opacity: .22; }
+.ml-path, .ml-other { fill: none; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; stroke: var(--blue); } .ml-other { stroke: var(--pl-hot); stroke-width: 3; stroke-dasharray: 1 5; } .ml-path.is-off, .ml-other.is-off { opacity: .22; }
+.ml-bead { position: absolute; display: grid; place-content: center; height: 26px; margin-top: -13px; padding: 0; border: 0; border-radius: 13px; box-sizing: border-box; background: var(--blue); color: #fff; font: 600 12px/1 var(--sans); overflow: hidden; }
+span.ml-bead { height: 22px; margin-top: -11px; } .ml-bead.is-dot { height: 12px; margin-top: -6px; }
+.ml-row.ml-sets { display: grid; grid-template-columns: minmax(0, 420px); }
+button.ml-bead { background: var(--up); color: var(--ink); box-shadow: var(--lift), inset 0 0 0 2.5px var(--blue); cursor: pointer; touch-action: manipulation; overflow: visible; } button.ml-bead::after { content: ""; position: absolute; inset: -9px -2px; }
+.ml-bead.is-loose { cursor: ns-resize; touch-action: none; }
+button.ml-bead[aria-pressed=true] { background: var(--blue); color: #fff; } button.ml-bead.is-off, .ml-bead.is-off { background: none; color: var(--mut); box-shadow: inset 0 0 0 2px var(--mut); text-decoration: line-through; }
+.ml-bead.is-now:not(.is-off) { background: var(--pl-ink); color: #fff; }
+.ml-head { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--ink); opacity: .7; pointer-events: none; }
+.ml-blind { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; font: 600 16px var(--sans); color: var(--mut); }
+.ml-legend { grid-column: 1; display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; font: 500 13px var(--sans); color: var(--mut); } .ml-legend span::before { content: none; display: inline-block; width: 18px; height: 0; margin-right: 6px; vertical-align: middle; border-top: 3px solid var(--ink); } .ml-legend .ml-l-home::before, .ml-legend .ml-l-rest::before, .ml-legend .ml-l-other::before { content: ""; } .ml-legend .ml-l-rest::before { border-color: var(--green); } .ml-legend .ml-l-other::before { border-top: 3px dotted var(--pl-hot); }
+.ml-side { grid-column: 2; grid-row: 2 / span 2; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.ml-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .ml-lbl { flex: 0 0 100%; font: 600 13px var(--sans); }
+.ml-chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--r); background: var(--up); box-shadow: var(--lift); color: var(--ink); font: 600 14px var(--sans); cursor: pointer; } .ml-chip small { font: 600 15px var(--sans); color: var(--mut); }
+.ml-chip[aria-pressed=true] { background: var(--pl-ink); color: #fff; } .ml-tall { flex-direction: column; min-height: 72px; padding: 6px 12px; }
+.ml-shape { fill: none; stroke: currentColor; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.ml-key:focus-visible, .ml-bead:focus-visible, .ml-chip:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; z-index: 3; }
+@media (max-width: 760px) {
+  .ml { grid-template-columns: minmax(0, 1fr); gap: 8px; } .ml-side { display: contents; } .ml-name { order: -2; } .ml-graces, .ml-players { order: -1; } .ml-graces .ml-lbl, .ml-players .ml-lbl { display: none; } .ml-legend { order: 4; font-size: 12px; } .ml-board { grid-template-columns: 58px minmax(0, 1fr); } .ml-chip { min-height: 44px; } .ml-tall { min-height: 72px; }
+  .ml-row .ml-tall { min-height: 60px; padding: 4px 10px; gap: 2px; } .ml-pieces .ml-tall { min-height: 44px; } .ml-pieces svg { display: none; }
+  .lr:has(.ml) .lr-learned.is-empty { display: none; }
+}

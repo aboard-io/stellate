@@ -1,0 +1,26 @@
+# @title Hamsadhwani
+# @about Hamsadhwani: a bright five notes with a seventh.
+
+let scale = {
+  name: "Hamsadhwani",
+  kind: "raga",
+  place: "South India",
+  region: "South Asia",
+  who: "Singers, and players of veena, violin, flute and nadaswaram",
+  steps: [0, 200, 400, 700, 1100],
+  names: ["Sa", "Ri", "Ga", "Pa", "Ni"],
+  up: [1, 2, 3, 4, 5],
+  down: [1, 2, 3, 4, 5],
+  king: 2,
+  second: 4,
+  rests: [1, 4],
+  phrases: [[3, 4, 5, 6, 5, 4, 3], [5, 4, 3, 2, 1]],
+  time: "Any time, often first in a concert",
+  use: "The composer Ramaswami Dikshitar, who died in 1817, is said to have made it. Players in the north have taken it up.",
+  varies: "The twelve keys only stand near the notes. Many of them are not held still: a gamaka, a shake or a slide, is part of the note, and which one belongs to the raga.",
+  sure: "sources",
+  source: ["Wikipedia: Hamsadhwani"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/south-india/hamsadhwani" thing=scale play=true

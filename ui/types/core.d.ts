@@ -744,6 +744,18 @@ interface S88WorldApi {
 }
 declare var S88World: S88WorldApi;
 
+// ======================================================================= line.js: window.S88Line, a melody in the notes of a scale
+/** a note of a line: which of the scale's (from 1), how long in sixteenths, whether it sounds, the note it slides from, its ornament */
+interface LineNote { d: number; len: number; on: boolean; rest?: boolean; from?: number; ms?: number; grace?: string; side?: number; v?: number; short?: number; of?: string; in?: WorldThing }
+interface LineHow { ms: number; slide?: number; rate?: number; off?: number; root?: number; v?: number; s?: number; under?: WorldThing }
+interface S88LineApi {
+  GRACES: Record<string, string>; read(text?: string): { line: LineNote[]; bad: string }; word(n: LineNote): string; size(line: LineNote[]): number;
+  cents(x: WorldThing, d: number): number; near(x: WorldThing, cents: number, lo: number, hi: number): number; bend(x: WorldThing, n: LineNote, o: LineHow): number[] | null; notes(x: WorldThing, line: LineNote[], o: LineHow): any[];
+  fits(l: number[], shape: string): number[]; leaps(l: number[]): number; shapes(x: WorldThing): { n: number; rest: boolean }[][];
+  example(about: any, parts: { name: string; sound: string; notes: any[] }[], len: number, bpm: number, x: WorldThing): any;
+}
+declare var S88Line: S88LineApi;
+
 // ======================================================================= micro.js: window.S88Micro, the DSP-88's microcode (section 49)
 /** a node of DESIGN's graph */
 interface MicroNode { slider?: [string,number,number]; id: string; type: string; x?: number; y?: number; p?: Record<string, number>; /** a FORMULA's (EXPR) formula */ f?: string; /** (49.6) a CONV's impulse: a sample's name */ ir?: string; /** a BLOCK's: the design inside it */ block?: { name: string; graph: MicroGraph } }

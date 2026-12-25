@@ -1,0 +1,20 @@
+# @title Bending to a note
+# @icon noteSlide
+# @order 10
+# @about What happens between two notes: how far, how slowly, and to where
+use "room"
+use "line"
+
+let room = {
+  title: "Bending to a note", surface: "line",
+  lesson: [
+    over(on(begins(starting(sliding("Slide in", "Slide into Ga, the third note, from Pa.", 3, 4, "A sitar player pulls the string aside for this. It is a meend. A harmonium has no way to do it."), "bpm", 72), "scale/north-india/bhupali", "3@4 4@8 3@16 2@4 1@16"), "Sitar, model"), 1, "Tanpura, synth"),
+    starting(slowing("Take your time", "Make the slide last between 500 and 700 ms.", 3, 4, 500, 700, "Now the way there is as much of the music as the note."), "slide", 200),
+    slowing("In a flash", "Make it last between 40 and 90 ms.", 3, 4, 40, 90, "Too short to hear as a slide. It is a kind of attack now, and the note seems to speak."),
+    begins(starting(gracing("Swing on ga", "This is the raga Darbari. Put the slow wave on ga, the second note.", 2, ["wave", "shake"], "wave", "The swing is andolan. In Darbari, ga is never just a point: it hangs and sways."), "rate", 0), "scale/north-india/darbari", "2@4 3@24 2@4 1@16"),
+    starting(speeding("Not too fast", "Slow the swing to between 1 and 2.5 a second.", 1, 2.5, "Slow, it is part of the note. Fast, it would be vibrato, and another raga's manners."), "rate", 6),
+    over(on(begins(starting(pitching("Between the two thirds", "In the blues, raise the third to between 330 and 370 cents.", 2, 330, 370, "The blue third is neither minor nor major. Singers and guitarists move about in there all the time."), "rate", 0), "scale/united-states/blues", "1@4 2@12 3@4 2@8 1@4 0@4 1@12"), "Steel guitar, model"), 1, "Low cello, sampled"),
+    over(on(begins(also(also(also(making("Make it yours", "Press three notes to slide into them from Dha.", 3, "Slides on three notes, and hardly a straight line left."), "move", false), "press", "slide"), "from", 5), "scale/north-india/bhupali", "3@8 4@8 6@8 4@8 3@8 2@8 1@16"), "Sitar, model"), 1, "Tanpura, synth"),
+    keeping("Add your slides to your song.", "Notes are places. A bend is the walk between them.")
+  ]
+}

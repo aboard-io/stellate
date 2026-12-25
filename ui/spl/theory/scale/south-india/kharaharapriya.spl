@@ -1,0 +1,23 @@
+# @title Kharaharapriya
+# @about Kharaharapriya: a parent row with a low third and seventh.
+
+let scale = {
+  name: "Kharaharapriya",
+  kind: "raga",
+  place: "South India",
+  region: "South Asia",
+  who: "Singers, and players of veena, violin, flute and nadaswaram",
+  steps: [0, 200, 300, 500, 700, 900, 1000],
+  names: ["Sa", "Ri", "Ga", "Ma", "Pa", "Da", "Ni"],
+  up: [1, 2, 3, 4, 5, 6, 7],
+  down: [1, 2, 3, 4, 5, 6, 7],
+  rests: [1, 2, 5],
+  phrases: [[2, 3, 2, 1], [5, 6, 7, 8], [8, 7, 6, 5, 4, 3, 2, 1]],
+  use: "Many ragas are counted as its children. Its Ga and Ni are shaken, and seldom held plain.",
+  varies: "The twelve keys only stand near the notes. Many of them are not held still: a gamaka, a shake or a slide, is part of the note, and which one belongs to the raga.",
+  sure: "sources",
+  source: ["Wikipedia: Kharaharapriya"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/south-india/kharaharapriya" thing=scale play=true

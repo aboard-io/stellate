@@ -1,0 +1,24 @@
+# @title Nikriz
+# @about Nikriz: five notes at the bottom, with a wide step inside.
+
+let scale = {
+  name: "Nikriz",
+  native: "نكريز",
+  kind: "maqam",
+  place: "The Arab world",
+  region: "West Asia",
+  who: "Singers, and players of oud, qanun, nay and violin",
+  steps: [0, 200, 300, 600, 700, 900, 1000],
+  names: ["C", "D", "E flat", "F sharp", "G", "A", "B flat"],
+  king: 5,
+  rests: [1, 5],
+  parts: ["Nikriz on 1", "Nahawand on 5"],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  use: "The first jins is five notes long, one more than most. It leans on the fifth.",
+  varies: "Written to the nearest quarter tone. Players place the notes by ear, and Cairo, Aleppo and Tunis do not agree. No one value is right.",
+  sure: "sources",
+  source: ["Wikipedia: Arabic maqam", "Wikipedia: Jins"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/arab/nikriz" thing=scale play=true
