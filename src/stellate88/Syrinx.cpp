@@ -90,7 +90,8 @@ void set(Mem m, const Ctl& c) {
     const float oct = clip(c.posZ, 0, 1) * clip(c.posZ, 0, 1) * 1.8f * s.sweep * pull * 0.5f + s.lift * (0.35f + 0.65f * clip(c.posZ, 0, 1));
     const float two = clip(o.sub / 100, 0, 1);
     const float wander = 0.004f * s.drift.step(s.rng, dt * 4);
-    const float base = float(c.hz);
+    float base = float(c.hz);
+    while (base > 7000) base *= 0.5f; // (no bird sings higher: the top keys sing the octave under)
     for (int i = 0; i < 2; ++i) {
         Side& v = s.side[i];
         // the second side sings an interval of its own, from nearly the first's pitch (it beats) to a twelfth, and turns the other way

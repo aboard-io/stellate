@@ -1,7 +1,7 @@
 # WILD: shouts, birds, machines and strange bodies
 
-2026-12-22. The operator kind WILD (`src/stellate88/Shout.cpp`, `Syrinx.cpp`, `Machine.cpp`, `Strange.cpp`, what they share in
-`Wild.h`) has thirteen models. Eight more, smaller, are units for NET ("The units" below), which can be joined two-way to strings,
+2026-12-22. The operator kind WILD (`src/stellate88/Shout.cpp`, `Syrinx.cpp`, `Machine.cpp`, `Strange.cpp`,
+`Outdoors.cpp`, `Indoors.cpp`, what they share in `Wild.h`) has twenty-one models. Eight more, smaller, are units for NET ("The units" below), which can be joined two-way to strings,
 bells and each other. All of it is worked out as it plays. Nothing is a recording or a resynthesis of one, and no model
 was fitted to one person, animal or machine.
 
@@ -37,6 +37,14 @@ and insects have only been compared with published physics.
 | SCRAPE | A point drawn or a ball rolled over ridges | SPEED, ROUGH, ROLL |
 | ICE | A crack heard through a sheet of lake ice | FAR, HOPS, RING |
 | WHISTLER | Lightning heard along the Earth's magnetic field | FAR, HOPS |
+| SEA | Waves that break, run up the shore and drag back | SWELL, SHORE, OFTEN, DRAG, GULLS |
+| HELICOPTER | Blade slap, the wash, a tail rotor, an engine | SLAP, FAR, FLY, ENGINE, BLADES |
+| SHOT | A blast wave, then the ground and the place answer | POWER, PLACE, FAR, CRACK, GLANCE |
+| CLAPS | One pair of hands to a full house | PEOPLE, KEEN, TOGETHER, HALL, WHISTLES |
+| TELEPHONE | Two bells and a clapper thrown from one to the other | PATTERN, HARD, SPEED, BOX |
+| FRET | A finger along the windings of a string | SPEED, REACH, WOUND, STRING |
+| BREATH | Air in through a mouth, and out again | EFFORT, MOUTH, KEY, OUT |
+| SWELL | A crash cymbal run backwards, or just struck | LANDS, STEEP, AFTER |
 | BODY | A string that can be a bar, a drumhead, a plate or a bell, and change while it rings | SHAPE, MELT, STUFF |
 
 ### People
@@ -73,6 +81,13 @@ and fro, `x` churrs, `3` says it three times, `.` is silent. `!` sweeps wide and
 Each machine is built to suit the key and the song. The gear gets the number of teeth that puts its mesh on the note, and the
 shaft turns a whole number of times (or a simple part) to the beat. A bearing's taps come 3.58 to a turn, so they never line
 up. SPIN UP and STOP take the pitch with them.
+
+### Things that happen
+
+Eight things that happen rather than play (General MIDI's effects, docs/GM-MODELS.md, "Struck things and effects"). Each throws
+its own dice at every key, so no two are the same, and each is set out on the keys: a low key is a bigger wave, a heavier
+helicopter, a fuller house, a larger gun; a high one a ripple, a drone, one person clapping. FRET and BREATH answer the key
+coming up as well as going down. SWELL counts in the song's beats, so it lands where you meant.
 
 ### The rest
 
@@ -117,7 +132,7 @@ the sample: what a mouth is held to changes what the mouth can say.
 | `ice` | Any sound heard through a frozen lake: high notes first | cables only | what reaches you |
 | `swarm` | Insects that fall into step, and jump at what they `hear` | cables only | two sides |
 
-A law makes no sound alone: join it to a `body` or a string. The thirteen models are also units, as `WILD:SHOUT` and so on, but those
+A law makes no sound alone: join it to a `body` or a string. The models are also units, as `WILD:SHOUT` and so on, but those
 have no ports.
 
 Eight sounds are made of them (`ui/spl/presets/patches/wild-joined.spl`): "Shout into a piano", "Chant in a piano", "Two birds on one

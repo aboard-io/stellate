@@ -1,6 +1,7 @@
 // WILD (docs/WILD.md): people, birds, machines and stranger bodies as operators, each a physical description and none a
 // recording. The models: SHOUT, CROWD and ANSWER (Shout.cpp), SYRINX (Syrinx.cpp), GEARS, PRESS, STEAM and BRAKE
-// (Machine.cpp), SWARM, SCRAPE, ICE, WHISTLER and BODY (Strange.cpp). This file is what they share.
+// (Machine.cpp), SWARM, SCRAPE, ICE, WHISTLER and BODY (Strange.cpp), SEA, HELICOPTER and SHOT (Outdoors.cpp), CLAPS,
+// TELEPHONE, FRET, BREATH and SWELL (Indoors.cpp). This file is what they share.
 // Every model takes its modulators' sum as a push: a pressure, a force or a load. So a kick can drive a shout, and a
 // bird can blow a body. Real-time rules as Kinds.h.
 #pragma once
@@ -121,6 +122,8 @@ extern const Model WILD_SHOUT, WILD_CROWD, WILD_ANSWER;                         
 extern const Model WILD_SYRINX;                                                      // Syrinx.cpp
 extern const Model WILD_GEARS, WILD_PRESS, WILD_STEAM, WILD_BRAKE;                   // Machine.cpp
 extern const Model WILD_SWARM, WILD_SCRAPE, WILD_ICE, WILD_WHISTLER, WILD_BODY;      // Strange.cpp
+extern const Model WILD_SEA, WILD_HELICOPTER, WILD_SHOT;                             // Outdoors.cpp
+extern const Model WILD_CLAPS, WILD_TELEPHONE, WILD_FRET, WILD_BREATH, WILD_SWELL;   // Indoors.cpp
 
 } // namespace kind
 } // namespace s88

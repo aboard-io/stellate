@@ -94,3 +94,8 @@ low and rang too long (365 to 1365 Hz, and a thump of 0.7 s), and the partials a
 that opens. The noise is now at 1.8 to 2.9 kHz and 13 ms, the thump 0.2 s, the mallet a third quicker, and the partials near the fourth harmonic
 start 4 dB higher. The median error over the first 0.4 s, by band, register and dynamic, on strokes held out: 6.1 to 5.3 dB. These numbers were fitted apart
 from `fit.py`, so running that for the pan again would lose them. Still wrong: from 1.8 to 3.6 kHz the first 12 ms are about 9 dB short.
+
+On 25 December its partials were fitted again, key by key (`tools/fit/struck/pan.py`, which leaves the strike alone). The third to the eighth had stood 15 to
+20 dB too high after the swell, because `recordings.py` had missed half the recordings: those of the second session, which has all the low octave's softer strokes.
+On keys held out the partials' error went from 9.3 to 5.9 dB. The strike came nearer at the middle strengths (4.8 to 3.3 dB by band) and a little further at
+the hardest (5.2 to 5.7: it is duller there than the recording above 1.8 kHz).

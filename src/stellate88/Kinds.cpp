@@ -19,11 +19,12 @@ const Model PHYS_MODELS[] = { REED, JET, BOWED, BELL, BAR, MALLET, DISC, TUBE, S
     TIMPANI, DARBUKA, CAJON, CLAVES, WOODBLOCK, COWBELL, TRIANGLE,
     MELODICA, TONEWHEEL, PIPE_ORGAN, // (32..34: Kinds.h PHYS_MELODICA)
     SECTION_MODELS[0], SECTION_MODELS[1], SECTION_MODELS[2], SECTION_MODELS[3], // (35..42: Kinds.h PHYS_SECTIONS)
-    SECTION_MODELS[4], SECTION_MODELS[5], SECTION_MODELS[6], SECTION_MODELS[7] };
+    SECTION_MODELS[4], SECTION_MODELS[5], SECTION_MODELS[6], SECTION_MODELS[7],
+    AGOGO, TAIKO, TOM }; // (43..45: Kinds.h PHYS_AGOGO)
 constexpr unsigned WIND = 0x3, BOW = 0x1e04, MODAL = 0xF8, SCAN = 0x100;
 constexpr uint64_t FREE_REEDS = 0xe000 | 1ull << PHYS_MELODICA, WHEELS = 1ull << PHYS_TONEWHEEL, PIPES = 1ull << PHYS_PIPES;
 constexpr uint64_t ARCO = 0xfull << PHYS_SECTIONS, PIZZ = 0xfull << PHYS_PIZZ;
-constexpr unsigned SKIN = 0xfe3f0000, LOOSE = 0xc00000;
+constexpr uint64_t SKIN = 0xfe3f0000 | 7ull << PHYS_AGOGO, LOOSE = 0xc00000;
 const Field PHYS_FIELDS[] = {
     { "pos", "DRAWBARS", "The drawbars: ballad, jazz, shout, gospel, all out", WHEELS },
     { "posY", "PERC", "Percussion as a note is struck", WHEELS },
@@ -43,7 +44,7 @@ const Field PHYS_FIELDS[] = {
     { "posY", "GAP", "Tongue clearance and bend", FREE_REEDS },
     { "posZ", "BANK", "Air direction between the two banks", FREE_REEDS },
     { "pos", "STRIKE", "Contact hardness and force", SKIN | LOOSE },
-    { "posY", "PLACE", "From the rim to the center", 0x4C3F0000 },
+    { "posY", "PLACE", "From the rim to the center", 0x4C3F0000 | 2ull << PHYS_AGOGO },
     { "posZ", "PRESS", "Hand tension on the skin", SKIN },
     { "snap", "ROLL", "Repeated strokes on a held note", SKIN },
     { "snap", "SHAKE", "Keep collisions going on a held note", LOOSE },
@@ -67,7 +68,7 @@ const Field PHYS_FIELDS[] = {
     { "posY", "PLACE", "Where the bow sits, from the bridge up the string", BOW },
     { "posY", "PLACE", "Where it is struck, the edge to the middle", MODAL | SCAN },
     { "posZ", "SPEED", "How fast the string moves under the scan", SCAN },
-    { "damp", "DAMP", "How quickly it dies away", 0x2ffffff },
+    { "damp", "DAMP", "How quickly it dies away", 0x2ffffff | 7ull << PHYS_AGOGO },
     { "snap", "NOISE", "Breath in the tone", WIND },
 };
 // ---- ADD: additive in full. Sixteen drawn partials each with its own envelope; a sample analysed into partials as
@@ -281,9 +282,10 @@ const Field STRUCK_FIELDS[] = {
 
 // ---- WILD (docs/WILD.md, Wild.h): people, birds, machines and strange bodies, each a physical description. Every one takes
 // what modulates it as a push. Bits: 0 SHOUT, 1 CROWD, 2 ANSWER, 3 SYRINX, 4 GEARS, 5 PRESS, 6 STEAM, 7 BRAKE, 8 SWARM,
-// 9 SCRAPE, 10 ICE, 11 WHISTLER, 12 BODY
+// 9 SCRAPE, 10 ICE, 11 WHISTLER, 12 BODY, 13 SEA, 14 HELICOPTER, 15 SHOT, 16 CLAPS, 17 TELEPHONE, 18 FRET, 19 BREATH, 20 SWELL
 const Model WILD_MODELS[] = { WILD_SHOUT, WILD_CROWD, WILD_ANSWER, WILD_SYRINX, WILD_GEARS, WILD_PRESS, WILD_STEAM, WILD_BRAKE,
-    WILD_SWARM, WILD_SCRAPE, WILD_ICE, WILD_WHISTLER, WILD_BODY };
+    WILD_SWARM, WILD_SCRAPE, WILD_ICE, WILD_WHISTLER, WILD_BODY, WILD_SEA, WILD_HELICOPTER, WILD_SHOT, WILD_CLAPS, WILD_TELEPHONE,
+    WILD_FRET, WILD_BREATH, WILD_SWELL };
 const Field WILD_FIELDS[] = {
     { "pos", "EFFORT", "From a murmur to a yell: brighter, tighter, the jaw wider", 0x7 },
     { "posY", "SIZE", "The throat: a giant, a man, a woman, a child", 0x7 },
@@ -351,6 +353,62 @@ const Field WILD_FIELDS[] = {
     { "cons", "STUFF", "Rubber, wood, metal, glass", 0x1000 },
     { "damp", "RING", "How long it rings", 0x1000 },
     { "snap", "MELT", "The shape goes on to a bell while it rings, sooner", 0x1000 },
+    { "pos", "SWELL", "From ripples to breakers", 0x2000 },
+    { "posY", "SHORE", "Flat sand to steep stones that knock", 0x2000 },
+    { "dens", "OFTEN", "A wave every eleven seconds, to one every two or three", 0x2000 },
+    { "damp", "DRAG", "The water running back, and the stones with it", 0x2000 },
+    { "breath", "WIND", "The wind over it", 0x2000 },
+    { "sub", "GULLS", "A gull, now and then", 0x2000 },
+    { "pos", "SLAP", "How hard each blade cuts the air the last one stirred", 0x4000 },
+    { "posZ", "FLY", "Hovering at 0, then round you, wider", 0x4000 },
+    { "dens", "ENGINE", "Pistons to a turbine that whines", 0x4000 },
+    { "snap", "BLADES", "Two, three, four, five", 0x4000 },
+    { "cons", "TAIL", "The small rotor at the back, on the key", 0x4000 },
+    { "breath", "WASH", "The air it throws down", 0x4000 },
+    { "sub", "SPIN UP", "How long it takes to get to speed, and to stop", 0x4000 },
+    { "pos", "POWER", "How large the charge", 0x8000 },
+    { "posY", "PLACE", "An open range, a room, a street, a valley", 0x8000 },
+    { "dens", "AGAIN", "One shot at 0, then so many a beat while the key is held", 0x8000 },
+    { "snap", "CRACK", "The bullet breaks the sound barrier, and is heard first", 0x8000 },
+    { "cons", "GLANCE", "How often the bullet strikes a stone and goes off whining", 0x8000 },
+    { "damp", "ECHO", "How much the place answers", 0x8000 },
+    { "sub", "CASE", "The empty case lands", 0x8000 },
+    { "posY", "FAR", "How far away it is", 0x4000 },
+    { "posZ", "FAR", "How far away it is", 0xA000 },
+    { "pos", "KEEN", "Polite to delighted: how fast, and how soon they all join in", 0x10000 },
+    { "posY", "SOFT", "Bare hands to gloves", 0x10000 },
+    { "dens", "PEOPLE", "One person to nine hundred. Lower keys have more", 0x10000 },
+    { "snap", "TOGETHER", "Each at their own pace, or all on the beat", 0x10000 },
+    { "damp", "HALL", "The room they are in", 0x10000 },
+    { "sub", "WHISTLES", "Someone whistles through their fingers", 0x10000 },
+    { "pos", "HARD", "How hard the clapper is thrown", 0x20000 },
+    { "posY", "APART", "The second bell over the first: nearly the same, to an octave", 0x20000 },
+    { "posZ", "LOOSE", "The receiver rattles on its hook", 0x20000 },
+    { "dens", "SPEED", "The current that drives it, 14 to 32 a second", 0x20000 },
+    { "cons", "PATTERN", "Without a stop, American, British, French, Japanese, each half beat, each beat", 0x20000 },
+    { "damp", "RING", "How long the bells ring", 0x20000 },
+    { "snap", "BOX", "The wood or the plastic round it", 0x20000 },
+    { "pos", "SPEED", "A slow hand to a quick one", 0x40000 },
+    { "posY", "REACH", "How far along the neck it goes", 0x40000 },
+    { "posZ", "WOUND", "New strings, bright, to old ones, dull. Right is new", 0x40000 },
+    { "dens", "AGAIN", "Once at 0, then on and on while the key is held", 0x40000 },
+    { "snap", "LAND", "The finger coming down", 0x40000 },
+    { "cons", "STRING", "The note it lands on", 0x40000 },
+    { "damp", "RING", "How long that note rings", 0x40000 },
+    { "breath", "SKIN", "Dry fingers: more rub, less squeak", 0x40000 },
+    { "pos", "EFFORT", "From asleep to out of breath", 0x80000 },
+    { "posY", "MOUTH", "The shape of the mouth, A E I O U", 0x80000 },
+    { "posZ", "KEY", "Lips drawn round until the air sings the key", 0x80000 },
+    { "dens", "AGAIN", "In as the key goes down and out as it comes up at 0, then breathing on the beat", 0x80000 },
+    { "cons", "SHIVER", "The cold, or fear", 0x80000 },
+    { "damp", "LUNGS", "How long a breath is", 0x80000 },
+    { "snap", "LIPS", "The small sound of lips parting", 0x80000 },
+    { "sub", "OUT", "How much is let go when the key comes up", 0x80000 },
+    { "pos", "STEEP", "Even all the way, or late and all at once", 0x100000 },
+    { "posY", "BRIGHT", "Dark bronze to bright", 0x100000 },
+    { "dens", "LANDS", "Beats until it arrives: 0 1/2 1 1.5 2 3 4 6 8", 0x100000 },
+    { "damp", "AFTER", "It stops dead at 0, then rings on as a struck one", 0x100000 },
+    { "breath", "WASH", "The hiss of the bronze against its notes", 0x100000 },
 };
 
 template <class T, size_t N> constexpr int count(const T (&)[N]) { return int(N); }

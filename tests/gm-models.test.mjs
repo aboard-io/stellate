@@ -144,8 +144,8 @@ function measureCents(buf, start, len, midiNote, mult = 1) {
 }
 
 // Check for strong sub-fundamental foldback aliasing at high note (C7 = 96, f0 = 2093 Hz)
-function aliasRatioDb(buf, midiNote) {
-  const f0 = 440 * Math.pow(2, (midiNote - 69) / 12);
+function aliasRatioDb(buf, midiNote, mult) {
+  const f0 = 440 * Math.pow(2, (midiNote - 69) / 12) * mult;
   const start = 2048, N = Math.min(4096, buf.length - start);
   const win = new Float32Array(N);
   for (let i = 0; i < N; i++) win[i] = buf[start + i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1)));
@@ -175,12 +175,18 @@ ok('every program of the network is built and heard');
 // ---- 3. Measure every switched program ----------------------------------------------------------------------------
 const NOTES = [24, 36, 48, 60, 72, 84, 96, 108];
 const VELS = [40, 80, 115];
+// Things that happen, not notes: no pitch to check (a crowd, a sea), and each is heard over the time it takes, in seconds.
+// A woodblock is over in a twentieth of a second, so it is judged on that.
+const NO_PITCH = [119, 120, 121, 122, 123, 124, 125, 126, 127];
+const HEARD = { 115: 0.064, 119: 2.1, 120: 0.4, 121: 0.8, 122: 4, 123: 1, 124: 0.6, 125: 1, 126: 1 };
+const FADES = { 122: 4, 126: 3 }; // (the last wave runs back, the last pair of hands stops: seconds)
 const med = arr => { const s = arr.slice().sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
 const rows = [];
 const failures = [];
 let maxCpu16 = 0, worstCpuName = '', worstTune = 0, worstTuneName = '';
 
 for (const e of switched) {
+  const mult = { 14: 2, 113: 2, 115: 4 }[e.prog] || 1; // (tubular bells' strike tone is the 2nd partial; an agogo sounds an octave up, a woodblock two)
   const patch = GM.patch(e.prog, { patches });
   call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
   resetVoice();
@@ -198,12 +204,12 @@ for (const e of switched) {
       for (let take = 0; take < takes; take++) {
         resetVoice();
         ev(0x90, n, v);
-        b = render(96); // 256 ms
+        b = render(Math.ceil((HEARD[e.prog] || 0.256) * SR / BLK)); // 256 ms, or what it takes
         ev(0x80, n, 0);
         sum += rmsDb(b, 128, b.length);
       }
       grid[v].push(sum / takes);
-      if (v === 80 && n === 96) alias96 = aliasRatioDb(b, n);
+      if (v === 80 && n === 96) alias96 = aliasRatioDb(b, n, mult);
     }
   }
 
@@ -215,15 +221,14 @@ for (const e of switched) {
   if (min80 < -62) failures.push(`prog ${e.prog} (${e.name}): silent/near-silent note in 24..108 at vel 80 (${min80.toFixed(1)} dB)`);
   if (maxJump > 18) failures.push(`prog ${e.prog} (${e.name}): octave loudness jump ${maxJump.toFixed(1)} dB > 18 dB`);
   // Skip sub-fundamental alias check for fifths/sub-octave synths (87 has sub-octave, 97 has sub-octave, 118 pitch-drops)
-  if (![38, 39, 87, 97, 118].includes(e.prog) && alias96 > 6) {
+  if (![38, 39, 87, 97, 118, ...NO_PITCH].includes(e.prog) && alias96 > 6) {
     failures.push(`prog ${e.prog} (${e.name}): aliasing at note 96 (${alias96.toFixed(1)} dB above fundamental)`);
   }
 
   // Natural register tuning (within +-5 cents)
   let tuneNote = 60;
-  if ([32, 34, 38, 39, 47, 67, 70].includes(e.prog)) tuneNote = 48;
+  if ([32, 34, 38, 39, 47, 67, 70, 116, 117].includes(e.prog)) tuneNote = 48;
   if ([9, 13, 73, 79, 112].includes(e.prog)) tuneNote = 72;
-  const mult = e.prog === 14 ? 2 : 1; // Tubular bells strike tone is 2x partial
   resetVoice();
   ev(0x90, tuneNote, 90);
   const bTune = render(144); // 384 ms
@@ -234,8 +239,9 @@ for (const e of switched) {
     return all.reduce((a, b) => a + b, 0) / all.length;
   };
   const cents = heard(tuneNote, measureCents(bTune, 4096, 12288, tuneNote, mult).cents);
-  if (Math.abs(cents) > Math.abs(worstTune)) { worstTune = cents; worstTuneName = e.name; }
-  if (Math.abs(cents) > 5.0) failures.push(`prog ${e.prog} (${e.name}): out of tune ${cents.toFixed(2)} cents`);
+  const pitched = !NO_PITCH.includes(e.prog);
+  if (pitched && Math.abs(cents) > Math.abs(worstTune)) { worstTune = cents; worstTuneName = e.name; }
+  if (pitched && Math.abs(cents) > 5.0) failures.push(`prog ${e.prog} (${e.name}): out of tune ${cents.toFixed(2)} cents`);
 
   // Start click check
   const startStep = maxStep(bTune, 0, 256);
@@ -244,7 +250,7 @@ for (const e of switched) {
   // Note-off check
   const onDb = rmsDb(bTune, 2048, bTune.length);
   ev(0x80, tuneNote, 0);
-  render(360); // ~0.96s release tail
+  render(Math.ceil((FADES[e.prog] || 0.96) * SR / BLK)); // the release tail
   const offDb = rmsDb(render(24));
   if (offDb > onDb - 10 && offDb > -42) {
     failures.push(`prog ${e.prog} (${e.name}): note-off did not decay (on ${onDb.toFixed(1)} -> off ${offDb.toFixed(1)} dB)`);
@@ -260,9 +266,11 @@ for (const e of switched) {
   const bSusRel = render(72);
   const susTailDb = rmsDb(bSusRel, bSusRel.length - 2048, bSusRel.length);
   ev(0xB0, 64, 0);
+  // (seashore: two seas are never the same, and a wave outlasts the key by seconds either way)
   // Percussive short-decay / undamped bells (13, 14, 112, 118) ring/decay naturally with tiny strike RNG; sustained sounds hold clearly
-  const freeRing = [9, 12, 13, 14, 108, 112, 118].includes(e.prog);
-  if (susTailDb < dryTailDb - (freeRing ? 2.5 : 0.5)) {
+  const freeRing = [9, 12, 13, 14, 108, 112, 113, 115, 116, 117, 118, ...NO_PITCH].includes(e.prog);
+  // (fret noise: the finger lifting off when the key comes up is louder than the string it leaves, so the two are not compared)
+  if (e.prog !== 120 && susTailDb < dryTailDb - (e.prog === 122 ? 4 : freeRing ? 2.5 : 0.5)) {
     failures.push(`prog ${e.prog} (${e.name}): sustain pedal reduced tail (${susTailDb.toFixed(1)} vs dry ${dryTailDb.toFixed(1)} dB)`);
   }
 
@@ -274,7 +282,7 @@ for (const e of switched) {
   const bendErr = measureCents(bBend, 4096, 12288, tuneNote + 2, mult).cents; // (one note: a wide limit)
   const bendDelta = 200 + bendErr - cents;
   const minBend = e.prog === 56 ? 60 : 150; // Valved trumpet lip-bends ~89c; all others bend ~200c
-  if (bendDelta < minBend) failures.push(`prog ${e.prog} (${e.name}): pitch bend delta ${bendDelta.toFixed(1)}c < ${minBend}c`);
+  if (pitched && bendDelta < minBend) failures.push(`prog ${e.prog} (${e.name}): pitch bend delta ${bendDelta.toFixed(1)}c < ${minBend}c`);
 
   // Mod wheel (CC 1)
   resetVoice();

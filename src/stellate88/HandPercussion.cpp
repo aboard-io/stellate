@@ -8,8 +8,8 @@
 namespace s88::kind {
 namespace {
 struct Which { int at; };
-constexpr int FIRST = 16, LATER = 25, KIT = 20; // (the skins 0 to 7 are models 16 to 23; 20 on, the models past MATERIAL)
-int skinFor(int wave) { return wave < LATER ? wave - FIRST : KIT + wave - LATER; }
+constexpr int FIRST = 16, LATER = 25, KIT = 20, LAST = 27; // (the skins 0 to 7 are models 16 to 23; 20 on, the models past MATERIAL; 27 on, from AGOGO)
+int skinFor(int wave) { return wave < LATER ? wave - FIRST : wave < PHYS_AGOGO ? KIT + wave - LATER : LAST + wave - PHYS_AGOGO; }
 struck::Play play(const Ctl& c, const struck::Skin& s) {
     struck::Play p;
     p.sr = c.sr; p.vel = c.vel; p.hard = c.pos; p.place = c.posY; p.press = c.posZ;
@@ -28,5 +28,6 @@ SKIN(CONGA, "CONGA"); SKIN(BONGO, "BONGO"); SKIN(DAYAN, "DAYAN"); SKIN(BAYAN, "B
 SKIN(FRAME, "FRAME DRUM"); SKIN(SHAKER, "SHAKER"); SKIN(TAMBOURINE, "TAMBOURINE"); SKIN(TIMPANI, "TIMPANI");
 SKIN(DARBUKA, "DARBUKA"); SKIN(CAJON, "CAJON"); SKIN(CLAVES, "CLAVES"); SKIN(WOODBLOCK, "WOODBLOCK");
 SKIN(COWBELL, "COWBELL"); SKIN(TRIANGLE, "TRIANGLE");
+SKIN(AGOGO, "AGOGO"); SKIN(TAIKO, "TAIKO"); SKIN(TOM, "TOM");
 #undef SKIN
 }

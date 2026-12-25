@@ -124,7 +124,7 @@ struct Model { const char* name; Start start; Block block; Tick tick; bool uni =
 // (bit m: model m; 0: all)
 // PHYS's models past the percussion (KindVoice.cpp and FreeReed.cpp name them)
 constexpr int PHYS_MELODICA = 32, PHYS_TONEWHEEL = 33, PHYS_PIPES = 34;
-constexpr int PHYS_SECTIONS = 35, PHYS_PIZZ = 39, PHYS_SECTIONS_END = 43; // Section.cpp: four bowed, then the four plucked
+constexpr int PHYS_SECTIONS = 35, PHYS_PIZZ = 39, PHYS_SECTIONS_END = 43, PHYS_AGOGO = 43; // Section.cpp: four bowed, then the four plucked
 // the wooden body (Wood.h) a PHYS model plays into: 0 violin, 1 viola, 2 cello, 3 double bass, -1 none
 inline bool sectionOf(int wave) { return wave >= PHYS_SECTIONS && wave < PHYS_SECTIONS_END; }
 inline int woodOf(int wave) { return wave >= 9 && wave <= 12 ? wave - 9 : sectionOf(wave) ? (wave - PHYS_SECTIONS) & 3 : -1; }
@@ -191,7 +191,7 @@ void vowelAt(float x, float size, float* f, float* a, float* b);
 // the models, each in its own file
 extern const Model MATERIAL_VOICE;
 extern const Model MELODICA, TONEWHEEL, PIPE_ORGAN, ACCORDION, HARMONICA, REED_ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME, SHAKER, TAMBOURINE;
-extern const Model TIMPANI, DARBUKA, CAJON, CLAVES, WOODBLOCK, COWBELL, TRIANGLE; // HandPercussion.cpp (past MATERIAL)
+extern const Model TIMPANI, DARBUKA, CAJON, CLAVES, WOODBLOCK, COWBELL, TRIANGLE, AGOGO, TAIKO, TOM; // HandPercussion.cpp (past MATERIAL)
 extern const Model VIOLIN, VIOLA, CELLO, ARCO_BASS;
 extern const Model SECTION_MODELS[8]; // Section.cpp
 double bowedWaves(Mem); // what those have on the string now, in squares of its waves

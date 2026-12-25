@@ -29,6 +29,14 @@ let SCRAPE = 9
 let ICE = 10
 let WHISTLER = 11
 let BODY = 12
+let SEA = 13
+let HELICOPTER = 14
+let SHOT = 15
+let CLAPS = 16
+let TELEPHONE = 17
+let FRET = 18
+let BREATH = 19
+let SWELL = 20
 # WORD, by name (CROWD's list starts with "anything")
 def word(n)
   return n * 100 / 11
@@ -251,3 +259,50 @@ push(presets, sound("Choir in a bell", "Mallets", "Bells", ["held"], 55,
         wild(BODY, {pos: 90, posY: 127, posZ: 64, cons: 80, damp: 60}, env(0, 400, 100, 2500)), OFF, OFF],
   mod: hand("B", "TABLE Y"),
 }))
+# ---------------------------------------------------------------- the last page of General MIDI, as things that happen
+# Each is the physical thing worked out as it plays (docs/WILD.md, "Things that happen"), so no two are the same. The key
+# is the size of it: low is large and far apart, high is small and quick. The mod wheel does what you would do next.
+def effect(name, group, tags, about, model, knobs, e, wheel)
+  return sound(name, "Texture", group, tags, 60, about, {
+    level: 100, ops: [wild(model, knobs, e), {type: "OFF"}, {type: "OFF"}, {type: "OFF"}], mod: [{src: 7, dst: "OP A " + wheel[0], amt: wheel[1]}]})
+end
+push(presets, effect("Seashore, model", "Nature", ["held", "slow", "wide", "noise"],
+  "Waves that break, run up the sand and drag back, with a gull now and then. No two are alike. Low keys are an ocean.",
+  SEA, {vel: 75, pos: 84, posY: 40, posZ: 10, dens: 55, damp: 62, breath: 24, sub: 45}, env(60, 200, 100, 2500), ["TABLE X", 60]))
+push(presets, effect("Pebble beach, model", "Nature", ["held", "slow", "wide", "noise"],
+  "Short, steep waves on stones, which rattle as the water pulls them back.",
+  SEA, {pos: 92, posY: 118, posZ: 4, dens: 80, damp: 95, breath: 14, sub: 0}, env(60, 200, 100, 2500), ["TABLE X", 60]))
+push(presets, effect("Helicopter, model", "Hits and sweeps", ["held", "rhythm", "wide"],
+  "Two blades that slap the air, a tail rotor and a turbine, flying round you. The key is how fast it turns.",
+  HELICOPTER, {vel: 75, pos: 84, posY: 34, posZ: 60, dens: 66, snap: 0, cons: 40, breath: 40, sub: 12}, env(80, 200, 100, 700), ["TABLE X", 60]))
+push(presets, effect("Gunshot, model", "Hits and sweeps", ["hit", "wide"],
+  "A blast, then the street answers it, and sometimes the bullet glances off a stone. Low keys are cannons.",
+  SHOT, {vel: 95, pos: 108, posY: 84, posZ: 6, dens: 0, snap: 34, cons: 25, damp: 50, sub: 45}, env(0, 200, 100, 2500), ["TABLE Y", 40]))
+push(presets, effect("Valley shot, model", "Hits and sweeps", ["hit", "wide", "slow"],
+  "One shot far off in the hills, and the hills for a long time after.",
+  SHOT, {vel: 95, pos: 112, posY: 124, posZ: 58, dens: 0, snap: 40, cons: 0, damp: 84, sub: 0}, env(0, 200, 100, 4000), ["TABLE Z", 50]))
+push(presets, effect("Applause, model", "Hits and sweeps", ["held", "wide", "noise"],
+  "A pleased audience: each pair of hands its own. They stop one by one. Up the keys the crowd thins to one slow clapper.",
+  CLAPS, {vel: 75, pos: 88, posY: 24, dens: 84, snap: 0, damp: 45, sub: 40}, env(0, 200, 100, 2200), ["SNAP", 100]))
+push(presets, effect("Slow handclap, model", "Hits and sweeps", ["held", "wide", "rhythm"],
+  "Two dozen people who have decided to clap together, on the beat.",
+  CLAPS, {pos: 70, posY: 30, dens: 34, snap: 82, damp: 35, sub: 0}, env(0, 200, 100, 1500), ["DENSITY", 70]))
+push(presets, effect("Telephone, model", "Hits and sweeps", ["held", "rhythm"],
+  "A clapper between two brass bells, two seconds on and four off. Tap a key for a ting. The bells are tuned to it.",
+  TELEPHONE, {vel: 100, pos: 90, posY: 60, posZ: 20, dens: 33, cons: 20, damp: 56, snap: 42}, env(0, 200, 100, 2000), ["DENSITY", 60]))
+push(presets, effect("Fret noise, model", "Hits and sweeps", ["short", "noise"],
+  "A finger slides along a wound string and lands. Never the same slide twice. The squeak and the note follow the key.",
+  FRET, {vel: 75, pos: 80, posY: 76, posZ: 60, dens: 0, snap: 46, cons: 34, damp: 38, breath: 34}, env(0, 200, 100, 500), ["DENSITY", 90]))
+push(presets, effect("Breath noise, model", "Hits and sweeps", ["held", "breath"],
+  "In as the key goes down, out as it comes up. The mod wheel draws the lips round until the air sings the note.",
+  BREATH, {vel: 75, pos: 84, posY: 50, posZ: 26, dens: 0, cons: 0, damp: 42, snap: 40, sub: 85}, env(0, 200, 100, 1800), ["TABLE Z", 90]))
+push(presets, effect("Reverse cymbal, model", "Hits and sweeps", ["rise", "wide"],
+  "A crash cymbal run backwards, to arrive two beats after the key. Play it two beats early.",
+  SWELL, {pos: 74, posY: 68, dens: 50, damp: 0, breath: 50}, env(0, 200, 100, 30), ["DAMP", 90]))
+push(presets, sound("Bird tweet, model", "Texture", "Nature", ["held", "rhythm"], 60,
+  "A songbird that sings a different phrase every time a key goes down. Every key is another bird: the low ones are owls.", {
+  ops: [wild(SYRINX, {vel: 100, pos: 58, posY: 64, posZ: 62, cons: phrase(7), damp: 16, dens: 50, sub: 0, snap: 14, ratio: 13}, env(2, 200, 100, 90)), OFF, OFF, OFF],
+  mod: [{src: 7, dst: "OP A DENSITY", amt: 60}, {src: 8, dst: "OP A TABLE Y", amt: 50}, {src: 8, dst: "OP A DENSITY", amt: 14},
+    {src: 8, dst: "OP A CONSONANTS", amt: -45}],
+}))
+

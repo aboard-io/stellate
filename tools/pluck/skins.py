@@ -30,4 +30,9 @@ SKIN = dict(
     woodblock=dict(low=400, at=24, glide=0, key=60, strokes=[(V + 'woodblock/wood_click_*.wav', r'click_(pp|mp|ff|f)')], modes=24, quiet=.1),
     cowbell=dict(low=200, at=25, glide=0, key=60, strokes=[(V + 'cowbells/Cowbell1_Muted*.wav', r'_v(\d)_'), (V + 'cowbells/Cowbell1_Hit*.wav|' + V + 'cowbells/Cowbell1_Normal*.wav', r'_v(\d)_')], modes=48),
     triangle=dict(low=400, leastslow=.4, at=26, glide=0, key=60, strokes=[(I + '8triangle.??.aif', r'\.(pp|mf|ff)\.')], secs=2.6, modes=48),
+    # General MIDI's three (docs/GM-MODELS.md): each is fitted to one bell or drum. onkey.py then puts it on its key;
+    # the agogo's soft and loud (lev, -8 and +3 dB) are set by hand, its five recordings being all loud
+    agogo=dict(low=300, leastslow=2, at=27, glide=0, key=77, strokes=[(V + 'agogo-bells/Legacy/agogoBell3_*.wav', r'_(ff|f)_')], modes=40),
+    taiko=dict(at=28, key=36, strokes=[('', None)] * 3),  # (worked out: taiko.py)
+    tom=dict(at=29, key=45, strokes=[(V + 'tom-1/Stick/TomH_HitS_*.wav', r'_v(\d)_')], secs=2),
 )

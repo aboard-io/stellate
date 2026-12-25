@@ -280,9 +280,10 @@ def rows(name):
         R = [dict(path=f'{name}:{i}', key=int(z['root']), layer='one', vel=.7) for i, z in enumerate(shipped(name[3:])[0])]
     elif name == 'pan':
         for p in _files('drums/steelpan-jlearman/flac', '*.flac'):
-            m = re.search(r'_(\d+)_+[A-G]b?\d_(\d)(-\d)?\.flac', os.path.basename(p))
-            if m and 'SteelDrum' in p:
-                R.append(dict(path=p, key=int(m[1]), layer=m[2], vel=min(1.0, int(m[2]) / 5)))
+            # (two sessions of the one pan, SteelDrum and jsdb, and the low octave's softer strokes are only in the second.
+            # The velocities are the middles of its .sfz file's crossfades)
+            m = re.search(r'_(\d+)_+[A-G]b?\d_(\da?)(-\d)?\.flac', os.path.basename(p))
+            if m: R.append(dict(path=p, key=int(m[1]), layer=m[2], vel={'1': .2, '2': .42, '3': .6, '3a': .79, '4': .95}[m[2]]))
     elif name == 'kalimba':
         for p in _files('drums/kalimba-freepats', '*', 'samples', '*.wav'):
             m = re.search(r'(\d)_(\d+)\.wav', os.path.basename(p))

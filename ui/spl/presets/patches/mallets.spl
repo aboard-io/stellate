@@ -153,6 +153,28 @@ push(presets, patch({
   flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
 }))
 
+# The small struck things of General MIDI, each a real stroke's modes and its noise on the key (src/stellate88/Struck.h).
+# No two strokes land on quite the same place, so a repeated note is never a machine gun.
+def struck(name, cat, group, home, tags, about, model, knobs, mod)
+  return patch({name: name, cat: cat, group: group, home: home, tags: tags, about: about,
+    patch: {filter: 0, slop: 0, mod: mod,
+      ops: [fill({type: "PHYS", wave: model, vel: 0, pos: 70, posY: 110, posZ: 0, damp: 50, snap: 0, cons: 0,
+        env: {a: 0, d: 6000, s: 0, r: 900}}, knobs), {type: "OFF"}, {type: "OFF"}, {type: "OFF"}]},
+    flat: {env: "the model shapes its own decay: each partial dies at its own rate", vel: "a harder stroke is brighter as well as louder"}})
+end
+push(presets, struck("Agogo, model", "Mallets", "Bells", 65, ["strike", "short"],
+  "A folded iron bell and a stick: a dry clank that rings on one note. Play it high and low, a third or a fourth apart.",
+  43, {pos: 66, ratio: 5}, [{src: 7, dst: "OP A DAMP", amt: 45}]))
+push(presets, struck("Woodblock, model", "Mallets", "Mallets", 72, ["strike", "short"],
+  "A hollowed block of hard wood under a stick, tuned to the key.",
+  29, {pos: 66, ratio: 2, fine: -29}, [{src: 7, dst: "OP A DAMP", amt: 45}]))
+push(presets, struck("Taiko, model", "Drums", "Tuned drum", 36, ["strike", "low"],
+  "A barrel of wood with a hide on each end and a thick stick. The mod wheel moves from the middle out to the wooden rim.",
+  44, {pos: 80, posY: 127}, [{src: 7, dst: "OP A TABLE Y", amt: -100}]))
+push(presets, struck("Melodic tom, model", "Drums", "Tuned drum", 48, ["strike", "fall"],
+  "A tom on every key, exactly tuned, whose note drops a little as the skin settles.",
+  45, {pos: 72, posY: 64}, [{src: 7, dst: "OP A DAMP", amt: 45}]))
+
 # The vibraphone with its motor on.
 # ---- bells
 

@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5515,
+ "count": 5525,
  "strings": [
   {
    "id": "001698d357",
@@ -258,7 +258,7 @@
    "id": "02074bb7d2",
    "text": "Felt hammers on steel plates over wooden boxes.",
    "at": [
-    "presets/mallets:433 map:about"
+    "presets/mallets:455 map:about"
    ]
   },
   {
@@ -351,7 +351,7 @@
    "id": "0281ab4637",
    "text": "One word on every beat, nearly together.",
    "at": [
-    "presets/wild:93 sound(about)"
+    "presets/wild:101 sound(about)"
    ]
   },
   {
@@ -416,7 +416,7 @@
    "id": "02faa5cd5b",
    "text": "Slide turns the string to metal under your finger.",
    "at": [
-    "presets/wild:242 sound(about)"
+    "presets/wild:250 sound(about)"
    ]
   },
   {
@@ -626,7 +626,7 @@
    "id": "03e1f786d8",
    "text": "The same crack nearer: a drop from nowhere on to the key.",
    "at": [
-    "presets/wild:217 sound(about)"
+    "presets/wild:225 sound(about)"
    ]
   },
   {
@@ -902,7 +902,7 @@
    "id": "0644c0b15d",
    "text": "A rubber tip pins each string to an anvil; yarn stops it at the release.",
    "at": [
-    "presets/keys:276 map:about"
+    "presets/keys:265 map:about"
    ]
   },
   {
@@ -944,7 +944,7 @@
    "id": "06900f0f41",
    "text": "Six operators: a cold, slow pad.",
    "at": [
-    "presets/six-op:61 map:about"
+    "presets/six-op:48 map:about"
    ]
   },
   {
@@ -966,7 +966,7 @@
    "id": "06adf81bc4",
    "text": "A recorded wine glass, rubbed, over bell partials.",
    "at": [
-    "presets/mallets:301 map:about"
+    "presets/mallets:323 map:about"
    ]
   },
   {
@@ -1264,7 +1264,14 @@
    "id": "08ce9a1307",
    "text": "Tenors and basses in unison, as in plainchant.",
    "at": [
-    "presets/voice:381 map:about"
+    "presets/voice:362 map:about"
+   ]
+  },
+  {
+   "id": "08dd7e0d5a",
+   "text": "In as the key goes down, out as it comes up. The mod wheel draws the lips round until the air sings the note.",
+   "at": [
+    "presets/wild:297 effect(about)"
    ]
   },
   {
@@ -2017,7 +2024,7 @@
    "id": "0db8fbeb1c",
    "text": "A windpipe as long as a trombone, a harsh string of pulses down it.",
    "at": [
-    "presets/wild:134 sound(about)"
+    "presets/wild:142 sound(about)"
    ]
   },
   {
@@ -2038,7 +2045,7 @@
    "id": "0de42488e1",
    "text": "Pins plucking a steel comb on a thin wooden lid.",
    "at": [
-    "presets/mallets:444 map:about"
+    "presets/mallets:466 map:about"
    ]
   },
   {
@@ -2716,7 +2723,7 @@
    "id": "1165215fb2",
    "text": "One key is one syllable, whistled: slide is breath, pressure widens the sweep.",
    "at": [
-    "presets/wild:114 sound(about)"
+    "presets/wild:122 sound(about)"
    ]
   },
   {
@@ -2808,6 +2815,13 @@
    "text": "For one whole beat there is nothing competing with the next kick.",
    "at": [
     "tutorials/bigger:37 map:recap"
+   ]
+  },
+  {
+   "id": "11d8413019",
+   "text": "A pleased audience: each pair of hands its own. They stop one by one. Up the keys the crowd thins to one slow clapper.",
+   "at": [
+    "presets/wild:285 effect(about)"
    ]
   },
   {
@@ -2966,7 +2980,7 @@
    "id": "1323c16f90",
    "text": "Reads the words on one flat note.",
    "at": [
-    "presets/voice:494 map:about"
+    "presets/voice:475 map:about"
    ]
   },
   {
@@ -3281,7 +3295,7 @@
    "id": "15174b64bf",
    "text": "A big rough throat an octave under itself.",
    "at": [
-    "presets/wild:83 sound(about)"
+    "presets/wild:91 sound(about)"
    ]
   },
   {
@@ -3311,6 +3325,13 @@
    "text": "Four waves in equal parts.",
    "at": [
     "presets/kinds:179 map:about"
+   ]
+  },
+  {
+   "id": "154d377fa1",
+   "text": "Waves that break, run up the sand and drag back, with a gull now and then. No two are alike. Low keys are an ocean.",
+   "at": [
+    "presets/wild:270 effect(about)"
    ]
   },
   {
@@ -3859,7 +3880,7 @@
    "id": "194c295330",
    "text": "Recorded orchestral chimes.",
    "at": [
-    "presets/mallets:191 map:about"
+    "presets/mallets:213 map:about"
    ]
   },
   {
@@ -4097,13 +4118,6 @@
    "text": " frames; a set holds 64",
    "at": [
     "libraries/cube:107 fail"
-   ]
-  },
-  {
-   "id": "1a9b0dccec",
-   "text": "Tonewheels driven hard into one valve amplifier and one turning speaker. The wheel speeds the speaker up.",
-   "at": [
-    "presets/keys:451 map:about"
    ]
   },
   {
@@ -4347,7 +4361,7 @@
    "text": "A choir's spectrum laid over a saw.",
    "at": [
     "presets/kinds:136 map:about",
-    "presets/voice:330 map:about"
+    "presets/voice:311 map:about"
    ]
   },
   {
@@ -4914,7 +4928,7 @@
    "id": "20524e58e0",
    "text": "Each with its own time, until the wheel makes them listen.",
    "at": [
-    "presets/wild:207 sound(about)"
+    "presets/wild:215 sound(about)"
    ]
   },
   {
@@ -5177,7 +5191,7 @@
    "id": "21b8c82209",
    "text": "Sixteen wings on one note, going round you.",
    "at": [
-    "presets/wild:202 sound(about)"
+    "presets/wild:210 sound(about)"
    ]
   },
   {
@@ -5192,7 +5206,7 @@
    "id": "21d64db23b",
    "text": "Every drawbar out over a recorded church organ.",
    "at": [
-    "presets/keys:299 map:about"
+    "presets/keys:288 map:about"
    ]
   },
   {
@@ -5263,7 +5277,7 @@
    "id": "22401a9926",
    "text": "A recorded piano played back in grains that hold as long as the key.",
    "at": [
-    "presets/keys:610 map:about"
+    "presets/keys:556 map:about"
    ]
   },
   {
@@ -5474,6 +5488,13 @@
    "max": 40
   },
   {
+   "id": "239a238cec",
+   "text": "A crash cymbal run backwards, to arrive two beats after the key. Play it two beats early.",
+   "at": [
+    "presets/wild:300 effect(about)"
+   ]
+  },
+  {
    "id": "239c11cb66",
    "text": "A pinched double reed with a fixed throat.",
    "at": [
@@ -5579,7 +5600,7 @@
    "id": "241f338302",
    "text": "The squeal grows as the wheel slows, then groans, then nothing.",
    "at": [
-    "presets/wild:188 sound(about)"
+    "presets/wild:196 sound(about)"
    ]
   },
   {
@@ -5847,7 +5868,7 @@
    "id": "253f2993fe",
    "text": "A recorded tower bell; the pitch heard is not the key's.",
    "at": [
-    "presets/mallets:201 map:about"
+    "presets/mallets:223 map:about"
    ]
   },
   {
@@ -5905,7 +5926,7 @@
    "id": "25baf9faa1",
    "text": "A bird blows a string as long as a cello's, and the string pushes back.",
    "at": [
-    "presets/wild:144 sound(about)"
+    "presets/wild:152 sound(about)"
    ]
   },
   {
@@ -6320,7 +6341,7 @@
    "id": "28a40472a7",
    "text": "Bent cosines struck like a small digital piano.",
    "at": [
-    "presets/keys:597 map:about"
+    "presets/keys:543 map:about"
    ]
   },
   {
@@ -6555,7 +6576,7 @@
    "id": "2a168df1c8",
    "text": "A recorded accordion with a light tremolo.",
    "at": [
-    "presets/keys:519 map:about"
+    "presets/keys:465 map:about"
    ]
   },
   {
@@ -7151,6 +7172,13 @@
    "max": 40
   },
   {
+   "id": "2dd4b29660",
+   "text": "Two blades that slap the air, a tail rotor and a turbine, flying round you. The key is how fast it turns.",
+   "at": [
+    "presets/wild:276 effect(about)"
+   ]
+  },
+  {
    "id": "2dde7ca279",
    "text": "Brass again with B a fifth above, so that two keys are four.",
    "at": [
@@ -7242,7 +7270,7 @@
    "id": "2e8b76f243",
    "text": "A stadium: everybody shouting what they like.",
    "at": [
-    "presets/wild:88 sound(about)"
+    "presets/wild:96 sound(about)"
    ]
   },
   {
@@ -7749,7 +7777,7 @@
    "id": "3136fcc6ec",
    "text": "A recorded celesta, small and round.",
    "at": [
-    "presets/mallets:401 map:about"
+    "presets/mallets:423 map:about"
    ]
   },
   {
@@ -7824,13 +7852,6 @@
    "at": [
     "repertoire/polonaise:3 map:title",
     "scores/anon-polonaise-in-g-minor:112 map:title"
-   ]
-  },
-  {
-   "id": "318513852e",
-   "text": "Three pairs of operators: a glassy tine over two round bodies, a little apart.",
-   "at": [
-    "presets/six-op:28 map:about"
    ]
   },
   {
@@ -7984,7 +8005,7 @@
    "id": "32bd91172f",
    "text": "Four operators: a tine's ping over a round body.",
    "at": [
-    "presets/keys:126 map:about"
+    "presets/keys:115 map:about"
    ]
   },
   {
@@ -8163,7 +8184,7 @@
    "id": "3376fc8f35",
    "text": "A choir in open harmony, spread across the room.",
    "at": [
-    "presets/voice:261 map:about"
+    "presets/voice:242 map:about"
    ]
   },
   {
@@ -8208,7 +8229,7 @@
    "id": "33b4d83ff6",
    "text": "The kick drum is the lungs.",
    "at": [
-    "presets/wild:105 sound(about)"
+    "presets/wild:113 sound(about)"
    ]
   },
   {
@@ -8251,7 +8272,7 @@
    "id": "340151b5af",
    "text": "Three bass singers together; type the words.",
    "at": [
-    "presets/voice:277 map:about"
+    "presets/voice:258 map:about"
    ]
   },
   {
@@ -8327,7 +8348,7 @@
    "id": "3489dab8de",
    "text": "A ball over broken ground.",
    "at": [
-    "presets/wild:232 sound(about)"
+    "presets/wild:240 sound(about)"
    ]
   },
   {
@@ -8410,7 +8431,7 @@
    "id": "34df753b9d",
    "text": "Twelve people, one word, none of them quite together.",
    "at": [
-    "presets/wild:68 sound(about)"
+    "presets/wild:76 sound(about)"
    ]
   },
   {
@@ -8490,7 +8511,7 @@
    "id": "3545d3fac1",
    "text": "Struck as a drumhead, it is a bell before it has stopped ringing.",
    "at": [
-    "presets/wild:237 sound(about)"
+    "presets/wild:245 sound(about)"
    ]
   },
   {
@@ -8922,7 +8943,7 @@
    "id": "38072ef86d",
    "text": "A recorded music box.",
    "at": [
-    "presets/mallets:411 map:about"
+    "presets/mallets:433 map:about"
    ]
   },
   {
@@ -9076,7 +9097,7 @@
    "id": "39037af82d",
    "text": "A recorded gong with an FM shimmer; no clear note.",
    "at": [
-    "presets/mallets:211 map:about"
+    "presets/mallets:233 map:about"
    ]
   },
   {
@@ -9122,6 +9143,13 @@
     "racks/west-suitcase-tides:6 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "394b4476d6",
+   "text": "A tom on every key, exactly tuned, whose note drops a little as the skin settles.",
+   "at": [
+    "presets/mallets:175 struck(about)"
+   ]
   },
   {
    "id": "394ba8a556",
@@ -9576,7 +9604,7 @@
    "id": "3bd87be382",
    "text": "Two operators in simple ratios, clear and long.",
    "at": [
-    "presets/mallets:263 map:about"
+    "presets/mallets:285 map:about"
    ]
   },
   {
@@ -9623,13 +9651,6 @@
     "racks/dnb-rig:6 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "3c472472d5",
-   "text": "Eight singers on aah, each a little off the others; men low on the keyboard, women high.",
-   "at": [
-    "presets/voice:243 map:about"
-   ]
   },
   {
    "id": "3c499bb6d1",
@@ -10816,7 +10837,7 @@
    "id": "443b7fa618",
    "text": "A sticky pad pulls each reed up and lets it go; mellow, with little bark.",
    "at": [
-    "presets/keys:224 map:about"
+    "presets/keys:213 map:about"
    ]
   },
   {
@@ -10910,7 +10931,7 @@
    "id": "44e64c406c",
    "text": "A voice squeezed through a speech coder, buzzing.",
    "at": [
-    "presets/voice:460 map:about"
+    "presets/voice:441 map:about"
    ]
   },
   {
@@ -11397,6 +11418,13 @@
    "max": 180
   },
   {
+   "id": "4820ff266c",
+   "text": "Strings, brass, a kettledrum and a cymbal on one short note, made of our own instruments. Light enough for chords.",
+   "at": [
+    "presets/texture:392 map:about"
+   ]
+  },
+  {
    "id": "482b1140d7",
    "text": "Box In",
    "at": [
@@ -11551,7 +11579,7 @@
    "id": "490aaf5011",
    "text": "A point drawn along a ridged rail, the ridges passing at the key.",
    "at": [
-    "presets/wild:227 sound(about)"
+    "presets/wild:235 sound(about)"
    ]
   },
   {
@@ -11660,7 +11688,7 @@
    "id": "49d625dda2",
    "text": "A quill slips off the string, one loudness for every touch.",
    "at": [
-    "presets/keys:287 map:about"
+    "presets/keys:276 map:about"
    ]
   },
   {
@@ -11780,6 +11808,13 @@
     "backdrops/04-sunset-drive:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "4adfbf902c",
+   "text": "A songbird that sings a different phrase every time a key goes down. Every key is another bird: the low ones are owls.",
+   "at": [
+    "presets/wild:303 sound(about)"
+   ]
   },
   {
    "id": "4ae768a91d",
@@ -12601,7 +12636,7 @@
    "id": "5040d3d871",
    "text": "It climbs to the note, and runs down when you let go.",
    "at": [
-    "presets/wild:158 sound(about)"
+    "presets/wild:166 sound(about)"
    ]
   },
   {
@@ -13616,7 +13651,7 @@
    "id": "56928ae3d3",
    "text": "A chain of waves, one after another, in time.",
    "at": [
-    "presets/keys:626 map:about"
+    "presets/keys:572 map:about"
    ]
   },
   {
@@ -14288,7 +14323,7 @@
    "id": "5ab17a0ec9",
    "text": "A recorded choir on aah and ooh.",
    "at": [
-    "presets/voice:293 map:about"
+    "presets/voice:274 map:about"
    ]
   },
   {
@@ -14485,6 +14520,13 @@
    "text": "On chord",
    "at": [
     "panels/transforms:29 choice(label)"
+   ]
+  },
+  {
+   "id": "5b9b115a58",
+   "text": "A clapper between two brass bells, two seconds on and four off. Tap a key for a ting. The bells are tuned to it.",
+   "at": [
+    "presets/wild:291 effect(about)"
    ]
   },
   {
@@ -14695,7 +14737,7 @@
    "id": "5d0e79c459",
    "text": "Four operators and a long, bright ring.",
    "at": [
-    "presets/mallets:161 map:about"
+    "presets/mallets:183 map:about"
    ]
   },
   {
@@ -14795,7 +14837,7 @@
    "id": "5d7c24d6f1",
    "text": "Several synthesised singers on one vowel.",
    "at": [
-    "presets/voice:313 map:about"
+    "presets/voice:294 map:about"
    ]
   },
   {
@@ -14996,7 +15038,7 @@
    "id": "5e9f4ef143",
    "text": "Low men's voices, slow in and slow out, for one held line.",
    "at": [
-    "presets/voice:348 map:about"
+    "presets/voice:329 map:about"
    ]
   },
   {
@@ -15201,7 +15243,7 @@
    "id": "5f9180b83c",
    "text": "Oscillators multiplied together: a bell with no clear note.",
    "at": [
-    "presets/mallets:176 map:about"
+    "presets/mallets:198 map:about"
    ]
   },
   {
@@ -15391,7 +15433,7 @@
    "id": "60f38cfe35",
    "text": "Sine waves at a glass's ratios, a little sharp.",
    "at": [
-    "presets/mallets:336 map:about"
+    "presets/mallets:358 map:about"
    ]
   },
   {
@@ -15701,7 +15743,7 @@
    "id": "62a97b51e7",
    "text": "A digital table read too fast: a chirp, then echoes.",
    "at": [
-    "presets/texture:391 map:about"
+    "presets/texture:407 map:about"
    ]
   },
   {
@@ -15744,7 +15786,7 @@
    "id": "62e225b6ee",
    "text": "A recorded bell tree and wind chimes: a glitter with no note.",
    "at": [
-    "presets/mallets:224 map:about"
+    "presets/mallets:246 map:about"
    ]
   },
   {
@@ -15838,7 +15880,7 @@
    "id": "6355badd82",
    "text": "A held low voice over a recorded church organ.",
    "at": [
-    "presets/voice:364 map:about"
+    "presets/voice:345 map:about"
    ]
   },
   {
@@ -16414,7 +16456,7 @@
    "id": "66e5f88da6",
    "text": "Six operators: a round, firm bass.",
    "at": [
-    "presets/six-op:39 map:about"
+    "presets/six-op:26 map:about"
    ]
   },
   {
@@ -18100,7 +18142,7 @@
    "id": "7079fbb584",
    "text": "A stamping press for lungs, a mouth to say it with.",
    "at": [
-    "presets/wild:193 sound(about)"
+    "presets/wild:201 sound(about)"
    ]
   },
   {
@@ -18894,6 +18936,13 @@
    ]
   },
   {
+   "id": "758350fc51",
+   "text": "A blast, then the street answers it, and sometimes the bullet glances off a stone. Low keys are cannons.",
+   "at": [
+    "presets/wild:279 effect(about)"
+   ]
+  },
+  {
    "id": "7586714e3b",
    "text": "Synth bass filter cutoff",
    "at": [
@@ -19047,6 +19096,13 @@
    "text": "The envelope opens the filter at the start of every note. Short, each note talks: a quick yow, not a long sweep.",
    "at": [
     "studios/acid-line:64 step(recap)"
+   ]
+  },
+  {
+   "id": "766277a61a",
+   "text": "A hollowed block of hard wood under a stick, tuned to the key.",
+   "at": [
+    "presets/mallets:169 struck(about)"
    ]
   },
   {
@@ -19346,7 +19402,7 @@
    "id": "78adfe2435",
    "text": "Two basses for the slow second line of organum.",
    "at": [
-    "presets/voice:398 map:about"
+    "presets/voice:379 map:about"
    ]
   },
   {
@@ -19492,7 +19548,7 @@
    "id": "79b3695142",
    "text": "Four beats a turn out of the chimney.",
    "at": [
-    "presets/wild:173 sound(about)"
+    "presets/wild:181 sound(about)"
    ]
   },
   {
@@ -20137,7 +20193,7 @@
    "text": "Free reeds in a wooden box.",
    "at": [
     "presets/models:50 map:about",
-    "presets/keys:573 map:about"
+    "presets/keys:519 map:about"
    ]
   },
   {
@@ -20477,7 +20533,7 @@
    "id": "8088c065a2",
    "text": "A recorded FM electric piano, glassy.",
    "at": [
-    "presets/keys:147 map:about"
+    "presets/keys:136 map:about"
    ]
   },
   {
@@ -20794,7 +20850,7 @@
    "id": "830404d4db",
    "text": "Ranks of pipes; STOPS goes from one soft flute to the full organ.",
    "at": [
-    "presets/keys:469 map:about"
+    "presets/keys:415 map:about"
    ]
   },
   {
@@ -20959,7 +21015,7 @@
    "id": "83eecf1263",
    "text": "A wavetable of bells, plain and long.",
    "at": [
-    "presets/mallets:237 map:about"
+    "presets/mallets:259 map:about"
    ]
   },
   {
@@ -21401,13 +21457,6 @@
    ]
   },
   {
-   "id": "86c301fd17",
-   "text": "Tonewheels on a full set of drawbars, the speaker turning slowly.",
-   "at": [
-    "presets/keys:426 map:about"
-   ]
-  },
-  {
    "id": "86ceb4164b",
    "text": "A pair of hi-hats, open.",
    "at": [
@@ -21826,7 +21875,7 @@
    "id": "89c47b1080",
    "text": "A crack a long way off: the high notes come first, then the lake's own.",
    "at": [
-    "presets/wild:212 sound(about)"
+    "presets/wild:220 sound(about)"
    ]
   },
   {
@@ -22223,6 +22272,13 @@
    "max": 40
   },
   {
+   "id": "8bf7124b3e",
+   "text": "Two dozen people who have decided to clap together, on the beat.",
+   "at": [
+    "presets/wild:288 effect(about)"
+   ]
+  },
+  {
    "id": "8bf82d115b",
    "text": " ms at ",
    "at": [
@@ -22487,7 +22543,7 @@
    "id": "8d251b88e5",
    "text": "A recorded harmonica over a reed wave, played as a melodica.",
    "at": [
-    "presets/keys:481 map:about"
+    "presets/keys:427 map:about"
    ]
   },
   {
@@ -22582,7 +22638,7 @@
    "id": "8dd174bb91",
    "text": "Tonewheels and a rotary speaker, from braked through slow to fast.",
    "at": [
-    "presets/keys:415 map:about"
+    "presets/keys:404 map:about"
    ]
   },
   {
@@ -22691,7 +22747,7 @@
    "id": "8e745247f1",
    "text": "The low drawbars with a click at the front.",
    "at": [
-    "presets/keys:314 map:about"
+    "presets/keys:303 map:about"
    ]
   },
   {
@@ -23855,7 +23911,7 @@
    "id": "94a75171d7",
    "text": "The same throat, enormous and slow.",
    "at": [
-    "presets/wild:139 sound(about)"
+    "presets/wild:147 sound(about)"
    ]
   },
   {
@@ -23876,7 +23932,7 @@
    "id": "94d2dd95b5",
    "text": "Hold a key and it sings: flourishes round the note, never twice the same.",
    "at": [
-    "presets/wild:119 sound(about)"
+    "presets/wild:127 sound(about)"
    ]
   },
   {
@@ -24365,7 +24421,7 @@
    "id": "97da6e148d",
    "text": "A motif said three times, then another.",
    "at": [
-    "presets/wild:124 sound(about)"
+    "presets/wild:132 sound(about)"
    ]
   },
   {
@@ -24607,7 +24663,7 @@
    "id": "9976570597",
    "text": "A stamping press on the beat: valve, ram, the ringing rail.",
    "at": [
-    "presets/wild:163 sound(about)"
+    "presets/wild:171 sound(about)"
    ]
   },
   {
@@ -24667,7 +24723,7 @@
    "id": "99c21f7960",
    "text": "Two recorded sets of strings, the second an octave up.",
    "at": [
-    "presets/keys:259 map:about"
+    "presets/keys:248 map:about"
    ]
   },
   {
@@ -24882,7 +24938,7 @@
    "text": "Brass tongues and the player's mouth.",
    "at": [
     "presets/models:48 map:about",
-    "presets/keys:562 map:about"
+    "presets/keys:508 map:about"
    ]
   },
   {
@@ -24917,7 +24973,7 @@
    "id": "9b6420ec82",
    "text": "A struck bell's own modes; the pitch is an octave or two under the key.",
    "at": [
-    "presets/mallets:252 map:about"
+    "presets/mallets:274 map:about"
    ]
   },
   {
@@ -25365,7 +25421,7 @@
    "id": "9e6e63d118",
    "text": "A recorded reed organ over a reed wave.",
    "at": [
-    "presets/keys:500 map:about"
+    "presets/keys:446 map:about"
    ]
   },
   {
@@ -25670,7 +25726,7 @@
    "id": "a0c3914ac4",
    "text": "Reads the words in a thin, synthetic voice.",
    "at": [
-    "presets/voice:483 map:about"
+    "presets/voice:464 map:about"
    ]
   },
   {
@@ -25691,7 +25747,7 @@
    "id": "a0edfd7f18",
    "text": "A recorded tonewheel organ, overdriven.",
    "at": [
-    "presets/keys:329 map:about"
+    "presets/keys:318 map:about"
    ]
   },
   {
@@ -26132,6 +26188,13 @@
    ]
   },
   {
+   "id": "a3ae417773",
+   "text": "A folded iron bell and a stick: a dry clank that rings on one note. Play it high and low, a third or a fourth apart.",
+   "at": [
+    "presets/mallets:166 struck(about)"
+   ]
+  },
+  {
    "id": "a3b5eac713",
    "text": "Bar ring time",
    "at": [
@@ -26213,7 +26276,7 @@
    "id": "a421a2c043",
    "text": "One man's voice, free and close, before the others answer.",
    "at": [
-    "presets/voice:409 map:about"
+    "presets/voice:390 map:about"
    ]
   },
   {
@@ -26386,6 +26449,13 @@
    "text": "cm cm ab bb",
    "at": [
     "courses/bass:161 changes(text)"
+   ]
+  },
+  {
+   "id": "a5544d83dc",
+   "text": "A barrel of wood with a hide on each end and a thick stick. The mod wheel moves from the middle out to the wooden rim.",
+   "at": [
+    "presets/mallets:172 struck(about)"
    ]
   },
   {
@@ -27021,7 +27091,7 @@
    "id": "a98946cd97",
    "text": "A small throat, a big noise.",
    "at": [
-    "presets/wild:73 sound(about)"
+    "presets/wild:81 sound(about)"
    ]
   },
   {
@@ -27108,7 +27178,7 @@
    "id": "aa0aa058d2",
    "text": "Two squares an octave apart: a small transistor organ.",
    "at": [
-    "presets/keys:399 map:about"
+    "presets/keys:388 map:about"
    ]
   },
   {
@@ -27430,7 +27500,7 @@
    "id": "ac61bbcaaf",
    "text": "Six operators: a falling drip with a long tail.",
    "at": [
-    "presets/six-op:72 map:about"
+    "presets/six-op:59 map:about"
    ]
   },
   {
@@ -28129,6 +28199,13 @@
    "text": "Nothing in the slot.",
    "at": [
     "presets/inserts:9 map:about"
+   ]
+  },
+  {
+   "id": "b12b3b8df8",
+   "text": "Short, steep waves on stones, which rattle as the water pulls them back.",
+   "at": [
+    "presets/wild:273 effect(about)"
    ]
   },
   {
@@ -29555,7 +29632,7 @@
    "text": "Free reeds blown from a keyboard.",
    "at": [
     "presets/models:52 map:about",
-    "presets/keys:585 map:about"
+    "presets/keys:531 map:about"
    ]
   },
   {
@@ -29670,7 +29747,7 @@
    "id": "b9ee5c8c29",
    "text": "Small thick bronze discs that ring for many seconds.",
    "at": [
-    "presets/mallets:278 map:about"
+    "presets/mallets:300 map:about"
    ]
   },
   {
@@ -29684,7 +29761,7 @@
    "id": "ba0a61293d",
    "text": "Two banks of steel tongues, a little apart.",
    "at": [
-    "presets/keys:536 map:about"
+    "presets/keys:482 map:about"
    ]
   },
   {
@@ -29712,7 +29789,7 @@
    "id": "ba3ea368ff",
    "text": "A recorded synthesiser crystal: a soft ping with a halo.",
    "at": [
-    "presets/mallets:352 map:about"
+    "presets/mallets:374 map:about"
    ]
   },
   {
@@ -29823,7 +29900,7 @@
    "id": "bafdd692a6",
    "text": "Words on breath alone, with no pitch.",
    "at": [
-    "presets/voice:434 map:about"
+    "presets/voice:415 map:about"
    ]
   },
   {
@@ -29980,7 +30057,7 @@
    "id": "bbd84ddbaa",
    "text": "Hanging tubes; the note heard is an octave under what they sound.",
    "at": [
-    "presets/mallets:289 map:about"
+    "presets/mallets:311 map:about"
    ]
   },
   {
@@ -30312,7 +30389,7 @@
    "id": "be2d5127ba",
    "text": "A hammer on a steel tine beside a coil; played hard, the note barks.",
    "at": [
-    "presets/keys:202 map:about"
+    "presets/keys:191 map:about"
    ]
   },
   {
@@ -30347,7 +30424,7 @@
    "id": "beae263cea",
    "text": "A piano whose strings are a crowd: they take up the note and hold it when it has gone.",
    "at": [
-    "presets/wild:98 sound(about)"
+    "presets/wild:106 sound(about)"
    ]
   },
   {
@@ -30571,7 +30648,7 @@
    "id": "c009e90f18",
    "text": "Three bells on one blast, on the key.",
    "at": [
-    "presets/wild:178 sound(about)"
+    "presets/wild:186 sound(about)"
    ]
   },
   {
@@ -31455,7 +31532,7 @@
    "id": "c598283dbd",
    "text": "A recorded harpsichord; velocity hardly changes it.",
    "at": [
-    "presets/keys:236 map:about"
+    "presets/keys:225 map:about"
    ]
   },
   {
@@ -31513,13 +31590,6 @@
    "text": "Change a hit in the copy. Tap an empty step to add one or a lit step to take one away.",
    "at": [
     "libraries/studio:70 map:ask"
-   ]
-  },
-  {
-   "id": "c625c6b2ec",
-   "text": "Four singers on ooh, close and soft.",
-   "at": [
-    "presets/voice:252 map:about"
    ]
   },
   {
@@ -31777,7 +31847,7 @@
    "id": "c7eb1045f9",
    "text": "Four operators standing for four drawbars.",
    "at": [
-    "presets/keys:356 map:about"
+    "presets/keys:345 map:about"
    ]
   },
   {
@@ -32031,7 +32101,7 @@
    "id": "c929a7d496",
    "text": "A recorded thumb piano.",
    "at": [
-    "presets/mallets:422 map:about"
+    "presets/mallets:444 map:about"
    ]
   },
   {
@@ -32239,7 +32309,7 @@
    "id": "ca87e14ed0",
    "text": "Steel tongues plucked by the thumbs over a box.",
    "at": [
-    "presets/mallets:455 map:about"
+    "presets/mallets:477 map:about"
    ]
   },
   {
@@ -32630,7 +32700,7 @@
    "id": "ccdc85e3f2",
    "text": "A recorded synthesiser pad like a bow on glass.",
    "at": [
-    "presets/mallets:362 map:about"
+    "presets/mallets:384 map:about"
    ]
   },
   {
@@ -32791,7 +32861,7 @@
    "id": "cdf38afa7e",
    "text": "A recorded breath for the attack, a saw for the note.",
    "at": [
-    "presets/keys:642 map:about"
+    "presets/keys:588 map:about"
    ]
   },
   {
@@ -33434,7 +33504,7 @@
    "id": "d1e6349dc6",
    "text": "Reads the typed words in a deep plain voice.",
    "at": [
-    "presets/voice:472 map:about"
+    "presets/voice:453 map:about"
    ]
   },
   {
@@ -33946,7 +34016,7 @@
    "id": "d4ac68169d",
    "text": "Lightning heard from the other end of the Earth, again and again.",
    "at": [
-    "presets/wild:222 sound(about)"
+    "presets/wild:230 sound(about)"
    ]
   },
   {
@@ -34053,7 +34123,7 @@
    "id": "d540eb8f9d",
    "text": "Six operators for a small clear bell.",
    "at": [
-    "presets/six-op:50 map:about"
+    "presets/six-op:37 map:about"
    ]
   },
   {
@@ -34170,7 +34240,7 @@
    "id": "d5d73f248a",
    "text": "A recorded clav, short and snapping.",
    "at": [
-    "presets/keys:247 map:about"
+    "presets/keys:236 map:about"
    ]
   },
   {
@@ -34471,7 +34541,7 @@
    "id": "d7f227e63e",
    "text": "A disc sings when it is pressed: slide changes its note, pressure warps it.",
    "at": [
-    "presets/wild:183 sound(about)"
+    "presets/wild:191 sound(about)"
    ]
   },
   {
@@ -34621,14 +34691,14 @@
    "id": "d89b1d5772",
    "text": "A recorded tine electric piano, warm when soft.",
    "at": [
-    "presets/keys:163 map:about"
+    "presets/keys:152 map:about"
    ]
   },
   {
    "id": "d89ec920a6",
    "text": "Teeth in mesh on the note, the shaft on the beat.",
    "at": [
-    "presets/wild:153 sound(about)"
+    "presets/wild:161 sound(about)"
    ]
   },
   {
@@ -34774,6 +34844,13 @@
    ]
   },
   {
+   "id": "d9feb46e56",
+   "text": "One shot far off in the hills, and the hills for a long time after.",
+   "at": [
+    "presets/wild:282 effect(about)"
+   ]
+  },
+  {
    "id": "da0a0e8c89",
    "text": "Follow the bass as it leaps from root to root. Now sing the top part. How far does it have to move?",
    "at": [
@@ -34806,7 +34883,7 @@
    "id": "da638ab894",
    "text": "A recorded pipe organ that fades in its room.",
    "at": [
-    "presets/keys:378 map:about"
+    "presets/keys:367 map:about"
    ]
   },
   {
@@ -35013,7 +35090,7 @@
    "id": "db6805ee2a",
    "text": "A steel reed in a charged plate: hollow when soft, a growl when hard.",
    "at": [
-    "presets/keys:213 map:about"
+    "presets/keys:202 map:about"
    ]
   },
   {
@@ -35042,7 +35119,7 @@
    "id": "db8e4d2810",
    "text": "A struck steel disc that rings for many seconds.",
    "at": [
-    "presets/mallets:320 map:about"
+    "presets/mallets:342 map:about"
    ]
   },
   {
@@ -36117,7 +36194,7 @@
    "id": "e1da445aa1",
    "text": "Four operators with a high bell at the front of each note.",
    "at": [
-    "presets/keys:179 map:about"
+    "presets/keys:168 map:about"
    ]
   },
   {
@@ -36604,6 +36681,13 @@
    ]
   },
   {
+   "id": "e50113b95f",
+   "text": "A finger slides along a wound string and lands. Never the same slide twice. The squeak and the note follow the key.",
+   "at": [
+    "presets/wild:294 effect(about)"
+   ]
+  },
+  {
    "id": "e502c32b2f",
    "text": "Reverb puts a sound in a space. A little makes it sing, too much pushes it far away.",
    "at": [
@@ -36936,13 +37020,6 @@
    ]
   },
   {
-   "id": "e69aca1ab3",
-   "text": "Three low drawbars, and a third harmonic that strikes and is gone.",
-   "at": [
-    "presets/keys:438 map:about"
-   ]
-  },
-  {
    "id": "e6a3379add",
    "text": "Set the time and the feedback on that insert. TONE darkens what goes to it, and SEND turns it up.",
    "at": [
@@ -37032,7 +37109,7 @@
    "id": "e7107c31a9",
    "text": "Voices in harmony on a flat, buzzing pitch.",
    "at": [
-    "presets/voice:423 map:about"
+    "presets/voice:404 map:about"
    ]
   },
   {
@@ -37449,7 +37526,7 @@
    "id": "e9f5ba8df6",
    "text": "People shouting into a bell, and only the bell is heard.",
    "at": [
-    "presets/wild:248 sound(about)"
+    "presets/wild:256 sound(about)"
    ]
   },
   {
@@ -37540,7 +37617,7 @@
    "id": "ea762fcf24",
    "text": "One stroke of the press, tuned: a rail, a bar or a plate.",
    "at": [
-    "presets/wild:168 sound(about)"
+    "presets/wild:176 sound(about)"
    ]
   },
   {
@@ -37647,7 +37724,7 @@
    "id": "eb28bf0a0f",
    "text": "Two tongues an octave apart and no tremolo.",
    "at": [
-    "presets/keys:547 map:about"
+    "presets/keys:493 map:about"
    ]
   },
   {
@@ -37896,7 +37973,7 @@
    "id": "ec91e9e64f",
    "text": "One person, one word, cut short and played at any pitch.",
    "at": [
-    "presets/wild:62 sound(about)"
+    "presets/wild:70 sound(about)"
    ]
   },
   {
@@ -38296,7 +38373,7 @@
    "id": "eedbe99ebc",
    "text": "A voice from a murmur to a yell: slide is effort, pressure breaks it up.",
    "at": [
-    "presets/wild:78 sound(about)"
+    "presets/wild:86 sound(about)"
    ]
   },
   {
@@ -38740,7 +38817,7 @@
    "id": "f1f388a6df",
    "text": "A recorded drawbar organ with more drawbars over it.",
    "at": [
-    "presets/keys:341 map:about"
+    "presets/keys:330 map:about"
    ]
   },
   {
@@ -38872,7 +38949,7 @@
    "id": "f2ba51e830",
    "text": "Both halves sing: an interval, and the notes between them.",
    "at": [
-    "presets/wild:129 sound(about)"
+    "presets/wild:137 sound(about)"
    ]
   },
   {
@@ -39174,7 +39251,7 @@
    "id": "f4ce47aef6",
    "text": "Four operators in a stack, struck and slowly clearing.",
    "at": [
-    "presets/mallets:378 map:about"
+    "presets/mallets:400 map:about"
    ]
   },
   {
@@ -39650,7 +39727,7 @@
    "id": "f81d0eef99",
    "text": "Words carried by a saw instead of a throat.",
    "at": [
-    "presets/voice:445 map:about"
+    "presets/voice:426 map:about"
    ]
   },
   {
@@ -39731,13 +39808,6 @@
    "text": "Both notes are D, an octave apart. This drone recalls a bagpipe.",
    "at": [
     "repertoire/musette:13 map:answer"
-   ]
-  },
-  {
-   "id": "f88e8f095b",
-   "text": "An old upright: strings slipped out of tune, and hammers packed hard.",
-   "at": [
-    "presets/keys:113 map:about"
    ]
   },
   {

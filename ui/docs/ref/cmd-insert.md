@@ -581,7 +581,7 @@ insert.param t=1 slot=0 k=1 value=60
 ```
 
 ```result
-song.tracks[1].inserts[0].p[1]: was 46, now 60
+song.tracks[1].inserts[0].p[1]: was 20, now 60
 ```
 
 See also: [`insert.mix`](cmd-insert.md#insert-mix), [`insert.mode`](cmd-insert.md#insert-mode), [`insert.path`](cmd-insert.md#insert-path).
