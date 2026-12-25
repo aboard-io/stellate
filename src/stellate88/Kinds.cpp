@@ -142,17 +142,23 @@ const Field SHAPER_FIELDS[] = {
     { "pw", "TIMBRE", "The wave before the folder: sine, then triangle, then square", 4 },
 };
 // ---- FORMANT: the research studios' formant methods. FOF (a grain a formant a period), VOSIM (a burst of squared
-// sines a period) and LPC (a buzz through a ten-pole lattice: built-in vowels, or a sample analysed as it plays)
-const Model FORMANT_MODELS[] = { FOF, VOSIM, LPC, LPC_SAMPLE };
+// sines a period) and LPC (a buzz through a ten-pole lattice: built-in vowels, or a sample analysed as it plays); and
+// CHOIR, up to eight singers with a throat, a pitch and a moment of their own (Choir.cpp)
+const Model FORMANT_MODELS[] = { FOF, VOSIM, LPC, LPC_SAMPLE, CHOIR };
 const Field FORMANT_FIELDS[] = {
-    { "pos", "VOWEL", "The vowel, A E I O U", 0x5 },
+    { "pos", "VOWEL", "The vowel, A E I O U", 0x15 },
     { "pos", "FORMANT", "The formant, low to high", 0x2 },
     { "pos", "PLACE", "Where in the sample. Move it to scrub", 0x8 },
-    { "posY", "SIZE", "The throat, big to small", 0x5 },
+    { "posY", "SIZE", "The throat, big to small", 0x15 },
     { "posY", "PULSES", "Pulses a period, 1 to 8", 0x2 },
     { "posY", "SPEED", "How fast it moves through the sample. 0 holds one moment", 0x8 },
     { "posZ", "EDGE", "Soft to buzzy", 0x3 },
     { "posZ", "BREATH", "From a buzz to a whisper", 0xC },
+    { "posZ", "SPREAD", "How far apart the singers are, in pitch and in time", 0x10 },
+    { "cons", "SINGERS", "How many sing, one to eight", 0x10 },
+    { "snap", "VIBRATO", "How deep the vibrato of each singer is", 0x10 },
+    { "damp", "SOFT", "From a bright voice to a gentle one", 0x10 },
+    { "breath", "BREATH", "Air in the voices", 0x10 },
     { "sample", "SAMPLE", "The speech the predictor follows", 0x8 },
 };
 // ---- CHAOS: chaotic oscillators (two attractors read as audio) and maps (iterated at the pitch)
@@ -270,6 +276,7 @@ const Field STRUCK_FIELDS[] = {
     { "cons", "MOTOR", "The fans in the resonators: still at 0, then slow to fast", 0x80 },
     { "cons", "TREMOLO", "The tremolo built into the piano, off at 0, then deeper", 0x3 },
     { "cons", "4 FOOT", "A second choir of strings an octave up", 0x10 },
+    { "cons", "OUT OF TUNE", "How far the strings of a key have slipped apart. Low: a tuned piano", 0x30000 },
 };
 
 // ---- WILD (docs/WILD.md, Wild.h): people, birds, machines and strange bodies, each a physical description. Every one takes

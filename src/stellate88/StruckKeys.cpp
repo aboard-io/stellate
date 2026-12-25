@@ -169,8 +169,14 @@ void start(Mem m, const Ctl& c, int model) {
         const double L0 = std::max(0.f, L(LOSS0)), L1 = std::max(0.f, L(LOSS1)), L2 = std::max(0.f, L(LOSS2));
         const float oct = std::max(0.f, L(OCTAVE)) + (model == HARPSICHORD ? std::clamp(float(o.cons) / 100, 0.f, 1.f) * 0.7f : 0);
         const double ear = L(EAR);
+        // OUT OF TUNE (the pianos): the key's strings have slipped apart, each key by its own amount and the whole key a
+        // little off, as in a bar where nobody calls the tuner. The low keys have one string each and only drift.
+        const bool piano = model == UPRIGHT || model == GRAND;
+        const double slack = piano ? std::clamp(double(o.cons) / 100, 0., 1.) : 0;
+        const double apart = slack * 16 * (1 + 0.15 * scatter(model, nk, 700)) * std::clamp((key - 34) / 12, 0.1, 1.); // (cents, each way)
+        const double off = s88m::pow(2., slack * 1.2 * scatter(model, nk, 701) / 1200);
         for (int choir = 0; choir < (oct > 0.01f ? 2 : 1); ++choir) {
-            const double base = f0 * (choir ? 2.0015 : 1) / std::sqrt(1 + B);
+            const double base = f0 * off * (choir ? 2.0015 : 1) / std::sqrt(1 + B);
             const double share = choir ? oct : 1;
             const int most = choir ? 24 : 72;
             for (int k = 1; k <= most; ++k) {
@@ -182,9 +188,14 @@ void start(Mem m, const Ctl& c, int model) {
                 double g = db(boardDb(s, f) + vary * scatter(model, nk + 200 * choir, k)) * share;
                 if (ear > 0) g *= s88m::sin(k * PI * ear);
                 const double t = 6.9078 / sig * longer;
-                add(v, f, t, g * (1 - two), comb * blunt);
+                if (slack > 0 && k <= 40) { // (one string holds the pitch; one has gone sharp and one flat of it, each a little weaker)
+                    const double up = s88m::pow(2., apart / 1200), lean = 0.03 * scatter(model, nk, 300 + k), own = g * (1 - two);
+                    add(v, f, t, own * 0.5, comb * blunt);
+                    add(v, f * up, t, own * (0.26 + lean), comb * blunt);
+                    add(v, f / (up * std::sqrt(up)), t, own * (0.24 - lean), comb * blunt);
+                } else add(v, f, t, g * (1 - two), comb * blunt);
                 // (the string swinging along the board: it loses less there, and is heard less)
-                if (two > 0.01 && k <= 40) add(v, f * s88m::pow(2., cents * (1 + 0.5 * scatter(model, nk, 900 + k)) / 1200), t / ratio, g * two, comb * blunt);
+                if (two > 0.01 && k <= (slack > 0 ? 24 : 40)) add(v, f * s88m::pow(2., cents * (1 + 0.5 * scatter(model, nk, 900 + k)) / 1200), t / ratio, g * two, comb * blunt);
             }
         }
     }
@@ -227,6 +238,7 @@ void start(Mem m, const Ctl& c, int model) {
         v.hA1 = float(w);
     }
     v.level = float(db(L(LOUD)));
+    if (v.shape == REED && key > s.hi) v.level *= float(db(1.4 * (key - s.hi))); // (past the last reed the plate is set closer, so the top still speaks)
     if (hard != 0) { // (a harder mallet is brighter, and not so much louder: what it adds up the spectrum is mostly taken back)
         const double as = tau * s88m::pow(3., double(hard)); // as measured
         double e0 = 1e-12, e1 = 1e-12;

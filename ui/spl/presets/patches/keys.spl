@@ -107,6 +107,17 @@ push(presets, patch({
   flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
 }))
 
+# The same upright years on: each key's two strings have slipped apart and beat, and the felt is packed hard.
+push(presets, patch({
+  name: "Honky-tonk piano, model", cat: "Keys", group: "Piano", tags: ["hammer"],
+  about: "An old upright: strings slipped out of tune, and hammers packed hard.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 16, vel: 0, pos: 82, posY: 60, posZ: 64, damp: 50, snap: 62, cons: 42}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
 # A concert grand modelled the same way: heavy hammers, long strings, a board that takes some milliseconds to fill.
 # ---- electric piano
 
@@ -407,6 +418,49 @@ push(presets, patch({
     ops: [{type: "PHYS", wave: 33, vel: 50, pos: 32, posY: 90, posZ: 44, damp: 50, breath: 100, snap: 25, cons: 0, env: {a: 0, d: 100, s: 100, r: 25}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own tone as it is blown", vel: "an organ key only opens a valve"},
+}))
+
+# The same organ with its percussion off, on a fuller registration and the speaker turning slowly.
+push(presets, patch({
+  name: "Drawbar organ, model", cat: "Keys", group: "Organ", tags: ["held"],
+  about: "Tonewheels on a full set of drawbars, the speaker turning slowly.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "PHYS", wave: 33, vel: 50, pos: 58, posY: 0, posZ: 40, damp: 45, breath: 30, snap: 20, cons: 0, env: {a: 0, d: 100, s: 100, r: 25}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+    mod: [{src: 7, dst: "OP A TABLE Z", amt: 100}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown", vel: "an organ key only opens a valve"},
+}))
+
+# Three low drawbars and the third harmonic struck and gone in a tenth of a second.
+push(presets, patch({
+  name: "Percussion organ, model", cat: "Keys", group: "Organ", tags: ["held"],
+  about: "Three low drawbars, and a third harmonic that strikes and is gone.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "PHYS", wave: 33, vel: 50, pos: 32, posY: 124, posZ: 40, damp: 62, breath: 100, snap: 22, cons: 85, env: {a: 0, d: 100, s: 100, r: 25}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+    mod: [{src: 7, dst: "OP A TABLE Z", amt: 100}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown", vel: "an organ key only opens a valve"},
+}))
+
+# The organ of rock records: every key into one valve amplifier and one turning speaker, so a chord growls as one sound.
+# The speaker's p1 is its lever: 1 slow, 2 fast. A harder touch drives it harder. The wheels' own amplifier and speaker are off; the patch's stand in for them, one of each for all the notes.
+push(presets, patch({
+  name: "Rock organ, model", cat: "Keys", group: "Organ", tags: ["held"],
+  about: "Tonewheels driven hard into one valve amplifier and one turning speaker. The wheel speeds the speaker up.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "NET", vel: 0, pos: 0, posY: 0, posZ: 0, env: {a: 0, d: 100, s: 100, r: 40}, net: {v: 2, name: "Rock organ, model",
+      slots: [
+        {name: "organ", unit: "PHYS:TONEWHEEL", level: 0, set: {drawbars: 0.72, perc: 0, rotary: 0, click: 0.6, drive: 0.1, harmonic: 0, scanner: 1}},
+        {name: "touch", unit: "gain", level: 0, set: {level: 0}},
+        {name: "speaker", unit: "fx:ROTARY", level: 1, set: {mix: 100, p1: 1, p2: 64, p3: 70, p4: 50}}],
+      cables: [["organ.sound", "touch.in", 1], ["note.vel", "touch.level", 0.8], ["touch.out", "speaker.left", 1], ["touch.out", "speaker.right", 1], ["knob.x", "speaker.p1", 1]], joints: []}},
+      {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+    mod: [{src: 7, dst: "OP A TABLE X", amt: 100}],
+  },
+  flat: {env: "the wheels run always; a key only lets them through", vel: "an organ key only opens a valve"},
 }))
 
 # A pipe organ simulated, rank by rank. STOPS goes from one soft flute to the full organ.

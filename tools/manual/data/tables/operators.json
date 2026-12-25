@@ -227,7 +227,7 @@
    ]
   },
   "FORMANT": {
-   "about": "Plays a buzz with the resonances of a mouth, for tones like vowels. LPC SAMPLE follows the speech of a recording.",
+   "about": "Plays a buzz with the resonances of a mouth, for tones like vowels. LPC SAMPLE follows the speech of a recording. CHOIR is up to eight singers, each with their own pitch, throat and timing.",
    "params": {
     "VOWEL": "Moves through the vowels \"A E I O U\".",
     "FORMANT": "Sets the pitch of the resonance.",
@@ -235,6 +235,10 @@
     "SIZE": "Sets the size of the throat, from big to small.",
     "PULSES": "Sets how many pulses are in each cycle, from 1 to 8.",
     "SPEED": "Sets how fast the speech moves. At 0 it holds one moment.",
+    "SPREAD": "Sets how far apart the singers are, in pitch and in time.",
+    "SINGERS": "Sets how many people sing, from 1 to 8.",
+    "VIBRATO": "Sets how deep the vibrato of each singer is.",
+    "SOFT": "Sets the voice, from bright to gentle.",
     "EDGE": "Sets the edge of the tone, from soft to buzzing.",
     "BREATH": "Moves from a buzz to a whisper.",
     "SAMPLE": "Picks the speech it follows."
@@ -442,7 +446,8 @@
     "NOISE": "Sets how much of the knock of the blow and of the frame is heard.",
     "MOTOR": "Sets the speed of the fans in the tubes, which gives the vibrato of a vibraphone. At 0 they stand still.",
     "TREMOLO": "Sets the depth of the built-in tremolo. At 0 it is off.",
-    "4 FOOT": "Adds a second set of strings an octave higher."
+    "4 FOOT": "Adds a second set of strings an octave higher.",
+    "OUT OF TUNE": "Sets how far the strings of each piano key have slipped apart, from tuned to honky-tonk."
    },
    "see": [
     "lane.add",

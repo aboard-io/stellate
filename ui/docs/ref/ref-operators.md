@@ -379,22 +379,27 @@ See also: [`op.partial`](cmd-op.md#op-partial), [`FM`](ref-operators.md#fm), [`O
 
 ## FORMANT
 
-Plays a buzz with the resonances of a mouth, for tones like vowels. LPC SAMPLE follows the speech of a recording.
+Plays a buzz with the resonances of a mouth, for tones like vowels. LPC SAMPLE follows the speech of a recording. CHOIR is up to eight singers, each with their own pitch, throat and timing.
 
-Models: FOF, VOSIM, LPC, LPC SAMPLE.
+Models: FOF, VOSIM, LPC, LPC SAMPLE, CHOIR.
 
 Table: Controls of FORMANT
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **VOWEL** (FOF, LPC) | 0 to 127 | Moves through the vowels "A E I O U". |
+| **VOWEL** (FOF, LPC, CHOIR) | 0 to 127 | Moves through the vowels "A E I O U". |
 | **FORMANT** (VOSIM) | 0 to 127 | Sets the pitch of the resonance. |
 | **PLACE** (LPC SAMPLE) | 0 to 127 | Sets the place in the recording. Move it to scrub through the speech. |
-| **SIZE** (FOF, LPC) | 0 to 127 | Sets the size of the throat, from big to small. |
+| **SIZE** (FOF, LPC, CHOIR) | 0 to 127 | Sets the size of the throat, from big to small. |
 | **PULSES** (VOSIM) | 0 to 127 | Sets how many pulses are in each cycle, from 1 to 8. |
 | **SPEED** (LPC SAMPLE) | 0 to 127 | Sets how fast the speech moves. At 0 it holds one moment. |
 | **EDGE** (FOF, VOSIM) | 0 to 127 | Sets the edge of the tone, from soft to buzzing. |
 | **BREATH** (LPC, LPC SAMPLE) | 0 to 127 | Moves from a buzz to a whisper. |
+| **SPREAD** (CHOIR) | 0 to 127 | Sets how far apart the singers are, in pitch and in time. |
+| **SINGERS** (CHOIR) | 0 to 127 | Sets how many people sing, from 1 to 8. |
+| **VIBRATO** (CHOIR) | 0 to 127 | Sets how deep the vibrato of each singer is. |
+| **SOFT** (CHOIR) | 0 to 127 | Sets the voice, from bright to gentle. |
+| **BREATH** (CHOIR) | 0 to 127 | Moves from a buzz to a whisper. |
 | **SAMPLE** (LPC SAMPLE) | 0 to 127 | Picks the speech it follows. |
 
 ```spl alone
@@ -727,6 +732,7 @@ Table: Controls of STRUCK
 | **MOTOR** (VIBES) | 0 to 127 | Sets the speed of the fans in the tubes, which gives the vibrato of a vibraphone. At 0 they stand still. |
 | **TREMOLO** (TINE, REED) | 0 to 127 | Sets the depth of the built-in tremolo. At 0 it is off. |
 | **4 FOOT** (HARPSICHORD) | 0 to 127 | Adds a second set of strings an octave higher. |
+| **OUT OF TUNE** (UPRIGHT, GRAND) | 0 to 127 | Sets how far the strings of each piano key have slipped apart, from tuned to honky-tonk. |
 
 ```spl alone
 track.select t=2

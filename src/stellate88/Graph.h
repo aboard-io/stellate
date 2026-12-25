@@ -173,6 +173,7 @@ struct Shared {
     // the voices that were there in the last block and those counted in this one, and what the newest of them plays
     struct Notes { int count = 0, held = 0; } were, here;
     const Runtime* newest = nullptr; double hz = 0; float vel = 1;
+    float moved[3] = {}; // how far routes and lanes move X, Y and Z of the newest note: the instrument's knobs go with it
     bool build(const Program&, double sr, std::string* why);
     // after every voice has run its samples up to now + n: the instrument's own, added to L and R
     void render(const Context&, float* L, float* R, int n);

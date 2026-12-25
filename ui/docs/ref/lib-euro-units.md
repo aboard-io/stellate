@@ -1074,6 +1074,7 @@ Table: Knobs of grand
 | STIFF | `i_stiff` `v` | 0 to 1 | 0.5039 | 0 to 100 % |
 | DECAY | `i_decay` `v` | 0 to 1 | 0.5 | 0 to 100 % |
 | NOISE | `i_noise` `v` | 0 to 1 | 0.5 | 0 to 100 % |
+| OUT_OF_TUN | `i_out_of_tune` `v` | 0 to 1 | 0 | 0 to 100 % |
 
 ```spl alone
 use "euro-systems"
