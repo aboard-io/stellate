@@ -21,6 +21,8 @@ const across = x => { let lo = 0, hi = 0, z0 = 99, z1 = -99; for (let k = 0; k +
 const back = (z, inside) => { let x = 73; while (x > -40 && (across(x)[0] + inside > z || across(x)[1] - inside < z)) x -= 0.5; return x - inside; };
 const flat = (K, x0, x1, y, inside, thick) => [K.sheet((u, v) => { const x = x0 + (x1 - x0) * u, [a, b] = across(x); return [x, y, Math.min(a + inside, b) * (1 - v) + Math.max(b - inside, a) * v]; }, 60, 4, thick)];
 S88TableLook('the-drop', {
+  /** how far off the floor it hangs now, for its shade there */
+  lift: t => (t.told.length ? t.eased(0) : t.v('HEIGHT')),
   ends: { in: [[-18, 1.6, 0]], out: [[18, 1.6, 0]] },
   shapes(K) {
     const white = [], black = [], line = (a, b, r) => [K.tube([a, b], r, 5)], bar = (x, y, z, w, h, d, e = 0.4) => [K.box(w, h, d, e), K.at(x, y, z)];
@@ -52,10 +54,10 @@ S88TableLook('the-drop', {
     else if (state === 3) z = 0; else if (state) z = from;
     // the legs give way as it lands. Hoisted, they are under it again
     const down = state && left < 0 ? Math.min(1, -left / 0.11) : state ? 0 : Math.max(0, 1 - z / 12), low = LEG + (LIES - LEG) * down * down;
-    const jar = t.still ? 0 : t.eased(9) * 0.5 * Math.sin(t.secs * 150), sx = t.eased(6), sz = t.eased(7), y = z + low, hot = Math.min(1.1, t.loud * 1.4), at = (state && from) || (state === 3 ? hangs : z);
+    const smear = [Math.min(1, t.eased(9) || 0)], sx = t.eased(6), sz = t.eased(7), y = z + low, hot = Math.min(1.1, t.loud * 1.4), at = (state && from) || (state === 3 ? hangs : z);
     P.part('pad', 'enamel', 'green'); P.part('cone', 'paper', [0.10, 0.095, 0.09]); P.light(0, 3, 0, 15, 'sound', t.loud * 0.3 * (1 - down));
-    P.in({ x: sx, y: y + jar, z: sz, roll: sz / 420 + 0.035 * down, tip: sx / 420 - 0.022 * down }, () => {
-      P.part('case', 'enamel', 'black'); P.part('board', 'wood', 'beech'); P.part('plate', 'metal', 'brass'); P.part('keys', 'enamel', 'cream');
+    P.in({ x: sx, y, z: sz, roll: sz / 420 + 0.035 * down, tip: sx / 420 - 0.022 * down }, () => {
+      P.part('case', 'enamel', 'black', { how: smear }); P.part('board', 'wood', 'beech'); P.part('plate', 'metal', 'brass', { how: smear }); P.part('keys', 'enamel', 'cream');
       P.part('strings', 'cord', [0.46, 0.47, 0.50], { glow: hot }); P.part('wound', 'cord', [0.42, 0.22, 0.13], { glow: hot });
       // as much felt as there are notes without a voice
       let mute = 0; for (let k = 0, m = told[8] || 0; k < 12; ++k) mute += m >> k & 1; if (mute) P.part('felt', 'felt', [0.11, 0.18, 0.14], { x: -30, y: 21.4, z: -62, size: [1, 1, mute / 12] });
@@ -64,8 +66,8 @@ S88TableLook('the-drop', {
       P.part('hook', 'metal', 'steel', { x: MID[0], y: DEEP + HOOK * (1 - 0.95 * down) + 3 - down, z: MID[1], tip: 1.45 * down });
       P.light(0, 24, -6, 60, 'sound', t.loud * 0.32);
     });
-    // the rope stays where it was, and swings a little when there is nothing on it
-    const free = state && gone > 0 ? Math.min(1, gone * 2) : state === 3 ? 1 : 0, swing = t.still ? 0 : free * 3 * Math.sin(t.secs * 1.9);
+    // the rope stays where it was, and swings a while when it is let go
+    const free = state && gone > 0 ? Math.min(1, gone * 2) : state === 3 ? 1 : 0, swing = t.still || !(gone > 0) ? 0 : free * 3 * Math.exp(-gone * 0.5) * Math.sin(gone * 1.9);
     P.part('rope', 'cord', [0.36, 0.29, 0.19], { x: MID[0] + sx + swing, y: at + LEG + DEEP + HOOK + 11 + free * 9, z: MID[1] + sz });
   },
 });

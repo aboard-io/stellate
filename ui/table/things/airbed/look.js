@@ -48,7 +48,7 @@ S88TableLook('airbed', {
         if (brass) P.part('horn', 'metal', 'brass', { size: r, x: r * 0.2 }); else P.part('reed', 'metal', 'grey', { size: r * 0.92, x: r * 0.15 });
         const at = brass ? { x: r * 2.48, y: r * 1.24, tip: 1.02 - Math.PI / 2, size: r * 0.46 } : { x: r * 1.61, y: 0, tip: -Math.PI / 2, size: [r * 0.36, 0.3, r * 0.1] };
         if (on > 0.02) { P.part('mouth', 'lamp', 'sound', { ...at, glow: (brass ? 1.2 : 0.75) * on }); P.light(at.x + r * 0.5, at.y + r * 0.6, 0, 3 * r, 'sound', (brass ? 0.34 : 0.07) * on); }
-        if (held === i && inside > 0) P.part('ball', 'marble', 'green', { x: at.x, y: at.y + (brass ? 0.5 : 0), z: 0.35 * Math.sin(t.still ? 0 : t.secs * 50), size: 0.8 });
+        if (held === i && inside > 0) P.part('ball', 'marble', 'green', { x: at.x, y: at.y + (brass ? 0.5 : 0), size: [0.8, 0.8, 0.8 + 0.35 * on] });
       });
     });
     // the marbles that wait lie against the skin and show through it

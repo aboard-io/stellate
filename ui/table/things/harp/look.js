@@ -32,11 +32,11 @@ S88TableLook('harp', {
     const n = t.v('COUNT'), thick = t.v('THICK'), up = Math.pow(2, -t.eased(0) / 12), far = FROM + LONG * up, ring = FROM + LONG * Math.max(0.02, Math.min(t.eased(1) || t.v('RING') / 100, up - 0.03)), press = t.v('PRESS') / 100, wind = t.eased(2), offs = TUNED[t.v('TUNED')] || TUNED[0];
     P.part('box', 'wood', [0.17, 0.082, 0.036]); P.part('dark', 'dark', 'black'); P.part('brass', 'metal', 'brass');
     for (let i = 0; i < n; ++i) {
-      const x = (i / (n - 1) - 0.5) * WIDE, fat = 1.45 - 0.14 * i, far_ = Math.max(0, t.eased(5 + i)), loud = Math.min(1, far_ * 700), wide = Math.min(0.8, Math.sqrt(far_) * 18), y = OVER + 0.02;
+      const x = (i / (n - 1) - 0.5) * WIDE, fat = 1.45 - 0.14 * i, far_ = Math.max(0, t.eased(5 + i)), loud = Math.min(1, far_ * 700), fine = 0.15 + thick * fat * 1.4, wide = Math.min(0.8, far_ * 100 + fine / 2), y = OVER + 0.02;
       P.part('string', 'steel', i < 3 ? 'copper' : 'steel', { x, y, size: [0.075 + thick * fat * 0.7, 0.075 + thick * fat * 0.7, 1] });
-      if (wide < 0.03) continue;
+      if (loud < 0.004) continue; // (as wide as it swings: the engine says how far, in metres)
       // in the wind it swings in as many bellies as the overtone it sings; else in one, or in two with a heavy ring between
-      const to = press > 0.5 ? far : -FROM, belly = (name, z, l) => P.part(name, 'cord', [0.5, 0.26, 0.08], { x, y, z, size: [wide, 1, l], glow: 0.06 + 0.5 * loud });
+      const to = press > 0.5 ? far : -FROM, belly = (name, z, l) => P.part(name, 'string', i < 3 ? 'copper' : 'steel', { x, y, z, size: [wide, 1, l], glow: 0.5 * loud, how: [Math.min(1, fine / (2 * wide))] });
       let k = wind > 0.6 ? Math.round(wind * 1.45 / fat * Math.pow(2, -offs[i] / 12)) : 1;
       if (k <= 1 && t.v('WEIGHT') > 300) { belly('one', FROM, ring - FROM); belly('one', ring, to - ring); continue; }
       k = Math.max(1, Math.min(15, k)); const l = (to - FROM) / k; let z = FROM;

@@ -32,16 +32,16 @@ S88TableLook('fan', {
     };
   },
   draw(P, t) {
-    const rev = t.eased(1), shake = t.still ? 0 : t.eased(3), a = t.goes(0, 1) * Math.PI * 2, z = shake * 0.12 * Math.sin(t.secs * 190);
+    const rev = t.eased(1), shake = t.still ? 0 : t.eased(3), a = t.goes(0, 1) * Math.PI * 2, smear = [Math.min(1, shake)];
     P.part('foot', 'enamel', 'teal'); P.part('feet', 'rubber', 'black');
     P.part('knob', 'metal', 'brass', { x: 7.4, y: 3.1, tip: -0.58, turn: 0 }); P.part('mark', 'enamel', 'cream', { x: 7.95, y: 3.9, tip: -0.58, turn: 2.3 - t.at('SPEED') / 100 * 4.6 });
-    P.in({ y: HUB, turn: t.eased(2), z }, () => {
-      P.part('motor', 'enamel', 'teal'); P.part('ribs', 'metal', 'brass');
+    P.in({ y: HUB, turn: t.eased(2) }, () => {
+      P.part('motor', 'enamel', 'teal', { how: smear }); P.part('ribs', 'metal', 'brass');
       P.in({ x: 4.4 }, () => {
         const fast = Math.max(0, Math.min(1, (rev - 3) / 7)), blades = ['three', 'four', 'five'][t.v('BLADES') - 3] || 'three';
         P.in({ roll: a }, () => { P.part(blades, 'metal', 'brass'); P.part('hub', 'metal', 'steel'); });
         if (fast > 0.02) P.part('blur', 'blur', [0.62, 0.45, 0.2], { x: 0.2, roll: a * 0.2, glow: 0.46 * fast });
-        P.part('cage', 'steel', 'white');
+        P.part('cage', 'steel', 'white', { how: smear }); // (it shakes too fast to be followed: its shine runs together)
         P.light(1.5, 0, 0, 15, 'sound', t.loud * 0.38);
       });
     });

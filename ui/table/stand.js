@@ -3,8 +3,10 @@
 //   shapes(K)     its parts, made once: { name: shape }. K.lathe(rings, sides), K.box(w, h, d, edge), K.tube(points, r, sides),
 //                 K.sheet(at, nu, nv, thick), K.join([shape, matrix], ...), K.at(x, y, z), K.turn(a), K.tip(a), K.roll(a), K.size(x, y, z)
 //   ends          where strings are tied on it: { in: [[x, y, z]], out: [[x, y, z]], wheel: [x, y, z, r] }
-//   draw(P, t)    puts them down: P.part(name, material, colour, { x, y, z, turn, tip, roll, size, glow }),
+//   draw(P, t)    puts them down: P.part(name, material, colour, { x, y, z, turn, tip, roll, size, glow, how }),
 //                 P.in({ x, y, z, turn, tip, roll }, () => ...) inside a frame, P.light(x, y, z, r, colour, strength)
+//                 how: up to three numbers that say how it sounds, never made up (ui/tape-materials.js says what they do)
+//   lift(t)       how far off the floor it hangs, if it does
 //   loose(P, b)   one of its bodies that has got away, at its own middle: b.r, b.rolled. A steel ball if it does not say
 // Centimetres; y is up; a thing faces along x as it stands at no turn; angles in radians. t is all there is to draw from:
 //   t.v(DIAL) in its unit, t.at(DIAL) 0..100, t.loud 0..1, t.wind [x, y] in cm a second, t.told[i] what the engine tells of it
@@ -16,7 +18,7 @@
 'use strict';
 const TAU = Math.PI * 2, R = root.S88TapeRoom, { lathe, box, tube, shape, push } = R.shapes, mul = R.mul;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const LOOKS = {}, look = (name, l) => { LOOKS[name] = l; };
+const Solid = root.S88TableSolid, LOOKS = {}, look = (name, l) => { LOOKS[name] = l; };
 
 // ---------------------------------------------------------------- what a look is made with
 const at = (x = 0, y = 0, z = 0) => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]);
@@ -62,7 +64,7 @@ const PLAIN = { shapes: k => ({ body: k.lathe([[0.001, 0], [5, 0], [5, 8], [4.6,
 /** T: S88Tabletop. room: S88TapeRoom.make's */
 function make(room, T) {
   const made = {}, cords = new Map(), eases = {}, round = lathe(Array.from({ length: 21 }, (_, i) => { const a = -Math.PI / 2 + Math.PI * i / 20; return [Math.max(0.0005, Math.cos(a)), Math.sin(a)]; }), 32);
-  let state = null, now = null, seen = -1, heard = null, secs = 0, still = false, draft = null, chosenString = -1;
+  let kept = null, state = null, grip = null, pinned = '', list_ = [], now = null, seen = -1, heard = null, secs = 0, still = false, draft = null, chosenString = -1;
   const CORDS = { kind: 'cords', one: 0 }, LOOSE = { kind: 'loose', one: 0 };
   const lookOf = kind => LOOKS[kind] || PLAIN;
   const meshes = kind => made[kind] || (made[kind] = Object.fromEntries(Object.entries(lookOf(kind).shapes(K)).map(([n, s]) => [n, room.mesh(s)])));
@@ -73,6 +75,22 @@ function make(room, T) {
     body: room.mesh(lathe([[0.001, -9.5], [0.7, -9.5], [0.95, -9.2], [1.15, -4], [1.15, 0], [0.001, 0]], 28)),
     head: room.mesh(lathe([[1.15, 0], [1.3, 0.3], [1.3, 2.2], [1.1, 2.9], [0.6, 3.35], [0.001, 3.45]], 28)),
     cloth: room.mesh(box(1, 0.2, 1, 0.09)),
+  };
+  /** the table as it stands this moment: as it is kept, but for what a hand is shoving (ui/table/hands.js) */
+  const posed = () => {
+    if (!kept) return null; if (!grip) return kept;
+    const at_ = id => { const p = grip.pose(id); return p && { x: p.x, y: p.y, turn: Math.atan2(2 * (p.q[0] * p.q[2] - p.q[3] * p.q[1]), 1 - 2 * (p.q[1] ** 2 + p.q[2] ** 2)) * 180 / Math.PI, lean: p }; };
+    return { ...kept, things: kept.things.map(t => ({ ...t, ...at_('g' + t.slot) })), mics: kept.mics.map((m, i) => { const p = at_('m' + i); return p ? Object.assign([p.x, p.y, m[2]], { lean: p.lean }) : m; }) };
+  };
+  /** where something stands, as a frame: upright, or leaning as it was shoved */
+  const frame = (t, X, Z, lift) => {
+    const p = t.lean; if (!p) return mul(at((t.x ?? t[0]) - X, lift, (t.y ?? t[1]) - Z), t.turn ? turn(t.turn * Math.PI / 180) : at());
+    const [x, y, z, w] = p.q; return new Float32Array([1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y), 0, 2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x), 0, 2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y), 0, p.x - X, lift + p.z, p.y - Z, 1]);
+  };
+  /** what stands there as solids (ui/table/solid.js), made again when anything has moved */
+  const bodies = () => {
+    const key = state.things.map(t => [t.slot, t.kind, t.x.toFixed(2), t.y.toFixed(2), t.turn.toFixed(1)]).join() + state.mics.map(m => m.map(v => v.toFixed(2))).join(); if (key === pinned) return list_;
+    pinned = key; list_ = T.bodies(state); return list_;
   };
   /** where things are: slot -> { x, y, turn } */
   const thing = slot => state.things.find(t => t.slot === slot);
@@ -93,6 +111,12 @@ function make(room, T) {
     }
     return pts;
   };
+  /** the same, laid round what stands between: worked out when an end or a thing has moved */
+  const laidLine = (id, from, to, a, b, ca, cb) => {
+    const key = [a, b, ca, cb].flat().map(v => (v ?? 0).toFixed(1)).join(), was = laid.get(id); const all = bodies(); if (was && was.key === key && was.all === all) return was.pts;
+    const pts = Solid.round(cordLine(a, b, ca, cb), all.filter(q => q.id !== from && q.id !== to), 0.5); laid.set(id, { key, all, pts }); return pts;
+  };
+  const laid = new Map();
   /** a belt: round both wheels, lying flat */
   const beltLine = (a, ra, b, rb) => {
     const dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, g = Math.atan2(dz, dx), off = Math.acos(clamp((ra - rb) / l, -1, 1)), pts = [];
@@ -129,34 +153,45 @@ function make(room, T) {
       secs, still, chosen: state.chosen === t.slot };
   };
   const loud = slot => clamp((eases[slot]?.v[0] || 0) * 1.6, 0, 1);
-  let spots = [], step = 0.016;
+  let spots = [], step = 0.016; const gave = {};
 
   const G = {
     key: '',
     all: () => (!state ? [] : [...state.things.map(t => { const k = kindOf(t); return { id: 'g' + t.slot, x: t.x, y: t.y, r: Math.max(k.size[0], k.size[1]) / 2, h: k.size[2], loud: loud(t.slot) }; }), ...state.mics.map((m, i) => ({ id: 'm' + i, x: m[0], y: m[1], r: 5, h: m[2] + 4, aside: true }))]),
     spots: (X, Z) => { void X; void Z; const s = spots; return s; },
+    /** the floor under what stands there, and where two things nearly meet: [x, y, cos, sin, w / 2, d / 2, r, low, high, whose] */
+    feet(X, Z) {
+      if (!state) return { floor: [], near: [] }; const floor = [], close = new Set(), all = bodies(), whose = b => (b.id[0] === 'g' ? +b.id.slice(1) : 100 + +b.id.slice(1));
+      const one = (f, b, up = 0) => { const [p, q, , o] = f.p, l = q ? Math.hypot(q[0] - p[0], q[1] - p[1]) : 0; return [f.x - X, f.y - Z, l ? (q[0] - p[0]) / l : 1, l ? (q[1] - p[1]) / l : 0, l / 2, o ? Math.hypot(o[0] - p[0], o[1] - p[1]) / 2 : 0, f.r, f.lo + up, f.hi + up, whose(b)]; };
+      const lifts = b => { const t = b.id[0] === 'g' && thing(+b.id.slice(1)), l = t && lookOf(t.kind).lift; return l && gave[t.slot] ? Math.max(0, l(gave[t.slot])) : 0; };
+      for (const b of all) { const up = lifts(b); for (const f of Solid.flats(b)) { const low = f.lo > 2.5 ? f.lo + up : f.lo; if (low < 16) floor.push(one({ ...f, lo: 0 }, b, low)); } }
+      const pair = []; all.forEach((a, i) => all.slice(i + 1).forEach(b => { for (const f of Solid.flats(a)) for (const g of Solid.flats(b)) { if (Math.hypot(f.x - g.x, f.y - g.y) > f.far + g.far + 7) continue; const d = Solid.apart(f, g); if (d < 7) pair.push([d, f, a, g, b]); } }));
+      const near = []; for (const [, f, a, g, b] of pair.sort((x, y) => x[0] - y[0])) for (const [e, o] of [[f, a], [g, b]]) if (near.length < 8 && !close.has(e)) { close.add(e); near.push(one(e, o)); }
+      return { floor, near };
+    },
     solids(X, Z, small) {
-      const list = []; spots = []; if (!state) return list; ++seen; P.list = list; P.spots = spots;
+      const list = []; spots = []; state = posed(); if (!state) return list; ++seen; P.list = list; P.spots = spots;
       const lift = state.cloth ? 0.16 : 0;
       if (state.cloth) { let b = [1e9, 1e9, -1e9, -1e9]; for (const t of state.things) { const r = T.reach(kindOf(t)) + 14; b = [Math.min(b[0], t.x - r), Math.min(b[1], t.y - r), Math.max(b[2], t.x + r), Math.max(b[3], t.y + r)]; } if (b[0] < b[2]) list.push([own.cloth, mul(at((b[0] + b[2]) / 2 - X, 0.1, (b[1] + b[3]) / 2 - Z), size(b[2] - b[0], 1, b[3] - b[1])), 23, [0.36, 0.42, 0.40], 0]); }
       for (const t of state.things) {
         const k = kindOf(t); const g = given(t, step); if (small(t.x, t.y, Math.max(...k.size) * 0.6, k.size[2] / 2)) continue;
-        P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: t.slot }; P.M = mul(at(t.x - X, lift, t.y - Z), turn(t.turn * Math.PI / 180)); lookOf(t.kind).draw(P, g);
+        P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: t.slot, id: t.slot }; P.M = frame(t, X, Z, lift); gave[t.slot] = g; lookOf(t.kind).draw(P, g);
       }
       const hot = l => 0.015 + 0.85 * Math.pow(l, 0.8);
       state.strings.forEach((q, i) => {
         const a = thing(q[0]), b = thing(q[2]); let c;
         if (q[5]) { const wa = wheel(a), wb = wheel(b); c = cord('b' + q.slice(0, 4), beltLine(out(a, wa), wa[3], out(b, wb), wb[3]), 0.3); }
-        else c = cord('s' + q.slice(0, 4), cordLine(endAt(q[0], 'out', q[1]), endAt(q[2], 'in', q[3]), [a.x, a.y], [b.x, b.y]), 0.36);
+        else { const id = 's' + q.slice(0, 4); c = cord(id, laidLine(id, 'g' + q[0], 'g' + q[2], endAt(q[0], 'out', q[1]), endAt(q[2], 'in', q[3]), [a.x, a.y], [b.x, b.y]), 0.36); }
         c.string = i; list.push([c.mesh, at(c.at[0] - X, lift, c.at[1] - Z), q[5] ? 22 : 26, q[5] ? [0.05, 0.05, 0.05] : i === chosenString ? [0.5, 0.3, 0.12] : [0.10, 0.085, 0.075], q[5] ? 0 : hot(loud(q[0]) * q[4] / 100) * (0.25 + q[4] / 133) + (i === chosenString ? 0.25 : 0), null, CORDS]);
       });
       if (draft && thing(draft.from)) { const a = thing(draft.from), c = cord('draft', cordLine(endAt(draft.from, 'out', draft.end), draft.to, [a.x, a.y], null), 0.4); list.push([c.mesh, at(c.at[0] - X, lift, c.at[1] - Z), 26, [0.5, 0.3, 0.12], 0.7, null, CORDS]); }
       const mid = state.things.length ? [state.things.reduce((s, t) => s + t.x, 0) / state.things.length, state.things.reduce((s, t) => s + t.y, 0) / state.things.length] : [0, 0];
-      for (const [x, y, z] of state.mics) {
-        if (small(x, y, 12, z / 2)) continue; const a = Math.atan2(mid[1] - y, mid[0] - x), B = at(x - X, lift, y - Z);
-        const mine = { kind: 'mic', one: x + ',' + y };
+      for (const [i, m] of state.mics.entries()) {
+        const [x, y, z] = m;
+        if (small(x, y, 12, z / 2)) continue; const a = Math.atan2(mid[1] - y, mid[0] - x), B = frame(m, X, Z, lift);
+        const mine = { kind: 'mic', one: i, id: 100 + i };
         list.push([own.foot, B, 3, [0.05, 0.05, 0.055], 0, null, mine], [own.pole, mul(B, size(1, Math.max(1, z - 1), 1)), 1, COLOUR.white, 0, null, mine]);
-        const M = mul(mul(mul(B, at(0, z, 0)), turn(a)), tip(-Math.PI / 2 - 0.25)); // (it looks along the table, and down a little)
+        const M = mul(mul(mul(B, at(0, z, 0)), turn(a )), tip(-Math.PI / 2 - 0.25)); // (it looks along the table, and down a little)
         list.push([own.body, M, 3, [0.05, 0.05, 0.055], 0, null, mine], [own.head, M, 24, COLOUR.steel, 0, null, mine]);
       }
       if (now && now.loose) for (const [from, x, y, z, r, rolled] of now.loose) {
@@ -170,8 +205,10 @@ function make(room, T) {
   room.guests(G);
   return {
     /** the table as it is; what the engine says of it (M.status.tabletop, or null) and when */
-    table(s) { state = s; G.key = s ? s.things.map(t => t.slot + t.kind).join() : ''; },
+    table(s) { kept = s; state = posed(); G.key = s ? s.things.map(t => t.slot + t.kind).join() : ''; },
     now(n, t, dt, calm) { if (n !== now) heard = t; now = n; step = dt; secs = t; still = calm; },
+    /** what a hand has hold of, or null: things stand where it says until then */
+    grip(g) { grip = g; pinned = ''; state = posed(); },
     draft(d) { draft = d; }, string(i) { chosenString = i; },
     /** a string near a point of the canvas: its number, or -1 */
     near(x, y, reach = 20) { let best = -1, d = reach; for (const c of cords.values()) { if (c.string == null) continue; for (const p of c.pts) { const [a, b, w] = room.at(p); if (w < 0.5) continue; const l = Math.hypot(a - x, b - y); if (l < d) { d = l; best = c.string; } } } return best; },

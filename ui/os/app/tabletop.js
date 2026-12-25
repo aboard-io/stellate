@@ -23,7 +23,7 @@ const loopOf = (/** @type {any} */ tape) => {
   const P = /** @type {any} */ (window).S88TapePath, Solid = /** @type {any} */ (window).S88TableSolid, path = P.solve(tape), n = Math.min(400, Math.ceil(path.length / 7));
   const on = Array.from({ length: n }, (_, i) => P.point(path, i / n));
   const all = [...tape.things.filter((/** @type {any} */ x) => P.wraps(x)).map((/** @type {any} */ x) => ['cylinder', x.x, x.y, 0, P.radius(x) + 0.6, Math.max(8, (x.z || 0) + 4)]),
-    ...on.map((a, i) => { const b = on[(i + 1) % n], z = Math.min(a.z, b.z); return ['box', (a.x + b.x) / 2, (a.y + b.y) / 2, Math.max(0, z - 2.6), Math.hypot(a.x - b.x, a.y - b.y) + 0.8, 1.6, 5.2 + Math.abs(a.z - b.z), Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI, 0]; })];
+    ...on.map((a, i) => { const b = on[(i + 1) % n], z = Math.min(a.z, b.z); return ['box', (a.x + b.x) / 2, (a.y + b.y) / 2, Math.max(0, z - 2.7), Math.hypot(a.x - b.x, a.y - b.y) + 0.8, 1.6, 5.4 + Math.abs(a.z - b.z), Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI, 0]; })];
   const box = Solid.near({ id: 'box', x: 0, y: 0, turn: 0, solids: T.kind('tape').solids }, [{ id: 'tape', x: 0, y: 0, turn: 0, solids: all }]);
   laid.of = tape; laid.is = { box, solids: all.map(q => [q[0], q[1] - box[0], q[2] - box[1], ...q.slice(3)]) }; return laid.is;
 };

@@ -30,6 +30,15 @@ vec3 moved(vec3 p, vec3 n, int mat, vec3 how) {
 `;
 
 const MADE = `
+// what stands close to what: where the solids of things nearly touch, the room's light does not get in between
+uniform int nearN; uniform vec4 nearAt[8], nearIs[8]; uniform vec2 nearUp[8];
+/** how far a place on the floor is from a flat shape: a box w by d with its corners r round */
+float from(vec2 p, vec2 half_, float r) { vec2 q = abs(p) - half_; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
+/** 1 in the open, less near the floor and near another thing */
+float open_(vec3 at, vec3 n, float who) {
+  float o = 1. - .42 * exp(-max(at.y, 0.) / 1.7) * (1. - .7 * max(n.y, 0.));
+  for (int k = 0; k < nearN; ++k) { if (nearIs[k].w == who) continue; vec2 p = at.xz - nearAt[k].xy; p = vec2(p.x * nearAt[k].z + p.y * nearAt[k].w, p.y * nearAt[k].z - p.x * nearAt[k].w); float d = max(from(p, nearIs[k].xy, nearIs[k].z), 0.), up = max(max(nearUp[k].x - at.y, at.y - nearUp[k].y), 0.); o *= 1. - .5 * exp(-(d + up) / 2.2); }
+  return o; }
 struct Stuff { vec3 base; float rough, metal; // the body of it
   float streak;                              // 0..1: drawn out along the grain
   float coat, coatRough;                     // a clear skin over it: lacquer, wax, wet
@@ -74,7 +83,7 @@ vec4 made(int mat, vec3 at, vec3 n, vec3 g, vec3 v, vec3 o, vec2 q, vec3 col, fl
   else if (mat == ${NUMBER.rubber}) { s.rough = .82; s.sheen = mix(col, vec3(.35), .35) * .55; }
   else if (mat == ${NUMBER.paper}) { s.base = col * mix(.93, 1.05, ns(o.xz * 5. + o.y)); s.rough = 1.; s.through = col * .16; s.rough = mix(s.rough, 1., smear); }
   else if (mat == ${NUMBER.metal} || mat == 1) { // drawn or turned: the scratches run with the grain, the light across it
-    float t = ns(vec2(dot(o, vec3(1., 1.7, 1.3)) * 21., seed)), wear = ns(o.xz * .9 + o.y); vec3 plain = mat == 1 ? vec3(.60, .61, .635) : col; s.base = plain * mix(.88, 1.06, t) * mix(.93, 1.03, wear); s.metal = 1.;
+    float t = mix(ns(o.yz * vec2(21., 17.) + seed), .5, clamp(max(fwidth(o.y), fwidth(o.z)) * 14., 0., 1.)), wear = ns(o.xz * .9 + o.y); vec3 plain = mat == 1 ? vec3(.60, .61, .635) : col; s.base = plain * mix(.88, 1.06, t) * mix(.93, 1.03, wear); s.metal = 1.;
     s.rough = (mat == 1 ? .26 : .31) + .05 * wear + .35 * smear; s.streak = .85; }
   else if (mat == ${NUMBER.tin}) { float spangle = h1(floor(o.xz * .8 + 3. * ns(o.xz * .7 + 5.))); s.base = mix(vec3(.50, .52, .54), vec3(.66, .67, .68), spangle); s.metal = 1.; s.rough = .30 + .16 * spangle + .3 * smear; }
   else if (mat == ${NUMBER.felt}) { float nap = ns(o.xz * 6. + o.y * 3.), w = ns(o.xz * 1.1); n = normalize(n + (vec3(nap, ns(o.zx * 7.), ns(o.yx * 6.)) - .5) * .35); s.base = (mat == ${NUMBER.felt} ? col : col) * mix(.72, 1.12, nap * .7 + w * .3); s.rough = 1.; s.sheen = (col * 2.2 + .10) * 1.1; }

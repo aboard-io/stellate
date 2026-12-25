@@ -26,11 +26,10 @@ S88TableLook('ball', {
   },
   draw(P, t) {
     const gone = t.told[3] < 0, often = t.told[1] || 0, bat = Math.max(0.05, t.told.length ? t.eased(2) : t.v('BAT')), lies = !(often > 0);
-    const up = lies ? 0 : Math.max(0, t.eased(3)), skin = SKIN[t.v('SKIN')] || SKIN[0], shake = t.still ? 0 : t.eased(4) * 0.2 * Math.sin(t.secs * 170);
-    P.in({ y: shake > 0 ? shake : 0 }, () => {
-      P.part('shell', 'enamel', 'red'); P.part('hoops', 'metal', 'brass'); P.part('head', skin[0], skin[1]);
-      P.light(0, DRUM + 1.5, 0, 13, 'sound', t.loud * 0.4);
-    });
+    const up = lies ? 0 : Math.max(0, t.eased(3)), skin = SKIN[t.v('SKIN')] || SKIN[0], shake = Math.min(1, t.eased(4) || 0);
+    // the skin stands as far out as it swings; a knock runs the shine of the shell together
+    P.part('shell', 'enamel', 'red', { how: [shake] }); P.part('hoops', 'metal', 'brass', { how: [shake] }); P.part('head', skin[0], skin[1], { how: skin[0] === 'skin' ? [Math.min(1, t.loud * 0.5 + shake * 0.2), 8.1, 1] : [t.loud] });
+    P.light(0, DRUM + 1.5, 0, 13, 'sound', t.loud * 0.4);
     P.part('stand', 'steel', 'steel');
     const y = DRUM + 2 * R + bat + 0.5;
     P.in({ y }, () => {
@@ -43,7 +42,6 @@ S88TableLook('ball', {
     if (blur < 0.97 || t.still) P.part('ball', 'enamel', 'white', { y: DRUM + R + (t.still && blur > 0.5 ? up / 2 : h), size: R });
     if (blur > 0.02) {
       P.part('ghost', 'blur', [0.93, 0.9, 0.82], { y: DRUM, size: [R * 0.98, 2 * R + up, R * 0.98], glow: 0.62 * blur });
-      if (blur >= 0.97 && !t.still) { P.part('ball', 'enamel', 'white', { y: DRUM + R + up * (0.5 + 0.5 * Math.sin(t.secs * 41)), size: R }); }
     }
   },
   loose(P, b) { P.part('ball', 'enamel', 'white', { size: b.r }); },

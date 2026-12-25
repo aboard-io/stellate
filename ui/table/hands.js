@@ -10,8 +10,8 @@
 //     grip.to(x, y) .turn(degrees)     where the hand wants it
 //     grip.let_go()                    the hand is away: it all comes to rest by itself
 //     grip.step(seconds) -> whether anything still moves. Fixed steps of 1/120 s: the same moves give the same places
-//     grip.places() -> { things: [[slot, x, y, turn]], mics: [[k, x, y]] }   what is not where it was
-//     grip.pose(id) -> { x, y, z, q: [x, y, z, w], home } or null            for the picture; home 0..1: how far it has been stood up
+//     grip.places() -> { things: [[slot, x, y, turn]], mics: [[k, x, y]] }   what has moved since it was taken hold of
+//     grip.pose(id) -> { x, y, z, q: [x, y, z, w] } or null                  for the picture
 //     grip.end()
 //   S88TableHands.push(T, s, loop, id, x, y, turn) -> places    all of it at once: what a key does
 // Centimetres, grams, seconds. y is the table's, z is up; Rapier's own y is up. Defines window.S88TableHands.
@@ -91,12 +91,19 @@ function make(T, s, loop, id) {
       const things = [], mics = [];
       for (const [e, o] of all) {
         const p = o.body.translation(), q = o.body.rotation(), l = upright(q) < 0.5, d = l ? o.b.turn : Math.round(facing(q) * 180 / Math.PI), x = r1(p.x), y = r1(p.z);
-        if (Math.hypot(p.x - o.x, p.z - o.y) < 0.08 && Math.abs(((d - o.b.turn + 540) % 360) - 180) < 1) continue;
+        if (!o.went && Math.hypot(p.x - o.x, p.z - o.y) < 0.08 && Math.abs(((d - o.b.turn + 540) % 360) - 180) < 1) continue; o.went = true;
         if (e[0] === 'g') things.push([+e.slice(1), x, y, (d + 360) % 360]); else mics.push([+e.slice(1), x, y]);
       }
       return { things, mics };
     },
-    pose(/** @type {string} */ e) { const o = all.get(e); if (!o) return null; const p = o.body.translation(), q = o.body.rotation(); return { x: p.x, y: p.z, z: Math.max(0, p.y - 0.02), q: [q.x, q.y, q.z, q.w], home: Math.max(0, home) }; },
+    pose(/** @type {string} */ e) {
+      const o = all.get(e); if (!o) return null; const p = o.body.translation(), r = o.body.rotation(); let q = [r.x, r.y, r.z, r.w], z = Math.max(0, p.y - 0.02);
+      if (home > 0) { // stood up again
+        const u = about(upright(r) < 0.5 ? o.b.turn * Math.PI / 180 : facing(r)), f = home * home * (3 - 2 * home), s = u.y * r.y + u.w * r.w < 0 ? -1 : 1, m = [r.x * (1 - f), r.y * (1 - f) + s * u.y * f, r.z * (1 - f), r.w * (1 - f) + s * u.w * f], l = Math.hypot(...m) || 1;
+        q = m.map(v => v / l); z *= 1 - f;
+      }
+      return { x: p.x, y: p.z, z, q };
+    },
     end() { world.free(); },
   };
   return grip;
