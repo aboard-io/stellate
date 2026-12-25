@@ -204,19 +204,19 @@ push(presets, patch({
   },
 }))
 
-# A section of four players on the same line: two trumpets, a flugelhorn and a trombone, each a little apart in
-# tuning, breath, lip and attack, so the four never quite agree.
+# A section of seven on the same line: two simulated horns, a trumpet and a trombone, and with each the PLAYERS beside
+# it, who come in a little apart and drift in pitch and vibrato on their own.
 push(presets, patch({
   name: "Brass section, model", cat: "Brass", group: "Section",
   tags: ["legato", "breath"],
-  about: "Two trumpets, a flugelhorn and a trombone on one line, never quite agreeing.",
+  about: "Four trumpets and three trombones on one line, never quite agreeing.",
   patch: {
     filter: 0, slop: 6, player: 50, width: 70,
     ops: [
-      {type: "BRASS", wave: 0, level: 70, fine: -4, pan: -30, pos: 92, posY: 64, posZ: 0, damp: 52, breath: 0, snap: 0, cons: 72, env: {a: 28, d: 400, s: 100, r: 130}},
-      {type: "BRASS", wave: 0, level: 66, fine: 5, pan: 30, pos: 86, posY: 60, posZ: 0, damp: 47, breath: 0, snap: 0, cons: 64, env: {a: 36, d: 400, s: 100, r: 140}},
-      {type: "BRASS", wave: 1, level: 62, fine: -2, pan: -10, pos: 84, posY: 66, posZ: 0, damp: 41, breath: 0, snap: 0, cons: 55, env: {a: 42, d: 400, s: 100, r: 150}},
-      {type: "BRASS", wave: 2, level: 66, fine: 3, pan: 12, pos: 90, posY: 62, posZ: 15, damp: 50, breath: 0, snap: 0, cons: 60, env: {a: 34, d: 400, s: 100, r: 150}},
+      {type: "BRASS", wave: 0, level: 78, fine: -2, pan: -32, pos: 90, posY: 64, posZ: 0, damp: 50, breath: 0, snap: 0, cons: 72, sub: 100, env: {a: 28, d: 400, s: 100, r: 130}},
+      {type: "BRASS", wave: 2, level: 74, fine: 2, pan: 32, pos: 90, posY: 62, posZ: 15, damp: 50, breath: 0, snap: 0, cons: 62, sub: 66, env: {a: 34, d: 400, s: 100, r: 150}},
+      {type: "OFF"},
+      {type: "OFF"},
     ],
     lfo: [{rate: 86, delay: 600, depth: 15}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
     mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],

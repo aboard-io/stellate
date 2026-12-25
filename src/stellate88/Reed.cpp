@@ -40,14 +40,16 @@ constexpr double MAXB = 2040, MAXA = 500, MAXS = 500;
 // See tools/model_lab/acoustic_calibration.md.
 constexpr Size cane[] = {
     {58,1480,2550,1.38,.078,3500}, {52,1080,1720,1.34,.103,2850},
-    {34,560,920,1.24,.162,1850}, {22,440,860,1.18,.225,1480}
+    {34,560,920,1.24,.162,1850}, {22,440,860,1.18,.225,1480},
+    {62,2300,3700,1.30,.060,4200}, // a bagpipe's chanter: a narrow cone, wide holes close together
+    {57,1900,2900,2.10,.075,3300}  // a shehnai: short and wide, a metal bell
 };
 // The cylinders: a clarinet's bore is closed at the reed, so it sounds its odd resonances, an octave under a cone of its
 // length, and its register key goes up a twelfth. low, the lattice's cutoff and the bell's, the bore's radius (m), -, the reed
 constexpr Size PIPES[2] = { { 50, 1500, 2400, .0073, 0, 2900 }, { 34, 900, 1500, .0115, 0, 1900 } }; // (B-flat, bass)
 // the highest note each plays before a smaller one of its family takes over (Family.h): the four saxophones, the double
 // reeds, the clarinets
-constexpr int TOP[10] = { 88, 82, 78, 70, 93, 81, 72, 60, 92, 80 };
+constexpr int TOP[12] = { 88, 82, 78, 70, 93, 81, 72, 60, 92, 80, 86, 86 };
 // Residual cents at four-semitone intervals from each profile's low key.
 // Measured with the kit controls, 48 kHz, median of velocities 36, 80, 115.
 inline double caneCorrection(int model,double d) {
@@ -55,6 +57,7 @@ inline double caneCorrection(int model,double d) {
         {2,4,4,4,6,7,13,9,12}, {-1,-2,3,1,-5,-7,-5,11,20},
         {0,4,11,15,10,13,2,44,63}, {1,5,6,13,7,10,2,24,108}
     };
+    if (model > 3) return 0; // (the others are tuned by the fit's own table: FitTables.h WIND_TUNE)
     const double x = std::clamp(d*.25,0.,8.);
     const int i = std::min(7,int(x));
     return offsets[model][i] + (x-i)*(offsets[model][i+1]-offsets[model][i]);
@@ -137,10 +140,11 @@ inline double tuneAt(double sz, double d) {
 void control(Mem m, const Ctl& c, bool first) {
     Sax& S = state<Sax>(m);
     const Op& o = *c.op;
-    S.paired = o.wave >= 4 && o.wave < 8;
-    S.cyl = o.wave >= 8;
-    const int mi = S.paired ? o.wave-4 : S.cyl ? std::min(o.wave - 8, 1) : std::clamp(o.wave,0,3);
-    const int row = mi + (S.paired ? 4 : S.cyl ? 8 : 0);
+    const bool folk = o.wave >= 16; // (the chanter and the shehnai: the list grew past the flues)
+    S.paired = folk || (o.wave >= 4 && o.wave < 8);
+    S.cyl = o.wave >= 8 && !folk;
+    const int mi = folk ? std::min(o.wave - 12, 5) : S.paired ? o.wave-4 : S.cyl ? std::min(o.wave - 8, 1) : std::clamp(o.wave,0,3);
+    const int row = folk ? mi + 6 : mi + (S.paired ? 4 : S.cyl ? 8 : 0);
     const Size& horn = S.paired ? cane[mi] : S.cyl ? PIPES[mi] : SIZES[mi];
     // ---- past the ends of its range the next size of the family carries on (Family.h). A saxophone whose THROAT is tuned
     // to the note plays its altissimo first
@@ -174,7 +178,7 @@ void control(Mem m, const Ctl& c, bool first) {
     if (wasHeld && !S.held && !first && TG >= STOP_TG) { S.stopped = true; S.tauT = 1; S.stopR = float(1 / (0.025 * rt)); }
     // ---- the horn's size and the note's fingering
     if (S.paired) {
-        static constexpr double lpHz[4] = { 4200.0, 2600.0, 1100.0, 1250.0 };
+        static constexpr double lpHz[6] = { 4200.0, 2600.0, 1100.0, 1250.0, 7000.0, 5500.0 };
         S.outLpK = float(1.0 - s88m::exp(-2.0 * PI * lpHz[mi] / sr));
     } else {
         S.outLpK = 1.0f;
@@ -185,7 +189,7 @@ void control(Mem m, const Ctl& c, bool first) {
     // the fitted constants (FitTables.h, docs/FIT.md): lines over the size's range (32 semitones), read at the note's
     // start; shared by the four sizes, fitted on the soprano and the alto
     if (first || c.note != S.note) S.fx = float((c.note + 12 * s88m::log2(size) - low) / 32); // (a slur too: its new note is as far off as a fresh one)
-    const auto fit = [&](const fitted::Line (&t)[10]) { return fitted::at(t[row], double(S.fx)); };
+    const auto fit = [&](const fitted::Line (&t)[12]) { return fitted::at(t[row], double(S.fx)); };
     const double fNoise = FITP("noise", fit(fitted::WIND_NOISE)), fFc = FITP("fc", fit(fitted::WIND_FC));
     const double fHiRef = FITP("hiref", fit(fitted::WIND_HIREF)), fRad = FITP("rad", fit(fitted::WIND_RAD));
     const double fZeta = FITP("zeta", fit(fitted::WIND_ZETA)), fDamp = FITP("damp", fit(fitted::WIND_DAMP));
@@ -237,13 +241,13 @@ void control(Mem m, const Ctl& c, bool first) {
     // back, so the end there is taken to reflect up to a little over the note, as the short tube's few holes do)
     if (fc < 1.5 * hz) fc = 1.5 * hz;
     // ---- the player
-    const float vel0 = clip(c.vel, 0, 1);
+    const float vel0 = row == 10 ? .7f + .1f * clip(c.vel, 0, 1) : clip(c.vel, 0, 1); // (a bag blows alike, however the fingers fall)
     // over the range a horn speaks only near one breath, softer it is silent and louder the reed shuts: the player
     // keeps to that, and the loudness is let follow a little (the output's gain, below)
     const float over = S.paired || S.cyl || S.part > 2 ? 0.f : clip(float(d - 31.5) / 4, 0, 1);
     const float mid = .6f + .15f * clip(float(d - 38) / 4, 0, 1), velr = vel0 + (mid - vel0) * .97f * over;
     // under a reed's threshold there is no note: the softest touches keep just over it, and the player shades them the rest of the way
-    static const float LEAST[10] = { .27f, .26f, .34f, 0, 0, 0, 0, 0, .15f, .33f };
+    static const float LEAST[12] = { .27f, .26f, .34f, 0, 0, 0, 0, 0, .15f, .33f, 0, 0 };
     const float least = LEAST[row], under = velr < least ? least - velr : 0.f, vel = velr + .9f * under;
     // EMBOUCHURE: the control's travel squared, so the middle is a relaxed lip and the top end the bite that chokes
     const float E0 = clip(c.posY, 0, 1), E = E0 * E0;
@@ -602,6 +606,8 @@ bool done(Mem m) { const Sax& S = state<Sax>(m); return !S.held && S.quiet > int
 } // namespace
 const Model CLARINET = { "CLARINET", start, block, tick, false, done };
 const Model BASS_CLARINET = { "BASS CLARINET", start, block, tick, false, done };
+const Model REED_CHANTER = { "BAGPIPE", start, block, tick, false, done };
+const Model REED_SHEHNAI = { "SHEHNAI", start, block, tick, false, done };
 const Model OBOE = { "OBOE", start, block, tick, false, done };
 const Model ENGLISH_HORN = { "ENGLISH HORN", start, block, tick, false, done };
 const Model BASSOON = { "BASSOON", start, block, tick, false, done };

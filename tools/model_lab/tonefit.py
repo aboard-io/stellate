@@ -41,7 +41,8 @@ INST |= {
     'accordion': dict(FRE, row=0, low=28, hi=108), 'harmonica': dict(FRE, row=1, low=48, hi=101), 'harmonium': dict(FRE, row=2, low=36, hi=88), 'melodica': dict(FRE, row=3, low=53, hi=89),
     'clarinet': dict(SAX, row=8, low=50, hi=94, params={k: v for k, v in SAX['params'].items() if k != 'apex'}), 'bassclarinet': dict(SAX, row=9, low=34, hi=78, params={k: v for k, v in SAX['params'].items() if k != 'apex'}),
     'flute': dict(FLU, row=0, low=59, hi=98), 'piccolo': dict(FLU, row=1, low=74, hi=110), 'recorder': dict(FLU, row=2, low=53, hi=98), 'panpipes': dict(FLU, row=3, low=55, hi=91),
-    'shakuhachi': dict(FLU, row=4, low=62, hi=89), 'ocarina': dict(FLU, row=5, low=72, hi=98),
+    'shakuhachi': dict(FLU, row=4, low=62, hi=89), 'ocarina': dict(FLU, row=5, low=72, hi=98), 'bottle': dict(FLU, row=6, low=38, hi=76), 'whistle': dict(FLU, row=7, low=67, hi=105),
+    'bagpipe': dict(SAX, row=10, low=62, hi=86), 'shehnai': dict(SAX, row=11, low=57, hi=86),
 }
 org = lambda i: {n + i: v for n, v in {'jg': (.8, 6, 1), 'tj': (.03, .2, 0), 'off': (0, 1, 0), 'kd': (.2, 1.5, 0), 'kv': (0, 1.5, 0), 'fj': (.8, 4, 1), 'fc': (.3, 3, 1), 'nj': (0, .1, 0)}.items()}
 INST |= {'organ8': dict(table='ORGAN', rad='ORGAN_RAD', row=0, radrow=0, low=36, hi=108, params=org('0')), 'organ4': dict(table='ORGAN', rad='ORGAN_RAD', row=0, radrow=0, low=36, hi=108, params=org('0'))}
@@ -410,12 +411,12 @@ def apply(o):
 
 
 
-def tune(insts, play, patches, passes=1, level=-27.):
+def tune(insts, play, patches, passes=1, level=-27., procs=6):
     """Each key of a built engine measured (velocity 80) and its cents taken off in the TUNE tables; `level`: the
     loudness (dB, the harmonics' power at mf over the middle of the range) a new instrument is brought to."""
     import stringkit as sk
     P = json.load(open(patches)); R = json.load(open(FITTED.parent / 'radiation.json'))
-    with ProcessPoolExecutor(6) as pool:
+    with ProcessPoolExecutor(procs) as pool:
         for inst in insts:
             c = INST[inst]; step = 2 if c['table'] == 'ORGAN' else 1; first = 24 if step == 2 else c['low']
             p = FITTED / (c['table'] + '.json'); t = json.load(open(p)); K = t.get('keys', {}).get('TUNE', {}).get('keys', [[]] * 9)[c['row']]

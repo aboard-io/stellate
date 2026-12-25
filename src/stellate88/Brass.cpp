@@ -393,8 +393,8 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     if (S.dH > MAXD) S.dH = MAXD;
     // ---- the player
     const float vel0 = clip(c.vel, 0, 1), under = vel0 < .13f ? .13f - vel0 : 0.f, vel = vel0 + .9f * under; // (the softest touch still speaks)
-    // LIP: the lips' resonance, on the slot at the middle, a slot down or up at the ends; a bend on a valved horn is
-    // the lip (the fingering holds: past half a slot the note falls into the next, a fall or a doit)
+    // LIP: the lips' resonance, on the slot at the middle, a slot down or up at the ends (a
+    // bend is the tubing's, above; LIP past half a slot lets the note fall into the next, a fall or a doit)
     const float sOff = (clip(c.posY, 0, 1) - 0.5f) * 2;
     const double nl = S.slot + double(sOff) * (S.slot < 2 ? 0.5 : 1);
     const double fSlot = S.slot >= 1 ? boreHz / S.slot : boreHz;
@@ -404,7 +404,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     if (brassFitLipr > 0) lr0 = brassFitLipr;
 #endif
     S.lipHzT = float((lr0 < 0.6 ? 0.6 : lr0 > 1.1 ? 1.1 : lr0) * fSlot * (nl < 0.6 ? 0.6 : nl) / size);
-    // the ear: the note meant (the key's, or the slide's: a bend on a valved horn is the lip's and stays unaided) heard
+    // the ear: the note meant (the key's, as it is bent) heard
     // against the note sounding, and the lips' resonance moved against the error, holdK cents a cent, at most 150
     // (FitTables.h BRASS_LIPHOLD: 0 none, the shipped default)
     S.holdK = float(fLipHold);

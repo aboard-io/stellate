@@ -708,6 +708,9 @@ tree-backtrack = Backtrack
 # Track > Sound > Layer > Which recording
 tree-backwards = Backwards
 
+# Choice for Wind model
+tree-bagpipe = Bagpipe
+
 # The effect Rotary
 tree-balance = Balance
 
@@ -872,6 +875,9 @@ tree-bore = Bore
 
 # Choice for video.motion.#.shapes.#.keys.#.ease
 tree-both = Both
+
+# Choice for Wind model
+tree-bottle = Bottle
 
 # Track > Sound > Layer > Voice
 tree-bounce = Bounce
@@ -6147,6 +6153,9 @@ tree-player-and-body = Player and body
 # Studios > Play
 tree-player-energy = Player energy
 
+# A layer of the kind Brass
+tree-players = Players
+
 # Choice for tracks.#.patterns.#.notes.#.lines.#.when
 tree-plays = Plays
 
@@ -7196,6 +7205,9 @@ tree-shaper = Shaper
 
 # Track > Sound > Layer > Voice
 tree-sharp = Sharp
+
+# Choice for Wind model
+tree-shehnai = Shehnai
 
 # The effect Freq shift
 tree-shift = Shift

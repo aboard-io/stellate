@@ -1,10 +1,11 @@
-// FLUES (docs/WIND.md 11): instruments blown across an edge, simulated: flute, piccolo, recorder, pan pipes, shakuhachi,
-// ocarina. The air in the mouth of the pipe moves the jet as it leaves the lips (or the flue); the swing travels to the
+// FLUES (docs/WIND.md 11, 18): instruments blown across an edge, simulated: flute, piccolo, recorder, pan pipes, shakuhachi,
+// ocarina, a bottle, and whistling lips. The air in the mouth of the pipe moves the jet as it leaves the lips (or the flue); the swing travels to the
 // edge, growing, and arrives a part of a period later; there the jet blows into the pipe or out of it, and the change of
 // that flow pushes the air column (the jet drive of Verge 1995, Auvray et al. 2014). The push saturates as the jet swings
 // clear of the edge, which sets the level and the upper harmonics, and the air sheds eddies at the edge, a loss that
 // grows as the square of its speed. The pipe is a delay there and back: open at the far end, stopped (pan pipes, so
-// the odd harmonics), or a cavity with one resonance (the ocarina). The player: breath, the lip (the jet's aim), tongue,
+// the odd harmonics), or a cavity with one resonance (the ocarina; the bottle; and a
+// whistler's mouth, whose hole is the lips' and whose size the tongue sets: Helmholtz's resonator, Wilson et al. 1971). The player: breath, the lip (the jet's aim), tongue,
 // the breath's pulse (vibrato), flutter. The operator's envelope is the breath, so the model shapes its own loudness.
 #include "AirJet.h"
 #include "Family.h"
@@ -23,13 +24,15 @@ enum { OPEN, STOPPED, CAVITY };
 // vib: the pulse's rate (Hz); bend: its reach in pitch, wide open (cents). Recorded (25 keys at three dynamics, a flutist's vibrato): 5 a
 // second, 25 cents from top to bottom and 4 dB, the pitch highest where the note is loudest
 struct FlueDef { int low, hi; double fc, radius; int end; float vib, bend; };
-const FlueDef DEFS[6] = {
+const FlueDef DEFS[8] = {
     { 59, 98, 2600, .0095, OPEN, 5.1f, 40 },     // flute
     { 74, 110, 4200, .0055, OPEN, 5.6f, 36 },    // piccolo
     { 53, 98, 3200, .0080, OPEN, 5.0f, 25 },     // recorder, bass to soprano: the bore scaled with the note
     { 55, 91, 5000, .0065, STOPPED, 5.3f, 25 },  // pan pipes
     { 62, 89, 2000, .0100, OPEN, 4.6f, 60 },     // shakuhachi
     { 72, 98, 6000, .0200, CAVITY, 5.2f, 45 },   // ocarina
+    { 38, 76, 6000, .0200, CAVITY, 4.4f, 20 },   // a blown bottle, from a flagon to a phial
+    { 67, 105, 6000, .0200, CAVITY, 5.7f, 70 },  // whistled, between the lips
 };
 const Line PIPE { 0, 2047 }, JET { 2048, 511 };
 
@@ -57,7 +60,7 @@ static_assert(sizeof(Flue) <= stateBytes, "the flue's state fits an operator's")
 void control(Mem m, const Ctl& c, bool first) {
     Flue& S = state<Flue>(m);
     const Op& o = *c.op;
-    if (first) S.model = std::clamp(o.wave - 10, 0, 5);
+    if (first) S.model = o.wave >= 19 ? std::min(o.wave - 13, 7) : std::clamp(o.wave - 10, 0, 5);
     const FlueDef& H = DEFS[S.model];
     const int row = S.model;
     // past the ends of its range the next size of the family carries on (Family.h): sr is the rate the pipe is designed
@@ -71,7 +74,7 @@ void control(Mem m, const Ctl& c, bool first) {
     }
     const double rt = c.sr * S.N / S.K, sr = rt * size;
     const double fx = double(c.note - H.low) / double(H.hi - H.low);
-    const auto fit = [&](const fitted::Line (&t)[6]) { return fitted::at(t[row], fx); };
+    const auto fit = [&](const fitted::Line (&t)[8]) { return fitted::at(t[row], fx); };
     const auto rate = [rt](double secs) { return float(1 - s88m::exp(-1 / (secs * rt))); };
     S.sr = float(rt);
     S.eA = float(o.env.a < 1 ? 1 : o.env.a) / 1000;
@@ -204,5 +207,7 @@ const Model FLUE_RECORDER = { "RECORDER", start, block, tick, false, done };
 const Model FLUE_PAN = { "PAN PIPES", start, block, tick, false, done };
 const Model FLUE_SHAKUHACHI = { "SHAKUHACHI", start, block, tick, false, done };
 const Model FLUE_OCARINA = { "OCARINA", start, block, tick, false, done };
+const Model FLUE_BOTTLE = { "BOTTLE", start, block, tick, false, done };
+const Model FLUE_WHISTLE = { "WHISTLE", start, block, tick, false, done };
 } // namespace kind
 } // namespace s88

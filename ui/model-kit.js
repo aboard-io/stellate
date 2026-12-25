@@ -105,6 +105,12 @@ function build(meta,makeGraph){
   // One air jet (AirJet.h) across six kinds of pipe.
   [['flute','Flute',28],['piccolo','Piccolo',20],['recorder','Recorder',0],['panpipes','Pan pipes',0],['shakuhachi','Shakuhachi',30],['ocarina','Ocarina',10]].forEach(([id,name,pulse],i)=>
     register(id,name,'flue',()=>wind(10+i,{pos:102,posY:64,posZ:pulse,cons:50,breath:30,env:{a:55,d:300,s:100,r:120}})));
+  // The double reeds of a bag and of a wedding, the bag's drones, and two hollows blown: a bottle's, a whistler's mouth.
+  register('bagpipe','Bagpipe','WIND',()=>wind(16,{pos:104,posY:52,cons:0,breath:4,env:{a:20,d:300,s:100,r:60}}));
+  register('shehnai','Shehnai','WIND',()=>wind(17,{pos:104,posY:52,cons:40,breath:8}));
+  register('drones','Drones','WIND',()=>wind(18,{pos:100,cons:0,breath:20,env:{a:180,d:300,s:100,r:500}}));
+  register('bottle','Blown bottle','flue',()=>wind(19,{pos:102,posY:64,posZ:0,cons:40,breath:30,env:{a:70,d:300,s:100,r:120}}));
+  register('whistle','Whistle','flue',()=>wind(20,{pos:102,posY:64,posZ:34,cons:30,breath:30,env:{a:45,d:300,s:100,r:110}}));
   // BANK all the way up is the first bank of tongues alone; the second beats against it (an accordion's tremolo), and on a harmonica is the drawn note.
   [['accordion','Accordion',13,64],['harmonica','Harmonica',14,124],['reedOrgan','Reed organ',15,100],['melodica','Melodica',32,127]].forEach(([id,name,wave,bank])=>
     register(id,name,'freeReed',()=>physical(wave,110,64,bank,0,84,sustained)));

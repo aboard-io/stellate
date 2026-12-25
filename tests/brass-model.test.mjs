@@ -142,7 +142,7 @@ for (const [preset, lo, hi] of MODELS) {
   check('a lip slur holds the tone', dip > -20, `deepest dip ${dip.toFixed(1)} dB at the change`);
 }
 
-// 6. The trombone's slide follows the bend, continuously; the trumpet's lips cannot hold a note bent so far
+// 6. The slide follows the bend, continuously, and so does a valved horn's tubing: every one reaches the pitch
 {
   const bends = []; for (let i = 0; i <= 20; ++i) bends.push([0.5 + i * 0.04, -2 * i / 20]);
   const tb = await play({ preset: 'Trombone, model', notes: [{ t: 0, key: 53, off: 2 }], secs: 2.2, bends });
@@ -153,7 +153,7 @@ for (const [preset, lo, hi] of MODELS) {
   const tp = await play({ notes: [{ t: 0, key: 70, off: 2 }], secs: 2.2, bends });
   const end2 = track(tp, 70, 1.5, 1.9).filter(Number.isFinite).sort((a, b) => a - b);
   const e2 = end2[end2.length >> 1];
-  check('the trumpet lips a bend only part way', !(Math.abs(e2 + 200) < 50), `the same bend on the trumpet: ${Math.round(e2)} c`);
+  check('the trumpet reaches a bend of a tone', Math.abs(e2 + 200) < 15, `the same bend on the trumpet: ${Math.round(e2)} c`);
 }
 
 // 7. The steepening: the upper harmonics grow faster than the first as the breath grows, more for the trombone and
@@ -222,7 +222,8 @@ for (const [preset, lo, hi] of MODELS) {
   check('tongued attack faster than breathed', t < b * 0.8, `TONGUE 100: ${t} ms, TONGUE 0: ${b} ms to within 6 dB`);
 }
 
-// 12. The section: four players, each a little apart, on one line
+// 12. The section: seven players on one line, two of them simulated (Players.h); the PLAYERS beside one horn make its
+// partials swell and fade out of step, and make it no louder
 {
   const x = await note(65, { preset: 'Brass section, model' });
   const s = sustain(x, 65), peak = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);

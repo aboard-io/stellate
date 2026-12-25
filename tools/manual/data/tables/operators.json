@@ -296,7 +296,7 @@
    ]
   },
   "WIND": {
-   "about": "Computes a saxophone, a woodwind or a flute from its reed or air jet, its tube and its player.",
+   "about": "Computes a saxophone, a woodwind, a flute, a bagpipe, a blown bottle or a whistler from the reed or air jet, the tube and the player. DRONES stand on the key of the song.",
    "params": {
     "BREATH": "Sets how hard the player blows. Too little gives air with no note.",
     "LIP (SOPRANO, ALTO, TENOR ...)": "Sets how tight the lips are on the reed, from loose and dark to tight and thin.",
@@ -328,7 +328,8 @@
     "MUTE": "Moves from no mute through straight and cup to harmon mutes.",
     "HAND": "Moves the hand in the bell from out to in and then to fully stopped.",
     "TONGUE": "Sets how each note starts, from breath alone to a hard tongue.",
-    "FLUTTER": "Adds a roll of the tongue."
+    "FLUTTER": "Adds a roll of the tongue.",
+    "PLAYERS": "Sets how many players share the line, from one to four. Each comes in and drifts a little apart."
    },
    "see": [
     "lane.add",
