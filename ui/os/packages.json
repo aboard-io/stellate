@@ -176,13 +176,15 @@
   {
    "name": "library",
    "dir": "..",
-   "about": "The library (library.js): one index of every sound, kit, effect, phrase and part, by the names they have and the ones they had (docs/PRESET-LIBRARY.md).",
+   "about": "The library (library.js): one index of every sound, kit, effect, phrase and part, by the names they have and the ones they had (docs/PRESET-LIBRARY.md); alike.js: the fingerprints of its sounds, and which are near which.",
    "exports": [
-    "S88Library"
+    "S88Library",
+    "S88Alike"
    ],
    "uses": [],
    "files": [
-    "library.js"
+    "library.js",
+    "alike.js"
    ]
   },
   {

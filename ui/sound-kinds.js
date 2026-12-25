@@ -99,6 +99,9 @@ const make = {
   drones: i => { const d = H().get('drone'); return { patch: null, host: { id: 'drone', v: d.v, name: i.name.slice(0, 24), notes: d.notes || 'KEYS', state: clone(root.S88DroneVoices.preset(i.ref)) } }; },
 };
 let cardIs = null; const card = () => cardIs || (cardIs = root.fetch('cards/gm.json').then(r => r.json()).catch(e => { cardIs = null; throw e; }));
+/** a recording of the library played whole by a key, at its own pitch at its own key: the patch, as edits of a song */
+const whole = (name, ref) => () => [O().set(['tracks', 0, 'patch'], hit(name, ref))];
+const hit = (name, ref) => plain(name, M().op({ type: 'SAMPLE', sample: ref, env: { a: 0, d: 3000, s: 100, r: 250 } }));
 const takes = new Map();
 /** a recording of the library as a clip at the start: its sound is put with the song's own recordings the first time */
 async function clip(i) {
@@ -162,7 +165,7 @@ function nameOf(s, t) {
   return (root.S88Hosts && root.S88Hosts.at(root.S88.song, t) || {}).name || (tr.patch && tr.patch.name) || '';
 }
 
-const S = { KINDS, IDS, LISTS, NOT_SOUNDS, VOICES, layered, mainOp, kindOfPatch, kindOfKit, kindOf, kindOfItem, isDrums, had, itemOps, items, can, pick, load, nameOf, connect: o => { studio = o; } };
+const S = { KINDS, IDS, LISTS, NOT_SOUNDS, VOICES, layered, mainOp, hit, whole, clip, kindOfPatch, kindOfKit, kindOf, kindOfItem, isDrums, had, itemOps, items, can, pick, load, nameOf, connect: o => { studio = o; } };
 /** the library's kits of one drum machine (os/core/drum-machines.js) */
 S.machineKits = m => ((studio && studio.kits()) || []).filter(p => p.kit && (root.S88DrumMachines.of({ mode: 3, kit: p.kit }) || {}).id === m.id);
 root.S88SoundKinds = S;

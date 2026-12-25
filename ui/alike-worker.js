@@ -1,0 +1,46 @@
+// A SOUND PLAYED AND MEASURED, away from the song: an engine of its own plays one note of it, faster than it is heard, and
+// ui/alike-ear.js listens. Runs as a worker of the page (ui/alike-page.js) and in node (tools/make_alike.mjs), so a sound
+// of the library and a sound of the song are played and heard in the same way. Defines S88AlikeBench:
+//   HELD, LASTS                       the seconds the note is held, and the seconds that are listened to
+//   await play(factory, roms, job)    { print, loud } of a song of one note (S88Audition.probe makes it), or null for silence
+// As a worker: { id, roms?, song, sort, note } or { id, left, right, rate } -> { id, heard } or { id, error }. The roms are kept.
+(function (root) {
+'use strict';
+const inWorker = typeof WorkerGlobalScope !== 'undefined' && root instanceof WorkerGlobalScope;
+if (inWorker) root.importScripts('s88engine.js?v=102', 'export-core.js', 'alike-ear.js');
+const Ear = () => root.S88AlikeEar, Export = () => root.S88Export;
+const RATE = 48000, BLOCK = 128, HELD = 1.25, LASTS = 2.75;
+
+/** a new engine for each sound: what the last one left ringing, or drew by chance, is not in it */
+async function play(factory, roms, { song, sort, note, media, samples }) {
+  const engine = await Export().openEngine(factory, roms, RATE);
+  Export().load(engine, { song, media, samples });
+  const late = ((engine.status().mix || {}).latency || 0) / RATE;
+  engine.call('transport', { mode: 'SONG', rec: false, metro: false });
+  engine.call('locate', { bar: 0 });
+  engine.call('play');
+  const blocks = Math.ceil((LASTS + late) * RATE / BLOCK);
+  const left = new Float32Array(blocks * BLOCK), right = new Float32Array(blocks * BLOCK);
+  for (let k = 0; k < blocks; ++k) {
+    const [l, r] = engine.process(BLOCK);
+    left.set(l, k * BLOCK);
+    right.set(r, k * BLOCK);
+    if (k % 12 === 0) engine.idle();
+  }
+  // (a drum is not held, and has no key: it is heard as a recording of it would be)
+  return Ear().measure(left, right, RATE, sort === 'note' ? { off: HELD + late, note } : {});
+}
+
+root.S88AlikeBench = { HELD, LASTS, play };
+if (typeof module !== 'undefined' && module.exports) module.exports = root.S88AlikeBench;
+if (!inWorker) return;
+let roms = null;
+root.onmessage = async ({ data: job }) => {
+  try {
+    roms = job.roms || roms;
+    const heard = job.song ? await play(root.S88Engine, roms, job)
+      : Ear().measure(job.left, job.right, job.rate);
+    root.postMessage({ id: job.id, heard });
+  } catch (e) { root.postMessage({ id: job.id, error: String(e && e.message || e) }); }
+};
+})(typeof window !== 'undefined' ? window : typeof self !== 'undefined' ? self : globalThis);
