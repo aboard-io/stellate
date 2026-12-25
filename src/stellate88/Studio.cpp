@@ -171,7 +171,7 @@ bool parseMixEdit(const Json& path, const Json& val, Command& outCmd) {
             }
         } else if (n == 6 && p2 == "inserts" && path[size_t(3)].isNumber() && path[size_t(4)].str("") == "p" && path[size_t(5)].isNumber()) {
             const int k = path[size_t(3)].integer(-1), pi = path[size_t(5)].integer(-1);
-            if (k >= 0 && k < maxInserts && pi >= 0 && pi < 16) return make(MIX_TRK_INS_P, t, k, pi);
+            if (k >= 0 && k < maxInserts && pi >= 0 && pi < insertCapacity) return make(MIX_TRK_INS_P, t, k, pi);
         }
         return false;
     }
@@ -197,7 +197,7 @@ bool parseMixEdit(const Json& path, const Json& val, Command& outCmd) {
             }
         } else if (n == 6 && p2 == "inserts" && path[size_t(3)].isNumber() && path[size_t(4)].str("") == "p" && path[size_t(5)].isNumber()) {
             const int k = path[size_t(3)].integer(-1), pi = path[size_t(5)].integer(-1);
-            if (k >= 0 && k < maxInserts && pi >= 0 && pi < 16) return make(MIX_GRP_INS_P, g, k, pi);
+            if (k >= 0 && k < maxInserts && pi >= 0 && pi < insertCapacity) return make(MIX_GRP_INS_P, g, k, pi);
         }
         return false;
     }
@@ -1955,7 +1955,7 @@ std::string Studio::statusJson(bool withTape) const {
             const auto& now = s.insertNow[i];
             if (i) o += ',';
             o += '['; num(now.track); o += ','; num(now.slot); o += ','; num(now.mix);
-            for (float v : now.p) { o += ','; num(std::round(v * 10) / 10); }
+            for (int j = 0; j < now.count; ++j) { const float v = now.p[j]; o += ','; num(std::round(v * 10) / 10); }
             o += ']';
         }
         o += "],\"userLevels\":[";

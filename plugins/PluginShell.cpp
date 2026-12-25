@@ -88,7 +88,7 @@ struct Move { // one number of the song that a parameter moves
 };
 
 struct Knob {
-    juce::String id, name, unit;
+    juce::String id, name, unit, group;
     int since = 1; // (which list of parameters it came with: an Audio Unit's host asks)
     double lo = 0, hi = 1;
     int curve = 0; // 0 even, 1 by octaves, 2 by squares
@@ -124,6 +124,7 @@ struct Product {
         for (const auto& p : j["params"].items()) {
             Knob k;
             k.id = p["id"].str(); k.since = p["since"].integer(1); k.name = juce::String::fromUTF8(p["name"].str().c_str()); k.unit = p["unit"].str(); k.lo = p["min"].num(0); k.hi = p["max"].num(1);
+            k.group = p["group"].str();
             k.curve = p["curve"].str() == "log" ? 1 : p["curve"].str() == "square" ? 2 : 0;
             for (const auto& n : p["names"].items()) k.names.add(juce::String::fromUTF8(n.str().c_str()));
             for (const auto& s : p["sets"].items()) {
@@ -153,9 +154,16 @@ const Product& product() { static const Product p; return p; }
 // =============================================================================== the processor
 class ShellProcessor : public juce::AudioProcessor, private juce::Timer {
 public:
-    ShellProcessor() : AudioProcessor(product().effect() ? BusesProperties().withInput("Input", juce::AudioChannelSet::stereo(), true).withOutput("Output", juce::AudioChannelSet::stereo(), true)
-                                                         : BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)), is(product()) {
+    static BusesProperties buses() {
+        const auto stereo = juce::AudioChannelSet::stereo();
+        BusesProperties b;
+        if (product().effect()) b = b.withInput("Input", stereo, true);
+        if (product().id == "surgical-eq") b = b.withInput("Hears", stereo, false);
+        return b.withOutput("Output", stereo, true);
+    }
+    ShellProcessor() : AudioProcessor(buses()), is(product()) {
         done.assign(is.knobs.size(), 0.f); held.assign(is.knobs.size(), 0); moved = std::vector<Moved>(is.knobs.size());
+        std::unique_ptr<juce::AudioProcessorParameterGroup> group;
         for (size_t i = 0; i < is.knobs.size(); ++i) {
             const Knob& k = is.knobs[i];
             auto range = juce::NormalisableRange<float>(0.f, 1.f, k.names.size() > 1 ? 1.f / float(k.names.size() - 1) : 0.f);
@@ -163,8 +171,15 @@ public:
                 juce::AudioParameterFloatAttributes().withLabel(k.unit).withStringFromValueFunction([&k](float x, int) { return k.text(x); })
                     .withValueFromStringFunction([&k](const juce::String& s) { const int n = k.names.indexOf(s.trim(), true); return float(k.norm(n >= 0 ? k.lo + n : s.getDoubleValue())); }));
             params.push_back(p);
-            addParameter(p);
+            if (group && k.group != is.knobs[i - 1].group) addParameterGroup(std::move(group));
+            if (k.group.isEmpty()) addParameter(p);
+            else {
+                if (!group) group = std::make_unique<juce::AudioProcessorParameterGroup>(
+                    k.group.removeCharacters(" "), k.group, " / ");
+                group->addChild(std::unique_ptr<Param>(p));
+            }
         }
+        if (group) addParameterGroup(std::move(group));
         if (is.west()) { west = std::make_unique<s88::WestDistributor>(); west->setPower(false); } else studio = std::make_unique<s88::Studio>();
         load(0, ++clock);
         startTimerHz(60);
@@ -192,13 +207,17 @@ public:
     juce::AudioProcessorEditor* createEditor() override;
     bool isBusesLayoutSupported(const BusesLayout& l) const override {
         const auto stereo = juce::AudioChannelSet::stereo(), mono = juce::AudioChannelSet::mono();
+        if (l.inputBuses.size() > 1) {
+            const auto& side = l.inputBuses[1];
+            if (!side.isDisabled() && side != mono && side != stereo) return false;
+        }
         return l.getMainOutputChannelSet() == stereo && (!is.effect() || l.getMainInputChannelSet() == stereo || l.getMainInputChannelSet() == mono);
     }
 
     void prepareToPlay(double rate, int block) override {
         const std::lock_guard<std::recursive_mutex> lock(mu);
         room = std::max(64, block);
-        input.setSize(2, room);
+        input.setSize(getBusCount(true) > 1 ? 3 : 2, room);
         for (auto& d : dry) d.assign(DRY, 0.f);
         dryAt = 0; wet = -1; rolling = false; late.clear(); early = 0;
         if (west) { west->prepare(rate); return; }
@@ -524,7 +543,19 @@ private:
                     input.copyFrom(0, 0, buffer, 0, at, len);
                     input.copyFrom(1, 0, buffer, getMainBusNumInputChannels() > 1 ? 1 : 0, at, len);
                     for (size_t c = 0; c < 2; ++c) for (int i = 0; i < len; ++i) dry[c][(dryAt + uint32_t(i)) % DRY] = input.getSample(int(c), i);
-                    e.setInput(input.getReadPointer(0), input.getReadPointer(1));
+                    // Copy before writing either output. With a mono main input,
+                    // the second output can share storage with the sidechain.
+                    const auto side = getBusCount(true) > 1 ? getChannelCountOfBus(true, 1) : 0;
+                    if (side) {
+                        const int firstKey = getMainBusNumInputChannels();
+                        input.copyFrom(2, 0, buffer, firstKey, at, len);
+                        if (side == 2) {
+                            input.addFrom(2, 0, buffer, firstKey + 1, at, len);
+                            input.applyGain(2, 0, len, .5f);
+                        }
+                    }
+                    e.setInput(input.getReadPointer(0), input.getReadPointer(1),
+                               side ? input.getReadPointer(2) : nullptr);
                 }
                 e.process(l + at, r + at, nullptr, len, events.data(), nm);
                 if (is.effect()) e.setInput(nullptr, nullptr);
@@ -618,6 +649,8 @@ public:
     }
     ~ShellEditor() override {
         if (proc.studio) proc.studio->engine().taps().stopAll();
+        if (proc.studio && proc.is.id == "surgical-eq")
+            proc.studio->command({ s88::Command::InsertListen, 0, 0, 0, 0 });
     }
     void paint(juce::Graphics& g) override { g.fillAll(juce::Colour(0xfff4f1ea)); }
     void resized() override { web.setBounds(getLocalBounds()); proc.width = getWidth(); }
@@ -655,6 +688,19 @@ private:
         if (cmd == "look") { // (30 times a second)
             auto* o = new juce::DynamicObject();
             o->setProperty("p", stands()); o->setProperty("program", proc.program.load()); o->setProperty("changes", proc.changes.load());
+            if (proc.studio && proc.is.id == "surgical-eq") {
+                o->setProperty("rate", proc.getSampleRate());
+                const auto st = proc.studio->engine().status();
+                if (st.insertNowCount > 0) {
+                    const auto& now = st.insertNow[0];
+                    juce::Array<juce::var> row;
+                    row.add(now.track);
+                    row.add(now.slot);
+                    row.add(double(now.mix));
+                    for (int i = 0; i < now.count; ++i) row.add(double(now.p[i]));
+                    o->setProperty("row", juce::var(row));
+                }
+            }
             o->setProperty("loud", double(proc.loud.load())); o->setProperty("hold", proc.holding.load());
             return juce::var(o);
         }
@@ -670,6 +716,10 @@ private:
         if (cmd == "note") { proc.note(int(num(1, 60)), int(num(2, 0))); return true; }
         if (cmd == "hold") { proc.hold(num(1, 0) != 0); return true; }
         if (cmd == "status") return utf8(proc.status());
+        if (cmd == "insertListen" && proc.studio && proc.is.effect()) {
+            const int mode = std::clamp(int(num(1, 0)), 0, 9);
+            return proc.studio->command({ s88::Command::InsertListen, 0, 0, 0, mode });
+        }
         if (cmd == "tapWatch") {
             auto* o = new juce::DynamicObject();
             if (!proc.studio) {

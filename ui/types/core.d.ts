@@ -1055,7 +1055,7 @@ interface FaceControl {
   label: string; tip: string; unit: string; scale: 'linear' | 'exp' | 'steps' | 'choice' | 'powers' | 'switch'; low: number; high: number;
 }
 /** an effect's picture (docs/PICTURES.md): the five kinds, and what a handle does on one */
-type PictureKind = 'taps' | 'response' | 'transfer' | 'cycle' | 'field' | 'dip' | 'loudness' | 'curve' | 'harmonics' | 'filter' | 'contour' | 'notes';
+type PictureKind = 'taps' | 'response' | 'transfer' | 'cycle' | 'field' | 'dip' | 'loudness' | 'curve' | 'harmonics' | 'filter' | 'contour' | 'notes' | 'surgical';
 type PictureRole = 'across' | 'up' | 'shade' | 'width';
 /** a handle line: the knob (its name and its place in the knob list) and its role */
 interface PictureHandle { knob: string; k: number; role: PictureRole }

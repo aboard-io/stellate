@@ -140,3 +140,42 @@
 .fs-meter-in { fill: var(--pl-soft) }
 .fs-meter-out { fill: var(--f) }
 .fst .ff-listening { color: var(--pl-ink); background: transparent; padding: 0 3px }
+
+/* The selected point has a second grip for Q. Its gain is a separate
+   keyboard slider at the same position, sharing the two-axis touch area. */
+.eq-tabs { display: grid; grid-template-columns: repeat(8, minmax(44px, 1fr)); overflow: auto }
+.pl .eq-tabs button { min-height: 44px; border-radius: 12px; font-weight: 700 }
+.pl .eq-tabs button[aria-pressed=true] { color: white; background: var(--f) }
+.eq-point { user-select: none; -webkit-touch-callout: none }
+.eq-point i {
+  display: grid; place-items: center; color: var(--f); font: 700 12px system-ui;
+  width: 26px; height: 26px; border-width: 2px; font-style: normal;
+}
+.eq-point[data-channel="2"] i { border-radius: 5px }
+.eq-point[data-selected=true] { z-index: 1 }
+.eq-point[data-selected=true] i { background: var(--f); color: white }
+.eq-axis-1, .eq-axis-2[data-selected=false] { pointer-events: none; opacity: 0 }
+.eq-axis-1:focus-visible { opacity: 1; z-index: 2 }
+.eq-axis-2 { cursor: ns-resize }
+.eq-axis-2[data-selected=true] i { border-style: dashed; color: var(--f); background: white }
+.fs .eq-overlap { fill: var(--pl-ink); fill-opacity: .12; stroke: var(--pl-soft); stroke-width: 1 }
+.eq-overlay { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.eq-overlay select { max-width: 100% }
+.ff:has(.eq-tabs) .ff-by:empty { display: none }
+.ff:has(.eq-tabs) .ff-main .ff-hold { min-height: 52px }
+.ff:has(.eq-tabs) .ff-name { min-height: 44px }
+@media (max-width: 720px) {
+  .ff:has(.eq-tabs) .ff-main { padding-inline: 12px }
+  .ff:has(.eq-tabs) .ff-main > .ff-set {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+  }
+  .ff:has(.eq-tabs) .ff-c { min-width: 0 }
+  .ff:has(.eq-tabs) .ff-name { padding: 0 2px; font-size: 12px; white-space: normal }
+  .ff:has(.eq-tabs) .ff-name > .k-svg { display: none }
+  .ff:has(.eq-tabs) .ff-main .pick { grid-column: span 2 }
+  .ff:has(.eq-tabs) .ff-say { margin: 4px 0; font-size: 13px }
+  .ff:has(.eq-tabs) .ff-pic { height: clamp(208px, 34dvh, 300px) }
+}
+@media (max-width: 350px) {
+  .ff:has(.eq-tabs) .ff-main > .ff-set { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}

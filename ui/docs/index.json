@@ -21232,7 +21232,7 @@
   "group": "Reference Tables",
   "number": "9.15",
   "path": "ref/ref-inserts",
-  "cells": 66,
+  "cells": 67,
   "heads": [
    {
     "id": "trance-gate",
@@ -21497,6 +21497,10 @@
    {
     "id": "pitch-fix",
     "text": "PITCH FIX"
+   },
+   {
+    "id": "surgical-eq",
+    "text": "SURGICAL EQ"
    },
    {
     "id": "related-topics",

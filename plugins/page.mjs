@@ -26,7 +26,10 @@ const PAGES = {
   drone: () => ({ css: ['room.css', 'kit/kit.css', 'kit/parts.css', 'hw-controls.css', 'kit/labs.css'], js: [...SONG, 'kit/icons.js', 'kit/kit.js', 'kit/true-lamps.js', 'kit/parts.js', 'kit/cube.js', 'hw-controls.js', 'scope-engine.js', 'kit/labs.js', 'drone-tunings.js', 'drone-kinds.js', 'drone-voices.js', 'os/core/lab-store.js', 'os/core/drone-player.js', 'os/core/lab-drone.js', 'drone-tubes.js', 'drone-desk.js', 'drone-machine.js', 'drone-lab.js', '@drone.js'], files: parts() }),
   model: () => ({ css: ['kit/model-pictures.css'], js: [...SONG, 'kit/model-shapes.js', 'kit/model-pictures.js', '@model.js'] }),
   rack, drums: e => ({ ...rack({ ...e, racks: [], rackPrefix: '-' }), js: rack(e).js.filter(f => !/classics\//.test(f)).flatMap(f => (f === 'kit/classic-drums.js' ? [f, 'kit/classics/' + e.id.replace('-machine', '') + '.js'] : [f])) }),
-  effect: () => ({ css: [], js: ['@effect.js'] }),
+  effect: e => e.face ? {
+    css: ['kit/fx-face.css'],
+    js: ['kit/fx-shapes.js', 'kit/fx-pictures.js', 'kit/fx-face.js', '@surgical.js']
+  } : { css: [], js: ['@effect.js'] },
 };
 for (const e of catalog.plugins) {
   if (only.length && !only.includes(e.id)) continue; const p = PAGES[e.kind](e), dir = path.join(out, e.id, 'page'), about = fs.readFileSync(path.join(out, e.id, 'plugin.json'), 'utf8');
@@ -34,7 +37,7 @@ for (const e of catalog.plugins) {
   const later = js.indexOf('os/app/modular.js'); if (later >= 0) { js.splice(later, 1); js.splice(js.indexOf('@song.js') + 1, 0, 'os/app/modular.js'); }
   for (const f of css) files.set(flat(f), read(f));
   const scripts = js.map(f => '// ' + f + '\n' + read(f)).join('\n;\n'), talk = LANG.map(read);
-  files.set('page.js', `window.S88Catalog=${JSON.stringify({ en: { ...english, words: true } })};window.S88Words={en:[${JSON.stringify(said(talk.slice(2) + scripts))}]};\n${talk.join('\n;\n')}\n;\nwindow.S88Plugin=${about.trim()};window.S88PluginFiles=${JSON.stringify({ ...(js.includes('kit/icons.js') ? { 'kit/iconsvg.js': read('kit/iconsvg.js') } : {}), ...(js.includes('model.js') ? { 'tables.json': '[]', 'tables.wav': '' } : {}), ...(p.data ? p.data() : {}) })};\n` + scripts);
+  files.set('page.js', `window.S88Catalog=${JSON.stringify({ en: { ...english, words: true } })};window.S88Words={en:[${JSON.stringify(said(talk.slice(2) + scripts + (e.face ? [...words.keys()].filter(k => k.startsWith('fxface-')).map(k => JSON.stringify(k)).join(' ') : '')))}]};\n${talk.join('\n;\n')}\n;\nwindow.S88Plugin=${about.trim()};window.S88PluginFiles=${JSON.stringify({ ...(js.includes('kit/icons.js') ? { 'kit/iconsvg.js': read('kit/iconsvg.js') } : {}), ...(js.includes('model.js') ? { 'tables.json': '[]', 'tables.wav': '' } : {}), ...(p.data ? p.data() : {}) })};\n` + scripts);
   files.set('plugin.html', read('@plugin.html').replace('<!--css-->', css.map(f => `<link rel="stylesheet" href="${f.replace('@', '')}">`).join('')).replaceAll('{{kind}}', e.kind).replaceAll('{{name}}', e.name));
   for (const f of p.files || []) files.set(flat(f), fs.readFileSync(path.join(UI, f)));
   fs.mkdirSync(dir, { recursive: true }); for (const f of fs.readdirSync(dir)) if (!files.has(f)) fs.rmSync(path.join(dir, f));

@@ -1650,6 +1650,106 @@ song.tracks[2].inserts length: was 0, now 1
 
 See also: [`AUTO-TALENT`](ref-inserts.md#auto-talent), [`insert.add`](cmd-insert.md#insert-add).
 
+## SURGICAL EQ
+
+Drag a point sideways for frequency and up for gain. Scroll over it or turn Width. Hold to hear the band alone. Tap twice to flatten it. Select a band by number and open More to set when it moves. Choose a track under Show overlap to see its spectrum. For a loudness match, compare two versions and switch one off.
+
+Table: Controls of SURGICAL EQ
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **FREQUENCY 1** | 0 to 100 | 6 | Place the centre or edge from 20 Hz to 18 kHz. |
+| **GAIN 1** | 0 to 100 | 50 | Lift or lower by up to 18 dB. On a cut, 12 dB moves the edge an octave. On a notch, it doubles the Q. |
+| **WIDTH 1** | 0 to 100 | 30 | Raise Q from 0.35 to 20 for a narrower band. Shelves level off at 1.5. On cuts Q sets the detector width. |
+| **SHAPE 1** | 0 to 100 | 0 | In steps of ten, choose bell, low shelf, high shelf, three low cuts, three high cuts, notch or tilt. The slopes are 12, 24 and 48 dB per octave. |
+| **CHANNEL 1** | 0 to 100 | 0 | Choose stereo, middle, side, left or right at 0, 25, 50, 75 or 100. |
+| **THRESHOLD 1** | 0 to 100 | 60 | Start moving at this level from −60 to 0 dB. The full range applies 6 dB above it. |
+| **RANGE 1** | 0 to 100 | 50 | Set the change from −18 to 18 dB. At 50 the band stays still. |
+| **ATTACK 1** | 0 to 100 | 50 | Take 1 to 100 ms to travel 63 percent of the way towards the change. |
+| **RELEASE 1** | 0 to 100 | 50 | Take 10 to 1000 ms to travel 63 percent of the way back. |
+| **TRIGGER 1** | 0 to 100 | 100 | At 0 follow this band. At 100 follow the track or pad chosen under Hears, or this band if none is selected. |
+| **FREQUENCY 2** | 0 to 100 | 18 | Place the centre or edge from 20 Hz to 18 kHz. |
+| **GAIN 2** | 0 to 100 | 50 | Lift or lower by up to 18 dB. On a cut, 12 dB moves the edge an octave. On a notch, it doubles the Q. |
+| **WIDTH 2** | 0 to 100 | 30 | Raise Q from 0.35 to 20 for a narrower band. Shelves level off at 1.5. On cuts Q sets the detector width. |
+| **SHAPE 2** | 0 to 100 | 0 | In steps of ten, choose bell, low shelf, high shelf, three low cuts, three high cuts, notch or tilt. The slopes are 12, 24 and 48 dB per octave. |
+| **CHANNEL 2** | 0 to 100 | 0 | Choose stereo, middle, side, left or right at 0, 25, 50, 75 or 100. |
+| **THRESHOLD 2** | 0 to 100 | 60 | Start moving at this level from −60 to 0 dB. The full range applies 6 dB above it. |
+| **RANGE 2** | 0 to 100 | 50 | Set the change from −18 to 18 dB. At 50 the band stays still. |
+| **ATTACK 2** | 0 to 100 | 50 | Take 1 to 100 ms to travel 63 percent of the way towards the change. |
+| **RELEASE 2** | 0 to 100 | 50 | Take 10 to 1000 ms to travel 63 percent of the way back. |
+| **TRIGGER 2** | 0 to 100 | 100 | At 0 follow this band. At 100 follow the track or pad chosen under Hears, or this band if none is selected. |
+| **FREQUENCY 3** | 0 to 100 | 30 | Place the centre or edge from 20 Hz to 18 kHz. |
+| **GAIN 3** | 0 to 100 | 50 | Lift or lower by up to 18 dB. On a cut, 12 dB moves the edge an octave. On a notch, it doubles the Q. |
+| **WIDTH 3** | 0 to 100 | 30 | Raise Q from 0.35 to 20 for a narrower band. Shelves level off at 1.5. On cuts Q sets the detector width. |
+| **SHAPE 3** | 0 to 100 | 0 | In steps of ten, choose bell, low shelf, high shelf, three low cuts, three high cuts, notch or tilt. The slopes are 12, 24 and 48 dB per octave. |
+| **CHANNEL 3** | 0 to 100 | 0 | Choose stereo, middle, side, left or right at 0, 25, 50, 75 or 100. |
+| **THRESHOLD 3** | 0 to 100 | 60 | Start moving at this level from −60 to 0 dB. The full range applies 6 dB above it. |
+| **RANGE 3** | 0 to 100 | 50 | Set the change from −18 to 18 dB. At 50 the band stays still. |
+| **ATTACK 3** | 0 to 100 | 50 | Take 1 to 100 ms to travel 63 percent of the way towards the change. |
+| **RELEASE 3** | 0 to 100 | 50 | Take 10 to 1000 ms to travel 63 percent of the way back. |
+| **TRIGGER 3** | 0 to 100 | 100 | At 0 follow this band. At 100 follow the track or pad chosen under Hears, or this band if none is selected. |
+| **FREQUENCY 4** | 0 to 100 | 42 | Place the centre or edge from 20 Hz to 18 kHz. |
+| **GAIN 4** | 0 to 100 | 50 | Lift or lower by up to 18 dB. On a cut, 12 dB moves the edge an octave. On a notch, it doubles the Q. |
+| **WIDTH 4** | 0 to 100 | 30 | Raise Q from 0.35 to 20 for a narrower band. Shelves level off at 1.5. On cuts Q sets the detector width. |
+| **SHAPE 4** | 0 to 100 | 0 | In steps of ten, choose bell, low shelf, high shelf, three low cuts, three high cuts, notch or tilt. The slopes are 12, 24 and 48 dB per octave. |
+| **CHANNEL 4** | 0 to 100 | 0 | Choose stereo, middle, side, left or right at 0, 25, 50, 75 or 100. |
+| **THRESHOLD 4** | 0 to 100 | 60 | Start moving at this level from −60 to 0 dB. The full range applies 6 dB above it. |
+| **RANGE 4** | 0 to 100 | 50 | Set the change from −18 to 18 dB. At 50 the band stays still. |
+| **ATTACK 4** | 0 to 100 | 50 | Take 1 to 100 ms to travel 63 percent of the way towards the change. |
+| **RELEASE 4** | 0 to 100 | 50 | Take 10 to 1000 ms to travel 63 percent of the way back. |
+| **TRIGGER 4** | 0 to 100 | 100 | At 0 follow this band. At 100 follow the track or pad chosen under Hears, or this band if none is selected. |
+| **FREQUENCY 5** | 0 to 100 | 54 | Place the centre or edge from 20 Hz to 18 kHz. |
+| **GAIN 5** | 0 to 100 | 50 | Lift or lower by up to 18 dB. On a cut, 12 dB moves the edge an octave. On a notch, it doubles the Q. |
+| **WIDTH 5** | 0 to 100 | 30 | Raise Q from 0.35 to 20 for a narrower band. Shelves level off at 1.5. On cuts Q sets the detector width. |
+| **SHAPE 5** | 0 to 100 | 0 | In steps of ten, choose bell, low shelf, high shelf, three low cuts, three high cuts, notch or tilt. The slopes are 12, 24 and 48 dB per octave. |
+| **CHANNEL 5** | 0 to 100 | 0 | Choose stereo, middle, side, left or right at 0, 25, 50, 75 or 100. |
+| **THRESHOLD 5** | 0 to 100 | 60 | Start moving at this level from −60 to 0 dB. The full range applies 6 dB above it. |
+| **RANGE 5** | 0 to 100 | 50 | Set the change from −18 to 18 dB. At 50 the band stays still. |
+| **ATTACK 5** | 0 to 100 | 50 | Take 1 to 100 ms to travel 63 percent of the way towards the change. |
+| **RELEASE 5** | 0 to 100 | 50 | Take 10 to 1000 ms to travel 63 percent of the way back. |
+| **TRIGGER 5** | 0 to 100 | 100 | At 0 follow this band. At 100 follow the track or pad chosen under Hears, or this band if none is selected. |
+| **FREQUENCY 6** | 0 to 100 | 66 | Place the centre or edge from 20 Hz to 18 kHz. |
+| **GAIN 6** | 0 to 100 | 50 | Lift or lower by up to 18 dB. On a cut, 12 dB moves the edge an octave. On a notch, it doubles the Q. |
+| **WIDTH 6** | 0 to 100 | 30 | Raise Q from 0.35 to 20 for a narrower band. Shelves level off at 1.5. On cuts Q sets the detector width. |
+| **SHAPE 6** | 0 to 100 | 0 | In steps of ten, choose bell, low shelf, high shelf, three low cuts, three high cuts, notch or tilt. The slopes are 12, 24 and 48 dB per octave. |
+| **CHANNEL 6** | 0 to 100 | 0 | Choose stereo, middle, side, left or right at 0, 25, 50, 75 or 100. |
+| **THRESHOLD 6** | 0 to 100 | 60 | Start moving at this level from −60 to 0 dB. The full range applies 6 dB above it. |
+| **RANGE 6** | 0 to 100 | 50 | Set the change from −18 to 18 dB. At 50 the band stays still. |
+| **ATTACK 6** | 0 to 100 | 50 | Take 1 to 100 ms to travel 63 percent of the way towards the change. |
+| **RELEASE 6** | 0 to 100 | 50 | Take 10 to 1000 ms to travel 63 percent of the way back. |
+| **TRIGGER 6** | 0 to 100 | 100 | At 0 follow this band. At 100 follow the track or pad chosen under Hears, or this band if none is selected. |
+| **FREQUENCY 7** | 0 to 100 | 78 | Place the centre or edge from 20 Hz to 18 kHz. |
+| **GAIN 7** | 0 to 100 | 50 | Lift or lower by up to 18 dB. On a cut, 12 dB moves the edge an octave. On a notch, it doubles the Q. |
+| **WIDTH 7** | 0 to 100 | 30 | Raise Q from 0.35 to 20 for a narrower band. Shelves level off at 1.5. On cuts Q sets the detector width. |
+| **SHAPE 7** | 0 to 100 | 0 | In steps of ten, choose bell, low shelf, high shelf, three low cuts, three high cuts, notch or tilt. The slopes are 12, 24 and 48 dB per octave. |
+| **CHANNEL 7** | 0 to 100 | 0 | Choose stereo, middle, side, left or right at 0, 25, 50, 75 or 100. |
+| **THRESHOLD 7** | 0 to 100 | 60 | Start moving at this level from −60 to 0 dB. The full range applies 6 dB above it. |
+| **RANGE 7** | 0 to 100 | 50 | Set the change from −18 to 18 dB. At 50 the band stays still. |
+| **ATTACK 7** | 0 to 100 | 50 | Take 1 to 100 ms to travel 63 percent of the way towards the change. |
+| **RELEASE 7** | 0 to 100 | 50 | Take 10 to 1000 ms to travel 63 percent of the way back. |
+| **TRIGGER 7** | 0 to 100 | 100 | At 0 follow this band. At 100 follow the track or pad chosen under Hears, or this band if none is selected. |
+| **FREQUENCY 8** | 0 to 100 | 90 | Place the centre or edge from 20 Hz to 18 kHz. |
+| **GAIN 8** | 0 to 100 | 50 | Lift or lower by up to 18 dB. On a cut, 12 dB moves the edge an octave. On a notch, it doubles the Q. |
+| **WIDTH 8** | 0 to 100 | 30 | Raise Q from 0.35 to 20 for a narrower band. Shelves level off at 1.5. On cuts Q sets the detector width. |
+| **SHAPE 8** | 0 to 100 | 0 | In steps of ten, choose bell, low shelf, high shelf, three low cuts, three high cuts, notch or tilt. The slopes are 12, 24 and 48 dB per octave. |
+| **CHANNEL 8** | 0 to 100 | 0 | Choose stereo, middle, side, left or right at 0, 25, 50, 75 or 100. |
+| **THRESHOLD 8** | 0 to 100 | 60 | Start moving at this level from −60 to 0 dB. The full range applies 6 dB above it. |
+| **RANGE 8** | 0 to 100 | 50 | Set the change from −18 to 18 dB. At 50 the band stays still. |
+| **ATTACK 8** | 0 to 100 | 50 | Take 1 to 100 ms to travel 63 percent of the way towards the change. |
+| **RELEASE 8** | 0 to 100 | 50 | Take 10 to 1000 ms to travel 63 percent of the way back. |
+| **TRIGGER 8** | 0 to 100 | 100 | At 0 follow this band. At 100 follow the track or pad chosen under Hears, or this band if none is selected. |
+
+```spl alone
+track.select t=2
+insert.add t=2 type="SURGICAL EQ"
+```
+
+```result
+song.tracks[2].inserts length: was 0, now 1
+```
+
+See also: [`insert.param`](cmd-insert.md#insert-param), [`insert.key`](cmd-insert.md#insert-key).
+
 ## Related topics
 
 - [The effects rack](../effects-rack.md)

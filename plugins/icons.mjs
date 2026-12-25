@@ -7,7 +7,7 @@ const catalog = JSON.parse(fs.readFileSync(path.join(HERE, 'catalog.json'), 'utf
 // where to cut: the middle of a square and its side, in the page's own pixels. pre: something to do first
 const CUT = {
   'west-distributor': [206, 712, 128], 'drone-lab': [392, 384, 240], silverfish: [199, 142, 116], walnut: [694, 246, 216], quintet: [966, 214, 176], 'field-case': [214, 238, 210], orrery: [592, 332, 356], hundred: [126, 140, 122], 'boom-machine': [148, 176, 158], 'club-machine': [157, 218, 84],
-  bucket: [214, 138, 168], 'worn-tape': [180, 190, 214], 'spring-tank': [430, 196, 230], grains: [560, 190, 260],
+  'surgical-eq': [435, 180, 196], bucket: [214, 138, 168], 'worn-tape': [180, 190, 214], 'spring-tank': [430, 196, 230], grains: [560, 190, 260],
 };
 const VIEW = { 'stellate-piano': [0.47, 0.5, 1.0], 'stellate-guitar': [0.66, 0.47, 0.86], 'stellate-strings': [0.62, 0.46, 0.66], 'stellate-brass': [0.52, 0.42, 0.78], 'stellate-winds': [0.55, 0.42, 0.9], 'stellate-struck': [0.3, 0.45, 0.74] };
 /** the preset an icon shows, where it is not the first */

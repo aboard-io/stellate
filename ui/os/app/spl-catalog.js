@@ -950,6 +950,7 @@ window.S88App.splFiles = {
     "sponsor-duck",
     "stiff-string",
     "string",
+    "surgical-eq",
     "tape",
     "thick-bass",
     "three-combs",
@@ -2788,6 +2789,7 @@ window.S88App.splPaths = {
   "effects/patch-auto-wah": "effects/filter/patch-auto-wah",
   "effects/patch-isolator": "effects/filter/patch-isolator",
   "effects/patch-steep-band": "effects/filter/patch-steep-band",
+  "effects/surgical-eq": "effects/filter/surgical-eq",
   "effects/wah": "effects/filter/wah",
   "effects/zdf-filter": "effects/filter/zdf-filter",
   "effects/zdf-ladder": "effects/filter/zdf-ladder",
@@ -3384,6 +3386,12 @@ window.S88App.splMetadata = {
     "title": "Steep Band patch",
     "icon": "link",
     "about": "Raise Low to cut the bass. Lower High until only a narrow band remains."
+  },
+  "effects/surgical-eq": {
+    "title": "Surgical EQ",
+    "insert": "SURGICAL EQ",
+    "icon": "fx:FILTER",
+    "about": "Drag a point to lift or cut. Hold it to hear the band alone."
   },
   "effects/wah": {
     "title": "Wah",

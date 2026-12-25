@@ -93,7 +93,7 @@ const char* const INSERT_NAMES[INS_COUNT] = { "OFF", "TRANCE GATE", "CHOPPER", "
                                               "PING-PONG II", "MAIL ECHO", "WIDER", "SPONSOR DUCK", "LAUGH TRACK", "VHS", "AUTO-TALENT", "SHOEBOX",
                                               "USER", "MULTIMODE", "CONVOLVER", "FIR ECHO", "BBD",
                                               "HALL 16", "TANK", "CLOUD", "MULTIBAND", "LIMITER", "FREQ SHIFT", "DIODE CLIP", "GRANULAR", "AMP",
-                                              "POST OFFICE", "EXT HW", "WEATHER", "AQUARIUM", "MOTH", "PITCH FIX" };
+                                              "POST OFFICE", "EXT HW", "WEATHER", "AQUARIUM", "MOTH", "PITCH FIX", "SURGICAL EQ" };
 // a native block (section 49, NATIVE): any insert but OFF, USER and MULTIMODE, at its own price (after USER: the
 // CONVOLVER, FIR ECHO, BBD and the library's, appended). Its name may end in ":m", the
 // slot's mode m (0..9: FILTER's LOW, BAND, HIGH)
@@ -223,6 +223,7 @@ const int INS_COST[INS_COUNT] = {
     336, // AQUARIUM
     336, // MOTH
     420, // PITCH FIX
+    960, // SURGICAL EQ
 };
 const double ECHO_SYNC_BEATS[numEchoSync] = { 0.25, 1.0 / 3, 0.5, 0.75, 2.0 / 3, 1, 1.5, 2, 4 };
 const double RATE_SYNC_BEATS[numRateSync] = { 16, 8, 4, 2, 1, 0.5, 0.25, 0.125 };
@@ -348,7 +349,7 @@ int inum(const Json& j, const char* k, int d) { return j[k].integer(d); }
 void insertSlotFrom(const Json& ins, InsertSlot& is) {
     is = InsertSlot {};
     is.type = insertTypeIndex(ins["type"].str("OFF"));
-    for (int q = 0; q < 16; ++q) is.p[q] = clampf(float(ins["p"][size_t(q)].num(insertUnset(is.type, q))), -1000, 1000); // (P5..P16: a USER insert's)
+    for (int q = 0; q < std::max(16, insertKnobs(is.type)); ++q) is.p[q] = clampf(float(ins["p"][size_t(q)].num(insertUnset(is.type, q))), -1000, 1000); // (P5..P16: a USER insert's)
     is.steps = ins["steps"].integer(0xFFFF) & 0xFFFF;
     is.mix = clampf(num(ins, "mix", 100), 0, 100);
     is.gain = clampf(num(ins, "gain", 0), -24, 24); // (spec 74: a library insert preset's trim)

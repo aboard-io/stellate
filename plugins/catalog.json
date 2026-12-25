@@ -1744,6 +1744,20 @@
           ]
         }
       ]
+    },
+    {
+      "id": "surgical-eq",
+      "target": "SurgicalEQ",
+      "name": "Surgical EQ",
+      "code": "StSq",
+      "kind": "effect",
+      "category": "Effect",
+      "accent": "#3a63cc",
+      "size": [960, 700],
+      "tagline": "Eight bands that move with the sound",
+      "about": "Shape the middle, sides or either channel. Hold a point to hear its band.",
+      "effect": ["SURGICAL EQ"],
+      "face": "SURGICAL EQ"
     }
   ]
 }

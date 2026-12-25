@@ -435,6 +435,8 @@ M.DESTS = (() => {
   // the second filter (appended, as the engine's)
   V('FILTER 2 CUTOFF', 'FILTER', 'lin', 0, 127, 0, 0, 'FILTER2'); V('FILTER 2 RESONANCE', 'FILTER', 'lin', 0, 127, 0, 0, 'FILTER2'); V('FILTER 2 ENV', 'FILTER', 'lin', -127, 127, 0, 0, 'FILTER2');
   V('FILTER 2 SHAPE', 'FILTER', 'lin', 0, 127, 0, 0, 'FILTER2'); V('FILTER 2 PUSH', 'FILTER', 'lin', -24, 24, 0, 0, 'FILTER2');
+  for (let i = 1; i <= 3; ++i) for (let q = 17; q <= 80; ++q)
+    row('INSERT ' + i + ' P' + q, 'INSERTS', 'track', 'lin', 0, 100, 0, 0, 'INSERT');
   return d;
 })();
 M.DEST_OF_NUMBER = (() => { const m = /** @type {string[]} */ ([]); M.DESTS.forEach((x, i) => { if (x.code) m[x.code] = x.id; }); return m; })();
@@ -565,7 +567,7 @@ Object.assign(M.INS_COST, { 'PING-PONG II': 120, 'MAIL ECHO': 136, WIDER: 32, 'S
 Object.assign(M.INS_COST, { // (section 71)
   'HALL 16': 364, TANK: 180, CLOUD: 184, MULTIBAND: 192, LIMITER: 236,
   'FREQ SHIFT': 188, 'DIODE CLIP': 748, GRANULAR: 280, AMP: 568,
-  'POST OFFICE': 160, 'EXT HW': 0, WEATHER: 224, AQUARIUM: 336, MOTH: 336, 'PITCH FIX': 420,
+  'POST OFFICE': 160, 'EXT HW': 0, WEATHER: 224, AQUARIUM: 336, MOTH: 336, 'PITCH FIX': 420, 'SURGICAL EQ': 960,
 });
 M.INS_COST.USER = 0; // (its program's: M.insertCost)
 M.INS_COST.MULTIMODE = 24; // (24 a slot of its filter type's: M.insertCost)
@@ -792,6 +794,21 @@ M.INS_COST.BBD = 88;
     })),
   });
 }
+// Stable addresses for the song loader, which runs before the SPL reader.
+{
+  const names = ['Frequency', 'Gain', 'Width', 'Shape', 'Channel',
+    'Threshold', 'Range', 'Attack', 'Release', 'Trigger'];
+  const defaults = [0, 50, 30, 0, 0, 60, 50, 50, 50, 100];
+  M.INSERT_TYPES.push({
+    name: 'SURGICAL EQ', kind: 'filter', mix: 100, keyed: true,
+    get help() { return window.S88L10n?.t('surgical-about') || 'Shape eight bands independently.'; },
+    params: Array.from({ length: 80 }, (_, k) => {
+      const b = Math.floor(k / 10), j = k % 10;
+      return { id: names[j].toLowerCase() + (b + 1), label: names[j].toUpperCase() + ' ' + (b + 1),
+        min: 0, max: 100, def: j ? defaults[j] : 6 + b * 12 };
+    })
+  });
+}
 // Each effect's SETTING cube (docs/CUBE.md, "Kernel cubes"): its three most musical settings, X, Y and Z, each
 // 'id rule' and, where the engine reads its 0..100 as a quantity, 'scale low high unit' as an SPL control says it
 // (the @insert SPL files and src/stellate88: Insert.cpp, Reverb.cpp, FxPack.cpp, FirEcho.cpp). The rule is the space the
@@ -799,6 +816,7 @@ M.INS_COST.BBD = 88;
 // threshold: decibels), time (log time), decay (feedback as the repeats it takes to die away, log), slope (a ratio as
 // 1 - 1/ratio), lin. No quantity: the setting's own 0..100, in %. An SPL effect says its own (`cube` in its program).
 M.FX_CUBE = {
+  'SURGICAL EQ': ['frequency1 oct exp 20 18000 Hz', 'gain1 db linear -18 18 dB', 'width1 oct exp 0.35 20 Q'],
   AQUARIUM: ['sink lin', 'bubbles lin', 'hunger lin'],
   'PITCH FIX': ['speed lin linear 0 400 ms', 'amount lin', 'formant lin linear -12 12 st'],
   MOTH: ['flutter lin', 'appetite lin', 'fray lin'],

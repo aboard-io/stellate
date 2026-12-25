@@ -1048,7 +1048,7 @@ An insert is one effect in the path of a track, a pad, a group or a Loss loop. [
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
 | `type` | a name: see [Inserts](ref/ref-inserts.md) | `OFF` | Which effect it is |
-| `p` | list, 0 to 16 of 0 to 100 | empty | The controls of the effect, in order |
+| `p` | list, 0 to 80 of 0 to 100 | empty | The controls of the effect, in order |
 | `steps` | whole number, 0 to 65535 | 65535 | The pattern of a gate, one bit for each of 16 steps. 65535 is every step |
 | `mix` | number, 0 to 100 | 100 | How much of the effect you hear, in percent |
 | `mode` | whole number, 0 to 39 | 0 | The mode of the effect, or the type of the filter in a MULTIMODE |

@@ -144,7 +144,7 @@ function view(face) {
     tap = levels = null;
   };
   const visibility = () => {
-    if (doc.hidden || !visible) { release(); track.pause?.(); } else show(true);
+    if (doc.hidden || !visible) { made.stop?.(); release(); track.pause?.(); } else show(true);
   };
   const doc = root.document;
   const io = root.IntersectionObserver && new root.IntersectionObserver(entries => {
@@ -196,10 +196,11 @@ function view(face) {
     el.dataset.word = now.word;
     face.say?.(now.word, now.text, now.side, tap?.alerts(now.word === 'test') || []);
   }
+  made.mount?.(el);
   const ro = new ResizeObserver(() => { w = el.clientWidth; ht = el.clientHeight; was = ''; show(); });
   ro.observe(el);
   const track = root.S88FxPictures ? root.S88FxPictures.track({ el, show, end() {
-    ended = true; ro.disconnect(); io?.disconnect(); doc.removeEventListener('visibilitychange', visibility); release();
+    ended = true; made.stop?.(); ro.disconnect(); io?.disconnect(); doc.removeEventListener('visibilitychange', visibility); release();
   } }) : { see: () => null, close() {} };
   el.close = () => { track.close(); };
   el.show = () => show(true);
@@ -724,9 +725,328 @@ const parted = kind => face => {
   }
   return { two: !!b, reset() { a.reset?.(); b?.reset?.(); }, handles: a.handles.concat(sides), hear: (kind, d) => { a.hear(kind, d); b?.hear(kind, d); }, look, kinds: a.kinds.concat(b ? b.kinds : []) };
 };
-const SHAPES = { dip: dipShape, loudness: loudShape, ...Object.fromEntries(Object.keys(PARTS).map(k => [k, parted(k)])) };
+// The digital transfer of one band, including phase for parallel Mix.
+// The same sampled roots and causal correction as SurgicalEq.cpp.
+function surgicalBand(p, b, sr, move = 0) {
+  const k = 10 * b, kind = Math.round(p[k + 3] / 10);
+  const gain = (p[k + 1] - 50) * .36 + move;
+  let hz = 20 * 900 ** (p[k] / 100), q = .35 * (20 / .35) ** (p[k + 2] / 100);
+  const channel = Math.round(p[k + 4] / 25);
+  if (kind >= 3 && kind <= 8)
+    hz = clamp(hz * 2 ** ((kind < 6 ? -gain : gain) / 12), 20, 18000);
+  if (kind === 9) q = clamp(q * 2 ** (gain / 12), .1, 80);
+  const w = 2 * Math.PI * hz / sr;
+  const div = (x, y, a, c) => {
+    const d = a * a + c * c;
+    return [(x * a + y * c) / d, (y * a - x * c) / d];
+  };
+  const mul = ([x, y], [a, c]) => [x * a - y * c, x * c + y * a];
+  const sections = [];
+  let bell;
+  if (!kind && gain) {
+    const A = 10 ** (gain / 40);
+    const pair = d => {
+      const r = w * Math.sqrt(Math.abs(d * d - 1)), e = Math.exp(-w * d);
+      const a = -2 * e * (d <= 1 ? Math.cos(r) : Math.cosh(r));
+      return t => [(1 + e * e) * Math.cos(t) + a, (1 - e * e) * Math.sin(t)];
+    };
+    const pole = pair(.5 / (q * A)), zero = pair(.5 * A / q);
+    const err = Array.from({ length: 11 }, (_, i) => {
+      const t = Math.PI * i / 10, x = t / w, d = (1 - x * x) ** 2;
+      return .5 * Math.log((d + (x * A / q) ** 2) / (d + (x / (A * q)) ** 2))
+        + Math.log(Math.hypot(...pole(t)) / Math.hypot(...zero(t)));
+    });
+    err[10] += .62 * (err[9] - err[10]);
+    const h = [], c = [];
+    if (Math.abs(err[0] - err[10]) < .0003) h.push(Math.exp(err[0]));
+    else {
+      err[0] *= .5;
+      err[10] *= .5;
+      for (let i = 0; i <= 10; i++) {
+        const sum = err.reduce((s, v, j) => s + v * Math.cos(i * j * Math.PI / 10), 0);
+        c.push(sum * (i && i < 10 ? .2 : .1));
+        h.push(i ? h.reduce((s, v, j) => s + (i - j) * c[i - j] * v / i, 0) : Math.exp(c[0]));
+      }
+    }
+    bell = t => {
+      let x = 0, y = 0;
+      for (let j = 0; j < h.length; j++) {
+        x += h[j] * Math.cos(t * j);
+        y -= h[j] * Math.sin(t * j);
+      }
+      return mul(div(...zero(t), ...pole(t)), [x, y]);
+    };
+  } else if (kind >= 3 && kind <= 8) {
+    const count = 2 ** ((kind - 3) % 3);
+    for (let i = 0; i < count; i++) {
+      const d = 2 * Math.cos(Math.PI * (2 * i + 1) / (4 * count));
+      sections.push(kind < 6 ? [1, d, 1, -d, -1] : [1, d, 0, 0, 1]);
+    }
+  } else if (kind === 9) sections.push([1, 1 / q, 1, -1 / q, 0]);
+  else if (gain) {
+    const a = 10 ** (gain / (kind === 10 ? 20 : 40)), d = 1 / Math.min(q, 1.5);
+    const v = kind === 10 ? 1 / a : 1;
+    sections.push(kind === 1 ? [1 / Math.sqrt(a), d, 1, d * (a - 1), a * a - 1]
+      : [Math.sqrt(a), d, a * a * v, d * (1 - a) * a * v, (1 - a * a) * v]);
+  }
+  const response = t => {
+    if (bell) return bell(t);
+    let z = [1, 0];
+    for (const [g, d, m, u, v] of sections) {
+      const r = Math.tan(t / 2) / (g * Math.tan(w / 2));
+      const [x, y] = div(v, r * u, 1 - r * r, d * r);
+      z = mul(z, [x + m, y]);
+    }
+    return z;
+  };
+  return { hz, channel, response, active: !!(bell || sections.length) };
+}
 
-const api = { ladder, ladderLoop, contourAt, sungPhrase, tuned, TONES, FRAME, bendOf, chase, dip, dipGain, dipDown, compOut, real, knobAt, markAt, beatsOf, view, taps, SHAPES };
+// Display the selected component. A change of basis between successive
+// filters rotates both complex channels, preserving phase through the chain.
+function surgicalCurve(filters, channel, mix, sr) {
+  const active = filters.filter(b => b.active);
+  const read = (hz, side) => {
+    let l = side ? 0 : 1, r = side ? 1 : 0, a = 0, b = 0;
+    let ms = channel === 1 || channel === 2;
+    const rotate = () => {
+      [l, r] = [(l + r) * Math.SQRT1_2, (l - r) * Math.SQRT1_2];
+      [a, b] = [(a + b) * Math.SQRT1_2, (a - b) * Math.SQRT1_2];
+      ms = !ms;
+    };
+    for (const band of active) {
+      const ch = band.channel;
+      if (ch && (ch < 3) !== ms) rotate();
+      const [x, y] = band.response(2 * Math.PI * hz / sr);
+      if (!ch || ch % 2) [l, a] = [x * l - y * a, x * a + y * l];
+      if (!(ch % 2)) [r, b] = [x * r - y * b, x * b + y * r];
+    }
+    if (ms !== (channel === 1 || channel === 2)) rotate();
+    const wet = mix / 100;
+    return (l * wet + (side ? 0 : 1 - wet)) ** 2 + (a * wet) ** 2
+      + (r * wet + (side ? 1 - wet : 0)) ** 2 + (b * wet) ** 2;
+  };
+  return hz => db(Math.sqrt(channel ? read(hz, !(channel % 2)) : (read(hz, false) + read(hz, true)) / 2));
+}
+
+function surgicalShape(face) {
+  let spectrum, other, release, source = -1, drag, last, held;
+  let fresh = -Infinity, retry = 0;
+  const grips = [], { h } = root.S88Plain;
+  const stop = () => {
+    clearTimeout(held);
+    face.solo(-1);
+    drag = null;
+  };
+  const reset = () => {
+    release?.();
+    source = -1;
+    release = spectrum = other = null;
+    stop();
+  };
+  const overlay = t => {
+    if (source === t && (t < 0 || release || performance.now() < retry)) return;
+    release?.();
+    fresh = -Infinity;
+    retry = performance.now() + 1000;
+    source = t;
+    release = other = null;
+    if (t < 0) return;
+    try {
+      release = root.S88.watch({ t }, 'spectrum', d => {
+        if (source !== t) return;
+        other = d.live && d.out?.length ? d.out : null;
+        fresh = performance.now();
+      }, { hz: 30 });
+    } catch { other = null; }
+  };
+  function mount(el) {
+    if (face.small) return;
+    for (let b = 0; b < 8; b++) for (let axis = 0; axis < 3; axis++) {
+      const k = 10 * b + axis, q = face.sheet.params[k];
+      const e = h('div', { class: 'fs-grip eq-point eq-axis-' + axis, role: 'slider',
+        tabindex: 0, 'data-k': 'pic.' + face.id + '.' + q.id,
+        'aria-label': q.label, 'aria-valuemin': 0, 'aria-valuemax': 100,
+        'aria-description': msg('surgical-keys'),
+        'aria-keyshortcuts': 'Space Delete' }, h('i'));
+      el.append(e);
+      grips.push(e);
+      const change = (j, v, id) => face.put(j, clamp(v, 0, 100), id);
+      const flatten = () => {
+        const id = 'flat' + performance.now();
+        for (const j of [1, 3, 6]) change(10 * b + j, j === 3 ? 0 : 50, id);
+        face.done();
+      };
+      e.onfocus = () => face.choose(b);
+      e.onkeydown = ev => {
+        const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1,
+          PageUp: 10, PageDown: -10 }[ev.key];
+        if (ev.key === 'Delete' || ev.key === 'Backspace') flatten();
+        else if (ev.key === ' ') face.solo(b);
+        else if (d || ev.key === 'Home' || ev.key === 'End') {
+          const v = d ? face.p()[k] + d * (ev.shiftKey ? .1 : 1) : ev.key === 'Home' ? 0 : 100;
+          change(k, v, 'key.' + e.dataset.k);
+          face.done();
+        } else return;
+        ev.stopPropagation();
+        ev.preventDefault();
+      };
+      e.onkeyup = ev => { if (ev.key === ' ') face.solo(-1); };
+      e.onblur = () => face.solo(-1);
+      e.oncontextmenu = ev => ev.preventDefault();
+      e.onwheel = ev => {
+        ev.preventDefault();
+        face.choose(b);
+        const j = b * 10 + 2;
+        change(j, face.p()[j] - Math.sign(ev.deltaY) * 2, 'width.' + j);
+        face.done();
+      };
+      e.onpointerdown = ev => {
+        if (drag || ev.button) return;
+        ev.preventDefault();
+        e.setPointerCapture(ev.pointerId);
+        e.focus({ preventScroll: true });
+        const start = performance.now(), id = 'eq.' + start, p = face.p();
+        const r = el.getBoundingClientRect();
+        drag = { start, e, pointer: ev.pointerId };
+        held = setTimeout(() => {
+          if (drag && axis !== 2) { drag.solo = true; face.solo(b); }
+        }, 400);
+        e.onpointermove = m => {
+          if (drag?.pointer !== m.pointerId) return;
+          const dx = m.clientX - ev.clientX, dy = m.clientY - ev.clientY;
+          if (!drag.moved && Math.hypot(dx, dy) < 3) return;
+          clearTimeout(held);
+          drag.moved = true;
+          const scale = m.shiftKey ? .2 : 1;
+          if (axis === 2) change(k, p[k] - dy * scale, id);
+          else {
+            change(k, p[k] + dx * 100 * scale / (r.width - 64), id);
+            change(k + 1, p[k + 1] - dy * 100 * scale / (r.height - 58), id);
+          }
+          e.dataset.read = axis === 2 ? face.value(k) : face.value(k) + ' · ' + face.value(k + 1);
+        };
+        e.onpointerup = m => {
+          if (drag?.pointer !== m.pointerId) return;
+          if (!drag.moved && !drag.solo) {
+            if (last?.e === e && start - last.start < 350) { flatten(); last = null; }
+            else last = drag;
+          } else last = null;
+          stop();
+          face.done();
+        };
+        e.onlostpointercapture = e.onpointercancel = stop;
+      };
+    }
+  }
+  let signature = '', curve = '', positions;
+  function look(w, ht, word) {
+    const small = face.small, selected = face.selected(), k = selected * 10;
+    const row = word === 'live' && root.S88.status?.mix?.insertNow?.find(
+      r => r[0] === (face.place?.t ?? -1 - face.place?.group) &&
+        r[1] === face.place.slot && r.length >= 91);
+    const settings = face.p(), sr = RATE(), mix = row ? row[2] : face.mix();
+    // The meter rounds to tenths. Preserve typed precision where no
+    // automation has moved the setting beyond the meter's resolution.
+    const p = row ? row.slice(3, 83).map((v, i) =>
+      Math.abs(v - settings[i]) <= .05001 ? settings[i] : v) : settings;
+    const motion = row ? row.slice(83) : [];
+    const left = small ? 2 : 32, right = w - left;
+    const top = small ? 2 : 22, bottom = ht - (small ? 2 : 36);
+    const X = f => left + (right - left) * Math.log(f / 20) / Math.log(900);
+    const Y = v => bottom - (bottom - top) * clamp((v + 18) / 36, 0, 1);
+    const spec = d => bands(d, X, v => top + (bottom - top) * clamp(-v / 90, 0, 1));
+    const out = [];
+    if (!small) {
+      overlay(word ? face.other() : -1);
+      if (performance.now() - fresh >= 200) other = null;
+      if (word && spectrum) {
+        out.push(draw('path', { class: 'fs-came', d: under(spec(spectrum.in), bottom) }),
+          draw('path', { class: 'fs-does strong', d: under(spec(spectrum.out), bottom) }));
+        if (other) out.push(draw('path', { class: 'eq-overlap', d: under(spec(other), bottom) }));
+        for (const v of [0, -45, -90])
+          out.push(words(right + 3, top + (bottom - top) * v / -90 + 4, v));
+      }
+    }
+    const reach = small ? null : face.ghost(k + 1);
+    const key = JSON.stringify([p, settings, sr, selected, mix, motion, w, ht, reach]);
+    const changed = key !== signature;
+    if (changed) {
+      signature = key;
+      const shape = [], indices = Array.from({ length: 8 }, (_, i) => i);
+      const filters = indices.map(i => surgicalBand(p, i, sr, motion[i]));
+      const component = filters[selected].channel;
+      const response = surgicalCurve(filters, component, mix, sr);
+      if (!small) {
+        for (const v of [18, 9, 0, -9, -18]) {
+          shape.push(words(left - 5, Y(v) + 4, v, 'text-anchor="end"'),
+            draw('path', { class: v ? 'fs-grid' : 'fs-floor', d: line([[left, Y(v)], [right, Y(v)]]) }));
+        }
+        shape.push(words(2, 10, 'dB'));
+        for (const f of [20, 100, 1000, 10000, 18000]) {
+          if (w < 510 && f === 10000) continue;
+          const label = f === 18000 ? '18 kHz' : f >= 1000 ? f / 1000 + 'k' : f;
+          shape.push(words(X(f), ht - 5, label, 'text-anchor="middle"'),
+            draw('path', { class: 'fs-grid', d: line([[X(f), top], [X(f), bottom]]) }));
+        }
+      }
+      const hz = Array.from({ length: Math.ceil(w) + 1 }, (_, i) => 20 * 900 ** (i / Math.ceil(w)));
+      for (const b of filters) if (b.active)
+        for (let i = -16; i <= 16; i++) hz.push(clamp(b.hz * (1 + i * .002), 20, 18000));
+      hz.sort((a, b) => a - b);
+      const trace = fn => hz.map(f => [X(f), Y(fn(f))]);
+      const pts = trace(response);
+      if (motion.some(Boolean) || p.some((v, j) => v !== settings[j])) {
+        const base = surgicalCurve(indices.map(i => surgicalBand(settings, i, sr)), component, face.mix(), sr);
+        const before = trace(base);
+        shape.push(draw('path', { class: 'fs-does', d: line(pts.concat(before.reverse())) + 'Z' }),
+          draw('path', { class: 'fs-limit', d: line(before) }));
+      }
+      positions = filters.map((b, i) => {
+        const x = X(b.hz), y = Y(response(b.hz));
+        if (!small && i === selected) {
+          const range = (settings[k + 6] - 50) * .36;
+          const extent = reach || [settings[k + 1], settings[k + 1] + range / .36];
+          const ends = extent.map(v => {
+            const next = filters.slice();
+            next[i] = surgicalBand(settings, i, sr, (v - settings[k + 1]) * .36);
+            return [X(next[i].hz), Y(surgicalCurve(next, component, mix, sr)(next[i].hz))];
+          });
+          if (range || reach) shape.push(draw('path', { class: 'fs-limit', d: line(ends) }));
+        }
+        return [x, y, b.channel];
+      });
+      shape.push(draw('path', { class: 'fs-out', d: line(pts) }));
+      curve = shape.join('');
+    }
+    if (changed) grips.forEach((e, j) => {
+      const i = Math.floor(j / 3), axis = j % 3, idx = i * 10 + axis;
+      const [x, y, ch] = positions[i];
+      const active = selected === i;
+      e.dataset.selected = String(active);
+      e.dataset.channel = ch;
+      e.style.left = clamp(x, 22, w - 22) + 'px';
+      e.style.top = (axis === 2 ? y + (y > ht / 2 ? -45 : 45) : y) + 'px';
+      const mark = axis === 2 ? 'Q' : ['', 'M', 'S', 'L', 'R'][ch] + (i + 1);
+      if (e.firstChild.textContent !== mark) e.firstChild.textContent = mark;
+      e.setAttribute('aria-valuenow', settings[idx]);
+      e.setAttribute('aria-valuetext', face.value(idx) + ' · ' + face.value(i * 10 + 4));
+    });
+    const info = word ? msg('surgical-spectrum') : msg('surgical-hold');
+    const amount = row && settings[k + 6] !== 50 ?
+      msg('surgical-movement', { n: selected + 1, db: f1(motion[selected]) }) : '';
+    const wait = word && source >= 0 && !other ? msg('surgical-wait') : '';
+    return { html: out.join('') + curve, at: {}, word: word || 'settings',
+      text: [face.value(k + 4), info, amount, wait].filter(Boolean).join(' · ') };
+  }
+  return { mount, reset, stop, handles: [], look, kinds: ['spectrum'],
+    hear(kind, data) { if (kind === 'spectrum') spectrum = data; } };
+}
+
+
+const SHAPES = { surgical: surgicalShape, dip: dipShape, loudness: loudShape, ...Object.fromEntries(Object.keys(PARTS).map(k => [k, parted(k)])) };
+
+const api = { surgicalBand, surgicalCurve, ladder, ladderLoop, contourAt, sungPhrase, tuned, TONES, FRAME, bendOf, chase, dip, dipGain, dipDown, compOut, real, knobAt, markAt, beatsOf, view, taps, SHAPES };
 root.S88FxShapes = api;
 if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

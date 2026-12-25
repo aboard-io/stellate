@@ -259,6 +259,11 @@ std::vector<DestDef> build() {
     put({ "", "", DS_VOICE, DC_LIN, -127, 127, F_FENV2, 0, 0, 0, false, "FILTER2" }, "FILTER 2 ENV", "FILTER", 0, 0);
     put({ "", "", DS_VOICE, DC_LIN, 0, 127, F_FSHAPE2, 0, 0, 0, false, "FILTER2" }, "FILTER 2 SHAPE", "FILTER", 0, 0);
     put({ "", "", DS_VOICE, DC_LIN, -24, 24, F_PUSH, 0, 0, 0, false, "FILTER2" }, "FILTER 2 PUSH", "FILTER", 0, 0);
+    // Append so the destinations of existing songs keep their numbers.
+    for (int i = 0; i < maxInserts; ++i)
+        for (int q = 16; q < insertCapacity; ++q)
+            put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_INS, 0, q, 0, false, "INSERT" },
+                "INSERT " + std::to_string(i + 1) + " P" + std::to_string(q + 1), "INSERTS", i, 0);
     return d;
 }
 } // namespace

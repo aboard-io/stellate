@@ -200,7 +200,9 @@ async function open() {
 const sees = () => { for (const e of controls) if (e.sees) e.sees(page.p[e.param] * 1000); };
 async function look() {
   if (busy) return; busy = true;
-  try { const o = await ask('look'); if (!o) return; if (o.changes !== page.changes) { await open(); return; } page.hold = o.hold; loud.style.transform = `scaleX(${o.loud > 0.001 ? Math.max(0, Math.min(1, 1 + Math.log10(o.loud) * 20 / 48)).toFixed(3) : 0})`; const now = performance.now();
+  try { const o = await ask('look'); if (!o) return; if (o.changes !== page.changes) { await open(); return; }
+    face.measured?.(o);
+    page.hold = o.hold; loud.style.transform = `scaleX(${o.loud > 0.001 ? Math.max(0, Math.min(1, 1 + Math.log10(o.loud) * 20 / 48)).toFixed(3) : 0})`; const now = performance.now();
     o.p.forEach((x, i) => { if (Math.abs(x - page.p[i]) < 1e-5 || now - (hands.get(i) || -1e4) < 350) return; page.p[i] = x; for (const e of controls) if (e.param === i && e.sees) e.sees(x * 1000); if (face.moved) face.moved(i, false); }); page.loud = o.loud; } finally { busy = false; }
 }
 const frame = now => { if (face.tick && (!doc.hidden || !shown)) face.tick(now); requestAnimationFrame(frame); };

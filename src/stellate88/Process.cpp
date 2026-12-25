@@ -99,7 +99,7 @@ void applyMixField(Song& S, int field, int b, int c, int d, float x) {
         if (b >= 0 && b < numTracks && c >= 0 && c < maxInserts) S.tracks[size_t(b)].inserts[size_t(c)].on = x != 0.f ? 1 : 0;
         break;
     case MIX_TRK_INS_P:
-        if (b >= 0 && b < numTracks && c >= 0 && c < maxInserts && d >= 0 && d < 16) S.tracks[size_t(b)].inserts[size_t(c)].p[d] = clampf(x, 0.f, 100.f);
+        if (b >= 0 && b < numTracks && c >= 0 && c < maxInserts && d >= 0 && d < insertCapacity) S.tracks[size_t(b)].inserts[size_t(c)].p[d] = clampf(x, 0.f, 100.f);
         break;
     case MIX_GRP_LEVEL:
         if (b >= 0 && b < numGroups) S.groups[size_t(b)].level = clampf(x, 0.f, 200.f);
@@ -126,7 +126,7 @@ void applyMixField(Song& S, int field, int b, int c, int d, float x) {
         if (b >= 0 && b < numGroups && c >= 0 && c < maxInserts) S.groups[size_t(b)].inserts[size_t(c)].on = x != 0.f ? 1 : 0;
         break;
     case MIX_GRP_INS_P:
-        if (b >= 0 && b < numGroups && c >= 0 && c < maxInserts && d >= 0 && d < 16) S.groups[size_t(b)].inserts[size_t(c)].p[d] = clampf(x, 0.f, 100.f);
+        if (b >= 0 && b < numGroups && c >= 0 && c < maxInserts && d >= 0 && d < insertCapacity) S.groups[size_t(b)].inserts[size_t(c)].p[d] = clampf(x, 0.f, 100.f);
         break;
     case MIX_FX_RET:
         if (b >= 0 && b < numFx) S.fx[size_t(b)].ret = clampf(x, 0.f, 100.f);
@@ -302,9 +302,9 @@ void Engine::runCommand(const Command& c) {
         if (cur != nullptr) applyMixField(cur->song, c.a, c.b, c.c, c.d, c.x);
         break;
     case Command::InsertListen:
-        if (c.c == 1) groupIns[c.a][c.b].listen(c.d != 0);
-        else if (c.c == 2) { if (c.b < padsMade(c.a)) padIn(c.a, c.b).listen(c.d != 0); }
-        else inserts[c.a][c.b].listen(c.d != 0);
+        if (c.c == 1) groupIns[c.a][c.b].listen(c.d);
+        else if (c.c == 2) { if (c.b < padsMade(c.a)) padIn(c.a, c.b).listen(c.d); }
+        else inserts[c.a][c.b].listen(c.d);
         break;
     case Command::MothLamp:
         if (c.a >= 0 && c.a < numTracks && c.b >= 0 && c.b < maxInserts) {
@@ -992,6 +992,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     static const int dFeed = destIndex("FEED A"), dWidth = destIndex("TRACK WIDTH"), dFxp = destIndex("FX A P1");
     static const int dKeyHp = destIndex("INSERT 1 KEY HP");
     static const int dPlace = destIndex("TRACK AZIMUTH"); // (then ELEVATION, DISTANCE: section 67)
+    static const int dWide = destIndex("INSERT 1 P17");
     static const int dInsHi = destIndex("INSERT 1 P5"); // (spec 73: a USER insert's P5..P16, twelve an insert)
     // ---- the MXA-88 desk (section 35): the keys, taken before anything moves the tracks: a keyed track's voices (its
     // split pads with them), a keyed pad's (a split one's from its own buffer; the rest were caught as they played)
@@ -1169,7 +1170,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     if (insWatch) tapBank.capturePre(insPl, aL[t], aR[t], n);
                     if (sink) sink->reset(clk.pos16, clk.inc16, insWatch && tapBank.placeNeedsKey(insPl),
                                           insWatch && tapBank.placeNeedsHits(insPl), insWatch && tapBank.placeNeedsPitch(insPl));
-                    const float* keyPtr = keyOf(slot, aL[t], aR[t], kl, kd);
+                    const bool hostKey = inputKey && !t && !k && slot.type == INS_SURGICAL;
+                    const float* keyPtr = hostKey ? inputKey + outBase
+                        : keyOf(slot, aL[t], aR[t], kl, kd);
                     inserts[t][k].routed(insertDry.data(), insertLatency(slot, S, sr), slot, aL[t], aR[t], n, clk, dice, &tctx, keyPtr, sink);
                     if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, keyPtr != nullptr ? keyPtr : tctx.side, sink);
                     if (chanNeedSink && sink) tapBank.chanSink().mergeFrom(*sink);
@@ -1191,18 +1194,25 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     level = {slot.prog, std::max(input, level.input * hold), std::max(peak(), level.output * hold)};
                     metered |= 1u << k;
                 };
-                if (!tr.genT) { run(own); continue; }
+                if (!tr.genT && !(insWatch && own.type == INS_SURGICAL)) { run(own); continue; }
                 InsertSlot is = own; // moved: its four parameters (INSERT n P1..P4), its mix, its key's high-pass
                 for (int q = 0; q < 4; ++q) is.p[q] = tmove(t, dIns + k * 5 + q, is.p[q]);
-                for (int q = 4; q < insertKnobs(own.type); ++q) is.p[q] = tmove(t, dInsHi + k * 12 + q - 4, is.p[q]);
+                for (int q = 4; q < insertKnobs(own.type); ++q) {
+                    const int d = q < 16 ? dInsHi + k * 12 + q - 4
+                                         : dWide + k * (insertCapacity - 16) + q - 16;
+                    is.p[q] = tmove(t, d, is.p[q]);
+                }
                 is.mix = tmove(t, dIns + k * 5 + 4, is.mix);
                 is.keyHp = tmove(t, dKeyHp + k, is.keyHp);
+                run(is);
                 if (insWatch && st.insertNowCount < 8) {
                     auto& now = st.insertNow[st.insertNowCount++];
                     now.track = t; now.slot = k; now.mix = is.mix;
-                    std::copy_n(is.p, 16, now.p);
+                    now.count = own.type == INS_SURGICAL ? insertCapacity : 16;
+                    std::copy_n(is.p, now.count, now.p);
+                    if (own.type == INS_SURGICAL)
+                        for (int b = 0; b < 8; ++b) now.p[now.count++] = inserts[t][k].bandMove(b);
                 }
-                run(is);
             } else if (inserts[t][k].fading()) {
                 // Fade out smoothly when bypassed while playing so nothing clicks.
                 InsertSlot off = tr.inserts[size_t(k)];
@@ -1430,6 +1440,17 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 const float* keyPtr = keyOf(G.inserts[size_t(k)], gL, gR, &pdcKey[numTracks + g][k], kd);
                 groupIns[g][k].routed(insertDry.data(), insertLatency(G.inserts[size_t(k)], S, sr), G.inserts[size_t(k)], gL, gR, n, clk, hash32(S.seed, uint32_t(100 + g), 0x1A5u + uint32_t(k)), &songCtx, keyPtr, sink);
                 if (gInsWatch) tapBank.capturePost(gInsPl, gL, gR, n, keyPtr, sink);
+                const auto& slot = G.inserts[size_t(k)];
+                if (gInsWatch && slot.type == INS_SURGICAL && st.insertNowCount < 8) {
+                    auto& now = st.insertNow[st.insertNowCount++];
+                    now.track = -1 - g;
+                    now.slot = k;
+                    now.mix = slot.mix;
+                    now.count = insertCapacity;
+                    std::copy_n(slot.p, now.count, now.p);
+                    for (int b = 0; b < 8; ++b)
+                        now.p[now.count++] = groupIns[g][k].bandMove(b);
+                }
                 if (gChanNeedSink && sink) tapBank.chanSink().mergeFrom(*sink);
                 gr = std::max(gr, groupIns[g][k].reduction());
             } else if (G.inserts[size_t(k)].type == INS_PITCHFIX) {

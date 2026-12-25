@@ -79,13 +79,20 @@ ok('Pitch fix gives the notes it draws, within 2 cents, 8 where it slides');
 // ---- a sound that is the engine's: its file has words and settings, and no sound
 const { NATIVE_FACES } = globalThis.S88Micro, face = `effect T\n  about "A test."\n  knob A = 10\n  faceplate "T"\n  native t\n  family pitch\n  control A "First" linear 0 100 "%" "One."\n`;
 assert.equal(E.sheet({ spl: face + 'end' }).native, 't'); assert.throws(() => E.from(face + '  left = left * 2\nend'), /in the engine/);
-assert.deepEqual(Object.keys(NATIVE_FACES).sort(), ['PITCH FIX', 'walnut']);
+assert.deepEqual(Object.keys(NATIVE_FACES).sort(), ['PITCH FIX', 'SURGICAL EQ', 'walnut']);
 for (const [n, q] of Object.entries(NATIVE_FACES)) { const s = E.sheet(q); assert.ok(s.family && s.picture && s.presets.length >= 4 && s.out.length <= 6, n); }
 ok('a native effect has a file of words, and code in it is refused');
 
-// All five go through the same choices about meters, movement and versions.
+// All go through the same choices about meters, movement and versions.
 const pitch = E.sheet(NATIVE_FACES['PITCH FIX']);
-for (const q of [pump, comp, E.sheet(drive), pitch, E.sheet(NATIVE_FACES.walnut)]) {
+const eq = E.sheet(NATIVE_FACES['SURGICAL EQ']);
+assert.equal(eq.params.length, 80);
+assert.equal(eq.presets[3].values[74], 50);
+assert.equal(eq.input.label, 'Hears');
+const precise = F.typed(eq.params[70], '7.325k');
+assert(Math.abs(S.real(eq.params[70], precise) - 7325) < .01);
+assert.equal(F.valueOf(eq.params[70], precise, nice), '7325 Hz');
+for (const q of [pump, comp, E.sheet(drive), pitch, eq, E.sheet(NATIVE_FACES.walnut)]) {
   assert.ok(q.family && q.picture && S.SHAPES[q.picture.kind], q.name);
   assert.ok(q.presets.length >= 4 && q.out.length <= 6);
   assert.ok(q.params.every(p => typeof p.movable === 'boolean' && p.label !== 'Live'));
@@ -104,7 +111,7 @@ for (const db of [-60, -27, -24, -21, -12.6, 0]) {
 }
 assert.equal(S.compOut(comp, cp, -40, 100, true), -40);
 for (const db of [-14.65, -12.6, -10.55]) assert.ok(Math.abs(S.compOut(comp, cp, db) - db) < 1);
-ok('five declarations, movement eligibility, and a transfer curve including makeup, ducking and Mix');
+ok('six declarations, movement eligibility, and a transfer curve including makeup, ducking and Mix');
 
 globalThis.S88App = { keyChoices: () => [{ key: 3, keyPad: 5 }] };
 (0, eval)(readFileSync(at('os/app/reference-math.js'), 'utf8'));
