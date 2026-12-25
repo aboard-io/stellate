@@ -18,6 +18,15 @@
       "build": "tools/targets/plugins.mjs",
       "out": "dist/plugins",
       "checks": []
+    },
+    "move": {
+      "name": "Ableton Move",
+      "does": "Silverfish as a sound generator for the Ableton Move, under Schwung (unofficial)",
+      "face": "controls",
+      "needs": ["ui/s88engine.js", "ui/s88engine.wasm"],
+      "build": "tools/targets/move.mjs",
+      "out": "dist/move",
+      "checks": []
     }
   }
 }

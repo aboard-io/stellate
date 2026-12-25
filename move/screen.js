@@ -1,0 +1,214 @@
+// The Move's screen, knobs and lights for one of our instruments (docs/CONTROLS.md, step 3). Schwung runs it in QuickJS: there
+// is no page, no Node and no command graph here. It makes the view that ui/os/core/control-surface.js makes, from the
+// instrument's own list of knobs (move/bake.mjs), and ui/controls-screen.js draws it.
+//
+// The knobs stand eight to a page. A finger on one shows it large. The jog wheel turns the page or moves in a list, its
+// click opens the sounds or takes the one in front, and Back goes up until there is no more up: then the host has it.
+// Shift + volume touch + jog click is Schwung's own way out, so with Shift down no click is ours.
+// Defines globalThis.S88MoveScreen(product, host): what Schwung calls chain_ui. HOST is there for the tests.
+(function (root) {
+'use strict';
+const Dots = root.S88ControlScreen, { W, H } = Dots;
+const LINGER = 600, ASK = 250; // (ms: how long a knob stays large; how often the sound is asked)
+const FRAME = 45, PAINT = 100; // (ms: no new picture sooner than this; the same one again after this)
+const SENDS = 2, LIGHTS = 40; // (the most of each in one tick. The host's own limit for lights is about 60)
+const CC = { click: 3, jog: 14, knob: 71, shift: 49, left: 62, right: 63 };
+const NOTE = { volume: 8, step: 16, pad: 68 }, STEPS = 16, PADS = 32;
+const COLOR = [0, 118, 125, 120]; // (dark, dim, lit, bright: grey, blue, white)
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+/** what the host gives a module, by the names Schwung has for it */
+const schwung = {
+  time: () => Date.now(),
+  get: key => root.host_module_get_param(key), set: (key, value) => root.host_module_set_param(key, value),
+  clear: () => root.clear_screen(), fill: (x, y, w, h) => root.fill_rect(x, y, w, h, 1),
+  light: (note, color) => root.move_midi_internal_send([0x09, 0x90, note, color]),
+};
+
+/** a knob's value in words: 1.20 kHz, +3.0 st, 43 % */
+function words(k, at) {
+  const v = k.curve === 'log' ? k.min * Math.pow(k.max / k.min, at)
+    : k.min + (k.max - k.min) * (k.curve === 'square' ? at * at : at);
+  if (k.unit === 'Hz' && v >= 1000) return (v / 1000).toFixed(2) + ' kHz';
+  const text = v.toFixed(k.unit === '%' || k.unit === 'Hz' ? 0 : k.unit === 'st' ? 1 : 2);
+  return (k.unit === 'st' && +text > 0 ? '+' : '') + text + (k.unit ? ' ' + k.unit : '');
+}
+/** clicks of a wheel: 1 to 63 one way, 127 down to 65 the other */
+const clicks = value => (value === 0 || value === 64 ? 0 : value < 64 ? value : value - 128);
+/** the dots as few rectangles: a run of dots, and as many rows down as it stays the same */
+function boxes(dots) {
+  const out = [];
+  let above = new Map();
+  for (let y = 0; y < H; ++y) {
+    const here = new Map();
+    for (let x = 0; x < W; ++x) {
+      if (!dots[y * W + x]) continue;
+      const from = x;
+      while (x < W && dots[y * W + x]) ++x;
+      const key = from * 256 + x, was = above.get(key), box = was || [from, y, x - from, 0];
+      ++box[3];
+      if (!was) out.push(box);
+      here.set(key, box);
+    }
+    above = here;
+  }
+  return out;
+}
+
+root.S88MoveScreen = function (product, host = schwung) {
+  const all = product.knobs, pages = Math.ceil(all.length / 8);
+  const on = { path: 'Knobs', page: 0, row: 0, preset: 0, bpm: 120, playing: false, said: 'Loading' };
+  const at = all.map(() => 0), waits = new Set(), last = all.map(() => -1e9), held = [];
+  const down = new Set(), lit = {};
+  let shift = false, ours = 0, linger = -1, lingerTill = 0, asked = -1e9, turned = -1e9;
+  let changed = true, painted = -1e9, picture = [], dots = null;
+
+  // ==================================================================== the view
+  function rows() {
+    if (on.path === 'Sounds') return product.presets.map(label => ({ path: 'Sounds > ' + label, label, kind: 'action' }));
+    const some = Array.from({ length: pages }, (_, p) => ({ path: 'Knobs ' + (p + 1), kind: 'place',
+      label: 'Knobs ' + (p * 8 + 1) + ' to ' + Math.min(all.length, p * 8 + 8) }));
+    return on.path ? [] : [{ path: 'Sounds', label: 'Sounds', kind: 'place' }, ...some];
+  }
+  /** the sound's name, but not the instrument's own twice */
+  const sound = () => (product.presets[on.preset] === product.name ? '' : product.presets[on.preset]);
+  const touched = () => (held.length ? held[held.length - 1] : host.time() < lingerTill ? linger : -1);
+  function knobView(k) {
+    const q = all[on.page * 8 + k];
+    if (!q) return null;
+    const i = on.page * 8 + k, text = words(q, at[i]);
+    return { k, path: q.id, name: q.name, short: q.short, kind: 'turned', text, long: text, at: at[i], choices: 0,
+      enabled: true, why: '', touched: held.includes(k) };
+  }
+  function view() {
+    const list = rows();
+    return {
+      path: on.path, title: on.path === 'Knobs' ? sound() : on.path || 'Menu',
+      page: on.page, pages, track: { t: -1, name: product.name }, shows: on.path === 'Knobs' ? 'knobs' : 'menu',
+      rows: list, row: clamp(on.row, 0, Math.max(0, list.length - 1)),
+      knobs: Array.from({ length: 8 }, (_, k) => knobView(k)), touched: touched(),
+      // (the Move plays its own pads and steps. They are here for when the host gives them to us: see onSurfaceClaimed)
+      pads: Array.from({ length: PADS }, (_, k) => ({ k, kind: 'note', root: (NOTE.pad + k) % 12 === 0, down: down.has(k), enabled: true })),
+      steps: Array.from({ length: STEPS }, (_, s) => (s < product.presets.length ? { s, on: s === on.preset, beat: true, now: false } : null)),
+      bar: 0, bars: 1, bpm: on.bpm, playing: on.playing,
+      said: on.said || (on.path === 'Sounds' ? 'Now ' + product.presets[on.preset] : ''),
+    };
+  }
+
+  // ==================================================================== the sound: told, and asked
+  const send = () => {
+    let n = 0;
+    for (const i of waits) { if (n++ === SENDS) break; waits.delete(i); host.set(all[i].id, at[i].toFixed(4)); }
+  };
+  /** what the sound has now, whoever changed it; a knob just turned here is left alone */
+  function ask(now) {
+    if (waits.size || now - turned < LINGER || now - asked < ASK) return;
+    asked = now;
+    let r = null;
+    try { r = JSON.parse(host.get('now')); } catch (e) { /* (no answer this time) */ }
+    if (!r || !Array.isArray(r.at)) return;
+    const was = JSON.stringify([on, at]);
+    r.at.forEach((v, i) => { if (i < at.length && v >= 0 && v <= 1) at[i] = v; });
+    if (product.presets[r.preset]) on.preset = r.preset;
+    if (r.bpm > 0) on.bpm = r.bpm;
+    on.playing = !!r.playing;
+    on.said = r.error || (r.ready ? '' : 'Loading');
+    if (JSON.stringify([on, at]) !== was) changed = true;
+  }
+  function pick(i) {
+    on.preset = i; waits.clear(); host.set('preset', String(i));
+    asked = turned = -1e9; // (its knobs at once)
+  }
+
+  // ==================================================================== the hands
+  /** one click is a hundredth; the faster they come, the more each is, up to ten */
+  function turn(k, value) {
+    const i = on.page * 8 + k, by = clicks(value), now = host.time();
+    if (!all[i] || !by) return;
+    const speed = clamp((150 - (now - last[i])) / 125, 0, 1);
+    at[i] = clamp(at[i] + by * (1 + 9 * speed) / 100, 0, 1);
+    last[i] = turned = now; waits.add(i);
+    linger = k; lingerTill = now + LINGER;
+  }
+  function touch(k, is) {
+    const was = held.indexOf(k);
+    if (was >= 0) held.splice(was, 1);
+    if (is) held.push(k); else { linger = k; lingerTill = host.time() + LINGER; }
+  }
+  function jog(by) {
+    if (on.path === 'Knobs') { on.page = clamp(on.page + Math.sign(by), 0, pages - 1); lingerTill = 0; }
+    else on.row = clamp(on.row + by, 0, rows().length - 1);
+  }
+  function open(path) {
+    on.path = path; on.row = path === 'Sounds' ? on.preset : 0;
+  }
+  function click() {
+    if (on.path === 'Knobs') open('Sounds');
+    else if (on.path === 'Sounds') pick(on.row);
+    else if (on.row === 0) open('Sounds');
+    else { on.page = on.row - 1; open('Knobs'); }
+  }
+  /** up one; false at the top, where Back is the host's */
+  function back() {
+    if (!on.path) return false;
+    const from = on.path === 'Knobs' ? on.page + 1 : 0;
+    open(''); on.row = from; changed = true;
+    return true;
+  }
+  function midi(data) {
+    if (!data || data.length < 3) return;
+    const kind = data[0] & 0xf0, a = data[1], b = data[2];
+    if (kind === 0xb0) {
+      if (a === CC.shift) shift = b > 0;
+      else if (a === CC.jog) jog(clicks(b));
+      else if (a === CC.click) { if (b && !shift) click(); }
+      else if (a >= CC.knob && a < CC.knob + 8) turn(a - CC.knob, b);
+      else if (a === CC.left || a === CC.right) { if (b && !shift && on.path === 'Knobs') jog(a === CC.left ? -1 : 1); }
+      else return;
+    } else if (kind === 0x90 || kind === 0x80) {
+      const is = kind === 0x90 && b > 0;
+      if (a < 8) touch(a, is);
+      else if (a >= NOTE.pad && a < NOTE.pad + PADS) { if (is) down.add(a - NOTE.pad); else down.delete(a - NOTE.pad); }
+      else if ((ours & 2) && is && a >= NOTE.step && product.presets[a - NOTE.step] && a < NOTE.step + STEPS) pick(a - NOTE.step);
+      else return;
+    } else return;
+    changed = true;
+  }
+
+  // ==================================================================== the picture and the lights
+  function paint(now, v) {
+    if (now - painted < (changed ? FRAME : PAINT)) return;
+    if (changed) {
+      dots = Dots.draw(v, { toast: v.said, out: dots });
+      picture = boxes(dots);
+    }
+    painted = now; changed = false;
+    host.clear();
+    for (const [x, y, w, h] of picture) host.fill(x, y, w, h);
+  }
+  /** only what is ours, only what changed, and never too many: the rest go next time */
+  function light(v) {
+    let n = 0;
+    const one = (note, level) => {
+      if ((lit[note] ?? -1) === level || n === LIGHTS) return;
+      lit[note] = level; ++n; host.light(note, COLOR[level]);
+    };
+    if (ours & 1) v.pads.forEach((p, k) => one(NOTE.pad + k, p.down ? 3 : p.root ? 2 : 1));
+    if (ours & 2) v.steps.forEach((s, k) => one(NOTE.step + k, !s ? 0 : s.on ? 3 : 1));
+  }
+  function tick() {
+    const now = host.time();
+    send(); ask(now);
+    if (lingerTill && now >= lingerTill) { lingerTill = 0; changed = true; }
+    if (!ours && now - painted < (changed ? FRAME : PAINT)) return;
+    const v = view();
+    paint(now, v); light(v);
+  }
+  return {
+    init() { changed = true; asked = -1e9; for (const k in lit) delete lit[k]; },
+    tick, view, onMidiMessageInternal: midi, onMidiMessageExternal() {}, handleBack: back,
+    /** the host lends us the pads (1) or the steps (2), or takes them back. Their lights are all new to us then */
+    onSurfaceClaimed(bits) { ours = bits; for (const k in lit) delete lit[k]; },
+  };
+};
+})(globalThis);

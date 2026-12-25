@@ -30,7 +30,7 @@ There are four faces to choose from:
 | **Plug-ins** | One instrument | Web view, for its page alone | The music program | Twenty, for the Mac as VST3, Audio Unit and app, with one installer. Checked in a small host of ours and with `pluginval`, not yet in a music program |
 | **Whole-studio plug-in** | Full page | Web view | The music program | The same `STELLATE88` target makes VST3 and AU |
 | **Text** | Text | Node | Files, and audio out | `tests/headless.js` starts in 0.6 s. No program to install |
-| **Ableton Move** | Controls | A small JavaScript engine | Schwung, unofficial | Design in [CONTROLS.md](CONTROLS.md). The face is a panel in the browser so far |
+| **Ableton Move** | Controls | A small JavaScript engine | Schwung, unofficial | Silverfish as a module (`node tools/build.mjs move`), tried in a stand-in host on a Mac. Not yet compiled for a Move, or run on one ([CONTROLS.md](CONTROLS.md)) |
 
 ### Plug-ins
 
@@ -103,6 +103,7 @@ One list, `targets/targets.json`, says for each target its face, host, formats, 
 
     node tools/build.mjs web
     node tools/build.mjs plugins
+    node tools/build.mjs move
     node tools/build.mjs --list
 
 The web target is done: the command builds it, the deploy script and the GitHub workflow use it, and it joins the hundreds of small files into a few. The others join the list as they are built.
