@@ -1,0 +1,11 @@
+{
+  "id": "harp-window",
+  "name": "A harp in the fan's wind",
+  "from": "KEYS",
+  "things": [
+    { "slot": 0, "kind": "harp", "x": 0, "y": 0, "turn": 0, "set": { "RINGS": 80, "WEIGHT": 0 } },
+    { "slot": 1, "kind": "fan", "x": -72, "y": 0, "turn": 0, "set": { "SPEED": 66, "AIR": 5, "SWEEP": 50, "WIDE": 75, "WEIGHT": 60 } },
+    { "slot": 2, "kind": "out", "x": 36, "y": 48 }
+  ],
+  "strings": [[0, 0, 2, 0, 100, 0]]
+}

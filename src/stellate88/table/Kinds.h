@@ -2,12 +2,14 @@
 #pragma once
 #include "World.h"
 #include "Fan.h"
+#include "Harp.h"
 
 namespace s88 {
 namespace tabletop {
-constexpr int KINDS = 3;
+constexpr int KINDS = 4;
 inline const Kind KIND[KINDS] = {
     { "fan", dials::fan::LIST, 8, 22.f, 30.f, 42.f, 2400.f, 1, 1, []() -> Thing* { return new Fan(); } },
+    { "harp", dials::harp::LIST, 17, 20.f, 66.f, 14.f, 2100.f, 1, 1, []() -> Thing* { return new Harp(); } },
     { "in", nullptr, 0, 14.f, 12.f, 20.f, 1800.f, 0, 1, nullptr },
     { "out", nullptr, 0, 9.f, 6.f, 5.f, 600.f, 1, 0, nullptr },
 };
