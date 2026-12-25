@@ -14,7 +14,7 @@ try {
   assert.deepEqual(far.ids, ['song', 'sound', 'inserts', 'shared', 'master']); assert.deepEqual(far.over, []); assert.equal(await ev(() => window.S88Surface.map.items.some(i => ['tile', 'folder', 'chapter', 'place'].includes(i.kind))), false, 'nothing of the map is here');
   const start = await song();
   // the wheel zooms where the pointer is, and what is near says more
-  assert(await level('t3.filter') < 2); await go('sound'); assert.equal(await level('t3.filter'), 1); await go('t3.filter'); assert.equal(await level('t3.filter'), 3); await p.keyboard.press('Escape'); await settle(1700); assert.equal(await level('t3.filter'), 1);
+  assert(await level('t3.filter') < 2); await go('sound'); assert.equal(await level('t3.filter'), 1); await go('t3.filter'); assert.equal(await level('t3.filter'), 3); await p.keyboard.press('Escape'); for (let i = 0; i < 60 && await level('t3.filter') !== 1; i++) await settle(100); assert.equal(await level('t3.filter'), 1);
   const z0 = await ev(() => window.S88Surface.view.z); await p.mouse.move(700, 450); await p.keyboard.down('Control'); await p.mouse.wheel(0, -40); await p.keyboard.up('Control'); await settle(); assert(await ev(() => window.S88Surface.view.z) > z0 * 1.2);
   // a knob, a fader, a slider and a pad, each one step of undo
   const same = async why => assert.equal(await song(), start, why);
