@@ -2112,9 +2112,10 @@
   // A block that is compiled as it is read (an effect) may call what a library has, and reading does not wait: so the
   // libraries a script with one names are fetched first, with the ones they use, and kept here by name
   const SOURCES = /** @type {Map<string, string>} */ (new Map());
+  const COMPILED = /^\s*effect\s/m; // (a script with none starts at once: what is done next must not come before it)
   const USES = /^\s*use\s+"([^"]+)"/gm;
   async function fetchFor(/** @type {string} */ src, /** @type {SplHost} */ host) {
-    if (!host.lib || !/^\s*effect\s/m.test(src)) return;
+    if (!host.lib) return;
     const todo = [...src.matchAll(USES)].map(m => m[1]), seen = new Set();
     for (let name; (name = todo.pop()) !== undefined;) {
       if (seen.has(name) || seen.size >= MAX_LIBS) continue; seen.add(name);
@@ -2133,7 +2134,7 @@
    */
   async function run(from, host, sess) {
     const src = typeof from === 'string' ? from : from.src;
-    if (typeof from === 'string') await fetchFor(src, host);
+    if (typeof from === 'string' && COMPILED.test(src)) await fetchFor(src, host);
     let pr = typeof from === 'string' ? PARSED.get(src) : from; if (!pr) { pr = parse(src); if (PARSED.size >= 256) PARSED.clear(); PARSED.set(src, pr); }
     const out = /** @type {string[]} */ ([]);
     const file = host.file || '<script>';
