@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>studioFlask</title>
+  <path d="M10 3v6L4 18.500A1.700 1.700 0 0 0 5.500 21h13a1.700 1.700 0 0 0 1.500-2.500L14 9V3"/>
+  <path d="M7.500 15h9l2.500 4H5z" fill="none" stroke="none" style="fill:var(--accent,#5fa84a)"/>
+  <line x1="8.500" y1="3" x2="15.500" y2="3"/>
+</svg>

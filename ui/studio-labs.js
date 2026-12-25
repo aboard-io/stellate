@@ -22,6 +22,9 @@ const APPS = [
   { id: 'controls', cat: 'Play', col: 'blue',
     get title() { return msg('controls-title'); },
     get about() { return msg('controls-about'); } },
+  { id: 'stoats', cat: 'LABS', col: 'green',
+    get title() { return msg('stoats-title'); },
+    get about() { return msg('stoats-about'); } },
   { id: 'ant-farm', cat: 'LABS', col: 'violet',
     get title() { return msg('ants-title'); },
     get about() { return msg('ants-about'); } },
@@ -783,6 +786,7 @@ function mountStudioStage(container, appId, host) {
     if (id !== 'drone' && root.S88DroneLab) root.S88DroneLab.stop();
     if (id !== 'tape-table' && root.S88TapeTable) root.S88TapeTable.stop();
     if (id !== 'ant-farm') root.S88AntFarm?.stop();
+    if (id !== 'stoats') root.S88Stoats?.stop();
     if (id !== 'aquarium') root.S88Aquarium?.stop();
     if (id !== 'bad-translator') root.S88BadTranslator?.stop();
     if (id !== 'moth') root.S88Moth?.stop();
@@ -807,6 +811,7 @@ function mountStudioStage(container, appId, host) {
   else if (id === 'drone') root.S88DroneLab.mount(container, host); // (ui/drone-lab.js)
   else if (id === 'tape-table' || id === 'videotape') root.S88TapeTable.mount(container, Object.assign({}, host, { video: id === 'videotape', file: song => root.S88Takes.file(song) })); // (ui/tape-table.js)
   else if (id === 'ant-farm') root.S88AntFarm.mount(container, host);
+  else if (id === 'stoats') root.S88Stoats.mount(container, host);
   else if (id === 'aquarium') root.S88Aquarium.mount(container, host);
   else if (id === 'bad-translator') root.S88BadTranslator.mount(container, host);
   else if (id === 'moth') root.S88Moth.mount(container, host);
