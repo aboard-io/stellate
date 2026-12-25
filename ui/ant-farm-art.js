@@ -197,6 +197,7 @@ function drawing(w,h,route,name) {
   for (const a of holes) tunnels += group(a.x,a.y,r/60,
     shape('M-15 11Q-8 -14 4 -5L18 9Z','#834369',ink,1.8)
     + shape('M-8 0l7 -3M0 -11l3 -2','none','#9d5572',3));
+  let names = ''; // in front of the ant who carries
   nodes.forEach((a,i) => {
     const visits = notes.filter(q => q.n === pitches[i]);
     const count = visits.length;
@@ -210,12 +211,13 @@ function drawing(w,h,route,name) {
         `<use href="#af-crumb" transform="rotate(${j*47})"/>`);
     }
     tunnels += group(a.x,a.y,r/60,
-      `<path id="af-lit${i}" d="${chamber}" fill="#fff3c9" opacity="0"/>
-      <ellipse cy="-20" rx="29" ry="13" fill="#f4cfe7"/>
-      <text id="af-pitch${i}" y="-14" text-anchor="middle" font-size="${Math.max(18,12*60/r)}"
-        font-weight="800" fill="${ink}">${name(pitches[i])}</text>`
+      `<path id="af-lit${i}" d="${chamber}" fill="#fff3c9" opacity="0"/>`
       + oval(0,32,42,5,'#c17fa4') + pile
       + group(-37,7,.72,'<use href="#af-ant"/>'));
+    names += group(a.x,a.y,r/60,
+      `<ellipse cy="-20" rx="29" ry="13" fill="#f4cfe7"/>
+      <text id="af-pitch${i}" y="-14" text-anchor="middle" font-size="${Math.max(18,12*60/r)}"
+        font-weight="800" fill="${ink}">${name(pitches[i])}</text>`);
   });
   const glass = `<g fill="white" opacity=".055">
     <path d="M${.58*w} 0h${.1*w}L${.31*w} ${h}h${-.1*w}Z"/>
@@ -229,7 +231,7 @@ function drawing(w,h,route,name) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"
     width="${w}" height="${h}" stroke-linejoin="round" stroke-linecap="round"
     font-family="Avenir Next, sans-serif">${defs+soil+tunnels+group(x,y,u,pike())}
-    <g id="af-carrier" transform="translate(-100 0)"><use href="#af-load"/></g>${glass+bolts}</svg>`;
+    <g id="af-carrier" transform="translate(-100 0)"><use href="#af-load"/></g>${names+glass+bolts}</svg>`;
   return { svg, place, walk };
 }
 
