@@ -154,7 +154,9 @@ export function createSignals(live) {
       rooms.set(roomId, room);
     }
     const before = room.peers.get(peer);
-    if (!before && room.peers.size >= MAX_ROOM_PEERS) {
+    // (pages that can only talk to so many say how many: one more is told so, and those who talk go on)
+    const most = isCount(msg.most) && msg.most > 0 ? Math.min(msg.most, MAX_ROOM_PEERS) : MAX_ROOM_PEERS;
+    if (!before && room.peers.size >= most) {
       return refuse(client, msg, 503, 'The room is full');
     }
     if (before && before !== client) {
