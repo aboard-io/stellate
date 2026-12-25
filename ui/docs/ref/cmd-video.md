@@ -13,29 +13,29 @@ Table: Commands on this page
 | [`film.add`](#film-add) | Adds a scene after scene `i`. |
 | [`film.change`](#film-change) | Sets how a scene comes in: the kind of change, how many beats it takes, the soft edge of a wipe, its line, its angle and its direction. |
 | [`film.dup`](#film-dup) | Copies scene `i` and puts the copy after it, with 2 added to its name. |
-| [`film.fx`](#film-fx) | Put an effect on a thing: type is JPEG, TABLES, DRIFT, ORDER, MELT, TAPE, SYNC, FIELDS, SPLIT, STUCK, SMEAR, TUNNEL, MIRROR, DITHER, KEY, or OFF to take it away. set: amount, a and b (0 to 100), seed, off, colour, and drive, what moves it: HELD, BEAT, BAR, SOUND, RISE, FALL. |
-| [`film.grade`](#film-grade) | A thing’s colour: light, contrast, colour, warm and hue from -100 to 100, fade and grain from 0. With nothing set, as it was. |
-| [`film.key`](#film-key) | Where a thing is at a beat of its own time: pose is any of x, y, w, h, scale, rot, rx, ry and opacity. ease: how it goes on to the next. off: take the key there away. |
+| [`film.fx`](#film-fx) | Adds, changes or removes a picture effect on one thing. |
+| [`film.grade`](#film-grade) | Adjusts the light and colour of one thing before its effects. |
+| [`film.key`](#film-key) | Sets a key to mark where a thing is or how it looks on a beat. |
 | [`film.layer`](#film-layer) | Shows or hides everything on one of the four layers of a scene. |
 | [`film.link`](#film-link) | Makes the film follow the music: it gets one scene for each section of the song, and a repeated section shares the picture of its scene. |
 | [`film.load`](#film-load) | Puts a whole film in the place of the song's film. |
 | [`film.move`](#film-move) | Moves scene `i` to another place in the film. |
 | [`film.own`](#film-own) | Gives a section a picture of its own, begun from the one its scene has, so that a change shows in this section only. |
-| [`film.place`](#film-place) | Move a thing to a beat of its scene, on to another layer (0 is the front), or give it a length in beats. snap: to the nearest so many beats. |
+| [`film.place`](#film-place) | Moves a thing to a beat or a layer of the scene, or sets how long it lasts. |
 | [`film.put`](#film-put) | Puts a thing in a scene, over the others of its layer: words, a photo, a clip, a pattern or a solid. |
-| [`film.rate`](#film-rate) | How fast a clip plays, an eighth to eight times; rev: backwards; loop: what it does at its end (LOOP, PING, HOLD, ONCE); fit: its part of the film lasts this many beats whatever the tempo, 0 to stop. |
+| [`film.rate`](#film-rate) | Sets how fast a clip plays and which way it runs. |
 | [`film.remove`](#film-remove) | Takes scene `i` out of the film. |
-| [`film.ripple`](#film-ripple) | Take a thing out, and move what comes after it on its layer up into its place. gap: leave it, and only close the gap before it. |
+| [`film.ripple`](#film-ripple) | Removes a thing and shifts later things on the same layer earlier by its length. |
 | [`film.set`](#film-set) | Sets what a scene is: its name, its background colour, its colour and how many bars it lasts. |
-| [`film.source`](#film-source) | Which seconds of its film a clip has, from and to (0: to its end). slip: the film moved so many seconds under a clip that stays where it is. film: another film in its place, {clip, name, secs}. |
-| [`film.split`](#film-split) | Cut a thing in two at a beat of its scene. The two together show what the one did. |
+| [`film.source`](#film-source) | Chooses the part of a film that a clip shows. |
+| [`film.split`](#film-split) | Cuts a thing in two so you can edit each part separately. |
 | [`film.thingDup`](#film-thingdup) | Copies a thing and puts the copy over it, a little to one side, with Copy at the end of its name. |
 | [`film.thingOrder`](#film-thingorder) | Brings a thing over the others, or puts it behind them. |
 | [`film.thingRemove`](#film-thingremove) | Takes a thing out of a scene. |
 | [`film.thingSet`](#film-thingset) | Sets what a thing is: where it stands at the start and at the end, its colour, blend, text, speed and fades, and the settings of its kind. |
 | [`film.thingShow`](#film-thingshow) | Shows a thing, or hides it. |
 | [`film.thingSwap`](#film-thingswap) | Puts another thing in the place of one. |
-| [`film.trim`](#film-trim) | Move the beginning (IN) or the end (OUT) of a thing to a beat of its scene. What it shows stays where it is. ripple: what comes after it on its layer moves with its end. |
+| [`film.trim`](#film-trim) | Shortens or extends a thing at either end. |
 | [`vid.a`](#vid-a) | Sets the attack of the layer's envelope: the time from the start of a note to full strength. |
 | [`vid.aa`](#vid-aa) | Sets how much the slanted edges in the picture are smoothed. |
 | [`vid.backdrop`](#vid-backdrop) | Saves a scene drawn by a generator among the scenes of the song. |
@@ -275,7 +275,7 @@ See also: [`film.add`](cmd-video.md#film-add), [`film.move`](cmd-video.md#film-m
 film.fx i=WHOLE id=ANY [from=MAP] slot=WHOLE [type=TEXT] [set=MAP]
 ```
 
-Put an effect on a thing: type is JPEG, TABLES, DRIFT, ORDER, MELT, TAPE, SYNC, FIELDS, SPLIT, STUCK, SMEAR, TUNNEL, MIRROR, DITHER, KEY, or OFF to take it away. set: amount, a and b (0 to 100), seed, off, colour, and drive, what moves it: HELD, BEAT, BAR, SOUND, RISE, FALL.
+Adds, changes or removes a picture effect on one thing. The effect can pulse with the beat or follow the loudness of the music.
 
 Table: Arguments of film.fx
 
@@ -284,9 +284,21 @@ Table: Arguments of film.fx
 | `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
-| `slot` | whole number | Yes |  |  | The clip slot, counted from 0. There are eight. |
-| `type` | string | No |  |  |  |
-| `set` | map | No |  |  | The settings to change, by name. The others stay as they were. |
+| `slot` | whole number | Yes | 0 to 3 |  | The place in the list of effects, counted from 0. The effects act in order. |
+| `type` | string | No |  |  | The built-in effects are `"JPEG"`, `"TABLES"`, `"DRIFT"`, `"ORDER"`, `"MELT"`, `"TAPE"`, `"SYNC"`, `"FIELDS"`, `"SPLIT"`, `"STUCK"`, `"SMEAR"`, `"TUNNEL"`, `"MIRROR"`, `"DITHER"` and `"KEY"`. Use `"OFF"` to remove an effect. Leave out `type` to adjust the effect there. |
+| `set` | map | No |  |  | `amount` sets the strength from 0 to 100. The controls `a` and `b` depend on the effect and run from 0 to 100. `seed` chooses a random pattern from 1 to 9999. `colour` picks the colour to remove with `"KEY"`. `off:true` bypasses the effect. Set `drive` to `"HELD"` for steady strength, `"BEAT"` or `"BAR"` for a pulse, or `"SOUND"` to follow the sound level. `"RISE"` and `"FALL"` increase or decrease the strength over the length of the thing. |
+
+> **Note:** The list has no gaps. A new effect goes in the first free slot if you give a higher number. Removing one moves the rest up.
+
+```spl alone
+film.put i=0 thing={kind:"CLIP",clip:"cat",len:8}
+film.fx i=0 id=0 slot=0 type="SPLIT" set={amount:70}
+film.fx i=0 id=0 slot=0 set={drive:"BEAT"}
+```
+
+```result
+song.film.scenes[0].objects[0].fx[0].drive: was "HELD", now "BEAT"
+```
 
 See also: [`film.change`](cmd-video.md#film-change), [`film.dup`](cmd-video.md#film-dup), [`film.grade`](cmd-video.md#film-grade), [`film.key`](cmd-video.md#film-key).
 
@@ -296,7 +308,7 @@ See also: [`film.change`](cmd-video.md#film-change), [`film.dup`](cmd-video.md#f
 film.grade i=WHOLE id=ANY [from=MAP] [set=MAP]
 ```
 
-A thing’s colour: light, contrast, colour, warm and hue from -100 to 100, fade and grain from 0. With nothing set, as it was.
+Adjusts the light and colour of one thing before its effects. Set `colour` to `-100` for black and white.
 
 Table: Arguments of film.grade
 
@@ -305,7 +317,18 @@ Table: Arguments of film.grade
 | `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
-| `set` | map | No |  |  | The settings to change, by name. The others stay as they were. |
+| `set` | map | No |  |  | `light`, `contrast`, `colour`, `warm` and `hue` run from -100 to 100. Raising `light` by 50 adds one stop of exposure. `colour` sets the colour strength and `warm` shifts the balance from blue towards red. `fade` washes out the picture and `grain` adds specks. Both run from 0 to 100. |
+
+> **Note:** Set a value to `0` to clear that adjustment. Leave out `set` to clear them all.
+
+```spl alone
+film.put i=0 thing={kind:"CLIP",clip:"cat",len:8}
+film.grade i=0 id=0 set={colour:-100,grain:20}
+```
+
+```result
+song.film.scenes[0].objects[0].grade: added {"colour":-100,"grain":20}
+```
 
 See also: [`film.dup`](cmd-video.md#film-dup), [`film.fx`](cmd-video.md#film-fx), [`film.key`](cmd-video.md#film-key), [`film.layer`](cmd-video.md#film-layer).
 
@@ -315,7 +338,7 @@ See also: [`film.dup`](cmd-video.md#film-dup), [`film.fx`](cmd-video.md#film-fx)
 film.key i=WHOLE id=ANY [from=MAP] at=NUMBER [pose=MAP] [ease=TEXT] [off=TRUE]
 ```
 
-Where a thing is at a beat of its own time: pose is any of x, y, w, h, scale, rot, rx, ry and opacity. ease: how it goes on to the next. off: take the key there away.
+Sets a key to mark where a thing is or how it looks on a beat. Between keys the picture changes from one pose to the next.
 
 Table: Arguments of film.key
 
@@ -324,10 +347,22 @@ Table: Arguments of film.key
 | `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
-| `at` | number | Yes |  |  |  |
-| `pose` | map | No |  |  |  |
-| `ease` | string | No |  |  |  |
-| `off` | true or false | No |  |  |  |
+| `at` | number | Yes |  |  | The beat from the start of the thing, from 0 through its length. For a title starting on beat 8, `at=2` falls on beat 10 of the scene. |
+| `pose` | map | No |  |  | `x` and `y` give the centre and `w` and `h` give the size, in percentages of the picture. `scale` and `opacity` are percentages. `rot` turns the picture. `rx` and `ry` turn a 3D shape about the X and Y axes. All three angles are in degrees. |
+| `ease` | string | No |  |  | How the picture moves from this key to the next. Choose `"LINEAR"`, `"SMOOTH"`, `"EASE IN"`, `"EASE OUT"`, `"BOUNCE"` or `"STEP"`. With `"STEP"` it jumps halfway between the keys. |
+| `off` | true or false | No |  |  | `true` removes the key. |
+
+> **Note:** The command changes or removes the first key less than 1/32 of a beat from `at`. A thing holds up to 128 keys.
+
+```spl alone
+film.put i=0 thing={kind:"TEXT",text:"VERSE",at:8,len:4}
+film.key i=0 id=0 at=0 pose={opacity:0}
+film.key i=0 id=0 at=2 pose={opacity:100}
+```
+
+```result
+song.film.scenes[0].objects[0].keys length: was 1, now 2
+```
 
 See also: [`film.fx`](cmd-video.md#film-fx), [`film.grade`](cmd-video.md#film-grade), [`film.layer`](cmd-video.md#film-layer), [`film.link`](cmd-video.md#film-link).
 
@@ -486,7 +521,7 @@ See also: [`film.link`](cmd-video.md#film-link).
 film.place i=WHOLE id=ANY [from=MAP] [at=NUMBER] [layer=WHOLE] [len=NUMBER] [snap=NUMBER]
 ```
 
-Move a thing to a beat of its scene, on to another layer (0 is the front), or give it a length in beats. snap: to the nearest so many beats.
+Moves a thing to a beat or a layer of the scene, or sets how long it lasts. Other things stay in place and can overlap it.
 
 Table: Arguments of film.place
 
@@ -495,10 +530,24 @@ Table: Arguments of film.place
 | `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
-| `at` | number | No |  |  |  |
-| `layer` | whole number | No |  |  |  |
-| `len` | number | No |  |  |  |
-| `snap` | number | No |  |  |  |
+| `at` | number | No |  |  | The starting beat, counted from 0 in the scene. Beat 4 starts the second bar. |
+| `layer` | whole number | No |  |  | The layer, 0 at the front to 3 at the back. |
+| `len` | number | No |  |  | The length in beats, at least 1/16 of a beat. Use `0` to last to the end of the scene. |
+| `snap` | number | No |  |  | The grid spacing in beats. Use `0` for no snapping. Rounds only `at` to the nearest multiple of this value from the start of the scene. Use `1` for whole beats. |
+
+Errors: Give at least one of `at`, `layer` and `len`.
+
+> **Note:** A fixed length can force an earlier start to fit the scene. If a thing runs to the end, moving it earlier keeps its old length unless you give `len=0`.
+
+```spl alone
+film.put i=0 thing={kind:"TEXT",text:"VERSE"}
+film.place i=0 id=0 at=4.2 snap=1 len=2
+```
+
+```result
+song.film.scenes[0].objects[0].at: added 4
+song.film.scenes[0].objects[0].len: added 2
+```
 
 See also: [`film.move`](cmd-video.md#film-move), [`film.own`](cmd-video.md#film-own), [`film.put`](cmd-video.md#film-put), [`film.rate`](cmd-video.md#film-rate).
 
@@ -540,7 +589,7 @@ See also: [`film.thingSet`](cmd-video.md#film-thingset), [`film.thingRemove`](cm
 film.rate i=WHOLE id=ANY [from=MAP] [rate=NUMBER] [rev=TRUE] [loop=TEXT] [fit=NUMBER]
 ```
 
-How fast a clip plays, an eighth to eight times; rev: backwards; loop: what it does at its end (LOOP, PING, HOLD, ONCE); fit: its part of the film lasts this many beats whatever the tempo, 0 to stop.
+Sets how fast a clip plays and which way it runs. The clip keeps its place and length in the scene.
 
 Table: Arguments of film.rate
 
@@ -549,10 +598,22 @@ Table: Arguments of film.rate
 | `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
-| `rate` | number | No |  |  |  |
-| `rev` | true or false | No |  |  |  |
-| `loop` | string | No |  |  |  |
-| `fit` | number | No |  |  |  |
+| `rate` | number | No |  |  | The speed as a multiple of normal speed, from 1/8 to 8. Use `0.5` for half speed. A negative value also turns on reverse play. A positive value leaves the direction unchanged. |
+| `rev` | true or false | No |  |  | `true` plays backwards and `false` plays forwards. If you also give `rate`, `rev` decides the direction. |
+| `loop` | string | No |  |  | What happens at the end of the chosen part. `"LOOP"` repeats it, `"PING"` plays it back and forth, `"HOLD"` keeps the last frame and `"ONCE"` hides the clip. |
+| `fit` | number | No |  |  | The number of beats for one pass through the chosen part, up to 256. Use `4` for one bar at any tempo. A positive `fit` overrides `rate`. Use `0` to return to `rate`. |
+
+> **Note:** Setting `rate` cancels the fit unless you also give `fit`. A rate of `0` gives normal speed.
+
+```spl alone
+film.put i=0 thing={kind:"CLIP",clip:"cat",len:8}
+film.rate i=0 id=0 fit=4 loop="PING"
+```
+
+```result
+song.film.scenes[0].objects[0].loop: added "PING"
+song.film.scenes[0].objects[0].fit: added 4
+```
 
 See also: [`film.place`](cmd-video.md#film-place), [`film.put`](cmd-video.md#film-put), [`film.remove`](cmd-video.md#film-remove), [`film.ripple`](cmd-video.md#film-ripple).
 
@@ -593,7 +654,7 @@ See also: [`film.add`](cmd-video.md#film-add).
 film.ripple i=WHOLE id=ANY [from=MAP] [gap=TRUE]
 ```
 
-Take a thing out, and move what comes after it on its layer up into its place. gap: leave it, and only close the gap before it.
+Removes a thing and shifts later things on the same layer earlier by its length. Only those starting at or after its end move. They keep their lengths.
 
 Table: Arguments of film.ripple
 
@@ -602,7 +663,17 @@ Table: Arguments of film.ripple
 | `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
-| `gap` | true or false | No |  |  |  |
+| `gap` | true or false | No |  |  | `true` keeps the thing and closes the gap before it. The thing and those that follow move earlier by the length of the gap. The gap starts at the previous end on that layer, or at beat 0 if nothing comes before. |
+
+```spl alone
+film.put i=0 thing={kind:"CLIP",clip:"cat",len:4}
+film.put i=0 thing={kind:"TEXT",text:"VERSE",at:8,len:4}
+film.ripple i=0 id=1 gap=true
+```
+
+```result
+song.film.scenes[0].objects[1].at: was 8, now 4
+```
 
 See also: [`film.rate`](cmd-video.md#film-rate), [`film.remove`](cmd-video.md#film-remove), [`film.set`](cmd-video.md#film-set), [`film.source`](cmd-video.md#film-source).
 
@@ -644,7 +715,7 @@ See also: [`film.change`](cmd-video.md#film-change).
 film.source i=WHOLE id=ANY [from=NUMBER] [to=NUMBER] [slip=NUMBER] [film=MAP]
 ```
 
-Which seconds of its film a clip has, from and to (0: to its end). slip: the film moved so many seconds under a clip that stays where it is. film: another film in its place, {clip, name, secs}.
+Chooses the part of a film that a clip shows. You can time a movement to a beat without moving either end of the clip.
 
 Table: Arguments of film.source
 
@@ -652,10 +723,25 @@ Table: Arguments of film.source
 | --- | --- | --- | --- | --- | --- |
 | `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
-| `from` | number | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
-| `to` | number | No |  |  |  |
-| `slip` | number | No |  |  |  |
-| `film` | map | No |  |  |  |
+| `from` | number | No |  |  | The start in seconds from the beginning of the source film. |
+| `to` | number | No |  |  | The end in seconds from the beginning of the source film. A frame that starts at `to` is left out. Use `0` for the end of the film. |
+| `slip` | number | No |  |  | Adds this many seconds to the playback position within the chosen part. At normal speed, `0.5` brings the action half a second earlier. |
+| `film` | map | No |  |  | A replacement film with its library id in `clip`, its title in `name` and its length in seconds in `secs`. A new film resets the chosen part and the slip. |
+
+Errors: If you give both ends, a positive `to` must be later than `from`.
+
+> **Note:** A clip fitted to beats with `film.rate` ignores `slip` during playback.
+
+```spl alone
+film.put i=0 thing={kind:"CLIP",clip:"cat",len:8}
+film.source i=0 id=0 from=2 to=5 slip=0.5
+```
+
+```result
+song.film.scenes[0].objects[0].from: added 2
+song.film.scenes[0].objects[0].to: added 5
+song.film.scenes[0].objects[0].skip: added 0.5
+```
 
 See also: [`film.ripple`](cmd-video.md#film-ripple), [`film.set`](cmd-video.md#film-set), [`film.split`](cmd-video.md#film-split), [`film.thingDup`](cmd-video.md#film-thingdup).
 
@@ -665,7 +751,7 @@ See also: [`film.ripple`](cmd-video.md#film-ripple), [`film.set`](cmd-video.md#f
 film.split i=WHOLE id=ANY [from=MAP] at=NUMBER [snap=NUMBER]
 ```
 
-Cut a thing in two at a beat of its scene. The two together show what the one did.
+Cuts a thing in two so you can edit each part separately. The second part gets a new id and continues the action at the cut. Later clips stay in place.
 
 Table: Arguments of film.split
 
@@ -674,8 +760,19 @@ Table: Arguments of film.split
 | `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
-| `at` | number | Yes |  |  |  |
-| `snap` | number | No |  |  |  |
+| `at` | number | Yes |  |  | The beat of the cut, counted from 0 at the start of the scene. |
+| `snap` | number | No |  |  | The grid spacing in beats. Use `0` for no snapping. The cut goes to the nearest multiple of this value from the start of the scene. Use `4` to cut on a bar line. |
+
+Errors: After snapping, each part must last at least 1/16 of a beat.
+
+```spl alone
+film.put i=0 thing={kind:"CLIP",clip:"cat",len:8}
+film.split i=0 id=0 at=4
+```
+
+```result
+song.film.scenes[0].objects length: was 1, now 2
+```
 
 See also: [`film.set`](cmd-video.md#film-set), [`film.source`](cmd-video.md#film-source), [`film.thingDup`](cmd-video.md#film-thingdup), [`film.thingOrder`](cmd-video.md#film-thingorder).
 
@@ -880,7 +977,7 @@ See also: [`film.thingSet`](cmd-video.md#film-thingset).
 film.trim i=WHOLE id=ANY [from=MAP] edge=TEXT to=NUMBER [snap=NUMBER] [ripple=TRUE]
 ```
 
-Move the beginning (IN) or the end (OUT) of a thing to a beat of its scene. What it shows stays where it is. ripple: what comes after it on its layer moves with its end.
+Shortens or extends a thing at either end. The action and its keys stay on the same beats. You can pull the edge back to show what you cut.
 
 Table: Arguments of film.trim
 
@@ -889,10 +986,23 @@ Table: Arguments of film.trim
 | `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
-| `edge` | string | Yes |  |  |  |
-| `to` | number | Yes |  |  |  |
-| `snap` | number | No |  |  |  |
-| `ripple` | true or false | No |  |  |  |
+| `edge` | string | Yes |  |  | `"IN"` moves the start and `"OUT"` moves the end. |
+| `to` | number | Yes |  |  | The new position of the edge in beats from the start of the scene. At least 1/16 of a beat must remain. |
+| `snap` | number | No |  |  | The grid spacing in beats. Use `0` for no snapping. Rounds `to` to the nearest multiple of this value from the start of the scene. Use `0.5` for half beats. |
+| `ripple` | true or false | No |  |  | With `"OUT"`, `true` shifts things on the same layer that start at or after the old end. They move by the same amount as the end. Otherwise they stay in place. |
+
+> **Note:** Normally the edge stops at its neighbour on the layer. A ripple stops when a later clip of fixed length reaches the scene end. A clip set to run to the end changes length as its start moves.
+
+```spl alone
+film.put i=0 thing={kind:"CLIP",clip:"cat",len:8}
+film.put i=0 thing={kind:"TEXT",text:"VERSE",at:8,len:4}
+film.trim i=0 id=0 edge="OUT" to=6 ripple=true
+```
+
+```result
+song.film.scenes[0].objects[0].len: was 8, now 6
+song.film.scenes[0].objects[1].at: was 8, now 6
+```
 
 See also: [`film.thingShow`](cmd-video.md#film-thingshow), [`film.thingSwap`](cmd-video.md#film-thingswap).
 
