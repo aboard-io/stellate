@@ -33,20 +33,31 @@ effect COMPRESSOR
   preset "Bring up the room" { THRESHOLD: "-42dB", RATIO: "10:1", ATTACK: "0.5ms", RELEASE: "60ms" }
   preset "Catch the peaks" { THRESHOLD: "-12dB", RATIO: "12:1", ATTACK: "0.3ms", RELEASE: "50ms" }
 
+  state mk = 0
+  state mkOn = 0
+
   let threshold = scaled(THRESHOLD)
   let slope = 1 / scaled(RATIO) - 1
   let release = scaled(RELEASE)
-  # Give the peak and the recent average equal weight in decibels.
-  let peak = peakHold(max(abs(left), abs(right)), release)
-  let power = follow((left * left + right * right) * 0.5, 5, 5)
+  # Give the peak and the recent average equal weight in decibels, capped so extreme spikes recover cleanly.
+  let aL = min(abs(left), 16)
+  let aR = min(abs(right), 16)
+  let peak = peakHold(max(aL, aR), release)
+  let power = follow((aL * aL + aR * aR) * 0.5, 5, 5)
   let p = peak + 0.000000001
   let level = toDb(p * p * (power + 0.000000000001)) * 0.25
   let target = knee(level - threshold) * slope
 
   # The gain falls during attack and rises during release.
   let change = follow(target, release, scaled(ATTACK))
-  let makeup = -knee(-18 - threshold) * slope
-  let gain = fromDb(change + makeup)
+  let rawMakeup = -knee(-18 - threshold) * slope
+  if mkOn < 1
+    mk = rawMakeup
+    mkOn = 1
+  else
+    mk = mk + (rawMakeup - mk) * (1 - exp(-1 / (0.015 * sr)))
+  end
+  let gain = fromDb(change + mk)
   left = left * gain
   right = right * gain
 

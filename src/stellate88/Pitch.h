@@ -177,7 +177,7 @@ class Fix {
     double mark = 0;
     float pull = 0, held = 0, slow = 0, throat = 1, ratio = 1;
     float open = -1, hush = 1;
-    int target = -1, lost = 0, late = 0;
+    int target = -1, lost = 0, late = 0, quiet = 0;
     bool locked = false, idle = false;
     Point point;
 

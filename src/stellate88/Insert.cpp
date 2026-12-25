@@ -108,6 +108,7 @@ void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
     if (s.type != INS_USER || s.prog < 0 || s.prog >= int(song.micro.size())) return;
     const mc::Prog& p = song.micro[size_t(s.prog)];
     if (!p.ok || p.hash == mcHash) return;
+    if (p.latency > 0 || p.late.k >= 0 || p.late.lo > 0 || p.late.samples > 0) userDry.make(2);
     mcHash = p.hash;
     delete mcOld.exchange(nullptr, std::memory_order_acq_rel); // (the one the audio thread let go of)
     auto* m = new mc::Machine();
@@ -171,7 +172,7 @@ void InsertProc::reset() {
     std::fill(ring[1].begin(), ring[1].end(), int16_t(0));
     mmf.reset(); mmFresh = true;
     ic1[0] = ic1[1] = ic2[0] = ic2[1] = 0;
-    cPk = cMs = cGr = 0;
+    cPk = cMs = cGr = 0; cMk = -1.f;
     cHitArmed = true;
     tA1 = tA2 = tR1 = tR2 = 0;
     gPk = 0; gGain = 1; gHold = 0; gOpen = true;
@@ -196,6 +197,8 @@ void InsertProc::reset() {
     haveLast = false;
     uHave = false;
     if (PdcLine* l = testLine.get()) l->reset();
+    if (PdcLine* l = userDry.get()) l->reset();
+    if (fix) fix->reset();
     phOff = 0;
     lastBeats = -1;
     if (pks) pks->reset();
@@ -490,23 +493,38 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         const bool duck = key != nullptr && s.key >= 0;
         float mk = duck ? 0.f : dyn::makeupDb(thr, rat);
         const double msK = 1 - s88m::exp(-1 / (0.005 * sr));
+        const float mkK = float(1 - s88m::exp(-1 / (0.015 * sr)));
+        if (cMk < 0.f) cMk = mk;
+        if (!moving && !tapSink && cPk < 1e-7f && cMs < 1e-14f && std::fabs(cGr) < 1e-4f && std::fabs(wet - target) < 1e-5f) {
+            bool silent = true;
+            for (int i = 0; i < n && silent; ++i) {
+                const float ax = std::max(std::fabs(L[i]), std::fabs(R[i]));
+                if (!(ax < 1e-7f) || (key != nullptr && !(std::fabs(key[i]) < 1e-7f))) silent = false;
+            }
+            if (silent) { cMk = mk; break; }
+        }
         for (int i = 0; i < n; ++i) {
-            if (moving) { // the curve every sample (its makeup is heard at once); the times every 16
+            if (moving) { // the curve every sample (its makeup glides); the times every 16
                 thr = dyn::thresholdDb(at(0, i)); rat = dyn::ratio(at(1, i)); mk = duck ? 0.f : dyn::makeupDb(thr, rat);
                 if ((i & 15) == 0) { atk = s88m::exp(-1 / (dyn::attackMs(at(2, i)) * 0.001 * sr)); rel = s88m::exp(-1 / (dyn::releaseMs(at(3, i)) * 0.001 * sr)); }
             }
+            cMk += (mk - cMk) * mkK;
+            if (!std::isfinite(L[i])) L[i] = 0.f;
+            if (!std::isfinite(R[i])) R[i] = 0.f;
             // the detector hears the track, or its key (section 35: another track, a pad, the track high-passed)
-            const float kx = key != nullptr ? keyAt(i) : 0.f;
+            const float rawK = key != nullptr ? keyAt(i) : 0.f;
+            const float kx = std::isfinite(rawK) ? clampf(rawK, -16.f, 16.f) : 0.f;
             if (tapSink && key != nullptr) tapSink->pushKeySample(kx);
-            const float x = key != nullptr ? std::fabs(kx) : std::max(std::fabs(L[i]), std::fabs(R[i]));
+            const float dl = clampf(L[i], -16.f, 16.f), dr = clampf(R[i], -16.f, 16.f);
+            const float x = key != nullptr ? std::fabs(kx) : std::max(std::fabs(dl), std::fabs(dr));
             cPk = x > cPk ? x : float(cPk * rel + x * (1 - rel));
-            cMs += float(((key != nullptr ? kx * kx : (L[i] * L[i] + R[i] * R[i]) * 0.5f) - cMs) * msK);
+            cMs += float(((key != nullptr ? kx * kx : (dl * dl + dr * dr) * 0.5f) - cMs) * msK);
             // (half the peak's dB and half the mean square's, as one logarithm of their product: 5 log10(pk^2 ms),
             // taken in base 2; the floors' product, 1e-30, is still a normal float)
             const float pk = cPk + 1e-9f, lv = 1.50514998f * s88m::log2(pk * pk * (cMs + 1e-12f));
             const float want = dyn::compGainDb(lv, thr, rat);
             cGr = want < cGr ? float(want + (cGr - want) * atk) : float(want + (cGr - want) * rel);
-            const float g = s88m::exp2((cGr + mk) * 0.166096405f); // (10^(dB/20), as a power of two: the cheaper call)
+            const float g = s88m::exp2((cGr + cMk) * 0.166096405f); // (10^(dB/20), as a power of two: the cheaper call)
             wet += (target - wet) * wk;
             if (tapSink) {
                 const float cut = duck ? g : s88m::exp2(cGr * 0.166096405f);
@@ -814,12 +832,20 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
     const int piece = moving ? (interval ? interval : mc::CHUNK) : 256;
     float kp[mc::NKNOB];
     for (int q = 0; q < mc::NKNOB; ++q) kp[q] = s.p[q];
+    const int uLat = microLatency(mcm->prog(), s.p, sr);
+    PdcLine* dryLine = uLat > 0 ? userDry.get() : nullptr;
+    float dryL[256], dryR[256];
     for (int i0 = 0; i0 < n; i0 += piece) {
         const int m = std::min(piece, n - i0);
         float* xl = L + i0;
         float* xr = R + i0;
         float* yl = tw[0];
         float* yr = tw[1];
+        if (dryLine) {
+            std::copy_n(xl, m, dryL);
+            std::copy_n(xr, m, dryR);
+            dryLine->run(dryL, dryR, m, uLat);
+        }
         mcm->setSide(c.side ? c.side + i0 : nullptr); // (its KEY, the second input: BSIDE)
         if (moving) {
             // Match the native coefficient updates at the first sample of
@@ -833,8 +859,15 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
         for (int j = 0; j < m; ++j) {
             const float a = std::isfinite(yl[j]) ? clampf(yl[j], -4, 4) : 0.f, b = std::isfinite(yr[j]) ? clampf(yr[j], -4, 4) : 0.f;
             wet += (target - wet) * wk;
-            xl[j] += (a - xl[j]) * wet;
-            xr[j] += (b - xr[j]) * wet;
+            if (std::fabs(target - wet) < 1e-4f) wet = target;
+            thru += ((target > 0 ? 1.f : 0.f) - thru) * wk;
+            if (tapSink && i0 + j < tapSink->grCount && wet < 0.9999f) {
+                auto& db = tapSink->gr[size_t(i0 + j)].db;
+                for (int ch = 0; ch < 3; ++ch) db[ch] = TapGrSink::mixedDb(s88m::exp2(db[ch] * 0.166096405f), wet);
+            }
+            const float dl = dryLine ? dryL[j] : xl[j], dr = dryLine ? dryR[j] : xr[j];
+            xl[j] += (dl - xl[j]) * thru + (a - dl) * wet;
+            xr[j] += (dr - xr[j]) * thru + (b - dr) * wet;
         }
     }
     for (int q = 0; q < mc::NKNOB; ++q) uLast[q] = s.p[q];
