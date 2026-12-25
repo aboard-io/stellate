@@ -1,13 +1,10 @@
-// STELLATE Standalone Self-Contained Mac VST3 / AU Plugin Shell
-// One reusable JUCE 9 AudioProcessor + WKWebView wrapper compiled per instrument
-// target via plugins/plugins.cmake. Statically embeds s88_engine + ONLY that
-// instrument's UI & preset JSON (zero shared runtime dependency, rock-solid
-// DAW session recall).
+// The Mac plug-ins of STELLATE 88: one shell, built once for each entry of plugins/catalog.json (plugins/plugins.cmake).
+// What a plug-in is comes with it as data, baked by plugins/bake.mjs: its parameters (which numbers of the song each one
+// moves), its presets (each a song for the engine, or a West Distributor's state) and its page (plugins/ui). So the shell
+// knows no instrument. An effect is the same song, with the host's audio put into its track before the inserts.
 //
-// Supported modes (compile-time S88_PLUGIN_MODE):
-//   "west"    -> s88::WestDistributor native C++ quadraphonic DSP + hand-drawn UI
-//   "drone"   -> s88::Studio playing Drone.cpp + Drone Lab UI
-//   "modeled" -> s88::Studio playing physical model (PIANO/GUITAR/PHYS/BRASS/WIND/STRUCK)
+// The song is the Studio's (Studio.h), which belongs to one thread at a time: `mu`. The audio thread never takes it, but for
+// a render that is not in real time, where a parameter must be heard in the very block it moved in.
 #include "BinaryData.h"
 #include "Json.h"
 #include "Studio.h"
@@ -16,449 +13,457 @@
 #include <juce_gui_extra/juce_gui_extra.h>
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cmath>
 #include <cstring>
+#include <memory>
 #include <mutex>
-
-#ifndef S88_PLUGIN_ID
-#define S88_PLUGIN_ID "west-distributor"
-#endif
-#ifndef S88_PLUGIN_NAME
-#define S88_PLUGIN_NAME "West Distributor"
-#endif
-#ifndef S88_PLUGIN_MODE
-#define S88_PLUGIN_MODE "west"
-#endif
-#ifndef S88_PLUGIN_OP_TYPE
-#define S88_PLUGIN_OP_TYPE "PIANO"
-#endif
-#ifndef S88_PLUGIN_DEFAULT_PATCH
-#define S88_PLUGIN_DEFAULT_PATCH "Grand piano, model"
-#endif
-#ifndef S88_PLUGIN_ENTRY
-#define S88_PLUGIN_ENTRY "west-plugin.html"
-#endif
-#ifndef S88_PLUGIN_W
-#define S88_PLUGIN_W 880
-#endif
-#ifndef S88_PLUGIN_H
-#define S88_PLUGIN_H 560
-#endif
+#include <vector>
 
 namespace {
-constexpr const char* kPluginId = S88_PLUGIN_ID;
-constexpr const char* kPluginName = S88_PLUGIN_NAME;
-constexpr const char* kPluginMode = S88_PLUGIN_MODE;
-constexpr const char* kOpType = S88_PLUGIN_OP_TYPE;
-constexpr const char* kDefaultPatch = S88_PLUGIN_DEFAULT_PATCH;
-constexpr const char* kEntryHtml = S88_PLUGIN_ENTRY;
-constexpr int kWinW = S88_PLUGIN_W;
-constexpr int kWinH = S88_PLUGIN_H;
+using s88::Json;
 
-const bool kIsWest = std::strcmp(kPluginMode, "west") == 0;
-const bool kIsDrone = std::strcmp(kPluginMode, "drone") == 0;
-const bool kIsModeled = std::strcmp(kPluginMode, "modeled") == 0;
-
-const char* findBinaryData(const juce::String& name, int& size) {
-    for (int i = 0; i < BinaryData::namedResourceListSize; ++i) {
-        if (name == BinaryData::originalFilenames[i])
-            return BinaryData::getNamedResource(BinaryData::namedResourceList[i], size);
-    }
+const char* embedded(const juce::String& name, int& size) {
+    for (int i = 0; i < BinaryData::namedResourceListSize; ++i)
+        if (name == BinaryData::originalFilenames[i]) return BinaryData::getNamedResource(BinaryData::namedResourceList[i], size);
     size = 0;
     return nullptr;
 }
+/** a file of the page: its folders are in its name ("kit/parts.js" is kept as "kit__parts.js") */
+const char* pageFile(const juce::String& path, int& size) { return embedded(path.replace("/", "__"), size); }
 
-bool readEmbeddedResource(const juce::String& relPath, juce::MemoryBlock& out) {
-    if (relPath.isEmpty() || relPath.contains("..")) return false;
-    // Try flattened ("kit__labs.js") and basename ("west-plugin.html")
-    const juce::String flat = relPath.replace("/", "__");
-    int size = 0;
-    const char* d = findBinaryData(flat, size);
-    if (d == nullptr) d = findBinaryData(relPath.fromLastOccurrenceOf("/", false, false), size);
-    if (d == nullptr) return false;
-    out.replaceAll(d, size_t(size));
-    return true;
-}
-
-juce::String mimeForPath(const juce::String& path) {
+const char* mimeOf(const juce::String& path) {
     const auto ext = path.fromLastOccurrenceOf(".", false, false).toLowerCase();
-    if (ext == "html" || ext == "htm") return "text/html";
-    if (ext == "js" || ext == "mjs") return "text/javascript";
-    if (ext == "css") return "text/css";
-    if (ext == "json") return "application/json";
-    if (ext == "png") return "image/png";
-    if (ext == "svg") return "image/svg+xml";
-    if (ext == "jpg") return "image/jpeg";
-    if (ext == "mp4") return "video/mp4";
-    if (ext == "wasm") return "application/wasm";
-    if (ext == "webp") return "image/webp";
-    if (ext == "woff2") return "font/woff2";
+    static const std::pair<const char*, const char*> kinds[] = { { "html", "text/html" }, { "js", "text/javascript" }, { "css", "text/css" }, { "json", "application/json" },
+        { "png", "image/png" }, { "svg", "image/svg+xml" }, { "webp", "image/webp" }, { "woff2", "font/woff2" } };
+    for (const auto& k : kinds) if (ext == k.first) return k.second;
     return "application/octet-stream";
 }
 
-// Build a clean single-track s88::Json song wrapping a physical model preset
-s88::Json makeModeledSong(const s88::Json& patchObj) {
-    s88::Json song = s88::Json::object();
-    song.set("v", 3);
-    song.set("name", std::string(kPluginName));
-    song.set("bpm", 120);
-    song.set("swing", 0);
-    song.set("key", 0);
-    song.set("scale", "MAJOR");
-    s88::Json tr = s88::Json::object();
-    tr.set("name", std::string(kOpType));
-    tr.set("color", "RED");
-    tr.set("mode", 1); // polyphonic synth/model
-    tr.set("level", 100);
-    tr.set("pan", 0);
-    tr.set("mute", false);
-    tr.set("solo", false);
-    tr.set("patch", patchObj);
-    tr.set("patterns", s88::Json::array());
-    s88::Json tracks = s88::Json::array();
-    tracks.push(tr);
-    song.set("tracks", tracks);
-    return song;
+// ------------------------------------------------------------------ places in a song
+const Json* find(const Json& root, const Json& path) {
+    const Json* at = &root;
+    for (const auto& k : path.items()) {
+        if (k.isNumber()) { const int i = k.integer(); if (!at->isArray() || i < 0 || size_t(i) >= at->size()) return nullptr; at = &(*at)[size_t(i)]; }
+        else { if (!at->isObject() || !at->has(k.str())) return nullptr; at = &(*at)[k.str()]; }
+    }
+    return at;
+}
+bool put(Json& root, const Json& path, Json value) {
+    Json* at = &root;
+    for (const auto& k : path.items()) {
+        if (k.isNumber()) { const int i = k.integer(); if (!at->isArray() || i < 0 || size_t(i) >= at->size()) return false; at = &at->at(size_t(i)); }
+        else { at = at->find(k.str()); if (at == nullptr) return false; }
+    }
+    *at = std::move(value);
+    return true;
+}
+/** whether PATH leads to, or through, what WHOLE leads to: how much of it is left, or -1 */
+int restOf(const Json& whole, const Json& path) {
+    if (whole.size() > path.size()) return -1;
+    for (size_t i = 0; i < whole.size(); ++i) if (whole[i].isNumber() ? whole[i].num() != path[i].num(-1) : whole[i].str() != path[i].str()) return -1;
+    return int(path.size() - whole.size());
 }
 
-s88::Json findModeledPatch(const std::string& patchName, const std::string& opType) {
-    juce::MemoryBlock mb;
-    if (!readEmbeddedResource("presets/patches.json", mb)) {
-        // Fallback minimal patch object
-        s88::Json p = s88::Json::object();
-        p.set("name", patchName);
-        p.set("algo", 11);
-        p.set("level", 95);
-        p.set("cut", 110);
-        p.set("res", 10);
-        s88::Json op = s88::Json::object();
-        op.set("type", opType);
-        op.set("level", 100);
-        op.set("pos", 64);
-        op.set("damp", 45);
-        s88::Json ops = s88::Json::array();
-        ops.push(op);
-        p.set("ops", ops);
-        return p;
+struct Move { // one number of the song that a parameter moves
+    Json path, sub;         // (sub: inside a text of the song that is JSON itself, the Drone Lab's)
+    std::vector<double> t;  // its value at even steps from 0 to 1
+    double at(double x) const {
+        const double p = std::clamp(x, 0., 1.) * double(t.size() - 1);
+        const size_t i = std::min(size_t(p), t.size() - 2);
+        return t[i] + (t[i + 1] - t[i]) * (p - double(i));
     }
-    bool ok = false;
-    const s88::Json root = s88::Json::parse(std::string(static_cast<const char*>(mb.getData()), mb.getSize()), &ok);
-    const s88::Json& list = root.isArray() ? root : (root.has("patches") ? root["patches"] : root);
-    s88::Json firstMatch;
-    if (ok && list.isArray()) {
-        for (size_t i = 0; i < list.size(); ++i) {
-            const auto& item = list[i];
-            if (!item.isObject() || !item.has("patch")) continue;
-            const auto& p = item["patch"];
-            if (p.has("ops") && p["ops"].isArray() && p["ops"].size() > 0 && p["ops"][0]["type"].str() == opType) {
-                if (firstMatch.isNull()) firstMatch = p;
-                if (item["name"].str() == patchName || p["name"].str() == patchName) return p;
-            }
+    double where(double v) const {
+        double best = 0, off = 1e300;
+        for (size_t i = 0; i + 1 < t.size(); ++i) {
+            const double a = t[i], b = t[i + 1], x = a == b ? 0 : std::clamp((v - a) / (b - a), 0., 1.), e = std::fabs(a + (b - a) * x - v);
+            if (e < off - 1e-12) { off = e; best = (double(i) + x) / double(t.size() - 1); }
         }
+        return best;
     }
-    return firstMatch;
-}
+};
+
+struct Knob {
+    juce::String name, unit;
+    double lo = 0, hi = 1;
+    int curve = 0; // 0 even, 1 by octaves, 2 by squares
+    juce::StringArray names;
+    std::vector<Move> moves;
+    double real(double x) const { return curve == 1 ? lo * std::pow(hi / lo, x) : curve == 2 ? lo + (hi - lo) * x * x : lo + (hi - lo) * x; }
+    double norm(double v) const {
+        v = std::clamp(v, lo, hi);
+        return curve == 1 ? std::log(v / lo) / std::log(hi / lo) : curve == 2 ? std::sqrt((v - lo) / (hi - lo)) : (v - lo) / (hi - lo);
+    }
+    juce::String text(double x) const {
+        const double v = real(x);
+        if (names.size() > 0) return names[std::clamp(int(std::lround(v - lo)), 0, names.size() - 1)];
+        const double a = std::fabs(v);
+        return juce::String(v, a >= 100 || hi - lo >= 100 && a < 0.05 ? 0 : a >= 10 ? 1 : a >= 1 || hi - lo > 20 ? 2 : 3);
+    }
+};
+
+/** what this plug-in is, read once */
+struct Product {
+    juce::String id, name, kind;
+    int width = 980, height = 640, root = 48;
+    std::vector<Knob> knobs;
+    juce::StringArray presets;
+    std::vector<std::pair<const char*, size_t>> bank; // (a line of the bank each)
+    Product() {
+        int size = 0;
+        const char* d = embedded("plugin.json", size);
+        const Json j = Json::parse(std::string(d, size_t(size)));
+        id = j["id"].str(); name = j["name"].str(); kind = j["kind"].str();
+        width = j["size"][0].integer(width); height = j["size"][1].integer(height); root = j["root"].integer(root);
+        for (const auto& p : j["params"].items()) {
+            Knob k;
+            k.name = juce::String::fromUTF8(p["name"].str().c_str()); k.unit = p["unit"].str(); k.lo = p["min"].num(0); k.hi = p["max"].num(1);
+            k.curve = p["curve"].str() == "log" ? 1 : p["curve"].str() == "square" ? 2 : 0;
+            for (const auto& n : p["names"].items()) k.names.add(juce::String::fromUTF8(n.str().c_str()));
+            for (const auto& s : p["sets"].items()) {
+                Move m { s["path"], s["sub"], {} };
+                for (const auto& v : s["t"].items()) m.t.push_back(v.num());
+                k.moves.push_back(std::move(m));
+            }
+            knobs.push_back(std::move(k));
+        }
+        for (const auto& n : j["presets"].items()) presets.add(juce::String::fromUTF8(n.str().c_str()));
+        d = embedded("bank.txt", size);
+        for (const char *p = d, *end = d + size; p < end;) { const char* q = std::find(p, end, '\n'); if (q > p) bank.push_back({ p, size_t(q - p) }); p = q + 1; }
+    }
+    bool west() const { return kind == "west"; }
+    bool effect() const { return kind == "effect"; }
+};
+const Product& product() { static const Product p; return p; }
 } // namespace
 
-// =============================================================================== Processor
-class StellateInstrumentProcessor : public juce::AudioProcessor {
+// =============================================================================== the processor
+class ShellProcessor : public juce::AudioProcessor, private juce::Timer {
 public:
-    StellateInstrumentProcessor()
-        : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)) {
-        // Expose 12 clean host automation parameters tailored to plugin mode
-        static const char* const kWestNames[12] = {
-            "Master", "Spring", "Ch1 259 Level", "Ch2 258 Level", "Ch3 292 Level", "Ch4 266 Level",
-            "Ch1 Rate", "Ch2 Rate", "Ch3 Rate", "Ch4 Rate", "259 Fold", "259 FM Mod"
-        };
-        static const char* const kDroneNames[12] = {
-            "Drive", "Space", "Level", "Feedback", "Voice 1", "Voice 2",
-            "Voice 3", "Voice 4", "Orbit Speed", "Pulse Tempo", "Tuning", "Filter Mix"
-        };
-        static const char* const kModNames[12] = {
-            "Tone", "Damp", "Exciter", "Resonance", "Attack", "Decay",
-            "Sustain", "Release", "Drive", "Space", "Width", "Level"
-        };
-        const char* const* names = kIsWest ? kWestNames : (kIsDrone ? kDroneNames : kModNames);
-        const float defs[12] = { 0.72f, 0.42f, 0.78f, 0.72f, 0.74f, 0.62f, 0.22f, 0.16f, 0.34f, 0.11f, 0.56f, 0.78f };
-
-        for (int i = 0; i < 12; ++i) {
-            auto id = juce::String("p") + juce::String(i);
-            auto* p = new juce::AudioParameterFloat(juce::ParameterID { id, 1 }, names[i],
-                juce::NormalisableRange<float>(0.0f, 1.0f), defs[i]);
-            params[size_t(i)] = p;
+    ShellProcessor() : AudioProcessor(product().effect() ? BusesProperties().withInput("Input", juce::AudioChannelSet::stereo(), true).withOutput("Output", juce::AudioChannelSet::stereo(), true)
+                                                         : BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)), is(product()) {
+        const Json first = Json::parse(std::string(is.bank[0].first, is.bank[0].second));
+        for (size_t i = 0; i < is.knobs.size(); ++i) {
+            const Knob& k = is.knobs[i];
+            auto range = juce::NormalisableRange<float>(0.f, 1.f, k.names.size() > 1 ? 1.f / float(k.names.size() - 1) : 0.f);
+            auto* p = new juce::AudioParameterFloat(juce::ParameterID { "p" + juce::String(int(i)), 1 }, k.name, range, float(first["p"][i].num()),
+                juce::AudioParameterFloatAttributes().withLabel(k.unit).withStringFromValueFunction([&k](float x, int) { return k.text(x); })
+                    .withValueFromStringFunction([&k](const juce::String& s) { const int n = k.names.indexOf(s.trim(), true); return float(k.norm(n >= 0 ? k.lo + n : s.getDoubleValue())); }));
+            params.push_back(p);
             addParameter(p);
         }
-
-        if (kIsModeled) {
-            currentPatch = findModeledPatch(kDefaultPatch, kOpType);
-            studio.setSong(makeModeledSong(currentPatch));
-        } else if (kIsDrone) {
-            s88::Json song = s88::Json::object();
-            song.set("v", 3);
-            song.set("name", "Drone Lab");
-            song.set("bpm", 120);
-            song.set("tracks", s88::Json::array());
-            studio.setSong(song);
-        }
+        done.assign(params.size(), 0.f); held.assign(params.size(), 0);
+        if (is.west()) { west = std::make_unique<s88::WestDistributor>(); west->setPower(false); } else studio = std::make_unique<s88::Studio>();
+        load(0);
+        startTimerHz(60);
     }
+    ~ShellProcessor() override { stopTimer(); }
 
-    const juce::String getName() const override { return kPluginName; }
-    bool acceptsMidi() const override { return true; }
+    const juce::String getName() const override { return is.name; }
+    bool acceptsMidi() const override { return !is.effect(); }
     bool producesMidi() const override { return false; }
-    bool supportsMPE() const override { return kIsModeled; }
-    double getTailLengthSeconds() const override { return 4.5; }
-    int getNumPrograms() override { return 1; }
-    int getCurrentProgram() override { return 0; }
-    void setCurrentProgram(int) override {}
-    const juce::String getProgramName(int) override { return {}; }
+    double getTailLengthSeconds() const override { return is.kind == "drone" ? 12 : 6; }
+    int getNumPrograms() override { return int(is.bank.size()); }
+    int getCurrentProgram() override { return program.load(); }
+    void setCurrentProgram(int i) override { // (a host asks for it from any thread, and again after a state is put back)
+        if (i == program.load() || i < 0 || i >= getNumPrograms()) return;
+        if (juce::MessageManager::existsAndIsCurrentThread() || isNonRealtime()) load(i); else wanted.store(i);
+    }
+    const juce::String getProgramName(int i) override { return is.presets[i]; }
     void changeProgramName(int, const juce::String&) override {}
     bool hasEditor() const override { return true; }
-
+    juce::AudioProcessorEditor* createEditor() override;
     bool isBusesLayoutSupported(const BusesLayout& l) const override {
-        return l.getMainOutputChannelSet() == juce::AudioChannelSet::stereo();
+        const auto stereo = juce::AudioChannelSet::stereo(), mono = juce::AudioChannelSet::mono();
+        return l.getMainOutputChannelSet() == stereo && (!is.effect() || l.getMainInputChannelSet() == stereo || l.getMainInputChannelSet() == mono);
     }
 
-    void prepareToPlay(double sampleRate, int samplesPerBlock) override {
-        const std::lock_guard<std::mutex> lk(mu);
-        west.prepare(sampleRate);
-        studio.prepare(sampleRate, std::max(64, samplesPerBlock));
-        lastParams.fill(-1.0f);
+    void prepareToPlay(double rate, int block) override {
+        const std::lock_guard<std::recursive_mutex> lock(mu);
+        input.setSize(2, std::max(64, block));
+        if (west) { west->prepare(rate); return; }
+        studio->prepare(rate, std::max(64, block));
+        if (is.effect()) { // (the input is put into the first track, before its inserts)
+            bool ok = false;
+            studio->call("loopSet", Json::parse("[0,\"track\",0]"), ok);
+            studio->call("loopSelect", Json::parse("[0]"), ok);
+            studio->call("loopIo", Json::parse("[{\"monitor\":1}]"), ok);
+        }
+        studio->idle();
+        setLatencySamples(studio->engine().latencySamples());
+        if (holding.load()) { s88::Command c { s88::Command::NoteOn }; c.b = is.root; c.c = 100; studio->command(c); }
     }
-
     void releaseResources() override {}
+    void reset() override { if (studio) studio->command({ s88::Command::AllOff }); }
 
     void processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) override {
         juce::ScopedNoDenormals noDenormals;
         const int n = buffer.getNumSamples();
-        float* outL = buffer.getWritePointer(0);
-        float* outR = buffer.getNumChannels() > 1 ? buffer.getWritePointer(1) : outL;
-
-        if (kIsWest) {
-            for (int i = 0; i < 12; ++i) {
-                const float v = params[size_t(i)]->get();
-                if (std::fabs(v - lastParams[size_t(i)]) > 1e-5f) {
-                    lastParams[size_t(i)] = v;
-                    west.setParam(i, v);
-                }
-            }
-            for (const auto meta : midi) {
-                if (meta.numBytes < 2) continue;
-                const uint8_t st = meta.data[0] & 0xF0;
-                if (st == 0x90 && meta.numBytes > 2 && meta.data[2] > 0)
-                    west.noteOn(meta.data[1], float(meta.data[2]) / 127.0f);
-                else if (st == 0x80 || (st == 0x90 && meta.numBytes > 2 && meta.data[2] == 0))
-                    west.noteOff(meta.data[1]);
-            }
-            west.process(outL, outR, n);
-            vuOut.store(0.0f, std::memory_order_relaxed); // West reads telemetryJson().vu
+        if (n == 0) return;
+        if (isNonRealtime()) { if (const int w = wanted.exchange(-1); w >= 0) load(w); const std::lock_guard<std::recursive_mutex> lock(mu); follow(); if (studio) studio->idle(); }
+        float *l = buffer.getWritePointer(0), *r = buffer.getWritePointer(1);
+        if (west) {
+            for (size_t i = 0; i < params.size(); ++i) if (const float v = params[i]->get(); std::fabs(v - done[i]) > 1e-6f) { done[i] = v; west->setParam(int(i), v); }
+            for (const auto m : midi) if (m.numBytes > 2 && (m.data[0] & 0xF0) == 0x90 && m.data[2] > 0) { west->setPower(true); west->noteOn(m.data[1], float(m.data[2]) / 127.f); }
+                else if (m.numBytes > 2 && (m.data[0] & 0xF0) == 0xB0 && (m.data[1] == 120 || m.data[1] == 123)) west->setPower(false); // (it plays on by itself from a first note: all notes off, as a host sends when it stops, stops it)
+            west->process(l, r, n);
+            meter(l, r, n);
             return;
         }
-
-        // Drone Lab or Modeled instrument via native s88::Studio engine
+        auto& e = studio->engine();
+        bool clock = false;
+        if (auto* head = getPlayHead())
+            if (const auto pos = head->getPosition()) if (const auto bpm = pos->getBpm(); bpm && *bpm > 0) { const auto ppq = pos->getPpqPosition(); e.setHostClock(pos->getIsPlaying(), *bpm, ppq ? *ppq * 4 : 0); clock = true; }
+        if (!clock) e.clearHostClock();
         int nm = 0;
-        for (const auto meta : midi) {
-            if (nm >= int(midiEvents.size()) || meta.numBytes < 2) continue;
-            const uint8_t s = meta.data[0];
-            if (s < 0x80 || s >= 0xF0) continue;
-            midiEvents[size_t(nm++)] = { meta.samplePosition, s, meta.data[1], meta.numBytes > 2 ? meta.data[2] : uint8_t(0) };
+        for (const auto m : midi) if (nm < int(events.size()) && m.numBytes > 1 && m.data[0] >= 0x80 && m.data[0] < 0xF0)
+            events[size_t(nm++)] = { m.samplePosition, uint8_t(m.data[0] & 0xF0), m.data[1], m.numBytes > 2 ? m.data[2] : uint8_t(0) }; // (every channel plays the one track)
+        if (is.effect() && input.getNumSamples() >= n) {
+            input.copyFrom(0, 0, buffer, 0, 0, n);
+            input.copyFrom(1, 0, buffer, getMainBusNumInputChannels() > 1 ? 1 : 0, 0, n);
+            e.setInput(input.getReadPointer(0), input.getReadPointer(1));
         }
-        studio.engine().process(outL, outR, nullptr, n, midiEvents.data(), nm);
-        float acc = 0.0f;
-        for (int i = 0; i < n; ++i) acc += 0.5f * (outL[i] * outL[i] + outR[i] * outR[i]);
-        const float rms = n > 0 ? std::sqrt(acc / float(n)) : 0.0f;
-        vuOut.store(std::clamp(rms * 3.4f, 0.0f, 1.0f), std::memory_order_relaxed);
+        e.process(l, r, nullptr, n, events.data(), nm);
+        meter(l, r, n);
     }
 
-    void setModeledParam(int idx, float norm) {
-        const float v = std::clamp(norm, 0.0f, 1.0f);
-        if (idx >= 0 && idx < 12) params[size_t(idx)]->setValueNotifyingHost(v);
-        if (!kIsModeled) return;
-        const std::lock_guard<std::mutex> lk(mu);
-        if (currentPatch.isNull()) return;
-        if (idx == 0) currentPatch.set("cut", int(24 + v * 103));
-        else if (idx == 1) { if (auto* ops = currentPatch.find("ops"); ops && ops->size() > 0) ops->at(0).set("damp", int(v * 100)); }
-        else if (idx == 2) { if (auto* ops = currentPatch.find("ops"); ops && ops->size() > 0) ops->at(0).set("pos", int(v * 127)); }
-        else if (idx == 3) { if (auto* ops = currentPatch.find("ops"); ops && ops->size() > 0) ops->at(0).set("breath", int(v * 100)); }
-        else if (idx == 4) { auto e = currentPatch["menv"]; if (!e.isObject()) e = s88::Json::object(); e.set("a", int(v * 800)); currentPatch.set("menv", e); }
-        else if (idx == 5) { auto e = currentPatch["menv"]; if (!e.isObject()) e = s88::Json::object(); e.set("d", int(20 + v * 2000)); currentPatch.set("menv", e); }
-        else if (idx == 6) { auto e = currentPatch["menv"]; if (!e.isObject()) e = s88::Json::object(); e.set("s", int(v * 100)); currentPatch.set("menv", e); }
-        else if (idx == 7) { auto e = currentPatch["menv"]; if (!e.isObject()) e = s88::Json::object(); e.set("r", int(30 + v * 2400)); currentPatch.set("menv", e); }
-        else if (idx == 8) currentPatch.set("drive", int(v * 100));
-        else if (idx == 10) currentPatch.set("width", int(v * 100));
-        else if (idx == 11) currentPatch.set("level", int(v * 120));
-        studio.setSong(makeModeledSong(currentPatch));
+    // ---------------------------------------------------------------- the song and its knobs
+    /** a preset of the bank, whole */
+    void load(int i) {
+        {
+            const std::lock_guard<std::recursive_mutex> lock(mu);
+            const Json j = Json::parse(std::string(is.bank[size_t(i)].first, is.bank[size_t(i)].second));
+            const bool on = west && Json::parse(west->stateJson())["power"].num() != 0; // (another preset while it plays: it plays on)
+            take(j["song"], j["doc"]);
+            if (on) west->setPower(true);
+            for (size_t k = 0; k < params.size(); ++k) stand(k, float(j["p"][k].num()));
+            program.store(i);
+            ++changes;
+        }
+        updateHostDisplay(ChangeDetails().withProgramChanged(true));
     }
-
-    void loadModeledPresetByName(const std::string& name) {
-        if (!kIsModeled) return;
-        const std::lock_guard<std::mutex> lk(mu);
-        const auto p = findModeledPatch(name, kOpType);
-        if (!p.isNull()) {
-            currentPatch = p;
-            studio.setSong(makeModeledSong(currentPatch));
+    /** what the page changed, put in the song; and the knobs it moved, brought to where they stand now */
+    void edit(const Json& edits) {
+        const std::lock_guard<std::recursive_mutex> lock(mu);
+        if (!studio || !studio->setValues(edits)) return;
+        for (const auto& e : edits.items()) for (size_t k = 0; k < params.size(); ++k) {
+            const Move& m = is.knobs[k].moves[0];
+            if (restOf(e[0], m.path) < 0) continue;
+            Json rest = Json::array(); for (size_t i = e[0].size(); i < m.path.size(); ++i) rest.push(m.path[i]);
+            const Json* v = find(e[1], rest);
+            Json text; if (v != nullptr && m.sub.isArray()) { text = Json::parse(v->str()); v = find(text, m.sub); }
+            if (v != nullptr && v->isNumber()) hand(k, float(m.where(v->num())));
         }
     }
+    void setSong(const std::string& song) { const std::lock_guard<std::recursive_mutex> lock(mu); if (studio) studio->setSong(song); }
+    void setWest(const std::string& state) {
+        west->loadStateJson(state);
+        for (size_t k = 0; k < params.size(); ++k) hand(k, west->getParam(int(k)));
+    }
+    /** a knob turned on the page: the host is told a hand is on it, until it has been still for a moment */
+    void turn(size_t k, float v) { if (k < params.size()) { touch(k); params[k]->setValueNotifyingHost(v); } }
 
     void getStateInformation(juce::MemoryBlock& dest) override {
-        const std::lock_guard<std::mutex> lk(mu);
-        juce::ValueTree vt("stellate_vst");
-        vt.setProperty("pluginId", juce::String(kPluginId), nullptr);
-        for (int i = 0; i < 12; ++i)
-            vt.setProperty("p" + juce::String(i), double(params[size_t(i)]->get()), nullptr);
-        if (kIsWest) vt.setProperty("westState", juce::String(west.stateJson()), nullptr);
-        else if (kIsDrone) vt.setProperty("droneState", juce::String(droneState), nullptr);
-        else vt.setProperty("song", juce::String(studio.songJson(false)), nullptr);
+        const std::lock_guard<std::recursive_mutex> lock(mu);
+        if (!west) follow();
+        juce::ValueTree s("stellate");
+        s.setProperty("id", is.id, nullptr);
+        s.setProperty("program", program.load(), nullptr);
+        s.setProperty("song", juce::String::fromUTF8((west ? west->stateJson() : studio->songJson(false)).c_str()), nullptr);
+        s.setProperty("doc", juce::String::fromUTF8(doc.c_str()), nullptr);
+        s.setProperty("hold", holding.load(), nullptr);
+        s.setProperty("width", width, nullptr);
+        for (size_t k = 0; k < params.size(); ++k) s.setProperty("p" + juce::String(int(k)), double(params[k]->get()), nullptr);
         juce::MemoryOutputStream os(dest, false);
-        vt.writeToStream(os);
+        s.writeToStream(os);
     }
-
     void setStateInformation(const void* data, int size) override {
-        const auto vt = juce::ValueTree::readFromData(data, size_t(size));
-        if (!vt.hasType("stellate_vst")) return;
-        const std::lock_guard<std::mutex> lk(mu);
-        for (int i = 0; i < 12; ++i) {
-            const auto key = "p" + juce::String(i);
-            if (vt.hasProperty(key)) params[size_t(i)]->setValueNotifyingHost(float(double(vt.getProperty(key))));
+        const auto s = juce::ValueTree::readFromData(data, size_t(size));
+        if (!s.hasType("stellate") || s["id"].toString() != is.id) return;
+        {
+            const std::lock_guard<std::recursive_mutex> lock(mu);
+            const std::string song = s["song"].toString().toStdString();
+            if (west) west->loadStateJson(song); else studio->setSong(song);
+            doc = s["doc"].toString().toStdString();
+            for (size_t k = 0; k < params.size(); ++k) if (const auto id = "p" + juce::String(int(k)); s.hasProperty(id)) stand(k, float(double(s[id])));
+            program.store(std::clamp(int(s["program"]), 0, getNumPrograms() - 1));
+            wanted.store(-1);
+            width = int(s["width"]);
+            ++changes;
         }
-        if (kIsWest && vt.hasProperty("westState")) west.loadStateJson(vt.getProperty("westState").toString().toStdString());
-        else if (kIsDrone && vt.hasProperty("droneState")) droneState = vt.getProperty("droneState").toString().toStdString();
-        else if (vt.hasProperty("song")) studio.setSong(vt.getProperty("song").toString().toStdString());
+        hold(bool(s["hold"]));
     }
 
-    juce::AudioProcessorEditor* createEditor() override;
+    // ---------------------------------------------------------------- the page's
+    void note(int key, int velocity) {
+        if (west) { if (velocity > 0) { west->setPower(true); west->noteOn(key, float(velocity) / 127.f); } return; }
+        s88::Command c { velocity > 0 ? s88::Command::NoteOn : s88::Command::NoteOff };
+        c.b = key; c.c = velocity > 0 ? velocity : 64;
+        studio->command(c);
+    }
+    /** the drone's own note, held with no key down */
+    void hold(bool on) { if (is.kind != "drone" || holding.exchange(on) == on) return; note(is.root, on ? 100 : 0); }
+    std::string docText() { const std::lock_guard<std::recursive_mutex> lock(mu); return doc; }
+    void setDoc(std::string d) { const std::lock_guard<std::recursive_mutex> lock(mu); doc = std::move(d); }
+    std::string songText() { const std::lock_guard<std::recursive_mutex> lock(mu); return west ? west->stateJson() : studio->songJson(false); }
+    std::string status() { const std::lock_guard<std::recursive_mutex> lock(mu); return studio ? studio->statusJson(false) : std::string("null"); }
 
-    s88::WestDistributor west;
-    s88::Studio studio;
-    s88::Json currentPatch;
-    std::string droneState;
-    std::mutex mu;
-    std::array<juce::AudioParameterFloat*, 12> params {};
-    std::array<float, 12> lastParams {};
-    std::array<s88::MidiEvent, 512> midiEvents {};
-    std::atomic<float> vuOut { 0.0f };
+    const Product& is;
+    std::unique_ptr<s88::WestDistributor> west;
+    std::unique_ptr<s88::Studio> studio;
+    std::vector<juce::AudioParameterFloat*> params;
+    std::atomic<int> program { 0 }, changes { 0 };
+    std::atomic<bool> holding { false };
+    std::atomic<float> loud { 0 };
+    int width = 0; // (of the window, as it was last left; 0: as it comes)
+    // the last of what was heard, for the page to draw
+    static constexpr int SCOPE = 32768;
+    std::array<std::array<float, SCOPE>, 2> heard {};
+    std::atomic<uint32_t> heardAt { 0 };
+
+private:
+    void take(const Json& song, const Json& d) {
+        if (west) west->loadStateJson(song.dump()); else studio->setSong(song);
+        doc = d.isNull() ? std::string() : d.dump();
+    }
+    /** a knob put where the song has it already */
+    void stand(size_t k, float v) { params[k]->setValueNotifyingHost(v); done[k] = params[k]->get(); }
+    void touch(size_t k) { if (held[k] == 0) params[k]->beginChangeGesture(); held[k] = 20; }
+    void hand(size_t k, float v) { if (std::fabs(params[k]->get() - v) < 1e-5f) { done[k] = params[k]->get(); return; } touch(k); stand(k, v); }
+    /** the knobs a host has moved, put in the song (with the lock held) */
+    void follow() {
+        if (!studio) return;
+        Json edits = Json::array();
+        std::vector<std::pair<const Json*, Json>> texts;
+        for (size_t k = 0; k < params.size(); ++k) {
+            const float v = params[k]->get();
+            if (std::fabs(v - done[k]) < 1e-6f) continue;
+            done[k] = v;
+            for (const Move& m : is.knobs[k].moves) {
+                if (!m.sub.isArray()) { Json e = Json::array(); e.push(m.path); e.push(m.at(v)); edits.push(std::move(e)); continue; }
+                Json* text = nullptr;
+                for (auto& t : texts) if (restOf(*t.first, m.path) == 0) text = &t.second;
+                if (text == nullptr) { const Json song = Json::parse(studio->songJson(false)); const Json* at = find(song, m.path); if (at == nullptr) continue; texts.push_back({ &m.path, Json::parse(at->str()) }); text = &texts.back().second; }
+                put(*text, m.sub, m.at(v));
+            }
+        }
+        for (auto& t : texts) { Json e = Json::array(); e.push(*t.first); e.push(t.second.dump()); edits.push(std::move(e)); }
+        if (edits.size() > 0) studio->setValues(edits);
+    }
+    void timerCallback() override {
+        if (const int w = wanted.exchange(-1); w >= 0) load(w);
+        for (size_t k = 0; k < held.size(); ++k) if (held[k] > 0 && --held[k] == 0) params[k]->endChangeGesture();
+        if (!studio) return;
+        const std::lock_guard<std::recursive_mutex> lock(mu);
+        follow();
+        studio->idle();
+        if (const int late = studio->engine().latencySamples(); late != getLatencySamples()) setLatencySamples(late);
+    }
+    void meter(const float* l, const float* r, int n) {
+        float top = 0;
+        uint32_t at = heardAt.load(std::memory_order_relaxed);
+        for (int i = 0; i < n; ++i, ++at) { top = std::max({ top, std::fabs(l[i]), std::fabs(r[i]) }); heard[0][at % SCOPE] = l[i]; heard[1][at % SCOPE] = r[i]; }
+        heardAt.store(at, std::memory_order_release);
+        loud.store(std::max(top, loud.load(std::memory_order_relaxed) * 0.9f), std::memory_order_relaxed);
+    }
+
+    std::recursive_mutex mu; // (a host may ask for the state from inside a knob it is told of)
+    std::string doc; // (the page's own copy of the song, where the page needs more than the engine does: a rack's panel, the drone's desk)
+    std::vector<float> done;  // where each knob stood when the song last had it
+    std::vector<int> held;    // how many ticks more a hand is taken to be on it
+    std::atomic<int> wanted { -1 };
+    std::array<s88::MidiEvent, 512> events {};
+    juce::AudioBuffer<float> input;
 };
 
-// =============================================================================== Editor
-class StellateInstrumentEditor : public juce::AudioProcessorEditor {
+// =============================================================================== the window
+class ShellEditor : public juce::AudioProcessorEditor {
 public:
-    explicit StellateInstrumentEditor(StellateInstrumentProcessor& p)
-        : AudioProcessorEditor(p), proc(p), web(makeOptions()) {
+    explicit ShellEditor(ShellProcessor& p) : AudioProcessorEditor(p), proc(p), web(options()) {
+        setOpaque(true);
         addAndMakeVisible(web);
-        web.goToURL(juce::WebBrowserComponent::getResourceProviderRoot() + kEntryHtml);
+        web.goToURL(juce::WebBrowserComponent::getResourceProviderRoot() + "plugin.html");
+        const int w = proc.is.width, h = proc.is.height;
         setResizable(true, true);
-        setResizeLimits(kWinW / 2, kWinH / 2, kWinW * 2, kWinH * 2);
-        setSize(kWinW, kWinH);
+        getConstrainer()->setFixedAspectRatio(double(w) / double(h)); // (the page is drawn at one size and scaled: nothing is ever cut off)
+        const int least = proc.is.effect() || proc.is.kind == "model" ? w * 3 / 5 : w * 4 / 5; // (a panel of small knobs is no use smaller)
+        const int now = proc.width > 0 ? std::clamp(proc.width, least, w * 2) : w; // (asked before the limits are set, which sizes it)
+        setResizeLimits(least, juce::roundToInt(double(least) * h / w), w * 2, h * 2);
+        setSize(now, juce::roundToInt(double(now) * h / w));
     }
-
-    void resized() override { web.setBounds(getLocalBounds()); }
+    void paint(juce::Graphics& g) override { g.fillAll(juce::Colour(0xfff4f1ea)); }
+    void resized() override { web.setBounds(getLocalBounds()); proc.width = getWidth(); }
 
 private:
     using Args = juce::Array<juce::var>;
     using Done = juce::WebBrowserComponent::NativeFunctionCompletion;
 
-    juce::WebBrowserComponent::Options makeOptions() {
-        return juce::WebBrowserComponent::Options {}
-            .withNativeIntegrationEnabled()
-            .withKeepPageLoadedWhenBrowserIsHidden()
-            .withResourceProvider([](const juce::String& url) { return provideResource(url); })
-            .withNativeFunction("s88", [this](const Args& a, Done done) { handleCall(a, std::move(done)); });
+    juce::WebBrowserComponent::Options options() {
+        return juce::WebBrowserComponent::Options {}.withNativeIntegrationEnabled().withKeepPageLoadedWhenBrowserIsHidden()
+            .withResourceProvider([](const juce::String& url) { return resource(url); })
+            .withNativeFunction("s88", [this](const Args& a, Done done) { done(answer(a)); });
     }
-
-    static std::optional<juce::WebBrowserComponent::Resource> provideResource(const juce::String& url) {
+    static std::optional<juce::WebBrowserComponent::Resource> resource(const juce::String& url) {
         auto path = url.upToFirstOccurrenceOf("?", false, false).upToFirstOccurrenceOf("#", false, false);
         if (path.contains("://")) path = path.fromFirstOccurrenceOf("://", false, false).fromFirstOccurrenceOf("/", false, false);
         path = juce::URL::removeEscapeChars(path.trimCharactersAtStart("/"));
-        if (path.isEmpty()) path = kEntryHtml;
-        juce::MemoryBlock mb;
-        if (!readEmbeddedResource(path, mb)) return std::nullopt;
+        int size = 0;
+        const char* d = pageFile(path.isEmpty() ? juce::String("plugin.html") : path, size);
+        if (d == nullptr) return std::nullopt;
         juce::WebBrowserComponent::Resource res;
-        res.data.resize(mb.getSize());
-        std::memcpy(res.data.data(), mb.getData(), mb.getSize());
-        res.mimeType = mimeForPath(path);
+        res.data.resize(size_t(size));
+        std::memcpy(res.data.data(), d, size_t(size));
+        res.mimeType = mimeOf(path.isEmpty() ? juce::String("plugin.html") : path);
         return res;
     }
+    static juce::String utf8(const std::string& s) { return juce::String::fromUTF8(s.c_str(), int(s.size())); }
 
-    void handleCall(const Args& a, Done done) {
+    /** what the page asks. A song, a document and an edit are JSON text both ways */
+    juce::var answer(const Args& a) {
         const juce::String cmd = a.size() > 0 ? a[0].toString() : juce::String();
-        auto S = [&](int i) { return a.size() > i ? a[i].toString() : juce::String(); };
-
-        // West Distributor native bridge
-        if (cmd == "wdGetState") { done(juce::String(proc.west.stateJson())); return; }
-        if (cmd == "wdSetState") { proc.west.loadStateJson(S(1).toStdString()); done(true); return; }
-        if (cmd == "wdStrike") { proc.west.strikeChannel(int(a[1]), a.size() > 2 ? int(a[2]) : -1); done(true); return; }
-        if (cmd == "wdNote") { proc.west.noteOn(int(a[1]), a.size() > 2 ? float(double(a[2])) : 0.85f); done(true); return; }
-        if (cmd == "wdTelemetry") { done(juce::String(proc.west.telemetryJson())); return; }
-
-        // Drone Lab native bridge
-        if (cmd == "droneSetState") {
-            const std::lock_guard<std::mutex> lk(proc.mu);
-            proc.droneState = S(1).toStdString();
-            done(true);
-            return;
-        }
-
-        // Modeled Instrument native bridge
-        if (cmd == "getMeta") {
+        const auto text = [&](int i) { return a.size() > i ? a[i].toString().toStdString() : std::string(); };
+        const auto num = [&](int i, double d) { return a.size() > i ? double(a[i]) : d; };
+        const auto stands = [&] { juce::Array<juce::var> v; for (const auto* p : proc.params) v.add(double(p->get())); return v; };
+        if (cmd == "look") { // (30 times a second)
             auto* o = new juce::DynamicObject();
-            o->setProperty("id", juce::String(kPluginId));
-            o->setProperty("name", juce::String(kPluginName));
-            o->setProperty("opType", juce::String(kOpType));
-            juce::Array<juce::var> ps;
-            for (int i = 0; i < 12; ++i) ps.add(double(proc.params[size_t(i)]->get()));
-            o->setProperty("params", ps);
-            done(juce::var(o));
-            return;
+            o->setProperty("p", stands()); o->setProperty("program", proc.program.load()); o->setProperty("changes", proc.changes.load());
+            o->setProperty("loud", double(proc.loud.load())); o->setProperty("hold", proc.holding.load());
+            return juce::var(o);
         }
-        if (cmd == "setParam") {
-            proc.setModeledParam(int(a[1]), float(double(a[2])));
-            done(true);
-            return;
+        if (cmd == "open") {
+            auto* o = new juce::DynamicObject();
+            o->setProperty("song", utf8(proc.songText())); o->setProperty("doc", utf8(proc.docText()));
+            o->setProperty("changes", proc.changes.load()); o->setProperty("p", stands()); o->setProperty("program", proc.program.load());
+            return juce::var(o);
         }
-        if (cmd == "loadPreset") {
-            proc.loadModeledPresetByName(S(1).toStdString());
-            done(true);
-            return;
+        if (cmd == "turn") { proc.turn(size_t(num(1, 0)), float(num(2, 0))); return true; }
+        if (cmd == "preset") { proc.load(std::clamp(int(num(1, 0)), 0, proc.getNumPrograms() - 1)); return true; }
+        if (cmd == "edit") { proc.edit(Json::parse(text(1))); return true; }
+        if (cmd == "song") { proc.setSong(text(1)); return true; }
+        if (cmd == "doc") { proc.setDoc(text(1)); return true; }
+        if (cmd == "note") { proc.note(int(num(1, 60)), int(num(2, 0))); return true; }
+        if (cmd == "hold") { proc.hold(num(1, 0) != 0); return true; }
+        if (cmd == "status") return utf8(proc.status());
+        if (cmd == "heard") { // (the last N samples of each side, as bytes)
+            const int n = std::clamp(int(num(1, 1024)), 64, ShellProcessor::SCOPE / 2), side = std::clamp(int(num(2, 0)), 0, 2); // (2: the two together)
+            const uint32_t end = proc.heardAt.load(std::memory_order_acquire);
+            juce::MemoryBlock b(size_t(n) * 2);
+            for (int i = 0; i < n; ++i) { const size_t at = (end - uint32_t(n - i)) % ShellProcessor::SCOPE; const float x = side == 2 ? (proc.heard[0][at] + proc.heard[1][at]) * 0.5f : proc.heard[size_t(side)][at]; const auto v = int16_t(std::clamp(x, -1.f, 1.f) * 32767.f); std::memcpy(static_cast<char*>(b.getData()) + i * 2, &v, 2); }
+            return juce::Base64::toBase64(b.getData(), b.getSize());
         }
-        if (cmd == "noteOn") {
-            s88::Command c { s88::Command::NoteOn };
-            c.a = 0; c.b = int(a[1]); c.c = a.size() > 2 ? int(a[2]) : 100;
-            proc.studio.command(c);
-            done(true);
-            return;
+        if (proc.west) { // (the paper page's own words: ui/west-distributor.js)
+            if (cmd == "wdGetState") return utf8(proc.west->stateJson());
+            if (cmd == "wdSetState") { proc.setWest(text(1)); return true; }
+            if (cmd == "wdStrike") { proc.west->setPower(true); proc.west->strikeChannel(int(num(1, 0)), int(num(2, -1))); return true; }
+            if (cmd == "wdNote") { proc.west->setPower(true); proc.west->noteOn(int(num(1, 48)), float(num(2, 0.85))); return true; }
+            if (cmd == "wdTelemetry") return utf8(proc.west->telemetryJson());
         }
-        if (cmd == "noteOff") {
-            s88::Command c { s88::Command::NoteOff };
-            c.a = 0; c.b = int(a[1]);
-            proc.studio.command(c);
-            done(true);
-            return;
-        }
-        if (cmd == "getVu") {
-            done(double(proc.vuOut.load(std::memory_order_relaxed)));
-            return;
-        }
-
-        // Pass through any general s88::Studio commands (used by Drone Lab UI)
-        bool handled = false;
-        s88::Json jArgs = s88::Json::array();
-        for (int i = 1; i < a.size(); ++i) {
-            bool ok = false;
-            jArgs.push(s88::Json::parse(juce::JSON::toString(a[i], true).toStdString(), &ok));
-        }
-        const std::lock_guard<std::mutex> lk(proc.mu);
-        const s88::Json res = proc.studio.call(cmd.toStdString(), jArgs, handled);
-        if (handled) done(juce::JSON::parse(juce::String(res.dump())));
-        else done(juce::var());
+        return {};
     }
 
-    StellateInstrumentProcessor& proc;
+    ShellProcessor& proc;
     juce::WebBrowserComponent web;
 };
 
-juce::AudioProcessorEditor* StellateInstrumentProcessor::createEditor() {
-    return new StellateInstrumentEditor(*this);
-}
-
-juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() {
-    return new StellateInstrumentProcessor();
-}
+juce::AudioProcessorEditor* ShellProcessor::createEditor() { return new ShellEditor(*this); }
+juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new ShellProcessor(); }
