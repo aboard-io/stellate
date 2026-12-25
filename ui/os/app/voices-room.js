@@ -61,7 +61,15 @@ function lay() {
 /** an example of the shelf, or one written in the lesson, taken as it stands @param {any} x */
 function use(x) {
   const r = typeof x === 'string' ? W.get(x) : x; if (!r || W.sort(r) !== 'example') throw new Error('The shelf has no example ' + (x && x.id || x)); if (typeof x !== 'string') W.put([x]);
-  const q = W.score(r); st.m = { id: r.id, name: r.name, bpm: r.bpm || 90, len: q.len, voices: q.parts.map(p => ({ name: p.name, sound: p.sound, notes: p.notes.map((/** @type {any} */ n) => ({ s: n.s, n: n.n, l: n.l, v: n.v || 96 })), on: true, cents: 0, shift: 0, moved: 0 })) }; lay(); st.first = keys();
+  const q = W.score(r);
+  st.m = { id: r.id, name: r.name, bpm: r.bpm || 90, len: q.len,
+    voices: q.parts.map(p => ({
+      name: p.name, sound: p.sound, on: true, cents: p.tune, shift: 0, moved: 0,
+      notes: p.notes.map(n => ({ ...n, v: n.v || 96 }))
+    }))
+  };
+  lay();
+  st.first = keys();
 }
 /** the voice you sing: your track has its sound */
 const want = () => { const s = step(), c = s && s.check, l = c ? c.all || [c] : [], q = l.find((/** @type {any} */ x) => x.sung || x.held); return q ? { ...(q.sung || q.held), kind: q.sung ? 'sung' : 'held' } : null; };
@@ -111,6 +119,9 @@ function set(x) { if (!x) return; if (x.use) use(x.use); if (x.bpm) tempo(x.bpm)
   for (const [n, t] of Object.entries(x.write || {})) { const v = voice(n); if (v) v.notes = /** @type {any} */ (W.voice(String(t)).notes).map((/** @type {any} */ q) => ({ s: q.s, n: q.n, l: q.l, v: q.v || 96 })); }
   for (const [n, k] of Object.entries(x.move || {})) { const v = voice(n); if (v) { move(v, /** @type {number} */ (k)); v.moved = 0; } }
   for (const [n, k] of Object.entries(x.enter || {})) { const v = voice(n); if (v) enter(v, /** @type {number} */ (k)); }
+  // Leave the note being tuned for the learner. Explicit starting cents still win.
+  const target = step()?.tune?.voice;
+  if (x.use && target) { const v = voice(target); if (v) tune(v, 0); }
   for (const [n, k] of Object.entries(x.cents || {})) { const v = voice(n); if (v) tune(v, /** @type {number} */ (k)); }
   if (x.hear) hear(x.hear.length ? x.hear : null); sync(); }
 /** @param {any} c */
@@ -131,7 +142,14 @@ A.voicesRoom = {
   taps: () => st.taps, down: () => st.down || Date.now() - st.flash < 90, got: () => st.got,
   /** the piece as you have made it, as a record: the voices you hear, with their notes written out */
   made: () => { const x = thing() || /** @type {any} */ ({}), text = (/** @type {Voice} */ v) => { let s = 0; const out = []; for (const q of heardOf(v)) { if (q.s > s) out.push('-@' + (q.s - s)); out.push(nameOf(q.n) + '@' + q.l); s = q.s + q.l; } if (s < st.m.len) out.push('-@' + (st.m.len - s)); return out.join(' '); };
-    return { id: 'harmony', thing: { name: st.m.name, kind: x.kind, place: x.place, region: x.region, who: x.who, use: x.use, sure: 'own', source: ['Made in a lesson'], bpm: Math.round(M.song.bpm), marks: [], parts: st.m.voices.filter(v => v.on && v.notes.length).map(v => ({ name: v.name, sound: v.sound, text: text(v) })) } }; },
+    const parts = st.m.voices.filter(v => v.on && v.notes.length).map(v => ({
+      name: v.name, sound: v.sound, tune: v.cents, text: text(v)
+    }));
+    return { id: 'harmony', thing: {
+      name: st.m.name, kind: x.kind, place: x.place, region: x.region, who: x.who, use: x.use,
+      sure: 'own', source: ['Made in a lesson'], bpm: Math.round(M.song.bpm), marks: [], parts
+    } };
+  },
 };
 
 const live = () => mine() && U.room.phase !== 'show', has = (/** @type {any} */ c, /** @type {any} */ a) => live() && !!voice(a.voice), no = 'No such voice here', any = () => ({ voice: st.m.voices[0] ? st.m.voices[0].name : 'CHANT' });

@@ -5687,6 +5687,10 @@ ref-looped = { $name } · { $time } s · Loop on
 ## Music of the world: the theory shelf, its map and what a song is made of
 theory-title = Music of the world
 theory-map = Lessons
+theory-start = Start here
+theory-resume = Continue
+theory-next = Next lesson
+theory-own = In this song
 theory-rhythms = Rhythms
 theory-scales = Scales
 theory-tunings = Tunings
@@ -5723,7 +5727,7 @@ theory-sign-clap = Clap
 theory-sign-wave = Wave
 theory-sign-part = A part starts
 theory-sign-part-end = A part ends
-theory-others = Others
+theory-others = Find
 # $name: a note's name. $rest: yes when a melody can stop on it
 theory-note-said = { $rest ->
     [yes] { $name }, { $cents } cents, a note to rest on

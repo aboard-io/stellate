@@ -33,7 +33,7 @@ A.worldRhythmOps = (s, r, keepTempo, made) => {
   const P = ['tracks', t], p = d.tracks[t].cur || 0;
   go([O.set(P.concat('name'), W.trackName(r)), O.set(P.concat('kit'), kit), O.set(P.concat('div'), r.triple ? 3 : 1)]);
   go(E.replacePattern(d, t, p, Object.assign(A.worldPattern(r), made ? { notes: made.filter(n => n.n < kit.length && n.s < W.steps(r)) } : {})));
-  go([O.set(['meter'], W.meter(r)), O.set(['theory'], Object.assign({ rhythm: '', scale: '', tuning: '' }, d.theory || {}, { rhythm: r.id }))]);
+  go([O.set(['meter'], W.meter(r)), remember({ scale: '', tuning: '', ...d.theory, rhythm: r.id }, r)]);
   if (alone) {
     const len = W.steps(r) * (r.triple ? 4 / 3 : 1), bars = Math.round(len * 16 / gcd(len, 16)) / 16;
     if (!keepTempo) go([O.set(['bpm'], W.bpm(r)), O.set(['swing'], 50)]);
@@ -43,13 +43,24 @@ A.worldRhythmOps = (s, r, keepTempo, made) => {
 };
 /** @param {Song} s @param {WorldThing} x @param {boolean} [tuningOnly] @returns {Op[]} */
 A.worldScaleOps = (s, x, tuningOnly) => [...(tuningOnly ? [] : [O.set(['scale'], W.nearest(x, M.SCALES))]), O.set(['tuning'], W.tuning(x)),
-  O.set(['theory'], Object.assign({ rhythm: '', scale: '', tuning: '' }, s.theory || {}, tuningOnly ? { tuning: x.id } : { scale: x.id, tuning: '' }))];
+  remember({ rhythm: '', scale: '', ...s.theory,
+    ...(tuningOnly ? { tuning: x.id } : { scale: x.id, tuning: '' }) }, x)];
 /** an example's parts, each on a track of its own, with its sound @param {Song} s @param {WorldThing} x */
 A.worldExampleOps = (s, x) => {
   const q = W.score(x), alone = s.tracks.every(empty), /** @type {Op[]} */ ops = [], go = (/** @type {Op[]} */ l) => { ops.push(...l); d = O.applyAll(d, l); }; let d = s, first = -1;
   for (const part of q.parts) {
     let t = d.tracks.findIndex((tr, i) => tr.mode < 2 && i > first && empty(tr)); if (t < 0) { if (d.tracks.length >= A.maxTracks()) return null; t = d.tracks.length; go(E.addTrack(d, { name: part.name, mode: 0 })); }
-    const p = L.presetNamed('patches', part.sound); first = Math.max(first, t); go([O.set(['tracks', t, 'name'], part.name), O.set(['tracks', t, 'div'], 1), ...(p && L.patchFrom ? [O.set(['tracks', t, 'patch'], L.patchFrom(p))] : [])]);
+    first = t;
+    const p = L.presetNamed('patches', part.sound);
+    go([O.set(['tracks', t, 'name'], part.name), O.set(['tracks', t, 'div'], 1)]);
+    if (p && L.patchFrom) {
+      const patch = L.patchFrom(p);
+      // Keep the intervals between the operators, and leave the preset alone.
+      if (part.tune) for (const op of patch.ops) {
+        if (op.type !== 'OFF') op.fine = (op.fine || 0) + part.tune;
+      }
+      go([O.set(['tracks', t, 'patch'], patch)]);
+    }
     go(E.replacePattern(d, t, d.tracks[t].cur || 0, /** @type {any} */ ({ len: q.len, notes: part.notes })));
   }
   if (alone) go([O.set(['bpm'], x.bpm), ...d.sections.map((_, k) => O.set(['sections', k, 'bars'], q.len / 16))]);
@@ -80,28 +91,59 @@ A.worldSong = async x => {
 /** the scale the song keeps to, or null */
 A.worldNow = () => W.now(M.song);
 
-const got = (/** @type {CommandArgs} */ a) => { if (a.thing) { const x = Object.assign({}, a.thing, { id: a.id || (a.thing.pulses ? 'rhythm' : a.thing.bpm ? 'melody' : a.thing.kind === 'tuning' ? 'tuning' : 'scale') + '/mine/' + String(a.thing.name || 'mine').toLowerCase() }); W.put([x]); return x; } return W.get(a.id); };
+/** Keep only the private records still named by the song, including a guide
+ * left behind when the player chooses another rhythm.
+ * @param {NonNullable<Song['theory']>} th @param {WorldThing} [x] */
+function remember(th, x) {
+  const ids = [th.rhythm, th.scale, th.tuning, th.guide, th.example];
+  const own = (th.own || []).filter(r => ids.includes(r.id) && r.id !== x?.id);
+  if (x && x !== W.get(x.id)) own.push(x);
+  if (own.length) th.own = own;
+  else delete th.own;
+  return O.set(['theory'], ids.some(Boolean) ? th : null);
+}
+
+/** @param {CommandArgs} a */
+function got(a) {
+  if (!a.thing) return W.inSong(M.song, a.id);
+  const r = a.thing;
+  const kind = r.pulses ? 'rhythm' : r.bpm ? 'melody' : r.kind === 'tuning' ? 'tuning' : 'scale';
+  const id = a.id || kind + '/mine/' + String(r.name || 'mine').toLowerCase();
+  return { ...r, id };
+}
 C.defs('global', [
   { id: 'theory.use', args: { id: 'str?', thing: 'obj?', play: 'bool?', tempo: 'bool?', notes: 'list?', swing: 'num?' }, label: 'USE A THING OF THE SHELF', icon: 'star', tip: 'Put a rhythm, a scale, a tuning or an example of the theory shelf in the song, by its name there: rhythm/north-india/tintal',
     when: (c, a) => !!(a.id || a.thing), whyNot: 'Say which one, as in id="rhythm/north-india/tintal"', gen: (c, r) => { const l = W.all(); return { id: l.length ? l[Math.floor(r() * l.length)].id : 'rhythm/north-india/tintal' }; },
     run: async (c, a) => {
       await Promise.all([A.worldReady(), L.presetsReady('kits'), L.presetsReady('patches')]); const x = got(a); if (!x) { Host.say('The shelf has no ' + a.id); return []; }
+      if (a.thing && !W.valid(x)) { Host.say('Check the record and its size'); return []; }
       const s = M.song, kind = W.sort(x); /** @type {Op[]} */ let ops = [];
       if (kind === 'rhythm') { const r = A.worldRhythmOps(s, x, a.tempo === false, a.notes); if (!r) { Host.say(A.maxTracks() + ' tracks is the most'); return []; } ops = r.ops; if (a.swing) ops = ops.concat(O.set(['swing'], a.swing)); setTimeout(() => A.selectTrack(r.t), 0); }
       else if (kind === 'example') { const r = A.worldExampleOps(s, x); if (!r) { Host.say(A.maxTracks() + ' tracks is the most'); return []; } ops = r.ops; }
       else { ops = A.worldScaleOps(s, x, kind === 'tuning'); if (a.play) ops = ops.concat(phraseOps(O.applyAll(s, ops), x)); }
+      if (kind === 'example' && a.thing) {
+        const th = { rhythm: '', scale: '', tuning: '', ...s.theory, example: x.id };
+        ops.push(remember(th, x));
+      }
       Host.say(kind === 'example' ? x.name + ' is in the song' : 'The song is in ' + x.name); if (a.play) setTimeout(() => { if (!A.playing || !A.playing()) C.exec('transport.play'); }, 0);
       return ops;
     } },
   { id: 'theory.clear', args: { what: 'str?' }, label: 'LET GO OF THE THEORY', icon: 'trash', tip: 'Leave a rhythm\'s cycle, a scale or a tuning: rhythm, scale, tuning, or all of them. The notes stay', requires: undefined,
     when: (c, a) => a.what == null || ['rhythm', 'scale', 'tuning'].includes(a.what), whyNot: 'It lets go of a rhythm, a scale or a tuning', gen: (c, r) => ({ what: ['rhythm', 'scale', 'tuning'][Math.floor(r() * 3)] }),
-    run: (c, a) => { const th = Object.assign({ rhythm: '', scale: '', tuning: '', guide: '' }, c.s.theory || {}), all = !a.what, ops = /** @type {Op[]} */ ([]);
+    run: (c, a) => {
+      const th = /** @type {NonNullable<Song['theory']>} */ ({ rhythm: '', scale: '', tuning: '', guide: '', ...c.s.theory });
+      const all = !a.what, ops = /** @type {Op[]} */ ([]);
       if (all || a.what === 'rhythm') { th.rhythm = ''; if (c.s.meter) ops.push(O.set(['meter'], null)); }
       if (all || a.what === 'scale' || a.what === 'tuning') { th.tuning = ''; if (a.what !== 'tuning') th.scale = ''; if (c.s.tuning) ops.push(O.set(['tuning'], null)); }
-      return ops.concat(c.s.theory ? [O.set(['theory'], th.rhythm || th.scale || th.tuning || th.guide ? th : null)] : []); } },
+      if (all) delete th.example;
+      return ops.concat(c.s.theory ? [remember(th)] : []); } },
   { id: 'theory.guide', args: { id: 'str?' }, label: 'A TIMELINE AS A GUIDE', icon: 'ruler', tip: 'Show where a timeline falls, a clave or a bell, behind the drum editor\'s steps, to write against. Nothing is played. With no name, no guide',
-    when: (c, a) => !a.id || !W.all().length || (W.get(a.id) || { pulses: 0 }).pulses > 0, whyNot: 'It takes a rhythm of the shelf, as in id="rhythm/caribbean/son-clave-3-2"', gen: () => ({ id: 'rhythm/caribbean/son-clave-3-2' }),
-    run: async (c, a) => { await A.worldReady(); if (a.id && !W.get(a.id)) { Host.say('The shelf has no ' + a.id); return []; } const th = Object.assign({ rhythm: '', scale: '', tuning: '', guide: '' }, M.song.theory || {}, { guide: a.id || '' }); return [O.set(['theory'], th.rhythm || th.scale || th.tuning || th.guide ? th : null)]; } },
+    when: (c, a) => !a.id || !W.all().length || (W.inSong(M.song, a.id) || { pulses: 0 }).pulses > 0, whyNot: 'It takes a rhythm of the shelf, as in id="rhythm/caribbean/son-clave-3-2"', gen: () => ({ id: 'rhythm/caribbean/son-clave-3-2' }),
+    run: async (c, a) => {
+      await A.worldReady();
+      if (a.id && !W.inSong(M.song, a.id)?.pulses) { Host.say('The shelf has no ' + a.id); return []; }
+      return [remember({ rhythm: '', scale: '', tuning: '', ...M.song.theory, guide: a.id || '' })];
+    } },
   { id: 'theory.fit', args: { t: 'int?' }, label: 'MOVE NOTES INTO THE SCALE', icon: 'pitch', tip: 'Move each note of the pattern to the nearest one the scale has. A scale with one way up and another down gives each note the way it is going',
     when: (c, a) => { const tr = c.s.tracks[a.t != null ? a.t : c.t]; return !!tr && tr.mode < 2 && tr.patterns[tr.cur || 0].notes.length > 0; }, whyNot: 'There are no notes in this pattern', gen: () => ({}),
     run: (c, a) => { const t = a.t != null ? a.t : c.t, tr = c.s.tracks[t], p = tr.cur || 0, sc = W.now(c.s).scale, key = c.s.key || 0, notes = tr.patterns[p].notes, line = notes.map((n, i) => ({ n: n.n, s: n.s, i })).sort((x, y) => x.s - y.s || x.n - y.n);

@@ -1820,7 +1820,7 @@
    "id": "0850fda0e4",
    "text": "The baritone sings whatever the chord still needs, above the lead or below it. His part makes little sense alone.",
    "at": [
-    "studios/voices-close:26 leaving_only(recap)"
+    "studios/voices-close:32 leaving_only(recap)"
    ]
   },
   {
@@ -5311,7 +5311,7 @@
    "id": "17ea2da9df",
    "text": "Add your quartet to your song.",
    "at": [
-    "studios/voices-close:29 taking(ask)"
+    "studios/voices-close:35 taking(ask)"
    ]
   },
   {
@@ -8243,7 +8243,7 @@
    "id": "24611d50b4",
    "text": "In a barbershop quartet the tune is inside the chord. The tenor sings above it.",
    "at": [
-    "studios/voices-close:24 singing(recap)"
+    "studios/voices-close:30 singing(recap)"
    ]
   },
   {
@@ -16723,7 +16723,7 @@
    "id": "483db1bbc3",
    "text": "Four close voices, one tune, and chords that lead into each other. Young Black men sang like this in the street long before there were clubs for it.",
    "at": [
-    "studios/voices-close:29 taking(recap)"
+    "studios/voices-close:35 taking(recap)"
    ]
   },
   {
@@ -17216,7 +17216,7 @@
    "id": "4add66a118",
    "text": "Your tenor",
    "at": [
-    "studios/voices-close:28 composing(goal)"
+    "studios/voices-close:34 composing(goal)"
    ]
   },
   {
@@ -23301,7 +23301,7 @@
    "id": "640150bed8",
    "text": "Make it ring",
    "at": [
-    "studios/voices-close:27 tuning_to(goal)"
+    "studios/voices-close:33 tuning_to(goal)"
    ]
   },
   {
@@ -26142,7 +26142,7 @@
    "id": "6f76554d0a",
    "text": "Change three notes of the tenor.",
    "at": [
-    "studios/voices-close:28 composing(ask)"
+    "studios/voices-close:34 composing(ask)"
    ]
   },
   {
@@ -30555,7 +30555,7 @@
    "id": "82d2c6cda9",
    "text": "The outside",
    "at": [
-    "studios/voices-close:25 leaving_only(goal)"
+    "studios/voices-close:31 leaving_only(goal)"
    ]
   },
   {
@@ -36960,7 +36960,7 @@
    "id": "9cfb2e07dc",
    "text": "The top voice colours the chord. Many barbershop songs hold the last note while the others move.",
    "at": [
-    "studios/voices-close:28 composing(recap)"
+    "studios/voices-close:34 composing(recap)"
    ]
   },
   {
@@ -37643,7 +37643,7 @@
    "id": "9fbc332d3d",
    "text": "Now bring in the baritone.",
    "at": [
-    "studios/voices-close:26 leaving_only(ask)"
+    "studios/voices-close:32 leaving_only(ask)"
    ]
   },
   {
@@ -43287,7 +43287,7 @@
    "text": "Close harmony",
    "at": [
     "studios/voices-close:1 @title",
-    "studios/voices-close:22 map:title"
+    "studios/voices-close:28 map:title"
    ],
    "max": 40
   },
@@ -47357,7 +47357,7 @@
    "id": "c8933ef326",
    "text": "The lead has the tune",
    "at": [
-    "studios/voices-close:24 singing(goal)"
+    "studios/voices-close:30 singing(goal)"
    ]
   },
   {
@@ -47641,7 +47641,7 @@
    "id": "c9b0b1bb75",
    "text": "The bass gives the chord its ground. The tenor is high and light, and keeps close to the lead.",
    "at": [
-    "studios/voices-close:25 leaving_only(recap)"
+    "studios/voices-close:31 leaving_only(recap)"
    ]
   },
   {
@@ -48097,7 +48097,7 @@
    "id": "cbe4fb0a4e",
    "text": "His note is now lower than any key of a piano, and vibrates seven times for each four of the bass. Singers say that the chord rings.",
    "at": [
-    "studios/voices-close:27 tuning_to(recap)"
+    "studios/voices-close:33 tuning_to(recap)"
    ]
   },
   {
@@ -51452,7 +51452,7 @@
    "id": "d919229809",
    "text": "Add the bass and the tenor to the lead.",
    "at": [
-    "studios/voices-close:25 leaving_only(ask)"
+    "studios/voices-close:31 leaving_only(ask)"
    ]
   },
   {
@@ -52945,7 +52945,7 @@
    "id": "df1a26fe50",
    "text": "Tap the notes of the lead, the second voice from the top.",
    "at": [
-    "studios/voices-close:24 singing(ask)"
+    "studios/voices-close:30 singing(ask)"
    ]
   },
   {
@@ -55931,7 +55931,7 @@
    "id": "eb8c8aa4d2",
    "text": "One chord. Lower the baritone until the beating stops.",
    "at": [
-    "studios/voices-close:27 tuning_to(ask)"
+    "studios/voices-close:33 tuning_to(ask)"
    ]
   },
   {
@@ -59021,7 +59021,7 @@
    "id": "f98b7c3c3e",
    "text": "The note that is left",
    "at": [
-    "studios/voices-close:26 leaving_only(goal)"
+    "studios/voices-close:32 leaving_only(goal)"
    ]
   },
   {

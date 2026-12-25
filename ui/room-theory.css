@@ -1,5 +1,14 @@
 /* Music of the world (ui/room-theory.js) */
 .r-theory h3 { margin: 0; font-size: 17px } .r-theory p { margin: 0 } .r-theory .pl-seg { flex-wrap: wrap }
+.r-theory .th-start {
+  display: flex; align-items: center; gap: 14px; text-align: start;
+  background: #e7efff; overflow-wrap: anywhere;
+}
+.th-start b { color: #24539f }
+.th-start small { display: block; margin-top: 3px; color: var(--pl-soft) }
+.r-theory .th-start:hover { background: #dce7fb }
+.th-results { display: grid; gap: 10px }
+.th-find { scroll-margin-top: 10px }
 .th-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; align-items: start } .th-sub { display: flex; flex-direction: column; gap: 10px }
 .th-top { display: flex; gap: 14px; align-items: center } .th-top svg { flex: none; color: #3566bf } .th-top p { color: var(--pl-soft); font-size: 13px }
 .th-less { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px } .r-theory .th-less button { width: 100%; display: flex; gap: 10px; align-items: center; text-align: start; padding: 5px 6px; border-radius: 9px; min-height: 44px } .r-theory .th-less button:hover { background: #eef0f0 }
@@ -7,7 +16,7 @@
 .th-far { font-size: 13px; color: var(--pl-soft) } .th-also { display: flex; flex-wrap: wrap; gap: 6px }
 .th-sub:has(.th-less) { grid-row: span 6 }
 .th-shelf { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; align-items: start } .th-one { display: flex; flex-direction: column; gap: 14px }
-.th-head { display: flex; gap: 14px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap } .th-head > div:first-child { flex: 1 1 260px } .th-head h3 { font-size: 26px; line-height: 1.2 } .th-native { font-weight: 500; font-size: 21px; margin-inline-start: 12px; color: var(--pl-soft) } .th-head p { color: var(--pl-soft) } .th-acts { display: flex; gap: 8px }
+.th-head { display: flex; gap: 14px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap } .th-head > div:first-child { flex: 1 1 260px } .th-head h3 { font-size: 26px; line-height: 1.2 } .th-native { font-weight: 500; font-size: 21px; margin-inline-start: 12px; color: var(--pl-soft) } .th-head p { color: var(--pl-soft) } .th-acts { display: flex; flex-wrap: wrap; gap: 8px }
 .th-pic { display: grid; grid-template-columns: minmax(280px, 440px) minmax(0, 1fr); gap: 22px } .th-side { display: flex; flex-direction: column; gap: 12px; min-width: 0 } .th-side p { max-width: 62ch; line-height: 1.5 } .th-sum b { font-size: 19px }
 .th-key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--pl-soft) } .th-key span { display: inline-flex; align-items: center; gap: 6px } .th-key i { width: 13px; height: 13px; border-radius: 50% }
 .th-varies { border-inline-start: 4px solid #b8740a; padding-inline-start: 11px } .th-soft { color: var(--pl-soft); font-size: 13px } .r-theory details { font-size: 13px; color: var(--pl-soft) } .r-theory summary { cursor: pointer; min-height: 24px }
@@ -20,4 +29,4 @@
 .th-example { display: grid; gap: 6px; min-width: 0 } .th-roll { position: relative; background: #f1f3f3; border-radius: 8px; overflow: hidden } .th-roll b { position: absolute; height: 7px; margin-top: -3px; border-radius: 3px } .th-roll .th-bar { position: absolute; top: 0; bottom: 0; width: 1px; background: #d3d9d9 } .th-now { position: absolute; top: 0; bottom: 0; width: 2px; background: #1c1e21 }
 .th-marks { position: relative; list-style: none; margin: 0; padding: 0; height: 28px } .th-marks li { position: absolute; top: 0; height: 26px; line-height: 26px; padding: 0 8px; border-inline-start: 3px solid #3566bf; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 @media (max-width: 1100px) { .th-pic { grid-template-columns: minmax(0, 1fr) } .th-ringbox { max-width: 440px; width: 100%; margin: 0 auto } }
-@media (max-width: 820px) { .th-marks li { padding: 0 3px } .r-theory .th-jump { display: inline-flex } .r-theory .th-find { min-height: 44px } .th-map, .th-shelf { grid-template-columns: minmax(0, 1fr) } .th-sub:has(.th-less) { grid-row: auto } .r-theory .rbar > .pl-seg { width: 100% } .r-theory .rbar > .pl-seg button { flex: 1 1 auto; padding: 0 8px; min-height: 40px } .r-theory .th-items .pl-b { min-height: 40px } .th-head h3 { font-size: 23px } .th-octave { margin: 0 12px } .th-octave:not(.same) { height: 208px } .th-octave .th-way:last-child { top: 184px !important } .r-theory .th-note { min-width: 28px; height: 44px; padding: 0 2px; font-size: 12px; max-width: 42px; border-radius: 12px } .r-theory .tight .th-note { min-width: 24px; width: 24px; padding: 0; font-size: 11px } .th-octave.same .th-keys i { top: 84px } .th-cents { display: block } .th-cents tr { display: flex; flex-wrap: wrap } }
+@media (max-width: 820px) { .th-marks li { padding: 0 3px } .r-theory .th-jump { display: inline-flex } .r-theory .th-find { min-height: 44px } .th-map, .th-shelf { grid-template-columns: minmax(0, 1fr) } .th-sub:has(.th-less) { grid-row: auto } .r-theory .rbar > .pl-seg { width: 100% } .r-theory .rbar > .pl-seg button { flex: 1 1 auto; padding: 0 8px; min-height: 40px } .r-theory .th-items .pl-b, .r-theory .th-acts .pl-b { min-height: 44px } .th-head h3 { font-size: 23px } .th-octave { margin: 0 12px } .th-octave:not(.same) { height: 208px } .th-octave .th-way:last-child { top: 184px !important } .r-theory .th-note { min-width: 28px; height: 44px; padding: 0 2px; font-size: 12px; max-width: 42px; border-radius: 12px } .r-theory .tight .th-note { min-width: 24px; width: 24px; padding: 0; font-size: 11px } .th-octave.same .th-keys i { top: 84px } .th-cents { display: block } .th-cents tr { display: flex; flex-wrap: wrap } }

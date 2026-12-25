@@ -74,7 +74,16 @@ root.S88LessonRoom.views.voices = (/** @type {any} */ c) => {
     live(who, [n.id, show, you && you.on, n.voices.map((/** @type {any} */ v) => +v.on).join('')].join(), () => { const l = [...who.children], held = l.indexOf(/** @type {any} */ (document.activeElement)); heads = n.voices.map((/** @type {any} */ v) => { const col = colour(n, v.name), b = h('button.vx-voice' + (you && you.on === v.name ? '.is-you' : ''), { type: 'button', 'aria-pressed': String(v.on), disabled: show, 'data-voice': v.name, style: '--at:' + col, onclick: () => ex('voices.hear', { voice: v.name }) }, player(v.sound, col), h('span', null, nice(v.name)), you && you.on === v.name ? h('small', null, msg('lesson-voices-you')) : null); return { b, name: v.name, on: v.on }; }); who.classList.toggle('is-many', heads.length > 3); who.replaceChildren(...heads.map((/** @type {any} */ q) => q.b)); if (held >= 0 && heads[held]) heads[held].b.focus(); });
     for (const q of heads) { const sounds = at != null && A.playing() && (q.on ? !!Room.noteAt(q.name, at) : !!you && you.on === q.name && Room.down()); if (q.b.classList.contains('is-singing') !== sounds) q.b.classList.toggle('is-singing', sounds); }
     const pick = !fin && st.pick || []; hide(picks, !pick.length);
-    live(picks, pick.join() + n.id + show, () => { const held = picks.contains(document.activeElement); picks.replaceChildren(...pick.map((/** @type {string} */ id) => { const x = shelf.get(id); return h('button.vx-pick', { type: 'button', 'aria-pressed': String(id === n.id), disabled: show, 'data-piece': id, onclick: () => ex('voices.use', { id }) }, x ? x.name : id); })); if (held) { const b = /** @type {any} */ (picks.querySelector('[aria-pressed=true]')); if (b) b.focus(); } });
+    live(picks, pick.join() + n.id + show, () => {
+      const held = picks.contains(document.activeElement);
+      picks.replaceChildren(...pick.map((/** @type {string} */ id) => {
+        const x = shelf.get(id);
+        const name = x ? shelf.recordWords(x, root.S88L10n.fromSource).name : id;
+        return h('button.vx-pick', { type: 'button', 'aria-pressed': String(id === n.id),
+          disabled: show, 'data-piece': id, onclick: () => ex('voices.use', { id }) }, name);
+      }));
+      if (held) picks.querySelector('[aria-pressed=true]')?.focus();
+    });
     // which voice you write, when there is more than one; a voice moved as a whole; a voice that comes in later
     hide(edits, may.length < 2); live(edits, may.join() + editing + show, () => { const held = [...edits.children].indexOf(/** @type {any} */ (document.activeElement)); edits.replaceChildren(...may.map((/** @type {string} */ v) => h('button.vx-pick', { type: 'button', 'aria-pressed': String(v === editing), disabled: show, onclick: () => { editing = v; } }, msg('lesson-voices-write-one', { voice: nice(v) })))); if (held >= 0) /** @type {any} */ (edits.children[held]).focus(); });
     const later = !fin && st.enter ? st.enter.filter((/** @type {string} */ v) => { const x = n.voices.find((/** @type {any} */ y) => y.name === v); return x && x.on; }) : []; hide(moves, fin || !st.move && !later.length);

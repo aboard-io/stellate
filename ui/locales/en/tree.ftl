@@ -5268,7 +5268,7 @@ tree-override = override
 # Track > Sound > Layer > Phrasing
 tree-overshoot = Overshoot
 
-# Choice for tracks.#.host.notes
+# Song > Theory
 tree-own = Own
 
 # Design

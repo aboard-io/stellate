@@ -227,6 +227,14 @@ function setLang(code, save = true) {
 
 const api = {
   t, el, table,
+  /** Text supplied by a file, with an optional translation in the active language.
+   * @param {string} id @param {string} text */
+  fromSource(id, text) {
+    if (pseudo.includes(current)) return stretch(text, current === 'ar-XB');
+    if (active === english || !active?.getMessage(id)?.value) return text;
+    const value = format(id);
+    return value === id ? text : value;
+  },
   /** is there such a message? (a name that is only known as the page runs: ui/os/core/menu.js) @param {string} id */
   has: id => !!english?.getMessage(id)?.value,
   languages, missing, choose, setLang, refresh, stretch,

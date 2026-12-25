@@ -43,7 +43,7 @@ To hear an entry:
 
 1. Open [the room](#room:theory/in).
 2. Press **Rhythms**.
-3. Choose a name in the list, or type a name or a country in the search field.
+3. Choose a name in the list, or type a name or a country in the search field. On a phone, press **Find** to reach it.
    The ring and the words show the new rhythm.
 4. Press **Hear**.
    The rhythm plays with drums of its own. Your song is left alone.
@@ -58,7 +58,7 @@ To take an example apart:
 2. Choose **Kotekan telu**, and press **Hear**.
    A line moves through the notes as they play.
 3. Press **Use in the song**.
-   Each part is on a track of its own, with its own sound.
+   Each part is on a track of its own, with its own sound and tuning.
 4. Mute one of the tracks to hear what the others leave out.
 
 ## Using a rhythm in a song
@@ -101,6 +101,8 @@ Choose **None** to take the guide away.
 
 ## Taking a rhythm lesson
 
+The button above the subjects offers a first lesson. When you come back, it offers to continue where you left off or to start the next lesson.
+
 The twelve rhythm lessons go from the pulse to playing late on purpose. Each takes a few minutes. The music goes round while you work, and a step is done when you have done what it asks.
 
 To do a lesson:
@@ -120,6 +122,8 @@ You can press **Skip**, or any mark in the row at the top, and take the steps in
 If a step asks for two hands, F is the left pad and J is the right.
 
 ## In SPL
+
+A record you supply with `thing=` stays with the song when you save it or copy a link. Look under **In this song** at the top of the list on its tab. A new scale replaces the old scale. **Undo** brings it back.
 
 [`theory.use`](ref/cmd-theory.md#theory-use) puts an entry in the song by its name, which is its folder and its file. This cell puts a North Indian cycle of ten beats in a new song.
 

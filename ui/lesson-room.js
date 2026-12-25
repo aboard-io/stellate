@@ -55,7 +55,15 @@ function mount(stage, what, host = {}) {
 
 /** @param {any} n @param {any} what @param {any} host @param {HTMLElement} say */
 function build(n, what, host, say) {
-  const w = n.w, A = w.S88App, C = w.S88C, U = w.S88State.U, M = w.S88, spec = A.room(), k = kit(), steps = spec.lesson || [];
+  const w = n.w, A = w.S88App, C = w.S88C, U = w.S88State.U, M = w.S88, spec = A.room(), k = kit();
+  // This kernel belongs to this lesson. Its own recap and Show me use the
+  // same words as the page, in the language of the page that opened it.
+  const theory = A.splPaths?.['studios/' + what.id]?.startsWith('studios/theory-');
+  if (theory && root.S88L10n.lang() !== 'en') {
+    Object.assign(spec, w.S88World.lessonWords(what.id, spec, root.S88L10n.fromSource));
+  }
+  const steps = spec.lesson || [], title = theory ? spec.title : sentence(spec.title);
+  n.el.setAttribute('aria-label', title);
   const step = () => A.roomStep(), ex = (/** @type {string} */ id, /** @type {any} */ a) => C.exec(id, a || {});
   const c = { w, A, C, U, M, spec, h, kit: k, step, ex, live, add: () => { if (host.add && view.add) host.add(view.add()); }, say: (/** @type {string} */ s) => { say.textContent = s; } };
   const make = views[spec.surface]; if (!make) throw new Error('There is no page yet for a ' + spec.surface + ' lesson');
@@ -65,7 +73,7 @@ function build(n, what, host, say) {
   // the top: where you are, and what to do with the whole of it
   const dots = h('ol.lr-dots', { 'aria-label': msg('lesson-room-steps') }, ...steps.map((/** @type {any} */ s, /** @type {number} */ i) => h('li', null, h('button', { type: 'button', title: sentence(s.goal), 'aria-label': msg('lesson-room-step', { index: i + 1, goal: sentence(s.goal) }), onclick: () => ex('room.step', { k: i }) }))));
   const framed = !!n.el.closest('.sys-ws-wrap'); // (its title and its script's button are there already)
-  const head = h('header.lr-head', null, ...(framed ? [] : [h('h2.lr-title', null, sentence(spec.title))]), dots, h('div.lr-tools', null,
+  const head = h('header.lr-head', null, ...(framed ? [] : [h('h2.lr-title', null, title)]), dots, h('div.lr-tools', null,
     ...(host.source && !framed ? [k.button(msg('lesson-room-edit-spl'), host.source, { title: msg('lesson-room-the-lesson-s-script') })] : []),
     ...(host.keep && !view.add ? [k.button(msg('lesson-room-keep-as-my-song'), () => host.keep(JSON.parse(JSON.stringify(M.song)), sentence(spec.title)), { title: msg('lesson-room-replace-the-open-song-with-the') })] : [])));
   // the step
@@ -85,7 +93,12 @@ function build(n, what, host, say) {
 
   const top = () => {
     const R = U.room, s = step(), fin = !!R.finished, watching = R.phase === 'show', sc = fin || watching || !steps.length ? null : A.roomScore();
-    live(count, fin + ':' + R.step, () => { count.textContent = fin || !steps.length ? '' : msg('lesson-room-step-of', { step: R.step + 1, steps: steps.length }); goal.textContent = fin ? msg('lesson-room-finished', { name: sentence(spec.title) }) : s ? sentence(s.goal) : ''; card.hidden = !steps.length; });
+    live(count, fin + ':' + R.step, () => {
+      count.textContent = fin || !steps.length ? '' :
+        msg('lesson-room-step-of', { step: R.step + 1, steps: steps.length });
+      goal.textContent = fin ? msg('lesson-room-finished', { name: title }) : s ? sentence(s.goal) : '';
+      card.hidden = !steps.length;
+    });
     live(ask, [fin, watching, R.step, watching ? R.said : ''].join(':'), () => { ask.textContent = fin ? msg('lesson-room-keep-playing-or-start-again-from') : watching ? sentence(R.said) || msg('lesson-room-watch-and-listen') : s ? String(s.ask || '') : ''; card.classList.toggle('is-watching', watching); });
     live(learned, R.praise || '', () => { learned.textContent = R.praise || ''; learned.classList.toggle('is-empty', !R.praise); });
     live(meter, sc ? [Math.round(sc.at * 200), sc.lo, sc.hi, sc.ok, sc.text].join(':') : '', () => {
