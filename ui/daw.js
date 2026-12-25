@@ -118,9 +118,9 @@ const sized = (cv, w, ht) => { const d = Math.min(2, devicePixelRatio || 1); cv.
 
 // ======================================================================= Arrange
 let ppb = 12, rh = 58;
-const headEl = (t, big) => { const tr = S().tracks[t], on = U.t === t, badge = tr.free && window.S88DawFreeForm ? h('span', { class: 'ff-badge' }, window.S88DawFreeForm.timeBaseBadge(tr.timeBase)) : null;
+const headEl = (t, big, said) => { const tr = S().tracks[t], on = U.t === t, badge = tr.free && window.S88DawFreeForm ? h('span', { class: 'ff-badge' }, window.S88DawFreeForm.timeBaseBadge(tr.timeBase)) : null;
   return h('div', { class: 'head' + (on ? ' on' : '') + (tr.mute ? ' off' : ''), style: { '--c': color(t), '--tint': tint(color(t)) }, onclick: e => { if (!e.target.closest('.btns, .pl-sl')) pickTrack(t); } },
-    h('span', { class: 'tile', title: SI.of(tr).name }, icon(SI.of(tr).id, 22)), h('button', { type: 'button', class: 'name', 'data-k': 'tr' + t, 'aria-pressed': String(on), oncontextmenu: e => { e.preventDefault(); trackMenu(e.currentTarget, t); } }, nice(tr.name), badge),
+    h('span', { class: 'tile', title: SI.of(tr).name }, icon(SI.of(tr).id, 22)), h('button', { type: 'button', class: 'name', 'data-k': 'tr' + t, 'aria-label': said || null, 'aria-pressed': String(on), oncontextmenu: e => { e.preventDefault(); trackMenu(e.currentTarget, t); } }, nice(tr.name), badge),
     h('span', { class: 'btns' }, h('button', { type: 'button', class: 'm s lamp', 'aria-label': msg('daw-solo-button', { name: nice(tr.name) }), title: msg('daw-hear-this-alone'), 'aria-pressed': String(!!tr.solo), onclick: () => act('track.solo', { t }) }, msg('daw-solo-short')), h('button', { type: 'button', class: 'm lamp', 'aria-label': msg('daw-mute-button', { name: nice(tr.name) }), title: msg('daw-mute'), 'aria-pressed': String(!!tr.mute), onclick: () => act('track.mute', { t }) }, msg('daw-mute-short'))),
     big && slider({ id: 'lv' + t, label: msg('daw-level-of', { name: nice(tr.name) }), value: tr.level, max: 100, color: color(t), set: set(['tracks', t, 'level'], 'LEVEL'), done: paint })); };
 const pickTrack = t => { U.t = t; U.pad = 0; U.sel = []; A.U.track = t; U.shut = false; if (['chords', 'mix', 'moves', 'video'].includes(U.tab)) U.tab = 'sound'; paint(); };

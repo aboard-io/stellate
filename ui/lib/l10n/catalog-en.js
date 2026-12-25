@@ -3336,11 +3336,6 @@ start-theory = Build a chord
 start-theory-about = Start with two notes. Try thirds, triads, inversions and sevenths.
 surface-a-recording-open-it = { $name }, a recording. Open it
 surface-add-to = { $what } to { $place }
-surface-all-of = All of { $name }
-surface-bars = { $count ->
-        [one] { $name }, one bar
-       *[other] { $name }, { $count } bars
-    }
 surface-chapter = Chapter
 surface-drag-to-make-longer-or-shorter = Drag to make { $name } longer or shorter
 surface-drag-to-resize-editor-double-click = Drag to resize editor (double-click to reset)
@@ -3458,6 +3453,12 @@ surface-part-said = { $count ->
     }
 surface-chord-said = { $chord }, bar { $bar }
 surface-track-said = { $name }, track { $index }. Plays in { $places }
+surface-track-said-all = { $name }, track { $index }. Plays in every part
+surface-track-said-clips = { $count ->
+        [one] { $name }, track { $index }. One clip
+       *[other] { $name }, track { $index }. { $count } clips
+    }
+surface-more-parts = { $count } more
 surface-track-said-empty = { $name }, track { $index }. Plays nothing yet
 surface-page-title = { $song }, a song in { -brand }
 surface-playing-now = Playing

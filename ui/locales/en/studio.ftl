@@ -2183,11 +2183,6 @@ start-theory-about = Start with two notes. Try thirds, triads, inversions and se
 surface-a-recording-open-it = { $name }, a recording. Open it
 # The label of a plus button. $what says what is added.
 surface-add-to = { $what } to { $place }
-surface-all-of = All of { $name }
-surface-bars = { $count ->
-        [one] { $name }, one bar
-       *[other] { $name }, { $count } bars
-    }
 surface-chapter = Chapter
 surface-drag-to-make-longer-or-shorter = Drag to make { $name } longer or shorter
 surface-drag-to-resize-editor-double-click = Drag to resize editor (double-click to reset)
@@ -2313,6 +2308,13 @@ surface-part-said = { $count ->
 surface-chord-said = { $chord }, bar { $bar }
 # Said by a screen reader: a track, and the parts of the song it plays in. PLACES is a list of names.
 surface-track-said = { $name }, track { $index }. Plays in { $places }
+surface-track-said-all = { $name }, track { $index }. Plays in every part
+surface-track-said-clips = { $count ->
+        [one] { $name }, track { $index }. One clip
+       *[other] { $name }, track { $index }. { $count } clips
+    }
+# The end of a list of names that was cut short.
+surface-more-parts = { $count } more
 surface-track-said-empty = { $name }, track { $index }. Plays nothing yet
 # The heading of the page, said by a screen reader: the song that is open.
 surface-page-title = { $song }, a song in { -brand }
