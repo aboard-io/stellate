@@ -610,3 +610,56 @@ declare module 'fs' { export function readFileSync(path: string, enc: string): s
 declare module 'path' { export function join(...parts: string[]): string; }
 /** a table of known keys, read by an open name (which may miss) */
 type BandTable<K extends string, V> = Record<K, V> & Record<string, V | undefined>;
+
+// ---- the genre slider (ui/genre-slider.js, docs/GENRE-SLIDER.md)
+type GenreSliderLayerId = 'feel' | 'drums' | 'bass' | 'harmony' | 'scale' | 'ornament' | 'instruments' | 'formMix';
+interface GenreSliderDeps { M?: any; band?: any; S?: any }
+type GenreSliderTargetSpec =
+  | string
+  | {
+      isTarget?: boolean;
+      genre?: string;
+      primary?: string;
+      blendGenre?: string;
+      secondary?: string;
+      blendAmount?: number;
+      mix?: number;
+      [k: string]: any;
+    };
+interface GenreSliderOpts {
+  crossings?: Record<string, number>;
+  position?: number;
+  layers?: Partial<Record<GenreSliderLayerId, number>> | null;
+  held?: Partial<Record<GenreSliderLayerId, number>> | null;
+  seed?: number;
+  deps?: GenreSliderDeps;
+}
+interface GenreSliderAccountRow {
+  id: GenreSliderLayerId;
+  name: string;
+  pos: number;
+  changed: boolean;
+  summary: string;
+}
+interface GenreSliderResult {
+  song: any;
+  targetName: string;
+  layers: Record<GenreSliderLayerId, number>;
+  account: GenreSliderAccountRow[];
+  summary: string;
+  metrics: { contourRatio: number; outOfScale: number; emptyParts: number };
+}
+interface GenreSliderApi {
+  LAYERS: readonly { id: GenreSliderLayerId; name: string; window: [number, number] }[];
+  LAYER_IDS: readonly GenreSliderLayerId[];
+  layerPositions(pos: number, overrides?: Partial<Record<GenreSliderLayerId, number>> | null,
+    crossings?: Record<string, number>): Record<GenreSliderLayerId, number>;
+  makeTarget(deps: GenreSliderDeps | undefined, spec: GenreSliderTargetSpec, seed?: number): any;
+  extractTune(song: any, band: any): any;
+  measureContour(orig: any, next: any, band: any): { matched: number; total: number; ratio: number; phraseEndsKept: boolean };
+  remapBarStep(step: number, src: any, dst: any): number;
+  slide(song: any, targetSpec: GenreSliderTargetSpec, opts?: GenreSliderOpts): GenreSliderResult;
+}
+interface Window {
+  S88GenreSlider: GenreSliderApi;
+}

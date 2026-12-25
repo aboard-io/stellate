@@ -461,7 +461,9 @@ const sendSong = () => {
   commitTimer = null; lastCommit = performance.now();
   // a whole song in while it plays (COMPOSE's MIX IN, its UNDO): the engine takes it at the next bar, the place kept
   const atBar = M.replaceAtBar; M.replaceAtBar = false;
-  const song = playedSong(M.song), edits = atBar ? null : patchEdits(sent, song);
+  // A/B monitoring changes only the live transport. Saves and exports use the open song.
+  const source = M.monitorSong?.() ?? M.song;
+  const song = playedSong(source), edits = atBar ? null : patchEdits(sent, song);
   if (edits && !edits.length) return;
   if (edits) { sendEdit('setValues', edits.map(e => e[0].length === 4 && e[0][2] === 'patterns' ? [e[0], JSON.parse(JSON.stringify(e[1], withGrooves))] : e)).then(ok => { if (ok === false || ok === 'false') { sent = null; M.commit(); } }); for (const [path, v] of edits) { let o = sent; for (let i = 0; i < path.length - 1; ++i) o = o[path[i]]; o[path[path.length - 1]] = v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; } return; }
   const places = atBar ? null : songEdits(sent, song);
@@ -470,7 +472,7 @@ const sendSong = () => {
     for (const k of new Set(places.map(e => e[0][0]))) { if (song[k] === undefined) delete sent[k]; else sent[k] = JSON.parse(JSON.stringify(song[k])); }
     return;
   }
-  const text = M.songForEngine();
+  const text = M.songForEngine(source);
   void sendEdit(atBar ? 'replaceSong' : 'setSong', text);
   sent = song && (song.v || 0) >= 3 ? JSON.parse(JSON.stringify(song)) : null;
 };
@@ -492,6 +494,7 @@ M.songJSON = () => JSON.stringify(M.song);
 // the engine's song (recorded notes, slices to a kit): to the screen's kernel as ops when it is there
 /** @param {string} [why] */
 async function fetchSong(why) {
+  if (M.monitorSong?.()) return; // (it plays another song than the open one)
   const json = await call('getSong');
   if (!json || json === 'null') return; // (it has none yet)
   if (M.onEngineSong && M.song) { const got = typeof json === 'string' ? JSON.parse(json) : json, H = /** @type {any} */ (M).hosts; const next = H ? H.strip(got, M.song) : got;
@@ -638,7 +641,8 @@ function onStatus(raw) {
   M.stutterOn = !!st.stutter;
   M.rec = st.resample ? { armed: st.resample === 1, on: st.resample === 2 } : null;
   if (st.tape) { M.tape.envelope = Float32Array.from(st.tape); M.tape.secs = st.tapeSecs || 0; M.tape.len = Math.round(M.tape.secs * M.sampleRate()); }
-  if (!commitTimer && sentRevision === receivedRevision) applyParams(st.params);
+  // (while the original is heard beside a changed song, the engine's values are the original's: they are not written here)
+  if (!commitTimer && sentRevision === receivedRevision && !M.monitorSong?.()) applyParams(st.params);
   if (songVersion >= 0 && st.songVersion !== songVersion) fetchSong('RECORDED').then(() => { M.onRecord && M.onRecord(); });
   songVersion = st.songVersion;
   if (st.cube) Object.assign(M.cubeJob, st.cube);
@@ -929,7 +933,7 @@ M.tapeEnvelope = cols => { // the 256 peaks the engine sends, resampled to cols
   return out;
 };
 M.chop = async (si, how, bpm, n) => { const sl = await call('chop', si, how, bpm, n); if (M.samples[si]) M.samples[si].slices = sl; return sl; };
-M.slicesToKit = async (t, si) => { M.flush(); const ok = await call('slicesToKit', t, si); if (ok) await fetchSong('SLICES TO KIT'); return ok; };
+M.slicesToKit = async (t, si) => { if (M.monitorSong?.()) return false; M.flush(); const ok = await call('slicesToKit', t, si); if (ok) await fetchSong('SLICES TO KIT'); return ok; };
 M.importSample = async (arrayBuffer, name, quiet) => { const i = await call('importSample', toBase64(arrayBuffer), name); if (i >= 0 && !quiet) await refreshSamples(); return i; };
 // an imported sample made a zone of an instrument (ui/os/core/instrument.js): {group, root, lo, hi, vel, rr, tune, loop, peak}
 M.sampleZone = async (i, o, quiet) => { const ok = await call('sampleZone', i, o); if (ok) { M.samples[i] = /** @type {any} */ (null); /* (fetched again below) */ if (!quiet) await refreshSamples(); } return ok; };

@@ -851,6 +851,72 @@
     "tempo",
     "design.genre.feel"
    ]
+  },
+  "slide_to": {
+   "about": "Sets the genre slider target and moves the open song toward it.",
+   "params": {
+    "target": "(string) The target genre name, such as `\"JAZZ\"`.",
+    "pos": "(number) The slider position, from 0 to 100."
+   },
+   "returns": "`none`",
+   "example": "use \"genres\"\nband.newSong genre=\"MINUET\"\nslide_to(\"JAZZ\", 50)\nsay song.bpm",
+   "see": [
+    "slide_blend",
+    "slide_layer",
+    "band.slider"
+   ]
+  },
+  "slide_blend": {
+   "about": "Mixes two genres as the slider target and moves the open song toward that mixture.",
+   "params": {
+    "target": "(string) The primary target genre, such as `\"JAZZ\"`.",
+    "other": "(string) The second genre to mix in, such as `\"DASTGAH\"`.",
+    "mix": "(number) How much of the second genre to mix in, from 0 to 100.",
+    "pos": "(number) The slider position, from 0 to 100."
+   },
+   "returns": "`none`",
+   "example": "use \"genres\"\nband.newSong genre=\"MINUET\"\nslide_blend(\"JAZZ\", \"DASTGAH\", 50, 75)\nsay song.scale",
+   "see": [
+    "slide_to",
+    "slide_hold",
+    "band.sliderTarget"
+   ]
+  },
+  "slide_layer": {
+   "about": "Sets and holds one layer of the genre slider independently of the main slider.",
+   "params": {
+    "layer": "(string) One of `\"feel\"`, `\"drums\"`, `\"bass\"`, `\"harmony\"`, `\"scale\"`, `\"ornament\"`, `\"instruments\"` or `\"formMix\"`.",
+    "value": "(number) The layer position, from 0 to 100."
+   },
+   "returns": "`none`",
+   "example": "use \"genres\"\nband.newSong genre=\"MINUET\"\nslide_to(\"JAZZ\", 0)\nslide_layer(\"drums\", 80)",
+   "see": [
+    "slide_hold",
+    "band.sliderLayer"
+   ]
+  },
+  "slide_hold": {
+   "about": "Holds a layer of the genre slider at its current position, or releases it back to follow the main slider.",
+   "params": {
+    "layer": "(string) The layer name to hold or release.",
+    "on": "(boolean) `true` to hold, `false` to release."
+   },
+   "returns": "`none`",
+   "example": "use \"genres\"\nband.newSong genre=\"MINUET\"\nslide_hold(\"harmony\", true)\nslide_to(\"JAZZ\", 75)",
+   "see": [
+    "slide_layer",
+    "band.sliderHold"
+   ]
+  },
+  "slide_reset": {
+   "about": "Returns the genre slider to 0, releases all held layers and restores the starting song unchanged.",
+   "params": {},
+   "returns": "`none`",
+   "example": "use \"genres\"\nband.newSong genre=\"MINUET\"\nslide_to(\"JAZZ\", 50)\nslide_reset()",
+   "see": [
+    "slide_to",
+    "band.sliderReset"
+   ]
   }
  }
 }

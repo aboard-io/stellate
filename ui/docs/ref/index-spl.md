@@ -152,6 +152,15 @@ This index lists every function, library function, command and block word of SPL
 - [band.pick](cmd-band.md#band-pick), Band and composer commands
 - [band.play](cmd-band.md#band-play), Band and composer commands
 - [band.seed](cmd-band.md#band-seed), Band and composer commands
+- [band.slider](cmd-band.md#band-slider), Band and composer commands
+- [band.sliderCommit](cmd-band.md#band-slidercommit), Band and composer commands
+- [band.sliderCompare](cmd-band.md#band-slidercompare), Band and composer commands
+- [band.sliderCross](cmd-band.md#band-slidercross), Band and composer commands
+- [band.sliderHold](cmd-band.md#band-sliderhold), Band and composer commands
+- [band.sliderLayer](cmd-band.md#band-sliderlayer), Band and composer commands
+- [band.sliderReset](cmd-band.md#band-sliderreset), Band and composer commands
+- [band.sliderSeed](cmd-band.md#band-sliderseed), Band and composer commands
+- [band.sliderTarget](cmd-band.md#band-slidertarget), Band and composer commands
 - [band.undo](cmd-band.md#band-undo), Band and composer commands
 - [BANDPASS](words-dsp.md#bandpass), Sound program nodes
 - [bands](lib-broadcast.md#bands), The broadcast library
@@ -2360,7 +2369,12 @@ This index lists every function, library function, command and block word of SPL
 - [SLEW](words-dsp.md#slew), Sound program nodes
 - [slice](functions.md#slice), Built-in functions
 - [slide](lib-songs.md#slide), The songs library
+- [slide_blend](lib-genres.md#slide-blend), The genres library
+- [slide_hold](lib-genres.md#slide-hold), The genres library
+- [slide_layer](lib-genres.md#slide-layer), The genres library
 - [slide_path](lib-cube-paths.md#slide-path), The cube-paths library
+- [slide_reset](lib-genres.md#slide-reset), The genres library
+- [slide_to](lib-genres.md#slide-to), The genres library
 - [slideon](lib-room.md#slideon), The room library
 - [slider](lib-controls.md#slider), The controls library
 - [sliderrange](lib-room.md#sliderrange), The room library
