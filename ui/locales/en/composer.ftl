@@ -920,7 +920,6 @@ genre-write-as = Write a genre as: let genre = { "{" }name: "MINE", from: "HOUSE
 # The genre slider. Both the master and the crossings use the same 0 to 100 scale.
 # An estimate for a song with no genre of its own.
 compose-slider-near = Near { $name }
-compose-slider-play = Play
 compose-slider-pair = { $name } + { $second }
 compose-slider-add = Mix with another genre. Current choice is { $name }.
 compose-slider-choose = Choose a target genre. Current target is { $name }.

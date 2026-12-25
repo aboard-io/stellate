@@ -621,7 +621,6 @@ genre-unknown-field-in-try = is not a field of { $group }. Try { $word }
 genre-unknown-field-try = is not a field of a genre. Try { $word }
 genre-write-as = Write a genre as: let genre = { "{" }name: "MINE", from: "HOUSE"{ "}" }
 compose-slider-near = Near { $name }
-compose-slider-play = Play
 compose-slider-pair = { $name } + { $second }
 compose-slider-add = Mix with another genre. Current choice is { $name }.
 compose-slider-choose = Choose a target genre. Current target is { $name }.
