@@ -1,43 +1,79 @@
-# HIP-HOP SOUL
+# HIP-HOP SOUL: a singer with an ache in her voice over somebody else's rap beat, with the record still
+# crackling.
 let genre = {
-  name: "HIP-HOP SOUL", from: "BOOM BAP", group: "R&B", year: 1992, tempo: 94,
-  feel: {swing: 56},
-  key: "F", scale: "minor", tune_scale: "minor",
+  name: "HIP-HOP SOUL", from: "BOOM BAP", group: "R&B", year: 1992, tempo: [88, 100],
+  feel: {swing: 58},
+  key: ["C", "D", "F"], scale: "minor", tune_scale: "minor",
   harmony: {
-    verse: [[1, 4, 1, 4], [1, 6, 4, 5]], chorus: [[1, 4, 1, 4], [6, 7, 5, 5]],
-    bridge: [4, 4, 5, 5], held: true, lean: true, split: true,
+    verse: [[1, 1, 4, 4], [1, 4, 1, 4]], chorus: [[1, 4, 6, 5], [6, 7, 1, 1]],
+    bridge: [4, 4, 5, 5], held: true, lean: true,
   },
-  form: {even: false, sections: none},
+  form: {
+    even: false,
+    sections: [{role: "intro", name: "LOOP COMES UP", bars: 4, with: ["chords", "drums", "texture", "voice"]}, {role: "verse", name: "WHAT I NEED", bars: 8, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "chorus", name: "SEARCHING", bars: 8}, {role: "verse", name: "WHAT I GOT", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "voice"]}, {role: "chorus", name: "SEARCHING", bars: 8}, {role: "bridge", name: "HER ALONE", bars: 8, with: ["chords", "bass", "lead", "voice"]}, {role: "chorus", name: "SEARCHING", bars: 8, times: 2}, {role: "outro", name: "BEAT GOES HOME", bars: 8, with: ["drums", "bass", "chords", "texture", "voice"]}],
+  },
   dials: {
-    melisma: 30, dropouts: 15, rich: 35, ghosts: none, chops: 15, lilt: none, pocket: 60,
-    wear: 15,
+    melisma: 18, dropouts: 12, rich: 20, ghosts: none, chops: 10, lilt: none, pocket: 60,
+    wear: 20,
   },
   drums: {
-    kick: [0, 6, 10],
-    snare: [4, 12],
-    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
-    open_hat: [],
-    then: [{kick: [0, 3, 10, 11], snare: [4, 12]}],
-    kit: "Boom kit, sampled", level: 0, reverb: 19, effect: {type: "warm", amount: 30, mix: 60},
+    kick: [{at: 0, hard: true}, {at: 2, chance: 30}, {at: 7, chance: 50}, 10],
+    open_hat: [{at: 6, chance: 30}],
+    then: [{kick: [{at: 0, hard: true}, 3, 10, {at: 11, chance: 60}], snare: [{at: 4, hard: true}, {at: 12, hard: true}]}],
+    level: 0, effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
-    sound: "Finger bass, model", player: "UPRIGHT", level: 2,
-    effect: {type: "warm", amount: 35, mix: 70},
+    sound: "Finger bass, model", level: 0, effect: {type: "warm", amount: 35, mix: 70},
   },
   chords: {
-    sound: "Tine piano, model", pan: -15, chorus: 40, reverb: 30,
-    effect: {type: "warm", amount: 45, mix: 60},
-    moves: {shape: "tremolo", depth: 22, every: "1/8"},
+    sound: "Upright piano, model", player: "PIANO LOOP", level: -6, pan: -15, chorus: 40,
+    reverb: 30, effect: {type: "warm", amount: 45, mix: 60}, moves: none,
   },
   lead: {
-    player: "SINGER", phrases: "hold", in_thirds: true, sings: "SOUL", level: -2, dark: 1,
-    pan: 13, chorus: 20, echo: 0, reverb: 52,
-    moves: {shape: "wobble", depth: 12, every: "1 bar"},
+    player: "SINGER", phrases: "hold", sings: "SOUL", level: 0, pan: 13, chorus: 20, echo: 0,
+    reverb: 30, moves: {shape: "wobble", depth: 12, every: "1 bar"},
     grows: {type: "TAPE", low: 8, high: 22},
   },
-  comping: {style: "smooth keys"},
   melody: {
     style: "smooth soul", range: [-3, 7], leaps: 16, repeats: 30, phrases: {aaba: 1, abab: 3},
   },
+  rhythm: {
+    sound: "Muted guitar, sampled", plays: "funk", player: "SAMPLED GTR", level: -14,
+  },
+  texture: {sound: "Dusty table", line: [[0, 1, 64]], player: "CRACKLE", level: -28},
+  voice: {
+    sound: "Alto trio, sung", plays: "answers", player: "BACKGROUNDS", level: 0,
+  },
   style: {sound: "soul", mix: "R&B", glue: 4},
+}
+
+let reading = {
+  defines: [
+    "Full-voiced soul singing on a sampled hip-hop beat",
+    "Loops from funk and rap records everybody knew",
+    "Rough edges kept, in the beat and in the voice",
+    "Words about pain and wanting better",
+    "Clothes and attitude from hip-hop",
+  ],
+  tempo: [84, 104],
+  meter: ["4/4"],
+  scale: ["minor"],
+  steps: {kick: [0], snare: [4, 12]},
+  chords: "many",
+  has: ["12-bit kick|12-bit", "bass", "upright piano", "guitar", "singer", "alto trio"],
+  lacks: ["boom kick", "brass", "synth", "organ"],
+  rhythm: "A break or its copy, hard on two and four, with the kick of a rap record.",
+  melody: "Gospel lines, bent and pushed, over a loop that does not follow them.",
+  harmony: "Whatever the loop has: one or two minor sevenths; a round for the hook.",
+  instruments: "Sampler, drum machine, bass, piano or guitar loop, voices.",
+  form: "Verses and hooks as in R&B; the beat is left to run at the end.",
+  production: "Drums as loud as on a rap record, voices dry, vinyl left in.",
+  who: "Mary J. Blige, Jodeci, Faith Evans, TLC, SWV, Total; Sean Combs, Chucky Thompson, DeVante Swing",
+  where: "New York and New Jersey, with singers from the Carolinas",
+  when: "1991 to about 1998",
+  from: ["new jack swing", "boom bap", "gospel", "soul"],
+  led_to: ["neo soul", "the rap and singing duets of today"],
+  hear: ["What's the 411?, Mary J. Blige, 1992", "My Life, Mary J. Blige, 1994"],
+  articles: ["Hip-hop soul", "Mary J. Blige", "Jodeci"],
+  sure: "well",
 }

@@ -1,27 +1,85 @@
-# QUIET STORM
+# QUIET STORM: midnight radio. Electric piano, a brushed drum, strings a long way off, a saxophone, and a voice
+# that is in no hurry at all.
 let genre = {
   name: "QUIET STORM", from: "PHILLYSOUL", group: "R&B", year: 1975, place: "Los Angeles",
-  tempo: 72,
+  tempo: [62, 76], key: ["D#", "F", "G#"],
   harmony: {
     verse: [[1, 6, 4, 5, 1, 6, 2, 5], [{chord: 4, as: "maj7"}, {chord: 3, as: "m7"}, {chord: 2, as: "m9"}, {chord: 1, as: "maj7"}, {chord: 4, as: "maj7"}, {chord: 3, as: "m7"}, {chord: 2, as: "m9"}, {chord: 5, as: "13"}]],
     chorus: [[1, 6, 4, 5, 1, 6, 2, 5], [{chord: 2, as: "m9"}, {chord: 5, as: "13"}, {chord: 1, as: "maj7"}, {chord: 1, as: "maj7"}, {chord: 2, as: "m9"}, {chord: 5, as: "13"}, {chord: 3, as: "m7"}, {chord: 6, as: "7"}]],
+    held: true,
+  },
+  form: {
+    sections: [{role: "intro", name: "RAIN OUTSIDE", bars: 8, with: ["chords", "rhythm", "texture"]}, {role: "verse", name: "LIGHTS LOW", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "HIGH AND SOFT", bars: 8}, {role: "verse", name: "LOWER STILL", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "HIGH AND SOFT", bars: 8}, {role: "solo", name: "SAX AT THE DOOR", bars: 8, with: ["drums", "bass", "chords", "counter", "rhythm"]}, {role: "chorus", name: "HIGH AND SOFT", bars: 8}, {role: "outro", name: "TILL MORNING", bars: 8, with: ["chords", "rhythm", "texture", "counter"], tempo: [100, 80]}],
   },
   dials: {
-    melisma: 25, thirds: none, answers: none, octaves: none, rich: 50, pocket: 62, slows: 20,
-    swells: 20, touch: 62,
+    melisma: 18, thirds: none, answers: none, octaves: none, strum: none, rich: 50, pocket: 62,
+    slows: 20, swells: 20, touch: 60, space: 62,
   },
   drums: {
-    kick: [0, 10],
+    kick: [{at: 0, hard: true}, {at: 7, chance: 30}, 10],
+    snare: [],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [],
+    rim: [4, 12],
     then: [{kick: [0, 7, 10]}],
-    kit: "Brush kit, sampled", level: 1, reverb: 26,
+    kit: "Brush kit, sampled", level: 8, reverb: 22,
   },
-  bass: {level: 2, reverb: 0},
-  chords: {sound: "Tonewheel organ, model", pan: -3},
-  lead: {sings: "SMOOTH", pan: 3, reverb: 53},
+  bass: {level: 0, reverb: 0},
+  chords: {
+    level: 0, pan: -10, effect: {type: "phaser", amount: 30, mix: 45},
+    moves: {shape: "tremolo", depth: 20, every: "1/8"},
+  },
+  lead: {sings: "FALSETTO", pan: 3, reverb: 40},
   bassline: {style: "smooth soul"},
-  comping: {style: "smooth keys"},
-  melody: {style: "soul", notes: [3, 7], offbeat: 40, held: 92, rests: 42},
+  melody: {style: "smooth soul", triplets: 14, held: 90, rests: 46},
+  percussion: {
+    sound: "Hand drum kit, model", steps: {hat: [2, 6, 10, 14], bell: [{at: 30, chance: 60}]},
+    player: "SHAKER", level: 16,
+  },
+  rhythm: {
+    sound: "Electric guitar, model", plays: "sparse", player: "GUITAR", level: 0,
+  },
+  texture: {
+    sound: "String section, sampled", plays: "held", player: "STRINGS", level: -18,
+  },
+  counter: {
+    sound: "Alto sax, model",
+    line: [[2, 5, 2], [4, 6, 2], [6, 8, 10], [20, 7, 2], [22, 5, 10], [36, 3, 2], [38, 5, 2], [40, 6, 8], [50, 5, 2], [52, 3, 2], [54, 2, 10]],
+    player: "ALTO SAX", level: 0,
+  },
+  voice: {sound: "Alto trio, sung", plays: "held", player: "WHISPERERS", level: 0},
   style: {mix: "R&B"},
+}
+
+let reading = {
+  defines: [
+    "Slow, late, and meant for two",
+    "Electric piano with a wavering shine",
+    "A light, high voice, nearly a whisper",
+    "Jazz chords from a soul band",
+    "A saxophone that takes a turn",
+    "Songs that run into one another on the radio",
+  ],
+  tempo: [56, 80],
+  meter: ["4/4"],
+  scale: ["major"],
+  steps: {kick: [0]},
+  chords: "many",
+  has: ["brush", "bass", "tine piano", "guitar", "alto sax", "string", "singer", "alto trio"],
+  lacks: ["boom kick", "brass", "crowd", "clap"],
+  rhythm: "A slow four with a stick on the rim, not a snare; the bass leaves long rests.",
+  melody: "Falsetto lines with long holds and longer pauses.",
+  harmony: "Major sevenths, minor ninths and thirteenths, going round by steps and fifths.",
+  instruments: "Electric piano, bass, brushed drums, soft guitar, saxophone, strings, voices.",
+  form: "Slow entrance, two verses and refrains, saxophone, and no hurry to stop.",
+  production: "Smooth and near, long echo, nothing sharp.",
+  who: "Smokey Robinson, whose song gave the name; Luther Vandross, Anita Baker, Sade, Freddie Jackson, Al Jarreau, the Isley Brothers' ballads",
+  where: "Washington, on WHUR; then every city with a black station",
+  when: "The song is of 1975, the programme of 1976; at its height in the 1980s",
+  from: ["Philadelphia soul", "jazz ballads", "soft soul"],
+  led_to: ["contemporary R&B", "smooth jazz", "slow jams of the 1990s"],
+  hear: ["A Quiet Storm, Smokey Robinson, 1975", "Rapture, Anita Baker, 1986"],
+  articles: ["Quiet storm", "Slow jam", "Contemporary R&B"],
+  sure: "well",
+  own: ["Rapture", "The rim in place of the snare as the sound of it"],
 }
