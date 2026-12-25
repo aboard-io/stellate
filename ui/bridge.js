@@ -176,8 +176,8 @@
 //       LFO's, a closed-form shape's in LFO SHAPES; null for a generator: docs/CUBE.md, the LFO cube),
 //     filtPos: [n] (where the newest voice's filter is: [cut, res, env] in the patch's units, CUT and RES with their routes
 //       and lanes; null with no voice or no filter),
-//     post: [n] (the first POST OFFICE on each track, or null: {now, hole, letters, snail, ate, frith, len, shut, weighed, rung,
-//       lost, bar}, times in sixteenths: docs/POST-OFFICE.md),
+//     post: [n] (the first POST OFFICE that is on, on each track, or null: {now, hole, letters, snail, ate, frith, len, shut, weighed, rung,
+//       lost, bar, quiet}, times in sixteenths: docs/POST-OFFICE.md),
 //     eq: [n] (each strip EQ as heard, a lane applied: [low, mid, midF, high] 0..127; null when flat or off),
 //     playPos: [n] (where the sounding voices read, for a cursor over a waveform or a cube: up to four voices, the most
 //       recent first, each SAMPLE or TABLE operator: {op, voice, kind: 'SAMPLE', sample (its name), pos 0..1 through the

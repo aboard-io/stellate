@@ -11,23 +11,29 @@ const KNOBS = [ // (the insert's settings by their place; MIX is the insert's ow
   { id: 'mistakes', k: 5, get name() { return msg('post-office-mistakes'); }, get about() { return msg('post-office-mistakes-help'); } },
   { id: 'mix', k: -1, get name() { return msg('post-office-mix'); }, get about() { return msg('post-office-mix-help'); } },
 ];
+const FIRST = ['again', 'mistakes'], SWITCHES = 7; // (always at hand; and where the insert's six switches begin, in this order)
+const PRESETS = { // (ui/spl/presets/inserts)
+  'An ordinary day': () => msg('post-office-start-day'), 'Plain eighths by post': () => msg('post-office-start-eighths'), 'Plain quarters by post': () => msg('post-office-start-quarters'),
+  'Dub by post': () => msg('post-office-start-dub'), 'Christmas rush': () => msg('post-office-start-rush'),
+};
 const MISTAKES = {
-  SAW: { get name() { return msg('post-office-do-saw'); }, get card() { return msg('post-office-card-saw'); } },
-  RETURN: { get name() { return msg('post-office-do-return'); }, get card() { return msg('post-office-card-return'); } },
-  NEXTDOOR: { get name() { return msg('post-office-do-nextdoor'); }, get card() { return msg('post-office-card-nextdoor'); } },
-  SNAIL: { get name() { return msg('post-office-do-snail'); }, get card() { return msg('post-office-card-snail'); } },
-  CLOSING: { get name() { return msg('post-office-do-closing'); }, get card() { return msg('post-office-card-closing'); } },
-  LOST: { get name() { return msg('post-office-do-lost'); }, card: null },
+  SAW: { get may() { return msg('post-office-may-saw'); }, get name() { return msg('post-office-do-saw'); }, get card() { return msg('post-office-card-saw'); } },
+  RETURN: { get may() { return msg('post-office-may-return'); }, get name() { return msg('post-office-do-return'); }, get card() { return msg('post-office-card-return'); } },
+  NEXTDOOR: { get may() { return msg('post-office-may-nextdoor'); }, get name() { return msg('post-office-do-nextdoor'); }, get card() { return msg('post-office-card-nextdoor'); } },
+  SNAIL: { get may() { return msg('post-office-may-snail'); }, get name() { return msg('post-office-do-snail'); }, get card() { return msg('post-office-card-snail'); } },
+  CLOSING: { get may() { return msg('post-office-may-closing'); }, get name() { return msg('post-office-do-closing'); }, get card() { return msg('post-office-card-closing'); } },
+  LOST: { get may() { return msg('post-office-may-lost'); }, get name() { return msg('post-office-do-lost'); }, card: null },
 };
 const RARE = { SAW: 1, RETURN: 1, NEXTDOOR: 1 }; // (these happen every few bars: a card now and then is enough)
 
 /** the cards on the counter: one at a time, few and far between. tick(status, seconds) gives the text to show, or '' */
 function cards() {
-  let shown = '', until = 0, quiet = 0, was = null, noSnail = false, asked = '';
+  let shown = '', until = 0, quiet = 0, bell = true, was = null, noSnail = false, asked = '';
   const at = {};
   const put = (text, now, id) => { shown = text; until = now + 5.5; quiet = now + 14; if (id) at[id] = now; };
   return {
     want(id) { asked = id; }, // (made by hand: it has its card whatever was last)
+    rung() { if (bell) shown = ''; bell = false; },
     tick(s, now) {
       if (s && was) for (const who of ['frith', 'len']) {
         const id = s[who].do, d = MISTAKES[id];
@@ -37,7 +43,9 @@ function cards() {
         asked = '';
       }
       if (s && !noSnail && s.ate >= 7 && now > quiet) { noSnail = true; put(msg('post-office-card-no-snail'), now); }
+      if (s?.letters.length) this.rung();
       was = s;
+      if (bell) return msg('post-office-card-bell'); // (until there is something in the post)
       if (now > until) shown = '';
       return shown;
     },
@@ -47,13 +55,19 @@ function cards() {
 /** what the engine said, as the picture wants it @param {any} n @param {number} now */
 function scene(n, now) {
   const doing = d => ({ do: d?.[0] || '', since: d?.[1] || 0, for: d?.[2] || 0 });
-  if (!n) return { now, hole: 2, letters: [], snail: { row: 3, col: 0, size: 0, out: 1 }, ate: 0, frith: doing(), len: doing(), shut: 0, weighed: { id: 0, at: -1e9, weight: 0 }, rung: -1e9, lost: 0, bar: 0 };
+  if (!n) return { now, hole: 2, letters: [], snail: { row: 3, col: 0, size: 0, out: 1 }, ate: 0, frith: doing(), len: doing(), shut: 0, weighed: { id: 0, at: -1e9, weight: 0 }, rung: -1e9, lost: 0, bar: 0, quiet: 0 };
   return {
-    now, hole: n.hole || 2, ate: n.ate, shut: n.shut, rung: n.rung, lost: n.lost, bar: n.bar,
+    now, hole: n.hole || 2, ate: n.ate, shut: n.shut, rung: n.rung, lost: n.lost, bar: n.bar, quiet: n.quiet > 0.5 ? n.quiet + Math.max(0, now - n.now) : 0,
     letters: n.letters.map(([id, due, row, weight, times, eaten, flags]) => ({ id, due, row, weight, times, eaten, flags })),
     snail: { row: n.snail[0], col: n.snail[1], size: n.snail[2], out: n.snail[3] },
     frith: doing(n.frith), len: doing(n.len), weighed: { id: n.weighed[0], at: n.weighed[1], weight: n.weighed[2] },
   };
+}
+
+/** what is over each hole: the beat it is on, or the part of the beat, for a hole of so many sixteenths @returns {string[]} */
+function counts(now, hole) {
+  const round = hole * 8, from = Math.floor(now / round + 1e-6) * round, part = ['', msg('post-office-count-e'), msg('post-office-count-and'), msg('post-office-count-a')];
+  return Array.from({ length: 8 }, (_, k) => { const at = from + k * hole; return at % 4 ? part[at % 4] : String((((at / 4) % 4) + 4) % 4 + 1); });
 }
 
 let page;
@@ -71,6 +85,7 @@ function mount(el) {
   const calm = root.matchMedia('(prefers-reduced-motion: reduce)');
   const canvas = h('canvas', { 'aria-hidden': 'true' }), speech = h('div', { class: 'po-read', role: 'status', 'aria-atomic': 'true' });
   const card = h('div', { class: 'po-card', hidden: true, 'aria-hidden': 'true' });
+  const days = h('b'), notice = h('div', { class: 'po-notice' }, h('span', null, msg('post-office-notice')), days); // (on the counter's front, when no card is)
   let width = 0, height = 0, scale = 0;
   const paint = () => { art = root.S88PostOfficeArt.make(canvas, { still: calm.matches }); width = 0; };
   paint(); calm.addEventListener('change', paint);
@@ -87,7 +102,7 @@ function mount(el) {
 
   // ------------------------------------------------------------------ the controls
   const button = (id, label, go, more = {}) => h('button', { type: 'button', class: 'pl-b', 'data-k': id, onclick: go, ...more }, label);
-  const ring = () => { if (run('post.bell') !== false) say(msg('post-office-rang')); };
+  const ring = () => { said.rung(); if (run('post.bell') !== false) say(msg('post-office-rang')); };
   const bell = button('bell', msg('post-office-bell'), ring, { title: msg('post-office-bell-help') });
   const list = (id, label, items, about) => {
     const words = h('span'), b = button(id, [words, icon('down', 14)], () => P.menu(b, items(), { label }), { 'aria-haspopup': 'menu', title: about });
@@ -101,8 +116,9 @@ function mount(el) {
   const track = list('track', msg('post-office-on'), () => M.song.tracks.map((_, t) => ({
     label: trackName(t), on: t === here, off: !A.postOffice(M.song, t) && !C.can('post.use', { t }), go() { open(t); track.focus(); } })), msg('post-office-on-help'));
   const rounds = () => [msg('post-office-half-bar'), ...[1, 2, 4].map(count => msg('count-bars', { count }))];
+  const holes = () => [msg('post-office-holes-sixteenths'), msg('post-office-holes-eighths'), msg('post-office-holes-quarters'), msg('post-office-holes-halves')];
   const round = list('round', msg('post-office-round'), () => rounds().map((label, value) => ({
-    label, on: (insert()?.p[0] ?? 1) === value, go() { const q = at(); run('insert.param', { ...q, k: 0, value }); round.focus(); } })), msg('post-office-round-help'));
+    label, note: holes()[value], on: (insert()?.p[0] ?? 1) === value, go() { const q = at(); run('insert.param', { ...q, k: 0, value }); round.focus(); } })), msg('post-office-round-help'));
   const door = list('door', msg('post-office-next-door'), () => [{ label: msg('post-office-nobody'), on: !insert()?.p[6], go() { run('post.nextDoor'); door.focus(); } },
     ...M.song.tracks.map((_, t) => ({ label: trackName(t), t, on: insert()?.p[6] === t + 1, go() { run('post.nextDoor', { track: t }); door.focus(); } })).filter(x => x.t !== here)], msg('post-office-next-door-help'));
   const mistake = button('make', [msg('post-office-make'), icon('down', 14)], () => P.menu(mistake, Object.entries(MISTAKES).map(([id, d]) => ({
@@ -117,8 +133,22 @@ function mount(el) {
     e.now = x => (k < 0 ? x.mix : x.p[k]) ?? 0;
     return e;
   });
-  const bar = h('div', { class: 'rbar', role: 'group', 'aria-label': msg('post-office-controls') },
-    h('div', null, bell, mistake, track, round, door), h('div', null, sliders));
+  const start = button('start', [msg('post-office-start'), icon('down', 14)], () => P.menu(start, Object.entries(PRESETS).map(([name, label]) => ({
+    label: label(), go() { const q = at(); if (q) run('preset.load', { for: 'insert', name, ...q }); start.focus(); } })),
+  { label: msg('post-office-start') }), { 'aria-haspopup': 'menu', title: msg('post-office-start-help') });
+  const may = Object.values(MISTAKES).map((d, i) => {
+    const k = SWITCHES + i, b = button('may' + i, d.may, () => { const q = at(); if (q) run('insert.param', { ...q, k, value: insert().p[k] === 0 ? 1 : 0 }); });
+    b.show = x => aria(b, 'pressed', x.p[k] !== 0); return b;
+  });
+  // The bell, a mistake, and the two sliders that change it most stay out. The rest is behind one button; on a desk the
+  // track and the round are out as well
+  const more = button('more', [msg('post-office-more'), icon('down', 14)], () => { fold.hidden = !fold.hidden; aria(more, 'expanded', !fold.hidden); }, { 'aria-expanded': 'false', 'aria-controls': 'po-more' });
+  const first = h('div', null, bell, mistake), wide = root.matchMedia('(min-width: 700px)'), lists = h('div', null, start, door);
+  const fold = h('div', { class: 'po-more', id: 'po-more', hidden: true }, lists, h('div', null, sliders.filter(e => !FIRST.includes(e.dataset.k))),
+    h('div', { class: 'po-may', role: 'group', 'aria-labelledby': 'po-may' }, h('span', { id: 'po-may' }, msg('post-office-may')), may));
+  const bar = h('div', { class: 'rbar', role: 'group', 'aria-label': msg('post-office-controls') }, first, h('div', { class: 'po-two' }, sliders.filter(e => FIRST.includes(e.dataset.k))), fold);
+  const place = () => { if (wide.matches) first.append(track, round, more); else { first.append(more); lists.prepend(track, round); } };
+  place(); wide.addEventListener('change', place);
 
   // ------------------------------------------------------------------ what the picture shows, for keys and for a reader
   const spots = [];
@@ -151,7 +181,7 @@ function mount(el) {
     ev.preventDefault(); ev.stopPropagation(); const row = view.snail.row + d[0], col = view.snail.col + d[1];
     if (row >= 0 && row < ROWS && col >= 0 && col < COLS) run('post.snail', { row, col });
   } });
-  const stage = h('div', { class: 'po-stage', role: 'group', 'aria-label': msg('post-office-stage') }, canvas, wall, len, snail, card);
+  const stage = h('div', { class: 'po-stage', role: 'group', 'aria-label': msg('post-office-stage') }, canvas, wall, len, snail, notice, card);
   const box = h('section', { class: 'pl po', 'aria-label': msg('post-office-title') }, P.defs(), bar, stage, speech);
   el.replaceChildren(box);
 
@@ -168,7 +198,7 @@ function mount(el) {
       put(e, art.where('hole', row, col)); const n = inHole(row, col).length;
       name(e, msg('post-office-hole', { row: row + 1, hole: col + 1, count: n }));
     }
-    const q = art.where('card'); if (q) card.style.top = Math.min(height - 38, q.y + q.h / 2) + 'px';
+    const q = art.where('card'); if (q) { card.style.top = Math.min(height - 38, q.y + q.h / 2) + 'px'; notice.style.top = q.y + q.h / 2 + 'px'; }
   }
 
   // ------------------------------------------------------------------ a finger
@@ -227,25 +257,26 @@ function mount(el) {
     if (n && n !== lastNow) { n.when = performance.now(); lastNow = n; }
     const state = x ? JSON.stringify([here, x.p, x.mix, M.song.tracks.map(t => t.name)]) : 'none';
     if (state !== seen) {
-      seen = state; for (const b of [bell, mistake, round, door, ...sliders]) { b.disabled = !x; aria(b, 'disabled', !x); }
+      seen = state; for (const b of [bell, mistake, round, door, start, ...may, ...sliders]) { b.disabled = !x; aria(b, 'disabled', !x); }
       track.show(here == null ? msg('post-office-nobody') : trackName(here));
-      if (x) { round.show(rounds()[x.p[0]] || ''); door.show(x.p[6] ? trackName(x.p[6] - 1) : msg('post-office-nobody')); sliders.forEach(e => e.show(e.now(x))); }
+      if (x) { round.show(rounds()[x.p[0]] || ''); door.show(x.p[6] ? trackName(x.p[6] - 1) : msg('post-office-nobody')); sliders.forEach(e => e.show(e.now(x))); may.forEach(b => b.show(x)); }
     }
     view = scene(n, clock(n, dt));
     if (hand?.dropped) { const l = hand.id === 'letter' && view.letters.find(q => q.id === hand.letter); if (performance.now() - hand.dropped > 420 || (hand.id === 'letter' && !l)) hand = null; }
     if (hand?.moved && (hand.id === 'letter' || hand.id === 'snail')) view.held = { id: hand.id, letter: hand.letter, x: hand.x, y: hand.y };
     else if (picked) { const q = art.where('hole', keyCell.row, keyCell.col); view.held = { id: 'letter', letter: picked.letter, x: q.x + q.w / 2, y: q.y + q.h * 0.45 }; if (!view.letters.some(l => l.id === picked.letter)) { picked = null; say(msg('post-office-went')); } }
-    view.focus = focus; view.sign = msg('post-office-sign');
+    view.focus = focus; view.sign = msg('post-office-sign'); view.counts = counts(view.now, view.hole);
+    const clear = msg('post-office-notice-bars', { count: view.snail.out ? 0 : 1 }); if (days.textContent !== clear) days.textContent = clear;
     const resized = width !== stage.clientWidth || height !== stage.clientHeight || scale !== root.devicePixelRatio;
-    if (resized) { width = stage.clientWidth; height = stage.clientHeight; scale = root.devicePixelRatio; if (width && height) art.size(width, height, scale); }
+    if (resized) { width = stage.clientWidth; height = stage.clientHeight; scale = root.devicePixelRatio; named = -1e9; if (width && height) art.size(width, height, scale); }
     if (!width || !height || (calm.matches && !hand && !resized && ms - drawn < 200)) return;
     drawn = ms; art.draw(view, seconds); position(ms);
     const text = !n && asked && ms - asked > 5000 ? msg('post-office-no-engine') : said.tick(n ? view : null, seconds);
-    if (text !== counted) { counted = text; card.hidden = !text; if (text) { card.textContent = text; say(text); } }
+    if (text !== counted) { counted = text; card.hidden = !text; notice.hidden = !!text; if (text) { card.textContent = text; say(text); } }
   }
 
   page = { box, get art() { return art; }, get scene() { return view; }, get track() { return here; }, off() {
-    live = false; cancelAnimationFrame(frame); calm.removeEventListener('change', paint); P.closeMenu();
+    live = false; cancelAnimationFrame(frame); calm.removeEventListener('change', paint); wide.removeEventListener('change', place); P.closeMenu();
   } };
   if (here == null) { // (on the chosen track, or the first with room for it)
     const all = [A.U.track || 0, ...M.song.tracks.keys()], t = all.find(k => C.can('post.use', { t: k }));
@@ -254,5 +285,5 @@ function mount(el) {
   if (live) frame = requestAnimationFrame(tick);
 }
 
-root.S88PostOffice = { mount, stop, page: () => page, scene, cards };
+root.S88PostOffice = { mount, stop, page: () => page, scene, cards, counts };
 })(window);

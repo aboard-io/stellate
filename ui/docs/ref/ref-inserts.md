@@ -1500,12 +1500,18 @@ Table: Controls of POST OFFICE
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
 | **ROUND** | 1/2 BAR, 1 BAR, 2 BARS, 4 BARS | 1 BAR | Sets how long a trip along the eight pigeonholes takes, from half a bar to 4 bars. |
-| **SORTING** | 0 to 100 | 70 | Sets how much the loudness of a note decides its wait. At 0 every note waits half a round. |
+| **SORTING** | 0 to 100 | 70 | Sets how much the loudness of a note decides its wait. At 0 every note waits two holes, a quarter of a round. |
 | **AGAIN** | 0 to 100 | 50 | Sets how much of a note is left each time it is delivered, and so how often it comes back. |
 | **STAMP** | 0 to 100 | 40 | Adds a thud and some grit to a note from the second time it comes back. |
 | **WEAR** | 0 to 100 | 40 | Takes some of the highs away each time a note is handled. |
 | **MISTAKES** | 0 to 100 | 50 | Sets how readily things go wrong. At 0 nothing does. |
 | **NEXT DOOR** | 33 choices: OFF, TRACK 1, TRACK 2, TRACK 3, TRACK 4 and on to TRACK 32 | OFF | Chooses a track whose instrument plays the notes that are left with the wrong neighbour. **OFF** touches no other track. |
+| **SAW** | OFF, ON | ON | Lets a note longer than a beat be sawn into four. **OFF** keeps long notes whole. |
+| **RETURN** | OFF, ON | ON | Lets a note be sent back when its pigeonhole is taken, so that it plays backwards. |
+| **NEIGHBOUR** | OFF, ON | ON | Lets the lightest of three notes due together be left next door. |
+| **SNAIL** | OFF, ON | ON | Lets the snail out. It eats the highs of the notes that wait longest. |
+| **LAST ROUND** | OFF, ON | ON | Lets everything on the wall go out together after a bar of silence. |
+| **LOST** | OFF, ON | ON | Lets one loud note fall behind the wall, to be found 64 bars later. |
 
 ```spl alone
 track.select t=2

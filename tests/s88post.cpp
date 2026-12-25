@@ -191,6 +191,9 @@ int main(int argc, char** argv) {
         std::vector<double> s; for (double x : b.starts()) if (x > 29) s.push_back(x);
         check(did && s.size() >= 3 && near(s[0], 32) && near(s[1], 33) && near(s[2], 34), "CLOSING: after a bar of nothing the wall is cleared, a sixteenth apart (" + list(s) + ")");
         check(shut && b.rms(100, 120) < 1e-6, "then the shutter, and silence");
+        Rig w; bool open = false; w.run(40, [&](const Report& q) { open = !q.shut; });
+        w.song = { { 41, 440, 0.4 } }; w.run(4); w.office.reset(); w.song.clear(); w.run(20, [&](const Report& q) { shut = q.shut; });
+        check(open && shut, "open until there has been a note; and stopped in the middle, it still shuts");
     }
     {
         // LOST

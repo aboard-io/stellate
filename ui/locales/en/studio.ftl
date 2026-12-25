@@ -3716,6 +3716,35 @@ post-office-track = Track { $index }
 post-office-round = Round
 post-office-round-help = How long Len takes along the wall
 post-office-half-bar = 1/2 bar
+# How long one of the eight holes lasts, beside the length of the round.
+post-office-holes-sixteenths = in sixteenths
+post-office-holes-eighths = in eighths
+post-office-holes-quarters = in quarters
+post-office-holes-halves = in half notes
+# Over the holes, counting aloud: 1 e and a, 2 e and a.
+post-office-count-e = e
+post-office-count-and = &
+post-office-count-a = a
+# Opens the rest of the settings.
+post-office-more = Settings
+post-office-start = Start from
+post-office-start-help = Settings to begin with. The first is as it opens
+post-office-start-day = An ordinary day
+post-office-start-eighths = Plain eighths by post
+post-office-start-quarters = Plain quarters by post
+post-office-start-dub = Dub by post
+post-office-start-rush = Christmas rush
+# Before six switches, one for each mistake that may happen by itself.
+post-office-may = What may go wrong
+post-office-may-saw = Sawn
+post-office-may-return = Returned
+post-office-may-nextdoor = Neighbours
+post-office-may-snail = Snail
+post-office-may-closing = Last collection
+post-office-may-lost = Lost
+# A notice on the front of the counter, with a number after it. It is hardly ever anything but 0.
+post-office-notice = Bars without a snail
+post-office-notice-bars = { $count }
 # The track whose instrument plays the notes that are left with the wrong neighbour.
 post-office-next-door = Next door
 post-office-next-door-help = Whose instrument plays the notes Len leaves with the wrong neighbour
@@ -3740,8 +3769,8 @@ post-office-do-snail = Post the snail
 post-office-do-closing = Last collection: take everything now
 post-office-do-lost = Find a letter behind the wall
 post-office-card-saw =
-    Too long for the hole.
-    Now it is four.
+    It was marked DO NOT BEND.
+    It has not been bent.
 post-office-card-return =
     Occupied.
     Returned to sender.
@@ -3751,12 +3780,16 @@ post-office-card-nextdoor =
     Left with next door.
 # The snail has just been weighed, stamped and posted.
 post-office-card-snail =
-    An item without an address
-    has been sent on.
+    One parcel, self-adhesive.
+    We stamped it anyway.
 # The postman takes everything at once, because he wants to go home.
 post-office-card-closing =
     Last collection.
     He has a bus.
+# On the counter by the bell, before anything has been posted.
+post-office-card-bell =
+    Ring for attention.
+    It will be delivered.
 # $bar is the bar of the song in which the note was played.
 post-office-card-lost =
     Found behind the wall. Posted in bar { $bar }.

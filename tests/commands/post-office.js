@@ -80,7 +80,7 @@ module.exports = (H, assert) => {
     const slot = A.postOffice(M.song, 1).slot, steps = Doc.history.length;
     await run('insert.param', { t: 1, slot, k: 7, value: 0 });
     assert.strictEqual(at(1).p[7], 0);
-    await run('preset.load', { for: 'insert', name: 'Eighths by post', t: 1, slot });
+    await run('preset.load', { for: 'insert', name: 'Plain eighths by post', t: 1, slot });
     assert.deepStrictEqual(at(1).p.slice(0, 8), [0, 0, 60, 0, 20, 0, 0, 1]);
     assert.strictEqual(Doc.history.length, steps + 2);
     valid();

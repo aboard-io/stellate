@@ -6,7 +6,8 @@
 //   art.at(x, y) -> { id: 'hole'|'letter'|'snail'|'len'|'bell', row, col, letter }     what is under a finger
 //   art.where(id, row, col) -> { x, y, w, h }                    where a thing is, in the canvas's own pixels
 // scene: { now, hole, letters: [{ id, due, row, weight, times, eaten, flags }], snail: { row, col, size, out }, ate,
-//   frith: { do, since, for }, len: { do, since, for }, shut, weighed: { id, at, weight }, rung, held, focus, sign }
+//   frith: { do, since, for }, len: { do, since, for }, shut, weighed: { id, at, weight }, rung, held, focus, sign,
+//   counts: what is written over the eight holes, quiet: sixteenths since a note came in (his bus is there at 16) }
 (function (root) {
 'use strict';
 const Ink = root.S88GoodnightInk, { clamp, mix, hash, smooth, blend, spline, tube, TAU } = Ink;
@@ -15,7 +16,7 @@ const C = {
   red: '#cf3a27', redDark: '#a92b1d', navy: '#1e2d48', blue: '#3c5f8c', cream: '#f8edd3', paper: '#fffaf0',
   air: '#bcd6de', brass: '#dba637', brassDark: '#b07f22', skin: '#f0c79c', skinDark: '#dda878', hair: '#59646e',
   ginger: '#c8692b', sack: '#a7a48f', sackDark: '#87846f', floor: '#5f7f7c', slug: '#c6cf9a', shell: '#ee9c84',
-  ink: '#2a2230', slat: '#a9bab4', slatDark: '#8fa39c',
+  ink: '#2a2230', lamp: '#87593a', slat: '#a9bab4', slatDark: '#8fa39c',
 };
 const COLS = 8, ROWS = 4, LEN_TALL = 168;
 const wrap = (v, n) => ((v % n) + n) % n;
@@ -26,7 +27,7 @@ const knock = t => (t < 0 || t > 1 ? 0 : t < 0.15 ? t / 0.15 : 1 - smooth((t - 0
 function make(canvas, o = {}) {
   const g = canvas.getContext('2d'), still = !!o.still;
   let W = 0, H = 0, u = 1, scale = 1, w = 0, h = 0, L = null;
-  let snail = null, cap = 1, last = null, seconds = 0, was = 0;
+  let snail = null, cap = 1, last = null, seconds = 0, was = 0, bus = 0, gone = 0;
   const known = new Map(), taken = [];
 
   // ------------------------------------------------------------------ paper
@@ -49,7 +50,7 @@ function make(canvas, o = {}) {
     W = W1; H = H1; scale = scale1; canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale);
     u = Math.min(W / 390, H / 470); w = W / u; h = H / u;
     const door = w < 520 ? 29 : 74, wallW = Math.min(w - 2 * door - 8, COLS * 96), x0 = (w - wallW) / 2, sign = 27;
-    const front = clamp(h * 0.17, 74, 120), counter = h - front, foot = counter - 98, top = sign + 7;
+    const front = clamp(h * 0.17, 74, 120), counter = h - front, foot = counter - 98, top = sign + 21;
     L = { door, x0, wallW, cw: wallW / COLS, top, foot, rh: (foot - top) / ROWS, counter, front, sign, floor: counter - 30, cx: w / 2 };
     snail = null; known.clear(); taken.length = 0;
   }
@@ -60,16 +61,16 @@ function make(canvas, o = {}) {
     const q = cell(l.row, colOf(l.due, hole)), k = hash(l.id, 3);
     return { x: q.x + q.w * (0.5 + (k - 0.5) * 0.12), y: q.y + q.h - 5, turn: (hash(l.id, 5) - 0.5) * 0.16 };
   }
-  const paperSize = weight => {
+  const paperSize = (weight, flags = 0) => {
     const wide = L.cw > 60, a = wide ? Math.min(L.cw * 0.68, 60) : L.cw * 0.66, b = wide ? Math.min(L.rh * 0.62, 42) : Math.min(L.rh * 0.62, 46);
-    const k = 0.84 + 0.2 * weight;
+    const k = flags & 8 ? 1.2 : 0.84 + 0.2 * weight;
     return [a * k, b * k];
   };
 
   // ------------------------------------------------------------------ a letter, its foot at 0, 0
   function letter(l, a, b, up = 1.4) {
-    const heavy = l.weight > 0.66, light = l.weight < 0.34, turned = l.flags & 1, sawn = l.flags & 2, flat = a > b;
-    const color = heavy ? C.kraft : light ? C.air : C.paper;
+    const rings = l.flags & 8, heavy = !rings && l.weight > 0.66, light = !rings && l.weight < 0.34, turned = l.flags & 1, sawn = l.flags & 2, flat = a > b;
+    const color = rings ? C.red : heavy ? C.kraft : light ? C.air : C.paper;
     let p = box(-a / 2, -b, a, b);
     if (sawn) { p = [[-a / 2, -b * 0.62], [a / 2, -b * 0.62], [a / 2, 0]]; for (let i = 0; i <= 8; ++i) p.push([a / 2 - a * i / 8, i & 1 ? -2.6 : 0]); }
     if (l.eaten > 0.04) { // (bitten from the top corner in, a mouthful at a time)
@@ -82,19 +83,32 @@ function make(canvas, o = {}) {
     const top = sawn ? -b * 0.62 : -b, tall = -top;
     if (turned) { // (its back: the flap)
       cut([[-a / 2, top], [a / 2, top], [0, top + tall * 0.55]], blend(color, C.kraft, 0.35), 0.8);
+    } else if (rings) { // (the bell, posted: nothing else on the wall is red, or has a bell on it)
+      at(0, top + tall * 0.66, 0, () => brass(Math.min(a, tall) / 38));
     } else if (heavy) {
       g.fillStyle = C.deep; g.fillRect(-0.7, top, 1.4, tall); g.fillRect(-a / 2, top + tall * 0.5 - 0.7, a, 1.4);
       disc(0, top + tall * 0.5, 2.1, C.deep);
     } else {
       if (light) for (let i = 0; i < 12; ++i) { g.fillStyle = i & 1 ? C.red : C.blue; const x = -a / 2 + i * a / 11; g.fillRect(x, top, a / 22, 2.2); g.fillRect(x, -2.2, a / 22, 2.2); }
-      g.fillStyle = blend(color, C.navy, 0.55); // (the address)
-      const y = top + tall * (flat ? 0.54 : 0.5); for (let i = 0; i < 3; ++i) g.fillRect(-a * (flat ? 0.1 : 0.3), y + i * tall * 0.13, a * (0.36 - i * 0.07) * (flat ? 1 : 1.5), 1.5);
+      g.fillStyle = blend(color, C.navy, 0.62); // (the address: a sound, as it is drawn)
+      const y = top + tall * (flat ? 0.64 : 0.62), n = flat ? 9 : 7, d = a * 0.68 / n;
+      for (let i = 0; i < n; ++i) { const v = Math.max(2, tall * 0.44 * Math.exp(-i * 0.3) * (0.55 + 0.45 * hash(l.id, i + 9))); g.fillRect(-a * 0.36 + i * d, y - v / 2, d * 0.52, v); }
     }
-    if (!turned) { const s = Math.min(a, b) * 0.27; g.fillStyle = heavy ? C.cream : C.red; g.fillRect(a / 2 - s - 3, top + 3.5, s, s * 1.2); }
+    if (!turned && !rings) { const s = Math.min(a, b) * 0.27; g.fillStyle = heavy ? C.cream : C.red; g.fillRect(a / 2 - s - 3, top + 3.5, s, s * 1.2); }
     // (one ring for each time it has been out)
     g.lineWidth = 1.1; g.strokeStyle = 'rgb(30 45 72 / 78%)';
     for (let i = 0; i < Math.min(5, l.times); ++i) { const r = Math.min(a, b) * 0.17; g.beginPath(); g.arc(a * (0.2 - 0.17 * i) + (hash(l.id, i) - 0.5) * 3, top + tall * (0.24 + 0.12 * hash(i, l.id)), r, 0, TAU); g.stroke(); }
     g.restore();
+  }
+
+  /** a counter bell, its foot at 0, 0 */
+  const brass = k => at(0, 0, 0, () => {
+    cut(Array.from({ length: 15 }, (_, i) => { const a = Math.PI + Math.PI * i / 14; return [Math.cos(a) * 12, -2 + Math.sin(a) * 13]; }), C.brass, 0.8);
+    cut(box(-14, -2, 28, 3.4), C.navy, 0); disc(0, -17, 2.8, C.cream);
+  }, k);
+  /** what a bell gives off, k from 1 to nothing */
+  function rays(k, r0) {
+    for (const s of [-1, 1]) for (let i = 0; i < 3; ++i) { const a = -Math.PI / 2 + s * (0.5 + i * 0.42), r = r0 + (1 - k) * 9; stroke([[Math.cos(a) * r, -10 + Math.sin(a) * r], [Math.cos(a) * (r + 7), -10 + Math.sin(a) * (r + 7)]], 2.6 * k, C.cream); }
   }
 
   // ------------------------------------------------------------------ the room
@@ -108,21 +122,45 @@ function make(canvas, o = {}) {
     cut([[out + door, top - 2], [out + door - leaf, top + 9], [out + door - leaf, base + 6], [out + door, base]], C.red, 1.4);
     disc(x0 - door + leaf - 2.6, (top + base) / 2, 1.8, C.brass); disc(out + door - leaf + 2.6, (top + base) / 2, 1.8, C.brass);
     // the wall of holes
-    cut(box(x0 - 3, top - 4, wallW + 6, foot - top + 9), C.manila, 2.4);
+    cut(box(x0 - 3, top - 18, wallW + 6, foot - top + 23), C.manila, 2.4);
+    const here = s.shut ? -1 : Math.floor(wrap(s.now / s.hole, COLS));
     for (let r = 0; r < ROWS; ++r) for (let c = 0; c < COLS; ++c) {
       const q = cell(r, c), hot = s.focus && s.focus.row === r && s.focus.col === c;
-      cut(box(q.x + 2.2, q.y + 2, q.w - 4.4, q.h - 5), hot ? C.redDark : C.deep, 0);
-      g.fillStyle = C.deeper; g.fillRect(q.x + 2.2, q.y + 2, q.w - 4.4, Math.min(9, q.h * 0.14)); g.fillRect(q.x + 2.2, q.y + 2, 2.6, q.h - 5);
+      cut(box(q.x + 2.2, q.y + 2, q.w - 4.4, q.h - 5), hot ? C.redDark : c === here ? C.lamp : C.deep, 0);
+      g.fillStyle = c === here ? C.deep : C.deeper; g.fillRect(q.x + 2.2, q.y + 2, q.w - 4.4, Math.min(9, q.h * 0.14)); g.fillRect(q.x + 2.2, q.y + 2, 2.6, q.h - 5);
     }
-    for (let c = 0; c < COLS; c += 2) disc(x0 + (c + 0.5) * L.cw, foot + 1.4, 1.9, c % 4 ? C.kraft : C.red); // (the beats, along the bottom)
+    // (when each hole is: its beat, or the part of one. The hole he is at is lit)
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    (s.counts || []).forEach((text, c) => { const beat = /\d/.test(text); g.font = (beat ? '700 14px' : '600 12px') + ' "Gill Sans", "Gill Sans MT", Cabin, Futura, sans-serif'; g.fillStyle = c === here ? C.redDark : C.deep; g.fillText(text, x0 + (c + 0.5) * L.cw, top - 8); });
     cut(box(0, 0, w, sign), C.red, 2);
     if (s.sign) { g.fillStyle = C.cream; g.font = '700 16px "Gill Sans", "Gill Sans MT", Cabin, Futura, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; if ('letterSpacing' in g) g.letterSpacing = '5px'; g.fillText(s.sign, L.cx + 2.5, sign / 2 + 1); if ('letterSpacing' in g) g.letterSpacing = '0px'; }
+  }
+
+  /** the street, through the low window under the wall, and the 88. It nears as the quiet goes on, and is at the stop when
+   *  the last collection is due; a note sends it back the way it came. With Len on it, it leaves */
+  function street(s, dt) {
+    const { x0, wallW, foot, floor } = L, y0 = foot + 11, y1 = floor - 27, tall = y1 - y0, long = 74, stop = x0 + wallW - 58;
+    const near = s.shut ? 1 : clamp((s.quiet || 0) / 16), k = still ? 1 : Math.min(1, dt * (near < bus ? 3 : 6));
+    bus += (near - bus) * k; gone = s.shut && cap > 0.97 ? (still ? 1 : Math.min(1, gone + dt / 2.2)) : 0;
+    cut(box(x0 + 2, y0 - 3, wallW - 4, tall + 6), C.manila, 1.2); cut(box(x0 + 5, y0, wallW - 10, tall), C.air, 0);
+    g.save(); g.beginPath(); g.rect(x0 + 5, y0, wallW - 10, tall); g.clip();
+    g.fillStyle = C.sack; g.fillRect(x0, y1 - 5, wallW, 6);
+    stroke([[stop + 12, y1 - 4], [stop + 12, y0 + 8]], 2, C.navy); disc(stop + 12, y0 + 9, 6, C.red); g.fillStyle = C.cream; g.fillRect(stop + 5, y0 + 7.5, 14, 3);
+    const x = mix(x0 - long, stop - long - 2, bus) + gone * gone * (long + 80), jolt = still || (bus > 0.99 && !gone) ? 0 : Math.abs(Math.sin(seconds * 9)) * 0.9;
+    if (x > x0 - long + 2) at(x, y1 - 4 - jolt, 0, () => {
+      soft([[0, -tall + 9], [3, -tall + 6], [long - 5, -tall + 6], [long, -tall + 11], [long, -3], [0, -3]], C.red, 1);
+      for (let i = 0; i < 4; ++i) { cut(box(5 + i * 13.5, -tall + 10, 10.5, 8), C.cream, 0); }
+      if (gone) { disc(10.4 + 27, -tall + 15, 3.2, C.skin); g.fillStyle = C.navy; g.fillRect(33, -tall + 10, 8.4, 3); } // (he caught it)
+      cut(box(long - 13, -tall + 9, 11, 9), C.navy, 0); g.fillStyle = C.cream; g.font = '700 8px "Gill Sans", "Gill Sans MT", Cabin, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('88', long - 7.5, -tall + 14);
+      disc(14, -2, 4.4, C.ink); disc(long - 15, -2, 4.4, C.ink); disc(14, -2, 1.5, C.sack); disc(long - 15, -2, 1.5, C.sack);
+    });
+    g.restore();
   }
 
   function shutter() {
     if (cap < 0.01) return;
     const { x0, wallW, top, foot } = L, y = mix(top - 4, foot + 5, cap);
-    g.save(); g.beginPath(); g.rect(x0 - 4, top - 5, wallW + 8, foot - top + 14); g.clip();
+    g.save(); g.beginPath(); g.rect(x0 - 4, top - 2, wallW + 8, foot - top + 11); g.clip();
     cut(box(x0 - 3, top - 8, wallW + 6, y - top + 8), C.slat, 2);
     for (let k = y - 13; k > top - 5; k -= 13) { g.fillStyle = C.slatDark; g.fillRect(x0 - 3, k, wallW + 6, 2.2); }
     cut(box(x0 - 3, y - 7, wallW + 6, 7), C.navy, 1.2); cut(box(L.cx - 13, y - 5, 26, 3), C.brass, 0);
@@ -201,7 +239,7 @@ function make(canvas, o = {}) {
       for (const k of [-1, 1]) { const px = k * 29, py = -43 + k * down * 0.62; stroke([[px - 11, py + 19], [px, py], [px + 11, py + 19]], 1, C.brassDark); soft([[px - 15, py + 18], [px, py + 19], [px + 15, py + 18], [px + 8, py + 24], [px - 8, py + 24]], C.brass, 1); if (k < 0) { cut(box(px - 5, py + 9, 10, 10), C.brassDark, 0.5); } }
       const px = 29, py = -43 + down * 0.62 + 19;
       if (s.frith.do === 'SNAIL') at(px, py, 0, () => { disc(0, -9, 9.5, C.shell, 1); const q = []; for (let a = 0; a < 12; a += 0.4) q.push([Math.cos(a) * a * 0.6, -9 + Math.sin(a) * a * 0.6]); stroke(q, 1.5, C.redDark); });
-      else if (on && since < 1.6) at(px, py, 0, () => letter({ id: s.weighed.id, weight: m, times: 0, eaten: 0, flags: 0 }, 24, 17, 0.8));
+      else if (on && since < 1.6) at(px, py, 0, () => letter({ id: s.weighed.id, weight: m, times: 0, eaten: 0, flags: Math.abs(s.weighed.at - s.rung) < 1.5 ? 8 : 0 }, 24, 17, 0.8));
     });
   }
   function bell(s) {
@@ -211,7 +249,7 @@ function make(canvas, o = {}) {
       cut(Array.from({ length: 21 }, (_, i) => { const a = Math.PI + Math.PI * i / 20; return [Math.cos(a) * 17, -6 + Math.sin(a) * 20]; }), C.brass, 1.2);
       cut(Array.from({ length: 12 }, (_, i) => { const a = Math.PI * (1.1 + 0.32 * i / 11); return [Math.cos(a) * 14, -6 + Math.sin(a) * 17]; }).concat([[-8, -14]]), blend(C.brass, C.cream, 0.55), 0);
       disc(0, -28 + (ring > 0.8 ? 3 : 0), 4.4, C.red, 0.8);
-      if (ring) for (const k of [-1, 1]) for (let i = 0; i < 3; ++i) { const a = -Math.PI / 2 + k * (0.5 + i * 0.42), r = 31 + (1 - ring) * 9; stroke([[Math.cos(a) * r, -10 + Math.sin(a) * r], [Math.cos(a) * (r + 7), -10 + Math.sin(a) * (r + 7)]], 2.6 * ring, C.cream); }
+      if (ring) rays(ring, 31);
     });
   }
 
@@ -304,25 +342,27 @@ function make(canvas, o = {}) {
     // what has gone from the wall since the last frame is in his hand, and what is new comes over from the counter
     const now = new Set();
     for (const l of s.letters) {
+      if (!still && l.due <= s.now && !(l.flags & 1)) continue; // (his by now, whatever was last heard of it: it goes as it sounds)
       now.add(l.id); const old = known.get(l.id), to = stand(l, s.hole);
-      if (!old) known.set(l.id, { l: { ...l }, at: secs, from: { x: P.scales + 28, y: L.counter - 24 }, x: to.x, y: to.y });
+      if (!old) known.set(l.id, { l: { ...l }, at: secs, slow: l.flags & 8 && !l.times ? 0.62 : 0.34, from: l.times ? { x: P.pad, y: L.counter - 6 } : l.flags & 8 ? { x: P.bell, y: L.counter - 8 } : { x: P.scales + 28, y: L.counter - 24 }, x: to.x, y: to.y });
       else {
         if (l.times > old.l.times) { taken.push({ l: { ...old.l }, x: old.x, y: old.y, at: secs }); old.at = secs + 0.25; old.from = { x: P.pad, y: L.counter - 6 }; }
         else if (l.due !== old.l.due || l.row !== old.l.row) { old.at = secs; old.from = { x: old.x, y: old.y }; }
         old.l = { ...l }; old.x = to.x; old.y = to.y;
       }
     }
-    for (const [id, old] of known) if (!now.has(id)) { taken.push({ l: old.l, x: old.x, y: old.y, at: secs, door: !!(old.l.flags & 4) }); known.delete(id); }
-    while (taken.length && secs - taken[0].at > 0.62) taken.shift();
+    for (const [id, old] of known) if (!now.has(id)) { taken.push({ l: old.l, x: old.x, y: old.y, at: secs, door: !!(old.l.flags & 4), rings: !!(old.l.flags & 8) }); known.delete(id); }
+    while (taken.length && secs - taken[0].at > (taken[0].rings ? 0.9 : 0.62)) taken.shift();
     s.bag = clamp((s.bag0 ?? 0) + taken.length * 0.2 + phase / 16);
 
-    room(s);
+    room(s); street(s, dt);
     const flying = [];
     for (const l of s.letters) {
-      const k = known.get(l.id), t = still ? 1 : clamp((secs - k.at) / 0.34), to = stand(l, s.hole), [a, b] = paperSize(l.weight);
+      const k = known.get(l.id); if (!k || !now.has(l.id)) continue;
+      const t = still ? 1 : clamp((secs - k.at) / (k.slow || 0.34)), to = stand(l, s.hole), [a, b] = paperSize(l.weight, l.flags);
       if (s.held?.id === 'letter' && s.held.letter === l.id) { flying.push(() => at(s.held.x / u, s.held.y / u + b / 2, -0.12, () => letter(l, a * 1.15, b * 1.15, 4))); continue; }
       if (t >= 1) { const q = cell(l.row, colOf(l.due, s.hole)); g.save(); g.beginPath(); g.rect(q.x + 2.2, q.y + 2, q.w - 4.4, q.h - 5); g.clip(); at(to.x, to.y, to.turn, () => letter(l, a, b)); g.restore(); }
-      else if (t > 0) { const f = smooth(t); flying.push(() => at(mix(k.from.x, to.x, f), mix(k.from.y, to.y, f) - Math.sin(f * Math.PI) * 30, (1 - f) * 1.2 + to.turn, () => letter(l, a, b, 3))); }
+      else if (t > 0) { const f = smooth(t); flying.push(() => at(mix(k.from.x, to.x, f), mix(k.from.y, to.y, f) - Math.sin(f * Math.PI) * 30, (1 - f) * 1.2 + to.turn, () => { const big = k.slow > 0.5 ? 1 + 0.7 * Math.sin(f * Math.PI) : 1; letter(l, a * big, b * big, 3); })); }
     }
     theSnail(s, dt);
     // ---- Len: out at one door as he comes in at the other
@@ -330,14 +370,19 @@ function make(canvas, o = {}) {
     const reach = near.map(q => ({ x: q.x - 2, y: q.y - 14 })).sort((a, b) => Math.abs(a.x - lenAt) - Math.abs(b.x - lenAt));
     if (cap < 0.98) {
       g.save(); g.beginPath(); g.rect(L.x0 - L.door, 0, L.wallW + 2 * L.door, h); g.clip();
-      const whole = L.wallW, him = [lenAt, lenAt - whole, lenAt + whole].filter(x => x > L.x0 - L.door - 30 && x < L.x0 + whole + L.door + 30);
+      const whole = L.wallW, home = L.x0 + whole + L.door + 60;
+      const him = (s.shut || cap > 0.02 ? [mix(lenAt, home, cap)] : [lenAt, lenAt - whole, lenAt + whole]).filter(x => x > L.x0 - L.door - 30 && x < L.x0 + whole + L.door + 30);
       const mine = (q, x) => him.every(y => Math.abs(q.x - x) <= Math.abs(q.x - y)); // (while there are two of him, each takes what is by him)
-      for (const x of him) theLen(s, x + cap * 90, reach.filter(q => mine(q, x)));
+      for (const x of him) theLen(s, x, reach.filter(q => mine(q, x)));
       g.restore();
     }
     shutter(); if (cap > 0.5) { const q = s.snail; if (q.out) theSnail(s, 0); }
     for (const q of taken) {
-      const f = smooth((secs - q.at) / 0.6), to = q.door ? { x: L.x0 + L.wallW + L.door * 0.6, y: L.floor - 12 } : { x: lenAt - 18, y: L.floor - 78 }, [a, b] = paperSize(q.l.weight), k = mix(1, 0.45, f);
+      const f = smooth((secs - q.at) / 0.6), to = q.door ? { x: L.x0 + L.wallW + L.door * 0.6, y: L.floor - 12 } : { x: lenAt - 18, y: L.floor - 78 }, [a, b] = paperSize(q.l.weight, q.l.flags), k = mix(1, 0.45, f);
+      if (q.rings) { // (what was in it, out again: the bell, in the hole it was in)
+        const ring = clamp(1 - (secs - q.at) / 0.9);
+        flying.push(() => at(q.x, q.y - 6, still ? 0 : Math.sin((secs - q.at) * 50) * 0.12 * ring, () => { brass(1.25); rays(ring, 27); }));
+      }
       if (!still && f < 1) at(mix(q.x, to.x, f), mix(q.y, to.y, f) - Math.sin(f * Math.PI) * 16, f * -1.1, () => letter(q.l, a * k, b * k, 2));
     }
     const blow = frith(s); counterTop(); scalesOf(s); bell(s);

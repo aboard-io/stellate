@@ -180,13 +180,13 @@ push(presets, insert({
 # ---- Echo: the post office
 
 push(presets, insert({
-  name: "Eighths by post", cat: "Echo", group: "Odd echo",
+  name: "Plain eighths by post", cat: "Echo", group: "Odd echo",
   about: "A plain echo in straight eighths. Nobody makes a mistake.",
   insert: {type: "POST OFFICE", p: [0, 0, 60, 0, 20, 0, 0, 1, 1, 1, 1, 1, 1], mix: 40},
 }))
 
 push(presets, insert({
-  name: "Quarters by post", cat: "Echo", group: "Odd echo",
+  name: "Plain quarters by post", cat: "Echo", group: "Odd echo",
   about: "A plain echo on the beat, darker each time.",
   insert: {type: "POST OFFICE", p: [1, 0, 60, 0, 60, 0, 0, 1, 1, 1, 1, 1, 1], mix: 40},
 }))

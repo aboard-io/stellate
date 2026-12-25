@@ -41,6 +41,7 @@ int post::holesFor(double w, float sorting) {
 
 void PostOffice::prepare(double rate) {
     sr = rate;
+    today = 0;
     size = int64_t(TAPE * sr);
     tape.assign(size_t(size), 0);
     keep.assign(size_t(KEEP * sr), 0);
@@ -55,7 +56,7 @@ void PostOffice::reset() {
     for (Delivery& d : out) d = Delivery {};
     written = 0; number = 0; fresh = true; busy = false; next = 1e18; expect = 0;
     fast = slow = hiFast = hiSlow = was = open = 0;
-    since = 1 << 28; weighing = weighIn = quietFor = heard = today = 0;
+    since = 1 << 28; weighing = weighIn = quietFor = heard = 0; // (`today` stays: PLAY stopped, a day's work is over, and the shutter comes down)
     last = Letter {};
     loud = -20; lowNote = highNote = 60; quietSince = 0;
     for (float& c : credit) c = 0;

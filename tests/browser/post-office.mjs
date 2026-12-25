@@ -32,7 +32,7 @@ try {
   const p = await room(browser, 'lab:post-office', { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true, errors });
   await p.waitForFunction(() => !!window.S88PostOffice?.page()?.scene);
   await p.page.waitForTimeout(500);
-  await fits(p, 0.58);
+  await fits(p, 0.66);
   assert.deepEqual((await ran(p)).map(x => x[0]), ['post.use'], 'it opens on the chosen track');
   await shot(p, 'phone-open');
   const opened = await history(p);
@@ -41,8 +41,18 @@ try {
   const engine = await p.waitForFunction(() => !!window.S88App.postNow(), null, { timeout: 6000 }).then(() => true, () => false);
   if (!engine) console.log('this engine has no post office: what it says is not tested');
   if (engine) { // the bell is posted, and is on the wall
-    await p.waitForFunction(() => window.S88PostOffice.page().scene.letters.length > 0, null, { timeout: 5000 });
+    await p.waitForFunction(() => window.S88PostOffice.page().scene.letters.some(l => l.flags & 8), null, { timeout: 5000 });
     await shot(p, 'phone-bell');
+  }
+  if (engine) { // and rings again when Len comes to it: not a hole sooner, nor later
+    const due = await p.evaluate(() => window.S88PostOffice.page().scene.letters.find(l => l.flags & 8).due);
+    const gone = await p.waitForFunction(due => { const s = window.S88PostOffice.page().scene; return !s.letters.some(l => l.due === due) && s.now; }, due, { timeout: 6000 }).then(q => q.jsonValue());
+    assert.ok(Math.abs(gone - due) < 1.5, `the bell went at ${gone}, and was due at ${due}`);
+    await shot(p, 'phone-bell-rings');
+  }
+  { // a hole behind Len is a hole
+    const [x, y] = await p.place(() => { const q = window.S88PostOffice.page(), r = document.querySelector('.po canvas').getBoundingClientRect(), l = q.art.where('len'), c = q.art.where('hole', 3, 0); return [r.left + l.x + l.w / 2, r.top + c.y + c.h / 2]; });
+    if (x > 40 && x < 350) { await p.page.touchscreen.tap(x, y); const [id, args] = (await ran(p)).at(-1); assert.deepEqual([id, args.row], ['post.put', 3], 'a tap on his coat is a tap on the hole behind it'); }
   }
   await p.page.touchscreen.tap(...await where(p, 'hole', 0, 6));
   { const [id, args] = (await ran(p)).at(-1); assert.deepEqual([id, args.row, args.col], ['post.put', 0, 6]); }
@@ -64,9 +74,14 @@ try {
   // a knob is one undo step
   const mistakes = part(p, 'mistakes'), was = (await office(p)).p[5]; await mistakes.focus(); await p.page.keyboard.press('ArrowRight');
   assert.notEqual((await office(p)).p[5], was); assert.equal(await history(p), opened + 1);
-  await part(p, 'round').tap(); await p.getByRole('menuitemradio', { name: '2 bars' }).tap(); assert.equal((await office(p)).p[0], 2);
-  await part(p, 'door').tap(); await fits(p, 0.5); await p.locator('.pl-pop button').nth(2).tap(); assert.ok((await office(p)).p[6] > 0);
-  await part(p, 'make').tap(); await shot(p, 'phone-menu'); await p.keyboard.press('Escape');
+  assert.ok(!await part(p, 'round').isVisible(), 'the rest is behind one button');
+  await part(p, 'more').tap(); await fits(p, 0.25); await shot(p, 'phone-settings');
+  await part(p, 'may3').tap(); assert.equal((await office(p)).p[10], 0, 'no snail'); await p.waitForFunction(() => document.querySelector('[data-k=may3]').getAttribute('aria-pressed') === 'false');
+  await part(p, 'start').tap(); await p.getByRole('menuitem', { name: 'Plain eighths' }).tap(); await p.waitForFunction(() => { const at = window.S88App.postOffice(window.S88.song); return window.S88App.inserts(window.S88.song.tracks[at.t])[at.slot].p[1] === 0; });
+  assert.equal((await office(p)).p[5], 0, 'and no mistakes'); assert.equal(await history(p), opened + 3);
+  await part(p, 'round').tap(); await p.getByRole('menuitemradio', { name: /^2 bars/ }).tap(); assert.equal((await office(p)).p[0], 2);
+  await part(p, 'door').tap(); await fits(p, 0.25); await p.locator('.pl-pop button').nth(2).tap(); assert.ok((await office(p)).p[6] > 0);
+  await part(p, 'more').tap(); await part(p, 'make').tap(); await shot(p, 'phone-menu'); await p.keyboard.press('Escape');
 
   // by keys: along the holes, the last note put in one, picked up and put down
   await p.evaluate(() => window.S88PostOffice.page().box.querySelector('[role=gridcell]').focus());
@@ -89,7 +104,8 @@ try {
   await p.page.close();
 
   const d = await room(browser, 'lab:post-office', { viewport: { width: 1280, height: 800 }, errors });
-  await d.waitForFunction(() => !!window.S88PostOffice?.page()?.scene); await d.page.waitForTimeout(500); await fits(d, 0.6);
+  await d.waitForFunction(() => !!window.S88PostOffice?.page()?.scene); await d.page.waitForTimeout(500); await fits(d, 0.6); await shot(d, 'desk-open');
+  await part(d, 'more').click(); await fits(d, 0.5); await shot(d, 'desk-settings'); await part(d, 'more').click();
   await d.evaluate(() => { window.S88.start(); window.S88C.exec('transport.play'); });
   if (engine) await d.waitForFunction(() => window.S88PostOffice.page().scene.letters.length > 6, null, { timeout: 25000 }); // (River's drums come in after four bars)
   await shot(d, 'desk-playing'); await d.page.waitForTimeout(6000); await shot(d, 'desk-later');

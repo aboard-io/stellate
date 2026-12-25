@@ -42,6 +42,28 @@
 .po-wall, .po-wall > div { display: contents }
 .po-spot { position: absolute; padding: 0; border: 0; background: none; pointer-events: none; border-radius: 3px }
 .po .po-spot:focus-visible { outline: 3px solid #fffaf0; outline-offset: -2px; box-shadow: 0 0 0 5px #1e2d48 }
+/* the rest of the settings, under one button */
+.po .rbar > .po-more { flex-direction: column; align-items: center }
+.po-more > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 100% }
+.po-may > span { align-self: center; padding: 0 6px; font-weight: 600 }
+.po .po-may .pl-b[aria-pressed=true] { background: #1e2d48; color: #fffaf0 }
+/* a notice on the front of the counter */
+.po-notice {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  transform: translate(-50%, -50%);
+  padding: 5px 7px 5px 13px;
+  background: #f8edd3;
+  color: #1e2d48;
+  box-shadow: 0 2px 4px rgb(38 22 12 / 35%);
+  font: 600 14px/1.2 "Gill Sans", "Gill Sans MT", Cabin, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.po-notice b { font-weight: 700; min-width: 24px; padding: 4px 6px; background: #1e2d48; color: #fffaf0; font-size: 17px; text-align: center }
 /* what the office has to say, printed, on the front of the counter */
 .po-card {
   position: absolute;
@@ -66,6 +88,9 @@
   .po .rbar > div { width: 100%; gap: 4px }
   .po .rbar .pl-b { flex: 1 1 auto; padding: 0 5px !important; gap: 3px }
   .po .rbar .pl-sl { flex: 1 0 30%; min-width: 90px }
+  .po-more > div { width: 100%; gap: 4px }
+  .po-may > span { width: 100%; padding-top: 4px; text-align: center }
+  .po .rbar .po-may .pl-b { flex: 1 0 30% }
 }
 @media (max-height: 560px) and (min-width: 700px) {
   .po .rbar .pl-sl { min-width: 84px }

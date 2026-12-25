@@ -401,15 +401,17 @@ To hear a track come back by post:
 
 1. Open **The post office** in **Tape and grain**.
 2. Tap the brass bell.
-   The ring goes into a hole and comes back when Len gets there.
-3. Choose the track to post under **On**, and play the song.
+   The ring goes into a red envelope and a hole, and rings again when Len gets there.
+3. Choose the track to post under **On**, and play the song. On a phone, **On** is in **Settings**.
    Quiet notes come back sooner than loud ones. Low notes are in the bottom row and come from the left.
 4. Press an empty hole to put the last note in it too.
 5. Drag a letter to another hole to hear it then.
 
-Things go wrong, each for a reason. A long note is sawn into four. A note whose hole is taken is turned round and plays backwards. When three are due at once, one is left next door. Turn **Mistakes** down for fewer of them. Choose **Make a mistake** to hear one now. **Next door** chooses the track whose instrument plays the notes left with the wrong neighbour, and nobody is chosen to begin with.
+Things go wrong, each for a reason. A long note is sawn into four. A note whose hole is taken is turned round and plays backwards. When three are due at once, one is left next door. Turn **Mistakes** down for fewer of them. **Settings** has a switch for each. For an echo and nothing else, choose **Plain eighths by post** under **Start from**. Choose **Make a mistake** to hear one now. **Next door** chooses the track whose instrument plays the notes left with the wrong neighbour, and nobody is chosen to begin with.
 
-Press Len for the last collection: everything on the wall, one sixteenth apart. Drag the snail to what you want duller.
+The beats over the holes say when each is heard. **Round** makes the holes longer or shorter.
+
+The bus in the street nears when nothing is played. After a bar it is at the stop, and Len takes everything that is left. Press Len for the last collection yourself: everything on the wall, one sixteenth apart. Drag the snail to what you want duller.
 
 Use **Tab** to find each part, and the arrow keys to go from hole to hole. Press **Enter** to pick up a letter and again to put it down.
 
