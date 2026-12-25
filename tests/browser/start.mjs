@@ -43,7 +43,7 @@ try {
   }
 
   await p.getByText('Show me',{exact:true}).click();
-  await p.locator('.dock').getByRole('button',{name:'Beat',exact:true}).first().click();
+  await p.locator('.draw').getByRole('button',{name:'Beat',exact:true}).first().click();
   await p.getByText('Give it a bass',{exact:true}).waitFor();
   await returnTo(p);
   await p.getByText('Give it a bass',{exact:true}).waitFor();
@@ -71,15 +71,15 @@ try {
   assert.deepEqual(await p.evaluate(()=>S88.song.tracks.map(t=>t.patterns[0].len)),[32,32,12,32]);
   await skip();
   await card.locator('[data-k=tshow]').click();
-  await p.locator('.dock [data-k=sound]').click();
-  await p.getByPlaceholder('Find a sound').fill('String');
-  const variant=name=>p.locator('.browse li button').filter({hasText:name}).first().click();
+  await p.locator('.draw [data-k=sound]').click();
+  await p.getByPlaceholder('Find anything').fill('String');
+  const variant=async name=>{await p.locator('.finder .row').filter({hasText:name}).first().click();await p.locator('.finder [data-k=use]').first().click()};
   await variant('String section, cube');
   await p.waitForTimeout(900);
   assert.equal(await card.locator('h3').innerText(),'Choose the strings');
   await variant('String quartet, model');
   await card.getByText('One long note',{exact:true}).waitFor();
-  await p.getByRole('button',{name:'Done',exact:true}).first().click();
+  await p.locator('[data-k=find]').first().click();
   await menu();
   await pick('Start with a few notes');
   await p.locator('.w-idea').waitFor();

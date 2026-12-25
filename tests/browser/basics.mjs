@@ -49,7 +49,7 @@ try {
   assert.equal(await p.evaluate(() => S88.song.tracks[2].patterns.at(-1).notes[0].v),87);
   await p.setViewportSize({ width:1440,height:900 });
   const menu = async name => {
-    await p.locator('.edge-rows .erow, .edge-rows .ehead .name').nth(2).click({ button:'right' });
+    await p.locator('.surface .head .name').nth(2).click({ button:'right' });
     await p.getByRole('menuitem',{ name }).click();
   };
   await menu(/^Freeze track/);

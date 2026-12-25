@@ -25,7 +25,7 @@ await page.locator('.h-circle .h-mark.on[aria-label^="G"]').waitFor(); // (drawn
 await undo(); assert.equal(JSON.stringify(await chords()), first, 'one Undo takes it out');
 
 // the same press changes the chord instead, from the lattice
-await page.locator('[data-k=ch1]').click();
+await page.locator('.room [data-k=ch1]').click();
 await room.getByRole('button', { name: /^Changes/ }).click();
 await page.locator('.h-net [aria-label^="Em"]').first().focus(); await page.keyboard.press('Enter');
 assert.equal((await chords())[1].q, 'MIN'); assert.equal((await chords()).length, 4);
@@ -36,15 +36,15 @@ await page.locator('[data-k=qSUS4]').click(); assert.equal((await chords())[1].q
 await room.locator('[aria-label=Inversion]').getByText('1st').click(); assert.equal((await chords())[1].inv, 1); await undo();
 
 // an edge is dragged: many moves, one Undo
-const edge = await page.locator('[data-k=edge0]').boundingBox();
+const edge = await page.locator('.room [data-k=edge0]').boundingBox();
 await page.mouse.move(edge.x + 5, edge.y + 30); await page.mouse.down(); await page.mouse.move(edge.x + 60, edge.y + 30, { steps: 5 }); await page.mouse.move(edge.x + 260, edge.y + 30, { steps: 8 }); await page.mouse.up();
 assert.ok((await chords())[0].beats > 4, 'longer'); await undo(); assert.equal(JSON.stringify(await chords()), first);
 // a chord is dragged to another place
-const a = await page.locator('[data-k=ch0]').boundingBox(), b = await page.locator('[data-k=ch2]').boundingBox();
+const a = await page.locator('.room [data-k=ch0]').boundingBox(), b = await page.locator('.room [data-k=ch2]').boundingBox();
 await page.mouse.move(a.x + 40, a.y + 20); await page.mouse.down(); await page.mouse.move(b.x + 40, b.y + 20, { steps: 10 }); await page.mouse.up();
 assert.equal((await chords())[2].deg, JSON.parse(first)[0].deg); await undo(); assert.equal(JSON.stringify(await chords()), first);
 // a voice is dragged
-await page.locator('[data-k=ch1]').click();
+await page.locator('.room [data-k=ch1]').click();
 const v = page.locator('.h-note.on[role=slider]').first(), box = await v.boundingBox();
 await page.mouse.move(box.x + 60, box.y + 3); await page.mouse.down(); await page.mouse.move(box.x + 60, box.y - 25, { steps: 6 }); await page.mouse.up();
 assert.ok((await chords())[1].voicing || (await chords())[1].inv, 'its own voicing'); await undo(); assert.equal(JSON.stringify(await chords()), first);

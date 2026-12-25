@@ -1,0 +1,75 @@
+// WHAT STANDS ON THE SONG BESIDE ITS PATTERNS: the recordings and the free clips of a track, each with its sound drawn and each a thing to
+// press; and on the ruler the marks of the song and the accents of its metre. Defines window.S88DawMarks: a function of the page's helpers (g).
+(function () {
+'use strict';
+const W = window, msg = W.S88L10n.t, M = W.S88, { h } = W.S88Plain, S = () => M.song;
+const secondsOfBar = () => Math.max(0.05, W.S88FreeForm?.beatsToSeconds(4, S()) ?? 2);
+
+W.S88DawMarks = g => {
+  /** the clips of a track: { i, name, from, to } in bars, and draw(canvas, w, h) */
+  function clipsOf(t) {
+    const tr = S().tracks[t], white = 'rgba(255,255,255,.92)';
+    if (!tr.free) {
+      return g.clipSpans(t).map((q, i) => ({ i, name: q.name, from: q.from, to: q.to,
+        draw: (c, w, high) => W.S88DawClips.draw(c.getContext('2d'), t, i, w, high, white) }));
+    }
+    const FF = W.S88FreeForm, one = secondsOfBar();
+    return (tr.freeClips || []).map((c, i) => {
+      const { startSec, durSec } = FF.clipSongRange(c, tr.timeBase || 'SECONDS', S());
+      const kind = tr.mode === 4 || tr.freeKind === 'AUDIO' ? msg('map-audio') : 'MIDI';
+      return { i, name: c.name || kind, from: startSec / one, to: (startSec + durSec) / one,
+        draw: (e, w, high) => W.S88DawFreeForm?.clipPicture(e, c, tr, w, high, white) };
+    });
+  }
+  const has = t => { const tr = S().tracks[t]; return tr.mode === 4 || !!tr.free; };
+  /** put them on a row of the song, a bar `wide` px and the row `high` */
+  function clips(row, t, wide, high) {
+    const { U } = g, tr = S().tracks[t], audio = W.S88App.U.audio, bars = g.bars();
+    for (const q of clipsOf(t)) {
+      if (q.from >= bars) continue;
+      const w = Math.max(6, (Math.min(bars, q.to) - q.from) * wide - 2), c = h('canvas');
+      const on = U.t === t && !U.shut && U.tab === 'sound' && (audio?.clip || 0) === q.i;
+      const from = Math.floor(q.from) + 1;
+      row.append(h('button', { type: 'button', class: 'clip4' + (tr.mute ? ' off' : ''), 'data-k': `cl${t}.${q.i}`,
+        'aria-pressed': String(on), 'aria-label': msg('daw-clip-said', { name: q.name, track: g.nice(tr.name), bar: from }), title: q.name,
+        style: { left: q.from * wide + 1 + 'px', width: w + 'px', '--c': g.color(t) }, onclick: () => press(t, q.i) }, c));
+      c.width = Math.min(2048, Math.ceil(w * 2));
+      c.height = Math.ceil((high - 10) * 2);
+      q.draw(c, c.width, c.height);
+    }
+  }
+  /** a clip that is pressed is the one in hand, and its cards come */
+  function press(t, i) {
+    const { U } = g, app = W.S88App;
+    app.U.audio ||= { clip: 0, sel: null, fx: 0, gain: -6, in: 2, out: 0, count: 1 };
+    app.U.audio.clip = i;
+    app.U.track = U.t = t;
+    U.sel = [];
+    U.tab = 'sound';
+    U.shut = false;
+    g.paint();
+  }
+
+  /** the marks of the song, and where the metre leans, on the ruler */
+  function ruler(el, wide) {
+    const s = S(), labels = W.S88MusicLabels, one = secondsOfBar(), metre = labels?.meterInfo?.(s.meter, 16);
+    if (metre && !metre.unmetered && metre.groups?.length) {
+      for (let bar = 0; bar < g.bars(); ++bar) {
+        for (const a of metre.accents) {
+          el.append(h('i', { class: 'accent ' + a.kind, 'aria-hidden': 'true', style: { left: (bar + a.step / 16) * wide + 'px' } }));
+        }
+      }
+    }
+    if (metre && (metre.unmetered || metre.groups?.length)) {
+      el.append(h('span', { class: 'metre', 'data-k': 'rmeter', title: msg('meter-title') }, metre.label));
+    }
+    for (const m of s.markers || []) {
+      const at = W.S88FreeForm ? W.S88FreeForm.markerToSeconds(m, s) : m.at || 0;
+      el.append(h('button', { type: 'button', class: 'rmk', style: { left: at / one * wide + 'px' },
+        title: msg('surface-marker-in', { name: m.name || msg('surface-marker'), base: m.timeBase || 'BEATS' }),
+        onclick: ev => W.S88DawFreeForm?.markerMenu(ev.currentTarget, at, g.paint) }, m.name || msg('surface-marker-mark')));
+    }
+  }
+  return { has, clips, ruler };
+};
+})();

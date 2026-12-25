@@ -41,30 +41,38 @@ function open(id, instead) {
 }
 const close = id => opened().includes(id) && app.run('place.close', { id }).ok;
 
-let busy = false;
+let busy = false, told = null; // (told: the editor that both sides know of)
+/** the room that is open, or the library's map: what is over the editors */
+const covered = () => opened().find(id => !Places.meaning(id) && id !== 'library' && id !== 'song');
 /** what the editors ask for (U) is opened. A room or the library stays where it is, over it */
 function follow() {
-  if (!app || room || world || busy) return;
+  if (!app || busy || covered()) return;
   const { U } = g, at = editing(), want = U.shut ? null : Places.editor(U.tab, U.t);
   if (want === at) return;
   busy = true;
   if (want) open(want, at); else close(at);
+  told = editing();
   busy = false;
 }
 /** what a person opened or closed in the shell is told to the editors */
 function heed() {
   if (busy) return;
   const { U } = g, at = editing(), q = Places.meaning(at);
-  if (q) {
-    if (q.t != null && q.t !== U.t) { U.sel = []; A.U.track = U.t = q.t; }
-    U.tab = q.tab;
+  // (only another one: what the editors have asked for since is theirs to say)
+  if (at !== told) {
+    told = at;
+    if (q) {
+      if (q.t != null && q.t !== U.t) { U.sel = []; A.U.track = U.t = q.t; }
+      U.tab = q.tab;
+    }
+    U.shut = !q;
+    g.paint();
   }
-  U.shut = !q;
   if (finder.shut === opened().includes('library')) {
     if (finder.shut) finder.open(); else finder.close();
   }
   if (KM() && app.state.front) KM().announce(app.thing(app.state.front)?.name || '');
-  g.paint();
+  bar();
   address();
 }
 
@@ -237,7 +245,8 @@ function worldBody(box) {
   return { close() {
     mine.gone = true;
     mine.atlas?.close();
-    finder.follow(mine.atlas?.where().at);
+    // (what is chosen on it, also while it is still on the way there)
+    finder.follow(mine.atlas?.map?.chosen || mine.atlas?.where().at);
     if (world === mine) world = null;
     bar();
     g.paint();
@@ -247,6 +256,7 @@ async function loadWorld(mine, hash) {
   const { host } = mine;
   try {
     await W.S88Rooms.need('surface-atlas.js');
+    await book(); // (the manual is a part of the map)
     const options = await W.S88LibraryMap.load(g);
     if (!host.isConnected) return null;
     const page = mine.atlas = W.S88LibraryMap.mount(host, options, pictures);
@@ -260,13 +270,18 @@ async function loadWorld(mine, hash) {
     return null;
   }
 }
+/** from the map to the song. It is a step of the browser's history, so Back is the map again */
+function offMap() { if (world && close('lib')) offTheMap = true; }
+let offTheMap = false;
 /** the library's map, at an address of it */
 function toWorld(hash) {
+  // (it opens at what is chosen in the library, if that is open)
+  if (hash === '#map' && !finder.shut && finder.node.startsWith('lib/')) hash = '#map/at/' + encodeURIComponent(finder.node);
   mapHash = hash;
   if (location.hash !== hash) history.pushState(null, '', hash);
   if (world) world.again();
   else open('lib', room?.id);
-  return world?.opening;
+  return world?.opening || true;
 }
 
 // ======================================================================= the bar
@@ -294,6 +309,7 @@ function bar() {
     host && host.id + g.U.t + track?.name].join('|');
   if (key === barKey) return;
   barKey = key;
+  $('h1.where').textContent = g.nice(s.name);
   document.title = msg('surface-page-title', { song: g.nice(s.name) });
   const undo = id => () => { if (W.S88C.when(id)) exec(id); };
   const left = h('div', null,
@@ -347,14 +363,20 @@ function sideTurn(on) {
 
 // ======================================================================= the address
 let pushed = false, unwinding = false, still = false;
+let waiting = ''; // an address whose place is in what is still being read
 /** the address of what is in front. A room is a step of the browser's history, so Back leaves it */
 function address() {
-  if (still || world || !ready) return;
-  const at = room ? room.id + '/in' : cardAt() || editing() || 'song', hash = '#' + at;
+  if (still || waiting || world || !ready) return;
+  // (by what is open, not by `room`: a body is made a moment after its place is opened)
+  const inside = covered();
+  const at = inside ? inside + '/in' : cardAt() || editing() || 'song', hash = '#' + at;
+  const stepped = offTheMap;
+  offTheMap = false;
   if (location.hash === hash) return;
   try {
-    if (room && !pushed) { history.pushState({ room: 1 }, '', hash); pushed = true; }
-    else if (!room && pushed) { pushed = false; unwinding = true; history.back(); }
+    if (stepped && !inside) return history.pushState({ fromMap: 1 }, '', hash);
+    if (inside && !pushed) { history.pushState({ room: 1 }, '', hash); pushed = true; }
+    else if (!inside && pushed) { pushed = false; unwinding = true; history.back(); }
     else history.replaceState(history.state, '', hash);
   } catch { /* (a page that may not) */ }
 }
@@ -376,13 +398,13 @@ function arrive(hash) {
 }
 function visit(id) {
   // (a song or a sound that came in the address)
-  if (/^[sp]=/.test(id)) { W.S88DawFiles.link(g, '#' + id).then(() => address()); return false; }
+  if (/^[sp]=/.test(id)) { W.S88DawFiles.link(g, '#' + id).then(() => address()); return true; }
   id = decodeURIComponent(id || '');
   if (/\/in$/.test(id)) {
     id = id.slice(0, -3);
     if (!B.get(id) && !ownOf(id)) return false;
     enter(id);
-    return room?.id === id;
+    return opened().includes(id);
   }
   if (id.startsWith('manual.')) { if (!chapters.has(id.slice(7))) return false; enter(id); return true; }
   const to = Places.address(id);
@@ -394,7 +416,7 @@ function visit(id) {
 /** an editor, or the song itself */
 function show(to) {
   const { U } = g;
-  if (world) close('lib');
+  offMap();
   leave();
   if (to.t != null) A.U.track = U.t = Math.min(to.t, S().tracks.length - 1);
   if (to.k != null) U.k = Math.max(0, Math.min(to.k, S().sections.length - 1));
@@ -414,12 +436,13 @@ function show(to) {
 function back() {
   if (world) return world.atlas ? world.atlas.back() : close('lib');
   if (leave()) return;
+  if (history.state?.fromMap) return history.back();
   if (!finder.shut) return finder.close();
   const at = app.state.front;
   if (at) close(at); else app.run('choose.out');
 }
 async function shell(name) {
-  if (world) close('lib');
+  offMap();
   leave();
   // (the map is there to be seen first: what was open grows from it when it is asked for)
   if (name === 'map') { g.U.shut = true; follow(); }
@@ -442,12 +465,13 @@ const places = q => {
   return out;
 };
 A.nav = {
-  song() { if (world) close('lib'); leave(); if (/map/.test(app.shell.name)) shell('classic'); },
+  song() { offMap(); leave(); if (/map/.test(app.shell.name)) shell('classic'); },
   library(shelf) { finder.open(shelf, ''); },
   view: on => shell(on ? 'map' : 'classic'),
   shell,
   side: on => sideTurn(on ?? !sideOpen()),
   open: id => visit(id),
+  close: () => { const at = app.state.front || opened().at(-1); return !!at && close(at); },
   back,
   all() {
     if (world) return world.opening.then(page => page?.all());
@@ -581,13 +605,17 @@ function chapterAt(name, at) {
   if (room?.id === 'manual.' + name) return Chapter.show(room.box, at);
   enter({ id: 'manual.' + name, at });
 }
-async function readBook(json) {
-  const index = await json('docs/index.json'), reading = new Map();
+const json = f => fetch(f).then(r => r.ok ? r.json() : null).catch(() => null);
+let reading = null;
+/** every chapter, read once: when the song is there, or sooner if the map is asked for */
+const book = () => reading ||= readBook().catch(e => console.error(e));
+async function readBook() {
+  const index = await json('docs/index.json'), texts = new Map();
   g.index = index;
   g.readChapter = c => {
     const path = c.path || (/^(lib|cmd|words|ref|index)-|^functions$/.test(c.name) ? 'ref/' : '') + c.name;
-    if (!reading.has(path)) reading.set(path, fetch('docs/' + path + '.md').then(r => r.ok ? r.text() : '').catch(() => ''));
-    return reading.get(path);
+    if (!texts.has(path)) texts.set(path, fetch('docs/' + path + '.md').then(r => r.ok ? r.text() : '').catch(() => ''));
+    return texts.get(path);
   };
   if (!index) return;
   g.book = await g.bookReady;
@@ -680,11 +708,11 @@ function plugin() {
       track: { ...kind(msg('studio-track'), '#cfe0f7', 'M9 18V6l10-2v12M9 18a3 3 0 11-6 0 3 3 0 016 0z'), is: 'list', draw: { glance: PICTURES.notes } },
       arrangement: { ...kind(msg('app-song'), '#ffffff', 'M4 6h9M8 12h12M4 18h7', song), is: 'editor', draw: { glance: PICTURES.arrangement } },
       room: { ...kind(msg('studio-room'), '#e9e2cb', 'M5 20V5h14v15zM15 12v1', roomBody), is: 'editor' },
-      library: kind(msg('app-library'), '#dbe6d3', 'M5 4v16M10 4v16M14 5l5 15', library, { width: 420 }),
+      library: kind(msg('app-library'), '#dbe6d3', 'M5 4v16M10 4v16M14 5l5 15', library, { width: 420, least: [240, 120] }),
       world: kind(msg('studio-library-map'), '#dbe6d3', 'M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14', worldBody),
     },
     views: { bar: { name: msg('studio-bar'), mount: barView } },
-    shells: Places.shells,
+    shells: document.documentElement.dir === 'rtl' ? Places.turned() : Places.shells,
     start(host) { atlasHost = host; },
   };
 }
@@ -714,12 +742,11 @@ const finderPage = () => ({
 
 async function start() {
   g = await W.S88Daw.lend(repaint);
-  const json = f => fetch(f).then(r => r.ok ? r.json() : null).catch(() => null);
   await W.S88Icons.ready();
   B = g.browse = W.S88Browse(g);
   const openSong = g.openSong;
   Object.assign(g, {
-    paint: W.S88Daw.paint, tick: 0, trackSaid, enter, leave,
+    paint: repaint, tick: 0, trackSaid, enter, leave,
     track: () => S().tracks[g.U.t] || S().tracks[0],
     find: id => finder.open(id, ''),
     openClip: id => visit(id),
@@ -735,6 +762,7 @@ async function start() {
   g.bookReady = json('docs/book.json');
   W.S88MidiKnobs.dress(g);
   g.moves = W.S88DawMoves(g);
+  g.marks = W.S88DawMarks(g);
   pictures = W.S88SurfacePictures;
   g.U.tab = 'sound';
   g.U.shut = phone();
@@ -750,7 +778,7 @@ async function start() {
   make();
   still = true;
   if (!launch.address) follow();
-  const found = launch.address ? arrive(launch.address) : true;
+  if (launch.address && !arrive(launch.address)) { waiting = launch.address; follow(); }
   await app.ready;
   still = false;
   S88Surface.ready = ready = true;
@@ -761,11 +789,13 @@ async function start() {
   W.S88DawClips.picture.watch(() => g.paint()); // (a recording's sound, read in after the song)
   await B.ready();
   finder.paint();
-  // (its place is in what has only now been read)
-  if (!found) arrive(launch.address);
+  if (waiting && arrive(waiting)) waiting = '';
   launch.ready();
-  await readBook(json);
-  if (/^#manual\./.test(location.hash)) arrive(location.hash.slice(1));
+  await book();
+  const last = waiting;
+  waiting = '';
+  if (last) arrive(last);
+  address();
   S88Surface.whole = whole = true;
 }
 function make() {
@@ -788,11 +818,11 @@ function make() {
 const words = () => Object.fromEntries(Object.keys(Places.shells)
   .map(n => ['shell.stellate/studio:' + n, /map/.test(n) ? msg('app-map') : msg('app-song')]));
 const type = () => Math.max(1, Math.min(4, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1));
-let told = false;
+let coming = false;
 function soon() {
-  if (told) return;
-  told = true;
-  queueMicrotask(() => { told = false; heed(); });
+  if (coming) return;
+  coming = true;
+  queueMicrotask(() => { coming = false; heed(); });
 }
 /** another language: every name and body again. What is open stays open */
 function renew() {

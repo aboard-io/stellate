@@ -14,9 +14,10 @@ try {
   /** files held over a point, and let go when `go`. The mark's words */
   const drag = (files, x, y, go = true) => ev(([l, x, y, go]) => { const d = new DataTransfer(); for (const [name, type, b] of l) d.items.add(new File([Uint8Array.from(atob(b), c => c.charCodeAt(0))], name, { type })); const el = document.elementFromPoint(x, y), at = { bubbles: true, cancelable: true, clientX: x, clientY: y, dataTransfer: d }; el.dispatchEvent(new DragEvent('dragover', at)); const m = document.querySelector('.dropmark b'), says = m && m.textContent; if (go) el.dispatchEvent(new DragEvent('drop', at)); return says; }, [files.map(([a, t, b]) => [a, t, b.toString('base64')]), x, y, go]);
   const TONE = ['My tone.wav', 'audio/wav', wav], BAD = ['Broken.mp3', 'audio/mpeg', Buffer.from('no sound at all')], said = re => p.waitForFunction(s => new RegExp(s).test(document.querySelector('.say')?.textContent || ''), re, { timeout: 15000 });
-  /** a place of the plane, on the page: by its row and bar, or the middle of a card */
-  const spot = (t, bar) => ev(([t, bar]) => { const V = window.S88Surface, v = V.view, W = V.map; return [((bar - 0.5) * W.BAR - v.x) * v.z, (W.rowY[t] + 60 - v.y) * v.z]; }, [t, bar]);
-  const card = async id => { await ev(i => window.S88Surface.visit(i, 0), id); await p.waitForTimeout(500); return ev(i => { const V = window.S88Surface, v = V.view, q = V.find(i); return [(q.x + q.w / 2 - v.x) * v.z, (q.y + q.h / 2 - v.y) * v.z]; }, id); };
+  /** a place of the page: by its row and bar, or the middle of a card of the sound that is open */
+  const spot = (t, bar) => ev(([t, bar]) => { const e = document.querySelector(`.surface .track[data-t="${t}"]`); e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(), one = (r.width - 52) / window.S88Surface.page.g.bars(); return [r.left + (bar - 0.5) * one, r.top + r.height / 2]; }, [t, bar]);
+  const card = async id => { await ev(i => window.S88Surface.visit(i), id); await p.waitForTimeout(500); return ev(i => {
+    const [, pad] = /\.pad(\d+)$/.exec(i) || [], e = pad ? document.querySelector(`.draw [data-k="pad${pad}"]`) : document.querySelector('.draw [data-card^="model"], .draw [data-card]'), r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id); };
   // ---- on a bar beside the song: a new row
   await ev(() => { window.S88Surface.page.g.U.t = 0; window.S88Surface.visit('song', 0); }); await p.waitForTimeout(600);
   let [x, y] = await spot(1, 21); assert.equal(await drag([TONE], x, y, false), 'Bar 21, a new row'); assert.equal(await json(), first, 'only held: nothing changes'); let was = await steps();

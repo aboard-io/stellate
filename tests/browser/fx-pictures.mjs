@@ -52,7 +52,7 @@ try {
   await ev(t => window.S88Surface.visit('t' + t + '.pad0', 0), drums); await p.waitForTimeout(1200); assert.equal(await p.locator('[data-k$="strip.insert.steps"]').count(), 0, 'its settings are there once'); await drawn(P, 'a drum\'s, on the map');
   // in the Library: the effect is tried on a song of its own, and yours is as it was
   const yours = await state('tracks');
-  await ev(() => window.S88Surface.go(true)); await p.waitForFunction(() => window.S88Surface.atlas?.ready, null, { timeout: 30000 });
+  await ev(() => window.S88Surface.arrive('map')); await p.waitForFunction(() => window.S88Surface.atlas?.ready, null, { timeout: 30000 });
   const { items } = await ev(() => window.S88C.exec('go.places', { text: 'tremolo' })), found = items.find(x => x.id.startsWith('lib/effects/inserts:'));
   assert(found, 'the Library has a tremolo'); await ev(address => window.S88C.exec('go.to', { address }), found.address);
   await p.waitForFunction(id => { const m = window.S88Surface.atlas; return m?.ready && !m.moving && m.chosen === id; }, found.id, { timeout: 30000 });

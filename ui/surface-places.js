@@ -77,7 +77,7 @@ const ALONE = ['room', 'world', 'library', 'arrangement'].map(kind => ({ kind, t
 const classic = {
   name: 'classic',
   about: 'The song, with the editor of what is chosen under it, and a list of all its places at the side.',
-  area: ['bar bar', 'side main', 'side work'], columns: [272, '*'], rows: [60, '*', 380],
+  area: ['bar bar', 'side main', 'side work'], columns: [300, '*'], rows: [60, '*', 380],
   regions: { bar: BAR, side: SIDE, main: { shows: 'song', head: false }, work: { opened: true, drag: true, tabs: 'siblings' } },
   layers: {
     room: { over: ['main', 'work'], size: 'all' },
@@ -105,5 +105,10 @@ const map = {
 };
 const mapsmall = { ...map, name: 'mapsmall', rows: [108, '*'], narrow: [] };
 
-root.S88SurfacePlaces = { OF_TRACK, OF_SONG, editor, meaning, tree, address, shells: { classic, phone, map, mapsmall } };
+const shells = { classic, phone, map, mapsmall };
+/** the shells for a language that is read from right to left: what is at the side is at the other one */
+const turned = () => Object.fromEntries(Object.entries(shells).map(([name, s]) => [name, { ...s,
+  area: s.area.map(row => row.split(' ').reverse().join(' ')), columns: [...s.columns].reverse() }]));
+
+root.S88SurfacePlaces = { OF_TRACK, OF_SONG, editor, meaning, tree, address, shells, turned };
 })(window);

@@ -109,7 +109,7 @@ async function visit(width) {
   await cmd('edit.undo');
   assert.equal(await song(), was, 'one Undo');
   // one press back to where it was
-  await press('.finder .where-in > button');
+  await press('.finder .where-in > button:not(.closer)');
   await p.waitForSelector('.finder:not(.liking) .map-acts [data-k=alike]');
   assert.equal(await p.evaluate(() => location.hash), '#patches:grand-piano-sampled');
 
@@ -125,7 +125,7 @@ async function visit(width) {
   await p.keyboard.press('ArrowDown');
   assert(await level() > -50, 'heard with the notes of the track');
   await shot('3-track');
-  await press('.finder .where-in > button');
+  await press('.finder .where-in > button:not(.closer)');
   assert(!await p.evaluate(() => document.body.classList.contains('finding')), 'back to the song');
 
   // ---- a kit, and one drum
@@ -152,7 +152,7 @@ async function visit(width) {
   const snare = await p.evaluate(async () => { await window.S88Web?.exportRoms?.(); const s = window.S88.samples.find(x => (x.group || x.name) === 'STD SNARE'); return s.data?.length ? { rate: s.rate, data: [...s.data] } : null; });
   assert(snare, 'the drum is here');
   const [chooser] = await Promise.all([p.waitForEvent('filechooser'), (async () => {
-    await press('.finder .where-in > button');
+    await press('.finder .where-in > button:not(.closer)');
     await p.evaluate(() => window.S88Surface.page.g.find('sounds'));
     await press('.finder .likes');
     await p.waitForSelector('.pl-pop [role=menuitem]');

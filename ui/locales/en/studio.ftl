@@ -41,7 +41,6 @@ app-bpm = { $n } { -bpm }
 app-cancel = Cancel
 app-change-it-first = Change it first
 app-close = Close
-app-close-library = Close the library
 app-done = Done
 app-everything = Everything
 app-export = Export
@@ -422,8 +421,8 @@ daw-opens-or-shuts-as-each-note = Opens or shuts as each note starts
 daw-pad-number = Pad { $index }
 # A pad is one key of a drum machine.
 daw-pads = Pads
-# A sound of the drum kit with more than one part.
-daw-part = { $part }, part { $index }
+# A recording on a track, for people who cannot see it.
+daw-clip-said = { $name }, a recording on { $track }, bar { $bar }
 # A part of the song that comes back, such as a verse.
 daw-part-played = { $count ->
     [one] { $part }, played { $count } time
@@ -785,7 +784,6 @@ finder-search =
 finder-throw-away = Throw { $name } away
 finder-throw-away-for-good = Throw { $name } away for good?
 finder-show-on-map = Show it on the map
-finder-width = Width of the library
 finder-preview-height = Height of the preview
 finder-use-preview = Press Enter to use the preview. Escape returns to the list.
 finder-again = Try again: { $name }

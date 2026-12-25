@@ -3669,7 +3669,6 @@ app-bpm = { $n } { -bpm }
 app-cancel = Cancel
 app-change-it-first = Change it first
 app-close = Close
-app-close-library = Close the library
 app-done = Done
 app-everything = Everything
 app-export = Export
@@ -3995,7 +3994,7 @@ daw-only-changes-now = Only { $part } changes now
 daw-opens-or-shuts-as-each-note = Opens or shuts as each note starts
 daw-pad-number = Pad { $index }
 daw-pads = Pads
-daw-part = { $part }, part { $index }
+daw-clip-said = { $name }, a recording on { $track }, bar { $bar }
 daw-part-played = { $count ->
     [one] { $part }, played { $count } time
    *[other] { $part }, played { $count } times
@@ -4328,7 +4327,6 @@ finder-search =
 finder-throw-away = Throw { $name } away
 finder-throw-away-for-good = Throw { $name } away for good?
 finder-show-on-map = Show it on the map
-finder-width = Width of the library
 finder-preview-height = Height of the preview
 finder-use-preview = Press Enter to use the preview. Escape returns to the list.
 finder-again = Try again: { $name }

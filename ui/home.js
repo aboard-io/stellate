@@ -73,7 +73,7 @@ function prepare(g) {
   if (resume) {
     if (Number.isInteger(last.t) && root.S88.song.tracks[last.t]) u.t = last.t;
     if (Number.isInteger(last.k) && root.S88.song.sections[last.k]) u.k = last.k;
-    if (['sound','notes','effects','chords','mix','moves','video'].includes(last.tab)) u.tab = last.tab;
+    if (['sound','notes','effects','chords','mix','moves','video','lines'].includes(last.tab)) u.tab = last.tab;
     if (last.small === (innerWidth < 700)) u.shut = !!last.shut;
     if (address) history.replaceState(null, '', '#' + address);
   }
@@ -138,7 +138,7 @@ function show() {
     if (id) {
       root.S88TutorialCard?.close();
       page.page.leave();
-      page.go(false, '');
+      root.S88App.nav.song();
       if (!page.finder.shut) page.finder.close();
       page.finder.put(null);
       if (id === 'example') return example();
