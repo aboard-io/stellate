@@ -809,6 +809,7 @@ function startCable(ev, b, tail) {
   }
   const cable = tail || j.jack.dir === 'in' && state.rack3.cables.filter(c => c.to.node === j.jack.node && c.to.port === j.jack.port).pop(), far = cable && j.jack.dir === 'out';
   state.pick = cable ? { module: far ? cable.b : cable.a, jack: far ? cable.to : cable.from, lifted: { to: cable.to.node, in: cable.to.port, from: cable.from.node, out: cable.from.port } } : { module: j.module, jack: j.jack };
+  if (ev.pointerType === 'touch') state.pick.finger = 1;
   hang(); const box = state.el.querySelector('.rk-case'), src = jackEl(state.pick.jack.dir, state.pick.jack.node, state.pick.jack.port), a = middle(src, box), at = { x: ev.clientX, y: ev.clientY }; let moved = false;
   src.classList.add('is-held');
   const loose = e => { const o = box.getBoundingClientRect(), p = { x: (e.clientX - o.left) / state.scale, y: (e.clientY - o.top) / state.scale }, line = state.el.querySelector('.rk-loose'); if (line) line.setAttribute('d', (state.pick && state.pick.jack.dir === 'in' ? cablePath(p, a) : cablePath(a, p)).d); };
@@ -816,12 +817,14 @@ function startCable(ev, b, tail) {
   const up = e => {
     if (!state.pick) { stop(); return; }
     const over = document.elementFromPoint(e.clientX, e.clientY), of = over && over.closest && over.closest('[data-rk-of]'), to = of ? jackEl(...of.dataset.rkOf.split('|')) : over && over.closest && over.closest('[data-rk-jack]');
-    if (!moved) { state.pick.stay = true; say(cable ? msg('rack-studio-cable-in-hand',{far:far?'output':'input'}) : msg('rack-studio-click-other-end',{from:j.jack.dir})); document.removeEventListener('pointerup', up); return; }
+    if (!moved) { state.pick.stay = true; state.pick.finger = 0; say(cable ? msg('rack-studio-cable-in-hand',{far:far?'output':'input'}) : msg('rack-studio-click-other-end',{from:j.jack.dir})); document.removeEventListener('pointerup', up); return; }
     stop(); const pick = state.pick; state.pick = null;
     if (to && to !== b) { if (!patch(pick, jackOf(to), pick.lifted)) draw(); } else if (to === b) draw(); else drop(pick);
   };
-  const stop = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); };
-  document.addEventListener('pointermove', move); document.addEventListener('pointerup', up);
+  // (a second finger makes it a pinch: the cable goes back where it was. Nothing is drawn again, since the fingers are on what is there)
+  const cancel = () => { stop(); if (!state.pick) return; state.pick = null; src.classList.remove('is-held'); hang(); };
+  const stop = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', cancel); };
+  document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', cancel);
 }
 function neighbours(name) { const rows = [...state.el.querySelectorAll('.rk-rail')].map(r => [...r.querySelectorAll('[data-rk-module]')].map(m => m.dataset.rkModule).filter(n => !['KEYS', 'PANEL', 'OUT'].includes(n))), row = rows.findIndex(r => r.includes(name)); return { rows, row, i: row < 0 ? -1 : rows[row].indexOf(name) }; }
 /** where the module picked goes, a step that WAY: {row, before}, or null when there is nowhere */
@@ -949,6 +952,7 @@ function bindPage(el, only) {
   }, true);
   el.addEventListener('pointerdown', ev => {
     if (ev.button > 0 || !ev.target.closest) return;
+    if (state.pick && state.pick.finger) return; // (a second finger, while the first still holds a jack)
     const j = ev.target.closest('[data-rk-jack]'), t = ev.target.closest('[data-rk-title]'), k = ev.target.closest(KEY), stage = ev.target.closest('[data-rk-stage]');
     const tail = ev.target.closest('[data-rk-tail]'), grip = ev.target.closest('[data-rk-grip]'), of = (tail || grip) && jackEl(...(tail || grip).dataset.rkOf.split('|'));
     if (j) startCable(ev, j); else if (of && state.pick) startCable(ev, of); else if (tail) startCable(ev, of, state.rack3.cables[tail.dataset.rkTail]); else if (grip) dragAdapter(ev, grip);
