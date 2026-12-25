@@ -32,10 +32,19 @@ const declare = (d = {}) => Object.freeze({
 });
 
 // ======================================================================= the knobs of a page
+let pageCache = { song: /** @type {Any} */ (null), key: '', val: /** @type {Any} */ (null) };
+let rowsCache = { song: /** @type {Any} */ (null), key: '', val: /** @type {Any} */ (null) };
+let viewCache = { song: /** @type {Any} */ (null), key: '', val: /** @type {Any} */ (null) };
+const frontKey = () => { const c = C.ctx(); return [c.t, c.p, U.pad, U.op, L.lang()].join('|'); };
 /** the page of the tree in front */
 function page() {
-  const S = U.controls, actions = S.mode === 'actions', o = { knobs: S.knobs, pads: actions ? S.pads : 0, page: S.page, press: true };
-  return Menu.controls(S.path, o) || Menu.controls(HOME, o) || { path: '', page: 0, pages: 1, knobs: [], pads: [] };
+  const S = U.controls, actions = S.mode === 'actions', pads = actions ? S.pads : 0;
+  const key = [S.path, S.knobs, pads, S.page, frontKey()].join('|');
+  if (pageCache.song === M.song && pageCache.key === key) return pageCache.val;
+  const o = { knobs: S.knobs, pads, page: S.page, press: true };
+  const val = Menu.controls(S.path, o) || Menu.controls(HOME, o);
+  if (!val) return { path: '', page: 0, pages: 1, knobs: [], pads: [] };
+  pageCache = { song: M.song, key, val }; return val;
 }
 /** the control on knob K now, or undefined @param {number} k */
 const knobAt = k => page().knobs[k];
@@ -58,7 +67,10 @@ function valueAt(c, to) {
  * @param {Any} c @param {number} by */
 function turned(c, by) {
   if (c.control === 'switched') return by > 0 ? 1 : 0;
-  if (c.control === 'chosen') { const i = clamp(chosen(c) + Math.round(by), 0, c.choices.length - 1); return c.values ? c.values[i] : i; }
+  if (c.control === 'chosen') {
+    const step = by ? Math.sign(by) * Math.max(1, Math.round(Math.abs(by))) : 0;
+    const i = clamp(chosen(c) + step, 0, c.choices.length - 1); return c.values ? c.values[i] : i;
+  }
   const d = range(c), now = +c.value || 0, next = valueAt(c, placeOf(c) + by / 100);
   const moved = by > 0 ? next > now : next < now;
   return moved ? next : clamp(+(now + Math.sign(by) * d.step).toFixed(4), d.min, d.max);
@@ -82,15 +94,19 @@ function where() {
 // ======================================================================= the menu: the places here, and what can be pressed
 /** @returns {{ path: string, label: string, kind: string }[]} */
 function rows() {
-  const { path } = U.controls, out = /** @type {Any[]} */ ([]);
-  for (const r of Menu.list(path) || []) {
+  const { path } = U.controls, key = path + '|' + frontKey();
+  if (rowsCache.song === M.song && rowsCache.key === key) return rowsCache.val;
+  const list = Menu.list(path);
+  if (!list) return [];
+  const out = /** @type {Any[]} */ ([]);
+  for (const r of list) {
     if (r.kind === 'pressed' && !r.needs) out.push({ path: r.path, label: r.label, kind: 'action' });
     if (r.kind !== 'menu') continue;
     if (r.items.length < 2) { out.push({ path: r.path, label: r.label, kind: 'place' }); continue; }
     r.items.forEach((/** @type {string} */ name, /** @type {number} */ i) => out.push({ path: r.path + ' ' + (i + 1), kind: 'place',
       label: name ? msg('controls-one-named', { place: r.label, number: i + 1, name }) : msg('controls-one', { place: r.label, number: i + 1 }) }));
   }
-  return out;
+  rowsCache = { song: M.song, key, val: out }; return out;
 }
 
 // ======================================================================= pads
@@ -135,18 +151,23 @@ function knobView(c, k) {
 }
 /** Everything there is to show, light and say now, as one frozen object. The same song and the same state give the same view. */
 function view() {
-  const S = U.controls, c = front(), p = page(), playing = !!root.S88App.playing(), list = rows();
+  const S = U.controls, c = front(), playing = !!root.S88App.playing(), head = playing ? root.S88App.playStep(c.t) : null;
+  const rec = !!M.transport?.rec, canUndo = root.S88Doc.canUndo(), canRedo = root.S88Doc.canRedo();
+  const key = [c.t, c.p, U.pad, U.op, U.oct, S.knobs, S.pads, S.steps, S.path, S.page, S.shows, S.row, S.bar, S.mode,
+    S.held.join(','), S.down.map((/** @type {Any} */ q) => q.k).join(','), S.spoke, S.said, playing, head, rec, canUndo, canRedo, L.lang()].join('\0');
+  if (viewCache.song === M.song && viewCache.key === key) return viewCache.val;
+  const p = page(), list = rows();
   const knobs = Array.from({ length: S.knobs }, (_, k) => knobView(p.knobs[k], k));
   const pads = Array.from({ length: S.pads }, (_, k) => {
     const x = padAt(k, c, p); return x && { k, kind: x.kind, name: x.name, short: x.short || x.name, root: !!x.root, down: S.down.some((/** @type {Any} */ q) => q.k === k), enabled: x.enabled, why: x.enabled ? '' : x.why };
   });
-  const head = playing ? root.S88App.playStep(c.t) : null, bar = clamp(S.bar, 0, barsOf(c) - 1);
+  const bar = clamp(S.bar, 0, barsOf(c) - 1);
   const steps = Array.from({ length: S.steps }, (_, s) => {
     const x = stepAt(s, c); if (!x) return null;
     const hit = c.pat.notes.find((/** @type {Any} */ n) => n.s === x.at && (!c.drum || n.n === U.pad));
     return { s, on: !!hit, loud: !!hit && !!hit.a, beat: x.at % 4 === 0, now: head === x.at };
   });
-  return freeze({
+  const val = freeze({
     path: p.path && S.path, title: title(), words: words(), root: !S.path, page: p.page, pages: p.pages,
     track: { t: c.t, count: c.s.tracks.length, name: c.name, names: c.s.tracks.map((/** @type {Any} */ t, /** @type {number} */ i) => t.name || String(i + 1)) },
     shows: S.shows, rows: list, row: clamp(S.row, 0, Math.max(0, list.length - 1)),
@@ -154,9 +175,10 @@ function view() {
     pads, columns: columns(), mode: S.mode, octave: U.oct, steps, bar, bars: barsOf(c),
     // (why the row of steps is empty, where it is)
     stepsWhy: S.steps && !lengthOf(c) ? msg('controls-no-steps') : '', rowOf: c.drum ? padAt(U.pad, c, p)?.name || '' : c.name,
-    playing, recording: !!M.transport?.rec, bpm: c.s.bpm, undo: root.S88Doc.canUndo(), redo: root.S88Doc.canRedo(),
+    playing, recording: rec, bpm: c.s.bpm, undo: canUndo, redo: canRedo,
     said: S.said, spoke: S.spoke,
   });
+  viewCache = { song: M.song, key, val }; return val;
 }
 
 // ======================================================================= lights: only what changed, and never too many at once
@@ -187,9 +209,12 @@ const INTENTS = {
   knobTouch: i => ['controls.touch', { k: i.k, on: !!i.on }], knobDelta: i => ['controls.turn', { k: i.k, by: i.by }], knobAbs: i => ['controls.set', { k: i.k, to: i.to }],
   padNote: i => ['controls.pad', { k: i.k, on: i.on !== false, vel: i.vel ?? 100 }], stepToggle: i => ['controls.step', { s: i.s }],
   nav: i => /** @type {Record<string, [string, Any]>} */ ({
-    back: ['controls.back', {}], menu: ['controls.menu', {}], enter: ['controls.enter', {}], up: ['controls.move', { by: -1 }], down: ['controls.move', { by: 1 }],
+    back: ['controls.back', {}], menu: ['controls.menu', {}], enter: ['controls.enter', i.row != null ? { row: i.row } : {}], up: ['controls.move', { by: -1 }], down: ['controls.move', { by: 1 }],
     previous: ['controls.page', { by: -1 }], next: ['controls.page', { by: 1 }], earlier: ['controls.bar', { by: -1 }], later: ['controls.bar', { by: 1 }],
   })[i.to],
+  open: i => ['controls.open', { path: i.path }],
+  padsMode: i => ['controls.pads', { mode: i.mode }],
+  layout: i => ['controls.use', { knobs: i.knobs, pads: i.pads ?? 0, steps: i.steps ?? 0 }],
   track: i => ['controls.track', { t: i.t }], octave: i => ['controls.octave', { by: i.by }],
   act: i => /** @type {Record<string, [string, Any]>} */ ({ play: ['transport.toggle', {}], rec: ['transport.rec', {}], undo: ['edit.undo', {}], redo: ['edit.redo', {}], where: ['controls.where', {}] })[i.what],
 };

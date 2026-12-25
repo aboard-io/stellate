@@ -71,11 +71,11 @@ const FIRST = {
   Track: 'tracks.#.level tracks.#.pan tracks.#.patch.cut tracks.#.patch.res tracks.#.sends.0 tracks.#.sends.1 tracks.#.decay tracks.#.patch.drive tracks.#.mute tracks.#.solo',
   'Track > Sound': 'patch.cut patch.res patch.fenv patch.drive patch.ops.#.env.a patch.ops.#.env.d patch.ops.#.env.s patch.ops.#.env.r patch.glide patch.level patch.width patch.age',
   'Track > Sound > Filter': 'patch.cut patch.res patch.fenv patch.filter patch.fshape patch.filter2 patch.cut2 patch.res2 patch.fenv2 patch.fshape2 patch.push patch.menv.a patch.menv.d patch.menv.s patch.menv.r',
-  'Track > Sound > Layer': 'patch.ops.#.level patch.ops.#.ratio patch.ops.#.pos patch.ops.#.posY patch.ops.#.fine patch.ops.#.type patch.ops.#.wave patch.ops.#.pan',
+  'Track > Sound > Layer': 'patch.ops.#.level patch.ops.#.type patch.ops.#.wave patch.ops.#.ratio patch.ops.#.fine patch.ops.#.pan patch.ops.#.pos patch.ops.#.posY',
   'Track > Sound > LFO': 'patch.lfo.#.rate patch.lfo.#.depth patch.lfo.#.shape patch.lfo.#.div', 'Track > Sound > Route': 'patch.mod.#.amt patch.mod.#.src patch.mod.#.dst patch.mod.#.via',
-  'Track > Effect': 'tracks.#.inserts.#.p.0 tracks.#.inserts.#.p.1 tracks.#.inserts.#.p.2 tracks.#.inserts.#.p.3 tracks.#.inserts.#.mix tracks.#.inserts.#.type tracks.#.inserts.#.on',
+  'Track > Effect': 'tracks.#.inserts.#.type tracks.#.inserts.#.on tracks.#.inserts.#.mix tracks.#.inserts.#.p.0 tracks.#.inserts.#.p.1 tracks.#.inserts.#.p.2 tracks.#.inserts.#.p.3',
   'Track > Pattern': 'drum.hit tracks.#.patterns.#.len',
-  Mix: 'master mix.gain mix.glue mix.width mix.tape mix.ceiling fx.#.ret mix.limiter', 'Mix > Effect': 'fx.#.p.0 fx.#.p.1 fx.#.p.2 fx.#.p.3 fx.#.ret fx.#.type',
+  Mix: 'master mix.gain mix.glue mix.width mix.tape mix.ceiling fx.#.ret mix.limiter', 'Mix > Effect': 'fx.#.type fx.#.ret fx.#.p.0 fx.#.p.1 fx.#.p.2 fx.#.p.3',
   'Mix > Bus': 'groups.#.level groups.#.pan groups.#.sends.0 groups.#.sends.1 groups.#.sends.2 groups.#.mute groups.#.solo',
   Song: 'bpm swing key scale swell edit.undo edit.redo', 'Arrange > Scene': 'scene.launch scenes.#.name', 'Arrange > Section': 'sections.#.bars sections.#.repeat sections.#.scene',
   Loop: 'loop.rec loop.play loop.stop loop.dub loop.level loop.fade loop.reverse loop.undo', 'Picture > Channel': 'video.channels.#.fader video.channels.#.speed video.channels.#.zoom video.channels.#.x video.channels.#.y video.channels.#.gen video.channels.#.blend video.channels.#.mute', Picture: 'video.channels.#.fader video.channels.#.speed video.channels.#.zoom video.channels.#.x video.channels.#.y',
@@ -93,6 +93,27 @@ const KIND = /** @type {Record<string, string>} */ ({ action: 'pressed', ask: 't
 const SHORT = {
   Cutoff: 'Cutoff', Resonance: 'Reso', 'Filter envelope': 'Env amt', Envelope: 'Env', Attack: 'Attack', 'Place in the room': 'Room', 'Tempo change': 'Tempo ch', Keyboards: 'Keys', 'Chosen notes': 'Chosen', Automation: 'Autom', Pattern: 'Pattern', Velocity: 'Velocity',
   Level: 'Level', Volume: 'Volume', Threshold: 'Thresh', Feedback: 'Feedbk', 'Pre-delay': 'Pre-dly', 'High cut': 'Hi cut', 'Low cut': 'Lo cut', Frequency: 'Freq',
+  'Second filter': 'Filt 2', 'Its bright': 'Brght 2', 'Its edge': 'Edge 2', 'Its sweep': 'Sweep 2', 'Its shape': 'Shape 2',
+  'Left, across': 'L acrss', 'Left, along': 'L along', 'Right, across': 'R acrss', 'Right, along': 'R along',
+  'Input bus': 'In bus', 'Output bus': 'Out bus', 'Automorph on': 'Autmrph', 'Follows chords': 'Chords', 'Follow keys': 'Keytrk',
+  'Starts again': 'Retrig', 'Charge kept': 'Keep', 'Which key wins': 'Key pri', 'One pitch': 'Fixed', 'Loop some bars': 'Loop brs', 'Delay compensation': 'Dly cmp',
+};
+/** whole plain phrases for actions whose short button label or command id would be bare on a pad @type {Record<string, string>} */
+const PHRASE = {
+  'track.add': 'Add track', 'track.addFree': 'Add free track', 'pattern.double': 'Double pattern',
+  'insert.wander': 'Wander effect', 'mix.smart': 'Smart mix', 'mix.wander': 'Wander mix', 'prog.wander': 'Wander chords',
+  'prog.reverse': 'Reverse chords', 'form.wander': 'Wander arrangement', 'loop.half': 'Halve loop', 'loop.double': 'Double loop',
+  'sample.resample': 'Resample sound', 'sample.chop': 'Chop sample', 'sample.use': 'Use sample', 'weather.use': 'Use weather',
+  'sel.copy': 'Copy notes', 'sel.cut': 'Cut notes', 'sel.paste': 'Paste notes', 'sel.flip': 'Flip notes', 'sel.reverse': 'Reverse notes',
+  'sel.quantize': 'Quantise notes', 'sel.legato': 'Legato notes', 'sel.split': 'Split notes', 'sel.join': 'Join notes', 'sel.nudge': 'Nudge notes',
+  'dj.blendWander': 'Wander blend', 'night.use': 'Open Goodnight', 'night.knock': 'Knock on door',
+  'lane.ramp': 'Ramp lane', 'lane.smooth': 'Smooth lane', 'lane.invert': 'Invert lane',
+  'sub.life': 'Play life', 'sub.group': 'Group notes', 'sub.dissolve': 'Dissolve group',
+  'section.copy': 'Duplicate section', 'section.own': 'Make section own', 'section.unlink': 'Unlink section',
+  'band.another': 'Another take', 'band.undo': 'Undo band', 'follow.adopt': 'Adopt chords', 'aud.kind': 'Hear kind',
+  'op.resynth': 'Analyse sound', 'audio.record': 'Record audio', 'audio.cube': 'Make cube',
+  'cube.wander': 'Wander cube', 'vid.random': 'Random video', 'paint.invertMask': 'Invert mask',
+  'rack.cube': 'Rack as cube', 'rack.vary': 'Vary cube', 'loss.phase': 'Restart tape',
 };
 /** words made to fit: the words cut to share the room, their later vowels first @param {string} s @param {number} [n] */
 function brief(s, n = 8) {
@@ -104,7 +125,7 @@ function brief(s, n = 8) {
   return a + ' ' + b;
 }
 /** a name without what its place says already (Duplicate pattern, in Pattern); an act of many words by its own one @param {Leaf} l @param {string} here */
-const few8 = (l, here) => { const drop = new RegExp('\\b(the|a|an|its|' + here.split(' ')[0].replace(/[^a-z]/gi, '') + ')\\b', 'gi'), s = l.name.replace(drop, ' ').replace(/\s+/g, ' ').trim() || l.name, w0 = /^(or|and|of|to|in)\b/i.test(s) ? l.name : s, w = w0[0].toUpperCase() + w0.slice(1), tail = l.id ? T.word(l.id.split('.').pop()) : ''; return w.length > 8 && tail && tail.length <= 8 ? tail : w; };
+const few8 = (l, here) => { if (SHORT[l.name]) return SHORT[l.name]; const word = here.split(' ')[0].replace(/[^a-z]/gi, ''), drop = new RegExp('\\b(the|a|an|its' + (word ? '|' + word + '(?!\'s)' : '') + ')\\b', 'gi'), s = l.name.replace(drop, ' ').replace(/\s+/g, ' ').trim() || l.name, w0 = /^(or|and|of|to|in)\b|^'/i.test(s) ? l.name : s, w = w0[0].toUpperCase() + w0.slice(1), tail = l.id ? T.word(l.id.split('.').pop()) : ''; return w.length > 8 && tail && tail.length <= 8 ? tail : w; };
 /** a name no other here has @param {string} s @param {Set<string>} had @param {string} more */
 const alone = (s, had, more) => { let x = s; if (had.has(x.toLowerCase()) && more) x = s + ', ' + more; for (let i = 2; had.has(x.toLowerCase()); ++i) x = s + ' ' + i; had.add(x.toLowerCase()); return x; };
 const alone8 = (/** @type {string} */ s, /** @type {Set<string>} */ had) => { let x = brief(s); for (let i = 2; had.has(x.toLowerCase()); ++i) x = brief(s, 8 - String(i).length) + i; had.add(x.toLowerCase()); return x; };
@@ -165,7 +186,7 @@ function make() {
     const stem = wrote.length ? stemOf(wrote[0]) : '', d = safe(() => C.describe(c.id, {}), {}), args = /** @type {Record<string, string>} */ (c.args || {});
     if (stem && at.has(stem)) { commands.set(c.id, /** @type {string} */ (at.get(stem))); continue; } // (the way to turn any of a thing's: at the thing)
     const path = homeOf(c.id); if (!path) { left.push('command ' + c.id); continue; }
-    const own = typeof c.label === 'string' ? T.nice(c.label.replace(/\u2026$/, '')) : T.word(c.id.split('.').pop());
+    const own = PHRASE[c.id] || (typeof c.label === 'string' ? T.nice(c.label.replace(/\u2026$/, '')) : T.word(c.id.split('.').pop()));
     // (a command that says no place, and is called what a setting there is called, turns that)
     const same = d.kind !== 'action' && !(c.writes && !c.writes.length) && settings.find(l => (l.path === path || (up(l.path) === path && (/** @type {Place} */ (places.get(l.path))).group)) && l.field === c.id.split('.').pop() && !/\.\d+$/.test(/** @type {string} */ (l.song)));
     if (same) { same.by.push(c.id); continue; }
@@ -293,7 +314,14 @@ const INDEX = { 'tracks.#.cur': 'patterns', curScene: 'scenes' };
 /** @param {Leaf} l @param {Any} which @returns {MenuControl} */
 function control(l, which) {
   const o = /** @type {Any} */ (standing(l, l.at ? { ...which, ...l.at } : which));
-  o.label = l.node?.p ? o.name : say(o.name); return o; // (an instrument's knob is called what its maker called it)
+  if (l.node?.p) { o.label = o.name; return o; } // (an instrument's knob is called what its maker called it)
+  o.label = say(o.name);
+  if (o.control === 'chosen' && Array.isArray(o.choices)) {
+    o.choices = o.choices.map((/** @type {string} */ x) => say(x));
+    const i = o.values ? o.values.indexOf(o.value) : o.value | 0;
+    if (i >= 0 && i < o.choices.length && o.choices[i]) o.text = brief(o.choices[i], 10);
+  }
+  return o;
 }
 /** a number as a small screen has it: three figures, and what it counts @param {number} v @param {string} [unit] */
 const reads = (v, unit) => {
@@ -338,14 +366,32 @@ const COUNTS = /** @type {Record<string, string>} */ ({ tracks: 'tracks', pads: 
  * @param {Leaf} l @param {Any} at @param {CommandArgs} args @param {Any[]} wants @returns {Any[]} */
 function told(l, at, args, wants) {
   const holds = get().places.get(up(l.path)), inside = holds && holds.list ? holds.list.split('.') : [], know = safe(() => C.argsOf(/** @type {string} */ (l.id), {}, {}), []);
+  const used = new Set();
   for (const a of know) {
-    if (a.name === 'value' || a.optional) continue; const list = COUNTS[a.of], key = FRONT[list] || list;
-    if (list && (at[key] != null || list === 'tracks' || list === 'ops' || inside.includes(list) || (list === 'pads' && l.control !== 'played'))) args[a.name] = whichOf(list, at); else wants.push(a);
+    if ((a.name === 'value' && l.control !== 'pressed') || a.optional) continue;
+    const list = COUNTS[a.of], key = FRONT[list] || list;
+    if (list && !used.has(list) && (at[key] != null || list === 'tracks' || list === 'ops' || inside.includes(list) || (list === 'pads' && l.control !== 'played'))) {
+      args[a.name] = whichOf(list, at); used.add(list);
+    } else wants.push(a);
   }
   return know;
 }
 /** a button that cannot be pressed as it is: it must be told something first, which a pad cannot say @param {Leaf} l @param {Any} at */
 const untold = (l, at) => { if (l.control !== 'pressed' || !l.id) return false; /** @type {Any[]} */ const wants = []; told(l, at, {}, wants); return wants.length > 0; };
+/** destructive at one touch, or needs a dialog/screen/arguments a pad cannot supply */
+const RISKY = /(?:^|\.)(?:remove|delete|clear|reset|init|empty|forget|wipe|erase|clean|del|delFrame|cueDel|keyDel|removeAll|clearTrack|clearLane|gardenClear|subwayClear|duetClear|pathClear)$|Remove$|Delete$|Clear$|Reset$/i;
+const NO_PAD = new Set([
+  'track.select', 'sound.pad', 'sound.audition', 'pattern.queue', 'song.meter', 'song.modulate', 'song.import',
+  'transport.from', 'jam.name', 'jam.accept', 'insert.copy', 'insert.move', 'rack.module', 'solid.add',
+  'paint.spread', 'paint.swap', 'paint.copyColour',
+]);
+/** an action that cannot safely run from a one-touch pad @param {Leaf} l @param {Any} at */
+const padBad = (l, at) => {
+  if (untold(l, at)) return true;
+  if (l.control !== 'pressed' || !l.id) return false;
+  const spec = /** @type {Any} */ (C.get(l.id));
+  return !spec || !!spec.confirm || !!spec.prompt || !!spec.screen || RISKY.test(l.id) || NO_PAD.has(l.id);
+};
 /** a number a command takes with no least and most, or a choice it does not list: a knob has two ends, so this is no knob's @param {Leaf} l @param {Any} at */
 const endless = (l, at) => { if (l.control === 'switched' || !KNOBS.has(l.control) || l.node?.p || (l.song && !(l.by.length && absent(songPath(l.song, at))))) return false; const c = control(l, at); return c.control === 'turned' ? !(Number(c.min) < Number(c.max)) : c.control === 'chosen' && !(c.choices && c.choices.length > 1); };
 function command(/** @type {Leaf} */ l, /** @type {Any} */ at, /** @type {Any} */ o) {
@@ -374,7 +420,7 @@ const controls = (path, o = {}) => {
   const host = f.leaf ? [] : hosted(f.place.path, f.at);
   const leaves = f.leaf ? [f.leaf] : [...new Set([...host, ...modelled(f.place.path, f.at), ...beside(host, listed(f.place), f.place.path)])];
   const all = leaves.filter((l, i) => lives(l, f.at) && !leaves.slice(0, i).some(q => q.at && q.song && q.song === l.song));
-  const K = all.filter(l => KNOBS.has(l.control) && !endless(l, f.at)), P = all.filter(l => (o.press ? l.control === 'pressed' : PADS.has(l.control)) && !untold(l, f.at));
+  const K = all.filter(l => KNOBS.has(l.control) && !endless(l, f.at)), P = all.filter(l => (o.press ? l.control === 'pressed' && !padBad(l, f.at) : PADS.has(l.control) && !untold(l, f.at)));
   const pages = Math.max(1, knobs ? Math.ceil(K.length / knobs) : 0, pads ? Math.ceil(P.length / pads) : 0), page = Math.max(0, Math.min(pages - 1, (o.page || 0) | 0)), cut = (/** @type {Leaf[]} */ l, /** @type {number} */ n) => l.slice(page * n, page * n + n).map(x => control(x, f.at)), had = new Set();
   // (two on one page never have one short name, whatever the thing there calls them)
   const apart = (/** @type {MenuControl[]} */ l) => l.map(c => { if (!had.has(c.short.toLowerCase())) { had.add(c.short.toLowerCase()); return c; } return { ...c, short: alone8(c.short, had) }; });

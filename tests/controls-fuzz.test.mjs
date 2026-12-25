@@ -76,3 +76,37 @@ test('lights go a few at a time, and all arrive', () => {
   for (let l; (l = S.changes(was, now, 20)).length;) { assert.ok(l.length <= 20); sent += l.length; ++times; }
   assert.deepEqual([sent, times], [48, 3]); assert.deepEqual(was, now);
 });
+
+test('two hands, touchless turns, deleted track, song load, and idle view cache', async () => {
+  H.reset(); await init(4); await mountRack('silverfish', 1);
+  const desk = S.open(S.LAYOUTS.move);
+  C.exec('controls.track', { t: 1 }); C.exec('controls.open', { path: S.HOME });
+  // idle view returns the exact cached frozen object
+  assert.strictEqual(desk.view(), desk.view(), 'idle view is cached');
+  // two hands turning two knobs simultaneously merge into one undo step
+  const before2 = JSON.stringify(M.song);
+  desk.send({ type: 'knobTouch', k: 0, on: true }); desk.send({ type: 'knobTouch', k: 1, on: true });
+  for (let i = 0; i < 4; ++i) { desk.send({ type: 'knobDelta', k: 0, by: 2 }); desk.send({ type: 'knobDelta', k: 1, by: 2 }); }
+  desk.send({ type: 'knobTouch', k: 0, on: false }); desk.send({ type: 'knobTouch', k: 1, on: false });
+  assert.notEqual(JSON.stringify(M.song), before2);
+  desk.send({ type: 'act', what: 'undo' }); same(before2, 'two-hand turn is one undo step');
+  // touchless 4-knob box (no knobTouch) still merges rapid ticks of one knob into one undo step
+  const box4 = S.open({ ...S.LAYOUTS.four, encoder: 'abs', knobTouch: false });
+  const before4 = JSON.stringify(M.song);
+  for (const to of [0.2, 0.4, 0.6, 0.8]) box4.send({ type: 'knobAbs', k: 0, to });
+  assert.notEqual(JSON.stringify(M.song), before4);
+  box4.send({ type: 'act', what: 'undo' }); same(before4, 'touchless turn is one undo step');
+  // deleting an open track or loading a new song releases stuck hands and climbs out of dead paths
+  const s = JSON.parse(JSON.stringify(M.song)); s.tracks[2].inserts = [M.insert({ type: 'FILTER' })]; Doc.load(s);
+  C.exec('controls.use', S.LAYOUTS.move); C.exec('controls.track', { t: 2 }); C.exec('controls.open', { path: 'Track > Effect 1' });
+  desk.send({ type: 'knobTouch', k: 0, on: true }); desk.send({ type: 'padNote', k: 0, on: true });
+  C.exec('track.remove', { t: 2 });
+  assert.equal(St.U.controls.held.length, 0, 'held cleared on track remove');
+  assert.equal(St.U.controls.down.length, 0, 'down pads cleared on track remove');
+  assert.equal(desk.view().path, 'Track', 'climbed out of deleted Effect 1');
+  const oneTrack = JSON.parse(JSON.stringify(M.song)); oneTrack.tracks = [oneTrack.tracks[0]];
+  desk.send({ type: 'knobTouch', k: 0, on: true }); Doc.load(oneTrack);
+  assert.equal(St.U.controls.held.length, 0, 'held cleared on song load');
+  assert.equal(desk.view().path, S.HOME, 'reset to HOME on song load');
+  assert.equal(desk.view().track.t, 0, 'track clamped on song load');
+});

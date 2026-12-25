@@ -2,7 +2,7 @@
 // the place it stands. The tree makes its names from the song's schema and the commands, so this file is made from the tree.
 //   node tools/tree_words.mjs            write it, then run node tools/l10n-build.mjs
 //   node tools/tree_words.mjs --check    say if it is old
-// What a person named (a rack's knobs, a track, a drum) is not here: it is in the song. The choices of a list are not here yet.
+// What a person named (a rack's knobs, a track, a drum) is not here: it is in the song. Fixed choices inside lists are here.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
@@ -16,7 +16,7 @@ const HEAD = `### The menu tree: every place, setting and action, as knobs, pads
 
 /** every name a surface can show, and where it stands @param {any} window the program, in node @returns {Map<string, string>} */
 export function names(window) {
-  const { S88Menu: Menu, S88: M, S88D: D, S88Settings: T } = window, out = new Map();
+  const { S88Menu: Menu, S88: M, S88D: D, S88Settings: T, S88Schema: Sch } = window, out = new Map();
   const shown = new Set(['turned', 'chosen', 'switched', 'pressed', 'played', 'steps', 'pad']);
   const add = (name, where) => { if (name && /[a-z]/i.test(name) && !out.has(name)) out.set(name, where); };
   const { places } = Menu.whole();
@@ -27,6 +27,22 @@ export function names(window) {
   for (const label of Object.values(T.OPS)) add(label, 'Track > Sound > Layer');
   for (const d of D.INSERT_DEFS) for (const q of d.params || []) add(T.nice(q.label).replace(/(\S) \d+$/, '$1'), 'The effect ' + T.nice(d.name));
   for (const [type, list] of Object.entries(D.FX_PARAMS)) for (const n of list) add(T.nice(n).replace(/(\S) \d+$/, '$1'), 'The effect ' + T.nice(type));
+  // choices inside lists: track modes, filter/LFO/layer/effect lists, scales, schema enums, and static command choices
+  for (const m of ['Poly', 'Mono', 'Drums', 'Audio']) add(m, 'Choice for Track > Mode');
+  for (const [k, fn] of Object.entries(T.LISTS)) { const list = fn(); if (Array.isArray(list)) for (const x of list) add(T.nice(x) || 'None', 'Choice for ' + T.word(k)); }
+  for (const [k, fn] of Object.entries(T.OPL)) { const list = fn(); if (Array.isArray(list)) for (const x of list) add(T.nice(x) || 'None', 'Choice for layer ' + T.word(k)); }
+  for (const w of M.WAVES || []) add(T.nice(w) || 'None', 'Choice for oscillator waveform');
+  for (const [type, kind] of Object.entries(M.KINDS)) for (const m of kind.models || []) add(T.nice(m), 'Choice for ' + T.nice(type) + ' model');
+  for (const s of Object.keys(M.SCALES || {})) add(T.nice(s), 'Choice for Song > Scale');
+  for (const d of D.INSERT_DEFS) for (const q of d.params || []) if (Array.isArray(q.list)) for (const x of q.list) add(T.nice(x), 'Choice for ' + T.nice(d.name) + ' ' + T.nice(q.label));
+  const walkSch = (s, at) => {
+    if (!s) return;
+    if (s.t === 'or') { s.alts.forEach(a => walkSch(a, at)); return; }
+    if (s.t === 'enum' && Array.isArray(s.list)) for (const x of s.list) if (typeof x === 'string') add(T.nice(x), 'Choice for ' + at);
+    if (s.t === 'obj') for (const [k, v] of Object.entries(s.fields)) walkSch(v, at ? at + '.' + k : k);
+    if (s.t === 'arr') walkSch(s.item, at + '.#');
+  };
+  walkSch(Sch.song, '');
   return out;
 }
 

@@ -22,7 +22,7 @@ const trim = cols => { const ink = cols.map((c, i) => (c ? i : -1)).filter(i => 
 const GLYPHS = new Map(FONT.map((cols, i) => [String.fromCharCode(32 + i), trim(cols)]));
 GLYPHS.set('\u00b0', [7, 5, 7]); GLYPHS.set('f', [8, 126, 9]); GLYPHS.set('t', [4, 63, 68]);
 /** a letter's columns: its own, or without its accent, or a box where this small font has none */
-const glyph = c => GLYPHS.get(c) || GLYPHS.get(c.normalize('NFD')[0]) || [127, 65, 65, 127];
+const glyph = c => GLYPHS.get(c) || (c.normalize && GLYPHS.get(c.normalize('NFD')[0])) || [127, 65, 65, 127];
 const letters = s => [...String(s).replace(/[\u2066-\u2069]/g, '')].map(glyph);
 const wide = (s, k = 1) => letters(s).reduce((n, g) => n + (g.length + 1) * k, -k);
 /** the text as it fits in ROOM dots: the end goes */
@@ -35,12 +35,20 @@ function brief(s, room) {
   while (wide(t) > room) { const less = t.replace(/^(.+)[aeiou](.*?)$/, '$1$2'); if (less === t) break; t = less; }
   return fit(t, room) + number;
 }
-/** a value for a narrow place: without its unit, never without a digit */
-const amount = (s, room) => wide(s) <= room ? s : fit(String(s).split(' ')[0], room);
+/** a value for a narrow place: keep kHz/s distinctions and trailing digits */
+function amount(s, room) {
+  s = String(s); if (wide(s) <= room) return s;
+  const m = /^([-+]?\d+(?:\.\d+)?)\s+(kHz|Hz|ms|s|dB|st|bpm|cents)$/i.exec(s);
+  if (m) {
+    const tag = m[2] === 'kHz' ? 'k' : m[2] === 's' ? 's' : '';
+    return fit(m[1] + tag, room);
+  }
+  return brief(s, room);
+}
 
-/** a sheet of dots to draw on */
-function sheet() {
-  const dots = new Uint8Array(W * H);
+/** a sheet of dots to draw on @param {Uint8Array} [out] */
+function sheet(out) {
+  const dots = out && out.length === W * H ? (out.fill(0), out) : new Uint8Array(W * H);
   const box = (x, y, w, h, on = 1) => { for (let j = Math.max(0, y); j < Math.min(H, y + h); ++j) for (let i = Math.max(0, x); i < Math.min(W, x + w); ++i) dots[j * W + i] = on; };
   const text = (s, x, y, { k = 1, on = 1, room = W - x } = {}) => {
     for (const cols of letters(fit(s, room, k))) { cols.forEach((c, i) => { for (let j = 0; j < 8; ++j) if (c >> j & 1) box(x + i * k, y + j * k, k, k, on); }); x += (cols.length + 1) * k; }
@@ -80,8 +88,8 @@ function menu(s, v) {
 }
 /** The dots of a view. touched: the knob to show alone, -1 for none; toast: what was said, '' for nothing; none: words for an
  * empty place; tempo, bar: the tempo and the bar of the steps, in words. @returns {Uint8Array} 128 across, 64 down, 1 where it is lit */
-function draw(v, { touched = v.touched, toast = '', none = '', tempo = String(Math.round(v.bpm)), bar = v.bar + 1 + '/' + v.bars } = {}) {
-  const s = sheet(), listed = v.shows === 'menu' && !v.knobs[touched], pages = listed ? v.row + 1 + '/' + v.rows.length : v.pages > 1 ? v.page + 1 + '/' + v.pages : '', right = W - wide(pages) - 2;
+function draw(v, { touched = v.touched, toast = '', none = '', tempo = String(Math.round(v.bpm)), bar = v.bar + 1 + '/' + v.bars, out = null } = {}) {
+  const s = sheet(out), listed = v.shows === 'menu' && !v.knobs[touched], pages = listed ? v.row + 1 + '/' + v.rows.length : v.pages > 1 ? v.page + 1 + '/' + v.pages : '', right = W - wide(pages) - 2;
   s.box(0, 0, W, HEAD - 1); if (pages) s.text(pages, right, 1, { on: 0 });
   const x = s.text(v.track.t + 1 + ' ' + v.track.name, 2, 1, { on: 0, room: 52 }); s.text(v.title, x + 5, 1, { on: 0, room: (pages ? right : W) - x - 9 });
   const one = v.knobs[touched] || (v.knobs.length === 1 && v.knobs[0]);

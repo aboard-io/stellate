@@ -4,16 +4,29 @@
 (function () {
 'use strict';
 /** @typedef {any} Any */
-const { S88C: C, S88State: { U }, S88Doc: Doc } = window;
+const { S88C: C, S88State: { U }, S88Doc: Doc, S88Host: Host, S88: M } = window;
 const S = /** @type {Any} */ (window).S88ControlSurface, Menu = /** @type {Any} */ (window).S88Menu;
-const msg = /** @type {Any} */ (window).S88L10n.t, JOIN = ' > ';
+const msg = /** @type {Any} */ (window).S88L10n.t, JOIN = ' > ', TURN_MS = 700;
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 const pick = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * Math.max(1, n));
 const whole = (/** @type {Any} */ v, /** @type {number} */ most) => Number.isInteger(v) && v >= 0 && v <= most;
+/** the control each held knob grabbed, so a page reshuffle mid-turn does not swap it under the hand @type {Map<number, string>} */
+const heldPath = new Map();
+/** for surfaces without knobTouch (a MIDI or 4-knob box): turns of one knob within TURN_MS merge into one undo step */
+const turn = { path: '', grip: 0, at: 0 };
+const sealTurn = () => { turn.path = ''; Doc.seal(); };
 
+/** the control under knob K now, keeping the one grabbed while it is held @param {number} k */
+function targetOf(k) {
+  if (U.controls.held.includes(k) && heldPath.has(k)) {
+    const kept = Menu.at(/** @type {string} */ (heldPath.get(k)), S.page().at);
+    if (kept) return kept;
+  }
+  return S.knobAt(k);
+}
 /** why knob K cannot be turned, or '' @param {Any} a */
 function stuck(a) {
-  const c = S.knobAt(a.k);
+  const c = targetOf(a.k);
   return !c ? msg('controls-no-knob') : c.enabled ? '' : c.why || msg('controls-not-now');
 }
 function noPad(/** @type {Any} */ a) {
@@ -29,8 +42,8 @@ function go(path) {
 /** No finger is on a knob or a pad any more. The next turn is a new step of undo. */
 function letGo() {
   const q = U.controls;
-  for (const x of q.down) lift(x.k);
-  q.held = []; Doc.seal();
+  for (const x of [...q.down]) lift(x.k);
+  q.held = []; heldPath.clear(); sealTurn();
 }
 /** a pad let go: the note it started stops, wherever the hand has gone since @param {number} k */
 function lift(k) {
@@ -38,14 +51,57 @@ function lift(k) {
   q.down = q.down.filter(x => x !== was);
   if (was.n >= 0) C.exec('keys.play', { n: was.n, on: false });
 }
-/** set knob K, in the step of undo that began when it was touched @param {number} k @param {(c: Any) => Any} to */
+/** set knob K, in the step of undo that began when it was touched (or within TURN_MS on a touchless box) @param {number} k @param {(c: Any) => Any} to */
 function put(k, to) {
-  const q = U.controls, c = S.knobAt(k), v = to(c); if (v === c.value) return;
-  const merge = q.held.includes(k) ? 'controls:' + q.grip + ':' + k : undefined;
-  if (!merge) Doc.seal();
-  Menu.set(c, v, merge ? { merge } : {});
-  if (!merge) Doc.seal();
+  const q = U.controls, c = targetOf(k); if (!c) return;
+  const v = to(c); if (v === c.value) return;
+  let merge;
+  if (q.held.includes(k)) {
+    // (one merge key per grip, so two hands turning two knobs at once are one undo step)
+    merge = 'controls:' + q.grip;
+  } else {
+    const now = Host.now();
+    if (turn.path !== c.path || now - turn.at > TURN_MS) { Doc.seal(); turn.grip = (turn.grip + 1) % 1e6; turn.path = c.path; }
+    turn.at = now; merge = 'controls:turn:' + turn.grip;
+  }
+  Menu.set(c, v, { merge });
 }
+/** does every numbered segment of PATH still exist in the song (e.g. Track > Effect 2 when there are 2 effects)? @param {string} path */
+function pathLives(path) {
+  if (!path) return true;
+  if (!Menu.find(path)) return false;
+  const segs = path.split(JOIN);
+  for (let i = 0; i < segs.length; ++i) {
+    const m = /^(.*\S) (\d+)$/.exec(segs[i]); if (!m) continue;
+    const parent = segs.slice(0, i).join(JOIN), rows = Menu.list(parent) || [];
+    const hit = rows.find((/** @type {Any} */ r) => r.kind === 'menu' && r.name.toLowerCase() === m[1].toLowerCase());
+    if (hit && hit.list && +m[2] > hit.items.length) return false;
+  }
+  return true;
+}
+/** when a song loads or a track/item is removed while a page is open, release stuck hands and climb to a living place */
+Doc.listeners.push((why, ops) => {
+  const q = U.controls;
+  if (why === 'load') {
+    if (U.track >= M.song.tracks.length) C.front({ track: U.track });
+    if (q.held.length || q.down.length) letGo(); else sealTurn();
+    q.path = S.HOME; q.page = 0; q.row = 0; q.bar = 0; q.said = ''; q.shows = q.knobs ? 'knobs' : 'menu';
+    return;
+  }
+  const tracksChanged = ops.some(o => !o.path.length || (o.path[0] === 'tracks' && o.path.length <= 2));
+  if (tracksChanged || U.track >= M.song.tracks.length) {
+    if (q.held.length || q.down.length) letGo(); else sealTurn();
+    if (U.track >= M.song.tracks.length) C.front({ track: U.track });
+    q.bar = 0;
+  } else if (q.down.length && M.song.tracks[C.ctx().t]?.mode === 4) {
+    letGo();
+  }
+  if (q.path && / \d+(?: >|$)/.test(q.path) && !pathLives(q.path)) {
+    let p = q.path;
+    while (p && !pathLives(p)) p = p.includes(JOIN) ? p.slice(0, p.lastIndexOf(JOIN)) : '';
+    go(p || S.HOME);
+  }
+});
 const near = (/** @type {Any} */ x) => ({ of: x.of, tip: msg(x.tip), min: 0, max: x.max });
 
 C.about({
@@ -68,9 +124,10 @@ C.defs('controls', /** @type {CommandSpec[]} */ (/** @type {Any[]} */ ([
     gen: (c, r) => ({ k: pick(r, S.page().knobs.length), on: r() < 0.5 }),
     run(c, a) {
       const q = U.controls, had = q.held.length;
-      if (a.on && !had) { q.grip = (q.grip + 1) % 1e6; Doc.seal(); }
+      if (a.on && !had) { q.grip = (q.grip + 1) % 1e6; sealTurn(); }
+      if (a.on) { const kb = S.knobAt(a.k); if (kb) heldPath.set(a.k, kb.path); } else heldPath.delete(a.k);
       q.held = q.held.filter((/** @type {number} */ k) => k !== a.k).concat(a.on ? [a.k] : []);
-      if (had && !q.held.length) Doc.seal();
+      if (had && !q.held.length) sealTurn();
     } },
   { id: 'controls.turn', args: { k: 'int', by: 'num' }, noIcon: 'a hand',
     label: () => msg('controls-turn'), tip: () => msg('controls-turn-tip'),
@@ -89,7 +146,7 @@ C.defs('controls', /** @type {CommandSpec[]} */ (/** @type {Any[]} */ ([
     run(c, a) {
       const q = U.controls; lift(a.k); if (a.on === false && !a.tap) return;
       const p = S.padAt(a.k);
-      if (p.kind === 'action') { Menu.set(p.control); return; }
+      if (p.kind === 'action') { sealTurn(); const r = Menu.set(p.control); if (r === 'asked') S.say(msg('controls-not-now')); return; }
       const vel = a.vel ?? 100, drum = p.kind === 'drum'; // (a drum rings by itself; a note sounds until it is let go)
       if (drum) C.exec('drum.pad', { pad: p.pad, tap: true, vel });
       else C.exec('keys.play', { n: p.n, vel, ...(a.tap ? { tap: true } : { on: true }) });
@@ -99,7 +156,7 @@ C.defs('controls', /** @type {CommandSpec[]} */ (/** @type {Any[]} */ ([
     label: () => msg('controls-press-step'), tip: () => msg('controls-press-step-tip'),
     when: (c, a) => !!S.stepAt(a.s, c), whyNot: () => msg(U.controls.steps ? 'controls-no-steps' : 'controls-no-row'),
     gen: (c, r) => ({ s: pick(r, U.controls.steps || 1) }),
-    run(c, a) { const x = S.stepAt(a.s, c); C.exec(x.id, x.args); } },
+    run(c, a) { sealTurn(); const x = S.stepAt(a.s, c); C.exec(x.id, x.args); } },
   { id: 'controls.page', args: { by: 'int' }, icon: 'right', label: () => msg('controls-turn-page'), tip: () => msg('controls-turn-page-tip'), gen: (c, r) => ({ by: r() < 0.5 ? -1 : 1 }),
     run(c, a) { const p = S.page(); letGo(); U.controls.page = clamp(p.page + a.by, 0, p.pages - 1); U.controls.shows = 'knobs'; } },
   { id: 'controls.bar', args: { by: 'int' }, icon: 'right', label: () => msg('controls-turn-bar'), tip: () => msg('controls-turn-bar-tip'), gen: (c, r) => ({ by: r() < 0.5 ? -1 : 1 }),
@@ -133,7 +190,8 @@ C.defs('controls', /** @type {CommandSpec[]} */ (/** @type {Any[]} */ ([
     run(c, a) {
       const row = a.row ?? U.controls.row, x = S.rows()[row]; U.controls.row = row;
       if (x.kind === 'place') { C.exec('controls.open', { path: x.path }); return; }
-      const q = Menu.at(x.path); if (q.enabled) Menu.set(q); else S.say(q.why || msg('controls-not-now'));
+      sealTurn();
+      const q = Menu.at(x.path); if (q.enabled) { if (Menu.set(q) === 'asked') S.say(msg('controls-not-now')); } else S.say(q.why || msg('controls-not-now'));
     } },
   { id: 'controls.track', args: { t: 'int' }, icon: 'hand', label: () => msg('controls-track'), tip: () => msg('controls-track-tip'),
     when: (c, a) => !!c.s.tracks[a.t], whyNot: () => msg('controls-no-track'), gen: (c, r) => ({ t: pick(r, c.s.tracks.length) }),

@@ -62,12 +62,13 @@
 .cp .cp-pad { min-height: 58px; border-radius: 10px; background: linear-gradient(#fff, #eef0f0); box-shadow: 0 0 0 1px #8d9498 inset; font-weight: 700; font-size: 15px; padding: 2px 4px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; line-height: 1.1 }
 .cp .cp-pad[data-root=true] { background: var(--pl-ink); color: #fff }
 .cp .cp-pad[data-down=true] { box-shadow: 0 0 0 5px var(--pl-hot) inset }
-.cp-help summary { display: inline-flex; align-items: center; cursor: pointer; list-style: none } .cp-help summary::-webkit-details-marker { display: none }
 .cp-pads[data-mode=actions] { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)) }
 .cp .cp-pad[data-kind=none] { visibility: hidden }
-.cp-help p { max-width: 70ch; padding: 4px 8px }
+.cp-help { background: var(--pl-face); border-radius: 14px; box-shadow: var(--pl-lift); padding: 10px 14px; display: flex; flex-direction: column; gap: 6px }
+.cp-help p { max-width: 70ch }
 .cp-voice { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 @media (prefers-reduced-motion: no-preference) { .cp-step[data-now=true], .cp-pad[data-down=true] { transition: box-shadow .12s } }
+@media (hover: none) and (pointer: coarse) { .cp-keys-btn, .cp-help { display: none !important } }
 
 @media (max-width: 900px) {
   .cp { padding: 8px 8px 24px; gap: 10px }
@@ -81,6 +82,7 @@
   .cp-top { gap: 8px }
   .cp-top .pl-seg { width: 100% } .cp .cp-top .pl-seg button { flex: 1 1 auto; padding: 0 6px; font-size: 14px }
   .cp-track { flex: 1 } .cp .cp-select { flex: 1; max-width: none }
+  .cp-desk-only, .cp-keys-btn, .cp-help { display: none !important }
   .cp-buttons { gap: 6px; width: 100%; display: grid; grid-template-columns: repeat(3, 1fr) } .cp-buttons .pl-b { padding: 0 6px !important }
   .cp-screen { max-width: 336px } .cp-detail { font-size: 20px; min-height: 26px }
   .cp-steps { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px } .cp-pads { gap: 3px } .cp .cp-pad { min-height: 48px; font-size: 13px; padding: 1px }

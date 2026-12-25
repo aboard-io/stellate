@@ -28,13 +28,15 @@ function mount(el) {
   const nav = to => send({ type: 'nav', to }), act = what => send({ type: 'act', what });
 
   // ==================================================================== the top: what the surface is, and where it is
-  const layouts = h('div', { class: 'pl-seg', role: 'group', 'aria-label': msg('controls-layout') }, LAYOUTS.map(([id, name]) => h('button', { type: 'button', 'data-k': 'layout-' + id, onclick: () => { root.S88C.exec('controls.use', S.LAYOUTS[id]); paint(); } }, name())));
+  const layouts = h('div', { class: 'pl-seg', role: 'group', 'aria-label': msg('controls-layout') }, LAYOUTS.map(([id, name]) => h('button', { type: 'button', 'data-k': 'layout-' + id, onclick: () => send({ type: 'layout', ...S.LAYOUTS[id] }) }, name())));
   const track = h('select', { class: 'cp-select', 'data-k': 'track', 'aria-label': msg('controls-track-choice'), onchange: e => send({ type: 'track', t: +e.target.value }) });
-  const control = (k, words, go, about) => h('button', { type: 'button', class: 'pl-b', 'data-k': k, title: about, onclick: go }, words);
+  const control = (k, words, go, more = {}) => h('button', { type: 'button', class: 'pl-b', 'data-k': k, onclick: go, ...more }, words);
   const back = control('back', msg('controls-back-button'), () => nav('back')), menu = control('menu', msg('controls-menu-button'), () => { focusRow = true; nav('menu'); });
-  const undo = control('undo', msg('controls-undo-button'), () => act('undo')), redo = control('redo', msg('controls-redo-button'), () => act('redo'));
-  const play = control('play', msg('controls-play-button'), () => act('play')), where = control('where', msg('controls-where-button'), () => act('where'));
-  const top = h('div', { class: 'cp-top' }, layouts, h('label', { class: 'cp-track' }, h('span', null, msg('controls-track-choice')), track), h('div', { class: 'cp-buttons' }, back, menu, undo, redo, play, where));
+  const undo = control('undo', msg('controls-undo-button'), () => act('undo'), { class: 'pl-b cp-desk-only' }), redo = control('redo', msg('controls-redo-button'), () => act('redo'), { class: 'pl-b cp-desk-only' });
+  const play = control('play', msg('controls-play-button'), () => act('play'), { class: 'pl-b cp-desk-only' }), where = control('where', msg('controls-where-button'), () => act('where'));
+  const help = h('div', { class: 'cp-help', hidden: true }, h('p', null, msg('controls-keys-help')), h('p', null, msg('controls-keys-more')));
+  const keysBtn = control('keys', msg('controls-keys'), () => { const open = help.hidden; help.hidden = !open; setAttr(keysBtn, 'aria-expanded', open); setAttr(keysBtn, 'aria-pressed', open); }, { class: 'pl-b cp-keys-btn', 'aria-expanded': 'false' });
+  const top = h('div', { class: 'cp-top' }, layouts, h('label', { class: 'cp-track' }, h('span', null, msg('controls-track-choice')), track), h('div', { class: 'cp-buttons' }, back, menu, where, undo, redo, play, keysBtn));
 
   // ==================================================================== the screen, and beside it the same place in the page's own type
   const canvas = h('canvas', { width: Dots.W, height: Dots.H, 'aria-hidden': 'true' }), glass = h('div', { class: 'cp-screen', role: 'img' }, canvas);
@@ -50,44 +52,61 @@ function mount(el) {
   const barBefore = h('button', { type: 'button', class: 'pl-b cp-arrow', 'data-k': 'bar-before', 'aria-label': msg('controls-bar-before'), onclick: () => nav('earlier') }, P.icon('back1', 22)), barAfter = h('button', { type: 'button', class: 'pl-b cp-arrow', 'data-k': 'bar-next', 'aria-label': msg('controls-bar-next'), onclick: () => nav('later') }, P.icon('fwd', 22));
   const barCount = h('span', { class: 'cp-count' }), stepName = h('b'), stepRow = h('div', { class: 'cp-steps', role: 'group' }), stepWhy = h('p', { class: 'cp-why' });
   const steps = h('section', { class: 'cp-part' }, h('div', { class: 'cp-head' }, h('h2', null, msg('controls-steps')), stepName, h('div', { class: 'cp-bars' }, barBefore, barCount, barAfter)), stepWhy, stepRow);
-  const modes = h('div', { class: 'pl-seg', role: 'group', 'aria-label': msg('controls-pads-group') }, [['play', msg('controls-pads-play')], ['actions', msg('controls-pads-do')]].map(([mode, words]) => h('button', { type: 'button', 'data-k': 'pads-' + mode, onclick: () => { root.S88C.exec('controls.pads', { mode }); paint(); } }, words)));
+  const modes = h('div', { class: 'pl-seg', role: 'group', 'aria-label': msg('controls-pads-group') }, [['play', msg('controls-pads-play')], ['actions', msg('controls-pads-do')]].map(([mode, words]) => h('button', { type: 'button', 'data-k': 'pads-' + mode, onclick: () => send({ type: 'padsMode', mode }) }, words)));
   const lower = h('button', { type: 'button', class: 'pl-b cp-arrow', 'data-k': 'octave-down', 'aria-label': msg('controls-octave-down'), onclick: () => send({ type: 'octave', by: -1 }) }, P.icon('minus', 22)), higher = h('button', { type: 'button', class: 'pl-b cp-arrow', 'data-k': 'octave-up', 'aria-label': msg('controls-octave-up'), onclick: () => send({ type: 'octave', by: 1 }) }, P.icon('plus', 22));
   const octave = h('span', { class: 'cp-count' }), octaves = h('div', { class: 'cp-bars' }, lower, octave, higher), padGrid = h('div', { class: 'cp-pads', role: 'group', 'aria-label': msg('controls-pads-group') }), padWhy = h('p', { class: 'cp-why' }, msg('controls-nothing-press'));
   const pads = h('section', { class: 'cp-part' }, h('div', { class: 'cp-head' }, h('h2', null, msg('controls-pads-group')), modes, octaves), padWhy, padGrid);
-  const help = h('details', { class: 'cp-help' }, h('summary', { class: 'pl-b' }, msg('controls-keys')), h('p', null, msg('controls-keys-help')), h('p', null, msg('controls-keys-more')));
   const voice = h('p', { class: 'cp-voice', role: 'status', 'aria-live': 'polite' });
-  const box = h('div', { class: 'pl cp', 'data-k': 'controls' }, P.defs(), top, middle, turning, steps, pads, help, voice);
+  const box = h('div', { class: 'pl cp', 'data-k': 'controls' }, P.defs(), top, help, middle, turning, steps, pads, voice);
   el.replaceChildren(box);
 
-  // ==================================================================== a knob: touched while it has the focus or a finger, turned by clicks
-  let holding = -1, letGo = 0;
-  function touch(k, on) {
-    clearTimeout(letGo);
-    if (on && holding === k) return;
-    if (holding >= 0) desk.send({ type: 'knobTouch', k: holding, on: false });
-    holding = on ? k : -1; if (on) { desk.send({ type: 'knobTouch', k, on: true }); shown = k; shownTill = Infinity; } else shownTill = performance.now() + LINGER;
+  // ==================================================================== a knob: touched while it has focus or any finger, multi-touch safe
+  const activeTouch = new Set(), knobPointers = new Map();
+  let focusedKnob = -1;
+  const pointerOnKnob = k => { for (const v of knobPointers.values()) if (v === k) return true; return false; };
+  function touchOn(k) {
+    shown = k; shownTill = Infinity;
+    if (!activeTouch.has(k)) { activeTouch.add(k); desk.send({ type: 'knobTouch', k, on: true }); }
     paint();
   }
-  /** the end of one gesture on a knob that stays in hand: the next is another step of undo */
-  const again = k => { if (holding !== k) return; desk.send({ type: 'knobTouch', k, on: false }); desk.send({ type: 'knobTouch', k, on: true }); };
+  function touchOff(k) {
+    if (pointerOnKnob(k)) return;
+    if (activeTouch.has(k)) { activeTouch.delete(k); desk.send({ type: 'knobTouch', k, on: false }); }
+    if (shown === k && !activeTouch.size) shownTill = performance.now() + LINGER;
+    paint();
+  }
   const RING = 'M23 77A38 38 0 1 1 77 77';
   function makeKnob(k) {
-    const turn = by => { if (holding !== k) touch(k, true); send({ type: 'knobDelta', k, by }); };
+    const turn = by => { touchOn(k); send({ type: 'knobDelta', k, by }); };
     const e = h('div', { class: 'cp-knob', role: 'slider', tabindex: 0, 'data-k': 'knob-' + k, 'aria-valuemin': 0, 'aria-valuemax': 100,
-      onfocus: () => touch(k, true), onblur: () => { if (holding === k) touch(k, false); },
+      onfocus: () => { focusedKnob = k; touchOn(k); },
+      onblur: () => { if (focusedKnob === k) { focusedKnob = -1; touchOff(k); } },
       onkeydown: ev => {
         if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
         const by = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[ev.key];
-        if (by) turn(by); else if (ev.key === 'Home' || ev.key === 'End') { touch(k, true); send({ type: 'knobAbs', k, to: ev.key === 'Home' ? 0 : 1 }); } else return;
+        if (by) turn(by); else if (ev.key === 'Home' || ev.key === 'End') { touchOn(k); send({ type: 'knobAbs', k, to: ev.key === 'Home' ? 0 : 1 }); } else return;
         ev.preventDefault(); ev.stopPropagation();
       },
-      onkeyup: ev => { if (/^(Arrow|Page|Home|End)/.test(ev.key)) again(k); },
+      onkeyup: ev => { if (/^(Arrow|Page|Home|End)/.test(ev.key)) touchOff(k); },
       onpointerdown: ev => {
-        if (ev.button) return; ev.preventDefault(); e.setPointerCapture(ev.pointerId); again(k); e.focus({ preventScroll: true }); touch(k, true);
+        if (ev.pointerType === 'mouse' && ev.button) return;
+        ev.preventDefault(); e.setPointerCapture(ev.pointerId);
+        // (start a fresh undo step if this finger is the first pointer down, without breaking a second finger's drag)
+        if (!knobPointers.size && activeTouch.has(k)) { activeTouch.delete(k); desk.send({ type: 'knobTouch', k, on: false }); }
+        knobPointers.set(ev.pointerId, k);
+        if (knobPointers.size === 1) e.focus({ preventScroll: true });
+        touchOn(k);
         let x = ev.clientX, y = ev.clientY, left = 0; const each = view.knobs[k]?.choices || view.knobs[k]?.kind === 'switched' ? 22 : 2;
-        const move = q => { left += (y - q.clientY) + (q.clientX - x); x = q.clientX; y = q.clientY; const by = Math.trunc(left / each); if (by) { left -= by * each; send({ type: 'knobDelta', k, by }); } };
-        // (let go, it stays on the screen a moment, then the page is as it was. The focus stays for the arrows)
-        const up = () => { e.removeEventListener('pointermove', move); e.removeEventListener('pointerup', up); e.removeEventListener('pointercancel', up); again(k); clearTimeout(letGo); letGo = setTimeout(() => { if (holding === k) touch(k, false); }, LINGER); };
+        const move = q => {
+          if (q.pointerId !== ev.pointerId) return;
+          left += (y - q.clientY) + (q.clientX - x); x = q.clientX; y = q.clientY;
+          const by = Math.trunc(left / each); if (by) { left -= by * each; send({ type: 'knobDelta', k, by }); }
+        };
+        const up = q => {
+          if (q.pointerId !== ev.pointerId) return;
+          e.removeEventListener('pointermove', move); e.removeEventListener('pointerup', up); e.removeEventListener('pointercancel', up);
+          knobPointers.delete(ev.pointerId); touchOff(k);
+        };
         e.addEventListener('pointermove', move); e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up);
       } },
     h('span', { class: 'cp-dial', html: '<svg viewBox="0 0 100 100" aria-hidden="true"><path class="r" d="' + RING + '"/><path class="v" pathLength="100" d="' + RING + '"/><circle cx="50" cy="50" r="27"/><path class="p" d="M50 40V27"/></svg>' }), h('b'), h('span', { class: 'cp-value' }));
@@ -110,25 +129,41 @@ function mount(el) {
     });
   }
   const columnsOf = group => getComputedStyle(group).gridTemplateColumns.split(' ').length;
-  rove(stepRow, () => columnsOf(stepRow)); rove(padGrid, () => columnsOf(padGrid), e => press(+e.dataset.pad, false));
+  const down = new Set(), padPointers = new Map(), padKeys = new Set();
+  const padHeld = k => { if (padKeys.has(k)) return true; for (const v of padPointers.values()) if (v === k) return true; return false; };
+  function syncPad(k, vel = 100) {
+    const want = padHeld(k);
+    if (want === down.has(k)) return;
+    if (want) down.add(k); else down.delete(k);
+    send({ type: 'padNote', k, on: want, vel });
+  }
+  const releaseKeyPad = k => { if (padKeys.delete(k)) syncPad(k); };
+  rove(stepRow, () => columnsOf(stepRow)); rove(padGrid, () => columnsOf(padGrid), e => releaseKeyPad(+e.dataset.pad));
   const makeStep = s => h('button', { type: 'button', class: 'cp-step', tabindex: s ? -1 : 0, 'data-k': 'step-' + s, onclick: () => send({ type: 'stepToggle', s }) }, h('i'));
-  const down = new Set();
-  function press(k, on, vel = 100) { if (on ? down.has(k) : !down.has(k)) return; if (on) down.add(k); else down.delete(k); send({ type: 'padNote', k, on, vel }); }
   function makePad(k) {
+    const dropPointer = ev => { if (padPointers.get(ev.pointerId) === k) { padPointers.delete(ev.pointerId); syncPad(k); } };
     const e = h('button', { type: 'button', class: 'cp-pad', tabindex: -1, 'data-k': 'pad-' + k, 'data-pad': k,
-      // (lower on the pad is louder, as on the page's own keys)
-      onpointerdown: ev => { if (ev.button) return; e.setPointerCapture(ev.pointerId); const r = e.getBoundingClientRect(); press(k, true, 50 + Math.round(77 * Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)))); },
-      onpointerup: () => press(k, false), onpointercancel: () => press(k, false), onlostpointercapture: () => press(k, false), onblur: () => press(k, false),
-      onkeydown: ev => { if ((ev.key === 'Enter' || ev.key === ' ') && !ev.metaKey && !ev.ctrlKey) { ev.preventDefault(); ev.stopPropagation(); if (!ev.repeat) press(k, true); } }, onkeyup: ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); press(k, false); } },
+      // (lower on the pad is louder, as on the page's own keys; touch and mouse track separately by pointerId)
+      onpointerdown: ev => {
+        if (ev.pointerType === 'mouse' && ev.button) return;
+        e.setPointerCapture(ev.pointerId); padPointers.set(ev.pointerId, k);
+        const r = e.getBoundingClientRect();
+        syncPad(k, 50 + Math.round(77 * Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height))));
+      },
+      onpointerup: dropPointer, onpointercancel: dropPointer, onlostpointercapture: dropPointer,
+      onblur: () => releaseKeyPad(k),
+      onkeydown: ev => { if ((ev.key === 'Enter' || ev.key === ' ') && !ev.metaKey && !ev.ctrlKey) { ev.preventDefault(); ev.stopPropagation(); if (!ev.repeat) { padKeys.add(k); syncPad(k); } } },
+      onkeyup: ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); releaseKeyPad(k); } },
       // (a screen reader presses with a click and no pointer)
-      onclick: ev => { if (!ev.detail && !ev.pointerType) { press(k, true); press(k, false); } } }, h('span'));
+      onclick: ev => { if (!ev.detail && !ev.pointerType) { padKeys.add(k); syncPad(k); padKeys.delete(k); syncPad(k); } } }, h('span'));
     return e;
   }
 
   // ==================================================================== the picture
   /** the parts there are, made again when the layout changes */
   function build() {
-    const next = [view.knobs.length, view.pads.length, view.steps.length, view.columns, view.mode].join(); if (next === shape) return; shape = next; holding = -1; shown = -1; down.clear();
+    const next = [view.knobs.length, view.pads.length, view.steps.length, view.columns, view.mode].join(); if (next === shape) return; shape = next;
+    activeTouch.clear(); knobPointers.clear(); focusedKnob = -1; shown = -1; down.clear(); padPointers.clear(); padKeys.clear();
     knobs.replaceChildren(...view.knobs.map((_, k) => makeKnob(k))); knobs.dataset.count = String(view.knobs.length);
     stepRow.replaceChildren(...view.steps.map((_, s) => makeStep(s))); steps.hidden = !view.steps.length;
     // (the first pad is at the bottom left, as on a device; things to do are words, read from the top, in as many columns as fit)
@@ -139,24 +174,33 @@ function mount(el) {
   function drawPlace() {
     const key = view.path + '|' + view.words.join('>');
     if (key !== crumbKey) {
-      crumbKey = key; const path = view.path ? view.path.split(' > ') : [], open = to => { root.S88C.exec('controls.open', { path: to }); paint(); };
+      crumbKey = key; const path = view.path ? view.path.split(' > ') : [], open = to => send({ type: 'open', path: to });
       const crumb = (words, to, here) => h('button', { type: 'button', class: 'pl-b pl-q', 'aria-current': here ? 'location' : null, onclick: () => open(to) }, words);
       crumbs.replaceChildren(crumb(msg('controls-everything'), '', !path.length), ...path.flatMap((_, i) => [h('span', { 'aria-hidden': 'true' }, P.icon('fwd', 14)), crumb(view.words[i], path.slice(0, i + 1).join(' > '), i === path.length - 1)]));
     }
     const open = view.shows === 'menu', rk = open ? view.rows.map(r => r.path + r.label).join('|') : ''; rows.hidden = !open; setAttr(menu, 'aria-pressed', open);
-    if (rk !== rowKey) { const had = rows.contains(document.activeElement); rowKey = rk; rows.replaceChildren(...(open ? view.rows : []).map((r, i) => h('button', { type: 'button', class: 'cp-row', 'data-kind': r.kind, 'data-row': i, onclick: () => { focusRow = true; root.S88C.exec('controls.enter', { row: i }); paint(); } }, h('span', null, r.label), r.kind === 'place' ? P.icon('fwd', 16) : null))); focusRow ||= had; }
+    if (rk !== rowKey) { const had = rows.contains(document.activeElement); rowKey = rk; rows.replaceChildren(...(open ? view.rows : []).map((r, i) => h('button', { type: 'button', class: 'cp-row', 'data-kind': r.kind, 'data-row': i, onclick: () => { focusRow = true; send({ type: 'nav', to: 'enter', row: i }); } }, h('span', null, r.label), r.kind === 'place' ? P.icon('fwd', 16) : null))); focusRow ||= had; }
     if (open) [...rows.children].forEach((e, i) => { e.tabIndex = i === view.row ? 0 : -1; setAttr(e, 'data-here', i === view.row); });
     if (focusRow) { focusRow = false; const e = rows.children[view.row]; if (open && e) e.focus({ preventScroll: true }); else if (!open && document.activeElement === document.body) menu.focus({ preventScroll: true }); }
     if (open) { const e = rows.children[view.row]; if (e && rows.dataset.at !== String(view.row)) { rows.dataset.at = String(view.row); rows.scrollTop = e.offsetTop - rows.offsetTop - rows.clientHeight / 2 + e.offsetHeight / 2; } }
     const tk = view.track.names.join('|'); if (tk !== trackKey) { trackKey = tk; track.replaceChildren(...view.track.names.map((name, i) => h('option', { value: i }, msg('controls-track-option', { number: i + 1, name })))); } if (track.value !== String(view.track.t)) track.value = String(view.track.t);
   }
-  let dotsWere = null;
+  const dotBuf = new Uint8Array(Dots.W * Dots.H);
+  let dotsWere = null, imgData = null;
   function drawScreen(ms) {
     const touched = view.touched >= 0 ? view.touched : ms < shownTill && view.shows !== 'menu' ? shown : -1, words = ms < toastTill ? toast : '';
-    const dots = Dots.draw(view, { touched, toast: words, none: msg('controls-nothing'), tempo: msg('controls-tempo', { bpm: Math.round(view.bpm) }), bar: msg('controls-bar-small', { bar: view.bar + 1, bars: view.bars }) });
+    const dots = Dots.draw(view, { touched, toast: words, none: msg('controls-nothing'), tempo: msg('controls-tempo', { bpm: Math.round(view.bpm) }), bar: msg('controls-bar-small', { bar: view.bar + 1, bars: view.bars }), out: dotBuf });
     if (!dotsWere || dots.some((d, i) => d !== dotsWere[i])) {
-      dotsWere = dots; const g = canvas.getContext('2d'), image = g.createImageData(Dots.W, Dots.H);
-      dots.forEach((d, i) => { image.data.set(d ? [240, 246, 246, 255] : [10, 12, 13, 255], i * 4); }); g.putImageData(image, 0, 0);
+      if (!dotsWere) dotsWere = new Uint8Array(dots.length);
+      dotsWere.set(dots);
+      const g = canvas.getContext('2d');
+      if (!imgData) imgData = g.createImageData(Dots.W, Dots.H);
+      const px = imgData.data;
+      for (let i = 0, j = 0; i < dots.length; ++i, j += 4) {
+        if (dots[i]) { px[j] = 240; px[j + 1] = 246; px[j + 2] = 246; px[j + 3] = 255; }
+        else { px[j] = 10; px[j + 1] = 12; px[j + 2] = 13; px[j + 3] = 255; }
+      }
+      g.putImageData(imgData, 0, 0);
     }
     const q = view.knobs[touched], menuNow = view.shows === 'menu' && !q;
     setAttr(glass, 'aria-label', msg('controls-screen', { text: [view.track.name, view.title, words || (q ? q.name + ' ' + (q.enabled ? q.long : q.why) : menuNow ? view.rows[view.row]?.label : view.knobs.filter(Boolean).map(x => x.short + ' ' + x.text).join(', '))].filter(Boolean).join('. ') }));
@@ -175,7 +219,9 @@ function mount(el) {
   }
   function paint() {
     if (page.gone) return; const ms = performance.now(); last = ms; view = desk.view(); build();
-    const lay = sameLayout(view); [...layouts.children].forEach(b => setAttr(b, 'aria-pressed', b.dataset.k === 'layout-' + lay));
+    const lay = sameLayout(view), hasActs = lay === 'move';
+    [...layouts.children].forEach(b => setAttr(b, 'aria-pressed', b.dataset.k === 'layout-' + lay));
+    undo.hidden = redo.hidden = play.hidden = !hasActs;
     back.disabled = view.root && view.shows === 'menu'; undo.disabled = !view.undo; redo.disabled = !view.redo; setText(play, view.playing ? msg('controls-stop-button') : msg('controls-play-button')); setAttr(play, 'aria-pressed', view.playing);
     drawPlace(); speak(ms); drawScreen(ms);
     before.disabled = view.page <= 0; after.disabled = view.page >= view.pages - 1; setText(count, msg('controls-page-of', { page: view.page + 1, pages: view.pages })); pager.hidden = view.pages < 2;
@@ -197,6 +243,7 @@ function mount(el) {
     const inRows = rows.contains(ev.target), k = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key;
     if (inRows && (k === 'ArrowDown' || k === 'ArrowUp')) { focusRow = true; nav(k === 'ArrowDown' ? 'down' : 'up'); }
     else if (inRows && k === 'ArrowLeft') { focusRow = true; nav('back'); }
+    else if (k === 'Escape' && !help.hidden) { help.hidden = true; setAttr(keysBtn, 'aria-expanded', false); setAttr(keysBtn, 'aria-pressed', false); keysBtn.focus({ preventScroll: true }); }
     else if (k === 'Escape' && !back.disabled) { focusRow = true; nav('back'); }
     else if (k === 'm') { focusRow = true; nav('menu'); } else if (k === 'w') act('where'); else if (k === '[') nav('previous'); else if (k === ']') nav('next');
     else if (k === ' ' && !ev.target.matches('button, summary')) act('play'); else return;
@@ -204,7 +251,11 @@ function mount(el) {
   });
   // (the song may be changed by anything: a script, the page behind, the music moving on)
   const tick = ms => { if (!box.isConnected) { stop(); return; } page.frame = requestAnimationFrame(tick); if (!document.hidden && ms - last > FRAME) paint(); };
-  page.stop = () => { clearTimeout(letGo); for (const k of [...down]) desk.send({ type: 'padNote', k, on: false }); if (holding >= 0) desk.send({ type: 'knobTouch', k: holding, on: false }); };
+  page.stop = () => {
+    for (const k of [...down]) desk.send({ type: 'padNote', k, on: false });
+    for (const k of [...activeTouch]) desk.send({ type: 'knobTouch', k, on: false });
+    down.clear(); padPointers.clear(); padKeys.clear(); activeTouch.clear(); knobPointers.clear();
+  };
   page.frame = requestAnimationFrame(tick); paint();
 }
 /** the panel is put away: nothing it started goes on */

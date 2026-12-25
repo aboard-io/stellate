@@ -3,14 +3,146 @@
 ### Above each name is where it stands. A name that stands in many places has the first of them.
 ### On a small screen a name is cut to 8 letters, so short words are better than exact ones.
 
+# Choice for Lfo.div
+tree-1-16-dot = 1/16 dot
+
+# Choice for Lfo.div
+tree-1-16-t = 1/16 t
+
+# Choice for Post office Round
+tree-1-2-bar = 1/2 bar
+
+# Choice for Lfo.div
+tree-1-2-dot = 1/2 dot
+
+# Choice for Lfo.div
+tree-1-2-t = 1/2 t
+
+# Choice for sections.#.transition.length
+tree-1-4-bar = 1/4 bar
+
+# Choice for Lfo.div
+tree-1-4-dot = 1/4 dot
+
+# Choice for Lfo.div
+tree-1-4-t = 1/4 t
+
+# Choice for Lfo.div
+tree-1-8-dot = 1/8 dot
+
+# Choice for Lfo.div
+tree-1-8-t = 1/8 t
+
+# Choice for Lfo.div
+tree-1-bar = 1 bar
+
+# Choice for Weather distance
+tree-1-s = 1 s
+
+# Choice for FIR echo Delay
+tree-112-ms = 112 ms
+
+# Choice for Harmonizer Interval
+tree-12-octave = -12 octave
+
+# Choice for FIR echo Delay
+tree-128-ms = 128 ms
+
+# Choice for FIR echo Delay
+tree-144-ms = 144 ms
+
+# Choice for Lfo.div
+tree-16-bars = 16 bars
+
+# Choice for FIR echo Delay
+tree-16-ms = 16 ms
+
+# Choice for FIR echo Delay
+tree-160-ms = 160 ms
+
+# Choice for FIR echo Delay
+tree-176-ms = 176 ms
+
+# Choice for FIR echo Delay
+tree-192-ms = 192 ms
+
+# Choice for Amp Cabinet
+tree-1x12 = 1X12
+
+# Choice for Amp Cabinet
+tree-1x15 = 1X15
+
+# Choice for Lfo.div
+tree-2-bars = 2 bars
+
+# Choice for Weather distance
+tree-2-s = 2 s
+
+# Choice for FIR echo Delay
+tree-208-ms = 208 ms
+
+# Choice for FIR echo Delay
+tree-224-ms = 224 ms
+
+# Choice for FIR echo Delay
+tree-240-ms = 240 ms
+
+# Choice for Lfo.div
+tree-3-bars = 3 bars
+
+# Choice for Harmonizer Interval
+tree-3-minor-3rd = -3 minor 3RD
+
+# Choice for Lfo.div
+tree-32-bars = 32 bars
+
+# Choice for FIR echo Delay
+tree-32-ms = 32 ms
+
+# Choice for Harmonizer Interval
+tree-4-3rd = -4 3RD
+
+# Choice for Lfo.div
+tree-4-bars = 4 bars
+
 # A layer of the kind Struck
 tree-4-foot = 4 foot
 
+# Choice for FIR echo Delay
+tree-48-ms = 48 ms
+
+# Choice for Amp Cabinet
+tree-4x12 = 4X12
+
+# Choice for Harmonizer Interval
+tree-5-4th = -5 4TH
+
+# Choice for FIR echo Delay
+tree-64-ms = 64 ms
+
+# Choice for Harmonizer Interval
+tree-7-5th = -7 5TH
+
+# Choice for Lfo.div
+tree-8-bars = 8 bars
+
+# Choice for tracks.#.dac
+tree-8-bit = 8-BIT
+
+# Choice for FIR echo Delay
+tree-80-ms = 80 ms
+
+# Choice for Harmonizer Interval
+tree-9-6th = -9 6TH
+
+# Choice for FIR echo Delay
+tree-96-ms = 96 ms
+
+# Choice for Resonator Note
+tree-a = A
+
 # Track > Pattern > Drums
 tree-a-bar-from-the-rhythm-cube = A bar from the rhythm cube
-
-# Studios > Decks
-tree-a-blend-over = A blend over
 
 # Mix > Bus
 tree-a-bus-for-the-drums = A bus for the drums
@@ -165,6 +297,9 @@ tree-aa = Aa
 # Mix
 tree-ab = Ab
 
+# Choice for oscillator waveform
+tree-abs-sine = Abs sine
+
 # Track > Sound > Level
 tree-accent = Accent
 
@@ -174,7 +309,13 @@ tree-accent-a-hit = Accent a hit
 # Track > Pattern > Drums
 tree-accent-a-step = Accent a step
 
-# Track
+# Choice for Phys model
+tree-accordion = Accordion
+
+# Choice for Filter
+tree-acid-24 = Acid 24
+
+# Track > Pattern > Mangle
 tree-add = Add
 
 # Track > Sound > Chip
@@ -237,14 +378,14 @@ tree-add-cue = Add cue
 # Labs > Drones
 tree-add-effect = Add effect
 
-# Track
-tree-add-free = Add free
-
 # Track > Free clip
 tree-add-free-clip = Add free clip
 
 # Track > Free clip
 tree-add-free-note = Add free note
+
+# Track
+tree-add-free-track = Add free track
 
 # Tape > Air
 tree-add-loudspeaker = Add loudspeaker
@@ -276,6 +417,9 @@ tree-add-to-the-scene = Add to the scene
 # Arrange > Section
 tree-add-to-the-song = Add to the song
 
+# Track
+tree-add-track = Add track
+
 # Program > Kit > Builder
 tree-add-widget = Add widget
 
@@ -285,11 +429,20 @@ tree-add-words = Add words
 # Keyboards > Zone
 tree-add-zone = Add zone
 
+# Choice for progs.#.chords.#.q
+tree-add9 = ADD9
+
+# Choice for oscillator waveform
+tree-additive = Additive
+
 # Program > Script
 tree-adjust = Adjust
 
 # Play > Listen
-tree-adopt = Adopt
+tree-adopt-chords = Adopt chords
+
+# Choice for layer Codec
+tree-adpcm-4 = Adpcm 4
 
 # Tape > Table > Night > Tricks
 tree-afteryou = Afteryou
@@ -312,8 +465,14 @@ tree-aim = Aim
 # Tape > Table
 tree-air = Air
 
+# Choice for video.channels.#.look
+tree-airbrush = Airbrush
+
 # Track > Sound
 tree-algorithm = Algorithm
+
+# Choice for tracks.#.patterns.#.subs.#.life.keys
+tree-all = All
 
 # Play > Listen
 tree-all-follow = All follow
@@ -330,6 +489,12 @@ tree-all-to-the-relative = All to the relative
 # Picture > Generator > Variation
 tree-alternate = Alternate
 
+# Choice for Voice type
+tree-alto = Alto
+
+# Choice for oscillator waveform
+tree-alu = Alu
+
 # Tape > Table
 tree-always = Always
 
@@ -345,20 +510,44 @@ tree-amount = Amount
 # Tape > Table > Air
 tree-amp = Amp
 
+# Choice for From
+tree-amp-env = Amp env
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-amp-env-a = Amp env a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-amp-env-d = Amp env d
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-amp-env-r = Amp env r
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-amp-env-s = Amp env s
+
 # Track > Sound > Layer
 tree-an-operator = An operator
 
 # Track > Sound > Layer
-tree-analyse = Analyse
+tree-analyse-sound = Analyse sound
+
+# Studios > Room
+tree-another = Another
 
 # Band
-tree-another = Another
+tree-another-take = Another take
+
+# Choice for Wild model
+tree-answer = Answer
 
 # Studios > Play
 tree-answer-me = Answer me
 
 # Picture
 tree-antialias = Antialias
+
+# Choice for tracks.#.paraTrig
+tree-any = Any
 
 # Track > Sound > Layer > Voice
 tree-apart = Apart
@@ -374,6 +563,12 @@ tree-apply-the-effect = Apply the effect
 
 # Song > Machine
 tree-archive = Archive
+
+# Choice for Phys model
+tree-arco-bass = Arco bass
+
+# Choice for video.motion.#.shapes.#.chart
+tree-area = Area
 
 # Track
 tree-arm = Arm
@@ -411,11 +606,20 @@ tree-at-the-end = At the end
 # Mix
 tree-attack = Attack
 
+# Choice for tracks.#.extPlugins.#.format
+tree-au = Au
+
+# Choice for Track > Mode
+tree-audio = Audio
+
 # Track > Sound
 tree-audition = Audition
 
 # Song
 tree-audition-end = Audition end
+
+# Choice for progs.#.chords.#.q
+tree-aug = Aug
 
 # Arrange > Automation
 tree-auto = Auto
@@ -428,6 +632,9 @@ tree-auto-lane = + auto lane
 
 # Track
 tree-auto-mode = Auto mode
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-auto-talent = Auto-talent
 
 # Track > Pattern > Lane
 tree-automate = Automate
@@ -447,6 +654,12 @@ tree-automation-mode = Automation mode
 # Track > Sound > Layer
 tree-automorph-on = Automorph on
 
+# Choice for tracks.#.patch.strip.insert.type
+tree-autopan = Autopan
+
+# Choice for Voice type
+tree-autotune = Autotune
+
 # Track > Sound > Rack
 tree-aux = Aux
 
@@ -462,11 +675,17 @@ tree-axis = Axis
 # Track > Place in the room
 tree-az = Az
 
+# Choice for Resonator Note
+tree-b = B
+
 # Tape > Table
 tree-back = Back
 
 # Picture > Paint
 tree-background = Background
+
+# Choice for sections.#.transition.mode
+tree-backspin = Backspin
 
 # Studios > Room
 tree-backtrack = Backtrack
@@ -483,11 +702,20 @@ tree-ball = Ball
 # The top of the tree
 tree-band = Band
 
+# Choice for Filter
+tree-band-24 = Band 24
+
+# Choice for Guitar model
+tree-banjo = Banjo
+
 # A layer of the kind Phys
 tree-bank = Bank
 
 # Song > Tempo change
 tree-bar = Bar
+
+# Choice for Wind model
+tree-baritone = Baritone
 
 # Arrange > Section
 tree-bars = Bars
@@ -498,11 +726,23 @@ tree-basket = Basket
 # The effect Amp
 tree-bass = Bass
 
+# Choice for Wind model
+tree-bass-clarinet = Bass clarinet
+
 # Mix
 tree-bass-ignored = Bass ignored
 
 # Mix
 tree-bass-in-the-middle = Bass in the middle
+
+# Choice for Wind model
+tree-bassoon = Bassoon
+
+# Choice for Phys model
+tree-bayan = Bayan
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-bbd = BBD
 
 # Picture > Cue
 tree-bcol = Bcol
@@ -516,8 +756,14 @@ tree-beat = Beat
 # Arrange > Section > Transition
 tree-beats = Beats
 
+# Choice for Phys model
+tree-bell = Bell
+
 # A layer of the kind Wild
 tree-belt = Belt
+
+# Choice for Voice type
+tree-belter = Belter
 
 # Track > Sound > Layer > Pitch
 tree-bend = Bend
@@ -534,11 +780,17 @@ tree-bg = Bg
 # Loss
 tree-bias = Bias
 
+# Choice for tapeTable.things.#.kind
+tree-birch = Birch
+
 # A layer of the kind Built
 tree-bite = Bite
 
 # Mix
 tree-bits = Bits
+
+# Choice for oscillator waveform
+tree-bitwise = Bitwise
 
 # Loss
 tree-bleed = Bleed
@@ -561,8 +813,20 @@ tree-blep = Blep
 # Design
 tree-block = Block
 
+# Choice for layer Codec
+tree-block-4 = Block 4
+
 # A layer of the kind Wild
 tree-blow = Blow
+
+# Choice for oscillator waveform
+tree-blue-noise = Blue noise
+
+# Choice for Song > Scale
+tree-blues = Blues
+
+# Choice for Voice type
+tree-blues-moan = Blues moan
 
 # A layer of the kind Spectra
 tree-blur = Blur
@@ -572,6 +836,12 @@ tree-body = Body
 
 # The effect Spring
 tree-boing = Boing
+
+# Choice for Phys model
+tree-bongo = Bongo
+
+# Choice for Chaos model
+tree-boomerang = Boomerang
 
 # Mix > Effect
 tree-boost = Boost
@@ -585,20 +855,47 @@ tree-border-colour = Border colour
 # A layer of the kind Built
 tree-bore = Bore
 
+# Choice for video.motion.#.shapes.#.keys.#.ease
+tree-both = Both
+
 # Track > Sound > Layer > Voice
 tree-bounce = Bounce
 
 # A layer of the kind Phys
 tree-bow = Bow
 
+# Choice for Phys model
+tree-bowed = Bowed
+
+# Choice for Built model
+tree-bowed-bar = Bowed bar
+
+# Choice for Built model
+tree-bowed-plate = Bowed plate
+
+# Choice for Net model
+tree-bowed-string = Bowed string
+
+# Choice for video.motion.#.shapes.#.kind
+tree-box = Box
+
 # Picture
 tree-boxes = Boxes
+
+# Choice for Wild model
+tree-brake = Brake
 
 # A layer of the kind Brass
 tree-brass = Brass
 
 # Track > Sound > Layer
 tree-breath = Breath
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-breath-sync = Breath sync
+
+# Choice for Voice type
+tree-breather = Breather
 
 # Track > Sound > Layer > Breath
 tree-breaths-in = Breaths in
@@ -609,20 +906,41 @@ tree-bridge = Bridge
 # Track > Sound > Filter
 tree-bright = Bright
 
+# Choice for oscillator waveform
+tree-brown-noise = Brown noise
+
 # Track > Pattern > Tools
 tree-brush = Brush
+
+# Choice for video.channels.#.font
+tree-bubble = Bubble
 
 # Song > Io
 tree-buffer-size = Buffer size
 
+# Choice for sections.#.transition.mode
+tree-build = Build
+
 # Program > Kit
 tree-builder = Builder
+
+# Choice for tracks.#.patch.ops.#.type
+tree-built = Built
 
 # Mix
 tree-bus = Bus
 
+# Choice for Filter
+tree-butter = Butter
+
+# Choice for Chaos model
+tree-butterfly = Butterfly
+
 # Track > Sound > Layer > Voice
 tree-buzz = Buzz
+
+# Choice for Spread
+tree-by-key = By key
 
 # Loss
 tree-bypass = Bypass
@@ -647,6 +965,9 @@ tree-cache-preview = Cache preview
 
 # Track > Sound > Layer > Voice
 tree-cackle = Cackle
+
+# Choice for Phys model
+tree-cajon = Cajon
 
 # Tape > Table > Head > Set
 tree-cakes = Cakes
@@ -693,14 +1014,29 @@ tree-cc = Cc
 # Mix
 tree-ceiling = Ceiling
 
+# Choice for Struck model
+tree-celesta = Celesta
+
 # Arrange
 tree-cell = Cell
+
+# Choice for Phys model
+tree-cello = Cello
+
+# Choice for Net model
+tree-cello-in-wood = Cello in wood
 
 # Track > Place in the room
 tree-centre = Centre
 
 # Picture > Cue
 tree-ch = Ch
+
+# Choice for Song > Scale
+tree-chahargah = Chahargah
+
+# Choice for Joined as
+tree-chain-and-carrier = Chain and carrier
 
 # Track > Free clip > Note
 tree-chan = Chan
@@ -720,6 +1056,9 @@ tree-change-thing = Change thing
 # Picture
 tree-channel = Channel
 
+# Choice for Voice type
+tree-chanteuse = Chanteuse
+
 # A layer of the kind Chaos
 tree-chaos = Chaos
 
@@ -732,8 +1071,20 @@ tree-chart = Chart
 # Studios > Course
 tree-check = Check
 
+# Choice for Voice type
+tree-child = Child
+
+# Choice for Struck model
+tree-chimes = Chimes
+
 # Track > Sound
 tree-chip = Chip
+
+# Choice for Filter
+tree-chip-12 = Chip 12
+
+# Choice for Voice type
+tree-chipmunk = Chipmunk
 
 # A layer of the kind Wild
 tree-chirp = Chirp
@@ -742,16 +1093,22 @@ tree-chirp = Chirp
 tree-choose-take = Choose take
 
 # Track > Sound > Layer > Sample
-tree-chop = Chop
+tree-chop-by = Chop by
 
 # Track > Sound > Layer > Sample
-tree-chop-by = Chop by
+tree-chop-sample = Chop sample
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-chopper = Chopper
 
 # Chords
 tree-chord = Chord
 
 # Labs
 tree-chord-harp = Chord harp
+
+# Choice for tracks.#.follow
+tree-chord-tones = Chord tones
 
 # The top of the tree
 tree-chords = Chords
@@ -765,8 +1122,32 @@ tree-chosen = Chosen
 # Track > Pattern
 tree-chosen-notes = Chosen notes
 
+# Choice for Song > Scale
+tree-chromatic = Chromatic
+
+# Choice for video.channels.#.look
+tree-chrome = Chrome
+
 # Track > Pattern > Note
 tree-cl = Cl
+
+# Choice for tracks.#.extPlugins.#.format
+tree-clap = Clap
+
+# Choice for Wind model
+tree-clarinet = Clarinet
+
+# Choice for layer Style
+tree-classical = Classical
+
+# Choice for Phys model
+tree-claves = Claves
+
+# Choice for Built model
+tree-clavi = Clavi
+
+# Choice for Struck model
+tree-clavinet = Clavinet
 
 # Tape > Table
 tree-clean = Clean
@@ -819,6 +1200,9 @@ tree-click = Click
 # Track
 tree-clip = Clip
 
+# Choice for Filter
+tree-clip-12 = Clip 12
+
 # Picture > Clip
 tree-clip-length = Clip length
 
@@ -837,11 +1221,17 @@ tree-clock-out = Clock out
 # Keyboards > MIDI
 tree-clock-source = Clock source
 
+# Choice for tracks.#.patch.strip.insert.type
+tree-cloud = Cloud
+
 # Tape > Table
 tree-cm = Cm
 
 # Studios > Room
 tree-coach = Coach
+
+# Choice for Voice type
+tree-cocaine = Cocaine
 
 # Track > Sound > Layer > Sample
 tree-codec = Codec
@@ -855,6 +1245,9 @@ tree-colour = Colour
 # Design
 tree-colourway = Colourway
 
+# Choice for Filter
+tree-comb = Comb +
+
 # Picture > Boxes
 tree-comes-in = Comes in
 
@@ -864,11 +1257,23 @@ tree-commit-route = Commit route
 # Studios > Play
 tree-commit-to-song = Commit to song
 
+# Choice for Word
+tree-compand = Compand
+
 # Program > Script
 tree-compare = Compare
 
+# Choice for Shaper model
+tree-complex = Complex
+
 # Mix
 tree-compressor = Compressor
+
+# Choice for video.motion.#.shapes.#.kind
+tree-cone = Cone
+
+# Choice for Phys model
+tree-conga = Conga
 
 # Labs > Drones
 tree-connect-lfo = Connect LFO
@@ -891,6 +1296,9 @@ tree-consonants-early = Consonants early
 # Track > Sound > Player and body
 tree-contact = Contact
 
+# Choice for Wind model
+tree-contrabassoon = Contrabassoon
+
 # Loss
 tree-contrast = Contrast
 
@@ -905,6 +1313,9 @@ tree-controls = Controls
 
 # Song > Limits
 tree-converter = Converter
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-convolver = Convolver
 
 # Track > Sound > Layer
 tree-copies = Copies
@@ -927,7 +1338,7 @@ tree-copy-corner = Copy corner
 # Program > Kit
 tree-copy-link = Copy link
 
-# Arrange > Cell
+# Track > Pattern > Chosen notes
 tree-copy-notes = Copy notes
 
 # Track > Pattern > Chosen notes
@@ -963,8 +1374,14 @@ tree-count = Count
 # Track > Clip
 tree-count-in = Count in
 
+# Choice for layer Style
+tree-country = Country
+
 # Studios
 tree-course = Course
+
+# Choice for Phys model
+tree-cowbell = Cowbell
 
 # Tape > Table > Head > Set
 tree-crack = Crack
@@ -972,8 +1389,14 @@ tree-crack = Crack
 # Loss
 tree-crackle = Crackle
 
+# Choice for tracks.#.extPlugins.#.state
+tree-crashed = Crashed
+
 # Track > Sound > Layer > Throat
 tree-creak = Creak
+
+# Choice for Voice type
+tree-crooner = Crooner
 
 # Picture > Generator > Variation
 tree-crop = Crop
@@ -987,11 +1410,23 @@ tree-crossfade = Crossfade
 # Studios > Decks
 tree-crossfader = Crossfader
 
+# Choice for Struck model
+tree-crotales = Crotales
+
 # The effect Laugh track
 tree-crowd = Crowd
 
+# Choice for Net model
+tree-crowd-piano = Crowd piano
+
 # Track > Sound > Old converters
 tree-crush = Crush
+
+# Choice for Filter
+tree-crush-24 = Crush 24
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-crusher = Crusher
 
 # Track > Sound > Chip
 tree-cube = Cube
@@ -1004,6 +1439,9 @@ tree-cube-y = Cube y
 
 # Track > Sound > Chip
 tree-cube-z = Cube z
+
+# Choice for layer Interp
+tree-cubic = Cubic
 
 # Picture
 tree-cue = Cue
@@ -1023,11 +1461,20 @@ tree-curve-preset = Curve preset
 # Arrange > Automation
 tree-curve-shape = Curve shape
 
-# Track > Pattern > Chosen notes
+# Tape > Loop
 tree-cut = Cut
 
 # Track > Pattern > Note
 tree-cut-a-note = Cut a note
+
+# Choice for video.cues.#.do
+tree-cut-in = Cut in
+
+# Track > Pattern > Chosen notes
+tree-cut-notes = Cut notes
+
+# Choice for video.cues.#.do
+tree-cut-out = Cut out
 
 # Track > Clip
 tree-cut-the-tape-here = Cut the tape here
@@ -1050,6 +1497,9 @@ tree-cycle-set = Cycle set
 # Picture > Paint > Move
 tree-cyclic = Cyclic
 
+# Choice for Resonator Note
+tree-d = D
+
 # Track
 tree-dac = Dac
 
@@ -1059,14 +1509,32 @@ tree-damp = Damp
 # Loss
 tree-damping = Damping
 
+# Choice for Phys model
+tree-darbuka = Darbuka
+
+# Choice for Phys model
+tree-dayan = Dayan
+
 # Tape > Table > Head > Set
 tree-dc = Dc
+
+# Choice for tracks.#.lang
+tree-de = De
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-de-esser = De-esser
+
+# Choice for Voice type
+tree-death-growl = Death growl
 
 # Track > Level
 tree-decay = Decay
 
 # Studios
 tree-decks = Decks
+
+# Choice for tracks.#.follow
+tree-degree = Degree
 
 # Track > Sound > LFO > Starts
 tree-delay = Delay
@@ -1188,14 +1656,26 @@ tree-dice-game = Dice game
 # Track > Sound > Layer > Words
 tree-diction = Diction
 
+# Choice for video.channels.#.blend
+tree-difference = Difference
+
 # The effect Cloud
 tree-diffuse = Diffuse
 
 # Track > Sound > Driver
 tree-digi = Digi
 
+# Choice for oscillator waveform
+tree-digital-noise = Digital noise
+
 # Library > Table
 tree-dim = Dim
+
+# Choice for Filter
+tree-diode-24 = Diode 24
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-diode-clip = Diode clip
 
 # Picture > Paint > Move
 tree-direction = Direction
@@ -1203,11 +1683,14 @@ tree-direction = Direction
 # Tape > Table > Head > Set
 tree-dirt = Dirt
 
+# Choice for Phys model
+tree-disc = Disc
+
 # Tape > Table
 tree-dish = Dish
 
 # Track > Pattern > Sub
-tree-dissolve = Dissolve
+tree-dissolve-group = Dissolve group
 
 # Track > Place in the room
 tree-dist = Dist
@@ -1218,6 +1701,15 @@ tree-distance = distance
 # Mix
 tree-dither = Dither
 
+# Choice for Voice type
+tree-diva = Diva
+
+# Choice for tracks.#.para
+tree-divide = Divide
+
+# Choice for Phys model
+tree-djembe = Djembe
+
 # Picture > Cue
 tree-do = Do
 
@@ -1227,8 +1719,29 @@ tree-does = Does
 # Track > Place in the room
 tree-doppler = Doppler
 
-# Loop
+# Choice for Song > Scale
+tree-dorian = Dorian
+
+# Choice for video.channels.#.font
+tree-dots = Dots
+
+# Picture > Paint
 tree-double = Double
+
+# Loop
+tree-double-loop = Double loop
+
+# Track > Pattern
+tree-double-pattern = Double pattern
+
+# Choice for sections.#.transition.mode
+tree-double-time = Double time
+
+# Choice for Net model
+tree-double-voice = Double voice
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-doubler = Doubler
 
 # Track > Sound > Layer > Morph
 tree-drag-a-leg = Drag a leg
@@ -1275,6 +1788,9 @@ tree-draw-the-tempo = Draw the tempo
 # A layer of the kind Phys
 tree-drawbars = Drawbars
 
+# Choice for Lfo.shape
+tree-drawn = Drawn
+
 # Labs
 tree-drawn-sound = Drawn sound
 
@@ -1290,17 +1806,29 @@ tree-drive = Drive
 # Track > Sound
 tree-driver = Driver
 
+# Choice for tracks.#.patch.mod.#.dst
+tree-driver-speed = Driver speed
+
 # Labs
 tree-drones = Drones
 
 # Track > Sound > Chip
 tree-drop-the-place = Drop the place
 
+# Choice for sections.#.transition.mode
+tree-dropify = Dropify
+
 # Loss
 tree-dropout = Dropout
 
 # The effect VHS
 tree-dropouts = Dropouts
+
+# Choice for Laugh track On
+tree-drops = Drops
+
+# Choice for tracks.#.patch.ops.#.type
+tree-drum = Drum
 
 # Design > Genre > Sec
 tree-drum-bar = Drum bar
@@ -1311,14 +1839,23 @@ tree-drum-steps = Drum steps
 # Track > Pattern
 tree-drums = Drums
 
+# Choice for sections.#.transition.steps.#.op
+tree-dry = Dry
+
 # Design
 tree-dsp-patch = Dsp patch
+
+# Choice for Filter
+tree-dual-12 = Dual 12
 
 # Studios > Play
 tree-duet-note = Duet note
 
 # Studios > Play
 tree-duet-style = Duet style
+
+# Choice for Guitar model
+tree-dulcimer = Dulcimer
 
 # Picture > Boxes
 tree-duplicate = Duplicate
@@ -1331,6 +1868,9 @@ tree-duplicate-notes = Duplicate notes
 
 # Track > Pattern
 tree-duplicate-pattern = Duplicate pattern
+
+# Arrange > Section
+tree-duplicate-section = Duplicate section
 
 # Chords > Chord
 tree-duplicate-the-chord = Duplicate the chord
@@ -1371,6 +1911,9 @@ tree-dynamics = Dynamics
 # Picture > Paint > Move
 tree-dz = Dz
 
+# Choice for Resonator Note
+tree-e = E
+
 # Studios > Room
 tree-ear = Ear
 
@@ -1386,6 +1929,12 @@ tree-ears = Ears
 # Picture > Motion > Shape > Key
 tree-ease = Ease
 
+# Choice for video.motion.#.shapes.#.keys.#.ease
+tree-ease-in = Ease in
+
+# Choice for video.motion.#.shapes.#.keys.#.ease
+tree-ease-out = Ease out
+
 # Loss
 tree-eccentric = Eccentric
 
@@ -1394,6 +1943,12 @@ tree-echo = Echo
 
 # Picture > Master
 tree-echo-mix = Echo mix
+
+# Choice for sections.#.transition.mode
+tree-echo-out = Echo out
+
+# Choice for sections.#.transition.steps.#.op
+tree-echoout = Echoout
 
 # Track > Sound > Filter
 tree-edge = Edge
@@ -1440,20 +1995,44 @@ tree-effects = Effects
 # Track > Sound > Layer > Throat
 tree-effort = Effort
 
+# Choice for Net model
+tree-eight-corners = Eight corners
+
 # Track > Place in the room
 tree-el = El
+
+# Choice for Guitar model
+tree-electric = Electric
+
+# Choice for Filter
+tree-elliptic = Elliptic
+
+# Choice for tracks.#.extPlugins.#.state
+tree-empty = Empty
 
 # Song
 tree-empty-song = Empty song
 
+# Choice for tracks.#.lang
+tree-en = En
+
 # Song > Io > Input buse
 tree-enabled = Enabled
+
+# Choice for Voice type
+tree-enchantress = Enchantress
 
 # Track > Pattern > Sub > Life
 tree-end = End
 
 # Design > Genre
 tree-energy = Energy
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-engine = Engine
+
+# Choice for Wind model
+tree-english-horn = English horn
 
 # Design > Genre
 tree-ensemble = Ensemble
@@ -1464,8 +2043,29 @@ tree-enter = Enter
 # A layer of the kind Shaper
 tree-env = Env
 
+# Choice for Wah Mode
+tree-env-down = Env down
+
+# Choice for Wah Mode
+tree-env-up = Env up
+
 # Track > Sound > Filter
 tree-envelope = Envelope
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-eq-high = EQ high
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-eq-low = EQ low
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-eq-mid = EQ mid
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-eq-mid-freq = EQ mid freq
+
+# Choice for tracks.#.freeClips.#.fadeCurve
+tree-equal = Equal
 
 # Mix
 tree-era = Era
@@ -1479,8 +2079,14 @@ tree-erase-notes = Erase notes
 # Track > Pattern > Tools
 tree-eraser = Eraser
 
+# Choice for tracks.#.lang
+tree-es = Es
+
 # Track > Pattern > Sub > Life
 tree-every = Every
+
+# Choice for Laugh track On
+tree-every-bar = Every bar
 
 # Page > Go
 tree-everything = Everything
@@ -1488,11 +2094,26 @@ tree-everything = Everything
 # Design > Genre
 tree-example = Example
 
+# Choice for tracks.#.patch.strip.insert.type
+tree-exciter = Exciter
+
+# Choice for tracks.#.freeClips.#.fadeCurve
+tree-exp = Exp
+
+# Choice for oscillator waveform
+tree-expo = Expo
+
+# Choice for Lfo.shape
+tree-expo-rise = Expo rise
+
 # Song
 tree-export = Export
 
 # Song > Tuning
 tree-export-scala = Export scala
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-ext-hw = Ext hw
 
 # Track > Sound > Pad strip > Effect
 tree-ext-hw-lat = Ext hw lat
@@ -1536,14 +2157,32 @@ tree-fade-out = Fade out
 # Picture > Channel
 tree-fader = Fader
 
+# Choice for tracks.#.patterns.#.lanes.#.shape
+tree-fall = Fall
+
+# Choice for Voice type
+tree-falsetto = Falsetto
+
 # A layer of the kind Wild
 tree-far = Far
+
+# Choice for Rotary Speed
+tree-fast = Fast
 
 # Mix > Bus
 tree-fb-loop = Fb loop
 
+# Choice for tracks.#.patch.mod.#.dst
+tree-feed-a = Feed a
+
 # Track > Sound
 tree-feed-a-track-to-a-voice = Feed a track to a voice
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-feed-b = Feed b
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-feed-c = Feed c
 
 # Track > Sound > Layer
 tree-feedback = Feedback
@@ -1551,14 +2190,23 @@ tree-feedback = Feedback
 # Labs > Drones
 tree-feedback-line = Feedback line
 
+# Choice for Joined as
+tree-feedback-loop = Feedback loop
+
 # Track > Pattern > Drums
 tree-feel = Feel
+
+# Choice for tapeTable.things.#.kind
+tree-felt = Felt
 
 # Track > Sound > Layer > Voice
 tree-fewest = Fewest
 
 # Chords
 tree-fifth = Fifth
+
+# Choice for layer Harmony
+tree-fifths = Fifths
 
 # Song
 tree-file = File
@@ -1581,8 +2229,29 @@ tree-film-rate = Film rate
 # Track > Sound
 tree-filter = Filter
 
+# Choice for tracks.#.patch.mod.#.dst
+tree-filter-2-cutoff = Filter 2 cutoff
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-filter-2-env = Filter 2 env
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-filter-2-push = Filter 2 push
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-filter-2-resonance = Filter 2 resonance
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-filter-2-shape = Filter 2 shape
+
+# Choice for sections.#.transition.mode
+tree-filter-drop = Filter drop
+
 # Track > Sound > Filter
 tree-filter-shape = Filter shape
+
+# Choice for sections.#.transition.steps.#.op
+tree-filterdrop = Filterdrop
 
 # Library > Kept
 tree-find = Find
@@ -1599,6 +2268,9 @@ tree-find-loop = Find loop
 # Track > Sound > Layer > Pitch
 tree-fine-tune = Fine tune
 
+# Choice for tracks.#.patch.strip.insert.type
+tree-fir-echo = FIR echo
+
 # Song > Tuning
 tree-first = First
 
@@ -1614,8 +2286,26 @@ tree-fit = Fit
 # Track > Clip
 tree-fit-tempo = Fit tempo
 
+# Choice for tracks.#.patterns.#.subs.#.life.keys
+tree-five = Five
+
+# Choice for Ring mod Mode
+tree-fixed = Fixed
+
 # Design > Genre
 tree-flag = Flag
+
+# Choice for Voice type
+tree-flamenco = Flamenco
+
+# Choice for Filter
+tree-flange = Flange
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-flanger = Flanger
+
+# Choice for video.channels.#.gen
+tree-flare = Flare
 
 # Track > Pattern > Sub > Life
 tree-flat = Flat
@@ -1644,6 +2334,9 @@ tree-flip = Flip
 # Picture > Paint
 tree-flip-across = Flip across
 
+# Track > Pattern > Chosen notes
+tree-flip-notes = Flip notes
+
 # Picture > Paint
 tree-flip-up-down = Flip up-down
 
@@ -1656,6 +2349,15 @@ tree-floppy = Floppy
 # Program > Kit
 tree-floppy-png = Floppy png
 
+# Choice for Brass model
+tree-flugel = Flugel
+
+# Choice for Wind model
+tree-flute = Flute
+
+# Choice for Built model
+tree-flutepiano = Flutepiano
+
 # Loss
 tree-flutter = Flutter
 
@@ -1665,14 +2367,35 @@ tree-flux = Flux
 # Track > Sound > Layer
 tree-fm = FM
 
+# Choice for tracks.#.patch.mod.#.dst
+tree-fm-amount = FM amount
+
+# Choice for Filter
+tree-fm-cut = FM cut
+
+# Choice for tracks.#.patch.ops.#.type
+tree-fm4 = FM4
+
+# Choice for tracks.#.patch.ops.#.type
+tree-fm6 = FM6
+
 # A layer of the kind Built
 tree-foam = Foam
+
+# Choice for Formant model
+tree-fof = Fof
 
 # The effect Weather
 tree-fog = fog
 
 # Track > Pattern > Tools
 tree-fold = Fold
+
+# Choice for Filter
+tree-fold-24 = Fold 24
+
+# Choice for oscillator waveform
+tree-folded-sine = Folded sine
 
 # Keyboards > MIDI
 tree-follow-a-controller = Follow a controller
@@ -1716,8 +2439,14 @@ tree-format = Format
 # Track
 tree-fps = Fps
 
+# Choice for tracks.#.lang
+tree-fr = Fr
+
 # Picture > Paint
 tree-frame = Frame
+
+# Choice for Phys model
+tree-frame-drum = Frame drum
 
 # Track > Sound > Layer > Table
 tree-frame-op = Frame op
@@ -1746,6 +2475,9 @@ tree-freeze-plugin-for-web = Freeze plugin for web
 # The effect Exciter
 tree-freq = Freq
 
+# Choice for tracks.#.patch.strip.insert.type
+tree-freq-shift = Freq shift
+
 # Track > Pattern > Sub > Life
 tree-fresh = Fresh
 
@@ -1761,11 +2493,59 @@ tree-from-the-form = From the form
 # Picture > Clip
 tree-from-the-library = From the library
 
+# Choice for tracks.#.extPlugins.#.state
+tree-frozen = Frozen
+
 # Track > Ext plugin
 tree-frozen-media-id = Frozen media id
 
+# Choice for tracks.#.patch.mod.#.dst
+tree-fry = Fry
+
+# Choice for tracks.#.clips.#.mode
+tree-full = Full
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-fuzz = Fuzz
+
 # Picture > Channel
 tree-fx = Fx
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-fx-a-p1 = Fx a P1
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-fx-a-p2 = Fx a P2
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-fx-a-p3 = Fx a P3
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-fx-a-p4 = Fx a P4
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-fx-b-p1 = Fx b P1
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-fx-b-p2 = Fx b P2
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-fx-b-p3 = Fx b P3
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-fx-b-p4 = Fx b P4
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-fx-c-p1 = Fx c P1
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-fx-c-p2 = Fx c P2
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-fx-c-p3 = Fx c P3
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-fx-c-p4 = Fx c P4
 
 # Mix > Effect
 tree-fx-pin = Fx pin
@@ -1791,11 +2571,23 @@ tree-garden-tool = Garden tool
 # Studios > Play
 tree-garden-weather = Garden weather
 
+# Choice for sections.#.transition.mode
+tree-gate = Gate
+
 # Track > Effect
 tree-gate-step = Gate step
 
 # The effect Gated
 tree-gate-time = Gate time
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-gated = Gated
+
+# Choice for layer Interp
+tree-gauss = Gauss
+
+# Choice for Wild model
+tree-gears = Gears
 
 # Picture > Channel
 tree-gen = Gen
@@ -1821,14 +2613,35 @@ tree-genre = Genre
 # Design > Genre
 tree-genre-tuning = Genre tuning
 
+# Choice for Voice type
+tree-ghost-choir = Ghost choir
+
+# Choice for Voice type
+tree-giant = Giant
+
+# Choice for tapeTable.things.#.kind
+tree-glass = Glass
+
 # Track > Sound
 tree-glide = Glide
+
+# Choice for Lfo.shape
+tree-glide-sandh = Glide s&h
 
 # Track > Sound > Glide
 tree-glides = Glides
 
 # Labs
 tree-glitch = Glitch
+
+# Choice for From
+tree-global-lfo = Global LFO
+
+# Choice for video.channels.#.gen
+tree-globe = Globe
+
+# Choice for Struck model
+tree-glock = Glock
 
 # Track > Sound > Layer > Voice
 tree-glottis-wave = Glottis wave
@@ -1860,17 +2673,35 @@ tree-go-to-a-bar = Go to a bar
 # Arrange
 tree-go-to-the-scene = Go to the scene
 
+# Choice for Voice type
+tree-goblins = Goblins
+
 # Track > Sound > Layer
 tree-goes-round = Goes round
 
 # Track > Sound > Layer > Joined to
 tree-goes-to = Goes to
 
-# Tape > Night
-tree-goodnight = Goodnight
+# Choice for Net model
+tree-gong-lion = Gong lion
 
 # Loss
 tree-grain = Grain
+
+# Choice for Spectra model
+tree-grains = Grains
+
+# Choice for Struck model
+tree-grand = Grand
+
+# Choice for Piano model
+tree-grand-3 = Grand 3
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-granular = Granular
+
+# Choice for oscillator waveform
+tree-grey-noise = Grey noise
 
 # Loss
 tree-grid = Grid
@@ -1887,14 +2718,23 @@ tree-groove = Groove
 # Track > Pattern > Sub > Var
 tree-group = Group
 
+# Track > Pattern > Sub
+tree-group-notes = Group notes
+
 # Mix > Bus
 tree-group-send = Group send
 
 # Picture > Solid
 tree-grow = Grow
 
+# Choice for Net model
+tree-growing-drum = Growing drum
+
 # Track > Sound > Layer > Throat
 tree-growl = Growl
+
+# Choice for tracks.#.patch.ops.#.type
+tree-guitar = Guitar
 
 # Picture > Paint
 tree-gun = Gun
@@ -1908,14 +2748,35 @@ tree-h = H
 # Mix > Console
 tree-habit = Habit
 
-# Loop
+# Studios > Room > Melody
 tree-half = Half
+
+# Choice for sections.#.transition.edit
+tree-half-reverse = Half reverse
+
+# Choice for oscillator waveform
+tree-half-sine = Half sine
+
+# Choice for sections.#.transition.mode
+tree-half-time = Half time
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-hall = Hall
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-hall-16 = Hall 16
 
 # Picture > Paint
 tree-halve = Halve
 
+# Loop
+tree-halve-loop = Halve loop
+
 # Track > Sound > Player and body
 tree-hammer = Hammer
+
+# Choice for Built model
+tree-hammer-vox = Hammer vox
 
 # Band
 tree-hand = Hand
@@ -1935,8 +2796,26 @@ tree-hardware-insert-ping = Hardware insert ping
 # A layer of the kind Phys
 tree-harmonic = Harmonic
 
+# Choice for Song > Scale
+tree-harmonic-min = Harmonic min
+
+# Choice for Phys model
+tree-harmonica = Harmonica
+
 # Track > Sound > Layer > Table
 tree-harmonics = Harmonics
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-harmonizer = Harmonizer
+
+# Choice for Harmonizer Mode
+tree-harmony = Harmony
+
+# Choice for Guitar model
+tree-harp = Harp
+
+# Choice for Struck model
+tree-harpsichord = Harpsichord
 
 # Tape > Table
 tree-head = Head
@@ -1962,6 +2841,9 @@ tree-hear-it = Hear it
 # Labs > Drones
 tree-hear-it-as = Hear it as
 
+# Play > Listen
+tree-hear-kind = Hear kind
+
 # Play > Keys
 tree-hear-notes = Hear notes
 
@@ -1986,11 +2868,20 @@ tree-hi = Hi
 # Track > Sound > Pad strip > Tone
 tree-high = High
 
+# Choice for Filter
+tree-high-24 = High 24
+
 # Track > Sound > Pad strip > Tone > High
 tree-high-cut = High cut
 
 # Track > Sound > Pad strip > Tone > High
 tree-high-where = High, where
+
+# Choice for Which key wins
+tree-highest-key = Highest key
+
+# Choice for Song > Scale
+tree-hijaz = Hijaz
 
 # Tape > Table
 tree-hill = Hill
@@ -2010,11 +2901,20 @@ tree-hold = Hold
 # A layer of the kind Spectra
 tree-hold-at = Hold at
 
+# Choice for Song > Scale
+tree-homayun = Homayun
+
 # Chords
 tree-home = Home
 
 # Track > Sound > Layer > Its pitch
 tree-home-key = Home key
+
+# Choice for tapeTable.things.#.kind
+tree-honey = Honey
+
+# Choice for tapeTable.things.#.kind
+tree-hook = Hook
 
 # Track > Sound > Layer > Resynthesis
 tree-hop = Hop
@@ -2022,8 +2922,14 @@ tree-hop = Hop
 # A layer of the kind Wild
 tree-hops = Hops
 
+# Choice for Brass model
+tree-horn = Horn
+
 # Track
 tree-host = Host
+
+# Choice for Voice type
+tree-hot-lady = Hot lady
 
 # Track > Pattern > Sub > Var > Group
 tree-how = How
@@ -2052,6 +2958,12 @@ tree-humanize-notes = Humanize notes
 # Song > Io
 tree-hw-insert = Hw insert
 
+# Choice for Freq shift Carrier
+tree-hz = Hz
+
+# Choice for Wild model
+tree-ice = Ice
+
 # Track > Pattern > Note
 tree-id = Id
 
@@ -2076,11 +2988,17 @@ tree-import-notes = Import notes
 # Song > Tuning
 tree-import-scala = Import scala
 
+# Choice for tracks.#.monitor
+tree-in = In
+
 # Picture
 tree-in-mix = In mix
 
 # Track > Timing
 tree-in-time = In time
+
+# Choice for tracks.#.patterns.#.subs.#.vars.#.groups.#.how
+tree-in-turn = In turn
 
 # Program > Script
 tree-in-video = In video
@@ -2121,6 +3039,168 @@ tree-inputs-and-outputs = Inputs and outputs
 # Program > Script
 tree-insert = Insert
 
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-key-hp = Insert 1 key hp
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-mix = Insert 1 mix
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p1 = Insert 1 P1
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p10 = Insert 1 P10
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p11 = Insert 1 P11
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p12 = Insert 1 P12
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p13 = Insert 1 P13
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p14 = Insert 1 P14
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p15 = Insert 1 P15
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p16 = Insert 1 P16
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p2 = Insert 1 P2
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p3 = Insert 1 P3
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p4 = Insert 1 P4
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p5 = Insert 1 P5
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p6 = Insert 1 P6
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p7 = Insert 1 P7
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p8 = Insert 1 P8
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p9 = Insert 1 P9
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-key-hp = Insert 2 key hp
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-mix = Insert 2 mix
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p1 = Insert 2 P1
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p10 = Insert 2 P10
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p11 = Insert 2 P11
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p12 = Insert 2 P12
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p13 = Insert 2 P13
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p14 = Insert 2 P14
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p15 = Insert 2 P15
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p16 = Insert 2 P16
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p2 = Insert 2 P2
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p3 = Insert 2 P3
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p4 = Insert 2 P4
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p5 = Insert 2 P5
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p6 = Insert 2 P6
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p7 = Insert 2 P7
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p8 = Insert 2 P8
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p9 = Insert 2 P9
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-key-hp = Insert 3 key hp
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-mix = Insert 3 mix
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p1 = Insert 3 P1
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p10 = Insert 3 P10
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p11 = Insert 3 P11
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p12 = Insert 3 P12
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p13 = Insert 3 P13
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p14 = Insert 3 P14
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p15 = Insert 3 P15
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p16 = Insert 3 P16
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p2 = Insert 3 P2
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p3 = Insert 3 P3
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p4 = Insert 3 P4
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p5 = Insert 3 P5
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p6 = Insert 3 P6
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p7 = Insert 3 P7
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p8 = Insert 3 P8
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p9 = Insert 3 P9
+
 # Design > Genre
 tree-insert-motion = Insert motion
 
@@ -2136,23 +3216,44 @@ tree-interpolation = Interpolation
 # The effect Harmonizer
 tree-interval = Interval
 
+# Choice for layer Style
+tree-intimate = Intimate
+
 # Picture > Library
 tree-into-slot = Into slot
 
 # Mix > Effect
 tree-into-the-next = Into the next
 
+# Choice for Ext hw Phase
+tree-inv = Inv
+
 # Track > Sound > Layer > Envelope
 tree-invert = Invert
 
+# Track > Pattern > Lane
+tree-invert-lane = Invert lane
+
+# Picture > Paint
+tree-invert-mask = Invert mask
+
 # Song
 tree-io = Io
+
+# Choice for tracks.#.lang
+tree-ipa = Ipa
+
+# Choice for tapeTable.things.#.kind
+tree-iron = Iron
 
 # Song > Io > MIDI port
 tree-is-input = Is input
 
 # Track > Ext plugin
 tree-is-instrument = Is instrument
+
+# Choice for tracks.#.lang
+tree-it = It
 
 # Track > Sound > Second filter
 tree-its-bright = Its bright
@@ -2181,6 +3282,9 @@ tree-its-shape = Its shape
 # Track > Sound > Second filter
 tree-its-sweep = Its sweep
 
+# Choice for tracks.#.lang
+tree-ja = Ja
+
 # Play
 tree-jam = Jam
 
@@ -2192,6 +3296,9 @@ tree-jitter = Jitter
 
 # Track > Pattern > Sub > Life
 tree-join = Join
+
+# Track > Pattern > Chosen notes
+tree-join-notes = Join notes
 
 # Track > Pattern > Note
 tree-join-to-the-next = Join to the next
@@ -2205,11 +3312,20 @@ tree-joined-as = Joined as
 # Track > Sound > Layer
 tree-joined-to = Joined to
 
+# Choice for Vector model
+tree-joystick = Joystick
+
 # Design
 tree-juice = Juice
 
+# Choice for perform.smooth
+tree-jump = Jump
+
 # Tape > Table > Flick
 tree-k = K
+
+# Choice for Struck model
+tree-kalimba = Kalimba
 
 # Picture
 tree-kara = Kara
@@ -2307,6 +3423,12 @@ tree-keyed = Keyed
 # Play
 tree-keys = Keys
 
+# Choice for tracks.#.patch.mod.#.dst
+tree-keytrack = Keytrack
+
+# Choice for sections.#.transition.edit
+tree-kick-push = Kick push
+
 # Track > Sound > Layer
 tree-kind = Kind
 
@@ -2323,13 +3445,28 @@ tree-knob-of-the-instrument = Knob of the instrument
 tree-knobs-of-the-instrument = Knobs of the instrument
 
 # Tape > Night
-tree-knock = Knock
+tree-knock-on-door = Knock on door
+
+# Choice for tracks.#.lang
+tree-ko = Ko
+
+# Choice for Guitar model
+tree-koto = Koto
 
 # Track > Pattern > Note
 tree-l = L
 
+# Choice for tracks.#.lang
+tree-la = La
+
 # The top of the tree
 tree-labs = Labs
+
+# Choice for tracks.#.dac
+tree-ladder = Ladder
+
+# Choice for Filter
+tree-ladder-24 = Ladder 24
 
 # Track > Pattern
 tree-lane = Lane
@@ -2349,17 +3486,38 @@ tree-lap = Lap
 # Tape > Table > Tape
 tree-laps = Laps
 
+# Choice for video.channels.#.gen
+tree-laser = Laser
+
 # Song > Tuning
 tree-last = Last
 
+# Choice for sections.#.transition.edit
+tree-last-beat = Last beat
+
+# Choice for Which key wins
+tree-last-key = Last key
+
 # The effect Post office
 tree-last-round = Last round
+
+# Choice for tracks.#.autoMode
+tree-latch = Latch
+
+# Choice for tempo.#.to
+tree-late = Late
 
 # Track > Ext plugin
 tree-latency-samples = Latency samples
 
 # Track > Pattern > Mangle
 tree-later = Later
+
+# Choice for video.motion.#.shapes.#.kind
+tree-lathe = Lathe
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-laugh-track = Laugh track
 
 # Arrange > Scene
 tree-launch-a-scene = Launch a scene
@@ -2375,6 +3533,18 @@ tree-lay-on-the-filter = Lay on the filter
 
 # Track > Sound
 tree-layer = Layer
+
+# Choice for layer Sync
+tree-layer-1 = Layer 1
+
+# Choice for layer Sync
+tree-layer-2 = Layer 2
+
+# Choice for layer Sync
+tree-layer-3 = Layer 3
+
+# Choice for layer Sync
+tree-layer-4 = Layer 4
 
 # Band
 tree-layer-crossing = Layer crossing
@@ -2397,6 +3567,9 @@ tree-learn-cc = Learn cc
 # Mix
 tree-learn-my-changes = Learn my changes
 
+# Choice for layer Engine
+tree-learned = Learned
+
 # Studios > Room
 tree-leave = Leave
 
@@ -2408,6 +3581,9 @@ tree-leave-jam = Leave jam
 
 # Song > Machine
 tree-led = Led
+
+# Choice for Filter
+tree-led-12 = Led 12
 
 # Tape > Table > Head > Set
 tree-left = Left
@@ -2427,17 +3603,95 @@ tree-leg = Leg
 # Track > Sound > Layer > Phrasing
 tree-legato = Legato
 
+# Track > Pattern > Chosen notes
+tree-legato-notes = Legato notes
+
 # Loss
 tree-length = Length
 
 # Studios > Room
 tree-lesson = Lesson
 
+# Choice for video.motion.#.shapes.#.kind
+tree-letter = Letter
+
 # Track
 tree-level = Level
 
 # Track > Sound
 tree-lfo = LFO
+
+# Choice for From
+tree-lfo-1 = LFO 1
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-1-amount = LFO 1 amount
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-1-delay = LFO 1 delay
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-1-glide = LFO 1 glide
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-1-rate = LFO 1 rate
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-1-shape = LFO 1 shape
+
+# Choice for From
+tree-lfo-2 = LFO 2
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-2-amount = LFO 2 amount
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-2-delay = LFO 2 delay
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-2-glide = LFO 2 glide
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-2-rate = LFO 2 rate
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-2-shape = LFO 2 shape
+
+# Choice for From
+tree-lfo-3 = LFO 3
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-3-amount = LFO 3 amount
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-3-delay = LFO 3 delay
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-3-glide = LFO 3 glide
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-3-rate = LFO 3 rate
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-3-shape = LFO 3 shape
+
+# Choice for From
+tree-lfo-4 = LFO 4
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-4-amount = LFO 4 amount
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-4-delay = LFO 4 delay
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-4-glide = LFO 4 glide
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-4-rate = LFO 4 rate
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-lfo-4-shape = LFO 4 shape
 
 # The top of the tree
 tree-library = Library
@@ -2457,11 +3711,17 @@ tree-limiter = Limiter
 # Song
 tree-limits = Limits
 
+# Choice for remix.curve
+tree-lin = Lin
+
 # Track > Pattern > Note
 tree-line = Line
 
 # Loss
 tree-linear = Linear
+
+# Choice for layer Codec
+tree-linear-8 = Linear 8
 
 # Track > Sound > Rack
 tree-link = Link
@@ -2469,11 +3729,17 @@ tree-link = Link
 # Design
 tree-link-lines = Link lines
 
+# Choice for tracks.#.patterns.#.subs.#.type
+tree-links = Links
+
 # A layer of the kind Wind
 tree-lip = Lip
 
 # Play
 tree-listen = Listen
+
+# Choice for tracks.#.extPlugins.#.state
+tree-live = Live
 
 # Track > Sound > Layer > Waves
 tree-live-voice = Live voice
@@ -2490,6 +3756,9 @@ tree-llm-spec = Llm spec
 # Track > Sound > Layer > Voice
 tree-lo = Lo
 
+# Choice for tracks.#.patch.strip.insert.type
+tree-lo-fi = Lo-fi
+
 # Track > Sound > Presets
 tree-load = Load
 
@@ -2505,8 +3774,17 @@ tree-load-plugin = Load plugin
 # Studios > Decks
 tree-load-your-song = Load your song
 
+# Choice for tracks.#.extPlugins.#.state
+tree-loading = Loading
+
 # Track > Clip
 tree-lock = Lock
+
+# Choice for oscillator waveform
+tree-log = Log
+
+# Choice for Chaos model
+tree-logistic = Logistic
 
 # Picture > Channel
 tree-look = Look
@@ -2525,6 +3803,9 @@ tree-loop-blend = Loop blend
 
 # Track > Sound > Filter > Envelope > Loop
 tree-loop-from = Loop from
+
+# Choice for oscillator waveform
+tree-loop-noise = Loop noise
 
 # Play
 tree-loop-off = Loop off
@@ -2562,6 +3843,15 @@ tree-loudness = Loudness
 # Track > Sound > Pad strip > Tone
 tree-low = Low
 
+# Choice for Filter
+tree-low-12 = Low 12
+
+# Choice for Filter
+tree-low-24 = Low 24
+
+# Choice for Filter
+tree-low-6 = Low 6
+
 # The effect Convolver
 tree-low-cut = Low cut
 
@@ -2577,11 +3867,41 @@ tree-low-latency-mode = Low latency mode
 # Track > Sound > Pad strip > Tone > Low
 tree-low-where = Low, where
 
+# Choice for Which key wins
+tree-lowest-key = Lowest key
+
+# Choice for Formant model
+tree-lpc = Lpc
+
+# Choice for Formant model
+tree-lpc-sample = Lpc sample
+
+# Choice for Filter
+tree-lpg = Lpg
+
+# Choice for Voice type
+tree-lullaby = Lullaby
+
+# Choice for Voice type
+tree-lutefisk = Lutefisk
+
+# Choice for Song > Scale
+tree-lydian = Lydian
+
 # Track > Pattern > Words
 tree-lyric = Lyric
 
 # Track > Sound > Driver > Arp > Row
 tree-m = M
+
+# Choice for progs.#.chords.#.q
+tree-m6 = M6
+
+# Choice for progs.#.chords.#.q
+tree-m7 = M7
+
+# Choice for progs.#.chords.#.q
+tree-m7b5 = M7B5
 
 # Song
 tree-machine = Machine
@@ -2595,8 +3915,20 @@ tree-made-of = Made of
 # Tape > Table > Head > Set
 tree-magnet = Magnet
 
+# Choice for tracks.#.patch.strip.insert.type
+tree-mail-echo = Mail echo
+
 # Tape > Table > Head > Set
 tree-mains = Mains
+
+# Choice for progs.#.chords.#.q
+tree-maj = Maj
+
+# Choice for progs.#.chords.#.q
+tree-maj7 = MAJ7
+
+# Choice for Song > Scale
+tree-major = Major
 
 # Library > Cube
 tree-make = Make
@@ -2607,11 +3939,17 @@ tree-make-a-mistake = Make a mistake
 # Track > Clip > Takes
 tree-make-comp = Make comp
 
+# Track > Clip
+tree-make-cube = Make cube
+
 # Picture
 tree-make-independent = Make independent
 
 # Picture > Paint
 tree-make-safe = Make safe
+
+# Arrange > Section
+tree-make-section-own = Make section own
 
 # Design > Genre
 tree-make-the-song = Make the song
@@ -2625,6 +3963,9 @@ tree-make-your-own = Make your own
 # A layer of the kind Built
 tree-mallet = Mallet
 
+# Choice for Guitar model
+tree-mandolin = Mandolin
+
 # Track > Sound > Layer
 tree-mangle = Mangle
 
@@ -2633,6 +3974,12 @@ tree-manual = Manual
 
 # Page > Go
 tree-map = Map
+
+# Choice for tapeTable.things.#.kind
+tree-marble = Marble
+
+# Choice for Struck model
+tree-marimba = Marimba
 
 # Studios > Course
 tree-mark = Mark
@@ -2654,6 +4001,12 @@ tree-media = Media
 
 # Loss
 tree-medium = Medium
+
+# Choice for Lo-fi Mode
+tree-megaphone = Megaphone
+
+# Choice for Phys model
+tree-melodica = Melodica
 
 # Studios > Room
 tree-melody = Melody
@@ -2727,11 +4080,20 @@ tree-midi-route = Midi route
 # The effect Fuzz
 tree-mids = Mids
 
+# Choice for progs.#.chords.#.q
+tree-min = Min
+
+# Choice for progs.#.chords.#.q
+tree-min9 = MIN9
+
 # Studios > Room > Melody
 tree-minor = Minor
 
 # Picture > Generator > Variation
 tree-mirror = Mirror
+
+# Choice for tracks.#.extPlugins.#.state
+tree-missing = Missing
 
 # The effect Post office
 tree-mistakes = Mistakes
@@ -2748,8 +4110,26 @@ tree-mix-in = Mix in
 # Track
 tree-mix-was = Mix was
 
+# Choice for Song > Scale
+tree-mixolydian = Mixolydian
+
 # Page > Go
 tree-mod = Mod
+
+# Choice for From
+tree-mod-env = Mod env
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-mod-env-a = Mod env a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-mod-env-d = Mod env d
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-mod-env-r = Mod env r
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-mod-env-s = Mod env s
 
 # Play > Keys
 tree-mod-wheel = Mod wheel
@@ -2771,6 +4151,9 @@ tree-module = Module
 
 # Track
 tree-monitor = Monitor
+
+# Choice for Voice type
+tree-monk = Monk
 
 # Mix
 tree-mono = Mono
@@ -2928,8 +4311,26 @@ tree-mpe = Mpe
 # Track > Sound > Layer > Envelope
 tree-mseg = Mseg
 
+# Choice for layer Codec
+tree-mu-law-8 = Mu-law 8
+
+# Choice for Filter
+tree-multi-12 = Multi 12
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-multiband = Multiband
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-multimode = Multimode
+
+# Choice for video.channels.#.blend
+tree-multiply = Multiply
+
 # Picture > Boxes
 tree-music = Music
+
+# Choice for Struck model
+tree-music-box = Music box
 
 # Design > Genre
 tree-musical-tradition = Musical tradition
@@ -2970,11 +4371,17 @@ tree-neck = Neck
 # The effect Post office
 tree-neighbour = Neighbour
 
+# Choice for video.channels.#.look
+tree-neon = Neon
+
 # Track > Sound > Layer
 tree-net = Net
 
 # Track > Sound > Layer
 tree-neuron = Neuron
+
+# Choice for tracks.#.patterns.#.subs.#.life.end
+tree-new = New
 
 # Studios > Room > Melody
 tree-new-bed = New bed
@@ -3039,6 +4446,9 @@ tree-new-theme = New theme
 # Track > Pattern > Sub
 tree-new-variant = New variant
 
+# Choice for video.channels.#.font
+tree-news = News
+
 # Studios > Course
 tree-next = Next
 
@@ -3072,11 +4482,23 @@ tree-node = Node
 # Track > Sound > Chip
 tree-noise = Noise
 
+# Choice for tracks.#.patch.strip.insert.type
+tree-noise-gate = Noise gate
+
+# Choice for layer Interp
+tree-none = None
+
 # Play > Listen
 tree-none-follow = None follow
 
+# Choice for Ext hw Phase
+tree-norm = Norm
+
 # Track > Sound > Layer > Mouth
 tree-nose = Nose
+
+# Choice for Filter
+tree-notch = Notch
 
 # Track > Pattern
 tree-note = Note
@@ -3090,8 +4512,14 @@ tree-notes = Notes
 # Picture > Channel
 tree-notes-from = Notes from
 
-# Track > Pattern > Chosen notes
+# Choice for remix.quant
+tree-now = Now
+
+# Studios > Decks
 tree-nudge = Nudge
+
+# Track > Pattern > Chosen notes
+tree-nudge-notes = Nudge notes
 
 # Song > Meter
 tree-num = Num
@@ -3099,8 +4527,20 @@ tree-num = Num
 # A layer of the kind Built
 tree-nut = Nut
 
+# Choice for Guitar model
+tree-nylon = Nylon
+
 # Track > Pattern > Note
 tree-o = O
+
+# Choice for tapeTable.things.#.kind
+tree-oak = Oak
+
+# Choice for Wind model
+tree-oboe = Oboe
+
+# Choice for Wind model
+tree-ocarina = Ocarina
 
 # Song > Tuning
 tree-octave = Octave
@@ -3110,6 +4550,9 @@ tree-octave-down = Octave down
 
 # Play > Keys
 tree-octave-up = Octave up
+
+# Choice for layer Harmony
+tree-octaves = Octaves
 
 # Tape > Table > Thing
 tree-off = Off
@@ -3126,6 +4569,12 @@ tree-old-chords = Old chords
 # Track > Sound
 tree-old-converters = Old converters
 
+# Choice for Voice type
+tree-old-man = Old man
+
+# Choice for Voice type
+tree-old-woman = Old woman
+
 # Mix
 tree-on = On
 
@@ -3135,17 +4584,437 @@ tree-on-a-cart = On a cart
 # Arrange > Automation
 tree-on-off = On/off
 
+# Choice for tracks.#.patterns.#.lanes.#.play
+tree-once = Once
+
 # Track > Sound > Rack
 tree-one-patch = One patch
 
 # Track > Sound > Layer > Pitch
 tree-one-pitch = One pitch
 
+# Choice for layer Rr mode
+tree-one-sample = One sample
+
+# Choice for Joined as
+tree-one-to-three = One to three
+
+# Choice for sections.#.transition.edit
+tree-one-twice = One twice
+
 # Track > Sound > LFO > Amount
 tree-one-way = One way
 
 # Arrange > Section > Transition > Step
 tree-op = Op
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-bend = Op a bend
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-breath = Op a breath
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-coarse = Op a coarse
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-consonants = Op a consonants
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-damp = Op a damp
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-density = Op a density
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-detune = Op a detune
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-env-a = Op a env a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-env-d = Op a env d
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-env-r = Op a env r
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-env-s = Op a env s
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-fb = Op a fb
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-fine = Op a fine
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-from-b = Op a from b
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-from-c = Op a from c
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-from-d = Op a from d
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-hz = Op a hz
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-level = Op a level
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-origin-x = Op a origin x
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-origin-y = Op a origin y
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-origin-z = Op a origin z
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-pan = Op a pan
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-pitch = Op a pitch
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-pitch-mod = Op a pitch mod
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-pw = Op a pw
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-ratio = Op a ratio
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-sample-start = Op a sample start
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-snap = Op a snap
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-sub = Op a sub
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-table-x = Op a table x
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-table-y = Op a table y
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-table-z = Op a table z
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-velocity = Op a velocity
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-a-vowel = Op a vowel
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-bend = Op b bend
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-breath = Op b breath
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-coarse = Op b coarse
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-consonants = Op b consonants
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-damp = Op b damp
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-density = Op b density
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-detune = Op b detune
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-env-a = Op b env a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-env-d = Op b env d
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-env-r = Op b env r
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-env-s = Op b env s
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-fb = Op b fb
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-fine = Op b fine
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-from-a = Op b from a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-from-c = Op b from c
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-from-d = Op b from d
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-hz = Op b hz
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-level = Op b level
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-origin-x = Op b origin x
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-origin-y = Op b origin y
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-origin-z = Op b origin z
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-pan = Op b pan
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-pitch = Op b pitch
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-pitch-mod = Op b pitch mod
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-pw = Op b pw
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-ratio = Op b ratio
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-sample-start = Op b sample start
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-snap = Op b snap
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-sub = Op b sub
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-table-x = Op b table x
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-table-y = Op b table y
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-table-z = Op b table z
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-velocity = Op b velocity
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-b-vowel = Op b vowel
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-bend = Op c bend
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-breath = Op c breath
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-coarse = Op c coarse
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-consonants = Op c consonants
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-damp = Op c damp
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-density = Op c density
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-detune = Op c detune
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-env-a = Op c env a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-env-d = Op c env d
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-env-r = Op c env r
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-env-s = Op c env s
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-fb = Op c fb
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-fine = Op c fine
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-from-a = Op c from a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-from-b = Op c from b
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-from-d = Op c from d
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-hz = Op c hz
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-level = Op c level
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-origin-x = Op c origin x
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-origin-y = Op c origin y
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-origin-z = Op c origin z
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-pan = Op c pan
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-pitch = Op c pitch
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-pitch-mod = Op c pitch mod
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-pw = Op c pw
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-ratio = Op c ratio
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-sample-start = Op c sample start
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-snap = Op c snap
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-sub = Op c sub
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-table-x = Op c table x
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-table-y = Op c table y
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-table-z = Op c table z
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-velocity = Op c velocity
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-c-vowel = Op c vowel
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-bend = Op d bend
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-breath = Op d breath
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-coarse = Op d coarse
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-consonants = Op d consonants
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-damp = Op d damp
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-density = Op d density
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-detune = Op d detune
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-env-a = Op d env a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-env-d = Op d env d
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-env-r = Op d env r
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-env-s = Op d env s
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-fb = Op d fb
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-fine = Op d fine
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-from-a = Op d from a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-from-b = Op d from b
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-from-c = Op d from c
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-hz = Op d hz
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-level = Op d level
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-origin-x = Op d origin x
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-origin-y = Op d origin y
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-origin-z = Op d origin z
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-pan = Op d pan
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-pitch = Op d pitch
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-pitch-mod = Op d pitch mod
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-pw = Op d pw
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-ratio = Op d ratio
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-sample-start = Op d sample start
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-snap = Op d snap
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-sub = Op d sub
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-table-x = Op d table x
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-table-y = Op d table y
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-table-z = Op d table z
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-velocity = Op d velocity
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-op-d-vowel = Op d vowel
 
 # Page > Controls
 tree-open = Open
@@ -3161,6 +5030,9 @@ tree-open-a-post-office = Open a post office
 
 # Labs > Drones
 tree-open-as-a-new-song = Open as a new song
+
+# Tape > Night
+tree-open-goodnight = Open Goodnight
 
 # Studios > Room
 tree-open-in-editor = Open in editor
@@ -3189,6 +5061,21 @@ tree-opt = Opt
 # Tape > Table > Walk
 tree-order = Order
 
+# Choice for oscillator waveform
+tree-organ = Organ
+
+# Choice for tracks.#.patch.ops.#.type
+tree-osc = Osc
+
+# Choice for Filter
+tree-ota-24 = Ota 24
+
+# Choice for tracks.#.role
+tree-other = Other
+
+# Choice for Guitar model
+tree-oud = Oud
+
 # Track
 tree-out = Out
 
@@ -3210,13 +5097,19 @@ tree-output-buse = Output buse
 # Song > Io
 tree-output-channels = Output channels
 
+# Choice for video.motion.#.shapes.#.kind
+tree-oval = Oval
+
 # Loop
 tree-overdub = Overdub
+
+# Choice for automation.#.mode
+tree-override = override
 
 # Track > Sound > Layer > Phrasing
 tree-overshoot = Overshoot
 
-# Arrange > Section
+# Choice for tracks.#.host.notes
 tree-own = Own
 
 # Design
@@ -3243,6 +5136,486 @@ tree-p4 = P4
 # Page > Controls
 tree-pad = Pad
 
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-1-decay = Pad 1 decay
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-1-level = Pad 1 level
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-1-mute = Pad 1 mute
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-1-pan = Pad 1 pan
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-1-send-a = Pad 1 send a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-1-send-b = Pad 1 send b
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-1-send-c = Pad 1 send c
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-1-snap = Pad 1 snap
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-1-tone = Pad 1 tone
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-1-tune = Pad 1 tune
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-10-decay = Pad 10 decay
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-10-level = Pad 10 level
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-10-mute = Pad 10 mute
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-10-pan = Pad 10 pan
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-10-send-a = Pad 10 send a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-10-send-b = Pad 10 send b
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-10-send-c = Pad 10 send c
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-10-snap = Pad 10 snap
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-10-tone = Pad 10 tone
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-10-tune = Pad 10 tune
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-11-decay = Pad 11 decay
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-11-level = Pad 11 level
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-11-mute = Pad 11 mute
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-11-pan = Pad 11 pan
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-11-send-a = Pad 11 send a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-11-send-b = Pad 11 send b
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-11-send-c = Pad 11 send c
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-11-snap = Pad 11 snap
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-11-tone = Pad 11 tone
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-11-tune = Pad 11 tune
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-12-decay = Pad 12 decay
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-12-level = Pad 12 level
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-12-mute = Pad 12 mute
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-12-pan = Pad 12 pan
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-12-send-a = Pad 12 send a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-12-send-b = Pad 12 send b
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-12-send-c = Pad 12 send c
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-12-snap = Pad 12 snap
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-12-tone = Pad 12 tone
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-12-tune = Pad 12 tune
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-13-decay = Pad 13 decay
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-13-level = Pad 13 level
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-13-mute = Pad 13 mute
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-13-pan = Pad 13 pan
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-13-send-a = Pad 13 send a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-13-send-b = Pad 13 send b
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-13-send-c = Pad 13 send c
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-13-snap = Pad 13 snap
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-13-tone = Pad 13 tone
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-13-tune = Pad 13 tune
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-14-decay = Pad 14 decay
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-14-level = Pad 14 level
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-14-mute = Pad 14 mute
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-14-pan = Pad 14 pan
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-14-send-a = Pad 14 send a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-14-send-b = Pad 14 send b
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-14-send-c = Pad 14 send c
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-14-snap = Pad 14 snap
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-14-tone = Pad 14 tone
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-14-tune = Pad 14 tune
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-15-decay = Pad 15 decay
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-15-level = Pad 15 level
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-15-mute = Pad 15 mute
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-15-pan = Pad 15 pan
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-15-send-a = Pad 15 send a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-15-send-b = Pad 15 send b
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-15-send-c = Pad 15 send c
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-15-snap = Pad 15 snap
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-15-tone = Pad 15 tone
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-15-tune = Pad 15 tune
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-16-decay = Pad 16 decay
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-16-level = Pad 16 level
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-16-mute = Pad 16 mute
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-16-pan = Pad 16 pan
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-16-send-a = Pad 16 send a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-16-send-b = Pad 16 send b
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-16-send-c = Pad 16 send c
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-16-snap = Pad 16 snap
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-16-tone = Pad 16 tone
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-16-tune = Pad 16 tune
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-2-decay = Pad 2 decay
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-2-level = Pad 2 level
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-2-mute = Pad 2 mute
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-2-pan = Pad 2 pan
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-2-send-a = Pad 2 send a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-2-send-b = Pad 2 send b
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-2-send-c = Pad 2 send c
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-2-snap = Pad 2 snap
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-2-tone = Pad 2 tone
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-2-tune = Pad 2 tune
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-3-decay = Pad 3 decay
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-3-level = Pad 3 level
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-3-mute = Pad 3 mute
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-3-pan = Pad 3 pan
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-3-send-a = Pad 3 send a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-3-send-b = Pad 3 send b
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-3-send-c = Pad 3 send c
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-3-snap = Pad 3 snap
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-3-tone = Pad 3 tone
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-3-tune = Pad 3 tune
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-4-decay = Pad 4 decay
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-4-level = Pad 4 level
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-4-mute = Pad 4 mute
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-4-pan = Pad 4 pan
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-4-send-a = Pad 4 send a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-4-send-b = Pad 4 send b
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-4-send-c = Pad 4 send c
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-4-snap = Pad 4 snap
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-4-tone = Pad 4 tone
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-4-tune = Pad 4 tune
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-5-decay = Pad 5 decay
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-5-level = Pad 5 level
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-5-mute = Pad 5 mute
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-5-pan = Pad 5 pan
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-5-send-a = Pad 5 send a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-5-send-b = Pad 5 send b
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-5-send-c = Pad 5 send c
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-5-snap = Pad 5 snap
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-5-tone = Pad 5 tone
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-5-tune = Pad 5 tune
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-6-decay = Pad 6 decay
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-6-level = Pad 6 level
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-6-mute = Pad 6 mute
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-6-pan = Pad 6 pan
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-6-send-a = Pad 6 send a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-6-send-b = Pad 6 send b
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-6-send-c = Pad 6 send c
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-6-snap = Pad 6 snap
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-6-tone = Pad 6 tone
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-6-tune = Pad 6 tune
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-7-decay = Pad 7 decay
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-7-level = Pad 7 level
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-7-mute = Pad 7 mute
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-7-pan = Pad 7 pan
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-7-send-a = Pad 7 send a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-7-send-b = Pad 7 send b
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-7-send-c = Pad 7 send c
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-7-snap = Pad 7 snap
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-7-tone = Pad 7 tone
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-7-tune = Pad 7 tune
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-8-decay = Pad 8 decay
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-8-level = Pad 8 level
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-8-mute = Pad 8 mute
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-8-pan = Pad 8 pan
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-8-send-a = Pad 8 send a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-8-send-b = Pad 8 send b
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-8-send-c = Pad 8 send c
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-8-snap = Pad 8 snap
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-8-tone = Pad 8 tone
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-8-tune = Pad 8 tune
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-9-decay = Pad 9 decay
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-9-level = Pad 9 level
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-9-mute = Pad 9 mute
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-9-pan = Pad 9 pan
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-9-send-a = Pad 9 send a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-9-send-b = Pad 9 send b
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-9-send-c = Pad 9 send c
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-9-snap = Pad 9 snap
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-9-tone = Pad 9 tone
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pad-9-tune = Pad 9 tune
+
 # Track
 tree-pad-mute = Pad mute
 
@@ -3267,8 +5640,17 @@ tree-page = Page
 # Picture
 tree-paint = Paint
 
+# Choice for Joined as
+tree-pair-and-two = Pair and two
+
 # Design
 tree-palette = Palette
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pan = Pan
+
+# Choice for Wind model
+tree-pan-pipes = Pan pipes
 
 # Track > Pattern > Sub
 tree-panel = Panel
@@ -3285,6 +5667,9 @@ tree-para = Para
 # Track
 tree-para-trig = Para trig
 
+# Choice for oscillator waveform
+tree-parabolic = Parabolic
+
 # Track > Clip > Takes
 tree-part = Part
 
@@ -3294,14 +5679,17 @@ tree-part-of-the-film = Part of the film
 # Track > Sound > Layer
 tree-partials = Partials
 
+# Choice for Spectra model
+tree-particles = Particles
+
 # Arrange > Section > Transition > Step
 tree-parts = Parts
 
-# Track > Pattern > Chosen notes
-tree-paste = Paste
-
 # Play > Jam
 tree-paste-invite = Paste invite
+
+# Track > Pattern > Chosen notes
+tree-paste-notes = Paste notes
 
 # Program > Kit > Builder
 tree-paste-spl = Paste spl
@@ -3312,8 +5700,59 @@ tree-patch = Patch
 # Track > Sound > Rack
 tree-patch-a-cord = Patch a cord
 
+# Choice for tracks.#.patch.mod.#.dst
+tree-patch-level = Patch level
+
 # Track > Sound
 tree-path = Path
+
+# Choice for layer Drive
+tree-path-1 = Path 1
+
+# Choice for From
+tree-path-1-x = Path 1 x
+
+# Choice for From
+tree-path-1-y = Path 1 y
+
+# Choice for From
+tree-path-1-z = Path 1 z
+
+# Choice for layer Drive
+tree-path-2 = Path 2
+
+# Choice for From
+tree-path-2-x = Path 2 x
+
+# Choice for From
+tree-path-2-y = Path 2 y
+
+# Choice for From
+tree-path-2-z = Path 2 z
+
+# Choice for layer Drive
+tree-path-3 = Path 3
+
+# Choice for From
+tree-path-3-x = Path 3 x
+
+# Choice for From
+tree-path-3-y = Path 3 y
+
+# Choice for From
+tree-path-3-z = Path 3 z
+
+# Choice for layer Drive
+tree-path-4 = Path 4
+
+# Choice for From
+tree-path-4-x = Path 4 x
+
+# Choice for From
+tree-path-4-y = Path 4 y
+
+# Choice for From
+tree-path-4-z = Path 4 z
 
 # Track > Sound > Layer > Voice
 tree-path-on = Path on
@@ -3324,11 +5763,29 @@ tree-pattern = Pattern
 # Arrange > Section
 tree-patterns-to-one-bar = Patterns to one bar
 
+# Choice for tracks.#.patch.ops.#.type
+tree-pd = Pd
+
+# Choice for Filter
+tree-peak = Peak
+
 # Chords > Chord
 tree-pedal = Pedal
 
 # Labs > Drones
 tree-peg = Peg
+
+# Choice for Song > Scale
+tree-pelog = Pelog
+
+# Choice for Song > Scale
+tree-penta-major = Penta major
+
+# Choice for Song > Scale
+tree-penta-minor = Penta minor
+
+# Choice for Auto-talent Scale
+tree-pentatonic = Pentatonic
 
 # A layer of the kind Wild
 tree-people = People
@@ -3342,8 +5799,20 @@ tree-perform = Perform
 # Loss
 tree-period = Period
 
+# Choice for Voice type
+tree-persian-cat = Persian cat
+
 # Track
 tree-phase = Phase
+
+# Choice for Filter
+tree-phaser = Phaser
+
+# Choice for Lo-fi Mode
+tree-phone = Phone
+
+# Choice for tracks.#.place.render
+tree-phones = Phones
 
 # Picture > Paint
 tree-photo = Photo
@@ -3356,6 +5825,21 @@ tree-phrase = Phrase
 
 # Track > Sound > Layer
 tree-phrasing = Phrasing
+
+# Choice for Song > Scale
+tree-phrygian = Phrygian
+
+# Choice for tracks.#.patch.ops.#.type
+tree-phys = Phys
+
+# Choice for Struck model
+tree-pianet = Pianet
+
+# Choice for tracks.#.patch.ops.#.type
+tree-piano = Piano
+
+# Choice for Wind model
+tree-piccolo = Piccolo
 
 # Loop
 tree-pick = Pick
@@ -3378,6 +5862,9 @@ tree-pick-up = Pick up
 # Picture > Paint
 tree-pick-up-a-brush = Pick up a brush
 
+# Choice for Guitar model
+tree-picked-bass = Picked bass
+
 # A layer of the kind Guitar
 tree-pickup = Pickup
 
@@ -3390,11 +5877,35 @@ tree-picture = Picture
 # Picture > Boxes
 tree-picture-preset = Picture preset
 
+# Choice for video.motion.#.shapes.#.chart
+tree-pie = Pie
+
 # Labs > West
 tree-pin = Pin
 
+# Choice for tapeTable.things.#.kind
+tree-pinch = Pinch
+
+# Choice for tapeTable.things.#.kind
+tree-pine = Pine
+
 # Picture > Channel
 tree-ping = Ping
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-ping-pong = Ping-pong
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-ping-pong-ii = Ping-pong II
+
+# Choice for tracks.#.patterns.#.lanes.#.play
+tree-pingpong = Pingpong
+
+# Choice for oscillator waveform
+tree-pink-noise = Pink noise
+
+# Choice for Phys model
+tree-pipe-organ = Pipe organ
 
 # Track > Sound > Layer
 tree-pitch = Pitch
@@ -3417,6 +5928,9 @@ tree-pitch-ratio = Pitch ratio
 # Track > Free clip
 tree-pitch-semi = Pitch semi
 
+# Choice for video.channels.#.font
+tree-pixel = Pixel
+
 # Design
 tree-pixel-patch = Pixel patch
 
@@ -3434,6 +5948,15 @@ tree-place-scene = Place scene
 
 # Page > Go
 tree-places = Places
+
+# Choice for Net model
+tree-plain = Plain
+
+# Choice for video.channels.#.gen
+tree-plasma = Plasma
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-plate = Plate
 
 # The top of the tree
 tree-play = Play
@@ -3461,6 +5984,9 @@ tree-play-grid = Play grid
 
 # Studios > Room > Ear
 tree-play-it = Play it
+
+# Track > Pattern > Sub
+tree-play-life = Play life
 
 # Loop
 tree-play-loop = Play loop
@@ -3498,6 +6024,9 @@ tree-player-and-body = Player and body
 # Studios > Play
 tree-player-energy = Player energy
 
+# Choice for tracks.#.patterns.#.notes.#.lines.#.when
+tree-plays = Plays
+
 # Track > MIDI
 tree-plays-here = Plays here
 
@@ -3509,6 +6038,9 @@ tree-plectrum = Plectrum
 
 # Labs > Chord harp
 tree-pluck = Pluck
+
+# Choice for Built model
+tree-plucked = Plucked
 
 # Track
 tree-plug-in = Plug-in
@@ -3531,17 +6063,35 @@ tree-pocket-voice = Pocket voice
 # Arrange > Automation
 tree-point = Point
 
+# Choice for Filter
+tree-pole-mix = Pole mix
+
 # Tape > Table > Night > Tricks
 tree-polish = Polish
 
+# Choice for Track > Mode
+tree-poly = Poly
+
+# Choice for Voice type
+tree-pond-tenor = Pond tenor
+
+# Choice for layer Style
+tree-pop = Pop
+
 # Track > Sound > Driver
 tree-porta = Porta
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-portamento = Portamento
 
 # Picture > Motion
 tree-pose = Pose
 
 # The effect Wah
 tree-position = Position
+
+# Choice for tapeTable.things.#.kind
+tree-post = Post
 
 # Track
 tree-post-office = Post office
@@ -3561,6 +6111,9 @@ tree-pre-fader = Pre fader
 # Track > Ext plugin
 tree-prefer-freeze = Prefer freeze
 
+# Choice for Built model
+tree-prepared = Prepared
+
 # Track > Sound > Driver
 tree-preset = Preset
 
@@ -3578,6 +6131,9 @@ tree-preview = Preview
 
 # Picture
 tree-preview-picture = Preview picture
+
+# Choice for Voice type
+tree-prima-sow = Prima sow
 
 # Labs > Film
 tree-print-movie = Print movie
@@ -3603,11 +6159,17 @@ tree-protect = Protect
 # Program > Kit > Builder
 tree-prototype-slot = Prototype slot
 
+# Choice for tracks.#.lang
+tree-pt = Pt
+
 # Picture > Motion > Shape
 tree-pull = Pull
 
 # Track > Sound > Rack
 tree-pull-a-cord-out = Pull a cord out
+
+# Choice for tapeTable.things.#.kind
+tree-pulley = Pulley
 
 # Track > Sound > Driver
 tree-pulse = Pulse
@@ -3618,6 +6180,15 @@ tree-pulse-depth = Pulse depth
 # Track > Sound > Layer
 tree-pulse-width = Pulse width
 
+# Choice for oscillator waveform
+tree-pulseandsaw = Pulse&saw
+
+# Choice for oscillator waveform
+tree-pulseandtri = Pulse&tri
+
+# Choice for oscillator waveform
+tree-pulseandtriandsaw = Pulse&tri&saw
+
 # A layer of the kind Formant
 tree-pulses = Pulses
 
@@ -3626,6 +6197,12 @@ tree-punch-in = Punch in
 
 # Track > Clip
 tree-punch-out = Punch out
+
+# Choice for Voice type
+tree-punk-sneer = Punk sneer
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-pure = Pure
 
 # Track > Sound > Layer > Phrasing
 tree-pure-tuning = Pure tuning
@@ -3685,7 +6262,7 @@ tree-q = Q
 tree-quant = Quant
 
 # Track > Pattern > Chosen notes
-tree-quantise = Quantise
+tree-quantise-notes = Quantise notes
 
 # A layer of the kind Built
 tree-quill = Quill
@@ -3696,6 +6273,45 @@ tree-rabbit = Rabbit
 # Track > Sound
 tree-rack = Rack
 
+# Choice for tracks.#.patch.mod.#.dst
+tree-rack-1 = Rack 1
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-rack-10 = Rack 10
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-rack-11 = Rack 11
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-rack-12 = Rack 12
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-rack-2 = Rack 2
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-rack-3 = Rack 3
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-rack-4 = Rack 4
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-rack-5 = Rack 5
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-rack-6 = Rack 6
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-rack-7 = Rack 7
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-rack-8 = Rack 8
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-rack-9 = Rack 9
+
+# Track > Sound > Rack
+tree-rack-as-cube = Rack as cube
+
 # Track > Sound > Rack
 tree-rack-as-effect = Rack as effect
 
@@ -3704,6 +6320,9 @@ tree-rack-cube = Rack cube
 
 # Track > Sound > Layer
 tree-rack-knob = Rack knob
+
+# Choice for Lo-fi Mode
+tree-radio = Radio
 
 # Labs
 tree-radiophonic = Radiophonic
@@ -3714,14 +6333,20 @@ tree-rain = rain
 # Picture > Motion
 tree-raise = Raise
 
-# Track > Pattern > Lane
+# Picture > Paint > Move
 tree-ramp = Ramp
 
-# Picture > Channel
+# Track > Pattern > Lane
+tree-ramp-lane = Ramp lane
+
+# Choice for From
 tree-random = Random
 
 # Picture > Boxes
 tree-random-picture = Random picture
+
+# Picture > Channel
+tree-random-video = Random video
 
 # Track > Pattern > Lane
 tree-randomize = Randomize
@@ -3729,11 +6354,17 @@ tree-randomize = Randomize
 # Design > Genre
 tree-range = Range
 
+# Choice for sections.#.transition.mode
+tree-ratchet = Ratchet
+
 # Track > Sound > Old converters
 tree-rate = Rate
 
 # Mix
 tree-ratio = Ratio
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-rd = Rd
 
 # Studios > Course
 tree-read = Read
@@ -3756,6 +6387,9 @@ tree-record-a-drone = Record a drone
 # Library > Path
 tree-record-a-path = Record a path
 
+# Track > Clip
+tree-record-audio = Record audio
+
 # Loop
 tree-record-loop = Record loop
 
@@ -3765,6 +6399,9 @@ tree-record-the-filter = Record the filter
 # Track > Sound > LFO
 tree-record-the-lfo-s-shape = Record the lfo's shape
 
+# Choice for Wind model
+tree-recorder = Recorder
+
 # Song
 tree-redo = Redo
 
@@ -3773,6 +6410,15 @@ tree-redo-layer = Redo layer
 
 # A layer of the kind Phys
 tree-reed = Reed
+
+# Choice for Net model
+tree-reed-cello = Reed cello
+
+# Choice for Phys model
+tree-reed-organ = Reed organ
+
+# Choice for Built model
+tree-reed-pipe = Reed pipe
 
 # Song > Tuning
 tree-ref = Ref
@@ -3791,6 +6437,9 @@ tree-rel = Rel
 
 # Mix
 tree-release = Release
+
+# Choice for From
+tree-release-vel = Release vel
 
 # Arrange
 tree-remix = Remix
@@ -3903,11 +6552,14 @@ tree-rep = Rep
 # Arrange > Section
 tree-repeat = Repeat
 
+# Choice for tracks.#.clips.#.mode
+tree-repitch = Repitch
+
 # Studios > Play
 tree-replant = Replant
 
 # Track > Sound > Layer > Sample
-tree-resample = Resample
+tree-resample-sound = Resample sound
 
 # Track > Sound > Layer > Table
 tree-resample-to-cube = Resample to cube
@@ -3936,14 +6588,26 @@ tree-resize-sub = Resize sub
 # The effect Filter
 tree-resonance = Resonance
 
+# Choice for Filter
+tree-resonator = Resonator
+
+# Choice for sections.#.transition.steps.#.op
+tree-rest = Rest
+
 # Loss
-tree-restart = Restart
+tree-restart-tape = Restart tape
 
 # Studios > Course
 tree-restore-cello = Restore cello
 
+# Choice for tracks.#.patterns.#.notes.#.lines.#.when
+tree-rests = Rests
+
 # Studios > Course
 tree-resume = Resume
+
+# Choice for Add model
+tree-resynth = Resynth
 
 # Track > Sound > Layer
 tree-resynthesis = Resynthesis
@@ -3969,11 +6633,17 @@ tree-rev = Rev
 # Mix > Effect
 tree-reverb-last = Reverb last
 
-# Chords
+# Loop
 tree-reverse = Reverse
+
+# Chords
+tree-reverse-chords = Reverse chords
 
 # Track > Clip
 tree-reverse-clip = Reverse clip
+
+# Track > Pattern > Chosen notes
+tree-reverse-notes = Reverse notes
 
 # Design
 tree-revert = Revert
@@ -3999,14 +6669,26 @@ tree-right-mic = Right mic
 # Track > Sound > Layer > Throat
 tree-ring = Ring
 
+# Choice for Filter
+tree-ring-24 = Ring 24
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-ring-mod = Ring mod
+
 # Track > Post office
 tree-ring-the-bell = Ring the bell
 
 # Track > Sound > Layer > Joined to
 tree-ring-with = Ring with
 
+# Choice for Filter
+tree-ripple = Ripple
+
 # The effect Shoebox
 tree-rise = Rise
+
+# Choice for Voice type
+tree-robot = Robot
 
 # Tape > Table
 tree-rock = Rock
@@ -4028,6 +6710,9 @@ tree-roll-a-line = Roll a line
 
 # Studios > Room > Melody
 tree-roll-a-motif = Roll a motif
+
+# Choice for tapeTable.things.#.kind
+tree-roller = Roller
 
 # Studios
 tree-room = Room
@@ -4055,6 +6740,9 @@ tree-rough = Rough
 
 # Track > Sound > Layer > Voice
 tree-round = Round
+
+# Choice for layer Rr mode
+tree-round-robin = Round robin
 
 # Track > Place in the room
 tree-round-the-head = Round the head
@@ -4101,11 +6789,26 @@ tree-said-as = Said as
 # Track > Sound > Layer
 tree-sample = Sample
 
+# Choice for Lfo.shape
+tree-sample-and-hold = Sample & hold
+
 # Song
 tree-sample-loops = Sample loops
 
 # Song > Io
 tree-sample-rate = Sample rate
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-sample-start = Sample start
+
+# Choice for oscillator waveform
+tree-sandh-noise = S&h noise
+
+# Choice for tapeTable.things.#.kind
+tree-sandpaper = Sandpaper
+
+# Choice for video.channels.#.font
+tree-sans = Sans
 
 # Library > Path
 tree-save-a-path = Save a path
@@ -4143,6 +6846,15 @@ tree-save-voice = Save voice
 # The effect Post office
 tree-saw = Saw
 
+# Choice for Lfo.shape
+tree-saw-down = Saw down
+
+# Choice for Lfo.shape
+tree-saw-up = Saw up
+
+# Choice for Built model
+tree-saxoflute = Saxoflute
+
 # Track > Sound > Layer > Voice
 tree-say-it = Say it
 
@@ -4157,6 +6869,9 @@ tree-scan = Scan
 
 # Picture
 tree-scanlines = Scanlines
+
+# Choice for Phys model
+tree-scanned = Scanned
 
 # A layer of the kind Phys
 tree-scanner = Scanner
@@ -4176,8 +6891,17 @@ tree-scissors = Scissors
 # Track > Sound > Layer > Phrasing
 tree-scoop = Scoop
 
+# Choice for Wild model
+tree-scrape = Scrape
+
 # Loss
 tree-scratch = Scratch
+
+# Choice for Filter
+tree-scream-12 = Scream 12
+
+# Choice for Voice type
+tree-screamer = Screamer
 
 # Picture
 tree-screen = Screen
@@ -4187,6 +6911,9 @@ tree-screw = Screw
 
 # Program
 tree-script = Script
+
+# Choice for tracks.#.freeClips.#.fadeCurve
+tree-scurve = Scurve
 
 # Program > Kit
 tree-sdk-components = Sdk components
@@ -4251,8 +6978,17 @@ tree-semitone = Semitone
 # Track
 tree-send = Send
 
+# Choice for tracks.#.patch.mod.#.dst
+tree-send-a = Send a
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-send-b = Send b
+
 # Song > Io > Hw insert
 tree-send-bus = Send bus
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-send-c = Send c
 
 # Track > Sound > Pad strip
 tree-send-pre = Send pre
@@ -4262,6 +6998,12 @@ tree-send-voice = Send voice
 
 # Design > Genre
 tree-seq = Seq
+
+# Choice for Vector model
+tree-sequence = Sequence
+
+# Choice for video.channels.#.font
+tree-serif = Serif
 
 # Tape > Table > Head
 tree-set = Set
@@ -4305,11 +7047,20 @@ tree-shadow = Shadow
 # A layer of the kind Phys
 tree-shake = Shake
 
+# Choice for Phys model
+tree-shaker = Shaker
+
+# Choice for Wind model
+tree-shakuhachi = Shakuhachi
+
 # Track > Sound > Filter > Envelope
 tree-shape = Shape
 
 # Track > Pattern
 tree-shaped = Shaped
+
+# Choice for tracks.#.patch.ops.#.type
+tree-shaper = Shaper
 
 # Track > Sound > Layer > Voice
 tree-sharp = Sharp
@@ -4322,6 +7073,12 @@ tree-shift-the-row = Shift the row
 
 # Track > Sound > Layer > Voice
 tree-shimmer = Shimmer
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-shoebox = Shoebox
+
+# Choice for Wild model
+tree-shout = Shout
 
 # Studios > Course
 tree-show = Show
@@ -4338,14 +7095,23 @@ tree-show-me = Show me
 # Picture > Film
 tree-show-or-hide = Show or hide
 
+# Choice for sections.#.transition.slice
+tree-shrink = Shrink
+
 # Track > Timing
 tree-shuffle = Shuffle
+
+# Choice for Song > Scale
+tree-shur = Shur
 
 # The effect Vocoder
 tree-sibilance = Sibilance
 
 # Tape > Table > Thing
 tree-side = Side
+
+# Choice for Lfo.shape
+tree-sine = Sine
 
 # Picture
 tree-sing-along = Sing along
@@ -4359,14 +7125,26 @@ tree-singer-engine = Singer engine
 # Track > Sound > Layer
 tree-singers = Singers
 
+# Choice for Guitar model
+tree-sitar = Sitar
+
 # Song > Tuning
 tree-size = Size
 
 # Picture > Boxes
 tree-skip = Skip
 
+# Choice for video.channels.#.font
+tree-slab = Slab
+
+# Choice for video.channels.#.font
+tree-slant = Slant
+
 # A layer of the kind Built
 tree-slap = Slap
+
+# Choice for Built model
+tree-slap-tube = Slap tube
 
 # Track > Sound > Layer > Which recording
 tree-slice = Slice
@@ -4392,11 +7170,20 @@ tree-slider-side = Slider side
 # Band
 tree-slider-target = Slider target
 
+# Choice for Glides
+tree-slides-only = Slides only
+
 # Track > Clip
 tree-slip-clip = Slip clip
 
 # Loss
 tree-slit = Slit
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-slop = Slop
+
+# Choice for Filter
+tree-slope = Slope
 
 # Track > Ext plugin
 tree-slot = Slot
@@ -4407,8 +7194,14 @@ tree-slot-move = Slot move
 # Song > Limits
 tree-slots = Slots
 
+# Choice for Rotary Speed
+tree-slow = Slow
+
+# Choice for sections.#.transition.mode
+tree-slowdown = Slowdown
+
 # Mix
-tree-smart = Smart
+tree-smart-mix = Smart mix
 
 # Picture
 tree-smear = Smear
@@ -4416,8 +7209,17 @@ tree-smear = Smear
 # Track > Sound > Path > Place
 tree-smooth = Smooth
 
+# Track > Pattern > Lane
+tree-smooth-lane = Smooth lane
+
+# Choice for Lfo.shape
+tree-smooth-random = Smooth random
+
 # Track > Sound > Layer > Playback
 tree-smoothing = Smoothing
+
+# Choice for tracks.#.timeBase
+tree-smpte = Smpte
 
 # The effect Post office
 tree-snail = Snail
@@ -4449,8 +7251,17 @@ tree-song = Song
 # Loss
 tree-song-volume = Song volume
 
+# Choice for Voice type
+tree-soprano = Soprano
+
 # The effect Post office
 tree-sorting = Sorting
+
+# Choice for layer Style
+tree-soul = Soul
+
+# Choice for Voice type
+tree-soul-shouter = Soul shouter
 
 # Track
 tree-sound = Sound
@@ -4458,23 +7269,53 @@ tree-sound = Sound
 # Design
 tree-source = Source
 
+# Choice for tracks.#.patch.strip.insert.type
+tree-space = Space
+
 # Chords > Chord > Pedal
 tree-span = Span
 
 # Tape > Table > Air
 tree-speaker = Speaker
 
+# Choice for tracks.#.place.render
+tree-speakers = Speakers
+
+# Choice for tracks.#.patch.ops.#.type
+tree-spectra = Spectra
+
 # Track > Sound
 tree-speech = Speech
 
+# Choice for tracks.#.patch.mod.#.dst
+tree-speech-glide = Speech glide
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-speech-rate = Speech rate
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-speech-size = Speech size
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-speech-vib = Speech vib
+
 # Track > Sound > LFO
 tree-speed = Speed
+
+# Choice for sections.#.transition.mode
+tree-speed-up = Speed up
+
+# Choice for sections.#.transition.steps.#.op
+tree-speedup = Speedup
 
 # Tape > Table > Thing
 tree-spin = Spin
 
 # A layer of the kind Wild
 tree-spin-up = Spin up
+
+# Choice for Chaos model
+tree-spiral = Spiral
 
 # Design
 tree-spl = Spl
@@ -4485,6 +7326,9 @@ tree-splice = Splice
 # Track > Clip
 tree-splice-the-next-clip-on = Splice the next clip on
 
+# Choice for sections.#.transition.mode
+tree-splicer = Splicer
+
 # Picture > Film
 tree-split = Split
 
@@ -4493,6 +7337,18 @@ tree-split-clip = Split clip
 
 # Track > Free clip
 tree-split-free-clip = Split free clip
+
+# Track > Pattern > Chosen notes
+tree-split-notes = Split notes
+
+# Choice for layer Style
+tree-spoken = Spoken
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-sponsor-duck = Sponsor duck
+
+# Choice for video.channels.#.font
+tree-sport = Sport
 
 # A layer of the kind Spectra
 tree-spray = Spray
@@ -4506,14 +7362,29 @@ tree-spread = Spread
 # Track > Pattern > Drums
 tree-spread-evenly = Spread evenly
 
+# Choice for tracks.#.patch.strip.insert.type
+tree-spring = Spring
+
+# Choice for video.motion.#.shapes.#.kind
+tree-sprite = Sprite
+
 # Track > Sound > Chip
 tree-sq = Sq
+
+# Choice for Lfo.shape
+tree-square = Square
+
+# Choice for Joined as
+tree-stack = Stack
 
 # Track > Sound > Layer > Morph
 tree-stage = Stage
 
 # Studios > Play
 tree-stage-cue = Stage cue
+
+# Choice for Struck model
+tree-stage-grand = Stage grand
 
 # The effect Phaser
 tree-stages = Stages
@@ -4523,6 +7394,9 @@ tree-stamp = Stamp
 
 # Track > Pattern > Note
 tree-stamp-a-chord = Stamp a chord
+
+# Choice for video.channels.#.gen
+tree-stars = Stars
 
 # Track > Sound > Chip
 tree-start = Start
@@ -4557,6 +7431,18 @@ tree-stay = Stay
 # Labs > Drones
 tree-stay-here = Stay here
 
+# Choice for Wild model
+tree-steam = Steam
+
+# Choice for Guitar model
+tree-steel = Steel
+
+# Choice for Struck model
+tree-steel-pan = Steel pan
+
+# Choice for video.channels.#.font
+tree-stencil = Stencil
+
 # Arrange > Section > Transition
 tree-step = Step
 
@@ -4578,8 +7464,20 @@ tree-step-tie = Step tie
 # Track > Pattern > Step
 tree-step-velocity = Step velocity
 
+# Choice for layer Rule
+tree-stepped = Stepped
+
 # Loop
 tree-steps = Steps
+
+# Choice for oscillator waveform
+tree-steps-16 = Steps 16
+
+# Choice for oscillator waveform
+tree-steps-4 = Steps 4
+
+# Choice for oscillator waveform
+tree-steps-8 = Steps 8
 
 # A layer of the kind Piano
 tree-stiff = Stiff
@@ -4592,6 +7490,9 @@ tree-stir = Stir
 
 # Loss
 tree-stock = Stock
+
+# Choice for tapeTable.things.#.kind
+tree-stone = Stone
 
 # Play
 tree-stop = Stop
@@ -4665,8 +7566,14 @@ tree-stride = Stride
 # Labs > West
 tree-strike = Strike
 
+# Choice for video.channels.#.font
+tree-stripes = Stripes
+
 # Picture > Master
 tree-strobe = Strobe
+
+# Choice for Built model
+tree-struck = Struck
 
 # Studios
 tree-studio = Studio
@@ -4704,6 +7611,18 @@ tree-style = Style
 # Track > Pattern
 tree-sub = Sub
 
+# Choice for layer Out
+tree-sub-1 = Sub 1
+
+# Choice for layer Out
+tree-sub-2 = Sub 2
+
+# Choice for layer Out
+tree-sub-3 = Sub 3
+
+# Choice for layer Out
+tree-sub-4 = Sub 4
+
 # Track > Sound > Layer
 tree-sub-octave = Sub octave
 
@@ -4716,17 +7635,41 @@ tree-subway-stop = Subway stop
 # Arrange > Section
 tree-suggest-transitions = Suggest transitions
 
+# Choice for layer Engine
+tree-sung = Sung
+
+# Choice for oscillator waveform
+tree-supersaw = Supersaw
+
 # Track > Sound
 tree-surreal-hybrid = Surreal hybrid
+
+# Choice for progs.#.chords.#.q
+tree-sus2 = SUS2
+
+# Choice for progs.#.chords.#.q
+tree-sus4 = SUS4
 
 # Picture > Channel
 tree-sustain = Sustain
 
+# Choice for Filter
+tree-svf-24 = Svf 24
+
+# Choice for Filter
+tree-svf-morph = Svf morph
+
 # Picture > Paint
 tree-swap = Swap
 
+# Choice for sections.#.transition.edit
+tree-swap-2-4 = Swap 2+4
+
 # Picture > Paint
 tree-swap-inks = Swap inks
+
+# Choice for Wild model
+tree-swarm = Swarm
 
 # Track > Sound > Filter
 tree-sweep = Sweep
@@ -4745,6 +7688,9 @@ tree-swing-on = Swing on
 
 # Track > Sound > Layer > Voice
 tree-swoop = Swoop
+
+# Choice for video.channels.#.trig
+tree-syllables = Syllables
 
 # A layer of the kind Shaper
 tree-symmetry = Symmetry
@@ -4770,11 +7716,26 @@ tree-sync-to = Sync to
 # Labs
 tree-synth-book = Synth book
 
+# Choice for Wild model
+tree-syrinx = Syrinx
+
 # Track > Sound > Driver > Arp > Row
 tree-t = T
 
 # Library
 tree-table = Table
+
+# Choice for Ping-pong II Ball
+tree-table-tennis = Table tennis
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-table-x = Table x
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-table-y = Table y
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-table-z = Table z
 
 # Track > Sound > Layer > Voice
 tree-tail = Tail
@@ -4806,11 +7767,23 @@ tree-take-out = Take out
 # Tape > Table
 tree-take-the-tape-off = Take the tape off
 
+# Choice for sections.#.transition.mode
+tree-takeoff = Takeoff
+
 # Track > Clip
 tree-takes = Takes
 
+# Choice for video.channels.#.font
+tree-tall = Tall
+
+# Choice for Phys model
+tree-tambourine = Tambourine
+
 # A layer of the kind Built
 tree-tangent = Tangent
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-tank = Tank
 
 # The effect Spring
 tree-tanks = Tanks
@@ -4818,11 +7791,20 @@ tree-tanks = Tanks
 # The top of the tree
 tree-tape = Tape
 
+# Choice for tracks.#.patch.strip.insert.type
+tree-tape-echo = Tape echo
+
 # Track > Effect
 tree-tape-loop = Tape loop
 
 # Arrange > Automation
 tree-target = Target
+
+# Choice for video.motion.#.shapes.#.kind
+tree-teapot = Teapot
+
+# Choice for video.channels.#.font
+tree-techno = Techno
 
 # A layer of the kind Phys
 tree-temper = Temper
@@ -4839,6 +7821,12 @@ tree-tempo-change = Tempo change
 # Song > Tempo change
 tree-tempo-shape = Tempo shape
 
+# Choice for Voice type
+tree-tenor = Tenor
+
+# Choice for video.channels.#.font
+tree-terminal = Terminal
+
 # Picture > Clip
 tree-test-card = Test card
 
@@ -4847,6 +7835,9 @@ tree-test-effect = Test effect
 
 # Picture > Paint
 tree-text = Text
+
+# Choice for tracks.#.clips.#.mode
+tree-texture = Texture
 
 # Picture > Boxes
 tree-the-ad = The ad
@@ -4914,6 +7905,9 @@ tree-the-splice-s-angle = The splice's angle
 # Track > Sound > Rack
 tree-the-studio-s-state = The studio's state
 
+# Choice for layer Out
+tree-the-track = The track
+
 # Track
 tree-the-track-s-tuning = The track's tuning
 
@@ -4953,6 +7947,12 @@ tree-this-one = This one
 # Picture > Film
 tree-this-time-only = This time only
 
+# Choice for Joined as
+tree-three-and-one = Three and one
+
+# Choice for Joined as
+tree-three-to-one = Three to one
+
 # Mix
 tree-threshold = Threshold
 
@@ -4964,6 +7964,9 @@ tree-throat-length = Throat length
 
 # Track > Sound > Layer > Model
 tree-throat-pulse = Throat pulse
+
+# Choice for Voice type
+tree-throat-singer = Throat singer
 
 # Loop
 tree-through = Through
@@ -5010,6 +8013,15 @@ tree-timing = Timing
 # Track > Sound > Layer > How together
 tree-timing-apart = Timing apart
 
+# Choice for Phys model
+tree-timpani = Timpani
+
+# Choice for tapeTable.things.#.kind
+tree-tin = Tin
+
+# Choice for Struck model
+tree-tine = Tine
+
 # Picture
 tree-titles = Titles
 
@@ -5037,6 +8049,12 @@ tree-together = Together
 # Track > Sound > Pad strip
 tree-tone = Tone
 
+# Choice for tracks.#.clips.#.mode
+tree-tones = Tones
+
+# Choice for Phys model
+tree-tonewheel = Tonewheel
+
 # Track > Sound > Layer > Mouth
 tree-tongue = Tongue
 
@@ -5058,11 +8076,119 @@ tree-tr = Tr
 # The top of the tree
 tree-track = Track
 
+# Choice for Post office Next door
+tree-track-1 = Track 1
+
+# Choice for Post office Next door
+tree-track-10 = Track 10
+
+# Choice for Post office Next door
+tree-track-11 = Track 11
+
+# Choice for Post office Next door
+tree-track-12 = Track 12
+
+# Choice for Post office Next door
+tree-track-13 = Track 13
+
+# Choice for Post office Next door
+tree-track-14 = Track 14
+
+# Choice for Post office Next door
+tree-track-15 = Track 15
+
+# Choice for Post office Next door
+tree-track-16 = Track 16
+
+# Choice for Post office Next door
+tree-track-17 = Track 17
+
+# Choice for Post office Next door
+tree-track-18 = Track 18
+
+# Choice for Post office Next door
+tree-track-19 = Track 19
+
+# Choice for Post office Next door
+tree-track-2 = Track 2
+
+# Choice for Post office Next door
+tree-track-20 = Track 20
+
+# Choice for Post office Next door
+tree-track-21 = Track 21
+
+# Choice for Post office Next door
+tree-track-22 = Track 22
+
+# Choice for Post office Next door
+tree-track-23 = Track 23
+
+# Choice for Post office Next door
+tree-track-24 = Track 24
+
+# Choice for Post office Next door
+tree-track-25 = Track 25
+
+# Choice for Post office Next door
+tree-track-26 = Track 26
+
+# Choice for Post office Next door
+tree-track-27 = Track 27
+
+# Choice for Post office Next door
+tree-track-28 = Track 28
+
+# Choice for Post office Next door
+tree-track-29 = Track 29
+
+# Choice for Post office Next door
+tree-track-3 = Track 3
+
+# Choice for Post office Next door
+tree-track-30 = Track 30
+
+# Choice for Post office Next door
+tree-track-31 = Track 31
+
+# Choice for Post office Next door
+tree-track-32 = Track 32
+
+# Choice for Post office Next door
+tree-track-4 = Track 4
+
+# Choice for Post office Next door
+tree-track-5 = Track 5
+
+# Choice for Post office Next door
+tree-track-6 = Track 6
+
+# Choice for Post office Next door
+tree-track-7 = Track 7
+
+# Choice for Post office Next door
+tree-track-8 = Track 8
+
+# Choice for Post office Next door
+tree-track-9 = Track 9
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-track-azimuth = Track azimuth
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-track-distance = Track distance
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-track-elevation = Track elevation
+
 # Song > Inputs and outputs > Track
 tree-track-input-bus = Track input bus
 
 # Song > Inputs and outputs > Track
 tree-track-output-bus = Track output bus
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-track-width = Track width
 
 # The effect VHS
 tree-tracking = Tracking
@@ -5070,8 +8196,17 @@ tree-tracking = Tracking
 # Loss
 tree-tracks = Tracks
 
+# Choice for tracks.#.patch.mod.#.dst
+tree-tract-length = Tract length
+
 # Picture > Master
 tree-trails = Trails
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-trance-gate = Trance gate
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-transient = Transient
 
 # Arrange > Section
 tree-transition = Transition
@@ -5091,6 +8226,18 @@ tree-treble = Treble
 # A layer of the kind Struck
 tree-tremolo = Tremolo
 
+# Choice for oscillator waveform
+tree-tri-to-saw = Tri to saw
+
+# Choice for layer Harmony
+tree-triad = Triad
+
+# Choice for oscillator waveform
+tree-triandsaw = Tri&saw
+
+# Choice for Lfo.shape
+tree-triangle = Triangle
+
 # Tape > Night
 tree-trick = Trick
 
@@ -5109,8 +8256,23 @@ tree-trim-clip = Trim clip
 # Track > Clip
 tree-trim-to-the-selection = Trim to the selection
 
+# Choice for sections.#.transition.mode
+tree-tripwire = Tripwire
+
+# Choice for Brass model
+tree-trombone = Trombone
+
+# Choice for Built model
+tree-tromborgan = Tromborgan
+
+# Choice for Brass model
+tree-trumpet = Trumpet
+
 # Library > Cube
 tree-try = Try
+
+# Choice for Brass model
+tree-tuba = Tuba
 
 # A layer of the kind Struck
 tree-tube = Tube
@@ -5121,11 +8283,17 @@ tree-tune = Tune
 # Track > Sound > Layer > Singers
 tree-tune-the-singers = Tune the singers
 
+# Choice for layer Style
+tree-tuned = Tuned
+
 # Song
 tree-tuning = Tuning
 
 # Track > Sound > Layer > How together
 tree-tuning-apart = Tuning apart
+
+# Choice for video.channels.#.gen
+tree-tunnel = Tunnel
 
 # Tape > Table > Air > Speaker
 tree-turn = Turn
@@ -5145,8 +8313,17 @@ tree-turn-y = Turn y
 # Picture > Paint > Move
 tree-turn-z = Turn z
 
+# Choice for video.master.screen
+tree-tv = TV
+
 # Picture > Motion
 tree-tween = Tween
+
+# Choice for Joined as
+tree-two-into-two = Two into two
+
+# Choice for Joined as
+tree-two-pairs = Two pairs
 
 # Arrange > Section
 tree-tx-len = Tx len
@@ -5160,11 +8337,17 @@ tree-type-cartridge = Type cartridge
 # Track > Pattern > Words
 tree-type-the-words = Type the words
 
+# Choice for Guitar model
+tree-ukulele = Ukulele
+
 # Track > Weather
 tree-umbrella = Umbrella
 
 # Song
 tree-undo = Undo
+
+# Band
+tree-undo-band = Undo band
 
 # Loop
 tree-undo-layer = Undo layer
@@ -5178,11 +8361,14 @@ tree-undo-stroke = Undo stroke
 # Track > Pattern > Sub
 tree-ungroup = Ungroup
 
+# Choice for layer Harmony
+tree-unison = Unison
+
 # Track > Sound
 tree-universal-gm = Universal gm
 
 # Arrange > Section
-tree-unlink = Unlink
+tree-unlink-section = Unlink section
 
 # Track > Clip
 tree-unmark = Unmark
@@ -5208,6 +8394,9 @@ tree-upper = Upper
 # Track > Sound > Pad strip > Tone > Upper
 tree-upper-at = Upper at
 
+# Choice for Guitar model
+tree-upright = Upright
+
 # Design
 tree-use = Use
 
@@ -5217,8 +8406,17 @@ tree-use-it = Use it
 # Studios > Room
 tree-use-on-song = Use on song
 
+# Track > Sound > Layer > Sample
+tree-use-sample = Use sample
+
 # Program > Script
 tree-use-voice = Use voice
+
+# Track > Weather
+tree-use-weather = Use weather
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-user = User
 
 # Track > Sound > Driver > Arp > Row
 tree-v = V
@@ -5238,6 +8436,9 @@ tree-value = Value
 # A layer of the kind Brass
 tree-valve = Valve
 
+# Choice for sections.#.transition.mode
+tree-vapour = Vapour
+
 # Track > Pattern > Sub
 tree-var = Var
 
@@ -5246,6 +8447,9 @@ tree-variation = Variation
 
 # Design > Genre
 tree-vary = Vary
+
+# Track > Sound > Rack
+tree-vary-cube = Vary cube
 
 # Track
 tree-vca = Vca
@@ -5268,17 +8472,41 @@ tree-vector = Vector
 # Track > Sound > Layer > Vector
 tree-vector-xy = Vector xy
 
+# Choice for From
+tree-velocity = Velocity
+
 # Track > Pattern > Chosen notes
 tree-velocity-of-the-selection = Velocity of the selection
+
+# Choice for oscillator waveform
+tree-velvet-noise = Velvet noise
 
 # Keyboards > Zone
 tree-vhi = Vhi
 
+# Choice for tracks.#.patch.strip.insert.type
+tree-vhs = VHS
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vib-delay = Vib delay
+
 # Track > Sound > Layer > Voice
 tree-vib-depth = Vib depth
 
+# Choice for tracks.#.patch.mod.#.dst
+tree-vib-onset = Vib onset
+
 # Track > Sound > Layer > Voice
 tree-vib-rate = Vib rate
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vib-regularity = Vib regularity
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vib-speed = Vib speed
+
+# Choice for Struck model
+tree-vibes = Vibes
 
 # Track > Sound > Layer
 tree-vibrato = Vibrato
@@ -5295,6 +8523,102 @@ tree-vibrato-waits = Vibrato waits
 # Track
 tree-vid = Vid
 
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-1-fader = Vid 1 fader
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-1-rot-x = Vid 1 rot x
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-1-rot-y = Vid 1 rot y
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-1-rot-z = Vid 1 rot z
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-1-speed = Vid 1 speed
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-1-x = Vid 1 x
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-1-y = Vid 1 y
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-1-zoom = Vid 1 zoom
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-2-fader = Vid 2 fader
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-2-rot-x = Vid 2 rot x
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-2-rot-y = Vid 2 rot y
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-2-rot-z = Vid 2 rot z
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-2-speed = Vid 2 speed
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-2-x = Vid 2 x
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-2-y = Vid 2 y
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-2-zoom = Vid 2 zoom
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-3-fader = Vid 3 fader
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-3-rot-x = Vid 3 rot x
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-3-rot-y = Vid 3 rot y
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-3-rot-z = Vid 3 rot z
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-3-speed = Vid 3 speed
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-3-x = Vid 3 x
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-3-y = Vid 3 y
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-3-zoom = Vid 3 zoom
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-4-fader = Vid 4 fader
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-4-rot-x = Vid 4 rot x
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-4-rot-y = Vid 4 rot y
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-4-rot-z = Vid 4 rot z
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-4-speed = Vid 4 speed
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-4-x = Vid 4 x
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-4-y = Vid 4 y
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vid-4-zoom = Vid 4 zoom
+
 # Picture
 tree-vid-view = Vid view
 
@@ -5307,11 +8631,29 @@ tree-view = View
 # Program > Kit > Builder
 tree-view-spl = View spl
 
+# Choice for FM6 model
+tree-vintage = Vintage
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-vinyl = Vinyl
+
+# Choice for Phys model
+tree-viola = Viola
+
+# Choice for oscillator waveform
+tree-violet-noise = Violet noise
+
+# Choice for Phys model
+tree-violin = Violin
+
 # Studios > Course
 tree-visit = Visit
 
 # Keyboards > Zone
 tree-vlo = Vlo
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-vocoder = Vocoder
 
 # Track > Sound > Layer
 tree-voice = Voice
@@ -5319,8 +8661,14 @@ tree-voice = Voice
 # Track > Sound > Layer > Model
 tree-voice-model = Voice model
 
+# Choice for tracks.#.patch.mod.#.dst
+tree-voice-pan = Voice pan
+
 # Track > Sound > Layer > Model
 tree-voice-squeeze = Voice squeeze
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-voice-volume = Voice volume
 
 # Track > Sound > Notes
 tree-voices = Voices
@@ -5331,8 +8679,17 @@ tree-voicing = Voicing
 # Track > Sound > Chip
 tree-vol = Vol
 
+# Choice for Formant model
+tree-vosim = Vosim
+
 # Track > Sound > Layer > Mouth
 tree-vowel = Vowel
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-vowel-pull = Vowel pull
+
+# Choice for tracks.#.extPlugins.#.format
+tree-vst3 = VST3
 
 # Tape > Table > Thing
 tree-vx = Vx
@@ -5342,6 +8699,9 @@ tree-vy = Vy
 
 # Picture > Motion > Shape
 tree-w = W
+
+# Choice for tracks.#.patch.strip.insert.type
+tree-wah = Wah
 
 # Picture > Motion > Shape > Key
 tree-wait = Wait
@@ -5358,8 +8718,26 @@ tree-walk-about = Walk about
 # A layer of the kind Built
 tree-walls = Walls
 
-# Mix
+# Design > Genre
 tree-wander = Wander
+
+# Arrange
+tree-wander-arrangement = Wander arrangement
+
+# Studios > Decks
+tree-wander-blend = Wander blend
+
+# Chords
+tree-wander-chords = Wander chords
+
+# Library > Cube
+tree-wander-cube = Wander cube
+
+# Track > Effect
+tree-wander-effect = Wander effect
+
+# Mix
+tree-wander-mix = Wander mix
 
 # Track > Sound > Chip
 tree-wander-the-cube = Wander the cube
@@ -5378,6 +8756,9 @@ tree-warp-free-clip = Warp free clip
 
 # Track > Sound > LFO
 tree-wave = Wave
+
+# Choice for Spectra model
+tree-wave-particles = Wave particles
 
 # Track > Sound > Layer
 tree-wave-set = Wave set
@@ -5415,6 +8796,9 @@ tree-when = When
 # Design > Genre
 tree-when-and-where-it-began = When and where it began
 
+# Choice for Glides
+tree-when-joined = When joined
+
 # Page > Go
 tree-where = Where
 
@@ -5436,11 +8820,23 @@ tree-which-recording = Which recording
 # Track > Sound > Layer > Which recording
 tree-which-take = Which take
 
+# Choice for Voice type
+tree-whisper = Whisper
+
 # Track > Sound > Layer > Breath
 tree-whisper-harmonics = Whisper harmonics
 
 # Track > Sound > Layer > Breath
 tree-whistle = Whistle
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-whistle-n = Whistle n
+
+# Choice for Wild model
+tree-whistler = Whistler
+
+# Choice for oscillator waveform
+tree-white-noise = White noise
 
 # Track > Sound
 tree-whole = Whole
@@ -5454,11 +8850,20 @@ tree-whose-idioms-it-keeps = Whose idioms it keeps
 # Picture
 tree-wide = Wide
 
+# Choice for tracks.#.patch.strip.insert.type
+tree-wider = Wider
+
 # Track > Sound
 tree-width = Width
 
+# Choice for tracks.#.patch.ops.#.type
+tree-wild = Wild
+
 # A layer of the kind Phys
 tree-wind = Wind
+
+# Choice for Built model
+tree-wind-harp = Wind harp
 
 # Tape > Table > Night > Tricks
 tree-winding = Winding
@@ -5472,14 +8877,26 @@ tree-wing = Wing
 # Picture > Cue
 tree-wipe = Wipe
 
+# Choice for video.cues.#.do
+tree-wipe-in = Wipe in
+
+# Choice for video.cues.#.do
+tree-wipe-out = Wipe out
+
 # Picture
 tree-wipes = Wipes
+
+# Choice for video.motion.#.shapes.#.shade
+tree-wire = Wire
 
 # Track > Sound > Route
 tree-wire-a-route = Wire a route
 
 # Track > Sound > Layer > Voice
 tree-wobble = Wobble
+
+# Choice for Phys model
+tree-woodblock = Woodblock
 
 # Track
 tree-word = Word
@@ -5505,6 +8922,9 @@ tree-wprog = Wprog
 # Track > Pattern > Sub > Life
 tree-wrap = Wrap
 
+# Choice for tracks.#.autoMode
+tree-write = Write
+
 # Track > Pattern > Notes
 tree-write-the-notes = Write the notes
 
@@ -5517,11 +8937,74 @@ tree-write-to-song = Write to song
 # Track > Pattern > Note
 tree-x = X
 
+# Choice for layer Pitch ratio
+tree-x-0-25 = x 0.25
+
+# Choice for layer Pitch ratio
+tree-x-0-5 = x 0.5
+
+# Choice for layer Pitch ratio
+tree-x-0-75 = x 0.75
+
+# Choice for layer Pitch ratio
+tree-x-1 = x 1
+
+# Choice for layer Pitch ratio
+tree-x-1-5 = x 1.5
+
+# Choice for layer Pitch ratio
+tree-x-10 = x 10
+
+# Choice for layer Pitch ratio
+tree-x-11 = x 11
+
+# Choice for layer Pitch ratio
+tree-x-12 = x 12
+
+# Choice for layer Pitch ratio
+tree-x-14 = x 14
+
+# Choice for layer Pitch ratio
+tree-x-16 = x 16
+
+# Choice for layer Pitch ratio
+tree-x-2 = x 2
+
+# Choice for layer Pitch ratio
+tree-x-2-5 = x 2.5
+
+# Choice for layer Pitch ratio
+tree-x-3 = x 3
+
+# Choice for layer Pitch ratio
+tree-x-3-5 = x 3.5
+
+# Choice for layer Pitch ratio
+tree-x-4 = x 4
+
+# Choice for layer Pitch ratio
+tree-x-5 = x 5
+
+# Choice for layer Pitch ratio
+tree-x-6 = x 6
+
+# Choice for layer Pitch ratio
+tree-x-7 = x 7
+
+# Choice for layer Pitch ratio
+tree-x-8 = x 8
+
+# Choice for layer Pitch ratio
+tree-x-9 = x 9
+
 # Track > Sound > Layer
 tree-x-moved-by = X moved by
 
 # Track > Sound > Layer > Goes round
 tree-x-wraps = X wraps
+
+# Choice for Struck model
+tree-xylophone = Xylophone
 
 # Track > Sound > Layer
 tree-y = Y
@@ -5537,6 +9020,12 @@ tree-yaw = Yaw
 
 # Design > Genre
 tree-year = Year
+
+# Choice for Voice type
+tree-yeller = Yeller
+
+# Choice for Voice type
+tree-yodeler = Yodeler
 
 # Track > Sound > Layer
 tree-z = Z

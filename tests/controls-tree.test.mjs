@@ -117,11 +117,40 @@ test('every name has its words, and the words are the tree as it is now', async 
   const text = readFileSync(new URL('ui/locales/en/tree.ftl', root), 'utf8');
   assert.ok(text === source(window), 'ui/locales/en/tree.ftl is old: node tools/tree_words.mjs, then node tools/l10n-build.mjs');
   assert.ok(Menu.whole().places.every(p => !p.name || L.has(Menu.slug(p.name))));
-  // in another language the words change and the addresses do not
-  const was = S.view(); L.setLang('en-XA', false);
+  // in another language the words and list choices change, while addresses and values do not
+  const was = S.view(), filterEn = Menu.at('Track > Sound > Filter > Filter');
+  L.setLang('en-XA', false);
   try {
-    const now = S.view(); assert.equal(now.path, was.path); assert.deepEqual(now.knobs.map(k => k.path), was.knobs.map(k => k.path));
+    const now = S.view(), filterXa = Menu.at('Track > Sound > Filter > Filter');
+    assert.equal(now.path, was.path); assert.deepEqual(now.knobs.map(k => k.path), was.knobs.map(k => k.path));
     assert.notEqual(now.title, was.title); assert.ok(now.knobs.every(k => k.short.length <= 8));
+    assert.notEqual(filterXa.choices[0], filterEn.choices[0]);
+    assert.notEqual(filterXa.text, filterEn.text);
   } finally { L.setLang('en', false); }
   assert.deepEqual([...L.missing], []);
+});
+
+test('action pads are safe, runnable, and plain phrases; Type/Kind knobs stay put', async () => {
+  await song();
+  const trackPads = Menu.controls('Track', { knobs: 8, pads: 32, press: true }).pads;
+  assert.deepEqual(trackPads.map(p => p.name), ['Add free track', 'Add track', 'Duplicate track']);
+  for (const p of Menu.whole().places) {
+    const c = Menu.controls(p.path, { knobs: 8, pads: 64, press: true });
+    for (const pad of c.pads) {
+      const spec = C.get(pad.command);
+      assert.ok(!pad.wants?.length, p.path + ': missing args on pad ' + pad.command);
+      assert.ok(!spec.confirm && !spec.prompt && !spec.screen, p.path + ': non-pad action ' + pad.command);
+    }
+  }
+  // changing Layer Kind or Effect Type does not move the selector knob under the hand
+  const kindIdx = type => {
+    const s = clone(M.song); s.tracks[1].patch.ops[0].type = type; Doc.load(s);
+    return Menu.controls('Track > Sound > Layer', { knobs: 8, at: { track: 1, op: 0 } }).knobs.findIndex(k => k.name === 'Kind');
+  };
+  assert.equal(kindIdx('FM'), kindIdx('VOICE')); assert.equal(kindIdx('FM'), kindIdx('PIANO'));
+  const fxIdx = type => {
+    const s = clone(M.song); s.tracks[1].inserts = [M.insert({ type })]; Doc.load(s);
+    return Menu.controls('Track > Effect 1', { knobs: 8, at: { track: 1 } }).knobs.findIndex(k => k.name === 'Type');
+  };
+  assert.equal(fxIdx('OFF'), fxIdx('FILTER')); assert.equal(fxIdx('OFF'), fxIdx('COMPRESSOR'));
 });

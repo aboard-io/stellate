@@ -245,6 +245,7 @@ function stopAll() {
   if (root.S88ModelD) root.S88ModelD.stop();
   if (root.S88Synthbook) root.S88Synthbook.stop();
   if (root.S88StudioRunner && root.S88StudioRunner.stopAll) root.S88StudioRunner.stopAll();
+  root.S88ControlsPanel?.stop();
   runtime.solar.playing = false;
   runtime.gravity.playing = runtime.garden.playing = false;
 }

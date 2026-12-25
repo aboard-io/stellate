@@ -24,11 +24,24 @@ try {
     const small = () => p.evaluate(() => [document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('.cp button, .cp select, .cp summary, .cp [role=slider]')].filter(e => e.checkVisibility({ visibilityProperty: true })).map(e => [e.dataset.k || e.textContent, e.getBoundingClientRect()]).filter(([, r]) => r.width < 43.9 || r.height < 43.9 || r.right > innerWidth + 0.5).map(([k, r]) => k + ' ' + r.width + ' by ' + r.height)]);
     assert.deepEqual(await small(), [0]); await shot('sound');
 
+    // on a phone, the page's own bar already has Undo, Redo and Play, and Keyboard help is hidden; Back, Menu and Where stand in one row
+    if (phone) {
+      for (const k of ['undo', 'redo', 'play', 'keys']) assert.equal(await at(k).isVisible(), false, k + ' hidden on phone');
+      const ys = await Promise.all(['back', 'menu', 'where'].map(async k => (await at(k).boundingBox()).y));
+      assert.ok(Math.max(...ys) - Math.min(...ys) < 2, 'Back, Menu, Where in one row: ' + ys);
+    } else {
+      assert.equal(await at('keys').isVisible(), true, 'Keyboard help at top on desk');
+      await at('keys').click(); assert.equal(await p.locator('.cp-help').isVisible(), true);
+      await p.page.keyboard.press('Escape'); assert.equal(await p.locator('.cp-help').isVisible(), false);
+    }
+
     // a hand on a knob: up is more, the whole drag is one step of undo, and the screen shows it alone
     const box = await at('knob-0').boundingBox(), x = box.x + box.width / 2, y = box.y + 30, song = () => p.evaluate(() => JSON.stringify(S88C.ctx().s)), before = await song();
     await p.page.mouse.move(x, y); await p.page.mouse.down(); await p.page.mouse.move(x, y - 20, { steps: 4 }); await p.page.mouse.move(x, y - 60, { steps: 4 });
     assert.match(await p.locator('.cp-screen').getAttribute('aria-label'), /Cutoff [\d.]+ k?Hz/); await shot('turning', 100);
-    await p.page.mouse.up(); await wait(50); assert.notEqual(await song(), before); await at('undo').click(); assert.equal(await song(), before, 'one undo');
+    await p.page.mouse.up(); await wait(50); assert.notEqual(await song(), before);
+    if (phone) await p.page.getByRole('button', { name: 'Undo' }).click(); else await at('undo').click();
+    assert.equal(await song(), before, 'one undo');
 
     // by the keyboard: turn, ends, pages, the menu, and back
     await at('knob-3').focus(); await p.page.keyboard.press('End'); assert.equal((await view()).knobs[3][1], 1); await p.page.keyboard.press('ArrowDown'); assert.ok((await view()).knobs[3][1] < 1);
@@ -43,12 +56,14 @@ try {
     // steps, pads, and the things of a place
     await run('controls.open', { path: 'Track > Sound' }); await wait(120); const was = (await view()).steps[9]; await at('step-9').click(); assert.equal((await view()).steps[9], !was); assert.equal(await at('step-9').getAttribute('aria-pressed'), String(!was)); await at('step-9').focus(); await p.page.keyboard.press('ArrowRight'); assert.equal(await p.evaluate(() => document.activeElement.dataset.k), 'step-10');
     await at('pad-0').focus(); await p.page.keyboard.down('Enter'); assert.equal(await at('pad-0').getAttribute('data-down'), 'true'); await p.page.keyboard.up('Enter'); assert.equal(await at('pad-0').getAttribute('data-down'), null);
-    await run('controls.open', { path: 'Track' }); await at('pads-actions').click(); assert.deepEqual(await small(), [0]); await shot('actions'); await at('pads-play').click();
+    await run('controls.open', { path: 'Track' }); await at('pads-actions').click(); assert.deepEqual(await small(), [0]);
+    assert.deepEqual(await p.locator('.cp-pad:not([hidden])').allTextContents(), ['Add free track', 'Add track', 'Duplicate track']);
+    await shot('actions'); await at('pads-play').click();
     await at('track').selectOption('0'); await run('controls.open', { path: 'Track > Sound' }); await at('pad-1').click(); assert.match(await at('step-0').getAttribute('aria-label'), /Snare/); await shot('drums');
 
-    // the smaller surfaces
-    for (const [id, n] of [['four', 4], ['one', 1]]) { await at('layout-' + id).click(); assert.equal(await p.locator('.cp-knob').count(), n); assert.equal(await at('layout-' + id).getAttribute('aria-pressed'), 'true'); assert.equal(await p.locator('.cp-pad').count(), 0); assert.deepEqual(await small(), [0]); await shot(id); }
-    await at('layout-move').click(); assert.equal(await p.locator('.cp-pad').count(), 32);
+    // the smaller surfaces (on desk, Undo/Redo/Play hide when the surface does not need them)
+    for (const [id, n] of [['four', 4], ['one', 1]]) { await at('layout-' + id).click(); assert.equal(await p.locator('.cp-knob').count(), n); assert.equal(await at('layout-' + id).getAttribute('aria-pressed'), 'true'); assert.equal(await p.locator('.cp-pad').count(), 0); if (!phone) assert.equal(await at('undo').isVisible(), false); assert.deepEqual(await small(), [0]); await shot(id); }
+    await at('layout-move').click(); assert.equal(await p.locator('.cp-pad').count(), 32); if (!phone) assert.equal(await at('undo').isVisible(), true);
     await p.page.context().close();
   }
   assert.deepEqual(errors, []); console.log('controls: all passed');

@@ -17,7 +17,7 @@ Open the room **Controls**: on the shelf under Studios, or at `#lab:controls/in`
 | `ui/controls-screen.js` | The 128x64 screen: a view in, dots out. It needs no page, so a device can use it |
 | `ui/controls-panel.js`, `.css` | The panel: knobs, pads, steps, menu, speech |
 
-**Where the design changed.** The module is `S88ControlSurface`, because `ui/kit/controls.js` already has the name `S88Controls`. A setting with no end to its range, or a list with no names, gets no knob. Pads that need a further answer are left out, and stay in the menu. The names of choices inside a list (a filter's kinds, say) are still in English only. Chord pads wait for step 6.
+**Where the design changed.** The module is `S88ControlSurface`, because `ui/kit/controls.js` already has the name `S88Controls`. A setting with no end to its range, or a list with no names, gets no knob. Pads that need a further answer, or run something destructive at one touch, are left out and stay in the menu. Choices inside lists use Fluent words from `ui/locales/en/tree.ftl`. Chord pads wait for step 6.
 
 **What step 3 needs next.** The small instrument on the Move has no command graph, so its screen code must make the same view from `plugin.json`: `path, title, page, pages, track, shows, rows, row, knobs, touched, pads, steps, bar, bars, bpm, playing`. `ui/controls-screen.js` can then draw it as it is. Its cost for each frame in QuickJS is not measured, and it uses `String.normalize` for letters with accents, which a small engine may lack. The lights want colours: `lights()` gives brightness from 0 to 3 and what changed, no more than the surface can take. An 8-knob MIDI box (step 2) needs pickup, so that a knob does not jump: `knobAbs` sets the value at once today.
 
