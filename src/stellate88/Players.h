@@ -24,18 +24,20 @@ struct Players {
     uint32_t clock = 0;
     float g = 1, rate = 48000;
 
-    // the note begins: `count` players in all, 1 to 4, each drawn from the note's dice
-    void start(int count, kind::Rng& dice, double sr) {
+    // the note begins: `count` players in all, 1 to 4, each drawn from the note's dice; `room`, the line's length (samples)
+    void start(int count, kind::Rng& dice, double sr, int room) {
         n = count < 1 ? 0 : count > MOST + 1 ? MOST : count - 1;
         g = 1 / std::sqrt(float(n + 1)); rate = float(sr); clock = 0;
         const float ms = float(sr / 1000), t16 = float(16 / sr);
+        const float span = float(room - 8) < 19 * ms ? float(room - 8) : 19 * ms;
         for (int i = 0; i < n; ++i) {
             One& w = who[i];
             w = One {};
-            w.base = (5.5f + 4.2f * float(i) + 2.4f * dice.uni()) * ms;
-            w.swing = (.9f + .5f * dice.uni()) * ms; // (.9 to 1.4 ms at .25 to .45 turns a second: 3 to 7 cents either way)
+            w.swing = (1.3f + .8f * dice.uni()) * ms; // (at .25 to .45 turns a second: 4 to 10 cents either way, and as much again from the quicker swing)
+            const float edge = 1.5f * w.swing;        // (far enough from both ends of the line to drift)
+            w.base = edge + (span - 2 * edge) * (float(i) + .7f * dice.uni()) / float(n);
             w.r1 = (.25f + .20f * dice.uni()) * t16; w.r2 = (.61f + .35f * dice.uni()) * t16; w.rv = (4.6f + 1.2f * dice.uni()) * t16;
-            w.vib = (.05f + .07f * dice.uni()) * ms; // (3 to 7 cents)
+            w.vib = (.08f + .10f * dice.uni()) * ms; // (4 to 9 cents)
             w.p1 = dice.uni(); w.p2 = dice.uni(); w.pv = dice.uni();
             const auto ap = [&](double f) { const double t = s88m::tan(PI * f / sr); return float((t - 1) / (t + 1)); };
             w.a = ap(300 + 900 * double(dice.uni())); w.a2 = ap(1600 + 3200 * double(dice.uni()));

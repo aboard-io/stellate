@@ -13,8 +13,8 @@ import windkit as w
 
 VEL = {'pp': 40, 'mf': 80, 'ff': 118}
 PRESETS = {
-    'soprano': 'MODEL SOPRANO', 'alto': 'MODEL ALTO', 'tenor': 'MODEL TENOR', 'baritone': 'MODEL BARI', 'trumpet': 'MODEL TRUMPET', 'flugelhorn': 'MODEL FLUGEL', 'trombone': 'MODEL TROMBONE',
-    'horn': 'MODEL HORN', 'tuba': 'MODEL TUBA', 'flute': 'flute', 'piccolo': 'piccolo', 'clarinet': 'clarinet', 'bassclarinet': 'bassClarinet',
+    'soprano': 'Soprano sax, model', 'alto': 'Alto sax, model', 'tenor': 'Tenor sax, model', 'baritone': 'Baritone sax, model', 'trumpet': 'Trumpet, model', 'flugelhorn': 'Flugelhorn, model', 'trombone': 'Trombone, model',
+    'horn': 'French horn, model', 'tuba': 'Tuba, model', 'flute': 'flute', 'piccolo': 'piccolo', 'clarinet': 'clarinet', 'bassclarinet': 'bassClarinet',
     'oboe': 'oboe', 'englishhorn': 'englishHorn', 'bassoon': 'bassoon', 'contrabassoon': 'contra', 'harmonica': 'harmonica', 'accordion': 'accordion', 'melodica': 'melodica',
     'recorder': 'recorder', 'panpipes': 'panpipes', 'shakuhachi': 'shakuhachi', 'harmonium': 'reedOrgan', 'organ8': 'pipeFlute', 'churchquiet': 'pipeOrgan', 'organfull': 'pipeFull', 'principal': 'pipeFull', 'sopranorecorder': 'recorder', 'altorecorder': 'recorder', 'ocarina': 'ocarina', 'bagpipe': 'bagpipe', 'shehnai': 'shehnai', 'bottle': 'bottle', 'whistle': 'whistle',
 }

@@ -508,11 +508,11 @@ void control(Mem m, const Ctl& c, bool first, int model) {
             S.mute = mu;
             // (a mute takes the low end and adds a resonance between 1 and 3 kHz, Wolfe UNSW; the frequencies and levels
             // here are set for the kinds, not fitted: a straight mute's high-pass and its peak, a cup's band, a harmon's
-            // one strong resonance; each 6 dB or more down on the open bell)
+            // one strong resonance. The cut begins at about 400 Hz: at 700 the lowest octave had no fundamental left; each 6 dB or more down on the open bell)
             if (mu == 0) { S.m1.set(1, 0, 0, 1, 0, 0); S.m2.set(1, 0, 0, 1, 0, 0); S.m3.set(1, 0, 0, 1, 0, 0); S.mG = 1; }
-            if (mu == 1) { hp(S.m1, 700, 0.8); pk(S.m2, 1800, 2.0, 7); S.m3.lowpass(7000, 0.7, fs); S.mG = 0.4f; }
+            if (mu == 1) { hp(S.m1, 380, 0.6); pk(S.m2, 1900, 1.2, 7); S.m3.lowpass(7000, 0.7, fs); S.mG = 0.4f; }
             if (mu == 2) { hp(S.m1, 350, 0.7); pk(S.m2, 1100, 1.5, 4); S.m3.lowpass(2200, 0.8, fs); S.mG = 0.46f; }
-            if (mu == 3) { hp(S.m1, 650, 0.8); pk(S.m2, 1650, 5.0, 14); S.m3.lowpass(4500, 0.8, fs); S.mG = 0.26f; }
+            if (mu == 3) { hp(S.m1, 420, 0.7); pk(S.m2, 1650, 3.5, 13); S.m3.lowpass(4500, 0.8, fs); S.mG = 0.26f; }
         }
     }
     // ---- what leaves: the power the bell does not turn back, |T|^2 = 1 - |R|^2: with R the bell's second-order
@@ -554,7 +554,7 @@ void start(Mem m, const Ctl& c, int model) {
     S.mute = -1;
     for (float& d : S.nlD) d = float(NLD);
     control(m, c, true, model);
-    S.section.start(1 + int(clip(c.op->sub / 100, 0, 1) * Players::MOST + .5f), S.rng, S.fs);
+    S.section.start(1 + int(clip(c.op->sub / 100, 0, 1) * Players::MOST + .5f), S.rng, S.fs, HALL.mask);
 }
 void startT(Mem m, const Ctl& c) { start(m, c, 0); }
 void startF(Mem m, const Ctl& c) { start(m, c, 1); }

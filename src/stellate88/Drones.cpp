@@ -10,6 +10,7 @@
 #include "Kinds.h"
 #include "Model.h"
 #include <algorithm>
+#include <cmath>
 
 namespace s88 {
 namespace kind {
@@ -20,7 +21,7 @@ constexpr int OURS = 1000;            // (this model's mark on the track's hand:
 
 struct Drones {
     double ph[3], inc[3];
-    float env, k, kUp, kDown, share, shareT, kShare, g, gT, hiss, hissG, sr;
+    float env, rest, kUp, kDown, share, shareT, kShare, g, gT, hiss, hissG, sr;
     bool held;
     uint32_t me;
     Rng rng;
@@ -73,6 +74,7 @@ void control(Mem m, const Ctl& c, bool first) {
         if (first) S.inc[i] = f / sr;
     }
     S.held = c.held;
+    if (S.held) S.rest = float(.12 * sr); // (the bag gives for a moment after the fingers stop: a gap in the tune is not one in the drones)
     S.kUp = float(1 / ((o.env.a < 5 ? 5 : o.env.a) * .001 * sr));
     S.kDown = float(1 - s88m::exp(-4.6 / ((o.env.r < 30 ? 30 : o.env.r) * .001 * sr)));
     S.gT = .30f * clip(c.pos, 0, 1); S.hissG = clip(o.breath / 100, 0, 1);
@@ -81,7 +83,8 @@ void control(Mem m, const Ctl& c, bool first) {
     S.shareT = 1;
     if (c.hand != nullptr) {
         bow::BowHand& H = *c.hand;
-        const bool live = H.model == OURS && c.now >= H.when && double(c.now - H.when) < .05 * sr;
+        // (either way round: a note may start a little later in the block than the block's own time)
+        const bool live = H.model == OURS && std::fabs(double(int64_t(c.now - H.when))) < .05 * sr;
         if (first) {
             if (live) S.env = H.env; // (they were sounding: no new start)
             S.share = live ? 0.f : 1.f;
@@ -103,7 +106,7 @@ inline float at(const float* t, double ph) {
 }
 float tick(Mem m, float) {
     Drones& S = state<Drones>(m);
-    if (S.held) { S.env += S.kUp; if (S.env > 1) S.env = 1; } else S.env = snap0(S.env - S.env * S.kDown);
+    if (S.held) { S.env += S.kUp; if (S.env > 1) S.env = 1; } else if (S.rest > 0) S.rest -= 1; else S.env = snap0(S.env - S.env * S.kDown);
     S.share += S.shareT > S.share ? S.kShare : S.shareT < S.share ? -S.kShare : 0;
     S.share = clip(S.share, 0, 1);
     S.g += (S.gT - S.g) * .002f;

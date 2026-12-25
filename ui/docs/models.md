@@ -153,7 +153,7 @@ phrase.put t=2 bar=1 bars=2 text="d3@2 a3@2 d4@2 e4@2 f4@2 e4@2 d4@2 a3@2 | c4@2
 A flute makes its tone from a stream of air at an edge. A clarinet has one reed on a straight tube, and an oboe has two reeds on a cone. In an accordion the reeds are steel and have their own pitch.
 
 ```spl
-let blown = ["Flute, model", "Piccolo, model", "Recorder, model", "Pan pipes, model", "Shakuhachi, model", "Ocarina, model", "Clarinet, model", "Oboe, model", "English horn, model", "Accordion, model", "Harmonica, model", "Harmonium, model", "Melodica, model"]
+let blown = ["Flute, model", "Piccolo, model", "Recorder, model", "Pan pipes, model", "Shakuhachi, model", "Ocarina, model", "Blown bottle, model", "Whistle, model", "Clarinet, model", "Oboe, model", "English horn, model", "Shehnai, model", "Bagpipe, model", "Accordion, model", "Harmonica, model", "Harmonium, model", "Melodica, model"]
 let wind_ = choice("wind_", "Wind", blown, 0)
 ```
 
@@ -161,6 +161,7 @@ let wind_ = choice("wind_", "Wind", blown, 0)
 song.init
 song.name value=blown[wind_.value]
 song.bpm value=88
+song.key value=7
 preset.load for="fx" slot=2 name="Small hall"
 track.select t=2
 preset.load for="patch" name=blown[wind_.value] t=2
@@ -168,7 +169,7 @@ track.send t=2 k=2 value=25
 phrase.put t=2 bar=1 bars=2 text="g4@3 a4@1 b4@2 d5@2 c5@4 a4@4 | b4@2 g4@2 a4@2 f#4@2 g4@8"
 ```
 
-Listen for the breath at the start of the notes, and for the hollow low notes of the clarinet.
+Listen for the breath at the start of the notes, and for the hollow low notes of the clarinet. The drones of the bagpipe stay on the key of the song, whatever the tune plays.
 
 The next cells play the low winds, with a line of their own.
 
