@@ -1295,6 +1295,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 }
                 tapBank.pushFrame(chanPl, TAP_VOICES, said, 3 * numVoices);
             }
+            st.fourth[t].on = false;
+            for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].fourth)
+                if (const fourth::Unit* u = inserts[t][k].fourthUnit()) u->report(st.fourth[t]);
             if (st.tabletopTrack == t) st.tabletopTrack = -1;
             if (st.tabletopTrack < 0) for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].tabletop) if (const tabletop::Unit* u = inserts[t][k].tabletopUnit()) { u->report(st.tabletop); st.tabletopTrack = t; }
             for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].on) gr = std::max(gr, inserts[t][k].reduction());
