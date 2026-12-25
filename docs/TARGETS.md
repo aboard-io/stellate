@@ -51,7 +51,28 @@ Four of the racks are the classics in [CLASSICS.md](CLASSICS.md) under the names
 - `plugins/bake.mjs` runs the app without a screen and writes down each preset as the song the engine plays, and each parameter as the numbers in that song it moves. The plug-in runs no commands and no SPL.
 - `plugins/page.mjs` puts the page together: `plugins/ui` and only the files of `ui/` it needs. The sound never waits for the page. With the window shut, the engine plays on.
 - `plugins/param-ids.json` is the id of every parameter, which a saved project points at. An id never changes what it means: a parameter that goes keeps its line, and a new one gets a new line at the end (`node plugins/param-ids.mjs`). `tests/plugin-ids.test.mjs` compares the table with the last commit and with what the plug-ins are made of.
+- `plugins/settings.mjs` holds the words for the settings (groups, names, what a switch's places are called) and `LEFT`, the short list of what is not published, each with its reason. The settings themselves come from the app's own descriptions of a rack, a patch, a drum machine, an effect and the Drone Lab. `tests/plugin-settings.test.mjs` fails when there is a setting that is neither published nor on that list.
+- `plugins/ui/moves.js` says what a parameter does to the song and how it reads ("12 ms", "Low, 24 dB"). The page and the bake use it. The shell does the same in C++, and the settings check holds the two together.
 - `plugins/icons.mjs` cuts each icon from the plug-in's own face. Run it again when a face changes.
+
+**What a music program can move.** Every setting, in groups named as on the page, with the ones that matter most first:
+
+| Plug-in | Settings | Plug-in | Settings |
+| --- | --- | --- | --- |
+| West Distributor | 85 | Quintet | 54 |
+| Drone Lab | 466 | Field Case | 68 |
+| Stellate Piano | 61 | Orrery | 177 |
+| Stellate Guitar | 61 | Hundred | 47 |
+| Stellate Strings | 60 | Boom Machine | 53 |
+| Stellate Brass | 73 | Club Machine | 38 |
+| Stellate Winds | 74 | Bucket | 7 |
+| Stellate Struck | 61 | Worn Tape | 13 |
+| Silverfish | 11 | Spring Tank | 6 |
+| Walnut | 40 | Grains | 9 |
+
+Patches, patterns and drawn curves are not numbers. They stay in the saved state.
+
+A move by the host lands in the West Distributor at the start of the block it comes in, eased over 4 ms. In the others a second thread puts it in the song, at most once every 2 ms, and the engine takes it at the next block. It is not placed at an exact sample.
 
 **To build them all:**
 
@@ -63,11 +84,11 @@ It replaces `dist/plugins/` only if it made what is there. If the folder holds a
 
 **Accents on the drum machines.** A MIDI note at velocity 112 or more is an accent, and the Accent knob says how much louder and sharper it is. On the page, press a pad near its top, hold Shift, or turn on the panel's accent button. `tests/s88accent.cpp` checks it in the engine (`Engine::hardAccent`, which only the drum machines set).
 
-**The check** (`plugins/check.mm`) opens each built plug-in as a music program does. It plays every preset and says how loud each is, and that no two are the same. It turns every parameter and says which cannot be heard. It saves, opens again and compares the sound. For an effect, it checks that the sound passes unchanged with the mix at 0, and that the delay told to the host is the true one. With `--picture DIR` it opens the window and keeps a picture of it. On a drum machine it also plays accents, offline and live, in blocks of 1, 64 and 517, and presses each pad to see that it plays the drum its MIDI note plays.
+**The check** (`plugins/check.mm`) opens each built plug-in as a music program does. It plays every preset and says how loud each is, and that no two are the same. It turns the first 16 parameters and says which cannot be heard. It saves, opens again and compares the sound. For an effect, it checks that the sound passes unchanged with the mix at 0, and that the delay told to the host is the true one. With `--picture DIR` it opens the window and keeps a picture of it. On a drum machine it also plays accents, offline and live, in blocks of 1, 64 and 517, and presses each pad to see that it plays the drum its MIDI note plays.
 
 It then plays each one live, with the sound on a second thread: blocks of changing length, a note and a pedal let go while bypassed, 2,000 notes in one block, and presets and parameters changed while it plays. A bypassed effect gives back what came in, as late as the delay it tells the host.
 
-**The other checks.** `plugins/shell-check.cpp` is the shell without JUCE's wrappers. It is given blocks longer than it was told to expect, because JUCE's VST3 wrapper has no room for those and fails before the shell sees them. It also checks which change wins when a preset and automation meet, and that an edit made in one preset never lands in another. `node tests/browser/plugin-pages.mjs` opens the 20 pages in a browser and uses a control, a preset and a key on each.
+**The other checks.** `plugins/settings-check.cpp` (ctest `plugin_settings`) takes every setting of every plug-in. It puts each at its ends and its middle and reads it back, from the host's side and from the song's. It reads the value as text and types that text in. It moves each one while a note sounds, and fails if the sound jumps by more than 0.01 of full scale at each block. It saves, opens again and compares the sound, opens a state from before the settings were there, and sees that a knob turned on the page is one gesture and that the host is never told what it said itself. `--cost` says how long each takes to open and what it costs while nothing plays. `plugins/shell-check.cpp` is the shell without JUCE's wrappers. It is given blocks longer than it was told to expect, because JUCE's VST3 wrapper has no room for those and fails before the shell sees them. It also checks which change wins when a preset and automation meet, and that an edit made in one preset never lands in another. `node tests/browser/plugin-pages.mjs` opens the 20 pages in a browser and uses a control, a preset and a key on each.
 
 **The installer** (`tools/package_mac_vsts.mjs`, `plugins/installer/`) asks for the formats once, then lists the plug-ins by kind, with a line about each. A plug-in is installed in every format that is on. Apps are off until chosen. It can install for everyone, or for one person, in their home folder. Its pages are web pages. `node plugins/installer/look.mjs dist/plugins/pages OUT` draws them in a window like the installer's, in light and dark.
 

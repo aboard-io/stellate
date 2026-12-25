@@ -76,7 +76,7 @@ function tape() {
     box(206 + i * 62, 200, 44, 26, 5, METAL); box(224 + i * 62, 200, 8, 26, 0, c, null); say(n, 228 + i * 62, 241, { ink: '#fff', size: 11 });
   });
   say(msg('plugin-tape'), 290, 120);
-  const on = at('Video mix'), track = at('Video tracking'), drop = at('Video dropouts'), soft = at('Video tone');
+  const on = is('Video on') ? at('Video mix') : 0, track = at('Video tracking'), drop = at('Video dropouts'), soft = at('Video tone');
   const X = 598, Y = 34, w = 214, hh = 158;
   box(X - 16, Y - 16, w + 32, hh + 62, 16, '#4a3a30'); box(X - 6, Y - 6, w + 12, hh + 12, 12, BLACK);
   g.save(); g.beginPath(); g.roundRect(X, Y, w, hh, 16); g.clip(); g.fillStyle = '#101418'; g.fillRect(X, Y, w, hh);
@@ -139,12 +139,12 @@ function grains() {
   }
 }
 
-const DRAW = { bucket, 'worn-tape': tape, 'spring-tank': spring, grains }, GROUPS = { 'worn-tape': [[msg('plugin-tape'), ['Drive', 'Wow', 'Hiss', 'Mix'], 'Stop'], [msg('plugin-video'), ['Video tracking', 'Video ticks', 'Video dropouts', 'Video tone', 'Video mix']], [msg('plugin-out'), ['Output']]], bucket: [[msg('plugin-the-chip'), ['Time', 'Depth', 'Rate', 'Regen'], 'Mode'], [msg('plugin-out'), ['Mix', 'Output']]], 'spring-tank': [[msg('plugin-the-tank'), ['Length', 'Drip', 'Boing'], 'Tanks'], [msg('plugin-out'), ['Mix', 'Output']]], grains: [[msg('plugin-where-from'), ['Position', 'Size', 'Density'], 'Freeze'], [msg('plugin-where-to'), ['Pitch', 'Spread', 'Feedback']], [msg('plugin-out'), ['Mix', 'Output']]] };
+const DRAW = { bucket, 'worn-tape': tape, 'spring-tank': spring, grains }, GROUPS = { 'worn-tape': [[msg('plugin-tape'), ['Drive', 'Wow', 'Hiss', 'Mix'], ['Stop', 'Tape on']], [msg('plugin-video'), ['Video tracking', 'Video ticks', 'Video dropouts', 'Video tone', 'Video mix'], 'Video on'], [msg('plugin-out'), ['Output']]], bucket: [[msg('plugin-the-chip'), ['Time', 'Depth', 'Rate', 'Regen'], 'Mode'], [msg('plugin-out'), ['Mix', 'Output']]], 'spring-tank': [[msg('plugin-the-tank'), ['Length', 'Drip', 'Boing'], 'Tanks'], [msg('plugin-out'), ['Mix', 'Output']]], grains: [[msg('plugin-where-from'), ['Position', 'Size', 'Density'], 'Freeze'], [msg('plugin-where-to'), ['Pitch', 'Spread', 'Feedback']], [msg('plugin-out'), ['Mix', 'Output']]] };
 Object.assign(face, {
   mount(el) {
     const i = n => about.params.findIndex(p => p.name === n), small = about.params.length > 9;
     canvas = h('canvas', { role: 'img', 'aria-label': msg('plugin-at-work', { name: about.name }) });
-    el.append(h('div', { class: 'fx pl' }, h('div', { class: 'fx-pic' }, canvas), h('div', { class: 'sets' }, GROUPS[about.id].map(([name, list, pick]) => h('section', { class: 'pc-mod' }, h('h4', null, name, pick && page.choice(i(pick), pick, { Tanks: msg('plugin-springs'), Freeze: msg('plugin-freeze') }[pick])), h('div', { class: 'kn' }, list.map(n => page.control(i(n), { k: '', label: n.replace(/^Video (.)/, (_, c) => c.toUpperCase()), with: { size: small ? 'S' : 'M', shape: 'cap' } }))))))));
+    el.append(h('div', { class: 'fx pl' }, h('div', { class: 'fx-pic' }, canvas), h('div', { class: 'sets' }, GROUPS[about.id].map(([name, list, pick]) => h('section', { class: 'pc-mod' }, h('h4', null, name, [].concat(pick || []).map(n => page.choice(i(n), n, { Tanks: msg('plugin-springs'), Freeze: msg('plugin-freeze') }[n]))), h('div', { class: 'kn' }, list.map(n => page.control(i(n), { k: '', label: n.replace(/^Video (.)/, (_, c) => c.toUpperCase()), with: { size: small ? 'S' : 'M', shape: 'cap' } }))))))));
     const size = () => { const r = canvas.parentElement; H = r.clientHeight; k = 2 * Math.max(1, page.z || 1); canvas.width = Math.round(r.clientWidth * k); canvas.height = Math.round(H * k); canvas.style.width = r.clientWidth + 'px'; canvas.style.height = H + 'px'; k *= r.clientWidth / W; H /= r.clientWidth / W; g = canvas.getContext('2d'); };
     const resize = () => { size(); settingsChanged = true; };
     resize();
