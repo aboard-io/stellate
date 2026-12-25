@@ -59,8 +59,11 @@ Checked check(const std::string& text) {
     if (!good) c.why = "The patch is not JSON.";
     else if (Cube::read(j, cube, &c.why) && compile(cube, *p, *n, &c.why)) {
         // (made once here, so that a slot whose settings are refused is refused in words and not in silence)
+        // (and once for all its settings: a knob turned makes no room of an effect's again)
+        static std::map<std::string, bool> built; if (built.size() > 64) built.clear();
         Runtime r; Shared s;
-        if (r.build(*p, 48000, false, &c.why) && (!p->anyShared || s.build(*p, 48000, &c.why))) { c.ok = true; c.prog = p; c.num = n; }
+        if (built.count(p->key) != 0) { c.ok = true; c.prog = p; c.num = n; }
+        else if (r.build(*p, 48000, false, &c.why) && (!p->anyShared || s.build(*p, 48000, &c.why))) { c.ok = true; c.prog = p; c.num = n; built[p->key] = true; }
     }
     seen.emplace(text, c);
     return c;

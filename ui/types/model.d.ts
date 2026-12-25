@@ -91,10 +91,11 @@ interface RouteUnit { unit: string; show(a: number): number; unshow(v: number): 
 /** a parameter of an insert, a pack program or a mangle; with a list, the value is an index into it */
 interface ParamDef { id: string; label: string; min: number; max: number; def: number; list?: string[]; help?: string }
 /** an effects-pack program (M.PACK, M.DOOMED): its help, parameters, and a MIX or a KEY when it has one */
-interface PackProgram { help: string; params: ParamDef[]; mix?: number; key?: boolean }
+interface PackProgram { kind?: string; help: string; params: ParamDef[]; mix?: number; key?: boolean }
 /** an insert's kind (M.INSERT_TYPES) */
 interface InsertType {
   /** true: the engine passes the sound as it is, so no menu offers it */ idle?: boolean;
+  /** the shelf it stands on: space, echo, drive... */ kind?: string;
   name: string; params: ParamDef[]; help?: string; steps?: boolean; modes?: string[]; keyed?: boolean; key?: boolean; send?: boolean; mix?: number;
 }
 /** an insert as a track keeps it (M.insert) */

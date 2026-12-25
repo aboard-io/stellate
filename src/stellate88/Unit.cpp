@@ -1,5 +1,6 @@
 // The list of units (Unit.h), what they declare as JSON, and the little maths they share.
 #include "Unit.h"
+#include "UnitFx.h"
 #include "UnitList.h" // (S88_UNITS, written as the engine is built)
 #include "Maths.h"
 #include <algorithm>
@@ -24,6 +25,7 @@ const std::vector<const Decl*>& all() {
 #undef S88_UNIT_LIST
         for (const Decl* d : partDecls()) v.push_back(d);
         for (const Decl* d : kindDecls()) v.push_back(d);
+        for (const Decl* d : fxDecls()) v.push_back(d);
         return v;
     }();
     return list;

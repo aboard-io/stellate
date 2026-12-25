@@ -8,7 +8,7 @@ The euro-systems library brings every Eurorack module at once, and adds a short 
 use "euro-systems"
 ```
 
-It brings in [`euro-sources`](lib-euro-sources.md), [`euro-shapers`](lib-euro-shapers.md), [`euro-control`](lib-euro-control.md), [`euro-sequence`](lib-euro-sequence.md), [`euro-models`](lib-euro-models.md), [`euro-voices`](lib-euro-voices.md), [`euro-cube`](lib-euro-cube.md), [`euro-units`](lib-euro-units.md), [`euro-tools`](lib-euro-tools.md), [`euro-sound`](lib-euro-sound.md), and their functions work too.
+It brings in [`euro-sources`](lib-euro-sources.md), [`euro-shapers`](lib-euro-shapers.md), [`euro-control`](lib-euro-control.md), [`euro-sequence`](lib-euro-sequence.md), [`euro-models`](lib-euro-models.md), [`euro-voices`](lib-euro-voices.md), [`euro-cube`](lib-euro-cube.md), [`euro-units`](lib-euro-units.md), [`euro-effects`](lib-euro-effects.md), [`euro-tools`](lib-euro-tools.md), [`euro-sound`](lib-euro-sound.md), and their functions work too.
 
 Start a rack for a case with `use "euro-systems"`, and make the case with `eurorack`.
 

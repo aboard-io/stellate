@@ -58,6 +58,10 @@ struct Decl {
     // text, and the config read, once, off the audio thread: every control block has it in Block::data
     std::string (*shape)(const Json& config) = nullptr;
     std::shared_ptr<const void> (*read)(const Json& config) = nullptr;
+    // (a unit of the instrument's that is an effect, UnitFx.cpp) what it gives is shared out among the notes that hear it, so
+    // that four of them together have it once, not four times; what turns its settings is their average; and the last note
+    // stays until it is quiet
+    bool spread = false;
     int findIn(const std::string& n) const { for (size_t i = 0; i < in.size(); ++i) if (n == in[i].name) return int(i); return -1; }
     int findOut(const std::string& n) const { for (size_t i = 0; i < out.size(); ++i) if (n == out[i].name) return int(i); return -1; }
     int findPort(const std::string& n) const { for (size_t i = 0; i < port.size(); ++i) if (n == port[i].name) return int(i); return -1; }

@@ -32,6 +32,7 @@ room there is. The cabinets', the matrix's and the west modules stand in the sam
 | Model | BAR, SKIN, BELL, THROAT, PIPE; BOW, HAMMER, REED, LIPS, FOLD, JET, STRING, BODY, TUBE, WOOD, OPEN STRINGS, CROWD, DOOR STOP, CELLO, ANVIL, GRAND, TINE, CLARINET, TRUMPET, NEURAL |
 | Filter | LADDER, STATE FILTER, DIODE FILTER, LOW PASS GATE, POLE MIXER, THREE PEAKS |
 | Shape | VCA, FOLDER, RING, DRIVE, CRUSHER, PHASER, THREE BANDS, ECHO, SPRINGS, CUBE MIX, SUB OCTAVES, BUCKETS, FOUR FADES, WAVE CLOUD, TOP AND BOTTOM |
+| Effects | every effect of the machine, by kind: [Effects as modules](RACKS.md#effects-as-modules) |
 | Source | OSCILLATOR, COMPLEX OSC, HARMONICS, SWARM, NOISE, ENDLESS, MIXTURE, CHASER, DIGITAL NOISE |
 | Voice | MONO32, ACID BOX, POLY SUB, DRUM88, KICK, SNARE, HATS |
 
@@ -131,6 +132,7 @@ Those with the engine's models, measured later on a busy machine where `eurorack
 | Empty jacks and fixed sums folded away before compiling | `lean` in `ui/os/core/rack-passes.js` |
 | The modules | `ui/spl/libraries/modular/euro*.spl` |
 | The patches | `ui/spl/racks/eurorack*.spl` |
+| The effects as modules | `ui/os/core/rack-fx.js`, `euro-effects.spl` |
 | The caps, scales and colours | `ui/kit/rack-faces.js` |
 | Tests | `tests/eurorack.test.mjs`, `tests/browser/eurorack.mjs` |
 

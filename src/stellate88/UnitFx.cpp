@@ -1,0 +1,184 @@
+// AN EFFECT IN A SLOT (docs/RACKS.md, "Effects as modules"): every insert of the machine's as a unit, by this one adapter.
+// Nothing here knows an effect by what it does: a unit is made for each name in INSERT_NAMES, "fx:HALL", with as many
+// settings as insertKnobs() says, and one more, "fx:program", runs a microcode effect that its config holds. What a
+// setting is called, its ends and where it starts are the page's (ui/model.js, INSERT_TYPES), read by os/core/rack-fx.js.
+//
+// It stands once for the track (Life::Instrument): one echo hears every note, and rings on from one to the next. An
+// insert's code takes a block, so 16 samples are gathered, run and given out: 16 late here, and 16 more on the way back
+// to the voices (graph::lag). A setting's jack is read once a block, and the insert glides between.
+//
+// config: { mode, steps (a TRANCE GATE's), program (a microcode effect's), scale, key }
+#include "Unit.h"
+#include "UnitFx.h"
+#include "Insert.h"
+#include "Maths.h"
+#include "Model.h"
+#include <cmath>
+#include <deque>
+
+namespace s88 {
+namespace unit {
+namespace {
+
+constexpr int BLOCK = 16, SETTINGS = 16;
+constexpr float FLOOR = 3e-5f; // (under this it is silence: the rack's own, UnitRack.cpp)
+
+struct FxDecl { Decl d; int type = 0; };
+struct Tuned { int key = 0; uint16_t scale = 0xAB5; }; // the song's key, which some follow
+
+// how long it may be silent and still have something to say, in seconds: an echo's gap, a reverb's pre-delay
+double gapOf(int type, const mc::Prog* p) {
+    if (type == INS_USER) return p != nullptr && !p->lines.empty() ? 2.2 : .05;
+    switch (type) {
+    case INS_ECHO: case INS_PINGPONG: case INS_TAPEECHO: case INS_PINGPONG2: case INS_MAILECHO: case INS_FIRECHO:
+    case INS_BBD: case INS_CLOUD: case INS_GRANULAR: case INS_CHOPPER: case INS_REVERSE: return 2.2;
+    case INS_HALL: case INS_PLATE: case INS_ROOM: case INS_GATED: case INS_SHIMMER: case INS_SHOEBOX:
+    case INS_SPRING: case INS_HALL16: case INS_TANK: case INS_CONVOLVER: return .4;
+    default: return .05;
+    }
+}
+
+struct Fx final : Unit {
+    enum { InL, InR, Key, Mix, P1 };
+    InsertProc ip; InsertSlot slot;
+    const Tuned* tuned = nullptr; Tuned mine;
+    int settings = 4, at = 0, since = 0; double gap = .05;
+    float inL[BLOCK] = {}, inR[BLOCK] = {}, side[BLOCK] = {}, outL[BLOCK] = {}, outR[BLOCK] = {};
+    double beat = 0, step = 0, bpm = 120, time = -1, hz = 440; float vel = 1; bool held = false;
+    int still = 1 << 30, idle = 1 << 30; // the samples since it gave a sound, and since it was given one
+    float open = 1;                      // (what hisses by itself is shut when nothing has come in for a while)
+
+    void reset() override {
+        ip.reset(); at = since = 0; time = -1; still = idle = 1 << 30; open = 0;
+        for (int i = 0; i < BLOCK; ++i) inL[i] = inR[i] = side[i] = outL[i] = outR[i] = 0;
+    }
+    void start(const NoteOn&) override {}
+    void control(const Block& b) override {
+        // (it was asleep, with something still in it: what it held is over)
+        if (time >= 0 && b.song.time - time > .1 && !done()) reset();
+        time = b.song.time; beat = b.song.beat; step = b.song.step; bpm = b.song.bpm; since = 0;
+        hz = b.hz; vel = b.vel; held = b.held;
+        tuned = b.data != nullptr ? static_cast<const Tuned*>(b.data) : &mine;
+    }
+    void run(const float* in) {
+        slot.mix = in[Mix];
+        for (int i = 0; i < settings; ++i) slot.p[i] = in[P1 + i];
+        Clock c; c.sr = sr; c.bpm = bpm; c.inc16 = step * 4; c.running = true; // (the beat runs on when the song is stopped)
+        c.pos16 = (beat + step * (since - BLOCK)) * 4;
+        FxCtx x; x.pos16 = c.pos16; x.inc16 = c.inc16; x.bpm = bpm; x.running = true;
+        x.keyPc = tuned->key; x.scale = tuned->scale; x.seed = 0x5338u;
+        x.held = held; x.velocity = vel;
+        x.note = int(std::lround(69 + 12 * s88m::log2(std::max(1.0, hz) / 440)));
+        const bool keyed = plug(Key);
+        x.side = keyed ? side : nullptr;
+        const bool given = loudest(inL, inR) > FLOOR;
+        for (int i = 0; i < BLOCK; ++i) { outL[i] = inL[i]; outR[i] = inR[i]; }
+        ip.process(slot, outL, outR, BLOCK, c, 0x5338u, &x, keyed && insertKeyed(slot.type) ? side : nullptr);
+        idle = given ? 0 : idle + (idle < 1 << 29 ? BLOCK : 0);
+        const bool shut = idle > int((gap + .4) * sr) && hisses();
+        const float to = shut ? 0.f : 1.f, k = float(BLOCK / (.02 * sr));
+        for (int i = 0; i < BLOCK; ++i) {
+            open += (to - open) * k / BLOCK * (shut ? .2f : 1.f);
+            if (shut) { outL[i] *= open; outR[i] *= open; }
+            if (!std::isfinite(outL[i]) || !std::isfinite(outR[i])) outL[i] = outR[i] = 0;
+        }
+        still = given || loudest(outL, outR) > FLOOR ? 0 : still + (still < 1 << 29 ? BLOCK : 0);
+    }
+    static float loudest(const float* l, const float* r) {
+        float m = 0; for (int i = 0; i < BLOCK; ++i) m = std::max(m, std::max(std::fabs(l[i]), std::fabs(r[i]))); return m;
+    }
+    // tape, vinyl and the like sound with nothing going in: here they run only while the rack is played
+    bool hisses() const {
+        switch (slot.type) {
+        case INS_TAPE: case INS_LOFI: case INS_VINYL: case INS_VHS: case INS_LAUGH: case INS_USER: case INS_AMP: case INS_TAPEECHO: return true;
+        default: return false;
+        }
+    }
+    void end(const float* in, float* out) override {
+        out[0] = outL[at]; out[1] = outR[at];
+        inL[at] = in[InL]; inR[at] = plug(InR) ? in[InR] : in[InL]; side[at] = in[Key];
+        if (!plug(InL) && plug(InR)) inL[at] = in[InR];
+        ++since;
+        if (++at == BLOCK) { at = 0; run(in); }
+    }
+    bool done() const override { return still > int(gap * sr); }
+};
+
+const FxDecl& declOf(const Decl& d);
+int scaleOf(const Json& c) { return c["scale"].integer(0xAB5); }
+
+std::unique_ptr<Unit> make(const Decl& d, const Json& config, double sr, std::string* why) {
+    auto u = std::make_unique<Fx>();
+    const int type = declOf(d).type;
+    u->decl = &d; u->sr = sr; u->slot.type = type; u->settings = insertKnobs(type);
+    u->slot.mode = std::min(insertModes(type), std::max(0, config["mode"].integer(0)));
+    u->slot.steps = config["steps"].integer(0xFFFF); // (a TRANCE GATE's)
+    if (type == INS_CONVOLVER) u->slot.mode = std::min(u->slot.mode, CONV_SAMPLE - 1); // (a recording of the song's own: an insert's only)
+    u->ip.prepare(sr, true, true, true);
+    if (type == INS_USER) {
+        auto song = std::make_unique<Song>();
+        song->micro.push_back(mc::fromJson(config["program"]));
+        const mc::Prog& p = song->micro.front();
+        if (!p.ok) { if (why) *why = "the effect does not run: " + p.error; return nullptr; }
+        u->slot.prog = 0; u->gap = gapOf(type, &p);
+        u->ip.provisionMicro(u->slot, *song);
+    } else {
+        u->gap = gapOf(type, nullptr);
+        u->ip.provisionRing(type); u->ip.provisionPack(type); u->ip.provision(type); u->ip.provisionConv(u->slot);
+    }
+    u->mine = { config["key"].integer(0), uint16_t(scaleOf(config)) }; u->tuned = &u->mine;
+    u->reset();
+    return u;
+}
+
+const char* keep(const std::string& s) { static std::deque<std::string> all; all.push_back(s); return all.back().c_str(); }
+
+FxDecl declare(int type) {
+    static const char* const P[SETTINGS] = { "p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "p12", "p13", "p14", "p15", "p16" };
+    FxDecl f; Decl& d = f.d; f.type = type;
+    d.name = type == INS_USER ? "fx:program" : keep(std::string("fx:") + INSERT_NAMES[type]);
+    d.tip = type == INS_USER ? "A microcode effect. config: its program" : "One of the machine's effects";
+    const auto sound = [&](const char* n, const char* tip) { d.in.push_back({ n, "", -1, 1, 0, Rate::Audio, Curve::Lin, tip }); };
+    sound("left", "What it hears"); sound("right", "Its right side: the left, until a cord is in it");
+    sound("key", "Another sound it listens to");
+    d.in.push_back({ "mix", "", 0, 100, 100, Rate::Audio, Curve::Lin, "From the sound as it came to the effect alone" });
+    for (int i = 0; i < insertKnobs(type); ++i) d.in.push_back({ P[i], "", 0, 100, insertUnset(type, i), Rate::Audio, Curve::Lin, "A setting" });
+    d.out = { { "sound", "The effect, its left side" }, { "other", "Its right side" } };
+    d.need = { type == INS_USER ? 4 : std::max(1, fxSlots(INS_COST[type])), 1, false };
+    d.life = Life::Instrument; d.make = make; d.spread = true;
+    d.shape = [](const Json& c) {
+        const Json& p = c["program"];
+        return std::to_string(c["mode"].integer(0)) + "/" + std::to_string(c["steps"].integer(0xFFFF)) + (p.isNull() ? "" : "|" + std::to_string(std::hash<std::string>()(p.dump())));
+    };
+    d.read = [](const Json& c) -> std::shared_ptr<const void> {
+        auto t = std::make_shared<Tuned>(); t->key = c["key"].integer(0); t->scale = uint16_t(scaleOf(c)); return t;
+    };
+    return f;
+}
+const std::deque<FxDecl>& table() {
+    static const std::deque<FxDecl> t = [] {
+        std::deque<FxDecl> v;
+        for (int i = INS_OFF + 1; i < INS_COUNT; ++i) if (i != INS_EXT_HW) v.push_back(declare(i)); // (that one is a cable to a box, and does nothing yet)
+        return v;
+    }();
+    return t;
+}
+const FxDecl& declOf(const Decl& d) { for (const FxDecl& f : table()) if (&f.d == &d) return f; return table().front(); }
+
+} // namespace
+
+int fxSlots(int cycles) { return (cycles + 29) / 30; } // (a price is three cycles a nanosecond, a slot ten nanoseconds)
+bool fxHeavy(const Decl& d, const Json& config) {
+    if (!d.spread) return false;
+    const FxDecl& f = declOf(d);
+    if (f.type == INS_USER) { const mc::Prog p = mc::fromJson(config["program"]); return p.ok && fxSlots(p.cost) >= fxHeavySlots; }
+    if (f.type == INS_CONVOLVER) return fxSlots(convolverCost(mc::impulseSecs(config["mode"].integer(0)))) >= fxHeavySlots;
+    return d.need.slots >= fxHeavySlots;
+}
+const std::vector<const Decl*>& fxDecls() {
+    static const std::vector<const Decl*> v = [] { std::vector<const Decl*> q; for (const FxDecl& f : table()) q.push_back(&f.d); return q; }();
+    return v;
+}
+
+} // namespace unit
+} // namespace s88

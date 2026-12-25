@@ -1,5 +1,6 @@
 // The graph of Graph.h: a patch read, made into a Program and Numbers, and run.
 #include "Graph.h"
+#include "UnitFx.h"
 #include "Maths.h"
 #include <algorithm>
 #include <cmath>
@@ -230,6 +231,9 @@ bool compile(const Cube& cube, Program& P, Numbers& N, std::string* why) {
     std::vector<int> mark(P.slots.size(), 0);
     struct Walk { static void go(int s, const Program& P, std::vector<int>& m, std::vector<int>& out) { if (m[size_t(s)]) return; m[size_t(s)] = 1; for (const auto& c : P.cables) if (c.to == s && c.from >= 0) go(c.from, P, m, out); out.push_back(s); } };
     for (size_t s = 0; s < P.slots.size(); ++s) Walk::go(int(s), P, mark, P.order);
+    int heavy = 0;
+    for (const auto& s : P.slots) heavy += unit::fxHeavy(*s.d, s.config) ? 1 : 0;
+    if (heavy > unit::fxHeavyMost) return fail(why, "The patch has more than " + std::to_string(unit::fxHeavyMost) + " heavy effects");
     P.key.clear();
     for (const auto& s : P.slots) P.key += s.key + "\n";
     for (const auto& c : P.cables) P.key += std::to_string(c.from) + "." + std::to_string(c.out) + ">" + std::to_string(c.to) + "." + std::to_string(c.in) + "\n";
@@ -351,6 +355,10 @@ void Runtime::start(const NoteOn& n, const Context& c) {
     tail = 1; fresh = n.slur ? 0 : 1;
     if (!n.slur) { uint32_t x = n.seed * 2654435761u; x ^= x >> 15; src[S_RANDOM] = float(x >> 8) / 8388608.f - 1; }
     if (shared) shared->quiet = 0;
+    if (shared && !side) {
+        shared->newest = this; shared->hz = c.hz; shared->vel = c.vel;
+        if (!n.slur) { part = 1.f / float(shared->were.count + 1); partStep = 0; }
+    }
     for (size_t s = 0; s < st.size(); ++s) if (st[s].mine) { St& q = st[s]; q.dead = false; NoteOn m = n; m.slur = n.slur && P->slots[s].life != Life::Note; q.u->start(m); q.awake = n.slur && q.awake; }
     rows(c, fresh != 0);
 }
@@ -469,7 +477,12 @@ void Runtime::inputs(const Context& c, bool now) {
 void Runtime::control(const Context& c) {
     clock = c.now; const bool now = fresh != 0;
     rows(c, now);
-    if (shared && !side) shared->quiet = 0;
+    if (shared && !side) {
+        shared->quiet = 0; ++shared->here.count; shared->here.held += c.held ? 1 : 0;
+        if (shared->newest == this) shared->hz = c.hz;
+        const float to_ = 1.f / float(std::max(1, shared->were.count)), k = float(c.n) / float(c.n + .004 * sr);
+        partStep = now ? 0.f : (to_ - part) * k / float(std::max(1, c.n));
+    }
     // which slots are played at this place: heard, or feeding or joined to something
     for (size_t s = 0; s < st.size(); ++s) {
         St& q = st[s]; if (!q.mine || q.dead) continue;
@@ -485,7 +498,10 @@ void Runtime::control(const Context& c) {
     inputs(c, now);
     Block b; b.expr = c.expr; b.hz = c.hz; b.vel = c.vel; b.held = c.held; b.n = c.n; b.song = c.song; b.song.time = double(c.now) / sr;
     const bool told = c.num != nullptr && c.num->data.size() == st.size() && !leaving;
-    for (size_t s = 0; s < st.size(); ++s) { St& q = st[s]; if (q.mine && q.awake && !q.dead) { b.in = q.val; b.data = told ? c.num->data[s].get() : nullptr; q.u->control(b); } }
+    for (size_t s = 0; s < st.size(); ++s) { St& q = st[s]; if (q.mine && q.awake && !q.dead) {
+        const bool fx = side && P->slots[s].d->spread; // (an effect knows what is played: the instrument's others never did)
+        b.hz = fx && shared->hz > 0 ? shared->hz : c.hz; b.held = fx ? shared->were.held > 0 : c.held; b.vel = fx ? shared->vel : c.vel;
+        b.in = q.val; b.data = told ? c.num->data[s].get() : nullptr; q.u->control(b); } }
     for (size_t k = 0; k < P->joints.size(); ++k) if (jointOf[k] >= 0) {
         const float* v = &cur[size_t(P->joints[k].num)];
         const auto &A = st[size_t(P->joints[k].a)], &B = st[size_t(P->joints[k].b)];
@@ -506,7 +522,7 @@ void Runtime::gather(int s) {
         if (w.from < 0) x = ampl[size_t(k)] * src[w.out];
         else if (st[size_t(w.from)].mine) x = ampl[size_t(k)] * st[size_t(w.from)].out[w.out];
         else if (side) { float& f = shared->feed[size_t(k)][size_t(clock & (ring - 1))]; x = f; f = 0; } // (a voice's cable to the instrument, its amount already in it)
-        else x = shared ? ampl[size_t(k)] * shared->run.st[size_t(w.from)].gone[w.out][size_t((clock - lag) & (ring - 1))] : 0.f;
+        else x = shared ? ampl[size_t(k)] * shared->run.st[size_t(w.from)].gone[w.out][size_t((clock - lag) & (ring - 1))] * (P->slots[size_t(w.from)].d->spread ? part : 1.f) : 0.f;
         if (w.in >= n) { q.val[w.in] += x; continue; }
         const In& I = S.d->in[size_t(w.in)];
         if (I.curve == Curve::Log) { const float e = x * s88m::log2(I.hi / I.lo); q.val[w.in] = std::min(I.hi, std::max(I.lo, q.val[w.in] * s88m::exp2(std::min(40.f, std::max(-40.f, e))))); }
@@ -530,6 +546,7 @@ void Runtime::tick(float in, float& L, float& R) {
     src[S_IN] = std::isfinite(in) ? std::min(8.f, std::max(-8.f, in)) : 0.f;
     src[S_TRACK] = otherLeft > 0 ? *other : 0.f; if (otherLeft > 0) { ++other; --otherLeft; }
     for (size_t k = 0; k < ampl.size(); ++k) ampl[k] += amplStep[k];
+    part += partStep;
     for (int s : P->order) { St& q = st[size_t(s)]; if (q.mine && q.awake && !q.dead && !q.ported && !q.after) { gather(s); run(s); } }
     if (!begun.empty()) {
         for (int s : begun) {
@@ -546,7 +563,12 @@ void Runtime::tick(float in, float& L, float& R) {
     }
     for (int s : P->order) { St& q = st[size_t(s)]; if (q.mine && q.awake && !q.dead && !q.ported && q.after) { gather(s); run(s); } }
     if (!side && shared) // the voice's cables into the instrument
-        for (size_t k = 0; k < P->cables.size(); ++k) { const auto& w = P->cables[k]; if (w.audio && !st[size_t(w.to)].mine && w.from >= 0 && st[size_t(w.from)].mine) shared->feed[k][size_t(clock & (ring - 1))] += ampl[k] * st[size_t(w.from)].out[w.out]; }
+        for (size_t k = 0; k < P->cables.size(); ++k) {
+            const auto& w = P->cables[k]; if (!w.audio || st[size_t(w.to)].mine || w.from < 0 || !st[size_t(w.from)].mine) continue;
+            const Decl& d = *P->slots[size_t(w.to)].d; // (into an effect's setting: the notes' average)
+            const float g = d.spread && w.in < int(d.in.size()) && d.in[size_t(w.in)].lo >= 0 ? part : 1.f;
+            shared->feed[k][size_t(clock & (ring - 1))] += ampl[k] * g * st[size_t(w.from)].out[w.out];
+        }
     float l = 0, r = 0;
     for (size_t s = 0; s < st.size(); ++s) {
         St& q = st[s];
@@ -562,11 +584,19 @@ void Runtime::tick(float in, float& L, float& R) {
     l = bend(l); r = bend(r);
     ++clock;
     const float a = std::max(std::fabs(l), std::fabs(r)); peak = a > peak ? a : peak * .9997f;
-    if (src[S_GATE] == 0 && !side && !always) { bool over = true; for (const St& q : st) if (q.mine && q.awake && !q.dead && !q.u->done()) { over = false; break; } if (over) tail = std::max(0.f, tail - float(1 / (.006 * sr))); }
+    if (src[S_GATE] == 0 && !side && !always) { bool over = true; for (const St& q : st) if (q.mine && q.awake && !q.dead && !q.u->done()) { over = false; break; } if (over && !waits()) tail = std::max(0.f, tail - float(1 / (.006 * sr))); }
     L = l * tail; R = r * tail;
 }
 
-bool Runtime::done() const { return always ? false : tail <= 0 || (src[S_GATE] == 0 && peak < 2e-5f && age > .05 * sr); }
+bool Runtime::done() const { return always ? false : tail <= 0 || (src[S_GATE] == 0 && peak < 2e-5f && age > .05 * sr && !waits()); }
+bool Runtime::waits() const {
+    if (shared == nullptr || side || shared->newest != this) return false;
+    for (size_t s = 0; s < P->slots.size(); ++s) {
+        const St& q = shared->run.st[s];
+        if (P->slots[s].d->spread && q.u && q.awake && !q.dead && !q.u->done()) return true;
+    }
+    return false;
+}
 double Runtime::energy() const { double e = joints.energy(); for (const St& q : st) if (q.mine) e += q.u->energy(); return e; }
 double Runtime::work() const { double e = 0; for (const St& q : st) if (q.mine) e += q.u->work(); return e; }
 double Runtime::lost() const { double e = joints.heat(); for (const St& q : st) if (q.mine) e += q.u->lost(); return e; }
@@ -619,7 +649,7 @@ void Shared::take(Shared& was, const Context& c) {
             if (a >= 0 && b >= 0) { bus[size_t(a)] = was.bus[size_t(b)]; was.bus[size_t(b)] = {}; }
         }
     }
-    quiet = was.quiet; level = was.level; was.quiet = 1 << 30; was.run.reset();
+    quiet = was.quiet; level = was.level; hz = was.hz; vel = was.vel; was.quiet = 1 << 30; was.run.reset();
 }
 
 void Shared::render(const Context& c, float* L, float* R, int n) {
@@ -630,6 +660,7 @@ void Shared::render(const Context& c, float* L, float* R, int n) {
     float most = 0;
     for (int i = 0; i < n; ++i) { float l = 0, r = 0; run.tick(0, l, r); L[i] += l; R[i] += r; most = std::max(most, std::fabs(l) + std::fabs(r)); }
     level = most;
+    were = here; here = {};
     if (most < 1e-5f) quiet += n; else quiet = 0;
 }
 

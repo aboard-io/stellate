@@ -116,6 +116,15 @@ export async function pages() {
     if (w.why) body.push('This function has no example here. ' + stop(w.why), ''); else body.push(...await example(w.example, (lib ? lib + ' ' : '') + f)); body.push(...related(w.see || [], id)); return body;
   }
 
+  /** every effect that can be a module, by kind, as os/core/rack-fx.js reads them */
+  function effectModules() {
+    const X = F.w.S88RackFx, cell = x => String(x).replace(/\|/g, '\\|'), out = ['## The effects', ''];
+    for (const [kind] of X.KINDS) { const list = X.all().filter(d => d.kind === kind), title = kind[0].toUpperCase() + kind.slice(1); if (!list.length) continue;
+      out.push('### ' + title, '', ...rows(title + ' effects', ['Name', 'Settings', 'Heavy'], list.map(d => ['`' + cell(d.name) + '`',
+        (d.modes ? ['MODE'] : []).concat(d.settings.map(q => q.name), d.mix == null ? [] : ['MIX']).map(cell).join(', '), X.slotsOf(d.cost(0)) >= X.HEAVY ? 'Yes' : 'No']))); }
+    return out;
+  }
+
   // ---------------------------------------------------------------- the libraries
   for (const [n, L] of Object.entries(F.libraries)) {
     if (L.screen) continue; now = 'lib-' + n; const W = words.libraries[n] || {}, fs = Object.entries(L.funcs), body = [];
@@ -126,6 +135,7 @@ export async function pages() {
     if (fs.length) body.push(...rows('Functions of ' + n, ['Function', 'What it does'], wordy.map(([f]) => ['[`' + f + '`](#' + slug(f) + ')', firstSentence(((W.functions || {})[f] || {}).about) || firstSentence(plain(L.funcs[f].comment))])));
     for (const [f, d] of wordy) body.push(...await entry(f, (W.functions || {})[f] || {}, d, 'library function', n + ' ' + f, n));
     if (table.length) { body.push('## ' + (W.tableTitle || 'The rest of ' + n), '', W.tableIntro || '', '', ...rows(W.tableTitle || 'The rest of ' + n, ['Function', 'What it does'], table.map(([f, d]) => ['`' + f + '(' + d.params.join(', ') + ')`', stop(((W.functions || {})[f] || {}).about)])), ...(await example(W.tableExample, n + ' table'))); }
+    if (W.effects) body.push(...effectModules());
     page('lib-' + n, 'The ' + n + ' library', need('page', 'lib-' + n, W.about, L.comment.split('\n')[0]), body.concat(relatedPages(W, chapters)));
   }
 
