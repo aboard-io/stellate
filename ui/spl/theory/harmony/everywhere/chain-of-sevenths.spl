@@ -1,0 +1,24 @@
+# @title A chain of sevenths
+# @about A chain of sevenths: each root a fifth below the last, all the way round to home.
+
+let example = {
+  name: "A chain of sevenths",
+  kind: "chord cycle",
+  place: "Italy and the rest of Europe in the 1600s, and jazz since the 1920s",
+  region: "Everywhere",
+  who: "Baroque composers, songwriters and jazz players",
+  bpm: 96,
+  parts: [
+    {name: "BASS", sound: "Upright bass, model", text: "e1@4 g1@4 b1@4 ab1@4 | a1@4 c2@4 e2@4 c#2@4 | d2@4 f2@4 a2@4 ab1@4 | g1@4 b1@4 d2@4 b1@4 | c2@4 e2@4 g2@4 bb1@4 | a1@4 c2@4 e2@4 c#2@4 | d2@4 f2@4 a2@4 ab1@4 | g1@4 b1@4 d2@4 f1@4"},
+    {name: "CHORDS", sound: "Tine piano, FM", text: "[b3,d4,e4,g4]@4 -@2 [b3,d4,e4,g4]@4 -@6 | [a3,c4,e4,g4]@4 -@2 [a3,c4,e4,g4]@4 -@6 | [a3,c4,d4,f4]@4 -@2 [a3,c4,d4,f4]@4 -@6 | [b3,d4,f4,g4]@4 -@2 [b3,d4,f4,g4]@4 -@6 | [b3,c4,e4,g4]@4 -@2 [b3,c4,e4,g4]@4 -@6 | [a3,c4,e4,g4]@4 -@2 [a3,c4,e4,g4]@4 -@6 | [a3,c4,d4,f4]@4 -@2 [a3,c4,d4,f4]@4 -@6 | [b3,d4,f4,g4]@4 -@2 [b3,d4,f4,g4]@4 -@6"},
+    {name: "TUNE", sound: "Vibraphone, model", text: "-@4 g5@4 f#5@2 g5@2 d5@4 | e5@12 -@4 | -@4 f5@4 e5@2 f5@2 c5@4 | d5@12 -@4 | e5@6 d5@2 b4@8 | c5@6 b4@2 a4@8 | f4@4 a4@4 c5@4 e5@4 | d5@12 -@4"},
+  ],
+  marks: [{at: 0, len: 16, says: "Em7"}, {at: 16, len: 16, says: "Am7"}, {at: 32, len: 16, says: "Dm7"}, {at: 48, len: 16, says: "G7"}, {at: 64, len: 16, says: "Cmaj7"}, {at: 80, len: 16, says: "Am7"}, {at: 96, len: 16, says: "Dm7"}, {at: 112, len: 16, says: "G7"}],
+  use: "The seventh of each chord falls by a step into the next. So two voices walk down while the bass leaps.",
+  varies: "Baroque composers often take it through every step of the key. In jazz each chord may turn into a seventh chord that leans on the next.",
+  sure: "sources",
+  source: ["Piston, Harmony", "Levine, The Jazz Theory Book", "The tune and the voices: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/everywhere/chain-of-sevenths" thing=example play=true

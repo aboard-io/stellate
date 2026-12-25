@@ -1,0 +1,24 @@
+# @title The flat two
+# @about The flat two: a chord one key over home stands in for V.
+
+let example = {
+  name: "The flat two",
+  kind: "chord cycle",
+  place: "Jazz since the 1940s",
+  region: "North America",
+  who: "Bebop players and arrangers",
+  bpm: 116,
+  parts: [
+    {name: "BASS", sound: "Upright bass, model", text: "d2@4 f2@4 a2@4 d2@4 | c#2@4 f2@4 ab2@4 c#2@4 | c2@4 e2@4 g2@4 a2@4 | c2@4 e2@4 g2@4 c#2@4 | d2@4 f2@4 a2@4 d2@4 | c#2@4 f2@4 ab2@4 c#2@4 | c2@4 e2@4 g2@4 a2@4 | c2@4 e2@4 g2@4 c#2@4"},
+    {name: "CHORDS", sound: "Upright piano, model", text: "[c4,d4,f4,a4]@4 -@2 [c4,d4,f4,a4]@4 -@6 | [b3,c#4,f4,ab4]@4 -@2 [b3,c#4,f4,ab4]@4 -@6 | [b3,c4,e4,g4]@4 -@2 [b3,c4,e4,g4]@4 -@6 | [b3,c4,e4,g4]@4 -@2 [b3,c4,e4,g4]@4 -@6 | [c4,d4,f4,a4]@4 -@2 [c4,d4,f4,a4]@4 -@6 | [b3,eb4,f4,ab4]@4 -@2 [b3,eb4,f4,ab4]@4 -@6 | [c4,e4,g4,a4]@4 -@2 [c4,e4,g4,a4]@4 -@6 | [c4,e4,g4,a4]@4 -@2 [c4,e4,g4,a4]@4 -@6"},
+    {name: "TUNE", sound: "Vibraphone, model", text: "-@4 a4@4 c5@4 f5@4 | f5@8 db5@4 b4@4 | b4@12 -@4 | -@16 | a5@4 f5@4 d5@4 c5@4 | b4@4 ab4@4 f4@4 eb4@4 | e4@12 -@4 | -@16"},
+  ],
+  marks: [{at: 0, len: 16, says: "Dm7"}, {at: 16, len: 16, says: "D♭7"}, {at: 32, len: 32, says: "Cmaj7"}, {at: 64, len: 16, says: "Dm7"}, {at: 80, len: 16, says: "D♭9"}, {at: 96, len: 32, says: "C6"}],
+  use: "G7 and D flat 7 share two notes, F and B, and those are the restless ones. So one can stand where the other stood, and the bass slides down by single keys.",
+  varies: "Jazz players call it a tritone substitution.",
+  sure: "sources",
+  source: ["Levine, The Jazz Theory Book", "The tune and the voices: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/united-states/flat-two" thing=example play=true

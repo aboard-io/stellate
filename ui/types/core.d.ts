@@ -725,6 +725,27 @@ interface S88RhythmApi {
 }
 declare var S88Rhythm: S88RhythmApi;
 
+// ======================================================================= changes.js, chord-help.js: the chord lessons, and what a chord does
+/** a partial of a low note: so many times as fast, cents over it, the nearest key, and how far it lies from that key */
+interface ChangesPartial { k: number; cents: number; note: number; off: number }
+interface S88ChangesApi {
+  note(name: string): { letter: number; pc: number };
+  read(word: string): { word: string; degree: number; root: number; kind: string; small: boolean } | null;
+  show(word: string): string; tones(word: string, key: string): { pc: number; over: number; name: string }[]; name(word: string, key: string): string;
+  wordOf(notes: number[], key: string): string; names(notes: number[], key: string): string[];
+  voices(word: string, key: string, prev?: number[], middle?: number): number[]; shape(tones: { pc: number; over: number }[], prev?: number[]): number[]; low(pc: number, prev?: number): number;
+  text(notes: number[], len: number, v?: string): string; MANNERS: string[];
+  play(places: { word: string; notes?: number[]; len: number }[], o: { key: string; manner?: string; hits?: number[]; shape?: boolean }): { chords: string; bass: string; voiced: number[][] };
+  partial(k: number, low?: number): ChangesPartial; tuning(): { name: string; scale: number[]; keyed: number };
+}
+declare var S88Changes: S88ChangesApi;
+interface S88ChordHelpApi {
+  /** what the chord in a bar does, what often comes next (as the song would hold it), and where the shelf lets you hear it */
+  say(song: any, where: number | { p: number; i: number }): { does: string; a: Record<string, any>; next: any[]; thing: string } | null;
+  find(song: any, bar: number): { p: number; i: number } | null;
+}
+declare var S88ChordHelp: S88ChordHelpApi;
+
 // ======================================================================= world.js: window.S88World, the theory shelf
 /** a rhythm, a scale or a tuning of ui/spl/theory (docs/THEORY-PLAN.md has every field) */
 interface WorldThing {

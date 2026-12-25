@@ -1,0 +1,24 @@
+# @title Two, five, one in minor
+# @about Two, five, one in minor: ii7 flat five, V7 and a minor home.
+
+let example = {
+  name: "Two, five, one in minor",
+  kind: "chord cycle",
+  place: "Jazz, in the United States first and then everywhere",
+  region: "North America",
+  who: "Jazz players",
+  bpm: 112,
+  parts: [
+    {name: "BASS", sound: "Upright bass, model", text: "d2@4 f2@4 ab2@4 ab1@4 | g1@4 b1@4 d2@4 b1@4 | c2@4 eb2@4 g2@4 a2@4 | c2@4 eb2@4 g2@4 c#2@4 | d2@4 f2@4 ab2@4 ab1@4 | g1@4 b1@4 d2@4 b1@4 | c2@4 eb2@4 g2@4 a2@4 | c2@4 eb2@4 g2@4 c#2@4"},
+    {name: "CHORDS", sound: "Tine piano, FM", text: "[c4,d4,f4,ab4]@4 -@2 [c4,d4,f4,ab4]@4 -@6 | [b3,d4,f4,g4]@4 -@2 [b3,d4,f4,g4]@4 -@6 | [a3,c4,eb4,g4]@4 -@2 [a3,c4,eb4,g4]@4 -@6 | [a3,c4,eb4,g4]@4 -@2 [a3,c4,eb4,g4]@4 -@6 | [ab3,c4,d4,f4]@4 -@2 [ab3,c4,d4,f4]@4 -@6 | [g3,b3,d4,f4]@4 -@2 [g3,b3,d4,f4]@4 -@6 | [g3,bb3,c4,eb4]@4 -@2 [g3,bb3,c4,eb4]@4 -@6 | [g3,a3,c4,eb4]@4 -@2 [g3,a3,c4,eb4]@4 -@6"},
+    {name: "TUNE", sound: "Tenor sax, model", text: "-@4 ab4@4 c5@4 d5@4 | b4@8 ab4@4 f4@4 | eb4@12 -@4 | -@16 | f5@4 d5@4 c5@4 ab4@4 | g4@4 b4@4 d5@4 f5@4 | eb5@12 d5@4 | c5@12 -@4"},
+  ],
+  marks: [{at: 0, len: 16, says: "Dm7♭5"}, {at: 16, len: 16, says: "G7"}, {at: 32, len: 32, says: "Cm6"}, {at: 64, len: 16, says: "Dm7♭5"}, {at: 80, len: 16, says: "G7"}, {at: 96, len: 16, says: "Cm7"}, {at: 112, len: 16, says: "Cm6"}],
+  use: "The first chord has a low fifth, A flat, and the second keeps that note as its flat ninth in the tune. It gives the way home its shadow.",
+  varies: "The home chord may have a sixth, a seventh, or neither.",
+  sure: "sources",
+  source: ["Levine, The Jazz Theory Book", "The tune and the voices: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/united-states/two-five-one-minor" thing=example play=true

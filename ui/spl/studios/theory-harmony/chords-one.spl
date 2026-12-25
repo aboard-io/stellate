@@ -1,0 +1,19 @@
+# @title One chord
+# @icon loop
+# @order 9
+# @about Eight bars that stay where they are, and what moves instead
+use "room"
+use "changes"
+
+let room = {
+  title: "One chord", surface: "changes", key: "D", manner: "vamp", bpm: 116, band: {chords: "Tonewheel organ, model", bass: "Finger bass, model", tune: "Soprano sax, model"},
+  lesson: [
+    with_keys(playing("Stay, and play", "The chord will not change. Play twelve notes of the row.", ["i7", "i7", "i7", "i7", "i7", "i7", "i7", "i7"], ["D", "E", "F", "G", "A", "B", "C"], 12, 5, "Nothing pulled you anywhere. With one chord, the line and the beat do the travelling.")),
+    arriving("Keep the count", "Nothing marks the start but your counting. Tap as bar 1 comes round.", ["i7", "i7", "i7", "i7", "i7", "i7", "i7", "i7"], [1], 2, "Eight bars, held in the body. Dancers and players feel the round though no chord tells them."),
+    of_these(playing("The bright note", "Play B six times over the chord. Play the others between, if you like.", ["i7", "i7", "i7", "i7"], ["A", "B", "C", "D"], 6, 1, "In D minor you would expect B flat. With B the row is called D dorian, and jazz players of about 1960 loved its light."), ["B"]),
+    filling("Next door and back", "Put ii7 in the second place and the fourth.", ["i7", "i7", "i7", "i7"], ["i7", "ii7"], ["i7", "ii7", "i7", "ii7"], "The same row of notes, one step up. It sways, and home has not moved."),
+    filling("One lift", "Put ♭ii7 in bars 5 and 6.", ["i7", "i7", "i7", "i7", "i7", "i7", "i7", "i7"], ["i7", "bii7"], ["i7", "i7", "i7", "i7", "bii7", "bii7", "i7", "i7"], "Everything went up by one key, and came back. After so long in one place, that is an event."),
+    from_chords(making("Your own eight", "Change one bar or more, and come back to i7.", ["i7", "ii7", "bii7", "IV7", "bVII"], 1, ["i7"], "Funk bands, modal jazz and many West African styles stay on one ground, and change what is on top of it."), ["i7", "i7", "i7", "i7", "i7", "i7", "i7", "i7"]),
+    keeping("Add your eight bars to your song.", "A chord does not have to go anywhere.")
+  ]
+}

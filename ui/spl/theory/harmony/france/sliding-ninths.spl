@@ -1,0 +1,22 @@
+# @title Sliding ninths
+# @about Sliding ninths: rich chords that float by and resolve nothing.
+
+let example = {
+  name: "Sliding ninths",
+  kind: "parallel chords",
+  place: "Paris, about 1890 to 1920",
+  region: "Europe",
+  who: "Debussy, Ravel and others of their time, and jazz arrangers after them",
+  bpm: 72,
+  parts: [
+    {name: "BASS", sound: "Double bass, model", text: "c2@16 | bb1@16 | ab1@16 | bb1@16 | c2@16 | d2@16 | eb2@16 | c2@16"},
+    {name: "CHORDS", sound: "Aah choir, cube", text: "[c4,e4,g4,bb4,d5]@16 | [bb3,d4,f4,ab4,c5]@16 | [ab3,c4,eb4,f#4,bb4]@16 | [bb3,d4,f4,ab4,c5]@16 | [c4,e4,g4,bb4,d5]@16 | [d4,f#4,a4,c5,e5]@16 | [eb4,g4,bb4,c#5,f5]@16 | [c4,e4,g4,bb4,d5]@16"},
+  ],
+  marks: [{at: 0, len: 16, says: "C9"}, {at: 16, len: 16, says: "B♭9"}, {at: 32, len: 16, says: "A♭9"}, {at: 48, len: 16, says: "B♭9"}, {at: 64, len: 16, says: "C9"}, {at: 80, len: 16, says: "D9"}, {at: 96, len: 16, says: "E♭9"}, {at: 112, len: 16, says: "C9"}],
+  use: "Each of these chords would lean on another in a textbook of the time. Side by side they are colours, and none of them has to go anywhere.",
+  sure: "sources",
+  source: ["Persichetti, Twentieth-Century Harmony", "The chords: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/france/sliding-ninths" thing=example play=true

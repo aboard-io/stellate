@@ -1,0 +1,20 @@
+# @title Sevenths
+# @icon stairs
+# @order 5
+# @about A fourth note on top, which can lean or can rest
+use "room"
+use "changes"
+
+let room = {
+  title: "Sevenths", surface: "changes", key: "C", manner: "song", bpm: 96, band: {chords: "Tine piano, FM", bass: "Finger bass, model", tune: "Vibraphone, model"},
+  lesson: [
+    choosing("A little more lean", "Hear both. Choose the one where the third chord leans more.", [way("First", ["I", "IV", "V7", "I"]), way("Second", ["I", "IV", "V", "I"])], 1, "It has a fourth note. Counted from the root of the chord it is the seventh, so the chord is V7."),
+    growing("Add the seventh", "Add a note on top of G B D. Then lower it by one key, to F.", ["I", "V", "V", "I"], 2, "G B D F", "Four notes, each a third over the last. F and B are the restless pair in it."),
+    with_keys(landing("Let it fall", "Play F over V7, and E when home comes.", ["I", "V7", "I", "V7"], ["D", "E", "F", "G"], [["F", 2], ["F", 4], ["E", 1], ["E", 3]], 6, "F falls to E, as B rises to C. In a major key the seventh of V likes to go down by a step.")),
+    growing("One that rests", "Add a note on top of C E G. This time leave it where it lands.", ["I", "IV", "I", "IV"], 1, "C E G B", "That is a major seventh, Imaj7. It has a seventh and wants to go nowhere. Soul and bossa nova come home to it."),
+    finding("Find the restless one", "All four have a seventh. Press the one that wants to move on most.", ["Imaj7", "vi7", "ii7", "V7"], [4], "V7. The others are colours, and this one is a push."),
+    filling("A chain of them", "It starts on iii7. Put in vi7, ii7 and V7, in that order.", ["iii7", "", "", ""], ["ii7", "iii7", "vi7", "V7"], ["iii7", "vi7", "ii7", "V7"], "Each root is a fifth under the last: E, A, D, G. Baroque composers and jazz players both love this road."),
+    from_chords(making("Your own", "Change three places or more, with sevenths in them.", ["Imaj7", "ii7", "iii7", "IVmaj7", "V7", "vi7"], 3, [], "In the blues even home has a flat seventh, and it is at rest there. That is the next lesson."), ["Imaj7", "Imaj7", "Imaj7", "Imaj7"]),
+    keeping("Add your sevenths to your song.", "A seventh can push, and it can glow.")
+  ]
+}

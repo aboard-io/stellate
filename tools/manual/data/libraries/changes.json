@@ -1,0 +1,316 @@
+{
+ "about": "The `changes` library makes the steps of a chord lesson. Each function returns one step, which says what the learner does and how the lesson checks it.",
+ "intro": "A lesson is a room with the surface `\"changes\"` and a list of these steps. A few chords go round, each in a place, and places are counted from 1. A chord is a numeral counted from the major scale on the home note: `I`, `iv`, `V7`, `ii7`, `Imaj7`, `bVI`. Small letters are minor. A `b` in front means one key lower.",
+ "guide": [
+  "theory",
+  "studios"
+ ],
+ "functions": {
+  "finding": {
+   "about": "Asks for the places where a chord is, by ear. The names are hidden until they are found.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "chords": "(list) The chords, one for each place, such as `[\"I\", \"IV\", \"V\", \"I\"]`. An empty string is an empty place.",
+    "at": "(list) The places to press, counted from 1.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = finding(\"Hear it leave\", \"Press the chord that leans.\", [\"I\", \"I\", \"V\", \"I\"], [3], \"That is V.\")\nsay one.goal"
+  },
+  "arriving": {
+   "about": "Asks for taps as the music comes to some places.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "chords": "(list) The chords, one for each place, such as `[\"I\", \"IV\", \"V\", \"I\"]`. An empty string is an empty place.",
+    "at": "(list) The places to tap at, counted from 1.",
+    "n": "(number) How many taps.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = arriving(\"Come home\", \"Tap as home comes.\", [\"I\", \"V\"], [1], 4, \"That is home.\")\nsay one.goal"
+  },
+  "keeping_time": {
+   "about": "Asks for steady taps, one every so many steps.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "chords": "(list) The chords, one for each place, such as `[\"I\", \"IV\", \"V\", \"I\"]`. An empty string is an empty place.",
+    "every": "(number) How many steps from tap to tap. A bar has 16.",
+    "n": "(number) How many taps.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = keeping_time(\"The thumb\", \"Tap with the bass.\", [\"I\", \"V7\"], 8, 8, \"Twice a bar.\")\nsay one.goal"
+  },
+  "filling": {
+   "about": "Asks for chords in their places, from a few to choose from.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "chords": "(list) The chords, one for each place, such as `[\"I\", \"IV\", \"V\", \"I\"]`. An empty string is an empty place.",
+    "choices": "(list) The chords to choose from.",
+    "want": "(list) What the places hold when the step is done.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = filling(\"Bring it home\", \"Put home in the last place.\", [\"I\", \"V\", \"\"], [\"I\", \"V\"], [\"I\", \"V\", \"I\"], \"V, then I.\")\nsay one.goal"
+  },
+  "sliding": {
+   "about": "Asks the learner to move whole chords up and down.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "chords": "(list) The chords, one for each place, such as `[\"I\", \"IV\", \"V\", \"I\"]`. An empty string is an empty place.",
+    "by": "(string) `\"scale\"` for a step of the key's own notes, `\"keys\"` for one key with the shape kept.",
+    "want": "(list) What the places hold when the step is done.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = sliding(\"Slide\", \"Move the second chord up two keys.\", [\"I\", \"I\"], \"keys\", [\"I\", \"II\"], \"The shape stayed.\")\nsay one.goal"
+  },
+  "bending": {
+   "about": "Asks the learner to move the notes of one chord, a key at a time.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "chords": "(list) The chords, one for each place, such as `[\"I\", \"IV\", \"V\", \"I\"]`. An empty string is an empty place.",
+    "at": "(number) The place of the chord, counted from 1.",
+    "want": "(string) The notes it ends with, such as `\"C Eb G\"`.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = bending(\"One key lower\", \"Lower the middle note.\", [\"I\"], 1, \"C Eb G\", \"Now it is minor.\")\nsay one.goal"
+  },
+  "growing": {
+   "about": "Works as `bending` does, and lets the learner add a note on top.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "chords": "(list) The chords, one for each place, such as `[\"I\", \"IV\", \"V\", \"I\"]`. An empty string is an empty place.",
+    "at": "(number) The place of the chord, counted from 1.",
+    "want": "(string) The notes it ends with, such as `\"G B D F\"`.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = growing(\"Add the seventh\", \"Add a note, and lower it to F.\", [\"V\"], 1, \"G B D F\", \"That is V7.\")\nsay one.goal"
+  },
+  "playing": {
+   "about": "Asks for a number of notes over the chords.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "chords": "(list) The chords, one for each place, such as `[\"I\", \"IV\", \"V\", \"I\"]`. An empty string is an empty place.",
+    "row": "(list) The names of the notes to play on.",
+    "n": "(number) How many notes.",
+    "kinds": "(number) How many of them have to differ.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = playing(\"Play along\", \"Play eight notes.\", [\"i7\"], [\"D\", \"F\", \"G\", \"A\", \"C\"], 8, 3, \"All of them fit.\")\nsay one.goal"
+  },
+  "of_these": {
+   "about": "Makes a step made by `playing` count only some of its notes.",
+   "params": {
+    "s": "(map) A step.",
+    "names": "(list) The names of the notes that count."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = of_these(playing(\"The bright note\", \"Play B four times.\", [\"i7\"], [\"A\", \"B\", \"C\"], 4, 1, \"That is the sixth.\"), [\"B\"])\nsay one.goal"
+  },
+  "landing": {
+   "about": "Asks for notes over the chords where they belong.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "chords": "(list) The chords, one for each place, such as `[\"I\", \"IV\", \"V\", \"I\"]`. An empty string is an empty place.",
+    "row": "(list) The names of the notes to play on.",
+    "pairs": "(list) Lists of a note and the place it belongs to, such as `[\"F\", 2]`.",
+    "n": "(number) How many notes.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = landing(\"Let it fall\", \"Play F over V7, then E.\", [\"V7\", \"I\"], [\"E\", \"F\"], [[\"F\", 1], [\"E\", 2]], 4, \"F falls to E.\")\nsay one.goal"
+  },
+  "choosing": {
+   "about": "Lets the learner hear two or more ways and choose one.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "ways": "(list) The ways to hear it, each made by `way`, `way_in` or `way_of_partials`.",
+    "answer": "(number) The right one, counted from 1.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = choosing(\"Finished, or not\", \"Choose the finished one.\", [way(\"First\", [\"V\", \"I\"]), way(\"Second\", [\"I\", \"V\"])], 1, \"It came home.\")\nsay one.goal"
+  },
+  "way": {
+   "about": "Makes one way for `choosing`.",
+   "params": {
+    "name": "(string) What its button says.",
+    "chords": "(list) The chords, one for each place, such as `[\"I\", \"IV\", \"V\", \"I\"]`. An empty string is an empty place."
+   },
+   "returns": "a way for the list `ways` of `choosing`",
+   "example": "use \"changes\"\nlet one = way(\"First\", [\"I\", \"V\"])\nsay one.name"
+  },
+  "way_in": {
+   "about": "Makes one way for `choosing`, from another home note.",
+   "params": {
+    "name": "(string) What its button says.",
+    "key": "(string) The home note, such as `\"A\"`.",
+    "chords": "(list) The chords, one for each place, such as `[\"I\", \"IV\", \"V\", \"I\"]`. An empty string is an empty place."
+   },
+   "returns": "a way for the list `ways` of `choosing`",
+   "example": "use \"changes\"\nlet one = way_in(\"First\", \"A\", [\"i\", \"iv\"])\nsay one.name"
+  },
+  "way_of_partials": {
+   "about": "Makes one way for `choosing` from the partials of a low note.",
+   "params": {
+    "name": "(string) What its button says.",
+    "partials": "(list) The numbers of the partials.",
+    "exact": "(boolean) True for the partials as they are, false for the nearest keys of a piano."
+   },
+   "returns": "a way for the list `ways` of `choosing`",
+   "example": "use \"changes\"\nlet one = way_of_partials(\"First\", [1, 2, 3], true)\nsay one.name"
+  },
+  "moving": {
+   "about": "Asks the learner to move all the chords to another home note.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "chords": "(list) The chords, one for each place, such as `[\"I\", \"IV\", \"V\", \"I\"]`. An empty string is an empty place.",
+    "homes": "(list) The home notes to choose from.",
+    "to": "(string) The home note that ends the step.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = moving(\"Home can move\", \"Press G.\", [\"I\", \"V\"], [\"C\", \"G\"], \"G\", \"The pull did not change.\")\nsay one.goal"
+  },
+  "fingers": {
+   "about": "Asks for the rhythm of a guitarist's fingers over two bars. The room has the manner `\"bossa\"`.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "chords": "(list) The chords, one for each place, such as `[\"I\", \"IV\", \"V\", \"I\"]`. An empty string is an empty place.",
+    "from": "(list) The eighths they play on at first, counted from 1 to 16.",
+    "at": "(list) The eighths they play on when the step is done.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = fingers(\"The fingers\", \"Move them off the beat.\", [\"Imaj7\", \"V7\"], [1, 5], [1, 4, 7], \"They lean on the thumb.\")\nsay one.goal"
+  },
+  "stacking": {
+   "about": "Asks the learner to add partials of a low note and take them out.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "from": "(list) The numbers of the partials that sound at first.",
+    "want": "(list) The numbers of the partials that sound when the step is done.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = stacking(\"Open up a note\", \"Add 2 and 3.\", [1], [1, 2, 3], \"They were inside it.\")\nsay one.goal"
+  },
+  "making": {
+   "about": "Leaves the chords to the learner.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "choices": "(list) The chords to choose from.",
+    "n": "(number) How many places have to change.",
+    "ends": "(list) The chords it may end on. An empty list takes any.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = making(\"Your own\", \"Change two places.\", [\"I\", \"V\"], 2, [\"I\"], \"That is yours.\")\nsay one.goal"
+  },
+  "keeping": {
+   "about": "Makes the last step, which puts the learner's chords in the song.",
+   "params": {
+    "ask": "(string) The sentence that says what to do.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = keeping(\"Add your chords to your song.\", \"Home and away.\")\nsay one.goal"
+  },
+  "in_key": {
+   "about": "Makes a step start from another home note.",
+   "params": {
+    "s": "(map) A step.",
+    "key": "(string) The home note, such as `\"Eb\"`."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = in_key(finding(\"Hear it leave\", \"Press the chord that leans.\", [\"I\", \"I\", \"V\", \"I\"], [3], \"That is V.\"), \"G\")\nsay one.goal"
+  },
+  "in_manner": {
+   "about": "Makes a step play its chords in another manner.",
+   "params": {
+    "s": "(map) A step.",
+    "manner": "(string) `\"held\"`, `\"broken\"`, `\"song\"`, `\"walk\"`, `\"blues\"`, `\"vamp\"`, `\"bossa\"` or `\"still\"`."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = in_manner(finding(\"Hear it leave\", \"Press the chord that leans.\", [\"I\", \"I\", \"V\", \"I\"], [3], \"That is V.\"), \"walk\")\nsay one.goal"
+  },
+  "at_tempo": {
+   "about": "Makes a step start at a tempo.",
+   "params": {
+    "s": "(map) A step.",
+    "bpm": "(number) The tempo in beats a minute."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = at_tempo(finding(\"Hear it leave\", \"Press the chord that leans.\", [\"I\", \"I\", \"V\", \"I\"], [3], \"That is V.\"), 90)\nsay one.goal"
+  },
+  "from_chords": {
+   "about": "Gives a step the chords it starts from.",
+   "params": {
+    "s": "(map) A step.",
+    "chords": "(list) The chords, one for each place, such as `[\"I\", \"IV\", \"V\", \"I\"]`. An empty string is an empty place."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = from_chords(making(\"Your own\", \"Change a place.\", [\"I\", \"V\"], 1, [], \"That is yours.\"), [\"I\", \"I\"])\nsay one.goal"
+  },
+  "lasting": {
+   "about": "Sets how long each chord of a step lasts.",
+   "params": {
+    "s": "(map) A step.",
+    "steps": "(number) The length in steps. A bar has 16."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = lasting(finding(\"Hear it leave\", \"Press the chord that leans.\", [\"I\", \"I\", \"V\", \"I\"], [3], \"That is V.\"), 8)\nsay one.goal"
+  },
+  "with_tune": {
+   "about": "Adds a tune over the chords of a step.",
+   "params": {
+    "s": "(map) A step.",
+    "text": "(string) The tune, as the theory shelf writes one: `\"e5@4 g5@4 -@8\"`."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = with_tune(finding(\"Hear it leave\", \"Press the chord that leans.\", [\"I\", \"I\", \"V\", \"I\"], [3], \"That is V.\"), \"e5@32 d5@16 c5@16\")\nsay one.goal"
+  },
+  "with_keys": {
+   "about": "Shows the sounding chord on the keys of a piano.",
+   "params": {
+    "s": "(map) A step."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = with_keys(finding(\"Hear it leave\", \"Press the chord that leans.\", [\"I\", \"I\", \"V\", \"I\"], [3], \"That is V.\"))\nsay one.goal"
+  },
+  "named": {
+   "about": "Shows the names of the chords in a step.",
+   "params": {
+    "s": "(map) A step."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = named(finding(\"Hear it leave\", \"Press the chord that leans.\", [\"I\", \"I\", \"V\", \"I\"], [3], \"That is V.\"))\nsay one.goal"
+  },
+  "unnamed": {
+   "about": "Hides the names of the chords in a step.",
+   "params": {
+    "s": "(map) A step."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"changes\"\nlet one = unnamed(finding(\"Hear it leave\", \"Press the chord that leans.\", [\"I\", \"I\", \"V\", \"I\"], [3], \"That is V.\"))\nsay one.goal"
+  }
+ }
+}

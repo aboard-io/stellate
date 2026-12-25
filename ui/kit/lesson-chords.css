@@ -1,0 +1,47 @@
+/* The chord lessons (ui/lesson-views-chords.js): the places, the piano under them, and what this step gives your hands */
+.cy { display: grid; gap: 18px; max-width: 760px; min-width: 0; align-content: start; }
+.lr-body.lr-changes { align-items: start; }
+.cy-places { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 8px; }
+.cy-place { position: relative; display: grid; place-content: center; justify-items: center; gap: 3px; min-height: 104px; min-width: 0; padding: 14px 4px 8px; border: 0; border-radius: var(--r); box-shadow: var(--lift); background: var(--up); color: var(--ink); font: 500 14px var(--sans); }
+button.cy-place { cursor: pointer; }
+.cy-places.is-many .cy-place { min-height: 78px; }
+.cy-place small { position: absolute; left: 9px; top: 7px; font: 600 12px var(--sans); color: var(--mut); }
+.cy-place b { font: 600 24px/1.1 var(--sans); white-space: nowrap; } .cy-place b.is-long { font-size: 19px; }
+.cy-place span { min-height: 1.2em; color: var(--mut); white-space: nowrap; }
+.cy-place.is-empty { background: none; box-shadow: inset 0 0 0 1.5px var(--line); }
+.cy-place.is-sel { outline: 3px solid var(--blue); outline-offset: 2px; }
+.cy-place.is-right { box-shadow: var(--lift), inset 0 -5px 0 var(--green); }
+.cy-place i { position: absolute; right: 8px; top: 7px; font: 700 13px var(--sans); color: var(--green); }
+.cy-place.is-now { background: var(--pl-ink); color: #fff; } .cy-place.is-now small, .cy-place.is-now span, .cy-place.is-now i { color: inherit; }
+.cy-place.is-hint { background: var(--green); color: #fff; } .cy-place.is-hint small, .cy-place.is-hint span { color: inherit; }
+.cy-keys svg { display: block; width: 100%; height: auto; }
+.cy-hands { display: grid; gap: 14px; } .cy > [hidden] { display: none; } .cy-hands p { margin: 0; }
+.cy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; max-width: 760px; }
+.cy-b { display: inline-grid; place-content: center; justify-items: center; gap: 2px; min-height: 48px; min-width: 48px; padding: 6px 14px; border: 0; border-radius: var(--r); background: var(--up); box-shadow: var(--lift); color: var(--ink); font: 600 16px/1.2 var(--sans); cursor: pointer; touch-action: manipulation; }
+.cy-b small { font: 500 12px var(--sans); color: var(--mut); }
+.cy-grid .cy-b { min-height: 60px; padding: 6px; font-size: 18px; white-space: nowrap; }
+.cy-b[aria-pressed=true] { background: var(--pl-ink); color: #fff; } .cy-b[aria-pressed=true] small { color: inherit; }
+.cy-b:disabled { opacity: .45; cursor: default; }
+.cy-b:focus-visible, .cy-place:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.cy-voices { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 96px)); gap: 8px; }
+.cy-voice { display: grid; gap: 6px; text-align: center; } .cy-voice b { padding: 4px 0; font: 600 24px var(--sans); }
+.cy-pads { display: grid; grid-template-columns: repeat(var(--n, 7), minmax(0, 1fr)); gap: 5px; }
+.cy-pads .cy-b { min-height: 96px; min-width: 0; padding: 4px 0; font-size: 20px; } .cy-pads .cy-b.is-lit { background: var(--pl-ink); color: #fff; } .cy-b.is-lit small { color: inherit; }
+.cy-pad { min-height: 108px; width: 100%; font-size: 19px; box-shadow: var(--lift), 0 5px 0 #c3cacb; } .cy-pad.is-lit { background: var(--pl-ink); color: #fff; box-shadow: inset 0 2px 6px rgb(0 0 0 / 40%); }
+.cy-hand { display: grid; gap: 10px; }
+.cy-hits { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 5px; }
+.cy-hit { display: grid; align-content: space-between; justify-items: center; min-height: 72px; min-width: 0; padding: 7px 0; border: 0; border-radius: 8px; background: none; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--mut); font: 600 13px var(--sans); cursor: pointer; }
+.cy-hit::after { content: ""; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--line); }
+.cy-hit[aria-pressed=true] { background: var(--up); box-shadow: var(--lift); color: var(--ink); } .cy-hit.is-thumb, .cy-hit.is-thumb[aria-pressed=true] { border-bottom: 5px solid var(--ink); } .cy-hit[aria-pressed=true]::after { background: var(--blue); box-shadow: none; }
+.cy-hit.is-now { outline: 3px solid var(--ink); outline-offset: -1px; } .cy-hit:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.cy-partials { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; } .cy-partials .cy-b { min-height: 72px; min-width: 0; padding: 4px 0; font-size: 20px; }
+.cy-said { margin: 0; min-height: 1.4em; font: 600 15px/1.4 var(--sans); } .cy-said.is-no { color: #a93a38; } .cy-said.is-yes { color: #17633f; }
+@media (max-width: 640px) {
+  .cy { gap: 14px; } .cy-place { min-height: 84px; padding-top: 16px; } .cy-places.is-many .cy-place { min-height: 64px; } .cy-places.is-form .cy-place { min-height: 54px; padding-top: 12px; }
+  .cy-place b { font-size: 21px; } .cy-place b.is-long { font-size: 15px; } .cy-places.is-many b.is-long { margin-top: 8px; font-size: 13.5px; } .cy-place span { font-size: 13px; } .cy-places.is-form b { font-size: 18px; }
+  .cy-b { min-height: 48px; } .cy-b small.is-key { display: none; } .cy-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .cy-grid .cy-b { min-height: 56px; min-width: 0; font-size: 16px; }
+  .cy-voices { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); } .cy-hits { grid-template-columns: repeat(8, minmax(0, 1fr)); } .cy-hit { min-height: 56px; } .cy-partials { grid-template-columns: repeat(4, minmax(0, 1fr)); } .cy-partials .cy-b { min-height: 56px; }
+  .cy-keys.is-wide text { display: none; }
+  .cy-hands { position: sticky; bottom: 0; z-index: 4; margin: 0 -14px; padding: 8px 14px 14px; background: var(--bg); } .lr:has(.cy) .lr-learned.is-empty { display: none; }
+}

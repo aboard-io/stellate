@@ -1,0 +1,20 @@
+# @title Bossa nova chords
+# @icon laneBounce
+# @order 11
+# @about A thumb that keeps the beat, fingers that do not, and soft sevenths
+use "room"
+use "changes"
+
+let room = {
+  title: "Bossa nova chords", surface: "changes", key: "D", manner: "bossa", bpm: 124, band: {chords: "Nylon guitar, model", bass: "Nylon guitar, model", tune: "Flute, model"},
+  lesson: [
+    keeping_time("The thumb", "The low strings are the thumb. Tap with it.", ["Imaj7", "Imaj7", "ii7", "V7"], 8, 8, "Steady, twice a bar. In Rio around 1958 one guitar took the place of a samba band, and the thumb is its big drum."),
+    fingers("The fingers", "Put the fingers on 1, 4, 7, 11 and 14.", ["Imaj7", "Imaj7", "ii7", "V7"], [1, 5, 9, 13], [1, 4, 7, 11, 14], "Most of them land between the thumb's beats. This is one common pattern, and each guitarist has others."),
+    bending("A softer home", "The top note is C sharp. Lower it by two keys, to B.", ["Imaj7"], 1, "D F# A B", "Now it is a sixth chord, D6. Guitarists change between the two to keep a long home alive."),
+    filling("A bright step", "Put II7 in the second place and ii7 in the third.", ["Imaj7", "", "", "V7"], ["Imaj7", "II7", "ii7", "V7"], ["Imaj7", "II7", "ii7", "V7"], "One note fell by one key between II7 and ii7. The shape of the hand hardly changes."),
+    filling("Slide into home", "Put ♭II7 in the last place.", ["Imaj7", "II7", "ii7", "V7"], ["V7", "bII7"], ["Imaj7", "II7", "ii7", "bII7"], "The bass goes down by single keys, E, E flat, D. Bossa nova took it from samba and from jazz, and gave it back to both."),
+    {set: {chords: ["Imaj7", "II7", "ii7", "bII7"]}, goal: "Your own hand", ask: "Move the fingers: change two strokes or more.", hand: true, show: [], check: {changes: {made: {n: 2, ends: []}}, waits: true}, recap: "Leave the thumb alone and it all still swings."},
+    making("Your own chords", "Now change two chords or more.", ["Imaj7", "I6", "II7", "ii7", "bII7", "V7", "iv6"], 2, [], "Sung quietly, close to the microphone: that is part of the style too."),
+    keeping("Add your bossa to your song.", "The thumb keeps time, the fingers lean on it, and the chords melt into each other.")
+  ]
+}

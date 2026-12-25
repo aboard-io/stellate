@@ -1,0 +1,24 @@
+# @title A minor home
+# @about A minor home: i, iv and VII, with no sharp pull.
+
+let example = {
+  name: "A minor home",
+  kind: "chord cycle",
+  place: "Folk and popular song in many countries",
+  region: "Everywhere",
+  who: "Singers, folk players and rock bands",
+  bpm: 92,
+  parts: [
+    {name: "BASS", sound: "Double bass, model", text: "a1@16 | d2@16 | g2@16 | a2@16 | f2@16 | d2@16 | g2@16 | a2@16"},
+    {name: "CHORDS", sound: "Nylon guitar, model", text: "a3@2 c4@2? e4@2? c4@2? e4@2? c4@2? e4@2? c4@2? | a3@2 d4@2? f4@2? d4@2? f4@2? d4@2? f4@2? d4@2? | b3@2 d4@2? g4@2? d4@2? g4@2? d4@2? g4@2? d4@2? | c4@2 e4@2? a4@2? e4@2? a4@2? e4@2? a4@2? e4@2? | c4@2 f4@2? a4@2? f4@2? a4@2? f4@2? a4@2? f4@2? | d4@2 f4@2? a4@2? f4@2? a4@2? f4@2? a4@2? f4@2? | b3@2 d4@2? g4@2? d4@2? g4@2? d4@2? g4@2? d4@2? | c4@2 e4@2? a4@2? e4@2? a4@2? e4@2? a4@2? e4@2?"},
+    {name: "TUNE", sound: "Clarinet, model", text: "e5@6 d5@2 c5@8 | d5@6 e5@2 f5@8 | g5@4 f5@4 d5@4 b4@4 | c5@8 a4@8 | c5@6 d5@2 e5@8 | f5@6 e5@2 d5@8 | b4@4 d5@4 g4@4 b4@4 | a4@12 -@4"},
+  ],
+  marks: [{at: 0, len: 16, says: "Am"}, {at: 16, len: 16, says: "Dm"}, {at: 32, len: 16, says: "G"}, {at: 48, len: 16, says: "Am"}, {at: 64, len: 16, says: "F"}, {at: 80, len: 16, says: "Dm"}, {at: 96, len: 16, says: "G"}, {at: 112, len: 16, says: "Am"}],
+  use: "Only the notes of the plain minor scale are here. The chord before home lies a whole step under it, so home arrives gently.",
+  varies: "Many players raise one note and make the last chord V, which pulls harder. That is the leading note.",
+  sure: "sources",
+  source: ["Piston, Harmony", "The tune and the voices: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/everywhere/minor-home" thing=example play=true

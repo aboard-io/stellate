@@ -1,0 +1,20 @@
+# @title Three chords
+# @icon piano
+# @order 2
+# @about Home, a soft step away, and a strong one
+use "room"
+use "changes"
+
+let room = {
+  title: "Three chords", surface: "changes", key: "G", manner: "song", bpm: 108, band: {chords: "Steel guitar, model", bass: "Upright bass, model", tune: "Flute, model"},
+  lesson: [
+    finding("A softer step", "Home three times, and one new chord. Press it.", ["I", "I", "IV", "I"], [3], "That is IV. It leaves home as V does, but it does not pull you back."),
+    finding("Which one pulls", "Two places are away from home. Press the one that pulls hardest.", ["I", "IV", "V", "I"], [3], "IV opens the door, and V sends you home. In between is where many tunes have their high point."),
+    filling("Build it", "Put IV in the second place and V in the third.", ["I", "", "", "I"], ["I", "IV", "V"], ["I", "IV", "V", "I"], "I, IV, V, I. Country songs, polkas, hymns and early rock and roll can live on these three."),
+    choosing("The gentle ending", "Hear both. Choose the ending that comes home without a push.", [way("First", ["I", "IV", "V", "I"]), way("Second", ["I", "V", "IV", "I"])], 2, "IV to I. Many church choirs sing Amen on it, and players call it plagal."),
+    with_keys(playing("Play along", "Play twelve notes from the row, any of them.", ["I", "IV", "V", "I"], ["G", "A", "B", "C", "D", "E", "F#"], 12, 4, "Those are the seven notes of G major. These three chords hold all seven, so one of the three fits any note of a tune.")),
+    with_tune(filling("Fit chords to a tune", "Put IV where the tune has C and E, and V where it has D and F sharp.", ["I", "", "", "I"], ["I", "IV", "V"], ["I", "IV", "V", "I"], "You chose the chords by the notes the tune leans on. That is all that harmonising asks at first."), "b4@4 d5@4 b4@8 | c5@4 e5@4 c5@8 | d5@4 f#5@4 a4@8 | g4@16"),
+    from_chords(making("Your own", "Change three places or more, and end on I.", ["I", "IV", "V"], 3, ["I"], "Three chords and a tune: people write new ones every day."), ["I", "I", "I", "I"]),
+    keeping("Add your three chords to your song.", "I is home, IV is a step away, and V is the way back.")
+  ]
+}

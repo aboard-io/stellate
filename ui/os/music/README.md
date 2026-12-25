@@ -119,6 +119,16 @@ The theory shelf (docs/THEORY-PLAN.md): the records of ui/spl/theory, by id.
   most like it), `degree`, `say` (what it says of one key: in it, on the way up, down, a rest), `phrase`.
 - A song: `now(song)` (what of the shelf it still keeps to), `why(song)` (what is in it, named, with only what can be counted).
 
+## Public API: `S88Changes`, `S88ChordHelp`
+
+The chords of the harmony lessons, and what a chord does where it stands.
+
+- `S88Changes`: a chord as a word counted from home (`I`, `ii7`, `bVI`). `read`, `tones`, `name`, `wordOf` (the word for some keys),
+  `voices` (each to its nearest note), `play(places, {key, manner})` (what the chords and the bass play, as the shelf writes it),
+  `partial(k)` and `tuning()` (the partials of one low note).
+- `S88ChordHelp.say(song, bar)`: `{does, a, next, thing}`, or null: a message and its words, the chords that often come next as the
+  song holds them, and a thing on the shelf to hear it by. `find(song, bar)`: which chord sounds there.
+
 ## Files
 
 - `theory.js`

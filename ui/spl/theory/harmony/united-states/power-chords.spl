@@ -1,0 +1,23 @@
+# @title Power chords
+# @about Power chords: a root and a fifth, slid along the neck.
+
+let example = {
+  name: "Power chords",
+  kind: "chord cycle",
+  place: "Rock, in the United States and Britain, since the 1950s and 1960s",
+  region: "North America",
+  who: "Rock guitarists",
+  bpm: 132,
+  parts: [
+    {name: "BASS", sound: "Picked bass, model", text: "e1@6 e1@2? b1@8 | g1@6 g1@2? d2@8 | a1@6 a1@2? e2@8 | e1@6 e1@2? b1@8 | e1@6 e1@2? b1@8 | g1@6 g1@2? d2@8 | d2@6 d2@2? a2@8 | e2@6 e2@2? b1@8"},
+    {name: "CHORDS", sound: "Driven guitar, sampled", text: "[e3,b3]@6 [e3,b3]@6 [e3,b3]@4 | [g3,d4]@6 [g3,d4]@6 [g3,d4]@4 | [a3,e4]@6 [a3,e4]@6 [a3,e4]@4 | [e3,b3]@6 [e3,b3]@6 [e3,b3]@4 | [e3,b3]@6 [e3,b3]@6 [e3,b3]@4 | [g3,d4]@6 [g3,d4]@6 [g3,d4]@4 | [d3,a3]@6 [d3,a3]@6 [d3,a3]@4 | [e3,b3]@6 [e3,b3]@6 [e3,b3]@4"},
+  ],
+  marks: [{at: 0, len: 16, says: "E5"}, {at: 16, len: 16, says: "G5"}, {at: 32, len: 16, says: "A5"}, {at: 48, len: 32, says: "E5"}, {at: 80, len: 16, says: "G5"}, {at: 96, len: 16, says: "D5"}, {at: 112, len: 16, says: "E5"}],
+  use: "With no third in it the chord is not major or minor. Through a loud amplifier a fifth stays clear, where a third turns rough.",
+  varies: "Often the root is doubled an octave up.",
+  sure: "sources",
+  source: ["Walser, Running with the Devil", "The tune and the voices: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/united-states/power-chords" thing=example play=true

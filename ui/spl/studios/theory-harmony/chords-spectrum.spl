@@ -1,0 +1,19 @@
+# @title Chords from a spectrum
+# @icon T_SPECTRA
+# @order 12
+# @about A chord made of what is already inside one low note
+use "room"
+use "changes"
+
+let room = {
+  title: "Chords from a spectrum", surface: "changes", key: "C", manner: "held", bpm: 60, sine: true, band: {chords: "Breath and sine"},
+  lesson: [
+    stacking("Open up a note", "A low C sounds. Add 2, 3, 4 and 5 to it.", [1], [1, 2, 3, 4, 5], "These are its partials, two to five times as fast. A string or a voice has them all inside, and here is a major chord."),
+    stacking("The seventh one", "Add 7.", [1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 7], "It lies 31 hundredths of a key under the piano's B flat. Yet it melts into the rest."),
+    choosing("Exact, or on the keys", "Hear both. Choose the one that stands still, with no beating in it.", [way_of_partials("First", [1, 2, 3, 4, 5, 7, 9], false), way_of_partials("Second", [1, 2, 3, 4, 5, 7, 9], true)], 2, "These notes are full ones, with partials of their own. Exact ones lock together, and the keys of a piano are a little off, and beat."),
+    stacking("Take out the even ones", "Keep 1, 3, 5, 7 and 9. Take out the rest.", [1, 2, 3, 4, 5, 6, 7, 8, 9], [1, 3, 5, 7, 9], "Hollow, like a low clarinet. The same root, and another instrument."),
+    stacking("Go higher", "Add 11 and 13, and take out 3 and 5.", [1, 3, 5, 7, 9], [1, 7, 9, 11, 13], "Up here the partials fall between the keys. In Paris in the 1970s, Grisey and Murail wrote orchestra chords from notes like these."),
+    {set: {partials: [1, 2, 3, 4, 5], exact: true}, goal: "Your own spectrum", ask: "Change four partials or more, and listen for one sound.", partials: true, show: [], check: {changes: {made: {n: 4, ends: []}}, waits: true}, recap: "Is it a chord, or a colour? In this music that line is not drawn."},
+    keeping("Add your chord to your song. It goes to the nearest keys.", "A chord can grow out of one note.")
+  ]
+}

@@ -1,0 +1,23 @@
+# @title A chord from a spectrum
+# @about A chord from a spectrum: the partials of one low E, laid out as notes.
+
+let example = {
+  name: "A chord from a spectrum",
+  kind: "spectral chord",
+  place: "Paris, from the 1970s",
+  region: "Europe",
+  who: "Grisey, Murail and the composers round the group L’Itinéraire",
+  bpm: 60,
+  parts: [
+    {name: "BASS", sound: "Double bass, model", text: "e1@16 | e1@16 | e1@16 | e1@16 | e1@16 | e1@16 | e1@16 | e1@16"},
+    {name: "CHORDS", sound: "Breath and sine", text: "-@16 | [e2,b2]@16? | [e2,b2,e3,ab3]@16? | [e2,b2,e3,ab3,d4,f#4]@16? | [b2,ab3,d4,f#4,bb4,c5]@16? | [d4,f#4,bb4,c5]@16? | [e2,b2,e3,ab3]@16? | -@16"},
+  ],
+  marks: [{at: 0, len: 16, says: "Partial 1"}, {at: 16, len: 16, says: "1 to 3"}, {at: 32, len: 16, says: "1 to 5"}, {at: 48, len: 16, says: "With 7 and 9"}, {at: 64, len: 16, says: "Odd ones only"}, {at: 80, len: 16, says: "The high ones"}, {at: 96, len: 16, says: "1 to 5"}, {at: 112, len: 16, says: "Partial 1"}],
+  use: "One low string holds all these notes, faintly. Played by other instruments at the same places, they are a chord and a tone colour at once.",
+  varies: "Here each partial goes to the nearest key of a piano. The seventh lies 31 hundredths of a key lower and the eleventh 49 lower. These composers wrote quarter tones to come nearer.",
+  sure: "sources",
+  source: ["Fineberg, Spectral Music: History and Techniques (Contemporary Music Review, 2000)", "The chord: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/france/spectrum-chord" thing=example play=true

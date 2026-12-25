@@ -1,0 +1,24 @@
+# @title Home and away
+# @about Home and away: two chords, one that rests and one that leans back to it.
+
+let example = {
+  name: "Home and away",
+  kind: "two chords",
+  place: "Europe, and music that grew from its songs and dances",
+  region: "Everywhere",
+  who: "Singers, church players and dance bands",
+  bpm: 104,
+  parts: [
+    {name: "BASS", sound: "Upright bass, model", text: "c2@16 | g1@16 | g1@16 | c2@16 | c2@16 | g1@16 | g1@16 | c2@16"},
+    {name: "CHORDS", sound: "Grand piano, model", text: "c4@2 e4@2? g4@2? e4@2? g4@2? e4@2? g4@2? e4@2? | b3@2 d4@2? g4@2? d4@2? g4@2? d4@2? g4@2? d4@2? | b3@2 d4@2? g4@2? d4@2? g4@2? d4@2? g4@2? d4@2? | c4@2 e4@2? g4@2? e4@2? g4@2? e4@2? g4@2? e4@2? | c4@2 e4@2? g4@2? e4@2? g4@2? e4@2? g4@2? e4@2? | b3@2 d4@2? g4@2? d4@2? g4@2? d4@2? g4@2? d4@2? | b3@2 d4@2? g4@2? d4@2? g4@2? d4@2? g4@2? d4@2? | c4@2 e4@2? g4@2? e4@2? g4@2? e4@2? g4@2? e4@2?"},
+    {name: "TUNE", sound: "Flute, model", text: "e5@6 d5@2 c5@8 | b4@6 c5@2 d5@8 | d5@4 e5@4 f5@4 d5@4 | e5@12 -@4 | g5@6 e5@2 c5@8 | d5@6 e5@2 f5@8 | f5@4 d5@4 b4@4 d5@4 | c5@12 -@4"},
+  ],
+  marks: [{at: 0, len: 16, says: "C"}, {at: 16, len: 32, says: "G"}, {at: 48, len: 32, says: "C"}, {at: 80, len: 32, says: "G"}, {at: 112, len: 16, says: "C"}],
+  use: "The first line asks and the second answers. V holds B, one key under home, and the ear waits for it to rise.",
+  varies: "Music on a drone, or on one ground, has no such pair. The pull is learned from the music where it is used.",
+  sure: "sources",
+  source: ["Piston, Harmony", "The tune and the voices: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/everywhere/home-and-away" thing=example play=true
