@@ -2,17 +2,13 @@
 'use strict';
 const msg = root.S88L10n.t;
 
-function describe(r, track, name, pitch) {
+function describe(r, track, name) {
   if (!r) return msg('ants-empty');
-  const notes = r.notes.map(q => msg('ants-entry', { step:q.s+1, pitch:pitch(q.n) }));
-  const lines = [msg('ants-account', { seed:r.seed, track, name, notes:notes.join(', ') })];
-  r.phrases.forEach(({ id, pass }, i) => {
-    if (pass > 1) lines.push(msg('ants-return', { from:id*r.span+1, to:i*r.span+1 }));
+  return msg('ants-account',{
+    seed:r.seed,track,name,
+    notes:msg('count-notes',{ count:r.notes.length }),
+    returns:msg('ants-returns',{ count:r.phrases.filter(q => q.pass > 1).length }),
   });
-  const list = steps => steps.slice().sort((a,b) => a-b).map(s => s+1).join(', ');
-  if (r.buried.length) lines.push(msg('ants-rests', { steps:list(r.buried) }));
-  if (r.cuts.length) lines.push(msg('ants-cuts', { steps:list(r.cuts) }));
-  return lines.join(' ');
 }
 
 function minutes(r, step) {
@@ -20,7 +16,7 @@ function minutes(r, step) {
   if (r.notes.every(q => q.n === r.notes[0].n)) return msg('ants-local');
   const i = Math.floor(step/r.span);
   const pass = r.phrases[i]?.pass;
-  if (pass > 1) return msg(pass === 2 ? 'ants-agree' : 'ants-third');
+  if (pass > 1) return msg('ants-agree');
   const here = s => Math.floor(s/r.span) === i;
   if (r.preset === 'tea' && r.buried.filter(here).length > 1) return msg('ants-teatime');
   if (r.phrases.some(q => q.id === i && q.pass > 1)) return msg('ants-vote');
@@ -31,21 +27,23 @@ function minutes(r, step) {
 
 // The carrier leaves the last attack and reaches the next on its own step.
 function position(r, step) {
-  const notes = r.notes;
+  const notes = r.loads ?? r.notes;
   const last = notes.findLastIndex(q => q.s <= step);
   const index = last < 0 ? notes.length-1 : last;
   const next = notes[(index+1)%notes.length];
   const start = notes[index].s - (last < 0 ? r.len : 0);
   const end = next.s + (next.s <= start ? r.len : 0);
-  return { index, next, progress:(step-start)/(end-start), lit:step < start+notes[index].l };
+  return { index,next,progress:(step-start)/(end-start),lit:step < start+notes[index].l };
 }
 
 let page;
 function stop() {
   if (!page) return;
   cancelAnimationFrame(page.frame);
+  page.dispose();
   root.S88Plain.closeMenu();
   root.S88App.ants.listen();
+  root.S88.flush();
   page = null;
 }
 
@@ -63,6 +61,7 @@ function mount(el, host) {
   };
   const best = k => {
     const tr = tracks()[k];
+    if (!tr) return;
     return [scene()?.pats[k], tr.cur, ...tr.patterns.keys()].find(p => ants.usable(tr,p));
   };
   const chosen = host?.selectedTrack?.() ?? C.ctx().t;
@@ -97,36 +96,43 @@ function mount(el, host) {
   function aside(line) {
     remark = msg(line);
     until = performance.now()+2300;
-    write(status,remark);
+  }
+  function signatureOf() {
+    const { seed,preset } = ants.settings(M.song);
+    return [seed,preset,ants.tuning(M.song,t)].join('/');
+  }
+  function audition() {
+    ants.listen(t,p,source,before || kept ? null : route);
+    if (route && !kept && !M.previewing()) before = true;
+    box.dataset.mode = kept ? 'kept' : before ? 'original' : 'plan';
+    stage.classList.toggle('original',before);
+    write(compare,msg(before ? 'ants-listen' : 'ants-original'));
+    compare.disabled = !route || !!kept;
+    keep.disabled = !route || !!kept || before;
+    until = lastLine = 0;
   }
   function refresh() {
     source = pattern();
-    const { seed, preset } = ants.settings(M.song);
-    signature = [seed,preset,M.song.key,M.song.scale].join('/');
-    if (source !== kept) {
+    const { seed,preset } = ants.settings(M.song);
+    signature = signatureOf();
+    if (!kept || source !== kept) {
       kept = null;
-      route = ants.usable(track(),p) ? ants.plan(source,M.song) : null;
+      route = ants.usable(track(),p) ? ants.plan(source,M.song,{ t }) : null;
+      art = null;
     }
-    ants.listen(t,p,source,before || kept ? null : route);
-    art = null;
+    audition();
     box.dataset.track = t;
     box.dataset.pattern = p;
     box.dataset.seed = seed;
-    box.dataset.mode = kept ? 'kept' : before ? 'original' : 'plan';
-    box.setAttribute('aria-label',msg('ants-track', { track:track().name }));
-    write(on.firstChild,msg('ants-on',{ track:track().name }));
+    const name = track()?.name ?? '';
+    box.setAttribute('aria-label',msg('ants-track',{ track:name }));
+    write(on.firstChild,msg('ants-on',{ track:name }));
     write(which.firstChild,msg('ants-pattern',{ name:source?.name || '' }));
-    write(policy.firstChild,msg('ants-'+preset));
-    write(compare,msg(before ? 'ants-listen' : 'ants-original'));
+    write(policy.firstChild,msg('ants-policy',{ name:msg('ants-'+preset) }));
     write(number,msg('ants-seed',{ seed }));
-    write(account,describe(route,track().name,source?.name,M.noteName));
-    write(status,before ? msg('ants-before') : !route ? msg('ants-empty')
-      : msg('ants-track',{ track:track().name })+' '+number.textContent);
-    compare.disabled = !route || !!kept;
-    keep.disabled = !route || !!kept || before;
+    write(account,describe(route,name,source?.name));
     redraw.disabled = policy.disabled = !route;
-    which.disabled = !track().patterns.some((_,i) => ants.usable(track(),i));
-    until = 0;
+    which.disabled = !track()?.patterns.some((_,i) => ants.usable(track(),i));
   }
   function move(k,i) {
     t = k;
@@ -134,11 +140,15 @@ function mount(el, host) {
     kept = null;
     before = false;
     refresh();
+    write(status,account.textContent);
   }
   function revise(args) {
     if (C.exec('ants.plan',args) === false) return;
-    move(t,p);
+    kept = null;
+    before = false;
+    refresh();
     aside('ants-redraw');
+    write(status,policy.textContent+' '+number.textContent);
   }
   const on = picker('on',() => tracks().map((tr,k) => ({
     label:tr.name, on:k === t, off:best(k) == null, go:() => move(k,best(k)),
@@ -150,7 +160,11 @@ function mount(el, host) {
     label:msg('ants-'+preset), on:ants.settings(M.song).preset === preset,
     go:() => revise({ preset }),
   })));
-  const compare = button('original',() => { before = !before; refresh(); });
+  const compare = button('original',() => {
+    before = !before;
+    audition();
+    write(status,before ? msg('ants-before') : account.textContent);
+  });
   compare.title = msg('ants-compare');
   const keep = button('keep',() => {
     if (C.exec('ants.keep',{ t,p }) === false) {
@@ -160,6 +174,7 @@ function mount(el, host) {
     kept = pattern();
     refresh();
     aside('ants-kept');
+    write(status,remark);
     redraw.focus({ preventScroll:true });
   });
   keep.title = msg('ants-keep-help');
@@ -185,15 +200,22 @@ function mount(el, host) {
     el.style.width = w+'px';
     if (h) el.style.height = h+'px';
   }
-  let path, light, lastStep, then, lastPhrase, label, written, lastLine = 0;
+  let path, light, lastStep, then, label, written, lastLine = 0;
   function print() {
     art = root.S88AntArt.drawing(width,height,route,M.noteName);
     picture.innerHTML = art.svg;
+    const ids = new Map([...picture.querySelectorAll('[id]')].map(el => [el.id,el]));
+    for (const leg of art.walk) {
+      leg.road = ids.get('af-road'+leg.edge.key);
+      leg.lamp = ids.get('af-lit'+leg.from);
+      leg.sign = ids.get('af-pitch'+leg.from);
+    }
+    for (const id of ['carrier','solo','plank','eyes']) art[id] = ids.get('af-'+id);
+    art.typeSize = Math.max(18,12*60/art.place.r);
     place(redraw,art.place.button);
     place(speech,art.place.caption);
     stage.classList.toggle('tall',art.place.tall);
-    stage.classList.toggle('original',before);
-    light = path = lastPhrase = label = null;
+    light = path = label = null;
     lastStep = undefined;
     lastLine = 0;
   }
@@ -211,67 +233,92 @@ function mount(el, host) {
     const duration = 15000*div/(M.transport.bpm || M.song.bpm);
     const fraction = go && !calm.matches ? Math.min(.98,(ms-then)/duration) : 0;
     const pos = position(route,(step ?? 0)+fraction);
-    const leg = art.walk[pos.index];
-    const road = picture.querySelector('#af-road'+leg.edge.key);
-    const lamp = picture.querySelector('#af-lit'+leg.from);
-    // A track can follow the chords. The stored pitch owns the chamber,
-    // but its sign reads the gated pitch while the voice sounds.
+    const { index,next,lit } = pos;
+    const leg = art.walk[index];
+    const { road,lamp,sign } = leg;
+    // The plank follows the strongest voice. Its sign gives the pitches
+    // the engine actually gated, including the track's chord following.
     const held = M.status?.heldNotes?.[t];
-    const sounding = go && pos.lit && (!held || held.length > 0);
+    const sounding = go && lit && (!held || held.length > 0);
     light = show(sounding ? lamp : null,light);
-    const sign = sounding ? picture.querySelector('#af-pitch'+leg.from) : null;
-    if (label && label !== sign) write(label,written);
-    label = sign;
-    written = M.noteName(route.notes[pos.index].n);
-    const heard = held?.length === 1 ? M.noteName(held[0]) : written;
-    if (label) write(label,heard);
+    if (label && (!sounding || label !== sign)) {
+      write(label,written);
+      label.setAttribute('font-size',String(art.typeSize));
+    }
+    label = sounding ? sign : null;
+    written = M.noteName(route.loads[index].n);
+    if (label) {
+      const keys = held ?? route.loads[index].voices.map(q => q.n);
+      write(label,keys.map(M.noteName).join(' '));
+      label.setAttribute('font-size',String(art.typeSize/Math.sqrt(keys.length)));
+    }
     path = show(go ? road : null,path);
     const progress = !go || calm.matches ? .5 : pos.progress;
-    // On the first journey the ant draws the line. On the return the
-    // whole line is waiting. A seek gives the same print as a walk.
     const draw = calm.matches || leg.pass > 1 ? 1 : progress;
     road.setAttribute('stroke-dasharray',draw+' 1');
     road.setAttribute('stroke-dashoffset',leg.reverse ? String(draw-1) : '0');
-    const length = road.getTotalLength();
-    const at = f => road.getPointAtLength(length*(leg.reverse ? 1-f : f));
+    const at = f => root.S88AntArt.pointAt(leg.edge,leg.reverse ? 1-f : f);
     const a = at(progress), b = at(progress+.005);
     const k = art.place.r/60, dx = b.x<a.x ? -1 : 1;
     const turn = Math.atan2((b.y-a.y)*dx,Math.abs(b.x-a.x))*25;
-    const weight = .56+.54*pos.next.v/127;
-    picture.querySelector('#af-load use').setAttribute('transform',
-      `translate(-4 -12) scale(${weight}) translate(4 12)`);
-    const carrier = picture.querySelector('#af-carrier');
-    carrier.setAttribute('transform',`translate(${a.x} ${a.y}) rotate(${turn}) scale(${dx*k} ${k})`);
-    const look = !go || calm.matches ? 0 : Math.sign(art.place.nodes[leg.to].y-height/2);
-    picture.querySelector('#af-eyes').setAttribute('transform',`translate(0 ${look*4})`);
-    const phrase = go ? Math.floor(step/route.span) : -1;
-    if (phrase !== lastPhrase && ms >= until) {
-      lastPhrase = phrase;
-      if (go) write(status,sounding && heard !== written
-        ? msg('ants-follow',{ written, heard })
-        : msg('ants-walk',{ pitch:M.noteName(pos.next.n),step:pos.next.s+1 }));
+    if (art.load !== next) {
+      art.load = next;
+      const team = next.voices.length > 1;
+      const target = (index+1)%route.loads.length;
+      art.plank.setAttribute('href',team ? '#af-team'+target : '');
+      art.solo.setAttribute('opacity',team ? '0' : '1');
+      art.solo.setAttribute('transform','scale('+(.56+.54*next.v/127)+')');
     }
+    art.carrier.setAttribute('transform',
+      `translate(${a.x} ${a.y}) rotate(${turn}) scale(${dx*k} ${k})`);
+    const look = !go || calm.matches ? 0 : Math.sign(art.place.nodes[leg.to].y-height/2);
+    art.eyes.setAttribute('transform',`translate(0 ${look*4})`);
+  }
+  function retire() {
+    M.stopPreview();
+    before = true;
+    kept = null;
+    signature = null;
+  }
+  function visibility() {
+    if (document.hidden) {
+      retire();
+      M.flush();
+    }
+  }
+  function changed(why,ops) {
+    if (why === 'load' || ops.some(op => !op.path.length)) retire();
+  }
+  const observer = new ResizeObserver(([entry]) => {
+    ({ width,height } = entry.contentRect);
+    art = null;
+  });
+  observer.observe(stage);
+  document.addEventListener('visibilitychange',visibility);
+  root.S88Doc.listeners.push(changed);
+  function dispose() {
+    observer.disconnect();
+    document.removeEventListener('visibilitychange',visibility);
+    const listeners = root.S88Doc.listeners;
+    const index = listeners.indexOf(changed);
+    if (index >= 0) listeners.splice(index,1);
   }
   function tick(ms) {
     if (!box.isConnected) { stop(); return; }
     page.frame = requestAnimationFrame(tick);
-    if (!track()) move(0,best(0) ?? 0);
-    const { seed,preset } = ants.settings(M.song);
-    if (pattern() !== source) {
-      before = true;
-      refresh();
-    } else if ([seed,preset,M.song.key,M.song.scale].join('/') !== signature) move(t,p);
     if (document.hidden) return;
-    const w = stage.clientWidth, h = stage.clientHeight;
-    if (!w || !h) return;
-    if (!art || width !== w || height !== h) {
-      width = w;
-      height = h;
-      print();
+    if (!track() && tracks().length) {
+      retire();
+      t = 0;
+      p = best(t) ?? 0;
     }
+    if (pattern() !== source || (route && !before && !kept && !M.previewing())) retire();
+    if (signatureOf() !== signature) refresh();
+    if (!width || !height) return;
+    if (!art) print();
     const current = M.transport.mode === 'SONG' && M.song.sections.length
       ? scene()?.pats[t] : M.status?.cur?.[t];
-    const active = current === p && !A.trackListen(M.song,track()).silent;
+    const active = track() && current === p && !A.trackListen(M.song,track()).silent;
     const step = active && route && !before ? A.playStep(t) : null;
     const waiting = A.playing() && step == null;
     const line = !route ? msg('ants-empty') : before ? msg('ants-before')
@@ -285,7 +332,7 @@ function mount(el, host) {
       walk(step,ms);
   }
   refresh();
-  page = { box,frame:requestAnimationFrame(tick) };
+  page = { box,dispose,frame:requestAnimationFrame(tick) };
 }
 
 root.S88AntFarm = { mount,stop,minutes,position,describe };

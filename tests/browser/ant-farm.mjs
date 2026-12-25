@@ -34,11 +34,16 @@ try {
     const data = key => p.locator('.af').getAttribute('data-'+key);
     const mode = name => p.waitForFunction(name =>
       document.querySelector('.af').dataset.mode === name,name);
+    const select = async name => {
+      await part('on').click();
+      await p.getByRole('menuitemradio',{ name,exact:true }).click();
+    };
+    await select('LEAD');
     const target = { t:Number(await data('track')), p:Number(await data('pattern')) };
     assert(await p.evaluate(a => S88C.can('ants.keep',a),target));
-    assert.match(await p.locator('#af-account').textContent(),/Mr Pike.*step/i);
+    assert.match(await p.locator('#af-account').textContent(),/Mr Pike.*notes/i);
     const notes = preview => p.evaluate(({ t,p,preview }) => {
-      const s = preview ? JSON.parse(S88.songForEngine()) : S88.song;
+      const s = preview ? S88.previewPattern(S88.song) : S88.song;
       return s.tracks[t].patterns[p].notes;
     },{ ...target,preview });
     const original = await notes(false), first = await notes(true);
@@ -62,29 +67,78 @@ try {
       await shot('more');
       await part('more').tap();
     }
+    assert.match(await part('policy').textContent(),/^Policy:/);
     const result = await notes(true);
+    const svg = await p.locator('.af-print svg').elementHandle();
     await part('original').click();
     assert.deepEqual(await notes(true),original);
     await part('original').click();
     assert.deepEqual(await notes(true),result);
+    await p.evaluate(() => new Promise(requestAnimationFrame));
+    assert(await svg.evaluate(el => el.isConnected));
     await part('keep').click();
     await mode('kept');
+    await p.evaluate(() => S88Doc.dispatch([S88Ops.set(['key'],5)],{ history:false }));
+    await p.evaluate(() => new Promise(requestAnimationFrame));
+    assert.equal(await data('mode'),'kept');
     assert.deepEqual(await notes(false),result);
     await p.keyboard.press('ControlOrMeta+z');
     await mode('original');
     assert.deepEqual(await notes(false),original);
     assert.deepEqual(await notes(true),original);
-    await part('original').click();
-    await p.evaluate(() => { S88.start(); S88.flush(); S88App.transport('PLAY'); });
+    await p.evaluate(() => S88C.exec('ants.plan',{}));
+    await p.evaluate(() => new Promise(requestAnimationFrame));
+    assert.equal(await data('mode'),'original');
+    await p.evaluate(() => S88Doc.dispatch([S88Ops.set(['key'],2)],{ history:false }));
+    await p.evaluate(() => new Promise(requestAnimationFrame));
+    assert.equal(await data('mode'),'original');
+    await select('PAD');
+    await p.waitForSelector('#af-plank');
+    await p.evaluate(() => {
+      window.reads = [];
+      const stage = document.querySelector('.af-stage');
+      for (const k of ['clientWidth','clientHeight']) {
+        const { get } = Object.getOwnPropertyDescriptor(Element.prototype,k);
+        Object.defineProperty(stage,k,{ get() { reads.push(k); return get.call(this); } });
+      }
+      for (const k of ['getTotalLength','getPointAtLength']) {
+        const fn = SVGGeometryElement.prototype[k];
+        SVGGeometryElement.prototype[k] = function(...args) {
+          reads.push(k);
+          return fn.apply(this,args);
+        };
+      }
+      new MutationObserver(() => reads.push('speech')).observe(
+        document.querySelector('.af [role=status]'),{ childList:true,subtree:true });
+      S88.start();
+      S88.flush();
+      S88App.transport('PLAY');
+    });
     await p.waitForFunction(() => !!document.querySelector('[id^=af-road][opacity="1"]'));
     await shot('walk');
+    assert.deepEqual(await p.evaluate(() => reads.slice(0,3)),[]);
     await p.evaluate(() => S88App.transport('STOP'));
     await part('on').click();
     assert(await p.getByRole('menuitemradio',{ name:'DRUMS' }).isDisabled());
     await p.keyboard.press('Escape');
+    await p.evaluate(() => {
+      Object.defineProperty(document,'hidden',{ configurable:true,value:true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    assert(!await p.evaluate(() => S88.previewing()));
+    await p.evaluate(() => { delete document.hidden; });
+    await mode('original');
+    await part('original').click();
+    await p.evaluate(() => {
+      let s = S88Ops.clone(S88.song);
+      for (let i=s.tracks.length-1; i>=0; i--)
+        if (i !== 5) s = S88Ops.applyAll(s,S88Edits.removeTrack(s,i));
+      S88Doc.load(s);
+    });
+    await mode('original');
+    assert(!await p.evaluate(() => S88.previewing()));
     await p.out();
-    assert.deepEqual(await p.page.evaluate(({ t,p }) =>
-      JSON.parse(S88.songForEngine()).tracks[t].patterns[p].notes,target),original);
+    assert(!await p.page.evaluate(() => S88.previewing()));
     await p.close();
   }
   assert.deepEqual(errors,[]);

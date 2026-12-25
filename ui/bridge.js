@@ -292,6 +292,22 @@ if (juce) {
 } else call = /** @type {S88WebApi} */ (web).call; // (no JUCE: the web's, checked above)
 /** @type {(name: string, fn: (e: any) => void) => void} */
 const onEvent = (name, fn) => (juce || /** @type {S88WebApi} */ (web)).addEventListener(name, fn);
+// Check both the named methods and direct M.call users (film, loops,
+// Tape Table). The note and video editors locally bake a missing render.
+const invoke = call;
+call = (cmd, ...args) => {
+  if (privatePlayback()) {
+    if (['render','bake','getSong','recordLane'].includes(cmd)) return Promise.resolve(null);
+    if (['audioRecord','audioCube','startResample','slicesToKit','loopCapture'].includes(cmd)
+        || (cmd === 'loop' && ['REC','DUB','CYCLE'].includes(args[1]))
+        || (cmd === 'tableAct' && ['RECORD','DUB'].includes(args[0])))
+      return Promise.resolve(false);
+    if (cmd === 'smartMix' && args[0]?.song == null)
+      args[0] = { ...args[0],song:M.songForEngine() };
+  }
+  if (cmd === 'grabTape' && !cleanTape(args[0],args[1])) return Promise.resolve(-1);
+  return invoke(cmd,...args);
+};
 M.call = call;
 // the system's clipboard and the keyboard: in the plugin JUCE's (SystemClipboard; the editor grabs the keyboard's focus
 // from the host while a field is open, as hosts keep keys for themselves), in the native machine SDL's (its host.js)
@@ -321,8 +337,6 @@ const withGrooves = (k, v) => {
 // the song as the engine reads it (version 3)
 // (a track whose instrument is a studio of several parts, as the tracks that play it: os/core/hosts.js)
 const playedSong = (/** @type {any} */ whole) => {
-  // Audition the open pattern through the same path for deltas and full renders.
-  if (whole === M.song && M.previewPattern) whole = M.previewPattern(whole);
   const H = /** @type {any} */ (M).hosts;
   // (what the labs are set to is the screen's alone: a knob turned there sends the engine nothing)
   const s = whole?.labs ? { ...whole } : whole; if (whole?.labs) delete s.labs;
@@ -463,12 +477,36 @@ async function sendEdit(cmd, data) {
   try { return await call(cmd, data); }
   finally { receivedRevision = Math.max(receivedRevision, revision); }
 }
+// Keep reads closed until the engine acknowledges the restoration, even
+// when a room closes between the request and the reply.
+let sentPreview = false, restoreRevision = 0;
+const privatePlayback = () => sentPreview || receivedRevision < restoreRevision || M.previewing?.();
+
+// The rolling tape contains the master's last 30 seconds, even after
+// the pane closes. Only expose audio written since the restoration.
+const tapeClock = () => web ? web.context()?.currentTime ?? 0 : performance.now()/1000;
+let cleanSince = -Infinity;
+/** @param {number} back @param {number} length */
+function cleanTape(back, length) {
+  if (privatePlayback()) return false;
+  const clean = tapeClock()-cleanSince;
+  return clean >= 30 || (back <= clean && length <= back);
+}
 const sendSong = () => {
   commitTimer = null; lastCommit = performance.now();
   // a whole song in while it plays (COMPOSE's MIX IN, its UNDO): the engine takes it at the next bar, the place kept
-  const atBar = M.replaceAtBar; M.replaceAtBar = false;
+  const atBar = M.replaceAtBar && !sentPreview && !M.previewing?.();
+  M.replaceAtBar = false;
   // A/B monitoring changes only the live transport. Saves and exports use the open song.
-  const source = M.monitorSong?.() ?? M.song;
+  const monitor = M.monitorSong?.();
+  const source = monitor ?? M.previewPattern?.(M.song) ?? M.song;
+  const wasPreview = sentPreview;
+  sentPreview = !monitor && source !== M.song;
+  if (wasPreview && !sentPreview) {
+    // A recording might have changed notes outside the expected delta.
+    sent = null;
+    restoreRevision = sentRevision + 1;
+  }
   const song = playedSong(source), edits = atBar ? null : patchEdits(sent, song);
   if (edits && !edits.length) return;
   if (edits) { sendEdit('setValues', edits.map(e => e[0].length === 4 && e[0][2] === 'patterns' ? [e[0], JSON.parse(JSON.stringify(e[1], withGrooves))] : e)).then(ok => { if (ok === false || ok === 'false') { sent = null; M.commit(); } }); for (const [path, v] of edits) { let o = sent; for (let i = 0; i < path.length - 1; ++i) o = o[path[i]]; o[path[path.length - 1]] = v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; } return; }
@@ -479,7 +517,8 @@ const sendSong = () => {
     return;
   }
   const text = M.songForEngine(source);
-  void sendEdit(atBar ? 'replaceSong' : 'setSong', text);
+  const sentFull = sendEdit(atBar ? 'replaceSong' : 'setSong', text);
+  if (wasPreview && !sentPreview) void sentFull.then(() => { cleanSince = tapeClock(); });
   sent = song && (song.v || 0) >= 3 ? JSON.parse(JSON.stringify(song)) : null;
 };
 // the next song sent goes in at the next bar while playing (replaceSong), not at once (setSong)
@@ -500,8 +539,10 @@ M.songJSON = () => JSON.stringify(M.song);
 // the engine's song (recorded notes, slices to a kit): to the screen's kernel as ops when it is there
 /** @param {string} [why] */
 async function fetchSong(why) {
-  if (M.monitorSong?.()) return; // (it plays another song than the open one)
+  if (privatePlayback() || M.monitorSong?.()) return;
+  const revision = sentRevision;
   const json = await call('getSong');
+  if (privatePlayback() || M.monitorSong?.() || revision < restoreRevision) return;
   if (!json || json === 'null') return; // (it has none yet)
   if (M.onEngineSong && M.song) { const got = typeof json === 'string' ? JSON.parse(json) : json, H = /** @type {any} */ (M).hosts; const next = H ? H.strip(got, M.song) : got;
     const current = /** @type {any} */ (M.song);
@@ -552,7 +593,17 @@ const T = { playing: false, mode: 'PATTERN', rec: false, metro: false, quant: 10
 M.transport = /** @type {Transport} */ ({});
 for (const k of ['playing', 'posSteps', 'bar', 'bpm']) Object.defineProperty(M.transport, k, { get: () => T[k], enumerable: true });
 for (const k of ['mode', 'rec', 'metro', 'quant'])
-  Object.defineProperty(M.transport, k, { get: () => T[k], set: v => { T[k] = v; call('transport', { [k]: v }); }, enumerable: true });
+  Object.defineProperty(M.transport, k, {
+    get: () => T[k], enumerable: true,
+    set: v => {
+      if (k === 'rec' && v && privatePlayback()) {
+        M.stopPreview?.();
+        M.flush();
+      }
+      T[k] = v;
+      call('transport', { [k]: v });
+    },
+  });
 let fill = false, modWheel = 0;
 Object.defineProperty(M, 'fill', { get: () => fill, set: v => { fill = !!v; call('fill', fill); } });
 Object.defineProperty(M, 'modWheel', { get: () => modWheel, set: v => { modWheel = v; call('modWheel', v); } });
@@ -621,6 +672,11 @@ function onStatus(raw) {
   M.pool.fill(0);
   st.pool.forEach((v, t) => { M.pool[t] = v; });
   Object.assign(T, st.transport);
+  // A host can arm recording without going through the transport setter.
+  if (M.previewing?.() && (T.rec || st.resample || st.audioRec?.state)) {
+    M.stopPreview?.();
+    M.flush();
+  }
   fill = st.fill;
   Object.assign(M.speechNow, st.speechNow);
   M.singer = Math.max(0, Math.min(1, (st.speechNow.f1 - 250) / 500)) * 2 - 1;
@@ -648,8 +704,10 @@ function onStatus(raw) {
   M.rec = st.resample ? { armed: st.resample === 1, on: st.resample === 2 } : null;
   if (st.tape) { M.tape.envelope = Float32Array.from(st.tape); M.tape.secs = st.tapeSecs || 0; M.tape.len = Math.round(M.tape.secs * M.sampleRate()); }
   // (while the original is heard beside a changed song, the engine's values are the original's: they are not written here)
-  if (!commitTimer && sentRevision === receivedRevision && !M.monitorSong?.()) applyParams(st.params);
-  if (songVersion >= 0 && st.songVersion !== songVersion) fetchSong('RECORDED').then(() => { M.onRecord && M.onRecord(); });
+  if (!commitTimer && sentRevision === receivedRevision && !privatePlayback() && !M.monitorSong?.())
+    applyParams(st.params);
+  if (songVersion >= 0 && st.songVersion !== songVersion && !privatePlayback())
+    fetchSong('RECORDED').then(() => { M.onRecord && M.onRecord(); });
   songVersion = st.songVersion;
   if (st.cube) Object.assign(M.cubeJob, st.cube);
   if (st.looper) {
@@ -685,7 +743,10 @@ M.refreshTakes = refreshTakes;
 M.audioPeaks = (id, from, to, cols) => call('audioPeaks', id, from, to, cols);
 M.audioImport = (b64, name) => call('audioImport', b64, name || 'TAKE');
 M.audioEdit = (id, op, from, to, opts) => { M.flush(); return call('audioEdit', id, op, from, to, opts || {}); };
-M.audioRecord = (t, inBar, outBar, count) => { M.flush(); return call('audioRecord', t, inBar, outBar == null ? -1 : outBar, count == null ? 1 : count); }; // (at the engine's rate, an hour at most, 44.12)
+M.audioRecord = async (t, inBar, outBar, count) => {
+  M.flush();
+  return call('audioRecord', t, inBar, outBar ?? -1, count ?? 1);
+};
 M.audioRecStop = () => call('audioRecStop');
 M.audioInput = (on, device) => web ? call('audioInput', !!on, device) : Promise.resolve(true);
 M.audioGc = ids => call('audioGc', ids || []);
@@ -906,7 +967,10 @@ M.loopScene = on => { T.mode = on ? 'PATTERN' : 'SONG'; return call('loopScene',
 M.motion = (param, points, play = 'ONCE') => call('motion', param, points, play);
 M.motionStop = param => call('motionStop', param == null ? -1 : param);
 M.render = async (t, p, bars = 0) => { M.flush(); return call('render', t, p, bars); };
-M.smartMix = async (opts = {}) => { M.flush(); return call('smartMix', opts); }; // (the edits first: it reads the song the engine has)
+M.smartMix = async (opts = {}) => {
+  M.flush();
+  return call('smartMix', opts);
+};
 M.spell = (chord, prev, low) => call('spell', chord, prev || [], low == null ? 48 : low);
 M.ramp = (param, value, smooth) => call('ramp', param, value, smooth == null ? (M.song.perform && M.song.perform.smooth) || 'STEP' : smooth);
 M.remix = (mode, opts) => call('remix', mode == null ? ((M.song.remix && M.song.remix.mode) || 'STUTTER') : mode, opts || {});
@@ -940,7 +1004,13 @@ M.tapeEnvelope = cols => { // the 256 peaks the engine sends, resampled to cols
   return out;
 };
 M.chop = async (si, how, bpm, n) => { const sl = await call('chop', si, how, bpm, n); if (M.samples[si]) M.samples[si].slices = sl; return sl; };
-M.slicesToKit = async (t, si) => { if (M.monitorSong?.()) return false; M.flush(); const ok = await call('slicesToKit', t, si); if (ok) await fetchSong('SLICES TO KIT'); return ok; };
+M.slicesToKit = async (t, si) => {
+  if (privatePlayback() || M.monitorSong?.()) return false;
+  M.flush();
+  const ok = await call('slicesToKit', t, si);
+  if (ok) await fetchSong('SLICES TO KIT');
+  return ok;
+};
 M.importSample = async (arrayBuffer, name, quiet) => { const i = await call('importSample', toBase64(arrayBuffer), name); if (i >= 0 && !quiet) await refreshSamples(); return i; };
 // an imported sample made a zone of an instrument (ui/os/core/instrument.js): {group, root, lo, hi, vel, rr, tune, loop, peak}
 M.sampleZone = async (i, o, quiet) => { const ok = await call('sampleZone', i, o); if (ok) { M.samples[i] = /** @type {any} */ (null); /* (fetched again below) */ if (!quiet) await refreshSamples(); } return ok; };

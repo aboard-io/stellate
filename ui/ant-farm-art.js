@@ -85,9 +85,10 @@ function layout(w,h,count) {
   const u = tall ? Math.min(w/570,h/875) : Math.min(w/940,h/550);
   const x = w*(tall ? .275 : .19), y = h*(tall ? .808 : .565);
   const left = tall ? 0 : w*.37, width = w-left, height = h*(tall ? .635 : 1);
-  const r = Math.min(62*u, width*.137, height*(count > 4 ? .122 : .148));
+  const r = Math.min(62*u, width*.137, height*(count > 4 ? .61/count : .148));
   const places = [[],[.5],[.3,.71],[.29,.754,.38],
-    [.28,.73,.24,.66],[.31,.75,.23,.69,.32]][count];
+    [.28,.73,.24,.66],[.31,.75,.23,.69,.32]][count] ?? Array.from(
+      { length:count },(_,i) => i%2 ? .71 : .29);
   const nodes = places.map((v,i) => ({
     x: left+width*v, y: height*(count === 1 ? .5 : .81-.62*i/(count-1)),
   }));
@@ -106,30 +107,51 @@ function bend(a,b,r) {
   return [{ x:a.x+(b.x-a.x)*.23-side*r*.55, y:b.y },
     { x:b.x-(b.x-a.x)*.23+side*r*.55, y:a.y }];
 }
+function pointAt({ a,b,c,d },t) {
+  const u = 1-t;
+  const at = k => u*u*u*a[k]+3*u*u*t*c[k]+3*u*t*t*d[k]+t*t*t*b[k];
+  return { x:at('x'),y:at('y') };
+}
+
+// Each team is cut out once. The carrier switches teams at a departure.
+function team(voices) {
+  const count = voices.length;
+  const width = count*31;
+  const plank = shape(`M${-width/2} -11h${width}v5h${-width}Z`,'#e6a65a',ink,2);
+  return group(0,0,Math.min(.95,100/width),plank+voices.map((q,i) => {
+    const x = (i+.5)*31-width/2;
+    return group(x,2,.85,'<use href="#af-ant"/>')
+      + group(x,-19,.56+.54*(q.v ?? 100)/127,'<use href="#af-crumb"/>');
+  }).join(''));
+}
 const point = p => p.x+','+p.y;
 function drawing(w,h,route,name) {
-  const notes = route?.notes || [];
+  const notes = route?.loads ?? route?.notes ?? [];
   const pitches = [...new Set(notes.map(q => q.n))].sort((a,b) => a-b);
   const place = layout(w,h,pitches.length);
   const { u, r, x, y, nodes } = place;
   const edges = new Map();
   const walk = notes.map((q,i) => {
     const from = pitches.indexOf(q.n), to = pitches.indexOf(notes[(i+1)%notes.length].n);
-    const lo = Math.min(from,to), hi = Math.max(from,to), key = lo*5+hi;
+    const lo = Math.min(from,to), hi = Math.max(from,to), key = lo*pitches.length+hi;
     if (!edges.has(key)) {
       const a = nodes[lo], b = nodes[hi], [c,d] = bend(a,b,r);
       const path = 'M'+point(a)+'C'+[c,d,b].map(point).join(' ');
-      edges.set(key, { path, key, a,b,c,d, worn:false });
+      edges.set(key, { path,key,a,b,c,d,worn:false,phrases:new Set() });
     }
     const edge = edges.get(key);
     // Going out and back over the same ground is not a second phrase.
     const phrase = Math.floor(q.s/route.span);
     const inside = notes[i+1] && Math.floor(notes[i+1].s/route.span) === phrase;
-    const pass = route.phrases[phrase].pass;
-    if (inside && pass > 1) edge.worn = true;
-    return { edge, reverse:from>to, from, to, pass:inside ? pass : 1 };
+    const { id,pass } = route.phrases[phrase];
+    const shared = inside && pass > 1 && edge.phrases.has(id);
+    if (shared) edge.worn = true;
+    if (inside) edge.phrases.add(phrase);
+    return { edge,reverse:from>to,from,to,pass:shared ? pass : 1 };
   });
 
+  const teams = notes.map((q,i) => q.voices?.length > 1
+    ? `<g id="af-team${i}">${team(q.voices)}</g>` : '').join('');
   const defs = `<defs>
     <linearGradient id="af-clay" x2="0" y2="1">
       <stop stop-color="#71385f"/><stop offset=".52" stop-color="#53274f"/>
@@ -140,7 +162,7 @@ function drawing(w,h,route,name) {
       ${shape('M23 11l3 1M48 29l5 -3M17 57l5 1M65 69l1 1M100 8h1','none',ink,3)}
     </pattern>
     <g id="af-crumb">${crumb}</g>
-    <g id="af-ant">${worker(false)}</g><g id="af-load">${worker(true)}</g>
+    <g id="af-ant">${worker(false)}</g><g id="af-load">${worker(true)}</g>${teams}
   </defs>`;
   const rect = fill => `<rect width="${w}" height="${h}" fill="${fill}"/>`;
   let soil = rect('url(#af-clay)');
@@ -199,7 +221,7 @@ function drawing(w,h,route,name) {
     + shape('M-8 0l7 -3M0 -11l3 -2','none','#9d5572',3));
   let names = ''; // in front of the ant who carries
   nodes.forEach((a,i) => {
-    const visits = notes.filter(q => q.n === pitches[i]);
+    const visits = notes.filter(q => q.n === pitches[i]).flatMap(q => q.voices ?? [q]);
     const count = visits.length;
     const cols = Math.ceil(Math.sqrt(count*2));
     const size = Math.min(14,74/cols);
@@ -231,9 +253,11 @@ function drawing(w,h,route,name) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"
     width="${w}" height="${h}" stroke-linejoin="round" stroke-linecap="round"
     font-family="Avenir Next, sans-serif">${defs+soil+tunnels+group(x,y,u,pike())}
-    <g id="af-carrier" transform="translate(-100 0)"><use href="#af-load"/></g>${names+glass+bolts}</svg>`;
+    <g id="af-carrier" transform="translate(-100 0)">
+      <use id="af-solo" href="#af-load"/><use id="af-plank"/>
+    </g>${names+glass+bolts}</svg>`;
   return { svg, place, walk };
 }
 
-root.S88AntArt = { drawing, layout };
+root.S88AntArt = { drawing, layout, pointAt };
 })(window);

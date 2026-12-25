@@ -51,6 +51,34 @@ test('a pickup, a release, the return trip and a written account', () => {
   assert(!position(r,2).lit);
   assert.equal(position(r,2).progress,position(r,6).progress);
   assert.match(minutes(r,1),/asked everyone/);
-  assert.match(minutes(r,5),/second opinion/);
-  assert.match(describe(r,'Keys','A',pitch),/step 1 returns at step 5.*Buried.*3.*Short cuts.*4/);
+  assert.match(minutes(r,5),/home/);
+  const notes = Array.from({ length:256 },(_,s) => ({ s,n:60 }));
+  const summary = describe({ ...r,notes,buried:notes.map(q => q.s) },'Keys','A');
+  assert(summary.length < 150);
+  assert.match(summary,/256 notes.*1 return/);
+});
+
+test('a plank takes one tunnel, arrives once, and leaves the signs in front', () => {
+  const triad = [60,64,67].map(n => ({ n,s:0,l:3,v:100 }));
+  const next = { n:62,s:4,l:1,v:80 };
+  const loads = [{ ...triad[0],voices:triad },{ ...next,voices:[next] }];
+  const route = { ...r,loads,notes:[...triad,next] };
+  const a = drawing(800,500,route,pitch);
+  assert.equal(a.walk.length,2);
+  assert.equal(position(route,0).index,0);
+  assert.equal(position(route,4).index,1);
+  assert.equal(a.svg.match(/href="#af-crumb" transform/g).length,4);
+  assert.match(a.svg,/id="af-plank"/);
+  assert(a.svg.indexOf('id="af-pitch0"') > a.svg.indexOf('id="af-carrier"'));
+  const { edge } = a.walk[0];
+  assert.deepEqual(S88AntArt.pointAt(edge,0),edge.a);
+  assert.deepEqual(S88AntArt.pointAt(edge,1),edge.b);
+});
+
+test('only the shared part of a varied return is worn', () => {
+  const notes = [60,64,67,60,64,62].map((n,s) => ({ s,n,l:1 }));
+  const a = drawing(800,500,{ ...r,notes,span:3,len:6 },pitch);
+  assert(a.walk[3].edge.worn);
+  assert(!a.walk[4].edge.worn);
+  assert.equal(a.walk[4].pass,1);
 });
