@@ -275,6 +275,19 @@
    "see": [
     "tabletop.gesture"
    ]
+  },
+  "tabletop.print": {
+   "about": "Writes what a thing strikes in one round as notes, each at its own place and as hard as it was struck, on a new track.",
+   "args": {
+    "slot": "The thing's place in the list, as `song.tracks[t].host.state.things` has it. Leave it out for the first that strikes anything.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table with a thing on it that strikes",
+   "changes": "the tracks: a new one, last",
+   "example": "tabletop.use t=0 preset=\"ball\"\ntabletop.print",
+   "see": [
+    "tabletop.gesture"
+   ]
   }
  }
 }

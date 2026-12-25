@@ -410,14 +410,24 @@ void Engine::runLooper(int n, double p0, double sps) {
 
 // THE TAPE TABLE: its heads into the sends and (after them) the mix; then what this block sounded like, onto the tape. The
 // tape runs with what is heard now, which the song's clock is ahead of by the mix's own delay
-static TapeTable::Ctx tapeCtx(bool playing, double p0, double sps, int n, double sr, int late) { return { playing, p0 - late / std::max(1e-9, sps), sps, n, sr }; }
-void Engine::playTable(int n, float* const* sl, float* const* sr2) {
-    const TapeRoute& r = cur->song.table;
+static TapeTable::Ctx tapeCtx(bool playing, double p0, double sps, int n, double sr, int late, uint64_t at = 0, const TapeWind* wind = nullptr) { return { playing, p0 - late / std::max(1e-9, sps), sps, n, sr, at, wind }; }
+void Engine::playTable(int n) {
+    const Song& S = cur->song;
+    const TapeRoute& r = S.table;
+    tableOn = nullptr;
+    for (int t = 0; t < S.nTracks && !tableOn; ++t) for (int k = 0; k < S.tracks[size_t(t)].nInserts; ++k) {
+        const InsertSlot& q = S.tracks[size_t(t)].inserts[size_t(k)];
+        if (q.on && q.tabletop && q.tabletop->tape >= 0) { tableOn = q.tabletop.get(); break; }
+    }
     float* l = tableOut.data();
     float* rr = l + maxBlock;
     std::fill_n(l, n, 0.f); std::fill_n(rr, n, 0.f);
     if (!table.active() && !r.set.walk && !r.set.night.on) return; // (the rabbits walk with no tape on it too)
-    table.play(tapeCtx(playing, lossStart, lossSps, n, sr, pdcTotal.load(std::memory_order_relaxed)), r.set, l, rr);
+    table.play(tapeCtx(playing, lossStart, lossSps, n, sr, pdcTotal.load(std::memory_order_relaxed), sampleClock, tableOn ? &tapeWind : nullptr), r.set, l, rr);
+}
+void Engine::sendTable(int n, float* const* sl, float* const* sr2) {
+    const TapeRoute& r = cur->song.table;
+    const float *l = tableOut.data(), *rr = l + maxBlock;
     for (int k = 0; k < numFx; ++k) if (r.sends[k] > 0) for (int i = 0; i < n; ++i) { sl[k][i] += l[i] * r.sends[k]; sr2[k][i] += rr[i] * r.sends[k]; }
 }
 void Engine::recordTable(int n, const float* mainL, const float* mainR) {
@@ -425,7 +435,8 @@ void Engine::recordTable(int n, const float* mainL, const float* mainR) {
     if (!r.set.on && !table.active()) return;
     float* l = tableIn.data();
     float* rr = l + maxBlock;
-    if (r.from == -1) for (int i = 0; i < n; ++i) { l[i] = mainL[i] - tableOut[size_t(i)]; rr[i] = mainR[i] - tableOut[size_t(maxBlock + i)]; } // (the mix, less the table: FEED is how it hears itself)
+    if (tableOn && tableOn->taped) { std::copy_n(reelIn.data(), n, l); std::copy_n(reelIn.data() + maxBlock, n, rr); } // (what a string leads to it, on the Table)
+    else if (r.from == -1) for (int i = 0; i < n; ++i) { l[i] = mainL[i] - tableOut[size_t(i)]; rr[i] = mainR[i] - tableOut[size_t(maxBlock + i)]; } // (the mix, less the table: FEED is how it hears itself)
     table.record(tapeCtx(playing, lossStart, lossSps, n, sr, pdcTotal.load(std::memory_order_relaxed)), r.set, l, rr);
 }
 
@@ -1040,6 +1051,13 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     const StruckNotes* strikes[numTracks];
     for (int t=0; t<S.nTracks; ++t) strikes[t]=&trk[size_t(t)].struck;
     FxCtx songCtx;
+    playTable(n);
+    if (tableOn) {
+        std::fill(reelIn.begin(), reelIn.end(), 0.f);
+        reel = { tableOut.data(), tableOut.data() + maxBlock, reelIn.data(), reelIn.data() + maxBlock, &tapeWind, sampleClock, 0 };
+        for (int i = 0; i < n; ++i) reel.peak = std::max(reel.peak, std::max(std::fabs(reel.l[i]), std::fabs(reel.r[i])));
+        songCtx.reel = &reel;
+    }
     songCtx.tracks=strikes;
     songCtx.trackCount=S.nTracks;
     songCtx.pos16 = clk.pos16; songCtx.inc16 = clk.inc16; songCtx.bpm = bpm; songCtx.running = playing;
@@ -1504,7 +1522,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 std::fill_n(bl, n, 0.f); std::fill_n(br, n, 0.f);
             }
     { const double t1 = profNowMs(); prof.acc.groups += t1 - tp; tp = t1; }
-    playTable(n, sl, sr2);
+    sendTable(n, sl, sr2);
     // ---- the DSP-88's chain (section 3.1): the slots in the song's order, each slot's output into the next slot that is
     // on by its FEED (moved by any track's routes and lanes on FEED A..C: their moves add), then every slot's RETURN
     // into the mix in slot order (A, B, C, as ever: with no feed, any order is the same sum, bit for bit)
@@ -1593,7 +1611,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         else ++q;
     }
     { const double t1 = profNowMs(); prof.acc.sends += t1 - tp; tp = t1; }
-    for (int i = 0; i < n; ++i) { mainL[i] += tableOut[size_t(i)]; mainR[i] += tableOut[size_t(maxBlock + i)]; }
+    if (!tableOn) for (int i = 0; i < n; ++i) { mainL[i] += tableOut[size_t(i)]; mainR[i] += tableOut[size_t(maxBlock + i)]; }
     if (loopMix && pdc.on) if (PdcLine* l = pdcLoop.get()) l->run(loopBuf.data(), loopBuf.data() + maxBlock, n, pdc.total); // (PDC: the loops in time with the tracks)
     if (loopMix) { const float* lL = loopBuf.data(); const float* lR = lL + maxBlock; for (int i = 0; i < n; ++i) { mainL[i] += lL[i]; mainR[i] += lR[i]; } } // (the loops through no track)
     if (S.lossActive) {
@@ -1782,6 +1800,8 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     tapBank.beginBlock(clock16(), 1.0 / s16());
     struct TapScope { TapBank& tb; ~TapScope() { tb.endBlock(); } } tapScope { tapBank };
     blockPos = 0;
+    // (before the commands: a key struck by hand comes as one, and is of this block)
+    for (int t = 0; t < numTracks; ++t) trk[size_t(t)].struck.settle();
     Command c;
     if (hushWanted.exchange(false, std::memory_order_acquire)) runCommand({ Command::AllOff });
     while (commands.pop(c)) runCommand(c);
@@ -1914,7 +1934,6 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         else std::sort(due, due + nd, [](const Due& a, const Due& b) { return a.pos < b.pos || (a.pos == b.pos && a.seq < b.seq); });
     }
 
-    for (int t = 0; t < numTracks; ++t) trk[size_t(t)].struck.settle();
     int pos = 0, di = 0, mj = 0, fi = 0;
     const uint64_t end = sampleClock + uint64_t(n);
     const int recT = rs.state > 0 && rs.track >= 0 ? rs.track : -1;

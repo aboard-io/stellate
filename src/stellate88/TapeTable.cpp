@@ -599,10 +599,12 @@ void TapeTable::wear(const TableSettings& s, int slot, long c) {
 }
 
 // a step of what rolls and pulls: where the tape is now at each head and each thing, and what they do to it
-void TapeTable::motion(const Ctx& c, const TableSettings& s, double dt, double cm, double song, bool heads) {
+void TapeTable::motion(const Ctx& c, const TableSettings& s, double dt, double cm, double song, bool heads, int i) {
     TapeReel& T = *reel;
     TapeMotion& m = T.motion;
-    m.step({ dt, cm, T.travel / double(T.n), song, c.sps / sr, c.playing, s.hold, T.seed, s.flick, s.flicks }, s.things, s.path, s.floor);
+    float blow[3] = {};
+    if (c.wind) c.wind->at(c.at + uint64_t(i), int(dt * sr + 0.5), blow[0], blow[1], blow[2]);
+    m.step({ dt, cm, T.travel / double(T.n), song, c.sps / sr, c.playing, s.hold, T.seed, s.flick, s.flicks, { blow[0], blow[1] }, blow[2] }, s.things, s.path, s.floor);
     const double cmFrames = sr / T.speed; // the frames of a centimetre
     if (m.crumple.k >= 0) { // (what had piled up before the jaws)
         const double at = T.pos - s.things[m.crumple.k].at * double(T.n) + m.shift(s.things[m.crumple.k].at, s.things, s.path) * cmFrames;
@@ -1113,7 +1115,7 @@ void TapeTable::turn(const Ctx& c, const TableSettings& s, float* outL, float* o
         // ---- the things in its path
         const bool wears = !s.hold && !capturing && moved && state != TS_EMPTY;
         const bool turns = moved && !capturing && T.full && state == TS_PLAY;
-        if (turns && --stepAt <= 0) { stepAt = every; motion(c, s, every / sr, std::fabs(r) * T.speed, c.p0 + double(i) / c.sps, true); }
+        if (turns && --stepAt <= 0) { stepAt = every; motion(c, s, every / sr, std::fabs(r) * T.speed, c.p0 + double(i) / c.sps, true, i); }
         const float part = turns ? 1 - float(stepAt - 1) / every : 1;
         if (turns) {
             for (int k = 0; k < 3; ++k) whine[k] += (whineTo[k] - whine[k]) * lp5 * (k == 2 ? 0.6f : 0.2f);

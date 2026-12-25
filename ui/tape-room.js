@@ -9,7 +9,7 @@
 //   room.pick(x, y, reach) -> {id, d, all}; room.floor(x, y) -> [x, y] on the floor; room.marks() -> what is too small to see
 //   the view: room.zoom(x, y, by), room.pan(from, to), room.turn(yaw, pitch), room.all(), room.go(ids), room.follow
 //   room.guests(G): what stands there that is not the tape's (the Table's things, ui/table/stand.js), drawn in the same light:
-//     G.key: changes when a thing comes or goes; G.all() -> [{ id, x, y, r, h, low }], each where it stands and how large;
+//     G.key: changes when a thing comes or goes; G.all() -> [{ id, x, y, r, h, low, aside }], each where it stands and how large (aside: not counted in what 'everything' shows);
 //     G.solids(X, Z, small) -> [[mesh, matrix, material, colour, glow], ...] about the view's middle X, Z; G.spots(X, Z) -> the
 //     lights on them, eight numbers each. room.mesh(shape) makes what they are drawn with. A table with no tape on it has
 //     { things: [], heads: [] }; ox, oy: how far the tape has been moved, all of it, from where its own commands say it is
@@ -287,7 +287,7 @@ function make(canvas) {
     });
     if (on && S.now.knocks) for (let i = 0; i + 2 < S.now.knocks.length; i += 3) if (S.now.knocks[i]) srcs.push(S.now.knocks[i], S.now.knocks[i + 1], S.now.knocks[i + 2]);
     if (on && S.now.rubs) S.path.rubs.forEach((r, i) => { const d = S.now.rubs[i]; if (d) srcs.push(r.at, d * 2, 0, r.on, d * 2, 0); });
-    if (on && S.now.sways) S.path.parts.forEach(q => { if (q.hung > 0) S.sways.set([q.from / L, (q.from + q.len) / L, S.now.sways[q.hung - 1] || 0], (q.hung - 1) * 3); });
+    if (on && S.now.sways) S.path.parts.forEach(q => { const no = q.hung > 0 ? q.hung : q.low; if (no) S.sways.set([q.from / L, (q.from + q.len) / L, S.now.sways[no - 1] || 0], (no - 1) * 3); });
     S.bows.set(bows.slice(0, 32)); S.pokes.set(pokes.slice(0, 32)); S.srcs.set(srcs.slice(0, 36));
   };
 
@@ -358,7 +358,7 @@ function make(canvas) {
   /** what stands there that is not the tape's, and one of them */
   const guests = () => (S.guests ? S.guests.all() : []), guest = id => (id && id[0] !== 'h' && id[0] !== 't' ? guests().find(g => g.id === id) || null : null);
   const corners = id => { const k = +id.slice(1), g = guest(id), out = [], ring = (x, y, r) => { for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) for (const h of low ? [low, up] : [0, up]) out.push([x + a * r, y + b * r, h]); }; let low = 0, up = 13; if (g) { low = g.low || 0; up = low + g.h; ring(g.x, g.y, g.r + 3); } else if (id[0] !== 'h' && id[0] !== 't') return out; else if (id[0] === 'h') { const q = headAt(k); up += q.up; low = q.up > 6 ? q.up - 8 : 0; ring(q.x, q.y, 6); } else { const t = S.table.things[k]; if (!Path.wraps(t)) { const p = where(k); if (p.z > 14) { low = p.z - 14; up = p.z + 14; } ring(p.x, p.y, 8); } else { if (Path.hangs(t)) { low = Path.height(t) - (t.kind === 'WEIGHT' ? 24 : 12); up = Path.height(t) + 14; } else if (t.kind === 'POST') up = Path.height(t) + 8; ring(t.x, t.y, Path.radius(t) + (Path.hangs(t) ? 8 : 4)); } } return out; };
-  const everything = () => [...S.table.things.flatMap((t, k) => (Path.wraps(t) ? corners('t' + k) : [])), ...S.table.heads.flatMap((h, k) => (h.kind === 'OFF' ? [] : corners('h' + k))), ...guests().flatMap(g => corners(g.id))];
+  const everything = () => [...S.table.things.flatMap((t, k) => (Path.wraps(t) ? corners('t' + k) : [])), ...S.table.heads.flatMap((h, k) => (h.kind === 'OFF' ? [] : corners('h' + k))), ...guests().filter(g => !g.aside).flatMap(g => corners(g.id))];
   const allOf = () => holding(everything(), S.goal || S.view);
   /** the whole, from the side that shows it largest */
   const best = () => { const pts = everything(), k = clamp((S.path.length - 700) / 5000, 0, 1), v = { ...S.view, pitch: 0.42 + 0.4 * k }; /* (a long loop is seen more from above) */ let b = holding(pts, { ...v, yaw: 0 }); for (const yaw of [Math.PI / 2, -Math.PI / 2]) { const g = holding(pts, { ...v, yaw }); if (g.d < b.d * 0.85) b = g; } S.sunYaw = b.yaw; return b; };
@@ -498,5 +498,17 @@ function make(canvas) {
     BINS, where: k => where(k), middle: id => (S.table && S.vp ? middle(id) : null), at: p => screen(p),
   };
 }
-root.S88TapeRoom = { make, LIGHTS, shapes: { shape, push, lathe, box, tube }, place, mul };
+/** what a room is told of the tape by the engine, on whichever page it is: the picture of it, some seven times a second, and the
+ *  bark of its logs once. w: the page the song is in */
+function feed(room, w) {
+  const { S88: M, S88App: A } = w, bytes = s => { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; ++i) u[i] = t.charCodeAt(i); return u; }; let asked = false, at = 0, live = true;
+  return {
+    barks() { for (const kind of A.tapeKinds.logs) Promise.resolve(M.call('tableBark', kind, 512)).then(l => { if (live && Array.isArray(l) && l.length === 1024) room.bark(kind, l.slice(0, 512), l.slice(512)); }).catch(() => {}); },
+    now() { const n = A.tapeNow() || {}; n.rate = M.sampleRate(); n.age = w.performance.now() - (n.when || 0); return n; },
+    map(t, n) { if (!n.state || n.state === 'EMPTY' || asked || t - at <= 140) return; asked = true; at = t; const ask = room.asks(); Promise.resolve(M.call('tableMap', ask[0], ask[1], ask[2])).then(s => { if (live && typeof s === 'string') { const u = bytes(s); if (u.length === ask[0] * 5) room.map(u, ask); } }).catch(() => {}).then(() => { asked = false; }); },
+    end() { live = false; },
+  };
+}
+root.S88TapeRoom = {
+  feed, make, LIGHTS, shapes: { shape, push, lathe, box, tube }, place, mul };
 })(window);

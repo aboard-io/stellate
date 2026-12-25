@@ -1131,6 +1131,9 @@ tree-chipmunk = Chipmunk
 # A layer of the kind Wild
 tree-chirp = Chirp
 
+# Choice for Formant model
+tree-choir = Choir
+
 # Labs > The Table
 tree-choose = Choose
 
@@ -5298,6 +5301,9 @@ tree-out = Out
 # Song > Io > Cue
 tree-out-bus = Out bus
 
+# A layer of the kind Struck
+tree-out-of-tune = Out of tune
+
 # Picture > Paint
 tree-outline = Outline
 
@@ -6371,6 +6377,9 @@ tree-preview-picture = Preview picture
 
 # Choice for Voice type
 tree-prima-sow = Prima sow
+
+# Labs > The Table
+tree-print = Print
 
 # Labs > Film
 tree-print-movie = Print movie

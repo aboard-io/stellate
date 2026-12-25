@@ -180,6 +180,7 @@ void Engine::prepare(double rate, int block) {
     looper.reset();
     table.prepare(sr, maxBlock);
     tableIn.assign(size_t(2 * maxBlock), 0.f);
+    reelIn.assign(size_t(2 * maxBlock), 0.f);
     tableOut.assign(size_t(2 * maxBlock), 0.f);
     lossReturn.reset();
     for (auto& g : groupIns) for (auto& f : g) f.prepare(sr, true, true, true);

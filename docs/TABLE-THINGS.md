@@ -43,6 +43,7 @@ One line for each fact, in words. A `#` starts a remark; `@title` and `@about` a
 | `weighs 2400` | grams |
 | `price 1.2` | hundredths of one processor core. The test measures it |
 | `preset "Summer" SPEED 64 NEAR 70` | the first is what people hear first |
+| `prints` | it calls `w.hit()`: what it strikes can be written down as notes on a new track |
 | `only one` | a table has one of these at most |
 | `when knocked "…"` | the five questions |
 
@@ -86,8 +87,9 @@ costs nothing. End every tail: a thing that is never quiet is never free.
 | `w.key`, `w.scale` | the song's key and scale |
 | `w.wind(p, w.self)` | the wind at a place, without your own body in the way. What stands between shelters |
 | `w.knock(how)` | you have struck the wood. The rest feel it, later and less |
+| `w.pour(x, y, grams)` | water comes down there. What stands there is `wetted`; `false` if nothing does |
 | `w.letGo(body)`, `w.takeBack(body)` | a loose thing goes to the table for good, or comes back. Sixteen at most, for everybody |
-| `w.hit(note, how)` | this could be written down as a note |
+| `w.hit(note, how, when)` | this could be written down as a note. `when` is samples into the step |
 | `w.dice(n)`, `w.drift(what, t)` | chance: the same number for the same question in the same song. There is no other |
 
 ## `look.js`: how it is drawn

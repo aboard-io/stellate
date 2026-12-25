@@ -37,6 +37,7 @@ struct Spec {
     int order[MOST_THINGS] = {}, many = 0; // the slots in the order they sound in
     int chosen = -1;                 // whose keys the track's notes are
     int tape = -1;                   // the tape machine, where it stands on this table
+    bool taped = false;              // a string goes to it: that is what it records
     bool tied[MOST_THINGS] = {};     // something hears it by a string, so the microphones do not
     Vec mic[2];
     float level = 1, cloth = 0, bars = 4;

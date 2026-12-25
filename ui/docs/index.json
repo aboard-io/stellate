@@ -17980,7 +17980,7 @@
   "group": "Commands",
   "number": "7.120",
   "path": "ref/cmd-tabletop",
-  "cells": 20,
+  "cells": 21,
   "heads": [
    {
     "id": "tabletop-add",
@@ -18033,6 +18033,10 @@
    {
     "id": "tabletop-preset",
     "text": "tabletop.preset"
+   },
+   {
+    "id": "tabletop-print",
+    "text": "tabletop.print"
    },
    {
     "id": "tabletop-set",

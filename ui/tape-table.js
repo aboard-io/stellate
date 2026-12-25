@@ -74,7 +74,7 @@ function build(el, host, w) {
   el.replaceChildren(box);
 
   const calm = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)'), room = root.S88TapeRoom.make(canvas); views.hidden = !room;
-  let sel = 'tape', wants = 0, live = true, was = null, shown = '', mapAt = 0, asking = false;
+  let sel = 'tape', wants = 0, live = true, was = null, shown = '', asking = false;
   const preview = A.tapeBuild(A.tapeTables[0]);
 
   // ------------------------------------------------------------------ what can be chosen
@@ -262,15 +262,15 @@ function build(el, host, w) {
     if (!hand.moved && hand.from && Math.hypot(xy[0] - hand.from[0], xy[1] - hand.from[1]) < 3) return; hand.moved = true; canvas.style.cursor = 'grabbing'; P().dragging = true; room.held(true);
     if (hand.what === 'turn') { const f = room.floor(xy[0], xy[1]), s = t.things[hand.k]; if (f) { const a = Math.atan2(f[1] - s.y, f[0] - s.x); run('tapeTable.turn', { k: hand.k, value: ((hand.turn + (hand.a - a) * 180 / Math.PI) % 360 + 360) % 360 }, hand.id); } return; }
     const f = room.floor(xy[0], xy[1], hand.up ?? 5.3); if (!f && !hand.air) return; const to = f && [f[0] + hand.dx, f[1] + hand.dy];
-    if (hand.ball) { (hand.trail = hand.trail || []).push([performance.now(), ...to]); run('tapeTable.move', { k: hand.k, x: to[0], y: to[1] }, hand.id); return; }
+    if (hand.ball) { (hand.trail = hand.trail || []).push([ev.timeStamp, ...to]); run('tapeTable.move', { k: hand.k, x: to[0], y: to[1] }, hand.id); return; }
     const says = text => { long.hidden = false; long.textContent = text; const w = long.offsetWidth; long.style.transform = `translate(${clamp(xy[0] - w / 2, 8, Math.max(8, canvas.clientWidth - w - 8))}px, ${xy[1] > 110 ? xy[1] - 84 : xy[1] + 40}px)`; };
     if (hand.what === 'move') { run('tapeTable.move', { k: hand.k, x: to[0], y: to[1], snap: !ev.shiftKey }, hand.id); says(lasts()); rule(); return; }
     if (hand.what === 'lift') return; const path = Path.solve(t), head = hand.what === 'head', x = head ? t.heads[hand.k] : t.things[hand.k], id = (head ? 'h' : 't') + hand.k, s = hand.air ? beside(path, [xy[0] + hand.air[0], xy[1] + hand.air[1]], hand.s ?? x.at) : along(path, to, hand.s ?? x.at); hand.s = s; run(head ? 'tapeTable.headAt' : 'tapeTable.place', { k: hand.k, value: ev.shiftKey ? s : A.tapeSnap(id, s) }, hand.id); const q = before(id); if (q) says(how(q) + ' after ' + name(q.a)); rule();
   };
   const let_go = () => { P().dragging = false; long.hidden = true; if (room) room.held(false); paintSoon(); };
   /** let go of on the move, a marble goes on as it was going */
-  const thrown = () => { const l = (hand.trail || []).filter(q => performance.now() - q[0] < 110); if (l.length < 2) return; const a = l[0], b = l.at(-1), s = Math.max(0.016, (b[0] - a[0]) / 1000), vx = (b[1] - a[1]) / s, vy = (b[2] - a[2]) / s; if (Math.hypot(vx, vy) > 6) run('tapeTable.flick', { k: hand.k, vx, vy }, hand.id); };
-  const up = ev => { fingers.delete(ev.pointerId); if (hand && hand.what === 'rock') { clearTimeout(hand.wait); if (hand.held) run('tapeTable.pull', { cm: 0 }); } if (hand && hand.moved) { if (hand.ball) thrown(); let_go(); } if (hand && hand.what === 'pan' && hand.group && !hand.far && ev.type === 'pointerup') room.go(hand.group); hand = null; canvas.style.cursor = ''; };
+  const thrown = ev => { const l = (hand.trail || []).filter(q => ev.timeStamp - q[0] < 110); if (l.length < 2) return; const a = l[0], b = l.at(-1), s = Math.max(0.016, (b[0] - a[0]) / 1000), vx = (b[1] - a[1]) / s, vy = (b[2] - a[2]) / s; if (Math.hypot(vx, vy) > 6) run('tapeTable.flick', { k: hand.k, vx, vy }, hand.id); };
+  const up = ev => { fingers.delete(ev.pointerId); if (hand && hand.what === 'rock') { clearTimeout(hand.wait); if (hand.held) run('tapeTable.pull', { cm: 0 }); } if (hand && hand.moved) { if (hand.ball) thrown(ev); let_go(); } if (hand && hand.what === 'pan' && hand.group && !hand.far && ev.type === 'pointerup') room.go(hand.group); hand = null; canvas.style.cursor = ''; };
   canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointermove', move); for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, up);
   canvas.addEventListener('pointerleave', () => room && room.hover(''));
   canvas.addEventListener('contextmenu', ev => ev.preventDefault());
@@ -300,8 +300,8 @@ function build(el, host, w) {
   });
 
   // ------------------------------------------------------------------ each frame
-  const bytes = s => { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; ++i) u[i] = t.charCodeAt(i); return u; }; let asked = false, drawn = 0;
-  const barks = () => { if (!room) return; for (const kind of A.tapeKinds.logs) Promise.resolve(M.call('tableBark', kind, 512)).then(l => { if (live && Array.isArray(l) && l.length === 1024) room.bark(kind, l.slice(0, 512), l.slice(512)); }).catch(() => {}); };
+  const heard = room && root.S88TapeRoom.feed(room, w); let drawn = 0;
+  const barks = () => { if (heard) heard.barks(); };
   /** marks of one size on what has grown too small to see, and names for as many as there is room for */
   const kinds = new Map(); let marked = '';
   const mark = () => {
@@ -321,13 +321,13 @@ function build(el, host, w) {
     if (!live) return; if (!box.isConnected) { if (page && page.box === box) stop(); return; } wants = root.requestAnimationFrame(frame);
     if (w !== root) { w.S88Host.nextFrame(); A.beat(w.S88Host.now()); }
     if (root.document.hidden) return; if (M.song !== was || key() !== shown) paint();
-    const n = now(), quiet = calm && calm.matches; video.tick(t, n); n.rate = M.sampleRate(); n.age = w.performance.now() - (n.when || 0); if (!room) return;
+    const n = heard ? heard.now() : now(), quiet = calm && calm.matches; video.tick(t, n); if (!room) return;
     if (quiet && !hand && t - drawn < 250) return; drawn = t; room.still(quiet); room.state.bpm = M.song.bpm; room.now(table() ? n : null); if (table() && P().dragging) room.table(table());
-    if (table() && n.state !== 'EMPTY' && !asked && t - mapAt > 140) { asked = true; mapAt = t; const ask = room.asks(); Promise.resolve(M.call('tableMap', ask[0], ask[1], ask[2])).then(s => { if (live && typeof s === 'string') { const u = bytes(s); if (u.length === ask[0] * 5) room.map(u, ask); } }).catch(() => {}).then(() => { asked = false; }); }
+    if (table()) heard.map(t, n);
     room.draw(t / 1000); mark(); lifts();
     const text = !table() || n.state === 'EMPTY' || !n.state ? '' : n.state === 'REC' ? 'Recording ' + Math.round((n.done || 0) * 100) + '%' : n.state === 'ARMED' ? 'Waiting for the bar' : (n.later > 0 ? 'Running on, ' + (n.later >= 1 ? Math.ceil(n.later) + (n.later > 1 ? ' laps' : ' lap') : 'the last of it') + ' to go\u2002' : 'Lap ' + (Math.floor(n.laps || 0) + 1) + '\u2002') + Math.round((n.left ?? 1) * 100) + '% left' + (table().hold ? '\u2002Held' : ''); const all = !table() ? '' : lasts() + (text ? '\u2002\u2002' + text : '') + (n.dry ? '\u2002The memory ran out: the rest is blank' : ''); if (facts.textContent !== all) facts.textContent = all;
   };
-  page = { el, box, w, paint, room, choose, off() { live = false; video.stop(); document.removeEventListener('keydown', keys, true); root.cancelAnimationFrame(wants); root.cancelAnimationFrame(soon); clearTimeout(said); P().closeMenu(); P().dragging = false; if (room) room.end(); } };
+  page = { el, box, w, paint, room, choose, off() { live = false; video.stop(); document.removeEventListener('keydown', keys, true); root.cancelAnimationFrame(wants); root.cancelAnimationFrame(soon); clearTimeout(said); P().closeMenu(); P().dragging = false; if (room) { heard.end(); room.end(); } } };
   Object.defineProperty(page, 'sel', { get: () => sel });
   Promise.resolve(M.ready).then(barks); paint(); wants = root.requestAnimationFrame(frame);
 }

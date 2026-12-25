@@ -20,7 +20,7 @@ const words = line => [...line.matchAll(/"([^"]*)"|(\S+)/g)].map(m => (m[1] ?? m
 
 /** thing.spl read: { thing, wrong: [what is the matter] } */
 export function parse(text, name = '') {
-  const t = { id: '', v: 1, title: '', about: '', dials: [], groups: [], ins: [], outs: [], belt: false,
+  const t = { id: '', v: 1, title: '', about: '', dials: [], groups: [], ins: [], outs: [], belt: false, prints: false,
     one: false, handles: [], presets: [], when: {}, main: '', native: '', price: null, size: null, grams: null };
   const wrong = [], rests = {};
   const dial = id => t.dials.find(d => d.id === id);
@@ -46,6 +46,7 @@ export function parse(text, name = '') {
     else if (w === 'group') t.groups.push([a[0], a.slice(1)]);
     else if (w === 'in' || w === 'out') t[w + 's'].push(a[0]);
     else if (w === 'belt') t.belt = true;
+    else if (w === 'prints') t.prints = true;
     else if (w === 'only') t.one = true;
     else if (w === 'handle') { t.handles.push([a[0], a[1]]); if (!HANDLES.includes(a[1])) say(`a handle is ${HANDLES.join(', ')}`); }
     else if (w === 'preset') { const set = {}; for (let k = 1; k + 1 < a.length; k += 2) set[a[k]] = num(k + 1); t.presets.push([a[0], set]); }
@@ -119,6 +120,7 @@ export function check(name) {
     if (!c) say(`there is no ${file}`);
     else {
       if (!/^\/\/.*\n(\/\/.*\n)*/.exec(c)?.[0].includes('SPL')) say(`${file} does not begin by saying why it is not in SPL`);
+      if (t.prints !== /\bw\.hit\(/.test(c)) say(t.prints ? `it says prints, and ${file} never calls hit()` : `${file} calls hit(), and thing.spl does not say prints`);
       for (const m of c.matchAll(/#include "([^"]+)"/g)) if (!/^(World\.h|Thing\.h|Dials\.h|\.\.\/)/.test(m[1])) say(`${file} includes ${m[1]}: a thing knows the table and no other thing`);
       for (const bad of ['rand(', 'std::random', 'time(', 'steady_clock']) if (new RegExp('\\b' + bad.replace('(', '\\(')).test(c)) say(`${file} uses ${bad}: chance comes from World::dice, so a take is the same twice`);
     }

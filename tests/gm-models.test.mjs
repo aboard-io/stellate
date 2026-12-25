@@ -176,9 +176,9 @@ ok('every program of the network is built and heard');
 const NOTES = [24, 36, 48, 60, 72, 84, 96, 108];
 const VELS = [40, 80, 115];
 // Things that happen, not notes: no pitch to check (a crowd, a sea), and each is heard over the time it takes, in seconds.
-// A woodblock is over in a twentieth of a second, so it is judged on that.
+// A woodblock is over in a twentieth of a second, so it is judged on that; slow strings take most of a second to speak.
 const NO_PITCH = [119, 120, 121, 122, 123, 124, 125, 126, 127];
-const HEARD = { 115: 0.064, 119: 2.1, 120: 0.4, 121: 0.8, 122: 4, 123: 1, 124: 0.6, 125: 1, 126: 1 };
+const HEARD = { 49: 1, 115: 0.064, 119: 2.1, 120: 0.4, 121: 0.8, 122: 4, 123: 1, 124: 0.6, 125: 1, 126: 1 };
 const FADES = { 122: 4, 126: 3 }; // (the last wave runs back, the last pair of hands stops: seconds)
 const med = arr => { const s = arr.slice().sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
 const rows = [];
@@ -233,9 +233,9 @@ for (const e of switched) {
   ev(0x90, tuneNote, 90);
   const bTune = render(144); // 384 ms
   // A section is several players, whose beating moves the peak of any one short window: its pitch is the mean of 48 notes.
-  const heard = (note, first) => {
+  const heard = (note, first, bent = false) => {
     const all = [first];
-    for (let i = 1; section && i < 48; i++) { resetVoice(); ev(0x90, tuneNote, 90); all.push(measureCents(render(144), 4096, 12288, note, mult).cents); }
+    for (let i = 1; section && i < 48; i++) { resetVoice(); if (bent) ev(0xE0, 127, 127); ev(0x90, tuneNote, 90); all.push(measureCents(render(144), 4096, 12288, note, mult).cents); }
     return all.reduce((a, b) => a + b, 0) / all.length;
   };
   const cents = heard(tuneNote, measureCents(bTune, 4096, 12288, tuneNote, mult).cents);
@@ -279,7 +279,7 @@ for (const e of switched) {
   ev(0xE0, 127, 127);
   ev(0x90, tuneNote, 90);
   const bBend = render(144);
-  const bendErr = measureCents(bBend, 4096, 12288, tuneNote + 2, mult).cents; // (one note: a wide limit)
+  const bendErr = heard(tuneNote + 2, measureCents(bBend, 4096, 12288, tuneNote + 2, mult).cents, true);
   const bendDelta = 200 + bendErr - cents;
   const minBend = e.prog === 56 ? 60 : 150; // Valved trumpet lip-bends ~89c; all others bend ~200c
   if (pitched && bendDelta < minBend) failures.push(`prog ${e.prog} (${e.name}): pitch bend delta ${bendDelta.toFixed(1)}c < ${minBend}c`);
@@ -329,6 +329,7 @@ for (const r of rows) {
   }
 }
 
+if (process.env.LEVELS) for (const r of rows) console.log(r.prog, r.name, (r.med40 - target40).toFixed(1), (r.med80 - target80).toFixed(1), (r.med115 - target115).toFixed(1));
 const totalSec = ((performance.now() - tStart) / 1000).toFixed(1);
 if (failures.length) {
   console.error('FAILURES (' + failures.length + '):');

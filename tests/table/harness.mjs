@@ -76,7 +76,7 @@ export const usual = (name, set = {}) => {
 
 /** what every thing has to do, whoever made it */
 export function standard(name, o = {}) {
-  const k = load(name).thing, note = o.note ?? 48, mine = set => usual(name, { ...o.set, ...set });
+  const k = load(name).thing, note = 'note' in o ? o.note : 48, mine = set => usual(name, { ...o.set, ...set });
   test(name + ': the five questions are answered, and the rest of its folder is there', () => assert.deepEqual(check(name), []));
   test(name + ': the same twice, in blocks of any size, and after a jump', async () => {
     const go = async blocks => (await start(mine(), { note })).render(3, blocks);

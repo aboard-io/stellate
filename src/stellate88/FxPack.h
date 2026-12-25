@@ -29,6 +29,7 @@
 
 namespace s88 {
 struct TapGrSink;
+namespace tabletop { struct Reel; }
 
 // What a program may know of the song as it plays: its clock, its key and scale, the chord track now, the track's newest
 // note, the key (the modulator a VOCODER hears), the dice
@@ -45,6 +46,7 @@ struct StruckNotes {
 };
 
 struct FxCtx {
+    const tabletop::Reel* reel = nullptr;   // the song's tape, for a Table that has it standing on it
     const StruckNotes* const* tracks = nullptr;
     int trackCount = 0;
     double pos16 = 0, inc16 = 0, bpm = 120; // the block's first sample (sixteenths) and its step a sample

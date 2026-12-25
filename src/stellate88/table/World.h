@@ -2,6 +2,7 @@
 // loose bodies. A step is 16 samples; every step is taken in the same order, so a take is the same in blocks of any size.
 #pragma once
 #include "Dials.h"
+#include "../TapeWind.h"
 
 namespace s88 {
 namespace tabletop {
@@ -11,6 +12,15 @@ struct Put {
     const Kind* kind = nullptr;
     float x = 0, y = 0, turn = 0;
     float dial[MOST_DIALS] = {};
+};
+
+// the song's loop of tape for this block, for the one thing that is its box (Tape.h): what the heads play, and what is led to it
+struct Reel {
+    const float *l = nullptr, *r = nullptr;
+    float *inL = nullptr, *inR = nullptr;
+    TapeWind* wind = nullptr;
+    uint64_t first = 0;              // the block's first sample, counted from when the engine began
+    float peak = 0;
 };
 
 struct Knock { int due = 0, to = -1; float how = 0; int deep = 0; };
@@ -89,6 +99,23 @@ public:
     }
     int deep = 0;                        // how often the knock now being told of was passed on: knock(how, w.deep)
 
+    // ---- water: so many grams of it, come down at a place on the table. Whatever stands there gets it, and not what pours.
+    //      false if it only wets the table
+    bool pour(float x, float y, float grams) {
+        const int was = self;
+        bool met = false;
+        for (int i = 0; i < things && !met; ++i) {
+            if (i == was || !thing[i]) continue;
+            const float r = 0.5f * std::max(put[i].kind->w, put[i].kind->d), dx = put[i].x - x, dy = put[i].y - y;
+            if (dx * dx + dy * dy > r * r) continue;
+            self = i;
+            thing[i]->wetted(*this, grams);
+            met = true;
+        }
+        self = was;
+        return met;
+    }
+
     // ---- what falls: gives it away for good. False where sixteen are already loose
     bool letGo(const Loose& b) {
         for (Loose& q : loose) if (!q.on) { q = b; q.on = 1; q.from = self; q.still = 0; return true; }
@@ -101,12 +128,16 @@ public:
     }
 
     // ---- a hit that can be printed as a note
-    void hit(int note_, float how) {
+    // when: samples into this step
+    void hit(int note_, float how, float when = 0) {
         if (silent || nHits >= MOST_HITS) return;
-        hits[nHits++] = { self, note_, std::clamp(how, 0.f, 1.f), pos16 };
+        hits[nHits++] = { self, note_, std::clamp(how, 0.f, 1.f), pos16 + double(when) * inc16 };
     }
 
     // ---- the table's own, below here
+    const Reel* reel = nullptr;      // null where the song has no tape, or nobody is listening
+    int reelAt = 0;                  // how far into the block this is
+    void toTape(Vec wind_, float shake) { if (reel && !silent) reel->wind->put(reel->first + uint64_t(reelAt), wind_.x, wind_.y, shake); }
     static constexpr int MOST_KNOCKS = 64, MOST_HITS = 32;
     struct Hit { int thing, note; float how; double pos16; } hits[MOST_HITS];
     Knock knocks[MOST_KNOCKS];

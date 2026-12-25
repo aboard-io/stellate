@@ -1,0 +1,52 @@
+// THE TABLE by hand (ui/table/page.js): things moved by the foot and played above it, a string drawn, a thing turned, the
+// list, the keys. At both sizes.
+//   SHOTS=folder node tests/browser/run.mjs table
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { chromium } from './site.mjs';
+import { room } from './room.mjs';
+
+const shots = process.env.SHOTS || 'SHOTS', errors = [];
+await mkdir(shots, { recursive: true });
+const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--autoplay-policy=no-user-gesture-required'] });
+try {
+  for (const width of [390, 1280]) {
+    const phone = width === 390, p = await room(browser, 'lab:table', { errors, viewport: { width, height: phone ? 844 : 800 }, deviceScaleFactor: 1, hasTouch: phone });
+    const shot = name => p.screenshot({ path: join(shots, `table-${name}-${width}.png`) }), part = k => p.locator(`.tb [data-k="${k}"]`).first();
+    const state = () => p.evaluate(() => JSON.parse(JSON.stringify(S88App.tabletop()))), undo = () => p.evaluate(() => S88Doc.undo()), settled = () => p.waitForTimeout(900);
+    /** a place on the picture, in the window: up a thing by so much of its height */
+    const spot = (slot, high) => p.place(([slot, high]) => { const r = document.querySelector('.tb canvas').getBoundingClientRect(), R = S88Table.page.room, t = S88App.tabletop().things.find(x => x.slot === slot), h = S88Tabletop.kind(t.kind).size[2], q = R.at([t.x, h * high, t.y]); return [r.left + q[0], r.top + q[1]]; }, [slot, high]);
+    const drag = async (a, b) => { await p.mouse.move(...a); await p.mouse.down(); await p.mouse.move((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, { steps: 5 }); await p.mouse.move(...b, { steps: 5 }); await p.waitForTimeout(80); await p.mouse.up(); await settled(); };
+    const by = (a, x, y) => [a[0] + x, a[1] + y];
+
+    // ---- a table with nothing on it asks what to begin with
+    await part('first').click(); await settled(); await settled(); let s = await state(); assert.equal(s.things.length, 3); await shot('first');
+    // ---- everything can be reached, and nothing goes off the side
+    const fit = await p.evaluate(() => [document.documentElement.scrollWidth <= innerWidth, [...document.querySelectorAll('.tb button')].filter(b => b.offsetWidth).every(b => b.getBoundingClientRect().width >= 40 && b.getBoundingClientRect().height >= (innerWidth < 600 ? 44 : 32)), [...document.querySelectorAll('.tb button')].every(b => (b.getAttribute('aria-label') || b.textContent).trim())]); assert.deepEqual(fit, [true, true, true]);
+    // ---- by the foot it is moved, one undo; above that it is played
+    const foot = await spot(1, 0.08), was = s.things[1]; await drag(foot, by(foot, 40, 24)); s = await state(); assert(Math.hypot(s.things[1].x - was.x, s.things[1].y - was.y) > 3, 'it was moved'); await undo(); s = await state(); assert.deepEqual([s.things[1].x, s.things[1].y], [was.x, was.y], 'one undo'); await settled();
+    const top = await spot(1, 0.75), speed = q => q.things[1].set?.SPEED ?? 64; const v0 = speed(s); await drag(top, by(top, 0, -60)); s = await state(); assert(speed(s) > v0 + 10, `pulled up it is faster: ${v0} to ${speed(s)}`); assert.deepEqual([s.things[1].x, s.things[1].y], [was.x, was.y]); await undo(); assert.equal(speed(await state()), v0); await settled();
+    // ---- its handles: turned, and a string drawn
+    const mid = async k => { const b = await part(k).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+    await part('turn0').waitFor(); const h = await mid('turn0'); await drag(h, by(h, 50, -50)); s = await state(); assert.notEqual(s.things[1].turn, was.turn); await undo(); await settled();
+    await p.evaluate(() => S88C.exec('tabletop.untie', { string: S88App.tabletop().strings.findIndex(q => q[0] === 1) })); await settled(); assert.equal((await state()).strings.length, 1);
+    await part('out0').waitFor(); await drag(await mid('out0'), await spot(2, 0.5)); s = await state(); assert.equal(s.strings.length, 2, 'a string was drawn'); assert(s.strings.some(q => q[0] === 1 && q[2] === 2));
+    // ---- the keys
+    await p.locator('.tb canvas').focus(); await p.keyboard.press('ArrowRight'); s = await state(); assert(s.things[1].x > was.x); await p.keyboard.press('PageUp'); assert(speed(await state()) > v0); await p.keyboard.press('Escape'); await p.keyboard.press('0');
+    // ---- the list: all of it, with nothing to look at
+    await part('plain').click(); await p.waitForTimeout(300); assert.equal(await p.locator('.tb-one').count(), 3); assert(await p.locator('.tb-stage').isHidden()); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); await shot('list'); await part('plain').click();
+    // ---- the tape machine: taken by one of its posts the whole loop moves, in one step; and it is recorded and turns
+    await p.evaluate(() => { S88C.exec('tabletop.use', { t: S88App.tabletopTrack(), preset: 'tape' }); S88Table.page.room.state.shown = false; S88Table.page.room.all(true); }); await settled(); await shot('tape'); s = await state();
+    const post = () => p.place(() => { const r = document.querySelector('.tb canvas').getBoundingClientRect(), R = S88Table.page.room, k = R.state.table.things.findIndex((t, i) => { const [x, y] = R.at(R.middle('t' + i)); const got = t.kind === 'POST' && R.pick(x, y, 8); return got && got.id === 't' + i && x > 60 && x < r.width - 60; }), [x, y] = R.at(R.middle('t' + k)); return [r.left + x, r.top + y]; });
+    const held = await post(), tape = s.things.find(t => t.kind === 'tape'); await drag(held, by(held, 0, 46)); s = await state(); const gone = s.things.find(t => t.kind === 'tape'); assert(Math.hypot(gone.x - tape.x, gone.y - tape.y) > 3, 'the loop was moved by its post'); await undo(); s = await state(); assert.deepEqual(s.things.find(t => t.kind === 'tape'), tape, 'one step');
+    await p.evaluate(() => { S88Table.page.choose('g1'); }); await part('record').click(); await p.waitForFunction(() => S88App.tapeNow()?.state === 'PLAY', null, { timeout: 60000 }); await p.waitForTimeout(600); await shot('tape-turning');
+    // ---- six things standing, played: how long a frame takes, and how much there is to draw
+    await p.evaluate(() => { const run = (id, a) => S88C.exec('tabletop.' + id, a); run('use', { preset: 'ball' }); for (const [x, y] of [[-50, 0], [60, -10], [0, -50]]) run('add', { kind: 'fan', x, y }); run('add', { kind: 'ball', x: 40, y: 50 }); S88.start(); S88Table.page.room.all(true); }); await settled();
+    await p.evaluate(() => S88.liveNoteOn(S88App.tabletopTrack(), 48, 110)); await p.waitForTimeout(1500);
+    const pace = await p.evaluate(() => new Promise(done => { const at = []; const go = t => { at.push(t); if (at.length < 61) requestAnimationFrame(go); else { const d = at.slice(1).map((v, i) => v - at[i]).sort((a, b) => a - b); done({ middle: d[30], worst: d[57] }); } }; requestAnimationFrame(go); })); console.log(width, 'six things, ms a frame', JSON.stringify(pace), 'drawn', await p.evaluate(() => S88Table.page.room.state.calls ?? null));
+    await shot('six'); assert(pace.middle < 34, `a frame takes ${pace.middle} ms`);
+    await p.close();
+  }
+  assert.deepEqual(errors, []);
+} finally { await browser.close(); }

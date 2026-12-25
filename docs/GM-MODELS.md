@@ -406,7 +406,8 @@ All ten play our own models. Loss is the fitter's, on notes held out of every fi
 - **The honky-tonk** is the upright with each key's three strings slipped apart (OUT OF TUNE), the middle one strongest, so
   that it beats and the note stays in tune.
 - **The music box** has the partials of a bar clamped at one end: 1, 6.28 and 17.4 measured, 1, 6.27 and 17.55 in theory
-  (Euler and Bernoulli's beam). A tooth rings on after its key, as a tooth does.
+  (Euler and Bernoulli's beam). A tooth rings on after its key, as a tooth does. The pin lets go in 0.03 ms. At 0.3 ms, as first
+  made, the high partials were never set going and the box sounded like a sine.
 - **The organs** read the wheels' own gears. Their rotors were measured at 0.82 and 6.7 turns a second; a real cabinet's
   horn turns at about 48 and 400 a minute, 0.8 and 6.7. The percussion is the third harmonic, 17 dB up at the stroke.
 - **What a patch's notes share now follows the wheel.** A part that all notes play into heard its knobs as written, never

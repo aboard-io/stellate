@@ -29,6 +29,24 @@ module.exports = (H, assert) => {
       run('gesture', { slot: 1, key: 'SPEED', list: [0, 10, 4, 90] }); run('gesture', { slot: 1, key: 'SPEED', list: [2, 50, 3, 60] }); assert.deepEqual(now().gestures[0][2], [0, 10, 2, 50, 3, 60, 4, 90]); run('forget'); assert(!now().gestures);
       for (const s of [null, 7, { things: [null, { slot: 0, kind: 'x' }, { slot: 0, kind: 'fan', x: 'q', set: { SPEED: 1e9 } }, { slot: 0, kind: 'fan' }], strings: [[0, 0, 0, 0], 4, null], mics: 'x', gestures: [[9]] }]) { const q = T.state(s); assert(q.things.length <= 1); assert.equal(q.strings.length, 0); assert.deepEqual(T.state(q), q); }
     },
+    async 'tabletop: what a ball strikes is written down on a new track'() {
+      run('use', { t: 1, preset: 'first' }); assert(!C.can('tabletop.print')); run('use', { t: 1, preset: 'ball' }); const n = M.song.tracks.length, call = M.call, asked = [];
+      M.call = async (...a) => { asked.push(a); return [0, 60, 0.5, 3.98, 60, 1, 7.25, 62, 0.2]; };
+      try { await run('print'); } finally { M.call = call; }
+      assert.equal(asked[0][0], 'tabletopHits'); const tr = M.song.tracks[n]; assert.deepEqual(tr.patterns[0].notes.map(q => [q.s, q.o || 0, q.n]), [[0, 0, 60], [4, -2, 60], [7, 25, 62]]); assert.deepEqual(window.S88Schema.validate(M.song), []); doc.undo(); assert.equal(M.song.tracks.length, n);
+    },
+    'tabletop: the tape machine brings the tape with it, once, and nothing stands in its loop'() {
+      run('use', { t: 1 }); assert(!M.song.tapeTable); const was = JSON.stringify(M.song); run('add', { kind: 'tape', x: 10, y: 10 }); assert(M.song.tapeTable.things.length > 2); assert(!C.can('tabletop.add', { kind: 'tape' }), 'one to a song');
+      doc.undo(); assert.equal(JSON.stringify(M.song), was, 'the machine and its tape are one step'); doc.redo();
+      const P = window.S88TapePath, slot = now().things.at(-1).slot, r = T.reach(T.kind('fan'));
+      /** how near the tape's posts and the tape itself come to a thing */
+      const near = x => { const q = A.tabletopTape(now()), path = P.solve(q.tape); return Math.min(...q.tape.things.filter(P.wraps).map(t => Math.hypot(t.x - x.x, t.y - x.y) - P.radius(t)), ...Array.from({ length: 300 }, (_, i) => { const e = P.point(path, i / 300); return Math.hypot(e.x - x.x, e.y - x.y); })); };
+      const clear = () => now().things.filter(t => t.kind !== 'tape').every(t => near(t) >= T.reach(T.kind(t.kind)) - 0.2); assert(clear(), 'put on clear of what stood there'); assert(near(T.at(now(), slot)) > T.reach(T.kind('tape')) - 0.2, 'and its box clear of its own tape');
+      const post = A.tabletopTape(now()).tape.things.find(P.wraps); run('add', { kind: 'fan', x: post.x, y: post.y }); assert(near(now().things.at(-1)) >= r - 0.2, 'a fan put on a post stands beside it');
+      run('move', { slot, x: now().things[1].x, y: now().things[1].y }); assert(clear(), 'and the whole loop is moved clear of the rest'); assert.deepEqual(window.S88Schema.validate(M.song), []);
+      run('take', { slot }); assert.equal(A.tabletopTape(now()), null); assert(M.song.tapeTable, 'taken off the Table, the song keeps its tape');
+      run('use', { t: 1, preset: 'tape' }); assert(now().things.some(t => t.kind === 'tape')); assert(A.tabletopTape(now()));
+    },
     async 'tabletop: a script sets it up'() {
       const r = await window.S88Spl.run('tabletop.use t=1\ntabletop.add kind="fan" x=60 y=0\ntabletop.set slot=3 key="SPEED" value=12\ntabletop.tie from=1 to=3', A.splHost); assert(r.ok, r.error && r.error.message);
       assert.equal(T.value(T.at(now(), 3), 'SPEED'), 12); assert(JSON.parse(T.spec(now(), M.song)).strings.some(q => q[0] === 1 && q[2] === 3));

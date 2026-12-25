@@ -82,6 +82,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
         if (!there(q.from) || !there(q.to) || s.strings.size() >= size_t(MOST_STRINGS)) continue;
         if (!q.belt && (q.fromEnd < 0 || q.fromEnd >= s.put[q.from].kind->out || q.toEnd < 0 || q.toEnd >= s.put[q.to].kind->in)) continue;
         if (!q.belt) s.tied[q.from] = true;
+        if (!q.belt && q.to == s.tape) s.taped = true;
         s.strings.push_back(q);
     }
     putInOrder(s);
@@ -465,7 +466,7 @@ struct Unit::State {
     bool asleep(const Spec& s, const float* L, const float* R, int n) {
         float in_ = 0;
         for (int i = 0; i < n; ++i) in_ = std::max(in_, std::fabs(L[i]) + std::fabs(R[i]));
-        bool still = in_ < 1e-6f && sum < 1e-6f && w.nKnocks == 0;
+        bool still = in_ < 1e-6f && sum < 1e-6f && w.nKnocks == 0 && !(w.reel && w.reel->peak > 1e-6f);
         for (int i = 0; still && i < s.things; ++i) if (w.thing[i]) still = w.thing[i]->quiet();
         for (const Loose& q : w.loose) if (q.on && q.still <= 400) still = false;
         idle = still ? idle + n : 0;
@@ -487,8 +488,10 @@ struct Unit::State {
         w.inc16 = clk.inc16 > 0 ? clk.inc16 : clk.bpm / 15 / sr;
         ran = clk.running;
         expect = clk.pos16 + clk.inc16 * n;
+        w.reel = s.tape >= 0 ? c.reel : nullptr;
         const bool rests = asleep(s, L, R, n);
         for (int i = 0; i < n;) {
+            w.reelAt = i;
             if (left <= 0) {
                 left = STEP;
                 into = 0;
@@ -577,10 +580,12 @@ std::vector<Hit> hits(const Spec& s, int which, double from16, double to16, doub
     press();
     const double all = 16. * double(s.bars);
     for (double pos = from16; pos < to16 && out.size() < 20000; pos += STEP * inc) {
-        w.pos16 = pos;
-        if (pos >= double(t->round + 1) * all - 1e-9) { t->beginRound(s, t->round + 1); press(); }
-        w.nHits = 0;
-        t->step(s, nullptr, false);
+        if (pos > from16) { // (the first step was taken by the jump)
+            w.pos16 = pos;
+            if (pos >= double(t->round + 1) * all - 1e-9) { t->beginRound(s, t->round + 1); press(); }
+            w.nHits = 0;
+            t->step(s, nullptr, false);
+        }
         for (int k = 0; k < w.nHits; ++k) if (w.hits[k].thing == which) out.push_back({ w.hits[k].pos16, w.hits[k].note, w.hits[k].how });
     }
     return out;
