@@ -192,7 +192,7 @@ for (const e of switched) {
   resetVoice();
 
   // several players never play a note the same way twice: each of their levels is the mean of four
-  const section = patch.ops.some(o => o.type === 'PHYS' && o.wave >= 35 && o.wave <= 42);
+  const section = patch.ops.some(o => (o.type === 'PHYS' && o.wave >= 35 && o.wave <= 42) || (o.type === 'BRASS' && o.sub > 0));
   const takes = section ? 4 : 1;
 
   // Key range 24..108 at soft (40), medium (80), loud (115)
