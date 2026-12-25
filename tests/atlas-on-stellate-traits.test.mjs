@@ -1,4 +1,4 @@
-// Stellate component audit, surface-map kinds, ui/raw.css palette contrast, and library-index checks. MIT
+// Stellate component audit, surface-map kinds, ui/room.css palette contrast, and library-index checks. MIT
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -57,8 +57,8 @@ const declared = new Set(), built = new Set();
 for (const kind of new Set([...declared, ...built])) assert.ok(Object.hasOwn(T, kind), 'Missing surface kind ' + kind);
 assert.deepEqual(built, declared);
 
-// Verify Stellate's ui/raw.css palette matches docs/ZUI-DESIGN.md contrast ratios.
-const raw = read('ui/raw.css'), design = read('docs/ZUI-DESIGN.md');
+// Verify Stellate's ui/room.css palette matches docs/ZUI-DESIGN.md contrast ratios.
+const raw = read('ui/room.css'), design = read('docs/ZUI-DESIGN.md');
 function light(token) {
   const hex = raw.match(new RegExp('--' + token + ': *(#[a-f0-9]{6})', 'i'))[1];
   const [r, g, b] = hex.slice(1).match(/../g).map(pair => parseInt(pair, 16) / 255)

@@ -1,5 +1,5 @@
 /* the instrument window (ui/kit/window.js): over the timeline, never over a dialog */
-.kw { position: fixed; z-index: 7000; display: flex; flex-direction: column; box-sizing: border-box; min-width: 0; background: var(--bg); color: var(--ink); border: var(--b3); outline: none; }
+.kw { position: fixed; z-index: 7000; display: flex; flex-direction: column; box-sizing: border-box; min-width: 0; background: var(--bg); color: var(--ink); border: var(--b3); border-radius: var(--r); outline: none; }
 .kw[data-mode="dock"] { border-width: 0; border-top: 2px solid var(--ink); } .kw[data-mode="fill"] { border: 0; z-index: 7600; }
 body.has-win .app { height: calc(100dvh - var(--win-h, 0px)) !important; min-height: 0 !important; }
 .kw-head { flex: none; display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 6px 0 0; background: var(--rec); border-bottom: var(--b2); }
@@ -7,8 +7,8 @@ body.has-win .app { height: calc(100dvh - var(--win-h, 0px)) !important; min-hei
 .kw-grip { width: 24px; align-self: stretch; padding: 0 0 0 7px; border: 0; background: none; cursor: move; touch-action: none; } .kw-grip:disabled { display: none; }
 .kw-grip i { display: block; width: 10px; height: 16px; background: repeating-linear-gradient(to bottom, var(--ink) 0 1px, transparent 1px 4px); }
 .kw-tabs { display: flex; align-self: stretch; min-width: 0; flex: 1 1 0; overflow-x: auto; }
-.kw-tab { display: inline-flex; align-items: center; gap: 7px; padding: 0 12px 0 10px; border: 0; border-right: var(--b1); border-left: 5px solid var(--col); background: none; color: var(--ink); font: 700 var(--ctrl-fs) var(--mono); white-space: nowrap; cursor: pointer; }
-.kw-tab[aria-selected="true"] { background: var(--bg); } .kw-tab small { font: 600 10px var(--mono); color: var(--mut); } .kw-tab:focus-visible { outline-offset: -3px; }
+.kw-tab { display: inline-flex; align-items: center; gap: 7px; padding: 0 12px 0 10px; border: 0; border-right: var(--b1); border-left: 5px solid var(--col); background: none; color: var(--ink); font: 600 var(--ctrl-fs) var(--mono); white-space: nowrap; cursor: pointer; }
+.kw-tab[aria-selected="true"] { background: var(--bg); } .kw-tab small { font: 600 12px var(--mono); color: var(--mut); } .kw-tab:focus-visible { outline-offset: -3px; }
 .kw-tools { flex: none; display: flex; gap: 6px; align-items: center; } .kw-modes { display: inline-flex; } .kw-modes > * + * { margin-left: -1px; }
 .kw-tools .p-btn { box-sizing: border-box; width: 26px; height: 26px; min-width: 0; min-height: 0; padding: 0; justify-content: center; }
 .kw-body { flex: 1 1 0; min-height: 0; position: relative; } .kw-pane { position: absolute; inset: 0; overflow: auto; } .kw-pane[hidden] { display: none; }

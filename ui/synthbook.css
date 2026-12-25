@@ -41,8 +41,8 @@
   background: #f0ece2;
   color: #1f1b15;
   font-family: "SF Mono", "Menlo", monospace;
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   letter-spacing: 0.05em;
   padding: 4px 8px;
   cursor: pointer;
@@ -55,14 +55,14 @@
   background: #f0ece2;
   color: #1f1b15;
   font-family: "SF Mono", "Menlo", monospace;
-  font-size: 10px;
+  font-size: 12px;
   padding: 3px 6px;
 }
 
 .sb-pagenum {
   font-family: "SF Mono", "Menlo", monospace;
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   color: #5b5142;
   padding: 0 6px;
 }
@@ -197,7 +197,7 @@
 }
 .sb-toc-title {
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.08em;
 }
 .sb-toc-sub {
@@ -220,8 +220,8 @@
 }
 .sb-toc-ch-h {
   font-family: "SF Mono", "Menlo", monospace;
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   letter-spacing: 0.06em;
   color: #9e2411;
   border-bottom: 1px solid rgba(42, 34, 24, 0.35);
@@ -243,13 +243,13 @@
   cursor: pointer;
   font-family: inherit;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: #1f1b15;
 }
 .sb-toc-item:hover { background: rgba(29, 107, 255, 0.12); color: #0f3f9e; }
 .sb-toc-yr {
   font-family: "SF Mono", "Menlo", monospace;
-  font-size: 9px;
+  font-size: 12px;
   color: #665c4c;
 }
 .sb-toc-foot {
@@ -277,7 +277,7 @@
   border: 1px solid #4c4335;
 }
 .sb-status {
-  font-size: 11px;
+  font-size: 12px;
   font-style: italic;
   color: #3a3328;
 }

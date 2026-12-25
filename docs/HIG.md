@@ -4,7 +4,7 @@ These rules are strict. A rule that cannot be kept is changed here first. The nu
 
 They are for the page (`ui/index.html`) and its rooms. The page and the rooms drawn on it use `ui/kit/plain.js` and
 `ui/kit/controls.js`, and nothing else ([Controls](DAW.md#controls)). The studios, labs, racks and lessons that open in a frame
-(`ui/room.html`) are older: they use `ui/hw-controls.js`, `ui/kit/kit.js` and `ui/raw.css`, and move to the first set as they are redone.
+(`ui/room.html`) are older: they use `ui/hw-controls.js`, `ui/kit/kit.js` and `ui/room.css`, and move to the first set as they are redone.
 
 The aim is the fewest kinds of thing on screen. Many things on a screen is fine when they are clearly grouped; many
 *kinds* of thing is not.
@@ -28,12 +28,12 @@ Everything on screen is one of a few parts. A page never draws its own version o
 ## 2. Sizes
 
 A control is 30 px high, 24 in a row's head, and 44 under a finger. Nothing pressed is smaller than 24. The sizes and the
-spaces are variables at the top of `ui/raw.css`; a page does not write its own. Things in a column share their edges, so
+spaces are variables at the top of `ui/room.css`; a page does not write its own. Things in a column share their edges, so
 names start on one line and values end on one line.
 
 ## 3. Type
 
-The sizes are in `ui/raw.css`. A label is short and never cut off: if it does not fit, it is left out whole or the layout
+The sizes are in `ui/room.css`. A label is short and never cut off: if it does not fit, it is left out whole or the layout
 changes. Sentences (lessons, help, tips) are sentence case. An action's label is a verb.
 
 ## 4. Color says what a thing belongs to
@@ -48,7 +48,7 @@ Color is never decoration and never the page's.
 | red | recording; destroys something |
 | amber | the thing chosen |
 
-A control takes the color of what it belongs to. No hex colors outside the palette in `ui/raw.css`. Color is never the
+A control takes the color of what it belongs to. No hex colors outside the palette in `ui/room.css`. Color is never the
 only sign.
 
 ## 5. A page's head

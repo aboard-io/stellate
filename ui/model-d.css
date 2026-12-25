@@ -334,8 +334,8 @@
   background: #f0ece2;
   color: #1f1b15;
   font-family: "SF Mono", "Menlo", monospace;
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   letter-spacing: 0.05em;
   padding: 5px 10px;
   cursor: pointer;
@@ -355,7 +355,7 @@
 
 .md-ctrl-label {
   font-family: "SF Mono", "Menlo", monospace;
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   color: #5b5142;
   margin-right: 4px;
@@ -366,14 +366,14 @@
   align-items: center;
   gap: 8px;
   font-family: "SF Mono", "Menlo", monospace;
-  font-size: 9px;
+  font-size: 12px;
   color: #463e32;
 }
-.md-leg { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; }
+.md-leg { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; }
 .md-leg i { display: inline-block; width: 7px; height: 7px; border: 1px solid #1e1a14; }
 .md-status {
   margin-left: 8px;
   font-style: italic;
-  font-size: 11px;
+  font-size: 12px;
   color: #3a3328;
 }

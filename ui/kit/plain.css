@@ -1,11 +1,13 @@
 /* The plain controls (ui/kit/plain.js): the knob, fader, slider, choice, menu and sheet of the DAW page. Light, rounded and
    a little raised: what can be moved stands up, what holds it is sunk in. */
 .pl, .pl * { box-sizing: border-box }
-.pl {
+:root {
   --pl-ground: #dcdfdf; --pl-well: #cbcfcf; --pl-face: #fbfbfa; --pl-up: #ffffff; --pl-ink: #1c1e21; --pl-soft: #555a60;
   --pl-line: #d9dcdc; --pl-hot: #d2330f; --pl-dark: #24272b; --pl-r: 10px;
   --pl-lift: 0 1px 0 #fff inset, 0 1px 2px rgba(24,30,34,.18), 0 3px 9px rgba(24,30,34,.13);
   --pl-sunk: 0 1px 3px rgba(24,30,34,.24) inset;
+}
+.pl {
   font: 500 14px/1.35 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; color: var(--pl-ink);
 }
 .pl button, .pl input, .pl select { font: inherit; color: inherit }

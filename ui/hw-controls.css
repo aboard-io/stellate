@@ -23,7 +23,7 @@
 
 .hw-lbl,
 .hw-val {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 12px;
   height: 12px;
   white-space: nowrap;
@@ -31,7 +31,7 @@
 
 .hw-lbl {
   color: var(--k-lbl, var(--ink));
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
 }
 
@@ -47,12 +47,12 @@
 
 .hw-sz-sm > .hw-lbl,
 .hw-sz-sm > .hw-val {
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .hw-sz-lg > .hw-lbl,
 .hw-sz-lg > .hw-val {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .hw-ctl:focus-visible,
@@ -92,7 +92,7 @@
   border: 1px solid #111111;
   background: #FFFFFF;
   color: #111111;
-  font: 600 11px/16px var(--mono);
+  font: 600 12px/16px var(--mono);
   text-align: center;
   user-select: text;
   -webkit-user-select: text;
@@ -349,7 +349,7 @@
 
 .hw-spin-lbl {
   font-size: 8px;
-  font-weight: 900;
+  font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -369,7 +369,7 @@
   padding: 1px 4px;
   border: 1px solid transparent;
   font-size: 8.5px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
   white-space: nowrap;
   opacity: 0.56;
@@ -377,7 +377,7 @@
 
 .hw-spin-opt.is-active {
   opacity: 1;
-  font-weight: 900;
+  font-weight: 600;
   background: rgba(255, 255, 255, 0.08);
 }
 
@@ -396,20 +396,20 @@
   border: 1px solid currentColor;
   background: #111215;
   color: #F4F1EA;
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   white-space: nowrap;
 }
 
 .hw-spin-val {
   color: #F4F1EA;
-  font-weight: 900;
+  font-weight: 600;
   letter-spacing: 0.03em;
 }
 
 .hw-spin-idx {
   font-size: 8px;
-  font-weight: 800;
+  font-weight: 600;
   opacity: 0.92;
 }
 

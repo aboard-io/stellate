@@ -8,10 +8,10 @@
 .kp-room { flex: 1 1 auto; min-height: 0; overflow: auto; } .kp-floor { position: relative; min-width: 100%; background: radial-gradient(var(--line) 1px, transparent 1px) 0 0 / 16px 16px; }
 .kp-lines { position: absolute; inset: 0; overflow: visible; }
 .kp-part { position: absolute; box-sizing: border-box; border: 1px solid var(--ink); border-top: 4px solid var(--col); background: var(--surf); }
-.kp-name { display: flex; align-items: center; gap: 7px; width: 100%; height: 30px; padding: 0 8px; border: 0; background: none; color: var(--ink); font: 700 var(--ctrl-fs) var(--mono); text-align: left; cursor: pointer; touch-action: none; }
-.kp-name > span:nth-child(2) { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .kp-name em { font: 600 10px var(--sans); padding: 1px 4px; border: 1px solid var(--ink); }
+.kp-name { display: flex; align-items: center; gap: 7px; width: 100%; height: 30px; padding: 0 8px; border: 0; background: none; color: var(--ink); font: 600 var(--ctrl-fs) var(--mono); text-align: left; cursor: pointer; touch-action: none; }
+.kp-name > span:nth-child(2) { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .kp-name em { font: 600 12px var(--sans); padding: 1px 4px; border: 1px solid var(--ink); }
 .kp-ins, .kp-outs { position: absolute; top: 30px; } .kp-ins { left: 0; right: 50%; } .kp-outs { right: 0; left: 50%; } .kp-ports { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-evenly; border-top: 1px dashed var(--line); }
-.kp-so { display: flex; align-items: center; gap: 5px; width: 100%; height: 24px; padding: 0 10px; border: 0; background: none; color: var(--ink); font: 500 11px var(--sans); cursor: crosshair; touch-action: none; min-width: 24px; position: relative; }
+.kp-so { display: flex; align-items: center; gap: 5px; width: 100%; height: 24px; padding: 0 10px; border: 0; background: none; color: var(--ink); font: 500 12px var(--sans); cursor: crosshair; touch-action: none; min-width: 24px; position: relative; }
 .kp-so span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .kp-so.is-out { justify-content: flex-end; flex-direction: row; } .kp-so.is-out i { order: 2; }
 .kp-so i { flex: none; box-sizing: border-box; width: 11px; height: 11px; border: 2px solid var(--ink); border-radius: 50%; background: var(--surf); } .kp-so.is-in i { margin-left: -16px; } .kp-so.is-out i { margin-right: -16px; }
 .kp-so.is-port { width: auto; flex: 0 1 auto; padding: 0 6px; } .kp-so.is-port i { border-radius: 0; transform: rotate(45deg); width: 10px; height: 10px; }
@@ -22,7 +22,7 @@
 .kp-out { fill: none; stroke: var(--ink); stroke-width: 7; } .kp-in { fill: none; stroke: color-mix(in srgb, var(--amber) calc(100% * var(--now, 0)), var(--surf)); stroke-width: 3; }
 .kp-join.is-chosen .kp-hit { stroke: var(--amber); } .kp-foot { flex: none; border-top: var(--b2); background: var(--bg); }
 .kp-row { display: flex; align-items: center; gap: 6px 14px; min-height: 40px; padding: 4px 12px; } .kp-ends { flex: 1 1 200px; min-width: 0; font: 400 13px/1.35 var(--sans); } .kp-ends b { font-weight: 600; }
-.kp-set { display: inline-flex; align-items: center; gap: 8px; flex: 0 1 220px; } .kp-set output { width: 40px; text-align: right; font: 700 11px var(--mono); } .kp-amt { flex: 1 1 0; min-width: 70px; height: 24px; accent-color: var(--ink); }
+.kp-set { display: inline-flex; align-items: center; gap: 8px; flex: 0 1 220px; } .kp-set output { width: 40px; text-align: right; font: 600 12px var(--mono); } .kp-amt { flex: 1 1 0; min-width: 70px; height: 24px; accent-color: var(--ink); }
 .kp-row .p-btn { width: 28px; height: 28px; min-height: 0; padding: 0; justify-content: center; }
 .kp-list { flex: 1 1 auto; overflow: auto; } .kp-list ul { margin: 0; padding: 0; list-style: none; } .kp-list li { border-bottom: var(--b1); } .kp-list .k-empty-txt { padding: 16px 12px; }
 .kp-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; } .kp-add select { flex: 1 1 150px; min-width: 0; min-height: var(--btn-h); }

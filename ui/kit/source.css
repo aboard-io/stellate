@@ -3,7 +3,7 @@
 .src > * { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 
 .src .wb-vis-card, .src .wb-help-card { padding: 10px 0 0; border: 0; border-top: 1px solid var(--line); background: none; }
-.src .wb-vis-desc, .src .wb-meta-val, .src .wb-meta-lbl { font: 400 12.5px/1.45 var(--sans); color: var(--ink); opacity: 1; } .src .wb-meta-lbl { font-weight: 700; }
+.src .wb-vis-desc, .src .wb-meta-val, .src .wb-meta-lbl { font: 400 12.5px/1.45 var(--sans); color: var(--ink); opacity: 1; } .src .wb-meta-lbl { font-weight: 600; }
 .src .wb-chip { display: inline-flex; align-items: center; min-height: 24px; padding: 0 7px; font: 500 12px var(--mono); }
 .src button.wb-chip { border: 1px solid var(--line); background: var(--surf); color: var(--ink); cursor: pointer; } .src button.wb-chip:hover { background: var(--rec); }
 
