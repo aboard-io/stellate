@@ -28,8 +28,9 @@ let genre = {
   },
   beat: {style: "cycle"},
   bass: {
-    sound: {"Ladder bass": 4, "Square bass": 2}, player: "SEQUENCER", level: 2, echo: 12,
-    effect: none,
+    sound: {"Ladder bass": 4, "Square bass": 2}, player: "SEQUENCER",
+    line: [[[0, 1, 1], [1, 1, 1], [2, 1, 1], [3, 5, 1], [4, 1, 1], [5, 1, 1], [6, 8, 1], [7, 5, 1], [8, 1, 1], [9, 1, 1], [10, 1, 1], [11, 5, 1], [12, 1, 1], [13, 1, 1], [14, 7, 1], [15, 8, 1]], [[0, 1, 1], [1, 8, 1], [2, 1, 1], [3, 8, 1], [4, 5, 1], [5, 8, 1], [6, 1, 1], [7, 8, 1], [8, 1, 1], [9, 8, 1], [10, 1, 1], [11, 8, 1], [12, 5, 1], [13, 8, 1], [14, 7, 1], [15, 8, 1]]],
+    level: 2, echo: 12, effect: none,
   },
   chords: {
     sound: "String section, sampled", player: "STRINGS", level: -2, pan: -10, reverb: 35,
