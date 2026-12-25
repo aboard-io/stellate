@@ -1,30 +1,70 @@
 # GREBO
 let genre = {
-  name: "GREBO", from: "PUNK", year: 1990, place: "Stourbridge", tempo: 148, scale: "minor",
-  tune_scale: "minor",
+  name: "GREBO", from: "PUNK", year: 1990, place: "Stourbridge", tempo: [104, 126], key: "G",
+  scale: "minor", tune_scale: "minor",
   harmony: {
     verse: [[1, 4, 1, 5], [1, 1, 7, 4]], chorus: [[1, 4, 1, 5], [1, 7, 4, 1]],
+  },
+  form: {
+    sections: [{role: "intro", name: "Sample", bars: 4, with: ["drums", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Hook", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Hook", bars: 8}, {role: "break", name: "Beat", bars: 4, with: ["drums", "texture"]}, {role: "bridge", name: "Riff", bars: 8, with: ["drums", "bass", "chords", "texture"]}, {role: "chorus", name: "Hook", bars: 8}, {role: "chorus", name: "Hook", bars: 8}],
   },
   dials: {
     answers: 15, stops: 15, chugs: none, claps: 10, kicks: 15, half_time: none, chops: 10,
     hurries: none, touch: none, dirt: 35,
   },
   drums: {
-    kick: [0, 3, 6, 8, 11, 14],
+    kick: [0, 3, 8, 10],
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
-    reverb: 8,
+    kit: "Twelve-bit kit, sampled", reverb: 8,
   },
-  beat: {style: "funk"},
-  bass: {player: "UPRIGHT"},
+  beat: {style: "breaks"},
   chords: {
-    sound: "Driven guitar, sampled", player: "PAD", amp: none, pan: -28, reverb: 11,
+    sound: "Driven guitar, sampled", amp: none, pan: -28, reverb: 11,
     grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {pan: 23, reverb: 22, grows: none},
   bassline: {style: "rock riff"},
-  comping: {style: "funk"},
+  comping: {style: "heavy riff"},
   melody: {
     style: "rap hook", by: {recite: 2, riff: 2}, offbeat: 40, triplets: 0, range: [-1, 6],
     chorus: "simpler",
   },
+  texture: {
+    sound: "Orchestra hit, model", plays: "stabs", player: "SAMPLER", level: -14,
+  },
+  voice: {
+    sound: "Tenor duet, sung", plays: "unison", player: "THE BAND", level: -8,
+  },
+  style: {sound: "rock"},
+}
+
+let reading = {
+  defines: [
+    "Rock riffs over dance beats",
+    "Samples thrown in",
+    "A voice half rapping, half shouting",
+    "A hook the whole band shouts",
+  ],
+  tempo: [98, 130],
+  meter: ["4/4"],
+  scale: ["minor", "penta minor", "dorian"],
+  chords: "few",
+  has: ["driven guitar", "bass", "singer", "sampler", "12-bit"],
+  lacks: ["organ", "strings"],
+  rhythm: "A broken beat from a sampler, heavy on the one, with sixteenths in the hat.",
+  melody: "Talked on a few notes, then a short chant.",
+  harmony: "A minor riff on two or three chords.",
+  instruments: "Driven guitar, bass (sometimes two), a sampler, a drum machine or a drummer like one.",
+  form: "Verse and hook, with a break for the beat alone.",
+  production: "Thick: guitars, scratches and voices off films piled on each other.",
+  who: "Pop Will Eat Itself, Ned's Atomic Dustbin, the Wonder Stuff, Gaye Bykers on Acid, Crazyhead",
+  where: "Stourbridge and Leicester, in the English Midlands",
+  when: "About 1987 to 1993",
+  from: ["punk rock", "hip hop", "alternative rock"],
+  led_to: ["big beat", "industrial rock"],
+  hear: ["Can U Dig It?, Pop Will Eat Itself", "Kill Your Television, Ned's Atomic Dustbin"],
+  articles: ["Grebo (music)"],
+  sure: "fairly",
+  own: ["Tempo in numbers", "What it led to", "The records to hear"],
+  cannot: ["Spoken samples off films and television", "Record scratching"],
 }

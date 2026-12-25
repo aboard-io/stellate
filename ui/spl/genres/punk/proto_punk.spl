@@ -1,32 +1,80 @@
-# PROTO-PUNK
+# PROTO-PUNK: two or three chords hammered without mercy by a fuzz guitar, a shout over them, and a stretch
+# where only the noise goes on. A name given afterwards.
 let genre = {
-  name: "PROTO-PUNK", from: "GARAGE ROCK", group: "PUNK", year: 1966, place: "New York",
-  tempo: 108, scale: "major", tune_scale: "penta major",
+  name: "PROTO-PUNK", from: "GARAGE ROCK", group: "PUNK", year: 1969, place: "Detroit",
+  tempo: [118, 146], scale: "dorian", tune_scale: "penta minor",
   harmony: {
-    voicing: "dominant", follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 4, 4]],
-    chorus: [[1, 6, 4, 5], [1, 4, 1, 5]], bridge: [6, 4, 1, 5],
+    verse: [[1, 1, 1, 1], [1, 7, 4, 1]], chorus: [[1, 7, 4, 4], [1, 3, 4, 1]],
+    bridge: [1, 1, 1, 1],
   },
-  form: {plan: "punk"},
+  form: {
+    plan: "punk",
+    sections: [{role: "intro", name: "Riff", bars: 4, with: ["drums", "bass", "chords"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "solo", name: "Guitar", bars: 8, with: ["drums", "bass", "chords", "percussion"]}, {role: "bridge", name: "Freak-out", bars: 16, with: ["drums", "bass", "chords", "drone", "texture"], tempo: [100, 108]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "tag", name: "Riff", bars: 4}],
+  },
   dials: {
-    drone: 10, stops: none, chugs: 20, claps: none, hurries: 10, contrast: 20, dirt: 35,
-    wear: none,
+    stops: none, chugs: 20, claps: none, hurries: 10, contrast: 20, wear: none,
   },
   drums: {
-    hat: [],
-    rim: [0, 2, 4, 6, 8, 10, 12, 14],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [],
     reverb: 11,
   },
   beat: {style: "hard and simple"},
-  bass: {level: 2, effect: {type: "warm", amount: 25, mix: 50}},
+  bass: {level: 2, effect: {type: "warm", amount: 40, mix: 60}},
   chords: {
-    sound: "Violin, model", player: "VIOLA", amp: none, level: -1, pan: -6, reverb: 24,
-    grows: {type: "TAPE", low: 5, high: 16},
+    sound: "Fuzz guitar, sampled", level: 1, pan: -12, reverb: 18,
+    effect: {type: "hard", amount: 60, mix: 80}, grows: {type: "TAPE", low: 5, high: 16},
   },
-  lead: {sound: "Lead singer, sung", player: "SINGER", reverb: 25, grows: none},
-  comping: {style: "punk chords"},
+  lead: {
+    level: 0, pan: 4, reverb: 22, effect: {type: "warm", amount: 55, mix: 70}, grows: none,
+  },
+  bassline: {style: "rock riff"},
+  comping: {style: "heavy riff"},
   melody: {
     style: "punk shout", notes: [4, 8], offbeat: 28, rests: 30, range: [-1, 6], leaps: 20,
     repeats: 46,
   },
-  style: {sound: "punk", air: true},
+  percussion: {
+    sound: "Hand drum kit, model", plays: "tambourine", player: "TAMBOURINE", level: 4,
+  },
+  drone: {
+    sound: "Viola, model", plays: "drone and fifth", player: "VIOLA", level: 0,
+  },
+  texture: {
+    sound: "Grand piano, model", plays: "eighth notes", player: "PIANO", level: -34,
+  },
+  style: {sound: "punk"},
+}
+
+let reading = {
+  defines: [
+    "One riff of two or three chords, repeated past what is polite",
+    "Fuzz guitar, very loud",
+    "A shouted, taunting voice",
+    "A long passage where the riff stays and the noise grows",
+    "A drone under it, learnt from the avant-garde",
+  ],
+  tempo: [110, 155],
+  meter: ["4/4"],
+  scale: ["penta minor", "blues", "dorian"],
+  steps: {snare: [4, 12]},
+  chords: "few",
+  has: ["fuzz guitar", "bass", "singer", "viola", "piano"],
+  lacks: ["synth", "brass"],
+  rhythm: "A heavy even backbeat; drums and guitar hit the riff together.",
+  melody: "A few notes over the flat third, more shouted than sung.",
+  harmony: "The home chord, and the ones a step under it or a fourth over it. Often it does not move at all.",
+  instruments: "A fuzz guitar, bass, drums and a voice; here also the hammered piano of the first Stooges record and the viola of the Velvet Underground.",
+  form: "Riff, two verses, a chorus, a guitar, then a long free stretch before the song comes back.",
+  production: "Close to a concert: loud, few microphones, the voice nearly lost.",
+  who: "The Stooges, MC5, the Velvet Underground, Death, the Modern Lovers, New York Dolls",
+  where: "Detroit and Ann Arbor; New York",
+  when: "1965 to 1975; the name was given afterwards, and to very different bands",
+  from: ["garage rock", "rhythm and blues", "free jazz", "drone music"],
+  led_to: ["punk rock", "heavy metal", "glam rock"],
+  hear: ["I Wanna Be Your Dog, the Stooges, 1969", "Kick Out the Jams, MC5, 1969"],
+  articles: ["Proto-punk", "The Stooges", "MC5", "The Velvet Underground"],
+  sure: "well",
+  own: ["Tempo in numbers", "What each chord does"],
+  cannot: ["Feedback: the guitar cannot howl by itself between notes"],
 }

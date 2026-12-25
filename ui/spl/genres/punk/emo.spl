@@ -1,13 +1,16 @@
 # EMO
 let genre = {
-  name: "EMO", from: "POP-PUNK", year: 1999, place: "Chicago", tempo: 148,
+  name: "EMO", from: "POP-PUNK", year: 1999, place: "Chicago", tempo: [116, 148], key: "G",
   harmony: {
     verse: [[6, 4, 1, 5], [1, 4, 6, 5]], chorus: [[6, 4, 1, 5], [4, 1, 5, 6]],
   },
-  form: {plan: "punk"},
+  form: {
+    energy: [20, 40, 45, 90, 40, 20, 70, 95, 100, 15],
+    sections: [{role: "intro", name: "Two guitars", bars: 8, with: ["chords", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "texture", "lead"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "texture", "lead"]}, {role: "chorus", name: "Loud", bars: 8}, {role: "bridge", name: "Two guitars", bars: 8, with: ["drums", "bass", "chords", "texture"]}, {role: "verse", name: "Quiet", bars: 8, with: ["chords", "texture", "lead"]}, {role: "build", name: "Climb", bars: 4}, {role: "chorus", name: "Loud", bars: 8}, {role: "chorus", name: "Loud", bars: 8}, {role: "outro", name: "Two guitars", bars: 4, with: ["chords", "texture"]}],
+  },
   dials: {
-    leaps: none, stops: 15, broken: 30, chugs: none, fills: none, half_time: 10, swells: 15,
-    contrast: 45, dirt: 20,
+    leaps: none, broken: 30, chugs: none, fills: none, half_time: 10, swells: 15, contrast: 45,
+    dirt: 20,
   },
   drums: {
     kick: [0, 8],
@@ -17,7 +20,7 @@ let genre = {
   },
   bass: {reverb: 2},
   chords: {
-    sound: "Electric guitar, model", amp: "clean", level: 2, dark: 1, reverb: 17,
+    sound: "Electric guitar, model", amp: "clean", level: 2, dark: 1, pan: -28, reverb: 17,
     grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {in_thirds: false, pan: 24, grows: none},
@@ -27,5 +30,43 @@ let genre = {
     notes: [5, 9], rests: 24, shape: {rises: 2, arch: 1, late: 2}, leaps: 36,
     phrases: {abcd: 1, abac: 2},
   },
-  style: {air: false},
+  rhythm: {
+    sound: "Driven guitar, sampled", plays: "rock chords", player: "LOUD GUITAR", level: -9,
+  },
+  texture: {
+    sound: "Electric guitar, model", plays: "arpeggio", player: "GUITAR 2", level: -7,
+  },
+  style: {sound: "rock", air: false},
+}
+
+let reading = {
+  defines: [
+    "Two clean guitars picking patterns that lock",
+    "A voice near to breaking, telling something private",
+    "From quiet to loud and back",
+    "Looser in its form than pop-punk",
+    "Tuneful",
+  ],
+  tempo: [105, 155],
+  meter: ["4/4"],
+  scale: ["major"],
+  chords: "few",
+  has: ["electric guitar", "guitar 2", "bass", "singer"],
+  lacks: ["organ", "synth"],
+  rhythm: "Kick and snare leave space in the verse and fill it in the chorus.",
+  melody: "Long phrases that climb late and hang on, over the picking.",
+  harmony: "Begins away from home, on the sixth chord, and takes its time to come back; major all the same.",
+  instruments: "Two clean guitars, a driven one for the loud parts, bass, drums and a voice.",
+  form: "The guitars alone, two verses, loud, quiet again, a climb, and loud to the end.",
+  production: "Plain and near, small rooms, the voice not much above the band.",
+  who: "Rites of Spring and Embrace first; then Sunny Day Real Estate, Cap'n Jazz, Braid, Mineral, the Get Up Kids, American Football, Jimmy Eat World",
+  where: "Washington, then the Midwest: Chicago, Urbana, Kansas City",
+  when: "From 1985; the sound here is of the late 1990s",
+  from: ["hardcore punk", "indie rock"],
+  led_to: ["screamo", "emo pop", "Midwest emo revival"],
+  hear: ["Never Meant, American Football", "Seven, Sunny Day Real Estate"],
+  articles: ["Emo"],
+  sure: "well",
+  own: ["Tempo in numbers", "The records to hear"],
+  cannot: ["The odd metres of the Midwest bands"],
 }
