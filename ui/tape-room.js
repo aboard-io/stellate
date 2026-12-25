@@ -498,5 +498,17 @@ function make(canvas) {
     BINS, where: k => where(k), middle: id => (S.table && S.vp ? middle(id) : null), at: p => screen(p),
   };
 }
-root.S88TapeRoom = { make, LIGHTS, shapes: { shape, push, lathe, box, tube }, place, mul };
+/** what a room is told of the tape by the engine, on whichever page it is: the picture of it, some seven times a second, and the
+ *  bark of its logs once. w: the page the song is in */
+function feed(room, w) {
+  const { S88: M, S88App: A } = w, bytes = s => { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; ++i) u[i] = t.charCodeAt(i); return u; }; let asked = false, at = 0, live = true;
+  return {
+    barks() { for (const kind of A.tapeKinds.logs) Promise.resolve(M.call('tableBark', kind, 512)).then(l => { if (live && Array.isArray(l) && l.length === 1024) room.bark(kind, l.slice(0, 512), l.slice(512)); }).catch(() => {}); },
+    now() { const n = A.tapeNow() || {}; n.rate = M.sampleRate(); n.age = w.performance.now() - (n.when || 0); return n; },
+    map(t, n) { if (!n.state || n.state === 'EMPTY' || asked || t - at <= 140) return; asked = true; at = t; const ask = room.asks(); Promise.resolve(M.call('tableMap', ask[0], ask[1], ask[2])).then(s => { if (live && typeof s === 'string') { const u = bytes(s); if (u.length === ask[0] * 5) room.map(u, ask); } }).catch(() => {}).then(() => { asked = false; }); },
+    end() { live = false; },
+  };
+}
+root.S88TapeRoom = {
+  feed, make, LIGHTS, shapes: { shape, push, lathe, box, tube }, place, mul };
 })(window);

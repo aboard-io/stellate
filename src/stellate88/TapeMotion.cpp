@@ -129,17 +129,23 @@ int TapeMotion::take(double at, float hz) {
     return best;
 }
 
+// a marble put down somewhere else than it was
+void TapeMotion::placed(int k, const TapeThing* t, const TapePath& p) {
+    Of& m = of[k]; Rt& q = rt[k];
+    const TapeThing& g = t[k];
+    if (q.homeX == g.x && q.homeY == g.y) return;
+    const bool known = q.homeX < 1e8f || (m.x == 0 && m.y == 0);
+    q.homeX = g.x; q.homeY = g.y;
+    if (known) { m.x = g.x; m.y = g.y; m.vx = g.vx; m.vy = g.vy; }
+    q.clear = 0; q.knock = -1; q.side[0] = q.side[1] = 0;
+    for (int i = 0; i < p.lines; ++i) { const auto& l = p.line[i]; if ((m.y - l.y0) * (l.x1 - l.x0) - (m.x - l.x0) * (l.y1 - l.y0) > 0) q.side[i >> 6] |= 1ull << (i & 63); }
+}
+
 void TapeMotion::roll(int k, const Step& s, const TapeThing* t, const TapePath& p, const TapeFloor& f) {
     Of& m = of[k]; Rt& q = rt[k];
     const TapeThing& g = t[k];
     const float dt = float(s.dt), R = g.r, heavy = 0.4f + 5 * g.press;
-    if (q.homeX != g.x || q.homeY != g.y) { // (put down somewhere else)
-        const bool known = q.homeX < 1e8f || (m.x == 0 && m.y == 0);
-        q.homeX = g.x; q.homeY = g.y;
-        if (known) { m.x = g.x; m.y = g.y; m.vx = g.vx; m.vy = g.vy; }
-        q.clear = 0; q.knock = -1; q.side[0] = q.side[1] = 0;
-        for (int i = 0; i < p.lines; ++i) { const auto& l = p.line[i]; if ((m.y - l.y0) * (l.x1 - l.x0) - (m.x - l.x0) * (l.y1 - l.y0) > 0) q.side[i >> 6] |= 1ull << (i & 63); }
-    }
+    placed(k, t, p);
     // the floor under it
     float ax = 0, ay = 0;
     if (f.tilt > 0) { const double a = TAU * leans; const float w = float(981 * 5 / 7. * s88m::sin(f.tilt * TAU / 360)); ax += w * float(s88m::cos(a)); ay += w * float(s88m::sin(a)); }
@@ -222,7 +228,7 @@ void TapeMotion::step(const Step& s, const TapeThing* t, const TapePath& p, cons
         leans = f.lean + round - std::floor(round);
         for (int i = int(std::min(flicked, double(s.flicks))); i < s.flicks && s.flick[i].lap <= s.laps; ++i) {
             const TapeFlick& q = s.flick[i];
-            if (q.k >= 0 && q.k < tapeThings && t[q.k].kind == TT_MARBLE) { of[q.k].vx = q.vx; of[q.k].vy = q.vy; }
+            if (q.k >= 0 && q.k < tapeThings && t[q.k].kind == TT_MARBLE) { placed(q.k, t, p); of[q.k].vx = q.vx; of[q.k].vy = q.vy; }
             flicked = i + 1;
         }
         flicked = std::min(flicked, double(s.flicks));

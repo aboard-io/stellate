@@ -97,6 +97,7 @@ private:
     struct Rt { float homeX = 1e9f, homeY = 1e9f, clear = 0; uint64_t side[2] = {}; int knock = -1; float held = 0; } rt[tapeThings];
     float ty = 0, tv = 0, cy = 0, cv = 0, hit = 0, chip = 0;
     int take(double at, float hz);
+    void placed(int k, const TapeThing* t, const TapePath& p);
     void roll(int k, const Step& s, const TapeThing* t, const TapePath& p, const TapeFloor& f);
 };
 

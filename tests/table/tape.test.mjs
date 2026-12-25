@@ -27,3 +27,10 @@ test('a wind on it sways the pitch, and is the same twice and in blocks of any s
   const calm = wanders(await wow(0)), windy = wanders(await wow(100)); console.log(`  cents: ${calm.toFixed(1)} still, ${windy.toFixed(1)} in a wind`); assert(windy > calm * 1.5 && windy > 2, `${calm} and ${windy}`);
   const a = await wow(100, 128), b = await wow(100, 64); let d = 0; for (let i = 0; i < a.L.length; ++i) d = Math.max(d, Math.abs(a.L[i] - b.L[i])); assert(d < 2e-3, 'they differ by ' + d);
 });
+test('a marble put down and thrown in the same moment is thrown', async () => {
+  const things = [...loop().things, { kind: 'MARBLE', at: 0, press: 50, x: 0, y: 0, vx: 0, vy: 0 }];
+  const e = await begin(NEAR, [[0, 0, 1, 0], [1, 0, 2, 0]], { loop: { things, flicks: [{ k: 4, lap: 1e6, vx: 30, vy: 0 }] }, notes: [[0, 69, 100]] }); e.call('tableAct', 'RECORD'); e.call('play'); e.render(17.5);
+  const place = () => e.status().tapeTable.moves.concat(Array(20).fill(0)).slice(16, 18), laps = e.status().tapeTable.laps; assert.deepEqual(place(), [0, 0]);
+  assert.equal(e.call('setValues', [[['tapeTable', 'things', 4, 'x'], 6], [['tapeTable', 'things', 4, 'y'], 4], [['tapeTable', 'flicks', 0, 'lap'], laps]]), true); e.render(1);
+  const [x, y] = place(); assert(x > 12 && Math.abs(y - 4) < 1, `${x} ${y}`);
+});

@@ -9,6 +9,7 @@ It is a lab in the Studio (`#/open/lab/tape-table`) and **Tape** among the whole
 | --- | --- |
 | The tape, the heads, the wear | `src/stellate88/TapeTable.*` |
 | What moves the tape: marbles, the wheel, the arm, the hammer, tape against tape, what hangs | `src/stellate88/TapeMotion.*` |
+| As one of the things on [the Table](TABLE.md): strings to it and from it, the wind and the knocks | `src/stellate88/TapeWind.h`, `src/stellate88/table/Tape.h`, `ui/table/things/tape/` |
 | Broken heads and bias | `src/stellate88/TapeHeads.*`, drawn by `ui/os/core/tape-heads.js` |
 | The tape kept with the song | `src/stellate88/StudioTape.cpp` |
 | The commands, the starting tables, the chords and drones to put on it | `ui/os/app/tape-table.js` |

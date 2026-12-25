@@ -83,15 +83,16 @@ const at = (/** @type {any} */ s, /** @type {number} */ slot) => s.things.find((
 const value = (/** @type {any} */ t, /** @type {string} */ id) => { const d = dial(kind(t.kind), id); return d ? t.set[id] ?? d.rest : 0; };
 
 // ======================================================================= placing
-/** the place nearest to x, y where a thing of this kind has the room. taken: [x, y, how far about it], what else stands there
- * @param {any} s @param {string} id @param {number} x @param {number} y @param {number} [not] @param {number[][]} [taken] */
+/** the place nearest to x, y where a thing of this kind has the room. taken: [x, y, how far about it], what else stands there;
+ *  or { parts }, the same of all that goes with the thing itself, from its middle (the tape machine's posts and its tape)
+ * @param {any} s @param {string} id @param {number} x @param {number} y @param {number} [not] @param {any} [taken] */
 const free = (s, id, x, y, not = -1, taken = []) => {
-  const r = reach(kind(id)), all = s.things.filter((/** @type {any} */ t) => t.slot !== not).map((/** @type {any} */ t) => [t.x, t.y, reach(kind(t.kind))]).concat(taken);
-  const ok = (/** @type {number} */ a, /** @type {number} */ b) => all.every((/** @type {number[]} */ q) => Math.hypot(a - q[0], b - q[1]) >= r + q[2]);
+  const r = reach(kind(id)), own = [[0, 0, r], ...(taken.parts || [])], all = s.things.filter((/** @type {any} */ t) => t.slot !== not).map((/** @type {any} */ t) => [t.x, t.y, reach(kind(t.kind))]).concat(taken.parts ? [] : taken);
+  const ok = (/** @type {number} */ a, /** @type {number} */ b) => all.every((/** @type {number[]} */ q) => own.every(p => Math.hypot(a + p[0] - q[0], b + p[1] - q[1]) >= p[2] + q[2]));
   if (ok(x, y)) return [r1(x), r1(y)];
   let best = null, far = Infinity; // (the ring of each thing in the way, rounder and rounder: the nearest of them that is free)
   const ring = (/** @type {number} */ cx, /** @type {number} */ cy, /** @type {number} */ d) => { const n = 72, from = Math.atan2(y - cy, x - cx); for (let i = 0; i < n; ++i) { const a = from + i / n * Math.PI * 2, px = cx + Math.cos(a) * d, py = cy + Math.sin(a) * d, l = Math.hypot(px - x, py - y); if (l < far && ok(px, py)) { far = l; best = [px, py]; } } };
-  for (const q of all) ring(q[0], q[1], r + q[2] + 0.2);
+  if (!taken.parts) for (const q of all) ring(q[0], q[1], r + q[2] + 0.2);
   for (let d = 4; !best && d < 4000; d += 4) ring(x, y, d);
   return best ? best.map(r1) : [r1(x), r1(y)];
 };
@@ -102,7 +103,7 @@ const fits = (s, slot, belt) => s.things.filter((/** @type {any} */ t) => t.slot
 const put = (/** @type {any} */ s, /** @type {number} */ slot, /** @type {any} */ more) => state({ ...s, things: s.things.map((/** @type {any} */ t) => (t.slot === slot ? { ...t, ...more } : t)) });
 const ACTS = {
   /** a new thing, where there is room for it, tied to the way out if there is one. taken: what else stands there */
-  add(/** @type {any} */ s, /** @type {any} */ a, /** @type {number[][]} */ taken = []) {
+  add(/** @type {any} */ s, /** @type {any} */ a, /** @type {any} */ taken = []) {
     const k = kind(a.kind); if (!k) return why('no-thing');
     if (k.one && s.things.some((/** @type {any} */ t) => t.kind === k.id)) return why('one-only');
     let slot = 0; while (at(s, slot)) ++slot;
@@ -118,7 +119,7 @@ const ACTS = {
     const past = into.flatMap((/** @type {any} */ q) => on.map((/** @type {any} */ o) => [q[0], q[1], o[2], o[3], Math.min(q[4], o[4]), 0]));
     return state({ ...s, things: s.things.filter((/** @type {any} */ t) => t.slot !== a.slot), strings: [...s.strings.filter((/** @type {any} */ q) => q[0] !== a.slot && q[2] !== a.slot), ...past] });
   },
-  move(/** @type {any} */ s, /** @type {any} */ a, /** @type {number[][]} */ taken = []) {
+  move(/** @type {any} */ s, /** @type {any} */ a, /** @type {any} */ taken = []) {
     const t = at(s, a.slot); if (!t) return why('not-there');
     const [x, y] = free(s, t.kind, clamp(num(a.x, t.x), -FAR, FAR), clamp(num(a.y, t.y), -FAR, FAR), t.slot, taken);
     return put(s, t.slot, { x, y });

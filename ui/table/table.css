@@ -28,3 +28,4 @@
   .tb-stage { min-height: min(56vh, 480px); } .tb-name { flex: 1 1 100%; } .tb .tt-bar .pl-b { min-height: 44px; } .tb-five { flex: 1 1 100%; } .tb-cost { margin-left: auto; padding-right: 4px; }
   .tb .tt-ask { padding-bottom: 20px; }
 }
+.pl.tb .pl-seg button { min-width: 44px }

@@ -7941,7 +7941,7 @@ tabletop-mic = Move a microphone
 tabletop-mic-tip = Move one of the Table’s two microphones. They hear what is tied to nothing, later and softer the farther off it is.
 tabletop-cloth = Tablecloth
 tabletop-cloth-tip = With a cloth on the Table no knock goes from one thing to another.
-tabletop-bars = Starts again every
+tabletop-bars = Starts again after (bars)
 tabletop-bars-tip = After so many bars everything stands as it was put, so the song is the same each time it is played.
 tabletop-level = Level
 tabletop-level-tip = How loud the whole Table is.
@@ -8000,6 +8000,14 @@ tabletop-lead = Lead to
 tabletop-lead-from = Lead “{ $end }” to
 tabletop-belt = Belt to
 tabletop-strings = Strings
+tabletop-tape = The tape
+tabletop-tape-record = Record
+tabletop-tape-recording = Recording
+tabletop-tape-record-tip = Records a new loop from the next bar, or now when nothing plays: what a string leads in, or the song
+tabletop-tape-lay = Lay it out
+tabletop-tape-open = Heads and posts
+tabletop-tape-open-tip = Opens the Tape Table, where its heads, posts and logs are set
+tabletop-tape-hill = This loop runs over the mountain, so only its box stands here.
 tabletop-notes = Notes
 tabletop-where = Where it stands
 tabletop-across = Across
@@ -8010,10 +8018,6 @@ tabletop-cm = { $value } cm
 tabletop-at = { $x }, { $y } cm
 tabletop-first = What is sung into a thing comes out changed, and what stands near it feels it.
 tabletop-on-track = It plays what { $track } plays.
-tabletop-bar-count = { $count ->
-    [one] { $count } bar
-   *[other] { $count } bars
-}
 tabletop-turn-hold = Turn { $name }
 tabletop-lead-hold = Draw a string from here: { $end }
 tabletop-when-knocked = Knocked

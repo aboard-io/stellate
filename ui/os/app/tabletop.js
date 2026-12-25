@@ -14,13 +14,29 @@ const trackOf = (song, t) => {
 /** the table as it is now, or null @param {any} [t] */
 const now = t => { const k = trackOf(M.song, t); return k < 0 ? null : T.state(M.song.tracks[k].host.state); };
 const NONE = () => msg('tabletop-why-no-table');
-/** what stands there that is not the Table's own: the tape's posts and logs, [x, y, how far about it] @param {any} song @param {any} s @param {any} a */
-const taken = (song, s, a) => {
-  const tape = s.things.find((/** @type {any} */ t) => t.kind === 'tape');
-  if (!tape || !song.tapeTable || tape.slot === a.slot) return [];
-  const P = /** @type {any} */ (window).S88TapePath;
-  return song.tapeTable.things.filter((/** @type {any} */ x) => P.wraps(x) && !P.hangs(x)).map((/** @type {any} */ x) => [tape.x + x.x, tape.y + x.y, P.radius(x) + 3]);
+/** the song's loop of tape as it stands about the tape machine's box: where the box is in it ([x, y] of the Tape Table, the free
+ *  place nearest its middle), and all of it, from the box: [x, y, how far about it]. Null: no tape, or one that is on a mountain
+ *  @type {{ of: any, is: any }} */ const laid = { of: null, is: null };
+const loopOf = (/** @type {any} */ tape) => {
+  if (!tape || tape.hill || !(tape.things || []).length) return null;
+  if (laid.of === tape) return laid.is;
+  const P = /** @type {any} */ (window).S88TapePath, path = P.solve(tape), r = T.reach(T.kind('tape')), n = Math.min(400, Math.ceil(path.length / 7));
+  const all = [...tape.things.filter((/** @type {any} */ x) => P.wraps(x)).map((/** @type {any} */ x) => [x.x, x.y, P.radius(x) + 2]), ...Array.from({ length: n }, (_, i) => { const q = P.point(path, i / n); return [q.x, q.y, 3.6]; })];
+  const ok = (/** @type {number} */ x, /** @type {number} */ y) => all.every(q => Math.hypot(x - q[0], y - q[1]) >= r + q[2]);
+  let box = /** @type {number[]} */ ([0, 0]);
+  search: for (let d = 0; d < 2000; d += 3) for (let i = 0; i < (d ? 36 : 1); ++i) { const x = Math.cos(i / 36 * Math.PI * 2) * d, y = Math.sin(i / 36 * Math.PI * 2) * d; if (ok(x, y)) { box = [x, y]; break search; } }
+  laid.of = tape; laid.is = { box, parts: all.map(q => [q[0] - box[0], q[1] - box[1], q[2]]) }; return laid.is;
 };
+/** what stands there that is not the Table's own, for the placing of a thing: the tape and its posts. For the tape machine, what goes with it */
+const taken = (/** @type {any} */ song, /** @type {any} */ s, /** @type {any} */ a) => {
+  const tape = s.things.find((/** @type {any} */ t) => t.kind === 'tape'), loop = (tape || a.kind === 'tape') && loopOf(song.tapeTable || (a.kind === 'tape' ? fresh() : null));
+  if (!loop) return [];
+  if (a.kind === 'tape' || tape.slot === a.slot) return { parts: loop.parts };
+  return loop.parts.map((/** @type {number[]} */ q) => [tape.x + q[0], tape.y + q[1], q[2]]);
+};
+/** a tape for a table that is to have the machine, in a song that has none @type {any} */ let made = null;
+const fresh = () => (made && made.bpm === M.song.bpm ? made.tape : (made = { bpm: M.song.bpm, tape: A.tapeBuild(A.tapeTables[0]) }).tape);
+const strung = (/** @type {any} */ c, /** @type {any} */ s) => (!c.s.tapeTable && s.things.some((/** @type {any} */ t) => t.kind === 'tape') ? [O.set(['tapeTable'], JSON.parse(JSON.stringify(fresh())))] : []);
 /** act NAME on the table of track a.t: { t, next } or { why } */
 const doing = (/** @type {any} */ c, /** @type {string} */ name, /** @type {any} */ a) => {
   const t = trackOf(c.s, a.t); if (t < 0) return { why: NONE() };
@@ -44,11 +60,11 @@ const act = (name, args, gen, more = {}) => ({
   label: () => msg('tabletop-' + name), tip: () => msg('tabletop-' + name + '-tip'),
   when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && (Object.keys(args).some(k => !String(args[k]).endsWith('?') && a[k] == null) || !doing(c, name, a).why),
   whyNot: (/** @type {any} */ c, /** @type {any} */ a) => doing(c, name, a).why || '',
-  gen, run: (/** @type {any} */ c, /** @type {any} */ a) => { const d = doing(c, name, a); return d.next ? [O.set(['tracks', d.t, 'host', 'state'], d.next)] : null; }, ...more });
+  gen, run: (/** @type {any} */ c, /** @type {any} */ a) => { const d = doing(c, name, a); return d.next ? [...strung(c, d.next), O.set(['tracks', d.t, 'host', 'state'], d.next)] : null; }, ...more });
 const chosen = (/** @type {any} */ c) => ({ slot: slotOf(c, dialed) });
 
 C.defs('tabletop', [
-  { id: 'tabletop.use', args: { t: 'int?', preset: 'str?', notes: 'bool?' }, writes: ['tracks'], icon,
+  { id: 'tabletop.use', args: { t: 'int?', preset: 'str?', notes: 'bool?' }, writes: ['tracks', 'tapeTable'], icon,
     label: () => msg('tabletop-use'), tip: () => msg('tabletop-use-tip'),
     opts: () => T.START.map((/** @type {any} */ p) => ({ label: p.name, value: p.id })),
     when: (/** @type {any} */ c, /** @type {any} */ a) => !!c.s.tracks[a.t ?? c.t] && (a.preset == null || T.START.some((/** @type {any} */ p) => p.id === a.preset)),
@@ -57,7 +73,7 @@ C.defs('tabletop', [
     run: (/** @type {any} */ c, /** @type {any} */ a) => {
       const t = a.t ?? c.t, p = T.START.find((/** @type {any} */ x) => x.id === (a.preset || 'first')), had = c.s.tracks[t].host, state = T.state(p);
       if (a.notes) state.from = 'KEYS';
-      const ops = [O.set(['tracks', t, 'host'], { id: ID, v: state.v, name: msg('tabletop-title').slice(0, 24), notes: 'KEYS', state })];
+      const ops = [...strung(c, state), O.set(['tracks', t, 'host'], { id: ID, v: state.v, name: msg('tabletop-title').slice(0, 24), notes: 'KEYS', state })];
       // (one table in a song: it is moved here, not made twice)
       c.s.tracks.forEach((/** @type {any} */ x, /** @type {number} */ k) => { if (k !== t && x.host?.id === ID) ops.unshift(O.set(['tracks', k, 'host'], null)); });
       void had;
@@ -66,7 +82,7 @@ C.defs('tabletop', [
   { id: 'tabletop.off', args: { t: 'int?' }, writes: ['tracks'], icon, needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
     label: () => msg('tabletop-off-it'), tip: () => msg('tabletop-off-it-tip'), when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0, whyNot: NONE, gen: () => ({}),
     run: (/** @type {any} */ c, /** @type {any} */ a) => [O.set(['tracks', trackOf(c.s, a.t), 'host'], null)] },
-  act('add', { kind: 'str', x: 'num?', y: 'num?', turn: 'num?' }, () => ({ kind: 'fan', x: 30, y: 30 }), { opts: () => T.THINGS.map((/** @type {any} */ k) => ({ label: k.title, value: k.id })) }),
+  act('add', { kind: 'str', x: 'num?', y: 'num?', turn: 'num?' }, () => ({ kind: 'fan', x: 30, y: 30 }), { writes: ['tracks', 'tapeTable'], opts: () => T.THINGS.map((/** @type {any} */ k) => ({ label: k.title, value: k.id })) }),
   act('take', { slot: 'int' }, chosen),
   act('move', { slot: 'int', x: 'num', y: 'num' }, (c, r) => ({ ...chosen(c), x: r() * 80 - 40, y: r() * 80 - 40 })),
   act('turn', { slot: 'int', value: 'num' }, (c, r) => ({ ...chosen(c), value: Math.floor(r() * 360) })),
@@ -100,6 +116,13 @@ C.defs('tabletop', [
     } },
   act('forget', { slot: 'int?', key: 'str?' }, () => ({})),
 ]);
+/** the song's tape as it stands on the Table, for the picture: moved to where the machine is, or null */
+const tapes = { of: null, x: 0, y: 0, is: /** @type {any} */ (null) };
+A.tabletopTape = (/** @type {any} */ s) => {
+  const t = s?.things.find((/** @type {any} */ x) => x.kind === 'tape'), tape = M.song.tapeTable, loop = t && loopOf(tape); if (!loop) return null;
+  const x = t.x - loop.box[0], y = t.y - loop.box[1]; if (tapes.of === tape && tapes.x === x && tapes.y === y) return tapes.is;
+  Object.assign(tapes, { of: tape, x, y, is: { slot: t.slot, x, y, tape: { ...tape, things: tape.things.map((/** @type {any} */ q) => ({ ...q, x: (q.x || 0) + x, y: (q.y || 0) + y })) } } }); return tapes.is;
+};
 A.tabletop = now;
 A.tabletopTrack = (/** @type {any} */ t) => trackOf(M.song, t);
 })();

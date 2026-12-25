@@ -11,5 +11,6 @@ root.S88TableThings = [
 ];
 root.S88TableStarts = [
   {"id":"ball","name":"A trapped ball","from":"KEYS","things":[{"slot":0,"kind":"ball","x":0,"y":0,"turn":60},{"slot":1,"kind":"out","x":34,"y":14}],"strings":[[0,0,1,0,100,0]],"chosen":0,"bars":4},
+  {"id":"tape","name":"Tape in the wind","from":"TRACK","things":[{"slot":0,"kind":"in","x":-92,"y":10},{"slot":1,"kind":"tape","x":0,"y":0},{"slot":2,"kind":"fan","x":-6,"y":-62,"turn":90,"set":{"SPEED":80,"SWEEP":40}},{"slot":3,"kind":"out","x":92,"y":10}],"strings":[[0,0,1,0,100,0],[1,0,3,0,100,0]],"chosen":2,"bars":4},
 ];
 })();
