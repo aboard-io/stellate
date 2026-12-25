@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { standard, start, table, usual, change, rms, peak, swell, swing, T, SR } from './harness.mjs';
 
-standard('airbed', { silent: { PUMP: 0, LEAK: 0 } });
+standard('airbed', { air: true, silent: { PUMP: 0, LEAK: 0 } });
 
 const ROW = { kpa: 0, low: 1, sunk: 2, foot: 3, bag: 4, marbles: 5, valves: 6 };
 const own = (e, slot = 1) => e.status().tabletop.things[slot].slice(3), kpa = e => own(e)[ROW.kpa], loose = e => e.status().tabletop.loose || [];

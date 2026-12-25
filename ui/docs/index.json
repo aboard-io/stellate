@@ -19221,7 +19221,7 @@
   "group": "Commands",
   "number": "7.132",
   "path": "ref/cmd-tabletop",
-  "cells": 21,
+  "cells": 22,
   "heads": [
    {
     "id": "tabletop-add",

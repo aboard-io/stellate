@@ -75,6 +75,7 @@ export const usual = (name, set = {}) => {
 };
 
 /** what every thing has to do, whoever made it */
+// o.air: what it does depends on what was played into it before, which a song begun in its middle cannot know
 export function standard(name, o = {}) {
   const k = load(name).thing, note = 'note' in o ? o.note : 48, mine = set => usual(name, { ...o.set, ...set });
   test(name + ': the five questions are answered, and the rest of its folder is there', () => assert.deepEqual(check(name), []));
@@ -84,7 +85,9 @@ export function standard(name, o = {}) {
     same(a, await go([128])); same(a, await go([64]), 2e-6); same(a, await go([128, 32, 256, 16]), 2e-6);
     assert(peak(a) < 4, 'its peak is ' + peak(a));
     // (a song begun at bar 7 of 8: in the middle of a round, everything stands where it would have come to. A bar is 2 seconds)
-    const long = await start(mine(), { note }); long.render(12.5, [128]); const there = await start(mine(), { note, from: 6 }); there.render(0.5, [128]);
+    const hand = o.air ? null : note;
+    const long = await start(mine(), { note: hand }); long.render(12.5, [128]);
+    const there = await start(mine(), { note: hand, from: 6 }); there.render(0.5, [128]);
     const told = e => e.status().tabletop.things.map(t => t.slice(3)).flat(), x = told(long), y = told(there);
     x.forEach((v, i) => assert(Math.abs(v - y[i]) < Math.max(0.02, Math.abs(v) * 0.02) || Math.abs(Math.abs(v - y[i]) - 1) < 0.02, `number ${i % 12} of thing ${Math.floor(i / 12)}: ${v}, and after a jump ${y[i]}`));
   });
