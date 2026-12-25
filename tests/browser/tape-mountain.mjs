@@ -33,5 +33,10 @@ try {
 
   p = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' }); await inside(p, 'the cards'); await p.locator('[data-k="use.MOUNTAIN"]').click(); await settle(p);
   for (const e of ['tape', 'hill', 's1', 'm0', 'h0']) { await p.locator(`[data-k="pick.${e}"]`).click(); await settle(p); await inside(p, 'a phone, ' + e); } assert.equal(await p.evaluate(() => window.S88TapeMountain.page().room.state.rings.length), 0, 'nothing moves that need not');
+  // with no WebGL 2 there is no picture, and the rest works: a mountain (or a table) is chosen, and what is on it is there to set
+  for (const [id, card, pick] of [['lab:tape-mountain', 'use.HOWL', '.tm-picks button'], ['lab:tape-table', 'use.PENDULUM', '[data-k^="pick."]']]) {
+    const page = await b.newPage({ viewport: { width: 1300, height: 800 } }); await page.addInitScript(() => { const was = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return k === 'webgl2' ? null : was.call(this, k, ...a); }; });
+    p = await room(b, id, { errors, page }); await p.locator(`[data-k="${card}"]`).click({ timeout: 30000 }); await p.locator(pick).first().waitFor(); assert.ok(await p.locator(pick).count() > 2, id); await p.locator(pick).nth(2).click(); await settle(p); await page.close();
+  }
   assert.deepEqual(errors, []); console.log('the Tape Mountain: every check passed');
 } finally { await b.close(); }

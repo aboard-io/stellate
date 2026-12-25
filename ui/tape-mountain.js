@@ -72,7 +72,6 @@ function build(el, host, w) {
   el.replaceChildren(box);
 
   const calm = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)'), room = root.S88TapeHill.make(canvas); views.hidden = !room;
-  if (!room) ask.replaceChildren(h('p', null, 'The picture needs WebGL 2. Everything below still works.'));
   let sel = 'tape', wants = 0, live = true, was = null, shown = '', mapAt = 0, asking = false;
   const preview = A.tapeHillBuild(A.tapeHills[0]);
 
@@ -156,7 +155,7 @@ function build(el, host, w) {
     if (room) { room.table(t || preview); room.select(t && !whole(sel) ? sel : ''); }
     marked = '';
     asking = !!room && (!t || (!on && !rec));
-    if (room) ask.replaceChildren(...(!t ? [h('p', null, 'Rabbits carry a loop of tape over a mountain and back. Loudspeakers play it to microphones, and it goes on the tape again.'), h('div', { class: 'tm-cards' }, A.tapeHills.map(x => h('button', { type: 'button', class: 'tm-card', 'data-k': 'use.' + x.id, onclick: () => use(x) }, h('b', null, x.name), h('span', null, x.about))))]
+    ask.replaceChildren(...(room ? [] : [h('p', null, 'The picture needs WebGL 2. Everything below still works.')]), ...(!t ? [h('p', null, 'Rabbits carry a loop of tape over a mountain and back. Loudspeakers play it to microphones, and it goes on the tape again.'), h('div', { class: 'tm-cards' }, A.tapeHills.map(x => h('button', { type: 'button', class: 'tm-card', 'data-k': 'use.' + x.id, onclick: () => use(x) }, h('b', null, x.name), h('span', null, x.about))))]
       : !on && !rec ? [h('p', null, 'Nothing on the tape yet'), h('div', { class: 'tm-first' }, C.when('tapeTable.chord', {}) && btn(mine && mine.sound === 'WALK' ? 'Record a slow walk of chords' : 'Record a chord', 'plus', () => run('tapeTable.chord', { value: mine && mine.sound || 'PAD' }), { k: 'chord', tip: C.tipOf('tapeTable.chord') }), btn('Record the song', null, () => run('tapeTable.record'), { k: 'record1', cls: 'tm-rec', tip: C.tipOf('tapeTable.record') }))] : []).filter(Boolean));
     ask.hidden = room ? !asking : false; views.hidden = !room || !t; if (room) { const small = canvas.clientWidth < 600; room.pads(small ? 16 : 40, small ? 66 : 20, small ? 16 : 70, asking && t ? (small ? 170 : 110) : 40); } box.classList.toggle('bare', !t);
     const posts = ids.filter(id => id[0] === 't' && id !== 'tape' && t.things[+id.slice(1)].kind === 'POST'), add = (label, id, args, list, at) => ({ label, off: !C.when(id, args), go: () => { const k = (list() || []).length; if (run(id, args) !== false) choose(at + k); } });
