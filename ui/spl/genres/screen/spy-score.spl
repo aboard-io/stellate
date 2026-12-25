@@ -12,7 +12,7 @@ let genre = {
   },
   form: {
     plan: "arc", even: true,
-    sections: [{role: "intro", name: "Vamp", bars: 4, with: ["drums", "bass", "chords", "texture"]}, {role: "verse", name: "Guitar", bars: 8, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "verse", name: "Guitar", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "voice"]}, {role: "chorus", name: "Brass", bars: 8, with: ["drums", "bass", "chords", "voice", "counter"]}, {role: "bridge", name: "Swing", bars: 8, with: ["drums", "bass", "chords", "voice", "counter"]}, {role: "verse", name: "Guitar", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "voice"]}, {role: "verse", name: "Last chord", bars: 2, with: ["drums", "bass", "chords", "lead", "voice", "counter"], tempo: [90, 60]}],
+    sections: [{role: "verse", name: "Vamp", bars: 4, with: ["drums", "bass", "chords", "texture"]}, {role: "verse", name: "Guitar", bars: 8, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "verse", name: "Guitar", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "voice"]}, {role: "chorus", name: "Brass", bars: 8, with: ["drums", "bass", "chords", "voice", "counter"]}, {role: "bridge", name: "Swing", bars: 8, with: ["drums", "bass", "chords", "voice", "counter"]}, {role: "verse", name: "Guitar", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "voice"]}, {role: "verse", name: "Last chord", bars: 2, with: ["drums", "bass", "chords", "lead", "voice", "counter"], tempo: [90, 60]}],
     key_change: -1,
   },
   dials: {bends: 15, tremolo: 0, stops: 15, swells: 20, accents: 35, contrast: 30},

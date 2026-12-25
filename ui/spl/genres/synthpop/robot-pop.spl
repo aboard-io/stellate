@@ -1,22 +1,73 @@
-# ROBOT POP
+# ROBOT POP: the machine learns to write a hit. A clean beat, a bass in eighths, a plain voice that talks more
+# than it sings, and a refrain with no words, played high on one synthesizer.
 let genre = {
-  name: "ROBOT POP", from: "DUSSELDORF", year: 1978, scale: "major", tune_scale: "major",
+  name: "ROBOT POP", from: "DUSSELDORF", year: 1978, tempo: [116, 130], key: ["A", "D", "C"],
+  scale: "minor",
   harmony: {
-    voicing: "sevenths", verse: [[1, 6, 4, 5], [1, 1, 5, 5]],
-    chorus: [[1, 6, 4, 5], [4, 1, 5, 2]],
+    follow: "degree", verse: [[1, 1, 1, 1, 4, 4, 1, 1], [1, 1, 5, 5, 1, 1, 5, 5]],
+    chorus: [[6, 7, 1, 1, 6, 7, 1, 1], [3, 7, 6, 7, 3, 7, 1, 1]], bridge: [6, 6, 7, 7],
+    settle: true,
   },
-  dials: {varies: none, room: 15, layers: 25, broken: 30, echo: none, wear: 5},
+  form: {
+    energy: "auto",
+    sections: [{role: "verse", name: "Switch on", bars: 4, with: ["drums", "bass"]}, {role: "verse", name: "Words", bars: 8, with: ["drums", "bass", "lead", "rhythm"]}, {role: "chorus", name: "Machine sings", bars: 8, with: ["drums", "bass", "chords", "counter", "rhythm"]}, {role: "verse", name: "Words", bars: 8, with: ["drums", "bass", "lead", "rhythm", "percussion"]}, {role: "chorus", name: "Machine sings", bars: 8, with: ["drums", "bass", "chords", "counter", "rhythm", "percussion"]}, {role: "verse", name: "Numbers", bars: 4, with: ["drums", "voice", "percussion"]}, {role: "chorus", name: "Machine sings", bars: 8, with: ["drums", "bass", "chords", "counter", "rhythm", "percussion"]}],
+  },
+  dials: {locked: 20, layers: 20, octaves: 15, accents: none, touch: 32, echo: 18},
   drums: {
-    kick: [0, 4, 8, 12],
-    hat: [],
-    rim: [],
-    dark: 0, reverb: 18,
+    hat: [2, 6, 10, 14],
+    reverb: 12,
   },
-  bass: {level: 0, reverb: 2},
-  chords: {sound: "Chorus pad", player: "PAD", pan: 0, reverb: 34},
-  lead: {level: -1, pan: 2, reverb: 39},
-  comping: {style: "arpeggiator"},
+  bass: {sound: "Square bass", player: "BASS", level: 0},
+  chords: {player: "STRINGS", pan: -12},
+  lead: {
+    sound: "Lead singer, sung", player: "PLAIN VOICE", phrases: "vary", sings: "DEADPAN",
+    level: 1, echo: 10, reverb: 14,
+  },
+  bassline: {style: "synth eighths"},
   melody: {
-    style: "synth hook", notes: [4, 8], offbeat: 26, held: 62, range: [1, 8], repeats: 36,
+    style: "cold song", by: {song: 3, recite: 1}, notes: [4, 7], offbeat: 10, rests: 20,
+    range: [-3, 4], leaps: 10,
   },
+  percussion: {
+    sound: "Electronic kit, sampled", plays: "second drum", player: "BLIPS", level: -21,
+  },
+  rhythm: {sound: "Synth pluck", plays: "arpeggio", player: "SEQUENCER"},
+  counter: {
+    sound: "Square lead", plays: "unison",
+    line: [[0, 8, 4], [4, 7, 2], [6, 8, 2], [8, 5, 8], [16, 6, 4], [20, 5, 2], [22, 4, 2], [24, 5, 8]],
+    player: "REFRAIN",
+  },
+  voice: {sound: "Coded robot voice", plays: "own", player: "ROBOT", level: 28},
+}
+
+let reading = {
+  defines: [
+    "Short pop songs made wholly by machines",
+    "Few words in a flat voice",
+    "A wordless refrain on a synthesizer",
+    "An exact beat you can dance to",
+    "People who play at being robots",
+  ],
+  tempo: [112, 134],
+  meter: ["4/4"],
+  scale: ["minor", "dorian"],
+  chords: "few",
+  has: ["singer", "square lead", "square bass", "robot", "string machine", "box kick"],
+  lacks: ["guitar", "piano", "violin", "sax"],
+  rhythm: "Kick, snare and hat, each where you expect it and never anywhere else.",
+  melody: "The voice stays inside four or five notes. The synthesizer has the tune people hum.",
+  harmony: "Three or four plain chords in minor, two bars each.",
+  instruments: "Monophonic synthesizers, sequencers, electronic drums, a vocoder or another voice machine.",
+  form: "Verse and played refrain in turn, with a middle of counting or blips.",
+  production: "Dry, clean and thin, each sound in its own place.",
+  who: "Kraftwerk",
+  where: "Düsseldorf",
+  when: "1978 to 1986",
+  from: ["their own longer train and motorway pieces", "constructivist art in its look"],
+  led_to: ["synth-pop in Britain", "electro in New York", "techno in Detroit"],
+  hear: ["The Model, Kraftwerk, 1978", "Computer Love, Kraftwerk, 1981"],
+  articles: ["The Man-Machine", "Kraftwerk"],
+  sure: "well",
+  own: ["The form, the tempo and the second example"],
+  cannot: ["No numbers in four languages: the robot sings syllables"],
 }

@@ -31,6 +31,7 @@ let genre = {
   bassline: {style: "film low"},
   comping: {
     style: "film pulse", by: {pulse: 3, strokes: 2}, notes: [4, 8], triplets: 18,
+    phrases: {aaaa: 1, abab: 2, aabb: 1},
   },
   melody: {
     style: "fanfare", by: {song: 4, sequence: 1}, notes: [3, 6], triplets: 34, held: 90,

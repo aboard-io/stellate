@@ -1,32 +1,77 @@
-# SYNTHDUO
+# SYNTHDUO: one stands still and sings, one stands still and plays. Street sounds in a minor key, a verse that
+# is spoken as much as sung, a disco bass, and grand sad chords.
 let genre = {
-  name: "SYNTHDUO", from: "SYNTHPOP", year: 1985, place: "London", tempo: 122, scale: "major",
-  tune_scale: "major",
+  name: "SYNTHDUO", from: "SYNTHPOP", year: 1985, place: "London", tempo: [110, 122],
+  key: ["E", "C", "D"],
   harmony: {
-    voicing: "sevenths", verse: [[1, 6, 4, 5], [1, 4, 6, 5]],
-    chorus: [[1, 6, 4, 5], [6, 4, 1, 5]],
+    voicing: "ninths", verse: [[1, 1, 6, 6], [1, {chord: 4, as: "m7"}, {chord: 7, as: "7"}, 3]],
+    chorus: [[{chord: 4, as: "m7"}, {chord: 7, as: "7"}, {chord: 3, as: "maj7"}, {chord: 6, as: "maj7"}], [6, 7, 1, {chord: 5, as: "m7"}]],
+    bridge: [{chord: 6, as: "maj7"}, {chord: 5, as: "m7"}, {chord: 4, as: "m7"}, {chord: 5, as: "7"}],
   },
-  dials: {
-    melisma: 10, room: none, layers: none, dropouts: 10, octaves: 25, broken: 25, touch: none,
-    space: 58,
+  form: {
+    sections: [{role: "verse", name: "Street", bars: 8, with: ["drums", "texture", "bass", "voice"]}, {role: "verse", name: "Said", bars: 8, with: ["drums", "bass", "lead"]}, {role: "verse", name: "Said", bars: 8, with: ["drums", "bass", "lead", "texture", "percussion"]}, {role: "chorus", name: "Sung", bars: 8}, {role: "verse", name: "Said", bars: 8, with: ["drums", "bass", "lead", "texture", "percussion"]}, {role: "chorus", name: "Sung", bars: 8}, {role: "bridge", name: "Trumpet", bars: 8, with: ["drums", "bass", "chords", "counter", "percussion"]}, {role: "chorus", name: "Sung", bars: 8}],
   },
+  dials: {stops: none, octaves: 15, swells: 25, touch: 42},
   drums: {
-    snare: [],
-    clap: [4, 12],
-    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
-    open_hat: [2, 6, 10, 14],
-    kit: "Rhythm box kit", level: 1, reverb: 23,
+    kick: [0, 8, {at: 10, chance: 60}],
+    clap: [],
+    open_hat: [{at: 14, chance: 40}],
+    reverb: 20,
   },
-  bass: {sound: "Ladder bass", player: "ACID", slides: true, reverb: 4},
-  chords: {
-    sound: "String section, sampled", player: "STRINGS", level: -2, pan: -3, echo: 23,
-    reverb: 39,
+  beat: {style: "electro"},
+  bass: {
+    sound: {"FM bass": 3, "Digital bass, 4-op": 1}, player: "STACKED BASS", slides: true,
+    octave: 0, level: 3, dark: 0, effect: {type: "warm", amount: 25, mix: 50},
   },
-  lead: {
-    sound: "Lead singer, sung", player: "SINGER", level: -1, pan: 1, chorus: 8, echo: 33,
-    reverb: 33, grows: {type: "TAPE", low: 6, high: 18},
-  },
+  chords: {sound: "Synth strings, sampled", level: 9, pan: -12, chorus: 18},
+  lead: {player: "HIGH VOICE", echo: 12, reverb: 24},
   bassline: {style: "synth octaves"},
-  comping: {style: "arpeggiator"},
-  melody: {by: {riff: 2, song: 2}, held: 80, leaps: 24, repeats: 30},
+  comping: {style: "synth pop"},
+  melody: {
+    by: {recite: 2, song: 3}, notes: [6, 10], offbeat: 26, range: [1, 7], leaps: 10,
+    repeats: 44, chorus: {higher: 3, simpler: 1},
+  },
+  percussion: {
+    sound: "Hand drum kit, model", plays: "bells",
+    steps: {bell: [{at: 4, chance: 70}, {at: 12, chance: 45}]}, player: "COWBELL", level: -34,
+  },
+  rhythm: {sound: "Grand piano, model", plays: "house piano", player: "PIANO"},
+  texture: {sound: "GM choir pad", plays: "held", player: "SOFT CHOIR", level: 4},
+  counter: {sound: "Trumpet, model", plays: "own", player: "TRUMPET", level: -12},
+  voice: {sound: "Small bird", plays: "skeleton", player: "STREET", level: -25},
+}
+
+let reading = {
+  defines: [
+    "Two people: a singer who barely moves, a player who barely smiles",
+    "Verses half spoken, choruses with grand tunes",
+    "Disco and hip-hop beats under sad chords",
+    "Machines joined together to make one sound",
+    "Clever words about money, cities and love",
+  ],
+  tempo: [106, 126],
+  meter: ["4/4"],
+  scale: ["minor"],
+  chords: "many",
+  has: ["singer", "fm bass", "synth strings", "choir", "trumpet", "piano", "cowbell"],
+  lacks: ["guitar", "violin", "accordion"],
+  rhythm: "Drum machine, cowbell and a bass in octaves, for walking or dancing.",
+  melody: "The verse says many syllables on one or two notes. The chorus is long, high and sad.",
+  harmony: "Minor sevenths and ninths that move by fourths, as in disco and film music.",
+  instruments: "Samplers, digital and analogue synthesizers tied by MIDI, drum machine. One bass sound was made of three machines.",
+  form: "A street, spoken verses, sung choruses, a solo on a sampled trumpet.",
+  production: "Large and polished, with long versions made for clubs.",
+  who: "Pet Shop Boys; Soft Cell, Yazoo, Erasure and Eurythmics are other pairs",
+  where: "London",
+  when: "From about 1981; this sound from 1984",
+  from: ["synth-pop", "New York and Italian disco", "hip-hop"],
+  led_to: ["house pop of the 1990s"],
+  hear: ["West End Girls, Pet Shop Boys, 1985", "It's a Sin, Pet Shop Boys, 1987"],
+  articles: ["Pet Shop Boys", "West End Girls", "Synth-pop"],
+  sure: "well",
+  own: ["The chords, the piano and the cowbell"],
+  cannot: [
+    "No speech: the verse is sung on repeated notes",
+    "No recording of a street: a bird is all it has",
+  ],
 }

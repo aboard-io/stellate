@@ -10,7 +10,7 @@ let genre = {
     bridge: [6, 6, 3, 3, 4, 4, 5, 5], settle: false, lean: false, split: false,
   },
   form: {
-    sections: [{role: "intro", name: "Wheels", bars: 4, with: ["drums", "bass", "rhythm", "counter"]}, {role: "chorus", name: "Big tune", bars: 8}, {role: "chorus", name: "Big tune", bars: 8}, {role: "bridge", name: "Night camp", bars: 8, with: ["bass", "chords", "voice", "texture"], tempo: [72, 78]}, {role: "intro", name: "Wheels", bars: 4, with: ["drums", "bass", "rhythm", "counter"]}, {role: "chorus", name: "Big tune", bars: 8}, {role: "chorus", name: "Ride out", bars: 4, tempo: [100, 80]}],
+    sections: [{role: "verse", name: "Wheels", bars: 4, with: ["drums", "bass", "rhythm", "counter"]}, {role: "chorus", name: "Big tune", bars: 8}, {role: "chorus", name: "Big tune", bars: 8}, {role: "bridge", name: "Night camp", bars: 8, with: ["bass", "chords", "voice", "texture"], tempo: [72, 78]}, {role: "verse", name: "Wheels", bars: 4, with: ["drums", "bass", "rhythm", "counter"]}, {role: "chorus", name: "Big tune", bars: 8}, {role: "chorus", name: "Ride out", bars: 4, tempo: [100, 80]}],
   },
   dials: {
     runs: none, imitation: none, strum: none, gallop: 40, pushes: 20, rubato: none, slows: 15,

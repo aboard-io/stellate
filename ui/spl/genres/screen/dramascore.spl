@@ -11,7 +11,7 @@ let genre = {
     bridge: [6, 6, 4, 4], held: true, settle: false,
   },
   form: {
-    sections: [{role: "intro", name: "Mallets", bars: 4, with: ["chords", "percussion"]}, {role: "verse", name: "Street", bars: 8, with: ["chords", "bass", "percussion", "rhythm"]}, {role: "verse", name: "Window", bars: 8, with: ["chords", "bass", "lead", "texture"]}, {role: "chorus", name: "Street", bars: 8}, {role: "bridge", name: "Room", bars: 8, with: ["lead", "texture", "bass"], tempo: [70, 76]}, {role: "chorus", name: "Street", bars: 8}, {role: "verse", name: "Mallets", bars: 4, with: ["chords", "lead", "percussion"], tempo: [94, 80]}],
+    sections: [{role: "verse", name: "Mallets", bars: 4, with: ["chords", "percussion"]}, {role: "verse", name: "Street", bars: 8, with: ["chords", "bass", "percussion", "rhythm"]}, {role: "verse", name: "Window", bars: 8, with: ["chords", "bass", "lead", "texture"]}, {role: "chorus", name: "Street", bars: 8}, {role: "bridge", name: "Room", bars: 8, with: ["lead", "texture", "bass"], tempo: [70, 76]}, {role: "chorus", name: "Street", bars: 8}, {role: "verse", name: "Mallets", bars: 4, with: ["chords", "lead", "percussion"], tempo: [94, 80]}],
   },
   dials: {
     trills: none, runs: none, varies: 30, room: 20, strum: 8, fills: none, rubato: 12,

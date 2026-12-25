@@ -10,7 +10,7 @@ let genre = {
   },
   form: {
     energy: [10, 25, 45, 70, 100, 100, 5],
-    sections: [{role: "intro", name: "Black", bars: 4, with: ["counter", "percussion"]}, {role: "verse", name: "Act one", bars: 8, with: ["counter", "percussion", "drone"]}, {role: "verse", name: "Act two", bars: 8, with: ["chords", "percussion", "bass", "counter"]}, {role: "chorus", name: "Climb", bars: 8, with: ["drums", "chords", "percussion", "bass", "rhythm"]}, {role: "break", name: "Hole", bars: 1, with: ["counter"]}, {role: "chorus", name: "Act three", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "voice", "rhythm"]}, {role: "chorus", name: "Act three", bars: 8, tempo: [100, 104]}, {role: "verse", name: "Title", bars: 4, with: ["counter", "voice"], tempo: 70}],
+    sections: [{role: "verse", name: "Black", bars: 4, with: ["counter", "percussion"]}, {role: "verse", name: "Act one", bars: 8, with: ["counter", "percussion", "drone"]}, {role: "verse", name: "Act two", bars: 8, with: ["chords", "percussion", "bass", "counter"]}, {role: "chorus", name: "Climb", bars: 8, with: ["drums", "chords", "percussion", "bass", "rhythm"]}, {role: "break", name: "Hole", bars: 1, with: ["counter"]}, {role: "chorus", name: "Act three", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "voice", "rhythm"]}, {role: "chorus", name: "Act three", bars: 8, tempo: [100, 104]}, {role: "verse", name: "Title", bars: 4, with: ["counter", "voice"], tempo: 70}],
   },
   dials: {
     layers: none, stops: 25, octaves: none, fills: 20, hurries: 10, swells: 20, accents: 50,
@@ -34,7 +34,10 @@ let genre = {
     sound: "Choir aahs, model", player: "CHOIR", phrases: "hold", level: 0, pan: 0, reverb: 46,
   },
   bassline: {style: "sub", rhythms: [[0]], held: 60},
-  comping: {style: "film pulse", by: "pulse", notes: [14, 16], held: 30, moves: 8},
+  comping: {
+    style: "film pulse", by: "pulse", notes: [14, 16], held: 30, moves: 8,
+    phrases: {aaaa: 1, abab: 2, aabb: 1},
+  },
   melody: {
     style: "anthem", by: {tones: 2, riff: 2}, notes: [2, 4], held: 80, rests: 16, range: [1, 9],
     shape: "rises", leaps: 20,

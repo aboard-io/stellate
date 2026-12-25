@@ -30,6 +30,7 @@ let genre = {
   comping: {
     style: "film pulse", by: "pulse", notes: [12, 16],
     rhythms: [[0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15]], held: 35, moves: 12,
+    phrases: {aaaa: 1, abab: 2, aabb: 1},
   },
   melody: {
     notes: [4, 8], offbeat: 20, held: 80, rests: 10, leaps: 14, chromatic: 20,

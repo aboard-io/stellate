@@ -11,7 +11,7 @@ let genre = {
   },
   form: {
     energy: [25, 45, 60, 85, 30, 95, 100],
-    sections: [{role: "intro", name: "Pulse", bars: 4, with: ["chords"]}, {role: "verse", name: "One cello", bars: 8, with: ["chords", "bass", "counter"]}, {role: "verse", name: "Rising", bars: 8, with: ["drums", "chords", "bass", "counter", "texture", "percussion"]}, {role: "chorus", name: "Theme", bars: 8}, {role: "bridge", name: "Quiet", bars: 8, with: ["rhythm", "counter", "texture"]}, {role: "chorus", name: "Theme", bars: 8}, {role: "chorus", name: "Everything", bars: 8, tempo: [100, 104]}],
+    sections: [{role: "verse", name: "Pulse", bars: 4, with: ["chords"]}, {role: "verse", name: "One cello", bars: 8, with: ["chords", "bass", "counter"]}, {role: "verse", name: "Rising", bars: 8, with: ["drums", "chords", "bass", "counter", "texture", "percussion"]}, {role: "chorus", name: "Theme", bars: 8}, {role: "bridge", name: "Quiet", bars: 8, with: ["rhythm", "counter", "texture"]}, {role: "chorus", name: "Theme", bars: 8}, {role: "chorus", name: "Everything", bars: 8, tempo: [100, 104]}],
   },
   dials: {
     varies: none, room: none, layers: 0, octaves: 15, strum: none, fills: 25, rubato: none,
@@ -31,7 +31,7 @@ let genre = {
     effect: {type: "warm", amount: 55, mix: 70},
   },
   chords: {
-    sound: "String ensemble, model", player: "SHORT STRINGS", level: -11, pan: -10, echo: 0,
+    sound: "String ensemble, model", player: "SHORT STRS", level: -11, pan: -10, echo: 0,
     reverb: 26,
   },
   lead: {
@@ -41,7 +41,7 @@ let genre = {
   bassline: {style: "ostinato"},
   comping: {
     style: "film pulse", by: {pulse: 3, broken: 2}, notes: [14, 16], held: 32, moves: 12,
-    chorus: "same",
+    phrases: {aaaa: 1, abab: 2, aabb: 1}, chorus: "same",
   },
   melody: {
     style: "anthem", by: {song: 3, sequence: 1}, notes: [1, 3],

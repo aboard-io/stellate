@@ -31,7 +31,7 @@ let genre = {
     sound: "Violin section, model", player: "VIOLINS", level: 30, dark: 0, pan: 14, reverb: 34,
   },
   bassline: {style: "film low"},
-  comping: {style: "tremolo strings"},
+  comping: {style: "tremolo strings", phrases: {aaaa: 1, abab: 2, aabb: 1}},
   melody: {
     style: "suspense", by: {riff: 3, sequence: 2}, notes: [4, 9], rests: 15, leaps: 22,
     chromatic: 16, chorus: {higher: 2, busier: 2},

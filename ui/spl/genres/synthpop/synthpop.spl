@@ -1,30 +1,86 @@
-# SYNTHPOP
+# SYNTHPOP: a cold tune with a warm singer inside it. A synthesizer plays the hook, a drum machine keeps the
+# time, and a man with a low voice tells you he is quite all right.
 let genre = {
-  name: "SYNTHPOP", from: "TECHNO-POP", year: 1981, place: "Basildon", tempo: 118,
-  feel: {loose: false},
-  key: "D", scale: "minor", tune_scale: "minor",
+  name: "SYNTHPOP", from: "TECHNO-POP", year: 1981, place: "Sheffield", tempo: [112, 126],
+  key: ["A", "G", "D"], scale: "minor", tune_scale: "minor",
   harmony: {
-    voicing: "triads", verse: [[1, 6, 3, 7], [1, 6, 7, 5]],
-    chorus: [[6, 4, 1, 5], [6, 7, 1, 5]], held: true, lean: false, split: false,
+    voicing: "triads", verse: [[1, 1, 6, 7], [1, 7, 1, 7]],
+    chorus: [[6, 7, 1, 1], [4, 7, 3, 6]], bridge: [4, 4, 6, 7], held: true,
   },
-  dials: {varies: none, room: 10, broken: 30, claps: 15, cross: none, touch: 45},
+  form: {
+    sections: [{role: "verse", name: "Hook", bars: 4, with: ["drums", "counter", "bass"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "lead", "rhythm"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm"]}, {role: "verse", name: "Hook", bars: 4, with: ["drums", "counter", "bass", "chords"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "lead", "rhythm", "chords"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm"]}, {role: "bridge", name: "Middle", bars: 4, with: ["chords", "lead", "drums"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "counter", "rhythm"]}],
+  },
+  dials: {
+    trills: none, thirds: none, answers: none, layers: 12, stops: 5, fills: none, claps: 12,
+    swells: 15, touch: 40, echo: 15,
+  },
   drums: {
-    hat: [0, 2, 4, 6, 8, 9, 10, 12, 13, 14],
-    level: 0, dark: 0, reverb: 25, effect: {type: "warm", amount: 40, mix: 80},
+    kick: [0, 8, {at: 10, chance: 40}],
+    clap: [{at: 12, chance: 35}],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    kit: "Electronic kit, sampled", level: 0, dark: 0, reverb: 18,
   },
+  beat: {style: "machine"},
   bass: {
-    sound: "Square bass", player: "BASS", slides: false,
-    effect: {type: "warm", amount: 40, mix: 90},
+    sound: "Saw lead", slides: false, octave: -2, level: 16, dark: 2, reverb: 3,
   },
   chords: {
-    sound: "Poly synth", level: -1, pan: -14, echo: 30, reverb: 40,
-    effect: {type: "chorus", amount: 60, mix: 100}, moves: none,
+    sound: "String machine", player: "STRINGS", level: -9, pan: -14, reverb: 34,
   },
   lead: {
-    sound: "Saw lead", player: "SYNTH", sings: "DEADPAN", level: 0, dark: 0, pan: 12, chorus: 0,
-    echo: 40, reverb: 40, effect: {type: "warm", amount: 40, mix: 70},
-    grows: {type: "BBD", low: 7, high: 18},
+    sound: "Lead singer, sung", player: "SINGER", sings: "DEADPAN", level: -2, pan: 0,
+    reverb: 28,
   },
-  melody: {style: "synth hook"},
-  style: {glue: 5},
+  bassline: {style: "synth eighths"},
+  comping: {style: "pads"},
+  melody: {
+    style: "cold song", by: {song: 4, riff: 1}, notes: [4, 7], offbeat: 20, range: [-3, 6],
+    leaps: 18, chorus: {higher: 2},
+  },
+  rhythm: {sound: "Pulse lead", plays: "arpeggio", player: "SEQUENCER", level: -9},
+  counter: {
+    sound: "Saw lead", plays: "unison",
+    line: [[0, 5, 2], [3, 5, 1], [4, 8, 3], [8, 7, 2], [11, 5, 1], [12, 6, 3], [16, 5, 2], [19, 3, 1], [20, 4, 3], [24, 3, 2], [27, 2, 1], [28, 1, 4]],
+    player: "HOOK",
+  },
+  voice: {
+    sound: "Alto, sung", plays: "thirds", player: "SECOND VOICE", level: -12,
+  },
+  style: {air: true},
+}
+
+let reading = {
+  defines: [
+    "Synthesizers in place of guitars",
+    "A drum machine or drums that sound like one",
+    "A tune on a synthesizer that is as well known as the words",
+    "A cool, plain singer",
+    "Pop songs, three or four minutes long",
+  ],
+  tempo: [108, 130],
+  meter: ["4/4"],
+  scale: ["minor", "dorian"],
+  chords: "few",
+  has: ["singer", "saw lead", "string machine", "pulse lead", "electro|kick"],
+  lacks: ["guitar", "piano", "violin", "sax"],
+  rhythm: "Straight and even. The bass repeats in eighths and the snare falls on two and four.",
+  melody: "Narrow and low in the verse. The synthesizer hook jumps where the voice does not.",
+  harmony: "Minor, three or four chords, strings held over the changes.",
+  instruments: "Monophonic and polyphonic synthesizers, sequencer, drum machine, voice.",
+  form: "Hook, verse, chorus, hook again; the hook stands where a guitar solo would.",
+  production: "Clean and cool, with short dark echoes.",
+  who: "The Human League, Gary Numan, Orchestral Manoeuvres in the Dark, Soft Cell, Ultravox",
+  where: "England: Sheffield, London, Liverpool, Leeds",
+  when: "About 1978 to 1985",
+  from: ["Kraftwerk", "Yellow Magic Orchestra", "glam rock", "disco"],
+  led_to: ["house", "techno", "electropop", "synthwave"],
+  hear: [
+    "Don't You Want Me, The Human League, 1981",
+    "Enola Gay, Orchestral Manoeuvres in the Dark, 1980",
+    "Are \"Friends\" Electric?, Tubeway Army, 1979",
+  ],
+  articles: ["Synth-pop"],
+  sure: "well",
+  own: ["The tempo, the minor chords and the plan of the song"],
+  cannot: ["The singer has no words"],
 }

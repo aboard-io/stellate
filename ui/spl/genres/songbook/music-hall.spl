@@ -1,27 +1,79 @@
-# MUSIC HALL
+# MUSIC HALL: a comic singer in a loud check suit, a small rough orchestra, and a house full of people who have
+# had a drink. He has the verses. The chorus is theirs, and they sing it twice.
 let genre = {
-  name: "MUSIC HALL", group: "POPULAR SONG", year: 1892, place: "London", tempo: 112,
-  feel: {swing: 58},
+  name: "MUSIC HALL", group: "POPULAR SONG", year: 1892, place: "London", tempo: [108, 128],
+  feel: {swing: 60, on: 8, loose: true},
+  key: ["C", "G", "F"],
   harmony: {
-    voicing: "ninths",
-    verse: [[1, 1, 5, 5, 1, 4, 5, 1], [1, 1, 5, 5, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5]],
-    chorus: [[1, 1, 5, 5, 1, 4, 5, 1], [1, {chord: 3, as: "7"}, 6, {chord: 1, as: "7"}, 4, 1, {chord: 2, as: "7", then: 5}, 1]],
-    bridge: [4, 4, 5, 5], lean: true,
+    verse: [[1, 1, 5, 1, 1, 1, {chord: 2, as: "7"}, 5], [1, 5, 1, 4, 1, {chord: 2, as: "7"}, 5, 1]],
+    chorus: [[1, 1, 4, 1, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5], [1, 1, 5, 5, 5, 5, 1, 1]],
+    bridge: [4, 1, {chord: 2, as: "7"}, 5], settle: true,
   },
-  form: {even: true},
-  dials: {answers: 25, claps: 0, pauses: 15, hurries: 10, slows: 20, accents: 20},
-  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 13},
-  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 1, reverb: 13},
-  chords: {
-    sound: "Upright piano, model", player: "UPRIGHT PIANO", pan: -8, reverb: 21,
-    grows: {type: "TAPE", low: 4, high: 12},
+  form: {
+    energy: [60, 45, 90, 100, 50, 95, 100], even: true,
+    sections: [{role: "verse", name: "Curtain", bars: 4, with: ["drums", "bass", "chords", "rhythm", "counter"]}, {role: "verse", name: "His verse", bars: 8, with: ["bass", "chords", "lead", "drums"]}, {role: "chorus", name: "All together", bars: 8}, {role: "chorus", name: "Again!", bars: 8, tempo: [104, 108]}, {role: "verse", name: "His verse", bars: 8, with: ["bass", "chords", "lead", "drums", "rhythm"]}, {role: "chorus", name: "All together", bars: 8}, {role: "chorus", name: "Louder!", bars: 8, tempo: [108, 90]}],
+    key_change: -1,
   },
+  dials: {
+    runs: 12, hands: 20, answers: 10, stomp: 20, lilt: 10, slows: 15, swells: 20, accents: 20,
+  },
+  drums: {
+    kick: [0, 8],
+    snare: [4, 12, {at: 14, chance: 25}],
+    open_hat: [{at: 0, chance: 20}],
+    kit: "Room kit, model", level: 19, reverb: 16,
+  },
+  beat: {style: "march"},
+  bass: {sound: "Tuba, model", player: "TUBA", level: -12, reverb: 10},
+  chords: {sound: "Upright piano, model", player: "PIANO", pan: -12, reverb: 12},
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "BELT", level: -1,
-    pan: 17, reverb: 26,
+    sound: "Lead singer, sung", player: "COMIC", phrases: "pairs", sings: "BELT", level: -1,
+    reverb: 14,
   },
   bassline: {style: "oompah"},
-  comping: {style: "stride"},
-  melody: {style: "music hall"},
+  comping: {style: "oompah"},
+  melody: {
+    style: "music hall", notes: [4, 8], offbeat: 8, range: [-3, 7], leaps: 24,
+  },
+  rhythm: {
+    sound: "Violin, model", plays: "boom chick", player: "FIDDLE", level: -3,
+  },
+  texture: {sound: "Bass choir, sung", plays: "held", player: "GALLERY", level: -14},
+  counter: {sound: "Trumpet, model", plays: "answers", player: "CORNET", level: 18},
+  voice: {
+    sound: "Tenor duet, sung", plays: "unison", player: "THE HOUSE", level: -3,
+  },
   style: {sound: "vintage", mix: "SHOW TUNE", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "A singer in character, telling a comic or sad story",
+    "Verses alone, and a chorus the whole house sings",
+    "The chorus said twice",
+    "A small house orchestra",
+    "Food, drink and noise in the room",
+  ],
+  tempo: [104, 132],
+  meter: ["4/4"],
+  scale: ["major"],
+  chords: "few",
+  has: ["singer", "piano", "trumpet", "tuba", "violin", "tenor duet", "room snare"],
+  lacks: ["synth", "electric guitar", "sax", "organ"],
+  rhythm: "A bouncing march with a long and short step.",
+  melody: "Broad and square, so that a thousand people can find it at once.",
+  harmony: "Home, fourth and fifth, and a brighter chord before the fifth.",
+  instruments: "Piano, a few strings, cornet, trombone or tuba, drums; and the audience.",
+  form: "Curtain music, a verse, the chorus twice, another verse, the chorus twice and louder.",
+  production: "A hall with a gallery, everything a little out of step.",
+  who: "Marie Lloyd, Dan Leno, Harry Champion, Vesta Tilley, Little Tich",
+  where: "London and every large British town",
+  when: "About 1850 to 1918 at its height",
+  from: ["songs of taverns and supper rooms", "ballads"],
+  led_to: ["variety", "British pop with a wink in the 1960s", "football singing"],
+  hear: ["Ta-ra-ra Boom-de-ay, Lottie Collins, 1892", "Any Old Iron, Harry Champion, 1911"],
+  articles: ["Music hall"],
+  sure: "well",
+  own: ["The band given here, the chords and some of the names"],
+  cannot: ["The house is two voices and a bass choir", "No patter between the verses"],
 }
