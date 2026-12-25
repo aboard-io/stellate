@@ -687,8 +687,8 @@ function compilePage(spec, state) {
       parts.push(`<g class="sb-plot">${frame}<path class="sb-thin" d="M ${f1(x + 12)} ${f1(by - 14)} Q ${f1(cx)} ${f1(y + 10)}, ${f1(x + w - 12)} ${f1(by - 14)}"/>`
         + `<line data-sb-plot="vu" data-cx="${f1(cx)}" data-by="${f1(by)}" data-len="${f1(Math.min(w * 0.44, h - 12))}" x1="${f1(cx)}" y1="${f1(by)}" x2="${f1(cx - 22)}" y2="${f1(y + 16)}" stroke="#16130f" stroke-width="2.1" stroke-linecap="round"/>`
         + `${hw('VU', cx, y + 20, { size: 8.6, align: 'middle', opacity: 0.65, seed: 840 + i })}</g>`);
-    } else if (kind === 'filter') {
-      parts.push(`<g class="sb-plot">${frame}<path class="sb-curve" data-sb-plot="filter" data-x="${x}" data-y="${y}" data-w="${w}" data-h="${h}" d="M ${x + 4} ${y + h - 6} L ${x + w - 4} ${y + h - 6}" stroke="${esc(pl.color || '#c81d4e')}"/></g>`);
+    } else if (['filter', 'envelope', 'stages'].includes(kind)) {
+      parts.push(`<g class="sb-plot">${frame}<path class="sb-curve" data-sb-plot="${kind}" data-x="${x}" data-y="${y}" data-w="${w}" data-h="${h}" d="M ${x + 4} ${y + h - 6} L ${x + w - 4} ${y + h - 6}" stroke="${esc(pl.color || '#c81d4e')}"/></g>`);
     } else if (kind === 'wavestack') {
       let slices = '';
       for (let k = 0; k < 5; k++) {
@@ -721,8 +721,11 @@ function compilePage(spec, state) {
     } else if (kind === 'phasewarp') {
       parts.push(`<g class="sb-plot">${frame}<path class="sb-curve" data-sb-plot="phasewarp" data-x="${x}" data-y="${y}" data-w="${w}" data-h="${h}" d="M ${x + 8} ${y + h - 8} L ${x + w - 8} ${y + 8}" stroke="${esc(pl.color || '#7b2cbf')}"/></g>`);
     } else if (kind === 'tapemeter') {
-      parts.push(`<g class="sb-plot">${frame}<line class="sb-thin" x1="${x + 10}" y1="${f1(y + h * 0.5)}" x2="${x + w - 10}" y2="${f1(y + h * 0.5)}" stroke-width="3"/>`
-        + `<rect data-sb-plot="tapemeter" data-x="${x + 12}" data-w="${w - 24}" x="${x + 12}" y="${f1(y + h * 0.5 - 10)}" width="24" height="20" fill="${esc(pl.color || '#e07a00')}" opacity="0.72" stroke="#16130f" stroke-width="1.5"/>`
+      // Elapsed time fills a strip. There is no playhead to take hold of.
+      parts.push(`<g class="sb-plot">${frame}
+        <rect x="${x + 12}" y="${y + h / 2 - 4}" width="${w - 24}" height="8" fill="#16130f" opacity=".14"/>
+        <rect data-sb-plot="tapemeter" data-w="${w - 24}" x="${x + 12}" y="${y + h / 2 - 4}"
+          width="0" height="8" fill="${esc(pl.color || '#e07a00')}"/>`
         + `${hw('0s', x + 16, y + h - 8, { size: 8.2, seed: 930 })}${hw('8s REWIND!', x + w - 14, y + h - 8, { size: 8.2, align: 'end', stroke: '#9e2411', seed: 931 })}</g>`);
     }
     if (pl.label) parts.push(hw(pl.label, x + w * 0.5, y - 6, { size: 8.8, align: 'middle', opacity: 0.85, seed: 940 + i }));

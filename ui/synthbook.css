@@ -193,3 +193,6 @@
   font-style: italic;
   color: #2b241c;
 }
+.sb-bar, .sb-knob, .sb-slider { touch-action:pinch-zoom; }
+.sb-plot { pointer-events:none; }
+.sb-svg .hw-dot { stroke:#fff9e8; }
