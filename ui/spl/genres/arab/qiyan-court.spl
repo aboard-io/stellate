@@ -1,31 +1,80 @@
-# QIYAN COURT: one woman singing to her own lute in a light cycle of ten, with the others joining the refrain.
+# QIYAN COURT: a trained singer in a house at Medina, with her lute, a small frame drum, and others who join the
+# ends of her lines. The tunes are lost; this keeps to what the books say: verse, lute, a light quick cycle, and
+# ornament.
 let genre = {
-  name: "QIYAN COURT", group: "ARAB MAQAM", year: 705, place: "Medina", tempo: [112, 136],
-  meter: "5/8",
+  name: "QIYAN COURT", group: "ARAB MAQAM",
+  about: "Listen for the lute that says each line with the singer and a little before her, and for how lightly the drum is touched",
+  year: 705, place: "Medina", tempo: [108, 132], meter: "5/8",
   feel: {loose: true},
-  key: "E", scale: "dorian", tune_scale: "dorian",
+  key: ["E", "D", "A"], scale: "dorian", tune_scale: "dorian",
   harmony: {
-    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
-    settle: true,
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
-  form: {plan: "strophic"},
-  dials: {trills: 25, graces: 20, melisma: 25, varies: 25, unison: 35, rubato: 15},
-  drums: {plays: false, kit: "World kit, sampled", reverb: 14},
-  bass: {sound: "Oud, model", player: "DRONE STRING", level: -1, reverb: 28},
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Lute", bars: 4, with: ["bass", "chords"]}, {role: "verse", name: "First verse", bars: 16, with: ["bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "verse", name: "First verse", bars: 8}, {role: "bridge", name: "Second verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "verse", name: "Joined", bars: 16}, {role: "verse", name: "Last words", bars: 8, with: ["chords", "lead"], tempo: [92, 76]}],
+  },
+  practice: "heterophony", turns: [6, 2],
+  dials: {
+    trills: 8, graces: 14, melisma: 15, varies: 35, rubato: 12, touch: 62, space: 56,
+  },
+  drums: {
+    kick: [{at: 0, hard: true}],
+    hat: [{at: 4, chance: 70}, {at: 6, chance: 80}],
+    rim: [{at: 8, chance: 30}],
+    cycle: true, kit: "World kit, model", reverb: 16,
+  },
+  bass: {sound: "Oud, model", player: "LUTE, THUMB", level: -5, reverb: 24},
   chords: {
-    sound: "Oud, model", player: "OUD", plays: "line", level: 2, dark: 1, pan: -26,
-    reverb: 35,
+    sound: "Oud, model", player: "OUD", plays: "line", level: 34, dark: 1, pan: -16, reverb: 26,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "MAQAM", level: -2,
-    pan: 21, echo: 10, reverb: 38, moves: {shape: "vibrato", depth: 2},
+    sound: "Alto, sung", player: "QAYNA", phrases: "pairs", sings: "MAQAM", level: 5, pan: 6,
+    reverb: 34,
   },
-  bassline: {style: "drone and pulse"},
+  bassline: {style: "drone and pulse", notes: [1, 2]},
   comping: {style: "heterophony"},
   melody: {
-    style: "tarab", notes: [4, 9], leaps: 10, phrases: {abac: 3, abab: 1},
-    chorus: {same: 2, new: 1},
+    style: "tarab", by: {song: 3, answer: 1}, notes: [3, 6], triplets: 0, range: [-2, 7],
+    leaps: 10, phrases: {abac: 3, abab: 1}, chorus: {same: 2, new: 1},
   },
-  voice: {sound: "Alto trio, sung", line: [[5, 5, 2], [7, 3, 3]], level: -2},
+  voice: {sound: "Alto trio, sung", plays: "refrain", player: "COMPANIONS"},
   style: {sound: "early", mix: "ARABIC", glue: 3},
+}
+
+let reading = {
+  defines: [
+    "A trained woman singer who plays the lute herself",
+    "Poetry first: every ornament serves a verse",
+    "A light, quick cycle",
+    "Few players in a room, not a public show",
+    "Others joining the ends of lines",
+  ],
+  tempo: [100, 136],
+  meter: ["5/8"],
+  scale: ["dorian"],
+  chords: "none",
+  has: ["alto", "oud", "frame drum"],
+  lacks: ["violin", "chords", "guitar", "darbuka"],
+  rhythm: "A quick cycle of five, touched on a frame drum at its head and middle.",
+  melody: "Close steps, a turn at the end of each line, the first verse sung twice.",
+  harmony: "None: voice and lute on one line, with the lute's low string under them.",
+  instruments: "Voice, lute, frame drum; reeds are named too.",
+  form: "Lute, first verse twice, second verse, first verse with the others, last words free.",
+  production: "A room with hangings, near the singer.",
+  who: "Jamila of Medina, Sallama al-Qass, Azza al-Mayla; later Arib and Inan in Baghdad",
+  where: "Medina and Mecca, then Damascus, Baghdad and al-Andalus",
+  when: "Umayyad and Abbasid times; here about 700",
+  from: ["pre-Islamic song", "Persian and Byzantine music in the Hijaz"],
+  led_to: ["Abbasid court song", "Andalusi song"],
+  hear: [
+    "No tune survives. The Book of Songs tells what was sung",
+    "Lamma Bada Yatathanna, for a much later cycle of ten",
+  ],
+  articles: ["Qiyan", "Kitab al-Aghani"],
+  sure: "little",
+  own: ["The mode, the cycle and the way of joining in are guesses; so are some of the names"],
+  cannot: [
+    "That most of these artists were enslaved, trained and sold is part of what this music is, and no sound says it",
+  ],
 }
