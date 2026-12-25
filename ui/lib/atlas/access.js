@@ -419,7 +419,9 @@ function mount(el, map, look = {}) {
     }
     else if (mode === 'card' && directions[k]) {
       const all = rows.filter(n => n.level === r.level);
-      choose(all[A.nextTo(r.box, all.map(n => n.box), ...directions[k])]?.id);
+      // Offscreen rows need the same projected centres as visible siblings.
+      const box = n => map.model.placeOf(n.id) || n.box;
+      choose(all[A.nextTo(box(r), all.map(box), ...directions[k])]?.id);
     } else if (k === 'ArrowRight') expand(true);
     else if (k === 'ArrowLeft') collapse();
     else if (k === 'ArrowDown' || k === 'ArrowUp') choose(rows[i + (k === 'ArrowDown' ? 1 : -1)]?.id);

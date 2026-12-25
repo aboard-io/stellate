@@ -3,7 +3,8 @@
 // numbers out. A port is right when it gives tests/atlas-vectors.json the same answers. MIT
 (function (root) {
 'use strict';
-/** @typedef {{ x: number, y: number, z: number }} View */
+/** @typedef {{ x: number, y: number, z: number, mapPoint?: MapPoint }} View */
+/** @typedef {(x: number, y: number, from: number, to: number) => { x: number, y: number }} MapPoint */
 /** @typedef {{ x: number, y: number, w: number, h: number }} Rect */
 /** @typedef {{ w: number, h: number }} Size */
 /** @typedef {{ top?: number, right?: number, bottom?: number, left?: number }} Insets */
@@ -11,21 +12,141 @@ const RHO = Math.SQRT2, FAR = 160, BACK = 0.86, OPEN_MS = 260, TAU = 325, DEEP =
 const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, v));
 const smooth = (/** @type {number} */ t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 
+// A chunk's rectangles are relative to the whole chunk. Give each parent
+// its own transform so an inline subtree and a cut one work the same way.
+/** @typedef {{ c: import('./index').Chunk, kids: number[][] }} Tree */
+/** @typedef {{ h: Tree, i: number }} NodeRef */
+/** @param {Rect} f @param {Tree} h @param {number} i @returns {Rect} */
+function child(f, h, i) {
+  const r = h.c.rects, j = 4 * i;
+  return { x: f.x + r[j] * f.w, y: f.y + r[j + 1] * f.h,
+    w: r[j + 2] * f.w, h: r[j + 3] * f.h };
+}
+
+const roofs = new WeakMap();
+/** @param {Tree} h @param {number} i */
+function roof(h, i) {
+  let cache = roofs.get(h);
+  if (!cache) roofs.set(h, cache = []);
+  if (cache[i] != null) return cache[i];
+  const r = h.c.rects;
+  let y = Infinity;
+  for (const k of h.kids[i]) {
+    // Empty space above a note on a staff is part of the data.
+    if (h.c.more[k] & 4) return cache[i] = 0;
+    y = Math.min(y, r[4 * k + 1]);
+  }
+  return cache[i] = clamp((y - r[4 * i + 1]) / r[4 * i + 3], 0, 1);
+}
+
+/** The outer entry owns the facts even at a chunk boundary.
+ * @param {NodeRef} owner @param {Tree} h @param {number} i */
+function single(owner, h, i) {
+  const c = owner.h.c, j = owner.i;
+  return h.kids[i].length === 1 && !(c.more[j] & 14) && !c.notes[j]
+    && !(h.c.more[h.kids[i][0]] & 4);
+}
+
+/** The cap follows visual depth, independent of opening, loading and
+ * font animation. Preserve the bottom and stretch from there to the band.
+ * @param {Tree} h @param {number} i @param {Rect} s @param {number} depth
+ * @param {number} unit @param {NodeRef} owner */
+function inner(h, i, s, depth, unit, owner) {
+  const r = h.c.rects, join = depth > 0 && single(owner, h, i);
+  const j = 4 * i;
+  const share = depth && !join ? roof(h, i) : 0;
+  // One line at 1.5 times the largest heading for this level.
+  const cap = [0, 21, 17, 14, 12][Math.min(4, depth)] * 1.5 * unit;
+  const band = Math.min(share * s.h, cap);
+  const height = share > 0 && share < 1 ? (s.h - band) / (1 - share) : s.h;
+  const w = s.w / r[j + 2], ht = height / r[j + 3];
+  return { x: s.x - r[j] * w, y: s.y + (s.h - height) - r[j + 1] * ht,
+    w, h: ht, band, join };
+}
+
+/** Carry a point between two scales. At each level invert the old
+ * transform and apply the new one. Stop in the band, gutter, leaf or
+ * pending chunk. Pan is a translation, so no iteration is needed.
+ * @param {any} space @param {number} unit @param {number} x @param {number} y
+ * @param {number} from @param {number} to */
+function remap(space, unit, x, y, from, to) {
+  let h = space.peek(space.source.root), i = 0, depth = 0;
+  const scaled = x * to / from;
+  if (!h) return { x: scaled, y: y * to / from };
+  let a = { x: 0, y: 0, w: from, h: from / h.c.aspect };
+  let b = { x: 0, y: 0, w: to, h: to / h.c.aspect };
+  for (;;) {
+    const owner = { h, i };
+    if (i && h.c.more[i] & 1) {
+      h = space.peek(h.c.ids[i]);
+      i = 0;
+    }
+    const t = (y - a.y) / a.h;
+    if (!h || !h.kids[i].length || t < 0 || t > 1 || x < a.x || x > a.x + a.w)
+      return { x: scaled, y: b.y + t * b.h };
+    const f = inner(h, i, a, depth, unit, owner);
+    const g = inner(h, i, b, depth, unit, owner);
+    if (f.join) {
+      i = h.kids[i][0];
+      continue;
+    }
+    if (y < a.y + f.band)
+      return { x: scaled, y: b.y + (y - a.y) * g.band / f.band };
+    const u = (x - f.x) / f.w, v = (y - f.y) / f.h, r = h.c.rects;
+    const k = h.kids[i].find((/** @type {number} */ k) => {
+      const j = 4 * k;
+      return u >= r[j] && v >= r[j + 1] && u < r[j] + r[j + 2] && v < r[j + 1] + r[j + 3];
+    });
+    if (k == null) return { x: scaled, y: g.y + v * g.h };
+    a = child(f, h, k);
+    b = child(g, h, k);
+    ++depth;
+    i = k;
+  }
+}
+
+/** Keep the local projection out of saved views and command arguments.
+ * @param {View} v @param {any} space @param {number} unit */
+function camera(v, space, unit) {
+  return Object.defineProperty({ x: v.x, y: v.y, z: v.z }, 'mapPoint', {
+    value: remap.bind(null, space, unit)
+  });
+}
+
 // ---- 1, 2, 3, 4: the view and the hands
 /** @param {View} v @param {number} x @param {number} y */
-const toScreen = (v, x, y) => ({ x: (x - v.x) * v.z, y: (y - v.y) * v.z });
+const toScreen = (v, x, y) => {
+  if (!v.mapPoint) return { x: (x - v.x) * v.z, y: (y - v.y) * v.z };
+  const p = v.mapPoint(x, y, 1, v.z);
+  return { x: p.x - v.x * v.z, y: p.y - v.y * v.z };
+};
 /** @param {View} v @param {number} x @param {number} y */
-const toWorld = (v, x, y) => ({ x: v.x + x / v.z, y: v.y + y / v.z });
-/** @param {View} v @param {Rect} r @returns {Rect} */
-const place = (v, r) => ({ x: (r.x - v.x) * v.z, y: (r.y - v.y) * v.z, w: r.w * v.z, h: r.h * v.z });
+const toWorld = (v, x, y) => v.mapPoint
+  ? v.mapPoint(v.x * v.z + x, v.y * v.z + y, v.z, 1)
+  : { x: v.x + x / v.z, y: v.y + y / v.z };
+/** A named target may have been found at a different scale.
+ * @param {View} v @param {Rect & { at?: (z: number) => Rect }} target @returns {Rect} */
+function place(v, target) {
+  const r = target.at ? target.at(v.z) : target;
+  return { x: (r.x - v.x) * v.z, y: (r.y - v.y) * v.z, w: r.w * v.z, h: r.h * v.z };
+}
 /** the same world point stays under (px, py) @param {View} v @param {number} z @param {number} px @param {number} py @returns {View} */
-const zoomTo = (v, z, px, py) => ({ z, x: v.x + px * (1 / v.z - 1 / z), y: v.y + py * (1 / v.z - 1 / z) });
+const zoomTo = (v, z, px, py) => {
+  if (!v.mapPoint) return { z, x: v.x + px * (1 / v.z - 1 / z), y: v.y + py * (1 / v.z - 1 / z) };
+  const p = v.mapPoint(v.x * v.z + px, v.y * v.z + py, v.z, z);
+  const next = { z, x: (p.x - px) / z, y: (p.y - py) / z };
+  return Object.defineProperty(next, 'mapPoint', { value: v.mapPoint });
+};
 /** two fingers, from where the gesture began: `from` is the view then. Points are [x, y] on the screen
  * @param {View} from @param {number[]} a0 @param {number[]} b0 @param {number[]} a @param {number[]} b @param {number} [lo] @param {number} [hi] @returns {View} */
 function pinch(from, a0, b0, a, b, lo = 0, hi = Infinity) {
   const far = (/** @type {number[]} */ p, /** @type {number[]} */ q) => Math.max(24, Math.hypot(q[0] - p[0], q[1] - p[1]));
-  const z = clamp(from.z * far(a, b) / far(a0, b0), lo, hi), m = toWorld(from, (a0[0] + b0[0]) / 2, (a0[1] + b0[1]) / 2);
-  return { z, x: m.x - (a[0] + b[0]) / 2 / z, y: m.y - (a[1] + b[1]) / 2 / z };
+  const z = clamp(from.z * far(a, b) / far(a0, b0), lo, hi);
+  const x = (a0[0] + b0[0]) / 2, y = (a0[1] + b0[1]) / 2;
+  const v = zoomTo(from, z, x, y);
+  v.x += (x - (a[0] + b[0]) / 2) / z;
+  v.y += (y - (a[1] + b[1]) / 2) / z;
+  return v;
 }
 const wheelFactor = (/** @type {number} */ d) => Math.exp(-0.01 * clamp(d, -50, 50));
 const notch = (/** @type {number} */ n) => Math.pow(1.25, n);
@@ -151,7 +272,10 @@ const give = (f, line) => f >= 1 ? 1 : 1 - 0.12 * Math.min(1, (1 - f) / (1 - lin
 /** the next thing that way, or -1 @param {Rect} from @param {Rect[]} all @param {number} dx @param {number} dy */
 function nextTo(from, all, dx, dy) { const cx = from.x + from.w / 2, cy = from.y + from.h / 2; let best = -1, least = Infinity; all.forEach((r, i) => { const x = r.x + r.w / 2 - cx, y = r.y + r.h / 2 - cy, along = x * dx + y * dy; if (along <= 1e-9 * Math.max(from.w, from.h)) return; const c = along + 2 * Math.hypot(x - along * dx, y - along * dy); if (c < least) { least = c; best = i; } }); return best; }
 
-const api = { FAR, BACK, clamp, smooth, toScreen, toWorld, place, zoomTo, pinch, wheelFactor, notch, coast, hold, flight, into, outOf, deep, past, extent, isNear, opening, faceOf, underOf, inSight, cost, step, classOf, strips, rows, fair, head, ground, inset, movedBy, between, cover, faced, give, nextTo };
+const api = { inner, child, camera, FAR, BACK, clamp, smooth, toScreen, toWorld, place,
+  zoomTo, pinch, wheelFactor, notch, coast, hold, flight, into, outOf, deep, past, extent,
+  isNear, opening, faceOf, underOf, inSight, cost, step, classOf, strips, rows, fair, head,
+  ground, inset, movedBy, between, cover, faced, give, nextTo };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 /** @type {any} */ (root).S88AtlasMath = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

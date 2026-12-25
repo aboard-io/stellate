@@ -13,7 +13,27 @@ const chosen = (/** @type {any} */ m) => m.chosen && m.scene.of(m.chosen) || nul
 const centre = (/** @type {any} */ m) => ({ x: m.size.w / 2, y: (m.size.h + m.top) / 2 }), TYPE = [1, 1.25, 1.5, 2, 2.5, 3, 4], GROUNDS = ['paper', 'white', 'black'];
 /** the thing is chosen, and brought into sight if it is not */
 function pick(/** @type {any} */ m, /** @type {any} */ s) { m.choose(s.id); const w = m.size; if (s.x < 0 || s.y < m.top || s.x + s.w > w.w || s.y + s.h > w.h) m.fly(m.frameOf(m.worldOf(s), A.clamp(Math.max(s.w / w.w, s.h / w.h), 0.2, 0.86))); return about(s); }
-function zoom(/** @type {any} */ m, /** @type {number} */ f) { const b = m.way ? m.way.to : m.view, c = centre(m); m.fly(A.zoomTo(b, A.clamp(b.z * f, m.floor, 1e13), c.x, c.y)); }
+function zoom(/** @type {any} */ m, /** @type {number} */ factor) {
+  const b = m.way ? m.way.to : m.view;
+  const { x, y } = centre(m);
+  zoomAbout(m, A.clamp(b.z * factor, m.floor, 1e13), x, y);
+}
+
+/** Re-anchor each frame against the current layout. The wheel can change
+ * direction or move to another box before the first notch has finished.
+ * @param {any} m @param {number} z @param {number} x @param {number} y */
+function zoomAbout(m, z, x, y) {
+  const start = m.view, to = A.zoomTo(start, z, x, y);
+  m.stop();
+  if (m.still()) { m.look(to); return; }
+  m.zooming({
+    ms: 150, to,
+    at(/** @type {number} */ t) {
+      const p = 1 - (1 - t) ** 3;
+      return A.zoomTo(m.view, start.z * Math.pow(z / start.z, p), x, y);
+    }
+  });
+}
 const step = (/** @type {number} */ dx, /** @type {number} */ dy) => (/** @type {any} */ m) => { const s = chosen(m), all = m.scene.shown.filter((/** @type {any} */ q) => q.depth === (s ? s.depth : 1) && A.inSight(q, m.size)); if (!s) return all[0] ? pick(m, all[0]) : 'Nothing is in sight'; const i = A.nextTo(s, all, dx, dy); return i >= 0 ? pick(m, all[i]) : 'Nothing more that way'; };
 /** a thing worked by hand opens; anything else is walked up to, a step at a time */
 function enter(/** @type {any} */ m, /** @type {any} */ s, press = false) { if (s.kind === 'bundle') { if (A.cover(s, m.size) > 0.6) m.go(s.holds[0]); else { m.choose(s.holds[0]); m.fly(m.frameOf(m.worldOf(s))); } return s.name; } m.choose(s.id); if (m.traits(s)) { m.stop(); m.send(press ? { type: 'press', id: s.id } : { type: 'key', key: 'Enter', id: s.id }); return; } const kid = m.scene.shown.find((/** @type {any} */ q) => q.up === s.id), big = A.cover(s, m.size) * 15 * m.unit / Math.max(1e-6, Math.min(s.head, A.head(s))); if (!s.near && s.more & 1 && big > 0.86) { m.fly(m.frameOf(m.worldOf(s), Math.min(8, big))); return about(s); } // (large type: it is gone up to until its heading can be read, and so opens)
@@ -29,7 +49,13 @@ function along(/** @type {any} */ m, /** @type {number} */ way) { const l = m.be
   { id: 'eye.closer', touch: 'pinch', keys: '+ / =', doc: 'Zooms in on the middle', when: here, does(m) { zoom(m, 1.6); } },
   { id: 'eye.farther', touch: 'pinch', keys: '-', doc: 'Zooms out from the middle', when: here, does(m) { zoom(m, 1 / 1.6); } },
   { id: 'eye.zoom', touch: 'pinch', doc: 'Zooms by a factor about a point of the window, at once: a pinch, a trackpad', input: obj({ factor: num({ exclusiveMinimum: 0, maximum: 1000 }), x: num(), y: num() }, ['factor', 'x', 'y']), when: here, does(m, a) { m.stop(); m.look(A.zoomTo(m.view, A.clamp(m.view.z * a.factor, m.floor, 1e13), a.x, a.y)); } },
-  { id: 'eye.notch', touch: 'gesture', doc: 'Zooms by notches of a wheel about a point, in 150 ms', input: obj({ n: { type: 'integer', minimum: -20, maximum: 20 }, x: num(), y: num() }, ['n', 'x', 'y']), when: here, does(m, a) { const v = m.view, b = m.way ? m.way.to : v, to = A.zoomTo(b, A.clamp(b.z * A.notch(a.n), m.floor, 1e13), a.x, a.y); if (m.still()) { m.stop(); m.look(to); return; } m.stop(); m.zooming({ ms: 150, to, at: (/** @type {number} */ t) => t >= 1 ? to : A.zoomTo(v, v.z * Math.pow(to.z / v.z, 1 - (1 - A.clamp(t, 0, 1)) ** 3), a.x, a.y) }); } },
+  { id: 'eye.notch', touch: 'gesture', doc: 'Zooms by notches of a wheel about a point, in 150 ms',
+    input: obj({ n: { type: 'integer', minimum: -20, maximum: 20 }, x: num(), y: num() },
+      ['n', 'x', 'y']), when: here,
+    does(m, a) {
+      const b = m.way ? m.way.to : m.view;
+      zoomAbout(m, A.clamp(b.z * A.notch(a.n), m.floor, 1e13), a.x, a.y);
+    } },
   { id: 'eye.look', touch: 'gesture', doc: 'Puts the eye at a view: the world point at the top left, and how many pixels the whole is wide', input: obj({ x: num(), y: num(), z: num({ exclusiveMinimum: 0 }) }, ['x', 'y', 'z']), when: here, does(m, a) { m.stop(); m.look(a); } },
   { id: 'eye.pan', touch: 'drag', doc: 'Moves the eye by pixels', input: obj({ dx: num(), dy: num() }, ['dx', 'dy']), when: here, does(m, a) { m.stop(); const v = m.view; m.look({ z: v.z, x: v.x + a.dx / v.z, y: v.y + a.dy / v.z }); } },
   { id: 'eye.throw', touch: 'drag', doc: 'Lets go while moving, at pixels a second: it goes on a little', input: obj({ vx: num({ minimum: -50000, maximum: 50000 }), vy: num({ minimum: -50000, maximum: 50000 }) }, ['vx', 'vy']), when: here, does(m, a) { if (m.still()) return; m.slide(a.vx, a.vy); } },

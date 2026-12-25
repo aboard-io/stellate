@@ -39,9 +39,44 @@ function create(el, o) {
   const at = (/** @type {any} */ e) => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   /** the gesture so far, for the lock to judge. Whether the thing's own zoom is at its edge is asked once, as it begins */
   const zoomed = (/** @type {number} */ factor, /** @type {boolean} */ ended) => { if (m.isLocked() && edge == null) edge = m.edge; const e = edge == null ? true : edge; if (ended) edge = null; run('lock.gesture', { factor: A.clamp(factor, 1e-6, 1e6), ended, edge: e }); };
-  const down = (/** @type {PointerEvent} */ e) => { stay = false; const inn = m.isLocked(); if (inn && e.pointerType !== 'touch' || /** @type {HTMLElement} */ (e.target).closest('.atlas-x')) return; const p = at(e); fingers.set(e.pointerId, p); if (fingers.size === 2) { const [a, b] = [...fingers.values()]; if (!inn) m.stop(); two = { a: { ...a }, b: { ...b }, v: m.view, f: 1 }; one = null; } else if (fingers.size === 1 && !inn) { const going = !!m.way || m.sliding; if (!m.going()) m.stop(); one = { p, v: m.view, far: false, going }; trail = [[performance.now(), p.x, p.y]]; } };
+  const down = (/** @type {PointerEvent} */ e) => {
+    stay = false;
+    const inn = m.isLocked();
+    if (inn && e.pointerType !== 'touch' || /** @type {HTMLElement} */ (e.target).closest('.atlas-x')) return;
+    const p = at(e);
+    fingers.set(e.pointerId, p);
+    if (fingers.size === 2) {
+      const [a, b] = [...fingers.values()];
+      if (!inn) m.stop();
+      two = { a, b, prevA: a, prevB: b, z: m.view.z, f: 1 };
+      one = null;
+    } else if (fingers.size === 1 && !inn) {
+      const going = !!m.way || m.sliding;
+      if (!m.going()) m.stop();
+      one = { p, v: m.view, far: false, going };
+      trail = [[performance.now(), p.x, p.y]];
+    }
+  };
   const move = (/** @type {PointerEvent} */ e) => { if (!fingers.has(e.pointerId)) return; const p = at(e); fingers.set(e.pointerId, p);
-    if (two && fingers.size >= 2) { const [a, b] = [...fingers.values()], q = (/** @type {any} */ t) => [t.x, t.y], d = (/** @type {any} */ s, /** @type {any} */ t) => Math.max(24, Math.hypot(t.x - s.x, t.y - s.y)); two.f = d(a, b) / d(two.a, two.b); if (!m.isLocked() && !m.going()) run('eye.look', A.pinch(two.v, q(two.a), q(two.b), q(a), q(b), m.floor)); zoomed(two.f, false); e.preventDefault(); return; }
+    if (two && fingers.size >= 2) {
+      const [a, b] = [...fingers.values()];
+      const point = (/** @type {any} */ p) => [p.x, p.y];
+      const distance = (/** @type {any} */ a, /** @type {any} */ b) =>
+        Math.max(24, Math.hypot(b.x - a.x, b.y - a.y));
+      two.f = distance(a, b) / distance(two.a, two.b);
+      if (!m.isLocked() && !m.going()) {
+        // A chunk can arrive between samples. Keep the scale relative to
+        // the start, but carry the point from the most recent midpoint.
+        const z = A.clamp(two.z * two.f, m.floor, 1e13);
+        run('eye.look', A.pinch(m.view, point(two.prevA), point(two.prevB),
+          point(a), point(b), z, z));
+      }
+      two.prevA = a;
+      two.prevB = b;
+      zoomed(two.f, false);
+      e.preventDefault();
+      return;
+    }
     if (one && !m.going()) { const dx = p.x - one.p.x, dy = p.y - one.p.y; if (!one.far && Math.hypot(dx, dy) < 6) return; if (!one.far) { one.far = true; try { el.setPointerCapture(e.pointerId); } catch { /* it has gone */ } el.classList.add('moving'); } run('eye.look', { z: one.v.z, x: one.v.x - dx / one.v.z, y: one.v.y - dy / one.v.z }); trail.push([performance.now(), p.x, p.y]); if (trail.length > 12) trail.shift(); } };
   const up = (/** @type {PointerEvent} */ e) => { if (!fingers.delete(e.pointerId)) return; if (two) { if (fingers.size < 2) { const f = two.f; two = null; zoomed(f, true); const l = [...fingers.values()][0]; if (l && !m.isLocked()) { one = { p: l, v: m.view, far: true }; trail = []; } else address(); } return; } if (!one) return; const o1 = one; one = null; el.classList.remove('moving');
     if (o1.far) { const now = performance.now(), t = trail.filter(q => now - q[0] < 90); if (t.length > 1 && now - t[t.length - 1][0] < 50) { const a = t[0], b = t[t.length - 1], s = Math.max(1, b[0] - a[0]) / 1000; run('eye.throw', { vx: A.clamp((b[1] - a[1]) / s, -5e4, 5e4), vy: A.clamp((b[2] - a[2]) / s, -5e4, 5e4) }); } else address(); return; } if (o1.going) address(); /* (the tap that stops it does no more than that) */ else if (stay) stay = false; else run('choose.at', o1.p); };

@@ -8,6 +8,7 @@ const need = (/** @type {string} */ f, /** @type {string} */ g) => typeof module
 const A = need('./math.js', 'S88AtlasMath'), Lock = need('./lock.js', 'S88AtlasLock'), Space = need('./space.js', 'S88AtlasSpace'), Scene = need('./scene.js', 'S88AtlasScene'), Commands = need('./commands.js', 'S88AtlasCommands');
 const IN_MS = 220, OUT_MS = 260, TURN_MS = 520, BACK = 0.62, FILL = 0.86, HEAT_MS = 900, EDGE = 0.06;
 /** @typedef {import('./index').View} View @typedef {{ x: number, y: number, w: number, h: number }} Rect */
+/** @typedef {Rect & { at?: (z: number) => Rect }} Target */
 /** what a person has set, and undo gives back. All of it can be written down
  * @typedef {{ layer: string, scope: import('./index').Scope | null, calm: import('./index').Calm, links: boolean, type: number, ground: string, one: boolean, quiet: boolean, like: string, turn: string, follow: string | null }} Set */
 const GROUNDS = /** @type {const} */ (['paper', 'white', 'black']);
@@ -26,7 +27,9 @@ function create(o) {
   /** @type {string | null} */ let chosen = null; /** @type {any} */ let found = null; /** @type {Record<string, number> | null} */ let foundUnder = null; /** @type {{ ids: Set<string>, under: Record<string, number>, total: number } | null} */ let lit = null;
   /** @type {Set} */ let set = { layer: '', scope: null, calm: 'lit', links: false, type: 1, ground: 'paper', one: false, quiet: false, like: '', turn: '', follow: null }; /** @type {Set[]} */ const past = [];
   /** a flight @type {{ at: (t: number) => View, ms: number, to: View, t0: number } | null} */ let way = null; /** @type {{ vx: number, vy: number, t0: number, x: number, y: number, z: number } | null} */ let slide = null;
-  /** a thing it is going to whose place is not known yet @type {{ id: string, path: string[] | null, share: number, lock: boolean, now: boolean, n: number } | null} */ let goal = null; let goals = 0;
+  /** @type {{ id: string, path: string[] | null, share: number, lock: boolean,
+   * now: boolean, n: number, eye: number[] | null } | null} */
+  let goal = null, goals = 0;
   /** what is locked, or on its way @type {any} */ let L = null;
   /** what is to open as the text that it is, though it has parts to go into @type {string | null} */ let text = null; const traitsOf = (/** @type {any} */ n) => n && o.traits ? o.traits(n, text === n.id) : null;
   function asText(/** @type {string} */ id) { text = id; stop(); send({ type: 'press', id }); if (lock.state === 'free' || lock.state === 'approach') text = null; }
@@ -41,10 +44,103 @@ function create(o) {
     return { z, x: -(size.w - z) / 2 / z, y: -(top + size.w * 0.02) / z };
   }
   const box = () => ({ x: 0, y: top, w: size.w, h: Math.max(1, size.h - top) });
-  const worldOf = (/** @type {Rect} */ s) => ({ x: v.x + s.x / v.z, y: v.y + s.y / v.z, w: s.w / v.z, h: s.h / v.z });
+  const unit = () => (o.unit || 1) * set.type;
+  const camera = (/** @type {View} */ view) => A.camera(view, space, unit());
+
+  // A destination keeps its route. The same chunk can contain several
+  // ancestors, each with its own cap. Following only cuts misses those.
+  /** @param {string} id @returns {Target | null} */
+  function placeOf(id) {
+    const root = space.peek(rootId());
+    if (!root) return null;
+    const steps = [];
+    while (id !== rootId()) {
+      const at = space.holder(id), h = at && space.peek(at);
+      if (!h) return null;
+      let k = h.at.get(id);
+      if (!k) return null;
+      while (k > 0) {
+        const i = h.c.up[k];
+        steps.push({ h, i, k });
+        k = i;
+      }
+      id = h.c.id;
+    }
+    steps.reverse();
+    const at = (/** @type {number} */ z) => {
+      let s = { x: 0, y: 0, w: 1, h: 1 / root.c.aspect };
+      let depth = 0, owner = { h: root, i: 0 };
+      for (const { h, i, k } of steps) {
+        const f = A.inner(h, i, s, depth, unit() / z, owner);
+        if (!f.join) { s = A.child(f, h, k); ++depth; }
+        owner = { h, i: k };
+      }
+      return s;
+    };
+    return { ...at(v.z), at };
+  }
+
+  /** @param {Rect & { id?: string, holds?: string[] }} s @returns {Target} */
+  function worldOf(s) {
+    if (s.id && !s.holds) {
+      const w = placeOf(s.id);
+      if (w) return w;
+    }
+    if (s.holds) {
+      const members = s.holds.map(placeOf).filter(Boolean);
+      if (members.length) {
+        const at = (/** @type {number} */ z) => {
+          let x = Infinity, y = Infinity, right = -Infinity, bottom = -Infinity;
+          for (const m of members) {
+            const r = atScale(m, z);
+            x = Math.min(x, r.x);
+            y = Math.min(y, r.y);
+            right = Math.max(right, r.x + r.w);
+            bottom = Math.max(bottom, r.y + r.h);
+          }
+          return { x, y, w: right - x, h: bottom - y };
+        };
+        return { ...at(v.z), at };
+      }
+    }
+    return { x: v.x + s.x / v.z, y: v.y + s.y / v.z, w: s.w / v.z, h: s.h / v.z };
+  }
+
+  /** @param {Target} w @param {number} z */
+  const atScale = (w, z) => w.at ? w.at(z) : w;
+
+  // Width scales linearly. Height grows monotonically, gaining the
+  // unused part of each ancestor's band. Fit both at the landing scale.
+  /** @param {Target} w */
+  function frameOf(w, share = FILL, lock = false) {
+    const height = Math.max(1, size.h - top);
+    const maxAspect = lock ? Math.max(1, size.w / 200) : Infinity;
+    const maxHeight = lock ? Math.max(w.w, w.w * size.h / 200) : Infinity;
+    const fit = (/** @type {number} */ z) => {
+      const r = atScale(w, z);
+      return Math.max(Math.min(r.w, r.h * maxAspect) / size.w, Math.min(r.h, maxHeight) / height) * z;
+    };
+    let lo = 0, hi = Math.min(1e13, share * size.w / w.w);
+    while (hi < 1e13 && fit(hi) < share - 1e-12) hi = Math.min(1e13, hi * 2);
+    // The common width-limited case already fits.
+    if (Math.abs(fit(hi) - share) < 1e-12) lo = hi;
+    for (let i = 0; i < 48 && lo < hi; ++i) {
+      const z = (lo + hi) / 2;
+      if (fit(z) < share) lo = z;
+      else hi = z;
+    }
+    const z = Math.max(floor, hi), r = atScale(w, z);
+    return { z, x: r.x + (r.w - size.w / z) / 2, y: r.y + (r.h - (size.h + top) / z) / 2 };
+  }
   const isLocked = () => lock.state === 'locked' || lock.state === 'pulling', going = () => !!(L && L.going);
   const stop = () => { way = null; slide = null; goal = null; after = null; };
-  const look = (/** @type {View} */ n) => { if (![n.x, n.y, n.z].every(Number.isFinite)) return; v = { x: n.x, y: n.y, z: A.clamp(n.z, floor, 1e13) }; keep(); woke(); };
+  function look(/** @type {View & { mapPoint?: Function }} */ n) {
+    if (![n.x, n.y, n.z].every(Number.isFinite)) return;
+    v = { x: n.x, y: n.y, z: A.clamp(n.z, floor, 1e13) };
+    // Constrain a drag, but never move the target of a pinch to a margin.
+    if (!n.mapPoint) keep();
+    woke();
+  }
   /** What there is fills the window: past an edge of the map there is only as much as shows that it is the edge. (A map that could be pushed nearly away left
    * people in a blank window) @param {View} n @returns {View} */
   function within(n) {
@@ -61,27 +157,59 @@ function create(o) {
   }
   function keep() { if (space.peek(rootId()) && !way && !L) v = within(v); }
   /** @param {View} to @param {{ ms?: number }} [q] */
-  function fly(to, q = {}) { if (space.peek(rootId())) to = within(to); slide = null; const f = A.flight(v, to, size); if (still() || q.ms === 0 || !f.ms) { way = null; look(to); moved(); return; } way = { at: f.at, ms: q.ms || f.ms, to, t0: now }; woke(); }
+  function fly(to, q = {}) {
+    slide = null;
+    const f = A.flight(v, to, size);
+    if (still() || q.ms === 0 || !f.ms) {
+      way = null;
+      v = to;
+      woke();
+      moved();
+      return;
+    }
+    way = { at: f.at, ms: q.ms || f.ms, to, t0: now };
+    woke();
+  }
   /** the view from a place over a thing: where the middle of the window is in it, in parts of its box, and how many pixels wide it is, so that as much is open in it on any window @param {Rect} w @param {number[]} e @returns {View} */
-  const eyeOn = (w, e) => { const z = e[2] / w.w; return { z, x: w.x + e[0] * w.w - size.w / 2 / z, y: w.y + e[1] * w.h - size.h / 2 / z }; };
+  const eyeOn = (w, e) => {
+    const z = e[2] / w.w, r = atScale(w, z);
+    return { z, x: r.x + e[0] * r.w - size.w / 2 / z, y: r.y + e[1] * r.h - size.h / 2 / z };
+  };
   /** What the eye is over and from where, so that it can be come back to: by what is there and not by where that is, which changes with the files and with the window. null: it is at home */
   function spot() {
     const h = home();
     if (Math.abs(v.z / h.z - 1) < 0.01 && Math.abs(v.x - h.x) * v.z < 4 && Math.abs(v.y - h.y) * v.z < 4) return null;
     const f = scene.facing(size), s = f || { id: rootId(), ...A.place(v, { x: 0, y: 0, w: 1, h: tall() }) };
-    const at = (/** @type {number} */ n, /** @type {number} */ px) => +n.toFixed(A.clamp(Math.ceil(Math.log10(Math.max(1, px))) + 1, 2, 9));
-    return { id: s.id, eye: [at((size.w / 2 - s.x) / s.w, s.w), at((size.h / 2 - s.y) / s.h, s.h), +s.w.toPrecision(5)] };
+    const at = (/** @type {number} */ n, /** @type {number} */ px) =>
+      +n.toFixed(A.clamp(Math.ceil(Math.log10(Math.max(1, px))) + 1, 2, 15));
+    return { id: s.id, eye: [
+      at((size.w / 2 - s.x) / s.w, s.w),
+      at((size.h / 2 - s.y) / s.h, s.h),
+      +s.w.toPrecision(12)
+    ] };
   }
-  const moved = () => { if (o.moved) o.moved(); }, frameOf = (/** @type {Rect} */ w, share = FILL) => A.hold(w, size, { share, insets: { top } });
+  const moved = () => { if (o.moved) o.moved(); };
 
-  /** a thing's place in the world, from the chunks that are held; null while they are not @param {string} id @param {string[]} path @param {number} [deep] @returns {Rect | null} */
-  function placeOf(id, path, deep = 0) {
-    if (id === rootId()) return { x: 0, y: 0, w: 1, h: tall() }; if (deep > 40) return null; const at = space.outer(id) || path.find(k => { const q = space.peek(k); return !!q && (q.at.get(id) || 0) > 0; }), h = at ? space.peek(at) : null; if (!h) return null;
-    const b = placeOf(h.c.id, path, deep + 1), i = h.at.get(id), r = h.c.rects; return b && i ? { x: b.x + r[4 * i] * b.w, y: b.y + r[4 * i + 1] * b.h, w: r[4 * i + 2] * b.w, h: r[4 * i + 3] * b.h } : null;
-  }
   /** to a thing, wherever it is: the chunks on the way are asked for, and when they are here its place is known @param {string} id @param {{ share?: number, lock?: boolean, now?: boolean, eye?: number[] }} [q] */
   function go(id, q = {}) {
-    const near = space.holder(id), b = scene.of(id); if (b && b.kind === 'bundle') { chosen = null; fly(frameOf(worldOf(b))); return; } stop(); if (id === rootId()) { chosen = null; fly(q.eye ? eyeOn({ x: 0, y: 0, w: 1, h: tall() }, q.eye) : home(), q.now ? { ms: 0 } : {}); return; } const n = ++goals; goal = { id, path: near && placeOf(id, [near]) ? [near] : null, share: q.share || FILL, lock: !!q.lock, now: !!q.now, eye: q.eye || null, n }; woke(); if (goal.path) return; // (it is here already: nobody need be asked)
+    const b = scene.of(id);
+    stop();
+    const options = q.now ? { ms: 0 } : {};
+    if (b && b.kind === 'bundle') {
+      chosen = null;
+      fly(frameOf(worldOf(b), q.share), options);
+      return;
+    }
+    if (id === rootId()) {
+      chosen = null;
+      fly(q.eye ? eyeOn({ x: 0, y: 0, w: 1, h: tall() }, q.eye) : home(), options);
+      return;
+    }
+    const n = ++goals, near = space.holder(id);
+    goal = { id, path: near && placeOf(id) ? [near] : null, share: q.share || FILL,
+      lock: !!q.lock, now: !!q.now, eye: q.eye || null, n };
+    woke();
+    if (goal.path) return;
     Promise.resolve().then(() => space.source.path(id)).then((/** @type {string[]} */ p) => { if (goal && goal.n === n) { goal.path = p; woke(); } }, () => { if (goal && goal.n === n) lost(goal); });
   }
   /** it has no place as the map is laid now. A product has none when the map is by kind: then the map is turned back for it */
@@ -93,11 +221,22 @@ function create(o) {
   }
   function seek() {
     if (next) return;
-    if (!goal || !goal.path) return; for (const k of goal.path) if (space.gone(k)) { goal = null; say('That could not be loaded'); return; } const miss = goal.path.filter(k => !space.peek(k)); if (miss.length) return; const g = goal, w = placeOf(g.id, /** @type {string[]} */ (g.path)); goal = null; if (!w) { lost(g); return; }
+    if (!goal?.path) return;
+    if (goal.path.some(k => space.gone(k))) {
+      goal = null;
+      say('That could not be loaded');
+      return;
+    }
+    if (goal.path.some(k => !space.peek(k))) return;
+    const g = goal, w = placeOf(g.id);
+    goal = null;
+    if (!w) { lost(g); return; }
     if (g.eye && !g.lock) { chosen = null; fly(eyeOn(w, g.eye), g.now ? { ms: 0 } : {}); return; }
     // (what is long and thin is a strip when all of it is in the window, and is not drawn, so it could never be opened: its middle is framed)
-    const cw = g.lock ? Math.min(w.w, w.h * size.w / 200) : w.w, ch = g.lock ? Math.min(w.h, w.w * size.h / 200) : w.h, part = { x: w.x + (w.w - cw) / 2, y: w.y + (w.h - ch) / 2, w: cw, h: ch };
-    chosen = g.id; const to = frameOf(part, g.lock ? Math.max(g.share, FILL) : g.share); if (g.lock) after = { id: g.id, n: 0 }; fly(to, g.now ? { ms: 0 } : {});
+    chosen = g.id;
+    const to = frameOf(w, g.lock ? Math.max(g.share, FILL) : g.share, g.lock);
+    if (g.lock) after = { id: g.id, n: 0 };
+    fly(to, g.now ? { ms: 0 } : {});
   }
   /** a thing to lock as soon as it is drawn @type {{ id: string, n: number } | null} */ let after = null;
 
@@ -108,8 +247,11 @@ function create(o) {
   }
   /** a thing, as the scene has it, or as its chunk does when it is not drawn: with large type, or gathered with others. What is named can always be opened @param {string} id */
   function known(id) {
-    const s = scene.of(id), at = s ? null : space.holder(id), h = at && space.peek(at), i = h ? h.at.get(id) : null, w = h ? placeOf(id, [at]) : null;
-    if (s || !h || i == null || !w) return s || null;
+    const s = scene.of(id);
+    if (s) return s;
+    const at = space.holder(id), h = at && space.peek(at);
+    const i = h ? h.at.get(id) : null, w = h ? placeOf(id) : null;
+    if (!h || i == null || !w) return null;
     const c = h.c;
     return { id, name: c.names[i], kind: c.kinds[c.kind[i]], chunk: c.id, i, ...A.place(v, w), depth: 1, near: false, head: 0, parts: !!(c.more[i] & 1) || h.kids[i].length > 0, like: c.like && c.likes ? c.likes[c.like[i]] : '', more: c.more[i], up: c.up[i] >= 0 ? c.ids[c.up[i]] : null, size: c.size[i], note: c.notes[i] };
   }
@@ -121,7 +263,11 @@ function create(o) {
   }
   /** opens another in place of what is open */
   function trade(/** @type {string} */ id) {
-    const at = space.holder(id), h = at && space.peek(at), i = h ? h.at.get(id) : null, w = at ? placeOf(id, [at]) : null; if (!L || L.going || lock.state !== 'locked' || !h || i == null || !w || !(h.c.more[i] & 2)) return false; const c = h.c;
+    if (!L || L.going || lock.state !== 'locked') return false;
+    const at = space.holder(id), h = at && space.peek(at);
+    const i = h ? h.at.get(id) : null, w = h ? placeOf(id) : null;
+    if (!h || i == null || !w || !(h.c.more[i] & 2)) return false;
+    const c = h.c;
     const was = { L, text, v }; text = id; L = { ...L, id, w, from: null, n: { ...L.n, id, name: c.names[i], kind: c.kinds[c.kind[i]], more: c.more[i], size: c.size[i], note: c.notes[i], parts: !!(c.more[i] & 1) || h.kids[i].length > 0, up: c.up[i] >= 0 ? c.ids[c.up[i]] : null } }; const r = lock.send({ type: 'swap', id }); if (!r.changed) { ({ L, text, v } = was); return false; }
     chosen = id; v = frameOf(w, 1); if (hook.swap) hook.swap(L); moved(); return true;
   }
@@ -130,16 +276,44 @@ function create(o) {
   function lockTick() {
     if (!L || !L.going) return; const b = box();
     if (L.going === 'in') { const t = still() ? 1 : (now - L.t0) / IN_MS, p = A.smooth(t), to = frameOf(L.w, 1); L.p = p; v = t >= 1 ? to : A.flight(L.view, to, size).at(A.clamp(t, 0, 1)); if (hook.move) hook.move(A.between(L.a, b, p)); if (t >= 1) { L.going = ''; lock.send({ type: 'arrived' }); if (hook.arrive) hook.arrive(L); say(L.n.name + ', open'); moved(); } }
-    else { const t = still() ? 1 : (now - L.t0) / OUT_MS; v = t >= 1 ? L.to : A.flight(L.start, L.to, size).at(A.clamp(t, 0, 1)); if (hook.move) hook.move(A.between(A.place(v, L.w), b, L.p0 * (1 - A.smooth(t)))); if (t >= 1) { const r = lock.send({ type: 'arrived' }), n = L.n.name; land(); if (r.state === 'locking') { enter(r.id); } else say('Back on the map, at ' + n); } }
+    else {
+      const t = still() ? 1 : (now - L.t0) / OUT_MS;
+      v = t >= 1 ? L.to : A.flight(L.start, L.to, size).at(A.clamp(t, 0, 1));
+      if (hook.move) hook.move(A.between(A.place(v, L.w), b, L.p0 * (1 - A.smooth(t))));
+      if (t >= 1) {
+        const r = lock.send({ type: 'arrived' }), n = L.n.name;
+        land();
+        if (r.state === 'locking') enter(r.id);
+        else say('Back on the map, at ' + n);
+      }
+    }
   }
 
   // ---- a moment. Gives what to draw, or null while a locked thing covers it all
   /** @param {number} t ms @param {{ w: number, h: number }} [win] */
   function tick(t, win) {
     if (shut) return { list: null, more: false }; now = Math.max(now, t); const dt = A.clamp(now - last, 0, 64); last = now; if (win) resize(win); let more = false;
-    if (way) { const q = (now - way.t0) / Math.max(1, way.ms); if (q >= 1) { v = way.to; way = null; moved(); } else { v = way.at(Math.max(0, q)); more = true; } }
-    if (slide) { const s = slide, c = A.coast(s.vx, now - s.t0), d = A.coast(s.vy, now - s.t0); v = { z: s.z, x: s.x - c.d / s.z, y: s.y - d.d / s.z }; if (c.done && d.done) { slide = null; moved(); } else more = true; }
-    lockTick(); relayTick(); seek(); keep(); for (const [id, x] of heat) { const n = x * Math.exp(-dt / HEAT_MS); if (n < 0.02) heat.delete(id); else { heat.set(id, n); more = true; } }
+    if (way) {
+      const q = (now - way.t0) / Math.max(1, way.ms);
+      v = way.at(A.clamp(q, 0, 1));
+      if (q >= 1) { way = null; moved(); }
+      else more = true;
+    }
+    if (slide) {
+      const s = slide, c = A.coast(s.vx, now - s.t0), d = A.coast(s.vy, now - s.t0);
+      v = { z: s.z, x: s.x - c.d / s.z, y: s.y - d.d / s.z };
+      keep();
+      if (c.done && d.done) { slide = null; moved(); }
+      else more = true;
+    }
+    lockTick();
+    relayTick();
+    seek();
+    for (const [id, x] of heat) {
+      const n = x * Math.exp(-dt / HEAT_MS);
+      if (n < 0.02) heat.delete(id);
+      else { heat.set(id, n); more = true; }
+    }
     let list = null; const covered = L && !L.going;
     if (!covered) {
       if (goal && goal.path) for (const k of goal.path) wants.add(k); const s0 = space, s = scene.build(v, size, dt, { layer: set.layer, chosen, found: found || lit && lit.ids, under: found ? foundUnder : lit ? lit.under : null, calm: set.calm, still: still(), end: way ? way.to : null, unit: (o.unit || 1) * set.type, ground: set.ground, soon: wants, like: set.like, from: turning && turning.from, turn: turning ? (turning.t0 < 0 ? 0 : (now - turning.t0) / TURN_MS) : 1 }); if (turning && s0.peek(rootId())) { if (turning.t0 < 0) turning.t0 = now; else if (now - turning.t0 >= TURN_MS) turning = null; more = true; } wants.clear(); list = s.list; if (chosen && chosen.includes(' more ') && !scene.of(chosen)) chosen = null; more = more || s.busy || going() || !!goal; if (ready && s.holes) ++holes;
@@ -161,8 +335,9 @@ function create(o) {
     if (L || was.w <= 1) return;
     way = null;
     if (homeward) { v = home(); return; }
-    const c = A.toWorld(to, was.w / 2, was.h / 2), z = to.z * w / was.w;
-    v = { z, x: c.x - w / 2 / z, y: c.y - h / 2 / z };
+    const z = to.z * w / was.w;
+    const p = A.zoomTo(camera(to), z, was.w / 2, was.h / 2);
+    v = { z, x: p.x + (was.w - w) / (2 * z), y: p.y + (was.h - h) / (2 * z) };
   }
 
   // ---- settings: every change can be taken back
@@ -224,11 +399,30 @@ function create(o) {
 
   const m = {
     // what a command may do (commands.js). Nothing here is for a host to call but run and tick
-    fly, go, stop, look, send, change, say, home, beside, trade, frameOf, worldOf, placeOf: (/** @type {string} */ id) => placeOf(id, []), isLocked, going, box, still,
+    fly, go, stop, look, send, change, say, home, beside, trade, frameOf, worldOf, placeOf,
+    isLocked, going, box, still,
     slide(/** @type {number} */ vx, /** @type {number} */ vy) { way = null; slide = { vx, vy, t0: now, ...v }; woke(); }, undo() { const p = past.pop(); if (!p) return false; apply(p); return true; }, choose(/** @type {string | null} */ id) { chosen = id; woke(); }, /** lights these, and pales the rest: with `under`, also what holds none of them */ find(/** @type {string[] | null} */ ids, /** @type {Record<string, number> | null} */ under = null) { found = ids && new (/** @type {any} */ (globalThis).Set)(ids); foundUnder = ids && under; woke(); }, away() { if (L) L.home = true; },
     zooming(/** @type {{ at: (t: number) => View, ms: number, to: View }} */ q) { slide = null; way = { ...q, t0: now }; woke(); },
     spot, facing() { const s = scene.facing(size); return s ? scene.of(s.id) : null; }, get edge() { return hook.edge ? hook.edge() : true; },
-    get view() { return { ...v }; }, get size() { return size; }, get top() { return top; }, get floor() { return floor; }, /** what a pixel of the rules is now, with the person's size of type */ get unit() { return (o.unit || 1) * set.type; }, get now() { return now; }, get chosen() { return chosen; }, get set() { return set; }, get ready() { return ready; }, get lit() { return lit; }, get only() { return !!whole; }, get canTurn() { return !!(/** @type {any} */ (o.source).turned); }, get likes() { return o.likes || /** @type {any} */ (o.source).likes || []; }, get upright() { return upright; }, get way() { return way; }, get sliding() { return !!slide; }, known, get goal() { return goal && goal.id; }, get L() { return L; }, get canUndo() { return past.length > 0; },
+    get view() { return camera(v); },
+    get size() { return size; },
+    get top() { return top; },
+    get floor() { return floor; },
+    get unit() { return unit(); },
+    get now() { return now; },
+    get chosen() { return chosen; },
+    get set() { return set; },
+    get ready() { return ready; },
+    get lit() { return lit; },
+    get only() { return !!whole; },
+    get canTurn() { return !!(/** @type {any} */ (o.source).turned); },
+    get likes() { return o.likes || /** @type {any} */ (o.source).likes || []; },
+    get upright() { return upright; },
+    get way() { return way; },
+    get sliding() { return !!slide; },
+    known, get goal() { return goal && goal.id; },
+    get L() { return L; },
+    get canUndo() { return past.length > 0; },
     lock, heat, get space() { return space; }, get scene() { return scene; }, get holes() { return holes; }, set holes(n) { holes = n; }, traits: traitsOf, asText, get moving() { return !!way || !!slide || going() || !!goal || !!after || !!turning || !!next; }, get why() { return why; }, commands: registry,
     /** do a command. Gives what it said, or false when it cannot be done now (and then nothing has changed; `why` says why) @param {string} id @param {any} [args] @param {number} [t] */
     run(id, args, t) { if (t != null) now = Math.max(now, t); const c = registry.get(id); if (!c) { why = 'there is no command ' + id; return false; } const bad = Commands.wrong(c.input, args || {}); if (bad) { why = bad; return false; } const can = c.when ? c.when(m) : true; if (can !== true) { why = typeof can === 'string' ? can : 'not now'; return false; } why = ''; const said = c.does(m, args || {}); if (!c.reads) woke(); if (typeof said === 'string') { if (!c.reads) say(said); return said; } return true; },
