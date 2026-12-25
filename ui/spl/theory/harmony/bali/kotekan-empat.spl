@@ -1,0 +1,25 @@
+# @title Kotekan empat
+# @about Kotekan empat: four notes, shared by two players who strike the outer two together.
+
+let example = {
+  name: "Kotekan empat",
+  said: "empat means four",
+  kind: "interlocking parts",
+  place: "Bali, Indonesia",
+  region: "Southeast Asia",
+  who: "Pairs of players on bronze keys, the gangsa, in a gamelan",
+  bpm: 112,
+  parts: [
+    {name: "SANGSIH", sound: "Gamelan, FM", text: "g5@1 -@1 e5@1 g5@1 -@1 e5@1 g5@1 -@1 e5@1 g5@1 e5@1 -@1 g5@1 e5@1 -@1 g5@1 | g5@1 -@1 e5@1 g5@1 -@1 e5@1 g5@1 -@1 e5@1 g5@1 e5@1 -@1 g5@1 e5@1 -@1 g5@1"},
+    {name: "POLOS", sound: "Gamelan, FM", text: "c5@1 d5@1 -@1 c5@1 d5@1 -@1 c5@1 d5@1 -@1 d5@1 c5@1 -@1 d5@1 c5@1 -@1 d5@1 | c5@1 d5@1 -@1 c5@1 d5@1 -@1 c5@1 d5@1 -@1 d5@1 c5@1 -@1 d5@1 c5@1 -@1 d5@1"},
+    {name: "POKOK", sound: "Gamelan, FM", text: "c4@4 d4@4 e4@4 d4@4 | c4@4 d4@4 e4@4 d4@4"},
+  ],
+  marks: [{at: 0, len: 16, says: "Polos below, sangsih above"}, {at: 16, len: 16, says: "Again"}],
+  use: "Polos has the two low notes and sangsih the two high ones, and no note is shared. When the lowest and the highest fall together, the pair rings.",
+  varies: "How far apart the outer notes are depends on the place in the scale and on the set of instruments. C, D, E and G stand in for them here.",
+  sure: "sources",
+  source: ["Wikipedia: Kotekan", "The last stroke of the sangsih: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/bali/kotekan-empat" thing=example play=true

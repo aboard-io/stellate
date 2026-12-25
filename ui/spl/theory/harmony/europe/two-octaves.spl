@@ -1,0 +1,23 @@
+# @title One tune in two octaves
+# @about One tune in two octaves: high and low voices sing the same tune and sound as one.
+
+let example = {
+  name: "One tune in two octaves",
+  kind: "two voices",
+  place: "Wherever high and low voices sing together",
+  region: "Everywhere",
+  who: "Women and men, or children and grown people, singing the same tune",
+  bpm: 96,
+  parts: [
+    {name: "HIGH", sound: "Aah soprano, synth", text: "g4@8 a4@4 b4@4 | d5@8 b4@8 | a4@8 g4@4 a4@4 | b4@16 | d5@8 e5@4 d5@4 | b4@8 g4@8 | a4@4 b4@4 a4@8 | g4@16"},
+    {name: "LOW", sound: "Aah soprano, synth", text: "g3@8 a3@4 b3@4 | d4@8 b3@8 | a3@8 g3@4 a3@4 | b3@16 | d4@8 e4@4 d4@4 | b3@8 g3@8 | a3@4 b3@4 a3@8 | g3@16"},
+  ],
+  marks: [{at: 0, len: 128, says: "An octave apart, all the way"}],
+  use: "The low voice sings each note at half the speed of vibration of the high one. All its even partials fall on the partials of the high voice, so the two melt.",
+  varies: "A book on organum from about 895 already takes it for granted that men and boys double a tune like this. Many singers slide or decorate on their own, and then the two lines part for a moment: that is heterophony.",
+  sure: "sources",
+  source: ["Wikipedia: Organum", "The partials: arithmetic", "The tune: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/europe/two-octaves" thing=example play=true

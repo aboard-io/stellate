@@ -1,0 +1,24 @@
+# @title A pair that beats
+# @about A pair that beats: two bronze instruments play one line, tuned a little apart.
+
+let example = {
+  name: "A pair that beats",
+  said: "ombak means wave; pengumbang is the lower of the pair and pengisep the higher",
+  kind: "two voices",
+  place: "Bali, Indonesia",
+  region: "Southeast Asia",
+  who: "The players of a gamelan, whose instruments are made in pairs",
+  bpm: 66,
+  parts: [
+    {name: "PENGUMBANG", sound: "Gamelan, FM", text: "c5@4 d5@4 e5@4 g5@4 | e5@4 d5@4 c5@8 | e5@4 g5@4 e5@4 d5@4 | c5@16"},
+    {name: "PENGISEP", sound: "Gamelan, FM", text: "c5@4 d5@4 e5@4 g5@4 | e5@4 d5@4 c5@8 | e5@4 g5@4 e5@4 d5@4 | c5@16"},
+  ],
+  marks: [{at: 0, len: 64, says: "The same notes on both"}],
+  use: "The two are a few vibrations a second apart, so the sound swells and falls. Without that the sound is thought dead.",
+  varies: "How fast the pair beats differs from one set of instruments to the next. It is kept much the same from the low keys to the high ones. An example of the shelf has no tuning of its own, so here both stand alike: the lesson on kotekan tunes them.",
+  sure: "varies",
+  source: ["Wikipedia: Gamelan", "Wikipedia: Kotekan", "From general knowledge: that a set without the waves sounds dead", "The line: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/bali/a-pair-that-beats" thing=example play=true

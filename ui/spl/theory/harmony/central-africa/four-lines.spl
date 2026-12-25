@@ -1,0 +1,25 @@
+# @title Four lines in a circle
+# @about Four lines in a circle: each singer repeats a short line, and together they make one that nobody sings.
+
+let example = {
+  name: "Four lines in a circle",
+  kind: "interlocking parts",
+  place: "The forests of the Central African Republic, Cameroon and Congo",
+  region: "Africa",
+  who: "The Aka, the Baka and the Mbuti sing in this manner, men and women and children together",
+  bpm: 100,
+  parts: [
+    {name: "YODEL", sound: "Aah soprano, synth", text: "-@4 g5@2 d5@2 -@4 e5@2 a4@2 -@8 | -@4 g5@2 d5@2 -@4 e5@2 a4@2 -@8"},
+    {name: "SECOND", sound: "Aah soprano, synth", text: "d5@4 -@4 c5@4 -@4 a4@4 g4@4 | d5@4 -@4 c5@4 -@4 a4@4 g4@4"},
+    {name: "THIRD", sound: "Aah soprano, synth", text: "-@2 g4@4 e4@2 -@2 g4@4 a4@2 -@2 e4@2 d4@2 e4@2 | -@2 g4@4 e4@2 -@2 g4@4 a4@2 -@2 e4@2 d4@2 e4@2"},
+    {name: "GROUND", sound: "Aah choir, cube", text: "d4@6 c4@6 a3@6 g3@6 | d4@6 c4@6 a3@6 g3@6"},
+  ],
+  marks: [{at: 0, len: 24, says: "One round"}, {at: 24, len: 24, says: "The next, which singers would vary"}],
+  use: "Each line is short and full of holes. The others fall into the holes. A singer keeps a line, changes it a little each time round, or moves to another.",
+  varies: "Nobody learns this as four written parts, as it stands here: children grow into it. English books often say Pygmy music, a word from outside. Neighbours of these peoples, such as the Twa, sing in other ways.",
+  sure: "varies",
+  source: ["Wikipedia: Pygmy music", "Wikipedia: Aka people", "Wikipedia: Baka music", "The four lines: our own, in this manner, and not a song of theirs"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/central-africa/four-lines" thing=example play=true

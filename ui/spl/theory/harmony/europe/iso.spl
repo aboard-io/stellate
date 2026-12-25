@@ -1,0 +1,26 @@
+# @title Iso
+# @about Iso: two solo voices from southern Albania over a held note.
+
+let example = {
+  name: "Iso",
+  native: "iso",
+  said: "iso is the held note",
+  kind: "drone",
+  place: "Southern Albania",
+  region: "Europe",
+  who: "Singers in Toskëria and Labëria: a taker, a turner and a group that holds the iso",
+  bpm: 72,
+  parts: [
+    {name: "TAKER", sound: "Lead singer, sung", text: "a4@8 c5@4 a4@4 | g4@8 e4@8 | g4@4 a4@4 g4@8 | e4@16 | d4@8 e4@4 g4@4 | a4@8 g4@8 | e4@4 d4@4 c4@8 | a3@16"},
+    {name: "TURNER", sound: "Aah soprano, synth", text: "-@16 | e4@8 d4@8 | e4@8 d4@8 | c4@16 | a3@8 c4@8 | e4@8 d4@8 | c4@4 a3@4 g3@8 | a3@16"},
+    {name: "ISO", sound: "Aah choir, cube", text: "a2@128"},
+  ],
+  marks: [{at: 0, len: 16, says: "The taker begins alone, over the iso"}, {at: 16, len: 96, says: "The turner answers"}, {at: 112, len: 16, says: "All on A"}],
+  use: "The taker starts the song and the turner comes in under it. The group holds one note for both. They use five notes, with no half steps.",
+  varies: "Among the Tosks the iso does not stop: the singers take breath at different times. Among the Labs it may follow the words in rhythm, and there can be a fourth voice.",
+  sure: "sources",
+  source: ["Wikipedia: Albanian iso-polyphony", "Wikipedia: Polyphony", "The tune: our own, on the five notes"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/europe/iso" thing=example play=true

@@ -1,0 +1,25 @@
+# @title Organum that meets
+# @about Organum that meets: two voices start on one note, open to a fourth and close again.
+
+let example = {
+  name: "Organum that meets",
+  native: "organum",
+  said: "the closing was called occursus, a coming together",
+  kind: "two voices",
+  place: "Western Europe, from the ninth century",
+  region: "Europe",
+  who: "Church singers, as the book Musica enchiriadis describes it",
+  bpm: 80,
+  parts: [
+    {name: "CHANT", sound: "Aah choir, cube", text: "c4@8 d4@8 e4@8 f4@8 g4@8 f4@8 e4@8 c4@8"},
+    {name: "SECOND VOICE", sound: "Aah choir, cube", text: "c4@8 c4@8 c4@8 c4@8 d4@8 c4@8 c4@8 c4@8"},
+  ],
+  marks: [{at: 0, len: 8, says: "Together"}, {at: 8, len: 16, says: "The second voice waits"}, {at: 24, len: 24, says: "A fourth apart"}, {at: 48, len: 16, says: "Closing"}],
+  use: "The second voice stays where it is until the chant is a fourth above it. Then it goes along. At the end it waits again, and the two meet.",
+  varies: "How the voices close differs from book to book. The even rhythm is a guess: these signs do not give lengths.",
+  sure: "varies",
+  source: ["Wikipedia: Organum", "From general knowledge: the start and the close", "The tune: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/europe/meeting-organum" thing=example play=true
