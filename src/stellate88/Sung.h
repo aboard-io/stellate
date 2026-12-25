@@ -132,8 +132,8 @@ struct SungVoice {
         const int e0 = std::min(1, int(eu));
         const float we = eu - float(e0);
         const float br = std::clamp(c.breathy, 0.f, 1.f), bl = std::clamp(c.belt, 0.f, 1.f) * (1 - br);
-        struct Corner { int v, p, s; float w; };
-        Corner cn[24];
+        struct GridPoint { int v, p, s; float w; };
+        GridPoint cn[24];
         int n = 0;
         const float sw[4] = { (1 - we) * (1 - br - bl), we * (1 - br - bl), br, bl };
         const int ss[4] = { e0, e0 + 1, 3, 4 };

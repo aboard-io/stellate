@@ -323,7 +323,7 @@ public:
         }
 
         for (int ch = 0; ch < 4; ++ch) for (int o = 0; o < 5; ++o) to.v[Levels::GAINS + ch * 5 + o] = distGain_[ch][o];
-        const float ease = float(1.0 - std::exp(-invSr_ / EASE));
+        const float ease = float(1.0 - s88m::exp(-invSr_ / EASE));
         float rmsAcc = 0.0f;
         for (int i = 0; i < numSamples; ++i) {
             // Update control orbits & matrix every 32 samples (~1.5 kHz control rate)

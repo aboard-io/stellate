@@ -36,9 +36,10 @@ foreach(f json song loaders commands net)
   if(f STREQUAL "song" OR f STREQUAL "commands" OR f STREQUAL "net")
     set(runs 1500)
   endif()
+  # (a whole studio is some hundreds of MB, more with the sanitizer's guards; what is freed is held back in the quarantine)
   add_test(NAME fuzz_${f}_smoke
-    COMMAND ${CMAKE_COMMAND} -E env ASAN_OPTIONS=detect_leaks=0:abort_on_error=1 UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1
-      $<TARGET_FILE:fuzz_${f}> -runs=${runs} -seed=1 -max_len=200000 -dict=${FUZZ_CORPUS}/song.dict
+    COMMAND ${CMAKE_COMMAND} -E env ASAN_OPTIONS=detect_leaks=0:abort_on_error=1:quarantine_size_mb=64 UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1
+      $<TARGET_FILE:fuzz_${f}> -rss_limit_mb=4096 -runs=${runs} -seed=1 -max_len=200000 -dict=${FUZZ_CORPUS}/song.dict
       ${CMAKE_BINARY_DIR}/fuzz_new_${f} ${FUZZ_CORPUS}/${f} ${CMAKE_SOURCE_DIR}/tests/fuzz/regressions/${f})
   file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/fuzz_new_${f} ${FUZZ_CORPUS}/${f} ${CMAKE_SOURCE_DIR}/tests/fuzz/regressions/${f})
 endforeach()

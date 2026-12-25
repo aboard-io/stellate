@@ -1,0 +1,101 @@
+# The Mac plug-ins and their installer, built on GitHub's Mac. It runs only when started by hand:
+# Actions > "Mac plug-ins" > Run workflow. What it makes is kept with the run (Artifacts), and published nowhere else.
+#
+# With "sign" ticked it is signed for other people's Macs, and checked by Apple. That needs these secrets
+# (Settings > Secrets and variables > Actions). Without the first two it stops before it builds:
+#   MACOS_CERTIFICATE_P12        the "Developer ID Application" and "Developer ID Installer" certificates with their keys,
+#                                exported together from Keychain Access as one .p12, in base64
+#   MACOS_CERTIFICATE_PASSWORD   the password it was exported with
+#   APPLE_API_KEY_P8             an App Store Connect API key: the text of its .p8 file
+#   APPLE_API_KEY_ID             the key's id
+#   APPLE_API_ISSUER_ID          the issuer id above the keys
+# docs/TARGETS.md says how to put them there.
+name: Mac plug-ins
+
+on:
+  workflow_dispatch:
+    inputs:
+      sign:
+        description: Sign it, and have Apple check it
+        type: boolean
+        default: false
+      only:
+        description: Only these plug-ins, by id, with commas (empty is all)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-plugins
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: command -v ninja || brew install ninja
+
+      - name: The certificates
+        if: inputs.sign
+        env:
+          CERT_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+          CERT_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          API_ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
+        run: |
+          [ -n "$CERT_P12" ] && [ -n "$CERT_PASSWORD" ] || { echo "Signing needs MACOS_CERTIFICATE_P12 and MACOS_CERTIFICATE_PASSWORD"; exit 1; }
+          KC="$RUNNER_TEMP/signing.keychain-db"; KCPW=$(uuidgen)
+          security create-keychain -p "$KCPW" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KCPW" "$KC"
+          (umask 077; printf '%s' "$CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12")
+          security import "$RUNNER_TEMP/cert.p12" -P "$CERT_PASSWORD" -f pkcs12 -k "$KC" -T /usr/bin/codesign -T /usr/bin/productbuild
+          rm "$RUNNER_TEMP/cert.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KCPW" "$KC" >/dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          one() { security find-identity -v "$KC" | grep "\"$1: " | head -1 | awk '{print $2}'; }
+          APP=$(one "Developer ID Application"); PKG=$(one "Developer ID Installer")
+          [ -n "$APP" ] || { echo "There is no valid Developer ID Application certificate in the .p12"; exit 1; }
+          [ -n "$PKG" ] || { echo "There is no valid Developer ID Installer certificate in the .p12"; exit 1; }
+          { echo "APPLE_SIGN_IDENTITY=$APP"; echo "APPLE_INSTALLER_IDENTITY=$PKG"; } >> "$GITHUB_ENV"
+          if [ -n "$API_KEY_P8" ]; then
+            (umask 077; printf '%s\n' "$API_KEY_P8" > "$RUNNER_TEMP/notary.p8")
+            { echo "APPLE_API_KEY_PATH=$RUNNER_TEMP/notary.p8"; echo "APPLE_API_KEY_ID=$API_KEY_ID"; echo "APPLE_API_ISSUER_ID=$API_ISSUER"; } >> "$GITHUB_ENV"
+          else
+            echo "::warning::Signed, but not checked by Apple: there is no APPLE_API_KEY_P8. Other Macs will refuse to open it"
+          fi
+
+      - name: Build, check and pack
+        env:
+          S88_PLUGINS: ${{ inputs.only }}
+        run: JOBS=$(sysctl -n hw.ncpu) node tools/build.mjs plugins
+
+      - name: Take the keys away
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/cert.p12" "$RUNNER_TEMP/notary.p8"
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stellate-mac-plugins
+          path: |
+            dist/plugins/*.dmg
+            dist/plugins/*.zip
+            dist/plugins/installer/*.pkg
+            dist/plugins/manifest.json
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0

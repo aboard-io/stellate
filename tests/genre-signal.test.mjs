@@ -32,7 +32,7 @@ async function render(song) {
   return out;
 }
 for (const [genre, role, dest] of [
-  ['ACID HOUSE', 1, 'RESONANCE'], ['AMBIENT', 2, 'INSERT 1 MIX'],
+  ['ACID HOUSE', 1, 'RESONANCE'], ['AMBIENT', 2, 'SEND C'],
   ['DUB', 3, 'FX A P2'], ['TRANCE', 2, 'SEND A']
 ]) {
   const s = B.build(null, { genre, seed: 7 }), tr = s.tracks[s.band.members[role]];
