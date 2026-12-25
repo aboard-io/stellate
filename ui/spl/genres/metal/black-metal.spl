@@ -15,10 +15,10 @@ let genre = {
     snare: [0, 2, 4, 6, 8, 10, 12, 14],
     reverb: 3,
   },
-  bass: {reverb: 3},
+  bass: {player: "UPRIGHT", reverb: 3},
   chords: {
-    sound: "Fuzz guitar, sampled", player: "GUITAR", plays: "chords", amp: "fuzz", level: 1,
-    pan: -24, reverb: 17, grows: none,
+    sound: "Fuzz guitar, sampled", plays: "chords", amp: "fuzz", level: 1, pan: -24, reverb: 17,
+    grows: none,
   },
   lead: {
     sings: "RASP", level: -1, pan: 20, reverb: 21, grows: {type: "HALL 16", low: 4, high: 12},

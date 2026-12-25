@@ -15,10 +15,9 @@ let genre = {
     grooves: [{chance: 40, kick: [0, 3, 6, 10, 11, 14], snare: [8]}],
     reverb: 8,
   },
-  bass: {reverb: 2},
+  bass: {player: "UPRIGHT", reverb: 2},
   chords: {
-    sound: "Fuzz guitar, sampled", player: "GUITAR", plays: "chords", amp: "fuzz", level: 1,
-    pan: -24, reverb: 16,
+    sound: "Fuzz guitar, sampled", plays: "chords", amp: "fuzz", level: 1, pan: -24, reverb: 16,
   },
   lead: {sings: "SCREAM", level: -1, pan: 13, reverb: 17},
   comping: {style: "heavy riff"},

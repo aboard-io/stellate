@@ -17,8 +17,10 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12],
     reverb: 8,
   },
-  bass: {player: "BASS", reverb: 2, effect: {type: "warm", amount: 30, mix: 60}},
-  chords: {sound: "Driven guitar, sampled", plays: "chords", amp: none, pan: -11},
+  bass: {reverb: 2, effect: {type: "warm", amount: 30, mix: 60}},
+  chords: {
+    sound: "Driven guitar, sampled", player: "PAD", plays: "chords", amp: none, pan: -11,
+  },
   lead: {
     sound: {"Lead singer, sung": 3, "Soaring sync lead": 2}, sings: "METAL TENOR", level: -1,
     pan: 11, reverb: 21,

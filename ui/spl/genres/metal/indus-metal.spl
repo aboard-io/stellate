@@ -20,8 +20,8 @@ let genre = {
   },
   bass: {player: "ACID", slides: true},
   chords: {
-    sound: "Fuzz guitar, sampled", player: "GUITAR", plays: "chords", amp: "fuzz", level: 1,
-    pan: -28, reverb: 19, grows: {type: "HALL 16", low: 8, high: 22},
+    sound: "Fuzz guitar, sampled", plays: "chords", amp: "fuzz", level: 1, pan: -28, reverb: 19,
+    grows: {type: "HALL 16", low: 8, high: 22},
   },
   lead: {level: -1, pan: 16, reverb: 23},
   bassline: {style: "gallop"},

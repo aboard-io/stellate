@@ -9,8 +9,9 @@ let genre = {
     bridge: [1, 1, 1, 1],
   },
   form: {
-    even: true, key_change: -1,
+    even: true,
     sections: [{role: "verse", name: "The song", bars: 4}, {role: "verse", name: "Drum and bass", bars: 8, with: ["drums", "bass"]}, {role: "verse", name: "Organ", bars: 4, with: ["drums", "bass", "chords"]}, {role: "chorus", name: "Melodica", bars: 8}, {role: "verse", name: "Bass alone", bars: 4, with: ["bass", "percussion"]}, {role: "verse", name: "Drums", bars: 4, with: ["drums", "percussion"], chance: 70}, {role: "verse", name: "Melodica", bars: 8}, {role: "bridge", name: "Drum and bass", bars: 8, with: ["drums", "bass", "percussion"]}, {role: "verse", name: "Echo", bars: 4, with: ["drums", "chords"]}, {role: "verse", name: "Drum and bass", bars: 8, with: ["drums", "bass"]}],
+    key_change: -1,
   },
   dials: {
     room: 25, dropouts: 30, octaves: none, skank: 40, cross: none, pocket: none, space: 75,
@@ -35,7 +36,9 @@ let genre = {
   bassline: {style: "dub"},
   comping: {style: "dub chords"},
   melody: {style: "dub"},
-  percussion: {sound: "Hand drum kit, model", plays: "hand drums", player: "BINGHI DRUMS", level: -10},
+  percussion: {
+    sound: "Hand drum kit, model", plays: "hand drums", player: "BINGHI DRUMS", level: -10,
+  },
   style: {sound: "dub", mix: "DUB"},
 }
 

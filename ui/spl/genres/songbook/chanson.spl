@@ -1,24 +1,26 @@
 # CHANSON
 let genre = {
-  name: "CHANSON", from: "BAL-MUSETTE", group: "POPULAR SONG", year: 1936, tempo: 84,
-  meter: "4/4",
-  feel: {swing: 52, on: 8},
+  name: "CHANSON", group: "POPULAR SONG", year: 1936, place: "Paris", tempo: 84,
+  feel: {swing: 52, on: 8, loose: true},
   key: "E", scale: "minor", tune_scale: "minor",
   harmony: {
     verse: [[1, 5, 1, 5, 6, 4, 5, 1], [1, 4, 5, 1, 5, 1, 4, 5]],
     chorus: [[1, 5, 1, 5, 6, 4, 5, 1], [4, 7, 3, 6, 2, 5, 1, 1]], bridge: [1, 5, 5, 1],
-    held: false, settle: true,
+    settle: true, lean: true,
   },
+  form: {plan: "strophic"},
   dials: {
-    trills: 10, graces: none, turns: none, melisma: 5, runs: none, thirds: none, lilt: none,
-    rubato: 40, pauses: 15, hurries: 15, slows: 30, swells: 30,
+    trills: 10, melisma: 5, rubato: 40, pauses: 15, hurries: 15, slows: 30, swells: 30,
   },
-  drums: {kit: "Hand drum kit, sampled", reverb: 8},
-  bass: {reverb: 11},
-  chords: {plays: "line", level: 0, pan: -19, reverb: 24, grows: none},
+  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 8},
+  beat: {style: "march"},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 1, reverb: 11},
+  chords: {
+    sound: "Accordion, model", player: "SQUEEZE", plays: "line", pan: -19, reverb: 24,
+  },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "long", level: -2, pan: 22,
-    chorus: 0, echo: 10, reverb: 29, effect: none, moves: {shape: "vibrato", depth: 2},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "FADO", level: -2,
+    pan: 22, echo: 10, reverb: 29, moves: {shape: "vibrato", depth: 2},
     grows: {type: "BBD", low: 8, high: 24},
   },
   bassline: {style: "two beat"},
@@ -28,4 +30,5 @@ let genre = {
     shape: {arch: 2, rises: 2, falls: 1}, repeats: 34, phrases: {aabc: 2, abab: 2},
   },
   counter: {sound: "Accordion, model", plays: "answers", level: -3},
+  style: {sound: "folk", mix: "CHANSON", glue: 3},
 }

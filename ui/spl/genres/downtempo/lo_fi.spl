@@ -1,18 +1,17 @@
 # LO-FI
 let genre = {
-  name: "LO-FI", from: "BOOM BAP", group: "BEAT MUSIC", year: 2020, place: "Los Angeles",
-  tempo: 80,
-  feel: {swing: 64},
-  key: "D#",
+  name: "LO-FI", group: "BEAT MUSIC", year: 2020, place: "Los Angeles", tempo: 80,
+  feel: {swing: 64, loose: true},
+  key: "D#", scale: "dorian", tune_scale: "dorian",
   harmony: {
+    voicing: "sevenths",
     verse: [[2, 5, 1, 1], [{chord: 2, as: "m7"}, {chord: 5, as: "7"}, {chord: 1, as: "maj7"}, {chord: 6, as: "7"}]],
     chorus: [[1, 1, 4, 4], [{chord: 2, as: "m9"}, {chord: 5, as: "13"}, {chord: 1, as: "maj7"}, {chord: 1, as: "maj7"}]],
-    split: true,
+    bridge: [1, 6, 4, 5], split: true,
   },
-  form: {plan: "song"},
+  form: {even: true},
   dials: {
-    room: 20, dropouts: 15, rich: 45, ghosts: none, chops: none, lilt: none, pocket: 65,
-    touch: 55, wear: 45, bright: 38,
+    room: 20, dropouts: 15, rich: 45, pocket: 65, touch: 55, wear: 45, bright: 38,
   },
   drums: {
     kick: [0, 8, 10],
@@ -20,18 +19,28 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 9, 10, 12, 13, 14],
     open_hat: [2],
     then: [{kick: [0, 3, 7, 10], snare: [4, 12, 15]}],
-    kit: "Lo-fi kit, sampled", reverb: 15, effect: {type: "crush", amount: 75, mix: 60},
+    with_bass: true, kit: "Lo-fi kit, sampled", reverb: 15,
+    effect: {type: "crush", amount: 75, mix: 60},
   },
-  bass: {sound: "Sub bass", effect: {type: "warm", amount: 40, mix: 70}},
+  beat: {style: "boom bap"},
+  bass: {
+    sound: "Sub bass", level: -1, effect: {type: "warm", amount: 40, mix: 70},
+  },
   chords: {
-    sound: "Tine piano, model", pan: -10, echo: 10, reverb: 35,
-    moves: {shape: "vibrato", depth: 3}, grows: {type: "VINYL", low: 12, high: 26},
+    sound: "Tine piano, model", player: "TINES", pan: -10, echo: 10, reverb: 35,
+    effect: {type: "chorus", amount: 50, mix: 80}, moves: {shape: "vibrato", depth: 3},
+    grows: {type: "VINYL", low: 12, high: 26},
   },
   lead: {
-    sound: "Grand piano, model", player: "PIANO", phrases: "long", sings: "SMOKY", level: 0,
-    effect: {type: "crush", amount: 80, mix: 40}, grows: none,
+    sound: "Grand piano, model", player: "PIANO", phrases: "long", sings: "SMOKY", pan: 10,
+    echo: 25, reverb: 40, effect: {type: "crush", amount: 80, mix: 40},
+    moves: {shape: "vibrato", depth: 2},
   },
+  bassline: {style: "boom bap"},
   comping: {style: "jazz comping"},
-  melody: {by: {riff: 2, song: 2}, triplets: 10, held: 90, rests: 40, leaps: 38},
-  style: {sound: "chill", mix: "LO-FI"},
+  melody: {
+    style: "sampled loop", by: {riff: 2, song: 2}, triplets: 10, held: 90, rests: 40, leaps: 38,
+  },
+  flow: {style: "boom bap"},
+  style: {sound: "chill", mix: "LO-FI", glue: 5},
 }

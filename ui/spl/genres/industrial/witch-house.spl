@@ -1,38 +1,42 @@
 # WITCH HOUSE
 let genre = {
-  name: "WITCH HOUSE", from: "TRAP", group: "TRAP", year: 2010, place: "Traverse City",
-  tempo: 72, key: "G", scale: "phrygian", tune_scale: "phrygian",
+  name: "WITCH HOUSE", group: "TRAP", year: 2010, place: "Traverse City", tempo: 72,
+  feel: {swing: 52},
+  key: "G", scale: "phrygian", tune_scale: "phrygian",
   harmony: {
     verse: [[1, 1, 6, 6], [1, 1, 6, 1]], chorus: [[1, 1, 6, 6], [1, 6, 7, 2]],
-    bridge: [2, 5, 1, 1], held: false,
+    bridge: [2, 5, 1, 1],
   },
-  form: {plan: "dance"},
+  form: {plan: "dance", even: true},
   dials: {
-    slides: none, room: none, dropouts: 15, hat_rolls: 10, kicks: none, half_time: 10,
-    space: 70, dirt: 20, wear: 40, bright: 38,
+    dropouts: 15, hat_rolls: 10, half_time: 10, space: 70, dirt: 20, wear: 40, bright: 38,
   },
   drums: {
     kick: [0, 10],
     snare: [8],
     hat: [0, 2, 3, 4, 6, 8, 9, 10, 12, 14, 15],
-    then: none,
-    rolls: false, with_bass: true, level: 1, dark: 1,
+    with_bass: true, kit: "Boom kit", level: 1, dark: 1, reverb: 10,
+    effect: {type: "warm", amount: 40, mix: 70},
   },
+  beat: {style: "trap"},
   bass: {
     sound: "Sub bass", player: "UPRIGHT", level: 1, reverb: 3,
     effect: {type: "warm", amount: 45, mix: 80},
   },
   chords: {
-    sound: "Soft saw pad", player: "PAD", plays: "chords", level: -2, pan: -19, chorus: 30,
-    echo: 13, reverb: 24, moves: {shape: "tremolo", depth: 15, every: "1/8"}, grows: none,
+    sound: "Soft saw pad", player: "PAD", level: -2, pan: -19, chorus: 30, echo: 13, reverb: 24,
+    moves: {shape: "tremolo", depth: 15, every: "1/8"},
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "WHISPERED",
     level: -2, pan: 18, echo: 25, reverb: 32, moves: {shape: "vibrato", depth: 3},
     grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
+  bassline: {style: "808"},
   comping: {style: "cold synth"},
-  melody: {notes: [2, 6], triplets: 20, held: 100, rests: 34, chromatic: 20},
+  melody: {
+    style: "trap hook", notes: [2, 6], triplets: 20, held: 100, rests: 34, chromatic: 20,
+  },
   flow: {style: "half sung"},
-  style: {mix: "INDUSTRIAL", glue: 5},
+  style: {sound: "trap", mix: "INDUSTRIAL", glue: 5},
 }

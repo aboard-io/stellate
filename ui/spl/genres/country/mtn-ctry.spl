@@ -21,8 +21,8 @@ let genre = {
   },
   bass: {sound: "Finger bass, model", player: "BASS", level: 0, reverb: 1},
   chords: {
-    sound: "Steel guitar, model", player: "GUITAR", plays: "chords", level: 2, dark: 1,
-    pan: 2, reverb: 14,
+    sound: "Steel guitar, model", player: "GUITAR", plays: "chords", level: 2, dark: 1, pan: 2,
+    reverb: 14,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "vary", in_thirds: true,

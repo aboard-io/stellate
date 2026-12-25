@@ -1,33 +1,43 @@
 # KWAITO
 let genre = {
-  name: "KWAITO", from: "HOUSE", group: "SA CLUB", year: 1994, place: "Johannesburg",
-  tempo: 105,
+  name: "KWAITO", group: "SA CLUB", year: 1994, place: "Johannesburg", tempo: 105,
   feel: {swing: 53},
-  key: "A",
+  key: "A", scale: "dorian", tune_scale: "dorian",
   harmony: {
-    voicing: "triads", verse: [[1, 4, 1, 5], [1, 1, 4, 4]],
-    chorus: [[1, 4, 1, 5], [1, 4, 7, 5]], bridge: [1, 1, 6, 5],
+    verse: [[1, 4, 1, 5], [1, 1, 4, 4]], chorus: [[1, 4, 1, 5], [1, 4, 7, 5]],
+    bridge: [1, 1, 6, 5], held: true,
   },
-  timeline: {steps: none, follow: none},
+  form: {plan: "dance", bars: 16},
   dials: {
-    room: 15, answers: 20, layers: 25, dropouts: 20, octaves: none, claps: none, stomp: none,
-    half_time: 0, pocket: 60, space: none,
+    room: 15, answers: 20, layers: 25, dropouts: 20, half_time: 0, pocket: 60,
   },
   drums: {
+    kick: [0, 4, 8, 12],
     clap: [4, 12],
-    hat: [],
+    open_hat: [2, 6, 10, 14],
     rim: [3, 9, 14],
     then: [{clap: [4, 12, 15], rim: [3, 6, 11, 14]}],
-    level: 1, reverb: 7,
+    kit: "Club kit", level: 1, reverb: 7, effect: {type: "warm", amount: 45, mix: 90},
   },
   beat: {style: "broken machine"},
-  bass: {sound: "Synth bass, sampled", player: "UPRIGHT", level: 1},
+  bass: {
+    sound: "Synth bass, sampled", player: "UPRIGHT", level: 1,
+    effect: {type: "warm", amount: 55, mix: 100},
+  },
   chords: {
-    sound: "FM organ", player: "PAD", pan: 2, echo: 8, reverb: 32, grows: none,
+    sound: "FM organ", player: "PAD", pan: 2, chorus: 20, echo: 8, reverb: 32,
+    effect: {type: "phaser", amount: 50, mix: 80},
+    moves: {shape: "tremolo", depth: 25, every: "1/8"},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "RAP", level: 0, pan: 8, echo: 38,
-    reverb: 33, grows: {type: "DIODE CLIP", low: 4, high: 16},
+    sound: "Lead singer, sung", player: "SINGER", sings: "RAP", pan: 8, echo: 38, reverb: 33,
+    effect: {type: "chorus", amount: 60, mix: 100},
+    grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
-  melody: {by: {recite: 2, answer: 2}, notes: [3, 6], range: [-3, 4], repeats: 40},
+  bassline: {style: "house"},
+  comping: {style: "house piano"},
+  melody: {
+    style: "club voice", by: {recite: 2, answer: 2}, notes: [3, 6], range: [-3, 4], repeats: 40,
+  },
+  style: {sound: "house", mix: "HOUSE", glue: 5},
 }

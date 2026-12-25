@@ -1,31 +1,34 @@
 # KHMERROCK
 let genre = {
-  name: "KHMERROCK", from: "PSYCH ROCK", group: "SOUTHEAST ASIAN", year: 1970,
-  place: "Phnom Penh", tempo: 124, key: "E", scale: "minor", tune_scale: "penta minor",
+  name: "KHMERROCK", group: "SOUTHEAST ASIAN", year: 1970, place: "Phnom Penh", tempo: 124,
+  feel: {loose: true},
+  key: "E", scale: "minor", tune_scale: "penta minor",
   harmony: {
-    voicing: "triads", follow: "semitone", verse: [[1, 4, 5, 1], [1, 1, 7, 1]],
+    follow: "semitone", verse: [[1, 4, 5, 1], [1, 1, 7, 1]],
     chorus: [[1, 4, 5, 1], [1, 7, 4, 1]], bridge: [4, 4, 5, 5],
   },
-  dials: {
-    trills: 15, slides: none, bends: 15, drone: none, fills: 20, claps: 10, contrast: none,
-    echo: 20, wear: none,
-  },
+  dials: {trills: 15, bends: 15, fills: 20, claps: 10, echo: 20, dirt: 20},
   drums: {
     kick: [0, 6, 8],
+    snare: [4, 12],
     hat: [0, 2, 4, 6, 8, 9, 10, 12, 14],
     then: [{kick: [0, 6, 8, 10]}],
-    with_bass: true, kit: "Standard kit, sampled", reverb: 17,
-    effect: {type: "hard", amount: 45, mix: 60},
+    with_bass: true, reverb: 17, effect: {type: "hard", amount: 45, mix: 60},
   },
-  bass: {reverb: 4, effect: {type: "fuzz", amount: 55, mix: 60}},
+  beat: {style: "rock"},
+  bass: {
+    sound: "Picked bass, model", player: "UPRIGHT", level: 2, reverb: 4,
+    effect: {type: "fuzz", amount: 55, mix: 60},
+  },
   chords: {
-    sound: "Tonewheel organ, model", player: "ORGAN", amp: none, level: 0, pan: -6, chorus: 40,
-    reverb: 22, effect: {type: "warm", amount: 75, mix: 100},
+    sound: "Tonewheel organ, model", player: "ORGAN", pan: -6, chorus: 40, reverb: 22,
+    effect: {type: "warm", amount: 75, mix: 100},
     moves: {shape: "tremolo", depth: 30, every: "1/8"},
   },
   lead: {
-    pan: 25, echo: 35, reverb: 32, effect: {type: "fuzz", amount: 80, mix: 100},
-    moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "SINGER", sings: "ROCK", level: -1, pan: 25, echo: 35,
+    reverb: 32, effect: {type: "fuzz", amount: 80, mix: 100},
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "HALL 16", low: 4, high: 12},
   },
   bassline: {style: "rock eighths"},
   comping: {style: "surf strum"},
@@ -33,5 +36,5 @@ let genre = {
     style: "rock song", triplets: 8, held: 86, shape: {falls: 3, arch: 1}, leaps: 26,
     figures: [[1, -1, 1], [1, -1, -1]],
   },
-  style: {mix: "ROCK", glue: 6},
+  style: {sound: "rock", mix: "ROCK", glue: 6},
 }

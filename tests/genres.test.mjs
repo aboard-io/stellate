@@ -17,6 +17,10 @@ check(index.length >= 516 && new Set(index).size === index.length, 'the index in
 check(JSON.stringify(index.slice().sort()) === JSON.stringify(files), 'a script for every genre in the index, and no other');
 const filed = spawnSync('node', [join(root, 'tools/genre-folders.js'), '--check'], { cwd: root, encoding: 'utf8' });
 check(filed.status === 0, 'every genre is in a folder that families.json names, and the index says which' + (filed.status === 0 ? '' : ': ' + filed.stderr.trim()));
+// (a family is one person's work: a change in it must not change another's songs)
+const familyOf = new Map(JSON.parse(readFileSync(join(root, 'ui/spl/genres/families.json'), 'utf8')).families.flatMap((f, i) => Object.keys(f.folders).map(k => [k, i]))), at = new Map(), parent = new Map();
+for (const f of readdirSync(join(root, 'ui/spl/genres'), { recursive: true }).map(String).filter(f => f.endsWith('.spl'))) { const t = readFileSync(join(root, 'ui/spl/genres', f), 'utf8'), n = /\bname:\s*"([^"]+)"/.exec(t)[1], p = /\bfrom:\s*"([^"]+)"/.exec(t); at.set(n, familyOf.get(f.split(/[\\/]/)[0])); if (p) parent.set(n, p[1].toUpperCase()); }
+const across = [...parent].filter(([n, p]) => at.get(n) !== at.get(p)).map(([n, p]) => n + ' from ' + p); check(!across.length, 'no genre is made from one of another family' + (across.length ? ': ' + across.join(', ') : ''));
 const r = spawnSync('node', [join(root, 'tools/genres.js'), '--check'], { cwd: root, encoding: 'utf8' });
 check(r.status === 0, 'the genres run from their scripts equal ui/genres.json exactly' + (r.status === 0 ? '' : ': ' + r.stderr.trim()));
 const data = JSON.parse(readFileSync(join(root, 'ui/genres.json'), 'utf8')).genres.filter(g => ONE_CHORD.has(g.name));

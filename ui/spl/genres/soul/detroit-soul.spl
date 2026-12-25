@@ -20,8 +20,8 @@ let genre = {
     player: "UPRIGHT", level: 1, reverb: 4, effect: {type: "warm", amount: 35, mix: 70},
   },
   chords: {
-    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 2, dark: 1, pan: -17,
-    chorus: 40, echo: 0, reverb: 34, effect: {type: "warm", amount: 45, mix: 60},
+    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 2, dark: 1,
+    pan: -17, chorus: 40, echo: 0, reverb: 34, effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "tremolo", depth: 22, every: "1/8"},
   },
   lead: {

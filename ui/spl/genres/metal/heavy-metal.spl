@@ -1,30 +1,35 @@
 # HEAVY METAL: slow and low, a single guitar line in unison with the bass, a flat second close by.
 let genre = {
-  name: "HEAVY METAL", from: "BLUES ROCK", group: "METAL", year: 1969, place: "Workington",
-  tempo: [72, 100],
-  feel: {swing: 50, on: 16},
-  scale: "minor", tune_scale: "phrygian",
+  name: "HEAVY METAL", group: "METAL", year: 1969, place: "Workington", tempo: [72, 100],
+  feel: {loose: true},
+  key: "G", scale: "minor", tune_scale: "phrygian",
   harmony: {
-    follow: "stay", verse: [[1, 1, 7, 1], [1, 1, 6, 7], [1, 1, 1, 1]],
-    chorus: [[1, 1, 6, 7], [1, 7, 6, 7]], bridge: [2, 7, 1, 2], blues: false,
+    voicing: "dominant", follow: "stay", verse: [[1, 1, 7, 1], [1, 1, 6, 7], [1, 1, 1, 1]],
+    chorus: [[1, 1, 6, 7], [1, 7, 6, 7]], bridge: [2, 7, 1, 2],
   },
-  form: {plan: "song", bars: 8},
-  dials: {
-    trills: 15, bends: 20, answers: none, stops: 15, chugs: 30, gallop: 25, fills: none,
-  },
+  dials: {trills: 15, bends: 20, stops: 15, chugs: 30, gallop: 25, dirt: 25},
   drums: {
     kick: [0, {at: 3, chance: 25}, {at: 6, chance: 30}, 8, 10],
+    snare: [4, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     then: [{kick: [0, 7, 8, 10], snare: [4, 12, 14]}],
-    level: 1,
+    kit: "Power kit, sampled", level: 1, reverb: 16,
+    effect: {type: "warm", amount: 35, mix: 70},
   },
   beat: {style: "metal"},
-  bass: {player: "UPRIGHT", level: 3},
+  bass: {
+    sound: "Picked bass, model", player: "UPRIGHT", level: 3,
+    effect: {type: "warm", amount: 30, mix: 60},
+  },
   chords: {
     sound: "Fuzz guitar, sampled", player: "GUITAR", amp: "fuzz", level: 2, pan: -23,
-    reverb: 32, grows: {type: "TAPE", low: 5, high: 16},
+    chorus: 15, reverb: 32, grows: {type: "TAPE", low: 5, high: 16},
   },
-  lead: {sings: "METAL TENOR", reverb: 35},
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER", sings: "METAL TENOR", level: -1, pan: 21,
+    echo: 15, reverb: 35, effect: {type: "warm", amount: 45, mix: 60},
+    moves: {shape: "vibrato", depth: 2},
+  },
   bassline: {style: "gallop"},
   comping: {style: "heavy riff"},
   melody: {

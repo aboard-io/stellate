@@ -18,10 +18,10 @@ let genre = {
     snare: [2, 6, 10, 14],
     reverb: 2,
   },
-  bass: {reverb: 0, effect: {type: "warm", amount: 40, mix: 70}},
+  bass: {player: "BASS", reverb: 0, effect: {type: "warm", amount: 40, mix: 70}},
   chords: {
-    sound: "Electric guitar, model", plays: "line", amp: "crunch", level: 0, pan: -6,
-    reverb: 15,
+    sound: "Electric guitar, model", player: "GUITAR", plays: "line", amp: "crunch", level: 0,
+    pan: -6, reverb: 15,
   },
   lead: {in_thirds: false, sings: "THRASH", level: -2, pan: 15, reverb: 19},
   bassline: {style: "hard riff"},

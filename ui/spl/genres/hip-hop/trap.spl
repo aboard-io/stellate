@@ -27,7 +27,7 @@ let genre = {
     moves: none, grows: {type: "VINYL", low: 10, high: 26},
   },
   lead: {
-    sound: {"Flute, model": 3, "Lead singer, sung": 5}, player: "FLUTE", level: -3, pan: 12,
+    sound: {"Flute, model": 3, "Lead singer, sung": 5}, player: "LEAD", level: -3, pan: 12,
     echo: 30, reverb: 45, grows: none,
   },
   comping: {style: "trap keys"},

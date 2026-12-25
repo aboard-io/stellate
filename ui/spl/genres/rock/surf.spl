@@ -23,8 +23,8 @@ let genre = {
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 0, pan: 0, chorus: 0,
-    reverb: 0, grows: none,
+    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 0, pan: 0,
+    chorus: 0, reverb: 0, grows: none,
   },
   lead: {
     sound: "Tremolo guitar, sampled", player: "LEAD GTR", tremolo: true, sings: "ROCK",

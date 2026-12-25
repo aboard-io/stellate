@@ -1,16 +1,15 @@
 # SKA PUNK
 let genre = {
-  name: "SKA PUNK", from: "SKA", group: "PUNK", year: 1996, place: "Long Beach", tempo: 94,
-  feel: {swing: 50},
+  name: "SKA PUNK", group: "PUNK", year: 1996, place: "Long Beach", tempo: 94,
+  feel: {on: 8, loose: true},
   key: "G",
   harmony: {
     verse: [[4, 5, 1, 6], [1, 4, 1, 5]], chorus: [[4, 5, 1, 6], [1, 6, 4, 5]],
-    bridge: [1, 5, 6, 4], held: false,
+    bridge: [1, 5, 6, 4],
   },
   form: {plan: "punk"},
   dials: {
-    trills: none, answers: 25, stops: 15, fours: none, walking: 15, skank: 40, double_time: 15,
-    lilt: none, dirt: 20,
+    answers: 25, stops: 15, walking: 15, skank: 40, double_time: 15, dirt: 20,
   },
   drums: {
     kick: [0, 8],
@@ -18,24 +17,26 @@ let genre = {
     hat: [0, 2, 4, 6, 7, 8, 10, 12, 13, 14],
     open_hat: [2],
     rim: [2, 6, 10, 14],
-    kit: "Power kit, sampled", level: 0, dark: 1, reverb: 4,
-    effect: {type: "hard", amount: 55, mix: 70},
+    kit: "Power kit, sampled", dark: 1, reverb: 4, effect: {type: "hard", amount: 55, mix: 70},
   },
   beat: {style: "hard and simple"},
   bass: {
-    sound: "Picked bass, model", effect: {type: "fuzz", amount: 60, mix: 70},
+    sound: "Picked bass, model", player: "UPRIGHT", level: 1,
+    effect: {type: "fuzz", amount: 60, mix: 70},
   },
   chords: {
-    sound: "Driven guitar, sampled", player: "PAD", amp: none, level: -1, dark: 0, pan: -7,
-    echo: 0, reverb: 10, effect: {type: "hard", amount: 75, mix: 100},
+    sound: "Driven guitar, sampled", player: "PAD", level: -1, pan: -7, reverb: 10,
+    effect: {type: "hard", amount: 75, mix: 100}, grows: {type: "FIR ECHO", low: 8, high: 26},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", in_thirds: false, sings: "PUNK", level: -1,
-    dark: 1, pan: 15, echo: 15, reverb: 22, effect: {type: "warm", amount: 50, mix: 60},
+    sound: "Lead singer, sung", player: "SINGER", sings: "PUNK", level: -1, dark: 1, pan: 15,
+    echo: 15, reverb: 22, effect: {type: "warm", amount: 50, mix: 60},
     moves: {shape: "wobble", depth: 15, every: "1 bar"},
   },
+  bassline: {style: "walk"},
+  comping: {style: "skank"},
   melody: {
-    by: {song: 2, riff: 2}, notes: [6, 9], rests: 14, repeats: 34,
+    style: "ska horns", by: {song: 2, riff: 2}, notes: [6, 9], rests: 14, repeats: 34,
     chorus: {simpler: 2, higher: 2},
   },
   counter: {sound: "Brass section, model", plays: "stabs", level: -13},

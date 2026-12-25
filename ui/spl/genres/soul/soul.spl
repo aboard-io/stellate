@@ -1,39 +1,38 @@
 # SOUL: a small band behind a singer. Horns and organ hold back, the bass sings under them, and the chords come
 # from church.
 let genre = {
-  name: "SOUL", from: "GOSPEL", group: "SOUL", year: 1959, place: "Memphis", dated: "common",
-  tempo: [92, 122],
-  feel: {swing: 55},
-  key: "C",
+  name: "SOUL", group: "SOUL", year: 1959, place: "Memphis", dated: "common", tempo: [92, 122],
+  feel: {swing: 55, loose: true},
   harmony: {
-    verse: [[1, 6, 4, 5], [1, 1, 4, 4], [2, 5, 1, 1]], chorus: [[1, 5, 6, 4], [1, 4, 1, 5]],
-    bridge: [4, 4, 5, 5], split: false,
+    voicing: "sevenths", verse: [[1, 6, 4, 5], [1, 1, 4, 4], [2, 5, 1, 1]],
+    chorus: [[1, 5, 6, 4], [1, 4, 1, 5]], bridge: [4, 4, 5, 5], held: true, lean: true,
   },
-  form: {energy: "auto", key_change: 0},
   dials: {
-    melisma: 25, bends: 15, answers: 30, stops: 15, rich: none, pushes: 15, fills: 20,
-    claps: none, pocket: 58, rubato: none, hurries: none, slows: none, swells: none,
+    melisma: 25, bends: 15, answers: 30, stops: 15, pushes: 15, fills: 20, pocket: 58,
   },
   drums: {
     kick: [0, {at: 2, chance: 20}, {at: 7, chance: 45}, 8, {at: 9, chance: 30}, 10],
-    clap: [],
+    snare: [4, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    open_hat: [],
     then: [{kick: [0, 2, 8, 10], snare: [4, 12, 15]}],
-    reverb: 20, effect: {type: "warm", amount: 35, mix: 70},
+    with_bass: true, kit: "Room kit, sampled", reverb: 20,
+    effect: {type: "warm", amount: 35, mix: 70},
   },
+  beat: {style: "soul"},
   bass: {
     sound: {"Finger bass, model": 5, "Upright bass, model": 1}, player: "FINGER BASS",
     effect: {type: "warm", amount: 40, mix: 80},
   },
   chords: {
     sound: {"Tonewheel organ, model": 4, "Electric guitar, model": 3, "Brass section, model": 2, "Upright piano, model": 2},
-    reverb: 30, effect: {type: "warm", amount: 40, mix: 60},
+    player: "ORGAN", level: -1, pan: -10, chorus: 40, reverb: 30,
+    effect: {type: "warm", amount: 40, mix: 60},
     moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "SOUL", chorus: 0, echo: 20,
-    reverb: 45, moves: {shape: "wobble", depth: 18, every: "1 bar"}, grows: none,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", in_thirds: true,
+    sings: "SOUL", level: -2, dark: 1, pan: 8, echo: 20, reverb: 45,
+    moves: {shape: "wobble", depth: 18, every: "1 bar"},
   },
   bassline: {style: "soul"},
   comping: {style: "soul"},

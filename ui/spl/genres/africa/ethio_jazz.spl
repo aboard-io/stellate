@@ -1,16 +1,16 @@
 # ETHIO-JAZZ
 let genre = {
-  name: "ETHIO-JAZZ", from: "MODAL JAZZ", group: "ETHIOPIAN JAZZ", year: 1969,
-  place: "Addis Ababa", tempo: 94,
-  feel: {swing: 64},
-  scale: "major", tune_scale: "penta major",
+  name: "ETHIO-JAZZ", group: "ETHIOPIAN JAZZ", year: 1969, place: "Addis Ababa", tempo: 94,
+  feel: {swing: 64, on: 8, loose: true},
+  key: "F", tune_scale: "penta major",
   harmony: {
-    verse: [[1, 1, 1, 1], [1, 1, 4, 1]], chorus: [[1, 6, 4, 5], [1, 4, 5, 1]],
-    bridge: [4, 1, 2, 5],
+    voicing: "jazz", follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 4, 1]],
+    chorus: [[1, 6, 4, 5], [1, 4, 5, 1]], bridge: [4, 1, 2, 5], settle: true, lean: true,
+    split: true,
   },
+  form: {plan: "aaba"},
   dials: {
-    trills: 15, varies: none, room: none, answers: 15, unison: 25, drone: 10, fours: none,
-    walking: none, comping: none, rich: none, ghosts: 25, lilt: 15, echo: 10,
+    trills: 15, answers: 15, unison: 25, drone: 10, ghosts: 25, lilt: 15, echo: 10,
   },
   drums: {
     kick: [0, 6, 10],
@@ -19,19 +19,28 @@ let genre = {
     tom: [2, 5, 8, 11, 14],
     rim: [0, 3, 6, 10, 12],
     then: [{tom: [2, 5, 7, 11, 14]}],
-    kit: "Standard kit, sampled", level: -1, dark: 0, reverb: 24,
+    level: -1, reverb: 24,
   },
-  bass: {reverb: 0},
-  chords: {sound: "Tonewheel organ, model", player: "ORGAN", pan: -18, reverb: 25},
+  beat: {style: "jazz"},
+  bass: {
+    sound: "Upright bass, model", player: "UPRIGHT", level: 2,
+    effect: {type: "warm", amount: 25, mix: 50},
+  },
+  chords: {
+    sound: "Tonewheel organ, model", player: "ORGAN", pan: -18, reverb: 25,
+    effect: {type: "chorus", amount: 35, mix: 50},
+  },
   lead: {
-    sound: "Vibraphone, model", player: "VIBES", phrases: "vary", level: -3, pan: 2, reverb: 35,
-    grows: {type: "HALL 16", low: 4, high: 14},
+    sound: "Vibraphone, model", player: "VIBES", sings: "JAZZ", level: -3, pan: 2, echo: 15,
+    reverb: 35, moves: {shape: "vibrato", depth: 2}, grows: {type: "HALL 16", low: 4, high: 14},
   },
   bassline: {style: "afrobeat"},
+  comping: {style: "modal chords"},
   melody: {
-    by: {riff: 2, song: 2}, notes: [4, 9], triplets: 20, leaps: 28, repeats: 24,
-    figures: [[-1, -1, 1], [1, -1, -1]],
+    style: "modal jazz", by: {riff: 2, song: 2}, notes: [4, 9], triplets: 20, leaps: 28,
+    repeats: 24, figures: [[-1, -1, 1], [1, -1, -1]],
   },
   percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -1},
   voice: {sound: "Tenor sax, model", plays: "unison", level: -12},
+  style: {sound: "jazz", mix: "JAZZ", glue: 3},
 }

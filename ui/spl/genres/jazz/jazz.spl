@@ -35,7 +35,9 @@ let genre = {
   bassline: {style: "two then walk"},
   comping: {style: "jazz comping"},
   melody: {style: "bebop"},
-  voice: {sound: "Trumpet, model", plays: "unison", octave: 0, level: -4},
+  voice: {
+    sound: "Trumpet, model", plays: "unison", player: "TRUMPET", octave: 0, level: -4,
+  },
   style: {sound: "jazz", mix: "JAZZ"},
 }
 

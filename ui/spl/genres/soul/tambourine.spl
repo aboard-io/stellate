@@ -22,8 +22,8 @@ let genre = {
     effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "Grand piano, model", player: "PIANO", level: -2, chorus: 0, echo: 10,
-    effect: none, moves: none, grows: none,
+    sound: "Grand piano, model", player: "PIANO", level: -2, chorus: 0, echo: 10, effect: none,
+    moves: none, grows: none,
   },
   lead: {
     chorus: 15, echo: 15, reverb: 40, moves: {shape: "vibrato", depth: 1},

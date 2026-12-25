@@ -1,28 +1,36 @@
 # BLUES ROCK
 let genre = {
-  name: "BLUES ROCK", from: "BLUES", group: "HARD-ROCK", year: 1966, place: "West Hampstead",
-  tempo: 105,
-  feel: {swing: 64},
-  key: "G",
-  harmony: {verse: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5]},
-  dials: {
-    trills: 5, slides: none, bends: 35, answers: 15, stops: 20, walking: none, fills: 25,
-    lilt: none, pocket: none, dirt: 25,
+  name: "BLUES ROCK", group: "HARD-ROCK", year: 1966, place: "West Hampstead", tempo: 105,
+  feel: {swing: 64, on: 8, loose: true},
+  key: "G", scale: "mixolydian", tune_scale: "blues",
+  harmony: {
+    voicing: "dominant", follow: "semitone", verse: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+    chorus: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5], bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+    blues: true,
   },
+  form: {plan: "blues", bars: 12},
+  dials: {trills: 5, bends: 35, answers: 15, stops: 20, fills: 25, dirt: 25},
   drums: {
+    kick: [0, 6, 8],
+    snare: [4, 12],
     hat: [0, 1, 2, 4, 6, 8, 10, 12, 14],
-    kit: "Power kit, sampled", reverb: 16,
+    kit: "Power kit, sampled", reverb: 16, effect: {type: "warm", amount: 35, mix: 70},
   },
   beat: {style: "rock"},
-  bass: {sound: "Picked bass, model", player: "BASS", level: 1},
+  bass: {
+    sound: "Picked bass, model", level: 1, effect: {type: "warm", amount: 30, mix: 60},
+  },
   chords: {
-    sound: "Tonewheel organ, model", player: "ORGAN", amp: none, level: -1, pan: -22, reverb: 26,
-    grows: none,
+    sound: "Tonewheel organ, model", player: "ORGAN", level: -1, pan: -22, chorus: 15,
+    reverb: 26,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", level: -1, pan: 21, reverb: 34,
+    sound: "Lead singer, sung", player: "SINGER", sings: "BLUES", level: -1, pan: 21, echo: 15,
+    reverb: 34, effect: {type: "warm", amount: 45, mix: 60},
+    moves: {shape: "vibrato", depth: 2},
   },
+  bassline: {style: "blues shuffle"},
   comping: {style: "rock and roll guitar"},
-  melody: {by: {riff: 3, song: 2}, triplets: 14, held: 68},
+  melody: {style: "blues", by: {riff: 3, song: 2}, triplets: 14, held: 68},
   style: {sound: "hard-rock", mix: "ROCK"},
 }

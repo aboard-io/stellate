@@ -1,5 +1,5 @@
 # HIGHLIFE: major, light and easy. Two guitars pick thirds round each other, a bell or claves keep one
-# five-stroke pattern that everybody leans on, and the horns sing in pairs.
+# five-stroke pattern that everybody leans on, and the band answers the horns or the singer.
 let genre = {
   name: "HIGHLIFE", from: "PALM-WINE", year: 1928, place: "Accra", tempo: [104, 128],
   feel: {swing: 52},
@@ -28,14 +28,14 @@ let genre = {
   },
   lead: {
     sound: {"Brass section, model": 3, "Lead singer, sung": 4, "Trumpet, model": 2},
-    player: "HORNS", phrases: "hold", level: 0, dark: 0, pan: 10, reverb: 30,
+    player: "LEAD", phrases: "hold", level: 0, dark: 0, pan: 10, reverb: 30,
     effect: {type: "warm", amount: 40, mix: 60}, moves: none,
   },
   melody: {style: "highlife guitar"},
   percussion: {
     sound: "Hand drum kit, model", plays: "bells",
     steps: {rim: [{at: 0, hard: true}, 3, 6, 10, 12], tom: [6, 7, 14, {at: 15, chance: 60}], snare: [4, {at: 11, chance: 40}]},
-    player: "CLAVES,CONGA", level: -3,
+    player: "CLAVES", level: -3,
   },
   counter: {sound: "Electric guitar, model", plays: "thirds", level: 2},
   voice: {
@@ -48,7 +48,7 @@ let reading = {
     "Two guitars picked with two fingers, turning round each other",
     "One short pattern on claves or a bell that everybody leans on",
     "Major, light and easy to dance to",
-    "Horns that lead, in pairs",
+    "Horns, or a singer, with the tune",
     "A singer and the band in turn",
   ],
   tempo: [100, 132],
@@ -59,7 +59,7 @@ let reading = {
   has: ["guitar", "claves", "conga", "brass|trumpet|singer", "bass"],
   lacks: ["synth"],
   rhythm: "Five strokes on the claves, the same through the song: three in the first half of the bar, two in the second. Guitar, bass and tune are drawn to them.",
-  melody: "Short songs that fall by step, sung in thirds, with a line from the band after each four bars.",
+  melody: "Short songs that fall by step. The band sings the refrain, in thirds, after each four bars.",
   harmony: "The home chord, the fourth and the fifth, a bar each or two to a bar.",
   instruments: "Two electric guitars, bass, drum kit, congas, claves, trumpets and saxophones, voices.",
   form: "Verse and refrain with a guitar's or horn's turn between; the dance goes on as long as it is wanted.",

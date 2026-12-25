@@ -22,8 +22,8 @@ let genre = {
   },
   bass: {chorus: 10, reverb: 1, effect: {type: "fuzz", amount: 55, mix: 60}},
   chords: {
-    sound: "Tonewheel organ, model", player: "STRINGS", pan: -13, chorus: 35, echo: 10, reverb: 34,
-    effect: {type: "warm", amount: 75, mix: 100},
+    sound: "Tonewheel organ, model", player: "STRINGS", pan: -13, chorus: 35, echo: 10,
+    reverb: 34, effect: {type: "warm", amount: 75, mix: 100},
     moves: {shape: "tremolo", depth: 30, every: "1/8"},
   },
   lead: {

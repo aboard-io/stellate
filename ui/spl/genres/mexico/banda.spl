@@ -1,15 +1,15 @@
 # BANDA
 let genre = {
-  name: "BANDA", from: "POLKA", group: "MEXICAN", year: 1938, place: "Mazatlán", tempo: 128,
-  meter: "4/4",
-  feel: {swing: 52},
+  name: "BANDA", group: "MEXICAN", year: 1938, place: "Mazatlán", tempo: 128,
+  feel: {swing: 52, loose: true},
+  key: "A#",
   harmony: {
     verse: [[1, 5, 1, 5], [1, 5, 5, 1]], chorus: [[1, 5, 1, 5], [4, 1, 5, 5]],
+    bridge: [4, 4, 5, 5],
   },
-  form: {plan: "dance"},
+  form: {plan: "dance", even: true},
   dials: {
-    graces: none, runs: 10, thirds: 25, answers: 25, fills: 30, pauses: none, hurries: none,
-    slows: 10, accents: 25, echoes: none,
+    trills: 20, runs: 10, thirds: 25, answers: 25, fills: 30, slows: 10, accents: 25,
   },
   drums: {
     kick: [0, 8],
@@ -19,14 +19,21 @@ let genre = {
     kit: "Orchestral kit, sampled", level: -1, reverb: 16,
   },
   beat: {style: "latin"},
-  bass: {level: 2},
+  bass: {
+    sound: "Tuba, model", player: "TUBA", level: 2, effect: {type: "warm", amount: 30, mix: 50},
+  },
   chords: {
-    sound: "Clarinet, model", player: "CLARINET", pan: -18, reverb: 23, grows: none,
+    sound: "Clarinet, model", player: "CLARINET", level: -1, pan: -18, reverb: 23,
+    effect: {type: "chorus", amount: 40, mix: 60},
+    moves: {shape: "tremolo", depth: 16, every: "1/8"},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "LATIN", level: -2, pan: -4,
-    reverb: 27, grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", in_thirds: true,
+    sings: "LATIN", level: -2, dark: 2, pan: -4, echo: 10, reverb: 27,
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
   },
+  bassline: {style: "oompah"},
+  comping: {style: "polka"},
   melody: {
     style: "ranch song", notes: [5, 9], offbeat: 24, triplets: 24, repeats: 30,
   },

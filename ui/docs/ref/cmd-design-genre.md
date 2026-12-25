@@ -899,7 +899,7 @@ design.genre.make
 
 ```result
 song.name: was "UNTITLED", now "HOUSE MINE 3"
-song.bpm: was 120, now 126
+song.bpm: was 120, now 127
 song.swing: was 50, now 55
 song.scale: was "MINOR", now "DORIAN"
 and 38 more changes

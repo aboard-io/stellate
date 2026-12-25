@@ -19,8 +19,8 @@ let genre = {
   },
   bass: {reverb: 11},
   chords: {
-    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 2, dark: 1, pan: -12,
-    reverb: 28, grows: none,
+    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 2, dark: 1,
+    pan: -12, reverb: 28, grows: none,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "OUTLAW", level: -2,

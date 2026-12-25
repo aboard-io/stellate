@@ -21,7 +21,7 @@ let genre = {
     sound: {"Upright piano, model": 3, "String section, sampled": 3, "Soprano quartet, sung": 1},
     player: "PIANO", plays: "chords", level: -2, echo: 20, reverb: 35,
   },
-  lead: {sound: "Flute, model", level: -2, echo: 25, reverb: 35},
+  lead: {sound: "Flute, model", player: "FLUTE", level: -2, echo: 25, reverb: 35},
   bassline: {style: "drill"},
   melody: {
     by: {riff: 2, recite: 3},
