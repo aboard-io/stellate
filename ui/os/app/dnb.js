@@ -19,7 +19,7 @@ const P_BREAK = 0, P_ROLL = 1, P_HALF = 2, P_SWITCH = 3, BLOCKS = 8, PEAKS = 640
 const VIEW_TRACK = /** @type {Record<string, number>} */ ({ sub: 1, reese: 2, stab: 3 });
 /** @typedef {{ name: string, label: string, kind: string, at: number, sounds: [string, number][] }} Slice */
 const D = { heard: /** @type {Set<number>} */ (new Set()), sel: 0, peaks: new Float32Array(0), tried: 0, drag: /** @type {{ s: number, n: number, to: number } | null} */ (null), reese: -1 };
-const wait = (/** @type {number} */ ms) => new Promise(res => setTimeout(res, ms));
+const wait = (/** @type {number} */ ms) => A.roomWait(ms);
 /** a demonstration's result heard twice round (two bars) before it is put back */
 const listen = () => wait(Math.round(2 * 4 * 60000 / (M.song.bpm || 172)));
 const spec = () => /** @type {any} */ (A.room && A.room());
@@ -77,7 +77,9 @@ const peaks = () => {
 
 // ---- the acts: one dispatch each, as a person's edit
 /** @param {Op[]} ops @param {string} label */
-const edit = (ops, label) => { if (ops.length) Doc.dispatch(ops, { label }); };
+const edit = (ops, label) => {
+  if (ops.length) A.roomDispatch(ops, { label });
+};
 /** a cell of a pattern holds slice K (-1: nothing) @param {number} p @param {number} s @param {number} k */
 const setCell = (p, s, k) => {
   const q = pat(p); if (!q) return;
@@ -127,8 +129,11 @@ const barTwo = () => {
 const playsNow = () => { const v = view(); return v === 'break' ? P_BREAK : v === 'half' ? P_HALF : v === 'switch' ? P_SWITCH : P_ROLL; };
 const cue = () => {
   const p = playsNow(), tr = M.song.tracks[0]; if (!tr) return;
-  if (!A.playing()) { if ((tr.cur | 0) !== p) Doc.dispatch([O.set(['tracks', 0, 'cur'], p)], { label: 'THE PATTERN', history: false }); }
-  else if ((M.status && M.status.cur ? M.status.cur[0] : tr.cur) !== p) C.exec('pattern.queue', { t: 0, value: p });
+  if (!A.playing()) {
+    const options = { label: 'THE PATTERN', history: false };
+    if ((tr.cur | 0) !== p) A.roomDispatch([O.set(['tracks', 0, 'cur'], p)], options);
+  }
+  else if ((M.status && M.status.cur ? M.status.cur[0] : tr.cur) !== p) A.roomExec('pattern.queue', { t: 0, value: p });
 };
 const busy = (/** @type {() => void} */ f) => { U.room.busy++; try { f(); } finally { U.room.busy--; } };
 

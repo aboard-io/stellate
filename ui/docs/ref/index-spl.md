@@ -297,6 +297,18 @@ This index lists every function, library function, command and block word of SPL
 - [changes](lib-songs.md#changes), The songs library
 - [changes](lib-writing.md#changes), The writing library
 - [changes_named](lib-songs.md#changes-named), The songs library
+- [changes.answer](cmd-changes.md#changes-answer), Chord lesson commands
+- [changes.grow](cmd-changes.md#changes-grow), Chord lesson commands
+- [changes.hit](cmd-changes.md#changes-hit), Chord lesson commands
+- [changes.keep](cmd-changes.md#changes-keep), Chord lesson commands
+- [changes.key](cmd-changes.md#changes-key), Chord lesson commands
+- [changes.move](cmd-changes.md#changes-move), Chord lesson commands
+- [changes.note](cmd-changes.md#changes-note), Chord lesson commands
+- [changes.partial](cmd-changes.md#changes-partial), Chord lesson commands
+- [changes.put](cmd-changes.md#changes-put), Chord lesson commands
+- [changes.select](cmd-changes.md#changes-select), Chord lesson commands
+- [changes.tap](cmd-changes.md#changes-tap), Chord lesson commands
+- [changes.version](cmd-changes.md#changes-version), Chord lesson commands
 - [changing](lib-beat.md#changing), The beat library
 - [changing](lib-verse.md#changing), The verse library
 - [channel](lib-west200-control.md#channel), The west200-control library
@@ -411,6 +423,19 @@ This index lists every function, library function, command and block word of SPL
 - [clockin](lib-euro.md#clockin), The euro library
 - [clocks](lib-euro-sequence.md#clocks), The euro-sequence library
 - [colour](lib-genres.md#colour), The genres library
+- [colour.apart](cmd-colour.md#colour-apart), Form and colour lesson commands
+- [colour.block](cmd-colour.md#colour-block), Form and colour lesson commands
+- [colour.give](cmd-colour.md#colour-give), Form and colour lesson commands
+- [colour.guess](cmd-colour.md#colour-guess), Form and colour lesson commands
+- [colour.keep](cmd-colour.md#colour-keep), Form and colour lesson commands
+- [colour.layer](cmd-colour.md#colour-layer), Form and colour lesson commands
+- [colour.letter](cmd-colour.md#colour-letter), Form and colour lesson commands
+- [colour.level](cmd-colour.md#colour-level), Form and colour lesson commands
+- [colour.octave](cmd-colour.md#colour-octave), Form and colour lesson commands
+- [colour.part](cmd-colour.md#colour-part), Form and colour lesson commands
+- [colour.sound](cmd-colour.md#colour-sound), Form and colour lesson commands
+- [colour.tap](cmd-colour.md#colour-tap), Form and colour lesson commands
+- [colour.unblock](cmd-colour.md#colour-unblock), Form and colour lesson commands
 - [colourways](lib-racks.md#colourways), The racks library
 - [COMB](words-dsp.md#comb), Sound program nodes
 - [comb295](lib-west200-generators.md#comb295), The west200-generators library

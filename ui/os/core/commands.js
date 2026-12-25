@@ -310,6 +310,7 @@ C.checkArgs = (id, args) => {
 };
 C.argErrors = []; // (what C.checkArgs found, for the tests)
 C.exec = (id, args = {}, o = {}) => withFront(o.at, () => {
+  if (!o.played && A.roomRefuses?.(id)) return false;
   const c = reg.get(id); if (!c) throw new Error('no command ' + id);
   { const bad = C.checkArgs(id, args); if (bad.length) { C.argErrors.push(...bad); if (typeof console !== 'undefined') console.error('command arguments: ' + bad.join('; ')); } }
   const ctx = C.ctx();

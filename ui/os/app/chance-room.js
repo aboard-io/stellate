@@ -9,12 +9,15 @@
 'use strict';
 const M = window.S88, A = window.S88App, C = window.S88C, U = window.S88State.U, O = window.S88Ops, Doc = window.S88Doc, E = window.S88Edits, L = window.S88L, Q = window.S88Chance, W = window.S88World;
 const step = () => /** @type {any} */ (A.roomStep()), mine = () => { const r = A.room(); return !!r && r.surface === 'chance' && !!U.room.id; };
-const wait = (/** @type {number} */ ms) => new Promise(res => setTimeout(res, ms)), copy = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
+const wait = (/** @type {number} */ ms) => A.roomWait(ms);
+const copy = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
 /** the machine, its state, the song's tracks that play it; what you have tried and done in this step; cards that wait for the bar */
 const st = { kind: '', v: /** @type {any} */ (null), laid: '', len: 0, tracks: /** @type {number[]} */ ([]), was: -1, kept: false, at: 0,
   seen: /** @type {Record<string, any[]>} */ ({}), did: /** @type {Record<string, number>} */ ({}), wait: /** @type {{ name: string, at?: number, to?: number }[]} */ ([]), before: /** @type {any} */ (null), seeds: /** @type {number[]} */ ([]), title: '' };
 const machine = () => Q.machines[st.kind], facts = () => (st.v ? machine().facts(st.v) : {});
-const write = (/** @type {Op[]} */ ops, /** @type {string} */ label) => { if (ops.length) Doc.dispatch(ops, { label, history: false }); };
+const write = (/** @type {Op[]} */ ops, /** @type {string} */ label) => {
+  if (ops.length) A.roomDispatch(ops, { label, history: false });
+};
 const going = () => A.playing() || (!!A.chart && A.chart().state === 'PLAYING');
 const go = () => { if (going()) return; if (!C.describe('transport.loop').on) C.exec('transport.loop', {}); C.exec('transport.play'); };
 /** where the music is, in sixteenths from the start of what the machine plays, or null @returns {number | null} */
@@ -28,7 +31,7 @@ function lay() {
   if (same && len === st.len) { write(rec ? [O.set(list(st.tracks[0]), notes(A.worldPattern(rec).notes))] : parts.map((/** @type {any} */ p, /** @type {number} */ i) => O.set(list(st.tracks[i]), notes(p.notes))), 'THE RULE CHANGED'); return; }
   const on = going(); if (on) C.exec('transport.stop');
   if (!same || rec) {
-    A.setSong(JSON.stringify(A.INIT.song()), null, { label: st.title }); U.track = 0;
+    A.roomSong(JSON.stringify(A.INIT.song()), null, { label: st.title }); U.track = 0;
     if (rec) { const got = A.worldRhythmOps(M.song, rec); if (got) { write(got.ops, rec.name); st.tracks = [got.t]; } }
     // (each part is laid with a note in it, or a part that says nothing yet would have no track)
     else { const got = A.worldExampleOps(M.song, /** @type {any} */ ({ id: 'chance/mine/now', name: '', bpm: q.bpm, marks: [], parts: parts.map((/** @type {any} */ p) => ({ name: p.name, sound: p.sound, text: 'c4@16' })) })); if (got) write(got.ops, 'THE MACHINE'); st.tracks = parts.map((/** @type {any} */ p) => M.song.tracks.findIndex(t => t.name === p.name)); }

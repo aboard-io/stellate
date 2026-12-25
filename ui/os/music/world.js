@@ -248,11 +248,12 @@ W.valid = x => {
   }
   for (const k of ['king', 'second']) if (k in x && !integer(x[k], 1, n)) return false;
   const okDeg = (/** @type {any} */ d) => integer(d, 1 - n, 2 * n + 1);
-  const okStep = (/** @type {any} */ q) => okDeg(q) || (dict(q) && integer(q.l, 1, 64) &&
+  const timed = (/** @type {any} */ q) => (dict(q) && integer(q.l, 1, 64) &&
     (Array.isArray(q.d) ? q.d.length > 0 && q.d.length <= 12 && q.d.every(okDeg) : okDeg(q.d)));
   return (!('parts' in x) || words(x.parts)) && (!('phrases' in x) ||
     Array.isArray(x.phrases) && x.phrases.length > 0 &&
-    x.phrases.every((/** @type {any} */ p) => Array.isArray(p) && p.length > 0 && p.every(okStep)));
+    x.phrases.every((/** @type {any} */ p) => Array.isArray(p) && p.length > 0 &&
+      (p.every(okDeg) || p.every(timed))));
 };
 
 // what of the shelf a song still keeps to: another scale, tuning or metre chosen since, and it is let go
@@ -262,7 +263,14 @@ W.now = song => {
   const sc = W.inSong(song, th.scale);
   const tn = W.inSong(song, th.tuning);
   const tuned = (/** @type {WorldThing} */ x) => { const t = W.tuning(x); return (t ? t.name : '') === (song.tuning && song.tuning.name || ''); };
-  return { rhythm: r && m && m.cycleName === String(r.name).slice(0, 24) ? W.fit(r, m) : null, scale: sc && (!M || song.scale === W.nearest(sc, M.SCALES)) && tuned(sc) ? sc : null, tuning: tn && tuned(tn) ? tn : null }; };
+  const tuning = tn && tuned(tn) ? tn : null;
+  const matches = sc && (!M || song.scale === W.nearest(sc, M.SCALES));
+  return {
+    rhythm: r && m && m.cycleName === String(r.name).slice(0, 24) ? W.fit(r, m) : null,
+    scale: sc && matches && (tuning || tuned(sc)) ? sc : null,
+    tuning
+  };
+};
 
 // ======================================================================= why does this work: what is in a song, named
 // Each finding is { id, a } : which sentence (theory-why-ID in the words) and its numbers. Only what can be counted.

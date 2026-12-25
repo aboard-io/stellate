@@ -9,7 +9,9 @@
 'use strict';
 const M = window.S88, A = window.S88App, C = window.S88C, U = window.S88State.U, O = window.S88Ops, E = window.S88Edits, Doc = window.S88Doc, L = window.S88L, W = window.S88World, D = window.S88D;
 /** @typedef {Record<string, any>} Vals */
-const wait = (/** @type {number} */ ms) => new Promise(res => setTimeout(res, ms)), clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, v)), copy = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
+const wait = (/** @type {number} */ ms) => A.roomWait(ms);
+const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, v));
+const copy = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
 const step = () => /** @type {any} */ (A.roomStep()), mine = () => { const r = A.room(); return !!r && r.surface === 'sound' && !!U.room.id; };
 const ln2 = Math.log2, midi = (/** @type {number} */ hz) => 69 + 12 * ln2(hz / 440), hzOf = (/** @type {number} */ n) => 440 * 2 ** ((n - 69) / 12);
 /** the settings: how far each goes, by what steps, and its unit. log: equal turns are equal ratios */
@@ -185,15 +187,27 @@ function lay() {
   for (let i = 0; i < SLOTS; ++i) { const q = x.parts[i], tr = q ? track(q, x.len, names.indexOf(q.prog), i) : copy(empty), now = s.tracks[i]; if (same(now, tr)) continue; const deep = now && same(now.patterns, tr.patterns) && Object.keys(tr).every(k => k in now) && Object.keys(now).every(k => k in tr);
     if (deep) { for (const k of Object.keys(tr)) if (!same(now[k], tr[k])) ops.push(O.set(['tracks', i, k], tr[k])); } else ops.push(O.set(['tracks', i], tr)); }
   if (s.bpm !== x.bpm) ops.push(O.set(['bpm'], x.bpm)); s.sections.forEach((q, k) => { if (q.bars !== Math.max(1, x.len / 16)) ops.push(O.set(['sections', k, 'bars'], Math.ceil(x.len / 16))); });
-  if (ops.length) Doc.dispatch(ops, { label: 'THE SOUND', history: false });
+  if (ops.length) A.roomDispatch(ops, { label: 'THE SOUND', history: false });
 }
 /** @param {any} x a step's set */
 function set(x) { if (!x || !x.scene && !x.v) return; const going1 = going(), next = x.scene && x.scene !== st.scene; if (x.scene) { st.scene = x.scene; st.v = copy(SCENES[x.scene].v); } Object.assign(st.v, copy(x.v || {})); if (next && going1) C.exec('transport.stop'); lay(); if (next && going1) go(); }
 const put = (/** @type {Vals} */ v) => { Object.assign(st.v, v); lay(); };
 const going = () => A.playing() || (!!A.chart && A.chart().state === 'PLAYING');
 let soon = 0;
+function cancelStart() {
+  clearTimeout(soon);
+  soon = 0;
+}
 /** the music on, a tenth of a second from now: a song that comes with its own PLAY is heard before its gain has come down, and thumps */
-const go = () => { if (going() || soon) return; soon = 1; setTimeout(() => { soon = 0; if (!mine() || going()) return; if (!C.describe('transport.loop').on) C.exec('transport.loop', {}); C.exec('transport.play'); }, 100); };
+const go = () => {
+  if (going() || soon) return;
+  soon = setTimeout(() => {
+    soon = 0;
+    if (!mine() || going() || (U.room.paused && U.room.phase !== 'show')) return;
+    if (!C.describe('transport.loop').on) C.exec('transport.loop', {});
+    C.exec('transport.play');
+  }, 100);
+};
 
 // ---- what is counted
 /** values worked out from the others, so that a check can speak of what is heard: two tones' beats, how far apart they are */
@@ -268,7 +282,9 @@ A.roomKinds.sound = /** @type {any} */ ({
     s.tracks = Array.from({ length: SLOTS }, () => copy(empty)); s.scenes.forEach((/** @type {any} */ q) => { q.pats = s.tracks.map(() => 0); if (q.padMute) q.padMute = q.padMute.slice(0, SLOTS); }); A.setSong(JSON.stringify(s), null, { label: room.title }); empty = copy(M.song.tracks[0]);
     Object.assign(st, { scene: '', v: {}, was: -1, kept: false }); set(room.lesson[0].set); U.room.track = 0;
   },
+  close: cancelStart,
   step() {
+    cancelStart();
     const k = U.room.step, l = A.room().lesson; U.room.busy++;
     try { if (!l[k].set || !l[k].set.scene) { if (k !== st.was + 1 && k !== st.was) { let from = k; while (from > 0 && !(l[from].set && l[from].set.scene)) --from; for (let i = from; i < k; ++i) { set(l[i].set); if (l[i].to) put(l[i].to); } } }
       if (!(l[k].keep && k === st.was + 1 && changes() && l[k].set && l[k].set.scene === st.scene)) set(l[k].set); // (what you made goes on into the step that keeps it)
@@ -278,7 +294,7 @@ A.roomKinds.sound = /** @type {any} */ ({
   begin() { Object.assign(st, { from: copy(st.v), kept: false, tried: new Set(), flips: 0, raw: [], good: 0, near: null }); const w = ((step() || {}).check || {}).swept; st.lo = st.hi = w ? st.v[w.k] : 0; },
   keep() {
     const was = copy({ scene: st.scene, v: st.v });
-    return () => { Object.assign(st, was); };
+    return () => { cancelStart(); Object.assign(st, was); };
   },
   loop() { go(); },
   met(/** @type {any} */ c) { if (c.carried) return st.kept; const s = scoreOf(c); return s ? s.ok : undefined; },

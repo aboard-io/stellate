@@ -12,7 +12,8 @@
 'use strict';
 const M = window.S88, A = window.S88App, C = window.S88C, U = window.S88State.U, O = window.S88Ops, Doc = window.S88Doc, L = window.S88L, W = window.S88World, N = window.S88Line, E = window.S88Edits;
 const step = () => /** @type {any} */ (A.roomStep()), mine = () => { const r = A.room(); return !!r && r.surface === 'line' && !!U.room.id; };
-const wait = (/** @type {number} */ ms) => new Promise(res => setTimeout(res, ms)), copy = (/** @type {any} */ v) => JSON.parse(JSON.stringify(v));
+const wait = (/** @type {number} */ ms) => A.roomWait(ms);
+const copy = (/** @type {any} */ v) => JSON.parse(JSON.stringify(v));
 const PARTS = ['TUNE', 'SECOND', 'LOW NOTE'], ROOT = 60;
 const fresh = () => ({ id: '', line: /** @type {LineNote[]} */ ([]), other: /** @type {LineNote[]} */ ([]), low: 0, exact: /** @type {Record<string, number>} */ ({}), sound: 'Flute, model', sound2: 'Koto, model', lowSound: 'Harmonium, model',
   hear: ['TUNE', 'SECOND', 'LOW NOTE'], slide: 240, rate: 0, behind: 0, laid: /** @type {string[]} */ ([]), picked: '' });
@@ -26,7 +27,9 @@ const msStep = () => 15000 / (M.song.bpm || 120);
 const place = () => { if (!A.playing() || !M.heardSteps || !now.len) return null; return M.heardSteps() % now.len; };
 const going = () => A.playing() || (!!A.chart && A.chart().state === 'PLAYING');
 const go = () => { if (going()) return; if (!C.describe('transport.loop').on) C.exec('transport.loop', {}); C.exec('transport.play'); };
-const write = (/** @type {Op[]} */ ops, /** @type {string} */ label, keep = true) => { if (ops.length) Doc.dispatch(ops, { label, history: keep }); };
+const write = (/** @type {Op[]} */ ops, /** @type {string} */ label, keep = true) => {
+  if (ops.length) A.roomDispatch(ops, { label, history: keep });
+};
 const size = () => { const n = Math.max(N.size(st.line), N.size(st.other), 16); return Math.min(256, Math.ceil(n / 16) * 16); };
 
 // ---- the line in the song

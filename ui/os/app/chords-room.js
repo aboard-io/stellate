@@ -10,7 +10,8 @@
 'use strict';
 const M = window.S88, A = window.S88App, C = window.S88C, U = window.S88State.U, O = window.S88Ops, E = window.S88Edits, Doc = window.S88Doc, L = window.S88L, W = window.S88World, X = window.S88Changes;
 const step = () => /** @type {any} */ (A.roomStep()), mine = () => { const r = A.room(); return !!r && r.surface === 'changes' && !!U.room.id; };
-const wait = (/** @type {number} */ ms) => new Promise(res => setTimeout(res, ms)), copy = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
+const wait = (/** @type {number} */ ms) => A.roomWait(ms);
+const copy = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
 const TAP = 7, PARTS = ['CHORDS', 'BASS', 'TUNE'];
 /** @typedef {{ word: string, notes?: number[], len: number }} Place */
 const blank = () => ({ key: 'C', manner: 'held', bpm: 100, shape: false, tune: '', places: /** @type {Place[]} */ ([]), hits: /** @type {number[]} */ ([]), partials: /** @type {number[]} */ ([]), exact: false, full: false, hide: false, sel: -1 });
@@ -20,7 +21,9 @@ const did = { found: /** @type {number[]} */ ([]), wrong: 0, landed: 0, last: ''
 let was = -1, first = '', count = 0, lag = 0, raw = /** @type {number[]} */ ([]), t0 = [0, 1, 2], drum = -1, size = 0;
 const going = () => A.playing() || (!!A.chart && A.chart().state === 'PLAYING'); // (asked to play counts: the engine says so a moment later)
 const go = () => { if (going()) return; if (!C.describe('transport.loop').on) C.exec('transport.loop', {}); C.exec('transport.play'); };
-const write = (/** @type {Op[]} */ ops) => { if (ops.length) Doc.dispatch(ops, { label: 'CHORDS', history: false }); };
+const write = (/** @type {Op[]} */ ops) => {
+  if (ops.length) A.roomDispatch(ops, { label: 'CHORDS', history: false });
+};
 const band = () => Object.assign({ chords: 'Upright piano, model', bass: 'Upright bass, model', tune: 'Vibraphone, model' }, A.room() && A.room().band);
 
 // ---- the music: an example of the shelf, made from the places. (The bass comes first: a new song's first track plays one note at a time)

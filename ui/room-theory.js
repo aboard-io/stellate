@@ -167,6 +167,9 @@ window.S88Rooms.made.theory = async (el, g) => {
     const line = h('div', { class: 'th-octave' + (same ? ' same' : '') + (x.steps.concat(per).some((c, i, l) => i && c - l[i - 1] < 130) ? ' tight' : ''), dir: 'ltr', role: 'group', 'aria-label': msg('theory-notes-of', { name: x.name }) }, h('div', { class: 'th-keys', 'aria-hidden': 'true' }, per === 1200 ? Array.from({ length: 13 }, (_, i) => h('i', { class: [1, 3, 6, 8, 10].includes(i) ? 'b' : '', style: { left: at(i * 100) + '%' } })) : null),
       (many ? full : up).concat(n + 1).map(d => dot(d, 34, many)), !same && [n + 1].concat(down.slice().reverse()).map(d => dot(d, 132)), !same && h('small', { class: 'th-way', style: { top: '4px' } }, msg('theory-going-up')), !same && h('small', { class: 'th-way', style: { top: '172px' } }, msg('theory-coming-down')));
     pics = []; return h('article', { class: 'rcard th-one', 'data-id': x.id }, head(x), line, h('div', { class: 'th-side' },
+      h('p', { class: 'th-soft' }, x.id.startsWith('scale/korea/')
+        ? msg('theory-koto')
+        : msg('theory-model', { sound: A.worldSound(x) })),
       h('table', { class: 'th-cents' }, h('caption', { class: 'sr' }, msg('theory-notes-of', { name: x.name })), h('tbody', null, h('tr', null, h('th', { scope: 'row' }, msg('theory-cents')), (many ? [] : x.steps).map(c => h('td', null, String(Math.round(c * 10) / 10)))), x.ratios && h('tr', null, h('th', { scope: 'row' }, msg('theory-ratio')), x.ratios.map(q => h('td', null, q))))),
       many && h('p', null, msg('theory-each-step', { cents: Math.round(per / n * 10) / 10, count: n })), x.time && h('p', null, h('b', null, msg('theory-time')), ' ', x.time), x.parts && h('p', null, h('b', null, msg('theory-parts')), ' ', x.parts.join(', ')),
       h('p', { class: 'th-soft' }, x.king || x.rests ? msg('theory-rests-said') : '', ' ', fits ? '' : msg('theory-step-a-key')), ...facts(x))); };

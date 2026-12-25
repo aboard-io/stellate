@@ -169,6 +169,54 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
       await C.exec('theory.guide', { id: 'rhythm/caribbean/son-clave-3-2' }); assert.strictEqual(H.M.song.theory.guide, 'rhythm/caribbean/son-clave-3-2'); assert(!H.M.song.meter || !H.M.song.meter.cycleName, 'the metre is left alone');
       await C.exec('theory.use', { id: 'rhythm/north-india/tintal' }); assert.strictEqual(H.M.song.theory.guide, 'rhythm/caribbean/son-clave-3-2', 'kept beside a rhythm'); await C.exec('theory.guide', {}); assert.strictEqual(H.M.song.theory.guide, '');
     } finally { window.S88App.setSong(start); } };
+  const filled = () => M.song.tracks.filter(
+    (/** @type {Track} */ t) => t.patterns[0].notes.length
+  );
+  T['theory: a phrase leaves an occupied namesake alone'] = async () => {
+    blank();
+    const tr = M.song.tracks[1];
+    tr.name = 'AMADINDA';
+    tr.patterns[0].notes = [M.note({ s: 0, n: 45, l: 2, v: 88 })];
+    const before = JSON.parse(JSON.stringify(tr));
+    await C.exec('theory.use', { id: 'tuning/uganda/amadinda', play: true });
+    assert.deepStrictEqual(M.song.tracks[1], before);
+    assert.strictEqual(filled().length, 2);
+  };
+  const rast = {
+    name: 'Third', kind: 'melody', bpm: 96, keyed: 1, scale: 'scale/arab/rast',
+    parts: [{ name: 'THIRD', sound: 'Oud, model', text: 'e4@4' }], marks: []
+  };
+  T['theory: a third keeps its pitch over another tuning'] = async () => {
+    for (const id of ['', 'tuning/europe/just-seven', rast.scale]) {
+      blank();
+      if (id) await C.exec('theory.use', { id });
+      M.song.tracks[1].patterns[0].notes = [M.note({ s: 0, n: 60, l: 1 })];
+      await C.exec('theory.use', { thing: rast });
+      const note = filled()[1].patterns[0].notes[0];
+      const pitch = window.S88Sung.keyPitch(M.song.tuning, M.song.key, note.n);
+      assert.strictEqual(pitch + (note.x?.b?.[1] || 0), 63.5, id || 'equal');
+    }
+  };
+  T['theory: a scale and explicit tuning both survive insertion'] = async () => {
+    blank();
+    const tuning = 'tuning/europe/just-seven';
+    await C.exec('theory.use', { thing: { ...rast, tuning } });
+    assert.strictEqual(A.worldNow().scale?.id, rast.scale);
+    assert.strictEqual(A.worldNow().tuning?.id, tuning);
+    assert.deepStrictEqual(M.song.tuning, W.tuning(W.get(tuning)));
+  };
+  T['theory: sung examples fill melodic tracks in mode 0'] = async () => {
+    blank();
+    await C.exec('theory.use', { id: 'words/tuva/sygyt' });
+    assert(filled().some((/** @type {Track} */ t) => t.name === 'DRONE'));
+    for (const t of filled()) assert.strictEqual(t.mode, 0, t.name);
+  };
+  T['theory: each phrase uses one notation'] = async () => {
+    const x = { name: 'Mine', id: 'tuning/mine/check', kind: 'tuning', steps: [0, 200] };
+    const q = { d: 2, l: 3 };
+    assert(W.valid({ ...x, phrases: [[1], [q]] }));
+    for (const p of [[1, q], [q, 1]]) assert(!W.valid({ ...x, phrases: [p] }));
+  };
   T['theory: tuning phrases keep note lengths, filled tracks use mode 0, and a learner tuning saves and can be used again'] = async () => {
     const start = JSON.stringify(M.song), Room = A.pitchRoom, wasPatience = Room.patience;
     Room.patience = 0;
@@ -244,7 +292,14 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
       const x = W.get(id);
       assert(x, id + ' on shelf');
       assert.strictEqual(A.worldSound(x), sound, id + ' sound');
-      assert(window.S88L.presetNamed('patches', sound), sound + ' exists in presets');
+      const preset = window.S88L.presetNamed('patches', sound);
+      assert(preset, sound + ' exists in presets');
+      blank();
+      await C.exec('theory.use', { id, play: true });
+      const expected = window.S88L.patchFrom(preset);
+      assert.deepStrictEqual(filled()[0].patch, expected, id);
+      const preview = await A.worldSong(x);
+      assert.deepStrictEqual(preview.tracks[1].patch, expected, id);
     }
     assert.strictEqual(W.get('words/tuva/sygyt')?.region, 'Central and North Asia');
     // worldExampleOps keeps notes, bends, scale, tuning and words in one function (no wrappers)

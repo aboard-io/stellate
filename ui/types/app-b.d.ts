@@ -441,6 +441,7 @@ interface S88AppApi {
   fuxLoop(): void;
   fuxDemo(): boolean;
   fuxShowing(): boolean;
+  fuxEndDemo(): void;
   courseText(): string[];
   courseParse(name: string, text: string): any;
   consolePreview(typing?: string): { removed?: Set<number>, from: number, to: number, notes: { s: number, n: number, l: number }[], ghost: { s: number, n: number, l: number }[], error: string, cursor: number, sel: number[] | null, span: number[], drum: boolean, unit: string } | null;
@@ -608,6 +609,11 @@ interface RoomKnob { name: string; node: string; param: string; value: number; m
 interface S88AppApi {
   splRooms: string[]; splPaths: Record<string, string>;
   splModules: { lib: string; fn: string; title: string; group?: string; args: number[]; about: string }[];
+  roomWait(ms: number): Promise<void>;
+  roomExec: S88CApi['exec'];
+  roomDispatch: S88DocApi['dispatch'];
+  roomSong: S88AppApi['setSong'];
+  roomRefuses(id?: string): boolean;
   readRoom(src: string, genre?: string, form?: { name: string, lead: boolean, parts?: number[] }[], touch?: (name: string) => void): Promise<any>; genreForRoom(name?: string): any; roomGenre(): any; roomFit(): { ok: boolean, says: string[] } | null; roomPad(): { drum: boolean, steps: number, beat: number, rows: { label: string, n: number, root: boolean, ref: string }[], notes: Note[] } | null; roomTap(n: number, s: number): void; roomKinds: Record<string, { open: (room: any) => Promise<void>, met?: (c: any) => boolean | undefined, act?: (x: any) => Promise<boolean>, step?: () => void, begin?: () => void, keep?: () => () => void, close?: () => void, score?: (c: any) => RoomScore | null | undefined, replay?: boolean, loop?: () => void, playing?: () => boolean }>;
   /** pages that are studios: a tile on STUDIOS that opens the page */
   pageStudios: { id: string, page: string, title: string, about: string, icon: string }[];

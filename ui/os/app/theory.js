@@ -100,12 +100,16 @@ A.worldExampleOps = (s, x) => {
   const sameShelf = !!baseScale && baseScale === W.get(baseScale.id) &&
     (!y.steps || JSON.stringify(y.steps) === JSON.stringify(baseScale.steps));
   const scaleRec = sameShelf ? baseScale : ownScale;
-  const bendTune = ownScale && ownScale.steps ? W.tuning(ownScale) : null;
-  const key = y.bends || y.keyed ? ((s.key || 0) > 6 ? s.key - 12 : s.key || 0) : 0;
-  const off = (/** @type {number} */ n) => {
-    const k = ((n % 12) + 12) % 12;
-    return alone || !bendTune || !k ? 0 : (bendTune.scale[k - 1] - k * 100) / 100;
-  };
+  const tuning = typeof y.tuning === 'string' ? W.inSong(s, y.tuning) : null;
+  const rawTune = typeof y.tuning === 'object' ? y.tuning : null;
+  const source = tuning || scaleRec;
+  const target = rawTune || (source?.steps ? W.tuning(source) : null);
+  const key = y.bends || y.keyed ? (s.key > 6 ? s.key - 12 : s.key || 0) : 0;
+  if (alone) {
+    if (scaleRec?.steps) go(A.worldScaleOps(d, scaleRec, W.sort(scaleRec) === 'tuning'));
+    if (tuning) go(A.worldScaleOps(d, tuning, true));
+    if (rawTune) go([O.set(['tuning'], rawTune)]);
+  }
   for (let pi = 0; pi < q.parts.length; ++pi) {
     const part = q.parts[pi], raw = rawParts[pi] || {}, hasWords = !!raw.words;
     let t = d.tracks.findIndex((tr, i) => tr.mode < 2 && i > first && empty(tr));
@@ -115,7 +119,11 @@ A.worldExampleOps = (s, x) => {
       go(E.addTrack(d, { name: part.name, mode: 0 }));
     }
     first = t;
-    const trOps = [O.set(['tracks', t, 'name'], part.name), O.set(['tracks', t, 'mode'], hasWords ? 1 : 0), O.set(['tracks', t, 'div'], 1)];
+    const trOps = [
+      O.set(['tracks', t, 'name'], part.name),
+      O.set(['tracks', t, 'mode'], 0),
+      O.set(['tracks', t, 'div'], 1)
+    ];
     const lvl = raw.set && raw.set.level != null ? raw.set.level : raw.level;
     if (lvl != null) trOps.push(O.set(['tracks', t, 'level'], lvl));
     if (hasWords) trOps.push(O.set(['tracks', t, 'lang'], raw.lang || 'EN'), O.set(['tracks', t, 'sends'], [0, 0, 16]));
@@ -128,15 +136,26 @@ A.worldExampleOps = (s, x) => {
       if (fine) for (const op of patch.ops) if (op.type !== 'OFF') op.fine = (op.fine || 0) + fine;
       go([O.set(['tracks', t, 'patch'], patch)]);
     }
+    /** @type {Note[]} */
     let notes = hasWords ? wordNotes(raw, part.notes) : part.notes;
     const bends = y.bends && y.bends[part.name];
-    if (bends || key) {
+    const destination = d.tracks[t].tuning || d.tuning;
+    if (bends || key || source || rawTune) {
       notes = notes.map((n, i) => {
-        const [late, b] = (bends && bends[i]) || [0, null], v = off(n.n);
-        const out = /** @type {any} */ ({ ...n, n: Math.max(0, Math.min(127, n.n + key)) });
+        const [late, curve] = bends?.[i] || [0, null];
+        const out = { ...n, n: Math.max(0, Math.min(127, n.n + key)) };
         if (late) out.o = late;
-        const bend = b ? b.map((/** @type {number} */ z, /** @type {number} */ k) => k % 2 ? Math.round((z + v) * 100) / 100 : z) : v ? [0, v] : null;
-        if (bend) out.x = { ...(out.x || {}), b: bend };
+        // Bends are relative to the pitch the destination key already plays.
+        const pitch = window.S88Sung.keyPitch;
+        const want = pitch(target, s.key, out.n);
+        const have = pitch(destination, s.key, out.n);
+        const shift = (source || rawTune) && want != null && have != null ? want - have : 0;
+        const bend = curve || (shift ? [0, 0] : null);
+        if (bend) {
+          const b = bend.map((/** @type {number} */ z, /** @type {number} */ k) =>
+            k % 2 ? Math.round((z + shift) * 1e5) / 1e5 : z);
+          out.x = { ...out.x, b };
+        }
         return out;
       });
     }
@@ -144,20 +163,16 @@ A.worldExampleOps = (s, x) => {
   }
   if (alone) {
     go([O.set(['bpm'], x.bpm), ...d.sections.map((_, k) => O.set(['sections', k, 'bars'], Math.max(1, Math.ceil(q.len / 16))))]);
-    if (scaleRec && scaleRec.steps) go(A.worldScaleOps(d, scaleRec, W.sort(scaleRec) === 'tuning'));
-    else if (typeof y.tuning === 'string') {
-      const tn = W.inSong(d, y.tuning) || W.get(y.tuning);
-      if (tn) go(A.worldScaleOps(d, tn, true));
-    } else if (y.tuning && typeof y.tuning === 'object') go([O.set(['tuning'], y.tuning)]);
   }
   return { ops, t: first };
 };
 /** a scale's own way up and down, and its phrases, on a track of its own @param {Song} s @param {WorldThing} x */
 const phraseOps = (s, x) => {
-  let t = s.tracks.findIndex(tr => tr.mode < 2 && tr.name === W.trackName(x));
-  if (t < 0) t = s.tracks.findIndex(tr => tr.mode < 2 && empty(tr));
+  let t = s.tracks.findIndex(tr => tr.mode < 2 && empty(tr));
   let d = s; const /** @type {Op[]} */ ops = [], go = (/** @type {Op[]} */ l) => { ops.push(...l); d = O.applyAll(d, l); };
   if (t < 0) { if (s.tracks.length >= A.maxTracks()) return []; t = s.tracks.length; go(E.addTrack(s, { name: W.trackName(x), mode: 0 })); }
+  const preset = L.presetNamed('patches', A.worldSound(x));
+  if (preset) go([O.set(['tracks', t, 'patch'], L.patchFrom(preset))]);
   const notes = W.phrase(x, 60 + (W.fits(x) ? s.key || 0 : 0));
   const end = Math.max(16, ...notes.map(n => n.s + n.l)), len = Math.min(256, Math.ceil(end / 16) * 16);
   go([O.set(['tracks', t, 'name'], W.trackName(x)), O.set(['tracks', t, 'mode'], 0), O.set(['tracks', t, 'div'], 1)]);
@@ -188,7 +203,11 @@ A.worldSong = async x => {
   try {
     if (W.sort(x) === 'rhythm') { const r = A.worldRhythmOps(s, x); if (r) s = O.applyAll(s, r.ops); }
     else if (W.sort(x) === 'example') { const r = A.worldExampleOps(s, x); if (r) s = O.applyAll(s, r.ops); }
-    else { s = O.applyAll(s, A.worldScaleOps(s, x, W.sort(x) === 'tuning')); s.bpm = 96; s = O.applyAll(s, phraseOps(s, x)); const t = s.tracks.findIndex(q => q.name === W.trackName(x)), p = L.presetNamed('patches', A.worldSound(x)); if (p && L.patchFrom) s = O.apply(s, O.set(['tracks', t, 'patch'], L.patchFrom(p))); }
+    else {
+      s = O.applyAll(s, A.worldScaleOps(s, x, W.sort(x) === 'tuning'));
+      s.bpm = 96;
+      s = O.applyAll(s, phraseOps(s, x));
+    }
   } finally { A.U.track = was; }
   return s;
 };

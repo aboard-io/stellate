@@ -9,7 +9,7 @@
 'use strict';
 const M = window.S88, A = window.S88App, C = window.S88C, U = window.S88State.U, O = window.S88Ops, Doc = window.S88Doc, L = window.S88L, W = window.S88World;
 const step = () => /** @type {any} */ (A.roomStep()), mine = () => { const r = A.room(); return !!r && r.surface === 'rhythm' && !!U.room.id; };
-const wait = (/** @type {number} */ ms) => new Promise(res => setTimeout(res, ms));
+const wait = (/** @type {number} */ ms) => A.roomWait(ms);
 const TAPS = [6, 7]; // (the two last pads of the kit are your own hands: no rhythm here has so many drums)
 /** what is going on: the cycle, its track, the hits of the drums not heard now, how the pattern has been turned, your taps */
 const st = { id: '', t: 0, away: /** @type {Record<string, Note[]>} */ ({}), first: /** @type {string[]} */ ([]), turn: 0, was: -1, kept: false, lag: 0,
@@ -18,7 +18,9 @@ const thing = () => W.get(st.id), unit = () => { const r = thing(); return r && 
 const pat = () => { const tr = M.song.tracks[st.t]; return tr ? tr.patterns[tr.cur || 0] : null; };
 const rowOf = (/** @type {any} */ name) => { const r = thing(); return r ? W.rows(r).indexOf(String(name)) : -1; };
 const total = () => { const r = thing(); return r ? W.steps(r) : 16; };
-const write = (/** @type {Op[]} */ ops, /** @type {string} */ label, keep = true) => { if (ops.length) Doc.dispatch(ops, { label, history: keep }); };
+const write = (/** @type {Op[]} */ ops, /** @type {string} */ label, keep = true) => {
+  if (ops.length) A.roomDispatch(ops, { label, history: keep });
+};
 const notes = (/** @type {Note[]} */ l) => { const tr = M.song.tracks[st.t]; return O.set(['tracks', st.t, 'patterns', tr.cur || 0, 'notes'], l.slice().sort((a, b) => a.s - b.s || a.n - b.n)); };
 /** where the music is, in the pattern's own steps, or null @returns {number | null} */
 const place = () => { if (!A.playing() || !M.heardSteps) return null; return (M.heardSteps() - st.lag / msStep() / unit()) / unit(); };

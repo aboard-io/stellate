@@ -11,8 +11,20 @@ let aside = null;
 // a step that replaced the whole song (COMPOSE's NEW SONG and MIX IN, an open): undone or redone while playing, the
 // engine takes the song at the next bar, where it is (replaceSong), as MIX IN brought it in
 const wholeSong = (/** @type {HistoryEntry | undefined} */ e) => !!(e && e.ops && e.ops.some(o => Array.isArray(o.path) && !o.path.length));
-A.undo = () => { if (wholeSong(Doc.history[Doc.history.length - 1]) && M.replaceSoon) M.replaceSoon(); const l = Doc.undo(); Host.say(l ? 'Undone: ' + l : 'Nothing to undo'); return l; };
-A.redo = () => { if (wholeSong(Doc.future[Doc.future.length - 1]) && M.replaceSoon) M.replaceSoon(); const l = Doc.redo(); Host.say(l ? 'Redone: ' + l : 'Nothing to redo'); return l; };
+A.undo = () => {
+  if (Doc.refuseEdit?.()) return null;
+  if (wholeSong(Doc.history[Doc.history.length - 1]) && M.replaceSoon) M.replaceSoon();
+  const l = Doc.undo();
+  Host.say(l ? 'Undone: ' + l : 'Nothing to undo');
+  return l;
+};
+A.redo = () => {
+  if (Doc.refuseEdit?.()) return null;
+  if (wholeSong(Doc.future[Doc.future.length - 1]) && M.replaceSoon) M.replaceSoon();
+  const l = Doc.redo();
+  Host.say(l ? 'Redone: ' + l : 'Nothing to redo');
+  return l;
+};
 
 // ======================================================================= inits: every part has one
 A.INIT = {

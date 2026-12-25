@@ -253,7 +253,7 @@ views.band = c => {
       if (picker) { root.S88Kit.update(picker, { name: 'picker', label: msg('lesson-notes-genre'), source: 'lesson-genres', value: g.name }); }
     });
     hide(write, !pad); hide(band, !!pad); hide(dials, !!pad); hide(kin, !!pad); hide(hear, !!spec.listen || study);
-    off(hear, !C.when('room.example')); off(other, !C.when('room.another')); off(change, !!U.room.busy);
+    off(hear, !C.when('room.example')); off(other, !C.when('room.another')); off(change, !!U.room.busy && U.room.phase !== 'show');
     if (pad) {
       const at = pad.rows.map((/** @type {any} */ r) => r.n), draw = JSON.stringify([U.room.step, g.name, pad.steps, pad.rows, pad.notes.map((/** @type {any} */ n) => [n.s, n.n, n.l])]);
       if (el._key !== draw || !b.el.clientHeight) {

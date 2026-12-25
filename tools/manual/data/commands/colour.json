@@ -29,7 +29,7 @@
    ]
   },
   "colour.letter": {
-   "about": "Gives a block a letter. Without a letter, it takes the next one from A to D.",
+   "about": "Labels a block so you can mark repeated sections with the same letter. Omit the letter to cycle through A, B, C and D.",
    "needs": "a lesson in form or sound colour, open",
    "changes": "the lesson, not the song",
    "example": "room.open name=\"form-rondo\"\ncolour.letter block=2 letter=\"B\"",
@@ -82,7 +82,7 @@
    "about": "Gives a part another instrument.",
    "needs": "a lesson in form or sound colour, open",
    "changes": "the lesson's own song. The song you came from stays as it was",
-   "example": "room.open name=\"colour-voice\"\ncolour.sound part=\"OBOE\" name=\"Harp, model\"",
+   "example": "room.open name=\"colour-voice\"\nroom.step k=6\ncolour.sound part=\"OBOE\" name=\"Harp, model\"",
    "see": [
     "colour.octave",
     "colour.level"

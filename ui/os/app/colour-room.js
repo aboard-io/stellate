@@ -12,7 +12,7 @@
 'use strict';
 const M = window.S88, A = window.S88App, C = window.S88C, U = window.S88State.U, O = window.S88Ops, Doc = window.S88Doc, L = window.S88L, W = window.S88World;
 const step = () => /** @type {any} */ (A.roomStep()), asks = (/** @type {any} */ s) => s && s.check && s.check.piece || null, mine = () => { const r = A.room(); return !!r && r.surface === 'colour' && !!U.room.id; };
-const wait = (/** @type {number} */ ms) => new Promise(res => setTimeout(res, ms));
+const wait = (/** @type {number} */ ms) => A.roomWait(ms);
 const clone = (/** @type {any} */ v) => JSON.parse(JSON.stringify(v));
 const HAND = 7, MOST = 256; // (the pad your hand plays; a pattern's most steps)
 /** what is going on. score: the example as notes. order: which of its blocks, one after another. off: a part's blocks (as they stand) that are
@@ -21,7 +21,9 @@ const st = { id: '', t: /** @type {number[]} */ ([]), hand: -1, score: /** @type
   sound: /** @type {Record<string, string>} */ ({}), oct: /** @type {Record<string, number>} */ ({}), level: /** @type {Record<string, number>} */ ({}), fine: /** @type {Record<string, number>} */ ({}), own: /** @type {number[] | null} */ (null), letters: /** @type {string[]} */ ([]),
   secret: '', wrong: '', guessed: 0, was: -1, kept: false, lag: 0, taps: /** @type {any[]} */ ([]), raw: /** @type {number[]} */ ([]), n: 0, last: -1, count: 0, flash: 0, first: /** @type {string[]} */ ([]), view: /** @type {any} */ (null) };
 const thing = () => /** @type {any} */ (W.get(st.id)), names = () => st.score ? st.score.parts.map((/** @type {any} */ p) => p.name) : [], partOf = (/** @type {any} */ n) => names().indexOf(String(n));
-const write = (/** @type {Op[]} */ ops, /** @type {string} */ label) => { if (ops.length) Doc.dispatch(ops, { label, history: false }); };
+const write = (/** @type {Op[]} */ ops, /** @type {string} */ label) => {
+  if (ops.length) A.roomDispatch(ops, { label, history: false });
+};
 const short = (/** @type {string} */ says) => String(says).split(':')[0].trim();
 
 // ---- from what you have made to notes: the blocks in your order, less what is silent, each part where you put it
@@ -53,7 +55,11 @@ function patchOps(p) {
 /** an example of the shelf in the lesson's song @param {string} id */
 function use(id) {
   const x = W.get(id); if (!x) throw new Error('The shelf has no ' + id); const on = going(); if (on) C.exec('transport.stop');
-  A.setSong(JSON.stringify(A.INIT.song()), null, { label: x.name }); Object.assign(st, { id, score: W.score(x), off: {}, quiet: [], sound: {}, oct: {}, level: {}, fine: {}, own: null, secret: '', wrong: '' });
+  A.roomSong(JSON.stringify(A.INIT.song()), null, { label: x.name });
+  Object.assign(st, {
+    id, score: W.score(x), off: {}, quiet: [], sound: {}, oct: {},
+    level: {}, fine: {}, own: null, secret: '', wrong: ''
+  });
   const got = A.worldExampleOps(M.song, x); if (!got) return; write(got.ops, x.name); st.t = names().map((/** @type {string} */ n) => M.song.tracks.findIndex(t => t.name === n && t.mode < 2));
   const m = st.score.marks.length ? st.score.marks : [{ at: 0, len: st.score.len, says: x.name }]; st.blocks = m.map((/** @type {any} */ b) => ({ at: b.at, len: b.len, says: b.says, name: short(b.says) })); st.order = st.blocks.map((_, i) => i); blank();
   // (your own hand: a woodblock on the drum track, which nothing else here plays)

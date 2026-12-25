@@ -28,9 +28,14 @@ const live = (el, key, draw) => { if (el._live !== key) { el._live = key; draw()
 
 const close = () => {
   if (!now) return; const n = now; now = null;
-  cancelAnimationFrame(n.raf); if (n.view && n.view.close) n.view.close();
-  try { if (n.w && n.w.S88State.U.room.id) n.w.S88C.exec('room.leave'); } catch (e) { /* (it is going away) */ }
-  n.kernel.close(); n.el.remove();
+  cancelAnimationFrame(n.raf);
+  try {
+    const C = n.w?.S88C;
+    if (C?.when('room.leave')) C.exec('room.leave');
+  } finally {
+    try { n.view?.close?.(); }
+    finally { n.kernel.close(); n.el.remove(); }
+  }
 };
 
 /** @param {Element} stage @param {{ id: string, title?: string, about?: string, genre?: string }} what @param {{ keep?: (song: any, name: string) => void, source?: () => void, add?: (what: any) => void, map?: (id: string) => Promise<{ next: { id: string, title: string } | null, open: () => void } | null>, enter?: (id: string) => void }} [host] */
@@ -65,7 +70,11 @@ function build(n, what, host, say) {
   const steps = spec.lesson || [], title = theory ? spec.title : sentence(spec.title);
   n.el.setAttribute('aria-label', title);
   const step = () => A.roomStep(), ex = (/** @type {string} */ id, /** @type {any} */ a) => C.exec(id, a || {});
-  const c = { w, A, C, U, M, spec, h, kit: k, step, ex, live, add: () => { if (host.add && view.add) host.add(view.add()); }, say: (/** @type {string} */ s) => { say.textContent = s; } };
+  const c = {
+    w, A, C, U, M, spec, h, kit: k, step, ex, live,
+    add: () => { if (host.add && view.add && !A.roomRefuses()) host.add(view.add()); },
+    say: (/** @type {string} */ s) => { say.textContent = s; }
+  };
   const make = views[spec.surface]; if (!make) throw new Error('There is no page yet for a ' + spec.surface + ' lesson');
 
   const back = k.button(msg('lesson-room-back'), () => ex('room.back')), show = k.button(msg('lesson-room-show-me'), () => ex('room.show'), { title: msg('lesson-room-watch-and-listen-while-this-step') });
@@ -75,7 +84,9 @@ function build(n, what, host, say) {
   const framed = !!n.el.closest('.sys-ws-wrap'); // (its title and its script's button are there already)
   const head = h('header.lr-head', null, ...(framed ? [] : [h('h2.lr-title', null, title)]), dots, h('div.lr-tools', null,
     ...(host.source && !framed ? [k.button(msg('lesson-room-edit-spl'), host.source, { title: msg('lesson-room-the-lesson-s-script') })] : []),
-    ...(host.keep && !view.add ? [k.button(msg('lesson-room-keep-as-my-song'), () => host.keep(JSON.parse(JSON.stringify(M.song)), sentence(spec.title)), { title: msg('lesson-room-replace-the-open-song-with-the') })] : [])));
+    ...(host.keep && !view.add ? [k.button(msg('lesson-room-keep-as-my-song'), () => {
+      if (!A.roomRefuses()) host.keep(JSON.parse(JSON.stringify(M.song)), sentence(spec.title));
+    }, { title: msg('lesson-room-replace-the-open-song-with-the') })] : [])));
   // the step
   const count = h('span.lr-count', null), goal = h('h3.lr-goal', null), ask = h('p.lr-ask', null), learned = h('p.lr-learned', null);
   const meter = h('div.lr-meter', { role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('span.lr-span', null), h('span.lr-at', null)), score = h('p.lr-score', null);
@@ -110,7 +121,12 @@ function build(n, what, host, say) {
     });
     live(dots, R.step + ':' + R.done.join(), () => [...dots.children].forEach((li, i) => { li.className = R.done[i] ? 'is-done' : ''; const b = /** @type {HTMLElement} */ (li.firstElementChild); if (i === R.step && !fin) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }));
     live(bar, [fin, watching, R.won, R.step, s && (s.show || []).length, !!R.busy].join(':'), () => {
-      bar.hidden = false; back.disabled = !R.step || fin || watching; play.hidden = !!view.ownPlay; show.hidden = fin || !s || !(s.show || []).length; show.disabled = watching || !!R.busy; next.hidden = !steps.length;
+      bar.hidden = false;
+      back.disabled = !R.step || fin;
+      play.hidden = !!view.ownPlay;
+      show.hidden = fin || !s || !(s.show || []).length;
+      show.disabled = watching || !!R.busy;
+      next.hidden = !steps.length;
       next.set(fin ? msg('lesson-room-start-again') : R.step >= steps.length - 1 && (R.won || !after) ? msg('lesson-room-finish') : R.won ? msg('lesson-room-next') : msg('lesson-room-skip'));
       map.hidden = !after || !fin; on.hidden = !after || !fin || !after.next; if (after && after.next) on.set(msg('lesson-room-the-next-lesson', { name: after.next.title })); next.classList.toggle('lab-main', on.hidden); next.classList.toggle('is-won', !!R.won);
     });

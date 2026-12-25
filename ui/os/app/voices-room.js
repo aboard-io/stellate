@@ -13,12 +13,14 @@ const M = window.S88, A = window.S88App, C = window.S88C, U = window.S88State.U,
 /** @typedef {{ name: string, sound: string, notes: Sung[], on: boolean, cents: number, shift: number, moved: number }} Voice */
 /** @typedef {{ id: string, name: string, bpm: number, len: number, voices: Voice[] }} Made */
 const step = () => /** @type {any} */ (A.roomStep()), mine = () => { const r = A.room(); return !!r && r.surface === 'voices' && !!U.room.id; };
-const wait = (/** @type {number} */ ms) => new Promise(res => setTimeout(res, ms));
+const wait = (/** @type {number} */ ms) => A.roomWait(ms);
 const clone = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
 const st = { m: /** @type {Made} */ ({ id: '', name: '', bpm: 90, len: 16, voices: [] }), at: /** @type {number[]} */ ([]), vib: /** @type {number[][]} */ ([]), you: -1, youIs: '', was: -1, taken: false, lag: 0, snap: /** @type {Made | null} */ (null), first: /** @type {string[]} */ ([]),
   taps: /** @type {{ ms: number, ok: boolean, id: number }[]} */ ([]), raw: /** @type {number[]} */ ([]), count: 0, run: 0, last: -1, down: false, note: -1, held: 0, heldAt: 0, flash: 0, got: /** @type {Record<number, number>} */ ({}) };
 const thing = () => W.get(st.m.id), voice = (/** @type {any} */ name) => st.m.voices.find(v => v.name === String(name)), slot = () => (step() && step().slot) || 8, span = () => (step() && step().span) || st.m.len; // (a piece that goes round more than once is written in one round, and all the others follow)
-const write = (/** @type {Op[]} */ ops) => { if (ops.length) Doc.dispatch(ops, { label: 'THE VOICES', history: false }); };
+const write = (/** @type {Op[]} */ ops) => {
+  if (ops.length) A.roomDispatch(ops, { label: 'THE VOICES', history: false });
+};
 const msStep = () => 15000 / (M.song.bpm || 120);
 /** where the music is, in steps of the piece, or null @returns {number | null} */
 const place = () => { if (!A.playing() || !M.heardSteps) return null; const q = M.heardSteps() - st.lag / msStep(), n = st.m.len; return ((q % n) + n) % n; };
@@ -56,7 +58,13 @@ const tempo = (/** @type {number} */ b) => { st.m.bpm = b; if (M.song.bpm !== b)
 function lay() {
   const x = thing(), s0 = /** @type {Song} */ (clone(A.INIT.song())); if (!x) return; const got = A.worldExampleOps(s0, x); if (!got) return; let s = O.applyAll(s0, got.ops);
   st.at = st.m.voices.map(v => s.tracks.findIndex(t => t.name === v.name)); st.vib = st.at.map(t => (s.tracks[t].patch.mod || []).map((/** @type {any} */ q) => q.amt)); s = O.applyAll(s, E.addTrack(s, { name: 'YOU', mode: 0 })); st.you = s.tracks.length - 1; st.youIs = '';
-  const on = going(); if (on) C.exec('transport.stop'); A.setSong(JSON.stringify(s), null, { label: st.m.name, quiet: true }); U.track = U.room.track = st.at[0]; sync(); yours(); if (on) go();
+  const on = going();
+  if (on) C.exec('transport.stop');
+  A.roomSong(JSON.stringify(s), null, { label: st.m.name, quiet: true });
+  U.track = U.room.track = st.at[0];
+  sync();
+  yours();
+  if (on) go();
 }
 /** an example of the shelf, or one written in the lesson, taken as it stands @param {any} x */
 function use(x) {
