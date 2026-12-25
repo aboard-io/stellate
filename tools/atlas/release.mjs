@@ -22,6 +22,9 @@ const LEAVE = [
   'tests/atlas-kinds-stellate.test.mjs', 'tests/atlas-on-stellate',
   'ui/lib/atlas/source-song.js', 'tests/atlas-song.test.mjs',
   'tools/atlas/adapters/',
+  // (these look for places in Stellate)
+  'tests/browser/atlas-address.mjs', 'tests/browser/atlas-open.mjs',
+  'tests/browser/atlas-page.mjs', 'tests/browser/atlas-ways.mjs',
   'tools/atlas/release.mjs', 'tools/atlas/release/'
 ];
 
