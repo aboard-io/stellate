@@ -1,35 +1,89 @@
-# MUSIKDRAMA
+# MUSIKDRAMA: longing with no way out. A sighing motif over a chord that asks a question and is answered by
+# another question; it is raised, and raised again; a voice floats on the orchestra as one more instrument; and
+# only at the very end does the chord come home.
 let genre = {
-  name: "MUSIKDRAMA", group: "OPERA", year: 1865, place: "Munich", tempo: 72,
+  name: "MUSIKDRAMA", group: "OPERA", year: 1865, place: "Munich", tempo: [46, 58],
+  meter: "6/8",
   feel: {loose: true},
-  key: "E", scale: "minor", tune_scale: "minor",
+  key: "A", scale: "harmonic minor", tune_scale: "minor",
   harmony: {
     voicing: "sevenths",
-    verse: [[2, 5, 6, 2, 5, 6, 2, 5], [1, 6, {chord: 2, as: "dim"}, 5, 1, 6, {chord: 7, as: "dim"}, 5]],
-    chorus: [[2, 5, 6, 2, 5, 6, 2, 5], [1, {chord: 1, as: "7"}, 4, 2, {chord: 7, as: "dim"}, 3, 6, 5]],
-    bridge: [1, 5, 5, 1], settle: true, lean: true,
+    verse: [[{chord: 2, as: "m7b5"}, {chord: 2, as: "m7b5"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 4, as: "m7b5"}, {chord: 4, as: "m7b5"}, {chord: 7, as: "7"}, {chord: 7, as: "7"}]],
+    chorus: [[{chord: 6, as: "maj7"}, {chord: 2, as: "m7b5"}, {chord: 5, as: "7"}, 6, 4, {chord: 1, as: "7"}, {chord: 2, as: "m7b5"}, {chord: 5, as: "7"}]],
+    bridge: [{chord: 2, as: "m7b5"}, {chord: 5, as: "7"}, {chord: 4, as: "m7"}, {chord: 7, as: "7"}, {chord: 3, as: "maj7"}, {chord: 1, as: "7"}, {chord: 4, as: "m7"}, {chord: 5, as: "7"}],
+    lean: true,
   },
-  form: {plan: "arc"},
+  form: {
+    energy: [10, 30, 45, 70, 100, 30],
+    sections: [{role: "verse", name: "The question", bars: 8, with: ["voice", "drone", "texture"]}, {role: "verse", name: "Longing", bars: 8, with: ["bass", "chords", "voice", "counter"]}, {role: "chorus", name: "She sings", bars: 16, with: ["bass", "chords", "lead", "counter"]}, {role: "bridge", name: "Rising", bars: 16, tempo: [104, 122]}, {role: "chorus", name: "The height", bars: 8, tempo: [112, 88]}, {role: "outro", name: "Home at last", bars: 8, tempo: [80, 62], with: ["bass", "chords", "texture", "counter"]}],
+    key_change: -1,
+  },
   dials: {
-    tremolo: 25, layers: 0, rubato: 30, slows: 30, swells: 50, contrast: 35, touch: 70,
+    slides: 14, rich: 35, rubato: 40, hurries: 8, swells: 60, contrast: 35, touch: 78,
   },
-  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 11},
-  bass: {sound: "Double bass, model", player: "UPRIGHT", level: 1, reverb: 22},
-  chords: {
-    sound: "String section, sampled", player: "STRINGS", plays: "line", level: -1, pan: -12,
-    reverb: 33,
-  },
+  drums: {plays: false, cycle: true},
+  bass: {sound: "Double bass, model", player: "BASSES", reverb: 40},
+  chords: {sound: "Slow strings, sampled", player: "STRINGS", pan: -6, reverb: 46},
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "OPERA TENOR",
-    level: -2, pan: 12, echo: 10, reverb: 42, moves: {shape: "vibrato", depth: 2},
-    grows: {type: "TANK", low: 6, high: 16},
+    sound: "Soprano, sung", player: "ISOLDE", phrases: "long", sings: "OPERA SOPRANO", level: 4,
+    reverb: 40, moves: {shape: "vibrato", depth: 2},
   },
-  bassline: {style: "film low"},
-  comping: {style: "tremolo strings"},
+  bassline: {style: "low voices"},
+  comping: {style: "slow pads"},
   melody: {
-    style: "romantic", notes: [2, 6], rests: 6, chromatic: 38, phrases: {abcd: 3, aabc: 1},
+    style: "romantic", by: {sequence: 5, riff: 1}, notes: [2, 5], held: 96,
+    shape: {rises: 3, wave: 1}, leaps: 26, chromatic: 45, phrases: {aabc: 2, abcd: 2},
   },
-  counter: {sound: "French horn, model", plays: "counter", level: -9},
-  voice: {sound: "English horn, model", plays: "answers", level: -2},
-  style: {sound: "opera", mix: "OPERA", glue: 3},
+  percussion: {
+    sound: "Orchestral kit, sampled", steps: {tom: [0, 6, 7, 8, 9, 10, 11]}, bars: 1,
+    player: "TIMPANI", level: -2,
+  },
+  drone: {
+    sound: "Bass clarinet, model", plays: "held", player: "BASS CLAR.", octave: 1, level: -4,
+  },
+  rhythm: {sound: "Harp, model", plays: "arpeggio", player: "HARP", level: -6},
+  texture: {sound: "Oboe, model", plays: "held", player: "WOODWINDS", level: -6},
+  counter: {
+    sound: "French horn, model", plays: "counter", player: "HORNS", level: -8,
+  },
+  voice: {sound: "Cello, model", plays: "own", player: "CELLOS", level: 4},
+  style: {sound: "opera", mix: "CLASSICAL", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "A chord that asks and never gets its answer until the last page",
+    "A short sighing motif, raised again and again",
+    "The voice is one line in the orchestra",
+    "No songs with beginnings and ends: one endless melody",
+    "One very long swell",
+  ],
+  tempo: [40, 66],
+  meter: ["6/8"],
+  scale: ["harmonic minor", [0, 2, 3, 5, 7, 8, 9, 10, 11]],
+  chords: "many",
+  has: ["cello", "soprano", "french horn", "oboe", "bass clarinet", "harp", "slow strings"],
+  lacks: ["drum kit", "harpsichord", "piano"],
+  rhythm: "So slow that the beat dissolves. Phrases overlap, so nothing stops.",
+  melody: "Motifs of a few notes, moving by half steps, which stand for a person, an object or a wish and return changed.",
+  harmony: "Half-diminished and seventh chords follow one another without coming home. Each stands for the wish to resolve.",
+  instruments: "Cellos and low woodwind to begin, four horns or more, harp, full strings, a dramatic soprano.",
+  form: "Question, longing, the voice, rising, height, home.",
+  production: "An orchestra hidden under the stage: a blended sound without edges.",
+  who: "Richard Wagner; Engelbert Humperdinck and the early Richard Strauss after him",
+  where: "Munich and Bayreuth",
+  when: "From the 1850s to 1882; this one was first played in 1865",
+  from: ["German romantic opera", "symphonic poem"],
+  led_to: ["atonal music", "film scores built on motifs"],
+  hear: [
+    "Tristan und Isolde, Richard Wagner",
+    "Die Walküre, Richard Wagner",
+    "Parsifal, Richard Wagner",
+  ],
+  articles: ["Musikdrama", "Leitmotif", "Tristan chord"],
+  sure: "well",
+  own: ["Successors; the form as named here"],
+  cannot: [
+    "A motif cannot be tied to one meaning and brought back on another player at a chosen bar",
+  ],
 }

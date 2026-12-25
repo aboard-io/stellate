@@ -1,31 +1,84 @@
-# BEL CANTO
+# BEL CANTO: a slow song and a fast one. Over a plucked, rocking accompaniment the soprano draws a line that
+# seems to have no end and hardly moves; then the chorus brings news, the time doubles, and she sings the quick
+# part twice, the second time with fireworks.
 let genre = {
-  name: "BEL CANTO", group: "OPERA", year: 1831, place: "Milan", tempo: 70,
+  name: "BEL CANTO", group: "OPERA", year: 1831, place: "Milan", tempo: [50, 62], meter: "12/8",
   feel: {loose: true},
-  key: "E",
+  key: "F",
   harmony: {
-    verse: [[1, 1, 5, 5, 1, 4, 5, 1], [1, 1, 1, 1, 1, 5, 5, 1]],
-    chorus: [[1, 1, 5, 5, 1, 4, 5, 1], [1, {chord: 6, as: "7"}, 2, 2, 5, 5, 1, 1]],
-    bridge: [1, 5, 5, 1], settle: true, lean: true,
+    verse: [[1, 1, 5, 5, 5, 5, 1, 1], [1, 1, 2, 2, 5, 5, 1, 1]],
+    chorus: [[1, 1, 5, 1, 4, 1, 5, 1]], bridge: [6, 6, 2, 2, 6, {chord: 3, as: "major"}, 6, 5],
+    settle: true, lean: true,
   },
-  form: {plan: "arc"},
+  form: {
+    even: true,
+    sections: [{role: "intro", name: "Flute", bars: 2, with: ["bass", "chords", "voice"]}, {role: "verse", name: "Slow song", bars: 8, with: ["bass", "chords", "lead"]}, {role: "verse", name: "Second stanza", bars: 8, with: ["bass", "chords", "lead", "counter", "voice"]}, {role: "bridge", name: "News arrives", bars: 4, tempo: 150, with: ["bass", "chords", "texture", "rhythm"]}, {role: "chorus", name: "Quick song", bars: 8, tempo: 190, with: ["bass", "chords", "lead"]}, {role: "chorus", name: "With fireworks", bars: 8, tempo: 190, with: ["bass", "chords", "lead", "voice", "rhythm"]}, {role: "verse", name: "Close", bars: 4, tempo: [190, 170]}],
+    key_change: -1,
+  },
   dials: {
-    trills: 30, turns: 30, runs: 25, broken: 35, rubato: 40, pauses: 20, slows: 30, swells: 25,
+    graces: 16, turns: 18, melisma: 16, slides: 14, rubato: 35, pauses: 15, swells: 45,
+    contrast: 25,
   },
-  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 15},
-  bass: {sound: "Double bass, model", player: "UPRIGHT", level: 1, reverb: 21},
+  drums: {plays: false, cycle: true},
+  bass: {sound: "Double bass, model", player: "BASSES", reverb: 26},
   chords: {
-    sound: "String section, sampled", player: "STRINGS", plays: "line", level: -1, pan: -8,
-    reverb: 32,
+    sound: "Harp, model", player: "HARP", plays: "line", level: -4, pan: -10, reverb: 30,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "OPERA SOPRANO",
-    level: -2, pan: 9, echo: 10, reverb: 37, moves: {shape: "vibrato", depth: 2},
-    grows: {type: "TANK", low: 6, high: 16},
+    sound: "Soprano, sung", player: "SOPRANO", phrases: "long", sings: "OPERA SOPRANO",
+    level: 5, reverb: 34, moves: {shape: "vibrato", depth: 2},
   },
-  bassline: {style: "classical"},
-  comping: {style: "oompah"},
-  melody: {style: "aria"},
-  counter: {sound: "Flute, model", plays: "answers"},
-  style: {sound: "opera", mix: "OPERA", glue: 3},
+  bassline: {style: "romantic"},
+  comping: {style: "nocturne hand"},
+  melody: {
+    style: "aria", by: {song: 4, sequence: 1}, notes: [3, 7], held: 92, leaps: 20, chromatic: 6,
+  },
+  rhythm: {
+    sound: "String section, sampled", plays: "stabs", player: "STRINGS", level: 0,
+  },
+  texture: {sound: "Wide choir, sung", plays: "stabs", player: "CHORUS", level: 0},
+  counter: {
+    sound: "Cello, model", plays: "counter", player: "CELLOS", octave: -1, level: -2,
+  },
+  voice: {sound: "Flute, model", plays: "answers", player: "FLUTE", level: 0},
+  style: {sound: "opera", mix: "CLASSICAL", glue: 1},
+}
+
+let reading = {
+  defines: [
+    "One long line for the voice, joined from note to note",
+    "A plucked, rocking accompaniment that keeps out of the way",
+    "A slow song followed by a quick one",
+    "The quick song is sung twice, the second time adorned",
+    "Swelling and fading on a single held note",
+  ],
+  tempo: [42, 72],
+  meter: ["12/8"],
+  scale: ["major"],
+  chords: "few",
+  has: ["soprano", "singer", "harp", "flute", "choir", "cello"],
+  lacks: ["drum kit", "harpsichord", "piano"],
+  rhythm: "Broken chords in threes. The singer floats over them, taking time from one note to give it to another. The quick part gallops.",
+  melody: "It moves mostly by step and unfolds slowly, with turns and small runs that belong to the line. Each stanza is a little richer.",
+  harmony: "Very simple on purpose: home and the fifth for bars on end, so that the voice makes the tension.",
+  instruments: "Voice; harp or plucked strings; a flute or clarinet that begins the tune; strings and chorus for the interruption.",
+  form: "Slow song in two stanzas, a passage in which something happens, quick song twice, a close.",
+  production: "An Italian theatre in a horseshoe of boxes. The orchestra never covers the voice.",
+  who: "Vincenzo Bellini, Gaetano Donizetti and Gioachino Rossini; the singers Giuditta Pasta and Maria Malibran, later Maria Callas and Joan Sutherland",
+  where: "Milan, Naples and Paris",
+  when: "About 1810 to 1845. The name was used for it afterwards",
+  from: ["opera seria", "the Italian singing schools"],
+  led_to: ["Verdi", "grand opera", "the piano nocturne"],
+  hear: [
+    "Norma, Casta diva, Vincenzo Bellini",
+    "Lucia di Lammermoor, Gaetano Donizetti",
+    "Il barbiere di Siviglia, Gioachino Rossini",
+  ],
+  articles: ["Bel canto", "Cabaletta", "Vincenzo Bellini"],
+  sure: "well",
+  own: ["The singers named; tempo; harmony"],
+  cannot: [
+    "A note cannot swell and fade by itself while it is held",
+    "The quick song keeps the slow one's metre",
+  ],
 }

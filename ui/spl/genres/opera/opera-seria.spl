@@ -1,34 +1,73 @@
-# OPERA SERIA
+# OPERA SERIA: a hero alone on the stage. The strings play the whole tune before he opens his mouth; he sings
+# it, says the opposite in the minor with almost nobody behind him, and then sings the first part again with
+# every ornament he has.
 let genre = {
-  name: "OPERA SERIA", from: "CONTINUO", year: 1724, place: "London", tempo: 88,
+  name: "OPERA SERIA", from: "CONTINUO", year: 1724, place: "London", tempo: [88, 104],
+  meter: "4/4",
   feel: {on: 8, loose: false},
-  key: "C", scale: "major", tune_scale: "major",
+  scale: "major", tune_scale: "major",
   harmony: {
-    voicing: "jazz", verse: [[1, 5, 6, 1, 4, 5, 1, 5], [1, 1, 4, 5, 4, 5, 5, 1]],
-    chorus: [[1, 5, 6, 1, 4, 5, 1, 5], [6, 2, 5, 1, 4, 2, 5, 1]], bridge: [4, 4, 5, 5],
-    settle: false,
+    verse: [[1, 5, 1, 4, 6, 2, 5, 1], [1, 1, 4, 5, 1, {chord: 2, as: "7"}, 5, 5]],
+    chorus: [[1, 5, 1, 4, 5, 1, 5, 1]],
+    bridge: [6, 2, 6, {chord: 3, as: "major"}, 6, 2, {chord: 3, as: "major"}, 6], settle: true,
   },
-  form: {plan: "arc", even: true},
+  form: {
+    energy: "auto",
+    sections: [{role: "chorus", name: "Ritornello", bars: 8, with: ["bass", "chords", "texture", "voice"]}, {role: "verse", name: "A", bars: 16, with: ["bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Ritornello", bars: 4, with: ["bass", "chords", "texture", "voice"]}, {role: "bridge", name: "B", bars: 8, with: ["bass", "chords", "lead"], tempo: 90}, {role: "verse", name: "A, adorned", bars: 16, with: ["bass", "chords", "lead", "counter", "voice"], tempo: [100, 92]}, {role: "chorus", name: "Ritornello", bars: 8, with: ["bass", "chords", "texture", "voice"]}],
+  },
   dials: {
-    trills: 30, graces: none, turns: 20, runs: 20, varies: 35, broken: none, strum: none,
-    rubato: 20, pauses: 15, slows: none, echoes: 15,
+    trills: 14, graces: 16, melisma: 10, runs: 8, varies: 30, strum: none, rubato: none,
+    slows: 15, contrast: 40, touch: none,
   },
-  drums: {reverb: 12},
-  bass: {sound: "Cello, model", player: "CELLO", reverb: 24},
-  chords: {
-    sound: "String section, sampled", player: "STRINGS", plays: "chords", level: 0, pan: -11,
-    reverb: 28, grows: none,
-  },
+  bass: {level: 1, reverb: 28},
+  chords: {level: -6, pan: -12, reverb: 26},
   lead: {
-    phrases: "pairs", sings: "OPERA SOPRANO", level: -1, pan: -1, echo: 0, reverb: 31,
-    moves: none, grows: {type: "HALL 16", low: 4, high: 14},
+    sound: "Soprano, sung", player: "THE HERO", sings: "OPERA SOPRANO", level: 4, reverb: 32,
   },
-  bassline: {style: "classical"},
-  comping: {style: "eighth notes"},
+  bassline: {style: "walking continuo"},
   melody: {
-    style: "aria", by: {song: 3, sequence: 3}, notes: [5, 12], phrases: {abac: 2, aaab: 1},
+    style: "aria", by: {sequence: 3, song: 3}, notes: [3, 7], leaps: 30, chromatic: 0,
   },
-  counter: {sound: "Violin, model", plays: "answers"},
-  voice: {sound: "Oboe, model", plays: "answers"},
-  style: {sound: "opera", mix: "OPERA", glue: 2},
+  texture: {
+    sound: "String quartet, model", plays: "unison", player: "VIOLINS", level: 6,
+  },
+  counter: {sound: "Violin, model", plays: "answers", player: "VIOLIN", level: 2},
+  voice: {sound: "Oboe, model", plays: "thirds", player: "OBOES", level: 0},
+  style: {sound: "opera", glue: 1},
+}
+
+let reading = {
+  defines: [
+    "One high voice, alone with the orchestra",
+    "The strings state the tune before the singer enters",
+    "A first part, a contrasting one, and the first again",
+    "The return is covered with ornaments",
+    "Harpsichord and cello under everything",
+  ],
+  tempo: [80, 116],
+  meter: ["4/4"],
+  scale: ["major", "minor"],
+  chords: "many",
+  has: ["soprano", "singer", "violins", "oboe", "harpsichord", "cello"],
+  lacks: ["drum kit", "piano"],
+  rhythm: "A strong, regular pulse from the walking bass. The singer pulls against it only at cadences.",
+  melody: "Phrases built as sequences, one step higher or lower each time, with long runs on a single vowel.",
+  harmony: "Bright and simple in the first part; the second goes to the related minor.",
+  instruments: "High voice, strings, two oboes, harpsichord, cello. Heroes were often sung by castrati; now by women or countertenors.",
+  form: "Ritornello, A, ritornello, B, A adorned, ritornello. An opera is a chain of such arias with quick recitative between them.",
+  production: "A theatre with boxes: the singer at the front of the stage, a band of twenty to thirty below.",
+  who: "George Frideric Handel, Johann Adolf Hasse, Nicola Porpora; Metastasio wrote the words; Senesino and Cuzzoni sang",
+  where: "Naples and Venice, London, Dresden, Vienna",
+  when: "About 1710 to 1770",
+  from: ["Venetian opera", "basso continuo"],
+  led_to: ["classical opera", "oratorio"],
+  hear: [
+    "Giulio Cesare, George Frideric Handel",
+    "Rinaldo, George Frideric Handel",
+    "Artaserse, Leonardo Vinci",
+  ],
+  articles: ["Opera seria", "Da capo aria", "George Frideric Handel"],
+  sure: "well",
+  own: ["Tempo; size of the band"],
+  cannot: ["No recitative: it would need speech rhythm and Italian words"],
 }
