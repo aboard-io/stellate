@@ -78,8 +78,8 @@ struct Solid {
                 const float wall = radius - side, lid = half.z - std::fabs(q.z);
                 if (r + std::min(wall, lid) <= best.depth) return;
                 const Vec away = side > 0 ? Vec { q.x / side, q.y / side, 0 } : Vec { 1, 0, 0 };
-                best = { wall < lid ? away : Vec { 0, 0, std::copysign(1.f, q.z) },
-                         r + std::min(wall, lid) };
+                const Vec cap { 0, 0, std::copysign(1.f, q.z) };
+                best = { normal(wall < lid ? away : cap), r + std::min(wall, lid) };
                 return;
             }
             const float k = side > radius ? 1 - radius / side : 0;
