@@ -1,36 +1,91 @@
-# DRAMASCORE
+# DRAMASCORE: a small life seen closely. Mallets and hand drums turn a figure that never quite repeats, a piano
+# drops a few notes over it, and strings hold their breath.
 let genre = {
-  name: "DRAMASCORE", from: "SPACEOPERA", year: 1999, tempo: 100,
-  feel: {loose: false},
-  key: "D", tune_scale: "penta major",
+  name: "DRAMASCORE", from: "SPACEOPERA", year: 1999, place: "Los Angeles", tempo: [92, 108],
+  feel: {loose: true},
+  key: ["C", "G", "A#"], tune_scale: "penta major",
   harmony: {
-    voicing: "sevenths", follow: "stay", verse: [[1, 1, 1, 1], [1, 4, 1, 5]],
-    chorus: [[1, 5, 6, 4], [6, 4, 1, 5]], bridge: [4, 1, 2, 5], held: true, lean: false,
-    split: false,
+    follow: "stay",
+    verse: [[{chord: 1, as: "sus2"}, {chord: 1, as: "sus2"}, 4, 4], [1, 1, {chord: 5, as: "sus4"}, 4]],
+    chorus: [[{chord: 1, as: "add9"}, 5, 4, 4], [6, 4, {chord: 1, as: "add9"}, 5]],
+    bridge: [6, 6, 4, 4], held: true, settle: false,
+  },
+  form: {
+    sections: [{role: "intro", name: "Mallets", bars: 4, with: ["chords", "percussion"]}, {role: "verse", name: "Street", bars: 8, with: ["chords", "bass", "percussion", "rhythm"]}, {role: "verse", name: "Window", bars: 8, with: ["chords", "bass", "lead", "texture"]}, {role: "chorus", name: "Street", bars: 8}, {role: "bridge", name: "Room", bars: 8, with: ["lead", "texture", "bass"], tempo: [70, 76]}, {role: "chorus", name: "Street", bars: 8}, {role: "verse", name: "Mallets", bars: 4, with: ["chords", "lead", "percussion"], tempo: [94, 80]}],
   },
   dials: {
-    trills: none, runs: none, tremolo: 15, layers: 30, broken: 25, fills: none, rubato: 15,
-    accents: none,
+    trills: none, runs: none, varies: 30, room: 20, strum: 8, fills: none, rubato: 12,
+    swells: 20, accents: none, contrast: none, space: 66,
   },
   drums: {
     kick: [],
     snare: [],
+    open_hat: [],
     tom: [],
-    rim: [0, 3, 6, 9, 12],
-    echo: 60, reverb: 60, effect: none,
+    then: none,
+    plays: false, kit: "Hand drum kit, model", level: 0, echo: 20, reverb: 40,
   },
-  bass: {reverb: 43, effect: {type: "chorus", amount: 60, mix: 100}},
+  bass: {sound: "Upright bass, model", player: "BASS", level: 10, reverb: 26},
   chords: {
-    sound: "Soft saw pad", player: "PAD", level: -2, pan: -7, chorus: 40, echo: 30, reverb: 60,
-    effect: {type: "flanger", amount: 30, mix: 80},
-    moves: {shape: "wobble", depth: 25, every: "4 bars"},
-    grows: {type: "CLOUD", low: 10, high: 28},
+    sound: "Marimba, model", player: "MARIMBA", level: -2, pan: -16, echo: 18, reverb: 36,
   },
   lead: {
-    sound: "Grand piano, model", player: "CONCERT GRAND", phrases: "long", level: -1,
-    dark: 2, pan: 25, chorus: 0, echo: 75, reverb: 60, moves: none,
+    sound: "Grand piano, model", player: "PIANO", phrases: "long", level: 3, dark: 2, pan: 16,
+    echo: 35, reverb: 58,
   },
-  comping: {style: "piano ballad"},
-  melody: {style: "soft piano", by: {tones: 3, song: 2}, leaps: 24},
-  style: {glue: 2},
+  bassline: {style: "sub"},
+  comping: {
+    style: "minimal", by: "broken", notes: [7, 10],
+    figures: [[0, 4, 1, 4, 7, 4], [0, 4, 7, 4, 1], [4, 0, 4, 7, 8, 4]],
+    phrases: {aaab: 2, abab: 1},
+  },
+  melody: {
+    style: "soft piano", by: {tones: 3, song: 2}, notes: [1, 4], rests: 34, leaps: 28,
+  },
+  percussion: {
+    sound: "World kit, model", plays: "hand drums",
+    steps: {rim: [0, {at: 3, chance: 70}, 6, {at: 7, chance: 40}, 10, {at: 14, chance: 60}], bell: [0, {at: 8, chance: 65}, {at: 11, chance: 40}], open_hat: [{at: 4, chance: 30}]},
+    player: "TABLAS", level: 12,
+  },
+  rhythm: {
+    sound: "Vibraphone, model", plays: "arpeggio", player: "VIBES", level: -8,
+  },
+  texture: {
+    sound: "Slow strings, model", plays: "held", player: "STRINGS", level: -10,
+  },
+  style: {sound: "ambient", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "Percussion that makes the tune: marimba, bells, hand drums",
+    "A short figure that goes round, a little changed each time",
+    "A sparse, soft piano with long gaps",
+    "Open chords that are neither sad nor glad",
+    "An orchestra held back until it is wanted",
+  ],
+  tempo: [88, 112],
+  meter: ["4/4"],
+  scale: ["penta major", "major"],
+  chords: "few",
+  has: ["marimba", "piano", "strings", "dayan|bayan", "vibraphone"],
+  lacks: ["singer", "drum kit", "brass", "synth"],
+  rhythm: "An even, light pulse in uneven groups, passed among wood, metal and skin.",
+  melody: "Two or three notes, a rest, and one more. The mallets have more to say than the piano.",
+  harmony: "Two or three open chords with a second or a fourth in place of the third.",
+  instruments: "Marimba, vibraphone, tabla, bongos and small metal; piano; a few strings. Its composer changes the band with each film.",
+  form: "Short cues. A figure starts, others join it, and it stops without a close.",
+  production: "Close microphones, a wide soft echo, odd small sounds at the edges.",
+  who: "Thomas Newman",
+  where: "Los Angeles",
+  when: "1999",
+  from: ["minimal music", "ambient music", "gamelan and Indian drumming, heard from far off"],
+  led_to: ["music for advertisements and drama series"],
+  hear: ["American Beauty, Thomas Newman, 1999", "Road to Perdition, Thomas Newman, 2002"],
+  articles: ["Thomas Newman", "American Beauty (score)", "Film score"],
+  sure: "fairly",
+  own: [
+    "Which drums, the open chords, and what it is made from. The article says only that percussion led",
+  ],
+  cannot: ["No detuned mandolin or bowed metal among them"],
 }

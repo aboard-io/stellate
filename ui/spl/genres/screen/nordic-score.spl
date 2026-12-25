@@ -1,29 +1,85 @@
-# NORDIC SCORE
+# NORDIC SCORE: dread that comes nearer. One drum far off, low strings that slide down and never arrive, a
+# cello, and a voice in the walls, all in one long swell.
 let genre = {
-  name: "NORDIC SCORE", from: "DRAMASCORE", year: 2015, place: "Reykjavík", tempo: 70,
-  scale: "phrygian", tune_scale: "phrygian",
+  name: "NORDIC SCORE", from: "DRAMASCORE", year: 2015, place: "Reykjavík", tempo: [58, 72],
+  key: ["D", "C", "C#"], scale: "phrygian", tune_scale: "phrygian",
   harmony: {
-    verse: [[1, 1, 1, 1], [1, 1, 6, 1]], chorus: [[1, 2, 7, 1], [1, 6, 3, 7]],
-    bridge: [2, 4, 3, 2],
+    verse: [1, 1, 1, 1], chorus: [[1, 1, {chord: 2, as: "major"}, 1], [1, 1, 7, 1]],
+    bridge: [6, 6, 1, 1],
+  },
+  form: {
+    energy: [15, 30, 50, 75, 100, 40, 10],
+    sections: [{role: "verse", name: "Far off", bars: 8, with: ["drums", "drone", "texture"]}, {role: "verse", name: "Cello", bars: 8, with: ["drone", "lead", "texture"]}, {role: "verse", name: "Nearer", bars: 8, with: ["drums", "bass", "drone", "lead", "texture"]}, {role: "chorus", name: "Here", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "drone", "counter"]}, {role: "chorus", name: "Over us", bars: 8}, {role: "bridge", name: "After", bars: 8, with: ["lead", "chords", "voice"]}, {role: "verse", name: "Gone", bars: 4, with: ["drone", "texture"], tempo: [90, 70]}],
   },
   dials: {
-    tremolo: 10, room: 25, drone: 25, layers: none, broken: none, swells: 40, contrast: none,
-    space: 65,
+    slides: 35, varies: none, room: 25, strum: none, rubato: 15, swells: 55, space: 70,
+    wear: 12,
   },
   drums: {
-    kick: [0],
-    tom: [8],
-    rim: [],
+    kick: [{at: 0, hard: true}, {at: 2, chance: 45}],
+    tom: [{at: 8, chance: 80}, {at: 10, chance: 30}],
+    plays: true, steady: true, kit: "Orchestral kit, sampled", level: 30, dark: 2, reverb: 58,
   },
-  bass: {level: 3, reverb: 39},
-  chords: {sound: "String section, sampled", player: "STRING SECTION", pan: -6},
+  beat: {style: "sparse"},
+  bass: {
+    sound: "Bass section, model", player: "BASSES", slides: true, level: 2, reverb: 40,
+    effect: {type: "hard", amount: 25, mix: 35},
+  },
+  chords: {
+    sound: "Slow strings, model", player: "STRINGS", level: 0, pan: -6, echo: 0, reverb: 56,
+  },
   lead: {
-    sound: "Cello, model", player: "CELLO", pan: 29, moves: {shape: "vibrato", depth: 1},
+    sound: "Cello, model", player: "CELLO", level: 24, dark: 1, echo: 0, reverb: 56,
   },
-  bassline: {style: "drone"},
-  comping: {style: "film strings"},
+  comping: {style: "slow pads"},
   melody: {
-    style: "long tones", notes: [1, 3], range: [-4, 6], leaps: 22,
+    style: "long tones", notes: [1, 3], triplets: 0, range: [-4, 5], leaps: 14,
     phrases: {"a-b-": 2, abac: 1},
   },
+  drone: {
+    sound: "Swelling string drone", plays: "drone", player: "LOW DRONE", level: -6,
+  },
+  texture: {sound: "Choir oohs, model", plays: "held", player: "VOICES", level: -24},
+  counter: {
+    sound: "Contrabassoon, model", plays: "held", player: "LOW REEDS", level: -12,
+  },
+  voice: {
+    sound: "Grand piano, model", plays: "skeleton", player: "FAR PIANO", level: -4,
+  },
+  style: {mix: "NORDIC"},
+}
+
+let reading = {
+  defines: [
+    "Low drums and basses from the first bar",
+    "Real players, recorded and then worked over like tape",
+    "Long notes, hardly a tune",
+    "One slow growth from silence to weight",
+    "A solo cello, and a voice used as an instrument",
+  ],
+  tempo: [52, 76],
+  meter: ["4/4"],
+  scale: ["phrygian", "minor"],
+  chords: "few",
+  has: ["cello", "bass section", "choir", "drone", "orch kick"],
+  lacks: ["drum kit", "brass", "guitar", "bells"],
+  rhythm: "A drum like a slow pulse. Nothing else moves faster than a bow.",
+  melody: "One to three notes a bar, close together. The basses slide down and start again.",
+  harmony: "One minor chord with the flat second leaning on it. Changes are of loudness and colour.",
+  instruments: "Drums, basses and cellos, low woodwind, a solo cello, a wordless singer, electronic treatment of all of them.",
+  form: "A single swell: far off, nearer, here, gone.",
+  production: "Orchestra recorded live, then cut, slowed and layered. A great deal of low end and a long tail.",
+  who: "Jóhann Jóhannsson, Hildur Guðnadóttir; Robert Aiki Aubrey Lowe, voice",
+  where: "Icelandic composers, working in Berlin, Copenhagen and Hollywood",
+  when: "About 2010 to now",
+  from: ["drone music", "minimal music", "ambient music", "church and brass music"],
+  led_to: ["scores of slow thrillers and series"],
+  hear: ["Sicario, Jóhann Jóhannsson, 2015", "Joker, Hildur Guðnadóttir, 2019"],
+  articles: ["Jóhann Jóhannsson", "Hildur Guðnadóttir", "Sicario (soundtrack)"],
+  sure: "well",
+  own: ["Joker, the cities, the flat second and the sliding basses"],
+  cannot: [
+    "The orchestra is not cut up and played back: a little drive and a long reverb stand for that",
+    "No halldorophone",
+  ],
 }

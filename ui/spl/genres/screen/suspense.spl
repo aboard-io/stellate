@@ -1,27 +1,85 @@
-# SUSPENSE
+# SUSPENSE: strings and nothing else, muted. A chord with a major seventh over a minor third, chopped in quick
+# notes under a line that goes nowhere, and once the high shriek.
 let genre = {
-  name: "SUSPENSE", from: "HORRORSCORE", year: 1960, place: "Los Angeles", tempo: 120, key: "E",
+  name: "SUSPENSE", from: "HORRORSCORE", year: 1960, place: "Los Angeles", tempo: [138, 156],
+  feel: {loose: false},
+  key: ["D", "C#", "D#"], tune_scale: "harmonic minor",
   harmony: {
-    verse: [[1, 1, 1, 1], [1, 1, 2, 1]], chorus: [[1, 2, 3, 2], [1, 6, 1, 2]],
-    bridge: [2, 7, 1, 2],
+    voicing: "sevenths", verse: [[1, 1, 1, 1], [1, 1, 6, 1]],
+    chorus: [[1, 1, {chord: 2, as: "dim"}, 1], [1, 1, 4, {chord: 7, as: "dim"}]],
+    bridge: [{chord: 2, as: "dim"}, {chord: 7, as: "dim"}, {chord: 2, as: "dim"}, {chord: 5, as: "aug"}],
   },
-  dials: {tremolo: 45, drone: 20, clusters: 25, swells: 40},
+  form: {
+    sections: [{role: "verse", name: "Flight", bars: 8, with: ["chords", "bass", "lead"]}, {role: "verse", name: "Flight", bars: 8, with: ["chords", "bass", "lead", "counter"]}, {role: "bridge", name: "The house", bars: 8, with: ["bass", "voice", "texture"], tempo: [50, 54]}, {role: "chorus", name: "Flight", bars: 8, with: ["chords", "bass", "lead", "counter"]}, {role: "chorus", name: "Knife", bars: 4, with: ["bass", "rhythm"], tempo: 84}, {role: "verse", name: "After", bars: 8, with: ["bass", "voice", "texture"], tempo: [52, 42]}],
+  },
+  dials: {
+    tremolo: 15, stops: none, pauses: 10, swells: 35, accents: 45, contrast: 50,
+  },
   drums: {
+    kick: [],
+    snare: [],
+    open_hat: [],
     tom: [],
-    rim: [],
-    plays: false, level: 0, reverb: 25,
+    plays: false, level: 0, reverb: 20, effect: {type: "warm", amount: 30, mix: 60},
   },
-  bass: {
-    sound: "Double bass, model", reverb: 14, effect: {type: "warm", amount: 40, mix: 70},
-  },
+  bass: {player: "BASSES", level: 2, reverb: 16},
   chords: {
-    sound: "String section, sampled", player: "STRING SECTION", level: -1, pan: -5, chorus: 30,
-    echo: 10, reverb: 35, effect: {type: "chorus", amount: 60, mix: 90},
-    moves: {shape: "tremolo", depth: 20, every: "1/8"},
+    sound: "Viola section, model", player: "VIOLAS", level: -9, pan: -10, reverb: 24,
   },
-  lead: {
-    sound: "Violin, model", player: "VIOLIN", phrases: "vary", dark: 1, pan: 9, chorus: 30,
-    reverb: 39, grows: {type: "TAPE", low: 6, high: 18},
+  lead: {dark: 1, pan: 12, reverb: 28},
+  comping: {
+    style: "film pulse", by: "pulse", notes: [12, 16],
+    rhythms: [[0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15]], held: 35, moves: 12,
   },
-  melody: {style: "suspense"},
+  melody: {
+    notes: [4, 8], offbeat: 20, held: 80, rests: 10, leaps: 14, chromatic: 20,
+    chorus: {higher: 3},
+  },
+  rhythm: {
+    sound: "Violin section, model", plays: "stabs",
+    line: [[0, 7, 3], [4, 7, 3], [8, 7, 3], [12, 7, 3]],
+    player: "HIGH VIOLINS", octave: 1, level: 2,
+  },
+  texture: {
+    sound: "Tremolo strings, model", plays: "held", player: "SHAKING STRS", level: -12,
+  },
+  counter: {
+    sound: "Cello section, model", plays: "counter", player: "CELLOS", level: 2,
+  },
+  voice: {sound: "Viola, model", plays: "own", player: "LONE VIOLA", level: 6},
+}
+
+let reading = {
+  defines: [
+    "Strings alone, with mutes on",
+    "A minor chord with a major seventh, never settled",
+    "Quick chopped notes that repeat",
+    "Short cells, not tunes",
+    "High repeated shrieks for the shock",
+  ],
+  tempo: [134, 160],
+  meter: ["4/4"],
+  scale: ["harmonic minor", "minor"],
+  chords: "few",
+  has: ["violin", "viola", "cello", "bass section", "tremolo strings"],
+  lacks: ["drum kit", "singer", "brass", "piano", "orch", "synth"],
+  rhythm: "Driven: eighths and sixteenths without a drum. Then almost still, one bow at a time.",
+  melody: "Two or three notes that turn round each other and climb a step. Nothing long enough to sing.",
+  harmony: "A minor triad with the seventh a half step under home, and diminished chords. The bass stays while the top bites.",
+  instruments: "Violins, violas, cellos and basses, muted. The mutes come off for the murder.",
+  form: "Blocks that return as they were: flight, waiting, flight, the attack, and a slow dying away.",
+  production: "Dry and close, one colour, which its composer matched to a film in black and white.",
+  who: "Bernard Herrmann, for Alfred Hitchcock",
+  where: "Los Angeles",
+  when: "1960",
+  from: ["string music of Béla Bartók and Igor Stravinsky", "radio drama scores"],
+  led_to: ["slasher film scores", "minimal thriller scores"],
+  hear: ["Psycho, Bernard Herrmann, 1960", "Cape Fear, Bernard Herrmann, 1962"],
+  articles: ["Bernard Herrmann", "Psycho (1960 film)"],
+  sure: "well",
+  own: ["Cape Fear, the tempo, and Bartók and Stravinsky as sources"],
+  cannot: [
+    "No mutes on the models: a darker tone stands for them",
+    "The shriek is one new repeated note, without the slide before it",
+  ],
 }

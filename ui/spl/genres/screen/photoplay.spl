@@ -1,33 +1,76 @@
-# PHOTOPLAY
+# PHOTOPLAY: a book of cues for a silent picture. A pianist, a violinist and a cellist turn from mystery to
+# hurry to love as the scene changes, with hardly a breath between.
 let genre = {
-  name: "PHOTOPLAY", group: "FILM SCORE", year: 1913, place: "Cleveland", tempo: 100,
-  feel: {swing: 62, on: 8, loose: true},
-  key: "E", scale: "harmonic minor", tune_scale: "minor",
+  name: "PHOTOPLAY", group: "FILM SCORE", year: 1913, place: "Cleveland", tempo: [96, 112],
+  feel: {on: 8, loose: true},
+  key: ["G", "C", "D"], scale: "harmonic minor", tune_scale: "harmonic minor",
   harmony: {
-    verse: [[1, 1, 4, 5, 1, 6, 5, 1], [1, {chord: 2, as: "dim"}, 5, 1, 4, 1, 5, 1]],
-    chorus: [[1, 1, 4, 5, 1, 6, 5, 1], [1, 6, {chord: 2, as: "dim"}, 5, 1, {chord: 7, as: "dim"}, 5, 1]],
-    bridge: [1, 5, 5, 1], settle: true, lean: true,
+    verse: [[1, 1, {chord: 7, as: "dim"}, 1, 4, 1, 5, 1], [1, {chord: 7, as: "dim"}, 1, 5, 1, 4, {chord: 5, as: "7"}, 1]],
+    chorus: [[1, 1, 5, 5, 1, 4, {chord: 5, as: "7"}, 1], [1, {chord: 7, as: "dim"}, 1, {chord: 7, as: "dim"}, 4, 1, 5, 1]],
+    bridge: [3, 6, 4, 3, 6, 4, {chord: 7, as: "7"}, 3], settle: true,
   },
-  form: {plan: "arc"},
+  form: {
+    plan: "arc", even: true,
+    sections: [{role: "verse", name: "Mysterioso", bars: 8, with: ["bass", "chords", "lead"], tempo: [66, 72]}, {role: "chorus", name: "Hurry", bars: 8, tempo: [136, 150]}, {role: "bridge", name: "Love scene", bars: 8, with: ["bass", "chords", "lead", "counter"], tempo: [62, 70]}, {role: "verse", name: "The villain", bars: 8, with: ["bass", "chords", "counter"], tempo: 76}, {role: "chorus", name: "Hurry", bars: 8, tempo: [144, 160]}, {role: "bridge", name: "Love scene", bars: 8, with: ["bass", "chords", "lead", "counter"], tempo: [66, 58]}],
+    key_change: -1,
+  },
   dials: {
-    trills: 15, runs: 25, tremolo: 30, hands: 10, rubato: 20, hurries: 25, contrast: 40,
+    trills: 8, runs: 20, tremolo: 45, rubato: 25, pauses: 12, accents: 25, contrast: 45,
   },
   drums: {plays: false, kit: "Orchestral kit, sampled", reverb: 5},
-  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 1, reverb: 16},
+  bass: {sound: "Upright piano, model", player: "PIANO", level: -12, reverb: 12},
   chords: {
-    sound: "String section, sampled", player: "STRINGS", plays: "line", level: -1, pan: -22,
-    reverb: 27,
+    sound: "Upright piano, model", player: "PIANO", level: -12, pan: -10, reverb: 16,
   },
   lead: {
-    sound: "Grand piano, model", player: "PIANO", phrases: "long", sings: "OPERA SOPRANO",
-    level: -1, pan: 11, echo: 10, reverb: 27, moves: {shape: "vibrato", depth: 2},
-    grows: {type: "TANK", low: 6, high: 16},
+    sound: "Violin, model", player: "VIOLIN", phrases: "pairs", level: 10, pan: 16, reverb: 18,
   },
   bassline: {style: "romantic"},
-  comping: {style: "romantic chords"},
+  comping: {
+    style: "romantic chords", by: {pulse: 3, broken: 2}, notes: [8, 12], held: 80,
+  },
   melody: {
-    style: "romantic", by: {song: 2, sequence: 2, arpeggio: 1}, notes: [4, 10], chromatic: 26,
+    style: "romantic", by: {song: 2, sequence: 3}, notes: [4, 8], range: [-2, 9], chromatic: 16,
     phrases: {aabb: 2, abac: 2},
   },
-  style: {sound: "vintage", mix: "SCORE", air: true, glue: 3},
+  counter: {sound: "Cello, model", plays: "counter", player: "CELLO", level: 6},
+  style: {sound: "vintage", mix: "SCORE", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "Short pieces filed by mood and speed: hurry, mystery, love, storm",
+    "Quick changes from one to the next",
+    "A pianist, an organist or a small orchestra in the theatre",
+    "Shaking chords and diminished sevenths for danger",
+    "Written to be cut off or gone round again at any bar",
+  ],
+  tempo: [92, 116],
+  meter: ["4/4"],
+  scale: ["harmonic minor", "minor", "major"],
+  chords: "many",
+  has: ["piano", "violin", "cello"],
+  lacks: ["singer", "drum", "synth", "guitar"],
+  rhythm: "Each cue has its own speed, from a creep to a gallop. The players follow the screen.",
+  melody: "Runs and turns for the hurry, a sweet arched tune for love, low creeping steps for the villain.",
+  harmony: "Minor, with diminished chords held and shaken. The love scene goes to the major key next door.",
+  instruments: "In one survey half the theatres had an organ, a quarter a piano alone and a quarter two or more players.",
+  form: "A chain of cues. The leader chose them from the theatre's library with a cue sheet for each film.",
+  production: "Live in the dark, under the noise of the audience and the projector.",
+  who: "John Stepan Zamecnik, J. Bodewalt Lampe, Ernö Rapée",
+  where: "Theatres of the United States; the Sam Fox company printed Zamecnik's pieces in Cleveland",
+  when: "About 1910 to 1929",
+  from: ["melodrama music", "salon pieces", "light opera"],
+  led_to: ["film scores of the 1930s", "cartoon music"],
+  hear: [
+    "Sam Fox Moving Picture Music, J. S. Zamecnik, 1913",
+    "Motion Picture Moods, edited by Ernö Rapée, 1924",
+  ],
+  articles: ["Photoplay music", "John Stepan Zamecnik", "Film score"],
+  sure: "well",
+  own: ["Rapée, what the cues sound like, and the speeds"],
+  cannot: [
+    "No theatre organ with its drums and birds",
+    "The tunes are new, and nothing is cut to a picture",
+  ],
 }

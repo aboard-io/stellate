@@ -1,42 +1,91 @@
-# GOLDEN AGE
+# GOLDEN AGE: a studio orchestra of the 1930s. Brass proclaim the title, the violins take the love theme, the
+# same tunes come back changed, and the picture ends on a broad chord.
 let genre = {
-  name: "GOLDEN AGE", group: "FILM SCORE", year: 1938, place: "Los Angeles", tempo: 112,
+  name: "GOLDEN AGE", group: "FILM SCORE", year: 1935, place: "Los Angeles", tempo: [88, 108],
   feel: {loose: true},
-  key: "E", scale: "lydian", tune_scale: "lydian",
+  key: ["D", "F", "A#"],
   harmony: {
-    verse: [[1, 6, 4, 5, 1, 6, 5, 1], [1, 2, 1, 2, 6, 2, 5, 1]],
-    chorus: [[1, 6, 4, 5, 1, 6, 5, 1], [1, {chord: 3, as: "major"}, 6, 2, 1, 2, 5, 1]],
-    bridge: [4, 4, 5, 5], lean: true, split: true,
+    verse: [[1, {chord: 3, as: "major"}, 4, {chord: 4, as: "minor"}, 1, 6, 2, 5], [1, {chord: 1, as: "aug"}, 4, {chord: 4, as: "m6"}, 1, {chord: 6, as: "7"}, 2, 5]],
+    chorus: [[1, 1, {chord: 6, as: "major"}, 4, 2, 5, 1, 1], [1, 5, 6, {chord: 3, as: "major"}, 4, 2, {chord: 5, as: "7"}, 1]],
+    bridge: [6, 2, {chord: 7, as: "dim"}, {chord: 3, as: "7"}, 6, {chord: 4, as: "minor"}, 1, 5],
+    settle: true, lean: true, split: true,
   },
-  form: {plan: "arc"},
-  dials: {trills: 20, runs: 20, imitation: 15, rubato: 30, slows: 25, swells: 40},
+  form: {
+    plan: "arc", even: true,
+    sections: [{role: "chorus", name: "Title", bars: 8}, {role: "verse", name: "Love theme", bars: 8, with: ["bass", "chords", "voice", "texture", "counter"], tempo: [76, 82]}, {role: "verse", name: "Love theme", bars: 8, with: ["bass", "chords", "lead", "voice", "texture", "counter"], tempo: [80, 88]}, {role: "bridge", name: "Danger", bars: 8, tempo: [104, 120]}, {role: "chorus", name: "Title", bars: 8, tempo: 100}, {role: "verse", name: "Love theme", bars: 4, with: ["bass", "chords", "voice", "texture"], tempo: [80, 70]}, {role: "chorus", name: "The end", bars: 4, tempo: [88, 62]}],
+    key_change: -1,
+  },
+  dials: {
+    runs: 10, imitation: 20, strum: 10, rubato: 35, slows: 25, swells: 45, contrast: 35,
+  },
   drums: {
-    kick: [0, 8],
-    tom: [0, 8, 14],
-    kit: "Orchestral kit, sampled", reverb: 31, effect: {type: "warm", amount: 30, mix: 60},
+    kick: [{at: 0, chance: 70}],
+    open_hat: [{at: 0, chance: 18}],
+    tom: [0, {at: 12, chance: 35}, {at: 14, chance: 45}],
+    then: [{kick: [], tom: [{at: 8, chance: 30}], open_hat: []}],
+    steady: true, kit: "Orchestral kit, sampled", level: 6, reverb: 34,
   },
   beat: {style: "march"},
-  bass: {
-    sound: "Double bass, model", player: "UPRIGHT", level: 2, reverb: 17,
-    effect: {type: "warm", amount: 40, mix: 70},
-  },
+  bass: {sound: "Bass section, model", player: "BASSES", level: 4, reverb: 26},
   chords: {
-    sound: "String section, sampled", player: "STRINGS", pan: 1, chorus: 30, echo: 10,
-    reverb: 37, effect: {type: "chorus", amount: 60, mix: 90},
-    moves: {shape: "tremolo", depth: 20, every: "1/8"},
+    sound: "String ensemble, model", player: "STRINGS", level: -6, pan: -6, reverb: 38,
   },
   lead: {
-    sound: "Brass section, model", player: "HORNS", sings: "OPERA SOPRANO", level: -1,
-    dark: 1, pan: -1, chorus: 30, echo: 15, reverb: 47, moves: {shape: "vibrato", depth: 1},
-    grows: {type: "TAPE", low: 6, high: 18},
+    sound: "Brass section, model", player: "BRASS", level: 18, dark: 1, pan: 6, reverb: 42,
   },
   bassline: {style: "romantic"},
-  comping: {style: "film strings"},
-  melody: {
-    style: "film theme", by: {song: 4, sequence: 1}, notes: [3, 8], leaps: 48, chromatic: 24,
+  comping: {
+    style: "romantic chords", by: {pads: 3, strokes: 2}, notes: [2, 4], held: 96,
   },
-  percussion: {sound: "Orchestral kit, sampled", plays: "gongs", level: -3},
-  counter: {sound: "French horn, model", plays: "counter", level: -5},
-  voice: {sound: "Violin, model", plays: "thirds", level: -2},
-  style: {sound: "orchestral", mix: "SCORE"},
+  melody: {
+    style: "film theme", by: {song: 4, sequence: 1}, notes: [3, 6], triplets: 12, leaps: 52,
+    chromatic: 14,
+  },
+  texture: {sound: "Harp, model", plays: "arpeggio", player: "HARP", level: -16},
+  counter: {
+    sound: "French horn, model", plays: "counter", player: "HORNS", level: -6,
+  },
+  voice: {
+    sound: "Violin section, model", plays: "own", player: "VIOLINS", level: 20,
+  },
+  style: {sound: "orchestral", mix: "SCORE", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "A symphony orchestra of the studio, in the manner of the late Romantics",
+    "A tune of its own for each person and idea, which returns changed",
+    "Brass for the title, high strings for the lovers",
+    "Rich chords that slide by half steps",
+    "Music that follows what is seen, almost without a rest",
+  ],
+  tempo: [84, 112],
+  meter: ["4/4"],
+  scale: ["major", "harmonic minor"],
+  chords: "many",
+  has: ["brass", "violin", "string ensemble", "harp", "french horn", "orch kick"],
+  lacks: ["singer", "drum kit", "guitar", "synth"],
+  rhythm: "The beat bends to the picture. A march for the title, broad and held back for love, quick for danger. The kettledrums mark the ends of lines.",
+  melody: "Wide leaps up, long notes, and a fall by step. The same tune is given to brass, to violins and to one horn.",
+  harmony: "Major, with borrowed minor chords and secondary dominants. The bass often moves by a half step where the ear expects a fifth.",
+  instruments: "Strings in many parts, horns, trumpets and trombones, harp, kettledrums and cymbals.",
+  form: "Title music states the main tunes. The scenes take them up in turn: love, danger, triumph. A short broad close goes under the last words on the screen.",
+  production: "One orchestra on one stage, the conductor watching the film. Few microphones and a warm hall.",
+  who: "Max Steiner, Erich Wolfgang Korngold, Alfred Newman",
+  where: "The film studios of Los Angeles, by composers trained in Vienna and on Broadway",
+  when: "From about 1933 into the 1950s",
+  from: ["late Romantic opera", "symphonic poem", "operetta", "photoplay music"],
+  led_to: ["space opera scores", "symphonic fantasy scores"],
+  hear: [
+    "King Kong, Max Steiner, 1933",
+    "The Adventures of Robin Hood, Erich Wolfgang Korngold, 1938",
+    "Kings Row, Erich Wolfgang Korngold, 1942",
+  ],
+  articles: ["Max Steiner", "Erich Wolfgang Korngold", "Film score"],
+  sure: "well",
+  own: ["Tempos, and which chords are borrowed"],
+  cannot: [
+    "There is no picture, so nothing is matched to a footstep or a slammed door",
+    "Kettledrums are recorded, and play without a pitch",
+  ],
 }

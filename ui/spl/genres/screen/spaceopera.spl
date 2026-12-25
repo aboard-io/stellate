@@ -1,30 +1,84 @@
-# SPACEOPERA
+# SPACEOPERA: the symphonic adventure score of the late 1970s. A brass fanfare in triplets over hammered chords,
+# a broad second tune in the strings, a battle in the middle, and the fanfare again.
 let genre = {
-  name: "SPACEOPERA", from: "GOLDEN AGE", year: 1979, tempo: 116, scale: "major",
-  tune_scale: "major",
+  name: "SPACEOPERA", from: "GOLDEN AGE", year: 1977, place: "London", tempo: [100, 116],
+  feel: {loose: false},
+  key: ["A#", "C", "F"],
   harmony: {
-    verse: [[1, 4, 5, 1, 6, 4, 5, 1], [1, 1, 4, 4, 5, 5, 1, 1]],
-    chorus: [[1, 4, 5, 1, 6, 4, 5, 1], [1, {chord: 3, as: "major"}, 4, 4, 1, 5, 1, 1]],
+    verse: [[1, 4, 1, {chord: 7, as: "major"}, 4, 1, 2, 5], [1, 1, {chord: 7, as: "major"}, 4, 1, 6, 4, 5]],
+    chorus: [[1, 1, {chord: 7, as: "major"}, 4, 1, 1, 4, 5], [1, 5, {chord: 7, as: "major"}, 4, 1, 4, 5, 1]],
+    bridge: [{chord: 1, as: "minor"}, {chord: 1, as: "minor"}, {chord: 6, as: "major"}, {chord: 6, as: "major"}, {chord: 4, as: "minor"}, {chord: 4, as: "minor"}, 5, 5],
+    lean: false, split: false,
+  },
+  form: {
+    sections: [{role: "chorus", name: "Main title", bars: 8}, {role: "verse", name: "Second theme", bars: 8, with: ["bass", "chords", "voice", "counter"]}, {role: "chorus", name: "Main title", bars: 8}, {role: "verse", name: "Far away", bars: 8, with: ["bass", "chords", "voice", "texture"], tempo: [72, 76]}, {role: "bridge", name: "Battle", bars: 8, tempo: 116}, {role: "chorus", name: "Main title", bars: 8, tempo: 104}, {role: "verse", name: "Last chord", bars: 2, with: ["drums", "bass", "chords", "lead", "counter", "percussion"], tempo: [84, 56]}],
   },
   dials: {
-    trills: 15, imitation: none, fills: 20, rubato: none, slows: none, swells: 35, accents: 30,
-    contrast: 35,
+    trills: 8, imitation: none, strum: none, fills: 20, rubato: none, slows: none, swells: 30,
+    accents: 45, contrast: 40,
   },
   drums: {
-    snare: [4, 12],
-    reverb: 26,
+    kick: [0, {at: 8, chance: 45}],
+    snare: [0, 3, 4, 8, {at: 10, chance: 50}, 12, {at: 14, chance: 60}, {at: 15, chance: 40}],
+    open_hat: [{at: 0, chance: 30}],
+    tom: [0, {at: 14, chance: 35}],
+    then: [{snare: [0, 4, 8, 10, 11, 12]}],
+    steady: false, level: -13, reverb: 30,
   },
-  chords: {
-    player: "STRING SECTION", level: 1, pan: -12, reverb: 41,
-    grows: {type: "BBD", low: 8, high: 24},
-  },
-  lead: {
-    sound: "Trumpet, model", player: "TRUMPET", level: 0, pan: 19, reverb: 45, grows: none,
-  },
+  bass: {player: "LOW STRINGS", reverb: 20},
+  chords: {level: -7, pan: -12},
+  lead: {sound: "Trumpet, model", player: "TRUMPETS", level: 2, dark: 0, pan: 14},
   bassline: {style: "film low"},
-  comping: {style: "romantic chords"},
-  melody: {style: "film theme"},
-  percussion: {sound: "Orchestral kit, sampled", plays: "second drum", level: -3},
-  counter: {sound: "Brass section, model", plays: "stabs", level: 8},
-  voice: {sound: "French horn, model", plays: "counter", level: -2},
+  comping: {
+    style: "film pulse", by: {pulse: 3, strokes: 2}, notes: [4, 8], triplets: 18,
+  },
+  melody: {
+    style: "fanfare", by: {song: 4, sequence: 1}, notes: [3, 6], triplets: 34, held: 90,
+    ends: [5, 8, 1], leaps: 60, phrases: {abac: 3, aaba: 1},
+  },
+  percussion: {
+    sound: "Orchestral kit, sampled", plays: "second drum", player: "TIMPANI", level: -4,
+  },
+  texture: {
+    sound: "Celesta, model", plays: "arpeggio", player: "CELESTA", level: -12,
+  },
+  counter: {
+    sound: "Brass section, model", plays: "stabs", player: "TROMBONES", level: 12,
+  },
+  voice: {
+    sound: "Violin section, model", plays: "own", player: "VIOLINS", level: 25,
+  },
+  style: {glue: 3},
+}
+
+let reading = {
+  defines: [
+    "A full symphony orchestra, and no electronics to speak of",
+    "A brass fanfare in triplets for the hero",
+    "Hammered chords from the whole band under it",
+    "A tune for each person, place and idea",
+    "A broad second tune for the strings",
+  ],
+  tempo: [96, 120],
+  meter: ["4/4"],
+  scale: ["major", "mixolydian", "minor"],
+  chords: "many",
+  has: ["trumpet", "brass", "violin", "string ensemble", "orch snare"],
+  lacks: ["singer", "drum kit", "synth", "guitar"],
+  rhythm: "A march. The tune runs in triplets where the chords are square, and the side drum pushes both on.",
+  melody: "Up a fifth, down by quick steps, and up to the octave: leaps first, then a triplet, then a long note.",
+  harmony: "Bright major with the flat seventh and chords built of fourths; minor chords far from home for the battle.",
+  instruments: "Horns, trumpets, trombones and tuba, strings, woodwinds, harp and celesta, kettledrums, side drum and cymbals.",
+  form: "The main title has two tunes: brass, then strings, then brass. Quiet and battle cues use the same tunes in other clothes.",
+  production: "A large orchestra in a large room, played whole. The article gives about a hundred players and more.",
+  who: "John Williams with the London Symphony Orchestra",
+  where: "Recorded in London for a Hollywood film",
+  when: "1977 and after",
+  from: ["film scores of the 1930s and 1940s", "Gustav Holst", "Richard Wagner"],
+  led_to: ["orchestral scores for fantasy and adventure films", "orchestral game music"],
+  hear: ["Star Wars (Main Title), John Williams, 1977", "Superman, John Williams, 1978"],
+  articles: ["Music of Star Wars", "Star Wars (Main Title)", "John Williams"],
+  sure: "well",
+  own: ["Superman, the shape of the tunes and the tempo"],
+  cannot: ["One trumpet and one horn section stand for eleven brass players"],
 }
