@@ -126,7 +126,7 @@ A voice runs alone when its track is paraphonic, or when its patch uses the patc
 
 ### Where to edit a sound
 
-In the Studio, the SOUND bay of a track is drawn by `ui/spl/libraries/ui-track-sound.spl` and `ui-sound-src.spl`. The commands are in `ui/os/app/sound.js`: `op.kind`, `op.value`, `patch.value`, `env.value`. The [voices page](../../ui/docs/voices.md) in the Studio's docs teaches it.
+On the page, the **Sound** tab in the drawer is drawn by `ui/daw.js`, `ui/daw-parts.js` and `ui/daw-settings.js`. The commands are in `ui/os/app/sound.js`: `op.kind`, `op.value`, `patch.value`, `env.value`. The [voices page](../../ui/docs/voices.md) in the manual teaches it.
 
 ```spl
 song.init
@@ -254,7 +254,7 @@ A track can hold up to 15 other sounds, which sections of the song switch to. Se
 
 ### 31.9 Tests
 
-`tests/s88osc.cpp`, `tests/s88dests.cpp`, `tests/s88sound.cpp`, `tests/s88tablesmooth.cpp` and `tests/routes.test.mjs`.
+`tests/s88osc.cpp`, `tests/s88dests.cpp`, `tests/s88sound.cpp` and `tests/s88tablesmooth.cpp`.
 
 ## 36. The factory programming
 

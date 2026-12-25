@@ -814,7 +814,7 @@ A new operator kind, MODEL, whose patch carries the description:
 - floats: the parts run in doubles but the fast path; the engine runs floats; the books should stay in the tests, in
   doubles, with the same update forms;
 - the UI: `ui/model.js` (OPTYPES, OP_COST, KINDS, defaults), `ui/os/core/defs.js` (D.OPTYPES), `ui/stellate.js`
-  (B.OP_COST, B.KIND_UNI), `gfx.js` (a colour), `icons.js` and `tools/icons/src/p-kinds.mjs` (an icon),
+  (B.OP_COST, B.KIND_UNI), `gfx.js` (a colour), `ui/kit/icons.js`, `tools/icons/svg/` and `tools/icons/synths.mjs` (an icon),
   `tools/check_content.js` (OPTYPES);
 - SPL: `instruments/lib.spl` becomes a library (`ui/spl/libraries/`), and its `json(i)` becomes a command that puts
   the map on an operator (`design.instrument` or a MODEL field), so a script on the DESIGN page makes a playable kind;

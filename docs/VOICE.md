@@ -763,7 +763,7 @@ G's burst, F's noise shaped lower, and for high voices the formants read from th
   tract bypass, uses clean lip-radiation differentiation (`0.75` spoken, `0.95` buzz/ROBOT), and routes `SE_CUBE` in
   `FLAT`/`SPOKEN` mode to `SE_KLATT` (`buzz`) or `SE_SUNG`. Added Hombert (1978) consonant-intrinsic F0 perturbation
   (`+0.7 st` voiceless, `-0.4 st` voiced).
-- **UI & presets (`ui/spl/presets/patches/vox.spl`, `lead.spl`):**
+- **UI & presets (`ui/spl/presets/patches/voice.spl`):**
   `vox_enable_track` defaults to `SE_SUNG` (`engine: 5`); NEURON `LYRICS` now exposes the engine selector;
   `vox_audition_phrase` splits by syllables and speaks at natural pitch/timing in `FLAT`/`SPOKEN`/`ROBOT`; `Robot choir, sung`,
   `Robot, spoken`, and `WHISPER` moved off `SE_CUBE`; added `Narrator, spoken`, `Narrator, spoken`, `Speech synth, spoken`, and

@@ -1,12 +1,12 @@
 # Effects and the mix
 
-This page covers what happens to a track after its voices: the inserts, the strip, the groups, the three send effects and the master. The engine's mix is `Engine::mix` in `src/stellate88/Process.cpp`. The chip that runs the effects is called the effects processor, and the desk with its master section is the MXA-88.
+This page covers what happens to a track after its voices: the inserts, the strip, the groups, the shared send effects (up to eight) and the master. The engine's mix is `Engine::mix` in `src/stellate88/Process.cpp`. The chip that runs the effects is called the effects processor, and the desk with its master section is the MXA-88.
 
 To write an effect of your own, open [Write an effect](../../ui/docs/effects.md).
 
 ## 3. The effects processor: three send effects
 
-A song has three send slots, A, B and C, in `song.fx`. Every track, group and drum pad has a send level to each. A slot's output goes to the master through its RETURN.
+A song has three to eight send slots, A through H, in `song.fx` (`numFx = 8`, `M.MAX_FX = 8`). Every track, group and drum pad has a send level to each. A slot's output goes to the master through its RETURN.
 
 | field | range | default | what it does |
 |---|---|---|---|
@@ -275,7 +275,7 @@ A track holds three inserts, a group holds three, and a pad strip holds one. A L
 
 Settings glide across a block, and a change of type fades in from dry. An insert that needs memory plays dry until the memory is ready. A song with a single `insert` field loads it as the first insert.
 
-A track's inserts and the three sends share the effects processor's budget, described in [section 22.8](song.md#228-the-effects-budget). An insert that does not fit is bypassed.
+A track's inserts and the shared sends share the effects processor's budget, described in [section 22.8](song.md#228-the-effects-budget). An insert that does not fit is bypassed.
 
 The commands are `insert.add`, `insert.remove`, `insert.copy`, `insert.move`, `insert.bypass`, `insert.type`, `insert.mode`, `insert.param` and `insert.mix`. They take `t` for a track, `g` for a group, `t` and `pad` for a pad, or `loss` for a loop. Copying and moving work on tracks alone. Slots count from 0.
 
@@ -359,11 +359,9 @@ If a block ever holds a value that is not a number, the engine silences that blo
 
 ### On the screens
 
-In the Studio, each track's mix is in its row, and the console has a strip for each track and group. These are commands: `mix.mono` folds the output to mono without changing the song. `mix.ab` keeps two mixes and swaps them; a mix is every strip, group, effect and master setting, without the notes or sounds. `mix.flat` puts every level at 80, centred, with no sends.
+In the page's **Mix** drawer, each track and group has a channel strip with its level, pan, EQ, gate, compressor, mute, solo, sends, and output, beside the master strip and meters. These are commands: `mix.mono` folds the output to mono without changing the song. `mix.ab` keeps two mixes and swaps them; a mix is every strip, group, effect and master setting, without the notes or sounds. `mix.flat` puts every level at 80, centred, with no sends.
 
-In Studio, each track's row opens to its inserts, EQ, pan, width, sends and output. The BUSES row holds the groups, the FX row the sends, and the FINAL MIX row the strips, the meters and the master.
-
-Code: `src/stellate88/Process.cpp`, `Mix.cpp`, `Master.cpp`, `ConsoleColor.h`; `ui/os/app/mix.js`, `ui/os/app/desk.js`; `ui/spl/libraries/ui-desk.spl`, `ui-desk-strips.spl`, `ui-desk-final.spl`, `ui-track-mix.spl`. Tests: `tests/s88mix.cpp`, `tests/s88mixdesk.cpp`, `tests/console-color.test.mjs`, `tests/insert-levels.test.mjs`, and the MIX tests in `tests/commands/tests.js`.
+Code: `src/stellate88/Process.cpp`, `Mix.cpp`, `Master.cpp`, `ConsoleColor.h`; `ui/os/app/mix.js`, `ui/os/app/desk.js`; `ui/daw-mixing.js`, `ui/daw-parts.js`. Tests: `tests/s88mix.cpp`, `tests/s88mixdesk.cpp`, `tests/console-color.test.mjs`, `tests/insert-levels.test.mjs`, and the MIX tests in `tests/commands/tests.js`.
 
 ## 37. The inserts
 
