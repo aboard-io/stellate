@@ -1,12 +1,14 @@
-// FLUES (docs/WIND.md 11): instruments blown across an edge, simulated: flute, piccolo, recorder, pan pipes, shakuhachi,
-// ocarina. The air in the mouth of the pipe moves the jet as it leaves the lips (or the flue); the swing travels to the
+// FLUES (docs/WIND.md 11, 18): instruments blown across an edge, simulated: flute, piccolo, recorder, pan pipes, shakuhachi,
+// ocarina, a bottle, and whistling lips. The air in the mouth of the pipe moves the jet as it leaves the lips (or the flue); the swing travels to the
 // edge, growing, and arrives a part of a period later; there the jet blows into the pipe or out of it, and the change of
 // that flow pushes the air column (the jet drive of Verge 1995, Auvray et al. 2014). The push saturates as the jet swings
 // clear of the edge, which sets the level and the upper harmonics, and the air sheds eddies at the edge, a loss that
 // grows as the square of its speed. The pipe is a delay there and back: open at the far end, stopped (pan pipes, so
-// the odd harmonics), or a cavity with one resonance (the ocarina). The player: breath, the lip (the jet's aim), tongue,
+// the odd harmonics), or a cavity with one resonance (the ocarina; the bottle; and a
+// whistler's mouth, whose hole is the lips' and whose size the tongue sets: Helmholtz's resonator, Wilson et al. 1971). The player: breath, the lip (the jet's aim), tongue,
 // the breath's pulse (vibrato), flutter. The operator's envelope is the breath, so the model shapes its own loudness.
 #include "AirJet.h"
+#include "Family.h"
 #include "Fit.h"
 #include "Kinds.h"
 #include "Model.h"
@@ -21,18 +23,23 @@ enum { OPEN, STOPPED, CAVITY };
 // low, hi: the range (MIDI); fc: the tone holes' or the open end's cutoff (Hz); radius: the bore's (m); end: OPEN ..;
 // vib: the pulse's rate (Hz); bend: its reach in pitch, wide open (cents). Recorded (25 keys at three dynamics, a flutist's vibrato): 5 a
 // second, 25 cents from top to bottom and 4 dB, the pitch highest where the note is loudest
-struct FlueDef { int low, hi; double fc, radius; int end; float vib, bend; };
-const FlueDef DEFS[6] = {
-    { 59, 98, 2600, .0095, OPEN, 5.1f, 40 },     // flute
-    { 74, 110, 4200, .0055, OPEN, 5.6f, 36 },    // piccolo
-    { 53, 98, 3200, .0080, OPEN, 5.0f, 25 },     // recorder, bass to soprano: the bore scaled with the note
-    { 55, 91, 5000, .0065, STOPPED, 5.3f, 25 },  // pan pipes
-    { 62, 89, 2000, .0100, OPEN, 4.6f, 60 },     // shakuhachi
-    { 72, 98, 6000, .0200, CAVITY, 5.2f, 45 },   // ocarina
+struct FlueDef { int low, hi; double fc, radius; int end; float vib, bend; double wind; };
+// (wind: past its low end a pipe grows, and its player gives it more air: the gain, a power of the size. It matters most
+// to the pure tones, which an ear hardly hears down there)
+const FlueDef DEFS[8] = {
+    { 59, 98, 2600, .0095, OPEN, 5.1f, 40, 0 },   // flute
+    { 74, 110, 4200, .0055, OPEN, 5.6f, 36, 0 },   // piccolo
+    { 53, 98, 3200, .0080, OPEN, 5.0f, 25, 0 },   // recorder, bass to soprano: the bore scaled with the note
+    { 55, 91, 5000, .0065, STOPPED, 5.3f, 25, 0 },  // pan pipes
+    { 62, 89, 2000, .0100, OPEN, 4.6f, 60, .5 },   // shakuhachi
+    { 72, 98, 6000, .0200, CAVITY, 5.2f, 45, .4 },  // ocarina
+    { 38, 76, 6000, .0200, CAVITY, 4.4f, 20, .4 },  // a blown bottle, from a flagon to a phial
+    { 67, 105, 6000, .0200, CAVITY, 5.7f, 70, .4 },  // whistled, between the lips
 };
 const Line PIPE { 0, 2047 }, JET { 2048, 511 };
 
 struct Flue {
+    double size = 1; int K = 1, sub = 0, N = 1; float o0 = 0, o1 = 0; // (Family.h)
     int model = 0, stage = 0, note = -1, quiet = 0, w = 0;
     float env = 0, eA = 0, eD = 0, eS = 1, eR = 0, sr = 48000;
     bool held = true, stopped = false;
@@ -44,6 +51,7 @@ struct Flue {
     AirJet pipe;
     float mixE = 0.4f, nj = 0, nd = 0, chiff = 0, chiffK = 0, xi = 0.3f, uRef = 1;
     float hpK = 0, hp = 0, dcX = 0, dcY = 0, dcR = 0.999f, gain = 1, rel = 1, relG = 1, wander = 0, kWan = 0.0001f;
+    float puff = 0; double puffHz = 0; // (a cavity's first push)
     float ease = 1; // (a soft note is let in slowly: the recorded flute takes .13 s at pp, .05 s from mf up)
     float vPh = 0, fPh = 0, vHz = 5, bend = 0, pulse = 0, vibEnv = 0, kVib = 0.0001f;
     Biquad cav, air, small, hiss;
@@ -55,26 +63,35 @@ static_assert(sizeof(Flue) <= stateBytes, "the flue's state fits an operator's")
 void control(Mem m, const Ctl& c, bool first) {
     Flue& S = state<Flue>(m);
     const Op& o = *c.op;
-    const double sr = c.sr;
-    if (first) S.model = std::clamp(o.wave - 10, 0, 5);
+    if (first) S.model = o.wave >= 19 ? std::min(o.wave - 13, 7) : std::clamp(o.wave - 10, 0, 5);
     const FlueDef& H = DEFS[S.model];
     const int row = S.model;
+    // past the ends of its range the next size of the family carries on (Family.h): sr is the rate the pipe is designed
+    // at, rt the player's, in real seconds
+    const double size = familySize(c.note, H.low, H.hi);
+    if (first || c.note != S.note) {
+        S.size = size; S.K = std::max(1, int(std::ceil(c.sr / 50000)));
+        // (a pipe of a dozen samples is out of tune and dull: the highest notes are worked out twice a sample)
+        S.N = c.sr / S.K / (440 * s88m::pow(2.0, (c.note - 69) / 12.0)) < 15 ? 2 : 1;
+        S.radi.set(radiation::FLUE_RAD[row], c.sr * S.N / S.K * size);
+    }
+    const double rt = c.sr * S.N / S.K, sr = rt * size;
     const double fx = double(c.note - H.low) / double(H.hi - H.low);
-    const auto fit = [&](const fitted::Line (&t)[6]) { return fitted::at(t[row], fx); };
-    const auto rate = [sr](double secs) { return float(1 - s88m::exp(-1 / (secs * sr))); };
-    S.sr = float(sr);
+    const auto fit = [&](const fitted::Line (&t)[8]) { return fitted::at(t[row], fx); };
+    const auto rate = [rt](double secs) { return float(1 - s88m::exp(-1 / (secs * rt))); };
+    S.sr = float(rt);
     S.eA = float(o.env.a < 1 ? 1 : o.env.a) / 1000;
     S.eD = float(o.env.d < 1 ? 1 : o.env.d) / 1000;
     S.eS = clip(o.env.s / 100, 0, 1);
     S.eR = float(o.env.r < 5 ? 5 : o.env.r) / 1000;
     S.kCtl = rate(0.007); S.kLen = rate(0.004); S.kWan = rate(0.12); S.kVib = rate(0.25);
-    S.dcR = float(s88m::exp(-2 * PI * 12 / sr)); S.relG = float(s88m::exp(-1 / (0.03 * sr)));
+    S.dcR = float(s88m::exp(-2 * PI * 12 / rt)); S.relG = float(s88m::exp(-1 / (0.03 * rt)));
     const bool wasHeld = S.held;
     S.held = c.held;
     const float TG = c.tongue >= 0 ? c.tongue : clip(o.cons / 100, 0, 1);
-    tongueGesture(S, c.tongue, first, sr);
+    tongueGesture(S, c.tongue, first, rt);
     if (!wasHeld && S.held && !first) { S.stopped = false; S.tauT = 0; }
-    if (wasHeld && !S.held && !first && TG >= STOP_TG) { S.stopped = true; S.tauT = 1; S.stopR = float(1 / (0.03 * sr)); }
+    if (wasHeld && !S.held && !first && TG >= STOP_TG) { S.stopped = true; S.tauT = 1; S.stopR = float(1 / (0.03 * rt)); }
     // ---- the fitted constants (FitTables.h FLUE_*)
     const double fTJ = FITP("tj", fit(fitted::FLUE_TJ)), fOff = FITP("off", fit(fitted::FLUE_OFF)), fFJ = FITP("fj", fit(fitted::FLUE_FJ));
     const double fFC = FITP("fc", fit(fitted::FLUE_FC)), fUV = FITP("uv", fit(fitted::FLUE_UV)), fLv = FITP("lvlv", fit(fitted::FLUE_LVLV));
@@ -93,11 +110,11 @@ void control(Mem m, const Ctl& c, bool first) {
     S.vibT = clip(c.posZ, 0, 1);
     S.vHz = H.vib; S.bend = H.bend;
     // ---- the pipe
-    const double hz = c.hz < 40 ? 40 : c.hz > 6000 ? 6000 : c.hz, T = sr / hz;
+    const double hz = (c.hz < 12 ? 12 : c.hz > 8000 ? 8000 : c.hz) * size, T = sr / hz;
     const double cents = FITP("tune", fitted::keyAt(fitted::FLUE_TUNE, row, 12 * s88m::log2(hz / 440) + 69 - H.low));
-    const double size = S.model == 2 ? s88m::pow(2.0, -(c.note - 72) / 24.0) : 1; // (a smaller recorder for a higher part)
+    const double child = S.model == 2 ? s88m::pow(2.0, -(c.note + 12 * s88m::log2(size) - 72) / 24.0) : 1; // (a smaller recorder for a higher part)
     S.pipe.pipe = PIPE; S.pipe.jet = JET; S.pipe.stopped = H.end == STOPPED;
-    S.dT = S.pipe.tune(hz, cents, H.fc * fFC / size, H.radius * size, sr);
+    S.dT = S.pipe.tune(hz, cents, H.fc * fFC / child, H.radius * child, sr);
     if (H.end == CAVITY) S.cav.bandpass(hz * s88m::pow(2.0, (double(H.bend * S.pulse) - cents) / 1200), 28, 1, sr);
     // ---- the jet: its travel a share of the period (DAMP: shorter or longer), what it still follows
     S.pipe.follow(fFJ * hz, sr);
@@ -108,9 +125,8 @@ void control(Mem m, const Ctl& c, bool first) {
     // (the eddies are the jet's own size and no smaller: above that their noise falls away)
     S.small.lowpass(std::min(FITP("nlp", row == 2 ? 2500 : 6000), .4 * sr), 0.6, sr);
     S.hpK = float(1 - s88m::exp(-2 * PI * 3000 / sr));
-    S.gain = 0.5f * float(s88m::pow(double(share), fLv) * s88m::exp(.11513 * FITP("even", fit(fitted::FLUE_EVEN)) * s88m::log2(hz / 440)));
+    S.gain = 0.5f * float(s88m::pow(double(share), fLv) * s88m::exp(.11513 * FITP("even", fit(fitted::FLUE_EVEN)) * s88m::log2(hz / 440)) * (size > 1 ? s88m::pow(size, H.wind) : 1));
     if (first) {
-        S.radi.set(radiation::FLUE_RAD[row], sr);
         S.pipe.d = S.dT; S.j = S.jT; S.off = S.offT; S.nz = S.nzT; S.vib = S.vibT; S.u = S.uT; S.fl = S.flT;
         S.tongue = TG;
         // (a flute's lips find the note as the breath builds; a duct is always aimed, and speaks in half the time)
@@ -119,18 +135,18 @@ void control(Mem m, const Ctl& c, bool first) {
         S.tHold = 0.004 + 0.008 * TG;
         S.tauK = rate(0.002 + 0.010 * (1 - TG));
         S.chiff = float(fCh) * TG * (0.4f + 0.6f * vel);
-        S.chiffK = float(s88m::exp(-1 / (std::min(0.035, 12 / hz) * sr)));
+        S.chiffK = float(s88m::exp(-1 / (std::min(0.035, 12 * size / hz) * rt)));
         S.vPh = 0.25f * S.rng.uni();
+        S.puff = float(FITP("puff", 4)); S.puffHz = 2 * hz / size; // (half a cycle long)
     }
     S.note = c.note;
 }
 void start(Mem m, const Ctl& c) { Flue& S = state<Flue>(m); S.rng.s = c.seed | 1; S.rel = 1; S.held = true; control(m, c, true); }
 void block(Mem m, const Ctl& c) { control(m, c, false); }
 
-float tick(Mem m, float pm) {
-    Flue& S = state<Flue>(m);
+// one sample at the model's rate
+float core(Flue& S, float* b, float pm) {
     const FlueDef& H = DEFS[S.model];
-    float* b = m.buf;
     const float dt = 1 / S.sr, k = S.kCtl;
     S.t += double(dt);
     if (S.held) {
@@ -164,7 +180,10 @@ float tick(Mem m, float pm) {
     // ---- the air column answers
     float v, tx = 0;
     if (H.end == CAVITY) {
-        v = S.cav.run(dp * 9) * S.rel;
+        // (the first puff of the breath strikes the air inside: without it a low note grew from the hiss alone, .3 s)
+        const double at = (S.t - S.tHold) * S.puffHz;
+        const float puff = at > 0 && at < 1 ? S.puff * s88m::sin(float(PI) * float(at)) : 0.f;
+        v = S.cav.run(dp * 9 + puff) * S.rel;
         v = v / (1 + S.pipe.kv * (v < 0 ? -v : v)); // (the eddies' loss)
     } else v = S.pipe.column(b, S.w, dp, S.rel, tx);
     if (!S.held && S.env < 1e-3f) S.rel *= S.relG; else S.rel = 1;
@@ -183,6 +202,10 @@ float tick(Mem m, float pm) {
     S.quiet = (!S.held && S.env < 1e-4f && o < 1e-5f && o > -1e-5f) ? S.quiet + 1 : 0;
     return o;
 }
+float tick(Mem m, float pm) {
+    Flue& S = state<Flue>(m);
+    return tickAt(S, [&] { return core(S, m.buf, pm); });
+}
 bool done(Mem m) { const Flue& S = state<Flue>(m); return !S.held && S.quiet > int(S.sr * 0.05f); }
 } // namespace
 const Model FLUE_FLUTE = { "FLUTE", start, block, tick, false, done };
@@ -191,5 +214,7 @@ const Model FLUE_RECORDER = { "RECORDER", start, block, tick, false, done };
 const Model FLUE_PAN = { "PAN PIPES", start, block, tick, false, done };
 const Model FLUE_SHAKUHACHI = { "SHAKUHACHI", start, block, tick, false, done };
 const Model FLUE_OCARINA = { "OCARINA", start, block, tick, false, done };
+const Model FLUE_BOTTLE = { "BOTTLE", start, block, tick, false, done };
+const Model FLUE_WHISTLE = { "WHISTLE", start, block, tick, false, done };
 } // namespace kind
 } // namespace s88

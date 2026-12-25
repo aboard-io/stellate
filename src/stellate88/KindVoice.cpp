@@ -235,6 +235,7 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     c.bpm = bpm;
     c.beat = beatAt(now);
     c.running = playing;
+    c.root = cur->song.key;
     c.note = note;
     c.vel = vel;
     hears(c, v);
@@ -276,6 +277,7 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     c.bpm = bpm;
     c.beat = beatAt(now);
     c.running = playing;
+    c.root = cur->song.key;
     c.n = n;
     c.note = v.note;
     c.vel = v.vel;

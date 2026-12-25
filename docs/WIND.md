@@ -1281,6 +1281,51 @@ stillness).
   only good at the keys it names: a recorded key 48 has its odd partials 16 dB down, and would nearly fail it.)
 - **TONGUE under 50** (no preset is there) starts a brass note on the breath, over a tenth of a second.
 
+## 16. The whole keyboard: the family rule and the bend (`Family.h`)
+
+A keyboard goes from 21 to 108 and no horn does. Before, each model let its notes fade, flatten or stick where its range
+ended. Now one rule serves every blown model: **past its range the next size of the family carries on.** An alto flute is
+a flute scaled, a contrabass tuba a tuba scaled. So for a note `over` semitones outside, the instrument is made
+2^(over/12) times larger (below) or smaller (above) and plays its nearest true note: the same bore, reed or lips and
+radiation, all their frequencies moved together. The player is not scaled: attack, tongue, vibrato and the glide of a bend
+stay in real seconds. In code each model works out its design at `sr * size` and its player at `sr`; `tickAt` runs the core
+once for several engine samples (at 88 kHz and over) or two to four times for one (small horns, a short pipe).
+Inside the range nothing is changed. The seam is one semitone like any other.
+
+The saxophones keep their altissimo: with THROAT at 60 or more the family rule begins 44 semitones over the lowest note.
+
+**A bend is the tubing on every horn.** Lips can pull a valved note about half a semitone before it drops off its slot, so
+the pitch wheel never reached two semitones. Now a valved horn bends as if its tuning slide were long enough (12 ms), and
+the player leans on the moving note as in a slur, or the high slots, closer together than a wheel's travel, let the bore
+go by and take the next one. LIP still bends and cracks the note the old way.
+
+## 17. A section (`Players.h`)
+
+PLAYERS on BRASS sounds two, three or four on one line for the price of one horn and a few reads of a delay line. Each
+further player is the first read back 2 to 19 ms late, with a drift of his own (3 to 8 cents), a vibrato of his own that
+comes when the note is settled, two all-passes so that his partials are not in step, and a tone a little darker. The delay
+is a late entry; the drift, not the delay, is what the ear takes for more than one. The section preset is a trumpet with
+three beside it on the left and a trombone with two beside it on the right: seven players for two simulated horns.
+Measured on G4 as each harmonic's level in the steady tone, dB rms about its mean: 4 to 7 dB for every harmonic, against 1
+to 3 for the four simulated horns it replaced, which agreed with each other above the fourth harmonic.
+
+**A chord on one horn.** A POLY track with one blown instrument on it used to keep one note of a chord. Now notes struck
+together (within 30 ms) are that many players, and while two or more are held a new note is another player. A note over
+one held is still a slur, and the note under it comes back when it ends (`Engine.cpp`, noteOn).
+
+## 18. The bagpipe, the shehnai, the bottle and the whistle
+
+- **BAGPIPE** (`Reed.cpp`): the oboe's double reed on a narrow cone with wide holes close together. The bag holds its
+  pressure, so the touch does almost nothing to the tone. No tongue.
+- **SHEHNAI** (`Reed.cpp`): the same reed on a short wide cone.
+- **DRONES** (`Drones.cpp`): a bass and two tenors, the tenors 0.7 cents apart. They stand on the song's key, or, with the
+  layer's pitch FIXED, wherever that is. A drone is steady, so it is not simulated by its reed: a cycle is worked out at the
+  start (a pulse's harmonics, the even ones held back) and read from the song's clock. That makes one set of drones
+  whatever is played: overlapping voices are in step and hand them on, so a chord has three drones, not nine.
+- **BOTTLE** and **WHISTLE** (`Flue.cpp`): the ocarina's cavity. A bottle is Helmholtz's resonator with a slow start and
+  much air. A whistler's mouth is one too, the lips the hole and the tongue the size (Wilson et al. 1971): almost a sine,
+  its second harmonic about 45 dB down.
+
 ## Sources
 
 - Adachi, S. and Sato, M. (1996). Trumpet sound simulation using a two-dimensional lip vibration model. JASA 99(2),
@@ -1347,6 +1392,8 @@ stillness).
   variable delay lines).
 - Thompson, M. W. and Strong, W. J. (2001). Inclusion of wave steepening in a frequency-domain model of trombone sound
   reproduction. JASA 110(1), 556-562.
+- Wilson, T. A., Beavers, G. S., DeCoster, M. A., Holger, D. K. and Regenfuss, M. D. (1971). Experiments on the fluid
+  mechanics of whistling. JASA 50(1B), 366-372 (from memory of the literature).
 - Wilson, T. A. and Beavers, G. S. (1974). Operating modes of the clarinet. JASA 56(2), 653-658.
 - Wolfe, J. et al., UNSW Music Acoustics: saxacoustics.html, bore-angle.html, SaxTract.html, brassacoustics.html
   (read for this work; the numbers marked UNSW).

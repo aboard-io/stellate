@@ -588,11 +588,24 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
             return rt0.lastVoice;
         }
     }
-    if (tr.mode != MODE_POLY || soloBlown(P)) {
-        // one voice (a MONO track, or one blown instrument on any track): a note while one is held (legato) or a slide carries on without starting the
-        // envelopes again; ALWAYS glides from any sounding note, LEGATO only between held ones, SLIDE
+    // One blown instrument on a POLY track is one player until a chord comes. Notes struck together (within 30 ms) are
+    // that many players, and while two or more are held a new note is another player still; a note over ONE held is a slur.
+    int solo = 0; // (the voice that player has)
+    bool players = false;
+    if (tr.mode == MODE_POLY && soloBlown(P)) {
+        const TrackRt& rt0 = trk[size_t(t)];
+        const uint64_t now = sampleClock + uint64_t(std::max(0, blockPos));
+        int held = 0;
+        for (int i = 0; i < numVoices; ++i) if (vs[i].on && vs[i].held && vs[i].pad < 0 && vs[i].layer < 0) { ++held; solo = i; }
+        const bool together = held == 1 && vs[solo].note != note && now - rt0.lastStartAt <= uint64_t(0.03 * sr);
+        players = held > 1 || together;
+        if (held == 0 && rt0.lastVoice >= 0) solo = rt0.lastVoice; // (the next breath is the same player's)
+    }
+    if (tr.mode != MODE_POLY || (soloBlown(P) && !players)) {
+        // one voice (a MONO track, or one blown instrument): a note while one is held (legato) or a slide carries on
+        // without starting the envelopes again; ALWAYS glides from any sounding note, LEGATO only between held ones, SLIDE
         // only into notes marked g
-        Voice& v = vs[0];
+        Voice& v = vs[solo];
         const bool overlap = v.on && v.held, sounding = v.on;
         bool legato = false, glide = false;
         switch (P.glideMode) {
@@ -602,20 +615,20 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
         }
         if (overlap && v.snd == pg && P.priority != KP_LAST && v.nstack > 0) { // a key that is not the one waits under the one that is
             const int k = keyOf(v, P);
-            if (P.priority == KP_LOW ? note > k : note < k) { if (v.nstack < 16) v.stack[v.nstack++] = note; return 0; }
+            if (P.priority == KP_LOW ? note > k : note < k) { if (v.nstack < 16) v.stack[v.nstack++] = note; return solo; }
         }
         const bool strike = !legato || (P.again && !(slide && P.glideMode == GM_SLIDE));
         if (!strike && v.snd == pg) {
             retarget(v, note, vel, P, flags, glide);
-            return 0;
+            return solo;
         }
-        if (keeps(v, P, pg)) { strikeAgain(v, note, vel, P, flags, glide); return 0; }
-        makeRoom(t, P.cost, t * numVoices);
-        steal(vs[0]);
-        vs[0].pad = -1;
-        vs[0].snd = pg;
-        start(t, 0, note, vel, P, false, false, flags, glide && sounding ? v.pitch : -1);
-        return 0;
+        if (keeps(v, P, pg)) { strikeAgain(v, note, vel, P, flags, glide); return solo; }
+        makeRoom(t, P.cost, t * numVoices + solo);
+        steal(v);
+        v.pad = -1;
+        v.snd = pg;
+        start(t, solo, note, vel, P, false, false, flags, glide && sounding ? v.pitch : -1);
+        return solo;
     }
     // GUITAR (one guitar on a POLY track): a string is one voice. A note on a string still sounding stops that string's
     // note (the new pluck's finger damps it: the old note's own note off, the finger landing over a few ms) unless it

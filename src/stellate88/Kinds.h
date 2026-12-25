@@ -77,6 +77,7 @@ struct Ctl {
     double hz = 440, sr = 48000, bpm = 120;
     double beat = 0;             // quarter notes since the song's start, at this block's first sample
     bool running = false;        // the song plays
+    int root = 0;                // the song's key, 0 C .. 11 B (a bagpipe's drones stand on it)
     double key = 440;            // the note's own pitch, bend and glide in it, whatever RATIO, FINE or FIXED make of hz
     bool fed = false;            // the algorithm feeds the operator another that sounds (SPECTRA's CROSS takes it as its tone)
     int n = 0, note = 60, wave = 0;
@@ -214,8 +215,9 @@ extern const Model GRAND, GRAND_2;
 #endif
 extern const Model GRAND_3;                                   // Piano.cpp (docs/PIANO.md)
 extern const Model OBOE, ENGLISH_HORN, BASSOON, CONTRABASSOON;
-extern const Model CLARINET, BASS_CLARINET;
-extern const Model FLUE_FLUTE, FLUE_PICCOLO, FLUE_RECORDER, FLUE_PAN, FLUE_SHAKUHACHI, FLUE_OCARINA; // Flue.cpp (WIND)
+extern const Model CLARINET, BASS_CLARINET, REED_CHANTER, REED_SHEHNAI;
+extern const Model DRONES; // Drones.cpp (WIND)
+extern const Model FLUE_FLUTE, FLUE_PICCOLO, FLUE_RECORDER, FLUE_PAN, FLUE_SHAKUHACHI, FLUE_OCARINA, FLUE_BOTTLE, FLUE_WHISTLE; // Flue.cpp (WIND)
 extern const Model SAX_SOPRANO, SAX_ALTO, SAX_TENOR, SAX_BARITONE;         // Reed.cpp (WIND)
 extern const Model BRASS_TRUMPET, BRASS_FLUGEL, BRASS_TROMBONE, BRASS_HORN, BRASS_TUBA; // Brass.cpp (BRASS)
 extern const Model STRUCK_TINE, STRUCK_REED, STRUCK_PIANET, STRUCK_CLAVINET, STRUCK_HARPSICHORD, STRUCK_STAGE_GRAND, STRUCK_MARIMBA, STRUCK_VIBES, STRUCK_XYLOPHONE, STRUCK_GLOCK, STRUCK_CELESTA, STRUCK_CROTALES, STRUCK_CHIMES, STRUCK_MUSIC_BOX, STRUCK_KALIMBA, STRUCK_STEEL_PAN, STRUCK_UPRIGHT, STRUCK_GRAND; // StruckKeys.cpp (STRUCK, docs/STRUCK.md)

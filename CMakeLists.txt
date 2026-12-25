@@ -35,7 +35,7 @@ set(S88_ENGINE_SOURCES
   src/stellate88/Song3.cpp src/stellate88/Audio.cpp src/stellate88/Stretch.cpp src/stellate88/TakeEdit.cpp src/stellate88/StudioTakes.cpp src/stellate88/StudioTape.cpp src/stellate88/TapeTable.cpp src/stellate88/TapeAir.cpp src/stellate88/TapeWalk.cpp src/stellate88/Weather.cpp src/stellate88/Aquarium.cpp src/stellate88/Moth.cpp src/stellate88/AdvanceNotice.cpp src/stellate88/Pitch.cpp src/stellate88/SungTake.cpp src/stellate88/TapeNight.cpp src/stellate88/TapeHeads.cpp src/stellate88/TapeMotion.cpp src/stellate88/Warp.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Spatial.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp
   src/stellate88/Prof.cpp src/stellate88/Taps.cpp src/stellate88/Mix.cpp src/stellate88/Master.cpp src/stellate88/Remix.cpp src/stellate88/Dests.cpp src/stellate88/SmartMix.cpp src/stellate88/SmartListen.cpp src/stellate88/SmartClear.cpp src/stellate88/SmartEq.cpp
   src/stellate88/Kinds.cpp src/stellate88/KindVoice.cpp src/stellate88/Wind.cpp src/stellate88/Bowed.cpp src/stellate88/Section.cpp src/stellate88/Wood.cpp src/stellate88/FreeReed.cpp src/stellate88/HandPercussion.cpp src/stellate88/MaterialVoice.cpp src/stellate88/Modal.cpp src/stellate88/Scanned.cpp src/stellate88/Additive.cpp src/stellate88/Spectral.cpp src/stellate88/Granular.cpp src/stellate88/Vector.cpp src/stellate88/Splice.cpp src/stellate88/Shaper.cpp src/stellate88/Fof.cpp src/stellate88/Vosim.cpp src/stellate88/Choir.cpp src/stellate88/Lpc.cpp src/stellate88/Chaos.cpp src/stellate88/Fm6.cpp src/stellate88/Fm4.cpp
-  src/stellate88/Reed.cpp src/stellate88/Flue.cpp src/stellate88/Tonewheel.cpp src/stellate88/Organ.cpp # (WIND: docs/WIND.md)
+  src/stellate88/Reed.cpp src/stellate88/Flue.cpp src/stellate88/Drones.cpp src/stellate88/Tonewheel.cpp src/stellate88/Organ.cpp # (WIND: docs/WIND.md)
   src/stellate88/Brass.cpp # (BRASS: docs/WIND.md 9)
   src/stellate88/BuiltKind.cpp # (BUILT: docs/INSTRUMENT.md 11)
   src/stellate88/Vintage.cpp src/stellate88/FirEcho.cpp)
@@ -872,7 +872,7 @@ target_compile_options(s88portrender PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O
 target_link_libraries(s88portrender PRIVATE s88_musl_math s88_pocketfft s88_yyjson)
 # THE FIT (docs/FIT.md): the modelled winds rendered and scored against recordings, their fitted constants searched
 # (node tools/fit/fit.mjs drives it). The BRASS and WIND models compiled again with S88_FIT, so FITP reads the job's values
-add_executable(s88fit tools/fit/fit.cpp tools/fit/fit_core.cpp src/stellate88/Brass.cpp src/stellate88/Reed.cpp src/stellate88/Flue.cpp src/stellate88/FreeReed.cpp src/stellate88/Organ.cpp)
+add_executable(s88fit tools/fit/fit.cpp tools/fit/fit_core.cpp src/stellate88/Brass.cpp src/stellate88/Reed.cpp src/stellate88/Flue.cpp src/stellate88/Drones.cpp src/stellate88/FreeReed.cpp src/stellate88/Organ.cpp)
 target_compile_options(s88fit PRIVATE "SHELL:-iquote ${CMAKE_SOURCE_DIR}/src/stellate88") # (quoted includes only: no header of ours may be found for a system one)
 target_compile_definitions(s88fit PRIVATE S88_FIT)
 target_compile_options(s88fit PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2>)
@@ -883,7 +883,7 @@ add_executable(s88play tools/fit/play.cpp)
 target_compile_options(s88play PRIVATE "SHELL:-iquote ${CMAKE_SOURCE_DIR}/src/stellate88") # (quoted includes only: no header of ours may be found for a system one)
 target_link_libraries(s88play PRIVATE s88_engine Threads::Threads)
 # the same with the fitted constants open to the job (tools/model_lab/tonefit.py searches with it)
-add_executable(s88playfit EXCLUDE_FROM_ALL tools/fit/play.cpp src/stellate88/Brass.cpp src/stellate88/Reed.cpp src/stellate88/Flue.cpp src/stellate88/FreeReed.cpp src/stellate88/Organ.cpp src/stellate88/Bowed.cpp)
+add_executable(s88playfit EXCLUDE_FROM_ALL tools/fit/play.cpp src/stellate88/Brass.cpp src/stellate88/Reed.cpp src/stellate88/Flue.cpp src/stellate88/Drones.cpp src/stellate88/FreeReed.cpp src/stellate88/Organ.cpp src/stellate88/Bowed.cpp)
 target_compile_options(s88playfit PRIVATE "SHELL:-iquote ${CMAKE_SOURCE_DIR}/src/stellate88") # (quoted includes only: no header of ours may be found for a system one)
 target_compile_definitions(s88playfit PRIVATE S88_FIT)
 target_compile_options(s88playfit PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2>)

@@ -729,6 +729,9 @@ tree-backwards = Backwards
 # Track
 tree-bad-translator = Bad translator
 
+# Choice for Wind model
+tree-bagpipe = Bagpipe
+
 # The effect Rotary
 tree-balance = Balance
 
@@ -908,6 +911,9 @@ tree-bore = Bore
 
 # Choice for video.motion.#.shapes.#.keys.#.ease
 tree-both = Both
+
+# Choice for Wind model
+tree-bottle = Bottle
 
 # Track > Sound > Layer > Voice
 tree-bounce = Bounce
@@ -7418,6 +7424,9 @@ tree-shared-chord = Shared chord
 
 # Track > Sound > Layer > Voice
 tree-sharp = Sharp
+
+# Choice for Wind model
+tree-shehnai = Shehnai
 
 # The effect Freq shift
 tree-shift = Shift

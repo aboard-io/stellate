@@ -248,6 +248,11 @@ def tasks():
     single('harmonium', O / 'harmonium-euterpea/euterpea harmonium/Samples', r'Harmonium_([A-G]#?\d)\.', up=12)  # (named an octave low: only their even harmonics sound)
     for d in ('pp', 'mf', 'ff'):
         single('accordion', O / 'accordion-tinysol/Keyboards/Accordion/ordinario', rf'Acc-ord-([A-G]#?\d)-{d}-(?:N|alt1)-N', d, 0)
+    # (recordings kept anywhere else, never in the repository: S88_REF_EXTRA/<instrument>/<key>_<pp|mf|ff>.wav)
+    X = os.environ.get('S88_REF_EXTRA')
+    for p in sorted(Path(X).glob('*/*.wav')) if X else ():
+        m = re.fullmatch(r'(\d+)_(pp|mf|ff)', p.stem)
+        if m: t.append((p, m[2], 'one', int(m[1]), p.parent.name))
     # Philharmonia's archive, unpacked once: cor anglais, contrabassoon
     P = Path.home() / 'Library/Caches/Stellate/Philharmonia'
     for z, inst in (('cor anglais', 'englishhorn'), ('contrabassoon', 'contrabassoon')):

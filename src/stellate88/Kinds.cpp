@@ -201,15 +201,16 @@ const Field PIANO_FIELDS[] = {
 // its tone holes and bell, and the player's breath, lip, tongue, throat and voice (Reed.cpp, the bore's parts in
 // Bore.h). The model is the size: one simulation, four horns
 const Model WIND_MODELS[] = { SAX_SOPRANO, SAX_ALTO, SAX_TENOR, SAX_BARITONE, OBOE, ENGLISH_HORN, BASSOON, CONTRABASSOON,
-    CLARINET, BASS_CLARINET, FLUE_FLUTE, FLUE_PICCOLO, FLUE_RECORDER, FLUE_PAN, FLUE_SHAKUHACHI, FLUE_OCARINA };
-constexpr unsigned REEDS = 0x3ff, FLUES = 0xfc00;
+    CLARINET, BASS_CLARINET, FLUE_FLUTE, FLUE_PICCOLO, FLUE_RECORDER, FLUE_PAN, FLUE_SHAKUHACHI, FLUE_OCARINA,
+    REED_CHANTER, REED_SHEHNAI, DRONES, FLUE_BOTTLE, FLUE_WHISTLE };
+constexpr unsigned DRONE = 1u << 18, REEDS = 0x303ff, FLUES = 0x18fc00, BLOWN = REEDS | FLUES;
 const Field WIND_FIELDS[] = {
     { "pos", "BREATH", "How hard it is blown. Too little and only air comes", 0 },
     { "posY", "LIP", "The embouchure: loose and dark to tight and thin, then bitten shut", REEDS },
     { "posY", "LIP", "Where the jet aims: on the edge, hollow, to off it, full", FLUES },
-    { "damp", "REED", "The reed, soft to hard", REEDS },
+    { "damp", "REED", "The reed, soft to hard", REEDS | DRONE },
     { "damp", "JET", "How far the air travels to the edge: near and bright to far and dark", FLUES },
-    { "cons", "TONGUE", "How each note starts, breath alone to a hard tongue", 0 },
+    { "cons", "TONGUE", "How each note starts, breath alone to a hard tongue", BLOWN },
     { "breath", "NOISE", "Air in the tone", 0 },
     { "snap", "GROWL", "The player hums into the horn", REEDS },
     { "snap", "FLUTTER", "The tongue rolls", FLUES },
@@ -231,6 +232,7 @@ const Field BRASS_FIELDS[] = {
     { "snap", "HAND", "The hand in the bell: out, in, then stopped", 0x8 },
     { "cons", "TONGUE", "How each note starts, breath alone to a hard tongue", 0 },
     { "breath", "FLUTTER", "The tongue rolls: a flutter in the tone", 0 },
+    { "sub", "PLAYERS", "One player, then two, three and four on the same line", 0 },
 };
 
 // ---- BUILT (docs/INSTRUMENT.md 11, Built.h): an instrument built of parts and joins from a description. The model is

@@ -5,7 +5,7 @@
 // next slot) and, moved slowly, lip the note down and up before it jumps; a slur on a MONO track; the trombone's slide
 // follows a bend where the trumpet's lips cannot; the wave steepens more for the trombone and trumpet than the
 // flugelhorn at the same pitch, and BRASS sets how much; the mutes and the horn's hand; the half valve chokes and
-// hisses; the flutter; the tongue; the section of four; the same at 44.1 and 96 kHz with every control at its end;
+// hisses; the flutter; the tongue; a chord on one horn; the section; the same at 44.1 and 96 kHz with every control at its end;
 // and what a voice costs.
 //   node tests/brass-model.test.mjs
 import assert from 'node:assert/strict';
@@ -142,7 +142,7 @@ for (const [preset, lo, hi] of MODELS) {
   check('a lip slur holds the tone', dip > -20, `deepest dip ${dip.toFixed(1)} dB at the change`);
 }
 
-// 6. The trombone's slide follows the bend, continuously; the trumpet's lips cannot hold a note bent so far
+// 6. The slide follows the bend, continuously, and so does a valved horn's tubing: every one reaches the pitch
 {
   const bends = []; for (let i = 0; i <= 20; ++i) bends.push([0.5 + i * 0.04, -2 * i / 20]);
   const tb = await play({ preset: 'Trombone, model', notes: [{ t: 0, key: 53, off: 2 }], secs: 2.2, bends });
@@ -153,7 +153,7 @@ for (const [preset, lo, hi] of MODELS) {
   const tp = await play({ notes: [{ t: 0, key: 70, off: 2 }], secs: 2.2, bends });
   const end2 = track(tp, 70, 1.5, 1.9).filter(Number.isFinite).sort((a, b) => a - b);
   const e2 = end2[end2.length >> 1];
-  check('the trumpet lips a bend only part way', !(Math.abs(e2 + 200) < 50), `the same bend on the trumpet: ${Math.round(e2)} c`);
+  check('the trumpet reaches a bend of a tone', Math.abs(e2 + 200) < 15, `the same bend on the trumpet: ${Math.round(e2)} c`);
 }
 
 // 7. The steepening: the upper harmonics grow faster than the first as the breath grows, more for the trombone and
@@ -222,7 +222,25 @@ for (const [preset, lo, hi] of MODELS) {
   check('tongued attack faster than breathed', t < b * 0.8, `TONGUE 100: ${t} ms, TONGUE 0: ${b} ms to within 6 dB`);
 }
 
-// 12. The section: four players, each a little apart, on one line
+// 11b. A chord struck on one horn (a POLY track) is a player a note; a note over one held is that player's slur
+{
+  const at = (x, key, a, b) => {
+    const n = Math.round((b - a) * sr), from = Math.round(a * sr), w = 2 * Math.PI * hz(key) / sr;
+    let c = 0, q = 0;
+    for (let i = 0; i < n; ++i) { const h = 1 - Math.cos(2 * Math.PI * i / n), v = x[from + i] * h; c += v * Math.cos(w * i); q += v * Math.sin(w * i); }
+    return 20 * Math.log10(2 * Math.hypot(c, q) / n + 1e-12);
+  };
+  const preset = 'Trombone, model', keys = [50, 57, 61];
+  const x = await play({ preset, notes: keys.map(key => ({ t: 0, key, off: 1 })), secs: 1.2 });
+  const chord = keys.map(key => at(x, key, .5, .8));
+  check('a chord on one horn sounds every note', Math.min(...chord) > -48, chord.map(v => v.toFixed(0)).join(', ') + ' dB');
+  const y = await play({ preset, notes: [{ t: 0, key: 50, off: 1 }, { t: .4, key: 57, off: 1 }], secs: 1.2 });
+  const [low, high] = [at(y, 50, .7, .9), at(y, 57, .7, .9)];
+  check('a note over a held one is a slur', high > low + 30, `the held note ${low.toFixed(0)}, the new one ${high.toFixed(0)} dB`);
+}
+
+// 12. The section: seven players on one line, two of them simulated (Players.h); the PLAYERS beside one horn make its
+// partials swell and fade out of step, and make it no louder
 {
   const x = await note(65, { preset: 'Brass section, model' });
   const s = sustain(x, 65), peak = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);

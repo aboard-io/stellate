@@ -528,25 +528,25 @@ See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articula
 
 ## WIND
 
-Computes a saxophone, a woodwind or a flute from its reed or air jet, its tube and its player.
+Computes a saxophone, a woodwind, a flute, a bagpipe, a blown bottle or a whistler from the reed or air jet, the tube and the player. DRONES stand on the key of the song.
 
-Models: SOPRANO, ALTO, TENOR, BARITONE, OBOE, ENGLISH HORN, BASSOON, CONTRABASSOON, CLARINET, BASS CLARINET, FLUTE, PICCOLO, RECORDER, PAN PIPES, SHAKUHACHI, OCARINA.
+Models: SOPRANO, ALTO, TENOR, BARITONE, OBOE, ENGLISH HORN, BASSOON, CONTRABASSOON, CLARINET, BASS CLARINET, FLUTE, PICCOLO, RECORDER, PAN PIPES, SHAKUHACHI, OCARINA, BAGPIPE, SHEHNAI, DRONES, BOTTLE, WHISTLE.
 
 Table: Controls of WIND
 
 | Control | Range | Function |
 | --- | --- | --- |
 | **BREATH** | 0 to 127 | Sets how hard the player blows. Too little gives air with no note. |
-| **LIP** (10 models) | 0 to 127 | Sets how tight the lips are on the reed, from loose and dark to tight and thin. |
-| **LIP** (6 models) | 0 to 127 | Sets where the air meets the edge, from hollow to full. |
-| **REED** (10 models) | 0 to 127 | Sets the hardness of the reed. |
-| **JET** (6 models) | 0 to 127 | Sets how far the air travels to the edge, from near and bright to far and dark. |
-| **TONGUE** | 0 to 127 | Sets how each note starts, from breath alone to a hard tongue. |
+| **LIP** (12 models) | 0 to 127 | Sets how tight the lips are on the reed, from loose and dark to tight and thin. |
+| **LIP** (8 models) | 0 to 127 | Sets where the air meets the edge, from hollow to full. |
+| **REED** (13 models) | 0 to 127 | Sets the hardness of the reed. |
+| **JET** (8 models) | 0 to 127 | Sets how far the air travels to the edge, from near and bright to far and dark. |
+| **TONGUE** (20 models) | 0 to 127 | Sets how each note starts, from breath alone to a hard tongue. |
 | **NOISE** | 0 to 127 | Sets how much air is in the tone. |
-| **GROWL** (10 models) | 0 to 127 | Adds the hum of the player to the tone. |
-| **FLUTTER** (6 models) | 0 to 127 | Adds a roll of the tongue. |
-| **THROAT** (10 models) | 0 to 127 | Tunes the throat of the player to the note, which helps the highest notes speak. |
-| **PULSE** (6 models) | 0 to 127 | Sets the depth of a vibrato made by the breath. |
+| **GROWL** (12 models) | 0 to 127 | Adds the hum of the player to the tone. |
+| **FLUTTER** (8 models) | 0 to 127 | Adds a roll of the tongue. |
+| **THROAT** (12 models) | 0 to 127 | Tunes the throat of the player to the note, which helps the highest notes speak. |
+| **PULSE** (8 models) | 0 to 127 | Sets the depth of a vibrato made by the breath. |
 
 ```spl alone
 track.select t=2
@@ -582,6 +582,7 @@ Table: Controls of BRASS
 | **HAND** (HORN) | 0 to 127 | Moves the hand in the bell from out to in and then to fully stopped. |
 | **TONGUE** | 0 to 127 | Sets how each note starts, from breath alone to a hard tongue. |
 | **FLUTTER** | 0 to 127 | Adds a roll of the tongue. |
+| **PLAYERS** | 0 to 127 | Sets how many players share the line, from one to four. Each comes in and drifts a little apart. |
 
 ```spl alone
 track.select t=2

@@ -9,6 +9,7 @@
 // damping and give), the tongue on the reed, the vocal tract upstream, a hum in the throat (GROWL), and air.
 // The operator's memory holds the lines; the operator's envelope is the breath, so the model shapes its own loudness.
 #include "Bore.h"
+#include "Family.h"
 #include <algorithm>
 #include "Fit.h"
 #include "Kinds.h"
@@ -39,11 +40,16 @@ constexpr double MAXB = 2040, MAXA = 500, MAXS = 500;
 // See tools/model_lab/acoustic_calibration.md.
 constexpr Size cane[] = {
     {58,1480,2550,1.38,.078,3500}, {52,1080,1720,1.34,.103,2850},
-    {34,560,920,1.24,.162,1850}, {22,440,860,1.18,.225,1480}
+    {34,560,920,1.24,.162,1850}, {22,440,860,1.18,.225,1480},
+    {62,2300,3700,1.30,.060,4200}, // a bagpipe's chanter: a narrow cone, wide holes close together
+    {57,1900,2900,2.10,.075,3300}  // a shehnai: short and wide, a metal bell
 };
 // The cylinders: a clarinet's bore is closed at the reed, so it sounds its odd resonances, an octave under a cone of its
 // length, and its register key goes up a twelfth. low, the lattice's cutoff and the bell's, the bore's radius (m), -, the reed
 constexpr Size PIPES[2] = { { 50, 1500, 2400, .0073, 0, 2900 }, { 34, 900, 1500, .0115, 0, 1900 } }; // (B-flat, bass)
+// the highest note each plays before a smaller one of its family takes over (Family.h): the four saxophones, the double
+// reeds, the clarinets
+constexpr int TOP[12] = { 88, 82, 78, 70, 93, 81, 72, 60, 92, 80, 86, 86 };
 // Residual cents at four-semitone intervals from each profile's low key.
 // Measured with the kit controls, 48 kHz, median of velocities 36, 80, 115.
 inline double caneCorrection(int model,double d) {
@@ -51,11 +57,14 @@ inline double caneCorrection(int model,double d) {
         {2,4,4,4,6,7,13,9,12}, {-1,-2,3,1,-5,-7,-5,11,20},
         {0,4,11,15,10,13,2,44,63}, {1,5,6,13,7,10,2,24,108}
     };
+    if (model > 3) return 0; // (the others are tuned by the fit's own table: FitTables.h WIND_TUNE)
     const double x = std::clamp(d*.25,0.,8.);
     const int i = std::min(7,int(x));
     return offsets[model][i] + (x-i)*(offsets[model][i+1]-offsets[model][i]);
 }
 struct Sax {
+    double size = 1; int K = 1, sub = 0, N = 1; // (the horn against its family's; the engine's samples to one of its own, its own to one of the engine's)
+    float o0 = 0, o1 = 0;
     bool paired = false, cyl = false;
     int part = 1;         // the resonance sounded, over the fingering's first
     float keyImpact = 0, keyDecay = 0;
@@ -131,11 +140,29 @@ inline double tuneAt(double sz, double d) {
 void control(Mem m, const Ctl& c, bool first) {
     Sax& S = state<Sax>(m);
     const Op& o = *c.op;
-    const double sr = c.sr;
-    S.sr = float(sr);
-    { const auto rate = [sr](double secs) { return float(1 - s88m::exp(-1 / (secs * sr))); };
+    const bool folk = o.wave >= 16; // (the chanter and the shehnai: the list grew past the flues)
+    S.paired = folk || (o.wave >= 4 && o.wave < 8);
+    S.cyl = o.wave >= 8 && !folk;
+    const int mi = folk ? std::min(o.wave - 12, 5) : S.paired ? o.wave-4 : S.cyl ? std::min(o.wave - 8, 1) : std::clamp(o.wave,0,3);
+    const int row = folk ? mi + 6 : mi + (S.paired ? 4 : S.cyl ? 8 : 0);
+    const Size& horn = S.paired ? cane[mi] : S.cyl ? PIPES[mi] : SIZES[mi];
+    // ---- past the ends of its range the next size of the family carries on (Family.h). A saxophone whose THROAT is tuned
+    // to the note plays its altissimo first
+    const double size = familySize(c.note, horn.low, !S.paired && !S.cyl && c.posZ >= .6f ? horn.low + 44 : TOP[row]);
+    // the model's own rate: the engine's, or a part of it at a high rate (a long bore must fit its line), or, for a horn
+    // so short that its reed would sing over the rate it is worked out at, twice or four times it. sr is the rate the
+    // horn is designed at, rt the player's, in real seconds
+    if (first || size != S.size) {
+        S.size = size; S.K = std::max(1, int(std::ceil(c.sr / 50000)));
+        const double at = c.sr / S.K * size;
+        S.N = at < 8000 ? 4 : at < 24000 ? 2 : 1;
+        S.radi.set(radiation::REED_RAD[row], at * S.N);
+    }
+    const double rt = c.sr * S.N / S.K, sr = rt * size;
+    S.sr = float(rt);
+    { const auto rate = [rt](double secs) { return float(1 - s88m::exp(-1 / (secs * rt))); };
       S.kCtl = rate(0.0069); S.kLip = rate(0.052); S.kLen = rate(0.0021); S.kEar = rate(0.0104); S.kWob = rate(0.042);
-      S.dcR = float(s88m::exp(-2 * PI * 8 / sr)); S.relG = float(s88m::exp(-1 / (0.03 * sr))); S.kScoop = float(s88m::exp(-1 / (0.1 * sr))); }
+      S.dcR = float(s88m::exp(-2 * PI * 8 / rt)); S.relG = float(s88m::exp(-1 / (0.03 * rt))); S.kScoop = float(s88m::exp(-1 / (0.1 * rt))); }
     // ---- the breath's envelope: the operator's own, read here (the model shapes its loudness: Kinds.h done)
     S.eA = float(o.env.a < 1 ? 1 : o.env.a) / 1000;
     S.eD = float(o.env.d < 1 ? 1 : o.env.d) / 1000;
@@ -144,30 +171,25 @@ void control(Mem m, const Ctl& c, bool first) {
     const bool wasHeld = S.held;
     S.held = c.held;
     const float TG = c.tongue >= 0 ? c.tongue : clip(o.cons / 100, 0, 1);
-    tongueGesture(S, c.tongue, first, sr);
+    tongueGesture(S, c.tongue, first, rt);
     if (!wasHeld && S.held && !first) { S.stopped = false; S.tauT = 0; } // (held again by a slide: on as a slur)
     // (a tongued player, TONGUE 50 and over (Bore.h STOP_TG), stops the note with the tongue: it comes onto the reed over its travel, 25 ms, so the flow falls
     // and the bore rings down; pressed on in 4 ms, as it was, the reed slammed and clicked: docs/WIND.md 10.0)
-    if (wasHeld && !S.held && !first && TG >= STOP_TG) { S.stopped = true; S.tauT = 1; S.stopR = float(1 / (0.025 * sr)); }
+    if (wasHeld && !S.held && !first && TG >= STOP_TG) { S.stopped = true; S.tauT = 1; S.stopR = float(1 / (0.025 * rt)); }
     // ---- the horn's size and the note's fingering
-    S.paired = o.wave >= 4 && o.wave < 8;
-    S.cyl = o.wave >= 8;
-    const int mi = S.paired ? o.wave-4 : S.cyl ? std::min(o.wave - 8, 1) : std::clamp(o.wave,0,3);
     if (S.paired) {
-        static constexpr double lpHz[4] = { 4200.0, 2600.0, 1100.0, 1250.0 };
+        static constexpr double lpHz[6] = { 4200.0, 2600.0, 1100.0, 1250.0, 7000.0, 5500.0 };
         S.outLpK = float(1.0 - s88m::exp(-2.0 * PI * lpHz[mi] / sr));
     } else {
         S.outLpK = 1.0f;
     }
 
     const double sz = mi / 3.0;
-    const Size& horn = S.paired ? cane[mi] : S.cyl ? PIPES[mi] : SIZES[mi];
     const double low = horn.low, fLow = 440 * s88m::pow(2.0, (low - 69) / 12);
     // the fitted constants (FitTables.h, docs/FIT.md): lines over the size's range (32 semitones), read at the note's
     // start; shared by the four sizes, fitted on the soprano and the alto
-    if (first || c.note != S.note) S.fx = float((c.note - low) / 32); // (a slur too: its new note is as far off as a fresh one)
-    const int row = mi + (S.paired ? 4 : S.cyl ? 8 : 0);
-    const auto fit = [&](const fitted::Line (&t)[10]) { return fitted::at(t[row], double(S.fx)); };
+    if (first || c.note != S.note) S.fx = float((c.note + 12 * s88m::log2(size) - low) / 32); // (a slur too: its new note is as far off as a fresh one)
+    const auto fit = [&](const fitted::Line (&t)[12]) { return fitted::at(t[row], double(S.fx)); };
     const double fNoise = FITP("noise", fit(fitted::WIND_NOISE)), fFc = FITP("fc", fit(fitted::WIND_FC));
     const double fHiRef = FITP("hiref", fit(fitted::WIND_HIREF)), fRad = FITP("rad", fit(fitted::WIND_RAD));
     const double fZeta = FITP("zeta", fit(fitted::WIND_ZETA)), fDamp = FITP("damp", fit(fitted::WIND_DAMP));
@@ -181,7 +203,7 @@ void control(Mem m, const Ctl& c, bool first) {
     S.nzK = float(fNoise);
     const double fc0 = horn.fc * fFc, fbell = horn.bell;
     const double ang = horn.angle * PI / 180, x00 = horn.x0, fr = horn.fr * fReedF;
-    const double hz = c.hz < 20 ? 20 : c.hz > 4000 ? 4000 : c.hz;
+    const double hz = (c.hz < 12 ? 12 : c.hz > 8000 ? 8000 : c.hz) * size;
     const double d = 12 * s88m::log2(hz / fLow); // semitones over the lowest note
     // the register: the first (written Bb3 to C#5), the octave key (to F#6), the altissimo (a twelfth and more over a
     // fingering, with the octave key: it speaks only with the tract's help). A little hysteresis at each break
@@ -219,18 +241,18 @@ void control(Mem m, const Ctl& c, bool first) {
     // back, so the end there is taken to reflect up to a little over the note, as the short tube's few holes do)
     if (fc < 1.5 * hz) fc = 1.5 * hz;
     // ---- the player
-    const float vel0 = clip(c.vel, 0, 1);
+    const float vel0 = row == 10 ? .7f + .1f * clip(c.vel, 0, 1) : clip(c.vel, 0, 1); // (a bag blows alike, however the fingers fall)
     // over the range a horn speaks only near one breath, softer it is silent and louder the reed shuts: the player
     // keeps to that, and the loudness is let follow a little (the output's gain, below)
     const float over = S.paired || S.cyl || S.part > 2 ? 0.f : clip(float(d - 31.5) / 4, 0, 1);
     const float mid = .6f + .15f * clip(float(d - 38) / 4, 0, 1), velr = vel0 + (mid - vel0) * .97f * over;
     // under a reed's threshold there is no note: the softest touches keep just over it, and the player shades them the rest of the way
-    static const float LEAST[10] = { .27f, .26f, .34f, 0, 0, 0, 0, 0, .15f, .33f };
+    static const float LEAST[12] = { .27f, .26f, .34f, 0, 0, 0, 0, 0, .15f, .33f, 0, 0 };
     const float least = LEAST[row], under = velr < least ? least - velr : 0.f, vel = velr + .9f * under;
     // EMBOUCHURE: the control's travel squared, so the middle is a relaxed lip and the top end the bite that chokes
     const float E0 = clip(c.posY, 0, 1), E = E0 * E0;
     // a bend (the pitch moved from the key's, by the wheel or a route) is the lip and the throat: looser and lower down
-    double dev = 12 * s88m::log2(hz / (440 * s88m::pow(2.0, (double(c.note) - 69) / 12)));
+    double dev = 12 * s88m::log2(hz / size / (440 * s88m::pow(2.0, (double(c.note) - 69) / 12)));
     dev -= 12 * double(int(dev / 12 + (dev >= 0 ? 0.5 : -0.5)));
     const float bend = clip(float(dev), -3, 3);
     S.embT = clip(E + 0.06f * bend, 0, 1);
@@ -259,22 +281,22 @@ void control(Mem m, const Ctl& c, bool first) {
         // Keep its noise independent of the reed's turbulence sequence.
         S.keys.s=c.seed|1;
         S.keyImpact=.009f*c.shift*(c.player>0 ? c.handling/c.player : 0);
-        S.keyDecay=float(s88m::exp(-1/(.0035*sr)));
+        S.keyDecay=float(s88m::exp(-1/(.0035*rt)));
     }
     if (first) {
         S.vel = vel;
         S.tongue = TG;
         // (the lip opens as the breath builds: recorded, .15 to .35 s at pp, .02 to .05 s from mf up, the clarinet's the slower)
         S.swell = S.cyl ? .85f : S.paired ? .6f : .75f;
-        S.swellK = float(s88m::exp(-1 / ((S.cyl ? .026 : S.paired ? (mi > 1 ? .014 : .009) : .012) * (1 + (S.cyl || S.paired ? 9 : 20) * double((1 - vel) * (1 - vel))) * sr)));
+        S.swellK = float(s88m::exp(-1 / ((S.cyl ? .026 : S.paired ? (mi > 1 ? .014 : .009) : .012) * (1 + (S.cyl || S.paired ? 9 : 20) * double((1 - vel) * (1 - vel))) * rt)));
         S.accent = 0.45f * vel * TG;
         // a player hears the note before it sounds, and the mouth is shaped for it: a small push at its pitch as it
         // starts, so the bore takes the register meant at once (without it the low notes began an octave up, were let
         // go and began again: a hole of 20 dB, 80 ms into the note)
-        S.lead = float(FITP("lead", .25)); S.leadK = float(s88m::exp(-1 / (FITP("leadt", .09) * sr))); S.leadP = 0; S.leadW = float(hz / sr);
+        S.lead = float(FITP("lead", .25)); S.leadK = float(s88m::exp(-1 / (FITP("leadt", .09) * (size > 1 ? size : 1) * rt))); S.leadP = 0; S.leadW = float(hz / sr);
         S.tau = S.tauT = TG > 0.05f ? 1.f : 0.f;
         S.tHold = 0.004 + 0.014 * TG * (1.2 - 0.6 * vel);
-        S.tauK = 1 - float(s88m::exp(-1.0 / ((0.0015 + 0.012 * (1 - TG)) * sr)));
+        S.tauK = 1 - float(s88m::exp(-1.0 / ((0.0015 + 0.012 * (1 - TG)) * rt)));
         S.emb = S.embT - 0.22f * (1 - E) * (1 - 0.6f * TG); // (the lip settles: the note starts a little flat and dark)
         S.scoop = 0.03f * (1 - E) * (1 - 0.6f * TG); // (and the jaw comes up: the reed's give, a longer horn, settles)
         S.gam = 0;
@@ -293,7 +315,7 @@ void control(Mem m, const Ctl& c, bool first) {
         // land an octave high)
         if (mode < fromMode) S.tc = -float(FITP("tcd", S.paired ? .018 : .012));
         // (and the mouth leans at the new note's pitch, as at a start: a slur over the break fell silent for a tenth of a second)
-        S.lead = float(FITP("slead", .4)); S.leadK = float(s88m::exp(-1 / (.09 * sr))); S.leadW = float(hz / sr);
+        S.lead = float(FITP("slead", .4)); S.leadK = float(s88m::exp(-1 / (.09 * rt))); S.leadW = float(hz / sr);
     }
     // ---- the reed (its constants from the lip as it is now, set again each block)
     const float e = clip(S.emb, 0, 1);
@@ -388,7 +410,6 @@ void control(Mem m, const Ctl& c, bool first) {
     // centimetre on the tenor, 5.4 kHz; fitted against the recorded saxophones' spectra, docs/WIND.md 7)
     S.radK = float(1 - s88m::exp(-2 * PI * fbell * fRad / sr));
 
-    if (first) S.radi.set(radiation::REED_RAD[row], sr);
     S.gain = 9.f * float(s88m::pow(10.0, double(over * (vel0 - .6f)) * .6 - double(under))); // (the presets about as loud as the sampled saxophones played the same; fully blown, a note peaks near 2)
 }
 
@@ -401,9 +422,8 @@ void start(Mem m, const Ctl& c) {
 }
 void block(Mem m, const Ctl& c) { control(m, c, false); }
 
-float tick(Mem m, float pm) {
-    Sax& S = state<Sax>(m);
-    float* b = m.buf;
+// one sample at the model's rate
+float core(Sax& S, float* b, float pm) {
     const float dt = 1 / S.sr;
     S.t += double(dt);
     S.scoop *= S.kScoop;
@@ -576,12 +596,18 @@ float tick(Mem m, float pm) {
     S.quiet = (!S.held && S.env < 1e-4f && o < 1e-5f && o > -1e-5f) ? S.quiet + 1 : 0;
     return o;
 }
+float tick(Mem m, float pm) {
+    Sax& S = state<Sax>(m);
+    return tickAt(S, [&] { return core(S, m.buf, pm); });
+}
 
 bool done(Mem m) { const Sax& S = state<Sax>(m); return !S.held && S.quiet > int(S.sr * 0.05f); }
 
 } // namespace
 const Model CLARINET = { "CLARINET", start, block, tick, false, done };
 const Model BASS_CLARINET = { "BASS CLARINET", start, block, tick, false, done };
+const Model REED_CHANTER = { "BAGPIPE", start, block, tick, false, done };
+const Model REED_SHEHNAI = { "SHEHNAI", start, block, tick, false, done };
 const Model OBOE = { "OBOE", start, block, tick, false, done };
 const Model ENGLISH_HORN = { "ENGLISH HORN", start, block, tick, false, done };
 const Model BASSOON = { "BASSOON", start, block, tick, false, done };

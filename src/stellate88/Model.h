@@ -879,7 +879,7 @@ struct Track {
 inline bool paraOn(const Track& tr) { return tr.mode == MODE_POLY && tr.para != PARA_OFF; }
 // A patch that is one blown instrument (one operator sounding, a WIND or a BRASS): one player, so one voice whatever the
 // track's mode. A note over a held one is a slur (the fingers move, the tongue stays), so trills and grace notes are
-// played as they are written. A section (several blown operators) keeps the track's mode and plays chords.
+// played as they are written. On a POLY track a chord struck together is that many players (Engine.cpp noteOn). A section (several blown operators) keeps the track's mode and plays chords.
 inline bool soloBlown(const Patch& P) {
     int on = 0, blown = 0;
     for (const auto& o : P.ops) { if (o.type == OP_OFF) continue; ++on; if (o.type == OP_WIND || o.type == OP_BRASS) ++blown; }

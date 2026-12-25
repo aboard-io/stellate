@@ -141,7 +141,7 @@ push(presets, patch({
   about: "A windway aims the breath, so the tone is plain and steady.",
   patch: {
     filter: 0, slop: 0, player: 58,
-    ops: [{type: "WIND", wave: 12, vel: 50, pos: 102, posY: 64, posZ: 0, damp: 50, breath: 30, snap: 0, cons: 50, env: {a: 55, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+    ops: [{type: "WIND", wave: 12, vel: 50, pos: 82, posY: 64, posZ: 0, damp: 50, breath: 30, snap: 0, cons: 50, env: {a: 55, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own tone as it is blown"},
 }))
@@ -175,6 +175,28 @@ push(presets, patch({
   patch: {
     filter: 0, slop: 0, player: 58,
     ops: [{type: "WIND", wave: 15, vel: 50, pos: 102, posY: 64, posZ: 10, damp: 50, breath: 30, snap: 0, cons: 50, env: {a: 55, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# A bottle blown across its neck: the air in the neck on the spring of the air behind it.
+push(presets, patch({
+  name: "Blown bottle, model", cat: "Woodwind", group: "Flute", home: 57, tags: ["breath"],
+  about: "Breath across the neck of a bottle: a hollow note and the air around it.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 19, vel: 50, pos: 102, posY: 64, posZ: 0, damp: 50, breath: 30, snap: 0, cons: 40, env: {a: 70, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# A person whistling: the mouth is the bottle, the lips its neck, and the tongue tunes it.
+push(presets, patch({
+  name: "Whistle, model", cat: "Woodwind", group: "Flute", home: 81, tags: ["legato", "breath"],
+  about: "Someone whistling, a little breath and a little sway.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 20, vel: 50, pos: 102, posY: 64, posZ: 18, damp: 50, breath: 30, snap: 0, cons: 30, env: {a: 45, d: 300, s: 100, r: 110}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own tone as it is blown"},
 }))
@@ -276,6 +298,29 @@ push(presets, patch({
   patch: {
     filter: 0, slop: 0, player: 58,
     ops: [{type: "WIND", wave: 5, vel: 50, pos: 105, posY: 43, posZ: 36, damp: 50, breath: 6, snap: 0, cons: 55, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# A bagpipe simulated: a chanter over drones that stand on the song's key, all fed by one bag.
+push(presets, patch({
+  name: "Bagpipe, model", cat: "Woodwind", group: "Oboe and bassoon", home: 72, tags: ["legato", "held"],
+  about: "A chanter that never stops for breath, over three drones on the song's key.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 16, vel: 0, level: 74, pos: 104, posY: 52, posZ: 0, damp: 50, breath: 4, snap: 0, cons: 0, env: {a: 20, d: 300, s: 100, r: 60}}, {type: "WIND", wave: 18, vel: 0, level: 60, pos: 100, posY: 64, posZ: 0, damp: 50, breath: 20, snap: 0, cons: 0, env: {a: 180, d: 300, s: 100, r: 500}}, {type: "OFF"}, {type: "OFF"}],
+    mod: [{src: 5, dst: "VOICE VOLUME", amt: 100}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# A shehnai simulated: a short wide cone, a small reed, a metal bell.
+push(presets, patch({
+  name: "Shehnai, model", cat: "Woodwind", group: "Oboe and bassoon", home: 72, tags: ["legato", "breath"],
+  about: "A short wide cone and a small reed, loud and nasal.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 17, vel: 50, pos: 104, posY: 52, posZ: 0, damp: 50, breath: 8, snap: 0, cons: 40, env: {a: 55, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own tone as it is blown"},
 }))
