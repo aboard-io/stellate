@@ -1,0 +1,85 @@
+# JUNGLE: a funk drummer cut into pieces and thrown back twice as fast, and under him a reggae bass that has not
+# noticed. The bass and the talker keep one time, the drums the other.
+let genre = {
+  name: "JUNGLE", group: "BREAKS",
+  about: "Listen for two speeds at once: drums that never stop tumbling, and a bass walking at half their pace",
+  year: 1993, place: "London", tempo: [160, 168],
+  feel: {swing: 52},
+  key: ["F", "E", "G"], scale: "minor", tune_scale: "penta minor",
+  harmony: {
+    voicing: "triads", follow: "degree", verse: [1, 1, 7, 7], chorus: [1, 1, 1, 7],
+    bridge: [6, 6, 7, 7],
+  },
+  form: {
+    sections: [{role: "verse", name: "Skank", bars: 8, with: ["chords", "texture", "lead"]}, {role: "verse", name: "Break comes in", bars: 8, with: ["drums", "chords", "texture"]}, {role: "build", name: "Rewind", bars: 4, with: ["drums", "texture", "lead"], riser: true}, {role: "chorus", name: "Bass", bars: 32, with: ["drums", "bass", "chords", "lead", "percussion"]}, {role: "verse", name: "Drums away", bars: 8, with: ["chords", "bass", "lead", "texture"]}, {role: "build", name: "Rewind", bars: 4, with: ["drums", "texture", "lead"], riser: true}, {role: "chorus", name: "Bass", bars: 32, with: ["drums", "bass", "chords", "lead", "percussion"]}, {role: "verse", name: "Drums and bass", bars: 16, with: ["drums", "bass", "percussion"]}, {role: "verse", name: "Break goes out", bars: 8, with: ["drums"]}],
+  },
+  dials: {ghosts: 40, fills: 20, chops: 65, space: 55, echo: 45, dirt: 15},
+  drums: {
+    kick: [0, 2, 10],
+    snare: [{at: 4, hard: true}, 7, 9, {at: 12, hard: true}, 15],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    then: [{kick: [0, 2, 11], snare: [{at: 4, hard: true}, 7, 9, 10, {at: 14, hard: true}]}, {kick: [0, 3, 8], snare: [{at: 4, hard: true}, 6, {at: 10, hard: true}, 12, 13, 14]}, {kick: [0, 10], snare: [2, {at: 4, hard: true}, 7, 8, 9, {at: 12, hard: true}, 14, 15], bell: [8]}],
+    kit: "Twelve-bit kit, sampled", level: 2, dark: 0,
+    effect: {type: "warm", amount: 55, mix: 80},
+  },
+  beat: {style: "breaks", kicks: 30, turns: 60},
+  bass: {sound: "Sub bass", player: "BASS", level: 6, reverb: 0},
+  chords: {
+    sound: "Combo organ, synth", player: "SKANK", level: -4, pan: -14, echo: 40, reverb: 25,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "TOASTER", phrases: "vary", chop: "often",
+    sings: "REGGAE", level: -1, pan: 6, echo: 50, reverb: 28,
+  },
+  bassline: {style: "roots reggae", notes: [3, 6], held: 80},
+  comping: {style: "skank"},
+  melody: {style: "deejay", notes: [4, 8], rests: 45},
+  percussion: {
+    sound: "Room kit, model",
+    steps: {hat: [0, 4, 8, 12], open_hat: [2, 10], snare: [{at: 6, chance: 30}, {at: 14, chance: 50}]},
+    bars: 1, player: "SECOND BREAK", level: -8,
+  },
+  texture: {
+    sound: "Drifting saw pad", plays: "held", player: "PAD", level: -6, opens: 8,
+  },
+  style: {sound: "breakbeat", mix: "DUB", glue: 5},
+}
+
+let reading = {
+  defines: [
+    "Sampled drum breaks, cut up and played fast",
+    "A deep reggae bass at half the speed of the drums",
+    "Voices from the sound system, sampled and echoed",
+    "Drops: the drums stop, and come back with the bass",
+  ],
+  tempo: [155, 172],
+  meter: ["4/4"],
+  scale: ["minor"],
+  chords: "few",
+  has: ["kick", "snare", "sub bass", "singer", "chords"],
+  lacks: ["guitar", "strings", "piano"],
+  rhythm: "A break of one or two bars, sliced, put in another order and pitched. Snares fall where the drummer never put them, and quiet ones run between.",
+  melody: "A toaster or a singer in scraps, cut and said over; hardly a tune.",
+  harmony: "One or two minor chords, on the off-beat as in reggae.",
+  instruments: "Sampler, sub bass, pads, organ stabs, voices from dancehall records.",
+  form: "Made for two turntables: in with little, a rush, the bass, a rest, the bass again, out with drums alone.",
+  production: "Echo and space from dub, the bass by itself at the bottom.",
+  who: "M-Beat with General Levy, UK Apachi with Shy FX, Remarc, Lennie De Ice, DJs Fabio and Grooverider, Rebel MC",
+  where: "London and other British cities; pirate radio, above all Kool FM",
+  when: "From about 1992 out of hardcore; its great years were 1994 and 1995",
+  from: ["breakbeat hardcore", "dub", "reggae and dancehall", "hip-hop"],
+  led_to: ["drum and bass", "UK garage", "dubstep", "grime"],
+  hear: [
+    "We Are I.E., Lennie De Ice",
+    "Incredible, M-Beat with General Levy, 1994",
+    "Original Nuttah, UK Apachi with Shy FX",
+  ],
+  articles: ["Jungle music", "Amen break"],
+  sure: "well",
+  own: ["The speed in numbers, and the bass at half of it"],
+  cannot: [
+    "The break itself: ours is played and cut by rule, not sliced from a record",
+    "Words in patois",
+    "The speeding up of a sampled voice",
+  ],
+}

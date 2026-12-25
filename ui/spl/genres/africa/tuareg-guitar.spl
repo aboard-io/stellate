@@ -1,0 +1,105 @@
+# TUAREG GUITAR: a guitar walking at the pace of a camel. One low string rings under everything, a short phrase
+# comes round after each line, hands clap the limp in the beat, and women lift the end of the song.
+let genre = {
+  name: "TUAREG GUITAR", group: "SAHARAN",
+  about: "Listen for the low string, which never changes, and for how the guitar finishes what the singer began",
+  tags: ["DESERT BLUES", "TISHOUMAREN", "ASSOUF"], year: 1979, place: "Tamanrasset",
+  tempo: [96, 112],
+  feel: {swing: 63, on: 16, loose: true},
+  key: ["A", "G", "E"], scale: "dorian", tune_scale: "penta minor",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
+  },
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Guitar alone", bars: 4, with: ["counter", "drone"], lead: "counter", tempo: 92}, {role: "verse", name: "Tende and hands", bars: 8, with: ["drums", "bass", "chords", "counter", "drone"], lead: "counter"}, {role: "verse", name: "Song", bars: 16, with: ["drums", "bass", "chords", "lead", "drone", "counter"]}, {role: "solo", name: "Guitar", bars: 8, with: ["drums", "bass", "chords", "counter", "drone"], lead: "counter"}, {role: "verse", name: "Song", bars: 16, with: ["drums", "bass", "chords", "lead", "drone", "counter", "percussion"]}, {role: "chorus", name: "Everyone", bars: 16, with: ["drums", "bass", "chords", "lead", "voice", "drone", "percussion", "counter"], tempo: [102, 106]}, {role: "solo", name: "Guitar", bars: 8, with: ["drums", "bass", "chords", "counter", "drone", "percussion"], lead: "counter", tempo: 106}, {role: "outro", name: "Guitar alone", bars: 4, with: ["counter", "drone"], lead: "counter", tempo: [96, 80]}],
+  },
+  turns: [4, 2],
+  dials: {
+    graces: 10, rolls: 8, slides: 16, bends: 14, varies: 25, room: 10, drone: 20, accents: 20,
+  },
+  drums: {
+    kick: [{at: 0, hard: true}, 6, 8, {at: 14, chance: 50}],
+    snare: [],
+    clap: [],
+    tom: [3, {at: 4, hard: true}, 11, {at: 12, hard: true}],
+    cycle: true, kit: "World kit, model", level: 4, reverb: 12,
+  },
+  beat: {style: "cycle"},
+  bass: {sound: "Finger bass, model", player: "BASS", level: 1, reverb: 4},
+  chords: {
+    sound: "Electric guitar, model", player: "RHYTHM GTR", plays: "line", amp: "crunch",
+    level: 6, pan: -24, reverb: 12,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "DEADPAN", level: 3,
+    pan: 0, reverb: 18,
+  },
+  bassline: {
+    style: "song", by: "figure", notes: [3, 5], figures: [[0, 0, 4], [0, 3, 4], [0, -1, 0]],
+  },
+  comping: {
+    style: "heavy riff", notes: [7, 9],
+    rhythms: [[0, 3, 4, 7, 8, 11, 12, 15], [0, 3, 4, 6, 8, 11, 12, 14]],
+  },
+  melody: {
+    style: "holler", by: "recite", notes: [4, 8], rests: 38, range: [1, 6], shape: "falls",
+    repeats: 45,
+  },
+  percussion: {
+    sound: "Acoustic kit, sampled",
+    steps: {clap: [{at: 4, hard: true}, 7, {at: 12, hard: true}, 15]}, bars: 1, player: "HANDS",
+    level: 2, pan: 16,
+  },
+  drone: {
+    sound: "Steel guitar, model", plays: "pulse", player: "LOW STRING", octave: -1, level: 0,
+  },
+  counter: {
+    sound: "Electric guitar, model", plays: "answers", player: "LEAD GUITAR", level: 11,
+    pan: 20, echo: 12, reverb: 24,
+  },
+  voice: {
+    sound: "Alto trio, sung", plays: "refrain", player: "WOMEN", octave: 1, level: 2,
+  },
+  style: {sound: "world", mix: "BLUES", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "Electric guitars that carry over an older lute and drum",
+    "One note held under all of it",
+    "A short guitar phrase that answers each sung line",
+    "A rolling beat with a limp, and hand claps",
+    "Five notes, sung low and plainly, about exile",
+  ],
+  tempo: [80, 130],
+  meter: ["4/4"],
+  scale: ["penta minor", "dorian"],
+  chords: "none",
+  has: ["electric guitar", "steel guitar", "finger bass", "djembe", "clap", "singer"],
+  lacks: ["keyboard", "brass", "piano"],
+  rhythm: "The tende, a drum made of a mortar, in a walking beat of long and short. Hands take the short ones.",
+  melody: "A few notes, a line said twice; between lines the guitar hammers and pulls the same five.",
+  harmony: "One home note and its fifth. The guitars hold them while the tune moves; no chord is ever filled in.",
+  instruments: "Two or three electric guitars, bass, a calabash or tende, hands, a leader and a chorus of men and women.",
+  form: "The guitar opens alone, the band falls in, verse and guitar take turns, all voices at the end.",
+  production: "Dry as the place, amplifiers a little overdriven.",
+  who: "Tinariwen, Abdallah ag Oumbadougou, Terakaft, Bombino, Mdou Moctar",
+  where: "The Sahara: northern Mali and Niger, southern Algeria",
+  when: "From 1979, in camps and in exile; on cassettes long before records",
+  from: [
+    "tende drumming and the teherdent lute",
+    "chaabi of the Maghreb",
+    "rock and blues records",
+  ],
+  led_to: ["the desert rock of the 2010s"],
+  hear: ["Amassakoul, Tinariwen, 2004", "Agadez, Bombino, 2011"],
+  articles: ["Tishoumaren", "Tende (drum)", "Tinariwen"],
+  sure: "fairly",
+  own: ["The two records", "The limp in the beat, in numbers"],
+  cannot: [
+    "The women’s high trill, the ululation",
+    "Words in Tamasheq",
+    "A calabash upside down in water",
+  ],
+}

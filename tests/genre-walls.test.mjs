@@ -72,6 +72,12 @@ const loud = t => 20 * Math.log10(t.level / 100) + ((t.mode === 3 ? t.kit[0] : t
   ok('a refrain carries a hook, made or written');
 }
 const shape = (...sections) => 'form: {even: true, sections: [' + sections.join(', ') + ']}', steady = PLAIN.replace(/, melody.*/, ''), pitch = l => l.map(n => n.n), root = n => ((n % 12) + 12) % 12;
+{ // ---- a second player with a line of his own, note for note, beside a leader with another
+  const mine = '[[0, 12, 2], [6, "b3", 2], [16, 1, 8], [70, 5, 4]]', a = await make(steady + `, counter: {sound: "Flute, model", plays: "as written", line: ${mine}}, ` + shape('{role: "verse", bars: 10}')), l = a.bars('COUNTER');
+  assert.deepEqual(l.slice(0, 5).map(b => b.map(n => n.s)), [[0, 6], [0], [], [], [6]]); assert.deepEqual(l[5].map(n => n.n), l[0].map(n => n.n), 'round again'); assert.equal(l[0][0].n - l[1][0].n, 19, 'as high as it is written');
+  const none = await G.run('let genre = {name: "TRY", ' + steady + ', counter: {sound: "Flute, model", plays: "as written"}}', { Spl, of: () => null }); assert.match(none.errors.map(e => e.text || e.message || JSON.stringify(e)).join(), /needs a line/);
+  ok('a player beside the four plays his line as written');
+}
 { // ---- a line as written
   const tune = '[[0, 1, 4], [4, "#4", 4], [8, 12, 8], [16, -3, 16], [64, 5, 16]]', a = await make(steady + `, lead: {sound: "Violin, model", phrases: "as written", line: ${tune}}, ` + shape('{role: "verse", bars: 12}'));
   const l = a.bars(3), at = l[0][0].n; assert.deepEqual(pitch(l[0]).map(n => n - at), [0, 6, 19]); assert.deepEqual(pitch(l[1]).map(n => n - at), [-5]);

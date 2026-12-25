@@ -1,0 +1,89 @@
+# FUJI: one voice that never seems to need breath, over a whole street of drums. No guitars, hardly a chord: the
+# drums speak, the voice turns every end of a line round and round, the chorus throws the name back.
+let genre = {
+  name: "FUJI", group: "NIGERIAN",
+  about: "Listen for how little there is besides drums and a voice, and for how full it is",
+  year: 1970, place: "Ibadan", tempo: [124, 140],
+  feel: {swing: 55, loose: true},
+  key: ["A", "G", "B"], scale: "minor", tune_scale: "penta minor",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
+  },
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Opening praise", bars: 4, with: ["lead", "drone"], tempo: 70}, {role: "verse", name: "Drums", bars: 4, with: ["drums", "percussion", "texture"]}, {role: "verse", name: "Lines", bars: 16, with: ["drums", "percussion", "texture", "lead"]}, {role: "chorus", name: "Chorus answers", bars: 16, with: ["drums", "percussion", "texture", "lead", "voice", "counter"]}, {role: "verse", name: "Drums talk", bars: 8, with: ["drums", "percussion", "texture"], tempo: [104, 108]}, {role: "verse", name: "Lines", bars: 16, with: ["drums", "percussion", "texture", "lead"], tempo: 108}, {role: "chorus", name: "Chorus answers", bars: 16, with: ["drums", "percussion", "texture", "lead", "voice", "counter"], tempo: [108, 114]}, {role: "tag", name: "Cut", bars: 2, with: ["drums", "percussion"]}],
+  },
+  turns: [2, 1],
+  timeline: {steps: [0, 3, 6, 10, 12], follow: 35},
+  dials: {
+    turns: 12, melisma: 18, slides: 14, busy: 70, cross: 20, hurries: 8, accents: 30,
+  },
+  drums: {
+    kick: [{at: 0, hard: true}, 6, {at: 10, hard: true}],
+    snare: [2, 5, {at: 8, hard: true}, 11, 13],
+    hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
+    tom: [3, 7, {at: 12, hard: true}, 14, 15],
+    then: [{tom: [2, 3, {at: 6, hard: true}, 11, 12], snare: [4, 7, 8, {at: 14, hard: true}]}, {kick: [0, 7, 10], tom: [3, 4, 12, 13, 14, 15]}, {}],
+    cycle: true, kit: "World kit, model", level: 4, reverb: 12,
+  },
+  beat: {style: "cycle"},
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "MAQAM", level: 5,
+    echo: 10, reverb: 20,
+  },
+  melody: {
+    style: "maqam", by: {recite: 3, answer: 1}, notes: [7, 12], triplets: 15, rests: 22,
+    range: [-1, 7], shape: "falls", repeats: 40,
+  },
+  percussion: {
+    sound: "Hand drum kit, model",
+    steps: {hat: [0, 2, 3, 6, 8, 10, 11, 14], bell: [0, 3, 6, 10, 12], tom: [{at: 4, hard: true}, 5, {at: 9, chance: 60}, {at: 13, hard: true}], open_hat: [{at: 7, chance: 40}, 15]},
+    bars: 1, player: "SEKERE, BELL", level: 4, pan: 16,
+  },
+  drone: {
+    sound: "Combo organ, synth", plays: "held", player: "KEYBOARD", level: -10,
+  },
+  texture: {
+    sound: "Melodic tom, model", plays: "skeleton", player: "DUNDUN", octave: -1, level: 9,
+  },
+  counter: {
+    sound: "Bass choir, sung", plays: "refrain", player: "CHORUS", octave: -1, level: 0,
+  },
+  voice: {sound: "Tenor duet, sung", plays: "refrain", player: "CHORUS", level: 4},
+  style: {sound: "world", mix: "AFRO", glue: 3},
+}
+
+let reading = {
+  defines: [
+    "A great many Yoruba drums and almost nothing else",
+    "A leader who sings without a pause, with turns learned from Koran singing",
+    "A chorus that answers",
+    "Fast, dense and made for dancing",
+  ],
+  tempo: [110, 150],
+  meter: ["4/4"],
+  scale: ["penta minor", "minor"],
+  chords: "none",
+  has: ["djembe", "darbuka", "shaker", "cowbell", "melodic tom", "singer"],
+  lacks: ["guitar", "bass guitar", "chords", "brass"],
+  rhythm: "Dundun, sakara and gbedu drums, bells and rattles, each on a pattern of its own, with no gap left between them.",
+  melody: "Long sentences on few notes, each ended with a run of small turns; then one line for the chorus.",
+  harmony: "None. Newer bands put a keyboard behind the voice.",
+  instruments: "Talking drums, sakara, bata, sekere, agogo; from the 1980s a drum kit and keyboards.",
+  form: "Praise without a beat, then hours of verses with drum passages between, one song running into the next.",
+  production: "Live, loud and close; a whole side of a record without a stop.",
+  who: "Sikiru Ayinde Barrister, who named it; Ayinla Kollington, and Wasiu Ayinde after them",
+  where: "Ibadan and Lagos, Nigeria",
+  when: "From the late 1960s, out of the music that woke people before dawn in Ramadan",
+  from: ["were, sung to wake the fasting", "sakara and apala", "juju, as its rival"],
+  led_to: ["the street pop and fuji-piano of the 2010s and 20s"],
+  hear: ["Fuji Garbage, Sikiru Ayinde Barrister", "Orilonise, Sikiru Ayinde Barrister"],
+  articles: ["Fuji music", "Sakara music", "Talking drum"],
+  sure: "fairly",
+  own: [
+    "The strokes of each drum, which are ours",
+    "The two records",
+    "The opening without a beat",
+  ],
+  cannot: ["A talking drum that says words", "Words in Yoruba", "The voice’s quick breaks"],
+}

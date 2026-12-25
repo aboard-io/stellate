@@ -1,7 +1,7 @@
 # CONCERTO: a concerto grosso. The full band of strings states its strain, a few soloists run off with figures of their
 # own, and the strain returns. A harpsichord fills in the chords over a bass that never stops walking.
 let genre = {
-  name: "CONCERTO", from: "CONTINUO", year: 1698, place: "Rome", tempo: [96, 124], meter: "4/4",
+  name: "CONCERTO", from: "CONTINUO", tags: ["CONCERTO GROSSO"], year: 1698, place: "Rome", tempo: [96, 124], meter: "4/4",
   key: "E",
   harmony: {
     verse: [[1, 4, 7, 3, 6, 2, 5, 1], [{chord: 1, then: 4}, {chord: 7, then: 3}, {chord: 6, then: 2}, 5]],

@@ -72,9 +72,9 @@ interface BandGenre {
   as?: string;
   /** more players (a texture, another voice); how often a hit plays, by lane and step; the steps a lane always and never plays;
    * how full the song is from start to end, 0..1; what a song may use instead, and how often (B.rollGenre); genres mixed in */
-  extras?: (BandPlayer & { trim?: number, plays?: string, who?: string, octave?: number, pan?: number, echo?: number, reverb?: number, mute?: number, loop?: number, opens?: number, round?: number, lanes?: Record<string, { at: number, hard?: boolean, chance?: number }[]> })[];
+  extras?: (BandPlayer & { trim?: number, plays?: string, who?: string, octave?: number, pan?: number, echo?: number, reverb?: number, mute?: number, loop?: number, written?: [number, number | string, number][], opens?: number, round?: number, lanes?: Record<string, { at: number, hard?: boolean, chance?: number }[]> })[];
   /** no beat (meter: none); the lead's line where it is played as written; who is muted; the beats of a part that goes round on its own; the bars a filter takes to open; how often a syllable is chopped */
-  free?: number; written?: [number, number | string, number][]; mutes?: Record<number, number>; loops?: Record<number, number>; opens?: Record<number, number>; chop?: number;
+  free?: number; writes?: number; written?: [number, number | string, number][]; mutes?: Record<number, number>; loops?: Record<number, number>; opens?: Record<number, number>; chop?: number;
   octaves?: Record<number, number>; turns?: [number, number]; timeline?: { steps?: number[], follow?: number }; /** ids of the theory shelf (ui/spl/theory) */ theory?: { rhythm?: string, step?: number, player?: string, scale?: string, tuning?: string }; /** its rhythm, ready to play: B.rollGenre */ cycle?: BandCycle; chant?: BandChant; /** an exciter on the lead and the chords */ air?: number; chance?: Record<string, Record<number, number>>; always?: Record<string, number[]>; never?: Record<string, number[]>;
   /** how it is played, 0 to 100 each (genre-dials.js) */
   dials?: Record<string, number>;

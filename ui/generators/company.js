@@ -28,7 +28,8 @@ const DRUMS = {
   shaker: 'Even and quiet, the beat a little louder', tambourine: 'With the backbeat, and between', claps: 'Hands on the backbeat', congas: 'Open and closed strokes around the beat', bells: 'A bell that keeps the time line',
   clave: 'Two sticks, three and two', 'hand drums': 'Low on one, light strokes between', cajon: 'A low stroke and an answer', gongs: 'One stroke where the cycle ends', 'second drum': 'Off the first drummer\'s beats', timeline: 'The timeline, on its bell',
 };
-const WAYS = { DRUMS, BASS: LOW, KEYS: CHORDS, LEAD: TUNES };
+const WRITTEN = { 'as written': 'Its own line, note for note, round and round' };
+const WAYS = { DRUMS, BASS: { ...LOW, ...WRITTEN }, KEYS: { ...CHORDS, ...WRITTEN }, LEAD: { ...TUNES, ...WRITTEN } };
 const mod = (a, n) => ((a % n) + n) % n, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), BUSY = ['VERSE', 'CHORUS', 'HEAD', 'SOLO', 'DROP', 'BRIDGE'];
 const [K, S, C, H, O, T, R, B] = [0, 1, 2, 3, 4, 5, 6, 7];
 

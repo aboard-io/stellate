@@ -1,0 +1,83 @@
+# LUTE SONG: one voice, one lute, a bass viol if a friend is there. The lute does not strum: it has two or three
+# lines of its own, and leans into the sad notes just as the singer leaves them.
+let genre = {
+  name: "LUTE SONG", group: "RENAISSANCE",
+  about: "Listen for four notes going down, which is how this music weeps", tags: ["AYRE"],
+  year: 1597, place: "London", tempo: [56, 68], key: ["G", "A"], scale: "minor",
+  tune_scale: "minor",
+  harmony: {
+    voicing: "triads", verse: [1, 4, 5, 1, 6, 4, {chord: 5, as: "major"}, 1],
+    chorus: [3, 7, 1, 5, 6, 4, {chord: 5, as: "major"}, {chord: 1, as: "major"}],
+    bridge: [6, 4, 1, 5, 6, 4, {chord: 5, as: "major"}, {chord: 5, as: "major"}], held: false,
+    settle: true,
+  },
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Lute", bars: 4, with: ["bass", "chords", "rhythm"], lead: "rhythm"}, {role: "verse", name: "First strain", bars: 8, with: ["bass", "chords", "lead"]}, {role: "chorus", name: "Second strain", bars: 8, with: ["bass", "chords", "lead"]}, {role: "verse", name: "Next verse", bars: 8, with: ["bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Second strain", bars: 8, with: ["bass", "chords", "lead", "counter"]}, {role: "bridge", name: "Third strain", bars: 8, with: ["bass", "chords", "lead", "rhythm"]}, {role: "bridge", name: "Last line", bars: 8, with: ["bass", "chords", "lead", "counter", "rhythm"], tempo: [94, 70]}],
+  },
+  dials: {
+    graces: 10, turns: 8, strum: 12, rubato: 30, pauses: 15, slows: 25, swells: 30, touch: 74,
+  },
+  drums: {plays: false},
+  bass: {
+    sound: "Cello, model", player: "BASS VIOL", level: -1, pan: 14, reverb: 24,
+  },
+  chords: {
+    sound: "Lute, synth", player: "LUTE", plays: "line", level: 8, pan: -8, reverb: 20,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "ART SONG", level: 3,
+    pan: 0, reverb: 28,
+  },
+  bassline: {style: "hymn"},
+  comping: {style: "counterpoint", notes: [6, 9]},
+  melody: {
+    style: "slow air", by: "song", notes: [2, 5], held: 96, rests: 30, range: [-1, 8],
+    starts: [8, 5], shape: {falls: 4, arch: 1}, figures: [[-1, -1, -1], [-1, -1, 1]],
+    phrases: {abac: 1, aabc: 2},
+  },
+  rhythm: {
+    sound: "Lute, synth", plays: "fingerpicked", player: "LUTE, BASS", octave: -1, level: 3,
+    pan: -8,
+  },
+  counter: {
+    sound: "Viola, model", plays: "counter", player: "TENOR VIOL", level: -4, pan: 18,
+  },
+  style: {sound: "early", mix: "EARLY MUSIC", glue: 0},
+}
+
+let reading = {
+  defines: [
+    "A solo voice with a lute",
+    "The lute part has lines of its own",
+    "Several verses to one tune",
+    "Melancholy as a fine art",
+    "Short, and close to a dance in shape",
+  ],
+  tempo: [48, 76],
+  meter: ["4/4"],
+  scale: [[0, 2, 3, 5, 7, 8, 10, 11]],
+  chords: "many",
+  has: ["lute", "cello", "singer"],
+  lacks: ["drum", "guitar", "piano", "organ"],
+  rhythm: "The pace of a pavane, given and taken by the singer’s breath.",
+  melody: "It begins high and falls by steps; a sigh, a rise, a longer fall.",
+  harmony: "Minor, a major fifth before each close, a major chord to end on.",
+  instruments: "Voice, a lute of six to ten courses, bass viol. The book lay open on a table so that people on every side could read their part.",
+  form: "Two or three strains, the last one sung twice; more verses to the same.",
+  production: "One room, late, no echo.",
+  who: "John Dowland, Thomas Campion, Philip Rosseter, John Danyel; in France the air de cour",
+  where: "London and the courts of northern Europe",
+  when: "From 1597, Dowland’s First Booke of Songes, to 1622, Attey’s, the last",
+  from: ["the consort song", "dance tunes for the lute", "the Italian solo madrigal"],
+  led_to: ["the continuo song", "the English folk revival’s idea of old song"],
+  hear: [
+    "Flow My Tears, John Dowland",
+    "Come Again, John Dowland",
+    "What If I Never Speed, John Dowland",
+  ],
+  articles: ["Lute song", "Flow, my tears", "First Booke of Songes or Ayres"],
+  sure: "well",
+  own: ["Four falling notes as the sign of tears", "The pieces"],
+  cannot: ["Words", "Lute: a synthesized one"],
+}

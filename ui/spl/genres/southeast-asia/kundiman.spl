@@ -1,0 +1,85 @@
+# KUNDIMAN: a serenade in three. It opens in the minor, humble and hurt; halfway it turns to the major on the same
+# home note, and the singer finally says how much. A violin goes with her.
+let genre = {
+  name: "KUNDIMAN", group: "PHILIPPINE",
+  about: "Listen for the moment in the middle when the minor turns into the major and the tune opens up",
+  year: 1917, place: "Manila", tempo: [76, 92], meter: "3/4",
+  feel: {loose: true},
+  key: ["C", "D", "A"], scale: "harmonic minor", tune_scale: "harmonic minor",
+  harmony: {
+    voicing: "triads", verse: [1, 1, 4, 4, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1],
+    chorus: [1, 1, 5, 5, 4, 1, 5, 1], bridge: [1, 6, 4, 4, 1, 5, 1, 1], settle: true,
+  },
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Rondalla", bars: 8, with: ["bass", "chords", "counter", "texture"], lead: "counter"}, {role: "verse", name: "Minor", bars: 16, with: ["bass", "chords", "lead", "rhythm"]}, {role: "verse", name: "Minor", bars: 8, with: ["bass", "chords", "lead", "rhythm", "counter"]}, {role: "chorus", name: "Major", bars: 16, with: ["bass", "chords", "lead", "rhythm", "counter", "texture"], scale: "major", tempo: 106, chords: [1, 1, {chord: 6, as: "7"}, {chord: 6, as: "7"}, {chord: 2, as: "m7"}, {chord: 2, as: "m7"}, 5, 5, 1, {chord: 1, as: "7"}, 4, {chord: 4, as: "minor"}, 1, 5, 1, 1]}, {role: "chorus", name: "Major, last time", bars: 16, with: ["bass", "chords", "lead", "rhythm", "counter", "texture", "voice"], scale: "major", tempo: [104, 80], chords: [1, 1, {chord: 6, as: "7"}, {chord: 6, as: "7"}, {chord: 2, as: "m7"}, {chord: 2, as: "m7"}, 5, 5, 1, {chord: 1, as: "7"}, 4, {chord: 4, as: "minor"}, 1, 5, 1, 1]}],
+  },
+  dials: {
+    melisma: 8, slides: 18, rubato: 30, pauses: 15, slows: 25, swells: 30, touch: 68,
+  },
+  drums: {plays: false},
+  bass: {
+    sound: "Double bass, model", player: "BAJO DE UÑAS", level: 2, reverb: 14,
+  },
+  chords: {
+    sound: "Nylon guitar, model", player: "GUITAR", level: 4, pan: -14, reverb: 18,
+  },
+  lead: {
+    sound: "Soprano, sung", player: "SINGER", phrases: "long", sings: "OPERA SOPRANO", level: 2,
+    pan: 0, reverb: 34,
+  },
+  bassline: {style: "waltz"},
+  comping: {style: "waltz"},
+  melody: {
+    style: "romantic", by: "song", notes: [2, 5], held: 96, rests: 26, range: [-2, 9],
+    shape: {arch: 3, falls: 1}, leaps: 26, phrases: {aaba: 1, abac: 2}, chorus: "higher",
+  },
+  rhythm: {
+    sound: "Grand piano, model", plays: "arpeggio", player: "PIANO", level: -5,
+  },
+  texture: {
+    sound: "Mandolin, model", plays: "held", player: "BANDURRIAS", level: -4, pan: 20,
+  },
+  counter: {
+    sound: "Violin, model", plays: "answers", player: "VIOLIN", level: 1, reverb: 36,
+  },
+  voice: {
+    sound: "Tenor duet, sung", plays: "sixths", player: "SECOND VOICE", level: -4,
+  },
+  style: {sound: "latin", mix: "CLASSICAL", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "A love song in a moderate three",
+    "The first half in the minor, the second in the major on the same note",
+    "A smooth line with wide, telling leaps",
+    "Voice first, with guitar, piano and violin",
+  ],
+  tempo: [66, 100],
+  meter: ["3/4"],
+  scale: ["harmonic minor", "major"],
+  chords: "many",
+  has: ["soprano", "nylon guitar", "violin", "double bass", "mandolin", "chords"],
+  lacks: ["kick", "snare", "electric", "synth"],
+  rhythm: "A slow three that waits for the singer.",
+  melody: "Long arcs that climb a sixth or an octave where the words want it, and fall by steps.",
+  harmony: "Home, four and five, minor; then the same in the major, with a chain of borrowed sevenths.",
+  instruments: "Voice, guitar, piano, violin, and the plucked bandurrias of the rondalla.",
+  form: "Two halves: the minor one twice, then the major, which has the last word.",
+  production: "A small hall, the singer in front.",
+  who: "Francisco Santiago, Nicanor Abelardo and Constancio de Guzman wrote them; Maria Carpena sang on the first records",
+  where: "The Tagalog provinces and Manila, the Philippines",
+  when: "An art song from the end of the 19th century; its golden years were the 1910s to the 1930s",
+  from: ["Tagalog serenades", "the comintang", "Spanish and Italian song"],
+  led_to: ["the ballads of Filipino film", "the Manila sound"],
+  hear: [
+    "Bayan Ko, Constancio de Guzman",
+    "Jocelynang Baliwag",
+    "Nasaan Ka Irog, Nicanor Abelardo",
+  ],
+  articles: ["Kundiman", "Bandurria"],
+  sure: "fairly",
+  own: ["The borrowed sevenths in the major half", "Nasaan Ka Irog"],
+  cannot: ["Bandurrias, which are mandolins here", "Words in Tagalog"],
+}

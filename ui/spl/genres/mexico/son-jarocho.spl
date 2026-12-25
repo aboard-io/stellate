@@ -1,0 +1,97 @@
+# SON JAROCHO: six quick beats that are two threes and three twos at once. Jaranas strum, a harp runs, heels
+# answer on a wooden box, and the singers hand one another verses until somebody runs out.
+let genre = {
+  name: "SON JAROCHO", group: "MEXICAN",
+  about: "Listen for the heels on the box: they are a drummer, and they stop for the words",
+  year: 1946, place: "Veracruz", tempo: [168, 192], meter: "6/8",
+  feel: {loose: true},
+  key: ["C", "G", "D"], scale: "major", tune_scale: "major",
+  harmony: {
+    voicing: "dominant", verse: [1, 4, 5, 5], chorus: [1, 4, 5, 5], bridge: [5, 5, 1, 1],
+    held: false,
+  },
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Harp", bars: 8, with: ["bass", "lead", "chords"], lead: "rhythm"}, {role: "verse", name: "Strum and heels", bars: 8, with: ["drums", "bass", "chords", "rhythm"], lead: "rhythm"}, {role: "verse", name: "Pregón", bars: 16, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "Answer", bars: 16, with: ["drums", "bass", "chords", "lead", "rhythm", "voice"]}, {role: "bridge", name: "Zapateado", bars: 16, with: ["drums", "bass", "chords", "rhythm", "counter"], lead: "counter"}, {role: "verse", name: "Pregón", bars: 16, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "Answer", bars: 16, with: ["drums", "bass", "chords", "lead", "rhythm", "voice", "counter"]}, {role: "tag", name: "Una", bars: 2, with: ["drums", "bass", "chords", "rhythm"]}],
+  },
+  turns: [2, 2],
+  timeline: {steps: [0, 4, 8, 12, 18], follow: 45},
+  dials: {graces: 8, runs: 10, varies: 30, strum: 25, hurries: 10, accents: 35},
+  drums: {
+    kick: [{at: 0, hard: true}, 6],
+    snare: [{at: 2, chance: 40}],
+    tom: [{at: 4, hard: true}, 8, {at: 10, chance: 60}],
+    then: [{kick: [0, 4, 8], tom: [2, 6, 10]}],
+    cycle: true, kit: "Hand drum kit, model", level: 2, reverb: 12,
+  },
+  beat: {style: "cycle"},
+  bass: {
+    sound: "Nylon guitar, model", player: "LEONA", octave: -1, level: 6, reverb: 10,
+  },
+  chords: {
+    sound: "Ukulele, model", player: "JARANAS", level: 4, pan: -16, reverb: 14,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "PREGONERO", phrases: "pairs", sings: "LATIN", level: 3,
+    reverb: 18,
+  },
+  bassline: {
+    style: "jig", by: "chord", notes: [3, 5], rhythms: [[0, 4, 8], [2, 6, 10], [0, 4, 6, 10]],
+  },
+  comping: {
+    style: "strum", notes: [7, 10],
+    rhythms: [[0, 2, 4, 6, 8, 10], [0, 2, 3, 4, 6, 8, 10], [0, 2, 4, 6, 7, 8, 10]], held: 45,
+  },
+  melody: {
+    style: "folk song", notes: [4, 7],
+    rhythms: [[0, 2, 4, 6, 8], [2, 4, 6, 8, 10], [0, 2, 4, 6, 8, 10]], held: 80, rests: 28,
+    range: [1, 9], shape: "falls",
+  },
+  rhythm: {
+    sound: "Harp, model", plays: "arpeggio", player: "ARPA", level: 4, pan: 18,
+  },
+  counter: {sound: "Banjo, model", plays: "own", player: "REQUINTO", level: 0},
+  voice: {
+    sound: "Tenor duet, sung", plays: "refrain", player: "ALL ANSWER", level: 4,
+  },
+  style: {sound: "latin", mix: "MEXICAN", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "A quick six that is counted in twos and in threes",
+    "Jaranas strumming, with harp and requinto running over them",
+    "Verses sung in turn, with an answer",
+    "Dancers’ heels on a wooden platform",
+  ],
+  tempo: [150, 210],
+  meter: ["6/8"],
+  scale: ["major"],
+  chords: "few",
+  has: ["ukulele", "harp", "cajon", "singer", "chords"],
+  lacks: ["kick", "trumpet", "electric", "violin"],
+  rhythm: "Sesquialtera: two groups of three, then three of two, in the strum, the bass and the heels at the same time.",
+  melody: "Short high lines that fall, two and two alike, with room for a new verse each time.",
+  harmony: "One, four and five, round and round; the round may start on the fifth.",
+  instruments: "Jarana, requinto, arpa jarocha, leona, tarima; pandero, quijada or marimbol in some places.",
+  form: "The strings begin, singers trade verses, and the dancers fill the gaps between.",
+  production: "A courtyard fandango: everybody close, nobody amplified.",
+  who: "Andrés Huesca and Lino Chávez on records; Grupo Mono Blanco, Son de Madera, Los Cojolites",
+  where: "Southern Veracruz, on the Gulf of Mexico",
+  when: "From the 18th century; on records from the 1940s",
+  from: [
+    "Spanish fandango and its baroque guitars",
+    "music of West Africa",
+    "music of the peoples of the coast",
+  ],
+  led_to: ["La Bamba as rock and roll", "son jarocho of East Los Angeles"],
+  hear: ["La Bamba", "El Cascabel", "La Bruja"],
+  articles: ["Son jarocho", "Jarana jarocha", "Hemiola", "Fandango"],
+  sure: "fairly",
+  own: ["The musicians’ names", "The three chords"],
+  cannot: [
+    "Jarana and requinto: a ukulele and a banjo stand in",
+    "Verses made up on the spot",
+    "The falsetto break in the voice",
+  ],
+}

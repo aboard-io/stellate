@@ -48,7 +48,7 @@
 - Port the plug-in suite to Windows and add CLAP if cheap ([TARGETS.md](TARGETS.md)).
 - Close remaining old-Studio gaps: picture-script editing, NEURON orbits/cube/learn-thru, rewrite/grow commands, score click-to-add, saved transforms, patch macros ([MOVE.md](MOVE.md)).
 - Finish cello transitions ([BOWED-STRINGS.md](BOWED-STRINGS.md)), piano key-100 repeatability, shared-body coupling, chip regressions, and a Loss engine test.
-- Review fixed-lead genres, add unmetered cycles, research candombe/mugham, and commission non-Western rooms ([GENRES.md](GENRES.md)).
+- Let a beat begin inside unmetered music, build the sounds that most genres ask for ([GENRES-SOUNDS.md](GENRES-SOUNDS.md)), and commission non-Western rooms ([GENRES.md](GENRES.md)).
 - Add an East/West Coast sequencer, finish cube follow-ups ([CUBE.md](CUBE.md)), widen SPL panels, and port suitable native effects.
 - Support two players in one studio and finish the icon and playing-size review.
 - Train sound cards on real audio corpora beyond synthetic targets.

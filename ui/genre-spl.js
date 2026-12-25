@@ -87,6 +87,8 @@ const free = (v, bars) => (_, c) => { const bad = list(v, 'of notes, each [step,
   for (const n of v) { if (!Array.isArray(n) || n.length !== 3 || !Number.isInteger(n[0]) || !Number.isInteger(n[2]) || !noteOf(n[1])) return 'needs notes written [step, degree, length], and a degree such as 5, -2, "#4" or "b7"';
     const [s, d, l] = n; if (s < 0 || l < 1 || s + l > c.steps * bars) return 'has a note at step ' + s + ' that does not fit in ' + bars + ' bars'; if (s < end) return 'has two notes at step ' + s + '. One plays at a time';
     if (Math.abs(noteOf(d).deg) > 24) return 'has degree ' + d + '. Use 1 to 24, -1 for the note below 1, or 0 for a rest'; end = s + l; } return ''; };
+/** the theme a written line is shown by: its first four bars, folded into one octave */
+const themeOf = (v, steps) => v.filter(([s, , l]) => s + l <= steps * 4).map(([s, d, l]) => [s, Math.sign(noteOf(d).deg) * ((Math.abs(noteOf(d).deg) - 1) % 7 + 1), l]);
 const simple = v => deep(v) || v.every(([, d]) => Number.isInteger(d) && Math.abs(d) <= 9);
 const line = (v, f, c) => { if (deep(v)) return v.map(x => line(x, f, c)).find(Boolean) || ''; const bad = list(v, 'of notes, each [step, degree, length]'); if (bad) return bad; let end = 0;
   for (const n of v) { if (!Array.isArray(n) || n.length !== 3 || !n.every(Number.isInteger)) return 'needs notes written [step, degree, length]'; const [s, d, l] = n;
@@ -268,7 +270,7 @@ F('drums.kit', (v, f, c) => names(v, c.kit, 'kit'), r => r.choose?.sounds?.[0] ?
   F(who + '.player', text, r => r.who[i], (r, v) => { r.who[i] = v.toUpperCase(); }, 'Who plays it');
   F(who + '.line', (v, f, c) => i === 2 && c.written && !deep(v) ? free(v, 32)(f, c) : line(v, f, c), r => i === 2 && r.written || r.choose?.themes?.[i]?.map(t => lineOf(t, stepsOf(meterOf(r)))) || lineOf(r.themes[i], stepsOf(meterOf(r))), (r, v, c) => {
     // (played as written it may be longer and wider than a theme: the whole of it beside a theme of its first bars)
-    if (i === 2 && c.written && !deep(v)) { r.written = copy(v); v = v.filter(([s, d, l]) => s + l <= c.steps * 4).map(([s, d, l]) => [s, Math.sign(noteOf(d).deg) * ((Math.abs(noteOf(d).deg) - 1) % 7 + 1), l]); }
+    if (i === 2 && c.written && !deep(v)) { r.written = copy(v); v = themeOf(v, c.steps); }
     const l = deep(v) ? v : [v]; r.themes[i] = lineText(l[0], c.steps); if (l.length > 1) (choose(r).themes ||= {})[i] = l.map(x => lineText(x, c.steps)); }, 'Its line: notes as [step, degree, length]' + (i === 2 ? '. With phrases "as written" it may run 32 bars and take any degree, or one outside the scale such as "#4"' : ''));
 });
 // what a generator is told: its parameters, from its own table
@@ -312,10 +314,13 @@ const EVERY = { FREE: 'free', 8: '1/8', 4: '1/4', 2: '1/2', 1: '1 bar', '2BAR': 
 for (const [who, role] of Object.entries(EXTRAS)) {
   const of = r => (r.extras || []).find(x => x.name === who.toUpperCase()), to = r => { let x = of(r); if (!x) (r.extras ||= []).push(x = { name: who.toUpperCase(), role, sound: '', theme: '' }); return x; };
   F(who + '.sound', (v, f, c) => text(v) || names(v, role === 'DRUMS' ? c.kit : c.sound, role === 'DRUMS' ? 'kit' : 'sound'), r => of(r)?.sound || undefined, (r, v) => { to(r).sound = v; }, Company.SEATS[who].about, role === 'DRUMS' ? 'kit' : 'sound');
-  const ways = { ...Company.WAYS[role], ...(role === 'KEYS' ? MAKERS.comping.STYLES : {}) };
-  F(who + '.plays', v => typeof v === 'string' && Object.hasOwn(ways, v) ? '' : 'needs ' + says(Object.keys(ways)), r => of(r)?.plays, (r, v) => { to(r).plays = v; }, 'How it joins in', ways);
+  const ways = { ...Company.WAYS[role], ...(role === 'KEYS' ? MAKERS.comping.STYLES : {}) }, exact = c => c.exact?.(who);   // (plays "as written")
+  F(who + '.plays', (v, f, c) => typeof v !== 'string' || !Object.hasOwn(ways, v) ? 'needs ' + says(Object.keys(ways)) : v === 'as written' && !c.lined(who) ? 'needs a line for him to play as written' : '', r => of(r)?.plays, (r, v) => { to(r).plays = v; }, 'How it joins in', ways);
   if (role !== 'DRUMS')
-  F(who + '.line', (v, f, c) => deep(v) ? 'needs one line, up to four bars of it' : line(v, f, c), r => of(r)?.theme ? lineOf(of(r).theme, stepsOf(meterOf(r))) : undefined, (r, v, c) => { to(r).theme = lineText(v, c.steps); }, 'Its line: notes as [step, degree, length]');
+  F(who + '.line', (v, f, c) => deep(v) ? 'needs one line' + (exact(c) ? '' : ', up to four bars of it') : exact(c) ? free(v, 32)(f, c) : line(v, f, c),
+    r => of(r)?.written || (of(r)?.theme ? lineOf(of(r).theme, stepsOf(meterOf(r))) : undefined),
+    (r, v, c) => { const x = to(r); if (exact(c)) x.written = copy(v); x.theme = lineText(exact(c) ? themeOf(v, c.steps) : v, c.steps); },
+    'Its line: notes as [step, degree, length]. Played "as written" it may run 32 bars and take any degree, or one outside the scale such as "#4"');
   else {
   F(who + '.steps', (v, f, c) => !isMap(v) ? 'needs drums and their steps, such as {bell: [0, 4, 6]}' : Object.keys(v).find(k => !LANES[k]) ? 'has no drum called ' + Object.keys(v).find(k => !LANES[k]) : Object.values(v).map(s => longer(16)(s, f, c)).find(Boolean) || '',
     r => of(r)?.lanes && Object.fromEntries(Object.entries(of(r).lanes).map(([k, l]) => [LANE_OF[k], l.map(h => h.hard || h.chance ? copy(h) : h.at)])), (r, v) => { to(r).lanes = Object.fromEntries(Object.entries(v).map(([k, l]) => [LANES[k], l.map(h => isMap(h) ? copy(h) : { at: h })])); }, 'Its own steps, up to sixteen bars of them, round and round');
@@ -398,7 +403,7 @@ const mixNames = (x, y, t) => { const o = {}, add = (v, w) => { const m = isMap(
 function make(m, c = {}) {
   const errors = [], known = new Set([...AT.keys()]), top = new Set([...known].map(p => p.split('.')[0]));
   for (const k of Object.keys(m)) { if (!top.has(k)) errors.push({ path: k, say: unknown(near(k, [...top])) }); else if (GROUPS.includes(k)) { if (!isMap(m[k])) errors.push({ path: k, say: msg('genre-needs-its-fields') }); else for (const q of Object.keys(m[k])) if (!known.has(k + '.' + q)) errors.push({ path: k + '.' + q, say: unknown(near(q, [...known].filter(p => p.startsWith(k + '.')).map(p => p.slice(k.length + 1))), k) }); } }
-  const ctx = Object.assign({}, c, { meter: stepsOf(m.meter) ? m.meter : '4/4' }); ctx.steps = stepsOf(ctx.meter); ctx.written = m.lead?.phrases === 'as written'; ctx.theory = isMap(m.theory) ? m.theory : null;
+  const ctx = Object.assign({}, c, { meter: stepsOf(m.meter) ? m.meter : '4/4' }); ctx.steps = stepsOf(ctx.meter); ctx.written = m.lead?.phrases === 'as written'; ctx.exact = who => m[who]?.plays === 'as written'; ctx.lined = who => !!m[who]?.line; ctx.theory = isMap(m.theory) ? m.theory : null;
   for (const f of FIELDS) { const v = get(m, f.path); if (v === undefined || v === null) continue; const bad = f.ok(v, f, ctx); if (bad) errors.push({ path: f.path, say: bad }); }
   if (!m.name) errors.unshift({ path: 'name', say: msg('genre-needs-a-name') });
   if (errors.length) return { errors };

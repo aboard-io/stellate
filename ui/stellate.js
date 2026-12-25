@@ -1323,7 +1323,7 @@ function composer(K, form, H, seed) {
     const tb = TM.bars, th = tb && tb.length > 1 ? tb[inn % tb.length] : TM.n;   // (a theme of two bars: the bar of it this is)
     /** @type {{ m: number, w: string, stab: boolean, pad: boolean, picked: boolean, soloing: boolean, r: number, a: number, l: BandLineNote[], answering: boolean, rap?: boolean, pedal?: boolean }} */
     const c = { m, w: 'THEME', stab: false, pad: false, picked: false, soloing: false, r: hm.r, a: hm.a || 0, l: th.map(e => ({ ...e })), answering: false };
-    if (m === 3) { const line = asLine(s0, s, inn); if (line) return line; }
+    if (m === 3 || gx.g.writes === m) { const line = asLine(m, s0, s, inn); if (line) return line; }
     if (!th.length) return { notes: [], w: 'OUT' };
     // rap: the MC's verses are a flow on the bar, the pitch near one note (the hook is sung)
     if (m === 3 && gx.rap && ['VERSE', 'BRIDGE'].includes(s.role)) { c.l = rapped(gx, s, inn).map((/** @type {BandLineNote} */ e) => ({ ...e })); c.w = 'RAPS'; c.rap = true; }
@@ -1484,12 +1484,12 @@ function composer(K, form, H, seed) {
 
   // a line played as it is written: the section's own, or the genre's where its lead plays as written. Nothing in it is
   // varied, drawn to the chord or cut; it keeps one octave from its first note to its last
-  /** @param {BandSection} s0 @param {BandSection} s as it plays @param {number} inn @returns {BandPart | null} */
-  function asLine(s0, s, inn) {
+  /** @param {number} m @param {BandSection} s0 @param {BandSection} s as it plays @param {number} inn @returns {BandPart | null} */
+  function asLine(m, s0, s, inn) {
     const gx = s0.gx, line = gx.line1 || (gx.written && !['INTRO', 'BUILD', 'SOLO', 'BREAK'].includes(s.role) ? gx.written : null);
     if (!line) return null;
     const pitch = (/** @type {any} */ e) => degNote(gx, 3, e.deg) + (e.alt || 0), [by] = once('line/' + (gx.key || gx.name), () => {
-      const range = B.castRange(gx.g, 3), all = line.flat().map(pitch), out = (/** @type {number} */ o) => all.filter(n => n + o < range[0] || n + o > range[1]).length;
+      const range = B.castRange(gx.g, m), all = line.flat().map(pitch), out = (/** @type {number} */ o) => all.filter(n => n + o < range[0] || n + o > range[1]).length;
       return [[0, -12, 12, -24, 24].reduce((a, b) => out(b) < out(a) ? b : a)]; });
     const vel = 62 + idiv(s.level * 2, 5), notes = line[inn % line.length].map(e => /** @type {BandNote} */ ({ s: e.at, n: clamp(pitch(e) + by, 0, 127), l: e.len, v: clamp(vel + stress(e.at), 1, 126) }));
     return { notes, w: notes.length ? 'WRITTEN' : 'OUT' };
@@ -3618,7 +3618,7 @@ B.classifyArchetype = g => BAND_KINDS[g.style || styleOfG(g)] || 'WORLD_TRAD';
  * @param {BandGenre} g @param {string[]} names @param {number} BN */
 function follower(g, names, BN) {
   const here = (g.extras || []).map((/** @type {any} */ x) => ({ seat: B.players([x], BN)[0], plays: x.plays || '' })).filter((/** @type {any} */ p) => ['LEAD', 'KEYS'].includes(p.seat.role) && names.includes(p.seat.name.toLowerCase()));
-  if (here.some((/** @type {any} */ p) => p.seat.theme || ['unison', 'varied', 'running', 'skeleton', 'own'].includes(p.plays))) return undefined;
+  if (here.some((/** @type {any} */ p) => p.seat.theme || ['unison', 'varied', 'running', 'skeleton', 'own', 'as written'].includes(p.plays))) return undefined;
   return here.find((/** @type {any} */ p) => p.seat.role === 'LEAD' && ['answers', 'thirds', 'sixths'].includes(p.plays))?.seat.name.toLowerCase();
 }
 const SEATED4 = ['drums', 'bass', 'chords', 'lead'];
@@ -3768,8 +3768,8 @@ B.build = (song, o) => {
     tr.cur = Math.max(0, /** @type {number[]} */ (perTrack.get(t)).find(p => p >= 0) || 0);
   }
   const added = /** @type {NonNullable<BandRecord['added']>} */ ([]), tracks = new Map(members.map((t, m) => [SEATED4[m], [t, g.opens?.[m]]]));   // (each player's track, and the bars its filter takes to open)
-  const extras = ch ? [] : (g.extras || []).map((x, i) => ({ ...B.players([x], K.BN)[0], who: x.who, octave: x.octave, pan: x.pan, echo: x.echo, reverb: x.reverb, mute: x.mute, loop: x.loop, opens: x.opens, pattern: x.lanes ? { lanes: x.lanes, bars: x.round } : null, trim: x.trim ?? (x.theme ? 0 : generators().company.SEATS[x.name.toLowerCase()]?.level ?? 0), plays: x.plays || '' }));   // (a texture, another voice)
-  for (const player of [...extras, .../** @type {(BandPlayer & { trim?: number, plays?: string, who?: string, octave?: number, pan?: number, echo?: number, reverb?: number, mute?: number, loop?: number, opens?: number, pattern?: any })[]} */ (gx.rules?.players || [])]) {
+  const extras = ch ? [] : (g.extras || []).map((x, i) => ({ ...B.players([x], K.BN)[0], who: x.who, octave: x.octave, pan: x.pan, echo: x.echo, reverb: x.reverb, mute: x.mute, loop: x.loop, opens: x.opens, written: x.written, pattern: x.lanes ? { lanes: x.lanes, bars: x.round } : null, trim: x.trim ?? (x.theme ? 0 : generators().company.SEATS[x.name.toLowerCase()]?.level ?? 0), plays: x.plays || '' }));   // (a texture, another voice)
+  for (const player of [...extras, .../** @type {(BandPlayer & { trim?: number, plays?: string, who?: string, octave?: number, pan?: number, echo?: number, reverb?: number, mute?: number, loop?: number, opens?: number, written?: any, pattern?: any })[]} */ (gx.rules?.players || [])]) {
     const m = PART_NAMES.indexOf(player.role.toUpperCase());
     if (!want.includes(m)) continue;
     // Each player gets a separate theme and random stream. Adding one leaves earlier lines intact.
@@ -3777,8 +3777,9 @@ B.build = (song, o) => {
     const themes = gx.texts.slice(); if (player.theme) themes[m] = player.theme;
     const pg = m && player.sound ? { ...g, sounds: g.sounds.map((x, i) => i === m ? /** @type {string} */ (player.sound) : x) } : { ...g };   // (written for its own sound's range)
     const keeps = g.cycle?.by && g.cycle.by === player.name.toLowerCase() ? { ...g.cycle, by: '' } : undefined; pg.cycle = keeps;
+    pg.written = player.written; pg.writes = player.written ? m : undefined;   // (his own line, note for note; the leader's is not his)
     pg.octaves = m && player.octave ? { [m]: player.octave } : undefined;
-    const company = generators().company, seat = company.SEATS[player.name.toLowerCase()], way = seat && (!player.theme || player.plays === 'refrain') ? player.plays || (player.pattern || keeps ? 'timeline' : seat.plays) : '', listens = way && way !== 'own' && company.WAYS[player.role.toUpperCase()][way];
+    const company = generators().company, seat = company.SEATS[player.name.toLowerCase()], way = seat && (!player.theme || player.plays === 'refrain') ? player.plays || (player.pattern || keeps ? 'timeline' : seat.plays) : '', listens = way && !['own', 'as written'].includes(way) && company.WAYS[player.role.toUpperCase()][way];
     if (way && !listens && m === 2) pg.comping = { style: way, seed: sd };
     const own = genreCtx(pg, themes, K.BN); own.own = gx.own;
     if (!m) { own.forceKit = true; own.flags.delete('NOKIT'); }

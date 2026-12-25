@@ -1,6 +1,6 @@
 # Genres
 
-The composer writes songs in 516 genres. Each is a short SPL file in a folder of [ui/spl/genres](../ui/spl/genres) that says how fast it goes, what the drummer plays, which chords come round and who is in the band. To play with them, open [Genres and the composer](../ui/docs/genres.md), at `#/docs/genres` in the Studio.
+The composer writes songs in 540 genres. Each is a short SPL file in a folder of [ui/spl/genres](../ui/spl/genres) that says how fast it goes, what the drummer plays, which chords come round and who is in the band. To play with them, open [Genres and the composer](../ui/docs/genres.md), at `#/docs/genres` in the Studio.
 
 - [Compose a song](#compose-a-song)
 - [Change a genre, or add one](#change-a-genre-or-add-one)
@@ -50,21 +50,52 @@ let genre = {
 | --- | --- |
 | `name` `from` `blend` | Its name, the genre it starts from, and how much of another to mix in |
 | `group` `year` `place` | Where it is listed, and where it goes on the map |
-| `tempo` `meter` `feel` | The time. `[112, 118]` lets the seed choose |
+| `tempo` `meter` `feel` | The time. `[112, 118]` lets the seed choose. `meter: "none"` is music with no beat: the players breathe together and nothing counts |
 | `key` `scale` `tune_scale` `tuning` | The notes. A scale is a name, such as `"rast"`, `"pelog nem"` or `"bhairav"`, or a list of half steps: `[0, 1.5, 3, 5, 7, 8, 10]`. A quarter tone is .5, and the tuning follows |
 | `theory` | Its rhythm, scale and tuning from the theory shelf, by their ids: `{rhythm: "rhythm/arab/maqsum", scale: "scale/arab/rast"}`. [How](GENRE-READING.md#the-theory-shelf) |
 | `chant` | Voices with no band: `{kind: "plain", plan: "frame", words: [...]}` |
 | `harmony` | The chords of `verse`, `chorus` and `bridge`, how full they are, and how the lines follow them |
-| `form` | The plan, the sections every song must have, and how full each is. Or `sections` of its own, each with a `name`, its `bars`, who plays (`with`) and its `tempo` in hundredths of the song's |
+| `form` | The plan, the sections every song must have, and how full each is. Or `sections` of its own: [what a section may say](#sections) |
 | `practice` | How the players share the time: a drone, answers, interlocking, free, or `"heterophony"`, one tune by everybody, each in their own way |
 | `turns` | Call and response: `[4, 2]` is four bars for the leader and two for the group, who are the voice that plays `"refrain"` |
 | `timeline` | The pattern a bell or claves keep to: `{steps: [0, 3, 6, 10, 12], follow: 60}`. `follow` is how far the others are drawn to it |
 | `dials` | [How it is played](#dials) |
 | `drums` | Each drum's steps, 0 to 15, with a chance where it is not every bar. `always` and `never` are rules. `then` gives up to three more bars, `steady` leaves out the small fill every fourth bar, and `cycle` plays it as it is written, with no fill or crash |
 | `bass` `chords` `lead` | Each player's sound, line, level and effects, and `octave`, up or down from where the sound lies |
-| `percussion` `drone` `rhythm` `texture` `counter` `voice` | Players beside the four. `plays` says how: `counter: {sound: "Cello, model", plays: "counter"}`. `player` is their name on the track. `percussion` may have `steps` of its own, over up to four `bars` |
+| `percussion` `drone` `rhythm` `texture` `counter` `voice` | Players beside the four. `plays` says how: `counter: {sound: "Cello, model", plays: "counter"}`. `player` is their name on the track. `percussion` may have `steps` of its own, over up to sixteen `bars`. Each has `level`, `pan`, `echo` and `reverb` |
 | `melody` `bassline` `comping` `beat` `flow` | How the tune, bass, chords, drummer and rapper make up their parts. `style` names a kind and the rest is what this genre does its own way |
 | `style` | The kind of record it sounds like |
+
+### Sections
+
+`form: {sections: [...]}` lists the parts of the song. Each has a `role` and may have:
+
+| Field | Says |
+| --- | --- |
+| `name` `bars` `times` `chance` | What it is called, how long it is, and how often it comes |
+| `with` | Who plays: `["drums", "bass", "lead"]` |
+| `lead` | Who has the tune: one player, or a list who take it in turn |
+| `line` | A tune for this section alone, played as it is written |
+| `tempo` | Hundredths of the song's. `[100, 72]` slows down on the way |
+| `meter` | Another metre: a trio in three, a verse in seven |
+| `key` `scale` `chords` | Where it goes: `key: "fourth up"`, `scale: "dorian"`, and its own chords, a bar each |
+| `comping` `bassline` `melody` `groove` | Another way of playing for this section: `bassline: "walking"` |
+| `opens` | The players whose filters open while it lasts |
+| `riser` | `true` for a noise that climbs for as long as the section |
+
+### Written, muted, looped
+
+- **A line as written.** `lead: {phrases: "as written", line: [...]}` plays note for note, round and round. It may run 32 bars, go two octaves either way, and leave the scale: `[8, "#4", 2]`. Any player beside the four can do the same: `counter: {plays: "as written", line: [...]}`.
+- **An inner part.** `voice: {plays: "alto"}` or `"tenor"` is the part under the tune that moves as little as it can.
+- **`mute: true`** is a mute on a string or a horn, or a palm on a guitar.
+- **`loop: 7`** sends a player round after seven beats, whatever the others count.
+- **`opens: 8`** opens a player's filter over eight bars.
+- **`lead: {chop: "often"}`** cuts a syllable and repeats it: `"now and then"`, `"often"` or `"always"`.
+- **`drone: {plays: "kettledrums"}`** strikes the root of the chord on two tuned drums.
+- **`melody: {triplets: 15}`** is how many of its beats go in threes, in a hundred.
+- **All twelve notes** are `tune_scale: "chromatic"`. A chord on a degree outside the scale is `"b2"` or `"#4"`.
+
+What no field can ask for because there is no such sound is in [the sounds still wanted](GENRES-SOUNDS.md).
 
 A meter of uneven groups is written as it is counted: `"2+2+2+3/8"`.
 
@@ -183,10 +214,10 @@ Use an edition you may reuse. Check the key, the opening, the repeats and the nu
 ## What it gets wrong
 
 - **A small band.** Every genre has drums, a low part, a middle part and a lead, and may add six more players. It is too small for a whole gamelan, and the instruments standing in for others are in the [table](GENRES.tsv).
-- **Time.** 478 genres are in 4/4, and a song keeps one meter. Rubato moves the whole band. A section in 7/8 is made longer to come out even: four bars become eight.
-- **Pitch.** A scale is not a raga or a maqam. How a player comes to a note and leaves it is missing. Few genres use a tuning of their own yet, and it is one choice among many.
-- **Form.** Most use one of two plans, `SONG` or `ARC`, where the music has a form of its own.
-- **What is read.** 14 genres have been held against what is written about their music. The rest have not.
+- **Time.** 450 genres are in 4/4. A section may be in another metre, and nine genres have no beat. A song without a beat has none throughout: a dance cannot begin in the middle of it. Rubato moves the whole band.
+- **Pitch.** A scale is not a raga or a maqam. How a player comes to a note and leaves it is missing. A tuning holds for the whole song.
+- **Form.** Nearly all have sections of their own. A song is three or four minutes, where some of this music takes a night.
+- **What is read.** Every genre has been held against what is written about its music, and against one encyclopedia for the most part. Nobody who plays the music has heard them.
 - **History.** The year and place are for the map. They do not say when a tradition began.
 
 ## Missing repertoire
@@ -196,9 +227,8 @@ What to find out first, for genres we would like:
 | Genre | Find out |
 | --- | --- |
 | Mazurka, polonaise | More than one keyboard piece of each |
-| [Candombe](https://ich.unesco.org/en/RL/candombe-and-its-socio-cultural-space-a-community-practice-00182) | The three drums' own parts, and whose music it is |
-| [Azerbaijani mugham](https://ich.unesco.org/en/RL/azerbaijani-mugham-00039) | One mode, its players and its order of sections. It needs free time |
 | Bebop, hard bop | How the chords and players change between the tune and the solos |
-| Jungle, dub techno | How the breaks are cut, and what changes over repeats |
+| Dub techno | What changes over the repeats |
 | Chaconne, passacaglia | What repeats and what varies in one score. They are forms, not bands |
-| Gnawa, son jarocho | One repertoire, group and setting, with someone who plays it |
+
+The ones added last were read in an encyclopedia and not with a player: gnawa, mbira, Ewe drumming, juju, fuji, Tuareg guitar, taarab, mugham, ghazal, candombe, son jarocho, kundiman and gong kebyar want one most.
