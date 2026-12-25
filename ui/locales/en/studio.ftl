@@ -2304,7 +2304,18 @@ surface-near-width = Width
 surface-not-here = Not here
 surface-opening = Opening…
 # One part of a kit or of the song, and its number.
-surface-part = { $name }, part { $index }
+# Said by a screen reader: a part of the song, where it starts and how long it is.
+surface-part-said = { $count ->
+        [one] { $name }, part { $index }, bar { $bar }, one bar
+       *[other] { $name }, part { $index }, bar { $bar }, { $count } bars
+    }
+# Said by a screen reader: a chord and where it is played.
+surface-chord-said = { $chord }, bar { $bar }
+# Said by a screen reader: a track, and the parts of the song it plays in. PLACES is a list of names.
+surface-track-said = { $name }, track { $index }. Plays in { $places }
+surface-track-said-empty = { $name }, track { $index }. Plays nothing yet
+# The heading of the page, said by a screen reader: the song that is open.
+surface-page-title = { $song }, a song in { -brand }
 # This sound is being heard now.
 surface-playing-now = Playing
 surface-that-has-no-place-on-the = That has no place on the map

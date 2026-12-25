@@ -3452,7 +3452,14 @@ surface-near-throw-it-away = Throw it away
 surface-near-width = Width
 surface-not-here = Not here
 surface-opening = Opening…
-surface-part = { $name }, part { $index }
+surface-part-said = { $count ->
+        [one] { $name }, part { $index }, bar { $bar }, one bar
+       *[other] { $name }, part { $index }, bar { $bar }, { $count } bars
+    }
+surface-chord-said = { $chord }, bar { $bar }
+surface-track-said = { $name }, track { $index }. Plays in { $places }
+surface-track-said-empty = { $name }, track { $index }. Plays nothing yet
+surface-page-title = { $song }, a song in { -brand }
 surface-playing-now = Playing
 surface-that-has-no-place-on-the = That has no place on the map
 surface-thing-of = { $of }, { $name }
