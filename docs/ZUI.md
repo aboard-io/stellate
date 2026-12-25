@@ -198,3 +198,34 @@ What comes again and again in a space (docs in every product, drums in every sec
 - **The key is the filter.** The kinds are listed in the bar with their colors and signs. Pressing one lights it everywhere and says how many; again, and all is as it was (`see.like`).
 - **Turned about** (`see.turn`): the same parts grouped by kind and then by product. Each part flies from its old place to its new one, so the eye keeps hold of it.
 - A Source gives `like` and `likes` in its chunks, and `turned({ turn, tall })` if it can. It is the first level alone that is laid again: a part's chunk is in fractions of the part, so it goes into any box.
+
+## 16. Headings stay small
+
+A heading says where you are. It is not the thing itself, so it never takes the room of what is in it.
+
+- **It stops growing.** A heading's band is 18 to 31.5 pixels at normal type, less the deeper it is. The room goes to what is inside.
+- **It is held at the top** while any of its thing is in sight, with the thing's border round it.
+- **A folder that holds one folder shares its heading**: `ui / lib / atlas`. Text, pictures, a note or a second thing in it end the chain. The tree underneath is not changed.
+- **Whole or not at all.** A heading that would be cut in half is not drawn.
+
+## 17. The address is the place
+
+Where the eye is, what is open, the filter and the turn are in the address, so any place can be kept as a bookmark or sent to someone. It is written when the map comes to rest, never while it moves.
+
+## 18. Opened, a file is what it says
+
+- **Set to be read**: Markdown is a page, a sheet a table, JSON and objects in code a tree or a table, a genre its harmony and beat ([ZUI-KINDS.md](ZUI-KINDS.md)). **Source** has the text as it is written.
+- **In its own order.** What is cut into parts keeps the order it has in the file, and names with numbers are in the order of the numbers.
+- **Lines wrap** on a phone, with a sign where they do. Nothing is read by moving sideways.
+- **Its neighbours** are in a strip above it, with names and pictures. A press opens one.
+- **Columns** are another way to the same things, after Smalltalk's browser: a level in each, and what is chosen shown below.
+
+## 19. Notes that go to a model and come back
+
+Notes can be copied out for a model, with the thing each hangs on. What the model writes is pasted back under **Paste answers**, one line of JSON to an answer.
+It is checked as one: all of it is kept, or none, and a wrong line is named.
+
+## 20. Talking
+
+People on one map can speak to each other and show a screen. Sound goes from page to page, encrypted by the browser, and never through the server. The microphone is asked for by a press and never before.
+At most six tabs at once. Two homes that cannot reach each other need a relay, named in `ATLAS_ICE` ([ZUI-LIVE.md](ZUI-LIVE.md)).

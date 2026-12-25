@@ -168,6 +168,20 @@ export interface MoreSource {
   people?(): Promise<Person[]>;
   notes?(id?: string): Promise<Note[]>;
   news?(since?: number): Promise<Doing[]>;
+  /** What a model wrote back to the notes, as JSON Lines. All of it is kept or none; a refusal names the line */
+  answer?(answers: string, signal?: AbortSignal): Promise<{ ok: true; count: number }>;
+}
+
+// ------------------------------------------------------------------ voices and screens (docs/ZUI-LIVE.md): talk.js
+export type Mic = 'off' | 'asking' | 'on' | 'muted';
+/** One other person on a direct line */
+export interface Voice { peer: string; who: string; mine: boolean; mic: Mic; speaking: boolean; screen: MediaStream | null }
+export interface TalkState {
+  /** why there are no voices now, or '' when there may be */
+  why: '' | 'insecure' | 'browser' | 'connecting' | 'elsewhere' | 'full' | 'unable';
+  mic: Mic; speaking: boolean; screen: '' | 'asking' | 'screen' | 'tab'; mine: MediaStream | null;
+  apart: boolean; blocked: boolean; canShare: boolean; canShareTab: boolean;
+  others: Voice[]; reached: number; far: string[]; problem: string;
 }
 
 // ------------------------------------------------------------------ commands (8)
