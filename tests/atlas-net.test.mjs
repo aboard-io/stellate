@@ -14,6 +14,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { buildIndex } from '../tools/atlas/index.mjs';
 import { startServer } from '../tools/atlas/server.mjs';
+import { readIce } from '../tools/atlas/live.mjs';
 import { peerName } from '../tools/atlas/signals.mjs';
 import {
   encodeFrame,
@@ -620,6 +621,41 @@ const tests = {
       await until('all are', () => srv.live.stats().rtcRooms === 0);
     } finally {
       await srv.close();
+    }
+  },
+
+  async 'signals: one more than can talk is told so, and no server outside is named unless it was given'() {
+    const srv = await start();
+    const named = await start({ iceServers: 'stun:stun.example:3478, turn:turn.example' });
+    try {
+      const come = async who => {
+        const w = await openWs(srv, { token: invite(srv, who, 'guest') });
+        const key = crypto.randomBytes(65).toString('base64url');
+        const join = { type: 'rtc.join', room_id: 'all', peer: peerName(who, key), key };
+        w.send({ ...join, most: 2 });
+        await until('an answer', () => w.of('rtc.peers').length || w.of('error').length);
+        return Object.assign(w, { join });
+      };
+      const [a, b, c] = [await come('ann'), await come('bob'), await come('cy')];
+      assert.equal(c.of('error')[0].status, 503);
+      assert.ok(!a.of('rtc.joined').some(m => m.who === 'cy'), 'the others were told of one who is not in');
+      // (one who is in already may say so again; a number that is none is not one)
+      a.send({ ...a.join, most: 1 });
+      await until('ann again', () => a.of('rtc.peers').length === 2);
+      c.send({ ...c.join, most: -1 });
+      await until('cy, who asks for no such thing', () => c.of('rtc.peers').length);
+      const hello = async s => {
+        const w = await openWs(s, { token: invite(s, 'dee', 'guest') });
+        return until('hello', () => w.of('hello')[0]);
+      };
+      assert.equal((await hello(srv)).ice, undefined);
+      assert.deepEqual((await hello(named)).ice,
+        [{ urls: 'stun:stun.example:3478' }, { urls: 'turn:turn.example' }]);
+      assert.throws(() => readIce('https://example.com'), /Not a STUN or TURN/);
+      for (const w of [a, b, c]) w.socket.destroy();
+    } finally {
+      await srv.close();
+      await named.close();
     }
   },
 
