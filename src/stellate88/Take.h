@@ -28,7 +28,9 @@ struct Take {
     float at(long f, int ch) const {
         if (f < 0 || f >= n) return 0.f;
         const size_t k = size_t(f >> partBits), i = size_t((f & (partFrames - 1)) * 2 + ch);
-        if (packed.empty()) return parts[k].get()[i];
+        // Fixed loops can share the packed source and replace just
+        // the edited parts with float samples.
+        if (packed.empty() || (!parts.empty() && parts[k])) return parts[k].get()[i];
         const int16_t* p = packed[k].get();
         return p ? float(p[i]) * (1.f / 32768) : 0.f;
     }
@@ -37,7 +39,8 @@ struct Take {
     long run(long f, long most, const float*& p) const {
         if (f < 0 || f >= n || most < 1) return 0;
         const long at = f & (partFrames - 1);
-        if (!packed.empty()) { // (a little at a time, good until the next call on this thread)
+        if (!packed.empty() && (parts.empty() || !parts[size_t(f >> partBits)])) {
+            // A packed part, a little at a time until the next call on this thread.
             constexpr long some = 1024;
             static thread_local float buf[some * 2];
             const long m = std::min({ most, some, partFrames - at, n - f });

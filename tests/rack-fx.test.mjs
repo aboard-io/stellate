@@ -134,7 +134,7 @@ const beside = (song, entry) => {
   ops[1] = { ...clone(ops[0]), table: 'B SIDE' }; return s;
 };
 test('a setting is kept by its id, whatever its place or its label', async () => {
-  for (const name of ['HALL', 'POST OFFICE', 'WEATHER', 'AQUARIUM', 'MOTH', 'FLOAT DELAY', 'MULTIMODE']) {
+  for (const name of ['HALL', 'POST OFFICE', 'WEATHER', 'AQUARIUM', 'MOTH', 'PITCH FIX', 'FLOAT DELAY', 'MULTIMODE']) {
     const x = await effect(name), d = FX.of(name), nodes = x.graph.nodes.filter(n => n.type === 'MODEL IN' && n.id.includes('.i_'));
     assert.deepEqual(nodes.map(n => n.port).filter(p => p !== 'mix' || d.mix == null), d.settings.map(q => q.id), name);
     assert(!nodes.some(n => /^p\d+$/.test(n.port)), name);

@@ -895,6 +895,22 @@
     "moth.set",
     "moth.lamp"
    ]
+  },
+  "PITCH FIX": {
+   "about": "Listens to one voice or instrument at a time. Breath and consonants pass through. The mixer allows for the 55 ms delay.",
+   "params": {
+    "KEY": "Choose the root or keep the song’s key.",
+    "SCALE": "Keep the song’s scale, choose another or use ALL for all twelve notes. The tuning follows the song.",
+    "FOLLOW": "Choose a track to follow its latest played note in place of the scale. A rack uses the scale.",
+    "SPEED": "Sets the time to pull a note into tune. Each step adds 4 ms, from instant to 400 ms.",
+    "AMOUNT": "Sets how far to pull each note, in percent.",
+    "EASE": "Lets a held note and its vibrato move more freely.",
+    "FORMANT": "Changes the size of the throat. 50 leaves it alone. The ends lower or raise it by an octave."
+   },
+   "see": [
+    "inserts:AUTO-TALENT",
+    "insert.add"
+   ]
   }
  },
  "about": "An insert effect is an effect on one track, one drum pad or one group. The whole sound passes through it before the fader and the sends. A track holds up to three inserts in a chain, and each one works on what the one before it gives out.",

@@ -32,7 +32,18 @@ const fromBase64 = (/** @type {string} */ b64) => { const s = atob(b64), u = new
 
 /** @param {Record<string, unknown>} msg @param {Transferable[]} [transfer] @returns {Promise<any>} the engine's answer (its JSON, as EngineCall's) */
 function post(msg, transfer) {
-  return new Promise(resolve => { const id = nextId++; pending.set(id, resolve); /** @type {AudioWorkletNode} */ (node).port.postMessage({ ...msg, id }, transfer || []); }); // (posted once the node is in)
+  const owner = /** @type {AudioWorkletNode} */ (node);
+  const result = new Promise(resolve => {
+    const id = nextId++;
+    pending.set(id, resolve);
+    owner.port.postMessage({ ...msg, id }, transfer || []);
+  });
+  if (msg.type === 'takePut' || /^(setSong|replaceSong|setValues|editSong|audioPut)$/.test(String(msg.cmd))) {
+    void post({ type: 'call', cmd: 'sungJobs', args: [] }).then(jobs => {
+      for (const job of jobs || []) void sungWork(job, owner);
+    });
+  }
+  return result;
 }
 
 const B = window.S88Boot; // the start-up log (ui/model.js): what loads here, when, and what it found
@@ -186,7 +197,10 @@ function plug() {
       if (d.type === 'status') { for (const fn of listeners.s88status) fn(d.json); return; }
       if (d.type === 'midiout' || d.type === 'clockin') { if (midiIO) midiIO.fromWorklet(d); return; }
       if (d.type === 'result') { const done = pending.get(d.id); if (done) { pending.delete(d.id); done(d.data || JSON.parse(d.json)); } return; }
-      if (d.type === 'ready') resolve();
+      if (d.type === 'ready') {
+        void post({ type: 'call', cmd: 'sungJobs', args: [] });
+        resolve();
+      }
       if (d.type === 'error') reject(new Error(d.message));
     };
   });
@@ -394,13 +408,63 @@ const computeEngine = () => compute || (compute = new Promise((resolve, reject) 
   const w = new Worker('compute.js');
   w.onmessage = e => {
     const d = e.data || {};
-    if (d.type === 'ready') resolve(w);
+    if (d.type === 'sungProgress') {
+      const json = JSON.stringify({ media: d.media, progress: d.percent / 100 });
+      for (const fn of listeners.sungProgress || []) fn(json);
+    } else if (d.type === 'ready') resolve(w);
     else if (d.type === 'error') reject(new Error(d.message));
-    else if (d.type === 'result') { const done = computePending.get(d.id); if (done) { computePending.delete(d.id); done(JSON.parse(d.json)); } }
+    else if (d.type === 'result') { const done = computePending.get(d.id); if (done) { computePending.delete(d.id); done(d.data || JSON.parse(d.json)); } }
   };
-  w.onerror = e => reject(new Error(e && e.message || 'compute.js did not load'));
+  w.onerror = e => {
+    const error = e.message || 'compute.js did not load';
+    for (const done of computePending.values()) done({ error });
+    computePending.clear();
+    compute = null;
+    reject(new Error(error));
+  };
   w.postMessage({ type: 'init', rate: ctx ? ctx.sampleRate : 48000 });
 }).catch(e => { console.info('STELLATE 88: SMART MIX stays in the audio engine (' + (e && e.message || e) + ')'); compute = Promise.resolve(null); return null; }));
+// One recording in the worker at a time. Transfer the parts one by one so
+// there is never a second copy of a long take on the page's heap.
+let sungQueue = Promise.resolve();
+function sungWork(/** @type {any} */ job, /** @type {AudioWorkletNode | null} */ owner) {
+  const work = sungQueue.then(async () => {
+    const w = await computeEngine();
+    if (!w || node !== owner) throw new Error('Pitch worker unavailable');
+    const ask = (/** @type {string} */ cmd, /** @type {any[]} */ args, /** @type {Float32Array} */ data = new Float32Array()) =>
+      new Promise((/** @type {(v: any) => void} */ resolve) => {
+        const id = computeId++;
+        computePending.set(id, resolve);
+        w.postMessage({ type: 'call', id, cmd, args, data }, [data.buffer]);
+      });
+    const take = job.media;
+    const list = await post({ type: 'call', cmd: 'audioList', args: [] });
+    const m = list.find((/** @type {any} */ x) => x.id === take && x.kind === 'AUDIO');
+    if (!m) throw new Error('Missing recording');
+    try {
+      for (let k = 0; k * 65536 < m.frames; ++k) {
+        const x = await post({ type: 'takePart', take, k });
+        const meta = { rate: m.rate, more: +!!k, open: +((k + 1) * 65536 < m.frames) };
+        if (!x || await ask('sungPart', [meta], x) !== 1) throw new Error('Could not read recording');
+      }
+      if (!job.ticket) return await ask('sungFind', [{ ...job, original: take, media: 1 }]);
+      if (await ask('sungBuild', [job]) !== 1) throw new Error('Could not tune recording');
+      for (const part of job.parts) {
+        const data = await ask('sungRead', [part]);
+        if (!data?.buffer || owner !== node) throw new Error('Missing fixed part');
+        await post({ type: 'takePut', take, meta: { ticket: job.ticket, part }, data }, [data.buffer]);
+      }
+    } finally {
+      if (compute && await compute === w) await ask('sungFree', []);
+    }
+  });
+  sungQueue = work.then(() => {}, () => {});
+  return work.catch(e => {
+    if (job.ticket && node === owner) void post({ type: 'call', cmd: 'sungCancel', args: [job.ticket] });
+    return { error: String(e) };
+  });
+}
+
 // (the song playing, from MIX's button: there too when the engine's tally shows nothing of the song's own in memory,
 // that is no recorded samples, audio clips or cubes, which only the worklet's engine has)
 const ownOnly = () => { const f = window.S88Web && window.S88Web.budgetRaw, r = f ? f() : null; return !!(r && Array.isArray(r.items)) && !r.items.some(it => /^(userSamples|longSamples|audio|cubes)$/.test(it.kind)); };
@@ -416,6 +480,7 @@ const offThread = (/** @type {string} */ cmd, /** @type {any[]} */ args) => { //
 /** @type {EngineCall} */
 async function call(cmd, ...args) {
   await (booted || (booted = boot()));
+  if (cmd === 'sungFind') return sungWork({ media: args[0]?.media, from: args[0]?.from, len: args[0]?.len }, node);
   if (platform[cmd]) return platform[cmd](...args);
   // SMART MIX asked to listen: in an engine of its own, with the song's recordings and cards; if it cannot, by the notes
   if (cmd === 'smartMix' && args[0] && args[0].listen && /** @type {any} */ (M).smartListen) {

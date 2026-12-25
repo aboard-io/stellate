@@ -7118,6 +7118,14 @@ moth-read-bite = Kit cuts a hole at { $hz } Hz.
 moth-read-start = A sudden bright sound spreads Kit’s wings.
 moth-read-hole = { $hz } Hz, { $depth }% cut.
 moth-hz = { $hz } Hz
+pitchfix-about = Listens to one voice or instrument and tunes it to the scale or to another track.
+pitchfix-root = KEY
+pitchfix-scale = SCALE
+pitchfix-follow = FOLLOW
+pitchfix-speed = SPEED
+pitchfix-amount = AMOUNT
+pitchfix-ease = EASE
+pitchfix-formant = FORMANT
 `,
 `tree-1-16-dot = 1/16 dot
 tree-1-16-t = 1/16 t

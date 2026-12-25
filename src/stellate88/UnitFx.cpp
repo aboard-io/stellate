@@ -45,6 +45,7 @@ double gapOf(int type, const mc::Prog* p) {
 struct Fx final : Unit {
     enum { InL, InR, Key, Mix, P1 };
     InsertProc ip; InsertSlot slot;
+    const float* tuning = nullptr;
     const Tuned* tuned = nullptr; Tuned mine;
     int settings = 4, at = 0, since = 0; double gap = .05;
     float inL[BLOCK] = {}, inR[BLOCK] = {}, side[BLOCK] = {}, outL[BLOCK] = {}, outR[BLOCK] = {};
@@ -60,6 +61,7 @@ struct Fx final : Unit {
     void start(const NoteOn&) override {}
     void control(const Block& b) override {
         beat = b.song.beat; step = b.song.step; bpm = b.song.bpm; since = 0;
+        tuning=b.song.tune;
         hz = b.hz; vel = b.vel; held = b.held;
         tuned = b.data != nullptr ? static_cast<const Tuned*>(b.data) : &mine;
     }
@@ -69,6 +71,7 @@ struct Fx final : Unit {
         Clock c; c.sr = sr; c.bpm = bpm; c.inc16 = step * 4; c.running = true; // (the beat runs on when the song is stopped)
         c.pos16 = (beat + step * (since - BLOCK)) * 4;
         FxCtx x; x.pos16 = c.pos16; x.inc16 = c.inc16; x.bpm = bpm; x.running = true;
+        if (slot.type==INS_PITCHFIX) x.tune=tuning;
         x.keyPc = tuned->key; x.scale = tuned->scale; x.seed = 0x5338u;
         x.held = held; x.velocity = vel;
         x.note = int(std::lround(69 + 12 * s88m::log2(std::max(1.0, hz) / 440)));

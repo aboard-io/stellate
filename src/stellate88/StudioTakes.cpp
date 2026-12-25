@@ -6,7 +6,7 @@
 namespace s88 {
 
 long Studio::takeRoom() const {
-    long used = 0;
+    long used = sung.bytes();
     for (const auto& kv : med.items) if (kv.second.take) used += kv.second.bytes();
     for (const auto& kv : takesOpen) if (kv.second.second) used += (kv.second.second->frames() / Take::partFrames + 1) * Take::partFrames * kv.second.second->frameBytes();
     return std::max(0L, takeBytesMost - used);
@@ -31,6 +31,10 @@ int Studio::importAudioPcm(const float* x, size_t frames, int ch, double rate, c
 
 int Studio::takePut(int id, const Json& meta, const float* x, size_t frames) {
     if (id < 0 || (x == nullptr && frames > 0)) return -1;
+    if (sung.defer && meta.has("ticket")) {
+        if (sung.accept(meta["ticket"].integer(0),meta["part"].integer(-1),x,frames)) publish();
+        return id;
+    }
     const bool more = meta["more"].integer(0) != 0, open = meta["open"].integer(0) != 0;
     if (!more) {
         const double rate = meta["rate"].num(48000);

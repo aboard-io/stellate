@@ -1,6 +1,7 @@
 #!/bin/sh
 # Builds the STELLATE 88 engine for the browser: ui/s88engine.js + ui/s88engine.wasm (run from anywhere).
 # The same C++ as the plugin (src/stellate88, without Plugin.cpp), behind the C API in WasmApi.cpp.
+# S88_ENGINE_DIR=build keeps a test engine separate from the shipping files.
 # Needs Emscripten (em++). The module runs in an AudioWorklet (ui/worklet.js) and in node (tests/wasm.test.mjs).
 # Incremental: each file compiles to build-wasm/<name>.o, again only when it or a header it includes changed (the
 # compiler's .d files say which), all at once on every core; then the link. CLEAN=1 compiles everything.
@@ -15,12 +16,13 @@ SRCS=$(for f in $SRC/*.cpp; do n=$(basename $f .cpp); case $n in (Plugin|Files|A
 #   MT=1 sh wasm/build.sh   -> outputs ui/s88engine-mt.js + ui/s88engine-mt.wasm
 #   sh wasm/build.sh        -> outputs ui/s88engine.js + ui/s88engine.wasm (default single-threaded)
 THREAD_FLAGS=""
-OUT_BASE="ui/s88engine"
+OUT_BASE="${S88_ENGINE_DIR:-ui}/s88engine"
 if [ -n "$MT" ] || [ -n "$PTHREADS" ]; then
   THREAD_FLAGS="-pthread -sUSE_PTHREADS=1 -sPTHREAD_POOL_SIZE=4"
   OBJ=build-wasm-mt
-  OUT_BASE="ui/s88engine-mt"
+  OUT_BASE="${S88_ENGINE_DIR:-ui}/s88engine-mt"
 fi
+mkdir -p "${S88_ENGINE_DIR:-ui}"
 CFLAGS="-I$OBJ -std=c++17 -O3 -msimd128 -fno-exceptions -DNDEBUG -ffp-contract=off $THREAD_FLAGS" # (off, as CMakeLists.txt: nothing fuses, here or in the plugin; ENGINE-REVIEW change 10)
 # the engine's maths (src/stellate88/Maths.h): musl's, renamed s88m_*, built as CMakeLists.txt builds s88_musl_math
 MUSL=third_party/musl-math

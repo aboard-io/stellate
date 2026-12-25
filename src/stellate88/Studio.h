@@ -4,6 +4,7 @@
 #pragma once
 #include "Engine.h"
 #include "Audio.h"
+#include "SungTake.h"
 #include "Json.h"
 #include <array>
 #include <functional>
@@ -99,6 +100,7 @@ public:
     // ---- the takes' own doors (StudioTakes.cpp, 44.12): a take's frames in, a piece at a time. meta: {name, bpm, rate;
     // more: this piece goes on from the last; open: another follows}. id 0: a new one. Its id, or -1 (no room, no such take open)
     int takePut(int id, const Json& meta, const float* x, size_t frames);
+    SungStore sung;
     long takeRoom() const; // bytes free for them
     int mediaVersion() const { return mediaVer; }
     // ---- THE LOOPER (section 60): loop k told what to do (a LoopAct's name); its buffers made the first time it records

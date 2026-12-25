@@ -37,8 +37,9 @@ function boot(opts = {}) {
   let eng = null, engSent = null;
   const engReady = (async () => {
     try {
-      const S88Engine = require(R + 's88engine.js');
-      const m = await S88Engine({ wasmBinary: fs.readFileSync(R + 's88engine.wasm'), print() {}, printErr() {} });
+      const base = path.resolve(process.env.S88_ENGINE_DIR || R, 's88engine');
+      const S88Engine = require(base + '.js');
+      const m = await S88Engine({ wasmBinary: fs.readFileSync(base + '.wasm'), print() {}, printErr() {} });
       m._s88_init(48000, 128); eng = m;
     } catch (e) { errors.push('the engine for the words: ' + (e && e.message || e)); }
   })();
@@ -85,9 +86,17 @@ function boot(opts = {}) {
       case 'bake': return [{ s: 0, n: 0, l: 1, v: 120 }, { s: 3, n: 0, l: 1, v: 120 }, { s: 6, n: 0, l: 1, v: 120 }];
       case 'chop': return [0, 1000, 2000];
       case 'grabTape': return -1;
+      case 'sungFind': {
+        const was = global.s88SungProgress;
+        global.s88SungProgress = percent => {
+          const event = JSON.stringify({ media: args[0].media, progress: percent / 100 });
+          for (const send of listeners.sungProgress || []) send(event);
+        };
+        try { return engWords(cmd, args); } finally { global.s88SungProgress = was; }
+      }
       case 'scala': return engCall(cmd,args);
       case 'words': case 'lyricSplit': case 'pron': return engWords(cmd, args);
-      default: if (/^audio|^budget$|^loop|^table/.test(cmd)) return engWords(cmd, args); return true; // (the AUDIO track's takes: the engine's own store, section 44; THE LOOPER's loops, 60)
+      default: if (/^audio|^sungState$|^budget$|^loop|^table/.test(cmd)) return engWords(cmd, args); return true; // (the AUDIO track's takes: the engine's own store, section 44; THE LOOPER's loops, 60)
     }
   };
   const T = { playing: false };

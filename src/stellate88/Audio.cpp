@@ -1,5 +1,6 @@
 // The AUDIO track and the hard-disk recorder (docs/machine/recording.md section 44). See Audio.h.
 #include "Audio.h"
+#include "SungTake.h"
 #include "S88Fft.h"
 #include "Warp.h"
 #include <algorithm>
@@ -245,7 +246,10 @@ bool decodeAudioFile(const uint8_t* b, size_t n, std::vector<float>& x, int& ch,
     return ch > 0 && rate >= 1000 && rate <= 384000;
 }
 
-void resolveAudio(Song& s, const MediaStore& m, WarpPools* pools) {
+void resolveAudio(Song& s, const MediaStore& m, WarpPools* pools, SungStore* sung, long room) {
+    SungStore local;
+    if (!sung) sung=&local;
+    sung->begin(room);
     for (int t = 0; t < s.nTracks; ++t) {
         Track& tr = s.tracks[size_t(t)];
         if (tr.free && tr.freeKind == FREE_AUDIO) {
@@ -258,6 +262,10 @@ void resolveAudio(Song& s, const MediaStore& m, WarpPools* pools) {
         for (Clip& c : tr.clips) {
             const Media* md = m.find(c.media);
             c.take = md != nullptr ? md->take : nullptr;
+            if (c.sung && c.take) {
+                int slot=t*Track::maxClips+int(&c-tr.clips.data());
+                sung->resolve(c,*md,slot);
+            }
             resolveWarp(c);
             if (pools == nullptr || !warpNeedsPool(c)) continue; // (kept from song to song: an edit as it plays goes on from where it was)
             auto& p = (*pools)[size_t(t)];
@@ -267,6 +275,7 @@ void resolveAudio(Song& s, const MediaStore& m, WarpPools* pools) {
             c.warp = std::move(w);
         }
     }
+    sung->finish();
 }
 
 // ---- 14.9: cubes

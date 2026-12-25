@@ -143,7 +143,7 @@ enum InsertType { INS_OFF, INS_GATE, INS_CHOPPER, INS_FILTER, INS_DRIVE, INS_CRU
                   // POST OFFICE (docs/POST-OFFICE.md, PostOffice.cpp): every note a letter, delivered late; thirteen settings
                   INS_POST,
                   // EXT HW: external hardware insert routed through IoMatrix send/return pair with ping latency
-                  INS_EXT_HW, INS_WEATHER, INS_AQUARIUM, INS_MOTH,
+                  INS_EXT_HW, INS_WEATHER, INS_AQUARIUM, INS_MOTH, INS_PITCHFIX,
                   INS_COUNT };
 constexpr int CONV_SAMPLE = 5; // (a CONVOLVER's mode past the factory's five impulses: a sample of the bank, by name)
 // (tests only: a pure delay of round(P1) samples, reported as its latency (section 69). No name, so no song can ask for it)
@@ -469,6 +469,8 @@ struct InsertSlot { int type = INS_OFF; float p[16] = { 50, 50, 50, 50, 50, 50, 
 inline float insertUnset(int type, int q) {
     constexpr float POST[13] = { 1, 70, 50, 40, 40, 50, 0, 1, 1, 1, 1, 1, 1 }; // (a POST OFFICE's all)
     if (type == INS_POST) return q >= 0 && q < 13 ? POST[q] : 50.f;
+    constexpr float fix[] = { 0, 0, 0, 20, 85, 30, 50 };
+    if (type == INS_PITCHFIX && q >= 0 && q < 7) return fix[q];
     constexpr float moth[] = { 46, 62, 38, 44 };
     if (type == INS_MOTH && q >= 0 && q < 4) return moth[q];
     constexpr float tank[] = { 28, 24, 18, 54 };
@@ -479,7 +481,7 @@ inline float insertUnset(int type, int q) {
 // the last of its modes (MULTIMODE: a filter type, LOW 12 first; CONVOLVER: an impulse; FIR ECHO: a preset, or OWN; BBD: CHORUS I .. FLANGE)
 int insertModes(int type);
 // how many of its settings an insert reads and routes move
-inline int insertKnobs(int type) { return type == INS_WEATHER ? 6 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : type == INS_POST ? 13 : type == INS_AMP ? 6 : 4; }
+inline int insertKnobs(int type) { return type == INS_PITCHFIX ? 7 : type == INS_WEATHER ? 6 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : type == INS_POST ? 13 : type == INS_AMP ? 6 : 4; }
 constexpr int maxInserts = 3; // a track's inserts, in series before its level and sends
 // ---- the MXA-88 desk (section 35): a DRUMS track's pad strip. Each pad of a kit has its own strip, kept in the kit
 // (kit[k].strip, so a kit preset carries it): one insert, the strip EQ, a level (100 is unity, 0..127), a pan (a
@@ -738,6 +740,7 @@ struct ChordSeq { std::string id, name; std::vector<Chord> chords; std::vector<d
 // free: it plays at its own speed from where it starts.
 struct ClipWarp; // (Warp.h)
 struct Clip {
+    std::shared_ptr<const Json> sung;
     int media = -1;
     double at = 0;
     long from = 0, len = 0;

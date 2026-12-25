@@ -142,6 +142,9 @@ interface S88Model {
   // the AUDIO track
   audioRec: AudioRec; takes: Take[];
   refreshTakes(): Promise<void>;
+  sungFind(opts: { media: number; from?: number; len?: number }): Promise<any>;
+  sungState(): Promise<{ ready: boolean; making: number[] }>;
+  onSungProgress?: (event: { media: number; progress: number }) => void;
   audioPeaks(id: number, from: number, to: number, cols: number): Promise<any>;
   audioImport(b64: string, name?: string): Promise<any>;
   audioEdit(id: number, op: string, from: number, to: number, opts?: object): Promise<any>;

@@ -1207,7 +1207,8 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
         for(int begin=i0;begin<i1;begin+=graph::lag) {
             const int end=std::min(i1,begin+graph::lag);
             const uint64_t now=sampleClock+uint64_t(begin);
-            const unit::SongClock song { beatAt(now), 1 / (4 * s16()), bpm, playing };
+            unit::SongClock song { beatAt(now), 1 / (4 * s16()), bpm, playing };
+            song.tune=tr.retuned ? tr.tune.data() : hostTuned ? hostTune.data() : nullptr;
             nets.before(tr.nets,t,now,end-begin,song);
             plate.start=begin;
             renderSpan(begin,end);

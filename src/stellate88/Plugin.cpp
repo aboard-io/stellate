@@ -670,6 +670,39 @@ private:
         return proc.studio.importAudioPcm(x.data(), size_t(len), ch, rd->sampleRate, name.toStdString());
     }
 
+    // Hold the immutable take, never the studio lock, while listening.
+    std::shared_ptr<s88::SungCache> ear = std::make_shared<s88::SungCache>();
+    juce::ThreadPool analysis { 1 };
+    void findNotes(const s88::Json& opts, Done done) {
+        s88::Media media;
+        {
+            const std::lock_guard<std::mutex> lock(proc.studioLock);
+            if (auto m=proc.studio.media().find(opts["media"].integer(-1))) media=*m;
+        }
+        juce::Component::SafePointer<Editor> page(this);
+        analysis.addJob([page,cache=ear,media,opts,done=std::move(done)] {
+            auto progress=[page,id=media.id](int percent) {
+                juce::MessageManager::callAsync([page,id,percent] {
+                    if (!page) return;
+                    auto event=s88::Json::object();
+                    event.set("media",id);
+                    event.set("progress",percent*.01);
+                    page->web.emitEventIfBrowserIsVisible("sungProgress",juce::String(event.dump()));
+                });
+            };
+            auto result=toVar(s88::sungFind(*cache,&media,opts,progress));
+            // The edit that follows Find can reuse this very analysis.
+            juce::MessageManager::callAsync([page,done,result,heard=*cache] {
+                if (!page) return;
+                {
+                    const std::lock_guard<std::mutex> lock(page->proc.studioLock);
+                    page->proc.studio.sung.cache=heard;
+                }
+                done(result);
+            });
+        });
+    }
+
     void call(const Args& a, Done done) {
         pageReady = true; // (the page is up and talking: the status can go to it)
         const juce::String cmd = a.size() > 0 ? a[0].toString() : juce::String();
@@ -773,6 +806,7 @@ private:
         if (cmd == "clipboardSet") { juce::SystemClipboard::copyTextToClipboard(S(1)); done(juce::var(true)); return; }
         if (cmd == "clipboardGet") { done(juce::var(juce::SystemClipboard::getTextFromClipboard())); return; }
         if (cmd == "keyFocus") { if (a.size() > 1 && bool(a[1])) takeKeys(); done(juce::var(true)); return; }
+        if (cmd == "sungFind" && a.size()>1) { findNotes(toJson(a[1]),std::move(done)); return; }
         done(callNow(a));
     }
 

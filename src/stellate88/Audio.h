@@ -61,6 +61,7 @@ struct EffectSpec {
     bool eq = false;
     InsertSlot ins;
     EqSettings eqs;
+    const float* tuning = nullptr;
     double bpm = 120, pos16 = 0;
     int key = 0;
     std::string scale = "MAJOR";
@@ -79,7 +80,9 @@ TakePtr stretchTake(const Take& in, long from, long to, double by, int window, l
 // every clip of the song's AUDIO tracks pointed at its take (null when the machine has none of that id)
 // pools: each track's memories for its warped clips, made when first needed (null: those clips are silent)
 using WarpPools = std::array<std::shared_ptr<WarpPool>, numTracks>;
-void resolveAudio(Song& s, const MediaStore& m, WarpPools* pools = nullptr);
+class SungStore;
+void resolveAudio(Song& s, const MediaStore& m, WarpPools* pools = nullptr,
+                  SungStore* sung = nullptr, long room = takeBytesMost);
 
 // ---- 14.9: a cube from audio. Frames of pts points from a held tone, read pitch-synchronously as tools/make_cube.py
 // does: four periods at f0 under a Hann window, harmonics 1..pts/2-1 to 20 kHz, one set of low-peak phases (a quadratic law) for every

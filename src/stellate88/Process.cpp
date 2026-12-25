@@ -1030,7 +1030,11 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     pdcPlan(S, dspFits);
     // ---- the effects pack (section 37): what its programs know of the song now (the key, the scale, the chord track at
     // this beat), and the keys an insert listens to (a track as one, before anything moves it)
+    const StruckNotes* strikes[numTracks];
+    for (int t=0; t<S.nTracks; ++t) strikes[t]=&trk[size_t(t)].struck;
     FxCtx songCtx;
+    songCtx.tracks=strikes;
+    songCtx.trackCount=S.nTracks;
     songCtx.pos16 = clk.pos16; songCtx.inc16 = clk.inc16; songCtx.bpm = bpm; songCtx.running = playing;
     songCtx.keyPc = ((S.key % 12) + 12) % 12;
     songCtx.scale = pack::scaleMask(S.scale);
