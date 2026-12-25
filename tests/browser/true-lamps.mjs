@@ -64,7 +64,11 @@ try {
     await p.locator('.paper-bar [data-wd-btn=power]').click(); await p.waitForFunction(() => window.S88WestDistributor.runtime.rt.vu === 0, null, { timeout: 20000 }); const off = await rests(p, look, 'the Distributor, switched off'); assert(off.vu < 1e-6 && [...off.volts, ...off.lpg, ...off.out].every(v => v === 0)); await p.page.close();
   });
   await part('book', async () => {
-    const p = await room(await context(), 'lab:synthbook', { errors }); await p.waitForSelector('.paper'); const go = async id => { if (await p.locator('[data-sb-select]').count()) await p.locator('[data-sb-select]').selectOption(id); else await p.locator(`.sb-toc-item[data-sb-goto=${id}]`).click(); await p.waitForSelector('.paper'); await p.waitForTimeout(400); };
+    const p = await room(await context(), 'lab:synthbook', { errors }); await p.waitForSelector('.bk-card');
+    const go = async id => { // (a record of the book, and the synthesizer itself under it)
+      await p.evaluate(id => window.S88C.exec('synthbook.record', { value: 'page:' + id, stay: true }), id);
+      await p.locator('.bk-sketch').click(); await p.waitForSelector('.paper'); await p.waitForTimeout(400);
+    };
     await go('theremin'); const look = () => { const r = window.S88Synthbook.runtime, n = document.querySelector('[data-sb-plot="vu"]'), s = document.querySelector('[data-sb-plot="scope"]'); return { vu: +r.vu.toFixed(2), x: n && (+n.getAttribute('x2')).toFixed(1), d: s && s.getAttribute('d') }; };
     assert.equal((await still(p, look, 'the page, off')).vu, 0); { const k = await p.locator('[data-sb-knob]').first().boundingBox(); await p.mouse.move(k.x + k.width / 2, k.y + k.height / 2); await p.mouse.down(); await p.mouse.move(k.x + k.width / 2, k.y - 10, { steps: 4 }); assert.equal((await p.evaluate(look)).vu, 0, 'a knob turned in silence moves no needle'); await p.mouse.up(); }
     await p.locator('[data-sb-act=power]').click(); await p.waitForFunction(() => window.S88RackPlayer.of('synthbook').step > 1, null, { timeout: 60000 }); const on = await watch(p, look, 3000); assert(kinds(on.map(x => x.vu)) > 3 && kinds(on.map(x => x.d)) > 5, 'needle and scope move: ' + on.map(x => x.vu)); await keep(p, '.paper', 'synthbook');
