@@ -1,0 +1,21 @@
+# @title Down the page
+# @about Gongche: characters for the notes, and marks for the beats
+# @icon pencil
+# @order 5
+use "room"
+use "verse"
+use "signs"
+
+let room = {
+  title: "Down the page", surface: "writing",
+  lesson: [
+    starting(tapped("Read down", "Read down, then the next column to the left. Tap the beat.", "beats", 8, "Each character is a note. This is gongche, named after two of them, and it is centuries older than the numbers."), "writing/china/gongche"),
+    filling("Fill the column", "Three signs are missing. Listen for how high they are, and write them in.", pens(["1", "2", "3", "5", "6", "1'"]), [2, 3, 4], ["5", "6", "1'"], "The last one is shang with a stroke beside it, an octave higher: 上, 仩."),
+    after(changed("Mark the strong beat", "The clapper falls at the top of each column. Mark those two signs.", ["mark"], {marks: [0, 7]}, [{do: "mark", k: 0}, {do: "mark", k: 7}], "The ring is ban, the stroke of the clapper. The small marks are yan, eyes: the weak beats."), [{do: "unmark"}]),
+    seen(compared("Two in a beat", "Two signs share a beat. Hear two ways to share it.", [choice("time", "", "Evenly"), choice("time", "lean", "Long, short")], "Both are right by the page. It shows what belongs to a beat, and leaves the shares to the player.")),
+    sungwith(compared("The same in numbers", "See the same tune in both.", [choice("script", "gongche", "Characters"), choice("script", "numbers", "Numbers")], "The numbers show how long each note is. The characters left that to people who had learned the piece."), {time: ""}),
+    seen(sungwith(chosen("Add the flowers", "Choose the player who adds notes.", [choice("turns", 0, "As written"), choice("turns", 1, "With flowers")], 1, "Players call it adding flowers. The page holds the bones of the tune, and the rest is learned from a teacher."), {script: "gongche"})),
+    sungwith(starting(ownpage("Your own column", "Change four signs.", ["write"], pens(["6,", "1", "2", "3", "5", "6", "1'"]), 4, "Read it aloud, down and then to the left."), "writing/china/gongche"), {script: "gongche"}),
+    carrying("Add your tune to your song.", "A page can trust the player with a great deal.")
+  ]
+}

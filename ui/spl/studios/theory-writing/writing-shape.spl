@@ -1,0 +1,20 @@
+# @title The shape of a tune
+# @about Signs that show which way the voice goes, and the lines that came after them
+# @icon pencil
+# @order 1
+use "room"
+use "verse"
+use "signs"
+
+let room = {
+  title: "The shape of a tune", surface: "writing",
+  lesson: [
+    starting(tapped("Follow the shapes", "Tap as each new sign begins.", "signs", 9, "One sign is one movement of the voice, on one syllable. These are neumes. Singers in Europe wrote them over the words from the ninth century."), "writing/europe/neumes"),
+    filling("Which way?", "Two signs are missing. Listen for the way the voice goes, and put them in.", [pen("punctum", "one"), pen("pes", "up"), pen("clivis", "down"), pen("torculus", "over"), pen("porrectus", "under")], [3, 5], ["clivis", "torculus"], "Down, and then up and down again. A clivis falls, a pes rises, and a torculus goes over the top."),
+    seen(compared("A stranger reads it", "Hear the one who knows the tune, then one who has never heard it.", [choice("reader", "", "Knows the tune"), choice("reader", "stranger", "A stranger")], "Every up and down is right, and the tune is another. The signs do not say how far. They were for singers who knew it already.")),
+    seen(sungwith(chosen("Give it lines", "Now give the stranger a page with lines.", [choice("lines", 0, "No lines"), choice("lines", 4, "Four lines")], 1, "Now the stranger sings the tune. Guido of Arezzo spread the use of lines in the eleventh century, so a singer could learn a song from the page alone."), {reader: "stranger", lines: 0})),
+    sungwith(compared("How long?", "Hear every note alike, then the last of each sign held.", [choice("time", "", "All alike"), choice("time", "free", "Last note held")], "The lines settled the height, and the lengths stayed open. How long the notes of chant should be is still argued about."), {reader: "", lines: 4}),
+    sungwith(starting(ownpage("Your own signs", "Change four signs: their shape, or how high they stand.", ["write", "lift"], [pen("punctum", "one"), pen("pes", "up"), pen("clivis", "down"), pen("torculus", "over"), pen("porrectus", "under")], 4, "Sing it from the page. Could someone else?"), "writing/europe/neumes"), {lines: 4}),
+    carrying("Add your tune to your song.", "First the direction, then the height: this is where the staff comes from.")
+  ]
+}

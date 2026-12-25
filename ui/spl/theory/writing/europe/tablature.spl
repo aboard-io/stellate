@@ -1,0 +1,22 @@
+# @title Tablature
+# @about Lines are strings, and a number is a fret
+
+let example = {
+  name: "Tablature",
+  kind: "notation",
+  place: "Europe, and players of the guitar everywhere",
+  region: "Europe",
+  who: "Players of the lute from around 1500, and guitarists now",
+  bpm: 120,
+  parts: [
+    {name: "GUITAR", sound: "Steel guitar, model", text: "c4@8 d4@4 e4@6 f4@2 e4@4 d4@8 b3@4 g3@8 a3@4", system: "tab", signs: "2.1@8 2.3@4 1.0@6 1.1@2 1.0@4 2.3@8 2.0@4 3.0@8 3.2@4", bar: 3},
+  ],
+  marks: [{at: 0, len: 12, says: "Greensleeves, from its second note"}, {at: 12, len: 12, says: "the open first string, then its first fret"}],
+  use: "It says where to put a finger. The six lines are the strings, and the flags above give the lengths.",
+  varies: "French lute books used letters for the frets, Italian ones turned the lines upside down, and much tablature on the web leaves the lengths out.",
+  sure: "sources",
+  source: ["Wikipedia: Tablature", "Wikipedia: Greensleeves"],
+}
+
+# hear it: this puts it in the song
+theory.use id="writing/europe/tablature" thing=example play=true

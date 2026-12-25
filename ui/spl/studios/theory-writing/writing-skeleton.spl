@@ -1,0 +1,21 @@
+# @title The bones of a piece
+# @about Numbers for a gamelan: one line on the page, and a whole orchestra from it
+# @icon pencil
+# @order 6
+use "room"
+use "verse"
+use "signs"
+
+let room = {
+  title: "The bones of a piece", surface: "writing",
+  lesson: [
+    starting(tapped("Count to four", "Tap the last note of each four.", "fours", 4, "In Central Java the weight falls at the end of a group, and not at its start. Four notes are a gatra."), "writing/java/balungan"),
+    filling("Fill in the numbers", "Three numbers are missing. Listen, and write them in.", pens(["1", "2", "3", "5", "6"]), [4, 8, 13], ["3", "5", "2"], "The scale is slendro, five notes to the octave, written 1 2 3 5 6. The system is called kepatihan, and is from about 1900."),
+    after(changed("Circle the gong", "Hear where the big gong falls. Circle that number.", ["mark"], {marks: [15]}, [{do: "mark", k: 15}], "The gong closes the circle, and the piece begins again on the way out of it."), [{do: "unmark"}]),
+    seen(compared("Not on the page", "Hear the written line, then a player who works from it.", [choice("part", 0, "The line"), choice("part", 1, "With the bonang")], "The bonang takes the notes in pairs and doubles them. Nobody wrote that down. Each instrument has its own way to make a part.")),
+    changed("Leave some out", "Put a dot in place of four notes. The note before rings on.", ["write"], {dots: 4}, [{do: "write", k: 0, sign: "."}, {do: "write", k: 2, sign: "."}, {do: "write", k: 4, sign: "."}, {do: "write", k: 6, sign: "."}], "With a dot in every second place the line is called nibani. It is thin on purpose: the slower it goes, the more the others play."),
+    starting(compared("Another gamelan", "Hear the same page on two sets.", [choice("set", "slendro-one-set", "One set"), choice("set", "slendro", "Five equal steps")], "No two gamelans are tuned quite alike. The numbers name the keys of the set in the room."), "writing/java/balungan"),
+    sungwith(starting(ownpage("Your own bones", "Change five notes. Keep a strong one at the end of each four.", ["write", "octave"], pens(["1", "2", "3", "5", "6", "."]), 5, "A good skeleton leaves room."), "writing/java/balungan"), {part: 1}),
+    carrying("Add your line to your song.", "Write the bones, and trust the players with the rest.")
+  ]
+}

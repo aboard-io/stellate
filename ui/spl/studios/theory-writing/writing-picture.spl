@@ -1,0 +1,20 @@
+# @title A drawing to play
+# @about A page of shapes, and players who must decide what they mean
+# @icon pencil
+# @order 7
+use "room"
+use "verse"
+use "signs"
+
+let room = {
+  title: "A drawing to play", surface: "writing",
+  lesson: [
+    seen(starting(compared("One page, three players", "Hear all three.", [choice("reader", "flute", "Flute"), choice("reader", "piano", "Piano"), choice("reader", "drum", "Log drum")], "The same lines, dots and block. Each player made a rule and kept to it."), "writing/new/drawn-score")),
+    seen(withpens(sungwith(after(changed("Draw a climb", "Draw a line that goes up.", ["draw", "tilt"], {drawn: {kind: "line", way: 1, n: 1}}, [{do: "draw", kind: "line", x: 4, y: 2, w: 12, to: 9}], "Up the page is up in sound. Even that is a habit, and a player may refuse it."), [{do: "rub", k: 0}]), {reader: "flute"}), [])),
+    seen(sungwith(after(changed("Add dots", "Put two groups of dots on the page.", ["draw", "shift"], {drawn: {kind: "dots", n: 2}}, [{do: "draw", kind: "dots", x: 18, y: 9, w: 5}, {do: "draw", kind: "dots", x: 26, y: 5, w: 5}], "Short and scattered, or a chord, or a rustle: nobody has said."), [{do: "rub", k: 1}]), {reader: "piano"})),
+    seen(starting(changed("Leave a space", "Make eight steps of silence in a row. Move shapes, or rub one out.", ["shift", "rub"], {silence: 8}, [{do: "rub", k: 1}], "White paper is part of the drawing. John Cage thought silence was full of sounds."), "writing/new/drawn-score")),
+    seen(starting(compared("Turn the page over", "Hear it, then turn it upside down.", [choice("turn", 0, "This way up"), choice("turn", 1, "The other way")], "Earle Brown wrote pages that can be read either way up. Cornelius Cardew drew the 193 pages of Treatise with no key to the signs."), "writing/new/drawn-score")),
+    seen(offering(starting(ownpage("Your own page", "Draw four things, and choose who plays them.", ["draw", "shift", "tilt", "rub"], [], 4, "Show it to a friend before you play it. What do they hear?"), "writing/new/drawn-score"), [choice("reader", "flute", "Flute"), choice("reader", "piano", "Piano"), choice("reader", "drum", "Log drum")])),
+    carrying("Add what you hear to your song.", "Every notation leaves something out. This one leaves out nearly everything, and says so.")
+  ]
+}

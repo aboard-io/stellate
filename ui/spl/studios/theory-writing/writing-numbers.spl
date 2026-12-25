@@ -1,0 +1,21 @@
+# @title Tunes in numbers
+# @about Jianpu: numbers for the notes, with dots and lines
+# @icon pencil
+# @order 3
+use "room"
+use "verse"
+use "signs"
+
+let room = {
+  title: "Tunes in numbers", surface: "writing",
+  lesson: [
+    starting(tapped("Read the numbers", "Tap as each number is played.", "signs", 11, "1 is do, 2 is re, 3 is mi. This is jianpu, and most people in China who read music read this. The tune is Mo li hua, Jasmine flower."), "writing/china/jianpu"),
+    filling("Fill the gaps", "Three numbers are missing. Listen, and write them in.", pens(["1", "2", "3", "5", "6"]), [2, 3, 9], ["5", "6", "6"], "This tune uses five of the seven numbers. Tunes on five notes are common in China, and in much of the world."),
+    onlythese(after(changed("Dots", "Two notes have lost the dot above. Put them back up an octave.", ["octave"], {whole: true}, [{do: "octave", k: 4, by: 1}, {do: "octave", k: 5, by: 1}], "A dot above is an octave up, and a dot below an octave down."), [{do: "octave", k: 4, by: -1}, {do: "octave", k: 5, by: -1}]), [4, 5]),
+    onlythese(after(changed("Lines", "The first bar drags. Make three of its notes half as long.", ["long"], {whole: true}, [{do: "long", k: 1, by: -1}, {do: "long", k: 2, by: -1}, {do: "long", k: 3, by: -1}], "A line under a number halves it, and a dash after it adds a beat. So the page shows time as well."), [{do: "long", k: 1, by: 1}, {do: "long", k: 2, by: 1}, {do: "long", k: 3, by: 1}]), [1, 2, 3]),
+    starting(moved("Another singer", "This singer has a higher voice. Raise the key by 2 to 5.", slider("key", "Key", -5, 5, "keys"), 2, 5, "The page says 1 = C or 1 = E at the top, and the rest stays. Rousseau, in 1742, offered France a system of numbers for just this."), "writing/china/jianpu"),
+    seen(compared("What a flute adds", "Hear the page, then a player who knows the style.", [choice("turns", 0, "As written"), choice("turns", 1, "With turns")], "The extra notes are not on the page. A player of the bamboo flute knows where they go.")),
+    starting(ownpage("Your own numbers", "Change four things.", ["write", "octave", "long"], pens(["1", "2", "3", "5", "6"]), 4, "You can type a tune like this in a message."), "writing/china/jianpu"),
+    carrying("Add your tune to your song.", "Numbers write a tune by its place in the key.")
+  ]
+}

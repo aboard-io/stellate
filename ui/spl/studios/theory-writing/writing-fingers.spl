@@ -1,0 +1,21 @@
+# @title Where the fingers go
+# @about Tablature: six lines for the strings, and a number for the fret
+# @icon pencil
+# @order 2
+use "room"
+use "verse"
+use "signs"
+
+let room = {
+  title: "Where the fingers go", surface: "writing",
+  lesson: [
+    starting(tapped("Numbers on strings", "Tap as each number is played.", "signs", 9, "Each line is a string, and the number says which fret to press. 0 is the open string. This is tablature, and the tune is Greensleeves, from about 1580."), "writing/europe/tablature"),
+    filling("Fill in the frets", "Three numbers are missing. Listen, and write them in.", pens(["0", "1", "2", "3"]), [1, 3, 6], ["3", "1", "0"], "The page tells your hand what to do. It never says which note comes out."),
+    changed("The same note elsewhere", "Move two notes to the string below, so that they sound the same.", ["across"], {across: 2}, [{do: "across", k: 1, by: 1}, {do: "across", k: 2, by: 1}], "The note stays, and the hand moves. A page of notes leaves that choice to you. Tablature has made it."),
+    seen(starting(compared("Another tuning", "The same numbers, on a guitar tuned another way.", [choice("tune", "std", "E A D G B E"), choice("tune", "open", "D A D G A D")], "Same page, same fingers, wrong tune. Tablature is only right for the tuning it was written in."), "writing/europe/tablature")),
+    seen(moved("Up the neck", "Move the capo to a fret from 3 to 5.", slider("capo", "Capo at fret", 0, 7, ""), 3, 5, "A capo shortens every string at once. The song is higher, and not one number has changed.")),
+    starting(compared("The flags", "Hear it with the lengths, then without.", [choice("time", "", "With flags"), choice("time", "even", "Without")], "The flags above the lines give the lengths, as in the old lute books. Many pages on the web leave them out, so you need to know the song."), "writing/europe/tablature"),
+    starting(ownpage("Your own frets", "Change four numbers.", ["write", "across"], pens(["0", "1", "2", "3", "5"]), 4, "You can write by hand shape, without knowing one name of a note."), "writing/europe/tablature"),
+    carrying("Add your line to your song.", "Tablature writes the movement, and the sound follows.")
+  ]
+}

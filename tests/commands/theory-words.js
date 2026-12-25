@@ -16,7 +16,7 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
         for (const x of s.choose || []) if (x.what === 'use') assert(W.get(x.value), where + ' offers ' + x.value);
         if (c.tap) { const g = Room().targets(c.tap.on); assert(g.at.length, where + ' has something to tap'); for (let i = 0; i < c.tap.n; ++i) await C.exec(verb + '.tap', { at: g.at[i % g.at.length] + Math.floor(i / g.at.length) * g.len }); }
         for (const m of s.moves || []) { const { do: op, wait, ...a } = m; void wait; await C.exec(verb + '.' + op, a); }
-        if (c.made && !A.roomMet()) for (let i = 0; i < c.made + 6 && !A.roomMet(); ++i) await C.exec(verb + '.' + mine(s.can[0]).op, { k: (s.only || [0, 1, 2, 3, 4, 5, 6, 7])[i % (s.only || [0, 1, 2, 3, 4, 5, 6, 7]).length], ...mine(s.can[0]).a(i) });
+        if (c.made && !A.roomMet()) for (let i = 0; i < c.made + 6 && !A.roomMet(); ++i) await C.exec(verb + '.' + mine(s.can[0]).op, { ...(s.can[0] === 'draw' ? {} : { k: (s.only || [0, 1, 2, 3, 4, 5, 6, 7])[i % (s.only || [0, 1, 2, 3, 4, 5, 6, 7]).length] }), ...mine(s.can[0]).a(i, s) });
         if (c.kept) await C.exec(verb + '.keep');
         assert(A.roomMet(), where + ' is done by doing it: ' + JSON.stringify(A.roomScore())); A.roomTick(); if (U.room.won) await C.exec('room.next');
       }
@@ -27,8 +27,9 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
       await C.exec('room.open', { name }); for (let k = spec.lesson.length - 2; k > 0; --k) { const s = spec.lesson[k]; await C.exec('room.step', { k }); if (!s.check[key]) continue; assert(!A.roomMet(), name + ' step ' + (k + 1) + ' taken up by itself is not done'); if (s.moves) { for (const m of s.moves) { const { do: op, wait, ...a } = m; void wait; await C.exec(verb + '.' + op, a); } assert(A.roomMet(), name + ' step ' + (k + 1) + ' by itself: ' + JSON.stringify(A.roomScore())); } } C.exec('room.leave');
     } } finally { if (U.room.id) C.exec('room.leave'); A.playing = heard; A.setSong(start); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms'); }
   };
-  const mine = (/** @type {string} */ op) => /** @type {any} */ ({ say: { op: 'say', a: () => ({ word: 'la' }) }, notes: { op: 'notes', a: () => ({ by: 1 }) }, pitch: { op: 'pitch', a: () => ({ by: -1 }) }, weigh: { op: 'weigh', a: () => ({}) }, flip: { op: 'flip', a: () => ({}) }, write: { op: 'write', a: (/** @type {number} */ i) => ({ sign: i % 2 ? '1' : '5' }) }, draw: { op: 'draw', a: (/** @type {number} */ i) => ({ kind: 'line', x: i * 6, y: 2, to: 6, w: 5 }) } }[op] || { op, a: () => ({ by: 1 }) });
+  const mine = (/** @type {string} */ op) => /** @type {any} */ ({ say: { op: 'say', a: () => ({ word: 'la' }) }, notes: { op: 'notes', a: () => ({ by: 1 }) }, pitch: { op: 'pitch', a: () => ({ by: -1 }) }, weigh: { op: 'weigh', a: () => ({}) }, flip: { op: 'flip', a: () => ({}) }, write: { op: 'write', a: (/** @type {number} */ i, /** @type {any} */ s) => ({ sign: s.pens[(i * 3 + 1) % s.pens.length].sign }) }, draw: { op: 'draw', a: (/** @type {number} */ i) => ({ kind: 'line', x: i * 6, y: 2, to: 6, w: 5 }) } }[op] || { op, a: () => ({ by: 1 }) });
   T['words: each lesson on words is done from its first step to its last, and each step by itself'] = () => doing('words', 'verse', 'sung');
+  T['writing: each lesson on writing music down is done from its first step to its last, and each step by itself'] = () => doing('writing', 'signs', 'written');
   T['words: undo finds the line again, and a sung example keeps its words in the song'] = async () => {
     const start = JSON.stringify(H.M.song); try {
       await C.exec('room.open', { name: 'words-stress' }); const R = A.lineRooms.words, was = JSON.stringify(R.now().voices); await C.exec('verse.pitch', { k: 1, by: 1 }); assert.notStrictEqual(JSON.stringify(R.now().voices), was); A.undo(); assert.strictEqual(JSON.stringify(R.now().voices), was, 'undone');

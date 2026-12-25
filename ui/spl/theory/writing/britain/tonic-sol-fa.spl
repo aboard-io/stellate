@@ -1,0 +1,22 @@
+# @title Tonic sol-fa
+# @about Letters for the names of the notes: d r m f s l t
+
+let example = {
+  name: "Tonic sol-fa",
+  kind: "notation",
+  place: "Britain, and choirs in Africa, Asia and the Pacific",
+  region: "Europe",
+  who: "Choirs and schools, from the nineteenth century",
+  bpm: 104,
+  parts: [
+    {name: "CLARINET", sound: "Clarinet, model", text: "e4@4 d4@4 c4@8 e4@4 d4@4 c4@8 c4@2 c4@2 c4@2 c4@2 d4@2 d4@2 d4@2 d4@2 e4@4 d4@4 c4@8", system: "degree", signs: "3@4 2@4 1@8 3@4 2@4 1@8 1@2 1@2 1@2 1@2 2@2 2@2 2@2 2@2 3@4 2@4 1@8", script: "solfa"},
+  ],
+  marks: [{at: 0, len: 16, says: "Hot cross buns: me, ray, doh"}, {at: 32, len: 16, says: "two notes to a beat"}],
+  use: "doh is the home note of any key, so one page serves every key. A colon stands before a beat.",
+  varies: "Choirs in several African countries still sing from it. In France and Italy do is always C.",
+  sure: "sources",
+  source: ["Wikipedia: Tonic sol-fa", "Wikipedia: Solfège"],
+}
+
+# hear it: this puts it in the song
+theory.use id="writing/britain/tonic-sol-fa" thing=example play=true
