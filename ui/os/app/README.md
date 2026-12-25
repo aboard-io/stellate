@@ -101,5 +101,6 @@ What they all share is the core's (`core/commands.js`): `A.tr()` and `A.patch()`
 | `console.js`, `console-compose.js`, `console-inspect.js`, `console-macros.js`, `console-teach.js` | The console and its lessons |
 | `vid.js`, `film.js`, `video.js`, `blocks.js`, `paint*.js`, `raster.js`, `dve.js`, `motion*.js`, `solid-*.js`, `art.js`, `render.js`, `karaoke.js` | Pictures |
 | `gm.js`, `archive.js` | Cards of samples |
+| `../../synthbook/*.js`, `synth-book.js` | The Synth Book (docs/SYNTH-BOOK.md): `S88SynthbookForm` checks a record, `S88SynthbookPlay` makes its sounds, `S88SynthbookDesk` holds the one that is open |
 
 Uses: engine, host, music, doc, core.

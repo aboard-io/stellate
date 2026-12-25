@@ -59,6 +59,8 @@ Needs: an open rhythm lesson.
 
 This command has no example here. It works only inside a rhythm lesson, which needs the screen.
 
+See also: [Music of the world](../theory.md).
+
 ## beat.late
 
 ```text
@@ -77,6 +79,8 @@ Table: Arguments of beat.late
 Needs: an open rhythm lesson.
 
 This command has no example here. It works only inside a rhythm lesson, which needs the screen.
+
+See also: [Music of the world](../theory.md).
 
 ## beat.put
 
@@ -98,6 +102,8 @@ Needs: an open rhythm lesson.
 
 This command has no example here. It works only inside a rhythm lesson, which needs the screen.
 
+See also: [Music of the world](../theory.md).
+
 ## beat.row
 
 ```text
@@ -116,6 +122,8 @@ Table: Arguments of beat.row
 Needs: an open rhythm lesson.
 
 This command has no example here. It works only inside a rhythm lesson, which needs the screen.
+
+See also: [Music of the world](../theory.md).
 
 ## beat.tap
 
@@ -136,6 +144,8 @@ Needs: an open rhythm lesson.
 
 This command has no example here. It works only inside a rhythm lesson, which needs the screen.
 
+See also: [Music of the world](../theory.md).
+
 ## beat.turn
 
 ```text
@@ -154,6 +164,8 @@ Needs: an open rhythm lesson.
 
 This command has no example here. It works only inside a rhythm lesson, which needs the screen.
 
+See also: [Music of the world](../theory.md).
+
 ## beat.use
 
 ```text
@@ -171,6 +183,8 @@ Table: Arguments of beat.use
 Needs: an open rhythm lesson.
 
 This command has no example here. It works only inside a rhythm lesson, which needs the screen.
+
+See also: [Music of the world](../theory.md).
 
 ## course.back
 
@@ -662,6 +676,8 @@ Needs: an open lesson about voices.
 
 This command has no example here. It works only inside a lesson about voices, which needs the screen.
 
+See also: [Music of the world](../theory.md).
+
 ## voices.hear
 
 ```text
@@ -681,6 +697,8 @@ Needs: an open lesson about voices.
 
 This command has no example here. It works only inside a lesson about voices, which needs the screen.
 
+See also: [Music of the world](../theory.md).
+
 ## voices.keep
 
 ```text
@@ -692,6 +710,8 @@ Puts the voices that you made in the song that you came from.
 Needs: an open lesson about voices.
 
 This command has no example here. It works only inside a lesson about voices, which needs the screen.
+
+See also: [Music of the world](../theory.md).
 
 ## voices.move
 
@@ -712,6 +732,8 @@ Needs: an open lesson about voices.
 
 This command has no example here. It works only inside a lesson about voices, which needs the screen.
 
+See also: [Music of the world](../theory.md).
+
 ## voices.sing
 
 ```text
@@ -730,6 +752,8 @@ Table: Arguments of voices.sing
 Needs: an open lesson about voices.
 
 This command has no example here. It works only inside a lesson about voices, which needs the screen.
+
+See also: [Music of the world](../theory.md).
 
 ## voices.tune
 
@@ -750,6 +774,8 @@ Needs: an open lesson about voices.
 
 This command has no example here. It works only inside a lesson about voices, which needs the screen.
 
+See also: [Music of the world](../theory.md).
+
 ## voices.use
 
 ```text
@@ -767,6 +793,8 @@ Table: Arguments of voices.use
 Needs: an open lesson about voices.
 
 This command has no example here. It works only inside a lesson about voices, which needs the screen.
+
+See also: [Music of the world](../theory.md).
 
 ## voices.write
 
@@ -787,6 +815,8 @@ Table: Arguments of voices.write
 Needs: an open lesson about voices.
 
 This command has no example here. It works only inside a lesson about voices, which needs the screen.
+
+See also: [Music of the world](../theory.md).
 
 ## Related topics
 

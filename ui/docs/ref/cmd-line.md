@@ -298,4 +298,5 @@ See also: [`line.play`](cmd-line.md#line-play), [`line.set`](cmd-line.md#line-se
 
 ## Related topics
 
+- [Music of the world](../theory.md)
 - [Studios and rooms](../studios.md)

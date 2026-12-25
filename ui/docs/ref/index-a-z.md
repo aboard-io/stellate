@@ -244,6 +244,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [CHOIR](ref-destinations.md#choir), Modulation destinations
 - [Choose a sound by a slider](../spl-cookbook.md#choose-a-sound-by-a-slider), Recipes
 - [Choose six steps for the bass](../play-acid.md#choose-six-steps-for-the-bass), Follow along: Acid house
+- [Choose where to begin](../model-recording.md#choose-where-to-begin), Model a recording
 - [Choosing a console](../mixing.md#choosing-a-console), Mixing
 - [Choosing a cube and moving the point](../cubes.md#choosing-a-cube-and-moving-the-point), Cubes
 - [Choosing a genre in the Library](../genres.md#choosing-a-genre-in-the-library), Genres and the composer
@@ -525,6 +526,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Generative music](../generative.md)
 - [Genre design commands](cmd-design-genre.md)
 - [Genres and the composer](../genres.md)
+- [Give it some notes](../model-recording.md#give-it-some-notes), Model a recording
 - [Give the tutorial its steps](../spl-errors.md#give-the-tutorial-its-steps), Error messages
 - [Give the tutorial its X](../spl-errors.md#give-the-tutorial-its-x), Error messages
 - [Giving a part of a rack its own bus](../mixing.md#giving-a-part-of-a-rack-its-own-bus), Mixing
@@ -561,6 +563,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [HARMONY](ref-mangles.md#harmony), Mangles
 - [Hats that are not all alike](../spl-cookbook.md#hats-that-are-not-all-alike), Recipes
 - [Hear two of the ideas](../lessons.md#hear-two-of-the-ideas), Lessons and listening
+- [Hearing a rhythm or a scale](../theory.md#hearing-a-rhythm-or-a-scale), Music of the world
 - [Hearing a song before you open it](../library.md#hearing-a-song-before-you-open-it), The Library
 - [Hearing two notes beat](../tunings.md#hearing-two-notes-beat), Tunings and scales
 - [Hold the guitar back](../play-rock.md#hold-the-guitar-back), Follow along: Rock
@@ -605,6 +608,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 ## K
 
+- [Keep it](../model-recording.md#keep-it), Model a recording
 - [Keeping a copy](../files.md#keeping-a-copy), Songs and files
 - [Keeping what you made](../studios.md#keeping-what-you-made), Studios and rooms
 - [Keeping what you played](../midi.md#keeping-what-you-played), MIDI
@@ -691,6 +695,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Make the beat](../play-acid.md#make-the-beat), Follow along: Acid house
 - [Make the clocks tick](../clocks.md#make-the-clocks-tick), The clock shop
 - [Make the first voice rest](../play-return.md#make-the-first-voice-rest), Follow along: The return
+- [Make the model](../model-recording.md#make-the-model), Model a recording
 - [Make the section fit](../play-minuet.md#make-the-section-fit), Follow along: Minuet
 - [Make the wheels](../night-train.md#make-the-wheels), Night train
 - [Making a beat in SPL](../first-song.md#making-a-beat-in-spl), A first song
@@ -751,6 +756,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Mixing](../mixing.md)
 - [Mixing the pads](../drum-kits.md#mixing-the-pads), Drum kits
 - [Mixing two songs on the decks](../live.md#mixing-two-songs-on-the-decks), Playing live
+- [Model a recording](../model-recording.md)
 - [Modeler](../products.md#modeler), The seven products
 - [Models of instruments](../models.md)
 - [Modular racks](../racks.md)
@@ -786,6 +792,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [MULTIMODE](ref-inserts.md#multimode), Insert effects
 - [Music and the composer](../engineering.md#music-and-the-composer), Engineering notes
 - [Music driver](../song-format.md#music-driver), The song format
+- [Music of the world](../theory.md)
 - [Music of the world commands](cmd-theory.md)
 - [Muting and soloing](../tracks.md#muting-and-soloing), Tracks
 
@@ -966,11 +973,14 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [RANDINT WANTS NUMBERS](../spl-errors.md#randint-wants-numbers), Error messages
 - [Random numbers](../spl-evaluation.md#random-numbers), How a script runs
 - [RANGE WANTS NUMBERS](../spl-errors.md#range-wants-numbers), Error messages
+- [Read the result](../model-recording.md#read-the-result), Model a recording
 - [Read the tone](../reference.md#read-the-tone), Finish the mix
 - [Reading a cube another way](../cubes.md#reading-a-cube-another-way), Cubes
 - [Reading a drawing](../effects.md#reading-a-drawing), The effect block
 - [Reading a part](../spl-expressions.md#reading-a-part), Expressions
+- [Reading a rhythm](../theory.md#reading-a-rhythm), Music of the world
 - [Reading an entry](../commands.md#reading-an-entry), Commands and the console
+- [Reading an example](../theory.md#reading-an-example), Music of the world
 - [Reading and changing a script](../library.md#reading-and-changing-a-script), The Library
 - [Reading the manual by keyboard](../access.md#reading-the-manual-by-keyboard), Using STELLATE by keyboard
 - [Reading the picture](../drive.md#reading-the-picture), Drive
@@ -1184,6 +1194,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Table commands](cmd-tabletop.md)
 - [Tables](../spl-tests.md#tables), Tests
 - [Tags](../libraries.md#tags), Writing a library
+- [Taking a rhythm lesson](../theory.md#taking-a-rhythm-lesson), Music of the world
 - [Taking scores apart](../scores.md)
 - [TANK](ref-inserts.md#tank), Insert effects
 - [Tape](../aging.md#tape), Ageing and loss
@@ -1491,6 +1502,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [USER](ref-inserts.md#user), Insert effects
 - [USER](ref-mangles.md#user), Mangles
 - [Using a mangle](../spl-mangles.md#using-a-mangle), The mangle block
+- [Using a rhythm in a song](../theory.md#using-a-rhythm-in-a-song), Music of the world
+- [Using a scale in a song](../theory.md#using-a-scale-in-a-song), Music of the world
 - [Using STELLATE by keyboard](../access.md)
 - [Using STELLATE with no network](../setting-up.md#using-stellate-with-no-network), Setting up
 - [Using the controls of a page](../documents.md#using-the-controls-of-a-page), How these documents work
@@ -1614,6 +1627,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Writing a song by typing](../access.md#writing-a-song-by-typing), Using STELLATE by keyboard
 - [Writing a studio](../studios.md#writing-a-studio), Studios and rooms
 - [Writing a table](../chips.md#writing-a-table), Chip sounds and the music driver
+- [Writing against a clave or a bell](../theory.md#writing-against-a-clave-or-a-bell), Music of the world
 - [Writing chords](../first-song.md#writing-chords), A first song
 - [Writing four voices](../chords.md#writing-four-voices), Chords and voices
 - [Writing notes](../repl.md#writing-notes), The command line

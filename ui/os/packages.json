@@ -198,21 +198,15 @@
   {
    "name": "library",
    "dir": "..",
-   "about": "The library (library.js): one index of every sound, kit, effect, phrase and part, by the names they have and the ones they had (docs/PRESET-LIBRARY.md); alike.js: the fingerprints of its sounds, and which are near which; synthbook/: the Synth Book's records, one for everything that sounds (docs/SYNTH-BOOK.md).",
+   "about": "The library (library.js): one index of every sound, kit, effect, phrase and part, by the names they have and the ones they had (docs/PRESET-LIBRARY.md); alike.js: the fingerprints of its sounds, and which are near which;",
    "exports": [
     "S88Library",
-    "S88Alike",
-    "S88SynthbookForm",
-    "S88SynthbookPlay",
-    "S88SynthbookDesk"
+    "S88Alike"
    ],
    "uses": [],
    "files": [
     "library.js",
-    "alike.js",
-    "synthbook/record.js",
-    "synthbook/play.js",
-    "synthbook/desk.js"
+    "alike.js"
    ]
   },
   {
@@ -341,6 +335,9 @@
    "dir": "app",
    "about": "Each page's logic and commands, no drawing: what every surface runs by name. Shared helpers on S88App (A).",
    "exports": [
+    "S88SynthbookForm",
+    "S88SynthbookPlay",
+    "S88SynthbookDesk",
     "S88Raster",
     "S88Dve",
     "S88Motion",
@@ -450,6 +447,9 @@
     "lab-optical.js",
     "lab-newschool.js",
     "lab-synthbook.js",
+    "../../synthbook/record.js",
+    "../../synthbook/play.js",
+    "../../synthbook/desk.js",
     "synth-book.js",
     "lab-benches.js",
     "lab-life.js",

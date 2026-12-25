@@ -314,4 +314,5 @@ say keys(tapan_strokes())
 
 ## Related topics
 
+- [Music of the world](../theory.md)
 - [Drum kits](../drum-kits.md)

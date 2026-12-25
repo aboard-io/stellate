@@ -97,7 +97,7 @@ say song.theory.guide
 rhythm/caribbean/son-clave-3-2
 ```
 
-See also: [`theory.use`](cmd-theory.md#theory-use).
+See also: [`theory.use`](cmd-theory.md#theory-use), [Music of the world](../theory.md).
 
 ## theory.use
 
@@ -130,7 +130,7 @@ say song.meter.cycleName
 Tintal
 ```
 
-See also: [`theory.clear`](cmd-theory.md#theory-clear), [`theory.why`](cmd-theory.md#theory-why).
+See also: [`theory.clear`](cmd-theory.md#theory-clear), [`theory.why`](cmd-theory.md#theory-why), [Music of the world](../theory.md).
 
 ## theory.why
 
@@ -148,9 +148,10 @@ theory.why
 
 The song does not change.
 
-See also: [`theory.use`](cmd-theory.md#theory-use).
+See also: [`theory.use`](cmd-theory.md#theory-use), [Music of the world](../theory.md).
 
 ## Related topics
 
+- [Music of the world](../theory.md)
 - [Tunings and scales](../tunings.md)
 - [Rhythm from numbers](../rhythm.md)

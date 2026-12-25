@@ -35,6 +35,8 @@ Needs: an open lesson on rules and chance.
 
 This command has no example here. It works only inside a lesson on rules and chance, which needs the screen.
 
+See also: [Music of the world](../theory.md).
+
 ## chance.keep
 
 ```text
@@ -46,6 +48,8 @@ Puts what the rule has made in the song that you came from.
 Needs: an open lesson on rules and chance.
 
 This command has no example here. It works only inside a lesson on rules and chance, which needs the screen.
+
+See also: [Music of the world](../theory.md).
 
 ## chance.seed
 
@@ -65,6 +69,8 @@ Needs: an open lesson on rules and chance.
 
 This command has no example here. It works only inside a lesson on rules and chance, which needs the screen.
 
+See also: [Music of the world](../theory.md).
+
 ## chance.set
 
 ```text
@@ -83,3 +89,9 @@ Table: Arguments of chance.set
 Needs: an open lesson on rules and chance.
 
 This command has no example here. It works only inside a lesson on rules and chance, which needs the screen.
+
+See also: [Music of the world](../theory.md).
+
+## Related topics
+
+- [Music of the world](../theory.md)

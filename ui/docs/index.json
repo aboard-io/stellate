@@ -1090,12 +1090,67 @@
   ]
  },
  {
+  "name": "theory",
+  "title": "Music of the world",
+  "about": "Music of the world is a room with rhythms, scales and tunings from many countries, and with lessons on how they work. You can hear each one, read how musicians use it, and put it in your song.",
+  "part": "studio",
+  "group": "Notes",
+  "number": "2.11",
+  "cells": 1,
+  "heads": [
+   {
+    "id": "purpose",
+    "text": "Purpose"
+   },
+   {
+    "id": "reading-a-rhythm",
+    "text": "Reading a rhythm"
+   },
+   {
+    "id": "hearing-a-rhythm-or-a-scale",
+    "text": "Hearing a rhythm or a scale"
+   },
+   {
+    "id": "reading-an-example",
+    "text": "Reading an example"
+   },
+   {
+    "id": "using-a-rhythm-in-a-song",
+    "text": "Using a rhythm in a song"
+   },
+   {
+    "id": "using-a-scale-in-a-song",
+    "text": "Using a scale in a song"
+   },
+   {
+    "id": "writing-against-a-clave-or-a-bell",
+    "text": "Writing against a clave or a bell"
+   },
+   {
+    "id": "taking-a-rhythm-lesson",
+    "text": "Taking a rhythm lesson"
+   },
+   {
+    "id": "in-spl",
+    "text": "In SPL"
+   },
+   {
+    "id": "notes",
+    "text": "Notes"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
+   }
+  ]
+ },
+ {
   "name": "recording",
   "title": "Recording audio",
   "about": "A track of recordings plays recorded sound in place of notes. A take is one recording, and a clip is a place on the bars where the track plays a take, or a part of it. The Recording room records takes and edits clips.",
   "part": "studio",
   "group": "Recording and Playing",
-  "number": "2.11",
+  "number": "2.12",
   "cells": 1,
   "heads": [
    {
@@ -1150,7 +1205,7 @@
   "about": "The program can find the notes in a recording of one voice, and show them on the grid of the note editor. You can then move each note, put it in tune, or change when it starts. The recording itself never changes.",
   "part": "studio",
   "group": "Recording and Playing",
-  "number": "2.12",
+  "number": "2.13",
   "cells": 1,
   "heads": [
    {
@@ -1193,7 +1248,7 @@
   "about": "MIDI is a standard way to send and to write down notes, controls and tempo, so that musical programs and instruments can exchange them. STELLATE plays from a MIDI keyboard, follows the knobs of a controller, and reads and writes MIDI files.",
   "part": "studio",
   "group": "Recording and Playing",
-  "number": "2.13",
+  "number": "2.14",
   "cells": 2,
   "heads": [
    {
@@ -1252,7 +1307,7 @@
   "about": "Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. The tab Perform in the drawer holds the tools for it.",
   "part": "studio",
   "group": "Recording and Playing",
-  "number": "2.14",
+  "number": "2.15",
   "cells": 4,
   "heads": [
    {
@@ -1309,7 +1364,7 @@
   "about": "Automation is a control that moves by itself while the song plays. A line moves a control along the whole song. A pattern lane belongs to one pattern and repeats with it.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.15",
+  "number": "2.16",
   "cells": 8,
   "heads": [
    {
@@ -1348,7 +1403,7 @@
   "about": "Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The tab Mix in the drawer holds the whole mix, from left to right in the order of the sound.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.16",
+  "number": "2.17",
   "cells": 12,
   "heads": [
    {
@@ -1420,7 +1475,7 @@
   "about": "An insert is an effect that the whole sound of one track goes through. A track, a group and a drum pad each have places for inserts, which work one after another. The tab Effects in the drawer holds the ones of the chosen track.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.17",
+  "number": "2.18",
   "cells": 36,
   "heads": [
    {
@@ -1523,7 +1578,7 @@
   "about": "Pump turns a sound down and lets it come back, on every beat or whenever another track hits. It makes room for a kick, or makes a held chord breathe with the song.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.18",
+  "number": "2.19",
   "cells": 1,
   "heads": [
    {
@@ -1566,7 +1621,7 @@
   "about": "Drive pushes a sound into a limit, so that its loud parts bend. Bending adds harmonics, which are new sounds above each note. A little makes a voice warm, and a lot makes a guitar growl.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.19",
+  "number": "2.20",
   "cells": 0,
   "heads": [
    {
@@ -1597,7 +1652,7 @@
   "about": "Pitch fix listens to one voice and moves each note to the nearest note of a scale. It can do this so gently that nobody notices, or so hard that the voice sounds like a robot.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.20",
+  "number": "2.21",
   "cells": 0,
   "heads": [
    {
@@ -1632,7 +1687,7 @@
   "about": "Ageing adds the faults of recording equipment to a sound: the hiss of tape, the crackle of a record, the lost high notes of a copy. An effect on a track adds one fault, and a loop can copy its recording again and again.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.21",
+  "number": "2.22",
   "cells": 13,
   "heads": [
    {
@@ -1702,7 +1757,7 @@
   "about": "A picture is a drawing made by a script and shown in time with the song. This chapter covers the pictures of the Library, shapes that move, pictures from a formula, and the picture of an effect.",
   "part": "studio",
   "group": "Pictures",
-  "number": "2.22",
+  "number": "2.23",
   "cells": 8,
   "heads": [
    {
@@ -1751,7 +1806,7 @@
   "about": "Video is the picture that goes with a song. It is made of scenes, which play one after another with the bars of the song. A script can also give the song a picture of its own, with four layers and cues.",
   "part": "studio",
   "group": "Pictures",
-  "number": "2.23",
+  "number": "2.24",
   "cells": 11,
   "heads": [
    {
@@ -1840,7 +1895,7 @@
   "about": "Choose Mix, then Finish in Whole song. The page measures the sound after the master. Its address is #room:reference/in.",
   "part": "studio",
   "group": "Finishing",
-  "number": "2.24",
+  "number": "2.25",
   "cells": 0,
   "heads": [
    {
@@ -1871,7 +1926,7 @@
   "about": "Exporting is saving a song, or a part of it, as files for other programs. The Export room makes a sound file of the song, a file of each sound, the notes as MIDI or MusicXML, and a video.",
   "part": "studio",
   "group": "Finishing",
-  "number": "2.25",
+  "number": "2.26",
   "cells": 1,
   "heads": [
    {
@@ -2228,12 +2283,51 @@
   ]
  },
  {
+  "name": "model-recording",
+  "title": "Model a recording",
+  "about": "Choose a track, open Sound, then choose Model a recording. The page changes a modelled instrument until it sounds like the one you recorded. Its address is #room:model/in.",
+  "part": "modeler",
+  "group": "Modeler",
+  "number": "3.5",
+  "cells": 0,
+  "heads": [
+   {
+    "id": "purpose",
+    "text": "Purpose"
+   },
+   {
+    "id": "give-it-some-notes",
+    "text": "Give it some notes"
+   },
+   {
+    "id": "choose-where-to-begin",
+    "text": "Choose where to begin"
+   },
+   {
+    "id": "make-the-model",
+    "text": "Make the model"
+   },
+   {
+    "id": "read-the-result",
+    "text": "Read the result"
+   },
+   {
+    "id": "keep-it",
+    "text": "Keep it"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
+   }
+  ]
+ },
+ {
   "name": "synth-book",
   "title": "Synth Book",
   "about": "The Synth Book has a page for each instrument it knows: struck, plucked, bowed and blown ones, voices, and 22 synthesizers. Each page names the three things that make the instrument sound like itself. You can hold any of them away while a tune plays, and hear what they do.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.5",
+  "number": "3.6",
   "cells": 1,
   "heads": [
    {
@@ -2272,7 +2366,7 @@
   "about": "A cube is a set of waves in three directions, X, Y and Z. A point in the cube gives one tone, which is a blend of the waves near it. When the point moves, the tone changes.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.6",
+  "number": "3.7",
   "cells": 11,
   "heads": [
    {
@@ -2339,7 +2433,7 @@
   "about": "A sample is a recording that an operator plays. The key sets how fast it plays, so a higher key gives a higher pitch. A sampled instrument has several recordings, one for each range of keys, which are called zones.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.7",
+  "number": "3.8",
   "cells": 8,
   "heads": [
    {
@@ -2386,7 +2480,7 @@
   "about": "A drum kit is a set of 8 pads on one drum track. Each pad is a whole sound, with its own operators, filter, level and effect. A row of the drum pattern plays one pad.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.8",
+  "number": "3.9",
   "cells": 12,
   "heads": [
    {
@@ -2445,7 +2539,7 @@
   "about": "A chip sound is a plain wave that a list of numbers changes many times a second. The list is called a macro. The driver does the same work from four tables, and it can control any sound.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.9",
+  "number": "3.10",
   "cells": 10,
   "heads": [
    {
@@ -13443,6 +13537,10 @@
    {
     "id": "chance-set",
     "text": "chance.set"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
    }
   ]
  },
@@ -19663,6 +19761,10 @@
    {
     "id": "tune-use",
     "text": "tune.use"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
    }
   ]
  },

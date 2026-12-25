@@ -15,7 +15,8 @@ import { loadList, packages } from './os_files.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const UI = path.join(ROOT, 'ui'), OS = path.join(UI, 'os');
-const ENV = new Set(['S88Blitter', 'S88L10n', 'S88Trouble', 'S88Engine', 'S88Probe', 'S88Takes', 'S88SheetsWork']); // (ui/script.html, the tests; the page's own takes and tests/headless.js's sums, asked for only where they are)
+const ENV = new Set(['S88Blitter', 'S88L10n', 'S88Trouble', 'S88Engine', 'S88Probe', 'S88Takes', 'S88SheetsWork',
+  'S88SynthbookEar', 'S88SoundKinds', 'S88Audition', 'S88Surface']); // (ui/script.html, the tests; the Synth Book's page and what it listens with; the page's own takes and tests/headless.js's sums, asked for only where they are)
 const pkgs = packages, byName = new Map(pkgs.map(p => [p.name, p]));
 const fileOf = (p, f) => path.join(OS, p.dir, f);
 const rel = f => path.relative(UI, f).split(path.sep).join('/');
