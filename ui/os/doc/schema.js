@@ -357,9 +357,13 @@ function build(M) {
     kara: nul(obj({ on: bit(0), t: int(-1, 15, -1), bars: bit(1) })) }); // karaoke: the lines of the track that sings, over the picture
   // meter.step: the grid's steps in one beat of a cycle, 0 when a bar is the grid's own sixteen. theory: what the song took
   // from ui/spl/theory, by id (S88World.now says which of them it still keeps to)
+  const theory = nul(obj({
+    rhythm: str(80), scale: str(80), tuning: str(80), guide: str(80), example: str(80),
+    own: arr(obj({ id: str(80), name: str(256) }, { req: ['id', 'name'] }), 0, 5)
+  }));
   S.song = obj({
     v: int(1, 4, 4), name: str(24, 'UNTITLED'), id: str(64, ''), bpm: num(20, 300, 120), swing: num(50, 75, 50), swingDiv: oneOf([8, 16], 16), key: int(0, 11, 0),
-    scale: oneOf(M.SCALE_NAMES, 'MINOR'), meter: nul(obj({ num: int(1, 32, 4), den: oneOf([1, 2, 4, 8, 16], 4), groups: arr(int(1, 16, 1), 0, 16), unmetered: bit(0), cycleName: str(24, ''), step: int(0, 8, 0) })), theory: nul(obj({ rhythm: str(80, ''), scale: str(80, ''), tuning: str(80, ''), guide: str(80, '') })), tuning: nul(S.tuning), master: num(0, 100, 85), tracks: arr(S.track, 1, maxT), tempo: arr(obj({ bar: num(0, 9999, 0), bpm: num(20, 300, 120), to: oneOf(M.TEMPO_TO, 'HOLD') }), 0, 256), swell: num(-50, 50, 0),
+    scale: oneOf(M.SCALE_NAMES, 'MINOR'), meter: nul(obj({ num: int(1, 32, 4), den: oneOf([1, 2, 4, 8, 16], 4), groups: arr(int(1, 16, 1), 0, 16), unmetered: bit(0), cycleName: str(24, ''), step: int(0, 8, 0) })), theory, tuning: nul(S.tuning), master: num(0, 100, 85), tracks: arr(S.track, 1, maxT), tempo: arr(obj({ bar: num(0, 9999, 0), bpm: num(20, 300, 120), to: oneOf(M.TEMPO_TO, 'HOLD') }), 0, 256), swell: num(-50, 50, 0),
     scenes: arr(S.scene, 1, 64), sections: arr(S.section, 0, 512), markers: arr(S.marker, 0, 512), curScene: int(0, 63, 0), fx: arr(fx, 3, maxFx),
     fxOrder: arr(int(0, maxFx - 1, 0), 3, maxFx), fxPin: bit(0), // the DSP-88's chain (3.1): the slots in order (a permutation), set by hand
     prog: obj({ text: str(4000, ''), bars: int(1, 16, 2) }), progs: arr(S.prog, 1, 64), perform: obj({ smooth: oneOf(M.SMOOTH || ['JUMP', 'STEP', '1/4', '1 BAR', '2 BARS', '4 BARS'], 'STEP'), stutter: bit(0), stutterLen: int(0, 4, 2) }),
@@ -521,6 +525,21 @@ function build(M) {
   // what must hold across fields: references point at things that are there
   S.invariants = (s, errs = []) => {
     if (!s || !Array.isArray(s.tracks)) return errs;
+    const th = s.theory;
+    if (th?.own !== undefined) {
+      const W = root.S88World || require('../music/world.js');
+      const seen = new Set();
+      if (!Array.isArray(th.own) || th.own.length > 5) errs.push('theory.own: expected up to five records');
+      else for (const x of th.own) {
+        if (!W.valid(x) || seen.has(x.id)) { errs.push('theory.own: invalid or repeated record'); break; }
+        seen.add(x.id);
+        const kind = W.sort(x);
+        const slots = ['rhythm', 'guide', 'scale', 'tuning', 'example'].filter(k => th[k] === x.id);
+        if (!slots.length || slots.some(k => (k === 'guide' ? 'rhythm' : k) !== kind)) {
+          errs.push('theory.own: wrong id for ' + kind);
+        }
+      }
+    }
     const nT = s.tracks.length, ids = new Set();
     s.tracks.forEach((/** @type {any} */ t, /** @type {any} */ i) => {
       if (!t || !Array.isArray(t.patterns)) return;

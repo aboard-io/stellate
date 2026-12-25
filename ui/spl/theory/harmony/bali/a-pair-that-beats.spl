@@ -11,11 +11,11 @@ let example = {
   bpm: 66,
   parts: [
     {name: "PENGUMBANG", sound: "Gamelan, FM", text: "c5@4 d5@4 e5@4 g5@4 | e5@4 d5@4 c5@8 | e5@4 g5@4 e5@4 d5@4 | c5@16"},
-    {name: "PENGISEP", sound: "Gamelan, FM", text: "c5@4 d5@4 e5@4 g5@4 | e5@4 d5@4 c5@8 | e5@4 g5@4 e5@4 d5@4 | c5@16"},
+    {name: "PENGISEP", tune: 23, sound: "Gamelan, FM", text: "c5@4 d5@4 e5@4 g5@4 | e5@4 d5@4 c5@8 | e5@4 g5@4 e5@4 d5@4 | c5@16"},
   ],
   marks: [{at: 0, len: 64, says: "The same notes on both"}],
   use: "The two are a few vibrations a second apart, so the sound swells and falls. Without that the sound is thought dead.",
-  varies: "How fast the pair beats differs from one set of instruments to the next. It is kept much the same from the low keys to the high ones. An example of the shelf has no tuning of its own, so here both stand alike: the lesson on kotekan tunes them.",
+  varies: "How fast the pair beats differs from one set of instruments to the next. It is kept much the same from the low keys to the high ones. Here pengisep is 23 cents higher throughout, so the pair beats about seven times a second on C and faster as it climbs.",
   sure: "varies",
   source: ["Wikipedia: Gamelan", "Wikipedia: Kotekan", "From general knowledge: that a set without the waves sounds dead", "The line: our own"],
 }

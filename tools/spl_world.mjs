@@ -1,6 +1,7 @@
 // The theory shelf (docs/THEORY-PLAN.md): every rhythm, scale and tuning of ui/spl/theory/{rhythm,scale,tuning}/PLACE/NAME.spl, and every example of ui/spl/theory/SUBJECT/PLACE/NAME.spl,
 // run, checked, and written as one file the program reads, ui/spl/theory/index.json.
 //   node tools/spl_world.mjs           write it
+//   node tools/spl_world.mjs --words   print the translator's Fluent template
 //   node tools/spl_world.mjs --check   say if it is out of date, or if a value is wrong
 // What is checked: a name, a place, who plays it, how it is used, a source and how sure (sources, varies, own); a rhythm's
 // groups add up to its pulses, there is a stroke or nothing for every pulse, every stroke is one its drums have, every
@@ -35,6 +36,9 @@ export function check(kind, x) {
   if (kind === 'example') {
     const q = W.score(x); no(!(x.bpm >= 20 && x.bpm <= 300), 'has no bpm'); no(!q.parts.length || q.parts.length > 8, 'has no parts, or more than 8'); no(!q.len || q.len > 256, 'is not 1 to 256 steps long');
     for (const p of q.parts) { no(!p.name || p.name !== String(p.name).toUpperCase() || p.name.length > 16, 'has a part with no name, or one that is not in capitals or is over 16 letters'); no(!patches.has(p.sound), 'has the sound ' + p.sound + ', which the program does not'); no(p.bad, 'has ' + p.bad + ' in ' + p.name); no(p.len !== q.len, 'has ' + p.name + ' ' + p.len + ' steps long, of ' + q.len); no(!p.notes.length, 'has ' + p.name + ' with no notes'); }
+    for (const p of q.parts) {
+      no(!Number.isFinite(p.tune) || Math.abs(p.tune) > 100, p.name + ' needs tune in cents from -100 to 100');
+    }
     for (const m of q.marks) no(!int(m.at, 0, q.len - 1) || !int(m.len, 1, q.len - m.at) || !m.says, 'has a mark that is outside it, or says nothing');
     return bad;
   }
@@ -86,8 +90,55 @@ export function lessons(errors) {
     const also = ALSO[id].map(a => { const m = /^studio:(.+)$/.exec(a); return m ? { id: a, title: nice(tag(readFileSync(join(base, m[1] + '.spl'), 'utf8'), 'title') || m[1].replace(/-/g, ' ')) } : { id: a }; });
     return { id, lessons: own.map(({ order, ...x }) => x), also }; });
 }
+// Run the lessons too. A library or helper can supply a whole step, or part of a sentence.
+export async function template(list, subjects, errors) {
+  const lines = [], seen = new Set();
+  const say = (id, text) => {
+    if (!/^[a-z][a-z0-9_-]*$/.test(id) || seen.has(id)) errors.push('Bad or repeated message ' + id);
+    seen.add(id);
+    const value = text.replace(/[{}]/g, c => '{ "' + c + '" }').replace(/\n/g, '\n    ');
+    lines.push(id + ' = ' + value);
+    return text;
+  };
+  lines.push('## Regions');
+  for (const r of REGIONS) W.regionWords(r, say);
+  for (const x of list) {
+    lines.push('\n## ' + x.id);
+    W.recordWords(x, (id, text) => id.startsWith('world-region-') ? text : say(id, text));
+  }
+  for (const subject of subjects) for (const item of subject.lessons) {
+    const name = item.id.slice(7), file = 'spl/studios/theory-' + subject.id + '/' + name + '.spl';
+    const session = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 };
+    const result = await Spl.run(read(file), {
+      song: () => ({}), has: () => false, exec: () => false, check: () => [], whyNot: () => '',
+      lib: n => { try { return read('spl/libraries/' + n + '.spl'); } catch { return null; } }
+    }, session);
+    const room = session.vars.get('room');
+    if (!result.ok || !Array.isArray(room?.lesson)) {
+      errors.push(file + ': ' + (result.error || 'missing lesson'));
+      continue;
+    }
+    lines.push('\n## ' + file);
+    W.lessonWords(name, { ...item, lesson: room.lesson }, say);
+  }
+  return lines.join('\n') + '\n';
+}
+
+export async function worldWords() {
+  const { list, errors } = await gather();
+  const words = await template(list, lessons(errors), errors);
+  if (errors.length) throw Error(errors.join('\n'));
+  return words;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const { list, errors, text } = await gather(), less = '[\n' + lessons(errors).map(x => JSON.stringify(x)).join(',\n') + '\n]\n', LESS = join(DIR, 'lessons.json');
+  if (process.argv.includes('--words')) process.stdout.write(await worldWords());
+  else await build();
+}
+async function build() {
+  const { list, errors, text } = await gather(), subjects = lessons(errors);
+  await template(list, subjects, errors);
+  const less = '[\n' + subjects.map(x => JSON.stringify(x)).join(',\n') + '\n]\n', LESS = join(DIR, 'lessons.json');
   if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
   const n = k => list.filter(x => x.id.startsWith(k)).length, said = n('rhythm') + ' rhythms, ' + n('scale') + ' scales, ' + n('tuning') + ' tunings, ' + list.filter(x => W.sort(x) === 'example').length + ' examples';
   if (process.argv.includes('--check')) { let was = ''; try { was = readFileSync(OUT, 'utf8'); } catch { /* none yet */ } let said2 = ''; try { said2 = readFileSync(LESS, 'utf8'); } catch { /* none yet */ } if (was !== text || said2 !== less) { console.error('ui/spl/theory/index.json or lessons.json is out of date: node tools/spl_world.mjs'); process.exit(1); } console.log('ui/spl/theory/index.json: up to date (' + said + ')'); }

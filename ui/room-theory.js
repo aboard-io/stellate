@@ -4,7 +4,7 @@
 // which lessons there are, ui/spl/theory/lessons.json. Fills S88Rooms.made.theory. S88Rooms.theoryAt: the part to open at.
 (function () {
 'use strict';
-const msg = window.S88L10n.t;
+const { t: msg, fromSource } = window.S88L10n;
 const M = window.S88, A = window.S88App, L = window.S88L, W = window.S88World, R = window.S88TheoryRing, P = window.S88Plain, { h, choice } = P, S = () => M.song;
 const NS = 'http://www.w3.org/2000/svg', s = (tag, o, ...kids) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(o || {})) if (v != null && v !== false) e.setAttribute(k, v); e.append(...kids.flat().filter(x => x != null)); return e; };
 const REGIONS = ['Everywhere', 'Africa', 'West Asia', 'South Asia', 'Southeast Asia', 'East Asia', 'Europe', 'The Caribbean', 'North America', 'South America', 'Oceania', 'New'];
@@ -26,37 +26,138 @@ const mark = on => s('svg', { width: 14, height: 14, viewBox: '0 0 24 24', 'aria
 const short = n => String(n).replace(/ half-flat$/, '\u00bd\u266d').replace(/ koron$/, '\u00bd\u266d').replace(/ flat$/, '\u266d').replace(/ sharp$/, '\u266f').replace(/^flat /, '\u266d');
 
 window.S88Rooms.made.theory = async (el, g) => {
-  await window.S88Rooms.need('room-theory.css'); await A.worldReady(); const subjects = (await L.fetchJSON('spl/theory/lessons.json')) || [];
+  await window.S88Rooms.need('room-theory.css'); await A.worldReady(); const map = (await L.fetchJSON('spl/theory/lessons.json')) || [];
+  const subjects = map.map(q => ({ ...q, lessons: q.lessons.map(x => W.lessonWords(x.id, x, fromSource)) }));
+  const get = id => W.inSong(S(), id);
+  const display = x => x === W.get(x.id) ? W.recordWords(x, fromSource) : x;
   const now = A.worldNow(), st = { tab: window.S88Rooms.theoryAt || 'map', at: { rhythm: now.rhythm?.id || FIRST.rhythm, scale: now.scale?.id || FIRST.scale, tuning: now.tuning?.id || FIRST.tuning, example: FIRST.example }, find: '' }; window.S88Rooms.theoryAt = null;
   const pl = window.S88Audition.page; let hearing = null, raf = 0, pics = [], why = null, note = 0, busy = '';
-  const done = () => { try { return JSON.parse(localStorage.getItem('s88.rooms') || '{}'); } catch (e) { return {}; } }, finished = id => !!(done()[id.replace(/^studio:/, '')] || {}).finished;
-  const hush = () => { cancelAnimationFrame(raf); if (hearing) pl.stop(); hearing = null; pics.forEach(p => p.tick(-1)); };
+  let progress = {};
+  try { progress = JSON.parse(localStorage.getItem('s88.rooms') || '{}') || {}; } catch (e) { /* private */ }
+  const finished = id => !!progress[id.replace(/^studio:/, '')]?.finished;
+  const hush = () => { ++note; busy = ''; cancelAnimationFrame(raf); if (hearing) pl.stop(); hearing = null; pics.forEach(p => p.tick(-1)); };
   /** the playhead: where the other engine is, in the rhythm's own steps */
-  const run = () => { raf = requestAnimationFrame(run); const t = pl.status && pl.status.transport, x = hearing && W.get(hearing); if (!x || !t || !t.playing) return; pics.forEach(p => p.tick(t.posSteps / (x.triple ? 4 / 3 : 1))); };
-  const hear = async x => { if (hearing === x.id) { hush(); g.paint(); return; } hush(); if (g.playing()) g.play(); hearing = x.id; busy = x.id; g.paint(); try { const song = await A.worldSong(x); if (hearing !== x.id) return; await pl.play('theory:' + x.id, song); run(); } catch (e) { hearing = null; g.say(String(e.message || e)); } busy = ''; g.paint(); };
+  const run = () => {
+    raf = requestAnimationFrame(run);
+    const t = pl.status?.transport, x = hearing && get(hearing);
+    if (!x || !t?.playing) return;
+    pics.forEach(p => p.tick(t.posSteps / (x.triple ? 4 / 3 : 1)));
+  };
+  const hear = async x => {
+    if (hearing === x.id) { hush(); g.paint(); return; }
+    hush();
+    if (g.playing()) g.play();
+    hearing = busy = x.id;
+    g.paint();
+    try {
+      const song = await A.worldSong(get(x.id));
+      if (hearing !== x.id) return;
+      await pl.play('theory:' + x.id, song);
+      run();
+    } catch (e) { hearing = null; g.say(String(e.message || e)); }
+    busy = '';
+    g.paint();
+  };
   /** one note of a scale, on its own instrument */
-  const one = async (x, d) => { hush(); const mine = ++note, song = await A.worldSong(x), t = song.tracks.findIndex(q => q.name === W.trackName(x)), p = song.tracks[t] && song.tracks[t].patterns[0]; if (mine !== note || !p) return; p.notes = [Object.assign({}, p.notes[0], { s: 0, n: 60 + W.degree(x, d) + (W.fits(x) ? song.key || 0 : 0), l: 6, v: 100 })]; p.len = 256; song.sections.forEach(q => { q.bars = 16; }); await pl.play('theory:note:' + mine, song); };
-  const pick = (kind, id) => { hush(); st.tab = kind; st.at[kind] = id; g.paint(); };
+  const one = async (x, d) => {
+    hush();
+    const mine = ++note, raw = get(x.id), song = await A.worldSong(raw);
+    const p = song.tracks.find(q => q.name === W.trackName(raw))?.patterns[0];
+    if (mine !== note || !p) return;
+    const n = 60 + W.degree(raw, d) + (W.fits(raw) ? song.key || 0 : 0);
+    p.notes = [{ ...p.notes[0], s: 0, n, l: 6, v: 100 }];
+    p.len = 256;
+    song.sections.forEach(q => { q.bars = 16; });
+    await pl.play('theory:note:' + mine, song);
+  };
+  const pick = (kind, id) => {
+    hush();
+    if (kind !== st.tab) st.find = '';
+    st.tab = kind;
+    st.at[kind] = id;
+    g.paint();
+    requestAnimationFrame(() => {
+      const title = el.querySelector('.th-head h3');
+      if (!title) return;
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+      el.scrollTop = 0;
+    });
+  };
   const use = async x => { hush(); const was = JSON.stringify(S().theory || null); await window.S88C.exec('theory.use', { id: x.id }); if (JSON.stringify(S().theory || null) !== was || W.sort(x) !== 'rhythm') g.say(msg('theory-in-the-song', { name: x.name })); g.paint(); };
 
   // ================================================================= the map
+  const startEl = () => {
+    const tip = W.follow(subjects, progress);
+    if (!tip) return null;
+    const lesson = subjects.flatMap(q => q.lessons).find(x => x.id === tip.id);
+    const label = tip.action === 'start' ? msg('theory-start') :
+      tip.action === 'resume' ? msg('theory-resume') : msg('theory-next');
+    return h('button', { type: 'button', class: 'rcard th-start', 'data-k': 'start',
+      onclick: () => g.enter(lesson.id) }, h('b', null, label),
+      h('span', null, h('strong', null, lesson.title), h('small', null, lesson.about)));
+  };
   const mapEl = () => h('div', { class: 'th-map' }, subjects.map(q => { const [name, about] = SUBJECT[q.id], n = q.lessons.length, k = q.lessons.filter(x => finished(x.id)).length;
     return h('section', { class: 'rcard th-sub', 'aria-label': name }, h('div', { class: 'th-top' }, drawn(q.id), h('div', null, h('h3', null, name), h('p', null, about))),
       n ? h('ol', { class: 'th-less', 'aria-label': msg('theory-lessons-of', { name }) }, q.lessons.map((x, i) => h('li', null, h('button', { type: 'button', class: finished(x.id) ? 'done' : '', 'data-k': x.id, onclick: () => g.enter(x.id) }, h('i', null, finished(x.id) ? '\u2713' : String(i + 1)), h('span', null, h('b', null, x.title), h('small', null, x.about)))))) : null,
       n ? h('p', { class: 'th-far' }, msg('theory-done-of', { done: k, count: n })) : null,
-      h('div', { class: 'th-also' }, (q.id === 'rhythm' ? ['rhythm'] : q.id === 'pitch' ? ['scale', 'tuning'] : []).map(kind => h('button', { type: 'button', class: 'pl-b', 'data-k': 'shelf:' + kind, onclick: () => { st.tab = kind; g.paint(); } }, kind === 'rhythm' ? msg('theory-all-rhythms') : kind === 'scale' ? msg('theory-all-scales') : msg('theory-all-tunings'))),
+      h('div', { class: 'th-also' }, (q.id === 'rhythm' ? ['rhythm'] : q.id === 'pitch' ? ['scale', 'tuning'] : []).map(kind => h('button', { type: 'button', class: 'pl-b', 'data-k': 'shelf:' + kind, onclick: () => pick(kind, st.at[kind]) }, kind === 'rhythm' ? msg('theory-all-rhythms') : kind === 'scale' ? msg('theory-all-scales') : msg('theory-all-tunings'))),
         W.all('example').some(x => W.subject(x) === q.id) && h('button', { type: 'button', class: 'pl-b', 'data-k': 'shelf:' + q.id, onclick: () => pick('example', W.all('example').find(x => W.subject(x) === q.id).id) }, msg('theory-examples')),
         q.also.map(x => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': x.id, onclick: () => g.enter(x.id) }, KNOWN[x.id] || x.title)))); }));
 
   // ================================================================= the shelf
-  const listEl = kind => { const all = st.find ? W.find(kind, st.find) : W.all(kind), box = h('div', { class: 'th-list' });
-    const input = h('input', { type: 'search', class: 'th-find', 'data-k': 'find', 'aria-label': msg('theory-find'), placeholder: msg('theory-find'), value: st.find, oninput: e => { st.find = e.target.value; rest(); } });
-    const groups = () => kind === 'example' ? subjects.map(q => [SUBJECT[q.id][0], (st.find ? W.find(kind, st.find) : W.all(kind)).filter(x => W.subject(x) === q.id)]).filter(x => x[1].length) : REGIONS.map(r => [r, (st.find ? W.find(kind, st.find) : W.all(kind)).filter(x => x.region === r)]).filter(x => x[1].length);
-    const rest = () => { const l = groups(); box.replaceChildren(input, ...(l.length ? l.map(([r, xs]) => h('section', null, h('h4', null, r), h('div', { class: 'th-items' }, xs.map(x => h('button', { type: 'button', class: 'pl-b' + (x.id === st.at[kind] ? '' : ' pl-q'), 'data-k': x.id, 'aria-pressed': String(x.id === st.at[kind]), onclick: () => pick(kind, x.id) }, x.name))))) : [h('p', { class: 'rnone' }, msg('theory-none'))])); };
-    void all; rest(); return box; };
-  const facts = x => [h('p', { class: 'th-use' }, x.use), x.varies && h('div', { class: 'th-varies' }, h('b', null, msg('theory-it-varies')), h('p', null, x.varies)), h('details', { 'data-k': 'src' }, h('summary', null, msg('theory-where-from')), h('p', null, x.source.join('. ') + '.'))];
-  const head = x => h('header', { class: 'th-head' }, h('div', null, h('h3', null, x.name, x.native && h('span', { class: 'th-native', lang: '' }, x.native)), h('p', null, [x.said, x.place].filter(Boolean).join(' \u00b7 ')), h('p', { class: 'th-who' }, x.who)),
-    h('div', { class: 'th-acts' }, h('button', { type: 'button', class: 'pl-b', 'data-k': 'hear', 'aria-pressed': String(hearing === x.id), 'aria-busy': String(busy === x.id), onclick: () => hear(x) }, mark(hearing === x.id), hearing === x.id ? msg('theory-stop') : msg('theory-hear')), h('button', { type: 'button', class: 'pl-b', 'data-k': 'use', onclick: () => use(x) }, Object.values(A.worldNow()).some(q => q && q.id === x.id) ? msg('theory-again') : msg('theory-use')), h('button', { type: 'button', class: 'pl-b pl-q th-jump', 'data-k': 'jump', onclick: () => el.querySelector('.th-list').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }, msg('theory-others'))));
+  const listEl = kind => {
+    const results = h('div', { class: 'th-results' });
+    const input = h('input', { type: 'search', class: 'th-find', 'data-k': 'find',
+      'aria-label': msg('theory-find'), placeholder: msg('theory-find'), value: st.find,
+      oninput: () => { st.find = input.value; filter(); } });
+    const all = W.records(S(), kind).map(raw => ({ raw, x: display(raw) }));
+    const groups = kind === 'example' ? subjects.map(q => [q.id, SUBJECT[q.id][0]]) :
+      REGIONS.map(r => [r, W.regionWords(r, fromSource)]);
+    const item = x => {
+      const selected = x.id === st.at[kind];
+      return h('button', { type: 'button', class: selected ? 'pl-b' : 'pl-b pl-q',
+        'data-k': x.id, 'aria-pressed': String(selected), onclick: () => pick(kind, x.id) }, x.name);
+    };
+    function filter() {
+      const byGroup = new Map();
+      for (const { raw, x } of all) {
+        if (st.find && !W.matches(raw, st.find) && !W.matches(x, st.find)) continue;
+        const key = raw !== W.get(raw.id) ? 'own' : kind === 'example' ? W.subject(raw) : raw.region;
+        if (!byGroup.has(key)) byGroup.set(key, []);
+        byGroup.get(key).push(item(x));
+      }
+      const sections = [['own', msg('theory-own')], ...groups].filter(([key]) => byGroup.has(key));
+      results.replaceChildren(...sections.map(([key, title]) =>
+        h('section', null, h('h4', null, title), h('div', { class: 'th-items' }, byGroup.get(key)))));
+      if (!sections.length) results.append(h('p', { class: 'rnone', role: 'status' }, msg('theory-none')));
+    }
+    filter();
+    return h('div', { class: 'th-list' }, input, results);
+  };
+  const find = () => {
+    const input = el.querySelector('.th-find');
+    input.focus({ preventScroll: true });
+    input.scrollIntoView({ block: 'start' });
+  };
+  const facts = x => [
+    x.use && h('p', { class: 'th-use' }, x.use),
+    x.varies && h('div', { class: 'th-varies' },
+      h('b', null, msg('theory-it-varies')), h('p', null, x.varies)),
+    !!x.source?.length && h('details', { 'data-k': 'src' },
+      h('summary', null, msg('theory-where-from')), h('p', null, x.source.join('. ') + '.'))
+  ];
+  const head = x => h('header', { class: 'th-head' },
+    h('div', null, h('h3', null, x.name, x.native && h('span', { class: 'th-native', lang: '' }, x.native)),
+      h('p', null, [x.said, x.place].filter(Boolean).join(' · ')), h('p', { class: 'th-who' }, x.who)),
+    h('div', { class: 'th-acts' },
+      h('button', { type: 'button', class: 'pl-b', 'data-k': 'hear',
+        'aria-pressed': String(hearing === x.id), 'aria-busy': String(busy === x.id), onclick: () => hear(x) },
+      mark(hearing === x.id), hearing === x.id ? msg('theory-stop') : msg('theory-hear')),
+      h('button', { type: 'button', class: 'pl-b', 'data-k': 'use', onclick: () => use(x) },
+        Object.values(A.worldNow()).some(q => q?.id === x.id) ? msg('theory-again') : msg('theory-use')),
+      h('button', { type: 'button', class: 'pl-b pl-q th-jump', 'data-k': 'jump', onclick: find },
+        msg('theory-others'))));
   const rhythmEl = x => { const ring = R.ring(x, { label: msg('theory-ring-said', { name: x.name, count: x.pulses, groups: x.groups.join(' + ') }) }), words = R.strokes(x), signs = new Set(W.marks(x).map(m => m.sign === 'sam' || m.sign === 'start' ? 'start' : m.sign === 'wave' ? 'wave' : m.sign === 'part' ? 'part' : 'clap')); pics = [ring, words].filter(Boolean);
     return h('article', { class: 'rcard th-one', 'data-id': x.id }, head(x), h('div', { class: 'th-pic' }, h('div', { class: 'th-ringbox' }, ring), h('div', { class: 'th-side' }, h('p', { class: 'th-sum' }, h('b', null, msg('theory-beats-round', { count: x.pulses })), ' ', x.groups.length > 1 ? x.groups.join(' + ') : ''), words,
       h('div', { class: 'th-key' }, W.rows(x).map((n, i) => !W.hits(x).some(q => q.n === i) ? null : h('span', null, h('i', { style: { background: R.colours[i % 8] } }), A.titleCase ? A.titleCase(n) : n[0] + n.slice(1).toLowerCase()))), h('div', { class: 'th-key' }, signs.has('start') && R.legend('start', x.ends ? msg('theory-sign-end') : msg('theory-sign-start')), signs.has('clap') && R.legend('clap', msg('theory-sign-clap')), signs.has('wave') && R.legend('wave', msg('theory-sign-wave')), signs.has('part') && R.legend('part', x.ends ? msg('theory-sign-part-end') : msg('theory-sign-part'))), ...facts(x)))); };
@@ -76,16 +177,35 @@ window.S88Rooms.made.theory = async (el, g) => {
     roll.tick = at => { const on = at != null && at >= 0; line.style.display = on ? 'block' : 'none'; if (on) line.style.left = pc(at % q.len); }; roll.tick(-1); pics = [roll];
     const marks = q.marks.length ? h('ol', { class: 'th-marks' + (q.marks.length > 8 ? ' many' : '') }, q.marks.map(m => h('li', { style: { left: pc(m.at), width: pc(m.len) } }, m.says))) : null;
     return h('article', { class: 'rcard th-one', 'data-id': x.id }, head(x), h('div', { class: 'th-example' }, marks, roll), h('div', { class: 'th-key' }, q.parts.map((p, i) => h('span', null, h('i', { style: { background: R.colours[i % 8] } }), g.nice(p.name)))), h('div', { class: 'th-side' }, facts(x))); };
-  const shelfEl = kind => { const x = W.get(st.at[kind]) || W.all(kind)[0]; return h('div', { class: 'th-shelf' }, kind === 'rhythm' ? rhythmEl(x) : kind === 'example' ? exampleEl(x) : scaleEl(x), h('div', { class: 'rcard' }, listEl(kind))); };
+  const shelfEl = kind => {
+    const x = display(get(st.at[kind]) || W.all(kind)[0]);
+    const card = kind === 'rhythm' ? rhythmEl(x) : kind === 'example' ? exampleEl(x) : scaleEl(x);
+    return h('div', { class: 'th-shelf' }, card, h('div', { class: 'rcard' }, listEl(kind)));
+  };
 
   // ================================================================= why does this work
   const SAY = { cycle: 'theory-why-cycle', line: 'theory-why-line', backbeat: 'theory-why-backbeat', cross: 'theory-why-cross', late: 'theory-why-late', inside: 'theory-why-inside', outside: 'theory-why-outside', rests: 'theory-why-rests', five: 'theory-why-five', tuning: 'theory-why-tuning', swing: 'theory-why-swing' };
-  const whyEl = () => { why = W.why(S()); return h('div', { class: 'rcard th-why' }, h('h3', null, msg('theory-why-title')), why.length ? h('ul', null, why.map((f, i) => { const x = f.thing && W.get(f.thing), a = Object.assign({}, f.a, f.a.part ? { part: String(f.a.part).split(', ').map(q => g.nice(q)).join(', ') } : {}); return h('li', null, h('p', null, msg(SAY[f.id], a)), x && h('button', { type: 'button', class: 'pl-b', 'data-k': 'why' + i, onclick: () => pick(W.sort(x), x.id) }, msg('theory-show', { name: x.name }))); })) : h('p', { class: 'rnone' }, msg('theory-why-none')),
-    h('p', { class: 'th-soft' }, msg('theory-why-counted'))); };
+  const whyEl = () => {
+    why = W.why(S());
+    const line = (f, i) => {
+      const raw = f.thing && get(f.thing), x = raw && display(raw), a = { ...f.a };
+      if (x && a.name) a.name = x.name;
+      if (a.part) a.part = String(a.part).split(', ').map(q => g.nice(q)).join(', ');
+      return h('li', null, h('p', null, msg(SAY[f.id], a)),
+        x && h('button', { type: 'button', class: 'pl-b', 'data-k': 'why' + i,
+          onclick: () => pick(W.sort(x), x.id) }, msg('theory-show', { name: x.name })));
+    };
+    return h('div', { class: 'rcard th-why' }, h('h3', null, msg('theory-why-title')),
+      why.length ? h('ul', null, why.map(line)) : h('p', { class: 'rnone' }, msg('theory-why-none')),
+      h('p', { class: 'th-soft' }, msg('theory-why-counted')));
+  };
 
-  const paint = () => { if (st.tab !== 'rhythm' && hearing && W.sort(W.get(hearing)) === 'rhythm') hush(); pics = [];
+  const paint = () => {
+    if (hearing && !get(hearing)) hush();
+    pics = [];
     const top = h('div', { class: 'rbar' }, h('h2', null, msg('theory-title')), choice(msg('theory-title'), [['map', msg('theory-map')], ['rhythm', msg('theory-rhythms')], ['scale', msg('theory-scales')], ['tuning', msg('theory-tunings')], ['example', msg('theory-examples')], ['why', msg('theory-this-song')]], st.tab, v => { hush(); st.tab = v; st.find = ''; g.paint(); el.scrollTop = 0; }));
-    el.replaceChildren(top, st.tab === 'map' ? mapEl() : st.tab === 'why' ? whyEl() : shelfEl(st.tab)); };
+    if (st.tab === 'map') el.replaceChildren(top, ...[startEl(), mapEl()].filter(Boolean));
+    else el.replaceChildren(top, st.tab === 'why' ? whyEl() : shelfEl(st.tab)); };
   paint(); return { paint, close: () => { hush(); } };
 };
 })();

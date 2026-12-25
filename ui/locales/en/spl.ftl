@@ -898,7 +898,8 @@ lesson-room-back = Back
 lesson-room-edit-spl = Edit SPL
 # The lesson called $name is done.
 lesson-room-finish = Finish
-lesson-room-finished = That is { $name }
+# The name is a complete title. Keep it as written, including capitals and proper names.
+lesson-room-finished = You finished “{ $name }”.
 lesson-room-getting-the-instruments-ready = Getting the instruments ready
 lesson-room-keep-as-my-song = Keep as my song
 lesson-room-keep-playing-or-start-again-from = Keep playing, or start again from the first step.

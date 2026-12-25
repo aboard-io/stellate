@@ -4,6 +4,94 @@
 module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ assert) => {
   const T = /** @type {Record<string, () => Promise<void>>} */ ({}), M = H.M, A = window.S88App, C = window.S88C, W = window.S88World, S = window.S88Schema;
   const blank = () => A.setSong(JSON.stringify(A.INIT.song()));
+  T['theory: the pair beats on the shelf and in the song, and the quartet keeps its seventh'] = async () => {
+    blank(); await A.worldReady();
+    const id = 'harmony/bali/a-pair-that-beats', x = W.get(id);
+    assert(x);
+    const fine = (/** @type {any} */ s, /** @type {string} */ name) =>
+      s.tracks.find((/** @type {any} */ t) => t.name === name).patch.ops[0].fine;
+    const heard = await A.worldSong(x);
+    assert.strictEqual(fine(heard, 'PENGISEP') - fine(heard, 'PENGUMBANG'), 23);
+    await C.exec('theory.use', { id });
+    assert.strictEqual(fine(M.song, 'PENGISEP'), 23);
+    try {
+      await C.exec('room.open', { name: 'voices-close' });
+      await C.exec('room.step', { k: 3 });
+      const chord = A.roomStep().set.use;
+      assert.deepStrictEqual(W.score(chord).parts.map(p => p.tune), [2, -14, -31, 0]);
+      assert(!A.roomMet(), 'the baritone is left for you');
+      await C.exec('voices.tune', { voice: 'BARITONE', value: -31 });
+      assert(A.roomMet());
+      const made = A.voicesRoom.made();
+      await C.exec('room.step', { k: 0 });
+      C.exec('room.leave'); blank();
+      await C.exec('theory.use', made);
+      assert.strictEqual(fine(M.song, 'BARITONE'), -31);
+      const kept = W.inSong(M.song, made.id);
+      assert(kept);
+      assert.strictEqual(W.score(kept).parts[2].tune, -31);
+    } finally { if (A.room()) C.exec('room.leave'); }
+  };
+  T['theory: a list of drums to hear and a count of right answers'] = async () => {
+    const id = await A.roomRun([
+      'use "room"', 'use "beat"', 'let room = {title: "Rows", surface: "rhythm", lesson: [',
+      'begins(leaving("One", "Leave GE.", ["GE"], "One drum."), "rhythm/north-india/tintal"),',
+      'tapping("Two", "Tap.", "beats", 2, "Done.")]}'
+    ].join('\n'));
+    try {
+      assert(!A.roomMet());
+      assert.strictEqual(A.roomScore()?.need, A.rhythmRoom.now().rows.length);
+      await C.exec('beat.row', { row: 'GE', alone: true });
+      assert(A.roomMet() && A.roomScore()?.ok);
+      A.roomStep().check = { heard: 3 };
+      assert(!A.roomMet());
+      assert.strictEqual(A.roomScore()?.text, '0 OF 3 RIGHT');
+    } finally { C.exec('room.leave'); A.roomDropMine(id); }
+  };
+  T['theory: a private record travels in the song and follows undo, even under the same id'] = async () => {
+    blank(); await A.worldReady();
+    const id = 'scale/mine/glass', thing = { name: 'Glass', steps: [0, 200, 390, 700] };
+    await C.exec('theory.use', { id, thing });
+    const saved = JSON.stringify(M.song);
+    assert.strictEqual(W.get(id), null);
+    await C.exec('theory.use', { id, thing: { ...thing, name: 'Water' } });
+    assert.strictEqual(W.now(M.song).scale?.name, 'Water');
+    A.undo();
+    assert.strictEqual(W.now(M.song).scale?.name, 'Glass');
+    const png = await H.L.songPNG();
+    blank(); assert(A.setSong(await H.L.songFromPNG(png)));
+    assert.strictEqual(W.now(M.song).scale?.name, 'Glass');
+    const pack = require('../../ui/n9-pack.js');
+    const link = await pack.encodeSongUrl(M.song);
+    blank(); assert(A.setSong(await pack.decodeSongHash(link.hash)));
+    assert.deepStrictEqual(W.now(M.song).scale?.steps, thing.steps);
+    for (const change of [{ steps: [0, 300, 100] }, { use: 'x'.repeat(17000) }, { id: 'scale/other' }]) {
+      const bad = JSON.parse(saved);
+      Object.assign(bad.theory.own[0], change);
+      assert(S.validate(bad).some(e => e.includes('theory.own')));
+    }
+    const bad = JSON.parse(saved), doc = window.S88Doc, before = M.song;
+    bad.theory.own[0].steps = [];
+    const errors = doc.errors.length, logged = H.errors.length;
+    try {
+      assert.strictEqual(doc.load(bad), false);
+      assert.strictEqual(M.song, before);
+    } finally { doc.errors.length = errors; H.errors.length = logged; }
+    await C.exec('theory.use', { id: 'scale/arab/rast' });
+    assert(!M.song.theory.own);
+    A.undo();
+    assert.strictEqual(W.now(M.song).scale?.name, 'Glass');
+    C.exec('theory.clear'); assert(!M.song.theory);
+  };
+  T['theory: the map starts, resumes and moves on past empty subjects'] = async () => {
+    const map = [{ lessons: [] }, { lessons: [{ id: 'studio:first' }, { id: 'studio:second' }] }];
+    assert.deepStrictEqual(W.follow(map, {}), { action: 'start', id: 'studio:first' });
+    const first = { at: 10, finished: 1 };
+    assert.deepStrictEqual(W.follow(map, { first }), { action: 'next', id: 'studio:second' });
+    const second = { at: 11, step: 2 };
+    assert.deepStrictEqual(W.follow(map, { first, second }), { action: 'resume', id: 'studio:second' });
+    assert.strictEqual(W.follow(map, { first, second: first }), null);
+  };
   T['theory: every thing on the shelf goes into a song, and the song is right'] = async () => {
     const all = await A.worldReady(); assert(all.length > 100, 'the shelf is read');
     for (const x of all) {
@@ -48,6 +136,12 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
           const s = spec.lesson[k], where = name + ' step ' + (k + 1) + ' (' + s.goal + ')'; assert.strictEqual(U.room.step, k, where); assert(!A.roomMet(), where + ' is not done as it opens'); assert(s.recap && s.ask, where + ' asks, and says what was learned');
           for (const c of s.check.all || [s.check]) {
             if (c.tapped) { const g = A.rhythmRoom.targets(c.tapped.on); assert(g.at.length, where + ' has something to tap'); for (let i = 0; i < c.tapped.n; ++i) await C.exec('beat.tap', { pad: c.tapped.pad || 0, at: g.at[i % g.at.length] + Math.floor(i / g.at.length) * g.len }); }
+            if (Array.isArray(c.heard)) {
+              const n = A.rhythmRoom.now();
+              for (const row of n.rows) if (n.heard.includes(row) !== c.heard.includes(row)) {
+                await C.exec('beat.row', { row });
+              }
+            }
             if (c.put) for (const p of c.put.at) await C.exec('beat.put', { row: c.put.row, pulse: p - 1, on: true });
             if (c.cycle) { assert(s.pick.includes(c.cycle), where + ' offers it'); for (const id of s.pick) assert(W.get(id), id); await C.exec('beat.use', { id: c.cycle }); }
             if (c.turned) for (let i = 0; i < c.turned; ++i) await C.exec('beat.turn', { by: 1 });

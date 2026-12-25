@@ -9,6 +9,17 @@ for (const [name, width, height] of [['desk', 1280, 860], ['phone', 390, 844]]) 
   const shot = async n => { if (dir) await p.page.screenshot({ path: `${dir}/${name}-${n}.png` }); }, tab = t => p.click(`.r-theory .pl-seg [data-k$=":${t}"]`);
   const fits = () => p.evaluate(() => { const r = document.querySelector('.nroom'); return r.scrollWidth <= r.clientWidth + 1; });
   await p.waitForSelector('.th-map'); assert.equal(await p.locator('.th-sub').count(), 10, 'ten subjects'); assert(await fits(), 'the map wraps'); await shot('map');
+  assert.match(await p.locator('.th-start').innerText(), /Start here/);
+  if (width === 390) {
+    await tab('rhythm');
+    await p.click('.th-jump');
+    await p.page.keyboard.type('tintal');
+    assert.equal(await p.locator('.th-items button').count(), 1);
+    await p.click('.th-items button');
+    await p.waitForFunction(() => document.activeElement.matches('.th-head h3'));
+    assert.equal(await p.locator('.th-head h3').evaluate(e => e.getBoundingClientRect().top < 390), true);
+    await tab('map');
+  }
   for (const kind of ['rhythm', 'scale', 'tuning', 'example']) { await tab(kind); await p.waitForSelector('.th-one'); assert(await fits(), kind + ' wraps'); await shot(kind); }
   await tab('rhythm'); await p.click('.th-items [data-k="rhythm/java/lancaran"]'); await shot('lancaran'); await p.click('.th-items [data-k="rhythm/spain/solea"]'); await shot('solea');
   const before = await p.evaluate(() => JSON.stringify(window.S88.song));

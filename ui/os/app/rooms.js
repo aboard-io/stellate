@@ -15,7 +15,7 @@ const A = window.S88App, C = window.S88C, M = window.S88, U = window.S88State.U,
 const L = window.S88L, P = window.S88Spl;
 
 /** @typedef {{ do: string, members?: number[], section?: string, part?: number, from?: string, to?: string, module?: string, knob?: string, value?: number, n?: number, s?: number, ms?: number, bar?: number, text?: string }} RoomAction */
-/** @typedef {{ fits?: [string, number], heard?: number, hearing?: number[], bpm?: [string, number], swing?: [string, number], ran?: string, tuning?: string, cable?: string[], free?: string, knob?: string[], way?: string, value?: number, played?: number, passes?: boolean, slides?: number, accents?: number, changed?: number, hits?: [number, number[]], notes?: number, pitches?: number, listened?: number, waits?: boolean, all?: RoomCheck[] }} RoomCheck */
+/** @typedef {{ fits?: [string, number], heard?: number | string[], hearing?: number[], bpm?: [string, number], swing?: [string, number], ran?: string, tuning?: string, cable?: string[], free?: string, knob?: string[], way?: string, value?: number, played?: number, passes?: boolean, slides?: number, accents?: number, changed?: number, hits?: [number, number[]], notes?: number, pitches?: number, listened?: number, waits?: boolean, all?: RoomCheck[] }} RoomCheck */
 /** @typedef {{ goal: string, show?: RoomAction[], ask?: string, check?: RoomCheck, recap: string, phase?: number, section?: string, part?: number, track?: number, choices?: { label: string, alts?: number[][], together?: boolean, pad?: number }[] }} RoomStep */
 /** @typedef {{ title: string, surface: string, genre?: string, tuning?: string, setup?: string, course?: string, track?: number, tempo?: number, steps?: boolean, listen?: boolean, start?: RoomAction[], knobs?: { module: string, knob: string, label: string, lo?: number, hi?: number }[], flow?: boolean, kit?: string, root?: number, keys?: number[], parts?: { track: number, label: string }[], drums?: { pad: number, label: string }[], lesson: RoomStep[] }} RoomSpec */
 
@@ -224,7 +224,13 @@ const earPick = async i => {
   if (U.room.id && U.room.phase === 'do' && !U.room.finished && ear.c < 0) await earAsk();
 };
 /** the question and how it goes: what was picked last, right or not, and what it was */
-A.roomEar = () => { const st = A.roomStep(); return st && st.choices ? { ...ear, mine: ear.step === U.room.step && ear.t0 === U.room.t0, need: st.check && st.check.heard || 0, choices: /** @type {EarChoice[]} */ (st.choices) } : null; };
+A.roomEar = () => {
+  const st = A.roomStep();
+  if (!st?.choices) return null;
+  return { ...ear, mine: ear.step === U.room.step && ear.t0 === U.room.t0,
+    need: typeof st.check?.heard === 'number' ? st.check.heard : 0,
+    choices: /** @type {EarChoice[]} */ (st.choices) };
+};
 const LANE_WORDS = /** @type {Record<string, string>} */ ({ K: 'KICK', S: 'SNARE', C: 'CLAP', H: 'HAT', O: 'OPEN HAT', T: 'TOM', R: 'RIM', B: 'BELL' });
 const NOTE_WORDS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 /** the part you write, as a few big rows to tap: the drummer's lanes the genre uses, or the notes of its scale where
@@ -457,7 +463,7 @@ const met = c => {
   if (c.bpm) return c.bpm[0] === 'below' ? M.song.bpm < c.bpm[1] : M.song.bpm > c.bpm[1];
   if (c.swing) { const sw = +(M.song.swing || 50); return c.swing[0] === 'below' ? sw < c.swing[1] : sw > c.swing[1]; }
   if (c.ran) return U.room.ran.includes(c.ran);
-  if (c.heard != null) return ear.step === U.room.step && ear.t0 === U.room.t0 && ear.right >= c.heard;
+  if (typeof c.heard === 'number') return ear.step === U.room.step && ear.t0 === U.room.t0 && ear.right >= c.heard;
   if (c.fits) return fit(String(c.fits[0]), c.fits[1] | 0).ok;
   if (c.tuning != null) { const want = String(c.tuning).toUpperCase(), t = /** @type {{ name?: string } | null} */ (M.song.tuning); return want === 'EQUAL' ? !t : !!t && String(t.name || '').toUpperCase() === want; }
   if (c.cable) return hasCable(c.cable[0], c.cable[1]);
@@ -491,7 +497,7 @@ function score(c) {
   if (c.slides != null) return count(ns.filter(q => q.g).length, c.slides, 'SLIDES');
   if (c.accents != null) return count(ns.filter(q => q.a).length, c.accents, 'ACCENTS');
   if (c.changed != null) { const now = new Set(stepsOf()), was = new Set(base), at = new Set(); for (const k of [...now, ...was]) if (now.has(k) !== was.has(k)) at.add(k.split(':')[0]); return count(at.size, c.changed, 'STEPS CHANGED'); }
-  if (c.heard != null) return count(ear.step === U.room.step && ear.t0 === U.room.t0 ? ear.right : 0, c.heard, 'RIGHT');
+  if (typeof c.heard === 'number') return count(ear.step === U.room.step && ear.t0 === U.room.t0 ? ear.right : 0, c.heard, 'RIGHT');
   if (c.played != null) return count(U.room.keys, c.played, c.played === 1 ? 'KEY PLAYED' : 'KEYS PLAYED');
   if (c.listened != null) return count(Math.floor(heard / 1000), c.listened, 'SECONDS HEARD');
   if (c.fits) { const says = fit(String(c.fits[0]), c.fits[1] | 0).says.filter(t => /^[✓·] /.test(t)); return count(says.filter(t => t.startsWith('✓')).length, says.length, 'RULES KEPT'); }
@@ -630,12 +636,18 @@ function notice() {
 
 // ---- progress, kept between visits
 const KEY = 's88.rooms';
-/** @type {Record<string, { done: boolean[], step: number, finished?: number }>} */
+/** @type {Record<string, { done: boolean[], step: number, finished?: number, at?: number }>} */
 let kept = {};
 try { kept = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(KEY)) || '{}') || {}; } catch (e) { kept = {}; }
 /** where a room's progress is kept: a band room's, a genre at a time */
 const progressId = () => U.room.genre && spec && spec.surface === 'band' ? U.room.id + ':' + U.room.genre : U.room.id;
-const save = () => { if (!U.room.id) return; const was = kept[progressId()]; kept[progressId()] = { done: U.room.done.slice(), step: U.room.finished ? 0 : U.room.step, finished: U.room.finished || was && was.finished ? 1 : 0 }; try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch (e) { /* private mode */ } };
+const save = () => {
+  if (!U.room.id) return;
+  const id = progressId(), r = U.room;
+  kept[id] = { done: r.done.slice(), step: r.finished ? 0 : r.step,
+    finished: r.finished || kept[id]?.finished ? 1 : 0, at: Date.now() };
+  try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch (e) { /* private mode */ }
+};
 
 // ---- takes: what you made in a room is never thrown away. LEAVE keeps it, and the room opens on it next time
 // (START FRESH builds the room anew; the take before stays in the list, the last few kept)

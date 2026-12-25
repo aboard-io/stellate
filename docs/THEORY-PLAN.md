@@ -54,7 +54,7 @@ needed when `sure` is `varies`).
 | rhythm | `pulses`, `groups` (they add up to it), `step` (grid steps a pulse), `triple`, `ends` (the strong beat is the last), `tempo` (pulses a minute), `hands` (one for each group: `sam clap wave laghu drutam anudrutam`), `counts`, `strokes` (a word a pulse, `-` for none, `ti.ra` for two in one) with `hits`, or `lines` (`x X o .`, one drum each, any length), `late` (hundredths of a step), `kit` |
 | scale | `steps` (cents from 0), `period`, `names`, `up` and `down` (degrees from 1), `king`, `second`, `rests`, `parts` (ajnas, tetrachords), `phrases`, `time` |
 | tuning | `steps`, `period`, `names`, `ratios`, `phrases` |
-| example | `bpm`, `parts` (`name` in capitals, `sound` from `presets/patches.json`, `text`), `marks` (`at`, `len` in steps, `says`) |
+| example | `bpm`, `parts` (`name` in capitals, `sound` from `presets/patches.json`, `text`, optional `tune` in cents from -100 to 100, default 0), `marks` (`at`, `len` in steps, `says`) |
 
 An example's `text` is words with a length in sixteenths: `c4@4`, `[c4,e4]@8`, `-@4` for nothing, `!` after it loud, `?` soft, `|`
 for the eye. Middle C is `c4`. All parts are equally long, and at most 256 steps.
@@ -84,7 +84,10 @@ Say who plays it. Do not call anything exotic, ancient, tribal, mystical or simp
 | Commands, `ui/os/app/theory.js` | `theory.use`, `theory.clear`, `theory.guide`, `theory.fit`, `theory.why` |
 | `S88World`, `ui/os/music/world.js` | Pure: strokes to notes, scale to keys and tuning, example to parts, `why(song)` |
 
-A song keeps `song.theory` = `{rhythm, scale, tuning, guide}` (ids) and `song.meter.step`.
+A song keeps the shelf ids in `song.theory` and the pulse size in `song.meter.step`. An id alone refers to the shelf.
+With `thing=` the song also keeps the record in `theory.own`. There is room for one rhythm, scale, tuning, guide
+and example, each up to 16,384 characters of JSON. A new choice replaces the old one. A guide can keep a rhythm
+after the drum track changes. The tracks keep their notes and sound when you let go of a record.
 
 Still to come, and whose it is (section 8):
 
@@ -177,6 +180,18 @@ Do not run the gate, or `spl-test.mjs` with no name.
 each key starts with it: `lesson-pitch-…`. Then `node tools/l10n-build.mjs`. What a record or a lesson says is in its own SPL file.
 Short, everyday words. The word of the music itself is used, and explained by the sound.
 
+**Translating the shelf and lessons.** Run `node tools/spl_world.mjs --words` to print the Fluent template.
+It runs the SPL, including steps made by library functions. Copy the entries you want into
+`ui/locales/LANGUAGE/theory.ftl`. Keep each id and replace the words after the equals sign. Then run
+`node tools/l10n-build.mjs` and `node tests/l10n.test.mjs`. Open the room in that language. A missing entry
+uses the text in the SPL file. No English copy needs keeping.
+
+Record ids use two hyphens for a slash. For example, `world-record-rhythm--north-india--tintal-use`
+is what to listen for. `world-lesson-rhythm-tintal-step-1-ask` is the first instruction. Steps, parts,
+marks and sources count from one. Compare the template again after a writer changes their order.
+Keep the names in their own scripts, notes, strokes and commands as they are. The page translates display
+text only. The finish sentence in `spl.ftl` takes a whole lesson title with its original capitals.
+
 **Traps found already.** `pick` is a word of SPL and may not be a parameter. A key with a letter outside a to z is quoted. A
 library holds only functions. A step needs `set: {}` before a decorator writes in it. A room's libraries are listed in `ROOM_LIBS`.
 Changing the cycle must not start the transport twice (`going()`). A tap is judged against what is *heard*, `M.heardSteps()`.
@@ -232,7 +247,6 @@ touched. Sentences for the reference (`tools/manual/data/`) are written with eac
 
 - The left hand's closed stroke on the tabla, and the gongs of Java, are stand-ins.
 - Of 112 records, 17 rest on general knowledge alone, and most others on one article. A player of each music should look.
-- The words of records and lessons are English in SPL, and are not in the language files.
-- A record of your own (`thing=`) sounds in the song and is not kept with it: only its id is.
+- The translation template is ready. The records and lessons still need translators.
 - The song's `scale` is the nearest built-in one, for what does not know the shelf. The arranger's bar is sixteen steps.
 - Tapping was tried by a program and not by people, and the allowance for a late loudspeaker only on paper.
