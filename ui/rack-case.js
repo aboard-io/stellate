@@ -10,22 +10,32 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 /** the page's hooks, from ui/rack-studio.js: { state, rackNow, edit, addModule, panelHtml, say, lib, draw, song, mountRack, scale } */
 let P = null;
-const C = { open: '', q: '', group: '', shown: new Map(), watch: null, src: '', wrote: null, name: '', spl: '', scope: 0 };
+const C = { open: '', q: '', group: '', shown: new Map(), watch: null, src: '', wrote: null, name: '', spl: '', scope: 0, kind: '' };
+const FX = () => root.S88RackFx;
 
-const GROUPS = ['VOICE', 'SOURCE', 'FILTER', 'SHAPE', 'CONTROL', 'SEQUENCE', 'RANDOM', 'MODEL', 'UTILITY', 'YOURS', 'CABINET', 'MATRIX', 'WEST'];
-const NAMES = { VOICE: 'Voices', SOURCE: 'Oscillators', FILTER: 'Filters', SHAPE: 'Shapers', CONTROL: 'Control', SEQUENCE: 'Sequence', RANDOM: 'Random', MODEL: 'Models', UTILITY: 'Utility', YOURS: 'Yours', CABINET: 'Cabinet', MATRIX: 'Matrix', WEST: 'West' };
-const PLATES = { VOICE: '#25211d', SOURCE: '#d9dce2', FILTER: '#22304a', SHAPE: '#b8432f', CONTROL: '#e8e2d2', SEQUENCE: '#1d2126', RANDOM: '#5a4a78', MODEL: '#8a5a33', UTILITY: '#9aa0a8', YOURS: '#1f5c4a' };
+const GROUPS = ['VOICE', 'SOURCE', 'FILTER', 'SHAPE', 'EFFECT', 'CONTROL', 'SEQUENCE', 'RANDOM', 'MODEL', 'UTILITY', 'YOURS', 'CABINET', 'MATRIX', 'WEST'];
+const NAMES = { VOICE: 'Voices', SOURCE: 'Oscillators', FILTER: 'Filters', SHAPE: 'Shapers', get EFFECT() { return msg('rack-fx-effects'); }, CONTROL: 'Control', SEQUENCE: 'Sequence', RANDOM: 'Random', MODEL: 'Models', UTILITY: 'Utility', YOURS: 'Yours', CABINET: 'Cabinet', MATRIX: 'Matrix', WEST: 'West' };
+const PLATES = { VOICE: '#25211d', SOURCE: '#d9dce2', FILTER: '#22304a', SHAPE: '#b8432f', EFFECT: '#27406b', CONTROL: '#e8e2d2', SEQUENCE: '#1d2126', RANDOM: '#5a4a78', MODEL: '#8a5a33', UTILITY: '#9aa0a8', YOURS: '#1f5c4a' };
 const groupOf = d => d.group && GROUPS.includes(d.group) ? d.group : d.lib === 'own' ? 'YOURS' : /^cabinet/.test(d.lib) ? 'CABINET' : /^matrix/.test(d.lib) ? 'MATRIX' : /^west/.test(d.lib) ? 'WEST' : 'UTILITY';
 const titleOf = d => d.title.replace(/^(EURO|CABINET|MATRIX|WEST(?= \d{3} )) /, '');
-/** every module there is: the catalogue's, and this case's own */
-const defs = g => (P.state.data.modules || []).filter(d => d.lib !== 'east').concat([...new Set(Object.values((g && g.case && g.case.own) || {}))].flatMap(src => K().own(src).defs));
+/** every module there is: the catalogue's, this case's own, and every effect (os/core/rack-fx.js) */
+const defs = g => (P.state.data.modules || []).filter(d => d.lib !== 'east').concat([...new Set(Object.values((g && g.case && g.case.own) || {}))].flatMap(src => K().own(src).defs)).concat(P.song ? FX().defs(P.song()) : FX().defs());
+/** the shelves of the effects, in their order, as words */
+const SHELF = {
+  space: () => msg('rack-fx-kind-space'), echo: () => msg('rack-fx-kind-echo'), modulation: () => msg('rack-fx-kind-modulation'),
+  drive: () => msg('rack-fx-kind-drive'), dynamics: () => msg('rack-fx-kind-dynamics'), filter: () => msg('rack-fx-kind-filter'),
+  pitch: () => msg('rack-fx-kind-pitch'), rhythm: () => msg('rack-fx-kind-rhythm'), wear: () => msg('rack-fx-kind-wear'),
+  spectral: () => msg('rack-fx-kind-spectral'), string: () => msg('rack-fx-kind-string'), yours: () => msg('rack-fx-kind-yours'),
+};
+const shelf = k => (SHELF[k] ? SHELF[k]() : k);
+const shelfAt = d => (d.kind ? FX().KINDS.findIndex(k => k[0] === d.kind) + 1 || 99 : 0);
 const keyOf = d => d.lib + '/' + d.fn + '/' + d.title + (d.src ? '/' + d.src.length + d.src.slice(-60) : '');
 
 /** the look of a module in a case: the case's own metal or, where each is painted as its maker had it, its own plate. TRIM is
  * the colour of the line under its name: its own, or its group's where that would not be seen */
 const channels = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const luma = c => { const [r, g, b] = channels(c).map(v => v / 255).map(v => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-const TRIMS = { VOICE: '#c8452f', SOURCE: '#1f62c4', FILTER: '#2f6fc0', SHAPE: '#b8432f', CONTROL: '#1f8a5c', SEQUENCE: '#ee6a1f', RANDOM: '#8f78d8', MODEL: '#a8642e', UTILITY: '#7d858e', YOURS: '#e3b21c' };
+const TRIMS = { VOICE: '#c8452f', SOURCE: '#1f62c4', FILTER: '#2f6fc0', SHAPE: '#b8432f', EFFECT: '#4a78c4', CONTROL: '#1f8a5c', SEQUENCE: '#ee6a1f', RANDOM: '#8f78d8', MODEL: '#a8642e', UTILITY: '#7d858e', YOURS: '#e3b21c' };
 function look(base, place) {
   const paint = (place && place.plate) || PLATES[place && place.group] || '', c = paint ? channels(paint) : [], grey = paint && Math.max(...c) - Math.min(...c) < 26, trim = grey || !paint ? TRIMS[place && place.group] || TRIMS.UTILITY : paint;
   if (base.paint !== 'own' || !paint || grey && luma(paint) > 0.2) return { ...base, trim };
@@ -51,11 +61,16 @@ function drawer(g) {
   return `<aside class="rc-drawer" aria-label="Modules"><div class="rc-find"><input type="search" data-rc-q placeholder="Find a module" aria-label="Find a module" value="${esc(C.q)}"><button type="button" data-rc-act="write">New</button></div>
     <div class="rc-groups">${['', ...GROUPS.filter(k => have.has(k))].map(k => `<button type="button" data-rc-group="${k}" aria-pressed="${C.group === k}">${k ? NAMES[k] : 'All'}</button>`).join('')}</div><div class="rc-list">${cards(g)}</div></aside>`;
 }
+/** the effects' shelves to choose from, over their cards, and the name of each shelf before its first */
+const shelves = have => `<div class="rc-kinds rc-groups">${['', ...FX().KINDS.map(k => k[0]), 'yours'].filter(k => !k || have.has(k)).map(k =>
+  `<button type="button" data-rc-kind="${k}" aria-pressed="${C.kind === k}">${esc(k ? shelf(k) : msg('rack-fx-every-kind'))}</button>`).join('')}</div>`;
 function cards(g) {
+  const effects = C.group === 'EFFECT', every = defs(g); let last = '';
   const named = d => (words.length && words.every(w => titleOf(d).toLowerCase().includes(w)) ? 0 : 1); // (a module of that name before one that only mentions it)
-  const words = C.q.toLowerCase().split(/\s+/).filter(Boolean), list = defs(g).map((d, i) => ({ d, i })).filter(({ d }) => (!C.group || groupOf(d) === C.group) && words.every(w => (titleOf(d) + ' ' + d.about + ' ' + (NAMES[groupOf(d)] || '')).toLowerCase().includes(w)))
-    .sort((a, b) => named(a.d) - named(b.d) || GROUPS.indexOf(groupOf(a.d)) - GROUPS.indexOf(groupOf(b.d)));
-  return list.map(({ d, i }) => `<button type="button" class="rc-card" data-rc-def="${i}" title="${esc(d.about)}"><b>${esc(titleOf(d))}</b><span class="rc-facts"></span><span class="rc-pic"></span><small>${esc(d.about.split('. ')[0].replace(/\.$/, ''))}</small></button>`).join('') || '<p class="rc-none">No module has that in its name</p>';
+  const words = C.q.toLowerCase().split(/\s+/).filter(Boolean), list = every.map((d, i) => ({ d, i })).filter(({ d }) => (!C.group || groupOf(d) === C.group) && (!effects || !C.kind || words.length || d.kind === C.kind) && words.every(w => (titleOf(d) + ' ' + d.about + ' ' + (NAMES[groupOf(d)] || '') + (d.kind ? ' ' + shelf(d.kind) : '')).toLowerCase().includes(w)))
+    .sort((a, b) => named(a.d) - named(b.d) || GROUPS.indexOf(groupOf(a.d)) - GROUPS.indexOf(groupOf(b.d)) || shelfAt(a.d) - shelfAt(b.d));
+  const head = d => { if (!d.kind || d.kind === last || words.length) return ''; last = d.kind; return `<h3 class="rc-kind">${esc(shelf(d.kind))}</h3>`; };
+  return (effects && !words.length ? shelves(new Set(every.map(d => d.kind))) : '') + list.map(({ d, i }) => `${head(d)}<button type="button" class="rc-card" data-rc-def="${i}" title="${esc(d.about)}"><b>${esc(titleOf(d))}</b><span class="rc-facts"></span><span class="rc-pic"></span><small>${esc(d.about.split('. ')[0].replace(/\.$/, ''))}</small></button>`).join('') || '<p class="rc-none">No module has that in its name</p>';
 }
 /** a module's panel and what it takes, made once by its own function in a case of its own */
 function shown(d) {
@@ -75,7 +90,7 @@ const facts = p => `${p.hp} HP · ${p.depth} mm · ${p.plus} mA`;
 /** the cards on the screen get their panels as they come into it */
 function look1() {
   if (C.watch) C.watch.disconnect(); C.watch = null; const el = P.state.el, list = el && el.querySelector('.rc-list'); if (!list) return; const now = P.rackNow(), all = defs(now && now.graph);
-  const fill = async b => { const d = all[Number(b.dataset.rcDef)], x = d && await shown(d); if (!x || !b.isConnected) return; const pic = b.querySelector('.rc-pic'); if (x.error) { pic.textContent = x.error; return; } b.querySelector('.rc-facts').textContent = facts(x.place); const w = x.hp * K().HP, s = Math.min(0.46, (b.clientWidth - 12) / w); pic.style.height = Math.round(K().H * s) + 'px'; pic.innerHTML = `<span class="rc-mini is-small" aria-hidden="true" style="width:${w}px;transform:scale(${s.toFixed(3)})">${picture(x)}</span>`; };
+  const fill = async b => { const d = all[Number(b.dataset.rcDef)], x = d && await shown(d); if (!x || !b.isConnected) return; const pic = b.querySelector('.rc-pic'); if (x.error) { pic.textContent = x.error; return; } b.querySelector('.rc-facts').textContent = facts(x.place) + (d.heavy ? ' · ' + msg('rack-fx-heavy') : ''); const w = x.hp * K().HP, s = Math.min(0.46, (b.clientWidth - 12) / w); pic.style.height = Math.round(K().H * s) + 'px'; pic.innerHTML = `<span class="rc-mini is-small" aria-hidden="true" style="width:${w}px;transform:scale(${s.toFixed(3)})">${picture(x)}</span>`; };
   root.S88Parts.show(list); C.watch = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { C.watch.unobserve(e.target); fill(e.target); } }), { root: list, rootMargin: '200px' });
   list.querySelectorAll('.rc-card').forEach(b => C.watch.observe(b));
 }
@@ -203,9 +218,10 @@ function bind(el, page) {
   P = page; if (el._rcBound) return; el._rcBound = true; let typing = 0;
   el.addEventListener('pointerdown', ev => { if (ev.button > 0) return; const b = ev.target.closest('.rc-card'); if (b) dragCard(ev, b); });
   el.addEventListener('click', ev => {
-    const q = s => ev.target.closest(s), act = q('[data-rc-act]'), grp = q('[data-rc-group]'), card = q('.rc-card'), cs = q('[data-rc-case]'), ld = q('[data-rc-load]'), pt = q('[data-rc-patch]'), em = q('[data-rc-empty]');
+    const q = s => ev.target.closest(s), act = q('[data-rc-act]'), grp = q('[data-rc-group]'), kind = q('[data-rc-kind]'), card = q('.rc-card'), cs = q('[data-rc-case]'), ld = q('[data-rc-load]'), pt = q('[data-rc-patch]'), em = q('[data-rc-empty]');
     if (act) { const k = act.dataset.rcAct, over = P.state.side; P.state.side = ''; if (over && C.open === k) P.draw(); else ACTS[k](); }
-    else if (grp) { C.group = grp.dataset.rcGroup; P.draw(); }
+    else if (grp) { C.group = grp.dataset.rcGroup; C.kind = ''; P.draw(); }
+    else if (kind) { C.kind = kind.dataset.rcKind; P.draw(); }
     else if (card && (ev.detail === 0 || ev.pointerType === 'touch')) P.addModule(defs(P.rackNow().graph)[Number(card.dataset.rcDef)]);
     else if (cs) P.edit('CASE', 'rack.case', { size: K().CASES[Number(cs.dataset.rcCase)] }, K().CASES[Number(cs.dataset.rcCase)].name);
     else if (ld) use(H().saved().filter(p => p.id === 'rack')[Number(ld.dataset.rcLoad)].src);

@@ -51,7 +51,7 @@ try {
   const kept=JSON.stringify((await g()).case), a=await render(); await p.waitForTimeout(1200); await p.again(); await p.waitForSelector('.rc-rail [data-rk-module="MY TONE"]'); await busy(p); assert.equal(JSON.stringify((await g()).case),kept); const b=await render(); assert(a.out.every((v,i)=>Math.abs(v-b.out[i])<1e-3),'the same sound');
   await p.click('[data-rk-sel="patch"]'); await p.fill('.rkk-modal .k-pick-search','acid'); await p.locator('.rkk-modal [role=option]').first().click(); await p.waitForSelector('[data-rk-module="ACID BOX"]'); await busy(p); await p.click('[data-rc-act="spl"]'); await p.fill('[data-rc-spl]',spl); await p.click('[data-rc-act="use"]'); await p.waitForSelector('.rc-rail [data-rk-module="MY TONE"]'); assert.equal(JSON.stringify((await g()).case),kept,'the same case from its SPL');
   // as an instrument on its own face
-  await p.evaluate(()=>S88SplHome.act({do:'open_instrument',track:S88RackStudio.state.track})); await p.page.waitForSelector('.r-face .rc-rail .rk-mod'); await snap(p,'eurorack-window-1280');
+  await p.evaluate(()=>{ setTimeout(()=>S88SplHome.act({do:'open_instrument',track:S88RackStudio.state.track})); }); // (the frame closes under it) await p.page.waitForSelector('.r-face .rc-rail .rk-mod'); await snap(p,'eurorack-window-1280');
   await p.enter('rack:eurorack-plucks'); await p.waitForSelector('[data-rk-module="LOW PASS GATE"]'); await busy(p); await p.waitForTimeout(400); await snap(p,'eurorack-1280');
 
   // a finger on a phone

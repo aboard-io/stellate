@@ -1,0 +1,351 @@
+# The euro-effects library
+
+<!-- reference -->
+
+The euro-effects library makes a module of any effect: the effects of the machine, the microcode effects that come with it, and your own.
+
+```text
+use "euro-effects"
+```
+
+It brings in [`euro`](lib-euro.md), and their functions work too.
+
+`use "euro-systems"` brings this library with the others, and the examples here do that.
+
+An effect runs once for the track, and not once for each note, so an echo rings on from note to note. A rack holds four heavy effects. The table at the end says which are heavy.
+
+A cord with a sound goes to IN L and IN R. IN R is the same as IN L until a cord is in it. A setting with a jack can be moved by a voltage, and a voltage of 1 is the whole reach of the knob.
+
+Table: Functions of euro-effects
+
+| Function | What it does |
+| --- | --- |
+| [`effect`](#effect) | Makes a module that is an effect. |
+| [`turned`](#turned) | Sets a knob of an effect. |
+| [`cv`](#cv) | Returns the jack of a setting, for a cord with a voltage. |
+| [`mode`](#mode) | Chooses a mode of an effect that has modes, such as FILTER, MULTIMODE or CONVOLVER. |
+
+## effect
+
+```text
+effect(r, name, kind)
+```
+
+Makes a module that is an effect. Its knobs, their ranges and where they start are those of the effect.
+
+Table: Parameters of effect
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+| `kind` | string | The name of the effect, such as "HALL", "TAPE ECHO" or "FLOAT DELAY", or of an effect of your own in the song. |
+
+Returns: (map) The jacks `in_l`, `in_r`, `key`, `out_l` and `out_r`. `key` is there for an effect that listens to a second sound.
+
+Errors: Refused when the rack has four heavy effects and this is a fifth, and when there is no effect of that name.
+
+```spl alone
+use "euro-systems"
+track.select t=2
+let r = eurorack("CASE", 1, 104)
+let osc = oscillator(r, "OSC", 1)
+let e = effect(r, "HALL", "HALL")
+let way = output2(r, "OUTPUT")
+cords([[osc.saw, e.in_l], [e.out_l, way.in1], [e.out_r, way.in2]])
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
+and 3 more changes
+```
+
+See also: [`turned`](lib-euro-effects.md#turned), [`cv`](lib-euro-effects.md#cv), [`rack.module`](cmd-null.md#rack-module).
+
+## turned
+
+```text
+turned(e, setting, value)
+```
+
+Sets a knob of an effect.
+
+Table: Parameters of turned
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `e` | map | The effect, as `effect` returned it. |
+| `setting` | string | The name on the panel in small letters, with an underscore for a space or a hyphen, such as "pre_delay". |
+| `value` | number | 0 to 100, or for a list the number of the choice, counted from 0. |
+
+```spl alone
+use "euro-systems"
+track.select t=2
+let r = eurorack("CASE", 1, 104)
+let osc = oscillator(r, "OSC", 1)
+let e = effect(r, "HALL", "HALL")
+turned(e, "size", 80)
+turned(e, "mix", 40)
+let way = output2(r, "OUTPUT")
+cords([[osc.saw, e.in_l], [e.out_l, way.in1], [e.out_r, way.in2]])
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
+and 3 more changes
+```
+
+See also: [`effect`](lib-euro-effects.md#effect), [`mode`](lib-euro-effects.md#mode).
+
+## cv
+
+```text
+cv(e, setting)
+```
+
+Returns the jack of a setting, for a cord with a voltage.
+
+Table: Parameters of cv
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `e` | map | The effect, as `effect` returned it. |
+| `setting` | string | The name on the panel, as `turned` takes it. |
+
+Returns: (map) The jack.
+
+```spl alone
+use "euro-systems"
+track.select t=2
+let r = eurorack("CASE", 1, 104)
+let osc = oscillator(r, "OSC", 1)
+let slow = lfo4(r, "LFO")
+let e = effect(r, "FILTER", "FILTER")
+let way = output2(r, "OUTPUT")
+cords([[osc.saw, e.in_l], [e.out_l, way.in1], [e.out_r, way.in2]])
+patch(slow.sine, cv(e, "cutoff"))
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+and 4 more changes
+```
+
+See also: [`turned`](lib-euro-effects.md#turned), [`patch`](lib-racks.md#patch).
+
+## mode
+
+```text
+mode(e, number)
+```
+
+Chooses a mode of an effect that has modes, such as FILTER, MULTIMODE or CONVOLVER.
+
+Table: Parameters of mode
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `e` | map | The effect, as `effect` returned it. |
+| `number` | whole number | The mode, counted from 0. |
+
+```spl alone
+use "euro-systems"
+track.select t=2
+let r = eurorack("CASE", 1, 104)
+let osc = oscillator(r, "OSC", 1)
+let e = effect(r, "ROOM", "CONVOLVER")
+mode(e, 2)
+let way = output2(r, "OUTPUT")
+cords([[osc.saw, e.in_l], [e.out_l, way.in1], [e.out_r, way.in2]])
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
+and 3 more changes
+```
+
+See also: [`effect`](lib-euro-effects.md#effect), [`turned`](lib-euro-effects.md#turned).
+
+## The effects
+
+### Space
+
+Table: Space effects
+
+| Name | Settings | Heavy |
+| --- | --- | --- |
+| `SPRING` | TANKS, LENGTH, DRIP, BOING, MIX | Yes |
+| `HALL` | SIZE, PRE-DELAY, DAMPING, WIDTH, MIX | No |
+| `PLATE` | DECAY, DAMPING, PRE-DELAY, WIDTH, MIX | No |
+| `ROOM` | SIZE, DAMPING, EARLY, WIDTH, MIX | Yes |
+| `GATED` | GATE TIME, DENSITY, DAMPING, WIDTH, MIX | No |
+| `SHIMMER` | SIZE, SHIMMER, DAMPING, WIDTH, MIX | Yes |
+| `REVERSE` | TIME, DENSITY, DAMPING, WIDTH, MIX | Yes |
+| `SHOEBOX` | SIZE, SWELL, RISE, DAMPING, MIX | Yes |
+| `CONVOLVER` | MODE, PRE-DELAY, DECAY, LOW CUT, HIGH CUT, MIX | Yes |
+| `HALL 16` | SIZE, TIME, LOW, HIGH, MIX | Yes |
+| `TANK` | DECAY, DAMPING, SIZE, PRE-DELAY, MIX | No |
+| `CLOUD` | TIME, FEEDBACK, DIFFUSE, MOD, MIX | No |
+| `POST OFFICE` | ROUND, SORTING, AGAIN, STAMP, WEAR, MISTAKES, NEXT DOOR, SAW, RETURN, NEIGHBOUR, SNAIL, LAST ROUND, LOST, MIX | No |
+| `WEATHER` | Wind, Rain, Fog, Thunder, Distance, MIX | Yes |
+| `DIFFUSER` | SIZE, DIFFUSE, RING, MIX | Yes |
+| `MID SIDE` | MID, SIDE, MIDCUT, SIDECUT, MIDTOP, SIDETOP, TURN | No |
+
+### Echo
+
+Table: Echo effects
+
+| Name | Settings | Heavy |
+| --- | --- | --- |
+| `ECHO` | TIME, FEEDBACK, TONE, WOW, MIX | No |
+| `PING-PONG` | TIME, FEEDBACK, TONE, SPREAD, MIX | No |
+| `TAPE ECHO` | TIME, FEEDBACK, TONE, WOW, MIX | No |
+| `PING-PONG II` | BALL, TIME, DECAY, SPREAD, MIX | No |
+| `MAIL ECHO` | TIME, FEEDBACK, LOST, TONE, MIX | No |
+| `FIR ECHO` | MODE, DELAY, FEEDBACK, LEVEL, INVERT, MIX | No |
+| `BBD` | MODE, TIME, DEPTH, RATE, REGEN, MIX | No |
+| `FLOAT DELAY` | TIME, SPEED, FEEDBACK, CUTOFF, RES, RATE, BEND, SWEEP, WIDTH, LOW, MIX | Yes |
+
+### Modulation
+
+Table: Modulation effects
+
+| Name | Settings | Heavy |
+| --- | --- | --- |
+| `AUTOPAN` | RATE, DEPTH, SHAPE, PHASE, MIX | No |
+| `DOUBLER` | TIME, DEPTH, SPREAD, TONE, MIX | No |
+| `ROTARY` | SPEED, DRIVE, SPREAD, BALANCE, MIX | Yes |
+| `TREMOLO` | MODE, RATE, DEPTH, SYNC, MIX | No |
+| `SPACE` | MODE, WIDTH, TONE, MIX | No |
+| `ENSEMBLE` | RATE, DEPTH, WIDTH, TONE, MIX | No |
+| `FLANGER` | RATE, DEPTH, FEEDBACK, MANUAL, MIX | No |
+| `PHASER` | RATE, DEPTH, FEEDBACK, STAGES, MIX | No |
+| `WIDER` | WIDTH, TIME, MONO, TONE, MIX | No |
+| `PITCH RING` | PITCH, RING, GATE, SPEED, FOCUS, WIDTH, MIX | Yes |
+
+### Drive
+
+Table: Drive effects
+
+| Name | Settings | Heavy |
+| --- | --- | --- |
+| `DRIVE` | DRIVE, TONE, BITE, LEVEL, MIX | Yes |
+| `FUZZ` | SUSTAIN, TONE, MIDS, LEVEL, MIX | Yes |
+| `DIODE CLIP` | DRIVE, TONE, ASYM, LEVEL, MIX | Yes |
+| `AMP` | GAIN, BASS, MIDDLE, TREBLE, MASTER, CABINET, MIX | Yes |
+| `FUZZ 2X` | FUZZ, TONE, BIAS, LEVEL | No |
+| `FOLDER` | FOLD, BIAS, TONE, LEVEL | No |
+| `HALF SQUASH` | THRESHOLD, RATIO, FLIP, LEVEL, MIX | No |
+| `MAGNETIC TAPE` | DRIVE, SATURATION, BIAS, SPEED, WEAR, WOW, MIX | Yes |
+| `THICK BASS` | BOOST, CORNER, GROWL, DRIVE, TYPE, BIAS, NOISE, DULL, MIX | Yes |
+| `ONE CELL` | DRIVE, SQUASH, STAB, LEAN, OPEN, TUNE, RING, RATE, SWAY, WIDTH, MIX | Yes |
+
+### Dynamics
+
+Table: Dynamics effects
+
+| Name | Settings | Heavy |
+| --- | --- | --- |
+| `COMPRESSOR` | THRESHOLD, RATIO, ATTACK, RELEASE, MIX | No |
+| `TRANSIENT` | ATTACK, SUSTAIN, SPEED, OUTPUT, MIX | No |
+| `NOISE GATE` | THRESHOLD, RANGE, ATTACK, RELEASE, MIX | No |
+| `DE-ESSER` | FREQ, THRESHOLD, RANGE, LISTEN, MIX | No |
+| `SPONSOR DUCK` | EVERY, DEPTH, LENGTH, FADE, MIX | No |
+| `MULTIBAND` | THRESHOLD, RATIO, SPEED, SPLIT, MIX | No |
+| `LIMITER` | INPUT, CEILING, RELEASE, LOOK, MIX | Yes |
+| `SMOOTHER` | BASE, SENSE, MIX, LEVEL | No |
+| `LOOK COMP` | THRESH, RATIO, RELEASE, LOOK | No |
+
+### Filter
+
+Table: Filter effects
+
+| Name | Settings | Heavy |
+| --- | --- | --- |
+| `FILTER` | MODE, CUTOFF, RESONANCE, SWEEP, RATE, MIX | No |
+| `WAH` | MODE, POSITION, RANGE, Q, MIX | No |
+| `EXCITER` | FREQ, DRIVE, AMOUNT, COLOUR, MIX | Yes |
+| `FORMANT` | VOWEL, RESONANCE, SIZE, MOVE, MIX | No |
+| `RESONATOR` | MODE, NOTE, FEEDBACK, DAMPING, MIX | No |
+| `MULTIMODE` | MODE, CUTOFF, RESONANCE, SHAPE, DRIVE, MIX | No |
+| `ZDF FILTER` | CUTOFF, RES, MODE, DRIVE | No |
+| `OTA FILTER` | CUTOFF, RES, DRIVE, BASS | Yes |
+| `ZDF LADDER` | CUTOFF, RES, DRIVE, POLES | Yes |
+| `DIODE WDF` | DRIVE, TONE, LEVEL, MIX | Yes |
+| `LINE ENHANCER` | SPEED, MODE, MIX, LEVEL | No |
+
+### Pitch
+
+Table: Pitch effects
+
+| Name | Settings | Heavy |
+| --- | --- | --- |
+| `HARMONIZER` | INTERVAL, MODE, DETUNE, SPREAD, MIX | No |
+| `VOCODER` | RELEASE, SIBILANCE, UNVOICED, FORMANT, MIX | Yes |
+| `RING MOD` | MODE, FREQ, DRIFT, SHAPE, MIX | No |
+| `AUTO-TALENT` | KEY, SCALE, RETUNE, AMOUNT, MIX | No |
+| `FREQ SHIFT` | SHIFT, FEEDBACK, SPREAD, CARRIER, MIX | No |
+
+### Rhythm
+
+Table: Rhythm effects
+
+| Name | Settings | Heavy |
+| --- | --- | --- |
+| `TRANCE GATE` | RATE, DEPTH, SMOOTH, SWING, MIX | No |
+| `CHOPPER` | SLICE, CHANCE, REVERSE, PITCH DOWN, MIX | No |
+| `LAUGH TRACK` | ON, CROWD, CHANCE, LEVEL, MIX | No |
+| `GRANULAR` | POSITION, SIZE, DENSITY, PITCH, SPREAD, FEEDBACK, FREEZE, MIX | Yes |
+
+### Wear
+
+Table: Wear effects
+
+| Name | Settings | Heavy |
+| --- | --- | --- |
+| `CRUSHER` | BITS, RATE, DRIVE, TONE, MIX | No |
+| `TAPE` | DRIVE, WOW, HISS, STOP, MIX | No |
+| `LO-FI` | MODE, DRIVE, NOISE, TONE, MIX | No |
+| `VINYL` | SPEED, WEAR, WARP, STOP, MIX | No |
+| `VHS` | TRACKING, TICKS, DROPOUTS, TONE, MIX | No |
+
+### Spectral
+
+Table: Spectral effects
+
+| Name | Settings | Heavy |
+| --- | --- | --- |
+| `CHAOS VOCODER` | CHAOS, EVERY, SNAP, MIX | Yes |
+| `BAND SHUFFLE` | EVERY, RELEASE, SPREAD, MIX | Yes |
+
+### String
+
+Table: String effects
+
+| Name | Settings | Heavy |
+| --- | --- | --- |
+| `PLUCKED STRING` | PITCH, DECAY, TONE, FOLLOW | No |
+| `STIFF STRING` | PITCH, DECAY, STIFF, TONE | No |
+| `THREE COMBS` | CENTRE, SECOND, THIRD, FEEDBACK, TONE, NOISE, SPREAD, MIX | Yes |
+| `EIGHT STRINGS` | TUNE, DETUNE, RING, TONE, WIDTH, DRIVE, MIX | Yes |
+
+## Related topics
+
+- [Modular racks](../racks.md)
+- [The effect block](../effects.md)

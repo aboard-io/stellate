@@ -20,6 +20,7 @@ It brings in [`matrix`](lib-matrix.md), and their functions work too.
 - [euro-tools](lib-euro-tools.md): switches, dividers and gates.
 - [euro-models](lib-euro-models.md): struck and blown bodies.
 - [euro-units](lib-euro-units.md): the models of the engine.
+- [euro-effects](lib-euro-effects.md): every effect as a module.
 - [euro-voices](lib-euro-voices.md): whole voices and drums.
 - [euro-cube](lib-euro-cube.md): the cube, the key and other tracks.
 

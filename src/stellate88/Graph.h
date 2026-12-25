@@ -140,6 +140,8 @@ private:
     std::vector<std::unique_ptr<Unit>> ends; // this half's ends of the lines to the other half
     unit::Joints joints;
     Shared* shared = nullptr;
+    float part = 1, partStep = 0; // (a voice) its share of what the instrument's effects give (Decl::spread)
+    bool waits() const;           // it is the last note, and one of them still sounds
     Expr still;
     unit::NoteOn note;
     float src[S_COUNT] = {};
@@ -161,6 +163,9 @@ struct Shared {
     const Program* P = nullptr;
     uint64_t clock = 0; int quiet = 0;
     float level = 0;
+    // the voices that were there in the last block and those counted in this one, and what the newest of them plays
+    struct Notes { int count = 0, held = 0; } were, here;
+    const Runtime* newest = nullptr; double hz = 0; float vel = 1;
     bool build(const Program&, double sr, std::string* why);
     // after every voice has run its samples up to now + n: the instrument's own, added to L and R
     void render(const Context&, float* L, float* R, int n);

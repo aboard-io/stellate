@@ -763,7 +763,7 @@ interface S88MicroApi {
   knobRange(n:MicroNode):{k:number;lo:number;hi:number;exp:boolean};
   VERSION: number; CHUNK: number; NBUF: number; NK: number; NK1: number; NK3: number; nkOf(version: number): number; KIN: number; KP5: number; NKNOB: number; isInput(k: number): boolean; kName(k: number): string; linePrice(secs: number): number; blockAccess(ins: number[]): { rd: number[]; wr: number[] }; MAXLIVE: number; REGION_STEP: number; LINE_FREE: number; NBQ: number; NLINE: number; LINE_SECS: number; NTAB: number; TAB_POINTS: number; MAXCODE: number; CAPACITY: number;
   OPS: (string | number)[][]; INPUTS: string[]; NODES: Record<string, MicroNodeType>; NNAT: number;
-  NATIVES: [string, number][]; PORTED?: Record<string, MicroProg>; OWN?: Record<string, MicroProg>; NVEC: number; NLANE: number; nativeCost(name: string): number;
+  NATIVES: [string, number][]; PORTED?: Record<string, MicroProg>; OWN?: Record<string, MicroProg>; OWN_KINDS?: Record<string, string>; NVEC: number; NLANE: number; nativeCost(name: string): number;
   verify(p: Partial<MicroProg>, capacity?: number): { ok: boolean; cost: number; error: string; latency?: number };
   /** (spec 69) a program's declared delay, read as the engine reads it, and counted in samples at a rate */
   lateOf(p: any): { k: number; lo: number; hi: number; bad: boolean }; lateSamples(p: any, knobs: number[] | null, sr: number): number; LATE_MS: number;
@@ -881,8 +881,24 @@ interface S88RackNetApi {
   norm(i: NetUnitInput, v: number): number;
   sides(u: NetUnit, p: NetUnit['port'][number]): string[];
   own(n: MicroNode, k: string): number;
+  /** the unit a MODEL node is */
+  unitOf(n: any): any;
 }
 declare var S88RackNet: S88RackNetApi;
+/** an effect as a rack's module reads it (os/core/rack-fx.js): its settings, its modes, its own MIX (null: a setting of its own), its price */
+interface RackFx {
+  name: string; unit: string; kind: string; about: string; modes: string[] | null; mix: number | null; key: boolean; program?: any;
+  settings: { port: string; name: string; def: number; max: number; list: string[] | null; first: boolean; tell: ((v: number) => string) | null }[]; cost(mode: number): number;
+}
+/** every effect as a module of a rack */
+interface S88RackFxApi {
+  KINDS: [string, string][]; HEAVY: number; MOST: number; FULL: string; isFx(unit: any): boolean;
+  of(name: string): RackFx | null; ofNode(n: any): RackFx | null; all(song?: any): RackFx[];
+  add(g: MicroGraph, a: any): string; unit(n: any): any; slot(n: any, o?: any): any;
+  heavy(g: MicroGraph): number; isHeavy(n: any): boolean; modeOf(n: any): number; slotsOf(cycles: number): number;
+  dials(g: MicroGraph, n: any): Record<string, any> | null; face(n: any): any; defs(song?: any): any[];
+}
+declare var S88RackFx: S88RackFxApi;
 /** the engine's units (os/core/net-units.js, made from the engine) */
 interface NetUnitInput { name: string; unit: string; lo: number; hi: number; def: number; audio: boolean; log: boolean; tip: string }
 interface NetUnit { name: string; tip: string; life: string; heard: boolean; slots: any; in: NetUnitInput[]; out: { name: string; tip: string }[]; port: { name: string; domain: string; role: string; tip: string }[] }

@@ -111,6 +111,8 @@ void units() {
             else { more = p.domain == unit::Domain::Mech ? R"(,{"name":"on","unit":"hammer"})" : R"(,{"name":"on","unit":"reed"})"; joints = std::string("[\"") + (p.domain == unit::Domain::Mech ? "on.head" : "on.mouth") + "\",\"a." + p.name + "\"]"; }
         }
         std::string push; if (d->port.empty() && d->findIn("in") >= 0) { more = R"(,{"name":"src","unit":"osc","level":0})"; push = R"(["src","a.in"])"; }
+        if (d->findIn("left") >= 0) { more = R"(,{"name":"src","unit":"osc","level":0})"; push = R"(["src","a.left"])"; } // (an effect: UnitFx.cpp)
+        if (n == "fx:program") cfg = R"(,"config":{"program":{"mc":1,"name":"HALF","code":[["BMULI",0,0,0,0.5],["BMULI",1,1,0,0.5]]}})";
         Player p(std::string("{\"v\":2,\"slots\":[{\"name\":\"a\",\"unit\":\"") + n + "\",\"level\":1" + cfg + "}" + more + "],\"cables\":[" + push + "],\"joints\":[" + joints + "]}");
         if (!p.ok) { ++bad; names += " " + n + " (" + p.why + ")"; continue; }
         p.note(0, 220, .8f); allocations = 0;

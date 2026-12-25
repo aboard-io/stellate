@@ -116,6 +116,27 @@ An output set to **Main** plays with the rest of the rack. All of them start the
 
 The effects, the equaliser and the level of the track do not change an output that goes to a group. **M** and **S** on the track do. A song has up to four groups.
 
+## Effects in a rack
+
+Every effect can stand in a rack as a module, with a knob for each of its settings.
+
+To put an effect in a rack:
+
+1. Click **MODULES** in the bar of the rack.
+2. Click **Effects**.
+   The effects appear by kind, such as **Space**, **Echo** and **Drive**.
+3. Click an effect.
+   It goes into the case.
+4. Run a cable from the output of a module to **IN L** of the effect.
+5. Run a cable from **OUT L** of the effect to **IN 1** of **OUTPUT**, and one from **OUT R** to **IN 2**.
+   You hear the rack through the effect.
+
+A cable to a jack under **CV IN** moves that setting, for example from a slow wave to **CUTOFF**. **MIX** sets how much of the effect you hear.
+
+An effect takes the sound of all the notes at once, so put it after the module that shapes their loudness. Some effects say **heavy**: they take much of the processor, and a rack holds four of them.
+
+[All the effects and their settings](ref/lib-euro-effects.md)
+
 ## In SPL
 
 The next cell builds a small voice from modules and puts it on a track. `patch` runs a cable from an output to an input.

@@ -203,3 +203,23 @@ rack-make-fit = Fit panel
 rack-make-more = Show linked controls ({ $count })
 rack-make-control-action = { $action } { $control }
 rack-make-reserved = This name is in the factory library. Choose a different name.
+
+## Effects as modules of a rack
+
+rack-fx-effects = Effects
+rack-fx-every-kind = Every kind
+# Said of an effect that takes much of the processor. A rack holds only four of them.
+rack-fx-heavy = heavy
+# The kinds of effect, as the drawer of modules sorts them.
+rack-fx-kind-space = Space
+rack-fx-kind-echo = Echo
+rack-fx-kind-modulation = Modulation
+rack-fx-kind-drive = Drive
+rack-fx-kind-dynamics = Dynamics
+rack-fx-kind-filter = Filter
+rack-fx-kind-pitch = Pitch
+rack-fx-kind-rhythm = Rhythm
+rack-fx-kind-wear = Wear
+rack-fx-kind-spectral = Spectral
+rack-fx-kind-string = String
+rack-fx-kind-yours = Yours

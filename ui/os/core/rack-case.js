@@ -51,8 +51,10 @@ function column(boxes, w, high) {
 function setOut(c, boxes, x, y, w, cells, marks) {
   const joints = c.rows.reduce((/** @type {number} */ s, /** @type {any} */ r) => s + r.n, 0), gap = c.rows.length > 1 || joints > 1 ? Math.min(joints > 5 ? 99 : 16, c.spare / joints) : 0; let rest = c.spare - gap * joints, at = y + gap / 2;
   c.rows.forEach((/** @type {any} */ r) => {
-    const b = boxes[r.box]; if (r.first && b.title) { marks.push({ x, y: at - gap / 2, w, title: b.title, sign: b.sign, first: !r.box }); at += TITLE; } else if (r.first && r.box) { marks.push({ x, y: at - gap / 2 + 1, w }); at += 5; }
-    if (r.jack && rest > 0 && r === c.rows[c.rows.length - 1]) { if (rest > 24 && c.rows.length > 1 && boxes.length === 1) marks.push({ x, y: at + rest - gap / 2 - 2, w }); at += rest; rest = 0; } // (jacks with much room over them stand at the foot, as they do on the real ones)
+    const b = boxes[r.box], foot = r.jack && rest > 0 && r === c.rows[c.rows.length - 1];
+    if (foot && r.first && b.title) { at += rest; rest = 0; } // (its title goes down with them)
+    if (r.first && b.title) { marks.push({ x, y: at - gap / 2, w, title: b.title, sign: b.sign, first: !r.box }); at += TITLE; } else if (r.first && r.box) { marks.push({ x, y: at - gap / 2 + 1, w }); at += 5; }
+    if (foot && rest > 0) { if (rest > 24 && c.rows.length > 1 && boxes.length === 1) marks.push({ x, y: at + rest - gap / 2 - 2, w }); at += rest; rest = 0; } // (jacks with much room over them stand at the foot, as they do on the real ones)
     let left = r.list.slice();
     for (let i = 0; i < r.n; ++i) { const row = left.splice(0, Math.ceil(left.length / (r.n - i))), cw = w / row.length, most = r.wide >= ROOM.lg[0] ? 150 : 96, use = Math.min(cw, most);
       row.forEach((/** @type {any} */ p, /** @type {number} */ k) => { const low = p.jack ? Math.min(34, r.h) : r.h, cell = { x: x + cw * (k + 0.5) - use / 2, y: Math.round(at + (r.h - low) / 2), w: use, h: low, kind: p.kind, part: p }; if (p.kind === 'knob' || p.kind === 'choice') p.r = radius(p, use, low); cells.push(cell); });
@@ -125,7 +127,7 @@ function layout(m, dialOf, o = {}) {
     x -= POST;
   } else if (loose.length) {
     let left = loose.slice();
-    const sets = face.cols ? face.cols.map((/** @type {any[]} */ secs, /** @type {number} */ c) => secs.map(([title, re, sign], i) => { const mine = left.filter((/** @type {any} */ p) => (c === face.cols.length - 1 && i === secs.length - 1) || re.test(p.name)); left = left.filter((/** @type {any} */ p) => !mine.includes(p)); return { title, sign, list: mine }; }).filter(b => b.list.length)).filter((/** @type {any[]} */ b) => b.length) : [[{ title: '', list: loose }]];
+    const sets = face.cols ? face.cols.map((/** @type {any[]} */ secs, /** @type {number} */ c) => secs.map(([title, re, sign], i) => { const mine = left.filter((/** @type {any} */ p) => (c === face.cols.length - 1 && i === secs.length - 1) || re.test(p.name, p)); left = left.filter((/** @type {any} */ p) => !mine.includes(p)); return { title, sign, list: mine }; }).filter(b => b.list.length)).filter((/** @type {any[]} */ b) => b.length) : [[{ title: '', list: loose }]];
     const cols = sets.map((/** @type {any[]} */ boxes) => ({ boxes, ...best(boxes, Math.max(...boxes.map(b => Math.max(need(b.list), Math.min(b.title.length * 4.3, 62) + (b.sign ? 18 : 2)))), FULL) })), all = cols.reduce((/** @type {number} */ s, /** @type {any} */ c) => s + c.w + POST, -POST), add = Math.max(0, least - all) / cols.length;
     for (const c of cols) { const wd = c.w + add; setOut(/** @type {any} */ (column(c.boxes, wd, FULL)), c.boxes, x, 0, wd, cells, marks); x += wd + POST; posts.push(x - POST / 2); }
     posts.pop(); x -= POST;
@@ -134,7 +136,7 @@ function layout(m, dialOf, o = {}) {
 }
 const EURO = { cell: 51, pad: 3.5, size: (/** @type {any} */ k) => (k.dial && k.dial.size) || 'sm' };
 /** a module's panel in a case: the layout, as wide as a whole number of HP: { ..., hp } @param {any} m @param {(k: any) => any} dialOf */
-const panel = (m, dialOf) => { const has = m.face || m.knobs.length || m.jacks.length, L = layout(m, dialOf, EURO), hp = Math.max(has ? 4 : 2, Math.ceil((L.w - 1) / HP)), w = hp * HP; return { ...(has ? layout(m, dialOf, { ...EURO, width: w }) : L), w, hp }; };
+const panel = (m, dialOf) => { const has = m.face || m.knobs.length || m.jacks.length, own = m.fx ? { ...EURO, face: root.S88RackFx.face(m.fx) } : EURO, L = layout(m, dialOf, own), hp = Math.max(has ? 4 : 2, Math.ceil((L.w - 1) / HP)), w = hp * HP; return { ...(has ? layout(m, dialOf, { ...own, width: w }) : L), w, hp }; };
 
 // ======================================================================= a knob's reach, as its module declares it
 // UNIT: "%" (the number is 0 to 1), "st" (octaves shown in semitones), "Hz", "ms", "s", "oct", "x", "" as they are;
@@ -144,7 +146,8 @@ const UNITS = ['%', 'st', 'Hz', 'ms', 's', 'oct', 'x', 'beat', 'N', 'g', 'm/s', 
 /** @param {any} d { unit, low, high, kind } */
 const dial = d => {
   const u = d.unit || '', lo = +d.low, hi = +d.high;
-  if (d.curve) { const scale = u === '%' ? 100 : 1, size = Math.max(Math.abs(lo), Math.abs(hi)); return { kind: 'knob', min: lo, max: hi, step: d.curve === 'log' ? Math.min(0.01, lo) : size >= 40 ? 1 : 0.01, scale, curve: d.curve, unit: u }; }
+  if (d.names) return { kind: 'choice', min: 0, max: d.names.length - 1, step: 1, names: d.names }; // (an effect's own words: os/core/rack-fx.js)
+  if (d.curve) { const scale = u === '%' ? 100 : 1, size = Math.max(Math.abs(lo), Math.abs(hi)); return { kind: 'knob', min: lo, max: hi, step: d.curve === 'log' ? Math.min(0.01, lo) : size >= 40 ? 1 : 0.01, scale, curve: d.curve, unit: u, ...(d.tell ? { tell: d.tell } : {}) }; }
   if (u === 'switch') return { kind: 'switch', min: 0, max: 1, step: 1 };
   if (u.includes('/')) { const names = u.split('/'); return { kind: 'choice', min: 0, max: names.length - 1, step: 1, names }; }
   const kind = d.kind === 'slider' || (u === 'ms' && d.kind !== 'knob') ? 'slider' : 'knob', scale = u === '%' ? 100 : u === 'st' ? 12 : 1;

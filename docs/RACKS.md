@@ -240,6 +240,77 @@ Written from published descriptions, manuals and measurements. "New" was built f
 - **Headphone drivers, microphone inputs and power panels.** They have nothing to do in a browser.
 - **A ribbon surface.** The 956 follows a panel knob, which the track's lanes and modulation can move.
 
+## Effects as modules
+
+Every effect of the machine can stand in a rack as a module. One adapter makes them all: `ui/os/core/rack-fx.js` reads what
+an effect says of itself, its name, settings, ranges and words, and gives a module. Nothing about an effect is written twice, so
+a new one is a module as soon as it is an effect.
+
+    let hall = effect(r, "HALL", "HALL")
+    turned(hall, "size", 80)
+    cords([[v.out1, hall.in_l], [lfo.out, cv(hall, "damping")], [hall.out_l, y.in1], [hall.out_r, y.in2]])
+
+The command is `rack.module effect="HALL"`. In the page they are in **Modules**, under **Effects**, by kind.
+
+A module has the sound in and out, left and right. IN R is the same as IN L until a cord is in it. Each setting has a knob. It
+has a jack too where a voltage makes sense: anything along a line, and a switch of two places, the first eight of them. A
+voltage of 1 is the whole reach of the knob. A list of note lengths or of modes has a knob alone. MIX goes from the sound as it
+came to the effect alone, where the effect has no MIX of its own. COMPRESSOR, VOCODER and the others that listen to a second
+sound have a KEY jack.
+
+### How each class runs
+
+A rack is microcode, run a sample at a time, one copy for each note. Most effects cannot run that way: they have delay lines,
+or are C++. So an effect is a unit of the patch beside the rack, as the engine's models are (`fx:HALL`, `fx:program`, in
+`src/stellate88/UnitFx.cpp`), and it runs once for the track.
+
+| Class | How many | Runs as |
+| --- | --- | --- |
+| The machine's inserts | 59 | the insert's own C++, called with 16 samples at a time |
+| Microcode effects of the factory | 23 | their program, on the microcode machine, 16 samples at a time |
+| The song's own, made with MUSIC EFFECT | any | the same, with the program copied into the module |
+
+EXT HW is not a module: it is a cable to a box outside and does nothing yet. An effect of the song's own that uses a recording
+is refused, and CONVOLVER offers its built-in rooms and not a recording, since a rack cannot reach the song's sounds.
+
+### Late by how much
+
+| Path | Late by |
+| --- | --- |
+| From the rack through an effect and back | 32 samples, 0.7 ms |
+| From one effect straight into another | 16 samples more |
+| What a voltage does to a setting | read once in 16 samples, and the effect glides between |
+
+**Feedback.** A cord may go from an effect back to itself or round through others. It comes back that much later, so a loop
+through one effect and the rack sings at 1500 Hz and its multiples, where a loop inside the rack has one sample. A loop
+turned up roars and is held by the clamp of the patch's cables. What is not a number is taken for silence.
+
+**Notes.** All the notes held go through the one effect, and what comes out is shared among them, so a chord is as loud as its notes. An
+effect that stands before the VCA has one more thing to know: a new note shares it with notes that are still dying away, and
+is quieter for as long. Put it after the VCA. A setting moved by voltages of several notes takes their average. The last note
+stays until the effect has rung out, so an echo is not cut off.
+
+### Heavy ones
+
+An effect's price is the one an insert has (`S88.INS_COST`), measured. One of 30 cycles takes about 10 ns a sample. An effect
+of more than 210 cycles is heavy, and a rack runs four of those. The fifth is refused in words, by the page, the command
+and SPL alike, and the engine refuses such a patch too.
+
+| Heavy (29) | Cycles |
+| --- | --- |
+| EIGHT STRINGS, MAGNETIC TAPE, ONE CELL, THICK BASS | 1020 to 1150 |
+| CHAOS VOCODER, BAND SHUFFLE, DIODE CLIP | 750 to 890 |
+| FLOAT DELAY, AMP, CONVOLVER, SPRING | 410 to 610 |
+| FUZZ, HALL 16, SHIMMER, THREE COMBS, DIFFUSER, REVERSE, VOCODER | 300 to 370 |
+| OTA FILTER, SHOEBOX, GRANULAR, DIODE WDF, EXCITER, PITCH RING, ROOM, DRIVE, ROTARY, LIMITER, ZDF LADDER | 220 to 290 |
+
+The other 53 are light. On a busy machine the four heaviest took 0.7 to 1 microsecond a sample each, so four together take under a
+fifth of one core. A rack also has eight cords each way to its effects and models, which is four effects in stereo
+side by side; effects joined to each other do not use them.
+
+Nothing is allocated while it plays: an effect's memory is taken when the patch is read, off the audio thread, and turning a
+knob only sends numbers.
+
 ## Feedback
 
 A cable may make a loop. What comes back is one sample old and held within 4 either way (1 is about 5 V), so a loop turned up
@@ -273,6 +344,8 @@ instructions and about 820 cycles a sample. A module without cables costs nothin
 | `ui/os/core/racks.js` | a rack's patch and edits, and running a rack file; the machine's DESIGN uses it too |
 | `ui/spl/racks/`, `ui/spl/libraries/modular/` | the patches and the modules |
 | `tests/rack-files.test.mjs` | every rack file built, mounted, heard and undone |
+| `ui/os/core/rack-fx.js`, `src/stellate88/UnitFx.cpp` | every effect as a module |
+| `tests/rack-fx.test.mjs`, `tests/browser/rack-fx.mjs` | each effect placed, heard and ended, and the limit |
 | `src/stellate88/RackOuts.h` | its other outputs, on their way to the groups |
 | `tests/rack-modules.test.mjs` | what each new module does |
 | `tests/browser/racks.mjs` | every rack opened in the page, and each cabinet worked by hand |

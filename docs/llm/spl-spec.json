@@ -1161,6 +1161,17 @@
         "trackin"
       ]
     },
+    "modular/euro-effects": {
+      "uses": [
+        "euro"
+      ],
+      "exports": [
+        "cv",
+        "effect",
+        "mode",
+        "turned"
+      ]
+    },
     "modular/euro-models": {
       "uses": [
         "euro"
@@ -1256,6 +1267,7 @@
         "euro-voices",
         "euro-cube",
         "euro-units",
+        "euro-effects",
         "euro-tools",
         "euro-sound"
       ],
@@ -6437,6 +6449,7 @@
     ],
     "rack.module": [
       "def",
+      "effect",
       "row",
       "before",
       "spot",
@@ -8570,6 +8583,11 @@
     "weather.set": [
       "t",
       "key",
+      "value"
+    ],
+    "weather.umbrella": [
+      "t",
+      "side",
       "value"
     ],
     "weather.use": [

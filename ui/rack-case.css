@@ -40,6 +40,8 @@
 .rc-facts.is-bad { color: #ff9d8a; }
 .rc-pic { position: relative; display: block; flex: 0 0 auto; width: 100%; min-height: 60px; overflow: hidden; color: #ff9d8a; }
 .rc-mini { position: absolute; left: 0; top: 0; display: block; transform-origin: 0 0; pointer-events: none; }
+.rc-kinds { grid-column: 1 / -1; padding: 8px; background: #16181c; }
+.rc-kind { grid-column: 1 / -1; margin: 0; padding: 9px 8px 5px; background: #24262b; color: #f4f1ea; font: 700 12px/1.2 inherit; font-size: 12px; }
 .rc-none { grid-column: 1 / -1; margin: 0; padding: 14px 10px; background: #16181c; }
 .rc-ghost { position: fixed; left: 0; top: 0; z-index: 9999; padding: 6px 10px; background: #ffb800; color: #111111; font: 700 11px/1.3 var(--mono); pointer-events: none; }
 
@@ -62,10 +64,12 @@
 .rc-begin button:hover { background: #2f323a; }
 .rc-begin small { color: #b4b8c2; font-weight: 500; line-height: 1.4; }
 @media (max-width: 720px) {
-  .rk-mid:has(.rc-drawer) { flex-direction: column; }
+  /* the page scrolls: the rack, then the drawer, each with room to be used */
+  .rk-mid:has(.rc-drawer) { flex: 0 0 auto; flex-direction: column; }
+  .rk-mid:has(.rc-drawer) > .rk-view { flex: 0 0 340px; }
   .rk-mid > .rk-view { min-height: 0; }
-  .rc-drawer, .rc-drawer.is-wide { flex: 0 0 56%; border-left: 0; border-top: 1px solid #343842; }
+  .rc-drawer, .rc-drawer.is-wide { flex: 0 0 auto; height: min(74vh, 640px); border-left: 0; border-top: 1px solid #343842; }
   .rc-list { grid-template-columns: 1fr 1fr; }
-  .rc-groups { flex-wrap: nowrap; overflow-x: auto; }
-  .rc-groups button, .rc-find button { flex: 0 0 auto; min-height: 34px; }
+  .rc-groups button, .rc-find button { flex: 0 0 auto; min-height: 32px; }
+  .rc-groups button { padding: 2px 6px; }
 }
