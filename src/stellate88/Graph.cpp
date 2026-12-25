@@ -1,6 +1,7 @@
 // The graph of Graph.h: a patch read, made into a Program and Numbers, and run.
 #include "Graph.h"
 #include "UnitFx.h"
+#include "RackLook.h"
 #include "Maths.h"
 #include <algorithm>
 #include <cmath>
@@ -465,6 +466,7 @@ void Runtime::take(Runtime& w, const Context& at) {
     const Program &A = *w.P, &B = *P;
     auto was = [&](int s) { if (s < 0) return -1; for (size_t i = 0; i < A.slots.size(); ++i) if (A.slots[i].key == B.slots[size_t(s)].key) return int(i); return -2; };
     leaving = false; rows(at, true);
+    look = w.look; w.look = nullptr; // (it goes over with the units)
     for (size_t s = 0; s < B.slots.size(); ++s) {
         const int o = was(int(s)); const size_t n = B.slots[s].d->in.size() + 2, num = size_t(B.slots[s].num);
         if (o < 0) { cur[num + n - 2] = 0; continue; }
@@ -622,6 +624,36 @@ void Runtime::run(int s) {
     for (size_t i = 0; i < n; ++i) q.out[i] = std::fabs(o[i]) < 1e-20f ? 0.f : bend(o[i]);
 }
 
+// a rack's lamps: what each unit asked about gives. One of the instrument's is the shared one, as it was a block ago
+void Runtime::setLook(RackLook* l) {
+    if (l == look && l == nullptr) return;
+    look = l;
+    for (size_t s = 0; s < st.size(); ++s) if (st[s].u && P->slots[s].name == "rack") st[s].u->setLook(l);
+}
+void Runtime::lookNow() {
+    RackLook& l = *look;
+    const RackLook::List& q = l.list();
+    if (l.patch != P || l.patchAt != l.turn) {
+        l.patch = P; l.patchAt = l.turn;
+        for (int i = 0; i < q.count; ++i) {
+            l.of[i] = {};
+            if (q.ask[i].unit == 0) continue;
+            for (size_t s = 0; s < P->slots.size(); ++s) {
+                if (RackLook::tagOf(P->slots[s].name.c_str()) != q.ask[i].unit) continue;
+                const auto& outs = P->slots[s].d->out;
+                for (size_t o = 0; o < outs.size(); ++o) if (RackLook::tagOf(outs[o].name) == q.ask[i].out) l.of[i] = { int16_t(s), int16_t(o) };
+            }
+        }
+    }
+    for (int i = 0; i < q.count; ++i) {
+        const RackLook::Of& a = l.of[i];
+        if (a.slot < 0) continue;
+        const St& mine = st[size_t(a.slot)];
+        const St* from = mine.mine ? &mine : shared != nullptr ? &shared->run.st[size_t(a.slot)] : nullptr;
+        if (from != nullptr) l.saw(i, double(from->out[a.out]));
+    }
+}
+
 void Runtime::tick(float in, float& L, float& R) {
     src[S_IN] = std::isfinite(in) ? std::min(8.f, std::max(-8.f, in)) : 0.f;
     src[S_TRACK] = otherLeft > 0 ? *other : 0.f; if (otherLeft > 0) { ++other; --otherLeft; }
@@ -662,6 +694,7 @@ void Runtime::tick(float in, float& L, float& R) {
         l += q.out[0] * g * (1 - p); r += (wide ? q.out[1] : q.out[0]) * g * (1 + p);
     }
     l = bend(l); r = bend(r);
+    if (look && (++look->unitPace & unsigned(RackLook::EVERY - 1)) == 0) lookNow();
     ++clock;
     const float a = std::max(std::fabs(l), std::fabs(r)); peak = a > peak ? a : peak * .9997f;
     if (src[S_GATE] == 0 && !side && !always) { bool over = true; for (const St& q : st) if (q.mine && q.awake && !q.dead && !q.u->done()) { over = false; break; } if (over && !waits()) tail = std::max(0.f, tail - float(1 / (.006 * sr))); }

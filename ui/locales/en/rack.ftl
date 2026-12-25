@@ -279,3 +279,18 @@ rack-fx-kind-wear = Wear
 rack-fx-kind-spectral = Spectral
 rack-fx-kind-string = String
 rack-fx-kind-yours = Yours
+
+# A small lamp on a rack module's panel, as a screen reader names it. $name is what is printed by the jack or the
+# column it reports on the panel, and stays in capitals: OUT, CV 1.
+rack-lamp-level = { $name } level
+rack-lamp-volt = { $name } voltage
+rack-lamp-open = { $name } amount
+rack-lamp-cut = { $name } cutoff
+rack-lamp-pulse = { $name } pulse
+rack-lamp-stage = Stage { $name }
+rack-lamp-key = Key down
+rack-lamp-set = { $name } switch
+# How a lamp is. $lamp is one of the names above: "OUT level lamp, lit".
+rack-lamp-lit = { $lamp } lamp, lit
+rack-lamp-off = { $lamp } lamp, off
+rack-lamp-blind = { $lamp } lamp, not measured here

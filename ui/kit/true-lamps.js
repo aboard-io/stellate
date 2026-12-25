@@ -11,6 +11,7 @@
 //   wave(place)         a track's own wave, for a scope: { samples(), live(), stop() }: its last 512 points, 12000 a second. While it
 //                       cannot be measured, the project's, if nothing else sounds; or null
 //   drone(place)        inside a track's Drone Lab: { now() -> { lfo, bands } (ui/bridge.js, M.watch 'drone') or null, live(), stop() }
+//   rack(place, hear)   the lamps of a track's rack: hear(frame), the engine's answer to `rackLook` (src/stellate88/RackLook.h)
 //   clock()             seconds of the sound's own clock, which stops when the sound does
 //   runs()              the sound is running
 //   sounds(t, i)        a voice of track T is sounding, or its voice I: the engine's word. null where it does not say (a plug-in's page)
@@ -18,7 +19,7 @@
 //   pace(el)            when to draw: due(ms) -> seconds since the last picture, or 0 for not yet. At most 30 pictures a second,
 //                       2 with reduced motion (a still reading, brought up to date), none while EL cannot be seen. due(ms, true) is
 //                       for what a hand is moving, which reduced motion does not slow
-//   of(win)             the same of another window's engine (a lesson's song is not the page's): { level, voices, drone, wave, clock, runs, sounds, alone }
+//   of(win)             the same of another window's engine (a lesson's song is not the page's): { level, voices, drone, rack, wave, clock, runs, sounds, alone }
 //   still()             the person asks for less motion
 // Defines window.S88True.
 (function (/** @type {any} */ root) {
@@ -74,6 +75,8 @@ function drone(/** @type {() => any} */ place) {
   /** @type {any} */ let x = null; const w = one(place, 'drone', d => { x = d; });
   return { ...w, now: () => (w.live() ? x : null) };
 }
+/** what a track's rack was asked of itself (ui/kit/rack-lamps.js): HEAR(frame) has each answer as it comes */
+function rack(/** @type {() => any} */ place, /** @type {(f: Float32Array) => void} */ hear) { return one(place, 'rack', d => hear(d.frame)); }
 function wave(/** @type {() => any} */ place) {
   /** @type {any} */ let x = null; const w = one(place, 'wave', d => { x = d.wave.subarray(-512); });
   return { ...w, samples: () => { if (w.live()) return x; const at = place(), W = win.S88Web; return at && alone(at.t) && W && W.masterScope ? W.masterScope() : null; } };
@@ -86,7 +89,7 @@ const runs = () => { const a = audio(); return !a || a.state === 'running'; };
 const ON = 0.14, any = (/** @type {ArrayLike<number> | undefined} */ list, least = ON) => { if (list) for (let i = 0; i < list.length; ++i) if (list[i] >= least) return true; return false; };
 const sounds = (/** @type {number} */ t, /** @type {number | null} */ i = null) => { const E = M(); if (!E || !E.activity || !E.activity[t]) return null; return runs() && (i == null ? any(E.activity[t]) : E.activity[t][i] >= ON); };
 const alone = (/** @type {number} */ t) => { const E = M(); if (!E || !E.activity) return false; return E.activity.every((/** @type {any} */ list, /** @type {number} */ i) => i === t || !any(list, 0.0005)); };
-return { level, voices, drone, wave, clock, runs, sounds, alone };
+return { level, voices, drone, rack, wave, clock, runs, sounds, alone };
 };
 
 /** @type {WeakMap<Element, { on: boolean }>} */ const watched = new WeakMap(); /** @type {any} */ let eye = null;

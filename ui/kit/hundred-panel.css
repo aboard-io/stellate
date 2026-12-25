@@ -4,7 +4,6 @@
 .hp-jack { position: absolute; width: 30px; height: 30px; }
 .hp-jack .rk-jack { position: absolute; inset: 0; width: 100%; } .hp-jack .rk-jack i { top: calc(50% - 8.5px); } .hp-jack .rk-jack span { display: none; }
 .is-hundred .rk-title { height: 27px; }
-.hp-lamp { position: absolute; width: 0; height: 0; } .hp-lamp .rkf-lamps { left: -5px; top: -5px; }
 
 .hp-stage { position: absolute; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; touch-action: none;
   background: var(--pt-at, radial-gradient(circle, var(--cap) 7px, #b9bcc0 7.4px 11px, transparent 11.4px)) 0 0 / 300% 100%; }
@@ -12,7 +11,7 @@
 .hp-stage .rkf-lamps { position: absolute; inset: 0; display: block; }
 .hp-stage .rkf-lamp { position: absolute; inset: 0; width: auto; height: auto; }
 .hp-stage .rkf-lamp::before { display: none; }
-.hp-stage .rkf-lamp::after { inset: 0; width: auto; height: auto; margin: 0; background: var(--pt-hot, none) 100% 0 / 300% 100%, radial-gradient(circle, rgba(255, 74, 40, 0.75) 20%, transparent 70%); filter: drop-shadow(0 0 4px rgba(255, 84, 48, 0.9)); }
+.hp-stage .rkf-lamp::after { inset: 0; mix-blend-mode: normal; width: auto; height: auto; margin: 0; background: var(--pt-hot, none) 100% 0 / 300% 100%, radial-gradient(circle, rgba(255, 74, 40, 0.75) 20%, transparent 70%); filter: drop-shadow(0 0 4px rgba(255, 84, 48, 0.9)); }
 
 .hp-plate { position: absolute; padding: 0; border: 0; border-radius: 2px; cursor: pointer; touch-action: none; overflow: hidden; background: var(--cap); box-shadow: 0 1px 1px rgba(255, 255, 255, 0.5), 0 0 0 0.6px rgba(0, 0, 0, 0.7); }
 .hp-plate::before, .hp-plate i { content: ''; position: absolute; inset: 0; background: var(--pt-at, none) 0 0 / 200% 100%; }

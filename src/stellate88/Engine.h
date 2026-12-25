@@ -36,6 +36,7 @@
 #include "Model.h"
 #include "Samples.h"
 #include "Taps.h"
+#include "RackLook.h"
 #include <atomic>
 #include <cstdint>
 #include <memory>
@@ -489,6 +490,7 @@ public:
     const Snapshot* current() const { return cur; }
     TapBank& taps() { return tapBank; }
     const TapBank& taps() const { return tapBank; }
+    RackLook& lamps() { return rackLook; } // (what a rack's lamps ask: RackLook.h)
     // tests (section 69): slot k of track t (t < 0: GROUP -1 - t) made a pure delay of `samples` (INS_TEST_DELAY) in
     // the song playing, its lines made as setSnapshot makes them (not thread safe against process()); the PDC's delay now
     void testLatency(int t, int k, int samples);
@@ -992,6 +994,9 @@ private:
 
     // status: a triple buffer, written by the audio thread, read by the message thread
     TapBank tapBank;
+    mutable RackLook rackLook;                      // (what it has seen is no part of the sound)
+    void lookBegin();                               // whether a rack is watched, and which voice is its lamps'
+    RackLook* looksAt(const Voice& v, int op) const; // rackLook for that voice and its operator, else null
     Status st;
     mutable Status sbuf[3];
     int sBack = 0;

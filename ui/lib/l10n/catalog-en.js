@@ -1998,6 +1998,17 @@ rack-fx-kind-wear = Wear
 rack-fx-kind-spectral = Spectral
 rack-fx-kind-string = String
 rack-fx-kind-yours = Yours
+rack-lamp-level = { $name } level
+rack-lamp-volt = { $name } voltage
+rack-lamp-open = { $name } amount
+rack-lamp-cut = { $name } cutoff
+rack-lamp-pulse = { $name } pulse
+rack-lamp-stage = Stage { $name }
+rack-lamp-key = Key down
+rack-lamp-set = { $name } switch
+rack-lamp-lit = { $lamp } lamp, lit
+rack-lamp-off = { $lamp } lamp, off
+rack-lamp-blind = { $lamp } lamp, not measured here
 `,
 `command-transport-toggle-doc = Play or stop the song.
 command-transport-toggle-label = Play or stop

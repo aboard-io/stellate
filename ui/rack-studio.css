@@ -40,6 +40,7 @@
 /* (printed on the panel over its controls: only what can be turned in it takes a hand) */
 .rk-table { top: 0; height: 100%; pointer-events: none; }
 .rk-table :is(button, .hw-ctl, .pt-sw, .rk-sw, [data-rk-jack], [data-rk-stage]) { pointer-events: auto; }
+.rk-cols { position: absolute; left: 0; }
 .rk-row { position: absolute; left: 0; width: 100%; }
 .rk-row > span { position: absolute; top: 0; height: 100%; }
 

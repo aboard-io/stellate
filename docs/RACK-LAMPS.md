@@ -1,0 +1,42 @@
+# The lamps of a rack
+
+Every module of every rack has at least one lamp. A lamp shows the sound that is playing and is dark when nothing sounds.
+Its brightness is the reading, smooth from nothing to full. `ui/kit/rack-faces.js` (`lamps`) decides which a module has, by
+rule, so a user's own module or an effect used as one gets its lamps the same way.
+
+| Colour | Kind | What it shows |
+| --- | --- | --- |
+| Red | level | How loud a sound is. A mixer's burns white past full scale |
+| Amber, green | volt | A voltage: amber above nought, green below, brighter the further from it |
+| Amber | open, cut | How far a gate or an amplifier is open; a filter's cutoff, 30 Hz to 16 kHz |
+| Blue | pulse, stage, key, set | A gate or clock; the stage a sequencer is on; a key held; a switch that is on |
+
+Colours are those of the cords. On the 100 the red caps of START and the stages are themselves the lamps, as on the real one.
+
+| Module | Before | Now |
+| --- | --- | --- |
+| Oscillators, noise, voices, drums, strings and pipes | none | level of what leaves it |
+| LFOs, envelopes, slopes, random, sample and hold, offsets, attenuators | 281, 266, 257, 208 ENVELOPE and RANDOM | the voltage at each output, or one for several |
+| Filters | none | cutoff, and level out |
+| VCAs, gates, low pass gates | 292, 208 GATES, 110 | how far each is open; level out, but for those three |
+| Mixers | 207 | level of each channel after its slider, and of the mix |
+| Outputs | none | level, left and right |
+| Effects: delay, reverb, phaser, shifter, folder, drive, body | none | level in, level out |
+| Filter banks | 296 | level out; the 296 its strongest band too |
+| Sequencers, switches, trigger patterns | 960, 962, 245, 246, 248, 208, 123 | one a stage, and the clock |
+| Clocks, dividers, detectors, triggers | 230, 140, 208 PULSER | each pulse |
+| Keyboards, ribbon, touch | none | a key held; pressure or velocity |
+| Multiples, matrices, control panels | none | the strongest of what passes |
+| Orrery, Quintet, Walnut, Silverfish, Field Case, Model D | their own | unchanged (`ui/kit/classic-panel.js`) |
+
+## How it is measured
+
+The page sends the engine a list of outputs (`rackLook`, at most 128). The engine looks at them every eighth sample of one
+voice, the newest whose key is down, and sends the least, the most and the last of each 30 times a second
+(`src/stellate88/RackLook.h`). Nothing is allocated on the audio thread, nothing is measured when no rack is on screen, and
+watching changes no sample (`tests/lamp-taps.test.mjs`). A chord's other voices are not shown.
+
+The key and switch lamps are the page's own knowledge. With an older engine, and in lessons, the page works out the control
+side itself; what it cannot know has a line across it.
+
+`node tests/browser/rack-lamps.mjs` checks that each module has a lamp, clear of every control, jack, screw and word.

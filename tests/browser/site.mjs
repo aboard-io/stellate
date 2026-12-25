@@ -33,7 +33,10 @@ export async function serve(dir, change = (/** @type {string} */ path, /** @type
 
 const given = /^https?:/.test(process.argv[2]||'') ? process.argv[2] : null;
 /** the site the script tests: ui/ as it stands, or the deployed copy for a pwa-* script */
-export const site = given || await serve(join(root, /[\\/]pwa-/.test(process.argv[1]) ? 'dist/web' : 'ui'));
+// (S88_ENGINE_DIR=build: with the engine built there, as the node tests take it)
+const engine = process.env.S88_ENGINE_DIR ? join(root, process.env.S88_ENGINE_DIR) : null;
+const built = (/** @type {string} */ path, /** @type {Buffer} */ data) => (/^[\\/]s88engine\.(js|wasm)$/.test(path) ? readFileSync(join(/** @type {string} */ (engine), path)) : data);
+export const site = given || await serve(join(root, /[\\/]pwa-/.test(process.argv[1]) ? 'dist/web' : 'ui'), engine ? built : undefined);
 /** the page that opens: the song, the library and everything else on one plane */
 // Editor fixtures use the known tracks and recording in River. Use site for a new user.
 export const home = (at='') => {

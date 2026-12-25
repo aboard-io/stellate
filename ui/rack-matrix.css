@@ -35,8 +35,6 @@
 .mx-link[aria-pressed="true"] { border-color: var(--l); background: var(--l); }
 .mx-link[aria-pressed="true"] path { stroke: #ffffff; }
 
-.mx-lamps { position: absolute; }
-.mx-lamps .rkf-lamps { position: static; transform: none; }
 .mx-jack { position: absolute; display: flex; justify-content: center; }
 .mx-jack .rk-jack { min-width: 0; width: 100%; }
 /* a note sounding above or below the three octaves printed */

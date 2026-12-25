@@ -77,6 +77,7 @@ struct Rack : Unit {
         for (int i = 0; i < 8; ++i) out[2 + i] = std::isfinite(m.auxOut[i]) ? std::min(32.f, std::max(-32.f, m.auxOut[i])) : 0.f;
         quiet = std::max(std::fabs(y[0]), std::fabs(out[1])) < 3e-5f ? quiet + 1 : 0;
     }
+    void setLook(RackLook* l) override { m.setLook(l); }
     bool done() const override { return !bound || quiet > int(.1 * sr); }
 };
 

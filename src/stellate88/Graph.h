@@ -112,6 +112,8 @@ public:
     bool ready() const { return leaving && fade <= 0; }
     void take(Runtime& was, const Context&);
     double energy() const, work() const, lost() const;
+    // a rack's lamps (RackLook.h): each control block, this voice's or null
+    void setLook(RackLook* l);
     void keepBooks(bool on) { for (auto& s : st) if (s.u) s.u->books = on; }
     Unit* unitAt(int slot) { return st[size_t(slot)].u.get(); }
     unit::Joints& jointsOf() { return joints; }
@@ -148,6 +150,8 @@ private:
     Shared* shared = nullptr;
     float part = 1, partStep = 0; // (a voice) its share of what the instrument's effects give (Decl::spread)
     bool waits() const;           // it is the last note, and one of them still sounds
+    RackLook* look = nullptr;
+    void lookNow();
     Expr still;
     unit::NoteOn note;
     float src[S_COUNT] = {};
