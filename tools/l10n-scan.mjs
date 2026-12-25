@@ -22,10 +22,10 @@ const local = {
   'daw-rows.js': ['name', 'f'],
   'daw.js': ['env', 'pickOne']
 };
-const screen = /^(?:room|surface|daw|finder)/;
+const screen = /^(?:room|surface|daw|finder|library-view)/;
 // In these files every text that looks like words is reported, wherever it stands. Text that is not for reading, or is
 // kept in the song, is listed in tools/l10n-data.txt.
-const strict = /^(?:(?:room-|surface|daw|finder|browse|home|rooms|audition).*|kit\/(?:plain|controls))\.js$/;
+const strict = /^(?:(?:room-|surface|daw|finder|library-view|browse|home|rooms|audition).*|kit\/(?:plain|controls))\.js$/;
 const wordy = /^\d+ [a-z]{2}|(?:^|[^A-Za-z-])[A-Z][a-z]|[a-z] [a-z]|^ [a-z]|^[a-z]+, |%$/;
 const markup = /^\s*[<.#]|^color-mix|gradient\(|^\d+ \d+px|Avenir|^use strict$/;
 // calls whose arguments are names, and properties and assignments that hold styles or keys

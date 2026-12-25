@@ -19,8 +19,9 @@ To open a rack and play it:
    The groups appear, such as **Eurorack** and **Walnut**.
 3. Click a group.
 4. Click a rack, for example **Acid case** in **Eurorack**.
+5. Click **Open**.
    The rack opens on a new track of the song.
-5. Click a key of the keyboard at the foot.
+6. Click a key of the keyboard at the foot.
    You hear the rack. **Hold** keeps a key down until you play another.
 
 **Close** in the bar goes back to the song, and the track stays there. Its notes are in the tab **Notes**, as for any other track. Undo takes the track out.

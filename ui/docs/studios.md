@@ -42,6 +42,7 @@ To open a studio:
    The groups appear.
 3. Click a group, for example **Beats and lines**.
 4. Click Acid Line.
+5. Click **Open**.
    The studio fills the window, with its first step.
 
 To leave, click **Close** in the bar, or press Escape. Your own song has not changed.
@@ -108,10 +109,11 @@ To do a lesson on bass:
 1. Open the finder, and click **Learn**.
 2. Click **Lessons**.
 3. Click **Bass**.
+4. Click **Start**.
    The first lesson appears, with what to write at the left.
-4. Click **Hear the example**.
-5. Click in the grid to write a note in each bar.
-6. Click **Hear mine** to listen to it.
+5. Click **Hear the example**.
+6. Click in the grid to write a note in each bar.
+7. Click **Hear mine** to listen to it.
    The lesson says what is right and what is missing.
 
 ## Drone Lab

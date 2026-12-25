@@ -1,4 +1,4 @@
-// Studio's library as an Atlas Source. Pass the ready S88Browse, S88LibraryFamilies,
+// Studio's library as an Atlas Source, for the Map and for the library beside the song. Pass the ready S88Browse, S88LibraryFamilies,
 // patchOf(entry), l10n, song() and the indexes for songs, films, photos, docs
 // and the manual's book. Recreate on a change of lists or language. The live
 // song has its own watch/touch. No page, file system or command registry here.
@@ -36,14 +36,19 @@ function group(list, key) {
 }
 
 // Folder keys belong to the catalog, never to the translated labels.
-// Only the immediate children are made on opening a folder.
-function folder(id, name, children) {
-  return { id, name, children, kind: 'folder' };
+// Only the immediate children are made on opening a folder. So a folder is
+// told how many things are in it, at any depth, and the icon that stands for it.
+function folder(id, name, children, total, icon) {
+  return { id, name, children, total, icon, kind: 'folder' };
 }
 
 function family(base, key, name, entries) {
-  return folder(base + '/@' + key, name, () => entries.map(e => item(base, e)));
+  return folder(base + '/@' + key, name, () => entries.map(e => item(base, e)),
+    entries.length, entries[0]?.icon);
 }
+const sum = list => list.reduce((n, f) => n + f.total, 0);
+const within = (id, name, list, icon = list[0]?.icon) =>
+  folder(id, name, () => list, sum(list), icon);
 
 const scriptKinds = {
   lessons: 'lesson', effects: 'effect', instruments: 'instrument', voices: 'voice',
@@ -56,7 +61,7 @@ function kindOf(e) {
     case 'sounds': return 'instrument';
     case 'effects': return 'effect';
     case 'parts':
-      if (['wear', 'effects'].includes(e.item.kind)) return 'effect';
+      if (e.item.kind === 'effects') return 'effect';
       return e.item.kind === 'mangles' ? 'mangle' : 'preset';
     case 'genres': return 'genre';
     case 'scripts': return scriptKinds[e.id.split('/')[0].slice(4)] || 'spl';
@@ -64,6 +69,7 @@ function kindOf(e) {
     case 'racks': return 'rack';
     case 'learn': return e.src.kind === 'tutorial' ? 'tutorial' : 'lesson';
     case 'studios': return 'studio';
+    case 'commands': return 'command';
   }
 }
 
@@ -113,7 +119,7 @@ function sounds(groups, options, msg) {
   const model = add(instruments, models, [
     'keys', 'plucked', 'bowed', 'wind', 'brass', 'organs', 'struck', 'built'
   ]);
-  if (model.length) out.push(folder(base + '/@models', made[0], () => model));
+  if (model.length) out.push(within(base + '/@models', made[0], model));
   return out.concat(add(bins, made, [
     'models', 'voices', 'analogue', 'fm', 'wavetable', 'shaper', 'spectra',
     'wild', 'neural', 'drones', 'kits', 'sampled', 'gm'
@@ -136,7 +142,7 @@ function songs(groups, index, msg) {
       const node = item(base, e || { id, name: d.name, about: d.about, shelf: 'songs' });
       node.disk = d;
       return node;
-    })));
+    }), index.filter(named).length, 'pSong'));
   return out;
 }
 
@@ -149,13 +155,15 @@ function genre(e, msg) {
 
 function genres(f, title, msg) {
   const id = 'lib/genres/@' + f.id;
+  const styles = f.items.filter(named);
   return folder(id, title(f.name), () => {
-    const traditions = group(f.items.filter(named), e => e.src.raw.tradition);
+    const traditions = group(styles, e => e.src.raw.tradition);
     return Array.from(traditions, ([key, entries]) => {
       entries.sort((a, b) => a.src.raw.year - b.src.raw.year || byName(a, b));
-      return folder(id + '/' + key, key || title(f.name), () => entries.map(e => genre(e, msg)));
+      return folder(id + '/' + key, key || title(f.name),
+        () => entries.map(e => genre(e, msg)), entries.length, entries[0].icon);
     });
-  });
+  }, styles.length, styles[0].icon);
 }
 
 function documentNode(doc) {
@@ -172,7 +180,8 @@ function documentNode(doc) {
 function manual(docs, book) {
   const parts = group(docs.filter(d => d.title?.trim()), d => d.part);
   return book.parts.filter(p => parts.has(p.id)).map(p =>
-    folder('lib/manual/@' + p.id, p.title, () => parts.get(p.id).map(documentNode)));
+    folder('lib/manual/@' + p.id, p.title, () => parts.get(p.id).map(documentNode),
+      parts.get(p.id).length, 'studyCode'));
 }
 
 function media(list, type, name) {
@@ -180,58 +189,66 @@ function media(list, type, name) {
   return folder(base, name, () => list.map((file, k) => ({
     id: base + '/' + file.id, name: file.name, kind: file.poster ? 'film' : 'image',
     note: brief(file.note || file.title || name), file, k
-  })));
+  })), list.filter(named).length, type === 'clips' ? 'filmFront' : 'pVid');
 }
 
 function shelves(options, msg) {
   const { browse, songs: disks = [], films = [], photos = [], docs = [], folders } = options;
   const groups = id => (browse.shelves.find(s => s.id === id)?.families || [])
     .filter(f => named(f) && f.items.some(named));
-  const parts = groups('parts');
-  const effect = f => ['effects', 'wear'].includes(f.items[0].item.kind);
   const sound = groups('sounds'), song = groups('songs');
-  // Aging and wear refer to the same machines. Keep the preset's id.
-  const fx = groups('effects').filter(f => !f.items[0].id.startsWith('aging:'));
-  const extra = parts.filter(f => !effect(f));
   const scores = song.filter(f => f.items[0].src?.kind === 'repertoire');
-  const rooms = [...groups('studios'), ...groups('racks'), ...groups('learn')];
   const list = [];
-  function shelf(key, name, families, first) {
+  // First what is made for the shelf, then its families as the library has them.
+  function shelf(key, families, first) {
     if (!families.length && !first) return;
     const base = 'lib/' + key;
-    list.push(folder(base, name, () => {
-      const before = first ? first() : [];
-      return before.concat(families.map(f => family(base, f.id, folders.title(f.name), f.items)));
-    }));
+    const kids = () => (first ? first() : []).concat(families.map(f =>
+      family(base, f.id, folders.title(f.name), f.items.filter(named))));
+    const icon = key === 'manual' ? 'studyCode' : browse.shelves.find(s => s.id === key)?.icon;
+    const total = families.reduce((n, f) => n + f.items.filter(named).length, 0);
+    list.push(folder(base, folders.shelf(key).name, kids, total, icon));
+    return list.at(-1);
   }
   if (options.song) list.push({
-    id: 'song', name: msg('library-this-song'), kind: 'song',
+    id: 'song', name: msg('library-this-song'), kind: 'song', icon: 'pSong',
     children: !!options.song().sections?.length
   });
-  const hasSongs = disks.some(named) || song.some(f => f.name === 'Yours');
-  shelf('songs', msg('shelves-songs'), scores, hasSongs ? () => songs(song, disks, msg) : null);
-  shelf('sounds', msg('shelves-sounds'), extra,
-    sound.length ? () => sounds(sound, options, msg) : null);
-  shelf('effects', msg('shelves-effects'), fx.concat(parts.filter(effect)));
+  if (sound.length) {
+    const made = shelf('sounds', [], () => sounds(sound, options, msg));
+    made.total = sound.reduce((n, f) => n + f.items.filter(named).length, 0);
+  }
+  shelf('effects', groups('effects'));
+  shelf('parts', groups('parts'));
+  const mine = song.find(f => f.name === 'Yours');
+  if (disks.some(named) || mine || scores.length) {
+    const all = shelf('songs', scores, () => songs(song, disks, msg));
+    all.total += disks.filter(named).length + (mine?.items.length || 0);
+  }
   const styles = groups('genres');
-  if (styles.length) shelf('genres', msg('shelves-genres'), [],
-    () => styles.map(f => genres(f, folders.title, msg)));
+  if (styles.length) {
+    const made = shelf('genres', [], () => styles.map(f => genres(f, folders.title, msg)));
+    made.total = styles.reduce((n, f) => n + f.items.filter(named).length, 0);
+  }
+  shelf('racks', groups('racks'));
+  shelf('studios', groups('studios'));
   const video = [];
   if (films.some(named)) video.push(media(films, 'clips', msg('library-films')));
   if (photos.some(named)) video.push(media(photos, 'photos', msg('library-photos')));
-  shelf('pictures', msg('library-films-pictures'), groups('pictures'),
-    video.length ? () => video : null);
-  shelf('scripts', msg('shelves-scripts'), groups('scripts'));
-  shelf('studios', msg('library-studios-rooms'), rooms);
-  if (docs.some(d => d.title?.trim())) {
-    shelf('manual', msg('app-manual'), [], () => manual(docs, options.book));
-  }
+  const pictures = shelf('pictures', groups('pictures'), video.length ? () => video : null);
+  if (pictures) pictures.total += sum(video);
+  shelf('learn', groups('learn'));
+  shelf('scripts', groups('scripts'));
+  shelf('commands', groups('commands'));
+  const pages = docs.filter(d => d.title?.trim()).length;
+  if (pages) shelf('manual', [], () => manual(docs, options.book)).total = pages;
   return list;
 }
 
 const colors = {
   song: '#8a5a12', songs: '#8a5a12', sounds: '#3566bf', effects: '#7a3fa0',
-  genres: '#b8452f', pictures: '#1d7a5f', studios: '#1d7a5f'
+  parts: '#7a3fa0', genres: '#b8452f', pictures: '#1d7a5f', studios: '#1d7a5f',
+  racks: '#1d7a5f', learn: '#1d7a5f'
 };
 const color = id => colors[id.split('/')[1] || id] || '#4d5358';
 const pick = (list, value) => {
@@ -293,6 +310,8 @@ function actions(node, { t, i, thing } = {}) {
     if (!thing || !Number.isInteger(i)) throw Error('film.put: i, thing');
     return both(command('film.put', { i, thing }));
   }
+  // A command that wants to be told more than its name is only read about here.
+  if (shelf === 'commands') return e.use ? both(command('library.use', { id })) : null;
   const use = command('library.use', t == null ? { id } : { id, t });
   if (shelf === 'songs' || shelf === 'genres') return { ...both(use), keep: true };
   if (e.open) {
@@ -378,7 +397,7 @@ function create(options) {
   }
   const shape = {};
   const song = options.song && Song.create(timeline, shape);
-  const top = folder('lib', msg('app-title'), () => shelves(options, msg));
+  const top = folder('lib', options.name || msg('app-title'), () => shelves(options, msg));
   top.aspect = options.aspect || 1.8;
   const nodes = new Map([[top.id, top]]);
   const byEntry = new Map();
@@ -389,7 +408,8 @@ function create(options) {
     if (!p.kids) {
       p.kids = p.children().filter(named);
       for (const n of p.kids) {
-        if (n.entry || n.file || n.id.startsWith('lib/genres/')) n.name = nice(n.name);
+        if (n.kind !== 'command' && (n.entry || n.file || n.id.startsWith('lib/genres/')))
+          n.name = nice(n.name);
         if (n.disk && n.note) n.note = description(n.note);
         nodes.set(n.id, n);
         if (n.entry) byEntry.set(n.entry.id, n);
@@ -484,19 +504,34 @@ function create(options) {
     return out;
   }
 
-  // The Finder and old links use catalog ids. Index only on demand,
-  // just as for a search. Folder ids from the old packing need no table.
+  // The library beside the song and old links use catalog ids. Only the one
+  // shelf is opened to look. Folder ids from the old packing need no table.
   function place(id) {
-    if (isSong(id) || id === 'lib' || id.startsWith('lib/')) return id;
+    if (isSong(id) || id === 'lib') return id;
+    if (id.startsWith('lib/')) {
+      try { return find(id).id; } catch { /* It may have moved to another shelf. */ }
+      return placeOf(id.split('/').slice(2).join('/'));
+    }
     if (id.startsWith('manual.')) return 'lib/manual/' + id.slice(7);
     if (/^sounds\/[a-z]+$/.test(id)) return 'lib/sounds/@' + id.slice(7);
+    if (id === 'sounds.drum-kits') return 'lib/sounds/@kits';
     const shelf = id.split('.')[0];
     if (children(top).some(n => n.id === 'lib/' + shelf)) {
       const base = 'lib/' + shelf;
       if (id === shelf) return base;
       return children(find(base)).find(n => n.id === base + '/@' + id)?.id || base;
     }
-    searchable ??= index(top);
+    return placeOf(id);
+  }
+
+  function placeOf(name) {
+    const { id, shelf } = browse.get(name) || {};
+    function visit(p) {
+      const kids = children(p);
+      return byEntry.has(id) || kids.some(n => n.kind === 'folder' && visit(n));
+    }
+    children(top);
+    if (shelf && nodes.has('lib/' + shelf)) visit(nodes.get('lib/' + shelf));
     return byEntry.get(id)?.id;
   }
 
@@ -559,6 +594,13 @@ function create(options) {
       return isSong(id) ? both(command('go.song')) : actions(find(id), context);
     },
     entry(id) { return find(id).entry; },
+    // Of a folder, how many things are in it at any depth.
+    total: id => find(id).total || 0,
+    icon(id) {
+      const { icon, entry, doc, file } = find(id);
+      if (icon || entry?.icon) return icon || entry.icon;
+      return id.startsWith('lib/commands') ? 'grid16' : doc ? 'studyCode' : file ? 'pVid' : 'pSong';
+    },
     picture(id, rev) {
       if (isSong(id)) return '';
       const n = find(id);

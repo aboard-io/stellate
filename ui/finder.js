@@ -1,65 +1,518 @@
-// THE FINDER: the tree of ui/browse.js as a list beside the song. A shelf,
-// its families, their things; or whatever a few words find, by shelf. What is chosen stands at the foot, with what can be done
-// with it, whether it was chosen here or on the plane. Defines S88Finder: a function of the page's helpers and what the page does.
+// THE LIBRARY BESIDE THE SONG. It shows the space that the Map shows (ui/library-view.js) as the columns of ui/lib/atlas:
+// the way back and the path, the search, a list, and under it the thing that is chosen, with what can be done with it.
+// A narrow panel has one list at a time and a wide one has two.
+//
+// The first list is drawn here, at once, from ui/browse.js. The columns and the previews are loaded after it, and take its
+// place. What a search finds is a list of this file too: it is in groups, by shelf, and lies over the columns.
+// Defines S88Finder(g, page): the page's helpers, and what the page does (ui/surface.js, where it is made).
 (function () {
 'use strict';
-const msg = window.S88L10n.t;
-const shelves = {
-  sounds: { name: () => msg('shelves-sounds'), about: () => msg('shelves-sounds-about') },
-  effects: { name: () => msg('shelves-effects'), about: () => msg('shelves-effects-about') },
-  parts: { name: () => msg('shelves-parts'), about: () => msg('shelves-parts-about') },
-  songs: { name: () => msg('shelves-songs'), about: () => msg('shelves-songs-about') },
-  genres: { name: () => msg('shelves-genres'), about: () => msg('shelves-genres-about') },
-  racks: { name: () => msg('shelves-racks'), about: () => msg('shelves-racks-about') },
-  studios: { name: () => msg('shelves-studios'), about: () => msg('shelves-studios-about') },
-  pictures: { name: () => msg('shelves-pictures'), about: () => msg('shelves-pictures-about') },
-  learn: { name: () => msg('shelves-learn'), about: () => msg('shelves-learn-about') },
-  scripts: { name: () => msg('shelves-scripts'), about: () => msg('shelves-scripts-about') },
-  commands: { name: () => msg('shelves-commands'), about: () => msg('shelves-commands-about') },
-};
-const P = window.S88Plain, { h, icon } = P;
+const W = window, msg = W.S88L10n.t;
+const { h, icon, menu } = W.S88Plain;
+const FILES = ['columns', 'text-view', 'columns-view'].map(f => 'lib/atlas/' + f + '.js')
+  .concat('lib/atlas/columns-view.css');
+const ROOT = 'lib', KEEP = 's88.library.width';
+const FEW = 6, MOST = 200; // (of a group of what was found, at first and when it is opened)
+const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
+const isWhole = e => e.shelf === 'songs' || e.shelf === 'genres';
 
-const shelfLbl = s => s ? shelves[s.id]?.name() || s.name : '';
-const shelfAbout = s => s ? shelves[s.id]?.about() || s.about : '';
-const famLbl = name => window.S88LibraryFamilies.title(name);
-window.S88Finder = (g, page) => {
-const B = g.browse, Icons = window.S88Icons, pic = (e, size) => /^synth:/.test(e.icon || '') ? h('span', { class: 'ic' }, icon(e.icon, size + 2)) : h('span', { class: 'ic', html: (e.icon && Icons.svg(e.icon, size)) || '' });
-let q = '', at = '', e = null, shut = true, more = '';
-const field = window.S88L10n.el(h('input', { class: 'pl-in', type: 'search', spellcheck: 'false' }), 'finder-search'), way = h('nav', { class: 'way', 'aria-label': msg('app-shelf') }), list = h('div', { class: 'list' }), hand = h('section', { class: 'hand', 'aria-label': msg('app-chosen') });
-const el = h('aside', { class: 'finder', 'aria-label': msg('app-library') }, h('div', { class: 'top' }, field, h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('app-close-library'), onclick: () => close() }, icon('close', 16))), way, list);
-const row = (x, note) => h('button', { type: 'button', class: 'row' + (e && e.id === x.id ? ' on' : '') + (B.on === x.id ? ' playing' : ''), 'data-id': x.id, 'aria-pressed': String(!!e && e.id === x.id), onclick: () => pick(x), ondblclick: () => act(x) }, pic(x, 18), h('span', null, x.name), note !== '' && h('small', null, note || x.says));
-const shelfOf = id => B.shelves.find(s => s.id === id), famOf = id => B.family(id);
-function paint(top) {
-  if (shut) return; const s = shelfOf(at.split('.')[0]), f = at.includes('.') && famOf(at), was = list.scrollTop, had = document.activeElement && list.contains(document.activeElement) ? document.activeElement.dataset.id : null; let out = [];
-  way.setAttribute('aria-label', msg('app-shelf')); hand.setAttribute('aria-label', msg('app-chosen')); el.setAttribute('aria-label', msg('app-library'));
-  const closeBtn = el.querySelector('.top button'); if (closeBtn) closeBtn.setAttribute('aria-label', msg('app-close-library'));
-  way.replaceChildren(...(at ? [h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => to('') }, msg('app-library')), h('i', null, '\u203a'), f ? h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => to(s.id) }, shelfLbl(s)) : h('b', null, shelfLbl(s)), ...(f ? [h('i', null, '\u203a'), h('b', null, famLbl(f.name))] : [])] : []));
-  if (q) { const hits = B.search(q), here = page.own(q), groups = [...(here.length ? [[msg('app-in-this-song'), here]] : []), ...B.shelves.filter(x => x.id !== 'commands').map(x => [shelfLbl(x), hits.filter(y => y.shelf === x.id), x.id]), [msg('app-manual'), page.chapters(q)], [msg('app-commands'), hits.filter(y => y.shelf === 'commands'), 'commands']].filter(x => x[1].length); if (s) { const i = groups.findIndex(x => x[2] === s.id); if (i > 0) groups.unshift(...groups.splice(i, 1)); } // (the shelf that is open comes first)
-   
-    g.found = new Set(hits.map(x => x.id)); for (const [name, l, id] of groups) { const n = groups.length === 1 || more === name ? 200 : 6; out.push(h('h3', null, name, h('small', null, l.length)), ...l.slice(0, n).map(x => row(x, id && x.family !== x.says ? x.family : x.says))); if (l.length > n) out.push(h('button', { type: 'button', class: 'more', onclick: () => { more = name; paint(); } }, msg('app-all', { n: l.length }))); }
-    if (!out.length) out = [h('p', { class: 'none' }, msg('app-nothing-found'))]; }
-  else { g.found = null; if (f) out = f.items.map(x => row(x)); else if (s) out = s.families.map(x => h('button', { type: 'button', class: 'row fam', 'data-id': x.id, onclick: () => to(x.id) }, pic(x.items[0], 18), h('span', null, famLbl(x.name)), h('small', null, x.items.length)));
-    else out = B.shelves.map(x => h('button', { type: 'button', class: 'row shelf', 'data-id': x.id, onclick: () => to(x.id) }, pic(x, 22), h('span', null, h('b', null, shelfLbl(x)), h('em', null, shelfAbout(x))), h('small', null, x.n))).concat(h('button', { type: 'button', class: 'row shelf', onclick: () => page.fly('manual') }, pic({ icon: 'studyCode' }, 22), h('span', null, h('b', null, msg('app-manual')), h('em', null, msg('app-manual-about'))), h('small', null, page.chapters('').length || ''))); }
-  list.replaceChildren(...out); list.scrollTop = top ? 0 : was; if (had) { const b = list.querySelector('[data-id="' + CSS.escape(had) + '"]'); if (b) b.focus({ preventScroll: true }); } page.dirty();
+W.S88Finder = (g, page) => {
+const B = g.browse, families = W.S88LibraryFamilies;
+let shut = true;
+let words = '', from = '', more = ''; // what is searched for, the shelf it was asked in, and the group shown whole
+let node = ROOT, chosen = null;       // the place, by its id in the space; and the thing of the library that it is, if it is one
+let auto = '';                        // what the next preview does by itself: 'hear' or nothing
+let twice = '';                       // what was pressed when it was already chosen
+let view, source, space, previews, current, loading, reaching = 0;
+// (what the columns ask of a map: its space, and how its words look)
+const place = { space: null, model: { set: { get type() { return type(); }, ground: 'white' } } };
+
+// ---- the page of it
+const field = W.S88L10n.el(h('input', { class: 'pl-in', type: 'search', spellcheck: 'false',
+  autocomplete: 'off' }), 'finder-search');
+const closer = h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => close() }, icon('close', 16));
+const back = h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => up() }, icon('back1', 18));
+const way = h('nav', { class: 'way' });
+const top = h('div', { class: 'where-in' }, back, way);
+const list = h('div', { class: 'found', role: 'listbox' });
+const body = h('div', { class: 'space' }, list);
+const status = h('p', { class: 'said', role: 'status' });
+const edge = h('div', { class: 'widen', role: 'separator', 'aria-orientation': 'vertical', tabindex: 0 });
+const el = h('aside', { class: 'finder' },
+  h('div', { class: 'top' }, field, closer), top, body, status, edge);
+
+/** the names that are said of its parts, in the language of the page */
+function name() {
+  for (const [e, words] of [
+    [el, msg('app-library')], [closer, msg('app-close-library')], [back, msg('library-back')],
+    [way, msg('app-shelf')], [list, msg('app-library')], [edge, msg('finder-width')]
+  ]) e.setAttribute('aria-label', words);
 }
-function to(id) { at = id; q = field.value = ''; more = ''; paint(true); }
-/** chosen: it is at the foot, and heard if it can be */
-function pick(x, quiet) { if (x.go) return x.go(); e = x; if (!quiet && x.hear && B.on !== x.id) B.hear(x); page.chosen(x, quiet); paint(); paintHand(); }
-const act = x => { if (x.go) return x.go(); if (x.open) return page.enter(x); if (x.use) return B.use(x, g.U.t); };
-function paintHand() { if (!e || shut) { hand.replaceChildren(); hand.hidden = true; el.style.setProperty('--hand-h', '0px'); return; } hand.hidden = false; const on = B.on === e.id, t = g.track(), whole = e.shelf === 'songs' || e.shelf === 'genres' || e.shelf === 'commands';
-  hand.replaceChildren(h('header', null, pic(e, 30), h('span', null, h('b', null, e.name), h('small', null, [shelfLbl(shelfOf(e.shelf)), famLbl(e.family)].filter(Boolean).join(', '))), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('app-put-away'), onclick: () => put(null) }, icon('close', 15))), e.about && h('p', null, e.about),
-    h('div', { class: 'acts' }, e.hear && h('button', { type: 'button', class: 'pl-b', 'data-k': 'hear', 'aria-pressed': String(on), onclick: () => B.hear(e) }, on ? h('i', { class: 'sq' }) : icon('audio', 17), on ? msg('app-stop') : msg('app-hear')), e.use && h('button', { type: 'button', class: 'pl-b go', 'data-k': 'use', onclick: () => B.use(e, g.U.t) }, whole ? e.verb : msg('app-use-on', { name: g.nice(t.name) })), e.open && h('button', { type: 'button', class: 'pl-b' + (e.use ? '' : ' go'), 'data-k': 'open', onclick: () => page.enter(e) }, e.shelf === 'learn' ? msg('app-start') : msg('app-open')), e.shelf === 'genres' && h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'change', onclick: () => g.enter('room:compose?genre=' + e.src.raw.name) }, msg('app-change-it-first')), e.del && h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'del', title: msg('app-throw-away'), 'aria-label': msg('finder-throw-away', { name: e.name }), onclick: ev => window.S88Plain.menu(ev.currentTarget, [{ head: msg('finder-throw-away-for-good', { name: e.name }) }, { label: msg('app-throw-away'), bad: true, go: async () => { const n = e.name; await B.remove(e); put(null); g.say(msg('finder-is-gone', { value: n })); } }], { label: msg('app-throw-away') }) }, icon('bin', 16)), h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'show', title: msg('finder-where-it-stands-on-the-plane'), onclick: () => page.show(e) }, icon('search', 16), msg('app-show'))));
-  requestAnimationFrame(() => { if (!hand.hidden && hand.offsetHeight) el.style.setProperty('--hand-h', hand.offsetHeight + 22 + 'px'); }); }
-const put = x => { e = x; if (!x) B.stop(); paint(); paintHand(); page.dirty(); };
-function open(id, words) { shut = false; document.body.classList.add('finding'); if (id != null) at = id; if (words != null) field.value = q = words; paint(true); paintHand(); field.focus({ preventScroll: true }); field.select(); page.dirty(); page.room(); }
-function close() { shut = true; g.found = null; hand.hidden = true; el.style.setProperty('--hand-h', '0px'); document.body.classList.remove('finding'); page.dirty(); page.room(); if (el.contains(document.activeElement)) document.activeElement.blur(); }
-let wait = 0; field.addEventListener('input', () => { clearTimeout(wait); wait = setTimeout(() => { q = field.value.trim(); more = ''; paint(true); }, 70); });
-el.addEventListener('keydown', ev => { ev.stopPropagation(); const rows = [...list.querySelectorAll('.row')], i = rows.indexOf(document.activeElement);
-  if (ev.key === 'Escape') { ev.preventDefault(); if (field.value) { field.value = q = ''; paint(true); field.focus(); } else if (at) { to(at.includes('.') ? at.split('.')[0] : ''); field.focus(); } else close(); }
-  else if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); const n = rows[ev.key === 'ArrowDown' ? i + 1 : i - 1]; if (n) { n.focus(); const x = B.get(n.dataset.id); if (x) pick(x); } else if (ev.key === 'ArrowUp') field.focus(); }
-  else if (ev.key === 'Enter' && document.activeElement === field && rows[0]) { ev.preventDefault(); rows[0].focus(); rows[0].click(); }
-  else if (ev.key === 'Enter' && i >= 0 && e && rows[i].dataset.id === e.id) { ev.preventDefault(); act(e); } });
-return { el, hand, open, close, put, pick, to, paint: () => { paint(); paintHand(); }, get shut() { return shut; }, get at() { return at; }, get chosen() { return e; } };
+
+// ---- how wide it is
+const type = () => parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1;
+let wide = 0; // (0: as the window is)
+try { wide = Number(localStorage.getItem(KEEP)) || 0; } catch { /* it is as the window is */ }
+const least = () => Math.round(Math.min(250 * type(), innerWidth * .6));
+const most = () => Math.max(least(), Math.round(innerWidth * .6));
+const width = () => Math.round(clamp(wide || clamp(innerWidth * .24, 272 * type(), 340 * type()), least(), most()));
+let now = 0; // (as it is on the page. Asked for at every frame that the song is drawn in)
+function measure() {
+  const w = width();
+  if (w === now) return;
+  now = w;
+  document.documentElement.style.setProperty('--finder-w', w + 'px');
+  edge.setAttribute('aria-valuemin', least());
+  edge.setAttribute('aria-valuemax', most());
+  edge.setAttribute('aria-valuenow', w);
+}
+function widen(w, keep) {
+  wide = clamp(Math.round(w), least(), most());
+  measure();
+  page.dirty();
+  if (!keep) return;
+  try { localStorage.setItem(KEEP, String(wide)); } catch { /* it is as wide until the page is closed */ }
+  page.room();
+}
+const rtl = () => document.documentElement.dir === 'rtl';
+edge.onkeydown = ev => {
+  const step = { ArrowRight: 16, ArrowLeft: -16 }[ev.key];
+  if (!step) return;
+  ev.preventDefault();
+  widen(width() + (rtl() ? -step : step), true);
 };
-window.S88Finder.shelfLabel = shelfLbl;
+edge.onpointerdown = ev => {
+  if (ev.button) return;
+  ev.preventDefault();
+  const x = ev.clientX, was = width();
+  edge.setPointerCapture(ev.pointerId);
+  edge.onpointermove = p => widen(was + (rtl() ? x - p.clientX : p.clientX - x));
+  edge.onlostpointercapture = () => { edge.onpointermove = null; widen(width(), true); };
+};
+addEventListener('resize', measure);
+
+// ---- a row: its picture, its name, and a few words or a number
+function fill(row, { id, icon: image, name, says = '', about = '' }) {
+  row.classList.add('row');
+  row.classList.toggle('shelf', !!about);
+  row.classList.toggle('playing', !!B.on && B.on === id);
+  row.dataset.item = id || '';
+  row.replaceChildren(sign(image, about ? 22 : 18),
+    h('span', {}, h('b', {}, name), about && h('em', {}, about)),
+    ...(says === '' ? [] : [h('small', {}, says)]));
+  return [name, says, about].filter(x => x !== '').join(', ');
+}
+const sign = (name, size) => h('span', { class: 'ic', 'aria-hidden': 'true' },
+  /^synth:/.test(name || '') ? icon(name, size + 2)
+    : h('span', { html: name && W.S88Icons.svg(name, size) || '' }));
+
+/** a row of the columns: the thing it is, or a folder and how many are in it */
+function columnRow(row, { name, node: n }) {
+  const e = n.id === ROOT ? null : source.entry(n.id);
+  const shelf = /^lib\/[a-z]+$/.test(n.id) && families.shelf(n.id.slice(4));
+  row.draggable = canDrag(e);
+  return fill(row, { id: e?.id, icon: source.icon(n.id), name, about: shelf?.about,
+    says: e ? (e.says === e.name ? '' : e.says) : source.total(n.id) || '' });
+}
+
+// ---- the first list, and what a search finds
+function option(x, pick, says) {
+  const row = h('div', { role: 'option', tabindex: -1, 'data-id': x.id });
+  row.setAttribute('aria-label', fill(row, { ...x, says: says ?? x.says, about: says == null ? x.about : '' }));
+  row.setAttribute('aria-selected', String(!!x.on));
+  row.draggable = canDrag(x);
+  row.onclick = pick;
+  return row;
+}
+function shelves() {
+  const all = B.shelves.map(s => ({ id: s.id, icon: s.icon, ...families.shelf(s.id),
+    // (the songs on disks, the films and the photos are not counted yet)
+    says: ['songs', 'pictures'].includes(s.id) ? '' : s.n }));
+  if (all.length) all.push({ id: 'manual', icon: 'studyCode', ...families.shelf('manual'),
+    says: page.chapters('').length || '' });
+  return all.map(s => option(s, () => open(s.id)));
+}
+function groups(hits) {
+  const title = id => families.shelf(id).name;
+  const of = id => hits.filter(e => e.shelf === id);
+  const out = [{ name: msg('app-in-this-song'), items: page.own(words) }];
+  for (const { id } of B.shelves) if (id !== 'commands') out.push({ id, name: title(id), items: of(id) });
+  out.push({ id: 'manual', name: title('manual'), items: page.chapters(words) },
+    { id: 'commands', name: title('commands'), items: of('commands') });
+  // The shelf that was open comes first.
+  const i = out.findIndex(x => x.id === from);
+  if (i > 0) out.unshift(...out.splice(i, 1));
+  return out.filter(x => x.items.length);
+}
+function found() {
+  const hits = B.search(words), all = groups(hits);
+  g.found = new Set(hits.map(e => e.id));
+  status.textContent = all.length ? msg('library-items', { count: all.reduce((n, x) => n + x.items.length, 0) })
+    : msg('app-nothing-found');
+  return all.map(({ id, name, items }, k) => {
+    const n = all.length === 1 || more === name ? MOST : FEW;
+    const says = x => id && x.family && x.family !== x.says ? families.title(x.family) : x.says;
+    const rows = items.slice(0, n).map(x =>
+      option({ ...x, on: isChosen(x) }, () => x.go && !/^manual\./.test(x.id) ? x.go() : press(x), says(x)));
+    if (items.length > n) {
+      const rest = h('div', { role: 'option', tabindex: -1, class: 'more', 'aria-selected': 'false' },
+        msg('app-all', { n: items.length }));
+      rest.onclick = () => { more = name; draw(); options()[0]?.focus(); };
+      rows.push(rest);
+    }
+    const head = 'found-' + k;
+    return h('div', { role: 'group', 'aria-labelledby': head },
+      h('h3', { id: head }, name, h('small', {}, items.length)), rows);
+  });
+}
+const isChosen = x => chosen ? chosen.id === x.id : /^manual\./.test(x.id) && node === 'lib/manual/' + x.id.slice(7);
+const options = () => [...list.querySelectorAll('[role=option]')];
+
+/** the list of this file: the shelves until the columns are here, and what is found while there are words */
+function draw(first) {
+  if (shut) return;
+  const on = !!words || !view;
+  const had = list.contains(document.activeElement) && document.activeElement.dataset.id;
+  const at = first ? 0 : list.scrollTop;
+  if (!words) { g.found = null; status.textContent = ''; }
+  list.hidden = !on;
+  list.setAttribute('aria-busy', String(!view && node !== ROOT));
+  list.replaceChildren(...(words ? found() : on && node === ROOT ? shelves() : []));
+  el.classList.toggle('searching', !!words);
+  const rows = options(), here = rows.find(r => r.getAttribute('aria-selected') === 'true') || rows[0];
+  if (here) here.tabIndex = 0;
+  list.scrollTop = at;
+  if (had) rows.find(r => r.dataset.id === had)?.focus({ preventScroll: true });
+  heading();
+}
+
+/** the way back and the path of folders (a thing has its name on its preview). The first list has neither */
+function heading() {
+  const path = (view?.path || []).filter(n => !(n.more & 2));
+  top.hidden = !!words || node === ROOT || path.length < 2;
+  const steps = path.slice(0, -1).map(n => h('button', { type: 'button', class: 'pl-b pl-q',
+    onclick: () => { stay(); view.go(n.id, true); moveTo(n.id); view.focus(); } }, n.name));
+  way.replaceChildren(...steps.flatMap(b => [b, h('i', { 'aria-hidden': 'true' }, '›')]),
+    h('b', { 'aria-current': 'true' }, path.at(-1)?.name || ''));
+}
+
+/** what is heard, in every list. The rows of the columns are kept, so they are only marked */
+function mark() {
+  for (const r of el.querySelectorAll('.row')) r.classList.toggle('playing', !!B.on && r.dataset.item === B.on);
+}
+
+// ---- the columns, and the preview under them
+function ready() {
+  loading ??= load().catch(e => {
+    loading = null;
+    g.say(msg('surface-this-did-not-open', { error: String(e.message || e) }));
+    throw e;
+  });
+  return loading;
+}
+async function load() {
+  await W.S88Rooms.need('library-view.js');
+  const found = await W.S88LibraryView.load(g, FILES);
+  previews = W.S88LibraryView.previews({
+    g, pictures: page.pictures, get source() { return source; },
+    look: () => ({ type: type(), ground: 'white' }),
+    // (a change to the sound of a preview is the preview's own. No command of the song is made of it)
+    edit: ops => previews.current()?.change(ops),
+    open: (n, entry) => page.open(n, entry),
+    done({ whole, track }) {
+      if (track != null && track >= 0) g.U.t = track;
+      if (whole) { close(); put(null); }
+      page.done(whole);
+    },
+    corner
+  });
+  renew(found);
+  await fetchChunk(ROOT);
+  await released();
+  const had = list.contains(document.activeElement);
+  view = W.S88AtlasColumnsView.mount(body, place, columns());
+  view.split.append(list);
+  view.update(ROOT);
+  if (shut) return;
+  draw();
+  if (had && !words) view.focus();
+}
+/** when no press is under way in the first list: a row that is taken out under a finger is never clicked */
+let pressing = false;
+list.addEventListener('pointerdown', () => { pressing = true; });
+for (const kind of ['pointerup', 'pointercancel', 'dragend']) addEventListener(kind, () => { pressing = false; }, true);
+async function released() {
+  while (pressing) await new Promise(r => setTimeout(r, 30));
+}
+/** the space, made again when the lists or the language are others */
+let lists;
+function renew(next = lists) {
+  if (!next) return;
+  lists = next;
+  source = W.S88LibraryView.catalog(lists, page.pictures, { song: false });
+  space?.close();
+  space = W.S88AtlasSpace.create(source, { changed() {
+    for (const tell of waiting.splice(0)) tell();
+    if (view && !shut) view.update(node);
+  } });
+  place.space = space;
+  if (view) reach(node, false).catch(() => {});
+}
+const columns = () => ({
+  bar: true, row: columnRow, keep: 's88.library.preview',
+  get one() { return 479 * type(); },
+  previews: n => !!(n.more & 2),
+  words: {
+    columns: msg('library-columns'), height: msg('finder-preview-height'), use: msg('finder-use-preview'),
+    inside: name => name, preview: name => name,
+    again: name => msg('finder-again', { name }), loading: () => '', failed: () => ''
+  },
+  choose(id, how) {
+    twice = '';
+    choose(id, how !== 'path');
+  },
+  again(id) {
+    twice = id;
+    if (chosen && B.on !== chosen.id) hearNow();
+  },
+  open(n) {
+    if (n.more & 2 && n.id === node) return act();
+    choose(n.id, true);
+    view.go(n.id, !(n.more & 2));
+    view.focus();
+  },
+  preview(n, box) {
+    current = previews.mount(n, box, { auto });
+    auto = '';
+    return current;
+  },
+  moved() { heading(); mark(); }
+});
+
+// A thing far down is reached by the chunks on the way to it, one after another.
+const waiting = [];
+async function fetchChunk(id) {
+  while (!space.peek(id)) {
+    if (space.gone(id)) throw Error(id);
+    const told = new Promise(r => waiting.push(r));
+    space.soon(id, 0);
+    space.end();
+    await told;
+  }
+}
+/** the columns at a place, by the id of the library or of the space. into: a folder is gone into */
+async function reach(id, into) {
+  const mine = ++reaching;
+  await ready();
+  const at = source.place(id) || ROOT;
+  await fetchChunk(ROOT);
+  for (const p of await source.path(at)) await fetchChunk(p);
+  if (into && source.total(at)) await fetchChunk(at);
+  if (mine !== reaching || !view || shut) return;
+  node = at;
+  view.go(at, into && !!source.total(at));
+  draw();
+  page.dirty();
+}
+const stay = () => { reaching++; twice = ''; };
+
+// ---- choosing
+/** what is chosen by hand is heard. A whole song is heard only when no other one plays */
+function choose(id, byHand) {
+  reaching++;
+  moveTo(id);
+  auto = byHand && chosen?.hear && B.on !== chosen.id && !(isWhole(chosen) && g.playing()) ? 'hear' : '';
+}
+function moveTo(id) {
+  node = id;
+  chosen = id.startsWith('lib/') && source.entry(id) || null;
+  page.dirty();
+}
+/** pressed in what was found */
+function press(x) {
+  if (isChosen(x)) {
+    twice = x.id;
+    if (x.hear && B.on !== x.id) hearNow();
+    return;
+  }
+  twice = '';
+  chosen = B.get(x.id);
+  for (const r of options()) {
+    const on = r.dataset.id === x.id;
+    r.setAttribute('aria-selected', String(on));
+    r.tabIndex = on ? 0 : -1;
+  }
+  auto = x.hear && !(isWhole(x) && g.playing()) ? 'hear' : '';
+  page.dirty();
+  reach(x.id).then(() => options().find(r => r.dataset.id === x.id)?.scrollIntoView({ block: 'nearest' })).catch(() => {});
+}
+const hearNow = () => current?.act('hear');
+/** what the first button of the preview does, or, before it is here, what it will do */
+const act = () => current?.act(current.first);
+
+/** the small buttons that only the library beside the song has */
+function corner(n, entry) {
+  const quiet = (k, name, image, onclick) => h('button', { type: 'button', class: 'pl-b pl-q',
+    'data-k': k, title: name, 'aria-label': name, onclick },
+    icon(image, 16));
+  const away = ev => menu(ev.currentTarget, [
+    { head: msg('finder-throw-away-for-good', { name: entry.name }) },
+    { label: msg('app-throw-away'), bad: true, go: async () => {
+      await B.remove(entry);
+      put(null);
+      g.say(msg('finder-is-gone', { value: entry.name }));
+    } }
+  ], { label: msg('app-throw-away') });
+  return [
+    h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'show',
+      title: msg('finder-show-on-map'), onclick: () => page.show(n.id) }, msg('app-map')),
+    entry?.del && quiet('del', msg('finder-throw-away', { name: entry.name }), 'bin', away),
+    quiet('away', msg('app-put-away'), 'close', () => { put(null); view.focus(); })
+  ];
+}
+
+/** X is chosen from outside, or nothing is */
+function put(x) {
+  if (x) return open(x.id);
+  B.stop();
+  if (!chosen && !/^lib\/manual\//.test(node)) return;
+  chosen = null;
+  reaching++;
+  const folder = view?.path.at(-2)?.id || ROOT;
+  node = folder;
+  view?.go(folder, true);
+  draw();
+  page.dirty();
+}
+
+// ---- opening and closing
+function open(id, q) {
+  const was = shut;
+  shut = false;
+  document.body.classList.add('finding');
+  if (q != null || id != null) field.value = words = q || '';
+  more = '';
+  if (id != null) {
+    chosen = B.get(id);
+    twice = auto = '';
+    if (view) reach(id, true).catch(() => {});
+    else node = id || ROOT;
+  }
+  draw(true);
+  field.focus({ preventScroll: true });
+  field.select();
+  page.dirty();
+  if (was) page.room();
+  // The list is seen first. What it is made of next is loaded after that.
+  if (view) {
+    measure(); // (the reader's type may be another size by now)
+    if (id == null) view.update(node);
+  }
+  // (a press on the first list may come before that. Then it is the press that counts)
+  const before = reaching;
+  if (!view) requestAnimationFrame(() => setTimeout(() => {
+    if (reaching === before) reach(node, true).catch(() => {});
+  }));
+}
+function close() {
+  shut = true;
+  g.found = null;
+  B.stop();
+  document.body.classList.remove('finding');
+  page.dirty();
+  page.room();
+  if (el.contains(document.activeElement)) document.activeElement.blur();
+}
+/** one level up, and out of the search first */
+function up() {
+  stay();
+  if (words) { field.value = words = ''; draw(true); return field.focus(); }
+  if (node === ROOT) return close();
+  view.back();
+  if (view.at === ROOT || !view.lists.contains(document.activeElement)) view.focus();
+}
+
+// ---- the search
+let wait = 0;
+field.addEventListener('input', () => {
+  clearTimeout(wait);
+  wait = setTimeout(() => {
+    if (!words) from = node.split('/')[1] || '';
+    words = field.value.trim();
+    more = '';
+    draw(true);
+  }, 70);
+});
+
+// ---- keys
+/** the row before or after the one that has the keys, in the list of this file */
+function step(by) {
+  const rows = options(), next = rows[rows.indexOf(document.activeElement) + by];
+  if (!next) return by < 0 && field.focus();
+  for (const r of rows) r.tabIndex = r === next ? 0 : -1;
+  next.focus();
+  const x = B.get(next.dataset.id);
+  if (x && words) press(x);
+}
+// (before the columns: from the first of their rows the way up is the search)
+el.addEventListener('keydown', ev => {
+  if (ev.altKey || ev.metaKey || ev.ctrlKey || !view?.lists.contains(ev.target)) return;
+  const first = ev.key === 'ArrowUp' && ev.target.getAttribute('aria-posinset') === '1';
+  if (!first && ev.key !== '/') return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  field.focus();
+}, true);
+el.addEventListener('keydown', ev => {
+  // A key that is not meant for the library must not play or change the song behind it.
+  ev.stopPropagation();
+  if (ev.defaultPrevented) return;
+  const here = document.activeElement, mine = here === field || list.contains(here);
+  // (from the buttons of the preview, back to the list that is seen)
+  if (ev.key === 'Escape' && words && view?.preview.contains(here)) options().find(r => !r.tabIndex)?.focus();
+  else if (ev.key === 'Escape') up();
+  else if (ev.key === 'ArrowDown' && here === field && list.hidden) view.focus();
+  else if (mine && ev.key === 'ArrowDown') step(1);
+  else if (list.contains(here) && ev.key === 'ArrowUp') step(-1);
+  else if (ev.key === 'Enter' && here === field && !list.hidden) { options()[0]?.focus(); options()[0]?.click(); }
+  else if (ev.key === 'Enter' && list.contains(here)) {
+    if (words && isChosen(B.get(here.dataset.id) || { id: here.dataset.id })) act();
+    else here.click();
+  } else return;
+  ev.preventDefault();
+});
+el.addEventListener('dblclick', ev => {
+  const row = ev.target.closest('[role=option]');
+  if (row && twice && twice === row.dataset.id) act();
+});
+
+// ---- a thing dragged onto a track
+const canDrag = e => !!e?.use && !isWhole(e) && e.shelf !== 'commands';
+el.addEventListener('dragstart', ev => {
+  const row = ev.target.closest?.('[role=option]'), e = row && B.get(row.dataset.item);
+  if (!canDrag(e)) return ev.preventDefault();
+  ev.dataTransfer.effectAllowed = 'copy';
+  ev.dataTransfer.setData('text/plain', e.name);
+  page.drag(e);
+});
+el.addEventListener('dragend', () => page.drag(null));
+
+name();
+measure();
+return {
+  el, open, close, put, get width() { return now; },
+  /** drawn again: something is heard, or more of the lists is here */
+  paint() { if (!shut) { if (!list.hidden) draw(); mark(); } },
+  /** the things of the lists are others, or their language is */
+  renew() { name(); renew(); draw(); },
+  /** another track may be the chosen one */
+  refresh() { if (!shut) current?.refresh(); },
+  /** it comes back from the Map to where that was */
+  follow(id) { if (id?.startsWith(ROOT)) { node = id; chosen = source?.entry(id) || null; if (view) reach(id).catch(() => {}); } },
+  get shut() { return shut; },
+  get at() { return view?.at || node; },
+  get node() { return node; },
+  get chosen() { return chosen; }
+};
+};
 })();
