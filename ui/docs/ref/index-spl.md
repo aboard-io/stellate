@@ -2076,6 +2076,7 @@ This index lists every function, library function, command and block word of SPL
 - [rack](lib-racks.md#rack), The racks library
 - [rack_view](lib-sdk.md#rack-view), The sdk library
 - [rack.instrument](cmd-sound.md#rack-instrument), Sound commands
+- [rack.module](cmd-sound.md#rack-module), Sound commands
 - [radiate](lib-instrument.md#radiate), The instrument library
 - [radiophonic.choose](cmd-labs.md#radiophonic-choose), Lab commands
 - [radiophonic.clear](cmd-labs.md#radiophonic-clear), Lab commands
@@ -3110,6 +3111,9 @@ This index lists every function, library function, command and block word of SPL
 - [wavefolder](lib-euro-shapers.md#wavefolder), The euro-shapers library
 - [wavefolder](lib-west.md#wavefolder), The west library
 - [Wear](lib-euro-effects.md#wear), The euro-effects library
+- [weather.set](cmd-insert.md#weather-set), Insert commands
+- [weather.umbrella](cmd-insert.md#weather-umbrella), Insert commands
+- [weather.use](cmd-insert.md#weather-use), Insert commands
 - [west.choose](cmd-labs.md#west-choose), Lab commands
 - [west.clear](cmd-labs.md#west-clear), Lab commands
 - [west.keep](cmd-labs.md#west-keep), Lab commands

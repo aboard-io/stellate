@@ -64,7 +64,7 @@ song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
 and 3 more changes
 ```
 
-See also: [`turned`](lib-euro-effects.md#turned), [`cv`](lib-euro-effects.md#cv), [`rack.module`](cmd-null.md#rack-module).
+See also: [`turned`](lib-euro-effects.md#turned), [`cv`](lib-euro-effects.md#cv), [`rack.module`](cmd-sound.md#rack-module).
 
 ## turned
 

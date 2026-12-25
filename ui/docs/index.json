@@ -13309,7 +13309,7 @@
   "group": "Commands",
   "number": "7.96",
   "path": "ref/cmd-insert",
-  "cells": 26,
+  "cells": 29,
   "heads": [
    {
     "id": "insert-add",
@@ -13414,6 +13414,18 @@
    {
     "id": "post-use",
     "text": "post.use"
+   },
+   {
+    "id": "weather-set",
+    "text": "weather.set"
+   },
+   {
+    "id": "weather-umbrella",
+    "text": "weather.umbrella"
+   },
+   {
+    "id": "weather-use",
+    "text": "weather.use"
    },
    {
     "id": "related-topics",
@@ -16677,7 +16689,7 @@
   "group": "Commands",
   "number": "7.112",
   "path": "ref/cmd-sound",
-  "cells": 41,
+  "cells": 42,
   "heads": [
    {
     "id": "morph-aimpoint",
@@ -16734,6 +16746,10 @@
    {
     "id": "rack-instrument",
     "text": "rack.instrument"
+   },
+   {
+    "id": "rack-module",
+    "text": "rack.module"
    },
    {
     "id": "solid-add",

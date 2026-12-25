@@ -355,6 +355,51 @@
     "post.do",
     "insert.param"
    ]
+  },
+  "weather.use": {
+   "about": "Puts the weather on a track: an insert called WEATHER. With a preset it also sets the controls.",
+   "args": {
+    "t": "The track, counted from 0. Without it, the selected track.",
+    "preset": "Where the controls start: `pier`, `drizzle`, `channel` or `storm`. Without it, a new one starts as `pier`, and one that is there is switched on as it was."
+   },
+   "needs": "an empty place among the inserts of the track, or a WEATHER on it",
+   "changes": "the track's list of inserts",
+   "example": "weather.use t=0 preset=\"drizzle\"",
+   "see": [
+    "weather.set",
+    "weather.umbrella",
+    "inserts:WEATHER"
+   ]
+  },
+  "weather.set": {
+   "about": "Sets one control of the weather on a track.",
+   "args": {
+    "t": "The track, counted from 0. Without it, the selected track.",
+    "key": "The control: `wind`, `rain`, `fog`, `thunder`, `distance` or `mix`.",
+    "value": "0 to 100, or for `distance` 1 or 2 seconds."
+   },
+   "needs": "a WEATHER on the track",
+   "changes": "the insert",
+   "example": "weather.use t=0\nweather.set t=0 key=\"rain\" value=40",
+   "see": [
+    "weather.use",
+    "insert.param"
+   ]
+  },
+  "weather.umbrella": {
+   "about": "Holds the umbrella over one boot, so that new rain sounds on the other side.",
+   "args": {
+    "t": "The track, counted from 0. Without it, the selected track.",
+    "side": "The boot to cover: `left` or `right`. `auto` lets the forecaster choose."
+   },
+   "needs": "a WEATHER on the track",
+   "changes": "the insert",
+   "notes": "A drop that is already falling keeps its side.",
+   "example": "weather.use t=0\nweather.umbrella t=0 side=\"left\"",
+   "see": [
+    "weather.use",
+    "weather.set"
+   ]
   }
  }
 }
