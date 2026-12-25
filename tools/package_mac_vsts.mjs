@@ -200,7 +200,7 @@ function byHand(file, list, placed, work, lic) {
   const dir = path.join(work, 'hand', NAME), goes = FORMATS.map(f => `${f.name}: put what you want from “${f.name}” in ${f.id === 'app' ? '/Applications' : '/' + f.to}`);
   for (const f of FORMATS) { fs.mkdirSync(path.join(dir, f.name), { recursive: true }); for (const p of list) fs.renameSync(placed(p, f), path.join(dir, f.name, `${p.name}.${f.ext}`)); }
   fs.writeFileSync(path.join(dir, 'Where they go.txt'), `${goes.join('\n')}\n\nThen open your music program again.\n\nThey are free software, under the AGPL. Their source is “${SOURCE}”, beside this file where you got it.\n`);
-  fs.writeFileSync(path.join(dir, 'Licences.txt'), [['Our own code', lic.mit], ['JUCE, and so the plug-ins as a whole', lic.agpl], ...lic.parts].map(([n, t]) => `${n}\n\n${t}`).join('\n\n----------\n\n') + '\n'); run('ditto', ['-c', '-k', '--keepParent', dir, file]); console.log(HAND, mb(fs.statSync(file).size));
+  fs.writeFileSync(path.join(dir, 'Licences.txt'), [['Our own code', lic.mit], ['JUCE, and so the plug-ins as a whole', lic.agpl], ...lic.parts].map(([n, t]) => `${n}\n\n${t}`).join('\n\n----------\n\n') + '\n'); run('ditto', ['-c', '-k', '--norsrc', '--noextattr', '--keepParent', dir, file]); console.log(HAND, mb(fs.statSync(file).size));
 }
 
 /** The disk image: the installer, the remover and the source under a picture of what is inside. */
