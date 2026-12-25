@@ -45,7 +45,7 @@ and insects have only been compared with published physics.
 | FRET | A finger along the windings of a string | SPEED, REACH, WOUND, STRING |
 | BREATH | Air in through a mouth, and out again | EFFORT, MOUTH, KEY, OUT |
 | SWELL | A crash cymbal run backwards, or just struck | LANDS, STEEP, AFTER |
-| TUTTI | An orchestra struck all at once, played back by the key | CHORD, FORCE, WEIGHT, SEATS, LENGTH, GRIT, AIR |
+| TUTTI | An orchestra struck all at once, played back by the key | CHORD, FORCE, WEIGHT, SEATS, LENGTH, GRIT, AGE, AIR |
 | BODY | A string that can be a bar, a drumhead, a plate or a bell, and change while it rings | SHAPE, MELT, STUFF |
 
 ### People
@@ -98,19 +98,23 @@ person begins and it spreads in about half a second. Let go, and most stop withi
 
 ### The orchestra hit
 
-The famous stab was a record of an orchestra, played across the keys, and TUTTI is one too, but of our own orchestra. `tools/wild/tutti.mjs`
-has 52 of our own models (12 of them whole sections of strings) play a short C in five octaves, one at a time, in the engine itself. It tunes each, seats them,
-puts every attack within some 10 ms of the rest, gives them a short bright hall and squashes the lot. Each comes in on
-the part of its cycle that adds to the note already there. It does that twelve times and keeps the take most in tune and fullest. What it writes, `src/stellate88/TuttiRecord.inc`, is 178 KB in the engine: 0.95 seconds of strings and winds, brass, the
-low end and a cymbal, apart, at 32 kHz in eight bits. No recording of anybody goes into it. Run it again when an instrument it uses improves.
+The famous one, on an early eight-bit sampler, was the chord that opens the Infernal Dance in Stravinsky's *The Firebird* (1910), taken off a record and
+pitched down a minor sixth (Wikipedia, "Orchestra hit"). TUTTI is that kind of thing, made of our own orchestra. No recording of anybody goes into it.
+`tools/wild/tutti.mjs` has our own models play it in the engine, as hard as they go, and writes `src/stellate88/TuttiRecord.inc`: 254 KB, eight bits.
 
-    node tools/wild/tutti.mjs [--say] [--hear out.wav [strings|brass|floor|air]]
+- **Two records.** The stroke is a scored chord: contrabassoon, basses, tuba, trombones and bassoons at the bottom, horns and trumpets in the middle, violins and
+  high wood on top, kettledrums, a big drum and cymbals. The octaves are one note in five of them, and make CHORD's other chords.
+- **The harmony is our choice.** What we could look up names the chord but not its notes, nor who plays it. Ours is minor, with its third from the horns up.
+- **They play a minor sixth high** and the record is slowed by as much, so the orchestra is larger than life.
+- **The blow.** Everybody is cut in at full voice, within some 3 ms. The brass is steepened as a hard-blown tube does it (the top of the wave catches up its
+  foot). A needle rides the whole, and a limiter that sees 1.5 ms ahead takes what stands out.
+- **AGE** is the record and the sampler: driven into its ceiling, and nearly one ear. At 0 it is a clean, wide hall (`Hall stab, model`).
+- **GRIT** is the converter: coarser steps of a curve, and fewer looks a turn of the record. So its steps, and the images over them, follow the key.
+- The key is the record's speed. Low keys are long and dark, high ones short. Past an octave and a half from middle C two copies an octave apart share it.
 
-- The key is the record's speed, so size, throat and length go with it. Past an octave from middle C the speed follows only part of
-  the way, and two copies an octave apart make up the rest: a low key keeps its bite and a high one its chest.
-- CHORD plays the same people again, a third and a fifth up. The low end stays on the key's own note.
-- FORCE and the velocity bring the brass and the drums forward and open the top. A soft one is mostly strings.
-- GRIT is the converter: twelve bits down to five, and slower. LENGTH cuts it off. The mod wheel brings the brass and the grit.
+    node tools/wild/tutti.mjs [--say] [--hear out.wav [stroke|octaves] [strings|brass|floor|air]]
+
+Run it again when an instrument it uses improves. It takes about a minute.
 
 ### The rest
 
@@ -230,18 +234,16 @@ loudest reached 849 times full scale, so a patch with its settings at extremes n
 
 A small house is more uneven than any audience held.
 
-**TUTTI**, one key at C4, velocity 100, level in dB. The sum is of single recorded notes (trumpet, horn, trombone, tuba and four strings), loud, added up on one
-instant, so it is held where a hit dies away:
+**TUTTI**, one key at C4, velocity 100, as General MIDI plays it, in dB. The bands are of the first 60 ms:
 
-| | 0 to 60 ms | 60 to 300 | 300 to 600 | 20 dB down after |
-|---|---|---|---|---|
-| Before | -20.5 | -24.9 | -44.3 | 0.32 s |
-| Now | -18.9 | -21.5 | -29.4 | 0.46 s |
-| Recorded notes added up | -17.1 | -13.9 | | |
-| The library's recorded hit | -17.3 | -19.6 | -33.5 | 0.32 s |
+| | 0 to 60 ms | 0 to 300 | 60 to 250 Hz | 1.5 to 5 kHz | peak over the first 300 ms |
+|---|---|---|---|---|---|
+| The one before | -18.9 | -20.8 | -24.3 | -25.3 | 11.8 |
+| Now | -14.9 | -16.1 | -20.3 | -22.1 | 10.2 |
+| The library's recorded hit | -17.8 | -19.6 | -20.8 | -26.6 | 14.6 |
 
-From 60 to 200 ms it has 16 dB more between 60 and 250 Hz than before. It has less from 250 to 500 Hz than the recorded notes do. Nobody has listened to either
-the hit or the applause yet.
+The master's mono bass turns the lows against the rest, and that alone makes higher peaks of anything squared off: the lows are held apart from
+the rest for that reason. Nobody has listened to this one yet.
 
 **Tuning**, C2 to C7: every model with a pitch is within 8 cents, except ANSWER at C7, 16 cents flat. A shout climbs
 into its note and falls out of it, which is meant.
