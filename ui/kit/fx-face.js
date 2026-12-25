@@ -417,7 +417,7 @@ function face(host, o = {}) {
     h('section', { 'aria-label': g.label || msg('fxface-more') },
       g.label && h('h3', null, g.label),
       h('div', { class: 'ff-set' }, g.knobs.map(k => add(control(ctx, k, 'S')))))));
-  let tabs;
+  let tabs, display;
   if (bank) {
     const numbers = Array.from({ length: 8 }, (_, i) =>
       h('button', { type: 'button', 'aria-label': msg('surgical-band', { n: i + 1 }),
@@ -469,11 +469,10 @@ function face(host, o = {}) {
       onchange() { ctx.put(zoom.k, +select.value, once()); host.paint(); }
     }, scales.map(([value, name]) => h('option', { value }, name)));
     select.show = () => { select.selectedIndex = Math.round(ctx.x().p[zoom.k] * .03); };
-    const display = h('div', { class: 'eq-display', role: 'group',
+    display = h('div', { class: 'eq-display', role: 'group',
       'aria-label': sheet.params[89].group }, toggle(89), toggle(90), add(clear),
       h('label', null, zoom.label, add(select)),
       !host.single && h('label', { class: 'eq-overlay' }, msg('surgical-overlap'), overlap));
-    tabs = h('div', { class: 'eq-top' }, tabs, display);
     const keep = shown.length;
     ctx.choose = i => {
       if (i === ctx.selected) return;
@@ -518,7 +517,7 @@ function face(host, o = {}) {
     if (note !== warning.textContent) { warning.hidden = !note; warning.textContent = note; }
     const s = t || ''; const d = { live: msg('fxface-live'), test: msg('fxface-test'), settings: msg('fxface-settings') }[w]; if (word.textContent !== d) { word.textContent = d; word.dataset.w = w; word.title = msg('fxface-' + w + '-tip'); } if (text.textContent !== s) text.textContent = s; });
   const bubble = h('div', { class: 'ff-bubble', 'aria-hidden': 'true', hidden: true });
-  const main = h('div', { class: 'ff-main' }, tabs, bank && row, bank && aside,
+  const main = h('div', { class: 'ff-main' }, tabs, bank && row, bank && aside, display,
     pic && h('div', { class: 'ff-pic' }, pic), say, info, warning, hush, !bank && row);
   const el = h('section', {
     class: 'ff fam-' + (sheet.family || 'none') + (o.inline ? ' inline' : ''),

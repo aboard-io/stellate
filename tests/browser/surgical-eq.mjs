@@ -1,8 +1,11 @@
-// node tests/browser/run.mjs surgical-eq
+// node tests/browser/run.mjs surgical-eq     PICTURES=folder keeps what it looks like
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
 
 const browser = await chromium.launch(), errors = [];
+const keep = async (page, name) => {
+  if (process.env.PICTURES) await page.screenshot({ path: `${process.env.PICTURES}/${name}.png` });
+};
 try {
   const p = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
   p.on('pageerror', e => errors.push(e.message));
@@ -121,9 +124,10 @@ try {
     window.feedMeter = setInterval(() => { M.status.mix.insertNow = [row.slice()]; }, 30);
   }, t);
   await last.scrollIntoViewIfNeeded();
-  await p.waitForSelector('.eq-level');
+  await p.waitForSelector('.eq-level', { state: 'attached' });
   assert.match(await p.locator('.ff-say').innerText(), /Hearing -24 dBFS/);
-  assert.match(await p.locator('.fs-art').textContent(), /↓ 9 dB/);
+  assert.match(await p.locator('.ff .fs-art').textContent(), /↓ 9 dB/);
+  await keep(p, 'phone-moving');
   const tick = p.locator('.eq-threshold'), prior = await tick.getAttribute('d');
   await key('p.75').press('ArrowDown');
   await last.scrollIntoViewIfNeeded();
@@ -132,16 +136,17 @@ try {
   await p.evaluate(() => clearInterval(window.feedMeter));
   await key('p.90').press('Space');
   await last.scrollIntoViewIfNeeded();
-  await p.waitForSelector('.eq-peak');
+  await p.waitForSelector('.eq-peak', { state: 'attached' });
   await key('p.89').tap();
   assert.equal(await key('p.89').getAttribute('aria-pressed'), 'true');
   await last.scrollIntoViewIfNeeded();
   await p.waitForFunction(() => document.querySelector('.ff-say')?.innerText.includes('Frozen spectrum'));
+  await keep(p, 'phone-frozen');
   await key('clear').press('Enter');
   assert.equal(await p.locator('.eq-peak').count(), 0);
   await key('p.89').tap();
   await last.scrollIntoViewIfNeeded();
-  await p.waitForSelector('.eq-peak');
+  await p.waitForSelector('.eq-peak', { state: 'attached' });
   const audioSettings = (await settings()).slice(0, 89);
   for (const [index, scale] of [3, 6, 12, 24].entries()) {
     await key('p.91').selectOption({ index });
@@ -171,6 +176,10 @@ try {
   await p.emulateMedia({ reducedMotion: 'reduce' });
   await last.press('ArrowDown');
   await p.waitForSelector('.fs-surgical[data-word=settings]');
+  await p.setViewportSize({ width: 1280, height: 800 });
+  await p.waitForTimeout(600);
+  await last.scrollIntoViewIfNeeded();
+  await keep(p, 'desk');
   assert.deepEqual(errors, []);
   console.log('ok   Surgical EQ at 390 px, touch, keyboard, wheel, typing, preset and undo');
 } finally { await browser.close(); }

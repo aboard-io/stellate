@@ -143,13 +143,12 @@
 
 /* The selected point has a second grip for Q. Its gain is a separate
    keyboard slider at the same position, sharing the two-axis touch area. */
-.eq-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
-.eq-top .eq-tabs { flex: 1 1 100%; min-width: 0 }
+.ff-main > .eq-tabs { flex: none; min-width: 0 }
 .pl .eq-toggle { min-height: 44px; min-width: 44px }
 .pl .ff-set > .eq-toggle { align-self: center; padding-inline: 4px; white-space: normal }
 .eq-slope .ff-seg { flex-wrap: wrap }
 .eq-slope .ff-seg button { min-width: 44px }
-.eq-display { display: flex; flex-wrap: wrap; gap: 4px; align-items: center }
+.eq-display { display: flex; flex: none; flex-wrap: wrap; gap: 4px; align-items: center; margin: 10px 0 8px; padding-top: 8px; border-top: 1px solid var(--pl-line) }
 .pl .ff .eq-toggle[aria-pressed=true] { background: var(--f); color: white; text-decoration: underline }
 .eq-output {
   display: flex; gap: 4px; margin-inline-start: auto;
