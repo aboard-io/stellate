@@ -1114,6 +1114,7 @@ This index lists every function, library function, command and block word of SPL
 - [insert.key](cmd-insert.md#insert-key), Insert commands
 - [insert.keyHp](cmd-insert.md#insert-keyhp), Insert commands
 - [insert.lay](cmd-insert.md#insert-lay), Insert commands
+- [insert.makeRoom](cmd-insert.md#insert-makeroom), Insert commands
 - [insert.mix](cmd-insert.md#insert-mix), Insert commands
 - [insert.mode](cmd-insert.md#insert-mode), Insert commands
 - [insert.move](cmd-insert.md#insert-move), Insert commands

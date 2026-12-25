@@ -1463,12 +1463,55 @@
   ]
  },
  {
+  "name": "pump",
+  "title": "Pump",
+  "about": "Pump turns a sound down and lets it come back, on every beat or whenever another track hits. It makes room for a kick, or makes a held chord breathe with the song.",
+  "part": "studio",
+  "group": "Mixing",
+  "number": "2.17",
+  "cells": 1,
+  "heads": [
+   {
+    "id": "purpose",
+    "text": "Purpose"
+   },
+   {
+    "id": "making-room-for-another-sound",
+    "text": "Making room for another sound"
+   },
+   {
+    "id": "drawing-the-dip",
+    "text": "Drawing the dip"
+   },
+   {
+    "id": "settings",
+    "text": "Settings"
+   },
+   {
+    "id": "moving-a-setting",
+    "text": "Moving a setting"
+   },
+   {
+    "id": "in-time",
+    "text": "In time"
+   },
+   {
+    "id": "in-spl",
+    "text": "In SPL"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
+   }
+  ]
+ },
+ {
   "name": "aging",
   "title": "Ageing and loss",
   "about": "Ageing adds the faults of recording equipment to a sound: the hiss of tape, the crackle of a record, the lost high notes of a copy. An effect on a track adds one fault, and a loop can copy its recording again and again.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.17",
+  "number": "2.18",
   "cells": 13,
   "heads": [
    {
@@ -1538,7 +1581,7 @@
   "about": "A picture is a drawing made by a script and shown in time with the song. This chapter covers the pictures of the Library, shapes that move, pictures from a formula, and the picture of an effect.",
   "part": "studio",
   "group": "Pictures",
-  "number": "2.18",
+  "number": "2.19",
   "cells": 8,
   "heads": [
    {
@@ -1587,7 +1630,7 @@
   "about": "Video is the picture that goes with a song. It is made of scenes, which play one after another with the bars of the song. A script can also give the song a picture of its own, with four layers and cues.",
   "part": "studio",
   "group": "Pictures",
-  "number": "2.19",
+  "number": "2.20",
   "cells": 11,
   "heads": [
    {
@@ -1676,7 +1719,7 @@
   "about": "Exporting is saving a song, or a part of it, as files for other programs. The Export room makes a sound file of the song, a file of each sound, the notes as MIDI or MusicXML, and a video.",
   "part": "studio",
   "group": "Finishing",
-  "number": "2.20",
+  "number": "2.21",
   "cells": 1,
   "heads": [
    {
@@ -13358,6 +13401,10 @@
    {
     "id": "insert-lay",
     "text": "insert.lay"
+   },
+   {
+    "id": "insert-makeroom",
+    "text": "insert.makeRoom"
    },
    {
     "id": "insert-mix",

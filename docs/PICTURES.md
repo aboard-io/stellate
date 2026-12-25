@@ -33,6 +33,17 @@ end
 | `transfer` | What comes out for what goes in | Drives and compressors |
 | `cycle` | One turn of a repeating change | Tremolo, chorus, flanger |
 | `field` | Where the sound is between the speakers, and how wide | Doublers, wideners |
+| `dip` | One dip on its beat, over the hits it hears | Pumps |
+| `loudness` | The last two bars: as it came in, what went out, and how far it was turned down | Compressors, limiters, gates |
+
+`dip` and `loudness` are drawn by [fx-shapes.js](../ui/kit/fx-shapes.js) for the face of an effect ([the standard](PLUGIN-STANDARD.md), 4). They find their settings by name.
+
+| Picture | Needs | Takes, where the effect has them |
+| --- | --- | --- |
+| `dip` | `DEPTH`, `LENGTH`, `EVERY` | `BEND`, `HOLD`, `AHEAD`, `ON`, `PATTERN`, `LOWS` |
+| `loudness` | `THRESHOLD` | `RATIO`, `ATTACK`, `RELEASE` |
+
+While the engine measures the sound itself, the picture says Live. With a test sound it says Test, and drawn from the settings alone, Settings.
 
 | Handle | Moves |
 | --- | --- |

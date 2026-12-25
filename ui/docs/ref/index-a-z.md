@@ -356,6 +356,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Drawing a change over the bars](../mangles.md#drawing-a-change-over-the-bars), Mangles and transform lanes
 - [Drawing notes](../notes.md#drawing-notes), Notes and the note editor
 - [Drawing shapes that move](../pictures.md#drawing-shapes-that-move), Pictures
+- [Drawing the dip](../pump.md#drawing-the-dip), Pump
 - [Drawing the notes of a song](../pictures.md#drawing-the-notes-of-a-song), Pictures
 - [Drawing with a formula](../pictures.md#drawing-with-a-formula), Pictures
 - [DRIVE](ref-effects.md#drive), Send effects
@@ -570,6 +571,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 - [If](../spl-statements.md#if), Statements
 - [IF WITHOUT END](../spl-errors.md#if-without-end), Error messages
+- [In time](../pump.md#in-time), Pump
 - [Insert](../song-format.md#insert), The song format
 - [Insert commands](cmd-insert.md)
 - [Insert effects](ref-inserts.md)
@@ -690,6 +692,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Making a tuning of your own](../tunings.md#making-a-tuning-of-your-own), Tunings and scales
 - [Making a word of your own](../commands.md#making-a-word-of-your-own), Commands and the console
 - [Making changes](../making-changes.md)
+- [Making room for another sound](../pump.md#making-room-for-another-sound), Pump
 - [Making the form in SPL](../first-song.md#making-the-form-in-spl), A first song
 - [Making the form of the song](../first-song.md#making-the-form-of-the-song), A first song
 - [Making the point move](../cubes.md#making-the-point-move), Cubes
@@ -749,6 +752,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Movement](../effects-rack.md#movement), The effects rack
 - [Movement of a sound](ref-controls.md#movement-of-a-sound), Controls
 - [Moving a delay without a click](../effects.md#moving-a-delay-without-a-click), The effect block
+- [Moving a setting](../pump.md#moving-a-setting), Pump
 - [Moving a song between a phone and a computer](../phone.md#moving-a-song-between-a-phone-and-a-computer), STELLATE on a phone
 - [Moving about with a finger](../phone.md#moving-about-with-a-finger), STELLATE on a phone
 - [Moving and repeating](../timeline.md#moving-and-repeating), The page of the song
@@ -917,6 +921,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Processing for effects](../memory.md#processing-for-effects), Memory and the budget
 - [Programs inside a song](../spl.md#programs-inside-a-song), SPL, a tour
 - [PROGRESSION](ref-mangles.md#progression), Mangles
+- [Pump](../pump.md)
 - [PUSH WANTS A LIST](../spl-errors.md#push-wants-a-list), Error messages
 - [Put an effect on several tracks](../spl-cookbook.md#put-an-effect-on-several-tracks), Recipes
 - [Put the piece together](../clocks.md#put-the-piece-together), The clock shop
@@ -1035,6 +1040,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Setting limits on a song](../memory.md#setting-limits-on-a-song), Memory and the budget
 - [Setting the meter and swing](../rhythm.md#setting-the-meter-and-swing), Rhythm from numbers
 - [Setting up](../setting-up.md)
+- [Settings](../pump.md#settings), Pump
 - [SHAPER](ref-operators.md#shaper), Operators
 - [Shapes that move](../spl-pictures.md#shapes-that-move), Picture programs
 - [Shaping a note with an envelope](../sound.md#shaping-a-note-with-an-envelope), The sound of a track

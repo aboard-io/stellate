@@ -8505,6 +8505,7 @@ tree-make-a-mistake = Make a mistake
 tree-make-comp = Make comp
 tree-make-cube = Make cube
 tree-make-independent = Make independent
+tree-make-room-for-a-sound = Make room for a sound
 tree-make-safe = Make safe
 tree-make-section-own = Make section own
 tree-make-the-song = Make the song
