@@ -1,0 +1,28 @@
+# MODAL JAZZ: one scale for eight bars at a time, chords in fourths, long rests in the tune.
+let genre = {
+  name: "MODAL JAZZ", from: "JAZZ", year: 1959, tempo: [116, 168],
+  feel: {swing: 61},
+  scale: "dorian", tune_scale: "dorian",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
+  },
+  form: {sections: none},
+  dials: {
+    graces: none, bends: none, room: 25, drone: 15, fours: 5, walking: 30, comping: 45,
+  },
+  drums: {
+    kick: [0, 8],
+    snare: [],
+    hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
+    kit: "Brush kit, sampled", level: 0, dark: 1, reverb: 22,
+  },
+  bass: {level: 2, reverb: 3},
+  chords: {sound: "Grand piano, model", level: 0, reverb: 27},
+  lead: {
+    sound: {"Tenor sax, model": 3, "Muted trumpet, model": 3}, phrases: "long", level: 1,
+    pan: 7, reverb: 38, grows: none,
+  },
+  bassline: {style: "walk"},
+  comping: {style: "modal chords"},
+  melody: {style: "modal jazz"},
+}

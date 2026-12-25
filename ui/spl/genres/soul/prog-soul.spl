@@ -1,0 +1,38 @@
+# PROG SOUL
+let genre = {
+  name: "PROG SOUL", from: "SOUL", year: 1971, place: "Detroit", dated: "stellate", tempo: 102,
+  feel: {swing: 59},
+  key: "E",
+  harmony: {
+    verse: [[1, 6, 1, 6], [1, {chord: 3, as: "7"}, 6, {chord: 1, as: "7"}]],
+    chorus: [[1, 6, 1, 6], [4, 5, 3, 6]], held: false, lean: false,
+  },
+  form: {plan: "arc", even: true},
+  dials: {
+    melisma: 20, bends: none, answers: none, layers: 20, stops: none, rich: 45, clusters: 10,
+    pushes: none, fills: none, pocket: 57, swells: 20,
+  },
+  drums: {
+    kick: [0, 3, 6, 8, 13],
+    hat: [0, 2, 4, 5, 6, 8, 10, 12, 13, 14],
+    rim: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    then: [{kick: [0, 3, 8, 11], snare: [4, 12, 15]}],
+    kit: "Standard kit, sampled", reverb: 13, effect: {type: "warm", amount: 50, mix: 90},
+  },
+  bass: {
+    sound: "Slap bass, sampled", player: "UPRIGHT", level: 1,
+    effect: {type: "warm", amount: 65, mix: 100},
+  },
+  chords: {
+    sound: "Tine piano, model", player: "TINES", level: 1, dark: 1, pan: -1, chorus: 0,
+    reverb: 24, effect: {type: "phaser", amount: 45, mix: 90},
+    moves: {shape: "tremolo", depth: 35, every: "1/8"},
+  },
+  lead: {
+    in_thirds: false, level: -1, dark: 0, pan: 22, echo: 25, reverb: 31,
+    effect: {type: "warm", amount: 60, mix: 90}, moves: {shape: "vibrato", depth: 1},
+  },
+  bassline: {style: "busy soul"},
+  comping: {style: "smooth keys"},
+  melody: {held: 84, leaps: 36, chromatic: 8, phrases: {abcd: 2, abac: 1}},
+}

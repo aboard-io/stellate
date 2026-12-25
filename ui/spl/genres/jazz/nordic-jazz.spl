@@ -1,0 +1,30 @@
+# NORDIC JAZZ
+let genre = {
+  name: "NORDIC JAZZ", from: "MODAL JAZZ", year: 1970, place: "Oslo", tempo: 88,
+  feel: {swing: 64, loose: false},
+  key: "C",
+  harmony: {
+    follow: "degree", verse: [[1, 1, 6, 6], [1, 1, 7, 4]], chorus: [[1, 6, 2, 5], [1, 4, 7, 5]],
+    bridge: [4, 5, 1, 1], held: true, settle: false, lean: false, split: false,
+  },
+  form: {plan: "arc"},
+  dials: {
+    varies: none, room: 30, drone: none, fours: none, walking: none, comping: none, rich: 35,
+    rubato: 15, swells: 25, touch: 60, space: 68,
+  },
+  drums: {
+    kick: [0],
+    hat: [0, 6, 12],
+    rim: [5, 10],
+    kit: "Jazz kit, sampled", dark: 0, reverb: 20,
+  },
+  bass: {reverb: 16, effect: none},
+  chords: {
+    sound: "Glass harmonica", player: "GLASS", plays: "line", level: 2, dark: 1, pan: -18,
+    chorus: 20, echo: 10, reverb: 36, effect: none,
+    moves: {shape: "tremolo", depth: 12, every: "1/8"},
+  },
+  lead: {sound: "Tenor sax, model", dark: 2, pan: 6, reverb: 37, moves: none},
+  melody: {notes: [1, 5], held: 100, rests: 58, range: [-4, 8], leaps: 34},
+  style: {glue: 2},
+}

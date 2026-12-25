@@ -1,0 +1,76 @@
+# DUB: a reggae rhythm played by the mixing desk. Drums and bass stay; the organ, the guitar and the tune come in for a
+# moment, fall into the echo and are gone.
+let genre = {
+  name: "DUB", from: "REGGAE", year: 1973, tempo: [62, 78],
+  feel: {swing: 55},
+  key: ["G", "A"],
+  harmony: {
+    verse: [[1, 1, 1, 1], [1, 7, 1, 7]], chorus: [[1, 1, 4, 4], [1, 1, 1, 1]],
+    bridge: [1, 1, 1, 1],
+  },
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "The song", bars: 4}, {role: "verse", name: "Drum and bass", bars: 8, with: ["drums", "bass"]}, {role: "verse", name: "Organ", bars: 4, with: ["drums", "bass", "chords"]}, {role: "chorus", name: "Melodica", bars: 8}, {role: "verse", name: "Bass alone", bars: 4, with: ["bass", "percussion"]}, {role: "verse", name: "Drums", bars: 4, with: ["drums", "percussion"], chance: 70}, {role: "verse", name: "Melodica", bars: 8}, {role: "bridge", name: "Drum and bass", bars: 8, with: ["drums", "bass", "percussion"]}, {role: "verse", name: "Echo", bars: 4, with: ["drums", "chords"]}, {role: "verse", name: "Drum and bass", bars: 8, with: ["drums", "bass"]}],
+    key_change: -1,
+  },
+  dials: {
+    room: 25, dropouts: 30, octaves: none, skank: 40, cross: none, pocket: none, space: 75,
+    echo: 65, dirt: 5, wear: 15,
+  },
+  drums: {
+    hat: [2, 6, 10, 14],
+    open_hat: [],
+    grooves: [{chance: 45, kick: [0, 4, 8, 12]}],
+    level: 1, echo: 70, reverb: 40, effect: {type: "warm", amount: 40, mix: 70},
+  },
+  beat: {style: "dub"},
+  bass: {level: 3, dark: 1},
+  chords: {
+    sound: {"Tonewheel organ, model": 3, "Electric guitar, model": 3}, player: "ORGAN",
+    amp: none, level: 0, dark: 0, pan: -14, echo: 75, reverb: 45,
+    moves: {shape: "tremolo", depth: 40, every: "1/8"},
+  },
+  lead: {
+    sound: "Melodica, model", phrases: "long", level: -1, pan: 14, echo: 100, reverb: 70,
+  },
+  bassline: {style: "dub"},
+  comping: {style: "dub chords"},
+  melody: {style: "dub"},
+  percussion: {
+    sound: "Hand drum kit, model", plays: "hand drums", player: "BINGHI DRUMS", level: -10,
+  },
+  style: {sound: "dub", mix: "DUB"},
+}
+
+let reading = {
+  defines: [
+    "An older song, mostly without its singer",
+    "Drums and bass in front, everything else in and out",
+    "Echo and reverb played by hand, as an instrument",
+    "The weight of the bar on its third beat",
+    "Space",
+  ],
+  tempo: [60, 80],
+  meter: ["4/4"],
+  scale: ["minor", "dorian", "penta minor"],
+  steps: {hat: [2, 6, 10, 14]},
+  chords: "few",
+  has: ["bass", "melodica", "organ|guitar", "std kick", "conga"],
+  lacks: ["singer"],
+  rhythm: "Reggae's one drop: kick and rim together on the third beat, or a kick on all four. Organ and guitar cut the offbeats.",
+  melody: "A scrap on the melodica, then its echo. The bass has the real tune.",
+  harmony: "One or two minor chords.",
+  instruments: "Drum kit, electric bass, organ, scratching guitar, melodica, hand drums; and the mixing desk.",
+  form: "The song for a moment, then drum and bass; one instrument at a time comes back and leaves. No verse and chorus.",
+  production: "Tape echo fed back until it runs away, spring reverb, filters swept, tracks cut dead. Deep bass, dull top.",
+  who: "King Tubby, Lee Perry, Errol Thompson, Augustus Pablo",
+  where: "Kingston, Jamaica",
+  when: "Out of the instrumental versions of the late 1960s; a style of its own in the early 1970s",
+  from: ["reggae", "rocksteady", "versions on B-sides"],
+  led_to: ["dub poetry", "post-punk", "jungle", "dubstep", "ambient dub"],
+  hear: ["King Tubbys Meets Rockers Uptown, Augustus Pablo", "Blackboard Jungle Dub, the Upsetters"],
+  articles: ["Dub music", "King Tubby", "King Tubbys Meets Rockers Uptown"],
+  sure: "well",
+  own: ["Tempo as counted here, slow; many count it twice as fast"],
+  cannot: ["The desk is not played live: who drops out, and where, is written beforehand"],
+}

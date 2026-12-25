@@ -1,6 +1,6 @@
 # Genres
 
-The composer writes songs in 516 genres. Each is a short SPL file in [ui/spl/genres](../ui/spl/genres) that says how fast it goes, what the drummer plays, which chords come round and who is in the band. To play with them, open [Genres and the composer](../ui/docs/genres.md), at `#/docs/genres` in the Studio.
+The composer writes songs in 516 genres. Each is a short SPL file in a folder of [ui/spl/genres](../ui/spl/genres) that says how fast it goes, what the drummer plays, which chords come round and who is in the band. To play with them, open [Genres and the composer](../ui/docs/genres.md), at `#/docs/genres` in the Studio.
 
 - [Compose a song](#compose-a-song)
 - [Change a genre, or add one](#change-a-genre-or-add-one)
@@ -51,18 +51,22 @@ let genre = {
 | `name` `from` `blend` | Its name, the genre it starts from, and how much of another to mix in |
 | `group` `year` `place` | Where it is listed, and where it goes on the map |
 | `tempo` `meter` `feel` | The time. `[112, 118]` lets the seed choose |
-| `key` `scale` `tune_scale` `tuning` | The notes |
+| `key` `scale` `tune_scale` `tuning` | The notes. A scale is a name, such as `"rast"`, `"pelog nem"` or `"bhairav"`, or a list of half steps: `[0, 1.5, 3, 5, 7, 8, 10]`. A quarter tone is .5, and the tuning follows |
 | `harmony` | The chords of `verse`, `chorus` and `bridge`, how full they are, and how the lines follow them |
-| `form` | The plan, the sections every song must have, and how full each is |
-| `practice` | How the players share the time: a drone, answers, interlocking or free |
+| `form` | The plan, the sections every song must have, and how full each is. Or `sections` of its own, each with a `name`, its `bars`, who plays (`with`) and its `tempo` in hundredths of the song's |
+| `practice` | How the players share the time: a drone, answers, interlocking, free, or `"heterophony"`, one tune by everybody, each in their own way |
+| `turns` | Call and response: `[4, 2]` is four bars for the leader and two for the group, who are the voice that plays `"refrain"` |
+| `timeline` | The pattern a bell or claves keep to: `{steps: [0, 3, 6, 10, 12], follow: 60}`. `follow` is how far the others are drawn to it |
 | `dials` | [How it is played](#dials) |
-| `drums` | Each drum's steps, 0 to 15, with a chance where it is not every bar. `always` and `never` are rules. `then` gives up to three more bars, `steady` leaves out the small fill every fourth bar |
-| `bass` `chords` `lead` | Each player's sound, line, level and effects |
-| `percussion` `drone` `rhythm` `texture` `counter` `voice` | Players beside the four. `plays` says how: `counter: {sound: "Cello, model", plays: "counter"}` |
+| `drums` | Each drum's steps, 0 to 15, with a chance where it is not every bar. `always` and `never` are rules. `then` gives up to three more bars, `steady` leaves out the small fill every fourth bar, and `cycle` plays it as it is written, with no fill or crash |
+| `bass` `chords` `lead` | Each player's sound, line, level and effects, and `octave`, up or down from where the sound lies |
+| `percussion` `drone` `rhythm` `texture` `counter` `voice` | Players beside the four. `plays` says how: `counter: {sound: "Cello, model", plays: "counter"}`. `player` is their name on the track. `percussion` may have `steps` of its own, over up to four `bars` |
 | `melody` `bassline` `comping` `beat` `flow` | How the tune, bass, chords, drummer and rapper make up their parts. `style` names a kind and the rest is what this genre does its own way |
 | `style` | The kind of record it sounds like |
 
 A meter of uneven groups is written as it is counted: `"2+2+2+3/8"`.
+
+A second part of the script, `let reading = {...}`, says what the music is. It is shown on the genre's page, and `node tools/genre-check.js` holds the song to it. [Reading a genre](GENRE-READING.md) says how to write one.
 
 A line is a list of notes, each `[step, degree of the scale, length]`, and may run four bars. A bar's chord is a number, or `{chord: 2, as: "m7", then: 5}` for a kind of chord and a second one from the middle of the bar. A bar in `then` says only the drums that differ, so `then: [{}, {kick: [0, 10]}]` is a groove of three bars. `none` takes away what the parent had. A sound can be a list with weights, `{"FM ORGAN": 5, "TINE EP": 3}`, and the seed chooses. The editor offers what can come next and names the field when something is wrong.
 
@@ -84,7 +88,7 @@ node tools/genre-review.js > docs/GENRES.tsv
 node tools/genre-effects.js 7 > docs/GENRE-EFFECTS.tsv
 ```
 
-The first writes `ui/genres.json`, which the composer reads. The others are tables you can open in a spreadsheet: [every genre](GENRES.tsv) with its meter, tuning, band and a note where something needs a second look, and [their effects](GENRE-EFFECTS.tsv). For a new genre, add its name to [index.json](../ui/spl/genres/index.json) too.
+The first writes `ui/genres.json`, which the composer reads. The others are tables you can open in a spreadsheet: [every genre](GENRES.tsv) with its meter, tuning, band and a note where something needs a second look, and [their effects](GENRE-EFFECTS.tsv). A new genre goes in the folder of its family, and `node tools/genre-folders.js` puts it in the [index](../ui/spl/genres/index.json). `node tools/genre-folders.js --move ID FOLDER` files one elsewhere. Its id stays.
 
 ### Dials
 
@@ -115,6 +119,7 @@ The factory's genres play the model of an instrument wherever there is one. `B.M
 
 ```sh
 node tools/genres.js --check
+node tools/genre-check.js
 node tests/genres.test.mjs
 node tests/genre-spl.test.mjs
 node tests/genre-dials.test.mjs
@@ -175,10 +180,11 @@ Use an edition you may reuse. Check the key, the opening, the repeats and the nu
 
 ## What it gets wrong
 
-- **A small band.** Every genre has drums, a low part, a middle part and a lead, and may add six more players. It cannot be a gamelan or a Carnatic group, and the instruments standing in for others are in the [table](GENRES.tsv).
-- **Time.** 479 genres are in 4/4, and a song keeps one meter. Rubato moves the whole band. A section in 7/8 is made longer to come out even: four bars become eight.
-- **Pitch.** A scale is not a raga or a maqam. How a player comes to a note and leaves it is missing. Four genres use a tuning of their own, and it is one choice among many.
-- **Form.** Most use one of two plans, `SONG` or `ARC`.
+- **A small band.** Every genre has drums, a low part, a middle part and a lead, and may add six more players. It is too small for a whole gamelan, and the instruments standing in for others are in the [table](GENRES.tsv).
+- **Time.** 478 genres are in 4/4, and a song keeps one meter. Rubato moves the whole band. A section in 7/8 is made longer to come out even: four bars become eight.
+- **Pitch.** A scale is not a raga or a maqam. How a player comes to a note and leaves it is missing. Few genres use a tuning of their own yet, and it is one choice among many.
+- **Form.** Most use one of two plans, `SONG` or `ARC`, where the music has a form of its own.
+- **What is read.** 14 genres have been held against what is written about their music. The rest have not.
 - **History.** The year and place are for the map. They do not say when a tradition began.
 
 ## Missing repertoire

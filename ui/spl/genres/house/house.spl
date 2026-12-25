@@ -1,0 +1,79 @@
+# HOUSE: four on the floor, the clap on two and four, an open hat on every off-beat. The bass stays out of the
+# way of the kick, the keys move minor sevenths in parallel, and one song in three sits on two chords.
+let genre = {
+  name: "HOUSE", from: "DISCO", group: "HOUSE", year: 1984, place: "Chicago", tempo: [118, 128],
+  feel: {swing: 55},
+  key: ["A", "F", "C", "D"],
+  harmony: {
+    verse: [[1, 1, 4, 4], [1, 4, 1, 4], [1, 7, 4, 4]], chorus: [[4, 5, 1, 1], [1, 3, 4, 5]],
+    bridge: [[4, 4, 1, 1], [1, 1, 1, 1]],
+  },
+  timeline: {steps: [0, 3, 6, 10, 12], follow: 45},
+  dials: {
+    layers: 40, dropouts: 15, octaves: 0, strum: none, pushes: none, fills: none, claps: 20,
+    stomp: 0, pocket: 55, swells: none, space: 50,
+  },
+  drums: {
+    clap: [{at: 4, hard: true}, {at: 7, chance: 12}, {at: 12, hard: true}, {at: 15, chance: 20}],
+    hat: [{at: 1, chance: 55}, 3, {at: 5, chance: 55}, 7, {at: 9, chance: 55}, 11, {at: 13, chance: 55}, 15],
+    tom: [],
+    rim: [{at: 3, chance: 30}, {at: 6, chance: 20}, {at: 10, chance: 30}],
+    then: [{clap: [{at: 4, hard: true}, {at: 12, hard: true}, 14], rim: [3, 6, 11, 14]}],
+    kit: "Club kit", reverb: 10, effect: {type: "warm", amount: 45, mix: 90},
+  },
+  bass: {
+    sound: "Sub bass", player: "BASS", level: -1, effect: {type: "warm", amount: 55, mix: 100},
+  },
+  chords: {
+    sound: {"FM organ": 5, "Tine piano, model": 3, "Grand piano, model": 3}, player: "ORGAN",
+    level: 0, chorus: 20, reverb: 30, effect: {type: "phaser", amount: 50, mix: 80},
+    moves: {shape: "tremolo", depth: 25, every: "1/8"},
+  },
+  lead: {
+    sound: {"Synth pluck": 3, "Lead singer, sung": 3, "Saw lead": 1}, player: "SYNTH",
+    phrases: "vary", in_thirds: false, level: 2, pan: 12, echo: 45, reverb: 35,
+    effect: {type: "chorus", amount: 60, mix: 100}, moves: none,
+  },
+  bassline: {style: "house"},
+  comping: {style: "house piano"},
+  melody: {style: "club voice"},
+  percussion: {sound: "Hand drum kit, model", plays: "congas", level: -4},
+  style: {sound: "house", mix: "HOUSE"},
+}
+
+let reading = {
+  defines: [
+    "A kick drum on every beat of four",
+    "An open hat halfway between the beats, a clap or snare on two and four",
+    "A deep bass that matters more than the tune",
+    "Short parts that go round and round, brought in and taken out in blocks of eight bars",
+    "Machines: a drum machine, a synthesizer, a sampler",
+  ],
+  tempo: [118, 130],
+  meter: ["4/4"],
+  scale: ["minor", "dorian", "penta minor"],
+  steps: {kick: [0, 4, 8, 12], open_hat: [2, 6, 10, 14]},
+  chords: "few",
+  has: ["club kick", "club clap", "bass", "organ|piano", "conga"],
+  lacks: ["drum kit"],
+  rhythm: "Four even kicks to the bar. The chords and small percussion push against them in threes, close to a son clave, and the hats swing a little.",
+  melody: "A riff or a few sung words, repeated. Many records have no singer at all.",
+  harmony: "Two to four minor sevenths and ninths moved in parallel, and often one chord for minutes.",
+  instruments: "Drum machine, synthesizer bass, organ or piano stabs, sampled voices. Congas or shakers on top.",
+  form: "An intro of drums for the DJ to mix, sections of eight bars, a stretch without the kick, and the drums alone again.",
+  production: "Few layers, a loud low end, and the volume built up slowly. Made for a club's loudspeakers.",
+  who: "DJs of Black and Latino gay clubs, first of all Frankie Knuckles and Ron Hardy; Jesse Saunders and Larry Heard among the first to make records",
+  where: "Chicago, then New York, Detroit and Britain",
+  when: "From about 1983",
+  from: ["disco", "Hi-NRG", "Italo disco", "electro", "post-disco"],
+  led_to: ["acid house", "deep house", "techno", "garage house", "hip house"],
+  hear: [
+    "On and On, Jesse Saunders, 1984",
+    "Can You Feel It, Mr. Fingers, 1986",
+    "Move Your Body, Marshall Jefferson, 1986",
+  ],
+  articles: ["House music", "Chicago house", "Deep house"],
+  sure: "well",
+  own: ["The chord types and the son clave"],
+  cannot: ["No sample of a voice from an older record: the voice is ours"],
+}

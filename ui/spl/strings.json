@@ -1760,13 +1760,6 @@
    ]
   },
   {
-   "id": "0b7e5bfbc3",
-   "text": "Count two short groups and a long one in this example of 7/8",
-   "at": [
-    "genres/bulgarian:4 map:about"
-   ]
-  },
-  {
    "id": "0bbcdbd161",
    "text": "Wow",
    "at": [
@@ -14439,6 +14432,13 @@
    "max": 180
   },
   {
+   "id": "544e7acdc0",
+   "text": "Listen for the great gong, once in sixteen beats, and for one tune at three speeds at once",
+   "at": [
+    "genres/gamelan:6 map:about"
+   ]
+  },
+  {
    "id": "544f3147f9",
    "text": "Scholars borrow a Turkish word for this, aksak, limping. To those who dance it, it does not limp at all.",
    "at": [
@@ -25833,13 +25833,6 @@
    "text": "Electro: a hard kick, a bright snare, the cowbell forward.",
    "at": [
     "presets/machines:58 machine(about)"
-   ]
-  },
-  {
-   "id": "9417aef8b3",
-   "text": "Listen for the two upper parts sharing the pulse. This is a five-note keyboard approximation",
-   "at": [
-    "genres/gamelan:4 map:about"
    ]
   },
   {
@@ -39292,6 +39285,13 @@
    "text": "The breath of the wind itself through the string",
    "at": [
     "instruments/wind-harp:9 knob(tip)"
+   ]
+  },
+  {
+   "id": "e011bfcf7f",
+   "text": "Count two short steps and a long one: 2+2+3. The low voices hold one note while the tune leans on it",
+   "at": [
+    "genres/bulgarian:5 map:about"
    ]
   },
   {

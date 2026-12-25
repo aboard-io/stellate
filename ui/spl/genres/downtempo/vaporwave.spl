@@ -1,0 +1,40 @@
+# VAPORWAVE
+let genre = {
+  name: "VAPORWAVE", group: "CHILL", year: 2011, place: "Portland", tempo: 88,
+  feel: {swing: 56},
+  key: "D", scale: "minor", tune_scale: "minor",
+  harmony: {
+    voicing: "ninths",
+    verse: [[4, 5, 3, 6], [{chord: 4, as: "maj7"}, {chord: 3, as: "7"}, {chord: 6, as: "m7"}, {chord: 5, as: "m7", then: {chord: 1, as: "7"}}]],
+    chorus: [[4, 5, 3, 6], [4, 3, 6, 5]], bridge: [1, 5, 6, 4], held: true,
+  },
+  form: {plan: "dance"},
+  dials: {dropouts: 10, chops: 15, space: 68, echo: 25, wear: 40, bright: 38},
+  drums: {
+    kick: [0, 10],
+    snare: [8],
+    hat: [3, 4, 12, 13],
+    kit: "Twelve-bit kit, sampled", echo: 30, reverb: 57,
+  },
+  beat: {style: "boom bap"},
+  bass: {
+    sound: "Fat saw bass", level: 1, reverb: 27, effect: {type: "chorus", amount: 60, mix: 100},
+  },
+  chords: {
+    sound: "String section, sampled", player: "STRINGS", level: -2, pan: -23, chorus: 40,
+    echo: 28, reverb: 60, effect: {type: "flanger", amount: 30, mix: 80},
+    moves: {shape: "wobble", depth: 25, every: "4 bars"},
+  },
+  lead: {
+    sound: "Tine piano, model", player: "SYNTH", phrases: "long", sings: "SMOKY", level: 1,
+    dark: 2, pan: 19, echo: 53, reverb: 60, moves: {shape: "vibrato", depth: 1},
+    grows: {type: "VHS", low: 14, high: 32},
+  },
+  bassline: {style: "pop bass"},
+  comping: {style: "sampled chord"},
+  melody: {
+    style: "sampled loop", notes: [2, 5], offbeat: 34, held: 100, shape: {falls: 3, arch: 1},
+    phrases: {aaaa: 2, abab: 2},
+  },
+  style: {sound: "chill", mix: "LO-FI", glue: 2},
+}

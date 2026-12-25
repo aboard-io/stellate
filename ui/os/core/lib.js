@@ -93,7 +93,9 @@ const texts = {};
 // L.splPaths with the folder each one is filed in (effects/time/tape), so a name keeps working when a file moves.
 /** @type {Record<string, string>} */
 L.splPaths = L.splPaths || {};
-const splUrl = (/** @type {string} */ url) => { const m = /^spl\/(.+)\.spl$/.exec(url); return m && L.splPaths[m[1]] ? 'spl/' + L.splPaths[m[1]] + '.spl' : url; };
+// (a genre's folder is in its record)
+const genreFile = (/** @type {string} */ name) => { const id = /^genres\/([^/]+)$/.exec(name), band = window.S88?.band; return id && band?.genreFile ? band.genreFile(id[1]) : ''; };
+const splUrl = (/** @type {string} */ url) => { const m = /^spl\/(.+)\.spl$/.exec(url), to = m && (L.splPaths[m[1]] || genreFile(m[1])); return to ? 'spl/' + to + '.spl' : url; };
 L.splUrl = splUrl;
 L.fetchText = url => (url = splUrl(url), texts[url] || (texts[url] = (async () => {
   try { if (typeof fetch === 'undefined') return null; const r = await fetch(url); if (!r.ok) return null; return await r.text(); } catch (e) { return null; }

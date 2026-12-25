@@ -35,7 +35,7 @@ const written = id => Object.hasOwn(book.written, id), own = id => written(id) &
 async function source(id) {
   if (written(id)) return book.written[id].src;
   if (!book.factory.has(id)) throw new Error('There is no genre called ' + id);
-  const r = await root.fetch('spl/genres/' + id + '.spl'), text = r.ok ? await r.text() : '';
+  const r = await root.fetch('spl/genres/' + book.factory.get(id).folder + '/' + id + '.spl'), text = r.ok ? await r.text() : '';
   if (!/\bgenre\s*=/.test(text)) throw new Error('The script of ' + id + ' did not load');
   return text.replace(/\r\n/g, '\n');
 }

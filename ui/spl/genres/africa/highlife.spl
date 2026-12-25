@@ -1,0 +1,77 @@
+# HIGHLIFE: major, light and easy. Two guitars pick thirds round each other, a bell or claves keep one
+# five-stroke pattern that everybody leans on, and the band answers the horns or the singer.
+let genre = {
+  name: "HIGHLIFE", from: "PALM-WINE", year: 1928, place: "Accra", tempo: [104, 128],
+  feel: {swing: 52},
+  key: "C",
+  harmony: {
+    verse: [[1, 4, 5, 1], [1, 1, 4, 5]], chorus: [[4, 5, 1, 1], [1, 4, 2, 5]], lean: false,
+  },
+  turns: [4, 2],
+  timeline: {steps: [0, 3, 6, 10, 12], follow: 65},
+  dials: {
+    slides: none, thirds: 0, answers: 0, broken: 0, busy: 55, cross: 25, lilt: 10,
+  },
+  drums: {
+    kick: [0, 8],
+    rim: [{at: 4, chance: 60}, {at: 12, chance: 70}],
+    with_bass: true, kit: "Jazz kit, model", level: 0, dark: 0,
+    effect: {type: "warm", amount: 30, mix: 60},
+  },
+  bass: {
+    sound: "Finger bass, model", player: "FINGER BASS", level: 0,
+    effect: {type: "warm", amount: 40, mix: 70},
+  },
+  chords: {
+    sound: "Electric guitar, model", player: "CLEAN GUITAR", plays: "line", amp: "clean",
+    level: 15, pan: -12, echo: 25, reverb: 25, effect: {type: "chorus", amount: 45, mix: 70},
+  },
+  lead: {
+    sound: {"Brass section, model": 3, "Lead singer, sung": 4, "Trumpet, model": 2},
+    player: "LEAD", phrases: "hold", level: 0, dark: 0, pan: 10, reverb: 30,
+    effect: {type: "warm", amount: 40, mix: 60}, moves: none,
+  },
+  melody: {style: "highlife guitar"},
+  percussion: {
+    sound: "Hand drum kit, model", plays: "bells",
+    steps: {rim: [{at: 0, hard: true}, 3, 6, 10, 12], tom: [6, 7, 14, {at: 15, chance: 60}], snare: [4, {at: 11, chance: 40}]},
+    player: "CLAVES", level: -3,
+  },
+  counter: {sound: "Electric guitar, model", plays: "thirds", level: 2},
+  voice: {
+    sound: "Tenor duet, sung", plays: "refrain", player: "BAND SINGS", level: 6,
+  },
+}
+
+let reading = {
+  defines: [
+    "Two guitars picked with two fingers, turning round each other",
+    "One short pattern on claves or a bell that everybody leans on",
+    "Major, light and easy to dance to",
+    "Horns, or a singer, with the tune",
+    "A singer and the band in turn",
+  ],
+  tempo: [100, 132],
+  meter: ["4/4"],
+  scale: ["major", "mixolydian"],
+  steps: {rim: [0, 3, 6, 10, 12]},
+  chords: "few",
+  has: ["guitar", "claves", "conga", "brass|trumpet|singer", "bass"],
+  lacks: ["synth"],
+  rhythm: "Five strokes on the claves, the same through the song: three in the first half of the bar, two in the second. Guitar, bass and tune are drawn to them.",
+  melody: "Short songs that fall by step. The band sings the refrain, in thirds, after each four bars.",
+  harmony: "The home chord, the fourth and the fifth, a bar each or two to a bar.",
+  instruments: "Two electric guitars, bass, drum kit, congas, claves, trumpets and saxophones, voices.",
+  form: "Verse and refrain with a guitar's or horn's turn between; the dance goes on as long as it is wanted.",
+  production: "A live band in a room, clean guitars, not much echo.",
+  who: "Kwame Asare and the Kumasi Trio; E. T. Mensah and the Tempos; E. K. Nyame; Rex Lawson in Nigeria",
+  where: "The coast of Ghana",
+  when: "The name is of the early 1920s; the first guitar-band records of 1928",
+  from: ["palm-wine music", "osibisaba", "brass bands", "foxtrot", "calypso"],
+  led_to: ["Afrobeat", "makossa", "hiplife", "Igbo highlife"],
+  hear: ["Yaa Amponsah, Kumasi Trio, 1928", "All for You, E. T. Mensah and the Tempos"],
+  articles: ["Highlife", "Palm-wine music", "Bell pattern"],
+  sure: "well",
+  own: ["All for You, the tempo, the chords, and which five strokes: the article names claves and not their pattern"],
+  cannot: ["No seprewa, and no words in Twi, Fante or Ga"],
+}

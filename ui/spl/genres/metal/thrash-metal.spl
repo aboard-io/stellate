@@ -1,0 +1,70 @@
+# THRASH METAL: the snare on every off-beat, a muted low string between stabs, and a slower middle.
+let genre = {
+  name: "THRASH METAL", from: "NWOBHM", group: "EXTREME-METAL", year: 1983,
+  place: "San Francisco", tempo: [164, 200], scale: "phrygian", tune_scale: "phrygian",
+  harmony: {
+    verse: [[1, 1, 1, 1], [1, 1, 2, 1], [1, 5, 1, 2]], chorus: [[1, 2, 1, 5], [1, 6, 5, 2]],
+    bridge: [4, 2, 1, 7],
+  },
+  form: {
+    sections: [{role: "intro", name: "Riff", bars: 8}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Slow part", bars: 8, tempo: [62, 66]}, {role: "solo", name: "Solo", bars: 16, tempo: [104, 108]}, {role: "verse", name: "Verse", bars: 8, tempo: 104}, {role: "chorus", name: "Chorus", bars: 8, tempo: 104}],
+  },
+  dials: {
+    runs: none, thirds: none, stops: 20, chugs: 35, gallop: 40, fills: none, half_time: 10,
+    double_time: 20, dirt: 25,
+  },
+  drums: {
+    kick: [0, 2, 4, 6, 8, 10, 12, 14],
+    snare: [2, 6, 10, 14],
+    reverb: 2,
+  },
+  bass: {player: "BASS", reverb: 0, effect: {type: "warm", amount: 40, mix: 70}},
+  chords: {
+    sound: "Electric guitar, model", player: "GUITAR", plays: "line", amp: "crunch", level: 0,
+    pan: -6, reverb: 15,
+  },
+  lead: {in_thirds: false, sings: "THRASH", level: -2, pan: 15, reverb: 19},
+  bassline: {style: "hard riff"},
+  comping: {style: "fast riff"},
+  melody: {
+    style: "harsh voice", by: {recite: 3, riff: 2}, notes: [6, 10], range: [-1, 5], repeats: 60,
+  },
+  style: {sound: "extreme-metal"},
+}
+
+let reading = {
+  defines: [
+    "Very fast, with the snare on every off-beat",
+    "Low muted riffs on distorted guitars",
+    "Riffs that use the flat second and the flat fifth",
+    "Shouted voice",
+    "Sudden changes of speed: a slow heavy part, then faster than before",
+    "High, very fast guitar solos",
+  ],
+  tempo: [160, 220],
+  meter: ["4/4"],
+  scale: ["phrygian"],
+  steps: {snare: [2, 6, 10, 14]},
+  chords: "few",
+  has: ["guitar", "bass", "power kick", "power snare", "singer"],
+  lacks: ["organ", "synth"],
+  rhythm: "Snare between the beats, bass drum in eighths. The guitar's right hand locks to the feet.",
+  melody: "Few notes, shouted in the rhythm of the riff. The tune is in the guitars.",
+  harmony: "Power chords a half step, a third or a flat fifth apart. No sweet cadence.",
+  instruments: "Two distorted guitars, a bass played with a pick, drums with two bass drums, a voice.",
+  form: "A riff to begin, two verses and choruses, a slow heavy part, a solo, and the end faster.",
+  production: "Dry, close and tight; the middle of the guitars scooped out; no reverb on the riff.",
+  who: "Metallica, Slayer, Megadeth, Anthrax; Kreator, Sodom and Destruction in Germany",
+  where: "San Francisco, Los Angeles and New York",
+  when: "From 1981 to 1983",
+  from: ["New Wave of British Heavy Metal", "hardcore punk", "speed metal"],
+  led_to: ["death metal", "black metal", "groove metal", "crossover thrash", "metalcore"],
+  hear: ["Master of Puppets, Metallica, 1986", "Reign in Blood, Slayer, 1986"],
+  articles: ["Thrash metal", "Master of Puppets"],
+  sure: "well",
+  own: ["Tempo in numbers"],
+  cannot: [
+    "The solo is a busy riff and not a shredded one: we have no sweep picking",
+    "The drum kit is sampled: our model kits are lighter",
+  ],
+}

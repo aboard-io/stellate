@@ -1,0 +1,46 @@
+# REGGAE: nothing on the one. Kick and rim fall together on the third beat, guitar and organ keep the off-beats,
+# and the bass has the tune.
+let genre = {
+  name: "REGGAE", group: "JAMAICAN", year: 1969, place: "Kingston", tempo: [66, 84],
+  feel: {swing: 57, loose: true},
+  key: "A", scale: "minor", tune_scale: "penta minor",
+  harmony: {
+    verse: [[1, 1, 4, 4], [1, 4, 1, 4], [1, 7, 1, 7]], chorus: [[6, 7, 1, 1], [1, 4, 5, 1]],
+    bridge: [4, 4, 5, 5],
+  },
+  form: {plan: "dub"},
+  dials: {
+    room: 15, dropouts: 10, octaves: 0, skank: 50, cross: 10, pocket: 60, echo: 25,
+  },
+  drums: {
+    kick: [8],
+    hat: [0, 2, 4, 6, {at: 7, chance: 30}, 8, 10, 12, 14, {at: 15, chance: 30}],
+    open_hat: [{at: 14, chance: 40}],
+    rim: [8],
+    grooves: [{chance: 25, kick: [0, 8]}, {chance: 20, kick: [0, 4, 8, 12]}],
+    echo: 30, reverb: 20, effect: {type: "warm", amount: 40, mix: 80},
+  },
+  beat: {style: "reggae"},
+  bass: {
+    sound: "Sub bass", level: -1, effect: {type: "warm", amount: 55, mix: 90},
+  },
+  chords: {
+    sound: {"Electric guitar, model": 4, "Tonewheel organ, model": 3, "Upright piano, model": 2},
+    player: "GUITAR", amp: "clean", level: 2, dark: 1, pan: -12, echo: 20, reverb: 25,
+    effect: {type: "phaser", amount: 50, mix: 90},
+    moves: {shape: "tremolo", depth: 50, every: "1/8"},
+    grows: {type: "FIR ECHO", low: 8, high: 26},
+  },
+  lead: {
+    sound: {"Melodica, model": 2, "Lead singer, sung": 5, "Trombone, model": 1},
+    player: "MELODICA", phrases: "hold", sings: "REGGAE", level: -2, pan: 12, echo: 70,
+    reverb: 50, moves: {shape: "vibrato", depth: 1},
+  },
+  bassline: {style: "roots reggae"},
+  comping: {style: "skank"},
+  melody: {style: "roots reggae"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums", level: -6},
+  rhythm: {sound: "Muted guitar, sampled", plays: "skank", level: -11},
+  voice: {sound: "Alto trio, sung", plays: "thirds", level: 4},
+  style: {sound: "reggae", mix: "REGGAE"},
+}

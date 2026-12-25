@@ -1,0 +1,74 @@
+# CONCERTO: a concerto grosso. The full band of strings states its strain, a few soloists run off with figures of their
+# own, and the strain returns. A harpsichord fills in the chords over a bass that never stops walking.
+let genre = {
+  name: "CONCERTO", from: "CONTINUO", year: 1698, place: "Rome", tempo: [96, 124],
+  scale: "harmonic minor",
+  harmony: {
+    verse: [[1, 4, 7, 3, 6, 2, 5, 1], [{chord: 1, then: 4}, {chord: 7, then: 3}, {chord: 6, then: 2}, 5]],
+    chorus: [[1, 5, 1, 4, 6, 2, 5, 1], [1, 4, 5, 1, 6, 2, 5, 1]],
+    bridge: [4, 7, 3, 6, 2, 5, 1, 5],
+  },
+  form: {
+    even: true,
+    sections: [{role: "chorus", name: "Tutti", bars: 8}, {role: "verse", name: "Soli", bars: 8, with: ["bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Tutti", bars: 4}, {role: "bridge", name: "Soli", bars: 8, with: ["bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Tutti", bars: 4}, {role: "verse", name: "Soli", bars: 8, with: ["bass", "lead", "counter"]}, {role: "chorus", name: "Tutti", bars: 8, tempo: [100, 92]}],
+    key_change: -1,
+  },
+  dials: {
+    trills: 20, graces: none, runs: 15, imitation: 25, broken: none, strum: none, rubato: none,
+    pauses: none, slows: 10, echoes: 40, contrast: 40,
+  },
+  bass: {sound: "Cello, model", player: "CELLO", level: 7, pan: 8, reverb: 22},
+  chords: {player: "HARPSICHORD", level: -5, pan: -8, reverb: 28},
+  lead: {
+    sound: "Violin, model", player: "VIOLIN 1", level: 1, pan: -24, echo: 0, reverb: 32,
+    moves: none,
+  },
+  melody: {
+    style: "baroque run", by: {sequence: 4, arpeggio: 1, line: 2}, notes: [8, 13], leaps: 26,
+    chromatic: 0, chorus: "same",
+  },
+  texture: {
+    sound: "String quartet, model", plays: "eighth notes", player: "RIPIENO", level: 3,
+  },
+  counter: {sound: "Violin, model", plays: "thirds", player: "VIOLIN 2", level: -3},
+  voice: {
+    sound: "String quartet, model", plays: "skeleton", player: "RIPIENO TOP", level: 0,
+  },
+  style: {mix: "CLASSICAL"},
+}
+
+let reading = {
+  defines: [
+    "A few soloists set against the full strings",
+    "A strain for everybody that keeps coming back between the solos",
+    "A bass line and a harpsichord under everything",
+    "One figure spun out for bars on end",
+    "Loud and soft in steps, by who plays",
+  ],
+  tempo: [92, 128],
+  meter: ["4/4"],
+  scale: ["harmonic minor", "minor", "major"],
+  chords: "many",
+  has: ["harpsichord", "cello", "violin", "string quartet"],
+  lacks: ["drum kit", "singer", "grand piano"],
+  rhythm: "A steady motor of eighths and sixteenths over an even bass. The pulse gives only at the end.",
+  melody: "Short figures climbed or lowered a step at a time. The soloists have quicker figures of their own.",
+  harmony: "Chains of fifths, a chord to a half bar or bar, home by way of the fifth.",
+  instruments: "Two violins and a cello as soloists; strings behind them; harpsichord and bass throughout.",
+  form: "All, soloists, all, soloists, all: the full band's strain frames each solo. A whole work has several movements, slow and fast.",
+  production: "A hall or a church, no close microphones, the harpsichord just heard.",
+  who: "Alessandro Stradella first, then Arcangelo Corelli; Torelli, Geminiani, Locatelli and Vivaldi after him",
+  where: "Rome and northern Italy",
+  when: "From the late 17th century. The name is on a print of 1698",
+  from: ["trio sonata", "sonata da chiesa", "sonata da camera"],
+  led_to: ["solo concerto", "symphony"],
+  hear: [
+    "Concerti grossi, op. 6, Arcangelo Corelli",
+    "Brandenburg Concertos, J. S. Bach",
+    "L'estro armonico, op. 3, Antonio Vivaldi",
+  ],
+  articles: ["Concerto grosso", "Ritornello", "Arcangelo Corelli"],
+  sure: "well",
+  own: ["Tempo, chains of fifths the led-to list"],
+  cannot: ["The strain comes back in the home key: a real one visits others", "One movement only"],
+}

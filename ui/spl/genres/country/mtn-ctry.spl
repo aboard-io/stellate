@@ -1,0 +1,38 @@
+# MTN CTRY
+let genre = {
+  name: "MTN CTRY", from: "OLD-TIME", group: "COUNTRY", year: 1971, place: "Nashville",
+  tempo: 100,
+  feel: {swing: 56},
+  key: "G", tune_scale: "penta major",
+  harmony: {
+    verse: [[1, 1, 4, 1, 5, 5, 1, 1], [1, 1, 4, 4, 1, 1, 5, 1]],
+    chorus: [[1, 1, 4, 1, 5, 5, 1, 1], [4, 4, 1, 1, 5, 5, 1, 1]], bridge: [4, 4, 5, 5],
+    held: true, settle: false,
+  },
+  dials: {
+    trills: 10, graces: none, slides: 15, varies: none, thirds: 30, answers: 10, unison: none,
+    drone: none, broken: 35, strum: 20, stomp: none, lilt: none,
+  },
+  drums: {
+    kick: [0, 8],
+    snare: [4, 12],
+    hat: [0, 4, 8, 12],
+    plays: true, kit: "Room kit, sampled", dark: 1, reverb: 18,
+  },
+  bass: {sound: "Finger bass, model", player: "BASS", level: 0, reverb: 1},
+  chords: {
+    sound: "Steel guitar, model", player: "GUITAR", plays: "chords", level: 2, dark: 1, pan: 2,
+    reverb: 14,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER", phrases: "vary", in_thirds: true,
+    sings: "OUTLAW", dark: 1, pan: 3, echo: 15, reverb: 27, moves: {shape: "vibrato", depth: 1},
+  },
+  melody: {
+    style: "country", by: "song", range: [1, 9], leaps: 38,
+    figures: [[2, -1, -1], [-1, -1, -2]], phrases: "abac",
+  },
+  counter: {sound: "Violin, model", plays: "answers", level: -2},
+  voice: {sound: "Tenor duet, sung", plays: "thirds", level: -3},
+  style: {mix: "COUNTRY", glue: 4},
+}

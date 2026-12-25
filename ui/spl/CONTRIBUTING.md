@@ -99,7 +99,7 @@ A number in the comments puts a file in one of the machine's fixed lists. Songs 
 
 Without a number the file is still in the Library.
 
-Genres and presets have lists of their own. After adding a file, add its name to [genres/index.json](genres/index.json) or [presets/index.json](presets/index.json) and run `node tools/genres.js` or `node tools/presets.js`. Add `--check` to see whether the data is up to date.
+Genres and presets have lists of their own. A genre goes in one of the folders in [genres/families.json](genres/families.json): run `node tools/genre-folders.js`, which writes the list, then `node tools/genres.js`. After adding a preset, add its name to [presets/index.json](presets/index.json) and run `node tools/presets.js`. Add `--check` to see whether the data is up to date.
 
 ## Lessons and courses
 

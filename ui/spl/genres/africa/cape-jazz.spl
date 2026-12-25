@@ -1,0 +1,43 @@
+# CAPE JAZZ
+let genre = {
+  name: "CAPE JAZZ", group: "SOUTH AFRICAN", year: 1974, place: "Cape Town", tempo: 100,
+  feel: {swing: 64, on: 8, loose: true},
+  key: "F",
+  harmony: {
+    voicing: "jazz", verse: [[1, 4, 5, 4], [1, 4, 1, 5]], chorus: [[1, 4, 5, 4], [1, 4, 5, 5]],
+    bridge: [2, 5, 1, 1], settle: true, lean: true, split: true,
+  },
+  form: {plan: "aaba"},
+  dials: {bends: 15, thirds: 20, answers: 15, comping: 52, rich: 25, lilt: 20},
+  drums: {
+    kick: [0, 6, 8],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [13],
+    then: [{snare: [4, 12, 15]}],
+    reverb: 16,
+  },
+  beat: {style: "jazz"},
+  bass: {
+    sound: "Upright bass, model", player: "UPRIGHT", level: 1, reverb: 3,
+    effect: {type: "warm", amount: 25, mix: 50},
+  },
+  chords: {
+    player: "CONCERT GRAND", level: -1, pan: -16, reverb: 27,
+    effect: {type: "chorus", amount: 35, mix: 50}, grows: {type: "TAPE", low: 4, high: 12},
+  },
+  lead: {
+    sound: "Alto sax, model", player: "ALTO SAX", sings: "JAZZ", level: 1, pan: 24, echo: 15,
+    reverb: 38, moves: {shape: "vibrato", depth: 2},
+  },
+  bassline: {style: "mbaqanga"},
+  comping: {style: "gospel"},
+  melody: {
+    style: "hymn", by: {song: 2, riff: 1}, solo: {line: 2, song: 2}, notes: [3, 7],
+    rhythms: [[0, 3, 6, 8, 12], [0, 4, 6, 10, 12], [0, 3, 4, 8, 11]], offbeat: 40, held: 90,
+    repeats: 26,
+  },
+  percussion: {sound: "Hand drum kit, sampled", plays: "shaker", level: 8},
+  voice: {sound: "Tenor sax, model", plays: "thirds", level: -4},
+  style: {sound: "jazz", mix: "JAZZ", glue: 3},
+}

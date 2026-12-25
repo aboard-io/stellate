@@ -1,0 +1,20 @@
+# SEQUENCE: a syllable to a note, evenly, and every phrase sung twice, by one half of the choir and then the
+# other.
+let genre = {
+  name: "SEQUENCE", from: "GREGORIAN", year: 884, place: "St. Gallen", tempo: [92, 112],
+  key: "G", scale: "mixolydian", tune_scale: "mixolydian",
+  form: {plan: "strophic"},
+  practice: none,
+  dials: {
+    melisma: none, unison: 0, drone: none, lilt: 10, rubato: none, pauses: 20, slows: 15,
+    swells: 10, accents: 15, echoes: none, space: none,
+  },
+  chords: {
+    line: [[0, 1, 2], [2, 3, 2], [4, 4, 2], [6, 5, 2], [8, 4, 2], [10, 3, 2], [12, 2, 2], [14, 1, 2]],
+    pan: -13,
+  },
+  lead: {
+    line: [[[0, 1, 2], [2, 3, 2], [4, 4, 2], [6, 5, 2], [8, 4, 2], [10, 3, 2], [12, 2, 2], [14, 1, 2]], [[0, 5, 2], [2, 6, 2], [4, 8, 2], [6, 7, 2], [8, 6, 2], [10, 5, 2], [12, 4, 2], [14, 5, 2]], [[0, 1, 2], [2, 2, 2], [4, 3, 2], [6, 1, 2], [8, 4, 2], [10, 3, 2], [12, 2, 2], [14, 1, 2]]],
+    phrases: "pairs", pan: 10,
+  },
+}

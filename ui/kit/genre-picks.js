@@ -104,7 +104,7 @@ function big(it) {
 }
 
 function facts(it) {
-  const g = record(it), B = band(), p = B.pulse(g.meter), scale = words((B.SCALE_NAME || {})[g.mode] || g.mode || 'major');
+  const g = record(it), B = band(), p = B.pulse(g.meter), scale = words((B.SCALE_NAME || {})[g.mode] || B.scaleLabel?.(g.mode) || g.mode || 'major');
   const who = (g.who || []).map(words), players = [drumsOf(g).length ? 'drums' : '', ...who].filter(Boolean);
   return [
     ['Tempo', Math.round(g.bpm || 120) + ' BPM, ' + p.name + (g.swing ? ', swung' : '')],

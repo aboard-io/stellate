@@ -1,0 +1,42 @@
+# LATIN POP
+let genre = {
+  name: "LATIN POP", group: "DANCE-POP", year: 2001, place: "Miami", tempo: 102,
+  feel: {swing: 51, loose: true},
+  key: "D", scale: "harmonic minor", tune_scale: "harmonic minor",
+  harmony: {
+    verse: [[1, 4, 5, 1], [1, 4, 4, 1]], chorus: [[1, 4, 5, 1], [6, 4, 5, 1]],
+    bridge: [4, 4, 5, 5],
+  },
+  form: {even: true},
+  dials: {melisma: 10, answers: 15, stops: 15, strum: 25, claps: 20, cross: 20},
+  drums: {
+    kick: [0, 6, 8, 14],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [0, 3, 6, 9, 12],
+    then: [{kick: [0, 3, 8, 11, 14]}],
+    level: -1, reverb: 19,
+  },
+  beat: {style: "latin"},
+  bass: {
+    player: "UPRIGHT", level: 3, effect: {type: "warm", amount: 30, mix: 50},
+  },
+  chords: {
+    sound: "String section, sampled", player: "STRINGS", plays: "line", pan: -22, echo: 8,
+    reverb: 30, grows: {type: "FIR ECHO", low: 8, high: 26},
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "LATIN", level: -2,
+    pan: 23, echo: 18, reverb: 32,
+  },
+  bassline: {style: "tresillo"},
+  comping: {style: "strum"},
+  melody: {
+    style: "dance pop",
+    rhythms: [[0, 3, 6, 8, 11, 14], [0, 2, 3, 6, 7, 10, 12], [2, 3, 6, 8, 10, 11, 14]],
+    shape: {falls: 3, level: 1}, leaps: 14, figures: [[-1, -1, -1], [1, -1, -1]],
+  },
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -1},
+  voice: {sound: "Alto trio, sung", plays: "thirds", level: 1},
+  style: {sound: "dance-pop", mix: "LATIN", glue: 3},
+}

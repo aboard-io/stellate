@@ -1,0 +1,39 @@
+# HIPLIFE
+let genre = {
+  name: "HIPLIFE", from: "HIGHLIFE",
+  about: "Listen for the guitar against the programmed drums. In Ghanaian hiplife, listen also for how the rapper places words against that pulse.",
+  year: 1998, tempo: 100,
+  harmony: {
+    verse: [[1, 4, 5, 1], [1, 4, 5, 5]], chorus: [[1, 4, 5, 1], [1, 6, 4, 5]],
+  },
+  form: {plan: "dance"},
+  turns: none,
+  timeline: {steps: none, follow: none},
+  dials: {
+    room: 10, thirds: none, answers: 25, dropouts: 15, broken: none, busy: none, claps: 15,
+    cross: 20, kicks: 15, lilt: none,
+  },
+  drums: {
+    kick: [0, 6, 10],
+    snare: [4, 12],
+    hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
+    rim: [0, 3, 6, 10, 12],
+    then: [{kick: [0, 3, 10], snare: [4, 12, 15]}],
+    kit: "Boom kit", level: 1, dark: 1, reverb: 17,
+  },
+  beat: {style: "hand drums"},
+  bass: {level: 2},
+  chords: {
+    plays: "chords", amp: none, level: 0, pan: -21, reverb: 24,
+    grows: {type: "HALL 16", low: 5, high: 14},
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER", sings: "RAP", level: -1, pan: -4, reverb: 26,
+    grows: none,
+  },
+  bassline: {style: "afrobeat"},
+  comping: {style: "synth pop"},
+  melody: {
+    style: "afropop voice", by: {recite: 2, song: 2}, notes: [6, 11], leaps: 14, repeats: 48,
+  },
+}

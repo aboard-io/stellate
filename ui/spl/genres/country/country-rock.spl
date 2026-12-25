@@ -1,0 +1,44 @@
+# COUNTRY ROCK
+let genre = {
+  name: "COUNTRY ROCK", group: "FOLK ROCK", year: 1968, place: "Nashville", tempo: 116,
+  feel: {swing: 52, on: 8, loose: true},
+  key: "G",
+  harmony: {
+    follow: "semitone", verse: [[1, 1, 4, 1, 6, 2, 5, 1], [1, 1, 4, 4, 1, 5, 1, 1]],
+    chorus: [[1, 1, 4, 1, 6, 2, 5, 1], [4, 1, 5, 1, 4, 1, {chord: 2, as: "7"}, 5]],
+    bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+  },
+  form: {plan: "strophic"},
+  dials: {trills: 5, slides: 20, thirds: 25, walking: 10, broken: 20, strum: 30},
+  drums: {
+    kick: [0, 8, 14],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [6, 14],
+    then: [{kick: [0, 7, 8, 14]}],
+    kit: "Acoustic kit, sampled", reverb: 16, effect: {type: "warm", amount: 35, mix: 70},
+  },
+  beat: {style: "drummer"},
+  bass: {
+    sound: "Picked bass, model", player: "UPRIGHT", level: 2,
+    effect: {type: "warm", amount: 30, mix: 60},
+  },
+  chords: {
+    sound: "Steel guitar, model", player: "STEEL GUITAR", level: -1, pan: -8, chorus: 15,
+    reverb: 27, grows: {type: "TAPE", low: 5, high: 16},
+  },
+  lead: {
+    sound: "Violin, model", player: "FIDDLE", sings: "COUNTRY", level: -1, pan: 16, echo: 15,
+    reverb: 37, effect: {type: "warm", amount: 45, mix: 60},
+    moves: {shape: "vibrato", depth: 2},
+  },
+  bassline: {style: "two beat walks"},
+  comping: {style: "strum"},
+  melody: {
+    style: "country", offbeat: 32, held: 88, rests: 22, pickups: 40,
+    figures: [[1, -1, -1], [-1, -1]],
+  },
+  rhythm: {sound: "Steel guitar, model", plays: "strum", level: -5},
+  voice: {sound: "Alto trio, sung", plays: "thirds", level: -3},
+  style: {sound: "folk", mix: "COUNTRY"},
+}

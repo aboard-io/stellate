@@ -17,10 +17,10 @@ function calm(s) {
   return title(s.toLowerCase()).replace(/\b(uk|us|edm|idm|ebm|dj|mc|r&b|usa|nyc)\b/gi, t => t.toUpperCase());
 }
 
-/** @param {string} s */
-function file(s) {
+/** where the genre it is from is, if it is in the same folder @param {string} s @param {string} [path] */
+function file(s, path = '') {
   const stem = s.toLowerCase().replace(/[-&]/g, '_').replace(/[^a-z0-9_]+/g, '-').replace(/^-|-$/g, '');
-  return 'ui/spl/genres/' + stem + '.spl';
+  return path.replace(/[^/]*$/, stem + '.spl');
 }
 
 /** @param {any} value @returns {string} */
@@ -118,9 +118,34 @@ function melody(g) {
   return tune.length ? {name: 'Melody and feel', facts: tune} : null;
 }
 
+const READING = {
+  defines: 'What makes it this', how: 'How it goes', rhythm: 'Rhythm', melody: 'Melody', harmony: 'Harmony',
+  instruments: 'Instruments', form: 'Form', production: 'Production', story: 'Where it comes from',
+  who: 'Who', where: 'Where', when: 'When', from: 'Came from', led: 'Led to', hear: 'Pieces to hear',
+  cannot: 'What this cannot do', articles: 'Read in Wikipedia', sources: 'Where this is from', sure: 'How sure', own: 'Not from Wikipedia'
+};
+
+/** What the music is, from the script's own reading, as parts of a sheet. `say` gives the words for a key of READING.
+ * @param {any} r @param {(key: string) => string} [say] @returns {any[]} */
+export function reading(r, say = k => READING[/** @type {keyof typeof READING} */ (k)]) {
+  if (!r) return [];
+  const words = (/** @type {string[]} */ keys) => keys.map(k => {
+    const v = r[k === 'led' ? 'led_to' : k];
+    return [say(k), Array.isArray(v) ? v.join(k === 'own' ? '. ' : ', ') : word(v)];
+  }).filter(f => f[1]);
+  const part = (/** @type {string} */ k) => list(r[k]).length ? {name: say(k), list: r[k]} : null;
+  const facts = (/** @type {string} */ k, /** @type {string[]} */ keys) => {
+    const l = words(keys);
+    return l.length ? {name: say(k), facts: l} : null;
+  };
+  return [part('defines'), facts('how', ['rhythm', 'melody', 'harmony', 'instruments', 'form', 'production']),
+    facts('story', ['who', 'where', 'when', 'from', 'led']), part('hear'), part('cannot'),
+    facts('sources', ['articles', 'own', 'sure'])].filter(Boolean);
+}
+
 /** @param {import('./common.mjs').File} file */
-export function read({text}) {
-  const g = script(text).lets.genre;
+export function read({text, path}) {
+  const {genre: g, reading: about} = script(text).lets;
   if (!word(g?.name)) return null;
   const from = word(g.from);
   const tempo = Array.isArray(g.tempo) ? join(g.tempo, ' to ') : word(g.tempo);
@@ -129,10 +154,11 @@ export function read({text}) {
   const dials = Object.entries(g.dials || {}).map(([k, v]) =>
     [title(k), typeof v === 'number' ? v / 100 : -1, v]);
   return sheet(calm(word(g.name)), g.about, [
-    ['From', calm(from), file(from)], ['Year', g.year], ['Place', g.place],
+    ['From', calm(from), file(from, path)], ['Year', g.year], ['Place', g.place],
     ['Tempo', tempo && tempo + ' bpm'], ['Meter', g.meter], ['Key', g.key && said(g.key)],
     ['Scale', g.scale], ['Form', title(word(g.form?.plan))]
   ], [
+    ...reading(about),
     beat(g.drums, group, 'Beat'),
     ...then.map((d, i) => beat(d, group, then.length > 1 ? 'Beat, then ' + (i + 1) : 'Beat, then')),
     chords(g.harmony), players(g), bars('Dials', dials), melody(g)

@@ -1,0 +1,93 @@
+# GAMELAN: a lancaran of Central Java. Sixteen beats to a gong; kenong, kempul and ketuk cut them in half and half
+# again. One slow tune in the middle, twice as many notes above it, half as many below. The gong comes last, so it is
+# written on the first beat of the bar that follows.
+let genre = {
+  name: "GAMELAN", group: "INDONESIAN",
+  about: "Listen for the great gong, once in sixteen beats, and for one tune at three speeds at once",
+  year: 1365, place: "Surakarta", tempo: [104, 126], key: ["C", "C#", "D"], scale: "pelog nem",
+  tune_scale: "pelog nem",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
+  },
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Buka", bars: 4, with: ["chords"], tempo: [84, 92]}, {role: "verse", name: "Lancaran", bars: 16, tempo: 100}, {role: "bridge", name: "Tanggung", bars: 16, tempo: [70, 66]}, {role: "verse", name: "Lancaran", bars: 12, tempo: [96, 112]}, {role: "verse", name: "Suwuk", bars: 4, tempo: [100, 52]}],
+    key_change: -1,
+  },
+  practice: "heterophony",
+  dials: {varies: 10, touch: 60, accents: 10, space: 65, slows: 20},
+  drums: {
+    rim: [4, 10, 12, {at: 14, chance: 50}],
+    bell: [{at: 0, hard: true}, 6, 8],
+    then: [{bell: [0, 8], rim: [2, 4, 10, 12, 14]}, {bell: [0, 6, 8], rim: [4, 10, 12]}, {bell: [0, 4, 8, 10], rim: [2, 6, 12, 14]}],
+    cycle: true, kit: "World kit, model", level: -5, pan: 6, reverb: 30,
+  },
+  beat: {style: "cycle"},
+  bass: {
+    sound: "Bell plate, model", player: "KENONG, KEMPUL",
+    line: [[0, 1, 16], [16, 1, 8], [24, 4, 8], [32, 1, 8], [40, 5, 8], [48, 1, 8], [56, 4, 8]],
+    level: 11, pan: -14, reverb: 42,
+  },
+  chords: {
+    sound: "Gamelan, FM", player: "BONANG", plays: "line", level: -5, pan: -26, reverb: 38,
+  },
+  lead: {
+    sound: "Gamelan, FM", player: "SARON", phrases: "long", sings: "ANCIENT", level: -2, pan: 8,
+    reverb: 36,
+  },
+  comping: {style: "gamelan"},
+  melody: {
+    style: "gong cycle", by: {song: 3, sequence: 1}, notes: [4, 4], rhythms: [[0, 4, 8, 12]],
+    offbeat: 0, triplets: 0, held: 100, rests: 0, pickups: 0, range: [-1, 6], leaps: 16,
+    repeats: 8, phrases: {abac: 3, aabc: 1}, chorus: "same",
+  },
+  percussion: {
+    sound: "World kit, sampled",
+    steps: {bell: [{at: 0, hard: true}], tom: [4, 12, 20, 28, 36, 44, 52, 60]}, bars: 4,
+    player: "GONG, KETUK", level: 21,
+  },
+  texture: {
+    sound: "Vibraphone, model", plays: "skeleton", player: "SLENTHEM", octave: -2, level: 4,
+  },
+  counter: {sound: "Gamelan, FM", plays: "running", player: "PEKING", level: -18},
+  style: {sound: "world", mix: "GAMELAN", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "A great gong that closes each round",
+    "Smaller gongs that cut the round in halves, quarters and eighths",
+    "One middle tune, doubled and halved in speed by the others",
+    "Bronze instruments tuned as one set, unlike any other set",
+    "The weight at the end of a group of four, not at its start",
+    "A drummer who leads the changes of speed",
+  ],
+  tempo: [96, 132],
+  meter: ["4/4"],
+  scale: ["pelog nem", "slendro", "pelog barang"],
+  steps: {tom: [4, 12, 20, 28, 36, 44, 52, 60], bell: [0]},
+  chords: "none",
+  has: ["gong", "log drum", "gamelan", "vibraphone", "bell plate", "bayan"],
+  lacks: ["chords", "drum kit", "singer", "marimba"],
+  rhythm: "A lancaran: sixteen beats to the gong. The kenong marks each four, the kempul stands between them except the first time, the ketuk plays every other beat.",
+  melody: "A tune of even notes on the saron. The peking has twice as many notes, the bonang goes round them, the slenthem has the plain line an octave or more below.",
+  harmony: "None. What sounds together is one tune at several speeds.",
+  instruments: "Gong, kempul, kenong, ketuk; saron, peking, slenthem; bonang; kendang.",
+  form: "An opening by one player, rounds of the piece, a slower stretch with more notes to each beat, the first speed again, and a long slowing to the last gong.",
+  production: "An open pavilion; everything rings into everything.",
+  who: "Court and village players of Central Java",
+  where: "Surakarta and Yogyakarta, Java",
+  when: "An ensemble is carved at Borobudur in the 8th century; gamelan is named in a poem of 1365",
+  from: ["older Javanese ensembles"],
+  led_to: ["gong kebyar", "Debussy and later composers"],
+  hear: ["Lancaran Ricik-Ricik", "Ladrang Wilujeng", "Ketawang Puspawarna"],
+  articles: ["Gamelan", "Colotomy", "Irama", "Bonang"],
+  sure: "fairly",
+  own: ["The tempo in numbers, the pieces to hear, and the opening by the bonang"],
+  cannot: [
+    "The metal keys are an FM model and a vibraphone, not saron and slenthem: we have neither",
+    "One gong for the great and the small, and no rebab, gender or voices",
+    "The two tunings here are a convention: every gamelan has its own",
+    "The slower stretch slows the tune, but does not put twice as many notes in it",
+  ],
+}

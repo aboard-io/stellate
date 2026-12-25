@@ -1,0 +1,34 @@
+# CHANSON
+let genre = {
+  name: "CHANSON", group: "POPULAR SONG", year: 1936, place: "Paris", tempo: 84,
+  feel: {swing: 52, on: 8, loose: true},
+  key: "E", scale: "minor", tune_scale: "minor",
+  harmony: {
+    verse: [[1, 5, 1, 5, 6, 4, 5, 1], [1, 4, 5, 1, 5, 1, 4, 5]],
+    chorus: [[1, 5, 1, 5, 6, 4, 5, 1], [4, 7, 3, 6, 2, 5, 1, 1]], bridge: [1, 5, 5, 1],
+    settle: true, lean: true,
+  },
+  form: {plan: "strophic"},
+  dials: {
+    trills: 10, melisma: 5, rubato: 40, pauses: 15, hurries: 15, slows: 30, swells: 30,
+  },
+  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 8},
+  beat: {style: "march"},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 1, reverb: 11},
+  chords: {
+    sound: "Accordion, model", player: "SQUEEZE", plays: "line", pan: -19, reverb: 24,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "FADO", level: -2,
+    pan: 22, echo: 10, reverb: 29, moves: {shape: "vibrato", depth: 2},
+    grows: {type: "BBD", low: 8, high: 24},
+  },
+  bassline: {style: "two beat"},
+  comping: {style: "romantic chords"},
+  melody: {
+    style: "recitative", by: {recite: 1, song: 3}, rests: 26,
+    shape: {arch: 2, rises: 2, falls: 1}, repeats: 34, phrases: {aabc: 2, abab: 2},
+  },
+  counter: {sound: "Accordion, model", plays: "answers", level: -3},
+  style: {sound: "folk", mix: "CHANSON", glue: 3},
+}

@@ -263,7 +263,7 @@ for (const doc of docs) {
 assert.equal((await shuffled.content(purpose)).lines[0], '## Purpose');
 assert.equal(reads, docs.length); // one chapter has no headings
 assert.equal((await cold.content(piano)).data.id, 'patches:grand-piano-sampled');
-assert.equal((await cold.content('lib/genres/genre:house')).data.bpm, 122);
+assert.equal((await cold.content('lib/genres/genre:house')).data.bpm, 123);
 assert.equal(cold.picture('lib/pictures/clips/f-clock'), 'clips/f-clock.jpg');
 assert.deepEqual(cold.commands(piano).use.args, { id: 'patches:grand-piano-sampled' });
 
@@ -441,7 +441,7 @@ for (const size of [{ w: 390, h: 740 }, { w: 1280, h: 746 }]) {
   await see('lib/genres');
   const house = 'lib/genres/genre:house';
   const text = marks(await see(house), house).map(o => o.text);
-  for (const word of ['House', '122 bpm', 'Chicago', 'Dorian', 'Kick', 'Clap', 'Hat',
+  for (const word of ['House', '123 bpm', 'Chicago', 'Dorian', 'Kick', 'Clap', 'Hat',
     'Open hat', 'Rim', 'Kit', 'Club kit', 'Sounds', 'Sub bass']) {
     assert.equal(text.filter(t => t.includes(word)).length, 1, word);
   }
