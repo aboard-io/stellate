@@ -1,31 +1,77 @@
-# TSABA-TSABA
+# TSABA-TSABA: marabi's round given to a small dance band. An alto saxophone has the tune, a banjo keeps the
+# chop, and the trap drummer has heard some swing.
 let genre = {
-  name: "TSABA-TSABA", from: "MARABI", year: 1947, place: "Bulawayo", tempo: 138,
+  name: "TSABA-TSABA", from: "MARABI",
+  about: "Listen for a saxophone that slides up into its notes, and for a banjo where you expected a piano",
+  year: 1947, place: "Bulawayo", tempo: [120, 140],
   feel: {loose: true},
-  key: "F",
-  harmony: {
-    voicing: "jazz", verse: [[1, 4, 5, 1], [1, 4, 1, 5]], chorus: [[1, 4, 5, 1], [1, 1, 5, 5]],
-    bridge: [2, 5, 1, 1], settle: true, split: true,
+  key: ["C", "F", "G"],
+  harmony: {chorus: [[1, 4, 1, 5], [1, 1, 5, 5]], bridge: [4, 1, 5, 1], lean: true},
+  form: {
+    sections: [{role: "intro", name: "Banjo", bars: 4, with: ["chords", "bass"]}, {role: "head", name: "Tune", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "head", name: "Tune, two horns", bars: 16}, {role: "solo", name: "Banjo", bars: 8}, {role: "solo", name: "Saxophone", bars: 16}, {role: "head", name: "Tune, two horns", bars: 16}, {role: "tag", name: "Last time", bars: 4}],
   },
-  form: {plan: "head", even: false},
   dials: {
-    graces: none, bends: 15, varies: none, hands: none, answers: 25, walking: 15, comping: none,
-    claps: 10, cross: 15,
+    graces: none, slides: 15, bends: 12, varies: none, walking: 10, comping: none, lilt: 10,
+    touch: 58,
   },
   drums: {
-    kick: [0, 6, 8],
-    rim: [7],
-    kit: "Brush kit, sampled", level: -1, dark: 0, reverb: 19,
+    kick: [0, 8],
+    snare: [{at: 4, hard: true}, 7, {at: 12, hard: true}, 15],
+    hat: [0, 4, 6, 8, 12, 14],
+    open_hat: [],
+    rim: [{at: 3, chance: 40}],
+    steady: false, kit: "Jazz kit, model", level: 39, dark: 0, reverb: 16,
   },
-  bass: {reverb: 0, effect: {type: "warm", amount: 25, mix: 50}},
+  bass: {
+    sound: "Upright bass, model", player: "STRING BASS", level: -7, reverb: 0,
+    effect: {type: "warm", amount: 25, mix: 50},
+  },
   chords: {
-    sound: "Tine piano, model", player: "TINE EP", pan: -16, reverb: 30, grows: none,
+    sound: "Banjo, model", player: "BANJO", level: -10, pan: -18, reverb: 12,
   },
   lead: {
-    sound: "Tenor sax, model", player: "TENOR SAX", phrases: "vary", in_thirds: true,
-    sings: "AFRO", level: 1, pan: 10, echo: 10, reverb: 35,
-    effect: {type: "warm", amount: 40, mix: 60}, moves: {shape: "vibrato", depth: 1},
+    sound: "Alto sax, model", player: "ALTO SAX", phrases: "vary", level: -9, pan: 8,
+    effect: {type: "warm", amount: 35, mix: 50}, moves: {shape: "vibrato", depth: 2},
   },
-  melody: {style: "mbaqanga", by: {riff: 2, answer: 2}, rests: 20, repeats: 32},
+  comping: {style: "four to the bar"},
+  melody: {
+    style: "mbaqanga", by: {riff: 2, answer: 2}, notes: [5, 9], held: 70, rests: 24,
+    range: [-2, 8], repeats: 32,
+  },
+  voice: {
+    sound: "Tenor sax, model", plays: "thirds", player: "TENOR SAX", level: -24,
+  },
   style: {glue: 3},
+}
+
+let reading = {
+  defines: [
+    "A marabi round played by a dance band",
+    "A saxophone with the tune, sliding into its notes",
+    "A banjo or guitar chopping every beat",
+    "American swing heard on records",
+    "Short and quick, for couples who dance apart",
+  ],
+  tempo: [116, 146],
+  meter: ["4/4"],
+  scale: ["major"],
+  steps: {snare: [4, 12]},
+  chords: "few",
+  has: ["alto sax", "tenor sax", "banjo", "upright bass", "snare"],
+  lacks: ["singer", "electric guitar", "piano"],
+  rhythm: "Swung eighths, snare on two and four with small strokes before them.",
+  melody: "A two-bar riff, answered, then said by two horns together.",
+  harmony: "One, four, one, five.",
+  instruments: "Alto and tenor saxophone, banjo, string bass, traps.",
+  form: "The tune, twice; solos; the tune.",
+  production: "One microphone, one side of a 78.",
+  who: "August Musarurwa and the African Dance Band of the Cold Storage Commission; the Jazz Maniacs",
+  where: "Bulawayo and Johannesburg",
+  when: "The 1940s; Skokiaan was recorded in 1947",
+  from: ["marabi", "swing", "focho"],
+  led_to: ["kwela", "mbaqanga"],
+  hear: ["Skokiaan, August Musarurwa", "Skokiaan, Louis Armstrong, 1954, for how far it went"],
+  articles: ["Skokiaan", "Marabi"],
+  sure: "little",
+  own: ["What the band beside the saxophone plays: the articles say little of it"],
 }

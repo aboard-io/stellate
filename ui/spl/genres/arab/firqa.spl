@@ -1,13 +1,17 @@
-# FIRQA: a concert orchestra. The strings play the tune in one mass, small solos fill the gaps, and the whole
-# moves through long sections.
+# FIRQA: thirty players in evening dress where five used to sit. The strings are one enormous voice; a qanun, an
+# accordion and a flute step out of it for a moment each; the singer waits for them and then takes the line
+# away.
 let genre = {
-  name: "FIRQA", from: "TARAB", year: 1964, tempo: [92, 110], key: "C", scale: "hijaz",
-  tune_scale: "hijaz",
-  form: {plan: "arc", even: false, sections: none, key_change: 0},
-  practice: none, turns: none,
+  name: "FIRQA", from: "TARAB",
+  about: "Listen for the whole string section playing one line, with no chords under it, and for the single instruments that answer in the gaps",
+  year: 1954, tempo: [84, 100], key: ["D", "C", "G"], scale: "hijaz", tune_scale: "hijaz",
+  form: {
+    sections: [{role: "verse", name: "Overture", bars: 16, with: ["drums", "bass", "chords", "texture", "counter", "percussion"]}, {role: "verse", name: "First verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "bridge", name: "Interlude", bars: 8, with: ["drums", "bass", "chords", "percussion", "rhythm", "texture", "counter", "voice"]}, {role: "bridge", name: "Second verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Without drums", bars: 8, with: ["bass", "chords", "lead", "drone"], tempo: [92, 86]}, {role: "chorus", name: "Refrain", bars: 16, tempo: [104, 112]}, {role: "outro", name: "Close", bars: 4}],
+    key_change: 0,
+  },
+  turns: none,
   dials: {
-    trills: 20, melisma: none, slides: 20, tremolo: 10, varies: none, answers: 35, unison: 50,
-    rubato: none, swells: 25,
+    trills: 12, melisma: 12, tremolo: 10, varies: none, rubato: none, swells: 30, touch: 62,
   },
   drums: {
     kick: [{at: 0, hard: true}, 8],
@@ -15,22 +19,64 @@ let genre = {
     rim: [2, {at: 3, chance: 30}, 6, {at: 10, chance: 30}, 12, {at: 14, chance: 40}],
     then: [{kick: [{at: 0, hard: true}, 6, 8], rim: [2, 3, 5, 10, 11, 12, 14]}],
     cycle: false, kit: "World kit, sampled", level: 0, reverb: 22,
+    snare: [2, 6, {at: 12, hard: true}, {at: 15, chance: 30}],
+    hat: [{at: 4, chance: 50}, 10, {at: 14, chance: 60}],
+    always: {kick: [0, 8], snare: [2, 6, 12]},
+    then: [{kick: [{at: 0, hard: true}, 8], snare: [2, 6, 12, 14]}],
+    steady: true, cycle: false, level: 21, reverb: 24,
   },
-  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 2, reverb: 23},
+  bass: {player: "CELLOS, BASS", reverb: 24},
   chords: {
-    sound: "String section, sampled", level: -1, dark: 1, pan: -22, chorus: 20, echo: 10,
-    reverb: 33, moves: {shape: "tremolo", depth: 12, every: "1/8"},
+    sound: "String section, sampled", player: "VIOLINS", level: 17, pan: -14, reverb: 34,
   },
-  lead: {
-    sound: "Lead singer, sung", phrases: "long", level: -1, dark: 2, pan: 13, echo: 15,
-    reverb: 38,
-  },
-  bassline: {style: "arab pop"},
+  lead: {phrases: "long", level: 0, pan: 0, echo: 8},
+  bassline: {notes: [2, 4]},
   comping: {style: "arab strings"},
   melody: {
-    style: "arab pop", by: {song: 3, sequence: 2}, notes: [7, 13], held: 72, rests: 10,
+    style: "tarab", by: {song: 3, answer: 1}, notes: [5, 10], rests: 34, range: [-3, 9],
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 8},
-  counter: {sound: "String section, sampled", plays: "unison", level: -2},
-  voice: {sound: "Accordion, model", plays: "answers", level: -4},
+  percussion: {
+    sound: "World kit, model",
+    steps: {hat: [0, {at: 2, hard: true}, 4, 6, {at: 7, chance: 60}, 8, 10, {at: 12, hard: true}, 14]},
+    player: "RIQ", level: 22,
+  },
+  drone: {sound: "Viola, model", plays: "drone", player: "LOW STRINGS", level: -8},
+  texture: {sound: "Koto, model", plays: "running", player: "QANUN", level: 2},
+  counter: {
+    sound: "Accordion, model", plays: "answers", player: "ACCORDION", level: 19,
+  },
+  voice: {sound: "Alto trio, sung", plays: "unison", player: "CHORUS", octave: -1},
+}
+
+let reading = {
+  defines: [
+    "A big orchestra playing one line",
+    "Violins in a mass, with cellos and a double bass",
+    "Small solos between the singer's lines",
+    "A hand drum and riq at the bottom of an orchestra",
+    "Long songs in sections, written out",
+  ],
+  tempo: [80, 112],
+  meter: ["4/4"],
+  scale: ["hijaz"],
+  steps: {kick: [0, 8], snare: [2, 6, 12]},
+  chords: "none",
+  has: ["string section", "koto", "accordion", "double bass", "darbuka", "riq", "alto"],
+  lacks: ["drum kit", "electric", "brass"],
+  rhythm: "Maqsum, held steady by one drummer for thirty players.",
+  melody: "The violins state it whole; the singer takes it and lengthens it; accordion or qanun finishes each line.",
+  harmony: "None to speak of: a mode, octaves, and the home note below.",
+  instruments: "A dozen or more violins, cellos, double bass, qanun, accordion, flute, riq, darbuka, chorus and singer.",
+  form: "Overture, verses and refrain with interludes, a passage with no drums, a last refrain quicker.",
+  production: "A theatre with the radio's microphones in it.",
+  who: "The orchestras of Umm Kulthum and Mohammed Abdel Wahab; the Firqat al-Musiqa al-Arabiyya, 1967",
+  where: "Cairo",
+  when: "From the 1940s, when it took the place of the small takht",
+  from: ["the takht", "film orchestras", "tarab"],
+  led_to: ["Arab radio orchestras everywhere"],
+  hear: ["Enta Omri, Umm Kulthum, 1964", "Cleopatra, Mohammed Abdel Wahab"],
+  articles: ["Firqa", "Umm Kulthum", "Takht (music)", "Rhythm in Arabic music"],
+  sure: "fairly",
+  own: ["The state ensemble of 1967 and the two pieces"],
+  cannot: ["Qanun: a koto; the flute's place is the accordion's here"],
 }

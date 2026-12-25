@@ -8,29 +8,36 @@ let genre = {
   harmony: {
     verse: [[1, 4, 5, 1], [1, 1, 4, 5]], chorus: [[4, 5, 1, 1], [1, 4, 2, 5]], lean: false,
   },
+  form: {even: false, sections: none},
   turns: [4, 2],
   timeline: {follow: 65},
   dials: {
-    slides: none, thirds: 0, answers: 0, broken: 0, busy: 55, cross: 25, lilt: 10,
+    slides: none, thirds: 0, answers: 0, broken: 0, busy: 55, cross: 25, lilt: 10, touch: none,
+    space: none,
   },
   drums: {
     kick: [0, 8],
+    snare: [],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    tom: [],
     rim: [{at: 4, chance: 60}, {at: 12, chance: 70}],
-    with_bass: true, kit: "Jazz kit, model", level: 0, dark: 0,
+    bell: [],
+    always: none,
+    with_bass: true, kit: "Jazz kit, model", level: 0,
     effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
-    sound: "Finger bass, model", player: "FINGER BASS", level: 0,
+    sound: "Finger bass, model", player: "FINGER BASS", octave: 0, level: 0, reverb: 0,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Electric guitar, model", player: "CLEAN GUITAR", plays: "line", amp: "clean",
-    level: 15, pan: -12, echo: 25, reverb: 25, effect: {type: "chorus", amount: 45, mix: 70},
+    sound: "Electric guitar, model", player: "CLEAN GUITAR", amp: "clean", level: 15, pan: -12,
+    echo: 25, reverb: 25, effect: {type: "chorus", amount: 45, mix: 70},
   },
   lead: {
     sound: {"Brass section, model": 3, "Lead singer, sung": 4, "Trumpet, model": 2},
-    player: "LEAD", phrases: "hold", level: 0, dark: 0, pan: 10, reverb: 30,
-    effect: {type: "warm", amount: 40, mix: 60}, moves: none,
+    player: "LEAD", phrases: "hold", in_thirds: true, level: 0, dark: 0, pan: 10, echo: 15,
+    effect: {type: "warm", amount: 40, mix: 60}, grows: {type: "TAPE", low: 4, high: 12},
   },
   melody: {style: "highlife guitar"},
   percussion: {

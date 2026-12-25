@@ -1,25 +1,68 @@
-# ABBASID: a court singer with lute and frame drum over a slow cycle of sixteen, struck on 1, 4, 7, 11 and 13.
-# The cycle is documented; the tunes are not.
+# ABBASID: one of the hundred chosen songs, as it might have gone. A man sings to a five-stroke cycle of sixteen
+# slow beats, his lute has a third that is neither major nor minor, and a reed goes with them both. The cycle
+# was written down; the tunes were not.
 let genre = {
-  name: "ABBASID", from: "QIYAN COURT", year: 800, place: "Baghdad", tempo: [66, 82],
-  meter: "4/4", scale: "mixolydian", tune_scale: "mixolydian",
-  form: {plan: "song"},
-  dials: {
-    trills: 20, graces: 15, melisma: none, varies: 20, answers: 15, unison: 40, drone: 15,
-    rubato: none,
+  name: "ABBASID", from: "QIYAN COURT",
+  about: "Listen for five strokes in sixteen beats, unevenly set, and for a third on the lute that the piano does not have",
+  year: 800, place: "Baghdad", tempo: [60, 78], meter: "4/4", key: ["E", "D", "G"],
+  scale: "rast", tune_scale: "rast",
+  harmony: {held: false, settle: true},
+  form: {
+    sections: [{role: "verse", name: "Prelude", bars: 4, with: ["bass", "chords", "counter"]}, {role: "verse", name: "First hemistich", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture"]}, {role: "verse", name: "First verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "bridge", name: "The cry", bars: 8}, {role: "verse", name: "Reed", bars: 4, with: ["drums", "bass", "chords", "counter"]}, {role: "bridge", name: "Second verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "verse", name: "First verse", bars: 8, tempo: [100, 88]}],
   },
+  turns: none,
+  dials: {graces: 15, melisma: 12, drone: 0, rubato: 8, touch: 64, space: none},
   drums: {
     kick: [{at: 0, hard: true}, 6],
-    rim: [3, 10, 12],
-    plays: true, kit: "World kit, model", level: -1, reverb: 17,
+    snare: [3, 10, 12],
+    hat: [],
+    rim: [],
+    level: 19, reverb: 20,
   },
   beat: {style: "hand drums"},
-  bass: {level: 2, reverb: 24},
-  chords: {pan: -6, reverb: 38},
-  lead: {phrases: "long", pan: 2, reverb: 43},
+  bass: {level: -6},
+  chords: {player: "LUTE", pan: -12, reverb: 28},
+  lead: {
+    sound: "Cantor, sung", player: "COURT SINGER", phrases: "long", level: 3, pan: 4,
+    reverb: 38,
+  },
+  bassline: {style: "drone and pulse"},
   melody: {
-    style: "maqam", by: {song: 3, unfold: 2}, notes: [3, 8], rests: 24,
+    style: "maqam", by: {song: 3, unfold: 2}, notes: [3, 7], triplets: 6, rests: 26,
     phrases: {abab: 2, abac: 2},
   },
-  counter: {sound: "Flute, model", plays: "unison", level: -11},
+  counter: {sound: "Shakuhachi, model", plays: "varied", player: "NAY", level: 0},
+}
+
+let reading = {
+  defines: [
+    "A slow cycle of sixteen with five strokes",
+    "Lute and voice as one",
+    "A third between major and minor, after Zalzal's fret",
+    "Long lines on classical verse",
+    "A court of rival singers",
+  ],
+  tempo: [56, 82],
+  meter: ["4/4"],
+  scale: ["rast"],
+  steps: {kick: [0, 6], snare: [3, 10, 12]},
+  chords: "none",
+  has: ["cantor", "oud", "shakuhachi", "frame drum"],
+  lacks: ["violin", "chords", "darbuka roll"],
+  rhythm: "The first heavy cycle: strokes on the first, fourth, seventh, eleventh and thirteenth of sixteen.",
+  melody: "Opens low and close, rises in the second line, and one high cry before it returns.",
+  harmony: "None.",
+  instruments: "Lute, a reed, frame drum, a man's voice.",
+  form: "Prelude; the first half-line, dwelt upon; the verse; the high part; the reed; a second verse; the first again.",
+  production: "A palace room with stone in it.",
+  who: "Ibrahim al-Mawsili, his son Ishaq, the lutenist Zalzal, Ibn Jami",
+  where: "Baghdad under Harun al-Rashid",
+  when: "About 780 to 850",
+  from: ["the singers of Medina", "Persian court music"],
+  led_to: ["Andalusi music", "later Arab art song"],
+  hear: ["No tune survives", "Munir Bashir at Geneva, 1971, for a grave lute alone"],
+  articles: ["Ibrahim al-Mawsili", "Kitab al-Aghani", "Ziryab"],
+  sure: "little",
+  own: ["Zalzal's fret and the shape of a song, from what theorists wrote; the tune is ours"],
+  cannot: ["Any real tune"],
 }

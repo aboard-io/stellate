@@ -1,32 +1,78 @@
-# BEIRUT TARAB
+# BEIRUT TARAB: Lebanon's radio song. Three minutes and no more, a village tune dressed by a small orchestra
+# with real chords, a light drum, and a clear voice that hardly ornaments at all.
 let genre = {
-  name: "BEIRUT TARAB", from: "TARAB", year: 1957, place: "Beirut", tempo: 92, key: "C",
-  scale: "hijaz", tune_scale: "hijaz",
-  form: {plan: "arc", even: false, sections: none, key_change: 0},
+  name: "BEIRUT TARAB", from: "TARAB",
+  about: "Listen for how plain the singing is beside Cairo's, and for the chords, which Cairo would have left out",
+  year: 1957, place: "Beirut", tempo: [88, 104], key: ["A", "G", "D"], scale: "minor",
+  tune_scale: "harmonic minor",
+  harmony: {
+    follow: "degree", verse: [[1, 1, 4, 1], [1, 4, 5, 1]], chorus: [[4, 4, 1, 5], [1, 7, 5, 1]],
+    bridge: [6, 7, 4, 5], held: false,
+  },
+  form: {
+    sections: [{role: "verse", name: "Orchestra", bars: 8, with: ["drums", "bass", "chords", "counter", "texture", "percussion"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "bridge", name: "Bridge", bars: 8, with: ["bass", "chords", "lead", "texture", "counter"], tempo: 94}, {role: "chorus", name: "Refrain", bars: 16}, {role: "outro", name: "Farewell", bars: 4, tempo: [96, 78]}],
+    key_change: 0,
+  },
   practice: none, turns: none,
   dials: {
-    trills: 15, melisma: none, slides: none, varies: none, answers: 20, unison: 30, broken: 15,
-    rubato: none, slows: 20, swells: 30,
+    trills: 5, melisma: none, slides: 6, varies: none, rubato: none, slows: 20, swells: 30,
+    touch: 64,
   },
   drums: {
-    kick: [0, 6, 10],
-    snare: [4, 12],
-    hat: [],
-    cycle: false, kit: "World kit, sampled", level: 0, reverb: 23,
+    snare: [{at: 4, chance: 60}, 6, {at: 12, hard: true}],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    steady: true, cycle: false, level: 34, reverb: 26,
   },
-  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 2},
+  bass: {level: 8, reverb: 16},
   chords: {
-    sound: "String section, sampled", player: "STRINGS", level: -1, dark: 1, pan: -21,
-    chorus: 20, echo: 10, reverb: 36, moves: {shape: "tremolo", depth: 12, every: "1/8"},
-  },
-  lead: {
-    sound: "Lead singer, sung", phrases: "long", level: -1, dark: 2, pan: 2, echo: 15,
+    sound: "String section, sampled", player: "STRINGS", plays: "chords", level: 32, pan: -14,
     reverb: 34,
   },
-  melody: {
-    style: "tarab", notes: [4, 8], pickups: 40, leaps: 26, chorus: {higher: 3, new: 1},
+  lead: {
+    sound: "Soprano, sung", phrases: "long", sings: "FOLK", level: 5, pan: 0, reverb: 40,
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 7},
-  counter: {sound: "String section, sampled", plays: "answers", level: -5},
-  voice: {sound: "Flute, model", plays: "answers", level: -6},
+  bassline: {style: "two beat"},
+  comping: {style: "film strings"},
+  melody: {
+    style: "folk song", by: "song", notes: [4, 7], offbeat: 24, held: 86, pickups: 35,
+    range: [-2, 8], leaps: 22, chorus: {higher: 3, new: 1},
+  },
+  percussion: {
+    sound: "World kit, model", steps: {hat: [0, 4, 6, 8, 12, 14]}, player: "RIQ", level: 34,
+  },
+  texture: {sound: "Grand piano, model", plays: "arpeggio", player: "PIANO"},
+  counter: {sound: "Shakuhachi, model", plays: "answers", player: "NEY"},
+  voice: {sound: "Alto trio, sung", plays: "thirds", player: "CHOIR", level: -1},
+}
+
+let reading = {
+  defines: [
+    "Three minutes, not thirty",
+    "A clear, light voice with few ornaments",
+    "Village tunes set for a small orchestra with Western chords",
+    "Ney and strings between the lines",
+    "A story in Lebanese speech",
+  ],
+  tempo: [84, 108],
+  meter: ["4/4"],
+  scale: ["harmonic minor", "minor"],
+  chords: "many",
+  has: ["soprano", "string section", "shakuhachi", "piano", "double bass"],
+  lacks: ["synth", "electric", "drum kit"],
+  rhythm: "A light hand drum, almost a walk; none at all in the bridge.",
+  melody: "Sung as written, high and even, with the refrain higher.",
+  harmony: "Minor with its fourth and fifth, and the relative major for a moment.",
+  instruments: "Strings, ney or flute, piano, accordion or buzuq, double bass, tabla, riq, choir.",
+  form: "Orchestra, verse, refrain, twice; a bridge; the refrain; a slow goodbye.",
+  production: "Radio studio: a hall round the voice, everything polished.",
+  who: "Fairuz with Assi and Mansour Rahbani; Wadih El Safi, Sabah and Nasri Shamseddine near them",
+  where: "Beirut and the Baalbek festival",
+  when: "From Itab, 1952, to the 1970s",
+  from: ["Lebanese village song", "Western light music", "Arab song"],
+  led_to: ["Lebanese musical theatre", "Arab pop ballads"],
+  hear: ["Nassam Alayna El Hawa, Fairuz", "Li Beirut, Fairuz"],
+  articles: ["Fairuz", "Rahbani brothers"],
+  sure: "fairly",
+  own: ["The songs to hear and the chords"],
+  cannot: ["Buzuq"],
 }
