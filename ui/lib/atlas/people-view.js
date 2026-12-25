@@ -11,11 +11,12 @@
 /** @typedef {{id:string, quote?:string, block?:number, offset?:number, locked?:string}} Place */
 /** @typedef {{id:string, by:string, text:string, refs?:string[], created_at:string}} Message */
 /** @typedef {'note'|'person'|'doing'|'changed'} Kind */
-/** @typedef {{id:string, kind:Kind, n:number, color:string, words:string, items:any[]}} Mark */
+/** @typedef {{id:string, kind:Kind, n:number, color:string, words:string, items:any[],
+ *   talk?:number}} Mark */
 /** @typedef {{shown?:{id:string}[], ancestor?:(id:string)=>string|undefined,
  *   quiet?:boolean, ground?:string, now?:number, type?:number}} View */
 /** @typedef {{notes:Note[], people:Person[], presence:Presence[],
- *   news:Doing[], me:string}} State */
+ *   news:Doing[], me:string, talking?:Set<string>}} State */
 /** @typedef {import('./index').Source & Required<import('./index').MoreSource> &
  *   Record<string,any>} Live */
 /** @typedef {{source:Live, me:string|Person, goTo:(id:string)=>unknown,
@@ -186,17 +187,22 @@ function bundle(state, view = {}, nameOf = id => id) {
     }
     const key = kind + ' ' + id;
     const old = groups.get(key);
+    const talks = kind === 'person' && !!state.talking?.has(who);
+    if (talks) words += ', talking';
     if (old) {
       old.n++;
+      if (talks) old.talk = (old.talk || 0) + 1;
       if (item) old.items.push(item);
-      old.words = old.words.replace(/ and \d+ more$/, '') + ' and ' + (old.n - 1) + ' more';
+      old.words = old.words.replace(/( and \d+ more)?(,( \d+)? talking)?$/, '')
+        + ' and ' + (old.n - 1) + ' more' + (old.talk ? ', ' + old.talk + ' talking' : '');
       return;
     }
     const i = roster.get(who)?.i ?? 0;
     if (!colors.has(i)) {
       colors.set(i, palette?.color(i, ground) || (ground === 'black' ? '#fff' : '#111'));
     }
-    const mark = { id, kind, n: 1, color: colors.get(i), words, items: item ? [item] : [] };
+    const mark = { id, kind, n: 1, color: colors.get(i), words, items: item ? [item] : [],
+      ...(talks ? { talk: 1 } : {}) };
     groups.set(key, mark);
   }
   // (a map has room for the newest: the list has the rest)
@@ -353,6 +359,52 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
   composer.append(top, quote, input.el, tools, tip);
   body.append(status, composer, exports, read, list);
   panel.append(head, body);
+  // ---- voices and screens go from page to page, where the page has that part and the browser can
+  const air = el('span', '', 'pp-air');
+  air.hidden = true;
+  button.append(air);
+  /** @type {any} */ let talk = null;
+  /** @type {any} */ let voices = null;
+  function newTalk() {
+    if (!host.S88AtlasTalk || !host.S88AtlasTalkView) return;
+    talk = host.S88AtlasTalk.create({
+      send: (/** @type {any} */ m) => connection ? connection.send(m).catch(() => {}) : null,
+      change: showVoices, level: showVoices, refused: giveBack,
+      missed: (/** @type {any} */ what) => {
+        if (what.server) for (const part of ['notes', 'chat']) refresh(part);
+      }
+    });
+    voices?.el.remove();
+    voices = host.S88AtlasTalkView.create({ talk, name: who, say });
+    head.after(voices.el);
+    showVoices();
+  }
+  function showVoices() {
+    // (it may tell of itself while it is being made)
+    if (!talk || !voices) return;
+    voices.update();
+    const now = voices.short();
+    if (air.dataset.is !== (now?.word || '')) {
+      air.dataset.is = now?.word || '';
+      air.hidden = !now;
+      air.replaceChildren(...(now ? [voices.sign(now.sign), el('span', now.word)] : []));
+      nameButton();
+    }
+    const talking = new Set(talk.state().others.filter((/** @type {any} */ v) => v.speaking)
+      .map((/** @type {any} */ v) => v.who));
+    if ([...talking].sort().join() !== [...state.talking || []].sort().join()) {
+      state.talking = talking;
+      repaint();
+    }
+  }
+  /** A change of this page's that the server would not keep: why, and the words back where they were written.
+   * @param {{reason:string, place?:string, text?:string}} why */
+  function giveBack({ reason, place, text }) {
+    const key = place ? 'note:' + place : 'room';
+    if (text && !drafts.has(key)) drafts.set(key, { text, target: { id: place || target.id } });
+    if (!panel.hidden) compose(reply);
+    tell('Not kept: ' + reason + (text ? '. Its words are back where they were written.' : ''));
+  }
   const buttons = ['Notes', 'Chat', 'Now'].map((label, i) => {
     const b = action(label, () => open(label));
     b.id = 'people-' + label;
@@ -759,7 +811,12 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
     if (!n && document.activeElement === read) buttons.find(b => !b.tabIndex)?.focus();
     badge.hidden = read.hidden = n === 0;
     badge.textContent = n ? String(n) : '';
-    button.title = n ? 'People, ' + n + ' unread' : 'People, nothing new';
+    nameButton();
+  }
+  function nameButton() {
+    const n = badge.textContent;
+    const voice = voices?.short()?.words;
+    button.title = (n ? 'People, ' + n + ' unread' : 'People, nothing new') + (voice ? ', ' + voice : '');
     button.setAttribute('aria-label', button.title);
   }
   unread(0);
@@ -861,7 +918,9 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
   }
   const messages = () => refresh(tab === 'Chat' && !panel.hidden ? 'chat' : 'unread');
   function connect() {
+    if (!talk) newTalk();
     connection = source.connectLive({
+      '*': (/** @type {any} */ m) => talk?.hear(m),
       hello(/** @type {any} */ data) {
         state.me = data.who || state.me;
         peers.clear();
@@ -913,7 +972,14 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
   }
   window.addEventListener('pagehide', () => {
     clearInterval(pulse);
+    // (first the voices, which say goodbye over the connection)
+    talk?.close();
+    talk = null;
     connection?.close();
+  });
+  window.addEventListener('beforeunload', e => {
+    // (what is written in this browser alone would go with the page)
+    if (talk && !talk.saved()) e.preventDefault();
   });
   window.addEventListener('pageshow', e => {
     if (e.persisted) start();
@@ -1052,6 +1118,8 @@ function mount(map, source, where) {
     /** @param {string} id */
     function ancestor(id) {
       if (held.has(id)) return held.get(id);
+      // (all of it has another name when it is laid out for a phone, and whoever looks at all of it is there)
+      if (id === source.root) return map.space.source?.root;
       if (!paths.has(id) && !pending.has(id) && pending.size < 2) {
         pending.add(id);
         source.path(id).then(chain => paths.set(id, chain.reverse()), () => paths.set(id, []))

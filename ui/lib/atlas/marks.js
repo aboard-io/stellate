@@ -61,6 +61,13 @@ function sign(kind, bar, ink, bg, weight) {
   } else if (kind === 'changed') {
     stroke(6, 11, 4, 4, 2.4);
     stroke(10, 15, 8, -9, 2.4);
+  } else if (kind === 'talking') {
+    // (a smaller person, and beside them the bars of a voice: known without its colour or its word)
+    bar(5, 5.5, 4.6, 4.6, ink, 2.3);
+    bar(3, 11.3, 8.6, 6, ink, 3);
+    bar(3, 14.3, 8.6, 3, ink);
+    bar(13, 8.5, 1.5, 6, ink, .7);
+    bar(15.7, 5.5, 1.5, 12, ink, .7);
   } else if (kind === 'person' || kind === 'pointer' || kind === 'edge') {
     bar(9, 4, 6, 6, ink, 3);
     bar(5.5, 11.5, 13, 7, ink, 3.5);
@@ -139,7 +146,7 @@ function build(shown, win, o) {
   function commit(kind, id, parts, boxes) {
     marks.push({ kind, id, boxes }); blocked.push(...boxes); ops.push(...parts);
   }
-  function flag(s, kind, label, hue, point, edit, weight = 1) {
+  function flag(s, kind, label, hue, point, edit, weight = 1, talk = 0) {
     if (!s || marks.length >= 24) { ++more; return; }
     if (masked(s.id)) return;
     const id = s.id, size = 12 * u, h = 22 * u;
@@ -149,7 +156,8 @@ function build(shown, win, o) {
     const y0 = Math.max(top, face.y) + 4, y1 = Math.min(win.h, bottom(face)) - 4;
     const word = nouns[kind]?.[label === '1' ? 0 : 1];
     const long = word && (u >= 1.4 || s.w >= 150);
-    for (const text of long ? [label + ' ' + word, label] : [label]) {
+    const voice = !talk ? [] : [label === '1' ? 'talking' : `${label} ${word}, ${talk} talking`];
+    for (const text of long ? [...voice, label + ' ' + word, label] : [label]) {
       const width = Math.ceil(measure(text, 600) * size);
       const dot = kind === 'worker' && hue && hue !== ink && width + 36 * u <= x1 - left;
       const w = width + (dot ? 36 : 28) * u;
@@ -175,7 +183,7 @@ function build(shown, win, o) {
       const bar = (dx, dy, dw, dh, color, r = 0) =>
         parts.push(rect(id, x + dx * u, y + dy * u, dw * u, dh * u, color, r * u));
       if (dot) bar(w / u - 12, 8.5, 5, 5, hue, 2.5);
-      sign(kind, bar, ink, bg, weight);
+      sign(talk ? 'talking' : kind, bar, ink, bg, weight);
       parts.push({ op: 'text', id, x: x + 21 * u, y: y + 15 * u, size, weight: 600,
         text, most: width, role: 'note', color: ink, a: 1 });
       if (edit && edit.from != null && s.size > 0) {
@@ -206,7 +214,7 @@ function build(shown, win, o) {
   const counts = new Map();
   for (const m of o.company || []) {
     const kind = m.kind === 'doing' ? 'worker' : m.kind;
-    flag(nodes.get(m.id), kind, String(m.n), m.color, null, o.details?.get(m)?.edit);
+    flag(nodes.get(m.id), kind, String(m.n), m.color, null, o.details?.get(m)?.edit, 1, m.talk);
   }
   function roll(id, kind, n = 1) {
     const s = nodes.get(id) || nodes.get(o.ancestor?.(id));
